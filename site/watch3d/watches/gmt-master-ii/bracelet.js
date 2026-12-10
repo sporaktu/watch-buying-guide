@@ -17,7 +17,7 @@ const B = BAND;
 const UP = B.thicknessUp, DOWN = B.thicknessDown, P = B.pitch, GAP = B.endGap;
 const HALF = P / 2 + RHO;   // half the length of a visible link, crown to end
 const SQ = 2.3;             // the barrel is a superellipse of this power: a little fuller than an ellipse, tighter at the ends
-const PIN_R = 0.4;
+const PIN_R = 0.4, WASHER_R = 1.15;
 const BAR_Z0 = -(DOWN - 0.07), BAR_Z1 = -0.52;   // the bar under each valley, wrist side to its top edge
 const PIN_PROUD = 0.16;     // a pin's end stands this far out of the bracelet's edge, just clear of the domed side face
 const EDGE_OUTER = 0.16, CROWN_OUTER = 0.03;    // eased long edges and pillow of the brushed outer links
@@ -26,6 +26,8 @@ const EDGE_CENTRE = 0.09, CROWN_CENTRE = 0.012; // and of the polished centre li
 const END_IN = 15.5;        // the end link runs in to this y, inside the case
 const END_FLOOR = 0.14;     // its underside sits this far above the lugs' undersides
 const KNUCKLE_R = 1.0;      // steel under the first pin (a link has RHO there): keeps the end link's hang small
+const TOE_R = DOWN + 0.1;   // the end link's toe keeps this far from the first pin, clear of segment 0's swing
+const CORE_IN = 0.3;        // the end link's core is this far inside the rows' top and underside
 
 function mesh(geo, mat, name) {
   const m = new THREE.Mesh(geo, mat);
@@ -92,7 +94,13 @@ function piece(prof, shade, width, opts, flank, dome = 0) {
   const n = poly.length;
   const e = extrude(poly, width, opts);
   const cols = e.skin.attributes.position.count / (n + 1);
-  const main = [paint(e.skin, (k) => sh[Math.floor(k / cols) % n])];
+  // the eased edge runs down into the hairline beside it: it takes the side face's shade, half of it at its upper edge
+  const main = [paint(e.skin, (k) => {
+    const i = Math.floor(k / cols) % n, j = k % cols;
+    if (j > 1 && j < cols - 2) return sh[i];
+    const f = flank(idx[i], j < 2 ? -1 : 1);
+    return Math.min(sh[i], j === 0 || j === cols - 1 ? f : (1 + f) / 2);
+  })];
   if (dome >= 0) main.push(paint(e.capA, (k) => flank(idx[k], -1)));
   if (dome <= 0) main.push(paint(e.capB, (k) => flank(idx[k], 1)));
   const inset = Math.min(opts.edge, width / 2 * 0.45) + (opts.crown || 0);
@@ -129,8 +137,13 @@ function barProfile(n = 5) {
   return pts;
 }
 
-function rod(width) {
-  return new THREE.CylinderGeometry(PIN_R, PIN_R, width, 16).rotateZ(Math.PI / 2);
+/**
+ * A pin, with a thin dark washer in each hairline between two rows. A hairline is a slot right through the bracelet;
+ * the washers and the bars shut it, and both are hidden between the rows' side faces.
+ */
+function rod(width, gaps) {
+  const cyl = (r, w) => new THREE.CylinderGeometry(r, r, w, 16).rotateZ(Math.PI / 2);
+  return [paint(cyl(PIN_R, width), () => 1), ...gaps.map(x => paint(cyl(WASHER_R, 0.03).translate(x, 0, 0), () => 0.07))];
 }
 
 /** Geometry of segment k (pin k to pin k + 1) in its own frame: +Y along the link, +Z outward. */
@@ -153,20 +166,20 @@ function segmentGeometry(k, s0, prof, shade, bar) {
     out[ROW_FINISH[i]].push(...g.main);
     if (g.dome) out.polished.push(g.dome);   // the bracelet's edges are polished
   }
-  // the bar: across the rows this segment does not carry
-  const even = k % 2 === 0;
-  const half = even ? bandWidth(s0 + P / 2) / 2 - 0.3 : 1.5 * B.rowCentre - 0.1;
+  // the bar: right across, so it also closes the hairline between two rows; inside this segment's own pieces it is hidden
+  const half = bandWidth(s0 + P) / 2 - 0.45;
   const e = extrude(bar, 2 * half, { edge: 0 });
-  // steel on the wrist side, in shade up in the valley
-  const bars = [e.skin, e.capA, e.capB].map(g => {
-    const p = g.attributes.position;
-    return paint(g, (j) => 0.9 - 0.83 * smooth(1.7 * (p.getZ(j) - BAR_Z0) / (BAR_Z1 - BAR_Z0)));
-  });
+  // steel on its wrist side only: its other faces and its ends are down in a valley, seen between two links, in shade
+  const p = e.skin.attributes.position;
+  const bars = [
+    paint(e.skin, (j) => (p.getZ(j) < BAR_Z0 + 0.02 ? 0.9 : 0.08)),
+    paint(e.capA, () => 0.08), paint(e.capB, () => 0.08),
+  ];
   const rows0 = rowsAt(bandWidth(s0));
   return {
     brushed: out.brushed.length ? merge(out.brushed) : null,
     polished: out.polished.length ? merge(out.polished) : null,
-    pin: merge([paint(rod(rows0[4].x1 - rows0[0].x0 + 2 * PIN_PROUD), () => 1), ...bars]),
+    pin: merge([...rod(rows0[4].x1 - rows0[0].x0 + 2 * PIN_PROUD, [0, 1, 2, 3].map(i => (rows0[i].x1 + rows0[i + 1].x0) / 2)), ...bars]),
   };
 }
 
@@ -239,13 +252,26 @@ function endLinkProfiles(P0) {
   const sE = -(RHO + GAP);
   let wF = 0;
   while (wF < 4) { const q = pt(sE, -wF); if (q[1] <= floor(q[0])) break; wF += 0.01; }
-  const F = pt(sE, -wF);
-  const nF = 12;
-  for (let i = 0; i <= nF; i++) { const y = END_IN + (F[0] - 0.3 - END_IN) * i / nF; push(S, [y, floor(y)], 1, -1); }
-  push(S, pt(sE, -(wF - 0.25)), 0.4, -1);
-  push(S, pt(sE, -(wF - 0.25) * 0.55), occl(GAP), -1);
+  // The face stops at a toe that runs on under segment 0's round end, outside the circle that end sweeps about pin 0:
+  // it shuts the slit between the two, which would otherwise show the page from straight above.
+  const far = (d) => { const q = pt(sE, -d); return Math.hypot(q[0] - P0[0], q[1] - P0[1]); };
+  let d0 = 0;
+  while (d0 < wF && far(d0) < TOE_R) d0 += 0.01;
+  const Q0 = pt(sE, -d0), a0 = Math.atan2(Q0[1] - P0[1], Q0[0] - P0[0]);
+  const toe = (a) => [P0[0] + TOE_R * Math.cos(a), P0[1] + TOE_R * Math.sin(a)];
+  let a1 = a0;
+  while (a1 < a0 + 1.4 && toe(a1)[1] > floor(toe(a1)[0]) + 0.02) a1 += 0.01;
+  const nF = 12, nT = 6;
+  for (let i = 0; i <= nF; i++) { const y = END_IN + (toe(a1)[0] - 0.12 - END_IN) * i / nF; push(S, [y, floor(y)], 1, -1); }
+  for (let i = 0; i <= nT; i++) push(S, toe(a1 + (a0 - a1) * i / nT), 0.35 - 0.25 * i / nT, -1);
+  push(S, pt(sE, -d0 * 0.5), occl(GAP), -1);
   rollIn(S, sE);
-  return { knuckle: K, short: S };
+
+  // --- the core: one body right across inside all five rows, so the hairlines between them are not slots ---
+  const C = [], sC = sE - 0.06, yC = pt(sC, -CORE_IN)[0], nC = 12;
+  for (let i = 0; i <= nC; i++) { const y = END_IN + 0.05 + (yC - END_IN - 0.05) * i / nC; C.push([y, floor(y) + CORE_IN]); }
+  for (let i = 0; i <= nC; i++) C.push(pt(sC + (sIn + 0.05 - sC) * i / nC, -CORE_IN));
+  return { knuckle: K, short: S, core: C };
 }
 
 function endLink(M, prof) {
@@ -260,6 +286,8 @@ function endLink(M, prof) {
     }, flank);
     (ROW_FINISH[i] === 'brushed' ? brushed : polished).push(...g.main);
   });
+  const core = extrude(prof.core, rows[4].x1 - rows[0].x0 - 0.6, { edge: 0 });
+  brushed.push(...[core.skin, core.capA, core.capB].map(g => paint(g, () => 0.08)));
   return { brushed: merge(brushed), polished: merge(polished) };
 }
 
