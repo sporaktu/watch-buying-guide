@@ -58,7 +58,7 @@ How I measured.
 | Case outline in plan | x 16.9 at y 13.3, 15.2 at 19, 14.0 at 22, 13.0 at the tip's outer corner | [P] P2 |
 | Lug top face near the tip | about 4.0 wide 2 mm from the tip, 3.0 at the tip | [P] P1, P2 |
 | Height stack | back to -2.1; mid-case 0 to 5.3; bezel 5.36 to 8.5 at its rim; insert 8.48 (outer) to 8.98 (inner); crystal top 9.9 | [E]: the 5.3 mid-case is from P5 (about 117 pixels at 21.9 a millimetre), the rest shared out to make 12.0 |
-| Lugs in profile | top falls from 5.3 to 1.2 at the tip, underside from 0 to -0.9; 2.1 thick at the tip | [E] from P5: the lugs hook down and thin towards their tips |
+| Lugs in profile | top falls from 5.3 to 1.2 at the tip, underside from 0 to -1.5; 2.7 thick at the tip | [E] from P5: the lugs hook down and thin towards their tips |
 | Crown | 6.9 across the flutes, end face at x 23.9, axis at z 2.9 | [P] P2 (6.8 on the picture, a little further from the camera than the scale); height [E] from P5. P5 alone reads nearer 6.4 |
 | Crown flutes | 24 | [E]: about 12 show across the visible half in P2 and P5 |
 | Crown guards | reach x 22.15 at y 4.5 each side; rounded shoulders that run back into the flank by about y 10.5 | [P] P2 for the reach; shape by eye from P2, P4, P5 |

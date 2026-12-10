@@ -64,7 +64,7 @@ The Fable 5.2 entry in the model comparison, on branch `sporaktu/gmt-fable`, cut
 Every figure marked [E] in the research file is an estimate. The ones that shape the model most:
 
 - All heights: no picture is a true profile. Mid-case 5.3, bezel 5.36 to 8.5, crystal top 9.9, back to -2.1.
-- The lug profile: top from 5.3 to 1.2 at the tip, underside to -0.9.
+- The lug profile: top from 5.3 to 1.2 at the tip, underside to -1.5 (2.7 thick at the tip, so the end link does not hang below it).
 - The crown: 6.9 across from one picture, where another reads nearer 6.4; 24 flutes.
 - The crown guards' shape beyond their reach of 22.15.
 - The bracelet: 16 mm at the clasp, 3.0 thick, pitch 2.9, taper spent in 20 mm.
