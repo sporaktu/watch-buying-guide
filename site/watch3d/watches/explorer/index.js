@@ -23,8 +23,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 
-const STRICT = false;
-
 /** frozen: the time is pinned for a screenshot; nothing may then move by dt (nothing here does). */
 export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
@@ -34,19 +32,11 @@ export async function build({ M, renderer, frozen = false }) {
 
   const built = {};
   for (const [name, load, fn] of PARTS) {
-    try {
-      const mod = await load();
-      const part = await mod[fn]({ M, renderer, frozen, report });
-      if (!part || !part.group) throw new Error(`explorer: ${name} built nothing`);
-      group.add(part.group);
-      built[name] = part;
-    } catch (err) {
-      // WHILE THE PARTS ARE BEING BUILT SIDE BY SIDE: a part that fails is left out and reported, so the others can
-      // still be seen. The shot tool fails on the warning. STRICT is set once the parts are in.
-      if (STRICT) throw err;
-      console.warn(`explorer: ${name} failed`, err);
-      report.warnings.push(`${name}: failed to build: ${err && err.message}`);
-    }
+    const mod = await load();
+    const part = await mod[fn]({ M, renderer, frozen, report });
+    if (!part || !part.group) throw new Error(`explorer: ${name} built nothing`);
+    group.add(part.group);
+    built[name] = part;
   }
 
   const tick = (date, dt, camera) => {

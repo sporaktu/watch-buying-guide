@@ -18,7 +18,7 @@ const HOUR = {
   ringY: 4.86,           // centre of the circle: 0.586 of the hand's length on both photographs
   ringR: 1.58,           // its outer radius: 3.2 and 3.1 across
   rim: 0.31,             // width of the rim round the lume
-  bar: 0.09,             // half-width of each of the three spokes: 0.15 to 0.18 across
+  bar: 0.13,             // half-width of each of the three spokes: 0.26 to 0.27 across on front-2.jpg at 3x
   tipHalf: 0.7,          // half-width of the pointed tip where it leaves the circle
   stemLume: [1.05, 3.15, 0.19],  // the strip on the stem: from, to, half-width
   tipLume: [6.52, 7.2, 0.25],    // the small triangle in the tip: base, point, half-width of the base
