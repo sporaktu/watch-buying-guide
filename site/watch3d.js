@@ -51,7 +51,15 @@
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
   // default and is left out, and so is a watch turned by hand (the list's empty value): no view names where it is.
   // ?cam= is read on arrival only and is never written: any change this file makes to the address drops it.
-  const mark = () => dials.address({ full: '1', view: view.value && view.value !== 'hero' ? view.value : null, cam: null });
+  // While the watch turns by itself the list's empty entry is relabelled with the view it set out from, so the list
+  // still names that view and choosing it again is a change that puts the camera back; turnedFrom keeps it in the address.
+  let turnedFrom = '';
+  const blank = view.querySelector('option[value=""]'), byHand = blank.textContent;
+  const unturn = () => { turnedFrom = ''; blank.textContent = byHand; };
+  const mark = () => {
+    const v = view.value || turnedFrom;
+    dials.address({ full: '1', view: v && v !== 'hero' ? v : null, cam: null });
+  };
 
   function show() {
     wait.textContent = '';
@@ -132,7 +140,12 @@
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(new Error('The WebGL context was lost.')),
       onError: err => fail(err),   // the watch's own code threw while it was showing
-      onInteract: () => { view.value = ''; if (on) mark(); }   // the list reads Turned by hand, so any named view can be chosen again
+      onInteract: () => { unturn(); view.value = ''; if (on) mark(); },   // the list reads Turned by hand, so any named view can be chosen again
+      onView: name => { unturn(); view.value = name; if (on) mark(); },   // the reader reset the camera to this view
+      onTurn: () => {   // the slow turn began: the list keeps naming the view it left, and choosing that view goes back to it
+        if (!view.value) return;
+        turnedFrom = view.value; blank.textContent = view.selectedOptions[0].textContent; view.value = '';
+      }
     };
     // The page's ?time= (and ?date=) freezes the flat dial's clock; the 3D watch follows it, so screenshots can be compared.
     // The same checks as dials.js: a time out of range is ignored there, and the 3D watch then keeps the live time too.
@@ -165,7 +178,7 @@
   }
 
   btn.addEventListener('click', () => { if (on) leave(false); else enter(); });
-  view.addEventListener('change', () => { if (!view.value) return; if (handle) handle.setView(view.value); if (on) mark(); });
+  view.addEventListener('change', () => { if (!view.value) return; unturn(); if (handle) handle.setView(view.value); if (on) mark(); });
   document.addEventListener('wbm-dial', () => {
     if (!on) return;
     const id = WATCHES[dials.current()];
