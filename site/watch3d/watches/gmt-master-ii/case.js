@@ -384,11 +384,22 @@ function lens(M) {
   const P = top.attributes.position, Nn = top.attributes.normal;
   for (let k = 0; k < P.count; k++) if (Math.hypot(P.getX(k) - cx, P.getY(k)) < 1e-6 || !Number.isFinite(Nn.getX(k))) Nn.setXYZ(k, 0, 0, 1);
   const opt = { cast: false, receive: false };
-  const shell = part(merge([side.clone(), top.clone()]), M.crystal, 'date lens', opt);
+  // The dome lies over the crystal's own top, so its reflection is on top of that one: it is kept weak, and the
+  // lens is as dark as the dial inside. The wall and shoulder keep the full reflection, as the lens's outline.
+  const soft = M.crystal.clone();
+  soft.name = 'lensDome';
+  soft.specularIntensity = M.crystal.specularIntensity * GLASS.lens;
+  const rim = top.clone(), cap = top.clone(), all = Array.from(top.index.array), perRow = ns + nj;
+  const pick = (keep) => all.filter((v, k) => keep(Math.floor(k / 6) % perRow));
+  rim.setIndex(pick(j => j < ns));
+  cap.setIndex(pick(j => j >= ns));
+  const shell = part(merge([side.clone(), rim]), M.crystal, 'date lens', opt);
+  const shellDome = part(cap, soft, 'date lens dome', opt);
+  shellDome.renderOrder = 20;
   const bodyWall = part(side, glassBody(0.2, 0.3), 'date lens wall body', opt);
   const bodyDome = part(top, glassBody(0, 0.55), 'date lens dome body', opt);
   shell.renderOrder = 20; bodyWall.renderOrder = 18; bodyDome.renderOrder = 18;
-  return [shell, bodyWall, bodyDome];
+  return [shell, shellDome, bodyWall, bodyDome];
 }
 
 /** The polished seat the crystal's edge rests on, and the black gasket inside it. */
@@ -404,9 +415,22 @@ function seat(M) {
   return [part(ring, M.polished, 'crystal seat'), part(gasket, M.gasket, 'crystal gasket', { cast: false })];
 }
 
+// This watch's sapphire (M is this build's own copy of the kit's materials). The kit's glass returns 0.2 of the
+// studio at a glancing angle, which on a flat crystal lays a bright panel over the whole dial when the watch is
+// tipped. Here it returns `edge` at a glancing angle and about half the kit's face on (`face` scales the tint that
+// sets the face-on return); the underside returns `inner` of that, and the lens's dome `lens` of it.
+const GLASS = { edge: 0.07, face: 1.6, inner: 0.45, lens: 0.35 };
+function tuneGlass(M) {
+  for (const [glass, k] of [[M.crystal, 1], [M.crystalInner, GLASS.inner]]) {
+    glass.specularIntensity = GLASS.edge * k;
+    if (glass.specularColor) glass.specularColor.setRGB(0.72 * GLASS.face, 0.84 * GLASS.face, 1.0 * GLASS.face);
+  }
+}
+
 export function buildCase({ M, renderer, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'head';
+  tuneGlass(M);
   const cr = crown(M);
   const glass = crystal(M);
   group.add(...body(M, report), cr, glass, ...seat(M));
