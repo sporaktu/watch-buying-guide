@@ -14,7 +14,7 @@
 // pin line (the outside of the bracelet). Here the outside faces -Z, so each geometry is turned half a turn about Y and
 // set down on the pin line at the end: the meshes are in the watch's frame.
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, arc, extrude, roundPoly, bevelPlate, gridGeo, merge } from '../../kit/geo.js';
+import { BRUSH_TILE, arc, extrude, roundPoly, bevelPlate, insetPoly, gridGeo, merge } from '../../kit/geo.js';
 import { BAND, RHO, ROW_FINISH, rowsAt, solveBand } from './band.js';
 import { coronetShapes } from './coronet.js';
 
@@ -23,8 +23,8 @@ export const CLASP = {
   // W1 shows the cover and the catch finished like the bracelet's rows: brushed outer bands and a polished centre band.
   // false gives the plainer reading: a cover brushed right across and a catch polished right across.
   centreBand: true,
-  sag: 0.4,            // how far the clasp's curve has fallen away at the pins (it is level; its faces are bowed)
-  coverTop: 2.1,       // outer face of the cover above the pin line, at the middle
+  sag: 0.7,            // how far the clasp's curve has fallen away at the pins (it is level; its faces are bowed)
+  coverTop: 2.25,      // outer face of the cover above the pin line, at the middle
   coverUnder: 0.6,     // floor of the channel on its wrist side
   lip: -0.8,           // lower edge of the cover's and the catch's side walls: the walls are about 2.9 tall, as in W1
   coverWall: 0.85,
@@ -32,17 +32,18 @@ export const CLASP = {
   chamfer: 0.42,       // polished chamfer along the long edges
   coverY0: -6.6,       // the cover's full section runs from here...
   coverY1: 14.2,       // ...to here; beyond are its three knuckles
-  tongueTop: 1.2,      // the cover's stepped-down end, under the catch
-  catchTop: 2.33,      // the catch stands 0.23 proud of the cover
-  catchUnder: 1.35,
+  tongueTop: 1.3,      // the cover's stepped-down end, under the catch
+  catchTop: 2.48,      // the catch stands 0.23 proud of the cover
+  catchUnder: 1.45,
   catchWall: 1.0,
   catchY0: -12.4,
   catchY1: -6.9,       // 0.3 of air between the catch and the cover's full section
   bandHalf: 4.5,       // half the centre band: the three centre rows
   bandRaise: 0.05,
   bandCrown: 0.26,     // the polished band is bowed across so it does not mirror one patch of the room
-  coronet: 4.4,        // height of the emblem on the catch
-  relief: 0.3,
+  coronet: 4.7,        // height of the emblem on the catch
+  relief: 0.36,
+  embolden: 0.08,      // the emblem's outlines are grown by this much: on W1 its prongs are stout fingers in high relief
   tilt: 0.05,          // the emblem leans this much (radians) so its faces do not mirror what the band under it mirrors
   // The cover is hinged to blade A under the catch; A runs to the fold at the far end; B comes back over it and ends
   // in the Easylink link, which reaches the end block at the catch's hinge (where the other half of the bracelet leaves).
@@ -226,12 +227,14 @@ function coronet(yc, base) {
   const geos = coronetOutlines().map((poly, i) => {
     const ball = i < 10 && i % 2 === 1, band = i === 10, jewel = i === 11;
     const z1 = C.relief + (ball ? 0.06 : band ? -0.03 : jewel ? -0.07 : 0);
-    return bevelPlate(poly, -0.22, z1, ball ? 0.12 : band ? 0.09 : jewel ? 0.07 : 0.05, { drop: ball ? 0.15 : band ? 0.13 : jewel ? 0.08 : 0.12 });
+    return bevelPlate(poly, -0.26, z1, ball ? 0.15 : band ? 0.1 : jewel ? 0.07 : 0.07, { drop: ball ? 0.17 : band ? 0.14 : jewel ? 0.08 : 0.15 });
   });
   return merge(geos).rotateX(Math.atan(slope(yc)) + C.tilt).translate(0, yc, base + bend(yc));
 }
 /** The emblem's outlines turned half a turn: prongs towards -y, band towards the cover. */
-function coronetOutlines() { return coronetShapes(C.coronet, 0, 0, 16).map(poly => poly.map(([x, y]) => [-x, -y])); }
+function coronetOutlines() {
+  return coronetShapes(C.coronet, 0, 0, 16).map((poly, i) => insetPoly(poly.map(([x, y]) => [-x, -y]), i === 10 ? -0.05 : i === 11 ? -0.03 : -C.embolden));
+}
 
 export function buildClasp({ M, renderer, frozen, report }) {
   const group = new THREE.Group();
@@ -274,7 +277,7 @@ export function buildClasp({ M, renderer, frozen, report }) {
   const arm = knuckleProfile(-1, 3.9, [[-3.9, C.lip, 0.1], [-2.7, C.lip, 0.4], [-1.7, -RHO, 0.5]]);
   for (const i of [0, 4]) {
     const r = rows[i];
-    polished.push(across(arm, r.x1 - r.x0, { center: (r.x0 + r.x1) / 2, edge: 0.12, crown: 0.03 }));
+    brushed.push(across(arm, r.x1 - r.x0, { center: (r.x0 + r.x1) / 2, edge: 0.12, crown: 0.03 }));   // brushed, as the outer rows are
   }
   polished.push(across(knuckleProfile(-1, 1.9), rows[2].x1 - rows[2].x0, { edge: 0.12, crown: 0.16 }));
   // the end block between the arms: with the bracelet's last pieces it reads as one polished centre piece
@@ -284,8 +287,8 @@ export function buildClasp({ M, renderer, frozen, report }) {
   const bandBox = coronetOutlines()[10].reduce((b, [x, y]) => [Math.min(b[0], x), Math.max(b[1], x), Math.max(b[2], y)], [9, -9, -9]);
   const emblemY = C.catchY1 - 0.15 - bandBox[2];          // the emblem's band ends just short of the catch's edge
   polished.push(slab(C.catchY1 - 0.6, C.catchY1 + 0.6, C.catchTop - 0.15, crownTop + 0.1, bandBox[1] - bandBox[0] + 0.5, { r: 0.1, edge: 0.09 }));
-  add('clasp knuckles, brushed', M.brushed, brushed);
-  add('clasp knuckles and catch arms', M.polished, polished);
+  add('clasp knuckles and catch arms, brushed', M.brushed, brushed);
+  add('clasp knuckles, end block and lip, polished', M.polished, polished);
   add('clasp coronet', M.polished, [coronet(emblemY, crownTop)]);
 
   // --- the wrist side: two blades, their hinges and the Easylink link ---
