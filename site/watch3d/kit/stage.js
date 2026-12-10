@@ -2,7 +2,7 @@
 // frame loop are here and shared by every watch; which watch it shows is a watch id, whose folder under watches/ is
 // imported when it is asked for. Adapted from the first watch's own full-window page. The differences: it fills and
 // follows a container instead of the window, it draws on a transparent ground (and the crystal's blending is set to
-// suit one), the wheel zooms only when the page cannot use it (see wheelZoom), options take the place of the
+// suit one), the wheel over the watch zooms it (see wheelZoom), options take the place of the
 // page-address parameters, and the loop can be stopped and the whole thing disposed.
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
@@ -118,11 +118,11 @@ function makeClock(time, date) {
  *        onTurn: called when the slow turn (below) starts to move the camera; not onInteract, as the reader did nothing
  *        onView: called with the view's name when the reader resets the camera (a double-click, the reset button or the
  *                0 key), which puts back the view last set (the three-quarter one after setCamera)
- *        wheelZoom: 'auto' (the default), 'always' or 'modifier'. Who the mouse wheel and a trackpad's scroll belong to.
- *                With Ctrl or Cmd held (and a trackpad's pinch, which comes as a wheel with Ctrl) the wheel zooms the
- *                watch, towards the pointer, always. Without, it zooms only under 'always', or under 'auto' when the
- *                page has nothing to scroll or the watch's element is full screen; otherwise it scrolls the page, and a
- *                hint over the watch says to hold Ctrl (Cmd on a Mac).
+ *        wheelZoom: 'always' (the default), 'auto' or 'modifier'. Who the mouse wheel and a trackpad's scroll over the
+ *                watch belong to. With Ctrl or Cmd held (and a trackpad's pinch, which comes as a wheel with Ctrl) the
+ *                wheel zooms the watch, towards the pointer, always. Without, it zooms under 'always'; under 'auto'
+ *                only when the page has nothing to scroll or the watch's element is full screen; under 'modifier'
+ *                never. When it does not zoom, it scrolls the page. Off the watch, the wheel is always the page's.
  *
  * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
  * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
@@ -598,10 +598,10 @@ export async function mount(container, options = {}) {
       outward.direction.normalize();
       if (outward.intersectBox(keepOut, camera.position)) camera.position.addScaledVector(outward.direction, 0.01);
     }
-    // The page has nothing to scroll (or the watch is full screen): a plain wheel can be the watch's.
+    // Whether a plain wheel (no Ctrl or Cmd) over the watch zooms it; see wheelZoom.
     function wheelIsOurs() {
-      if (options.wheelZoom === 'always') return true;
       if (options.wheelZoom === 'modifier') return false;
+      if (options.wheelZoom !== 'auto') return true;   // 'always', the default
       const fs = document.fullscreenElement;
       if (fs && (fs === container || fs.contains(container))) return true;
       const se = document.scrollingElement || document.documentElement;
@@ -609,10 +609,7 @@ export async function mount(container, options = {}) {
     }
     function zoomWheel(ev) {
       if (!current || !ready) return;
-      if (!(ev.ctrlKey || ev.metaKey) && !wheelIsOurs()) {   // the page's: it scrolls, and the hint says how to zoom
-        if (ev.deltaY) hint();
-        return;
-      }
+      if (!(ev.ctrlKey || ev.metaKey) && !wheelIsOurs()) return;   // the page's: it scrolls
       ev.preventDefault();   // neither the page's scroll nor the browser's own Ctrl+wheel zoom
       const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1);
       if (!dy) return;
@@ -629,8 +626,8 @@ export async function mount(container, options = {}) {
     }
     listen(canvas, 'dblclick', (ev) => { if (!hit(ev)) reset(); });
 
-    // The zoom buttons, in the stage's bottom left corner, and the hint shown when a plain wheel scrolls the page past
-    // the watch. Both follow the canvas: hidden while it is, and taken away with it.
+    // The zoom buttons, in the stage's bottom left corner. They follow the canvas: hidden while it is, and taken away
+    // with it.
     const STEP = 1.35;
     const ui = document.createElement('div');
     ui.className = 'watch3d-zoom';
@@ -670,23 +667,10 @@ export async function mount(container, options = {}) {
       };
       syncTurn();
     }
-    const tip = document.createElement('div');
-    tip.className = 'watch3d-hint';
-    tip.setAttribute('aria-hidden', 'true');
-    tip.textContent = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ + scroll to zoom' : 'Ctrl + scroll to zoom';
-    tip.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;padding:10px 14px;'
-      + 'border:1px solid var(--ink,#111);background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;'
-      + 'white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s';
-    let tipTimer = 0;
-    function hint() {
-      tip.style.opacity = '1';
-      clearTimeout(tipTimer);
-      tipTimer = setTimeout(() => { tip.style.opacity = '0'; }, 1400);
-    }
-    undo.push(() => { clearTimeout(tipTimer); ui.remove(); tip.remove(); });
-    container.append(ui, tip);
+    undo.push(() => { ui.remove(); });
+    container.append(ui);
     // (display rather than hidden, which the inline display would override)
-    const follow = () => { const off = canvas.hidden || !ready; ui.style.display = off ? 'none' : 'flex'; tip.style.display = off ? 'none' : ''; };
+    const follow = () => { const off = canvas.hidden || !ready; ui.style.display = off ? 'none' : 'flex'; };
     const mo = new MutationObserver(follow);
     mo.observe(canvas, { attributes: true, attributeFilter: ['hidden'] });
     undo.push(() => mo.disconnect());
