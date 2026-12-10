@@ -25,9 +25,10 @@ export const CLASP = {
   centreBand: true,
   sag: 0.4,            // how far the clasp's curve has fallen away at the pins (it is level; its faces are bowed)
   coverTop: 2.1,       // outer face of the cover above the pin line, at the middle
-  coverUnder: 0.55,    // floor of the channel on its wrist side
-  lip: 0.25,           // lower edge of the cover's and the catch's side walls
+  coverUnder: 0.6,     // floor of the channel on its wrist side
+  lip: -0.8,           // lower edge of the cover's and the catch's side walls: the walls are about 2.9 tall, as in W1
   coverWall: 0.85,
+  bulge: 0.14,         // the side walls are bowed out by this much so they do not mirror one patch of the room
   chamfer: 0.42,       // polished chamfer along the long edges
   coverY0: -6.6,       // the cover's full section runs from here...
   coverY1: 14.2,       // ...to here; beyond are its three knuckles
@@ -41,10 +42,13 @@ export const CLASP = {
   bandRaise: 0.05,
   bandCrown: 0.16,     // the polished band is bowed across so it does not mirror one patch of the room
   coronet: 4.4,        // height of the emblem on the catch
-  relief: 0.24,
-  bladeA: { y0: -11.2, y1: 12.3, o0: -0.45, o1: 0.1, w: 9 },
-  bladeB: { y0: -11.2, y1: 4.6, o0: -1.2, o1: -0.65, w: 7 },
-  easylink: { y0: 4.6, y1: 9.6, o0: -1.16, o1: -0.7, w: 5.6 },
+  relief: 0.3,
+  tilt: 0.05,          // the emblem leans this much (radians) so its faces do not mirror what the band under it mirrors
+  // The cover is hinged to blade A under the catch; A runs to the fold at the far end; B comes back over it and ends
+  // in the Easylink link, which reaches the end block at the catch's hinge (where the other half of the bracelet leaves).
+  bladeA: { y0: -10.6, y1: 12.3, o0: -0.35, o1: 0.2, w: 9 },
+  bladeB: { y0: -4.6, y1: 12.3, o0: -1.2, o1: -0.65, w: 7 },
+  easylink: { y0: -9.8, y1: -4.6, o0: -1.22, o1: -0.72, w: 5.6 },
   knuckleUp: 1.5,      // top of a knuckle above the pin line (a link's is BAND.thicknessUp)
   rodR: 0.4,
 };
@@ -97,6 +101,16 @@ function barrel(y, o, r, length) {
   return new THREE.CylinderGeometry(r, r, length, 28).rotateZ(Q).translate(0, y, o + bend(y));
 }
 
+/** A hinge: a barrel in three knuckles with a hair of air between them, the middle one a little slimmer. */
+function hinge(y, o, r, length) {
+  const side = length * 0.3 - 0.04, mid = length * 0.4 - 0.04;
+  return [
+    barrel(y, o, r, side).translate(-(length - side) / 2, 0, 0),
+    barrel(y, o, r * 0.93, mid),
+    barrel(y, o, r, side).translate((length - side) / 2, 0, 0),
+  ];
+}
+
 /**
  * Side profile of a knuckle: it wraps the rod at (s * PIN, 0) with a half-round of radius RHO on the wrist side and a
  * rounded shoulder on the outside, as a link does, and runs `back` towards the middle of the clasp. s is -1 or 1.
@@ -117,10 +131,10 @@ function knuckleProfile(s, back, tail = null) {
  * right wall down, then the inside), each point [x, o, ix, io] with the direction it is drawn in at a rounded end.
  */
 function capSection({ top, under, wall, banded }) {
-  const hw = BAND.widthClasp / 2, lip = C.lip, ch = C.chamfer, bulge = 0.07, bh = C.bandHalf, bev = 0.07;
+  const hw = BAND.widthClasp / 2, lip = C.lip, ch = C.chamfer, bulge = C.bulge, bh = C.bandHalf, bev = 0.07;
   const left = [];
   const w = [];
-  for (let k = 0; k <= 6; k++) { const s = k / 6; w.push([-hw + bulge * (2 * s - 1) ** 2, lip + (top - ch - lip) * s, 1, k === 6 ? -0.41 : 0]); }
+  for (let k = 0; k <= 10; k++) { const s = k / 10; w.push([-hw + bulge * (2 * s - 1) ** 2, lip + (top - ch - lip) * s, 1, k === 10 ? -0.41 : 0]); }
   left.push({ name: 'wall', pts: w });
   const x1 = -hw + bulge + ch;
   left.push({ name: 'chamfer', pts: [[-hw + bulge, top - ch, 1, -0.41], [x1, top, 0.41, -1]] });
@@ -140,11 +154,12 @@ function capSection({ top, under, wall, banded }) {
   const xi = hw - wall, xo = hw - bulge;
   return [
     ...left, centre, ...left.map(mirror).reverse(),
-    { name: 'lip', pts: [[xo, lip, -1, 0], [xi, lip, 0, 0]] },
-    { name: 'inside', pts: [[xi, lip, 0, 0], [xi, under, 0, 0]] },
-    { name: 'under', pts: [[xi, under, 0, 0], [xi - 0.1, under, 0, 0], [-xi + 0.1, under, 0, 0], [-xi, under, 0, 0]] },
-    { name: 'inside', pts: [[-xi, under, 0, 0], [-xi, lip, 0, 0]] },
-    { name: 'lip', pts: [[-xi, lip, 0, 0], [-xo, lip, 1, 0]] },
+    // the channel on the wrist side is shaded towards its floor, which sits in the blades' shadow
+    { name: 'lip', shade: [1, 1], pts: [[xo, lip, -1, 0], [xi, lip, 0, 0]] },
+    { name: 'inside', shade: [1, 0.8, 0.5], pts: [[xi, lip, 0, 0], [xi, lip + 0.3, 0, 0], [xi, under, 0, 0]] },
+    { name: 'under', shade: [0.5, 0.45, 0.45, 0.5], pts: [[xi, under, 0, 0], [xi - 0.1, under, 0, 0], [-xi + 0.1, under, 0, 0], [-xi, under, 0, 0]] },
+    { name: 'inside', shade: [0.5, 0.8, 1], pts: [[-xi, under, 0, 0], [-xi, lip + 0.3, 0, 0], [-xi, lip, 0, 0]] },
+    { name: 'lip', shade: [1, 1], pts: [[-xi, lip, 0, 0], [-xo, lip, 1, 0]] },
   ];
 }
 
@@ -170,7 +185,8 @@ function sweep(strips, y0, y1, round = 0.22) {
       o[0] = p[0] + p[2] * d; o[1] = y; o[2] = p[1] + p[3] * d + bend(y);
     };
     const uv = (i, j, o) => { o[0] = st[j][0] / BRUSH_TILE; o[1] = len[i] / BRUSH_TILE; };
-    put(s.name, gridGeo(n, st.length, pos, uv));
+    const color = s.shade ? (i, j, o) => { o[0] = o[1] = o[2] = s.shade[i]; } : null;
+    put(s.name, gridGeo(n, st.length, pos, uv, { color }));
   }
   // the two end faces: the section as it stands at the last station, triangulated
   const ring = [];
@@ -206,15 +222,15 @@ function sweep(strips, y0, y1, round = 0.22) {
 
 /** The coronet in relief, lying on the catch with its band towards the cover: flat-shaded facets. */
 function coronet(yc, base) {
-  const h = C.coronet;
-  const shapes = coronetShapes(h, 0, 0, 16).map(poly => poly.map(([x, y]) => [-x, -y]));
-  const geos = shapes.map((poly, i) => {
+  const geos = coronetOutlines().map((poly, i) => {
     const ball = i < 10 && i % 2 === 1, band = i === 10, jewel = i === 11;
-    const z1 = base + C.relief + (ball ? 0.05 : band ? -0.03 : jewel ? -0.06 : 0);
-    return bevelPlate(poly, base - 0.12, z1, ball ? 0.11 : band ? 0.08 : jewel ? 0.07 : 0.045);
+    const z1 = C.relief + (ball ? 0.06 : band ? -0.03 : jewel ? -0.07 : 0);
+    return bevelPlate(poly, -0.22, z1, ball ? 0.12 : band ? 0.09 : jewel ? 0.07 : 0.05, { drop: ball ? 0.15 : band ? 0.13 : jewel ? 0.08 : 0.12 });
   });
-  return merge(geos).rotateX(Math.atan(slope(yc))).translate(0, yc, bend(yc));
+  return merge(geos).rotateX(Math.atan(slope(yc)) + C.tilt).translate(0, yc, base + bend(yc));
 }
+/** The emblem's outlines turned half a turn: prongs towards -y, band towards the cover. */
+function coronetOutlines() { return coronetShapes(C.coronet, 0, 0, 16).map(poly => poly.map(([x, y]) => [-x, -y])); }
 
 export function buildClasp({ M, renderer, frozen, report }) {
   const group = new THREE.Group();
@@ -237,12 +253,12 @@ export function buildClasp({ M, renderer, frozen, report }) {
     add('clasp cover face', M.brushed, [pick(cover, 'face')]);
     add('clasp cover edges and catch', M.polished, [pick(cover, 'chamfer', 'wall', 'end'), pick(catchCap, 'face', 'chamfer', 'wall', 'end')]);
   }
-  add('clasp cover, inside', M.satin, [pick(cover, 'lip', 'inside', 'under'), pick(catchCap, 'lip', 'inside', 'under')]);
+  add('clasp cover, inside', M.brushedAO, [pick(cover, 'lip', 'inside', 'under'), pick(catchCap, 'lip', 'inside', 'under')]);
 
   // The cover's stepped-down end under the catch, and the neck that ties it to the end block at the catch's hinge.
   add('clasp tongue', M.satin, [
-    slab(-11.85, C.coverY0 + 0.4, C.lip, C.tongueTop, W - 2 * C.catchWall - 0.6),
-    slab(-13.0, -11.6, C.lip + 0.02, C.tongueTop - 0.02, 8.8),
+    slab(-11.85, C.coverY0 + 0.4, 0.45, C.tongueTop, W - 2 * C.catchWall - 0.6),
+    slab(-13.0, -11.6, 0.3, C.tongueTop - 0.02, 8.8),
   ]);
 
   // --- the +y end: three knuckles on the cover's end, in rows 1, 3 and 5 ---
@@ -254,7 +270,7 @@ export function buildClasp({ M, renderer, frozen, report }) {
   }
 
   // --- the -y end: the catch's two arms wrap the rod in rows 1 and 5; the end block holds it in row 3 ---
-  const arm = knuckleProfile(-1, 4.0, [[-4.0, C.lip, 0.1], [-2.9, C.lip, 0.5], [-1.5, -RHO, 0.7]]);
+  const arm = knuckleProfile(-1, 3.9, [[-3.9, C.lip, 0.1], [-2.7, C.lip, 0.4], [-1.7, -RHO, 0.5]]);
   for (const i of [0, 4]) {
     const r = rows[i];
     polished.push(across(arm, r.x1 - r.x0, { center: (r.x0 + r.x1) / 2, edge: 0.12, crown: 0.03 }));
@@ -263,25 +279,28 @@ export function buildClasp({ M, renderer, frozen, report }) {
   // the end block between the arms: with the bracelet's last pieces it reads as one polished centre piece
   polished.push(slab(-14.4, -12.52, -1.25, C.knuckleUp, rows[3].x1 - rows[1].x0, { r: 0.3, edge: 0.14, crown: 0.1 }));
   // the lip that lifts the catch, over the gap and the cover's end
-  const lipO = C.catchTop + C.bandRaise;
-  polished.push(slab(-7.7, -6.0, lipO, lipO + 0.26, 3.1, { r: 0.1, edge: 0.09 }));
+  const crownTop = C.catchTop + C.bandRaise + (C.centreBand ? C.bandCrown : 0.05);
+  const bandBox = coronetOutlines()[10].reduce((b, [x, y]) => [Math.min(b[0], x), Math.max(b[1], x), Math.max(b[2], y)], [9, -9, -9]);
+  const emblemY = C.catchY1 - 0.15 - bandBox[2];          // the emblem's band ends just short of the catch's edge
+  polished.push(slab(C.catchY1 - 0.6, C.catchY1 + 0.6, C.catchTop - 0.15, crownTop + 0.1, bandBox[1] - bandBox[0] + 0.5, { r: 0.1, edge: 0.09 }));
   add('clasp knuckles, brushed', M.brushed, brushed);
   add('clasp knuckles and catch arms', M.polished, polished);
-  add('clasp coronet', M.polished, [coronet(C.catchY1 - 0.1 - C.coronet / 2, C.catchTop + C.bandRaise + (C.centreBand ? C.bandCrown : 0.05))]);
+  add('clasp coronet', M.polished, [coronet(emblemY, crownTop)]);
 
   // --- the wrist side: two blades, their hinges and the Easylink link ---
   const A = C.bladeA, Bl = C.bladeB, E = C.easylink;
-  add('clasp blades', M.satin, [
-    slab(A.y0, A.y1, A.o0, A.o1, A.w, { r: 0.2 }),
-    slab(Bl.y0, Bl.y1, Bl.o0, Bl.o1, Bl.w, { r: 0.2 }),
+  add('clasp blade, inner', M.satin, [slab(A.y0, A.y1, A.o0, A.o1, A.w, { r: 0.2 })]);
+  add('clasp blade, outer', M.brushed, [slab(Bl.y0, Bl.y1, Bl.o0, Bl.o1, Bl.w, { r: 0.2, crown: 0.04 })]);
+  add('clasp easylink', M.polished, [
+    slab(E.y0, E.y1, E.o0, E.o1, E.w, { r: 0.2, edge: 0.14, crown: 0.14 }),
+    slab(-12.9, E.y0, E.o0 + 0.1, E.o1, 4.2, { r: 0.18, crown: 0.06 }),            // its tail, into the end block
   ]);
-  add('clasp easylink', M.satin, [slab(E.y0, E.y1, E.o0, E.o1, E.w, { r: 0.18 })]);
   const midA = (A.o0 + A.o1) / 2, midB = (Bl.o0 + Bl.o1) / 2;
   add('clasp hinges', M.polished, [
-    barrel(A.y1, midA, 0.62, W - 0.4),                       // blade to cover, its ends showing at the cover's sides
-    barrel(A.y0, (midA + midB) / 2, 0.72, A.w + 0.6),        // the fold between the two blades
-    barrel(Bl.y1, midB, 0.55, Bl.w + 0.6),                   // blade to Easylink
-    barrel(E.y1, midB + 0.08, 0.55, E.w + 0.6),              // Easylink to the blade above it
+    hinge(A.y0, midA + 0.05, 0.6, A.w + 1.6),                // the cover (its tongue) to blade A
+    hinge(A.y1, (midA + midB) / 2, 0.72, A.w + 0.8),         // the fold between the two blades
+    hinge(Bl.y0, midB, 0.56, Bl.w + 0.7),                    // blade B to the Easylink link
+    hinge(E.y0, midB - 0.02, 0.56, E.w + 0.7),               // the Easylink link to its tail
   ]);
 
   // --- the two rods ---

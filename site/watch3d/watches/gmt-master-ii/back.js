@@ -1,10 +1,10 @@
 // Case back: solid, screwed, plain. Everything below z = 0 inside D.backR, down to D.backZ at the centre.
 // From the case inward: a short polished wall and rounded edge, a wide polished bevel, a steep ring of fine flutes for
-// the case-back key, a polished shoulder, and a slightly domed centre brushed in circles round the axis.
+// the case-back key, a satin shoulder, and a slightly domed centre brushed in circles round the axis.
 // No engraving and no wording: the real back carries none.
 // Built in the watch's own frame (it faces -Z); with no lettering there is nothing to mirror.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, lathe } from '../../kit/geo.js';
+import { TAU, lathe, faceted } from '../../kit/geo.js';
 import { D } from './dims.js';
 
 /** The back's own figures, mm. All are estimates from picture W1 except the two that dims.js fixes. */
@@ -58,22 +58,23 @@ export function buildBack({ M, renderer, frozen, report }) {
   }
   centre.forEach((g, k) => group.add(mesh(g, M.brushed, `case back centre ${k + 1}`)));
 
-  // The shoulder between the centre and the flutes: polished, bowed so it bands the light.
+  // The shoulder between the centre and the flutes: satin and bowed (W1 shows it smooth and lighter than the bevel).
   const shoulder = lathe([bow([B.centreR, B.centreZ], [B.fluteR0, B.fluteZ0], 0.05, 10)], { segs: 192 });
 
   // The flutes: V grooves cut into a steep wall, running out to nothing at its foot and across its top edge.
-  // Six columns to a flute, so every flute is the same and its crest and valley each fall on a column.
+  // Two columns to a flute, one on each crest and one in each valley, and flat facets between: every flute is the
+  // same and its edges are crisp.
   const wall = [
     [B.fluteR0, B.fluteZ0], [13.3, -1.835], [13.44, -1.76], [13.54, -1.66], [13.7, -1.48], [13.9, -1.26],
     [14.1, -1.05], [14.24, -0.93], [14.34, -0.88], [B.fluteR1, B.fluteZ1],
   ];
   const cut = (z) => smooth((z - B.fluteZ0) / 0.1) * smooth((B.fluteZ1 - z) / 0.1);
   const wave = (phi) => { const u = (phi * B.flutes / TAU) % 1; return 1 - Math.abs(2 * u - 1); };   // 0 on a crest, 1 in a valley
-  const flutes = lathe([wall], {
-    segs: B.flutes * 6,
+  const flutes = faceted(lathe([wall], {
+    segs: B.flutes * 2,
     mod: (r, z, phi) => [r - B.fluteDepth * cut(z) * wave(phi), z],
-    shade: (r, z, phi) => 1 - 0.62 * cut(z) * wave(phi) ** 1.5,
-  });
+    shade: (r, z, phi) => 1 - 0.6 * cut(z) * wave(phi),
+  }));
 
   // The bevel out to the edge, a rounded corner, and the short wall that runs up into the case.
   const edge = D.backR;
@@ -83,14 +84,14 @@ export function buildBack({ M, renderer, frozen, report }) {
   ]], { segs: 256 });
 
   group.add(
-    mesh(shoulder, M.polished, 'case back shoulder'),
+    mesh(shoulder, M.satin, 'case back shoulder'),
     mesh(flutes, M.polishedAO, 'case back flutes'),
     mesh(bevel, M.polished, 'case back bevel'),
   );
 
   if (report) {
     let tris = 0;
-    group.traverse((o) => { if (o.isMesh) tris += o.geometry.index.count / 3; });
+    group.traverse((o) => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
     report.back = { flutes: B.flutes, triangles: tris };
     if (Math.abs(domeZ(0) - D.backZ) > 1e-9) report.warnings.push('back: the centre does not reach D.backZ');
   }
