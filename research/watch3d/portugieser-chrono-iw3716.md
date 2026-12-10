@@ -39,6 +39,8 @@ The task describes a steel Portugieser Chronograph with a silver dial, blue hand
 | 6 | ch24.pl/recenzja-iwc-portugieser-chronograph-zdjecia-live-dostepnosc-cena/ | 47 mm lug to lug (on IW371604), crown, lugs |
 | 7 | cnswatchbands.com/blog/best-watch-straps-for-the-iwc-portugieser/ and prestigetime.com (IW371605 page) | 20 mm between the lugs |
 | 8 | swisswatchexpo.com (IW371605 listing 42700) | the pictures measured below |
+| 9 | watchbands.co.uk/original-iwc-steel-buckle-for-portugieser-and-portofino-18mm/jvw-IWA17440-P | the IWC steel pin buckle, part IWA17440, 18 mm, with two pictures |
+| 10 | hailwoodpeters.com (IW371445 listing; pictures in the hailwood-watches bucket) | an IWC dark-brown alligator strap, front, back and edge |
 
 ## Pictures
 
@@ -49,6 +51,8 @@ The task describes a steel Portugieser Chronograph with a silver dial, blue hand
 | back | same listing, `..._263e1.jpg` | case back engraving and movement, tilted close-up |
 | profile | i0.wp.com/watchilove.com/wp-content/uploads/2020/02/IWC_Portugieser_Chronograph-9.jpg | a 3716 from 3 o'clock, low wide-angle camera |
 | brown strap | res.cloudinary.com/wc-photo/image/upload/v1754641578/product/0b76a8cfc2050c5e459aed2aec089cc8/2bd8fa3215bb1f904261311dcaa801f4.png | brown IWC alligator on a gold Portugieser Automatic 40 |
+| buckle | watchbands.co.uk/thumbnail/15/f2/cf/1761808923/f86766302f5bf7a4538437900ff0bd28_E__1920x1920.jpg (top view) and `.../bd/09/8a/1761808923/f86766302f5bf7a4538437900ff0bd28_P__1920x1920.jpg` (from an angle) | the polished steel pin buckle |
+| strap 2 | storage.googleapis.com/hailwood-watches/IWC%20Portugieser%20IW371445%20-4266.webp (also -4263, -4264, -4265, -42601) | IWC dark-brown alligator strap for a folding clasp: scales, stitching, lining |
 
 ## How I measured
 
@@ -157,11 +161,30 @@ plain steel slotted screws; the column wheel visible at one side.
 
 ## Strap and buckle
 
-From **brown strap** (a different watch, same maker and lug width) unless marked: 20 at the lugs narrowing to about
-18.8 lower down [P]; large squarish scales, one spanning about 65% of the width at the middle, smaller rounder
-scales along the edges; tone-on-tone stitching about 2 in from each edge; padded, with a dark edge; brown sampled
-at (92, 64, 53) in shade and (166, 140, 130) in highlight. Lengths, thickness, lining, keepers, holes: [E], set in
-band.js. The pin buckle: see "Not confirmed".
+**Strap.** From **brown strap** (a different watch, same maker and lug width) unless marked: 20 at the lugs narrowing
+to about 18.8 lower down [P]; large squarish scales, one spanning about 65% of the width at the middle, about three
+across near the lug [P: strap 2], smaller rounder scales along the edges; stitching about 2 in from each edge,
+tone-on-tone on brown strap and a lighter tan on strap 2; padded, with a dark edge; brown sampled at (92, 64, 53)
+in shade and (166, 140, 130) in highlight; lining smooth mid-brown leather [P: strap 2]. Lengths, thickness,
+keepers, holes and the shape of the tip: [E], set in band.js; strap 2 is the folding-clasp kind and shows none of
+them.
+
+**Buckle.** IWC's steel pin buckle for the Portugieser, part IWA17440, 18 mm [S: 9, the seller's description].
+Measured on **buckle** (top view) with the 18 inner width as the scale [P]:
+
+| Part | Figure |
+|---|---|
+| Across the two side arms, outside | 21.1 |
+| Across the rounded end-blocks at the pivot end | 24.1 |
+| Length, far bar to end-blocks | 14.2 |
+| Side arm, width in plan | 1.5 |
+| Far bar, depth in plan | about 2.9 |
+| Tang, thickness | 1.7, round section |
+
+A rounded-rectangle frame, polished all over. The far bar is bowed and domed, highest in the middle. `IWC` in serif
+capitals is engraved, dark, centred on the far bar's outer face; no other marking was seen (the underside was not
+shown). The tang rises in a curve from the pivot bar and rests its tip on the far bar. There is no true side view,
+so the bars' thickness is an estimate.
 
 ## The strap as numbers
 
@@ -172,7 +195,7 @@ band.js. The pin buckle: see "Not confirmed".
 
 - The serial number on the back (blanked in the picture): the model leaves it off rather than invent one.
 - The exact lettering style of the back engraving and its angular positions.
-- The steel pin buckle: no picture of one on this watch was found in the first two passes; a third lookup was
-  running when this file was written and its result is recorded in NOTES.md.
+- That the buckle pictured (part IWA17440) is the one fitted to this watch: that is the seller's statement. Its
+  thickness and underside were not seen.
 - Crown tooth count, pusher cap size, all heights other than the total, the crystal's dome.
 - Anything about the strap beyond its width, pattern and colour.
