@@ -47,7 +47,7 @@ export const D = {
   rehautZ: 7.4,
   trackR0: 13.75,       // printed minute marks
   trackR1: 14.8,
-  markerR1: 13.15,      // outer end of the batons and numerals (the triangle's base is at 12.8)
+  markerR1: 13.15,      // outer end of the batons, the numerals and the triangle's base
   markerTop: 6.38,      // top of the applied hour markers
   // --- hands (hands.js): heights of each hand's top face, in the order they are stacked ---
   hourZ: 6.56,

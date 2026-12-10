@@ -17,8 +17,8 @@ import { coronetShapes } from './coronet.js';
 // shows about 0.07 nearer 12 than it is (0.38 high times tan 10 degrees): the 3 and 9 measure 0.07 to 0.09 above
 // the centre line, the 6's outer edge 13.06 and the triangle's base 13.2. That shift is taken out below, which
 // puts the outer ends of all of them on D.markerR1.
-// ASKS dims.js: the triangle's base is given as 12.8 (in the comment on markerR1); the photograph, corrected as
-// above, puts the base of its metal surround at 13.13 to 13.15, level with the batons' outer ends.
+// The triangle's base: the photograph, corrected as above, puts the base of its metal surround at 13.13 to 13.15,
+// level with the batons' outer ends, so it takes D.markerR1 too.
 const TRI_BASE = D.markerR1;
 const TRI_POINT = 8.88;   // measured 8.95, less the 0.07
 

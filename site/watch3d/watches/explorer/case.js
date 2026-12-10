@@ -18,7 +18,7 @@ const ROLL_TOP = 0.25;        // the flank's top edge sits this far inside the o
 const ROLL_BOT = 1.2;         // its bottom edge is this far inside: the flank rolls under (side-1, tq-6, back-2)
 const UNDER_SHARE = 0.45;     // the roll-under never takes more than this share of the lug's width
 const TIP_BOW = 0.23;         // the lug's end lies this much further back at its outer corner than its inner (front-7)
-// ASKS dims.js: lugTop() runs straight on to the tip, which would leave a square end 2.8 thick. On side-1 the brushed
+// Not in dims.js: lugTop() runs straight on to the tip, which would leave a square end 3.4 thick. On side-1 the brushed
 // top rolls over the end instead, so over the last END_ROLL of the lug the top falls from lugTop() to the underside.
 const END_ROLL = 1.8;         // length of lug over which the top rolls down to the underside
 const END_ROUND = 2.4;        // how square that roll is: 2 is a quarter ellipse, more is squarer
@@ -26,12 +26,12 @@ const END_ROWS = 30;          // rows of points round the roll
 const SHEAR_FROM = 17;        // rows across the lug top turn from square (here) to the bowed line of the end
 const STEP = 0.15;            // spacing of the flank's rows along the case, away from the tips
 const SECTION_POINTS = 23;    // points up the flank's section
-// ASKS dims.js: where the flat case wall between the lugs stands (the end link's inner end meets it). 14.5 keeps its
+// Not in dims.js: where the flat case wall between the lugs stands (bracelet.js runs its end link 0.2 into it). 14.5 keeps its
 // top corner under the bezel's edge at the lug's inner face; the wall is flat, as on a case with the bracelet off.
 const WALL_Y = 14.5;
 const TOP_IN_R = D.bezelBaseR - 1.1;   // the case top is carried in to here, under the bezel
 const UNDER_IN_R = D.backR - 0.2;      // the underside is carried in to here, just inside the back's edge
-// ASKS dims.js: the spring bar's place. It is hung on the end link's own line, a link's half-thickness under its top,
+// Not in dims.js: the spring bar's place. It is hung on the end link's own line, a link's half-thickness under its top,
 // so a solid end link buries it and a hollow one shows it where it belongs: BAR_Y along the lug-top curve puts its
 // axis at y 17.82, z 1.99. Its sizes in springBars() are estimates.
 const BAR_Y = 18.7;

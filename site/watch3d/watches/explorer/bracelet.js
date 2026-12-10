@@ -32,12 +32,12 @@ const SLOT_HALF = 0.16;     // half the width of its slot
 const STUB_R = 0.78;        // the plain round end of the screw on the other flank
 const PROUD = 0.02;         // both stand this far out of the flank (screw 0 has 0.04 between the flank and the lug)
 const WASHER_R = 1.25;      // dark disc about each screw in the hairline between two rows; inside both bars at any bend
-const END_IN = 13.4;        // the end link runs in to this |y|, well inside the case wall (about 17) and under the bezel
+const END_IN = 14.3;        // the end link runs in to this |y|: 0.2 into the case wall (case.js, 14.5), under the bezel
 const END_FLOOR = 0.14;     // its underside sits this far above the lugs' undersides
 const END_SIDE = 0.03;      // it runs this far into each lug's inner face, so no slit is left beside it
-// ASKS band.js: with pin 0 at [21.185, -0.470], heading -42 degrees and links 1.6 deep under the screw line, link 0
-// and the end link's centre tab under screw 0 reach below the lugs' undersides between the lug tips (about 0.7 under
-// the screw, 1.4 at the tip). The tab is held to no more than link 0's own bars; the end link's shoulders stay above.
+// From band.js: with pin 0 at [21.185, -0.470], heading -42 degrees and links 1.6 deep under the screw line, link 0
+// and the end link's centre tab under screw 0 reach below the lugs' undersides between the lug tips (0.84 and 0.97
+// with the lug tip 3.4 thick). The tab is held to no more than link 0's own bars; the end link's shoulders stay above.
 const HANG_MAX = 1.0;       // the tab under screw 0 may show this far below the lug tips (see where it is used)
 const CLEAR_MIN = 0.1;      // two bars in one row must keep this much between them at the solved joints
 

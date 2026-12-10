@@ -61,13 +61,13 @@ rolex.com and Rolex's newsroom refused to load for the research agent, so Rolex'
 | Rehaut | 1.4 high, 0.35 wide in plan | height estimate, width measured |
 | Minute marks | r 13.75 to 14.8 | measured |
 | Numerals and batons, outer end | r 13.15 | measured |
-| Triangle at 12 | r 9.15 to 12.8 | measured |
+| Triangle at 12 | r 8.9 to 13.15 | measured (its base is level with the batons' outer ends) |
 | Crown | 6.0 across, stands 2.25 out of the flank | measured (5.8 across); 24 flutes counted from their pitch |
 | Mid-case height | 5.4 | estimate from the side photograph |
-| Case back | 28 across, fluted ring 22.4 to 24, flat centre 17.5, 2.15 deep | diameters measured off the back photograph (it is in perspective: within 5%); depth is what is left of the thickness |
-| Lug top fall, lug tip thickness | 3.9, 2.8 | estimate from the side photograph |
+| Case back | 28 across, fluted ring 22.4 to 24, flat centre 17.5, 2.15 deep, 132 flutes | diameters measured off the back photograph (it is in perspective: within 5%); depth is what is left of the thickness; flutes counted from their pitch over the far half of the ring, fair range 128 to 138 |
+| Lug top fall, lug tip thickness | 3.9, 3.4 | estimate from the side photograph; the tip is a little thicker than a link (3.2) |
 | Heights inside the crystal (dial, markers, hands) | see `dims.js` | estimate: stacked with 0.15 or more between each |
-| Hand lengths | hour 8.3, minute 13.0, seconds 14.0, lume dot at 6.9 | measured on SwissWatchExpo B |
+| Hand lengths | hour 8.3, minute 13.0, seconds 14.0, lume dot at 7.6 | measured on SwissWatchExpo B; the dot on both fronts (7.61 and 7.54) |
 
 Not found anywhere: the crown's diameter, the back's diameter, the weight, the bezel's width, crystal thickness, the
 movement's seat. The crown's end mark was not legible in any photograph: a Twinlock crown in steel carries the coronet
@@ -107,14 +107,15 @@ Gloss black. From the top:
   upper half between the triangle and the centre;
 - `SUPERLATIVE CHRONOMETER` over `OFFICIALLY CERTIFIED`, printed white, in the lower half;
 - `SWISS` coronet `MADE`, very small, at the dial's edge under the 6;
-- 60 printed white minute marks; the twelve at the hours are heavier;
+- 60 places on the printed white minute track, the twelve at the hours heavier. The one under the 6 is taken by
+  the small printed coronet of `SWISS MADE`, so 59 lines are drawn and the two beside it are cut short;
 - applied white-gold surrounds filled with Chromalight: a triangle at 12, Arabic 3, 6 and 9, and eight batons. The
   numerals are filled with lume as well (Monochrome: "the 3-6-9 numerals, like the rest of the markers, filled with
   Chromalight"), so each numeral is a white figure inside a thin polished outline;
 - rehaut engraved `ROLEX` repeated all round, with the coronet at 12 and the serial number at 6.
 
 Hands: a Mercedes hour hand, a plain sword minute hand, a seconds hand with a lume dot two thirds of the way out and
-a short tail; polished white gold with Chromalight. The crystal's laser-etched coronet at 6 was not visible in any
+a round counterweight on its tail; polished white gold with Chromalight. The crystal's laser-etched coronet at 6 was not visible in any
 photograph and is left out.
 
 ## Movement
@@ -144,9 +145,11 @@ on past the lug tips and holds the first screw, with the first link's outer bars
 photograph the first centre seam is 24.4 from the centre and the first outer seam about 19.5, which is where this
 scheme puts them (24.0 and 19.3 along the chain).
 
-Because a link is 10.2 long and only five carry the turn round one side of the wrist, each joint opens 25 to 31
-degrees in the model. The kit's default limit of 24 degrees was set for the GMT's 2.9 mm Jubilee pitch; `band.js`
-sets `maxTurn` to 40 for this bracelet. Photographs of the watch on a wrist show joints of this size next to the lugs.
+Because a link is 10.2 long and only five carry the turn round one side of the wrist, the joints open 19.5, 29.6,
+35.0, 31.7 and 22.2 degrees in the model (lug to clasp). The kit's default limit of 24 degrees was set for the GMT's
+2.9 mm Jubilee pitch; `band.js` sets `maxTurn` to 40 for this bracelet. The wrist-shape figures were searched for the
+flattest arrival at the clasp with no joint over 35; a flatter one needs a sixth link each side (a 200 mm loop).
+Photographs of the watch on a wrist show joints of this size next to the lugs.
 
 Not found: the bracelet's reference number, the clasp's engraving, the number of links supplied, the inside of the
 clasp (its blades are drawn after the closed photographs only).

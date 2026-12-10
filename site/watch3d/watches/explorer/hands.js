@@ -33,7 +33,7 @@ const MINUTE = {
   hub: 1.0,              // estimate: hidden between the hour hub and the seconds hub
 };
 const SECONDS = {
-  dotY: 7.6,             // centre of the lume dot: 7.61 and 7.54 on the two photographs. ASKS dims.js: the research gives 6.9
+  dotY: 7.6,             // centre of the lume dot: 7.61 and 7.54 on the two photographs. the research file's first figure, 6.9, was a rough reading
   dotR: 0.56,            // the lume: 0.58 and 0.55
   ringR: 0.81,           // the polished ring round it: 0.81 on both
   weightY: 4.85,         // centre of the round counterweight on the tail: 4.86 and 4.82
