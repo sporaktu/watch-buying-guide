@@ -58,6 +58,12 @@ The Fable 5.2 entry in the model comparison, on branch `sporaktu/gmt-fable`, cut
   geometry.
 - **Canvases are drawn in software** (`willReadFrequently`): on this machine, with the graphics card nearly full, a
   large canvas drawn on the card came back blank without a message.
+- **The dial's lacquer is not real lacquer's.** Face on it mirrors under 2 per cent of the room, so it reads black
+  where a true gloss read slate grey. At a glancing angle it stops at a 15 per cent mirror, because under a flat
+  crystal the studio's overhead light otherwise whited the whole dial out from about 60 degrees down.
+- **This watch's sapphire reflects less than the kit's** (`specularIntensity` 0.07 against 0.2, set on this build's
+  own copy of the material in `case.js`), for the same reason.
+- **Dark bars under the bracelet's valleys and washers on its pins** shut slits the page showed through.
 
 ## Estimates
 
@@ -67,7 +73,13 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - The lug profile: top from 5.3 to 1.2 at the tip, underside to -1.5 (2.7 thick at the tip, so the end link does not hang below it).
 - The crown: 6.9 across from one picture, where another reads nearer 6.4; 24 flutes.
 - The crown guards' shape beyond their reach of 22.15.
-- The bracelet: 16 mm at the clasp, 3.0 thick, pitch 2.9, taper spent in 20 mm.
+- The flank's section: widest at 42 per cent of its height, leaning in 0.70 at the top edge and 0.37 at the bottom.
+- The bezel's teeth: valleys cut by a round cutter of radius 0.8 to a floor at radius 19.2, so they run out through
+  the rim's lip; the teeth's lower face leans in to a foot at 19.2. `dims.js` still gives the first guess, 19.45.
+- The bezel's numerals are 2.76 tall over all, with a 0.46 stroke; the triangle is 5.4 by 2.7.
+- The bracelet: 16 mm at the clasp, 3.0 thick, pitch 2.9, taper spent in 20 mm. The outer links' grain runs along
+  the bracelet, as the press picture shows. The links are round about their pins on the wrist side, where the
+  photograph shows a flatter D.
 - The clasp: 32 long between its pins, 4.9 deep, its layout taken from one photograph. Its cover has a polished
   centre band and the catch brushed outer bands, as that photograph shows.
 - The case back: radius 17.4, 138 flutes (the photograph gives 135 to 139). Its centre is brushed in circles; the
@@ -79,8 +91,16 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 
 ## Known faults
 
-- From straight in front the dial reads (3, 10, 20), not pure black: the flat crystal mirrors the studio faintly.
-- From about 60 degrees below and lower, the flat crystal mirrors the studio's bright panel and whites out the dial.
+- From straight in front the dial is not pure black: the flat crystal mirrors the studio faintly (about 3, 10, 20).
+- The dial reads down to about 60 degrees from face on; at 70 it is under a heavy veil and from 75 it is white.
+- The bezel's valleys show three or four light and dark bars at a glancing angle, where the press picture shows one
+  of each.
+- Seen square from the side the flank is dark above and light below, the reverse of the low press picture; from
+  three-quarter views it matches.
+- Sharp-cornered white patches on the crown guards are the studio's overhead light mirrored in their slope. They
+  move with the view; they are not creases.
+- The date lens does not magnify, and its glass shows as a slightly lighter plate over the dial from the front.
+- The bezel's edge is a narrow target from straight in front.
 - The upper lug tops are pale in the front view and come close to the page's colour at their far ends, as the real
   ones do in the press picture.
 - The watch draws about twice the Navitimer's triangles.
