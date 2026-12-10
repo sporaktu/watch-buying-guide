@@ -7,7 +7,7 @@
 // round about each pin on the wrist side (so two neighbours clear each other at any bend), and one arc from end to end
 // on the outside, highest in the middle. Each segment is its own object placed at its pin and turned to its heading.
 import * as THREE from '../../vendor/three.module.js';
-import { extrude, merge, polyArea } from '../../kit/geo.js';
+import { BRUSH_TILE, extrude, gridGeo, merge, polyArea, polyNormals } from '../../kit/geo.js';
 import { BAND, RHO, ROW_FINISH, rowsAt, rowsOf, bandWidth, solveBand } from './band.js';
 import { lugSlope, lugUnder, underLugTop } from './dims.js';
 
@@ -18,6 +18,9 @@ const UP = B.thicknessUp, DOWN = B.thicknessDown, P = B.pitch, GAP = B.endGap;
 const HALF = P / 2 + RHO;   // half the length of a visible link, crown to end
 const SQ = 2.3;             // the barrel is a superellipse of this power: a little fuller than an ellipse, tighter at the ends
 const PIN_R = 0.4;
+const PIN_PROUD = 0.13;     // a pin's end stands this far out of the bracelet's edge, just clear of the domed side face
+const EDGE_OUTER = 0.16, CROWN_OUTER = 0.03;    // eased long edges and pillow of the brushed outer links
+const EDGE_CENTRE = 0.11, CROWN_CENTRE = 0.035; // and of the polished centre links
 // Estimates of this file (not in band.js or dims.js):
 const END_IN = 15.5;        // the end link runs in to this y, inside the case
 const END_FLOOR = 0.14;     // its underside sits this far above the lugs' undersides
@@ -32,7 +35,7 @@ function mesh(geo, mat, name) {
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 /** Grey for a point in a valley `w` mm wide: how much of the room it still sees. For the AO materials. */
-const occl = (w) => 0.13 + 0.87 * smooth((w - 0.1) / 1.0);
+const occl = (w) => 0.1 + 0.9 * smooth((w - 0.1) / 1.5);
 
 /** Point of the barrel at parameter t (0 at the far end, PI at the near end): [along, up], each -1..1 and 0..1. */
 function barrel(t) {
@@ -55,19 +58,44 @@ function paint(g, fn) {
 }
 
 /**
- * One extruded piece with vertex colours. `shade[i]` is the grey of profile point i on the skin; `flank(i, side)` the
- * grey of the same point on the side face (side -1 or +1). Returns the three geometries, coloured.
+ * A side face with real curvature, for the bracelet's two edges, which are polished: a flat polished face mirrors one
+ * patch of the room. It rises `bulge` in the middle. `ring` is the profile (anticlockwise), inset as extrude insets its
+ * side faces; xOf(y) is the edge's x at y; side is -1 or +1.
  */
-function piece(prof, shade, width, opts, flank) {
+function domeFlank(poly, inset, xOf, side, bulge = 0.1, rings = 3) {
+  const n = poly.length, nor = polyNormals(poly);
+  const ring = poly.map((p, i) => [p[0] - nor[i][0] * inset, p[1] - nor[i][1] * inset]);
+  let cy = 0, cz = 0;
+  for (const p of ring) { cy += p[0] / n; cz += p[1] / n; }
+  const pos = (i, j, out) => {
+    const f = 1 - j / rings;
+    out[0] = xOf(cy + (poly[i][0] - cy) * f) + side * bulge * (1 - f * f);
+    out[1] = cy + (ring[i][0] - cy) * f; out[2] = cz + (ring[i][1] - cz) * f;
+  };
+  const t3 = [0, 0, 0];
+  const uv = (i, j, out) => { pos(i % n, j, t3); out[0] = t3[1] / BRUSH_TILE; out[1] = t3[2] / BRUSH_TILE; };
+  const g = gridGeo(n, rings + 1, pos, uv, { closedI: true, flip: side < 0 });
+  const nrm = g.attributes.normal;   // the last ring is one point, where the grid has no normal of its own
+  for (let i = 0; i <= n; i++) nrm.setXYZ(i * (rings + 1) + rings, side, 0, 0);
+  return paint(g, () => 1);
+}
+
+/**
+ * One extruded piece with vertex colours. `shade[i]` is the grey of profile point i on the skin; `flank(i, side)` the
+ * grey of the same point on a side face (side -1 or +1). `dome` (-1 or +1) names a side that gets a domed face in
+ * place of the flat one. Returns { main: the skin and flat side faces, dome: the domed face or null }.
+ */
+function piece(prof, shade, width, opts, flank, dome = 0) {
   let poly = prof, sh = shade, idx = prof.map((_, i) => i);
   if (polyArea(poly) < 0) { poly = poly.slice().reverse(); sh = sh.slice().reverse(); idx.reverse(); } // extrude would reverse it
   const n = poly.length;
   const e = extrude(poly, width, opts);
   const cols = e.skin.attributes.position.count / (n + 1);
-  paint(e.skin, (k) => sh[Math.floor(k / cols) % n]);
-  paint(e.capA, (k) => flank(idx[k], -1));
-  paint(e.capB, (k) => flank(idx[k], 1));
-  return [e.skin, e.capA, e.capB];
+  const main = [paint(e.skin, (k) => sh[Math.floor(k / cols) % n])];
+  if (dome >= 0) main.push(paint(e.capA, (k) => flank(idx[k], -1)));
+  if (dome <= 0) main.push(paint(e.capB, (k) => flank(idx[k], 1)));
+  const inset = Math.min(opts.edge, width / 2 * 0.45) + (opts.crown || 0);
+  return { main, dome: dome ? domeFlank(poly, inset, dome < 0 ? opts.x0 : opts.x1, dome) : null };
 }
 
 /** Side profile of one link piece, pins at (0, 0) and (P, 0), outside face up, anticlockwise. */
@@ -118,10 +146,11 @@ function segmentGeometry(k, s0, prof, shade, bar) {
       return 0.2 + 0.8 * smooth((z - Math.max(barrelZ(y, -P / 2), barrelZ(y, 1.5 * P))) / 1.0);
     };
     const g = piece(prof, shade, mid[i].x1 - mid[i].x0, {
-      edge: outer ? 0.16 : 0.15, crown: outer ? 0.03 : 0.1, nx: outer ? 3 : 6,
+      edge: outer ? EDGE_OUTER : EDGE_CENTRE, crown: outer ? CROWN_OUTER : CROWN_CENTRE, nx: outer ? 3 : 6,
       x0: (y) => at(y)[i].x0, x1: (y) => at(y)[i].x1,
-    }, flank);
-    out[ROW_FINISH[i]].push(...g);
+    }, flank, i === 0 ? -1 : i === 4 ? 1 : 0);
+    out[ROW_FINISH[i]].push(...g.main);
+    if (g.dome) out.polished.push(g.dome);   // the bracelet's edges are polished
   }
   // the bar: across the rows this segment does not carry
   const even = k % 2 === 0;
@@ -133,7 +162,7 @@ function segmentGeometry(k, s0, prof, shade, bar) {
   return {
     brushed: out.brushed.length ? merge(out.brushed) : null,
     polished: out.polished.length ? merge(out.polished) : null,
-    pin: rod(rows0[4].x1 - rows0[0].x0 + 0.02),
+    pin: rod(rows0[4].x1 - rows0[0].x0 + 2 * PIN_PROUD),
   };
 }
 
@@ -171,9 +200,15 @@ function endLinkProfiles(P0) {
   const th = Math.atan(lugSlope(B.pinBaseY));
   const make = () => ({ pts: [], sh: [], v: [] });
   const push = (o, p, shade, v) => { o.pts.push(p); o.sh.push(shade); o.v.push(v); };
-  const crownIn = (o, sFrom) => {
-    for (let s = sFrom - 0.45; s > sIn + 0.3; s -= 0.5) push(o, pt(s, UP), 1, UP);
-    push(o, pt(sIn, UP), 1, UP);
+  // The top from a valley's edge at s inward: one barrel after another, a valley between, cut off at the inner end.
+  const rollIn = (o, sStart, n = 52) => {
+    for (let a = sStart; a > sIn; a -= 2 * HALF + GAP) {
+      for (let i = 0; i <= n; i++) {
+        const [c, sn] = barrel(Math.PI * i / n), s = a - HALF + HALF * c;
+        if (s < sIn) { push(o, pt(sIn, UP * sn), 1, UP * sn); return; }
+        push(o, pt(s, UP * sn), occl(2 * Math.min(a - s, s - a + 2 * HALF) + GAP), UP * sn);
+      }
+    }
   };
 
   // --- rows 1, 3, 5 ---
@@ -193,17 +228,7 @@ function endLinkProfiles(P0) {
     const u = r * Math.cos(a - th);
     push(K, [P0[0] + r * Math.cos(a), P0[1] + r * Math.sin(a)], occl(2 * (RHO - u) + GAP), -1);
   }
-  const nA = 52;
-  for (let i = 0; i <= nA; i++) {
-    const [c, sn] = barrel(Math.PI * i / nA), s = -P / 2 + HALF * c;
-    push(K, pt(s, UP * sn), occl(2 * Math.min(RHO - s, s + P + RHO) + GAP), UP * sn);
-  }
-  const sV = -(P + RHO + GAP), nB = 26;
-  for (let i = 0; i <= nB; i++) {
-    const [c, sn] = barrel(Math.PI / 2 * i / nB), s = sV - HALF + HALF * c;
-    push(K, pt(s, UP * sn), occl(2 * (sV - s) + GAP), UP * sn);
-  }
-  crownIn(K, sV - HALF);
+  rollIn(K, RHO);
 
   // --- rows 2, 4 ---
   const S = make();
@@ -215,11 +240,7 @@ function endLinkProfiles(P0) {
   for (let i = 0; i <= nF; i++) { const y = END_IN + (F[0] - 0.3 - END_IN) * i / nF; push(S, [y, floor(y)], 1, -1); }
   push(S, pt(sE, -(wF - 0.25)), 0.4, -1);
   push(S, pt(sE, -(wF - 0.25) * 0.55), occl(GAP), -1);
-  for (let i = 0; i <= nB; i++) {
-    const [c, sn] = barrel(Math.PI / 2 * i / nB), s = sE - HALF + HALF * c;
-    push(S, pt(s, UP * sn), occl(2 * (sE - s) + GAP), UP * sn);
-  }
-  crownIn(S, sE - HALF);
+  rollIn(S, sE);
   return { knuckle: K, short: S };
 }
 
@@ -231,9 +252,9 @@ function endLink(M, prof) {
     // a side face shows only in a neighbouring row's valley, so it is in shade by how far it is below the crown
     const flank = (j) => 0.22 + 0.78 * smooth((pr.v[j] - 0.2) / 1.1);
     const g = piece(pr.pts, pr.sh, r.x1 - r.x0, {
-      edge: r.outer ? 0.16 : 0.15, crown: r.outer ? 0.03 : 0.1, nx: r.outer ? 3 : 6, center: (r.x0 + r.x1) / 2,
+      edge: r.outer ? EDGE_OUTER : EDGE_CENTRE, crown: r.outer ? CROWN_OUTER : CROWN_CENTRE, nx: r.outer ? 3 : 6, center: (r.x0 + r.x1) / 2,
     }, flank);
-    (ROW_FINISH[i] === 'brushed' ? brushed : polished).push(...g);
+    (ROW_FINISH[i] === 'brushed' ? brushed : polished).push(...g.main);
   });
   return { brushed: merge(brushed), polished: merge(polished) };
 }
