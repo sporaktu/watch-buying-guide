@@ -62,7 +62,7 @@ export const D = {
   trackR0: 12.6,        // minute marks
   trackR1: 13.25,
   markerTop: 7.56,      // top of the applied hour markers
-  dateX: 9.5,           // centre of the date aperture, on the 3 o'clock axis
+  dateX: 9.1,           // centre of the date window as it is seen through the lens, on the 3 o'clock axis
   // --- hands (hands.js): heights of each hand's top face, in the order they are stacked ---
   hourZ: 7.74,
   gmtZ: 7.94,
