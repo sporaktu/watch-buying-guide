@@ -116,10 +116,10 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 
 ## Measures
 
-- Started 14:01 EST, finished 15:50 EST on 2026-12-10: 1 hour 50 minutes, with five part-building agents in parallel
+- Started 14:01 EST, finished 15:50 EST on 2026-12-10: 1 hour 49 minutes, with five part-building agents in parallel
   for about an hour of it and cheaper agents for the lookups and checks.
-- Lines in this folder: 2,738 of JavaScript in 11 files (case 439, bezel 410, dial 460, hands 177, back 104,
-  bracelet 350, clasp 355, band 106, dims 137, coronet 53, index 147), plus this file. Research file: 171 lines.
+- Lines in this folder: 2,717 of JavaScript in 11 files (case 439, bezel 410, dial 460, hands 177, back 104,
+  bracelet 350, clasp 355, band 106, dims 137, coronet 53, index 126), plus this file. Research file: 171 lines.
 - Lines added to or changed in `site/watch3d/kit/`: none. The kit is used as it stands.
 - Drawn each frame: 823,217 triangles in 285 draw calls, 109 geometries, 13 textures (the Navitimer: 394,401, 311,
   132 and 21). 60 frames a second in the masthead on this machine's graphics card, at device scale 1 and 2.
