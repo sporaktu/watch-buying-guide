@@ -3,7 +3,7 @@
 // All print is drawn in millimetres on canvases; everything with height is real geometry.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, lathe, bevelPlate, roundPoly, insetPoly, merge, xform } from '../../kit/geo.js';
-import { DEG, polar, digits, letters, arcLetters, onCircle } from '../../kit/type.js';
+import { DEG, polar, letters, arcLetters, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { coronetShapes, drawCoronet } from './coronet.js';
 
@@ -15,20 +15,24 @@ const BLACK_R = D.dialR + 0.1;
 
 // The date as it is SEEN through the lens (the kit's glass does not bend light): a stated trick.
 // LOCAL: differs from dims.js (dateX 9.5) because the white window in the front picture is centred at x 9.1.
-const DATE = { x: 9.1, w: 4.85, h: 2.9, numeral: 2.3, drop: 0.3, lip: 0.07, lipDrop: 0.06, round: 0.1 };
+const DATE = { x: 9.1, w: 4.85, h: 2.9, numeral: 2.3, wide: 3.95, drop: 0.3, lip: 0.03, lipDrop: 0.03, round: 0.16 };
+// Near white, as the markers are in daylight; the kit's lume is cream. hands.js uses the same.
+const LUME = 0xd4d6d2;
 
 const MARKER = {
   top: D.markerTop - D.dialZ,   // the lume's top, above the dial
   metal: D.markerTop - D.dialZ - 0.03,
-  dotR: 1.2, dotAt: 10.3, dotLume: 0.96,
-  bar: { half: 0.75, r0: 8.2, r1: 12.3, rim: 0.2 },
-  tri: { half: 1.55, top: 11.1, apex: 7.35, rim: 0.23 },
+  dotR: 1.2, dotAt: 10.3, dotLume: 1.03,
+  bar: { half: 0.75, r0: 8.2, r1: 12.3, rim: 0.16 },
+  tri: { half: 1.58, top: 11.1, apex: 7.35, rim: 0.22 },
 };
 
 // ---------------------------------------------------------------------------------------------
-// the serif wordmark: five letters drawn as outlines, 1 tall, thick stems, thin arms and slab serifs
+// the serif wordmark: five letters drawn as outlines, 1 tall, thick stems, thin arms and slab serifs.
+// Each takes its stem thickness `t`: 0.25 for the printed wordmark, less for the rehaut's engraving.
 
 const S = 0.085;          // slab serifs and thin strokes
+const X0 = 0.17;          // where a stem's left edge stands, leaving room for its serif
 const box = (x, x0, y0, x1, y1) => { x.beginPath(); x.rect(x0, y0, x1 - x0, y1 - y0); x.fill(); };
 const poly = (x, pts) => { x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.fill(); };
 /** The small curve that eases a stem into its serif, in the corner (cx, cy) opening towards (sx, sy). */
@@ -38,9 +42,9 @@ function bracket(x, cx, cy, sx, sy, r = 0.07) {
   x.quadraticCurveTo(cx, cy, cx - sx * 0.01, cy + sy * r);
   x.closePath(); x.fill();
 }
-function stem(x, x0 = 0.17, x1 = 0.42) {
-  box(x, x0, 0, x1, 1);
-  bracket(x, x0, S, -1, 1); bracket(x, x1, S, 1, 1); bracket(x, x0, 1 - S, -1, -1);
+function stem(x, t) {
+  box(x, X0, 0, X0 + t, 1);
+  bracket(x, X0, S, -1, 1); bracket(x, X0 + t, S, 1, 1); bracket(x, X0, 1 - S, -1, -1);
 }
 /** An arm ending in an upright serif `rise` tall: along the foot (dir 1) or the head (dir -1) of the letter. */
 function arm(x, x1, rise, dir) {
@@ -52,46 +56,49 @@ function arm(x, x1, rise, dir) {
   x.closePath(); x.fill();
 }
 const GLYPH = {
-  R: { w: 1.36, draw(x) {
-    stem(x);
-    box(x, 0, 0, 0.6, S); box(x, 0, 1 - S, 0.5, 1);
+  R: { w: 1.36, draw(x, t) {
+    const i = X0 + t - 0.02, c = 1.17 - t - 0.01;   // the bowl's inside starts at i and turns at c
+    stem(x, t);
+    box(x, 0, 0, X0 + t + 0.18, S); box(x, 0, 1 - S, 0.5, 1);
     x.beginPath();
-    x.moveTo(0.4, 1); x.lineTo(0.76, 1);
+    x.moveTo(i, 1); x.lineTo(0.76, 1);
     x.bezierCurveTo(1.02, 1, 1.17, 0.9, 1.17, 0.735); x.bezierCurveTo(1.17, 0.57, 1.02, 0.47, 0.76, 0.47);
-    x.lineTo(0.4, 0.47); x.closePath();
-    x.moveTo(0.4, 1 - S); x.lineTo(0.72, 1 - S);
-    x.bezierCurveTo(0.86, 1 - S, 0.91, 0.84, 0.91, 0.735); x.bezierCurveTo(0.91, 0.63, 0.86, 0.47 + S, 0.72, 0.47 + S);
-    x.lineTo(0.4, 0.47 + S); x.closePath();
+    x.lineTo(i, 0.47); x.closePath();
+    x.moveTo(i, 1 - S); x.lineTo(c - 0.19, 1 - S);
+    x.bezierCurveTo(c - 0.05, 1 - S, c, 0.84, c, 0.735); x.bezierCurveTo(c, 0.63, c - 0.05, 0.47 + S, c - 0.19, 0.47 + S);
+    x.lineTo(i, 0.47 + S); x.closePath();
     x.fill('evenodd');
     x.beginPath();        // the leg, curving down to a foot that runs out to the right
     x.moveTo(0.58, 0.53); x.lineTo(0.8, 0.53);
     x.bezierCurveTo(1.0, 0.48, 1.09, 0.36, 1.12, 0.2); x.bezierCurveTo(1.135, 0.115, 1.19, S, 1.36, S);
     x.lineTo(1.36, 0); x.lineTo(1.05, 0);
-    x.bezierCurveTo(0.93, 0, 0.88, 0.06, 0.865, 0.17); x.bezierCurveTo(0.84, 0.34, 0.76, 0.44, 0.58, 0.47);
+    x.bezierCurveTo(0.93, 0, 1.13 - t, 0.06, 1.115 - t, 0.17); x.bezierCurveTo(1.09 - t, 0.34, 0.76, 0.44, 0.58, 0.47);
     x.closePath(); x.fill();
   } },
-  O: { w: 1.38, draw(x) {
+  O: { w: 1.38, draw(x, t) {
     x.beginPath();
     x.ellipse(0.69, 0.5, 0.69, 0.515, 0, 0, TAU);
-    x.moveTo(0.69 + 0.43, 0.5); x.ellipse(0.69, 0.5, 0.43, 0.515 - S, 0, 0, TAU);
+    x.moveTo(0.68 - t + 0.69, 0.5); x.ellipse(0.69, 0.5, 0.68 - t, 0.515 - S, 0, 0, TAU);
     x.fill('evenodd');
   } },
-  L: { w: 1.18, draw(x) {
-    stem(x);
-    box(x, 0, 1 - S, 0.6, 1); bracket(x, 0.42, 1 - S, 1, -1);
+  L: { w: 1.18, draw(x, t) {
+    stem(x, t);
+    box(x, 0, 1 - S, X0 + t + 0.18, 1); bracket(x, X0 + t, 1 - S, 1, -1);
     arm(x, 1.18, 0.4, 1);
   } },
-  E: { w: 1.2, draw(x) {
-    stem(x);
+  E: { w: 1.2, draw(x, t) {
+    stem(x, t);
     arm(x, 1.12, 0.34, -1); arm(x, 1.2, 0.38, 1);
-    box(x, 0.4, 0.47, 0.8, 0.47 + S); box(x, 0.73, 0.35, 0.815, 0.675);
+    box(x, X0 + t - 0.02, 0.47, 0.8, 0.47 + S); box(x, 0.73, 0.35, 0.815, 0.675);
   } },
-  X: { w: 1.38, draw(x) {
-    poly(x, [[0.22, 1], [0.52, 1], [1.2, 0], [0.9, 0]]);
+  X: { w: 1.38, draw(x, t) {
+    const d = t + 0.05;
+    poly(x, [[0.22, 1], [0.22 + d, 1], [0.9 + d, 0], [0.9, 0]]);
     poly(x, [[0.2, 0], [0.3, 0], [1.16, 1], [1.06, 1]]);
-    box(x, 0.05, 1 - S, 0.69, 1); box(x, 0.86, 1 - S, 1.34, 1); box(x, 0.02, 0, 0.5, S); box(x, 0.72, 0, 1.38, S);
+    box(x, 0.05, 1 - S, 0.39 + d, 1); box(x, 0.86, 1 - S, 1.34, 1); box(x, 0.02, 0, 0.5, S); box(x, 0.72, 0, 1.08 + d, S);
   } },
 };
+const PRINT_STEM = 0.25, ENGRAVE_STEM = 0.16;
 
 /** The wordmark `h` tall and `width` wide in all, centred on (cx, cy). Uses fillStyle. */
 function wordmark(x, cx, cy, h, width) {
@@ -99,7 +106,7 @@ function wordmark(x, cx, cy, h, width) {
   const gap = (width / h - word.reduce((s, g) => s + g.w, 0)) / (word.length - 1);
   x.save();
   x.translate(cx - width / 2, cy - h / 2); x.scale(h, h);
-  for (const g of word) { g.draw(x); x.translate(g.w + gap, 0); }
+  for (const g of word) { g.draw(x, PRINT_STEM); x.translate(g.w + gap, 0); }
   x.restore();
 }
 
@@ -163,13 +170,13 @@ function paintDial(x, pal) {
   for (let i = 1; i < 60; i++) {
     if (i > 25 && i < 35) continue;
     const g = GLYPH['ROLEX'[i <= 25 ? (i - 1) % 5 : i % 5]];
-    onCircle(x, ENGRAVE_R, i * 6, () => { x.scale(0.84, 0.68); x.translate(-g.w / 2, -0.5); g.draw(x); });
+    onCircle(x, ENGRAVE_R, i * 6, () => { x.scale(0.84, 0.68); x.translate(-g.w / 2, -0.5); g.draw(x, ENGRAVE_STEM); });
   }
 }
 
-const COLOUR = { lacquer: '#040405', print: '#f3f3ee', steel: '#ffffff', engrave: '#787b80' };
+const COLOUR = { lacquer: '#040405', print: '#f3f3ee', steel: '#ffffff', engrave: '#62646a' };
 // Red is height (the engraving is sunk), green is roughness.
-const SURFACE = { lacquer: 'rgb(255,12,0)', print: 'rgb(255,140,0)', steel: 'rgb(255,14,0)', engrave: 'rgb(0,118,0)' };
+const SURFACE = { lacquer: 'rgb(255,20,0)', print: 'rgb(255,140,0)', steel: 'rgb(255,14,0)', engrave: 'rgb(0,135,0)' };
 
 /**
  * The kit's mmCanvas, but drawn in software. On the graphics card a 4096 canvas came out wholly blank after one
@@ -228,7 +235,7 @@ function dateWindow(aniso) {
   const pad = 0.3, w = DATE.w + 2 * pad, h = DATE.h + 2 * pad;
   const c = document.createElement('canvas');
   c.width = 512; c.height = Math.round(512 * h / w);
-  const x = c.getContext('2d'), k = c.width / w;
+  const x = c.getContext('2d', { willReadFrequently: true }), k = c.width / w;
   const map = canvasTexture(c, { aniso });
   const draw = (day) => {
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
@@ -239,12 +246,14 @@ function dateWindow(aniso) {
       gr.addColorStop(0, `rgba(20,22,28,${a})`); gr.addColorStop(1, 'rgba(20,22,28,0)');
       x.fillStyle = gr; x.fillRect(-w / 2, -h / 2, w, h);
     };
-    shade(0, DATE.h / 2 + 0.05, 0, DATE.h / 2 - 0.5, 0.42);
-    shade(-DATE.w / 2 - 0.05, 0, -DATE.w / 2 + 0.4, 0, 0.3);
-    shade(0, -DATE.h / 2 - 0.05, 0, -DATE.h / 2 + 0.25, 0.16);
-    shade(DATE.w / 2 + 0.05, 0, DATE.w / 2 - 0.25, 0, 0.16);
-    x.strokeStyle = '#0d0e11';
-    digits(x, String(day), DATE.numeral, { weight: 0.125, gap: 0.26, squeeze: 1.2 });
+    shade(0, DATE.h / 2 + 0.05, 0, DATE.h / 2 - 0.4, 0.3);
+    shade(-DATE.w / 2 - 0.05, 0, -DATE.w / 2 + 0.3, 0, 0.16);
+    // bold round black figures (Jost, semi-bold), two of them set DATE.wide across
+    const str = String(day);
+    x.fillStyle = '#0b0c0e';
+    const cap = DATE.numeral / 0.79;   // Jost's figures stand 0.79 of its capitals
+    if (str.length > 1) line(x, str, 0, 0, cap, DATE.wide, 600);
+    else letters(x, str, cap, { weight: 600 });
     map.needsUpdate = true;
   };
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.62, metalness: 0 }));
@@ -283,7 +292,9 @@ function furniture(M) {
   const flat = (g) => (g.index ? g.toNonIndexed() : g);
   // triangle at 12, its point towards the centre
   const t = MARKER.tri;
-  lume.push(plate([[-t.half, t.top], [0, t.apex], [t.half, t.top]], t.rim, 0.2));
+  // (rounding the point shortens it, so the outline is drawn that much longer)
+  const sharp = 0.12 * (Math.hypot(t.half, t.top - t.apex) / t.half - 1);
+  lume.push(plate([[-t.half, t.top], [0, t.apex - sharp], [t.half, t.top]], t.rim, 0.12));
   // bars at 6 and 9
   const b = MARKER.bar;
   for (const hour of [6, 9]) {
@@ -304,7 +315,9 @@ function furniture(M) {
   const g = new THREE.Group();
   g.name = 'applied markers';
   g.position.z = D.dialZ;
-  const a = new THREE.Mesh(merge(metal), M.rhodium), l = new THREE.Mesh(merge(lume), M.lume);
+  const white = M.lume.clone();
+  white.color.set(LUME);
+  const a = new THREE.Mesh(merge(metal), M.rhodium), l = new THREE.Mesh(merge(lume), white);
   a.name = 'marker surrounds and coronet'; l.name = 'marker lume';
   a.castShadow = true; a.receiveShadow = true; l.receiveShadow = true;
   g.add(a, l);
@@ -340,7 +353,9 @@ export function buildDial({ M, renderer, report }) {
   outer.forEach((p, i) => (i ? hole.lineTo(p[0], p[1]) : hole.moveTo(p[0], p[1])));
   hole.closePath();
   shape.holes.push(hole);
-  const lacquer = new THREE.MeshPhysicalMaterial({ map, roughnessMap: surf, roughness: 1, metalness: 0, ior: 1.6 });
+  // The index is set low on purpose: face on, the lacquer then mirrors under 2% of the room and reads black, yet it
+  // still brightens to a full mirror at a glancing angle (at the true 1.5 it read slate grey from the front).
+  const lacquer = new THREE.MeshPhysicalMaterial({ map, roughnessMap: surf, roughness: 1, metalness: 0, ior: 1.3 });
   lacquer.name = 'black lacquer and print';
   const plate = new THREE.Mesh(dialUV(new THREE.ShapeGeometry(shape, 200)), lacquer);
   plate.name = 'dial plate';
@@ -349,7 +364,7 @@ export function buildDial({ M, renderer, report }) {
   group.add(plate);
 
   // date: a bevelled opening, its walls, and the white disc below
-  const edge = new THREE.MeshPhysicalMaterial({ color: 0x08080a, roughness: 0.12, metalness: 0, ior: 1.6 });
+  const edge = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.2, metalness: 0 });
   edge.name = 'date window edge';
   const lip = new THREE.Mesh(merge([
     collar(outer, D.dialZ + 0.001, inner, D.dialZ - DATE.lipDrop),
@@ -374,6 +389,18 @@ export function buildDial({ M, renderer, report }) {
   }
   // listed from the top outer edge down to the dial, so it faces inward and up
   const ring = lathe([[[r1 + 0.1, z1], [r1 + 0.03, z1], [r1, z1]], cone], { segs: 240 });
+  // A STATED TRICK: the kit's metal mirrors only the room. The real ring, seen from the front, mirrors the gloss dial
+  // and by it the light above, and reads bright (P2, P5). So its shading normals are leaned back from the true
+  // 51 degrees to between 28 (at the dial) and 10 (at the top), and it mirrors the wall and lamps in front instead.
+  {
+    const p = ring.attributes.position, n = ring.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      if (n.getZ(i) > 0.99) continue;   // the flat lip at the top
+      const px = p.getX(i), py = p.getY(i), r = Math.hypot(px, py);
+      const u = Math.min(1, Math.max(0, (p.getZ(i) - z0) / (z1 - z0))), lean = (28 - 18 * u) * DEG;
+      n.setXYZ(i, -px / r * Math.sin(lean), -py / r * Math.sin(lean), Math.cos(lean));
+    }
+  }
   const rehaut = new THREE.Mesh(dialUV(ring, GUARD), steel);
   rehaut.name = 'rehaut';
   rehaut.receiveShadow = true;

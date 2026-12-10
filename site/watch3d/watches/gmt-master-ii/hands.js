@@ -8,6 +8,7 @@ import { D } from './dims.js';
 
 const THICK = 0.12;      // every hand, top face to underside
 const PROUD = 0.02;      // lume above the metal it sits in
+const LUME = 0xd4d6d2;   // the same near white as the dial's markers
 const BEAT = 8;          // calibre 3285, 28,800 beats an hour: eight steps of the seconds hand a second
 
 // Shapes read from the front picture (P2); the lengths are D.hourLen, D.minuteLen, D.secondsLen and D.gmtLen.
@@ -63,7 +64,7 @@ function hourHand(M) {
   const a0 = Math.atan2(-Math.sqrt(ringR * ringR - stem * stem), stem);
   const right = [[stem, -0.45], ...arc(0, ringY, ringR, a0, a1, 40), [0, D.hourLen]];
   g.add(mesh(bevelPlate(mirrored(right), z0, z1, 0.06, { drop: 0.04, under: true }), M.rhodium, 'hour hand blade'));
-  g.add(mesh(boss(1.08, z0 - 0.02, z1 + 0.05, { chamfer: 0.05 }), M.rhodium, 'hour hand hub'));
+  g.add(mesh(boss(1.05, z0 - 0.02, z1 + 0.05, { chamfer: 0.05 }), M.rhodium, 'hour hand hub'));
 
   // Lume: three windows between the bars of the Y (one bar points back at the centre), the stem and the tip.
   const lume = [];
@@ -74,7 +75,7 @@ function hourHand(M) {
   }
   lume.push(pad([[-0.27, 1.3], [0.27, 1.3], [0.27, 3.38], [-0.27, 3.38]], z1));
   lume.push(pad([[-0.31, 6.3], [0.31, 6.3], [0, 6.98]], z1));
-  g.add(mesh(merge(lume), M.lume, 'hour hand lume', false));
+  g.add(mesh(merge(lume), M.white, 'hour hand lume', false));
   return g;
 }
 
@@ -85,8 +86,8 @@ function minuteHand(M) {
   const { half, taper } = MINUTE;
   const blade = bevelPlate(mirrored([[half, -0.5], [half, taper], [0, D.minuteLen]]), z0, z1, 0.07, { drop: 0.04, under: true });
   g.add(mesh(blade, M.rhodium, 'minute hand blade'));
-  g.add(mesh(boss(0.84, z0 - 0.05, z1 + 0.05, { chamfer: 0.05 }), M.rhodium, 'minute hand hub'));
-  g.add(mesh(pad([[-0.31, 2.2], [0.31, 2.2], [0.31, 10.12], [-0.31, 10.12]], z1), M.lume, 'minute hand lume', false));
+  g.add(mesh(boss(0.86, z0 - 0.05, z1 + 0.05, { chamfer: 0.05 }), M.rhodium, 'minute hand hub'));
+  g.add(mesh(pad([[-0.31, 2.2], [0.31, 2.2], [0.31, 10.12], [-0.31, 10.12]], z1), M.white, 'minute hand lume', false));
   return g;
 }
 
@@ -99,18 +100,18 @@ function secondsHand(M) {
   const needle = mirrored([[0.12, -(tail - weightR)], [0.12, -0.3], [0.105, 0.4], [0.07, dotY], [0.035, D.secondsLen]]);
   const metal = [
     bevelPlate(needle, z0, z1, 0.025, { drop: 0.03, under: true }),
-    boss(ringR, z0 - 0.004, z1 + 0.01, { chamfer: 0.035, y: dotY }),
-    boss(weightR, z0 - 0.004, z1 + 0.01, { chamfer: 0.04, y: -(tail - weightR) }),
+    boss(ringR, z0 - 0.02, z1 + 0.02, { chamfer: 0.035, y: dotY }),
+    boss(weightR, z0 - 0.02, z1 + 0.02, { chamfer: 0.04, y: -(tail - weightR) }),
     boss(0.55, z0 - 0.05, z1 + 0.05, { chamfer: 0.05 }),
   ];
   g.add(mesh(merge(metal.map(m => m.index ? m.toNonIndexed() : m)), M.rhodium, 'seconds hand'));
   const dot = lathe([
-    [[dotR, z1], [dotR, z1 + 0.018]],
-    [[dotR, z1 + 0.018], [dotR - 0.03, z1 + 0.028], [dotR - 0.12, z1 + 0.01 + PROUD], [0, z1 + 0.01 + PROUD]],
+    [[dotR, z1], [dotR, z1 + 0.028]],
+    [[dotR, z1 + 0.028], [dotR - 0.03, z1 + 0.038], [dotR - 0.12, z1 + 0.02 + PROUD], [0, z1 + 0.02 + PROUD]],
   ], { segs: 40 });
-  g.add(mesh(xform(dot, { t: [0, dotY, 0] }), M.lume, 'seconds hand lume', false));
+  g.add(mesh(xform(dot, { t: [0, dotY, 0] }), M.white, 'seconds hand lume', false));
   // Polished cap over the pivot, its top at D.capZ.
-  const c0 = z1 + 0.03, c1 = D.capZ;
+  const c0 = z1 + 0.02, c1 = D.capZ;
   const cap = lathe([
     [[0.33, c0], [0.33, c1 - 0.09]],
     [[0.33, c1 - 0.09], [0.3, c1 - 0.04], [0.2, c1 - 0.008], [0, c1]],
@@ -127,10 +128,11 @@ function gmtHand(M, red) {
   const base = D.gmtLen - long;
   // The red stem is a hair thinner than the frame it runs under, so their faces never share a plane.
   g.add(mesh(bevelPlate([[-stem, -0.4], [stem, -0.4], [stem, base + 0.25], [-stem, base + 0.25]], z0 + 0.008, z1 - 0.012, 0.03, { drop: 0.03, under: true }), red, '24-hour hand stem'));
-  g.add(mesh(boss(0.84, z0 - 0.05, z1 + 0.05, { chamfer: 0.05 }), red, '24-hour hand hub'));
+  // its hub is a little smaller than the minute hand's above it, so no red ring shows from the front
+  g.add(mesh(boss(0.8, z0 - 0.05, z1 + 0.05, { chamfer: 0.05 }), red, '24-hour hand hub'));
   const tri = [[-half, base], [half, base], [0, D.gmtLen]];
   g.add(mesh(bevelPlate(roundPoly(tri, 0.07, 4), z0, z1, 0.06, { drop: 0.04, under: true }), M.rhodium, '24-hour hand frame'));
-  g.add(mesh(pad(roundPoly(insetPoly(tri, frame), 0.05, 3), z1), M.lume, '24-hour hand lume', false));
+  g.add(mesh(pad(roundPoly(insetPoly(tri, frame), 0.05, 3), z1), M.white, '24-hour hand lume', false));
   return g;
 }
 
@@ -142,7 +144,11 @@ export function buildHands({ M, frozen = false, report }) {
   const red = new THREE.MeshPhysicalMaterial({ color: 0xb0121a, metalness: 0, roughness: 0.38, clearcoat: 1, clearcoatRoughness: 0.07 });
   red.name = 'red lacquer';
 
-  const hour = hourHand(M), gmt = gmtHand(M, red), minute = minuteHand(M), seconds = secondsHand(M);
+  // Near white lume, as dial.js makes it for the markers (the kit's is cream).
+  const white = M.lume.clone();
+  white.color.set(LUME);
+  const mats = { rhodium: M.rhodium, polished: M.polished, white };
+  const hour = hourHand(mats), gmt = gmtHand(mats, red), minute = minuteHand(mats), seconds = secondsHand(mats);
   // The cannon the hands ride on, from the dial up into the hour hand's hub.
   const post = mesh(lathe([[[0.5, D.dialZ - 0.05], [0.5, D.hourZ - THICK]]], { segs: 24 }), M.dark, 'hand post');
   group.add(hour, gmt, minute, seconds, post);
