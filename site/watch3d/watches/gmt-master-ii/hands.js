@@ -159,7 +159,7 @@ export function buildHands({ M, frozen = false, report }) {
   const turn = (hand, degrees) => { hand.rotation.z = -degrees * DEG; };
   const step = (s) => Math.floor(s * BEAT + 1e-6) / BEAT;
   const round = (v) => Math.round(v * 1e4) / 1e4;
-  const shown = { hour: 0, minute: 0, seconds: 0, gmt: 0, beat: BEAT };
+  const shown = { hour: 0, minute: 0, seconds: 0, gmt: 0 };
   report.hands = shown;
 
   /** Local time on the hour, minute and seconds hands; UTC on the 24-hour hand, once round a day with 24 at the top. */

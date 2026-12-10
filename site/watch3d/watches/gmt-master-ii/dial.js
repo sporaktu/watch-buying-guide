@@ -15,7 +15,7 @@ const BLACK_R = D.dialR + 0.1;
 
 // The date as it is SEEN through the lens (the kit's glass does not bend light): a stated trick.
 // LOCAL: differs from dims.js (dateX 9.5) because the white window in the front picture is centred at x 9.1.
-const DATE = { x: 9.1, w: 4.85, h: 2.9, numeral: 2.3, wide: 3.95, drop: 0.3, lip: 0.03, lipDrop: 0.03, round: 0.16 };
+const DATE = { x: 9.1, w: 4.85, h: 2.9, numeral: 2.3, stretch: 0.88, drop: 0.3, lip: 0.03, lipDrop: 0.03, round: 0.16 };
 // Near white, as the markers are in daylight; the kit's lume is cream. hands.js uses the same.
 const LUME = 0xd4d6d2;
 
@@ -204,7 +204,7 @@ function canvasTexture(canvas, { srgb = true, aniso = 8 } = {}) {
  * and a few lamps, and left it grey or black. This is a pale tent in front of the dial (+Z), with a brighter patch
  * up and to the left, where the key lamp is, some dim patches and a few hard edges, so the polish has something to show.
  */
-function tentMap() {
+function tentMap(renderer) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 256;
   const x = c.getContext('2d', { willReadFrequently: true });
@@ -222,10 +222,16 @@ function tentMap() {
   // hard edges, as the studio's lamps have: a mirror shows them crisp, and that is what says "polished"
   x.fillStyle = '#ffffff'; x.fillRect(346, 60, 64, 16);
   x.fillStyle = 'rgba(58,62,68,0.85)'; x.fillRect(352, 96, 7, 84); x.fillRect(428, 110, 5, 70);
-  const t = new THREE.CanvasTexture(c);
-  t.mapping = THREE.EquirectangularReflectionMapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  const flat = new THREE.CanvasTexture(c);
+  flat.mapping = THREE.EquirectangularReflectionMapping;
+  flat.colorSpace = THREE.SRGBColorSpace;
+  // Blurred for every roughness here and now, at build time. Left to the renderer, that work runs inside the first
+  // frame and the frame's triangle count (the report's) comes out short.
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const target = pmrem.fromEquirectangular(flat);
+  pmrem.dispose(); flat.dispose();
+  target.texture.addEventListener('dispose', () => target.dispose());   // the stage frees the texture; this frees the rest
+  return target.texture;
 }
 
 /** Texture coordinates on the dial canvas for geometry in plan, read `push` further from the centre than it stands. */
@@ -278,12 +284,12 @@ function dateWindow(aniso) {
     };
     shade(0, DATE.h / 2 + 0.05, 0, DATE.h / 2 - 0.4, 0.3);
     shade(-DATE.w / 2 - 0.05, 0, -DATE.w / 2 + 0.3, 0, 0.16);
-    // bold round black figures (Jost, semi-bold), two of them set DATE.wide across
-    const str = String(day);
+    // bold round black figures: Jost, semi-bold, a little narrowed to the real ones' width
     x.fillStyle = '#0b0c0e';
-    const cap = DATE.numeral / 0.79;   // Jost's figures stand 0.79 of its capitals
-    if (str.length > 1) line(x, str, 0, 0, cap, DATE.wide, 600);
-    else letters(x, str, cap, { weight: 600 });
+    x.save();
+    x.scale(DATE.stretch, 1);
+    letters(x, String(day), DATE.numeral, { weight: 600 });
+    x.restore();
     map.needsUpdate = true;
   };
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.62, metalness: 0 }));
@@ -410,7 +416,7 @@ export function buildDial({ M, renderer, report }) {
   const steel = M.polished.clone();
   steel.name = 'rehaut';
   steel.map = map; steel.roughnessMap = surf; steel.roughness = 1; steel.bumpMap = surf; steel.bumpScale = 0.05;
-  steel.envMap = tentMap(); steel.envMapIntensity = 1.25;
+  steel.envMap = tentMap(renderer); steel.envMapIntensity = 1.25;
   const r1 = D.rehautR, z1 = D.rehautZ, r0 = D.dialR, z0 = D.dialZ + 0.02;
   const len = Math.hypot(r1 - r0, z1 - z0), nr = -(z1 - z0) / len, nz = (r1 - r0) / len;
   const cone = [];
