@@ -25,9 +25,9 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 
 const SEGS_PER_TOOTH = 16;
-const EDGE = 0.07;        // soft edge where a valley's cut meets the tooth
-const CUTTER = 0.57;      // radius of a valley's round section: 1.13 wide where it is deepest, 0.55 deep
-const CROWN = 0.035;      // how far a tooth's face falls away from its middle to its edges, so its tip is rounded
+const EDGE = 0.035;       // soft edge where a valley's cut meets the tooth
+const CUTTER = 0.66;      // radius of a valley's round section: 1.3 wide where it is deepest, 0.55 deep
+const CROWN = 0.012;      // how far a tooth's face falls away from its middle to its edges, so its tip is rounded
 const C_MIN = 0.3;        // the least radius of that section, near a valley's points
 const LIP_R = 18.9;       // inner edge of the rim's flat lip; the insert tucks under it
 // LOCAL: differs from dims.js (an upright tooth face from toothZ0 to toothZ1) because P5 shows each valley as an
@@ -84,7 +84,7 @@ function toothBand(M) {
     const u = i / LOWER_ROWS;
     pts.push([foot + (TR - foot) * (1 - Math.pow(1 - u, 1.7)), mix(Z0, RIDGE_Z0, u)]);
   }
-  pts.push([TR, RIDGE_Z1, 0.5], [D.rimR, ZR, 0.05, 11], [LIP_R - 0.05, ZR, 0.04, 2], [LIP_R - 0.05, ZR - 0.1]);
+  pts.push([TR, RIDGE_Z1, 0.5], [D.rimR, ZR, 0.05, 16], [LIP_R - 0.05, ZR, 0, 2], [LIP_R - 0.05, ZR - 0.1]);
   const run = roundPath(pts), rows = run.length;
 
   const pitch = TAU / N, mm = TR * pitch, C = CUTTER;
@@ -94,11 +94,11 @@ function toothBand(M) {
   const full = TR - VR - CROWN, X0 = Math.sqrt(2 * C * full - full * full);
   const row = run.map(([r, z]) => {
     const t = z > WAIST_Z ? (z - WAIST_Z) / (TIP_Z1 - WAIST_Z) : (WAIST_Z - z) / (WAIST_Z - TIP_Z0);
-    const k = t >= 1 || r < LIP_R + 0.2 ? 0 : 1 - Math.pow(t, z > WAIST_Z ? 1.3 : 2.2);
+    const k = t >= 1 || r < LIP_R + 0.2 ? 0 : 1 - Math.pow(t, z > WAIST_Z ? 1.5 : 2.2);
     // the section keeps its shape as it shrinks, down to a radius of C_MIN; from there the scoop only gets shallower
     const half = X0 * k, c = Math.max(C * k, C_MIN), crown = CROWN * k;
     const depth = k > 0 ? c - Math.sqrt(c * c - half * half) + crown : 0;
-    return { r, z, k, depth, crown, half, c, edge: EDGE * clamp01(k / 0.25) };
+    return { r, z, k, depth, crown, half, c, edge: EDGE * Math.pow(half / c, 2) + 1e-6 };
   });
   const skin = (i, phi) => {
     const q = row[i];
@@ -113,14 +113,15 @@ function toothBand(M) {
     return Math.min(land, cut) - h * h * q.edge * 0.25;
   };
 
-  // Where each row's columns stand across one tooth, as fractions of the pitch from the tooth's middle: two on the
-  // land, a close pair astride the scoop's edge, the rest evenly round the scoop. Rows the scoops do not reach keep
-  // the layout of a scoop's point, so no column ever swings sideways from one row to the next.
-  const half = S / 2, eps = 0.035 / mm;
+  // Where each row's columns stand across one tooth, as fractions of the pitch from the tooth's middle: one in the
+  // middle of the land, three close together astride the scoop's edge (so the edge is crisp and the land beside it
+  // stays flat), the rest evenly round the scoop. Rows the scoops do not reach keep the layout of a scoop's point,
+  // so no column ever swings sideways from one row to the next.
+  const half = S / 2, eps = 0.022 / mm;
   const cols = row.map((q) => {
-    const w = Math.max(q.half / mm, 0.06), edge = 0.5 - w, a = new Float32Array(S);
+    const w = Math.max(q.half / mm, 0.02), edge = 0.5 - w, a = new Float32Array(S);
     for (let k = 0; k <= half; k++) {
-      a[k] = k <= 2 ? (edge - eps) * [0, 0.55, 1][k] : 0.5 - (w - eps) * Math.cos((Math.PI / 2) * (k - 3) / (half - 3));
+      a[k] = k <= 2 ? [0, edge - 3 * eps, edge - eps][k] : 0.5 - (w - eps) * Math.cos((Math.PI / 2) * (k - 3) / (half - 3));
       if (k > 0 && k < half) a[S - k] = 1 - a[k];
     }
     return a;
