@@ -80,7 +80,7 @@ function domeFlank(poly, inset, xOf, side, bulge = 0.14, rings = 3) {
   const g = gridGeo(n, rings + 1, pos, uv, { closedI: true, flip: side < 0 });
   const nrm = g.attributes.normal;   // the last ring is one point, where the grid has no normal of its own
   for (let i = 0; i <= n; i++) nrm.setXYZ(i * (rings + 1) + rings, side, 0, 0);
-  return paint(g, () => 1);
+  return paint(g, (k) => 0.78 + 0.1 * (k % (rings + 1)) / rings);   // a touch of shade, most at the rim: it mirrors the page
 }
 
 /**
@@ -179,7 +179,8 @@ function segmentGeometry(k, s0, prof, shade, bar) {
   return {
     brushed: out.brushed.length ? merge(out.brushed) : null,
     polished: out.polished.length ? merge(out.polished) : null,
-    pin: merge([...rod(rows0[4].x1 - rows0[0].x0 + 2 * PIN_PROUD, [0, 1, 2, 3].map(i => (rows0[i].x1 + rows0[i + 1].x0) / 2)), ...bars]),
+    // the first pin stops inside the end link: it would otherwise run into the lugs, a hair above their undersides
+    pin: merge([...rod(rows0[4].x1 - rows0[0].x0 + (k === 0 ? -0.1 : 2 * PIN_PROUD), [0, 1, 2, 3].map(i => (rows0[i].x1 + rows0[i + 1].x0) / 2)), ...bars]),
   };
 }
 
@@ -268,9 +269,11 @@ function endLinkProfiles(P0) {
   rollIn(S, sE);
 
   // --- the core: one body right across inside all five rows, so the hairlines between them are not slots ---
-  const C = [], sC = sE - 0.06, yC = pt(sC, -CORE_IN)[0], nC = 12;
-  for (let i = 0; i <= nC; i++) { const y = END_IN + 0.05 + (yC - END_IN - 0.05) * i / nC; C.push([y, floor(y) + CORE_IN]); }
-  for (let i = 0; i <= nC; i++) C.push(pt(sC + (sIn + 0.05 - sC) * i / nC, -CORE_IN));
+  const C = [], sC = sE - 0.06, yC = pt(sC, -CORE_IN)[0], nC = 12, yIn = END_IN + CORE_IN;
+  let sC0 = sIn;   // its inner end stops short of the rows' own, top and underside
+  while (pt(sC0, -CORE_IN)[0] < yIn) sC0 += 0.02;
+  for (let i = 0; i <= nC; i++) { const y = yIn + (yC - yIn) * i / nC; C.push([y, floor(y) + CORE_IN]); }
+  for (let i = 0; i <= nC; i++) C.push(pt(sC + (sC0 - sC) * i / nC, -CORE_IN));
   return { knuckle: K, short: S, core: C };
 }
 
