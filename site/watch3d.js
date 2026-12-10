@@ -14,7 +14,7 @@
 (() => {
   'use strict';
   // Face name (as dials.js has it) to watch id (its folder under site/watch3d/watches/).
-  const WATCHES = { 'Slide-rule chronograph': 'navitimer', 'Two-tone GMT': 'gmt-master-ii' };
+  const WATCHES = { 'Slide-rule chronograph': 'navitimer', 'Two-tone GMT': 'gmt-master-ii', 'Expedition 3-6-9': 'explorer' };
   const DEFAULT = 'Slide-rule chronograph';
   const FAILED = 'The 3D watch could not be shown on this device.';
   const $ = id => document.getElementById(id);
