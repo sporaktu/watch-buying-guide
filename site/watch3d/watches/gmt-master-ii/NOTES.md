@@ -38,10 +38,13 @@ The Fable 5.2 entry in the model comparison, on branch `sporaktu/gmt-fable`, cut
 - Hour, minute and seconds hands show the reader's time; the seconds hand moves in 8 steps a second.
 - The 24-hour hand shows UTC against the bezel.
 - The date shows today's date.
-- **The bezel turns both ways in 24 clicks.** Pressing its toothed edge on the 3 o'clock side of the watch turns it
-  a click clockwise; on the 9 o'clock side, a click back. Only the edge takes the press, so a drag that starts on
-  the insert still turns the watch. The edge is narrow from straight in front (about 8 pixels in the masthead);
-  it is easier to press with the watch tilted.
+- **The bezel turns both ways in 24 clicks**, and only its toothed edge is taken hold of, so a drag that starts on
+  the insert or the dial still turns the watch.
+  - A press on the edge turns it one click: clockwise on the 3 o'clock side of the watch, back on the 9 o'clock side.
+  - A drag that starts on the edge turns the bezel with the pointer, click by click, from the front or the side.
+  - The edge is narrow from straight in front (about 8 pixels in the masthead); it is easier with the watch tilted.
+  - The stage tells a watch only that a part was pressed, not where the pointer is, so `index.js` listens for the
+    pointer itself while the edge is held and drops its listeners when the watch is freed.
 - At the frozen time used for pictures (10:08:30 in Tokyo, 26 November 2026) the hands stand at 304.25, 51, 180 and
   17.125 degrees (hour, minute, seconds, 24-hour).
 
@@ -113,4 +116,24 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 
 ## Measures
 
-Filled in at the end: finish time, lines in this folder, lines changed in the kit (none), and the checks run.
+- Started 14:01 EST, finished 15:50 EST on 2026-12-10: 1 hour 50 minutes, with five part-building agents in parallel
+  for about an hour of it and cheaper agents for the lookups and checks.
+- Lines in this folder: 2,738 of JavaScript in 11 files (case 439, bezel 410, dial 460, hands 177, back 104,
+  bracelet 350, clasp 355, band 106, dims 137, coronet 53, index 147), plus this file. Research file: 171 lines.
+- Lines added to or changed in `site/watch3d/kit/`: none. The kit is used as it stands.
+- Drawn each frame: 823,217 triangles in 285 draw calls, 109 geometries, 13 textures (the Navitimer: 394,401, 311,
+  132 and 21). 60 frames a second in the masthead on this machine's graphics card, at device scale 1 and 2.
+
+## Checks run on the finished watch
+
+- The six views with the kit's own tool, twice: no console message, no warning; the two sets differ by at most 29
+  pixels and 1 level.
+- The loop check on the watch's own `buildBracelet`: passes; fails with `segments=8`, so it can fail.
+- Opening the GMT fetches nothing from `watches/navitimer/`.
+- Switching between the two watches five times: one 3D canvas, and each watch's geometry and texture counts the same
+  on every visit.
+- Firefox 161, headless, on hardware WebGL: both watches draw, no console message, a mouse drag turns the GMT.
+- Bezel: presses and drags on the live page from the front and from the side, and a drag from the insert.
+- Live clock: the hands showed the machine's time (15:38) and the seconds hand moved.
+- Not done: a screenshot in Orca's own browser (its page would not draw a frame) and a recording in Chrome (the
+  extension was not connected). The drag proof is a recording of real mouse events in headless Chromium.
