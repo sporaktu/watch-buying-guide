@@ -654,9 +654,17 @@ export async function mount(container, options = {}) {
     button('↺', 'Reset the view', reset).style.fontSize = '17px';
     if (turn.able) {
       const tb = button('', 'Turn the watch slowly', () => setTurn(!turn.on));
-      tb.style.fontSize = '12px'; tb.style.letterSpacing = '-1px';
+      // Drawn, not a glyph: fonts draw pause and play marks at odd sizes, or as emoji.
+      const NS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(NS, 'svg');
+      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '12'); icon.setAttribute('height', '12');
+      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
+      const mark = document.createElementNS(NS, 'path');
+      mark.setAttribute('fill', 'currentColor');
+      icon.append(mark);
+      tb.append(icon);
       syncTurn = () => {
-        tb.textContent = turn.on ? '❚❚' : '▶\uFE0E';
+        mark.setAttribute('d', turn.on ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M3 1l8 5-8 5z');
         tb.setAttribute('aria-pressed', turn.on ? 'true' : 'false');
         tb.title = turn.on ? 'Pause the slow turn (space)' : 'Turn the watch slowly (space)';
       };
