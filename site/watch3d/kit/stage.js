@@ -114,7 +114,8 @@ function makeClock(time, date) {
  *        onError: called once if the watch showing throws after show() has resolved (its tick or idle, while the loop
  *                 runs or a frame is drawn on request). The loop is stopped and the watch freed first, so no watch is
  *                 showing; without onError the error goes to the console, once.
- *        onInteract: called when the reader starts to turn or zoom the watch by hand, so a named view no longer applies
+ *        onInteract: called when the reader starts to turn or zoom the watch by hand, so a named view no longer applies,
+ *                    and when the slow turn (below) starts to move it, for the same reason
  *        onView: called with the view's name when the reader resets the camera (a double-click, the reset button or the
  *                0 key), which puts back the view last set (the three-quarter one after setCamera)
  *        wheelZoom: 'auto' (the default), 'always' or 'modifier'. Who the mouse wheel and a trackpad's scroll belong to.
@@ -127,6 +128,15 @@ function makeClock(time, date) {
  * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
  * two-finger pinch zooms on a touch screen. Distances run from 30 to 520 mm, the bounds of views and cams below.
  * Zooming calls onInteract once for a run of zoom steps, as turning the watch does.
+ *
+ * Slow turn (autoTurn: false leaves it out): after IDLE ms with nothing from the reader, the camera eases into a slow
+ * circuit of the watch, a turn about the upright every TURN_S seconds while its height drifts between -35 and +55
+ * degrees over TILT_S seconds, so dial, sides, back, clasp, top and underside all come round in time. It keeps the
+ * distance (the reader's zoom). Dragging, zooming, pressing a part or a new view (setView, setCamera, a reset) stops
+ * it at once, and it picks up from wherever the camera then is once the reader has been idle for IDLE ms again. A
+ * pause / play button beside the zoom buttons, and the space bar with the watch focused, turn it off and on. It starts
+ * off under reducedMotion (the button turns it on), and is left out, button and all, when time is given, so frozen
+ * screenshots never move.
  * @returns {Promise<Handle>} resolves when the first frame has been drawn; rejects if WebGL is missing or the build throws
  *
  * Handle:
@@ -141,6 +151,7 @@ function makeClock(time, date) {
  *   start(): void                      begin the frame loop (idempotent; does nothing while no watch is showing)
  *   stop(): void                       cancel it (idempotent)
  *   running: boolean
+ *   turning: boolean                   whether the slow turn is moving the camera now
  *   show(id: string): Promise<void>    stop the loop, free the watch showing (but not the kit's own materials, their
  *                                      textures and the studio), import and build watches/<id>/index.js, put it in the three-quarter
  *                                      view and draw one frame. Calls run in turn and the last one wins: one overtaken
@@ -412,6 +423,7 @@ export async function mount(container, options = {}) {
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
       home.name = 'hero'; home.target.copy(target); home.dist = v.dist * fit;
       zoomLeft = 0;
+      hold();
       if (instant || reducedMotion) {
         camera.position.copy(pos); controls.target.copy(target); controls.update(); flight = null;
       } else {
@@ -429,7 +441,62 @@ export async function mount(container, options = {}) {
       if ((instant || reducedMotion) && ready && !raf) redraw();
       return true;
     }
-    controls.addEventListener('start', () => { flight = null; if (typeof options.onInteract === 'function') options.onInteract(); });
+    controls.addEventListener('start', () => {
+      flight = null; turn.dragging = true; hold();
+      if (typeof options.onInteract === 'function') options.onInteract();
+    });
+    controls.addEventListener('end', () => { turn.dragging = false; hold(); });
+
+    // The slow turn (see mount's comment). It moves the camera round the point looked at, keeping the distance, and
+    // only in the loop, by dt, so it is smooth whatever the frame rate. Its height follows MID + AMP sin(phase); the
+    // phase is taken afresh from the camera's height each time it picks up, so it carries on from where the reader
+    // left it, in the direction it was going. A camera above or below that band is brought back into it gently.
+    const TURN_S = 75, TILT_S = 240, IDLE = 6000, EASE_IN = 2.5;
+    const MID = 10 * Math.PI / 180, AMP = 45 * Math.PI / 180;
+    const turn = {
+      able: !frozen && options.autoTurn !== false,   // never with a frozen clock: the shots must not move
+      on: false,             // the reader's choice (the button, the space bar)
+      moving: false, ramp: 0, phase: 0, rising: 1, dragging: false,
+      quietFrom: performance.now(),
+    };
+    turn.on = turn.able && !reducedMotion;
+    const turnOff = new THREE.Vector3();
+    /** The reader did something: stop turning now, and wait IDLE ms from here. */
+    function hold() { turn.moving = false; turn.ramp = 0; turn.quietFrom = performance.now(); }
+    function turnStep(dt) {
+      if (!turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
+      if (performance.now() - turn.quietFrom < IDLE) return;
+      const off = turnOff.copy(camera.position).sub(controls.target);
+      const len = off.length();
+      if (!(len > 0)) return;
+      const elev = Math.asin(Math.max(-1, Math.min(1, off.y / len)));
+      const u = (elev - MID) / AMP;
+      if (!turn.moving) {
+        turn.moving = true;
+        if (Math.abs(u) <= 1) { const a = Math.asin(u); turn.phase = turn.rising > 0 ? a : Math.PI - a; }
+        if (typeof options.onInteract === 'function') options.onInteract();
+      }
+      turn.ramp = Math.min(1, turn.ramp + dt / EASE_IN);
+      const k = turn.ramp * turn.ramp * (3 - 2 * turn.ramp) * dt;   // eases in from rest
+      const w = 2 * Math.PI / TILT_S;
+      let rise;
+      if (u > 1) { rise = -0.6 * AMP * w; turn.phase = Math.PI / 2; turn.rising = -1; }
+      else if (u < -1) { rise = 0.6 * AMP * w; turn.phase = -Math.PI / 2; turn.rising = 1; }
+      else { rise = AMP * w * Math.cos(turn.phase); turn.phase += w * k; turn.rising = Math.cos(turn.phase) >= 0 ? 1 : -1; }
+      const az = Math.atan2(off.x, off.z) + (2 * Math.PI / TURN_S) * k;
+      const e = Math.max(-1.45, Math.min(1.45, elev + rise * k));
+      off.set(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)).multiplyScalar(len);
+      camera.position.copy(controls.target).add(off);
+    }
+    function setTurn(on) {
+      if (!turn.able) return;
+      turn.on = !!on;
+      turn.moving = false; turn.ramp = 0;
+      // Turned on by the reader: start now, easing in, rather than after the idle wait.
+      turn.quietFrom = turn.on ? -Infinity : performance.now();
+      syncTurn();
+    }
+    let syncTurn = () => {};
 
     // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
     // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
@@ -471,6 +538,7 @@ export async function mount(container, options = {}) {
     }
     function interacted() {
       flight = null;
+      hold();
       const now = performance.now();
       if (now - zoomedAt > 500 && typeof options.onInteract === 'function') options.onInteract();
       zoomedAt = now;
@@ -567,7 +635,7 @@ export async function mount(container, options = {}) {
     const ui = document.createElement('div');
     ui.className = 'watch3d-zoom';
     ui.setAttribute('role', 'group');
-    ui.setAttribute('aria-label', 'Zoom the 3D watch');
+    ui.setAttribute('aria-label', 'Zoom and turn the 3D watch');
     ui.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:2;display:flex;touch-action:manipulation';
     const button = (text, label, act) => {
       const b = document.createElement('button');
@@ -584,6 +652,16 @@ export async function mount(container, options = {}) {
     button('+', 'Zoom in', () => zoom(1 / STEP));
     button('−', 'Zoom out', () => zoom(STEP));
     button('↺', 'Reset the view', reset).style.fontSize = '17px';
+    if (turn.able) {
+      const tb = button('', 'Turn the watch slowly', () => setTurn(!turn.on));
+      tb.style.fontSize = '12px'; tb.style.letterSpacing = '-1px';
+      syncTurn = () => {
+        tb.textContent = turn.on ? '❚❚' : '▶\uFE0E';
+        tb.setAttribute('aria-pressed', turn.on ? 'true' : 'false');
+        tb.title = turn.on ? 'Pause the slow turn (space)' : 'Turn the watch slowly (space)';
+      };
+      syncTurn();
+    }
     const tip = document.createElement('div');
     tip.className = 'watch3d-hint';
     tip.setAttribute('aria-hidden', 'true');
@@ -609,12 +687,13 @@ export async function mount(container, options = {}) {
     // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-keyshortcuts', '+ - 0');
+    canvas.setAttribute('aria-keyshortcuts', turn.able ? '+ - 0 Space' : '+ - 0');
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || !current) return;
       if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
       else if (ev.key === '-' || ev.key === '_') zoom(STEP);
       else if (ev.key === '0' && ev.target === canvas) reset();
+      else if (ev.key === ' ' && ev.target === canvas && turn.able) setTurn(!turn.on);   // on a button, space presses it
       else return;
       ev.preventDefault();
     };
@@ -643,6 +722,7 @@ export async function mount(container, options = {}) {
     listen(canvas, 'pointerdown', (ev) => {
       held = hit(ev);
       if (!held) return;
+      hold();
       controls.enabled = false;
       try { held.down(); } catch (err) { broken(err); }   // as an error in tick: the watch is stopped and freed
     }, { capture: true });
@@ -650,6 +730,7 @@ export async function mount(container, options = {}) {
       if (!held) return;
       const was = held;
       held = null; controls.enabled = true;
+      hold();
       if (typeof was.up === 'function') { try { was.up(); } catch (err) { broken(err); } }
     };
     listen(window, 'pointerup', release);
@@ -726,6 +807,7 @@ export async function mount(container, options = {}) {
         if (flight.t >= 1) flight = null;
       }
       zoomStep(dt);
+      turnStep(dt);
       controls.update();
       guard();
       if (current) current.tick(clock(), dt, camera);
@@ -749,6 +831,7 @@ export async function mount(container, options = {}) {
       cancelAnimationFrame(raf);
       raf = 0;
       stoppedAt = performance.now();
+      turn.moving = false; turn.ramp = 0;   // eases in again when the loop starts
     }
 
     // A context lost during a build is reported by show's rejection; onLost is for one lost afterwards.
@@ -911,6 +994,7 @@ export async function mount(container, options = {}) {
       start,
       stop,
       get running() { return raf !== 0; },
+      get turning() { return turn.moving; },
       show,
       dispose,
     };
