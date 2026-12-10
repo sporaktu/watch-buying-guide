@@ -18,7 +18,8 @@ const UP = B.thicknessUp, DOWN = B.thicknessDown, P = B.pitch, GAP = B.endGap;
 const HALF = P / 2 + RHO;   // half the length of a visible link, crown to end
 const SQ = 2.3;             // the barrel is a superellipse of this power: a little fuller than an ellipse, tighter at the ends
 const PIN_R = 0.4;
-const PIN_PROUD = 0.13;     // a pin's end stands this far out of the bracelet's edge, just clear of the domed side face
+const BAR_Z0 = -(DOWN - 0.07), BAR_Z1 = -0.52;   // the bar under each valley, wrist side to its top edge
+const PIN_PROUD = 0.16;     // a pin's end stands this far out of the bracelet's edge, just clear of the domed side face
 const EDGE_OUTER = 0.16, CROWN_OUTER = 0.03;    // eased long edges and pillow of the brushed outer links
 const EDGE_CENTRE = 0.11, CROWN_CENTRE = 0.035; // and of the polished centre links
 // Estimates of this file (not in band.js or dims.js):
@@ -62,7 +63,7 @@ function paint(g, fn) {
  * patch of the room. It rises `bulge` in the middle. `ring` is the profile (anticlockwise), inset as extrude insets its
  * side faces; xOf(y) is the edge's x at y; side is -1 or +1.
  */
-function domeFlank(poly, inset, xOf, side, bulge = 0.1, rings = 3) {
+function domeFlank(poly, inset, xOf, side, bulge = 0.14, rings = 3) {
   const n = poly.length, nor = polyNormals(poly);
   const ring = poly.map((p, i) => [p[0] - nor[i][0] * inset, p[1] - nor[i][1] * inset]);
   let cy = 0, cz = 0;
@@ -121,7 +122,7 @@ function linkProfile(nTop = 60, nEnd = 9) {
  * slit one can see through. It stays outside a circle about each pin that no link's underside leaves at any bend.
  */
 function barProfile(n = 5) {
-  const R = DOWN + 0.07, zb = -(DOWN - 0.07), zt = -0.52, pts = [];
+  const R = DOWN + 0.07, zb = BAR_Z0, zt = BAR_Z1, pts = [];
   const f0 = Math.asin(-zb / R), f1 = Math.asin(-zt / R);
   for (let i = 0; i <= n; i++) { const f = f0 + (f1 - f0) * i / n; pts.push([P - R * Math.cos(f), -R * Math.sin(f)]); }
   for (let i = n; i >= 0; i--) { const f = f0 + (f1 - f0) * i / n; pts.push([R * Math.cos(f), -R * Math.sin(f)]); }
@@ -156,13 +157,16 @@ function segmentGeometry(k, s0, prof, shade, bar) {
   const even = k % 2 === 0;
   const half = even ? bandWidth(s0 + P / 2) / 2 - 0.3 : 1.5 * B.rowCentre - 0.1;
   const e = extrude(bar, 2 * half, { edge: 0 });
-  const dark = [e.skin, e.capA, e.capB].map(g => paint(g, () => 0.07));
-  out[even ? 'polished' : 'brushed'].push(...dark);
+  // steel on the wrist side, in shade up in the valley
+  const bars = [e.skin, e.capA, e.capB].map(g => {
+    const p = g.attributes.position;
+    return paint(g, (j) => 0.9 - 0.83 * smooth(1.7 * (p.getZ(j) - BAR_Z0) / (BAR_Z1 - BAR_Z0)));
+  });
   const rows0 = rowsAt(bandWidth(s0));
   return {
     brushed: out.brushed.length ? merge(out.brushed) : null,
     polished: out.polished.length ? merge(out.polished) : null,
-    pin: rod(rows0[4].x1 - rows0[0].x0 + 2 * PIN_PROUD),
+    pin: merge([paint(rod(rows0[4].x1 - rows0[0].x0 + 2 * PIN_PROUD), () => 1), ...bars]),
   };
 }
 
@@ -276,6 +280,8 @@ export function buildBracelet({ M, report }) {
   for (let k = 0; k < N; k++) geos.push(segmentGeometry(k, L.s[k], prof, shade, bar));
   const end = endLink(M, endLinkProfiles(L.pins[0]));
 
+  // the kit's satin, taking the bar's shade from vertex colours as brushedAO does for brushed
+  const satin = M.satin ? Object.assign(M.satin.clone(), { vertexColors: true }) : M.satin;
   const halves = [];
   for (let h = 0; h < 2; h++) {
     const half = new THREE.Group();
@@ -291,7 +297,7 @@ export function buildBracelet({ M, report }) {
       s.name = `link ${k + 1}`;
       if (geos[k].brushed) s.add(mesh(geos[k].brushed, M.brushedAO, 'outer rows'));
       if (geos[k].polished) s.add(mesh(geos[k].polished, M.polishedAO, 'centre rows'));
-      s.add(mesh(geos[k].pin, M.satin, 'pin'));
+      s.add(mesh(geos[k].pin, satin, 'pin and bar'));
       half.add(s);
       links.push(s);
     }
