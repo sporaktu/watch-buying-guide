@@ -35,8 +35,10 @@ export const BAND = {
   endGap: 0.5,         // clearance between consecutive bars in a row, at the top face
   topGap: 0.12,        // the end link's top sits this far below the lug tops
   pinBaseY: 22.3,      // where along the lug-top curve the first screw is hung (the curve runs on past the tip)
-  // wrist shape for kit/loop.js: where along the half the turn is tightest, and how flat the rest is
-  peak: 0.3, spread: 0.3, second: 0, base: 0.32,
+  // wrist shape for kit/loop.js: where along the half the turn is tightest, and how flat the rest is. These are the
+  // figures, of those that close the loop with no joint over 35 deg, that bring the last link to the clasp flattest
+  // (22 deg; a search in node over peak, spread and base). The turns come out 19.5, 29.6, 35.0, 31.7 and 22.2 deg
+  peak: 0.526, spread: 0.533, second: 0, base: 0.11,
 };
 
 /** Finish of the three rows, left to right: the top faces are all brushed along the bracelet, the flanks polished. */

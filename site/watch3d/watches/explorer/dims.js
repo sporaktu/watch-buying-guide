@@ -15,7 +15,7 @@ export const D = {
   lugTipY: 21.5,        // lug tip; 43.0 tip to tip
   lugRootY: 13.2,       // the lug top starts to fall from the case top here (the bezel's edge crosses the lug)
   lugDrop: 3.9,         // how far the lug top has fallen at the tip: 1.5 there
-  lugTipUnder: -1.3,    // underside of the lug at its tip, so the tip is 2.8 thick
+  lugTipUnder: -1.9,    // underside of the lug at its tip, so the tip is 3.4 thick: a little more than a link (3.2)
   crownZ: 2.75,         // crown axis height; the crown points along +X. No crown guards
   crownR: 3.0,          // 6.0 across the flutes
   crownX0: 18.15,       // fluted body from here, screwed down against the flank...
