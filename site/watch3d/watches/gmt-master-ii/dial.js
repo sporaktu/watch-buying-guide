@@ -389,9 +389,10 @@ export function buildDial({ M, renderer, report }) {
   outer.forEach((p, i) => (i ? hole.lineTo(p[0], p[1]) : hole.moveTo(p[0], p[1])));
   hole.closePath();
   shape.holes.push(hole);
-  // The index is set low on purpose: face on, the lacquer then mirrors under 2% of the room and reads black, yet it
-  // still brightens to a full mirror at a glancing angle (at the true 1.5 it read slate grey from the front).
-  const lacquer = new THREE.MeshPhysicalMaterial({ map, roughnessMap: surf, roughness: 1, metalness: 0, ior: 1.3 });
+  // Two figures set on purpose, not real lacquer's. Face on it mirrors under 2% of the room (0.15 of what an index of
+  // 2.0 gives) and reads black, where the true 4% read slate grey. At a glancing angle it stops at 15%, not a full
+  // mirror: under a flat crystal the studio's overhead bank otherwise whites the whole dial out from 60 degrees down.
+  const lacquer = new THREE.MeshPhysicalMaterial({ map, roughnessMap: surf, roughness: 1, metalness: 0, ior: 2.0, specularIntensity: 0.15 });
   lacquer.name = 'black lacquer and print';
   const plate = new THREE.Mesh(dialUV(new THREE.ShapeGeometry(shape, 200)), lacquer);
   plate.name = 'dial plate';
