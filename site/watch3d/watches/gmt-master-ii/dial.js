@@ -174,7 +174,7 @@ function paintDial(x, pal) {
   }
 }
 
-const COLOUR = { lacquer: '#040405', print: '#f3f3ee', steel: '#ffffff', engrave: '#62646a' };
+const COLOUR = { lacquer: '#040405', print: '#f3f3ee', steel: '#ffffff', engrave: '#7c7e83' };
 // Red is height (the engraving is sunk), green is roughness.
 const SURFACE = { lacquer: 'rgb(255,20,0)', print: 'rgb(255,140,0)', steel: 'rgb(255,14,0)', engrave: 'rgb(0,135,0)' };
 
@@ -195,6 +195,36 @@ function canvasTexture(canvas, { srgb = true, aniso = 8 } = {}) {
   const t = new THREE.CanvasTexture(canvas);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.anisotropy = aniso;
+  return t;
+}
+
+/**
+ * A STATED TRICK, for the rehaut alone: what it mirrors. The real ring stands inside the watch and mirrors the lit
+ * dial, the crystal and its own far wall, so it reads bright from every side; the studio's map knows only a dark room
+ * and a few lamps, and left it grey or black. This is a pale tent in front of the dial (+Z), with a brighter patch
+ * up and to the left, where the key lamp is, some dim patches and a few hard edges, so the polish has something to show.
+ */
+function tentMap() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 256;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#3c3e42'; x.fillRect(0, 0, 512, 256);
+  const glow = (cx, cy, r0, r1, rgb, a = 1) => {
+    const g = x.createRadialGradient(cx, cy, r0, cx, cy, r1);
+    g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+    x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+  };
+  glow(384, 128, 60, 150, '226,228,231');     // +Z is at three quarters of the way along, on the horizon
+  glow(440, 78, 8, 52, '255,255,255');
+  glow(322, 142, 4, 40, '70,74,80', 0.8);
+  glow(404, 186, 4, 36, '84,88,94', 0.7);
+  glow(372, 84, 2, 26, '96,100,106', 0.5);
+  // hard edges, as the studio's lamps have: a mirror shows them crisp, and that is what says "polished"
+  x.fillStyle = '#ffffff'; x.fillRect(346, 60, 64, 16);
+  x.fillStyle = 'rgba(58,62,68,0.85)'; x.fillRect(352, 96, 7, 84); x.fillRect(428, 110, 5, 70);
+  const t = new THREE.CanvasTexture(c);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
 
@@ -380,6 +410,7 @@ export function buildDial({ M, renderer, report }) {
   const steel = M.polished.clone();
   steel.name = 'rehaut';
   steel.map = map; steel.roughnessMap = surf; steel.roughness = 1; steel.bumpMap = surf; steel.bumpScale = 0.05;
+  steel.envMap = tentMap(); steel.envMapIntensity = 1.25;
   const r1 = D.rehautR, z1 = D.rehautZ, r0 = D.dialR, z0 = D.dialZ + 0.02;
   const len = Math.hypot(r1 - r0, z1 - z0), nr = -(z1 - z0) / len, nz = (r1 - r0) / len;
   const cone = [];
@@ -391,13 +422,14 @@ export function buildDial({ M, renderer, report }) {
   const ring = lathe([[[r1 + 0.1, z1], [r1 + 0.03, z1], [r1, z1]], cone], { segs: 240 });
   // A STATED TRICK: the kit's metal mirrors only the room. The real ring, seen from the front, mirrors the gloss dial
   // and by it the light above, and reads bright (P2, P5). So its shading normals are leaned back from the true
-  // 51 degrees to between 28 (at the dial) and 10 (at the top), and it mirrors the wall and lamps in front instead.
+  // 51 degrees to between 25 (at the dial) and 10 (at the top), and it mirrors the wall and lamps in front instead.
+  // And it mirrors a light tent of its own (tentMap), not the dark room: see there.
   {
     const p = ring.attributes.position, n = ring.attributes.normal;
     for (let i = 0; i < p.count; i++) {
       if (n.getZ(i) > 0.99) continue;   // the flat lip at the top
       const px = p.getX(i), py = p.getY(i), r = Math.hypot(px, py);
-      const u = Math.min(1, Math.max(0, (p.getZ(i) - z0) / (z1 - z0))), lean = (28 - 18 * u) * DEG;
+      const u = Math.min(1, Math.max(0, (p.getZ(i) - z0) / (z1 - z0))), lean = (25 - 15 * u) * DEG;
       n.setXYZ(i, -px / r * Math.sin(lean), -py / r * Math.sin(lean), Math.cos(lean));
     }
   }
