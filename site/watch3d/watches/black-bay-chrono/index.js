@@ -37,7 +37,7 @@ export async function build({ M, renderer, frozen = false }) {
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
 
-  // While the parts are being written: ?parts=case,dial builds only those.
+  // For looking at a part by itself (the case back without the bracelet in the way): ?parts=case,back builds only those.
   const asked = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('parts');
   const only = asked ? asked.split(',') : null;
 

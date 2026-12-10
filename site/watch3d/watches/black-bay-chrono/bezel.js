@@ -35,16 +35,17 @@ const LONG_MARKS = [135, 125, 115, 105, 95];
 const MARKS = [];                        // every unit from 99 to 61 that carries no number
 for (let n = 99; n > 60; n--) if (!NUMBERS.includes(n) && !LONG_MARKS.includes(n)) MARKS.push(n);
 
-// Radii, mm. Measured on the handheld picture as shares of the insert's width and laid on dims.js's insert.
-const NUM_R = 19.07;                     // middle of the numerals
-const NUM_CAP = 1.02, NUM_STROKE = 0.118;
-const NUM_ADV = 0.80;                    // one figure to the next: the figures are all one width, as in a table
-const DOT_R = 17.73, DOT_RAD = 0.225;
-const MARK_R0 = 17.27, MARK_R1 = 18.23, MARK_LONG = 18.45, MARK_W = 0.16;
-const WORD_CAP = 0.93, WORD_STROKE = 0.112;
+// Radii, mm. Positions were measured on the handheld picture as shares of the insert's width and laid on dims.js's
+// insert; the figures' height (1.15 to 1.2 at 60, 240, 120, 80 and 160) is from the press picture.
+const NUM_R = 19.1;                      // middle of the numerals
+const NUM_CAP = 1.16, NUM_STROKE = 0.132;
+const NUM_ADV = 0.90;                    // one figure to the next: the figures are all one width, as in a table
+const DOT_R = 17.75, DOT_RAD = 0.225;
+const MARK_R0 = 17.27, MARK_R1 = 18.23, MARK_LONG = 18.4, MARK_W = 0.16;
+const WORD_CAP = 1.02, WORD_STROKE = 0.122;
 const WORDS = [                          // text, radius of its middle, the angle it is centred on, the angle it spans
-  ['UNITS PER', 19.07, 22.5, 20.8],
-  ['HOUR', 17.78, 22.9, 12.9],
+  ['UNITS PER', 19.12, 22.5, 22.6],
+  ['HOUR', 17.8, 22.9, 14.0],
 ];
 
 // A light, open sans drawn as strokes down the middle of each limb, so it is the same in every browser. Each glyph
