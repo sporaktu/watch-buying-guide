@@ -132,7 +132,8 @@
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(new Error('The WebGL context was lost.')),
       onError: err => fail(err),   // the watch's own code threw while it was showing
-      onInteract: () => { view.value = ''; if (on) mark(); }   // the list reads Turned by hand, so any named view can be chosen again
+      onInteract: () => { view.value = ''; if (on) mark(); },   // the list reads Turned by hand, so any named view can be chosen again
+      onView: name => { view.value = name; if (on) mark(); }   // the reader reset the camera to this view
     };
     // The page's ?time= (and ?date=) freezes the flat dial's clock; the 3D watch follows it, so screenshots can be compared.
     // The same checks as dials.js: a time out of range is ignored there, and the 3D watch then keeps the live time too.

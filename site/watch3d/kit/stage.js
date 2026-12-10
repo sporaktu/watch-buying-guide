@@ -2,12 +2,16 @@
 // frame loop are here and shared by every watch; which watch it shows is a watch id, whose folder under watches/ is
 // imported when it is asked for. Adapted from the first watch's own full-window page. The differences: it fills and
 // follows a container instead of the window, it draws on a transparent ground (and the crystal's blending is set to
-// suit one), the wheel is left to the page, options take the place of the page-address parameters, and the loop can
-// be stopped and the whole thing disposed.
+// suit one), the wheel zooms only when the page cannot use it (see wheelZoom), options take the place of the
+// page-address parameters, and the loop can be stopped and the whole thing disposed.
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
 import { makeMaterials } from './materials.js';
+
+// The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
+// bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
+const NEAREST = 30, FARTHEST = 520;
 
 // Named views: camera direction from the target, distance, and where to look.
 const VIEWS = {
@@ -47,7 +51,7 @@ export function parseCam(text) {
   const n = text.split(',').map(Number);
   if (!n.every(Number.isFinite)) return null;
   const [az, el, dist, x = 0, y = 0, z = 0] = n;
-  if (!(el > -90 && el < 90) || !(dist >= 30 && dist <= 520)) return null;
+  if (!(el > -90 && el < 90) || !(dist >= NEAREST && dist <= FARTHEST)) return null;
   if (![x, y, z].every(v => Math.abs(v) <= 200)) return null;
   const a = az * Math.PI / 180, e = el * Math.PI / 180;
   return { dir: [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], dist, target: [x, y, z] };
@@ -82,7 +86,7 @@ function viewsFault(views) {
     const v = views[name];
     if (!v || typeof v !== 'object') return `about.views.${name} must be { dir, dist, target }`;
     if (!triple(v.dir) || !v.dir.some(x => x !== 0)) return `about.views.${name}.dir must be [x, y, z], not all zero`;
-    if (!(Number.isFinite(v.dist) && v.dist >= 30 && v.dist <= 520)) return `about.views.${name}.dist must be a number from 30 to 520`;
+    if (!(Number.isFinite(v.dist) && v.dist >= NEAREST && v.dist <= FARTHEST)) return `about.views.${name}.dist must be a number from ${NEAREST} to ${FARTHEST}`;
     if (!triple(v.target)) return `about.views.${name}.target must be [x, y, z]`;
   }
   return '';
@@ -111,6 +115,18 @@ function makeClock(time, date) {
  *                 runs or a frame is drawn on request). The loop is stopped and the watch freed first, so no watch is
  *                 showing; without onError the error goes to the console, once.
  *        onInteract: called when the reader starts to turn or zoom the watch by hand, so a named view no longer applies
+ *        onView: called with the view's name when the reader resets the camera (a double-click, the reset button or the
+ *                0 key), which puts back the view last set (the three-quarter one after setCamera)
+ *        wheelZoom: 'auto' (the default), 'always' or 'modifier'. Who the mouse wheel and a trackpad's scroll belong to.
+ *                With Ctrl or Cmd held (and a trackpad's pinch, which comes as a wheel with Ctrl) the wheel zooms the
+ *                watch, towards the pointer, always. Without, it zooms only under 'always', or under 'auto' when the
+ *                page has nothing to scroll or the watch's element is full screen; otherwise it scrolls the page, and a
+ *                hint over the watch says to hold Ctrl (Cmd on a Mac).
+ *
+ * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
+ * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
+ * two-finger pinch zooms on a touch screen. Distances run from 30 to 520 mm, the bounds of views and cams below.
+ * Zooming calls onInteract once for a run of zoom steps, as turning the watch does.
  * @returns {Promise<Handle>} resolves when the first frame has been drawn; rejects if WebGL is missing or the build throws
  *
  * Handle:
@@ -259,16 +275,15 @@ export async function mount(container, options = {}) {
     scene.environmentIntensity = 1.0;
 
     const camera = new THREE.PerspectiveCamera(26, 1, 2, 3000);
-    // The wheel belongs to the page, so it scrolls with the pointer over the watch. The controls' own wheel listener
-    // zooms and swallows the event; this one is on the same element, in the capture phase and added first, so it runs
-    // before theirs and stops it, without preventing the scroll. A two-finger pinch still zooms.
-    listen(canvas, 'wheel', (ev) => { ev.stopImmediatePropagation(); }, { capture: true, passive: true });
+    // The wheel is the stage's own (zoomWheel, below), not the controls': this listener is on the same element, in the
+    // capture phase and added first, so it runs before theirs and stops it in every case.
+    listen(canvas, 'wheel', (ev) => { ev.stopImmediatePropagation(); zoomWheel(ev); }, { capture: true, passive: false });
     const controls = new OrbitControls(camera, canvas);
     undo.push(() => controls.dispose());
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 30;
-    controls.maxDistance = 520;
+    controls.minDistance = NEAREST;
+    controls.maxDistance = FARTHEST;
     controls.rotateSpeed = 0.8;
     controls.zoomSpeed = 0.9;
     controls.enablePan = false;
@@ -382,14 +397,21 @@ export async function mount(container, options = {}) {
     let flight = null;
     // Views are composed for a wide window; a narrow one stands further back by this factor.
     let fit = 1;
+    // Where the camera was last put (a named view, or a cam): the reader's zoom works about its point, and resetting
+    // goes back to it (to the named view, or the three-quarter one after a cam).
+    const home = { name: 'hero', target: new THREE.Vector3(), dist: 0 };
     function place(name, instant) {
-      return placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant);
+      if (!placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant)) return false;
+      home.name = name;
+      return true;
     }
     function placeAt(v, instant) {
       if (!v || disposed) return false;
       const dir = new THREE.Vector3(...v.dir).normalize();
       const target = new THREE.Vector3(...v.target);
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
+      home.name = 'hero'; home.target.copy(target); home.dist = v.dist * fit;
+      zoomLeft = 0;
       if (instant || reducedMotion) {
         camera.position.copy(pos); controls.target.copy(target); controls.update(); flight = null;
       } else {
@@ -408,6 +430,170 @@ export async function mount(container, options = {}) {
       return true;
     }
     controls.addEventListener('start', () => { flight = null; if (typeof options.onInteract === 'function') options.onInteract(); });
+
+    // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
+    // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
+    // than REACH mm from the view's own point; zooming out brings it back there by the view's own distance. However
+    // the reader then turns the watch, guard() keeps the camera out of the watch.
+    const REACH = 16;
+    let zoomLeft = 0, zoomX = null, zoomY = null;   // zoom still to come (a log of the factor), smoothed over frames
+    let zoomedAt = -Infinity;                        // when the last zoom came, so a run of them reports one interaction
+    const ndcZ = new THREE.Vector3();
+    /** Move the camera to factor times its distance (within the limits); towards the pointer at (x, y) when zooming
+     *  in, if one is given. False when it is at the limit already. */
+    function zoomBy(factor, x, y) {
+      const off = camera.position.clone().sub(controls.target);
+      const d = off.length();
+      const d2 = Math.max(NEAREST, Math.min(FARTHEST, d * factor));
+      if (!(Math.abs(d2 - d) > 1e-6)) return false;
+      if (d2 < d && x != null) {
+        // Along the ray through the pointer, so what is under it stays there; the camera does not turn.
+        const r = canvas.getBoundingClientRect();
+        ndcZ.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, 0.5).unproject(camera);
+        const ray = ndcZ.sub(camera.position).normalize();
+        const fwd = off.clone().negate().normalize();
+        camera.position.addScaledVector(ray, d - d2);
+        controls.target.copy(camera.position).addScaledVector(fwd, d2);
+        const away = controls.target.clone().sub(home.target);
+        if (away.length() > REACH) {
+          controls.target.copy(home.target).addScaledVector(away.setLength(1), REACH);
+          camera.position.copy(controls.target).addScaledVector(fwd, -d2);
+        }
+      } else {
+        if (d2 > d) {
+          // Out: back towards the view's own point, reaching it at the view's own distance.
+          const k = home.dist > d ? Math.min(1, (d2 - d) / (home.dist - d)) : 1;
+          controls.target.lerp(home.target, k);
+        }
+        camera.position.copy(controls.target).addScaledVector(off.setLength(1), d2);
+      }
+      return true;
+    }
+    function interacted() {
+      flight = null;
+      const now = performance.now();
+      if (now - zoomedAt > 500 && typeof options.onInteract === 'function') options.onInteract();
+      zoomedAt = now;
+    }
+    /** Zoom by factor, smoothly over the next frames while the loop runs (at once when it does not, or for reduced
+     *  motion). x, y: the pointer, for zooming towards it. */
+    function zoom(factor, x = null, y = null) {
+      if (!current || disposed || !(factor > 0)) return;
+      interacted();
+      if (raf && !reducedMotion) { zoomLeft += Math.log(factor); zoomX = x; zoomY = y; return; }
+      zoomLeft = 0;
+      if (zoomBy(factor, x, y)) { controls.update(); if (ready && !raf) redraw(); }
+    }
+    function zoomStep(dt) {
+      if (!zoomLeft) return;
+      const part = Math.abs(zoomLeft) < 1e-3 ? zoomLeft : zoomLeft * Math.min(1, dt * 14);
+      zoomLeft -= part;
+      if (!zoomBy(Math.exp(part), zoomX, zoomY)) zoomLeft = 0;   // at a limit: drop the rest
+    }
+    // The camera is kept out of the watch: out of the box round the watch's group, grown by CLEAR mm (the near plane
+    // is 2), which also keeps it out of a bracelet's loop. A camera that would be inside is moved straight away from
+    // the point it looks at to the box's surface, as if zoomed out that far. No named view comes near it.
+    const CLEAR = 4;
+    const keepOut = new THREE.Box3(), outward = new THREE.Ray();
+    function guard() {
+      if (keepOut.isEmpty() || !keepOut.containsPoint(camera.position)) return;
+      outward.origin.copy(camera.position);
+      outward.direction.copy(camera.position).sub(controls.target);
+      if (outward.direction.lengthSq() < 1e-9) return;
+      outward.direction.normalize();
+      if (outward.intersectBox(keepOut, camera.position)) camera.position.addScaledVector(outward.direction, 0.01);
+    }
+    // The page has nothing to scroll (or the watch is full screen): a plain wheel can be the watch's.
+    function wheelIsOurs() {
+      if (options.wheelZoom === 'always') return true;
+      if (options.wheelZoom === 'modifier') return false;
+      const fs = document.fullscreenElement;
+      if (fs && (fs === container || fs.contains(container))) return true;
+      const se = document.scrollingElement || document.documentElement;
+      return se.scrollHeight <= se.clientHeight + 1 && se.scrollWidth <= se.clientWidth + 1;
+    }
+    function zoomWheel(ev) {
+      if (!current || !ready) return;
+      if (!(ev.ctrlKey || ev.metaKey) && !wheelIsOurs()) {   // the page's: it scrolls, and the hint says how to zoom
+        if (ev.deltaY) hint();
+        return;
+      }
+      ev.preventDefault();   // neither the page's scroll nor the browser's own Ctrl+wheel zoom
+      const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1);
+      if (!dy) return;
+      // A trackpad pinch comes as a wheel with ctrlKey and small fractional steps; a mouse's notch as about 100.
+      const rate = ev.ctrlKey && !Number.isInteger(ev.deltaY) ? 0.01 : 0.0015;
+      zoom(Math.exp(Math.max(-0.7, Math.min(0.7, dy * rate))), ev.clientX, ev.clientY);
+    }
+    /** Back to the framing of the view last put (the three-quarter one after a cam), and tell the page which. */
+    function reset() {
+      if (!current || disposed) return;
+      const name = Object.prototype.hasOwnProperty.call(views, home.name) ? home.name : 'hero';
+      setView(name);
+      if (typeof options.onView === 'function') options.onView(name);
+    }
+    listen(canvas, 'dblclick', (ev) => { if (!hit(ev)) reset(); });
+
+    // The zoom buttons, in the stage's bottom left corner, and the hint shown when a plain wheel scrolls the page past
+    // the watch. Both follow the canvas: hidden while it is, and taken away with it.
+    const STEP = 1.35;
+    const ui = document.createElement('div');
+    ui.className = 'watch3d-zoom';
+    ui.setAttribute('role', 'group');
+    ui.setAttribute('aria-label', 'Zoom the 3D watch');
+    ui.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:2;display:flex;touch-action:manipulation';
+    const button = (text, label, act) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.style.cssText = 'width:34px;height:34px;margin:0 -1px 0 0;padding:0;border:1px solid var(--ink,#111);border-radius:0;'
+        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:20px;font-weight:500;line-height:1;cursor:pointer;opacity:.92';
+      listen(b, 'click', () => { act(); });
+      ui.append(b);
+      return b;
+    };
+    button('+', 'Zoom in', () => zoom(1 / STEP));
+    button('−', 'Zoom out', () => zoom(STEP));
+    button('↺', 'Reset the view', reset).style.fontSize = '17px';
+    const tip = document.createElement('div');
+    tip.className = 'watch3d-hint';
+    tip.setAttribute('aria-hidden', 'true');
+    tip.textContent = /Mac|iPhone|iPad/.test(navigator.platform || '') ? '⌘ + scroll to zoom' : 'Ctrl + scroll to zoom';
+    tip.style.cssText = 'position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;padding:10px 14px;'
+      + 'border:1px solid var(--ink,#111);background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;'
+      + 'white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s';
+    let tipTimer = 0;
+    function hint() {
+      tip.style.opacity = '1';
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => { tip.style.opacity = '0'; }, 1400);
+    }
+    undo.push(() => { clearTimeout(tipTimer); ui.remove(); tip.remove(); });
+    container.append(ui, tip);
+    // (display rather than hidden, which the inline display would override)
+    const follow = () => { const off = canvas.hidden || !ready; ui.style.display = off ? 'none' : 'flex'; tip.style.display = off ? 'none' : ''; };
+    const mo = new MutationObserver(follow);
+    mo.observe(canvas, { attributes: true, attributeFilter: ['hidden'] });
+    undo.push(() => mo.disconnect());
+    follow();
+
+    // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
+    // browser's own page zoom, and are left to it.
+    canvas.tabIndex = 0;
+    canvas.setAttribute('aria-keyshortcuts', '+ - 0');
+    const onKey = (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || !current) return;
+      if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
+      else if (ev.key === '-' || ev.key === '_') zoom(STEP);
+      else if (ev.key === '0' && ev.target === canvas) reset();
+      else return;
+      ev.preventDefault();
+    };
+    listen(canvas, 'keydown', onKey);
+    listen(canvas, 'pointerdown', () => { canvas.focus({ preventScroll: true }); });
+    listen(ui, 'keydown', onKey);
 
     // Parts the reader can press (a watch's press list): pressing one calls its down(), letting go its up(), and the
     // orbit controls sit that gesture out. Everywhere else a drag turns the watch.
@@ -447,6 +633,7 @@ export async function mount(container, options = {}) {
 
     function renderOnce() {
       controls.update();
+      guard();
       if (current) current.tick(clock(), 0, camera);
       renderer.render(scene, camera);
     }
@@ -475,6 +662,7 @@ export async function mount(container, options = {}) {
         // keep the watch the same size across the element when its shape changes
         camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
         if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
+        home.dist *= next / fit;
         fit = next;
       }
       return true;
@@ -510,7 +698,9 @@ export async function mount(container, options = {}) {
         controls.target.copy(tgt);
         if (flight.t >= 1) flight = null;
       }
+      zoomStep(dt);
       controls.update();
+      guard();
       if (current) current.tick(clock(), dt, camera);
       renderer.render(scene, camera);
     }
@@ -567,6 +757,7 @@ export async function mount(container, options = {}) {
       canvas.setAttribute('aria-label', UNNAMED);
       if (current) { const was = current; current = null; releaseWatch = null; free(was.group, was.dispose); dropCopies(was.copies); }
       views = VIEWS;
+      keepOut.makeEmpty();
       restoreSettings();
       light(null);
     }
@@ -622,6 +813,7 @@ export async function mount(container, options = {}) {
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
       scene.add(built.group);
+      keepOut.setFromObject(built.group).expandByScalar(CLEAR);
       light(mod.about.light);
       current = {
         about: mod.about, group: built.group, tick: built.tick,
@@ -681,6 +873,7 @@ export async function mount(container, options = {}) {
     await show(options.watch);
     if (!current) throw new Error('The watch was not shown');
     ready = true;
+    follow();
 
     return {
       canvas,
