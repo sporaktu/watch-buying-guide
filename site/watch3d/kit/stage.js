@@ -493,9 +493,36 @@ export async function mount(container, options = {}) {
     // The camera is kept out of the watch: out of the box round the watch's group, grown by CLEAR mm (the near plane
     // is 2), which also keeps it out of a bracelet's loop. A camera that would be inside is moved straight away from
     // the point it looks at to the box's surface, as if zoomed out that far. No named view comes near it.
+    // The box is measured the first time the camera comes within 120 mm (no named view does), from the vertices and
+    // the world matrices as they stand, touching nothing of the watch: Box3.setFromObject would compute and keep each
+    // geometry's bounding box and update matrices out of turn, and that alone changed the Navitimer's crystal in some
+    // views.
     const CLEAR = 4;
     const keepOut = new THREE.Box3(), outward = new THREE.Ray();
+    let measured = false;
+    function measure(group) {
+      const part = new THREE.Box3(), m = new THREE.Matrix4(), one = new THREE.Box3();
+      group.traverse((o) => {
+        const pos = o.geometry && o.geometry.getAttribute && o.geometry.getAttribute('position');
+        if (!pos || !(o.isMesh || o.isLine || o.isPoints)) return;
+        part.setFromBufferAttribute(pos);
+        if (part.isEmpty()) return;
+        if (o.isInstancedMesh) {
+          for (let i = 0; i < o.count; i++) {
+            o.getMatrixAt(i, m);
+            keepOut.union(one.copy(part).applyMatrix4(m.premultiply(o.matrixWorld)));
+          }
+        } else keepOut.union(part.applyMatrix4(o.matrixWorld));
+      });
+      if (!keepOut.isEmpty()) keepOut.expandByScalar(CLEAR);
+    }
     function guard() {
+      if (!measured) {
+        if (!current || camera.position.distanceTo(controls.target) > 120) return;
+        measured = true;
+        keepOut.makeEmpty();
+        measure(current.group);
+      }
       if (keepOut.isEmpty() || !keepOut.containsPoint(camera.position)) return;
       outward.origin.copy(camera.position);
       outward.direction.copy(camera.position).sub(controls.target);
@@ -757,7 +784,7 @@ export async function mount(container, options = {}) {
       canvas.setAttribute('aria-label', UNNAMED);
       if (current) { const was = current; current = null; releaseWatch = null; free(was.group, was.dispose); dropCopies(was.copies); }
       views = VIEWS;
-      keepOut.makeEmpty();
+      keepOut.makeEmpty(); measured = false;
       restoreSettings();
       light(null);
     }
@@ -813,7 +840,6 @@ export async function mount(container, options = {}) {
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
       scene.add(built.group);
-      keepOut.setFromObject(built.group).expandByScalar(CLEAR);
       light(mod.about.light);
       current = {
         about: mod.about, group: built.group, tick: built.tick,
