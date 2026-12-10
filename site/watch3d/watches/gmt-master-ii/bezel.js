@@ -26,12 +26,12 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 
 const SEGS_PER_TOOTH = 16;
 const ROWS_MAX = 43;      // rows of the toothed band: 42 strips of 1,920 triangles
-const CUTTER = 0.66;      // radius of the round cutter that makes a valley: 1.3 wide at the tips
+const CUTTER = 0.8;       // radius of the round cutter that makes a valley: 1.6 wide at the tips, of a 2.09 pitch
 const LIP_R = 18.9;       // inner edge of the rim's flat lip; the insert tucks under it
 // LOCAL: differs from dims.js (valleys 19.45 deep, an upright tooth face from toothZ0 to toothZ1) because P5 shows
 // each valley as a long round-ended scoop, widest at a crisp ridge (toothZ1), running out on the bevel a hair
 // under the rim's edge and, below, on a face that leans in towards its foot and mirrors the dark under the watch.
-const VALLEY_R = 19.38;   // the valleys' floor: they run out 0.08 short of the rim's edge
+const VALLEY_R = 19.2;    // the valleys' floor: inside the rim's edge (19.3), so each valley runs out through the lip and scallops it
 const FLANK = 0.38;       // lean of the teeth's lower face, mm inward for each mm down from the ridge
 const FOOT_R = 19.2;      // where the band meets the underside
 
