@@ -11,11 +11,11 @@ import { drawShield } from './emblem.js';
 const HALF = 15.8;                 // half-extent of the dial canvases, mm
 const SIZE = 4096, SURF_SIZE = 2048;
 
-// --- sizes of this part alone. Where they differ from dims.js the photographs are the reason (see the report).
-// Minute track, measured on the press picture: a ring line whose outer edge is at 14.4, marks hanging inward.
-const TRACK = { ring: 14.4, ringW: 0.07, minute: 13.32, minuteW: 0.13, quarter: 13.9, quarterW: 0.1, hour: 13.25, hourW: 0.36 };
+// --- sizes of this part alone, measured on the press picture.
+// Minute track: a ring line whose outer edge is at D.trackR1, marks hanging inward.
+const TRACK = { ring: D.trackR1, ringW: 0.07, minute: D.trackR0, minuteW: 0.13, quarter: 13.9, quarterW: 0.1, hour: D.trackHour, hourW: 0.36 };
 const SWISS = { r: 14.84, cap: 0.32 };
-const TRI = { base: D.triBase, tip: 10.0, half: 1.3, rim: 0.22 };   // dims.js has tip 10.3 and half 1.0
+const TRI = { base: D.triBase, tip: D.triTip, half: D.triHalf, rim: 0.22 };
 const DOT_LUME = 0.95;
 const DATE = { w: 2.0, h: 2.75, bevel: 0.38, lip: 0.12, drop: 0.5, numeral: 2.24 };   // the white opening; D.dateW is the bevel's outer width
 const STEP = 0.04;                 // the chamfer at a sub-dial's rim

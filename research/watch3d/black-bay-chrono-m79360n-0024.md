@@ -72,8 +72,9 @@ How I measured.
 | Crystal | box-shaped and domed: upright wall at r 17.0, 1.05 proud of the insert, dome 1.05 higher | [S] 1, 2, 3 for the shape; sizes [E] from P4 |
 | Dial | r 15.6 to the rehaut; domed, 0.25 lower at the edge | [P] P1 (264 pixels); domed [S] 6, by how much [E] |
 | Sub-dials | centres 7.7 either side, radius 4.5, sunk 0.3 | [P] P1 and P2 (130 and 75 pixels); sunk [S] 5, depth [E] |
-| Hour markers | eight dots at r 12.0, 2.4 across with their surrounds; triangle at 12 from r 10.3 to 13.0, 2.0 wide | [P] P1 |
-| Date window | 2.7 wide, 3.0 high, centre 10.6 below the dial's centre | [P] P1 and P2 |
+| Hour markers | eight dots at r 12.0, 2.4 across with their surrounds; triangle at 12 from r 10.0 to 13.0, 2.6 wide | [P] P1, P2 |
+| Date window | white opening 2.0 wide and 2.75 high inside a bevel 2.7 by 3.55 over all, centre 10.6 below the dial's centre | [P] P1 and P2 |
+| Minute track | a thin ring line with its outer edge at r 14.4; marks hang inward to 13.32 (minutes), 13.9 (quarter-second marks, 240 round the dial) and 13.25 (hours); SWISS MADE outside the ring at r 14.7 to 15.0 | [P] P1 |
 | Hands | hour 9.4, minute 14.0, chronograph seconds 14.2 with a 4.6 tail, sub-dial hands 3.7 | [P] P1 and P2 |
 | Crown | 6.8 across, its end 24.1 from the centre, on a bare tube 0.7 long; 40 flutes | [P] P1 for the reach; [E] across and flutes, from P3 |
 | Pushers | at 30 degrees either side of the crown, on radial axes; collar 4.3 across, button 3.3, the button's end 24.5 from the centre | [P] P1 (31.8 and 26 degrees read, 30 taken); sizes [E] from P3 |

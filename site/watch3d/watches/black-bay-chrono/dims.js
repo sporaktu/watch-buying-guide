@@ -71,14 +71,14 @@ export const D = {
   markerDot: 1.2,       // their radius over the polished surround; the lume inside is 0.95
   markerRise: 0.4,      // markers stand this far above the dial under them
   triBase: 13.0,        // triangle at 12: its base is at this radius, its point at triTip
-  triTip: 10.3,
-  triHalf: 1.0,         // half its width at the base
-  trackR0: 14.75,       // minute track: short marks from here...
-  trackR1: 15.45,       // ...to here; the twelve heavy hour marks start at trackHour
-  trackHour: 13.75,
+  triTip: 10.0,
+  triHalf: 1.3,         // half its width at the base
+  trackR0: 13.32,       // minute track: marks hang inward from a thin ring line, the short ones to here...
+  trackR1: 14.4,        // ...from the ring's outer edge here; the twelve heavy hour marks reach in to trackHour
+  trackHour: 13.25,     // (SWISS MADE sits outside the ring, between it and the dial's edge)
   dateY: -10.6,         // centre of the date window, on the 6 o'clock axis
-  dateW: 2.7,
-  dateH: 3.0,
+  dateW: 2.7,           // outer edge of the window's bevel; the white opening inside it is 2.0 by 2.75
+  dateH: 3.55,
   // --- hands (hands.js): heights of each hand's top face, in the order they are stacked ---
   subHandZ: 8.62,       // the two sub-dial hands; their floor is at 8.24
   subCapZ: 8.78,
