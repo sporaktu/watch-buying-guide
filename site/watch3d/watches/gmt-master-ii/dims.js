@@ -95,10 +95,13 @@ export function underLugTop(y, depth) {
   return [y + (s / l) * depth, lugTop(y) - (1 / l) * depth];
 }
 
-/** Underside of a lug: level with the case's underside to |y| 15, then down to -0.9 at the tip. */
+/**
+ * Underside of a lug: level with the case's underside to |y| 15, then down to -1.5 at the tip, so the lug is 2.7 thick
+ * there and the bracelet's end link (its knuckle reaches z -1.38 at the first pin) does not hang below it.
+ */
 export function lugUnder(y) {
   const u = clamp0((Math.abs(y) - 15) / (D.lugTipY - 15));
-  return -0.9 * Math.pow(u, 1.5);
+  return -1.5 * Math.pow(u, 1.5);
 }
 
 /**
