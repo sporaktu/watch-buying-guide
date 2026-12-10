@@ -149,9 +149,9 @@ function toothBand(M) {
     let v;
     if (r < LIP_R + 0.01) v = 0.2 + 0.8 * clamp01((z - (ZR - 0.04)) / 0.04); // the crack beside the insert
     else {
-      const depth = smooth((r - radius(i, cols[i][j % S])) / 0.6);
+      const depth = smooth((r - radius(i, cols[i][j % S])) / 0.5);
       const under = smooth((z - D.bezelZ0) / (D.toothZ0 + 0.3 - D.bezelZ0)); // the gap over the case top
-      v = (1 - 0.5 * depth) * mix(0.4, 1, under);
+      v = (1 - 0.72 * depth) * mix(0.4, 1, under);
     }
     out[0] = out[1] = out[2] = v;
   };
