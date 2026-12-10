@@ -21,7 +21,7 @@ const PIN_R = 0.4;
 const BAR_Z0 = -(DOWN - 0.07), BAR_Z1 = -0.52;   // the bar under each valley, wrist side to its top edge
 const PIN_PROUD = 0.16;     // a pin's end stands this far out of the bracelet's edge, just clear of the domed side face
 const EDGE_OUTER = 0.16, CROWN_OUTER = 0.03;    // eased long edges and pillow of the brushed outer links
-const EDGE_CENTRE = 0.11, CROWN_CENTRE = 0.035; // and of the polished centre links
+const EDGE_CENTRE = 0.09, CROWN_CENTRE = 0.012; // and of the polished centre links: all but flat across, as in the photos
 // Estimates of this file (not in band.js or dims.js):
 const END_IN = 15.5;        // the end link runs in to this y, inside the case
 const END_FLOOR = 0.14;     // its underside sits this far above the lugs' undersides
