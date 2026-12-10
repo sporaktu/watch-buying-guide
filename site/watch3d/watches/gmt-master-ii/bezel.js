@@ -2,9 +2,10 @@
 // blue over red, whose 24-hour scale is sunk into the ceramic and coated with platinum.
 // Everything is inside `ring`, which the watch turns about Z a click at a time; `grip` is the toothed band.
 // Sizes are from dims.js. Estimated here (the pictures give no figure): the numerals' proportions, the triangle,
-// the depth of the sunk figures, the chamfer under the teeth and the ceramic's paint.
+// the depth of the sunk figures, the section of the toothed edge (its lean and where its bevel starts) and the
+// ceramic's paint.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, lathe, planarUV, rng } from '../../kit/geo.js';
+import { TAU, gridGeo, lathe, planarUV, rng } from '../../kit/geo.js';
 import { onCircle, polar } from '../../kit/type.js';
 import { D } from './dims.js';
 
@@ -24,47 +25,124 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 
 const SEGS_PER_TOOTH = 16;
-const EDGE = 0.09;        // how softly a valley's cut meets the bevel above the teeth and the chamfer below them
-const CHAMFER = 0.52;     // height of the chamfer under the teeth, where the valleys run out downward (estimate)
+const EDGE = 0.07;        // soft edge where a valley's cut meets the tooth
+const CUTTER = 0.57;      // radius of a valley's round section: 1.13 wide where it is deepest, 0.55 deep
+const CROWN = 0.035;      // how far a tooth's face falls away from its middle to its edges, so its tip is rounded
+const C_MIN = 0.3;        // the least radius of that section, near a valley's points
 const LIP_R = 18.9;       // inner edge of the rim's flat lip; the insert tucks under it
+// LOCAL: differs from dims.js (an upright tooth face from toothZ0 to toothZ1) because P5 shows each valley as an
+// almond, pointed above and below, between teeth whose lower face mirrors the dark under the watch. So the face
+// leans in as it goes down, the tips hold their full radius only from about 6.9 to 7.5, the bevel starts there, and
+// a valley is deepest (D.toothValleyR) at WAIST_Z and runs out to nothing at TIP_Z1 on the bevel and TIP_Z0 below.
+const RIDGE_Z0 = 7.25, RIDGE_Z1 = 7.72;
+const WAIST_Z = 7.45, TIP_Z0 = 5.55, TIP_Z1 = 8.26;
+const LOWER_ROWS = 10;
 
 /**
- * The toothed band, the bevel above it and the rim's lip, as one smooth skin. The valleys are cut into a plain ring
- * (a chamfer, an upright face, the bevel), as on the real bezel: r = the lesser of the ring's own radius and the
- * cutter's, so each valley runs out as an arch on the bevel and each tooth keeps a facet of it.
+ * An open polyline of [r, z, radius, pieces] with its corners rounded and the straight that leads to each point cut
+ * into `pieces` rows.
+ */
+function roundPath(pts) {
+  const out = [[pts[0][0], pts[0][1]]];
+  for (let i = 1; i < pts.length; i++) {
+    const p = pts[i], rad = p[2] || 0, pieces = p[3] || 1, from = out[out.length - 1];
+    let to = [p[0], p[1]];
+    const bend = [];
+    if (rad > 0 && i < pts.length - 1) {
+      const a = pts[i - 1], b = pts[i + 1];
+      let ax = a[0] - p[0], ay = a[1] - p[1], bx = b[0] - p[0], by = b[1] - p[1];
+      const la = Math.hypot(ax, ay), lb = Math.hypot(bx, by);
+      ax /= la; ay /= la; bx /= lb; by /= lb;
+      const half = Math.acos(Math.min(1, Math.max(-1, ax * bx + ay * by))) / 2;
+      const d = Math.min(rad / Math.tan(half), la * 0.45, lb * 0.45);
+      to = [p[0] + ax * d, p[1] + ay * d];
+      const end = [p[0] + bx * d, p[1] + by * d];
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5, u = 1 - t;
+        bend.push([u * u * to[0] + 2 * u * t * p[0] + t * t * end[0], u * u * to[1] + 2 * u * t * p[1] + t * t * end[1]]);
+      }
+    }
+    for (let k = 1; k <= pieces; k++) out.push([mix(from[0], to[0], k / pieces), mix(from[1], to[1], k / pieces)]);
+    out.push(...bend);
+  }
+  return out;
+}
+
+/**
+ * The toothed band, the bevel above it and the rim's lip, as one smooth skin: a plain ring (a lower face that leans
+ * out as it rises, a ridge, the bevel) with a scoop cut between each pair of teeth. A scoop is round in section and
+ * swells from nothing at each end to its full width and depth at the waist, so seen from the side it is an almond
+ * with a point above, on the bevel, and one below; seen from above the edge is scalloped.
+ * The kit's lathe spaces its columns evenly, which steps the scoops' edges where they cross the bevel; this is the
+ * same grid with its columns laid along those edges.
  */
 function toothBand(M) {
-  const N = D.teeth, TR = D.toothR, VR = D.toothValleyR, Z0 = D.toothZ0, Z1 = D.toothZ1, ZR = D.rimZ;
-  const E = TR + EDGE; // the plain ring stands just clear of the tips, which the cutter alone shapes
-  const bevelR = (z) => TR - (z - Z1) * (TR - D.rimR) / (ZR - Z1);
-  const zShoulder = Z1 - EDGE * (ZR - Z1) / (TR - D.rimR);
-  const zFlank = Z0 + CHAMFER;
+  const N = D.teeth, TR = D.toothR, VR = D.toothValleyR, Z0 = D.toothZ0, ZR = D.rimZ, S = SEGS_PER_TOOTH;
+  const foot = VR - 0.03;
+  const pts = [[foot - 0.11, D.bezelZ0]];
+  for (let i = 0; i <= LOWER_ROWS; i++) {
+    const u = i / LOWER_ROWS;
+    pts.push([foot + (TR - foot) * (1 - Math.pow(1 - u, 1.7)), mix(Z0, RIDGE_Z0, u)]);
+  }
+  pts.push([TR, RIDGE_Z1, 0.5], [D.rimR, ZR, 0.05, 11], [LIP_R - 0.05, ZR, 0.04, 2], [LIP_R - 0.05, ZR - 0.1]);
+  const run = roundPath(pts), rows = run.length;
 
-  const run = [[VR - 0.12, D.bezelZ0], [VR - 0.07, D.bezelZ0 + 0.05], [VR - 0.03, Z0]];
-  for (let i = 1; i <= 9; i++) run.push([mix(VR - 0.03, E, i / 9), Z0 + CHAMFER * (i / 9)]);
-  for (const t of [0.04, 0.35, 0.68, 0.96]) run.push([E, mix(zFlank, zShoulder, t)]);
-  const zTop = ZR - 0.026;
-  for (let i = 0; i <= 15; i++) { const z = mix(zShoulder, zTop, i / 15); run.push([bevelR(z), z]); }
-  run.push(
-    [D.rimR - 0.0025, ZR - 0.0065], [D.rimR - 0.04, ZR], [D.rimR - 0.08, ZR],
-    [LIP_R + 0.04, ZR], [LIP_R, ZR], [LIP_R - 0.035, ZR - 0.008], [LIP_R - 0.05, ZR - 0.03], [LIP_R - 0.05, ZR - 0.1],
-  );
-
-  // One tooth in plan: a broad rounded tip (at phi = 0, so one stands at 12 o'clock) and a narrower round valley.
-  const cutR = (phi) => VR + (TR - VR) * (1 - Math.pow(0.5 - 0.5 * Math.cos(N * phi), 1.5));
-  const smin = (a, b) => { const h = Math.max(EDGE - Math.abs(a - b), 0) / EDGE; return Math.min(a, b) - h * h * EDGE * 0.25; };
-  const skin = (r, phi) => (r > VR - EDGE ? smin(r, cutR(phi)) : r);
-
-  const geo = lathe([run], {
-    segs: N * SEGS_PER_TOOTH,
-    mod: (r, z, phi) => [skin(r, phi), z],
-    shade: (r, z, phi) => {
-      if (r < LIP_R + 0.01) return 0.2 + 0.8 * clamp01((z - (ZR - 0.04)) / 0.04); // the crack beside the insert
-      const depth = smooth((Math.min(r, TR) - skin(r, phi)) / (TR - VR));
-      const under = smooth((z - D.bezelZ0) / (Z0 + 0.3 - D.bezelZ0)); // the gap over the case top
-      return (1 - 0.86 * depth) * mix(0.4, 1, under);
-    },
+  const pitch = TAU / N, mm = TR * pitch, C = CUTTER;
+  // Row by row: how much of the full scoop there is (k), then its depth, half-width and section radius, the
+  // tooth's crown and the soft edge, in mm. The section keeps its shape as it shrinks, so the edge stays crisp to
+  // the points.
+  const full = TR - VR - CROWN, X0 = Math.sqrt(2 * C * full - full * full);
+  const row = run.map(([r, z]) => {
+    const t = z > WAIST_Z ? (z - WAIST_Z) / (TIP_Z1 - WAIST_Z) : (WAIST_Z - z) / (WAIST_Z - TIP_Z0);
+    const k = t >= 1 || r < LIP_R + 0.2 ? 0 : 1 - Math.pow(t, z > WAIST_Z ? 1.3 : 2.2);
+    // the section keeps its shape as it shrinks, down to a radius of C_MIN; from there the scoop only gets shallower
+    const half = X0 * k, c = Math.max(C * k, C_MIN), crown = CROWN * k;
+    const depth = k > 0 ? c - Math.sqrt(c * c - half * half) + crown : 0;
+    return { r, z, k, depth, crown, half, c, edge: EDGE * clamp01(k / 0.25) };
   });
+  const skin = (i, phi) => {
+    const q = row[i];
+    if (q.k <= 0) return q.r;
+    let a = (phi / pitch) % 1;
+    if (a < 0) a += 1;
+    const xt = Math.min(a, 1 - a) * mm, xv = Math.abs(a - 0.5) * mm;
+    const land = q.r - q.crown * Math.pow(Math.min(1, xt / (mm / 2 - q.half)), 3);
+    if (xv >= q.c) return land;
+    const cut = q.r - q.depth + q.c - Math.sqrt(q.c * q.c - xv * xv);
+    const h = Math.max(q.edge - Math.abs(land - cut), 0) / q.edge;
+    return Math.min(land, cut) - h * h * q.edge * 0.25;
+  };
+
+  // Where each row's columns stand across one tooth, as fractions of the pitch from the tooth's middle: two on the
+  // land, a close pair astride the scoop's edge, the rest evenly round the scoop. Rows the scoops do not reach keep
+  // the layout of a scoop's point, so no column ever swings sideways from one row to the next.
+  const half = S / 2, eps = 0.035 / mm;
+  const cols = row.map((q) => {
+    const w = Math.max(q.half / mm, 0.06), edge = 0.5 - w, a = new Float32Array(S);
+    for (let k = 0; k <= half; k++) {
+      a[k] = k <= 2 ? (edge - eps) * [0, 0.55, 1][k] : 0.5 - (w - eps) * Math.cos((Math.PI / 2) * (k - 3) / (half - 3));
+      if (k > 0 && k < half) a[S - k] = 1 - a[k];
+    }
+    return a;
+  });
+  const phiAt = (i, j) => (Math.floor(j / S) + cols[i][j % S]) * pitch;
+  const pos = (i, j, out) => {
+    const phi = phiAt(i, j), r = skin(i, phi);
+    out[0] = r * Math.cos(phi); out[1] = r * Math.sin(phi); out[2] = row[i].z;
+  };
+  const uv = (i, j, out) => { out[0] = j / S; out[1] = i / rows; };
+  const shade = (i, j, out) => {
+    const { r, z } = row[i];
+    let v;
+    if (r < LIP_R + 0.01) v = 0.2 + 0.8 * clamp01((z - (ZR - 0.04)) / 0.04); // the crack beside the insert
+    else {
+      const depth = smooth((r - skin(i, phiAt(i, j))) / 0.5);
+      const under = smooth((z - D.bezelZ0) / (Z0 + 0.3 - D.bezelZ0)); // the gap over the case top
+      v = (1 - 0.72 * depth) * mix(0.4, 1, under);
+    }
+    out[0] = out[1] = out[2] = v;
+  };
+  const geo = gridGeo(rows, N * S, pos, uv, { closedJ: true, flip: true, color: shade });
   return part(geo, M.polishedAO, 'bezel teeth');
 }
 
@@ -73,7 +151,7 @@ function body(M) {
   const W = D.bezelInnerR, ZT = D.insertZ0 - 0.008;
   const geo = lathe([
     [[W + 0.2, ZT - 0.072], [W + 0.045, ZT], [W + 0.015, ZT], [W, ZT - 0.017], [W, ZT - 0.07], [W, 8.62], [W, 8.6]],
-    [[16.5, D.bezelZ0], [D.toothValleyR - 0.115, D.bezelZ0]],
+    [[16.5, D.bezelZ0], [D.toothValleyR - 0.125, D.bezelZ0]],
   ], { segs: 240 });
   return part(geo, M.polished, 'bezel body');
 }
@@ -87,13 +165,13 @@ const NUM_R = 17.1;               // the scale is centred on this radius
 const NUM_H = 2.3;                // numerals: height of the strokes' centre lines (2.76 over all)
 const WEIGHT = 0.2;               // stroke width as a share of NUM_H (0.46 mm)
 const DOT_R = 0.45;
-const SUNK = 0.11;                // depth of the sunk figures, mm
+const SUNK = 0.14;                // depth of the sunk figures, mm
 const WALL = 2;                   // radius of the blur that makes the figures' walls, pixels (3 passes)
 
 // The picture's medians are red (121, 14, 27) and blue (24, 47, 91); the paint is darker, since reflections lift it.
-const PAINT = { blue: [9, 26, 66], red: [104, 5, 16] };
-const PLATINUM = [226, 225, 220];
-const FINISH = { ceramic: { rough: 0.07, metal: 0 }, figure: { rough: 0.6, metal: 0.55 } };
+const PAINT = { blue: [10, 31, 71], red: [106, 30, 36] };
+const PLATINUM = [178, 178, 174];
+const FINISH = { ceramic: { rough: 0.07, metal: 0 }, figure: { rough: 0.66, metal: 0.3 } };
 
 // The bezel's own numerals: wider than the kit's, as wide as they are tall, square with rounded corners.
 // Each glyph is 1 tall; a stroke is a polyline whose corners are rounded by the third number; `c` closes it.
@@ -215,7 +293,8 @@ function insertMaps(maxAniso) {
     if (mask[i] <= 0) { H[i] = 0; continue; }
     const f = clamp01(floor[i] * 2 - 1);
     grain[i] = r() - 0.5;
-    H[i] = -SUNK * (1 - (1 - f) * (1 - f)) + 0.006 * grain[i] * f;
+    if (i > TEX) grain[i] = 0.55 * grain[i] + 0.25 * grain[i - 1] + 0.2 * grain[i - TEX];
+    H[i] = -SUNK * (1 - (1 - f) * (1 - f)) + 0.012 * grain[i] * f;
   }
 
   // the two paints, meeting on the 3-to-9 line, darkened into the crack under the rim's lip
@@ -248,7 +327,7 @@ function insertMaps(maxAniso) {
       nd[j + 1] = Math.round((-dv / l * 0.5 + 0.5) * 255);
       nd[j + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
       const wall = 1 + H[i] / SUNK;                      // 1 at the lip of the recess, 0 on its floor
-      const tone = (1 - 0.28 * clamp01(wall)) * (1 + 0.09 * grain[i]);
+      const tone = (1 - 0.3 * clamp01(wall)) * (1 + 0.22 * grain[i]);
       for (let c = 0; c < 3; c++) cd[j + c] = Math.round(mix(cd[j + c], Math.min(255, PLATINUM[c] * tone), m));
     }
   }
@@ -269,7 +348,7 @@ function ceramicMaterial(maps) {
     map: maps.color,
     normalMap: maps.normal, normalScale: new THREE.Vector2(1, 1),
     roughnessMap: maps.surface, metalnessMap: maps.surface, roughness: 1, metalness: 1,
-    ior: 2.1,
+    ior: 1.6,
   });
 }
 
