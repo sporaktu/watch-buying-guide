@@ -1,0 +1,96 @@
+# GMT-Master II, ref. 126710BLRO: notes on the 3D model
+
+The Fable 5.2 entry in the model comparison, on branch `sporaktu/gmt-fable`, cut from `48ab489`. Built on
+2026-12-10, started 14:01 EST. Research and every source: `research/watch3d/gmt-master-ii-126710blro.md`.
+
+## How it was built
+
+- I wrote the research file, `dims.js` (every shared size and the seams between parts), `band.js` (the bracelet as
+  numbers), `coronet.js` (the emblem) and `index.js` (assembly and behaviour) first.
+- Five agents on the same model then built one part each, at the same time, from those files: `case.js`,
+  `bezel.js`, `dial.js` with `hands.js`, `bracelet.js`, and `clasp.js` with `back.js`. I looked at their pictures,
+  sent corrections, assembled the watch and checked the seams.
+- **Fairness.** Before this job I reviewed two other builders' GMT heads, so I had seen their code and their
+  mistakes. I did not open those branches or my review folder during this build, and the agents were barred from
+  them. What I carried over is in my own lessons and review habits: the things to check, and two readings of the
+  press pictures that I had got wrong before (the dial's edge and the crown's size).
+- Nothing in `site/watch3d/kit/` was changed, so the Navitimer is untouched.
+
+## What is modelled
+
+- **Case:** one outline a side from lug tip to lug tip, swelling into the crown guards; polished flanks rounded in
+  section; brushed tops with the grain along the lugs; lugs that hook down and thin to their tips.
+- **Crown:** fluted, on a tube, with the emblem and three dots in relief on its end.
+- **Bezel:** 60 teeth; a two-colour gloss ceramic insert, blue above and red below, with sunk, platinum-coloured
+  numerals, dots and triangle. It turns.
+- **Crystal:** flat, with a chamfer, standing proud of the insert; the date lens as a dome on top.
+- **Dial:** black lacquer; printed minute track and wording; applied markers with lume; the emblem; the engraved
+  rehaut; a date aperture with depth.
+- **Hands:** Mercedes hour hand, minute hand, seconds hand with its dot, red 24-hour hand with a triangular tip.
+- **Case back:** solid, with a polished bevel, 138 flutes and a brushed domed centre.
+- **Bracelet:** five rows of separate links on pins, brushed outer rows and polished centre rows, tapering from 20
+  to 16 mm by the outer rows only, with fitted end links, draped in a closed loop.
+- **Clasp:** one body across the seam: a curved cover, a fold-over catch with the emblem, two blades, an extension
+  link, four hinges.
+
+## Behaviour
+
+- Hour, minute and seconds hands show the reader's time; the seconds hand moves in 8 steps a second.
+- The 24-hour hand shows UTC against the bezel.
+- The date shows today's date.
+- **The bezel turns both ways in 24 clicks.** Pressing its toothed edge on the 3 o'clock side of the watch turns it
+  a click clockwise; on the 9 o'clock side, a click back. Only the edge takes the press, so a drag that starts on
+  the insert still turns the watch. The edge is narrow from straight in front (about 8 pixels in the masthead);
+  it is easier to press with the watch tilted.
+- At the frozen time used for pictures (10:08:30 in Tokyo, 26 November 2026) the hands stand at 304.25, 51, 180 and
+  17.125 degrees (hour, minute, seconds, 24-hour).
+
+## Tricks, stated
+
+- **The date under the lens.** The kit's glass does not bend light. The date window is drawn at the size it is
+  seen through the lens (4.85 mm wide, numerals 2.3 tall), centred at x 9.1.
+- **The rehaut's shine.** Mirroring the kit's studio, the rehaut read grey to black. It mirrors a small light tent
+  of its own (`dial.js`, `tentMap`), and its shading normals are leaned back. This is the one place a part does not
+  mirror the kit's studio. The scene's studio, lamps and exposure are unchanged, and there is no `about.light`.
+- **The lens and the crystal's edge** have a faint glass body so that they show against the pale page; the kit's
+  glass alone only adds reflections and is invisible there.
+- **The bezel's sunk numerals** are a normal map from a blurred height field with a painted cavity line, not cut
+  geometry.
+- **Canvases are drawn in software** (`willReadFrequently`): on this machine, with the graphics card nearly full, a
+  large canvas drawn on the card came back blank without a message.
+
+## Estimates
+
+Every figure marked [E] in the research file is an estimate. The ones that shape the model most:
+
+- All heights: no picture is a true profile. Mid-case 5.3, bezel 5.36 to 8.5, crystal top 9.9, back to -2.1.
+- The lug profile: top from 5.3 to 1.2 at the tip, underside to -0.9.
+- The crown: 6.9 across from one picture, where another reads nearer 6.4; 24 flutes.
+- The crown guards' shape beyond their reach of 22.15.
+- The bracelet: 16 mm at the clasp, 3.0 thick, pitch 2.9, taper spent in 20 mm.
+- The clasp: 32 long between its pins, 4.9 deep, its layout taken from one photograph. Its cover has a polished
+  centre band and the catch brushed outer bands, as that photograph shows.
+- The case back: radius 17.4, 138 flutes (the photograph gives 135 to 139). Its centre is brushed in circles; the
+  photograph's grain looks straight.
+- The order of the hour and 24-hour hands in the stack.
+- Colours, matched to one press picture. Lume is `0xd4d6d2`.
+- The date numerals are Jost semi-bold, not the maker's own figures.
+- The serial on the rehaut at 6 is left blank; none is invented.
+
+## Known faults
+
+- From straight in front the dial reads (3, 10, 20), not pure black: the flat crystal mirrors the studio faintly.
+- From about 60 degrees below and lower, the flat crystal mirrors the studio's bright panel and whites out the dial.
+- The upper lug tops are pale in the front view and come close to the page's colour at their far ends, as the real
+  ones do in the press picture.
+- The watch draws about twice the Navitimer's triangles.
+
+## Not done
+
+- No release note in `site/releases.js`, no README change and no `docs/watch3d-kit.md` guide.
+- No full-screen button: the base commit has none (it is the plan's part 2, not merged at `48ab489`).
+- Not checked on Safari or a real phone.
+
+## Measures
+
+Filled in at the end: finish time, lines in this folder, lines changed in the kit (none), and the checks run.
