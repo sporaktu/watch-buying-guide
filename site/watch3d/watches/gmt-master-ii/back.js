@@ -1,5 +1,5 @@
 // Case back: solid, screwed, plain. Everything below z = 0 inside D.backR, down to D.backZ at the centre.
-// From the case inward: a short polished wall and rounded edge, a wide polished bevel, a steep ring of fine flutes for
+// From the case inward: a short wall and rounded edge, a polished bevel, a wide satin ring, a steep ring of fine flutes for
 // the case-back key, a satin shoulder, and a slightly domed centre brushed in circles round the axis.
 // No engraving and no wording: the real back carries none.
 // Built in the watch's own frame (it faces -Z); with no lettering there is nothing to mirror.
@@ -15,6 +15,8 @@ export const BACK = {
   fluteR1: 14.42,      // ...and their foot, on the bevel
   fluteZ0: -1.88,
   fluteZ1: -0.86,
+  bevelR: 16.5,        // the polished bevel at the case starts here...
+  bevelZ: -0.56,       // ...at this height
   centreR: 10.55,      // the brushed centre ends here
   centreZ: -2.0,       // its height at that edge; the centre domes down to D.backZ
   tuck: 0.2,           // how far the edge wall runs up into the case
@@ -76,16 +78,19 @@ export function buildBack({ M, renderer, frozen, report }) {
     shade: (r, z, phi) => 1 - 0.6 * cut(z) * wave(phi),
   }));
 
-  // The bevel out to the edge, a rounded corner, and the short wall that runs up into the case.
+  // Outside the flutes: a wide satin ring (smooth mid-grey on W1), then the polished bevel at the case (the thin
+  // bright edge on W1), a rounded corner, and the short wall that runs up into the case.
   const edge = D.backR;
+  const ring = lathe([bow([B.fluteR1, B.fluteZ1], [B.bevelR, B.bevelZ], 0.06, 12)], { segs: 256 });
   const bevel = lathe([[
-    ...bow([B.fluteR1, B.fluteZ1], [edge - 0.27, -0.42], 0.075, 14),
-    [edge - 0.14, -0.375], [edge - 0.05, -0.3], [edge - 0.01, -0.21], [edge, -0.1], [edge, B.tuck],
+    ...bow([B.bevelR, B.bevelZ], [edge - 0.18, -0.3], 0.035, 8),
+    [edge - 0.07, -0.22], [edge - 0.015, -0.12], [edge, -0.02], [edge, B.tuck],
   ]], { segs: 256 });
 
   group.add(
     mesh(shoulder, M.satin, 'case back shoulder'),
     mesh(flutes, M.polishedAO, 'case back flutes'),
+    mesh(ring, M.satin, 'case back ring'),
     mesh(bevel, M.polished, 'case back bevel'),
   );
 

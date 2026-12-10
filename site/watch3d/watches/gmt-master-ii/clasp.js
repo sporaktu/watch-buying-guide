@@ -28,7 +28,7 @@ export const CLASP = {
   coverUnder: 0.6,     // floor of the channel on its wrist side
   lip: -0.8,           // lower edge of the cover's and the catch's side walls: the walls are about 2.9 tall, as in W1
   coverWall: 0.85,
-  bulge: 0.14,         // the side walls are bowed out by this much so they do not mirror one patch of the room
+  bulge: 0.22,         // the side walls are bowed out by this much so they do not mirror one patch of the room
   chamfer: 0.42,       // polished chamfer along the long edges
   coverY0: -6.6,       // the cover's full section runs from here...
   coverY1: 14.2,       // ...to here; beyond are its three knuckles
@@ -40,7 +40,7 @@ export const CLASP = {
   catchY1: -6.9,       // 0.3 of air between the catch and the cover's full section
   bandHalf: 4.5,       // half the centre band: the three centre rows
   bandRaise: 0.05,
-  bandCrown: 0.16,     // the polished band is bowed across so it does not mirror one patch of the room
+  bandCrown: 0.26,     // the polished band is bowed across so it does not mirror one patch of the room
   coronet: 4.4,        // height of the emblem on the catch
   relief: 0.3,
   tilt: 0.05,          // the emblem leans this much (radians) so its faces do not mirror what the band under it mirrors
@@ -134,7 +134,8 @@ function capSection({ top, under, wall, banded }) {
   const hw = BAND.widthClasp / 2, lip = C.lip, ch = C.chamfer, bulge = C.bulge, bh = C.bandHalf, bev = 0.07;
   const left = [];
   const w = [];
-  for (let k = 0; k <= 10; k++) { const s = k / 10; w.push([-hw + bulge * (2 * s - 1) ** 2, lip + (top - ch - lip) * s, 1, k === 10 ? -0.41 : 0]); }
+  // the wall is nearly flat in the middle and rolls in towards the lip and the chamfer, so it bands the light
+  for (let k = 0; k <= 16; k++) { const s = k / 16, u = 2 * s - 1; w.push([-hw + bulge * (0.45 * u ** 2 + 0.55 * u ** 6), lip + (top - ch - lip) * s, 1, k === 16 ? -0.41 : 0]); }
   left.push({ name: 'wall', pts: w });
   const x1 = -hw + bulge + ch;
   left.push({ name: 'chamfer', pts: [[-hw + bulge, top - ch, 1, -0.41], [x1, top, 0.41, -1]] });
