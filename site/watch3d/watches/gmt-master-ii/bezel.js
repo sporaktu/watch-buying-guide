@@ -165,7 +165,7 @@ const NUM_R = 17.1;               // the scale is centred on this radius
 const NUM_H = 2.3;                // numerals: height of the strokes' centre lines (2.76 over all)
 const WEIGHT = 0.2;               // stroke width as a share of NUM_H (0.46 mm)
 const DOT_R = 0.45;
-const SUNK = 0.14;                // depth of the sunk figures, mm
+const SUNK = 0.2;                 // depth of the sunk figures, mm
 const WALL = 2;                   // radius of the blur that makes the figures' walls, pixels (3 passes)
 
 // The picture's medians are red (121, 14, 27) and blue (24, 47, 91); the paint is darker, since reflections lift it.
@@ -327,7 +327,7 @@ function insertMaps(maxAniso) {
       nd[j + 1] = Math.round((-dv / l * 0.5 + 0.5) * 255);
       nd[j + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
       const wall = 1 + H[i] / SUNK;                      // 1 at the lip of the recess, 0 on its floor
-      const tone = (1 - 0.3 * clamp01(wall)) * (1 + 0.22 * grain[i]);
+      const tone = (1 - 0.16 * clamp01(wall)) * (1 + 0.22 * grain[i]);
       for (let c = 0; c < 3; c++) cd[j + c] = Math.round(mix(cd[j + c], Math.min(255, PLATINUM[c] * tone), m));
     }
   }
