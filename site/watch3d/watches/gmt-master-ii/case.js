@@ -11,8 +11,13 @@ import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
 import { coronetShapes } from './coronet.js';
 
 // Shapes this file chooses (estimates, by eye from P2 and P5; none is in dims.js).
-const BULGE = 0.45;            // how far the flank bows out at mid-height, on the full-height case
-const BULGE_MIN = 0.16;        // ...and at least this much where the body is thin (lug tips)
+// The flank's section is widest below mid-height and leans in towards the bezel, as the light upper band and dark
+// lower band of P5 show. Its edges are inset from the outline by these on the full-height case (0.53 of bow over
+// the chord); thinner parts keep the same slopes, so the bands run on to the lug tips.
+const BULGE_TOP = 0.7;         // inset of the flank's top edge
+const BULGE_BOT = 0.37;        // inset of its bottom edge
+const SECTION_MIN = 0.36;      // the section is never scaled below this share of the full one
+const LIFT_IN = 0.3;           // the guards' tops begin to fall this far inside the plain flank's outline
 const STEP = 0.15;             // spacing of the outline's points, mm (even, so the flank's normals are true)
 const TIP_R = 1.3;             // radius of the lug tip's outer corner
 const TIP_BOW = 0.13;          // the lug's end is this much further back at its inner corner
@@ -108,13 +113,14 @@ function sideOutline(guard) {
 }
 
 // How far out on a crown guard a point of the crown side lies: 0 on the plain case, 1 at the guard's outer end.
-const GUARD_REACH = (D.guardX - 0.3) - (flankX(D.guardY) - BULGE);
+const GUARD_REACH = (D.guardX - 0.3) - (flankX(D.guardY) - LIFT_IN);
 function guardLift(x, y) {
-  const e = (x - (flankX(y) - BULGE)) / GUARD_REACH;
-  return e <= 0 ? 0 : Math.pow(e, 1.8);
+  const e = (x - (flankX(y) - LIFT_IN)) / GUARD_REACH;
+  return e <= 0 ? 0 : Math.pow(e, 2);
 }
 
-const bulgeFor = (h) => Math.min(BULGE, Math.max(BULGE_MIN, h * (BULGE / D.caseTop)));
+// Where in its height the section is widest (so its curvature is the same above and below).
+const SECTION_F = Math.sqrt(BULGE_BOT) / (Math.sqrt(BULGE_BOT) + Math.sqrt(BULGE_TOP));
 
 // Length along the lug-top curve from the centre, signed like y: the brushed grain's U, so it is not stretched.
 let arcTable = null;
@@ -148,6 +154,9 @@ function rail(s, guard) {
   const zT = (x, y) => lugTop(y) - GUARD_DROP * lift(x, y);
   const zU = (x, y) => lugUnder(y) + GUARD_DROP * lift(x, y);
 
+  const scAt = (x, y) => Math.min(1, Math.max(SECTION_MIN, (zT(x, y) - zU(x, y)) / D.caseTop));
+  const scHeld = scAt(D.guardX - (D.guardY - D.guardInnerY), D.guardInnerY);
+
   // Each outline point with its outward normal, how much the flank bows there, and the edge it shares with the
   // top and underside: (ex, ey) in plan, at heights zt and zu.
   const rows = O.map((p, i) => {
@@ -156,22 +165,22 @@ function rail(s, guard) {
     let nx = -ty / l, ny = tx / l;
     if (i === 0) { nx = 0; ny = 1; }
     if (i === N - 1) { nx = 0; ny = -1; }
-    // Between the guards (their inner faces and the flat behind the crown) the bow is held at the guard end's own,
-    // so the edge there never doubles back on itself.
-    let bl = bulgeFor(D.caseTop - 2 * GUARD_DROP);
-    if (!(guard && Math.abs(p[1]) <= D.guardInnerY + 1e-6)) {
-      for (let k = 0; k < 4; k++) { const ex = p[0] - nx * bl, ey = p[1] - ny * bl; bl = bulgeFor(zT(ex, ey) - zU(ex, ey)); }
-    }
-    const ex = p[0] - nx * bl, ey = p[1] - ny * bl;
-    return { x: p[0], y: p[1], nx, ny, bl, ex, ey, zt: zT(ex, ey), zu: zU(ex, ey) };
+    // Between the guards (their inner faces and the flat behind the crown) the section is held at the one the
+    // guard's end finishes with, so its edges run straight in beside the crown and never double back.
+    const held = guard && Math.abs(p[1]) <= D.guardInnerY + 1e-6;
+    const sc = held ? scHeld : scAt(p[0], p[1]);
+    const bt = BULGE_TOP * sc, bb = BULGE_BOT * sc;
+    const tx2 = p[0] - nx * bt, ty2 = p[1] - ny * bt, bx = p[0] - nx * bb, by = p[1] - ny * bb;
+    return { x: p[0], y: p[1], nx, ny, bt, bb, tx: tx2, ty: ty2, zt: zT(tx2, ty2), bx, by, zu: zU(bx, by) };
   });
 
-  // The flank: the outline swept through a section that bows out at mid-height and is inset at its two edges.
-  const V = 17;
+  // The flank: the outline swept through a section that is widest at SECTION_F of its height and inset at its edges.
+  const V = 17, F = SECTION_F;
   const flankPt = (i, j) => {
-    const r = rows[i], v = j / (V - 1), q = j === 0 || j === V - 1 ? r.bl : (2 * v - 1) * (2 * v - 1) * r.bl;
-    if (j === V - 1) return [s * r.ex, r.ey, r.zt];
-    if (j === 0) return [s * r.ex, r.ey, r.zu];
+    const r = rows[i], v = j / (V - 1);
+    if (j === V - 1) return [s * r.tx, r.ty, r.zt];
+    if (j === 0) return [s * r.bx, r.by, r.zu];
+    const q = v < F ? r.bb * ((F - v) / F) * ((F - v) / F) : r.bt * ((v - F) / (1 - F)) * ((v - F) / (1 - F));
     return [s * (r.x - r.nx * q), r.y - r.ny * q, r.zu + (r.zt - r.zu) * v];
   };
   const flankRows = rows.map((r, i) => Array.from({ length: V }, (_, j) => flankPt(i, j)));
@@ -180,14 +189,16 @@ function rail(s, guard) {
 
   // The top and the underside: from the inner edge (a circle under the bezel or over the case back, then the lug's
   // inner face) out to the flank's edge. Grain along Y.
-  const yIn = rows[0].ey, K = 9, tile = BRUSH_TILE;
+  const K = 9, tile = BRUSH_TILE;
   const inner = (R) => (y) => Math.max(D.lugGap / 2, Math.sqrt(Math.max(0, R * R - y * y)));
   const strip = (zf, xin, down) => {
+    const yIn = down ? rows[0].by : rows[0].ty;
     const sheet = rows.map((r) => {
-      const yc = Math.max(-yIn, Math.min(yIn, r.ey)), xi = xin(yc), row = [];
+      const ex = down ? r.bx : r.tx, ey = down ? r.by : r.ty;
+      const yc = Math.max(-yIn, Math.min(yIn, ey)), xi = xin(yc), row = [];
       for (let k = 0; k < K; k++) {
-        const w = k / (K - 1), x = xi + (r.ex - xi) * w, y = yc + (r.ey - yc) * w;
-        row.push(k === K - 1 ? [s * r.ex, r.ey, down ? r.zu : r.zt] : [s * x, y, zf(x, y)]);
+        const w = k / (K - 1), x = xi + (ex - xi) * w, y = yc + (ey - yc) * w;
+        row.push(k === K - 1 ? [s * ex, ey, down ? r.zu : r.zt] : [s * x, y, zf(x, y)]);
       }
       return row;
     });
@@ -205,13 +216,11 @@ function rail(s, guard) {
   // The lugs' inner faces: flat, from inside the round wall to the lug's end, whose bowed section closes them.
   const faces = [];
   for (const sy of [1, -1]) {
-    const idx = [];
-    for (let i = 0; i < N; i++) if (sy * rows[i].ey >= LUG_FACE_Y0) idx.push(i);
-    if (sy > 0) idx.reverse();
-    const sheet = idx.map((i) => {
-      const yc = Math.max(-yIn, Math.min(yIn, rows[i].ey)), x = D.lugGap / 2, zt = zT(x, yc), zu = zU(x, yc);
-      return Array.from({ length: V }, (_, j) => [s * x, yc, zu + (zt - zu) * (j / (V - 1))]);
-    });
+    const yEnd = rows[0].ty - 0.02, n = Math.ceil((yEnd - LUG_FACE_Y0) / 0.3), x = D.lugGap / 2, sheet = [];
+    for (let k = 0; k <= n; k++) {
+      const yc = sy * (LUG_FACE_Y0 + (yEnd - LUG_FACE_Y0) * (k / n)), zt = zT(x, yc), zu = zU(x, yc);
+      sheet.push(Array.from({ length: V }, (_, j) => [s * x, yc, zu + (zt - zu) * (j / (V - 1))]));
+    }
     sheet.push(flankRows[sy > 0 ? 0 : N - 1]);
     const g = gridFrom(sheet, (p, out) => { out[0] = p[1] / tile; out[1] = p[2] / tile; }, s * sy > 0);
     faces.push(setNormals(g, (x, y, z, n) => { n[0] = -s; n[1] = 0; n[2] = 0; }));
@@ -263,11 +272,11 @@ function body(M, report) {
 function crown(M) {
   const R = D.crownR, L = D.crownX1 - D.crownX0, n = D.crownFlutes, depth = 0.36;
   const run = [[R - 0.5, 0], [R - 0.16, 0.12], [R, 0.42]];
-  const zEnd = L - 0.9;
+  const zEnd = L - 0.98;
   for (let i = 1; i <= 14; i++) run.push([R, 0.42 + (zEnd - 0.42) * (i / 14)]);
-  run.push([R - 0.08, L - 0.62], [R - 0.3, L - 0.32], [R - 0.62, L - 0.12]);
+  run.push([R - 0.08, L - 0.7], [R - 0.3, L - 0.4], [R - 0.62, L - 0.2]);
   const cut = (phi) => { const u = clamp01((Math.abs(Math.sin(n * phi / 2)) - 0.2) / 0.8); return u * u * (3 - 2 * u); };
-  const fade = (z) => clamp01(Math.min((z - 0.08) / 0.35, (L - 0.5 - z) / 0.55));
+  const fade = (z) => clamp01(Math.min((z - 0.08) / 0.35, (L - 0.58 - z) / 0.55));
   const fluted = lathe([run], {
     segs: n * 14,
     mod: (r, z, phi) => [r - depth * cut(phi) * fade(z), z],
@@ -277,16 +286,45 @@ function crown(M) {
     [[1.7, 0], [R - 0.5, 0]],
     [[1.8, -1.1], [1.8, 0.05]],
   ], { segs: 72 });
-  const cap = lathe([[[R - 0.62, L - 0.12], [R - 0.9, L - 0.07], [1.2, L - 0.03], [0, L - 0.02]]], { segs: 96 });
+  // The end face, slightly domed and finely brushed, with the coronet and its three dots standing on it.
+  const cap = lathe([[[R - 0.62, L - 0.2], [R - 0.9, L - 0.16], [1.2, L - 0.12], [0, L - 0.11]]], { segs: 96 });
+  const marks = coronetShapes(2.5, 0, 0.45, 14);
+  for (const dx of [-0.62, 0, 0.62]) {
+    const dot = [];
+    for (let k = 0; k < 16; k++) dot.push([dx + 0.2 * Math.cos(TAU * k / 16), -1.42 + 0.2 * Math.sin(TAU * k / 16)]);
+    marks.push(dot);
+  }
+  const relief = merge(marks.map(poly => bevelPlate(poly, L - 0.2, L, 0.035)));
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(fluted, M.polishedAO, 'crown flutes'), part(ends, M.polished, 'crown tube'), part(cap, M.satin, 'crown end'));
+  g.add(part(fluted, M.polishedAO, 'crown flutes'), part(ends, M.polished, 'crown tube'), part(cap, M.satin, 'crown end'),
+    part(relief, M.polished, 'crown coronet'));
   g.rotation.y = Math.PI / 2;
   g.position.set(D.crownX0, 0, D.crownZ);
   return g;
 }
 
-/** Flat sapphire with a chamfered edge, as reflecting shells. */
+// The kit's glass only adds reflections, so against the pale page it cannot be seen. This gives glass a faint
+// body: a grey-blue tint, normally blended, that is strongest where the surface turns away from the eye and
+// nothing where it faces it, so the dial is not veiled from the front. `floor` is the tint a surface keeps face on
+// (for edges that never lie over the dial).
+function glassBody(floor, gain) {
+  return new THREE.ShaderMaterial({
+    name: 'glassBody',
+    uniforms: { tint: { value: new THREE.Color(0x76838c) }, floor: { value: floor }, gain: { value: gain } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 tint; uniform float floor; uniform float gain; varying vec3 vN; varying vec3 vV;
+      void main() {
+        float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+        gl_FragColor = vec4(tint, floor + gain * f * f);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+
+/** Flat sapphire with a chamfered edge, as reflecting shells, and the body of its exposed edge. */
 function crystal(M) {
   const R = D.glassR, c = D.glassChamfer, T = D.glassTop;
   const shell = lathe([
@@ -295,13 +333,58 @@ function crystal(M) {
     [[R - c, T], [R - c - 0.2, T], [0.2, T], [0, T]],
   ], { segs: 200 });
   const under = lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.25, D.glassUnder], [R - 0.05, D.glassUnder]]], { segs: 160 });
+  const edge = lathe([
+    [[R - 0.03, D.glassUnder + 0.05], [R - 0.03, T - c - 0.01]],
+    [[R - 0.03, T - c - 0.01], [R - c - 0.01, T - 0.03]],
+  ], { segs: 200 });
   const g = new THREE.Group();
   g.name = 'crystal';
   const a = part(shell, M.crystal, 'crystal', { cast: false, receive: false });
   const b = part(under, M.crystalInner, 'crystal underside', { cast: false, receive: false });
-  a.renderOrder = 20; b.renderOrder = 19;
-  g.add(a, b);
+  const e = part(edge, glassBody(0.2, 0.3), 'crystal edge body', { cast: false, receive: false });
+  a.renderOrder = 20; b.renderOrder = 19; e.renderOrder = 18;
+  g.add(a, b, e, ...lens(M));
   return g;
+}
+
+// The date lens in plan: straight top and bottom edges, ends that bow out, soft corners. Distance from its centre
+// to its edge in the direction th.
+const LENS_END_BOW = 0.55, LENS_WALL = 0.22;
+function lensRho(th) {
+  const a = D.lensHalfX, b = D.lensHalfY, e = LENS_END_BOW, Re = (b * b + e * e) / (2 * e), d = Re - a;
+  const c = Math.abs(Math.cos(th)), sn = Math.max(1e-6, Math.abs(Math.sin(th)));
+  const r1 = b / sn, r2 = -d * c + Math.sqrt(d * d * c * c - d * d + Re * Re), k = 10;
+  return Math.pow(Math.pow(r1, -k) + Math.pow(r2, -k), -1 / k);
+}
+
+/** The date lens: a short wall and a dome, as a reflecting shell and its glass body. */
+function lens(M) {
+  const T = D.glassTop, cx = D.lensX, wall = LENS_WALL, dome = D.lensRise - wall, nt = 144, nj = 14;
+  const zAt = (x, y) => { const r = Math.hypot(x, y), q = r / lensRho(Math.atan2(y, x)); return T + wall + dome * (1 - q * q); };
+  const side = gridGeo(nt, 2, (i, j, out) => {
+    const th = TAU * i / nt, r = lensRho(th);
+    out[0] = cx + r * Math.cos(th); out[1] = r * Math.sin(th); out[2] = j ? T + wall : T - 0.02;
+  }, (i, j, out) => { out[0] = i / nt; out[1] = j; }, { closedI: true });
+  setNormals(side, (x, y, z, n) => {
+    const th = Math.atan2(y, x - cx), h = 1e-3, r0 = lensRho(th - h), r1 = lensRho(th + h);
+    const tx = r1 * Math.cos(th + h) - r0 * Math.cos(th - h), ty = r1 * Math.sin(th + h) - r0 * Math.sin(th - h), l = Math.hypot(tx, ty);
+    n[0] = ty / l; n[1] = -tx / l; n[2] = 0;
+  });
+  const top = gridGeo(nt, nj + 1, (i, j, out) => {
+    const th = TAU * i / nt, q = 1 - j / nj, r = q * lensRho(th);
+    out[0] = cx + r * Math.cos(th); out[1] = r * Math.sin(th); out[2] = T + wall + dome * (1 - q * q);
+  }, (i, j, out) => { out[0] = i / nt; out[1] = j / nj; }, { closedI: true });
+  setNormals(top, (x, y, z, n) => {
+    const X = x - cx, h = 2e-3;
+    const zx = (zAt(X + h, y) - zAt(X - h, y)) / (2 * h), zy = (zAt(X, y + h) - zAt(X, y - h)) / (2 * h), l = Math.hypot(zx, zy, 1);
+    n[0] = -zx / l; n[1] = -zy / l; n[2] = 1 / l;
+  });
+  const opt = { cast: false, receive: false };
+  const shell = part(merge([side.clone(), top.clone()]), M.crystal, 'date lens', opt);
+  const bodyWall = part(side, glassBody(0.2, 0.3), 'date lens wall body', opt);
+  const bodyDome = part(top, glassBody(0, 0.5), 'date lens dome body', opt);
+  shell.renderOrder = 20; bodyWall.renderOrder = 18; bodyDome.renderOrder = 18;
+  return [shell, bodyWall, bodyDome];
 }
 
 /** The polished seat the crystal's edge rests on, and the black gasket inside it. */
@@ -323,6 +406,6 @@ export function buildCase({ M, renderer, frozen, report }) {
   const cr = crown(M);
   const glass = crystal(M);
   group.add(...body(M, report), cr, glass, ...seat(M));
-  void renderer; void frozen; void bevelPlate; void coronetShapes;
+  void renderer; void frozen;
   return { group, crown: cr, crystal: glass };
 }
