@@ -301,11 +301,21 @@ export function buildClasp({ M, renderer, frozen, report }) {
   ]);
   const midA = (A.o0 + A.o1) / 2, midB = (Bl.o0 + Bl.o1) / 2;
   add('clasp hinges', M.polished, [
-    hinge(A.y0, midA + 0.05, 0.6, A.w + 1.6),                // the cover (its tongue) to blade A
-    hinge(A.y1, (midA + midB) / 2, 0.72, A.w + 0.8),         // the fold between the two blades
-    hinge(Bl.y0, midB, 0.56, Bl.w + 0.7),                    // blade B to the Easylink link
-    hinge(E.y0, midB - 0.02, 0.56, E.w + 0.7),               // the Easylink link to its tail
+    hinge(A.y0, midA + 0.05, 0.6, A.w + 0.3),                // the cover (its tongue) to blade A
+    hinge(A.y1, (midA + midB) / 2, 0.72, A.w + 0.3),         // the fold between the two blades
+    hinge(Bl.y0, midB, 0.56, Bl.w + 0.24),                   // blade B to the Easylink link
+    hinge(E.y0, midB - 0.02, 0.56, E.w + 0.24),              // the Easylink link to its tail
   ]);
+
+  // --- the catch's pivot is a screw (W1 shows its slotted head): the head on the 9 o'clock side, a plain end on the other ---
+  const headR = 0.66, slot = 0.085, a0 = Math.asin(slot / headR);
+  const half = arc(0, 0, headR, a0, Math.PI - a0, 12);
+  const head = merge([
+    bevelPlate(half, 0, 0.13, 0.05),
+    bevelPlate(half.map(([x, y]) => [-x, -y]), 0, 0.13, 0.05),
+    bevelPlate(arc(0, 0, headR - 0.02, 0, Math.PI * 2, 24, true), -0.1, 0.05, 0),          // the floor of the slot
+  ]).rotateZ(0.5).rotateY(Q).translate(W / 2 - 0.05, -PIN, 0);
+  add('clasp catch screw', M.polished, [head]);
 
   // --- the two rods ---
   add('clasp rods', M.satin, [-1, 1].map(s => new THREE.CylinderGeometry(C.rodR, C.rodR, W + 0.06, 20).rotateZ(Q).translate(0, s * PIN, 0)), true);
