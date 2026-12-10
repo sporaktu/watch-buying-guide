@@ -43,7 +43,9 @@ export const CLASP = {
   bandCrown: 0.26,     // the polished band is bowed across so it does not mirror one patch of the room
   coronet: 4.7,        // height of the emblem on the catch
   relief: 0.36,
-  embolden: 0.08,      // the emblem's outlines are grown by this much: on W1 its prongs are stout fingers in high relief
+  // LOCAL: differs from coronet.js because its prongs are drawn slim (for print on the dial); on W1 the clasp's emblem
+  // has stout fingers in high relief, so its outlines are grown by this much here.
+  embolden: 0.08,
   tilt: 0.05,          // the emblem leans this much (radians) so its faces do not mirror what the band under it mirrors
   // The cover is hinged to blade A under the catch; A runs to the fold at the far end; B comes back over it and ends
   // in the Easylink link, which reaches the end block at the catch's hinge (where the other half of the bracelet leaves).
@@ -286,7 +288,9 @@ export function buildClasp({ M, renderer, frozen, report }) {
   const crownTop = C.catchTop + C.bandRaise + (C.centreBand ? C.bandCrown : 0.05);
   const bandBox = coronetOutlines()[10].reduce((b, [x, y]) => [Math.min(b[0], x), Math.max(b[1], x), Math.max(b[2], y)], [9, -9, -9]);
   const emblemY = C.catchY1 - 0.15 - bandBox[2];          // the emblem's band ends just short of the catch's edge
-  polished.push(slab(C.catchY1 - 0.6, C.catchY1 + 0.6, C.catchTop - 0.15, crownTop + 0.1, bandBox[1] - bandBox[0] + 0.5, { r: 0.1, edge: 0.09 }));
+  // its underside clears the highest point of the cover's face, so there is air under it where it overhangs
+  const coverCrown = C.coverTop + (C.centreBand ? C.bandRaise + C.bandCrown : 0.05);
+  polished.push(slab(C.catchY1 - 0.6, C.catchY1 + 0.6, coverCrown + 0.06, crownTop + 0.1, bandBox[1] - bandBox[0] + 0.5, { r: 0.08, edge: 0.08 }));
   add('clasp knuckles and catch arms, brushed', M.brushed, brushed);
   add('clasp knuckles, end block and lip, polished', M.polished, polished);
   add('clasp coronet', M.polished, [coronet(emblemY, crownTop)]);
