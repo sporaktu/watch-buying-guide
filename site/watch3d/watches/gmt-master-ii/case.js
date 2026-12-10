@@ -175,7 +175,7 @@ function rail(s, guard) {
   });
 
   // The flank: the outline swept through a section that is widest at SECTION_F of its height and inset at its edges.
-  const V = 17, F = SECTION_F;
+  const V = 25, F = SECTION_F;
   const flankPt = (i, j) => {
     const r = rows[i], v = j / (V - 1);
     if (j === V - 1) return [s * r.tx, r.ty, r.zt];
@@ -349,7 +349,7 @@ function crystal(M) {
 
 // The date lens in plan: straight top and bottom edges, ends that bow out, soft corners. Distance from its centre
 // to its edge in the direction th.
-const LENS_END_BOW = 0.55, LENS_WALL = 0.22;
+const LENS_END_BOW = 0.55, LENS_WALL = 0.12, LENS_ROUND = 0.28;
 function lensRho(th) {
   const a = D.lensHalfX, b = D.lensHalfY, e = LENS_END_BOW, Re = (b * b + e * e) / (2 * e), d = Re - a;
   const c = Math.abs(Math.cos(th)), sn = Math.max(1e-6, Math.abs(Math.sin(th)));
@@ -357,10 +357,13 @@ function lensRho(th) {
   return Math.pow(Math.pow(r1, -k) + Math.pow(r2, -k), -1 / k);
 }
 
-/** The date lens: a short wall and a dome, as a reflecting shell and its glass body. */
+/**
+ * The date lens: a short wall, a rounded shoulder and a dome, as a reflecting shell and its glass body. The
+ * shoulder is what draws the lens's outline from the front; the dome's body is nothing seen face on.
+ */
 function lens(M) {
-  const T = D.glassTop, cx = D.lensX, wall = LENS_WALL, dome = D.lensRise - wall, nt = 144, nj = 14;
-  const zAt = (x, y) => { const r = Math.hypot(x, y), q = r / lensRho(Math.atan2(y, x)); return T + wall + dome * (1 - q * q); };
+  const T = D.glassTop, cx = D.lensX, wall = LENS_WALL, rs = LENS_ROUND, phi1 = 70 * DEG, nt = 144, ns = 6, nj = 12;
+  const d1 = rs * (1 - Math.cos(phi1)), h1 = rs * Math.sin(phi1), dome = D.lensRise - wall - h1;
   const side = gridGeo(nt, 2, (i, j, out) => {
     const th = TAU * i / nt, r = lensRho(th);
     out[0] = cx + r * Math.cos(th); out[1] = r * Math.sin(th); out[2] = j ? T + wall : T - 0.02;
@@ -370,19 +373,20 @@ function lens(M) {
     const tx = r1 * Math.cos(th + h) - r0 * Math.cos(th - h), ty = r1 * Math.sin(th + h) - r0 * Math.sin(th - h), l = Math.hypot(tx, ty);
     n[0] = ty / l; n[1] = -tx / l; n[2] = 0;
   });
-  const top = gridGeo(nt, nj + 1, (i, j, out) => {
-    const th = TAU * i / nt, q = 1 - j / nj, r = q * lensRho(th);
-    out[0] = cx + r * Math.cos(th); out[1] = r * Math.sin(th); out[2] = T + wall + dome * (1 - q * q);
-  }, (i, j, out) => { out[0] = i / nt; out[1] = j / nj; }, { closedI: true });
-  setNormals(top, (x, y, z, n) => {
-    const X = x - cx, h = 2e-3;
-    const zx = (zAt(X + h, y) - zAt(X - h, y)) / (2 * h), zy = (zAt(X, y + h) - zAt(X, y - h)) / (2 * h), l = Math.hypot(zx, zy, 1);
-    n[0] = -zx / l; n[1] = -zy / l; n[2] = 1 / l;
-  });
+  const top = gridGeo(nt, ns + nj + 1, (i, j, out) => {
+    const th = TAU * i / nt, rho = lensRho(th);
+    let r, z;
+    if (j <= ns) { const phi = phi1 * (j / ns); r = rho - rs * (1 - Math.cos(phi)); z = wall + rs * Math.sin(phi); }
+    else { const q = 1 - (j - ns) / nj; r = (rho - d1) * q; z = wall + h1 + dome * (1 - q * q); }
+    out[0] = cx + r * Math.cos(th); out[1] = r * Math.sin(th); out[2] = T + z;
+  }, (i, j, out) => { out[0] = i / nt; out[1] = j / (ns + nj); }, { closedI: true });
+  // The grid's own normals are right everywhere but at the middle, where its rows meet in a point.
+  const P = top.attributes.position, Nn = top.attributes.normal;
+  for (let k = 0; k < P.count; k++) if (Math.hypot(P.getX(k) - cx, P.getY(k)) < 1e-6 || !Number.isFinite(Nn.getX(k))) Nn.setXYZ(k, 0, 0, 1);
   const opt = { cast: false, receive: false };
   const shell = part(merge([side.clone(), top.clone()]), M.crystal, 'date lens', opt);
   const bodyWall = part(side, glassBody(0.2, 0.3), 'date lens wall body', opt);
-  const bodyDome = part(top, glassBody(0, 0.5), 'date lens dome body', opt);
+  const bodyDome = part(top, glassBody(0, 0.55), 'date lens dome body', opt);
   shell.renderOrder = 20; bodyWall.renderOrder = 18; bodyDome.renderOrder = 18;
   return [shell, bodyWall, bodyDome];
 }
