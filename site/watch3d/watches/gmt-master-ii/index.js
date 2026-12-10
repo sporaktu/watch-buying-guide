@@ -22,14 +22,6 @@ const PARTS = [
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
 
-// BUILD-TIME ONLY (removed at integration): ?parts=case,bezel builds just those parts, for close-ups of one part.
-function wanted() {
-  try {
-    const p = new URLSearchParams(location.search).get('parts');
-    return p ? p.split(',') : null;
-  } catch (e) { return null; }
-}
-
 const CLICK = (2 * Math.PI) / D.bezelClicks;
 
 /** frozen: the time is pinned for a screenshot; nothing then moves by dt (the bezel jumps to where it was turned). */
@@ -39,19 +31,13 @@ export async function build({ M, renderer, frozen = false }) {
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
 
-  const only = wanted();
   const built = {};
   for (const [name, load, fn] of PARTS) {
-    if (only && !only.includes(name)) continue;
-    // BUILD-TIME ONLY: a part that fails to load or build is reported and left out, so the other parts still show.
-    try {
-      const mod = await load();
-      const part = await mod[fn]({ M, renderer, frozen, report });
-      if (part && part.group) { group.add(part.group); built[name] = part; }
-    } catch (err) {
-      report.warnings.push(`${name}: ${err && err.message ? err.message : err}`);
-      console.warn(`gmt-master-ii: ${name} failed`, err);
-    }
+    const mod = await load();
+    const part = await mod[fn]({ M, renderer, frozen, report });
+    if (!part || !part.group) throw new Error(`gmt-master-ii: ${name} built nothing`);
+    group.add(part.group);
+    built[name] = part;
   }
 
   // The bezel turns both ways in 24 clicks, an hour on its scale each. Pressing its toothed edge on the 3 o'clock
