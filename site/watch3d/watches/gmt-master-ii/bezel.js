@@ -25,18 +25,16 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 // ---------------------------------------------------------------------------------------------------------------
 
 const SEGS_PER_TOOTH = 16;
+const ROWS_MAX = 43;      // rows of the toothed band: 42 strips of 1,920 triangles
 const EDGE = 0.035;       // soft edge where a valley's cut meets the tooth
-const CUTTER = 0.66;      // radius of a valley's round section: 1.3 wide where it is deepest, 0.55 deep
-const CROWN = 0.012;      // how far a tooth's face falls away from its middle to its edges, so its tip is rounded
-const C_MIN = 0.3;        // the least radius of that section, near a valley's points
+const CUTTER = 0.66;      // radius of the round cutter that makes a valley: 1.3 wide at the tips, 0.55 deep
 const LIP_R = 18.9;       // inner edge of the rim's flat lip; the insert tucks under it
-// LOCAL: differs from dims.js (an upright tooth face from toothZ0 to toothZ1) because P5 shows each valley as an
-// almond, pointed above and below, between teeth whose lower face mirrors the dark under the watch. So the face
-// leans in as it goes down, the tips hold their full radius only from about 6.9 to 7.5, the bevel starts there, and
-// a valley is deepest (D.toothValleyR) at WAIST_Z and runs out to nothing at TIP_Z1 on the bevel and TIP_Z0 below.
+// LOCAL: differs from dims.js (an upright tooth face from toothZ0 to toothZ1) because P5 shows each valley rounded
+// where it runs out on the bevel, just under the rim, and narrowing to a point at its foot, between teeth whose
+// lower face mirrors the dark under the watch. So the face leans in as it goes down, in an S (the valleys run out
+// on it nearly at a tangent, which is what points them),
+// the tips hold their full radius only from about 6.9 to 7.5, and the bevel starts there.
 const RIDGE_Z0 = 7.25, RIDGE_Z1 = 7.72;
-const WAIST_Z = 7.45, TIP_Z0 = 5.55, TIP_Z1 = 8.26;
-const LOWER_ROWS = 10;
 
 /**
  * An open polyline of [r, z, radius, pieces] with its corners rounded and the straight that leads to each point cut
@@ -70,53 +68,65 @@ function roundPath(pts) {
 
 /**
  * The toothed band, the bevel above it and the rim's lip, as one smooth skin: a plain ring (a lower face that leans
- * out as it rises, a ridge, the bevel) with a scoop cut between each pair of teeth. A scoop is round in section and
- * swells from nothing at each end to its full width and depth at the waist, so seen from the side it is an almond
- * with a point above, on the bevel, and one below; seen from above the edge is scalloped.
- * The kit's lathe spaces its columns evenly, which steps the scoops' edges where they cross the bevel; this is the
- * same grid with its columns laid along those edges.
+ * out as it rises, a ridge, the bevel) with a valley cut between each pair of teeth by a round cutter standing
+ * upright, as on the real bezel: r is the lesser of the ring's own radius and the cutter's. So a valley is a round
+ * scoop, full depth through the ridge, that runs out as a round arch on the bevel just under the rim and as a
+ * point on the leaning face below; seen from above the edge is scalloped.
+ * The kit's lathe spaces its rows and columns evenly, which steps the valleys' edges where they cross the bevel;
+ * this is the same grid with its columns laid along those edges and its rows crowded where a valley runs out.
  */
 function toothBand(M) {
-  const N = D.teeth, TR = D.toothR, VR = D.toothValleyR, Z0 = D.toothZ0, ZR = D.rimZ, S = SEGS_PER_TOOTH;
-  const foot = VR - 0.03;
+  const N = D.teeth, TR = D.toothR, VR = D.toothValleyR, Z0 = D.toothZ0, ZR = D.rimZ, S = SEGS_PER_TOOTH, C = CUTTER;
+  const foot = VR - 0.012;
   const pts = [[foot - 0.11, D.bezelZ0]];
-  for (let i = 0; i <= LOWER_ROWS; i++) {
-    const u = i / LOWER_ROWS;
-    pts.push([foot + (TR - foot) * (1 - Math.pow(1 - u, 1.7)), mix(Z0, RIDGE_Z0, u)]);
+  for (let i = 0; i <= 40; i++) {
+    const u = i / 40;
+    pts.push([foot + (TR - foot) * mix(1 - Math.pow(1 - u, 1.7), u * u * (3 - 2 * u), 0.75), mix(Z0, RIDGE_Z0, u)]);
   }
-  pts.push([TR, RIDGE_Z1, 0.5], [D.rimR, ZR, 0.05, 16], [LIP_R - 0.05, ZR, 0, 2], [LIP_R - 0.05, ZR - 0.1]);
-  const run = roundPath(pts), rows = run.length;
+  pts.push([TR, RIDGE_Z1, 0.5, 4], [D.rimR, ZR, 0.05, 100], [LIP_R - 0.02, ZR, 0, 2], [LIP_R - 0.05, ZR], [LIP_R - 0.05, ZR - 0.1]);
+  const fine = roundPath(pts);
 
-  const pitch = TAU / N, mm = TR * pitch, C = CUTTER;
-  // Row by row: how much of the full scoop there is (k), then its depth, half-width and section radius, the
-  // tooth's crown and the soft edge, in mm. The section keeps its shape as it shrinks, so the edge stays crisp to
-  // the points.
-  const full = TR - VR - CROWN, X0 = Math.sqrt(2 * C * full - full * full);
-  const row = run.map(([r, z]) => {
-    const t = z > WAIST_Z ? (z - WAIST_Z) / (TIP_Z1 - WAIST_Z) : (WAIST_Z - z) / (WAIST_Z - TIP_Z0);
-    const k = t >= 1 || r < LIP_R + 0.2 ? 0 : 1 - Math.pow(t, z > WAIST_Z ? 1.5 : 2.2);
-    // the section keeps its shape as it shrinks, down to a radius of C_MIN; from there the scoop only gets shallower
-    const half = X0 * k, c = Math.max(C * k, C_MIN), crown = CROWN * k;
-    const depth = k > 0 ? c - Math.sqrt(c * c - half * half) + crown : 0;
-    return { r, z, k, depth, crown, half, c, edge: EDGE * Math.pow(half / c, 2) + 1e-6 };
-  });
+  // Half the width of a valley, in mm, where the ring's radius is r.
+  const halfAt = (r) => { const d = Math.min(r, TR) - VR; return d > 0 ? Math.sqrt(2 * C * d - d * d) : 0; };
+  // Rows: the fine section thinned, keeping a point wherever the valley's width, the distance or the heading has
+  // changed enough since the last one kept, and on each side of the places a valley runs out.
+  const heading = (i) => Math.atan2(fine[i + 1][1] - fine[i][1], fine[i + 1][0] - fine[i][0]);
+  const thin = (step) => {
+    const out = [fine[0]];
+    let last = 0;
+    for (let i = 1; i < fine.length; i++) {
+      const a = fine[last], b = fine[i], end = i === fine.length - 1;
+      const cut = !end && (halfAt(b[0]) > 0) !== (halfAt(fine[i + 1][0]) > 0);
+      const wasCut = (halfAt(b[0]) > 0) !== (halfAt(fine[i - 1][0]) > 0);
+      const turn = end ? 0 : Math.abs(heading(i) - heading(last));
+      const corner = end ? 0 : Math.abs(heading(i) - heading(i - 1));
+      if (end || cut || wasCut || corner > 0.3 || turn > 0.17 || Math.hypot(b[0] - a[0], b[1] - a[1]) >= 0.24
+        || Math.abs(halfAt(b[0]) - halfAt(a[0])) >= step) { out.push(b); last = i; }
+    }
+    return out;
+  };
+  let step = 0.03, run = thin(step);
+  while (run.length > ROWS_MAX) { step += 0.005; run = thin(step); }
+  const rows = run.length;
+
+  const pitch = TAU / N, mm = TR * pitch;
+  const row = run.map(([r, z]) => { const half = halfAt(r); return { r, z, half, edge: EDGE * Math.pow(half / C, 2) + 1e-6 }; });
   const skin = (i, phi) => {
     const q = row[i];
-    if (q.k <= 0) return q.r;
+    if (q.half <= 0) return q.r;
     let a = (phi / pitch) % 1;
     if (a < 0) a += 1;
-    const xt = Math.min(a, 1 - a) * mm, xv = Math.abs(a - 0.5) * mm;
-    const land = q.r - q.crown * Math.pow(Math.min(1, xt / (mm / 2 - q.half)), 3);
-    if (xv >= q.c) return land;
-    const cut = q.r - q.depth + q.c - Math.sqrt(q.c * q.c - xv * xv);
-    const h = Math.max(q.edge - Math.abs(land - cut), 0) / q.edge;
-    return Math.min(land, cut) - h * h * q.edge * 0.25;
+    const xv = Math.abs(a - 0.5) * mm; // a tooth stands at 12 o'clock, a valley half a pitch from it
+    if (xv >= C) return q.r;
+    const cut = VR + C - Math.sqrt(C * C - xv * xv);
+    const h = Math.max(q.edge - Math.abs(q.r - cut), 0) / q.edge;
+    return Math.min(q.r, cut) - h * h * q.edge * 0.25;
   };
 
   // Where each row's columns stand across one tooth, as fractions of the pitch from the tooth's middle: one in the
-  // middle of the land, three close together astride the scoop's edge (so the edge is crisp and the land beside it
-  // stays flat), the rest evenly round the scoop. Rows the scoops do not reach keep the layout of a scoop's point,
-  // so no column ever swings sideways from one row to the next.
+  // middle of the land, three close together astride the valley's edge (so the edge is crisp and the land beside it
+  // stays flat), the rest evenly round the valley. Rows the valleys do not reach keep the layout of a valley's
+  // point, so no column swings far sideways from one row to the next.
   const half = S / 2, eps = 0.022 / mm;
   const cols = row.map((q) => {
     const w = Math.max(q.half / mm, 0.02), edge = 0.5 - w, a = new Float32Array(S);
