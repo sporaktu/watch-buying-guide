@@ -114,8 +114,8 @@ function makeClock(time, date) {
  *        onError: called once if the watch showing throws after show() has resolved (its tick or idle, while the loop
  *                 runs or a frame is drawn on request). The loop is stopped and the watch freed first, so no watch is
  *                 showing; without onError the error goes to the console, once.
- *        onInteract: called when the reader starts to turn or zoom the watch by hand, so a named view no longer applies,
- *                    and when the slow turn (below) starts to move it, for the same reason
+ *        onInteract: called when the reader starts to turn or zoom the watch by hand, so a named view no longer applies
+ *        onTurn: called when the slow turn (below) starts to move the camera; not onInteract, as the reader did nothing
  *        onView: called with the view's name when the reader resets the camera (a double-click, the reset button or the
  *                0 key), which puts back the view last set (the three-quarter one after setCamera)
  *        wheelZoom: 'auto' (the default), 'always' or 'modifier'. Who the mouse wheel and a trackpad's scroll belong to.
@@ -474,7 +474,7 @@ export async function mount(container, options = {}) {
       if (!turn.moving) {
         turn.moving = true;
         if (Math.abs(u) <= 1) { const a = Math.asin(u); turn.phase = turn.rising > 0 ? a : Math.PI - a; }
-        if (typeof options.onInteract === 'function') options.onInteract();
+        if (typeof options.onTurn === 'function') options.onTurn();
       }
       turn.ramp = Math.min(1, turn.ramp + dt / EASE_IN);
       const k = turn.ramp * turn.ramp * (3 - 2 * turn.ramp) * dt;   // eases in from rest
