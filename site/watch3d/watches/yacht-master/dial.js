@@ -33,7 +33,7 @@ const CORONET = { h: 1.85, y: 6.45, top: 0.2 };
 
 // The sunray plate: a metal brushed in rays from the centre. Tuned against the square-on picture, where the slate
 // runs from about 72 (of 255) across the rays' dark quarter to about 135 in the bright wedges.
-const SUNRAY = { colour: '#6a6a6d', metal: 0.9, rough: 0.38, anisotropy: 0.9, rays: 5200 };
+const SUNRAY = { colour: '#6a6a6d', metal: 0.9, rough: 0.38, anisotropy: 0.9, rays: 9000 };
 
 // ---------------------------------------------------------------------------------------------
 // the serif wordmark: five letters drawn as outlines, 1 tall, thick stems, thin arms and slab serifs.
@@ -155,8 +155,8 @@ function rays(x, pal) {
   for (let n = 0; n < SUNRAY.rays; n++) {
     const a = r() * TAU, r0 = r() * r() * 9, r1 = Math.min(SLATE_R, r0 + 2 + r() * 12);
     x.strokeStyle = (n & 1) ? pal.rayLight : pal.rayDark;
-    x.globalAlpha = 0.03 + 0.08 * r();
-    x.lineWidth = 0.01 + 0.026 * r() * r();
+    x.globalAlpha = 0.02 + 0.05 * r();
+    x.lineWidth = 0.008 + 0.02 * r() * r();
     x.beginPath(); x.moveTo(r0 * Math.sin(a), r0 * Math.cos(a)); x.lineTo(r1 * Math.sin(a), r1 * Math.cos(a)); x.stroke();
   }
   x.globalAlpha = 1;
@@ -490,7 +490,7 @@ export function buildDial({ M, renderer, report }) {
   const z = D.dialZ;
   const rim = new THREE.Mesh(collar(outer, z + 0.001, step, z - 0.03), gold);
   rim.name = 'date window rim';
-  const frameMat = new THREE.MeshPhysicalMaterial({ color: 0x6d7077, roughness: 0.3, metalness: 1 });
+  const frameMat = new THREE.MeshPhysicalMaterial({ color: 0x8b8d93, roughness: 0.42, metalness: 0.8 });
   frameMat.name = 'date window frame';
   const frame = new THREE.Mesh(merge([
     collar(step, z - 0.03, inner, z - DATE.slope),
