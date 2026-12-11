@@ -317,8 +317,8 @@ function crown(M) {
   for (let i = 1; i <= 14; i++) run.push([R, 0.42 + (zEnd - 0.42) * (i / 14)]);
   run.push([R - 0.08, L - 0.7], [R - 0.3, L - 0.4], [R - 0.62, L - 0.2]);
   // Flat-crested teeth with narrower grooves between them, as the photographs show.
-  const cut = (phi) => { const u = clamp01((Math.abs(Math.sin(n * phi / 2)) - 0.5) / 0.5); return u * u * (3 - 2 * u); };
-  const fade = (z) => clamp01(Math.min((z - 0.08) / 0.35, (L - 0.58 - z) / 0.55));
+  const cut = (phi) => { const u = clamp01((Math.abs(Math.sin(n * phi / 2)) - 0.56) / 0.4); return u * u * (3 - 2 * u); };
+  const fade = (z) => clamp01(Math.min((z + 0.1) / 0.3, (L - 0.62 - z) / 0.5));
   const fluted = lathe([run], {
     segs: n * 16,
     mod: (r, z, phi) => [r - depth * cut(phi) * fade(z), z],
@@ -350,10 +350,10 @@ function crown(M) {
 // body: a grey-blue tint, normally blended, that is strongest where the surface turns away from the eye and
 // nothing where it faces it, so the dial is not veiled from the front. `floor` is the tint a surface keeps face on
 // (for edges that never lie over the dial).
-function glassBody(floor, gain) {
+function glassBody(floor, gain, tint = 0x76838c) {
   return new THREE.ShaderMaterial({
     name: 'glassBody',
-    uniforms: { tint: { value: new THREE.Color(0x76838c) }, floor: { value: floor }, gain: { value: gain } },
+    uniforms: { tint: { value: new THREE.Color(tint) }, floor: { value: floor }, gain: { value: gain } },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 tint; uniform float floor; uniform float gain; varying vec3 vN; varying vec3 vV;
@@ -439,10 +439,15 @@ function lens(M) {
   const pick = (keep) => all.filter((v, k) => keep(Math.floor(k / 6) % perRow));
   rim.setIndex(pick(j => j < ns));
   cap.setIndex(pick(j => j >= ns));
-  const shell = part(merge([side.clone(), rim]), M.crystal, 'date lens', opt);
+  // The wall and shoulder are a few tenths of a millimetre wide, so they return more of the studio than the
+  // crystal does: in the photographs the lens is known by its thin bright outline.
+  const edge = M.crystal.clone();
+  edge.name = 'lensEdge';
+  edge.specularIntensity = GLASS.lensEdge;
+  const shell = part(merge([side.clone(), rim]), edge, 'date lens', opt);
   const shellDome = part(cap, soft, 'date lens dome', opt);
   shellDome.renderOrder = 20;
-  const bodyWall = part(side, glassBody(0.2, 0.3), 'date lens wall body', opt);
+  const bodyWall = part(side, glassBody(0.3, 0.3, 0xa9b4bb), 'date lens wall body', opt);
   const bodyDome = part(top, glassBody(0, 0.55), 'date lens dome body', opt);
   shell.renderOrder = 20; bodyWall.renderOrder = 18; bodyDome.renderOrder = 18;
   return [shell, shellDome, bodyWall, bodyDome];
@@ -464,8 +469,9 @@ function seat(M) {
 // This watch's sapphire (M is this build's own copy of the kit's materials). The kit's glass returns 0.2 of the
 // studio at a glancing angle, which on a flat crystal lays a bright panel over the whole dial when the watch is
 // tipped. Here it returns `edge` at a glancing angle and about half the kit's face on (`face` scales the tint that
-// sets the face-on return); the underside returns `inner` of that, and the lens's dome `lens` of it.
-const GLASS = { edge: 0.07, face: 1.6, inner: 0.45, lens: 0.35 };
+// sets the face-on return); the underside returns `inner` of that, the lens's dome `lens` of it, and the lens's
+// wall and shoulder `lensEdge` outright.
+const GLASS = { edge: 0.07, face: 1.6, inner: 0.45, lens: 0.35, lensEdge: 0.3 };
 function tuneGlass(M) {
   for (const [glass, k] of [[M.crystal, 1], [M.crystalInner, GLASS.inner]]) {
     glass.specularIntensity = GLASS.edge * k;
