@@ -132,6 +132,10 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 .dial-ctl select,.dial-ctl button{font:500 15px/1 var(--font);border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);padding:0 12px;min-height:42px;cursor:pointer;margin-right:-1px}
 .dial-ctl select{flex:1 1 auto;min-width:0;width:0;background:var(--paper);text-overflow:ellipsis}
 .dial-ctl button:last-child{margin-right:0}
+/* The flat faces' list has a row of its own, so the real watches' names fit; Pin and Randomize share the row under it. */
+.dial-ctl:has(> #dialPick){flex-wrap:wrap}
+.dial-ctl #dialPick{flex-basis:100%;margin-right:0}
+.dial-ctl #dialPin,.dial-ctl #dialRandom{flex:1 1 0;margin-top:-1px}
 .dial-ctl button:hover{background:var(--paper)}
 .dial-ctl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
 /* Flat dials (watch3d.js): the way out of the 3D watches, kept quieter than the controls beside it. */
