@@ -51,6 +51,9 @@
   let base = '';          // the dial's own caption, to put back
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
+  // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
+  // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
+  let nightAsked = false;
   let quiet = false;      // opened by the page on arrival, not by the reader: see the top of this file
   let lastFace = null;    // the face of the watch last asked for, for the 3D watch button on a face with none
   const act = () => { quiet = false; };   // the reader did something: from now on the address follows the mode
@@ -89,8 +92,9 @@
   const mark = () => {
     if (quiet) return;
     const v = view.value || turnedFrom;
-    dials.address({ dial: dials.slug(), full: '1', view: v && v !== 'hero' ? v : null, cam: null, strap: strapOf() });
+    dials.address({ dial: dials.slug(), full: '1', view: v && v !== 'hero' ? v : null, cam: null, strap: strapOf(), night: nightOf() });
   };
+  function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
   function strapOf() {
     if (!handle || pending || !handle.about || !handle.about.straps) return strapAsked;
@@ -159,7 +163,7 @@
     if (handle) { handle.stop(); handle.canvas.hidden = true; }
     dials.pause(false);
     controls(false);
-    if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null });
+    if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null, night: null });
     if (!was) return;
     if (!byDial) cap.textContent = base;
     // band.js stood down while the watch had the stage; this is its cue to draw the band and its controls again. Not
@@ -209,6 +213,8 @@
       watch: want,
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
+      night: nightAsked,
+      onNight: () => { act(); if (on) mark(); },
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(new Error('The WebGL context was lost.')),
@@ -259,7 +265,7 @@
   // any. Quietly (on arrival, unasked) the face is shown as the page's own choice, not the reader's.
   function enter(face) {
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null, night: null }); return; }
     on = true; want = idOf(face); lastFace = face;
     controls(true);
     mark();
@@ -302,6 +308,8 @@
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
     camAsked = asked.get('cam');
     strapAsked = asked.get('strap');
+    const n = asked.get('night');
+    nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
     enter();
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0') && webgl2()) {
     const pin = dials.pinned();
