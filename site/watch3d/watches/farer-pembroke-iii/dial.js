@@ -7,7 +7,7 @@
 //                 userData.lume. Nothing is painted on it.
 //   'dial print'  a disc 0.025 above it in a clone of F.navyPrint: a canvas that is clear except where there is ink.
 //                 No lume, so by night the print shows black against the glow.
-//   'dial emblem' the arrow, real geometry 0.06 tall, paint without lume.
+//   'dial emblem' the arrow, real geometry 0.05 tall, paint without lume.
 //   'date ring'   the cone from (D.dialR, D.dialZ) to (D.ringR1, D.ringZ1) in a clone of F.ringPaint. Its scale is on
 //                 the same canvas as the print, drawn in plan, so a figure D.dateH tall on the canvas is D.dateH tall
 //                 seen from straight above and longer along the slope.
@@ -16,7 +16,7 @@
 // from which the relief (reliefMap) is worked out, so the raised ink and the sunk strokes can never drift from the
 // colour.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, flatRing, planarUV, merge, roundPoly, bevelPlate, lathe, rng } from '../../kit/geo.js';
+import { TAU, flatRing, planarUV, merge, roundPoly, lathe, rng } from '../../kit/geo.js';
 import { DEG, polar, onCircle, arcLetters } from '../../kit/type.js';
 import { D, ringZ, dateAngle, dateFlipped, dateRed } from './dims.js';
 import { COL } from './finish.js';
@@ -41,8 +41,9 @@ const CLOSE_R = 17.7;              // NOT IN DIMS: the closure's wall, inside D.
 const CLOSE_Z = D.dialZ - 0.25;    // NOT IN DIMS: the closure's floor, just above D.caseTop
 const GRAIN_TILE = 3.6;            // the face's grain repeats every so many mm
 
-// NOT IN DIMS: the minute track. dims.js has the blocks 0.55 wide from 12.85 to 14.1; on the render they are 0.60
-// wide, reach 0.42 in past the inner circle's centre line, and end flush with the outer circle's outer edge.
+// NOT IN DIMS: the minute track. dims.js has the blocks 0.55 wide from 12.85 to 14.1; on the render they are 0.58 to
+// 0.60 wide, reach 0.42 in past the inner circle's centre line, and end flush with the outer circle's outer edge
+// (D.blockR1 leaves them 0.09 proud of it). The lines measure 0.12 with their soft edges; 0.115 of hard ink matches.
 const TRACK = { line: 0.115, stroke: 0.115, blockW: 0.58, blockR0: D.trackR0 - mm(0.42), blockR1: D.trackR1 + 0.0575 };
 const PAINT_R0 = TRACK.blockR1 + 0.03;   // the ring's ground is painted from here out, so its foot never meets a clear pixel
 
@@ -79,8 +80,9 @@ const NUMERAL_SHAPES = [
   // 5: the bar, the upright and its foot running into the bowl
   [[4.91, -7.88], [6.38, -7.88], [6.38, -8.31], [5.285, -8.31], [5.205, -8.94], [5.48, -8.94], [5.48, -9.38], [4.715, -9.52]],
 ];
-// 5: the bowl, an arc [cx, cy, outer r, inner r, from, to] in degrees anticlockwise from 3 o'clock, run clockwise
-const NUMERAL_BOWL = [5.48, -10.0, 1.06, 0.62, 90, -144];
+// 5: the bowl, an arc [cx, cy, outer r, inner r, from, to] in degrees anticlockwise from 3 o'clock, run clockwise.
+// It starts 6 degrees inside the foot above, so the two fills overlap and leave no hairline between them.
+const NUMERAL_BOWL = [5.48, -10.0, 1.06, 0.62, 96, -144];
 
 // NOT IN DIMS: the words. The research file's sizes were read about the old centre and through too small a window.
 const FARER = {
@@ -98,12 +100,16 @@ const DEPTH = { weight: 700, cx: mm(0.01), y0: mm(-6.84), cap: mm(0.42), width: 
 const SWISS = { weight: 600, r: mm(12.79), cap: mm(0.47), words: [['SWISS', 186.2, mm(2.08)], ['MADE', 173.6, mm(2.03)]] };
 
 // NOT IN DIMS: the arrow under the triangle, 1.52 wide and tall on the render (the research file has 1.1 by 1.25).
-const EMBLEM = { apexY: mm(8.08), footY: mm(6.56), notchY: mm(6.93), half: mm(0.76), rise: 0.06, bevel: 0.07, colour: '#e3d2b7' };
+// It is paint laid thick: a touch darker and yellower than the face and smoother, so its shoulders take the light.
+const EMBLEM = { apexY: mm(8.08), footY: mm(6.56), notchY: mm(6.93), half: mm(0.76), rise: 0.05, bevel: 0.08, colour: '#e2d0b3', roughness: 0.5 };
 
 // NOT IN DIMS: the date scale. Its figures are an extended monoline face, wider than tall (0.98 by 0.92 on the render,
-// the 1 0.38 wide, 0.17 between figures, strokes 0.135), which no weight of Jost comes near: they are stroked here.
-// `wide` and `one` are ink widths as shares of the height D.dateH.
-const DATE = { wide: 1.065, one: 0.41, gap: 0.185, stroke: 0.13, tickW: 0.1 };
+// the 1 0.38 wide, 0.17 between figures, strokes 0.135), which no weight of Jost comes near: they are stroked here,
+// a little heavier than measured (0.15) so that they keep their colour at the size of the Front view.
+// `wide` and `one` are ink widths as shares of the height D.dateH. The sunk strokes between the dates run from
+// 14.93 to 16.22 on the render, ending level with the figures' heads and 0.3 nearer the centre than their feet;
+// dims.js has them shorter (D.dateTickR0 14.95 to D.dateTickR1 16.0).
+const DATE = { wide: 1.065, one: 0.41, gap: 0.185, stroke: 0.15, tickW: 0.11, tickR0: mm(14.93), tickR1: mm(16.22) };
 
 // How far the ring's shading normals lean in from upright. The true slope is atan(1.8 / 2.92), 31.6 degrees.
 const RING_LEAN = Math.atan2(D.ringZ1 - D.dialZ, D.ringR1 - D.dialR) / DEG;
@@ -113,7 +119,7 @@ const RING_LEAN = Math.atan2(D.ringZ1 - D.dialZ, D.ringR1 - D.dialR) / DEG;
 // The surface run is read by reliefMap: green is ink on the face, red is the ring's height.
 
 const COLOUR = {
-  face: null, navy: COL.navy, blue: UNIVERSAL.colour, ring: COL.ivoryRing, tick: '#cdbda8', foot: 'rgba(96, 80, 62, 0.22)',
+  face: null, navy: COL.navy, blue: UNIVERSAL.colour, ring: COL.ivoryRing, tick: '#c6b59e', foot: 'rgba(96, 80, 62, 0.22)',
   dateBlue: COL.dateBlue, dateRed: COL.dateRed,
 };
 const SURFACE = {
@@ -362,7 +368,7 @@ function paintDial(x, pal) {
   x.strokeStyle = pal.tick; x.lineWidth = DATE.tickW; x.lineCap = 'round';
   for (let n = 1; n <= 31; n++) {
     const deg = dateAngle(n) + 180 / 31;
-    const a = polar(D.dateTickR0 + DATE.tickW / 2, deg), b = polar(D.dateTickR1 - DATE.tickW / 2, deg);
+    const a = polar(DATE.tickR0 + DATE.tickW / 2, deg), b = polar(DATE.tickR1 - DATE.tickW / 2, deg);
     x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
   }
   for (let n = 1; n <= 31; n++) {
@@ -530,11 +536,43 @@ function ringGeo() {
   return planarUV(g, HALF);
 }
 
-/** The arrow: apex up, a V cut into its foot. */
+/**
+ * The arrow: apex up, a V cut into its foot. Its outline is not convex, so the kit's bevelPlate (which fans its top
+ * from one corner) would fill the V: the top is cut into triangles by ear clipping here, and the shoulder runs from
+ * the outline at the face up to the same outline drawn in by `bevel`.
+ */
 function emblemGeo() {
-  const e = EMBLEM;
-  const outline = roundPoly([[0, e.apexY], [-e.half, e.footY], [0, e.notchY], [e.half, e.footY]], 0.03, 3);
-  return bevelPlate(outline, D.dialZ - 0.01, D.dialZ + e.rise, e.bevel, { drop: e.rise - 0.012 });
+  const e = EMBLEM, z0 = D.dialZ - 0.004, z1 = D.dialZ + e.rise;
+  const P = [[0, e.apexY], [-e.half, e.footY], [0, e.notchY], [e.half, e.footY]];   // anticlockwise from above
+  const n = P.length;
+  // each edge moved in by the bevel, and the corners where neighbours then meet
+  const lines = P.map((a, i) => {
+    const b = P[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l;
+    return { x: a[0] - dy * e.bevel, y: a[1] + dx * e.bevel, dx, dy };
+  });
+  const Q = P.map((_, i) => {
+    const a = lines[(i + n - 1) % n], b = lines[i];
+    const t = ((b.x - a.x) * b.dy - (b.y - a.y) * b.dx) / (a.dx * b.dy - a.dy * b.dx);
+    return [a.x + a.dx * t, a.y + a.dy * t];
+  });
+  const pos = [];
+  const tri = (a, b, c) => {
+    // wound so that the face looks up
+    const up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
+    for (const v of up ? [a, b, c] : [a, c, b]) pos.push(v[0], v[1], v[2]);
+  };
+  const low = P.map(v => [v[0], v[1], z0]), high = Q.map(v => [v[0], v[1], z1]);
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(Q.map(v => new THREE.Vector2(v[0], v[1])), [])) tri(high[a], high[b], high[c]);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    tri(low[i], low[j], high[j]);
+    tri(low[i], high[j], high[i]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();     // not indexed: every face keeps its own normal, so the shoulders stay crisp
+  return g;
 }
 
 const triangles = (object) => {
@@ -600,6 +638,9 @@ export async function buildDial({ M, F, renderer, report }) {
   printMat.map = map;
   printMat.transparent = true;
   printMat.depthWrite = false;
+  printMat.polygonOffset = true;          // so the layer never fights the face 0.025 under it, however far the camera
+  printMat.polygonOffsetFactor = -1;
+  printMat.polygonOffsetUnits = -2;
   printMat.normalMap = relief;
   printMat.normalScale = new THREE.Vector2(1, 1);
   const print = new THREE.Mesh(planarUV(flatRing(0, PRINT_R, D.dialZ + PRINT_LIFT, { segs: SEGS }), HALF), printMat);
@@ -612,6 +653,7 @@ export async function buildDial({ M, F, renderer, report }) {
   emblemMat.name = 'pembroke dial emblem';
   emblemMat.userData = {};
   emblemMat.color.set(EMBLEM.colour);
+  emblemMat.roughness = EMBLEM.roughness;
   const emblem = new THREE.Mesh(emblemGeo(), emblemMat);
   emblem.name = 'dial emblem';
   emblem.receiveShadow = true;
