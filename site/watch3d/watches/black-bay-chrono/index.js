@@ -36,6 +36,9 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
+  // Night (kit/stage.js, Lume): Tudor's Swiss Super-LumiNova glows green, in the applied markers and the hour and
+  // minute hands; the chronograph hands carry none (NOTES.md, Lume). dial.js and hands.js clone M.lume for these.
+  M.lume.userData.lume = { color: '#9dff5a', strength: 0.8 };
 
   // For looking at a part by itself (the case back without the bracelet in the way): ?parts=case,back builds only those.
   const asked = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('parts');

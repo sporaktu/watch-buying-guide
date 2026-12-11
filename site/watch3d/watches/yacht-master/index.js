@@ -41,6 +41,9 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
+  // Night (kit/stage.js, Lume): Chromalight, Rolex's blue, in the markers and the hour, minute and seconds hands'
+  // lume (NOTES.md, Lume). dial.js and hands.js clone M.lume for these, and the clones keep the tag.
+  M.lume.userData.lume = { color: '#3a8cff', strength: 1 };
 
   const only = partsAsked();
   if (only) report.warnings.push(`only these parts were asked for: ${only.join(', ')}`);

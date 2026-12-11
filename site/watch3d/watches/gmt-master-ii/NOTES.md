@@ -137,3 +137,16 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - Live clock: the hands showed the machine's time (15:38) and the seconds hand moved.
 - Not done: a screenshot in Orca's own browser (its page would not draw a frame) and a recording in Chrome (the
   extension was not connected). The drag proof is a recording of real mouse events in headless Chromium.
+
+## Night view: the lume (2026-12-11)
+
+Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. Rolex's Chromalight: white by day
+(the model's `0xd4d6d2`), a long-lasting blue glow in the dark (about 460 nm).
+
+- Glowing: `marker lume` (the dots, batons and the triangle at 12), `hour hand lume`, `minute hand lume`,
+  `seconds hand lume` (the lollipop) and `24-hour hand lume` (the arrow's triangle).
+- Not glowing: the bezel. The GMT-Master II's bezel triangle has no lume (unlike a Submariner's pip).
+- Sources: https://assets.rolex.com/api/brochure/en/gmt-master-ii/m126710blnr-0002.pdf (Chromalight, "long-lasting
+  blue glow") ; https://www.bobswatches.com/rolex-blog/rolex-news/rolex-126710-gmt-master-ii-ultimate-buying-guide.html ;
+  https://www.rolexforums.com/showthread.php?t=650774 (no lume pip on the GMT bezel) ;
+  https://www.betteridge.com/Rolex/GMT+Master-II-M126710BLRO+0001/p/17303780

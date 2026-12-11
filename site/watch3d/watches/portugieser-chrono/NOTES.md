@@ -385,3 +385,12 @@ Headless Chromium on the graphics card (RTX 5090 renderer string, not software d
   picking the Portugieser again shows it on the blue strap.
 - The strap solver's own checks: lap room 0.01 mm (blue) and 0.048 (brown), fold room 0.10; the clasp's: cover gap
   0.12 mm over the leather, blade room 0.125, post room 0.10, slot to hole 0.85, stack 5.5 mm.
+
+## Night view: no lume (2026-12-11)
+
+The Portugieser Chronograph IW371605 has no lume on its hands or markers, so nothing here is tagged with
+`userData.lume`: at night the watch goes dark with the room and only the moonlight's edge on the case shows. The
+movement behind the sapphire back goes dark too (its ruby's glow and the dusk over the plates are turned down).
+
+- Sources: https://dmarge.com/iwc-portugieser-chronograph ("no lume applied to the hands or markers") ;
+  https://shop.sandiegojewelrybuyers.com/pages/watches/iwc-portugieser-chronograph-iw371605 ("Lume: None")
