@@ -28,9 +28,9 @@ const FL = {
   seam: -44.25,                        // clock angle where the first strip starts: midway between two marks
   w: 4096, h: 256,                     // each strip's canvas
   mark0: 17.35,                        // every mark starts here...
-  quarter1: 17.93, quarterW: 0.1,       // ...the quarter-second marks end here
-  second1: 18.45, secondW: 0.11,       // the whole seconds here
-  blockW: 0.22,                        // each fifth second is a block as short as a quarter mark
+  quarter1: 17.93, quarterW: 0.15,      // ...the quarter-second marks end here
+  second1: 18.45, secondW: 0.16,       // the whole seconds here
+  blockW: 0.27,                        // each fifth second is a block as short as a quarter mark
   figureR: 18.5, figureH: 0.62,        // the figures' centre and their height as seen from the front
   figureSqueeze: 0.8,                  // they are narrower than Jost's
   lean: 12,                            // how far the shading normals lean in from upright (see flangeGeo)
