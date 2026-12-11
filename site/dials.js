@@ -659,9 +659,16 @@
   // pause(true) stops the dial drawing while something else covers it (its own loop, the 15-second step and the redraws
   // the lamp asks for); pause(false) draws it and starts again, as coming back into view does. address(changes) sets
   // (or, with null, removes) parameters of the page address, as this file does for dial, without adding to the history.
+  // arrive(name) shows a face as the page's own first choice: not remembered for the visit and not written to the
+  // address, so the next load chooses afresh. slug() is the showing face's name as the address writes it; pinned() the
+  // name of the face pinned for every visit, or null; asked() whether the address named a face (?dial=).
   window.WBMDials = {
     choose(name) { const i = D.findIndex(d => d.n === name); if (i < 0) return false; choose(i); return true; },
+    arrive(name) { const i = D.findIndex(d => d.n === name); if (i < 0) return false; if (i !== idx) show(i, true); return true; },
     current() { return D[idx].n; },
+    slug() { return slug(D[idx].n); },
+    pinned() { return pinned === null ? null : D[pinned].n; },
+    asked() { return named !== null; },
     pause(on) { on = !!on; if (on === paused) return; paused = on; if (raf && on) { cancelAnimationFrame(raf); raf = 0; } wake(); },
     address
   };

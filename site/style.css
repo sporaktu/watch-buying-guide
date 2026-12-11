@@ -134,6 +134,9 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 .dial-ctl button:last-child{margin-right:0}
 .dial-ctl button:hover{background:var(--paper)}
 .dial-ctl button[aria-pressed="true"]{background:var(--ink);color:var(--ground)}
+/* Flat dials (watch3d.js): the way out of the 3D watches, kept quieter than the controls beside it. */
+.dial-ctl .dial-alt{border-color:transparent;background:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px;margin-left:4px;padding:0 4px}
+.dial-ctl .dial-alt:hover{background:transparent;color:var(--ink)}
 .dial-name{margin-top:8px;font-size:15px;line-height:1.35;color:var(--muted)}
 .jump{display:flex;flex-wrap:wrap;background:var(--ink)}
 .jump a{color:var(--ground);text-decoration:none;padding:14px 22px;font-size:16px;font-weight:500}
