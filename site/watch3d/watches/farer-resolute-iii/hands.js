@@ -12,9 +12,9 @@ const BEAT = 8;            // 28,800 beats an hour: eight steps of the seconds h
 
 // LOCAL lengths, measured on the front picture from the hands' own pivot, which is at (1024.4, 1007.0) px there and
 // not at the case centre (1022, 1022) the figures in dims.js were read from (see the final report).
-const HOUR_LEN = 9.5;      // dims.js D.hourLen is 9.8
-const HAND_TAIL = 2.55;    // dims.js D.handTail is 2.2
-const SECONDS_LEN = 15.45; // dims.js D.secondsLen is 14.8: in the picture the A's point reaches the track's dashes
+const HOUR_LEN = D.hourLen;       // 9.5, measured from the hands' own pivot in the picture
+const HAND_TAIL = D.handTail;     // 2.55
+const SECONDS_LEN = D.secondsLen; // 15.45: in the picture the A's point just reaches the track's dashes
 
 // Heights. Tops come from dims.js (D.hourZ, D.minuteZ, D.secondsZ, D.capZ).
 const THICK = 0.2;         // hour and minute blades, top face to underside (dims.js: "0.2 thick")
@@ -225,7 +225,7 @@ export async function buildHands({ F, frozen = false, report }) {
   const reach = [
     ['hour', HOUR_LEN, D.numeralR - D.numeralH / 2, 'the numerals\' inner edge'],
     ['minute', D.minuteLen, D.trackR1, 'the minute track\'s outer edge'],
-    ['seconds', SECONDS_LEN, D.trackR0, 'the minute track\'s inner edge'],
+    ['seconds', SECONDS_LEN, D.trackR0 + 0.2, 'just inside the minute track\'s inner edge'],
   ];
   for (const [what, len, most, where] of reach) if (len > most + EPS) warn(`the ${what} hand is ${mm(len)} long, past ${where} at ${mm(most)}`);
 

@@ -67,10 +67,10 @@ export const D = {
   dialZ: 6.8,           // the dial's flat gloss face
   dialR: 16.95,         // its edge, under the foot of the rehaut (case.js: an upright pale ring at glassInnerR
                         // from dialZ to seatZ)
-  trackR0: 15.55,       // minute track: round-ended dashes from here...
-  trackR1: 16.15,       // ...to here, 0.2 wide; bullet pips at the hours 15.4 to 16.2, 0.55 wide, point inward
+  trackR0: 15.35,       // minute track: round-ended dashes from here (measured about the dial's own centre in the photo)...
+  trackR1: 16.1,        // ...to here, 0.2 wide; bullet pips at the hours 15.2 to 16.13, 0.55 wide, point inward
   // --- applied numerals (numerals.js) ---
-  numeralR: 13.2,       // centre of each numeral's box is on this radius; all stand upright
+  numeralR: 12.6,       // centre of each numeral's box is on this radius; all stand upright
   numeralH: 3.4,        // cap height
   numeralTop: 7.25,     // top (black) face, 0.45 over the dial: a lume block with a black printed cap
   // --- hands (hands.js): heights of each hand's top face ---
@@ -78,11 +78,11 @@ export const D = {
   minuteZ: 7.65,        // its underside 7.45 clears the numerals' tops by 0.2
   secondsZ: 7.95,
   capZ: 8.2,            // top of the orange centre hub
-  hourLen: 9.8,
-  minuteLen: 15.9,      // reaches the minute track
-  secondsLen: 14.8,     // to the point of the "A" at its tip
+  hourLen: 9.5,
+  minuteLen: 15.65,     // reaches 0.3 into the minute track
+  secondsLen: 15.45,    // to the point of the "A" at its tip, which just touches the dashes' inner ends
   secondsTail: 2.9,
-  handTail: 2.2,        // hour and minute hands' short square tails
+  handTail: 2.55,       // hour and minute hands' short square tails
 };
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -177,7 +177,7 @@ export function checkDims() {
   for (let i = 1; i < z.length; i++) need(z[i] - z[i - 1] >= 0.2, 'two hands are closer than 0.2 mm');
   need(glassInner(0) - D.capZ >= 0.3, 'under 0.3 mm between the hands and the crystal');
   need(glassInner(D.minuteLen) - D.minuteZ >= 0.3, 'the minute hand\'s tip is under 0.3 mm from the crystal');
-  need(D.minuteLen <= D.trackR1 && D.secondsLen < D.trackR0, 'a hand is longer than the dial');
+  need(D.minuteLen <= D.trackR1 && D.secondsLen <= D.trackR0 + 0.2, 'a hand is longer than the dial');
   need(D.crownZ + D.crownR < D.caseTop && D.crownZ - D.crownR > 0, 'the crown is taller than the mid-case');
   need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= 1.8, 'the lug tip is thinner than 1.8 mm');
   need(lugTop(D.barY) - D.barZ >= D.barR + 0.4 && D.barZ - lugUnder(D.barY) >= D.barR + 0.1, 'the spring bar is not inside the lug');

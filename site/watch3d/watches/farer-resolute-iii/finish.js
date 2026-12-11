@@ -17,7 +17,7 @@ export const COL = {
   ink: 0x0f1317,          // black print on the dial, and the black tops of the numerals: matt
   black: 0x0a0e13,        // the hour and minute hands: gloss black, a breath of blue in it
   lumeDay: 0xd4e7ee,      // the hands' lume by day: a very pale ice blue
-  lumeBlock: 0xa6d3df,    // the numerals' Lumicast blocks by day, seen as their walls: ice blue, deeper than the hands'
+  lumeBlock: 0xbdd9de,    // the numerals' Lumicast blocks by day, seen as their walls: ice blue, deeper than the hands'
   orange: 0xea4a00,       // the seconds hand: burnt orange (deeper than the photo's #ff5a0a: the studio's white washes it)
   bronze: 0xb48c6b,       // the crown's cap: solid bronze, pink-brown
   copper: 0xb9795a,       // the lettering on the rotor: a copper-coloured print
@@ -66,7 +66,7 @@ export function makeFinish(M) {
     color: COL.white, metalness: 0, roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.035, envMapIntensity: 0.9,
   });
   // Matt black: the dial's print where it is built rather than painted, and the black tops printed on the numerals.
-  F.ink = new THREE.MeshStandardMaterial({ color: COL.ink, metalness: 0, roughness: 0.62 });
+  F.ink = new THREE.MeshPhysicalMaterial({ color: COL.ink, metalness: 0, roughness: 0.7, specularIntensity: 0.35 });
   // The hour and minute hands: gloss black lacquer over metal.
   F.black = new THREE.MeshPhysicalMaterial({
     color: COL.black, metalness: 0, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.08,
