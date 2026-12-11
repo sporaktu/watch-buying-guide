@@ -25,6 +25,7 @@
     'Two-tone GMT': { id: 'gmt-master-ii', name: 'Rolex GMT-Master II' },
     'Expedition 3-6-9': { id: 'explorer', name: 'Rolex Explorer' },
     'Turquoise chronograph': { id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue' },
+    'Silver Portugieser': { id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph' },
   };
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const FACES = Object.keys(WATCHES);
