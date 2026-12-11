@@ -305,7 +305,8 @@ function body(M, report, notes) {
     part(merge([right.flank, left.flank, right.top, left.top]), M.polished, 'case flanks and tops'),
     part(merge([right.under, left.under, mid.floor]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.satin, 'lug inner faces'),
-    part(mid.wall, M.brushed, 'case wall between the lugs'),
+    // Polished like the rest: a band of it shows between the bezel and the end link, from above.
+    part(mid.wall, M.polished, 'case wall between the lugs'),
   ];
 }
 
