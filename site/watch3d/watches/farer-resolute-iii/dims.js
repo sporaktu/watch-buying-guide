@@ -48,14 +48,15 @@ export const D = {
   crownCapR: 2.25,      // the bronze cap carrying the raised Farer "A"
   crownTeeth: 40,       // fine coin-edge knurling
   // --- case back (back.js) and movement (movement.js): everything below z = 0 ---
-  backR: 17.4,          // the round back plate's edge, at z = 0...
+  backR: 17.4,          // the mid-case's underside is closed in to here (the case's own bore); the plate covers it
+  backPlateR: 18.45,    // the round back plate's edge at z = 0, measured on both back pictures (no step at 17.4)...
   backRimZ: -0.55,      // ...a polished bevel down to here at backR - 0.6, then a shallow cone down to
   backZ: -1.6,          // the flat ring round the window: the lowest point of the head
   backFlatR: 14.4,      // the cone ends and that flat ring begins here
   backGlassR: 13.0,     // sapphire window, its outer face 0.12 above (inside) the ring's face, at -1.48...
   backGlassThick: 0.5,  // ...and its inner face at -0.98
-  backTextR: 15.55,     // mid-line of the engraved ring of words, on the cone
-  backTextCap: 1.1,
+  backTextR: 15.8,      // mid-line of the engraved ring of words, on the cone
+  backTextCap: 0.95,
   backScrewR: 18.9,     // four slotted screws in ears of the plate that reach under the lug roots...
   backScrewDeg: 38,     // ...this far either side of the 12-6 axis
   backScrewHeadR: 1.0,
@@ -184,7 +185,7 @@ export function checkDims() {
   need(lugOuterX(D.barY) - D.lugGap / 2 >= 1.8, 'the lug is too narrow at the spring bar');
   need(Math.abs(lugOuterX(9.5) - Math.sqrt(D.caseR ** 2 - 9.5 ** 2)) < 0.02, 'the lug\'s flank does not start on the case\'s circle');
   need(D.backGlassR < D.backFlatR && D.backFlatR < D.backTextR - D.backTextCap / 2 - 0.3 && D.backTextR + D.backTextCap / 2 + 0.3 < D.backR - 0.6, 'the case back rings are out of order');
-  need(D.backR < D.caseFootR, 'the back plate is wider than the mid-case\'s foot');
+  need(D.backR < D.backPlateR && D.backPlateR < D.caseFootR, 'the back plate is wider than the mid-case\'s foot');
   need(D.backZ < D.backRimZ && D.backRimZ < 0, 'the case back steps are out of order');
   need(D.movementR < D.backGlassR && D.rotorZ < D.movementZ && D.movementZ < 0, 'the movement is out of place');
   need(D.rotorZ - (D.backZ + 0.12 + D.backGlassThick) >= 0.2, 'the rotor is under 0.2 mm from the back glass');
