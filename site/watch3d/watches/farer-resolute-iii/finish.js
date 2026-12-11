@@ -18,7 +18,7 @@ export const COL = {
   black: 0x0a0e13,        // the hour and minute hands: gloss black, a breath of blue in it
   lumeDay: 0xd4e7ee,      // the hands' lume by day: a very pale ice blue
   lumeBlock: 0xa6d3df,    // the numerals' Lumicast blocks by day, seen as their walls: ice blue, deeper than the hands'
-  orange: 0xf2651a,       // the seconds hand: burnt orange
+  orange: 0xea4a00,       // the seconds hand: burnt orange (deeper than the photo's #ff5a0a: the studio's white washes it)
   bronze: 0xb48c6b,       // the crown's cap: solid bronze, pink-brown
   copper: 0xb9795a,       // the lettering on the rotor: a copper-coloured print
   // The glow, for the night view (Super-LumiNova Grade X2, ice blue): blue-cyan in Farer's own lume picture.
@@ -69,7 +69,7 @@ export function makeFinish(M) {
   F.ink = new THREE.MeshStandardMaterial({ color: COL.ink, metalness: 0, roughness: 0.62 });
   // The hour and minute hands: gloss black lacquer over metal.
   F.black = new THREE.MeshPhysicalMaterial({
-    color: COL.black, metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06,
+    color: COL.black, metalness: 0, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.08,
   });
   // The hands' lume: a matt pale fill.
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lumeDay, metalness: 0, roughness: 0.7 });
@@ -78,7 +78,7 @@ export function makeFinish(M) {
   F.lumeBlock = new THREE.MeshPhysicalMaterial({ color: COL.lumeBlock, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.lumeBlock.userData.lume = { color: COL.glowBlocks, strength: 0.85 };
   // The seconds hand: orange lacquer, semi-gloss.
-  F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.2 });
+  F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.3 });
   // Bronze: the crown cap's field is fine satin, the raised A on it polished.
   F.bronze = new THREE.MeshPhysicalMaterial({ color: COL.bronze, metalness: 1, roughness: 0.4 });
   F.bronzeBright = new THREE.MeshPhysicalMaterial({ color: COL.bronze, metalness: 1, roughness: 0.14 });
