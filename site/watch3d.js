@@ -18,13 +18,19 @@
 // would; it is a few hundred bytes. It is removed when the stage is thrown away after a failure.
 (() => {
   'use strict';
-  // Face name (as dials.js has it) to watch id (its folder under site/watch3d/watches/).
-  const WATCHES = { 'Slide-rule chronograph': 'navitimer', 'Two-tone GMT': 'gmt-master-ii', 'Expedition 3-6-9': 'explorer', 'Turquoise chronograph': 'black-bay-chrono' };
+  // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/, and name, the real watch's,
+  // as the watch list shows it.
+  const WATCHES = {
+    'Slide-rule chronograph': { id: 'navitimer', name: 'Breitling Navitimer' },
+    'Two-tone GMT': { id: 'gmt-master-ii', name: 'Rolex GMT-Master II' },
+    'Expedition 3-6-9': { id: 'explorer', name: 'Rolex Explorer' },
+    'Turquoise chronograph': { id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue' },
+  };
+  const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const FACES = Object.keys(WATCHES);
   const anyFace = () => FACES[Math.floor(Math.random() * FACES.length)];
   const FAILED = 'The 3D watch could not be shown on this device.';
   const $ = id => document.getElementById(id);
-  const here = (document.currentScript && document.currentScript.src) || location.href;   // this file's address
   const stage = $('dialStage'), btn = $('dialFull'), view = $('dialView'), band = $('dialBand'), wrist = $('dialWrist');
   const cap = $('dialName'), wait = $('dialWait'), sayEl = $('dialSay'), dials = window.WBMDials;
   const picker = $('dialWatch'), flat = $('dialFlat'), flatCtl = [$('dialPick'), $('dialPin'), $('dialRandom')];
@@ -213,24 +219,14 @@
   function enter(face) {
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
     if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet) dials.address({ full: null, view: null, cam: null }); return; }
-    on = true; want = WATCHES[face]; lastFace = face;
+    on = true; want = idOf(face); lastFace = face;
     controls(true);
     mark();
     open();
   }
 
-  // The watch list names each watch as its own about.name has it (watches/<id>/index.js), so a new watch brings its
-  // name with it. Only that file's text is read, not imported: importing it would load the whole watch's code. Until
-  // it comes, and if it never does, the list shows the face's name.
   picker.innerHTML = '';
-  for (const face of FACES) {
-    const o = document.createElement('option'); o.value = face; o.textContent = face; picker.append(o);
-    fetch(new URL('watch3d/watches/' + WATCHES[face] + '/index.js', here)).then(r => r.ok ? r.text() : '').then(text => {
-      const about = text.split('export const about')[1] || '';
-      const m = about.slice(0, about.indexOf('};')).match(/\bname:\s*(['"])(.+?)\1/);
-      if (m) o.textContent = m[2].replace(/\\(.)/g, '$1');
-    }).catch(() => {});
-  }
+  for (const face of FACES) { const o = document.createElement('option'); o.value = face; o.textContent = WATCHES[face].name; picker.append(o); }
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit, so the address names it.
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); btn.focus(); });
@@ -238,7 +234,7 @@
   view.addEventListener('change', () => { if (!view.value) return; act(); unturn(); if (handle) handle.setView(view.value); if (on) mark(); });
   document.addEventListener('wbm-dial', () => {
     if (!on) return;
-    const id = WATCHES[dials.current()];
+    const id = idOf(dials.current());
     if (id) { lastFace = dials.current(); picker.value = lastFace; }
     if (!id) leave(true);   // a face with no 3D watch ends the mode, even while one is building
     else if (id !== want) { want = id; open(); }   // a face with another watch: show that one
