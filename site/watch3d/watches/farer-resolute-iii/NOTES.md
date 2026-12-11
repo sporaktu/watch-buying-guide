@@ -1,7 +1,7 @@
 # Farer Resolute III: notes on the 3D model
 
 The Fable 5.2 build of this watch, on branch `sporaktu/farer-fable`, cut from `e408471` and merged up to main's
-`7100452` (the night view). Built on 2026-12-11, started 00:35 EST. Research and every source:
+`8406236` (the night view and the Farer Pembroke III). Built on 2026-12-11, started 00:35 EST. Research and every source:
 `research/watch3d/farer-resolute-iii.md`.
 
 ## The watch
@@ -25,12 +25,13 @@ The Fable 5.2 build of this watch, on branch `sporaktu/farer-fable`, cut from `e
   the bronze, the leathers) and `index.js` (assembly and behaviour) first, and committed them.
 - Eight agents on the same model then built one part file each, at the same time, from those files: `case.js`,
   `dial.js`, `numerals.js`, `hands.js`, `back.js`, `movement.js`, `strap.js`, `buckle.js`. I looked at their
-  pictures, corrected the shared sizes where their measurements were better than mine, sent the movement and the
-  strap back once each, assembled the watch and fixed what the assembled pictures showed.
+  pictures, corrected the shared sizes where their measurements were better than mine, sent the movement back
+  once and the strap twice, assembled the watch and fixed what the assembled pictures showed.
 - Cheaper agents did the web lookups, the picture downloads and the picture runs.
 - Nothing in `site/watch3d/kit/` was changed. Outside this folder and the research file the branch adds one line to
   `site/watches.js` (this watch under the flat face "Stacked lume numerals", which was already drawn "after the
-  Farer Resolute"), its flat-dial still in `site/watch3d/stills/`, and a release note.
+  Farer Resolute"), its flat-dial still in `site/watch3d/stills/` (the still and one entry in `data.js`; the other watches' stills
+  are untouched), a release note, and the count of 3D watches in `README.md`.
 
 ## What is modelled
 
@@ -141,3 +142,60 @@ Farer states 39, 45, 43 (bar to bar), 20 and the thickness. Everything else is m
 Farer's product, collection and strap pages; PynionTime, Monochrome, Fratello, Oracle of Time and Worn & Wound for
 the launch, the thickness and the press pictures; The Naked Watchmaker for the G100. Addresses and what each gave
 are in the research file.
+
+## Shortfalls
+
+- **Heights.** Only the total is Farer's; a caliper or a flat side picture would move the split between mid-case,
+  bezel and crystal by a few tenths.
+- **Brushed steel** on the lug tops and the underside renders very bright in the kit's studio. The kit's material
+  and lamps are left as they are, so it is as the other watches' brushed steel is.
+- **Crystal:** from very low angles the dome lays a pale veil over the dial. The bezel, the crystal's wall and its
+  seat read as several fine rings where Farer's picture shows one pale band.
+- **Case:** the lugs' inner edges are not rounded; the crown's A is the cap's own tone, where Farer's is brighter.
+- **Dial:** the lacquer renders 247/249/250 under the crystal against the picture's 244/251/254: a breath warmer.
+  The dial passes the rehaut by only 0.05 mm.
+- **Numerals:** the 2 is placed from its foot, because the minute hand covers it in Farer's picture. The pale rim is
+  about a pixel and a half wide in the standard front view, and widens to 0.29 mm in sharp inside corners.
+- **Hands:** the hub's hole is matt black; the picture's is a dark red-brown pin end. At the frozen 10:08:30 the
+  seconds hand's A lies over the 6.
+- **Back:** the page font is narrower than Farer's, so the engraving is tracked wider to fill the same arcs;
+  "316L ST/STL" is faint in the small back view; the dark ring between movement and window is about 0.4 mm, thinner
+  in the photograph.
+- **Movement:** the half under the rotor is built from the G100, not from a picture of Farer's G101, and is good to
+  about half a millimetre. The G100's oblong slot is left out (Farer's picture shows unbroken plate there), and so
+  is the small maker's mark by the balance.
+- **Buckle:** its side profile is the least certain figure. The far bar's inner wall clips near white seen from the
+  pivot side, the A reads dark straight on from below, and the tang arches about 0.5 mm above the crest.
+- **Granolo:** in shade it is 10 to 20% lighter than Farer's picture; lit and mid tones hold within 10%. The cells
+  are irregular pebbles, where Farer's grain is a little more regular, and at front distance the valleys are
+  fainter than Farer's.
+- **Suede:** reads as a smooth matt leather with faint mottling and a fine fibre; Farer's renders are far shaggier.
+  The fibre's relief is 0.012 mm, because more read as crinkle.
+- **Lining stamps:** FARER / UNIVERSAL on the short piece and LEATHER on the long one, as the photographs show;
+  Farer's own render of the blue watch shows the reverse.
+- **Not built:** the Milanese bracelet, the rubber straps, the other eleven leather colours, the Subway Edition.
+- The strap's fibre tile (a 1 MB array, not a texture) is kept for the page's life, not freed with a strap.
+
+## Checks and counts
+
+Run on 2026-12-11 on the graphics card (ANGLE, NVIDIA GeForce RTX 5090), clock frozen at 10:08:30.
+
+- **Six views:** `tools/watch3d-shots.sh http://127.0.0.1:8860/site/ stacked-lume-numerals <dir>` exits 0 with no
+  console line, page error or failed request, for each of the four straps.
+- **Counts:** 478,489 triangles and 137 draw calls on the petrol or black strap, 477,449 on either suede; 95
+  geometries, 20 textures, 0 warnings. (The GMT draws 823,217 triangles in 285 calls.)
+- **Own checks that can fail** (each pushes to `report.warnings`, which fails the run): the sizes Farer states and
+  the seams between parts (`dims.js`), the strap's loop (`band.js`), the hands' air and their room under the
+  crystal, numerals reaching the track or the hour hand, the movement's room under the rotor and the glass, the
+  strap against the case and its holes in the leather, the buckle against the strap. A part that fails to load is a
+  warning too.
+- **Other watches unchanged:** nothing in `site/watch3d/kit/`, another watch's folder, `site/watch3d.js`,
+  `site/watch3d/flat.js` or `tools/` differs from main. The GMT's six views still exit 0 with its usual counts, and
+  so do the Pembroke's.
+- **Flat dials:** the still was baked with `tools/flat-stills.mjs` (3 hands, rates 43200 s, 3600 s, 60 s); the flat
+  view shows this watch's own dial and hands under "Farer Resolute III".
+- **Night:** with `&night=1` the numerals glow as outlines and the two strips glow; nothing else does.
+- **Live:** the hands run on the reader's clock; a press on the back turns the rotor and uncovers the balance.
+- **Size:** 5,149 lines in twelve files; `strap.js` is the largest at 1,291. One strap paints in 1.1 to 1.6 s.
+- **Time:** about three hours and twenty minutes, 00:35 to 03:55 EST.
+
