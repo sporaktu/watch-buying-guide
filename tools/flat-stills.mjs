@@ -53,7 +53,7 @@ run(async () => {
   mkdirSync(OUT, { recursive: true });
   const data = {};
   await withPage({ width: 1200, height: 900, scale: 1 }, async (page) => {
-    await page.goto(new URL('?dial=green-square&gl=0', base).href);
+    await page.goto(new URL('?gl=0', base).href);
     const ids = await page.evaluate(`new Promise(r => { const t = setInterval(() => { if (window.WBMWatchIds) { clearInterval(t); r(window.WBMWatchIds); } }, 50); })`);
     for (const [face, id] of Object.entries(ids)) {
       const got = await page.evaluate(`(async () => {
