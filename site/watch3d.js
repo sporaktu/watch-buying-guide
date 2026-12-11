@@ -32,6 +32,8 @@
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
   const FACES = Object.keys(WATCHES);
+  // For dials.js, which shows these faces' flat dials from the watches' own models (watch3d/flat.js).
+  window.WBMWatchIds = Object.fromEntries(FACES.map(f => [f, WATCHES[f].id]));
   const anyFace = () => FACES[Math.floor(Math.random() * FACES.length)];
   const FAILED = 'The 3D watch could not be shown on this device.';
   const $ = id => document.getElementById(id);
