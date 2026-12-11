@@ -1,6 +1,8 @@
-// The brown alligator strap: its two leather pieces, the two keepers and the spring bars at the lugs. Where the strap
-// runs, how wide and thick it is, and where the buckle, holes and keepers sit are band.js's (solveStrap); the pin
-// buckle itself is buckle.js's, built from the same numbers.
+// The alligator strap: its two leather pieces, the two keepers and the spring bars at the lugs. Where the strap runs,
+// how wide and thick it is, and where the buckle, holes and keepers sit are band.js's (solveStrap); the pin buckle
+// itself is buckle.js's and the folding clasp clasp.js's, built from the same numbers. Two looks (LOOKS): the brown
+// strap for the pin buckle, with a slot in its short piece for the tang, and the blue one for the folding clasp,
+// whose short piece has none.
 //
 // A piece is described by "pairs": stations along its length, each with a point on its outer face (T) and the point
 // under it on its wrist side (B), both at the height of the flat margin where the stitching runs. The padding is
@@ -15,7 +17,15 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { D, lugTop, lugUnder } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
+import { STRAP as PIN_STRAP, FOLD_STRAP } from './band.js';
 import { COL } from './finish.js';
+
+/** The looks: band.js's numbers, the lit and creased leather the scales are painted between, and the colour the
+ *  stitching leans towards (by threadMix). The leather's own materials come in F (finish.js's leatherFinish). */
+export const LOOKS = {
+  brown: { band: PIN_STRAP, leather: COL.leather, leatherDeep: COL.leatherDeep, threadLight: 0x6b4630, threadMix: 0.25 },
+  blue: { band: FOLD_STRAP, leather: COL.navyLeather, leatherDeep: COL.navyLeatherDeep, threadLight: COL.navyThread, threadMix: 0 },
+};
 
 // Estimates of this file (not in band.js or dims.js), mm.
 const EDGE_R = 0.3;          // rounding of the painted edge
@@ -40,7 +50,6 @@ const SLOT_BACK = 2.0;       // ...which starts this far before the pivot bar
 const HOLE_DISH = 0.07, HOLE_RIM = 0.7;   // a hole's rim is pressed in this far, over this width round it
 const KEEPER_AIR = 0.15;     // room between a keeper and the leather it holds
 const KEEPER_EDGE = 0.3;     // rounding of a keeper's edges
-const THREAD_LIGHT = 0x6b4630;   // the stitching's colour leans towards this
 const BAR_INTO_LUG = 0.6;    // a spring bar's pivot reaches this far into each lug
 
 // The maps. One atlas of three strips, each XH mm to either side of the centre line.
@@ -554,15 +563,16 @@ function springBar(y, z) {
   return merge([tube, pivot]).rotateZ(Math.PI / 2).translate(0, y, z);
 }
 
-export async function buildStrap({ M, F, report }) {
-  const S = solveStrap();
+export async function buildStrap({ M, F, report, look = LOOKS.brown }) {
+  const S = solveStrap(look.band);
+  const slotted = S.buckle.clasp !== 'fold';   // the pin buckle's tang goes through a slot in the short piece
   const warn = (text) => report.warnings.push(`strap: ${text}`);
   S.failures.forEach(warn);
   const group = new THREE.Group();
   group.name = 'strap';
 
   // --- the two pieces as numbers ---------------------------------------------------------------------------------
-  const uP = S.buckle.uP, foldR = S.buckle.foldR, lenLong = STRAP.lenLong, tipS = lenLong - STRAP.tipLength;
+  const uP = S.buckle.uP, foldR = S.buckle.foldR, lenLong = S.long.s1, tipS = lenLong - STRAP.tipLength;
   const padded = (thick, s) => Math.max(0, thick - MARGIN_THICK) * smooth(s / PAD_IN) * (1 - TACK_PRESS * Math.exp(-(((s - TACK) / TACK_SPREAD) ** 2)));
 
   // The short piece. Towards the buckle its top rises to go over the pivot bar, and its folded end comes back underneath.
@@ -622,7 +632,7 @@ export async function buildStrap({ M, F, report }) {
     short: { pattern: scalePattern(23, -6, 81), grooves: lines.short, pits: pits(stitches.short), holes: [] },
   };
   const colour = new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), normal = new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), shadow = new Uint8Array(ATLAS_W * STRIP_H * 3);
-  const lit = new THREE.Color(COL.leather), dark = new THREE.Color(COL.leatherDeep);
+  const lit = new THREE.Color(look.leather), dark = new THREE.Color(look.leatherDeep);
   const deep = [dark.r / lit.r, dark.g / lit.g, dark.b / lit.b];
   const toSRGB = new Uint8Array(1024);
   for (let i = 0; i < 1024; i++) { const v = i / 1023; toSRGB[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
@@ -665,7 +675,7 @@ export async function buildStrap({ M, F, report }) {
   const liningHoled = lining.clone();
   liningHoled.alphaMap = holeMap; liningHoled.alphaTest = 0.5;
   const thread = F.thread.clone();
-  thread.color.lerp(new THREE.Color(THREAD_LIGHT), 0.25);   // the thread is a little lighter than the leather
+  thread.color.lerp(new THREE.Color(look.threadLight), look.threadMix);   // brown: the thread a little lighter than the leather
 
   // The row of a skin that it shares with the lining: the same point, at s on the alligator's own map, without relief.
   const meetsLining = (pt, s) => ({ ...pt, s, plain: true });
@@ -697,7 +707,7 @@ export async function buildStrap({ M, F, report }) {
   ];
   const first = WRAP + kSlot, last = roundShort.length - 1 - (kSlot - kTail);   // the slot's two ends in that list
   const nearSlot = (pt, x) => smooth((Math.abs(x) - SLOT_HALF) / 0.8);
-  const shortSkin = merge([
+  const shortSkin = !slotted ? skin(roundShort, NC, 0, NC, { strip: strips.short, slotted: true }) : merge([
     skin(roundShort.slice(0, first + 1), NC, 0, NC, { strip: strips.short, slotted: true }),
     skin(roundShort.slice(first, last + 1), NC, 0, JL, { strip: strips.short, slotted: true, keep: nearSlot }),
     skin(roundShort.slice(first, last + 1), NC, JR, NC, { strip: strips.short, slotted: true, keep: nearSlot }),
@@ -706,6 +716,7 @@ export async function buildStrap({ M, F, report }) {
   const shortLining = skin(shortPairs.slice(WRAP, kTail + 1).map(p => p.B), NL, 0, NL);
   // the slot's cut faces: one across where it starts, top and wrist side, and one down each side
   const slotWalls = [];
+  if (slotted) {
   const pS = shortPairs[kSlot];
   slotWalls.push({ corners: [[-SLOT_HALF, pS.T.y, pS.T.z], [SLOT_HALF, pS.T.y, pS.T.z], [SLOT_HALF, pS.B.y, pS.B.z], [-SLOT_HALF, pS.B.y, pS.B.z]], normal: [0, fP.ty, fP.tz] });
   for (let k = kSlot; k < kEndS; k++) {
@@ -714,6 +725,7 @@ export async function buildStrap({ M, F, report }) {
       const x = side * SLOT_HALF;
       slotWalls.push({ corners: [[x, a.T.y, a.T.z], [x, b.T.y, b.T.z], [x, b.B.y, b.B.z], [x, a.B.y, a.B.z]], normal: [-side, 0, 0] });
     }
+  }
   }
   const shortThread = threadGeometry(short, stitches.short);
 
@@ -760,7 +772,7 @@ export async function buildStrap({ M, F, report }) {
   const parts = [
     ['short piece, alligator', shortSkin, gator], ['short piece, lining', shortLining, lining],
     ['short piece, edges', merge([edge(shortPairs, -1), edge(shortPairs, 1)]), F.leatherEdge],
-    ['short piece, slot for the tang', quads(slotWalls), cut], ['short piece, stitching', shortThread, thread],
+    ...(slotted ? [['short piece, slot for the tang', quads(slotWalls), cut]] : []), ['short piece, stitching', shortThread, thread],
     ['long piece, alligator', longSkin, gator], ['long piece, lining', longLining, liningHoled],
     ['long piece, edges', merge([edge(longPairs, -1), edge(longPairs, 1)]), F.leatherEdge],
     ['long piece, holes', merge(holeWalls), cut], ['long piece, stitching', longThread, thread],
