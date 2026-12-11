@@ -8,7 +8,7 @@
 // out of the case's small one. Just past that point the body is drawn a hair small, so the two skins never lie in
 // one another. Further in, the lug's faces run on inside the body by 0.2 mm or more. The lug's top and underside
 // are height fields that share the wall's edge points.
-// The crown is turned about its own axis and laid along +X, its bronze cap's letter upright when the dial faces up.
+// The crown is turned about its own axis and laid along +X, its bronze cap's letter upright when 12 o'clock is up.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, gridGeo, merge, insetPoly, planarUV, rng } from '../../kit/geo.js';
 import { D, flankR, lugTop, lugUnder, lugOuterX } from './dims.js';
@@ -53,7 +53,7 @@ const A_H = 2.45;               // the letter's height, apex to feet
 const A_HALF = 24;              // half the angle at its apex, degrees
 const A_STROKE = 0.33;          // width of its legs
 const A_BAR = [-0.43, -0.15];   // its bar, as heights from the cap's centre
-const BUDGET = 62000;           // triangles for this file
+const BUDGET = 60000;           // triangles for this file
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (t) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
