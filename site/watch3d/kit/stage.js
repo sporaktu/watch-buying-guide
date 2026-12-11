@@ -24,7 +24,7 @@ function pixelRatioFor(w, h) {
 
 // Named views: camera direction from the target, distance, and where to look.
 const VIEWS = {
-  hero: { dir: [0.46, 0.28, 1], dist: 172, target: [0, 0, -9] },
+  hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [0, 0, -9] },   // from the upper right, as if held in the hand
   front: { dir: [0, 0, 1], dist: 166, target: [0, 0, 2] },
   side: { dir: [1, 0.06, 0.03], dist: 182, target: [0, 0, -19] },
   back: { dir: [0.6, 0.1, -0.79], dist: 164, target: [0, 0, -8] },
@@ -162,9 +162,11 @@ function makeClock(time, date) {
  * setFullscreen(on) asks for it (the API's full screen only from a reader's press or key, else it maximizes).
  *
  * Slow turn (autoTurn: false leaves it out): FIRST ms after the loop first starts (the watch is in sight), and after
- * IDLE ms with nothing from the reader once they have done something, the camera eases into a slow circuit of the
- * watch, a turn about the upright every TURN_S seconds while its height drifts between -35 and +55 degrees over TILT_S
- * seconds, sinking first, so the dial tips up towards the reader as it sets out; dial, sides, back, clasp, top and
+ * IDLE ms with nothing from the reader once they have done something, the camera eases into the watch being turned
+ * over in the hand: seen from the upper right, it rolls about its 12-6 axis, always the same way, once every ROLL_S
+ * seconds, slowing with the dial towards the reader and again with the back, while the height drifts between about
+ * -26 and +54 degrees over TILT_S seconds (rising first, so the first turn-over is seen from above) and a
+ * hand's small unsteadiness rides on top. The two cycles do not line up, so dial, sides, lugs, back, clasp, top and
  * underside all come round in time. Placing the camera instantly (setView or setCamera with instant) is the page's
  * doing, not the reader's, and does not lengthen the first wait. It keeps the
  * distance (the reader's zoom). Dragging, zooming, pressing a part or a new view (setView, setCamera, a reset) stops
@@ -487,18 +489,32 @@ export async function mount(container, options = {}) {
     });
     controls.addEventListener('end', () => { turn.dragging = false; hold(); });
 
-    // The slow turn (see mount's comment). It moves the camera round the point looked at, keeping the distance, and
-    // only in the loop, by dt, so it is smooth whatever the frame rate. Its height follows MID + AMP sin(phase); the
-    // phase is taken afresh from the camera's height each time it picks up, so it carries on from where the reader
-    // left it, in the direction it was going. A camera above or below that band is brought back into it gently.
+    // The slow turn (see mount's comment): the watch turned over in the hand. It moves the camera round the point
+    // looked at, keeping the distance, and only in the loop, by dt, so it is smooth whatever the frame rate.
+    // Roll: the camera goes round the upright (the watch's 12-6 axis) always the same way, by
+    //   azimuth = AZ0 + p - LINGER/2 sin 2p,   p growing evenly, a full turn every ROLL_S seconds,
+    // so it slows to LINGER's remainder (0.3 of the mean) with the dial towards the reader, from the upper right, and
+    // again with the back towards them, and passes the crown side and the 9 o'clock side at 1.7 times the mean.
+    // Tilt: the height drifts on its own slower cycle, MID + AMP sin q, a turn of q every TILT_S seconds; ROLL_S and
+    // TILT_S share no small multiple, so each pass shows the dial, sides, back, lugs, bracelet and clasp from a new
+    // slant. Hand: a small unsteadiness on top (HAND_AZ and HAND_EL degrees, periods that are not multiples).
+    // Picking up: p and q are found from the camera's azimuth and height, so the turn carries on from wherever the
+    // reader left it (q's branch keeps the direction the height was going, rising: the first turn rises, so the
+    // first turn-over is seen from above). What the formula cannot reach (a camera above or below the band) is an offset
+    // that fades over SETTLE_S seconds, and the speed and the hand's unsteadiness ease in over EASE_IN.
     // FIRST: until the reader first does something, the turn sets out this soon after the loop starts, not after IDLE.
-    const TURN_S = 75, TILT_S = 240, IDLE = 6000, FIRST = 800, EASE_IN = 2.5;
-    const MID = 10 * Math.PI / 180, AMP = 45 * Math.PI / 180;
+    const D = Math.PI / 180;
+    const ROLL_S = 56, TILT_S = 150, IDLE = 6000, FIRST = 800, EASE_IN = 2.5, SETTLE_S = 4;
+    const AZ0 = 25 * D, LINGER = 0.7, MID = 14 * D, AMP = 40 * D;
+    const HAND_AZ = 3 * D, HAND_EL = 2 * D, HAND_AZ_S = 9.7, HAND_EL_S = 6.3;
     const turn = {
       able: !frozen && options.autoTurn !== false,   // never with a frozen clock: the shots must not move
       on: false,             // the reader's choice (the button, the space bar)
-      moving: false, ramp: 0, phase: 0, dragging: false,
-      rising: -1,            // the first turn sinks below the watch, so its dial tips up towards the reader
+      moving: false, ramp: 0, dragging: false,
+      p: 0, q: 0, hand: 0,   // roll and tilt phases, and the hand's clock in seconds
+      offAz: 0, offEl: 0,    // what the formula could not reach when the turn picked up; fades over SETTLE_S
+      settled: 0,            // seconds since the turn picked up, for that fade
+      rising: 1,             // the first turn rises, looking further down on the watch as it rolls over
       quietFrom: performance.now(),
       wait: FIRST,           // IDLE once the reader has done something
     };
@@ -508,29 +524,51 @@ export async function mount(container, options = {}) {
     function hold() { settle(); turn.wait = IDLE; }
     /** The camera was put somewhere without the reader (the page's first view): stop, and wait as before from here. */
     function settle() { turn.moving = false; turn.ramp = 0; turn.quietFrom = performance.now(); }
+    const rollAz = (p) => AZ0 + p - (LINGER / 2) * Math.sin(2 * p);
+    const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));   // to -pi..pi
+    /** The roll phase whose azimuth is az: rollAz rises steadily (its slope is 1 - LINGER cos 2p, never below 0.3). */
+    function rollPhase(az) {
+      let p = wrap(az - AZ0);
+      for (let i = 0; i < 6; i++) p -= wrap(rollAz(p) - az) / (1 - LINGER * Math.cos(2 * p));
+      return p;
+    }
+    /** Where the turn puts the camera at phases p, q and the hand's clock h, with the hand's share s (0 to 1). */
+    function turnPose(p, q, h, s) {
+      return {
+        az: rollAz(p) + s * HAND_AZ * Math.sin(2 * Math.PI * h / HAND_AZ_S),
+        el: MID + AMP * Math.sin(q) + s * HAND_EL * Math.sin(2 * Math.PI * h / HAND_EL_S + 1),
+      };
+    }
     function turnStep(dt) {
       if (!turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
       if (performance.now() - turn.quietFrom < turn.wait) return;
       const off = turnOff.copy(camera.position).sub(controls.target);
       const len = off.length();
       if (!(len > 0)) return;
-      const elev = Math.asin(Math.max(-1, Math.min(1, off.y / len)));
-      const u = (elev - MID) / AMP;
+      const smooth = (x) => x * x * (3 - 2 * x);
       if (!turn.moving) {
         turn.moving = true;
-        if (Math.abs(u) <= 1) { const a = Math.asin(u); turn.phase = turn.rising > 0 ? a : Math.PI - a; }
+        const az = Math.atan2(off.x, off.z), el = Math.asin(Math.max(-1, Math.min(1, off.y / len)));
+        turn.p = rollPhase(az);
+        const u = Math.max(-1, Math.min(1, (el - MID) / AMP)), a = Math.asin(u);
+        turn.q = turn.rising > 0 ? a : Math.PI - a;
+        turn.hand = 0; turn.settled = 0;
+        const at = turnPose(turn.p, turn.q, 0, 0);
+        turn.offAz = wrap(az - at.az); turn.offEl = el - at.el;
         syncList('', true);
         if (typeof options.onTurn === 'function') options.onTurn();
       }
       turn.ramp = Math.min(1, turn.ramp + dt / EASE_IN);
-      const k = turn.ramp * turn.ramp * (3 - 2 * turn.ramp) * dt;   // eases in from rest
-      const w = 2 * Math.PI / TILT_S;
-      let rise;
-      if (u > 1) { rise = -0.6 * AMP * w; turn.phase = Math.PI / 2; turn.rising = -1; }
-      else if (u < -1) { rise = 0.6 * AMP * w; turn.phase = -Math.PI / 2; turn.rising = 1; }
-      else { rise = AMP * w * Math.cos(turn.phase); turn.phase += w * k; turn.rising = Math.cos(turn.phase) >= 0 ? 1 : -1; }
-      const az = Math.atan2(off.x, off.z) + (2 * Math.PI / TURN_S) * k;
-      const e = Math.max(-1.45, Math.min(1.45, elev + rise * k));
+      const k = smooth(turn.ramp) * dt;   // eases in from rest
+      turn.p += (2 * Math.PI / ROLL_S) * k;
+      turn.q += (2 * Math.PI / TILT_S) * k;
+      turn.hand += k;
+      turn.settled += dt;
+      turn.rising = Math.cos(turn.q) >= 0 ? 1 : -1;
+      const fade = 1 - smooth(Math.min(1, turn.settled / SETTLE_S));
+      const at = turnPose(turn.p, turn.q, turn.hand, smooth(turn.ramp));
+      const az = at.az + fade * turn.offAz;
+      const e = Math.max(-1.45, Math.min(1.45, at.el + fade * turn.offEl));
       off.set(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)).multiplyScalar(len);
       camera.position.copy(controls.target).add(off);
     }
