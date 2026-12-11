@@ -166,7 +166,9 @@ Tags in `finish.js`; the site's night view reads them.
   on a screwed-down crown, which is only where that crown happened to stop.
 - **Crystal:** near edge-on (under about 8 degrees) its top goes white and veils the dial.
 - A small black patch on the polished chamfer at each lug tip's outer corner is the studio's black flag mirrored.
-- **Still, flat dial:** the stored still shows the date hand on the 26th until the model has baked.
+- **Still, flat dial:** the stored still shows the date hand on the 26th until the model has baked (10 to 14 s in
+  software drawing), and for good in a browser without WebGL (`?gl=0`), as the other watches' stills do with their
+  date discs. Checked on 2026-12-11: the A moved from 26 to 11 once the bake was in.
 - **Not checked:** frame rate on a real graphics card (this machine's headless browser draws in software), a
   phone, and the tool `watch3d-loopcheck.mjs`, which expects a bracelet (the strap's own checks in `band.js` and
   `strap.js` stand in for it and all pass).
@@ -214,6 +216,8 @@ the graphics card), 1440 x 900, clock pinned at 10:08:30.
 - `tools/flat-stills.mjs` (run with `TZ=Asia/Tokyo`, as the stored stills were made): the other six watches' entries
   and pictures come out byte for byte as stored; the Pembroke's is added (hour, minute and seconds hands and the
   centre pin as sprites).
+- The flat dial (`?dial=farer-pembroke-iii`, and with `&gl=0`) and the GMT's flat dial: shown, no console errors or
+  failed requests; the face list holds seven watches, the Pembroke among them.
 - Hands at 10:08:30: hour 304.25, minute 51, seconds 180 degrees; date hand at 290.32 on the tool's 26th.
 
 Close-up cameras (`?cam=`): dial `0,0,62,0,0,8`; numerals `0,0,34,-6.5,7,7`; ring `40,38,40,9,7,7.5`; date scale
