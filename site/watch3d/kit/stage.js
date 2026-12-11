@@ -156,9 +156,12 @@ function makeClock(time, date) {
  * also happens when the stage is disposed or its canvas hidden. The handle's fullscreen says whether it is on, and
  * setFullscreen(on) asks for it (the API's full screen only from a reader's press or key, else it maximizes).
  *
- * Slow turn (autoTurn: false leaves it out): after IDLE ms with nothing from the reader, the camera eases into a slow
- * circuit of the watch, a turn about the upright every TURN_S seconds while its height drifts between -35 and +55
- * degrees over TILT_S seconds, so dial, sides, back, clasp, top and underside all come round in time. It keeps the
+ * Slow turn (autoTurn: false leaves it out): FIRST ms after the loop first starts (the watch is in sight), and after
+ * IDLE ms with nothing from the reader once they have done something, the camera eases into a slow circuit of the
+ * watch, a turn about the upright every TURN_S seconds while its height drifts between -35 and +55 degrees over TILT_S
+ * seconds, sinking first, so the dial tips up towards the reader as it sets out; dial, sides, back, clasp, top and
+ * underside all come round in time. Placing the camera instantly (setView or setCamera with instant) is the page's
+ * doing, not the reader's, and does not lengthen the first wait. It keeps the
  * distance (the reader's zoom). Dragging, zooming, pressing a part or a new view (setView, setCamera, a reset) stops
  * it at once, and it picks up from wherever the camera then is once the reader has been idle for IDLE ms again. A
  * pause / play button beside the zoom buttons, and the space bar with the watch focused, turn it off and on. It starts
@@ -454,7 +457,7 @@ export async function mount(container, options = {}) {
       home.name = 'hero'; home.target.copy(target); home.dist = v.dist * fit;
       syncList('');   // a cam; place() names the view when it is one
       zoomLeft = 0;
-      hold();
+      if (instant) settle(); else hold();   // instant: the page placing it (on load, from the address); else the reader
       if (instant || reducedMotion) {
         camera.position.copy(pos); controls.target.copy(target); controls.update(); flight = null;
       } else {
@@ -483,21 +486,26 @@ export async function mount(container, options = {}) {
     // only in the loop, by dt, so it is smooth whatever the frame rate. Its height follows MID + AMP sin(phase); the
     // phase is taken afresh from the camera's height each time it picks up, so it carries on from where the reader
     // left it, in the direction it was going. A camera above or below that band is brought back into it gently.
-    const TURN_S = 75, TILT_S = 240, IDLE = 6000, EASE_IN = 2.5;
+    // FIRST: until the reader first does something, the turn sets out this soon after the loop starts, not after IDLE.
+    const TURN_S = 75, TILT_S = 240, IDLE = 6000, FIRST = 800, EASE_IN = 2.5;
     const MID = 10 * Math.PI / 180, AMP = 45 * Math.PI / 180;
     const turn = {
       able: !frozen && options.autoTurn !== false,   // never with a frozen clock: the shots must not move
       on: false,             // the reader's choice (the button, the space bar)
-      moving: false, ramp: 0, phase: 0, rising: 1, dragging: false,
+      moving: false, ramp: 0, phase: 0, dragging: false,
+      rising: -1,            // the first turn sinks below the watch, so its dial tips up towards the reader
       quietFrom: performance.now(),
+      wait: FIRST,           // IDLE once the reader has done something
     };
     turn.on = turn.able && !reducedMotion;
     const turnOff = new THREE.Vector3();
     /** The reader did something: stop turning now, and wait IDLE ms from here. */
-    function hold() { turn.moving = false; turn.ramp = 0; turn.quietFrom = performance.now(); }
+    function hold() { settle(); turn.wait = IDLE; }
+    /** The camera was put somewhere without the reader (the page's first view): stop, and wait as before from here. */
+    function settle() { turn.moving = false; turn.ramp = 0; turn.quietFrom = performance.now(); }
     function turnStep(dt) {
       if (!turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
-      if (performance.now() - turn.quietFrom < IDLE) return;
+      if (performance.now() - turn.quietFrom < turn.wait) return;
       const off = turnOff.copy(camera.position).sub(controls.target);
       const len = off.length();
       if (!(len > 0)) return;
@@ -1049,6 +1057,7 @@ export async function mount(container, options = {}) {
       }
       stoppedAt = null;
       last = now;
+      if (turn.wait === FIRST) turn.quietFrom = now;   // the first turn sets out FIRST ms after the watch is in sight
       resize();
       raf = requestAnimationFrame((t) => { last = t; frame(t); });
     }
