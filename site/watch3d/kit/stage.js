@@ -1390,7 +1390,7 @@ export async function mount(container, options = {}) {
       const done = await was.setStrap(id);
       if (!done || was !== current || disposed) return false;
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
-      if (!raf) renderOnce();
+      renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
       return true;
