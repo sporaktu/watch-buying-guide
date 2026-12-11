@@ -972,6 +972,8 @@ export async function mount(container, options = {}) {
       full.saved = null;
       if (s && s.watch === current && current && !disposed) {
         flight = null; zoomLeft = 0;
+        // Drop what is left of a drag's glide first, or the next update would carry it on from the restored camera.
+        controls.enableDamping = false; controls.update(); controls.enableDamping = true;
         // As it was; scaled only if the window itself changed shape meanwhile, as resize() would have.
         const k = fit / s.fit;
         home.name = s.home.name; home.target.copy(s.home.target); home.dist = s.home.dist * k;
