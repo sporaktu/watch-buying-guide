@@ -6,6 +6,7 @@ import { D, checkDims } from './dims.js';
 
 export const about = {
   id: 'yacht-master',
+  name: 'Rolex Yacht-Master 40',
   label: '3D model of a steel watch with a slate-grey dial and a platinum bezel on a three-row steel bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the bezel\'s grip edge to turn it a minute, or drag the edge round.',
   caption: 'After the Rolex Yacht-Master 40, ref. 126622.',
