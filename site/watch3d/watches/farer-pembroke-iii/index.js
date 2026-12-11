@@ -69,6 +69,7 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = part.group.name || name;
       group.add(part.group);
+      if (part.below) group.add(part.below);   // the date hand: see hands.js
       built[name] = part;
     } catch (err) {
       report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);

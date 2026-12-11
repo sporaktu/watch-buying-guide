@@ -89,6 +89,10 @@ strap made.
 - The red A points to the reader's date and jumps at midnight. Date n stands at (n − 1) × 360/31 degrees clockwise
   from 12.
 - Nothing is clickable: the crown screws down and there are no pushers.
+- On the flat dial the hour, minute and seconds hands turn as sprites; the date hand is baked into the dial's
+  picture, as a date disc is, and baked again when the day changes (it is kept out of the `hands` group for this:
+  see `hands.js`). The stored still (`site/watch3d/stills/farer-pembroke-iii.webp`) shows the 26th, the tool's
+  date, until the model has baked, as the other watches' stills show their date discs.
 
 ## Lume (night view)
 
@@ -105,7 +109,11 @@ Tags in `finish.js`; the site's night view reads them.
 - Sources: the maker's lume render (`02-PEMBOKE-lume.png` on its product page);
   https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/ ;
   https://itsabouttime.email/farer-rebuilds-its-field-watch-around-a-new-movement-and-its-better-than-ever/
-- NIGHT_TRICK
+- One trick, stated. The site's glow is made for small lume parts: it draws the lume alone, blurs it and adds the
+  blur over the frame. A whole face of lume laid that blur over its own print, so the ink read 85% as bright as
+  the face and the face went cyan. The dial face therefore glows by its own light only and draws nothing in the
+  blur's pass (`face.onBeforeRender` in `dial.js`); the hands' panels and the seconds disc take the blur as usual.
+  Nothing in the kit was changed.
 
 ## Tricks, stated
 
@@ -119,6 +127,8 @@ Tags in `finish.js`; the site's night view reads them.
 - The case back's engraving is a height map, not cut geometry; its tool slots are geometry.
 - The sailcloth's weave and the leather's grain are in the colour and normal maps only.
 - The strap is a closed loop of fixed length, as if on a wrist about 60 mm across.
+- The strap's long piece is 100 mm, shorter than a real one (about 115), so that its tail ends before the loop's
+  widest point and does not stand above the strap in the Front view.
 
 ## Estimates
 
@@ -135,7 +145,31 @@ Tags in `finish.js`; the site's night view reads them.
 - **Typefaces:** the page carries only Jost. FARER is Jost with a hand-drawn A; the hour numerals 0 4 5 7 8 and
   all the date figures are drawn from outlines measured on the render; the depth rating is Jost sheared 13 degrees.
 
-KNOWN_FAULTS
+## Known faults
+
+- **Steel tone from the front.** The lugs' brushed tops read near white (#f3f5f8) where the maker's render has
+  them mid grey (#7c8388), and the bezel is paler than the maker's. This is the kit's steel in the kit's studio,
+  the same on the other watches; neither was changed, and `about.light` is not set.
+- **The knurl is quiet from above.** The 120 teeth are geometry and read clearly from the side and in close-ups;
+  in the Front view at page size they show only as a fine sawtooth edge, where the maker's render shows a darker
+  toothed band. In a dead side view both flanks of each groove are the same mid grey.
+- **Dial colours** are within about 10% of the render but not even: the lamps light the left of the face more
+  (ivory +2 to +24 a channel against the render, ink about +30 in red under the crystal's reflection). The sloped
+  ring is evenly lit; the maker's falls into shade on the right.
+- **Sailcloth** has no fibre fuzz and its yarn is finer and dimmer than the maker's coarse twill; the lining's
+  pebble is very faint. The **tan leather's** grain is more regular than hide.
+- **The emblem** under the 12 triangle is subtler than on the render. `150m 492ft` is soft in the Front view at
+  twice the page's size (it is 0.4 mm tall) and sharp in any close-up.
+- **Case back:** the mountain and waves are drawn by eye; the snow caps are pale grey, not frosted white; the six
+  slots are faint in the whole-back view.
+- **Crown letter:** the model's "A" stands with 12 o'clock up. Press pictures show it with its apex toward the dial
+  on a screwed-down crown, which is only where that crown happened to stop.
+- **Crystal:** near edge-on (under about 8 degrees) its top goes white and veils the dial.
+- A small black patch on the polished chamfer at each lug tip's outer corner is the studio's black flag mirrored.
+- **Still, flat dial:** the stored still shows the date hand on the 26th until the model has baked.
+- **Not checked:** frame rate on a real graphics card (this machine's headless browser draws in software), a
+  phone, and the tool `watch3d-loopcheck.mjs`, which expects a bracelet (the strap's own checks in `band.js` and
+  `strap.js` stand in for it and all pass).
 
 ## Not done
 

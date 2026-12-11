@@ -13,15 +13,15 @@ export const COL = {
   // The first six are set so that the model, in the kit's studio and under its crystal, reads as the maker's render
   // does at the same places (the render gives ivory #dfcbb2, ink #002842, hand frames #070e16, panels #c6b29d): the
   // render's own values, used as paint, came out about a tenth too light.
-  ivory: '#d1bea7',        // the dial's flat face
+  ivory: '#cdbaa3',        // the dial's flat face
   ivoryRing: '#e3d4c0',    // the sloped ring reads lighter than the face
   navy: '#001a30',         // all print on the flat face
-  navyHand: '#06121f',     // the hands' frames and hubs: nearer black
+  navyHand: '#030a13',     // the hands' frames and hubs: nearer black
   dateBlue: '#01508d',     // date numerals 1 to 27
   dateRed: '#bd0103',      // date numerals 28 to 31
   tipRed: '#ce0207',       // the date hand's A
   tipBlue: '#1a5fae',      // the seconds hand's painted tip
-  lumePanel: '#cbbba6',    // hour and minute hands' panels by day: a little greyer than the dial
+  lumePanel: '#b6a590',    // hour and minute hands' panels by day: a little greyer than the dial
   lumeDisc: '#e0d2bd',     // the seconds hand's disc by day: the dial's colour
   bronze: '#b98b6b',       // the crown's cap: a pale, pinkish frosted bronze on the press pictures
   // glow colours, from the lume render
@@ -65,7 +65,7 @@ export function makeFinish(M) {
     ringPaint: matte(COL.ivoryRing, 0.8),
     // Navy: print (matte, a little raised) and the hands' lacquer (smoother, it takes a soft highlight).
     navyPrint: matte(COL.navy, 0.6),
-    navyHand: new THREE.MeshPhysicalMaterial({ color: lin(COL.navyHand), roughness: 0.42, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
+    navyHand: new THREE.MeshPhysicalMaterial({ color: lin(COL.navyHand), roughness: 0.45, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.4 }),
     dateBlue: matte(COL.dateBlue, 0.6),
     dateRed: matte(COL.dateRed, 0.6),
     tipRed: matte(COL.tipRed, 0.55),

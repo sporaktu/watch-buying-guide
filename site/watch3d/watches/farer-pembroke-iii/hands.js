@@ -282,7 +282,13 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
   const minute = sword('minute hand', { ...MINUTE, pipeR: 0.42, pipeZ: D.hourZ + D.handThick + 0.02 }, D.minuteZ, F);
   const seconds = secondsHand(F);
   const pin = centrePin(F, M);
-  group.add(date, hour, minute, seconds, pin);
+  group.add(hour, minute, seconds, pin);
+  // The date hand is not one of 'hands'. The flat dial (watch3d/flat.js) and its still take each child of 'hands' as
+  // a hand that turns steadily with the time; this one jumps once a day. Outside the group it is baked into the flat
+  // dial's base, as a date disc is, and baked again when the day changes. It is the lowest hand, so nothing is lost.
+  const below = new THREE.Group();
+  below.name = 'date pointer';
+  below.add(date);
 
   // ----------------------------------------------------------------------------------------------- checks
   // The stack, from the dial up: each hand's underside (its hub's, which is lower) and its top.
@@ -307,6 +313,7 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
   if (HOUR_LEN >= D.numeralR) warn('the hour hand covers the numerals\' centres');
   // Every part of the stack is inside its own height band (a hand passing through another would show here).
   group.updateMatrixWorld(true);
+  below.updateMatrixWorld(true);
   const box = new THREE.Box3();
   const bands = [[date, D.dialZ - 0.06, stack[1][2]], [hour, D.dateZ + D.dateThick - 0.03, stack[2][2]], [minute, stack[2][2] - 0.03, stack[3][2]], [seconds, stack[3][2] - 0.03, stack[4][2]]];
   for (const [hand, lo, hi] of bands) {
@@ -322,7 +329,7 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
   // Only the panels and the disc glow, each its own mesh.
   const lume = [];
   let triangles = 0;
-  group.traverse(o => {
+  for (const g of [below, group]) g.traverse(o => {
     if (!o.isMesh) return;
     triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3;
     if (o.material.userData && o.material.userData.lume) lume.push(o.name);
@@ -348,5 +355,5 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
     turn(hour, shown.hour); turn(minute, shown.minute); turn(seconds, shown.seconds); turn(date, shown.date);
   }
 
-  return { group, tick, hands: { date, hour, minute, seconds } };
+  return { group, below, tick, hands: { date, hour, minute, seconds } };
 }
