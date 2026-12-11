@@ -17,14 +17,15 @@ const BEAT = 8;              // calibre 3235, 28,800 beats an hour: eight steps 
 const HOUR = {
   stem: 0.46,            // half-width of the stem
   ringY: 5.0,            // centre of the circle
-  ringR: 1.3,            // its outer radius. LOCAL: the "2.25 across" of dims.js fits the lume inside the rim; over
-                         // the rim the ring is a little wider than an hour plot (2.55) in the picture
+  ringR: 1.3,            // LEAD: its outer radius, 2.6 across. The "2.25 across" given for the ring fits the lume
+                         // inside the rim; over the rim the ring is a little wider than an hour plot (2.55) in front-1
   rim: 0.175,            // width of the rim round the lume: the lume is 2.25 across
   bar: 0.1,              // half-width of each bar of the three-spoke star
   tipY: 5.95, tipHalf: 0.7,  // where the pointed tip leaves the circle
 };
 const MINUTE = { half: 0.675, neck: 0.44, taper: 9.85 };   // 1.35 wide, waisted towards the hub, pointed from `taper`
-// The counterweight disc is CENTRED at D.secondsTail in the picture (it covers the L of the wordmark, 4.75 out).
+// LEAD: the counterweight disc (1.1 across) is CENTRED at D.secondsTail in front-1, where it covers the L of the
+// wordmark 4.75 out; dims.js calls 4.7 the counterweight's END. Built to the picture: the hand ends 5.25 out.
 const SECONDS = { dotY: D.secondsDotR, dotR: 0.6, ringR: 0.8, weightR: 0.55 };
 const HUB = { hour: 1.0, minute: 0.8, cap: 0.52, pin: 0.13 };
 
