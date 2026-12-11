@@ -510,7 +510,7 @@
   function flat() {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
     cv.setAttribute('aria-hidden', 'true');
-    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev, art = null;
+    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev, art = null, rebake = 0;
     // The canvas has as many pixels as its box has device pixels (up to three a CSS pixel). When the browser says
     // exactly how many that is (px, from the ResizeObserver) the picture is never resampled, even in a box whose CSS
     // size is not a whole number. The dial is then drawn as the browser drew the SVG: from the box's corner, at the
@@ -544,15 +544,24 @@
     };
     return {
       mode: '2d', canvas: cv,
-      show(s) { sc = s; art = null; const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
-      resize(px) { if (!fit(px)) return false; if (art) art.bake(400 * u, clock()); else if (sc) base(); return true; },
-      model(face) { last = null; art = face && (face.size === 400 * u || face.bake(400 * u, clock())) ? face : null; return !!art; },
+      show(s) { sc = s; art = null; clearTimeout(rebake); const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
+      resize(px) {
+        if (!fit(px)) return false;
+        // The watch's dial is baked again once the size settles (a bake takes a moment); until then the last bake is
+        // shown scaled. If it cannot be baked, the scene's drawing comes back.
+        if (art) { clearTimeout(rebake); rebake = setTimeout(() => { if (!art) return; last = null; if (art.size !== 400 * u && !art.bake(400 * u, clock())) { art = null; if (sc) base(); } }, 200); }
+        else if (sc) base();
+        return true;
+      },
+      model(face) { last = null; clearTimeout(rebake); art = face && (face.size === 400 * u || face.bake(400 * u, clock())) ? face : null; return !!art; },
       draw(deg, force) {
         if (art) {
           const d = deg.d || clock(), now = art.key(d, still);
           if (now === last && !force) return false;
-          last = now; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, nw, nh); art.draw(ctx, d, still);
-          return true;
+          last = now; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, nw, nh);
+          if (art.draw(ctx, d, still, nw / art.size)) return true;
+          art = null; last = null; if (sc) base();   // its pictures are gone (a bake failed): the drawing comes back
+          force = true;
         }
         // Angles are compared to a hundredth of a degree, so a clock that has not moved is not painted again.
         const now = above.map(h => h.key && !(h.hideWhenStill && still) ? Math.round(deg[h.key] * 100) : 0).join();

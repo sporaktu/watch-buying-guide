@@ -41,8 +41,9 @@ const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width
  * posed from the time alone, as the stage's shots are). Resolves to a face:
  *   bake(size, date): bool   render the pictures for a square canvas `size` device pixels across, covering the flat
  *                            dial's box (400 units, the case 396 across), the dial showing `date`; false if it could not
- *   draw(ctx, date, still)   paint the base and the hands for `date` onto ctx (a canvas of that size, identity
- *                            transform); still: leave out the seconds hands, as the flat dials do with reduced motion
+ *   draw(ctx, date, still, scale)  paint the base and the hands for `date` onto ctx (a canvas of that size times
+ *                            scale, default 1); still: leave out the seconds hands, as the flat dials do with reduced
+ *                            motion; false (nothing drawn) if it has no pictures, as after a failed bake
  *   key(date, still): string what draw() would show, to skip a frame that would not change
  *   size: number             the size baked last (0 before the first)
  *   dispose()                free the scene and the GL context
@@ -138,32 +139,39 @@ export async function open(id) {
   pose(new Date(t0.getTime() + 10000)); const a1 = handList.map(angleOf);
   const seconds = handList.map((_, i) => { const d = Math.abs(Math.atan2(Math.sin(a1[i] - a0[i]), Math.cos(a1[i] - a0[i]))); return d > 0.8 && d < 1.3; });
 
-  let size = 0, k = 1, day = '', base = null, sprites = [], lost = false;
+  let size = 0, k = 1, day = '', base = null, sprites = [], lost = false, failed = 0;
   gl.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
   gl.addEventListener('webglcontextrestored', () => { lost = false; });
   // millimetres (x right, y up) to the canvas's pixels
   const P = () => [k, 0, 0, -k, size / 2, size / 2];
 
-  // Renders at n across, or less if the browser gives the canvas a smaller drawing buffer than asked (it may, when the
-  // GPU is short of memory; three would then draw past the buffer's edge, a zoomed-in corner); returns the size drawn.
-  function render(n) {
-    renderer.setSize(n, n, false);
-    const c = renderer.getContext(), got = Math.min(c.drawingBufferWidth, c.drawingBufferHeight);
-    if (got < n) { n = got; renderer.setSize(n, n, false); }
+  // The part (x, y, w, h) of the square picture, in the canvas's pixels, rendered `over` times finer and reduced to a
+  // canvas of w x h. Only that part is rendered (the camera's view offset), so a hand costs its own box, not the dial.
+  // If the browser gives a smaller drawing buffer than asked (it may when the GPU is short of memory; three would then
+  // draw past the buffer's edge, a zoomed-in corner), the part is rendered at what it gave.
+  function picture(over, x, y, w, h) {
+    let f = over, W = Math.ceil(w * f), H = Math.ceil(h * f);
+    renderer.setSize(W, H, false);
+    const c = renderer.getContext(), gw = c.drawingBufferWidth, gh = c.drawingBufferHeight;
+    if (gw < W || gh < H) { f *= Math.min(gw / W, gh / H); W = Math.floor(w * f); H = Math.floor(h * f); renderer.setSize(W, H, false); }
+    camera.setViewOffset(size * f, size * f, x * f, y * f, W, H);
     renderer.render(scene, camera);
-    return n;
-  }
-  function reduce(n, sx, sy, w, h) {   // the GL picture (n across) to a canvas of w x h at size, from (sx, sy) in size's pixels
-    const c = canvas2d(w, h), x = c.getContext('2d'), f = n / size;
-    x.imageSmoothingQuality = 'high';
-    x.drawImage(gl, sx * f, sy * f, w * f, h * f, 0, 0, w, h);
-    return c;
+    camera.clearViewOffset();
+    const out = canvas2d(w, h), o = out.getContext('2d');
+    o.imageSmoothingQuality = 'high';
+    o.drawImage(gl, 0, 0, W, H, 0, 0, w, h);
+    return out;
   }
 
+  // A GPU short of memory can fail to take a texture (the print, a ring) and say so only through getError(); the
+  // stage draws again every frame and recovers, but a bake is kept, so a bake that met an error is not used.
+  const ctxGL = renderer.getContext();
+  const clearErrors = () => { for (let i = 0; i < 16 && ctxGL.getError() !== ctxGL.NO_ERROR; i++); };
   function bake(px, date) {
     if (lost || !(px > 0)) return false;
+    clearErrors();
     size = Math.round(px); k = size / (2 * half);
-    const n = Math.min(MAX_GL, size * SUPER);
+    const over = Math.min(SUPER, MAX_GL / size);
     pose(date);
     day = date.toDateString();
     const shown = new Map();
@@ -171,7 +179,7 @@ export async function open(id) {
     try {
       // the base: no hands, no glass, cut to the case
       if (hands) hands.visible = false;
-      base = reduce(render(n), 0, 0, size, size);
+      base = picture(over, 0, 0, size, size);
       const bx = base.getContext('2d');
       bx.globalCompositeOperation = 'destination-in';
       bx.beginPath(); bx.arc(size / 2, size / 2, reach * k, 0, 2 * Math.PI); bx.fill();
@@ -185,11 +193,10 @@ export async function open(id) {
           for (const o of handList) o.visible = o === h;
           box.setFromObject(h);
           if (box.isEmpty()) continue;
-          const m = render(n);
           const x0 = Math.max(0, Math.floor(size / 2 + box.min.x * k) - 2), x1 = Math.min(size, Math.ceil(size / 2 + box.max.x * k) + 2);
           const y0 = Math.max(0, Math.floor(size / 2 - box.max.y * k) - 2), y1 = Math.min(size, Math.ceil(size / 2 - box.min.y * k) + 2);
           if (x1 <= x0 || y1 <= y0) continue;
-          sprites.push({ hand: h, pic: reduce(m, x0, y0, x1 - x0, y1 - y0), x: x0, y: y0, back: inv(flat(h.matrixWorld)),
+          sprites.push({ hand: h, pic: picture(over, x0, y0, x1 - x0, y1 - y0), x: x0, y: y0, back: inv(flat(h.matrixWorld)),
             z: box.max.z, seconds: seconds[handList.indexOf(h)] });
         }
         sprites.sort((p, q) => p.z - q.z);   // lowest first, as they stack on the watch
@@ -198,23 +205,27 @@ export async function open(id) {
       for (const [o, s] of shown) o.visible = s;
       renderer.setSize(1, 1, false);   // the big buffer is not needed between bakes
     }
+    const err = ctxGL.getError();
+    if (err !== ctxGL.NO_ERROR) { base = null; sprites = []; size = 0; failed = err; return false; }
     return true;
   }
 
-  function draw(ctx, date, still) {
-    if (!base) return;
-    if (date.toDateString() !== day) bake(size, date);
+  function draw(ctx, date, still, scale = 1) {
+    if (base && date.toDateString() !== day) bake(size, date);
+    if (!base) return false;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.drawImage(base, 0, 0);
     pose(date);
-    const p = P(), pi = inv(p);
+    const p = P(), pi = inv(p), sp = mul([scale, 0, 0, scale, 0, 0], p);
     for (const s of sprites) {
       if (still && s.seconds) continue;
       // canvas pixels -> mm -> (undo the baked pose) -> (the pose now) -> canvas pixels
-      const m = mul(p, mul(flat(s.hand.matrixWorld), mul(s.back, pi)));
+      const m = mul(sp, mul(flat(s.hand.matrixWorld), mul(s.back, pi)));
       ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
       ctx.drawImage(s.pic, s.x, s.y);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return true;
   }
 
   function key(date, still) {
@@ -241,5 +252,5 @@ export async function open(id) {
     base = null; sprites = [];
   }
 
-  return { bake, draw, key, dispose, get size() { return size; } };
+  return { bake, draw, key, dispose, get size() { return size; }, get error() { return failed; } };
 }
