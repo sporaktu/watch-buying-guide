@@ -28,7 +28,7 @@ export const D = {
   bezelInnerR: 19.5,    // the polished top runs from here out to the bulge
   // --- crystal: domed sapphire with an arched edge, standing 2.3 over the bezel at the centre (case.js) ---
   glassR: 19.45,        // where it comes out of the bezel, at bezelTop
-  glassShoulderR: 18.2, // the arched edge ends here...
+  glassShoulderR: 18.6, // the arched edge ends here...
   glassShoulderZ: 10.25, // ...at this height; from there a shallow dome
   glassTop: 10.8,       // top of the dome at the centre
   glassThick: 1.1,      // so its underside is at 9.7 at the centre and about 9.15 at r 18

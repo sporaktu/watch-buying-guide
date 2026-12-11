@@ -241,7 +241,7 @@ function crystal(M) {
 // This watch's sapphire (M is this build's own copy of the kit's materials). A domed crystal always has some part
 // that mirrors a lamp, so it returns a little less than the kit's glass at a glancing angle (`edge`), and its
 // underside `inner` of that. `body` is the strength of the glass's own tint where it turns away from the eye.
-const GLASS = { edge: 0.12, inner: 0.4, body: 0.5 };
+const GLASS = { edge: 0.09, inner: 0.4, body: 0.5 };
 function tuneGlass(M) {
   M.crystal.specularIntensity = GLASS.edge;
   M.crystalInner.specularIntensity = GLASS.edge * GLASS.inner;

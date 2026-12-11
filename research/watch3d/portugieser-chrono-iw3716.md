@@ -79,7 +79,7 @@ The task describes a steel Portugieser Chronograph with a silver dial, blue hand
 | Dial edge | r 17.0, then a 0.2 shadow | [P: front] |
 | Ring of blue beads | r 16.55; 0.32 across at minutes, 0.65 at hours | [P: front] |
 | Sub-dials | centres 8.1 above and below the centre; sunk circle r 5.76, floor r 5.63 | [P: front] |
-| Numerals | 2.3 to 2.45 tall; box centres on r 14.4 (3 and 9 on 14.6) | [P: front] |
+| Numerals | 2.3 to 2.45 tall; 12 and 6 centred on r 14.4, 3 and 9 on 14.6, the other eight on r 13.7 to 14.5, each where the picture has it | [P: front] |
 | Crown | end face 23.6 from the centre; 5.8 across | [P: front for reach, profile for width] |
 | Pushers | 30 degrees above and below 3 o'clock; cap face 22.9 from the centre | [P: front] |
 | Pusher cap and stem | cap 5.0 across and 1.9 deep, stem 2.6 across | [E: profile and three-quarter] |
@@ -115,7 +115,8 @@ The task describes a steel Portugieser Chronograph with a silver dial, blue hand
   off by the sub-dials: only the upper two-thirds of the 12 and the lower two-thirds of the 6 show [P: front]. The
   face is a rounded classical one with some stroke contrast: the 1 is a plain stick 0.39 wide with no flag or foot
   (so 11 is two sticks 1.49 apart and 10 a stick and an oval), the 4 is closed, the 7 has a gently curved stem, the 2
-  has a flat foot, the 3 a flat top [P: front].
+  has a flat foot, the 3 a round top [P: front]. The foot of the 2 is hidden by the minute hand in every picture
+  found, so its shape is inferred from the 2 of the 12.
 - **Beads:** 60 round blue beads on r 16.55, larger at each hour, all twelve hours included [P].
 - **Flange:** printed black. Four marks to the second (240 in all): short marks at the quarters, longer ones at each
   whole second, a short thick block at each five seconds with the figures 5, 10 ... 60 outside it, 60 at the top. The
