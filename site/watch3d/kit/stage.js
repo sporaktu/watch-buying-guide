@@ -730,7 +730,7 @@ export async function mount(container, options = {}) {
       const list = document.createElement('select');
       list.setAttribute('aria-label', 'View of the watch');
       list.style.cssText = 'display:none;height:34px;margin:0 0 0 8px;padding:0 8px;border:1px solid var(--ink,#111);border-radius:0;'
-        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;opacity:.92;max-width:44vw';
+        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;opacity:.92;flex:0 1 auto;min-width:0;text-overflow:ellipsis';
       const blank = document.createElement('option');
       blank.value = ''; blank.hidden = true; blank.textContent = 'Turned by hand';
       list.append(blank);
@@ -759,7 +759,8 @@ export async function mount(container, options = {}) {
         fb.title = full.on ? 'Leave full screen (F or Esc)' : 'Full screen (F)';
         // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
         const size = full.on ? '44px' : '34px';
-        for (const b of ui.querySelectorAll('button')) { b.style.width = size; b.style.height = size; }
+        for (const b of ui.querySelectorAll('button')) { b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
+        ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
         list.style.height = size;
         list.style.display = full.on ? 'block' : 'none';
         ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
