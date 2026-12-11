@@ -53,8 +53,11 @@ function boss(r, z0, z1, { chamfer = 0.04, segs = 64, y = 0 } = {}) {
   return y ? xform(g, { t: [0, y, 0] }) : g;
 }
 
-/** A lume pad: a low plate with a softened edge, its top PROUD above the metal at z. */
-const pad = (outline, z) => bevelPlate(outline, z - 0.03, z + PROUD, 0.02, { drop: 0.012 });
+/** A lume pad: a low plate with a softened edge, its top PROUD above the metal at z, its foot sunk into the blade. */
+const pad = (outline, z) => bevelPlate(outline, z - 0.07, z + PROUD, 0.02, { drop: 0.012 });
+// Each blade is roofed: a wide facet falls away from the flat middle (where the lume lies) to either edge, so the
+// two sides of a polished hand mirror different parts of the room and one of them is always lit.
+const ROOF = { hour: [0.2, 0.06], minute: [0.26, 0.07] };
 
 function hourHand(M) {
   const g = new THREE.Group();
@@ -69,7 +72,7 @@ function hourHand(M) {
   const a0 = Math.atan2(-Math.sqrt(ringR * ringR - stem * stem), stem);
   const right = [[stem, -0.45], ...arc(0, ringY, ringR, a0, a1, 56), [0, D.hourLen]];
   g.add(mesh(merge([
-    bevelPlate(mirrored(right), z0, z1, 0.07, { drop: 0.045, under: true }),
+    bevelPlate(mirrored(right), z0, z1, ROOF.hour[0], { drop: ROOF.hour[1], under: true }),
     flat(boss(HUB.hour, z0 - 0.02, z1 + 0.05, { chamfer: 0.05 })),
   ]), M.gold, 'hour hand'));
 
@@ -95,7 +98,7 @@ function minuteHand(M) {
   g.name = 'minute hand';
   const z1 = D.minuteZ, z0 = z1 - THICK;
   const { half, neck, taper } = MINUTE;
-  const blade = bevelPlate(mirrored([[neck, -0.5], [neck, 0.95], [half, 2.3], [half, taper], [0, D.minuteLen]]), z0, z1, 0.08, { drop: 0.045, under: true });
+  const blade = bevelPlate(mirrored([[neck, -0.5], [neck, 0.95], [half, 2.3], [half, taper], [0, D.minuteLen]]), z0, z1, ROOF.minute[0], { drop: ROOF.minute[1], under: true });
   g.add(mesh(merge([blade, flat(boss(HUB.minute, z0 - 0.05, z1 + 0.05, { chamfer: 0.05 }))]), M.gold, 'minute hand'));
   const w = 0.3;
   g.add(mesh(pad([[-w, 2.55], [w, 2.55], [w, taper - 0.2], [0, taper + 0.4], [-w, taper - 0.2]], z1), M.white, 'minute hand lume', false));

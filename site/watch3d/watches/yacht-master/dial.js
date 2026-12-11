@@ -33,7 +33,7 @@ const CORONET = { h: 1.85, y: 6.45, top: 0.2 };
 
 // The sunray plate: a metal brushed in rays from the centre. Tuned against the square-on picture, where the slate
 // runs from about 72 (of 255) across the rays' dark quarter to about 135 in the bright wedges.
-const SUNRAY = { colour: '#565960', metal: 0.72, rough: 0.4, anisotropy: 0.85, rays: 2600 };
+const SUNRAY = { colour: '#6a6a6d', metal: 0.9, rough: 0.38, anisotropy: 0.9, rays: 5200 };
 
 // ---------------------------------------------------------------------------------------------
 // the serif wordmark: five letters drawn as outlines, 1 tall, thick stems, thin arms and slab serifs.
@@ -155,8 +155,8 @@ function rays(x, pal) {
   for (let n = 0; n < SUNRAY.rays; n++) {
     const a = r() * TAU, r0 = r() * r() * 9, r1 = Math.min(SLATE_R, r0 + 2 + r() * 12);
     x.strokeStyle = (n & 1) ? pal.rayLight : pal.rayDark;
-    x.globalAlpha = 0.05 + 0.13 * r();
-    x.lineWidth = 0.012 + 0.03 * r() * r();
+    x.globalAlpha = 0.03 + 0.08 * r();
+    x.lineWidth = 0.01 + 0.026 * r() * r();
     x.beginPath(); x.moveTo(r0 * Math.sin(a), r0 * Math.cos(a)); x.lineTo(r1 * Math.sin(a), r1 * Math.cos(a)); x.stroke();
   }
   x.globalAlpha = 1;
@@ -194,15 +194,15 @@ function paintDial(x, pal) {
   // rehaut: one letter over each minute mark, tops outward, reading clockwise; a coronet at 12; the gap at 6 is
   // where the real ring carries a serial, and stays plain. On the right X stands at the hours, on the left R.
   x.fillStyle = pal.engrave;
-  onCircle(x, ENGRAVE_R, 0, () => { x.scale(1.05, 0.86); drawCoronet(x, 0, 0, 1); });
+  onCircle(x, ENGRAVE_R, 0, () => { x.scale(0.95, 0.76); drawCoronet(x, 0, 0, 1); });
   for (let i = 1; i < 60; i++) {
     if (i > 25 && i < 35) continue;
     const g = GLYPH['ROLEX'[i <= 25 ? (i - 1) % 5 : i % 5]];
-    onCircle(x, ENGRAVE_R, i * 6, () => { x.scale(0.84, 0.68); x.translate(-g.w / 2, -0.5); g.draw(x, ENGRAVE_STEM); });
+    onCircle(x, ENGRAVE_R, i * 6, () => { x.scale(0.7, 0.56); x.translate(-g.w / 2, -0.5); g.draw(x, ENGRAVE_STEM); });
   }
 }
 
-const COLOUR = { slate: SUNRAY.colour, rayLight: '#8d9098', rayDark: '#25272b', print: '#f3f3ee', blue: '#45aee0', steel: '#ffffff', engrave: '#7c7e83' };
+const COLOUR = { slate: SUNRAY.colour, rayLight: '#8d9098', rayDark: '#25272b', print: '#f3f3ee', blue: '#45aee0', steel: '#ffffff', engrave: '#8e9096' };
 // Red is height (the rehaut's engraving is sunk), green is roughness, blue is how far the surface is metal.
 const byte = (v) => Math.round(255 * v);
 const SURFACE = {
@@ -473,12 +473,11 @@ export function buildDial({ M, renderer, report }) {
   outer.forEach((p, i) => (i ? hole.lineTo(p[0], p[1]) : hole.moveTo(p[0], p[1])));
   hole.closePath();
   shape.holes.push(hole);
-  // A metal, but not wholly: the part that is not mirrors less at a glancing angle, where the studio's overhead bank
-  // would otherwise white the dial out under the flat crystal, and gives the slate its floor where no lamp reaches.
+  // A metal whose roughness is far greater across the rays than along them (the anisotropy map says which way that
+  // is at each point). The print's share of the same maps is not metal and has no grain.
   const slate = new THREE.MeshPhysicalMaterial({
     map, roughnessMap: surf, metalnessMap: surf, roughness: 1, metalness: 1,
     anisotropy: SUNRAY.anisotropy, anisotropyMap: sunrayMap(),
-    specularIntensity: 0.25,
   });
   slate.name = 'slate sunray and print';
   const plate = new THREE.Mesh(dialUV(new THREE.ShapeGeometry(shape, 240)), slate);
