@@ -39,7 +39,7 @@ const LOOKS = {
     // the look's materials as drawn under the studio's lamps, against the maker's render [R]: the cloth's sheen, the
     // surface's mirror-like share (gloss, 1 = a plain dielectric), the yarns' crowns and the dark between them (times
     // STRAP_COL's top and deep), how far the map shades the hollows, the thread's and the lining's tone
-    sheen: 0.16, gloss: 0.25, crownTone: [1.5, 1.32, 1.16], deepTone: 0.1, shade: 0.92, threadTone: 0.6, liningTone: 1, liningRelief: 0.45,
+    sheen: 0.16, gloss: 0.25, crownTone: [2.0, 1.7, 1.45], deepTone: 0.08, shade: 0.92, threadTone: 0.6, liningTone: 1, liningRelief: 0.2,
   },
   tan: {
     marginThick: 2.05, marginGain: 0.6,
@@ -47,13 +47,13 @@ const LOOKS = {
     roll: 0.16,                           // [R] the leather is turned over a rounded edge
     stitchIn: 2.3,                        // [R]
     stitchFrom: 4.4,                      // [R]
-    stitchLen: 2.7, stitchGap: 0.45, stitchW: 0.34, stitchH: 0.24, stitchSlant: 0.24,   // [R] a thick twisted thread, each stitch lying a little askew
+    stitchLen: 2.7, stitchGap: 0.3, stitchW: 0.34, stitchH: 0.24, stitchSlant: 0.24,   // [R] a thick twisted thread, each stitch lying a little askew
     grooveW: 0.6, grooveD: 0.16, pitR: 0.46, pitD: 0.24,
     edgeWrap: 2,                          // [R] the rows start with two turns of thread over the edge
     liningIn: 0, liningStep: 0,
     liningSlope: 6, burnish: 0.3,         // the leather darkens towards its burnished edge
     holePatch: 0,
-    sheen: 0, gloss: 0.6, crownTone: [0.7, 0.7, 0.7], deepTone: 0.55, shade: 0.5, threadTone: [0.4, 0.28, 0.15], liningTone: 0.9, liningRelief: 0.25,
+    sheen: 0, gloss: 0.45, crownTone: [0.82, 0.8, 0.68], deepTone: 0.5, shade: 0.5, threadTone: [0.3, 0.2, 0.1], liningTone: 0.9, liningRelief: 0.25,
   },
 };
 const EDGE_R = 0.3;          // rounding of the sealed edge
@@ -81,6 +81,7 @@ const STEP = 0.45;           // distance between stations along a piece
 const ATLAS_W = 4096, STRIP_H = 1024, XH = 10.75;
 const RELIEF = 1.25;         // the normal map's slopes are the height field's times this
 const LINING_TILE = 20;      // mm to one repeat of the lining's grain
+const GRAIN = 0.26, GRAIN_N = 60;          // the leather's grain: cells about this many mm across [R], in a tile of this many
 // The sailcloth [R]: fat yarns lying in bands that fall to the right at WEAVE_A as the 12 o'clock piece is seen from
 // the front; each shows as floats WEAVE_L long, and each band is shifted against the last, so the floats' ends line up
 // as the ribs seen from a distance.
@@ -139,30 +140,62 @@ function weave(turned) {
   return (s, x, out) => {
     const X = sx * x, p = (X * ca + s * sa) / WEAVE_L, q = (-X * sa + s * ca) / WEAVE_W;
     const jb = Math.floor(q), qf = q - jb - 0.5, pp = p + jb * WEAVE_SHIFT, ib = Math.floor(pp), pf = pp - ib - 0.5;
-    const tone = hash(ib, jb), a2 = Math.abs(2 * pf), b2 = Math.abs(2 * qf);
-    // a float is a plump length of yarn: round across, and diving under its neighbours at each end
-    const c = Math.sqrt(Math.max(0, 1 - b2 * b2)), e = Math.pow(Math.max(0, 1 - Math.pow(a2, 2.6)), 0.55);
+    const tone = hash(ib, jb), t = pf + 0.5, tail = smooth((t - 0.5) / 0.5);
+    // A float is a plump length of yarn. Its head (the end towards the upper left on the 12 o'clock piece) comes up
+    // steeply from under the float before it; its tail sinks and narrows as it goes under the next one's head.
+    const e = t < 0.2 ? Math.sqrt(1 - (1 - t / 0.2) ** 2) : 1 - 0.8 * tail;
+    const b2 = Math.abs(2 * qf) / (0.9 - 0.22 * tail), c = Math.sqrt(Math.max(0, 1 - b2 * b2));
     let h = c * e;
     // its fibres, lying a little across it: coarse ones in the height, finer ones in the shade
     const fibre = Math.sin(TWO_PI * (qf * 3 + pf * 0.5 + tone)), fine = Math.sin(TWO_PI * (qf * 6.5 + pf * 0.9 + 7 * tone));
     h *= 1 + 0.07 * fibre;
     out.h = (h - 1) * WEAVE_H;
-    out.m = 0.8 + 0.14 * tone + (0.05 * fibre + 0.07 * fine) * h;
-    out.k = 1 - smooth(h / 0.72);
+    out.m = 0.76 + 0.14 * tone + (0.05 * fibre + 0.14 * fine) * h;
+    out.k = 1 - smooth(h / 0.7);
   };
 }
 
-/** The leather at (s, x): a fine pebbled grain with pores, a few wrinkles, and the pull-up's light and dark. */
+/**
+ * The leather's grain as a tile that repeats every GRAIN_N * GRAIN mm both ways: small uneven cells with fine creases
+ * between them. Returns { size, crease, tone }: per point, how far into a crease it is (0..1) and its cell's own tone.
+ */
+function grainTile(seed) {
+  const size = 1024, N = GRAIN_N, crease = new Float32Array(size * size), tone = new Float32Array(size * size);
+  const px = new Float32Array(N * N), py = new Float32Array(N * N), r = rng(seed);
+  for (let k = 0; k < N * N; k++) { px[k] = 0.2 + 0.6 * r(); py[k] = 0.2 + 0.6 * r(); }   // no two points close enough to pinch a cell shut
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const u = (x + 0.5) * N / size, v = (y + 0.5) * N / size, ci = Math.floor(u), cj = Math.floor(v);
+      let d1 = 9, d2 = 9, who = 0;
+      for (let b = -1; b <= 1; b++) {
+        for (let a = -1; a <= 1; a++) {
+          const k = ((cj + b + N) % N) * N + (ci + a + N) % N, d = Math.hypot(ci + a + px[k] - u, cj + b + py[k] - v);
+          if (d < d1) { d2 = d1; d1 = d; who = k; } else if (d < d2) d2 = d;
+        }
+      }
+      crease[y * size + x] = 1 - smooth((d2 - d1) / 0.3);
+      tone[y * size + x] = (px[who] - 0.2) / 0.6;
+    }
+  }
+  return { size, crease, tone };
+}
+
+/** The leather at (s, x): a fine grain of small cells and creases, a few wrinkles, and the pull-up's light and dark. */
 function hide(seed) {
   const fine = makeNoise(seed), finer = makeNoise(seed + 1), vein = makeNoise(seed + 2), cloud = makeNoise(seed + 3), mid = makeNoise(seed + 4), warp = makeNoise(seed + 5);
+  const tile = grainTile(seed + 6), per = tile.size / (GRAIN_N * GRAIN), mask = tile.size - 1;
   return (s, x, out) => {
-    const n = 0.6 * fine(s * 6.1, x * 6.1) + 0.4 * finer(s * 13.7, x * 13.7);
-    const pit = smooth((n - 0.66) / 0.16);
-    const w = warp(s * 0.4, x * 0.4), v = Math.abs(vein(s * 0.8 + 2.5 * w, x * 0.8 - 2.5 * w) - 0.5);
+    const n = 0.6 * fine(s * 4.3, x * 4.3) + 0.4 * finer(s * 8.9, x * 8.9);
+    // the cells are pulled about, so they do not sit in rows
+    const w = warp(s * 0.4, x * 0.4), pa = 34 * (mid(s * 1.2 + 7, x * 1.2) - 0.5), pb = 34 * (cloud(s * 1.2, x * 1.2 + 3) - 0.5);
+    const q = (Math.floor(x * per + pa) & mask) * tile.size + (Math.floor(s * per + pb) & mask);
+    // the grain is stronger in some places than in others
+    const g = tile.crease[q] * (0.35 + 0.65 * smooth((mid(s * 0.33 + 4, x * 0.33) - 0.25) / 0.4));
+    const v = Math.abs(vein(s * 0.8 + 2.5 * w, x * 0.8 - 2.5 * w) - 0.5);
     const crease = (1 / (1 + (v / 0.011) ** 2)) * smooth((mid(s * 0.55 + 9, x * 0.55) - 0.56) / 0.14);
-    out.h = -0.022 * pit - 0.012 * crease - 0.012 * (1 - n);
-    out.m = 0.82 + 0.18 * (0.5 * cloud(s * 0.1, x * 0.1) + 0.3 * mid(s * 0.47, x * 0.47) + 0.2 * n);
-    out.k = Math.min(1, 0.18 * pit + 0.16 * crease);
+    out.h = -0.02 * g - 0.014 * crease - 0.014 * (1 - n);
+    out.m = (0.6 + 0.4 * (0.3 * cloud(s * 0.1, x * 0.1) + 0.3 * mid(s * 0.47, x * 0.47) + 0.2 * mid(s * 1.6 + 5, x * 1.6 + 3) + 0.2 * n)) * (0.9 + 0.1 * tile.tone[q]);
+    out.k = Math.min(1, 0.26 * g + 0.2 * crease);
   };
 }
 
@@ -761,7 +794,7 @@ export async function buildStrap({ M, F, report, look = 'sailcloth' }) {
   const topTone = rgb(C.top), thread0 = F.strapThread.color.clone();
   if (Array.isArray(K.threadTone)) { thread0.r *= K.threadTone[0]; thread0.g *= K.threadTone[1]; thread0.b *= K.threadTone[2]; } else thread0.multiplyScalar(K.threadTone);
   // the cloth's yarns are a little lighter on their crowns than the render's median, which takes in the dark between them
-  const tones = { top: topTone.map((v, i) => v * K.crownTone[i]), deep: rgb(C.deep).map(v => v * K.deepTone), patchTone: rgb(C.lining).map((v, i) => 0.6 * v + 0.4 * topTone[i]), thread: [thread0.r, thread0.g, thread0.b], toSRGB };
+  const tones = { top: topTone.map((v, i) => v * K.crownTone[i]), deep: rgb(C.deep).map(v => v * K.deepTone), patchTone: rgb(C.lining).map((v, i) => 0.9 * v + 0.1 * topTone[i]), thread: [thread0.r, thread0.g, thread0.b], toSRGB };
   const started = performance.now();
   for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
     paintStrip(st, mk, K, o, tones, maps);
