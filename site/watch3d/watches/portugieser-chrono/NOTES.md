@@ -284,6 +284,26 @@ The first build had a likeness of the movement in `back.js`. It was replaced by 
 - Not done here: the pushers pressed with a real mouse on the live page; the wiring from pusher to movement is
   three lines in `index.js` and the same `chrono` the hands read.
 
+### Lettering and the grey wheels, checked again 2026-12-10
+
+- **The engraving is not mirrored, and nothing was changed.** The back was built on its own and drawn straight on
+  from outside, then laid beside the photograph of the steel watch with 12 o'clock up. On the bridge, "ADJUSTED TO
+  FIVE (5) POS." and "TWENTY-SEVEN (27) JEWELS" are upside down with 12 up on the real calibre and here: they run
+  round the bearing with their feet toward the rim, and read left to right once the watch is turned half round.
+  "C. 69355" and "INTL. WATCH CO." on the lower half are upright. The rotor's "IWC SCHAFFHAUSEN", "MADE IN
+  SWITZERLAND" and the "PROBUS SCAFUSIA" seal turn with the rotor; with the rotor turned to where the photograph
+  has it, each line and the seal fall the same way up as in the photograph. The ring's four lines match it too.
+- **The grey wheels were not reproduced.** Twenty fresh loads of the back view at 3.5 times: all twenty gilt, the
+  same 4,027 gold-coloured pixels, no pixel differing from the first load by more than 8. What the two old grey
+  pictures show: the wheels are drawn whole, with their teeth and grain, in a neutral steel colour (the upper
+  winding wheel averages 84, 90, 101 where the good load has 156, 131, 73), the steel-grained column wheel is
+  identical in both, and the plain gold settings stayed gold. So for that load the gilt grain material had a
+  steel colour; nothing was blank or missing. Three's own code was read (r187, `setProgram`): two materials
+  sharing a program each keep their own uniforms and the colour is sent again whenever the material changes, so
+  the shared program alone does not explain it. Both grey loads fall in minutes when the kit's shader source was
+  being edited for the stripe seam and main was being merged into the working folder the page was served from.
+  That is a coincidence in time, not a mechanism: the cause is still unknown, and nothing was changed for it.
+
 ## Not done
 
 - No README change. (The first build had no release note either; the strap switch has one.)

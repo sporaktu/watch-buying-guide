@@ -171,3 +171,32 @@ at 40094ff merged in.
   0.35 mm, and three faults in the kit's `plate()` and shader that nothing here set off were fixed.
 - **Not done:** the pushers pressed with a real mouse on the live page (the motion check fed the movement the
   same `chrono` object the hands use); frame rate on a slow machine.
+
+## Lettering, checked again 2026-12-10
+
+Asked whether the engraving reads mirrored through the glass. It does not, and nothing was flipped. Each line was
+compared with the back built on its own and drawn straight on from outside (no bracelet in the way), beside
+Breitling's picture and the photographs:
+
+- **Nothing is mirror writing.** Every line reads left to right when its letters are stood upright.
+- **Much of it is upside down or on its side with 12 o'clock up, as on the watch.** "AB0139 · 3 BAR" at the top
+  of the ring has its tops toward the centre, so it reads upside down from above; Breitling's own picture shows
+  it so. "SWISS" and "FORTY SEVEN 47" run down the bridge's left side and "MADE" and "JEWELS" slope down to the
+  right. On the rotor, "BREITLING" and the rim's "CHRONOMETRE OFFICIELLEMENT CERTIFIE" are upright only while the
+  weight hangs at 6; turn the watch and they turn with it.
+- **What was wrong: the bridge was too small for its lettering.** Its lower left edge ran through "FORTY SEVEN
+  47" and stopped short of "JEWELS", so only "FORTY S" showed and "JEWELS" was missing; with "SWISS" and "MADE"
+  half under the rotor's arm, the line read as fragments. The edge now runs just outside the lettering, as the
+  photographs with the rotor turned away show, and all four lines are there.
+- **"BREITLING" on the balance cock's foot** had the foot's screw over its first two letters. The screw is now at
+  the far end of the foot and smaller, and the name is whole. It is still larger and nearer the rim than the
+  macro photograph shows.
+- **Checks:** six views exit 0 with no console message and 0 warnings (422,565 triangles, 339 draw calls, 160
+  geometries, 20 textures). Against main: hero 29 pixels differ and front 27 (largest difference 2), side 2,
+  bracelet 0; back 312, all on the case back where the bridge and cock changed; clasp 87, of which 65 are on the
+  case back (largest difference 157, over that view's limit of 150 for this reason) and 22 are the page's
+  heading behind the watch, none by more than 8. Back view at 3.5 times from both
+  sides, from below and at mid distance: no console message.
+- **Still true:** the page has no straight-on view of the back, so on the page the small bridge lettering is
+  always seen at a slant and partly under the rotor's arm, as on the watch.
+
