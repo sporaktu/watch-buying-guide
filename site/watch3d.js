@@ -29,6 +29,8 @@
     'Slate dial, platinum bezel': { id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
   };
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
+  const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
+  const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
   const FACES = Object.keys(WATCHES);
   const anyFace = () => FACES[Math.floor(Math.random() * FACES.length)];
   const FAILED = 'The 3D watch could not be shown on this device.';
@@ -115,7 +117,7 @@
       report = JSON.stringify({ watch: handle.about ? handle.about.id : null, warnings: ['report is not plain data: ' + why] });
     }
     stage.dataset.watch3dReport = report;
-    if (!quiet) say('3D watch shown. Drag to turn it, or choose a view.');
+    if (!quiet) say(was && handle.fullscreen ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
     run();
   }
 
@@ -151,7 +153,8 @@
   function open() {
     if (!on) return;
     if (handle && !pending && handle.about && handle.about.id === want) { show(); return; }
-    if (handle) { handle.stop(); handle.canvas.hidden = true; }
+    // In full screen the canvas stays (hiding it would leave full screen) with the last watch's picture under the label.
+    if (handle) { handle.stop(); if (!handle.fullscreen) handle.canvas.hidden = true; }
     stage.classList.add('loading'); wait.textContent = 'Building the watch';
     if (!quiet) say('Building the 3D watch');
     if (building) return;   // the stage is being made: open() runs again when it is
@@ -164,6 +167,9 @@
     handle.show(id).then(() => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
       pending = null;
+      // Switched in full screen: leaving it goes to this watch's three-quarter view (the stage's doing), so the list
+      // and the address go there too, not back to the view the last watch had.
+      if (wasListed) wasListed = { value: 'hero', turnedFrom: '', label: byHand };
       if (view.value && view.value !== 'hero') handle.setView(view.value, true);   // a view chosen while it was building
       open();   // shows it, or switches again if the reader has asked for another since, or nothing if they left
     }, err => { if (mine === ticket) fail(err); });
@@ -184,6 +190,8 @@
       },
       // The stage's own view list, shown in full screen, uses the names this one does.
       viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
+      // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
+      watchList: { items: FACES.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].name })), onPick: id => pickFace(faceOf(id)) },
       // Full screen: leaving puts the camera back where it was on entering, so the list and the address go back too.
       onFullscreen: entering => {
         act();
@@ -232,7 +240,8 @@
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit, so the address names it.
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); btn.focus(); });
-  picker.addEventListener('change', () => { act(); if (WATCHES[picker.value] && dials.choose(picker.value)) mark(); });
+  function pickFace(face) { act(); if (WATCHES[face] && dials.choose(face)) mark(); }
+  picker.addEventListener('change', () => pickFace(picker.value));
   view.addEventListener('change', () => { if (!view.value) return; act(); unturn(); if (handle) handle.setView(view.value); if (on) mark(); });
   document.addEventListener('wbm-dial', () => {
     if (!on) return;

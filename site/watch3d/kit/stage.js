@@ -137,6 +137,10 @@ function makeClock(time, date) {
  *                'Three-quarter' unless given); a view left out shows its own name
  *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
  *                the camera is back where it was on entering
+ *        watchList: { items: [{ id, name }], onPick(id) }, the watches the reader can switch to in full screen: a list
+ *                of their names with previous and next buttons, on a row above the buttons, and the left and right
+ *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
+ *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none.
  *
  * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
  * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
@@ -152,7 +156,8 @@ function makeClock(time, date) {
  * stage is more than 720 px across), and a list of the named views shows beside the buttons, since the page's own
  * controls are out of reach. Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
  * Leaving puts back the container's size, the shadow map, and the camera exactly where it was on entering (the view,
- * the reader's zoom and the framing): what the reader did in full screen is not carried back to the page. Leaving
+ * the reader's zoom and the framing): what the reader did in full screen is not carried back to the page. A watch
+ * shown in full screen (show() while it is on) stays in full screen, and leaving then puts it in its three-quarter view. Leaving
  * also happens when the stage is disposed or its canvas hidden. The handle's fullscreen says whether it is on, and
  * setFullscreen(on) asks for it (the API's full screen only from a reader's press or key, else it maximizes).
  *
@@ -551,6 +556,9 @@ export async function mount(container, options = {}) {
     };
     let syncFull = () => {};
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
+    let syncWatch = () => {};  // (id): the full-screen watch list names this watch
+    let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
+    let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
 
     // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
     // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
@@ -752,6 +760,41 @@ export async function mount(container, options = {}) {
         if (typeof options.onView === 'function') options.onView(n);
       });
       ui.append(list);
+      // The watches (options.watchList), shown only in full screen on a row of their own above the buttons: the
+      // previous one, the list, the next one. The stage only asks: onPick(id) is the page's, which shows the watch
+      // through show() as it would for its own list, so the page's list and address follow.
+      const wl = options.watchList && Array.isArray(options.watchList.items) && typeof options.watchList.onPick === 'function'
+        ? options.watchList.items.filter(w => w && typeof w.id === 'string' && typeof w.name === 'string') : [];
+      if (wl.length > 1) {
+        const row = document.createElement('div');
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-label', 'Switch watch');
+        row.style.cssText = 'display:none;flex:0 0 100%;margin:0 0 8px;min-width:0';
+        const pick = document.createElement('select');
+        pick.setAttribute('aria-label', 'Choose a 3D watch');
+        pick.style.cssText = list.style.cssText;   // as the view list, but always shown in its row, and filling it
+        Object.assign(pick.style, { display: 'block', margin: '0 -1px 0 0', flex: '1 1 auto', width: 'auto', minWidth: '0' });
+        for (const w of wl) { const o = document.createElement('option'); o.value = w.id; o.textContent = w.name; pick.append(o); }
+        const ask = (id) => {
+          if (!wl.some(w => w.id === id)) return;
+          pick.value = id;
+          options.watchList.onPick(id);
+        };
+        stepWatch = (by) => {
+          const at = wl.findIndex(w => w.id === pick.value);
+          ask(wl[((at < 0 ? 0 : at) + by + wl.length) % wl.length].id);
+        };
+        const prev = button('‹', 'Previous watch (←)', () => stepWatch(-1));
+        prev.setAttribute('aria-keyshortcuts', 'ArrowLeft');
+        const next = button('›', 'Next watch (→)', () => stepWatch(1));
+        next.setAttribute('aria-keyshortcuts', 'ArrowRight');
+        for (const b of [prev, next]) { b.style.fontSize = '26px'; b.style.lineHeight = '0'; b.style.paddingBottom = '3px'; }
+        listen(pick, 'change', () => ask(pick.value));
+        row.append(prev, pick, next);
+        ui.prepend(row);
+        syncWatch = (id) => { if (wl.some(w => w.id === id)) pick.value = id; };
+        watchRow = row;
+      }
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -769,10 +812,16 @@ export async function mount(container, options = {}) {
         const size = full.on ? '44px' : '34px';
         for (const b of ui.querySelectorAll('button')) { b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
         ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
-        list.style.height = size;
+        for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
         list.style.display = full.on ? 'block' : 'none';
         ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
         ui.style.bottom = full.on ? 'max(12px, env(safe-area-inset-bottom))' : '8px';
+        ui.style.flexWrap = full.on ? 'wrap' : 'nowrap';
+        if (watchRow) {
+          // A set width, so the row of watches can take all of it and the buttons and view list go on the line below.
+          watchRow.style.display = full.on ? 'flex' : 'none';
+          ui.style.width = full.on ? 'min(460px, calc(100% - 24px))' : '';
+        }
       };
       syncFull();
     }
@@ -794,7 +843,8 @@ export async function mount(container, options = {}) {
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : ''].filter(Boolean).join(' '));
     const onKey = (ev) => {
-      if (ev.ctrlKey || ev.metaKey || ev.altKey || !current) return;
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!current && !(full.on && (ev.key === 'f' || ev.key === 'F'))) return;   // F still leaves while the next watch builds
       if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
       else if (ev.key === '-' || ev.key === '_') zoom(STEP);
       else if (ev.key === '0' && ev.target === canvas) reset();
@@ -1018,6 +1068,16 @@ export async function mount(container, options = {}) {
     listen(document, 'keydown', (ev) => {
       if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container) { ev.preventDefault(); setFull(false); }
     });
+    // In full screen, the left and right arrow keys ask for the previous and next watch (options.watchList), unless the
+    // focus is in a field or list, whose own arrows they are.
+    listen(document, 'keydown', (ev) => {
+      if (!full.on || !stepWatch || disposed || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      const t = ev.target;
+      if (t && t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+      ev.preventDefault();
+      stepWatch(ev.key === 'ArrowLeft' ? -1 : 1);
+    });
     // In full screen the reader sees the watch several times larger, so the shadow of the hands needs the finer map
     // even where the page asked for the smaller one (a narrow window, chosen at mount). The normal size keeps the
     // map the page asked for.
@@ -1189,8 +1249,16 @@ export async function mount(container, options = {}) {
       const mine = mod.about.views || {};
       for (const name of Object.keys(VIEWS)) if (Object.prototype.hasOwnProperty.call(mine, name)) views[name] = mine[name];
       canvas.setAttribute('aria-label', mod.about.label);
+      syncWatch(id);
+      turn.wait = FIRST;   // a new watch sets out on its slow turn as the first one did, once the loop starts
       try {
         place('hero', true);
+        // Shown in full screen: leaving full screen puts back this watch's own three-quarter view, not the camera
+        // the watch before it had on entering.
+        if (full.on && full.saved) {
+          full.saved = { pos: camera.position.clone(), target: controls.target.clone(),
+            home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
+        }
         renderOnce();   // the first frame, which also compiles the shaders
       } catch (err) {
         unload();
