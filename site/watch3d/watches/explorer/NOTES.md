@@ -130,7 +130,7 @@ Every figure in the research file is marked stated, measured or estimate. The on
 
 ## Measures
 
-- Started 17:34 EST, finished 19:05 EST on 2026-12-10: 1 hour 31 minutes. The five part-building agents ran in parallel for
+- Started 17:34 EST, finished 19:10 EST on 2026-12-10: 1 hour 36 minutes. The five part-building agents ran in parallel for
   about 50 minutes of it, with cheaper agents for the lookups and checks.
 - Lines in this folder: 2,944 of JavaScript in 11 files (bracelet 630, dial 573, clasp 489, case 334, bezel 246,
   hands 209, band 130, dims 125, back 105, coronet 53, index 50), plus this file. Research file: 169 lines.
@@ -145,8 +145,8 @@ All on this machine's graphics card (`ANGLE (NVIDIA Corporation, NVIDIA GeForce 
 - The six views with the kit's own tool, strict, twice: exit 0, no console message, no warning; the two sets
   differ by at most 119 pixels and 1 level. One further run stopped part way because the browser could not get a
   graphics context (the card was nearly full, with other builds running); it passed when run again.
-- Nine close-ups at 40 to 50 mm (dial, numerals, crown, lug, clasp, links, bezel) and sixteen shots round the watch
-  from below and above: no page colour through a seam.
+- Nine close-ups at 40 to 70 mm (dial, numerals, crown, lug, clasp, links, case back, bezel), sixteen shots round the watch
+  from below and above, and the end links from underneath on the final code: no page colour through a seam.
 - The loop check on the watch's own `buildBracelet`: passes (12 pins, 10 links, largest joint turn 35 degrees);
   fails with `segments=3`, so it can fail.
 - Switching between the three watches five times round: one 3D canvas, and each watch's triangle, geometry and
