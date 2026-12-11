@@ -13,7 +13,27 @@ export const COL = {
   leatherDeep: 0x2e1d15, // the same in the creases between scales and at the edges
   thread: 0x4a3024,      // tone-on-tone stitching, a little darker than the lit leather
   lining: 0x64493a,      // the strap's lining, a smooth mid-brown
+  // The blue strap (IW371605 as sold): a deep navy alligator, tone-on-tone thread, near-black edges and lining.
+  navyLeather: 0x1d2438,       // sampled on a lit studio picture of the strap, (44, 48, 60) lit and (20, 23, 32) in shade
+  navyLeatherDeep: 0x0d1019,
+  navyThread: 0x20263a,
+  navyEdge: 0x0d1018,
+  navyLining: 0x1a1a1d,
 };
+
+/** The leather of one strap, made afresh for each so a strap swap frees its own: brown (the colours above) or blue. */
+export function leatherFinish(look) {
+  const blue = look === 'blue';
+  return {
+    leather: new THREE.MeshPhysicalMaterial({
+      color: blue ? COL.navyLeather : COL.leather, metalness: 0, roughness: blue ? 0.42 : 0.48,
+      clearcoat: blue ? 0.3 : 0.22, clearcoatRoughness: blue ? 0.36 : 0.42,
+    }),
+    leatherEdge: new THREE.MeshStandardMaterial({ color: blue ? COL.navyEdge : COL.leatherDeep, metalness: 0, roughness: blue ? 0.45 : 0.6 }),
+    lining: new THREE.MeshStandardMaterial({ color: blue ? COL.navyLining : COL.lining, metalness: 0, roughness: 0.9 }),
+    thread: new THREE.MeshStandardMaterial({ color: blue ? COL.navyThread : COL.thread, metalness: 0, roughness: 0.8 }),
+  };
+}
 
 export function makeFinish(M) {
   const F = {};
