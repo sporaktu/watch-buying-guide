@@ -36,8 +36,8 @@ const HAIR_GREY = 0.3;      // shade of a face down in a hairline
 // The dark fillers are thicker than the slots they shut, so their faces are inside the steel on both sides: the bar
 // in each gap between two links of a row (an end is never further than 0.041 behind the gap's own face between
 // BAR_V0 and BAR_V1, however the joint is turned, and its crown and round edge draw it back 0.2 more at the row's
-// edges), and the sheet in each hairline, a link's outline drawn in.
-const BAR_T = 0.64, BAR_V0 = -0.45, BAR_V1 = 0.35;
+// edges; its top is at the pin line, well down the slot), and the sheet in each hairline, a link's outline drawn in.
+const BAR_T = 0.64, BAR_V0 = -0.45, BAR_V1 = 0;
 const BAR_EDGE = 0.15;      // a bar stops this far inside the bracelet's polished side
 const PLATE_IN = 0.28, PLATE_T = B.rowGap + 0.04;
 const LUG_HAIR = [-0.012, 0.047];                    // the sheet between a shoulder and the lug beside it, from the shoulder's side
@@ -245,10 +245,11 @@ function strip(G, j0, j1, uv, grey, i0 = 0, i1 = G.rows - 1) {
 /**
  * One piece of steel: `prof` swept from xa to xb. shade[i] is the grey of profile point i on the skin. A side marked
  * `bright` is the bracelet's own edge: its round edge and side face are polished and domed, whatever the skin's
- * finish; the other sides face a hairline and are in shade. With `satinUnder` the part of the skin that faces the
- * wrist is given apart, as `under` (a polished centre link is satin underneath). Returns { skin, under, polished }.
+ * finish; the other sides face a hairline and are in shade. With `satinUnder`, the direction [y, z] that is down
+ * for this piece, the part of the skin that faces the wrist is given apart, as `under` (a polished centre link is
+ * satin underneath). Returns { skin, under, polished }.
  */
-function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0, satinUnder = false }) {
+function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0, satinUnder = null }) {
   const G = sweep(prof, xa, xb, { a, b, crown, nTop }), n = G.n, kinds = G.kinds;
   const len = [0];
   for (let i = 1; i <= n; i++) { const p = prof[i - 1], q = prof[i % n]; len.push(len[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
@@ -264,7 +265,7 @@ function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0, satinUnder = 
   const skin = [], under = [];
   if (!satinUnder) skin.push(strip(G, sA, sB, uv, grey));
   else {
-    const nor = normals2(prof), down = (i) => nor[i % n][1] < -0.45;
+    const nor = normals2(prof), down = (i) => nor[i % n][0] * satinUnder[0] + nor[i % n][1] * satinUnder[1] > 0.45;
     for (let i = 0; i < n;) {   // runs of rows that face the wrist, and runs that do not
       let e = i;
       while (e < n && down(e) === down(i) && down(e + 1) === down(i)) e++;
@@ -350,7 +351,7 @@ function segmentGeometry(k, s0, prof, shade, last, rand) {
     const bright = sideBright(k === 0 ? 0.02 : DOME);
     const g = piece(prof, shade, (y) => at(y)[i].x0, (y) => at(y)[i].x1, {
       a: outer && side < 0 ? bright : SIDE_HAIR, b: outer && side > 0 ? bright : SIDE_HAIR,
-      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE, satinUnder: !outer,
+      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE, satinUnder: outer ? null : [0, -1],
     });
     out[ROW_FINISH[i]].push(...g.skin);
     out.brushed.push(...g.under);
@@ -417,7 +418,7 @@ function endLinkProfiles(p0, h0) {
   const shoulder = densify(roundCorners(S), 0.3);
 
   return {
-    tongue, shoulder, W, us,
+    tongue, shoulder, W, us, down: [-nn[0], -nn[1]],   // down as the first links have it: the tongue's end faces them
     tongueShade: tongue.map(p => occl(2 * (RHO - uOf(p)) + GAP)),
     shoulderShade: shoulder.map(p => occl(2 * (us - uOf(p)) + GAP)),
   };
@@ -431,7 +432,7 @@ function endLink(E, rand) {
     const outer = r.outer;
     const g = piece(outer ? E.shoulder : E.tongue, outer ? E.shoulderShade : E.tongueShade, () => r.x0, () => r.x1, {
       a: i === 0 ? hairEdge : SIDE_HAIR, b: i === 2 ? hairEdge : SIDE_HAIR,
-      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE, satinUnder: !outer,
+      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE, satinUnder: outer ? null : E.down,
     });
     out[ROW_FINISH[i]].push(...g.skin);
     out.brushed.push(...g.under);
@@ -546,7 +547,7 @@ export function buildBracelet({ M, report }) {
       if (!geo[f]) continue;
       const mesh = new THREE.Mesh(geo[f], mats[f]);
       mesh.name = `${f === 'dark' ? 'dark fillers' : f + ' steel'}`;
-      mesh.castShadow = f !== 'dark'; mesh.receiveShadow = true;
+      mesh.castShadow = mesh.receiveShadow = f !== 'dark';   // a filler down a slot takes no light worth a shadow, and its shadow would only band
       half.add(mesh); meshes++;
     }
     group.add(half);
