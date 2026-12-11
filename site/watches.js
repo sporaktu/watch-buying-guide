@@ -11,4 +11,5 @@ window.WBMWatches = [
   { face: 'Silver Portugieser', id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph' },
   { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
   { face: 'Ivory pointer date', id: 'farer-pembroke-iii', name: 'Farer Pembroke III' },
+  { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III' },
 ];
