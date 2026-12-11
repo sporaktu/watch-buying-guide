@@ -1,14 +1,14 @@
 // Case back: solid, screwed, plain. Everything below z = 0 inside D.backR, down to D.backZ at the centre.
 // From the case inward: a short wall up into the case and a small polished chamfer, a wide flat flange brushed in
-// circles, a short polished step down, a sloping wall cut with fine flutes for the maker's key, a narrow satin land,
-// and the plateau: a ring brushed in circles round a plain, slightly domed centre.
+// circles, a short polished step down, a sloping wall cut with fine flutes for the maker's key, a smooth satin ring,
+// and the raised centre: a slightly domed disc with a straight grain, as pictures clasp-1 and clasp-2 show it.
 // No engraving and no wording: the real back carries none.
 // Built in the watch's own frame (it faces -Z); with no lettering there is nothing to mirror.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, lathe, faceted, merge } from '../../kit/geo.js';
+import { TAU, DEG, BRUSH_TILE, lathe, faceted, merge, planarUV } from '../../kit/geo.js';
 import { D } from './dims.js';
 
-/** The back's own figures, mm. The radii of the rings are dims.js's; these are estimates from pictures clasp-1 and back-1. */
+/** The back's own figures, mm. The radii of the fluted ring and the edge are dims.js's; these are read off clasp-1 and clasp-2. */
 export const BACK = {
   flangeZ: -0.35,      // the flat brushed flange
   flangeR0: 14.3,      // its inner edge, at the top of the step down to the flutes
@@ -16,9 +16,15 @@ export const BACK = {
   tuck: 0.2,           // how far the edge wall runs up into the case
   fluteZ1: -0.9,       // the flutes' outer edge (D.backFluteR1) is at this height
   fluteDepth: 0.17,    // how far a valley is cut into the wall
-  rise: 0.07,          // the plateau's brushed ring stands this far above the centre's lowest point, D.backZ
-  centreR: 9.6,        // the plain centre ends here (measured on clasp-1 and back-1: 0.55 of the flange's radius)
-  groove: 0.035,       // a fine step between the plain centre and the brushed ring
+  rise: 0.06,          // the centre disc's edge stands this far above its lowest point, D.backZ: it is slightly domed
+  // LEAD: measured on clasp-2 along the back's long axis, as shares of the edge's 17.4: flutes 12.9 to 14.0 (dims.js
+  // is right), and one more edge at 10.0, where the grain changes. Inside it the centre is brushed in STRAIGHT lines;
+  // from it out to the flutes is a smooth bright ring with no grain. No edge shows at D.backPlateauR (11.8): here it
+  // is where the smooth ring stops being level and starts to rise to the flutes.
+  centreR: 10.0,
+  centreGrain: 'straight',   // 'circles' gives the centre a grain round the axis instead
+  grainDeg: 20,        // the straight grain runs this far off the 3-to-9 axis (it is diagonal on clasp-2)
+  step: 0.03,          // the centre disc stands this far proud of the smooth ring
 };
 
 const mesh = (geo, mat, name) => {
@@ -43,37 +49,46 @@ export function buildBack({ M, renderer, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'case back';
   const B = BACK;
-  const zP = D.backZ + B.rise;                 // the plateau's brushed ring
+  const zP = D.backZ + B.rise;                 // the centre disc's edge
+  const zR = zP + B.step;                      // the smooth ring beside it
   const R0 = D.backFluteR0, R1 = D.backFluteR1, N = D.backFlutes;
 
   // Runs are listed from the centre outward and then up the edge wall: anticlockwise in (r, z), so they face down
   // and out.
 
-  // The plain centre: a shallow dome, lowest at the axis (D.backZ), with a soft sheen and no grain.
-  const domeZ = (r) => D.backZ + (zP + B.groove - D.backZ) * (r / B.centreR) ** 2;
-  const dome = [];
-  for (let i = 0; i <= 14; i++) { const r = B.centreR * i / 14; dome.push([r, domeZ(r)]); }
-  const centre = lathe([dome, [[B.centreR, domeZ(B.centreR)], [B.centreR + 0.05, zP]]], { segs: 192 });
-  const plain = M.polished.clone();
-  plain.name = 'case back, plain centre'; plain.roughness = 0.2;
+  // The centre disc: a shallow dome, lowest at the axis (D.backZ).
+  const domeZ = (r) => D.backZ + B.rise * (r / B.centreR) ** 2;
+  let centre;
+  if (B.centreGrain === 'straight') {
+    const dome = [];
+    for (let i = 0; i <= 16; i++) { const r = B.centreR * i / 16; dome.push([r, domeZ(r)]); }
+    centre = lathe([dome], { segs: 160 });
+    // a straight grain: U runs along it, in mm over the brush tile, whatever the angle round the axis
+    const a = B.grainDeg * DEG;
+    planarUV(centre.rotateZ(-a), BRUSH_TILE / 2).rotateZ(a);
+  } else {
+    // brushed in circles: split into rings so the grain keeps its scale towards the middle
+    const rings = [0, 0.7, 1.7, 3.6, 6.6, B.centreR];
+    centre = merge(rings.slice(1).map((r1, k) => {
+      const r0 = rings[k], run = [];
+      for (let i = 0; i <= 6; i++) { const r = r0 + (r1 - r0) * i / 6; run.push([r, domeZ(r)]); }
+      return lathe([run], { segs: k < 2 ? 48 : 144, rRef: Math.max(0.45, (r0 + r1) / 2) });
+    }));
+  }
 
-  // The plateau's ring, brushed in circles (a lathe run's grain runs round the axis). Split in two so the grain keeps
-  // its scale. It is a hair conical so it does not lie in one plane with anything.
-  const ring = merge([
-    lathe([[[B.centreR + 0.05, zP], [10.7, zP + 0.004]]], { segs: 192 }),
-    lathe([[[10.7, zP + 0.004], [D.backPlateauR, zP + 0.01]]], { segs: 192 }),
-  ]);
-
-  // The land between the plateau and the flutes: satin, a rounded corner off the plateau and a hair of rise.
-  const land = lathe([[
-    [D.backPlateauR, zP + 0.01], [D.backPlateauR + 0.08, zP + 0.02], [D.backPlateauR + 0.2, zP + 0.05],
-    ...bow([D.backPlateauR + 0.3, zP + 0.07], [R0, zP + 0.1], 0.015, 6),
+  // The disc's edge (a fine polished step), then the smooth ring: level to D.backPlateauR, then rising a little to
+  // the foot of the flutes. Satin, with a hair of bow so it carries a soft gradient.
+  const zF0 = zR + 0.12;
+  const rim = lathe([[[B.centreR, zP], [B.centreR + 0.03, zP + 0.012], [B.centreR + 0.05, zR]]], { segs: 192 });
+  const ring = lathe([[
+    ...bow([B.centreR + 0.05, zR], [D.backPlateauR, zR + 0.012], 0.012, 6),
+    ...bow([D.backPlateauR + 0.15, zR + 0.03], [R0, zF0], 0.02, 6),
   ]], { segs: 192 });
 
   // The flutes: V grooves cut into the sloping wall, running out to nothing at its foot and at its top edge.
   // Two columns to a flute, one on each crest and one in each valley, and flat facets between: every flute is the
   // same and its edges are crisp.
-  const zF0 = zP + 0.1, zF1 = B.fluteZ1;
+  const zF1 = B.fluteZ1;
   const wall = [];
   for (let i = 0; i <= 12; i++) {
     const u = i / 12;
@@ -109,11 +124,10 @@ export function buildBack({ M, renderer, frozen, report }) {
   ]], { segs: 256 });
 
   group.add(
-    mesh(centre, plain, 'case back centre'),
-    mesh(merge([ring, flange]), M.brushed, 'case back plateau ring and flange'),
-    mesh(land, M.satin, 'case back land'),
+    mesh(merge([centre, flange]), M.brushed, 'case back centre and flange'),
+    mesh(ring, M.satin, 'case back smooth ring'),
     mesh(flutes, M.polishedAO, 'case back flutes'),
-    mesh(merge([step, bevel]), M.polished, 'case back step and chamfer'),
+    mesh(merge([rim, step, bevel]), M.polished, 'case back step and chamfer'),
   );
 
   if (report) {
@@ -127,12 +141,13 @@ export function buildBack({ M, renderer, frozen, report }) {
     });
     report.back = {
       flutes: N, triangles: tris, drawCalls: draws, lowest: +zMin.toFixed(3), radius: +rMax.toFixed(3),
-      plateauZ: +zP.toFixed(3), flangeZ: B.flangeZ, plainCentreR: B.centreR,
+      centreR: B.centreR, centreEdgeZ: +zP.toFixed(3), centreGrain: B.centreGrain, flangeZ: B.flangeZ,
     };
     const warn = (t) => report.warnings.push(`back: ${t}`);
     if (Math.abs(zMin - D.backZ) > 1e-6) warn(`its lowest point is ${zMin.toFixed(3)}, not D.backZ ${D.backZ}`);
     if (Math.abs(rMax - D.backR) > 1e-3) warn(`it reaches r ${rMax.toFixed(3)}, not D.backR ${D.backR}`);
     if (!(B.centreR < D.backPlateauR && D.backPlateauR < R0 && R1 < B.flangeR0 && B.flangeR0 < edge - c)) warn('its rings are out of order');
+    if (Math.abs(domeZ(0) - D.backZ) > 1e-9) warn('the centre does not reach D.backZ');
   }
   return { group };
 }

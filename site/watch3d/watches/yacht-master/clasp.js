@@ -80,6 +80,12 @@ const mesh = (geo, mat, name) => {
   return m;
 };
 
+/** Give a geometry one grey vertex colour, for the AO materials. */
+function paint(g, v) {
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(v), 3));
+  return g;
+}
+
 /** Add points just inside the ends of long straight runs, and along them, so flat faces shade flat and can bow. */
 function relieve(poly, long = 0.7, inset = 0.1) {
   const out = [];
@@ -190,6 +196,25 @@ function capSection({ top, under, wall, lip, bandHalf }) {
 }
 
 /**
+ * Cross-section of one of the catch's two arms: its side wall carried down from the catch's lip to the cover's, on the
+ * same bow, so the two make one face. side is -1 or 1. Strips as capSection's; its top is open into the catch's wall.
+ */
+function armSection(side) {
+  const top = C.catchTop, ch = C.chamfer, o0 = C.lip, o1 = C.catchLip, xi = HW - C.catchWall;
+  const wallX = (o) => { const u = Math.max(-1, Math.min(1, 2 * (o - C.lip) / (top - ch - C.lip) - 1)); return HW - C.bulge * (0.45 * u ** 2 + 0.55 * u ** 6); };
+  const w = [];
+  for (let k = 0; k <= 10; k++) { const o = o0 + (o1 - o0) * k / 10; w.push([-wallX(o), o, 1, 0]); }
+  const strips = [
+    { name: 'wall', pts: w },
+    { name: 'inside', shade: [0.5, 0.8, 1], pts: [[-xi, o1, 0, 0], [-xi, o0 + 0.3, 0, 0], [-xi, o0, 0, 0]] },
+    { name: 'lip', shade: [1, 1], pts: [[-xi, o0, 0, 0], [-wallX(o0), o0, 1, 0]] },
+  ];
+  if (side < 0) return strips;
+  // the other side: mirrored, and listed the other way round so its faces still look outward
+  return strips.map(s => ({ name: s.name, shade: s.shade && s.shade.slice().reverse(), pts: s.pts.map(p => [-p[0], p[1], -p[2], p[3]]).reverse() })).reverse();
+}
+
+/**
  * Sweep a cross-section along y from y0 to y1 on the clasp's curve, with the outer edges of each end rounded over by
  * r0 and r1 (0: a square end). Returns { name: [geometry, ...] } with the flat end faces under 'end' (end0, end1:
  * whether to make them). Brushed strips get U along y.
@@ -258,8 +283,16 @@ function coronetOutlines() {
 function coronet(yc, base) {
   const geos = coronetOutlines().map((poly, i) => {
     const ball = i < 10 && i % 2 === 1, band = i === 10, jewel = i === 11;
-    const z1 = C.relief + (ball ? 0.06 : band ? -0.03 : jewel ? -0.07 : 0);
-    return bevelPlate(poly, -0.26, z1, ball ? 0.15 : band ? 0.1 : 0.07, { drop: ball ? 0.17 : band ? 0.14 : jewel ? 0.08 : 0.15 });
+    if (ball || jewel) {
+      // a dome, not a plate: a ball at the tip of each prong, and the oval jewel under the band
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+      for (const [x, y] of poly) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      const h = C.relief + (ball ? 0.08 : -0.1);
+      const g = new THREE.SphereGeometry(1, 28, 10, 0, Math.PI * 2, 0, Q).rotateX(Q).scale((x1 - x0) / 2, (y1 - y0) / 2, h + 0.1)
+        .translate((x0 + x1) / 2, (y0 + y1) / 2, -0.1).toNonIndexed();
+      return g;
+    }
+    return bevelPlate(poly, -0.26, C.relief + (band ? -0.03 : 0), band ? 0.1 : 0.07, { drop: band ? 0.14 : 0.15 });
   });
   return merge(geos).rotateX(Math.atan(slope(yc)) + C.tilt).translate(0, yc, base + bend(yc));
 }
@@ -306,13 +339,15 @@ export function buildClasp({ M, renderer, frozen, report }) {
 
   // --- the cover and the catch ---
   const cover = sweep(capSection({ top: C.coverTop, under: C.coverUnder, wall: C.coverWall, lip: C.lip, bandHalf }), C.coverY0, C.end);
-  const arms = sweep(capSection({ top: C.catchTop, under: C.catchUnder, wall: C.catchWall, lip: C.lip, bandHalf }), -C.end, C.armY1, { r1: 0 });
-  const cap = sweep(capSection({ top: C.catchTop, under: C.catchUnder, wall: C.catchWall, lip: C.catchLip, bandHalf }), C.armY1, C.catchY1, { r0: 0, end0: false });
-  const catchParts = (...names) => [pick(arms, ...names), pick(cap, ...names)];
+  const cap = sweep(capSection({ top: C.catchTop, under: C.catchUnder, wall: C.catchWall, lip: C.catchLip, bandHalf }), -C.end, C.catchY1);
+  const arms = [-1, 1].map(s => sweep(armSection(s), -C.end, C.armY1, { r1: 0.3 }));
+  const catchParts = (...names) => [pick(cap, ...names), arms.map(a => pick(a, ...names))];
   add('clasp cover and catch, brushed bands', M.brushed, [pick(cover, 'band'), catchParts('band')]);
   add('clasp cover, polished strip and edges', M.polished, [pick(cover, 'centre', 'bevel', 'chamfer', 'wall', 'end'), catchParts('bevel', 'chamfer', 'wall', 'end')]);
-  // The catch's centre is satin, not mirror-bright as the cover's strip: the polished coronet reads against it.
-  add('clasp catch, satin ground', M.satin, [catchParts('centre')]);
+  // The catch's centre is blasted, not mirror-bright as the cover's strip: the polished coronet reads against it.
+  const blasted = M.polished.clone();
+  blasted.name = 'clasp catch, blasted ground'; blasted.roughness = 0.4;
+  add('clasp catch, blasted ground', blasted, [catchParts('centre')]);
   add('clasp cover and catch, inside', M.brushedAO, [pick(cover, 'lip', 'inside', 'under'), catchParts('lip', 'inside', 'under')]);
 
   // --- the frame under the catch ---
@@ -326,7 +361,7 @@ export function buildClasp({ M, renderer, frozen, report }) {
     slab(C.end - 0.95, C.end - 0.1, C.lip + 0.1, C.coverUnder + 0.15, 2 * (HW - C.coverWall) + 0.2, { r: 0.1 }),
   ]);
   // the two rails: the cover's side walls carried on, low, under the catch
-  add('clasp rails', M.brushed, [-1, 1].map(s => slab(C.armY1 - 0.2, C.coverY0 + 0.3, C.lip, C.railTop, 0.95, { r: 0.1, center: s * (HW - C.bulge - 0.475) })));
+  add('clasp rails', M.brushed, [-1, 1].map(s => slab(C.armY1 - 0.2, C.coverY0 + 0.3, C.lip, C.railTop, 0.95, { r: 0.1, center: s * (HW - C.bulge - 0.51) })));
 
   // --- the two centre knuckles, the lip, the emblem ---
   const cw = centre.x1 - centre.x0;
@@ -338,9 +373,11 @@ export function buildClasp({ M, renderer, frozen, report }) {
   // the lip that lifts the catch, over the gap and the cover's end: its underside clears the highest point of the
   // cover's face, so there is air under it where it overhangs
   const coverCrown = C.coverTop + C.bandRaise + C.bandCrown;
-  polished.push(slab(C.catchY1 - 0.6, C.catchY1 + 0.6, coverCrown + 0.06, crownTop + 0.1, bandBox[1] - bandBox[0] + 0.5, { r: 0.08, edge: 0.08 }));
-  add('clasp knuckles and lip', M.polished, polished);
-  add('clasp coronet', M.polished, [coronet(emblemY, crownTop)]);
+  const tabW = (bandBox[1] - bandBox[0]) / 2 + 0.35, tab0 = coverCrown + 0.06, tab1 = crownTop + 0.06;
+  const tab = bevelPlate(roundPoly([[-tabW, -1.1, 0.2], [tabW, -1.1, 0.2], [tabW + 0.25, 0.75, 0.7], [-tabW - 0.25, 0.75, 0.7]], 0.2, 8), tab0, tab1, 0.07)
+    .rotateX(Math.atan(slope(C.catchY1))).translate(0, C.catchY1, bend(C.catchY1));
+  add('clasp knuckles', M.polished, polished);
+  add('clasp coronet and lip', M.polished, [coronet(emblemY, crownTop), tab]);
 
   // --- the wrist side: two blades, their hinges and the Easylink link ---
   const A = C.bladeA, Bl = C.bladeB, E = C.easylink;
@@ -370,8 +407,9 @@ export function buildClasp({ M, renderer, frozen, report }) {
     for (const x of [centre.x0 - BAND.rowGap / 2, centre.x1 + BAND.rowGap / 2]) dark.push(new THREE.CylinderGeometry(1.15, 1.15, 0.03, 24).rotateZ(Q).translate(x, s * PIN, 0));
   }
   add('clasp washers', M.dark, dark, true);
-  add('clasp bars under the wedges', M.dark, [-1, 1].flatMap(s => [rows[0], rows[2]].map(r =>
-    slab(s * BAR.y0, s * BAR.y1, BAR.o0, BAR.o1, r.x1 - r.x0, { r: 0.06, edge: 0.05, center: (r.x0 + r.x1) / 2, flat: true }))));
+  // steel in shadow, not black: from the side their ends are in sight
+  add('clasp bars under the wedges', M.brushedAO, [-1, 1].flatMap(s => [rows[0], rows[2]].map(r =>
+    slab(s * BAR.y0, s * BAR.y1, BAR.o0, BAR.o1, r.x1 - r.x0, { r: 0.06, edge: 0.05, center: (r.x0 + r.x1) / 2, flat: true }).map(g => paint(g, 0.32)))));
   // The rod of the catch's end is a screw (clasp-1 shows its slotted head on the 3 o'clock edge of the bracelet).
   const headR = 0.66, slot = 0.085, a0 = Math.asin(slot / headR);
   const half = arc(0, 0, headR, a0, Math.PI - a0, 12);
