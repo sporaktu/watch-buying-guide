@@ -52,14 +52,17 @@ export const D = {
   backRimZ: -0.55,      // ...a polished bevel down to here at backR - 0.6, then a shallow cone down to
   backZ: -1.6,          // the flat ring round the window: the lowest point of the head
   backFlatR: 14.4,      // the cone ends and that flat ring begins here
-  backGlassR: 13.0,     // sapphire window, its face 0.12 above (inside) the ring's face
+  backGlassR: 13.0,     // sapphire window, its outer face 0.12 above (inside) the ring's face, at -1.48...
+  backGlassThick: 0.5,  // ...and its inner face at -0.98
   backTextR: 15.55,     // mid-line of the engraved ring of words, on the cone
   backTextCap: 1.1,
   backScrewR: 18.9,     // four slotted screws in ears of the plate that reach under the lug roots...
   backScrewDeg: 38,     // ...this far either side of the 12-6 axis
   backScrewHeadR: 1.0,
-  movementR: 12.8,      // La Joux-Perret G101 (25.6 across), in a dark holder ring out to backGlassR
-  movementZ: -0.75,     // the bridges' top face (towards the back glass); the rotor rides 0.25 nearer the glass
+  movementR: 12.8,      // La Joux-Perret G101 (25.6 across): movement.js owns everything inside this radius behind
+                        // the glass; back.js owns the wall and ledge from here out to the glass's edge
+  movementZ: -0.3,      // the bridges' flat face, the one seen through the back (the movement fills z from here up)
+  rotorZ: -0.7,         // the rotor's face nearest the glass: nothing of the movement is lower than this
   // --- dial (dial.js) ---
   dialZ: 6.8,           // the dial's flat gloss face
   dialR: 16.95,         // its edge, under the foot of the rehaut (case.js: an upright pale ring at glassInnerR
@@ -183,7 +186,8 @@ export function checkDims() {
   need(D.backGlassR < D.backFlatR && D.backFlatR < D.backTextR - D.backTextCap / 2 - 0.3 && D.backTextR + D.backTextCap / 2 + 0.3 < D.backR - 0.6, 'the case back rings are out of order');
   need(D.backR < D.caseFootR, 'the back plate is wider than the mid-case\'s foot');
   need(D.backZ < D.backRimZ && D.backRimZ < 0, 'the case back steps are out of order');
-  need(D.movementR < D.backGlassR && D.movementZ > D.backZ + 0.6 && D.movementZ < 0, 'the movement is out of place');
+  need(D.movementR < D.backGlassR && D.rotorZ < D.movementZ && D.movementZ < 0, 'the movement is out of place');
+  need(D.rotorZ - (D.backZ + 0.12 + D.backGlassThick) >= 0.2, 'the rotor is under 0.2 mm from the back glass');
   // A back screw must sit under the lug root, inside the case's outline seen from above.
   const sx = D.backScrewR * Math.sin(D.backScrewDeg * Math.PI / 180), sy = D.backScrewR * Math.cos(D.backScrewDeg * Math.PI / 180);
   need(sx + D.backScrewHeadR + 0.5 < lugOuterX(sy), `a back screw (x ${sx.toFixed(2)}, y ${sy.toFixed(2)}) is not under the lug root`);
