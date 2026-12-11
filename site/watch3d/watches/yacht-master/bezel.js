@@ -4,8 +4,8 @@
 // difference between blasted and polished metal.
 // Everything is inside `ring`, which the watch turns about Z a click at a time; `grip` is the scalloped band.
 // Sizes are from dims.js. Estimated here from the photographs (they give no figure): the section of the shoulder,
-// the lean and radius of the cutter that makes the hollows, the outlines of the digits, the widths of the bars
-// and the grain and tone of the blasted ground.
+// the lean and radius of the cutter that makes the hollows, the outlines of the digits, the widths of the bars,
+// the grain and tone of the blasted ground and the shading drawn in the corner round every figure.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, insetPoly, lathe, merge, polyArea, polyNormals, rng, roundPoly } from '../../kit/geo.js';
 import { D, groundZ } from './dims.js';
@@ -15,29 +15,34 @@ const G = {
   // crystal. In front-1 the blasted ground runs in to about r 15.45 and only a dark line and a sliver of polished
   // metal lie between it and the crystal, so the lip's wall stands here; the cone is dims' cone, carried inwards.
   groundIn: 15.5,
-  wallLean: 0.05,     // how far the two tray walls lean back from foot to top
+  apron: 0.16,        // width of the shaded corner where the relief's walls meet the ground
+  shadeFoot: 0.4,     // how dark that corner is at the wall (1 is unshaded)
+  rimWall: 0.2,       // the rim's wall leans back this far from foot to top: the dark line, r 18.75 to 18.95, in front-1
+  lipWall: 0.12,      // and the lip's wall this far
   edge: 0.05,         // the edge break of the rim and the lip
   // the grip
-  shoulderZ: 6.3,     // where the rounded shoulder (a quarter ellipse from the rim's edge) becomes the upright side
-  cutR: 0.68,         // radius of the round cutter that makes a hollow (the hollows are 1.35 wide in front-1)
-  floorLean: 0.187,   // the hollow's floor leans outwards by this much for each mm down from gripZ1 (10.6 degrees)
-  floorEnd: 1.4,      // below gripZ0 the floor runs out to the plain band at this slope
+  cutR: 0.8,          // radius of the round cutter that makes a hollow (hollows 1.35 wide, as in front-1)
+  floorLean: 0.185,   // the hollow's floor leans outwards by this much for each mm down from its tip (10.5 degrees)
+  cutDepth: 0.36,     // about the most the cutter goes under the shoulder's surface (used only to shade the hollows)
+  endRun: 0.22,       // height below gripZ0 over which it comes out again, above the plain band
+  hollowShade: 0.3,   // how much darker the bottom of a hollow is drawn (there is no occlusion pass)
   foot: 0.1,          // round at the bottom corner of the plain band
   // the scale
-  barLong: 0.95,      // width of a five-minute bar (front-1 and threequarter-1 give 0.95 to 1.0)
-  barMinute: 0.45,    // width of a single-minute bar
+  barLong: 1.0,       // width of a five-minute bar (dims.js has no figure; front-1 gives 0.98 of bright top)
+  barMinute: 0.5,     // width of a single-minute bar (front-1: 0.46 of bright top)
   triBase: 5.9,       // the triangle's base, along the arc at scaleR1
-  digitW: 3.0, oneW: 1.45, digitGap: 0.7, stroke: 0.66,
+  triApex: -0.3,      // its apex, before rounding, lies this far from scaleR0 (front-1: the sides meet at r 15.6)
+  digitW: 3.2, oneW: 1.9, digitGap: 0.6, strokeV: 0.7, strokeH: 0.47,
   midR: 17.2,         // radius at which a pair's width and gap are laid out
   draft: 0.03,        // the relief's walls lean in by this much from foot to top
   breakE: 0.03,       // the edge break round every polished top
   sink: 0.06,         // the walls are carried this far below the ground, so there is no gap at their feet
   // the blasted ground
-  grainTile: 2.4,     // mm of ground covered by one repeat of the grain
+  grainTile: 3,       // mm of ground covered by one repeat of the grain
 };
 
 const PLATINUM = 0xd6d7d6;       // whiter and greyer than the case steel (0xc9cbce)
-const BLASTED = 0xe4e4e2;        // the blasted ground: a pale, soft grey
+const BLASTED = 0xc8c8c6;        // the blasted ground: a pale, soft grey
 const BLAST_ROUGH = 0.5;
 
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
@@ -92,7 +97,7 @@ function materials(M, renderer) {
   polishedAO.name = 'platinum, polished, shaded in the hollows';
   const blasted = new THREE.MeshPhysicalMaterial({
     color: BLASTED, metalness: 1, roughness: BLAST_ROUGH,
-    normalMap: grainMap(renderer), normalScale: new THREE.Vector2(0.45, 0.45),
+    normalMap: grainMap(renderer), normalScale: new THREE.Vector2(0.3, 0.3), vertexColors: true,
   });
   blasted.name = 'platinum, sand-blasted';
   return { polished, polishedAO, blasted };
@@ -127,15 +132,17 @@ function roundPath(pts, steps = 5) {
 // along an underside; the kit's lathe then turns its faces outwards.
 function turnedPolished() {
   const e = G.edge, gIn = G.groundIn;
+  // each wall is carried on down its own slope to a little under the ground
+  const under = (rTop, zTop, rFoot) => { const zF = groundZ(rFoot), k = 1 + 0.05 / (zTop - zF); return [rTop + (rFoot - rTop) * k, zTop + (zF - zTop) * k]; };
   const rim = roundPath([
     [D.rimR1, D.rimZ],
-    [D.rimR0, D.rimZ, e],
-    [D.rimR0 - G.wallLean, groundZ(D.rimR0 - G.wallLean) - 0.04],
+    [D.rimR0 + G.rimWall, D.rimZ, e],
+    under(D.rimR0 + G.rimWall, D.rimZ, D.groundR1),
   ]);
   const lip = roundPath([
-    [gIn + G.wallLean, groundZ(gIn + G.wallLean) - 0.04],
-    [gIn, D.lipZ, e],
-    [D.bezelInnerR, D.lipZ, e],
+    under(gIn - G.lipWall, D.lipZ, gIn),
+    [gIn - G.lipWall, D.lipZ, e * 0.6],
+    [D.bezelInnerR, D.lipZ, e * 0.6],
     [D.bezelInnerR, D.bezelZ0, 0.04],
     [D.gripR - G.foot, D.bezelZ0],
   ]);
@@ -143,68 +150,76 @@ function turnedPolished() {
 }
 
 function turnedGround() {
-  return lathe([[[D.groundR1 + 0.02, groundZ(D.groundR1 + 0.02)], [G.groundIn - 0.02, groundZ(G.groundIn - 0.02)]]],
+  const g = lathe([[[D.groundR1 + 0.03, groundZ(D.groundR1 + 0.03)], [G.groundIn - 0.03, groundZ(G.groundIn - 0.03)]]],
     { segs: 360, tile: G.grainTile });
+  // white throughout: the relief's walls, merged with it, carry the shading at their feet
+  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+  return g;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// The grip: a rounded shoulder and an upright side, out of which a leaning round cutter has scooped 60 hollows.
+// The grip: a rounded shoulder (a quarter ellipse from the rim's edge down to the plain band) out of which a round
+// cutter, leaning a little, has scooped 60 hollows. Each begins in a rounded tip just under the rim, where the
+// cutter comes out of the shoulder, and ends open above the plain band.
 // At each height the surface is the lesser of the ring's own radius and the cutter's, and every vertex carries the
 // true normal of whichever of the two it lies on, so the polished metal reflects without facets. A crest stands on
-// each minute and a hollow half-way between.
+// each minute and a hollow half-way between, as in front-1.
 
 function gripSkin() {
   const N = D.grips, pitch = TAU / N, C = G.cutR;
-  const a = D.gripR - D.rimR1, b = D.rimZ - G.shoulderZ, q = G.foot, zLow = D.bezelZ0 + q;
+  const zS = D.gripZ0, a = D.gripR - D.rimR1, b = D.rimZ - zS, q = G.foot, zLow = D.bezelZ0 + q;
 
   // the ring's own section, u from 0 (the rim's edge) to 3 (the underside): [r, z, normal r, normal z]
   const prof = (u) => {
     if (u <= 1) {
       const f = u * Math.PI / 2, nr = b * Math.sin(f), nz = a * Math.cos(f), l = Math.hypot(nr, nz);
-      return [D.rimR1 + a * Math.sin(f), G.shoulderZ + b * Math.cos(f), nr / l, nz / l];
+      return [D.rimR1 + a * Math.sin(f), zS + b * Math.cos(f), nr / l, nz / l];
     }
-    if (u <= 2) return [D.gripR, G.shoulderZ - (u - 1) * (G.shoulderZ - zLow), 1, 0];
+    if (u <= 2) return [D.gripR, zS - (u - 1) * (zS - zLow), 1, 0];
     const f = (u - 2) * Math.PI / 2;
     return [D.gripR - q + q * Math.cos(f), zLow - q * Math.sin(f), Math.cos(f), -Math.sin(f)];
   };
-  const uOfZ = (z) => 1 + (G.shoulderZ - z) / (G.shoulderZ - zLow);
+  const uOfZ = (z) => 1 + (zS - z) / (zS - zLow);
+  const ringAt = (z) => (z >= zS ? D.rimR1 + a * Math.sqrt(Math.max(0, 1 - ((z - zS) / b) ** 2)) : D.gripR);
 
-  // the radius of the hollow's floor at a height: a straight lean from gripValleyR at gripZ1, then a short run-out
-  const lean0 = D.gripValleyR + (D.gripZ1 - D.gripZ0) * G.floorLean;
-  const floorAt = (z) => {
-    const lean = D.gripValleyR + (D.gripZ1 - z) * G.floorLean, end = lean0 + (D.gripZ0 - z) * G.floorEnd;
-    const k = 0.06, h = Math.max(k - Math.abs(lean - end), 0) / k;
-    return Math.max(lean, end) + h * h * k / 4;
+  // The cutter runs straight: its floor starts where the shoulder passes gripValleyR (the hollow's tip) and leans
+  // outwards from there down to gripZ0, so it stands much nearer upright than the shoulder it is cut from and
+  // reflects what is beside and below the watch while the crests reflect what is above. Below gripZ0 it comes out
+  // to the plain band over endRun.
+  const uTip = Math.asin((D.gripValleyR - D.rimR1) / a) / (Math.PI / 2);
+  const zTip = prof(uTip)[1], zEnd = D.gripZ0 - G.endRun;
+  const depthAt = (z) => {
+    if (z >= zTip || z <= zEnd) return 0;
+    const line = D.gripValleyR + (zTip - z) * G.floorLean;
+    const s = Math.min(1, Math.max(0, (D.gripZ0 - z) / G.endRun)), out = s * s * (3 - 2 * s);
+    return Math.max(0, ringAt(z) - (line + (D.gripR - line) * out));
   };
   // the cutter's radius at an angle from the hollow's middle
   const cutAt = (dth, z) => {
-    const c = floorAt(z) + C, s = c * Math.sin(dth);
+    const c = ringAt(z) - depthAt(z) + C, s = c * Math.sin(dth);
     return c * Math.cos(dth) - Math.sqrt(Math.max(0, C * C - s * s));
   };
-  // half the angle a hollow takes at a height where the ring's radius is R (0 where the cutter does not reach)
+  // half the angle a hollow takes at a height (0 where the cutter does not reach)
   const halfAt = (R, z) => {
-    const v = floorAt(z);
-    if (R <= v + 1e-5) return 0;
-    const c = v + C;
+    const d = depthAt(z);
+    if (d < 1e-6) return 0;
+    const c = R - d + C;
     return Math.acos(Math.min(1, (R * R + c * c - C * C) / (2 * R * c)));
   };
 
-  // rows: one exactly at the hollows' tips and one exactly where they run out, and close rows just inside both
-  let lo = 0, hi = 1;
-  for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2, p = prof(m); if (p[0] > floorAt(p[1])) hi = m; else lo = m; }
-  const uTip = hi, zEnd = D.gripZ0 - (D.gripR - lean0) / G.floorEnd;
+  // rows: one exactly at the tips and one exactly where the hollows end, and close rows just inside both
   const us = [0, uTip * 0.5, uTip];
-  for (let i = 1; i <= 22; i++) us.push(uTip + (1 - uTip) * Math.pow(i / 22, 1.7));
-  for (const dz of [1.6, 1.1, 0.75, 0.5, 0.32, 0.2, 0.12, 0.06, 0.02, 0]) us.push(uOfZ(zEnd + dz));
+  for (let i = 1; i <= 26; i++) us.push(uTip + (1 - uTip) * Math.pow(i / 26, 1.5));
+  for (const f of [0.2, 0.4, 0.6, 0.78, 0.92, 1]) us.push(uOfZ(D.gripZ0 - G.endRun * f));
   us.push(2, 2.25, 2.5, 2.75, 3);
 
-  const nL = 4, nIn = 24, cols = 2 * nL + nIn + 2, rows = us.length, count = rows * N * cols;
+  const nL = 4, nIn = 22, cols = 2 * nL + nIn + 2, rows = us.length, count = rows * N * cols;
   const P = new Float32Array(count * 3), Nn = new Float32Array(count * 3), Cc = new Float32Array(count * 3);
-  let deepest = Infinity, widest = 0, tipZ = 0;
+  let deepest = Infinity, widest = 0, widestHollow = 0;
   for (let i = 0; i < rows; i++) {
     const [R, z, nr, nz] = prof(us[i]);
-    const E = us[i] > uTip && z > zEnd ? halfAt(R, z) : 0;
-    if (i === 2) tipZ = z;
+    const E = halfAt(R, z);
+    if (2 * E * R > widestHollow) widestHollow = 2 * E * R;
     // one pitch of columns: [angle from the hollow's middle, on the cutter?]
     const one = [];
     for (let k = 0; k < nL; k++) one.push([-pitch / 2 + (k / nL) * (pitch / 2 - E), false]);
@@ -225,8 +240,8 @@ function gripSkin() {
           const rZ = (cutAt(dth, z + hZ) - cutAt(dth, z - hZ)) / (2 * hZ);
           const l = Math.hypot(r, rT, r * rZ) || 1;
           n0 = r / l; n1 = -rT / l; n2 = -r * rZ / l;
-          const d = Math.min(1, (R - r) / 0.55);
-          shade = 1 - 0.3 * d * d * (3 - 2 * d);
+          const d = Math.min(1, (R - r) / G.cutDepth);
+          shade = 1 - G.hollowShade * d * d * (3 - 2 * d);
           if (r < deepest) deepest = r;
         }
         if (r > widest) widest = r;
@@ -243,7 +258,7 @@ function gripSkin() {
       const j1 = (j + 1) % around;
       const p00 = i * around + j, p01 = i * around + j1, p10 = (i + 1) * around + j, p11 = (i + 1) * around + j1;
       // rows run downwards and columns clockwise seen from the dial side: this order faces outwards
-      idx.push(p00, p10, p01, p01, p10, p11);
+      idx.push(p00, p01, p10, p01, p11, p10);
     }
   }
   const geo = new THREE.BufferGeometry();
@@ -251,7 +266,7 @@ function gripSkin() {
   geo.setAttribute('normal', new THREE.BufferAttribute(Nn, 3));
   geo.setAttribute('color', new THREE.BufferAttribute(Cc, 3));
   geo.setIndex(idx);
-  return { geo, deepest, widest, tipZ, zEnd };
+  return { geo, deepest, widest, widestHollow, tipZ: zTip, zEnd };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -260,52 +275,62 @@ function gripSkin() {
 
 const DEF_R = 0.06;   // the corner of anything not given a radius of its own
 
+// The digits, measured on front-1 in each digit's own radial frame: 3.2 wide (the 1 is 1.9), upright strokes 0.7,
+// level strokes 0.46 to 0.5, an outer corner of 0.7, and the open ends of 2, 3 and 5 turned back as short hooks.
 function digitOutlines(ch) {
-  const H = D.scaleR1 - D.scaleR0, s = G.stroke, m = H / 2;
+  const H = D.scaleR1 - D.scaleR0, m = H / 2, sV = G.strokeV, sH = G.strokeH;
   const W = ch === '1' ? G.oneW : G.digitW, x0 = -W / 2, x1 = W / 2;
-  const ro = 0.72, ri = 0.14;
+  const ro = 0.7, ri = 0.28;
   switch (ch) {
     case '0': return {
       w: W,
       loops: [
-        roundPoly([[x0, 0], [x1, 0], [x1, H], [x0, H]], 0.8, 8),
-        roundPoly([[x0 + s, s], [x0 + s, H - s], [x1 - s, H - s], [x1 - s, s]], 0.3, 6),
+        roundPoly([[x0, 0], [x1, 0], [x1, H], [x0, H]], ro, 8),
+        roundPoly([[x0 + sV, sH], [x0 + sV, H - sH], [x1 - sV, H - sH], [x1 - sV, sH]], ri, 6),
       ],
     };
-    case '1': return {
-      w: W,
-      loops: [roundPoly([[x1 - s, 0], [x1, 0], [x1, H], [x1 - s - 0.05, H], [x0, H - 0.62], [x0, H - 1.2], [x1 - s, H - 0.74]], DEF_R, 4)],
-    };
-    case '2': return {
-      w: W,
-      loops: [roundPoly([[x0, 0], [x1, 0], [x1, s], [x0 + s, s], [x0 + s, m - s / 2, ri], [x1, m - s / 2, ro], [x1, H, ro],
-        [x0, H], [x0, H - s], [x1 - s, H - s, ri], [x1 - s, m + s / 2, ri], [x0, m + s / 2, ro]], DEF_R, 6)],
-    };
-    case '3': return {
-      w: W,
-      loops: [roundPoly([[x0, 0], [x1, 0, ro], [x1, m - 0.14, 0.3], [x1 - 0.2, m, 0.1], [x1, m + 0.14, 0.3], [x1, H, ro],
-        [x0, H], [x0, H - s], [x1 - s, H - s, ri], [x1 - s, m + s / 2, ri], [x0 + 0.95, m + s / 2], [x0 + 0.95, m - s / 2],
-        [x1 - s, m - s / 2, ri], [x1 - s, s, ri], [x0, s]], DEF_R, 6)],
-    };
+    case '1': {
+      const xs = x1 - 0.75;   // the stem is 0.75 wide; the flag falls 1.15 to its left
+      return { w: W, loops: [roundPoly([[xs, 0], [x1, 0], [x1, H], [xs - 0.32, H], [x0, H - 0.55], [x0, H - 1.12], [xs, H - 0.68]], DEF_R, 4)] };
+    }
+    case '2': {
+      const hk = 0.82;   // the hook at the top left
+      return {
+        w: W,
+        loops: [roundPoly([[x0, 0, 0.2], [x1, 0], [x1, sH], [x0 + sV, sH, ri], [x0 + sV, m - 0.52, ri], [x1, m - 0.08, 0.6], [x1, H, ro],
+          [x0, H, ro], [x0, H - hk], [x0 + sV, H - hk], [x0 + sV, H - sH, ri], [x1 - sV, H - sH, ri], [x1 - sV, m + 0.37, ri],
+          [x0, m - 0.13, 0.6]], DEF_R, 6)],
+      };
+    }
+    case '3': {
+      const hk = 0.75, mb = 0.25, ml = x0 + 1.15;   // hooks, half the middle bar, where the middle bar ends
+      return {
+        w: W,
+        loops: [roundPoly([[x0, 0, ro], [x1, 0, ro], [x1, m - 0.38, 0.3], [x1 - 0.38, m, 0.08], [x1, m + 0.38, 0.3], [x1, H, ro],
+          [x0, H, ro], [x0, H - hk], [x0 + sV, H - hk], [x0 + sV, H - sH, ri], [x1 - sV, H - sH, ri], [x1 - sV, m + mb, ri],
+          [ml, m + mb], [ml, m - mb], [x1 - sV, m - mb, ri], [x1 - sV, sH, ri], [x0 + sV, sH, ri], [x0 + sV, hk], [x0, hk]], DEF_R, 6)],
+      };
+    }
     case '4': {
-      const xv1 = x1 - 0.5, xv0 = xv1 - s, yb = 0.55, yt = yb + s;
-      const A = [x0, yt + 0.1], B = [xv0 - 0.15, H];
-      const dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy), d = s * 0.92;
-      const ax = A[0] + (dy / l) * d, ay = A[1] - (dx / l) * d;   // a point on the diagonal's inner edge
-      const hx = ax + ((yt - ay) / dy) * dx, hy = ay + ((xv0 - ax) / dx) * dy;
+      // an upright stem, a crossbar through it, and a left stroke that stands upright from the crossbar and then
+      // leans over to the top of the stem
+      const xs0 = 0.45, xs1 = 1.12, yb = 0.55, yt = 0.98, xl = x0 + 0.62;
       return {
         w: W,
         loops: [
-          roundPoly([[xv0, 0], [xv1, 0], [xv1, yb], [x1, yb], [x1, yt], [xv1, yt], [xv1, H], [B[0], H], [A[0], A[1]], [x0, yb], [xv0, yb]], DEF_R, 4),
-          roundPoly([[hx, yt], [xv0, hy], [xv0, yt]], 0.08, 4),
+          roundPoly([[xs0, 0], [xs1, 0], [xs1, yb], [x1, yb], [x1, yt], [xs1, yt], [xs1, H], [-0.1, H], [x0, 1.5, 0.25], [x0, yb], [xs0, yb]], DEF_R, 4),
+          roundPoly([[xl, yt], [xl, 1.27, 0.2], [xs0, 2.3], [xs0, yt]], 0.1, 4),
         ],
       };
     }
-    case '5': return {
-      w: W,
-      loops: [roundPoly([[x0, 0], [x1, 0, ro], [x1, m + s / 2, ro], [x0 + s, m + s / 2, ri], [x0 + s, H - s], [x1, H - s], [x1, H],
-        [x0, H], [x0, m - s / 2], [x1 - s, m - s / 2, ri], [x1 - s, s, ri], [x0, s]], DEF_R, 6)],
-    };
+    case '5': {
+      const hk = 0.7;   // the hook at the bottom left
+      return {
+        w: W,
+        loops: [roundPoly([[x0, 0, ro], [x1, 0, ro], [x1, m + 0.34, 0.55], [x0 + sV, m + 0.34, ri], [x0 + sV, H - sH], [x1 - 0.12, H - sH],
+          [x1 - 0.12, H], [x0, H], [x0, m - 0.15], [x1 - sV, m - 0.15, ri], [x1 - sV, sH, ri], [x0 + sV, sH, ri], [x0 + sV, hk], [x0, hk]], DEF_R, 6)],
+      };
+    }
     default: throw new Error(`no outline for the digit ${ch}`);
   }
 }
@@ -316,7 +341,7 @@ function scaleFigures() {
   const bar = (w, len) => [roundPoly([[-w / 2, 0], [w / 2, 0], [w / 2, len], [-w / 2, len]], 0.07, 4)];
   // the triangle at 60: apex towards the centre, its base following the arc at scaleR1
   {
-    const half = G.triBase / 2, R = D.scaleR1, pts = [[0, 0, 0.12]], n = 12;
+    const half = G.triBase / 2, R = D.scaleR1, pts = [[0, G.triApex, 0.15]], n = 12;
     for (let k = 0; k <= n; k++) {
       const x = half - (2 * half * k) / n;
       const p = [-x, Math.sqrt(R * R - x * x) - D.scaleR0];
@@ -337,7 +362,8 @@ function scaleFigures() {
         x += o.w + G.digitGap;
       }
     } else if (mn % 5 === 0) figs.push({ minute: mn, loops: bar(G.barLong, H), name: 'bar' });
-    else if (mn < 15) figs.push({ minute: mn, loops: bar(G.barMinute, D.scaleMinuteR1 - D.scaleR0), name: 'minute bar' });
+    // front-1 has single-minute bars at 1 to 4, 6 to 8 and 12 to 14: the "10" stands where 9 and 11 would be
+    else if (mn < 15 && mn !== 9 && mn !== 11) figs.push({ minute: mn, loops: bar(G.barMinute, D.scaleMinuteR1 - D.scaleR0), name: 'minute bar' });
   }
   return figs;
 }
@@ -364,7 +390,7 @@ function clean(loop) {
  */
 function reliefGeo(figs) {
   const slope = (D.groundZ1 - D.groundZ0) / (D.groundR1 - D.groundR0);
-  const mk = () => ({ P: [], N: [], U: [], I: [] });
+  const mk = () => ({ P: [], N: [], U: [], C: [], I: [] });
   const top = mk(), wall = mk();
   let rMin = Infinity, rMax = 0;
   const hTop = D.reliefH, hMid = D.reliefH - G.breakE, hFoot = -G.sink;
@@ -373,15 +399,16 @@ function reliefGeo(figs) {
   for (const fig of figs) {
     const th = fig.minute * (TAU / 60), sn = Math.sin(th), cs = Math.cos(th);
     // (u, v, height above the ground, normal in u, v, z) to a vertex on the cone
-    const put = (buf, u, v, h, nu, nv, nz) => {
+    const put = (buf, u, v, h, nu, nv, nz, along = null, shade = 1) => {
       const vr = v + D.scaleR0;
       const x = vr * sn + u * cs, y = vr * cs - u * sn, r = Math.hypot(x, y);
       let nx = nv * sn + nu * cs, ny = nv * cs - nu * sn;
       // lifting by the cone's height shears the solid: normals shear the other way
       nx -= nz * slope * (x / r); ny -= nz * slope * (y / r);
       const l = Math.hypot(nx, ny, nz) || 1;
-      buf.P.push(x, y, groundZ(r) + h); buf.N.push(nx / l, ny / l, nz / l); buf.U.push(x / G.grainTile, y / G.grainTile);
-      if (h > 0) { if (r < rMin) rMin = r; if (r > rMax) rMax = r; }
+      buf.P.push(x, y, groundZ(r) + h); buf.N.push(nx / l, ny / l, nz / l); if (along == null) buf.U.push(x / G.grainTile, y / G.grainTile); else buf.U.push(along / G.grainTile, h / G.grainTile);
+      buf.C.push(shade, shade, shade);
+      if (buf === top) { if (r < rMin) rMin = r; if (r > rMax) rMax = r; }
       return buf.P.length / 3 - 1;
     };
     const tops = [];
@@ -393,16 +420,37 @@ function reliefGeo(figs) {
       const n = loop.length, nrm = polyNormals(loop);
       const foot = insetPoly(loop, -G.draft), cap = insetPoly(loop, G.breakE);
       const wf = [], wm = [], bm = [], bt = [];
+      let along = 0;
+      // the wall's grain runs along the outline and up the wall; the seam where the outline closes takes an extra pair
+      for (let i = 0; i <= n; i++) {
+        const k = i % n, [nu, nv] = nrm[k], wl = Math.hypot(1, wallTilt);
+        if (i > 0) along += Math.hypot(loop[k][0] - loop[i - 1][0], loop[k][1] - loop[i - 1][1]);
+        wf.push(put(wall, foot[k][0], foot[k][1], hFoot, nu / wl, nv / wl, wallTilt / wl, along, G.shadeFoot));
+        wm.push(put(wall, loop[k][0], loop[k][1], hMid, nu / wl, nv / wl, wallTilt / wl, along));
+      }
+      // The corner where a wall meets the ground is shaded, as in the photographs, where a dark line runs round
+      // every figure: a narrow apron of the ground's own metal, darkest at the wall. It leaves the wall a little
+      // above the ground and passes under it at its outer edge, so it never lies in the ground's own plane, and
+      // two aprons that meet in a narrow counter cross each other instead of sharing a plane.
+      const a1 = insetPoly(loop, -(G.draft + G.apron * 0.3)), a2 = insetPoly(loop, -(G.draft + G.apron));
+      const h0 = [], h1 = [], h2 = [];
       for (let i = 0; i < n; i++) {
-        const [nu, nv] = nrm[i], wl = Math.hypot(1, wallTilt);
-        wf.push(put(wall, foot[i][0], foot[i][1], hFoot, nu / wl, nv / wl, wallTilt / wl));
-        wm.push(put(wall, loop[i][0], loop[i][1], hMid, nu / wl, nv / wl, wallTilt / wl));
+        h0.push(put(wall, foot[i][0], foot[i][1], 0.03, 0, 0, 1, null, G.shadeFoot));
+        h1.push(put(wall, a1[i][0], a1[i][1], 0.018, 0, 0, 1, null, 0.5 + G.shadeFoot / 2));
+        h2.push(put(wall, a2[i][0], a2[i][1], -0.012, 0, 0, 1, null, 1));
+      }
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        wall.I.push(h0[i], h1[i], h1[j], h0[i], h1[j], h0[j], h1[i], h2[i], h2[j], h1[i], h2[j], h1[j]);
+      }
+      for (let i = 0; i < n; i++) {
+        const [nu, nv] = nrm[i];
         bm.push(put(top, loop[i][0], loop[i][1], hMid, nu * Math.SQRT1_2, nv * Math.SQRT1_2, Math.SQRT1_2));
         bt.push(put(top, cap[i][0], cap[i][1], hTop, nu * Math.SQRT1_2, nv * Math.SQRT1_2, Math.SQRT1_2));
       }
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
-        wall.I.push(wf[i], wf[j], wm[j], wf[i], wm[j], wm[i]);
+        wall.I.push(wf[i], wf[i + 1], wm[i + 1], wf[i], wm[i + 1], wm[i]);
         top.I.push(bm[i], bm[j], bt[j], bm[i], bt[j], bt[i]);
       }
       tops.push(cap);
@@ -418,15 +466,16 @@ function reliefGeo(figs) {
       if (ccw) top.I.push(base[a], base[b], base[c]); else top.I.push(base[a], base[c], base[b]);
     }
   }
-  const geo = (b) => {
+  const geo = (b, shaded = false) => {
     const g = new THREE.BufferGeometry();
+    if (shaded) g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 3));
     g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(b.N, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(b.U, 2));
     g.setIndex(b.I);
     return g;
   };
-  return { top: geo(top), wall: geo(wall), rMin, rMax };
+  return { top: geo(top), wall: geo(wall, true), rMin, rMax };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -453,17 +502,18 @@ export function buildBezel({ M, renderer, frozen, report }) {
   ring.traverse((o) => { if (o.isMesh) { triangles += o.geometry.index.count / 3; drawCalls++; } });
   report.bezel = {
     triangles, drawCalls, grips: D.grips, figures: figs.length,
-    gripDeepestR: +skin.deepest.toFixed(3), gripWidestR: +skin.widest.toFixed(3),
+    gripDeepestR: +skin.deepest.toFixed(3), gripWidestR: +skin.widest.toFixed(3), hollowWidth: +skin.widestHollow.toFixed(3),
     hollowTipZ: +skin.tipZ.toFixed(3), hollowEndZ: +skin.zEnd.toFixed(3),
     scaleR: [+relief.rMin.toFixed(3), +relief.rMax.toFixed(3)],
   };
   const warn = (ok, msg) => { if (!ok) report.warnings.push(`bezel: ${msg}`); };
   warn(Math.abs(skin.widest - D.gripR) < 1e-3, `the grip's crests are at r ${skin.widest.toFixed(3)}, not gripR ${D.gripR}`);
-  warn(skin.deepest > D.rimR1 + 0.05, `the hollows reach in to r ${skin.deepest.toFixed(3)}, into the rim (rimR1 ${D.rimR1})`);
+  warn(Math.abs(skin.deepest - D.gripValleyR) < 0.02, `the hollows reach in to r ${skin.deepest.toFixed(3)}, not gripValleyR ${D.gripValleyR}`);
+  warn(skin.widestHollow < TAU * D.gripR / D.grips - 0.3, `the hollows are ${skin.widestHollow.toFixed(3)} wide and leave no crest between them`);
   warn(skin.zEnd > D.bezelZ0 + G.foot, `the hollows run out at z ${skin.zEnd.toFixed(3)}, below the plain band`);
-  warn(relief.rMin > G.groundIn + G.wallLean + 0.05, `the scale reaches in to r ${relief.rMin.toFixed(3)}, into the lip`);
-  warn(relief.rMax < D.groundR1 - G.wallLean - 0.05, `the scale reaches out to r ${relief.rMax.toFixed(3)}, into the rim`);
-  warn(figs.length === 29, `the scale has ${figs.length} figures, not 29`);
+  warn(relief.rMin > G.groundIn + 0.1, `the scale reaches in to r ${relief.rMin.toFixed(3)}, into the lip`);
+  warn(relief.rMax < D.groundR1 - 0.1, `the scale reaches out to r ${relief.rMax.toFixed(3)}, into the rim`);
+  warn(figs.length === 27, `the scale has ${figs.length} figures, not 27 (a triangle, 10 digits, 6 bars and 10 minute bars)`);
   warn(triangles < 350000, `${triangles} triangles, over the bezel's share of 350,000`);
   return { group, ring, grip };
 }
