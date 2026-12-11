@@ -42,11 +42,11 @@ export const D = {
   // --- crown (case.js): screw-down, on the 3 o'clock axis ---
   crownZ: 3.2,          // axis height
   crownR: 3.0,          // 6.0 across the knurling
-  crownX0: 20.3,        // knurled barrel from here (a 2.1-radius tube joins it to the flank)...
-  crownX1: 22.5,        // ...to its rounded polished shoulder, which ends at
-  crownEnd: 23.0,       // the bronze cap's face (3.5 beyond the case)
+  crownX0: 19.42,       // knurled barrel's inner rim (full teeth 19.75 to 22.1; a collar joins it to the flank)...
+  crownX1: 22.3,        // ...to its rounded polished rim, which ends at
+  crownEnd: 22.8,       // the bronze cap's face (3.3 beyond the case)
   crownCapR: 2.25,      // the bronze cap carrying the raised Farer "A"
-  crownTeeth: 40,       // fine coin-edge knurling
+  crownTeeth: 70,       // fine coin-edge knurling, about 0.27 pitch (counted on the picture)
   // --- case back (back.js) and movement (movement.js): everything below z = 0 ---
   backR: 17.4,          // the mid-case's underside is closed in to here (the case's own bore); the plate covers it
   backPlateR: 18.45,    // the round back plate's edge at z = 0, measured on both back pictures (no step at 17.4)...
