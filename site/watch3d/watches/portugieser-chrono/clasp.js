@@ -24,7 +24,7 @@ const COVER_T = 1.2;          // the cover's thickness [E]
 const COVER_AIR = 0.12;       // between the cover and the leather under it
 const CHAMFER = 0.28;         // the polished chamfer round its rim
 const SLOT_HALF = 9.05, SLOT_A0 = 3.65, SLOT_H = 3.6, SLOT_DEEP = 4.4, SLOT_R = 0.8;
-const SLOT_NOTCH = 4.5;       // half the width of the slot's deeper part beside the medallion
+const SLOT_NOTCH = 3.7;       // half the width of the slot's deeper part beside the medallion
 const MEDAL_R = 2.8, MEDAL_A = 8.5, RING_R = 2.3;
 const POST_IN = 9.1, POST_A = 1.5, POST_LOW = -1.5;   // posts: inner face, half length about P, foot
 const BLADE = [{ half: 7.4, a0: 2.4, a1: 17.4 }, { half: 6.6, a0: 3.2, a1: 16.8 }];   // outer blade, inner blade [E]
@@ -116,7 +116,7 @@ function engraving(aniso) {
     t.anisotropy = aniso;
     return t;
   };
-  return { map: tex(draw('#ffffff', '#3a3c40', 0), true), bump: tex(draw('#ffffff', '#000000', 2), false) };
+  return { map: tex(draw('#d2d4d8', '#7d8085', 0), true), bump: tex(draw('#ffffff', '#000000', 2), false) };
 }
 
 export async function buildClasp({ M, report }) {
@@ -190,7 +190,7 @@ export async function buildClasp({ M, report }) {
   group.name = 'clasp';
   const tex = engraving(M.maxAniso);
   const medallion = M.satin.clone();
-  medallion.map = tex.map; medallion.normalMap = null; medallion.bumpMap = tex.bump; medallion.bumpScale = 0.6; medallion.roughness = 0.3;
+  medallion.map = tex.map; medallion.normalMap = null; medallion.bumpMap = tex.bump; medallion.bumpScale = 0.4;   // satin like the cover, the engraving shallow and low in contrast [P: clasp macro]
   medallion.anisotropy = 0;
   group.add(mesh(cover, [M.brushed, M.polished], 'clasp-cover'));
   group.add(mesh(medal, [medallion, M.polished], 'clasp-medallion'));
