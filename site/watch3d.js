@@ -26,6 +26,7 @@
     'Expedition 3-6-9': { id: 'explorer', name: 'Rolex Explorer' },
     'Turquoise chronograph': { id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue' },
     'Silver Portugieser': { id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph' },
+    'Slate dial, platinum bezel': { id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
   };
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const FACES = Object.keys(WATCHES);
