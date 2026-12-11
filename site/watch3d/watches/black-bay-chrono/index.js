@@ -6,6 +6,7 @@ import { makeChrono } from './chrono.js';
 
 export const about = {
   id: 'black-bay-chrono',
+  name: 'Tudor Black Bay Chrono Flamingo Blue',
   label: '3D model of a steel chronograph with a pale turquoise dial, two black sub-dials and a black tachymeter bezel, on a five-row steel bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to reset it.',
   caption: 'After the Tudor Black Bay Chrono "Flamingo Blue", ref. M79360N-0024.',

@@ -193,10 +193,14 @@ function makeClock(time, date) {
  *   dispose(): void                    stop, free GL resources, remove the canvas and every listener
  *
  * A watch module (watches/<id>/index.js) exports
- *   about: { id, label, hint, caption?, views?, light? }
- *                                                  label is the canvas's aria-label while the watch shows (it is
- *                                                  '3D watch' while none does); label and hint must be strings, and
- *                                                  caption one if given, or show() rejects before building. views
+ *   about: { id, name?, label, hint, caption?, views?, light? }
+ *                                                  name is the watch's own name, as the page's watch list shows it
+ *                                                  ('Rolex GMT-Master II'), written on one line as name: '...'
+ *                                                  because the page reads it from the file's text without loading
+ *                                                  the watch. label is the canvas's aria-label while the watch shows
+ *                                                  (it is '3D watch' while none does); label and hint must be strings,
+ *                                                  and name and caption ones if given, or show() rejects before
+ *                                                  building. views
  *                                                  replaces any of the six views by name; other names are ignored, so
  *                                                  a watch cannot add a view. Each is { dir, dist, target }, as in
  *                                                  VIEWS above: dir the direction from target to the camera, [x, y, z]
@@ -1138,8 +1142,8 @@ export async function mount(container, options = {}) {
       if (disposed || ticket !== latest) return;
       if (!mod.about || mod.about.id !== id || typeof mod.build !== 'function') throw new Error(`watches/${id}/index.js does not export about and build`);
       const a = mod.about;
-      if (typeof a.label !== 'string' || typeof a.hint !== 'string' || (a.caption != null && typeof a.caption !== 'string')) {
-        throw new Error(`watches/${id}/index.js: about.label and about.hint must be strings, and about.caption one if given`);
+      if (typeof a.label !== 'string' || typeof a.hint !== 'string' || (a.caption != null && typeof a.caption !== 'string') || (a.name != null && typeof a.name !== 'string')) {
+        throw new Error(`watches/${id}/index.js: about.label and about.hint must be strings, and about.name and about.caption ones if given`);
       }
       const fault = lightFault(a.light) || viewsFault(a.views);
       if (fault) throw new Error(`watches/${id}/index.js: ${fault}`);

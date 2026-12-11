@@ -8,6 +8,7 @@ import { buildBack } from './back.js';
 
 export const about = {
   id: 'navitimer',
+  name: 'Breitling Navitimer',
   label: '3D model of a blue and cream chronograph on a steel bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the pushers to run the stopwatch.',
 };

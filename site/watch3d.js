@@ -24,6 +24,7 @@
   const anyFace = () => FACES[Math.floor(Math.random() * FACES.length)];
   const FAILED = 'The 3D watch could not be shown on this device.';
   const $ = id => document.getElementById(id);
+  const here = (document.currentScript && document.currentScript.src) || location.href;   // this file's address
   const stage = $('dialStage'), btn = $('dialFull'), view = $('dialView'), band = $('dialBand'), wrist = $('dialWrist');
   const cap = $('dialName'), wait = $('dialWait'), sayEl = $('dialSay'), dials = window.WBMDials;
   const picker = $('dialWatch'), flat = $('dialFlat'), flatCtl = [$('dialPick'), $('dialPin'), $('dialRandom')];
@@ -218,8 +219,18 @@
     open();
   }
 
+  // The watch list names each watch as its own about.name has it (watches/<id>/index.js), so a new watch brings its
+  // name with it. Only that file's text is read, not imported: importing it would load the whole watch's code. Until
+  // it comes, and if it never does, the list shows the face's name.
   picker.innerHTML = '';
-  for (const face of FACES) { const o = document.createElement('option'); o.value = face; o.textContent = face; picker.append(o); }
+  for (const face of FACES) {
+    const o = document.createElement('option'); o.value = face; o.textContent = face; picker.append(o);
+    fetch(new URL('watch3d/watches/' + WATCHES[face] + '/index.js', here)).then(r => r.ok ? r.text() : '').then(text => {
+      const about = text.split('export const about')[1] || '';
+      const m = about.slice(0, about.indexOf('};')).match(/\bname:\s*(['"])(.+?)\1/);
+      if (m) o.textContent = m[2].replace(/\\(.)/g, '$1');
+    }).catch(() => {});
+  }
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit, so the address names it.
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); btn.focus(); });

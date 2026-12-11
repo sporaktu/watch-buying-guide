@@ -7,6 +7,7 @@ import { checkDims } from './dims.js';
 
 export const about = {
   id: 'explorer',
+  name: 'Rolex Explorer',
   label: '3D model of a plain steel watch with a black dial, large 3, 6 and 9 numerals and a three-row steel bracelet. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Rolex Explorer, ref. 124270.',

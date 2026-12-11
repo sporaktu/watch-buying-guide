@@ -6,6 +6,7 @@ import { D, checkDims } from './dims.js';
 
 export const about = {
   id: 'gmt-master-ii',
+  name: 'Rolex GMT-Master II',
   label: '3D model of a steel watch with a red and blue 24-hour bezel on a five-row steel bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a click, or drag the edge round.',
   caption: 'After the Rolex GMT-Master II, ref. 126710BLRO.',
