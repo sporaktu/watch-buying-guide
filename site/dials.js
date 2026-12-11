@@ -505,10 +505,24 @@
   // The parts that do not move are painted once into a second canvas; each frame copies that and adds the hands.
   // A renderer is { mode, canvas, show(scene), draw(angles, force) -> true if it drew, resize(px) -> true if the size
   // changed (px is the box in device pixels, [w, h], when the browser reports it), destroy() }.
+  // model(face) hands it a 3D watch's own dial (watch3d/flat.js) to show in place of the scene's drawing, at the same
+  // size and sharpness, until the next show(); model(null) goes back to the drawing.
   function flat() {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
     cv.setAttribute('aria-hidden', 'true');
-    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev;
+    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev, art = null, rebake = 0, stepping = false, driftFrom = 0;
+    // A watch's own dial has its lamps drift slowly back and forth (a cycle of DRIFT ms), once the lights it fades
+    // between are baked: one at a time, when the page is idle. Not with reduced motion, nor with ?light= (a fixed lamp).
+    const DRIFT = 80000;
+    const step = () => { stepping = false; if (!art || !art.pending) return; art.more(); if (art.pending) baking(); };
+    const baking = () => { if (stepping) return; stepping = true; if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 3000 }); else setTimeout(step, 300); };
+    const drift = () => {
+      if (still || light || !art || !art.more) return 0;
+      if (art.pending) { baking(); driftFrom = 0; return 0; }
+      const t = performance.now();
+      if (!driftFrom) driftFrom = t;
+      return Math.sin(2 * Math.PI * (t - driftFrom) / DRIFT);   // from the middle, where the lamps were baked first
+    };
     // The canvas has as many pixels as its box has device pixels (up to three a CSS pixel). When the browser says
     // exactly how many that is (px, from the ResizeObserver) the picture is never resampled, even in a box whose CSS
     // size is not a whole number. The dial is then drawn as the browser drew the SVG: from the box's corner, at the
@@ -542,9 +556,25 @@
     };
     return {
       mode: '2d', canvas: cv,
-      show(s) { sc = s; const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
-      resize(px) { if (!fit(px)) return false; if (sc) base(); return true; },
+      show(s) { if (s !== sc) { art = null; clearTimeout(rebake); } sc = s; const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
+      resize(px) {
+        if (!fit(px)) return false;
+        // The watch's dial is baked again once the size settles (a bake takes a moment); until then the last bake is
+        // shown scaled. If it cannot be baked, the scene's drawing comes back.
+        if (art) { clearTimeout(rebake); rebake = setTimeout(() => { if (!art) return; last = null; if (art.size !== 400 * u && !art.bake(400 * u, clock())) { art = null; if (sc) base(); } }, 200); }
+        else if (sc) base();
+        return true;
+      },
+      model(face) { last = null; clearTimeout(rebake); art = face && (face.size === 400 * u || face.bake(400 * u, clock())) ? face : null; return !!art; },
       draw(deg, force) {
+        if (art) {
+          const d = deg.d || clock(), dr = drift(), now = art.key(d, still, dr);
+          if (now === last && !force) return false;
+          last = now; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, nw, nh);
+          if (art.draw(ctx, d, still, nw / art.size, dr)) return true;
+          art = null; last = null; if (sc) base();   // its pictures are gone (a bake failed): the drawing comes back
+          force = true;
+        }
         // Angles are compared to a hundredth of a degree, so a clock that has not moved is not painted again.
         const now = above.map(h => h.key && !(h.hideWhenStill && still) ? Math.round(deg[h.key] * 100) : 0).join();
         if (now === last && !force) return false;
@@ -559,7 +589,7 @@
   // ---- the clock, and which renderer draws it ----
   const angles = () => {
     const d = clock(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, h = d.getHours() + m / 60;
-    return { h: (h % 12) * 30, H: h * 15, m: m * 6, s: s * 6, g: (d.getUTCHours() + d.getUTCMinutes() / 60) * 15 };
+    return { h: (h % 12) * 30, H: h * 15, m: m * 6, s: s * 6, g: (d.getUTCHours() + d.getUTCMinutes() / 60) * 15, d };
   };
   // dial3d.js, if it loaded, offers window.WBMDial3D.create(button, options): a renderer like the flat one with mode
   // 'gl', whose show(scene, done) calls done() once it can draw that scene, or done(false) if it never can. It returns
@@ -569,11 +599,12 @@
   const plain = flat();
   let lit = null, R = plain, scene, token = 0, inView = true, raf = 0, paused = false;   // paused: another picture has the stage (watch3d.js)
   const mount = r => { R = r; if (r.canvas.parentNode !== el) { el.textContent = ''; el.appendChild(r.canvas); } if (dbg) dbg.mode = r.mode; };
-  const frame = force => { if (scene && R.draw(angles(), force) && dbg) dbg.frames++; };
+  const frame = force => { if (scene && !(held3d === token && pictured !== token) && R.draw(angles(), force) && dbg) dbg.frames++; };
   // Hands the scene to the lit renderer; the dial is marked as drawn (data-r3d) when it takes over, or at once if it cannot.
   const relight = () => {
     const my = token;
-    const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
+    if (model && model.token === my && model.ok) return;   // the watch's own dial is showing
+    const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else if (pictured !== my) { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
     if (!taken) el.dataset.r3d = R.mode;
   };
   const toFlat = () => { if (R === plain || !scene) return; mount(plain); plain.resize(); frame(true); el.dataset.r3d = R.mode; };
@@ -588,11 +619,18 @@
     const my = ++token, t0 = performance.now(), F = document.fonts;
     scene = build(i);
     el.removeAttribute('data-r3d');   // not drawn yet; the test tools wait for this to come back
-    mount(plain); plain.show(scene); frame(true);
+    mount(plain); plain.show(scene); still3d(my);
+    // A face with a still whose picture is not loaded yet: the dial is left empty for a moment (HOLD ms) rather than
+    // drawn the old way and then swapped, as the picture is usually there within a frame or two.
+    if (pictured !== my && window.WBMStillData && window.WBMStillData[scene.name]) {
+      held3d = my;
+      const c = plain.canvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, plain.canvas.width, plain.canvas.height);
+      setTimeout(() => { if (held3d !== my) return; held3d = 0; if (my === token && pictured !== my) frame(true); }, HOLD);
+    } else frame(true);
     if (cap) cap.textContent = scene.caption;
     if (dbg) dbg.buildMs = performance.now() - t0;
     // The flat picture is up. The lit renderer, if there is one, takes over when it says it can draw this scene.
-    const handOver = () => { if (my === token) relight(); };
+    const handOver = () => { if (my === token) settle(); };
     // Numerals are set in Jost. If it has not arrived, the paint above used a fallback font: paint again when Jost is
     // there (or after a short wait, and then once more when it does arrive), so a fallback never gets stuck in the picture.
     const missing = () => F && F.check ? scene.fonts.filter(f => !F.check(f)) : [];
@@ -602,6 +640,52 @@
     Promise.race([Promise.all(late.map(f => F.load(f))), new Promise(r => setTimeout(r, 1500))]).then(again, again);
     F.ready.then(again);
   }
+  // A face with a 3D watch shows a still of that watch's dial (watch3d/stills) as soon as its picture is there, in
+  // place of the drawing and of the lit drawing, until its own baked model below replaces it with the same picture.
+  let pictured = 0, held3d = 0;   // the token of the scene a still is showing for; of the scene waiting for its still
+  const HOLD = 400;
+  function still3d(my) {
+    const f = window.WBMStill && window.WBMStill(scene.name, () => { if (my === token) { still3d(my); } });
+    if (!f || my !== token || (model && model.token === my && model.ok)) return;
+    if (plain.model(f)) { pictured = my; mount(plain); frame(true); }
+  }
+  // A face with a 3D watch shows that watch's own dial, rendered from its model (watch3d/flat.js), in place of the
+  // drawing: the flat renderer shows it (model()), at the same size and sharpness. watch3d.js says which faces have a
+  // watch (window.WBMWatchIds, face name to watch id); it runs after this file, so it is asked once the page's scripts
+  // have all run. Nothing is fetched or built while the 3D watch has the stage or is loading into it (the drawing is
+  // shown, lit, as before, and the model's dial comes when the stage gives the dial back), nor with ?gl=0. One watch's
+  // dial is held at a time. If it cannot be built, the drawing stays, lit as before; ?debug records why.
+  let model = null, held = null, waiting = false, parsed = false;   // model: { token, id, ok } for the scene showing
+  document.addEventListener('DOMContentLoaded', () => { parsed = true; });
+  const stageEl = document.getElementById('dialStage');
+  const covered = () => paused || !!stageEl && (stageEl.classList.contains('full') || stageEl.classList.contains('loading'));
+  // Decided a moment later: watch3d.js changes the face (choose/arrive) just before it starts the 3D watch over it.
+  const settle = () => { const my = token; queueMicrotask(() => { if (my === token) decide(); }); };
+  function decide() {
+    if (!window.WBMWatchIds && !parsed) return void document.addEventListener('DOMContentLoaded', () => settle(), { once: true });
+    const id = !flatOnly && scene && window.WBMWatchIds && window.WBMWatchIds[scene.name];
+    if (!id) return relight();
+    const my = token;
+    if (model && model.token === my) return;   // already under way for this scene
+    if (covered()) { waiting = true; return relight(); }
+    model = { token: my, id, ok: false };
+    if (!held || held.id !== id) {
+      if (held) held.face.then(f => f.dispose(), () => {});
+      held = { id, face: import('./watch3d/flat.js').then(m => m.open(id)) };
+    }
+    held.face.then(face => {
+      if (my !== token) return;
+      if (!plain.model(face)) throw new Error('could not draw the dial');
+      model.ok = true; mount(plain); frame(true); el.dataset.r3d = 'model'; if (dbg) dbg.model = face;
+    }).catch(e => {
+      if (dbg) dbg.modelError = String(e && e.message || e);
+      if (held && held.id === id) held = null;
+      if (my === token) relight();
+    });
+  }
+  const retry = () => { if (waiting && !covered()) { waiting = false; if (scene) settle(); } };
+  if (stageEl && window.MutationObserver) new MutationObserver(retry).observe(stageEl, { attributes: true, attributeFilter: ['class'] });
+
   // The box is watched in device pixels where the browser offers that (it also notices a change of zoom); elsewhere in
   // CSS pixels, with the window's resize event to catch a change of zoom.
   let sharp = false;
@@ -671,7 +755,7 @@
     slug() { return slug(D[idx].n); },
     pinned() { return pinned === null ? null : D[pinned].n; },
     asked() { return named !== null; },
-    pause(on) { on = !!on; if (on === paused) return; paused = on; if (raf && on) { cancelAnimationFrame(raf); raf = 0; } wake(); },
+    pause(on) { on = !!on; if (on === paused) return; paused = on; if (raf && on) { cancelAnimationFrame(raf); raf = 0; } wake(); retry(); },
     address
   };
   show(idx, true);
