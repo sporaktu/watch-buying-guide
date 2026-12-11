@@ -308,8 +308,9 @@ The first build had a likeness of the movement in `back.js`. It was replaced by 
 - **The strap switch (2026-12-10, 21:42 to about 23:00 EST):** `clasp.js` 212 lines, `strap.js` 826, `band.js` 204,
   `index.js` 171, `finish.js` 60. Outside the folder: `site/watch3d/kit/stage.js` (the strap contract, the
   full-screen list and the report after a swap, about 100 lines), `site/watch3d.js` (the page's list and the
-  address, about 60), one line in `site/index.html`, and `--query` in `tools/watch3d-shots.sh`. Blue: 752,083
-  triangles in 111 draw calls, 70 geometries, 39 textures; the clasp is 5,788 triangles.
+  address, about 60), one line in `site/index.html`, and `--query` in `tools/watch3d-shots.sh`. With the movement
+  merged: blue 765,795 triangles in 130 draw calls, 89 geometries, 39 textures; brown 799,743, 122, 88, 39. The
+  clasp is 5,788 triangles, the blue strap 136,832, the brown strap and buckle 142,962 and 33,264.
 
 ## Checks run on the finished watch
 
@@ -340,14 +341,14 @@ All on the branch after the last merge from main (`00f89e4`), in headless Chromi
   40 mm short piece.
 - `checkDims()` passes as built.
 
-### Strap checks, 2026-12-10 (branch `sporaktu/portugieser-strap`, after merging main at `40094ff`)
+### Strap checks, 2026-12-10 (branch `sporaktu/portugieser-strap`, main merged at `40094ff`, then at `a2d2bf5`)
 
 Headless Chromium on the graphics card (RTX 5090 renderer string, not software drawing).
 
 - **Six views, each strap:** exit 0, no console message, no warning, blue (default) and `--query strap=brown`, plus
-  three clasp close-ups each at twice the page's size. Blue: 752,083 triangles, 70 geometries, 39 textures. Brown:
-  786,031, 69, 39.
-- **Brown is the brown of main:** the six brown views and main's six Portugieser views differ only where the page
+  three clasp close-ups each at twice the page's size, run again after merging the movement (`a2d2bf5`). Blue:
+  765,795 triangles, 89 geometries, 39 textures. Brown: 799,743, 88, 39.
+- **Brown is the brown of main** (checked against `40094ff`, before the movement was merged): the six brown views and main's six Portugieser views differ only where the page
   now shows the Strap list (607 pixels in a 129 by 40 box); the watch's pixels are identical, as are the counts.
 - **The Explorer is unchanged:** its six views from main and from this branch are pixel-identical.
 - **Switching, on the page and in full screen** (a script choosing in each Strap list): brown, blue, brown, blue.
@@ -356,7 +357,9 @@ Headless Chromium on the graphics card (RTX 5090 renderer string, not software d
   full screen's lists follow each other. No warnings.
 - **Pictures after a switch equal pictures on arrival:** the clasp view of each strap, reached by switching, is
   pixel-identical to the same view loaded with that strap, on the page and in the browser's real full screen
-  (entered by a mouse press on the button; the full-screen Strap list showed and worked there).
+  (entered by a mouse press on the button; the full-screen Strap list showed and worked there). In one later run
+  the page's blue pair differed in 0.4% of pixels, all inside the case-back window: the rotor sways with the
+  running clock on the page, so the two pictures caught it at different angles; the strap's pixels matched.
 - **Three choices in a row without waiting** (brown, blue, brown) end on brown with brown's counts.
 - **Another watch and back:** picking the Explorer hides the Strap list and drops `strap=` from the address;
   picking the Portugieser again shows it on the blue strap.
