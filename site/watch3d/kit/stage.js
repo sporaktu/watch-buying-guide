@@ -137,6 +137,9 @@ function makeClock(time, date) {
  *                'Three-quarter' unless given); a view left out shows its own name
  *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
  *                the camera is back where it was on entering
+ *        strap: the id of the strap (from the watch's about.straps) the first watch is built with; its first by default
+ *        onStrap: called with the strap's id when the reader chooses a strap in the full-screen strap list (below), once
+ *                the watch wears it, so the page's own list and address can follow
  *        watchList: { items: [{ id, name }], onPick(id) }, the watches the reader can switch to in full screen: a list
  *                of their names with previous and next buttons, on a row above the buttons, and the left and right
  *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
@@ -192,7 +195,15 @@ function makeClock(time, date) {
  *   turning: boolean                   whether the slow turn is moving the camera now
  *   fullscreen: boolean                whether the watch fills the screen (or the window, maximized)
  *   setFullscreen(on: boolean): void   enter or leave full screen, as the button does
- *   show(id: string): Promise<void>    stop the loop, free the watch showing (but not the kit's own materials, their
+ *   strap: string | null               the id of the strap the watch showing wears (null for a watch with no straps list)
+ *   setStrap(id: string): Promise<boolean>
+ *                                      put the watch showing on another of its straps (about.straps) without rebuilding
+ *                                      the rest of it: resolves true once it wears it and a frame has been drawn, false
+ *                                      when the id is not one of its straps, the watch has none, or another watch or
+ *                                      strap was asked for meanwhile. The report is brought up to date (the counts are
+ *                                      then those of the frame drawn after the change, not the three-quarter view's)
+ *   show(id: string, { strap }?): Promise<void>
+ *                                      stop the loop, free the watch showing (but not the kit's own materials, their
  *                                      textures and the studio), import and build watches/<id>/index.js, put it in the three-quarter
  *                                      view and draw one frame. Calls run in turn and the last one wins: one overtaken
  *                                      by a later call resolves without showing its watch. If the build throws,
@@ -201,7 +212,7 @@ function makeClock(time, date) {
  *   dispose(): void                    stop, free GL resources, remove the canvas and every listener
  *
  * A watch module (watches/<id>/index.js) exports
- *   about: { id, label, hint, caption?, views?, light? }
+ *   about: { id, label, hint, caption?, views?, light?, straps? }
  *                                                  label is the canvas's aria-label while the watch shows (it is
  *                                                  '3D watch' while none does); label and hint must be strings, and
  *                                                  caption one if given, or show() rejects before building. views
@@ -220,8 +231,13 @@ function makeClock(time, date) {
  *   lamps' colours, the shadows or the tone mapping. The stage applies it when the watch is shown and puts its own
  *   values back when the watch is freed (another is shown, it fails, or the stage is disposed). Anything else in it,
  *   or a value out of range, makes show() reject before building. List each change in the watch's notes with why.
- *   build({ M, renderer, frozen }): Promise<{ group, tick(date, dt, camera), press: [{ object, down(), up?() }],
- *                                             idle?(seconds), dispose?(), report? }>
+ *   about.straps, if given, is [{ id, name }], two or more straps (and their clasps) the watch can wear, the first its
+ *   own; the stage then shows a strap list in full screen (the page may show one too). Its build is then also given
+ *   strap, the id to wear (one of the list; the first when none was asked for), and must return strap (the id it
+ *   wears) and setStrap(id): Promise<boolean>, which builds the other strap and its clasp, puts them in place of the
+ *   old ones (freeing those, but not M) and resolves true, or false when overtaken by a later call or by dispose().
+ *   build({ M, renderer, frozen, strap? }): Promise<{ group, tick(date, dt, camera), press: [{ object, down(), up?() }],
+ *                                             idle?(seconds), dispose?(), report?, strap?, setStrap? }>
  *   group must be a THREE.Object3D and tick a function, or show() rejects. Each press entry's object must be an
  *   Object3D in group and its down a function (up, if given, a function too), or show() rejects; an error thrown by
  *   down() or up() stops and frees the watch as one thrown by tick does (onError).
@@ -588,6 +604,7 @@ export async function mount(container, options = {}) {
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
     let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
+    let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
 
     // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
     // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
@@ -789,6 +806,24 @@ export async function mount(container, options = {}) {
         if (typeof options.onView === 'function') options.onView(n);
       });
       ui.append(list);
+      // The straps of a watch that offers more than one (about.straps), shown only in full screen beside the views.
+      const straps = document.createElement('select');
+      straps.setAttribute('aria-label', 'Strap of the watch');
+      straps.style.cssText = list.style.cssText;
+      listen(straps, 'change', () => {
+        const id = straps.value;
+        setStrap(id).then(done => { if (done && typeof options.onStrap === 'function') options.onStrap(id); }, broken);
+      });
+      ui.append(straps);
+      syncStraps = () => {
+        const offered = current && current.straps ? current.straps : [];
+        if (straps.dataset.watch !== (current ? current.about.id : '')) {
+          straps.dataset.watch = current ? current.about.id : '';
+          straps.replaceChildren(...offered.map(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; return o; }));
+        }
+        if (current && current.strap) straps.value = current.strap();
+        straps.style.display = full.on && offered.length > 1 ? 'block' : 'none';
+      };
       // The watches (options.watchList), shown only in full screen on a row of their own above the buttons: the
       // previous one, the list, the next one. The stage only asks: onPick(id) is the page's, which shows the watch
       // through show() as it would for its own list, so the page's list and address follow.
@@ -843,6 +878,7 @@ export async function mount(container, options = {}) {
         ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
         for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
         list.style.display = full.on ? 'block' : 'none';
+        syncStraps();
         ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
         ui.style.bottom = full.on ? 'max(12px, env(safe-area-inset-bottom))' : '8px';
         ui.style.flexWrap = full.on ? 'wrap' : 'nowrap';
@@ -1218,10 +1254,35 @@ export async function mount(container, options = {}) {
       light(null);
     }
 
+    // The watch's report, if it is plain data, with the counts of the frame last drawn; one that is not, or whose
+    // warnings are not a list, becomes a warning itself, so a check the watch failed cannot drop out of sight with it.
+    function account(report, id) {
+      let given = report == null ? {} : report;
+      const problems = [];
+      if (typeof given !== 'object' || Array.isArray(given)) { problems.push('report is not an object'); given = {}; }
+      try { given = JSON.parse(JSON.stringify(given)) || {}; } catch (err) {
+        problems.push(`report is not plain data: ${err && err.message}`);
+        given = { warnings: given.warnings };
+      }
+      const text = (w) => { if (typeof w === 'string') return w; try { return JSON.stringify(w) ?? String(w); } catch (e) { return String(w); } };
+      let warnings = [];
+      if (Array.isArray(given.warnings)) warnings = given.warnings.map(text);
+      else if (given.warnings !== undefined) {
+        problems.push('report.warnings is not a list of strings');
+        if (given.warnings !== null) warnings = [text(given.warnings)];
+      }
+      const info = renderer.info;
+      return {
+        ...given, watch: id,
+        triangles: info.render.triangles, drawCalls: info.render.calls,
+        geometries: info.memory.geometries, textures: info.memory.textures,
+        warnings: [...problems, ...warnings],
+      };
+    }
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
     // that finds a later one waiting resolves without showing anything.
     let latest = 0, queue = Promise.resolve();
-    async function load(id, ticket) {
+    async function load(id, ticket, strap) {
       if (disposed) throw new Error('The 3D watch has been disposed');
       if (ticket !== latest) return;
       stop();
@@ -1233,12 +1294,15 @@ export async function mount(container, options = {}) {
       if (typeof a.label !== 'string' || typeof a.hint !== 'string' || (a.caption != null && typeof a.caption !== 'string')) {
         throw new Error(`watches/${id}/index.js: about.label and about.hint must be strings, and about.caption one if given`);
       }
-      const fault = lightFault(a.light) || viewsFault(a.views);
+      const fault = lightFault(a.light) || viewsFault(a.views)
+        || (a.straps != null && !(Array.isArray(a.straps) && a.straps.length > 1
+          && a.straps.every(t => t && typeof t.id === 'string' && typeof t.name === 'string')) ? 'about.straps must be a list of two or more { id, name }' : '');
       if (fault) throw new Error(`watches/${id}/index.js: ${fault}`);
       const copies = materialsFor();
       let built;
       try {
-        built = await mod.build({ M: copies.mine, renderer, frozen });
+        const offered = a.straps ? a.straps.map(t => t.id) : [];
+        built = await mod.build({ M: copies.mine, renderer, frozen, ...(offered.length ? { strap: offered.includes(strap) ? strap : offered[0] } : {}) });
       } catch (err) {
         dropCopies(copies.made); restoreSettings();
         throw err;
@@ -1264,6 +1328,10 @@ export async function mount(container, options = {}) {
         : press.map((p, k) => (!p || !p.object || !p.object.isObject3D || !inGroup(p.object) ? `press[${k}].object must be an Object3D in group`
           : typeof p.down !== 'function' ? `press[${k}].down must be a function`
             : p.up != null && typeof p.up !== 'function' ? `press[${k}].up must be a function if given` : '')).find(Boolean);
+      if (!badPress && a.straps && (typeof built.setStrap !== 'function' || !a.straps.some(t => t.id === built.strap))) {
+        discard();
+        throw new Error(`watches/${id}/index.js: a watch with about.straps must return strap (one of them) and setStrap`);
+      }
       if (badPress) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
@@ -1273,7 +1341,8 @@ export async function mount(container, options = {}) {
       current = {
         about: mod.about, group: built.group, tick: built.tick,
         press, idle: built.idle, dispose: own, report: null,
-        copies: copies.made,
+        copies: copies.made, given: built.report,
+        straps: a.straps || null, strap: a.straps ? () => built.strap : null, setStrap: a.straps ? id => built.setStrap(id) : null,
       };
       releaseWatch = own;
       // A watch's views replace the kit's by name. Only the kit's six names are taken: the page offers only those.
@@ -1282,6 +1351,7 @@ export async function mount(container, options = {}) {
       for (const name of Object.keys(VIEWS)) if (Object.prototype.hasOwnProperty.call(mine, name)) views[name] = mine[name];
       canvas.setAttribute('aria-label', mod.about.label);
       syncWatch(id);
+      syncStraps();
       if (full.on) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
         place('hero', true);
@@ -1296,44 +1366,37 @@ export async function mount(container, options = {}) {
         unload();
         throw err;
       }
-      // The watch's report, if it is plain data; one that is not, or whose warnings are not a list, becomes a warning
-      // itself, so a check the watch failed cannot drop out of sight with it.
-      let given = built.report == null ? {} : built.report;
-      const problems = [];
-      if (typeof given !== 'object' || Array.isArray(given)) { problems.push('report is not an object'); given = {}; }
-      try { given = JSON.parse(JSON.stringify(given)) || {}; } catch (err) {
-        problems.push(`report is not plain data: ${err && err.message}`);
-        given = { warnings: given.warnings };
-      }
-      const text = (w) => { if (typeof w === 'string') return w; try { return JSON.stringify(w) ?? String(w); } catch (e) { return String(w); } };
-      let warnings = [];
-      if (Array.isArray(given.warnings)) warnings = given.warnings.map(text);
-      else if (given.warnings !== undefined) {
-        problems.push('report.warnings is not a list of strings');
-        if (given.warnings !== null) warnings = [text(given.warnings)];
-      }
-      const info = renderer.info;
-      current.report = {
-        ...given, watch: id,
-        triangles: info.render.triangles, drawCalls: info.render.calls,
-        geometries: info.memory.geometries, textures: info.memory.textures,
-        warnings: [...problems, ...warnings],
-      };
+      current.report = account(built.report, id);
       if (renderer.getContext().isContextLost()) {
         unload();
         throw new Error('The WebGL context was lost while the watch was being built');
       }
       stoppedAt = performance.now();
     }
-    function show(id) {
+    function show(id, { strap } = {}) {
       if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) return Promise.reject(new Error(`Not a watch id: ${id}`));
       const ticket = ++latest;
-      const job = queue.then(() => load(id, ticket));
+      const job = queue.then(() => load(id, ticket, strap));
       queue = job.catch(() => {});
       return job;
     }
 
-    await show(options.watch);
+    // Another strap for the watch showing: the watch swaps it; the stage draws a frame and brings the report up to date.
+    // A strap swap that throws stops and frees the watch, as an error in its tick does.
+    async function setStrap(id) {
+      const was = current;
+      if (!was || !was.setStrap || !was.straps.some(t => t.id === id)) return false;
+      if (was.strap() === id) { syncStraps(); return true; }
+      const done = await was.setStrap(id);
+      if (!done || was !== current || disposed) return false;
+      keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
+      renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
+      was.report = account(was.given, was.about.id);
+      syncStraps();
+      return true;
+    }
+
+    await show(options.watch, { strap: options.strap });
     if (!current) throw new Error('The watch was not shown');
     ready = true;
     follow();
@@ -1351,6 +1414,8 @@ export async function mount(container, options = {}) {
       get turning() { return turn.moving; },
       get fullscreen() { return full.on; },
       setFullscreen: setFull,
+      get strap() { return current && current.strap ? current.strap() : null; },
+      setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
       show,
       dispose,
     };

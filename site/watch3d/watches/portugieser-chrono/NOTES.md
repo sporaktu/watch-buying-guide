@@ -11,9 +11,11 @@ The Fable 5.2 build of this watch, on branch `sporaktu/portugieser-fable`, cut f
 - IW371605 is that head (41 mm, 13.1 mm thick, sapphire back, calibre 69355). The factory fits it with a **blue**
   alligator strap on a **folding clasp**. No steel reference with this dial was found on brown alligator with a pin
   buckle.
-- The model follows the task: the IW371605 head, with a brown alligator strap and IWC's steel pin buckle (part
-  IWA17440, which the seller lists for Portugieser straps). The reference governs the geometry and the task governs
-  the look. A buyer comparing the model with IWC's own pictures will see a different strap and clasp.
+- The first build followed the task: the IW371605 head, with a brown alligator strap and IWC's steel pin buckle
+  (part IWA17440, which the seller lists for Portugieser straps).
+- **Since 2026-12-10 (owner's request, branch `sporaktu/portugieser-strap`) the watch wears the factory strap by
+  default:** navy blue alligator on IWC's steel folding clasp. The brown strap and pin buckle stay as a second
+  choice in the viewer's Strap list (`?strap=brown` in the address). See "Straps" below.
 
 ## How it was built
 
@@ -47,10 +49,37 @@ The Fable 5.2 build of this watch, on branch `sporaktu/portugieser-fable`, cut f
   automatic bridge with circular Geneva stripes and its engraving, column wheel and levers, two gilt winding wheels,
   the balance with its spring under a black-polished cock, the escapement, jewels, screws, and the skeleton rotor
   with its two framed legends and roundel.
-- **Strap:** two padded pieces of brown alligator with baked scales, 132 stitches in their grooves, painted edges,
-  a lining, seven real holes, two keepers and two spring bars, draped in a closed loop.
-- **Buckle:** a polished frame with end-blocks, a pivot bar the strap folds round, a tang through the fourth hole,
-  and IWC on the far bar.
+- **Strap, blue (default):** two padded pieces of navy alligator with baked scales, 126 tone-on-tone stitches in
+  their grooves, near-black edge paint, a black lining, eight real holes 7.2 mm apart, two keepers and two spring
+  bars, draped in a closed loop that runs over the clasp's blades and folds round its pin bar.
+- **Folding clasp (blue):** see "Straps" below.
+- **Strap, brown:** two padded pieces of brown alligator with baked scales, 132 stitches in their grooves, painted
+  edges, a lining, seven real holes, two keepers and two spring bars, draped in a closed loop.
+- **Buckle (brown):** a polished frame with end-blocks, a pivot bar the strap folds round, a tang through the fourth
+  hole, and IWC on the far bar.
+
+## Straps
+
+- `index.js` offers `about.straps` (blue, brown). The head (case, dial, numerals, hands, back) is built once; each
+  strap is its own group (`strap.js` with `clasp.js` for blue, `strap.js` with `buckle.js` for brown) with its own
+  report. `setStrap(id)` builds the new strap, puts it in place of the old one and only then frees the old one's
+  geometries and its own materials and textures, never the kit's shared ones (`M.*`). A request made while another
+  is building wins; a strap finished after the watch was freed is freed at once.
+- The viewer (`site/watch3d/kit/stage.js`) knows nothing about this watch: any watch whose `about.straps` lists two
+  or more straps gets a Strap list beside the view list, on the page and in full screen. The choice goes into the
+  address as `&strap=<id>` unless it is the first (the default), and a watch picked from the list starts on its
+  default strap. `tools/watch3d-shots.sh --query strap=brown` shoots it.
+- `band.js` keeps `STRAP` (brown, unchanged) and adds `FOLD_STRAP`: the long piece goes under the folding clasp's
+  blades, rises onto them and runs level under the cover, then folds round the pin bar along a circle about it (a
+  soft maximum of the level run and the circle, so there is no kink). It is skived to 2.1 mm at the end and has 0.22
+  mm of air where the pieces lap (1.9 mm with 0.16 mm let the short piece's stitching touch the long piece).
+- `clasp.js`, IWC's triple folding clasp, sized from a 1920 px macro of the real clasp (34.8 px per mm, strap 18 mm):
+  a brushed D-shaped cover 21.3 mm wide and 13 mm long (curve radius 12, corners 3.2, polished 0.28 mm chamfers),
+  a rounded slot 18.1 by 3.6 mm whose lower edge steps round the medallion, a round medallion 5.6 mm across with
+  PROBUS / IWC / SCAFUSIA engraved, two posts at the strap's edges by the cover's straight edge, the pin bar, and two
+  blades under the strap (stack 5.5 mm in side view). One hole shows through the slot, as on the watch.
+- Colours: the navy is sampled from a lit studio picture of the strap ((44, 48, 60) lit, (20, 23, 32) in shade);
+  the lining near black (22, 22, 25), as the seller's back view shows.
 
 ## Behaviour
 
@@ -113,7 +142,10 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - The case back's screws are 1.5 mm across, smaller than the picture's, to stay on the ledge.
 - The strap: 19.8 mm at the lugs narrowing to 18 at the buckle; pieces 115 and 66 mm long; 4.4 mm thick at the
   padding, 2.8 at the bars and 2.4 at the ends; seven holes 6 mm apart; the scale layout follows a picture of an IWC
-  brown alligator strap made for another reference.
+  brown alligator strap made for another reference. The blue strap uses the same scale layout and padding, pieces
+  112 and 58 mm long, eight holes 7.2 mm apart.
+- The folding clasp's blades and the underside of its cover: no side view was found. Their thickness (1.2 mm cover,
+  1.6 mm blades) is estimated; the plan sizes are measured.
 - The buckle's thickness and underside: no side view was found. Plan sizes are from the seller's picture.
 - Colours: the blue is matched to the median of the photograph's hands (22, 53, 92); the brown to one strap picture.
 - Left off rather than invented: the serial number on the back and the movement number on the bridge (the picture
@@ -130,6 +162,9 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - The strap's scales are drawn by rule and are more regular than skin. Round the holes the grain reads a little
   like orange peel at grazing angles. The keepers show few creases. There is no stitching on the lining side.
 - The tip of the long piece stands slightly off the short piece instead of lying on it.
+- The clasp's blades are plain plates; the real ones have a push-button release and IWC's spring catch, not
+  modelled. The cover's medallion is flat engraving, not the raised relief of the real one.
+- The blue strap has no "DABB" maker's mark on its lining.
 - The buckle's pivot bar has no grooves and its tang is slimmed from 1.6 to 1.44 mm where it passes the hole.
 - The sub-dial hands' steel pins are plain domes; the photograph shows a slot in each.
 - The crown's IWC letters are hand-drawn serif shapes, not the watch's own lettering. The pusher collars stand only
@@ -137,7 +172,10 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - Ten sliver triangles at the cut corners of the 12 and the 6 face the wrong way; they are too small to see.
 - **One unexplained sighting.** In one early trial shot, before the numerals existed, some blue parts drew in the
   page's colour while a hand in the same material drew blue. It has not appeared in any shot since, and no cause
-  was found.
+  was found. **Seen once more on 2026-12-10:** in one scale-2 run the blue strap's alligator skin drew in the
+  page's colour on both pieces while its stitching and edges drew, for that one page load. Its geometry, normals
+  and the alpha of its map were checked and are sound; the same shots repeated three times (scale 1 and 2) drew it
+  correctly. Both sightings look like a material failing to draw for one load, not a fault of the model.
 
 ## The movement (calibre 69355), rebuilt 2026-12-10
 
@@ -248,7 +286,7 @@ The first build had a likeness of the movement in `back.js`. It was replaced by 
 
 ## Not done
 
-- No release note in `site/releases.js`, no README change.
+- No README change. (The first build had no release note either; the strap switch has one.)
 - Not checked on Safari, Firefox or a real phone.
 - No frame-rate measurement, on this graphics card or a weaker one.
 
@@ -267,6 +305,12 @@ The first build had a likeness of the movement in `back.js`. It was replaced by 
   triangles in 122 draw calls, 88 geometries, 39 textures. The strap and the case are the heaviest parts, at about
   143,000 and 148,000 triangles.
 - Frame rate was not measured.
+- **The strap switch (2026-12-10, 21:42 to about 23:00 EST):** `clasp.js` 212 lines, `strap.js` 826, `band.js` 204,
+  `index.js` 171, `finish.js` 60. Outside the folder: `site/watch3d/kit/stage.js` (the strap contract, the
+  full-screen list and the report after a swap, about 100 lines), `site/watch3d.js` (the page's list and the
+  address, about 60), one line in `site/index.html`, and `--query` in `tools/watch3d-shots.sh`. With the movement
+  merged: blue 765,795 triangles in 130 draw calls, 89 geometries, 39 textures; brown 799,743, 122, 88, 39. The
+  clasp is 5,788 triangles, the blue strap 136,832, the brown strap and buckle 142,962 and 33,264.
 
 ## Checks run on the finished watch
 
@@ -296,3 +340,28 @@ All on the branch after the last merge from main (`00f89e4`), in headless Chromi
 - **The strap's check can fail:** it passes as built, and reports three failures each with 30 segments or a
   40 mm short piece.
 - `checkDims()` passes as built.
+
+### Strap checks, 2026-12-10 (branch `sporaktu/portugieser-strap`, main merged at `40094ff`, then at `a2d2bf5`)
+
+Headless Chromium on the graphics card (RTX 5090 renderer string, not software drawing).
+
+- **Six views, each strap:** exit 0, no console message, no warning, blue (default) and `--query strap=brown`, plus
+  three clasp close-ups each at twice the page's size, run again after merging the movement (`a2d2bf5`). Blue:
+  765,795 triangles, 89 geometries, 39 textures. Brown: 799,743, 88, 39.
+- **Brown is the brown of main** (checked against `40094ff`, before the movement was merged): the six brown views and main's six Portugieser views differ only where the page
+  now shows the Strap list (607 pixels in a 129 by 40 box); the watch's pixels are identical, as are the counts.
+- **The Explorer is unchanged:** its six views from main and from this branch are pixel-identical.
+- **Switching, on the page and in full screen** (a script choosing in each Strap list): brown, blue, brown, blue.
+  Each strap's triangle, geometry and texture counts are the same on every visit and equal to those on arriving at
+  `?strap=brown`, so nothing is left behind. The address gains `&strap=brown` and loses it for blue; the page's and
+  full screen's lists follow each other. No warnings.
+- **Pictures after a switch equal pictures on arrival:** the clasp view of each strap, reached by switching, is
+  pixel-identical to the same view loaded with that strap, on the page and in the browser's real full screen
+  (entered by a mouse press on the button; the full-screen Strap list showed and worked there). In one later run
+  the page's blue pair differed in 0.4% of pixels, all inside the case-back window: the rotor sways with the
+  running clock on the page, so the two pictures caught it at different angles; the strap's pixels matched.
+- **Three choices in a row without waiting** (brown, blue, brown) end on brown with brown's counts.
+- **Another watch and back:** picking the Explorer hides the Strap list and drops `strap=` from the address;
+  picking the Portugieser again shows it on the blue strap.
+- The strap solver's own checks: lap room 0.01 mm (blue) and 0.048 (brown), fold room 0.10; the clasp's: cover gap
+  0.12 mm over the leather, blade room 0.125, post room 0.10, slot to hole 0.85, stack 5.5 mm.

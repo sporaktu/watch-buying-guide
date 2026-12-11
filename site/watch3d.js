@@ -45,6 +45,8 @@
   // What a screen reader is told. #dialWait is only the visible label: it is not in the accessibility tree while it is
   // empty, so it cannot be the live region; #dialSay is, always, and is not shown.
   const say = text => { sayEl.textContent = text; };
+  // The strap list, for a watch that offers more than one strap (its about.straps); hidden for the others.
+  const strapSel = $('dialStrap');
 
   let on = false;         // what the reader last asked for
   let want = null;        // the id of the watch the reader last asked for
@@ -55,6 +57,7 @@
   let inView = true;      // the stage is on screen
   let base = '';          // the dial's own caption, to put back
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
+  let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
   let quiet = false;      // opened by the page on arrival, not by the reader: see the top of this file
   let lastFace = null;    // the face of the watch last asked for, for the 3D watch button on a face with none
   const act = () => { quiet = false; };   // the reader did something: from now on the address follows the mode
@@ -93,13 +96,31 @@
   const mark = () => {
     if (quiet) return;
     const v = view.value || turnedFrom;
-    dials.address({ dial: dials.slug(), full: '1', view: v && v !== 'hero' ? v : null, cam: null });
+    dials.address({ dial: dials.slug(), full: '1', view: v && v !== 'hero' ? v : null, cam: null, strap: strapOf() });
   };
+  // The address names a strap only when it is not the watch's own (the first of its straps).
+  function strapOf() {
+    if (!handle || pending || !handle.about || !handle.about.straps) return strapAsked;
+    return handle.strap && handle.strap !== handle.about.straps[0].id ? handle.strap : null;
+  }
+  // The strap list follows the watch showing and the strap it wears.
+  function straps() {
+    if (!strapSel) return;
+    const offered = on && handle && !pending && handle.about && handle.about.straps || [];
+    const id = offered.length ? handle.about.id : '';
+    if (strapSel.dataset.watch !== id) {
+      strapSel.dataset.watch = id;
+      strapSel.replaceChildren(...offered.map(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; return o; }));
+    }
+    if (offered.length) strapSel.value = handle.strap;
+    strapSel.hidden = offered.length < 2;
+  }
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
   // Randomize, the bracelet list, On a wrist and 3D watch out of it.
   function controls(mode) {
     for (const el of flatCtl) el.hidden = mode;
     picker.hidden = !mode; view.hidden = !mode; flat.hidden = !mode;
+    straps();
     band.hidden = mode; wrist.hidden = mode; btn.hidden = mode;
     if (mode && WATCHES[dials.current()]) picker.value = dials.current();
   }
@@ -111,16 +132,28 @@
     handle.canvas.hidden = false;
     dials.pause(true);   // the flat dial is hidden under the watch: stop drawing it
     caption();
-    // A report that cannot be written as JSON is replaced by one that says so, never dropped: a missing report would
-    // hide the watch's warnings from the tools.
+    straps();
+    writeReport();
+    if (!quiet) say(was && handle.fullscreen ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
+    run();
+  }
+
+  // A report that cannot be written as JSON is replaced by one that says so, never dropped: a missing report would
+  // hide the watch's warnings from the tools.
+  function writeReport() {
     let report, why = 'there is none';
     try { report = JSON.stringify(handle.report); } catch (e) { report = null; why = e && e.message; }
     if (typeof report !== 'string' || report === 'null') {
       report = JSON.stringify({ watch: handle.about ? handle.about.id : null, warnings: ['report is not plain data: ' + why] });
     }
     stage.dataset.watch3dReport = report;
-    if (!quiet) say(was && handle.fullscreen ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
-    run();
+  }
+  // A strap chosen here or in full screen's own list: the stage has put it on and drawn a frame.
+  function strapped(id) {
+    act();
+    straps(); writeReport(); mark();
+    const t = handle && handle.about && handle.about.straps && handle.about.straps.find(x => x.id === id);
+    if (t) say(t.name + ' strap shown.');
   }
 
   // byDial: the masthead has just changed to another dial, so its caption is already the new dial's.
@@ -133,7 +166,7 @@
     if (handle) { handle.stop(); handle.canvas.hidden = true; }
     dials.pause(false);
     controls(false);
-    if (!quiet) dials.address({ full: null, view: null, cam: null });
+    if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null });
     if (!was) return;
     if (!byDial) cap.textContent = base;
     // band.js stood down while the watch had the stage; this is its cue to draw the band and its controls again. Not
@@ -164,7 +197,8 @@
     if (pending === want) return;
     // Another watch: the stage frees the one it holds and builds this one, which starts on the three-quarter view.
     const id = want, mine = ++ticket;
-    pending = id;
+    pending = id; strapAsked = null;   // another watch starts on its own strap
+    straps();
     view.value = 'hero'; mark();
     handle.show(id).then(() => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
@@ -180,6 +214,8 @@
   function make() {
     const options = {
       watch: want,
+      strap: strapAsked,
+      onStrap: strapped,   // chosen in full screen's strap list
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(new Error('The WebGL context was lost.')),
@@ -230,7 +266,7 @@
   // any. Quietly (on arrival, unasked) the face is shown as the page's own choice, not the reader's.
   function enter(face) {
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet) dials.address({ full: null, view: null, cam: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null }); return; }
     on = true; want = idOf(face); lastFace = face;
     controls(true);
     mark();
@@ -244,6 +280,14 @@
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); btn.focus(); });
   function pickFace(face) { act(); if (WATCHES[face] && dials.choose(face)) mark(); }
   picker.addEventListener('change', () => pickFace(picker.value));
+  if (strapSel) {
+    strapSel.addEventListener('change', () => {
+      const id = strapSel.value;
+      if (!handle || pending) return;
+      // a strap that fails to build stops the watch through the stage's onError, as an error in its tick does
+      handle.setStrap(id).then(done => { if (done) strapped(id); }, () => {});
+    });
+  }
   view.addEventListener('change', () => { if (!view.value) return; act(); unturn(); if (handle) handle.setView(view.value); if (on) mark(); });
   document.addEventListener('wbm-dial', () => {
     if (!on) return;
@@ -264,6 +308,7 @@
     const v = asked.get('view');
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
     camAsked = asked.get('cam');
+    strapAsked = asked.get('strap');
     enter();
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0') && webgl2()) {
     const pin = dials.pinned();

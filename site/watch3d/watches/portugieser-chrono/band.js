@@ -48,6 +48,33 @@ export const STRAP = {
   tipLength: 9,          // the long piece's tip narrows to a rounded point over this length
 };
 
+/**
+ * The same strap made for a folding clasp, as IWC sells the IW371605 (its blue alligator): only what differs from
+ * STRAP. The short piece ends at the clasp's hinge bar P, held by the two posts at the strap's edges; from there the
+ * clasp runs on towards 6 o'clock for claspLen, its two blades folded flat on the wrist side of the long piece and its
+ * cover plate on the outside. The long piece passes between them, is held by the clasp's pin through one of its holes
+ * (the hole pinAt on from P, under the cover), comes out between the posts and lies on the short piece, under the two
+ * keepers, as on the pin-buckle strap. Lengths: [E], set so the clasp sits on the straight under the wrist.
+ */
+export const FOLD_STRAP = {
+  ...STRAP,
+  clasp: 'fold',
+  lenShort: 58,
+  lenLong: 112,
+  claspLen: 17.5,        // P to the far end of the blades (the cover reaches P + 15.2: clasp.js)
+  bladeTop: 0.7,         // the blades' outer face, this far outside the loop's centre line...
+  bladeThick: 1.6,       // ...and the two of them together this thick
+  pinAt: 14,             // the clasp's pin, this far on from P: the hole after the one seen in the cover's slot
+  holes: 8,
+  holePitch: 7.2,        // measured [P: clasp macro], as are the 4.6 from the cover's edge to the hole in its slot
+  hole0: 3,
+  keeperFixed: 7.5,
+  keeperLoose: 19,
+  thickEnd: 2.1,         // skived thinner towards the clasp than the pin-buckle strap, so the fold round the hinge bar is
+                         // small enough for the cover to lie close on the leather beyond it [E]
+  lapGap: 0.22,          // at that thickness the stitching stands nearer the lapping piece: a little more air [E]
+};
+
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 
 /** Width of either piece at distance s from its own spring bar. */
@@ -102,7 +129,8 @@ export function solveStrap(o = STRAP) {
   const at = (u, off = 0) => { const p = loop(u); return [p.y + p.ny * off, p.z + p.nz * off]; };
 
   // The buckle on the straight run under the wrist: P where the short piece ends, F a frame length on towards 6 o'clock.
-  const uP = o.lenShort, uF = uP + o.frameLen;
+  const fold = o.clasp === 'fold';
+  const uP = o.lenShort, uF = uP + (fold ? o.claspLen : o.frameLen);
   const sOf = (u) => 2 * half - u;
   // The long piece's lift off the loop, by its own length s. Under F it is on the loop; over P it clears the short
   // piece's folded end; beyond P it lies on the short piece.
@@ -110,7 +138,18 @@ export function solveStrap(o = STRAP) {
   const foldR = o.barR + o.thickEnd * 0.5;                                      // the fold's outside radius about P
   const overP = foldR + thickAt(sOf(uP), o) / 2 + 0.1;                          // the long piece's centre over P
   const sF = sOf(uF), sP = sOf(uP);
-  const lift = (s) => {
+  // Folding clasp: on the loop until the blades' far end, then up onto them and level under the cover; near P it
+  // rides round the fold, its centre overP from P (a soft maximum of the two, so there is no kink where they meet).
+  const liftC = fold ? o.bladeTop + o.lapGap + thickAt(sF, o) / 2 : 0;
+  const lift = fold ? (s) => {
+    if (s <= sF - 3) return 0;
+    if (s <= sF) return liftC * smooth((s - sF + 3) / 3);
+    if (s <= sP) {
+      const a = sP - s, round = Math.sqrt(Math.max(0, overP * overP - a * a)), k = 0.2;
+      return 0.5 * (liftC + round + Math.sqrt((liftC - round) ** 2 + k * k));
+    }
+    return lapAt(s) + (overP - lapAt(s)) * (1 - smooth((s - sP) / 6));
+  } : (s) => {
     if (s <= sF + 1) return 0;
     if (s <= sP) return overP * smooth((s - sF - 1) / (sP - sF - 1));
     return lapAt(s) + (overP - lapAt(s)) * (1 - smooth((s - sP) / 6));
@@ -125,9 +164,9 @@ export function solveStrap(o = STRAP) {
   };
 
   // The far bar rests on the long piece's outer face; the tang runs from P to its top.
-  const offF = thickAt(sF, o) / 2 + o.frameBarR;
+  const offF = fold ? 0 : thickAt(sF, o) / 2 + o.frameBarR;
   const P = at(uP, 0), F = at(uF, offF);
-  const tangS = sOf(uP) - 4.2;                // where the tang passes through the long piece: 4.2 mm on from P
+  const tangS = sOf(uP) - (fold ? o.pinAt : 4.2);   // where the tang (or the clasp's pin) passes through the long piece
   const holes = Array.from({ length: o.holes }, (_, i) => tangS + (i - o.hole0) * o.holePitch);
   const keepers = [
     { u: uP - o.keeperFixed, width: o.keeperWidth, fixed: true },
@@ -135,7 +174,8 @@ export function solveStrap(o = STRAP) {
   ];
   const uTip = sOf(o.lenLong);
 
-  if (uF + o.frameBarR + 1 > half + o.head) failures.push(`the buckle's far bar (u ${uF}) runs off the straight under the wrist (ends at ${half + o.head})`);
+  if (fold && o.pinAt < overP + 2) failures.push('the clasp\'s pin is not under the level part of the long piece');
+  if (uF + (fold ? 0 : o.frameBarR) + 1 > half + o.head) failures.push(`the buckle's far bar (u ${uF}) runs off the straight under the wrist (ends at ${half + o.head})`);
   if (uP - 2.5 < half - o.head) failures.push(`the buckle's pivot bar (u ${uP}) is not on the straight under the wrist (starts at ${half - o.head})`);
   if (uTip < 14) failures.push(`the long piece's tip reaches u ${uTip.toFixed(1)}, into the lug`);
   if (uTip > keepers[1].u - o.keeperWidth) failures.push(`the long piece's tip (u ${uTip.toFixed(1)}) does not pass the sliding keeper`);
@@ -158,7 +198,7 @@ export function solveStrap(o = STRAP) {
     L, half, loop, at, failures, summary,
     short: { u0: 0, u1: uP, width: (u) => widthAt(u, o), thick: (u) => thickAt(u, o) },
     long: { s0: 0, s1: o.lenLong, u: sOf, lift, centre, width: (s) => widthAt(s, o), thick: (s) => thickAt(s, o) },
-    buckle: { uP, uF, P, F, offF, tangS, foldR, tang: { hinge: P, tip: at(uF, offF + o.frameBarR) } },
+    buckle: { uP, uF, P, F, offF, tangS, foldR, overP, clasp: fold ? 'fold' : 'pin', liftC, tang: { hinge: P, tip: at(uF, offF + o.frameBarR) } },
     holes, keepers,
   };
 }
