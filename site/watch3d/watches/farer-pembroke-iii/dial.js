@@ -35,7 +35,6 @@ const mm = (v) => v * REN;
 const HALF = D.ringR1 + 0.12;      // the canvas covers +-HALF mm
 const SEGS = 256;                  // points round the face, the ring and the closure
 const PRINT_LIFT = 0.025;          // the print layer above the face
-const PRINT_R = D.dialR - 0.06;    // the print layer's edge, inside the ring's foot
 const FACE_R = D.dialR + 0.3;      // the face runs on under the ring's foot
 const CLOSE_R = 17.7;              // NOT IN DIMS: the closure's wall, inside D.bezelInnerR (17.8)
 const CLOSE_Z = D.dialZ - 0.25;    // NOT IN DIMS: the closure's floor, just above D.caseTop
@@ -46,6 +45,8 @@ const GRAIN_TILE = 3.6;            // the face's grain repeats every so many mm
 // (D.blockR1 leaves them 0.09 proud of it). The lines measure 0.12 with their soft edges; 0.115 of hard ink matches.
 const TRACK = { line: 0.115, stroke: 0.115, blockW: 0.58, blockR0: D.trackR0 - mm(0.42), blockR1: D.trackR1 + 0.0575 };
 const PAINT_R0 = TRACK.blockR1 + 0.03;   // the ring's ground is painted from here out, so its foot never meets a clear pixel
+const PRINT_R = TRACK.blockR1 + 0.015;   // the print layer's edge: past the blocks' ends, short of the ring's ground,
+                                         // so that no paint but the ink lies over the lume
 
 // NOT IN DIMS: bars and triangle. The research file has the bars 0.75 thick; they are 0.93 on the render at three
 // radii on both bars.
@@ -104,12 +105,12 @@ const SWISS = { weight: 600, r: mm(12.79), cap: mm(0.47), words: [['SWISS', 186.
 const EMBLEM = { apexY: mm(8.08), footY: mm(6.56), notchY: mm(6.93), half: mm(0.76), rise: 0.05, bevel: 0.08, colour: '#e2d0b3', roughness: 0.5 };
 
 // NOT IN DIMS: the date scale. Its figures are an extended monoline face, wider than tall (0.98 by 0.92 on the render,
-// the 1 0.38 wide, 0.17 between figures, strokes 0.135), which no weight of Jost comes near: they are stroked here,
-// a little heavier than measured (0.15) so that they keep their colour at the size of the Front view.
+// the 1 0.38 wide, 0.17 between figures, strokes 0.15 to 0.18 at half intensity), which no weight of Jost comes
+// near: they are stroked here.
 // `wide` and `one` are ink widths as shares of the height D.dateH. The sunk strokes between the dates run from
 // 14.93 to 16.22 on the render, ending level with the figures' heads and 0.3 nearer the centre than their feet;
 // dims.js has them shorter (D.dateTickR0 14.95 to D.dateTickR1 16.0).
-const DATE = { wide: 1.065, one: 0.41, gap: 0.185, stroke: 0.15, tickW: 0.11, tickR0: mm(14.93), tickR1: mm(16.22) };
+const DATE = { wide: 1.065, one: 0.41, gap: 0.185, stroke: 0.165, tickW: 0.11, tickR0: mm(14.93), tickR1: mm(16.22) };
 
 // How far the ring's shading normals lean in from upright. The true slope is atan(1.8 / 2.92), 31.6 degrees.
 const RING_LEAN = Math.atan2(D.ringZ1 - D.dialZ, D.ringR1 - D.dialR) / DEG;
@@ -693,7 +694,7 @@ export async function buildDial({ M, F, renderer, report }) {
   const lume = faceMat.userData.lume;
   if (!lume || lume.color === undefined || lume.strength === undefined) warn('the face lost its lume colour and strength');
   if (FACE_R - D.dialR < 0.2) warn('the face does not run 0.2 under the ring\'s foot');
-  if (PRINT_R >= D.dialR || PRINT_R < TRACK.blockR1) warn('the print layer does not end between the track and the ring\'s foot');
+  if (PRINT_R >= PAINT_R0 || PRINT_R < TRACK.blockR1 || PAINT_R0 >= D.dialR) warn('the print layer does not end between the track and the ring\'s ground');
   if (PRINT_LIFT < 0.02 || PRINT_LIFT > 0.03) warn('the print layer is not 0.02 to 0.03 above the face');
   if (D.ringZ1 > D.gasketZ || CLOSE_R >= D.bezelInnerR || CLOSE_Z < D.caseTop) warn('the closure leaves its room under the gasket and inside the bezel');
   const px = size / (2 * HALF);
