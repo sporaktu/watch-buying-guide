@@ -191,7 +191,7 @@ function ringTextures(aniso) {
     colour.x.lineWidth = 0.012 + rnd() * 0.02;
     colour.x.beginPath(); colour.x.arc(0, 0, r, a, a + 0.25 + rnd() * 1.2); colour.x.stroke();
   }
-  paintRing(colour.x, '#6f7277');
+  paintRing(colour.x, '#34373c');
   const depth = mmCanvas(2048, RING_HALF);
   depth.x.fillStyle = '#ffffff'; depth.x.fillRect(-RING_HALF, -RING_HALF, 2 * RING_HALF, 2 * RING_HALF);
   depth.x.filter = 'blur(1px)';
@@ -199,24 +199,35 @@ function ringTextures(aniso) {
   return { map: texture(colour.c, true, aniso), bump: texture(depth.c, false, aniso) };
 }
 
-/** One quarter of the ledge with the counterbore for its screw. The grain runs round the watch. */
+/**
+ * One quarter of the ledge with the counterbore for its screw. The grain runs round the watch, so the ledge is cut
+ * into narrow strips along radii: a strip that crosses the bore is two pieces, one inside it and one outside, and
+ * the strips' ends follow the bore's circle. (Large triangles here would each have a grain of their own.)
+ */
 function ledgeQuarter(k, r0, r1) {
-  const a0 = k * 90, mid = (a0 + 45) * DEG;
-  const cx = D.backScrewR * Math.cos(mid), cy = D.backScrewR * Math.sin(mid);
-  const contour = [...arcDeg(r1, a0, a0 + 90, 90), ...arcDeg(r0, a0 + 90, a0, 90)];
-  const hole = arc(cx, cy, SCREW_BORE, 0, TAU, 48).slice(0, 48);
-  const all = [...contour, ...hole];
-  const faces = THREE.ShapeUtils.triangulateShape(
-    contour.map(p => new THREE.Vector2(p[0], p[1])), [hole.map(p => new THREE.Vector2(p[0], p[1]))]);
-  const P = [], N = [], U = [];
+  const a0 = k * 90 * DEG, a1 = a0 + 90 * DEG, mid = a0 + 45 * DEG;
+  const half = Math.asin(SCREW_BORE / D.backScrewR);          // the bore lies between mid - half and mid + half
+  const touch = D.backScrewR * Math.cos(half);                // where the two radii that graze the bore touch it
+  const phis = [];
+  const run = (from, to, n) => { for (let i = 0; i < n; i++) phis.push(from + (to - from) * i / n); };
+  run(a0, mid - half, 84); run(mid - half, mid + half, 64); run(mid + half, a1, 84); phis.push(a1);
+  /** The radii at which the strip's edge at phi stops and starts again: the bore's two crossings, or one point. */
+  const gap = (phi) => {
+    const d = phi - mid, across = D.backScrewR * Math.sin(d), h2 = SCREW_BORE * SCREW_BORE - across * across;
+    if (h2 <= 1e-12) return [touch, touch];
+    const along = D.backScrewR * Math.cos(d), h = Math.sqrt(h2);
+    return [along - h, along + h];
+  };
   const reps = Math.round(TAU * D.backScrewR / 9);
-  for (const [a, b, c] of faces) {
-    const A = all[a], B = all[b], C = all[c];
-    const up = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]) > 0;
-    for (const v of up ? [A, B, C] : [A, C, B]) {
-      let phi = Math.atan2(v[1], v[0]);
-      if (phi < a0 * DEG - 1e-6) phi += TAU;
-      P.push(v[0], v[1], LEDGE); N.push(0, 0, 1); U.push(phi / TAU * reps, Math.hypot(v[0], v[1]) / 9);
+  const P = [], N = [], U = [];
+  const put = (phi, r) => {
+    P.push(r * Math.cos(phi), r * Math.sin(phi), LEDGE); N.push(0, 0, 1); U.push(phi / TAU * reps, r / 9);
+  };
+  for (let i = 0; i + 1 < phis.length; i++) {
+    const pa = phis[i], pb = phis[i + 1], ga = gap(pa), gb = gap(pb);
+    for (const [la, ha, lb, hb] of [[r0, ga[0], r0, gb[0]], [ga[1], r1, gb[1], r1]]) {
+      put(pa, la); put(pb, hb); put(pb, lb);
+      put(pa, la); put(pa, ha); put(pb, hb);
     }
   }
   const g = new THREE.BufferGeometry();

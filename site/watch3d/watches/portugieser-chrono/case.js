@@ -29,7 +29,7 @@ const CROWN_RIM_R = 2.42;      // outer edge of the end face's raised rim
 const CROWN_FIELD_R = 2.02;    // the sunk field inside the rim, which carries the emblem
 const CROWN_RELIEF = 0.1;      // how far the field is below the rim
 const EMBLEM_TURN = 55;        // the emblem is turned this many degrees anticlockwise, as in the profile picture
-const EMBLEM_GROUND = 0.32;     // how bright the emblem's sunk ground is beside its raised lettering
+const EMBLEM_GROUND = 0.6;      // how bright the emblem's sunk ground is beside its raised lettering
 const EMBLEM_PX = 2048;        // size of the emblem's maps (about 500 px to the mm)
 const COLLAR_R = 1.85;         // the pusher's collar on the caseband
 const COLLAR_TOP = 20.36;      // its outer end, as a distance from the watch's axis
@@ -159,7 +159,7 @@ function lug(sx, sy) {
   for (let k = 0; k < end.length; k++) {
     const u = 1 + k, v = 1 + (k + 1) % end.length;
     // Seen from outside the tip the loop runs clockwise on one pair of lugs and anticlockwise on the other.
-    if (sx * sy > 0) idx.push(0, v, u); else idx.push(0, u, v);
+    if (sx * sy > 0) idx.push(0, u, v); else idx.push(0, v, u);
   }
   const cap = new THREE.BufferGeometry();
   cap.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -394,7 +394,7 @@ function crown(M) {
   relief.normalMap = maps.normal;
   relief.normalScale = new THREE.Vector2(1, 1);
   relief.map = maps.shade;
-  relief.roughness = 0.1;
+  relief.roughness = 0.3;
 
   const g = new THREE.Group();
   g.name = 'crown';

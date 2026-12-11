@@ -40,14 +40,17 @@ const SLOT_BACK = 2.0;       // ...which starts this far before the pivot bar
 const HOLE_DISH = 0.07, HOLE_RIM = 0.7;   // a hole's rim is pressed in this far, over this width round it
 const KEEPER_AIR = 0.15;     // room between a keeper and the leather it holds
 const KEEPER_EDGE = 0.3;     // rounding of a keeper's edges
+const THREAD_LIGHT = 0x6b4630;   // the stitching's colour leans towards this
 const BAR_INTO_LUG = 0.6;    // a spring bar's pivot reaches this far into each lug
 
 // The maps. One atlas of three strips, each XH mm to either side of the centre line.
 const ATLAS_W = 4096, STRIP_H = 1024, XH = 10.75;
 const RELIEF = 1.25;         // the normal map's slopes are the height field's times this
 const LINING_TILE = 6;       // mm to one repeat of the lining's grain
-const CREASE_W = 0.2, CREASE_D = 0.17;   // half-width and depth of a crease between two scales
-const DOME_D = 0.06;         // a scale's face rises this much more from its rim to its middle
+const SCALES_HALF = 6;       // half the width of the middle column of scales
+const CREASE_W = 0.1, CREASE_D = 0.06;   // half-width and depth of a crease between two scales
+const CREASE_LINE = 0.12;    // half-width of the darker line down a crease
+const SHOULDER_D = 0.022, SHOULDER_W = 0.45;   // a scale's rim rolls off into the crease: by this much, over this width
 
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -91,66 +94,44 @@ function makeNoise(seed) {
 }
 
 /**
- * The scales of one piece, s from sA to sB along it. A belly skin: a row of large squarish scales down the middle,
- * now and then two side by side, and a row of small ones along each edge. Each scale is the cell of a seed point;
- * a large scale's seed carries a weight that pushes its border out towards the small ones.
+ * The scales of one piece, s from sA to sB along it. A belly skin cut for a dress strap: one column of large, nearly
+ * rectangular scales down the middle, their creases running across the strap, and along each edge a row of small
+ * scales, some of them two side by side.
  * Returns edge(s, x): the distance in mm from (s, x) to the nearest crease, and leaves the scale's own shade
  * (0..1) in .tint.
  */
 function scalePattern(seed, sA, sB) {
-  const r = rng(seed), FLANK_X = 8.1, CELL = 2, KEEP = 10;
-  const ss = [], xs = [], ws = [], ts = [];
-  const add = (s, x, w) => { ss.push(s); xs.push(x); ws.push(w); ts.push(r()); };
-  for (let s = sA - 16; s < sB + 16;) {
-    const pitch = 8.4 * (0.78 + 0.44 * r()), border = 5.5 + 1.0 * r(), at = s + pitch / 2;
-    if (r() < 0.26) {
-      const off = 2.7 + 0.5 * r(), w = 2 * (FLANK_X - off) * (border - (FLANK_X + off) / 2);
-      add(at + (r() - 0.5), -off + (r() - 0.5) * 0.8, w); add(at + (r() - 0.5), off + (r() - 0.5) * 0.8, w);
-    } else {
-      add(at, (r() - 0.5) * 1.4, 2 * FLANK_X * (border - FLANK_X / 2));
+  const r = rng(seed), CORNER = 0.16;
+  // a row of scales is its creases across the strap: where each starts, how it leans, and the scale that follows it
+  const row = (pitch, spread, splits) => {
+    const cuts = [];
+    for (let s = sA - 16; s < sB + 16; s += pitch * (1 - spread / 2 + spread * r())) {
+      cuts.push({ s, lean: (r() - 0.5) * 0.1, tint: r(), tint2: r(), split: r() < splits ? 1.7 + 0.5 * r() : 0 });
     }
-    s += pitch;
-  }
-  for (const side of [-1, 1]) {
-    for (let s = sA - 16; s < sB + 16;) {
-      const pitch = 3.6 * (0.8 + 0.45 * r()), at = s + pitch / 2;
-      if (r() < 0.3) { add(at + (r() - 0.5) * 0.8, side * (FLANK_X - 1.15), 0); add(at + (r() - 0.5) * 0.8, side * (FLANK_X + 1.15), 0); }
-      else add(at, side * (FLANK_X + (r() - 0.5) * 0.7), 0);
-      s += pitch;
-    }
-  }
-  // For each 2 mm square of the piece, the few seeds that can own a point in it.
-  const s0 = sA - 4, nS = Math.ceil((sB - sA + 8) / CELL), nX = Math.ceil(24 / CELL);
-  const near = new Int16Array(nS * nX * KEEP);
-  const order = ss.map((_, i) => i), dist = new Float64Array(ss.length);
-  for (let a = 0; a < nS; a++) {
-    for (let b = 0; b < nX; b++) {
-      const cs = s0 + (a + 0.5) * CELL, cx = -12 + (b + 0.5) * CELL;
-      for (let i = 0; i < ss.length; i++) dist[i] = (cs - ss[i]) ** 2 + (cx - xs[i]) ** 2 - ws[i];
-      order.sort((p, q) => dist[p] - dist[q]);
-      for (let k = 0; k < KEEP; k++) near[(b * nS + a) * KEEP + k] = order[k];
-    }
-  }
-  const warpA = makeNoise(seed + 1), warpB = makeNoise(seed + 2);
+    return cuts;
+  };
+  const middle = row(9, 0.4, 0), sides = [row(3.6, 0.35, 0.4), row(3.6, 0.35, 0.4)];
+  const scaleAt = (cuts, s, x) => {
+    let lo = 0, hi = cuts.length - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cuts[m].s + cuts[m].lean * x <= s) lo = m; else hi = m; }
+    return lo;
+  };
+  const warpA = makeNoise(seed + 1), warpB = makeNoise(seed + 2), wave = makeNoise(seed + 3);
   const pattern = {
     tint: 0,
     edge(s, x) {
-      // the borders wander a little, as a skin's do
-      const p = s + 0.9 * (warpA(s * 0.21, x * 0.21) - 0.5), q = x + 0.9 * (warpB(s * 0.21, x * 0.21) - 0.5);
-      const a = clamp(Math.floor((p - s0) / CELL), 0, nS - 1), b = clamp(Math.floor((q + 12) / CELL), 0, nX - 1);
-      const base = (b * nS + a) * KEEP;
-      let d1 = 1e9, d2 = 1e9, d3 = 1e9, i1 = 0, i2 = 0, i3 = 0;
-      for (let k = 0; k < KEEP; k++) {
-        const i = near[base + k], d = (p - ss[i]) * (p - ss[i]) + (q - xs[i]) * (q - xs[i]) - ws[i];
-        if (d < d1) { d3 = d2; i3 = i2; d2 = d1; i2 = i1; d1 = d; i1 = i; }
-        else if (d < d2) { d3 = d2; i3 = i2; d2 = d; i2 = i; }
-        else if (d < d3) { d3 = d; i3 = i; }
+      // the creases wander a little, as a skin's do
+      const p = s + 0.5 * (warpA(s * 0.19, x * 0.19) - 0.5), q = x + 0.4 * (warpB(s * 0.19, x * 0.19) - 0.5);
+      const side = q < 0 ? 0 : 1, ax = Math.abs(q);
+      const border = SCALES_HALF + 0.5 * (wave(p * 0.12, side * 7.3) - 0.5);   // between the middle column and the edge row
+      const inMiddle = ax < border, cuts = inMiddle ? middle : sides[side], k = scaleAt(cuts, p, q), c = cuts[k], n = cuts[k + 1];
+      let sum = Math.exp(-Math.abs(ax - border) / CORNER) + Math.exp(-(p - c.s - c.lean * q) / CORNER) + Math.exp(-(n.s + n.lean * q - p) / CORNER);
+      pattern.tint = c.tint;
+      if (!inMiddle && c.split) {
+        sum += Math.exp(-Math.abs(ax - border - c.split) / CORNER);
+        if (ax > border + c.split) pattern.tint = c.tint2;
       }
-      pattern.tint = ts[i1];
-      const e2 = (d2 - d1) / (2 * Math.hypot(ss[i1] - ss[i2], xs[i1] - xs[i2]));
-      const e3 = (d3 - d1) / (2 * Math.hypot(ss[i1] - ss[i3], xs[i1] - xs[i3]));
-      // where three scales meet, the corner of each is rounded off
-      return e3 - e2 > 1.2 ? e2 : -0.3 * Math.log(Math.exp(-e2 / 0.3) + Math.exp(-e3 / 0.3));
+      return -CORNER * Math.log(sum);   // the nearest crease, with the scale's corners a little rounded
     },
   };
   return pattern;
@@ -180,11 +161,12 @@ function paintStrip(strip, marks, colour, normal, shadow, deep, toSRGB) {
     for (let px = 0; px < W; px++) {
       const s = s0 + (px + 0.5) * mmU, i = py * W + px;
       const e = Math.max(0, pat.edge(s, x));
-      const q = e / CREASE_W, c = 1 / ((1 + q * q) * (1 + q * q)), dome = 1 / ((1 + e / 1.1) * (1 + e / 1.1));
+      const q = e / CREASE_W, c = 1 / ((1 + q * q) * (1 + q * q)), ql = e / CREASE_LINE, line = 1 / ((1 + ql * ql) * (1 + ql * ql));
+      const dome = 1 / ((1 + e / SHOULDER_W) * (1 + e / SHOULDER_W));
       const grain = 0.009 * grainA(s * 3.1, x * 3.1) + 0.004 * grainB(s * 8.3, x * 8.3);
-      H[i] = -CREASE_D * c - DOME_D * dome - grain;
-      shade[i] = 255 * (0.8 + 0.2 * (0.5 * pat.tint + 0.5 * cloud(s * 0.13, x * 0.13))) * (1 - 0.07 * dome);
-      crease[i] = 255 * Math.min(1, 1.15 * c);
+      H[i] = -CREASE_D * c - SHOULDER_D * dome - grain;
+      shade[i] = 255 * (0.8 + 0.2 * (0.5 * pat.tint + 0.5 * cloud(s * 0.13, x * 0.13))) * (1 - 0.04 * dome);
+      crease[i] = 255 * line;
     }
   }
   // The stitching's groove, the pits at each stitch's ends and the dish round each hole: G is the deepest of them.
@@ -226,10 +208,10 @@ function paintStrip(strip, marks, colour, normal, shadow, deep, toSRGB) {
       const l = 127.5 / Math.hypot(du, dv, 1);
       normal[o] = 127.5 - du * l; normal[o + 1] = 127.5 - dv * l; normal[o + 2] = 127.5 + l; normal[o + 3] = 255;
       // the leather's own colour on a scale's face, the deep brown down in a crease, a groove or a pit
-      const k = Math.min(1, crease[i] / 255 + 3 * G[i]), m = shade[i] / 255;
+      const press = Math.min(1, 3 * G[i]), k = Math.min(1, crease[i] / 255 + press), m = shade[i] / 255;
       for (let ch = 0; ch < 3; ch++) colour[o + ch] = toSRGB[Math.round(1023 * m * (1 - k + k * deep[ch]))];
       colour[o + 3] = 255;
-      shadow[(row0 + py) * W + px] = 255 * (1 - 0.8 * k);
+      shadow[(row0 + py) * W + px] = 255 * (1 - Math.min(0.8, 0.3 * crease[i] / 255 + 0.8 * press));
     }
   }
   // The holes themselves: nothing is drawn inside the rim.
@@ -506,7 +488,7 @@ function threadGeometry(pc, stitches) {
       const r = rings[i], a = 2 * Math.PI * j / AROUND, w = STITCH_H * Math.cos(a), h = STITCH_W * Math.sin(a), l = Math.hypot(w, h);
       out[0] = (r.across[0] * w + r.nor[0] * h) / l; out[1] = (r.across[1] * w + r.nor[1] * h) / l; out[2] = (r.across[2] * w + r.nor[2] * h) / l;
     };
-    const uv = (i, j, out) => { out[0] = rings[i].d / 0.9; out[1] = j / AROUND; };
+    const uv = (i, j, out) => { out[0] = rings[i].d; out[1] = j / AROUND; };
     parts.push(gridGeo(n, AROUND, pos, uv, { closedJ: true }));
     const g = parts[parts.length - 1], N = g.attributes.normal, t = [0, 0, 0];
     let agree = 0;
@@ -683,7 +665,7 @@ export async function buildStrap({ M, F, report }) {
   const liningHoled = lining.clone();
   liningHoled.alphaMap = holeMap; liningHoled.alphaTest = 0.5;
   const thread = F.thread.clone();
-  thread.normalMap = tileNormal(64, (u, v) => 0.5 + 0.5 * Math.sin(2 * Math.PI * (2 * u + v)), 5, M.maxAniso);   // the thread's twist
+  thread.color.lerp(new THREE.Color(THREAD_LIGHT), 0.25);   // the thread is a little lighter than the leather
 
   // The row of a skin that it shares with the lining: the same point, at s on the alligator's own map, without relief.
   const meetsLining = (pt, s) => ({ ...pt, s, plain: true });

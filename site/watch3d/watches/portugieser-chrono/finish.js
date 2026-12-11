@@ -7,12 +7,12 @@ import * as THREE from '../../vendor/three.module.js';
 // Colours measured on the pictures listed in the research file (medians of lit areas), as sRGB hex.
 export const COL = {
   blue: 0x15305c,        // hands, applied numerals, beads: a deep navy
-  silver: 0xdcdfe3,      // the dial's matt silver plating
+  silver: 0xd2d3d4,      // the dial's matt silver plating
   ink: 0x14161a,         // black print
-  leather: 0x55372a,     // chocolate-brown alligator, lit
+  leather: 0x4b2f23,     // chocolate-brown alligator, lit
   leatherDeep: 0x2e1d15, // the same in the creases between scales and at the edges
   thread: 0x4a3024,      // tone-on-tone stitching, a little darker than the lit leather
-  lining: 0x8a6a4c,      // the strap's lining, a lighter tan nubuck
+  lining: 0x64493a,      // the strap's lining, a smooth mid-brown
 };
 
 export function makeFinish(M) {
