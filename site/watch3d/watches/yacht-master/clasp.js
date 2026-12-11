@@ -56,7 +56,7 @@ export const CLASP = {
   // in the Easylink link, which reaches the end block (where the other half of the bracelet leaves).
   bladeA: { y0: -10.3, y1: 12.2, o0: -0.35, o1: 0.2, w: 9.6 },
   bladeB: { y0: -4.6, y1: 12.2, o0: -1.2, o1: -0.65, w: 7.4 },
-  easylink: { y0: -9.6, y1: -4.6, o0: -1.22, o1: -0.72, w: 6 },
+  easylink: { y0: -8.9, y1: -4.6, o0: -1.22, o1: -0.72, w: 6 },   // 4.3 between its hinges: the 5 mm link
   rodR: 0.4,
   pinProud: 0.16,      // a rod's end stands this far out of the bracelet's edge
   // The end of a link as the knuckles are drawn, and as the last links are taken to be when the clearance is checked:
