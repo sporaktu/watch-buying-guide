@@ -144,7 +144,7 @@
     if (handle && !pending && handle.about && handle.about.id === want) { show(); return; }
     if (handle) { handle.stop(); handle.canvas.hidden = true; }
     stage.classList.add('loading'); wait.textContent = 'Building the watch';
-    say('Building the 3D watch');
+    if (!quiet) say('Building the 3D watch');
     if (building) return;   // the stage is being made: open() runs again when it is
     if (!handle) { make(); return; }
     if (pending === want) return;
