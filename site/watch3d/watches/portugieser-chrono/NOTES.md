@@ -301,8 +301,8 @@ The first build had a likeness of the movement in `back.js`. It was replaced by 
   steel colour; nothing was blank or missing. Three's own code was read (r187, `setProgram`): two materials
   sharing a program each keep their own uniforms and the colour is sent again whenever the material changes, so
   the shared program alone does not explain it. Both grey loads fall in minutes when the kit's shader source was
-  being edited for the stripe seam and main was being merged into the working folder the page was served from;
-  a page that loaded a half-edited file is the likeliest cause, and it is not proven. Nothing was changed for it.
+  being edited for the stripe seam and main was being merged into the working folder the page was served from.
+  That is a coincidence in time, not a mechanism: the cause is still unknown, and nothing was changed for it.
 
 ## Not done
 
