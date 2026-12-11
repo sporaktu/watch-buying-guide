@@ -128,7 +128,7 @@ export function buildMovement({ M, frozen = false }) {
     arcLetters(x, TEXT.bridge[3], 7.12, 197, 0.5, { ...o, fit: 2.45 });
     // the maker's name on the foot of the balance cock is cut and left unfilled
     x.fillStyle = '#7d8086';
-    arcLetters(x, TEXT.cock, 11.42, 151, 0.4, { weight: 500, inward: true, fit: 3.5 });
+    arcLetters(x, TEXT.cock, 11.42, 146.5, 0.4, { weight: 500, inward: true, fit: 3.2 });
   }
   const rotorSheet = sheet(2048, 588, -8, -10.9, 16);
   {
@@ -256,8 +256,10 @@ export function buildMovement({ M, frozen = false }) {
       ...spline(pxs(548, 362, 552, 330, 556, 300, 568, 250, 608, 230, 640, 214), 4),
       ...arcP(327 * K, 69, -3, 36).slice(1),
       ...spline(pxs(850, 536, 815, 578, 770, 602, 712, 607, 660, 642, 604, 700, 574, 740, 562, 776), 4).slice(1),
-      ...arcP(38 * K, 20, -200, 14, finger).slice(1),
-      ...spline(pxs(490, 776, 440, 770, 360, 730, 290, 660, 245, 580, 232, 500, 245, 420, 270, 395), 4).slice(1),
+      ...arcP(38 * K, 20, -110, 10, finger).slice(1),
+      // the lower left edge runs round the centre just outside the lettering (the photographs with the rotor
+      // turned away show about one letter's height of metal below FORTY SEVEN 47 and JEWELS)
+      ...spline(pxs(513, 825, 459, 819, 393, 797, 326, 754, 272, 695, 238, 628, 226, 565, 232, 500, 245, 420, 270, 395), 4).slice(1),
       ...spline(pxs(270, 395, 330, 392, 400, 378, 455, 392, 500, 372, 548, 362), 4).slice(1, -1),
     ];
     slab('bridge', outline, 0.52, BRIDGE_TOP, {
@@ -364,8 +366,9 @@ export function buildMovement({ M, frozen = false }) {
       side(0.78, 1, BALANCE), side(1.0, 1, from),
       ...arcP(10.5, -56.6, -74, 8),
     ];
-    const footScrew = pol(11.36, -68.5);
-    slab('bridge', outline, 0.72, 0.92, { jewels: [[...BALANCE, 0.4, 0.46]], screws: [[...footScrew, 0.5]], bevel: 0.06 });
+    // the foot's screw sits at its far end, clear of the maker's name
+    const footScrew = pol(11.36, -70.4);
+    slab('bridge', outline, 0.72, 0.92, { jewels: [[...BALANCE, 0.4, 0.46]], screws: [[...footScrew, 0.42]], bevel: 0.06 });
     const foot = plate([...arcP(12.25, -74, -46, 10), ...arcP(10.55, -46, -74, 10)], { z0: 0.1, z1: 0.72, bevel: 0 });
     put('polish', foot.edge);
     // the regulator: a steel collar round the setting with a pointer to its scale, and the stud that holds the spring
