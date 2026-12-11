@@ -43,8 +43,10 @@ The Fable 5.2 build of this watch, on branch `sporaktu/portugieser-fable`, cut f
 - **Hands:** leaf hour and minute hands with a ridge, a chronograph needle with its tail, two sub-dial needles, and
   the hub stack with its steel pin.
 - **Case back:** a ledge with four slotted screws, a satin ring engraved with the wording read from the photograph,
-  a sapphire window, and behind it the movement: plate with perlage, striped bridges with their engraving, column
-  wheel, levers, jewels, screws and the rotor with its two framed legends and roundel.
+  a sapphire window, and behind it calibre 69355 as separate parts (see "The movement" below): perlaged plates, the
+  automatic bridge with circular Geneva stripes and its engraving, column wheel and levers, two gilt winding wheels,
+  the balance with its spring under a black-polished cock, the escapement, jewels, screws, and the skeleton rotor
+  with its two framed legends and roundel.
 - **Strap:** two padded pieces of brown alligator with baked scales, 132 stitches in their grooves, painted edges,
   a lining, seven real holes, two keepers and two spring bars, draped in a closed loop.
 - **Buckle:** a polished frame with end-blocks, a pivot bar the strap folds round, a tang through the fourth hole,
@@ -59,7 +61,12 @@ The Fable 5.2 build of this watch, on branch `sporaktu/portugieser-fable`, cut f
   small hand at 12 counts minutes up to 30.
 - The chronograph is at rest when the watch first shows. Each pusher slides in 0.6 mm while it is held.
 - The hands fly back in about a fifth of a second, the short way round.
-- The rotor behind the window sways slowly.
+- The movement runs. The balance swings at 4 Hz (28,800 beats an hour) and its spring breathes with it; the escape
+  wheel steps a tooth-half on every beat and the pallet fork flicks across; the fourth wheel turns once a minute.
+- The rotor hangs: it is a damped pendulum pulled toward whatever is down on the screen, so it swings as the watch
+  is turned and settles with its weight low. The two gilt winding wheels turn with it.
+- The pushers show at the back too: each start and stop indexes the column wheel by a seventh of a half turn and
+  rocks the operating lever; a reset flicks the hammer.
 - At the frozen time used for pictures (10:08:30 in Tokyo, 26 November 2026) nothing moves and the chronograph
   stands at zero.
 
@@ -75,10 +82,14 @@ The Fable 5.2 build of this watch, on branch `sporaktu/portugieser-fable`, cut f
 - **The strap's scales, creases and stitch grooves are one painted height field** for each piece, not cut
   geometry. It drives the colour, the normal map, the occlusion and a small real displacement of the surface. The
   stitches themselves, the holes, the keepers and the edges are geometry.
-- **The crown's emblem, the back's engraving and the movement's engraving are normal maps** from blurred height
-  fields, not cut geometry.
-- **The movement is a likeness.** Its layout follows the photograph (rotor, bridges, column wheel, the engravings
-  and where they sit), but the levers and wheels are approximate and nothing under the bridges is modelled.
+- **The crown's emblem and the back's engraving are normal maps** from blurred height fields, not cut geometry.
+- **The movement's finishes are worked out per pixel, not painted.** Perlage, Geneva stripes, graining and the
+  rotor's sunray come from `kit/finishes.js`: each leans the surface and turns the direction the light smears in,
+  so the patterns move as the watch turns. The movement's engraving is a black-and-white drawing the same material
+  reads: where it is inked the metal is dark and its edges lean like the walls of a cut. It is not cut geometry.
+- **The shadows inside the movement are drawn**, as soft dark shapes lying a hair above the plates under each
+  bridge, lever and wheel. The studio's one shadow-casting lamp is on the dial side and cannot reach in here.
+- **Nothing under the bridges is modelled**, and the wheels that show do not mesh tooth for tooth.
 - **Canvases are drawn in software** (`willReadFrequently`): on this machine a large canvas drawn on the graphics
   card came back blank without a message.
 - **The strap's texture is 4096 by 3072**, above the 2048 the lessons file suggests, so that the scales and
@@ -105,8 +116,8 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
   brown alligator strap made for another reference.
 - The buckle's thickness and underside: no side view was found. Plan sizes are from the seller's picture.
 - Colours: the blue is matched to the median of the photograph's hands (22, 53, 92); the brown to one strap picture.
-- Left off rather than invented: the serial number on the back, the movement number on the rotor, and the small
-  second roundel on the movement, which could not be read.
+- Left off rather than invented: the serial number on the back and the movement number on the bridge (the picture
+  shows a placeholder, 2345678). The small second roundel on the bridge is now drawn, as the large one reduced.
 
 ## Known faults
 
@@ -123,11 +134,117 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - The sub-dial hands' steel pins are plain domes; the photograph shows a slot in each.
 - The crown's IWC letters are hand-drawn serif shapes, not the watch's own lettering. The pusher collars stand only
   0.26 mm proud.
-- The rotor's sway is a plain sine, not a weight falling under gravity as the watch is turned.
 - Ten sliver triangles at the cut corners of the 12 and the 6 face the wrong way; they are too small to see.
 - **One unexplained sighting.** In one early trial shot, before the numerals existed, some blue parts drew in the
   page's colour while a hand in the same material drew blue. It has not appeared in any shot since, and no cause
   was found.
+
+## The movement (calibre 69355), rebuilt 2026-12-10
+
+The first build had a likeness of the movement in `back.js`. It was replaced by `movement.js` (609 lines) and
+`engrave.js` (60), built on the new `kit/finishes.js`. `back.js` keeps the case back and the window.
+
+### Sources
+
+- **Layout:** IWC's own straight-on picture of the back, as published by Fratello (the red-gold IW371604, same
+  calibre): https://www.fratellowatches.com/iwc-portugieser-chronograph-watch-with-display-case-back/ . Every
+  position in `movement.js` written `P(x, y)` is a pixel of the 800-pixel crop of that picture's window, at 32.3
+  pixels a millimetre, so it can be checked against the picture.
+- **What the rotor hides in that picture:** photographs of a steel IW3716 with the rotor elsewhere, Watch I Love:
+  https://watchilove.com/2020/02/hands-on-iwc-portugieser-chronograph-iw3716xx-with-in-house-calibre/ ; macros of
+  the bridge engraving and of the balance cock, SJX:
+  https://watchesbysjx.com/2020/07/iwc-portugieser-chronograph-3716-review.html ; the movement with rotor and
+  winding bridge taken off, Webchronos: https://en.webchronos.net/features/73440/ .
+- **Figures:** 30 mm (29.89 by Ranfft), 7.0 mm high, 27 jewels, 28,800 beats an hour, 46 hours, column wheel,
+  two-way pawl winding: https://wiki.grail-watch.com/index.php/IWC_69355 , https://ranfft.org/caliber/12766-IWC-69355 ,
+  https://watchbase.com/iwc/caliber/69355 . Some pages say 33 jewels; the movement itself is engraved TWENTY-SEVEN
+  (27) JEWELS, and that is what is drawn.
+
+### What is there
+
+- Main plate and three raised plates round the edge with perlage (spots 0.92 mm apart, overlapping); a darker
+  straight-grained deck at the upper left for the chronograph levers.
+- The automatic bridge: circular Geneva stripes 1.8 mm wide about the rotor's axis, polished bevels, two screws,
+  five rubies set straight into it and one for the escape wheel; engraved ADJUSTED, TO FIVE (5) POS., TWENTY-SEVEN
+  (27) JEWELS, C. 69355, INTL. WATCH CO. and the small Probus Scafusia roundel, all where the pictures have them.
+- Column wheel of seven pillars under its cap and screw, the operating lever with its beak, two more levers, the
+  hammer, a wire spring.
+- Two gilt winding wheels showing past the bridge; fourth and third wheels by the balance; a 20-tooth escape wheel
+  and pallet fork.
+- The balance: gilt three-armed wheel, a spring of 11 turns in grey-blue, the black-polished three-footed cock,
+  the cap jewel in a gilt seat, the index with its two pins.
+- The rotor: skeleton with its two openings, sunray grain, polished bevels, the two framed legends MADE IN
+  SWITZERLAND and IWC SCHAFFHAUSEN, the large Probus Scafusia roundel, and the bearing with three screws and a ruby.
+- Nine jewels show (the real count of 27 is mostly out of sight, here as on the watch). Screws are polished steel,
+  as in the pictures; this calibre has no blued screws.
+
+### Estimates
+
+- **The balance's place.** IWC's picture hides it under the rotor's edge. Its centre is put at P(621, 483) from the
+  steel watch's photographs, which are oblique: it could be out by half a millimetre.
+- All heights. No side view of the bare movement was found; levels are set so that the parts overlap in the order
+  the pictures show (plate, deck, raised plates, bridge, rotor) within the 2.5 mm between the plate and the glass.
+- The chronograph levers' exact outlines, and the hammer and wire spring: traced as well as the picture's shadows
+  allow. How far each moves when a pusher is pressed is invented (1 to 5 degrees); no film of this calibre working
+  was found.
+- The column wheel has seven pillars here. The pictures show it half covered; the research count was "about six".
+- The balance spring is the kit's grey-blue. One macro reads it as gold-coloured, which may be the gilt wheel
+  mirrored in it; it was left grey-blue.
+- The escape wheel, fork, third and fourth wheels: right kind and roughly the right place, sizes and tooth counts
+  estimated. The winding wheels' tooth counts (42 and 32) are counted from tooth pitch in the picture, not known.
+- The rotor's winding ratio to its two wheels (2.6 and 3.1) is for show.
+- Colours: rhodium is toned down (0xbfc1c5) so that the stripes do not bleach under the studio lamps.
+
+### Where it falls short
+
+- **The rubies** are a pinker red than the kit's (0xa30a4e), toward the magenta of IWC's picture, which is a
+  rendering; the photographs of the steel watch show a plainer red.
+- **The perlage** reads as fish scales from the crown side and more like knurling from the other side; the real
+  spots are shallower still and show a spiral of fine scratches in each that these do not have.
+- The engraving has no depth of its own: at the 3.5 times view its edges are a line of light and dark, not a wall
+  with a floor. The picture's engraving is also slightly bolder than this lettering.
+- The big bridge is one flat level. The real one steps down toward the centre and has countersinks round its
+  jewels and screws; here the jewels sit in plain holes.
+- The deck at the upper left is simpler than the watch: the picture shows more springs and a second layer of levers
+  in shadow there.
+- Under the balance only the fourth and third wheels and the escapement are modelled; the photograph of the watch
+  without its rotor shows more of the train and the barrel's edge.
+- The hairspring is flat rings that tighten and loosen; it has no stud end or terminal curve.
+- The wheels do not mesh: each turns at its own right speed, but teeth are not lined up with their neighbours.
+- No hacking and no winding: pulling the crown does nothing here, and the rotor's swing does not wind anything.
+
+### Checks run on the movement (2026-12-10, after the merge of main at 22:10)
+
+- **The kit's six-view tool on this watch** with four extra views of the back (two at 47 mm, one at 90 mm, one
+  straight on): exit 0, no console message, no warning, on the graphics card (renderer string checked).
+- **Each motion, by number.** The movement was built in a real browser page and its `tick` driven with made-up
+  clocks; the angles were read off the parts that `back.moving` names. Balance: 8 zero crossings a second (4 Hz),
+  131.8 degrees either side. Escape wheel: 9 degrees a beat, 72 a second (20 teeth). Fork: 8 flips a second, 11
+  degrees either side. Fourth wheel: 90 degrees in 15 s. Rotor: settles, and after the camera is rolled a quarter
+  turn swings past and settles 90.0 degrees round; the winding wheels turn 234 and 279 degrees with it. Start:
+  column wheel 25.71 degrees on, operating lever dips to 2.2 degrees and rests at 1.1; stop: another 25.71 and the
+  lever returns to 0; reset: the hammer flicks 5.5 degrees and returns; a second reset at zero moves nothing.
+  With the clock frozen nothing moves between two ticks.
+- **A live shot** (clock running) of the back at 47 mm: the rotor hangs low, the engraving it covered shows, no
+  console message.
+- **Beside the photograph:** the straight-on render without the strap was laid beside IWC's picture at the same
+  scale and compared in doubled crops with a grid; outlines, letters, jewels and screws were moved until they fell
+  within about 0.15 mm of the picture.
+- **Drawn each frame, before and after:** 786,031 triangles in 103 draw calls, 69 geometries, 39 textures before;
+  799,743 triangles in 122 draw calls, 88 geometries, 39 textures after. Still parts are merged by material; only
+  the twelve moving parts and the rotor's three materials draw apart.
+- **Once unexplained:** in 2 of about 35 loads while the kit file and the stage were being changed under it (22:06
+  and 22:10), every gilt grained part (the winding wheels, fourth wheel, balance rim) drew grey, with everything
+  else right. Twenty-two loads in a row afterwards, and every one since, drew them gilt. No cause was found. The
+  gilt grain and the steel grain share one shader program and differ only in colour; that is the place to look
+  if it comes back.
+  After the kit's last changes twelve more loads in a row were counted for gold-coloured pixels: all twelve gilt.
+- **Against main, six views** (main at 40094ff): hero 13 pixels differ and front 14 (largest difference 1), and
+  bracelet 9: unchanged. Side (414), back (9,926) and clasp (1,388) differ where the case back shows.
+- **The circular stripes** had a seam where the angle wraps round (the scratches did not meet along one radius);
+  the kit now gives each ring a whole number of scratches.
+- Not done here: the pushers pressed with a real mouse on the live page; the wiring from pusher to movement is
+  three lines in `index.js` and the same `chrono` the hands read.
 
 ## Not done
 
@@ -140,12 +257,15 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - Started 17:32 EST, finished 20:15 EST on 2026-12-10: 2 hours 43 minutes. Five part-building agents ran in
   parallel for part of it; cheaper agents did the lookups, the measuring and the picture runs. Main was merged in
   three times while the watch was being built, and the final checks were run again after the last merge.
-- Lines in this folder: 3,900 of JavaScript in 11 files (strap 814, back 643, dial 531, case 476, numerals 386,
-  buckle 325, hands 242, dims 186, band 164, index 93, finish 40), plus this file. Research file: 202 lines.
-- Lines added to or changed in `site/watch3d/kit/`: none. The kit is used as it stands.
-- Drawn each frame: 786,031 triangles in 103 draw calls, 69 geometries, 39 textures (the GMT: 823,217, 285, 109
-  and 13; the Navitimer: 394,401, 311, 132 and 21). The strap and the case are the heaviest parts, at about 143,000
-  and 148,000 triangles.
+- Lines in this folder at the first build: 3,900 of JavaScript in 11 files (strap 814, back 643, dial 531, case
+  476, numerals 386, buckle 325, hands 242, dims 186, band 164, index 93, finish 40), plus this file. Research
+  file: 202 lines. After the movement was rebuilt: back 212, movement 609, engrave 60, index 96.
+- Lines added to or changed in `site/watch3d/kit/` by the first build: none. The rebuilt movement uses the new
+  `kit/finishes.js`, which was written alongside it for this watch and the Navitimer.
+- Drawn each frame at the first build: 786,031 triangles in 103 draw calls, 69 geometries, 39 textures (the GMT:
+  823,217, 285, 109 and 13; the Navitimer then: 394,401, 311, 132 and 21). With the rebuilt movement: 799,719
+  triangles in 122 draw calls, 88 geometries, 39 textures. The strap and the case are the heaviest parts, at about
+  143,000 and 148,000 triangles.
 - Frame rate was not measured.
 
 ## Checks run on the finished watch
