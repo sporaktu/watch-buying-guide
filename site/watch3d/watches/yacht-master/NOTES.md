@@ -58,7 +58,8 @@ the Oysterlock clasp. On the site it is the face "Slate dial, platinum bezel" (`
 | Triangles, as the page reports them (shadow passes counted) | 1,232,199 |
 | Draw calls | 103 |
 | Geometries, textures | 60, 12 |
-| Triangles by part, counted once | case 148,450; bezel 188,067; dial and hands 79,167; back 27,008; bracelet 208,792; clasp 19,803 |
+| Triangles by part, as each part reports its own | case 148,450; bezel 188,067; back 27,008; bracelet 208,792; clasp 19,803 |
+| Dial and hands, as the page counts those two alone (shadow passes in) | 79,167 |
 | Warnings, console errors | none |
 
 For comparison, by the same counter the GMT is 823,217 triangles and 285 draw calls, the Navitimer 394,401 and 311.
@@ -133,17 +134,26 @@ cover's tongue under the catch.
 - **Screw heads** show on one edge for the 12 o'clock half and the other edge for the 6 o'clock half. That is what
   the clasp photograph shows too (slots on one half, plain ends on the other), but it comes here from the second
   half being the first turned round, not from a count of the real bracelet's screws.
+- **Clasp sides.** Edge on at 40 mm the catch's arm reads as a plain slab standing off the cover's side, and the
+  hinge ends by the last links are simple rounds.
 - **Not checked from inside the loop:** the stage's camera guard keeps the camera outside the bracelet, so the
   inner faces of the last links by the clasp were looked at with the clasp alone.
 - **The first outer links** hang about 1.8 mm below the lug undersides at their tips.
 
 ## Checks
 
-- `tools/watch3d-shots.sh` (the six views, strict): exit 0, no warnings, no console errors.
+- `tools/watch3d-shots.sh --scale 2` (the six views and seven close-ups, strict): exit 0, no warnings, no console
+  errors, on the graphics card. Run at commit `6ae6a06`; the only changes since are merges of `main` that touch
+  the two registration lines, after which the hero view and the live page's console were checked again.
+- The bezel under a real pointer in headless Chromium: one press at 3 o'clock moves the triangle 6 degrees
+  clockwise, five presses 30, five at 9 o'clock bring it back, a drag round the edge from 3 to 6 carries it 90
+  degrees with the watch still facing front, and a drag that starts on the dial turns the watch and not the bezel.
 - `node tools/watch3d-loopcheck.mjs . yacht-master`: passes (20 pins, 18 links, 125.8 mm, largest joint turn
   21.6 degrees, 0.14 mm least clearance between links of a row); with `segments=5` it fails, as it should.
-- The other watches: no file of theirs or of the kit differs from `main`, and their six views were shot from
-  `main` and from this branch and compared with `tools/watch3d-compare.py`.
+- The other watches: no file of theirs or of the kit differs from `main`. The Navitimer's and the GMT's six views
+  were shot from `main` and from this branch and compared with `tools/watch3d-compare.py`. The GMT is within the
+  limits on every view. The Navitimer is within them on five and over on `back` (1,749 pixels, largest difference
+  203), which is what `main` shot twice gives against itself (1,731 and 203): that view's own noise.
 - `?parts=case,bezel` (development only) builds just those parts and turns a part's failure into a warning. The
   six-view run is made without it, so any failure there is an error.
 
