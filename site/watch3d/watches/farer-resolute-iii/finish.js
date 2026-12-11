@@ -18,21 +18,21 @@ export const COL = {
   black: 0x0a0e13,        // the hour and minute hands: gloss black, a breath of blue in it
   lumeDay: 0xd4e7ee,      // the hands' lume by day: a very pale ice blue
   lumeBlock: 0xbdd9de,    // the numerals' Lumicast blocks by day, seen as their walls: ice blue, deeper than the hands'
-  orange: 0xea4a00,       // the seconds hand: burnt orange (deeper than the photo's #ff5a0a: the studio's white washes it)
+  orange: 0xd64600,       // the seconds hand: burnt orange (deeper than the photo's #ff5a0a: the studio's white washes it)
   bronze: 0xb48c6b,       // the crown's cap: solid bronze, pink-brown
   copper: 0xb9795a,       // the lettering on the rotor: a copper-coloured print
   // The glow, for the night view (Super-LumiNova Grade X2, ice blue): blue-cyan in Farer's own lume picture.
   glowHands: '#62dcf8',
   glowBlocks: '#45d0f0',
   // The straps. petrol: Farer's "Octane Petrol" granolo leather, the strap its own pictures show the watch on.
-  petrol: 0x2b5e68, petrolDeep: 0x143a42, petrolThread: 0x33695f, petrolEdge: 0x123139,
+  petrol: 0x17363d, petrolDeep: 0x0a2026, petrolThread: 0x1e4a3a, petrolEdge: 0x0a1e24,
   // black granolo
-  blackLeather: 0x1c1d1f, blackDeep: 0x0b0b0c, blackThread: 0x242528, blackEdge: 0x0c0c0d,
+  blackLeather: 0x151618, blackDeep: 0x09090a, blackThread: 0x1b1c1e, blackEdge: 0x0a0a0b,
   // brown suede, as in Farer's side and back pictures
-  suede: 0x8c623b, suedeDeep: 0x5c3d22, suedeThread: 0xa88964, suedeEdge: 0x4a301c,
+  suede: 0x553a22, suedeDeep: 0x38250f, suedeThread: 0x7a6244, suedeEdge: 0x2e1d10,
   // grey suede ("Gull Grey"), the strap the press pictures of the white watch show
-  grey: 0x8b877a, greyDeep: 0x5e5b51, greyThread: 0xb3ae9f, greyEdge: 0x4e4b43,
-  lining: 0xc29a74,       // the tan lining of all three, stamped FARER UNIVERSAL and LEATHER
+  grey: 0x605d54, greyDeep: 0x413f38, greyThread: 0x7d796d, greyEdge: 0x363430,
+  lining: 0xa67f5a,       // the tan lining of all three, stamped FARER UNIVERSAL and LEATHER
   liningDeep: 0x8f6a4b,   // the same in the stamps and the stitch holes
 };
 
@@ -78,7 +78,7 @@ export function makeFinish(M) {
   F.lumeBlock = new THREE.MeshPhysicalMaterial({ color: COL.lumeBlock, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.lumeBlock.userData.lume = { color: COL.glowBlocks, strength: 0.85 };
   // The seconds hand: orange lacquer, semi-gloss.
-  F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.5, clearcoat: 0.2, clearcoatRoughness: 0.3 });
+  F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.6, specularIntensity: 0.4 });
   // Bronze: the crown cap's field is fine satin, the raised A on it polished.
   F.bronze = new THREE.MeshPhysicalMaterial({ color: COL.bronze, metalness: 1, roughness: 0.4 });
   F.bronzeBright = new THREE.MeshPhysicalMaterial({ color: COL.bronze, metalness: 1, roughness: 0.14 });
