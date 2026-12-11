@@ -31,7 +31,7 @@ export const D = {
   backFluteR1: 13.9,    // ring of fine flutes on the sloping wall, outer edge (at z about -0.9)...
   backFluteR0: 12.9,    // ...and inner edge, at the plateau's height
   backFlutes: 144,
-  backPlateauR: 11.8,   // flat centre, brushed in circles
+  backPlateauR: 11.8,   // where the smooth ring round the centre starts to rise (back.js: the straight-grained centre disc is 10.0)
   // --- bezel (bezel.js): everything from bezelZ0 up, from bezelInnerR out to the grip. Platinum. ---
   bezelZ0: 5.16,        // its underside
   grips: 60,            // scallops round the edge, one to each minute
@@ -44,7 +44,7 @@ export const D = {
   rimZ: 8.0,            // ...and its top
   groundR1: 18.7,       // sand-blasted ground of the scale: outer edge, low...
   groundZ1: 7.78,
-  groundR0: 15.7,       // ...and inner edge, high: the ground is a shallow cone, 8 degrees
+  groundR0: 15.7,       // ...and inner edge, high: the ground is a shallow cone, 8 degrees (bezel.js carries the ground in to 15.5: see its groundIn)
   groundZ0: 8.2,
   lipR0: 15.3,          // polished inner lip, r 15.3 to 15.7...
   lipZ: 8.42,           // ...and its top, the highest point of the bezel
@@ -91,7 +91,7 @@ export const D = {
   hourLen: 8.1,         // the Mercedes ring is centred 5.0 out and 2.25 across
   minuteLen: 12.1,
   secondsLen: 13.0,
-  secondsTail: 4.7,     // the counterweight's end, a small disc
+  secondsTail: 4.7,     // the centre of the counterweight, a small disc 1.1 across
   secondsDotR: 7.2,     // centre of the lume disc in its blue ring (1.6 across, lume 1.2)
 };
 
