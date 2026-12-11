@@ -46,6 +46,7 @@ const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width
  *                            motion; false (nothing drawn) if it has no pictures, as after a failed bake
  *   key(date, still): string what draw() would show, to skip a frame that would not change
  *   size: number             the size baked last (0 before the first)
+ *   snapshot(dates)          the last bake's pictures and the hands' poses at `dates` (for tools/flat-stills.mjs)
  *   dispose()                free the scene and the GL context
  * Rejects if the watch cannot be built or WebGL 2 is not there.
  */
@@ -233,6 +234,13 @@ export async function open(id) {
     return sprites.map(s => still && s.seconds ? '' : angleOf(s.hand).toFixed(4) + ',' + flat(s.hand.matrixWorld)[4].toFixed(3)).join() + day;
   }
 
+  // For tools/flat-stills.mjs: the last bake's pictures, each hand's matrix (in mm) as baked, and each hand's matrix at
+  // each of `dates`, from which the tool works out how each hand turns with the time.
+  function snapshot(dates) {
+    const poses = dates.map(d => { pose(d); return sprites.map(s => flat(s.hand.matrixWorld)); });
+    return { size, k, base, sprites: sprites.map(s => ({ pic: s.pic, x: s.x, y: s.y, seconds: s.seconds, m0: inv(s.back) })), poses };
+  }
+
   function dispose() {
     try { if (built.dispose) built.dispose(); } catch (e) { /* the context goes anyway */ }
     const seen = new Set();
@@ -252,5 +260,5 @@ export async function open(id) {
     base = null; sprites = [];
   }
 
-  return { bake, draw, key, dispose, get size() { return size; }, get error() { return failed; } };
+  return { bake, draw, key, dispose, snapshot, get size() { return size; }, get error() { return failed; } };
 }

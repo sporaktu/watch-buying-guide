@@ -544,7 +544,7 @@
     };
     return {
       mode: '2d', canvas: cv,
-      show(s) { sc = s; art = null; clearTimeout(rebake); const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
+      show(s) { if (s !== sc) { art = null; clearTimeout(rebake); } sc = s; const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
       resize(px) {
         if (!fit(px)) return false;
         // The watch's dial is baked again once the size settles (a bake takes a moment); until then the last bake is
@@ -592,7 +592,7 @@
   const relight = () => {
     const my = token;
     if (model && model.token === my && model.ok) return;   // the watch's own dial is showing
-    const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
+    const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else if (pictured !== my) { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
     if (!taken) el.dataset.r3d = R.mode;
   };
   const toFlat = () => { if (R === plain || !scene) return; mount(plain); plain.resize(); frame(true); el.dataset.r3d = R.mode; };
@@ -607,7 +607,7 @@
     const my = ++token, t0 = performance.now(), F = document.fonts;
     scene = build(i);
     el.removeAttribute('data-r3d');   // not drawn yet; the test tools wait for this to come back
-    mount(plain); plain.show(scene); frame(true);
+    mount(plain); plain.show(scene); still3d(my); frame(true);
     if (cap) cap.textContent = scene.caption;
     if (dbg) dbg.buildMs = performance.now() - t0;
     // The flat picture is up. The lit renderer, if there is one, takes over when it says it can draw this scene.
@@ -620,6 +620,14 @@
     const again = () => { if (my !== token || !late.length) return; late = missing(); plain.show(scene); if (R === plain) frame(true); handOver(); };
     Promise.race([Promise.all(late.map(f => F.load(f))), new Promise(r => setTimeout(r, 1500))]).then(again, again);
     F.ready.then(again);
+  }
+  // A face with a 3D watch shows a still of that watch's dial (watch3d/stills) as soon as its picture is there, in
+  // place of the drawing and of the lit drawing, until its own baked model below replaces it with the same picture.
+  let pictured = 0;   // the token of the scene a still is showing for
+  function still3d(my) {
+    const f = window.WBMStill && window.WBMStill(scene.name, () => { if (my === token) { still3d(my); } });
+    if (!f || my !== token || (model && model.token === my && model.ok)) return;
+    if (plain.model(f)) { pictured = my; mount(plain); frame(true); }
   }
   // A face with a 3D watch shows that watch's own dial, rendered from its model (watch3d/flat.js), in place of the
   // drawing: the flat renderer shows it (model()), at the same size and sharpness. watch3d.js says which faces have a
