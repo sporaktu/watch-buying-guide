@@ -1073,9 +1073,12 @@ export async function mount(container, options = {}) {
     listen(document, 'keydown', (ev) => {
       if (!full.on || !stepWatch || disposed || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
       if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      // Only from the watch, its controls or nowhere in particular: not from the page under the maximized stand-in.
       const t = ev.target;
-      if (t && t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+      if (!(t === document.body || t === document.documentElement || container.contains(t))) return;
+      if (t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
       ev.preventDefault();
+      if (ev.repeat) return;   // a held key is one press, not a run of builds
       stepWatch(ev.key === 'ArrowLeft' ? -1 : 1);
     });
     // In full screen the reader sees the watch several times larger, so the shadow of the hands needs the finer map
@@ -1250,7 +1253,7 @@ export async function mount(container, options = {}) {
       for (const name of Object.keys(VIEWS)) if (Object.prototype.hasOwnProperty.call(mine, name)) views[name] = mine[name];
       canvas.setAttribute('aria-label', mod.about.label);
       syncWatch(id);
-      turn.wait = FIRST;   // a new watch sets out on its slow turn as the first one did, once the loop starts
+      if (full.on) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
         place('hero', true);
         // Shown in full screen: leaving full screen puts back this watch's own three-quarter view, not the camera
