@@ -13,6 +13,8 @@
 //               pusher group, unseen meshes included, as a press of the pusher.
 //     hands     chrono: { running, elapsed, toggle(), reset() }. toggle() starts or stops it; reset() does nothing
 //               and returns false while it runs, and otherwise sends the hands home and returns true.
+//     back      follow(chrono): takes the chronograph the pushers work, so that the column wheel and the levers
+//               behind the glass answer them.
 // A part that fails to load or build is left out and named in report.warnings, so the others can still be looked at.
 import * as THREE from '../../vendor/three.module.js';
 import { D, checkDims } from './dims.js';
@@ -137,6 +139,7 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   // watch does nothing while it runs. It is at rest when the watch first shows.
   const chrono = built.hands ? built.hands.chrono : null;
   const pushers = built.case && built.case.pushers ? built.case.pushers : null;
+  if (chrono && built.back && built.back.follow) built.back.follow(chrono);
   const held = [];
   const press = [];
   if (pushers) {
