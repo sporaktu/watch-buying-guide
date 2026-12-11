@@ -162,13 +162,14 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
 - Ten sliver triangles at the cut corners of the 12 and the 6 face the wrong way; they are too small to see.
 - **One unexplained sighting.** In one early trial shot, before the numerals existed, some blue parts drew in the
   page's colour while a hand in the same material drew blue. It has not appeared in any shot since, and no cause
-  was found. **Seen once more on 2026-12-10:** in one scale-2 front shot the blue strap's long piece by the lug
-  drew in the page's colour while its stitching drew. Its geometry, normals and the alpha of its map were checked
-  and are sound; the same shot repeated three times (scale 1 and 2) drew it correctly.
+  was found. **Seen once more on 2026-12-10:** in one scale-2 run the blue strap's alligator skin drew in the
+  page's colour on both pieces while its stitching and edges drew, for that one page load. Its geometry, normals
+  and the alpha of its map were checked and are sound; the same shots repeated three times (scale 1 and 2) drew it
+  correctly. Both sightings look like a material failing to draw for one load, not a fault of the model.
 
 ## Not done
 
-- No release note in `site/releases.js`, no README change.
+- No README change. (The first build had no release note either; the strap switch has one.)
 - Not checked on Safari, Firefox or a real phone.
 - No frame-rate measurement, on this graphics card or a weaker one.
 
@@ -184,6 +185,11 @@ Every figure marked [E] in the research file is an estimate. The ones that shape
   and 13; the Navitimer: 394,401, 311, 132 and 21). The strap and the case are the heaviest parts, at about 143,000
   and 148,000 triangles.
 - Frame rate was not measured.
+- **The strap switch (2026-12-10, 21:42 to about 23:00 EST):** `clasp.js` 212 lines, `strap.js` 826, `band.js` 204,
+  `index.js` 171, `finish.js` 60. Outside the folder: `site/watch3d/kit/stage.js` (the strap contract, the
+  full-screen list and the report after a swap, about 100 lines), `site/watch3d.js` (the page's list and the
+  address, about 60), one line in `site/index.html`, and `--query` in `tools/watch3d-shots.sh`. Blue: 752,083
+  triangles in 111 draw calls, 70 geometries, 39 textures; the clasp is 5,788 triangles.
 
 ## Checks run on the finished watch
 
@@ -228,6 +234,9 @@ Headless Chromium on the graphics card (RTX 5090 renderer string, not software d
   Each strap's triangle, geometry and texture counts are the same on every visit and equal to those on arriving at
   `?strap=brown`, so nothing is left behind. The address gains `&strap=brown` and loses it for blue; the page's and
   full screen's lists follow each other. No warnings.
+- **Pictures after a switch equal pictures on arrival:** the clasp view of each strap, reached by switching, is
+  pixel-identical to the same view loaded with that strap, on the page and in the browser's real full screen
+  (entered by a mouse press on the button; the full-screen Strap list showed and worked there).
 - **Three choices in a row without waiting** (brown, blue, brown) end on brown with brown's counts.
 - **Another watch and back:** picking the Explorer hides the Strap list and drops `strap=` from the address;
   picking the Portugieser again shows it on the blue strap.

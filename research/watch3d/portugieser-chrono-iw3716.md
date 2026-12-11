@@ -200,3 +200,21 @@ so the bars' thickness is an estimate.
   thickness and underside were not seen.
 - Crown tooth count, pusher cap size, all heights other than the total, the crystal's dome.
 - Anything about the strap beyond its width, pattern and colour.
+
+## Added 2026-12-10: the factory strap and folding clasp
+
+The owner asked for the watch's own strap as the default, with the brown strap kept as a choice.
+
+- **Strap:** IW371605 is sold on a dark navy alligator strap: glossy scales, tone-on-tone navy edge stitching,
+  near-black navy edge paint, a black lining. Colours sampled from a lit studio picture: (44, 48, 60) lit, (20, 23,
+  32) in shade, lining about (22, 22, 25). Sources: a retailer's (Mayors) six-picture set of IW371605, front, side
+  and back; IWC's press pictures of IW371605. The maker (Santoni is often said) was not confirmed.
+- **Clasp:** IWC's steel triple folding clasp. Measured on a 1920 px top-view macro (Watch I Love) at 34.8 px per mm,
+  taking the strap as 18 mm there: brushed D-shaped cover 21.3 by 13.0 mm (curve radius about 12, corners 3.2,
+  polished bevels 0.25 to 0.5); a rounded slot 18.1 by 3.6 mm, 3.65 mm below the straight edge (corner radius 0.8);
+  a round medallion 5.6 mm across, centre 8.5 mm below the edge, engraved ring 4.6 mm, PROBUS / IWC / SCAFUSIA,
+  cutting about 2.4 mm into the slot's lower edge; two posts at the strap's edges 0.7 mm above the cover's straight
+  edge, flush with its sides; strap holes 7.2 mm apart, 1.2 mm across, one showing through the slot 4.6 mm below the
+  edge.
+- **Not seen:** the clasp from the side (blade thickness and stack are estimates), its release mechanism, the
+  lining's maker's mark in detail.
