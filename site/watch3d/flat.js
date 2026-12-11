@@ -140,9 +140,9 @@ export async function open(id) {
   pose(new Date(t0.getTime() + 10000)); const a1 = handList.map(angleOf);
   const seconds = handList.map((_, i) => { const d = Math.abs(Math.atan2(Math.sin(a1[i] - a0[i]), Math.cos(a1[i] - a0[i]))); return d > 0.8 && d < 1.3; });
 
-  let size = 0, k = 1, day = '', base = null, sprites = [], lost = false, failed = 0;
+  let size = 0, k = 1, day = '', base = null, sprites = [], lost = false, failed = 0, warm = false;
   gl.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
-  gl.addEventListener('webglcontextrestored', () => { lost = false; });
+  gl.addEventListener('webglcontextrestored', () => { lost = false; warm = false; });
   // millimetres (x right, y up) to the canvas's pixels
   const P = () => [k, 0, 0, -k, size / 2, size / 2];
 
@@ -171,6 +171,9 @@ export async function open(id) {
   function bake(px, date) {
     if (lost || !(px > 0)) return false;
     clearErrors();
+    // A first, throwaway frame: it compiles the shaders and uploads the textures, which a GPU may otherwise not have
+    // done in time for the first picture (seen as a print or a case missing from one bake in a few).
+    if (!warm) { pose(date); renderer.setSize(256, 256, false); renderer.render(scene, camera); ctxGL.finish(); warm = true; }
     size = Math.round(px); k = size / (2 * half);
     const over = Math.min(SUPER, MAX_GL / size);
     pose(date);
