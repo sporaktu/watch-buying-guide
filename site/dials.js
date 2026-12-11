@@ -1,4 +1,4 @@
-// Masthead dial. Forty-three dials drawn after well-known watch and clock designs; each shows the
+// Masthead dial. Dials drawn after well-known watch and clock designs (as many as D below lists); each shows the
 // reader's local time. Each page load shows a random dial the visitor has not seen yet, unless they
 // have chosen one for the session or pinned one. Randomize picks another unseen one and removes the pin.
 //
@@ -270,7 +270,7 @@
     put('dialTex', t);
   }
 
-  // ---- the forty-three dials, newest first: a new design goes at the top of D ----
+  // ---- the dials, newest first: a new design goes at the top of D ----
   // (A visitor's pinned and seen dials are remembered by name, so adding one at the top disturbs nothing.)
   // case: cs shape, cf fill. Rd dial radius. face, mc marker colour, lume. tk track. mk markers.
   // bz bezel: t 'dive', 'gmt', 'tachy' or 'rule' (a slide rule's turning ring; the fixed scale is the 'rule' entry in x).
