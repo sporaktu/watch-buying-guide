@@ -599,7 +599,7 @@
   const plain = flat();
   let lit = null, R = plain, scene, token = 0, inView = true, raf = 0, paused = false;   // paused: another picture has the stage (watch3d.js)
   const mount = r => { R = r; if (r.canvas.parentNode !== el) { el.textContent = ''; el.appendChild(r.canvas); } if (dbg) dbg.mode = r.mode; };
-  const frame = force => { if (scene && R.draw(angles(), force) && dbg) dbg.frames++; };
+  const frame = force => { if (scene && !(held3d === token && pictured !== token) && R.draw(angles(), force) && dbg) dbg.frames++; };
   // Hands the scene to the lit renderer; the dial is marked as drawn (data-r3d) when it takes over, or at once if it cannot.
   const relight = () => {
     const my = token;
@@ -619,7 +619,14 @@
     const my = ++token, t0 = performance.now(), F = document.fonts;
     scene = build(i);
     el.removeAttribute('data-r3d');   // not drawn yet; the test tools wait for this to come back
-    mount(plain); plain.show(scene); still3d(my); frame(true);
+    mount(plain); plain.show(scene); still3d(my);
+    // A face with a still whose picture is not loaded yet: the dial is left empty for a moment (HOLD ms) rather than
+    // drawn the old way and then swapped, as the picture is usually there within a frame or two.
+    if (pictured !== my && window.WBMStillData && window.WBMStillData[scene.name]) {
+      held3d = my;
+      const c = plain.canvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, plain.canvas.width, plain.canvas.height);
+      setTimeout(() => { if (held3d !== my) return; held3d = 0; if (my === token && pictured !== my) frame(true); }, HOLD);
+    } else frame(true);
     if (cap) cap.textContent = scene.caption;
     if (dbg) dbg.buildMs = performance.now() - t0;
     // The flat picture is up. The lit renderer, if there is one, takes over when it says it can draw this scene.
@@ -635,7 +642,8 @@
   }
   // A face with a 3D watch shows a still of that watch's dial (watch3d/stills) as soon as its picture is there, in
   // place of the drawing and of the lit drawing, until its own baked model below replaces it with the same picture.
-  let pictured = 0;   // the token of the scene a still is showing for
+  let pictured = 0, held3d = 0;   // the token of the scene a still is showing for; of the scene waiting for its still
+  const HOLD = 400;
   function still3d(my) {
     const f = window.WBMStill && window.WBMStill(scene.name, () => { if (my === token) { still3d(my); } });
     if (!f || my !== token || (model && model.token === my && model.ok)) return;
