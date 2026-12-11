@@ -58,10 +58,14 @@ export const CLASP = {
   bladeB: { y0: -4.6, y1: 12.2, o0: -1.2, o1: -0.65, w: 7.4 },
   easylink: { y0: -8.9, y1: -4.6, o0: -1.22, o1: -0.72, w: 6 },   // 4.3 between its hinges: the 5 mm link
   rodR: 0.4,
-  pinProud: 0.16,      // a rod's end stands this far out of the bracelet's edge
+  pinProud: 0.1,       // a rod's end stands this far out of the bracelet's edge, under its cap or its screw head
   // The end of a link as the knuckles are drawn, and as the last links are taken to be when the clearance is checked:
   // the outside falls to the pin line as a superellipse of this power, half a link long.
-  linkSQ: 2.3,
+  // a link's end as bracelet.js draws it (its linkProfile is not exported): the relief a joint may turn, the round
+  // corner into the top, the round foot of the relief facet, the fall of the top towards a link's ends
+  link: { relief: 23 * Math.PI / 180, rTop: 1.15, rFoot: 0.5, crownAlong: 0.09 },
+  // the ends of a rod, as bracelet.js's screws: a slotted head, a plain end, how far a link's side face stands out
+  screwR: 0.8, pinEndR: 0.55, sideDome: 0.10,
 };
 
 const C = CLASP;
@@ -133,35 +137,33 @@ function hinge(y, o, r, length) {
 }
 
 /**
- * The end of a link about its pin at (0, 0), from straight under the pin, round its tip at (RHO, 0), and back over the
- * outside to where the outside is level: [along, o]. Wrist side: round about the pin, from thicknessDown under it to
- * RHO at the pin line. Outside: the end of a half-barrel a whole link long.
+ * The end of a link about its pin at (0, 0), as bracelet.js's linkProfile draws it (that function is not exported, so
+ * its figures are repeated in CLASP.link): corner points [along, o, radius] from the underside round the tip to the
+ * top. Flat underside, a facet that lets the joint turn `relief`, an arc of RHO about the pin up to the pin line, a
+ * plumb end face, and a round corner into the flat top.
  */
-function linkEnd(nEnd = 10, nTop = 18) {
-  const pts = [], e = 2 / C.linkSQ;
-  for (let i = 0; i <= nEnd; i++) {
-    const f = i / nEnd, r = DOWN + (RHO - DOWN) * smooth(f), a = -Q + Q * f;
-    pts.push([r * Math.cos(a), r * Math.sin(a)]);
-  }
-  for (let i = 1; i <= nTop; i++) {
-    const t = Q * i / nTop;
-    pts.push([RHO - HALF + HALF * Math.pow(Math.cos(t), e), UP * Math.pow(Math.sin(t), e)]);
-  }
+function linkEnd() {
+  const K = C.link, ca = Math.cos(K.relief), sa = Math.sin(K.relief), na = 6;
+  const footU = RHO * ca - ((DOWN - RHO * sa) / ca) * sa;
+  const pts = [[footU, -DOWN, K.rFoot]];
+  for (let i = 0; i <= na; i++) { const t = -K.relief * (1 - i / na); pts.push([RHO * Math.cos(t), RHO * Math.sin(t), 0]); }
+  pts.push([RHO, UP, K.rTop]);
   return pts;
 }
+/** The slight fall of a link's top towards its ends, as bracelet.js has it: y from the link's middle. */
+const crownAlong = (poly, mid) => poly.map(([y, o]) => [y, o - C.link.crownAlong * ((y - mid) / HALF) ** 2 * smooth(o / 0.5)]);
 
-/** A whole link in its own frame, pins at (0, 0) and (P, 0), outside up, anticlockwise: what the last links are taken to be. */
+/** A whole link in its own frame, pins at (0, 0) and (P, 0), outside up, anticlockwise: the bracelet's last links. */
 function linkModel() {
-  const near = linkEnd(10, 18);                                   // the end about the pin at P, mirrored below for 0
-  const far = near.map(([y, o]) => [P + y, o]);
-  const first = near.map(([y, o]) => [-y, o]).reverse();          // from the level outside, round the tip at -RHO, to under pin 0
-  return [...first.slice(-11), ...far.slice(0, 11), ...far.slice(11), ...first.slice(0, -11)];
+  const far = linkEnd().map(([y, o, r]) => [P + y, o, r]);
+  const near = linkEnd().map(([y, o, r]) => [-y, o, r]).reverse();
+  return crownAlong(roundPoly([...far, ...near], 0, 12), P / 2);
 }
 
 /** Side profile of a centre knuckle about the rod at (s * PIN, 0): a link's end, run `back` towards the middle. s is -1 or 1. */
 function knuckleProfile(s, back) {
-  const pts = [[-back, -DOWN, 0.3], ...linkEnd().map(p => [p[0], p[1], 0]), [-back, UP, 0.12]];
-  return relieve(roundPoly(pts, 0, 5)).map(([y, o]) => [s * (PIN + y), o]);
+  const pts = [[-back, -DOWN, 0.3], ...linkEnd(), [-back, UP, 0.12]];
+  return crownAlong(relieve(roundPoly(pts, 0, 12)), -P / 2).map(([y, o]) => [s * (PIN + y), o]);
 }
 
 /**
@@ -404,21 +406,25 @@ export function buildClasp({ M, renderer, frozen, report }) {
   const BAR = { y0: C.end - 0.9, y1: C.end + 1.0, o0: -DOWN, o1: -DOWN + 0.27 };
   const dark = [];
   for (const s of [-1, 1]) {
-    for (const x of [centre.x0 - BAND.rowGap / 2, centre.x1 + BAND.rowGap / 2]) dark.push(new THREE.CylinderGeometry(1.15, 1.15, 0.03, 24).rotateZ(Q).translate(x, s * PIN, 0));
+    // 0.02 thick: inside the bracelet's own 0.03 dark sheet in the same hairline, so no two faces share a plane
+    for (const x of [centre.x0 - BAND.rowGap / 2, centre.x1 + BAND.rowGap / 2]) dark.push(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 24).rotateZ(Q).translate(x, s * PIN, 0));
   }
   add('clasp washers', M.dark, dark, true);
   // steel in shadow, not black: from the side their ends are in sight
   add('clasp bars under the wedges', M.brushedAO, [-1, 1].flatMap(s => [rows[0], rows[2]].map(r =>
     slab(s * BAR.y0, s * BAR.y1, BAR.o0, BAR.o1, r.x1 - r.x0, { r: 0.06, edge: 0.05, center: (r.x0 + r.x1) / 2, flat: true }).map(g => paint(g, 0.32)))));
-  // The rod of the catch's end is a screw (clasp-1 shows its slotted head on the 3 o'clock edge of the bracelet).
-  const headR = 0.66, slot = 0.085, a0 = Math.asin(slot / headR);
-  const half = arc(0, 0, headR, a0, Math.PI - a0, 12);
+  // The rod of the catch's end is a screw (clasp-1 shows its slotted head on the 3 o'clock edge of the bracelet); the
+  // other three ends are plain. Sizes as the bracelet's own screws, all but flush with the links' side faces.
+  const face = W / 2 + C.sideDome + 0.012;
+  const headR = C.screwR, slot = 0.13, a0 = Math.asin(slot / headR);
+  const half = arc(0, 0, headR, a0, Math.PI - a0, 14);
+  const rodCap = (x, y) => { const sg = Math.sign(x); return bevelPlate(arc(0, 0, C.pinEndR, 0, Math.PI * 2, 24, true), -0.1, 0.02, 0.02).rotateY(sg * Q).translate(sg * face, y, 0); };
   const head = merge([
-    bevelPlate(half, 0, 0.13, 0.05),
-    bevelPlate(half.map(([x, y]) => [-x, -y]), 0, 0.13, 0.05),
-    bevelPlate(arc(0, 0, headR - 0.02, 0, Math.PI * 2, 24, true), -0.1, 0.05, 0),          // the floor of the slot
-  ]).rotateZ(0.5).rotateY(-Q).translate(-(W / 2 + 0.06), -PIN, 0);   // -x here is the watch's 3 o'clock side
-  add('clasp rod screw head', M.polished, [head], true);
+    bevelPlate(half, -0.1, 0.035, 0.03),
+    bevelPlate(half.map(([x, y]) => [-x, -y]), -0.1, 0.035, 0.03),
+    bevelPlate(arc(0, 0, headR - 0.02, 0, Math.PI * 2, 24, true), -0.1, -0.02, 0),          // the floor of the slot
+  ]).rotateZ(0.5).rotateY(-Q).translate(-face, -PIN, 0);   // -x here is the watch's 3 o'clock side
+  add('clasp rod ends', M.polished, [head, rodCap(face, -PIN), rodCap(face, PIN), rodCap(-face, PIN)], true);
 
   // --- clearance from the bracelet's last links, in the side plane (y, o) about the y > 0 rod; the other end mirrors it.
   // Segment 8 (an outer pair) turns on pin 9 and segment 7 (a centre link) on pin 8, each at its own angle. ---
@@ -467,12 +473,12 @@ export function buildClasp({ M, renderer, frozen, report }) {
       pinToPin: 2 * PIN, coverInSight: r2(C.end - C.coverY0), coverWithTongue: r2(C.end - C.tongueY0), catch: r2(C.end + C.catchY1), width: C.width,
       depth: r2(oMax - oMin), outside: r2(oMax), wristSide: r2(-oMin), reach: r2(yMax),
       clearance: Object.fromEntries(Object.entries(gaps).map(([k, v]) => [k, r2(v)])),
-      linkEndAssumed: `superellipse of power ${C.linkSQ}, half a link long; wrist side round about the pin`,
+      linkEnd: 'as bracelet.js linkProfile: 23 degree relief, top corner 1.15, foot 0.5',
     };
     const warn = (t) => report.warnings.push(`clasp: ${t}`);
     if (Math.abs(pin[0] - PIN) > 1e-6) warn(`the loop's last pin is at y ${pin[0]}, not ${PIN}`);
     if (Math.abs(yMax - (PIN + RHO)) > 0.02) warn(`its knuckles reach ${yMax.toFixed(2)}, not ${(PIN + RHO).toFixed(2)}`);
-    for (const [k, v] of Object.entries(gaps)) if (v < 0.05) warn(`clearance ${k} is ${v.toFixed(3)} mm, under 0.05`);
+    for (const [k, v] of Object.entries(gaps)) if (v < 0.08) warn(`clearance ${k} is ${v.toFixed(3)} mm, under 0.08`);
     if (trespass) warn(`${trespass} points sit inside the bracelet's last links`);
     if (oMax - oMin > 5.1) warn(`it is ${(oMax - oMin).toFixed(2)} deep, more than 5.1`);
     if (-oMin > DOWN + 0.5) warn(`it reaches ${(-oMin).toFixed(2)} into the wrist side`);
