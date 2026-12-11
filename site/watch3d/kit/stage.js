@@ -2,8 +2,8 @@
 // frame loop are here and shared by every watch; which watch it shows is a watch id, whose folder under watches/ is
 // imported when it is asked for. Adapted from the first watch's own full-window page. The differences: it fills and
 // follows a container instead of the window, it draws on a transparent ground (and the crystal's blending is set to
-// suit one), the wheel over the watch zooms it (see wheelZoom), options take the place of the
-// page-address parameters, and the loop can be stopped and the whole thing disposed.
+// suit one), the wheel over the watch zooms it (see wheelZoom), it can fill the screen (see Full screen, below),
+// options take the place of the page-address parameters, and the loop can be stopped and the whole thing disposed.
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
@@ -12,6 +12,15 @@ import { makeMaterials } from './materials.js';
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
 // bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
 const NEAREST = 30, FARTHEST = 520;
+
+// The drawing buffer: at most 2 device pixels a CSS pixel, and at most about a 4K screen's worth of pixels in all, so
+// a large high-density screen in full screen does not swamp the graphics card. The masthead's stage (400 px square)
+// is far under the budget, so there it is the device's pixel ratio capped at 2, as it always was.
+const MAX_RATIO = 2, PIXEL_BUDGET = 3840 * 2160;
+function pixelRatioFor(w, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
+  return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (w * h))) : dpr;
+}
 
 // Named views: camera direction from the target, distance, and where to look.
 const VIEWS = {
@@ -123,11 +132,29 @@ function makeClock(time, date) {
  *                wheel zooms the watch, towards the pointer, always. Without, it zooms under 'always'; under 'auto'
  *                only when the page has nothing to scroll or the watch's element is full screen; under 'modifier'
  *                never. When it does not zoom, it scrolls the page. Off the watch, the wheel is always the page's.
+ *        fullscreen: false leaves out the full-screen button and the F key (see Full screen, below); on by default
+ *        viewLabels: { [view name]: string }, the names the view list shows in full screen ('hero' shows as
+ *                'Three-quarter' unless given); a view left out shows its own name
+ *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
+ *                the camera is back where it was on entering
  *
  * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
  * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
  * two-finger pinch zooms on a touch screen. Distances run from 30 to 520 mm, the bounds of views and cams below.
  * Zooming calls onInteract once for a run of zoom steps, as turning the watch does.
+ *
+ * Full screen (fullscreen: false leaves it out): a button after the zoom buttons, and the F key with the watch or its
+ * buttons focused, make the container fill the screen through the Fullscreen API; Esc, F or the button again leave.
+ * Where the API is missing or refuses (iPhone Safari has no full screen for an element), the container is maximized
+ * instead: fixed over the whole window, the page under it kept from scrolling, and Esc, F or the button leave. Either
+ * way the container takes the colour of the page behind it, the renderer follows its new size at the device's pixel
+ * ratio (capped, see pixelRatioFor), the key lamp's shadow map is 4096 even if shadowSize asked for 2048 (once the
+ * stage is more than 720 px across), and a list of the named views shows beside the buttons, since the page's own
+ * controls are out of reach. Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
+ * Leaving puts back the container's size, the shadow map, and the camera exactly where it was on entering (the view,
+ * the reader's zoom and the framing): what the reader did in full screen is not carried back to the page. Leaving
+ * also happens when the stage is disposed or its canvas hidden. The handle's fullscreen says whether it is on, and
+ * setFullscreen(on) asks for it (the API's full screen only from a reader's press or key, else it maximizes).
  *
  * Slow turn (autoTurn: false leaves it out): after IDLE ms with nothing from the reader, the camera eases into a slow
  * circuit of the watch, a turn about the upright every TURN_S seconds while its height drifts between -35 and +55
@@ -152,6 +179,8 @@ function makeClock(time, date) {
  *   stop(): void                       cancel it (idempotent)
  *   running: boolean
  *   turning: boolean                   whether the slow turn is moving the camera now
+ *   fullscreen: boolean                whether the watch fills the screen (or the window, maximized)
+ *   setFullscreen(on: boolean): void   enter or leave full screen, as the button does
  *   show(id: string): Promise<void>    stop the loop, free the watch showing (but not the kit's own materials, their
  *                                      textures and the studio), import and build watches/<id>/index.js, put it in the three-quarter
  *                                      view and draw one frame. Calls run in turn and the last one wins: one overtaken
@@ -273,7 +302,7 @@ export async function mount(container, options = {}) {
     // 'default', not 'high-performance': the built watch is kept for the rest of the visit, and a context that asked for
     // the discrete GPU of a laptop with two would keep that GPU awake all that time.
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -374,7 +403,6 @@ export async function mount(container, options = {}) {
       sortObjects: renderer.sortObjects, autoClear: renderer.autoClear, autoClearColor: renderer.autoClearColor,
       autoClearDepth: renderer.autoClearDepth, autoClearStencil: renderer.autoClearStencil,
       clearColor: renderer.getClearColor(new THREE.Color()), clearAlpha: renderer.getClearAlpha(),
-      pixelRatio: renderer.getPixelRatio(),
       environment: scene.environment, background: scene.background, fog: scene.fog, overrideMaterial: scene.overrideMaterial,
       environmentRotation: scene.environmentRotation.clone(), backgroundIntensity: scene.backgroundIntensity,
       fov: camera.fov, near: camera.near, far: camera.far, zoom: camera.zoom,
@@ -389,7 +417,8 @@ export async function mount(container, options = {}) {
       renderer.sortObjects = k.sortObjects; renderer.autoClear = k.autoClear; renderer.autoClearColor = k.autoClearColor;
       renderer.autoClearDepth = k.autoClearDepth; renderer.autoClearStencil = k.autoClearStencil;
       renderer.setClearColor(k.clearColor, k.clearAlpha);
-      if (renderer.getPixelRatio() !== k.pixelRatio) renderer.setPixelRatio(k.pixelRatio);
+      const ratio = pixelRatioFor(width, height);   // the stage's own, for its size now (see resize)
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setRenderTarget(null);
       scene.environment = k.environment; scene.background = k.background; scene.fog = k.fog;
       scene.overrideMaterial = k.overrideMaterial; scene.environmentRotation.copy(k.environmentRotation);
@@ -414,6 +443,7 @@ export async function mount(container, options = {}) {
     function place(name, instant) {
       if (!placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant)) return false;
       home.name = name;
+      syncList(name);
       return true;
     }
     function placeAt(v, instant) {
@@ -422,6 +452,7 @@ export async function mount(container, options = {}) {
       const target = new THREE.Vector3(...v.target);
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
       home.name = 'hero'; home.target.copy(target); home.dist = v.dist * fit;
+      syncList('');   // a cam; place() names the view when it is one
       zoomLeft = 0;
       hold();
       if (instant || reducedMotion) {
@@ -443,6 +474,7 @@ export async function mount(container, options = {}) {
     }
     controls.addEventListener('start', () => {
       flight = null; turn.dragging = true; hold();
+      syncList('');
       if (typeof options.onInteract === 'function') options.onInteract();
     });
     controls.addEventListener('end', () => { turn.dragging = false; hold(); });
@@ -474,6 +506,7 @@ export async function mount(container, options = {}) {
       if (!turn.moving) {
         turn.moving = true;
         if (Math.abs(u) <= 1) { const a = Math.asin(u); turn.phase = turn.rising > 0 ? a : Math.PI - a; }
+        syncList('', true);
         if (typeof options.onTurn === 'function') options.onTurn();
       }
       turn.ramp = Math.min(1, turn.ramp + dt / EASE_IN);
@@ -497,6 +530,19 @@ export async function mount(container, options = {}) {
       syncTurn();
     }
     let syncTurn = () => {};
+
+    // Full screen (see mount's comment). on: the reader's full screen is on, by the API (native) or maximized.
+    const full = {
+      able: options.fullscreen !== false,
+      on: false, native: false, waiting: 0,
+      leaving: false,   // the stage asked the browser to leave, and waits for its event
+      told: false,      // onFullscreen(true) has been called, and onFullscreen(false) is owed
+      saved: null,      // the camera and framing on entering, put back on leaving
+      style: null,      // the container's style attribute before, put back as it was
+      rootOverflow: null,
+    };
+    let syncFull = () => {};
+    let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
 
     // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
     // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
@@ -539,6 +585,7 @@ export async function mount(container, options = {}) {
     function interacted() {
       flight = null;
       hold();
+      syncList('');
       const now = performance.now();
       if (now - zoomedAt > 500 && typeof options.onInteract === 'function') options.onInteract();
       zoomedAt = now;
@@ -604,6 +651,7 @@ export async function mount(container, options = {}) {
       if (options.wheelZoom !== 'auto') return true;   // 'always', the default
       const fs = document.fullscreenElement;
       if (fs && (fs === container || fs.contains(container))) return true;
+      if (full.on) return true;   // maximized: there is no page to scroll
       const se = document.scrollingElement || document.documentElement;
       return se.scrollHeight <= se.clientHeight + 1 && se.scrollWidth <= se.clientWidth + 1;
     }
@@ -667,10 +715,66 @@ export async function mount(container, options = {}) {
       };
       syncTurn();
     }
+    if (full.able) {
+      const fb = button('', 'Full screen', () => setFull(!full.on));
+      const NS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(NS, 'svg');
+      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '13'); icon.setAttribute('height', '13');
+      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
+      const mark = document.createElementNS(NS, 'path');
+      mark.setAttribute('fill', 'none'); mark.setAttribute('stroke', 'currentColor'); mark.setAttribute('stroke-width', '1.6');
+      mark.setAttribute('stroke-linecap', 'square');
+      icon.append(mark);
+      fb.append(icon);
+      // The named views, shown only in full screen, where the page's own list is out of reach.
+      const list = document.createElement('select');
+      list.setAttribute('aria-label', 'View of the watch');
+      list.style.cssText = 'display:none;height:34px;margin:0 0 0 8px;padding:0 8px;border:1px solid var(--ink,#111);border-radius:0;'
+        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;opacity:.92;max-width:44vw';
+      const blank = document.createElement('option');
+      blank.value = ''; blank.hidden = true; blank.textContent = 'Turned by hand';
+      list.append(blank);
+      const labels = options.viewLabels && typeof options.viewLabels === 'object' ? options.viewLabels : {};
+      const labelOf = n => (typeof labels[n] === 'string' && labels[n]) || (n === 'hero' ? 'Three-quarter' : n[0].toUpperCase() + n.slice(1));
+      for (const n of Object.keys(VIEWS)) { const o = document.createElement('option'); o.value = n; o.textContent = labelOf(n); list.append(o); }
+      list.value = 'hero';
+      listen(list, 'change', () => {
+        const n = list.value;
+        if (!n || !setView(n)) return;
+        if (typeof options.onView === 'function') options.onView(n);
+      });
+      ui.append(list);
+      // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
+      syncList = (name, turning) => {
+        if (turning) {
+          const was = list.value;
+          if (!was) return;
+          blank.textContent = labelOf(was);
+        } else blank.textContent = 'Turned by hand';
+        list.value = name;
+      };
+      syncFull = () => {
+        mark.setAttribute('d', full.on ? 'M4 1v3H1M8 1v3h3M11 8H8v3M1 8h3v3' : 'M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8');
+        fb.setAttribute('aria-pressed', full.on ? 'true' : 'false');
+        fb.title = full.on ? 'Leave full screen (F or Esc)' : 'Full screen (F)';
+        // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
+        const size = full.on ? '44px' : '34px';
+        for (const b of ui.querySelectorAll('button')) { b.style.width = size; b.style.height = size; }
+        list.style.height = size;
+        list.style.display = full.on ? 'block' : 'none';
+        ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
+        ui.style.bottom = full.on ? 'max(12px, env(safe-area-inset-bottom))' : '8px';
+      };
+      syncFull();
+    }
     undo.push(() => { ui.remove(); });
     container.append(ui);
     // (display rather than hidden, which the inline display would override)
-    const follow = () => { const off = canvas.hidden || !ready; ui.style.display = off ? 'none' : 'flex'; };
+    const follow = () => {
+      const off = canvas.hidden || !ready;
+      ui.style.display = off ? 'none' : 'flex';
+      if (off && full.on) setFull(false);
+    };
     const mo = new MutationObserver(follow);
     mo.observe(canvas, { attributes: true, attributeFilter: ['hidden'] });
     undo.push(() => mo.disconnect());
@@ -679,13 +783,14 @@ export async function mount(container, options = {}) {
     // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-keyshortcuts', turn.able ? '+ - 0 Space' : '+ - 0');
+    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : ''].filter(Boolean).join(' '));
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey || !current) return;
       if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
       else if (ev.key === '-' || ev.key === '_') zoom(STEP);
       else if (ev.key === '0' && ev.target === canvas) reset();
       else if (ev.key === ' ' && ev.target === canvas && turn.able) setTurn(!turn.on);   // on a button, space presses it
+      else if ((ev.key === 'f' || ev.key === 'F') && full.able && ev.target.tagName !== 'SELECT') setFull(!full.on);   // in the list, F picks Front
       else return;
       ev.preventDefault();
     };
@@ -752,9 +857,12 @@ export async function mount(container, options = {}) {
     let width = 0, height = 0;
     function resize() {
       const w = Math.round(container.clientWidth), h = Math.round(container.clientHeight);
-      if (!w || !h || (w === width && h === height)) return false;
+      const ratio = pixelRatioFor(w, h);
+      if (!w || !h || (w === width && h === height && ratio === renderer.getPixelRatio())) return false;
       width = w; height = h;
+      if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
+      shadowFor(full.on);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const next = Math.max(1, 0.86 / camera.aspect);
@@ -776,6 +884,131 @@ export async function mount(container, options = {}) {
     ro.observe(container);
     undo.push(() => ro.disconnect());
     resize();
+
+    // Full screen. The browser's full screen is driven by its fullscreenchange event, not by the button: Esc leaves it
+    // without any key event reaching the page. The prefixed names are Safari's before 16.4 (and iPad's).
+    const api = {
+      element: () => document.fullscreenElement || document.webkitFullscreenElement || null,
+      enabled: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+        && typeof (container.requestFullscreen || container.webkitRequestFullscreen) === 'function',
+      request: () => (container.requestFullscreen || container.webkitRequestFullscreen).call(container),
+      exit: () => (document.exitFullscreen || document.webkitExitFullscreen).call(document),
+    };
+    /** The colour of what is behind the container, which it takes while it fills the screen (the canvas is clear). */
+    function groundColour() {
+      for (let el = container.parentElement; el; el = el.parentElement) {
+        const c = getComputedStyle(el).backgroundColor;
+        if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c;
+      }
+      return '#fff';
+    }
+    function setFull(on) {
+      if (!full.able || disposed) return;
+      if (on && !full.on && current) enterFull();
+      else if (!on && full.on) leaveFull();
+    }
+    function enterFull() {
+      const at = flight ? { pos: flight.p1.clone(), target: flight.q1.clone() } : { pos: camera.position.clone(), target: controls.target.clone() };
+      full.saved = { ...at, home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
+      full.on = true; full.native = false;
+      full.style = container.getAttribute('style');
+      container.style.background = groundColour();
+      container.style.overflow = 'hidden';
+      if (api.enabled()) {
+        let asked;
+        try { asked = api.request(); } catch (e) { asked = Promise.reject(e); }
+        if (asked && typeof asked.then === 'function') asked.then(null, () => { if (full.on && !full.native) maximize(); });
+        else {
+          // An old Safari gives no promise: if its event has not come soon, it refused.
+          clearTimeout(full.waiting);
+          full.waiting = setTimeout(() => { if (full.on && !full.native) maximize(); }, 1000);
+        }
+      } else maximize();
+      entered();
+    }
+    /** The stand-in where the API is missing or refuses: fixed over the whole window, above the page. */
+    function maximize() {
+      const st = container.style;
+      st.position = 'fixed'; st.inset = '0'; st.left = '0'; st.top = '0'; st.right = '0'; st.bottom = '0';
+      st.width = 'auto'; st.height = 'auto'; st.maxWidth = 'none'; st.maxHeight = 'none'; st.margin = '0';
+      st.aspectRatio = 'auto'; st.zIndex = '2147483000'; st.transform = 'none';
+      const root = document.documentElement;
+      if (full.rootOverflow === null) { full.rootOverflow = root.style.overflow; root.style.overflow = 'hidden'; }
+      entered();
+    }
+    function entered() {
+      if (resize()) redraw();
+      syncFull();
+      if (typeof options.onFullscreen === 'function' && !full.told) { full.told = true; options.onFullscreen(true); }
+    }
+    function leaveFull() {
+      clearTimeout(full.waiting);
+      if (api.element() === container) {
+        // The browser leaves first; its fullscreenchange finishes the job, once the container has its size again.
+        full.leaving = true;
+        try { const p = api.exit(); if (p && typeof p.then === 'function') p.then(null, () => left()); } catch (e) { left(); }
+        return;
+      }
+      left();
+    }
+    /** Put everything back: the container's style, the page's scroll, the size, the shadow map, then the camera. */
+    function left() {
+      if (!full.on) return;
+      full.on = false; full.native = false; full.leaving = false;
+      clearTimeout(full.waiting);
+      if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
+      if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
+      resize();   // first, at once: the observer's resize, later, would find nothing to do and so not move the camera again
+      const s = full.saved;
+      full.saved = null;
+      if (s && s.watch === current && current && !disposed) {
+        flight = null; zoomLeft = 0;
+        // As it was; scaled only if the window itself changed shape meanwhile, as resize() would have.
+        const k = fit / s.fit;
+        home.name = s.home.name; home.target.copy(s.home.target); home.dist = s.home.dist * k;
+        controls.target.copy(s.target);
+        camera.position.copy(s.pos).sub(s.target).multiplyScalar(k).add(s.target);
+        controls.update();
+        hold();
+      }
+      syncFull();
+      if (!disposed && ready && !raf) redraw();
+      if (full.told) { full.told = false; if (!disposed && typeof options.onFullscreen === 'function') options.onFullscreen(false); }
+    }
+    for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+      listen(document, type, () => {
+        const el = api.element();
+        if (el === container) {
+          if (full.on) { full.native = true; clearTimeout(full.waiting); }
+          else api.exit();   // the reader left before the browser had finished going full screen: finish leaving
+          return;
+        }
+        if (full.on && (full.native || full.leaving)) left();
+      });
+    }
+    // Esc leaves the maximized stand-in (the browser's own full screen handles Esc itself).
+    listen(document, 'keydown', (ev) => {
+      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container) { ev.preventDefault(); setFull(false); }
+    });
+    // In full screen the reader sees the watch several times larger, so the shadow of the hands needs the finer map
+    // even where the page asked for the smaller one (a narrow window, chosen at mount). The normal size keeps the
+    // map the page asked for.
+    function shadowFor(on) {
+      const size = on && shadowSize < 4096 && Math.min(width, height) > 720 ? 4096 : shadowSize;
+      if (key.shadow.mapSize.x === size) return;
+      key.shadow.mapSize.set(size, size);
+      if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    }
+    undo.push(() => {
+      // Disposed while full: give the screen and the page back.
+      if (!full.on) return;
+      full.on = false;
+      clearTimeout(full.waiting);
+      if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
+      if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
+      if (api.element() === container) { try { const p = api.exit(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone */ } }
+      if (full.told && typeof options.onFullscreen === 'function') { full.told = false; try { options.onFullscreen(false); } catch (e) { /* the page is tearing down */ } }
+    });
 
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let last = 0, stoppedAt = performance.now();
@@ -987,6 +1220,8 @@ export async function mount(container, options = {}) {
       stop,
       get running() { return raf !== 0; },
       get turning() { return turn.moving; },
+      get fullscreen() { return full.on; },
+      setFullscreen: setFull,
       show,
       dispose,
     };

@@ -54,6 +54,7 @@
   // While the watch turns by itself the list's empty entry is relabelled with the view it set out from, so the list
   // still names that view and choosing it again is a change that puts the camera back; turnedFrom keeps it in the address.
   let turnedFrom = '';
+  let wasListed = null;   // the list as it was on entering full screen (see onFullscreen)
   const blank = view.querySelector('option[value=""]'), byHand = blank.textContent;
   const unturn = () => { turnedFrom = ''; blank.textContent = byHand; };
   const mark = () => {
@@ -145,6 +146,16 @@
       onTurn: () => {   // the slow turn began: the list keeps naming the view it left, and choosing that view goes back to it
         if (!view.value) return;
         turnedFrom = view.value; blank.textContent = view.selectedOptions[0].textContent; view.value = '';
+      },
+      // The stage's own view list, shown in full screen, uses the names this one does.
+      viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
+      // Full screen: leaving puts the camera back where it was on entering, so the list and the address go back too.
+      onFullscreen: entering => {
+        if (entering) { wasListed = { value: view.value, turnedFrom, label: blank.textContent }; return; }
+        if (!wasListed) return;
+        view.value = wasListed.value; turnedFrom = wasListed.turnedFrom; blank.textContent = wasListed.label;
+        wasListed = null;
+        if (on) mark();
       }
     };
     // The page's ?time= (and ?date=) freezes the flat dial's clock; the 3D watch follows it, so screenshots can be compared.
