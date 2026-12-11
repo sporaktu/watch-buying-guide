@@ -27,7 +27,7 @@ The Fable 5.2 build of this watch, on branch `sporaktu/pembroke-fable`, cut from
   `back.js`; `dial.js`; `hands.js` with `buckle.js`; `strap.js`. Each measured the maker's render again for its own
   part and reported where `dims.js` was wrong. I folded those corrections back into `dims.js`, assembled the watch
   and fixed what the assembled pictures showed.
-- Cheaper agents (Sonnet) did the web lookups, the picture downloads and the picture runs.
+- Cheaper agents (Sonnet and Haiku) did the web lookups, the picture downloads and the picture runs.
 - Nothing in `site/watch3d/kit/` was changed. Outside this folder and the research file the branch adds one design
   to `site/dials.js` (the flat face "Ivory pointer date"), one row to `site/watches.js`, the flat still, a release
   note and two counts in `README.md`.
@@ -179,4 +179,45 @@ Tags in `finish.js`; the site's night view reads them.
 - The movement: the back is solid, so nothing of the SW221-2 is modelled.
 - The crown does not unscrew or set the hands.
 
-MEASURES
+## Measures
+
+- **Time:** 00:36 to about 02:55 EST, 2 h 20 min from the owner's message to the pull request. Foundation committed
+  at 00:57; the five parts landed between 01:25 and 02:10; assembly, three picture runs and fixes after that.
+- **Size:** 4,120 lines in eleven files (`strap.js` 1,031, `dial.js` 716, `case.js` 553, `hands.js` 359, `back.js`
+  331, `buckle.js` 284, `bezel.js` 227, `dims.js` 205, `band.js` 174, `index.js` 155, `finish.js` 85).
+- **Triangles and draw calls**, read from the page's own report:
+
+| | triangles | draw calls |
+|---|---|---|
+| Pembroke III on sailcloth | 408,644 | 123 |
+| Pembroke III on tan leather | 389,500 | 115 |
+| Rolex GMT-Master II, same run | 823,217 | 285 |
+
+  By part: case 54,434; bezel and crystal 14,960; dial 3,082; hands 11,049; back 9,904; buckle 16,592; strap
+  98,590 (sailcloth) or 89,018 (tan).
+- **Textures:** the dial 4096 colour and 2048 surface; the back 4096 and 2048; each strap 4096 x 3072 colour and
+  2048 x 1536 surface, painted in about 2 s.
+
+## Checks run on the finished watch
+
+All on 2026-12-11 with `WATCH3D_RENDERER=software` (ANGLE, SwiftShader: this machine's headless browser cannot use
+the graphics card), 1440 x 900, clock pinned at 10:08:30.
+
+- `tools/watch3d-shots.sh` strict (it fails on any console error or warning and on any entry in the watch's own
+  report): exit 0 for the six views on sailcloth, the six on tan leather, the six in the night view, and
+  the eighteen close-up cameras below on sailcloth with a further set on tan leather. `report.warnings` empty in every run.
+- The same tool on the Rolex GMT-Master II on this branch: exit 0, 823,217 triangles, 285 draw calls. Nothing in
+  `site/watch3d/kit/` or in another watch's folder is changed by the branch.
+- `checkDims()` (dims.js) and `solveStrap().failures` (band.js) for both straps: empty.
+- Strap switched each way three times (the strap builder's check): geometry and texture counts return to the same figures (69 / 20 on
+  sailcloth, 65 / 20 on tan).
+- `tools/flat-stills.mjs` (run with `TZ=Asia/Tokyo`, as the stored stills were made): the other six watches' entries
+  and pictures come out byte for byte as stored; the Pembroke's is added (hour, minute and seconds hands and the
+  centre pin as sprites).
+- Hands at 10:08:30: hour 304.25, minute 51, seconds 180 degrees; date hand at 290.32 on the tool's 26th.
+
+Close-up cameras (`?cam=`): dial `0,0,62,0,0,8`; numerals `0,0,34,-6.5,7,7`; ring `40,38,40,9,7,7.5`; date scale
+at 6 `0,0,30,0,-13.5,7`; hand stack `25,40,30,0,0,8`; knurl `75,-15,30,18,-4,8`; bezel top `-20,-25,36,-10,-14,8`;
+crystal edge `82,6,38,10,0,9`; back `205,-25,40,0,0,-1`; lug root `60,35,30,15,13,6`; lug top `20,40,42,13,17,4`;
+crown `55,30,38,21,0,3`; profile `90,0,50,20,0,3`; weave `0,10,36,0,26,0`; keepers `25,70,60,0,26,-24`; lining
+`110,-35,55,0,24,-6`; buckle `140,25,60,0,-4,-43`; under the buckle `215,-30,60,0,-4,-43`.
