@@ -62,12 +62,13 @@ vec2 finNoise( float x ) {
   float a = finHash( i ), b = finHash( i + 1.0 );
   return vec2( mix( a, b, f * f * ( 3.0 - 2.0 * f ) ) - 0.5, ( b - a ) * 6.0 * f * ( 1.0 - f ) );
 }
-// the same, closing on itself every n steps (for grooves counted round a circle)
-vec2 finNoiseRound( float x, float n ) {
+// the same, closing on itself every n steps (for grooves counted round a circle); seed tells layers apart
+vec2 finNoiseRound( float x, float n, float seed ) {
   float i = floor( x ), f = fract( x );
-  float a = finHash( mod( i, n ) ), b = finHash( mod( i + 1.0, n ) );
+  float a = finHash( mod( i, n ) + seed ), b = finHash( mod( i + 1.0, n ) + seed );
   return vec2( mix( a, b, f * f * ( 3.0 - 2.0 * f ) ) - 0.5, ( b - a ) * 6.0 * f * ( 1.0 - f ) );
 }
+vec2 finNoiseRound( float x, float n ) { return finNoiseRound( x, n, 0.0 ); }
 // Fine scratches across the coordinate x (mm), the finest 'per' apart, each layer dropped as a pixel outgrows it.
 // Returns their brightness about zero and their slope.
 vec2 finGrooves( float x, float per, float px ) {
@@ -77,11 +78,23 @@ vec2 finGrooves( float x, float per, float px ) {
   vec2 a = finNoise( x / per ), b = finNoise( x / ( per * 3.1 ) + 31.0 ), c = finNoise( x / ( per * 8.3 ) + 57.0 );
   return vec2( a.x * f1 * 0.6 + b.x * f2 * 0.8 + c.x * f3, a.y * f1 + b.y * f2 * 0.7 + c.y * f3 * 0.5 );
 }
+// The same scratches along a path that closes on itself after len mm (a ring), so that they meet where the
+// angle wraps round: each layer is given a whole number of scratches to the turn.
+vec2 finGroovesRound( float x, float len, float per, float px ) {
+  float f1 = 1.0 - smoothstep( 0.22, 0.55, px / per );
+  float f2 = 1.0 - smoothstep( 0.22, 0.55, px / ( per * 3.1 ) );
+  float f3 = 1.0 - smoothstep( 0.22, 0.55, px / ( per * 8.3 ) );
+  float n1 = max( 1.0, floor( len / per + 0.5 ) ), n2 = max( 1.0, floor( len / ( per * 3.1 ) + 0.5 ) );
+  float n3 = max( 1.0, floor( len / ( per * 8.3 ) + 0.5 ) );
+  float t = fract( x / len );
+  vec2 a = finNoiseRound( t * n1, n1 ), b = finNoiseRound( t * n2, n2, 31.0 ), c = finNoiseRound( t * n3, n3, 57.0 );
+  return vec2( a.x * f1 * 0.6 + b.x * f2 * 0.8 + c.x * f3, a.y * f1 + b.y * f2 * 0.7 + c.y * f3 * 0.5 );
+}
 
-// One band of Geneva stripes. u counts bands across, v runs along (mm); a and b are the unit directions along
-// and across. The cutter is a turning disc drawn down the band, so its scratches are arcs, and each band is a
+// One band of Geneva stripes. u counts bands across, v runs along (mm) and, for a ring, comes back to where it
+// began after len mm (len 0: a straight band); a and b are the unit directions along and across. The cutter is a turning disc drawn down the band, so its scratches are arcs, and each band is a
 // shallow trough.
-void finBand( float u, float v, vec2 a, vec2 b, float w, float px,
+void finBand( float u, float v, float len, vec2 a, vec2 b, float w, float px,
               out vec2 dir, out float ani, out vec2 grad, out float tone ) {
   float k = floor( u ), f = fract( u ) - 0.5;
   float rho = w * uFinP.w;
@@ -89,7 +102,10 @@ void finBand( float u, float v, vec2 a, vec2 b, float w, float px,
   float far = 1.0 - smoothstep( 0.22, 0.6, px / w );
   dir = normalize( mix( b, b * cs - a * sn, far ) );
   vec2 across = a * cs + b * sn;
-  vec2 g = finGrooves( v - rho * cs + finHash( k ) * 7.0, w / 26.0, px );
+  float along = v - rho * cs + finHash( k ) * 7.0;
+  vec2 g;
+  if ( len > 0.0 ) g = finGroovesRound( along, len, w / 26.0, px );
+  else g = finGrooves( along, w / 26.0, px );
   grad = ( b * ( 2.0 * f * uFinP.z ) + across * g.y * uFinG.x ) * far;
   tone = 1.0 + g.x * uFinG.y;
   // the ridge between two bands
@@ -138,13 +154,13 @@ void finishAt( vec2 p, float px, out vec2 dir, out float ani, out vec2 grad, out
   #elif FIN_KIND == 2
     // straight Geneva stripes at an angle
     vec2 a = vec2( cos( uFinP.y ), sin( uFinP.y ) ), b = vec2( -a.y, a.x );
-    finBand( dot( d, b ) / uFinP.x, dot( d, a ), a, b, uFinP.x, px, dir, ani, grad, tone );
+    finBand( dot( d, b ) / uFinP.x, dot( d, a ), 0.0, a, b, uFinP.x, px, dir, ani, grad, tone );
 
   #elif FIN_KIND == 3
     // Geneva stripes struck as rings about the centre
     float u = ( r - uFinP.y ) / uFinP.x;
     float mid = uFinP.y + ( floor( u ) + 0.5 ) * uFinP.x;
-    finBand( u, atan( d.y, d.x ) * mid, et, er, uFinP.x, px, dir, ani, grad, tone );
+    finBand( u, atan( d.y, d.x ) * mid, 6.2831853 * mid, et, er, uFinP.x, px, dir, ani, grad, tone );
 
   #elif FIN_KIND == 4
     // circular graining: scratches run round the centre
@@ -193,6 +209,9 @@ const FRAG_FINISH = /* glsl */`
 vec2 finDir; float finAni; vec2 finGrad; float finTone;
 float finPx = length( fwidth( vFinP ) ) * 0.7071;
 finishAt( vFinP, finPx, finDir, finAni, finGrad, finTone );
+// where there is no direction to speak of (the very centre of a grain, plate that no spot of perlage covers) the
+// light is not stretched at all: a zero direction would otherwise be normalised into nonsense further down
+if ( dot( finDir, finDir ) < 1e-6 ) { finDir = vec2( 1.0, 0.0 ); finAni = 0.0; }
 float finInk = 0.0;
 #if defined( USE_MAP ) && ! defined( FIN_TINT )
   // anything the map paints that is not white is engraved: cut below the grain and filled
@@ -366,7 +385,10 @@ export function centred(g, at) {
  * finish and the edge a polish. Curved runs of edge are shaded smooth and corners stay sharp. UVs are (x, y) in mm.
  */
 export function plate(outline, { holes = [], z0 = 0, z1 = 0.4, bevel = 0.06, holeBevel = bevel, steps = 2 } = {}) {
-  const loops = [ccw(outline), ...holes.map(h => ccw(h).reverse())];
+  // an outline that repeats its first point at the end is taken without it (the triangulation drops it, and the
+  // indices would no longer agree); holes are turned the other way in copies, the caller's arrays left alone
+  const open = l => (l.length > 3 && Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 1e-9 ? l.slice(0, -1) : l);
+  const loops = [ccw(open(outline)), ...holes.map(h => ccw(open(h)).slice().reverse())];
   const bev = loops.map((_, i) => (i ? holeBevel : bevel));
   const tops = loops.map((l, i) => (bev[i] > 0 ? insetPoly(l, bev[i]) : l));
   const P = [], N = [], U = [];
@@ -517,7 +539,7 @@ export function jewel(at, r, z, { chaton = 0, pivot = true, segs = 20 } = {}) {
  * Returns { head, slot }: the head polished or blued, slightly domed so it mirrors more than one tone, and the
  * dark floor of the slot.
  */
-export function screw(at, r, z0, z1, deg = 0, { slot = 0.17, bevel = Math.min(0.05, r * 0.2) } = {}) {
+export function screw(at, r, z0, z1, deg = 0, { slot = 0.17, bevel = Math.min(0.05, r * 0.12) } = {}) {
   const s = r * slot, a0 = Math.asin(s / r), n = 14, half = [];
   for (let i = 0; i <= n; i++) { const a = a0 + (Math.PI - 2 * a0) * i / n; half.push([r * Math.cos(a), r * Math.sin(a)]); }
   const place = g => { g.rotateZ(deg * DEG); g.translate(at[0], at[1], 0); return g; };

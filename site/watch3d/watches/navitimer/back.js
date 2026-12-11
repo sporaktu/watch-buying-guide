@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, planarUV, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { arcLetters, mmCanvas } from '../../kit/type.js';
+import { arcLetters } from '../../kit/type.js';
 import { buildMovement } from './movement.js';
 
 const DEPTH = -D.backZ;          // 2.0 mm from the mid-case to the lowest point of the back
@@ -37,6 +37,19 @@ const ENGRAVING = {
 };
 const LINES = [['top', 0, 40], ['right', 86, 88], ['left', 268, 95]];
 const CAP = 1.15;                // height of the capitals, mm
+
+/**
+ * The kit's mmCanvas (millimetres from the centre, +Y up), but drawn by the processor: a canvas kept on the
+ * graphics card can come back blank when the card is short of memory, and the wording would be gone.
+ */
+function mmCanvas(size, half) {
+  const c = document.createElement('canvas');
+  c.width = c.height = size;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  const k = size / (2 * half);
+  x.setTransform(k, 0, 0, -k, size / 2, size / 2);
+  return { c, x, k };
+}
 
 function engraving(aniso) {
   const r = (BAND[0] + BAND[1]) / 2;

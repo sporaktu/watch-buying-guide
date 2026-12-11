@@ -72,7 +72,9 @@ function ribbon(path, w, { w1 = w, cap = 5, sub = 6 } = {}) {
 function sheet(w, h, x0, y0, wmm, base = '#ffffff') {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
-  const x = c.getContext('2d'), k = w / wmm, hmm = h / k;
+  // drawn by the processor (willReadFrequently): a canvas kept on the graphics card can come back blank when the
+  // card is short of memory, and a blank sheet reads as one large engraving, which turns the whole part black
+  const x = c.getContext('2d', { willReadFrequently: true }), k = w / wmm, hmm = h / k;
   x.fillStyle = base; x.fillRect(0, 0, w, h);
   x.setTransform(k, 0, 0, -k, -x0 * k, h + y0 * k);
   const texture = aniso => {
@@ -463,8 +465,13 @@ export function buildMovement({ M, frozen = false }) {
     s.hammer = ease(s.hammer, zeroed ? 0 : 1, dt, 18);
     coupling.rotation.z = s.coupling * 2.6 * DEG;
     hammer.rotation.z = -s.hammer * 3 * DEG;
-    // the chronograph wheel goes round with the seconds hand and flies back with it
-    const shown = chrono.back ? chrono.back.from * Math.pow(1 - chrono.back.t, 3) : chrono.elapsed;
+    // the chronograph wheel goes round with the seconds hand and flies back with it, the short way home as the
+    // hand does (hands.js), however many minutes had run
+    let shown = chrono.elapsed;
+    if (chrono.back) {
+      const f = chrono.back.from % 60;
+      shown = (f > 30 ? f - 60 : f) * Math.pow(1 - chrono.back.t, 3);
+    }
     chronoWheel.rotation.z = -(shown / 60) * TAU;
   }
 

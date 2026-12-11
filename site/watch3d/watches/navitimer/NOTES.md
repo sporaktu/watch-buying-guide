@@ -1,0 +1,173 @@
+# Breitling Navitimer B01 Chronograph 41, ref. AB0139: notes on the movement behind the back
+
+These notes cover the case back and the Manufacture Calibre B01 that shows through it, built on 2026-12-10 on
+branch `sporaktu/movements-fable`. The rest of the watch is described in `docs/watch3d-lessons.md`, written by the
+agent that built it.
+
+## What changed
+
+- `movement.js` (new) builds the calibre as real geometry. It replaces a flat picture of a movement that was
+  decoration only.
+- `back.js` now carries the wording of the real case back and holds the movement behind the glass.
+- `index.js` passes the stopwatch to the back, so the chronograph parts follow the pushers.
+- The finishes (perlage, Geneva stripes, graining, sunburst), the small parts (plates with bevelled edges, wheels,
+  jewels, screws, column wheel, hairspring) and the motion helpers (beat, rotor) are in the new kit file
+  `site/watch3d/kit/finishes.js`, shared with the Portugieser. No other kit file changed.
+
+## Sources for the calibre
+
+Looked up by a Sonnet agent; the pictures were read by me.
+
+- **Layout, the main reference:** Breitling's own straight-on picture of the AB0139's back (2048 pixels, a
+  rendering, not a photograph), from
+  <https://www.breitling.com/us-en/watches/navitimer/navitimer-b01-chronograph-41-my22/AB0139211G1P1/>. Every
+  outline in `movement.js` is a position measured on it in pixels and turned into millimetres (`px()`; 495 pixels
+  is the window's radius).
+- **Real photographs of the same back and rotor** (AB0138, the 43 mm watch):
+  <https://www.ablogtowatch.com/hands-on-breitling-navitimer-b01-chronograph-43-watch/>, the straight-on back and
+  the macro of the balance and bridge. Used for the colours of the metals, the gilt balance, the gold setting on
+  the balance cock, the steel regulator and "BREITLING" on the cock's foot.
+- **The movement stripped down** (2020 watch, same calibre):
+  <https://www.thenakedwatchmaker.com/decon-breitling-navitimer-01>. Used for the column wheel (six pillars, a
+  two-slot screw) and for what lies under the rotor.
+- **Figures:** 47 jewels, 28,800 beats an hour (4 Hz), about 70 hours, 30.0 mm across and 7.2 mm high, column
+  wheel and vertical clutch, ball-bearing rotor winding both ways, an index regulator: Breitling's page above,
+  <https://reference.grail-watch.com/movement/b01/>, <https://calibercorner.com/breitling-caliber-b01/>.
+- **Not this watch:** pictures of the older B01 with a solid half-disc rotor (Caliber Corner, Beyond the Dial)
+  were set aside. The 2022 Navitimer has the open rotor modelled here.
+
+## What is modelled
+
+- **Main plate** with perlage, and a dark ring round the movement.
+- **The striped bridge** in its measured outline, with Geneva stripes 1.37 mm wide at 42 degrees, polished bevels,
+  eight rubies set straight into it in polished sinks, two screws, and the gold-filled wording "SWISS MADE" and
+  "FORTY SEVEN 47 JEWELS". The real bridge does not name the calibre, so neither does this one.
+- **Chronograph work from 12 round to 8 o'clock:** a steel plate with the column wheel (six pillars) in its
+  opening, a coupling lever and a hammer that rock, three still levers and springs, a darker grained floor under
+  them, and the gilt chronograph wheel (84 teeth) that shows by the bridge.
+- **Going train and escapement:** gilt wheels with crossings where they show; the escape wheel (20 club teeth), a
+  pallet fork with two ruby pallets, and a small bridge with a gold-set stone.
+- **Balance:** a gilt wheel with four arms, a flat blued hairspring of nine turns, and the balance cock with its
+  foot along the rim, a gold shock setting with its ruby, a steel regulator and a gold stud holder. "BREITLING" is
+  on the cock's foot.
+- **Rotor:** the open rhodium-plated rotor with stripes, two arms with two slots each, "BREITLING" in gold inside
+  a cartouche, and a dark grained outer weight lettered "CHRONOMETRE OFFICIELLEMENT CERTIFIE"; a knurled bearing
+  race and a hub with three screws and a centre stone.
+- **Screws** are polished steel, not blued: that is what the photographs show.
+- **Case back ring:** "AB0139 · 3 BAR" at the top, "CERTIFIE CHRONOMETRE" on the right, "MANUFACTURE EN SUISSE" on
+  the left, all with their tops inward, as on the real back.
+
+## Finishes
+
+None of the finishes is a picture. Each is worked out for every pixel from where the pixel lies on the part: which
+way the grooves run there (this steers the stretched highlight a grained metal shows), how the surface tilts, and
+a slight change of tone. They fade out before they become finer than a pixel, so they do not shimmer from far off.
+
+- Perlage: spots 1 mm across at a pitch of 0.5 mm, each overlapping the one ground before it.
+- Geneva stripes on the bridge and the rotor; fine circular graining on the wheels; straight graining on the
+  chronograph plate; a sunburst on the rotor's hub.
+- Bevels (anglage) are real geometry on every plate and bridge edge, polished.
+- Engraving is cut into the finish and filled with gold.
+
+## Motion
+
+Measured by building the movement on its own in a page and ticking it by hand (the script is not in the repo; the
+figures are in "Checks").
+
+- The balance swings at 4 Hz through 270 degrees each way; the hairspring winds with it.
+- The escape wheel advances half a tooth at each beat, and the pallet fork flips with it. The fourth wheel goes
+  round once a minute in the same steps.
+- The rotor hangs toward the bottom of the screen and swings there as the watch is turned (a damped pendulum).
+- The chronograph: each press that takes effect turns the column wheel 20 degrees (a third of the way from one
+  pillar to the next, so start, stop and reset make one pillar). The coupling lever drops while the stopwatch
+  runs. The hammer lifts at the start and falls at the reset. The chronograph wheel turns once a minute with the
+  centre seconds hand and flies back with it.
+- With the clock frozen (`?time=`), everything stands still and the rotor hangs straight, so two shots match.
+
+## Numbers
+
+| | Before | After |
+|---|---|---|
+| Triangles, as the page reports them (shadow passes counted) | 394,401 | 422,537 |
+| Draw calls | 311 | 339 |
+| Geometries, textures | 132, 21 | 160, 20 |
+
+Everything that stands still is merged into one mesh for each metal (plate, bridge, grained, steel, polished,
+gold, gilt, ruby, shadow), so the jewels, screws and bevels cost a draw call per metal and not per part. Each
+moving part is one small group.
+
+## What is estimated
+
+- **Heights.** No source gives the height of any bridge or wheel. The stack (plate at 0.1 mm, bridge top at 0.72,
+  balance cock at 0.92, rotor to 1.33, glass at 1.66) was chosen to look right from the side.
+- **Whatever the rotor or a bridge hides in Breitling's picture:** the lower left of the plate, the wheels under
+  the rotor's weight, the far ends of the levers.
+- **Perlage.** The photographs show perlage on the main plate where it is uncovered by the stripped-down
+  movement. Its pitch and spot size are judged by eye. The upper plates on the left are straight-grained in
+  Breitling's picture, and are grained here.
+- **Stripe width and angle** are measured from Breitling's picture, which is a rendering.
+- **Tooth counts** other than the escape wheel's 20 are chosen to suit the wheel's size.
+- **The column wheel has six pillars** after the stripped-down movement. Breitling's picture of the back shows
+  more; I took the photograph over the rendering.
+- **How far the levers move** (2.6 and 3 degrees) is chosen so the move can be seen and nothing collides.
+- **Colours of the metals** are matched by eye to the photographs.
+
+## Where it falls short
+
+- **No straight-on view.** The stage keeps the camera outside a box round the whole watch, bracelet loop
+  included, and straight behind the watch the clasp is in the way. The stock back view is about 37 degrees off
+  the back's axis and zooms no nearer than 3.5 times (47 mm). The nearest to straight on is from below
+  (`cam=160,-25,52,0,0,-8`), so a side-by-side with the straight-on reference is a comparison at two angles.
+- **Glare.** The stage's lamps are strong enough to bleach a finished plate white when it faces them, so the
+  finishes keep only 45 percent of the lamps' own mirror image (`glare` in the kit file). From below, the studio's
+  soft box still washes out part of the plate.
+- **The first frame may stall.** The movement adds about ten variants of the shader, and the stage compiles them
+  in the first frame. It was not timed. `renderer.compileAsync` in `kit/stage.js` would spread the work; that file
+  is outside this branch.
+- **Not every jewel.** 47 is the calibre's count; most are out of sight. The model shows the ones Breitling's
+  picture shows: eight in the bridge, and those at the escapement, the balance, the chronograph plate, the block
+  at 9 o'clock and the rotor's hub. It does not claim a count.
+- **The ring still has six notches**, which the real back does not have (its outline has twelve flats and no
+  notches). They were left so that the side view does not change in this branch. The serial number and the small
+  wing mark at 5 o'clock are left off.
+- **The balance is plain:** no timing weights or poising marks on the rim, a flat hairspring, and the shock
+  spring is a ring and not the real clover shape. The regulator is a collar and a pointer, without its scale.
+- **The chronograph is a show, not a mechanism.** The vertical clutch is out of sight on the real watch and is
+  not modelled; the levers move by set angles and are not driven by the column wheel's pillars; the minute and
+  hour counting wheels are not there.
+- **The rotor winds nothing** and does not feel the watch being shaken, only which way is down on the screen.
+- **Steel parts mirror a studio, not a room.** Up close the polished bevels and screws are right, but broad
+  polished levers show the studio's soft boxes as plain bands.
+- **Lettering on the rotor's weight** is paler metal showing through a tint, not engraved and filled.
+
+## Checks
+
+Run on 2026-12-10 on the graphics card (ANGLE, NVIDIA RTX 5090; renderer string checked in each run), with main
+at 40094ff merged in.
+
+- **Six views** (`tools/watch3d-shots.sh`, frozen at 10:08:30): exit 0, no console message, 0 warnings.
+- **Against main, six views:** hero 0 pixels differ, front 4 (largest difference 1), bracelet 0: unchanged. Side
+  (1,227), back (17,744) and clasp (4,597) differ where the case back shows: the ring, its wording and the
+  movement behind the glass. Main disagrees with itself on those same three views from one run to the next (1,221,
+  2,335 and 456 pixels), because the old picture of a movement did not stand still.
+- **A blank canvas, found and fixed.** In one load of three while the graphics card was nearly out of memory, the
+  rotor's plate drew black: the canvas its lettering is painted on came back blank, and a blank sheet reads as one
+  large engraving. The same fault had been drawing the case back's ring black in every shot on this machine, on
+  main too (2,600 stroked arcs of graining on a canvas kept on the card). Both canvases are now drawn by the
+  processor (`willReadFrequently`), as the Portugieser's already were. The ring now shows as the grained steel
+  with dark wording that `back.js` always asked for, and fourteen loads in a row of the back view matched each
+  other (at most 14 pixels differing, none by more than 8).
+- **The other five watches against main:** all six views of each within the comparison tool's limits.
+- **Motion, by number** (the movement built alone in a page and ticked by hand): balance 8 zero crossings a
+  second (4 Hz), peak 270 degrees; escape wheel 72 degrees a second (20 teeth, half a tooth a beat); fourth wheel
+  6 degrees a second; rotor at rest 0, and after the camera is rolled a quarter turn it swings and settles 90.0
+  degrees round; column wheel 20 degrees for each of start, stop and reset; coupling lever 2.6 degrees up at
+  rest, down while running; hammer 3 degrees, back at reset; chronograph wheel 60 degrees after 10 s, back to 0
+  at reset; frozen clock: rotor at 0 and nothing moves.
+- **Close-ups** at the back view zoomed 3.5 times from both sides and from below: looked at beside Breitling's
+  picture and the photographs, no console message.
+- **Code review** by a second agent of the kit file and `movement.js`: no serious defect; the fly-back of the
+  chronograph wheel (it unwound every minute run, the hand goes the short way), folded bevels on screws under
+  0.35 mm, and three faults in the kit's `plate()` and shader that nothing here set off were fixed.
+- **Not done:** the pushers pressed with a real mouse on the live page (the motion check fed the movement the
+  same `chrono` object the hands use); frame rate on a slow machine.
