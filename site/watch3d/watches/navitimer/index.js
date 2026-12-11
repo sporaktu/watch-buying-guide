@@ -40,7 +40,7 @@ export async function build({ M, renderer, frozen = false }) {
   const tick = (date, dt, camera) => {
     if (hands) hands.tick(date, dt);
     if (dial && dial.tick) dial.tick(date, dt);
-    if (back && back.tick) back.tick(date, dt, camera);
+    if (back && back.tick) back.tick(date, dt, camera, chrono);
     // A pressed pusher travels in, and springs back out when let go.
     for (const p of [start, reset]) {
       const target = p.userData.pressed ? 1 : 0;
