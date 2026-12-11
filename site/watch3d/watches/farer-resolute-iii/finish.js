@@ -25,36 +25,40 @@ export const COL = {
   glowHands: '#62dcf8',
   glowBlocks: '#45d0f0',
   // The straps. petrol: Farer's "Octane Petrol" granolo leather, the strap its own pictures show the watch on.
-  petrol: 0x17363d, petrolDeep: 0x0a2026, petrolThread: 0x1e4a3a, petrolEdge: 0x0a1e24,
+  petrol: 0x274449, petrolDeep: 0x0a2026, petrolThread: 0x3c524a, petrolEdge: 0x0c252c,
   // black granolo
-  blackLeather: 0x151618, blackDeep: 0x09090a, blackThread: 0x1b1c1e, blackEdge: 0x0a0a0b,
+  blackLeather: 0x212225, blackDeep: 0x09090a, blackThread: 0x1c1d20, blackEdge: 0x0d0d0e,
   // brown suede, as in Farer's side and back pictures
-  suede: 0x553a22, suedeDeep: 0x38250f, suedeThread: 0x7a6244, suedeEdge: 0x2e1d10,
+  suede: 0x6f4e3b, suedeDeep: 0x3a2412, suedeThread: 0x7d5a3a, suedeEdge: 0x3c2616, suedeNap: 0xc79a6c,
   // grey suede ("Gull Grey"), the strap the press pictures of the white watch show
-  grey: 0x605d54, greyDeep: 0x413f38, greyThread: 0x7d796d, greyEdge: 0x363430,
-  lining: 0xa67f5a,       // the tan lining of all three, stamped FARER UNIVERSAL and LEATHER
-  liningDeep: 0x8f6a4b,   // the same in the stamps and the stitch holes
+  grey: 0x767269, greyDeep: 0x38352f, greyThread: 0x76726a, greyEdge: 0x5e5a52, greyNap: 0xb9b4a8,
+  lining: 0x98765e,       // the tan lining of all three, stamped FARER UNIVERSAL and LEATHER
+  liningDeep: 0x7d5d49,   // the same in the stamps and the stitch holes
+  liningThread: 0xb39a80, // the stitching where it shows on the lining: tan on every strap
 };
 
-/** The strap's looks, by id (index.js's STRAPS): the colours strap.js paints between. */
+/** The strap's looks, by id (index.js's STRAPS): the colours strap.js paints between. nap: a suede's sheen at grazing angles. */
 export const LEATHERS = {
   petrol: { kind: 'granolo', leather: COL.petrol, deep: COL.petrolDeep, thread: COL.petrolThread, edge: COL.petrolEdge },
   black: { kind: 'granolo', leather: COL.blackLeather, deep: COL.blackDeep, thread: COL.blackThread, edge: COL.blackEdge },
-  suede: { kind: 'suede', leather: COL.suede, deep: COL.suedeDeep, thread: COL.suedeThread, edge: COL.suedeEdge },
-  grey: { kind: 'suede', leather: COL.grey, deep: COL.greyDeep, thread: COL.greyThread, edge: COL.greyEdge },
+  suede: { kind: 'suede', leather: COL.suede, deep: COL.suedeDeep, thread: COL.suedeThread, edge: COL.suedeEdge, nap: COL.suedeNap },
+  grey: { kind: 'suede', leather: COL.grey, deep: COL.greyDeep, thread: COL.greyThread, edge: COL.greyEdge, nap: COL.greyNap },
 };
 
 /** The leather of one strap, made afresh for each so a strap swap frees its own. look: a key of LEATHERS. */
 export function leatherFinish(look) {
   const L = LEATHERS[look] || LEATHERS.petrol, suede = L.kind === 'suede';
   return {
-    // Granolo: a pebble-grained calf with a soft sheen. Suede: no shine at all, and a nap that lightens at grazing angles.
+    // Granolo: a pebble-grained calf with a soft sheen. Suede: no shine at all, and a nap that lightens a little at
+    // grazing angles. (specularIntensity: the studio is white all round, and a full mirror-like 4% of it would put a
+    // grey veil over leathers this dark.)
     leather: suede
-      ? new THREE.MeshPhysicalMaterial({ color: L.leather, metalness: 0, roughness: 0.96, sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xd9b48a) })
-      : new THREE.MeshPhysicalMaterial({ color: L.leather, metalness: 0, roughness: 0.56, clearcoat: 0.14, clearcoatRoughness: 0.5 }),
-    leatherEdge: new THREE.MeshStandardMaterial({ color: L.edge, metalness: 0, roughness: suede ? 0.9 : 0.55 }),
+      ? new THREE.MeshPhysicalMaterial({ color: L.leather, metalness: 0, roughness: 0.96, specularIntensity: 0.3, sheen: 0.3, sheenRoughness: 0.6, sheenColor: new THREE.Color(L.nap) })
+      : new THREE.MeshPhysicalMaterial({ color: L.leather, metalness: 0, roughness: 0.58, specularIntensity: 0.35, clearcoat: 0.06, clearcoatRoughness: 0.5 }),
+    leatherEdge: new THREE.MeshPhysicalMaterial({ color: L.edge, metalness: 0, roughness: suede ? 0.95 : 0.5, specularIntensity: suede ? 0.3 : 0.5 }),
     lining: new THREE.MeshStandardMaterial({ color: COL.lining, metalness: 0, roughness: 0.88 }),
-    thread: new THREE.MeshStandardMaterial({ color: L.thread, metalness: 0, roughness: 0.82 }),
+    thread: new THREE.MeshPhysicalMaterial({ color: L.thread, metalness: 0, roughness: 0.85, specularIntensity: 0.4 }),
+    liningThread: new THREE.MeshStandardMaterial({ color: COL.liningThread, metalness: 0, roughness: 0.85 }),
   };
 }
 

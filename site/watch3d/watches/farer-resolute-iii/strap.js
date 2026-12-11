@@ -11,7 +11,7 @@
 //   edge   the cut edge: a rounded corner, the wall and a rounded corner, down each side
 //   walls  the cut faces of the tang's slot, of the holes and of the quick-release slots
 // The grain is one height field per piece, laid out in millimetres along and across it, from which the colour and
-// the normal map are both made. What is pressed into the leather (the stitching's groove, the crease line, the rim of
+// the normal map are both made. What is pressed into the leather (the stitching's groove, the lines beside the welt, the rim of
 // a hole) also moves the skin's own points, so it is a real dip.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
@@ -22,33 +22,33 @@ import { COL, LEATHERS } from './finish.js';
 
 // Estimates of this file (not in band.js or dims.js), mm. What differs between the two kinds of leather:
 const KIND = {
-  // Farer's black granolo pictures: a rolled, burnished edge, a crease line inside it, the stitching 2 mm in.
-  granolo: { edgeR: 0.42, stitchIn: 2.2, creaseIn: 0.95, pillow: 0.24, liningFrom: 1.9, crossAfter: 0.7, threadW: 0.33, threadH: 0.23, pressDark: 0.75, flatten: 0.85 },
+  // Farer's granolo pictures: a rolled, burnished edge; a welt inside it (a rounded ridge with a pressed line each
+  // side: `creases`, from the edge); then the stitching 2 mm in, half sunk in its groove.
+  granolo: { edgeR: 0.4, stitchIn: 2.0, creases: [0.75, 1.45], pillow: 0.24, liningFrom: 1.9, crossAfter: 0.7, threadW: 0.34, threadH: 0.2, pressDark: 0.55, flatten: 0.8, flattenWide: 0.8, grooveD: 0.18 },
   // Farer's suede pictures: a raw square edge, no crease, a thicker thread 2.6 mm in, a short flap under the bar.
   // (crossAfter: the two stitches over each edge sit just clear of the lug's tip; any nearer and the thread is in the lug.)
-  suede: { edgeR: 0.2, stitchIn: 2.6, creaseIn: 0, pillow: 0.3, liningFrom: 1.3, crossAfter: 1.0, threadW: 0.35, threadH: 0.24, pressDark: 0.45, flatten: 0.6 },
+  suede: { edgeR: 0.2, stitchIn: 2.6, creases: [], pillow: 0.3, liningFrom: 1.3, crossAfter: 1.0, threadW: 0.35, threadH: 0.22, pressDark: 0.22, flatten: 0.5, flattenWide: 0, grooveD: 0.27 },
 };
 const SHOULDER = 1.6;        // the top rises from the stitched margin to its full height over this width
 const PAD_IN = 3;            // ...and from nothing at the spring bar over this length
 const LINING_STEP = 0.3;     // the lining stands this much proud of the leather flap that comes back under the bar
 const LINING_LIP = 0.06;     // the lining's cut edge, as a length along the piece
 const CROSS_APART = 0.3;     // the two stitches over each edge (crossAfter past the start of the lining) sit this far to either side
-// band.js has the leather 2.6 mm thick round the spring bar. Farer's side picture shows it about 3.7 there, standing
-// proud of the lug's top, and its front pictures show the end reaching the case's flank with no gap. This file
-// swells band.js's thickness to BAR_THICK at the bar, back to band.js's own over STRAP.padRise.
-const BAR_THICK = 3.6;
-// finish.js gives every suede the brown one's tan nap sheen at full strength, which turns the grey strap sand-coloured.
-// The grey look's sheen here instead:
-const NAP_SHEEN = { grey: { sheen: 0.3, color: 0xb3ae9f } };
+// Farer's front picture has the leather's end about 18.1 mm from the centre at the lugs, under the bezel's edge: the
+// leather runs on past the spring bar towards the case before it turns under. By up to NOSE, and less where the
+// case's flank is nearer (the middle), keeping NOSE_ROOM from it: a soft end pressed to the case's curve.
+const NOSE = 1.55, NOSE_ROOM = 0.25;
 const PLY_SHADE = 0.45;       // how dark the thread is down between its two plies (1 on a ply's crest)
-const MAP_FROM = -9.5;       // the maps of a piece start this far "before" its spring bar: the wrap and the flap under it
-const STITCH_LEN = 2.5, STITCH_GAP = 0.4;
+const MAP_FROM = -12.5;      // the maps of a piece start this far "before" its spring bar: the wrap and the flap under it
+const STITCH_LEN = 3.5, STITCH_GAP = 0.25;
 const STITCH_LEAN = 0.09;    // a stitch leans across its row by this much at each end
-const GROOVE_W = 0.42, GROOVE_D = 0.12;  // the groove the thread lies in: half-width and depth
+const GROOVE_W = 0.5;        // the groove the thread lies half sunk in: half its width (its depth is the kind's grooveD)
+const LINING_GROOVE = 0.12;  // ...and its depth on the lining
+const PRESS_MOST = 0.3;      // the skin's own points are moved in by no more than this
 const PIT_R = 0.34, PIT_D = 0.26;        // where the thread goes down into the leather
-const CREASE_W = 0.26, CREASE_D = 0.1;   // the pressed line inside each edge: half-width and depth
+const CREASE_W = 0.36, CREASE_D = 0.1;   // a pressed line beside the welt: half-width and depth
 const STATION = 0.75;        // the pieces are built from stations this far apart along them
-const TWIST = 0.62;          // one turn of the thread's twist, along it
+const TWIST = 0.48;          // one turn of the thread's twist, along it
 const TIP_POWER = 1.7;       // the tip's outline is a superellipse of this power (no picture shows the tip: an estimate)
 const FOLD_A = 35 * Math.PI / 180;       // the short piece's top joins the fold round the pivot bar this far before its crown
 const FOLD_RAMP = 4.2;       // the top starts to rise towards the fold this far before the pivot bar
@@ -80,10 +80,13 @@ const STAMP_PX = 56;         // the letters are drawn at this many pixels to the
 // ATLAS_W long, the lining's (finer grained, and seen less) LINING_W.
 const ATLAS_W = 4096, LINING_W = 2048, XH = 10.75, LEATHER_ROWS = 768, LINING_ROWS = 512;
 const RELIEF = 1.0;          // the normal map's slopes are the height field's times this
-const PEBBLE = 0.8, PEBBLE_X = 1.2;    // a granolo pebble: along the strap, and across it (Farer's lie across)
-const PEBBLE_D = 0.075, PEBBLE_W = 0.2;      // depth and half-width of the valley between two pebbles
-const PEBBLE_LINE = 0.11;    // half-width of the darker line down such a valley
-const PEBBLE_DOME = 0.05;    // a pebble's face is domed by this much from its middle to its rim
+// A granolo pebble, from Farer's front picture enlarged: a soft pillow lying across the strap.
+const PEBBLE = 0.8, PEBBLE_X = 1.8;    // along the strap, and across it
+const PEBBLE_D = 0.12;       // the valley between two pillows is this deep...
+const PEBBLE_EDGE = 0.45;    // ...and a pillow falls away to each valley round it from this far in: a dome
+const PEBBLE_SOFT = 0.07;    // the whole is softened over this radius: no ridge between two slopes
+const PEBBLE_PORE = 0.008;   // the skin's own fine grain on the pillows (not softened)
+const VALLEY = { dark: 0.42, from: 0.03, over: 0.07 };   // how far towards the deep colour a valley is, by its depth
 
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -144,69 +147,83 @@ function makeNoise(seed) {
 
 /**
  * Pebbles: cells cs by cx mm, one point somewhere in each. Returns f(s, x): the distance in mm from (s, x) to the
- * nearest crease between two pebbles, leaving the pebble's own shade (0..1) in f.tint and the square of the distance
- * to its middle in f.near.
+ * nearest crease between two pebbles, leaving the pebble's own shade (0..1) in f.tint. With `edge`, f.dome is also
+ * left: 1 on the pebble's top, falling to 0 at the creases round it over `edge` mm, with no ridge anywhere on it
+ * (the product of a rounded ramp from each crease, where the distance to the nearest alone would leave a roof's
+ * ridges).
  */
-function pebbleField(seed, cs, cx) {
+function pebbleField(seed, cs, cx, edge = 0) {
   const N = 128, r = rng(seed), jx = new Float32Array(N * N), jy = new Float32Array(N * N), tint = new Float32Array(N * N);
   for (let i = 0; i < N * N; i++) { jx[i] = 0.1 + 0.8 * r(); jy[i] = 0.1 + 0.8 * r(); tint[i] = r(); }
+  const PX = new Float32Array(9), PY = new Float32Array(9), DD = new Float32Array(9);
   const field = (s, x) => {
     const u = s / cs, v = x / cx, iu = Math.floor(u), iv = Math.floor(v);
-    let d1 = 1e9, d2 = 1e9, ax = 0, ay = 0, bx = 0, by = 0, t = 0;
+    let d1 = 1e9, at = 0, q = 0, t = 0;
     for (let dj = -1; dj <= 1; dj++) {
       const row = ((iv + dj) & 127) * N;
-      for (let di = -1; di <= 1; di++) {
+      for (let di = -1; di <= 1; di++, q++) {
         const k = row + ((iu + di) & 127), px = (iu + di + jx[k] - u) * cs, py = (iv + dj + jy[k] - v) * cx, d = px * px + py * py;
-        if (d < d1) { d2 = d1; bx = ax; by = ay; d1 = d; ax = px; ay = py; t = tint[k]; } else if (d < d2) { d2 = d; bx = px; by = py; }
+        PX[q] = px; PY[q] = py; DD[q] = d;
+        if (d < d1) { d1 = d; at = q; t = tint[k]; }
       }
     }
-    field.tint = t; field.near = d1;
-    return (d2 - d1) / (2 * Math.hypot(bx - ax, by - ay) + 1e-9);
+    let e = 1e9, dome = 1;
+    for (q = 0; q < 9; q++) {
+      if (q === at) continue;
+      const d = (DD[q] - d1) / (2 * Math.hypot(PX[q] - PX[at], PY[q] - PY[at]) + 1e-9);
+      if (d < e) e = d;
+      if (edge && d < edge) { const w = 1 - d / edge; dome *= 1 - w * w; }
+    }
+    field.tint = t; field.dome = dome;
+    return e;
   };
-  field.tint = 0; field.near = 0;
+  field.tint = 0; field.dome = 1;
   return field;
 }
 
 // What a leather is before anything is pressed into it: base(s, x, o) leaves in o its height (mm, 0 at the face,
 // negative below it), its shade (o.m, the colour's multiplier) and how far towards the deep colour it is (o.k).
 
-/** Granolo: rounded pebbles a millimetre across with creases between them, as Farer's close-ups show. */
+/** Granolo: soft pillows lying across the strap with narrow valleys between them, as Farer's close-ups show. */
 function granoloBase(seed) {
-  const cells = pebbleField(seed, PEBBLE, PEBBLE_X), grain = makeNoise(seed + 1), cloud = makeNoise(seed + 2);
+  const cells = pebbleField(seed, PEBBLE, PEBBLE_X, PEBBLE_EDGE), grain = makeNoise(seed + 1), cloud = makeNoise(seed + 2);
   const warpA = makeNoise(seed + 3), warpB = makeNoise(seed + 4), fineA = makeNoise(seed + 5), fineB = makeNoise(seed + 6);
   return (s, x, o) => {
-    // the valleys wander, so no pebble has a straight side
-    const ws = s + 0.34 * (warpA(s * 0.8, x * 0.8) - 0.5) + 0.12 * (fineA(s * 2.9, x * 2.9) - 0.5);
-    const wx = x + 0.34 * (warpB(s * 0.8, x * 0.8) - 0.5) + 0.12 * (fineB(s * 2.9, x * 2.9) - 0.5);
-    const e = cells(ws, wx), q = e / PEBBLE_W, valley = 1 / (1 + q * q), ql = e / PEBBLE_LINE, line = 1 / (1 + ql * ql);
-    // a rounded face that rolls off into the valley, and the skin's own fine grain on it
-    o.h = -PEBBLE_D * valley - PEBBLE_DOME * Math.min(1, cells.near / (0.2 * PEBBLE * PEBBLE_X)) - 0.008 * grain(s * 5.1, x * 5.1) - 0.005 * grain(s * 11.3, x * 11.3);
-    o.m = 0.88 + 0.12 * (0.5 * cells.tint + 0.5 * cloud(s * 0.14, x * 0.14));
-    o.k = 0.34 * line * line;
+    // the valleys wander, so no pillow has a straight side
+    const ws = s + 0.3 * (warpA(s * 1.1, x * 0.7) - 0.5) + 0.14 * (fineA(s * 2.9, x * 2.9) - 0.5);
+    const wx = x + 0.45 * (warpB(s * 1.1, x * 0.7) - 0.5) + 0.14 * (fineB(s * 2.9, x * 2.9) - 0.5);
+    cells(ws, wx);
+    // A dome that rolls off into the valleys round it (paintStrip softens it, and darkens the valleys by their
+    // depth). The valleys are not all as deep: here one is a dark cleft, there it nearly closes.
+    const depth = 0.5 + 0.5 * smooth(1.7 * cloud(s * 1.3 + 9, x * 0.9) - 0.3);
+    o.h = -PEBBLE_D * depth * (1 - cells.dome);
+    o.f = -PEBBLE_PORE * (0.6 * grain(s * 7.3, x * 7.3) + 0.4 * grain(s * 17.1, x * 17.1));
+    o.m = 0.9 + 0.1 * (0.5 * cells.tint + 0.5 * cloud(s * 0.14, x * 0.14));
+    o.k = 0;
   };
 }
 
 /**
- * Suede: a nap of short fibres lying this way and that, in tufts. Five fields of short strokes, each along its own
- * direction, and in any tuft (half a millimetre or so) one of them has most of the say; the tufts themselves stand
- * higher and lower. The fibres' height carries the look (the normal map), with the colour deeper down between them.
+ * Suede: a dense nap in small tufts, as Farer's front picture of the grey strap shows it enlarged: grains a third of
+ * a millimetre across, pale on top and dark between, with nothing running any one way. Each tuft is a small dome
+ * of its own height; short fibres lie over them every way. The height carries the look, and the colour is deeper
+ * down between the tufts.
  */
-const NAP_DIR = [0, 0.63, 1.26, 1.88, 2.51].map(a => [Math.cos(a), Math.sin(a)]);
+const TUFT = 0.34;           // a tuft of the nap, across
 function suedeBase(seed) {
-  const lay = makeNoise(seed), fine = makeNoise(seed + 1), clump = makeNoise(seed + 2);
-  const pick = NAP_DIR.map((d, i) => makeNoise(seed + 3 + i)), fibre = NAP_DIR.map((d, i) => makeNoise(seed + 9 + i));
+  const tufts = pebbleField(seed, TUFT, TUFT, 0.5 * TUFT), lay = makeNoise(seed + 1), fine = makeNoise(seed + 2), clump = makeNoise(seed + 3);
+  const warpA = makeNoise(seed + 4), warpB = makeNoise(seed + 5);
   return (s, x, o) => {
-    const big = lay(s * 0.21, x * 0.27);
-    let nap = 0, total = 0;
-    for (let i = 0; i < NAP_DIR.length; i++) {
-      const c = NAP_DIR[i][0], sn = NAP_DIR[i][1], p = pick[i](s * 1.7 + 7 * i, x * 1.7), w = p * p * p * p + 0.01;
-      nap += w * fibre[i]((s * c + x * sn) * 4.1, (x * c - s * sn) * 11); total += w;
-    }
-    // how high the fibres stand here, 0..1
-    const tuft = 0.5 * nap / total + 0.32 * clump(s * 2.7, x * 2.7) + 0.18 * fine(s * 19, x * 19), low = 1 - smooth((tuft - 0.22) / 0.4);
-    o.h = -0.22 * (1 - tuft);
-    o.m = Math.min(1, 0.6 + 0.62 * tuft + 0.06 * (big - 0.5));
-    o.k = 0.75 * low * low;
+    const ws = s + 0.3 * (warpA(s * 2.3, x * 2.3) - 0.5), wx = x + 0.3 * (warpB(s * 2.3, x * 2.3) - 0.5);
+    tufts(ws, wx);
+    // short fibres, each a tenth of a millimetre or so, lying every way
+    const hair = 0.55 * fine(s * 9 + x * 4, x * 9 - s * 4) + 0.45 * fine(s * 7 - x * 17, x * 7 + s * 17);
+    // how high the nap stands here, 0..1
+    const nap = clamp(0.55 * tufts.dome * (0.12 + 0.88 * tufts.tint) + 0.42 * hair + 0.08 * clump(s * 1.6, x * 1.6) - 0.02, 0, 1);
+    o.h = -0.2 * (1 - nap);
+    o.f = 0;
+    o.m = Math.min(1, 0.8 + 0.45 * nap + 0.05 * (lay(s * 0.21, x * 0.27) - 0.5));
+    o.k = 0.75 * smooth((0.5 - nap) / 0.3);
   };
 }
 
@@ -263,17 +280,22 @@ function stampMask(lines, width, height) {
  * Paint one strip of an atlas, from strip.s0 to strip.s1 along its piece.
  * marks: { grooves, creases: [polylines of [s, x]], pits: [[s, x]], holes: [s], cuts: [{ a, b, r }], stamps }.
  * out: { colour, normal, shadow? } for the whole atlas; shadow is how open each point is to the light around it.
- * P: { base, deep: the deep colour over the lit one, pressDark, flatten }.
+ * P: { base, deep: the deep colour over the lit one, pressDark, flatten, flattenWide?, soft?, valley? }. soft: the
+ *    radius (mm) the base's height is softened over; valley: { dark, from, over }, the deep colour by depth.
  * Leaves in strip.G what is pressed into the leather (mm, positive down) for the skin to be moved by.
  */
 function paintStrip(strip, marks, out, P, toSRGB) {
   const W = strip.W, RH = strip.rows, { mmU, mmV, s0, s1 } = strip, n = W * RH;
   const H = new Float32Array(n), G = new Float32Array(n), tone = new Float32Array(n), dark = new Float32Array(n);
-  const o = { h: 0, m: 1, k: 0 }, base = P.base;
+  const o = { h: 0, m: 1, k: 0, f: 0 }, base = P.base, fine = P.soft ? new Float32Array(n) : null;
   for (let py = 0, i = 0; py < RH; py++) {
     const x = -XH + (py + 0.5) * mmV;
-    for (let px = 0; px < W; px++, i++) { base(s0 + (px + 0.5) * mmU, x, o); H[i] = o.h; tone[i] = o.m; dark[i] = o.k; }
+    if (Math.abs(x) > (P.xMost || XH)) { tone.fill(1, i, i + W); i += W; continue; }   // nothing of the piece is out here
+    for (let px = 0; px < W; px++, i++) { base(s0 + (px + 0.5) * mmU, x, o); H[i] = o.h; tone[i] = o.m; dark[i] = o.k; if (fine) fine[i] = o.f; }
   }
+  if (P.soft) { const rx = Math.round(P.soft / mmU), ry = Math.round(P.soft / mmV); boxBlur(H, W, RH, rx, ry); boxBlur(H, W, RH, rx, ry); }
+  if (P.valley) for (let i = 0; i < n; i++) dark[i] = Math.max(dark[i], P.valley.dark * smooth((-H[i] - P.valley.from) / P.valley.over));
+  if (fine) for (let i = 0; i < n; i++) H[i] += fine[i];
   // What is pressed in: the stitching's groove, the crease lines, the pits at each stitch's ends, the dish round
   // each hole and the stamped letters. G is the deepest of them.
   const box = (a, b, half) => {
@@ -292,7 +314,7 @@ function paintStrip(strip, marks, out, P, toSRGB) {
       }
     }
   };
-  for (const line of marks.grooves || []) for (let k = 1; k < line.length; k++) press(line[k - 1], line[k], GROOVE_W, GROOVE_D);
+  for (const line of marks.grooves || []) for (let k = 1; k < line.length; k++) press(line[k - 1], line[k], GROOVE_W, P.grooveD);
   for (const line of marks.creases || []) for (let k = 1; k < line.length; k++) press(line[k - 1], line[k], CREASE_W, CREASE_D);
   for (const p of marks.pits || []) press(p, p, PIT_R, PIT_D);
   for (const s of marks.holes || []) press([s, 0], [s, 0], STRAP.holeR + HOLE_RIM, HOLE_DISH, STRAP.holeR);
@@ -310,8 +332,14 @@ function paintStrip(strip, marks, out, P, toSRGB) {
       }
     }
   }
-  // pressed leather loses its grain
-  for (let i = 0; i < n; i++) H[i] = H[i] * (1 - P.flatten * Math.min(1, G[i] / 0.08)) - G[i];
+  // pressed leather loses its grain, and (flattenWide) the grain dies away towards what is pressed
+  let wide = null;
+  if (P.flattenWide) { wide = Float32Array.from(G); boxBlur(wide, W, RH, Math.round(0.3 / mmU), Math.round(0.3 / mmV)); }
+  for (let i = 0; i < n; i++) {
+    const keep = 1 - P.flatten * Math.min(1, (G[i] + (wide ? P.flattenWide * wide[i] : 0)) / 0.08);
+    H[i] = H[i] * keep - G[i];
+    if (P.valley) dark[i] *= keep;
+  }
   // Right at a hole's rim the leather is pressed level, so the hole's wall meets it all the way round.
   for (const s of marks.holes || []) {
     const reach = STRAP.holeR + 0.5;
@@ -356,11 +384,27 @@ function paintStrip(strip, marks, out, P, toSRGB) {
   strip.G = G;
 }
 
+/** Soften a field a (w by h) in place: the mean over rx to either side, then over ry up and down. */
+function boxBlur(a, w, h, rx, ry) {
+  const b = new Float32Array(a.length), kx = 1 / (2 * rx + 1), ky = 1 / (2 * ry + 1);
+  for (let y = 0; y < h; y++) {
+    const o = y * w;
+    let t = 0;
+    for (let q = -rx; q <= rx; q++) t += a[o + clamp(q, 0, w - 1)];
+    for (let x = 0; x < w; x++) { b[o + x] = t * kx; t += a[o + Math.min(w - 1, x + rx + 1)] - a[o + Math.max(0, x - rx)]; }
+  }
+  for (let x = 0; x < w; x++) {
+    let t = 0;
+    for (let q = -ry; q <= ry; q++) t += b[clamp(q, 0, h - 1) * w + x];
+    for (let y = 0; y < h; y++) { a[y * w + x] = t * ky; t += b[Math.min(h - 1, y + ry + 1) * w + x] - b[Math.max(0, y - ry) * w + x]; }
+  }
+}
+
 /** How far the leather is pressed in at (s, x) of a strip: its grooves and dishes, not the pits of single stitches. */
 function pressedAt(strip, s, x) {
   const W = strip.W, fx = clamp((s - strip.s0) / strip.mmU - 0.5, 0, W - 1.001), fy = clamp((x + XH) / strip.mmV - 0.5, 0, strip.rows - 1.001);
   const ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy, G = strip.G, k = iy * W + ix;
-  return Math.min(GROOVE_D, (G[k] * (1 - u) + G[k + 1] * u) * (1 - v) + (G[k + W] * (1 - u) + G[k + W + 1] * u) * v);
+  return Math.min(PRESS_MOST, (G[k] * (1 - u) + G[k + 1] * u) * (1 - v) + (G[k + W] * (1 - u) + G[k + W + 1] * u) * v);
 }
 
 function dataTexture(data, w, h, { srgb = false, repeat = false, aniso = 1, format = THREE.RGBAFormat } = {}) {
@@ -407,15 +451,17 @@ function tipOutline(s0, half, len, n, inset) {
 }
 
 /**
- * The pairs of a piece's rounded end at its spring bar: the leather goes round the bar from the outer face to the
- * wrist side. Pair 0 is the one point nearest the case; the last would be the piece's own station at s = 0.
+ * The pairs of a piece's rounded end at its spring bar: the leather goes round from the outer face to the wrist side.
+ * Pair 0 is the one point nearest the case and pair m the two over and under the round's middle; then comes the
+ * piece's own station at s = 0. `nose`(x) is how far the round's middle is before the bar at x across the piece: a
+ * skin or an edge moves these points that far towards the case, so there is a straight stretch from pair m to s = 0.
  */
-function wrapPairs(pc, m) {
+function wrapPairs(pc, m, nose) {
   const f = pc.frame(0), R = pc.thick(0) / 2, hw = pc.hw(0), out = [];
-  for (let k = 0; k < m; k++) {
+  for (let k = 0; k <= m; k++) {
     const phi = (Math.PI / 2) * (1 - k / m), c = Math.cos(phi), sn = Math.sin(phi);
-    const point = (dy, dz, s) => ({ y: f.y + R * dy, z: f.z + R * dz, dy, dz, ny: dy, nz: dz, ty: f.ty, tz: f.tz, s, pad: 0, tip: 1 });
-    out.push({ T: point(f.ny * c - f.ty * sn, f.nz * c - f.tz * sn, -R * phi), B: point(-f.ny * c - f.ty * sn, -f.nz * c - f.tz * sn, -R * (Math.PI - phi)), hw });
+    const point = (dy, dz, s) => ({ y: f.y + R * dy, z: f.z + R * dz, dy, dz, ny: dy, nz: dz, ty: f.ty, tz: f.tz, s, pad: 0, tip: 1, nose });
+    out.push({ T: point(f.ny * c - f.ty * sn, f.nz * c - f.tz * sn, -NOSE - R * phi), B: point(-f.ny * c - f.ty * sn, -f.nz * c - f.tz * sn, -NOSE - R * (Math.PI - phi)), hw });
   }
   return out;
 }
@@ -520,9 +566,8 @@ export async function buildStrap({ M, F, report, look }) {
   const rise = foldR * Math.cos(FOLD_A) - S.short.thick(uP) / 2;
   const curve = (u, from) => { const q = clamp((u - from) / (uJoin - from), 0, 1); return rise * Math.pow(q, Math.tan(FOLD_A) * (uJoin - from) / rise); };
   const foldEndS = uJoin + foldR * (Math.PI + 2 * FOLD_A);   // the map's s where the fold ends on the wrist side
-  const wrapS = (pc) => Math.PI * pc.thick(0) / 2;           // the map's s runs back this far round the spring bar
-  const swell = (s) => (BAR_THICK - STRAP.thickBar) * (1 - smooth(s / STRAP.padRise));
-  const thickS = (u) => S.short.thick(u) + swell(u), thickL = (s) => S.long.thick(s) + swell(s);
+  const wrapS = (pc) => Math.PI * pc.thick(0) / 2 + 2 * NOSE; // the map's s runs back this far round the leather's end
+  const thickS = S.short.thick, thickL = S.long.thick;
   const short = {
     frame: S.loop, thick: thickS, hw: (u) => S.short.width(u) / 2, tip: () => 1,
     pad: (u) => pillow(u) * (1 - smooth((u - uRamp) / 2)),
@@ -568,13 +613,15 @@ export async function buildStrap({ M, F, report, look }) {
   const pits = (list) => list.flatMap(pts => pts.holes);
   // the two stitches over each edge, as grooves from the row out past the edge
   const crossGrooves = (pc) => [-1, 1].flatMap(side => [-CROSS_APART, CROSS_APART].map(d => [[crossAt + d, side * (pc.hw(crossAt) - K.stitchIn)], [crossAt + d, side * XH]]));
-  // the crease line inside each edge (granolo), all the way round each piece on its own map
+  // the pressed lines each side of the welt (granolo), all the way round each piece on its own map
   const creases = { short: [], long: [], keeper: [] };
-  if (K.creaseIn) {
-    const hwMapS = (s) => short.hw(clamp(s, 0, uP)), hwMapL = (s) => long.hw(Math.max(0, s)), gap = K.stitchIn - K.creaseIn;
-    creases.short = [sideRow(hwMapS, MAP_FROM - 0.5, 96, -1, K.creaseIn), sideRow(hwMapS, MAP_FROM - 0.5, 96, 1, K.creaseIn)];
-    creases.long = [[...sideRow(hwMapL, MAP_FROM - 0.5, tipS, -1, K.creaseIn), ...tipCurve.slice(1).map(p => [p.cs + gap * p.gs, -(p.cx + gap * p.gx)]),
-      ...tipCurve.slice(0, -1).reverse().map(p => [p.cs + gap * p.gs, p.cx + gap * p.gx]), ...sideRow(hwMapL, tipS, MAP_FROM - 0.5, 1, K.creaseIn).slice(1)]];
+  for (const inset of K.creases) {
+    const hwMapS = (s) => short.hw(clamp(s, 0, uP)), hwMapL = (s) => long.hw(Math.max(0, s)), gap = K.stitchIn - inset;
+    creases.short.push(sideRow(hwMapS, MAP_FROM - 0.5, 96, -1, inset), sideRow(hwMapS, MAP_FROM - 0.5, 96, 1, inset));
+    creases.long.push([...sideRow(hwMapL, MAP_FROM - 0.5, tipS, -1, inset), ...tipCurve.slice(1).map(p => [p.cs + gap * p.gs, -(p.cx + gap * p.gx)]),
+      ...tipCurve.slice(0, -1).reverse().map(p => [p.cs + gap * p.gs, p.cx + gap * p.gx]), ...sideRow(hwMapL, tipS, MAP_FROM - 0.5, 1, inset).slice(1)]);
+  }
+  if (K.creases.length) {
     const kx = STRAP.keeperWidth / 2 - KEEPER_CREASE;
     creases.keeper = [[[-8, -kx], [70, -kx]], [[-8, kx], [70, kx]]];
   }
@@ -605,13 +652,13 @@ export async function buildStrap({ M, F, report, look }) {
   for (let i = 0; i < 1024; i++) { const v = i / 1023; toSRGB[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
   const ratio = (deep, lit) => { const a = new THREE.Color(deep), b = new THREE.Color(lit); return [a.r / b.r, a.g / b.g, a.b / b.b]; };
   const leatherBase = suede ? suedeBase : granoloBase;
-  const leatherP = (seed) => ({ base: leatherBase(seed), deep: ratio(L.deep, L.leather), pressDark: K.pressDark, flatten: K.flatten });
-  const liningP = (seed) => ({ base: liningBase(seed, LF), deep: ratio(COL.liningDeep, COL.lining), pressDark: 0.5, flatten: 0.9 });
+  const leatherP = (seed) => ({ base: leatherBase(seed), deep: ratio(L.deep, L.leather), pressDark: K.pressDark, flatten: K.flatten, flattenWide: K.flattenWide, grooveD: K.grooveD, soft: suede ? 0 : PEBBLE_SOFT, valley: suede ? null : VALLEY });
+  const liningP = (seed) => ({ base: liningBase(seed, LF), deep: ratio(COL.liningDeep, COL.lining), pressDark: 0.5, flatten: 0.9, grooveD: LINING_GROOVE });
   const leatherRows = LEATHER_ROWS * 4, liningRows = LINING_ROWS * 3;
   const leatherOut = { colour: new Uint8Array(ATLAS_W * leatherRows * 4), normal: new Uint8Array(ATLAS_W * leatherRows * 4), shadow: new Uint8Array(ATLAS_W * leatherRows) };
   const liningOut = { colour: new Uint8Array(LINING_W * liningRows * 4), normal: new Uint8Array(LINING_W * liningRows * 4), shadow: null };
   const started = performance.now();
-  const pL = leatherP(11), pS = leatherP(23), pK = leatherP(37), qL = liningP(51), qS = liningP(67);
+  const pL = leatherP(11), pS = leatherP(23), pK = { ...leatherP(37), xMost: STRAP.keeperWidth / 2 + 0.6 }, qL = liningP(51), qS = liningP(67);
   const jobs = [
     [strips.longA, marks.long, leatherOut, pL], [strips.longB, marks.long, leatherOut, pL], [strips.short, marks.short, leatherOut, pS], [strips.keeper, marks.keeper, leatherOut, pK],
     [linings.longA, marks.longLining, liningOut, qL], [linings.longB, marks.longLining, liningOut, qL], [linings.short, marks.shortLining, liningOut, qS],
@@ -642,25 +689,25 @@ export async function buildStrap({ M, F, report, look }) {
   leather.map = colourMap; leather.normalMap = normalMap; leather.aoMap = shadowMap;
   if (leather.clearcoat > 0) leather.clearcoatNormalMap = normalMap;
   leather.alphaTest = 0.5;     // the holes
-  const nap = NAP_SHEEN[look];
-  if (nap && leather.sheenColor) { leather.sheen = nap.sheen; leather.sheenColor.set(nap.color); }
   const cut = F.leatherEdge.clone();
   cut.side = THREE.DoubleSide; // cut faces: the walls of the slots and of the holes
   const lining = F.lining.clone();
   lining.map = liningColour; lining.normalMap = liningNormal; lining.alphaTest = 0.5;
   const thread = F.thread.clone();
   thread.normalMap = twist; thread.map = twistShade;
-  // The stitching shows tan on the lining in Farer's pictures. finish.js has no thread for it: the lining's own
-  // finish is used, with the thread's twist.
-  const liningThread = F.lining.clone();
+  // the stitching shows tan on the lining in Farer's pictures
+  const liningThread = (F.liningThread || F.lining).clone();
   liningThread.normalMap = twist; liningThread.map = twistShade;
 
   // --- surfaces ----------------------------------------------------------------------------------------------------
-  // Columns across a skin: close together near each edge, where the crease and the stitching's groove are, a column
+  // Columns across a skin: close together near each edge, where the welt and the stitching's groove are, a column
   // on each side of the tang's slot, and even between.
-  const NC = 44, JE = 7, JL = NC / 2 - 3, JR = NC / 2 + 3;
-  const rowIn = K.stitchIn - K.edgeR, creaseAt = K.creaseIn ? K.creaseIn - K.edgeR : rowIn / 2;
-  const EDGE_D = [0, creaseAt / 2, creaseAt, creaseAt + (rowIn - creaseAt) / 3, creaseAt + 2 * (rowIn - creaseAt) / 3, rowIn, rowIn + 0.45, rowIn + 1.0];
+  const NC = 46, JE = 10, JL = NC / 2 - 3, JR = NC / 2 + 3;
+  // (from the edge: the end of its rounding, each pressed line and the welt between, the groove, and a little past it)
+  const rowAt = K.stitchIn, press = K.creases.length ? K.creases : [K.edgeR + (rowAt - GROOVE_W - K.edgeR) / 3, K.edgeR + 2 * (rowAt - GROOVE_W - K.edgeR) / 3];
+  const fromEdge = [K.edgeR, (K.edgeR + press[0]) / 2, press[0], press[0] + (press[1] - press[0]) / 4, (press[0] + press[1]) / 2, press[1] - (press[1] - press[0]) / 4, press[1],
+    Math.max(press[1] + 0.1, rowAt - 0.3), rowAt, rowAt + 0.3, rowAt + 0.8];
+  const EDGE_D = fromEdge.map(d => d - K.edgeR);
   const columnX = (pt, j) => {
     const w = pt.pair.hw - pt.pair.r, k = Math.min(1, w / (EDGE_D[JE] + 1.5)), xs = Math.min(SLOT_HALF, 0.3 * w), inner = w - EDGE_D[JE] * k;
     if (j <= JE) return -(w - EDGE_D[j] * k);
@@ -683,8 +730,10 @@ export async function buildStrap({ M, F, report, look }) {
     const pos = (i, j, out) => {
       const pt = list[i], x = X(i, j);
       let off = pad(pt, x);
-      if (strip.G && !pt.plain) off -= pressedAt(strip, pt.s, x) * smooth((pt.pair.hw - Math.abs(x)) / 0.5) * (keep ? keep(pt, x) : 1);
-      out[0] = x; out[1] = pt.y + pt.dy * off; out[2] = pt.z + pt.dz * off;
+      // (what is pressed in fades to nothing where the skin meets the edge's rounding)
+      if (strip.G && !pt.plain) off -= pressedAt(strip, pt.s, x) * smooth((pt.pair.hw - pt.pair.r - Math.abs(x)) / 0.3) * (keep ? keep(pt, x) : 1);
+      const n = pt.nose ? pt.nose(x) : 0;
+      out[0] = x; out[1] = pt.y + pt.dy * off - pt.ty * n; out[2] = pt.z + pt.dz * off - pt.tz * n;
     };
     const uv = (i, j, out) => {
       const pt = list[i % list.length], x = X(i % list.length, j);
@@ -700,8 +749,10 @@ export async function buildStrap({ M, F, report, look }) {
         if (dy * ty + dz * tz < 0) { ty = -ty; tz = -tz; }
         pl = d > 1e-6 ? (pad(b, x) - pad(a, x)) / d : 0;
       }
-      const ny = pt.ny - ty * pl, nz = pt.nz - tz * pl, l = Math.hypot(px, ny, nz);
-      out[0] = -px / l; out[1] = ny / l; out[2] = nz / l;
+      const ny = pt.ny - ty * pl, nz = pt.nz - tz * pl;
+      // the leather's end is longer towards the lugs: its face turns a little towards the middle
+      const nx = -px + (pt.nose ? (pt.nose(x + 0.05) - pt.nose(x - 0.05)) / 0.1 * (pt.ny * pt.ty + pt.nz * pt.tz) : 0), l = Math.hypot(nx, ny, nz);
+      out[0] = nx / l; out[1] = ny / l; out[2] = nz / l;
     };
     return surface(list.length, j1 - j0 + 1, pos, uv, nrm);
   }
@@ -714,8 +765,8 @@ export async function buildStrap({ M, F, report, look }) {
       return { p, pt, a };
     };
     const pos = (k, c, out) => {
-      const { p, pt, a } = at(k, c), d = p.r * (1 - Math.cos(a));
-      out[0] = side * (p.hw - p.r + p.r * Math.sin(a)); out[1] = pt.y - pt.ny * d; out[2] = pt.z - pt.nz * d;
+      const { p, pt, a } = at(k, c), d = p.r * (1 - Math.cos(a)), n = pt.nose ? pt.nose(p.hw) : 0;
+      out[0] = side * (p.hw - p.r + p.r * Math.sin(a)); out[1] = pt.y - pt.ny * d - pt.ty * n; out[2] = pt.z - pt.nz * d - pt.tz * n;
     };
     const nrm = (k, c, out) => {
       const { p, pt, a } = at(k, c);
@@ -764,8 +815,8 @@ export async function buildStrap({ M, F, report, look }) {
         const along = unit([ds[0] * (b[0] - a[0]) + dx[0] * (b[1] - a[1]), ds[1] * (b[0] - a[0]) + dx[1] * (b[1] - a[1]), ds[2] * (b[0] - a[0]) + dx[2] * (b[1] - a[1])]);
         const across = cross(nor, along);
         // how far this point is from the nearer end, as the thread dives there
-        const fromEnd = Math.min(k, n - 1 - k) / (n - 1) * length, dive = 1 - smooth(fromEnd / 0.55);
-        const lift = K.threadH - GROOVE_D - 0.02 - 0.42 * dive, fat = 1 - 0.35 * dive;
+        const fromEnd = Math.min(k, n - 1 - k) / (n - 1) * length, dive = 1 - smooth(fromEnd / 0.32);
+        const lift = K.threadH - (face > 0 ? K.grooveD : LINING_GROOVE + 0.06) - 0.02 - 0.36 * dive, fat = 1 - 0.18 * dive;
         rings.push({ c: [p[0] + nor[0] * lift, p[1] + nor[1] * lift, p[2] + nor[2] * lift], a: across, b: nor, ra: K.threadW * fat, rb: K.threadH * fat, d: k / (n - 1) * length });
       }
       parts.push(tubeGeo(rings, AROUND));
@@ -886,14 +937,40 @@ export async function buildStrap({ M, F, report, look }) {
     return { knob, walls };
   }
 
+  // The head between the lugs, as case.js turns it: the flank (a parabola each side of its bulge) and, under it, the
+  // case back's plate. headR(z) is its radius at a height, 0 where there is none.
+  const V_BULGE = D.bulgeZ / D.caseTop;
+  const flankR = (z) => { const v = clamp(z / D.caseTop, 0, 1), u = v < V_BULGE ? (V_BULGE - v) / V_BULGE : (v - V_BULGE) / (1 - V_BULGE); return D.caseR - (v < V_BULGE ? D.caseR - D.caseFootR : D.caseR - D.caseLipR) * u * u; };
+  const headR = (z) => (z > D.caseTop || z < D.backZ ? 0 : z >= 0 ? flankR(z) : z >= D.backRimZ ? D.backPlateR : D.backR);
+  /** How far a piece's end runs on past its spring bar at x across it: NOSE, or what the case leaves it. */
+  function noseOf(pc) {
+    const f = pc.frame(0), R = pc.thick(0) / 2, STEP = 0.25, table = [];
+    for (let x = 0; x <= pc.hw(0) + 2 * STEP; x += STEP) {
+      let n = NOSE;
+      const clear = () => {
+        for (let k = -24; k <= 24; k++) {
+          const phi = (Math.PI / 2) * k / 24, c = Math.cos(phi), up = Math.sin(phi);
+          const y = f.y - f.ty * (n + R * c) + f.ny * R * up, z = f.z - f.tz * (n + R * c) + f.nz * R * up;
+          if (Math.hypot(x, y) < headR(z) + NOSE_ROOM) return false;
+        }
+        return true;
+      };
+      while (n > 0 && !clear()) n = Math.max(0, n - 0.02);
+      table.push(n);
+    }
+    // (softened across, so the end has no kink where the case lets go of it)
+    const soft = table.map((n, i) => (table[Math.max(0, i - 1)] + 2 * n + table[Math.min(table.length - 1, i + 1)]) / 4).map((n, i) => Math.min(n, table[i]));
+    return (x) => { const q = Math.min(Math.abs(x) / STEP, soft.length - 1.001), i = Math.floor(q); return soft[i] + (soft[i + 1] - soft[i]) * (q - i); };
+  }
+
   // The row of a skin that it shares with the lining: the same point, at s on the leather's own map, not moved.
   const meetsLining = (pt, s) => ({ ...pt, s, plain: true });
   const onLining = (p) => ({ ...p.B, s: p.B.sl });
   const indexAt = (pairs, s, from) => pairs.findIndex((p, k) => k >= from && Math.abs(p.T.s - s) < 1e-9);
 
   // --- the short piece ---------------------------------------------------------------------------------------------
-  const WRAP = 10, NL = 8;
-  const shortPairs = wrapPairs(short, WRAP);
+  const WRAP = 11, NL = 8;   // WRAP: the pairs of a piece's rounded end, before its station at s = 0
+  const shortPairs = wrapPairs(short, WRAP - 1, noseOf(short));
   for (const u of [0, ...stations(uJoin, STATION, [LFa, LF, uTail, uSlot])]) shortPairs.push(pairAt(short, u));
   const fP = S.loop(uP), FOLD = 18;
   for (let k = 1; k <= FOLD; k++) {
@@ -941,7 +1018,7 @@ export async function buildStrap({ M, F, report, look }) {
   const qrShort = quickRelease(short, QR_SIDE.short);
 
   // --- the long piece ----------------------------------------------------------------------------------------------
-  const longPairs = wrapPairs(long, WRAP);
+  const longPairs = wrapPairs(long, WRAP - 1, noseOf(long));
   for (const s of [0, ...stations(tipS, STATION, [LFa, LF, splitS])]) longPairs.push(pairAt(long, s));
   const TIP = 26, tipStations = tipOutline(tipS, tipHalf, STRAP.tipLength, TIP, K.stitchIn);
   for (let k = 1; k <= TIP; k++) { const p = pairAt(long, tipStations[k].s); p.hw = tipStations[k].hw; longPairs.push(p); }
@@ -1016,21 +1093,17 @@ export async function buildStrap({ M, F, report, look }) {
     if (!(off < 0.02)) warn(`the ${name} piece starts ${off.toFixed(3)} mm off its spring bar`);
   }
   // 1. Neither piece, nor its thread or its knob, touches the case's flank or the case back, or passes through a
-  //    lug. The flank is widest (D.caseR) at D.bulgeZ and narrower above and below it.
-  const flankR = (z) => (z >= D.bulgeZ
-    ? D.caseR + (D.caseLipR - D.caseR) * clamp((z - D.bulgeZ) / (D.caseTop - D.bulgeZ), 0, 1)
-    : D.caseFootR + (D.caseR - D.caseFootR) * clamp(z / D.bulgeZ, 0, 1));
+  //    lug (headR, above, is the head's radius at a height).
   let headRoom = Infinity, lugRoom = Infinity;
   for (const [name, geo] of parts) {
     if (!/piece|stitches|knobs/.test(name)) continue;
     each(geo, (x, y, z) => {
       const r = Math.hypot(x, y);
-      if (z >= 0 && z <= D.caseTop) headRoom = Math.min(headRoom, r - flankR(z));
-      else if (z < 0 && z >= D.backZ) headRoom = Math.min(headRoom, r - D.backR);
+      if (headR(z) > 0) headRoom = Math.min(headRoom, r - headR(z));
       if (Math.abs(y) <= D.lugTipY && z >= lugUnder(y) && z <= lugTop(y)) lugRoom = Math.min(lugRoom, D.lugGap / 2 - Math.abs(x));
     });
   }
-  if (fails(headRoom, 0.05)) warn(`a piece comes within ${headRoom.toFixed(3)} mm of the case's flank or the case back`);
+  if (fails(headRoom, 0.2)) warn(`a piece comes within ${headRoom.toFixed(3)} mm of the case's flank or the case back`);
   if (fails(lugRoom, 0.02)) warn(`a piece comes within ${lugRoom.toFixed(3)} mm of a lug's inner face`);
   // 2. Where the long piece lies on the short piece they do not pass through each other: every point of the short
   //    piece's leather stays outside the long piece's wrist side. (Its thread stands a little proud of the leather
