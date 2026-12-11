@@ -1,6 +1,8 @@
 // Masthead dial. Dials drawn after well-known watch and clock designs (as many as D below lists); each shows the
-// reader's local time. Each page load shows a random dial the visitor has not seen yet, unless they
-// have chosen one for the session or pinned one. Randomize picks another unseen one and removes the pin.
+// reader's local time. Only the faces of the watches built in full 3D (watches.js) are offered, under the real
+// watches' names; the other designs stay in D but are not shown. Each page load shows a random one of those the
+// visitor has not seen yet, unless they have chosen one for the session or pinned one. Randomize picks another unseen
+// one and removes the pin.
 //
 // A design is built once into a scene: a display list of drawing operations in dial units (a box of 400 by
 // 400, origin at the centre, y down), each tagged with the part of the watch it draws. The flat Canvas 2D
@@ -15,8 +17,9 @@
   const ROM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
   const rad = d => d * Math.PI / 180, f1 = n => +n.toFixed(1);
 
-  // Page parameters. ?dial= names the face to show for this load: a slug of its name (?dial=panda-chronograph), or N for
-  // the Nth in the list as it stands. The address is kept up to date as the reader changes face (with replaceState, so
+  // Page parameters. ?dial= names the face to show for this load: a slug of its name (?dial=two-tone-gmt) or of its
+  // watch's (?dial=rolex-gmt-master-ii), or N for the Nth in the list as it stands. A face that is not offered (an old
+  // link) gives a random one of those that are. The address is kept up to date as the reader changes face (with replaceState, so
   // the history does not grow); a bare address is left bare until they do. ?time=HH:MM or HH:MM:SS freezes the clock
   // at that local time, on today's date unless ?date=YYYY-MM-DD names another (a real date; it counts only with a
   // good time=). Both are local to the machine's time zone, as the reader's clock is.
@@ -373,7 +376,7 @@
       });
     });
     const fonts = [...new Set(ops.filter(o => o.k === 'text' && !o.serif).map(o => o.wt + ' 30px Jost'))];
-    return { index: i, name: D[i].n, caption: D[i].a.charAt(0).toUpperCase() + D[i].a.slice(1), box: { w: 400, h: 400 }, base: ops, hands, fonts, paint };
+    return { index: i, name: D[i].n, caption: captionOf(i), box: { w: 400, h: 400 }, base: ops, hands, fonts, paint };
   }
 
   // ---- painting ----
@@ -696,14 +699,24 @@
   addEventListener('resize', () => { if (!sharp && R.resize()) frame(true); });
   if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; wake(); }).observe(el);
 
+  // The faces offered: those with a full 3D watch (watches.js), in its order, under the real watches' names. Without
+  // watches.js, every design is, under its own name.
+  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), name: w.name })).filter(x => x.i >= 0);
+  const SHOWN = LISTED.length ? LISTED.map(x => x.i) : D.map((_, i) => i);
+  const nameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.name : D[i].n; };
+  // The caption under a face: the real watch it is, or what the drawing is after.
+  function captionOf(i) {
+    const x = LISTED.find(x => x.i === i);
+    return x ? 'After the ' + x.name : D[i].a.charAt(0).toUpperCase() + D[i].a.slice(1);
+  }
   // Which dial to show: a choice made this session wins, then a pinned dial, otherwise a random unseen one.
   const pick = document.getElementById('dialPick'), pinBtn = document.getElementById('dialPin'), rnd = document.getElementById('dialRandom');
   const store = (st, k, v) => { try { if (v === undefined) return st.getItem(k); if (v === null) st.removeItem(k); else st.setItem(k, v); } catch (e) {} return null; };
   const LS = () => localStorage, SS = () => sessionStorage;
   // A dial is remembered by its name, because new designs go at the top of D and move every position. A number is a
   // record from before that, when there were thirty-one in the order they were made: the last of them, the slide
-  // rule, now comes second and the other thirty close the list.
-  const at = v => { const i = /^\d+$/.test('' + v) ? (+v === 30 ? D.findIndex(d => d.n === 'Slide-rule chronograph') : +v < 30 ? D.length - 30 + +v : -1) : D.findIndex(d => d.n === v); return i >= 0 && i < D.length ? i : null; };
+  // rule, now comes second and the other thirty close the list. A face no longer offered counts as nothing.
+  const at = v => { const i = /^\d+$/.test('' + v) ? (+v === 30 ? D.findIndex(d => d.n === 'Slide-rule chronograph') : +v < 30 ? D.length - 30 + +v : -1) : D.findIndex(d => d.n === v); return SHOWN.includes(i) ? i : null; };
   const get = (st, k) => { try { const v = store(st(), k); return v == null ? null : at(v); } catch (e) { return null; } };
   const set = (st, k, v) => { try { store(st(), k, v === null ? null : D[v].n); } catch (e) {} };
   // Dials this visitor has already been shown. A random pick always comes from the ones not yet
@@ -712,8 +725,8 @@
   try { seen = [...new Set((JSON.parse(localStorage.getItem('wbm-dial-seen')) || []).map(at).filter(n => n !== null))]; } catch (e) { seen = []; }
   const mark = i => { if (!seen.includes(i)) seen.push(i); try { localStorage.setItem('wbm-dial-seen', JSON.stringify(seen.map(n => D[n].n))); } catch (e) {} };
   function fresh(not) {
-    let left = D.map((_, i) => i).filter(i => !seen.includes(i) && i !== not);
-    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = D.map((_, i) => i).filter(i => i !== last && i !== not); }
+    let left = SHOWN.filter(i => !seen.includes(i) && i !== not);
+    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = SHOWN.filter(i => i !== last && i !== not); }
     return left[Math.floor(Math.random() * left.length)];
   }
   // A face is named in the address by a slug of its name: lower case, no accents or apostrophes, hyphens between words.
@@ -721,16 +734,18 @@
   // Bring the address up to date without adding to the back button's history. null removes a parameter.
   const address = changes => { try { const u = new URL(location.href); for (const k in changes) { if (changes[k] == null) u.searchParams.delete(k); else u.searchParams.set(k, changes[k]); } history.replaceState(history.state, '', u); } catch (e) {} };
   let asked = null; try { asked = new URLSearchParams(location.search).get('dial'); } catch (e) {}
-  // ?dial= is a slug, or a number: the position in the list as it stands (the test tools use this).
-  const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= D.length ? +asked - 1 : null) : (i => i < 0 ? null : i)(D.findIndex(d => slug(d.n) === slug(asked)));
+  // ?dial= is a slug (of the face's name or its watch's), or a number: the position in the list as it stands.
+  const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= SHOWN.length ? SHOWN[+asked - 1] : null)
+    : SHOWN.find(i => slug(D[i].n) === slug(asked) || slug(nameOf(i)) === slug(asked)) ?? null;
   let idx, pinned = get(LS, 'wbm-dial-pin');
   const chosen = get(SS, 'wbm-dial-session');
   if (named !== null) idx = named;
+  else if (asked !== null) idx = fresh();   // the address named a face not offered: a random one that is, still flat
   else if (chosen !== null) idx = chosen;
   else if (pinned !== null) idx = pinned;
   else idx = fresh();
 
-  if (pick) pick.innerHTML = D.map((d, i) => `<option value="${i}">${i + 1}. ${d.n}</option>`).join('');
+  if (pick) pick.innerHTML = SHOWN.map(i => `<option value="${i}">${nameOf(i)}</option>`).join('');
   // first: the face shown on arrival, which writes the address only if the address named a face (a bare one stays bare).
   function show(i, first) {
     idx = i; render(i); mark(i);
@@ -747,20 +762,21 @@
   // (or, with null, removes) parameters of the page address, as this file does for dial, without adding to the history.
   // arrive(name) shows a face as the page's own first choice: not remembered for the visit and not written to the
   // address, so the next load chooses afresh. slug() is the showing face's name as the address writes it; pinned() the
-  // name of the face pinned for every visit, or null; asked() whether the address named a face (?dial=).
+  // name of the face pinned for every visit, or null; asked() whether the address named a face (?dial=), even one no
+  // longer offered, so the page stays on the flat face it shows instead.
   window.WBMDials = {
-    choose(name) { const i = D.findIndex(d => d.n === name); if (i < 0) return false; choose(i); return true; },
-    arrive(name) { const i = D.findIndex(d => d.n === name); if (i < 0) return false; if (i !== idx) show(i, true); return true; },
+    choose(name) { const i = D.findIndex(d => d.n === name); if (!SHOWN.includes(i)) return false; choose(i); return true; },
+    arrive(name) { const i = D.findIndex(d => d.n === name); if (!SHOWN.includes(i)) return false; if (i !== idx) show(i, true); return true; },
     current() { return D[idx].n; },
     slug() { return slug(D[idx].n); },
     pinned() { return pinned === null ? null : D[pinned].n; },
-    asked() { return named !== null; },
+    asked() { return asked !== null; },
     pause(on) { on = !!on; if (on === paused) return; paused = on; if (raf && on) { cancelAnimationFrame(raf); raf = 0; } wake(); retry(); },
     address
   };
   show(idx, true);
   if (still) setInterval(() => { if (inView && !paused) frame(); }, 15000); else loop();
-  el.addEventListener('click', () => choose((idx + 1) % D.length));
+  el.addEventListener('click', () => choose(SHOWN[(SHOWN.indexOf(idx) + 1) % SHOWN.length]));
   if (pick) pick.addEventListener('change', () => choose(+pick.value));
   if (pinBtn) pinBtn.addEventListener('click', () => {
     if (pinned === idx) { pinned = null; set(LS, 'wbm-dial-pin', null); }

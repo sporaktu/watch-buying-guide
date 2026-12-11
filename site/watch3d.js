@@ -19,15 +19,8 @@
 (() => {
   'use strict';
   // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/, and name, the real watch's,
-  // as the watch list shows it.
-  const WATCHES = {
-    'Slide-rule chronograph': { id: 'navitimer', name: 'Breitling Navitimer' },
-    'Two-tone GMT': { id: 'gmt-master-ii', name: 'Rolex GMT-Master II' },
-    'Expedition 3-6-9': { id: 'explorer', name: 'Rolex Explorer' },
-    'Turquoise chronograph': { id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue' },
-    'Silver Portugieser': { id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph' },
-    'Slate dial, platinum bezel': { id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
-  };
+  // as the watch list shows it. The list itself is in watches.js, which dials.js reads too.
+  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name }]));
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
@@ -41,7 +34,7 @@
   const cap = $('dialName'), wait = $('dialWait'), sayEl = $('dialSay'), dials = window.WBMDials;
   const picker = $('dialWatch'), flat = $('dialFlat'), flatCtl = [$('dialPick'), $('dialPin'), $('dialRandom')];
   if (!stage || !btn || !view || !band || !wrist || !cap || !wait || !sayEl || !dials || !picker || !flat
-    || flatCtl.some(el => !el)) return;   // the button stays hidden
+    || flatCtl.some(el => !el) || !FACES.length) return;   // the button stays hidden
   // What a screen reader is told. #dialWait is only the visible label: it is not in the accessibility tree while it is
   // empty, so it cannot be the live region; #dialSay is, always, and is not shown.
   const say = text => { sayEl.textContent = text; };
