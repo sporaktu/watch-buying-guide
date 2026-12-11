@@ -20,6 +20,7 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'portugieser-chrono',
+  name: 'IWC Portugieser Chronograph',
   label: '3D model of a steel chronograph with a silver dial, blue numerals and hands, on a brown alligator strap. Drag to turn.',
   hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to reset it.',
   caption: 'After the IWC Portugieser Chronograph, ref. IW371605.',
