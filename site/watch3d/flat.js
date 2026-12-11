@@ -17,7 +17,8 @@
 // turned and moved as its hand's transform has changed since it was baked. Seen straight on with an orthographic
 // camera, a hand turning about the dial's axis is exactly a turn of its picture, so the hands land where the model's
 // would. The light on a hand is the light it had where it was baked; the hands' shadows on the dial are left out.
-// The pictures are baked again when the size changes or the day does (a date disc lives in the dial).
+// The pictures are baked again when the size changes or the day does (a date disc lives in the dial). The light
+// drifts: see rig() below.
 //
 // The studio, lamps and tone mapping are the stage's (kit/stage.js, mount()), copied here because mount() keeps its
 // scene to itself: keep the two the same.
@@ -27,6 +28,8 @@ import { makeMaterials } from './kit/materials.js';
 
 const SUPER = 2;            // render at this many pixels a device pixel, then reduce
 const MAX_GL = 4096;        // and never more than this across
+const LIGHTS = [-1, -0.5, 0, 0.5, 1];   // the turns of the lamps the dial is baked under, as fractions of SWING
+const SWING = 9 * Math.PI / 180;        // the most the lamps turn either way about the line of sight
 const GLASS = /crystal|lens|glass/i, NOT_GLASS = /seat|gasket/i;
 const OFF_HEAD = /bracelet|clasp|strap|buckle|back/i;   // parts of the watch (children of its group) not seen on the flat dial
 
@@ -41,11 +44,15 @@ const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width
  * posed from the time alone, as the stage's shots are). Resolves to a face:
  *   bake(size, date): bool   render the pictures for a square canvas `size` device pixels across, covering the flat
  *                            dial's box (400 units, the case 396 across), the dial showing `date`; false if it could not
- *   draw(ctx, date, still, scale)  paint the base and the hands for `date` onto ctx (a canvas of that size times
- *                            scale, default 1); still: leave out the seconds hands, as the flat dials do with reduced
- *                            motion; false (nothing drawn) if it has no pictures, as after a failed bake
- *   key(date, still): string what draw() would show, to skip a frame that would not change
+ *   more(): bool             bake the next of the lights turned for the drift (one a call, a few hundred ms each);
+ *                            true while more are left. Until all are baked, draw() keeps the lamps still
+ *   draw(ctx, date, still, scale, drift)  paint the base and the hands for `date` onto ctx (a canvas of that size
+ *                            times scale, default 1); still: leave out the seconds hands, as the flat dials do with
+ *                            reduced motion; drift (-1 to 1, default 0): how far the lamps are turned, of SWING;
+ *                            false (nothing drawn) if it has no pictures, as after a failed bake
+ *   key(date, still, drift): string  what draw() would show, to skip a frame that would not change
  *   size: number             the size baked last (0 before the first)
+ *   pending: bool            some of the turned lights are still to bake (more() bakes them)
  *   snapshot(dates)          the last bake's pictures and the hands' poses at `dates` (for tools/flat-stills.mjs)
  *   dispose()                free the scene and the GL context
  * Rejects if the watch cannot be built or WebGL 2 is not there.
@@ -57,7 +64,7 @@ export async function open(id) {
 
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'default' });
-  let scene = null, built = null;
+  let scene = null, built = null, lamps = [];
   try {
     renderer.setPixelRatio(1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -82,6 +89,7 @@ export async function open(id) {
     const back = new THREE.DirectionalLight(0xe8eeff, 1.1);
     back.position.set(-45, 45, -95);
     scene.add(key, key.target, rim, back);
+    lamps = [key, rim, back];
     const a = mod.about && mod.about.light;
     for (const [k, l] of Object.entries({ key, rim, back })) {
       const mine = (a && a[k]) || {};
@@ -140,7 +148,7 @@ export async function open(id) {
   pose(new Date(t0.getTime() + 10000)); const a1 = handList.map(angleOf);
   const seconds = handList.map((_, i) => { const d = Math.abs(Math.atan2(Math.sin(a1[i] - a0[i]), Math.cos(a1[i] - a0[i]))); return d > 0.8 && d < 1.3; });
 
-  let size = 0, k = 1, day = '', base = null, sprites = [], lost = false, failed = 0, warm = false;
+  let size = 0, k = 1, day = '', base = null, sprites = [], lights = [], lost = false, failed = 0, warm = false;
   gl.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
   gl.addEventListener('webglcontextrestored', () => { lost = false; warm = false; });
   // millimetres (x right, y up) to the canvas's pixels
@@ -164,10 +172,58 @@ export async function open(id) {
     return out;
   }
 
+  // The lamps turn a little about the line of sight, slowly back and forth (drift), as if the watch were tilted in a
+  // still room: the highlights on the bevels, hands and metal print creep along. A live render every frame would be a
+  // GPU frame loop for a flat picture, so the dial is baked under a few turns of the lamps (LIGHTS, of SWING) and
+  // draw() fades between the two nearest; the middle one (no turn) is baked first, the others later, one per more().
+  const rigged = lamps.map(l => ({ l, at: l.position.clone().sub(l.target.position) }));
+  const rig = turn => {
+    const c = Math.cos(turn), n = Math.sin(turn);
+    for (const { l, at } of rigged) l.position.set(at.x * c - at.y * n, at.x * n + at.y * c, at.z).add(l.target.position);
+    scene.environmentRotation.set(0, 0, turn);
+  };
+  const MID = LIGHTS.indexOf(0);
+
   // A GPU short of memory can fail to take a texture (the print, a ring) and say so only through getError(); the
   // stage draws again every frame and recovers, but a bake is kept, so a bake that met an error is not used.
   const ctxGL = renderer.getContext();
   const clearErrors = () => { for (let i = 0; i < 16 && ctxGL.getError() !== ctxGL.NO_ERROR; i++); };
+  let bakedAt = null, over = 1;
+  // The base and each hand's picture under the lamps turned by LIGHTS[j], at the size and pose of the last bake().
+  function shoot(j) {
+    rig(LIGHTS[j] * SWING);
+    pose(bakedAt);
+    const shown = new Map();
+    group.traverse(o => shown.set(o, o.visible));
+    clearErrors();
+    let out;
+    try {
+      // the base: no hands, no glass, cut to the case
+      if (hands) hands.visible = false;
+      const b = picture(over, 0, 0, size, size);
+      const bx = b.getContext('2d');
+      bx.globalCompositeOperation = 'destination-in';
+      bx.beginPath(); bx.arc(size / 2, size / 2, reach * k, 0, 2 * Math.PI); bx.fill();
+      // each hand alone, in its box
+      const pics = [];
+      if (hands) {
+        hands.visible = true;
+        for (const c of group.children) c.visible = c === hands || c.getObjectByName('hands') === hands;
+        for (const s of sprites) {
+          for (const o of handList) o.visible = o === s.hand;
+          pics.push(picture(over, s.x, s.y, s.w, s.h));
+        }
+      }
+      out = { base: b, pics };
+    } finally {
+      for (const [o, v] of shown) o.visible = v;
+      rig(0);
+      renderer.setSize(1, 1, false);   // the big buffer is not needed between bakes
+    }
+    const err = ctxGL.getError();
+    if (err !== ctxGL.NO_ERROR) { failed = err; return null; }
+    return out;
+  }
   function bake(px, date) {
     if (lost || !(px > 0)) return false;
     clearErrors();
@@ -175,73 +231,77 @@ export async function open(id) {
     // done in time for the first picture (seen as a print or a case missing from one bake in a few).
     if (!warm) { pose(date); renderer.setSize(256, 256, false); renderer.render(scene, camera); ctxGL.finish(); warm = true; }
     size = Math.round(px); k = size / (2 * half);
-    const over = Math.min(SUPER, MAX_GL / size);
-    pose(date);
+    over = Math.min(SUPER, MAX_GL / size);
+    bakedAt = new Date(date.getTime());
     day = date.toDateString();
-    const shown = new Map();
-    group.traverse(o => shown.set(o, o.visible));
-    try {
-      // the base: no hands, no glass, cut to the case
-      if (hands) hands.visible = false;
-      base = picture(over, 0, 0, size, size);
-      const bx = base.getContext('2d');
-      bx.globalCompositeOperation = 'destination-in';
-      bx.beginPath(); bx.arc(size / 2, size / 2, reach * k, 0, 2 * Math.PI); bx.fill();
-      // each hand alone, cut to its box (with a margin for its antialiased edge)
-      sprites = [];
-      if (hands) {
-        hands.visible = true;
-        for (const c of group.children) c.visible = c === hands || c.getObjectByName('hands') === hands;
-        const box = new THREE.Box3();
-        for (const h of handList) {
-          for (const o of handList) o.visible = o === h;
-          box.setFromObject(h);
-          if (box.isEmpty()) continue;
-          const x0 = Math.max(0, Math.floor(size / 2 + box.min.x * k) - 2), x1 = Math.min(size, Math.ceil(size / 2 + box.max.x * k) + 2);
-          const y0 = Math.max(0, Math.floor(size / 2 - box.max.y * k) - 2), y1 = Math.min(size, Math.ceil(size / 2 - box.min.y * k) + 2);
-          if (x1 <= x0 || y1 <= y0) continue;
-          sprites.push({ hand: h, pic: picture(over, x0, y0, x1 - x0, y1 - y0), x: x0, y: y0, back: inv(flat(h.matrixWorld)),
-            z: box.max.z, seconds: seconds[handList.indexOf(h)] });
-        }
-        sprites.sort((p, q) => p.z - q.z);   // lowest first, as they stack on the watch
-      }
-    } finally {
-      for (const [o, s] of shown) o.visible = s;
-      renderer.setSize(1, 1, false);   // the big buffer is not needed between bakes
+    pose(date);
+    // each hand's box (with a margin for its antialiased edge), lowest first, as they stack on the watch
+    sprites = []; lights = [];
+    const box = new THREE.Box3();
+    for (const h of handList) {
+      box.setFromObject(h);
+      if (box.isEmpty()) continue;
+      const x0 = Math.max(0, Math.floor(size / 2 + box.min.x * k) - 2), x1 = Math.min(size, Math.ceil(size / 2 + box.max.x * k) + 2);
+      const y0 = Math.max(0, Math.floor(size / 2 - box.max.y * k) - 2), y1 = Math.min(size, Math.ceil(size / 2 - box.min.y * k) + 2);
+      if (x1 <= x0 || y1 <= y0) continue;
+      sprites.push({ hand: h, x: x0, y: y0, w: x1 - x0, h: y1 - y0, back: inv(flat(h.matrixWorld)), z: box.max.z, seconds: seconds[handList.indexOf(h)] });
     }
-    const err = ctxGL.getError();
-    if (err !== ctxGL.NO_ERROR) { base = null; sprites = []; size = 0; failed = err; return false; }
+    sprites.sort((p, q) => p.z - q.z);
+    const mid = shoot(MID);
+    if (!mid) { base = null; sprites = []; size = 0; return false; }
+    lights = LIGHTS.map((_, j) => (j === MID ? mid : null));
+    base = mid.base;
     return true;
   }
+  // Bakes the next of the turned lights; true while there are more to bake.
+  function more() {
+    if (lost || !base) return false;
+    const j = lights.findIndex(x => !x);
+    if (j < 0) return false;
+    const got = shoot(j);
+    if (!got) { lights = lights.map((x, i) => (i === MID ? x : x || false)); return false; }   // a GL error: no drift
+    lights[j] = got;
+    return lights.some(x => x === null);
+  }
+  // The turned lights to fade between for a drift (-1 to 1): [index, weight of the next], or null if not all baked.
+  function blend(drift) {
+    if (!drift || lights.some(x => !x)) return [MID, 0];
+    const at = (drift + 1) / 2 * (LIGHTS.length - 1), i = Math.min(LIGHTS.length - 2, Math.floor(at));
+    return [i, at - i];
+  }
 
-  function draw(ctx, date, still, scale = 1) {
+  function draw(ctx, date, still, scale = 1, drift = 0) {
     if (base && date.toDateString() !== day) bake(size, date);
     if (!base) return false;
+    const [i, f] = blend(drift), A = lights[i], B = f > 0.002 ? lights[i + 1] : null;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
-    ctx.drawImage(base, 0, 0);
+    ctx.drawImage(A.base, 0, 0);
+    if (B) { ctx.globalAlpha = f; ctx.drawImage(B.base, 0, 0); ctx.globalAlpha = 1; }
     pose(date);
     const p = P(), pi = inv(p), sp = mul([scale, 0, 0, scale, 0, 0], p);
-    for (const s of sprites) {
-      if (still && s.seconds) continue;
+    sprites.forEach((s, n) => {
+      if (still && s.seconds) return;
       // canvas pixels -> mm -> (undo the baked pose) -> (the pose now) -> canvas pixels
       const m = mul(sp, mul(flat(s.hand.matrixWorld), mul(s.back, pi)));
       ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
-      ctx.drawImage(s.pic, s.x, s.y);
-    }
+      ctx.drawImage(A.pics[n], s.x, s.y);
+      if (B) { ctx.globalAlpha = f; ctx.drawImage(B.pics[n], s.x, s.y); ctx.globalAlpha = 1; }
+    });
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     return true;
   }
 
-  function key(date, still) {
+  function key(date, still, drift = 0) {
     pose(date);
-    return sprites.map(s => still && s.seconds ? '' : angleOf(s.hand).toFixed(4) + ',' + flat(s.hand.matrixWorld)[4].toFixed(3)).join() + day;
+    const [i, f] = blend(drift);
+    return sprites.map(s => still && s.seconds ? '' : angleOf(s.hand).toFixed(4) + ',' + flat(s.hand.matrixWorld)[4].toFixed(3)).join() + day + i + (f * 100 | 0);   // a hundred steps between two lights: a few redraws a second
   }
 
   // For tools/flat-stills.mjs: the last bake's pictures, each hand's matrix (in mm) as baked, and each hand's matrix at
   // each of `dates`, from which the tool works out how each hand turns with the time.
   function snapshot(dates) {
     const poses = dates.map(d => { pose(d); return sprites.map(s => flat(s.hand.matrixWorld)); });
-    return { size, k, base, sprites: sprites.map(s => ({ pic: s.pic, x: s.x, y: s.y, seconds: s.seconds, m0: inv(s.back) })), poses };
+    return { size, k, base, sprites: sprites.map((s, n) => ({ pic: lights[MID].pics[n], x: s.x, y: s.y, seconds: s.seconds, m0: inv(s.back) })), poses };
   }
 
   function dispose() {
@@ -260,8 +320,8 @@ export async function open(id) {
     drop(scene.environment);
     renderer.dispose();
     if (!renderer.getContext().isContextLost()) renderer.forceContextLoss();
-    base = null; sprites = [];
+    base = null; sprites = []; lights = [];
   }
 
-  return { bake, draw, key, dispose, snapshot, get size() { return size; }, get error() { return failed; } };
+  return { bake, more, draw, key, dispose, snapshot, get size() { return size; }, get pending() { return !!base && lights.some(x => x === null); }, get error() { return failed; } };
 }

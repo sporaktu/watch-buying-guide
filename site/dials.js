@@ -510,7 +510,19 @@
   function flat() {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
     cv.setAttribute('aria-hidden', 'true');
-    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev, art = null, rebake = 0;
+    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev, art = null, rebake = 0, stepping = false, driftFrom = 0;
+    // A watch's own dial has its lamps drift slowly back and forth (a cycle of DRIFT ms), once the lights it fades
+    // between are baked: one at a time, when the page is idle. Not with reduced motion, nor with ?light= (a fixed lamp).
+    const DRIFT = 80000;
+    const step = () => { stepping = false; if (!art || !art.pending) return; art.more(); if (art.pending) baking(); };
+    const baking = () => { if (stepping) return; stepping = true; if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 3000 }); else setTimeout(step, 300); };
+    const drift = () => {
+      if (still || light || !art || !art.more) return 0;
+      if (art.pending) { baking(); driftFrom = 0; return 0; }
+      const t = performance.now();
+      if (!driftFrom) driftFrom = t;
+      return Math.sin(2 * Math.PI * (t - driftFrom) / DRIFT);   // from the middle, where the lamps were baked first
+    };
     // The canvas has as many pixels as its box has device pixels (up to three a CSS pixel). When the browser says
     // exactly how many that is (px, from the ResizeObserver) the picture is never resampled, even in a box whose CSS
     // size is not a whole number. The dial is then drawn as the browser drew the SVG: from the box's corner, at the
@@ -556,10 +568,10 @@
       model(face) { last = null; clearTimeout(rebake); art = face && (face.size === 400 * u || face.bake(400 * u, clock())) ? face : null; return !!art; },
       draw(deg, force) {
         if (art) {
-          const d = deg.d || clock(), now = art.key(d, still);
+          const d = deg.d || clock(), dr = drift(), now = art.key(d, still, dr);
           if (now === last && !force) return false;
           last = now; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, nw, nh);
-          if (art.draw(ctx, d, still, nw / art.size)) return true;
+          if (art.draw(ctx, d, still, nw / art.size, dr)) return true;
           art = null; last = null; if (sc) base();   // its pictures are gone (a bake failed): the drawing comes back
           force = true;
         }
