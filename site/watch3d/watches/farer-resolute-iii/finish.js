@@ -29,9 +29,9 @@ export const COL = {
   // black granolo
   blackLeather: 0x212225, blackDeep: 0x09090a, blackThread: 0x1c1d20, blackEdge: 0x0d0d0e,
   // brown suede, as in Farer's side and back pictures
-  suede: 0x6f4e3b, suedeDeep: 0x3a2412, suedeThread: 0x7d5a3a, suedeEdge: 0x3c2616, suedeNap: 0xc79a6c,
+  suede: 0x624534, suedeDeep: 0x3a2412, suedeThread: 0x6e4f33, suedeEdge: 0x3c2616, suedeNap: 0xc79a6c,
   // grey suede ("Gull Grey"), the strap the press pictures of the white watch show
-  grey: 0x767269, greyDeep: 0x38352f, greyThread: 0x76726a, greyEdge: 0x5e5a52, greyNap: 0xb9b4a8,
+  grey: 0x6a675f, greyDeep: 0x38352f, greyThread: 0x6c6961, greyEdge: 0x545149, greyNap: 0xb9b4a8,
   lining: 0x98765e,       // the tan lining of all three, stamped FARER UNIVERSAL and LEATHER
   liningDeep: 0x7d5d49,   // the same in the stamps and the stitch holes
   liningThread: 0xb39a80, // the stitching where it shows on the lining: tan on every strap
