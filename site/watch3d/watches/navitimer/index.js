@@ -18,6 +18,9 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };   // the parts add their own entries, and a line to warnings for a check that fails
   const parts = {};
+  // Night (kit/stage.js, Lume): the hour and minute hands' strips and the dots at the hour indexes glow a pale mint
+  // green, Breitling's Super-LumiNova, used sparingly on this dial (NOTES.md, Lume). They are M.lume and nothing else is.
+  M.lume.userData.lume = { color: '#a8f5b0', strength: 0.6 };
 
   const head = buildCase(M);
   group.add(head.group);

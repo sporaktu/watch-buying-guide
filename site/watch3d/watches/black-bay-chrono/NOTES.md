@@ -178,3 +178,17 @@ All in headless Chromium on the graphics card (ANGLE, NVIDIA RTX 5090), run by h
 - `checkDims()` and the bracelet's `solveBand()` return no failures; both run on every load and would show as
   warnings.
 - Not done: Firefox, Safari, a phone, or a look in a browser with a person at it.
+
+## Night view: the lume (2026-12-11)
+
+Tag in `index.js`: `M.lume.userData.lume = { color: '#9dff5a', strength: 0.8 }`. Tudor says "Grade A Swiss
+Super-LumiNova", white by day; the Black Bay Chronos' lume glows green in owners' tests.
+
+- Glowing: `marker lume`, `hour hand lume`, `minute hand lume` (the pads in the snowflake hour hand and the minute
+  hand).
+- Not glowing: the chronograph hands, the seconds hand, the sub-dials, the bezel. No source shows lume there.
+- The green is inferred from other Black Bay Chrono references; no dark photograph of this Flamingo Blue
+  (M79360N-0024) was found.
+- Sources: https://monochrome-watches.com/tudor-black-bay-chrono-flamingo-blue-introducing-specs-price/ ;
+  https://bladereviews.com/tudor-black-bay-chrono-review/ ("It's green lume") ;
+  https://www.youtube.com/watch?v=rH0aRkTToTs

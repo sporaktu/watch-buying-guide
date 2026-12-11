@@ -30,6 +30,9 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
+  // Night (kit/stage.js, Lume): Chromalight, Rolex's blue, in the markers and the hour, minute, seconds and 24-hour
+  // hands; not the bezel (NOTES.md, Lume). dial.js and hands.js clone M.lume for these, and the clones keep the tag.
+  M.lume.userData.lume = { color: '#3a8cff', strength: 1 };
 
   const built = {};
   for (const [name, load, fn] of PARTS) {

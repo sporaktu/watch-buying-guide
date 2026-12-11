@@ -125,7 +125,6 @@ Every figure in the research file is marked stated, measured or estimate. The on
 
 - No release note in `site/releases.js` and no README change.
 - The clasp does not open and the Easylink does not extend.
-- No lume glow in the dark.
 - Not checked on Safari or a real phone.
 
 ## Measures
@@ -161,3 +160,15 @@ All on this machine's graphics card (`ANGLE (NVIDIA Corporation, NVIDIA GeForce 
   3,037 pixels in a view (Navitimer back), and branch against main differed by no more than that (at most 2,506).
   On a rerun the GMT's views matched main's within 6 pixels and 1 level.
 - Not done: Safari, a real phone, a frame-rate measurement.
+
+## Night view: the lume (2026-12-11)
+
+Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. Rolex's Chromalight glows blue.
+
+- Glowing: the dial's lume (one mesh: the triangle at 12, the 3, 6 and 9 and the eight batons), `hour hand lume`,
+  `minute hand lume`, `seconds hand lume` (the dot).
+- The seconds dot is lumed on one source's word only; the rest is in Rolex's own brochure: "the 3, 6 and 9 numerals
+  are filled with a luminescent material emitting a long-lasting blue glow, like the hour markers and hands".
+- Sources: https://assets.rolex.com/api/brochure/en-us/explorer/m124270-0001.pdf ;
+  https://www.watchguys.com/pages/rolex-explorer-124270-review ;
+  https://www.watchguys.com/blogs/watch-comparisons/rolex-explorer-114270-vs-124270
