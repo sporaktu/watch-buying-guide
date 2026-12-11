@@ -35,6 +35,7 @@ const SECONDS = {
   ringInner: 0.57,         // NOT IN DIMS: its lume disc 1.12 to 1.17 across (D.lolliInner 0.45)
   tail: 3.73,              // NOT IN DIMS: the counterweight's blunt end is 3.73 from the centre (D.secondsTail 3.3)
   tailW: 0.9,              // NOT IN DIMS: and 0.9 wide (0.75 in the brief), 0.4 where it leaves the hub
+  blue: 1.85,              // NOT IN DIMS: the blue paint is 1.84 to 1.9 long on the render (D.secondsBlue 1.7)
   // half-width of the needle by distance from the centre
   needle: [[1.0, 0.2], [2, 0.2], [4, 0.18], [6, 0.165], [8, 0.15]],
   fine: [0.12, 0.105],     // beyond the ring: at the ring, and at the tip
@@ -44,10 +45,13 @@ const DATE = {
   // (D.dateApexR 11.9, D.dateFeetR 14.0, D.dateTipW 2.2: 12% shorter and 15% narrower). The feet here stop at 14.36,
   // the furthest the A's flat underside clears the foot of the sloped ring by 0.05 (the dial's edge is D.dialR).
   apex: 12.1, feet: 14.36, wide: 2.5,
-  blunt: 0.15,             // half-width of the A's cut-off point
-  leg: 0.44,               // width of a leg across its foot
-  notch: 0.723,            // the V between the feet comes down to here, as a fraction of the A's height from its point
-  counter: [0.34, 0.55, 0.575, 0.32],   // the triangular counter: its point, its flat side (middle, ends), its half-width
+  blunt: 0.1,              // half-width of the A's cut-off point
+  leg: 0.44,               // width of a leg, measured across the A: the same from its point to its feet
+  // The crossbar, as fractions of the A's height from its point: the flat side of the triangular counter below it
+  // (its middle, which dips a little, and its ends), and the shallow chevron above it, between the feet (its
+  // middle, and where it meets the legs).
+  counter: [0.55, 0.575],
+  notch: [0.723, 0.81],
   needle: 0.09,            // half-width of the ivory needle
 };
 const PIN_R = 0.38;        // the navy pin, 0.76 across on the render, with a dimple 0.18 across
@@ -199,7 +203,7 @@ function secondsHand(F) {
   g.name = 'seconds hand';
   const z0 = D.secondsZ, z1 = z0 + D.secondsThick;
   const { ringOuter, ringInner, tail, tailW, needle, fine } = SECONDS;
-  const y0 = D.lolliR - ringOuter + 0.1, y1 = D.lolliR + ringOuter - 0.1, blue = D.secondsLen - D.secondsBlue;
+  const y0 = D.lolliR - ringOuter + 0.1, y1 = D.lolliR + ringOuter - 0.1, blue = D.secondsLen - SECONDS.blue;
   // The counterweight and the needle as far as the ring; the needle from the ring towards the tip, ending a little
   // way inside the blue paint.
   const inner = mirrored([[tailW / 2, -tail, 0.04], [0.2, -1.0, 0], ...needle.map(p => [p[1], p[0], 0]), [0.125, y0, 0]]);
@@ -225,8 +229,14 @@ function secondsHand(F) {
 /** The A's outline and its counter, the point towards the centre. */
 function letterA() {
   const { apex, feet, wide, blunt, leg, notch, counter } = DATE, h = feet - apex, half = wide / 2;
-  const outline = [[-blunt, apex], [blunt, apex], [half, feet], [half - leg, feet], [0, apex + notch * h], [-(half - leg), feet], [-half, feet]];
-  const hole = [[0, apex + counter[0] * h], [counter[3], apex + counter[2] * h], [0, apex + counter[1] * h], [-counter[3], apex + counter[2] * h]];
+  const slope = (half - blunt) / h;                        // of a leg's outer edge
+  const inner = f => blunt + slope * f * h - leg;          // a leg's inner edge, parallel to it
+  const y = f => apex + f * h;
+  const outline = [
+    [-blunt, apex], [blunt, apex], [half, feet], [half - leg, feet], [inner(notch[1]), y(notch[1])], [0, y(notch[0])],
+    [-inner(notch[1]), y(notch[1])], [-(half - leg), feet], [-half, feet],
+  ];
+  const hole = [[0, apex + (leg - blunt) / slope], [inner(counter[1]), y(counter[1])], [0, y(counter[0])], [-inner(counter[1]), y(counter[1])]];
   return { outline: roundPoly(outline, 0.05, 4), hole: roundPoly(hole, 0.025, 3) };
 }
 
@@ -234,8 +244,9 @@ function dateHand(F, A) {
   const g = new THREE.Group();
   g.name = 'date hand';
   const z0 = D.dateZ, z1 = z0 + D.dateThick, n = DATE.needle;
-  // The needle starts under the washer's top and ends inside the A, a hair thinner than either.
-  const needle = plate([[-n, D.dateHubR - 0.4], [n, D.dateHubR - 0.4], [n, DATE.apex + 0.3], [-n, DATE.apex + 0.3]], [], z0 + 0.005, z1 - 0.01, 0.02);
+  // The needle starts under the washer's top and ends inside the A, a hair thinner than either. Its top is rounded
+  // right over, like a wire: it is the dial's own colour, and shows only by the light and shade along its sides.
+  const needle = plate([[-n, D.dateHubR - 0.4], [n, D.dateHubR - 0.4], [n, DATE.apex + 0.3], [-n, DATE.apex + 0.3]], [], z0 + 0.005, z1 - 0.01, 0.06, { steps: 4 });
   const washer = disc(D.dateHubR, z0, z1, { c: 0.035, segs: 72, pipeR: 0.6, pipeZ: D.dialZ - 0.05 });
   g.add(mesh(merge([needle, washer]), F.ivoryHand, 'date hand needle'));
   g.add(mesh(plate(A.outline, [A.hole], z0, z0 + D.dateTipThick, 0.035, { through: true }), F.tipRed, 'date hand A'));
