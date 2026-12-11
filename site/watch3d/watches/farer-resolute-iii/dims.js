@@ -68,8 +68,8 @@ export const D = {
   dialZ: 6.8,           // the dial's flat gloss face
   dialR: 16.95,         // its edge, under the foot of the rehaut (case.js: an upright pale ring at glassInnerR
                         // from dialZ to seatZ)
-  trackR0: 15.35,       // minute track: round-ended dashes from here (measured about the dial's own centre in the photo)...
-  trackR1: 16.1,        // ...to here, 0.2 wide; bullet pips at the hours 15.2 to 16.13, 0.55 wide, point inward
+  trackR0: 15.30,       // minute track: round-ended dashes from here (measured about the dial's own centre in the photo)...
+  trackR1: 16.12,       // ...to here, 0.2 wide; bullet pips at the hours 15.2 to 16.13, 0.55 wide, point inward
   // --- applied numerals (numerals.js) ---
   numeralR: 12.6,       // centre of each numeral's box is on this radius; all stand upright
   numeralH: 3.4,        // cap height
