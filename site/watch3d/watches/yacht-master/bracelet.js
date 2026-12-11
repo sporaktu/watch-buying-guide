@@ -35,6 +35,7 @@ const DOME = 0.10;          // the polished side face stands this far out in its
 const HAIR_GREY = 0.3;      // shade of a face down in a hairline
 const BAR_T = 0.10, BAR_V0 = -0.45, BAR_V1 = 0.35;   // the dark bar in each gap between two links of a row
 const PLATE_IN = 0.28, PLATE_T = 0.03;               // the dark sheet in each hairline: a link's outline, drawn in
+const PATCH_U = 0.5, PATCH_V0 = -0.8, PATCH_V1 = 0.45;   // the patch that joins two such sheets: half length, depth
 const SCREW_R = 0.8, PIN_END_R = 0.55, SCREW_LINKS = 3;   // slotted heads on the last outer pairs before the clasp
 // The end link (estimates of this file):
 const WALL_R = 19.35;       // LEAD: the round case wall between the lugs, as case.js has it (the brief said about 19.45)
@@ -42,6 +43,8 @@ const END_IN_T = 17.6, END_IN_S = 15.9;   // the tongue and the shoulders run in
 const END_FLOOR = 0.14;     // the end link's underside sits this far above the lugs' undersides
 const KNUCKLE = 1.1;        // steel under the first pin (a link has DOWN there): keeps the end link's hang small
 const R_SHOULDER = 0.9, R_HEEL = 0.4;     // round corners of a shoulder's outer face: at its top, at its foot
+
+const NEAR_X = 0.05, NEAR_G = 0.975;   // the extra column beside a round edge: mm on the skin, share of the way out on a side face
 
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 /** Grey for a point in a groove `w` mm wide: how much of the room it still sees. For the AO materials. */
@@ -145,10 +148,16 @@ function linkProfile(relief = RELIEF) {
  */
 function sweep(prof, xa, xb, { a, b, crown = 0, nTop = 6 }) {
   const n = prof.length, nor = normals2(prof), kinds = [];
+  // One more column close beside each round edge, on the skin and on the side face: without it the edge's normals
+  // bleed a millimetre into the flat beside it.
   for (let k = 0; k < a.rings; k++) kinds.push({ cap: -1, g: k / a.rings });
+  kinds.push({ cap: -1, g: NEAR_G });
   for (let k = 0; k <= a.n; k++) kinds.push({ fil: -1, phi: (Math.PI / 2) * (1 - k / a.n) });
+  kinds.push({ t: 0, near: -1 });
   for (let k = 1; k < nTop; k++) kinds.push({ t: k / nTop });
+  kinds.push({ t: 1, near: 1 });
   for (let k = 0; k <= b.n; k++) kinds.push({ fil: 1, phi: (Math.PI / 2) * (k / b.n) });
+  kinds.push({ cap: 1, g: NEAR_G });
   for (let k = b.rings - 1; k >= 0; k--) kinds.push({ cap: 1, g: k / b.rings });
   const m = kinds.length, rows = n + 1;
   const ringOf = (e) => prof.map((p, i) => [p[0] - nor[i][0] * (e.r + crown), p[1] - nor[i][1] * (e.r + crown)]);
@@ -171,7 +180,7 @@ function sweep(prof, xa, xb, { a, b, crown = 0, nTop = 6 }) {
           x = q.fil < 0 ? A + s : Bx - s; d = r * (1 - Math.cos(q.phi));
         } else {
           const fa = -1 + a.r / half, fb = 1 - b.r / half;
-          x = mid + half * (fa + (fb - fa) * q.t);
+          x = mid + half * (fa + (fb - fa) * q.t) - (q.near || 0) * NEAR_X;
         }
         const f = (x - mid) / half;
         d += crown * f * f;
@@ -204,18 +213,18 @@ function sweep(prof, xa, xb, { a, b, crown = 0, nTop = 6 }) {
   return { P: Pn, N, rows, m, n, kinds };
 }
 
-/** Columns j0..j1 of a swept grid as a geometry. uv(i, j, x, out) and grey(i, j) are asked for every vertex. */
-function strip(G, j0, j1, uv, grey) {
-  const w = j1 - j0 + 1, count = G.rows * w;
+/** Columns j0..j1 (and rows i0..i1) of a swept grid as a geometry. uv(i, j, x, out) and grey(i, j) are asked for every vertex. */
+function strip(G, j0, j1, uv, grey, i0 = 0, i1 = G.rows - 1) {
+  const w = j1 - j0 + 1, h = i1 - i0 + 1, count = h * w;
   const pos = new Float32Array(count * 3), nor = new Float32Array(count * 3), tex = new Float32Array(count * 2), col = new Float32Array(count * 3);
   const t2 = [0, 0], idx = [];
-  for (let i = 0; i < G.rows; i++) {
+  for (let i = i0; i <= i1; i++) {
     for (let jj = 0; jj < w; jj++) {
-      const k = i * w + jj, s = (i * G.m + j0 + jj) * 3;
+      const k = (i - i0) * w + jj, s = (i * G.m + j0 + jj) * 3;
       for (let c = 0; c < 3; c++) { pos[k * 3 + c] = G.P[s + c]; nor[k * 3 + c] = G.N[s + c]; }
       uv(i, j0 + jj, G.P[s], t2); tex[k * 2] = t2[0]; tex[k * 2 + 1] = t2[1];
       col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = grey(i, j0 + jj);
-      if (i < G.rows - 1 && jj < w - 1) { const a = k, b = k + w, c = k + w + 1, d = k + 1; idx.push(a, b, d, b, c, d); }
+      if (i < i1 && jj < w - 1) { const a = k, b = k + w, c = k + w + 1, d = k + 1; idx.push(a, b, d, b, c, d); }
     }
   }
   const g = new THREE.BufferGeometry();
@@ -230,13 +239,14 @@ function strip(G, j0, j1, uv, grey) {
 /**
  * One piece of steel: `prof` swept from xa to xb. shade[i] is the grey of profile point i on the skin. A side marked
  * `bright` is the bracelet's own edge: its round edge and side face are polished and domed, whatever the skin's
- * finish; the other sides face a hairline and are in shade. Returns { skin: [...], polished: [...] }.
+ * finish; the other sides face a hairline and are in shade. With `satinUnder` the part of the skin that faces the
+ * wrist is given apart, as `under` (a polished centre link is satin underneath). Returns { skin, under, polished }.
  */
-function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0 }) {
+function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0, satinUnder = false }) {
   const G = sweep(prof, xa, xb, { a, b, crown, nTop }), n = G.n, kinds = G.kinds;
   const len = [0];
   for (let i = 1; i <= n; i++) { const p = prof[i - 1], q = prof[i % n]; len.push(len[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
-  const jA0 = a.rings, jA1 = jA0 + a.n, jB0 = jA1 + nTop, jB1 = jB0 + b.n, last = jB1 + b.rings;
+  const jA0 = a.rings + 1, jA1 = jA0 + a.n, jB0 = jA1 + nTop + 2, jB1 = jB0 + b.n, last = jB1 + b.rings + 1;
   const sA = a.bright ? jA1 - 1 : jA0, sB = b.bright ? jB0 + 1 : jB1;   // where the skin's finish gives way to the side's
   const uv = (i, j, x, out) => { out[0] = (len[i] + uOff) / BRUSH_TILE; out[1] = x / BRUSH_TILE; };
   const grey = (i, j) => {
@@ -245,7 +255,19 @@ function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0 }) {
     if (q.fil) { const e = q.fil < 0 ? a : b, f = Math.sin(q.phi); return e.bright ? s + (1 - s) * f : s + (Math.min(s, HAIR_GREY) - s) * f * f; }
     return s;
   };
-  return { skin: [strip(G, sA, sB, uv, grey)], polished: [strip(G, 0, sA, uv, grey), strip(G, sB, last, uv, grey)], G };
+  const skin = [], under = [];
+  if (!satinUnder) skin.push(strip(G, sA, sB, uv, grey));
+  else {
+    const nor = normals2(prof), down = (i) => nor[i % n][1] < -0.7;
+    for (let i = 0; i < n;) {   // runs of rows that face the wrist, and runs that do not
+      let e = i;
+      while (e < n && down(e) === down(i) && down(e + 1) === down(i)) e++;
+      e = Math.min(n, Math.max(e, i + 1));
+      (down(i) && down(e) ? under : skin).push(strip(G, sA, sB, uv, grey, i, e));
+      i = e;
+    }
+  }
+  return { skin, under, polished: [strip(G, 0, sA, uv, grey), strip(G, sB, last, uv, grey)], G };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -322,9 +344,10 @@ function segmentGeometry(k, s0, prof, shade, last, rand) {
     const bright = sideBright(k === 0 ? 0.02 : DOME);
     const g = piece(prof, shade, (y) => at(y)[i].x0, (y) => at(y)[i].x1, {
       a: outer && side < 0 ? bright : SIDE_HAIR, b: outer && side > 0 ? bright : SIDE_HAIR,
-      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE,
+      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE, satinUnder: !outer,
     });
     out[ROW_FINISH[i]].push(...g.skin);
+    out.brushed.push(...g.under);
     out.polished.push(...g.polished);
     // screws: on the outer pairs nearest the clasp, through the pin further from it
     if (outer && k > last - 2 * SCREW_LINKS && k > 0) {
@@ -333,11 +356,18 @@ function segmentGeometry(k, s0, prof, shade, last, rand) {
       out.polished.push(s.steel); out.dark.push(...s.dark);
     }
   }
-  // the sheets in the two hairlines, and the bar in the gap over the middle of this segment
-  for (const side of [-1, 1]) out.dark.push(prism(plate, (y) => hair(y, side) - PLATE_T / 2, (y) => hair(y, side) + PLATE_T / 2));
+  // The sheets in the two hairlines, and the bar in the gap over the middle of this segment. A sheet has the outline
+  // of an outer link and goes with it, so from the side it is behind that link wherever the chain is turned; what
+  // shows through the gap between two outer links is the centre link's own side.
+  if (k % 2 === 0) for (const side of [-1, 1]) out.dark.push(prism(plate, (y) => hair(y, side) - PLATE_T / 2, (y) => hair(y, side) + PLATE_T / 2));
   const r = at(P / 2), bar = boxYZ(P / 2 - BAR_T / 2, P / 2 + BAR_T / 2, BAR_V0, BAR_V1);
   if (k % 2 === 0) out.dark.push(prism(bar, r[1].x0 - 0.2, r[1].x1 + 0.2));
-  else out.dark.push(prism(bar, r[0].x0 + 0.3, r[1].x0 + 0.2), prism(bar, r[1].x1 - 0.2, r[2].x1 - 0.3));
+  else {
+    out.dark.push(prism(bar, r[0].x0 + 0.3, r[1].x0 + 0.2), prism(bar, r[1].x1 - 0.2, r[2].x1 - 0.3));
+    // between the sheets of the outer links before and after, a patch in each hairline: it goes with the centre link
+    const patch = boxYZ(P / 2 - PATCH_U, P / 2 + PATCH_U, PATCH_V0, PATCH_V1);
+    for (const side of [-1, 1]) out.dark.push(prism(patch, (y) => hair(y, side) - PLATE_T / 2, (y) => hair(y, side) + PLATE_T / 2));
+  }
   return out;
 }
 
@@ -395,9 +425,10 @@ function endLink(E, rand) {
     const outer = r.outer;
     const g = piece(outer ? E.shoulder : E.tongue, outer ? E.shoulderShade : E.tongueShade, () => r.x0, () => r.x1, {
       a: i === 0 ? hairEdge : SIDE_HAIR, b: i === 2 ? hairEdge : SIDE_HAIR,
-      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE,
+      crown: outer ? CROWN_OUTER : CROWN_CENTRE, nTop: outer ? 5 : 8, uOff: rand() * BRUSH_TILE, satinUnder: !outer,
     });
     out[ROW_FINISH[i]].push(...g.skin);
+    out.brushed.push(...g.under);
     out.polished.push(...g.polished);
   });
   // Inside the round wall the case's own underside is at z 0, higher than the lugs' undersides beside it: keep the
@@ -406,15 +437,17 @@ function endLink(E, rand) {
     const p = g.attributes.position;
     for (let k = 0; k < p.count; k++) if (Math.hypot(p.getX(k), p.getY(k)) < WALL_R - 0.08 && p.getZ(k) < 0.12) p.setZ(k, 0.12);
   }
-  // dark: a sheet in each hairline for the tongue and the shoulder, a bar in the gap between each shoulder and the
+  // dark: a sheet in each hairline with the shoulder's outline and the patch that joins it to the first link's, a bar in the gap between each shoulder and the
   // first outer link, and a sheet between each shoulder and the lug's inner face
   const hair = (rows[1].x1 + rows[2].x0) / 2;
   const gap = [E.W(E.us + GAP / 2 - BAR_T / 2, BAR_V0), E.W(E.us + GAP / 2 + BAR_T / 2, BAR_V0), E.W(E.us + GAP / 2 + BAR_T / 2, BAR_V1), E.W(E.us + GAP / 2 - BAR_T / 2, BAR_V1)];
   const lugFace = [];
   for (let y = 16.4; y <= 23.01; y += 0.3) lugFace.push([y, lugUnder(y) + 0.35]);
   for (let y = 23.0; y >= 16.39; y -= 0.3) lugFace.push([y, lugTop(y) - 0.55]);
+  const um = E.us + GAP / 2, patch = [E.W(um - PATCH_U, PATCH_V0), E.W(um + PATCH_U, PATCH_V0), E.W(um + PATCH_U, PATCH_V1), E.W(um - PATCH_U, PATCH_V1)];
   for (const side of [-1, 1]) {
-    for (const prof of [E.tongue, E.shoulder]) out.dark.push(prism(insetPoly(prof, PLATE_IN), side * hair - PLATE_T / 2, side * hair + PLATE_T / 2));
+    out.dark.push(prism(insetPoly(E.shoulder, PLATE_IN), side * hair - PLATE_T / 2, side * hair + PLATE_T / 2));
+    out.dark.push(prism(patch, side * hair - PLATE_T / 2, side * hair + PLATE_T / 2));
     out.dark.push(prism(gap, Math.min(side * (hair - 0.2), side * (rows[2].x1 + 0.02)), Math.max(side * (hair - 0.2), side * (rows[2].x1 + 0.02))));
     out.dark.push(prism(lugFace, side * rows[2].x1 + (side > 0 ? 0.008 : -0.028), side * rows[2].x1 + (side > 0 ? 0.028 : -0.008)));
   }
