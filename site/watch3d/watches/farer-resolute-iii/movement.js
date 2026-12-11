@@ -1,12 +1,16 @@
-// La Joux-Perret G101 as it shows through the sapphire back, with Farer's rotor: the striped bridges inside their
-// dark groove, the frosted ring round them with its screws, the balance under its cock with the regulator and the
-// shock setting, the winding wheel in its opening, and over the lower half the rotor, a half disc on a ball
-// bearing with its ring of frosted patches and its copper print.
+// La Joux-Perret G101 as it shows through the sapphire back, with Farer's rotor: the striped plate inside its dark
+// groove, the frosted rim round it with its screws, the balance under its cock with the regulator and the shock
+// setting, the winding wheel in its opening, the barrel's teeth beside the plate, and the rotor, a half disc on a
+// ball bearing with its ring of frosted patches and its copper print.
 //
-// Where things are comes from Farer's straight-on picture of the back (research/watch3d/farer-resolute-iii.md
-// names it: back-BLUE-variant.png, 990 px = 39 mm). Every position below is in millimetres from the rotor's
-// bearing, x to the right and y up AS THE PICTURE SHOWS THE BACK, so a number can be checked against it. The
-// parts are built facing +Z in a group turned half a turn about Y, which makes them read that way from behind.
+// Where things are comes from two sources. The half with the balance, and the rotor itself, are from Farer's
+// straight-on picture of the back (research/watch3d/farer-resolute-iii.md names it: back-BLUE-variant.png, 990 px =
+// 39 mm). The half that picture's rotor hides is from The Naked Watchmaker's photographs of a G100 (this calibre
+// with a date) with its rotor off, fitted to the landmarks both show (the bearing, the winding wheel, three screws
+// and a pin): those positions are good to about half a millimetre. Every position below is in millimetres from the
+// rotor's bearing, x to the right and y up AS FARER'S PICTURE SHOWS THE BACK, so a number can be checked against
+// it. The parts are built facing +Z in a group turned half a turn about Y, which makes them read that way from
+// behind, and the movement is then turned by BACK_TURN to stand as the watch carries it.
 // Heights are not in any picture: all of them are estimates, kept between the two figures dims.js gives (the
 // bridges' face at D.movementZ, nothing nearer the glass than D.rotorZ).
 import * as THREE from '../../vendor/three.module.js';
@@ -16,10 +20,10 @@ import { makeFinishes, plate, crossings, jewel, screw, domed, hairspring, beat, 
 import { D } from './dims.js';
 import { COL } from './finish.js';
 
-// The picture shows the back with the crown on the RIGHT and the engraving upright, and the research takes that as
-// 12 o'clock at the top. This turns the whole movement about its axis (degrees, clockwise as seen from behind)
-// should that be read the other way: 180 puts it as a watch with its crown at 3 would carry it.
-const BACK_TURN = 0;
+// Farer's picture shows the back with the crown on the RIGHT and its lettering unmirrored: it was taken with
+// 6 o'clock at the top. This turns the movement about its axis (degrees) to stand true to the crown, so that in a
+// back view with 12 o'clock up the balance is in the lower half. The rotor does not turn with it: it hangs.
+const BACK_TURN = 180;
 
 // heights, toward the glass (the world's z is the negative of these)
 const Z_FACE = -D.movementZ;      // the striped bridges' flat face
@@ -30,6 +34,7 @@ const Z_PLATE = 0.05;             // the darker frosted plate under the bridges 
 const Z_RING = 0.16;              // the frosted ring outside the groove (estimate: it shows lower than the bridges)
 const ROTOR_Z0 = Z_TOP - 0.2, ROTOR_Z1 = Z_TOP - 0.08;   // the rotor's plate (estimate)
 const WEIGHT_Z0 = Z_FACE;         // the underside of the rotor's heavy rim, which swings over the frosted ring
+const Z_BARREL = -0.3;            // the barrel's lid, in the plate below the bridges (estimate)
 
 const EDGE = D.movementR - 0.01;  // the plate's edge, just inside the wall back.js builds
 
@@ -49,9 +54,28 @@ const SCREWS = [
   [[11.25, 0.89], 0.75, Z_RING + 0.02, 70.5],
   [[-10.85, 4.7], 0.55, Z_RING - 0.02, 75],
   [[4.88, 6.88], 0.51, Z_FACE + 0.14, -3],
+  // the three on the half Farer's picture hides: where, from the teardown photographs; how their slots lie, a guess
+  [polar(11.3, 127), 0.7, Z_RING + 0.02, 40],
+  [polar(11.3, 206.5), 0.7, Z_RING + 0.02, -20],
+  [polar(11.3, 254), 0.7, Z_RING + 0.02, 65],
 ];
-const BORES = [[[-8.31, 7.63], 0.85], [[11.25, 0.89], 0.87]];   // the counterbores two of them sit in
+// the counterbores five of them sit in
+const BORES = [[[-8.31, 7.63], 0.85], [[11.25, 0.89], 0.87], ...[127, 206.5, 254].map(c => [polar(11.3, c), 0.85])];
 const PINS = [[[6.1, 2.53], 0.2, Z_FACE + 0.02], [[10.37, 5.2], 0.3, Z_RING + 0.05], [[6.26, 9.65], 0.3, Z_RING + 0.05], [[-2.07, 11.66], 0.25, Z_PLATE + 0.06], [[-11.42, 2.77], 0.38, Z_RING + 0.05]];
+
+// ---- the half Farer's picture hides under the rotor, from the teardown photographs: all of it estimates, good to
+// about half a millimetre (angles are clock angles, from the top of Farer's picture round to the right)
+const BARREL = [1.5, -6.0], BARREL_R = 5.9;   // the mainspring barrel, under the plate; its arbor's jewel is the big one
+const CHORD = [145, 191];         // between these the plate's edge runs straight, and the barrel shows beyond it
+const LUGS = [143.5, 192.5];      // where the frosted rim stops either side of the barrel
+const BAYS = [104, 242];          // round bays let into the rim, each over a threaded hole in the plate below
+const RUBIES = [[[1.5, -6.0], 0.73], [[-5.15, -4.5], 0.48], [[-6.7, -2.95], 0.48], [[-6.9, -0.95], 0.53]];   // centre, radius
+const GOLDS = [[[3.5, -5.8], 0.6, 80], [[-3.5, -4.7], 0.48, 20], [[-5.2, -2.6], 0.74, 50]];   // gilt settings in round openings: centre, radius, how the slot lies
+const SINKS = [[6.95, -2.6], [3.1, -2.2], [3.8, -0.4], [-2.1, -7.8], [-2.65, -2.65]];   // countersunk holes, steel at the bottom
+const BUSHES = [[5.15, -4.6], [6.25, -0.35], [-1.6, -5.0]];   // steel bushes round a polished pin
+const STUDS = [[-3.2, -7.0], [-3.5, -2.1]];                   // bright pin ends
+const OBLONG = { at: [5.05, -1.8], deg: 149 };                // an oblong hole with a pin at its inner end
+const TRAIN = [[3.8, -7.8], 1.2];                            // a gilt wheel whose teeth show under the plate's straight edge
 
 // the rotor
 const ROTOR_R = 12.25;            // its rim
@@ -70,6 +94,7 @@ const GILT = 0xecbd62;            // the balance and the shock setting: a clear 
 const RIM_TONE = '#939497';       // the rotor's heavy rim on its painted map (estimate, from the picture's tones)
 const SLOT = 0.09;                // half a screw slot's width, as a share of the head's radius
 const AMPLITUDE = 2.3;            // the balance swings about 130 degrees either side of rest
+const SPIN = 18;                  // a push, radians a second, that takes the rotor once round before it settles
 const FROST_TILE = 6;             // mm covered by one tile of the frosting's grain
 
 const mesh = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; return m; };
@@ -255,12 +280,17 @@ function frostGrain(aniso, size = 256) {
 
 // ------------------------------------------------------------------------------------------ the outlines
 
-/** The striped bridges inside the groove, as one: bitten for the bush and the keyless works, open round the balance. */
+/**
+ * The striped plate inside the groove: bitten for the bush and the keyless works, open round the balance, and cut
+ * straight where it runs over the barrel.
+ */
 function bridgeOutline() {
   return tidy([
     ...arcC(BRIDGE_R, 61.3, 76.9),
     ...arcC(0.85, 1.8, -198.1, BUSH, 10),
-    ...arcC(BRIDGE_R, 86.8, 270.3),
+    ...arcC(BRIDGE_R, 86.8, CHORD[0]),
+    polar(BRIDGE_R - 0.35, CHORD[1] - 2), polar(BRIDGE_R - 0.3, CHORD[1] - 0.6),   // a small step back out to the circle
+    ...arcC(BRIDGE_R, CHORD[1], 270.3),
     [-9.25, 0.05], [-9.04, 0.14], [-8.95, 0.35], [-8.95, 1.43], [-9.04, 1.64], [-9.25, 1.73],
     ...arcC(BRIDGE_R, 280.27, 336.4),
     // round the balance's well, to the cut the balance cock lies along, and out along it
@@ -291,17 +321,37 @@ function wheelOpening() {
   return tidy(cutBy(cutBy(pts, [-0.586, 0.81], 3.738), [0, 1], 0.15));
 }
 
-/** The frosted ring outside the groove: open over the balance, with a pocket in its rim and one in its inner edge. */
-function ringOutline() {
+/** A round bay let into the rim from outside at clock angle c: its points, and half the angle it takes from the rim. */
+function bay(c, r = 1.05, at = 12.4) {
+  const o = polar(at, c), u = polar(1, c), t = polar(1, c + 90), pts = [];
+  for (let a = -160; a <= 160; a += 10) {
+    const p = [o[0] + r * (Math.sin(a * DEG) * t[0] - Math.cos(a * DEG) * u[0]), o[1] + r * (Math.sin(a * DEG) * t[1] - Math.cos(a * DEG) * u[1])];
+    if (Math.hypot(p[0], p[1]) < EDGE - 0.01) pts.push(p);
+  }
+  return { pts, half: Math.acos((EDGE * EDGE + at * at - r * r) / (2 * EDGE * at)) / DEG };
+}
+
+/** The frosted rim outside the groove, on the right: from the balance round to where the barrel shows. */
+function rimRight() {
+  const b = bay(BAYS[0]);
   return tidy([
-    ...arcC(EDGE, 30, 287.5),
+    ...arcC(EDGE, 30, BAYS[0] - b.half), ...b.pts, ...arcC(EDGE, BAYS[0] + b.half, LUGS[0]),
+    ...arcC(GROOVE_R, LUGS[0], 24),
+    [4.55, 9.55], [6.07, 10.67],
+  ]);
+}
+
+/** The frosted rim on the left: from the barrel round to the balance, with a pocket in its rim and one in its inner edge. */
+function rimLeft() {
+  const b = bay(BAYS[1]);
+  return tidy([
+    ...arcC(EDGE, LUGS[1], BAYS[1] - b.half), ...b.pts, ...arcC(EDGE, BAYS[1] + b.half, 287.5),
     ...eased([[-12.2, 3.85], [-11.6, 3.75], [-11.1, 3.65], [-10.6, 3.85], [-10.1, 4.3], [-9.98, 4.9], [-10.2, 5.5], [-10.75, 5.9], [-11.26, 6.06]]).slice(1, -1),
     ...arcC(EDGE, 298.3, 328.4),
     [-6.5, 10.55], [-5.1, 9.7],
     ...arcC(GROOVE_R, 333.2, 279.92),
     [-11.42, 1.73], [-11.63, 1.64], [-11.72, 1.43], [-11.72, 0.35], [-11.63, 0.14], [-11.42, 0.05],
-    ...arcC(GROOVE_R, 270.29, 24),
-    [4.55, 9.55], [6.07, 10.67],
+    ...arcC(GROOVE_R, 270.29, LUGS[1]),
   ]);
 }
 
@@ -362,6 +412,23 @@ function measure(group, frame) {
   return { triangles, reach, low, high };
 }
 
+/** The tallest thing under the rotor's plate and under its heavy rim (the bearing's middle apart), in `frame`. */
+function clearance(parts, frame) {
+  const v = new THREE.Vector3(), inv = new THREE.Matrix4().copy(frame.matrixWorld).invert();
+  let plateZ = -Infinity, rimZ = -Infinity;
+  for (const part of parts) part.traverse(o => {
+    if (!o.isMesh) return;
+    const p = o.geometry.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).applyMatrix4(inv);
+      const r = Math.hypot(v.x, v.y);
+      if (r < HUB_R) continue;
+      if (r < ROTOR_FLAT - 0.06) plateZ = Math.max(plateZ, v.z); else if (r < ROTOR_R + 0.05) rimZ = Math.max(rimZ, v.z);
+    }
+  });
+  return { plateZ, rimZ };
+}
+
 export async function buildMovement({ M, renderer, frozen, report }) {
   const warn = line => report.warnings.push(`movement: ${line}`);
   await Promise.all([NAME.weight, RIM.weight].map(w => document.fonts.load(`${w} 40px Jost`).catch(() => null)));
@@ -392,6 +459,9 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   const frostPlate = frosted(0x7c7e82, 0.6, 0.12);   // the lower plate, darker
   const frostFloor = frosted(0xa9abae, 0.5, 0.1);    // the floor of the balance's well, paler
   const frostPatch = frosted(0xf2f2f3, 0.6, 0.45);   // the patches on the rotor
+  const frostDrum = frosted(0x8e9094, 0.5, 0.08);    // the barrel's lid
+  // screw heads: satin, not mirror-bright, so a head shows the even pale grey the picture has
+  const screwSteel = new THREE.MeshPhysicalMaterial({ color: 0xdcdee2, metalness: 1, roughness: 0.3 });
   const steel = F.brushed({ angle: 20 * DEG, color: 0xe2e3e6, roughness: 0.22 });
   const giltDeep = new THREE.MeshPhysicalMaterial({ color: 0x9a7430, metalness: 1, roughness: 0.4 });   // the setting's sunk floor
   const steelGrain = F.grain({ color: 0xbfc1c5 });
@@ -401,6 +471,8 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   const copper = new THREE.MeshPhysicalMaterial({ color: COL.copper, metalness: 1, roughness: 0.32 });
   const ruby = F.ruby.clone();
   ruby.color.set(0xb01058); ruby.emissive.set(0x700838);   // the cap jewel shows pink in the picture
+  const rubyDeep = F.ruby.clone();
+  rubyDeep.color.set(0x8a2458); rubyDeep.emissive.set(0x2c0a1c);   // the plate's jewels: a duller purple-pink in the photographs
   // the rotor's map only colours it (the print, and the heavy rim's darker tone): the sunray runs on across both
   const print = painted(paintRotor, ROTOR_HALF, aniso);
   const sunray = F.sunburst({ rays: 1100, color: 0xe6e7e9, roughness: 0.3, map: print, tint: true });
@@ -410,10 +482,11 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   sunray.metalnessMap = sunrayRim.metalnessMap = ink;
 
   // what goes in each of the still meshes
-  const still = { stripes: [], frostRing: [], frostPlate: [], frostFloor: [], steel: [], polished: [], gold: [], giltDeep: [], copper: [], ruby: [], shadow: [], dark: [] };
-  const mats = { stripes, frostRing, frostPlate, frostFloor, steel, polished: F.polished, gold, giltDeep, copper, ruby, shadow: F.shadow, dark: M.dark };
+  const still = { stripes: [], frostRing: [], frostPlate: [], frostFloor: [], frostDrum: [], steel: [], grainy: [], wheel: [], screwHead: [], polished: [], gold: [], gilt: [], giltDeep: [], copper: [], ruby: [], rubyDeep: [], shadow: [], dark: [] };
+  const mats = { stripes, frostRing, frostPlate, frostFloor, frostDrum, steel, grainy: steelGrain, wheel: wheelGrain, screwHead: screwSteel, polished: F.polished, gold, gilt, giltDeep, copper, ruby, rubyDeep, shadow: F.shadow, dark: M.dark };
   const put = (part, top) => { still[top].push(part.top); still.polished.push(part.edge); return part; };
-  const fix = (at, r, z1, deg, z0 = z1 - 0.3) => { const s = screw(at, r, z0, z1, deg, { slot: SLOT }); still.polished.push(s.head); still.shadow.push(s.slot); };
+  // a screw: its slot's floor is grey in the picture, not black
+  const fix = (at, r, z1, deg, z0 = z1 - 0.3) => { const s = screw(at, r, z0, z1, deg, { slot: SLOT }); still.screwHead.push(s.head); still.frostPlate.push(s.slot); };
   const pin = (at, r, z1) => { const p = plate(hole(at, r, 22), { z0: z1 - 0.3, z1, bevel: 0.05 }); still.polished.push(domed(p.top, at, r, 0.3), p.edge); };
 
   // ---- the dark body, the lower plate and the floor of the well
@@ -422,7 +495,7 @@ export async function buildMovement({ M, renderer, frozen, report }) {
     body.rotateX(Math.PI / 2);
     body.translate(0, 0, (Z_FLOOR - 0.02 + Z_BODY) / 2);
     still.dark.push(body);
-    put(plate(ringPts(EDGE, 180), { holes: [hole(B, WELL_R - 0.04, 72)], z0: Z_FLOOR, z1: Z_PLATE, bevel: 0.04 }), 'frostPlate');
+    put(plate(ringPts(EDGE, 180), { holes: [hole(B, WELL_R - 0.04, 72), hole(BARREL, BARREL_R + 0.15, 96)], z0: Z_FLOOR, z1: Z_PLATE, bevel: 0.04 }), 'frostPlate');
     still.frostFloor.push(flatDisc(WELL_R + 0.1, 64, Z_FLOOR + 0.001, B));
     // a dark bush on the floor, inside the balance's rim
     const at = [-1.03, 4.4];
@@ -430,16 +503,74 @@ export async function buildMovement({ M, renderer, frozen, report }) {
     still.shadow.push(flatDisc(0.33, 20, Z_FLOOR + 0.04, at));
   }
 
-  // ---- the striped bridges and the balance cock
-  put(plate(bridgeOutline(), { holes: [wheelOpening(), hole(PINS[0][0], 0.3, 20)], z0: -0.15, z1: Z_FACE, bevel: 0.06, holeBevel: 0.03 }), 'stripes');
-  still.shadow.push(flatDisc(0.32, 20, Z_PLATE + 0.04, PINS[0][0]));
+  // ---- the barrel in the plate below: its lid and its teeth show beyond the striped plate's straight edge
+  {
+    const teeth = plate(shift(gearOutline(BARREL_R, 84, 0.3), BARREL), { holes: [hole(BARREL, BARREL_R - 0.6, 72)], z0: Z_FLOOR - 0.01, z1: Z_BARREL - 0.06, bevel: 0 });
+    const drum = plate(hole(BARREL, BARREL_R - 0.5, 96), { z0: Z_FLOOR - 0.01, z1: Z_BARREL, bevel: 0.04 });
+    const lid = plate(hole(BARREL, BARREL_R - 1.35, 96), { z0: Z_BARREL - 0.05, z1: Z_BARREL + 0.03, bevel: 0.03 });
+    still.wheel.push(teeth.top);
+    still.frostDrum.push(drum.top, lid.top);
+    still.polished.push(teeth.edge, drum.edge, lid.edge);
+    const train = plate(shift(gearOutline(TRAIN[1], 32, 0.2), TRAIN[0]), { z0: Z_BARREL, z1: Z_BARREL + 0.1, bevel: 0 });
+    still.gilt.push(train.top);
+    still.gold.push(train.edge);
+    // the threaded holes in the plate below, in the rim's bays
+    for (const c of BAYS) still.shadow.push(flatDisc(0.4, 20, Z_PLATE + 0.02, polar(11.85, c)));
+  }
+
+  // ---- the striped plate and the balance cock
+  {
+    const openings = [
+      ...RUBIES.map(([at, r]) => hole(at, r + 0.03, 28)), ...GOLDS.map(([at, r]) => hole(at, r, 28)), ...SINKS.map(at => hole(at, 0.34, 16)),
+      ...BUSHES.map(at => hole(at, 0.47, 20)), ...STUDS.map(at => hole(at, 0.3, 16)), block(OBLONG.at, 1.0, 0.56, OBLONG.deg, 0.27),
+    ];
+    put(plate(bridgeOutline(), { holes: [wheelOpening(), hole(PINS[0][0], 0.3, 20), ...openings], z0: -0.15, z1: Z_FACE, bevel: 0.06, holeBevel: 0.04 }), 'stripes');
+    still.shadow.push(flatDisc(0.32, 20, Z_PLATE + 0.04, PINS[0][0]));
+    // the wide dark bevel along the straight edge, as the groove is round the rest
+    const p0 = polar(BRIDGE_R, CHORD[0]), p1 = polar(BRIDGE_R - 0.35, CHORD[1] - 2), l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+    const out = [(p1[1] - p0[1]) / l, -(p1[0] - p0[0]) / l].map(v => v * Math.sign((p1[1] - p0[1]) * p0[0] - (p1[0] - p0[0]) * p0[1]));
+    const strip = plate([-0.03, 0.32].flatMap((d, k) => (k ? [p1, p0] : [p0, p1]).map(q => [q[0] + out[0] * d, q[1] + out[1] * d])), { z0: -0.15, z1: Z_FACE - 0.2, bevel: 0 });
+    still.shadow.push(strip.top, strip.edge);
+    // jewels pressed into the plate, the barrel arbor's the biggest, with the arbor's end in it
+    RUBIES.forEach(([at, r], k) => {
+      const j = jewel(at, r, Z_FACE - 0.03, { segs: 24 });
+      still.rubyDeep.push(j.stone);
+      still.polished.push(j.pivot);
+      if (!k) { const end = plate(hole(at, 0.33, 20), { z0: Z_FACE - 0.35, z1: Z_FACE - 0.07, bevel: 0.04 }); still.screwHead.push(domed(end.top, at, 0.33, 0.25)); still.polished.push(end.edge); }
+    });
+    // gilt settings sunk in round openings, each with its S-shaped slot
+    for (const [at, r, deg] of GOLDS) {
+      const z = Z_FACE - 0.12, c = Math.cos(deg * DEG), sn = Math.sin(deg * DEG), run = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 6 - 1, x = 0.55 * r * t, y = 0.26 * r * Math.sin(Math.PI * t); run.push([at[0] + x * c - y * sn, at[1] + x * sn + y * c]); }
+      still.gilt.push(flatDisc(r + 0.05, 28, z, at));
+      still.shadow.push(flat(ribbon(run, 0.13 * r, 3), z + 0.02));
+    }
+    // countersunk holes with steel at the bottom
+    for (const at of SINKS) {
+      const cone = plate(hole(at, 0.36, 16), { holes: [hole(at, 0.13, 12)], z0: Z_FACE - 0.3, z1: Z_FACE - 0.04, bevel: 0, holeBevel: 0.17 });
+      still.polished.push(cone.top, cone.edge);
+      still.screwHead.push(flatDisc(0.15, 12, Z_FACE - 0.24, at));
+    }
+    // steel bushes round a polished pin, bright pin ends, and the oblong hole with its pin
+    for (const at of BUSHES) {
+      const bush = plate(hole(at, 0.5, 20), { holes: [hole(at, 0.2, 12)], z0: Z_FACE - 0.3, z1: Z_FACE - 0.03, bevel: 0.04, holeBevel: 0.03 });
+      still.grainy.push(bush.top);
+      still.polished.push(bush.edge);
+      pin(at, 0.2, Z_FACE - 0.01);
+    }
+    for (const at of STUDS) { pin(at, 0.25, Z_FACE + 0.02); still.shadow.push(flatDisc(0.32, 16, Z_PLATE + 0.04, at)); }
+    still.shadow.push(flat(block(OBLONG.at, 1.1, 0.66, OBLONG.deg, 0.3), Z_PLATE + 0.04));
+    pin(add(OBLONG.at, [0.22 * Math.cos(OBLONG.deg * DEG), 0.22 * Math.sin(OBLONG.deg * DEG)]), 0.2, Z_FACE - 0.05);
+  }
   put(plate(cockOutline(), { z0: -0.05, z1: Z_FACE, bevel: 0.06 }), 'stripes');
   // the cock's neck and the round boss the regulator turns on
   put(plate([...arcC(2.6, 62, 122, B, 5), ...arcC(1.6, 122, 62, B, 5)], { z0: 0.12, z1: Z_FACE - 0.02, bevel: 0.03 }), 'stripes');
   put(plate(hole(B, 2.0, 56), { z0: 0.12, z1: Z_FACE - 0.03, bevel: 0.04 }), 'frostPlate');
 
   // ---- the frosted ring and what stands on it
-  put(plate(ringOutline(), { holes: BORES.map(([at, r]) => hole(at, r, 32)), z0: -0.2, z1: Z_RING, bevel: 0.05 }), 'frostRing');
+  for (const [outline, right] of [[rimRight(), true], [rimLeft(), false]]) {
+    put(plate(outline, { holes: BORES.filter(([at]) => (at[0] > 0) === right).map(([at, r]) => hole(at, r, 32)), z0: -0.2, z1: Z_RING, bevel: 0.05 }), 'frostRing');
+  }
   put(plate(hole([8.27, 6.30], 0.95, 36), { z0: -0.2, z1: Z_RING + 0.02, bevel: 0.04 }), 'frostRing');
   put(plate(hole(BUSH, 0.72, 32), { holes: [hole(BUSH, 0.5, 24)], z0: -0.2, z1: Z_RING + 0.02, bevel: 0.04 }), 'frostRing');
   put(plate(lobedPlate(), { z0: -0.1, z1: Z_RING + 0.08, bevel: 0.05 }), 'frostRing');
@@ -460,7 +591,8 @@ export async function buildMovement({ M, renderer, frozen, report }) {
 
   // ---- the dark under the gaps: the groove, the cut beside the cock, the pockets, the counterbores
   still.shadow.push(
-    sector(BRIDGE_R - 0.1, GROOVE_R + 0.1, 24.5, 332.6, Z_PLATE + 0.02),
+    sector(BRIDGE_R - 0.1, GROOVE_R + 0.1, 24.5, LUGS[0] + 0.2, Z_PLATE + 0.02),
+    sector(BRIDGE_R - 0.1, GROOVE_R + 0.1, LUGS[1] - 0.2, 332.6, Z_PLATE + 0.02),
     flat(ribbon([[3.62, 4.3], [4.16, 4.48], [5.98, 4.75], [8.5, 4.7], [9.2, 4.66]], 0.3), Z_PLATE + 0.025),
     flatDisc(0.9, 28, Z_PLATE + 0.03, BUSH),
     flat(roundPoly([[-11.74, 0.03], [-8.93, 0.03], [-8.93, 1.75], [-11.74, 1.75]], 0.3, 4), Z_PLATE + 0.035),
@@ -509,6 +641,24 @@ export async function buildMovement({ M, renderer, frozen, report }) {
     still.polished.push(j.pivot);
   }
 
+  // ---- the middle of the rotor's bearing, which its three screws hold to the plate (the plate's three holes are in
+  // the teardown photographs, where Farer's picture has the screws): it stays while the rotor turns round it
+  {
+    const inner = plate(ringPts(2.78, 64), { holes: [ringPts(CORE_R + 0.16, 64)], z0: ROTOR_Z0, z1: ROTOR_Z1 + 0.05, bevel: 0.03 });
+    const core = plate(ringPts(CORE_R, 64), {
+      holes: [0, 1, 2].map(k => hole(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD + 0.06, 24)), z0: ROTOR_Z0, z1: ROTOR_Z1 + 0.06, bevel: 0.05, holeBevel: 0.03,
+    });
+    still.grainy.push(inner.top, core.top);
+    still.polished.push(inner.edge, core.edge);
+    still.shadow.push(flatDisc(RACE_R, 64, ROTOR_Z0 + 0.06));
+    for (let k = 0; k < BALLS; k++) {
+      const at = polar(BALL_R, BALL_DEG + 360 * k / BALLS), ball = new THREE.SphereGeometry(0.075, 10, 8);
+      ball.translate(at[0], at[1], ROTOR_Z1 - 0.03);
+      still.polished.push(ball);
+    }
+    [0, 1, 2].forEach(k => fix(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD, Z_TOP, ROTOR_SLOTS[k], ROTOR_Z0));
+  }
+
   // ---- the still meshes
   const fixed = new THREE.Group();
   fixed.name = 'plates and bridges';
@@ -555,7 +705,7 @@ export async function buildMovement({ M, renderer, frozen, report }) {
       [ROTOR_FLAT - 0.06, WEIGHT_Z0], [ROTOR_R, WEIGHT_Z0], [ROTOR_R, ROTOR_Z1 - 0.18], [ROTOR_R - 0.06, ROTOR_Z1 - 0.14], [ROTOR_FLAT - 0.06, ROTOR_Z1 - 0.04],
     ], Math.PI, TAU, 120, k => k === 3);
     rotor.add(mesh(join([body.top, boss.top]), sunray, 'rotor'), mesh(rim.named, sunrayRim, 'rotor-rim'));
-    const polished = [body.edge, boss.edge, rim.rest], shadow = [], grainy = [];
+    const polished = [body.edge, boss.edge, rim.rest];
     // the frosted patches
     const patches = [];
     for (let k = 0; k < PATCHES; k++) {
@@ -563,25 +713,10 @@ export async function buildMovement({ M, renderer, frozen, report }) {
       patches.push(sector(PATCH_R0, PATCH_R1, c - PATCH_WIDE / 2, c + PATCH_WIDE / 2, ROTOR_Z1 + 0.02, [0, 0], 2.6));
     }
     rotor.add(mesh(join(patches), frostPatch, 'rotor-patches'));
-    // the bearing: two races with a toothed gap between them, the balls in their groove, and the turned middle
+    // the bearing's outer race, toothed inside, which turns with the rotor
     const outer = plate(ringPts(RACE_R + 0.02, 72), { holes: [gearOutline(2.94, 40, 0.16)], z0: ROTOR_Z0, z1: ROTOR_Z1 + 0.02, bevel: 0.03, holeBevel: 0 });
-    const inner = plate(ringPts(2.78, 64), { holes: [ringPts(CORE_R + 0.16, 64)], z0: ROTOR_Z0, z1: ROTOR_Z1 + 0.05, bevel: 0.03 });
-    const core = plate(ringPts(CORE_R, 64), {
-      holes: [0, 1, 2].map(k => hole(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD + 0.06, 24)), z0: ROTOR_Z0, z1: ROTOR_Z1 + 0.06, bevel: 0.05, holeBevel: 0.03,
-    });
-    grainy.push(outer.top, inner.top, core.top);
-    polished.push(outer.edge, inner.edge, core.edge);
-    shadow.push(flatDisc(RACE_R, 64, ROTOR_Z0 + 0.06));
-    for (let k = 0; k < BALLS; k++) {
-      const at = polar(BALL_R, BALL_DEG + 360 * k / BALLS), ball = new THREE.SphereGeometry(0.075, 10, 8);
-      ball.translate(at[0], at[1], ROTOR_Z1 - 0.03);
-      polished.push(ball);
-    }
-    [0, 1, 2].forEach(k => {
-      const s = screw(polar(ROTOR_SCREW_R, ROTOR_SCREW_DEG + 120 * k), ROTOR_SCREW_HEAD, ROTOR_Z0, Z_TOP, ROTOR_SLOTS[k], { slot: SLOT });
-      polished.push(s.head); shadow.push(s.slot);
-    });
-    rotor.add(mesh(join(grainy), steelGrain, 'rotor bearing'), mesh(join(polished), F.polished, 'rotor-polished'), mesh(join(shadow), F.shadow, 'rotor-recesses'));
+    polished.push(outer.edge);
+    rotor.add(mesh(outer.top, steelGrain, 'rotor bearing'), mesh(join(polished), F.polished, 'rotor-polished'));
   }
   turned.add(rotor);
 
@@ -591,13 +726,21 @@ export async function buildMovement({ M, renderer, frozen, report }) {
   // in the group's own frame the glass is toward -z: `low` is the face nearest it
   if (size.reach > D.movementR + 1e-4) warn(`reaches ${size.reach.toFixed(3)} mm from the axis, outside movementR ${D.movementR}`);
   if (size.low < D.rotorZ - 1e-4) warn(`comes down to z ${size.low.toFixed(3)}, lower than rotorZ ${D.rotorZ}`);
+  // the rotor goes all the way round: nothing it passes over may stand as high as its underside
+  const REST = BACK_TURN * DEG;   // where it hangs, in the movement's frame, when 12 o'clock is up
+  rotor.rotation.z = REST;
+  const gap = clearance([fixed, balance, spring, winder, pinion], turned);
+  if (gap.plateZ > ROTOR_Z0 - 0.02) warn(`something under the rotor stands ${gap.plateZ.toFixed(3)} high, and its plate passes at ${ROTOR_Z0.toFixed(3)}`);
+  if (gap.rimZ > WEIGHT_Z0 - 0.01) warn(`something under the rotor's rim stands ${gap.rimZ.toFixed(3)} high, and the rim passes at ${WEIGHT_Z0.toFixed(3)}`);
   report.movement = {
     triangles: Math.round(size.triangles), reach: +size.reach.toFixed(3), lowestZ: +size.low.toFixed(3), highestZ: +size.high.toFixed(3),
-    bridgeZ: -Z_FACE, rotorR: ROTOR_R, balance: B, backTurn: BACK_TURN,
+    bridgeZ: -Z_FACE, rotorR: ROTOR_R, balance: B, backTurn: BACK_TURN, underRotor: +gap.plateZ.toFixed(3), underRim: +gap.rimZ.toFixed(3), spin: SPIN,
   };
 
   // ---- the motion
-  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: 0, pull: 30, drag: 1.6 });
+  // At rest the heavy half hangs toward 6 o'clock in a back view with 12 up, the print reading upright as in Farer's
+  // picture: that is the pose when the time is frozen, and where the swing settles in that view.
+  const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 30, drag: 1.6 });
   const tick = (date, dt, camera) => {
     // the escapement keeps the clock's time; with the time frozen the balance stands as the picture has it
     const swing = frozen ? 0 : AMPLITUDE * beat(date, 4).swing;
@@ -606,10 +749,12 @@ export async function buildMovement({ M, renderer, frozen, report }) {
     // the rotor hangs toward whatever is down on the screen, and turns the winding wheel as it goes
     const a = hang.step(dt, camera, turned, frozen);
     rotor.rotation.z = a;
-    winder.rotation.z = -1.4 * a;
-    pinion.rotation.z = 4.5 * a;
+    winder.rotation.z = -1.4 * (a - REST);
+    pinion.rotation.z = 4.5 * (a - REST);
   };
+  /** Push the rotor (radians a second; about 15 to 22 takes it once round, 24 to 30 twice), to see what it covers. */
+  const spin = (v = SPIN) => { if (!frozen) hang.kick(v); };
 
   const moving = { balance, hairspring: spring, rotor, winder, pinion };
-  return { group, tick, moving };
+  return { group, tick, spin, moving };
 }
