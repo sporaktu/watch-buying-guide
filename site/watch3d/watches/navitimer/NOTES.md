@@ -200,3 +200,18 @@ Breitling's picture and the photographs:
 - **Still true:** the page has no straight-on view of the back, so on the page the small bridge lettering is
   always seen at a slant and partly under the rotor's arm, as on the watch.
 
+## Night view: the lume (2026-12-11)
+
+Tag in `index.js`: `M.lume.userData.lume = { color: '#a8f5b0', strength: 0.6 }`. The Navitimer B01 41
+(AB0139211B1P1) has Super-LumiNova on the hour and minute hands and a sparing amount at the hour markers; it glows
+green. Strength 0.6 because there is little of it, and it reads dimmer than the divers' lume beside it.
+
+- Glowing: `marker lume`, `hour hand lume`, `minute hand lume` (one material, `M.lume`, in `dial.js` and `hands.js`).
+- Not glowing: the chronograph hands, the slide rule, the sub-dials, the seconds hand. No source shows lume there.
+- Colour by eye from the dealers' dark photographs ("glowing green luminescent hour markers and hands"); Breitling
+  does not publish the grade.
+- Sources:
+  https://www.watchesofswitzerland.com/products/breitling-navitimer-ab0139211b1p1-17532562 ;
+  https://topperjewelers.com/products/breitling-ab0139211b1p1 ("Super-LumiNova luminescent indexes, hour and minute
+  hands") ; https://www.beyondthedial.com/post/hands-on-review-breitling-navitimer-b01/ ("sparing amount of
+  Super-LumiNova") ; https://skeies.com/products/breitling-navitimer-b01-chronograph-41mm-cream-dial

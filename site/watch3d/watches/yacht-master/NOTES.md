@@ -161,3 +161,12 @@ cover's tongue under the catch.
 
 This branch's face and the Portugieser's make forty-five faces in `site/dials.js`; the comments at the top of that file and at the head of `D`,
 and the table in `README.md`, still say forty-three. I left them, as they are outside this job's files.
+
+## Night view: the lume (2026-12-11)
+
+Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. Rolex's Chromalight glows blue.
+
+- Glowing: `marker lume`, `hour hand lume`, `minute hand lume`, `seconds hand lume` (the disc).
+- The seconds disc's lume is not confirmed by a source; the model already had it as lume, and it is kept.
+- Sources: https://www.bobswatches.com/pre-owned-rolex-yacht-master-40-slate-chromalight-dial-ref-126622.html ;
+  https://majestixcollection.com/blog/watch-review/rolex-yacht-master-40-126622-review/
