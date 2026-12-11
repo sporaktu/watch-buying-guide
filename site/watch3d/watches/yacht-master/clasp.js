@@ -58,7 +58,7 @@ export const CLASP = {
   bladeB: { y0: -4.6, y1: 12.2, o0: -1.2, o1: -0.65, w: 7.4 },
   easylink: { y0: -8.9, y1: -4.6, o0: -1.22, o1: -0.72, w: 6 },   // 4.3 between its hinges: the 5 mm link
   rodR: 0.4,
-  pinProud: 0.1,       // a rod's end stands this far out of the bracelet's edge, under its cap or its screw head
+  pinProud: 0.08,      // a rod's end stands this far out of the bracelet's edge, under its cap or its screw head
   // The end of a link as the knuckles are drawn, and as the last links are taken to be when the clearance is checked:
   // the outside falls to the pin line as a superellipse of this power, half a link long.
   // a link's end as bracelet.js draws it (its linkProfile is not exported): the relief a joint may turn, the round
@@ -409,7 +409,6 @@ export function buildClasp({ M, renderer, frozen, report }) {
     // 0.02 thick: inside the bracelet's own 0.03 dark sheet in the same hairline, so no two faces share a plane
     for (const x of [centre.x0 - BAND.rowGap / 2, centre.x1 + BAND.rowGap / 2]) dark.push(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 24).rotateZ(Q).translate(x, s * PIN, 0));
   }
-  add('clasp washers', M.dark, dark, true);
   // steel in shadow, not black: from the side their ends are in sight
   add('clasp bars under the wedges', M.brushedAO, [-1, 1].flatMap(s => [rows[0], rows[2]].map(r =>
     slab(s * BAR.y0, s * BAR.y1, BAR.o0, BAR.o1, r.x1 - r.x0, { r: 0.06, edge: 0.05, center: (r.x0 + r.x1) / 2, flat: true }).map(g => paint(g, 0.32)))));
@@ -422,9 +421,12 @@ export function buildClasp({ M, renderer, frozen, report }) {
   const head = merge([
     bevelPlate(half, -0.1, 0.035, 0.03),
     bevelPlate(half.map(([x, y]) => [-x, -y]), -0.1, 0.035, 0.03),
-    bevelPlate(arc(0, 0, headR - 0.02, 0, Math.PI * 2, 24, true), -0.1, -0.02, 0),          // the floor of the slot
   ]).rotateZ(0.5).rotateY(-Q).translate(-face, -PIN, 0);   // -x here is the watch's 3 o'clock side
   add('clasp rod ends', M.polished, [head, rodCap(face, -PIN), rodCap(face, PIN), rodCap(-face, PIN)], true);
+  // the floor of the slot, dark as the bracelet's own
+  dark.push(new THREE.CylinderGeometry(headR - 0.02, headR - 0.02, 0.085, 24).rotateZ(Q).translate(-(face - 0.0575), -PIN, 0));
+
+  add('clasp washers and slot', M.dark, dark, true);
 
   // --- clearance from the bracelet's last links, in the side plane (y, o) about the y > 0 rod; the other end mirrors it.
   // Segment 8 (an outer pair) turns on pin 9 and segment 7 (a centre link) on pin 8, each at its own angle. ---
