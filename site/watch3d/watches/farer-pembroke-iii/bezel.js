@@ -20,6 +20,7 @@ const GIRDLE_RISE = 0.3;
 // brushed wall above it.
 const KNURL_H = 1.25;
 const SEAT_CROWN = 0.04; // NOT IN DIMS: the seat's crown, so that it is not one flat mirror
+const RIM_IN = 0.02;      // NOT IN DIMS: the glass's ground margin stops this far outside the dial opening
 const KNURL_Z1 = D.toothZ0 + KNURL_H, GIRDLE_Z = D.toothZ0 + GIRDLE_RISE;
 
 // The crystal's reflections. The kit's glass returns 0.2 of the studio at a glancing angle, which on a flat
@@ -184,8 +185,13 @@ function crystal(M) {
     [[R - 0.03, U + 0.05], [R - 0.03, T - c - 0.01]],
     [[R - 0.03, T - c - 0.01], [R - c - 0.01, T - 0.03]],
   ], { segs: 200 }), glassBody(0xc3cad0, 0.55, 0.3), 'crystal edge body', off);
-  shell.renderOrder = 20; chamfer.renderOrder = 21; under.renderOrder = 19; edge.renderOrder = 18;
-  g.add(edge, under, shell, chamfer);
+  // The margin of the glass over its seat. On the press pictures the whole band from the bezel's top to the dial
+  // opening is one pale, matt ring from every side: the ground margin of the sapphire on its gasket. Without it
+  // the polished seat below mirrors the dark room and reads as a black crescent round the dial when tipped.
+  const rim = part(lathe([[[R - 0.03, U + 0.03], [D.seatR0 + RIM_IN, U + 0.03]]], { segs: 200 }),
+    glassBody(0xc3cad0, 0.7, 0.25), 'crystal edge rim', off);
+  shell.renderOrder = 20; chamfer.renderOrder = 21; under.renderOrder = 19; edge.renderOrder = 18; rim.renderOrder = 17;
+  g.add(rim, edge, under, shell, chamfer);
   return g;
 }
 
@@ -198,7 +204,7 @@ export async function buildBezel({ M, F, renderer, frozen, report }) {
   const warn = msg => report.warnings.push(`bezel: ${msg}`);
   let triangles = 0, teeth = 0;
   const glassy = /crystal|glass|lens/;
-  const allowed = new Set(['crystal', 'crystal underside', 'crystal edge body', 'crystal edge chamfer', 'crystal seat', 'crystal gasket']);
+  const allowed = new Set(['crystal', 'crystal underside', 'crystal edge body', 'crystal edge chamfer', 'crystal edge rim', 'crystal seat', 'crystal gasket']);
   group.traverse(o => {
     if (!o.isMesh) return;
     const g = o.geometry, count = (g.index ? g.index.count : g.attributes.position.count) / 3;
