@@ -622,7 +622,9 @@
   document.addEventListener('DOMContentLoaded', () => { parsed = true; });
   const stageEl = document.getElementById('dialStage');
   const covered = () => paused || !!stageEl && (stageEl.classList.contains('full') || stageEl.classList.contains('loading'));
-  function settle() {
+  // Decided a moment later: watch3d.js changes the face (choose/arrive) just before it starts the 3D watch over it.
+  const settle = () => { const my = token; queueMicrotask(() => { if (my === token) decide(); }); };
+  function decide() {
     if (!window.WBMWatchIds && !parsed) return void document.addEventListener('DOMContentLoaded', () => settle(), { once: true });
     const id = !flatOnly && scene && window.WBMWatchIds && window.WBMWatchIds[scene.name];
     if (!id) return relight();
