@@ -214,7 +214,7 @@
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
       night: nightAsked,
-      onNight: () => { act(); if (on) mark(); },
+      onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(new Error('The WebGL context was lost.')),
