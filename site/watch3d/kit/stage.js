@@ -420,7 +420,7 @@ export async function mount(container, options = {}) {
       renderer.sortObjects = k.sortObjects; renderer.autoClear = k.autoClear; renderer.autoClearColor = k.autoClearColor;
       renderer.autoClearDepth = k.autoClearDepth; renderer.autoClearStencil = k.autoClearStencil;
       renderer.setClearColor(k.clearColor, k.clearAlpha);
-      const ratio = pixelRatioFor(width, height);   // the stage's own, for its size now (see resize)
+      const ratio = ratioFor(width, height);   // the stage's own, for its size now (see resize)
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setRenderTarget(null);
       scene.environment = k.environment; scene.background = k.background; scene.fog = k.fog;
@@ -864,13 +864,30 @@ export async function mount(container, options = {}) {
     }
 
     let width = 0, height = 0;
+    // A browser short of memory may give the canvas a smaller drawing buffer than its width and height ask for (Chromium
+    // does, under load, for a large one). three.js would still draw at the asked size, so the picture would land magnified
+    // in the corner. The pixel ratio is lowered until the buffer is whole, and kept lower for that size.
+    let capped = null;   // { w, h, ratio } the ratio the browser allowed at that size
+    function ratioFor(w, h) {
+      const ratio = pixelRatioFor(w, h);
+      return capped && capped.w === w && capped.h === h ? Math.min(ratio, capped.ratio) : ratio;
+    }
+    function fitBuffer() {
+      const gl = renderer.getContext();
+      const s = Math.min(gl.drawingBufferWidth / canvas.width, gl.drawingBufferHeight / canvas.height);
+      if (!(s < 1) || !(s > 0)) return;
+      const ratio = renderer.getPixelRatio() * s;
+      capped = { w: width, h: height, ratio };
+      renderer.setPixelRatio(ratio);   // sets the canvas size again, to what the buffer holds
+    }
     function resize() {
       const w = Math.round(container.clientWidth), h = Math.round(container.clientHeight);
-      const ratio = pixelRatioFor(w, h);
+      const ratio = ratioFor(w, h);
       if (!w || !h || (w === width && h === height && ratio === renderer.getPixelRatio())) return false;
       width = w; height = h;
       if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
+      fitBuffer();
       shadowFor(full.on);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
