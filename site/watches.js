@@ -10,4 +10,5 @@ window.WBMWatches = [
   { face: 'Turquoise chronograph', id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue' },
   { face: 'Silver Portugieser', id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph' },
   { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
+  { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III' },
 ];
