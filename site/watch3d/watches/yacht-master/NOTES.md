@@ -149,5 +149,5 @@ cover's tongue under the catch.
 
 ## For whoever tends the page
 
-The face added to `site/dials.js` makes forty-four; the comments at the top of that file and at the head of `D`,
+This branch's face and the Portugieser's make forty-five faces in `site/dials.js`; the comments at the top of that file and at the head of `D`,
 and the table in `README.md`, still say forty-three. I left them, as they are outside this job's files.
