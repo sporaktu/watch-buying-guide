@@ -258,7 +258,7 @@ function piece(prof, shade, xa, xb, { a, b, crown, nTop, uOff = 0, satinUnder = 
   const skin = [], under = [];
   if (!satinUnder) skin.push(strip(G, sA, sB, uv, grey));
   else {
-    const nor = normals2(prof), down = (i) => nor[i % n][1] < -0.7;
+    const nor = normals2(prof), down = (i) => nor[i % n][1] < -0.45;
     for (let i = 0; i < n;) {   // runs of rows that face the wrist, and runs that do not
       let e = i;
       while (e < n && down(e) === down(i) && down(e + 1) === down(i)) e++;
