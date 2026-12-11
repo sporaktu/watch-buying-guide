@@ -25,7 +25,7 @@ export const STRAP = {
   widthLug: 19.8,        // 20 stated; 0.1 of air each side between the lugs
   widthBuckle: 18,       // stated
   taperLength: 55,       // the width narrows over this length from each spring bar, then runs parallel
-  thickBar: 2.6,         // thickness where it wraps the spring bar (it must clear the case's flank)
+  thickBar: 3.6,         // thickness where it wraps the spring bar (it must clear the case's flank)
   thickLug: 3.3,         // a flat strap, only lightly filled: it swells to this by padRise and holds it to padFlat...
   thickEnd: 2.3,         // ...then thins to this by padEnd
   padRise: 5,
