@@ -33,8 +33,14 @@ const EDGE_OUTER = 0.34;    // radius of the polished edge between an outer link
 const EDGE_HAIR = 0.10;     // radius of an edge beside the hairline between two rows
 const DOME = 0.10;          // the polished side face stands this far out in its middle: a flat one mirrors one patch
 const HAIR_GREY = 0.3;      // shade of a face down in a hairline
-const BAR_T = 0.10, BAR_V0 = -0.45, BAR_V1 = 0.35;   // the dark bar in each gap between two links of a row
-const PLATE_IN = 0.28, PLATE_T = 0.03;               // the dark sheet in each hairline: a link's outline, drawn in
+// The dark fillers are thicker than the slots they shut, so their faces are inside the steel on both sides: the bar
+// in each gap between two links of a row (an end is never further than 0.041 behind the gap's own face between
+// BAR_V0 and BAR_V1, however the joint is turned, and its crown and round edge draw it back 0.2 more at the row's
+// edges), and the sheet in each hairline, a link's outline drawn in.
+const BAR_T = 0.64, BAR_V0 = -0.45, BAR_V1 = 0.35;
+const BAR_EDGE = 0.15;      // a bar stops this far inside the bracelet's polished side
+const PLATE_IN = 0.28, PLATE_T = B.rowGap + 0.04;
+const LUG_HAIR = [-0.012, 0.047];                    // the sheet between a shoulder and the lug beside it, from the shoulder's side
 const PATCH_U = 0.5, PATCH_V0 = -0.8, PATCH_V1 = 0.45;   // the patch that joins two such sheets: half length, depth
 const SCREW_R = 0.8, PIN_END_R = 0.55, SCREW_LINKS = 3;   // slotted heads on the last outer pairs before the clasp
 // The end link (estimates of this file):
@@ -363,7 +369,7 @@ function segmentGeometry(k, s0, prof, shade, last, rand) {
   const r = at(P / 2), bar = boxYZ(P / 2 - BAR_T / 2, P / 2 + BAR_T / 2, BAR_V0, BAR_V1);
   if (k % 2 === 0) out.dark.push(prism(bar, r[1].x0 - 0.2, r[1].x1 + 0.2));
   else {
-    out.dark.push(prism(bar, r[0].x0 + 0.3, r[1].x0 + 0.2), prism(bar, r[1].x1 - 0.2, r[2].x1 - 0.3));
+    out.dark.push(prism(bar, r[0].x0 + BAR_EDGE, r[1].x0 + 0.2), prism(bar, r[1].x1 - 0.2, r[2].x1 - BAR_EDGE));
     // between the sheets of the outer links before and after, a patch in each hairline: it goes with the centre link
     const patch = boxYZ(P / 2 - PATCH_U, P / 2 + PATCH_U, PATCH_V0, PATCH_V1);
     for (const side of [-1, 1]) out.dark.push(prism(patch, (y) => hair(y, side) - PLATE_T / 2, (y) => hair(y, side) + PLATE_T / 2));
@@ -449,7 +455,7 @@ function endLink(E, rand) {
     out.dark.push(prism(insetPoly(E.shoulder, PLATE_IN), side * hair - PLATE_T / 2, side * hair + PLATE_T / 2));
     out.dark.push(prism(patch, side * hair - PLATE_T / 2, side * hair + PLATE_T / 2));
     out.dark.push(prism(gap, Math.min(side * (hair - 0.2), side * (rows[2].x1 + 0.02)), Math.max(side * (hair - 0.2), side * (rows[2].x1 + 0.02))));
-    out.dark.push(prism(lugFace, side * rows[2].x1 + (side > 0 ? 0.008 : -0.028), side * rows[2].x1 + (side > 0 ? 0.028 : -0.008)));
+    out.dark.push(prism(lugFace, Math.min(side * (rows[2].x1 + LUG_HAIR[0]), side * (rows[2].x1 + LUG_HAIR[1])), Math.max(side * (rows[2].x1 + LUG_HAIR[0]), side * (rows[2].x1 + LUG_HAIR[1]))));
   }
   return out;
 }
