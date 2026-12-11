@@ -110,3 +110,64 @@ estimated; see the tables at the end.
 
 - The click count (120) and every size not in the first table.
 - Whether 11.6 is with or without the date lens.
+
+## Pictures and what I measured on them
+
+All eleven pictures are of a 126622 with the slate dial, from two dealer listings (SwissWatchExpo); none is the
+maker's own. Files sit under https://cdn.swisswatchexpo.com/productphotos/ .
+
+| Listing | Page |
+|---|---|
+| A (pre-owned) | https://www.swisswatchexpo.com/watches/rolex-yachtmaster-steel-platinum-rhodium-dial-mens-watch-126622-42178/ |
+| B (unworn) | https://www.swisswatchexpo.com/watches/rolex-yachtmaster-steel-platinum-rhodium-dial-mens-watch-126622-unworn-42177/ |
+
+| Picture | Listing | What it gave |
+|---|---|---|
+| front, square on, 2765 px | A | bezel rings, scale, dial layout, hands, lug outline, crown |
+| front, second watch | B | a check on the first |
+| three-quarter | A | the grip scallops, the bezel's section, polished lug tops |
+| crown side, oblique | B | crown and guards, bracelet links from the side |
+| bezel close-up | B | relief numerals, blasted ground, the two polished rims |
+| dial close-up | B | wording, applied markers, the hands' build |
+| bracelet, worn shape | A | rows and finishes |
+| clasp, closed | A | cover, polished centre strip, coronet catch, screw heads |
+| back | B | flange, flute ring, plateau |
+| lugs from above | A | polished lug tops (the streaks are scratches on a worn watch) |
+| bracelet laid flat by a ruler | A | pitch, link count, width at the clasp, clasp length |
+
+Scale: on the square-on front picture the grip crests are 40.0 mm across by the maker's figure, which gives
+54.3 pixels a millimetre. The centre was placed by eye; two automatic circle fits (outline arc, dial edge) were
+too noisy to use. Unwrapping the picture round that centre leaves the bezel strip bowing by 0.3 mm either way,
+so nothing below is better than about 0.3 mm, and small things (stroke widths) are good to about 0.1.
+
+Bezel, radii in mm: inner wall 15.3; polished inner lip 15.3 to 15.7; blasted ground 15.7 to 18.7; polished
+outer rim 18.7 to 19.1; scallops from 19.1 to the 20.0 crests. Numerals 2.6 to 2.86 tall, a pair about 6.7
+wide, stroke about 0.65. Long bars about 0.75 wide. Minute bars about 0.4 wide and 1.25 long. Triangle about 6
+wide at its base. Scallops: five counted in each 30 degrees on the unwrapped strip, so 60, one to a minute; a
+count by spectrum over a long arc came out between 54 and 59, so 60 is the likeliest figure, not a sure one.
+
+Dial: visible radius about 13.5; rehaut out to about 14.55. Minute marks from 12.7 to 13.35. Round plots
+centred 11.2 out, 2.55 across. Bars 4.1 by 1.6. Triangle 4.1 tall, 3.6 wide. Date lens about 7.0 by 5.8,
+centred 9.3 out. Wording, heights above (+) and below (−) the centre: coronet +6.45 (1.85 tall); ROLEX +4.75
+(6.9 wide, capitals 1.1); OYSTER PERPETUAL DATE +3.5 (10.2 wide, capitals 0.5); YACHT-MASTER, light blue,
+−4.75 (9.4 wide, capitals 0.8); SUPERLATIVE CHRONOMETER −5.8 (10.6 wide, capitals 0.47); OFFICIALLY CERTIFIED
+−6.7 (8.2 wide); SWISS, a small coronet, MADE at the foot inside the minute marks.
+
+Hands: hour hand 8.1 to its tip, its ring centred 5.0 out and 2.25 across. Minute hand 12.05, about 1.35 wide.
+Seconds hand 13.1 to its tip, its lume disc centred 7.2 out (1.3 of lume in a 1.6 ring), tail disc 4.7 out;
+the blue reads about #45aee0.
+
+Case: lug tips' outer edges 13.0 to 13.3 from the centre line, 16.0 where the lugs are 15 from the centre.
+Crown from 20.3 to about 24.1 out, 6.0 to 6.3 across in the picture (6.5 taken, as it is seen slightly
+turned). Guards reach about 22.1.
+
+Bracelet, from the flat picture and its ruler: a visible link is about 10.2 long, so 5.1 from pin to pin;
+about 12 links a side of the clasp; the centre row about 48 per cent of the width. Width one link before the
+clasp 17.4, give or take 0.6. Sellers commonly quote 16; the model uses 17.0. Clasp about 33.5 long: cover 25,
+catch 8.5.
+
+Back: the flute ring's radius came out between 0.77 and 0.85 of the flange's, so the back's ring sizes in
+dims.js are estimates.
+
+Not measurable on any picture: every height but the 11.6 total. The stack of heights is the sister GMT-Master
+II model's, lowered so the total comes to 11.6.
