@@ -10,16 +10,20 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
-  ivory: '#e6d6c1',        // the dial's flat face and the sloped ring
-  ivoryRing: '#e9dac6',    // the ring reads a touch lighter than the face
-  navy: '#002842',         // all print on the flat face, the hands' frames, the hubs
+  // The first six are set so that the model, in the kit's studio and under its crystal, reads as the maker's render
+  // does at the same places (the render gives ivory #dfcbb2, ink #002842, hand frames #070e16, panels #c6b29d): the
+  // render's own values, used as paint, came out about a tenth too light.
+  ivory: '#d1bea7',        // the dial's flat face
+  ivoryRing: '#e3d4c0',    // the sloped ring reads lighter than the face
+  navy: '#001a30',         // all print on the flat face
+  navyHand: '#06121f',     // the hands' frames and hubs: nearer black
   dateBlue: '#01508d',     // date numerals 1 to 27
   dateRed: '#bd0103',      // date numerals 28 to 31
   tipRed: '#ce0207',       // the date hand's A
-  tipBlue: '#1f6fc4',      // the seconds hand's painted tip
-  lumePanel: '#efe3cf',    // hour and minute hands' panels by day
-  lumeDisc: '#f3f1e8',     // the seconds hand's disc by day
-  bronze: '#a87a45',       // the crown's cap
+  tipBlue: '#1a5fae',      // the seconds hand's painted tip
+  lumePanel: '#cbbba6',    // hour and minute hands' panels by day: a little greyer than the dial
+  lumeDisc: '#e0d2bd',     // the seconds hand's disc by day: the dial's colour
+  bronze: '#b98b6b',       // the crown's cap: a pale, pinkish frosted bronze on the press pictures
   // glow colours, from the lume render
   glowDial: '#2fe39a',
   glowHands: '#b4ffd9',
@@ -61,7 +65,7 @@ export function makeFinish(M) {
     ringPaint: matte(COL.ivoryRing, 0.8),
     // Navy: print (matte, a little raised) and the hands' lacquer (smoother, it takes a soft highlight).
     navyPrint: matte(COL.navy, 0.6),
-    navyHand: new THREE.MeshPhysicalMaterial({ color: lin(COL.navy), roughness: 0.42, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
+    navyHand: new THREE.MeshPhysicalMaterial({ color: lin(COL.navyHand), roughness: 0.42, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.35 }),
     dateBlue: matte(COL.dateBlue, 0.6),
     dateRed: matte(COL.dateRed, 0.6),
     tipRed: matte(COL.tipRed, 0.55),

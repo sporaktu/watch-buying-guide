@@ -630,6 +630,12 @@ export async function buildDial({ M, F, renderer, report }) {
   const face = new THREE.Mesh(flatRing(0, FACE_R, D.dialZ, { segs: SEGS }), faceMat);
   face.name = 'dial face';
   face.receiveShadow = true;
+  // Night. The kit's halo is made for small lume parts: it draws the lume alone, blurs it and adds it over the frame.
+  // A whole face of lume would lay its halo over its own print (the ink read 85% as bright as the face, and the
+  // face went cyan). So the face glows by its own light only and keeps out of the halo's pass: there the kit dresses
+  // every mesh in a plain material that is not its own, and in that dress the face draws nothing.
+  face.onBeforeRender = (r, s, c, geometry, material) => { geometry.setDrawRange(0, material === faceMat ? Infinity : 0); };
+  face.onAfterRender = (r, s, c, geometry) => { geometry.setDrawRange(0, Infinity); };
 
   // the print: clear but for the ink, which carries no lume
   const printMat = F.navyPrint.clone();

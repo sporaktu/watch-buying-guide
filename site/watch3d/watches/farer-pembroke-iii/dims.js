@@ -18,6 +18,9 @@ export const D = {
   lugGap: 20,           // [M] between the lugs' inner faces, x = +-10
   lugTipY: 22.0,        // [M] 44.0 tip to tip
   lugRootY: 12.5,       // [R] the lug's outer edge leaves the case's circle here
+  lugTopY0: 13.0,       // [E] the lug's top is level with the shoulder as far as here: it comes out from under the bezel
+                        //     as a wedge on the press pictures (a top that falls from the root buries the chamfer)...
+  lugTopBend: 4.0,      // [E] ...then bends over this length into a straight fall to the tip
   lugTipTop: 1.3,       // [E] height of the lug's top at its tip (lugTop below)
   lugTipUnder: -1.2,    // [E] height of the lug's underside at its tip (lugUnder below)
   lugChamfer: 0.9,      // [R] the polished chamfer down the lug's outer top edge, widest at the case, 0.45 at the tip
@@ -39,7 +42,8 @@ export const D = {
   toothR: 19.45,        // [R] tooth tips
   toothValleyR: 19.1,   // [R]
   toothZ0: 6.85,        // [E] the knurled band, from here...
-  toothZ1: 9.15,        // [E] ...to here
+  toothZ1: 8.1,         // [E] ...to here: one row of teeth 1.25 tall, about 1.2 times their 1.02 pitch on the press
+                        //     pictures, with a plain brushed wall at toothValleyR above them up to bezelTopZ1
   bezelTopR1: 19.1,     // [R] the brushed top's outer edge, at bezelTopZ1...
   bezelTopZ1: 9.7,     // [E]
   bezelTopR0: 18.05,    // [R] ...and its inner edge, at bezelTop: the top falls gently outward
@@ -62,9 +66,9 @@ export const D = {
   ringZ1: 8.7,          // [E] its top: the ring rises 1.8 over 2.92, about 32 degrees (30 to 40 on the press pictures)
   trackR0: 13.32,       // [R] minute track: inner circle...
   trackR1: 13.95,       // [R] ...and outer circle, with a stroke across at every minute
-  blockR0: 12.85,       // [R] five-minute blocks, 0.55 wide, from here...
-  blockR1: 14.1,        // [R] ...to here
-  blockW: 0.55,
+  blockR0: 12.9,        // [R] five-minute blocks, 0.58 wide, from here...
+  blockR1: 14.01,       // [R] ...to the outer circle's outer edge
+  blockW: 0.58,
   numeralR: 10.8,       // [R] centres of the hour numerals (1 2 4 5 7 8 10 11), which stand upright
   numeralH: 3.1,        // [R]
   numeralStroke: 0.43,  // [R]
@@ -77,31 +81,33 @@ export const D = {
   dateZ: 7.1,           // the date hand: an ivory needle with the red A at its tip
   dateThick: 0.1,
   dateTipThick: 0.22,   // the red A stands thicker [R: it throws a shadow and shows its sides]
-  dateApexR: 11.9,      // [R] the A's point, towards the centre
-  dateFeetR: 14.0,      // [R] its feet, on the track's outer circle
-  dateTipW: 2.2,        // [R] across its feet
+  dateApexR: 12.1,      // [R] the A's point, towards the centre (12.26 on the render)
+  dateFeetR: 14.36,     // [R] its feet, past the track and just over the ring's foot (14.64 on the render; kept
+                        //     shorter so that the A's underside clears the sloped ring)
+  dateTipW: 2.5,        // [R] across its feet (2.56 on the render)
   dateHubR: 1.45,       // [R] the ivory washer at the bottom of the stack
   hourZ: 7.5,
-  hourLen: 8.9,         // [R]
-  hourW: 1.43,          // [R]
+  hourLen: 9.3,         // [R] its point touches the 0 of the 10
+  hourW: 1.43,          // [R] its mean: the blade widens from 1.24 at the shoulders to 1.69 below the point
   minuteZ: 7.85,
   minuteLen: 13.7,      // [R]
-  minuteW: 1.24,        // [R]
+  minuteW: 1.24,        // [R] at its root; 1.66 below the point
   handThick: 0.14,      // hour and minute hands
-  hubR: 0.975,          // [R] the navy hubs, 1.95 across
+  hubR: 0.975,          // [R] the seconds hand's navy hub, 1.95 across
+  handHubR: 1.22,       // [R] the hour and minute hands' hubs, a ring 2.44 across round it
   secondsZ: 8.2,
   secondsThick: 0.09,
   secondsLen: 13.65,    // [R]
-  secondsBlue: 1.7,     // [R] the tip's last stretch is painted bright blue
-  secondsTail: 3.3,     // [R] the counterweight, widening to 0.75 at its blunt end
+  secondsBlue: 1.85,    // [R] the tip's last stretch is painted bright blue
+  secondsTail: 3.73,    // [R] the counterweight, widening to 0.9 at its blunt end
   lolliR: 9.4,          // [R] centre of the seconds hand's ring
-  lolliOuter: 0.7,      // [R] 1.4 across
-  lolliInner: 0.45,     // [R] the lume disc, 0.9 across
+  lolliOuter: 0.81,     // [R] 1.62 across
+  lolliInner: 0.57,     // [R] the lume disc, 1.14 across
   capZ: 8.45,            // top of the pin at the centre: the highest point under the crystal
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 17.6,          // [E]
   backZ: -1.2,          // its lowest point: 11.7 below glassTop [M]; it stands 0.5 to 1 proud on the press pictures
-  backNotches: 8,       // [E] rectangular tool notches in its edge, counted on an oblique picture
+  backNotches: 6,       // [R] tool slots milled in its sloped rim, 60 degrees apart on both pictures of the back
   backDiscR: 10.2,      // [E] the frosted centre disc with the mountain, about 0.58 of the back's width
 };
 
@@ -115,10 +121,14 @@ export function flankR(z) {
   return D.caseR - (D.caseR - D.caseEdgeR) * u * u;
 }
 
-/** Top of a lug at |y|: level with a little under the shoulder at the case, falling in a curve to lugTipTop. [E] */
+/**
+ * Top of a lug at |y|: level with the shoulder to lugTopY0, then one rounded sweep (its slope growing evenly over
+ * lugTopBend, then steady) down to lugTipTop at the tip. [E, from the press pictures of the side]
+ */
 export function lugTop(y) {
-  const u = clamp01((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-  return (D.caseTop - 0.5) + (D.lugTipTop - (D.caseTop - 0.5)) * Math.pow(u, 1.35);
+  const slope = (D.caseTop - D.lugTipTop) / (D.lugTipY - D.lugTopY0 - D.lugTopBend / 2);
+  const d = Math.abs(y) - D.lugTopY0;
+  return D.caseTop - slope * (d <= 0 ? 0 : d < D.lugTopBend ? d * d / (2 * D.lugTopBend) : d - D.lugTopBend / 2);
 }
 
 /** Underside of a lug at |y|: level with the mid-case's underside to |y| 15, then down to lugTipUnder at the tip. [E] */
@@ -181,7 +191,8 @@ export function checkDims() {
   for (let i = 1; i < z.length; i++) need(z[i] - top[i - 1] >= 0.1 - 1e-9, `only ${(z[i] - top[i - 1]).toFixed(2)} mm of air under hand ${i}`);
   need(D.capZ >= D.secondsZ + D.secondsThick, 'the centre pin does not cover the seconds hand');
   need(D.glassUnder - D.capZ >= 0.3 - 1e-9, `only ${(D.glassUnder - D.capZ).toFixed(2)} mm between the hands and the crystal`);
-  need(D.minuteLen < D.blockR1 && D.secondsLen < D.dialR && D.dateFeetR < D.dialR, 'a hand reaches the sloped ring');
+  need(D.minuteLen < D.blockR1 && D.secondsLen < D.dialR, 'a hand reaches the sloped ring');
+  need(D.dateZ - ringZ(D.dateFeetR) >= 0.05, 'the date hand\'s A touches the sloped ring');
   need(D.hourLen < D.numeralR, 'the hour hand covers the numerals\' centres');
   need(D.crownZ + D.crownR < D.caseTop + 0.6 && D.crownZ - D.crownR > -0.6, 'the crown is much taller than the mid-case');
   need(D.crownX0 > flankR(D.crownZ), 'the crown\'s flutes start inside the flank');

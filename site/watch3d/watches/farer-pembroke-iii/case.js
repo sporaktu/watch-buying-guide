@@ -22,10 +22,6 @@ const UNDER_R = D.backR - 0.3;  // the underside is carried in to here, under th
 const ROOT_Y0 = 11.7;           // the lug's outer side leaves the case's circle here and is on dims' edge by ROOT_Y1:
 const ROOT_Y1 = 13.5;           // a fillet in the corner dims has at 12.5, at most 0.06 mm outside that corner
 const EDGE_SOFTEN = 0.6;        // dims' outer edge is a run of straight pieces; it is averaged over +-this
-const TOP_Y0 = 13.0;            // the lug's top is level with the shoulder as far as here (it comes out from under the
-                                // bezel as a wedge on the press pictures; dims' lugTop starts 0.5 lower and falls at once,
-                                // which buries the chamfer's first 1.5 mm in the barrel)...
-const TOP_BEND = 4.0;           // ...then bends over this length into a straight fall to dims' height at the tip
 const SINK = 0.1;               // the body is drawn this much small for a few degrees past each lug's root
 const TIP_R_OUT = 1.4;          // the tip's outer corner, in plan
 const TIP_R_IN = 0.4;           // and its inner corner
@@ -177,14 +173,9 @@ function body(M) {
 // Lugs. Everything below is the lug at 1 o'clock (x > 0, y > 0); the other three are its mirror images.
 
 /**
- * The lug's top at y: level with the shoulder to TOP_Y0, then one rounded sweep (its slope growing evenly over
- * TOP_BEND, then steady) down to dims' height at the tip.
+ * The lug's top at y: level with the shoulder at the case, then one rounded sweep down to the tip (dims.js lugTop).
  */
-const TOP_SLOPE = (D.caseTop - lugTop(D.lugTipY)) / (D.lugTipY - TOP_Y0 - TOP_BEND / 2);
-function topZ(y) {
-  const d = Math.abs(y) - TOP_Y0;
-  return D.caseTop - TOP_SLOPE * (d <= 0 ? 0 : d < TOP_BEND ? d * d / (2 * TOP_BEND) : d - TOP_BEND / 2);
-}
+const topZ = lugTop;   // dims.js carries the line now (D.lugTopY0, D.lugTopBend)
 
 /** The lug's underside. Inside the body's footprint it is lifted a hair, clear of the body's own underside. */
 const underZ = (x, y) => lugUnder(y) + 0.03 * (1 - smooth((y - 15) / 0.8)) * (1 - smooth((Math.hypot(x, y) - (BODY_UNDER_R - 0.25)) / 0.25));

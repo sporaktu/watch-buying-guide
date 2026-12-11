@@ -36,7 +36,7 @@ export const STRAP = {
   padFlat: 16,
   padEnd: 48,
   lenShort: 66,          // short piece, spring bar to the pivot bar's axis
-  lenLong: 115,          // long piece, spring bar to tip
+  lenLong: 107,          // long piece, spring bar to tip: its tip ends past the loop's widest point, out of the front view
   barR: D.barR,          // radius of a spring bar and of the buckle's pivot bar
   frameLen: 11.5,        // buckle: pivot bar's axis to the far bar's axis
   frameBarR: 1.0,        // half the thickness of the buckle's far bar
