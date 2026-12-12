@@ -343,6 +343,18 @@ section{margin-top:88px}
 .more p{margin:0;color:var(--muted);font-size:16px;max-width:60ch}
 .more button{font:500 15px/1 var(--font);border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--ground);padding:12px 16px;min-height:44px;cursor:pointer}
 .more button:hover{background:transparent;color:var(--ink)}
+/* Page controls under the picks and the brand list (pager.js): Show more, the page links, and where the reader is */
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:24px 0;margin-top:24px;border-top:2px solid var(--ink)}
+.pager[hidden]{display:none}
+.pg-more{font:500 15px/1 var(--font);border:1px solid var(--ink);border-radius:0;background:var(--ink);color:var(--ground);padding:12px 16px;min-height:44px;cursor:pointer}
+.pg-more:hover{background:transparent;color:var(--ink)}
+.pg-n{display:flex;flex-wrap:wrap}
+.pg-n a,.pg-gap{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 12px;box-sizing:border-box;font:500 15px/1 var(--font);font-variant-numeric:tabular-nums}
+.pg-n a{border:1px solid var(--ink);margin:0 -1px -1px 0;color:var(--ink);text-decoration:none}
+.pg-n a:hover{background:var(--paper)}
+.pg-n a[aria-current="page"]{background:var(--ink);color:var(--ground)}
+.pg-gap{color:var(--muted)}
+.pg-at{margin:0 0 0 auto;color:var(--muted);font-size:16px;font-variant-numeric:tabular-nums}
 
 /* Index */
 .controls{display:flex;flex-wrap:wrap;gap:0 24px;align-items:flex-start;justify-content:space-between}

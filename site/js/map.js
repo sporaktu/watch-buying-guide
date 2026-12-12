@@ -1,8 +1,9 @@
-// Brand map: every brand plotted by cost, desirability and value. Reads the brand data that app.js prepares.
-(function () {
-  'use strict';
-  let IX;
-  try { IX = BRAND_INDEX; } catch (e) { return; }                 // app.js is missing or stopped part-way, so there is nothing to draw
+// Brand map: every brand plotted by cost, desirability and value. Reads the brand data that brands.js prepares.
+import { BRAND_INDEX as IX } from './brands.js';
+import { PICKS } from './picks.js';
+
+// Drawn with the brand list, when that section first comes near the screen (main.js).
+export function init() {
   const $ = id => document.getElementById(id);
   const root = $('map'), plot = $('mapPlot'), legend = $('mapLegend'), viewEl = $('mapView'), toggle = $('mapToggle'),
     body = $('mapBody'), live = $('mapLive'), detail = $('mapDetail');
@@ -537,7 +538,6 @@
   const link = document.querySelector('.jump a[href="#map"]'), reveal = on => { root.hidden = !on; if (link) link.hidden = !on; };
   reveal(true);
   try { fill(); setHidden(hidden); } catch (e) { reveal(false); throw e; }
-  if (location.hash === '#map') root.scrollIntoView();
   document.addEventListener('wbm-index', () => filter(false));    // the list's filters changed
   // Lay out again when the width changes, and once the typeface has loaded (label widths depend on it).
   // The redraw waits for the next frame: it changes the chart's height, which must not happen inside the observer.
@@ -545,4 +545,4 @@
   const resized = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (!hidden && (!G || G.W !== plot.clientWidth)) draw(false); }); };
   if (window.ResizeObserver) new ResizeObserver(resized).observe(plot); else addEventListener('resize', resized);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { widths.clear(); if (!hidden) draw(false); });
-})();
+}

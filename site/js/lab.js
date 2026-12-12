@@ -1,8 +1,11 @@
 // Working models of the trickier functions: a slide rule, the two stopwatch scales, a flyback, a second time zone and
-// timing bezels. Hand-drawn SVG with no library. It reads nothing from app.js, so it works on its own; the cards only
+// timing bezels. Hand-drawn SVG with no library. It reads nothing from the brand list or the picks; the cards only
 // link to it, as #lab-<model> or #lab-<model>-<mode>.
-(function () {
-  'use strict';
+import { LAB } from './data/labs.js';
+import { step } from './sections.js';
+
+// Drawn when the section first comes near the screen (main.js), or when a link or the search needs it sooner.
+export function init() {
   const root = document.getElementById('lab'), tabsEl = document.getElementById('labTabs'),
     stage = document.getElementById('labStage'), side = document.getElementById('labSide');
   if (!root || !tabsEl || !stage || !side) return;
@@ -454,8 +457,9 @@
 
   /* ---------- Choosing a model ---------- */
 
-  const MODELS = [['sliderule', 'Slide rule', slideRule], ['tachymeter', 'Tachymeter', tachymeter], ['telemeter', 'Telemeter', telemeter],
-    ['stopwatch', 'Stopwatch and flyback', flyback], ['gmt', 'Second time zone', gmt], ['bezel', 'Timing bezels', bezel]];
+  // The tab names are in data/labs.js, where the floating bar's search reads them before this file has loaded.
+  const DRAW = { sliderule: slideRule, tachymeter, telemeter, stopwatch: flyback, gmt, bezel };
+  const MODELS = LAB.map(([id, name]) => [id, name, DRAW[id]]);
   const tabs = MODELS.map(([id, name]) => { const b = button(tabsEl, name, () => choose(id)); b.dataset.id = id; return b; });
   function choose(id, mode) {
     const m = MODELS.find(x => x[0] === id) || MODELS[0];
@@ -465,10 +469,14 @@
     demo = m[2](mode); kick();
   }
   // A link such as #lab-bezel-countdown opens that model in that mode and brings the section into view.
+  // Going back to such an address, or reloading part-way down the page, opens the model but leaves the scrolling to main.js,
+  // which returns the reader to where they were.
   function fromHash(focus) {
     const m = /^#lab-([a-z]+)(?:-([a-z]+))?$/.exec(location.hash);
     if (!m || !MODELS.some(x => x[0] === m[1])) return false;
-    choose(m[1], m[2]); root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
+    choose(m[1], m[2]);
+    const returning = step.back === location.hash || (!focus && history.state && history.state.y);
+    if (!returning) root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     if (focus) tabs.find(b => b.dataset.id === m[1]).focus({ preventScroll: true });   // so Tab carries on from the model, not from the card left behind
     return true;
   }
@@ -477,10 +485,11 @@
   // dials would be solid black shapes, so the section stays away until they arrive.
   if (getComputedStyle(stage).display !== 'grid') { root.hidden = true; return; }
   const nav = document.querySelector('.jump a[href="#lab"]'); if (nav) nav.hidden = false;
-  // Tell app.js the models are here, so it can put its "Try it" links on the cards. An older app.js just ignores this.
+  // main.js has already marked the page as having the models (has-lab), so the cards drew their "Try it" links; the event
+  // tells the floating bar the tabs are here.
   document.documentElement.classList.add('has-lab'); document.dispatchEvent(new Event('wbm-lab'));
   addEventListener('hashchange', () => fromHash(true));
   // Following the same link twice doesn't change the address, so it needs opening by hand.
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#lab-"]'); if (a && a.getAttribute('href') === location.hash) fromHash(true); });
   if (!fromHash()) choose('sliderule');
-})();
+}
