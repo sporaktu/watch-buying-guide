@@ -149,6 +149,8 @@ async function measure(o) {
       await page.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       await page.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
       const shotUrl = url + (url.includes('?') ? '&' : '?') + 'dial=1&time=10:08:30&date=2026-11-26&gl=0';
+      // Reduced motion stops the working models' demonstrations, so two pictures show the same frame.
+      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
       await page.goto(shotUrl);
       await quiet(1500);
       // Load every lazy picture first, so the pictures show the same thing whatever loads when.
@@ -158,11 +160,22 @@ async function measure(o) {
       }
       await quiet(1500);
       for (const [name, sel] of PLACES) {
-        const ok = await page.evaluate(`(() => { const el = ${sel ? `document.querySelector(${JSON.stringify(sel)})` : 'document.body'}; if (!el || el.hidden) return false; window.scrollTo(0, ${sel ? 'el.getBoundingClientRect().top + scrollY' : '0'}); return true; })()`);
+        // A section can start part-way through a pixel, by a different fraction on two versions of the page whose sections
+        // above differ in height, and the browser snaps the text and lines inside it to pixels from there. Move the section
+        // (relative positioning, so nothing else moves) to start on a whole device pixel, and scroll it to the top.
+        const ok = await page.evaluate(`(() => { const el = ${sel ? `document.querySelector(${JSON.stringify(sel)})` : 'document.body'}; if (!el || el.hidden) return false;
+          ${sel ? `const d = devicePixelRatio; el.style.top = ''; const y = el.getBoundingClientRect().top + scrollY, w = Math.ceil(y * d - 1e-3) / d;
+          if (w - y > 1e-3) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.style.top = (w - y) + 'px'; }
+          window.scrollTo(0, w);` : 'window.scrollTo(0, 0);'} return true; })()`);
         if (!ok) continue;
         await sleep(400); await quiet(800, 15000);
         // The masthead's watch is drawn differently on every machine; hide it (keeping its room) so the pictures compare the page.
         await page.evaluate(`(() => { let s = document.getElementById('pw-hide'); if (!s) { s = document.createElement('style'); s.id = 'pw-hide'; s.textContent = '.dial-wrap{visibility:hidden!important}'; document.head.appendChild(s); } return true; })()`);
+        // The scroll lands on a whole device pixel of its own, which on a phone's screen can leave the section a fraction
+        // off the top: move it the rest of the way, so it starts exactly where the window does.
+        if (sel) await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(sel)}), t = el.getBoundingClientRect().top; if (Math.abs(t) > 1e-3) { if (getComputedStyle(el).position === 'static') el.style.position = 'relative'; el.style.top = ((parseFloat(el.style.top) || 0) - t) + 'px'; } return t; })()`);
+        // Report where the section landed, so a picture that is off by a pixel says so.
+        if (sel) { const t = await page.evaluate(`document.querySelector(${JSON.stringify(sel)}).getBoundingClientRect().top`); if (Math.abs(t) > 0.01) console.log(`  ${name}: section starts ${t.toFixed(3)} px from the top`); }
         writeFileSync(path.join(o.shots, name + '.png'), await page.screenshot());
       }
     }

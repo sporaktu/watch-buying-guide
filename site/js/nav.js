@@ -2,22 +2,20 @@
 // all of which stay on screen. On a wide window it is a rail down the left edge, as tall as the window. On a narrow one
 // it is a bar along the bottom with a Sections button and a search field: search opens the rail as a full-screen sheet,
 // and Sections opens it as a sheet that slides up from the bottom.
-// It reads the page as app.js, map.js and lab.js drew it, and the data they loaded, and drives the brand list through
-// the list's own controls, so those files don't know it exists. The one thing it calls is BRAND_INDEX.reveal in app.js.
+// Its lists and its search come from the sections' data (picks.js, brands.js, data/labs.js), not from what is drawn, so
+// they hold every pick and brand while the lists show a page at a time. Going to something draws its section first
+// (sections.js), then shows the page it is on. The brand list's filters are driven through the list's own controls.
 // The matching itself is in find.js.
-(() => {
-  const $ = id => document.getElementById(id);
+import { FIND } from './find.js';
+import { $, still } from './util.js';
+import { LAB } from './data/labs.js';
+import { ORDER, ensure, drawn, labOn, load, mod } from './sections.js';
+
+export function start(){
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const wide = matchMedia('(min-width:1200px)');
   const SECTIONS = [['guide', 'How to buy'], ['picks', 'Picks'], ['lab', 'Try them out'], ['index', 'Every brand']];
   if (!$('index') || !$('rows')) return;
-  // What the bar uses from the other files comes from their top-level names. One that is missing, or that its file
-  // never got as far as setting because it stopped on an error, must not stop the bar: reading it is tried, and
-  // nothing is a fine answer.
-  const data = read => { try { return read(); } catch (e) { return undefined; } };
-  // A browser can hold an older copy of the page, without find.js, for a few minutes after an update. The bar then has no search box.
-  const can = !!data(() => FIND);
 
   const rail = el('nav', 'rail'); rail.id = 'rail';
   const shade = el('div', 'rail-shade'); shade.hidden = true;
@@ -29,12 +27,20 @@
   const fBox = el('div', 'rail-filters'); fBox.id = 'railFilters'; fBox.hidden = true;
   const count = el('p', 'rail-count');
   const field = (label, control) => { const l = el('label', 'rail-fld'); l.append(el('span', '', label), control); fBox.append(l); return control; };
-  const fromButtons = (box, key) => { const s = el('select'); box.querySelectorAll('button').forEach(b => { const o = el('option', '', b.firstChild.textContent); o.value = b.dataset[key]; s.append(o); }); return s; };
-  const copyOf = src => { const s = el('select'); [...src.options].forEach(o => { const c = el('option', '', o.textContent); c.value = o.value; s.append(c); }); return s; };
-  const showSel = field('Show', fromButtons($('show'), 'k'));
-  const tierSel = field('Price', fromButtons($('tabs'), 't'));
-  const landSel = field('Country', copyOf($('country')));
-  const sortSel = field('Sort by', copyOf($('sort')));
+  const showSel = field('Show', el('select'));
+  const tierSel = field('Price', el('select'));
+  const landSel = field('Country', el('select'));
+  const sortSel = field('Sort by', el('select'));
+  // The choices copy the list's own controls, which brands.js draws when the bar first needs them (want), or with the list.
+  const fromButtons = (s, box, key) => box.querySelectorAll('button').forEach(b => { const o = el('option', '', b.firstChild.textContent); o.value = b.dataset[key]; s.append(o); });
+  const copyOf = (s, src) => [...src.options].forEach(o => { const c = el('option', '', o.textContent); c.value = o.value; s.append(c); });
+  let filled = false, asked = false;
+  function fill(){
+    if (filled || !$('show').querySelector('button')) return;
+    filled = true;
+    fromButtons(showSel, $('show'), 'k'); fromButtons(tierSel, $('tabs'), 't'); copyOf(landSel, $('country')); copyOf(sortSel, $('sort'));
+  }
+  const want = () => { if (asked) return; asked = true; load('brands').then(m => m.controls()).catch(e => console.error(e)); };
   const num = ph => { const i = el('input'); i.type = 'number'; i.min = '0'; i.step = '50'; i.inputMode = 'numeric'; i.placeholder = ph; return i; };
   const lo = num('from'), hi = num('to'); lo.setAttribute('aria-label', 'Lowest price in dollars'); hi.setAttribute('aria-label', 'Highest price in dollars');
   const money = el('div', 'rail-fld rail-money'); money.setAttribute('role', 'group'); money.setAttribute('aria-label', 'Price range in dollars'); money.append(el('span', '', 'Budget $'), lo, hi); fBox.append(money);
@@ -42,10 +48,11 @@
   tools.append(fBtn, fBox, count);
 
   // After a change made from the bar, bring the list into view unless its top is already on screen.
-  const toList = () => { const r = $('rows').getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) $('rows').scrollIntoView({block: 'start'}); };
+  const toList = () => ensure('index').then(() => { const r = $('rows').getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) $('rows').scrollIntoView({block: 'start'}); });
   const send = (target, type, value) => { target.value = value; target.dispatchEvent(new Event(type, {bubbles: true})); toList(); };
-  showSel.addEventListener('change', () => { $('show').querySelector(`[data-k="${showSel.value}"]`).click(); toList(); });
-  tierSel.addEventListener('change', () => { $('tabs').querySelector(`[data-t="${tierSel.value}"]`).click(); toList(); });
+  const press = (box, key, value) => { const b = box.querySelector(`[data-${key}="${CSS.escape(value)}"]`); if (b) b.click(); toList(); };
+  showSel.addEventListener('change', () => press($('show'), 'k', showSel.value));
+  tierSel.addEventListener('change', () => press($('tabs'), 't', tierSel.value));
   landSel.addEventListener('change', () => send($('country'), 'change', landSel.value));
   sortSel.addEventListener('change', () => send($('sort'), 'change', sortSel.value));
   lo.addEventListener('input', () => send($('pmin'), 'input', lo.value));
@@ -54,10 +61,10 @@
   // In the Sections sheet the open filters take the room of the places list.
   fBtn.addEventListener('click', () => { fBox.hidden = !fBox.hidden; fBtn.setAttribute('aria-expanded', String(!fBox.hidden)); rail.classList.toggle('filtering', !fBox.hidden); if (fBox.hidden) showHere(); });
   const pressed = box => { const b = box.querySelector('[aria-pressed="true"]'); return b ? b.dataset.k || b.dataset.t : ''; };
-  // The filters copy the brand list's own controls. If app.js stopped before drawing those, there is nothing to filter and the block stays away.
+  // Until the brand list's controls are drawn there is nothing to filter, and the block stays away.
   let listed = false;
   function syncTools(){
-    listed = !!$('show').querySelector('button');
+    fill(); listed = filled;
     showSel.value = pressed($('show')); tierSel.value = pressed($('tabs'));
     landSel.value = $('country').value; sortSel.value = $('sort').value;
     if (document.activeElement !== lo) lo.value = $('pmin').value;
@@ -71,30 +78,43 @@
   // ---- The sections. Each has a heading link and a list of the places inside it. Only the section being read shows its
   // list, and that list scrolls inside the bar when it is longer than the room left.
   const secs = el('div', 'rail-secs');
-  let parts = [];   // {id, label, sec, node, head, list, items: [{a, target}]}
-  const go = (target, act) => e => {
+  // parts: {id, label, sec, node, head, list, items, live}. An item is a place: {a, node, target}. node() finds it on the
+  // page, where it may not be yet (a pick on another page of the list); act() puts it there first.
+  let parts = [];
+  // Going to a place in a section draws the sections above it first, so nothing arrives above it and moves it.
+  const draw = id => ORDER.includes(id) ? ensure(id) : Promise.resolve();
+  const go = (node, act) => async e => {
     e.preventDefault();
-    if (act) act();
+    if (act) await act();
     if (!wide.matches) close();
-    target.scrollIntoView({block: 'start', behavior: still() ? 'auto' : 'smooth'});
+    const t = node(); if (t) t.scrollIntoView({block: 'start', behavior: still() ? 'auto' : 'smooth'});
   };
-  const item = (list, label, target, cls, act) => { const a = el('a', cls || '', label); a.href = target.id ? '#' + target.id : '#'; a.addEventListener('click', go(target, act)); list.append(a); return {a, target}; };
+  const item = (list, label, node, cls, act) => { const a = el('a', cls || '', label), n = node(); a.href = n && n.id ? '#' + n.id : '#'; a.addEventListener('click', go(node, act)); list.append(a); return {a, node}; };
+  const tierHead = t => [...$('rows').querySelectorAll('.tiername')].find(n => n.textContent === t.name);
   function places(id, list){
     const out = [];
-    if (id === 'guide') document.querySelectorAll('#guide h3').forEach(h => out.push(item(list, h.textContent, h)));
-    if (id === 'picks') {
-      const cards = (grid) => grid.querySelectorAll('.card').forEach(c => { const im = c.querySelector('.photo img'), h = c.querySelector('h3'); out.push(item(list, im ? im.alt : h ? h.textContent : 'Pick', c)); });
-      cards($('pickGrid'));
-      const step = $('stepHead');
-      if (step && $('stepGrid').children.length) { out.push(item(list, 'Worth stretching for', step, 'sub')); cards($('stepGrid')); }
+    if (id === 'guide') document.querySelectorAll('#guide h3').forEach(h => out.push(item(list, h.textContent, () => h)));
+    const P = mod.picks;
+    if (id === 'picks' && P && drawn('picks')) {
+      // Every pick the filter keeps, on whichever page it is.
+      let stepped = false;
+      for (const p of P.list()) {
+        const show = () => draw('picks').then(() => P.show(p));
+        if (p.tier === 'step-up' && !stepped) { stepped = true; out.push(item(list, 'Worth stretching for', () => $('stepHead').hidden ? null : $('stepHead'), 'sub', show)); }
+        out.push(item(list, p.brand + ' ' + p.model, () => P.cardOf(p), '', show));
+      }
     }
-    if (id === 'lab') document.querySelectorAll('#labTabs button').forEach(b => out.push(item(list, b.textContent, $('lab'), '', () => b.click())));
-    if (id === 'index') {
-      out.push(item(list, 'Search and filters', document.querySelector('#index .controls'), 'sub'));
-      if ($('map') && !$('map').hidden) out.push(item(list, 'Brand map', $('map'), 'sub'));
-      for (const n of $('rows').children) {
-        if (n.classList.contains('tiername')) out.push(item(list, n.textContent, n, 'sub'));
-        else if (n.dataset.b) { const name = n.querySelector('.n'); out.push(item(list, (name.querySelector('a') || name.firstChild).textContent, n)); }
+    if (id === 'lab') LAB.forEach(([key, name]) => out.push(item(list, name, () => $('lab'), '', () => draw('lab').then(() => { const b = labTab(key); if (b) b.click(); }))));
+    const B = mod.brands && mod.brands.BRAND_INDEX;
+    if (id === 'index' && B && drawn('index')) {
+      out.push(item(list, 'Search and filters', () => document.querySelector('#index .controls'), 'sub'));
+      if ($('map') && !$('map').hidden) out.push(item(list, 'Brand map', () => $('map'), 'sub'));
+      // Every brand the filters keep, in the list's order, with the price tiers' names when the list shows them.
+      let at = null;
+      for (const x of B.order) {
+        const show = () => draw('index').then(() => B.page(x));
+        if (B.named && x.tier !== at) { const t = at = x.tier; out.push(item(list, t.name, () => tierHead(t), 'sub', show)); }
+        out.push(item(list, x.r[0], () => rowOf(x), '', show));
       }
     }
     return out;
@@ -105,9 +125,12 @@
     for (const [id, label] of SECTIONS) {
       const sec = $(id); if (!sec || sec.hidden) continue;
       const node = el('div', 'rs'), head = el('a', 'rs-h', label), list = el('div', 'rs-list');
-      head.href = '#' + id; head.addEventListener('click', go(sec));
+      head.href = '#' + id; head.addEventListener('click', go(() => sec, () => draw(id)));
       node.append(head, list); secs.append(node);
-      parts.push({id, label, sec, node, head, list, items: places(id, list)});
+      const items = places(id, list);
+      // The places on the page now, in page order, for the marker that follows the reader.
+      items.forEach(i => { i.target = i.node(); });
+      parts.push({id, label, sec, node, head, list, items, live: items.filter(i => i.target)});
     }
     current = null; here = null;
     if (was) mark();
@@ -128,9 +151,9 @@
       dockName.textContent = p.head.textContent;
     }
     // The places are in page order, so a halving search finds the last one above the line.
-    let a = 0, b = p.items.length - 1, hit = -1;
-    while (a <= b) { const m = (a + b) >> 1; if (p.items[m].target.getBoundingClientRect().top <= line) { hit = m; a = m + 1; } else b = m - 1; }
-    const it = hit < 0 ? null : p.items[hit];
+    let a = 0, b = p.live.length - 1, hit = -1;
+    while (a <= b) { const m = (a + b) >> 1; if (p.live[m].target.getBoundingClientRect().top <= line) { hit = m; a = m + 1; } else b = m - 1; }
+    const it = hit < 0 ? null : p.live[hit];
     if (it !== here) {
       if (here) here.a.classList.remove('here');
       here = it;
@@ -151,6 +174,7 @@
       // On a wide window the filters join the bar once the first screen has scrolled away, and stay while one of them is in use.
       // On a narrow one they are always in the Sections sheet.
       const past = scrollY > innerHeight * .85, was = tools.hidden;
+      if (wide.matches && past) want();
       if (!listed) tools.hidden = true;
       else if (!wide.matches) tools.hidden = false;
       else if (past || !tools.contains(document.activeElement)) tools.hidden = !past;
@@ -168,29 +192,30 @@
   const uniq = list => { const seen = new Set(); return list.filter(s => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())); };
   // keep: how many of the secondary pieces always show on the result. The rest show only when they matched.
   const add = (kind, name, sub, keep, to) => index.push({kind, name: FIND.prep(name), sub: sub ? FIND.prep(sub) : null, keep, to});
+  // The search needs the picks' and the brands' data, which load the first time the box is used (need).
+  let ready = null;
+  const need = () => ready || (ready = Promise.all([load('picks'), load('brands')]).then(() => { buildIndex(); search(); }, e => console.error(e)));
   function buildIndex(){
     index = [];
-    if (!can) return;
     for (const p of parts) {
       const h = p.sec.querySelector('h2'), long = h ? h.textContent.trim() : '';
-      add('sec', p.label, long.toLowerCase() === p.label.toLowerCase() ? '' : long, 1, () => land(p.sec, h));
+      add('sec', p.label, long.toLowerCase() === p.label.toLowerCase() ? '' : long, 1, () => draw(p.id).then(() => land(p.sec, h)));
     }
     document.querySelectorAll('#guide h3').forEach(h => add('guide', h.textContent, '', 0, () => land(h)));
     // A pick is found by its brand and name, and by its chips and the filters it belongs to.
-    const picks = data(() => PICKS) || [];
-    if (picks.length) {
-      const tag = {}; if ($('pfilter')) $('pfilter').querySelectorAll('button').forEach(b => { tag[b.dataset.k] = b.textContent; });
-      for (const p of picks) add('pick', p.brand + ' ' + p.model, uniq([...(p.chips || []), ...(p.tags || []).map(t => tag[t])]).join(SEP), 0, () => toPick(p));
+    const P = mod.picks;
+    if (P) {
+      const tag = Object.fromEntries(P.PF);
+      for (const p of P.PICKS) add('pick', p.brand + ' ' + p.model, uniq([...(p.chips || []), ...(p.tags || []).map(t => tag[t])]).join(SEP), 0, () => toPick(p));
     }
     // A working model is found by its tab, and by the names the cards use for what it shows ("GMT" for the second time zone).
-    const how = data(() => HOW);
-    if ($('lab') && !$('lab').hidden) document.querySelectorAll('#labTabs button').forEach(b => {
-      const id = b.dataset.id, name = b.textContent;
-      const also = !how || !id ? [] : Object.values(how).filter(h => h.demo && h.demo.split('-')[0] === id).map(h => h.n);
-      add('lab', name, uniq([name, ...also]).slice(1).join(SEP), 0, () => toLab(name));
+    const how = P && P.HOW;
+    if (labOn()) LAB.forEach(([id, name]) => {
+      const also = !how ? [] : Object.values(how).filter(h => h.demo && h.demo.split('-')[0] === id).map(h => h.n);
+      add('lab', name, uniq([name, ...also]).slice(1).join(SEP), 0, () => toLab(id));
     });
-    brandIndex = data(() => BRAND_INDEX) || null;
-    const brands = brandIndex && brandIndex.all || [];
+    brandIndex = mod.brands ? mod.brands.BRAND_INDEX : null;
+    const brands = brandIndex ? brandIndex.all : [];
     // A brand is found by its name, its country and its standout watch ("royal oak"), which its row shows.
     for (const x of brands) add('brand', x.r[0], [x.r[1], x.r[4]].filter(Boolean).join(SEP), x.r[1] ? 1 : 0, () => toBrand(x));
     for (const x of brands) (x.models || []).forEach((m, i) => add('model', m.name, x.r[0], 1, () => toModel(x, i)));
@@ -230,31 +255,35 @@
     target.scrollIntoView({block: block || 'start', behavior: still() ? 'auto' : 'smooth'});
     flash(shown);
   }
-  // A pick's card is only on the page while the picks filter keeps it, so a hidden one puts the filter back to All first.
-  function toPick(p){
-    const card = () => { const b = document.querySelector(`#picks .zoom[data-pick="${CSS.escape(p.key)}"]`); return b ? b.closest('.card') : [...document.querySelectorAll('#picks .card')].find(c => { const h = c.querySelector('h3'); return h && h.textContent === p.model; }); };
-    let c = card();
-    if (!c) { const all = document.querySelector('#pfilter [data-k="all"]'); if (all) all.click(); c = card(); }
+  // A pick's card is drawn only while the picks filter keeps it and its page is shown: show() in picks.js puts the
+  // filter back to All if it hides the pick, and shows the card's page.
+  async function toPick(p){
+    await draw('picks');
+    if (!mod.picks) return;     // the picks failed to load; draw() logged why
+    const c = mod.picks.show(p);
     if (c) land(c);
   }
-  function toLab(name){
-    const b = [...document.querySelectorAll('#labTabs button')].find(t => t.textContent === name);
+  const labTab = id => document.querySelector(`#labTabs button[data-id="${CSS.escape(id)}"]`);
+  async function toLab(id){
+    await draw('lab');
+    const b = labTab(id);
     if (!b) return;
     b.click(); land($('lab'), b);
   }
-  // reveal() in app.js clears the filters that hide a brand, scrolls to its row and focuses it. Its own mark starts at
-  // once and can be over before a long scroll ends, so the bar's mark takes its place. Returns the row.
+  // reveal() in brands.js clears the filters that hide a brand, shows its page, scrolls to its row and focuses it. Its
+  // own mark starts at once and can be over before a long scroll ends, so the bar's mark takes its place. Returns the row.
   const rowOf = x => document.querySelector(`#rows .row[data-b="${x.i}"]`);
-  function showBrand(x){
-    if (!brandIndex || !brandIndex.reveal) { const row = rowOf(x); if (row) land(row, null, 'center'); return row; }
-    brandIndex.reveal(x);
+  async function showBrand(x){
+    await draw('index');
+    if (!mod.brands) return null;   // the brand list failed to load; draw() logged why
+    mod.brands.BRAND_INDEX.reveal(x);
     const row = rowOf(x); if (row) row.classList.remove('found');
     return row;
   }
-  function toBrand(x){ const row = showBrand(x); if (row) flash(row); }
+  async function toBrand(x){ const row = await showBrand(x); if (row) flash(row); }
   // A model line is inside its brand's row, under Main models: show the row, open the list, and go to the line.
-  function toModel(x, i){
-    const row = showBrand(x), box = row && row.querySelector('details.models'), line = box && box.querySelectorAll('li')[i];
+  async function toModel(x, i){
+    const row = await showBrand(x), box = row && row.querySelector('details.models'), line = box && box.querySelectorAll('li')[i];
     if (!line) { if (row) flash(row); return; }
     box.open = true;
     land(line, null, 'center');
@@ -266,7 +295,7 @@
   rq.autocomplete = 'off'; rq.spellcheck = false; rq.setAttribute('autocapitalize', 'off'); rq.setAttribute('autocorrect', 'off'); rq.enterKeyHint = 'go';
   const key = el('span', 'rail-key', '/'); key.setAttribute('aria-hidden', 'true'); key.title = 'Press / to search';
   const cancel = el('button', 'rail-cancel', 'Cancel'); cancel.type = 'button';
-  find.append(rq, key, cancel); find.hidden = !can;
+  find.append(rq, key, cancel);
   const res = el('div', 'rail-res'); res.id = 'railRes'; res.hidden = true;
   const hint = el('p', 'rail-hint', 'Search the sections, the guide, the picks, the working models, every brand and their main models. Close is good enough: “blk bay” finds the Black Bay.');
   const said = el('p', 'vh'); said.setAttribute('role', 'status');
@@ -306,7 +335,7 @@
   // the best few of each kind and a way to see the rest.
   function search(){
     // Anything typed is a search, even if none of it is a letter or a number ("!!!" matches nothing, and says so).
-    const text = rq.value.trim(), on = can && text.length > 0, qs = on ? FIND.words(text) : [], was = rail.classList.contains('finding');
+    const text = rq.value.trim(), on = text.length > 0, qs = on ? FIND.words(text) : [], was = rail.classList.contains('finding');
     const same = rq.value === typed, top = res.scrollTop;
     if (!same) { typed = rq.value; full.clear(); active = -1; }
     rail.classList.toggle('finding', on); res.hidden = !on;
@@ -355,7 +384,8 @@
     if (r.top < box.top + head) res.scrollTop -= box.top + head - r.top;
     else if (r.bottom > box.bottom) res.scrollTop += r.bottom - box.bottom;
   }
-  rq.addEventListener('input', search);
+  rq.addEventListener('input', () => { need(); search(); });
+  rq.addEventListener('focus', need);
   rq.addEventListener('keydown', e => {
     if (e.isComposing) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -377,7 +407,7 @@
   // ---- The bottom bar and the two sheets, for narrow windows.
   const dockSecs = el('button', 'dock-secs'); dockSecs.type = 'button'; dockSecs.setAttribute('aria-controls', 'rail'); dockSecs.setAttribute('aria-haspopup', 'dialog');
   const dockName = el('b', '', 'Sections'); dockSecs.append(el('span', '', 'Sections'), dockName);
-  const dockFind = el('button', 'dock-find'); dockFind.type = 'button'; dockFind.setAttribute('aria-controls', 'rail'); dockFind.setAttribute('aria-haspopup', 'dialog'); dockFind.setAttribute('aria-label', 'Search the guide'); dockFind.hidden = !can;
+  const dockFind = el('button', 'dock-find'); dockFind.type = 'button'; dockFind.setAttribute('aria-controls', 'rail'); dockFind.setAttribute('aria-haspopup', 'dialog'); dockFind.setAttribute('aria-label', 'Search the guide');
   const dockField = el('span', 'dock-field'), dockQ = el('span', 'dock-q', 'Search the guide');
   const glass = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); glass.setAttribute('viewBox', '0 0 20 20'); glass.setAttribute('aria-hidden', 'true');
   for (const [tag, attrs] of [['circle', {cx: 8.5, cy: 8.5, r: 5.5}], ['path', {d: 'M13 13l5 5'}]]) { const s = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const a in attrs) s.setAttribute(a, attrs[a]); glass.append(s); }
@@ -405,7 +435,7 @@
     dockSecs.setAttribute('aria-expanded', String(m !== 'find')); dockFind.setAttribute('aria-expanded', String(m === 'find'));
     fit();
     if (m === 'find') { rq.focus(); rq.select(); }
-    else { showHere(); (current ? current.head : shut).focus(); }
+    else { want(); showHere(); (current ? current.head : shut).focus(); }
   }
   // Closing puts the keyboard back where it was, unless the reader chose somewhere to go.
   function close(back){
@@ -436,7 +466,7 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && rail.classList.contains('open')) { e.preventDefault(); close(); return; }
     // "/" goes to the search box from anywhere, unless the reader is typing in a field or has a window open over the page.
-    if (e.key !== '/' || !can || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
     if (e.target.closest && e.target.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (wide.matches) { rq.focus(); rq.select(); } else open('find');
@@ -448,14 +478,14 @@
   document.body.append(rail, shade, dock);
   layout(); syncTools(); build();
 
-  // Redraw the lists and the search index when the page behind them changes: the brand list, the picks, and the sections that arrive late.
+  // Redraw the lists and the search index when the page behind them changes: a section drawn, a filter or page changed
+  // in the picks or the brand list, the map arriving or giving up.
   let again = 0;
   const rebuild = () => { clearTimeout(again); again = setTimeout(() => { syncTools(); build(); }, 60); };
-  document.addEventListener('wbm-index', rebuild);
+  for (const ev of ['wbm-index', 'wbm-picks', 'wbm-section', 'wbm-lab']) document.addEventListener(ev, rebuild);
   const watch = new MutationObserver(rebuild);
-  for (const id of ['pickGrid', 'stepGrid', 'labTabs']) if ($(id)) watch.observe($(id), {childList: true});
   for (const id of ['lab', 'map']) if ($(id)) watch.observe($(id), {attributes: true, attributeFilter: ['hidden']});
   addEventListener('scroll', track, {passive: true});
   addEventListener('resize', track);
   addEventListener('load', rebuild);
-})();
+}

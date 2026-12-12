@@ -2,7 +2,7 @@
 // WHY is keyed by the brand's exact name in TIERS (app.js) and is shown on the brand's row and under the map.
 // PICK_WHY is keyed by the pick's key in PICKS (app.js) and is shown on the pick's card.
 // Facts were checked against makers' sites, the watch press and owner reviews in November 2026.
-const WHY = {
+export const WHY = {
 "Seagull":"Tianjin Sea-Gull is one of the world's biggest movement makers, and it sells watches under its own name too. Its best-known watch is the 1963 Chronograph, a reissue of a watch made for the Chinese air force, with a hand-wound column-wheel chronograph movement on show for a few hundred dollars. Buy from a known importer, as copies are common.",
 "Laco":"A Pforzheim maker best known for German pilot's watches; it was one of the original makers of the big wartime Flieger watches. It now makes pilot, navy and everyday watches at fair prices, including hand-wound models with decorated Unitas-based movements on show. Prices from US dealers are higher than Laco's own euro prices.",
 "Tutima":"A Glashütte maker with roots in the 1920s, known for military pilot's chronographs and, more recently, its own movements built the traditional Glashütte way. The Patria shows its in-house hand-wound Calibre 617 through the back. Dealer prices vary a lot, so shop around.",
@@ -122,7 +122,7 @@ const WHY = {
 "Breitling":"Breitling's Navitimer, designed in 1952, put a slide-rule bezel on a pilot's chronograph, and Sinn's 903 is built on the same design. Today's B01 movement is Breitling's own, with a 70-hour reserve and a five-year warranty. Its value rating is low because new prices are high for what you get: grey dealers sell a new Navitimer B01 41 for about a fifth less than list.",
 "Jack Mason":"A small Texas brand that assembles and regulates its watches in the USA and sells them direct with a five-year warranty. Its Strat-o-timer GMT has a true travel movement, whose local hour hand jumps on its own, plus a clasp you can adjust on the wrist, for about $1,100. Reviewers say the finishing is only fair and the clasp is long.",
 };
-const PICK_WHY = {
+export const PICK_WHY = {
 "seagull-1963-42":"The cheapest way to get a full column-wheel chronograph movement on show, in a 42mm case that suits a big wrist.",
 "stowa-marine-original-41":"At about 50mm lug to lug it fills a big wrist, and the decorated Unitas is a lot of movement for the money.",
 "laco-bremerhaven-42-5":"A 42.5mm case with real presence, a properly decorated movement and the best water resistance of the hand-wound picks.",
@@ -197,7 +197,7 @@ const PICK_WHY = {
 // model of it, the model's name ("demo"), which becomes a link to #lab-<demo>.
 // PICK_HOW lists the functions each pick has, keyed by the pick's key in PICKS: [key in HOW, a note about this watch].
 // Sub-dial positions, scales and bezels were read off the makers' photos and spec pages in November 2026.
-const HOW = {
+export const HOW = {
 "chrono":{"n":"Stopwatch (chronograph)",
   "how":"The top button starts and stops the long centre seconds hand, and the bottom button sends it back to zero once it has stopped. The small dials count the minutes, and on some watches the hours, that have gone by. The watch keeps telling the time throughout: its own seconds tick round one of the small dials, which is why the long hand sits still at 12 until you start it.",
   "eg":"Start it when the pasta goes in, the parking meter starts or a meeting begins, and read off how long it has been. Stop it for a pause and press the top button again to carry on from there. Don't press the buttons underwater.",
@@ -269,7 +269,7 @@ const HOW = {
   "how":"Two discs show the day of the week and the date, and both click over at about midnight. With the crown pulled out one step, turning it one way changes the date and the other way changes the day.",
   "eg":"After a month with fewer than 31 days, move the date on by hand. As with any date, don't change either one when the hands show between about 9pm and 3am: move the hands to 6 o'clock first."},
 };
-const PICK_HOW = {
+export const PICK_HOW = {
 "jack-mason-frontier-gmt-alpine":[["gmt", "The red hand is the 24-hour hand, and the date at 6 o'clock follows the main hour hand. The steel bezel turns both ways in 48 clicks and is numbered every two hours, so turn it two clicks for each hour of difference to follow a third time zone, anticlockwise for a place ahead of home; turn it back to 24 at the top to read home time."]],
 "mido-ocean-star-gmt-black":[["gmt", "The orange hand is the 24-hour hand. Its scale is the orange and black ring printed round the edge of the dial, not the bezel, so it can only follow one other zone. The date at 3 o'clock follows the main hour hand."], ["dive", "The bezel turns one way only and is ceramic."]],
 "christopher-ward-c63-sealander-gmt-white":[["gmtcaller", "The orange hand is the 24-hour hand, read against the fixed steel bezel, which is numbered every two hours. The date is at 6 o'clock."]],

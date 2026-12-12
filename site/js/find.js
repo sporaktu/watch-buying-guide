@@ -1,7 +1,7 @@
 // The matcher behind the floating bar's search (nav.js). It knows nothing about the page: it gets text ready for
 // matching, scores what was typed against an entry's name and its secondary text, and says which letters matched so
 // they can be marked. It forgives typos and shorthand: "navitmer", "blk bay" and "speedmastr" all find the watch.
-const FIND = (() => {
+export const FIND = (() => {
   // Case and accents are ignored. These letters don't split into a letter and an accent, so they are listed.
   const ODD = {'ø': 'o', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ł': 'l', 'đ': 'd'};
   const plain = c => { c = c.toLowerCase(); return c.length === 1 && c < '\u0080' ? c : ODD[c] || c.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };

@@ -1,5 +1,5 @@
 // Makes the photos the page serves from the originals in photos/: WebP copies at the widths the page shows them, and
-// site/photos.js, which tells the page what was made. The originals are JPEGs and are not served.
+// site/js/data/photos.js, which tells the page what was made. The originals are JPEGs and are not served.
 //
 //   node tools/photos.mjs [--force]
 //
@@ -8,15 +8,15 @@
 //
 // For each photos/<name>.jpg it writes site/img/<name>.webp at the original's own width, and site/img/<name>-<width>w.webp
 // at the smaller width below when the original is at least 1.3 times as wide (a copy barely smaller would save little).
-// Photos are never enlarged. The page falls back to <name>.webp alone when photos.js is missing.
+// Photos are never enlarged.
 //   b-*   a brand's photo in the list (shown 96 to 120 pixels wide, 330 to 490 on very wide screens): 300 and the original
 //   m-*   a main model line's photo (shown 200 to 240 pixels, 330 to 490 on very wide screens): 400 and the original
 //   other a pick's photo on its card (about 350 to 450 pixels): 480 and the original
 // For each photos/full/<name>.jpg, the larger copy the inspector loads, it writes site/img/full/<name>.webp at the same size.
 // A copy newer than its original is left alone unless --force is given; a copy whose original has gone is deleted.
 //
-// site/photos.js holds PHOTOS, each photo's widths, and FULL, the width of each larger copy. app.js and map.js read
-// both through photoAttrs() and openLens() in app.js. Quality is WebP 80 for the page's copies and 82 for the larger
+// site/js/data/photos.js holds PHOTOS, each photo's widths, and FULL, the width of each larger copy. The page reads
+// both through site/js/photo.js. Quality is WebP 80 for the page's copies and 82 for the larger
 // ones, which are looked at close up; both are sRGB with the metadata dropped.
 
 import { execFile } from 'node:child_process';
@@ -78,12 +78,12 @@ async function main() {
     }
   }
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
-  writeFileSync(path.join(repo, 'site', 'photos.js'),
+  writeFileSync(path.join(repo, 'site', 'js', 'data', 'photos.js'),
     '// Made by tools/photos.mjs from the originals in photos/; run it again after adding or changing a photo, rather than editing this.\n' +
     '// PHOTOS: each photo by name, and the widths of its WebP copies in img/, narrowest first: the last is the original\'s\n' +
     '// width, img/<name>.webp, and any before it are img/<name>-<width>w.webp.\n' +
     '// FULL: the photos that also have a larger copy for the inspector (img/full/<name>.webp), with its width.\n' +
-    `const PHOTOS = ${JSON.stringify(sorted(PHOTOS))};\nconst FULL = ${JSON.stringify(sorted(FULL))};\n`);
+    `export const PHOTOS = ${JSON.stringify(sorted(PHOTOS))};\nexport const FULL = ${JSON.stringify(sorted(FULL))};\n`);
 
   const bytes = (dir, re) => readdirSync(dir).filter((f) => re.test(f)).reduce((s, f) => s + statSync(path.join(dir, f)).size, 0);
   const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
