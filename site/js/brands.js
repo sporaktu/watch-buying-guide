@@ -1,16 +1,19 @@
 // The brand list ("Every brand"): its filters, its rows and their pages, and the data the brand map (map.js) and the
 // floating bar's search read. The data is worked out when this file loads; the list is drawn by init(), when the section
 // first comes near the screen (sections.js). The filters' controls can be drawn sooner, by controls(), for the bar.
-import { TIERS, LINKS } from './data/brands.js';
-import { RATINGS, MICRO } from './data/ratings.js';
-import { WHY } from './data/reasons.js';
-import { MODELS } from './data/models.js';
 import { PICKS } from './picks.js';
 import { $, esc, still } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
 import { setHash, hashOf } from './sections.js';
+import { data } from './data.js';
+
+// data/brands.json: the price tiers and their rows ([name, country, what it's known for, typical new price, standout
+// watch, note]), each brand's links and photo, its ratings, which brands are microbrands, and why each is worth a look;
+// data/models.json: each brand's main model lines.
+const [B, MODELS] = await Promise.all([data('brands'), data('models')]);
+const TIERS = B.tiers, LINKS = B.links, RATINGS = B.ratings, MICRO = new Set(B.micro), WHY = B.why;
 
 TIERS.forEach(t=>t.rows.forEach(r=>{const l=LINKS[r[0]]||{};r[6]=l.site||'';r[7]=l.model_url||'';r[8]=l.img||'';}));
 const pickBrands = new Set(PICKS.map(p => p.row));

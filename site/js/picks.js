@@ -1,12 +1,18 @@
 // The picks: the cards, their filter, and their pages. Drawn when the section first comes near the screen (sections.js).
-import { PICKS, FOOT, PF_NOTE } from './data/picks.js';
-import { HOW, PICK_HOW, PICK_WHY } from './data/reasons.js';
 import { $, esc } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
 import { setHash, hashOf } from './sections.js';
-export { PICKS, HOW };
+import { data } from './data.js';
+import { tagPick } from './tags.js';
+
+// data/picks.json: the picks, the note under the cards, the filter buttons over them ([id, label]) and the note each
+// filter shows, the brand-list row of a pick whose brand is named differently there, why each pick is there and how to
+// use it, and what each function those how-tos name does.
+const D = await data('picks');
+export const PICKS = D.picks, HOW = D.functions, PF = D.filters;
+const FOOT = D.foot, PF_NOTE = D.notes, PICK_ROW = D.rows, PICK_WHY = D.why, PICK_HOW = D.how;
 
 const days = h => h >= 110 ? 'About 5 days' : h >= 66 ? 'About 3 days' : h >= 46 ? 'About 2 days' : 'About a day and a half';
 const link = (l) => l.url ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)}</a>` : esc(l.name);
@@ -56,21 +62,11 @@ function card(p){
     ${cardBody(p)}
   </article>`;
 }
-// Case width in mm, from the case spec ("41 mm steel" is 41). 41mm and up is for larger wrists. A pick with a Chronograph chip is a chronograph, and one with a GMT chip shows a second time zone.
-PICKS.forEach(p => { p.mm = parseFloat((p.specs||{}).case) || 0; if (p.mm >= 41 && !(p.tags||[]).includes('big')) (p.tags = p.tags || []).push('big');
-  if ((p.chips||[]).some(c => /chronograph/i.test(c)) && !(p.tags||[]).includes('chrono')) (p.tags = p.tags || []).push('chrono');
-  if ((p.chips||[]).some(c => /\bGMT\b/.test(c)) && !(p.tags||[]).includes('travel')) (p.tags = p.tags || []).push('travel');
-  // Hand-wound, and a see-through case back, are read from the movement and crystal specs.
-  const sp = p.specs || {}, add = t => { if (!(p.tags = p.tags || []).includes(t)) p.tags.push(t); };
-  if (/^hand-wound/i.test(sp.movementNote || '')) add('manual');
-  if (/see-through|display back|front and back/i.test(sp.crystal || '')) add('caseback'); });
+PICKS.forEach(tagPick);
 
 // A pick's brandKey is the name of its row in the index. Two brands are spelled differently in the picks, so they are matched here.
-const PICK_ROW = {"NOMOS":"Nomos", "Grand Seiko":"Grand Seiko mechanical"};
 PICKS.forEach(p => { p.row = PICK_ROW[p.brandKey] || p.brandKey; });
 
-// The filter buttons over the cards.
-export const PF = [["all","All"],["big","41mm and up"],["manual","Hand-wound"],["caseback","See-through back"],["chrono","Chronograph"],["travel","Second time zone"],["tough","Extra tough"],["long","Runs 65+ hours"],["accurate","Chronometer"],["easy","Adjusts by hand"],["fold","Folding-clasp strap"],["light","Light dial"],["budget","Under $1,500"],["bronze","Bronze case"]];
 const SIZE = 12;          // cards to a page
 let pf = 'all', pages = {a: 1, b: 1}, on = false;
 try { pf = localStorage.getItem('wbm-pf') || 'all'; } catch(e) {}

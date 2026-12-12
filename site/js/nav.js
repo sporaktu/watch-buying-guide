@@ -10,6 +10,7 @@ import { FIND } from './find.js';
 import { $, still } from './util.js';
 import { LAB } from './data/labs.js';
 import { ORDER, ensure, drawn, labOn, load, mod } from './sections.js';
+import { data } from './data.js';
 
 export function start(){
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -40,7 +41,7 @@ export function start(){
     filled = true;
     fromButtons(showSel, $('show'), 'k'); fromButtons(tierSel, $('tabs'), 't'); copyOf(landSel, $('country')); copyOf(sortSel, $('sort'));
   }
-  const want = () => { if (asked) return; asked = true; load('brands').then(m => m.controls()).catch(e => console.error(e)); };
+  const want = () => { if (asked) return; asked = true; load('brands').then(m => m.controls()).catch(e => { asked = false; console.error(e); }); };
   const num = ph => { const i = el('input'); i.type = 'number'; i.min = '0'; i.step = '50'; i.inputMode = 'numeric'; i.placeholder = ph; return i; };
   const lo = num('from'), hi = num('to'); lo.setAttribute('aria-label', 'Lowest price in dollars'); hi.setAttribute('aria-label', 'Highest price in dollars');
   const money = el('div', 'rail-fld rail-money'); money.setAttribute('role', 'group'); money.setAttribute('aria-label', 'Price range in dollars'); money.append(el('span', '', 'Budget $'), lo, hi); fBox.append(money);
@@ -188,13 +189,14 @@ export function start(){
   const KINDS = [['sec', 'Sections', 'Section'], ['guide', 'Guide headings', 'Guide'], ['pick', 'Picks', 'Pick'], ['lab', 'Working models', 'Working model'], ['brand', 'Brands', 'Brand'], ['model', 'Model lines', 'Model line']];
   const FEW = 5;        // how many of a kind are listed before "Show all"
   const SEP = ' \u00b7 ';
-  let index = [], brandIndex = null;
+  let index = [], S = null;
   const uniq = list => { const seen = new Set(); return list.filter(s => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())); };
   // keep: how many of the secondary pieces always show on the result. The rest show only when they matched.
   const add = (kind, name, sub, keep, to) => index.push({kind, name: FIND.prep(name), sub: sub ? FIND.prep(sub) : null, keep, to});
-  // The search needs the picks' and the brands' data, which load the first time the box is used (need).
+  // The search reads data/search.json (made by tools/data.mjs from the picks' and the brands' data), fetched the first
+  // time the box is used (need). The picks and the brand list themselves load only when the reader goes to one.
   let ready = null;
-  const need = () => ready || (ready = Promise.all([load('picks'), load('brands')]).then(() => { buildIndex(); search(); }, e => console.error(e)));
+  const need = () => ready || (ready = data('search').then(s => { S = s; buildIndex(); search(); }, e => { ready = null; console.error(e); }));
   function buildIndex(){
     index = [];
     for (const p of parts) {
@@ -202,23 +204,15 @@ export function start(){
       add('sec', p.label, long.toLowerCase() === p.label.toLowerCase() ? '' : long, 1, () => draw(p.id).then(() => land(p.sec, h)));
     }
     document.querySelectorAll('#guide h3').forEach(h => add('guide', h.textContent, '', 0, () => land(h)));
+    if (!S) return;
     // A pick is found by its brand and name, and by its chips and the filters it belongs to.
-    const P = mod.picks;
-    if (P) {
-      const tag = Object.fromEntries(P.PF);
-      for (const p of P.PICKS) add('pick', p.brand + ' ' + p.model, uniq([...(p.chips || []), ...(p.tags || []).map(t => tag[t])]).join(SEP), 0, () => toPick(p));
-    }
+    for (const [name, sub, key] of S.picks) add('pick', name, sub, 0, () => toPick(key));
     // A working model is found by its tab, and by the names the cards use for what it shows ("GMT" for the second time zone).
-    const how = P && P.HOW;
-    if (labOn()) LAB.forEach(([id, name]) => {
-      const also = !how ? [] : Object.values(how).filter(h => h.demo && h.demo.split('-')[0] === id).map(h => h.n);
-      add('lab', name, uniq([name, ...also]).slice(1).join(SEP), 0, () => toLab(id));
-    });
-    brandIndex = mod.brands ? mod.brands.BRAND_INDEX : null;
-    const brands = brandIndex ? brandIndex.all : [];
-    // A brand is found by its name, its country and its standout watch ("royal oak"), which its row shows.
-    for (const x of brands) add('brand', x.r[0], [x.r[1], x.r[4]].filter(Boolean).join(SEP), x.r[1] ? 1 : 0, () => toBrand(x));
-    for (const x of brands) (x.models || []).forEach((m, i) => add('model', m.name, x.r[0], 1, () => toModel(x, i)));
+    if (labOn()) LAB.forEach(([id, name]) => add('lab', name, (S.lab[id] || []).join(SEP), 0, () => toLab(id)));
+    // A brand is found by its name, its country and its standout watch ("royal oak"), which its row shows; a model line
+    // by its name, with its brand beside it.
+    for (const [name, sub, keep] of S.brands) add('brand', name, sub, keep, () => toBrand(name));
+    for (const [name, b, i] of S.models) add('model', name, S.brands[b][0], 1, () => toModel(S.brands[b][0], i));
   }
 
   // Mark something for a moment. The mark starts once the page has stopped moving, so it isn't spent before the reader
@@ -257,10 +251,11 @@ export function start(){
   }
   // A pick's card is drawn only while the picks filter keeps it and its page is shown: show() in picks.js puts the
   // filter back to All if it hides the pick, and shows the card's page.
-  async function toPick(p){
+  async function toPick(key){
     await draw('picks');
     if (!mod.picks) return;     // the picks failed to load; draw() logged why
-    const c = mod.picks.show(p);
+    const p = mod.picks.PICKS.find(p => p.key === key);
+    const c = p && mod.picks.show(p);
     if (c) land(c);
   }
   const labTab = id => document.querySelector(`#labTabs button[data-id="${CSS.escape(id)}"]`);
@@ -273,17 +268,19 @@ export function start(){
   // reveal() in brands.js clears the filters that hide a brand, shows its page, scrolls to its row and focuses it. Its
   // own mark starts at once and can be over before a long scroll ends, so the bar's mark takes its place. Returns the row.
   const rowOf = x => document.querySelector(`#rows .row[data-b="${x.i}"]`);
-  async function showBrand(x){
+  async function showBrand(name){
     await draw('index');
     if (!mod.brands) return null;   // the brand list failed to load; draw() logged why
+    const x = mod.brands.BRAND_INDEX.all.find(x => x.r[0] === name);
+    if (!x) return null;
     mod.brands.BRAND_INDEX.reveal(x);
     const row = rowOf(x); if (row) row.classList.remove('found');
     return row;
   }
-  async function toBrand(x){ const row = await showBrand(x); if (row) flash(row); }
+  async function toBrand(name){ const row = await showBrand(name); if (row) flash(row); }
   // A model line is inside its brand's row, under Main models: show the row, open the list, and go to the line.
-  async function toModel(x, i){
-    const row = await showBrand(x), box = row && row.querySelector('details.models'), line = box && box.querySelectorAll('li')[i];
+  async function toModel(name, i){
+    const row = await showBrand(name), box = row && row.querySelector('details.models'), line = box && box.querySelectorAll('li')[i];
     if (!line) { if (row) flash(row); return; }
     box.open = true;
     land(line, null, 'center');
