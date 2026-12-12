@@ -1,7 +1,9 @@
-import { PHOTOS, FULL } from './data/photos.js';
 import { esc } from './util.js';
+import { data } from './data.js';
 
-// Photos are named, not given as files: PHOTOS (data/photos.js, made by tools/photos.mjs) lists each one's WebP copies in
+const { photos: PHOTOS, full: FULL } = await data('photos');
+
+// Photos are named, not given as files: PHOTOS (data/photos.json, made by tools/photos.mjs) lists each one's WebP copies in
 // img/ by width, so the browser fetches the smallest copy that is sharp at the size the photo is shown. The sizes below
 // follow style.css: a pick's card (a column of at least 350 pixels, or the screen's width on a phone), a brand's photo in
 // the list (--ph), a model line's (--mph), the brand map's 76 pixel box, and the two windows a photo opens.

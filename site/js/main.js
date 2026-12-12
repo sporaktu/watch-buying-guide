@@ -13,6 +13,17 @@ labOn();
 const mapLink = document.querySelector('.jump a[href="#map"]'); if (mapLink) mapLink.hidden = false;
 start();
 
+// The bell's code (and the index it reads for its dot) waits until the page has loaded, or the reader reaches the bell,
+// so none of it is on the way to the first paint. A press that comes first opens the notes once they're there.
+const bell = $('newsBtn');
+let news = null;
+const loadNews = () => news || (news = import('./news.js').then(n => n.start(), e => { news = null; console.error(e); }));
+if (document.readyState === 'complete') loadNews(); else addEventListener('load', loadNews, {once: true});
+if (bell) {
+  for (const ev of ['pointerenter', 'focus']) bell.addEventListener(ev, loadNews, {once: true});
+  bell.addEventListener('click', () => { if (!news) loadNews().then(open => open && open()); }, {once: true});
+}
+
 // ---- Draw a section when it comes within one and a half screens of view. ensure() draws the ones above it first.
 if ('IntersectionObserver' in window) {
   // A section stops being watched once drawn; one that failed to load is tried again when it next comes near.

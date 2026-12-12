@@ -1,5 +1,5 @@
 // Makes the photos the page serves from the originals in photos/: WebP copies at the widths the page shows them, and
-// site/js/data/photos.js, which tells the page what was made. The originals are JPEGs and are not served.
+// site/data/photos.json, which tells the page what was made. The originals are JPEGs and are not served.
 //
 //   node tools/photos.mjs [--force]
 //
@@ -15,14 +15,15 @@
 // For each photos/full/<name>.jpg, the larger copy the inspector loads, it writes site/img/full/<name>.webp at the same size.
 // A copy newer than its original is left alone unless --force is given; a copy whose original has gone is deleted.
 //
-// site/js/data/photos.js holds PHOTOS, each photo's widths, and FULL, the width of each larger copy. The page reads
-// both through site/js/photo.js. Quality is WebP 80 for the page's copies and 82 for the larger
+// site/data/photos.json holds "photos", each photo's widths, and "full", the width of each larger copy. The page reads
+// both through site/js/photo.js. Afterwards it runs tools/data.mjs, which checks every photo the data names exists. Quality is WebP 80 for the page's copies and 82 for the larger
 // ones, which are looked at close up; both are sRGB with the metadata dropped.
 
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { build } from './data.mjs';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
@@ -78,18 +79,17 @@ async function main() {
     }
   }
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
-  writeFileSync(path.join(repo, 'site', 'js', 'data', 'photos.js'),
-    '// Made by tools/photos.mjs from the originals in photos/; run it again after adding or changing a photo, rather than editing this.\n' +
-    '// PHOTOS: each photo by name, and the widths of its WebP copies in img/, narrowest first: the last is the original\'s\n' +
-    '// width, img/<name>.webp, and any before it are img/<name>-<width>w.webp.\n' +
-    '// FULL: the photos that also have a larger copy for the inspector (img/full/<name>.webp), with its width.\n' +
-    `export const PHOTOS = ${JSON.stringify(sorted(PHOTOS))};\nexport const FULL = ${JSON.stringify(sorted(FULL))};\n`);
+  // One photo to a line: "photos" lists each photo's WebP copies in img/ by width, narrowest first (the last is the
+  // original's width, img/<name>.webp; any before it are img/<name>-<width>w.webp); "full" the width of each larger copy.
+  const block = (o) => '{\n' + Object.entries(sorted(o)).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n }';
+  writeFileSync(path.join(repo, 'site', 'data', 'photos.json'), `{\n "photos": ${block(PHOTOS)},\n "full": ${block(FULL)}\n}\n`);
 
   const bytes = (dir, re) => readdirSync(dir).filter((f) => re.test(f)).reduce((s, f) => s + statSync(path.join(dir, f)).size, 0);
   const mb = (n) => (n / 1048576).toFixed(1) + ' MB';
   console.log(`${names.length} photos, ${fulls.length} larger copies; made ${made} files, deleted ${gone}`);
   console.log(`originals: ${mb(bytes(SRC, /\.jpg$/))} + ${mb(bytes(path.join(SRC, 'full'), /\.jpg$/))} larger`);
   console.log(`served:    ${mb(bytes(OUT, /\.webp$/))} + ${mb(bytes(path.join(OUT, 'full'), /\.webp$/))} larger`);
+  await build();
 }
 
 main().catch((e) => { console.error('FAILED: ' + (e.stderr || e.message || e)); process.exit(1); });

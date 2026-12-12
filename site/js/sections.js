@@ -10,6 +10,7 @@
 // address leaves out is as the page opens. Plain #picks, #lab-<model>, #index and #map work as they always have, and
 // any ?dial= or ?full= before the # is kept as it is.
 import { $ } from './util.js';
+import { data } from './data.js';
 
 export const ORDER = ['picks', 'lab', 'index'];
 
@@ -38,8 +39,12 @@ export function labOn(){
 export const mod = {};
 // Set by main.js while Back or Forward returns to a step whose place on the page it restores (see main.js).
 export const step = {back: null};
+// Each module's data is fetched first (data.js), so a failed fetch leaves nothing half loaded and is tried again; the
+// modules then read it at once.
+const NEEDS = {picks: ['picks', 'photos'], brands: ['picks', 'photos', 'brands', 'models']};
 const FILES = {picks: () => import('./picks.js'), brands: () => import('./brands.js')};
-export const load = name => FILES[name]().then(m => (mod[name] = m));
+const fetched = name => Promise.all(NEEDS[name].map(data));
+export const load = name => fetched(name).then(FILES[name]).then(m => (mod[name] = m));
 
 const LOAD = {
   picks: () => load('picks').then(m => m.init()),
