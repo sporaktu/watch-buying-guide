@@ -1,5 +1,15 @@
 [
  {
+  "id": 57,
+  "date": "2026-12-12",
+  "title": "Works offline, and installs as an app",
+  "notes": [
+   "After one visit the guide works without a connection: the picks, the working models, every brand, the search and the 3D watch are all kept, along with the photos you have already seen.",
+   "It can be installed from the browser's menu (Install, or Add to Home Screen on a phone) and then opens in its own window like an app.",
+   "Updates still arrive at once: whenever there is a connection the page itself always comes fresh, and a page left open during an update keeps working until you reload it."
+  ]
+ },
+ {
   "id": 55,
   "date": "2026-12-12",
   "title": "A lighter page: picks and brands in pages, each part drawn as you reach it",
