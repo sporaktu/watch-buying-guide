@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Writes a version into the site, for the service worker: node tools/stamp.mjs <version> [site folder]
+//
+// The deploy runs it with the commit it is deploying (see .github/workflows/pages.yml), on the copy it uploads; the
+// repository keeps 'dev' in both places. It sets `const VERSION` in sw.js, which names the worker's cache and makes
+// the browser install the new worker, and <meta name="version"> in index.html, which tells the worker which version a
+// page is. Each must be there exactly once.
+//
+// It also adds ?v=<version> to the address of every script and style sheet index.html loads, and to every import in
+// js/, so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
+// old script it still holds (Chrome reuses one it fetched for the page before without asking the worker or the
+// server). Pages ignores the ?v=.
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const [version, folder] = process.argv.slice(2);
+if (!version || !/^[A-Za-z0-9._-]{1,64}$/.test(version)) {
+  console.error('usage: node tools/stamp.mjs <version> [site folder]   (letters, digits, . _ -)');
+  process.exit(2);
+}
+const SITE = folder ? path.resolve(folder) : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'site');
+// Stamped once, on a fresh copy: a second run would leave the first version's ?v= on every address.
+if (/\.(?:js|css)\?v=/.test(readFileSync(path.join(SITE, 'index.html'), 'utf8'))) {
+  console.error(`${SITE} is already stamped; stamp a fresh copy`);
+  process.exit(1);
+}
+
+function stamp(file, pattern, text) {
+  const p = path.join(SITE, file), s = readFileSync(p, 'utf8');
+  const found = s.match(new RegExp(pattern.source, 'g')) || [];
+  if (found.length !== 1) {
+    console.error(`${file}: expected one ${pattern}, found ${found.length}`);
+    process.exit(1);
+  }
+  writeFileSync(p, s.replace(pattern, text));
+  console.log(`${file}: ${text}`);
+}
+
+stamp('sw.js', /const VERSION = '[^']*';/, `const VERSION = '${version}';`);
+stamp('index.html', /<meta name="version" content="[^"]*">/, `<meta name="version" content="${version}">`);
+
+// ---- ?v= on the page's scripts and style sheets, and on the imports between the modules in js/.
+const tag = (url) => `${url}?v=${encodeURIComponent(version)}`;
+const html = path.join(SITE, 'index.html');
+let page = readFileSync(html, 'utf8'), n = 0;
+const tagged = new Set();
+page = page.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => (n++, tagged.add(url), `${pre}${tag(url)}"`));
+writeFileSync(html, page);
+let m = 0;
+for (const e of readdirSync(path.join(SITE, 'js'), { recursive: true, withFileTypes: true })) {
+  if (!e.isFile() || !e.name.endsWith('.js')) continue;
+  const p = path.join(e.parentPath, e.name), s = readFileSync(p, 'utf8');
+  tagged.add(path.relative(SITE, p).split(path.sep).join('/'));
+  const t = s.replace(/(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?\/[^'"?]+\.js)\2/g, (x, pre, q, url) => (m++, `${pre}${q}${tag(url)}${q}`));
+  if (t !== s) writeFileSync(p, t);
+}
+// The worker fetches the shell at the same addresses, so what the page has just loaded is only checked, not sent again.
+const list = path.join(SITE, 'data', 'shell.json');
+const shell = JSON.parse(readFileSync(list, 'utf8'));
+shell.shell = shell.shell.map((f) => (tagged.has(f) ? tag(f) : f));
+writeFileSync(list, JSON.stringify(shell, null, 1) + '\n');
+console.log(`index.html: ?v= on ${n} scripts and style sheets; js/: ?v= on ${m} imports; data/shell.json: ?v= on ${shell.shell.filter((f) => f.includes('?v=')).length} files`);

@@ -82,6 +82,9 @@ async function measure(o) {
     // Bytes are read from the page's own resource timing (transferSize: as sent, headers included), which Chromium
     // fills for every same-origin response, so no DevTools events need to be tracked.
     await page.send('Network.setCacheDisabled', { cacheDisabled: true });
+    // The page as the server sends it, without the service worker (site/sw.js) between them: what a worker answers from
+    // its cache, or fetches for itself after load, isn't in the page's resource timing, so it would make the counts wrong.
+    await page.send('Network.setBypassServiceWorker', { bypass: true });
     await page.send('Emulation.setDeviceMetricsOverride', { width: p.width, height: p.height, deviceScaleFactor: p.scale, mobile: p.mobile });
     if (p.mobile) {
       await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });

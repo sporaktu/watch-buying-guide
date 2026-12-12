@@ -1,21 +1,24 @@
 #!/usr/bin/env node
-// Checks the guide's data in site/data/ and writes the two files made from it:
+// Checks the guide's data in site/data/ and writes the three files made from it:
 //
 //   site/data/search.json  what the floating bar's search looks through: every pick, working model, brand and main model
 //                          line, with the words each is found by. Small, so the search can open without the picks' and
 //                          brands' full data.
 //   site/data/index.json   a short fingerprint of each data file, which the page adds to the file's address so a page
 //                          never pairs a new file with an old one, the counts, and the newest release's id (the bell's dot).
+//   site/data/shell.json   the files the service worker (site/sw.js) keeps for each deploy, so the guide opens offline:
+//                          the page, its styles, fonts and icons, and every script it starts with or loads for a section.
+//                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
 // The hand-edited files are picks.json, brands.json, models.json and releases.json; photos.json is made by tools/photos.mjs.
 // Run this after changing any of them:
 //
-//   node tools/data.mjs            check, then write search.json and index.json
-//   node tools/data.mjs --check    check, and fail if search.json or index.json is out of date (the deploy runs this)
+//   node tools/data.mjs            check, then write search.json, index.json and shell.json
+//   node tools/data.mjs --check    check, and fail if any of the three is out of date (pull requests and the deploy run this)
 //
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
 // that doesn't exist, a how-to that isn't described, a brand without ratings, and so on.
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -32,6 +35,28 @@ const fingerprint = (text) => createHash('sha256').update(text).digest('hex').sl
 // Compact JSON for the files the page only reads: one record to a line, so a change shows as a readable diff.
 const lines = (v) => Array.isArray(v) ? '[\n' + v.map((x) => JSON.stringify(x)).join(',\n') + '\n]' : JSON.stringify(v);
 const record = (o) => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k) + ': ' + lines(v)).join(',\n') + '\n}\n';
+
+// ---- The files the service worker keeps for each deploy (see site/sw.js). Photos, the 3D watches and the stills are
+// left out: they are kept as they are used.
+function shellFiles(bad) {
+  const site = path.join(repo, 'site');
+  const under = (d, test) => readdirSync(path.join(site, d), { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile() && test(e.name))
+    .map((e) => path.relative(site, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
+  const files = [
+    'index.html', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css',
+    'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
+    ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
+    ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),
+  ].sort();
+  for (const f of files) if (!existsSync(path.join(site, f))) bad(`shell: ${f} is missing`);
+  // Everything index.html itself asks for must be in the list, or the page would open offline without it.
+  const html = readFileSync(path.join(site, 'index.html'), 'utf8');
+  for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"/g)) {
+    if (!files.includes(url)) bad(`shell: index.html loads ${url}, which shell.json doesn't list`);
+  }
+  return files;
+}
 
 export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
@@ -84,6 +109,8 @@ export async function build({ check = false } = {}) {
     ids.add(r.id);
   });
 
+  const shell = shellFiles(bad);
+
   if (problems.length) {
     for (const p of problems) console.error(p);
     throw new Error(`${problems.length} problem${problems.length > 1 ? 's' : ''} in site/data/`);
@@ -109,14 +136,15 @@ export async function build({ check = false } = {}) {
   };
   const indexText = JSON.stringify(index, null, 1) + '\n';
 
-  const out = [['search', searchText], ['index', indexText]];
+  const shellText = JSON.stringify({ shell }, null, 1) + '\n';
+  const out = [['search', searchText], ['index', indexText], ['shell', shellText]];
   if (check) {
     const stale = out.filter(([n, t]) => !existsSync(path.join(dir, n + '.json')) || read(n) !== t).map(([n]) => `site/data/${n}.json`);
-    if (stale.length) throw new Error(`${stale.join(' and ')} out of date: run node tools/data.mjs and commit the result`);
+    if (stale.length) throw new Error(`${stale.join(', ')} out of date: run node tools/data.mjs and commit the result`);
     console.log(`site/data/ checks out: ${index.counts.picks} picks, ${index.counts.brands} brands, ${index.counts.models} model lines, ${index.counts.photos} photos`);
   } else {
     for (const [n, t] of out) writeFileSync(path.join(dir, n + '.json'), t);
-    console.log(`wrote site/data/search.json (${searchText.length} bytes) and index.json: ${index.counts.picks} picks, ${index.counts.brands} brands, ${index.counts.models} model lines`);
+    console.log(`wrote site/data/search.json (${searchText.length} bytes), index.json and shell.json: ${index.counts.picks} picks, ${index.counts.brands} brands, ${index.counts.models} model lines`);
   }
   return index;
 }
