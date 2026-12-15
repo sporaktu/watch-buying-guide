@@ -88,7 +88,7 @@ const SORTS = [
   ["price","Lowest price first",(a,b)=>lo(a)-lo(b) || a.r[0].localeCompare(b.r[0])],
   ["az","A to Z",(a,b)=>a.r[0].localeCompare(b.r[0])]
 ];
-const SHOWS = [["rec","Recommended"],["desirable","Desirable"],["micro","Microbrands"],["unusual","Unusual"],["steel","904L &amp; house steels"],["all","All brands"]];
+const SHOWS = [["rec","Recommended"],["desirable","Desirable"],["micro","Microbrands"],["unusual","Unusual"],["steel","Fine steel"],["all","All brands"]];
 const SHOW0 = 'rec';   // the list and the map open on the recommended brands; All brands is one click away
 const countries = [...new Set(all.map(x=>x.r[1]))].sort();
 const SIZE = 24;       // brands to a page
