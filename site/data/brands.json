@@ -1687,5 +1687,18 @@
   "Otsuka Lotec": "Jiro Katayama, a former car designer who taught himself watchmaking on a lathe bought at auction, builds his own displays on Japanese Miyota movements, such as a jumping hour or two retrograde hands. He won GPHG prizes in 2024 and 2026, at ¥396,000–1,089,000 (about $2,500–6,800). The big catch: they are sold only by lottery to buyers with a Japanese address and card, with a one-year warranty.",
   "Breitling": "Breitling's Navitimer, designed in 1952, put a slide-rule bezel on a pilot's chronograph, and Sinn's 903 is built on the same design. Today's B01 movement is Breitling's own, with a 70-hour reserve and a five-year warranty. Its value rating is low because new prices are high for what you get: grey dealers sell a new Navitimer B01 41 for about a fifth less than list.",
   "Jack Mason": "A small Texas brand that assembles and regulates its watches in the USA and sells them direct with a five-year warranty. Its Strat-o-timer GMT has a true travel movement, whose local hour hand jumps on its own, plus a clasp you can adjust on the wrist, for about $1,100. Reviewers say the finishing is only fair and the clasp is long."
+ },
+ "steel": {
+  "Rolex": ["904L", "Oystersteel, Rolex's own 904L, in every steel model"],
+  "Horage": ["904L", "904L case and bracelet on the Supersede"],
+  "Ball": ["904L", "904L in select models only, such as the Roadmaster Icebreaker and Engineer III Ohio"],
+  "Bremont": ["904L", "904L in the current Supermarine and Altitude steel models"],
+  "Atelier Wen": ["904L", "904L case and bracelet on the Perception"],
+  "Girard-Perregaux": ["904L", "904L in select models: the steel Laureato Chronograph"],
+  "Milus": ["904L", "904L case on the Snow Star"],
+  "Naoya Hida": ["904L", "904L cases, machined and then polished, on its NH Type watches"],
+  "Grand Seiko mechanical": ["own", "Ever-Brilliant Steel, Seiko's own corrosion-resistant alloy, in select models such as the SLGH013"],
+  "Chopard": ["own", "Lucent Steel A223, Chopard's own harder alloy, in the steel Alpine Eagle"],
+  "Czapek": ["own", "XO Steel, a corrosion-resistant steel, on the steel Quai des Bergues"]
  }
 }
