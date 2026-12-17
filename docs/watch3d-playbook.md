@@ -144,7 +144,8 @@ the reader first sees is a still picture baked from your 3D dial.
    bezel"), set `a: 'after the <watch>'` and the colours. Never rename an existing `n`.
 3. **The slug.** `?dial=` takes the face name or the real name in lower case with hyphens
    (`?dial=expedition-3-6-9` and `?dial=rolex-explorer` both open the Explorer). The tools take the same slug. An
-   unknown slug silently opens another watch, so read the label each tool prints.
+   unknown slug silently opens another watch, so read the report line each tool prints: it starts with the id of
+   the watch that was really drawn (`explorer, 537355 triangles, 153 draw calls, ...`).
 4. **The flat still**: `site/watch3d/stills/<id>.webp` and your entry in `site/watch3d/stills/data.js`, both made by
    `tools/flat-stills.mjs` (step 9). Never edit `data.js` by hand.
 5. **Release note**: a new first entry in `site/data/releases.json`, then `node tools/data.mjs` (step 10).
@@ -168,7 +169,7 @@ numbers; a run over a limit says why in its notes.
 | Draw calls | 300 or fewer | Merge the links of a bracelet row. Yacht-Master 103; GMT-Master II 285; Navitimer 339 |
 | Textures | Dial: one colour canvas up to 4096 square and one surface canvas up to 2048 square. One strap texture may be 4096 by 3072. Smaller elsewhere. | 4096 across a 40 mm dial is 102 pixels a millimetre |
 | Painting a canvas at load | 2 seconds or less each | A strap's leather: 1.1 to 2 s |
-| Load | The watch on screen within LOAD_BUDGET on the graphics card | LOAD_SCALE |
+| Load | The watch on screen within 6 seconds on a graphics card, as `tools/watch3d-console.mjs` prints it ("watch showing: yes ... after N s") | GMT-Master II 1.1 s; Yacht-Master 1.8 s; Pembroke III 5.5 s (most of it painting the strap) |
 | Frame rate | 30 a second or better at full screen on a real graphics card | Measure only on a graphics card; on the software renderer write "not checked" |
 | Close range | Lettering, markers, hands and edges hold up from 30 mm, the nearest the reader can zoom | The six views stand 164 to 182 mm away |
 
@@ -243,8 +244,9 @@ read in order.
 - Read, in this order: this file; `site/watch3d/kit/stage.js` lines 218 to 298; one reference folder whole,
   `NOTES.md` first: `site/watch3d/watches/explorer/` for a watch on a bracelet, `farer-pembroke-iii/` for one on a
   strap. For pushers read `black-bay-chrono/chrono.js`; for a display back, `portugieser-chrono/movement.js`.
-- Have a runner shoot the six views of the GMT-Master II (`two-tone-gmt`). It should exit 0 with 823,217 triangles
-  and 285 draw calls. This tells you the tools work here and which renderer you are on (step 6).
+- Have a runner shoot the six views of the GMT-Master II (`two-tone-gmt`). It should exit 0 and print
+  `gmt-master-ii, 823217 triangles, 285 draw calls`. This tells you the tools work here and which renderer you are
+  on (step 6).
 
 ### Step 1. Name the exact watch (runner searches, lead decides)
 
@@ -350,7 +352,9 @@ rate from software.
 
 Each round:
 
-1. A runner shoots, with the clock frozen: the six views (once per strap), and your named close-ups. Choose 10 to 18
+1. A runner shoots, with the clock frozen and `--scale 2`: the six views (once per strap), and your named
+   close-ups. A shot is the whole browser window with the watch in a square at its top right, 400 pixels wide, or
+   800 at scale 2; appendix A's sheet script cuts each shot down to the watch. Choose 10 to 18
    close-up cameras once (dial, numerals, hand stack, bezel edge, crystal edge-on, crown, lug root, side profile,
    end link or strap at the lugs, clasp or buckle from above and below, back, underside) and keep the list in
    `NOTES.md`. Re-shoot the same list after every change, so a late change that breaks an early part is seen.
@@ -393,11 +397,13 @@ pass (`farer-pembroke-iii/dial.js` does it with `onBeforeRender`) and say so in 
 
 Run `tools/flat-stills.mjs` exactly as in appendix A (software renderer, zone Asia/Tokyo). It bakes every watch.
 Afterwards `git status --short site/watch3d/stills/` must show your new `.webp` and `data.js` and nothing else. If
-another watch's still changed, restore it (`git checkout -- <file>`); a still baked in another zone or on another
+another watch's still changed, restore it (`git restore <file>`); a still baked in another zone or on another
 renderer differs by a few bytes and must not be committed. If the tool stops with "hand N does not turn at a steady
-rate", a child of your `hands` group is not a plain hand (section 2.3). Then load the flat dial
-(`?dial=<slug>` without `full=1`, and again with `&gl=0`) and check the console is clean. The bake takes several
-minutes; do not start it within ten minutes of a time limit on your shell.
+rate", a child of your `hands` group is not a plain hand (section 2.3). Then check the flat dial with appendix A's
+`flat-check.mjs` (`?dial=<slug>` without `full=1`, and again with `&gl=0`): the console is clean and the picture
+shows your dial with its hands at 10:08:30. `tools/watch3d-console.mjs` cannot do this: it fails any page that is
+not showing the 3D watch. The bake takes one to several minutes; do not start it within ten minutes of a time limit
+on your shell.
 
 ### Step 10. Notes, merge, pull request
 
@@ -418,7 +424,7 @@ minutes; do not start it within ten minutes of a time limit on your shell.
 
 One runner, one browser at a time, on the final commit: the strict six views per strap and at night; the close-up
 list; the GMT-Master II's six views (exit 0, 823,217 and 285, as at the start); the unchanged check; the proof
-sheets. Then write the report (section 8), stop your server and any browser, and confirm the port is free.
+sheets, shot at `--scale 2`. Then write the report (section 8), stop your server and any browser, and confirm the port is free.
 
 **The proof sheets** are four pictures a reviewer can judge the watch from without running anything, saved outside
 the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your model's name>/`:
@@ -454,7 +460,7 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
 6. **Registration conflicts.** Every watch adds a row to the same list, an entry to the same generated file and a
    count to the same README line, so two watch branches always conflict. *Rule: merge `origin/main` just before the
    pull request. In `site/watches.js` and `site/dials.js` keep both sides, yours last (first, in `D`). Do not
-   hand-merge `site/watch3d/stills/data.js`: take main's (`git checkout origin/main -- site/watch3d/stills/`),
+   hand-merge `site/watch3d/stills/data.js`: take main's (`git restore --source origin/main site/watch3d/stills/`),
    keep your own `.webp`, and bake again. Take main's `site/data/*.json`, add your release entry again, run
    `node tools/data.mjs`. Recount the README numbers from the files. Then `node --check site/watches.js
    site/dials.js` and the strict six views.*
@@ -578,39 +584,75 @@ node tools/data.mjs --check
 git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js site/watch3d/flat.js   # must print nothing
 ```
 
-Pictures. Each run prints, per view, the renderer, the watch's name and its counts, and exits 1 on any console
-message, failed request or report warning. Window 1440 by 900, clock frozen at 10:08:30 on 26 November 2026.
+Pictures. Each run prints, per view, the renderer and a report line (the watch's id, triangles, draw calls,
+warnings), and exits 1 on any console message, failed request or report warning. Window 1440 by 900, clock frozen
+at 10:08:30 on 26 November 2026. Six views take about 25 seconds on a graphics card, 45 seconds to 5 minutes on the
+software renderer.
 
 ```sh
-tools/watch3d-shots.sh $BASE $SLUG "$OUT/six"; echo "exit $?"                      # the six views, strict
-tools/watch3d-shots.sh --query strap=<id> $BASE $SLUG "$OUT/six-<id>"              # another strap
-tools/watch3d-shots.sh --query night=1 $BASE $SLUG "$OUT/night"                    # night view
+tools/watch3d-shots.sh --scale 2 $BASE $SLUG "$OUT/six"; echo "exit $?"            # the six views, strict
+tools/watch3d-shots.sh --scale 2 --query strap=<id> $BASE $SLUG "$OUT/six-<id>"    # another strap
+tools/watch3d-shots.sh --scale 2 --query night=1 $BASE $SLUG "$OUT/night"          # night view
 tools/watch3d-shots.sh --scale 2 $BASE $SLUG "$OUT/close" \
   dial=0,0,45,0,0,8 crown=75,25,40,20,0,3 lug=40,35,50,14,-18,3 side=90,5,60,20,0,3   # named close-ups: name=az,el,dist,x,y,z
-tools/watch3d-shots.sh $BASE two-tone-gmt "$OUT/gmt"                               # the GMT-Master II, for the baseline
-WATCH3D_RENDERER=software tools/watch3d-shots.sh $BASE $SLUG "$OUT/six"            # any of the above on the software renderer
-node tools/watch3d-console.mjs "${BASE}?dial=$SLUG&full=1&time=10:08:30"           # console, requests and renderer only
+tools/watch3d-shots.sh --scale 2 $BASE two-tone-gmt "$OUT/gmt"                     # the GMT-Master II, for the baseline
+WATCH3D_RENDERER=software tools/watch3d-shots.sh --scale 2 $BASE $SLUG "$OUT/six"  # any of the above on the software renderer
+node tools/watch3d-console.mjs "${BASE}?dial=$SLUG&full=1&time=10:08:30"           # console, renderer and seconds to load; no picture
 ```
 
 While building, `--allow-warnings` lets a run with report warnings finish so you can see the pictures. Never use it
 for evidence.
 
-Flat still (several minutes; bakes every watch):
+Flat still (bakes every watch; one to several minutes):
 
 ```sh
 TZ=Asia/Tokyo WATCH3D_RENDERER=software node tools/flat-stills.mjs $BASE
 git status --short site/watch3d/stills/      # only <id>.webp and data.js
 ```
 
-Contact sheets. Save this as `$OUT/sheet.py` (it needs python3 with Pillow, which `tools/flat-stills.mjs` needs
-too):
+Flat dial. Save this as `$OUT/flat-check.mjs` and run it from the repo root:
+
+```js
+// Loads a page that shows the flat dial, saves a picture of it and prints what its console said. Exits 1 on any message.
+//   node flat-check.mjs <page-url> <out.png>      (run from the repo root; it uses tools/watch3d-browser.mjs)
+import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+const lib = await import(pathToFileURL('tools/watch3d-browser.mjs').href);
+const [url, out] = process.argv.slice(2);
+await lib.run(() => lib.withPage({ width: 1440, height: 900, scale: 1 }, async (page) => {
+  await page.goto(url);
+  await lib.sleep(8000);     // the still shows at once; the dial baked from the model replaces it a little later
+  writeFileSync(out, await page.screenshot());
+  const real = page.messages.filter((m) => !/favicon\.ico|ReadPixels/i.test(m.text));
+  console.log(`page: ${url}\nmessages: ${real.length ? '' : 'none'}`);
+  for (const m of real) console.log(`  [${m.kind}] ${m.text}`);
+  console.log(real.length ? 'FAIL' : 'PASS');
+  return real.length ? 1 : 0;
+}));
+```
+
+```sh
+WATCH3D_RENDERER=software node "$OUT/flat-check.mjs" "${BASE}?dial=$SLUG&time=10:08:30" "$OUT/flat.png"
+WATCH3D_RENDERER=software node "$OUT/flat-check.mjs" "${BASE}?dial=$SLUG&time=10:08:30&gl=0" "$OUT/flat-gl0.png"
+```
+
+Contact sheets. Save this as `$OUT/sheet.py` (it needs python3 with Pillow, as `tools/flat-stills.mjs` does):
 
 ```python
-# Lays pictures out in a grid with their file names underneath: python3 sheet.py OUT.jpg COLUMNS CELL_WIDTH PICTURE...
+# Lays pictures out in a grid, each with its folder and file name underneath.
+#   python3 sheet.py OUT.jpg COLUMNS CELL_WIDTH PICTURE...
+# A picture that is a whole window from the shot tool (1440 by 900, or a multiple) is cut down to the watch, which the
+# page draws in a square 400 wide at (1020, 56). Any other picture (a maker's photograph) is used whole.
 import sys
 from PIL import Image, ImageDraw
 out, cols, w = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
-pics = [(p.rsplit('/', 1)[-1].rsplit('.', 1)[0], Image.open(p).convert('RGB')) for p in sys.argv[4:]]
+pics = []
+for p in sys.argv[4:]:
+    im = Image.open(p).convert('RGB')
+    k = im.width / 1440
+    if k == int(k) and im.height == 900 * k:
+        im = im.crop((int(1020 * k), int(56 * k), int(1420 * k), int(456 * k)))
+    pics.append(('/'.join(p.rsplit('.', 1)[0].split('/')[-2:]), im))
 h = max(round(im.height * w / im.width) for _, im in pics)
 rows = -(-len(pics) // cols)
 sheet = Image.new('RGB', (cols * w, rows * (h + 24)), '#101114')
@@ -625,7 +667,9 @@ sheet.save(out, quality=90)
 
 ```sh
 python3 "$OUT/sheet.py" "$OUT/six-views.jpg" 3 640 "$OUT"/six/{hero,front,side,back,clasp,bracelet}.png
+python3 "$OUT/sheet.py" "$OUT/close-ups.jpg" 4 480 "$OUT"/close/{dial,crown,lug,side}.png
 python3 "$OUT/sheet.py" "$OUT/beside-gmt.jpg" 2 720 "$OUT/gmt/hero.png" "$OUT/six/hero.png" "$OUT/gmt/front.png" "$OUT/six/front.png"
+python3 "$OUT/sheet.py" "$OUT/beside-reference.jpg" 2 720 "$OUT/ref/front.jpg" "$OUT/six/front.png" "$OUT/ref/three-quarter.jpg" "$OUT/six/hero.png"
 ```
 
 Git and the pull request:
@@ -692,7 +736,7 @@ import { D } from './dims.js';
 
 export async function buildCase({ M }) {
   const group = new THREE.Group();
-  // One run of [radius, height] points, listed anticlockwise: up the axis side last.
+  // One run of [radius, height] points round the cross-section, anticlockwise with the radius to the right.
   group.add(new THREE.Mesh(lathe([[[0, 0], [D.caseR, 0], [D.caseR, D.caseTop], [0, D.caseTop]]]), M.brushed));
   return { group };
 }
