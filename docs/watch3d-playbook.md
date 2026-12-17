@@ -5,6 +5,9 @@ model (head, bracelet or strap, clasp or buckle) that a reader can turn, zoom an
 of the eight already here, and to open a pull request for it. This file is everything you need to know about how
 that is done here. It was written from the records of the agents that built the eight.
 
+If this file is not in your checkout at `docs/watch3d-playbook.md`, keep the copy you were given outside the repo
+and give builders that path. Do not commit it.
+
 Words used below:
 
 - **Lead**: you, the agent given the task. One per run.
@@ -64,7 +67,7 @@ mid-case. Angles on the dial are degrees clockwise from 12.
 
 | File | What it gives you |
 |---|---|
-| `stage.js` | The renderer, studio, three lamps, camera, the six views, pointer, full screen, strap list, night switch. It loads your watch by its folder name. Its header (about lines 218 to 298) is the contract in full; read it. |
+| `stage.js` | The renderer, studio, three lamps, camera, the six views, pointer, full screen, strap list, night switch. It loads your watch by its folder name. The comment above `mount` (about lines 229 to 298, from "A watch module") is the contract in full; read it. |
 | `materials.js` | `M`, the shared materials your `build` is handed: `M.polished`, `M.brushed`, `M.satin` (steel), `M.rhodium`, `M.lume`, `M.ink`, `M.red`, `M.gasket`, `M.dark`, `M.rehaut`, `M.crystal`, `M.crystalInner`. Each build gets its own copies. A watch's own colours live in its own folder. |
 | `geo.js` | Geometry: `lathe` (bodies of revolution, with `mod` for teeth and flutes), `extrude` (a profile swept along X), `gridGeo` (any surface from a grid, true normals), `roundPoly`, `arc`, `bevelPlate` (markers, hands), `flatRing`, `planarUV`, `merge`, `xform`, `rng`. |
 | `type.js` | Lettering on canvas textures in millimetres: `mmCanvas`, `digits`, `letters`, `arcLetters`, `onCircle`, `polar`. |
@@ -100,7 +103,7 @@ if the model alone is ambiguous (`explorer`, `farer-pembroke-iii`). Use the id t
 | `index.js` | **Required by the stage.** Exports `about` and `build`. Assembles the parts. |
 | `dims.js` | Every shared dimension, each with its source mark, and `checkDims()`. No three.js import, so node can run it. |
 | `case.js`, `bezel.js`, `dial.js`, `hands.js`, `back.js` | One part each. |
-| `bracelet.js`, `clasp.js`, `band.js` | Bracelet watches. `band.js` is the bracelet as numbers for `kit/loop.js`. |
+| `bracelet.js`, `clasp.js`, `band.js` | Bracelet watches. `band.js` is the bracelet as numbers for `kit/loop.js`. `bracelet.js` exports `BRACELET` (those numbers) and `buildBracelet({ M, report })`, which is **not** `async` and fills `report.bracelet`: the loop check runs it in node, so it may not paint a canvas while it builds. |
 | `strap.js`, `buckle.js`, `band.js`, `finish.js` | Strap watches. `band.js` is the strap's path as numbers with its own check; `finish.js` is the watch's own materials (leather, dial colours, lume). |
 | `movement.js`, `numerals.js`, `chrono.js`, `emblem.js`, `engrave.js` | When the watch needs them. |
 | `NOTES.md` | What was built, from what, what is estimated, what is wrong. Headings in appendix D. |
@@ -113,7 +116,7 @@ The contract `index.js` must meet (the stage throws if it does not):
   is one sentence for a screen reader; `hint` is shown under the watch; `caption` is "After the <maker> <model>,
   ref. <reference>."
 - `export async function build({ M, renderer, frozen, strap? })` returns
-  `{ group, tick(date, dt, camera), press?, dispose?, report?, strap?, setStrap? }`.
+  `{ group, tick(date, dt, camera), press, dispose?, report?, strap?, setStrap? }`.
 - `frozen` is true when the address pins the time. Then `tick` shows that time and **nothing may move by `dt`**
   (sweeping seconds, a balance, a rotor), because screenshots are compared.
 - `report` is a plain object with `warnings: string[]`. **Every check of your own that fails pushes a line there**
@@ -125,7 +128,7 @@ The contract `index.js` must meet (the stage throws if it does not):
 - The group named `hands` holds one child per hand, and each child either stands still or turns at a steady rate
   (once a minute, hour, 12 hours or 24 hours). Anything that moves otherwise (a pointer date, chronograph hands)
   goes outside that group.
-- `press` lists pressable parts: `[{ object, down(), up?() }]` (pushers, a turning bezel).
+- `press` lists pressable parts: `[{ object, down(), up?() }]` (pushers, a turning bezel); `[]` when there are none.
 - A watch with more than one strap gives `about.straps = [{ id, name }, ...]` (two or more, its own first), is handed
   `strap`, and returns `strap` and `setStrap(id)` (build the other strap and its buckle, swap, free the old one,
   resolve `true`).
@@ -139,11 +142,14 @@ the reader first sees is a still picture baked from your 3D dial.
    `{ face: '<face name>', id: '<id>', name: '<the real watch's name>' },`. `name` is the real name as a shop would
    write it ("Rolex Explorer"); both pickers on the page show it.
 2. **`site/dials.js`**: `face` must be the `n` of an entry in the list `D`. Each face belongs to one watch, so if no
-   unused entry was plainly drawn after your watch (look at each entry's `a:` text), add one at the top of `D`: copy
-   the nearest design, give it a new `n` that describes the dial without the maker's name ("Slate dial, platinum
-   bezel"), set `a: 'after the <watch>'` and the colours. Never rename an existing `n`.
-3. **The slug.** `?dial=` takes the face name or the real name in lower case with hyphens
-   (`?dial=expedition-3-6-9` and `?dial=rolex-explorer` both open the Explorer). The tools take the same slug. An
+   unused entry was plainly drawn after your watch (look at each entry's `a:` text), add one as the first entry,
+   straight after the line `const D = [`: copy the nearest design, give it a new `n` that describes the dial
+   without the maker's name ("Slate dial, platinum bezel"), set `a: 'after the <watch>'` and the colours. An entry
+   can run over two or more lines: copy from its `{ n:` to its closing `},`. Never rename an existing `n`. Then
+   `node --check site/dials.js`.
+3. **The slug.** `?dial=` takes the face name or the real name, in lower case with every run of other characters
+   turned into one hyphen (`?dial=expedition-3-6-9` and `?dial=rolex-explorer` both open the Explorer; "Slate dial,
+   platinum bezel" is `slate-dial-platinum-bezel`). The tools take the same slug; the real name's is simplest. An
    unknown slug silently opens another watch, so read the report line each tool prints: it starts with the id of
    the watch that was really drawn (`explorer, 537355 triangles, 153 draw calls, ...`).
 4. **The flat still**: `site/watch3d/stills/<id>.webp` and your entry in `site/watch3d/stills/data.js`, both made by
@@ -236,14 +242,15 @@ read in order.
 
 ### Step 0. Set up (5 minutes)
 
-- If you were started on a branch made for this task, use it. Otherwise branch from current `origin/main`:
-  `watch3d/<id>-<your model's name>`.
+- `timeout 90 git fetch -q origin`. If you were started on a branch made for this task, use it. Otherwise branch
+  from current `origin/main`: `watch3d/<id>-<your model's name>`.
 - Port: the one in the task line, or the first free one from 8900 up. Check before you bind it; another agent's
   server on a port you assumed was yours serves another branch's files.
 - Start the preview server from the repo root, detached, and write its command where you can find it again.
-- Read, in this order: this file; `site/watch3d/kit/stage.js` lines 218 to 298; one reference folder whole,
+- Read, in this order: this file; `site/watch3d/kit/stage.js` lines 229 to 298; one reference folder whole,
   `NOTES.md` first: `site/watch3d/watches/explorer/` for a watch on a bracelet, `farer-pembroke-iii/` for one on a
-  strap. For pushers read `black-bay-chrono/chrono.js`; for a display back, `portugieser-chrono/movement.js`.
+  strap. For pushers read `black-bay-chrono/chrono.js`; for a display back, `portugieser-chrono/movement.js`. (Older
+  notes say a watch is registered in `site/watch3d.js`; that list is now `site/watches.js`.)
 - Have a runner shoot the six views of the GMT-Master II (`two-tone-gmt`). It should exit 0 and print
   `gmt-master-ii, 823217 triangles, 285 draw calls`. This tells you the tools work here and which renderer you are
   on (step 6).
@@ -313,17 +320,25 @@ scale, **[E]** estimate. An unmarked figure is a mistake.
    radius by height); and `checkDims()`, which returns a list of failures: the maker's totals (diameter, thickness,
    lug to lug) are met, heights and radii are in order, each hand has its air, the crystal clears the hands, the
    crown and spring bars are inside the steel.
-2. `band.js`: the bracelet through `solveLoop` and `checkLoop`, or the strap's path with its own check.
+2. `band.js`: the bracelet through `solveLoop` and `checkLoop`, or the strap's path with its own check. Start from
+   the reference folder's `band.js` (and you may start `dims.js` and `index.js` from the reference folder's too):
+   keep the functions, replace every figure with your watch's and its mark. For a bracelet, "bracelet loop cannot
+   close" means the links and the clasp together do not reach round the loop: change `segments`, `pitch` or `head`
+   (half the clasp's length), led by the real bracelet's link count and clasp length. The written `pin0` must equal
+   the one `solveBand().summary.pin0` computes from the lug's top line, so copy that back after any change to the
+   lugs. A different construction (five rows, a mesh) needs its own row and link layout in the same file.
 3. `finish.js` if the watch has colours or materials of its own, lume tags included.
 4. `index.js`: `about`, the list of parts, the build loop, `tick`, and `report.warnings` fed by `checkDims()`. In
    its header write the part contract: what each part function is given and returns, and **which file builds which
    steel**, so nothing is built twice and nothing is left out.
-5. A placeholder for every part file (a plain cylinder or box of the right size, appendix B) so the watch loads.
+5. A placeholder for every part file (a plain disc or box of the right size, appendix B) so the watch loads. The
+   placeholder `bracelet.js` already solves and reports the real loop.
 6. Registration: section 2.4, items 1 to 3.
 
-**STOP B.** All of: `checkDims()` returns nothing, and you have made it fail once on purpose by changing a figure;
-the loop or strap check passes and has been seen to fail; the strict six-view run on your placeholder watch exits 0
-and its label names your watch; the research file is written. Commit ("research, dimensions, part contract with
+**STOP B.** All of: `checkDims()` returns nothing, and you have made it fail once on purpose by changing a figure
+(with the figure broken, the strict six-view run must exit 1 on a `dims:` warning); the loop or strap check passes
+and has been seen to fail; the strict six-view run on your placeholder watch exits 0 and its report line starts
+with your id; the research file is written. Commit ("research, dimensions, part contract with
 placeholders, registration"). Only now start builders.
 
 ### Step 5. Build the parts
@@ -462,8 +477,8 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
    pull request. In `site/watches.js` and `site/dials.js` keep both sides, yours last (first, in `D`). Do not
    hand-merge `site/watch3d/stills/data.js`: take main's (`git restore --source origin/main site/watch3d/stills/`),
    keep your own `.webp`, and bake again. Take main's `site/data/*.json`, add your release entry again, run
-   `node tools/data.mjs`. Recount the README numbers from the files. Then `node --check site/watches.js
-   site/dials.js` and the strict six views.*
+   `node tools/data.mjs`. Recount the README numbers from the files. Then `node --check` on `site/watches.js` and on
+   `site/dials.js` (one file a run: it reads only the first), and the strict six views.*
 7. **Stills that changed other watches.** A bake in the machine's own zone, or on the graphics card, rewrote other
    watches' stills. *Rule: step 9's command exactly, and `git status` after it.*
 8. **Pictures from a struggling machine.** With the graphics card nearly full, or many browsers running, about 1
@@ -557,7 +572,8 @@ CLEAN UP     server on <port> stopped: <yes>; other processes left: <none>
 
 ## Appendix A. Commands
 
-Set these once. Run everything from the repo root. `OUT` is outside the repo.
+Set these once. Run everything from the repo root. `OUT` is outside the repo: the folder the task line names, if it
+names one.
 
 ```sh
 ID=<id>; SLUG=<slug>; PORT=<port>
@@ -568,7 +584,7 @@ OUT=$HOME/Pictures/watch3d/$ID-<your model's name>; mkdir -p "$OUT"
 Port and server (start once; it serves whatever is on disk, so there is nothing to restart after an edit):
 
 ```sh
-ss -ltn | grep -c ":$PORT "          # 0 means free; anything else, pick another port
+ss -ltn | grep -c ":$PORT "          # prints 0 when free (and exits 1, which is fine); anything else, pick another port
 (setsid nohup python3 -m http.server $PORT --bind 127.0.0.1 >"$OUT/server.log" 2>&1 </dev/null &)
 curl -s -o /dev/null -w '%{http_code}\n' $BASE      # 200
 pkill -f "http.server $PORT"; sleep 1; ss -ltn | grep -c ":$PORT "     # at the end: stop it, and see 0
@@ -579,7 +595,7 @@ Checks that need no browser:
 ```sh
 node --check site/watch3d/watches/$ID/<file>.js      # after every edit: a syntax error otherwise shows only as a blank page
 node -e "import('./site/watch3d/watches/$ID/dims.js').then(m => { const f = m.checkDims(); console.log(f.length ? f.join('\n') : 'dims: all checks hold'); process.exit(f.length ? 1 : 0); })"
-node tools/watch3d-loopcheck.mjs . $ID               # bracelet watches; add segments=3 to see it fail
+node tools/watch3d-loopcheck.mjs . $ID               # bracelet watches: runs bracelet.js's buildBracelet; add segments=3 to see it fail
 node tools/data.mjs --check
 git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js site/watch3d/flat.js   # must print nothing
 ```
@@ -742,6 +758,32 @@ export async function buildCase({ M }) {
 }
 ```
 
+Placeholders for `bezel.js`, `dial.js`, `back.js` and `clasp.js` are the same disc with their own radii and heights
+from `D` (the clasp a box at the loop's seam: `solveBand().L.seam` is its `[y, z]`).
+
+A placeholder `bracelet.js`, which solves and reports the real loop (it is not `async`, and the loop check runs it
+in node with no `M`):
+
+```js
+import * as THREE from '../../vendor/three.module.js';
+import { solveBand, BAND } from './band.js';
+
+export const BRACELET = BAND;
+
+export function buildBracelet({ M, report }) {
+  const { failures, summary } = solveBand();
+  if (report) {
+    report.bracelet = summary;
+    if (!Array.isArray(report.warnings)) report.warnings = [];
+    report.warnings.push(...failures.map(f => `bracelet: ${f}`));
+  }
+  const group = new THREE.Group();
+  group.name = 'bracelet';
+  group.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 1), M && M.brushed));
+  return { group };
+}
+```
+
 A placeholder `hands.js` (the group must be named `hands`):
 
 ```js
@@ -786,7 +828,7 @@ You are building one file of a 3D watch: site/watch3d/watches/<id>/<part>.js, ex
 Effort: medium. Edit only that file. Not dims.js, finish.js, band.js, index.js, the kit, or any other file.
 Do not search the web. Do not open any other attempt at this watch. No new libraries; three.js from ../../vendor/.
 
-Read, in order: docs/watch3d-playbook.md sections 2 and 4; research/watch3d/<id>.md; index.js (its header is your
+Read, in order: the playbook at <path>, sections 2 and 4; research/watch3d/<id>.md; index.js (its header is your
 contract: what you are given, what you return, which steel is yours); dims.js; finish.js;
 site/watch3d/watches/<reference watch>/<same part>.js for how the kit is used.
 
