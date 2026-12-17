@@ -15,7 +15,7 @@ const BEAT = 8;            // 28,800 beats an hour: eight steps of the seconds h
 
 // Heights. Tops come from dims.js (D.hourZ, D.minuteZ, D.secondsZ, D.capZ).
 const THICK = 0.25;        // hour and minute hands, ridge to underside (dims.js)
-const RIDGE = 0.13;        // of which the two facets fall this much from the ridge to the edges, at the root
+const RIDGE = 0.2;         // of which the two facets fall this much from the ridge to the edges, at the root
 const NEEDLE = 0.14;       // the seconds hand (dims.js)
 
 // The blades, measured across both facets every 0.4 mm along each hand. Both taper in straight lines, the hour hand
