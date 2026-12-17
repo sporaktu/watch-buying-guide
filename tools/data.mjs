@@ -78,6 +78,12 @@ export async function build({ check = false } = {}) {
   for (const k of Object.keys(B.why)) if (!names.has(k)) bad(`brands.json: why has "${k}", which isn't a brand`);
   for (const k of B.micro) if (!names.has(k)) bad(`brands.json: micro has "${k}", which isn't a brand`);
   for (const k of Object.keys(D.models)) if (!names.has(k)) bad(`models.json: "${k}" isn't a brand`);
+  // A brand's case steel: [level, one line saying which steel and on which models]. 904L is the grade itself; own is a maker's
+  // own high-grade alloy whose make-up isn't published as 904L.
+  for (const [k, s] of Object.entries(B.steel || {})) {
+    if (!names.has(k)) bad(`brands.json: steel has "${k}", which isn't a brand`);
+    if (!Array.isArray(s) || !['904L', 'own'].includes(s[0]) || typeof s[1] !== 'string' || !s[1]) bad(`brands.json: steel "${k}" should be ["904L" or "own", "which steel, on which models"]`);
+  }
 
   // ---- The photos every record names
   const photo = (name, where) => { if (name && !D.photos.photos[name]) bad(`${where}: no photo "${name}" (photos.json; add it with tools/photos.mjs)`); };

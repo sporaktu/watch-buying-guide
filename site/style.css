@@ -379,6 +379,10 @@ section{margin-top:88px}
 .tag.pk{background:var(--yellow);color:#18181a}
 .tag.w{background:var(--blue);color:var(--ground)}
 .tag.u{border:1px dashed var(--ink);font-weight:500;padding:2px 6px}
+/* Case steel: 904L is a brushed-steel chip, a maker's own high-grade steel the same chip outlined. */
+.tag.st{background:linear-gradient(135deg,#f4f4f0,#b9b9b3 55%,#e2e2dc);color:#18181a;font-weight:500}
+.tag.st.own{background:none;color:var(--ink);border:1px solid var(--ink);padding:2px 6px}
+.row .y.stl{margin-top:2px}
 /* Worth a look: a blue bar in the margin and a heavier name. Skip: faded, still readable. */
 .row.worth{box-shadow:inset 4px 0 0 var(--blue);padding-left:12px;background:var(--paper)}
 .row.worth .n{font-weight:700}
@@ -517,6 +521,9 @@ section{margin-top:88px}
 .d.skip .m{fill:none;stroke:var(--hollow);stroke-width:1.5}
 .d .pk{fill:none;stroke:var(--yellow);stroke-width:2}
 .d .np{display:none;fill:none;stroke:var(--ink);stroke-width:1.5}
+/* Case steel: a pale pip ringed dark for 904L, a dark pip ringed pale for a maker's own steel. Fixed colours, so it reads on every step of every ramp in both schemes. */
+.d .st{fill:#fbfbf8;stroke:#18181a;stroke-width:.8}
+.d .st.own{fill:#18181a;stroke:#fbfbf8;stroke-width:1.4}
 [data-view=vd] .k0 .m{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
 [data-view=vd] .k0 .np{display:inline}
 .map-svg .d.off{opacity:.13}
@@ -538,6 +545,7 @@ section{margin-top:88px}
 .map-tip .tr svg{margin:0 -4px 0 -5px}
 .map-tip .tt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:5px;font-size:13px;color:var(--muted)}
 .map-tip .tag{vertical-align:0}
+.map-tip .ts{margin-top:4px;font-size:13px;color:var(--muted)}
 .map-tip .tm{margin-top:5px;font-size:13px;color:var(--muted)}
 /* The chosen brand, under the chart */
 .map-detail{background:var(--paper);border:1px solid var(--ink);border-top:0;padding:16px 18px;min-height:110px}

@@ -26,7 +26,7 @@ export function init() {
   const dots = IX.all.map(x => {
     const open = !!x.rng && x.rng[1] === Infinity, des = x.cred + x.cool;
     const cost = !x.rng ? null : open ? x.rng[0] : Math.sqrt(x.rng[0] * x.rng[1]);
-    return { x, name: x.r[0], cost, open, des, val: x.value, pick: x.picks.length > 0, skip: x.skip, worth: x.worth,
+    return { x, name: x.r[0], cost, open, des, val: x.value, pick: x.picks.length > 0, skip: x.skip, worth: x.worth, steel: x.steel && x.steel.level,
       kc: cost == null ? 0 : 1 + cuts.filter(c => cost >= c).length,          // colour class for cost: the list's five price tiers
       kd: des <= 3 ? 1 : des <= 5 ? 2 : des <= 7 ? 3 : des <= 9 ? 4 : 5 };    // colour class for desirability: 2–3, 4–5, 6–7, 8–9, 10
   });
@@ -43,6 +43,8 @@ export function init() {
   const parts = (d, r) => d.open ? [[0, ext(d, r)], [r * 1.08, r * 0.48]] : [[0, ext(d, r)]];
   // Draw one brand's mark around 0,0: a yellow ring for a pick, a hollow ring for a logo-first brand,
   // a point on the right where the price is a starting price, and a slash where there is no list price.
+  // A brand that makes cases in 904L gets a solid pale pip in the middle, one with a high-grade steel of its own a dark pip
+  // ringed pale; both sit inside the mark, so they move nothing.
   function mark(g, d, r) {
     while (g.firstChild) g.removeChild(g.firstChild);
     if (d.pick) S('circle', { class: 'pk', r: r + 0.5 }, g);
@@ -52,6 +54,7 @@ export function init() {
       S('path', { class: 'm', d: `M${px} ${-py}A${rr} ${rr} 0 1 0 ${px} ${py}L${f(tip)} 0Z` }, g);
     } else S('circle', { class: 'm', r: rr }, g);
     if (d.kc === 0) { const s = f(r * 0.62); S('path', { class: 'np', d: `M${-s} ${s}L${s} ${-s}` }, g); }
+    if (d.steel) S('circle', { class: d.steel === 'own' ? 'st own' : 'st', r: f(Math.max(2, rr * 0.55)) }, g);
   }
 
   // ---------- Layout
@@ -266,6 +269,8 @@ export function init() {
     item({ skip: true }, 'skip', 'mostly sells a logo');
     item({ open: true }, k + 4, 'starting price, no top');
     if (view === 'vd') item({ kc: 0 }, 'k0', 'no list price');
+    item({ steel: '904L' }, k + 4, '904L steel cases');
+    item({ steel: 'own' }, k + 4, 'own high-grade steel');
   }
 
   // ---------- Labels: a few names, placed only where they touch nothing
@@ -357,12 +362,13 @@ export function init() {
   const sentence = d => {
     const x = d.x, p = !x.rng ? 'No list price, ' + x.r[3].toLowerCase() : 'Typical price ' + (d.open ? 'from ' + money(x.rng[0]) + ' with no top' : money(x.rng[0]) + ' to ' + money(x.rng[1]));
     return `${d.name}, ${x.r[1]}. ${p}. Value ${d.val} of 5, desirability ${d.des} of 10.` +
-      (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
+      (d.worth ? ' Worth a look.' : '') + (d.pick ? ' Makes one of the ' + PICKS.length + ' picks.' : '') + (x.unusual ? ' Unusual.' : '') + (x.steel ? ' Steel: ' + x.steel.line + '.' : '') + (d.skip ? ' Mostly sells a logo.' : '');
   };
   function tags(parent, d) {
     if (d.worth) H('span', 'tag w', parent, 'Worth a look');
     if (d.pick) H('span', 'tag pk', parent, 'Pick');
     if (d.x.unusual) H('span', 'tag u', parent, 'Unusual');
+    if (d.steel) H('span', 'tag st' + (d.steel === 'own' ? ' own' : ''), parent, IX.steelTag[d.steel]);
   }
   function place(ring, d) {
     ring.style.display = d ? '' : 'none';
@@ -388,6 +394,7 @@ export function init() {
     row(d.des + ' of 10', 'desirability', view === 'cv' ? 's' + d.kd : '');
     const t = H('span', 'tt', tip); tags(t, d); if (d.skip) H('span', '', t, 'Mostly sells a logo');
     if (!t.firstChild) t.remove();
+    if (d.steel) H('span', 'ts', tip, d.x.steel.line);   // which steel, on which models
     if (d === sel) H('span', 'tm', tip, 'Chosen. Details are under the map.');   // the panel may be a screen below
     tip.hidden = false;
     const w = tip.offsetWidth, h = tip.offsetHeight, e = ext(d, G.r) + 9, top = d.Y - e - h;
@@ -430,6 +437,7 @@ export function init() {
     const dl = H('dl', 'md-facts', box), fact = name => { const row = H('div', '', dl); H('dt', '', row, name); return H('dd', '', row); };
     fact('Typical new').textContent = r[3] + (x.lines ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
     a(fact('Standout watch'), r[7], r[4], true);
+    if (x.steel) fact('Steel').textContent = x.steel.line;
     if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'Our picks' : 'Our pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, '#picks', p.model); H('span', '', li, ', ' + p.price); }); }
     const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), clr = H('button', '', acts, 'Clear');
     go.type = clr.type = 'button';
