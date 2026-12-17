@@ -336,10 +336,10 @@ scale, **[E]** estimate. An unmarked figure is a mistake.
 6. Registration: section 2.4, items 1 to 3.
 
 **STOP B.** All of: `checkDims()` returns nothing, and you have made it fail once on purpose by changing a figure
-(with the figure broken, the strict six-view run must exit 1 on a `dims:` warning); the loop or strap check passes
-and has been seen to fail; the strict six-view run on your placeholder watch exits 0 and its report line starts
-with your id; the research file is written. Commit ("research, dimensions, part contract with
-placeholders, registration"). Only now start builders.
+(with the figure broken, the strict six-view run must exit 1 on a `dims:` warning; then put the figure back by
+hand); the loop or strap check passes and has been seen to fail; the strict six-view run on your placeholder watch
+exits 0 and its report line starts with your id; the research file is written. Commit ("research, dimensions, part
+contract with placeholders, registration"). Only now start builders.
 
 ### Step 5. Build the parts
 
@@ -359,9 +359,10 @@ builders are back, so the parts still meet. Expect several: five figures were co
 Passing checks does not mean the watch looks right. Every build passed the strict run first time and then had real
 faults that only pictures showed.
 
-**Renderer first.** Each run prints which renderer drew it. The graphics card is the default; `WATCH3D_RENDERER=
-software` uses Chromium's software renderer. If a graphics-card picture shows near-black steel, a flat dial, a
-missing part or texture, or the tool says the context was lost, the card is busy: switch the whole run to software.
+**Renderer first.** Each run prints which renderer drew it. The graphics card is the default;
+`WATCH3D_RENDERER=software` uses Chromium's software renderer. If a graphics-card picture shows near-black steel, a
+flat dial, a missing part or texture, or the tool says the context was lost, the card is busy: switch the whole run
+to software.
 Write the renderer beside every set of pictures, compare only sets from the same renderer, and never quote a frame
 rate from software.
 
@@ -412,9 +413,11 @@ pass (`farer-pembroke-iii/dial.js` does it with `onBeforeRender`) and say so in 
 
 Run `tools/flat-stills.mjs` exactly as in appendix A (software renderer, zone Asia/Tokyo). It bakes every watch.
 Afterwards `git status --short site/watch3d/stills/` must show your new `.webp` and `data.js` and nothing else. If
-another watch's still changed, restore it (`git restore <file>`); a still baked in another zone or on another
-renderer differs by a few bytes and must not be committed. If the tool stops with "hand N does not turn at a steady
-rate", a child of your `hands` group is not a plain hand (section 2.3). Then check the flat dial with appendix A's
+another watch's still changed, it was baked in another zone or on another renderer, which differs by a few bytes:
+run the exact command again (the bake rewrites every still, and an exact bake gives the committed ones back byte
+for byte). Never commit another watch's still; if one still differs after an exact bake, stage only your own
+`.webp` and `data.js` and say so in the report. If the tool stops with "hand N does not turn at a steady rate", a
+child of your `hands` group is not a plain hand (section 2.3). Then check the flat dial with appendix A's
 `flat-check.mjs` (`?dial=<slug>` without `full=1`, and again with `&gl=0`): the console is clean and the picture
 shows your dial with its hands at 10:08:30. `tools/watch3d-console.mjs` cannot do this: it fails any page that is
 not showing the 3D watch. The bake takes one to several minutes; do not start it within ten minutes of a time limit
@@ -439,7 +442,8 @@ on your shell.
 
 One runner, one browser at a time, on the final commit: the strict six views per strap and at night; the close-up
 list; the GMT-Master II's six views (exit 0, 823,217 and 285, as at the start); the unchanged check; the proof
-sheets, shot at `--scale 2`. Then write the report (section 8), stop your server and any browser, and confirm the port is free.
+sheets, shot at `--scale 2`. Then write the report (section 8), stop your server and any browser, and confirm the
+port is free.
 
 **The proof sheets** are four pictures a reviewer can judge the watch from without running anything, saved outside
 the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your model's name>/`:
@@ -475,12 +479,14 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
 6. **Registration conflicts.** Every watch adds a row to the same list, an entry to the same generated file and a
    count to the same README line, so two watch branches always conflict. *Rule: merge `origin/main` just before the
    pull request. In `site/watches.js` and `site/dials.js` keep both sides, yours last (first, in `D`). Do not
-   hand-merge `site/watch3d/stills/data.js`: take main's (`git restore --source origin/main site/watch3d/stills/`),
-   keep your own `.webp`, and bake again. Take main's `site/data/*.json`, add your release entry again, run
+   hand-merge `site/watch3d/stills/data.js`, which is generated: take main's copy
+   (`git show origin/main:site/watch3d/stills/data.js > site/watch3d/stills/data.js`), keep your own `.webp`, and
+   bake again. Take main's `site/data/*.json` the same way, add your release entry again, run
    `node tools/data.mjs`. Recount the README numbers from the files. Then `node --check` on `site/watches.js` and on
    `site/dials.js` (one file a run: it reads only the first), and the strict six views.*
 7. **Stills that changed other watches.** A bake in the machine's own zone, or on the graphics card, rewrote other
-   watches' stills. *Rule: step 9's command exactly, and `git status` after it.*
+   watches' stills. *Rule: step 9's command exactly, and `git status` after it. A changed still is put right by baking again, not by
+   a git command that throws work away (some agents' tools refuse those).*
 8. **Pictures from a struggling machine.** With the graphics card nearly full, or many browsers running, about 1
    picture in 25 lost a part or a texture, and whole runs failed to get a context. Faults were chased that were not
    in the watch. *Rule: one browser at a time for evidence; on a context error wait 20 seconds and retry, up to four
