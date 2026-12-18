@@ -386,11 +386,14 @@ function crystal(M) {
 // trackFineR1, 0.07 wide, the minute's 0.17 wide) land between 0.33 and 0.61 mm out. One minute is painted (four
 // ticks) and repeated sixty times round.
 const REHAUT = {
-  // The paints are a little warm and darker than the greys wanted: the stage lights a matt grey about 1.7 times
-  // brighter and cooler (blue 1.85 times), and through that these come out neutral, about #8e8e8e for the ring.
-  grey: '#706e6a', tick: '#7b7975',      // the ring, and the mirrored ticks only a little lighter
+  // The paints are darker than the greys wanted: the stage lights a matt grey about 1.3 times brighter in the
+  // picture and a little cooler. A warm paint (#706e6a) came out a neutral #8e8e8e from the front, as JLC's front
+  // picture has it, but in turned views, where the ring's far side stands wide beside the dial, that read as a
+  // beige band. These are a step darker and neutral, so the ring comes out a cool grey nearer to what the mirror
+  // shows there, the dial; from the front it is still inside the picture's range (#767676 to #a5a5a7).
+  grey: '#66686b', tick: '#737578',      // the ring, and the mirrored ticks only a little lighter
   line: '#2a2b2d', lineTo: 0.07,         // the near-black line at the dial, as a share of the ring's width
-  stepAt: 0.7, step: '#83817c', stepTo: 0.79, band: '#797873',   // the pale step and the band beyond it, towards the bezel
+  stepAt: 0.7, step: '#7a7c7f', stepTo: 0.79, band: '#6f7174',   // the pale step and the band beyond it, towards the bezel
 };
 function rehautMaterial() {
   const W = 256, H = 256, c = document.createElement('canvas');
