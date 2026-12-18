@@ -47,9 +47,10 @@ export const D = {
   backRimZ: -0.5,       // flat polished outer ring, r 17.6 to 18.5, with the four screws
   backBandR1: 17.5,     // the frosted band that carries the raised lettering: a cone from here at backBandZ1...
   backBandZ1: -0.65,
-  backBandR0: 15.7,     // ...in to here at backBandZ0
+  backBandR0: 15.7,     // ...in to here at backBandZ0. These four set the cone's slope; the frosted ground itself runs
+                        // on in to 15.3 on the picture (back.js, BAND_R0), with the groove's dark line at 15.25
   backBandZ0: -1.75,
-  backFlatR1: 15.2,     // polished flat ring, the lowest of the watch (backZ), r 14.8 to 15.2; a groove at 15.4
+  backFlatR1: 15.2,     // polished flat ring, the lowest of the watch (backZ), r 14.8 to 15.2; a groove at 15.25
   backFlatR0: 14.8,
   backZ: -2.0,
   backBevelR0: 13.05,   // polished bevel from the flat ring down in to the glass
