@@ -46,7 +46,8 @@ const BORE_R = D.backScrewHeadR;
 const HEAD_R = D.backScrewHeadR - 0.14;
 const HEAD_SUNK = 0.06, BORE_DEPTH = 0.36;      // estimates
 const BORE_CH = 0.04, BORE_CH_DROP = 0.03;      // the broken edge of each counterbore
-const LAND_R = 1.1, LAND_W = 0.06;              // the land's radius, and the width of the wall up from it to the cone
+const LAND_R = 1.06, LAND_W = 0.2;              // the land's radius, and the width of the slope up from it to the cone (on the
+                                                // watch a crisp wall at 1.19; a slope the grid of the face can carry here)
 // The slot of each screw, as an angle anticlockwise from the picture's right, for the screws at 45, 135, 225 and 315
 // degrees clockwise from 12 as you look at the back (read off the picture, within about 5 degrees).
 const SLOTS = [97, 62, 118, 33];
@@ -181,8 +182,8 @@ function normalAt(x, y, out) {
 
 function rowRadii() {
   const rows = [D.backBevelR0, 13.6, 14.2, D.backFlatR0 - 0.02, D.backFlatR0 + 0.02, 15.0, 15.17, 15.21, 15.235, 15.25, 15.265, 15.29, 15.33];
-  for (let r = 15.5; r < 16.39; r += 0.22) rows.push(r);
-  for (let r = 16.48; r < BAND_R1 - 0.05; r += 0.105) rows.push(r);
+  for (let r = 15.5; r < 16.2; r += 0.22) rows.push(r);
+  for (let r = 16.3; r < BAND_R1 - 0.04; r += 0.06) rows.push(r);   // fine where the screws' lands cut the cone
   rows.push(BAND_R1 - 0.01, BAND_R1 + 0.02, BAND_R1 + 0.06);
   for (let r = 17.7; r < 18.45; r += 0.1) rows.push(r);
   rows.push(PLATE_R - EDGE_W, PLATE_R - EDGE_W * 0.6, PLATE_R - EDGE_W * 0.25, PLATE_R);
@@ -195,7 +196,22 @@ function rowRadii() {
  * nothing can open between them. Returns plain arrays and the patches' lips.
  */
 function faceArrays() {
-  const SEGS = 576, rows = rowRadii(), nj = rows.length;
+  // The face is the same all the way round except at the screws and the HPG disc, so the grid's spokes are wide
+  // apart (1.5 degrees) and close only there (0.2 degrees by the screws, 0.4 across the disc).
+  const ANG = [];
+  {
+    const cuts = [[0, 1.5]];
+    for (const a of [...SCREW_DEG, 270].sort((p, q) => p - q)) {
+      const half = a === 270 ? 7 : 6;
+      cuts.push([a - half, a === 270 ? 0.4 : 0.2], [a + half, 1.5]);
+    }
+    cuts.push([360, 0]);
+    for (let c = 0; c < cuts.length - 1; c++) {
+      const [a0, stepDeg] = cuts[c], a1 = cuts[c + 1][0], n = Math.ceil((a1 - a0) / stepDeg);
+      for (let i = 0; i < n; i++) ANG.push((a0 + (a1 - a0) * i / n) * DEG);
+    }
+  }
+  const SEGS = ANG.length, rows = rowRadii(), nj = rows.length;
   const P = [], N = [], U = [], I = [], n3 = [0, 0, 0];
   const put = (x, y, h, nx, ny, nz) => { P.push(x, y, h); N.push(nx, ny, nz); U.push(0.5 + x / (2 * TEX_HALF), 0.5 + y / (2 * TEX_HALF)); return P.length / 3 - 1; };
   const tri = (a, b, c) => {
@@ -209,7 +225,7 @@ function faceArrays() {
   const near = new Int8Array(SEGS * nj).fill(-1);   // which screw's hole a point is in
   const HOLE_R = BORE_R + 0.1;
   for (let i = 0; i < SEGS; i++) {
-    const a = i / SEGS * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
+    const a = ANG[i], s = Math.sin(a), c = Math.cos(a);
     for (let j = 0; j < nj; j++) {
       const x = rows[j] * s, y = rows[j] * c;
       normalAt(x, y, n3);
@@ -259,7 +275,7 @@ function faceArrays() {
   {
     const top = [], bot = [];
     for (let i = 0; i < SEGS; i++) {
-      const a = i / SEGS * Math.PI * 2, s = Math.sin(a), c = Math.cos(a);
+      const a = ANG[i], s = Math.sin(a), c = Math.cos(a);
       top.push(put(PLATE_R * s, PLATE_R * c, H_RIM - EDGE_DROP, s, c, 0));
       bot.push(put(PLATE_R * s, PLATE_R * c, -OVERLAP, s, c, 0));
     }
