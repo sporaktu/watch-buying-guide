@@ -141,8 +141,11 @@ No material carries `userData.lume`, so the night view goes dark.
 - **Date**: a whole disc of 31 numerals turns under the window; it jumps rather than creeps.
 - **Rotor**: the alternating diagonal hatch of its bands and the frosted lines are painted into the colour map, not
   relief.
-- **Case back**: the lettering's relief (0.07 mm, an estimate) comes from one height field and its maps; the
-  frosted grounds are made partly diffuse so the lamps light them.
+- **Case back**: the lettering's relief (0.07 mm, an estimate) comes from one height field and its maps. The
+  frosted grounds and the side panels are made partly matt (metalness 0.3 and 0.55) so the lamps light them, and
+  the ground of the run at 6 is tinted lighter than the run at 12 because it faces away from the studio's one lamp
+  behind the watch: a correction for this studio, not something on the watch. The ring round the glass, a mirror on
+  the watch, is a bright satin, since as a mirror it showed the dark between the studio's lights.
 - **Bracelet**: hidden steel inside the links (a pin at each joint, a spine along the centre row, a web in each gap
   between rows), painted near black, so no daylight shows through a hairline. The loop is solved once and rigid.
 - **Movement**: every height is an estimate between the bridges' face and the rotor; what the rotor hides is
@@ -181,8 +184,9 @@ Estimated, and how far off each might be:
    mirrors the dim wall behind the camera. Making it white would mean changing the shared light.
 2. **The ring under the crystal is painted**, so in turned views its far side is an even grey band and does not
    show the dial's reflection moving in it. Its width (1.0 mm) may be 0.5 mm narrower than the real ring and steps.
-3. **The case back is greyer and darker than JLC's picture**, which was lit all round. In the standard Back view
-   the panel with the reference and serial is dimmer than the rest.
+3. **The case back is greyer and darker than JLC's picture**, which was lit all round. Seen straight on the two
+   lettered runs are an even grey with bright letters; in the standard Back view the run at 6 is still dark with
+   faint letters, part of the ring round the glass is dark, and the reference and serial are too small to read.
 4. **The bridges read bluer and more even than the real Geneva stripes**, which alternate light and dark sharply;
    the kit's stripe finish makes every band the same trough.
 5. **The hour hand's shaded facet and two indices' shaded facets (5 and 10) are darker** than in the picture
@@ -190,8 +194,10 @@ Estimated, and how far off each might be:
 6. **The sunray's light and dark wedges are gentler than the picture's**: dark wedges 13 to 26 levels lighter, lit
    ones 5 to 16 darker. Mid tones and hue match.
 7. The rotor's rim is darker than JLC's seen straight on; the jewels are a little more saturated.
-8. The 9 sits 0.11 mm above the 9 to 3 line on the picture and the date frame 0.08 below; both are built on it.
-9. The pearl's dark seat is painted flat; it may be a raised ring.
+8. In views turned to the left the applied numerals and the indices on the far side go mid-grey and lose their
+   sparkle (the 9 in the Hero view).
+9. The 9 sits 0.11 mm above the 9 to 3 line on the picture and the date frame 0.08 below; both are built on it.
+10. The pearl's dark seat is painted flat; it may be a raised ring.
 
 ## Not done
 
@@ -204,12 +210,59 @@ Estimated, and how far off each might be:
 
 ## Measures
 
-MEASURES_PLACEHOLDER
+| | This watch | Budget |
+|---|---|---|
+| Triangles (the stage's count, shadow pass included, hero view) | 322,429 | 850,000 |
+| Draw calls | 87 | 300 |
+| Geometries, textures | 63, 16 (25 in the night view) | - |
+| Time to show the watch | 3.4 s | 6 s |
+| Largest texture | 4096 colour, 2048 surface | 4096, 2048 |
+| Code | 4,132 lines in 13 files | - |
+
+The head alone (case, back and movement) is 263,541 triangles in 61 draw calls. For scale, on the same machine the
+GMT-Master II is 823,217 triangles in 285 draw calls and the Portugieser 765,795 in 130.
+
+Time taken: about two and a half hours from the task to the pull request, 17 December 2026.
 
 ## Checks run on the finished watch
 
-CHECKS_PLACEHOLDER
+Run on commit `27ab370`, the last one that changes anything the page draws; the commits after it merge main (another
+watch's fixes) and edit these notes. The same set was run again on the branch's last commit and its figures are in
+the pull request. Renderer: `ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2)`, headless
+Chromium, window 1440 x 900 at scale 2, zone Asia/Tokyo, clock pinned at 10:08:30 on the 26th unless said.
+
+| Check | Result |
+|---|---|
+| `checkDims()` in node | no failures |
+| `node tools/watch3d-loopcheck.mjs . jlc-master-control-chronometre-date` | PASS: 22 links, largest joint turn 18.4 degrees, width 24.4 to 18 mm, seam on the centre line |
+| the same with `segments=3` | fails, as it must |
+| `node tools/data.mjs --check` | passes |
+| `git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js site/watch3d/flat.js` | prints nothing |
+| `tools/watch3d-console.mjs` on the page | PASS, no messages, watch showing after 3.4 s |
+| Six views, strict (`tools/watch3d-shots.sh --scale 2`) | exit 0, 0 warnings |
+| Six views at night (`--query night=1`), strict | exit 0, 0 warnings; the watch goes dark, nothing glows |
+| Fourteen close-ups, strict | exit 0, 0 warnings |
+| Case back alone (`--query only=case-back-movement`), strict | exit 0, 0 warnings |
+| GMT-Master II six views (`two-tone-gmt`) | exit 0; 823,217 triangles, 285 draw calls, as the playbook expects |
+| Portugieser six views (`silver-portugieser`) | exit 0, 0 warnings |
+| Live clock (no `time=` in the address), one picture | the hands read 10:11 and 37 seconds and the date 18; the machine's clock at the picture was 10:11:37 on the 18th (Asia/Tokyo) |
+| Flat still baked (`tools/flat-stills.mjs`, software renderer) | 4 hands, rates 43200 s, 3600 s, 60 s, still; only this watch's still and `data.js` changed |
+| Flat dial, with WebGL and with `gl=0` (software renderer) | PASS both, no messages |
+| Rotor after a press on the back (live page, a real pointer press) | swung off its rest and nine seconds later hung heavy side down (the movement's builder, on an earlier commit) |
+
+Looked at by the lead: the six views, the close-ups, the night set, and three pairs beside JLC's pictures (front,
+three-quarter, back) and beside the Portugieser.
 
 ## Not checked
 
-NOT_CHECKED_PLACEHOLDER
+- No phone, no Firefox, no Safari, no real low-end graphics card. The software renderer was used for the flat still
+  and the flat dial only; the 3D pictures are all from one graphics card.
+- The balance's beat was seen only as two frames 130 ms apart with the arms at different angles, while the camera
+  was turning: probable, not proven. The rotor hanging towards the ground as the watch is turned was not measured.
+- The date's jump at midnight and the live clock over a minute's change were not watched; the live clock was read
+  from one picture.
+- The press on the back was tried by one builder before the last two rounds of fixes, not again on the last commit.
+- Proportions were compared with JLC's front and back pictures by overlaying crops and by sampled colours, not by
+  the 3% rule measured view by view; there is no side picture to measure the profile against.
+- The first load over a slow connection, and memory after many switches between watches, were not measured.
+- The bracelet's end pieces against the back's side panels were looked at in the standard Back view only.
