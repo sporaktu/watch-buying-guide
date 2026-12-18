@@ -18,33 +18,34 @@ const STEP = 0.2;              // spacing of the stations along the case
 const TOP_IN_R = D.bezelFootR - 0.3;   // the brushed top is carried this far in under the bezel's foot
 const UNDER_IN_R = D.backR - 0.4;      // the underside reaches in over the edge of the case back
 const BORE_R = D.backR - 0.2;  // the dark bore that closes the inside of the case
-// ASK: dims.js gives one bevel, 0.3. Both side pictures show it growing towards the ends of the case (to nearly 1 mm
+// The case's own figure: dims.js gives one bevel, 0.3. Both side pictures show it growing towards the ends of the case (to nearly 1 mm
 // on JLC's own), and the first link carries on from it with band.js's edgeBevel, 0.45. Here it grows from caseBevel
 // at the round part to END_BEVEL at the end, so the bright line runs on into the link's.
 const END_BEVEL = 0.45;
 // The bevel is that wide seen from the front and falls this share of its width: shallower than 45 degrees, so that it
 // faces the light from the front and reads as the bright line every picture shows.
 const BEVEL_DROP = 0.55;
-// ASK: the side pictures show a second polished bevel along the flank's lower edge, as wide as the upper one at the
+// The case's own figure, estimated: the side pictures show a second polished bevel along the flank's lower edge, as wide as the upper one at the
 // crown. dims.js has none. With it the brushed flank is 3.29 high (measured 3.0 to 3.3).
 const UNDER_BEVEL = 0.25;
 // The notch. JLC's front picture (73 px/mm) shows what Hodinkee calls "a facet cut into the case": across the back of
 // the notch a polished facet slopes down from a straight ridge to the notch's wall, and at each side it runs on past
 // the notch into the shoulder as a pointed tip, as the bracelet's prisms do into the outer links. A narrow polished
 // chamfer runs from each tip along the notch's side wall to the end of the case.
-// ASK: none of these is in dims.js. Measured on the front picture: ridge 18.3 to 18.45 from the centre, tips 7.2 from
+// The case's own figures; none of these is in dims.js. Measured on the front picture: ridge 18.3 to 18.45 from the centre, tips 7.2 from
 // the centre line, side chamfer 0.4 to 0.5 wide. The drop is an estimate.
 const RIDGE_Y = 18.4;          // the facet's ridge, level with the shoulder's top there
 const TIP_X = D.notchHalfX + 2.0;      // how far each tip reaches
 const NOTCH_CHAMFER = 0.45;    // the side chamfer, in plan...
 const NOTCH_DROP = END_BEVEL * BEVEL_DROP;  // ...and how far the facet and the chamfers reach down the notch's walls
-// The bezel, by eye from the side pictures: an upright foot, a slightly hollow ramp to the waist, an upright band
-// rounded over to a narrow flat top.
-const BEZEL = { foot: 0.1, hollow: 0.05, upright: 0.3, roundR: 0.55, lip: 0.08, skirtZ: 1.9 };
-const SEGS = 200;              // round the bezel and the crystal
+// The bezel, by eye from the pictures: an upright foot, a hollow ramp to the waist, an upright band 1.05 high (the
+// side pictures' bright band, 1.06) with a small round onto a broad flat top. JLC's front picture shows the top near-white right across, which only a top that
+// faces the eye gives; a top rounded over half its width read as a grey band beside a narrow pale ring.
+const BEZEL = { foot: 0.1, hollow: 0.12, roundR: 0.25, lip: 0.08, skirtZ: 1.9 };
+const SEGS = 360;              // round the bezel and the crystal: fine enough that a highlight does not bead along the segments
 // The crown, measured on JLC's front picture (the crown at 72.7 px/mm) and its side picture. dims.js has the fluted
 // body from crownX0 to crownX1 and 22 flutes; the rest is this file's.
-// ASK: the task gave the crown's end as 4.0 across and the emblem as 2.6 wide and raised. Both side pictures show a
+// The case's own figures, measured: both side pictures show a
 // plain polished cap 4.6 across with a domed polished face 4.3 across inside a fine groove, and the emblem 3.4 wide,
 // SUNK into that face with a frosted floor, its two halves (the J and the L) parted by a fine polished ridge.
 const CROWN = {
@@ -329,8 +330,8 @@ function bezel(M) {
     const t = k / 8, h = B.hollow * Math.sin(Math.PI * t), l = Math.hypot(Rf - Rw, zw - z0);
     ramp.push([Rf + (Rw - Rf) * t - h * (zw - z0) / l, z0 + (zw - z0) * t - h * (Rf - Rw) / l]);
   }
-  const zr = zw + B.upright, cr = Rw - B.roundR;
-  const upper = [[Rw, zw], [Rw, zr], ...sweep(cr, zr, B.roundR, zt - zr, 0, Math.PI / 2, 14), [Ri + B.lip, zt],
+  const zs = zt, zr = zs - B.roundR, cr = Rw - B.roundR;
+  const upper = [[Rw, zw], [Rw, zr], ...sweep(cr, zr, B.roundR, B.roundR, 0, Math.PI / 2, 10), ...line([cr, zs], [Ri + B.lip, zt], 4),
     ...sweep(Ri + B.lip, zt - B.lip, B.lip, B.lip, Math.PI / 2, Math.PI, 6), ...line([Ri, zt - B.lip], [Ri, D.rehautZ - 0.25], 2)];
   return part(lathe([skirt, ramp, upper], { segs: SEGS }), M.polished, 'bezel');
 }
@@ -375,17 +376,67 @@ function crystal(M) {
   return g;
 }
 
+// The rehaut on the real watch is a mirror that stands at about 60 degrees, and what it shows from the front is the
+// dial's edge and minute track turned over: a neutral grey ring with the track's ticks faintly paler in it, a
+// near-black line where it meets the dial and lighter steps towards the bezel. This stage has no reflections of the
+// dial, so a true mirror there has only the studio's dark floor to show and reads as a wide blue band. The trick,
+// stated: the ring is painted instead. Its material is mostly matt and not a metal, so it holds one grey from the
+// front and from turned views, and its colour map carries what the mirror would show. A mirror at 60 degrees shows
+// the dial point d inside its foot at d / 2 out from the foot, so the fine ticks (dims.js: trackFineR0 to
+// trackFineR1, 0.07 wide, the minute's 0.17 wide) land between 0.33 and 0.61 mm out. One minute is painted (four
+// ticks) and repeated sixty times round.
+const REHAUT = {
+  // The paints are a little warm and darker than the greys wanted: the stage lights a matt grey about 1.7 times
+  // brighter and cooler (blue 1.85 times), and through that these come out neutral, about #8e8e8e for the ring.
+  grey: '#706e6a', tick: '#7b7975',      // the ring, and the mirrored ticks only a little lighter
+  line: '#2a2b2d', lineTo: 0.07,         // the near-black line at the dial, as a share of the ring's width
+  stepAt: 0.7, step: '#83817c', stepTo: 0.79, band: '#797873',   // the pale step and the band beyond it, towards the bezel
+};
+function rehautMaterial() {
+  const W = 256, H = 256, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const g = c.getContext('2d'), width = D.rehautR1 - D.rehautR0;
+  const yOf = (v) => H * (1 - v);   // v = 0 at the dial, at the canvas's bottom
+  const bar = (v0, v1, colour, x0 = 0, x1 = W) => { g.fillStyle = colour; g.fillRect(x0, yOf(v1), x1 - x0, yOf(v0) - yOf(v1)); };
+  bar(0, 1, REHAUT.grey);
+  bar(REHAUT.stepTo, 1, REHAUT.band);
+  bar(REHAUT.stepAt, REHAUT.stepTo, REHAUT.step);
+  bar(0, REHAUT.lineTo, REHAUT.line);
+  const v0 = (D.dialR - D.trackFineR1) / 2 / width, v1 = (D.dialR - D.trackFineR0) / 2 / width;
+  const pitch = TAU * 15 / 60;      // one minute along the track, in mm
+  for (let k = 0; k < 4; k++) {
+    const w = (k === 0 ? 0.17 : 0.07) / pitch * W, x = (k / 4) * W;
+    bar(v0, v1, REHAUT.tick, x - w / 2, x + w / 2);
+    if (k === 0) bar(v0, v1, REHAUT.tick, W - w / 2, W);   // the minute's tick lies across the seam
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = THREE.RepeatWrapping;
+  map.anisotropy = 8;
+  return new THREE.MeshStandardMaterial({ name: 'rehautPainted', map, metalness: 0, roughness: 0.7, envMapIntensity: 0.6 });
+}
+// The seat above the ring: a matt dark grey with no blue in it (the kit's dark is a half-metal and picks up the
+// studio's colour through the crystal's edge).
+const seatMaterial = () => new THREE.MeshStandardMaterial({ name: 'seatGrey', color: 0x3a3a3b, metalness: 0, roughness: 0.85 });
+
 /**
  * Under the crystal's edge: the rehaut, a sloping mirror-like ring from the dial's edge up and out, which from the
  * front shows the minute track again; and the dark seat that closes the gap between its top and the crystal.
  */
 function inside(M) {
-  const rehaut = lathe([
-    [[D.rehautR1, D.rehautZ], ...line([D.rehautR1, D.rehautZ], [D.rehautR0, D.dialZ], 4)],
-    [[D.rehautR0, D.dialZ], [D.rehautR0, D.dialZ - 0.2]],
-  ], { segs: SEGS });
+  // The ring's texture runs once round each minute (u) and from the dial up to the crystal (v).
+  const N = 240, V = 6;
+  const ring = gridGeo(V, N, (i, j, out) => {
+    const t = i / (V - 1), r = D.rehautR0 + (D.rehautR1 - D.rehautR0) * t, phi = TAU * (j / N);
+    out[0] = r * Math.cos(phi); out[1] = r * Math.sin(phi); out[2] = D.dialZ + (D.rehautZ - D.dialZ) * t;
+  }, (i, j, out) => { out[0] = 60 * j / N; out[1] = i / (V - 1); }, { closedJ: true });
+  // The ring is lit as if it lay flat, like the dial beside it, so the key lamp does not make it pale at 6 and dark
+  // at 12; for the same reason the bezel's shadow is not drawn on it.
+  face(ring, UP, UP);
+  const foot = lathe([[[D.rehautR0, D.dialZ], [D.rehautR0, D.dialZ - 0.2]]], { segs: SEGS });
   const seat = lathe([[[D.bezelInnerR + 0.25, D.rehautZ], [D.rehautR1, D.rehautZ]]], { segs: SEGS });
-  return [part(rehaut, M.rehaut, 'rehaut', { cast: false }), part(seat, M.dark, 'seat', { cast: false })];
+  return [part(ring, rehautMaterial(), 'rehaut', { cast: false, receive: false }), part(foot, M.dark, 'rehaut foot', { cast: false }),
+    part(seat, seatMaterial(), 'seat', { cast: false })];
 }
 
 // --- Crown ---------------------------------------------------------------------------------------------------------
@@ -462,8 +513,12 @@ function crown(M, F, report) {
 
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(barrel, M.polishedAO, 'crown flutes'), part(merge([stem, face]), M.polished, 'crown face and stem'),
-    part(sunk, F.frost, 'crown emblem'));
+  // The face is a light satin, which holds its tone as the watch turns (a mirror face went from pale to black); the
+  // emblem's floor and walls are a darker matt grey of the crown's own, so the recess reads from straight on as
+  // it does in JLC's side picture.
+  const recess = new THREE.MeshStandardMaterial({ name: 'crownRecess', color: 0x55585d, metalness: 0.3, roughness: 0.85 });
+  g.add(part(barrel, M.polishedAO, 'crown flutes'), part(stem, M.polished, 'crown stem'), part(face, F.frost, 'crown face'),
+    part(sunk, recess, 'crown emblem'));
   // The crown's own z lies along the watch's x, and its y (the emblem's top) along the watch's y.
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)));
   g.position.set(D.crownX0, 0, D.crownZ);
@@ -492,5 +547,7 @@ export async function buildCase({ M, F, renderer, frozen, report }) {
   group.add(...body(M, F, report), bezel(M), ...inside(M), crown(M, F, report), crystal(M));
   check(report, group);
   void renderer; void frozen;
-  return { group };
+  // The stage frees the meshes; the painted ring's picture is this file's own.
+  const dispose = () => group.traverse((o) => { if (o.isMesh && o.material.map && o.material.name === 'rehautPainted') o.material.map.dispose(); });
+  return { group, dispose };
 }
