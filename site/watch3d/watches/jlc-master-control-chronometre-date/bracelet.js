@@ -46,7 +46,7 @@ export const LINK = {
   facetOuter: 1.0,     // the V facet's length along the link at the outer edge (70 px at 73 px/mm)...
   facetInner: 0.14,    // ...and at the inner edge
   notchGap: 0.07,      // clearance between the prism's point and the notch
-  notchBevel: 0.1,     // the polished chamfer round the notch
+  notchBevel: 0.2,     // the polished chamfer round the notch: its two small mirror facets
   ridgeDrop: 0.04,     // the prism's ridge sits this far under the brushed tops
   blockBevel: 0.5,     // the polished chamfer across each end of a centre block: this long, and as deep as the
                        // prism's long edges lie (BAND.prismDrop), so chamfer and facet meet across the hairline
@@ -56,7 +56,7 @@ export const LINK = {
   plateProud: 0.12,    // ...and how far it stands out of the underside
   plateScrewR: 0.55,
   flankScrewFrom: 1.25, // a flank screw sits this far from the end of its link that is nearer the clasp (Monochrome's side view)
-  flankScrews: 6,      // links per half that carry them, counted from the seam
+  flankScrews: 6,      // the last links of each half that could carry them; the one at the seam does not, so five do
   pinR: 0.45,
   endPieceY0: 18.65,   // the end piece under each end of the case: from just outside the case back...
   endPieceY1: 19.9,    // ...to where the first centre block's underside takes over
@@ -276,7 +276,7 @@ function prism(K, B = BAND) {
 
 /**
  * A centre block about its own pin (the origin): brushed top and underside, a polished chamfer across each end.
- * emblem: an outline ([x, y], anticlockwise) sunk into the top, for the block on the seam.
+ * emblem: an outline ([x, y], anticlockwise) engraved in the top as a fine groove, for the block on the seam.
  */
 export function blockSolid(K, B = BAND, emblem = null) {
   const UP = B.thicknessUp, DOWN = B.thicknessDown, hx = rowsAt(B.widthClasp, B)[1].x1, hy = B.blockLen / 2;
@@ -289,13 +289,18 @@ export function blockSolid(K, B = BAND, emblem = null) {
     [ends(PO(), BR(0.33)), ends(BR(0.42), BR(0.33)), ends(BR(0.42), BR(0.33)), ends(BR(0.75), BR(0.33))],
     emblem ? null : BR(1), BR(1));
   if (emblem) {
-    const depth = 0.08, hole = emblem.map(p => [p[0], p[1], UP]), floor = emblem.map(p => [p[0], p[1], UP - depth]);
-    cap(K, top, true, BR(1), null, [hole]);
-    for (let i = 0; i < hole.length; i++) {   // the walls face into the sunk emblem
-      const j = (i + 1) % hole.length;
-      tri(K.polished, floor[j], floor[i], hole[i], 0.9); tri(K.polished, floor[j], hole[i], hole[j], 0.9);
+    // engraved as the real one is: a fine groove round the outline, the steel inside it left at the top's height
+    const depth = 0.07, groove = 0.1, inner = insetPoly(emblem, groove);
+    const at = (r, z) => r.map(p => [p[0], p[1], z]);
+    const O1 = at(emblem, UP), O0 = at(emblem, UP - depth), I1 = at(inner, UP), I0 = at(inner, UP - depth), n = emblem.length;
+    cap(K, top, true, BR(1), null, [O1]);
+    cap(K, O0, true, BR(0.3), null, [I0]);
+    cap(K, I1, true, BR(1));
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      tri(K.polished, O0[j], O0[i], O1[i], 0.6); tri(K.polished, O0[j], O1[i], O1[j], 0.6);   // facing in
+      tri(K.polished, I0[i], I0[j], I1[j], 0.6); tri(K.polished, I0[i], I1[j], I1[i], 0.6);   // facing out
     }
-    cap(K, floor, true, BR(0.5));
   }
   return { hx, hy };
 }

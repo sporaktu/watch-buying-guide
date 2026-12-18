@@ -1,7 +1,7 @@
 // The hidden butterfly clasp ("integrated double folding buckle") under the seam of the bracelet, built closed.
 //
 // Who builds what. This file: the one centre block on the seam (band.js's layout block with seam: true) with the JL
-// emblem sunk into it, the pin through the seam, the bridge under it with its catch, the two folding blades with
+// emblem engraved in it, the pin through the seam, the bridge under it with its catch, the two folding blades with
 // their hinge knuckles and pins, the pivots and carriers at the blades' far ends, and the push button on each flank.
 // bracelet.js: every other piece of both halves (outer links, prisms, the other centre blocks, plates, screws, end
 // pieces), including the outer links and prisms of the head segments that lie over the clasp.
