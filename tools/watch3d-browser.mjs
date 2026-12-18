@@ -34,11 +34,12 @@ const NOISE = [
 /** A usage mistake: printed without a stack, exit code 2. */
 export class UsageError extends Error {}
 
-/** Runs a tool's main function and exits with what it returns (0 pass, 1 a check failed, 2 wrong usage). */
+/** Runs a tool's main function and exits with what it returns (0 pass, 1 a check failed, 2 wrong usage). A main that
+ * returns nothing but set process.exitCode (guide-check, app-check, photos-check) exits with that, not 0. */
 export async function run(main) {
   let code = 1;
   try {
-    code = (await main()) ?? 0;
+    code = (await main()) ?? (process.exitCode || 0);
   } catch (e) {
     if (e instanceof UsageError) { console.error(e.message); code = 2; }
     else console.error('FAILED: ' + (e && e.message ? e.message : e));
