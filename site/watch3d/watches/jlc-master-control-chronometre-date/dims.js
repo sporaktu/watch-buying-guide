@@ -15,7 +15,7 @@ export const D = {
   caseBevel: 0.3,       // polished bevel along the outer top edge, 45 degrees: 0.3 in and 0.3 down
   caseEndY: 20.9,       // where the case ends and the bracelet starts, at 12 and at 6
   caseEndX: 12.2,       // half the case's width there: the first link is 24.4 wide
-  shoulderY: 16.0,      // the shoulders' top is level to here, then falls (caseTopAt)
+  shoulderY: 13.0,      // the shoulders' top is level to here, then falls in a long sweep (caseTopAt): 0.4 by 16, 1.1 by 18
   endTopZ: 0.8,         // top of the case at its end
   endUnderZ: -1.9,      // where the underside would reach at caseEndY; the end face leans in (caseEnd), so it stops near -1.35
   underY: 12.5,         // the underside is level (z 0) to here, then falls to endUnderZ
@@ -107,7 +107,7 @@ export const D = {
 };
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const FALL = 1.3;       // the shoulder's fall: nearly a plane, a little convex
+const FALL = 2.08;      // the shoulder's fall: a gentle start from shoulderY, steepening to about 38 degrees at the end
 
 /** Height of the top of the case at |y|: caseTop to shoulderY, endTopZ at the end (and on along the same curve). */
 export function caseTopAt(y) {
