@@ -19,53 +19,49 @@ const PROUD = 0.02;      // [E] Chromalight lume pad proud of metal top face (mm
 const BEAT = 8;          // [P] Calibre 3285, 28,800 vph (4 Hz): 8 steps per second
 const MIN_AIR = 0.05;    // minimum clearance before raising a report warning (mm)
 
-// Hand geometry measured on front.png (scale 47.95 px/mm, hand pivot (1985, 2945) px, scaled by
-// dialR/rawDialR = 13.95/13.37 = 1.0434 to align with dims.js dial radii) and verified against
-// dial-macro.jpg, three-quarter.jpg and lume.jpg.
-// NOTE: front.png raw hour hand reads 7.75 mm (8.09 mm scaled) vs D.hourLen = 8.55 mm; we use D.hourLen
-// from dims.js and proportion the Mercedes circle and tip cleanly to it.
+// Hand geometry measured on front.png (48.015 px/mm) locked to D.dialR = 13.48 and verified against
+// dial-macro.jpg, three-quarter.jpg and lume.jpg. Hour hand length matches front.png (D.hourLen = 8.05 mm).
 const GMT = {
-  hub: 1.38,             // [R] widest lowest turned hub radius (mm)
+  hub: 1.34,             // [R] widest lowest turned hub radius (mm)
   shaftStart: 0.85,      // [E] tucked cleanly inside GMT hub
-  shaftHalf0: 0.24,      // [R] green shaft half-width near hub (0.48 mm wide)
-  shaftHalf1: 0.19,      // [R] green shaft half-width at triangle base (0.38 mm wide)
-  triBase: 10.35,        // [R] triangle base radius (front.png 9.95 * 1.043 = 10.38 mm)
-  triHalf: 1.50,         // [R] triangle base half-width (3.00 mm base; front.png 2.90 * 1.043 = 3.03 mm)
-  rim: 0.26,             // [R] perpendicular metal border width around triangular lume pad
+  shaftHalf0: 0.23,      // [R] green shaft half-width near hub (0.46 mm wide)
+  shaftHalf1: 0.18,      // [R] green shaft half-width at triangle base (0.36 mm wide)
+  triBase: 10.05,        // [R] triangle base radius (front.png 9.95 mm)
+  triHalf: 1.45,         // [R] triangle base half-width (2.90 mm base on front.png)
+  rim: 0.25,             // [R] perpendicular metal border width around triangular lume pad
 };
 
 const HOUR = {
-  stem: 0.55,            // [R] half-width of the stem (1.10 mm across on front.png)
-  ringY: 5.05,           // [R] centre of the Mercedes circle (front.png 4.80 * 1.043 = 5.01 mm)
-  ringR: 1.66,           // [R] outer radius of the Mercedes circle (front.png 1.65 mm raw)
-  rim: 0.26,             // [R] width of the outer rhodium rim round the circular lume
-  bar: 0.13,             // [R] half-width of each of the three Mercedes spokes (0.26 mm across)
-  tipHalf: 0.78,         // [R] half-width where the pointed tip leaves the Mercedes circle
-  stemLume: [1.42, 3.28, 0.27],   // [R] stem lume strip: [y0, y1, halfWidth]
-  tipLume: [6.96, 7.92, 0.31],    // [R] tip lume triangle: [baseY, apexY, baseHalfWidth]
-  hub: 1.18,             // [R] hour hand hub radius (front.png 1.15 mm scaled)
+  stem: 0.53,            // [R] half-width of the stem (1.06 mm across on front.png)
+  ringY: 4.78,           // [R] centre of the Mercedes circle (front.png 4.78 mm)
+  ringR: 1.60,           // [R] outer radius of the Mercedes circle (front.png 1.60 mm)
+  rim: 0.25,             // [R] width of the outer rhodium rim round the circular lume
+  bar: 0.125,            // [R] half-width of each of the three Mercedes spokes (0.25 mm across)
+  tipHalf: 0.74,         // [R] half-width where the pointed tip leaves the Mercedes circle
+  stemLume: [1.36, 3.06, 0.26],   // [R] stem lume strip: [y0, y1, halfWidth]
+  tipLume: [6.56, 7.48, 0.29],    // [R] tip lume triangle inside D.hourLen = 8.05: [baseY, apexY, baseHalfWidth]
+  hub: 1.14,             // [R] hour hand hub radius
 };
 
 const MINUTE = {
-  half: 0.61,            // [R] blade half-width (1.22 mm across; front.png 1.18 * 1.043 = 1.23 mm)
-  neck: 0.43,            // [R] narrowed neck half-width leaving the hub
-  neckEnd: 1.05,         // [R] end of narrow neck before flaring to full blade width
-  full: 1.90,            // [R] blade reaches full width here
-  shoulder: 10.65,       // [R] edges taper from here to sharp point at D.minuteLen (13.20)
-  lume: [2.05, 10.45, 0.29],      // [R] long lume strip: [y0, y1, halfWidth]
-  hub: 1.00,             // [R] minute hand hub radius (front.png 0.98 mm scaled)
+  half: 0.59,            // [R] blade half-width (1.18 mm across on front.png)
+  neck: 0.42,            // [R] narrowed neck half-width leaving the hub
+  neckEnd: 1.02,         // [R] end of narrow neck before flaring to full blade width
+  full: 1.85,            // [R] blade reaches full width here
+  shoulder: 10.25,       // [R] edges taper from here to sharp point at D.minuteLen (12.75)
+  lume: [1.98, 10.05, 0.28],      // [R] long lume strip: [y0, y1, halfWidth]
+  hub: 0.96,             // [R] minute hand hub radius
 };
 
 const SECONDS = {
-  // NOT IN DIMS: front.png reads lollipop dot centre at 6.95 mm raw (7.25 mm scaled to dialR = 13.95);
-  // using 7.45 mm keeps the 0.85 mm ring (top 8.30) cleanly inside the 12 triangle tip (8.45) and 3/6 batons (8.75).
-  dotY: 7.45,            // [R] centre of the lollipop lume dot
-  dotR: 0.60,            // [R] radius of the Chromalight dome dot
-  ringR: 0.85,           // [R] outer radius of the polished lollipop ring
-  weightY: 4.55,         // [R] centre of the round tail counterweight (front.png 4.45 * 1.043 = 4.64 mm)
-  weightR: 0.55,         // [R] counterweight disc radius
-  hub: 0.80,             // [R] seconds hand hub radius (front.png 0.76..0.80 mm)
-  capR: 0.26,            // [R] central polished cap outer radius
+  // NOT IN DIMS: front.png reads lollipop dot centre ~7.0..7.15 mm; 7.15 + 0.82 = 7.97 clears 12 triangle tip (8.18).
+  dotY: 7.15,            // [R] centre of the lollipop lume dot
+  dotR: 0.58,            // [R] radius of the Chromalight dome dot
+  ringR: 0.82,           // [R] outer radius of the polished lollipop ring
+  weightY: 4.40,         // [R] centre of the round tail counterweight (front.png 4.45 mm)
+  weightR: 0.53,         // [R] counterweight disc radius
+  hub: 0.77,             // [R] seconds hand hub radius
+  capR: 0.25,            // [R] central polished cap outer radius
   pinR: 0.11,            // [R] dark recessed central pinhole radius (visible on front.png & dial-macro.jpg)
 };
 

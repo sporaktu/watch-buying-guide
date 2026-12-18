@@ -21,29 +21,29 @@ import { BRUSH_TILE, arc, extrude, roundPoly, bevelPlate, insetPoly, gridGeo } f
 import { BAND, rowsAt, barsOf, solveBand } from './band.js';
 import { coronetShapes } from './coronet.js';
 
-/** Clasp dimensions, mm. Pin-to-pin span (2 * BAND.head = 37.2) and row splits come from band.js. */
+/** Clasp dimensions, mm. Pin-to-pin span (2 * BAND.head = 36.4) and row splits come from band.js. */
 export const CLASP = {
   // NOT IN DIMS: clasp dimensions live locally here; source marks match research/watch3d/gmt-master-ii-126720vtnr.md.
   width: 17.2,          // [R] across the cover (15.6 / 17.2 = 0.907 vs 0.898 on clasp-closed.jpg)
   coverY0: -9.8,        // [R] catch end of cover
   coverY1: 15.6,        // [R] hinge end of cover -> 25.4 mm long (25.4 / 17.2 = 1.477 vs 1.475 on clasp-closed.jpg)
-  catchY0: -21.05,      // [E] far end of catch rails, flush with catch-end knuckles' noses
-  catchSplit: -15.65,   // [R] split between safety catch cap (5.60 mm) and rails (5.40 mm) on clasp-closed.jpg
-  catchY1: -10.05,      // [R] 0.25 mm seam gap to cover -> 11.00 mm total safety catch length
-  // Heights outward from the pin line (+o). Estimates proportioned from clasp-open.jpg and side.jpg.
-  face: 2.05,           // [E] brushed outer side strips of cover and catch (0.40 proud of BAND.thicknessUp = 1.65)
-  band: 2.35,           // [E] mirror-polished raised centre band and coronet plate (0.30 proud of face)
+  catchY0: -20.55,      // [E] far end of catch rails, flush with catch-end knuckles' noses
+  catchSplit: -15.55,   // [R] split between safety catch cap and rails on clasp-closed.jpg
+  catchY1: -10.05,      // [R] 0.25 mm seam gap to cover -> 10.50 mm total safety catch length
+  // Heights outward from the pin line (+o), proportioned to sleek 3.00 mm Oyster links (BAND.thicknessUp = 1.50).
+  face: 1.90,           // [E] brushed outer side strips of cover and catch (0.40 proud of BAND.thicknessUp = 1.50)
+  band: 2.20,           // [E] mirror-polished raised centre band and coronet plate (0.30 proud of face)
   bandHalf: 3.93,       // [R] half-width of polished centre band (7.86 mm = 0.457 of 17.2 vs 0.464 on clasp-closed.jpg)
   bandCamber: 0.035,    // [E] subtle transverse crown across polished centre band so studio light rolls smoothly
   bandBevel: 0.10,      // [E] crisp polished bevel along the edges of the raised centre band & coronet plate
-  coverUnder: 1.25,     // [E] floor of the cover's interior channel
-  catchUnder: 1.60,     // [E] floor of the safety catch cap
-  lip: -0.85,           // [E] lower rim of the tall curved polished walls (2.90 mm tall; blades read below it)
+  coverUnder: 1.12,     // [E] floor of the cover's interior channel
+  catchUnder: 1.46,     // [E] floor of the safety catch cap
+  lip: -0.78,           // [E] lower rim of the tall curved polished walls (2.68 mm tall; blades read below it)
   wall: 0.76,           // [E] wall thickness (inside XI = 7.84 mm, 0.08 mm clear of 7.76 mm outer knuckles)
   bulge: 0.16,          // [E] subtle outward bow of the polished walls so they band reflections cleanly
-  chamfer: 0.30,        // [E] polished chamfer along the top outer edges
-  bow: 0.32,            // [E] gentle longitudinal wrist arch along the clasp (side.jpg)
-  bowSpan: 15.8,        // [E] longitudinal arch falls smoothly to zero by +-bowSpan
+  chamfer: 0.28,        // [E] polished chamfer along the top outer edges
+  bow: 0.30,            // [E] gentle longitudinal wrist arch along the clasp (side.jpg)
+  bowSpan: 15.6,        // [E] longitudinal arch falls smoothly to zero by +-bowSpan
   scoopHalf: 2.30,      // [R] half-width of polished thumb scoop (4.60 mm across 7.86 mm band, clasp-closed.jpg)
   scoopDepth: 1.65,     // [R] depth of dished polished thumb scoop into the cover's centre band
   coronet: 4.8,         // [R] height of raised Rolex coronet on the safety catch (clasp-closed.jpg)
@@ -52,18 +52,18 @@ export const CLASP = {
   // NOT IN DIMS: local thickening so slim print-drawn coronet.js prongs read as stout 3D cast relief fingers.
   embolden: 0.15,       // [E] outward offset applied to coronet prong & ball outlines
   // Outer-row knuckles at both ends. Estimates verified against clasp-closed.jpg and trespass check.
-  padTopCatch: 2.20,    // [E] catch-end outer knuckles stand slightly proud of catch strips (clasp-closed.jpg)
+  padTopCatch: 2.05,    // [E] catch-end outer knuckles stand slightly proud of catch strips (clasp-closed.jpg)
   padTopHinge: BAND.thicknessUp, // [E] hinge-end Easylink outer knuckles match link height, lower than cover
-  padUnder: -1.78,      // [E] knuckle underside, biting into the wrist-side tie plates
-  padClear: 0.30,       // [E] air between knuckle nose and last link's outer bar
+  padUnder: -1.64,      // [E] knuckle underside, biting into the wrist-side tie plates
+  padClear: 0.28,       // [E] air between knuckle nose and last link's outer bar
   pinR: 0.45,           // [E] screw shaft radius
   // Wrist-side folding mechanism (estimated from clasp-open.jpg and side.jpg).
-  tongue: [0.75, 1.50],                                       // [E] stepped-down cover tongue tucked under catch
-  blade1: { y0: -13.0, y1: 13.6, o0: -0.78, o1: -0.05, w: 9.6 },  // [E] middle folding blade (M.satin)
-  blade2: { y0: -13.0, y1: 13.4, o0: -2.06, o1: -1.34, w: 11.8 }, // [E] inner folding blade against wrist (M.satin)
-  plate: [-2.10, -1.72],                                      // [E] Easylink tie plate & catch-end bridge
-  plateEnd: 17.5,                                             // [E] |y| where plates stop, clearing centre bar dip
-  maxWrist: BAND.thicknessDown + 0.5,                         // [E] wrist-side clearance ceiling (2.15 mm)
+  tongue: [0.65, 1.38],                                       // [E] stepped-down cover tongue tucked under catch
+  blade1: { y0: -12.6, y1: 13.2, o0: -0.70, o1: -0.02, w: 9.6 },  // [E] middle folding blade (M.satin)
+  blade2: { y0: -12.6, y1: 13.0, o0: -1.92, o1: -1.24, w: 11.8 }, // [E] inner folding blade against wrist (M.satin)
+  plate: [-1.96, -1.58],                                      // [E] Easylink tie plate & catch-end bridge
+  plateEnd: 17.1,                                             // [E] |y| where plates stop, clearing centre bar dip
+  maxWrist: BAND.thicknessDown + 0.5,                         // [E] wrist-side clearance ceiling (2.00 mm)
 };
 
 const C = CLASP;

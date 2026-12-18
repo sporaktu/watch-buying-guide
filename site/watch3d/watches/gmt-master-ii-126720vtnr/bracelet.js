@@ -2,9 +2,10 @@
 // articulated links and two solid end links. The loop is band.js's (solveBand); the Oysterlock clasp from pin N of one
 // half to pin N of the other is clasp.js's.
 //
-// Finish contrast (ref. 126720VTNR Oyster bracelet — verified on front.png, three-quarter.jpg, bracelet.jpg, clasp-open.jpg):
+// Finish contrast (ref. 126720VTNR Oyster bracelet — verified on front.png, three-quarter.jpg, bracelet.jpg, back.jpg):
 //   - Outer rows (and end-link outer shoulders): satin-brushed along the bracelet (M.brushedAO)
-//   - Centre row (and end-link centre tab):      mirror-polished (M.polishedAO) with smooth valley AO in joints
+//   - Centre row (and end-link centre tab):      mirror-polished top & rounded ends (M.polishedAO), SATIN-BRUSHED
+//                                                wrist-facing underside (M.brushedAO) matching ref/back.jpg!
 //   - Outer flanks and screw heads/stubs:        mirror-polished (M.polishedAO), true curved normals via gridGeo
 //   - Internal joint fillers (tongues/webs/washers): matte dark steel shadow so zero daylight shows through any seam
 //
@@ -19,25 +20,26 @@ export const BRACELET = BAND;
 
 const DEG = Math.PI / 180;
 
-// Local shape constants of this file (estimates read from front.png, three-quarter.jpg, bracelet.jpg, clasp-open.jpg, back.jpg):
+// Local shape constants of this file (estimates read from front.png, three-quarter.jpg, bracelet.jpg, side.jpg, back.jpg):
 // NOT IN DIMS:
-const ROLL_TOP = 0.85;      // [E] radius of roll from a bar's top into its end face (~0.8–0.9 mm highlight band on front.png)
-const ROLL_UNDER = 1.05;    // [E] underside end roll radius; clears neighbouring bar ends up to 35+ deg joint turn
-const LONG_CROWN = 0.14;    // [E] gentle longitudinal crown along each bar's top face
-const EDGE = 0.17;          // [E] eased long-edge chamfer radius on each bar (crisp hairline between brushed/polished rows)
-const CROSS_CROWN = 0.038;  // [E] slight pillow crown across each bar's width (gives multi-tone mirror sweep on centre row)
-const FLANK_BULGE = 0.05;   // [E] outward crown on polished flanks so they reflect multiple studio tones
-const HEAD_R = 0.98;        // [E] slotted screw head radius (~1.96 mm dia on 3.30 mm flank, clasp-open.jpg)
-const SLOT_HALF = 0.16;     // [E] half-width of screw head slot (0.32 mm slot)
-const STUB_R = 0.80;        // [E] plain round screw stub radius on opposite flank (clasp-open.jpg)
+const ROLL_TOP = 0.56;      // [E] tighter roll from bar top into end face so links read as a sleek continuous Oyster
+const ROLL_UNDER = 0.84;    // [E] underside end roll radius; clears neighbouring bar ends cleanly at 28.9 deg max turn
+const LONG_CROWN = 0.09;    // [E] subtle longitudinal crown along each bar's top face
+const EDGE = 0.14;          // [E] crisp eased long-edge chamfer between brushed outer and polished centre rows
+const CROSS_CROWN = 0.032;  // [E] slight pillow crown across each bar's width (multi-tone mirror sweep on centre row)
+const FLANK_BULGE = 0.045;  // [E] outward crown on polished flanks so they reflect multiple studio tones
+const HEAD_R = 0.86;        // [E] slotted screw head radius (~1.72 mm dia on 3.00 mm flank, clasp-open.jpg)
+const SLOT_HALF = 0.14;     // [E] half-width of screw head slot (0.28 mm slot)
+const STUB_R = 0.72;        // [E] plain round screw stub radius on opposite flank (clasp-open.jpg)
 const PROUD = 0.02;         // [E] screw head & stub stand this far proud of the flank
-const WASHER_R = 1.25;      // [E] dark shadow disc around each screw inside the 0.08 mm row hairline
-const END_IN = 15.8;        // [E] NOT IN DIMS: inner |y| of solid end link (overlaps >= 0.2 mm into case wall under bezelBaseR=19.45, stays above z=0)
+const WASHER_R = 1.10;      // [E] dark shadow disc around each screw inside the 0.07 mm row hairline
+const END_IN = 15.8;        // [E] NOT IN DIMS: inner |y| of solid end link (overlaps >= 0.2 mm into case wall under bezelBaseR=19.45)
 const END_FLOOR = 0.14;     // [E] end link underside offset above lugUnder(y), keeping underside > 0 at END_IN
 const END_SIDE = 0.03;      // [E] end link outer shoulders run this far into lug inner faces (x = +-10.0) for zero slit
 const END_BLEND_Y = 20.0;   // [E] |y| where the end-link centre tab underside begins blending down to full link thickness
 const HANG_MAX = 1.0;       // [E] max allowed projection of end-link centre tab below lug tips under screw 0
 const CLEAR_MIN = 0.1;      // [E] minimum allowed clearance between consecutive bars in the same row at solved joints
+const UNDERSIDE_NZ = -0.72; // [E] normal.z threshold separating wrist-facing brushed underside from polished ends/top
 
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
@@ -191,8 +193,43 @@ function squareCap(cap, xOf, side) {
 }
 
 /**
+ * Split a painted bar skin into wrist-facing underside triangles (brushed) and top/end triangles (polished)
+ * using the vertex normal z component (-Z is wrist-facing in both link and end-link frames).
+ * Preserves exact positions, curved normals, longitudinal brush UVs, and valley AO vertex colours with zero seams.
+ */
+function splitUnderside(skinGeo) {
+  const src = skinGeo.index ? skinGeo.toNonIndexed() : skinGeo;
+  const P = src.attributes.position, N = src.attributes.normal;
+  const U = src.attributes.uv, C = src.attributes.color;
+  const makeBucket = () => ({ pos: [], nor: [], uv: [], col: [] });
+  const under = makeBucket(), over = makeBucket();
+  for (let i = 0; i < P.count; i += 3) {
+    const nz = (N.getZ(i) + N.getZ(i + 1) + N.getZ(i + 2)) / 3;
+    const dst = nz < UNDERSIDE_NZ ? under : over;
+    for (let k = 0; k < 3; k++) {
+      const idx = i + k;
+      dst.pos.push(P.getX(idx), P.getY(idx), P.getZ(idx));
+      dst.nor.push(N.getX(idx), N.getY(idx), N.getZ(idx));
+      dst.uv.push(U.getX(idx), U.getY(idx));
+      dst.col.push(C.getX(idx), C.getY(idx), C.getZ(idx));
+    }
+  }
+  const toGeo = (b) => {
+    if (!b.pos.length) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+    g.setIndex(Array.from({ length: b.pos.length / 3 }, (_, k) => k));
+    return g;
+  };
+  return { brushed: toGeo(under), polished: toGeo(over) };
+}
+
+/**
  * One extruded bar spanning x0(y)..x1(y).
- *   skinFinish - 'brushed' (outer rows/shoulders) or 'polished' (centre row/tab)
+ *   skinFinish - 'brushed' (outer rows/shoulders) or 'polished' (centre row/tab; underside automatically brushed)
  *   open       - -1 or +1 when that side is the bracelet's outer polished flank; 0 when both sides face hairlines
  * Returns { brushed: [...], polished: [...], surface }.
  */
@@ -212,8 +249,13 @@ function bar(poly, shade, x0, x1, {
   const cols = e.skin.attributes.position.count / (n + 1);
   const skinGeo = paint(e.skin, (k) => shade[Math.floor(k / cols) % n]);
   const brushed = [], polished = [];
-  if (skinFinish === 'polished') polished.push(skinGeo);
-  else brushed.push(skinGeo);
+  if (skinFinish === 'polished') {
+    const split = splitUnderside(skinGeo);
+    if (split.brushed) brushed.push(split.brushed);
+    if (split.polished) polished.push(split.polished);
+  } else {
+    brushed.push(skinGeo);
+  }
 
   const inset = Math.min(edge, (width / 2) * 0.45) + crown;
   const nor = polyNormals(poly);
@@ -537,7 +579,7 @@ function linkGeometry(k, prof, tongues, o = BAND, headSide = -1) {
   dark.push(disc((r0[0].x1 + r0[1].x0) / 2), disc((r0[1].x1 + r0[2].x0) / 2));
 
   // Internal web where link k's three bars overlap (blocks daylight through both row hairlines inside the link).
-  const web = [[p / 4 + 0.8, -1.0], [(3 * p) / 4 - 0.8, -1.0], [(3 * p) / 4 - 0.8, 0.95], [p / 4 + 0.8, 0.95]];
+  const web = [[p / 4 + 0.65, -0.88], [(3 * p) / 4 - 0.65, -0.88], [(3 * p) / 4 - 0.65, 0.85], [p / 4 + 0.65, 0.85]];
   const rm = at(p / 2);
   dark.push(prism(web, rm[0].x1 - 0.4, rm[1].x0 + 0.4, 0.06), prism(web, rm[1].x1 - 0.4, rm[2].x0 + 0.4, 0.06));
 
@@ -659,7 +701,7 @@ export function buildBracelet({ M, report } = {}) {
   const end = endLinkGeometry(endProf, o);
 
   const rows0 = rowsAt(o.widthLug, o);
-  const endDark = [prism([[END_IN + 0.5, 0.8], [END_IN + 3.0, 0.8], [END_IN + 3.0, 3.8], [END_IN + 0.5, 3.8]], -1, 1, 0.06)];
+  const endDark = [prism([[END_IN + 0.5, 0.7], [END_IN + 2.8, 0.7], [END_IN + 2.8, 3.4], [END_IN + 0.5, 3.4]], -1, 1, 0.06)];
   for (const t of J.endTongues) {
     const r = rows0[t.row];
     if (t.row === 1) {

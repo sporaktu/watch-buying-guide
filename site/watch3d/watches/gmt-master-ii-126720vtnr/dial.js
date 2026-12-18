@@ -23,50 +23,50 @@ const HIGH = D.markerTop - D.dialZ;   // 0.45 mm: height of applied marker rims 
 const HALF = D.dialR + 0.08;          // half-extent of dial canvas textures in mm
 
 // ---------------------------------------------------------------------------------------------------------------
-// Local dial print & layout figures measured on front.png (scaled * 1.045 to D.dialR = 13.95) and dial-macro.jpg.
+// Local dial print & layout figures measured on front.png (48.015 px/mm, visible dialR 13.32 mm -> D.dialR = 13.48).
 // ---------------------------------------------------------------------------------------------------------------
 
-// NOT IN DIMS: printed white coronet below 12 triangle (front.png: y=6.17, h=2.06, w=1.79 -> *1.045).
-// Leaves a ~0.99 mm black gap below the 12 triangle tip (y = 8.45), matching front.png and dial-macro.jpg.
-const TOP_CORONET = { y: 6.45, h: 2.02, w: 1.76 };
+// NOT IN DIMS: printed white coronet below 12 triangle (front.png: y=6.17, h=1.96, w=1.70).
+// Leaves a ~0.96 mm black gap below the 12 triangle tip (y = 8.18), matching front.png and dial-macro.jpg.
+const TOP_CORONET = { y: 6.24, h: 1.96, w: 1.70 };
 
-// NOT IN DIMS: ROLEX serif capitals (front.png: y=4.44, cap=1.00, w=6.78 -> *1.045).
+// NOT IN DIMS: ROLEX serif capitals (front.png: y=4.44, cap=1.00, w=6.78).
 const ROLEX = {
-  cap: 1.04, y: 4.64, width: 7.05,
+  cap: 1.00, y: 4.49, width: 6.82,
   glyphs: [['R', 0], ['O', 1.50], ['L', 2.94], ['E', 4.21], ['X', 5.51]],
 };
 
-// NOT IN DIMS: single-line secondary text lines in Jost (front.png -> *1.045).
-const TOP_SUB = { text: 'OYSTER PERPETUAL DATE', cap: 0.62, y: 3.45, width: 11.55, weight: 500, track: 0.08 };
-const GMT_LINE = { prefix: 'GMT-MASTER ', cap: 0.70, y: -4.22, width: 7.20, weight: 500, track: 0.06 };
+// NOT IN DIMS: single-line secondary text lines in Jost (locked to D.dialR = 13.48).
+const TOP_SUB = { text: 'OYSTER PERPETUAL DATE', cap: 0.60, y: 3.34, width: 11.16, weight: 500, track: 0.08 };
+const GMT_LINE = { prefix: 'GMT-MASTER ', cap: 0.68, y: -4.08, width: 6.96, weight: 500, track: 0.06 };
 const BOT_LINES = [
-  { text: 'SUPERLATIVE CHRONOMETER', cap: 0.54, y: -5.30, width: 8.90, weight: 450, track: 0.06 },
-  { text: 'OFFICIALLY CERTIFIED', cap: 0.52, y: -6.12, width: 6.95, weight: 450, track: 0.06 },
+  { text: 'SUPERLATIVE CHRONOMETER', cap: 0.52, y: -5.12, width: 8.60, weight: 450, track: 0.06 },
+  { text: 'OFFICIALLY CERTIFIED', cap: 0.50, y: -5.92, width: 6.72, weight: 450, track: 0.06 },
 ];
 
-// NOT IN DIMS: 6 o'clock SWISS [coronet] MADE curved along outer dial rim, tops inward (front.png -> *1.045).
+// NOT IN DIMS: 6 o'clock SWISS [coronet] MADE curved along outer dial rim, tops inward.
 const EDGE = {
-  r: 13.52, cap: 0.36, weight: 600,
-  words: [['SWISS', 188.0, 2.28], ['MADE', 172.0, 2.28]],
-  coronet: { r: 13.44, h: 0.72, w: 0.68 },
+  r: 13.06, cap: 0.35, weight: 600,
+  words: [['SWISS', 188.0, 2.20], ['MADE', 172.0, 2.20]],
+  coronet: { r: 12.98, h: 0.69, w: 0.65 },
 };
 
 // NOT IN DIMS: minute track tick widths & short ticks clearing SWISS (31, 32) and MADE (28, 29) on front.png.
-const TRACK = { w: 0.10, hourW: 0.18, hourIn: 0.06, shortR1: 13.26, shortIndices: new Set([28, 29, 31, 32]) };
+const TRACK = { w: 0.10, hourW: 0.18, hourIn: 0.06, shortR1: 12.82, shortIndices: new Set([28, 29, 31, 32]) };
 
-// NOT IN DIMS: 9 o'clock date aperture corner radius, recess depth, and numeral sizing.
+// NOT IN DIMS: 9 o'clock date aperture corner radius, recess depth, and bold numeral sizing filling the Cyclops.
 const DATE_APERTURE = {
-  corner: 0.32,
-  bevelIn: 0.11,
-  wallBottom: -0.28,
-  cardZ: -0.22,
+  corner: 0.30,
+  bevelIn: 0.10,
+  wallBottom: -0.24,
+  cardZ: -0.18,
   cardPad: 0.45,
-  digitH: 2.46,
+  digitH: 2.74,
 };
 
-// NOT IN DIMS: applied 12 triangle & 3/6 baton geometry (measured on front.png -> *1.045, outer edge aligned to D.markerR1).
-const TRI = { base: 12.68, tipY: 8.45, half: 1.88, corner: 0.12, tip: 0.11, rim: 0.26 };
-const BATON = { r0: 8.75, r1: D.markerR1, half: 0.975, corner: 0.12, rim: 0.24 };
+// NOT IN DIMS: applied 12 triangle & 3/6 baton geometry locked to D.markerR1 (12.35) and D.dialR (13.48).
+const TRI = { base: D.markerR1, tipY: 8.18, half: 1.82, corner: 0.12, tip: 0.11, rim: 0.25 };
+const BATON = { r0: 8.48, r1: D.markerR1, half: 0.94, corner: 0.12, rim: 0.24 };
 const DOT = { r: D.dotR, radius: D.dotDiam / 2, rim: 0.24, segs: 56 };
 
 // Surface canvas encoding: green channel = roughness (gloss lacquer 0.10 vs matte white print 0.59).
@@ -386,26 +386,26 @@ function paintDateCard(x, size, cardW, cardH, day) {
   x.fillStyle = PALETTE.dateBg;
   x.fillRect(0, 0, size, size);
 
-  // Subtle drop shadow cast by the recessed dial aperture lip onto the matte white date disc
+  // Subtle drop shadow cast by the recessed dial aperture lip onto the bright matte white date disc
   const ax0 = ((cardW - D.dateW) / 2 / cardW) * size;
   const ax1 = ((cardW + D.dateW) / 2 / cardW) * size;
   const ay0 = ((cardH - D.dateH) / 2 / cardH) * size;
   const ay1 = ((cardH + D.dateH) / 2 / cardH) * size;
-  const sTop = x.createLinearGradient(0, ay0, 0, ay0 + 0.14 * (ay1 - ay0));
-  sTop.addColorStop(0, 'rgba(0,0,0,0.28)'); sTop.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = sTop; x.fillRect(ax0, ay0, ax1 - ax0, 0.14 * (ay1 - ay0));
+  const sTop = x.createLinearGradient(0, ay0, 0, ay0 + 0.10 * (ay1 - ay0));
+  sTop.addColorStop(0, 'rgba(0,0,0,0.14)'); sTop.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = sTop; x.fillRect(ax0, ay0, ax1 - ax0, 0.10 * (ay1 - ay0));
 
-  const sLeft = x.createLinearGradient(ax0, 0, ax0 + 0.11 * (ax1 - ax0), 0);
-  sLeft.addColorStop(0, 'rgba(0,0,0,0.22)'); sLeft.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = sLeft; x.fillRect(ax0, ay0, 0.11 * (ax1 - ax0), ay1 - ay0);
+  const sLeft = x.createLinearGradient(ax0, 0, ax0 + 0.08 * (ax1 - ax0), 0);
+  sLeft.addColorStop(0, 'rgba(0,0,0,0.10)'); sLeft.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = sLeft; x.fillRect(ax0, ay0, 0.08 * (ax1 - ax0), ay1 - ay0);
 
-  const sBot = x.createLinearGradient(0, ay1, 0, ay1 - 0.08 * (ay1 - ay0));
-  sBot.addColorStop(0, 'rgba(0,0,0,0.12)'); sBot.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = sBot; x.fillRect(ax0, ay1 - 0.08 * (ay1 - ay0), ax1 - ax0, 0.08 * (ay1 - ay0));
+  const sBot = x.createLinearGradient(0, ay1, 0, ay1 - 0.06 * (ay1 - ay0));
+  sBot.addColorStop(0, 'rgba(0,0,0,0.05)'); sBot.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = sBot; x.fillRect(ax0, ay1 - 0.06 * (ay1 - ay0), ax1 - ax0, 0.06 * (ay1 - ay0));
 
-  const sRight = x.createLinearGradient(ax1, 0, ax1 - 0.08 * (ax1 - ax0), 0);
-  sRight.addColorStop(0, 'rgba(0,0,0,0.12)'); sRight.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = sRight; x.fillRect(ax1 - 0.08 * (ax1 - ax0), ay0, 0.08 * (ax1 - ax0), ay1 - ay0);
+  const sRight = x.createLinearGradient(ax1, 0, ax1 - 0.06 * (ax1 - ax0), 0);
+  sRight.addColorStop(0, 'rgba(0,0,0,0.05)'); sRight.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = sRight; x.fillRect(ax1 - 0.06 * (ax1 - ax0), ay0, 0.06 * (ax1 - ax0), ay1 - ay0);
 
   // Draw the day number centred in mm coordinates (+Y up)
   const kx = size / cardW, ky = size / cardH;
@@ -413,13 +413,13 @@ function paintDateCard(x, size, cardW, cardH, day) {
 
   const str = String(Math.max(1, Math.min(31, Math.round(day))));
   const chars = [...str];
-  const gap = 0.15;
+  const gap = 0.14;
   const h = DATE_APERTURE.digitH;
-  const squeeze = chars.length === 2 ? 0.98 : 1.02;
+  const squeeze = chars.length === 2 ? 0.99 : 1.03;
   const totalU = chars.reduce((s, ch) => s + (DATE_GLYPH_W[ch] || 0.62) * squeeze, 0) + gap * (chars.length - 1);
 
   x.strokeStyle = PALETTE.dateInk;
-  x.lineWidth = 0.148;
+  x.lineWidth = 0.155;
   x.lineJoin = 'round';
   x.lineCap = 'round';
   x.save();
