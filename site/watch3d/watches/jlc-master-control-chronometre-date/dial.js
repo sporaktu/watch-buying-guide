@@ -26,13 +26,13 @@ const RIM = 240;                 // points round the edge
 
 // The sunray: a metal brushed in rays from the centre under a clear lacquer. The anisotropy map says which way the
 // brushing spreads the light at each point; the fine rays are in the height map (and, faintly, in the colour).
-const SUNRAY = { anisotropy: 0.7, rays: 14000, bump: 0.06 };
+const SUNRAY = { anisotropy: 0.7, rays: 14000, bump: 0.06, lean: [[90, 1], [360, 1.5], [1440, 5], [2880, 5]] };   // lean: [rays round the dial, degrees]
 // The lacquer's colour from the centre out: [radius in mm, colour], falling off faster over the last millimetre and a
 // half, where the picture's track stands on a darker band.
 // ASK: finish.js has COL.dialCentre 0x5a6b7d, dialMid 0x3a4b5e and dialEdge 0x1f2a38. Under this stage they came out
 // a deeper, purer blue than the watch (blue twice the red in the shadows, where JLC's picture and the photographs
-// have about one and a half), so these are the same steps with the red and green lifted towards grey.
-const TONE = [[0, 0x646f7b], [7.5, 0x444e5a], [13.4, 0x303842], [14.7, 0x242a32], [HALF, 0x242a32]];
+// have about one and a half), so these are the same steps a fifth lighter, with the red and green lifted towards grey.
+const TONE = [[0, 0x788594], [7.5, 0x525e6c], [13.4, 0x3a434f], [14.7, 0x2b323c], [HALF, 0x2b323c]];
 const BAND = { r0: D.printR, colour: 0x191e25 };   // outside the print the dial is plain and dark to its edge
 
 // The track, read on the picture (see dims.js for the radii). Where it differs from dims.js's notes: the inner row
@@ -60,10 +60,6 @@ const DATE = {
 const STEP = TAU / 31;
 
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
-const mixHex = (a, b, t) => {
-  const ch = (s) => Math.round(((a >> s) & 255) * (1 - t) + ((b >> s) & 255) * t);
-  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
-};
 
 // ---------------------------------------------------------------- the traced lettering
 // Closed outlines as x, y, x, y... in units of 0.002 mm from the dial's centre, +Y to 12; holes are outlines too (the
@@ -169,15 +165,29 @@ function canvasTexture(canvas, aniso, srgb = true) {
 /**
  * Which way the brushing spreads the light at each point of the plate: across the rays, that is, round the centre.
  * A lamp then lights two opposite wedges of the dial, which turn as the watch or the light does.
+ *
+ * Real brushing is not perfectly radial: each scratch lies a few degrees off its radius, which is what opens the
+ * wedge out into a broad soft sector made of fine bright lines (with every ray true, the wedge is a hard streak whose
+ * width only the finish's roughness sets). So each ray here leans by a small angle of its own, the same all the way
+ * out: layers of rays from 4 degrees wide down to an eighth, the fine ones leaning most, so the sector stays soft.
  */
-function sunrayMap(size = 512) {
+function sunrayMap(size = 2048) {
+  const r = rng(11), TABLE = 1440 * 4;   // a quarter of a degree, in four steps
+  const lean = new Float32Array(TABLE);
+  for (const [cells, amount] of SUNRAY.lean) {
+    const v = Array.from({ length: cells }, () => (r() + r() + r() - 1.5) * 2 * amount * DEG);
+    for (let i = 0; i < TABLE; i++) {
+      const t = i / TABLE * cells, k = Math.floor(t), f = t - k, e = f * f * (3 - 2 * f);
+      lean[i] += v[k] * (1 - e) + v[(k + 1) % cells] * e;
+    }
+  }
   const data = new Uint8Array(size * size * 4);
   for (let j = 0; j < size; j++) {
     for (let i = 0; i < size; i++) {
-      const xm = (i + 0.5) / size * 2 - 1, ym = (j + 0.5) / size * 2 - 1;
-      const r = Math.hypot(xm, ym) || 1e-6, k = (j * size + i) * 4;
-      data[k] = Math.round(127.5 - 127.5 * ym / r);
-      data[k + 1] = Math.round(127.5 + 127.5 * xm / r);
+      const xm = (i + 0.5) / size * 2 - 1, ym = (j + 0.5) / size * 2 - 1, k = (j * size + i) * 4;
+      const at = Math.atan2(ym, xm), a = at + lean[Math.floor(((at / TAU + 1) % 1) * TABLE) % TABLE];
+      data[k] = Math.round(127.5 - 127.5 * Math.sin(a));
+      data[k + 1] = Math.round(127.5 + 127.5 * Math.cos(a));
       data[k + 2] = 255;
       data[k + 3] = 255;
     }
