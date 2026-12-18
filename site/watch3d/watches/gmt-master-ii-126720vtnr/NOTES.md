@@ -1,6 +1,6 @@
 # Rolex GMT-Master II "Sprite", ref. 126720VTNR: notes on the 3D model
 
-A Gemini 4 Neon build originally landed via PR #60 (`sporaktu/gmt-sprite-neon`, branched from `main` at `5039ae2`) and refined in the follow-up fix round on `sporaktu/gmt-sprite-fixes` (from `origin/main` at `01b23e2`). Research and every source: `research/watch3d/gmt-master-ii-126720vtnr.md`. Registered in `site/watches.js` as `Rolex GMT-Master II 126720VTNR` (`?dial=rolex-gmt-master-ii-126720vtnr&full=1`, flat face "Left-handed green-black GMT").
+A Gemini 4 Neon build originally landed via PR #60 (`sporaktu/gmt-sprite-neon`), refined in PR #61 (`sporaktu/gmt-sprite-fixes`), and further refined in Fix Round 2 (`sporaktu/gmt-sprite-fixes-2`, from `origin/main` at `859cfa9`) for bold Rolex Cerachrom numeral proportions and true concave scalloped bezel hollows. Research and every source: `research/watch3d/gmt-master-ii-126720vtnr.md`. Registered in `site/watches.js` as `Rolex GMT-Master II 126720VTNR` (`?dial=rolex-gmt-master-ii-126720vtnr&full=1`, flat face "Left-handed green-black GMT").
 
 ## Which watch
 
@@ -22,7 +22,7 @@ Nothing. The task asked to confirm ref. 126720VTNR and pick the bracelet it is b
 ## What is modelled
 
 - **Case (`case.js`)**: 40 mm (39.3 mm mid-case flank under 40.0 mm bezel) left-handed Oystersteel case, 48.0 mm lug-to-lug, 20.0 mm between lugs; curved-normal mirror-polished flanks (`flankX`, refined 2.83 mm lug tip taper matching `front.png`), brushed lug tops with curved grain and sharp flank edge, rolled lug ends, brushed undersides, satin lug inner faces, flat walls between lugs (`WALL_Y = 16.20`), hidden bezel-seating collar, satin spring bars; **seamless single-surface integral crown guards at 9 o'clock (`-X`)** sculpted directly into the `-X` flank `gridGeo` via a C2-smooth quintic blend (zero overlapping shell seam); **9 o'clock Triplock screw-down crown** (6.9 mm diameter, 24 flutes with valley AO, satin end face with raised polished coronet over **three equal dots** upright toward `+Z`).
-- **Bezel, crystal & Cyclops (`bezel.js`)**: bidirectional 24-click rotating assembly (`press` interactive) with **hard-creased machine-milled 60-notch coin-edge steel ring** (separated concave cylindrical scallops and crisp mirror-polished tooth lands, `M.polishedAO`), inner polished steel retaining lip, and monobloc **black (18–24–6) & green (6–12–18) Cerachrom ceramic insert** (`R = 15.02..18.55 mm`) splitting horizontally across the exact middle of `6` and `18`, with unified-silhouette recessed frosted satin platinum-PVD moulded numerals (`2.64 mm` height, `0.45 mm` stroke, open-bowl curved Rolex `2`s with flat foot, inverted 24 triangle, and odd-hour dots; not tagged with lume); fixed flat sapphire crystal (`0.55 mm` proud of bezel), fixed **crystal-clear 3D convex Cyclops lens dome at 9 o'clock** (`6.00 × 4.75 mm`, pure additive razor-thin rim glint, zero dark halo), and black gasket.
+- **Bezel, crystal & Cyclops (`bezel.js`)**: bidirectional 24-click rotating assembly (`press` interactive) with **60 analytical concave thumb-shaped scallops** (`M.polishedAO`: tilted cylindrical mill intersection `R = 0.96 mm` carving wide concave hollows up to 83% of pitch separated by narrow gleaming polished ridges, arching smoothly into a wavy upper collar and continuous bottom rim), inner polished steel retaining lip, and monobloc **black (18–24–6) & green (6–12–18) Cerachrom ceramic insert** (`R = 15.02..18.55 mm`) splitting horizontally across the exact middle of `6` and `18`, with bold Rolex calligraphic platinum-PVD moulded numerals (`2.72 mm` radial height, `0.45 mm` horizontal / `0.56 mm` vertical strokes -> ~19.5% of height, wide two-digit spans matching `ref/front.png` within 0.2–3.2%, open-bowl `2`s with flat foot, soft matte frosted grey-white `#bcc1c8` fill with slightly raised rounded 3D edge; not tagged with lume); fixed flat sapphire crystal (`0.55 mm` proud of bezel), fixed **crystal-clear 3D convex Cyclops lens dome at 9 o'clock** (`6.00 × 4.75 mm`, pure additive razor-thin rim glint, zero dark halo), and black gasket.
 - **Dial & 9 o'clock date (`dial.js`)**: gloss black lacquer dial plate (`D.dialR = 13.48 mm`, `4096x4096` colour + `2048x2048` surface canvas, `willReadFrequently`) with white printed coronet, custom serif `ROLEX`, `OYSTER PERPETUAL DATE`, white `GMT-MASTER II` (serifed `II`), `SUPERLATIVE CHRONOMETER`, `OFFICIALLY CERTIFIED`, 59-tick minute track (wider hour ticks), curved `SWISS [coronet] MADE` at 6; 11 applied 18k white-gold (`M.rhodium`) Chromalight (`M.lume`) markers (12 inverted triangle, 8 round dots, 3 & 6 batons; no marker at 9); real cutout beveled **9 o'clock date aperture (`4.75 × 3.65 mm` at `x = -9.25 mm`)** over a bright dynamic matte white date wheel with bold numerals filling the Cyclops cleanly, updated in `tick(date)`; leaned-normal engraved rehaut (`13.48..14.55 mm`, `[coronet]` at 12, `ROLEXROLEX...` aligned to minute marks, blank at 6).
 - **Hands (`hands.js`)**: 4-hand stack bottom-to-top inside `hands` group locked to `D.dialR = 13.48`: green-lacquered 24-hour GMT hand (`13.00 mm`, `finish.gmtGreen`) with rhodium/lume triangle, Mercedes hour hand (`8.05 mm`, matching `front.png`), sword minute hand (`12.75 mm`), lollipop seconds hand (`13.20 mm`) with tail counterweight and recessed pinhole central cap (`M.polished` / `M.dark`), plus static cannon post.
 - **Case back (`back.js`)**: solid Oystersteel screw-down fluted case back, plain exterior (no text): straight-brushed flat centre, mirror-polished conical bevel, **132 faceted V-cut flutes** (`M.polishedAO`), polished inner cove, circularly brushed wide outer flange, and chamfered rim tucked `0.25 mm` into the mid-case.
@@ -101,10 +101,10 @@ Single bracelet: Oystersteel three-piece link Oyster bracelet (`m126720vtnr-0001
 
 ## Measures
 
-- **Code size**: `5,025` lines of JavaScript across `12` files (`bezel.js` 1,022, `dial.js` 951, `bracelet.js` 795, `clasp.js` 695, `case.js` 534, `hands.js` 342, `back.js` 196, `dims.js` 158, `band.js` 123, `index.js` 103, `coronet.js` 68, `finish.js` 38), plus `132` lines in `research/watch3d/gmt-master-ii-126720vtnr.md`.
+- **Code size**: `5,063` lines of JavaScript across `12` files (`bezel.js` 1,060, `dial.js` 951, `bracelet.js` 795, `clasp.js` 695, `case.js` 534, `hands.js` 342, `back.js` 196, `dims.js` 158, `band.js` 123, `index.js` 103, `coronet.js` 68, `finish.js` 38), plus `132` lines in `research/watch3d/gmt-master-ii-126720vtnr.md`.
 - **Kit/tools touched**: `0` lines.
-- **Per-frame render counts (stage front/hero view, shadow pass included)**: **`527,280` triangles**, **`187` draw calls**, **`81` geometries**, **`13` textures**.
-  - Geometry breakdown by part: `bracelet` 101,588 · `case` 74,214 · `bezel` 39,504 · `clasp` 21,109 · `back` 19,056 · `dial` 12,192 · `hands` 5,632 (273,295 geometry triangles).
+- **Per-frame render counts (stage front/hero view, shadow pass included)**: **`578,640` triangles**, **`187` draw calls**, **`81` geometries**, **`13` textures**.
+  - Geometry breakdown by part: `bracelet` 101,588 · `case` 74,214 · `bezel` 65,184 · `clasp` 21,109 · `back` 19,056 · `dial` 12,192 · `hands` 5,632 (298,975 geometry triangles).
 - **Head-on proportion ratios vs `ref/front.png` (bezel outer `R = 20.00 mm`)**:
   - Cerachrom insert outer/bezel: `0.9275` vs `0.9290` (`-0.16%`)
   - Cerachrom insert inner/bezel: `0.7510` vs `0.7505` (`+0.07%`)
@@ -116,15 +116,15 @@ Single bracelet: Oystersteel three-piece link Oyster bracelet (`m126720vtnr-0001
 
 All browser runs on `ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2)` unless noted as `software` (`SwiftShader`). Window `1440 × 900`, frozen clock `10:08:30` on `2026-11-26` (`Asia/Tokyo`).
 
-- **Strict six views + 19 close-ups** (`tools/watch3d-shots.sh --scale 2`): exit 0, `527,280` triangles, `187` draw calls, `0` warnings.
+- **Strict six views + 10 bezel/edge close-ups** (`tools/watch3d-shots.sh --scale 2`): exit 0, `578,640` triangles, `187` draw calls, `0` warnings.
 - **Strict night view** (`--scale 2 --night --only front`): exit 0, `0` warnings; only Chromalight markers and 4 hands' lume glow blue (`#12b8ff`); bezel stays dark.
 - **`checkDims()`**: `PASS` (exit 0).
 - **Bracelet loop check** (`node tools/watch3d-loopcheck.mjs . gmt-master-ii-126720vtnr`): `PASS` (14 pins, 12 links, `144.4 mm`, max turn `28.9°`, `0` failures, min bar clearance `0.119 mm`).
 - **Console & load time** (`tools/watch3d-console.mjs`): `PASS`, `0` messages.
 - **Behaviour** (real CDP pointer events + live clock): live hands & live date verified; bezel click turns 15° per click with fixed Cyclops; drag orbits cleanly; `0` console messages.
-- **Flat still rebake** (`TZ=Asia/Tokyo WATCH3D_RENDERER=software node tools/flat-stills.mjs`): exit 0; `git status --short site/watch3d/stills/` showed only `gmt-master-ii-126720vtnr.webp` and `data.js`.
+- **Flat still rebake** (`TZ=Asia/Tokyo WATCH3D_RENDERER=software node tools/flat-stills.mjs`): exit 0; `git status --short site/watch3d/stills/` showed only `gmt-master-ii-126720vtnr.webp`.
 - **Flat dial checks** (`WATCH3D_RENDERER=software`, `?dial=rolex-gmt-master-ii-126720vtnr&time=10:08:30`, normal and `&gl=0`): both `PASS`, `0` console messages, dial and hands verified visually.
-- **GMT-Master II unchanged** (`rolex-gmt-master-ii-126713grnr`): exit 0, `729,418` triangles (`front`), `261` draw calls, `0` warnings; `git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js site/watch3d/flat.js` empty.
+- **GMT-Master II unchanged** (`rolex-gmt-master-ii-126713grnr`): exit 0, `823,217` triangles, `285` draw calls, `0` warnings; `git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js site/watch3d/flat.js` empty.
 - **Data check** (`node tools/data.mjs --check`): exit 0 (68 picks, 439 brands, 384 model lines, 722 photos).
 
 ## Not checked

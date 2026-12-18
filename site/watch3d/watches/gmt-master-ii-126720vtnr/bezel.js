@@ -23,22 +23,23 @@ const CRYSTAL_SEGS = 300;                 // sapphire crystal circumferential se
 
 const UNDER_R = 16.50;                    // inner radius of bezel underside & hidden light-seal collar
 const WALL_FOOT = 8.20;                   // inner retaining wall runs 0.35 mm below D.gasketZ (8.55)
-const OUTER_COLLAR_R = 18.90;             // outer edge of smooth steel collar framing the Cerachrom insert
-const SCALLOP_SHARE = 0.70;               // 70% crisp cylindrical flute / 30% mirror-polished tooth land
-const SCALLOP_DR = D.bezelR - D.bezelNotchR; // 0.45 mm radial flute depth (20.00 -> 19.55)
+const SCALLOP_MILL_R = 0.96;              // cylindrical cutter radius carving 60 wide concave thumb-shaped hollows
+const SCALLOP_Z_BOT = 6.42;               // lower arch apex of thumb hollows (continuous polished bottom rim below)
+const SCALLOP_Z_TOP = 8.77;               // upper arch apex of thumb hollows (wavy collar framing Cerachrom insert)
 
 // Cerachrom insert canvas mapping (+-19.0 mm covers r = 18.55 with margin).
 const TEX_SIZE = 2048;
 const UV_HALF = 19.0;
-const NUM_R0 = 15.44;                     // inner radius of bezel numerals (~0.42 mm ceramic margin above inner edge)
-const NUM_R1 = 18.08;                     // outer radius of bezel numerals (~0.47 mm ceramic margin below outer edge)
-const NUM_H = NUM_R1 - NUM_R0;            // 2.64 mm radial height (~74.8% of 3.53 mm insert width, matching front.png)
-const NUM_RMID = (NUM_R0 + NUM_R1) / 2;   // 16.76 mm
-const NUM_STROKE = 0.45;                  // bold yet balanced Rolex Cerachrom stroke width (~17% of glyph height)
-const TRI_R0 = 15.44;                     // 12 o'clock inverted triangle apex radius
-const TRI_R1 = 18.12;                     // 12 o'clock inverted triangle outer base radius
-const TRI_W = 5.20;                       // 12 o'clock inverted triangle outer base width
-const DOT_R = 0.42;                       // odd-hour dot radius (0.84 mm diameter)
+const NUM_R0 = 15.48;                     // inner radius of bezel numerals (~0.46 mm margin above insert inner 15.02)
+const NUM_R1 = 18.20;                     // outer radius of bezel numerals (~0.35 mm margin below insert outer 18.55)
+const NUM_H = NUM_R1 - NUM_R0;            // 2.72 mm radial height (~72–74% rendered insert radial width, matching ref/front.png)
+const NUM_RMID = (NUM_R0 + NUM_R1) / 2;   // 16.84 mm
+const STROKE_H = 0.45;                    // bold Rolex horizontal bar stroke width (~12.7% of insert width)
+const STROKE_V = 0.56;                    // bold Rolex vertical stem stroke width (~15.9% of insert; mean ~19.5% of H)
+const TRI_R0 = 15.46;                     // 12 o'clock inverted triangle apex radius
+const TRI_R1 = 18.16;                     // 12 o'clock inverted triangle outer base radius
+const TRI_W = 5.36;                       // 12 o'clock inverted triangle outer base width
+const DOT_R = 0.45;                       // odd-hour dot radius (0.90 mm diameter)
 
 // Sapphire optical tuning (additive shells).
 const GLASS = { edge: 0.038, face: 1.05, inner: 0.35 };
@@ -58,105 +59,133 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 }
 
 /**
- * Crisp machine-milled 60-notch coin-edge Oystersteel bezel ring.
- * Built from separated hard-creased tooth lands and concave cylindrical-mill scallops (zero normal
- * averaging across tooth edges!) plus a continuous mirror-polished ceramic retaining collar.
+ * Smooth scalloped 60-notch Oystersteel bezel ring (ref/crown.jpg & ref/front.png):
+ * Exact analytical 3D intersection of 60 tilted cylindrical thumb-scoop cutters (R = 0.96 mm) with the
+ * smooth turned conical outer bezel skirt. Produces wide concave thumb-shaped hollows (up to 83% of pitch)
+ * separated by narrow gleaming polished ridges (17%), arching smoothly to a continuous scalloped upper collar
+ * and continuous bottom rim — zero square gear teeth or block protrusions.
  */
 function buildSteelRing(M) {
   const N = D.bezelNotches;               // 60
   const pitch = TAU / N;                  // 6 deg
-  const halfScallop = (pitch * SCALLOP_SHARE) / 2;
-  const halfTooth = (pitch * (1 - SCALLOP_SHARE)) / 2;
+  const halfPitch = pitch / 2;
+  const Rm = SCALLOP_MILL_R;
 
-  // Profile stations [r, z, fluteMask, aoBase] from bottom chamfer up to outer edge of polished collar.
-  // Tooth lands keep full r; concave scallops mill deeply into the upright skirt and upper bevel.
-  const prof = [
-    [19.35, D.bezelZ0, 0.0, 0.72],
-    [19.52, 6.37, 0.0, 0.78],
-    [19.78, 6.46, 0.35, 0.86],
-    [19.96, 6.62, 0.88, 0.94],
-    [20.00, 6.90, 1.00, 1.00],
-    [20.00, 7.45, 1.00, 1.00],
-    [19.98, 7.98, 1.00, 1.00],
-    [19.86, 8.28, 0.96, 0.98],
-    [19.56, 8.56, 0.78, 0.96],
-    [19.22, 8.76, 0.42, 0.95],
-    [OUTER_COLLAR_R, 8.88, 0.0, 0.96],
-  ];
+  // Uncut turned outer bezel profile rCone(z) from z = 6.35 (skirt base) to z = 8.86 (collar top).
+  const rCone = (z) => {
+    if (z < 6.62) {
+      const t = Math.max(0, (z - D.bezelZ0) / (6.62 - D.bezelZ0));
+      return 19.45 + 0.55 * Math.sin((Math.PI / 2) * t);
+    }
+    if (z < 7.15) return D.bezelR; // 20.00 mm outer waist
+    const t = Math.min(1, (z - 7.15) / (8.86 - 7.15));
+    return D.bezelR - 1.24 * Math.pow(t, 1.15);
+  };
+  // Tilted cylindrical cutter axis radius Rc(z), carving a smooth thumb-shaped scoop arching up to z = 8.77.
+  const millRc = (z) => 20.38 - 0.36 * (z - 7.15);
+
+  // Cosine-bunched height stations across [SCALLOP_Z_BOT .. SCALLOP_Z_TOP] for razor-smooth arched thumb tips.
+  const nZ = 22;
+  const zRows = [];
+  for (let i = 0; i < nZ; i++) {
+    const f = 0.5 * (1 - Math.cos((Math.PI * i) / (nZ - 1)));
+    const z = SCALLOP_Z_BOT + (SCALLOP_Z_TOP - SCALLOP_Z_BOT) * f;
+    const rc = rCone(z);
+    const c = millRc(z);
+    const depth = Math.max(0, rc - (c - Rm));
+    let dphi = 0;
+    if (depth > 1e-5) {
+      const cosD = (rc * rc + c * c - Rm * Rm) / (2 * rc * c);
+      if (cosD < 1) dphi = Math.min(halfPitch * 0.90, Math.acos(Math.max(-1, cosD)));
+    }
+    zRows.push({ z, rc, c, depth, dphi });
+  }
 
   const geos = [];
-  const nZ = prof.length;
-  const nFlute = 10;  // columns across each concave cylindrical scallop
-  const nTooth = 3;   // columns across each crisp flat-topped tooth land
+  const nHollow = 12; // columns across each smooth concave thumb hollow
+  const nRidge = 4;   // columns across each narrow mirror-polished ridge between hollows
 
   for (let k = 0; k < N; k++) {
-    // Valleys centred at 0, 6, 12, ... deg (matching front.png), crisp tooth crests at 3, 9, 15, ... deg.
-    const phiVal = k * pitch;
-    const phiCrest = (k + 0.5) * pitch;
+    // Scallop hollow centres at 0, 6, 12, ... deg; narrow polished ridges at 3, 9, 15, ... deg.
+    const phi0 = k * pitch;
+    const phiNext = (k + 1) * pitch;
 
-    // 1. Concave cylindrical-endmill scallop: u in [-1, 1], radial cut = sqrt(1 - u^2) (exact cylinder!).
-    //    Separated gridGeo patch -> crisp hard normal crease where u = +-1 meets the tooth land.
-    const flute = gridGeo(
+    // 1. Wide concave thumb-shaped hollow cut by tilted cylindrical mill (exact analytical cylinder surface).
+    const hollow = gridGeo(
       nZ,
-      nFlute + 1,
+      nHollow + 1,
       (i, j, out) => {
-        const u = -1 + (2 * j) / nFlute;
-        const phi = phiVal + u * halfScallop;
-        const [r0, z0, mask] = prof[i];
-        const depth = Math.sqrt(Math.max(0, 1 - u * u)); // crisp vertical-tangent semicircular flute
-        const r = r0 - SCALLOP_DR * mask * depth;
-        // Slight upper bevel recession inside the scallop creates the crisp scalloped top rim seen on crown.jpg
-        const z = z0 - 0.16 * (i >= 7 && i <= 9 ? mask * depth : 0);
+        const { z, rc, c, dphi } = zRows[i];
+        const u = -1 + (2 * j) / nHollow;
+        const a = u * Math.max(1e-4, dphi);
+        const phi = phi0 + a;
+        let r = rc;
+        if (dphi > 1e-4 && j > 0 && j < nHollow) {
+          const sinA = Math.sin(a), cosA = Math.cos(a);
+          const disc = Math.max(0, Rm * Rm - (c * sinA) * (c * sinA));
+          r = Math.min(rc, c * cosA - Math.sqrt(disc));
+        }
         out[0] = r * Math.cos(phi);
         out[1] = r * Math.sin(phi);
         out[2] = z;
       },
-      (i, j, out) => { out[0] = j / nFlute; out[1] = i / (nZ - 1); },
+      (i, j, out) => { out[0] = j / nHollow; out[1] = i / (nZ - 1); },
       {
         flip: true,
         color: (i, j, out) => {
-          const u = -1 + (2 * j) / nFlute;
-          const depth = Math.sqrt(Math.max(0, 1 - u * u));
-          const mask = prof[i][2];
-          const base = prof[i][3];
-          const ao = base * (1.0 - 0.42 * mask * Math.pow(depth, 0.85));
+          const { depth } = zRows[i];
+          const u = -1 + (2 * j) / nHollow;
+          const bowl = Math.sqrt(Math.max(0, 1 - u * u));
+          // Smooth silky concave bowl AO: deepest inside the hollow (~0.48), gleaming bright at the arched rim (~0.94).
+          const dNorm = Math.min(1, depth / 0.58);
+          const ao = 0.94 - 0.46 * dNorm * Math.pow(bowl, 0.85);
           out[0] = out[1] = out[2] = ao;
         },
       },
     );
-    geos.push(flute);
+    geos.push(hollow);
 
-    // 2. Crisp narrow mirror-polished tooth land between scallop k and scallop k + 1.
-    //    Separated gridGeo patch -> sharp machined facets reflecting clean bright/dark studio stripes!
-    const tooth = gridGeo(
+    // 2. Smooth uncut conical exterior forming the narrow polished ridges & wavy scalloped upper collar.
+    //    Shares exact boundary vertices with hollow at j = 0 and j = nRidge (watertight, sharp machined edge).
+    const ridge = gridGeo(
       nZ,
-      nTooth + 1,
+      nRidge + 1,
       (i, j, out) => {
-        const u = -1 + (2 * j) / nTooth;
-        const phi = phiCrest + u * halfTooth;
-        const [r0, z0] = prof[i];
-        out[0] = r0 * Math.cos(phi);
-        out[1] = r0 * Math.sin(phi);
-        out[2] = z0;
+        const { z, rc, dphi } = zRows[i];
+        const phiA = phi0 + dphi;
+        const phiB = phiNext - dphi;
+        const phi = phiA + ((phiB - phiA) * j) / nRidge;
+        out[0] = rc * Math.cos(phi);
+        out[1] = rc * Math.sin(phi);
+        out[2] = z;
       },
-      (i, j, out) => { out[0] = j / nTooth; out[1] = i / (nZ - 1); },
+      (i, j, out) => { out[0] = j / nRidge; out[1] = i / (nZ - 1); },
       {
         flip: true,
         color: (i, j, out) => {
-          const v = prof[i][3];
+          const { z } = zRows[i];
+          const v = z < 6.62 ? 0.80 + 0.18 * ((z - SCALLOP_Z_BOT) / (6.62 - SCALLOP_Z_BOT)) : 0.98;
           out[0] = out[1] = out[2] = v;
         },
       },
     );
-    geos.push(tooth);
+    geos.push(ridge);
   }
 
-  // Continuous smooth mirror-polished outer ceramic retaining collar framing the Cerachrom insert.
+  // Continuous polished lower bevel below the thumb hollows (z = 6.35 .. SCALLOP_Z_BOT).
+  const lowerLip = lathe([[
+    [19.35, D.bezelZ0],
+    [19.45, D.bezelZ0],
+    [rCone(SCALLOP_Z_BOT), SCALLOP_Z_BOT],
+  ]], { segs: RING_SEGS, shade: () => 0.80 });
+  geos.push(lowerLip);
+
+  // Continuous smooth mirror-polished outer ceramic retaining collar above the thumb arches (SCALLOP_Z_TOP -> insert).
   const collar = lathe([[
-    [OUTER_COLLAR_R + 0.02, 8.88],
-    [18.74, 8.90],
-    [18.60, 8.88],
-    [D.bezelInsertR1, 8.84],
+    [rCone(SCALLOP_Z_TOP), SCALLOP_Z_TOP],
+    [18.76, 8.86],
+    [18.64, 8.89],
+    [D.bezelInsertR1, 8.85],
     [D.bezelInsertR1 - 0.02, 8.65],
   ]], {
     segs: RING_SEGS,
@@ -193,19 +222,20 @@ function buildSteelRing(M) {
 }
 
 // =================================================================================================
-// Authentic Rolex GMT-Master II Cerachrom numeral outlines, redrawn directly from ref/front.png
-// upright numeral crops (ref-all-numerals.jpg).
+// Authentic bold Rolex GMT-Master II Cerachrom numeral outlines, calibrated directly from polar-unwarped
+// ref/front.png measurements (H = 2.66 mm = 75.4% of 3.53 mm insert; vertical stems 0.58 mm, horizontal
+// bars 0.47 mm -> mean 0.525 mm = 19.7% of digit height, 14.9% of insert width).
 // Coordinates: u in [-w/2, +w/2] across glyph width, v in [0, h] from inner radius NUM_R0 to NUM_R1.
 // =================================================================================================
 const DIGIT_WIDTHS = {
-  '0': 2.52,
-  '1': 1.38,
-  '2': 2.58,
-  '4': 2.54,
-  '6': 2.54,
-  '8': 2.54,
+  '0': 2.80,
+  '1': 1.52,
+  '2': 2.86,
+  '4': 2.94,
+  '6': 2.68,
+  '8': 2.70,
 };
-const DIGIT_GAP = 0.34;
+const DIGIT_GAP = 0.48;
 
 /** Sample a cubic Bezier curve from p0..p3 into `out`, skipping first point when `skipFirst`. */
 function cubicPts(p0, p1, p2, p3, n, out, skipFirst = false) {
@@ -219,11 +249,10 @@ function cubicPts(p0, p1, p2, p3, n, out, skipFirst = false) {
 }
 
 /**
- * Trace a uniform-width closed stroke ribbon along centerline points `pts` (in mm, (u, v)),
- * with crisp perpendicular butt end-caps (or optional horizontal/vertical end-cap directions).
+ * Trace a bold calligraphic closed stroke ribbon along centerline points `pts` (in mm, (u, v)),
+ * with thicker vertical stems `swV` and crisp horizontal bars `swH` matching real Rolex Cerachrom glyphs.
  */
-function ribbonPath(ctx, pts, sw, X, Y, { startDir = null, endDir = null } = {}) {
-  const half = sw / 2;
+function ribbonPath(ctx, pts, swH, swV, X, Y, { startDir = null, endDir = null } = {}) {
   const n = pts.length;
   const left = [], right = [];
   for (let i = 0; i < n; i++) {
@@ -245,7 +274,9 @@ function ribbonPath(ctx, pts, sw, X, Y, { startDir = null, endDir = null } = {})
     }
     const l = Math.hypot(tx, ty) || 1;
     tx /= l; ty /= l;
-    // Left normal (-ty, tx) in (u, v) space
+    // Unit left normal (unx, uny) = (-ty, tx); calligraphic half-width blends swV (vertical stem) and swH (horizontal bar).
+    const unx = -ty, uny = tx;
+    const half = 0.5 * Math.hypot(swV * unx, swH * uny);
     let scale = 1;
     if (i > 0 && i < n - 1) {
       const ax = pts[i][0] - pts[i - 1][0], ay = pts[i][1] - pts[i - 1][1];
@@ -253,7 +284,7 @@ function ribbonPath(ctx, pts, sw, X, Y, { startDir = null, endDir = null } = {})
       const cosHalf = Math.max(0.55, (ax / la) * tx + (ay / la) * ty);
       scale = 1 / cosHalf;
     }
-    const nx = -ty * half * scale, ny = tx * half * scale;
+    const nx = unx * half * scale, ny = uny * half * scale;
     left.push([pts[i][0] + nx, pts[i][1] + ny]);
     right.push([pts[i][0] - nx, pts[i][1] - ny]);
   }
@@ -300,59 +331,55 @@ function traceDigit(ctx, ch, px) {
   const w = DIGIT_WIDTHS[ch];
   const h = NUM_H;
   const hw = w / 2;
-  const sw = NUM_STROKE;
-  const hs = sw / 2;
+  const swH = STROKE_H;
+  const swV = STROKE_V;
+  const hsH = swH / 2;
+  const hsV = swV / 2;
   const X = (u) => u * px;
   const Y = (v) => -(NUM_R0 + v) * px;
-  // Normalized helper: nx in [0, 1] -> u in [-hw + hs, hw - hs], ny in [0, 1] -> v in [hs, h - hs]
-  const P = (nx, ny) => [-hw + hs + nx * (w - sw), hs + ny * (h - sw)];
+  // Normalized centerline helper: nx in [0, 1] -> u in [-hw + hsV, hw - hsV], ny in [0, 1] -> v in [hsH, h - hsH]
+  const P = (nx, ny) => [-hw + hsV + nx * (w - swV), hsH + ny * (h - swH)];
 
   ctx.beginPath();
 
   if (ch === '0') {
-    // Wide soft-cornered Rolex Cerachrom squircle '0' (ref-all-numerals.jpg: 10, 20).
-    rrPath(ctx, X(-hw), Y(h), X(hw), Y(0), 0.68 * px, false);
-    rrPath(ctx, X(-hw + sw), Y(h - sw), X(hw - sw), Y(sw), 0.28 * px, true);
+    // Wide bold squared-with-rounded-corners Rolex Cerachrom '0' (ref/front.png: 10, 20).
+    rrPath(ctx, X(-hw), Y(h), X(hw), Y(0), 0.72 * px, false);
+    rrPath(ctx, X(-hw + swV), Y(h - swH), X(hw - swV), Y(swH), 0.28 * px, true);
     return 'evenodd';
   }
 
   if (ch === '1') {
-    // Straight bold vertical stem on right + clean angled top-left flag (ref-all-numerals.jpg: 10, 12, 14, 16, 18).
+    // Bold vertical pillar stem (swV = 0.58 mm) + crisp angled top-left flag (ref/front.png: 10, 12, 14, 16, 18).
     const stemR = hw;
-    const stemL = hw - sw;
+    const stemL = hw - swV;
     ctx.moveTo(X(stemR), Y(0));
     ctx.lineTo(X(stemR), Y(h));
     ctx.lineTo(X(stemL - 0.16), Y(h));
-    ctx.lineTo(X(-hw), Y(h - 0.68));
-    ctx.lineTo(X(-hw), Y(h - 1.12));
-    ctx.lineTo(X(stemL), Y(h - 0.62));
+    ctx.lineTo(X(-hw), Y(h - 0.66));
+    ctx.lineTo(X(-hw), Y(h - 1.16));
+    ctx.lineTo(X(stemL), Y(h - 0.64));
     ctx.lineTo(X(stemL), Y(0));
     ctx.closePath();
     return 'nonzero';
   }
 
   if (ch === '2') {
-    // Authentic Rolex Cerachrom '2' (ref-all-numerals.jpg: 2, 12, 20, 22):
-    // Open rounded-square upper bowl starting with a short left hook, wide flat-crowned top bar curving
-    // smoothly around the upper-right shoulder, gently sloping middle cross-stroke into a rounded left
-    // knee, short vertical drop into a solid square bottom-left corner, and flat horizontal foot.
+    // Authentic bold Rolex Cerachrom '2' (ref/front.png: 2, 12, 20, 22):
+    // Open rounded-square upper bowl starting with a short bold left hook, wide flat-crowned top bar curving
+    // smoothly around the chunky upper-right shoulder, gently sloping middle cross-stroke into a rounded left
+    // knee, short bold vertical drop into a solid square bottom-left corner, and flat horizontal foot.
     const pts = [];
-    // 1. Open left hook rising cleanly into the wide gently-crowned top bar
-    cubicPts(P(0.03, 0.70), P(0.02, 0.94), P(0.12, 1.00), P(0.30, 1.00), 14, pts, false);
-    // 2. Wide flat-crowned top bar curving smoothly into the rounded upper-right shoulder
+    cubicPts(P(0.02, 0.70), P(0.01, 0.94), P(0.11, 1.00), P(0.30, 1.00), 14, pts, false);
     cubicPts(P(0.30, 1.00), P(0.76, 1.00), P(1.00, 0.97), P(1.00, 0.75), 16, pts, true);
-    // 3. Upper-right cheek curving smoothly down and across into the gently-sloped middle bar
     cubicPts(P(1.00, 0.75), P(1.00, 0.56), P(0.89, 0.50), P(0.56, 0.47), 16, pts, true);
-    // 4. Gently-sloped middle bar sweeping left into a soft rounded lower-left knee
-    cubicPts(P(0.56, 0.47), P(0.18, 0.43), P(0.03, 0.37), P(0.03, 0.16), 16, pts, true);
-    // 5. Short vertical drop into the solid bottom-left corner
-    pts.push(P(0.03, 0.00));
-    ribbonPath(ctx, pts, sw, X, Y, { startDir: [0, 1], endDir: [0, -1] });
-    // Flat horizontal bottom foot wound in the SAME clockwise canvas direction as ribbonPath (+x at top, -x at bottom)
-    // so 'nonzero' unions the bottom-left corner solidly with zero cancellation hole!
-    const footL = -hw + 0.03 * (w - sw);
-    ctx.moveTo(X(footL), Y(sw));
-    ctx.lineTo(X(hw), Y(sw));
+    cubicPts(P(0.56, 0.47), P(0.18, 0.43), P(0.02, 0.37), P(0.02, 0.16), 16, pts, true);
+    pts.push(P(0.02, 0.00));
+    ribbonPath(ctx, pts, swH, swV, X, Y, { startDir: [0, 1], endDir: [0, -1] });
+    // Flat horizontal bottom foot wound clockwise (same as ribbonPath) so 'nonzero' unions solidly!
+    const footL = -hw + 0.02 * (w - swV);
+    ctx.moveTo(X(footL), Y(swH));
+    ctx.lineTo(X(hw), Y(swH));
     ctx.lineTo(X(hw), Y(0));
     ctx.lineTo(X(footL), Y(0));
     ctx.closePath();
@@ -360,16 +387,16 @@ function traceDigit(ctx, ch, px) {
   }
 
   if (ch === '4') {
-    // Authentic Rolex Cerachrom '4' (ref-all-numerals.jpg: 4, 14):
-    // Bold right vertical stem, extended horizontal crossbar around v = 0.25..0.42, short vertical left wall
+    // Bold authentic Rolex Cerachrom '4' (ref/front.png: 4, 14):
+    // Chunky right vertical stem (swV), bold extended horizontal crossbar (swH), short vertical left wall
     // rising from the crossbar before angling cleanly up-right to meet the top of the stem.
-    const stemR = hw - 0.36;
-    const stemL = stemR - sw;
+    const stemR = hw - 0.42;
+    const stemL = stemR - swV;
     const barB = 0.54;
-    const barT = barB + sw;
+    const barT = barB + swH;
     const leftX = -hw;
     const kneeV = 0.50 * h;
-    const topJoinL = stemL - 0.18;
+    const topJoinL = stemL - 0.22;
 
     ctx.moveTo(X(stemL), Y(0));
     ctx.lineTo(X(stemR), Y(0));
@@ -385,37 +412,36 @@ function traceDigit(ctx, ch, px) {
     ctx.closePath();
 
     // Inner counter: short vertical left rise from crossbar up to inner knee, then angled roof up to stemL
-    const inLeft = leftX + sw;
+    const inLeft = leftX + swV;
     const inKneeV = kneeV - 0.06;
     ctx.moveTo(X(stemL), Y(barT));
     ctx.lineTo(X(inLeft), Y(barT));
     ctx.lineTo(X(inLeft), Y(inKneeV));
-    ctx.lineTo(X(stemL), Y(h - sw * 0.90));
+    ctx.lineTo(X(stemL), Y(h - swH * 0.96));
     ctx.closePath();
     return 'evenodd';
   }
 
   if (ch === '6') {
-    // Wide bold rounded Rolex Cerachrom '6' (ref-all-numerals.jpg: 6, 16):
-    // Flat open top bar curving smoothly down the left spine into a generous wide rounded lower bowl.
+    // Wide bold rounded Rolex Cerachrom '6' (ref/front.png: 6, 16) with chunky vertical walls (swV).
     const pts = [];
     pts.push(P(0.93, 1.00));
-    cubicPts(P(0.93, 1.00), P(0.44, 1.00), P(0.15, 1.00), P(0.03, 0.84), 12, pts, true);
-    cubicPts(P(0.03, 0.84), P(0.00, 0.72), P(0.00, 0.28), P(0.03, 0.15), 14, pts, true);
-    cubicPts(P(0.03, 0.15), P(0.11, 0.00), P(0.89, 0.00), P(0.97, 0.15), 16, pts, true);
-    cubicPts(P(0.97, 0.15), P(1.01, 0.27), P(1.01, 0.45), P(0.93, 0.55), 14, pts, true);
-    cubicPts(P(0.93, 0.55), P(0.82, 0.61), P(0.45, 0.61), P(0.03, 0.61), 12, pts, true);
-    ribbonPath(ctx, pts, sw, X, Y, { startDir: [-1, 0], endDir: [-1, 0] });
+    cubicPts(P(0.93, 1.00), P(0.44, 1.00), P(0.14, 1.00), P(0.02, 0.84), 12, pts, true);
+    cubicPts(P(0.02, 0.84), P(0.00, 0.72), P(0.00, 0.28), P(0.02, 0.15), 14, pts, true);
+    cubicPts(P(0.02, 0.15), P(0.11, 0.00), P(0.89, 0.00), P(0.98, 0.15), 16, pts, true);
+    cubicPts(P(0.98, 0.15), P(1.01, 0.27), P(1.01, 0.45), P(0.93, 0.55), 14, pts, true);
+    cubicPts(P(0.93, 0.55), P(0.82, 0.61), P(0.45, 0.61), P(0.02, 0.61), 12, pts, true);
+    ribbonPath(ctx, pts, swH, swV, X, Y, { startDir: [-1, 0], endDir: [-1, 0] });
     return 'nonzero';
   }
 
   if (ch === '8') {
-    // Wide bold double-squircle Rolex Cerachrom '8' (ref-all-numerals.jpg: 8, 18).
+    // Wide bold squared-with-rounded-corners Rolex Cerachrom '8' (ref/front.png: 8, 18).
     const hwTop = hw - 0.10;
     const midY = 0.54 * h;
-    const pinch = 0.14;
-    const rTop = 0.60 * px;
-    const rBot = 0.64 * px;
+    const pinch = 0.15;
+    const rTop = 0.62 * px;
+    const rBot = 0.66 * px;
 
     ctx.moveTo(X(-hwTop) + rTop, Y(h));
     ctx.lineTo(X(hwTop) - rTop, Y(h));
@@ -434,9 +460,9 @@ function traceDigit(ctx, ch, px) {
     ctx.quadraticCurveTo(X(-hwTop), Y(h), X(-hwTop) + rTop, Y(h));
     ctx.closePath();
 
-    // Generous rounded inner counters matching bold 0.45 mm stroke
-    rrPath(ctx, X(-hwTop + sw), Y(h - sw), X(hwTop - sw), Y(midY + sw * 0.42), 0.22 * px, true);
-    rrPath(ctx, X(-hw + sw), Y(midY - sw * 0.42), X(hw - sw), Y(sw), 0.24 * px, true);
+    // Inner counters respecting chunky swV vertical sides and bold swH horizontal bars
+    rrPath(ctx, X(-hwTop + swV), Y(h - swH), X(hwTop - swV), Y(midY + swH * 0.44), 0.22 * px, true);
+    rrPath(ctx, X(-hw + swV), Y(midY - swH * 0.44), X(hw - swV), Y(swH), 0.24 * px, true);
     return 'evenodd';
   }
   return 'nonzero';
@@ -582,76 +608,89 @@ function makeCerachromTextures(renderer) {
   tctx.putImageData(timg, 0, 0);
   const platPattern = col.ctx.createPattern(tile, 'repeat');
 
-  // Build recessed frosted platinum numeral layer clipped strictly to the unified mask silhouette.
+  // Build soft matte frosted platinum numeral layer clipped strictly to the unified mask silhouette.
   const plat = mkCanvas();
   plat.ctx.fillStyle = platPattern || PALETTE.bezelPlatinum;
   plat.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
   plat.ctx.globalCompositeOperation = 'destination-in';
   plat.ctx.drawImage(mask.c, 0, 0);
 
-  // Unified recessed inner trench wall shading (cast onto the engraving edges, ZERO internal seams):
+  // Soft slightly raised rounded outer edge shading (ref/front.png: matte frosted grey-white interior
+  // with a soft pillowed bright top-left rim catch-light and shaded bottom-right bevel, ZERO internal seams):
   plat.ctx.globalCompositeOperation = 'source-atop';
-  // Subtle all-around recessed wall darkening
-  plat.ctx.save();
-  plat.ctx.filter = 'blur(1.8px)';
-  plat.ctx.globalAlpha = 0.34;
-  plat.ctx.drawImage(invMask.c, 0, 0);
-  // Directional top-left inner wall shadow
-  plat.ctx.filter = 'blur(2.0px)';
-  plat.ctx.globalAlpha = 0.44;
-  plat.ctx.drawImage(invMask.c, 1.6, 1.6);
-  plat.ctx.restore();
-
-  // Subtle bright lower-right recessed bevel glint (white inverted mask)
   const invWhite = mkCanvas();
   invWhite.ctx.fillStyle = '#ffffff';
   invWhite.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
   invWhite.ctx.globalCompositeOperation = 'destination-out';
   invWhite.ctx.drawImage(mask.c, 0, 0);
+
+  // Bright soft rounded rim catch-light along upper-left edge
   plat.ctx.save();
-  plat.ctx.filter = 'blur(1.4px)';
-  plat.ctx.globalAlpha = 0.32;
-  plat.ctx.drawImage(invWhite.c, -1.2, -1.2);
+  plat.ctx.filter = 'blur(2.4px)';
+  plat.ctx.globalAlpha = 0.56;
+  plat.ctx.drawImage(invWhite.c, 2.0, 2.0);
+  // Subtle all-around soft metallic rim glow
+  plat.ctx.filter = 'blur(1.8px)';
+  plat.ctx.globalAlpha = 0.22;
+  plat.ctx.drawImage(invWhite.c, 0, 0);
+  // Soft rounded shadow roll-off along bottom-right edge
+  plat.ctx.filter = 'blur(2.6px)';
+  plat.ctx.globalAlpha = 0.44;
+  plat.ctx.drawImage(invMask.c, -2.0, -2.0);
   plat.ctx.restore();
 
-  // Subtle dark outer ceramic rim where the ceramic drops down into the engraved trench
+  // Subtle dark hairline ceramic groove immediately outside the rounded numeral perimeter
   const darkRim = mkCanvas();
-  darkRim.ctx.fillStyle = '#060809';
+  darkRim.ctx.fillStyle = '#050708';
   darkRim.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
   darkRim.ctx.globalCompositeOperation = 'destination-in';
   darkRim.ctx.drawImage(mask.c, 0, 0);
   col.ctx.save();
-  col.ctx.filter = 'blur(1.4px)';
-  col.ctx.globalAlpha = 0.65;
+  col.ctx.filter = 'blur(1.8px)';
+  col.ctx.globalAlpha = 0.72;
   col.ctx.drawImage(darkRim.c, 0, 0);
   col.ctx.restore();
   col.ctx.drawImage(plat.c, 0, 0);
 
-  // 2. Bump map: flush ceramic = white (255), smooth beveled trench wall via blurred mask, floor = dark (18).
+  // 2. Bump map: flush ceramic = mid-grey (#888), crisp perimeter groove (#282828), softly raised
+  //    rounded platinum lip (#ececec) settling to a frosted matte plateau (#cccccc).
   const bump = mkCanvas();
-  bump.ctx.fillStyle = '#ffffff';
+  bump.ctx.fillStyle = '#888888';
   bump.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
-  const bumpDark = mkCanvas();
-  bumpDark.ctx.fillStyle = '#121212';
-  bumpDark.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
-  bumpDark.ctx.globalCompositeOperation = 'destination-in';
-  bumpDark.ctx.drawImage(mask.c, 0, 0);
+  // Dark trench groove right outside the numeral edge
+  const bumpGroove = mkCanvas();
+  bumpGroove.ctx.fillStyle = '#242424';
+  bumpGroove.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
+  bumpGroove.ctx.globalCompositeOperation = 'destination-in';
+  bumpGroove.ctx.drawImage(mask.c, 0, 0);
   bump.ctx.save();
-  bump.ctx.filter = 'blur(2.2px)';
-  bump.ctx.globalAlpha = 0.85;
-  bump.ctx.drawImage(bumpDark.c, 0, 0);
+  bump.ctx.filter = 'blur(2.6px)';
+  bump.ctx.globalAlpha = 0.90;
+  bump.ctx.drawImage(bumpGroove.c, 0, 0);
   bump.ctx.restore();
-  bump.ctx.drawImage(bumpDark.c, 0, 0);
+  // Slightly raised rounded pillow edge inside the numeral mask
+  const bumpBody = mkCanvas();
+  bumpBody.ctx.fillStyle = '#d0d0d0';
+  bumpBody.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
+  bumpBody.ctx.globalCompositeOperation = 'destination-in';
+  bumpBody.ctx.drawImage(mask.c, 0, 0);
+  bumpBody.ctx.globalCompositeOperation = 'source-atop';
+  bumpBody.ctx.save();
+  bumpBody.ctx.filter = 'blur(2.4px)';
+  bumpBody.ctx.globalAlpha = 0.65;
+  bumpBody.ctx.drawImage(invWhite.c, 0, 0);
+  bumpBody.ctx.restore();
+  bump.ctx.drawImage(bumpBody.c, 0, 0);
 
   // 3. Packed PBR map (Three.js MeshPhysicalMaterial channels):
-  //    R = clearcoatMap   (255 = glossy ceramic glaze,  18 = 0.07 matte frosted platinum)
-  //    G = roughnessMap   (22  = 0.086 glossy ceramic, 114 = 0.447 frosted satin platinum)
-  //    B = metalnessMap   (10  = 0.039 dielectric,     112 = 0.439 luminous satin platinum PVD)
+  //    R = clearcoatMap   (255 = glossy ceramic glaze,  10 = 0.04 matte frosted platinum)
+  //    G = roughnessMap   (22  = 0.086 glossy ceramic, 138 = 0.541 soft matte grey-white platinum)
+  //    B = metalnessMap   (10  = 0.039 dielectric,      72 = 0.282 luminous matte platinum PVD)
   const pbr = mkCanvas();
   pbr.ctx.fillStyle = 'rgb(255, 22, 10)';
   pbr.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
   const pbrPlat = mkCanvas();
-  pbrPlat.ctx.fillStyle = 'rgb(18, 114, 112)';
+  pbrPlat.ctx.fillStyle = 'rgb(10, 138, 72)';
   pbrPlat.ctx.fillRect(0, 0, TEX_SIZE, TEX_SIZE);
   pbrPlat.ctx.globalCompositeOperation = 'destination-in';
   pbrPlat.ctx.drawImage(mask.c, 0, 0);
@@ -710,7 +749,7 @@ function buildCerachromInsert(renderer) {
     color: 0xffffff,
     map: colorTex,
     bumpMap: bumpTex,
-    bumpScale: 0.28,
+    bumpScale: 0.34,
     roughness: 1.0,
     roughnessMap: pbrTex,
     metalness: 1.0,

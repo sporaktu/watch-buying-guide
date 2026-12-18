@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 export const PALETTE = {
   cerachromGreen: '#005224',   // [R] deep Rolex Sprite green matching dark-gloss ceramic on front.png & three-quarter.jpg
   cerachromBlack: '#040506',   // [R] deep gloss black ceramic upper bezel half (18–24–6), matching black lacquer dial
-  bezelPlatinum: '#c6cbd2',    // [R] recessed frosted satin grey-white platinum PVD moulded bezel numerals (not bright flat white)
+  bezelPlatinum: '#bcc1c8',    // [R] soft matte frosted grey-white platinum PVD bezel numerals with raised rounded edge
   gmtGreen: '#006734',         // [R] green lacquer 24-hour GMT hand shaft (sampled directly on front.png)
   dialBlack: '#030304',        // [R] gloss black lacquer dial plate
   dialInk: '#f3f2ec',          // [R] crisp white dial print (including GMT-MASTER II)
