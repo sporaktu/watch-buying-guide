@@ -1,10 +1,10 @@
 {
  "files": {
   "picks": "8b41933c0a",
-  "brands": "da69932cbd",
+  "brands": "16bc62599c",
   "models": "b2e433bde5",
   "photos": "59fda1c3e5",
-  "releases": "8674ca7147",
+  "releases": "516e1f8e6e",
   "search": "d796f8c156"
  },
  "counts": {
@@ -13,5 +13,5 @@
   "models": 384,
   "photos": 722
  },
- "latest": 62
+ "latest": 34
 }
