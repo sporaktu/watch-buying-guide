@@ -1,5 +1,16 @@
 [
  {
+  "id": 34,
+  "date": "2026-12-18",
+  "title": "Brand ratings weighed against outside opinion",
+  "notes": [
+   "We checked the brand ratings against well-known enthusiast tier lists, reviewer rankings and Reddit. Where several of them agree, a rating moves one step; where only one voice disagrees, the brand's note says so in a line starting \"Counterpoint:\" and the rating stays.",
+   "Movements now count towards Value: a brand gains or loses at most one point for what its core collections use at their usual price. The rule is under the ratings key.",
+   "Twenty-seven ratings moved a step, and the map moves with them. Up: Casio, Longines and Frederique Constant (credibility), Ulysse Nardin and Bulova (character), Chronoswiss, Farer, Oris, Citizen, Chopard and Girard-Perregaux (value). Down: Omega, Panerai, IWC, Breitling, Montblanc, Movado, Norqain, Seiko, Grand Seiko, Tissot and Swatch (value), Bremont, Christopher Ward, Zenith and Oris (credibility), and Baume & Mercier (character).",
+   "Girard-Perregaux is now Worth a look. A brand that has a note but isn't recommended now shows it under \"Our take\"."
+  ]
+ },
+ {
   "id": 62,
   "date": "2026-12-17",
   "title": "A tenth 3D watch: the Jaeger-LeCoultre Master Control Chronometre Date",
