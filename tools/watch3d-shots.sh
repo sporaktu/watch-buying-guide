@@ -2,7 +2,7 @@
 # Shoot the six views of a 3D watch at a frozen time, for comparing before and after a change, and report for each
 # what a browser's console would have shown.
 #
-#   tools/watch3d-shots.sh [--allow-warnings] [--no-report] [--scale N] <base-url> <dial-slug> <out-dir> [name=cam ...]
+#   tools/watch3d-shots.sh [--allow-warnings] [--no-report] [--scale N] [--query k=v] <base-url> <dial-slug> <out-dir> [name=cam ...]
 #   e.g. tools/watch3d-shots.sh http://127.0.0.1:8773/site/ slide-rule-chronograph /tmp/watch3d-now/navitimer
 #        tools/watch3d-shots.sh --scale 2 http://127.0.0.1:8773/site/ slide-rule-chronograph /tmp/close \
 #          crown=80,5,60,20,0,6 clasp-under=0,-60,120,0,-30,-20
@@ -39,6 +39,9 @@
 # say), a warning in the watch's report, or a console warning. --allow-warnings lets the warnings of the last two
 # kinds through (they are still printed). A watch must put each of its own checks that fails in its report's warnings
 # (see the stage's contract); a check it only prints to the console still fails the run, as a console warning.
+# --query k=v adds &k=v to every address the script loads, for a choice the page reads from its address, such as a
+# watch's strap (--query strap=brown); it may be given more than once. k is lower-case letters, v letters, digits and
+# hyphens.
 # --no-report lets a page with no data-watch3d-report through: only for shooting a commit from before the page wrote
 # one (417bc3c and earlier).
 #
@@ -59,13 +62,14 @@
 # Compare two sets with tools/watch3d-compare.py.
 set -euo pipefail
 
-usage() { echo "usage: $0 [--allow-warnings] [--no-report] [--scale N] <base-url> <dial-slug> <out-dir> [name=cam ...]" >&2; exit 2; }
-allow=0 scale=1 noreport=()
+usage() { echo "usage: $0 [--allow-warnings] [--no-report] [--scale N] [--query k=v] <base-url> <dial-slug> <out-dir> [name=cam ...]" >&2; exit 2; }
+allow=0 scale=1 noreport=() query=''
 while [ $# -gt 0 ]; do
   case "$1" in
     --allow-warnings) allow=1; shift ;;
     --no-report) noreport=(--no-report); shift ;;
     --scale) [ $# -ge 2 ] && [[ "$2" =~ ^[0-9]+(\.[0-9]+)?$ ]] && [[ "$2" =~ [1-9] ]] || usage; scale=$2; shift 2 ;;
+    --query) [ $# -ge 2 ] && [[ "$2" =~ ^[a-z]+=[A-Za-z0-9-]+$ ]] || usage; query="$query&$2"; shift 2 ;;
     --) shift; break ;;
     -*) usage ;;
     *) break ;;
@@ -129,11 +133,11 @@ shoot() {   # shoot <name> <url>
 }
 
 for v in hero front side back clasp bracelet; do
-  url="${base}?dial=${slug}&full=1&time=10:08:30&date=${day}"
-  [ "$v" != hero ] && url="${base}?dial=${slug}&full=1&view=${v}&time=10:08:30&date=${day}"
+  url="${base}?dial=${slug}&full=1&time=10:08:30&date=${day}${query}"
+  [ "$v" != hero ] && url="${base}?dial=${slug}&full=1&view=${v}&time=10:08:30&date=${day}${query}"
   shoot "$v" "$url"
 done
 for e in "${extra[@]}"; do
-  shoot "${e%%=*}" "${base}?dial=${slug}&full=1&cam=${e#*=}&time=10:08:30&date=${day}"
+  shoot "${e%%=*}" "${base}?dial=${slug}&full=1&cam=${e#*=}&time=10:08:30&date=${day}${query}"
 done
 exit "$bad"

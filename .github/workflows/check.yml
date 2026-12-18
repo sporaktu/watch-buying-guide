@@ -1,0 +1,20 @@
+name: Check the data
+
+# Every pull request: the files in site/data/ agree with each other, and search.json and index.json are up to date.
+on:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check site/data/
+        run: node tools/data.mjs --check

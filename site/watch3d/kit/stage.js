@@ -2,16 +2,30 @@
 // frame loop are here and shared by every watch; which watch it shows is a watch id, whose folder under watches/ is
 // imported when it is asked for. Adapted from the first watch's own full-window page. The differences: it fills and
 // follows a container instead of the window, it draws on a transparent ground (and the crystal's blending is set to
-// suit one), the wheel is left to the page, options take the place of the page-address parameters, and the loop can
-// be stopped and the whole thing disposed.
+// suit one), the wheel over the watch zooms it (see wheelZoom), it can fill the screen (see Full screen, below),
+// options take the place of the page-address parameters, and the loop can be stopped and the whole thing disposed.
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
 import { makeMaterials } from './materials.js';
+import { makeNight } from './night.js';
+
+// The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
+// bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
+const NEAREST = 30, FARTHEST = 520;
+
+// The drawing buffer: at most 2 device pixels a CSS pixel, and at most about a 4K screen's worth of pixels in all, so
+// a large high-density screen in full screen does not swamp the graphics card. The masthead's stage (400 px square)
+// is far under the budget, so there it is the device's pixel ratio capped at 2, as it always was.
+const MAX_RATIO = 2, PIXEL_BUDGET = 3840 * 2160;
+function pixelRatioFor(w, h) {
+  const dpr = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
+  return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (w * h))) : dpr;
+}
 
 // Named views: camera direction from the target, distance, and where to look.
 const VIEWS = {
-  hero: { dir: [0.46, 0.28, 1], dist: 172, target: [0, 0, -9] },
+  hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [0, 0, -9] },   // from the upper right, as if held in the hand
   front: { dir: [0, 0, 1], dist: 166, target: [0, 0, 2] },
   side: { dir: [1, 0.06, 0.03], dist: 182, target: [0, 0, -19] },
   back: { dir: [0.6, 0.1, -0.79], dist: 164, target: [0, 0, -8] },
@@ -47,7 +61,7 @@ export function parseCam(text) {
   const n = text.split(',').map(Number);
   if (!n.every(Number.isFinite)) return null;
   const [az, el, dist, x = 0, y = 0, z = 0] = n;
-  if (!(el > -90 && el < 90) || !(dist >= 30 && dist <= 520)) return null;
+  if (!(el > -90 && el < 90) || !(dist >= NEAREST && dist <= FARTHEST)) return null;
   if (![x, y, z].every(v => Math.abs(v) <= 200)) return null;
   const a = az * Math.PI / 180, e = el * Math.PI / 180;
   return { dir: [Math.cos(e) * Math.sin(a), Math.sin(e), Math.cos(e) * Math.cos(a)], dist, target: [x, y, z] };
@@ -82,7 +96,7 @@ function viewsFault(views) {
     const v = views[name];
     if (!v || typeof v !== 'object') return `about.views.${name} must be { dir, dist, target }`;
     if (!triple(v.dir) || !v.dir.some(x => x !== 0)) return `about.views.${name}.dir must be [x, y, z], not all zero`;
-    if (!(Number.isFinite(v.dist) && v.dist >= 30 && v.dist <= 520)) return `about.views.${name}.dist must be a number from 30 to 520`;
+    if (!(Number.isFinite(v.dist) && v.dist >= NEAREST && v.dist <= FARTHEST)) return `about.views.${name}.dist must be a number from ${NEAREST} to ${FARTHEST}`;
     if (!triple(v.target)) return `about.views.${name}.target must be [x, y, z]`;
   }
   return '';
@@ -111,6 +125,69 @@ function makeClock(time, date) {
  *                 runs or a frame is drawn on request). The loop is stopped and the watch freed first, so no watch is
  *                 showing; without onError the error goes to the console, once.
  *        onInteract: called when the reader starts to turn or zoom the watch by hand, so a named view no longer applies
+ *        onTurn: called when the slow turn (below) starts to move the camera; not onInteract, as the reader did nothing
+ *        onView: called with the view's name when the reader resets the camera (a double-click, the reset button or the
+ *                0 key), which puts back the view last set (the three-quarter one after setCamera)
+ *        wheelZoom: 'always' (the default), 'auto' or 'modifier'. Who the mouse wheel and a trackpad's scroll over the
+ *                watch belong to. With Ctrl or Cmd held (and a trackpad's pinch, which comes as a wheel with Ctrl) the
+ *                wheel zooms the watch, towards the pointer, always. Without, it zooms under 'always'; under 'auto'
+ *                only when the page has nothing to scroll or the watch's element is full screen; under 'modifier'
+ *                never. When it does not zoom, it scrolls the page. Off the watch, the wheel is always the page's.
+ *        fullscreen: false leaves out the full-screen button and the F key (see Full screen, below); on by default
+ *        viewLabels: { [view name]: string }, the names the view list shows in full screen ('hero' shows as
+ *                'Three-quarter' unless given); a view left out shows its own name
+ *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
+ *                the camera is back where it was on entering
+ *        strap: the id of the strap (from the watch's about.straps) the first watch is built with; its first by default
+ *        onStrap: called with the strap's id when the reader chooses a strap in the full-screen strap list (below), once
+ *                the watch wears it, so the page's own list and address can follow
+ *        watchList: { items: [{ id, name }], onPick(id) }, the watches the reader can switch to in full screen: a list
+ *                of their names with previous and next buttons, on a row above the buttons, and the left and right
+ *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
+ *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none.
+ *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
+ *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
+ *                address can follow
+ *
+ * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
+ * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
+ * two-finger pinch zooms on a touch screen. Distances run from 30 to 520 mm, the bounds of views and cams below.
+ * Zooming calls onInteract once for a run of zoom steps, as turning the watch does.
+ *
+ * Night: a moon button after the turn button (a sun while it is night), and the N key with the watch or its buttons
+ * focused (not in a list), turn the room dark: the lamps and the studio's reflections drop to a few per cent, the rim
+ * lamp becomes a faint cool moonlight so the case's outline still reads, the canvas takes a night-sky ground, and the
+ * watch's lume (see Lume, in the watch module, below) glows in its own colour with a soft halo. It fades over a second.
+ * By day nothing is drawn or made for it. kit/night.js has the details.
+ *
+ * Full screen (fullscreen: false leaves it out): a button after the zoom buttons, and the F key with the watch or its
+ * buttons focused, make the container fill the screen through the Fullscreen API; Esc, F or the button again leave.
+ * Where the API is missing or refuses (iPhone Safari has no full screen for an element), the container is maximized
+ * instead: fixed over the whole window, the page under it kept from scrolling, and Esc, F or the button leave. Either
+ * way the container takes the colour of the page behind it, the renderer follows its new size at the device's pixel
+ * ratio (capped, see pixelRatioFor), the key lamp's shadow map is 4096 even if shadowSize asked for 2048 (once the
+ * stage is more than 720 px across), and a list of the named views shows beside the buttons, since the page's own
+ * controls are out of reach. Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
+ * Leaving puts back the container's size, the shadow map, and the camera exactly where it was on entering (the view,
+ * the reader's zoom and the framing): what the reader did in full screen is not carried back to the page. A watch
+ * shown in full screen (show() while it is on) stays in full screen, and leaving then puts it in its three-quarter view. Leaving
+ * also happens when the stage is disposed or its canvas hidden. The handle's fullscreen says whether it is on, and
+ * setFullscreen(on) asks for it (the API's full screen only from a reader's press or key, else it maximizes).
+ *
+ * Slow turn (autoTurn: false leaves it out): FIRST ms after the loop first starts (the watch is in sight), and after
+ * IDLE ms with nothing from the reader once they have done something, the camera eases into the watch turning as if
+ * held in a perfectly balanced display: two steady rotations at constant speed, with no wobble and no slowing. It
+ * spins evenly on an axle tipped TIP degrees from upright, once every SPIN_S seconds, so the camera passes over the
+ * dial, the crown side, the back and the 9 o'clock side, rising to TIP degrees above and sinking to TIP below; and
+ * that axle itself turns slowly round the upright, once every SPIN_S times the golden ratio. The two never
+ * line up, so each spin shows the watch from a new slant (the highest point moves on by the golden angle, 137.5
+ * degrees, each time) and dial, sides, lugs, back, bracelet, clasp, top and underside all come round in time.
+ * Placing the camera instantly (setView or setCamera with instant) is the page's doing, not the reader's, and does
+ * not lengthen the first wait. It keeps the distance (the reader's zoom). Dragging, zooming, pressing a part or a new view (setView, setCamera, a reset) stops
+ * it at once, and it picks up from wherever the camera then is once the reader has been idle for IDLE ms again. A
+ * pause / play button beside the zoom buttons, and the space bar with the watch focused, turn it off and on. It starts
+ * off under reducedMotion (the button turns it on), and is left out, button and all, when time is given, so frozen
+ * screenshots never move.
  * @returns {Promise<Handle>} resolves when the first frame has been drawn; rejects if WebGL is missing or the build throws
  *
  * Handle:
@@ -125,7 +202,23 @@ function makeClock(time, date) {
  *   start(): void                      begin the frame loop (idempotent; does nothing while no watch is showing)
  *   stop(): void                       cancel it (idempotent)
  *   running: boolean
- *   show(id: string): Promise<void>    stop the loop, free the watch showing (but not the kit's own materials, their
+ *   turning: boolean                   whether the slow turn is moving the camera now
+ *   fullscreen: boolean                whether the watch fills the screen (or the window, maximized)
+ *   setFullscreen(on: boolean): void   enter or leave full screen, as the button does
+ *   strap: string | null               the id of the strap the watch showing wears (null for a watch with no straps list)
+ *   night: boolean                     whether it is night (or going to be: true from the moment it was asked for)
+ *   setNight(on: boolean | number, instant?: boolean): void
+ *                                      day (false), night (true) or a level between (a number 0 to 1, for screenshots
+ *                                      of the fade). Fades over a second while the loop runs; at once (and drawn) with
+ *                                      instant, while the loop is stopped, when the time is frozen or under reduced motion
+ *   setStrap(id: string): Promise<boolean>
+ *                                      put the watch showing on another of its straps (about.straps) without rebuilding
+ *                                      the rest of it: resolves true once it wears it and a frame has been drawn, false
+ *                                      when the id is not one of its straps, the watch has none, or another watch or
+ *                                      strap was asked for meanwhile. The report is brought up to date (the counts are
+ *                                      then those of the frame drawn after the change, not the three-quarter view's)
+ *   show(id: string, { strap }?): Promise<void>
+ *                                      stop the loop, free the watch showing (but not the kit's own materials, their
  *                                      textures and the studio), import and build watches/<id>/index.js, put it in the three-quarter
  *                                      view and draw one frame. Calls run in turn and the last one wins: one overtaken
  *                                      by a later call resolves without showing its watch. If the build throws,
@@ -134,7 +227,7 @@ function makeClock(time, date) {
  *   dispose(): void                    stop, free GL resources, remove the canvas and every listener
  *
  * A watch module (watches/<id>/index.js) exports
- *   about: { id, label, hint, caption?, views?, light? }
+ *   about: { id, label, hint, caption?, views?, light?, straps? }
  *                                                  label is the canvas's aria-label while the watch shows (it is
  *                                                  '3D watch' while none does); label and hint must be strings, and
  *                                                  caption one if given, or show() rejects before building. views
@@ -153,8 +246,20 @@ function makeClock(time, date) {
  *   lamps' colours, the shadows or the tone mapping. The stage applies it when the watch is shown and puts its own
  *   values back when the watch is freed (another is shown, it fails, or the stage is disposed). Anything else in it,
  *   or a value out of range, makes show() reject before building. List each change in the watch's notes with why.
- *   build({ M, renderer, frozen }): Promise<{ group, tick(date, dt, camera), press: [{ object, down(), up?() }],
- *                                             idle?(seconds), dispose?(), report? }>
+ *   about.straps, if given, is [{ id, name }], two or more straps (and their clasps) the watch can wear, the first its
+ *   own; the stage then shows a strap list in full screen (the page may show one too). Its build is then also given
+ *   strap, the id to wear (one of the list; the first when none was asked for), and must return strap (the id it
+ *   wears) and setStrap(id): Promise<boolean>, which builds the other strap and its clasp, puts them in place of the
+ *   old ones (freeing those, but not M) and resolves true, or false when overtaken by a later call or by dispose().
+ *   Lume: a material whose userData.lume is { color: '#rrggbb' (or a number), strength: 0 to 1 } glows that colour at
+ *   night, strength being its share of the brightest lume (1: a fresh Rolex Chromalight or Super-LumiNova C3 dial; thin
+ *   or sparing lume less). Tag every material that is lume on the real watch and nothing else; clones carry the tag
+ *   (Material.clone copies userData), so tagging M.lume before cloning tags them all. Everything else goes dark at
+ *   night: lamps and studio drop, and the stage turns down what lights itself (emissive, MeshBasicMaterial colours,
+ *   Color uniforms of a ShaderMaterial), so a watch need do nothing else. Say in its notes which parts glow, in what
+ *   colour, and the sources. A watch with no lume (no tag) simply goes dark.
+ *   build({ M, renderer, frozen, strap? }): Promise<{ group, tick(date, dt, camera), press: [{ object, down(), up?() }],
+ *                                             idle?(seconds), dispose?(), report?, strap?, setStrap? }>
  *   group must be a THREE.Object3D and tick a function, or show() rejects. Each press entry's object must be an
  *   Object3D in group and its down a function (up, if given, a function too), or show() rejects; an error thrown by
  *   down() or up() stops and frees the watch as one thrown by tick does (onError).
@@ -246,7 +351,7 @@ export async function mount(container, options = {}) {
     // 'default', not 'high-performance': the built watch is kept for the rest of the visit, and a context that asked for
     // the discrete GPU of a laptop with two would keep that GPU awake all that time.
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -259,16 +364,15 @@ export async function mount(container, options = {}) {
     scene.environmentIntensity = 1.0;
 
     const camera = new THREE.PerspectiveCamera(26, 1, 2, 3000);
-    // The wheel belongs to the page, so it scrolls with the pointer over the watch. The controls' own wheel listener
-    // zooms and swallows the event; this one is on the same element, in the capture phase and added first, so it runs
-    // before theirs and stops it, without preventing the scroll. A two-finger pinch still zooms.
-    listen(canvas, 'wheel', (ev) => { ev.stopImmediatePropagation(); }, { capture: true, passive: true });
+    // The wheel is the stage's own (zoomWheel, below), not the controls': this listener is on the same element, in the
+    // capture phase and added first, so it runs before theirs and stops it in every case.
+    listen(canvas, 'wheel', (ev) => { ev.stopImmediatePropagation(); zoomWheel(ev); }, { capture: true, passive: false });
     const controls = new OrbitControls(camera, canvas);
     undo.push(() => controls.dispose());
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
-    controls.minDistance = 30;
-    controls.maxDistance = 520;
+    controls.minDistance = NEAREST;
+    controls.maxDistance = FARTHEST;
     controls.rotateSpeed = 0.8;
     controls.zoomSpeed = 0.9;
     controls.enablePan = false;
@@ -293,6 +397,9 @@ export async function mount(container, options = {}) {
     scene.add(back);
     // The kit's own light, which a watch's about.light adjusts and unload() puts back.
     const lamps = { key, rim, back };
+    // Night (kit/night.js): the lamps, studio and clear colour dimmed, the lume glowing. Off (level 0) it changes nothing.
+    const night = makeNight({ renderer, scene, camera, lamps });
+    undo.push(() => night.dispose());
     const kitLight = {};
     for (const [k, l] of Object.entries(lamps)) kitLight[k] = { strength: l.intensity, position: l.position.clone() };
     function light(a) {
@@ -308,6 +415,7 @@ export async function mount(container, options = {}) {
       }
       renderer.toneMappingExposure = 1.0 * ((a && a.exposure) ?? 1);
       scene.environmentIntensity = 1.0 * ((a && a.environment) ?? 1);
+      night.lampsSet();   // these are the day's; night dims them from here
     }
 
     const M = makeMaterials(renderer);
@@ -348,11 +456,13 @@ export async function mount(container, options = {}) {
       sortObjects: renderer.sortObjects, autoClear: renderer.autoClear, autoClearColor: renderer.autoClearColor,
       autoClearDepth: renderer.autoClearDepth, autoClearStencil: renderer.autoClearStencil,
       clearColor: renderer.getClearColor(new THREE.Color()), clearAlpha: renderer.getClearAlpha(),
-      pixelRatio: renderer.getPixelRatio(),
       environment: scene.environment, background: scene.background, fog: scene.fog, overrideMaterial: scene.overrideMaterial,
       environmentRotation: scene.environmentRotation.clone(), backgroundIntensity: scene.backgroundIntensity,
       fov: camera.fov, near: camera.near, far: camera.far, zoom: camera.zoom,
     };
+    // Night from the start (the address asked for it) only once the day's settings above are noted, or they would note
+    // the night's clear colour as the kit's.
+    if (options.night) night.set(options.night === true ? 1 : Number(options.night), true);
     function restoreSettings() {
       const k = kitSettings;
       renderer.toneMapping = k.toneMapping; renderer.outputColorSpace = k.outputColorSpace;
@@ -363,7 +473,8 @@ export async function mount(container, options = {}) {
       renderer.sortObjects = k.sortObjects; renderer.autoClear = k.autoClear; renderer.autoClearColor = k.autoClearColor;
       renderer.autoClearDepth = k.autoClearDepth; renderer.autoClearStencil = k.autoClearStencil;
       renderer.setClearColor(k.clearColor, k.clearAlpha);
-      if (renderer.getPixelRatio() !== k.pixelRatio) renderer.setPixelRatio(k.pixelRatio);
+      const ratio = ratioFor(width, height);   // the stage's own, for its size now (see resize)
+      if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setRenderTarget(null);
       scene.environment = k.environment; scene.background = k.background; scene.fog = k.fog;
       scene.overrideMaterial = k.overrideMaterial; scene.environmentRotation.copy(k.environmentRotation);
@@ -371,6 +482,7 @@ export async function mount(container, options = {}) {
       if (camera.fov !== k.fov || camera.near !== k.near || camera.far !== k.far || camera.zoom !== k.zoom) {
         camera.fov = k.fov; camera.near = k.near; camera.far = k.far; camera.zoom = k.zoom; camera.updateProjectionMatrix();
       }
+      night.clearSet();
     }
     const clock = makeClock(options.time, options.date);
     const frozen = !!options.time;
@@ -382,14 +494,24 @@ export async function mount(container, options = {}) {
     let flight = null;
     // Views are composed for a wide window; a narrow one stands further back by this factor.
     let fit = 1;
+    // Where the camera was last put (a named view, or a cam): the reader's zoom works about its point, and resetting
+    // goes back to it (to the named view, or the three-quarter one after a cam).
+    const home = { name: 'hero', target: new THREE.Vector3(), dist: 0 };
     function place(name, instant) {
-      return placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant);
+      if (!placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant)) return false;
+      home.name = name;
+      syncList(name);
+      return true;
     }
     function placeAt(v, instant) {
       if (!v || disposed) return false;
       const dir = new THREE.Vector3(...v.dir).normalize();
       const target = new THREE.Vector3(...v.target);
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
+      home.name = 'hero'; home.target.copy(target); home.dist = v.dist * fit;
+      syncList('');   // a cam; place() names the view when it is one
+      zoomLeft = 0;
+      if (instant) settle(); else hold();   // instant: the page placing it (on load, from the address); else the reader
       if (instant || reducedMotion) {
         camera.position.copy(pos); controls.target.copy(target); controls.update(); flight = null;
       } else {
@@ -407,7 +529,469 @@ export async function mount(container, options = {}) {
       if ((instant || reducedMotion) && ready && !raf) redraw();
       return true;
     }
-    controls.addEventListener('start', () => { flight = null; if (typeof options.onInteract === 'function') options.onInteract(); });
+    controls.addEventListener('start', () => {
+      flight = null; turn.dragging = true; hold();
+      syncList('');
+      if (typeof options.onInteract === 'function') options.onInteract();
+    });
+    controls.addEventListener('end', () => { turn.dragging = false; hold(); });
+
+    // The slow turn (see mount's comment): the watch in a balanced display. It moves the camera round the point looked
+    // at, keeping the distance, and only in the loop, by dt, so it is smooth whatever the frame rate.
+    // Spin: the camera goes evenly round a great circle tipped TIP from level, at angle th (a turn every SPIN_S):
+    //   c(th) = (sin th cos TIP, sin th sin TIP, cos th),   height asin(sin th sin TIP), round th's azimuth atan2(...).
+    // Axle: that circle's tilted axle turns about the upright by ps (a turn every SPIN_S * PHI seconds), adding ps to
+    // the azimuth. Both grow at constant rates, so the watch turns like a rigid body on a gimbal; PHI is irrational,
+    // so the path never closes and in time passes every direction between TIP below and TIP above.
+    // Picking up: th and ps are found from the camera's azimuth and height, so the turn carries on from wherever the
+    // reader left it (th's branch keeps the direction the height was going, rising first, so the first spin is seen
+    // from above). A height the circle cannot reach (above or below TIP) is an offset that fades over SETTLE_S seconds,
+    // and the speed eases in from rest over EASE_IN, once, as it picks up: after that it never changes.
+    // FIRST: until the reader first does something, the turn sets out this soon after the loop starts, not after IDLE.
+    const D = Math.PI / 180, PHI = (1 + Math.sqrt(5)) / 2;
+    const SPIN_S = 72, AXLE_S = SPIN_S * PHI, IDLE = 6000, FIRST = 800, EASE_IN = 2.5, SETTLE_S = 4;
+    const TIP = 58 * D;
+    const turn = {
+      able: !frozen && options.autoTurn !== false,   // never with a frozen clock: the shots must not move
+      on: false,             // the reader's choice (the button, the space bar)
+      moving: false, ramp: 0, dragging: false,
+      th: 0, ps: 0,          // the spin's angle round its circle, and the axle's angle round the upright
+      offAz: 0, offEl: 0,    // what the circle could not reach when the turn picked up; fades over SETTLE_S
+      settled: 0,            // seconds since the turn picked up, for that fade
+      rising: 1,             // the first spin rises, looking further down on the watch as it turns
+      quietFrom: performance.now(),
+      wait: FIRST,           // IDLE once the reader has done something
+    };
+    turn.on = turn.able && !reducedMotion;
+    const turnOff = new THREE.Vector3();
+    /** The reader did something: stop turning now, and wait IDLE ms from here. */
+    function hold() { settle(); turn.wait = IDLE; }
+    /** The camera was put somewhere without the reader (the page's first view): stop, and wait as before from here. */
+    function settle() { turn.moving = false; turn.ramp = 0; turn.quietFrom = performance.now(); }
+    const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));   // to -pi..pi
+    /** Where the turn puts the camera at spin th and axle ps: azimuth and height in radians. */
+    function turnPose(th, ps) {
+      return {
+        az: ps + Math.atan2(Math.sin(th) * Math.cos(TIP), Math.cos(th)),
+        el: Math.asin(Math.sin(th) * Math.sin(TIP)),
+      };
+    }
+    function turnStep(dt) {
+      if (!turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
+      if (performance.now() - turn.quietFrom < turn.wait) return;
+      const off = turnOff.copy(camera.position).sub(controls.target);
+      const len = off.length();
+      if (!(len > 0)) return;
+      const smooth = (x) => x * x * (3 - 2 * x);
+      if (!turn.moving) {
+        turn.moving = true;
+        const az = Math.atan2(off.x, off.z), el = Math.asin(Math.max(-1, Math.min(1, off.y / len)));
+        const a = Math.asin(Math.max(-1, Math.min(1, Math.sin(el) / Math.sin(TIP))));
+        turn.th = turn.rising > 0 ? a : Math.PI - a;
+        turn.ps = 0;
+        const at = turnPose(turn.th, 0);
+        turn.ps = wrap(az - at.az);
+        turn.offAz = 0; turn.offEl = el - at.el;
+        turn.settled = 0;
+        syncList('', true);
+        if (typeof options.onTurn === 'function') options.onTurn();
+      }
+      turn.ramp = Math.min(1, turn.ramp + dt / EASE_IN);
+      const k = smooth(turn.ramp) * dt;   // eases in from rest, then steady
+      turn.th += (2 * Math.PI / SPIN_S) * k;
+      turn.ps += (2 * Math.PI / AXLE_S) * k;
+      turn.settled += dt;
+      turn.rising = Math.cos(turn.th) >= 0 ? 1 : -1;
+      const fade = 1 - smooth(Math.min(1, turn.settled / SETTLE_S));
+      const at = turnPose(turn.th, turn.ps);
+      const az = at.az + fade * turn.offAz;
+      const e = Math.max(-1.45, Math.min(1.45, at.el + fade * turn.offEl));
+      off.set(Math.cos(e) * Math.sin(az), Math.sin(e), Math.cos(e) * Math.cos(az)).multiplyScalar(len);
+      camera.position.copy(controls.target).add(off);
+    }
+    function setTurn(on) {
+      if (!turn.able) return;
+      turn.on = !!on;
+      turn.moving = false; turn.ramp = 0;
+      // Turned on by the reader: start now, easing in, rather than after the idle wait.
+      turn.quietFrom = turn.on ? -Infinity : performance.now();
+      syncTurn();
+    }
+    let syncTurn = () => {};
+
+    // Full screen (see mount's comment). on: the reader's full screen is on, by the API (native) or maximized.
+    const full = {
+      able: options.fullscreen !== false,
+      on: false, native: false, waiting: 0,
+      leaving: false,   // the stage asked the browser to leave, and waits for its event
+      told: false,      // onFullscreen(true) has been called, and onFullscreen(false) is owed
+      saved: null,      // the camera and framing on entering, put back on leaving
+      style: null,      // the container's style attribute before, put back as it was
+      rootOverflow: null,
+    };
+    let syncFull = () => {};
+    let syncNight = () => {};
+    // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
+    // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
+    function setNight(on, instant) {
+      const to = typeof on === 'number' ? Math.max(0, Math.min(1, on)) : (on ? 1 : 0);
+      const now = !!instant || reducedMotion || frozen || !raf;
+      night.set(to, now);
+      syncNight();
+      if (now && ready && current && !disposed) redraw();
+    }
+    // The reader changed it (the button or N): the page is told, so its address can follow.
+    function told() {
+      if (typeof options.onNight === 'function') { try { options.onNight(night.on); } catch (err) { console.error(err); } }
+    }
+    let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
+    let syncWatch = () => {};  // (id): the full-screen watch list names this watch
+    let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
+    let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
+    let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
+
+    // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
+    // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
+    // than REACH mm from the view's own point; zooming out brings it back there by the view's own distance. However
+    // the reader then turns the watch, guard() keeps the camera out of the watch.
+    const REACH = 16;
+    let zoomLeft = 0, zoomX = null, zoomY = null;   // zoom still to come (a log of the factor), smoothed over frames
+    let zoomedAt = -Infinity;                        // when the last zoom came, so a run of them reports one interaction
+    const ndcZ = new THREE.Vector3();
+    /** Move the camera to factor times its distance (within the limits); towards the pointer at (x, y) when zooming
+     *  in, if one is given. False when it is at the limit already. */
+    function zoomBy(factor, x, y) {
+      const off = camera.position.clone().sub(controls.target);
+      const d = off.length();
+      const d2 = Math.max(NEAREST, Math.min(FARTHEST, d * factor));
+      if (!(Math.abs(d2 - d) > 1e-6)) return false;
+      if (d2 < d && x != null) {
+        // Along the ray through the pointer, so what is under it stays there; the camera does not turn.
+        const r = canvas.getBoundingClientRect();
+        ndcZ.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1, 0.5).unproject(camera);
+        const ray = ndcZ.sub(camera.position).normalize();
+        const fwd = off.clone().negate().normalize();
+        camera.position.addScaledVector(ray, d - d2);
+        controls.target.copy(camera.position).addScaledVector(fwd, d2);
+        const away = controls.target.clone().sub(home.target);
+        if (away.length() > REACH) {
+          controls.target.copy(home.target).addScaledVector(away.setLength(1), REACH);
+          camera.position.copy(controls.target).addScaledVector(fwd, -d2);
+        }
+      } else {
+        if (d2 > d) {
+          // Out: back towards the view's own point, reaching it at the view's own distance.
+          const k = home.dist > d ? Math.min(1, (d2 - d) / (home.dist - d)) : 1;
+          controls.target.lerp(home.target, k);
+        }
+        camera.position.copy(controls.target).addScaledVector(off.setLength(1), d2);
+      }
+      return true;
+    }
+    function interacted() {
+      flight = null;
+      hold();
+      syncList('');
+      const now = performance.now();
+      if (now - zoomedAt > 500 && typeof options.onInteract === 'function') options.onInteract();
+      zoomedAt = now;
+    }
+    /** Zoom by factor, smoothly over the next frames while the loop runs (at once when it does not, or for reduced
+     *  motion). x, y: the pointer, for zooming towards it. */
+    function zoom(factor, x = null, y = null) {
+      if (!current || disposed || !(factor > 0)) return;
+      interacted();
+      if (raf && !reducedMotion) { zoomLeft += Math.log(factor); zoomX = x; zoomY = y; return; }
+      zoomLeft = 0;
+      if (zoomBy(factor, x, y)) { controls.update(); if (ready && !raf) redraw(); }
+    }
+    function zoomStep(dt) {
+      if (!zoomLeft) return;
+      const part = Math.abs(zoomLeft) < 1e-3 ? zoomLeft : zoomLeft * Math.min(1, dt * 14);
+      zoomLeft -= part;
+      if (!zoomBy(Math.exp(part), zoomX, zoomY)) zoomLeft = 0;   // at a limit: drop the rest
+    }
+    // The camera is kept out of the watch: out of the box round the watch's group, grown by CLEAR mm (the near plane
+    // is 2), which also keeps it out of a bracelet's loop. A camera that would be inside is moved straight away from
+    // the point it looks at to the box's surface, as if zoomed out that far. No named view comes near it.
+    // The box is measured the first time the camera comes within 120 mm (no named view does), from the vertices and
+    // the world matrices as they stand, touching nothing of the watch: Box3.setFromObject would compute and keep each
+    // geometry's bounding box and update matrices out of turn, and that alone changed the Navitimer's crystal in some
+    // views.
+    const CLEAR = 4;
+    const keepOut = new THREE.Box3(), outward = new THREE.Ray();
+    let measured = false;
+    function measure(group) {
+      const part = new THREE.Box3(), m = new THREE.Matrix4(), one = new THREE.Box3();
+      group.traverse((o) => {
+        const pos = o.geometry && o.geometry.getAttribute && o.geometry.getAttribute('position');
+        if (!pos || !(o.isMesh || o.isLine || o.isPoints)) return;
+        part.setFromBufferAttribute(pos);
+        if (part.isEmpty()) return;
+        if (o.isInstancedMesh) {
+          for (let i = 0; i < o.count; i++) {
+            o.getMatrixAt(i, m);
+            keepOut.union(one.copy(part).applyMatrix4(m.premultiply(o.matrixWorld)));
+          }
+        } else keepOut.union(part.applyMatrix4(o.matrixWorld));
+      });
+      if (!keepOut.isEmpty()) keepOut.expandByScalar(CLEAR);
+    }
+    function guard() {
+      if (!measured) {
+        if (!current || camera.position.distanceTo(controls.target) > 120) return;
+        measured = true;
+        keepOut.makeEmpty();
+        measure(current.group);
+      }
+      if (keepOut.isEmpty() || !keepOut.containsPoint(camera.position)) return;
+      outward.origin.copy(camera.position);
+      outward.direction.copy(camera.position).sub(controls.target);
+      if (outward.direction.lengthSq() < 1e-9) return;
+      outward.direction.normalize();
+      if (outward.intersectBox(keepOut, camera.position)) camera.position.addScaledVector(outward.direction, 0.01);
+    }
+    // Whether a plain wheel (no Ctrl or Cmd) over the watch zooms it; see wheelZoom.
+    function wheelIsOurs() {
+      if (options.wheelZoom === 'modifier') return false;
+      if (options.wheelZoom !== 'auto') return true;   // 'always', the default
+      const fs = document.fullscreenElement;
+      if (fs && (fs === container || fs.contains(container))) return true;
+      if (full.on) return true;   // maximized: there is no page to scroll
+      const se = document.scrollingElement || document.documentElement;
+      return se.scrollHeight <= se.clientHeight + 1 && se.scrollWidth <= se.clientWidth + 1;
+    }
+    function zoomWheel(ev) {
+      if (!current || !ready) return;
+      if (!(ev.ctrlKey || ev.metaKey) && !wheelIsOurs()) return;   // the page's: it scrolls
+      ev.preventDefault();   // neither the page's scroll nor the browser's own Ctrl+wheel zoom
+      const dy = ev.deltaY * (ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? 400 : 1);
+      if (!dy) return;
+      // A trackpad pinch comes as a wheel with ctrlKey and small fractional steps; a mouse's notch as about 100.
+      const rate = ev.ctrlKey && !Number.isInteger(ev.deltaY) ? 0.01 : 0.0015;
+      zoom(Math.exp(Math.max(-0.7, Math.min(0.7, dy * rate))), ev.clientX, ev.clientY);
+    }
+    /** Back to the framing of the view last put (the three-quarter one after a cam), and tell the page which. */
+    function reset() {
+      if (!current || disposed) return;
+      const name = Object.prototype.hasOwnProperty.call(views, home.name) ? home.name : 'hero';
+      setView(name);
+      if (typeof options.onView === 'function') options.onView(name);
+    }
+    listen(canvas, 'dblclick', (ev) => { if (!hit(ev)) reset(); });
+
+    // The zoom buttons, in the stage's bottom left corner. They follow the canvas: hidden while it is, and taken away
+    // with it.
+    const STEP = 1.35;
+    const ui = document.createElement('div');
+    ui.className = 'watch3d-zoom';
+    ui.setAttribute('role', 'group');
+    ui.setAttribute('aria-label', 'Zoom and turn the 3D watch');
+    ui.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:2;display:flex;touch-action:manipulation';
+    const button = (text, label, act) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = text;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      b.style.cssText = 'width:34px;height:34px;margin:0 -1px 0 0;padding:0;border:1px solid var(--ink,#111);border-radius:0;'
+        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:20px;font-weight:500;line-height:1;cursor:pointer;opacity:.92';
+      listen(b, 'click', () => { act(); });
+      ui.append(b);
+      return b;
+    };
+    button('+', 'Zoom in', () => zoom(1 / STEP));
+    button('−', 'Zoom out', () => zoom(STEP));
+    button('↺', 'Reset the view', reset).style.fontSize = '17px';
+    if (turn.able) {
+      const tb = button('', 'Turn the watch slowly', () => setTurn(!turn.on));
+      // Drawn, not a glyph: fonts draw pause and play marks at odd sizes, or as emoji.
+      const NS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(NS, 'svg');
+      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '12'); icon.setAttribute('height', '12');
+      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
+      const mark = document.createElementNS(NS, 'path');
+      mark.setAttribute('fill', 'currentColor');
+      icon.append(mark);
+      tb.append(icon);
+      syncTurn = () => {
+        mark.setAttribute('d', turn.on ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M3 1l8 5-8 5z');
+        tb.setAttribute('aria-pressed', turn.on ? 'true' : 'false');
+        tb.title = turn.on ? 'Pause the slow turn (space)' : 'Turn the watch slowly (space)';
+      };
+      syncTurn();
+    }
+    {
+      // Day and night: a moon by day (press for night), a sun by night.
+      const nb = button('', 'Night view', () => { setNight(!night.on); told(); });
+      const NS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(NS, 'svg');
+      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '13'); icon.setAttribute('height', '13');
+      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
+      const mark = document.createElementNS(NS, 'path');
+      icon.append(mark);
+      nb.append(icon);
+      syncNight = () => {
+        const on = night.on;
+        if (on) {
+          mark.setAttribute('d', 'M6 3.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8zM6 .4v1.6M6 10v1.6M.4 6H2M10 6h1.6M2 2l1.1 1.1M8.9 8.9L10 10M2 10l1.1-1.1M8.9 3.1L10 2');
+          mark.setAttribute('fill', 'none'); mark.setAttribute('stroke', 'currentColor'); mark.setAttribute('stroke-width', '1.3');
+          mark.setAttribute('stroke-linecap', 'round');
+        } else {
+          mark.setAttribute('d', 'M7.6 1.1A5 5 0 1 0 10.9 8.4A4.1 4.1 0 0 1 7.6 1.1z');
+          mark.setAttribute('fill', 'currentColor'); mark.removeAttribute('stroke');
+        }
+        nb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        // The name stays "Night view" and aria-pressed says whether it is on, as full screen does.
+        nb.title = on ? 'Back to day (N)' : 'Night view: the lume in the dark (N)';
+      };
+      syncNight();
+    }
+    if (full.able) {
+      const fb = button('', 'Full screen', () => setFull(!full.on));
+      const NS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(NS, 'svg');
+      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '13'); icon.setAttribute('height', '13');
+      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
+      const mark = document.createElementNS(NS, 'path');
+      mark.setAttribute('fill', 'none'); mark.setAttribute('stroke', 'currentColor'); mark.setAttribute('stroke-width', '1.6');
+      mark.setAttribute('stroke-linecap', 'square');
+      icon.append(mark);
+      fb.append(icon);
+      // The named views, shown only in full screen, where the page's own list is out of reach.
+      const list = document.createElement('select');
+      list.setAttribute('aria-label', 'View of the watch');
+      list.style.cssText = 'display:none;height:34px;margin:0 0 0 8px;padding:0 8px;border:1px solid var(--ink,#111);border-radius:0;'
+        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;opacity:.92;flex:0 1 auto;min-width:0;text-overflow:ellipsis';
+      const blank = document.createElement('option');
+      blank.value = ''; blank.hidden = true; blank.textContent = 'Turned by hand';
+      list.append(blank);
+      const labels = options.viewLabels && typeof options.viewLabels === 'object' ? options.viewLabels : {};
+      const labelOf = n => (typeof labels[n] === 'string' && labels[n]) || (n === 'hero' ? 'Three-quarter' : n[0].toUpperCase() + n.slice(1));
+      for (const n of Object.keys(VIEWS)) { const o = document.createElement('option'); o.value = n; o.textContent = labelOf(n); list.append(o); }
+      list.value = 'hero';
+      listen(list, 'change', () => {
+        const n = list.value;
+        if (!n || !setView(n)) return;
+        if (typeof options.onView === 'function') options.onView(n);
+      });
+      ui.append(list);
+      // The straps of a watch that offers more than one (about.straps), shown only in full screen beside the views.
+      const straps = document.createElement('select');
+      straps.setAttribute('aria-label', 'Strap of the watch');
+      straps.style.cssText = list.style.cssText;
+      listen(straps, 'change', () => {
+        const id = straps.value;
+        setStrap(id).then(done => { if (done && typeof options.onStrap === 'function') options.onStrap(id); }, broken);
+      });
+      ui.append(straps);
+      syncStraps = () => {
+        const offered = current && current.straps ? current.straps : [];
+        if (straps.dataset.watch !== (current ? current.about.id : '')) {
+          straps.dataset.watch = current ? current.about.id : '';
+          straps.replaceChildren(...offered.map(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; return o; }));
+        }
+        if (current && current.strap) straps.value = current.strap();
+        straps.style.display = full.on && offered.length > 1 ? 'block' : 'none';
+      };
+      // The watches (options.watchList), shown only in full screen on a row of their own above the buttons: the
+      // previous one, the list, the next one. The stage only asks: onPick(id) is the page's, which shows the watch
+      // through show() as it would for its own list, so the page's list and address follow.
+      const wl = options.watchList && Array.isArray(options.watchList.items) && typeof options.watchList.onPick === 'function'
+        ? options.watchList.items.filter(w => w && typeof w.id === 'string' && typeof w.name === 'string') : [];
+      if (wl.length > 1) {
+        const row = document.createElement('div');
+        row.setAttribute('role', 'group');
+        row.setAttribute('aria-label', 'Switch watch');
+        row.style.cssText = 'display:none;flex:0 0 100%;margin:0 0 8px;min-width:0';
+        const pick = document.createElement('select');
+        pick.setAttribute('aria-label', 'Choose a 3D watch');
+        pick.style.cssText = list.style.cssText;   // as the view list, but always shown in its row, and filling it
+        Object.assign(pick.style, { display: 'block', margin: '0 -1px 0 0', flex: '1 1 auto', width: 'auto', minWidth: '0' });
+        for (const w of wl) { const o = document.createElement('option'); o.value = w.id; o.textContent = w.name; pick.append(o); }
+        const ask = (id) => {
+          if (!wl.some(w => w.id === id)) return;
+          pick.value = id;
+          options.watchList.onPick(id);
+        };
+        stepWatch = (by) => {
+          const at = wl.findIndex(w => w.id === pick.value);
+          ask(wl[((at < 0 ? 0 : at) + by + wl.length) % wl.length].id);
+        };
+        const prev = button('‹', 'Previous watch (←)', () => stepWatch(-1));
+        prev.setAttribute('aria-keyshortcuts', 'ArrowLeft');
+        const next = button('›', 'Next watch (→)', () => stepWatch(1));
+        next.setAttribute('aria-keyshortcuts', 'ArrowRight');
+        for (const b of [prev, next]) { b.style.fontSize = '26px'; b.style.lineHeight = '0'; b.style.paddingBottom = '3px'; }
+        listen(pick, 'change', () => ask(pick.value));
+        row.append(prev, pick, next);
+        ui.prepend(row);
+        syncWatch = (id) => { if (wl.some(w => w.id === id)) pick.value = id; };
+        watchRow = row;
+      }
+      // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
+      syncList = (name, turning) => {
+        if (turning) {
+          const was = list.value;
+          if (!was) return;
+          blank.textContent = labelOf(was);
+        } else blank.textContent = 'Turned by hand';
+        list.value = name;
+      };
+      syncFull = () => {
+        mark.setAttribute('d', full.on ? 'M4 1v3H1M8 1v3h3M11 8H8v3M1 8h3v3' : 'M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8');
+        fb.setAttribute('aria-pressed', full.on ? 'true' : 'false');
+        fb.title = full.on ? 'Leave full screen (F or Esc)' : 'Full screen (F)';
+        // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
+        const size = full.on ? '44px' : '34px';
+        for (const b of ui.querySelectorAll('button')) { b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
+        ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
+        for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
+        list.style.display = full.on ? 'block' : 'none';
+        syncStraps();
+        ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
+        ui.style.bottom = full.on ? 'max(12px, env(safe-area-inset-bottom))' : '8px';
+        ui.style.flexWrap = full.on ? 'wrap' : 'nowrap';
+        if (watchRow) {
+          // A set width, so the row of watches can take all of it and the buttons and view list go on the line below.
+          watchRow.style.display = full.on ? 'flex' : 'none';
+          ui.style.width = full.on ? 'min(460px, calc(100% - 24px))' : '';
+        }
+      };
+      syncFull();
+    }
+    undo.push(() => { ui.remove(); });
+    container.append(ui);
+    // (display rather than hidden, which the inline display would override)
+    const follow = () => {
+      const off = canvas.hidden || !ready;
+      ui.style.display = off ? 'none' : 'flex';
+      if (off && full.on) setFull(false);
+    };
+    const mo = new MutationObserver(follow);
+    mo.observe(canvas, { attributes: true, attributeFilter: ['hidden'] });
+    undo.push(() => mo.disconnect());
+    follow();
+
+    // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
+    // browser's own page zoom, and are left to it.
+    canvas.tabIndex = 0;
+    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N'].filter(Boolean).join(' '));
+    const onKey = (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (!current && !(full.on && (ev.key === 'f' || ev.key === 'F'))) return;   // F still leaves while the next watch builds
+      if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
+      else if (ev.key === '-' || ev.key === '_') zoom(STEP);
+      else if (ev.key === '0' && ev.target === canvas) reset();
+      else if (ev.key === ' ' && ev.target === canvas && turn.able) setTurn(!turn.on);   // on a button, space presses it
+      else if ((ev.key === 'f' || ev.key === 'F') && full.able && ev.target.tagName !== 'SELECT') setFull(!full.on);   // in the list, F picks Front
+      else if ((ev.key === 'n' || ev.key === 'N') && ev.target.tagName !== 'SELECT') { setNight(!night.on); told(); }
+      else return;
+      ev.preventDefault();
+    };
+    listen(canvas, 'keydown', onKey);
+    listen(canvas, 'pointerdown', () => { canvas.focus({ preventScroll: true }); });
+    listen(ui, 'keydown', onKey);
 
     // Parts the reader can press (a watch's press list): pressing one calls its down(), letting go its up(), and the
     // orbit controls sit that gesture out. Everywhere else a drag turns the watch.
@@ -430,6 +1014,7 @@ export async function mount(container, options = {}) {
     listen(canvas, 'pointerdown', (ev) => {
       held = hit(ev);
       if (!held) return;
+      hold();
       controls.enabled = false;
       try { held.down(); } catch (err) { broken(err); }   // as an error in tick: the watch is stopped and freed
     }, { capture: true });
@@ -437,6 +1022,7 @@ export async function mount(container, options = {}) {
       if (!held) return;
       const was = held;
       held = null; controls.enabled = true;
+      hold();
       if (typeof was.up === 'function') { try { was.up(); } catch (err) { broken(err); } }
     };
     listen(window, 'pointerup', release);
@@ -445,10 +1031,18 @@ export async function mount(container, options = {}) {
       if (ev.buttons === 0) canvas.style.cursor = hit(ev) ? 'pointer' : 'grab';
     });
 
+    // The frame: the scene, then (at night) the lume's halo over it. The counts the report gives are the scene's alone.
+    const drawn = { triangles: 0, calls: 0 };
+    function draw() {
+      renderer.render(scene, camera);
+      drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
+      if (night.level > 0) night.halo();
+    }
     function renderOnce() {
       controls.update();
+      guard();
       if (current) current.tick(clock(), 0, camera);
-      renderer.render(scene, camera);
+      draw();
     }
     // A watch that throws once it is showing is stopped and freed, and the error reported once, not every frame.
     function broken(err) {
@@ -463,11 +1057,31 @@ export async function mount(container, options = {}) {
     }
 
     let width = 0, height = 0;
+    // A browser short of memory may give the canvas a smaller drawing buffer than its width and height ask for (Chromium
+    // does, under load, for a large one). three.js would still draw at the asked size, so the picture would land magnified
+    // in the corner. The pixel ratio is lowered until the buffer is whole, and kept lower for that size.
+    let capped = null;   // { w, h, ratio } the ratio the browser allowed at that size
+    function ratioFor(w, h) {
+      const ratio = pixelRatioFor(w, h);
+      return capped && capped.w === w && capped.h === h ? Math.min(ratio, capped.ratio) : ratio;
+    }
+    function fitBuffer() {
+      const gl = renderer.getContext();
+      const s = Math.min(gl.drawingBufferWidth / canvas.width, gl.drawingBufferHeight / canvas.height);
+      if (!(s < 1) || !(s > 0)) return;
+      const ratio = renderer.getPixelRatio() * s;
+      capped = { w: width, h: height, ratio };
+      renderer.setPixelRatio(ratio);   // sets the canvas size again, to what the buffer holds
+    }
     function resize() {
       const w = Math.round(container.clientWidth), h = Math.round(container.clientHeight);
-      if (!w || !h || (w === width && h === height)) return false;
+      const ratio = ratioFor(w, h);
+      if (!w || !h || (w === width && h === height && ratio === renderer.getPixelRatio())) return false;
       width = w; height = h;
+      if (ratio !== renderer.getPixelRatio()) renderer.setPixelRatio(ratio);
       renderer.setSize(w, h, false);
+      fitBuffer();
+      shadowFor(full.on);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       const next = Math.max(1, 0.86 / camera.aspect);
@@ -475,6 +1089,7 @@ export async function mount(container, options = {}) {
         // keep the watch the same size across the element when its shape changes
         camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
         if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
+        home.dist *= next / fit;
         fit = next;
       }
       return true;
@@ -488,6 +1103,146 @@ export async function mount(container, options = {}) {
     ro.observe(container);
     undo.push(() => ro.disconnect());
     resize();
+
+    // Full screen. The browser's full screen is driven by its fullscreenchange event, not by the button: Esc leaves it
+    // without any key event reaching the page. The prefixed names are Safari's before 16.4 (and iPad's).
+    const api = {
+      element: () => document.fullscreenElement || document.webkitFullscreenElement || null,
+      enabled: () => !!(document.fullscreenEnabled || document.webkitFullscreenEnabled)
+        && typeof (container.requestFullscreen || container.webkitRequestFullscreen) === 'function',
+      request: () => (container.requestFullscreen || container.webkitRequestFullscreen).call(container),
+      exit: () => (document.exitFullscreen || document.webkitExitFullscreen).call(document),
+    };
+    /** The colour of what is behind the container, which it takes while it fills the screen (the canvas is clear). */
+    function groundColour() {
+      for (let el = container.parentElement; el; el = el.parentElement) {
+        const c = getComputedStyle(el).backgroundColor;
+        if (c && c !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(c)) return c;
+      }
+      return '#fff';
+    }
+    function setFull(on) {
+      if (!full.able || disposed) return;
+      if (on && !full.on && current) enterFull();
+      else if (!on && full.on) leaveFull();
+    }
+    function enterFull() {
+      const at = flight ? { pos: flight.p1.clone(), target: flight.q1.clone() } : { pos: camera.position.clone(), target: controls.target.clone() };
+      full.saved = { ...at, home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
+      full.on = true; full.native = false;
+      full.style = container.getAttribute('style');
+      container.style.background = groundColour();
+      container.style.overflow = 'hidden';
+      if (api.enabled()) {
+        let asked;
+        try { asked = api.request(); } catch (e) { asked = Promise.reject(e); }
+        if (asked && typeof asked.then === 'function') asked.then(null, () => { if (full.on && !full.native) maximize(); });
+        else {
+          // An old Safari gives no promise: if its event has not come soon, it refused.
+          clearTimeout(full.waiting);
+          full.waiting = setTimeout(() => { if (full.on && !full.native) maximize(); }, 1000);
+        }
+      } else maximize();
+      entered();
+    }
+    /** The stand-in where the API is missing or refuses: fixed over the whole window, above the page. */
+    function maximize() {
+      const st = container.style;
+      st.position = 'fixed'; st.inset = '0'; st.left = '0'; st.top = '0'; st.right = '0'; st.bottom = '0';
+      st.width = 'auto'; st.height = 'auto'; st.maxWidth = 'none'; st.maxHeight = 'none'; st.margin = '0';
+      st.aspectRatio = 'auto'; st.zIndex = '2147483000'; st.transform = 'none';
+      const root = document.documentElement;
+      if (full.rootOverflow === null) { full.rootOverflow = root.style.overflow; root.style.overflow = 'hidden'; }
+      entered();
+    }
+    function entered() {
+      if (resize()) redraw();
+      syncFull();
+      if (typeof options.onFullscreen === 'function' && !full.told) { full.told = true; options.onFullscreen(true); }
+    }
+    function leaveFull() {
+      clearTimeout(full.waiting);
+      if (api.element() === container) {
+        // The browser leaves first; its fullscreenchange finishes the job, once the container has its size again.
+        full.leaving = true;
+        try { const p = api.exit(); if (p && typeof p.then === 'function') p.then(null, () => left()); } catch (e) { left(); }
+        return;
+      }
+      left();
+    }
+    /** Put everything back: the container's style, the page's scroll, the size, the shadow map, then the camera. */
+    function left() {
+      if (!full.on) return;
+      full.on = false; full.native = false; full.leaving = false;
+      clearTimeout(full.waiting);
+      if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
+      if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
+      resize();   // first, at once: the observer's resize, later, would find nothing to do and so not move the camera again
+      const s = full.saved;
+      full.saved = null;
+      if (s && s.watch === current && current && !disposed) {
+        flight = null; zoomLeft = 0;
+        // Drop what is left of a drag's glide first, or the next update would carry it on from the restored camera.
+        controls.enableDamping = false; controls.update(); controls.enableDamping = true;
+        // As it was; scaled only if the window itself changed shape meanwhile, as resize() would have.
+        const k = fit / s.fit;
+        home.name = s.home.name; home.target.copy(s.home.target); home.dist = s.home.dist * k;
+        controls.target.copy(s.target);
+        camera.position.copy(s.pos).sub(s.target).multiplyScalar(k).add(s.target);
+        controls.update();
+        hold();
+      }
+      syncFull();
+      if (!disposed && ready && !raf) redraw();
+      if (full.told) { full.told = false; if (!disposed && typeof options.onFullscreen === 'function') options.onFullscreen(false); }
+    }
+    for (const type of ['fullscreenchange', 'webkitfullscreenchange']) {
+      listen(document, type, () => {
+        const el = api.element();
+        if (el === container) {
+          if (full.on) { full.native = true; clearTimeout(full.waiting); }
+          else api.exit();   // the reader left before the browser had finished going full screen: finish leaving
+          return;
+        }
+        if (full.on && (full.native || full.leaving)) left();
+      });
+    }
+    // Esc leaves the maximized stand-in (the browser's own full screen handles Esc itself).
+    listen(document, 'keydown', (ev) => {
+      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container) { ev.preventDefault(); setFull(false); }
+    });
+    // In full screen, the left and right arrow keys ask for the previous and next watch (options.watchList), unless the
+    // focus is in a field or list, whose own arrows they are.
+    listen(document, 'keydown', (ev) => {
+      if (!full.on || !stepWatch || disposed || ev.defaultPrevented || ev.ctrlKey || ev.metaKey || ev.altKey || ev.shiftKey) return;
+      if (ev.key !== 'ArrowLeft' && ev.key !== 'ArrowRight') return;
+      // Only from the watch, its controls or nowhere in particular: not from the page under the maximized stand-in.
+      const t = ev.target;
+      if (!(t === document.body || t === document.documentElement || container.contains(t))) return;
+      if (t.closest && t.closest('input,textarea,select,[contenteditable]:not([contenteditable="false"])')) return;
+      ev.preventDefault();
+      if (ev.repeat) return;   // a held key is one press, not a run of builds
+      stepWatch(ev.key === 'ArrowLeft' ? -1 : 1);
+    });
+    // In full screen the reader sees the watch several times larger, so the shadow of the hands needs the finer map
+    // even where the page asked for the smaller one (a narrow window, chosen at mount). The normal size keeps the
+    // map the page asked for.
+    function shadowFor(on) {
+      const size = on && shadowSize < 4096 && Math.min(width, height) > 720 ? 4096 : shadowSize;
+      if (key.shadow.mapSize.x === size) return;
+      key.shadow.mapSize.set(size, size);
+      if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
+    }
+    undo.push(() => {
+      // Disposed while full: give the screen and the page back.
+      if (!full.on) return;
+      full.on = false;
+      clearTimeout(full.waiting);
+      if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
+      if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
+      if (api.element() === container) { try { const p = api.exit(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* gone */ } }
+      if (full.told && typeof options.onFullscreen === 'function') { full.told = false; try { options.onFullscreen(false); } catch (e) { /* the page is tearing down */ } }
+    });
 
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
     let last = 0, stoppedAt = performance.now();
@@ -510,9 +1265,13 @@ export async function mount(container, options = {}) {
         controls.target.copy(tgt);
         if (flight.t >= 1) flight = null;
       }
+      zoomStep(dt);
+      turnStep(dt);
       controls.update();
+      guard();
       if (current) current.tick(clock(), dt, camera);
-      renderer.render(scene, camera);
+      night.step(dt);
+      draw();
     }
     // The loop runs only with a watch to show; show() stops it, and the caller starts it again when it wants it.
     function start() {
@@ -524,6 +1283,7 @@ export async function mount(container, options = {}) {
       }
       stoppedAt = null;
       last = now;
+      if (turn.wait === FIRST) turn.quietFrom = now;   // the first turn sets out FIRST ms after the watch is in sight
       resize();
       raf = requestAnimationFrame((t) => { last = t; frame(t); });
     }
@@ -532,6 +1292,7 @@ export async function mount(container, options = {}) {
       cancelAnimationFrame(raf);
       raf = 0;
       stoppedAt = performance.now();
+      turn.moving = false; turn.ramp = 0;   // eases in again when the loop starts
     }
 
     // A context lost during a build is reported by show's rejection; onLost is for one lost afterwards.
@@ -565,16 +1326,42 @@ export async function mount(container, options = {}) {
       if (held) { held = null; controls.enabled = true; }
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; free(was.group, was.dispose); dropCopies(was.copies); }
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); free(was.group, was.dispose); dropCopies(was.copies); }
       views = VIEWS;
+      keepOut.makeEmpty(); measured = false;
       restoreSettings();
       light(null);
     }
 
+    // The watch's report, if it is plain data, with the counts of the frame last drawn; one that is not, or whose
+    // warnings are not a list, becomes a warning itself, so a check the watch failed cannot drop out of sight with it.
+    function account(report, id) {
+      let given = report == null ? {} : report;
+      const problems = [];
+      if (typeof given !== 'object' || Array.isArray(given)) { problems.push('report is not an object'); given = {}; }
+      try { given = JSON.parse(JSON.stringify(given)) || {}; } catch (err) {
+        problems.push(`report is not plain data: ${err && err.message}`);
+        given = { warnings: given.warnings };
+      }
+      const text = (w) => { if (typeof w === 'string') return w; try { return JSON.stringify(w) ?? String(w); } catch (e) { return String(w); } };
+      let warnings = [];
+      if (Array.isArray(given.warnings)) warnings = given.warnings.map(text);
+      else if (given.warnings !== undefined) {
+        problems.push('report.warnings is not a list of strings');
+        if (given.warnings !== null) warnings = [text(given.warnings)];
+      }
+      const info = renderer.info;
+      return {
+        ...given, watch: id,
+        triangles: drawn.triangles, drawCalls: drawn.calls,
+        geometries: info.memory.geometries, textures: info.memory.textures,
+        warnings: [...problems, ...warnings],
+      };
+    }
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
     // that finds a later one waiting resolves without showing anything.
     let latest = 0, queue = Promise.resolve();
-    async function load(id, ticket) {
+    async function load(id, ticket, strap) {
       if (disposed) throw new Error('The 3D watch has been disposed');
       if (ticket !== latest) return;
       stop();
@@ -586,12 +1373,15 @@ export async function mount(container, options = {}) {
       if (typeof a.label !== 'string' || typeof a.hint !== 'string' || (a.caption != null && typeof a.caption !== 'string')) {
         throw new Error(`watches/${id}/index.js: about.label and about.hint must be strings, and about.caption one if given`);
       }
-      const fault = lightFault(a.light) || viewsFault(a.views);
+      const fault = lightFault(a.light) || viewsFault(a.views)
+        || (a.straps != null && !(Array.isArray(a.straps) && a.straps.length > 1
+          && a.straps.every(t => t && typeof t.id === 'string' && typeof t.name === 'string')) ? 'about.straps must be a list of two or more { id, name }' : '');
       if (fault) throw new Error(`watches/${id}/index.js: ${fault}`);
       const copies = materialsFor();
       let built;
       try {
-        built = await mod.build({ M: copies.mine, renderer, frozen });
+        const offered = a.straps ? a.straps.map(t => t.id) : [];
+        built = await mod.build({ M: copies.mine, renderer, frozen, ...(offered.length ? { strap: offered.includes(strap) ? strap : offered[0] } : {}) });
       } catch (err) {
         dropCopies(copies.made); restoreSettings();
         throw err;
@@ -617,16 +1407,22 @@ export async function mount(container, options = {}) {
         : press.map((p, k) => (!p || !p.object || !p.object.isObject3D || !inGroup(p.object) ? `press[${k}].object must be an Object3D in group`
           : typeof p.down !== 'function' ? `press[${k}].down must be a function`
             : p.up != null && typeof p.up !== 'function' ? `press[${k}].up must be a function if given` : '')).find(Boolean);
+      if (!badPress && a.straps && (typeof built.setStrap !== 'function' || !a.straps.some(t => t.id === built.strap))) {
+        discard();
+        throw new Error(`watches/${id}/index.js: a watch with about.straps must return strap (one of them) and setStrap`);
+      }
       if (badPress) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
       scene.add(built.group);
       light(mod.about.light);
+      night.adopt(built.group);   // its lume glows (and the rest goes dark) from the first frame when it is night
       current = {
         about: mod.about, group: built.group, tick: built.tick,
         press, idle: built.idle, dispose: own, report: null,
-        copies: copies.made,
+        copies: copies.made, given: built.report,
+        straps: a.straps || null, strap: a.straps ? () => built.strap : null, setStrap: a.straps ? id => built.setStrap(id) : null,
       };
       releaseWatch = own;
       // A watch's views replace the kit's by name. Only the kit's six names are taken: the page offers only those.
@@ -634,53 +1430,57 @@ export async function mount(container, options = {}) {
       const mine = mod.about.views || {};
       for (const name of Object.keys(VIEWS)) if (Object.prototype.hasOwnProperty.call(mine, name)) views[name] = mine[name];
       canvas.setAttribute('aria-label', mod.about.label);
+      syncWatch(id);
+      syncStraps();
+      if (full.on) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
         place('hero', true);
+        // Shown in full screen: leaving full screen puts back this watch's own three-quarter view, not the camera
+        // the watch before it had on entering.
+        if (full.on && full.saved) {
+          full.saved = { pos: camera.position.clone(), target: controls.target.clone(),
+            home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
+        }
         renderOnce();   // the first frame, which also compiles the shaders
       } catch (err) {
         unload();
         throw err;
       }
-      // The watch's report, if it is plain data; one that is not, or whose warnings are not a list, becomes a warning
-      // itself, so a check the watch failed cannot drop out of sight with it.
-      let given = built.report == null ? {} : built.report;
-      const problems = [];
-      if (typeof given !== 'object' || Array.isArray(given)) { problems.push('report is not an object'); given = {}; }
-      try { given = JSON.parse(JSON.stringify(given)) || {}; } catch (err) {
-        problems.push(`report is not plain data: ${err && err.message}`);
-        given = { warnings: given.warnings };
-      }
-      const text = (w) => { if (typeof w === 'string') return w; try { return JSON.stringify(w) ?? String(w); } catch (e) { return String(w); } };
-      let warnings = [];
-      if (Array.isArray(given.warnings)) warnings = given.warnings.map(text);
-      else if (given.warnings !== undefined) {
-        problems.push('report.warnings is not a list of strings');
-        if (given.warnings !== null) warnings = [text(given.warnings)];
-      }
-      const info = renderer.info;
-      current.report = {
-        ...given, watch: id,
-        triangles: info.render.triangles, drawCalls: info.render.calls,
-        geometries: info.memory.geometries, textures: info.memory.textures,
-        warnings: [...problems, ...warnings],
-      };
+      current.report = account(built.report, id);
       if (renderer.getContext().isContextLost()) {
         unload();
         throw new Error('The WebGL context was lost while the watch was being built');
       }
       stoppedAt = performance.now();
     }
-    function show(id) {
+    function show(id, { strap } = {}) {
       if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) return Promise.reject(new Error(`Not a watch id: ${id}`));
       const ticket = ++latest;
-      const job = queue.then(() => load(id, ticket));
+      const job = queue.then(() => load(id, ticket, strap));
       queue = job.catch(() => {});
       return job;
     }
 
-    await show(options.watch);
+    // Another strap for the watch showing: the watch swaps it; the stage draws a frame and brings the report up to date.
+    // A strap swap that throws stops and frees the watch, as an error in its tick does.
+    async function setStrap(id) {
+      const was = current;
+      if (!was || !was.setStrap || !was.straps.some(t => t.id === id)) return false;
+      if (was.strap() === id) { syncStraps(); return true; }
+      const done = await was.setStrap(id);
+      if (!done || was !== current || disposed) return false;
+      keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
+      night.adopt(was.group);   // the new strap's materials, by day, then shaded for the level
+      renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
+      was.report = account(was.given, was.about.id);
+      syncStraps();
+      return true;
+    }
+
+    await show(options.watch, { strap: options.strap });
     if (!current) throw new Error('The watch was not shown');
     ready = true;
+    follow();
 
     return {
       canvas,
@@ -692,6 +1492,13 @@ export async function mount(container, options = {}) {
       start,
       stop,
       get running() { return raf !== 0; },
+      get turning() { return turn.moving; },
+      get fullscreen() { return full.on; },
+      setFullscreen: setFull,
+      get night() { return night.on; },
+      setNight,
+      get strap() { return current && current.strap ? current.strap() : null; },
+      setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
       show,
       dispose,
     };

@@ -1,6 +1,8 @@
-// Masthead dial. Forty-three dials drawn after well-known watch and clock designs; each shows the
-// reader's local time. Each page load shows a random dial the visitor has not seen yet, unless they
-// have chosen one for the session or pinned one. Randomize picks another unseen one and removes the pin.
+// Masthead dial. Dials drawn after well-known watch and clock designs (as many as D below lists); each shows the
+// reader's local time. Only the faces of the watches built in full 3D (watches.js) are offered, under the real
+// watches' names; the other designs stay in D but are not shown. Each page load shows a random one of those the
+// visitor has not seen yet, unless they have chosen one for the session or pinned one. Randomize picks another unseen
+// one and removes the pin.
 //
 // A design is built once into a scene: a display list of drawing operations in dial units (a box of 400 by
 // 400, origin at the centre, y down), each tagged with the part of the watch it draws. The flat Canvas 2D
@@ -15,8 +17,9 @@
   const ROM = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
   const rad = d => d * Math.PI / 180, f1 = n => +n.toFixed(1);
 
-  // Page parameters. ?dial= names the face to show for this load: a slug of its name (?dial=panda-chronograph), or N for
-  // the Nth in the list as it stands. The address is kept up to date as the reader changes face (with replaceState, so
+  // Page parameters. ?dial= names the face to show for this load: a slug of its name (?dial=two-tone-gmt) or of its
+  // watch's (?dial=rolex-gmt-master-ii), or N for the Nth in the list as it stands. A face that is not offered (an old
+  // link) gives a random one of those that are. The address is kept up to date as the reader changes face (with replaceState, so
   // the history does not grow); a bare address is left bare until they do. ?time=HH:MM or HH:MM:SS freezes the clock
   // at that local time, on today's date unless ?date=YYYY-MM-DD names another (a real date; it counts only with a
   // good time=). Both are local to the machine's time zone, as the reader's clock is.
@@ -270,7 +273,7 @@
     put('dialTex', t);
   }
 
-  // ---- the forty-three dials, newest first: a new design goes at the top of D ----
+  // ---- the dials, newest first: a new design goes at the top of D ----
   // (A visitor's pinned and seen dials are remembered by name, so adding one at the top disturbs nothing.)
   // case: cs shape, cf fill. Rd dial radius. face, mc marker colour, lume. tk track. mk markers.
   // bz bezel: t 'dive', 'gmt', 'tachy' or 'rule' (a slide rule's turning ring; the fixed scale is the 'rule' entry in x).
@@ -285,6 +288,11 @@
   //   over w units from its edge. z is its height, col a colour used only when lit. Anything left out, a whole
   //   part or one field of it, keeps the default for the part's tag, which dial3d.js lists with the finishes.
   const D = [
+    { n: 'Blue-grey sunray date', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 3 }, bezel: 'polish', dial: 'sunray', applied: 'polish', handBody: 'polish', cap: 'polish' }, a: 'after the Jaeger-LeCoultre Master Control Chronometre Date', face: '#3a4b5e', mc: '#e3e5e8', tk: 'ticks', tc: '#dfe3e8', date: 3, mk: { t: 'arabic', s: 34, r: 140, only: [0, 6, 9], len: 40, w: 4, ap: 1 }, hd: ['dauphine', '#e3e5e8', 100, 156, 16, 13], sc: ['counter', '#e3e5e8', 172], x: [['date', 3, 128, '#191e27', '#f2f3f4', '#e3e5e8']], pin: '#e3e5e8' },
+    { n: 'Left-handed green-black GMT', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 2 }, bezel: 'ceramic', dial: 'gloss' }, a: 'after the Rolex GMT-Master II 126720VTNR', Rd: 150, bz: { t: 'gmt', a: '#111214', b: '#005a28', fg: '#e6e8ea' }, face: '#111214', mc: '#f3f3ee', lume: '#f3f3ee', mst: '#d8d9da', tk: 'ticks', tc: '#e8e8e4', date: 9, mk: { t: 'dots', ap: 1, lu: 1 }, hd: ['mercedes', '#dfe0e2', 100, 162, 17, 13, { lume: '#f3f3ee' }], sc: ['lolli', '#dfe0e2', 170, { lume: '#f3f3ee' }], gmt: '#006734', x: [['date', 9, 142, WHITE, INK]] },
+    { n: 'Ivory pointer date', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 2 }, bezel: 'brush circular', dial: 'matte', handBody: 'matte', cap: 'matte' }, a: 'after the Farer Pembroke III', face: '#e6d6c1', mc: '#002842', lume: '#efe3cf', tk: 'rail', tc: '#002842', mk: { t: 'arabic', s: 40, r: 128, wt: 600, only: [1, 2, 4, 5, 7, 8, 10, 11], len: 14, w: 6 }, hd: ['sword', '#002842', 100, 160, 17, 14, { lume: '#efe3cf' }], sc: ['lolli', '#002842', 160, { lume: '#f3f1e8' }], x: [['needle', '#ce0207', 150]], pin: '#002842' },
+    { n: 'Slate dial, platinum bezel', fin: { case: 'polish', bezel: 'blast', dial: 'sunray', handBody: 'polish' }, a: 'after the Rolex Yacht-Master', Rd: 150, bz: { t: 'dive', f: '#b4b7bb', fg: '#eceded' }, face: '#474a50', mc: '#f3f3ee', lume: '#f3f3ee', mst: '#d8d9da', tk: 'ticks', tc: '#e8e8e4', date: 3, mk: { t: 'dots', ap: 1, lu: 1 }, hd: ['mercedes', '#dfe0e2', 100, 162, 17, 13, { lume: '#f3f3ee' }], sc: ['lolli', '#45aee0', 170, { lume: '#f3f3ee' }], x: [['date', 3, 142, WHITE, INK]] },
+    { n: 'Silver Portugieser', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 3 }, dial: 'grained', sub: { mat: 'satin circular' }, applied: 'polish', handBody: 'polish', cap: 'polish' }, a: 'after the IWC Portugieser Chronograph', face: '#eef0f1', mc: BLUED, tk: 'rail', tc: INK, mk: { t: 'arabic', s: 32, r: 144, ap: 1 }, hd: ['leaf', BLUED, 118, 163, 12, 9], sc: { at: [0, 81], r: 56, col: BLUED, tc: INK, n: 12, nums: [['60', 0], ['15', 90], ['30', 180], ['45', 270]] }, x: [['sub', 0, -81, 56, { tc: INK, hc: BLUED, n: 30, maj: 5, nums: [['30', 0], ['10', 120], ['20', 240]], hand: 0 }], ['needle', BLUED, 172]], pin: BLUED },
     { n: 'Stacked lume numerals', fin: { case: 'brush circular', dial: 'lacquer', handBody: 'matte', cap: 'matte' }, a: 'after the Farer Resolute', cf: '#c4c7cb', face: '#f6f7f6', mc: '#101114', lume: '#8fd3ee', tk: 'ticks', tc: '#101114', tkAll: 1, mk: { t: 'stack', s: 44, r: 144, k: .86 }, hd: ['pencil', '#101114', 100, 160, 13, 10, { lume: '#8fd3ee', tail: 12 }], sc: ['counter', '#f26a1b', 170] },
     { n: 'Opaline GMT', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 2 }, bezel: 'matte', dial: 'grained', handBody: 'matte' }, a: 'after the Tudor Black Bay GMT', Rd: 150, bz: { t: 'gmt', a: '#1d3466', b: '#8e1f2c', fg: '#f1f1ec' }, face: '#ecebe5', mc: '#f6f6f0', lume: '#f6f6f0', mst: '#17181b', tk: 'ticks', tc: '#17181b', date: 3, mk: { t: 'dots', lu: 1 }, hd: ['snow', '#17181b', 104, 162, 17, 13, { lume: '#f6f6f0' }], sc: ['lolli', '#17181b', 170, { lume: '#f6f6f0' }], gmt: RED, x: [['date', 3, 142, WHITE, INK]] },
     { n: 'Turquoise chronograph', fin: { case: { mat: 'brush circular', edge: 'polish', ew: 2 }, bezel: 'matte', dial: 'matte', handBody: 'polish' }, a: 'after the Tudor Black Bay Chrono', Rd: 158, bz: { t: 'tachy', f: '#101113', fg: '#e8e8e4' }, face: '#63cfd3', mc: '#f6f6f0', lume: '#f6f6f0', mst: '#d8d9da', tk: 'ticks', tc: '#17181b', tkAll: 1, date: 6, mk: { t: 'dots', ap: 1, lu: 1 }, hd: ['snow', '#e4e6e8', 100, 154, 16, 12, { lume: '#f6f6f0' }], sc: { at: [-84, 0], r: 40, col: '#f3f1ea', tc: '#f3f1ea', f: '#141517', n: 12 }, x: [['sub', 84, 0, 40, { f: '#141517', tc: '#f3f1ea', n: 30, maj: 5, hand: 0 }], ['date', 6, 138, WHITE, INK], ['needle', '#e4e6e8', 172]], pin: '#e4e6e8' },
@@ -371,7 +379,7 @@
       });
     });
     const fonts = [...new Set(ops.filter(o => o.k === 'text' && !o.serif).map(o => o.wt + ' 30px Jost'))];
-    return { index: i, name: D[i].n, caption: D[i].a.charAt(0).toUpperCase() + D[i].a.slice(1), box: { w: 400, h: 400 }, base: ops, hands, fonts, paint };
+    return { index: i, name: D[i].n, caption: captionOf(i), box: { w: 400, h: 400 }, base: ops, hands, fonts, paint };
   }
 
   // ---- painting ----
@@ -503,10 +511,24 @@
   // The parts that do not move are painted once into a second canvas; each frame copies that and adds the hands.
   // A renderer is { mode, canvas, show(scene), draw(angles, force) -> true if it drew, resize(px) -> true if the size
   // changed (px is the box in device pixels, [w, h], when the browser reports it), destroy() }.
+  // model(face) hands it a 3D watch's own dial (watch3d/flat.js) to show in place of the scene's drawing, at the same
+  // size and sharpness, until the next show(); model(null) goes back to the drawing.
   function flat() {
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d'), back = document.createElement('canvas'), bx = back.getContext('2d');
     cv.setAttribute('aria-hidden', 'true');
-    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev;
+    let sc, nw = 0, nh = 0, u = 1, res = 1, last, under = [], above = [], dev, art = null, rebake = 0, stepping = false, driftFrom = 0;
+    // A watch's own dial has its lamps drift slowly back and forth (a cycle of DRIFT ms), once the lights it fades
+    // between are baked: one at a time, when the page is idle. Not with reduced motion, nor with ?light= (a fixed lamp).
+    const DRIFT = 80000;
+    const step = () => { stepping = false; if (!art || !art.pending) return; art.more(); if (art.pending) baking(); };
+    const baking = () => { if (stepping) return; stepping = true; if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 3000 }); else setTimeout(step, 300); };
+    const drift = () => {
+      if (still || light || !art || !art.more) return 0;
+      if (art.pending) { baking(); driftFrom = 0; return 0; }
+      const t = performance.now();
+      if (!driftFrom) driftFrom = t;
+      return Math.sin(2 * Math.PI * (t - driftFrom) / DRIFT);   // from the middle, where the lamps were baked first
+    };
     // The canvas has as many pixels as its box has device pixels (up to three a CSS pixel). When the browser says
     // exactly how many that is (px, from the ResizeObserver) the picture is never resampled, even in a box whose CSS
     // size is not a whole number. The dial is then drawn as the browser drew the SVG: from the box's corner, at the
@@ -540,9 +562,25 @@
     };
     return {
       mode: '2d', canvas: cv,
-      show(s) { sc = s; const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
-      resize(px) { if (!fit(px)) return false; if (sc) base(); return true; },
+      show(s) { if (s !== sc) { art = null; clearTimeout(rebake); } sc = s; const fixed = h => !h.key && h.at < s.base.length; under = inOrder(s.hands.filter(fixed)); above = inOrder(s.hands.filter(h => !fixed(h))); fit(); base(); },
+      resize(px) {
+        if (!fit(px)) return false;
+        // The watch's dial is baked again once the size settles (a bake takes a moment); until then the last bake is
+        // shown scaled. If it cannot be baked, the scene's drawing comes back.
+        if (art) { clearTimeout(rebake); rebake = setTimeout(() => { if (!art) return; last = null; if (art.size !== 400 * u && !art.bake(400 * u, clock())) { art = null; if (sc) base(); } }, 200); }
+        else if (sc) base();
+        return true;
+      },
+      model(face) { last = null; clearTimeout(rebake); art = face && (face.size === 400 * u || face.bake(400 * u, clock())) ? face : null; return !!art; },
       draw(deg, force) {
+        if (art) {
+          const d = deg.d || clock(), dr = drift(), now = art.key(d, still, dr);
+          if (now === last && !force) return false;
+          last = now; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, nw, nh);
+          if (art.draw(ctx, d, still, nw / art.size, dr)) return true;
+          art = null; last = null; if (sc) base();   // its pictures are gone (a bake failed): the drawing comes back
+          force = true;
+        }
         // Angles are compared to a hundredth of a degree, so a clock that has not moved is not painted again.
         const now = above.map(h => h.key && !(h.hideWhenStill && still) ? Math.round(deg[h.key] * 100) : 0).join();
         if (now === last && !force) return false;
@@ -557,7 +595,7 @@
   // ---- the clock, and which renderer draws it ----
   const angles = () => {
     const d = clock(), s = d.getSeconds() + d.getMilliseconds() / 1000, m = d.getMinutes() + s / 60, h = d.getHours() + m / 60;
-    return { h: (h % 12) * 30, H: h * 15, m: m * 6, s: s * 6, g: (d.getUTCHours() + d.getUTCMinutes() / 60) * 15 };
+    return { h: (h % 12) * 30, H: h * 15, m: m * 6, s: s * 6, g: (d.getUTCHours() + d.getUTCMinutes() / 60) * 15, d };
   };
   // dial3d.js, if it loaded, offers window.WBMDial3D.create(button, options): a renderer like the flat one with mode
   // 'gl', whose show(scene, done) calls done() once it can draw that scene, or done(false) if it never can. It returns
@@ -567,11 +605,12 @@
   const plain = flat();
   let lit = null, R = plain, scene, token = 0, inView = true, raf = 0, paused = false;   // paused: another picture has the stage (watch3d.js)
   const mount = r => { R = r; if (r.canvas.parentNode !== el) { el.textContent = ''; el.appendChild(r.canvas); } if (dbg) dbg.mode = r.mode; };
-  const frame = force => { if (scene && R.draw(angles(), force) && dbg) dbg.frames++; };
+  const frame = force => { if (scene && !(held3d === token && pictured !== token) && R.draw(angles(), force) && dbg) dbg.frames++; };
   // Hands the scene to the lit renderer; the dial is marked as drawn (data-r3d) when it takes over, or at once if it cannot.
   const relight = () => {
     const my = token;
-    const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
+    if (model && model.token === my && model.ok) return;   // the watch's own dial is showing
+    const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else if (pictured !== my) { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
     if (!taken) el.dataset.r3d = R.mode;
   };
   const toFlat = () => { if (R === plain || !scene) return; mount(plain); plain.resize(); frame(true); el.dataset.r3d = R.mode; };
@@ -586,11 +625,18 @@
     const my = ++token, t0 = performance.now(), F = document.fonts;
     scene = build(i);
     el.removeAttribute('data-r3d');   // not drawn yet; the test tools wait for this to come back
-    mount(plain); plain.show(scene); frame(true);
+    mount(plain); plain.show(scene); still3d(my);
+    // A face with a still whose picture is not loaded yet: the dial is left empty for a moment (HOLD ms) rather than
+    // drawn the old way and then swapped, as the picture is usually there within a frame or two.
+    if (pictured !== my && window.WBMStillData && window.WBMStillData[scene.name]) {
+      held3d = my;
+      const c = plain.canvas.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, plain.canvas.width, plain.canvas.height);
+      setTimeout(() => { if (held3d !== my) return; held3d = 0; if (my === token && pictured !== my) frame(true); }, HOLD);
+    } else frame(true);
     if (cap) cap.textContent = scene.caption;
     if (dbg) dbg.buildMs = performance.now() - t0;
     // The flat picture is up. The lit renderer, if there is one, takes over when it says it can draw this scene.
-    const handOver = () => { if (my === token) relight(); };
+    const handOver = () => { if (my === token) settle(); };
     // Numerals are set in Jost. If it has not arrived, the paint above used a fallback font: paint again when Jost is
     // there (or after a short wait, and then once more when it does arrive), so a fallback never gets stuck in the picture.
     const missing = () => F && F.check ? scene.fonts.filter(f => !F.check(f)) : [];
@@ -600,6 +646,52 @@
     Promise.race([Promise.all(late.map(f => F.load(f))), new Promise(r => setTimeout(r, 1500))]).then(again, again);
     F.ready.then(again);
   }
+  // A face with a 3D watch shows a still of that watch's dial (watch3d/stills) as soon as its picture is there, in
+  // place of the drawing and of the lit drawing, until its own baked model below replaces it with the same picture.
+  let pictured = 0, held3d = 0;   // the token of the scene a still is showing for; of the scene waiting for its still
+  const HOLD = 400;
+  function still3d(my) {
+    const f = window.WBMStill && window.WBMStill(scene.name, () => { if (my === token) { still3d(my); } });
+    if (!f || my !== token || (model && model.token === my && model.ok)) return;
+    if (plain.model(f)) { pictured = my; mount(plain); frame(true); }
+  }
+  // A face with a 3D watch shows that watch's own dial, rendered from its model (watch3d/flat.js), in place of the
+  // drawing: the flat renderer shows it (model()), at the same size and sharpness. watch3d.js says which faces have a
+  // watch (window.WBMWatchIds, face name to watch id); it runs after this file, so it is asked once the page's scripts
+  // have all run. Nothing is fetched or built while the 3D watch has the stage or is loading into it (the drawing is
+  // shown, lit, as before, and the model's dial comes when the stage gives the dial back), nor with ?gl=0. One watch's
+  // dial is held at a time. If it cannot be built, the drawing stays, lit as before; ?debug records why.
+  let model = null, held = null, waiting = false, parsed = false;   // model: { token, id, ok } for the scene showing
+  document.addEventListener('DOMContentLoaded', () => { parsed = true; });
+  const stageEl = document.getElementById('dialStage');
+  const covered = () => paused || !!stageEl && (stageEl.classList.contains('full') || stageEl.classList.contains('loading'));
+  // Decided a moment later: watch3d.js changes the face (choose/arrive) just before it starts the 3D watch over it.
+  const settle = () => { const my = token; queueMicrotask(() => { if (my === token) decide(); }); };
+  function decide() {
+    if (!window.WBMWatchIds && !parsed) return void document.addEventListener('DOMContentLoaded', () => settle(), { once: true });
+    const id = !flatOnly && scene && window.WBMWatchIds && window.WBMWatchIds[scene.name];
+    if (!id) return relight();
+    const my = token;
+    if (model && model.token === my) return;   // already under way for this scene
+    if (covered()) { waiting = true; return relight(); }
+    model = { token: my, id, ok: false };
+    if (!held || held.id !== id) {
+      if (held) held.face.then(f => f.dispose(), () => {});
+      held = { id, face: import('./watch3d/flat.js').then(m => m.open(id)) };
+    }
+    held.face.then(face => {
+      if (my !== token) return;
+      if (!plain.model(face)) throw new Error('could not draw the dial');
+      model.ok = true; mount(plain); frame(true); el.dataset.r3d = 'model'; if (dbg) dbg.model = face;
+    }).catch(e => {
+      if (dbg) dbg.modelError = String(e && e.message || e);
+      if (held && held.id === id) held = null;
+      if (my === token) relight();
+    });
+  }
+  const retry = () => { if (waiting && !covered()) { waiting = false; if (scene) settle(); } };
+  if (stageEl && window.MutationObserver) new MutationObserver(retry).observe(stageEl, { attributes: true, attributeFilter: ['class'] });
+
   // The box is watched in device pixels where the browser offers that (it also notices a change of zoom); elsewhere in
   // CSS pixels, with the window's resize event to catch a change of zoom.
   let sharp = false;
@@ -610,14 +702,24 @@
   addEventListener('resize', () => { if (!sharp && R.resize()) frame(true); });
   if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; wake(); }).observe(el);
 
+  // The faces offered: those with a full 3D watch (watches.js), in its order, under the real watches' names. Without
+  // watches.js, every design is, under its own name.
+  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), name: w.name })).filter(x => x.i >= 0);
+  const SHOWN = LISTED.length ? LISTED.map(x => x.i) : D.map((_, i) => i);
+  const nameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.name : D[i].n; };
+  // The caption under a face: the real watch it is, or what the drawing is after.
+  function captionOf(i) {
+    const x = LISTED.find(x => x.i === i);
+    return x ? 'After the ' + x.name : D[i].a.charAt(0).toUpperCase() + D[i].a.slice(1);
+  }
   // Which dial to show: a choice made this session wins, then a pinned dial, otherwise a random unseen one.
   const pick = document.getElementById('dialPick'), pinBtn = document.getElementById('dialPin'), rnd = document.getElementById('dialRandom');
   const store = (st, k, v) => { try { if (v === undefined) return st.getItem(k); if (v === null) st.removeItem(k); else st.setItem(k, v); } catch (e) {} return null; };
   const LS = () => localStorage, SS = () => sessionStorage;
   // A dial is remembered by its name, because new designs go at the top of D and move every position. A number is a
   // record from before that, when there were thirty-one in the order they were made: the last of them, the slide
-  // rule, now comes second and the other thirty close the list.
-  const at = v => { const i = /^\d+$/.test('' + v) ? (+v === 30 ? D.findIndex(d => d.n === 'Slide-rule chronograph') : +v < 30 ? D.length - 30 + +v : -1) : D.findIndex(d => d.n === v); return i >= 0 && i < D.length ? i : null; };
+  // rule, now comes second and the other thirty close the list. A face no longer offered counts as nothing.
+  const at = v => { const i = /^\d+$/.test('' + v) ? (+v === 30 ? D.findIndex(d => d.n === 'Slide-rule chronograph') : +v < 30 ? D.length - 30 + +v : -1) : D.findIndex(d => d.n === v); return SHOWN.includes(i) ? i : null; };
   const get = (st, k) => { try { const v = store(st(), k); return v == null ? null : at(v); } catch (e) { return null; } };
   const set = (st, k, v) => { try { store(st(), k, v === null ? null : D[v].n); } catch (e) {} };
   // Dials this visitor has already been shown. A random pick always comes from the ones not yet
@@ -626,8 +728,8 @@
   try { seen = [...new Set((JSON.parse(localStorage.getItem('wbm-dial-seen')) || []).map(at).filter(n => n !== null))]; } catch (e) { seen = []; }
   const mark = i => { if (!seen.includes(i)) seen.push(i); try { localStorage.setItem('wbm-dial-seen', JSON.stringify(seen.map(n => D[n].n))); } catch (e) {} };
   function fresh(not) {
-    let left = D.map((_, i) => i).filter(i => !seen.includes(i) && i !== not);
-    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = D.map((_, i) => i).filter(i => i !== last && i !== not); }
+    let left = SHOWN.filter(i => !seen.includes(i) && i !== not);
+    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = SHOWN.filter(i => i !== last && i !== not); }
     return left[Math.floor(Math.random() * left.length)];
   }
   // A face is named in the address by a slug of its name: lower case, no accents or apostrophes, hyphens between words.
@@ -635,16 +737,18 @@
   // Bring the address up to date without adding to the back button's history. null removes a parameter.
   const address = changes => { try { const u = new URL(location.href); for (const k in changes) { if (changes[k] == null) u.searchParams.delete(k); else u.searchParams.set(k, changes[k]); } history.replaceState(history.state, '', u); } catch (e) {} };
   let asked = null; try { asked = new URLSearchParams(location.search).get('dial'); } catch (e) {}
-  // ?dial= is a slug, or a number: the position in the list as it stands (the test tools use this).
-  const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= D.length ? +asked - 1 : null) : (i => i < 0 ? null : i)(D.findIndex(d => slug(d.n) === slug(asked)));
+  // ?dial= is a slug (of the face's name or its watch's), or a number: the position in the list as it stands.
+  const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= SHOWN.length ? SHOWN[+asked - 1] : null)
+    : SHOWN.find(i => slug(D[i].n) === slug(asked) || slug(nameOf(i)) === slug(asked)) ?? null;
   let idx, pinned = get(LS, 'wbm-dial-pin');
   const chosen = get(SS, 'wbm-dial-session');
   if (named !== null) idx = named;
+  else if (asked !== null) idx = fresh();   // the address named a face not offered: a random one that is, still flat
   else if (chosen !== null) idx = chosen;
   else if (pinned !== null) idx = pinned;
   else idx = fresh();
 
-  if (pick) pick.innerHTML = D.map((d, i) => `<option value="${i}">${i + 1}. ${d.n}</option>`).join('');
+  if (pick) pick.innerHTML = SHOWN.map(i => `<option value="${i}">${nameOf(i)}</option>`).join('');
   // first: the face shown on arrival, which writes the address only if the address named a face (a bare one stays bare).
   function show(i, first) {
     idx = i; render(i); mark(i);
@@ -659,15 +763,23 @@
   // pause(true) stops the dial drawing while something else covers it (its own loop, the 15-second step and the redraws
   // the lamp asks for); pause(false) draws it and starts again, as coming back into view does. address(changes) sets
   // (or, with null, removes) parameters of the page address, as this file does for dial, without adding to the history.
+  // arrive(name) shows a face as the page's own first choice: not remembered for the visit and not written to the
+  // address, so the next load chooses afresh. slug() is the showing face's name as the address writes it; pinned() the
+  // name of the face pinned for every visit, or null; asked() whether the address named a face (?dial=), even one no
+  // longer offered, so the page stays on the flat face it shows instead.
   window.WBMDials = {
-    choose(name) { const i = D.findIndex(d => d.n === name); if (i < 0) return false; choose(i); return true; },
+    choose(name) { const i = D.findIndex(d => d.n === name); if (!SHOWN.includes(i)) return false; choose(i); return true; },
+    arrive(name) { const i = D.findIndex(d => d.n === name); if (!SHOWN.includes(i)) return false; if (i !== idx) show(i, true); return true; },
     current() { return D[idx].n; },
-    pause(on) { on = !!on; if (on === paused) return; paused = on; if (raf && on) { cancelAnimationFrame(raf); raf = 0; } wake(); },
+    slug() { return slug(D[idx].n); },
+    pinned() { return pinned === null ? null : D[pinned].n; },
+    asked() { return asked !== null; },
+    pause(on) { on = !!on; if (on === paused) return; paused = on; if (raf && on) { cancelAnimationFrame(raf); raf = 0; } wake(); retry(); },
     address
   };
   show(idx, true);
   if (still) setInterval(() => { if (inView && !paused) frame(); }, 15000); else loop();
-  el.addEventListener('click', () => choose((idx + 1) % D.length));
+  el.addEventListener('click', () => choose(SHOWN[(SHOWN.indexOf(idx) + 1) % SHOWN.length]));
   if (pick) pick.addEventListener('change', () => choose(+pick.value));
   if (pinBtn) pinBtn.addEventListener('click', () => {
     if (pinned === idx) { pinned = null; set(LS, 'wbm-dial-pin', null); }
