@@ -22,8 +22,11 @@ const BORE_R = D.backR - 0.2;  // the dark bore that closes the inside of the ca
 // on JLC's own), and the first link carries on from it with band.js's edgeBevel, 0.45. Here it grows from caseBevel
 // at the round part to END_BEVEL at the end, so the bright line runs on into the link's.
 const END_BEVEL = 0.45;
+// The bevel is that wide seen from the front and falls this share of its width: shallower than 45 degrees, so that it
+// faces the light from the front and reads as the bright line every picture shows.
+const BEVEL_DROP = 0.55;
 // ASK: the side pictures show a second polished bevel along the flank's lower edge, as wide as the upper one at the
-// crown. dims.js has none. With it the brushed flank is 3.15 high (measured 3.0 to 3.3).
+// crown. dims.js has none. With it the brushed flank is 3.29 high (measured 3.0 to 3.3).
 const UNDER_BEVEL = 0.25;
 // The notch. JLC's front picture (73 px/mm) shows what Hodinkee calls "a facet cut into the case": across the back of
 // the notch a polished facet slopes down from a straight ridge to the notch's wall, and at each side it runs on past
@@ -34,7 +37,7 @@ const UNDER_BEVEL = 0.25;
 const RIDGE_Y = 18.4;          // the facet's ridge, level with the shoulder's top there
 const TIP_X = D.notchHalfX + 2.0;      // how far each tip reaches
 const NOTCH_CHAMFER = 0.45;    // the side chamfer, in plan...
-const NOTCH_DROP = END_BEVEL;  // ...and how far the facet and the chamfers reach down the notch's walls
+const NOTCH_DROP = END_BEVEL * BEVEL_DROP;  // ...and how far the facet and the chamfers reach down the notch's walls
 // The bezel, by eye from the side pictures: an upright foot, a slightly hollow ramp to the waist, an upright band
 // rounded over to a narrow flat top.
 const BEZEL = { foot: 0.1, hollow: 0.05, upright: 0.3, roundR: 0.55, lip: 0.08, skirtZ: 1.9 };
@@ -51,7 +54,7 @@ const CROWN = {
   capZ: 1.78, capR: 2.3,       // the plain cap starts here, at this radius
   capRound: 0.2,               // the round between the cap's side and the face
   faceR: 2.08,                 // the face inside the groove
-  grooveDepth: 0.26, grooveShare: 0.36,   // each flute: a rounded groove this deep and this share of the pitch; the rest a land
+  grooveDepth: 0.2, grooveShare: 0.8,   // each flute: a rounded groove this deep and this share of the pitch; the rest a land
   emblemW: 3.4, emblemDepth: 0.1, emblemLine: 0.1,
 };
 
@@ -125,7 +128,7 @@ const underSlope = (y) => (caseUnderAt(Math.abs(y) + 0.005) - caseUnderAt(Math.a
 // spread evenly towards that end.
 const END = caseEnd();
 const endY = (z) => END.top[0] - (END.top[1] - z) * END.normal[0] / END.normal[1];
-const END_Y1 = endY(END.top[1] - END_BEVEL);                 // the flank's upper edge
+const END_Y1 = endY(END.top[1] - END_BEVEL * BEVEL_DROP);                 // the flank's upper edge
 const END_Y2 = (() => { let y = END.under[0]; for (let i = 0; i < 40; i++) y = endY(caseUnderAt(y) + UNDER_BEVEL); return y; })();   // its lower edge
 const END_Y3 = END.under[0];                                 // the underside's edge
 const spread = (yEnd, from = D.underY) => (y) => (y <= from ? y : from + (y - from) * (yEnd - from) / (D.caseEndY - from));
@@ -205,7 +208,7 @@ function quarter(sx, sy, S) {
     return {
       y,
       a: [planX(y) - b / planNx(y), y, caseTopAt(y)],                       // the brushed top's edge
-      b: [planX(y1), y1, caseTopAt(y) - b],                                 // the flank's upper edge
+      b: [planX(y1), y1, caseTopAt(y) - b * BEVEL_DROP],                                 // the flank's upper edge
       c: [planX(y2), y2, caseUnderAt(y2) + UNDER_BEVEL],                    // its lower edge
       d: [planX(y3) - UNDER_BEVEL / planNx(y3), y3, caseUnderAt(y3)],       // the underside's edge
     };
@@ -232,6 +235,13 @@ function quarter(sx, sy, S) {
     else if (y < yN - 1e-9) underRows.push(across(0, e.d, z, 7));
     else { if (Math.abs(y - yN) < 1e-9) underRows.push(across(0, e.d, z, 7)); underRows.push(across(xN, e.d, z, 7)); }
   }
+  // Past underY the underside falls below z = 0, where the case back's flat ends: a short wall stands on the
+  // underside's inner edge there and runs up into the case, so nothing shows between the two.
+  const lipRows = edge.filter(e => e.d[1] < UNDER_IN_R - 1e-9 && e.d[1] >= D.underY - STEP).map((e) => {
+    const y = e.d[1], x = Math.sqrt(UNDER_IN_R * UNDER_IN_R - y * y);
+    return [at([x, y, e.d[2]]), at([x, y, 0.2])];
+  });
+  const lip = face(sheet(lipRows), (x, y, z, out) => { out[0] = -x; out[1] = -y; out[2] = 0; });
   const under = face(sheet(underRows, (p, out) => { out[0] = p[1] / BRUSH_TILE; out[1] = p[0] / BRUSH_TILE; }), DOWN, underNormal);
 
   // The flank: upright, the outline's own normal at every point, grain along the case.
@@ -275,7 +285,7 @@ function quarter(sx, sy, S) {
     [at(wallFoot(last)), at(last.d)],
   ], (p, out) => { out[0] = p[0] / BRUSH_TILE; out[1] = p[2] / BRUSH_TILE; }), (x, y, z, out) => { out[0] = 0; out[1] = sy; out[2] = 0; });
 
-  return { top, under, flank, polished: [bevel, underBevel, facet, tip, chamfer], endFace, notch: [sideWall, backWall] };
+  return { top, under, flank, polished: [bevel, underBevel, facet, tip, chamfer], satin: [endFace, lip], notch: [sideWall, backWall] };
 }
 
 function body(M, F, report) {
@@ -287,7 +297,7 @@ function body(M, F, report) {
   const bore = lathe([[[BORE_R, zc], [BORE_R, 0]], [[BORE_R, zc], [D.rehautR0 - 0.2, zc]]], { segs: 96 });
 
   report.caseBody = {
-    outlineFitMiss: +fitMiss.toFixed(3), stations: S.length, flankHeight: +(D.caseTop - D.caseBevel - UNDER_BEVEL).toFixed(2),
+    outlineFitMiss: +fitMiss.toFixed(3), stations: S.length, flankHeight: +(D.caseTop - D.caseBevel * BEVEL_DROP - UNDER_BEVEL).toFixed(2),
     endFlankTopY: +END_Y1.toFixed(2), endUndersideY: +END_Y3.toFixed(2), facetRidgeZ: +caseTopAt(RIDGE_Y).toFixed(2),
   };
   if (fitMiss > 0.1) report.warnings.push(`case: the smoothed outline is ${fitMiss.toFixed(2)} mm from dims.js at its worst`);
@@ -299,7 +309,7 @@ function body(M, F, report) {
     part(merge(Q.map(q => q.top)), M.brushed, 'case shoulders'),
     part(merge(Q.map(q => q.under)), M.brushed, 'case underside'),
     part(merge(Q.flatMap(q => q.polished)), M.polished, 'case bevels and notch facets'),
-    part(merge(Q.map(q => q.endFace)), M.satin, 'case ends'),
+    part(merge(Q.flatMap(q => q.satin)), M.satin, 'case ends'),
     part(merge(Q.flatMap(q => q.notch)), F.shadow, 'notch walls'),
     part(bore, M.dark, 'case inside', { cast: false }),
   ];
@@ -400,6 +410,10 @@ function crownFace(zFace) {
   for (const h of halves) disc.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1]))));
   const face = new THREE.ShapeGeometry(disc, 48);
   face.translate(0, 0, zFace);
+  // The real face is slightly domed. The dome is too shallow to model against the emblem's flat floor, so the face
+  // keeps its plane and only its normals lean outwards (7 degrees at the rim), which gives it the dome's gradient.
+  const N = face.attributes.normal, P = face.attributes.position;
+  for (let k = 0; k < P.count; k++) { const x = P.getX(k) * 0.06, y = P.getY(k) * 0.06, l = Math.hypot(x, y, 1); N.setXYZ(k, x / l, y / l, 1 / l); }
   const sunk = [];
   for (const h of halves) {
     const floor = new THREE.ShapeGeometry(new THREE.Shape(h.map(p => new THREE.Vector2(p[0], p[1]))));
@@ -459,7 +473,7 @@ function crown(M, F, report) {
   for (const p of emblemOutline(C.emblemW, 8)) reach = Math.max(reach, Math.hypot(p[0], p[1]));
   report.caseCrown = { end: +(D.crownX0 + zFace).toFixed(2), flutes: D.crownFlutes, face: +(2 * C.faceR).toFixed(2), emblemReach: +reach.toFixed(2) };
   if (!(reach < C.faceR - 0.1)) report.warnings.push('case: the crown\'s emblem does not fit its face');
-  if (!(D.crownZ - C.tubeR > 0.05 && D.crownZ + C.tubeR < D.caseTop - D.caseBevel)) report.warnings.push('case: the crown\'s stem hangs out of the flank');
+  if (!(D.crownZ - C.tubeR > 0.05 && D.crownZ + C.tubeR < D.caseTop - D.caseBevel * BEVEL_DROP)) report.warnings.push('case: the crown\'s stem hangs out of the flank');
   if (Math.abs(D.crownX0 + zFace - D.crownX1) > 0.01) report.warnings.push('case: the crown does not end at crownX1');
   return g;
 }
