@@ -23,9 +23,9 @@ export const COL = {
   dateInk: 0xf2f3f4,      // its numerals: white
   ringDark: 0x10161e,     // the dark printed ring round each hour pearl
   frost: 0xa9acb0,        // the bead-blasted band of the case back
-  pinkGold: 0xe6b494,     // the 22K pink gold rotor (JLC's render reads #e8d0b9 lit and #ceab92 in shade)
+  pinkGold: 0xecc6ac,     // the 22K pink gold rotor (JLC's render reads #e8d0b9 lit and #ceab92 in shade)
   bridge: 0xdcdcdd,       // rhodium-plated bridges (#d7d7d7 to #e8e8e8 in the render)
-  gilt: 0xd9b36a,         // the gold filling of the bridges' engraving
+  gilt: 0xd9a585,         // the gold filling of the bridges' engraving: pink gold, as the rotor
 };
 
 export function makeFinish(M) {

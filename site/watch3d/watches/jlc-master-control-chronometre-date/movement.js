@@ -452,8 +452,39 @@ function rotorOutline() {
   return tidy([...arcA(HUB_R, sh, 180 - sh, [0, 0], 4), [-10, -1.9], ...arcA(ROTOR_FLAT, 180 + end, 360 - end, [0, 0], 1.5), [10, -1.9]]);
 }
 
+/**
+ * The rotor's Côtes de Genève as the eye reads them: each band shades from one edge to the other, and the cutter's
+ * scratches cross it on a slant that turns over from band to band, so the plate reads as soft chevrons. Painted
+ * darker over the ground (the canvas only multiplies here); `depth` 0..1 is how strongly.
+ */
+function paintWeave(x, depth) {
+  const grey = v => { const n = Math.round(255 * v); return `rgb(${n},${n},${n})`; };
+  const PITCH = 0.1, SLOPE = Math.tan(34 * DEG), R = ROTOR_HALF;
+  x.save();
+  x.globalCompositeOperation = 'multiply';
+  for (let k = -6; k <= 6; k++) {
+    const x0 = STRIPE_AT[0] + k * STRIPE, x1 = x0 + STRIPE, odd = ((k % 2) + 2) % 2;
+    const g = x.createLinearGradient(x0, 0, x1, 0);
+    const lo = 1 - depth * (odd ? 0.38 : 0.52), hi = 1 - depth * (odd ? 0 : 0.2);
+    g.addColorStop(0, grey(odd ? lo : hi)); g.addColorStop(1, grey(odd ? hi : lo));
+    x.fillStyle = g; x.fillRect(x0, -R, STRIPE, 2 * R);
+    x.save();
+    x.beginPath(); x.rect(x0, -R, STRIPE, 2 * R); x.clip();
+    x.strokeStyle = grey(1 - depth * 0.3); x.lineWidth = PITCH * 0.42; x.lineCap = 'butt';
+    const rise = STRIPE * SLOPE * (odd ? 1 : -1), step = PITCH * Math.hypot(1, SLOPE);
+    x.beginPath();
+    for (let y = -R - Math.abs(rise); y < R + Math.abs(rise); y += step) { x.moveTo(x0, y); x.lineTo(x1, y + rise); }
+    x.stroke();
+    x.restore();
+    // the ridge between two bands
+    x.fillStyle = grey(1 - depth * 0.35); x.fillRect(x0 - 0.03, -R, 0.06, 2 * R);
+  }
+  x.restore();
+}
+
 /** The frosted lines on the rotor: round both windows and the slot, round the emblem, and down the middle of its stem. */
-function paintRotor(x, ink) {
+function paintRotor(x, ink, weave = 0) {
+  if (weave) paintWeave(x, weave);
   x.strokeStyle = ink; x.lineJoin = 'round'; x.lineCap = 'butt';
   const trace = (pts, w) => { x.lineWidth = w; x.beginPath(); pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); x.stroke(); };
   // a line drawn along an opening's edge loses its outer half to the opening and a little more to the bevel
@@ -520,7 +551,7 @@ export async function buildMovement({ M, F: WF, renderer, frozen, report }) {
   const lettering = painted(drawLettering, D.movementR, aniso);
   const band = { width: STRIPE, angle: 90 * DEG, centre: STRIPE_AT };
   // rhodium bridges, the lettering cut into them and filled with gold
-  const stripes = F.stripes({ ...band, dish: 0.22, tone: 0.16, color: COL.bridge, roughness: 0.3, map: lettering, engrave: 0.04 });
+  const stripes = F.stripes({ ...band, dish: 0.32, tone: 0.2, color: 0xe3e2df, roughness: 0.3, map: lettering, engrave: 0.04 });
   const perlage = F.perlage({ pitch: 1.05, color: 0xd2d3d6 });
   const rimSatin = new THREE.MeshPhysicalMaterial({ color: 0xb9bbbf, metalness: 1, roughness: 0.45 });
   const brushed = F.brushed({ angle: 55 * DEG, color: 0xd4d5d8 });                 // the lower bridges at the upper right and left
@@ -535,18 +566,18 @@ export async function buildMovement({ M, F: WF, renderer, frozen, report }) {
   const giltEdge = new THREE.MeshPhysicalMaterial({ color: 0xd8ad72, metalness: 1, roughness: 0.16 });
   const silicon = new THREE.MeshPhysicalMaterial({ color: 0x6b5a8c, metalness: 0.45, roughness: 0.28 });   // escape wheel and fork: violet
   const ruby = F.ruby.clone();
-  ruby.color.set(0xa80f48); ruby.emissive.set(0x5e0828);   // the pictures show the stones a pinkish red
+  ruby.color.set(0x8a4458); ruby.emissive.set(0x2c0e18); ruby.emissiveIntensity = 0.3;   // the pictures show the stones a dull purple-red
   // the rotor: pink gold, striped in line with the bridges
   // The frosted lines are paler than the gold round them, which engraving cannot be (ink only darkens). So the
   // metal is given the lines' pale tone, and the map tints everything else back down to the rotor's pink gold; a
   // second map makes the lines matt.
-  const pale = new THREE.Color(0xf7d6c4), tint = new THREE.Color(COL.pinkGold);
+  const pale = new THREE.Color(0xfbe9dc), tint = new THREE.Color(COL.pinkGold);
   tint.setRGB(tint.r / pale.r, tint.g / pale.g, tint.b / pale.b);
-  const rotorLines = painted(x => paintRotor(x, '#ffffff'), ROTOR_HALF, aniso, 2048, `#${tint.getHexString()}`);
+  const rotorLines = painted(x => paintRotor(x, '#ffffff', 1), ROTOR_HALF, aniso, 4096, `#${tint.getHexString()}`);
   const rotorMatt = painted(x => paintRotor(x, '#ffffff'), ROTOR_HALF, aniso, 2048, '#6e6e6e', false);
   const rotorStripes = F.stripes({ ...band, dish: 0.22, tone: 0.16, color: pale.getHex(), roughness: 0.74, map: rotorLines, tint: true });
   rotorStripes.roughnessMap = rotorMatt;
-  const rotorRim = F.sunburst({ rays: 1500, color: COL.pinkGold, roughness: 0.34 });   // the heavy rim's slope, brushed outward
+  const rotorRim = F.sunburst({ rays: 1500, color: COL.pinkGold, roughness: 0.56 });   // the heavy rim's slope, brushed outward
 
   const still = {};
   const mats = {
