@@ -573,6 +573,8 @@ function buildCerachromInsert(renderer) {
   const { colorTex, bumpTex, pbrTex } = makeCerachromTextures(renderer);
 
   // Bezel does NOT glow at night — intentionally no userData.lume tag.
+  // Clearcoat & envMapIntensity are tempered (like dial.js's specularIntensity 0.55) so the sloped
+  // black ceramic half reads deep jet black under the studio rather than washing out to medium grey.
   const mat = new THREE.MeshPhysicalMaterial({
     name: 'cerachromBlackGreen',
     color: 0xffffff,
@@ -583,10 +585,12 @@ function buildCerachromInsert(renderer) {
     roughnessMap: pbrTex,
     metalness: 1.0,
     metalnessMap: pbrTex,
-    clearcoat: 1.0,
+    clearcoat: 0.45,
     clearcoatMap: pbrTex,
-    clearcoatRoughness: 0.055,
-    reflectivity: 0.9,
+    clearcoatRoughness: 0.08,
+    specularIntensity: 0.55,
+    envMapIntensity: 0.68,
+    reflectivity: 0.6,
   });
 
   return part(geo, mat, 'bezelCerachromInsert');
@@ -715,9 +719,9 @@ function buildCyclops(M) {
   const rimMat = new THREE.ShaderMaterial({
     name: 'crystalCyclopsRimMat',
     uniforms: {
-      tint: { value: new THREE.Color(0x9aaab6) },
-      floor: { value: 0.05 },
-      gain: { value: 0.36 },
+      tint: { value: new THREE.Color(0xa6b6c2) },
+      floor: { value: 0.09 },
+      gain: { value: 0.44 },
     },
     vertexShader: `varying vec3 vN; varying vec3 vV; varying float vEdge;
       void main() {

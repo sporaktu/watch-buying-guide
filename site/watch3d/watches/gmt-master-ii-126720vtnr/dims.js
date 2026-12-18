@@ -109,11 +109,12 @@ export function lugUnder(y) {
 
 /**
  * Outer plan outline of the mid-case and lugs, positive x as a function of y:
- * 19.65 at 3 & 9 o'clock, tapering smoothly to 12.11 at the 24.0 mm lug tip (2.11 mm lug tip width).
+ * 19.65 at 3 & 9 o'clock, tapering smoothly to 13.05 at the 24.0 mm lug tip (~3.05 mm lug tip width,
+ * matching front.png across y = 12, 16, 20 and 21.5 mm).
  */
 export function flankX(y) {
-  const s = Math.hypot(y, 3.0) - 3.0;
-  return D.caseR - 0.335 * Math.pow(s, 1.02);
+  const s = Math.hypot(y, 5.2) - 5.2;
+  return D.caseR - 0.345 * s;
 }
 
 /** Checks of totals, clearances and ordering between parts. Returns an array of failures (empty when all hold). */

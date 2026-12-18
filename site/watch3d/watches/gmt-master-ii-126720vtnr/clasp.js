@@ -48,7 +48,7 @@ export const CLASP = {
   scoopDepth: 1.65,     // [R] depth of dished polished thumb scoop into the cover's centre band
   coronet: 4.8,         // [R] height of raised Rolex coronet on the safety catch (clasp-closed.jpg)
   coronetY: -12.25,     // [R] centre of coronet along y; base oval sits at catch edge overhanging thumb scoop
-  relief: 0.38,         // [E] coronet relief above the polished coronet plate
+  relief: 0.44,         // [E] coronet relief above the polished coronet plate
   // NOT IN DIMS: local thickening so slim print-drawn coronet.js prongs read as stout 3D cast relief fingers.
   embolden: 0.15,       // [E] outward offset applied to coronet prong & ball outlines
   // Outer-row knuckles at both ends. Estimates verified against clasp-closed.jpg and trespass check.
@@ -462,7 +462,7 @@ function coronetOutlines() {
   );
 }
 
-/** Raised mirror-polished Rolex coronet in high relief on the safety catch, with domed prong balls. */
+/** Raised mirror-polished Rolex coronet in high relief on the safety catch, with domed prong balls and base AO. */
 function coronet(base) {
   const geos = [];
   coronetOutlines().forEach((poly, i) => {
@@ -471,19 +471,28 @@ function coronet(base) {
       const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
       const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
       const r = Math.hypot(poly[0][0] - cx, poly[0][1] - cy);
-      geos.push(new THREE.SphereGeometry(r, 20, 12).rotateX(Q).scale(1, 1, 0.9).translate(cx, cy, C.relief - r * 0.45));
+      geos.push(new THREE.SphereGeometry(r, 20, 12).rotateX(Q).scale(1, 1, 0.92).translate(cx, cy, C.relief - r * 0.35));
     } else {
       geos.push(bevelPlate(
         poly,
-        -0.2,
+        -0.18,
         band ? C.relief - 0.03 : jewel ? C.relief + 0.05 : C.relief,
-        band ? 0.12 : jewel ? 0.07 : 0.10,
-        { drop: band ? 0.14 : jewel ? 0.07 : 0.14 }
+        band ? 0.13 : jewel ? 0.08 : 0.12,
+        { drop: band ? 0.20 : jewel ? 0.12 : 0.20 }
       ));
     }
   });
-  // Slight tilt so the coronet's top facets catch a distinct studio reflection from the polished plate beneath it.
-  return join(geos).rotateX(0.04).translate(0, C.coronetY, base);
+  // Paint subtle contact AO along the base walls (z <= 0.12) rising to 1.0 on the raised top faces, so the
+  // mirror-polished coronet stands out crisply against the mirror-polished catch plate beneath it.
+  const g = join(geos, true);
+  const pos = g.attributes.position, col = g.attributes.color;
+  for (let i = 0; i < pos.count; i++) {
+    const z = pos.getZ(i);
+    const t = Math.min(1, Math.max(0, (z - 0.02) / 0.26));
+    const v = 0.24 + 0.76 * (t * t * (3 - 2 * t));
+    col.setXYZ(i, v, v, v);
+  }
+  return g.rotateX(0.02).translate(0, C.coronetY, base);
 }
 
 export function buildClasp({ M, finish, renderer, frozen, report }) {
@@ -554,8 +563,8 @@ export function buildClasp({ M, finish, renderer, frozen, report }) {
     [0.68, C.coronetY + 2.38],
     [-0.68, C.coronetY + 2.38],
   ], 0.42, 8);
-  add('clasp coronet', M.polished, [
-    coronet(C.band + C.bandCamber * 0.85),
+  add('clasp coronet', M.polishedAO, [
+    coronet(C.band + C.bandCamber),
     bevelPlate(tab, C.face + 0.16, C.band + 0.14, 0.06, { under: true }),
   ]);
 
@@ -628,7 +637,7 @@ export function buildClasp({ M, finish, renderer, frozen, report }) {
   const margin = 0.05;
   let tris = 0, oMin = Infinity, oMax = -Infinity, trespass = 0, worst = '';
   for (const [name, mat, geos, exempt] of parts) {
-    const g = arch(join(geos, mat === M.brushedAO));
+    const g = arch(join(geos, mat === M.brushedAO || mat === M.polishedAO));
     const p = g.attributes.position;
     tris += p.count / 3;
     for (let i = 0; i < p.count; i++) {

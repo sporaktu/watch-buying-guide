@@ -30,8 +30,8 @@
 //                     bottom-to-top: GMT 24-hour hand (green finish.gmtGreen shaft + rhodium/lume triangle, UTC
 //                     15 deg/hr), Mercedes hour hand (12h), sword minute hand (60m), lollipop seconds hand (8 bps).
 //   5. back.js      - Solid Oystersteel screw-down fluted case back (z = backZ..0 inside backR): brushed flat
-//                     centre, brushed cone, 132 V-cut flutes with AO, polished outer slope tucked into case. Plain
-//                     exterior (no text).
+//                     centre, mirror-polished cone, 132 V-cut flutes with AO, circularly brushed outer flange &
+//                     polished rim tucked into case. Plain exterior (no text).
 //   6. bracelet.js  - Exports BRACELET = BAND and synchronous buildBracelet({ M, report }) (MUST run in Node with
 //                     no canvas/DOM for tools/watch3d-loopcheck.mjs!). Three-piece solid Oyster links from
 //                     solveBand(): POLISHED centre row, BRUSHED outer rows, POLISHED flanks, slotted screws, dark
@@ -50,9 +50,10 @@ export const about = {
   label: '3D model of a left-handed steel GMT watch with a black dial, 9 o\'clock crown and date under a Cyclops lens, green-and-black 24-hour bezel, green GMT hand and Oyster bracelet. Drag to turn; click the bezel to rotate it.',
   hint: 'Drag to turn. Click the bezel to rotate it one hour.',
   caption: 'After the Rolex GMT-Master II, ref. 126720VTNR.',
-  // Override hero and side views so the signature 9 o'clock (-X) crown, crown guards and Cyclops face the viewer.
+  // Override hero and side views so the signature 9 o'clock (-X) crown, crown guards and Cyclops face the viewer,
+  // with hero distance 184 mm giving clean breathing room around the 48 mm head and Oyster bracelet loop.
   views: {
-    hero: { dir: [-0.38, 0.41, 0.83], dist: 172, target: [0, 0, -9] },
+    hero: { dir: [-0.38, 0.41, 0.83], dist: 184, target: [0, 2, -10] },
     side: { dir: [-1, 0.06, 0.03], dist: 182, target: [0, 0, -19] },
   },
 };

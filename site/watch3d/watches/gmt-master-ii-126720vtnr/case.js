@@ -14,20 +14,11 @@
 //     facing -X with prongs upright toward +Z (dial).
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, bevelPlate, merge } from '../../kit/geo.js';
-import { D, lugTop, lugSlope, lugUnder, underLugTop } from './dims.js';
+import { D, lugTop, lugSlope, lugUnder, underLugTop, flankX as caseFlankX } from './dims.js';
 import { BAND } from './band.js';
 import { coronetShapes } from './coronet.js';
 
-// NOT IN DIMS: front.png (47.95 px/mm, ~1.3-1.5% perspective adjustment at the lug plane where inner lug seam reads
-// 9.87 mm vs 10.0 mm) shows GMT-Master II 126720VTNR lugs ~3.0 mm wide at the tip (x = 13.78 at y = 21.5, 14.32 at
-// y = 20, 15.70 at y = 16, 17.10 at y = 12), fuller than dims.flankX() (which tapers to 12.11 / 2.11 mm tip).
-// Keeps the exact D.caseR = 19.65 mid-case belly at 3 and 9 o'clock (y = 0).
-const FLANK_K = 5.2;
-const FLANK_SLOPE = 0.345;
-function caseFlankX(y) {
-  const s = Math.hypot(y, FLANK_K) - FLANK_K;
-  return D.caseR - FLANK_SLOPE * s;
-}
+// Flank plan outline now folded into dims.js's flankX(y) (imported above as caseFlankX).
 
 // Local case-shaping constants (estimates measured from front.png, side.jpg, crown.jpg, back.jpg).
 const ROLL_TOP = 0.22;         // flank top edge sits 0.22 inside belly (tx = 19.43 at 3/9, kissing bezelBaseR 19.45)

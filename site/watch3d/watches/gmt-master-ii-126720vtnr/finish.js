@@ -4,8 +4,8 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const PALETTE = {
-  cerachromGreen: '#005a28',   // [R] rich Rolex Sprite green between dark #004c21 (front.png) & lit #006734
-  cerachromBlack: '#0a0b0c',   // [R] deep gloss black ceramic upper bezel half (18–24–6)
+  cerachromGreen: '#005224',   // [R] deep Rolex Sprite green matching dark-gloss ceramic on front.png & three-quarter.jpg
+  cerachromBlack: '#040506',   // [R] deep gloss black ceramic upper bezel half (18–24–6), matching black lacquer dial
   bezelPlatinum: '#d2d5d8',    // [R] platinum PVD moulded bezel numerals & graduations
   gmtGreen: '#006734',         // [R] green lacquer 24-hour GMT hand shaft (sampled directly on front.png)
   dialBlack: '#030304',        // [R] gloss black lacquer dial plate
