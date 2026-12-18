@@ -139,14 +139,14 @@ async function main() {
       const P = {};
       const look = async (name, want, sel) => { const got = await page.evaluate(st(sel)); P[name] = got; if (!want.test(got)) bad.push(`pages ${name}: ${got}`); };
       await page.goto(url('#index?page=3')); await settle(page, 2500);
-      await look('deep link #index?page=3', /^#index\?page=3 \| 49–72 of 97 brands \| in view/, '#rowPager');
+      await look('deep link #index?page=3', /^#index\?page=3 \| 49–72 of 98 brands \| in view/, '#rowPager');
       await page.goto(url('#brands?show=all&sort=az&page=2')); await settle(page, 2500);
       await look('old name #brands?show=all&sort=az&page=2', /^#index\?show=all&sort=az&page=2 \| 25–48 of 439 brands/, '#rowPager');
       P.firstRow = await page.evaluate(`document.querySelector('#rows .row[data-b] .n').textContent.slice(0, 30)`);
       // Show more on the brand list adds 24 rows, with each price tier named once.
       await page.goto(url('#index')); await settle(page, 2500);
       await page.evaluate(`(document.querySelector('#rowPager [data-more]').click(), true)`); await settle(page, 1200);
-      await look('brands show more', /^#index\?page=1-2 \| 1–48 of 97 brands/, '#rowPager');
+      await look('brands show more', /^#index\?page=1-2 \| 1–48 of 98 brands/, '#rowPager');
       P.brandRows = await page.evaluate(`(() => { const n = [...document.querySelectorAll('#rows .tiername')].map(t => t.textContent); return document.querySelectorAll('#rows .row[data-b]').length + ' rows, tiers ' + n.join(', ') + (new Set(n).size === n.length ? '' : ' REPEATED'); })()`);
       if (!/^48 rows/.test(P.brandRows) || /REPEATED/.test(P.brandRows)) bad.push(`pages brands show more: ${P.brandRows}`);
       await page.goto(url('#picks?f=chrono')); await settle(page, 2500);
