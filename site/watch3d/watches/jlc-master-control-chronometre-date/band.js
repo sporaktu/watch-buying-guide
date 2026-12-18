@@ -45,7 +45,7 @@ export const BAND = {
   blockLen: 4.25,       // a centre block along the bracelet
   prismLen: 2.0,        // a prism along the bracelet: 4.25 + 2.0 + two gaps of 0.075 = one pitch
   prismTip: 1.5,        // how far each pointed tip reaches into the outer row, from the centre row's edge
-  prismDrop: 0.5,       // the prism's long edges and tips lie this far below the brushed tops; its ridge is level with them
+  prismDrop: 0.5,       // the prism's long edges lie this far below the brushed tops; its ridge and tips are level
   edgeBevel: 0.45,      // polished bevel along the outer edge of the outer links, 45 degrees
   pinDepth: 1.0,        // = thicknessUp: the first pin hangs this far under the top of the case at pinBaseY
   pinBaseY: 21.0,       // where on the line of the case's top the first outer link starts: 0.1 clear of the end face

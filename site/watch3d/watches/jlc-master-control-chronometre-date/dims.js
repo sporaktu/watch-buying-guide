@@ -72,7 +72,7 @@ export const D = {
   trackFineR0: 14.68,   // 240 fine ticks (four to the minute) from here...
   trackFineR1: 15.23,   // ...to here, 0.07 wide; the tick on each minute 0.17 wide
   trackDashR0: 13.75,   // inner row: one dash per minute from here...
-  trackDashR1: 14.18,   // ...to here, 0.16 wide; none at the twelve hours
+  trackDashR1: 14.18,   // ...to here, 0.16 wide; none at the eight hours that carry an index
   dotR: 14.9,           // a polished pearl at each hour (numerals.js), 0.65 across, in a dark printed ring 1.1 across
   dateX: 10.54,         // centre of the date window on the 3 o'clock axis
   dateW: 3.18,          // the opening, 9 to 3...
@@ -81,28 +81,29 @@ export const D = {
   dateFrameH: 3.34,
   dateZ: 3.05,          // the date disc's face, 0.55 under the dial's
   // --- applied markers (numerals.js): numerals 12, 6, 9; indices at the other hours but 3; the JL emblem ---
-  numeralR: 11.4,       // centre of each numeral's box is on this radius; all stand upright
-  numeralH: 2.8,        // cap height (the "12" is 2.9 wide)
-  indexR0: 10.05,       // faceted indices: the point, towards the centre...
-  indexR1: 13.68,       // ...and the wide end
-  indexW0: 0.21,
-  indexW1: 0.45,
+  numeralR: 11.6,       // centre of each numeral's box is on this radius; all stand upright (traced: the 12 at 11.69)
+  numeralH: 3.1,        // cap height (traced: the "12" is 2.93 wide by 3.10, the "9" 1.97 by 3.13)
+  indexR0: 10.08,       // faceted indices: the narrow end, towards the centre...
+  indexR1: 14.15,       // ...and the wide end, which reaches into the dash row (the ridge ends at 13.82)
+  indexW0: 0.44,        // across both facets at the narrow end
+  indexW1: 1.05,        // and at the wide end
   appliedTop: 3.98,     // top of the numerals and of the indices' ridge, 0.38 over the dial
   emblemY: 7.1,         // the applied JL emblem's centre, 1.92 wide by 1.10 high
   // --- hands (hands.js): heights of each hand's top (its ridge) ---
   hourZ: 4.45,          // 0.25 thick at the ridge: its underside 4.2 clears the applied markers by 0.22
   minuteZ: 4.82,        // underside 4.57
   secondsZ: 5.08,       // 0.14 thick: underside 4.94
-  capZ: 5.2,            // top of the polished centre cap: 0.3 under the crystal
+  capZ: 5.2,            // top of the centre post's end: 0.3 under the crystal
   hourLen: 9.5,
   hourW: 1.5,           // widest, 1.6 from the centre
   minuteLen: 13.6,
   minuteW: 1.3,
-  handTail: 2.3,        // hour and minute hands' short pointed tails
+  hourTail: 2.2,        // the hands' short pointed tails, from the pivot
+  minuteTail: 2.58,
   secondsLen: 14.2,
-  secondsTail: 4.2,
+  secondsTail: 5.95,    // the counterweight, 0.38 wide by the hub and 0.67 at its square end
   secondsW: 0.24,
-  capR: 0.75,
+  capR: 0.26,           // there is no cap: this is the centre post's polished end in the seconds hand's hub
 };
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
