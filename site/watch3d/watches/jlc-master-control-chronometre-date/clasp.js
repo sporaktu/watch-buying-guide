@@ -23,7 +23,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { insetPoly } from '../../kit/geo.js';
 import { reportLoop } from '../../kit/loop.js';
-import { BAND, rowsAt, solveBand } from './band.js';
+import { BAND, solveBand } from './band.js';
 import { emblemOutline } from './emblem.js';
 import { LINK, newKit, tri, cap, stack, box, cylX, kitMeshes, blockSolid } from './bracelet.js';
 
@@ -45,7 +45,7 @@ export const CLASP = {
   slit: [3.3, 8.4],     // the slit along the middle of a blade, from and to (from the seam)
   slitHalf: 0.3,
   slitHoleR: 0.55,
-  buttonHalfY: 0.75,    // a push button on the flank: half its length along the bracelet...
+  buttonHalfY: 1.1,     // a push button on the flank: half its length along the bracelet...
   buttonZ: [-0.8, 0.3], // ...its height on the flank...
   buttonProud: 0.4,     // ...and how far it stands out
 };
@@ -115,7 +115,6 @@ export async function buildClasp({ M, F = {}, renderer = null, frozen = false, r
   for (const s of [-1, 1]) {
     slab(K, rectP(-2.0, 2.0, s > 0 ? C.bridgeHalfY - 0.05 : -C.hingeY, s > 0 ? C.hingeY : -C.bridgeHalfY + 0.05), C.bridgeIn, C.hingeDepth + 0.3, 0.06, BR(1, 'x'), PO(), BR(0.8, 'x'));
     slab(K, rectP(s > 0 ? C.bridgeHalfX - 0.1 : -flank + 0.1, s > 0 ? flank - 0.1 : -C.bridgeHalfX + 0.1, -0.6, 0.6), C.bridgeIn, 2.3, 0.06, BR(0.9, 'x'), PO(), BR(0.7, 'x'));
-    box(K, Math.min(s * (flank - 0.9), s * (flank - 0.05)), Math.max(s * (flank - 0.9), s * (flank - 0.05)), -0.5, 0.5, -1.6, 0.1, HIDDEN);   // the button's stem
   }
 
   // --- the two blades ---

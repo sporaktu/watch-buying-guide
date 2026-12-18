@@ -4,8 +4,8 @@
 //
 // Who builds what. This file: for every segment of both halves (the layout's segments, head links included) the two
 // outer links, the polished prism between them, the retention plate and its two screws underneath, the flank screws
-// of the removable links, and the centre block on the segment's own pin (block k rides with segment k, turned to the
-// block's own heading); and at each end of the case the end piece screwed on underneath. clasp.js: the one centre
+// of the removable links, and the centre block on each pin (block k is centred on pin k, at the block's own
+// heading); and at each end of the case the end piece screwed on underneath. clasp.js: the one centre
 // block on the seam (the layout's block with seam: true) with its emblem, the seam's pin, the bridge under it, the
 // two blades with their hinges and pivots, the catch and the two push buttons.
 //
@@ -28,7 +28,9 @@
 //
 // Everything is built as flat facets with their own normals (a facet is one mirror), in millimetres, in a frame with
 // x across the bracelet, y along it from the piece's pin and z out of its top. Brushed faces carry UVs with U along
-// the bracelet, so the grain runs along it. Loads and builds in node (no canvas, no document): tools/watch3d-loopcheck.mjs
+// the bracelet, so the grain runs along it. Each piece is then moved to its pin and turned to its heading, and one
+// half is merged into two geometries (brushed, polished); the other half is the same two, turned half a turn about
+// the watch's axis: four draw calls. Loads and builds in node (no canvas, no document): tools/watch3d-loopcheck.mjs
 // runs buildBracelet there and reads report.bracelet.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, insetPoly } from '../../kit/geo.js';
@@ -46,8 +48,8 @@ export const LINK = {
   notchGap: 0.07,      // clearance between the prism's point and the notch
   notchBevel: 0.1,     // the polished chamfer round the notch
   ridgeDrop: 0.04,     // the prism's ridge sits this far under the brushed tops
-  blockBevel: 0.45,    // the polished chamfer across each end of a centre block: this long...
-  blockDrop: 0.32,     // ...and this deep
+  blockBevel: 0.5,     // the polished chamfer across each end of a centre block: this long, and as deep as the
+                       // prism's long edges lie (BAND.prismDrop), so chamfer and facet meet across the hairline
   under: 0.32,         // chamfer of the links' ends and outer edges on the wrist side
   plateHalf: 6.9,      // the retention plate: 13.8 across the bracelet (JLC's picture of the back, pink gold model)...
   plateW: 0.85,        // ...half its width along the bracelet...
@@ -283,7 +285,7 @@ export function blockSolid(K, B = BAND, emblem = null) {
   const ends = (a, b) => [a, b, a, b];   // edges 0 and 2 are the two ends, 1 and 3 the sides in the row gaps
   const top = r(hy - LINK.blockBevel, UP);
   stack(K,
-    [top, r(hy, UP - LINK.blockDrop), r(hy, 0), r(hy - lean, -DOWN + rb), r(hy - lean - rb, -DOWN)],
+    [top, r(hy, UP - B.prismDrop), r(hy, 0), r(hy - lean, -DOWN + rb), r(hy - lean - rb, -DOWN)],
     [ends(PO(), BR(0.33)), ends(BR(0.42), BR(0.33)), ends(BR(0.42), BR(0.33)), ends(BR(0.75), BR(0.33))],
     emblem ? null : BR(1), BR(1));
   if (emblem) {
@@ -319,7 +321,8 @@ function segmentKit(seg, total, B = BAND) {
   const o = outerLink(right, seg.w0, seg.w1, B);
   const xMid = o.xo(P / 2);
   // the flank screw of a removable link, near the end towards the clasp
-  if (seg.k >= total - LINK.flankScrews && Math.abs(seg.w0 - seg.w1) < 1e-6) {
+  // (not the link at the seam: the clasp's push button is on its flank)
+  if (seg.k >= total - LINK.flankScrews && seg.k < total - 1 && Math.abs(seg.w0 - seg.w1) < 1e-6) {
     screw(right, [o.xo(P), P - LINK.flankScrewFrom, 0], [0, 1, 0], [0, 0, 1], [1, 0, 0], B.screwR, 0.1, 0.5 + seg.k * 1.3);
   }
   addKit(K, right); addKit(K, mirrored(right));
@@ -390,46 +393,36 @@ export async function buildBracelet({ M, F = {}, renderer = null, frozen = false
   if (LINK.endPieceY0 < D.backR + 0.02) own.push('the end piece runs under the case back');
   if (LINK.endPieceY0 > D.notchY - 0.2 || LINK.endPieceHalfX > D.notchHalfX) own.push('the end piece does not overlap the underside of the case inside the notch');
 
-  // --- geometry: one set, used by both halves ---
+  // --- geometry: one half, every piece moved to its pin and turned to its heading, merged by finish; the other
+  // half is the same two geometries turned half a turn about the watch's axis ---
+  const placed = (pin, heading) => {
+    const c = Math.cos(heading), s = Math.sin(heading);
+    return (p, isNormal) => [p[0], p[1] * c - p[2] * s + (isNormal ? 0 : pin[0]), p[1] * s + p[2] * c + (isNormal ? 0 : pin[1])];
+  };
   const block = newKit();
   blockSolid(block, B);
   const kits = new Map();
-  const keyOf = (s) => `${s.w0.toFixed(4)}|${s.w1.toFixed(4)}|${s.k === 0}|${s.k >= segs.length - LINK.flankScrews ? s.k : -1}`;
-  const end = newKit();
-  endPiece(end);
-  let triangles = 0, draws = 0;
+  const keyOf = (s) => `${s.w0.toFixed(4)}|${s.w1.toFixed(4)}|${s.k === 0}|${s.k >= segs.length - LINK.flankScrews ? s.k : -1}`;   // the screws' slots are turned differently
+  const H = newKit();
+  endPiece(H);
+  for (const s of segs) {
+    const key = keyOf(s);
+    if (!kits.has(key)) kits.set(key, segmentKit(s, segs.length, B));
+    addKit(H, kits.get(key), placed(s.pin, s.heading));
+  }
+  // block k is centred on pin k, at the mean heading of the two segments it joins
+  for (const b of blocks) addKit(H, block, placed(b.pin, b.heading));
+  const meshes = kitMeshes(H, M, 'links');
+  const triangles = 2 * count(H);
+  let draws = 0;
   for (let h = 0; h < 2; h++) {
     const half = new THREE.Group();
     half.name = h === 0 ? "bracelet, 12 o'clock half" : "bracelet, 6 o'clock half";
     half.rotation.z = h * Math.PI;
-    const ep = new THREE.Group();
-    ep.name = 'end piece';
-    for (const m of kitMeshes(end, M, 'end piece')) { ep.add(m); draws++; }
-    triangles += count(end);
-    half.add(ep);
-    for (const s of segs) {
-      const key = keyOf(s);
-      if (!kits.has(key)) kits.set(key, { K: segmentKit(s, segs.length, B), meshes: null });
-      const entry = kits.get(key);
-      if (!entry.geos) entry.geos = kitMeshes(entry.K, M, 'outer links and prism');
-      const link = new THREE.Group();
-      link.name = `link ${s.k + 1}`;
-      link.position.set(0, s.pin[0], s.pin[1]);
-      link.rotation.x = s.heading;
-      for (const m of entry.geos) { const c = new THREE.Mesh(m.geometry, m.material); c.name = m.name; c.castShadow = c.receiveShadow = true; link.add(c); draws++; }
-      triangles += count(entry.K);
-      const b = blocks.find(q => q.k === s.k);
-      if (b) {
-        // block k is centred on the segment's own pin, at the mean heading of the two segments it joins
-        const cb = new THREE.Group();
-        cb.name = 'centre block';
-        cb.rotation.x = b.heading - s.heading;
-        if (!kits.block) kits.block = kitMeshes(block, M, 'centre block');
-        for (const m of kits.block) { const c = new THREE.Mesh(m.geometry, m.material); c.name = m.name; c.castShadow = c.receiveShadow = true; cb.add(c); draws++; }
-        triangles += count(block);
-        link.add(cb);
-      }
-      half.add(link);
+    for (const m of meshes) {
+      const c = h === 0 ? m : new THREE.Mesh(m.geometry, m.material);
+      c.name = m.name; c.castShadow = c.receiveShadow = true;
+      half.add(c); draws++;
     }
     group.add(half);
   }
