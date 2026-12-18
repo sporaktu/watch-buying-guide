@@ -150,6 +150,8 @@ No material carries `userData.lume`, so the night view goes dark.
   the watch, is a bright satin, since as a mirror it showed the dark between the studio's lights.
 - **Bracelet**: hidden steel inside the links (a pin at each joint, a spine along the centre row, a web in each gap
   between rows), painted near black, so no daylight shows through a hairline. The loop is solved once and rigid.
+- **Jewels**: the rubies carry a faint glow of their own colour (emissive 0x2c0e18) so they do not go black where
+  they face a dark part of the studio. It is not lume and is too weak to show at night.
 - **Movement**: every height is an estimate between the bridges' face and the rotor; what the rotor hides is
   simplified; wheels do not turn.
 
@@ -229,8 +231,8 @@ Time taken: about three hours from the task to the finished pull request, 17 Dec
 
 ## Checks run on the finished watch
 
-Run on the branch's last commit; `378e38e` is the last one that changes anything the page draws, and what follows
-it edits these notes. The pull request carries that run's own log lines. Renderer: `ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2)`, headless
+Run on commit `6df68c5`. `378e38e` is the last commit that changes anything the page draws; what follows it only
+edits these notes. The pull request carries that run's own log lines. Renderer: `ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2)`, headless
 Chromium, window 1440 x 900 at scale 2, zone Asia/Tokyo, clock pinned at 10:08:30 on the 26th unless said.
 
 | Check | Result |
