@@ -19,9 +19,9 @@ const RIDGE = 0.17;        // of which the two facets fall this much from the ri
 const ROUGH = 0.2;         // the hands' own roughness (M.rhodium has 0.045): see the material below
 const NEEDLE = 0.14;       // the seconds hand (dims.js)
 
-// ASK: dims.js has one handTail, 2.3, for both hands. On the picture the hour hand's tail ends 2.2 from the pivot
-// (1.03 wide at 1.2, 0.59 at 1.6, 0.2 at 2.0) and the minute hand's 2.58 (0.67 wide at 1.2, narrowing by 0.5 a mm).
-// Wanted in dims.js: hourTail 2.2 and minuteTail 2.58 in place of handTail.
+// The tails, measured on the picture: the hour hand's ends 2.2 from the pivot (1.03 wide at 1.2, 0.59 at 1.6,
+// 0.2 at 2.0) and the minute hand's 2.58 (0.67 wide at 1.2, narrowing by 0.5 a mm). dims.js holds the same two
+// figures as hourTail and minuteTail.
 // The blades, measured across both facets every 0.4 mm along each hand. Both taper in straight lines, the hour hand
 // by 0.152 a mm and the minute hand by 0.083, to a narrow end that closes in a short point.
 const HOUR = {
@@ -37,9 +37,9 @@ const MINUTE = {
   bossR: 0.75, pipeR: 0.4,
 };
 
-// ASK: dims.js has secondsTail 4.2. On the picture (the seconds hand stands at 217.3 degrees, its counterweight
-// across the printed name) the counterweight ends 5.95 from the pivot: 0.38 wide at 1.5, 0.49 at 3, 0.62 at 5 and
-// 0.67 at its square end. Wanted in dims.js: secondsTail 5.95.
+// The counterweight, measured on the picture (the seconds hand stands at 217.3 degrees there, its counterweight
+// across the printed name): it ends 5.95 from the pivot and is 0.38 wide at 1.5, 0.49 at 3, 0.62 at 5 and 0.67 at
+// its square end. dims.js holds the same figure as secondsTail.
 const SECONDS_TAIL = 5.95;
 const SECONDS = {
   tip: 0.19,                   // the needle's width near its tip (D.secondsW, 0.24, as far as 8 mm out)
@@ -48,9 +48,9 @@ const SECONDS = {
   bevel: 0.03,
 };
 
-// ASK: dims.js has capR 0.75 for a domed cap. The picture shows no cap over the seconds hand: its hub (1.14 across,
-// built here as part of the seconds hand) has the centre post's polished end in its middle, 0.5 across with a small
-// dark bore. Wanted in dims.js: capR 0.26, described as the post's end; capZ stays.
+// There is no cap. The picture shows the seconds hand's hub (1.14 across, built here as part of the seconds hand)
+// with the centre post's polished end in its middle, 0.5 across with a small dark bore. dims.js holds the post's
+// radius as capR, 0.26.
 const CAP_R = 0.26;
 const BORE_R = 0.1;
 

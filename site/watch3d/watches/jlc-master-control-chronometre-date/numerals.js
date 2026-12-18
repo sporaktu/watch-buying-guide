@@ -14,9 +14,9 @@ const Z0 = D.dialZ - SINK;
 const TOP = D.appliedTop;
 
 // ---------------------------------------------------------------- the numerals
-// ASK: dims.js has numeralH 2.8 and numeralR 11.4. Traced on the picture the 12 is 2.93 wide (dims.js: 2.90) and
-// 3.10 high, the 9 is 1.97 by 3.13, and their middles stand at 11.69 (the 12), 11.64 (the 9) and 11.55 (the 6) from
-// the dial's centre. Wanted in dims.js: numeralH 3.1, numeralR 11.6.
+// Traced on the picture: the 12 is 2.93 wide and 3.10 high, the 9 is 1.97 by 3.13, and their middles stand at
+// 11.69 (the 12), 11.64 (the 9) and 11.55 (the 6) from the dial's centre. dims.js holds the same figures as
+// numeralH, 3.1, and numeralR, 11.6.
 const NUMERAL_H = 3.1;
 const NUMERAL_R = 11.6;
 const NUMERAL_BEVEL = 0.035;   // the small diamond-cut edge round each flat top (estimate; about 2 px in the picture)
@@ -140,11 +140,9 @@ function pillow(g, cx, cy, reach) {
 const place = (pts, k, x, y, turn = false) => pts.map(([px, py]) => (turn ? [x - px * k, y - py * k] : [x + px * k, y + py * k]));
 
 // ---------------------------------------------------------------- the indices
-// ASK: dims.js has the indices from r 10.05 to 13.68, 0.21 wide at the centre end and 0.45 at the rim end; those
-// are one facet's width and the ridge's length. Across both facets, on the picture (the bars at 1, 5, 7, 8 and 11):
-// the narrow end is 0.44 wide at r 10.08, the wide end 1.05 wide at r 14.15, and the ridge stops at r 13.82 where a
-// third, triangular facet falls to the wide end. Wanted in dims.js: indexR0 10.08, indexR1 14.15, indexW0 0.44,
-// indexW1 1.05 (and a figure for the ridge's end, 13.82).
+// Measured on the picture across both facets (the bars at 1, 5, 7, 8 and 11): the narrow end is 0.44 wide at
+// r 10.08, the wide end 1.05 wide at r 14.15, and the ridge stops at r 13.82, where a third, triangular facet falls
+// to the wide end. dims.js holds the same figures as indexR0, indexR1, indexW0 and indexW1.
 const INDEX = {
   r0: 10.08, r1: 14.15, w0: 0.44, w1: 1.05,
   hip1: 0.33,       // the end facet at the rim: the ridge stops this far short of the end
