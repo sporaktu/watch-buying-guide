@@ -8,6 +8,7 @@ import { TAU, DEG, lathe, bevelPlate, insetPoly, polyArea, merge } from '../../k
 import { D } from './dims.js';
 import { EMBLEM, emblemOutline } from './emblem.js';
 
+const ROUGH = 0.25;         // the furniture's own roughness (M.rhodium has 0.045): see the material below
 const SINK = 0.02;          // every foot stands this far into the dial, so no seam shows
 const Z0 = D.dialZ - SINK;
 const TOP = D.appliedTop;
@@ -116,6 +117,26 @@ function holedPlate(outer, hole, z0, z1, bevel) {
   return soup(P);
 }
 
+// A flat mirror facing straight up shows only the studio's dim front wall, and the numerals come out as dull as the
+// dial; on the watch they are the brightest things on it, a pale silver with a soft gradient. So the flat tops are
+// shaded as a very slight pillow: the geometry stays flat, and the normals lean outwards from the figure's middle,
+// up to LEAN at its far edge, about a normal tipped TIP towards 6 o'clock and TIP_X towards 3. That turns the
+// mirror, for a watch seen from the front, from the dim wall behind the camera to the studio's low front fill
+// (kit/env.js: a broad soft box 34 degrees below the camera's line and 12 to its right), as a photographer would
+// place a card to light a flat polished top.
+const LEAN = Math.tan(4 * DEG);
+const TIP = Math.tan(16.5 * DEG);
+const TIP_X = Math.tan(5 * DEG);
+function pillow(g, cx, cy, reach) {
+  const P = g.attributes.position, N = g.attributes.normal;
+  for (let i = 0; i < P.count; i++) {
+    if (N.getZ(i) < 0.999 || P.getZ(i) < TOP - 1e-4) continue;
+    const x = LEAN * (P.getX(i) - cx) / reach + TIP_X, y = LEAN * (P.getY(i) - cy) / reach - TIP, l = Math.hypot(x, y, 1);
+    N.setXYZ(i, x / l, y / l, 1 / l);
+  }
+  return g;
+}
+
 const place = (pts, k, x, y, turn = false) => pts.map(([px, py]) => (turn ? [x - px * k, y - py * k] : [x + px * k, y + py * k]));
 
 // ---------------------------------------------------------------- the indices
@@ -128,7 +149,8 @@ const INDEX = {
   r0: 10.08, r1: 14.15, w0: 0.44, w1: 1.05,
   hip1: 0.33,       // the end facet at the rim: the ridge stops this far short of the end
   hip0: 0.07,       // a much smaller one at the centre end
-  eave: 0.12,       // the side walls' height above the dial at the wide end (estimate)
+  eave: 0.24,       // the side walls' height above the dial at the wide end: the roof falls 15 degrees (estimate;
+                    // steeper, the facet turned from the light goes near black, and on the watch both are pale)
 };
 
 /** One index pointing at 12: two flat roof facets meeting on a level ridge, a facet at each end, and the walls. */
@@ -165,21 +187,21 @@ function pearl() {
 }
 
 // ---------------------------------------------------------------- the date window's frame
-// Measured on the picture: 4.04 by 3.34 outside, 3.18 by 2.59 open, with sharp mitred corners. A narrow flat rim runs
-// round the outside and the rest of each side is one polished face sloping in and down to the opening.
+// Measured on the picture: 4.04 by 3.34 outside, 3.18 by 2.59 open, so 0.41 wide all round, with sharp mitred
+// corners: a flat polished top about 0.3 wide, a small bevel round its outside and a narrower one in to the opening,
+// where the dial's own sloping walls begin.
 const FRAME = {
-  rim: 0.11,        // the flat rim's width
-  edge: 0.025,      // the small cut round the outside of the rim
-  lip: 0.07,        // the sloping faces end this far above the dial
+  edge: 0.07,       // the bevel round the outside, in plan and in height
+  inner: 0.04,      // the cut round the opening
 };
 
 function dateFrame() {
   const W = D.dateFrameW / 2, H = D.dateFrameH / 2, w = D.dateW / 2, h = D.dateH / 2;
-  const { rim, edge, lip } = FRAME;
+  const { edge, inner } = FRAME;
   // rings of the section from the outside in: [half width, half height, z]
   const rings = [
-    [W, H, Z0], [W, H, TOP - edge], [W - edge, H - edge, TOP], [W - rim, H - rim, TOP],
-    [w, h, D.dialZ + lip], [w, h, D.dialZ],     // the opening's wall stops on the dial plate's own edge
+    [W, H, Z0], [W, H, TOP - edge], [W - edge, H - edge, TOP], [w + inner, h + inner, TOP],
+    [w, h, TOP - inner], [w, h, D.dialZ],       // the opening's wall stops on the dial plate's own edge
   ];
   const P = [];
   const tri = (p, q, r) => P.push(...p, ...q, ...r);
@@ -188,7 +210,7 @@ function dateFrame() {
     const o = corners(rings[i]), n = corners(rings[i + 1]);
     for (let k = 0; k < 4; k++) { const j = (k + 1) % 4; tri(o[k], o[j], n[j]); tri(o[k], n[j], n[k]); }
   }
-  return soup(P);
+  return pillow(soup(P), D.dateX, 0, W);
 }
 
 // ---------------------------------------------------------------- the emblem
@@ -199,7 +221,7 @@ const LINE_UP = 0.015;
 
 function emblem() {
   const out = emblemOutline().map(([x, y]) => [x, y + D.emblemY]);
-  const plate = bare(bevelPlate(out, Z0, TOP, EMBLEM_BEVEL));
+  const plate = pillow(bare(bevelPlate(out, Z0, TOP, EMBLEM_BEVEL)), 0, D.emblemY, EMBLEM.width / 2);
   const half = EMBLEM.line / 2, y0 = D.emblemY + EMBLEM.bottom + 0.06, y1 = D.emblemY + EMBLEM.top - 0.11;
   const z = TOP - 0.01, P = [];
   const tri = (p, q, r) => P.push(...p, ...q, ...r);
@@ -217,10 +239,11 @@ export async function buildNumerals({ M, F, renderer, frozen, report }) {
 
   // the 12 at the top, the 9 at the left, and the 6 at the bottom: the 9 turned half a turn. All upright.
   const one = curve(ONE), two = curve(TWO), nine = curve(NINE), counter = circle(NINE_COUNTER);
-  parts.push(bare(bevelPlate(place(one, k, 0, NUMERAL_R), Z0, TOP, NUMERAL_BEVEL)));
-  parts.push(bare(bevelPlate(place(two, k, 0, NUMERAL_R), Z0, TOP, NUMERAL_BEVEL)));
-  parts.push(holedPlate(place(nine, k, -NUMERAL_R, 0), place(counter, k, -NUMERAL_R, 0), Z0, TOP, NUMERAL_BEVEL));
-  parts.push(holedPlate(place(nine, k, 0, -NUMERAL_R, true), place(counter, k, 0, -NUMERAL_R, true), Z0, TOP, NUMERAL_BEVEL));
+  const reach = NUMERAL_H / 2;
+  parts.push(pillow(bare(bevelPlate(place(one, k, 0, NUMERAL_R), Z0, TOP, NUMERAL_BEVEL)), 0, NUMERAL_R, reach));
+  parts.push(pillow(bare(bevelPlate(place(two, k, 0, NUMERAL_R), Z0, TOP, NUMERAL_BEVEL)), 0, NUMERAL_R, reach));
+  parts.push(pillow(holedPlate(place(nine, k, -NUMERAL_R, 0), place(counter, k, -NUMERAL_R, 0), Z0, TOP, NUMERAL_BEVEL), -NUMERAL_R, 0, reach));
+  parts.push(pillow(holedPlate(place(nine, k, 0, -NUMERAL_R, true), place(counter, k, 0, -NUMERAL_R, true), Z0, TOP, NUMERAL_BEVEL), 0, -NUMERAL_R, reach));
 
   const bar = indexBar();
   for (const h of [1, 2, 4, 5, 7, 8, 10, 11]) parts.push(bar.clone().rotateZ(-h * 30 * DEG));
@@ -234,7 +257,13 @@ export async function buildNumerals({ M, F, renderer, frozen, report }) {
 
   const geo = merge(parts);
   for (const p of parts) if (p !== geo) p.dispose();
-  const mesh = new THREE.Mesh(geo, M.rhodium);
+  // The furniture's own metal: M.rhodium with a softer reflection. A perfect mirror this small shows one point of
+  // the studio, often a dark one; a little roughness lets each face show the average of what is round that point, as
+  // the real parts do under a photographer's diffusers. Still a metal, still polished to the eye.
+  const metal = M.rhodium.clone();
+  metal.name = 'applied rhodium';
+  metal.roughness = ROUGH;
+  const mesh = new THREE.Mesh(geo, metal);
   mesh.name = 'applied furniture';
   mesh.castShadow = true;
   mesh.receiveShadow = true;
@@ -257,5 +286,5 @@ export async function buildNumerals({ M, F, renderer, frozen, report }) {
     index: { ...INDEX }, pearl: 2 * PEARL.r, top: TOP,
   };
 
-  return { group, dispose() { geo.dispose(); } };
+  return { group, dispose() { geo.dispose(); metal.dispose(); } };
 }

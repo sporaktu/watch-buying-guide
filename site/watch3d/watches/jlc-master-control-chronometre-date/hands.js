@@ -15,7 +15,8 @@ const BEAT = 8;            // 28,800 beats an hour: eight steps of the seconds h
 
 // Heights. Tops come from dims.js (D.hourZ, D.minuteZ, D.secondsZ, D.capZ).
 const THICK = 0.25;        // hour and minute hands, ridge to underside (dims.js)
-const RIDGE = 0.2;         // of which the two facets fall this much from the ridge to the edges, at the root
+const RIDGE = 0.17;        // of which the two facets fall this much from the ridge to the edges, at the root
+const ROUGH = 0.2;         // the hands' own roughness (M.rhodium has 0.045): see the material below
 const NEEDLE = 0.14;       // the seconds hand (dims.js)
 
 // ASK: dims.js has one handTail, 2.3, for both hands. On the picture the hour hand's tail ends 2.2 from the pivot
@@ -24,16 +25,16 @@ const NEEDLE = 0.14;       // the seconds hand (dims.js)
 // The blades, measured across both facets every 0.4 mm along each hand. Both taper in straight lines, the hour hand
 // by 0.152 a mm and the minute hand by 0.083, to a narrow end that closes in a short point.
 const HOUR = {
-  from: 0.85, half0: 0.76,     // the blade leaves the boss here, 1.52 wide (D.hourW 1.5 at 1.0)
+  from: 0.85, half0: 0.76,     // widest from here back across the centre, 1.52 (D.hourW 1.5 at 1.0)
   neck: 0.15, halfN: 0.1,      // 0.2 wide this far short of the tip, where the point begins
-  tail: 2.2, tailFrom: 0.95, tailHalf: 0.6,
-  bossR: 1.15, pipeR: 0.55,
+  tail: 2.2, tailFrom: 0.7, tailHalf: 0.73,
+  bossR: 0.75, pipeR: 0.55,
 };
 const MINUTE = {
   from: 0.65, half0: 0.645,    // 1.29 wide (D.minuteW 1.3)
   neck: 0.22, halfN: 0.12,
   tail: 2.58, tailFrom: 0.7, tailHalf: 0.47,
-  bossR: 0.93, pipeR: 0.4,
+  bossR: 0.75, pipeR: 0.4,
 };
 
 // ASK: dims.js has secondsTail 4.2. On the picture (the seconds hand stands at 217.3 degrees, its counterweight
@@ -94,16 +95,15 @@ function dauphine(S, len, tail, top) {
   quad(R0, RN, cN, c0);                     // the facet towards 3
   quad(LN, L0, c0, cN);                     // the facet towards 9
   tri(RN, tip, cN); tri(tip, LN, cN);       // the point
-  tri(L0, R0, c0);                          // the gable inside the boss
   const TL = [-S.tailHalf, -S.tailFrom, edge], TR = [S.tailHalf, -S.tailFrom, edge], tEnd = [0, -tail, edge], tc = [0, -S.tailFrom, zT];
-  tri(tEnd, TR, tc); tri(TL, tEnd, tc); tri(TR, TL, tc);
+  quad(TR, R0, c0, tc); quad(L0, TL, tc, c0);   // across the centre, where the hand is widest
+  tri(tEnd, TR, tc); tri(TL, tEnd, tc);
   const foot = (p) => [p[0], p[1], under];
   const wall = (loop) => {
     for (let i = 0; i < loop.length; i++) { const p = loop[i], q = loop[(i + 1) % loop.length]; quad(foot(p), foot(q), q, p); }
     for (let i = 1; i < loop.length - 1; i++) tri(foot(loop[0]), foot(loop[i + 1]), foot(loop[i]));
   };
-  wall([L0, R0, RN, tip, LN]);
-  wall([tEnd, TR, TL]);
+  wall([tEnd, TR, R0, RN, tip, LN, L0, TL]);
   return soup(P);
 }
 
@@ -118,14 +118,20 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
   void F; void renderer; void frozen;
   const group = new THREE.Group();
   const geometries = [], warn = (w) => report.warnings.push(`hands: ${w}`);
+  // The hands' own metal: M.rhodium with a softer reflection. As a perfect mirror the facet turned from the light
+  // shows one dark point of the studio and goes near black; on the watch it is a mid grey beside a white one. A little
+  // roughness lets each facet show the average of what is round that point. Still a polished metal.
+  const metal = M.rhodium.clone();
+  metal.name = 'hand rhodium';
+  metal.roughness = ROUGH;
   const one = (list, name) => {
     const g = merge(list);
     for (const p of list) if (p !== g) p.dispose();
     geometries.push(g);
-    return mesh(g, M.rhodium, name);
+    return mesh(g, metal, name);
   };
 
-  // --- the hour hand: its boss is the widest of the stack, and its pipe goes down through the dial
+  // --- the hour hand: its boss lies under the minute hand's, and its pipe goes down through the dial
   const hourUnder = D.hourZ - THICK;
   const hour = one([
     dauphine(HOUR, D.hourLen, HOUR.tail, D.hourZ),
@@ -203,5 +209,5 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
     air,
   };
 
-  return { group, tick, dispose() { for (const g of geometries) g.dispose(); } };
+  return { group, tick, dispose() { for (const g of geometries) g.dispose(); metal.dispose(); } };
 }
