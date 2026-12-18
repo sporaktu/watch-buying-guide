@@ -28,7 +28,7 @@ export const BAND = {
   headLinks: 2,         // rigid segments per half after pin 9, over the clasp: pins 10 and 11 (the seam) lie in line
   head: 12.8,           // = headLinks * pitch: from pin 9 to the seam
   pin0: [20.388, -0.068],  // (y, z) of the first pin, inside the end of the case; solveBand() derives it, this is its value
-  heading0: -37.742 * DEG, // segment 0 leaves in the line of the top of the case at its end
+  heading0: Math.atan(caseTopSlope(D.caseEndY)), // segment 0 leaves square to the case's end face (caseEnd), about -37.4 degrees
   widthLug: 24.4,       // at the case's end
   widthClasp: 18.0,     // from the fourth link on
   taperLength: 22,      // the taper is spent over this length from pin 0: the first three links and a little more
@@ -94,7 +94,7 @@ export function solveBand(o = BAND) {
   const failures = checkLoop(L);
   const N = o.segments, M = o.headLinks, P = o.pitch;
   if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) failures.push(`the written pin0 ${o.pin0} is not the pin hung from the case, [${p0.map(v => v.toFixed(3))}]`);
-  if (Math.abs(o.heading0 - Math.atan(caseTopSlope(o.pinBaseY))) > 0.001) failures.push('segment 0 does not leave in the line of the top of the case');
+  if (Math.abs(o.heading0 - Math.atan(caseTopSlope(D.caseEndY))) > 0.001) failures.push('segment 0 does not leave in the line of the top of the case at its end');
   if (Math.abs(o.head - M * P) > 1e-9) failures.push('the head is not a whole number of links');
   if (Math.abs(o.blockLen + o.prismLen + 2 * (P - o.blockLen - o.prismLen) / 2 - P) > 1e-9 || P - o.blockLen - o.prismLen < 0.1) failures.push('a block and a prism do not fill one pitch with a gap each side');
   if (Math.abs(o.widthLug - 2 * D.caseEndX) > 0.01) failures.push('the first link is not as wide as the end of the case');
