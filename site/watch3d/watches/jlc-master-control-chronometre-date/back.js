@@ -95,8 +95,16 @@ const GLYPHS = {
   r: { w: 0.46, s: [['M', 0.08, 0.68], ['L', 0.08, 0], ['M', 0.08, 0.5], ['Q', 0.2, 0.7, 0.44, 0.66]] },
 };
 
+// Bead-blasted steel scatters light as a matt surface does, so the frosted ground is only partly a mirror here (its
+// metalness in the map) and the lamps light it; the satin side runs a little. Without this each showed whichever part
+// of the dark studio it faced: the run at 6 near black beside a grey run at 12. Figures by eye against JLC's picture.
+const GROUND_METAL = 0.3, GROUND_ROUGH = 0.85, PANEL_METAL = 0.55;
 const RELIEF = 0.07;                            // how far the frosted ground lies below the polished letters (estimate)
-const GROUND_TINT = '#8c8d90', CUT_TINT = '#55565a';   // what the frosted ground and the engraved cuts multiply the steel's colour by
+const GROUND_TINT = '#9a9b9e', CUT_TINT = '#55565a';   // what the frosted ground and the engraved cuts multiply the steel's colour by
+// The run at 6 slopes away from the studio's one lamp behind the watch, which is above, and takes little over half the
+// light the run at 12 does; on the watch the two are one even grey. Its ground is tinted lighter to make up for the
+// room: a correction for this studio, not something on the watch.
+const GROUND_TINT_6 = '#d2d3d6';
 const TOP_ROUGH = 0.2, PANEL_ROUGH = 0.3, RING_ROUGH = 0.2;       // the satin of the letters' tops, of the side runs' faces and of the ring round the glass (see lettering())
 const GROUND = 90, CUT = 255;                   // heights in the map, of 255: the ground, and the engraving of the side runs, which is too
                                                 // shallow to show an edge in the picture and is left all but flat
@@ -368,7 +376,7 @@ function paint(size, ink, blur, groups) {
 
   // The frosted runs at 12 and 6, their corners hollowed by the screws' lands.
   use(ink.ground);
-  for (const mid of [0, 180]) { sector(x, mid - 45 + RUN_GAP, mid + 45 - RUN_GAP, BAND_R0, BAND_R1); x.fill(); }
+  for (const mid of [0, 180]) { if (mid) use(ink.ground6); sector(x, mid - 45 + RUN_GAP, mid + 45 - RUN_GAP, BAND_R0, BAND_R1); x.fill(); }
   // The runs at the sides, each inside an engraved frame line. The crown's side is two, either side of the disc.
   const framed = (a0, a1, medal) => {
     const da = FRAME_W / 16.5 / DEG;
@@ -427,10 +435,11 @@ function paint(size, ink, blur, groups) {
 function lettering(M, F) {
   const groups = { wordmark: loops(WORDMARK), model: loops(MODEL), reference: loops(REFERENCE), swiss: loops(SWISS), fish: loops(FISH) };
   const rough = v => Math.max(1, Math.round(v * 255));
-  const fine = rough(M.polished.roughness), coarse = rough(F.frost.roughness);
+  const fine = rough(M.polished.roughness), coarse = rough(Math.max(GROUND_ROUGH, F.frost.roughness));
+  const gm = rough(GROUND_METAL), pm = rough(PANEL_METAL);
   const canvas = paint(DATA_SIZE, {
-    bright: `rgb(255,${fine},255)`, ring: `rgb(255,${rough(RING_ROUGH)},255)`, top: `rgb(255,${rough(TOP_ROUGH)},255)`, panel: `rgb(255,${rough(PANEL_ROUGH)},255)`,
-    ground: `rgb(${GROUND},${coarse},255)`, cut: `rgb(${CUT},${coarse},255)`,
+    bright: `rgb(255,${fine},255)`, ring: `rgb(255,${rough(RING_ROUGH)},255)`, top: `rgb(255,${rough(TOP_ROUGH)},255)`, panel: `rgb(255,${rough(PANEL_ROUGH)},${pm})`,
+    ground: `rgb(${GROUND},${coarse},${gm})`, ground6: `rgb(${GROUND},${coarse},${gm})`, cut: `rgb(${CUT},${coarse},${gm})`,
   }, 0.55, groups);
   {
     const x = canvas.getContext('2d'), img = x.getImageData(0, 0, DATA_SIZE, DATA_SIZE), d = img.data, rand = rng(4158120);
@@ -442,7 +451,7 @@ function lettering(M, F) {
   }
   const data = new THREE.CanvasTexture(canvas);
   data.colorSpace = THREE.NoColorSpace;
-  const colour = new THREE.CanvasTexture(paint(COLOUR_SIZE, { bright: '#ffffff', ring: '#ffffff', top: '#ffffff', panel: '#ffffff', ground: GROUND_TINT, cut: CUT_TINT }, 0.7, groups));
+  const colour = new THREE.CanvasTexture(paint(COLOUR_SIZE, { bright: '#ffffff', ring: '#ffffff', top: '#ffffff', panel: '#ffffff', ground: GROUND_TINT, ground6: GROUND_TINT_6, cut: CUT_TINT }, 0.7, groups));
   colour.colorSpace = THREE.SRGBColorSpace;
   data.anisotropy = colour.anisotropy = M.maxAniso || 8;
   const steel = M.polished.clone();
