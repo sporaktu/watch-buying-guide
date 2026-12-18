@@ -12,5 +12,6 @@ window.WBMWatches = [
   { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
   { face: 'Ivory pointer date', id: 'farer-pembroke-iii', name: 'Farer Pembroke III' },
   { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III' },
+  { face: 'Left-handed green-black GMT', id: 'gmt-master-ii-126720vtnr', name: 'Rolex GMT-Master II 126720VTNR' },
   { face: 'Blue-grey sunray date', id: 'jlc-master-control-chronometre-date', name: 'Jaeger-LeCoultre Master Control Chronometre Date' },
 ];
