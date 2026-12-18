@@ -6,9 +6,9 @@
 //     curved normals via gridGeo; sharp edges to the brushed lug tops (lugTop(), rolling smoothly over the lug tips
 //     over END_ROLL) and brushed undersides (lugUnder()); flat walls between the lugs under the bezel skirt, plus a
 //     recessed collar sealing the 0.05 mm air gap under the rotating bezel; satin lug inner faces and spring bars.
-//   - Integral crown guards (-X): two symmetric, closed, curved-normal polished shells (gridGeo) projecting from well
-//     inside the -X flank out to -D.guardX1, sloping down cleanly from beneath D.bezelZ0 to a sculpted outer nose
-//     and sweeping back through a concave shoulder into the flank curve.
+//   - Integral crown guards (-X): sculpted directly into the -X mid-case flank gridGeo via a C2-smooth quintic
+//     blend (zero separate overlapping shells, zero reflection crease where guards sweep into the flank), projecting
+//     to -D.guardX1 with a crisp machined inner crown wall, sleek convex nose, and broad upper bevel under the bezel.
 //   - Triplock crown (-X): 24 crisp trapezoid flutes with valley AO shading, tube extending into the -X flank,
 //     conical scalloped bevel, smooth domed shoulder, satin end face, and raised polished coronet over 3 equal dots
 //     facing -X with prongs upright toward +Z (dial).
@@ -21,7 +21,7 @@ import { coronetShapes } from './coronet.js';
 // Flank plan outline now folded into dims.js's flankX(y) (imported above as caseFlankX).
 
 // Local case-shaping constants (estimates measured from front.png, side.jpg, crown.jpg, back.jpg).
-const ROLL_TOP = 0.22;         // flank top edge sits 0.22 inside belly (tx = 19.43 at 3/9, kissing bezelBaseR 19.45)
+const ROLL_TOP = 0.28;         // flank top edge sits 0.28 inside belly (tx = 19.37 at 3/9, tucked under bezelBaseR 19.45)
 const ROLL_BOT = 1.15;         // bottom roll-under into brushed underside (side.jpg, back.jpg)
 const UNDER_SHARE = 0.42;      // bottom roll-under never exceeds this share of lug width
 const TIP_BOW = 0.22;          // lug outer corner sits slightly behind inner corner (front.png)
@@ -32,10 +32,11 @@ const END_ROWS = 24;
 const SHEAR_FROM = 17.0;
 const STEP = 0.22;
 const SECTION_POINTS = 19;
+const GUARD_SECTION_POINTS = 33;
 // NOT IN DIMS: flat wall between the lugs at 12 & 6. Must exceed UNDER_IN_R (15.8) and satisfy
 // hypot(IN_X, WALL_Y) <= D.bezelBaseR (19.45 -> max 16.68). 16.20 matches back.jpg's rim outside backR.
 const WALL_Y = 16.20;
-const TOP_IN_R = 15.0;         // carries brushed case top well under bezel and dial (dialR = 13.95)
+const TOP_IN_R = 14.6;         // carries brushed case top well under bezel and dial (dialR = 13.48)
 const UNDER_IN_R = D.backR - 0.2;
 // NOT IN DIMS: hidden bezel-seating flange inside D.bezelBaseR (19.45) sealing the 0.05 mm bezel clearance gap.
 const COLLAR_R = 18.85;
@@ -45,16 +46,12 @@ const COLLAR_Z1 = D.bezelZ0 + 0.12;
 const BAR_Y = 20.8;
 const BAR_R = 0.65;
 
-// Crown guard shaping (measured from front.png, side.jpg, crown.jpg, back.jpg).
-// NOT IN DIMS: guard outer sweep runs from the nose shoulder (y = 5.95) through a concave fillet tangentially
-// into the mid-case flank by y = 10.8, with a sleeker ~2.8 mm outer nose height and broad polished upper/lower bevels.
-const GUARD_BLEND_Y = 10.8;
-const GUARD_SHOULDER_Y = 5.95; // end of outer nose plateau before sweeping smoothly back into flank (front.png)
-const GUARD_OVERLAP = 1.45;    // buried depth inside the -X mid-case flank (zero seam/daylight)
-const GUARD_TOP_ROOT = 6.14;   // max height under bezel skirt (safely below caseTop 6.30 and bezelZ0 6.35)
-const GUARD_TOP_NOSE = 4.26;   // outer nose top ridge height (sleek profile on side.jpg & crown.jpg)
-const GUARD_BOT_NOSE = 1.46;   // outer nose bottom ridge height, symmetric about crownZ 2.85
-const GUARD_INNER_FILLET = 0.18;
+// Integral crown guard shaping folded directly into the -X mid-case flank gridGeo (zero overlap / zero seam).
+// NOT IN DIMS: C2-smooth quintic decay from the outer nose plateau (|y| = 4.28..5.85) tangentially into caseFlankX(y)
+// by GUARD_BLEND_Y (12.2 mm), with a crisp machined inner crown wall from D.guardInnerY (3.85) to 4.28.
+const GUARD_BLEND_Y = 12.2;
+const GUARD_SHOULDER_Y = 5.85;
+const GUARD_INNER_RAMP = 0.43;
 
 // Triplock crown shaping (measured from front.png, crown.jpg, side.jpg).
 const CROWN_FLUTE_DEPTH = 0.36; // valley radius Rv = 3.09 mm
@@ -66,6 +63,7 @@ const CROWN_DOT_R = 0.185;      // radius of each of the 3 equal Oystersteel Tri
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
+const smoother01 = (v) => { const u = clamp01(v); return u * u * u * (10 + u * (-15 + 6 * u)); };
 const IN_X = D.lugGap / 2;
 
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
@@ -103,14 +101,19 @@ function rollShares() {
 }
 
 /** Row y-coordinates for the mid-case flanks, from 12 o'clock outer tip to 6 o'clock outer tip. */
-function flankMarks() {
+function flankMarks(withGuards = false) {
   const y0 = Y_END - END_ROLL;
   const half = rollShares().map(w => y0 + END_ROLL * w);
   const run = [];
   let step = half[half.length - 2] - y0;
   let y = y0;
   while (y > 0) {
-    step = Math.min(STEP, step * 1.25);
+    let targetStep = STEP;
+    if (withGuards) {
+      if (y >= D.guardInnerY - 0.2 && y <= D.guardInnerY + GUARD_INNER_RAMP + 0.25) targetStep = 0.038;
+      else if (y <= GUARD_BLEND_Y + 0.6) targetStep = 0.14;
+    }
+    step = Math.min(targetStep, Math.max(targetStep * 0.6, step * 1.25));
     y -= step;
     run.push(y);
   }
@@ -118,6 +121,33 @@ function flankMarks() {
   for (const v of run) half.push(y0 - (y0 - v) * k);
   half[half.length - 1] = 0;
   return half.concat(half.slice(0, -1).reverse().map(v => -v));
+}
+
+/**
+ * C2-smooth longitudinal envelope of the integral 9 o'clock crown guards as a function of |y|.
+ * 0 behind the crown (|y| <= guardInnerY), crisp machined rise to 1 on the nose plateau (|y| <= GUARD_SHOULDER_Y),
+ * then C2-smooth tangential concave sweep back to 0 at GUARD_BLEND_Y (zero slope and zero curvature at the flank!).
+ */
+function guardWeightY(ay) {
+  if (ay <= D.guardInnerY || ay >= GUARD_BLEND_Y) return 0;
+  const yPlateau0 = D.guardInnerY + GUARD_INNER_RAMP;
+  if (ay < yPlateau0) return smoother01((ay - D.guardInnerY) / GUARD_INNER_RAMP);
+  if (ay <= GUARD_SHOULDER_Y) return 1;
+  const u = (ay - GUARD_SHOULDER_Y) / (GUARD_BLEND_Y - GUARD_SHOULDER_Y);
+  return Math.pow(1 - smoother01(u), 1.35);
+}
+
+/**
+ * Smooth vertical profile of the integral crown guard along v in [0..1] (z = 0..caseTop):
+ * 0 at bottom (v = 0) and top (v = 1, staying strictly inside bezelBaseR under bezelZ0),
+ * sleek convex outer nose centered on crownZ (v ~ 0.45), and broad gleaming upper bevel sweeping under the bezel.
+ */
+function guardProfileV(v) {
+  if (v <= 0 || v >= 1) return 0;
+  const lo = smoother01(v / 0.23);
+  const hi = 1 - Math.pow(smoother01((v - 0.56) / 0.44), 1.15);
+  const belly = 1 + 0.025 * Math.sin(Math.PI * clamp01((v - 0.20) / 0.42));
+  return Math.min(1, (lo * hi * belly) / 1.025);
 }
 
 // Height fraction where the curved flank belly sits (equal curvature above and below).
@@ -177,9 +207,10 @@ const underNormal = (x, y, z, n) => {
 const grainAlongY = (p, out) => { out[0] = arcY(p[1]) / BRUSH_TILE; out[1] = p[0] / BRUSH_TILE; };
 const grainAlongX = (p, out) => { out[0] = p[0] / BRUSH_TILE; out[1] = p[1] / BRUSH_TILE; };
 
-/** One side rail of the mid-case; s = +1 for 3 o'clock (clean), s = -1 for 9 o'clock (crown side). */
+/** One side rail of the mid-case; s = +1 for 3 o'clock (clean), s = -1 for 9 o'clock (integral crown guards). */
 function rail(s, marks) {
   const N = marks.length, h = 1e-3;
+  const withGuards = s === D.crownSide;
   const rows = marks.map((y) => {
     const x = caseFlankX(y);
     const dx = (caseFlankX(y + h) - caseFlankX(y - h)) / (2 * h);
@@ -193,16 +224,35 @@ function rail(s, marks) {
     return { x, y, nx, ny, bt, bb, tx, ty, zt: Math.max(zu, topZ(tx, ty)), bx, by, zu };
   });
 
-  const V = SECTION_POINTS, F = SECTION_F;
-  const flankRows = rows.map((r) => Array.from({ length: V }, (_, j) => {
-    if (j === V - 1) return [s * r.tx, r.ty, r.zt];
-    if (j === 0) return [s * r.bx, r.by, r.zu];
-    const v = j / (V - 1);
-    const q = v < F
-      ? r.bb * ((F - v) / F) * ((F - v) / F)
-      : r.bt * ((v - F) / (1 - F)) * ((v - F) / (1 - F));
-    return [s * (r.x - r.nx * q), r.y - r.ny * q, r.zu + (r.zt - r.zu) * v];
-  }));
+  const V = withGuards ? GUARD_SECTION_POINTS : SECTION_POINTS, F = SECTION_F;
+  let guardMinX = 0, guardMaxZ = 0;
+  const flankRows = rows.map((r) => {
+    const gy = withGuards ? guardWeightY(Math.abs(r.y)) : 0;
+    const targetReach = D.guardX1;
+    return Array.from({ length: V }, (_, j) => {
+      if (j === V - 1) return [s * r.tx, r.ty, r.zt];
+      if (j === 0) return [s * r.bx, r.by, r.zu];
+      const v = j / (V - 1);
+      const q = v < F
+        ? r.bb * ((F - v) / F) * ((F - v) / F)
+        : r.bt * ((v - F) / (1 - F)) * ((v - F) / (1 - F));
+      const baseX = r.x - r.nx * q;
+      const baseY = r.y - r.ny * q;
+      const z = r.zu + (r.zt - r.zu) * v;
+      let absX = baseX;
+      if (gy > 0) {
+        const gv = guardProfileV(v);
+        // Protrude purely along outward X so the guard nose aligns cleanly with the crown axis and never pinches in Y.
+        const extra = Math.max(0, targetReach - baseX) * gy * gv;
+        absX = baseX + extra;
+        if (extra > 0.05) {
+          guardMinX = Math.min(guardMinX, s * absX);
+          if (absX > r.x + 0.05) guardMaxZ = Math.max(guardMaxZ, z);
+        }
+      }
+      return [s * absX, baseY, z];
+    });
+  });
   const flank = gridGeo(
     N, V,
     (i, j, out) => { const p = flankRows[i][j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
@@ -249,7 +299,7 @@ function rail(s, marks) {
       (x, y, z, n3) => { n3[0] = -s; n3[1] = 0; n3[2] = 0; },
     ));
   }
-  return { flank, top, under, faces: merge(faces), rows };
+  return { flank, top, under, faces: merge(faces), rows, guardMinX, guardMaxZ };
 }
 
 /** Closures between the lugs at 12 and 6 (flat wall, top, underside) plus recessed bezel-seating collar. */
@@ -300,181 +350,6 @@ function springBars() {
     bars.push(g);
   }
   return { geo: merge(bars), y, z };
-}
-
-/**
- * Outer plan reach (positive |x| on the -X side) of a 9 o'clock integral crown guard as a function of |y|.
- * Clean outer plateau at D.guardX1 (22.10) over |y| = 4.0..5.95, then a rounded shoulder and tangential concave
- * sweep settling smoothly inside caseFlankX(y) at GUARD_BLEND_Y (matching front.png and side.jpg).
- */
-function guardReach(ay) {
-  const fx = caseFlankX(ay);
-  if (ay <= GUARD_SHOULDER_Y) {
-    const tIn = smooth01((ay - D.guardInnerY) / 0.40);
-    return D.guardX1 - 0.10 * (1 - tIn);
-  }
-  // Excess protrusion over the mid-case flank decays with a smooth concave-tangential curve (zero slope at u = 1).
-  const u = clamp01((ay - GUARD_SHOULDER_Y) / (GUARD_BLEND_Y - GUARD_SHOULDER_Y));
-  const peakProj = D.guardX1 - caseFlankX(GUARD_SHOULDER_Y);
-  // Smooth rounded shoulder (u < 0.16) transitioning into a sleek concave decay (1 - u)^2.35 down to -0.08 mm inside flank.
-  const shoulder = 1 - smooth01(u / 0.22);
-  const tail = Math.pow(1 - u, 2.35);
-  const w = tail * (1 - 0.18 * (1 - shoulder) * u);
-  const proj = peakProj * w - 0.08 * smooth01((u - 0.72) / 0.28);
-  return fx + proj;
-}
-
-/**
- * Closed (x, z) cross-section loop for a 9 o'clock crown guard at distance `ay` from y = 0.
- * Returns `NJ` points `[x_abs, z]` (x_abs > 0; placed at x = -x_abs), ordered anticlockwise in (x_abs, z):
- *   buried inner root -> bottom underside -> bottom roll-under -> sleek convex outer nose -> broad gleaming upper
- *   bevel climbing under the rotating bezel -> buried inner root.
- * As the guard tapers back toward caseFlankX(ay) (tOut -> 0), the section morphs smoothly into the mid-case flank
- * profile so reflections blend seamlessly with zero visible shelf or step.
- */
-function guardSection(ay, NJ) {
-  const fx = caseFlankX(ay);
-  const xRoot = fx - GUARD_OVERLAP;
-  const xOut = Math.max(xRoot + 0.6, guardReach(ay));
-  const proj = Math.max(0, xOut - fx);
-  const tOut = clamp01(proj / (D.guardX1 - caseFlankX(5.0)));
-
-  // Morph smoothly from the sculpted sleek guard nose (tOut = 1) into the mid-case flank profile (tOut = 0).
-  const zTopRoot = GUARD_TOP_ROOT;
-  const zTopNose = GUARD_TOP_NOSE + (6.08 - GUARD_TOP_NOSE) * Math.pow(1 - tOut, 0.85);
-  const zBotRoot = 0.05;
-  const zBotOuter = 0.06 + 0.16 * tOut;
-  const zBotNose = GUARD_BOT_NOSE - (GUARD_BOT_NOSE - 0.35) * Math.pow(1 - tOut, 0.85);
-  const zMid = D.crownZ + (D.caseTop * SECTION_F - D.crownZ) * (1 - tOut);
-
-  const pts = [];
-  const pushArc = (x0, z0, x1, z1, cx, cz, n, skipFirst = false) => {
-    for (let k = skipFirst ? 1 : 0; k <= n; k++) {
-      const t = k / n, mt = 1 - t;
-      pts.push([
-        mt * mt * x0 + 2 * mt * t * cx + t * t * x1,
-        mt * mt * z0 + 2 * mt * t * cz + t * t * z1,
-      ]);
-    }
-  };
-  // At tOut = 1: broad sweeping upper bevel from xOut (22.10) inward to xTopCrest (~19.1).
-  // At tOut = 0: matches the mid-case flank's tight ROLL_TOP (0.22) and ROLL_BOT (1.15).
-  const xShoulderBot = xOut - (1.05 * (1 - tOut) + 1.05 * tOut);
-  const xShoulderTop = xOut - (0.24 * (1 - tOut) + 0.58 * tOut);
-  const xTopCrest = Math.min(xShoulderTop - 0.08, fx - 0.24);
-
-  // 1. Buried bottom to underside outer shoulder (matches back.jpg's flat guard underside)
-  pushArc(xRoot, zBotRoot, xShoulderBot, zBotOuter, 0.5 * (xRoot + xShoulderBot), zBotRoot, 5, false);
-  // 2. Smooth lower bevel / roll-under climbing onto the lower nose ridge
-  pushArc(xShoulderBot, zBotOuter, xOut - 0.03, zBotNose + 0.22, xOut - 0.18 * tOut - 0.06, zBotOuter + 0.16, 7, true);
-  // 3. Sleek convex vertical outer nose face centered on crownZ (catches crisp 3-tone side reflections)
-  pushArc(xOut - 0.03, zBotNose + 0.22, xOut - 0.04, zTopNose - 0.22, xOut + 0.12 * tOut + 0.04 * (1 - tOut), zMid, 8, true);
-  // 4. Crisp rounded upper nose ridge turning onto the broad gleaming upper bevel (front-guards.png, crown.jpg)
-  pushArc(xOut - 0.04, zTopNose - 0.22, xShoulderTop, zTopNose + 0.34 * tOut + 0.04, xOut - 0.04, zTopNose + 0.16 * tOut + 0.03, 7, true);
-  // 5. Broad mirror-polished upper bevel sweeping gracefully up to just under the rotating bezel skirt
-  pushArc(
-    xShoulderTop, zTopNose + 0.34 * tOut + 0.04,
-    xTopCrest, zTopRoot - 0.04,
-    0.5 * (xShoulderTop + xTopCrest), 0.5 * (zTopNose + 0.34 * tOut + zTopRoot) + 0.08 * tOut,
-    7, true,
-  );
-  // 6. Tucked flat top into mid-case root (safely below D.caseTop = 6.30 and D.bezelZ0 = 6.35)
-  pushArc(xTopCrest, zTopRoot - 0.04, xRoot, zTopRoot - 0.14, 0.5 * (xTopCrest + xRoot), zTopRoot - 0.06, 3, true);
-  // 7. Buried inner closing wall inside the mid-case
-  pushArc(xRoot, zTopRoot - 0.14, xRoot, zBotRoot, xRoot - 0.15, zMid, 4, true);
-  pts.pop();
-
-  // Resample uniformly by arc length to exact NJ points so adjacent y-rows align cleanly.
-  const cum = [0];
-  for (let i = 1; i <= pts.length; i++) {
-    const a = pts[i - 1], b = pts[i % pts.length];
-    cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
-  }
-  const total = cum[pts.length];
-  const out = [];
-  let seg = 0;
-  for (let j = 0; j < NJ; j++) {
-    const target = (total * j) / NJ;
-    while (seg < pts.length - 1 && cum[seg + 1] < target) seg++;
-    const segLen = cum[seg + 1] - cum[seg] || 1;
-    const f = (target - cum[seg]) / segLen;
-    const a = pts[seg], b = pts[(seg + 1) % pts.length];
-    out.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]);
-  }
-  return out;
-}
-
-/**
- * One integral crown guard on the 9 o'clock (-X) flank; sy = +1 (upper, toward 12) or -1 (lower, toward 6).
- * Built as a single closed, smooth, curved-normal gridGeo shell (no flat caps) overlapping deeply into the mid-case.
- */
-function buildCrownGuard(sy) {
-  const NJ = 40;
-  const rows = [];
-
-  const baseSec = guardSection(D.guardInnerY, NJ);
-  const cx0 = baseSec.reduce((s, p) => s + p[0], 0) / NJ;
-  const cz0 = baseSec.reduce((s, p) => s + p[1], 0) / NJ;
-
-  // 1. Crisp, subtly bowed inner crown-facing wall at |y| = D.guardInnerY (curved normals, machined Rolex crispness).
-  const nCap = 5;
-  for (let k = 0; k < nCap; k++) {
-    const r = (k + 0.04) / nCap;
-    const shrink = 0.02 + 0.90 * Math.sin((Math.PI / 2) * r);
-    const bulge = 0.025 * (1 - r * r);
-    const y = sy * (D.guardInnerY - bulge);
-    rows.push(baseSec.map(([xa, z]) => [-(cx0 + (xa - cx0) * shrink), y, cz0 + (z - cz0) * shrink]));
-  }
-
-  // 2. Crisp 0.18 mm rounded bevel turning from the inner crown-facing wall onto the guard body.
-  const nFillet = 6;
-  for (let k = 1; k <= nFillet; k++) {
-    const a = (Math.PI / 2) * (k / nFillet);
-    const ay = D.guardInnerY + GUARD_INNER_FILLET * (1 - Math.cos(a));
-    const sec = guardSection(ay, NJ);
-    const cx = sec.reduce((s, p) => s + p[0], 0) / NJ;
-    const cz = sec.reduce((s, p) => s + p[1], 0) / NJ;
-    const scale = 0.92 + 0.08 * Math.sin(a);
-    rows.push(sec.map(([xa, z]) => [-(cx + (xa - cx) * scale), sy * ay, cz + (z - cz) * scale]));
-  }
-
-  // 3. Main body sweeping from the inner bevel across the nose plateau and concave shoulder smoothly into the flank.
-  const yStart = D.guardInnerY + GUARD_INNER_FILLET;
-  const nBody = 40;
-  for (let k = 1; k <= nBody; k++) {
-    const t = k / nBody;
-    const ay = yStart + (GUARD_BLEND_Y - yStart) * t;
-    const sec = guardSection(ay, NJ);
-    rows.push(sec.map(([xa, z]) => [-xa, sy * ay, z]));
-  }
-
-  // 4. Close the outer buried end inside the mid-case flank so the mesh is watertight.
-  const endSec = guardSection(GUARD_BLEND_Y, NJ);
-  const cx1 = endSec.reduce((s, p) => s + p[0], 0) / NJ;
-  const cz1 = endSec.reduce((s, p) => s + p[1], 0) / NJ;
-  for (const s of [0.6, 0.04]) {
-    rows.push(endSec.map(([xa, z]) => [-(cx1 + (xa - cx1) * s), sy * (GUARD_BLEND_Y + 0.08), cz1 + (z - cz1) * s]));
-  }
-
-  const build = (flip) => gridGeo(
-    rows.length, NJ,
-    (i, j, out) => { const p = rows[i][j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
-    (i, j, out) => { out[0] = i / (rows.length - 1); out[1] = j / NJ; },
-    { closedJ: true, flip },
-  );
-
-  // Auto-orient outward by checking (P - centroid) . N so both +Y and -Y guards are guaranteed outward-facing.
-  let g = build(false);
-  const P = g.attributes.position, N = g.attributes.normal;
-  let mx = 0, my = 0, mz = 0;
-  for (let k = 0; k < P.count; k++) { mx += P.getX(k); my += P.getY(k); mz += P.getZ(k); }
-  mx /= P.count; my /= P.count; mz /= P.count;
-  let dot = 0;
-  for (let k = 0; k < P.count; k++) {
-    dot += (P.getX(k) - mx) * N.getX(k) + (P.getY(k) - my) * N.getY(k) + (P.getZ(k) - mz) * N.getZ(k);
-  }
-  if (dot < 0) { g.dispose(); g = build(true); }
-  return g;
 }
 
 /** Trapezoid tooth of the 24-flute Triplock crown: 1 on valley floor, 0 on land, smooth slope between. */
@@ -570,16 +445,13 @@ export function buildCase({ M, finish, renderer, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'case';
 
-  const marks = flankMarks();
-  const right = rail(1, marks);
-  const left = rail(-1, marks);
+  const right = rail(1, flankMarks(false));
+  const left = rail(-1, flankMarks(true));
   const mid = between();
   const bars = springBars();
-  const guards = merge([buildCrownGuard(1), buildCrownGuard(-1)]);
 
   group.add(
-    part(merge([right.flank, left.flank]), M.polished, 'case flanks'),
-    part(guards, M.polished, 'crown guards'),
+    part(merge([right.flank, left.flank]), M.polished, 'case flanks and integral crown guards'),
     part(merge([right.top, left.top, mid.top]), M.brushed, 'case and lug tops'),
     part(merge([right.under, left.under, mid.floor]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.satin, 'lug inner faces'),
@@ -596,10 +468,6 @@ export function buildCase({ M, finish, renderer, frozen, report }) {
   const near = (y) => rows.reduce((b, r) => (Math.abs(r.y - y) < Math.abs(b.y - y) ? r : b));
   const lug = rows.filter(r => Math.abs(r.y) > WALL_Y);
   const yStart = D.lugTipY - END_ROLL;
-
-  // Measure built crown guards bounding box to verify placement, bezel clearance and flank overlap.
-  guards.computeBoundingBox();
-  const gBox = guards.boundingBox;
 
   const figures = {
     across9to3: r3(2 * Math.max(...rows.map(r => r.x))),
@@ -622,10 +490,9 @@ export function buildCase({ M, finish, renderer, frozen, report }) {
     springBar: { y: r3(bars.y), z: r3(bars.z), r: BAR_R },
     crownGuards: {
       side: D.crownSide,
-      minX: r3(gBox.min.x),
-      maxX: r3(gBox.max.x),
-      maxZ: r3(gBox.max.z),
-      minZ: r3(gBox.min.z),
+      integralSingleSurface: true,
+      minX: r3(left.guardMinX),
+      maxZ: r3(left.guardMaxZ),
       innerY: D.guardInnerY,
       outerBlendY: GUARD_BLEND_Y,
     },
@@ -656,9 +523,8 @@ export function buildCase({ M, finish, renderer, frozen, report }) {
     warn(WALL_Y > UNDER_IN_R + 0.2 && Math.hypot(IN_X, WALL_Y) <= D.bezelBaseR, 'wall between lugs is out of bounds');
     warn(figures.lugThicknessWhereTheTopRolls >= 1.5, `lug is only ${figures.lugThicknessWhereTheTopRolls} thick at end roll`);
     warn(D.crownSide === -1 && figures.crown.x1 < -D.guardX1 - 1.0, '9 o\'clock crown does not project past guards on -X');
-    warn(gBox.max.z < D.bezelZ0 - 0.15, `crown guards reach z = ${figures.crownGuards.maxZ}, too close to bezelZ0 (${D.bezelZ0})`);
-    warn(gBox.min.x <= -D.guardX1 + 0.15 && gBox.min.x >= -D.guardX1 - 0.25, `crown guard outer reach is ${figures.crownGuards.minX}, expected ~-${D.guardX1}`);
-    warn(gBox.max.x > -caseFlankX(D.guardOuterY) + 0.3, 'crown guards do not overlap into -X flank by at least 0.3 mm');
+    warn(left.guardMaxZ < D.bezelZ0 - 0.04, `crown guards reach z = ${figures.crownGuards.maxZ}, too close to bezelZ0 (${D.bezelZ0})`);
+    warn(left.guardMinX <= -D.guardX1 + 0.15 && left.guardMinX >= -D.guardX1 - 0.15, `crown guard outer reach is ${figures.crownGuards.minX}, expected ~-${D.guardX1}`);
     warn(bars.z - BAR_R > lugUnder(bars.y) + 0.3 && bars.z + BAR_R < lugTop(bars.y) - 0.3, 'spring bar is not inside lug');
     warn(figures.triangles <= 90000, `case triangle count ${figures.triangles} exceeds 90,000 budget`);
   }
