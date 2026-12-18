@@ -18,18 +18,21 @@ const THICK = 0.25;        // hour and minute hands, ridge to underside (dims.js
 const RIDGE = 0.2;         // of which the two facets fall this much from the ridge to the edges, at the root
 const NEEDLE = 0.14;       // the seconds hand (dims.js)
 
+// ASK: dims.js has one handTail, 2.3, for both hands. On the picture the hour hand's tail ends 2.2 from the pivot
+// (1.03 wide at 1.2, 0.59 at 1.6, 0.2 at 2.0) and the minute hand's 2.58 (0.67 wide at 1.2, narrowing by 0.5 a mm).
+// Wanted in dims.js: hourTail 2.2 and minuteTail 2.58 in place of handTail.
 // The blades, measured across both facets every 0.4 mm along each hand. Both taper in straight lines, the hour hand
 // by 0.152 a mm and the minute hand by 0.083, to a narrow end that closes in a short point.
 const HOUR = {
   from: 0.85, half0: 0.76,     // the blade leaves the boss here, 1.52 wide (D.hourW 1.5 at 1.0)
   neck: 0.15, halfN: 0.1,      // 0.2 wide this far short of the tip, where the point begins
-  tailFrom: 0.9, tailHalf: 0.58,
+  tail: 2.2, tailFrom: 0.95, tailHalf: 0.6,
   bossR: 1.15, pipeR: 0.55,
 };
 const MINUTE = {
   from: 0.65, half0: 0.645,    // 1.29 wide (D.minuteW 1.3)
   neck: 0.22, halfN: 0.12,
-  tailFrom: 0.7, tailHalf: 0.42,
+  tail: 2.58, tailFrom: 0.7, tailHalf: 0.47,
   bossR: 0.93, pipeR: 0.4,
 };
 
@@ -125,7 +128,7 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
   // --- the hour hand: its boss is the widest of the stack, and its pipe goes down through the dial
   const hourUnder = D.hourZ - THICK;
   const hour = one([
-    dauphine(HOUR, D.hourLen, D.handTail, D.hourZ),
+    dauphine(HOUR, D.hourLen, HOUR.tail, D.hourZ),
     boss(HOUR.bossR, hourUnder, D.hourZ),
     pipe(HOUR.pipeR, D.dialZ - 0.3, hourUnder + 0.05),
   ], 'hour hand');
@@ -133,7 +136,7 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
   // --- the minute hand
   const minuteUnder = D.minuteZ - THICK;
   const minute = one([
-    dauphine(MINUTE, D.minuteLen, D.handTail, D.minuteZ),
+    dauphine(MINUTE, D.minuteLen, MINUTE.tail, D.minuteZ),
     boss(MINUTE.bossR, minuteUnder, D.minuteZ),
     pipe(MINUTE.pipeR, D.hourZ - 0.2, minuteUnder + 0.05),
   ], 'minute hand');
@@ -195,7 +198,7 @@ export async function buildHands({ M, F, renderer, frozen, report }) {
 
   report.hands = {
     shown, triangles, drawCalls: 4, beat: BEAT,
-    lengths: { hour: D.hourLen, minute: D.minuteLen, seconds: D.secondsLen, tail: D.handTail, secondsTail: SECONDS_TAIL },
+    lengths: { hour: D.hourLen, minute: D.minuteLen, seconds: D.secondsLen, hourTail: HOUR.tail, minuteTail: MINUTE.tail, secondsTail: SECONDS_TAIL },
     widths: { hour: 2 * HOUR.half0, minute: 2 * MINUTE.half0, seconds: D.secondsW },
     air,
   };
