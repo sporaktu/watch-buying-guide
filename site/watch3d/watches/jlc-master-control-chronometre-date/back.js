@@ -7,6 +7,7 @@
 // is in four runs between the screws; a fine groove; a flat polished ring, the lowest face of the watch; a polished
 // bevel; the glass. The four runs are not alike. At 12 and at 6 the band is frosted and the lettering stands on it
 // polished: the wordmark with its swash at 12, "MASTER CONTROL CHRONOMETRE" at 6. At 3 and at 9 the band is polished
+// (here a satin, and the letters' tops at 12 and 6 a bright satin over a darkened frost: lettering() says why)
 // and everything on it is engraved and frosted: a fine frame line round each run, the case reference and the serial
 // number on one side, and on the crown's side "SWISS MADE", "5 bar" and the small fish, either side of a frosted
 // disc that carries "HPG" standing polished.
@@ -31,11 +32,12 @@ const PLATE_R = D.backR;
 const H_RIM = -D.backRimZ;     // the flat rim
 const H_FLAT = -D.backZ;       // the flat ring, the lowest face of the watch
 const CONE_SLOPE = (D.backBandZ1 - D.backBandZ0) / (D.backBandR1 - D.backBandR0);   // the band's fall per mm outwards
-// ASK: dims.js has the band's inner edge at D.backBandR0 = 15.7 and the groove at 15.4. On the picture the frosted
-// ground starts at r 15.30 and the groove's dark line is at 15.25 (profiles at 35, 145, 215 and 325 degrees agree).
-// The cone keeps the shared slope and simply runs on in to here, where it reaches the flat ring's height.
+// D.backBandR0 (15.7) is the figure that sets the cone's slope with D.backBandR1. On the picture the frosted ground
+// runs on in to r 15.30 and the groove's dark line is at 15.25 (profiles at 35, 145, 215 and 325 degrees agree), so the
+// cone keeps the shared slope and simply runs on in to here, where it reaches the flat ring's height.
 const BAND_R0 = 15.3;
 const GROOVE_R = 15.25, GROOVE_DEPTH = 0.045;   // depth is an estimate
+const CREST_R = 14.7, CREST_FALL = 0.058;      // the highest circle of the ring round the glass, and its fall from there to the groove (estimates)
 const BAND_R1 = D.backBandR1 + 0.05;            // the frame line's outer edge, on the small step up to the rim (17.55)
 const EDGE_W = 0.08, EDGE_DROP = 0.08;          // the rounded edge of the back (estimate)
 const OVERLAP = 0.25;                           // the edge wall runs this far up into the mid-case
@@ -94,7 +96,8 @@ const GLYPHS = {
 };
 
 const RELIEF = 0.07;                            // how far the frosted ground lies below the polished letters (estimate)
-const CUT_SHADE = 0.6;
+const GROUND_TINT = '#8c8d90', CUT_TINT = '#55565a';   // what the frosted ground and the engraved cuts multiply the steel's colour by
+const TOP_ROUGH = 0.2, PANEL_ROUGH = 0.3, RING_ROUGH = 0.2;       // the satin of the letters' tops, of the side runs' faces and of the ring round the glass (see lettering())
 const GROUND = 90, CUT = 255;                   // heights in the map, of 255: the ground, and the engraving of the side runs, which is too
                                                 // shallow to show an edge in the picture and is left all but flat
 const TEX_HALF = 18.8, COLOUR_SIZE = 4096, DATA_SIZE = 2048;   // the two canvases cover this half-width in mm
@@ -111,7 +114,7 @@ const WALL_TOP_H = -D.movementZ - 0.25;
 // millimetres about the middle of the back, x to the right and y up. Loops are separated by ';'. Each is a list of
 // x,y steps in units of 0.004 mm, the first pair being where it starts. Holes are loops too: fill with the even-odd
 // rule. There is no serif face in the site's fonts, and the wordmark is a drawing, so the picture is the source.
-// ASK: the dial prints the same wordmark; if it is wanted in one place, move WORDMARK to a shared file like emblem.js.
+// The dial has its own tracing of the wordmark; the two are kept apart on purpose.
 const TRACE_UNIT = 0.004;
 // "JAEGER-LECOULTRE" with its swash, at 12: tops outwards.
 const WORDMARK = '282,4303,-38,-7,-30,-12,-25,-17,-24,-26,-15,-27,-11,-30,-5,-26,2,-43,14,-37,15,-26,22,-22,31,-20,39,-12,16,-2,27,0,24,3,40,13,6,-3,10,-13,11,0,8,10,17,42,1,4,-6,8,-9,0,-6,-3,-28,-21,-18,-11,-23,-7,-30,-3,-20,3,-30,12,-23,21,-6,15,-10,45,4,55,6,35,8,24,14,24,9,10,30,17,26,5,16,0,31,-8,14,-6,13,-9,34,-34,11,-2,6,3,2,4,0,13,-7,37,-7,10,-13,0,-5,-4,-5,-9,-8,-2,-31,17,-25,8,-22,4;-56,4232,-19,-2,-7,-3,-2,-5,2,-7,13,-9,4,-15,-4,-58,0,-89,-6,-10,-12,-7,0,-7,10,-6,63,-1,90,0,15,4,13,27,0,7,-7,5,-9,-2,-12,-15,-12,-7,-81,-1,-6,4,-5,10,0,9,2,9,0,59,5,11,9,2,37,1,14,-6,12,-13,7,-2,7,4,2,5,-13,34,-10,13,-11,-2,-7,-11,-7,-5,-39,1,-3,5,-2,30,2,12,5,7,8,4,10,0,65,-2,14,-7,13,-14,9,-1,8,7,-8,26,-11,9;-245,4224,-58,-3,-6,-4,-3,-5,3,-7,15,-9,3,-8,0,-43,6,-110,-5,-10,-12,-6,-1,-4,0,-5,12,-5,26,0,34,1,10,3,39,-1,44,6,6,7,8,24,-1,7,-5,3,-10,-2,-9,-17,-12,-6,-70,-4,-11,6,-1,47,-3,12,0,73,-3,29,6,9,12,7,0,8,-2,6;570,4200,-44,-9,-28,-15,-15,-14,-21,-37,-6,-21,1,-11,-4,-13,0,-17,7,-25,18,-32,14,-14,17,-11,26,-10,22,-5,40,5,29,13,17,12,16,20,14,27,8,40,0,19,-5,24,-9,22,-12,15,-13,14,-30,15,-19,6;-567,4193,-51,-6,-41,-8,-25,-1,-33,-6,-3,-3,-1,-7,4,-5,16,-5,5,-6,5,-52,4,-9,-1,-14,4,-16,-1,-11,5,-12,4,-44,-7,-9,-12,-7,-1,-3,4,-8,5,-2,43,5,26,4,10,5,1,7,-4,5,-14,4,-7,7,-9,58,1,6,6,5,21,5,26,0,16,-7,46,-60,8,-8,11,-6,12,-3,32,3,12,3,7,4,1,7,-6,6,-26,1,-12,6,-19,25,-27,27,-5,7,2,6,17,13,16,20,6,23,0,8,-6,18,-16,18,-7,4,-21,8;566,4177,17,0,18,-5,6,-4,11,-13,8,-15,7,-22,-1,-25,-2,-23,-4,-16,-21,-42,-19,-16,-11,-6,-20,-1,-18,3,-17,14,-10,16,-7,26,-1,22,2,21,5,23,14,27,22,26;722,4168,-6,-4,-1,-5,4,-6,13,-9,2,-9,-27,-120,2,-22,5,-13,20,-26,11,-8,25,-11,31,-5,16,0,12,2,18,7,24,20,9,17,29,125,6,7,17,7,4,5,0,5,-13,5,-26,5,-16,3,-5,-2,-3,-9,14,-14,2,-6,-27,-118,-8,-17,-17,-18,-18,-8,-15,-1,-28,11,-11,10,-11,26,-2,19,26,114,6,9,20,5,4,5,0,5,-12,6;-593,4166,25,-4,18,-18,2,-15,-5,-16,-9,-11,-19,-9,-41,-7,-13,-1,-6,2,-4,6,-2,11,-5,38,2,12,9,5;-774,4161,-14,-4,-77,-14,-24,-7,-9,0,-34,-8,-9,-4,1,-7,3,-4,18,-10,6,-25,1,-24,14,-49,0,-12,9,-48,-2,-6,-13,-11,2,-6,5,-4,7,-1,127,25,29,8,8,6,7,30,-5,5,-4,2,-10,-5,-8,-17,-5,-4,-10,-6,-20,-4,-58,-10,-7,6,-4,13,-3,30,-11,41,3,8,6,4,47,8,28,-15,5,3,2,8,-22,33,-9,8,-11,-3,-6,-14,-7,-5,-29,-7,-8,3,-6,9,-7,37,5,7,6,3,76,14,15,-5,13,-10,10,0,5,5,-1,8,-12,20,-5,4;-344,4124,-85,-7,-12,-4,-5,-7,4,-19,8,-4,98,9,6,6,0,20,-5,6;-1000,4118,-10,-5,-7,-9,-48,-2,-23,-8,-20,-10,-28,-27,-7,-12,-11,-32,-1,-25,5,-24,8,-23,12,-21,29,-29,14,-9,20,-7,29,-4,21,4,20,7,33,22,15,18,9,17,2,14,-6,17,5,8,13,12,-2,10,-7,2,-12,-2,-28,-9,-33,-6,-9,-5,-2,-7,4,-5,17,-6,7,-6,4,-13,0,-15,-8,-19,-14,-12,-19,-6,-10,1,-18,6,-12,12,-13,25,-16,44,-3,28,-3,11,3,32,7,14,22,20,27,5,20,-2,19,-7,28,-23,4,0,9,4,0,6,-12,22,-15,23;977,4118,-8,-7,0,-6,7,-9,5,-12,-18,-54,-1,-11,-24,-82,-7,-10,-14,-5,-2,-10,8,-5,25,-5,41,-13,12,-1,65,-18,9,1,21,27,1,5,-6,4,-8,2,-17,-14,-8,-3,-71,17,-7,5,-2,10,2,8,42,142,6,6,17,6,3,8,-4,6;1142,4073,-7,-4,-12,-16,-2,-9,4,-5,4,-2,5,1,17,12,12,3,35,-12,7,-6,2,-8,-7,-17,-40,-126,-8,-12,-6,-3,-11,-2,-5,-9,9,-8,65,-18,7,5,0,5,-13,13,-1,4,55,160,9,4,44,-15,7,-9,2,-14,10,-6,7,2,4,6,-1,25,-6,7,-14,6,-102,29,-35,13;-1221,4054,-153,-47,-7,-8,3,-9,16,-3,8,-13,4,-22,18,-57,7,-14,14,-49,-1,-11,-9,-9,1,-7,5,-4,85,24,74,25,9,8,1,32,-2,3,-8,0,-8,-4,-6,-19,-7,-8,-79,-25,-8,2,-5,7,-26,78,1,6,10,8,36,10,9,0,23,-10,7,1,3,7,-25,33,-9,7,-7,0,-4,-3,-9,-21,-24,-8,-16,-2,-8,16,-9,30,10,11,74,22,12,-1,17,-11,11,2,3,4,0,4,-5,10,-13,13;1368,4006,-7,-5,-1,-5,13,-12,2,-12,-28,-63,-9,-30,-12,-22,-10,-31,-6,-5,-17,0,-4,-2,-4,-4,1,-7,64,-26,10,-2,6,1,5,5,0,5,-14,11,-3,8,16,39,11,22,8,3,15,-3,28,-13,13,-14,7,-74,8,-19,6,-7,12,-8,37,-14,6,2,5,5,-1,6,-21,13,-8,10,-4,14,0,14,-13,49,6,7,11,1,25,8,10,6,13,13,9,22,0,15,-9,21,-10,14,-20,12,-83,30,-47,19;-1668,3993,-89,-39,-9,-6,-2,-6,2,-7,8,-6,17,4,11,-6,66,-161,4,-14,-1,-30,-3,-16,-11,-25,-11,-11,-10,-4,-59,31,-55,14,-23,0,-17,-3,-12,-5,-15,-17,-8,-19,0,-6,13,-24,17,-12,25,-9,24,-5,32,0,34,7,41,17,10,1,97,-53,45,-11,35,0,32,7,207,77,147,48,176,48,146,33,218,39,78,8,10,3,43,6,17,0,22,4,87,8,22,0,11,3,41,1,26,3,49,0,8,3,84,2,212,-1,74,-4,74,-4,8,-3,39,0,50,-7,27,0,12,-3,56,-5,56,-10,74,-8,77,-13,9,-3,52,-8,62,-14,15,-1,229,-56,16,-7,23,-5,118,-35,135,-47,97,-37,28,-6,30,-1,44,9,135,58,10,-1,29,-14,27,-10,47,-5,26,1,18,5,24,11,14,13,4,15,-2,10,-11,20,-7,5,-17,7,-18,1,-46,-6,-39,-9,-58,-19,-25,8,-21,10,-2,5,1,5,31,59,5,15,4,7,9,8,8,0,36,-17,7,-6,10,-23,8,-3,5,3,7,49,-3,8,-11,4,-11,-7,-7,-2,-30,12,-7,5,0,12,10,21,6,5,6,2,9,-2,69,-31,8,-9,5,-20,7,-6,5,2,6,9,2,25,-3,5,-23,12,-42,16,-93,41,-5,-1,-5,-7,2,-8,7,-10,0,-6,-68,-142,-6,-7,-14,-1,-7,-6,1,-5,9,-7,55,-23,7,-9,-1,-5,-11,-8,-39,-14,-33,-8,-23,-1,-28,2,-24,7,-202,75,-159,49,-88,25,-128,32,-227,45,-144,23,-111,13,-70,5,-22,3,-166,11,-245,2,-103,-6,-41,0,-181,-14,-53,-9,-27,-1,-103,-14,-164,-29,-143,-30,-175,-45,-205,-65,-80,-28,-139,-54,-43,-11,-36,1,-31,8,-39,17,-5,7,0,8,32,33,13,23,11,33,0,30,-3,18,-11,31,-17,36,-37,90,4,11,16,14,-6,13;1421,3962,6,0,49,-17,15,-10,8,-15,4,-13,-7,-17,-8,-9,-16,-9,-15,-1,-56,19,-7,5,0,11,17,45,5,8;-1497,3962,-53,-19,-3,-7,-4,-50,1,-42,-4,-22,-2,-84,-4,-10,-15,-14,1,-6,6,-4,6,0,28,11,33,15,1,5,-5,7,-19,2,-7,11,3,16,17,10,63,25,12,1,5,-2,12,-13,1,-10,-9,-11,5,-7,5,-3,69,25,9,5,4,6,-1,5,-5,6,-17,-1,-7,6,-117,145,-4,4;-1524,3905,6,0,14,-14,29,-37,9,-12,2,-9,-5,-8,-42,-17,-15,-3,-6,3,-2,4,0,11,4,33,-1,36;1744,3685,13,0,22,-4,8,-12,0,-10,-7,-7,-17,-4,-29,1,-29,8,-6,9,3,6,22,9;-1811,3678,13,0,35,-8,36,-14,6,-9,-4,-6,-6,-3,-28,-5,-40,1,-10,3,-12,7,-6,9,1,13';
@@ -155,8 +158,13 @@ function height(x, y) {
   const r = Math.hypot(x, y);
   const cone = Math.min(H_FLAT, Math.max(H_RIM, coneAt(r)));
   // From the middle out: the bevel up from the glass, the flat ring, the cone, the small step down to the rim.
-  let h = r < D.backFlatR0 ? GLASS_H + 0.02 + (H_FLAT - GLASS_H - 0.02) * (r - D.backBevelR0) / (D.backFlatR0 - D.backBevelR0)
-    : r < BAND_R0 ? H_FLAT
+  // The ring round the glass is polished and rounded, not a flat and a straight bevel: it crests at CREST_R, rolls in
+  // and down to the glass with a slope that grows to about 15 degrees, and falls away towards the groove with one
+  // that reaches about 12. A flat mirror shows one patch of the room, and from most sides of this studio that patch
+  // is the dark between the lamps; normals that turn through 27 degrees sweep 54 degrees of it, so that somewhere on
+  // the circle the ring finds a wall or a lamp.
+  let h = r < CREST_R ? H_FLAT - (H_FLAT - GLASS_H - 0.02) * ((CREST_R - r) / (CREST_R - D.backBevelR0)) ** 2.5
+    : r < BAND_R0 ? H_FLAT - CREST_FALL * ((r - CREST_R) / (GROOVE_R - CREST_R)) ** 2
       : H_RIM + (cone - H_RIM) * (1 - step(BAND_R1, BAND_R1 + 0.05, r));
   h -= GROOVE_DEPTH * Math.exp(-(((r - GROOVE_R) / 0.022) ** 2));
   // The HPG disc is one flat face, tilted so that it is level with the flat ring at its inner edge and with the rim
@@ -185,7 +193,9 @@ function normalAt(x, y, out) {
 }
 
 function rowRadii() {
-  const rows = [D.backBevelR0, 13.6, 14.2, D.backFlatR0 - 0.02, D.backFlatR0 + 0.02, 15.0, 15.17, 15.21, 15.235, 15.25, 15.265, 15.29, 15.33];
+  const rows = [];
+  for (let r = D.backBevelR0; r < 15.1; r += 0.08) rows.push(r);   // close enough to carry the ring's roll
+  rows.push(15.17, 15.21, 15.235, 15.25, 15.265, 15.29, 15.33);
   for (let r = 15.45; r < 16.25; r += 0.12) rows.push(r);
   for (let r = 16.3; r < BAND_R1 - 0.04; r += 0.06) rows.push(r);   // fine where the screws' lands cut the cone
   rows.push(BAND_R1 - 0.01, BAND_R1 + 0.02, BAND_R1 + 0.06);
@@ -337,56 +347,59 @@ function stroked(x, line) {
 }
 
 /**
- * One canvas of the whole back, in three inks: `bright` for polished steel, `matt` for the frosted ground of the
- * runs at 12 and 6 and of the HPG disc, and `cut` for the frosted frame lines and characters engraved in the two
- * side runs, which are much shallower than the ground is.
+ * One canvas of the whole back. `ink` gives the style of each finish: `bright` mirror-polished steel (the rim, the
+ * flat ring, the lands), `top` the tops of the letters standing on the runs at 12 and 6 and on the HPG disc,
+ * `ground` the frosted ground of those runs and of the disc, `panel` the face of the two side runs inside their
+ * frames, and `cut` the frame lines and characters engraved in them.
  */
-function paint(size, bright, matt, cut, blur, groups) {
+function paint(size, ink, blur, groups) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
   const x = c.getContext('2d', { willReadFrequently: true });   // drawn on the CPU: a GPU canvas came back blank here before
-  x.fillStyle = bright;
+  x.fillStyle = ink.bright;
   x.fillRect(0, 0, size, size);
   const k = size / (2 * TEX_HALF);
   x.setTransform(k, 0, 0, -k, size / 2, size / 2);
   x.filter = `blur(${blur}px)`;
   x.lineCap = 'round';
-  const ink = style => { x.fillStyle = style; x.strokeStyle = style; };
+  const use = style => { x.fillStyle = style; x.strokeStyle = style; };
+  // The ring round the glass, in from the groove.
+  use(ink.ring); disc(x, [0, 0], GROOVE_R - 0.03);
 
   // The frosted runs at 12 and 6, their corners hollowed by the screws' lands.
-  ink(matt);
+  use(ink.ground);
   for (const mid of [0, 180]) { sector(x, mid - 45 + RUN_GAP, mid + 45 - RUN_GAP, BAND_R0, BAND_R1); x.fill(); }
-  // The polished runs at the sides, each inside an engraved frame line. The crown's side is two, either side of the disc.
+  // The runs at the sides, each inside an engraved frame line. The crown's side is two, either side of the disc.
   const framed = (a0, a1, medal) => {
     const da = FRAME_W / 16.5 / DEG;
     x.save();
     sector(x, a0, a1, FRAME_R0, FRAME_R1); x.clip();
-    ink(cut); x.fillRect(-TEX_HALF, -TEX_HALF, 2 * TEX_HALF, 2 * TEX_HALF);
-    ink(bright); sector(x, a0 + da, a1 - da, FRAME_R0 + FRAME_W, FRAME_R1 - FRAME_W); x.fill();
-    ink(cut);
+    use(ink.cut); x.fillRect(-TEX_HALF, -TEX_HALF, 2 * TEX_HALF, 2 * TEX_HALF);
+    use(ink.panel); sector(x, a0 + da, a1 - da, FRAME_R0 + FRAME_W, FRAME_R1 - FRAME_W); x.fill();
+    use(ink.cut);
     for (const s of SCREWS) disc(x, s, NOTCH_R + FRAME_W);
     if (medal) disc(x, MEDAL, MEDAL_CLEAR + FRAME_W);
-    ink(bright);
+    use(ink.bright);
     if (medal) disc(x, MEDAL, MEDAL_CLEAR);
     x.restore();
   };
   framed(45 + RUN_GAP, 135 - RUN_GAP, false);
   framed(225 + RUN_GAP, 270, true);
   framed(270, 315 - RUN_GAP, true);
-  ink(bright);
+  use(ink.bright);
   for (const s of SCREWS) disc(x, s, NOTCH_R);
   // The disc and its three letters.
-  ink(matt); disc(x, MEDAL, MEDAL_R);
-  ink(bright);
+  use(ink.ground); disc(x, MEDAL, MEDAL_R);
+  use(ink.top);
   x.lineJoin = 'miter'; x.miterLimit = 6; x.lineWidth = HPG_W;
   for (const line of HPG) {
     x.beginPath();
     line.forEach((p, i) => (i ? x.lineTo(MEDAL[0] + p[0], MEDAL[1] + p[1]) : x.moveTo(MEDAL[0] + p[0], MEDAL[1] + p[1])));
     x.stroke();
   }
-  // Standing letters on the frosted runs, engraved ones on the polished runs.
+  // Standing letters on the frosted runs, engraved ones on the side runs.
   traced(x, groups.wordmark); traced(x, groups.model);
-  ink(cut);
+  use(ink.cut);
   traced(x, groups.reference); traced(x, groups.swiss); traced(x, groups.fish);
   x.lineJoin = 'round';
   stroked(x, SERIAL); stroked(x, BAR);
@@ -394,15 +407,31 @@ function paint(size, bright, matt, cut, blur, groups) {
 }
 
 /**
- * Two canvases laid flat over the back. One is plain data: red is height (white = polished, the high surface),
- * green is roughness and blue is metalness; the frosted ground gets a fine grain in its height. The other is colour:
- * white where the steel is polished and, where it is frosted, the tint that turns the polished steel's colour into
- * F.frost's. So the two finishes keep their own figures and only the map says which is where.
+ * Two canvases laid flat over the back. One is plain data: red is height (white = the high surface), green is
+ * roughness and blue is metalness; the frosted ground gets a fine grain in its height. The other is colour, which
+ * multiplies the steel's own: white where the steel is bare, grey where it is frosted. The finishes and why they are
+ * what they are (all by eye against JLC's picture, in this page's studio):
+ *   - the rim and the lands are M.polished untouched;
+ *   - the ring round the glass is mirror-polished on the watch; as a mirror it showed the dark between the studio's
+ *     lamps and went black from three-quarter, so besides its rounded section (height()) it is a bright satin
+ *     (RING_ROUGH);
+ *   - the ground of the runs at 12 and 6 is bead-blasted and reads dark grey beside the letters in every picture, so
+ *     it is F.frost's roughness with a darker tint of its own (GROUND_TINT);
+ *   - the letters' tops are polished on the watch; as flat mirrors on a 31-degree cone they showed only the dim wall
+ *     behind the camera and came out darker than the ground, so they are given a bright satin (TOP_ROUGH), which
+ *     gathers the room's light as the real, slightly rounded tops do;
+ *   - the side runs are mirror-polished on the watch; as mirrors one of them went black and swallowed its engraving,
+ *     so their faces are a satin (PANEL_ROUGH), which holds a light tone from every side;
+ *   - the engraved frame lines and characters are narrow frosted cuts that the light hardly reaches: dark (CUT_TINT).
  */
 function lettering(M, F) {
   const groups = { wordmark: loops(WORDMARK), model: loops(MODEL), reference: loops(REFERENCE), swiss: loops(SWISS), fish: loops(FISH) };
-  const fine = Math.max(1, Math.round(M.polished.roughness * 255)), coarse = Math.round(F.frost.roughness * 255);
-  const canvas = paint(DATA_SIZE, `rgb(255,${fine},255)`, `rgb(${GROUND},${coarse},255)`, `rgb(${CUT},${coarse},255)`, 0.55, groups);
+  const rough = v => Math.max(1, Math.round(v * 255));
+  const fine = rough(M.polished.roughness), coarse = rough(F.frost.roughness);
+  const canvas = paint(DATA_SIZE, {
+    bright: `rgb(255,${fine},255)`, ring: `rgb(255,${rough(RING_ROUGH)},255)`, top: `rgb(255,${rough(TOP_ROUGH)},255)`, panel: `rgb(255,${rough(PANEL_ROUGH)},255)`,
+    ground: `rgb(${GROUND},${coarse},255)`, cut: `rgb(${CUT},${coarse},255)`,
+  }, 0.55, groups);
   {
     const x = canvas.getContext('2d'), img = x.getImageData(0, 0, DATA_SIZE, DATA_SIZE), d = img.data, rand = rng(4158120);
     for (let i = 0; i < d.length; i += 4) {
@@ -413,13 +442,7 @@ function lettering(M, F) {
   }
   const data = new THREE.CanvasTexture(canvas);
   data.colorSpace = THREE.NoColorSpace;
-  const tint = F.frost.color.clone().convertLinearToSRGB(), base = M.polished.color.clone().convertLinearToSRGB();
-  const ch = k => Math.min(255, Math.round(255 * Math.pow(Math.pow(tint[k], 2.2) / Math.pow(base[k], 2.2), 1 / 2.2)));
-  const grey = `rgb(${ch('r')},${ch('g')},${ch('b')})`;
-  // The engraved lines are narrow cuts with frosted floors, which the light reaches less than it does the open
-  // ground, so they are a shade darker (CUT_SHADE, by eye from the press picture: about 0.6 of the ground's grey).
-  const shade = `rgb(${Math.round(ch('r') * CUT_SHADE)},${Math.round(ch('g') * CUT_SHADE)},${Math.round(ch('b') * CUT_SHADE)})`;
-  const colour = new THREE.CanvasTexture(paint(COLOUR_SIZE, '#ffffff', grey, shade, 0.7, groups));
+  const colour = new THREE.CanvasTexture(paint(COLOUR_SIZE, { bright: '#ffffff', ring: '#ffffff', top: '#ffffff', panel: '#ffffff', ground: GROUND_TINT, cut: CUT_TINT }, 0.7, groups));
   colour.colorSpace = THREE.SRGBColorSpace;
   data.anisotropy = colour.anisotropy = M.maxAniso || 8;
   const steel = M.polished.clone();
@@ -478,7 +501,7 @@ export async function buildBack({ M, F, renderer, frozen, report }) {
 
   // ---- checks
   if (A.open) warn(`back: ${A.open} of the screws' holes did not close`);
-  if (!(Math.abs(coneAt(BAND_R0) - H_FLAT) < 0.03)) warn('back: the cone does not meet the flat ring');
+  if (!(Math.abs(coneAt(BAND_R0) - H_FLAT) < 0.03)) warn('back: the cone does not meet the ring round the glass');
   if (!(WALL_R >= D.movementR && WALL_TOP_H <= -D.movementZ - 0.2)) warn('back: the window wall does not clear or cover the movement');
   if (!(-D.rotorZ <= GLASS_IN_H - 0.2)) warn('back: the rotor is under 0.2 mm from the glass');
   if (!(D.backScrewR + BORE_R + BORE_CH < PLATE_R - EDGE_W)) warn('back: a counterbore breaks the edge of the back');
