@@ -26,13 +26,10 @@ const RIM = 240;                 // points round the edge
 
 // The sunray: a metal brushed in rays from the centre under a clear lacquer. The anisotropy map says which way the
 // brushing spreads the light at each point; the fine rays are in the height map (and, faintly, in the colour).
-const SUNRAY = { anisotropy: 0.7, rays: 14000, bump: 0.06, lean: [[90, 1], [360, 1.5], [1440, 5], [2880, 5]] };   // lean: [rays round the dial, degrees]
-// The lacquer's colour from the centre out: [radius in mm, colour], falling off faster over the last millimetre and a
-// half, where the picture's track stands on a darker band.
-// ASK: finish.js has COL.dialCentre 0x5a6b7d, dialMid 0x3a4b5e and dialEdge 0x1f2a38. Under this stage they came out
-// a deeper, purer blue than the watch (blue twice the red in the shadows, where JLC's picture and the photographs
-// have about one and a half), so these are the same steps a fifth lighter, with the red and green lifted towards grey.
-const TONE = [[0, 0x788594], [7.5, 0x525e6c], [13.4, 0x3a434f], [14.7, 0x2b323c], [HALF, 0x2b323c]];
+const SUNRAY = { anisotropy: 0.7, rays: 60000, bump: 0.03, lean: [[1440, 3], [2880, 5]] };   // lean: [rays round the dial, degrees]
+// The lacquer's colour from the centre out: [radius in mm, colour]. It stays light out to about 13 mm and falls away
+// over the last millimetre and a half, where the track stands on a darker band (read on JLC's front picture).
+const TONE = [[0, COL.dialCentre], [7.5, COL.dialMid], [13.4, 0x506065], [14.7, COL.dialEdge], [HALF, COL.dialEdge]];
 const BAND = { r0: D.printR, colour: 0x191e25 };   // outside the print the dial is plain and dark to its edge
 
 // The track, read on the picture (see dims.js for the radii). Where it differs from dims.js's notes: the inner row
@@ -47,11 +44,11 @@ const TRACK = {
 const INK = 0.012;            // the corner radius printing leaves on a sharp form, mm
 
 // The date. The numerals are drawn as strokes in the face JLC uses (round bowls, an even stroke); only the 2 and the
-// 8 could be read off the picture, where they are 1.5 high, 0.93 and 0.97 wide and 0.26 thick; the rest are drawn to
+// 8 could be read off the picture, where they are 1.38 high (against the window's frame, 3.34 high) and 0.25 thick; the rest are drawn to
 // match. Under the dial's opening the window's polished walls slope in to a smaller opening with round corners just
 // over the disc (2.75 by 2.04 on the picture).
 const DATE = {
-  cap: 1.5, weight: 0.174, gap: 0.095,   // weight and gap in cap heights
+  cap: 1.38, weight: 0.178, gap: 0.095,  // weight and gap in cap heights
   r0: 8.4, r1: 12.4,                     // the disc: a ring under the window
   lowW: 2.75, lowH: 2.04, lowR: 0.15, topR: 0.05,
   clear: 0.02,                           // the walls stop this far over the disc
@@ -169,7 +166,7 @@ function canvasTexture(canvas, aniso, srgb = true) {
  * Real brushing is not perfectly radial: each scratch lies a few degrees off its radius, which is what opens the
  * wedge out into a broad soft sector made of fine bright lines (with every ray true, the wedge is a hard streak whose
  * width only the finish's roughness sets). So each ray here leans by a small angle of its own, the same all the way
- * out: layers of rays from 4 degrees wide down to an eighth, the fine ones leaning most, so the sector stays soft.
+ * out: fine rays a quarter and an eighth of a degree wide, too fine to pick out, so the sector stays soft.
  */
 function sunrayMap(size = 2048) {
   const r = rng(11), TABLE = 1440 * 4;   // a quarter of a degree, in four steps
@@ -207,7 +204,7 @@ const COLOUR = {
     for (const [r, c] of TONE) g.addColorStop(r / HALF, hex(c));
     return g;
   },
-  rayLight: '#b4bcc6', rayDark: '#0a0d11', rayAlpha: 0.3,
+  rayLight: '#c3ccd2', rayDark: '#1a2228', rayAlpha: 0.9,
   band: hex(BAND.colour), seat: hex(COL.ringDark), print: hex(COL.print),
 };
 const SURFACE = {
@@ -216,15 +213,15 @@ const SURFACE = {
   band: 'rgb(128,235,255)', seat: 'rgb(104,200,0)', print: 'rgb(210,255,0)',
 };
 
-/** The fine rays of the brushing: thin light and dark streaks running out from the centre. */
+/** The grain of the brushing: a great many short, fine scratches along the radii, light and dark, none standing out. */
 function rays(x, pal) {
   const r = rng(7);
   x.lineCap = 'butt';
   for (let n = 0; n < SUNRAY.rays; n++) {
-    const a = r() * TAU, r0 = r() * r() * 10, r1 = Math.min(BAND.r0, r0 + 2 + r() * 14);
+    const a = r() * TAU, r0 = Math.sqrt(r()) * BAND.r0, r1 = Math.min(BAND.r0, r0 + 0.4 + r() * r() * 5);
     x.strokeStyle = (n & 1) ? pal.rayLight : pal.rayDark;
-    x.globalAlpha = Math.min(1, (0.02 + 0.05 * r()) * pal.rayAlpha);
-    x.lineWidth = 0.008 + 0.022 * r() * r();
+    x.globalAlpha = Math.min(1, (0.03 + 0.09 * r()) * pal.rayAlpha);
+    x.lineWidth = 0.008 + 0.012 * r();
     x.beginPath(); x.moveTo(r0 * Math.sin(a), r0 * Math.cos(a)); x.lineTo(r1 * Math.sin(a), r1 * Math.cos(a)); x.stroke();
   }
   x.globalAlpha = 1;

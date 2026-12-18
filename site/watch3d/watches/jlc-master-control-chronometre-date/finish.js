@@ -12,11 +12,12 @@ import * as THREE from '../../vendor/three.module.js';
 // Colours as sRGB hex. Where each was sampled is in the research file (research/watch3d/jlc-master-control-chronometre-date.md).
 export const COL = {
   // The dial: "blue-grey gradient sunray-brushed", lighter in the middle and darker at the edge. JLC's render reads
-  // #7f8b98 in the lamp's glare at the centre, #2d3842 at mid radius and #273039 at the edge; the photographs
-  // (Monochrome) a fuller slate blue. These are the lacquer's own colours, before the sunray's shine is added.
-  dialCentre: 0x5a6b7d,
-  dialMid: 0x3a4b5e,
-  dialEdge: 0x1f2a38,
+  // #7d909e in the lit wedges and #4e616b in the others at mid radius, and holds that out to about 13 mm before it
+  // falls away to the track. These are the painted tones at the centre, at 7.5 mm and at 14.7 mm: greyer and greener
+  // than the picture, because this stage's light adds blue. dial.js samples its own front view against the picture.
+  dialCentre: 0x607177,
+  dialMid: 0x5c6d73,
+  dialEdge: 0x2e383f,
   print: 0xe9ecef,        // the dial's print: silver-white
   dateDisc: 0x191e27,     // the date disc: dark navy, matched to the dial's edge
   dateInk: 0xf2f3f4,      // its numerals: white
@@ -32,7 +33,7 @@ export function makeFinish(M) {
   // The dial's base: a lacquered metal dial with a sunray brushing under the lacquer. dial.js clones it, paints the
   // colour (the gradient and the print) and adds the sunray's anisotropy.
   F.dial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0.72, roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.2, envMapIntensity: 1.0,
+    color: 0xffffff, metalness: 0.62, roughness: 0.46, clearcoat: 0.2, clearcoatRoughness: 0.25, envMapIntensity: 1.0,
   });
   // Print standing on the dial where it is built rather than painted.
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.2, roughness: 0.5 });
