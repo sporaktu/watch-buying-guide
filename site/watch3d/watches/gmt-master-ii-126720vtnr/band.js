@@ -6,26 +6,26 @@ import { D, lugSlope, underLugTop } from './dims.js';
 
 /** Written Oyster bracelet figures, mm. Sources/estimates in research/watch3d/gmt-master-ii-126720vtnr.md. */
 export const BAND = {
-  pitch: 10.4,              // [E] screw to screw: one Oyster link
-  segments: 5,              // [E] articulated links per half (pin 0 to pin 5)
-  head: 18.6,               // [E] rigid half of Oysterlock clasp (37.2 mm pin to pin)
-  pin0: [23.765, 0.287],    // derived from underLugTop(pinBaseY, topGap + thicknessUp); verified in solveBand()
-  heading0: -44 * DEG,      // [E] initial downward departure angle leaving end link
-  maxTurn: 40 * DEG,        // [E] 10.4 mm Oyster links open up to ~35 deg around the wrist sides
+  pitch: 9.0,               // [E] screw to screw: one sleek Oyster link (6 per half -> smooth continuous drape)
+  segments: 6,              // [E] articulated links per half (pin 0 to pin 6)
+  head: 18.2,               // [E] rigid half of Oysterlock clasp (36.4 mm pin to pin)
+  pin0: [23.669, 0.173],    // derived from underLugTop(pinBaseY, topGap + thicknessUp); verified in solveBand()
+  heading0: -45 * DEG,      // [E] initial downward departure angle leaving end link
+  maxTurn: 34 * DEG,        // [E] 9.0 mm Oyster links bend gently (~28.9 deg max) with zero blocky gaps
   widthLug: 20.0,           // [P] lug width
   widthClasp: 15.6,         // [R] tapered width entering Oysterlock clasp
-  taperLength: 32.0,        // [E] taper spent over ~3 links before entering clasp parallel
+  taperLength: 32.0,        // [E] taper spent over ~3.5 links before entering clasp parallel
   taperOffset: 0,           // width at pin 0 is widthLug
-  thicknessUp: 1.65,        // [E] link top above pin line (3.30 mm total link thickness)
-  thicknessDown: 1.65,      // [E] link underside below pin line
+  thicknessUp: 1.50,        // [E] link top above pin line (3.00 mm total link thickness, authentic slim Oyster)
+  thicknessDown: 1.50,      // [E] link underside below pin line
   rowCentre: 8.2,           // [R] polished centre row width at lugs (front.png)
   centreTaper: 0.08,        // [E] share of total taper taken by centre row (8.2 -> 7.85 mm at clasp)
-  rowGap: 0.08,             // [E] hairline clearance between adjacent rows
-  endGap: 0.5,              // [E] clearance between consecutive bars in a row at top face
+  rowGap: 0.07,             // [E] tight hairline clearance between adjacent rows
+  endGap: 0.28,             // [E] tight clearance between consecutive bars in a row at top face
   topGap: 0.14,             // [E] end link top recessed below brushed lug tops
-  pinBaseY: 24.8,           // [E] position along lug-top curve where screw 0 is hung
-  // Symmetric wrist drape parameters closing the seam at y = 0 with turns [20.0, 30.5, 35.0, 30.5, 20.0] deg:
-  peak: 0.50, spread: 0.53, second: 0, base: 0.11,
+  pinBaseY: 24.7,           // [E] position along lug-top curve where screw 0 is hung
+  // Smooth symmetric wrist drape closing seam at y = 0 with turns [15.4, 20.4, 26.6, 28.9, 25.0, 18.7] deg:
+  peak: 0.56, spread: 0.36, second: 0, base: 0.28,
 };
 
 /** Finish of the three rows left to right: brushed outer rows, POLISHED centre row (GMT-Master II Oyster). */

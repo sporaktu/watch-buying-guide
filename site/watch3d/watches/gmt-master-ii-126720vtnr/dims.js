@@ -12,8 +12,8 @@ export const D = {
   lugGap: 20.0,         // [P] between inner faces of the lugs (x = +-10.0)
   lugTipY: 24.0,        // [P] lug tip at +-24.0 -> 48.0 mm lug-to-lug
   lugRootY: 14.2,       // [E] where the brushed lug top begins curving down from caseTop
-  lugDrop: 4.0,         // [E] lug top drops 4.0 mm to z = 2.3 at the tip
-  lugTipUnder: -1.3,    // [E] lug underside at tip -> 3.6 mm thick at the tip
+  lugDrop: 4.3,         // [E] lug top drops 4.3 mm to z = 2.0 at tip (catches authentic downward gradient head-on)
+  lugTipUnder: -1.4,    // [E] lug underside at tip -> 3.4 mm thick at the tip
   crownSide: -1,        // [M] left-handed ("destro"): crown and guards sit at 9 o'clock (-X)
   crownZ: 2.85,         // [E] crown axis height, centred in mid-case under bezel skirt
   crownR: 3.45,         // [R] 6.9–7.0 mm Triplock crown diameter (clears bezelZ0 = 6.35)
@@ -35,38 +35,38 @@ export const D = {
   bezelZ0: 6.35,        // [E] underside of rotating bezel skirt, 0.05 mm above caseTop
   bezelBaseR: 19.45,    // [E] base radius of bezel skirt
   bezelR: 20.0,         // [M] outer radius across bezel rim (40.0 mm official diameter)
-  bezelNotchR: 19.55,   // [R] valley radius of the 60 scalloped notches
+  bezelNotchR: 19.55,   // [R] valley radius of the 60 scalloped coin-edge flutes
   bezelNotches: 60,     // [R] 60 outer steel notches (5 per 30 deg on front.png & crown.jpg)
   bezelClicks: 24,      // [P] 24 bidirectional detent clicks (15 deg per click)
-  bezelInsertR1: 18.60, // [R] outer radius of black/green Cerachrom ceramic insert
-  bezelInsertR0: 15.00, // [R] inner radius of Cerachrom insert
+  bezelInsertR1: 18.55, // [R] outer radius of black/green Cerachrom ceramic insert (front.png: 18.58)
+  bezelInsertR0: 15.02, // [R] inner radius of Cerachrom insert (front.png: 15.01; width 3.53 mm)
   bezelOuterZ: 8.85,    // [E] outer edge height of ceramic insert (top of notched steel skirt)
   bezelTop: 9.45,       // [E] inner crest height of sloped Cerachrom insert & steel retaining lip
   bezelInnerR: 14.95,   // [R] inner steel retaining lip beside sapphire crystal
-  glassR: 14.90,        // [R] flat sapphire crystal radius
+  glassR: 14.85,        // [R] flat sapphire crystal radius
   glassTop: 10.0,       // [M] flat sapphire top (0.55 proud of bezelTop; total thickness 12.00 mm)
   glassUnder: 8.65,     // [E] sapphire underside (1.35 mm crystal thickness)
   glassChamfer: 0.25,   // [R] bright chamfer around crystal rim
   gasketZ: 8.55,        // [E] black gasket ring between rehaut and crystal
-  cyclopsX: -9.65,      // [R] Cyclops lens centre at 9 o'clock (-X)
-  cyclopsW: 7.0,        // [R] Cyclops width along X (radial)
-  cyclopsH: 5.6,        // [R] Cyclops height along Y
-  cyclopsRise: 0.65,    // [E] Cyclops dome height above glassTop (apex z = 10.65)
+  cyclopsX: -9.25,      // [R] Cyclops lens centre at 9 o'clock (-X, front.png: -9.36)
+  cyclopsW: 6.00,       // [R] tight Cyclops width hugging the magnified date cleanly
+  cyclopsH: 4.75,       // [R] tight Cyclops height along Y
+  cyclopsRise: 0.62,    // [E] Cyclops dome height above glassTop (apex z = 10.62)
 
   // --- dial, 9 o'clock date aperture, applied markers & engraved rehaut (dial.js) ---
   dialZ: 6.50,          // [E] gloss black lacquer dial plate height
-  dialR: 13.95,         // [R] visible dial radius where black meets rehaut
-  rehautR: 14.65,       // [R] top radius of sloped engraved rehaut
+  dialR: 13.48,         // [R] visible black dial radius matching front.png (13.32 mm raw + ~1% perspective)
+  rehautR: 14.55,       // [R] top radius of sloped engraved rehaut (1.07 mm radial bright steel frame)
   rehautZ: 8.50,        // [E] top height of rehaut (2.0 mm vertical rise)
-  trackR0: 13.05,       // [R] inner radius of printed minute ticks
-  trackR1: 13.75,       // [R] outer radius of printed minute ticks
-  markerR1: 12.75,      // [R] outer reach of 12 triangle and 3 & 6 batons
-  dotR: 11.45,          // [R] centre radius of the 8 round hour dots
-  dotDiam: 2.70,        // [R] outer metal diameter of each round hour dot
+  trackR0: 12.62,       // [R] inner radius of printed minute ticks
+  trackR1: 13.28,       // [R] outer radius of printed minute ticks
+  markerR1: 12.35,      // [R] outer reach of 12 triangle and 3 & 6 batons
+  dotR: 11.10,          // [R] centre radius of the 8 round hour dots
+  dotDiam: 2.60,        // [R] outer metal diameter of each round hour dot
   markerTop: 6.95,      // [E] top height of applied 18k white-gold marker surrounds (0.45 above dial)
-  dateX: -9.65,         // [R] 9 o'clock date window centre (aligned under Cyclops)
-  dateW: 4.60,          // [R] magnified visual date window width (stated trick: enlarged for Cyclops)
-  dateH: 3.55,          // [R] magnified visual date window height
+  dateX: -9.25,         // [R] 9 o'clock date window centre (aligned under Cyclops)
+  dateW: 4.75,          // [R] magnified visual date window width (fills Cyclops cleanly, front.png)
+  dateH: 3.65,          // [R] magnified visual date window height
 
   // --- 4-hand stack (hands.js): top face height of each hand, bottom to top ---
   gmtZ: 7.25,           // [E] lowest hand: green 24-hour GMT hand (verified lowest on front.png pinion)
@@ -74,16 +74,16 @@ export const D = {
   minuteZ: 7.85,        // [E] sword/baton minute hand
   secondsZ: 8.15,       // [E] lollipop seconds hand
   capZ: 8.38,           // [E] central polished cap top (0.27 mm under crystal underside)
-  gmtLen: 13.45,        // [R] tip of GMT triangle (reaches into minute track)
-  hourLen: 8.55,        // [R] tip of Mercedes hour hand
-  minuteLen: 13.20,     // [R] tip of minute hand
-  secondsLen: 13.65,    // [R] tip of seconds hand
+  gmtLen: 13.00,        // [R] tip of GMT triangle (reaches cleanly into minute track)
+  hourLen: 8.05,        // [R] tip of Mercedes hour hand (corrected to match front.png 8.05 mm)
+  minuteLen: 12.75,     // [R] tip of minute hand
+  secondsLen: 13.20,    // [R] tip of seconds hand
 };
 
 const clamp0 = (v) => Math.max(0, v);
-const LUG_POWER = 1.65;
+const LUG_POWER = 1.75;
 
-/** Height of the top of a lug (and case top it continues) at distance |y| from the centre. 2.3 mm at tip. */
+/** Height of the top of a lug (and case top it continues) at distance |y| from the centre. 2.0 mm at tip. */
 export function lugTop(y) {
   const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
   return D.caseTop - D.lugDrop * Math.pow(t, LUG_POWER);
@@ -109,11 +109,11 @@ export function lugUnder(y) {
 
 /**
  * Outer plan outline of the mid-case and lugs, positive x as a function of y:
- * 19.65 at 3 & 9 o'clock, tapering smoothly to 13.05 at the 24.0 mm lug tip (~3.05 mm lug tip width,
- * matching front.png across y = 12, 16, 20 and 21.5 mm).
+ * 19.65 at 3 & 9 o'clock, tapering sleekly to 12.75 at the 24.0 mm lug tip (2.75 mm lug tip width,
+ * matching front.png's refined 126720VTNR lug silhouette without broad flat shoulders).
  */
 export function flankX(y) {
-  const s = Math.hypot(y, 5.2) - 5.2;
+  const s = Math.hypot(y, 4.4) - 4.4;
   return D.caseR - 0.345 * s;
 }
 
