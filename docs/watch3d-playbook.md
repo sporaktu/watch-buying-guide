@@ -518,9 +518,10 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
 13. **A part failing in silence.** A part that threw was skipped, and the watch passed without it. *Rule: section
     2.3: a failed part is a line in `report.warnings`, which fails the run.*
 14. **Waiting.** One build sat idle for over an hour on a review that never came. *Rule: STOP C.*
-15. **A build that dropped the logos.** The lead added a no-logo rule that this playbook does not contain, and the
-    build shipped without the brand's marks. *Rule: section 1, rule 11. The branding is always built, and the lead
-    never briefs a restriction the playbook does not hold.*
+15. **A no-logo rule in a builder's brief.** The lead added a no-logo rule, which this playbook does not contain, to a
+    builder's brief. It was caught and withdrawn before anything was built, so no watch shipped without its marks.
+    *Rule: section 1, rule 11 stands as written. The branding is always built, and the lead never briefs a
+    restriction the playbook does not hold.*
 
 ## 7. Done: the checklist a reviewer ticks
 
