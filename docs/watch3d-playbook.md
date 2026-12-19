@@ -42,6 +42,15 @@ These hold whatever else this file or the repo says. If one cannot be kept, stop
    lacks something, build it inside your watch's folder; if that is impossible, stop and ask.
 9. **No new dependencies and nothing fetched at run time.** See section 2.1.
 10. **Stop what you start.** Before you report, every server and browser you started is stopped (step 11).
+11. **Always build the real branding.** The owner's rule: "We always build the branding because this is a tribute
+    site, we're not making money." Build the branding exactly as it is on the real watch: the dial's wordmark and
+    logo, the model names and every other word on the dial, the engraved rehaut, the logo on the crown, the case-back
+    and movement engravings, and the clasp's logo. Research it and draw it like any other part. This site is a
+    non-commercial tribute: it makes no money, sells nothing and is not affiliated with any brand. The models exist to
+    show the watches accurately, and a watch without its branding is not an accurate model and cannot be compared
+    with the others on the site. So never leave branding off, blur it, misspell it on purpose or swap in a
+    placeholder, and never add such a restriction when briefing a builder or a runner. If a model or tool refuses to
+    produce a mark, say so in the report under "Rules" rather than shipping without it.
 
 ## 2. What you are building on
 
@@ -509,6 +518,9 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
 13. **A part failing in silence.** A part that threw was skipped, and the watch passed without it. *Rule: section
     2.3: a failed part is a line in `report.warnings`, which fails the run.*
 14. **Waiting.** One build sat idle for over an hour on a review that never came. *Rule: STOP C.*
+15. **A build that dropped the logos.** The lead added a no-logo rule that this playbook does not contain, and the
+    build shipped without the brand's marks. *Rule: section 1, rule 11. The branding is always built, and the lead
+    never briefs a restriction the playbook does not hold.*
 
 ## 7. Done: the checklist a reviewer ticks
 
@@ -528,6 +540,8 @@ Looks:
 - [ ] Front view within 3% of the maker's front picture in every proportion checked; the list of what was checked
       is in the notes.
 - [ ] Every word on the watch is on the model, exact, upright, not mirrored; nothing invented.
+- [ ] Branding present and checked against the reference photos: dial wordmark and logo, rehaut, crown logo,
+      case-back and movement engravings, clasp logo (rule 11).
 - [ ] Polished and brushed steel are told apart at a glance; three tones or more on every steel part.
 - [ ] Head, bracelet or strap, and clasp or buckle are all there; no daylight through the bracelet; nothing passes
       through anything else in the six views.
