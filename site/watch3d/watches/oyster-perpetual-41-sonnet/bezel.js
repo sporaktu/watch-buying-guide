@@ -1,7 +1,7 @@
 // Everything above the case top: the smooth, domed, polished Oystersteel bezel, the flat sapphire crystal with a small
 // chamfer, and the black gasket under the crystal's edge. All sizes from dims.js; the dome's curve is this file's own.
 // The dome is one smooth run (curved normals): an upright band, a quarter-ellipse rising from it to the crest, then a
-// small round falling to the inner edge and a wall down beside the crystal.
+// small round falling to the inner edge; the wall down beside the crystal is its own mesh (wall(), lighter steel).
 import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { D } from './dims.js';
@@ -31,7 +31,6 @@ function domeRun() {
   // fall from the crest to the inner edge: quarter ellipse ending with a vertical tangent
   const ia = D.bezelCrestR - D.bezelInnerR, ib = D.bezelTop - D.bezelInnerTop;
   for (let i = 1; i <= 16; i++) { const t = i / 16 * Math.PI / 2; pts.push([D.bezelCrestR - ia * Math.sin(t), D.bezelInnerTop + ib * Math.cos(t)]); }
-  pts.push([D.bezelInnerR, WALL_FOOT]);
   return pts;
 }
 
@@ -41,7 +40,6 @@ function domeRun() {
 function domeTone(r, z) {
   if (z < D.bezelBandZ - 0.01) return 0.42;                                  // the upright band: the thin dark line round the edge
   const inner = D.bezelInnerR, crest = D.bezelCrestR;
-  if (r < crest && z < D.bezelInnerTop - 0.05) return 0.74;                  // the inner wall beside the crystal: mirror steel, not a black line
   if (r < crest) {                                                            // falling to the crystal: a soft darker band
     const t = Math.max(0, (r - inner) / (crest - inner));
     return 0.5 + 0.5 * Math.sin(t * Math.PI / 2);
@@ -67,6 +65,23 @@ function bezel(M, steel) {
     [[UNDER_R, D.bezelZ0], [D.bezelBaseR - 0.1, D.bezelZ0]],                  // underside
   ], { segs: SEGS, shade: (r, z) => domeTone(r, z) });
   return mesh(geo, steel, 'bezel');
+}
+
+/**
+ * The bezel's inner wall, the cylinder the crystal sits against, as its own mesh: it is seen through the crystal's edge, and
+ * as a mirror it reflected the dark of the studio and read as a thick black ring. As in the kit it is steel in shade
+ * (M.rehaut, the environment of the scene, not the studio), which is what the real wall shows through the glass.
+ */
+function wallSteel(M) {
+  const m = M.rehaut.clone();               // the kit's shaded steel, lifted to a light grey so it is not a dark ring
+  m.name = 'bezel inner wall';
+  m.color.set(0xc4c9cc); m.metalness = 0.55; m.roughness = 0.42; m.envMapIntensity = 1.0;
+  return m;
+}
+
+function wall(M) {
+  const geo = lathe([[[D.bezelInnerR, D.bezelInnerTop], [D.bezelInnerR, WALL_FOOT]]], { segs: SEGS });
+  return mesh(geo, wallSteel(M), 'bezel inner wall');
 }
 
 /** Flat sapphire with a chamfered top edge, as one closed section; outer shell and inner (back-face) shell. */
@@ -99,12 +114,13 @@ export function buildBezel({ M, renderer, report }) {
   group.name = 'bezel';
   const room = renderer ? makeStudio(renderer) : null;
   const steel = bezelSteel(M, room);
-  group.add(bezel(M, steel), crystal(M), gasket(M));
+  const wallMesh = wall(M);
+  group.add(bezel(M, steel), wallMesh, crystal(M), gasket(M));
   if (report) {
     let tris = 0;
     group.traverse((o) => { if (o.isMesh) tris += o.geometry.index.count / 3; });
     report.bezel = { triangles: tris };
   }
-  const dispose = () => { steel.dispose(); if (room) room.dispose(); };
+  const dispose = () => { steel.dispose(); wallMesh.material.dispose(); if (room) room.dispose(); };
   return { group, dispose };
 }
