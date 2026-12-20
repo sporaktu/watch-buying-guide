@@ -21,7 +21,7 @@ export const BAND = {
   rowCentre: 8.2,           // [R] polished centre row width at lugs (front.png)
   centreTaper: 0.08,        // [E] share of total taper taken by centre row (8.2 -> 7.85 mm at clasp)
   rowGap: 0.07,             // [E] tight hairline clearance between adjacent rows
-  endGap: 0.28,             // [E] tight clearance between consecutive bars in a row at top face
+  endGap: 0.18,             // [E] the hairline between consecutive bars in a row: their end faces are parallel (bracelet.js)
   topGap: 0.14,             // [E] end link top recessed below brushed lug tops
   pinBaseY: 24.7,           // [E] position along lug-top curve where screw 0 is hung
   // Smooth symmetric wrist drape closing seam at y = 0 with turns [15.4, 20.4, 26.6, 28.9, 25.0, 18.7] deg:
