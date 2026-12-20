@@ -286,7 +286,7 @@ export async function buildClasp({ M, F, renderer, frozen, report }) {
     return m;
   };
   mesh(brushed, M.brushed, 'clasp-brushed');
-  mesh(polished, M.polished, 'clasp-polished');
+  mesh(polished, F.flank, 'clasp-polished');
   mesh(satin, M.satin, 'clasp-satin');
   mesh(dark, M.dark, 'clasp-slots');
 

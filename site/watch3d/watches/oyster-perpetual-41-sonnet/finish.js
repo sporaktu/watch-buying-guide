@@ -32,6 +32,13 @@ export function makeFinish(M) {
     // White print: matte, a little raised over the lacquer.
     print: new THREE.MeshStandardMaterial({ color: lin(COL.print), roughness: 0.55, metalness: 0 }),
   };
+  // Polished steel for the case flanks, the bracelet's polished sides and the clasp's caps. The kit's M.polished is a hard mirror
+  // (roughness 0.055) and the big bright wall of the studio fills these long flat faces with white; a touch more roughness and
+  // a slightly darker steel keep the highlights their shape instead of clipping them. The bezel has its own, in bezel.js.
+  F.flank = M.polished.clone();
+  F.flank.color.multiplyScalar(0.8); F.flank.roughness = 0.14;
+  F.flankAO = M.polishedAO.clone();
+  F.flankAO.color.multiplyScalar(0.8); F.flankAO.roughness = 0.14;
   for (const [k, m] of Object.entries(F)) m.name = `oyster-perpetual-41-sonnet ${k}`;
   return F;
 }

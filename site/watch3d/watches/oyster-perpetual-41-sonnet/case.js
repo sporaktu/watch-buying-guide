@@ -268,13 +268,13 @@ function triangles(group) {
   return Math.round(n);
 }
 
-export function buildCase({ M, report }) {
+export function buildCase({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   const marks = flankMarks();
   const right = rail(1, marks), left = rail(-1, marks), mid = between(), hl = holes();
   group.add(
-    part(merge([right.flank, left.flank, right.ends, left.ends]), M.polished, 'case flanks'),
+    part(merge([right.flank, left.flank, right.ends, left.ends]), F.flank, 'case flanks'),
     part(merge([right.top, left.top, mid.top]), M.brushed, 'case and lug tops'),
     part(merge([right.under, left.under, mid.floor]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.satin, 'lug inner faces'),

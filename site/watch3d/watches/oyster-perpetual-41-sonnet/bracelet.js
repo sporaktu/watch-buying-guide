@@ -410,7 +410,7 @@ function triCount(g) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, F, report }) {
   const { L, failures, summary } = solveBand();
   const warn = [];
   if (report) {
@@ -488,7 +488,7 @@ export function buildBracelet({ M, report }) {
   group.name = 'bracelet';
   group.add(
     mesh(merge(out.brushed), M.brushedAO, 'bracelet tops (brushed)'),
-    mesh(merge(out.polished), M.polishedAO, 'bracelet flanks, bevels and screws (polished)'),
+    mesh(merge(out.polished), F.flankAO, 'bracelet flanks, bevels and screws (polished)'),
     mesh(merge(out.dark), dark, 'bracelet joint shadow'),
   );
 
