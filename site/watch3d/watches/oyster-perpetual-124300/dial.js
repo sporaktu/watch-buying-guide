@@ -45,10 +45,10 @@ const LINES = [
 
 // Bottom edge at 6 o'clock: SWISS [coronet] MADE, tops inward toward dial center
 const EDGE = {
-  r: 14.60, cap: 0.34, weight: 600,   // NOT IN DIMS: measured r ~14.59, cap ~0.34
+  r: 14.56, cap: 0.31, weight: 650,   // NOT IN DIMS: tightened to match bucherer_124300_0005_dial.png (r ~14.56)
   // [text, clock angle deg clockwise from 12, arc length mm]
-  words: [['SWISS', 186.50, 2.22], ['MADE', 173.50, 2.15]], // NOT IN DIMS: bucherer scan 169.75-177.25 & 182.75-190.25
-  coronet: { r: 14.59, h: 0.72, w: 0.72 },                  // NOT IN DIMS
+  words: [['SWISS', 186.39, 1.80], ['MADE', 173.56, 1.76]], // NOT IN DIMS: bucherer scan 170.00-177.12 (1.80 mm) & 182.78-190.00 (1.82 mm)
+  coronet: { r: 14.55, h: 0.66, w: 0.64 },                  // NOT IN DIMS: bucherer scan 178.71-181.39 (0.68 mm)
 };
 
 // Applied furniture dimensions (NOT IN DIMS: measured on bucherer_124300_0005_dial.png & crop_pw_dial.png)
