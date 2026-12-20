@@ -30,3 +30,52 @@ export function makeRoom(renderer) {
   sky.geometry.dispose(); mat.dispose();
   return rt;
 }
+
+// A photographer's studio for the bezel, which has to read as mirror-polished steel from every side: a pale room, a
+// few soft boxes with edges (so the highlights have a shape and slide round the dome as the watch turns), and dark flags
+// (so there is a darker band here and there, and a dark outer edge where the dome turns away). The kit's own studio is
+// dim in front of the watch, which left the bezel grey; makeRoom above is one flat bright, which left it white plastic.
+// World +Z is out of the dial towards the viewer, +Y is 12 o'clock, +X is 3 o'clock.
+const GLSL_BOX = `
+  float box(vec3 d, vec3 c, vec3 up, vec2 hw, float soft) {
+    c = normalize(c);
+    vec3 r = normalize(cross(up, c)); vec3 u = cross(c, r);
+    float k = dot(d, c);
+    if (k <= 0.05) return 0.0;
+    vec2 p = vec2(dot(d, r), dot(d, u)) / k;
+    vec2 e = 1.0 - smoothstep(hw - soft, hw + soft, abs(p));
+    return e.x * e.y;
+  }`;
+
+export function makeStudio(renderer) {
+  const scene = new THREE.Scene();
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vDir;
+      ${GLSL_BOX}
+      void main() {
+        vec3 d = normalize(vDir);
+        // the room: pale in front and above, darker below and behind
+        float front = smoothstep(-0.55, 0.45, d.z);
+        float v = mix(0.05, 0.62, front) * mix(0.72, 1.12, smoothstep(-0.6, 0.8, d.y));
+        vec3 up = vec3(0.0, 1.0, 0.0);
+        v += 1.25 * box(d, vec3(0.0, 0.05, 1.0), up, vec2(1.1, 0.8), 0.45);          // the wide wall behind the camera
+        v += 2.6 * box(d, vec3(-0.55, 0.65, 0.65), up, vec2(0.42, 0.30), 0.10);      // key soft box, upper left
+        v += 2.2 * box(d, vec3(0.85, 0.15, 0.55), up, vec2(0.09, 0.55), 0.035);      // tall strip at the right
+        v += 1.8 * box(d, vec3(0.05, 1.0, 0.25), up, vec2(0.8, 0.30), 0.18);         // overhead bank
+        v += 1.1 * box(d, vec3(-0.9, -0.05, 0.30), up, vec2(0.10, 0.50), 0.04);      // strip at the left
+        v *= 1.0 - 0.9 * box(d, vec3(0.55, -0.55, 0.65), up, vec2(0.36, 0.28), 0.12); // dark flag, low right
+        v *= 1.0 - 0.8 * box(d, vec3(-0.7, -0.25, 0.65), up, vec2(0.17, 0.22), 0.08); // dark flag, low left
+        v *= 1.0 - 0.6 * smoothstep(-0.05, -0.65, d.z);                               // the back of the room, which a dome turned edge-on mirrors
+        gl_FragColor = vec4(vec3(1.0, 0.995, 0.985) * v * 1.35, 1.0);
+      }`,
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(50, 64, 32), mat);
+  scene.add(sky);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(scene, 0, 0.1, 100, { size: 256 });
+  pmrem.dispose();
+  sky.geometry.dispose(); mat.dispose();
+  return rt;
+}

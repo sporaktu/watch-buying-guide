@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { makeRoom } from './room.js';
+import { makeStudio } from './room.js';
 
 const WALL_FOOT = 7.25;   // inner wall runs down to here, 0.2 below the gasket top so the two overlap
 const UNDER_R = 16.9;     // underside runs in to here; a wall drops into the case top to close the slit
@@ -41,6 +41,7 @@ function domeRun() {
 function domeTone(r, z) {
   if (z < D.bezelBandZ - 0.01) return 0.42;                                  // the upright band: the thin dark line round the edge
   const inner = D.bezelInnerR, crest = D.bezelCrestR;
+  if (r < crest && z < D.bezelInnerTop - 0.05) return 0.74;                  // the inner wall beside the crystal: mirror steel, not a black line
   if (r < crest) {                                                            // falling to the crystal: a soft darker band
     const t = Math.max(0, (r - inner) / (crest - inner));
     return 0.5 + 0.5 * Math.sin(t * Math.PI / 2);
@@ -96,7 +97,7 @@ function gasket(M) {
 export function buildBezel({ M, renderer, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  const room = renderer ? makeRoom(renderer) : null;
+  const room = renderer ? makeStudio(renderer) : null;
   const steel = bezelSteel(M, room);
   group.add(bezel(M, steel), crystal(M), gasket(M));
   if (report) {
