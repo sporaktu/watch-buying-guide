@@ -4,7 +4,7 @@
 // midpoint cyan-blue Chromalight #35c4e0, strength 1.
 
 export const OP_COLORS = {
-  dialGreen: '#0c633a',       // [R] deep Rolex lacquer green (bucherer PNG #0f6a3e, gassan median #006337)
+  dialGreen: '#054c2b',       // [R] darkened from #0c633a (rendered #067a48) to match gassan #006337 / bucherer #0f6a3e under studio light
   dialInk: '#f4f3ee',         // [R] crisp white pad-printed dial text, minute track & square hour plots
   lumeDay: '#f3f2eb',         // [R] crisp daylight white Chromalight fill
   lumeNight: '#35c4e0',       // [R] Chromalight blue-cyan emission at night

@@ -54,7 +54,7 @@ const EDGE = {
 // Applied furniture dimensions (NOT IN DIMS: measured on bucherer_124300_0005_dial.png & crop_pw_dial.png)
 const SINGLE_BATON = { r0: 9.65, half: 0.57, corner: 0.07, rim: 0.18 }; // width 1.14, len 3.88
 const DOUBLE_BATON = { r0: 9.27, half: 0.56, corner: 0.07, rim: 0.18, gap: 0.18 }; // each bar 1.12, gap 0.18, total 2.42, len 4.26
-const CORONET = { h: 3.55, w: 3.20, y: 11.75 }; // NOT IN DIMS: applied 5-point coronet at 12 (bucherer: 3.69x3.31 w/ soft shadow)
+const CORONET = { h: 3.55, w: 3.34, y: 11.75 }; // NOT IN DIMS: applied 5-point coronet at 12 (bucherer: 3.69x3.34 w/ soft shadow)
 
 const LUME_DOWN = 0.06, LUME_IN = 0.015; // lume recessed inside white-gold bevel rim
 
@@ -538,7 +538,7 @@ export function buildDial({ M, renderer, report }) {
     roughness: 1,
     metalness: 0,
     ior: 1.5,
-    specularIntensity: 0.48,
+    specularIntensity: 0.44,
   });
   const plateGeo = new THREE.CircleGeometry(D.dialR + 0.02, 160);
   const puv = plateGeo.attributes.uv, pp = plateGeo.attributes.position;

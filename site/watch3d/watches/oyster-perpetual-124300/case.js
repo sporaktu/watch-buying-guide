@@ -41,7 +41,7 @@ const CROWN_FLUTE_DEPTH = 0.38;  // NOT IN DIMS: valley floor at r = 2.62 (sharp
 const CROWN_VALLEY = 0.08;       // NOT IN DIMS: narrow valley floor share of pitch (near-V groove)
 const CROWN_SLOPE = 0.36;        // NOT IN DIMS: steep triangular flank share each side (0.20 sharp ridge)
 const CROWN_TUBE_R = 1.95;       // NOT IN DIMS: crown tube neck radius extending into flank
-const CROWN_RELIEF = 0.085;      // NOT IN DIMS: relief height of raised coronet & bar above flat end face
+const CROWN_RELIEF = 0.11;       // NOT IN DIMS: raised relief height of coronet & bar for sharper contrast
 const CROWN_FACE_R = 1.98;       // NOT IN DIMS: radius of recessed satin end disc inside outer lip
 const CROWN_CORONET_H = 2.40;    // NOT IN DIMS: coronet emblem height on crown face (crop_crown.png)
 const CROWN_CORONET_Y = 0.42;    // NOT IN DIMS: vertical center shift toward dial (+Z)
@@ -362,13 +362,15 @@ function crown(M) {
     [[CROWN_TUBE_R, -2.0], [CROWN_TUBE_R, 0.02]],
   ], { segs: 80 });
 
-  // Flat satin end face inside the polished lip so raised coronet & bar stand crisp without dome overlap.
+  // Flat satin end face inside the polished lip with planar UVs (avoids concentric swirl rings).
   const end = lathe([[
     [CROWN_FACE_R, zFace],
     [CROWN_FACE_R * 0.66, zFace],
     [CROWN_FACE_R * 0.33, zFace],
     [0, zFace],
   ]], { segs: 80 });
+  const ep = end.attributes.position, euv = end.attributes.uv;
+  for (let i = 0; i < ep.count; i++) euv.setXY(i, ep.getX(i) / BRUSH_TILE, ep.getY(i) / BRUSH_TILE);
 
   // Map coronet (cx, cy) -> local (-cy, cx) so after rotation.y = +PI/2:
   //   +cy (prongs) maps to local -X -> world +Z (UP, toward dial)
@@ -381,18 +383,15 @@ function crown(M) {
   for (let i = 0; i < shapes.length; i++) {
     const poly = toLocal(shapes[i]);
     if (i === shapes.length - 2) {
-      // Curved band ring with hollow oval aperture matching crop_crown.png
-      reliefParts.push(extrudedPolyWithHole(poly, toLocal(aperture), zFace - 0.01, L + 0.02, 0.018));
+      reliefParts.push(extrudedPolyWithHole(poly, toLocal(aperture), zFace - 0.01, L + 0.03, 0.024));
     } else if (i === shapes.length - 1) {
-      // Skip separate lower solid jewel dot: hollow base band already creates the clean Twinlock ellipse
       continue;
     } else {
-      reliefParts.push(bevelPlate(poly, zFace - 0.01, L + 0.02, 0.022));
+      reliefParts.push(bevelPlate(poly, zFace - 0.01, L + 0.03, 0.028));
     }
   }
-  // Single horizontal capsule bar '—' below coronet (Twinlock Oystersteel mark)
   const barPoly = toLocal(pillPoly(0, CROWN_BAR_Y, CROWN_BAR_W, CROWN_BAR_H, 10));
-  reliefParts.push(bevelPlate(barPoly, zFace - 0.01, L + 0.02, 0.022));
+  reliefParts.push(bevelPlate(barPoly, zFace - 0.01, L + 0.03, 0.028));
 
   const g = new THREE.Group();
   g.name = 'crown';

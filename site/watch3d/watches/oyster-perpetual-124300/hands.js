@@ -15,18 +15,14 @@ const PROUD = 0.02;      // lume pad height above hand blade top (mm, estimate)
 const BEAT = 8;          // calibre 3230: 28,800 vph = 8 beats/second
 const MIN_AIR = 0.05;    // minimum allowed air gap before pushing a warning (mm)
 
-// NOT IN DIMS: measured 9.10–9.20 mm on crop_pw_dial.png (24.51 px/mm) and gassan_124300_0005_upright.png
-// (9.48 px/mm); D.hourLen is 9.65 mm, which reaches the inner edge of the single batons (9.67 mm).
-const HOUR_LEN = 9.20;
-
 // Measured on crop_pw_dial.png (1130x1130, 24.512 px/mm, center (530.06, 560.25)) and verified
-// visually on timeandtide_124300_lume_macro.jpg and gassan_124300_0005_upright.png.
+// visually on timeandtide_124300_lume_macro.jpg, mono_124300_silver_4.jpg, and gassan_124300_0005_upright.png.
 const HOUR = {
-  len: HOUR_LEN,
+  len: D.hourLen,        // 9.20 mm (folded into dims.js from photo measurement)
   tail: 2.65,            // flat rectangular counter-tail behind pivot (mm)
   half: 0.55,            // half-width of parallel-sided blade (1.10 mm total)
-  bevel: 0.075,          // bevel width along edges and blunt tip
-  lume: [5.00, 8.10, 0.22], // inset rectangular lume strip: [from, to, half-width]
+  bevel: 0.055,          // bevel width along edges and blunt tip
+  lume: [2.55, 8.20, 0.30], // inset rectangular lume strip: [from, to, half-width] (matches real OP41 proportions)
   hub: 1.05,             // round hub radius (mm)
 };
 
@@ -34,8 +30,8 @@ const MINUTE = {
   len: D.minuteLen,      // 14.30 mm (from dims.js)
   tail: 2.65,            // flat rectangular counter-tail behind pivot (mm)
   half: 0.48,            // half-width of parallel-sided blade (0.96 mm total, sleeker than hour)
-  bevel: 0.065,          // bevel width along edges and blunt tip
-  lume: [5.00, 13.20, 0.17], // inset rectangular lume strip: [from, to, half-width]
+  bevel: 0.05,           // bevel width along edges and blunt tip
+  lume: [2.65, 13.25, 0.25], // inset rectangular lume strip: [from, to, half-width]
   hub: 0.92,             // round hub radius (mm)
 };
 

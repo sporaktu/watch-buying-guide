@@ -40,9 +40,9 @@ export const CLASP = {
 
   // Outer heights (outward `o` from pin line) — sleek thin OP Oysterclasp profile (hodinkee profile photo).
   face: 1.92,              // NOT IN DIMS: [E] brushed outer wing strips (links top out at BAND.thicknessUp = 1.6)
-  bandStep: 0.13,          // NOT IN DIMS: [R] subtle raised height of centre band (longitudinal step crease)
+  bandStep: 0.09,          // NOT IN DIMS: [R] subtle raised height of centre band (matches ablogtowatch closed clasp)
   bandHalf: 4.22,          // NOT IN DIMS: [R] half width of centre band (8.44 wide, matching centre row 8.34)
-  creaseHalf: 0.11,        // NOT IN DIMS: [E] half width of subtle angled step bevel framing the centre band
+  creaseHalf: 0.16,        // NOT IN DIMS: [E] softer angled step bevel framing the centre band
   coverUnder: 1.25,        // NOT IN DIMS: [E] inner floor of the cover channel
   capUnder: 1.30,          // NOT IN DIMS: [E] inner floor of the end-cap block
   lip: -0.58,              // NOT IN DIMS: [E] lower edge of outer polished walls (~2.50 mm tall)
@@ -255,7 +255,7 @@ function buildCrescentShell({ hw, xi, under, y0Fn, y1Fn, r0 = 0.16, r1 = 0.16, n
     let avgZ = 0;
     for (let k = 0; k < nrm.count; k++) avgZ += nrm.getZ(k);
     if (avgZ < 0) flipGeo(g);
-    polished.push(g);
+    brushed.push(g);
   };
   creaseStrip(-c1, -c0, C.face, BAND_TOP);
   creaseStrip(c0, c1, BAND_TOP, C.face);
@@ -458,40 +458,58 @@ function screwEnd(slotted, k = 1) {
 function buildEmbossedCoronet(baseO) {
   const polished = [];
   const dark = [];
-  const shapes = coronetShapes(C.coronet, 0, 0, 16).map((poly, i) =>
-    insetPoly(poly.map(([x, y]) => [-x, -y]), i === 10 ? -0.13 : i === 11 ? -0.05 : -C.embolden)
+  const rawShapes = coronetShapes(C.coronet, 0, 0, 16).map((poly) =>
+    poly.map(([x, y]) => [-x, -y])
   );
-  shapes.forEach((poly, i) => {
-    const isBall = i < 10 && i % 2 === 1;
-    const isBand = i === 10;
-    const isJewel = i === 11;
-    if (isBall) {
-      const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length;
-      const cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
-      const r = Math.hypot(poly[0][0] - cx, poly[0][1] - cy);
-      polished.push(new THREE.SphereGeometry(r, 18, 10).rotateX(Q).scale(1, 1, 0.85).translate(cx, cy, C.relief - r * 0.42));
-    } else if (isBand) {
-      polished.push(bevelPlate(poly, -0.16, C.relief + 0.02, 0.09, { drop: 0.11 }));
-    } else if (isJewel) {
-      // Hollow oval base: keep the jewel rim bright polished and place a delicate recess strictly inside.
-      polished.push(bevelPlate(poly, -0.16, C.relief + 0.04, 0.06, { drop: 0.06 }));
-    } else {
-      polished.push(bevelPlate(poly, -0.16, C.relief, 0.08, { drop: 0.12 }));
-    }
-  });
-  // Delicate recessed oval eyelet strictly inside the lower jewel/base (at +0.455*h after PI rotation)
-  // so the curved band stays gleaming polished.
-  const aperture = coronetAperture(C.coronet, 0, 0, 20).map(([x, y]) => {
-    const cy0 = -0.345 * C.coronet;
-    return [-(x * 0.56), 0.455 * C.coronet - (y - cy0) * 0.54];
-  });
-  dark.push(bevelPlate(aperture, -0.02, C.relief + 0.05, 0));
+  // Build each prong as a smooth tapered rounded rod (no flat dark-reflecting top face).
+  for (let i = 0; i < 5; i++) {
+    const prong = rawShapes[i * 2];
+    const ball = rawShapes[i * 2 + 1];
+    // Ball centre & radius
+    const bx = ball.reduce((s, p) => s + p[0], 0) / ball.length;
+    const by = ball.reduce((s, p) => s + p[1], 0) / ball.length;
+    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) + C.embolden * 0.72;
+    polished.push(new THREE.SphereGeometry(br, 20, 12).rotateX(Q).scale(1, 1, 0.78).translate(bx, by, C.relief * 0.78));
 
-  // Tilt slightly to match the cover's arched slope at coronetY.
+    // Prong foot midpoint (vertices 0 & 3 vs 1 & 2: pick farther pair from ball)
+    const d01 = Math.hypot((prong[0][0] + prong[1][0]) / 2 - bx, (prong[0][1] + prong[1][1]) / 2 - by);
+    const d23 = Math.hypot((prong[2][0] + prong[3][0]) / 2 - bx, (prong[2][1] + prong[3][1]) / 2 - by);
+    const foot = d01 > d23 ? [(prong[0][0] + prong[1][0]) / 2, (prong[0][1] + prong[1][1]) / 2] : [(prong[2][0] + prong[3][0]) / 2, (prong[2][1] + prong[3][1]) / 2];
+    const tip = d01 > d23 ? [(prong[2][0] + prong[3][0]) / 2, (prong[2][1] + prong[3][1]) / 2] : [(prong[0][0] + prong[1][0]) / 2, (prong[0][1] + prong[1][1]) / 2];
+    const dx = tip[0] - foot[0], dy = tip[1] - foot[1];
+    const len = Math.hypot(dx, dy);
+    const ang = Math.atan2(dy, dx) - Q;
+    const rod = new THREE.CylinderGeometry(br * 0.44, br * 0.88, len, 14, 1);
+    rod.scale(1, 1, 0.62);
+    rod.rotateZ(ang);
+    rod.translate((foot[0] + tip[0]) / 2, (foot[1] + tip[1]) / 2, C.relief * 0.60);
+    polished.push(rod);
+  }
+
+  // Smooth rounded oval ring base (hollow inside, catches bright studio light from every angle).
+  const ringPts = [];
+  const rx = 0.34 * C.coronet, ry = 0.145 * C.coronet, ringCy = 0.335 * C.coronet;
+  for (let k = 0; k < 28; k++) {
+    const a = (Math.PI * 2 * k) / 28;
+    ringPts.push(new THREE.Vector3(Math.cos(a) * rx, ringCy + Math.sin(a) * ry, C.relief * 0.62));
+  }
+  const ringCurve = new THREE.CatmullRomCurve3(ringPts, true);
+  const ringGeo = new THREE.TubeGeometry(ringCurve, 48, 0.24, 12, true);
+  ringGeo.scale(1, 1, 0.80);
+  polished.push(ringGeo);
+
+  // Subtle dark hollow eyelet strictly inside the oval ring base (recessed against brushed cover).
+  const eye = new THREE.CylinderGeometry(1, 1, 0.08, 24)
+    .rotateX(Q)
+    .scale(rx * 0.72, ry * 0.62, 1)
+    .translate(0, ringCy, 0.02);
+  dark.push(eye);
+
+  // Subtle soft satin/smooth tilt so emblem shines silver rather than mirroring the dark floor panel.
   const tilt = Math.atan(bowSlope(C.coronetY));
   return {
-    polished: join(polished).rotateX(tilt + 0.02).translate(0, C.coronetY, baseO),
-    dark: join(dark).rotateX(tilt + 0.02).translate(0, C.coronetY, baseO),
+    polished: join(polished).rotateX(tilt).translate(0, C.coronetY, baseO),
+    dark: join(dark).rotateX(tilt).translate(0, C.coronetY, baseO),
   };
 }
 
