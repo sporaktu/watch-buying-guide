@@ -1,26 +1,19 @@
-// One well-shaped bracelet link, for every watch that wears links: the line a bracelet lies on, the side profile of a
-// link as numbers, and the surface of a link as one grid swept across its width. A watch's bracelet.js keeps its own
-// figures (pitch, widths, taper, thickness, end links, clasp, fillers, checks) and asks here for the shape.
+// The surface of a bracelet link, for every watch that wears links: a side profile swept across the width of its row
+// as one grid, and the measured ratios of the two Rolex bracelets. A watch's bracelet.js keeps its own figures (pitch,
+// widths, taper, thickness, end links, clasp, fillers, checks) and asks here for the surface.
 //
-// Why this file exists. Left to themselves, builders get a link wrong in one of two ways, and both show at once on a
-// bracelet that wraps a wrist:
-//   - a flat plate with a small radius on each corner: the row of plates reads as a polygon of square blocks, with a
-//     bend at every joint;
-//   - a plate with a strong dome or deeply rolled ends: the row reads as a string of bumps.
-// A real Oyster bracelet on a wrist reads as ONE smooth band of metal, cut across by hairlines. Each link's outer
-// face is an arc whose radius is about the wrist's own (three link lengths), so neighbouring tops are tangent where
-// they meet; the ends are eased by a small radius only, and the gap between two links is a hairline.
-// So a link is drawn in two steps:
-//   1. bandLine(pins, pitch): the smooth line through the solved loop (a chain of straight segments is a polygon;
-//      this is the curve it stands for). Every link is cut from that one line with line.bend(), so the outer face of
-//      the whole bracelet is a single smooth surface however the loop bends, and each link is the gentle arch it is
-//      on the watch;
-//   2. linkProfile() / linkTop(): the straight link (ends, corners, the little crown of its own), in (s, v): s the
-//      distance along the chain, v the height above the pin line. piece() sweeps the bent profile across the row.
-// Across the bracelet the outer face falls gently to each side, and the edge where a brushed top meets the bracelet's
-// polished side is a true radius with the side face itself standing out in a slight dome.
-// OYSTER and JUBILEE below hold the measured ratios (docs/watch3d-playbook.md has where they came from); linkSizes()
-// turns them into millimetres for one link.
+// Where a link's side profile comes from:
+//   - an Oyster (or any flat three-row link hinged on one screw): kit/knuckle.js. Every bar ends in a round about its
+//     screw at one end and stops crisp, a gap short of the next link's round, at the other; its top and underside are
+//     single curves tangent to both rounds, so the row of rigid links reads as one smooth band at any bend.
+//     OYSTER below holds the ratios; kit/knuckle.js has the reasons and the check (checkBand).
+//   - a Jubilee: linkProfile() here, a half-moon (JUBILEE below); kit/jubilee.js builds the whole bracelet.
+// Left to themselves, builders get an Oyster link wrong in one of two ways, and both show at once on a bracelet that
+// wraps a wrist: a flat plate that runs on past its screws (the row reads as a polygon of square blocks that shingle
+// as the joints turn), or a plate with a strong dome or deeply rolled ends (the row reads as a string of bumps).
+// Across the bracelet a link's top is all but flat; the edge where a brushed top meets the bracelet's polished side is
+// a true radius, with the side face itself standing out in a slight dome (piece(), sideBright()).
+// docs/watch3d-playbook.md, section 4.1, has where the figures came from.
 //
 // Units mm. A profile is a closed polygon of [y, z], anticlockwise seen from +X: +Y along the link, +Z outward (away
 // from the wrist), the pin line at z = 0.
@@ -28,22 +21,21 @@ import * as THREE from '../vendor/three.module.js';
 import { BRUSH_TILE } from './geo.js';
 
 /**
- * The Oyster's three-piece link, as ratios of the link's own length (end to end, along the bracelet), thickness and
- * row width. Measured on press photographs of the 124270, 126720VTNR and 126610LV bracelets.
+ * The Oyster's three-row link, as ratios of the pitch (screw to screw), the thickness and the row's width. Measured on
+ * photographs of the 124300, 124270, 126720VTNR and 126610LV bracelets (side-on, top-down and at low angles).
+ * kit/knuckle.js makes the side profiles: knuckleBars() the layout, knuckleLink() a link, checkBand() the check.
  */
 export const OYSTER = {
-  crown: 0.040,      // x length: a link laid straight is this much lower at its ends than in the middle: an arc of three
-                     // link lengths' radius. Use it only for a link drawn straight
-  crownOnLine: 0.006,   // x length: what is left of that for a link bent along bandLine(), which already gives it its arc
-  endAlong: 0.032,   // x length: the top is eased into each end face over this length (0.3 on a 10 mm link)
-  endDown: 0.095,    // x thickness: and this far down: a small radius, so the joint is a hairline with a soft lip
-  sq: 2.0,           // that easing is a quarter ellipse (2); higher is squarer
-  gap: 0.018,        // x length: between two links of one row (0.18 on a 10 mm link)
-  underR: 0.22,      // x thickness: radius of the wrist-side corners
-  hollow: 0.02,      // x thickness: the underside is this much higher in the middle
+  thickness: 0.28,   // x pitch: 2.84 on the 124300's 10.2 (measured 0.278). Use the watch's own figure where it has one
+  gap: 0.016,        // x pitch: between a bar's crisp end and the round of the next link (0.16 on a 10.2 pitch)
+  lipTop: 0.30,      // x thickness: corner radius of a crisp end on the outer face
+  lipUnder: 0.40,    // x thickness: and on the wrist face, visibly rounder
+  // (the round end's radius is half the thickness, about the screw: so the outer rows' seams and the centre row's are
+  // thickness + gap apart, 0.3 of the pitch, not half a pitch)
   edge: 0.085,       // x row width: radius of the polished edge between an outer link's top and the bracelet's side
   dome: 0.035,       // x thickness: the polished side face stands this far out in its middle
-  crownAcross: 0.018,   // x row width: fall of the top from the middle of a row to each long edge
+  crownOuter: 0.045, // mm, at most: fall of an outer row's top from its middle to the polished edge. The tops are flat across
+  crownCentre: 0.025,   // mm, at most: the centre row's, to each side
   hair: 0.10,        // mm: radius of an edge beside the hairline between two rows
 };
 
@@ -60,7 +52,6 @@ export const JUBILEE = {
   aspect: 2.2,       // a visible link's length, end to end, over its thickness (2.0 to 2.5 on the photographs)
   pin: 0.39,         // x thickness: the pin line's height above the wrist side
   crown: 0.0,        // the roll below is the whole dome
-  crownOnLine: 0.0,
   endAlong: 0.50,    // x length: the roll runs from the middle of the piece to its end: no flat
   endDown: 0.765,    // x thickness: the top comes this far down at the end face; a short end face is left under it
   sq: 2.2,           // a little fuller than an ellipse: the arc meets the end steeply
@@ -74,63 +65,27 @@ export const JUBILEE = {
   hair: 0.10,
 };
 
-/** A link's sizes in mm from a table of ratios: length end to end, thickness, and (optionally) the row's width. */
+/** A link's sizes in mm from a table of ratios: length (the pitch, for an Oyster), thickness, and the row's width. */
 export function linkSizes(ratios, { length, thickness, width = 0 }) {
+  const r = (k) => ratios[k] ?? 0;
   return {
-    crown: ratios.crown * length,
-    crownOnLine: (ratios.crownOnLine ?? 0) * length,
-    endAlong: ratios.endAlong * length,
-    endDown: ratios.endDown * thickness,
-    sq: ratios.sq,
-    gap: (ratios.gap ?? 0) * length,
-    underR: ratios.underR * thickness,
-    hollow: ratios.hollow * thickness,
-    edge: ratios.edge * width,
-    dome: ratios.dome * thickness,
-    crownAcross: ratios.crownAcross * width,
-    crownAcrossCentre: (ratios.crownAcrossCentre ?? ratios.crownAcross) * width,
-    hair: ratios.hair,
+    crown: r('crown') * length,
+    endAlong: r('endAlong') * length,
+    endDown: r('endDown') * thickness,
+    sq: ratios.sq ?? 2,
+    gap: r('gap') * length,
+    underR: r('underR') * thickness,
+    hollow: r('hollow') * thickness,
+    lipTop: r('lipTop') * thickness,
+    lipUnder: r('lipUnder') * thickness,
+    edge: r('edge') * width,
+    dome: r('dome') * thickness,
+    crownAcross: r('crownAcross') * width,
+    crownAcrossCentre: (ratios.crownAcrossCentre ?? r('crownAcross')) * width,
+    crownOuter: r('crownOuter'),
+    crownCentre: r('crownCentre'),
+    hair: r('hair'),
   };
-}
-
-// ---------------------------------------------------------------------------------------------------------------
-// The band line
-
-/**
- * The smooth line a bracelet lies on. `pins` are the solved loop's pins, [y, z] each, `pitch` apart: a polygon. The
- * line runs straight from the first pin to the middle of the first segment, rounds each inner pin from the middle of
- * one segment to the middle of the next (a parabola tangent to both, so the line has no corner anywhere), and runs
- * straight from the middle of the last segment through the last pin; past either end it carries straight on. At an
- * inner pin it passes inside the pin by a quarter of pitch x sin(turn / 2): 0.4 mm on a 10 mm link turning 20 degrees.
- *
- * s is the distance along the chain from pins[first] (pin first + k is at s = k * pitch): give a pin before the loop's
- * first one, on the end link's own line, and the first link leaves the end link without a corner too. Returns
- *   at(s)        { p: [y, z] on the line, t: unit tangent, n: unit normal, outward }
- *   point(s, v)  the point v above the line at s (v > 0 outward)
- *   bend(profile, origin, heading)   a straight profile of [s, v] carried onto the line and given in the frame of a
- *                piece placed at `origin` and turned to `heading` (leave both out for the loop's own y, z)
- * Cut every link of a row from this one line and the row's outer face is one smooth surface.
- */
-export function bandLine(pins, pitch, first = 0) {
-  const n = pins.length;
-  const mid = (i) => [(pins[i][0] + pins[i + 1][0]) / 2, (pins[i][1] + pins[i + 1][1]) / 2];
-  const out = (p, ty, tz) => { const l = Math.hypot(ty, tz) || 1; return { p, t: [ty / l, tz / l], n: [-tz / l, ty / l] }; };
-  const at = (s) => {
-    const u = s / pitch + first, k = Math.round(u);
-    if (n < 3 || k < 1 || k > n - 2) {
-      const i = k < 1 ? 0 : n - 2, a = pins[i], b = pins[i + 1], f = u - i;
-      return out([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], b[0] - a[0], b[1] - a[1]);
-    }
-    const t = u - (k - 0.5), A = mid(k - 1), C = pins[k], E = mid(k), w0 = (1 - t) * (1 - t), w1 = 2 * t * (1 - t), w2 = t * t;
-    return out([w0 * A[0] + w1 * C[0] + w2 * E[0], w0 * A[1] + w1 * C[1] + w2 * E[1]],
-      (1 - t) * (C[0] - A[0]) + t * (E[0] - C[0]), (1 - t) * (C[1] - A[1]) + t * (E[1] - C[1]));
-  };
-  const point = (s, v = 0) => { const q = at(s); return [q.p[0] + q.n[0] * v, q.p[1] + q.n[1] * v]; };
-  const bend = (profile, origin = [0, 0], heading = 0) => {
-    const c = Math.cos(heading), sn = Math.sin(heading);
-    return profile.map(([s, v]) => { const p = point(s, v), y = p[0] - origin[0], z = p[1] - origin[1]; return [y * c + z * sn, -y * sn + z * c]; });
-  };
-  return { at, point, bend, pitch };
 }
 
 export const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -393,7 +348,7 @@ export function strip(G, j0, j1, uv, grey, i0 = 0, i1 = G.rows - 1) {
 }
 
 /**
- * One piece of steel: `prof` swept from xa to xb. shade[i] is the grey of profile point i on the skin. A side marked
+ * One piece of steel: `prof` swept from xa to xb. shade[i] is the grey of profile point i on the skin. uRef: see below. A side marked
  * `bright` (sideBright) is the bracelet's own edge: its round edge and side face are polished and domed, whatever
  * the skin's finish; the other sides (sideHair) face a hairline and are in shade, `hairGrey`. With `satinUnder`, the
  * direction [y, z] that is down for this piece, the part of the skin that faces the wrist is given apart, as `under`
@@ -402,13 +357,24 @@ export function strip(G, j0, j1, uv, grey, i0 = 0, i1 = G.rows - 1) {
  * bracelet, grey vertex colour), the grid, and faceAt(side, y, z): how far side -1 or +1's face stands out of its
  * edge line at (y, z), for seating a screw head on it.
  */
-export function piece(prof, shade, xa, xb, { a, b, crown = 0, nTop = 6, uOff = 0, satinUnder = null, hairGrey = 0.3, tile = BRUSH_TILE }) {
+export function piece(prof, shade, xa, xb, { a, b, crown = 0, nTop = 6, uOff = 0, uRef = null, satinUnder = null, hairGrey = 0.3, tile = BRUSH_TILE }) {
   const G = sweep(prof, xa, xb, { a, b, crown, nTop }), n = G.n, kinds = G.kinds;
   const len = [0];
   for (let i = 1; i <= n; i++) { const p = prof[i - 1], q = prof[i % n]; len.push(len[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
   const jA0 = a.rings + 1, jA1 = jA0 + a.n, jB0 = jA1 + nTop + 2, jB1 = jB0 + b.n, last = jB1 + b.rings + 1;
   const sA = a.bright ? jA1 - 1 : jA0, sB = b.bright ? jB0 + 1 : jB1;   // where the skin's finish gives way to the side's
-  const uv = (i, j, x, out) => { out[0] = (len[i] + uOff) / tile; out[1] = x / tile; };
+  // uRef = [y, z, u]: the grain's U is the distance along the BAND, u mm at the point of the profile nearest (y, z) and
+  // growing with y there, so the brushing runs on from link to link as on one sheet. Without it U is the distance
+  // round this profile from its first point, plus uOff.
+  let iRef = 0, u0 = uOff, uDir = 1;
+  if (uRef) {
+    let best = Infinity;
+    prof.forEach((q, i) => { const d = Math.hypot(q[0] - uRef[0], q[1] - uRef[1]); if (d < best) { best = d; iRef = i; } });
+    const p0 = prof[(iRef + n - 1) % n], p1 = prof[(iRef + 1) % n], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+    uDir = Math.sign(p1[0] - p0[0]) || 1;
+    u0 = uRef[2] + uDir * ((prof[iRef][0] - uRef[0]) * (p1[0] - p0[0]) + (prof[iRef][1] - uRef[1]) * (p1[1] - p0[1])) / l;
+  }
+  const uv = (i, j, x, out) => { out[0] = (u0 + uDir * (len[i] - len[iRef])) / tile; out[1] = x / tile; };
   const grey = (i, j) => {
     const q = kinds[j], s = shade[i % n];
     if (q.cap) return (q.cap < 0 ? a : b).bright ? 0.88 + 0.1 * (1 - q.g) : hairGrey;

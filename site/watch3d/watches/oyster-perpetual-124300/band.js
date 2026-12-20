@@ -2,9 +2,12 @@
 // (6 per half) tapering from 21.0 at the lugs to 16.2 at the folding Oysterclasp (33.0 mm pin-to-pin).
 // Pure maths (no three.js, no canvas), so node can check the loop before any link mesh is drawn.
 //
-// Each link k is one rigid unit (two outer bars from s = k*pitch - pitch/4 to k*pitch + 3*pitch/4 holding screw k,
-// and one centre bar from s = k*pitch + pitch/4 to k*pitch + 5*pitch/4 holding screw k+1).
+// Each link k is one rigid unit hinged like the real one (kit/knuckle.js): its two outer bars end in a round knuckle
+// about its own screw k (s = k*pitch - r) and stop crisp a gap short of the next link's knuckle; its centre bar starts
+// crisp a gap past the previous link's knuckle and ends in a round knuckle about screw k+1 (s = (k+1)*pitch + r).
+// r is half the link's thickness, so the rows are staggered by thickness + gap (0.29 of the pitch), not half a pitch.
 import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
+import { knuckleBars } from '../../kit/knuckle.js';
 import { D, lugSlope, underLugTop } from './dims.js';
 
 /** Written figures, mm. Sources/estimates: research/watch3d/oyster-perpetual-124300.md. */
@@ -24,7 +27,7 @@ export const BAND = {
   rowCentre: 8.8,        // [E] centre row width at the lugs (scaled for 21 mm Oyster)
   centreTaper: 0.08,     // [E] outer rows carry nearly all taper (centre: 8.8 -> 8.42)
   rowGap: 0.08,          // [E] clearance between neighbouring rows
-  endGap: 0.18,          // [R] the hairline between consecutive bars in a row: their end faces are parallel (bracelet.js)
+  endGap: 0.16,          // [R] hairline between a bar's crisp end and the next link's knuckle (0.016 of the pitch)
   topGap: 0.12,          // [E] end link top sits this far below lug tops
   pinBaseY: 24.3,        // [E] point along lug-top curve where screw 0 is hung
   // Symmetric wrist profile: turns come out [15.4, 23.5, 30.2, 30.2, 23.5, 15.4] deg, seam at [0, -44.44].
@@ -51,8 +54,7 @@ export function rowsAt(w, o = BAND) {
 
 /** Distances along the chain from pin 0 for link k: { outer: [s0, s1], centre: [s0, s1] }. */
 export function barsOf(k, o = BAND) {
-  const p = o.pitch;
-  return { outer: [k * p - p / 4, k * p + (3 * p) / 4], centre: [k * p + p / 4, k * p + (5 * p) / 4] };
+  return knuckleBars(k, { pitch: o.pitch, r: o.thicknessUp, gap: o.endGap });
 }
 
 /** Bracelet width at distance s from pin 0 (negative s between the lugs stays at widthLug). */
@@ -70,7 +72,7 @@ export function solveBand(o = BAND) {
   const p0 = firstPin(o);
   const L = solveLoop(o, { pin0: p0 });
   const failures = checkLoop(L);
-  const N = o.segments, q = o.pitch / 4;
+  const N = o.segments, r = o.thicknessUp;
   if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) {
     failures.push(`the written pin0 ${o.pin0} is not the pin hung from the lug top, [${p0.map(v => v.toFixed(3))}]`);
   }
@@ -86,8 +88,8 @@ export function solveBand(o = BAND) {
     const pts = [[p, `pin ${k}`]];
     if (k < N) {
       const c = Math.cos(L.heading[k]), s = Math.sin(L.heading[k]);
-      if (k > 0) pts.push([[p[0] - q * c, p[1] - q * s], `near end of link ${k} outer bars`]);
-      pts.push([[p[0] + 5 * q * c, p[1] + 5 * q * s], `far end of link ${k} centre bar`]);
+      if (k > 0) pts.push([[p[0] - r * c, p[1] - r * s], `near end of link ${k} outer bars`]);
+      pts.push([[p[0] + (o.pitch + r) * c, p[1] + (o.pitch + r) * s], `far end of link ${k} centre bar`]);
     }
     for (const [[y, z], what] of pts) {
       if (z + o.thicknessUp > D.backZ && Math.abs(y) < D.backR) failures.push(`${what} sits inside the case back`);
