@@ -670,8 +670,15 @@ export function buildBracelet({ M, report }) {
 
   // Guard M.* for node loopcheck where M is a Proxy returning undefined.
   if (M && M.brushedAO && M.polishedAO) {
+    // Clone M.brushedAO (never mutating kit) so the 12 o'clock link reflecting env.js's overhead bank
+    // retains crisp visible brushing instead of clipping flat white, while matching gassan's satin tone.
+    const brushedMat = M.brushedAO.clone();
+    brushedMat.name = 'braceletBrushedAO';
+    brushedMat.roughness = 0.42;
+    brushedMat.envMapIntensity = 0.80;
+    brushedMat.normalScale = new THREE.Vector2(0.95, 0.95);
     group.add(
-      mesh(brushedGeo, M.brushedAO, 'bracelet brushed tops and backs'),
+      mesh(brushedGeo, brushedMat, 'bracelet brushed tops and backs'),
       mesh(polishedGeo, M.polishedAO, 'bracelet polished flanks and screws'),
       mesh(darkGeo, darkMat, 'bracelet joint shadows and screw slots'),
     );
