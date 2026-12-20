@@ -170,3 +170,25 @@ Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. R
 - The seconds disc's lume is not confirmed by a source; the model already had it as lume, and it is kept.
 - Sources: https://www.bobswatches.com/pre-owned-rolex-yacht-master-40-slate-chromalight-dial-ref-126622.html ;
   https://majestixcollection.com/blog/watch-review/rolex-yacht-master-40-126622-review/
+
+## Bracelet link shape (2026-12-20)
+
+The owner's note on every Oyster on the site: "The links have more of a curve on the outside to prevent that
+squared off look ... The real one is more elegant and sleek." The links were flat-topped blocks with a thin chamfer,
+so the bracelet wrapped the wrist as a polygon of plates. The link's shape now comes from the kit
+(`kit/link.js`, `OYSTER`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios and their sources): every
+link is cut from one smooth line through the solved loop (`bandLine`), so each is the gentle arch it is on the
+watch and the outer face of the whole bracelet is one curve with hairline joints; the ends are eased by a small
+radius, the edge between the brushed top and the polished side is a true radius, and the side face stands out in a
+slight dome. This watch's own figures (pitch, widths, taper, thickness, end links, clasp) are unchanged unless
+listed below. Where an earlier section of this file describes the links' shape or gives the counts, this section
+replaces it.
+
+- Changed figures: none in `band.js`. The local sweep and profile helpers in `bracelet.js` moved to the kit.
+- Brushed outer links, polished centre links (satin on the wrist side), polished sides.
+- Measures: 1,154,199 triangles in 103 draw calls (before: 1,232,199 in 103); bracelet 168,472 triangles in 6
+  meshes; `bracelet.js` 370 lines (was 568).
+- Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
+  (`links-side=90,0,60,0,30.2,-10`, `links-top=0,68,60,0,30.2,-10`): exit 0, 0 warnings. Loop check: passes (20
+  pins, 18 links, 125.8 mm, largest joint turn 21.6 degrees, 0.14 least room between links of a row).
+- Before and after: `~/Pictures/watch3d/oyster-bracelet/yacht-master-before-after.jpg`.

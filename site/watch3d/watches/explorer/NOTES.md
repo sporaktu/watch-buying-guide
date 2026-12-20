@@ -172,3 +172,29 @@ Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. R
 - Sources: https://assets.rolex.com/api/brochure/en-us/explorer/m124270-0001.pdf ;
   https://www.watchguys.com/pages/rolex-explorer-124270-review ;
   https://www.watchguys.com/blogs/watch-comparisons/rolex-explorer-114270-vs-124270
+
+## Bracelet link shape (2026-12-20)
+
+The owner's note on every Oyster on the site: "The links have more of a curve on the outside to prevent that
+squared off look ... The real one is more elegant and sleek." The links were flat-topped blocks with a thin chamfer,
+so the bracelet wrapped the wrist as a polygon of plates. The link's shape now comes from the kit
+(`kit/link.js`, `OYSTER`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios and their sources): every
+link is cut from one smooth line through the solved loop (`bandLine`), so each is the gentle arch it is on the
+watch and the outer face of the whole bracelet is one curve with hairline joints; the ends are eased by a small
+radius, the edge between the brushed top and the polished side is a true radius, and the side face stands out in a
+slight dome. This watch's own figures (pitch, widths, taper, thickness, end links, clasp) are unchanged unless
+listed below. Where an earlier section of this file describes the links' shape or gives the counts, this section
+replaces it.
+
+- Changed figures: `band.js` `endGap` 0.5 to 0.18 (the hairline between two bars of a row; their end faces are now
+  parallel). The end link's top is laid out on the same line as the links, so the first link leaves it without a
+  corner.
+- All links brushed, as the 124270's are; polished sides.
+- Measures: 544,411 triangles in 153 draw calls (before: 537,355 in 153); bracelet 84,828 triangles; `bracelet.js`
+  594 lines.
+- Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
+  (`links-side=90,0,60,0,31,-12`, `links-top=0,65,60,0,31,-12`): exit 0, 0 warnings. Loop check: passes (12 pins,
+  10 links, 138 mm, largest joint turn 35 degrees); least room between bars 0.113; the end link's centre tab is
+  0.90 below the lugs and the first link 0.97.
+- Still true: the first link and the end link's tab hang 0.9 to 1.0 below the lug's underside.
+- Before and after: `~/Pictures/watch3d/oyster-bracelet/explorer-before-after.jpg`.

@@ -111,3 +111,42 @@ Close-up cameras: dial=0,0,45,0,0,8 crown=75,25,40,20,0,3 lug=40,35,50,14,-18,3 
 
 ## Not checked
 Frame rate on a graphics card, Firefox, Safari, a phone.
+
+## Jubilee link shape (2026-12-20)
+
+The owner's note: "the jubilee bracelets are slightly off too". The bracelet is now built by the kit
+(`kit/jubilee.js`, with `JUBILEE` in `kit/link.js`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios
+and their sources), and `bracelet.js` here is a thin wrapper that hands it this watch's `band.js`, loop, lugs and
+materials. Seen from the side every piece is a half-moon: a flat wrist side with small round corners and one arc
+over the top with no flat in it, so the valley between two links is a deep V. A visible link is 5.6 long and 2.55
+thick (2.2 to 1; the photographs give 2.0 to 2.5). The pins sit low (1.0 above the wrist side, 1.55 below the
+crown), which is what lets the lower corners of two links clear each other as the loop bends. The three centre
+pieces are rounded across as well. Where an earlier section of this file describes the links or gives the counts,
+this section replaces it.
+
+What was wrong before, against the photographs:
+- the links were flat lozenge bars 6.5 long on a 4.5 pitch, which overlapped and cut through each other: no dome,
+  no valleys, plates;
+- the three gold centre rows read as continuous rails, not as offset grains;
+- the loop was 194 mm round, far too big for the head (the Side view ran off the picture);
+- the end link was five flat bars 3.0 thick.
+
+- `band.js` rewritten on the GMT-Master II's pattern: pitch 2.9, 17 segments a half, rows 5.5 / 3.0 / 3.0 / 3.0 /
+  5.5 with 0.07 between, 20 to 16 mm in the first 20 mm, 1.55 above and 1.0 below the pin line, 0.2 between links
+  of a row. All `[E]` except the 20 mm lug width; the link's proportions are `[R]` from the photographs.
+- Outer rows brushed steel, centre rows polished yellow gold with a satin gold wrist side, polished steel sides.
+- `clasp.js`: the knuckles at each end of the cover are now in rows 1, 3 and 5 (the bracelet's last pieces are in
+  rows 2 and 4), the centre one in gold. Cover, coronet and wording are untouched.
+- The whole band is baked into one mesh per material (the kit's `merged: true`); nothing on it moves.
+- Slotted screw heads on the last four links of each half only, on the 9 o'clock side. No pins are drawn; a dark
+  sheet in each segment shuts the hairlines: a trick, stated.
+- Measures: 588,676 triangles in 228 draw calls (before: 657,988 in 222); bracelet 130,592 triangles in 4 meshes;
+  `bracelet.js` 43 lines.
+- Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
+  (`links-side=90,0,36,0,33.2,-13`, `links-top=0,67,36,0,33.2,-13`): exit 0, 0 warnings. Loop check: passes (36
+  pins, 34 links, 130.6 mm, largest joint turn 12.8 degrees). The builder's own check: least room between two
+  links of a row 0.045; the end link 0.154 and 0.137 from the first links. It was seen to fail here first
+  ("links 14 and 16 are 0.019 apart") and the corner radius was eased from 0.175 to 0.2 of the thickness.
+- The flat still was baked again with the playbook's exact command. The committed one was out of date: it showed
+  the plain markers from before round 1, and now shows the diamond markers the dial has.
+- Before and after: `~/Pictures/watch3d/oyster-bracelet/datejust-126233-before-after.jpg`.

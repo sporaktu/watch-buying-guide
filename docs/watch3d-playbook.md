@@ -81,6 +81,8 @@ mid-case. Angles on the dial are degrees clockwise from 12.
 | `geo.js` | Geometry: `lathe` (bodies of revolution, with `mod` for teeth and flutes), `extrude` (a profile swept along X), `gridGeo` (any surface from a grid, true normals), `roundPoly`, `arc`, `bevelPlate` (markers, hands), `flatRing`, `planarUV`, `merge`, `xform`, `rng`. |
 | `type.js` | Lettering on canvas textures in millimetres: `mmCanvas`, `digits`, `letters`, `arcLetters`, `onCircle`, `polar`. |
 | `loop.js` | A bracelet as numbers: `solveLoop`, `widthAt`, `checkLoop`, `reportLoop`. No three.js, so node can run it. |
+| `link.js` | One well-shaped bracelet link (section 4.1): `OYSTER` and `JUBILEE` (the measured ratios), `linkSizes` (ratios to millimetres), `bandLine` (the smooth line through a solved loop; every link is cut from it), `linkProfile` and `linkTop` (a link's side profile), `piece` (the link's surface swept across its row, with the polished edge radius and the hairline edges), `sideBright`, `sideHair`, `placed`, `polyGap` (the room between two links at the loop's angles). Every link on the site comes from here. |
+| `jubilee.js` | The whole Jubilee bracelet, links and end links, from a watch's own `band.js`, loop and lugs: `buildJubilee({ band, rowsAt, rowsOf, bandWidth, loop, dims, end, materials, screwLinks, merged })`. A Jubilee watch's `bracelet.js` is a thin wrapper (`gmt-master-ii/`, `datejust-126233/`). |
 | `finishes.js` | Movement decoration for display backs: `makeFinishes(M)` gives perlage, stripes, sunburst, grain, snail and brushed finishes; `plate`, `wheel`, `jewel`, `screw`, `hairspring`, `beat`, `rotorSwing`. |
 | `night.js` | The night view. You only tag materials (below). |
 | `env.js` | The studio the steel reflects. Leave it alone. |
@@ -183,7 +185,7 @@ numbers; a run over a limit says why in its notes.
 | What | Budget | For scale |
 |---|---|---|
 | Triangles (the stage's own count, shadow pass included, hero view) | 850,000 or fewer; never over 1,250,000 | Pembroke III 408,644; Explorer 537,355; GMT-Master II 823,217; Yacht-Master 1,232,199 |
-| Draw calls | 300 or fewer | Merge the links of a bracelet row. Yacht-Master 103; GMT-Master II 285; Navitimer 339 |
+| Draw calls | 300 or fewer | Merge the links of a bracelet row. Yacht-Master 103; GMT-Master II 253; Navitimer 339 |
 | Textures | Dial: one colour canvas up to 4096 square and one surface canvas up to 2048 square. One strap texture may be 4096 by 3072. Smaller elsewhere. | 4096 across a 40 mm dial is 102 pixels a millimetre |
 | Painting a canvas at load | 2 seconds or less each | A strap's leather: 1.1 to 2 s |
 | Load | The watch on screen within 6 seconds on a graphics card, as `tools/watch3d-console.mjs` prints it ("watch showing: yes ... after N s") | GMT-Master II 1.1 s; Yacht-Master 1.8 s; Pembroke III 5.5 s (most of it painting the strap) |
@@ -238,14 +240,83 @@ read in order.
   text comes out mirrored.
 - Hands: `rotation.z = -degrees`. The hour hand's angle includes the minutes. A seconds hand steps by the movement's
   beat (8 steps a second for 28,800 an hour).
-- Bracelet: numbers first. `solveLoop` and `checkLoop` pass before any link is drawn. Rows laid like bricks, a rod
-  through every pin, 0.07 mm between rows, dark fillers behind the gaps so no daylight shows, a visible taper from
-  lug to clasp. The end link shares the lug's top line (one function in `dims.js`). The clasp is one part built
-  across the seam of the loop, with a cover, blades, hinge and catch: a plate is not a clasp.
+- Bracelet: numbers first. `solveLoop` and `checkLoop` pass before any link is drawn. The link's shape comes from
+  `kit/link.js`, never from a box with rounded corners (section 4.1). Rows laid like bricks, 0.07 mm between rows,
+  something dark behind every gap so no daylight shows (a rod through the pin where the pin can be seen, a shadow
+  sheet where it cannot), a visible taper from lug to clasp. The end link shares the lug's top line (one function
+  in `dims.js`). The clasp is one part built across the seam of the loop, with a cover, blades, hinge and catch: a
+  plate is not a clasp.
 - Strap: the path as numbers with a check that can fail; real holes, keepers, stitching, a lining; the tail kept
   short enough not to stand above the watch in the Front view.
 
 `docs/watch3d-lessons.md` has the long form of these, part by part, from the first watch.
+
+### 4.1 The shape of a link: Oyster and Jubilee
+
+A bracelet on a wrist reads as one smooth band of metal cut across by hairlines. It does not read as a row of
+plates, and it does not read as a string of beads. Both mistakes have shipped here (section 6, mistake 16), so the
+shape now lives in the kit and a watch supplies only its own figures. All ratios below were measured on named press
+photographs (Fratello's side-on picture of a closed 126720VTNR bracelet, Worn & Wound's and Monochrome's 124270
+pictures, Monochrome's 126610LV, Time+Tide's, Fratello's and aBlogtoWatch's 126710 and Datejust 126234/126333
+pictures); they are `[R]` figures, good to about a tenth of their value. No maker or press source gives a link's
+thickness or pitch, so measure your own reference again and write what you found.
+
+**The Oyster (three rows).** `OYSTER` in `kit/link.js`; a watch's `bracelet.js` asks `linkSizes(OYSTER, {...})`.
+
+| What | Ratio | On a 10 mm link |
+|---|---|---|
+| Length (end to end, along the bracelet) to thickness | 3.1 to 3.3 : 1 | 3.0 to 3.2 mm thick |
+| Outer face, along the bracelet | an arc of about three link lengths' radius: 0.04 of the length lower at each end than in the middle. Neighbouring tops are tangent where they meet | 0.4 mm |
+| Wrist face | straight, hollowed by 0.02 of the thickness | 0.06 mm |
+| Each end | eased over 0.03 of the length and 0.1 of the thickness: a small radius, not a roll | 0.3 mm by 0.3 mm |
+| Gap between two links of a row | 0.018 of the length, end faces parallel: a hairline | 0.18 mm |
+| Wrist-side corners | radius 0.22 of the thickness | 0.7 mm |
+| Outer face, across a row | falls 0.018 of the row's width towards each long edge | 0.1 mm |
+| Edge between the brushed top and the bracelet's polished side | a true radius, 0.085 of the outer row's width | 0.45 mm |
+| The polished side face | stands out 0.035 of the thickness in its middle | 0.1 mm |
+| Centre row | 0.42 of the bracelet's width at the lugs | 8.0 of 19, 8.2 of 20 |
+| Taper | 124270: 19 mm at the lugs to 14 mm at the clasp, the clasp 16 wide (published, Worn & Wound). The other builds here use 0.77 to 0.85 of the lug width at the clasp, which are estimates | 20 to 15.6 |
+
+Brushed tops with the grain along the bracelet, polished sides. Centre links are brushed on the Explorer 124270 and
+the Oyster Perpetual, polished on the GMT-Master II 126720VTNR and the Yacht-Master: check each reference. A
+polished centre link is satin on its wrist side (`piece`'s `satinUnder`).
+
+How it is drawn: `bandLine(pins, pitch)` turns the solved loop, which is a polygon, into the smooth curve it stands
+for, and every link of every row is cut from that one line with `line.bend(profile, origin, heading)`. So each link
+is the gentle arch it is on the watch, the outer face of the whole bracelet is a single smooth surface however the
+loop bends, and the joints are hairlines. Lead the line in from the end link (a point before pin 0 on the end
+link's own top line) so the first link leaves the case without a corner. The Explorer's `bracelet.js` is the
+pattern; the Sprite GMT, the Oyster Perpetual and the Yacht-Master follow it.
+
+**The Jubilee (five rows).** `JUBILEE` in `kit/link.js`, built whole by `kit/jubilee.js`.
+
+| What | Ratio | On the 20 mm bracelets here |
+|---|---|---|
+| Rows | two wide outer, three narrow centre, the centre rows offset by half a link | 5.5 / 3.0 / 3.0 / 3.0 / 5.5, 0.07 between |
+| A visible link's length to its thickness | 2.0 to 2.5 : 1 (it is short) | 5.6 long, 2.55 thick |
+| Pin pitch | half a visible link: each piece runs half a pitch past its two pins | 2.9 |
+| Side profile | a half-moon: a flat wrist side and one arc over the top from end to end, with no flat in it | |
+| The arc at each end | comes 0.765 of the thickness down, leaving a short end face, so the valley between two links is a deep V | 1.95 down |
+| Wrist-side corners | radius 0.15 to 0.2 of the thickness | 0.5 |
+| Pin line above the wrist side | 0.39 of the thickness (low: see below) | 1.0 |
+| Gap between two links of a row | 0.035 of the length | 0.2 |
+| Outer rows across | all but flat, with a bright line 0.1 mm wide at the edge; the side face flat and polished | |
+| Centre rows across | each narrow piece rounded, 0.07 of its width (the "grains of rice") | 0.2 |
+| Taper | 20 to 16 | |
+
+Outer rows brushed, centre rows polished (gold on a Rolesor), sides polished. The flanks are clean: no pin ends
+show; only the few removable links by the clasp show a slotted screw head, on the 9 o'clock side.
+
+Why the pins sit low. Between two pieces of one row lie two joints, so their lower corners close on each other as
+the bracelet wraps the wrist. With a 0.2 mm gap and a 12 degree joint, a pin D above the wrist side and corners of
+radius r clear only while D is no more than about 0.62 + 0.9 r (millimetres). A pin at mid-thickness forces the
+piece to be cut back into a pill, which is the shape this playbook's first Jubilee had. `buildJubilee` checks every
+piece against the next of its row at the loop's own angles and warns under 0.02 mm, and checks the end link against
+the first link of each row.
+
+For any other maker's bracelet: measure the same things (length to thickness, how far and how steeply the top
+falls at each end, the gap, the corner radii, the fall across, the edge radius) on a side-on photograph before the
+first link is drawn, add a table of ratios beside `OYSTER`, and cut the links from `bandLine`.
 
 ## 5. The process, in order
 
@@ -524,6 +595,15 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
     builder's brief. It was caught and withdrawn before anything was built, so no watch shipped without its marks.
     *Rule: section 1, rule 11 stands as written. The branding is always built, and the lead never briefs a
     restriction the playbook does not hold.*
+16. **Square bracelet links.** Every Oyster bracelet on the site was drawn as flat-topped blocks with a thin
+    chamfer, so the bracelet wrapped the wrist as a polygon of plates; the owner called it "that squared off look".
+    The first repair overshot: strongly domed links with rolled ends, a string of bumps. One Jubilee was pills with
+    pin discs on every flank, another was overlapping flat bars round a loop 60 mm too long. Each was built from a
+    front-on picture, where a link is a rectangle. *Rule: section 4.1. Find a side-on photograph of the bracelet
+    and measure the link's length to thickness, its top and its ends before drawing one. Take the shape from
+    `kit/link.js` (and a Jubilee whole from `kit/jubilee.js`) and cut every link from `bandLine`. In the Side view
+    and in a close-up of three links from the side, the outer face is one smooth curve with hairline joints: a
+    bend at every joint, or a hump on every link, is this mistake.*
 
 ## 7. Done: the checklist a reviewer ticks
 
@@ -548,6 +628,8 @@ Looks:
 - [ ] Polished and brushed steel are told apart at a glance; three tones or more on every steel part.
 - [ ] Head, bracelet or strap, and clasp or buckle are all there; no daylight through the bracelet; nothing passes
       through anything else in the six views.
+- [ ] Bracelet links take their shape from `kit/link.js` (section 4.1): in the Side view and a three-link close-up
+      from the side the outer face is one smooth curve with hairline joints, not flat plates and not bumps.
 - [ ] Night view lights only what glows on the real watch, in a sourced or stated-as-inferred colour.
 - [ ] Close-ups from 30 to 60 mm hold up.
 
