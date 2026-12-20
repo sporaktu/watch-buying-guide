@@ -35,7 +35,7 @@
   const $ = id => document.getElementById(id);
   const stage = $('dialStage'), btn = $('dialFull'), view = $('dialView'), band = $('dialBand'), wrist = $('dialWrist');
   const cap = $('dialName'), wait = $('dialWait'), sayEl = $('dialSay'), dials = window.WBMDials;
-  const picker = $('dialWatch'), flat = $('dialFlat'), flatCtl = [$('dialPick'), $('dialPin'), $('dialRandom')];
+  const picker = $('dialWatch'), flat = $('dialFlat'), copyBtn = $('dialCopy'), flatCtl = [$('dialPick'), $('dialPin'), $('dialRandom')];
   if (!stage || !btn || !view || !band || !wrist || !cap || !wait || !sayEl || !dials || !picker || !flat
     || flatCtl.some(el => !el) || !FACES.length) return;   // the button stays hidden
   // What a screen reader is told. #dialWait is only the visible label: it is not in the accessibility tree while it is
@@ -118,12 +118,38 @@
   }
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
   // Randomize, the bracelet list, On a wrist and 3D watch out of it.
+  const copyShareUrl = async () => {
+    const id = idOf(dials.current()) || want;
+    if (!id) return;
+    const p = location.pathname.replace(/index\.html$/, '');
+    const url = location.origin + (p.endsWith('/') ? p : p + '/') + 'watch/' + encodeURIComponent(id) + '/';
+    let ok = false;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; } } catch (e) {}
+    if (!ok) {
+      const ta = document.createElement('textarea');
+      ta.value = url; ta.style.cssText = 'position:fixed;top:-9999px;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+    }
+    if (copyBtn) {
+      if (!copyBtn.dataset.label) copyBtn.dataset.label = copyBtn.textContent;
+      copyBtn.textContent = ok ? 'Copied' : 'Copy failed';
+      copyBtn.classList.toggle('copied', ok);
+      clearTimeout(copyBtn._copyTimer);
+      copyBtn._copyTimer = setTimeout(() => { copyBtn.textContent = copyBtn.dataset.label; copyBtn.classList.remove('copied'); }, 1800);
+    }
+    say(ok ? 'Watch link copied.' : 'Could not copy watch link.');
+  };
+  if (copyBtn) copyBtn.addEventListener('click', copyShareUrl);
+  const syncCopyBtn = () => { if (copyBtn) copyBtn.hidden = !(idOf(dials.current()) || (on && want)); };
   function controls(mode) {
     for (const el of flatCtl) el.hidden = mode;
     picker.hidden = !mode; view.hidden = !mode; flat.hidden = !mode;
     straps();
     band.hidden = mode; wrist.hidden = mode; btn.hidden = mode;
     if (mode && WATCHES[dials.current()]) picker.value = dials.current();
+    syncCopyBtn();
   }
 
   function show() {
@@ -293,6 +319,7 @@
   }
   view.addEventListener('change', () => { if (!view.value) return; act(); unturn(); if (handle) handle.setView(view.value); if (on) mark(); });
   document.addEventListener('wbm-dial', () => {
+    syncCopyBtn();
     if (!on) return;
     const id = idOf(dials.current());
     if (id) { lastFace = dials.current(); picker.value = lastFace; }
@@ -303,6 +330,7 @@
   document.addEventListener('visibilitychange', run);
   if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; run(); }).observe(stage);
   btn.hidden = false;
+  syncCopyBtn();
   // ?full=1 opens the 3D watch on arrival, as a press of the button would; ?view= picks its view, and ?cam= (for
   // close-ups; its form is in parseCam in kit/stage.js: az,el,dist or az,el,dist,x,y,z) places the camera anywhere
   // instead. A malformed cam is ignored and the view stands. Otherwise a watch opens by itself (see the top of this file).

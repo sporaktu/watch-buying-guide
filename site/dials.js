@@ -742,9 +742,10 @@
   // Bring the address up to date without adding to the back button's history. null removes a parameter.
   const address = changes => { try { const u = new URL(location.href); for (const k in changes) { if (changes[k] == null) u.searchParams.delete(k); else u.searchParams.set(k, changes[k]); } history.replaceState(history.state, '', u); } catch (e) {} };
   let asked = null; try { asked = new URLSearchParams(location.search).get('dial'); } catch (e) {}
-  // ?dial= is a slug (of the face's name or its watch's), or a number: the position in the list as it stands.
+  // ?dial= is a slug (of the face's name, its watch's name, or its watch id), or a number: the position in the list as it stands.
+  const idOf = i => { const w = (window.WBMWatches || []).find(x => x.face === D[i].n); return w ? w.id : ''; };
   const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= SHOWN.length ? SHOWN[+asked - 1] : null)
-    : SHOWN.find(i => slug(D[i].n) === slug(asked) || slug(nameOf(i)) === slug(asked)) ?? null;
+    : SHOWN.find(i => slug(D[i].n) === slug(asked) || slug(nameOf(i)) === slug(asked) || slug(idOf(i)) === slug(asked)) ?? null;
   let idx, pinned = get(LS, 'wbm-dial-pin');
   const chosen = get(SS, 'wbm-dial-session');
   if (named !== null) idx = named;
