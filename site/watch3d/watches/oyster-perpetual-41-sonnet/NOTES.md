@@ -76,6 +76,24 @@ it and every shape and number here is this watch's own.
   bracelet's polished sides and the clasp's polished caps; (5) the clasp's inner-blade ROLEX is cut from 2.7 mm capitals
   to 1.1 mm so it reads as a stamping, not a logo; (6) the share page and its preview were made again after the last
   visual change.
+- **Fix round 4 (Devy's review, two points), done by me alone:** (1) a thick black ring showed between the bezel's inner
+  edge and the rehaut. I found it by hiding parts one at a time with a temporary switch (bezel, crystal, gasket, each
+  off in turn; the switch is gone again): the crystal and the gasket were not the cause, it was the bezel's own inner
+  wall. That wall was the last run of the dome's mirror-polished lathe, so it reflected the dark flags of the studio and
+  read as pure black seen through the crystal's edge. It is now its own mesh (`bezel.js` `wall()`, one more draw call) in
+  the kit's shaded steel lifted to a light grey (`wallSteel`: colour `#c4c9cc`, metalness 0.55, roughness 0.42), and the
+  dome's tone branch for the wall is gone. The gap beside the crystal now shows light steel with only the gasket's thin
+  line under it; (2) the rehaut was white with near-black letters, like a printed chapter ring. The ring is now a mid-grey
+  steel with a little of the dial's green (`dial.js` `paintRehaut` base `#9aa5a1`, was `#c6cac9`; environment light 0.85,
+  was 1.2), and the engraved ROLEX is a shade darker than the metal (ink `#7d8a85`, was `#363f3d`) at weight 400, not 500,
+  with a shade lighter lower lip (`#b4bdb9`). You have to look for it, as on the maker's macro picture
+  (`ref/monochrome-macro-rehaut-yellow-124300.jpg`); (3) with the wall fixed the hero and the bezel close-up still showed
+  a thick pure-black crescent outside the dome along its far, upper edge. I checked what it was by painting the bezel in
+  a normal-colour material for one shot (not kept): it is the dome's steep outer slope, whose normal points almost
+  straight at 12 o'clock, and from a camera looking down at 35 to 45 degrees a mirror there reflects the floor and the back
+  of the room, which `makeStudio` had as near black. The floor is now a pale table (`room.js`: the room's base mixed from
+  0.46 to 0.62, was 0.05 to 0.62, and the fade at the back is 30 percent over the last of the sphere, was 60 percent from
+  the horizon), so that slope reads as a soft grey gradient with the AO tone's thin darker line at the very edge.
 - **How long:** research started about 12:30; the foundation commit was at 13:04; the first full set of parts was
   committed 13:10 to 13:18; round 2 ran 13:28 to 13:37; I merged main at 13:45 and opened the pull request at 13:49
   (all 2026-12-20, machine time, Eastern).
@@ -92,7 +110,7 @@ it and every shape and number here is this watch's own.
   on its end, no crown guards.
 - **Bezel and crystal** (`bezel.js`, 57,408): smooth domed polished bezel in one curved run (an upright band, a
   quarter-ellipse to the crest, a small round to the inner edge); flat sapphire crystal with a small chamfer; the
-  black gasket under its edge. The bezel's brightness is set by tones painted into its vertices (an upright band, a
+  black gasket under its edge; the inner wall beside the crystal is a separate light-steel mesh. The bezel's brightness is set by tones painted into its vertices (an upright band, a
   soft darker band at the inner edge, a darker outermost sixth) and by its own bright studio room (`room.js`).
 - **Dial** (`dial.js`, 4,692 triangles in four meshes): lacquer plate with a vignette painted into its colour map;
   printed wording and 57 minute-track marks; applied coronet at 12 (no baton there); eight applied single batons
@@ -158,8 +176,9 @@ material is a per-watch clone, so no other watch is touched.
 - **Three parts carry their own studio room** (`room.js`): the bezel, the rehaut ring and the hands each reflect a
   small bright room of their own (a sphere drawn once and prefiltered to a 256 pixel environment) instead of the kit's
   dim studio, whose front is dark and made the polished dome reflect grey. The bezel's room (`makeStudio`, fix round 3)
-  is not a flat bright sphere any more but a few soft boxes with soft edges and dark flags between them, with the back
-  of the room faded, so the mirror dome shows shaped highlights that move as the watch turns. At night each part's `envMapIntensity` is
+  is not a flat bright sphere any more but a few soft boxes with soft edges and dark flags between them, with a pale
+  floor and only the very back of the room faded (fix round 4: a dark floor mirrored as a black crescent on the dome's far
+  slope), so the mirror dome shows shaped highlights that move as the watch turns. At night each part's `envMapIntensity` is
   scaled by the kit as for any material, so the rooms dim with the rest. It is a lighting trick: the rooms are not in the
   picker's light list and `about.light` is still unset.
 - **Softened polished steel** (`finish.js`, `F.flank`, `F.flankAO`): the kit's `M.polished` clone at roughness 0.14
@@ -239,7 +258,15 @@ to their part file because only that file uses them). The ones that matter most:
   which Devy asked to be almost nothing, and there are no tapered or angled tail ends.
 - Seen at 40 degrees the dark facet of the hands is dark grey and the seconds hand's polished side goes grey.
 - The rehaut's engraved ring is a texture on a steel ring lit by a small studio room of its own; the engraving is not
-  cut into the geometry (dark letters with a light lower lip stand in for the cut). The serial at 6 is invented.
+  cut into the geometry (letters a shade darker than the metal with a shade lighter lower lip stand in for the cut). The
+  serial at 6 is invented. The letters are faint on purpose; at the front view at one-to-one they are hard to read.
+- The gap between the crystal and the bezel (0.15 mm) and the wall behind it show light steel with the gasket's thin
+  black line under the crystal's edge; at a steep angle (the `bezel3q` close-up, 40 degrees up) a thin dark line is
+  still seen along the inner edge and a soft darker grey along the dome's far slope, which are the gasket and the
+  dome's shade, no longer a black ring or crescent. No photograph I have shows the real wall at that angle.
+- In the pure side view (azimuth 90) the case flank under the bezel reads dark grey to near black: the polished flank
+  mirrors the kit's dark ground there. It was so in rounds 3 and 4 (`fix4/six/side.png` is a little lighter than
+  `fix3/six/side.png`), Devy did not ask about it, and I did not change it.
 - The crown's flutes are coarser than the real ones (30 across the circumference, depth 0.2).
 - The case back has no engraving and no hallmarks, and the flutes are even all round.
 - No picture of the real clasp from the inside; the Easylink, blades and hinge are by eye, and so is the ROLEX stamped
@@ -254,8 +281,8 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Measures
 
-- Whole watch, as the renderer counts it at the Front view, on the final commit: **452,282 triangles, 66 draw calls, 37
-  geometries, 14 textures**, 0 warnings, on a graphics card (ANGLE NVIDIA RTX 5090). At night: 38 geometries and 23
+- Whole watch, as the renderer counts it at the Front view, on the final commit: **452,282 triangles, 67 draw calls, 38
+  geometries, 14 textures**, 0 warnings, on a graphics card (ANGLE NVIDIA RTX 5090). At night: 39 geometries and 23
   textures. Budgets in the playbook: 850,000 triangles, 300 draw calls. (After round 4 it was 433,234 with 10 textures;
   fix round 1 took it to 420,306 and added four render-target textures for the three studio rooms; the knuckle links of
   point 6 make the bracelet 81,904 triangles in 3 draws, up from 66,332.)
@@ -263,8 +290,8 @@ to their part file because only that file uses them). The ones that matter most:
   1,036, rehaut 1,440); back 13,760 in 4 draws; bracelet 81,904 in 3 draws; hands under 1,000 in 6 draws. The clasp and the
   hands do not report a count of their own; the whole-watch figure is what the renderer drew, which includes the
   crystal's two shells and the lights' passes, so the by-part figures do not add up to it.
-- Lines: `bracelet.js` 517, `clasp.js` 311, `dial.js` 322, `case.js` 294, `hands.js` 159, `dims.js` 135, `band.js` 121,
-  `bezel.js` 109, `emblem.js` 94, `back.js` 79, `index.js` 68, `finish.js` 37, `room.js` 32: 2,278 lines of JavaScript.
+- Lines: `bracelet.js` 517, `clasp.js` 316, `dial.js` 324, `case.js` 294, `hands.js` 159, `dims.js` 135, `bezel.js` 126,
+  `band.js` 121, `emblem.js` 94, `room.js` 81, `back.js` 79, `index.js` 68, `finish.js` 44: 2,358 lines of JavaScript.
 - **Bracelet figures (fix round 2):** pitch 10.4, round 1.5, 3.0 thick, hairline 0.17; the smallest gap between two bars
   of one row at any joint is 0.170 (at joint 0, centre row) and all ten joints' slits are shut; link tops' crowns 0.29,
   0.61, 0.68, 0.69, 0.63 mm; the end link's top lies 0.12 to 0.134 under the lug tops, its shoulders and centre tab hang
@@ -277,7 +304,19 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Checks run on the finished watch
 
-**Fix round 3 (the latest):** every figure below was taken again after the last change of the round (commits `e1e4a9d`
+**Fix round 4 (the latest):** every figure in this paragraph was taken on the last commit of the round (`60ef610` bezel wall,
+`3efed7e` rehaut, `e60b6be` studio floor, on top of `9d0ca60`; the flat still, the share page and these notes were
+committed after it and change no shape). Strict six views exit 0: id `oyster-perpetual-41-sonnet`, 452,282 triangles, 67
+draw calls, 38 geometries, 14 textures, 0 warnings (the bezel is still 57,408; the wall adds one draw call and one
+geometry); night exit 0, 39 geometries, 23 textures, 0 warnings; the 32 close-up cameras exit 0, among them `rehaut`
+`0,30,35,0,12,8`, `bezel` `20,45,45,0,14,8`, `bezel3q` `35,40,60,0,0,8` and the bezel at three headings; the GMT-Master II
+beside it is unchanged at `gmt-master-ii, 736705 triangles, 253 draw calls, 137 geometries, 13 textures, 0 warnings`.
+Pictures: `fix4-beside-reference.jpg` (front, hero, rehaut, bezel and bezel 3/4 beside the maker's and the press pictures),
+`fix4-six-views.jpg`, `fix4-close-ups.jpg`, `fix4-night.png`, raw shots in `fix4/six`, `fix4/night`, `fix4/close`,
+`fix4/gmt`. The flat still was baked again and `flat-check.mjs` passes with and without `&gl=0`; the share page and its
+preview were made again (`node tools/embeds.mjs --check` exits 0).
+
+**Fix round 3 (earlier):** every figure below was taken again after the last change of the round (commits `e1e4a9d`
 bezel, `5d90ece` rehaut, `026af3c` clasp coronet, `21cbca0` clasp lettering, `f57c999` glare, on top of main at
 `fc5048d` merged in as `90edf30`), and none moved. Strict six views exit 0 with 452,282 triangles, 66 draw calls, 37
 geometries, 14 textures, 0 warnings; night exit 0 with 38 geometries and 23 textures, 0 warnings; the 25 close-up cameras, among
@@ -296,9 +335,9 @@ Graphics: the ANGLE NVIDIA RTX 5090 card, except the flat still and its check, w
 (SwiftShader), as the playbook says.
 
 - **Six views, strict** (`tools/watch3d-shots.sh`, face slug `green-lacquer-baton-dial-sonnet`): exit 0, the tool printed
-  id `oyster-perpetual-41-sonnet`, 452,282 triangles, 66 draw calls, 37 geometries, 14 textures, 0 warnings (also run
+  id `oyster-perpetual-41-sonnet`, 452,282 triangles, 67 draw calls, 38 geometries, 14 textures, 0 warnings (also run
   again after the second merge of main, same figures).
-- **Night** (`--query night=1`): exit 0, same id, 38 geometries and 23 textures, 0 warnings; eleven batons and the hour and
+- **Night** (`--query night=1`): exit 0, same id, 39 geometries and 23 textures, 0 warnings; eleven batons and the hour and
   minute hands glow blue, nothing at 12 and nothing on the seconds hand.
 - **Close-ups:** dial `0,0,45,0,0,8`, handstack `0,0,32,0,0,8`, marker3 `0,0,32,10,0,8`, rehaut `0,30,35,0,12,8`, cap
   `30,35,35,0,0,8`, crown `75,25,40,20,0,3`, lugtop `40,35,50,14,-18,3`, lugbottom `40,-35,50,14,-18,0`, sideclose
