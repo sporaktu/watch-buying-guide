@@ -148,7 +148,9 @@ A watch is shown as a pair: a flat face (a 2D design in `site/dials.js`) and the
 the reader first sees is a still picture baked from your 3D dial.
 
 1. **`site/watches.js`**: add one row at the end of `window.WBMWatches`:
-   `{ face: '<face name>', id: '<id>', name: '<the real watch's name>' },`. `name` is the real name as a shop would
+   `{ face: '<face name>', id: '<id>', name: '<the real watch's name>', builtBy: '<the model that built it>' },`.
+   Always set `builtBy` (for example `'Claude Fable 5.2'`): a watch whose builder is not a Fable or Opus model is
+   labelled a lower-quality render in both lists and captions, and is left out of the random choice. `name` is the real name as a shop would
    write it ("Rolex Explorer"); both pickers on the page show it.
 2. **`site/dials.js`**: `face` must be the `n` of an entry in the list `D`. Each face belongs to one watch, so if no
    unused entry was plainly drawn after your watch (look at each entry's `a:` text), add one as the first entry,

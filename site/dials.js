@@ -705,13 +705,16 @@
 
   // The faces offered: those with a full 3D watch (watches.js), in its order, under the real watches' names. Without
   // watches.js, every design is, under its own name.
-  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), name: w.name })).filter(x => x.i >= 0);
+  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), name: w.name, listName: w.listName || w.name, note: w.note || '', random: w.random !== false })).filter(x => x.i >= 0);
   const SHOWN = LISTED.length ? LISTED.map(x => x.i) : D.map((_, i) => i);
+  // What Randomize and the first visit may pick: not the lower-quality renders, which are chosen by name only.
+  const RANDOM = LISTED.length && LISTED.some(x => x.random) ? LISTED.filter(x => x.random).map(x => x.i) : SHOWN;
   const nameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.name : D[i].n; };
+  const listNameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.listName : D[i].n; };   // the name with a lower-quality render's marker
   // The caption under a face: the real watch it is, or what the drawing is after.
   function captionOf(i) {
     const x = LISTED.find(x => x.i === i);
-    return x ? 'After the ' + x.name : D[i].a.charAt(0).toUpperCase() + D[i].a.slice(1);
+    return x ? 'After the ' + x.name + (x.note ? '. ' + x.note : '') : D[i].a.charAt(0).toUpperCase() + D[i].a.slice(1);
   }
   // Which dial to show: a choice made this session wins, then a pinned dial, otherwise a random unseen one.
   const pick = document.getElementById('dialPick'), pinBtn = document.getElementById('dialPin'), rnd = document.getElementById('dialRandom');
@@ -729,8 +732,8 @@
   try { seen = [...new Set((JSON.parse(localStorage.getItem('wbm-dial-seen')) || []).map(at).filter(n => n !== null))]; } catch (e) { seen = []; }
   const mark = i => { if (!seen.includes(i)) seen.push(i); try { localStorage.setItem('wbm-dial-seen', JSON.stringify(seen.map(n => D[n].n))); } catch (e) {} };
   function fresh(not) {
-    let left = SHOWN.filter(i => !seen.includes(i) && i !== not);
-    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = SHOWN.filter(i => i !== last && i !== not); }
+    let left = RANDOM.filter(i => !seen.includes(i) && i !== not);
+    if (!left.length) { const last = seen[seen.length - 1]; seen = []; left = RANDOM.filter(i => i !== last && i !== not); }
     return left[Math.floor(Math.random() * left.length)];
   }
   // A face is named in the address by a slug of its name: lower case, no accents or apostrophes, hyphens between words.
@@ -749,7 +752,7 @@
   else if (pinned !== null) idx = pinned;
   else idx = fresh();
 
-  if (pick) pick.innerHTML = SHOWN.map(i => `<option value="${i}">${nameOf(i)}</option>`).join('');
+  if (pick) pick.innerHTML = SHOWN.map(i => `<option value="${i}">${listNameOf(i)}</option>`).join('');
   // first: the face shown on arrival, which writes the address only if the address named a face (a bare one stays bare).
   function show(i, first) {
     idx = i; render(i); mark(i);

@@ -2,17 +2,25 @@
 // read it: dials.js shows only these faces in the flat view (its list, Randomize and the face chosen on arrival), and
 // watch3d.js opens these watches. face is the face's name in dials.js (its D[].n: the key of the stills, the pins and
 // the ?dial= slugs, so it stays as it is); id is the watch's folder under site/watch3d/watches/; name is the real
-// watch's, as both lists show it.
+// watch's, as both lists show it; builtBy names the model that built the watch (set it on every new row). A watch whose
+// builtBy is not a Fable or Opus model is a lower-quality render: the loop at the end derives listName (the name with a
+// marker, for the lists) and note (the sentence under the viewer) from it, so nothing else names those watches. Such a watch is also left out of every random choice (random: false).
 window.WBMWatches = [
-  { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer' },
-  { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II' },
-  { face: 'Expedition 3-6-9', id: 'explorer', name: 'Rolex Explorer' },
-  { face: 'Turquoise chronograph', id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue' },
-  { face: 'Silver Portugieser', id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph' },
-  { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40' },
-  { face: 'Ivory pointer date', id: 'farer-pembroke-iii', name: 'Farer Pembroke III' },
-  { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III' },
-  { face: 'Left-handed green-black GMT', id: 'gmt-master-ii-126720vtnr', name: 'Rolex GMT-Master II 126720VTNR' },
-  { face: 'Blue-grey sunray date', id: 'jlc-master-control-chronometre-date', name: 'Jaeger-LeCoultre Master Control Chronometre Date' },
-  { face: 'Champagne diamond dial', id: 'datejust-126233', name: 'Rolex Datejust 36' },
+  { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
+  { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },
+  { face: 'Expedition 3-6-9', id: 'explorer', name: 'Rolex Explorer', builtBy: 'Claude Fable 5.2' },
+  { face: 'Turquoise chronograph', id: 'black-bay-chrono', name: 'Tudor Black Bay Chrono Flamingo Blue', builtBy: 'Claude Fable 5.2' },
+  { face: 'Silver Portugieser', id: 'portugieser-chrono', name: 'IWC Portugieser Chronograph', builtBy: 'Claude Fable 5.2' },
+  { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40', builtBy: 'Claude Fable 5.2' },
+  { face: 'Ivory pointer date', id: 'farer-pembroke-iii', name: 'Farer Pembroke III', builtBy: 'Claude Fable 5.2' },
+  { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III', builtBy: 'Claude Fable 5.2' },
+  { face: 'Left-handed green-black GMT', id: 'gmt-master-ii-126720vtnr', name: 'Rolex GMT-Master II 126720VTNR', builtBy: 'Gemini 4 Neon' },
+  { face: 'Blue-grey sunray date', id: 'jlc-master-control-chronometre-date', name: 'Jaeger-LeCoultre Master Control Chronometre Date', builtBy: 'Claude Fable 5.2' },
+  { face: 'Champagne diamond dial', id: 'datejust-126233', name: 'Rolex Datejust 36', builtBy: 'Muse Glimmer 1.5' },
 ];
+for (const w of window.WBMWatches) {
+  w.lowQuality = !!w.builtBy && !/\b(fable|opus)\b/i.test(w.builtBy);
+  w.listName = w.lowQuality ? w.name + ' (lower-quality render)' : w.name;
+  w.random = !w.lowQuality;   // may be chosen at random (on arrival, by Randomize); a lower-quality render is only ever picked by name
+  w.note = w.lowQuality ? 'Lower-quality render, built by ' + w.builtBy + ' as a model comparison.' : '';
+}

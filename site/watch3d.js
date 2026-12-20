@@ -20,14 +20,17 @@
   'use strict';
   // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/, and name, the real watch's,
   // as the watch list shows it. The list itself is in watches.js, which dials.js reads too.
-  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name }]));
+  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', random: w.random !== false }]));
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
   const FACES = Object.keys(WATCHES);
   // For dials.js, which shows these faces' flat dials from the watches' own models (watch3d/flat.js).
   window.WBMWatchIds = Object.fromEntries(FACES.map(f => [f, WATCHES[f].id]));
-  const anyFace = () => FACES[Math.floor(Math.random() * FACES.length)];
+  // The random choice leaves out lower-quality renders (random: false in watches.js); they open only when chosen by name.
+  const RANDOM = FACES.filter(f => WATCHES[f].random).length ? FACES.filter(f => WATCHES[f].random) : FACES;
+  const anyFace = () => RANDOM[Math.floor(Math.random() * RANDOM.length)];
+  window.WBMRandomFace = anyFace;   // for tools/random-pick-check.mjs
   const FAILED = 'The 3D watch could not be shown on this device.';
   const $ = id => document.getElementById(id);
   const stage = $('dialStage'), btn = $('dialFull'), view = $('dialView'), band = $('dialBand'), wrist = $('dialWrist');
@@ -78,7 +81,8 @@
   const caption = () => {
     base = cap.textContent;
     const about = handle.about;
-    cap.textContent = (about.caption || base).replace(/[.\s]*$/, '') + '. ' + about.hint;
+    const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // a lower-quality render says so, before the hint
+    cap.textContent = (about.caption || base).replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
   };
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
   // default and is left out, and so is a watch turned by hand (the list's empty value): no view names where it is.
@@ -228,7 +232,7 @@
       // The stage's own view list, shown in full screen, uses the names this one does.
       viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
-      watchList: { items: FACES.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].name })), onPick: id => pickFace(faceOf(id)) },
+      watchList: { items: FACES.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)) },
       // Full screen: leaving puts the camera back where it was on entering, so the list and the address go back too.
       onFullscreen: entering => {
         act();
@@ -273,7 +277,7 @@
   }
 
   picker.innerHTML = '';
-  for (const face of FACES) { const o = document.createElement('option'); o.value = face; o.textContent = WATCHES[face].name; picker.append(o); }
+  for (const face of FACES) { const o = document.createElement('option'); o.value = face; o.textContent = WATCHES[face].listName; picker.append(o); }
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit, so the address names it.
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); btn.focus(); });
