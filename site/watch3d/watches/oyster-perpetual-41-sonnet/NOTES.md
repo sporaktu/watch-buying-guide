@@ -280,7 +280,7 @@ to their part file because only that file uses them). The ones that matter most:
 **Fix round 3 (the latest):** every figure below was taken again after the last change of the round (commits `e1e4a9d`
 bezel, `5d90ece` rehaut, `026af3c` clasp coronet, `21cbca0` clasp lettering, `f57c999` glare, on top of main at
 `fc5048d` merged in as `90edf30`), and none moved. Strict six views exit 0 with 452,282 triangles, 66 draw calls, 37
-geometries, 14 textures, 0 warnings; night exit 0 with 38 geometries and 23 textures, 0 warnings; the 22 close-ups, among
+geometries, 14 textures, 0 warnings; night exit 0 with 38 geometries and 23 textures, 0 warnings; the 25 close-up cameras, among
 them the bezel at three headings (`bezelm45`, `bezel0`, `bezelp45`, azimuth -45, 0 and +45 at `35,95,0,0,8`), `claspback`
 `180,30,80,0,-22,-18` and `claspcoronet` `180,10,45,0,-22,-18`, exit 0; the GMT-Master II beside it is still
 `gmt-master-ii, 736705 triangles, 253 draw calls, 0 warnings`; the share page and its preview were made again after the
