@@ -1,8 +1,14 @@
 // Rolex Oyster Perpetual 41 (ref. 124300-0005) Oyster bracelet: 12 solid 3-piece links (6 per half) + 2 solid end links.
 // The loop itself is band.js's (solveBand); the folding Oysterclasp, from pin N of one half to pin N of the other, is clasp.js's.
 //
-// All three rows are brushed along the bracelet on top and underside (M.brushedAO) with polished domed/pill outer flanks
-// (M.polishedAO) using true curved normals (flankGeo). Fixed links nearest the lugs (links 1–3, indices k = 0,1,2) have
+// The solved loop is a polygon of six straight segments a half. The bracelet is not drawn as that polygon: every bar
+// is cut from the one smooth line through it (kit/link.js, bandLine), so the outer face of the whole bracelet is a
+// single smooth band crossed by hairlines, as it is on a wrist, and each bar is the gentle arch a real link is. A
+// bar's ends are eased by a small radius only; two bars of a row are a hairline apart, their end faces parallel.
+// (The first build gave every link a strong dome of its own and semicircular ends: a row of bumps. See the playbook.)
+//
+// All three rows are brushed along the bracelet on top and underside (M.brushedAO) with polished domed outer flanks
+// and a polished round rim (M.polishedAO), from the kit's piece. Fixed links nearest the lugs (links 1–3, indices k = 0,1,2) have
 // smooth polished outer flanks with NO screws; removable links nearest the clasp (links 4–6, indices k = 3,4,5) carry
 // slotted screw heads on the 3 o'clock flank and plain round stub ends on the 9 o'clock flank, matching
 // hodinkee_124300_bracelet_clasp_profile.jpg and bucherer_124300_0005_bracelet.png.
@@ -10,7 +16,8 @@
 // Geometries across all links and both halves are merged by material (brushedAO, polishedAO, dark) into 3 draw calls.
 // The 6 o'clock half is placed via a pure rotation of Math.PI around Z (determinant +1, never negative scale).
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, extrude, gridGeo, merge, polyArea, polyNormals, roundPoly } from '../../kit/geo.js';
+import { merge, polyArea, roundPoly } from '../../kit/geo.js';
+import { OYSTER, linkSizes, linkProfile, bandLine, piece, sideHair, sideBright } from '../../kit/link.js';
 import { BAND, barsOf, bandWidth, rowsAt, solveBand } from './band.js';
 import { D, lugTop, lugUnder, underLugTop } from './dims.js';
 
@@ -21,15 +28,11 @@ const UP = B.thicknessUp, DOWN = B.thicknessDown, P = B.pitch, GAP = B.endGap;
 const DEG = Math.PI / 180;
 
 // Local constants (not in band.js or dims.js), measured/informed by bucherer_124300_0005_bracelet.png & hodinkee profile:
-const ROLL_TOP = 1.36;      // [R] nearly full semicircular end roll (radius ~ half of 2.84 mm link height)
-const ROLL_UNDER = 1.36;    // [R] matching rounded wrist-side roll so joints read as thin curved shadows, not slots
-const LONG_CROWN = 0.38;    // [R] continuous sleek convex outer arch along link length (flowing curve, no flat plate)
-const INNER_ARCH = 0.14;    // [R] gentle concave wrist-side arch matching bucherer_124300_0005_bracelet.png
-const EDGE_OUT = 0.36;      // [R] smooth polished quarter-round shoulder wrapping brushed top into mirror flank
-const EDGE_IN = 0.16;       // [R] crisp soft edge between neighbouring brushed rows
-const CROSS_CROWN_OUT = 0.13; // [R] pillow dome across outer link width (soft curved transition, not squared)
-const CROSS_CROWN_MID = 0.08; // [R] gentle pillow dome across centre link width
-const FLANK_BULGE = 0.075;  // [R] rounded pill bulge of polished outer flanks for smooth curved reflections
+// The shape of a bar is the kit's Oyster link at this bracelet's sizes: 10.0 long, 2.84 thick, outer rows 6.1 wide.
+const SZ = linkSizes(OYSTER, { length: P - GAP, thickness: UP + DOWN, width: (B.widthLug - B.rowCentre) / 2 });
+const CROWN_OUTER = [0.04, SZ.crownAcross];   // [E] an outer bar's top falls this far to the hairline, and to the polished flank
+const CROWN_CENTRE = 0.08;  // [R] gentle pillow dome across centre link width
+const RIM = SZ.edge + 0.15; // [E] a dark filler stops this far inside the bracelet's edge, behind the flank's round rim
 const HEAD_R = 0.48;        // [R] small slotted screw head (0.96 mm dia. = ~34% of 2.84 mm link height)
 const SLOT_HALF = 0.09;     // NOT IN DIMS: half-width of small screw slot
 const STUB_R = 0.40;        // NOT IN DIMS: plain round stub end radius on 9 o'clock flank
@@ -91,27 +94,9 @@ function arcPts(cy, cz, r, a0, a1, n, out) {
   }
 }
 
-/** A sleek curved Oyster bar from y0 to y1 in its link's frame, screw line at z = 0. */
-function barProfile(y0, y1, nArc = 16) {
-  const q = Math.PI / 2, pts = [], mid = (y0 + y1) / 2, half = (y1 - y0) / 2;
-  const nU = 12, nT = 24;
-  for (let i = 1; i < nU; i++) pts.push([y0 + ROLL_UNDER + (y1 - y0 - 2 * ROLL_UNDER) * i / nU, -DOWN]);
-  arcPts(y1 - ROLL_UNDER, -DOWN + ROLL_UNDER, ROLL_UNDER, -q, 0, nArc, pts);
-  arcPts(y1 - ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, 0, q, nArc, pts);
-  for (let i = 1; i < nT; i++) pts.push([y1 - ROLL_TOP - (y1 - y0 - 2 * ROLL_TOP) * i / nT, UP]);
-  arcPts(y0 + ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, q, 2 * q, nArc, pts);
-  arcPts(y0 + ROLL_UNDER, -DOWN + ROLL_UNDER, ROLL_UNDER, 2 * q, 3 * q, nArc, pts);
-  for (const p of pts) {
-    const u = Math.min(1, Math.abs((p[0] - mid) / half));
-    if (p[1] > 0) {
-      // Continuous convex arc across the full outer length (no flat plate plateau in the middle).
-      p[1] -= LONG_CROWN * u * u * (p[1] / UP);
-    } else if (p[1] < 0) {
-      // Gentle wrist-side concave bow mirroring the sleek crescent profile in bucherer_124300_0005_bracelet.png.
-      p[1] += INNER_ARCH * (1 - u * u) * (-p[1] / DOWN);
-    }
-  }
-  return pts;
+/** A straight bar from s0 to s1 along the chain, the screw line at v = 0: to be bent onto the band line. */
+function barProfile(s0, s1) {
+  return linkProfile({ y0: s0, y1: s1, up: UP, down: DOWN, ...SZ, crown: SZ.crownOnLine, nEnd: 6, nUnder: 6, step: 0.5 });
 }
 
 /** Grey occlusion value in the valleys between consecutive bar ends. */
@@ -126,167 +111,18 @@ function valleyShade(p, ends) {
   return v;
 }
 
-// ---------------------------------------------------------------------------------------------------------------------
-// Pieces
-// ---------------------------------------------------------------------------------------------------------------------
-
-/** Pill-shaped outer flank surface x(y, z) following tapering edge xOf(y). */
-function flankSurface(ring, xOf, side) {
-  let y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
-  for (const p of ring) {
-    y0 = Math.min(y0, p[0]); y1 = Math.max(y1, p[0]);
-    z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]);
-  }
-  return (y, z) => {
-    const u = Math.min(1, Math.abs((y - (y0 + y1) / 2) / ((y1 - y0) / 2)));
-    const v = Math.min(1, Math.abs((z - (z0 + z1) / 2) / ((z1 - z0) / 2)));
-    return xOf(y) + side * FLANK_BULGE * (1 - u * u) * (1 - v ** 6);
-  };
-}
-
-/** Polished outer flank built as concentric rings with true analytic normals. */
-function flankGeo(poly, inset, xOf, side, rings = 8) {
-  const n = poly.length, nor = polyNormals(poly);
-  const ring = poly.map((p, i) => [p[0] - nor[i][0] * inset, p[1] - nor[i][1] * inset]);
-  let cy = 0, cz = 0;
-  for (const p of ring) { cy += p[0] / n; cz += p[1] / n; }
-  const surf = flankSurface(ring, xOf, side);
-  const pos = (i, j, out) => {
-    const f = 1 - j / rings;
-    out[1] = cy + (ring[i][0] - cy) * f;
-    out[2] = cz + (ring[i][1] - cz) * f;
-    out[0] = surf(out[1], out[2]);
-  };
-  const t3 = [0, 0, 0];
-  const uv = (i, j, out) => {
-    pos(i % n, j, t3);
-    out[0] = t3[1] / BRUSH_TILE;
-    out[1] = t3[2] / BRUSH_TILE;
-  };
-  const g = gridGeo(n, rings + 1, pos, uv, { closedI: true, flip: side < 0 });
-  const nrm = g.attributes.normal, p = g.attributes.position, h = 0.02;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i), z = p.getZ(i);
-    const dy = (surf(y + h, z) - surf(y - h, z)) / (2 * h);
-    const dz = (surf(y, z + h) - surf(y, z - h)) / (2 * h);
-    const l = Math.hypot(1, dy, dz);
-    nrm.setXYZ(i, side / l, -side * dy / l, -side * dz / l);
-  }
-  return paint(g, () => 1);
-}
-
-/** Orient a flat inner cap's normals perpendicular to the tapering side edge xOf(y). */
-function squareCap(cap, xOf, side) {
-  const p = cap.attributes.position, nrm = cap.attributes.normal;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i), slope = (xOf(y + 0.05) - xOf(y - 0.05)) / 0.1, l = Math.hypot(1, slope);
-    nrm.setXYZ(i, side / l, -side * slope / l, 0);
-  }
-  return cap;
-}
-
 /**
- * Build a bar's brushed skin and seamless mirror-polished outer shoulder strip sharing exact boundary
- * positions and continuous vertex normals, so outer links curve softly down into mirror-polished flanks
- * with NO brushed halo around the side or screw heads (matching chk_ref_links_side.png).
+ * One solid bar across x0(y)..x1(y) (the kit's piece). Top and underside are brushed; the open outer edge (-1 or +1)
+ * gets a true round polished rim and a domed mirror-polished flank; a side that faces a neighbouring row across a
+ * hairline gets a small radius and a face in shade. `caps` drops a side face nothing can see.
+ * Returns { brushed: [...], polished: [...], surface }, the last the open flank's x at (y, z), for seating a screw.
  */
-function roundedBarSkin(poly, shade, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx = 8, open = 0 }) {
-  const n = poly.length, nor = polyNormals(poly);
-  const len = [0];
-  for (let i = 1; i <= n; i++) {
-    const a = poly[i - 1], b = poly[i % n];
-    len.push(len[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
-  }
-  const mid = poly[0][0], half = Math.max(0.1, (x1(mid) - x0(mid)) / 2);
-  const eL = Math.min(edgeL, half * 0.45), eR = Math.min(edgeR, half * 0.45);
-  const cols = [];
-  for (let k = 0; k <= arcL; k++) {
-    const a = (Math.PI / 2) * (k / arcL);
-    const f = -1 + (eL / half) * (1 - Math.cos(a));
-    const d = eL * (1 - Math.sin(a)) + crown * f * f;
-    cols.push([f, d]);
-  }
-  const fA = -1 + eL / half, fB = 1 - eR / half;
-  for (let k = 1; k < nx; k++) {
-    const f = fA + (fB - fA) * (k / nx);
-    cols.push([f, crown * f * f]);
-  }
-  for (let k = 0; k <= arcR; k++) {
-    const a = (Math.PI / 2) * (1 - k / arcR);
-    const f = 1 - (eR / half) * (1 - Math.cos(a));
-    const d = eR * (1 - Math.sin(a)) + crown * f * f;
-    cols.push([f, d]);
-  }
-  const makeStrip = (c0, c1, fullNrm, greyFn) => {
-    const sub = cols.slice(c0, c1 + 1);
-    const pos = (i, j, out) => {
-      const [f, d] = sub[j];
-      const A = x0(poly[i][0]), Bq = x1(poly[i][0]);
-      out[0] = A + (Bq - A) * (f + 1) / 2;
-      out[1] = poly[i][0] - nor[i][0] * d;
-      out[2] = poly[i][1] - nor[i][1] * d;
-    };
-    const uv = (i, j, out) => {
-      out[0] = len[i] / BRUSH_TILE;
-      out[1] = (sub[j][0] * half) / BRUSH_TILE;
-    };
-    const g = gridGeo(n, sub.length, pos, uv, { closedI: true });
-    if (fullNrm) {
-      const N = g.attributes.normal;
-      for (let i = 0; i <= n; i++) {
-        for (let j = 0; j < sub.length; j++) {
-          const src = (i * cols.length + c0 + j) * 3;
-          const dst = i * sub.length + j;
-          N.setXYZ(dst, fullNrm[src], fullNrm[src + 1], fullNrm[src + 2]);
-        }
-      }
-    }
-    return paint(g, (k) => greyFn(Math.floor(k / sub.length) % n));
-  };
-  // Compute continuous normals across the full width so the brushed/polished split has zero crease.
-  const full = gridGeo(n, cols.length, (i, j, out) => {
-    const [f, d] = cols[j];
-    const A = x0(poly[i][0]), Bq = x1(poly[i][0]);
-    out[0] = A + (Bq - A) * (f + 1) / 2;
-    out[1] = poly[i][0] - nor[i][0] * d;
-    out[2] = poly[i][1] - nor[i][1] * d;
-  }, (i, j, out) => { out[0] = 0; out[1] = 0; }, { closedI: true });
-  const fullNrm = full.attributes.normal.array;
-  const brushed = [], polished = [];
-  if (open < 0) {
-    polished.push(makeStrip(0, arcL, fullNrm, (r) => shade[r]));
-    brushed.push(makeStrip(arcL, cols.length - 1, fullNrm, (r) => shade[r]));
-  } else if (open > 0) {
-    const cut = cols.length - 1 - arcR;
-    brushed.push(makeStrip(0, cut, fullNrm, (r) => shade[r]));
-    polished.push(makeStrip(cut, cols.length - 1, fullNrm, (r) => shade[r]));
-  } else {
-    brushed.push(makeStrip(0, cols.length - 1, fullNrm, (r) => shade[r]));
-  }
-  return { brushed, polished, insetLeft: eL + crown, insetRight: eR + crown };
-}
-
-/**
- * One solid bar across x0(y)..x1(y). Top and underside are brushed (braceletBrushedAO); open outer edge
- * (-1 or +1) rolls via a polished quarter-round shoulder seamlessly into the mirror-polished pill flank.
- */
-function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.42, crown = open ? CROSS_CROWN_OUT : CROSS_CROWN_MID, nx = 8, caps = [true, true] } = {}) {
-  const q = polyArea(poly) < 0 ? poly.slice().reverse() : poly;
-  const sh = polyArea(poly) < 0 ? shade.slice().reverse() : shade;
-  const edgeL = open < 0 ? EDGE_OUT : EDGE_IN;
-  const edgeR = open > 0 ? EDGE_OUT : EDGE_IN;
-  const arcL = open < 0 ? 6 : 3;
-  const arcR = open > 0 ? 6 : 3;
-  const { brushed, polished, insetLeft, insetRight } = roundedBarSkin(q, sh, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx, open });
-  const nor = polyNormals(q);
-  const openInset = open < 0 ? insetLeft : insetRight;
-  const rim = q.map((p, i) => [p[0] - nor[i][0] * openInset, p[1] - nor[i][1] * openInset]);
-  const surface = open ? flankSurface(rim, open < 0 ? x0 : x1, open) : null;
-  if (open < 0) polished.push(flankGeo(q, insetLeft, x0, -1));
-  else if (caps[0]) polished.push(paint(squareCap(extrude(q, x1(q[0][0]) - x0(q[0][0]), { edge: edgeL, crown, nx: 1, x0, x1 }).capA, x0, -1), () => capGrey));
-  if (open > 0) polished.push(flankGeo(q, insetRight, x1, 1));
-  else if (caps[1]) polished.push(paint(squareCap(extrude(q, x1(q[0][0]) - x0(q[0][0]), { edge: edgeR, crown, nx: 1, x0, x1 }).capB, x1, 1), () => capGrey));
-  return { brushed, polished, surface };
+function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.42, crown = open ? CROWN_OUTER : CROWN_CENTRE, caps = [true, true] } = {}) {
+  const bright = sideBright(SZ.edge, SZ.dome, { n: 5, rings: 3 }), hair = sideHair(SZ.hair);
+  const c = Array.isArray(crown) && open < 0 ? [crown[1], crown[0]] : crown;
+  const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : hair, b: open > 0 ? bright : hair, crown: c, nTop: open ? 3 : 4, hairGrey: capGrey });
+  const surface = open ? (y, z) => (open < 0 ? x0(y) : x1(y)) + open * g.faceAt(open, y, z) : null;
+  return { brushed: g.skin, polished: g.polished.filter((_, i) => caps[i]), surface };
 }
 
 /** Closed flat-faced prism for dark joint fillers, washers, and inner webs. */
@@ -361,11 +197,11 @@ function screwStub(segs = 32) {
   return { steel: flat(steel), dark: flat(dark, 0.06) };
 }
 
-/** Seat a screw head or stub flush against the tapering outer flank. */
-function onFlank(g, side, surface) {
-  const slope = (surface(0.3, 0) - surface(-0.3, 0)) / 0.6;
+/** Seat a screw head or stub flush against the tapering outer flank, on the screw's axis c = [y, z]. */
+function onFlank(g, side, surface, c) {
+  const slope = (surface(c[0] + 0.3, c[1]) - surface(c[0] - 0.3, c[1])) / 0.6;
   g.rotateZ((side < 0 ? Math.PI : 0) + Math.atan(-slope));
-  return g.translate(surface(0, 0), 0, 0);
+  return g.translate(surface(c[0], c[1]), c[0], c[1]);
 }
 
 /** Both faces of a thin dark occlusion disc about the screw axis, in the plane x. */
@@ -471,23 +307,31 @@ function endLinkProfiles(o = B) {
   const floor = (y) => lugUnder(y) + END_FLOOR;
   const sIn = interp(ys, ss, END_IN) - sPin;
   const q = Math.PI / 2, nArc = 12;
-  const arcSV = (sc, vc, r, a0, a1, out) => {
+  // An end of the end link is half a bar: its top falls away over the last half bar length and rolls into the end face
+  // as a bar's does (the kit's sizes), so it meets link 0 at the same height and with the same roll.
+  const half = (P - GAP) / 2;
+  const fall = (s, sEnd) => SZ.crownOnLine * Math.min(1, Math.max(0, (s - (sEnd - half)) / half)) ** 2;
+  const endTop = SZ.crownOnLine + SZ.endDown;   // how far below UP an end face tops out
+  const rollSV = (sEnd, out) => {
     for (let i = 0; i <= nArc; i++) {
-      const a = a0 + (a1 - a0) * i / nArc;
-      out.push(pt(sc + r * Math.cos(a), vc + r * Math.sin(a)));
+      const a = q * i / nArc, s = sEnd - SZ.endAlong + SZ.endAlong * Math.cos(a);
+      out.push(pt(s, UP - SZ.endDown + SZ.endDown * Math.sin(a) - fall(s, sEnd)));
     }
   };
-  const topIn = (sFrom, out) => {
+  const topIn = (sFrom, out, sEnd) => {
     const n = Math.ceil((sFrom - sIn) / 0.22);
-    for (let i = 1; i <= n; i++) out.push(pt(sFrom + (sIn - sFrom) * i / n, UP));
+    for (let i = 1; i <= n; i++) {
+      const s = sFrom + (sIn - sFrom) * i / n;
+      out.push(pt(s, UP - fall(s, sEnd)));
+    }
   };
   const yIn = pt(sIn, UP)[0];
 
-  // Centre tab running past lug tips to hold screw 0 (tucked up gently to match link 0's INNER_ARCH).
+  // Centre tab running past lug tips to hold screw 0 (its underside the hollow of a bar higher, as link 0's is).
   const sT = P / 4 - GAP / 2, tab = [];
-  const sUnder = -0.6, tabRoll = ROLL_UNDER - INNER_ARCH;
+  const sUnder = -0.6, lift = SZ.hollow;
   for (let y = yIn; y < Y_BLEND - 0.01; y += (Y_BLEND - yIn) / 10) tab.push([y, floor(y)]);
-  const p1 = [Y_BLEND, floor(Y_BLEND)], p2 = pt(sUnder, -DOWN + INNER_ARCH), d2 = dir(sUnder);
+  const p1 = [Y_BLEND, floor(Y_BLEND)], p2 = pt(sUnder, -DOWN + lift), d2 = dir(sUnder);
   const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
   const t1 = [chord, (floor(Y_BLEND + 0.05) - floor(Y_BLEND - 0.05)) / 0.1 * chord];
   const t2 = [d2[0] * chord, d2[1] * chord];
@@ -500,10 +344,13 @@ function endLinkProfiles(o = B) {
       h1 * p1[1] + h2 * t1[1] + h3 * p2[1] + h4 * t2[1],
     ]);
   }
-  for (let i = 0; i < 4; i++) tab.push(pt(sUnder + (sT - tabRoll - sUnder) * i / 4, -DOWN + INNER_ARCH));
-  arcSV(sT - tabRoll, -DOWN + INNER_ARCH + tabRoll, tabRoll, -q, 0, tab);
-  arcSV(sT - ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, 0, q, tab);
-  topIn(sT - ROLL_TOP, tab);
+  for (let i = 0; i < 4; i++) tab.push(pt(sUnder + (sT - SZ.underR - sUnder) * i / 4, -DOWN + lift));
+  for (let i = 0; i <= nArc; i++) {
+    const a = -q + q * i / nArc;
+    tab.push(pt(sT - SZ.underR + SZ.underR * Math.cos(a), -DOWN + SZ.underR + SZ.underR * Math.sin(a) + lift));
+  }
+  rollSV(sT, tab);
+  topIn(sT - SZ.endAlong, tab, sT);
 
   // Outer shoulders stopping a quarter pitch behind screw 0
   const sO = -P / 4 - GAP / 2;
@@ -513,8 +360,9 @@ function endLinkProfiles(o = B) {
   for (let y = yIn; y < corner[0] - 1.0; y += (corner[0] - 1.0 - yIn) / 10) raw.push([y, floor(y), 0]);
   raw.push([corner[0], corner[1], 0.4]);
   const top = [];
-  arcSV(sO - ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, 0, q, top);
-  topIn(sO - ROLL_TOP, top);
+  top.push(pt(sO, UP - endTop - 0.3));
+  rollSV(sO, top);
+  topIn(sO - SZ.endAlong, top, sO);
   for (const p of top) raw.push([p[0], p[1], 0]);
   const shoulder = roundPoly(raw, 0, 8);
 
@@ -522,6 +370,7 @@ function endLinkProfiles(o = B) {
     tab: { poly: tab, ends: [{ e: pt(sT, 0), d: dir(sT) }] },
     shoulder: { poly: shoulder, ends: [{ e: pt(sO, 0), d: dir(sO) }] },
     pin: pt(0, 0),
+    lead: pt(-P / 4, 0),   // on the screw line where the shoulders end: the band line is led in through here
   };
 }
 
@@ -542,12 +391,29 @@ function endLinkGeometry(prof) {
 // Links
 // ---------------------------------------------------------------------------------------------------------------------
 
-function linkProfiles() {
-  const b = barsOf(0);
-  return {
-    outer: barProfile(b.outer[0] + GAP / 2, b.outer[1] - GAP / 2),
-    centre: barProfile(b.centre[0] + GAP / 2, b.centre[1] - GAP / 2),
+/**
+ * Link k's bars, cut from the band line and given in the link's own frame: { outer, centre } side profiles with the
+ * hairlines taken off, their greys, { screw } the screw's axis [y, z] (on the line, which passes a little inside the
+ * pin where the loop turns), and sv(points): any [s - k * P, v] run carried onto the line the same way.
+ */
+function linkProfiles(L, line, k) {
+  const b = barsOf(k), s0 = k * P;
+  const one = ([a, c]) => {
+    const flatBar = barProfile(a + GAP / 2, c - GAP / 2);
+    const e = [{ e: [a + GAP / 2, 0], d: [-1, 0] }, { e: [c - GAP / 2, 0], d: [1, 0] }];
+    return { poly: line.bend(flatBar, L.pins[k], L.heading[k]), shade: flatBar.map(p => valleyShade(p, e)) };
   };
+  const outer = one(b.outer), centre = one(b.centre);
+  const sv = (pts) => line.bend(pts.map(([s, v]) => [s0 + s, v]), L.pins[k], L.heading[k]);
+  return { outer: outer.poly, centre: centre.poly, shadeOuter: outer.shade, shadeCentre: centre.shade, screw: sv([[0, 0]])[0], sv };
+}
+
+/** A box in (s, v), as a run of points close enough together to bend. */
+function box(sa, sb, va, vb) {
+  const n = Math.max(1, Math.ceil((sb - sa) / 0.8)), pts = [];
+  for (let i = 0; i <= n; i++) pts.push([sa + (sb - sa) * i / n, va]);
+  for (let i = n; i >= 0; i--) pts.push([sa + (sb - sa) * i / n, vb]);
+  return pts;
 }
 
 /**
@@ -559,33 +425,28 @@ function linkGeometry(k, prof, tongues, hasScrews, headSide) {
   const s0 = k * P;
   const at = (y) => rowsAt(bandWidth(s0 + y));
   const brushed = [], polished = [], dark = [], surface = {};
-  const ends = (poly) => {
-    let lo = Infinity, hi = -Infinity;
-    for (const p of poly) { lo = Math.min(lo, p[0]); hi = Math.max(hi, p[0]); }
-    return [{ e: [lo, 0], d: [-1, 0] }, { e: [hi, 0], d: [1, 0] }];
-  };
   for (const i of [0, 1, 2]) {
-    const poly = i === 1 ? prof.centre : prof.outer;
-    const e = ends(poly), shade = poly.map(p => valleyShade(p, e));
+    const poly = i === 1 ? prof.centre : prof.outer, shade = i === 1 ? prof.shadeCentre : prof.shadeOuter;
     const g = bar(poly, shade, (y) => at(y)[i].x0, (y) => at(y)[i].x1, { open: i === 0 ? -1 : i === 2 ? 1 : 0 });
     brushed.push(...g.brushed);
     polished.push(...g.polished);
     if (g.surface) surface[i === 0 ? -1 : 1] = g.surface;
   }
+  const c = prof.screw;
   // Only removable links near the clasp show slotted screw heads on 3 o'clock & plain stubs on 9 o'clock.
   if (hasScrews) {
     const head = screwHead((0.35 + 1.9 * k) % Math.PI);
     const stub = screwStub();
-    polished.push(onFlank(head.steel, headSide, surface[headSide]), onFlank(stub.steel, -headSide, surface[-headSide]));
-    dark.push(onFlank(head.dark, headSide, surface[headSide]), onFlank(stub.dark, -headSide, surface[-headSide]));
+    polished.push(onFlank(head.steel, headSide, surface[headSide], c), onFlank(stub.steel, -headSide, surface[-headSide], c));
+    dark.push(onFlank(head.dark, headSide, surface[headSide], c), onFlank(stub.dark, -headSide, surface[-headSide], c));
   }
   // Dark discs + strips across the hairlines at screw k (hidden inside the bars at all bend angles).
   const r0 = at(0);
-  const strip = [[-2, -0.3], [2, -0.3], [2, 0.3], [-2, 0.3]];
-  const disc = (x) => merge([flat(washer(x), 0.06), prism(strip, x - 0.012, x + 0.012, 0.06)]);
+  const strip = prof.sv(box(-2, 2, -0.3, 0.3));
+  const disc = (x) => merge([flat(washer(x), 0.06).translate(0, c[0], c[1]), prism(strip, x - 0.012, x + 0.012, 0.06)]);
   dark.push(disc((r0[0].x1 + r0[1].x0) / 2), disc((r0[1].x1 + r0[2].x0) / 2));
   // Dark web inside the link shutting the two longitudinal hairlines between its three bars.
-  const web = [[P / 4 + 0.8, -1.0], [3 * P / 4 - 0.8, -1.0], [3 * P / 4 - 0.8, 0.95], [P / 4 + 0.8, 0.95]];
+  const web = prof.sv(box(P / 4 + 0.8, 3 * P / 4 - 0.8, -1.0, 0.95));
   const rm = at(P / 2);
   dark.push(
     prism(web, rm[0].x1 - 0.4, rm[1].x0 + 0.4, 0.06),
@@ -593,34 +454,38 @@ function linkGeometry(k, prof, tongues, hasScrews, headSide) {
   );
   for (const t of tongues) {
     const r = rowsAt(bandWidth(s0 + t.poly[0][0]))[t.row];
-    dark.push(prism(t.poly, r.x0 + (t.row === 0 ? 0.35 : 0.25), r.x1 - (t.row === 2 ? 0.35 : 0.25), 0.06));
+    // kept a little in from the bracelet's own edge, behind the flank's round rim
+    dark.push(prism(t.poly, r.x0 + (t.row === 0 ? RIM : 0.25), r.x1 - (t.row === 2 ? RIM : 0.25), 0.06));
   }
   return { brushed: merge(brushed), polished: merge(polished), dark: merge(dark) };
 }
 
-function solveJoints(L, prof, end) {
+function solveJoints(L, profs, end) {
   const N = L.pins.length - 1;
   const joints = [], byLink = Array.from({ length: N }, () => []), endTongues = [];
-  const pair = (A, Bp, k, row, keep) => {
-    const near = polyClear(A, Bp);
-    const t = near.d > 1e-6 ? tongue(A, Bp, near) : null;
+  const pair = (A, Bp, k, row, keep, near = null) => {
+    const clear = polyClear(A, Bp);
+    const t = clear.d > 1e-6 ? tongue(A, Bp, near || clear) : null;
     joints.push({
       joint: k,
       row: row === 1 ? 'centre' : 'outer',
       turnDeg: +((k === 0 ? L.heading[0] - Math.atan2(end.dir0[1], end.dir0[0]) : L.heading[k] - L.heading[k - 1]) / DEG).toFixed(1),
-      clearance: +near.d.toFixed(3),
+      clearance: +clear.d.toFixed(3),
       shut: !!(t && t.hidden),
     });
     if (t && t.hidden) keep.push({ poly: t.poly, row });
   };
   if (N < 1) return { joints, byLink, endTongues };
-  pair(end.shoulder, place(prof.outer, L.pins[0], L.heading[0]), 0, 0, endTongues);
-  pair(end.tab, place(prof.centre, L.pins[0], L.heading[0]), 0, 1, endTongues);
+  pair(end.shoulder, place(profs[0].outer, L.pins[0], L.heading[0]), 0, 0, endTongues);
+  pair(end.tab, place(profs[0].centre, L.pins[0], L.heading[0]), 0, 1, endTongues);
+  // Link k - 1 against link k, in link k - 1's frame (screw k at [P, 0]). The two end faces are parallel, a hairline
+  // apart, so the tongue is put across the hairline on the screw line.
   for (let k = 1; k < N; k++) {
-    const turn = L.heading[k] - L.heading[k - 1];
+    const turn = L.heading[k] - L.heading[k - 1], q = P / 4;
     const before = [];
-    pair(prof.outer, place(prof.outer, [P, 0], turn), k, 0, before);
-    pair(prof.centre, place(prof.centre, [P, 0], turn), k, 1, before);
+    const across = (s) => { const [a, b] = profs[k - 1].sv([[s - GAP / 2, 0], [s + GAP / 2, 0]]); return { a, b }; };
+    pair(profs[k - 1].outer, place(profs[k].outer, [P, 0], turn), k, 0, before, across(P - q));
+    pair(profs[k - 1].centre, place(profs[k].centre, [P, 0], turn), k, 1, before, across(P + q));
     for (const t of before) {
       byLink[k - 1].push(t);
       if (t.row === 0) byLink[k - 1].push({ poly: t.poly, row: 2 });
@@ -655,10 +520,14 @@ export function buildBracelet({ M, report }) {
   group.name = 'bracelet';
 
   const N = L.pins.length - 1;
-  const prof = linkProfiles();
   const endProf = endLinkProfiles();
+  // The band line starts on the end link's own line (a pin before pin 0, through the point where the shoulders end),
+  // so link 0 leaves the end link without a corner.
+  const p0 = L.pins[0], before = [p0[0] + 4 * (endProf.lead[0] - p0[0]), p0[1] + 4 * (endProf.lead[1] - p0[1])];
+  const line = bandLine([before, ...L.pins], P, 1);
+  const profs = Array.from({ length: N }, (_, k) => linkProfiles(L, line, k));
   const d0 = endProf.tab.ends[0].d;
-  const J = solveJoints(L, prof, { tab: endProf.tab.poly, shoulder: endProf.shoulder.poly, dir0: d0 });
+  const J = solveJoints(L, profs, { tab: endProf.tab.poly, shoulder: endProf.shoulder.poly, dir0: d0 });
 
   // --- shape & clearance checks ---
   const tight = J.joints.reduce((a, j) => (j.clearance < a.clearance ? j : a), { clearance: Infinity });
@@ -670,19 +539,28 @@ export function buildBracelet({ M, report }) {
     warn.push('the end link does not hold screw 0 where the loop starts');
   }
 
-  let hang = 0, hangTab = 0, topMin = Infinity, topMax = -Infinity;
-  for (const [y, z] of endProf.shoulder.poly) hang = Math.max(hang, lugUnder(y) - z);
-  for (const [y, z] of endProf.tab.poly) if (y < D.lugTipY) hangTab = Math.max(hangTab, lugUnder(y) - z);
+  // (a profile's points are up to 0.8 apart along a flat, so each edge is walked in steps of 0.04)
+  const hangOf = (poly, upTo = Infinity) => {
+    let h = 0;
+    poly.forEach((a, i) => {
+      const b = poly[(i + 1) % poly.length], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.04));
+      for (let j = 0; j < n; j++) {
+        const y = a[0] + (b[0] - a[0]) * j / n, z = a[1] + (b[1] - a[1]) * j / n;
+        if (y < upTo) h = Math.max(h, lugUnder(y) - z);
+      }
+    });
+    return h;
+  };
+  let topMin = Infinity, topMax = -Infinity;
+  const hang = hangOf(endProf.shoulder.poly), hangTab = hangOf(endProf.tab.poly, D.lugTipY);
   for (let y = END_IN; y <= 19.5; y += 0.1) {
     const t = underLugTop(y, B.topGap);
     const dz = lugTop(t[0]) - t[1];
     topMin = Math.min(topMin, dz);
     topMax = Math.max(topMax, dz);
   }
-  let hangLink = 0;
-  for (const [y, z] of place(prof.outer, L.pins[0], L.heading[0])) {
-    if (y < D.lugTipY) hangLink = Math.max(hangLink, lugUnder(y) - z);
-  }
+  const link0 = place(profs[0].outer, L.pins[0], L.heading[0]);
+  const hangLink = hangOf(link0, D.lugTipY);
   if (hangTab > HANG_MAX) {
     warn.push(`the end link's centre tab hangs ${hangTab.toFixed(2)} below the lugs under screw 0, more than ${HANG_MAX} (link 0's outer bars hang ${hangLink.toFixed(2)} there)`);
   }
@@ -691,7 +569,7 @@ export function buildBracelet({ M, report }) {
   if (topMin < 0.02) warn.push('the end link reaches the lug tops');
 
   let proud = -Infinity;
-  for (const [y, z] of place(prof.outer, L.pins[0], L.heading[0])) {
+  for (const [y, z] of link0) {
     if (y < D.lugTipY) proud = Math.max(proud, z - lugTop(y));
   }
 
@@ -706,7 +584,7 @@ export function buildBracelet({ M, report }) {
     } else {
       for (const sg of [-1, 1]) {
         const a = sg < 0 ? rows0[0] : rows0[2];
-        endDarkParts.push(prism(t.poly, a.x0 + (sg < 0 ? 0.35 : 0.25), a.x1 - (sg > 0 ? 0.35 : 0.25), 0.06));
+        endDarkParts.push(prism(t.poly, a.x0 + (sg < 0 ? RIM : 0.25), a.x1 - (sg > 0 ? RIM : 0.25), 0.06));
       }
     }
   }
@@ -731,7 +609,7 @@ export function buildBracelet({ M, report }) {
 
     for (let k = 0; k < N; k++) {
       const hasScrews = k >= SCREW_FIRST_K;
-      const lg = linkGeometry(k, prof, J.byLink[k], hasScrews, headSide);
+      const lg = linkGeometry(k, profs[k], J.byLink[k], hasScrews, headSide);
       trans.makeTranslation(0, L.pins[k][0], L.pins[k][1]);
       rotX.makeRotationX(L.heading[k]);
       rotZ.copy(halfMat);

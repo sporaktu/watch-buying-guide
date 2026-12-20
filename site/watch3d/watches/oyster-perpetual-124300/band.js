@@ -24,7 +24,7 @@ export const BAND = {
   rowCentre: 8.8,        // [E] centre row width at the lugs (scaled for 21 mm Oyster)
   centreTaper: 0.08,     // [E] outer rows carry nearly all taper (centre: 8.8 -> 8.42)
   rowGap: 0.08,          // [E] clearance between neighbouring rows
-  endGap: 0.30,          // [R] tight curved gap between rounded link ends (thin curved shadows, not slots)
+  endGap: 0.18,          // [R] the hairline between consecutive bars in a row: their end faces are parallel (bracelet.js)
   topGap: 0.12,          // [E] end link top sits this far below lug tops
   pinBaseY: 24.3,        // [E] point along lug-top curve where screw 0 is hung
   // Symmetric wrist profile: turns come out [15.4, 23.5, 30.2, 30.2, 23.5, 15.4] deg, seam at [0, -44.44].
