@@ -16,16 +16,17 @@ export const BAND = {
   taperLength: 20,     // the taper is spent over this length from pin 0, then the band runs parallel
   taperOffset: 0,      // so the width at pin 0 is exactly widthLug
   thicknessUp: 1.55,   // crown of a link above the pin line
-  thicknessDown: 1.45, // inside face below the pin line
+  thicknessDown: 1.0,  // its flat wrist side below the pin line: the pins sit low (kit/link.js, JUBILEE.pin), and the
+                       // link is 2.55 thick for its 5.6 length, the half-moon of the photographs
   rowCentre: 3.0,      // rows 2, 3 and 4 (polished); they keep this width to the clasp
   rowOuter: 5.5,       // rows 1 and 5 (brushed) at the lugs; 2 * 5.5 + 3 * 3.0 = 20. They take all of the taper: 3.5 at the clasp
   rowGap: 0.07,        // clearance between neighbouring rows
-  endGap: 0.12,        // clearance between consecutive links in a row
+  endGap: 0.2,         // clearance between consecutive links in a row (JUBILEE.gap)
   topGap: 0.15,        // the end link's top sits this far below the lug tops
   pinBaseY: 24.3,      // where along the lug-top curve the first pin is hung (the curve runs on past the tip)
 };
 
-/** Radius of a link's rounded end about its pin. */
+/** From a pin to the end of the piece beyond it. */
 export const RHO = BAND.pitch / 2 - BAND.endGap / 2;
 
 /** Finish of the five rows, left to right. */
