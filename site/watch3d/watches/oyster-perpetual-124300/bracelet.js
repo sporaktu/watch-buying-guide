@@ -25,11 +25,11 @@ const ROLL_TOP = 1.36;      // [R] nearly full semicircular end roll (radius ~ h
 const ROLL_UNDER = 1.36;    // [R] matching rounded wrist-side roll so joints read as thin curved shadows, not slots
 const LONG_CROWN = 0.38;    // [R] continuous sleek convex outer arch along link length (flowing curve, no flat plate)
 const INNER_ARCH = 0.14;    // [R] gentle concave wrist-side arch matching bucherer_124300_0005_bracelet.png
-const EDGE_OUT = 0.52;      // [R] generous multi-step curved shoulder rolling brushed top down into polished flank
-const EDGE_IN = 0.18;       // [R] crisp soft edge between neighbouring brushed rows
+const EDGE_OUT = 0.36;      // [R] smooth polished quarter-round shoulder wrapping brushed top into mirror flank
+const EDGE_IN = 0.16;       // [R] crisp soft edge between neighbouring brushed rows
 const CROSS_CROWN_OUT = 0.13; // [R] pillow dome across outer link width (soft curved transition, not squared)
 const CROSS_CROWN_MID = 0.08; // [R] gentle pillow dome across centre link width
-const FLANK_BULGE = 0.09;   // [R] rounded pill bulge of polished outer flanks for smooth curved reflections
+const FLANK_BULGE = 0.075;  // [R] rounded pill bulge of polished outer flanks for smooth curved reflections
 const HEAD_R = 0.48;        // [R] small slotted screw head (0.96 mm dia. = ~34% of 2.84 mm link height)
 const SLOT_HALF = 0.09;     // NOT IN DIMS: half-width of small screw slot
 const STUB_R = 0.40;        // NOT IN DIMS: plain round stub end radius on 9 o'clock flank
@@ -186,11 +186,11 @@ function squareCap(cap, xOf, side) {
 }
 
 /**
- * Build a bar's brushed skin with true multi-segment quarter-round shoulders (instead of kit extrude()'s
- * single flat chamfer) so outer links curve softly down into the polished flanks with no hard corner.
- * Returns { skin, insetLeft, insetRight }.
+ * Build a bar's brushed skin and seamless mirror-polished outer shoulder strip sharing exact boundary
+ * positions and continuous vertex normals, so outer links curve softly down into mirror-polished flanks
+ * with NO brushed halo around the side or screw heads (matching chk_ref_links_side.png).
  */
-function roundedBarSkin(poly, shade, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx = 8 }) {
+function roundedBarSkin(poly, shade, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx = 8, open = 0 }) {
   const n = poly.length, nor = polyNormals(poly);
   const len = [0];
   for (let i = 1; i <= n; i++) {
@@ -200,49 +200,75 @@ function roundedBarSkin(poly, shade, x0, x1, { edgeL, edgeR, arcL, arcR, crown, 
   const mid = poly[0][0], half = Math.max(0.1, (x1(mid) - x0(mid)) / 2);
   const eL = Math.min(edgeL, half * 0.45), eR = Math.min(edgeR, half * 0.45);
   const cols = [];
-  // Left shoulder: smooth quarter-circle from side (f=-1, d=eL+crown) up to pillowed top (f=-1+eL/half)
   for (let k = 0; k <= arcL; k++) {
     const a = (Math.PI / 2) * (k / arcL);
     const f = -1 + (eL / half) * (1 - Math.cos(a));
     const d = eL * (1 - Math.sin(a)) + crown * f * f;
     cols.push([f, d]);
   }
-  // Smooth pillowed top span between shoulders
   const fA = -1 + eL / half, fB = 1 - eR / half;
   for (let k = 1; k < nx; k++) {
     const f = fA + (fB - fA) * (k / nx);
     cols.push([f, crown * f * f]);
   }
-  // Right shoulder: smooth quarter-circle from pillowed top down to side (f=+1, d=eR+crown)
   for (let k = 0; k <= arcR; k++) {
     const a = (Math.PI / 2) * (1 - k / arcR);
     const f = 1 - (eR / half) * (1 - Math.cos(a));
     const d = eR * (1 - Math.sin(a)) + crown * f * f;
     cols.push([f, d]);
   }
-  const pos = (i, j, out) => {
+  const makeStrip = (c0, c1, fullNrm, greyFn) => {
+    const sub = cols.slice(c0, c1 + 1);
+    const pos = (i, j, out) => {
+      const [f, d] = sub[j];
+      const A = x0(poly[i][0]), Bq = x1(poly[i][0]);
+      out[0] = A + (Bq - A) * (f + 1) / 2;
+      out[1] = poly[i][0] - nor[i][0] * d;
+      out[2] = poly[i][1] - nor[i][1] * d;
+    };
+    const uv = (i, j, out) => {
+      out[0] = len[i] / BRUSH_TILE;
+      out[1] = (sub[j][0] * half) / BRUSH_TILE;
+    };
+    const g = gridGeo(n, sub.length, pos, uv, { closedI: true });
+    if (fullNrm) {
+      const N = g.attributes.normal;
+      for (let i = 0; i <= n; i++) {
+        for (let j = 0; j < sub.length; j++) {
+          const src = (i * cols.length + c0 + j) * 3;
+          const dst = i * sub.length + j;
+          N.setXYZ(dst, fullNrm[src], fullNrm[src + 1], fullNrm[src + 2]);
+        }
+      }
+    }
+    return paint(g, (k) => greyFn(Math.floor(k / sub.length) % n));
+  };
+  // Compute continuous normals across the full width so the brushed/polished split has zero crease.
+  const full = gridGeo(n, cols.length, (i, j, out) => {
     const [f, d] = cols[j];
-    const y = poly[i][0] - nor[i][0] * d, z = poly[i][1] - nor[i][1] * d;
     const A = x0(poly[i][0]), Bq = x1(poly[i][0]);
     out[0] = A + (Bq - A) * (f + 1) / 2;
-    out[1] = y;
-    out[2] = z;
-  };
-  const uv = (i, j, out) => {
-    out[0] = len[i] / BRUSH_TILE;
-    out[1] = (cols[j][0] * half) / BRUSH_TILE;
-  };
-  const skin = gridGeo(n, cols.length, pos, uv, { closedI: true });
-  return {
-    skin: paint(skin, (k) => shade[Math.floor(k / cols.length) % n]),
-    insetLeft: eL + crown,
-    insetRight: eR + crown,
-  };
+    out[1] = poly[i][0] - nor[i][0] * d;
+    out[2] = poly[i][1] - nor[i][1] * d;
+  }, (i, j, out) => { out[0] = 0; out[1] = 0; }, { closedI: true });
+  const fullNrm = full.attributes.normal.array;
+  const brushed = [], polished = [];
+  if (open < 0) {
+    polished.push(makeStrip(0, arcL, fullNrm, (r) => shade[r]));
+    brushed.push(makeStrip(arcL, cols.length - 1, fullNrm, (r) => shade[r]));
+  } else if (open > 0) {
+    const cut = cols.length - 1 - arcR;
+    brushed.push(makeStrip(0, cut, fullNrm, (r) => shade[r]));
+    polished.push(makeStrip(cut, cols.length - 1, fullNrm, (r) => shade[r]));
+  } else {
+    brushed.push(makeStrip(0, cols.length - 1, fullNrm, (r) => shade[r]));
+  }
+  return { brushed, polished, insetLeft: eL + crown, insetRight: eR + crown };
 }
 
 /**
- * One solid bar across x0(y)..x1(y). Top and underside are brushed (braceletBrushedAO) with true rounded
- * multi-segment shoulders; open outer edge (-1 or +1) meets the polished pill-domed flank (M.polishedAO) seamlessly.
+ * One solid bar across x0(y)..x1(y). Top and underside are brushed (braceletBrushedAO); open outer edge
+ * (-1 or +1) rolls via a polished quarter-round shoulder seamlessly into the mirror-polished pill flank.
  */
 function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.42, crown = open ? CROSS_CROWN_OUT : CROSS_CROWN_MID, nx = 8, caps = [true, true] } = {}) {
   const q = polyArea(poly) < 0 ? poly.slice().reverse() : poly;
@@ -251,9 +277,7 @@ function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.42, crown = open ? CRO
   const edgeR = open > 0 ? EDGE_OUT : EDGE_IN;
   const arcL = open < 0 ? 6 : 3;
   const arcR = open > 0 ? 6 : 3;
-  const { skin, insetLeft, insetRight } = roundedBarSkin(q, sh, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx });
-  const brushed = [skin];
-  const polished = [];
+  const { brushed, polished, insetLeft, insetRight } = roundedBarSkin(q, sh, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx, open });
   const nor = polyNormals(q);
   const openInset = open < 0 ? insetLeft : insetRight;
   const rim = q.map((p, i) => [p[0] - nor[i][0] * openInset, p[1] - nor[i][1] * openInset]);
