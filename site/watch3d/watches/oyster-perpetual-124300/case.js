@@ -10,7 +10,7 @@
 // end face with raised polished 5-point coronet (hollow base aperture) and SINGLE horizontal bar '—'
 // oriented upright toward the dial (+Z) when viewed from 3 o'clock (crop_crown.png).
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, BRUSH_TILE, gridGeo, lathe, bevelPlate, merge } from '../../kit/geo.js';
+import { TAU, BRUSH_TILE, gridGeo, lathe, insetPoly, polyArea, merge } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX, underLugTop } from './dims.js';
 import { BAND } from './band.js';
 import { coronetShapes, coronetAperture } from './coronet.js';
@@ -41,13 +41,13 @@ const CROWN_FLUTE_DEPTH = 0.38;  // NOT IN DIMS: valley floor at r = 2.62 (sharp
 const CROWN_VALLEY = 0.08;       // NOT IN DIMS: narrow valley floor share of pitch (near-V groove)
 const CROWN_SLOPE = 0.36;        // NOT IN DIMS: steep triangular flank share each side (0.20 sharp ridge)
 const CROWN_TUBE_R = 1.95;       // NOT IN DIMS: crown tube neck radius extending into flank
-const CROWN_RELIEF = 0.14;       // NOT IN DIMS: raised relief height of embossed coronet & Twinlock bar
+const CROWN_RELIEF = 0.16;       // NOT IN DIMS: proud embossed height of filled coronet & Twinlock bar
 const CROWN_FACE_R = 1.98;       // NOT IN DIMS: radius of recessed satin end disc inside outer lip
-const CROWN_CORONET_H = 2.40;    // NOT IN DIMS: coronet emblem height on crown face (crop_crown.png)
-const CROWN_CORONET_Y = 0.42;    // NOT IN DIMS: vertical center shift toward dial (+Z)
-const CROWN_BAR_W = 1.20;        // NOT IN DIMS: width of single Twinlock horizontal capsule bar
-const CROWN_BAR_H = 0.25;        // NOT IN DIMS: height of single Twinlock horizontal capsule bar
-const CROWN_BAR_Y = -1.16;       // NOT IN DIMS: vertical center of bar toward caseback (-Z)
+const CROWN_CORONET_H = 2.35;    // NOT IN DIMS: coronet emblem height on crown face (crop_crown.png)
+const CROWN_CORONET_Y = 0.38;    // NOT IN DIMS: vertical center shift toward dial (+Z)
+const CROWN_BAR_W = 1.24;        // NOT IN DIMS: width of single Twinlock horizontal capsule bar
+const CROWN_BAR_H = 0.26;        // NOT IN DIMS: height of single Twinlock horizontal capsule bar
+const CROWN_BAR_Y = -1.08;       // NOT IN DIMS: vertical center of bar toward caseback (-Z)
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
@@ -312,27 +312,29 @@ function pillPoly(cx, cy, w, h, segs = 10) {
   return pts;
 }
 
-/** Build the hollow-aperture coronet base ring matching crop_crown.png via ExtrudeGeometry. */
-function extrudedPolyWithHole(outer, hole, z0, z1, bevel = 0.016) {
+/** Build an embossed extruded polygon with optional hollow aperture matching clasp.js / dial.js. */
+function extrudedPolyWithHole(outer, hole, z0, z1, bevel = 0.016, bThick = 0.032, bSegs = 2) {
   const shape = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y)));
   if (hole && hole.length) {
     shape.holes.push(new THREE.Path(hole.map(([x, y]) => new THREE.Vector2(x, y)).reverse()));
   }
-  const depth = Math.max(0.01, z1 - z0 - bevel * 2);
+  const depth = Math.max(0.01, z1 - z0 - bThick);
   const g = new THREE.ExtrudeGeometry(shape, {
     depth,
-    bevelEnabled: true,
-    bevelThickness: bevel,
-    bevelSize: bevel * 0.85,
-    bevelSegments: 2,
-    curveSegments: 16,
+    bevelEnabled: bevel > 0 || bThick > 0,
+    bevelThickness: bThick,
+    bevelSize: bevel,
+    bevelSegments: bSegs,
+    curveSegments: 8,
   });
-  g.translate(0, 0, z0 + bevel);
+  g.translate(0, 0, z0);
   // Ensure compatible non-indexed attributes for merge()
   const nonIdx = g.index ? g.toNonIndexed() : g;
   if (!nonIdx.attributes.normal) nonIdx.computeVertexNormals();
   return nonIdx;
 }
+
+const ensureCCW = (poly) => (polyArea(poly) >= 0 ? poly : poly.slice().reverse());
 
 /**
  * Twinlock crown along +X (D.crownX0 to D.crownX1 at z = D.crownZ).
@@ -372,36 +374,59 @@ function crown(M) {
   const ep = end.attributes.position, euv = end.attributes.uv;
   for (let i = 0; i < ep.count; i++) euv.setXY(i, ep.getX(i) / BRUSH_TILE, ep.getY(i) / BRUSH_TILE);
 
-  // Same five-point coronet outline & w/h ratio (3.34/3.55 = 0.94) as dial.js's applied coronet,
-  // with circular ball tips, embossed rounded bevels, hollow oval base, lower jewel, and single Twinlock bar '—'.
+  // Same filled five-point coronet outline & w/h ratio (3.34/3.55 = 0.94) as dial.js and clasp.js,
+  // emboldened with ensureCCW + insetPoly so the prongs & oval band read solid and filled (not wire sticks),
+  // hollow oval aperture with subtle dark recess (no detached lower jewel on crop_crown.png),
+  // and one clean horizontal Twinlock capsule bar '—'.
   // Map coronet (cx, cy) -> local (-cy, cx) so after rotation.y = +PI/2:
   //   +cy (prongs/balls) maps to local -X -> world +Z (UP, toward dial)
   //   -cy (oval base/bar) maps to local +X -> world -Z (DOWN, toward caseback)
   const toLocal = (poly) => poly.map(([x, y]) => [-y, x]);
   const ch = CROWN_CORONET_H, cw = ch * (3.34 / 3.55);
-  const raw = coronetShapes(ch, 0, 0, 24);
+  const raw = coronetShapes(ch, 0, 0, 14);
   let rx0 = Infinity, rx1 = -Infinity;
   for (const poly of raw) for (const p of poly) { rx0 = Math.min(rx0, p[0]); rx1 = Math.max(rx1, p[0]); }
   const sk = cw / (rx1 - rx0);
   const shift = (poly) => poly.map(([px, py]) => [px * sk, py + CROWN_CORONET_Y]);
-  const aperture = shift(coronetAperture(ch, 0, 0, 24));
-  const reliefParts = [];
+  const apRaw = ensureCCW(shift(coronetAperture(ch, 0, 0, 14)));
+  let acx = 0, acy = 0;
+  for (const p of apRaw) { acx += p[0]; acy += p[1]; }
+  acx /= apRaw.length; acy /= apRaw.length;
+  const aperture = apRaw.map(([px, py]) => [acx + (px - acx) * 0.80, acy + (py - acy) * 0.78]);
+
+  const reliefParts = [], darkParts = [];
   for (let i = 0; i < 5; i++) {
-    reliefParts.push(extrudedPolyWithHole(toLocal(shift(raw[2 * i])), null, zFace - 0.01, L + 0.04, 0.028));
+    const prong = insetPoly(ensureCCW(shift(raw[2 * i])), -0.042);
+    reliefParts.push(extrudedPolyWithHole(toLocal(prong), null, zFace + 0.015, L, 0.018, 0.036, 2));
+    darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(prong, -0.014)), null, zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
     const ball = raw[2 * i + 1];
     let bx = 0, by = 0;
     for (const p of ball) { bx += p[0]; by += p[1]; }
     bx /= ball.length; by /= ball.length;
-    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) * Math.sqrt(sk) + 0.015;
-    const sg = new THREE.SphereGeometry(br, 18, 12);
-    sg.scale(1, 1, 0.72);
-    sg.translate(-(by + CROWN_CORONET_Y), bx * sk, zFace + CROWN_RELIEF * 0.60);
+    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) * Math.sqrt(sk) + 0.030;
+    const sg = new THREE.SphereGeometry(br, 12, 8);
+    sg.scale(1, 1, 0.70);
+    sg.translate(-(by + CROWN_CORONET_Y), bx * sk, zFace + CROWN_RELIEF * 0.56);
     reliefParts.push(sg.index ? sg.toNonIndexed() : sg);
   }
-  reliefParts.push(extrudedPolyWithHole(toLocal(shift(raw[10])), toLocal(aperture), zFace - 0.01, L + 0.04, 0.028));
-  reliefParts.push(extrudedPolyWithHole(toLocal(shift(raw[11])), null, zFace - 0.01, L + 0.02, 0.022));
-  const barPoly = toLocal(pillPoly(0, CROWN_BAR_Y, CROWN_BAR_W, CROWN_BAR_H, 10));
-  reliefParts.push(extrudedPolyWithHole(barPoly, null, zFace - 0.01, L + 0.04, 0.028));
+  const band = insetPoly(ensureCCW(shift(raw[10])), -0.045);
+  reliefParts.push(extrudedPolyWithHole(toLocal(band), toLocal(aperture), zFace + 0.015, L, 0.020, 0.038, 2));
+  darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(band, -0.014)), toLocal(aperture), zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
+  const eye = apRaw.map(([px, py]) => [acx + (px - acx) * 0.76, acy + (py - acy) * 0.74]);
+  darkParts.push(extrudedPolyWithHole(toLocal(eye), null, zFace - 0.005, zFace + 0.028, 0, 0.005, 1));
+
+  // Single Twinlock horizontal capsule bar '—' (clean rounded pill, subtle bevel, no boxy bracket flare).
+  const barPoly = ensureCCW(pillPoly(0, CROWN_BAR_Y, CROWN_BAR_W, CROWN_BAR_H, 10));
+  reliefParts.push(extrudedPolyWithHole(toLocal(barPoly), null, zFace + 0.015, L - 0.01, 0.012, 0.032, 2));
+  darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(barPoly, -0.014)), null, zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
+
+  // Clone M.polished slightly brighter for the embossed relief so filled prongs pop clearly off the satin crown end.
+  const coronetMat = M.polished.clone();
+  coronetMat.name = 'crownCoronetSteel';
+  coronetMat.color.set(0xf0f2f5);
+  coronetMat.roughness = 0.08;
+  const skirtMat = new THREE.MeshStandardMaterial({ color: 0x26282c, metalness: 0.2, roughness: 0.88 });
+  skirtMat.envMapIntensity = 0.25;
 
   const g = new THREE.Group();
   g.name = 'crown';
@@ -409,7 +434,8 @@ function crown(M) {
     part(body, M.polishedAO, 'crown flutes'),
     part(plain, M.polished, 'crown neck'),
     part(end, M.satin, 'crown end'),
-    part(merge(reliefParts), M.polished, 'crown coronet'),
+    part(merge(darkParts), skirtMat, 'crown coronet shadow'),
+    part(merge(reliefParts), coronetMat, 'crown coronet'),
   );
   g.rotation.y = Math.PI / 2;
   g.position.set(D.crownX0, 0, D.crownZ);
