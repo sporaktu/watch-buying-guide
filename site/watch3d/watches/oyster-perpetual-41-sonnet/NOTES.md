@@ -52,13 +52,20 @@ it and every shape and number here is this watch's own.
   ROLEX all round, the coronet at 12 and a serial at 6; (3) the hour and minute hands lost their long tails, the dark
   facet and walls are lighter, and the lume (hands and markers) is white by day; (4) the shards at the lug tips and the
   open gap at the end link came from folded link outlines in `bracelet.js` and are cleaned; (5) the bright outline round
-  every bracelet link is gone. Point 6, the shape of the links, waits for Devy's own prescription and was not touched.
+  every bracelet link is gone. Point 6, the shape of the links, waited for the kit's bracelet helpers (next bullet).
 - **The bracelet's round 4 was done without the Fable reviewer's report.** The coordinator relayed two owner messages
   (links curved, not square; the whole loop one continuous smooth band) and said a Fable reviewer was writing a
   prescription at `/home/gray/Pictures/watch3d/oyster-bracelet-review/report.md`. I waited about 25 minutes, the file
   never appeared and no message came, so I wrote my own prescription for the bracelet builder: tiny roll at the top of a
   bar into the joint (0.3, was 0.85), no lowered bar ends, one shared smooth shading across a joint, two shallow domed
   screw heads (no spike) in place of the rod ends, hairline joints. It is a modest gain, not a cure.
+- **Fix round 2 (point 6, the shape of the links), done by me alone:** main's PR #70 added `kit/knuckle.js`,
+  `kit/link.js` and `kit/jubilee.js`, and the coordinator asked for the bracelet to be rebuilt on them: no more
+  hand-shaped links. I merged main, laid the links out in `band.js` with `knuckleBars` and rewrote `bracelet.js` so that
+  every link is `knuckleLink` (three bars, one screw, a round about the screw at one end of every bar, tops tangent to
+  those rounds). The end links, the taper, the clasp's shape and every figure stay my own; the old bar-ends that ran a
+  quarter pitch past the screw and the half-pitch stagger between rows are gone. I read `explorer/bracelet.js` for the
+  pattern of calls only. `checkBand` and the loop check pass (below).
 - **How long:** research started about 12:30; the foundation commit was at 13:04; the first full set of parts was
   committed 13:10 to 13:18; round 2 ran 13:28 to 13:37; I merged main at 13:45 and opened the pull request at 13:49
   (all 2026-12-20, machine time, Eastern).
@@ -89,10 +96,15 @@ it and every shape and number here is this watch's own.
 - **Case back** (`back.js`, 13,760, 4 draws): plain screw-down back with a ring of 120 fine flutes; no window, no
   engraving.
 - **Bracelet** (`bracelet.js`, 3 draws): the three-piece solid-link Oyster bracelet, an end link and five links
-  each side of the clasp, 12 pins, 142 mm long, 21 wide at the lugs tapering to 16 at the clasp, solved by `band.js`
-  with a largest turn of 30.9 degrees per pin and a closing seam at [0, -40.08]. Each link is three bars bent through
-  its pins along a cubic, their end faces arcs about the pin axes, a hairline 0.1 mm between neighbours, and two shallow
-  domed heads with a dark slot on each flank at every pin.
+  each side of the clasp, 12 pins, 142 mm round, 21 wide at the lugs tapering to 16 at the clasp, laid out by `band.js`
+  with the kit's `knuckleBars` (pitch 10.4, a round of radius 1.5 about every screw, links 3.0 thick, a hairline 0.17
+  between a bar's crisp end and the next link's round), largest turn 30.4 degrees, closing seam at [0, -40.04]. Each
+  link is one rigid piece of three bars made by `knuckleLink`: the two outer bars end in a round about the link's own
+  screw and stop a hairline short of the next link's round; the centre bar starts a hairline past the round before it
+  and ends in a round about the next screw; a link's top and underside are each one curve tangent to both rounds, so a
+  link turns about its screw without a step. At every pin a domed screw head with a dark slot shows on one flank and a
+  plain dome on the other (link 0's screw lies between the lugs and shows nothing). The end link is one solid piece between the
+  lugs, shown as two outer shoulders and a centre tab that runs on past the lug tips to a round about screw 0.
 - **Clasp** (`clasp.js`): the Oysterclasp drawn closed across the seam: brushed cover with a polished chamfer, the
   catch cap with a raised coronet, the knuckles that hold the screws, hinge barrels, folded blades with the Easylink piece,
   ROLEX on the inner blade.
@@ -143,18 +155,20 @@ material is a per-watch clone, so no other watch is touched.
 - **The dial's print, vignette and minute track are painted into one colour texture and one roughness map**, not
   modelled as raised ink. The applied markers, coronet and the rehaut's steel are real geometry; the ROLEX engraving
   on the rehaut is a texture.
-- **No dark slab behind the joints any more.** Rounds 1 to 3 put a dark slab inside every link to shut the hairline gaps;
-  in round 4 the bar ends are concentric arcs, so the gap is a thin curved line that shows nothing behind it. The slab
-  code is still in `bracelet.js` (switched off with `void SLAB_MORE`) and can be deleted.
+- **Dark fillers shut the seams.** Seen square on, a hairline between two bars would show the page behind it. At each
+  joint a thin dark plate (0.4 mm thick) crosses the slit where the two bar ends come closest, buried in both bars; a
+  dark disc sits in each hairline between two rows about the screw; and a dark web inside every link shuts the two
+  hairlines between its rows. `bracelet.js` checks that both ends of every plate are inside steel (`shut` in the report).
 - **Bracelet links are baked into world space and merged by material:** three draw calls. It is not a hinged chain; it
   is one fixed loop solved once, so it cannot move.
-- **Screw heads** are two shallow domes with a dark slot per pin, one on each flank, not threaded and not a rod through
-  the band.
-- **The edge rolls on the bracelet's links taper at tight corners.** A bar's side edge is a quarter-ellipse roll 0.85 to
-  1.15 mm wide; where the outline turns tightly (the corner round is 0.1 to 0.5 mm) the roll cannot keep its width at the
-  depth the corner allows, so its width and depth shrink together there (limit 0.6 of the corner radius, changing by at
-  most 0.5 per mm along the outline). That is what removed the shards; it also means the roll fades out into each
-  corner. The centre row's rolls are brushed, not polished; only the outer flank is polished.
+- **Screw heads** are a domed head with a slot on one flank and a plain dome on the other, 1.6 across and 0.12 proud, not
+  threaded and not a rod through the band; the slot's angle changes from pin to pin, so the heads are not all alike.
+- **Each link's top is made for its own two joints** (`FOLLOW = 1` in `bracelet.js`, `linkBends` in the kit). A real
+  bracelet's links are all alike, ground for one turn of about 20 degrees; here the loop turns 2.1 to 30.4 degrees at
+  its pins, so each link is made for the turns at its own two ends and the top stays one smooth curve. The first link
+  is the flattest (crown 0.29 mm against 0.61 to 0.69 for the others) because it leaves the end link at only 2.1 degrees.
+- **The bar ends are the kit's pattern, not a measured one:** crisp ends against a round about the screw, as the maker's
+  pictures show, but the radius (1.5, half the thickness) and the hairline (0.17) are estimates.
 - **The clasp is drawn shut and is one rigid part;** the flap, the blades and the Easylink do not move.
 - **The brush grain** on the steel is the kit's tiled texture, not simulated.
 - **The 120 flutes of the case back and the 30 of the crown** are real notches in the geometry; their depth and
@@ -174,8 +188,9 @@ to their part file because only that file uses them). The ones that matter most:
 - Clasp: cover 16.2 wide, 22.9 long, 2.0 thick; catch cap, blades 0.7 thick, Easylink and hinge positions: all [E]
   (no picture of the open or underside of the clasp was found).
 - Case back: 120 flutes, depth 0.12, flute heights; a plain, brushed centre: [E].
-- Bracelet: link pitch 10.4 (projected 9.6 on a picture at about 22 degrees), thickness 3.1 (1.7 up, 1.4 down, not checked
-  against a side picture), link count, end-link shape, taper, hairline gap 0.1, the roll radii: [E].
+- Bracelet: link pitch 10.4 (projected 9.6 on a picture at about 22 degrees), thickness 3.0 (a round of radius 1.5 about
+  each screw; not checked against a side picture), link count, end-link shape, taper, hairline gap 0.17, the crown and
+  edge sizes (the kit's `OYSTER` ratios at this pitch): [E].
 - Hands: thickness 0.12, facet fall 0.07, the half-widths 0.9 and 0.85 (from the coordinator's figures). **The hour and
   minute tails are 1.2 mm because Devy asked for almost no tail past the centre; the maker's picture shows stubs about
   3.0 mm long** (measured [R] in round 1), so a longer stub would match the picture better. The seconds counterweight is
@@ -187,14 +202,15 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Known faults
 
-- **The bracelet is better after round 4 and fix round 1 but still not right.** The links still read as separate flat,
-  squared, brushed tiles; the real Oyster links are domed along their length with a soft rounded edge and the loop reads
-  as one continuous smooth band. Devy's point 6 (the shape of the links) was deliberately left for his own prescription.
-  Fix round 1 removed the bright outline round every link (the centre row's rolls are brushed now) and the shards at
-  the lug tips; what is left of them is a small crinkled rim along the lower edge of the end link and link 0 where the
-  edge roll tapers out into the tight corners round the screw heads (`close/lugtop`), and small dark notches at every
-  joint in the side view. The outer flank is a fairly flat plate. The thickness 3.1 mm was not checked against a side
-  photograph.
+- **Bracelet (after point 6):** built on the kit's knuckle links it now reads as rounded, domed links with hairline
+  seams across one smooth loop: `checkBand` finds the outer silhouette's ripple at 0.027 mm, the step at a joint 0.017 mm
+  and the mismatch between neighbouring tops 0.015 mm, and the side view (`fix2/six/side.png`) is one clean curve. What is
+  still not right: the thickness (3.0 mm) has not been checked against a side photograph; every link is the same ground
+  shape, so the brushed tops and polished outer flanks repeat link after link; the polished outer flank is brighter than the
+  real one's and the clasp's polished knuckle caps glare white at some angles (`close/threeqb`); the first link is flatter
+  than the others (crown 0.29 against 0.6 to 0.7); the joints between the outer bars are hairline dark lines filled by
+  plates, so at a very low grazing angle a plate's edge could show; and there is still no hinged chain: the loop cannot
+  move.
 - The bezel reads bright polished steel with a darker inner band and a thin dark outer edge, like the maker's picture,
   but at small sizes it looks flatter and whiter than the maker's, which shows more streaky reflections; its width as a
   ring is the geometry of round 1 (see Measures), not widened.
@@ -216,17 +232,21 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Measures
 
-- Whole watch, as the renderer counts it at the Front view, on the final commit: **420,306 triangles, 66 draw calls, 37
+- Whole watch, as the renderer counts it at the Front view, on the final commit: **452,282 triangles, 66 draw calls, 37
   geometries, 14 textures**, 0 warnings, on a graphics card (ANGLE NVIDIA RTX 5090). At night: 38 geometries and 23
   textures. Budgets in the playbook: 850,000 triangles, 300 draw calls. (After round 4 it was 433,234 with 10 textures;
-  fix round 1 thinned the link outlines, which took the bracelet down to 66,332 triangles, and the three studio rooms of
-  the bezel, rehaut and hands add four render-target textures.)
+  fix round 1 took it to 420,306 and added four render-target textures for the three studio rooms; the knuckle links of
+  point 6 make the bracelet 81,904 triangles in 3 draws, up from 66,332.)
 - By part, as the parts report them: case 91,796; bezel with crystal 57,408; dial 4,692 (plate 160, steel 2,056, lume
-  1,036, rehaut 1,440); back 13,760 in 4 draws; bracelet 66,332 in 3 draws; hands under 1,000 in 6 draws. The clasp and the
+  1,036, rehaut 1,440); back 13,760 in 4 draws; bracelet 81,904 in 3 draws; hands under 1,000 in 6 draws. The clasp and the
   hands do not report a count of their own; the whole-watch figure is what the renderer drew, which includes the
   crystal's two shells and the lights' passes, so the by-part figures do not add up to it.
-- Lines: `bracelet.js` 403, `clasp.js` 306, `dial.js` 322, `case.js` 294, `hands.js` 159, `dims.js` 135, `band.js` 119,
-  `bezel.js` 109, `emblem.js` 94, `back.js` 79, `index.js` 68, `finish.js` 37, `room.js` 32: 2,157 lines of JavaScript.
+- Lines: `bracelet.js` 517, `clasp.js` 311, `dial.js` 322, `case.js` 294, `hands.js` 159, `dims.js` 135, `band.js` 121,
+  `bezel.js` 109, `emblem.js` 94, `back.js` 79, `index.js` 68, `finish.js` 37, `room.js` 32: 2,278 lines of JavaScript.
+- **Bracelet figures (fix round 2):** pitch 10.4, round 1.5, 3.0 thick, hairline 0.17; the smallest gap between two bars
+  of one row at any joint is 0.170 (at joint 0, centre row) and all ten joints' slits are shut; link tops' crowns 0.29,
+  0.61, 0.68, 0.69, 0.63 mm; the end link's top lies 0.12 to 0.134 under the lug tops, its shoulders and centre tab hang
+  0 below the lugs, link 0's outer bars hang 0.42 and stand 0.56 under the lug top beside them.
 - The flat still `site/watch3d/stills/oyster-perpetual-41-sonnet.webp` (68,894 bytes) and its entry in `data.js`.
 - **Bezel ratio (fix round 1):** the bezel alone, from its inner edge (r 17.15) to its outer edge (r about 20.2), is
   about 0.099 of the dial diameter (31.7 mm). Counting the steel rehaut as part of the ring, from the dial's edge to the
@@ -235,14 +255,15 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Checks run on the finished watch
 
-All on the commit before this note (`2875b86` for the model, the last change of fix round 1; the flat still re-baked after
-it), in Chromium at a window of
+All on the merged commit before this note (`8a9dbd4` for the bracelet, `88f44b6` for the share page, and main at
+`2716e07` merged in), in Chromium at a window of
 1440 by 900, pictures at device scale 2 (2880 by 1800), the clock frozen at 2026-11-26 10:08:30 Asia/Tokyo unless stated.
 Graphics: the ANGLE NVIDIA RTX 5090 card, except the flat still and its check, which used the software renderer
 (SwiftShader), as the playbook says.
 
 - **Six views, strict** (`tools/watch3d-shots.sh`, face slug `green-lacquer-baton-dial-sonnet`): exit 0, the tool printed
-  id `oyster-perpetual-41-sonnet`, 420,306 triangles, 66 draw calls, 37 geometries, 14 textures, 0 warnings.
+  id `oyster-perpetual-41-sonnet`, 452,282 triangles, 66 draw calls, 37 geometries, 14 textures, 0 warnings (also run
+  again after the second merge of main, same figures).
 - **Night** (`--query night=1`): exit 0, same id, 38 geometries and 23 textures, 0 warnings; eleven batons and the hour and
   minute hands glow blue, nothing at 12 and nothing on the seconds hand.
 - **Close-ups:** dial `0,0,45,0,0,8`, handstack `0,0,32,0,0,8`, marker3 `0,0,32,10,0,8`, rehaut `0,30,35,0,12,8`, cap
@@ -254,8 +275,12 @@ Graphics: the ANGLE NVIDIA RTX 5090 card, except the flat still and its check, w
   `endlink` shows the bezel and rehaut at 6 o'clock, not the end link; the bracelet ones (`sidebr`, `sideloop`,
   `threeqb`, `topthree`) are the true side and top views, laid beside the maker's side picture in
   `bracelet-close-ups.jpg`.
-- **Loop check:** `node tools/watch3d-loopcheck.mjs <checkout> oyster-perpetual-41-sonnet` passes (exit 0); with
-  `segments` 3 it fails ("bracelet loop cannot close: seam y is 5.15 to 6.23"), as the playbook wants.
+- **Loop check:** `node tools/watch3d-loopcheck.mjs <checkout> oyster-perpetual-41-sonnet` passes (exit 0: first pin
+  [23.411, -0.192], seam [0, -40.036], 12 pins, 10 links, length 142, largest turn 30.4 degrees, failures none); with
+  `segments` 3 it fails ("bracelet loop cannot close: seam y is 5.28 to 6.36"), as the playbook wants.
+- **checkBand** (kit `checkBand`, run by the page and printed in the shot's report json under `bracelet.band`): ripple
+  0.027 mm (outer 0.017, centre 0.027), step 0.017, mismatch 0.015, `failures` empty, `shapeWarnings` empty, the strict
+  six views printed no bracelet warning.
 - **dims check, failing on purpose:** with `glassTop` at 9.9 the strict six views exited 1 with `dims: thickness is 11.95,
   not 11.7`; restored by hand.
 - **Console checks** (`tools/watch3d-console.mjs`) on `?dial=green-lacquer-baton-dial-sonnet&full=1` and with
@@ -263,16 +288,25 @@ Graphics: the ANGLE NVIDIA RTX 5090 card, except the flat still and its check, w
 - **Live clock** at machine time 13:54:11 (America/New_York): hour about 57, minute about 324, seconds about 66 degrees.
   Checked in round 3 and not repeated in fix round 1, which changed the hands' tails and finish but not their rotation
   code; the two console checks above ran again and show no messages.
-- **Flat still:** baked again after fix round 1 with `TZ=Asia/Tokyo WATCH3D_RENDERER=software node
+- **Flat still:** baked after fix round 1 and again after the bracelet rebuild (that bake changed nothing, as the flat
+  still has no bracelet) with `TZ=Asia/Tokyo WATCH3D_RENDERER=software node
   tools/flat-stills.mjs`; only my entry in `site/watch3d/stills/data.js` differs from the commit before (checked face by
   face; the bake also rewrote two other watches' stills, which I discarded); `flat-check.mjs` passes with and without `&gl=0`, no
   console messages.
-- **GMT-Master II beside it, unchanged:** run again after fix round 1: `gmt-master-ii, 823217 triangles, 285 draw calls,
-  109 geometries, 13 textures, 0 warnings`, the same as before I started.
+- **GMT-Master II beside it:** now `gmt-master-ii, 736705 triangles, 253 draw calls, 137 geometries, 13 textures, 0
+  warnings`, not the 823217 triangles and 285 draw calls I measured before I started: main's PR #70 rebuilt the
+  bracelets of the existing watches on the kit, and `git diff origin/main` shows I changed nothing outside my folder, so
+  the difference comes from main, not from this watch. It still shoots with 0 warnings, exit 0.
+- **Share page and preview (new CI check from PR #71):** `node tools/embeds.mjs --watches oyster-perpetual-41-sonnet`
+  made `site/watch/oyster-perpetual-41-sonnet/index.html` and `site/og/watch/oyster-perpetual-41-sonnet.webp`;
+  `node tools/embeds.mjs --check` exits 0 (13 watches, 439 brands).
 - **Nothing outside the allowed files changed:** `git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js
   site/watch3d/flat.js` printed nothing.
 - **Front within 3% of the maker's picture:** bezel to dial 1.28 against the maker's 1.274, measured on the round 1 front
   view; the bezel and dial radii have not changed since.
+- **Pictures (fix round 2):** `fix2-six-views.jpg`, `fix2-close-ups.jpg`, `fix2-bracelet-close-ups.jpg` (the maker's
+  side picture, my side, bracelet, links-side and links-top views, and the clasp, in one sheet), `fix2-night.png` and
+  `fix2-og-preview.png` in the same folder, raw shots in `fix2/six`, `fix2/night`, `fix2/close`, `fix2/gmt`.
 - **Pictures:** `six-views.jpg`, `close-ups.jpg`, `bracelet-close-ups.jpg`, `beside-reference.jpg`, `beside-gmt.jpg` and
   `night.png` in `/home/gray/Pictures/watch3d/op-green-sonnet/` (the final round 4 evidence); the fix round 1 sheets are
   `fix1-six-views.jpg`, `fix1-close-ups.jpg`, `fix1-beside-reference.jpg`, `fix1-bracelet-close-ups.jpg` and
