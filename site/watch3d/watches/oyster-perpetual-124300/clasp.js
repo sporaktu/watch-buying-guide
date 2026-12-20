@@ -465,25 +465,27 @@ function buildEmbossedCoronet(baseO) {
   const rx = 0.34 * C.coronet, ry = 0.145 * C.coronet, ringCy = 0.335 * C.coronet;
   const surfLift = 0.04; // sit squarely above the slightly crowned centre band (+0.025)
 
-  // Build each prong from the outer edge of the oval ring to its ball tip as a smooth rounded tapered cylinder.
+  // Build each prong cleanly from inside the oval ring to the centre of its ball tip.
   for (let i = 0; i < 5; i++) {
     const prong = rawShapes[i * 2];
     const ball = rawShapes[i * 2 + 1];
     const bx = ball.reduce((s, p) => s + p[0], 0) / ball.length;
     const by = ball.reduce((s, p) => s + p[1], 0) / ball.length;
-    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) + 0.06;
+    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) + 0.05;
 
-    // Pick the prong edge farthest from the ball as the foot, extending into the oval ring.
-    const m01 = [(prong[0][0] + prong[1][0]) / 2, (prong[0][1] + prong[1][1]) / 2];
-    const m23 = [(prong[2][0] + prong[3][0]) / 2, (prong[2][1] + prong[3][1]) / 2];
-    const foot = Math.hypot(m01[0] - bx, m01[1] - by) > Math.hypot(m23[0] - bx, m23[1] - by) ? m01 : m23;
+    // coronetShapes prongs are [footR, tipR, tipL, footL] -> end midpoints are (0,3) and (1,2).
+    const m03 = [(prong[0][0] + prong[3][0]) / 2, (prong[0][1] + prong[3][1]) / 2];
+    const m12 = [(prong[1][0] + prong[2][0]) / 2, (prong[1][1] + prong[2][1]) / 2];
+    const rawFoot = Math.hypot(m03[0] - bx, m03[1] - by) > Math.hypot(m12[0] - bx, m12[1] - by) ? m03 : m12;
+    // Tuck the foot slightly deeper into the oval ring band so zero daylight or gap ever shows.
+    const fdx = rawFoot[0] - bx, fdy = rawFoot[1] - by, fl = Math.hypot(fdx, fdy);
+    const foot = [rawFoot[0] + (fdx / fl) * 0.22, rawFoot[1] + (fdy / fl) * 0.22];
     const dx = bx - foot[0], dy = by - foot[1];
     const len = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx) - Q;
 
     // Tapered rod (+Y goes from foot to ball): radiusTop=narrower at ball, radiusBottom=wider at ring.
-    // Scaled in Z so it rises solidly out of the brushed cover (-0.01) up to z = +0.35.
-    const rod = new THREE.CylinderGeometry(0.12, 0.22, len, 18, 1);
+    const rod = new THREE.CylinderGeometry(0.11, 0.22, len, 18, 1);
     rod.scale(1, 1, 0.85);
     rod.rotateZ(ang);
     rod.translate((foot[0] + bx) / 2, (foot[1] + by) / 2, surfLift + 0.13);
