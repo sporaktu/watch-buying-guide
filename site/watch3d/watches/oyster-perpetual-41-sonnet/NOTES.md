@@ -66,6 +66,16 @@ it and every shape and number here is this watch's own.
   those rounds). The end links, the taper, the clasp's shape and every figure stay my own; the old bar-ends that ran a
   quarter pitch past the screw and the half-pitch stagger between rows are gone. I read `explorer/bracelet.js` for the
   pattern of calls only. `checkBand` and the loop check pass (below).
+- **Fix round 3 (Devy's review again), done by me alone:** (1) the bezel looked like white plastic: `room.js` now has
+  `makeStudio`, a room with edged soft boxes and dark flags in a small shader, so the dome's highlights have a shape and
+  slide round it as the watch turns (shot at three headings, `fix3-bezel-turn.jpg`); (2) the rehaut ring is polished steel
+  with dark engraved ROLEX letters, lit lip below the cut, where it had white letters on grey; (3) the coronet on the
+  clasp's catch was turned half a turn (prongs hanging down); it now takes the dial's own five-prong outline from
+  `emblem.js`, upright, in satin so it does not mirror the dark room and go black; (4) the glare: `finish.js` adds
+  `F.flank` and `F.flankAO`, the kit's polished steel at roughness 0.14 and 20 percent darker, for the case flanks, the
+  bracelet's polished sides and the clasp's polished caps; (5) the clasp's inner-blade ROLEX is cut from 2.7 mm capitals
+  to 1.1 mm so it reads as a stamping, not a logo; (6) the share page and its preview were made again after the last
+  visual change.
 - **How long:** research started about 12:30; the foundation commit was at 13:04; the first full set of parts was
   committed 13:10 to 13:18; round 2 ran 13:28 to 13:37; I merged main at 13:45 and opened the pull request at 13:49
   (all 2026-12-20, machine time, Eastern).
@@ -147,9 +157,16 @@ material is a per-watch clone, so no other watch is touched.
 
 - **Three parts carry their own studio room** (`room.js`): the bezel, the rehaut ring and the hands each reflect a
   small bright room of their own (a sphere drawn once and prefiltered to a 256 pixel environment) instead of the kit's
-  dim studio, whose front is dark and made the polished dome reflect grey. At night each part's `envMapIntensity` is
+  dim studio, whose front is dark and made the polished dome reflect grey. The bezel's room (`makeStudio`, fix round 3)
+  is not a flat bright sphere any more but a few soft boxes with soft edges and dark flags between them, with the back
+  of the room faded, so the mirror dome shows shaped highlights that move as the watch turns. At night each part's `envMapIntensity` is
   scaled by the kit as for any material, so the rooms dim with the rest. It is a lighting trick: the rooms are not in the
   picker's light list and `about.light` is still unset.
+- **Softened polished steel** (`finish.js`, `F.flank`, `F.flankAO`): the kit's `M.polished` clone at roughness 0.14
+  and colour multiplied by 0.8, used for the case flanks, the polished sides of the bracelet and the clasp's caps, so the
+  long flat faces do not clip to white. The kit is untouched.
+- **The clasp's coronet is in satin, not polished steel**: seen from outside, a mirror coronet reflects the dark under
+  the wrist and comes out black; satin keeps it a pale emblem like the maker's picture.
 - **The crystal is two additive shells** (the kit's pattern), not a real refracting glass; it carries the gasket's black
   edge but no anti-reflective coating.
 - **The dial's print, vignette and minute track are painted into one colour texture and one roughness map**, not
@@ -186,7 +203,10 @@ to their part file because only that file uses them). The ones that matter most:
 
 - Crown: 6.3 tall measured [R]; its diameter, flute count (30), flute depth (0.2) and coronet height (2.8) [E].
 - Clasp: cover 16.2 wide, 22.9 long, 2.0 thick; catch cap, blades 0.7 thick, Easylink and hinge positions: all [E]
-  (no picture of the open or underside of the clasp was found).
+  (no picture of the open or underside of the clasp was found). The ROLEX on the inner blade (1.1 mm capitals, low
+  contrast) is [E] for both size and wording: a search found no photograph of that engraving on a 124300 clasp, and the
+  one clasp picture (`ref/ablogtowatch-clasp-wrist-124300.jpg`) is of the closed clasp. The coronet on the cover is 6.0 mm
+  high [E, the brief].
 - Case back: 120 flutes, depth 0.12, flute heights; a plain, brushed centre: [E].
 - Bracelet: link pitch 10.4 (projected 9.6 on a picture at about 22 degrees), thickness 3.0 (a round of radius 1.5 about
   each screw; not checked against a side picture), link count, end-link shape, taper, hairline gap 0.17, the crown and
@@ -206,22 +226,24 @@ to their part file because only that file uses them). The ones that matter most:
   seams across one smooth loop: `checkBand` finds the outer silhouette's ripple at 0.027 mm, the step at a joint 0.017 mm
   and the mismatch between neighbouring tops 0.015 mm, and the side view (`fix2/six/side.png`) is one clean curve. What is
   still not right: the thickness (3.0 mm) has not been checked against a side photograph; every link is the same ground
-  shape, so the brushed tops and polished outer flanks repeat link after link; the polished outer flank is brighter than the
-  real one's and the clasp's polished knuckle caps glare white at some angles (`close/threeqb`); the first link is flatter
+  shape, so the brushed tops and polished outer flanks repeat link after link; the first link is flatter
   than the others (crown 0.29 against 0.6 to 0.7); the joints between the outer bars are hairline dark lines filled by
   plates, so at a very low grazing angle a plate's edge could show; and there is still no hinged chain: the loop cannot
   move.
-- The bezel reads bright polished steel with a darker inner band and a thin dark outer edge, like the maker's picture,
-  but at small sizes it looks flatter and whiter than the maker's, which shows more streaky reflections; its width as a
-  ring is the geometry of round 1 (see Measures), not widened.
+- The bezel now reads as mirror steel with highlights that move when the watch turns (fix round 3). It is still a lit
+  room of my own, not a photograph: the highlights are my soft boxes, so they are tidier than the maker's streaky
+  reflections; its width as a ring is the geometry of round 1 (see Measures), not widened.
+- The polished flanks, bracelet sides and clasp caps are softened (roughness 0.14); at a few angles they still go very
+  pale (side view, the case flank facing the lamp), but the white is no longer clipped across whole faces.
 - The hour and minute hands are straight prisms with a 1.2 mm tail: the maker's picture shows stubs about 3 mm long,
   which Devy asked to be almost nothing, and there are no tapered or angled tail ends.
 - Seen at 40 degrees the dark facet of the hands is dark grey and the seconds hand's polished side goes grey.
 - The rehaut's engraved ring is a texture on a steel ring lit by a small studio room of its own; the engraving is not
-  cut into the geometry. The serial at 6 is invented.
+  cut into the geometry (dark letters with a light lower lip stand in for the cut). The serial at 6 is invented.
 - The crown's flutes are coarser than the real ones (30 across the circumference, depth 0.2).
 - The case back has no engraving and no hallmarks, and the flutes are even all round.
-- No picture of the real clasp from the inside; the Easylink, blades and hinge are by eye.
+- No picture of the real clasp from the inside; the Easylink, blades and hinge are by eye, and so is the ROLEX stamped
+  on the inner blade (small, low contrast, [E]).
 
 ## Not done
 
@@ -255,8 +277,20 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Checks run on the finished watch
 
-All on the merged commit before this note (`8a9dbd4` for the bracelet, `88f44b6` for the share page, and main at
-`2716e07` merged in), in Chromium at a window of
+**Fix round 3 (the latest):** every figure below was taken again after the last change of the round (commits `e1e4a9d`
+bezel, `5d90ece` rehaut, `026af3c` clasp coronet, `21cbca0` clasp lettering, `f57c999` glare, on top of main at
+`fc5048d` merged in as `90edf30`), and none moved. Strict six views exit 0 with 452,282 triangles, 66 draw calls, 37
+geometries, 14 textures, 0 warnings; night exit 0 with 38 geometries and 23 textures, 0 warnings; the 22 close-ups, among
+them the bezel at three headings (`bezelm45`, `bezel0`, `bezelp45`, azimuth -45, 0 and +45 at `35,95,0,0,8`), `claspback`
+`180,30,80,0,-22,-18` and `claspcoronet` `180,10,45,0,-22,-18`, exit 0; the GMT-Master II beside it is still
+`gmt-master-ii, 736705 triangles, 253 draw calls, 0 warnings`; the share page and its preview were made again after the
+last visual change (`node tools/embeds.mjs --check` exits 0); the flat still was baked again and `flat-check.mjs` passes
+with and without `&gl=0`. The pictures are `fix3-six-views.jpg`, `fix3-bezel-turn.jpg`, `fix3-close-ups.jpg`,
+`fix3-night.png` and `fix3-flat.jpg`, raw shots in `fix3/six`, `fix3/night`, `fix3/close`, `fix3/gmt`. The notes below were
+written for the earlier rounds and still hold except for the pictures and the commit names.
+
+The earlier checks were all on the merged commit before the fix round 2 note (`8a9dbd4` for the bracelet, `88f44b6` for
+the share page, and main at `2716e07` merged in), in Chromium at a window of
 1440 by 900, pictures at device scale 2 (2880 by 1800), the clock frozen at 2026-11-26 10:08:30 Asia/Tokyo unless stated.
 Graphics: the ANGLE NVIDIA RTX 5090 card, except the flat still and its check, which used the software renderer
 (SwiftShader), as the playbook says.
