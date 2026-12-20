@@ -183,7 +183,7 @@ const RADIAL = D.rehautR - D.dialR;
 // NOT IN DIMS: the engraving on the rehaut (measured on the maker's close pictures of the 124300, ref/ in the pictures
 // folder): capitals about 0.55 tall seen from the front, ROLEX 6.6 across (pitch about 1.3), word after word right round
 // the ring with the coronet at 12 and the watch's serial at 6. All of it is this file's own drawing.
-const RH = { capSeen: 0.55, wordW: 6.6, firstDeg: 16.5, stepDeg: 26, coronetSeen: 0.55, serial: '2A7K9R4D', serialW: 9.4, cut: 0.035 };
+const RH = { capSeen: 0.55, wordW: 6.6, firstDeg: 16.5, stepDeg: 26, coronetSeen: 0.55, serial: '2A7K9R4D', serialW: 9.4, cut: 0.05 };
 
 /**
  * One unrolled strip of the ring, units millimetres at the ring's mid radius round and along the slope up. `look` says how
@@ -291,7 +291,7 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   // Rehaut ring: polished/satin steel with ROLEX engraved round it, the coronet at 12 and the serial at 6.
   const SW = Math.min(8192, renderer.capabilities.maxTextureSize), SH = 160;
   const strip = softCanvas(SW, SH), rstrip = softCanvas(SW, SH);
-  paintRehaut(strip, SW, SH, { base: '#b8beba', edges: ['rgba(80,92,88,0.22)', 'rgba(0,0,0,0)', 'rgba(255,255,255,0.20)'], ink: '#f2f6f4', shade: '#56635f' });
+  paintRehaut(strip, SW, SH, { base: '#c6cac9', edges: ['rgba(80,92,88,0.22)', 'rgba(0,0,0,0)', 'rgba(255,255,255,0.20)'], ink: '#363f3d', shade: '#f6f9f8' });   // engraved: the cut is dark, its lower lip catches the light
   paintRehaut(rstrip, SW, SH, { base: 'rgb(0,84,0)', ink: 'rgb(0,200,0)', shade: null });   // engraved letters scatter: rougher
   const engraving = keep(new THREE.CanvasTexture(strip.c)); engraving.colorSpace = THREE.SRGBColorSpace; engraving.anisotropy = M.maxAniso;
   const scatter = keep(new THREE.CanvasTexture(rstrip.c)); scatter.anisotropy = M.maxAniso;
