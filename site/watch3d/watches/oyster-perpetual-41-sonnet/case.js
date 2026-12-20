@@ -16,7 +16,10 @@ const UNDER_SHARE = 0.45;     // the roll-under never takes more than this share
 const TIP_BOW = 0.25;         // the lug's end lies this much further back at its outer corner than its inner
 // NOT IN DIMS: lugTop() runs straight on to the tip, which would leave a square end 3.6 thick. In the side picture the brushed
 // top rolls over the lug's end, so over the last END_ROLL of lug the top falls from lugTop() to the underside.
-const END_ROLL = 1.7;
+const END_ROLL = 2.2;
+// NOT IN DIMS: the lug's end is blunt, not a point: the top rolls down to END_T above the underside, then a polished end wall
+// drops to the underside (side and 3/4 pictures: a thick rounded horn, the bracelet's end link enters it about 2.6-3 thick).
+const END_T = 2.6;
 const END_ROUND = 2.4;        // 2 is a quarter ellipse, more is squarer
 const END_ROWS = 30;
 const SHEAR_FROM = 17;
@@ -29,12 +32,14 @@ const UNDER_IN_R = D.backR - 0.2;      // the underside is carried in to just in
 // Spring-bar holes: centred on the bracelet's first pin (band.js pin0 = [y z]); radius is an estimate (a 1.2 bar plus shoulder).
 const HOLE_R = 0.62;
 // Crown. Measured along its axis from D.crownX0; profile points, flute shape and emblem size are estimates from the crown pictures.
-const CROWN_FLUTE_DEPTH = 0.34;
-const CROWN_VALLEY = 0.18;
-const CROWN_SLOPE = 0.16;
+// NOT IN DIMS: about 30 shallow rounded flutes, 0.2 deep (dims.js says 24, which reads as a coarse gear).
+const FLUTES = 30;
+const CROWN_FLUTE_DEPTH = 0.2;
+const CROWN_VALLEY = 0.04;
+const CROWN_SLOPE = 0.46;
 const CROWN_TUBE_R = 1.9;      // NOT IN DIMS: the polished neck between flank and crown
-const CROWN_RELIEF = 0.07;     // how far the coronet stands off the end face
-const CORONET_H = 2.4;         // NOT IN DIMS: coronet height on the end face (about 0.6 of the face's width)
+const CROWN_RELIEF = 0.1;      // how far the coronet stands off the end face
+const CORONET_H = 2.8;         // NOT IN DIMS: coronet height on the end face (about 0.6 of the face's width)
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
@@ -56,7 +61,7 @@ const endAt = (x) => { const f = clamp01((Math.abs(x) - IN_X) / TIP_W); return D
 function topZ(x, y) {
   const a = Math.abs(y), w = (a - (endAt(x) - END_ROLL)) / END_ROLL;
   if (w <= 0) return lugTop(a);
-  const zu = lugUnder(a);
+  const zu = lugUnder(a) + END_T;
   return zu + (lugTop(a) - zu) * Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, w), END_ROUND)), 1 / END_ROUND);
 }
 
@@ -164,10 +169,16 @@ function rail(s, marks) {
       }
       return row;
     });
-    return sheet(pts, down ? grainAlongX : grainAlongY, down ? underNormal : topNormal);
+    return { g: sheet(pts, down ? grainAlongX : grainAlongY, down ? underNormal : topNormal), pts };
   };
-  const top = strip(topZ, inner(TOP_IN_R), false);
-  const under = strip((x, y) => lugUnder(y), inner(UNDER_IN_R), true);
+  const topS = strip(topZ, inner(TOP_IN_R), false), underS = strip((x, y) => lugUnder(y), inner(UNDER_IN_R), true);
+  const top = topS.g, under = underS.g;
+  // The blunt end of each lug: a polished wall joining the top's last row to the underside's, round the bowed tip line.
+  const ends = [0, rows.length - 1].map((i) => {
+    const t = topS.pts[i], u = underS.pts[i], sy = Math.sign(t[0][1]) || 1, M5 = 6;
+    const wall = Array.from({ length: M5 }, (_, m) => t.map((p, k) => { const q = u[k], f = m / (M5 - 1); return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, p[2] + (q[2] - p[2]) * f]; }));
+    return sheet(wall, (p, out) => { out[0] = p[0] / BRUSH_TILE; out[1] = p[2] / BRUSH_TILE; }, (x, y, z, n3) => { n3[0] = 0; n3[1] = sy; n3[2] = 0; });
+  });
 
   // The lugs' inner faces: flat, from just inside the wall to the tip, between the underside and the top's roll.
   const faces = [], ya = [], y0 = WALL_Y - 0.1, y1 = D.lugTipY - END_ROLL, n = Math.ceil((y1 - y0) / 0.25);
@@ -177,7 +188,7 @@ function rail(s, marks) {
     const pts = ya.map((y) => { const zt = topZ(IN_X, y), zu = lugUnder(y); return Array.from({ length: V }, (_, j) => [s * IN_X, sy * y, zu + (zt - zu) * (j / (V - 1))]); });
     faces.push(sheet(pts, (p, out) => { out[0] = p[1] / BRUSH_TILE; out[1] = p[2] / BRUSH_TILE; }, (x, y, z, n3) => { n3[0] = -s; n3[1] = 0; n3[2] = 0; }));
   }
-  return { flank, top, under, faces: merge(faces), rows };
+  return { flank, top, under, ends: merge(ends), faces: merge(faces), rows };
 }
 
 /** What closes the body between the lugs at 12 and at 6: the flat wall, the case top and the underside there. */
@@ -201,7 +212,7 @@ function between() {
 
 /** The trapezoid tooth of the crown: 1 on a valley's flat floor, 0 on a land, sloping between. */
 function fluteCut(phi) {
-  const u = (D.crownFlutes * phi / TAU) % 1, d = Math.abs(((u % 1) + 1) % 1 - 0.5) * 2;
+  const u = (FLUTES * phi / TAU) % 1, d = Math.abs(((u % 1) + 1) % 1 - 0.5) * 2;
   return 1 - smooth01((d - CROWN_VALLEY) / (2 * CROWN_SLOPE));
 }
 
@@ -220,7 +231,7 @@ function holes() {
 
 /** The crown: built along +Z from its inner face, then laid along +X: neck, fluted body, rounded shoulder, flat end with the coronet. */
 function crown(M) {
-  const R = D.crownR, L = D.crownX1 - D.crownX0, n = D.crownFlutes, Rv = R - CROWN_FLUTE_DEPTH;
+  const R = D.crownR, L = D.crownX1 - D.crownX0, n = FLUTES, Rv = R - CROWN_FLUTE_DEPTH;
   const zFace = L - CROWN_RELIEF;
   const run = [];
   for (let i = 0; i <= 8; i++) run.push([Rv + (R - Rv) * (i / 8), 0.3 * (i / 8)]);
@@ -239,8 +250,9 @@ function crown(M) {
   const end = lathe([[[2.12, zFace], [1.4, zFace], [0.7, zFace], [0, zFace]]], { segs: 96 });
   // Coronet turned a quarter so it stands upright (dial side up) when seen from 3 o'clock; the bowl's hole shows dark.
   const turn = (poly) => poly.map(([x, y]) => [-y, x]);
-  const relief = merge(coronetShapes(CORONET_H, 0, 0.0, 16).map(poly => bevelPlate(turn(poly), zFace - 0.02, L, 0.025)));
-  const pit = merge(coronetHoles(CORONET_H, 0, 0.0, 20).map(poly => bevelPlate(turn(poly), zFace - 0.02, L + 0.005, 0)));
+  const relief = merge(coronetShapes(CORONET_H, 0, 0.0, 16).map(poly => bevelPlate(turn(poly), zFace - 0.02, L, 0.035)));
+  const shrink = (poly) => { const cx = poly.reduce((a, p) => a + p[0], 0) / poly.length, cy = poly.reduce((a, p) => a + p[1], 0) / poly.length; return poly.map(([x, y]) => [cx + (x - cx) * 0.5, cy + (y - cy) * 0.5]); };
+  const pit = merge(coronetHoles(CORONET_H, 0, 0.0, 20).map(shrink).map(poly => bevelPlate(turn(poly), zFace - 0.02, L + 0.005, 0)));
   const g = new THREE.Group();
   g.name = 'crown';
   g.add(part(body, M.polishedAO, 'crown flutes'), part(plain, M.polished, 'crown neck'), part(end, M.satin, 'crown end'),
@@ -262,7 +274,7 @@ export function buildCase({ M, report }) {
   const marks = flankMarks();
   const right = rail(1, marks), left = rail(-1, marks), mid = between(), hl = holes();
   group.add(
-    part(merge([right.flank, left.flank]), M.polished, 'case flanks'),
+    part(merge([right.flank, left.flank, right.ends, left.ends]), M.polished, 'case flanks'),
     part(merge([right.top, left.top, mid.top]), M.brushed, 'case and lug tops'),
     part(merge([right.under, left.under, mid.floor]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.satin, 'lug inner faces'),

@@ -10,7 +10,7 @@ const THICK = 0.12;        // each hand, underside to ridge (estimate: nothing i
 const DROP = 0.07;         // how far the two facets fall from the ridge to the hand's edges
 const PROUD = 0.02;        // inlay above the ridge
 const BEAT = 8;            // calibre 3230: 28,800 beats an hour
-const BRIGHT = 1.0, DARKF = 0.05, WALL = 0.45;   // vertex-colour tones of the steel (M.polishedAO multiplies them in)
+const BRIGHT = 1.0, DARKF = 0.5, WALL = 0.8;   // vertex-colour tones of the steel (M.polishedAO multiplies them in)
 
 // Measured on the maker front and the press front (28.0 px/mm and 26.98 px/mm); lengths are dims.js's.
 const HOUR = { half: 0.65, tail: 3.0, ridge: 0.25, lume: [1.9, D.hourLen - 1.2], lumeHalf: 0.325, lumeX: -0.1 };
@@ -111,7 +111,7 @@ function centreCap(M) {
     const pos = gm.attributes.position, col = new Float32Array(pos.count * 3);
     for (let i = 0; i < pos.count; i++) {
       const r = Math.hypot(pos.getX(i), pos.getY(i)), z = pos.getZ(i);
-      const dark = (r < 0.08 && z > top - 0.06) ? 0.05 : (r < 0.3 && z > top - 0.03) ? 0.8 : (gm === post ? 0.3 : 1.0);
+      const dark = (r < 0.08 && z > top - 0.06) ? 0.05 : (r < 0.3 && z > top - 0.03) ? 0.8 : (gm === post ? 0.5 : 1.0);
       col[i * 3] = col[i * 3 + 1] = col[i * 3 + 2] = dark;
     }
     gm.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -125,6 +125,10 @@ function centreCap(M) {
 export function buildHands({ M, F, renderer, frozen = false, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
+  // Hand steel: the kit's polished steel with a little roughness, so a facet turned from the lamps shows grey, not black.
+  const steel = M.polishedAO.clone();
+  steel.roughness = 0.22; steel.envMapIntensity = (steel.envMapIntensity ?? 1) * 1.6;
+  M = { ...M, polishedAO: steel };
   const hour = baton(M, HOUR, D.hourLen, D.hourZ, 'hour');
   const minute = baton(M, MINUTE, D.minuteLen, D.minuteZ, 'minute');
   const seconds = secondsHand(M);
@@ -143,7 +147,7 @@ export function buildHands({ M, F, renderer, frozen = false, report }) {
   }
   tick(new Date());
 
-  const dispose = () => group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); });
+  const dispose = () => { steel.dispose(); group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
   void F; void renderer; void frozen; void report;
   return { group, tick, dispose };
 }
