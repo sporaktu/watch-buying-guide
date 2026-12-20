@@ -16,6 +16,7 @@ export const COL = {
   dialEdge: '#0a5230',    // [R] the darkening towards the rim (the dial painter blends to this)
   print: '#f1f2ee',       // [R] pad-printed wording and the minute track: white, a hair off pure
   rehautGreen: '#aebdb5', // [R] the rehaut ring seen through the crystal: pale, greyed green
+  lumeDay: '#fbfcf9',     // [R] the inlays of markers and hands in daylight: white (the maker's pictures read 240-248 each channel)
   glow: '#2e9bff',        // [R] Chromalight blue, from the maker's glow picture (it reads blue-cyan there)
 };
 
@@ -23,6 +24,7 @@ const lin = (hex) => new THREE.Color(hex);
 
 /** Tag the kit's lume material and return this watch's own materials. Call once per build; parts clone before giving a map. */
 export function makeFinish(M) {
+  M.lume.color.set(COL.lumeDay);   // the day colour of the inlays: white, not the kit's cream
   M.lume.userData.lume = { color: COL.glow, strength: 1 };
   const F = {
     // The dial's face: a lacquer is smooth and takes a soft, wide highlight. dial.js gives a clone its colour map.

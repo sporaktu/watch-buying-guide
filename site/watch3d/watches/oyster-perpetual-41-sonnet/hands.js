@@ -5,20 +5,22 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { makeRoom } from './room.js';
 
 const THICK = 0.12;        // each hand, underside to ridge (estimate: nothing in the pictures shows it)
 const DROP = 0.07;         // how far the two facets fall from the ridge to the hand's edges
 const PROUD = 0.02;        // inlay above the ridge
 const BEAT = 8;            // calibre 3230: 28,800 beats an hour
-const BRIGHT = 1.0, DARKF = 0.12, WALL = 1.0;   // vertex-colour tones of the steel (M.polishedAO multiplies them in)
+const BRIGHT = 1.0, DARKF = 0.2, WALL = 1.0;   // vertex-colour tones of the steel (M.polishedAO multiplies them in)
 
 // Measured on the maker front and the press front (28.0 px/mm and 26.98 px/mm); lengths are dims.js's.
-const HOUR = { half: 0.9, tail: 3.0, ridge: 0.3, lume: [1.9, D.hourLen - 1.2], lumeHalf: 0.42, lumeX: -0.3 };
-const MINUTE = { half: 0.85, tail: 3.0, ridge: 0.28, lume: [2.6, D.minuteLen - 1.3], lumeHalf: 0.4, lumeX: -0.28 };
-// NOT IN DIMS: the tails of the hour and minute hands, 3.0 mm: on the maker front the stubs past the pivot end 85 px and 78 px
-// from it at 28 px/mm (3.1 and 2.9 mm). The baton's thickness, the cap's 0.9 radius and the screw are from the 6x crop of
-// the cap (disc 1.8 across, screw head about 0.45 across).
-const SECONDS = { stations: [[-4.0, 0.4], [-0.1, 0.4], [0.7, 0.3], [D.secondsLen, 0.12]], ridge: 0.3 };
+const HOUR = { half: 0.9, tail: 1.2, ridge: 0.3, lume: [1.9, D.hourLen - 1.2], lumeHalf: 0.42, lumeX: -0.3 };
+const MINUTE = { half: 0.85, tail: 1.2, ridge: 0.28, lume: [2.6, D.minuteLen - 1.3], lumeHalf: 0.4, lumeX: -0.28 };
+// NOT IN DIMS: the tails of the hour and minute hands, 1.2 mm: the owner asked for almost no tail past the pivot, hidden
+// under the cap (radius 0.9). The maker front shows stubs that end 85 px and 78 px from the pivot at 28 px/mm (3.1 and
+// 2.9 mm), so this is shorter than the picture; it is stated in NOTES. The baton's thickness, the cap's 0.9 radius and the
+// screw are from the 6x crop of the cap (disc 1.8 across, screw head about 0.45 across).
+const SECONDS = { stations: [[-2.6, 0.4], [-0.1, 0.4], [0.7, 0.3], [D.secondsLen, 0.12]], ridge: 0.3 };
 
 /**
  * A faceted prism along Y: `stations` are [y, half-width], symmetric about x = 0. The ridge sits at x = ridge * half-width,
@@ -128,7 +130,10 @@ export function buildHands({ M, F, renderer, frozen = false, report }) {
   // Hand steel: the kit's polished steel with a little roughness, so a facet turned from the lamps shows grey, not black.
   const steel = M.polishedAO.clone();
   steel.roughness = 0.22; steel.envMapIntensity = (steel.envMapIntensity ?? 1) * 1.6;
-  steel.color.multiplyScalar(1.5);
+  steel.color.multiplyScalar(1.1);
+  // Its own bright room, so a facet or a wall turned from the lamps still shows bright steel, not a black outline.
+  const room = renderer ? makeRoom(renderer) : null;
+  if (room) { steel.envMap = room.texture; steel.envMapIntensity = 0.75; }
   M = { ...M, polishedAO: steel };
   const hour = baton(M, HOUR, D.hourLen, D.hourZ, 'hour');
   const minute = baton(M, MINUTE, D.minuteLen, D.minuteZ, 'minute');
@@ -148,7 +153,7 @@ export function buildHands({ M, F, renderer, frozen = false, report }) {
   }
   tick(new Date());
 
-  const dispose = () => { steel.dispose(); group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
+  const dispose = () => { steel.dispose(); if (room) room.dispose(); group.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); };
   void F; void renderer; void frozen; void report;
   return { group, tick, dispose };
 }
