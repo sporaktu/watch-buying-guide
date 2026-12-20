@@ -19,10 +19,11 @@ const WALL_FOOT = 7.25;     // inner wall extends 0.25 mm below D.gasketZ (7.50)
 const UNDER_R = 16.45;      // underside runs in here, then a skirt drops into the case top to hide any slit
 const SEGS = 360;           // angular resolution (chord error < 0.001 mm)
 const STEP = 0.01;          // section sampling step for tangent/normal calculation, mm
-// Stated shading trick (mirrors kit/env.js bright front wall + softboxes instead of dark mid-horizon walls/black flags):
-// keeps the physical bezel dome fuller while smoothly compressing outward normal tilt across the upper face toward +Z.
-const DOME_NORMAL_LEAN = 0.22;
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+// Local studio light-tent environment for the smooth mirror-polished domed bezel (mirrors kit/night.js line 63:
+// a watch's own envMap is dimmed automatically at night). Real smooth-domed Rolex bezels are photographed inside a
+// bright white light tent with narrow dark reflector cards so the wide convex dome gleams silvery-white with crisp
+// metallic ribbons from every angle (front, hero, side) instead of picking up kit/env.js's dark room gaps.
+const BEZEL_TENT_SIZE = 256;
 
 // Sapphire tuning on this build's own copies of M.crystal / M.crystalInner.
 // Rolex OP 41 124300 has confirmed underside anti-reflective coating (The Watch Observer),
@@ -107,6 +108,42 @@ function evenly(line, step) {
   });
 }
 
+function makeBezelTentEnv(renderer) {
+  const studio = new THREE.Scene();
+  const g = new THREE.SphereGeometry(60, 36, 24);
+  const col = new Float32Array(g.attributes.position.count * 3);
+  for (let i = 0; i < g.attributes.position.count; i++) {
+    const t = (g.attributes.position.getY(i) / 60 + 1) / 2;
+    const v = 0.56 + 0.42 * Math.pow(t, 0.85);
+    col[i * 3] = v * 0.98; col[i * 3 + 1] = v * 0.99; col[i * 3 + 2] = v * 1.03;
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  studio.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false })));
+  const card = (pos, size, power, color = 0xffffff) => {
+    const m = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false });
+    m.color.multiplyScalar(power);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size[0], size[1]), m);
+    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.lookAt(0, 0, 0);
+    studio.add(mesh);
+  };
+  // Bright softboxes matching studio light tent highlights on gassan & deployant photos.
+  card([-18, 16, 22], [20, 18], 3.8, 0xfff8ee);
+  card([0, 30, 8], [34, 24], 2.8);
+  card([26, 6, 16], [4.5, 34], 4.2, 0xf0f6ff);
+  card([0, -24, 18], [40, 14], 1.6);
+  // Crisp narrow slate reflector cards (never pitch-black) for sculpted mirror-steel contrast.
+  card([-26, 18, 10], [6, 26], 0.14);
+  card([-28, -14, 12], [5, 22], 0.16);
+  card([30, -8, -4], [6, 28], 0.15);
+  card([0, -32, -8], [50, 14], 0.18);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const rt = pmrem.fromScene(studio, 0, 0.1, 200, { size: BEZEL_TENT_SIZE });
+  pmrem.dispose();
+  studio.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  return { texture: rt.texture, dispose: () => rt.dispose() };
+}
+
 /** Revolve [r, z, nr, nz] section about Z with adaptive row keeping and exact analytic normals. */
 function turned(rows, { segs = SEGS, bend = 2.8, reach = 0.35 } = {}) {
   const keep = [rows[0]];
@@ -128,19 +165,7 @@ function turned(rows, { segs = SEGS, bend = 2.8, reach = 0.35 } = {}) {
   }, { closedJ: true, flip: true });
   const N = g.attributes.normal, cols = segs + 1;
   for (let i = 0; i < keep.length; i++) {
-    const [r, z, rawNr, rawNz] = keep[i];
-    // Smoothly compress outward tilt across the visible upper dome so front & hero views mirror the
-    // bright front studio wall/softboxes (env.js [0,8,46] ±33 deg) rather than the dark room band and black flags.
-    let nr = rawNr, nz = rawNz;
-    const w = smooth(D.bezelBandZ - 0.05, D.bezelBandZ + 0.45, z)
-      * smooth(D.bezelInnerR + 0.02, D.bezelInnerR + 0.24, r)
-      * smooth(0.15, 0.45, rawNz);
-    if (w > 0) {
-      const lean = 1 + (DOME_NORMAL_LEAN - 1) * w;
-      const ang = Math.atan2(rawNr, rawNz) * lean;
-      nr = Math.sin(ang);
-      nz = Math.cos(ang);
-    }
+    const [, , nr, nz] = keep[i];
     for (let j = 0; j < cols; j++) {
       const phi = TAU * j / segs;
       N.setXYZ(i * cols + j, nr * Math.cos(phi), nr * Math.sin(phi), nz);
@@ -149,7 +174,7 @@ function turned(rows, { segs = SEGS, bend = 2.8, reach = 0.35 } = {}) {
   return g;
 }
 
-function buildSteelBezel(M) {
+function buildSteelBezel(M, renderer) {
   const widest = (line) => line.reduce((m, p) => Math.max(m, p[0]), 0);
   const lost = D.bezelR - widest(section(0));
   const rows = evenly(section(lost), STEP);
@@ -171,16 +196,19 @@ function buildSteelBezel(M) {
     slopeFrom: slopeAngles.length ? Math.min(...slopeAngles) : 0,
     slopeTo: slopeAngles.length ? Math.max(...slopeAngles) : 0,
   };
-  // Clone M.polished (never mutating kit material) with a tiny softness/lift so the wide curved dome
-  // reads bright silvery-white like studio light-tent photography instead of narrow dark slabs.
+  // Clone M.polished (never mutating kit material) with a watch-local light-tent envMap so true
+  // convex dome normals gleam silvery-white from every angle while staying mirror-crisp.
+  const tent = makeBezelTentEnv(renderer);
   const bezelMat = M.polished.clone();
   bezelMat.name = 'bezelSteel';
-  bezelMat.color.set(0xd8dce0);
-  bezelMat.roughness = 0.072;
-  bezelMat.envMapIntensity = 1.25;
+  bezelMat.color.set(0xd2d6da);
+  bezelMat.roughness = 0.055;
+  bezelMat.envMap = tent.texture;
+  bezelMat.envMapIntensity = 1.0;
   return {
     meshes: [part(body, bezelMat, 'bezel'), part(under, bezelMat, 'bezel underside')],
     shape,
+    dispose: tent.dispose,
   };
 }
 
@@ -278,7 +306,7 @@ export function buildBezel({ M, renderer, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   tuneGlass(M);
-  const { meshes, shape } = buildSteelBezel(M);
+  const { meshes, shape, dispose } = buildSteelBezel(M, renderer);
   const crystal = buildCrystal(M);
   group.add(...meshes, crystal, buildGasket(M));
 
@@ -308,7 +336,6 @@ export function buildBezel({ M, renderer, frozen, report }) {
       report.warnings.push('bezel: the inner wall does not run below the gasket');
     }
   }
-  void renderer;
   void frozen;
-  return { group, crystal };
+  return { group, crystal, dispose };
 }
