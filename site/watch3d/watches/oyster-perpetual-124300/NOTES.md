@@ -53,11 +53,12 @@ A Gemini Helium build on branch `sporaktu/op-green-helium`, cut from `813bbe0` (
   `6.0 mm` dia., sharp triangular flutes, scalloped cone, planar-UV satin end face, raised polished 5-point coronet
   with hollow oval aperture above one horizontal bar `—`).
 - **Bezel, crystal & gasket (`bezel.js`):** mirror-polished fixed smooth convex domed bezel (`39.30 mm` outer,
-  `DOME_SAG = 0.22`, skirt overlapping case top) with a watch-local studio light-tent `envMap` (`BEZEL_TENT_SIZE = 256`,
-  disposed on unload, dimmed automatically at night by `kit/night.js` line 63) so true convex dome normals gleam
-  silvery-white across `front`, `hero`, and `side`; flat sapphire crystal standing `1.00 mm` proud with `0.35 mm` 45°
-  chamfer (two additive shells + `glassBody` edge tint, low reflection tuned for OP 41 underside AR coating), black
-  gasket ring overlapping rehaut top.
+  `DOME_SAG = 0.22`, skirt overlapping case top, `roughness: 0.035`) with a watch-local studio light-tent `envMap`
+  (`BEZEL_TENT_SIZE = 512`, disposed on unload, dimmed automatically at night by `kit/night.js` line 63) shaped by
+  reflection elevation (`Rz`) so true convex dome normals show a bright mid-dome band with sliding highlights, a soft
+  darker slate band near the inner crystal edge, and a thin dark outer line where the dome turns down to the case;
+  flat sapphire crystal standing `1.00 mm` proud with `0.35 mm` 45° chamfer (two additive shells + `glassBody` edge
+  tint, low reflection tuned for OP 41 underside AR coating), black gasket ring overlapping rehaut top.
 - **Dial & rehaut (`dial.js`):** glossy deep green lacquer (`#054c2b`, rendering `#026039` vs Gassan `#006337`,
   two-pass 4096 colour / 2048 roughness soft canvases, NOT sunray), white pad-printed wording and minute track (46 ticks
   + 11 crisp white square hour plots, no square at 6, flanking framing ticks at 28m and 32m), applied rhodium 5-point
@@ -121,10 +122,10 @@ The seconds hand, 11 printed white square hour plots, dial wording, and applied 
 
 ## Tricks, stated
 
-- **Watch-local bezel light-tent `envMap` (`bezel.js`):** bright studio light tent (`BEZEL_TENT_SIZE = 256`) with
-  slim slate reflector cards (`0.14–0.18`), dimmed automatically at night by `kit/night.js` line 63 and disposed on
-  unload via `buildBezel().dispose()`. Keeps true physical dome normals while preventing `env.js`'s dark room gaps from
-  turning the wide smooth domed bezel black in `front` and `hero`.
+- **Watch-local bezel light-tent `envMap` (`bezel.js`):** studio light tent (`BEZEL_TENT_SIZE = 512`, `roughness:
+  0.035`) shaped by reflection elevation (`Rz`) with darker inner crystal cone, bright asymmetric mid-dome softboxes,
+  and thin dark horizon lip; dimmed automatically at night by `kit/night.js` line 63 and disposed on unload via
+  `buildBezel().dispose()`. Keeps exact measured profile/width and true dome normals.
 - **Bright hand rhodium clone (`hands.js`):** cloned `M.rhodium` (`#f2f4f7`, roughness `0.16`) with softened top normals
   so broad flat hand faces reflect bright studio silver in both `front` and `hero` instead of hitting `env.js`'s black flag.
 - **Bracelet brushed clone (`bracelet.js`):** cloned `M.brushedAO` (`roughness: 0.42`, `envMapIntensity: 0.80`,
@@ -195,21 +196,21 @@ Marked `[E]` in `research/watch3d/oyster-perpetual-124300.md` and `dims.js`:
 - **Files:** 12 JS files (**3,636 lines**: `clasp.js` 747, `bracelet.js` 706, `dial.js` 615, `case.js` 492, `bezel.js`
   290, `hands.js` 205, `back.js` 156, `dims.js` 133, `band.js` 112, `index.js` 85, `coronet.js` 71, `finish.js` 24)
   + `research/watch3d/oyster-perpetual-124300.md` (155 lines) + this file.
-- **By part (triangles):** `bracelet` 150,108 (3 draw calls) · `case` 62,470 · `bezel` 55,320 · `back` 20,736 ·
+- **By part (triangles):** `bracelet` 150,108 (3 draw calls) · `case` 61,704 · `bezel` 55,320 · `back` 20,736 ·
   `clasp` 16,792 (11 draw calls) · `dial` 11,783 · `hands` 2,104.
-- **Total rendered (stage first frame, shadow pass included):** **626,122 triangles**, **86 draw calls**, **48
-  geometries**, **10 textures** (night: 49 geometries, 19 textures).
+- **Total rendered (stage first frame, shadow pass included):** **624,578 triangles**, **88 draw calls**, **49
+  geometries**, **10 textures** (night: 50 geometries, 19 textures).
 - **Note on stale report strings:** `clasp.js` report field `coronetOrientation` still reads `"prongs toward 6 o'clock
   crescent seam (y < 0)"` (actual mesh is upright, prongs pointing UP away from the seam, verified in `fix1/claspface.png`),
   and `dial.js` report field `finish` still reads `specularIntensity 0.48` (material uses `0.44`).
 - **Load time:** `0.7 s` on RTX 5090 (`tools/watch3d-console.mjs`, budget `6.0 s`).
-- **Review round 1 (`fix1`):** widened bezel (`bezelR: 19.65`, `dialR: 15.25` -> `outerD/dialD = 1.289`,
-  `ring/dialD = 0.144` vs Gassan `1.263–1.274` / `0.132–0.137`); watch-local bezel light-tent `envMap` (`front` bezel
-  luma `167–199`, `hero` `128–250` across all 8 headings); wide bright white-gold hands & short hidden tails; upright
-  dial-matched embossed coronet on clasp & crown (above single Twinlock bar); small screws on links 5–6 only & smooth
-  rounded link profiles; tightened `SWISS MADE` (`1.80` / `1.76 mm` vs Bucherer `1.82` / `1.80 mm`); tuned bracelet
-  brushed-steel clone (`roughness: 0.42`, `envMapIntensity: 0.80`, `normalScale: 0.95`) for crisp grain on 12 o'clock
-  link (`twelvelink.png`).
+- **Review round 2 (`fix2`):** bezel tent upgraded (`BEZEL_TENT_SIZE = 512`, `roughness = 0.035`) with darker inner
+  crystal cone (`Rz > 0.72`), bright mid-dome band with asymmetric softboxes (`Rz 0.18–0.68`), and thin dark outer lip
+  (`Rz ~ 0–0.12`), keeping measured profile/width (`outerD/dialD = 1.2885`, `ringW/dialD = 0.1443`). Crown coronet rebuilt
+  with `ensureCCW` + `insetPoly` filled five-prong outline matching dial & clasp, hollow dark oval eyelet (no detached
+  lower jewel on `crop_crown.png`), dark base shadow skirt, bright cloned `#f0f2f5` relief, and clean rounded Twinlock
+  capsule bar `—`. `tools/random-pick-check.mjs` PASS (`300` Randomize, `300` arrival, `25` fresh loads: `0`
+  lower-quality; loads by name).
 
 ## Checks run on the finished watch
 
