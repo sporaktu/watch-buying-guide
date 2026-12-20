@@ -9,8 +9,8 @@ import { D } from './dims.js';
 const BACK = {
   flutes: 120,        // [E] no picture of this back; about 0.75 mm pitch at mid-ring (r 13.7)
   fluteDepth: 0.12,   // [E] how far a valley is cut into the ring
-  fluteZ1: -0.45,     // NOT IN DIMS: height of the flutes' outer foot at D.backFluteR1 (estimate, no picture)
-  fluteZ0: -1.25,     // NOT IN DIMS: height of their inner edge at D.backFluteR0 (estimate, no picture)
+  fluteZ1: D.backFluteZ1, // [E] height of the flutes' outer foot at D.backFluteR1 (no picture)
+  fluteZ0: D.backFluteZ0, // [E] height of their inner edge at D.backFluteR0 (no picture)
   grainDeg: 8,        // [E] slant of the brushing off the 12-6 line
   tuck: 0.3,          // how far the rim wall runs up into the case (needs >= 0.2)
 };

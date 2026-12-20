@@ -17,29 +17,29 @@ const TIP_BOW = 0.25;         // the lug's end lies this much further back at it
 // NOT IN DIMS: lugTop() runs straight on to the tip, which would leave a square end 3.6 thick. In the side picture the brushed
 // top rolls over the lug's end, so over the last END_ROLL of lug the top falls from lugTop() to the underside.
 const END_ROLL = 2.2;
-// NOT IN DIMS: the lug's end is blunt, not a point: the top rolls down to END_T above the underside, then a polished end wall
+// The lug's end is blunt, not a point: the top rolls down to END_T (D.lugEndT) above the underside, then a polished end wall
 // drops to the underside (side and 3/4 pictures: a thick rounded horn, the bracelet's end link enters it about 2.6-3 thick).
-const END_T = 2.6;
+const END_T = D.lugEndT;
 const END_ROUND = 2.4;        // 2 is a quarter ellipse, more is squarer
 const END_ROWS = 30;
 const SHEAR_FROM = 17;
 const STEP = 0.15;
 const SECTION_POINTS = 23;
-// NOT IN DIMS: where the flat case wall between the lugs stands (the bracelet's end link runs into it).
-const WALL_Y = 14.5;
+// Where the flat case wall between the lugs stands (the bracelet's end link runs into it): D.wallY.
+const WALL_Y = D.wallY;
 const TOP_IN_R = D.bezelBaseR - 1.1;   // the case top is carried in under the bezel
 const UNDER_IN_R = D.backR - 0.2;      // the underside is carried in to just inside the back's edge
 // Spring-bar holes: centred on the bracelet's first pin (band.js pin0 = [y z]); radius is an estimate (a 1.2 bar plus shoulder).
 const HOLE_R = 0.62;
 // Crown. Measured along its axis from D.crownX0; profile points, flute shape and emblem size are estimates from the crown pictures.
-// NOT IN DIMS: about 30 shallow rounded flutes, 0.2 deep (dims.js says 24, which reads as a coarse gear).
-const FLUTES = 30;
-const CROWN_FLUTE_DEPTH = 0.2;
+// About 30 shallow rounded flutes, 0.2 deep (24 read as a coarse gear): D.crownFlutes, D.crownFluteDepth.
+const FLUTES = D.crownFlutes;
+const CROWN_FLUTE_DEPTH = D.crownFluteDepth;
 const CROWN_VALLEY = 0.04;
 const CROWN_SLOPE = 0.46;
 const CROWN_TUBE_R = 1.9;      // NOT IN DIMS: the polished neck between flank and crown
 const CROWN_RELIEF = 0.1;      // how far the coronet stands off the end face
-const CORONET_H = 2.8;         // NOT IN DIMS: coronet height on the end face (about 0.6 of the face's width)
+const CORONET_H = D.coronetH;  // coronet height on the end face (about 0.6 of the face's width)
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };

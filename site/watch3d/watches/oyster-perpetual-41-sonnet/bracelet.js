@@ -34,7 +34,7 @@ const ROD_R = 0.8;          // the screw's head and the rod through every pin
 const ROD_PROUD = 0.05;     // the head stands this far out of the flank
 const SLAB_HALF = 0.5;      // the dark slab inside a link is this thick each side of the screw line
 const SLAB_MORE = 0.6;      // it runs this far past the first and last bar of the link
-const END_IN = 14.3;        // the end link runs in to this |y|: 0.2 into the case wall (case.js, WALL_Y 14.5)
+const END_IN = D.wallY - 0.2; // the end link runs in to this |y|: 0.2 into the case wall (D.wallY)
 const END_FLOOR = 0.14;     // its underside sits this far above the lugs' undersides
 const END_SIDE = 0.03;      // it runs this far into each lug's inner face, so no slit is left beside it
 

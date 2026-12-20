@@ -20,13 +20,19 @@ export const D = {
   crownR: 3.15,         // [R] 6.3 across the flutes
   crownX0: 20.55,       // [R] fluted body from here, screwed down against the flank...
   crownX1: 23.15,       // [R] ...to its end face, which carries the coronet
-  crownFlutes: 24,       // [E]
+  crownFlutes: 30,       // [E] about 30 shallow rounded flutes (24 read as a coarse gear); folded in from case.js, round 2
+  crownFluteDepth: 0.2,  // [E] folded in from case.js
+  coronetH: 2.8,         // [E] height of the applied coronet on the crown's end face (about 0.6 of the face's width)
+  wallY: 14.5,           // [E] where the flat case wall between the lugs stands; the bracelet's end link runs into it
+  lugEndT: 2.6,          // [E] thickness of the lug's blunt end (the thick rounded horn of the side picture)
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 16.0,          // [E] outer edge of the back, where it meets the mid-case's flat underside
   backFluteR1: 14.2,    // [E] fluted ring, outer...
   backFluteR0: 13.2,    // [E] ...and inner edge
   backFlatR: 10.2,      // [E] flat brushed centre
   backZ: -2.05,         // [E] its lowest point (the flat centre)
+  backFluteZ1: -0.45,   // [E] height of the flutes' outer foot at backFluteR1 (no picture of the back); folded in from back.js
+  backFluteZ0: -1.25,   // [E] height of their inner edge at backFluteR0; folded in from back.js
   // --- bezel, crystal and gasket (bezel.js): everything above the case top ---
   bezelZ0: 5.74,        // [E] its underside, 0.04 above the case top
   bezelBaseR: 20.0,     // [E] at its underside
@@ -123,6 +129,7 @@ export function checkDims() {
   need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR, 'a hand is longer than the dial');
   need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= 1.5, 'the lug tip is thinner than 1.5 mm');
   need(Math.abs(flankX(0) - D.caseR) < 1e-9 && flankX(D.lugTipY) > D.lugGap / 2 + 1.5, 'the lug is too narrow at its tip');
+  need(D.wallY < D.lugRootY && D.lugEndT >= 1.5 && D.lugEndT < lugTop(D.lugTipY) - lugUnder(D.lugTipY), 'the end wall or the lug end is out of range');
   need(D.backR < flankX(D.backR * 0.7) && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backR && D.backFlatR < D.backFluteR0, 'the case back radii are out of order');
   return bad;
 }
