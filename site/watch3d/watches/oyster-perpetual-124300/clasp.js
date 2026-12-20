@@ -442,13 +442,13 @@ function avgNormalComponent(g, axis) {
 
 /** Terminal screw end facing +z: slotted head on 3 o'clock flank, plain stub on 9 o'clock flank. */
 function screwEnd(slotted, k = 1) {
-  if (!slotted) return bevelPlate(arc(0, 0, 0.78 * k, 0, Math.PI * 2, 28, true), -0.1, 0.04, 0.05);
-  const headR = 0.95 * k, slot = 0.13 * k, a0 = Math.asin(slot / headR);
+  if (!slotted) return bevelPlate(arc(0, 0, 0.46 * k, 0, Math.PI * 2, 28, true), -0.1, 0.03, 0.035);
+  const headR = 0.56 * k, slot = 0.10 * k, a0 = Math.asin(slot / headR);
   const half = arc(0, 0, headR, a0, Math.PI - a0, 14);
   return join([
-    bevelPlate(half, -0.1, 0.05, 0.05),
-    bevelPlate(half.map(([x, y]) => [-x, -y]), -0.1, 0.05, 0.05),
-    bevelPlate(arc(0, 0, headR - 0.02, 0, Math.PI * 2, 24, true), -0.2, -0.06, 0),
+    bevelPlate(half, -0.1, 0.035, 0.035),
+    bevelPlate(half.map(([x, y]) => [-x, -y]), -0.1, 0.035, 0.035),
+    bevelPlate(arc(0, 0, headR - 0.02, 0, Math.PI * 2, 24, true), -0.2, -0.05, 0),
   ]).rotateZ(0.45);
 }
 

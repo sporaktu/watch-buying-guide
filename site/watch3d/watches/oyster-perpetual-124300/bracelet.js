@@ -21,16 +21,16 @@ const UP = B.thicknessUp, DOWN = B.thicknessDown, P = B.pitch, GAP = B.endGap;
 const DEG = Math.PI / 180;
 
 // Local constants (not in band.js or dims.js), informed by the OP 41 reference photographs:
-const ROLL_TOP = 0.85;      // NOT IN DIMS: radius of roll from a bar's top into its end (matches bucherer side profile)
-const ROLL_UNDER = 1.0;     // NOT IN DIMS: radius of wrist-side corner roll; keeps bars clear at tightest joint bend
-const LONG_CROWN = 0.14;    // NOT IN DIMS: slight crown along each bar's top face (lower at ends than middle)
-const EDGE = 0.17;          // NOT IN DIMS: softening of long edges between brushed rows
-const CROSS_CROWN = 0.035;  // NOT IN DIMS: subtle pillow crown across each bar's width
-const FLANK_BULGE = 0.05;   // NOT IN DIMS: pill bulge of polished outer flanks for curved studio reflections
-const HEAD_R = 0.95;        // NOT IN DIMS: slotted screw head radius (1.9 mm dia. on 3.2 mm flank)
-const SLOT_HALF = 0.16;     // NOT IN DIMS: half-width of screw slot
-const STUB_R = 0.78;        // NOT IN DIMS: plain round stub end radius on 9 o'clock flank
-const PROUD = 0.02;         // NOT IN DIMS: slight proudness of screw head / stub past flank surface
+const ROLL_TOP = 1.15;      // NOT IN DIMS: fuller rounded roll from bar top into end (smooth stadium profile, not hexagonal)
+const ROLL_UNDER = 1.25;    // NOT IN DIMS: fuller wrist-side roll matching bucherer side profile & joint clearance
+const LONG_CROWN = 0.18;    // NOT IN DIMS: gentle continuous pillow crown along each bar's top face
+const EDGE = 0.21;          // NOT IN DIMS: softened long edges between brushed rows
+const CROSS_CROWN = 0.05;   // NOT IN DIMS: gentle pillow crown across each bar's width
+const FLANK_BULGE = 0.06;   // NOT IN DIMS: pill bulge of polished outer flanks for smooth curved reflections
+const HEAD_R = 0.56;        // NOT IN DIMS: small slotted screw head (1.12 mm dia. = ~35% of 3.2 mm link height, hodinkee photo)
+const SLOT_HALF = 0.10;     // NOT IN DIMS: half-width of small screw slot
+const STUB_R = 0.46;        // NOT IN DIMS: plain round stub end radius on 9 o'clock flank
+const PROUD = 0.018;        // NOT IN DIMS: slight proudness of screw head / stub past flank surface
 const WASHER_R = 1.25;      // NOT IN DIMS: dark occlusion disc about each screw in the row hairline
 const END_IN = 14.6;        // NOT IN DIMS: end link runs in to |y| = 14.6 (0.2 mm into case wall at lugRootY = 14.8)
 const END_FLOOR = 0.14;     // NOT IN DIMS: end link underside sits above lug underside
@@ -38,7 +38,7 @@ const END_SIDE = 0.03;      // NOT IN DIMS: end link overlaps inner lug faces sl
 const Y_BLEND = 17.9;       // NOT IN DIMS: where end link centre tab transitions down to full link thickness
 const HANG_MAX = 1.1;       // NOT IN DIMS: max allowed tab hang below lug tip (3.4 mm lug tip vs 3.2 mm link at 42 deg)
 const CLEAR_MIN = 0.1;      // NOT IN DIMS: minimum bar-to-bar clearance at solved joints
-const SCREW_FIRST_K = 3;    // NOT IN DIMS: only removable links k = 3,4,5 (links 4–6 near clasp) show side screws
+const SCREW_FIRST_K = 4;    // NOT IN DIMS: only last 2 removable links k = 4,5 (links 5–6 near clasp) show side screws
 
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
@@ -89,9 +89,9 @@ function arcPts(cy, cz, r, a0, a1, n, out) {
 }
 
 /** A bar from y0 to y1 in its link's frame, the screw line at z = 0. */
-function barProfile(y0, y1, nArc = 12) {
+function barProfile(y0, y1, nArc = 24) {
   const q = Math.PI / 2, pts = [], mid = (y0 + y1) / 2, half = (y1 - y0) / 2;
-  const nU = 10, nT = 22;
+  const nU = 12, nT = 28;
   for (let i = 1; i < nU; i++) pts.push([y0 + ROLL_UNDER + (y1 - y0 - 2 * ROLL_UNDER) * i / nU, -DOWN]);
   arcPts(y1 - ROLL_UNDER, -DOWN + ROLL_UNDER, ROLL_UNDER, -q, 0, nArc, pts);
   arcPts(y1 - ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, 0, q, nArc, pts);
