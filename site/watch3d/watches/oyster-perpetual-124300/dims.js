@@ -58,7 +58,7 @@ export const D = {
   minuteZ: 6.88,        // [E] top of straight baton minute hand
   secondsZ: 7.10,       // [E] top of unlumed tapered seconds hand
   capZ: 7.32,           // [E] top of polished centre cap (0.23 under crystal)
-  hourLen: 9.65,        // [R] reaches inner end of single batons (~0.625 * dialR)
+  hourLen: 9.20,        // [R] folded from hands.js (crop_pw_dial & gassan: 9.10-9.20, clear of single batons at 9.65)
   minuteLen: 14.30,     // [R] reaches into minute ticks (~0.925 * dialR)
   secondsLen: 14.75,    // [R] reaches near outer end of minute ticks (~0.955 * dialR)
 };
