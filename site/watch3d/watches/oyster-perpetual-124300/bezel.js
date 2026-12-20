@@ -10,15 +10,18 @@ import { D } from './dims.js';
 
 // Local profile constants (not in dims.js). Measured/proportioned from bucherer_124300_0005_material.png
 // (33.12 px/mm) and crop_side_head.png: the OP 41 bezel has a much fuller convex dome than Explorer's cone.
-const DOME_SAG = 0.30;      // convex bow outward from the band-crest chord (~61° lip -> ~21° crest)
+const DOME_SAG = 0.22;      // fuller convex dome outward from band-crest chord (matches OP 41 side profile)
 const FOOT_ROUND = 0.06;    // tight bottom break where the lip rises from the case-top crease
-const BAND_ROUND = 0.26;    // smooth curved shoulder rounding the lower lip into the convex dome
-const CREST_ROUND = 0.18;   // rounding where the dome meets the narrow crest flat
+const BAND_ROUND = 0.28;    // smooth curved shoulder rounding the lower lip into the convex dome
+const CREST_ROUND = 0.22;   // fuller rounding where the dome meets the crest
 const WALL_ROUND = 0.14;    // rounding where the crest turns down into the inner vertical wall
 const WALL_FOOT = 7.25;     // inner wall extends 0.25 mm below D.gasketZ (7.50) to overlap cleanly
-const UNDER_R = 16.90;      // underside runs in here, then a skirt drops into the case top to hide any slit
+const UNDER_R = 16.45;      // underside runs in here, then a skirt drops into the case top to hide any slit
 const SEGS = 360;           // angular resolution (chord error < 0.001 mm)
 const STEP = 0.01;          // section sampling step for tangent/normal calculation, mm
+// Stated shading trick (mirrors kit/env.js bright front wall + softboxes instead of dark mid-horizon walls/black flags):
+// keeps the physical bezel dome fuller while compressing outward normal tilt on the upper face toward +Z.
+const DOME_NORMAL_LEAN = 0.42;
 
 // Sapphire tuning on this build's own copies of M.crystal / M.crystalInner.
 // Rolex OP 41 124300 has confirmed underside anti-reflective coating (The Watch Observer),
@@ -124,9 +127,18 @@ function turned(rows, { segs = SEGS, bend = 2.8, reach = 0.35 } = {}) {
   }, { closedJ: true, flip: true });
   const N = g.attributes.normal, cols = segs + 1;
   for (let i = 0; i < keep.length; i++) {
+    const [r, z, rawNr, rawNz] = keep[i];
+    // Compress outward tilt smoothly across the visible upper dome so front & hero views mirror the
+    // bright front studio wall/softboxes rather than env.js's dark room band and black flags.
+    let nr = rawNr, nz = rawNz;
+    if (z >= D.bezelBandZ + 0.05 && r >= D.bezelInnerR + 0.08 && rawNz > 0.15) {
+      const ang = Math.atan2(rawNr, rawNz) * DOME_NORMAL_LEAN;
+      nr = Math.sin(ang);
+      nz = Math.cos(ang);
+    }
     for (let j = 0; j < cols; j++) {
       const phi = TAU * j / segs;
-      N.setXYZ(i * cols + j, keep[i][2] * Math.cos(phi), keep[i][2] * Math.sin(phi), keep[i][3]);
+      N.setXYZ(i * cols + j, nr * Math.cos(phi), nr * Math.sin(phi), nz);
     }
   }
   return g;

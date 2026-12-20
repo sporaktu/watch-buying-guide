@@ -17,8 +17,8 @@ export const D = {
   lugTipUnder: -1.9,    // [E] lug underside at tip (3.40 thick, just over a 3.2 mm link)
   crownZ: 2.75,         // [E] crown axis height along +X (centered on mid-case flank; no guards)
   crownR: 3.0,          // [R] 6.0 mm dia. Twinlock (bucherer side PNG: 196 px / 33.12 = 5.92 mm)
-  crownX0: 19.80,       // [E] fluted body starts here (0.25 clear of bezelR; neck enters flank)
-  crownX1: 22.40,       // [R] outer end face (gassan: ~2.64 mm protrusion past flank belly)
+  crownX0: 19.85,       // [E] fluted body starts here (0.20 clear of bezelR 19.65; neck enters flank)
+  crownX1: 22.45,       // [R] outer end face (gassan: ~2.64 mm protrusion past flank belly)
   crownFlutes: 24,      // [R] counted on crop_crown.png via crown_test_24.png
 
   // --- case back (back.js): everything below z = 0 inside backR ---
@@ -31,13 +31,13 @@ export const D = {
 
   // --- bezel, crystal and gasket (bezel.js): everything above caseTop ---
   bezelZ0: 5.49,        // [E] underside 0.04 above caseTop (skirt drops into case)
-  bezelBaseR: 19.35,    // [E] foot of bezel at bezelZ0
-  bezelR: 19.55,        // [P] 39.10 mm across bezel outer rim (Fratello 134300 39.1; 124300 ~39.08)
-  bezelBandZ: 6.20,     // [E] low upright rim before smooth convex dome sweeps up
-  bezelCrestR: 17.00,   // [E] top crest where dome meets inner bevel
+  bezelBaseR: 19.45,    // [E] foot of bezel at bezelZ0
+  bezelR: 19.65,        // [P]/[R] 39.30 mm outer bezel (matches gassan outerD/dialD 1.274-1.289 visually fuller)
+  bezelBandZ: 6.30,     // [E] low upright lip before fuller smooth convex dome sweeps up
+  bezelCrestR: 16.45,   // [E] wider 3.20 mm smooth dome ring (matches bright white bezel width on gassan)
   bezelTop: 8.45,       // [E] height of smooth domed bezel (3.00 mm above caseTop)
-  bezelInnerR: 16.60,   // [E] inner wall beside sapphire crystal
-  glassR: 16.50,        // [R] flat sapphire radius (bucherer side: 16.71 mm outer rim)
+  bezelInnerR: 16.15,   // [E] inner wall beside sapphire crystal
+  glassR: 16.05,        // [R] flat sapphire radius
   glassTop: 9.45,       // [P] total thickness 9.45 - (-2.25) = 11.70 mm (Monochrome)
   glassUnder: 7.55,     // [E] 1.90 mm thick flat sapphire crystal (underside AR coating [P])
   glassChamfer: 0.35,   // [E] 45-degree polished chamfer at top edge of sapphire
@@ -45,8 +45,8 @@ export const D = {
 
   // --- dial, rehaut, applied markers (dial.js) ---
   dialZ: 6.00,          // [E] top of flat glossy green lacquer dial plate
-  dialR: 15.45,         // [R] visible green dial radius (gassan: 145 / 183.5 * 19.55 = 15.45 mm)
-  rehautR: 16.25,       // [E] top of steep angled steel rehaut at rehautZ
+  dialR: 15.25,         // [R] visible green dial radius (outerD/dialD = 39.30/30.50 = 1.289 vs gassan 1.274)
+  rehautR: 15.90,       // [E] top of steep angled steel rehaut at rehautZ
   rehautZ: 7.45,        // [E] rehaut top edge (0.05 under gasket)
   trackR0: 14.21,       // [R] inner end of minute ticks (0.920 * dialR on bucherer dial PNG)
   trackR1: 14.97,       // [R] outer end of minute ticks (0.969 * dialR on bucherer dial PNG)
@@ -95,8 +95,8 @@ export function lugUnder(y) {
  * to 12.35 at the lug tip (1.85 wide outside the 10.5 inner face). Keeps bezelR (19.55) fully inside everywhere.
  */
 export function flankX(y) {
-  const s = Math.hypot(y, 4.2) - 4.2;
-  return D.caseR - 0.305 * Math.pow(s, 1.07);
+  const s = Math.hypot(y, 4.4) - 4.4;
+  return D.caseR - 0.295 * Math.pow(s, 1.07);
 }
 
 /** Checks of the height stack, totals, and seams between parts. Empty array means all hold. */

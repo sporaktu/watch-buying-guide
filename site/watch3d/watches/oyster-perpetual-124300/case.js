@@ -16,7 +16,7 @@ import { BAND } from './band.js';
 import { coronetShapes, coronetAperture } from './coronet.js';
 
 // Case flank & lug roll parameters measured/estimated from reference photos.
-const ROLL_TOP = 0.18;        // NOT IN DIMS: sleek crisp top chamfer at 3/9 o'clock; topEdgeAt3 = 19.57 >= bezelR (19.55)
+const ROLL_TOP = 0.09;        // NOT IN DIMS: sleek crisp top chamfer at 3/9 o'clock; topEdgeAt3 = 19.66 >= bezelR (19.65)
 const ROLL_BOT = 1.25;        // NOT IN DIMS: smooth roll-under meeting case back edge (crop_side_head.png, ablogtowatch)
 const UNDER_SHARE = 0.45;     // NOT IN DIMS: roll-under cap as share of lug width
 const TIP_BOW = 0.24;         // NOT IN DIMS: outer corner of lug tip lies slightly behind inner corner (gassan front)
