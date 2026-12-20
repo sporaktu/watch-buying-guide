@@ -296,11 +296,11 @@ export async function buildClasp({ M, F, renderer, frozen, report }) {
   let tex = null, mat = null;
   if (typeof document !== 'undefined') {
     try { await document.fonts.load('600 40px Jost'); } catch (e) { /* the page falls back to its own face */ }
-    const half = 12, { c, x } = mmCanvas(2048, half);
+    const half = 5, { c, x } = mmCanvas(1024, half);
     x.fillStyle = 'rgba(255,255,255,0.45)';       // the lit lower lip of the cut
-    x.save(); x.translate(0.05, -0.05); x.rotate(Math.PI / 2); letters(x, 'ROLEX', 2.7, { weight: 600, tracking: 0.35 }); x.restore();
-    x.fillStyle = 'rgba(22,24,26,0.8)';           // the cut itself
-    x.save(); x.rotate(Math.PI / 2); letters(x, 'ROLEX', 2.7, { weight: 600, tracking: 0.35 }); x.restore();
+    x.save(); x.translate(0.025, -0.025); x.rotate(Math.PI / 2); letters(x, 'ROLEX', 1.1, { weight: 600, tracking: 0.3 }); x.restore();
+    x.fillStyle = 'rgba(22,24,26,0.55)';           // the cut itself
+    x.save(); x.rotate(Math.PI / 2); letters(x, 'ROLEX', 1.1, { weight: 600, tracking: 0.3 }); x.restore();
     tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = (M.maxAniso || 4);
