@@ -5,6 +5,7 @@
 // maker-raw-dial-green.png (28.45 px/mm, centre 750,751.5); anything not in dims.js is marked NOT IN DIMS.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, letters, arcLetters } from '../../kit/type.js';
+import { makeRoom } from './room.js';
 import { insetPoly, roundPoly, polyArea, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
@@ -179,29 +180,40 @@ function buildCoronet() {
 // ---------------------------------------------------------------------------------------------------------------
 const SLOPE = Math.hypot(D.rehautR - D.dialR, D.rehautZ - D.dialZ);
 const RADIAL = D.rehautR - D.dialR;
-// NOT IN DIMS: letters about 0.5 tall seen from the front (research), so SLOPE/RADIAL times that along the slope.
-const RH = { capSeen: 0.4, wordW: 2.9, markH: 0.6, markW: 0.1, coronetSeen: 0.55 };
+// NOT IN DIMS: the engraving on the rehaut (measured on the maker's close pictures of the 124300, ref/ in the pictures
+// folder): capitals about 0.55 tall seen from the front, ROLEX 6.6 across (pitch about 1.3), word after word right round
+// the ring with the coronet at 12 and the watch's serial at 6. All of it is this file's own drawing.
+const RH = { capSeen: 0.55, wordW: 6.6, firstDeg: 16.5, stepDeg: 26, coronetSeen: 0.55, serial: '2A7K9R4D', serialW: 9.4, cut: 0.035 };
 
-function paintRehaut(strip, W, H) {
+/**
+ * One unrolled strip of the ring, units millimetres at the ring's mid radius round and along the slope up. `look` says how
+ * to paint it: base fill, ink for the engraving, a shade under the ink so each cut has an edge.
+ */
+function paintRehaut(strip, W, H, look) {
   const x = strip.x;
   const rm = (D.dialR + D.rehautR) / 2, ku = W / (2 * Math.PI * rm), kv = H / SLOPE;
   x.setTransform(1, 0, 0, 1, 0, 0);
-  x.fillStyle = COL.rehautGreen; x.fillRect(0, 0, W, H);
-  // a soft shade across the slope: darker toward the dial, lighter at the top lip
-  const g = x.createLinearGradient(0, H, 0, 0);
-  g.addColorStop(0, 'rgba(60,75,68,0.28)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(255,255,255,0.18)');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#66756d';
+  x.fillStyle = look.base; x.fillRect(0, 0, W, H);
+  if (look.edges) {                                   // satin: a bright lip at the outer edge, a shade toward the dial
+    const g = x.createLinearGradient(0, H, 0, 0);
+    g.addColorStop(0, look.edges[0]); g.addColorStop(0.45, look.edges[1]); g.addColorStop(1, look.edges[2]);
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+  }
   const capL = RH.capSeen * SLOPE / RADIAL;
   const px = (deg) => (((deg + 180) % 360 + 360) % 360) / 360 * W;
-  const at = (deg) => x.setTransform(ku, 0, 0, -kv, px(deg), H / 2);
-  for (let k = 0; k < 12; k++) {
-    at(k * 30 + 15);
-    letters(x, 'ROLEX', capL, { weight: 500, fit: RH.wordW });
-    at(k * 30);
-    if (k === 0) drawCoronet(x, 0, 0, RH.coronetSeen * SLOPE / RADIAL);
-    else x.fillRect(-RH.markW / 2, -RH.markH / 2, RH.markW, RH.markH);
+  const at = (deg, dx = 0) => x.setTransform(ku, 0, 0, -kv, px(deg) + dx, H / 2);
+  const mark = (fn) => {
+    if (look.shade) { x.fillStyle = look.shade; x.save(); x.translate(RH.cut, -RH.cut * 0.6); fn(); x.restore(); }
+    x.fillStyle = look.ink; fn();
+  };
+  for (let k = 0; k < 6; k++) {
+    for (const deg of [RH.firstDeg + RH.stepDeg * k, 360 - RH.firstDeg - RH.stepDeg * k]) {
+      at(deg); mark(() => letters(x, 'ROLEX', capL, { weight: 500, fit: RH.wordW }));
+    }
   }
+  at(0); mark(() => drawCoronet(x, 0, 0, RH.coronetSeen * SLOPE / RADIAL));
+  // The serial, centred on 6 o'clock where the strip's two ends meet: set once at each end so it joins.
+  for (const dx of [0, W]) { at(180, dx); mark(() => letters(x, RH.serial, capL, { weight: 500, fit: RH.serialW })); }
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -276,13 +288,18 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   const top = Math.max(steelGeo.boundingBox.max.z, lumeGeo.boundingBox.max.z);
   if (top > D.markerTop + 1e-6) warn(`the markers stand to ${top.toFixed(3)}, above D.markerTop ${D.markerTop}`);
 
-  // Rehaut ring with ROLEX x12 and a coronet at 12.
+  // Rehaut ring: polished/satin steel with ROLEX engraved round it, the coronet at 12 and the serial at 6.
   const SW = Math.min(8192, renderer.capabilities.maxTextureSize), SH = 160;
-  const strip = softCanvas(SW, SH);
-  paintRehaut(strip, SW, SH);
+  const strip = softCanvas(SW, SH), rstrip = softCanvas(SW, SH);
+  paintRehaut(strip, SW, SH, { base: '#b8beba', edges: ['rgba(80,92,88,0.22)', 'rgba(0,0,0,0)', 'rgba(255,255,255,0.20)'], ink: '#f2f6f4', shade: '#56635f' });
+  paintRehaut(rstrip, SW, SH, { base: 'rgb(0,84,0)', ink: 'rgb(0,200,0)', shade: null });   // engraved letters scatter: rougher
   const engraving = keep(new THREE.CanvasTexture(strip.c)); engraving.colorSpace = THREE.SRGBColorSpace; engraving.anisotropy = M.maxAniso;
+  const scatter = keep(new THREE.CanvasTexture(rstrip.c)); scatter.anisotropy = M.maxAniso;
+  const room = keep(makeRoom(renderer));
   const ringMat = keep(M.rehaut.clone());
-  ringMat.name = 'rehaut'; ringMat.color.set(0xd9dedb); ringMat.map = engraving; ringMat.metalness = 0.5; ringMat.roughness = 0.42;
+  ringMat.name = 'rehaut'; ringMat.color.set(0xffffff); ringMat.map = engraving;
+  ringMat.metalness = 1; ringMat.roughness = 1; ringMat.roughnessMap = scatter;
+  ringMat.envMap = room.texture; ringMat.envMapIntensity = 1.2;
   const ringGeo = keep(rehautGeometry());
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.name = 'rehaut'; ring.receiveShadow = true;
