@@ -1708,5 +1708,18 @@
   "Swatch": "Counterpoint: reviewers and collectors are tired of the MoonSwatch-style collaborations, quartz in plastic sold on a famous name and a queue, so we have lowered its value rating a step. The Sistem51 automatic is still a clever cheap watch.",
   "Chopard": "Counterpoint: reviewers call its L.U.C watches, made by its own movement workshop in Fleurier, some of the best that nobody talks about, and the steel Alpine Eagle costs well under its integrated-bracelet rivals, so we have raised its value rating a step. The main jewellery-led lines are a different matter.",
   "Girard-Perregaux": "Girard-Perregaux makes its own movements, and its Three Gold Bridges tourbillon design goes back to the 19th century. The Laureato, first made in 1975, is an integrated-bracelet sports watch with an in-house automatic movement that costs well under its better-known rivals. Counterpoint: reviewers who have owned one call the Laureato one of the best integrated bracelets out there and almost a no-brainer at its price, so we have raised its value rating a step."
+ },
+ "steel": {
+  "Rolex": ["904L", "Oystersteel, Rolex's own 904L, in every steel model"],
+  "Horage": ["904L", "904L case and bracelet on the Supersede"],
+  "Ball": ["904L", "904L in select models only, such as the Roadmaster Icebreaker and Engineer III Ohio"],
+  "Bremont": ["904L", "904L in select models: the Supermarine 500m and 300M GMT, and the Altitude 39 Date and Chronograph GMT"],
+  "Atelier Wen": ["904L", "904L case and bracelet on the Perception"],
+  "Girard-Perregaux": ["904L", "904L in select models: the steel Laureato Chronograph"],
+  "Milus": ["904L", "904L case on the Snow Star"],
+  "Naoya Hida": ["904L", "904L cases, machined and then polished, on its steel NH Type watches"],
+  "Grand Seiko mechanical": ["own", "Ever-Brilliant Steel, Seiko's own corrosion-resistant alloy, in select models such as the SLGH013"],
+  "Chopard": ["own", "Lucent Steel A223, Chopard's own harder alloy, in the steel Alpine Eagle"],
+  "Czapek": ["own", "XO Steel, Czapek's own steel, on the steel Quai des Bergues"]
  }
 }

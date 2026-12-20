@@ -10,10 +10,11 @@ import { setHash, hashOf } from './sections.js';
 import { data } from './data.js';
 
 // data/brands.json: the price tiers and their rows ([name, country, what it's known for, typical new price, standout
-// watch, note]), each brand's links and photo, its ratings, which brands are microbrands, and why each is worth a look;
+// watch, note]), each brand's links and photo, its ratings, which brands are microbrands, why each is worth a look, and which
+// brands make cases in 904L or a high-grade steel of their own;
 // data/models.json: each brand's main model lines.
 const [B, MODELS] = await Promise.all([data('brands'), data('models')]);
-const TIERS = B.tiers, LINKS = B.links, RATINGS = B.ratings, MICRO = new Set(B.micro), WHY = B.why;
+const TIERS = B.tiers, LINKS = B.links, RATINGS = B.ratings, MICRO = new Set(B.micro), WHY = B.why, STEEL = B.steel || {};
 
 TIERS.forEach(t=>t.rows.forEach(r=>{const l=LINKS[r[0]]||{};r[6]=l.site||'';r[7]=l.model_url||'';r[8]=l.img||'';}));
 const pickBrands = new Set(PICKS.map(p => p.row));
@@ -55,6 +56,11 @@ all.forEach(x => {
 all.forEach(x => { x.micro = MICRO.has(x.r[0]) && x.cred + x.cool >= 7; });
 // Why a recommended brand is recommended, in a sentence or two (reasons.js). Shown on its row and under the map.
 all.forEach(x => { x.why = WHY[x.r[0]] || ''; });
+// The case steel, for the brands known to use 904L or a high-grade steel of their own: {level: '904L' or 'own', line},
+// the line saying which steel and on which models. Shown as a tag on its row and its dot on the map, and under the map.
+all.forEach(x => { const s = STEEL[x.r[0]]; x.steel = s ? {level: s[0], line: s[1]} : null; });
+const STEEL_TAG = {'904L': '904L steel', own: 'High-grade steel'};
+const steelTag = x => x.steel ? `<span class="tag st${x.steel.level === 'own' ? ' own' : ''}">${STEEL_TAG[x.steel.level]}</span>` : '';
 // A brand's main model lines (models.js), shown under its row and in the panel under the map.
 all.forEach(x => { x.models = MODELS[x.r[0]] || []; });
 function modelsHtml(x){
@@ -82,7 +88,7 @@ const SORTS = [
   ["price","Lowest price first",(a,b)=>lo(a)-lo(b) || a.r[0].localeCompare(b.r[0])],
   ["az","A to Z",(a,b)=>a.r[0].localeCompare(b.r[0])]
 ];
-const SHOWS = [["rec","Recommended"],["desirable","Desirable"],["micro","Microbrands"],["unusual","Unusual"],["all","All brands"]];
+const SHOWS = [["rec","Recommended"],["desirable","Desirable"],["micro","Microbrands"],["unusual","Unusual"],["steel","Fine steel"],["all","All brands"]];
 const SHOW0 = 'rec';   // the list and the map open on the recommended brands; All brands is one click away
 const countries = [...new Set(all.map(x=>x.r[1]))].sort();
 const SIZE = 24;       // brands to a page
@@ -143,7 +149,7 @@ function scores(x){
 }
 function rowHtml(x){
   const r = x.r;
-  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
+  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
 function render(grow){
   grow = grow === true;
@@ -207,6 +213,7 @@ export const BRAND_INDEX = {
   meters,            // the four rating bars for a brand, as the list draws them
   scores,            // the three combined scores for a brand, as the list draws them
   modelsHtml,        // a brand's main model lines, as the list draws them
+  steelTag: STEEL_TAG, // the tag's words for each level of case steel
   photoAttrs,        // a photo's <img> attributes: its WebP copies and the size it is shown at
   // Show the page of the list that has a brand the filters keep. Returns its row.
   page(x){
