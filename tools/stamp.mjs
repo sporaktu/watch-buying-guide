@@ -10,7 +10,7 @@
 // js/, so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
 // old script it still holds (Chrome reuses one it fetched for the page before without asking the worker or the
 // server). Pages ignores the ?v=.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -47,6 +47,26 @@ let page = readFileSync(html, 'utf8'), n = 0;
 const tagged = new Set();
 page = page.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => (n++, tagged.add(url), `${pre}${tag(url)}"`));
 writeFileSync(html, page);
+
+// Stamp the same version meta tag and ?v= query onto every static share page (map/, watch/*/, brand/*/).
+const sharePages = [];
+const mapHtml = path.join(SITE, 'map', 'index.html');
+if (existsSync(mapHtml)) sharePages.push(mapHtml);
+for (const sub of ['watch', 'brand']) {
+  const dir = path.join(SITE, sub);
+  if (!existsSync(dir)) continue;
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const f = path.join(dir, e.name, 'index.html');
+    if (e.isDirectory() && existsSync(f)) sharePages.push(f);
+  }
+}
+for (const f of sharePages) {
+  let s = readFileSync(f, 'utf8');
+  s = s.replace(/<meta name="version" content="[^"]*">/, `<meta name="version" content="${version}">`);
+  s = s.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => `${pre}${tag(url)}"`);
+  writeFileSync(f, s);
+}
+
 let m = 0;
 for (const e of readdirSync(path.join(SITE, 'js'), { recursive: true, withFileTypes: true })) {
   if (!e.isFile() || !e.name.endsWith('.js')) continue;
@@ -60,4 +80,4 @@ const list = path.join(SITE, 'data', 'shell.json');
 const shell = JSON.parse(readFileSync(list, 'utf8'));
 shell.shell = shell.shell.map((f) => (tagged.has(f) ? tag(f) : f));
 writeFileSync(list, JSON.stringify(shell, null, 1) + '\n');
-console.log(`index.html: ?v= on ${n} scripts and style sheets; js/: ?v= on ${m} imports; data/shell.json: ?v= on ${shell.shell.filter((f) => f.includes('?v=')).length} files`);
+console.log(`index.html: ?v= on ${n} scripts and style sheets; ${sharePages.length} share pages stamped; js/: ?v= on ${m} imports; data/shell.json: ?v= on ${shell.shell.filter((f) => f.includes('?v=')).length} files`);

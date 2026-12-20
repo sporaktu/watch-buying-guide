@@ -680,7 +680,8 @@
     model = { token: my, id, ok: false };
     if (!held || held.id !== id) {
       if (held) held.face.then(f => f.dispose(), () => {});
-      held = { id, face: import('./watch3d/flat.js').then(m => m.open(id)) };
+      const base = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
+      held = { id, face: import(base + 'watch3d/flat.js').then(m => m.open(id)) };
     }
     held.face.then(face => {
       if (my !== token) return;
@@ -741,8 +742,13 @@
   // A face is named in the address by a slug of its name: lower case, no accents or apostrophes, hyphens between words.
   const slug = s => ('' + s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
   // Bring the address up to date without adding to the back button's history. null removes a parameter.
+  const basePath = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
+  const relHere = () => location.pathname.startsWith(basePath) ? location.pathname.slice(basePath.length) : '';
+  const pathWatch = (() => { const m = /^watch\/([a-z0-9-]+)\/?$/.exec(relHere()); return m ? m[1] : null; })();
+  const onSharePath = () => /^(?:map|(?:watch|brand)\/[a-z0-9-]+)\/?$/.test(relHere());
   const address = changes => { try { const u = new URL(location.href); for (const k in changes) { if (changes[k] == null) u.searchParams.delete(k); else u.searchParams.set(k, changes[k]); } history.replaceState(history.state, '', u); } catch (e) {} };
   let asked = null; try { asked = new URLSearchParams(location.search).get('dial'); } catch (e) {}
+  if (asked === null && pathWatch) asked = pathWatch;
   // ?dial= is a slug (of the face's name, its watch's name, or its watch id), or a number: the position in the list as it stands.
   const idOf = i => { const w = (window.WBMWatches || []).find(x => x.face === D[i].n); return w ? w.id : ''; };
   const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= SHOWN.length ? SHOWN[+asked - 1] : null)
@@ -763,7 +769,7 @@
     el.dataset.cs = D[i].cs || 'round'; el.dataset.cf = D[i].cf || STEEL; document.dispatchEvent(new Event('wbm-dial'));
     if (pick) pick.value = i;
     if (pinBtn) { const on = pinned === i; pinBtn.setAttribute('aria-pressed', on); pinBtn.textContent = on ? 'Pinned' : 'Pin'; pinBtn.title = on ? 'Unpin this dial' : 'Keep this dial on every visit'; }
-    if (!first || asked !== null) address({ dial: slug(D[i].n) });
+    if ((!first || asked !== null) && !onSharePath()) address({ dial: slug(D[i].n) });
   }
   const choose = i => { set(SS, 'wbm-dial-session', i); show(i); };
   // For other scripts (watch3d.js): choose a dial by its name, as the menu does for this visit, and ask which is showing.

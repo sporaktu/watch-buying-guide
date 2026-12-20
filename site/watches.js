@@ -5,6 +5,15 @@
 // watch's, as both lists show it; builtBy names the model that built the watch (set it on every new row). A watch whose
 // builtBy is not a Fable or Opus model is a lower-quality render: the loop at the end derives listName (the name with a
 // marker, for the lists) and note (the sentence under the viewer) from it, so nothing else names those watches. Such a watch is also left out of every random choice (random: false).
+// Captured once before any script calls history.pushState/replaceState, so root-relative fetches work from /watch/, /brand/, /map/.
+if (typeof document !== 'undefined' && typeof location !== 'undefined') {
+  window.WBM_BASE = new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
+  // Anchor manifest/icon links to WBM_BASE so late fetches still resolve after history.replaceState/pushState.
+  for (const el of document.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]')) {
+    const h = el.getAttribute('href');
+    if (h && !/^(?:https?:|\/\/|\/)/.test(h)) el.setAttribute('href', new URL(h, location.href).pathname);
+  }
+}
 window.WBMWatches = [
   { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
   { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },

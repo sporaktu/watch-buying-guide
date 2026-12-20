@@ -51,7 +51,7 @@
       l.img.decoding = 'async';
       l.img.onload = () => { l.face = face(s, l.img); const w = l.waiting; l.waiting = []; w.forEach(f => f()); };
       l.img.onerror = () => { l.waiting = []; };
-      l.img.src = s.src;
+      l.img.src = (window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname) + s.src;
     }
     if (l.face) return l.face;
     if (ready) l.waiting.push(ready);

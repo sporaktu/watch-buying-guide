@@ -422,7 +422,7 @@ export function init() {
     sel = d; place(selRing, d); range(act || sel); fill();
     if (act) showTip(act);                                        // its tooltip says whether it is the chosen one
     clearTimeout(labelTimer); labels(false);
-    if (!fromExternal && IX.setBrandParam) IX.setBrandParam(d ? d.x : null);
+    if (!fromExternal && IX.setBrandParam) IX.setBrandParam(d ? d.x : null, { push: true });
   }
 
   // The detail panel under the chart.
