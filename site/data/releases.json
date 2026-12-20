@@ -1,5 +1,13 @@
 [
  {
+  "id": 67,
+  "date": "2026-12-19",
+  "title": "Two 3D watches are marked as lower-quality renders",
+  "notes": [
+   "The GMT-Master II 126720VTNR (built by Gemini 4 Neon) and the Datejust 36 (built by Muse Glimmer 1.5, a local model) are rougher than the other nine, which Claude Fable 5.2 built. Their names in the watch lists now end \"(lower-quality render)\", and their captions say which model built them. They are left out of the random choice, so the masthead never opens on one by itself; pick them by name."
+  ]
+ },
+ {
   "id": 66,
   "date": "2026-12-19",
   "title": "An eleventh 3D watch: the Rolex Datejust 36",
