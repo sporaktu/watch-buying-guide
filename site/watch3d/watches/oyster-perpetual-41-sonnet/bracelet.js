@@ -22,16 +22,17 @@ const UP = B.thicknessUp, DOWN = 1.4, // NOT IN DIMS: wrist side of a link 1.4 (
 
 // NOT IN DIMS: estimates of this file, from the maker's bracelet pictures and the wrist pictures (no measure of the real part).
 const NOSE = P / 4;         // end faces are arcs about the pin: nose radius NOSE - GAP/2 (convex), socket NOSE + GAP/2 (concave)
-const CORNER = 0.4;         // rounding of the top and under corners of a face
+const CORNER_TOP = 0.3;     // NOT IN DIMS: tiny roll of a bar's top into its end face (the top is level across a joint)
+const CORNER = 0.5;         // under corner of a face: this side bends
 const ROLL_TOP = 0.85;      // radius of the roll from a bar's top into its end face
 const ROLL_UNDER = 1.3;     // same corner on the wrist side; a quarter link from the screw, this lets the chain bend to 40 degrees
-const LONG_CROWN = 0.15;    // a bar's top is this much lower at its ends than in the middle
+const LONG_CROWN = 0;    // a bar's top is this much lower at its ends than in the middle
 const EDGE_OUTER = 1.15;    // polished eased edge of an outer-row bar on the bracelet's own edge
 const EDGE_CENTRE = 0.85;   // polished bevel of the centre row, both sides
 const EDGE_INNER = 0.1;    // the edge facing a neighbour across the hairline
 const CROSS_CROWN = 0.03;   // crown across a bar's width
 const ROD_R = 0.8;          // the screw's head and the rod through every pin
-const ROD_PROUD = 0.05;     // the head stands this far out of the flank
+const ROD_PROUD = 0.12;     // the head stands this far out of the flank
 const SLAB_HALF = 0.5;      // the dark slab inside a link is this thick each side of the screw line
 const SLAB_MORE = 0.6;      // it runs this far past the first and last bar of the link
 const END_IN = D.wallY - 0.2; // the end link runs in to this |y|: 0.2 into the case wall (D.wallY)
@@ -67,7 +68,7 @@ function splitSkin(skin, cols, M) {
 /** Valley shade of a point on a bar's profile: darker on the roll beside a seam between two bar ends. */
 function endShade(p, y0, y1) {
   const d = Math.min(p[0] - y0, y1 - p[0]);
-  return 1 - 0.6 * Math.pow(Math.max(0, 1 - d / 1.3), 1.5);
+  return 1 - 0.2 * Math.pow(Math.max(0, 1 - d / 1.3), 1.5);
 }
 
 /**
@@ -85,7 +86,7 @@ function barProfile(s0, s1, bend) {
       const z = -DOWN + (DOWN + UP) * i / N;
       const r = kind === 'nose' ? rN : rS, h = Math.sqrt(r * r - z * z);
       const off = kind === 'nose' ? dir * h : -dir * h;           // a socket's face is on the near side of the pin axis
-      out.push([py + off, z, i === 0 || i === N ? CORNER : 0]);
+      out.push([py + off, z, i === 0 ? CORNER : i === N ? CORNER_TOP : 0]);
     }
     return out;
   };
@@ -177,15 +178,16 @@ function slab(ya, yb, h, x0, x1, out) {
 }
 
 /** The rod through a pin, across the bracelet at |x| <= half, with a slot in each head. Faces +Z of its own frame is not used. */
-function rod(half, turn, out, segs = 14) {
-  const len = 2 * half + 2 * ROD_PROUD;
-  const cyl = new THREE.CylinderGeometry(ROD_R, ROD_R, len, segs, 1, false);
-  cyl.rotateZ(Math.PI / 2);
-  out.polished.push(paint(cyl, () => 1));
+function rod(half, turn, out) {
+  // two shallow domed heads, one on each flank, flush with the flank and standing ROD_PROUD out; a thin slot across each
   for (const sg of [-1, 1]) {
-    const slot = new THREE.BoxGeometry(0.06, 1.35, 0.2);
+    const dome = new THREE.SphereGeometry(1, 16, 8);
+    dome.scale(ROD_PROUD, ROD_R, ROD_R);
+    dome.translate(sg * half, 0, 0);
+    out.polished.push(paint(dome, () => 1));
+    const slot = new THREE.BoxGeometry(0.06, 1.0, 0.16);
     slot.rotateX(turn);
-    slot.translate(sg * (len / 2 + 0.0), 0, 0);
+    slot.translate(sg * (half + ROD_PROUD * 0.75), 0, 0);
     out.dark.push(slot);
   }
 }
@@ -252,7 +254,7 @@ function endLinkProfiles() {
     for (let i = 0; i <= N; i++) {
       const v = -down + (down + UP) * i / N;
       const p = at(sgn * Math.sqrt(r * r - v * v), v);
-      arc.push([p[0], p[1], i === 0 || i === N ? CORNER : 0, sgn * Math.sqrt(r * r - v * v)]);
+      arc.push([p[0], p[1], i === 0 ? CORNER : i === N ? CORNER_TOP : 0, sgn * Math.sqrt(r * r - v * v)]);
     }
     const yEnd = arc[0][0], sTop = arc[N][3];
     const raw = [];
