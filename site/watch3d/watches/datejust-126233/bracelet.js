@@ -36,9 +36,10 @@ function barProfile(y0, y1) {
   return pts;
 }
 
-/** One bar, extruded across [x0, x1] (its own frame: +Y along the link, +Z outward). */
-function barGeo(y0, y1, x0, x1) {
-  const e = extrude(barProfile(y0, y1), x1 - x0, { edge: 0.1, x0: () => x0, x1: () => x1 });
+/** One bar, extruded across [x0, x1] (its own frame: +Y along the link, +Z outward).
+ *  crown domes the bar across its top: the gold centre rows are domed, the steel outer rows barely. */
+function barGeo(y0, y1, x0, x1, crown = 0) {
+  const e = extrude(barProfile(y0, y1), x1 - x0, { edge: 0.1, crown, x0: () => x0, x1: () => x1 });
   return merge([e.skin, e.capA, e.capB]);
 }
 
@@ -79,30 +80,40 @@ export function buildBracelet({ M, report }) {
   const gold = makeGold(M);
   // One mesh per material: every link bar, pin and end link is baked into a shared geometry list
   // and merged, so the band costs four draw calls instead of one per bar.
-  const steel = [], goldGeos = [], pinGeos = [], dark = [];
+  const steel = [], goldGeos = [], pinGeos = [];
   const N = B.segments;
+  const atPin = (sign, pin, heading) => new THREE.Matrix4().compose(
+    new THREE.Vector3(0, sign * pin[0], pin[1]),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(heading, 0, 0)),
+    new THREE.Vector3(1, 1, 1));
   for (const sign of [1, -1]) {
     for (let k = 0; k < N; k++) {
       const pin = L.pins[k];
       const heading = sign > 0 ? L.heading[k] : Math.PI - L.heading[k];
-      const m = new THREE.Matrix4().compose(
-        new THREE.Vector3(0, sign * pin[0], pin[1]),
-        new THREE.Quaternion().setFromEuler(new THREE.Euler(heading, 0, 0)),
-        new THREE.Vector3(1, 1, 1));
+      const m = atPin(sign, pin, heading);
       const w = B.widthLug + (B.widthClasp - B.widthLug) * Math.min(1, (k * B.pitch) / B.taperLength);
       const { bar } = barsOf(k);
+      // Outer rows: wide brushed-steel bars on the pins.
       for (const row of rowsAt(w)) {
-        const geo = barGeo(bar[0] - k * B.pitch, bar[1] - k * B.pitch, row.x0, row.x1);
+        if (row.finish !== 'steel') continue;
+        const geo = barGeo(bar[0] - k * B.pitch, bar[1] - k * B.pitch, row.x0, row.x1, 0.1);
         geo.applyMatrix4(m);
-        (row.finish === 'gold' ? goldGeos : steel).push(geo);
+        steel.push(geo);
       }
-      // Dark backing plate just under the bars, so no daylight shows through the joints.
-      // It must stay inside the bar's thickness: at -DOWN + 0.05 its underside poked 0.01 mm below
-      // the bar's underside and covered every link in black from below.
-      const back = new THREE.BoxGeometry(w - 0.2, B.pitch - 0.3, 0.12);
-      back.translate(0, B.pitch / 2, -DOWN + 0.15); // hidden inside the bars; only shows through row gaps
-      back.applyMatrix4(m);
-      dark.push(back);
+      // Centre rows: narrow, short, domed polished-gold bars offset by half a link, centred
+      // between pins k and k + 1, so their joints fall between the outer rows' joints.
+      const next = L.pins[k + 1];
+      const mid = [(pin[0] + next[0]) / 2, (pin[1] + next[1]) / 2];
+      const wm = B.widthLug + (B.widthClasp - B.widthLug) * Math.min(1, ((k + 0.5) * B.pitch) / B.taperLength);
+      const mm = atPin(sign, mid, heading);
+      for (const row of rowsAt(wm)) {
+        if (row.finish !== 'gold') continue;
+        const geo = barGeo(-B.pitch / 2 - 1.0, B.pitch / 2 + 1.0, row.x0, row.x1, 0.35); // overlaps neighbours by 1.0, as the outer bars do
+        geo.applyMatrix4(mm);
+        goldGeos.push(geo);
+      }
+      // No backing plate: the overlapping rounded ends close the joints, and a plate under the
+      // domed centre rows pokes out between them as black bands from below.
     }
     // Pins at every joint of this half.
     for (let k = 0; k <= N; k++) {
@@ -115,8 +126,8 @@ export function buildBracelet({ M, report }) {
     endLink(sign, { steel, gold: goldGeos });
   }
   if (steel.length) group.add(mesh(merge(steel), M.brushed, 'band steel'));
-  if (goldGeos.length) group.add(mesh(merge(goldGeos), gold.brushed, 'band gold'));
+  if (goldGeos.length) group.add(mesh(merge(goldGeos), gold.polished, 'band gold')); // centre rows are polished, outer rows brushed
   if (pinGeos.length) group.add(mesh(merge(pinGeos), M.polished, 'band pins'));
-  if (dark.length) group.add(mesh(merge(dark), M.dark, 'band backing'));
+
   return { group };
 }

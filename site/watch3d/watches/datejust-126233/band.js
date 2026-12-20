@@ -10,8 +10,8 @@ import { D, underLugTop } from './dims.js';
 
 /** Written figures, mm. Estimates are marked in the research file. */
 export const BAND = {
-  pitch: 7.4,          // [E] screw to screw: one link
-  segments: 9,         // [E] links per half, pin 0 to pin 9
+  pitch: 4.5,          // [E] screw to screw: one link; a Jubilee link is short, about 4 to 5 mm
+  segments: 18,        // [E] links per half, pin 0 to pin 18: 36 links round the bracelet
   head: 16.0,          // [E] rigid half of the clasp, from pin 9 to the seam: the clasp is 32 long, pin to pin
   pin0: [0, 0],        // filled in below from firstPin(); solveBand() checks the written value against it
   heading0: -30 * DEG, // [E] the first link leaves the end link pointing down by this much
@@ -30,7 +30,7 @@ export const BAND = {
 };
 
 /** Row fractions of the bracelet width, left to right: outer steel rows, then three gold rows. */
-export const ROW_FRAC = [0.18, 0.21, 0.22, 0.21, 0.18];
+export const ROW_FRAC = [0.27, 0.15, 0.16, 0.15, 0.27]; // two wide steel outer rows, three narrow gold rows
 /** Finish of each row: outer rows steel, inner three yellow gold. */
 export const ROW_FINISH = ['steel', 'gold', 'gold', 'gold', 'steel'];
 

@@ -7,6 +7,7 @@ export const GOLD = 0xd9b45c; // [E] 18 ct yellow gold
 export function makeGold(M) {
   const polished = M.polished.clone();
   polished.color.set(GOLD);
+  polished.envMapIntensity = 1.6; // a pure mirror goes black on the bracelet underside; keep the gold readable from below
   const brushed = M.brushed.clone();
   brushed.color.set(GOLD);
   const satin = M.satin.clone();
