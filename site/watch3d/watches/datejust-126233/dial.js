@@ -69,13 +69,45 @@ function dialTexture(size, surface) {
   return tex;
 }
 
-/** A diamond marker: gold setting (bevelPlate diamond) with a clear stone on top, pointing radially. */
+/** A faceted brilliant stone: an octagonal table, a wider girdle and a pavilion to a culet, as flat
+ *  triangles so each facet catches the light on its own. Local axes: x tangential, y radial. */
+function facetedStone(rx, ry, zTable, zGirdle, zCulet) {
+  const ring = (r, z) => Array.from({ length: 8 }, (_, k) => {
+    const a = k * Math.PI / 4;
+    return [r[0] * Math.cos(a), r[1] * Math.sin(a), z];
+  });
+  const table = ring([rx * 0.35, ry * 0.35], zTable);
+  const girdle = ring([rx, ry], zGirdle);
+  const culet = [0, 0, zCulet];
+  const tris = [];
+  const tri = (a, b, c) => tris.push(a, b, c);
+  for (let k = 0; k < 8; k++) {
+    const k1 = (k + 1) % 8;
+    tri(table[k], table[k1], girdle[k1]);      // crown facet
+    tri(table[k], girdle[k1], girdle[k]);      // crown facet
+    tri(girdle[k], girdle[k1], culet);         // pavilion facet
+    tri([0, 0, zTable], table[k], table[k1]);  // table
+  }
+  const pos = new Float32Array(tris.flat());
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.computeVertexNormals(); // non-indexed: each facet keeps its own normal
+  return geo;
+}
+
+/** A diamond marker: a raised gold base plate, a faceted stone held by four gold prongs, pointing radially. */
 function diamondMarker(gold, stoneMat) {
   const g = new THREE.Group();
-  const outline = [[0, 1.15], [0.85, 0], [0, -1.15], [-0.85, 0]];
-  g.add(mesh(bevelPlate(outline, D.dialZ + 0.02, D.markerTop - 0.25, 0.12, { drop: 0.08 }), gold.polished, 'diamond setting'));
-  const stone = [[0, 0.85], [0.6, 0], [0, -0.85], [-0.6, 0]];
-  g.add(mesh(bevelPlate(stone, D.markerTop - 0.25, D.markerTop, 0.1, { drop: 0.06 }), stoneMat, 'diamond'));
+  const outline = [[0, 1.05], [0.75, 0], [0, -1.05], [-0.75, 0]];
+  g.add(mesh(bevelPlate(outline, D.dialZ + 0.02, D.markerTop - 0.32, 0.1, { drop: 0.06 }), gold.polished, 'diamond setting'));
+  g.add(mesh(facetedStone(0.55, 0.8, D.markerTop, D.markerTop - 0.3, D.markerTop - 0.36), stoneMat, 'diamond'));
+  // Four prongs at the girdle's axis points, rising just above the girdle to grip the stone.
+  const prongGeo = new THREE.BoxGeometry(0.26, 0.26, D.markerTop - 0.01 - (D.dialZ + 0.02));
+  for (const [px, py] of [[0, 0.8], [0, -0.8], [0.55, 0], [-0.55, 0]]) {
+    const p = mesh(prongGeo, gold.polished, 'diamond prong');
+    p.position.set(px, py, (D.dialZ + 0.02 + D.markerTop - 0.01) / 2);
+    g.add(p);
+  }
   return g;
 }
 
@@ -151,7 +183,7 @@ export function buildDial({ M, report }) {
   cor.position.set(0, MARKER_R, 0);
   group.add(cor);
   // Diamond markers.
-  const stoneMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.9, envMapIntensity: 2.0 });
+  const stoneMat = new THREE.MeshPhysicalMaterial({ color: 0xdfe9f5, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.75, envMapIntensity: 2.5, flatShading: true });
   for (const hour of DIAMOND_HOURS) {
     const [px, py] = polar(MARKER_R, hour * 30);
     const m = diamondMarker(gold, stoneMat);
