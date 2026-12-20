@@ -53,6 +53,7 @@ export const CLASP = {
   bladeB: { y0: -4.6, y1: 12.3, o0: -1.2, o1: -0.65, w: 7 },
   easylink: { y0: -9.8, y1: -4.6, o0: -1.22, o1: -0.72, w: 5.6 },
   knuckleUp: 1.5,      // top of a knuckle above the pin line (a link's is BAND.thicknessUp)
+  wristMax: 1.95,      // the folded blades may reach this far below the pin line (a link's wrist side is at 1.0)
   rodR: 0.4,
 };
 
@@ -349,7 +350,7 @@ export function buildClasp({ M, renderer, frozen, report }) {
     if (Math.abs(pin[0] - PIN) > 1e-6) warn(`the loop's last pin is at y ${pin[0]}, not ${PIN}`);
     if (trespass) warn(`${trespass} points sit where the bracelet's last pieces go`);
     if (oMax - oMin > 5) warn(`it is ${(oMax - oMin).toFixed(2)} deep, more than 5`);
-    if (-oMin > BAND.thicknessDown + 0.5) warn(`it reaches ${(-oMin).toFixed(2)} into the wrist side`);
+    if (-oMin > C.wristMax) warn(`it reaches ${(-oMin).toFixed(2)} into the wrist side`);
   }
   return { group };
 }

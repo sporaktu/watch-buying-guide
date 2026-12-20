@@ -48,21 +48,27 @@ export const OYSTER = {
 };
 
 /**
- * The Jubilee's five-piece link: every piece is a small barrel, domed from end to end with no flat at all, and the
- * three narrow centre pieces are domed across as well (the "grains of rice"). Measured on press photographs of the
- * 126710BLRO/BLNR, 126713GRNR and Datejust 126234/126333 bracelets.
+ * The Jubilee's five-piece link. Seen from the side every piece is a half-moon: a flat wrist side with small round
+ * corners, and one arc over the top from end to end with no flat in it, which comes down almost to the wrist side, so
+ * the valley between two links is a deep V. The three narrow centre pieces are rounded across as well (the "grains of
+ * rice"). A visible link is two pin pitches long, and the pins sit low, 0.4 of the thickness above the wrist side:
+ * with them at mid-height the lower corners of two neighbours meet as the bracelet wraps the wrist, and the piece has
+ * to be cut back into a pill. Measured on press photographs of the 126710BLRO/BLNR and the Datejust 126234/126333
+ * bracelets (docs/watch3d-playbook.md has the figures). kit/jubilee.js builds the whole bracelet from these.
  */
 export const JUBILEE = {
+  aspect: 2.2,       // a visible link's length, end to end, over its thickness (2.0 to 2.5 on the photographs)
+  pin: 0.39,         // x thickness: the pin line's height above the wrist side
   crown: 0.0,        // the roll below is the whole dome
   crownOnLine: 0.0,
   endAlong: 0.50,    // x length: the roll runs from the middle of the piece to its end: no flat
-  endDown: 0.62,     // x thickness: the top comes this far down at the end face
-  sq: 2.25,          // a little fuller than an ellipse
-  gap: 0.03,
-  underR: 0.30,
+  endDown: 0.765,    // x thickness: the top comes this far down at the end face; a short end face is left under it
+  sq: 2.2,           // a little fuller than an ellipse: the arc meets the end steeply
+  gap: 0.035,        // x length: between two links of one row (0.2 on a 5.6 mm link)
+  underR: 0.175,     // x thickness: radius of the wrist-side corners
   hollow: 0.0,
-  edge: 0.085,       // x row width, outer rows: the polished edge on the bracelet's side
-  dome: 0.035,
+  edge: 0.03,        // x row width, outer rows: the bright line between the brushed top and the bracelet's polished side
+  dome: 0.015,       // x thickness: that side face is all but flat
   crownAcross: 0.02,       // x row width, outer rows: all but flat across
   crownAcrossCentre: 0.07, // x row width, centre rows: each narrow piece is rounded across too
   hair: 0.10,
@@ -195,6 +201,40 @@ export function normals2(poly) {
 }
 
 export const insetPoly2 = (poly, d) => { const nor = normals2(poly); return poly.map((p, i) => [p[0] - nor[i][0] * d, p[1] - nor[i][1] * d]); };
+
+/** A profile of [y, z] in a piece's own frame, as it lies when the piece is turned to `heading` and set at `origin`. */
+export const placed = (poly, origin, heading) => {
+  const c = Math.cos(heading), s = Math.sin(heading);
+  return poly.map(([y, z]) => [origin[0] + y * c - z * s, origin[1] + y * s + z * c]);
+};
+
+/**
+ * The room between two closed polygons, in mm: the smallest distance from a corner of one to an edge of the other, and
+ * minus that when a corner of one lies inside the other (they cut into each other about that deep). For checking that
+ * two neighbouring links clear each other at the angle the loop puts them at.
+ */
+export function polyGap(A, B) {
+  let d = Infinity, cut = false;
+  const inside = (p, poly) => {
+    let inb = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i], b = poly[j];
+      if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) inb = !inb;
+    }
+    return inb;
+  };
+  for (const [F, G] of [[A, B], [B, A]]) {
+    for (const p of F) {
+      if (inside(p, G)) cut = true;
+      for (let i = 0; i < G.length; i++) {
+        const a = G[i], b = G[(i + 1) % G.length], vy = b[0] - a[0], vz = b[1] - a[1], l2 = vy * vy + vz * vz || 1;
+        const t = Math.min(1, Math.max(0, ((p[0] - a[0]) * vy + (p[1] - a[1]) * vz) / l2));
+        d = Math.min(d, Math.hypot(p[0] - a[0] - vy * t, p[1] - a[1] - vz * t));
+      }
+    }
+  }
+  return cut ? -d : d;
+}
 
 /**
  * The outer face of a link from y0 to y1 with its crest at z = up, as an open run of points: up the end face at y1
