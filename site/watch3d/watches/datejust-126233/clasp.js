@@ -47,6 +47,13 @@ export function buildClasp({ M, report }) {
   emb.position.set(0, -12.6, 0);
   emb.rotation.x = -Math.PI / 2; // bevelPlate faces +Z in (x, y); lay it flat facing +o
   group.add(emb);
+  // The cover face carries the coronet too, in gold on a gold plate, as the worn clasp shows.
+  group.add(plate([[-2.2, 2.0], [2.2, 2.0], [2.2, 2.3], [-2.2, 2.3]], -2.6, 2.6, gold.polished, 'clasp cover coronet plate'));
+  const coverRelief = merge(shapes.map(poly => bevelPlate(poly, 2.3, 2.6, 0.08, { drop: 0.06 })));
+  const coverEmb = mesh(coverRelief, gold.polished, 'clasp cover coronet');
+  coverEmb.position.set(0, 0, 0);
+  coverEmb.rotation.x = -Math.PI / 2;
+  group.add(coverEmb);
   // Knuckles in the outer rows at each end, holding the two screws.
   const rows = rowsAt(BAND.widthClasp);
   for (const yEnd of [-HEAD, HEAD]) {

@@ -9,7 +9,7 @@ import { D } from './dims.js';
 import { makeGold } from './finish.js';
 
 const FLUTES = 60;      // [E] flutes round the bezel face
-const FLUTE_DEPTH = 0.12; // [E] radial depth of each flute
+const FLUTE_DEPTH = 0.16; // [E] radial depth of each flute
 
 // Shapes this file chooses. All are estimates [E]; none is in dims.js.
 const DOME_SAG = 0.06;      // how far the slope bows outward at its middle: it reads as one highlight, barely curved
@@ -264,7 +264,7 @@ function crystal(M) {
   g.name = 'crystal';
   const a = part(shell, M.crystal, 'crystal', { cast: false, receive: false });
   const b = part(under, M.crystalInner, 'crystal underside', { cast: false, receive: false });
-  const body = glassBody(0.2, 0.3);
+  const body = glassBody(0.3, 0.45);
   const e = part(edge, body, 'crystal edge body', { cast: false, receive: false });
   a.renderOrder = 20; b.renderOrder = 19; e.renderOrder = 18;
   g.add(a, b, e);

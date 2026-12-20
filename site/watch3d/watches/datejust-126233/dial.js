@@ -10,7 +10,7 @@ import { makeGold } from './finish.js';
 
 const HALF = D.dialR + 0.05;
 const CHAMPAGNE = '#e8c98a';
-const CHAMPAGNE_DARK = '#d9b26e';
+const CHAMPAGNE_DARK = '#cfa55c';
 const INK = '#3a2c14'; // dark brown print on champagne
 const MARKER_R = 12.1;  // [E] radius of the diamond markers' centres
 const DIAMOND_HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]; // 12 is the coronet, 3 is the date
@@ -35,7 +35,8 @@ function paintDial(x, surface) {
     x.arc(0, 0, HALF, -a0, -a1);
     x.closePath();
     const even = i % 2 === 0;
-    x.fillStyle = surface ? (even ? '#959595' : '#7d7d7d') : (even ? '#f0d49a' : CHAMPAGNE_DARK);
+    if (surface) x.fillStyle = even ? '#959595' : '#7d7d7d';
+    else x.fillStyle = even ? '#f2d69e' : CHAMPAGNE_DARK;
     x.fill();
   }
   if (surface) return;
