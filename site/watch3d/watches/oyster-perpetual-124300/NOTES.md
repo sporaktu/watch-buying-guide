@@ -259,28 +259,38 @@ Renderer (hardware checks): `ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/
 ## Bracelet link shape (2026-12-20)
 
 The owner's note on every Oyster on the site: "The links have more of a curve on the outside to prevent that
-squared off look ... The real one is more elegant and sleek." The links were flat-topped blocks with a thin chamfer,
-so the bracelet wrapped the wrist as a polygon of plates. The link's shape now comes from the kit
-(`kit/link.js`, `OYSTER`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios and their sources): every
-link is cut from one smooth line through the solved loop (`bandLine`), so each is the gentle arch it is on the
-watch and the outer face of the whole bracelet is one curve with hairline joints; the ends are eased by a small
-radius, the edge between the brushed top and the polished side is a true radius, and the side face stands out in a
-slight dome. This watch's own figures (pitch, widths, taper, thickness, end links, clasp) are unchanged unless
-listed below. Where an earlier section of this file describes the links' shape or gives the counts, this section
-replaces it.
+squared off look ... The real one is more elegant and sleek." A separate review (measured on photographs of real
+bracelets) found the cause: every bar ran a quarter of a pitch past its screws, so its end swung out of the band as
+the joint turned and the rows shingled, and the tops were not tangent to the ends. The bracelet is now laid out as
+the real one is (`kit/knuckle.js`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios and their
+sources): one screw a link; the two outer bars end in a round about the link's own screw and stop crisp a gap short
+of the next link's round; the centre bar is the mirror image, with its round about the next link's screw. A round
+turns inside itself, so nothing leaves the band at any angle, and each link's top and underside are curves tangent
+to both rounds: the outside of the bracelet is one smooth band crossed by seams, the rows' seams staggered by a
+thickness and a gap (about 0.3 of the pitch, where they were half a pitch apart). The screw sits in the middle of
+the round end. The brushing's grain runs on from link to link. `checkBand` runs in every build and fails it when
+the tops wander more than 0.10 of the thickness about a smooth band, step more than 0.05 at a seam, or differ by
+more than 0.04 between rows. Where an earlier section of this file describes the links' shape, their layout or
+gives the counts, this section replaces it.
+
+- **Trick, stated:** each link's top is made for the two turns its own joints have in this loop (`FOLLOW = 1`), so
+  the band is exactly smooth. A real bracelet's links are all alike, made for one turn of about 20 degrees;
+  `FOLLOW = 0` builds that, and on this loop it fails the band check (tops wander 0.158 of the thickness, step
+  0.105), because the loop's turns run from a few degrees to its largest.
 
 This watch's links had gone the other way in its own "bracelet curve pass": pill-shaped links with strongly rolled
-ends, which read as a string of bumps. They are now the same band-line links as the other Oysters.
+ends, which read as a string of bumps (the band check scores that build 0.375, 0.31 and 0.117 against the limits
+0.10, 0.05 and 0.04).
 
-- Changed figures: `band.js` `endGap` 0.30 to 0.18 (the hairline between two bars of a row). Pitch 10.2, 2.84
-  thick and 21 to 16.2 mm are unchanged.
+- Changed figures: `band.js` `endGap` 0.30 to 0.16 and `barsOf` (the layout above), both as the reviewer's proof
+  build. Pitch 10.2, 2.84 thick (0.28 of the pitch) and 21 to 16.2 mm are unchanged.
 - All links brushed, polished sides.
-- Measures: 519,770 triangles in 88 draw calls (before: 680,066 in 88); bracelet 97,704 triangles in 3 meshes;
-  `bracelet.js` 680 lines.
+- Measures: 489,010 triangles in 88 draw calls (before: 680,066 in 88); bracelet 82,360 triangles in 3 meshes;
+  `bracelet.js` 652 lines.
 - Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
   (`links-side=90,0,60,0,33,-12`, `links-top=0,65,60,0,33,-12`): exit 0, 0 warnings. Loop check: passes (14 pins,
-  12 links, 155.4 mm, largest joint turn 29.5 degrees); least room between bars 0.117; the end link's centre tab
-  is 0.34 below the lugs.
+  12 links, 155.4 mm, largest joint turn 29.5 degrees). Band check: tops wander 0.025 of the thickness, step 0.017,
+  rows differ 0.014. Least room between bars 0.16; the end link's centre tab no longer hangs below the lugs.
 - The flat still was baked again with the playbook's exact command (software renderer, zone Asia/Tokyo). The dial
   is unchanged; the committed still differed from an exact bake by about 1,900 pixels.
 - Before and after: `~/Pictures/watch3d/oyster-bracelet/oyster-perpetual-124300-before-after.jpg`.
