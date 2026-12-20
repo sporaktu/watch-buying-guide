@@ -58,7 +58,7 @@ export function makeStudio(renderer) {
         vec3 d = normalize(vDir);
         // the room: pale in front and above, darker below and behind
         float front = smoothstep(-0.55, 0.45, d.z);
-        float v = mix(0.05, 0.62, front) * mix(0.72, 1.12, smoothstep(-0.6, 0.8, d.y));
+        float v = mix(0.46, 0.62, front) * mix(0.72, 1.12, smoothstep(-0.6, 0.8, d.y));
         vec3 up = vec3(0.0, 1.0, 0.0);
         v += 1.25 * box(d, vec3(0.0, 0.05, 1.0), up, vec2(1.1, 0.8), 0.45);          // the wide wall behind the camera
         v += 2.6 * box(d, vec3(-0.55, 0.65, 0.65), up, vec2(0.42, 0.30), 0.10);      // key soft box, upper left
@@ -67,7 +67,7 @@ export function makeStudio(renderer) {
         v += 1.1 * box(d, vec3(-0.9, -0.05, 0.30), up, vec2(0.10, 0.50), 0.04);      // strip at the left
         v *= 1.0 - 0.9 * box(d, vec3(0.55, -0.55, 0.65), up, vec2(0.36, 0.28), 0.12); // dark flag, low right
         v *= 1.0 - 0.8 * box(d, vec3(-0.7, -0.25, 0.65), up, vec2(0.17, 0.22), 0.08); // dark flag, low left
-        v *= 1.0 - 0.6 * smoothstep(-0.05, -0.65, d.z);                               // the back of the room, which a dome turned edge-on mirrors
+        v *= 1.0 - 0.3 * smoothstep(-0.55, -1.0, d.z);                               // the back of the room, which a dome turned edge-on mirrors
         gl_FragColor = vec4(vec3(1.0, 0.995, 0.985) * v * 1.35, 1.0);
       }`,
   });
