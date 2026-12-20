@@ -12,19 +12,19 @@ export const BAND = {
   pitch: 10.2,           // [E] screw-to-screw length of one solid Oyster link
   segments: 6,           // [P] 6 links per half = 12 full links (excl. solid end links & clasp)
   head: 16.5,            // [E] rigid half of Oysterclasp pin-to-pin (33.0 mm total pin-to-pin)
-  pin0: [23.231, -0.332],// computed from underLugTop(pinBaseY, topGap + thicknessUp)
+  pin0: [23.343, -0.191],// computed from underLugTop(pinBaseY, topGap + thicknessUp)
   heading0: -42 * DEG,   // [E] first link leaves end link downward at 42 deg
-  maxTurn: 35 * DEG,     // [E] 6 links of 10.2 mm comfortably bend <= 30.2 deg per joint
+  maxTurn: 35 * DEG,     // [E] 6 links of 10.2 mm comfortably bend <= 29.5 deg per joint
   widthLug: 21.0,        // [P] exact lug width
   widthClasp: 16.2,      // [E] entering links taper to 16.2 mm (clasp cover sits ~17.6 wide)
   taperLength: 36,       // [E] taper spent gently across the first ~3.5 links
   taperOffset: 0,        // width at pin 0 equals widthLug
-  thicknessUp: 1.6,      // [E] top of link above pin line
-  thicknessDown: 1.6,    // [E] underside below pin line (3.2 mm thick overall)
+  thicknessUp: 1.42,     // [R] slim sleek OP 41 link (2.84/10.2 = 0.278 vs bucherer side ~0.279)
+  thicknessDown: 1.42,   // [R] symmetric underside below pin line (2.84 mm thick overall)
   rowCentre: 8.8,        // [E] centre row width at the lugs (scaled for 21 mm Oyster)
   centreTaper: 0.08,     // [E] outer rows carry nearly all taper (centre: 8.8 -> 8.42)
   rowGap: 0.08,          // [E] clearance between neighbouring rows
-  endGap: 0.48,          // [E] clearance between consecutive bars in a row at top face
+  endGap: 0.30,          // [R] tight curved gap between rounded link ends (thin curved shadows, not slots)
   topGap: 0.12,          // [E] end link top sits this far below lug tops
   pinBaseY: 24.3,        // [E] point along lug-top curve where screw 0 is hung
   // Symmetric wrist profile: turns come out [15.4, 23.5, 30.2, 30.2, 23.5, 15.4] deg, seam at [0, -44.44].

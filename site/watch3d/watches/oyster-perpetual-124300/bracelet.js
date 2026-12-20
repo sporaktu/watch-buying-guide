@@ -20,17 +20,20 @@ const B = BAND;
 const UP = B.thicknessUp, DOWN = B.thicknessDown, P = B.pitch, GAP = B.endGap;
 const DEG = Math.PI / 180;
 
-// Local constants (not in band.js or dims.js), informed by the OP 41 reference photographs:
-const ROLL_TOP = 1.15;      // NOT IN DIMS: fuller rounded roll from bar top into end (smooth stadium profile, not hexagonal)
-const ROLL_UNDER = 1.25;    // NOT IN DIMS: fuller wrist-side roll matching bucherer side profile & joint clearance
-const LONG_CROWN = 0.18;    // NOT IN DIMS: gentle continuous pillow crown along each bar's top face
-const EDGE = 0.21;          // NOT IN DIMS: softened long edges between brushed rows
-const CROSS_CROWN = 0.05;   // NOT IN DIMS: gentle pillow crown across each bar's width
-const FLANK_BULGE = 0.06;   // NOT IN DIMS: pill bulge of polished outer flanks for smooth curved reflections
-const HEAD_R = 0.56;        // NOT IN DIMS: small slotted screw head (1.12 mm dia. = ~35% of 3.2 mm link height, hodinkee photo)
-const SLOT_HALF = 0.10;     // NOT IN DIMS: half-width of small screw slot
-const STUB_R = 0.46;        // NOT IN DIMS: plain round stub end radius on 9 o'clock flank
-const PROUD = 0.018;        // NOT IN DIMS: slight proudness of screw head / stub past flank surface
+// Local constants (not in band.js or dims.js), measured/informed by bucherer_124300_0005_bracelet.png & hodinkee profile:
+const ROLL_TOP = 1.36;      // [R] nearly full semicircular end roll (radius ~ half of 2.84 mm link height)
+const ROLL_UNDER = 1.36;    // [R] matching rounded wrist-side roll so joints read as thin curved shadows, not slots
+const LONG_CROWN = 0.38;    // [R] continuous sleek convex outer arch along link length (flowing curve, no flat plate)
+const INNER_ARCH = 0.14;    // [R] gentle concave wrist-side arch matching bucherer_124300_0005_bracelet.png
+const EDGE_OUT = 0.52;      // [R] generous multi-step curved shoulder rolling brushed top down into polished flank
+const EDGE_IN = 0.18;       // [R] crisp soft edge between neighbouring brushed rows
+const CROSS_CROWN_OUT = 0.13; // [R] pillow dome across outer link width (soft curved transition, not squared)
+const CROSS_CROWN_MID = 0.08; // [R] gentle pillow dome across centre link width
+const FLANK_BULGE = 0.09;   // [R] rounded pill bulge of polished outer flanks for smooth curved reflections
+const HEAD_R = 0.48;        // [R] small slotted screw head (0.96 mm dia. = ~34% of 2.84 mm link height)
+const SLOT_HALF = 0.09;     // NOT IN DIMS: half-width of small screw slot
+const STUB_R = 0.40;        // NOT IN DIMS: plain round stub end radius on 9 o'clock flank
+const PROUD = 0.016;        // NOT IN DIMS: slight proudness of screw head / stub past flank surface
 const WASHER_R = 1.25;      // NOT IN DIMS: dark occlusion disc about each screw in the row hairline
 const END_IN = 14.6;        // NOT IN DIMS: end link runs in to |y| = 14.6 (0.2 mm into case wall at lugRootY = 14.8)
 const END_FLOOR = 0.14;     // NOT IN DIMS: end link underside sits above lug underside
@@ -88,10 +91,10 @@ function arcPts(cy, cz, r, a0, a1, n, out) {
   }
 }
 
-/** A bar from y0 to y1 in its link's frame, the screw line at z = 0. */
-function barProfile(y0, y1, nArc = 24) {
+/** A sleek curved Oyster bar from y0 to y1 in its link's frame, screw line at z = 0. */
+function barProfile(y0, y1, nArc = 16) {
   const q = Math.PI / 2, pts = [], mid = (y0 + y1) / 2, half = (y1 - y0) / 2;
-  const nU = 12, nT = 28;
+  const nU = 12, nT = 24;
   for (let i = 1; i < nU; i++) pts.push([y0 + ROLL_UNDER + (y1 - y0 - 2 * ROLL_UNDER) * i / nU, -DOWN]);
   arcPts(y1 - ROLL_UNDER, -DOWN + ROLL_UNDER, ROLL_UNDER, -q, 0, nArc, pts);
   arcPts(y1 - ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, 0, q, nArc, pts);
@@ -99,9 +102,13 @@ function barProfile(y0, y1, nArc = 24) {
   arcPts(y0 + ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, q, 2 * q, nArc, pts);
   arcPts(y0 + ROLL_UNDER, -DOWN + ROLL_UNDER, ROLL_UNDER, 2 * q, 3 * q, nArc, pts);
   for (const p of pts) {
+    const u = Math.min(1, Math.abs((p[0] - mid) / half));
     if (p[1] > 0) {
-      const u = (p[0] - mid) / half;
+      // Continuous convex arc across the full outer length (no flat plate plateau in the middle).
       p[1] -= LONG_CROWN * u * u * (p[1] / UP);
+    } else if (p[1] < 0) {
+      // Gentle wrist-side concave bow mirroring the sleek crescent profile in bucherer_124300_0005_bracelet.png.
+      p[1] += INNER_ARCH * (1 - u * u) * (-p[1] / DOWN);
     }
   }
   return pts;
@@ -179,24 +186,82 @@ function squareCap(cap, xOf, side) {
 }
 
 /**
- * One solid bar across x0(y)..x1(y). Top and underside are brushed (M.brushedAO); open outer edge (-1 or +1)
- * receives the polished pill-domed flank (M.polishedAO). Inner walls between rows receive shaded flat caps.
+ * Build a bar's brushed skin with true multi-segment quarter-round shoulders (instead of kit extrude()'s
+ * single flat chamfer) so outer links curve softly down into the polished flanks with no hard corner.
+ * Returns { skin, insetLeft, insetRight }.
  */
-function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.42, edge = EDGE, crown = CROSS_CROWN, nx = 6, caps = [true, true] } = {}) {
-  const n = poly.length, mid = poly[0][0];
-  const width = x1(mid) - x0(mid);
-  const e = extrude(poly, width, { edge, crown, nx, x0, x1 });
-  const cols = e.skin.attributes.position.count / (n + 1);
-  const brushed = [paint(e.skin, (k) => shade[Math.floor(k / cols) % n])];
+function roundedBarSkin(poly, shade, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx = 8 }) {
+  const n = poly.length, nor = polyNormals(poly);
+  const len = [0];
+  for (let i = 1; i <= n; i++) {
+    const a = poly[i - 1], b = poly[i % n];
+    len.push(len[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+  }
+  const mid = poly[0][0], half = Math.max(0.1, (x1(mid) - x0(mid)) / 2);
+  const eL = Math.min(edgeL, half * 0.45), eR = Math.min(edgeR, half * 0.45);
+  const cols = [];
+  // Left shoulder: smooth quarter-circle from side (f=-1, d=eL+crown) up to pillowed top (f=-1+eL/half)
+  for (let k = 0; k <= arcL; k++) {
+    const a = (Math.PI / 2) * (k / arcL);
+    const f = -1 + (eL / half) * (1 - Math.cos(a));
+    const d = eL * (1 - Math.sin(a)) + crown * f * f;
+    cols.push([f, d]);
+  }
+  // Smooth pillowed top span between shoulders
+  const fA = -1 + eL / half, fB = 1 - eR / half;
+  for (let k = 1; k < nx; k++) {
+    const f = fA + (fB - fA) * (k / nx);
+    cols.push([f, crown * f * f]);
+  }
+  // Right shoulder: smooth quarter-circle from pillowed top down to side (f=+1, d=eR+crown)
+  for (let k = 0; k <= arcR; k++) {
+    const a = (Math.PI / 2) * (1 - k / arcR);
+    const f = 1 - (eR / half) * (1 - Math.cos(a));
+    const d = eR * (1 - Math.sin(a)) + crown * f * f;
+    cols.push([f, d]);
+  }
+  const pos = (i, j, out) => {
+    const [f, d] = cols[j];
+    const y = poly[i][0] - nor[i][0] * d, z = poly[i][1] - nor[i][1] * d;
+    const A = x0(poly[i][0]), Bq = x1(poly[i][0]);
+    out[0] = A + (Bq - A) * (f + 1) / 2;
+    out[1] = y;
+    out[2] = z;
+  };
+  const uv = (i, j, out) => {
+    out[0] = len[i] / BRUSH_TILE;
+    out[1] = (cols[j][0] * half) / BRUSH_TILE;
+  };
+  const skin = gridGeo(n, cols.length, pos, uv, { closedI: true });
+  return {
+    skin: paint(skin, (k) => shade[Math.floor(k / cols.length) % n]),
+    insetLeft: eL + crown,
+    insetRight: eR + crown,
+  };
+}
+
+/**
+ * One solid bar across x0(y)..x1(y). Top and underside are brushed (braceletBrushedAO) with true rounded
+ * multi-segment shoulders; open outer edge (-1 or +1) meets the polished pill-domed flank (M.polishedAO) seamlessly.
+ */
+function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.42, crown = open ? CROSS_CROWN_OUT : CROSS_CROWN_MID, nx = 8, caps = [true, true] } = {}) {
+  const q = polyArea(poly) < 0 ? poly.slice().reverse() : poly;
+  const sh = polyArea(poly) < 0 ? shade.slice().reverse() : shade;
+  const edgeL = open < 0 ? EDGE_OUT : EDGE_IN;
+  const edgeR = open > 0 ? EDGE_OUT : EDGE_IN;
+  const arcL = open < 0 ? 6 : 3;
+  const arcR = open > 0 ? 6 : 3;
+  const { skin, insetLeft, insetRight } = roundedBarSkin(q, sh, x0, x1, { edgeL, edgeR, arcL, arcR, crown, nx });
+  const brushed = [skin];
   const polished = [];
-  const inset = Math.min(edge, width / 2 * 0.45) + crown;
-  const nor = polyNormals(poly);
-  const rim = poly.map((p, i) => [p[0] - nor[i][0] * inset, p[1] - nor[i][1] * inset]);
+  const nor = polyNormals(q);
+  const openInset = open < 0 ? insetLeft : insetRight;
+  const rim = q.map((p, i) => [p[0] - nor[i][0] * openInset, p[1] - nor[i][1] * openInset]);
   const surface = open ? flankSurface(rim, open < 0 ? x0 : x1, open) : null;
-  if (open < 0) polished.push(flankGeo(poly, inset, x0, -1));
-  else if (caps[0]) polished.push(paint(squareCap(e.capA, x0, -1), () => capGrey));
-  if (open > 0) polished.push(flankGeo(poly, inset, x1, 1));
-  else if (caps[1]) polished.push(paint(squareCap(e.capB, x1, 1), () => capGrey));
+  if (open < 0) polished.push(flankGeo(q, insetLeft, x0, -1));
+  else if (caps[0]) polished.push(paint(squareCap(extrude(q, x1(q[0][0]) - x0(q[0][0]), { edge: edgeL, crown, nx: 1, x0, x1 }).capA, x0, -1), () => capGrey));
+  if (open > 0) polished.push(flankGeo(q, insetRight, x1, 1));
+  else if (caps[1]) polished.push(paint(squareCap(extrude(q, x1(q[0][0]) - x0(q[0][0]), { edge: edgeR, crown, nx: 1, x0, x1 }).capB, x1, 1), () => capGrey));
   return { brushed, polished, surface };
 }
 
@@ -394,11 +459,11 @@ function endLinkProfiles(o = B) {
   };
   const yIn = pt(sIn, UP)[0];
 
-  // Centre tab running past lug tips to hold screw 0
+  // Centre tab running past lug tips to hold screw 0 (tucked up gently to match link 0's INNER_ARCH).
   const sT = P / 4 - GAP / 2, tab = [];
-  const sUnder = -0.6;
+  const sUnder = -0.6, tabRoll = ROLL_UNDER - INNER_ARCH;
   for (let y = yIn; y < Y_BLEND - 0.01; y += (Y_BLEND - yIn) / 10) tab.push([y, floor(y)]);
-  const p1 = [Y_BLEND, floor(Y_BLEND)], p2 = pt(sUnder, -DOWN), d2 = dir(sUnder);
+  const p1 = [Y_BLEND, floor(Y_BLEND)], p2 = pt(sUnder, -DOWN + INNER_ARCH), d2 = dir(sUnder);
   const chord = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
   const t1 = [chord, (floor(Y_BLEND + 0.05) - floor(Y_BLEND - 0.05)) / 0.1 * chord];
   const t2 = [d2[0] * chord, d2[1] * chord];
@@ -411,8 +476,8 @@ function endLinkProfiles(o = B) {
       h1 * p1[1] + h2 * t1[1] + h3 * p2[1] + h4 * t2[1],
     ]);
   }
-  for (let i = 0; i < 4; i++) tab.push(pt(sUnder + (sT - ROLL_UNDER - sUnder) * i / 4, -DOWN));
-  arcSV(sT - ROLL_UNDER, -DOWN + ROLL_UNDER, ROLL_UNDER, -q, 0, tab);
+  for (let i = 0; i < 4; i++) tab.push(pt(sUnder + (sT - tabRoll - sUnder) * i / 4, -DOWN + INNER_ARCH));
+  arcSV(sT - tabRoll, -DOWN + INNER_ARCH + tabRoll, tabRoll, -q, 0, tab);
   arcSV(sT - ROLL_TOP, UP - ROLL_TOP, ROLL_TOP, 0, q, tab);
   topIn(sT - ROLL_TOP, tab);
 

@@ -38,14 +38,14 @@ export const CLASP = {
   capY0: -13.60,           // NOT IN DIMS: [E] 6 o'clock end of brushed latch/end-cap block (stops short of centre bar)
   capInset: 0.14,          // NOT IN DIMS: [E] end cap sits slightly narrower per side for natural shadow step
 
-  // Outer heights (outward `o` from pin line) — sleek thin OP Oysterclasp profile (hodinkee profile photo).
-  face: 1.92,              // NOT IN DIMS: [E] brushed outer wing strips (links top out at BAND.thicknessUp = 1.6)
+  // Outer heights (outward `o` from pin line) — sleek thin OP Oysterclasp profile matched to 2.84 mm links.
+  face: 1.76,              // NOT IN DIMS: [E] brushed outer wing strips (links top out at BAND.thicknessUp = 1.42)
   bandStep: 0.09,          // NOT IN DIMS: [R] subtle raised height of centre band (matches ablogtowatch closed clasp)
   bandHalf: 4.22,          // NOT IN DIMS: [R] half width of centre band (8.44 wide, matching centre row 8.34)
   creaseHalf: 0.16,        // NOT IN DIMS: [E] softer angled step bevel framing the centre band
-  coverUnder: 1.25,        // NOT IN DIMS: [E] inner floor of the cover channel
-  capUnder: 1.30,          // NOT IN DIMS: [E] inner floor of the end-cap block
-  lip: -0.58,              // NOT IN DIMS: [E] lower edge of outer polished walls (~2.50 mm tall)
+  coverUnder: 1.12,        // NOT IN DIMS: [E] inner floor of the cover channel
+  capUnder: 1.16,          // NOT IN DIMS: [E] inner floor of the end-cap block
+  lip: -0.58,              // NOT IN DIMS: [E] lower edge of outer polished walls (~2.34 mm tall)
   wall: 0.72,              // NOT IN DIMS: [E] outer wall thickness (sits cleanly outside entering 16.2 mm links)
   bulge: 0.14,             // NOT IN DIMS: [E] gentle outward bow on polished walls so reflections band cleanly
   chamfer: 0.26,           // NOT IN DIMS: [E] crisp polished chamfer along outer long edges
@@ -62,17 +62,17 @@ export const CLASP = {
 
   // Outer-row knuckles at both ends holding the terminal screws at y = +-BAND.head.
   padTop: BAND.thicknessUp, // [E] matches link top height cleanly
-  padUnder: -1.70,          // NOT IN DIMS: [E] bites into wrist-side bridge plates
+  padUnder: -1.52,          // NOT IN DIMS: [E] bites into wrist-side bridge plates
   padClear: 0.30,           // NOT IN DIMS: [E] clearance from last link's outer bar end
   pinR: 0.45,               // NOT IN DIMS: [E] terminal screw shaft radius
 
   // Inner / wrist-side folding mechanism (ALL ESTIMATES; left plain with NO invented codes).
-  blade1: { y0: -11.9, y1: 12.6, o0: -0.72, o1: -0.08, w: 9.6 },   // middle blade
-  blade2: { y0: -11.9, y1: 12.2, o0: -1.96, o1: -1.26, w: 11.2 },  // inner blade against wrist
-  plate: [-2.00, -1.64],                                            // thin bridge & Easylink plates
+  blade1: { y0: -11.9, y1: 12.6, o0: -0.68, o1: -0.08, w: 9.6 },   // middle blade
+  blade2: { y0: -11.9, y1: 12.2, o0: -1.80, o1: -1.16, w: 11.2 },  // inner blade against wrist
+  plate: [-1.85, -1.50],                                            // thin bridge & Easylink plates
   plateEnd: 16.55,                                                  // stops short of centre bar dip
   microY: [1.8, 4.8, 7.8],                                          // 3 micro-adjust spring-bar dimples
-  maxWrist: BAND.thicknessDown + 0.55,                              // brief: <= BAND.thicknessDown + 0.55 (2.15)
+  maxWrist: BAND.thicknessDown + 0.55,                              // brief: <= BAND.thicknessDown + 0.55 (1.97)
 };
 
 const C = CLASP;
@@ -442,8 +442,8 @@ function avgNormalComponent(g, axis) {
 
 /** Terminal screw end facing +z: slotted head on 3 o'clock flank, plain stub on 9 o'clock flank. */
 function screwEnd(slotted, k = 1) {
-  if (!slotted) return bevelPlate(arc(0, 0, 0.46 * k, 0, Math.PI * 2, 28, true), -0.1, 0.03, 0.035);
-  const headR = 0.56 * k, slot = 0.10 * k, a0 = Math.asin(slot / headR);
+  if (!slotted) return bevelPlate(arc(0, 0, 0.40 * k, 0, Math.PI * 2, 28, true), -0.1, 0.03, 0.035);
+  const headR = 0.48 * k, slot = 0.09 * k, a0 = Math.asin(slot / headR);
   const half = arc(0, 0, headR, a0, Math.PI - a0, 14);
   return join([
     bevelPlate(half, -0.1, 0.035, 0.035),
