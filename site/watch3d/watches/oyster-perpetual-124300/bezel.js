@@ -20,10 +20,12 @@ const UNDER_R = 16.45;      // underside runs in here, then a skirt drops into t
 const SEGS = 360;           // angular resolution (chord error < 0.001 mm)
 const STEP = 0.01;          // section sampling step for tangent/normal calculation, mm
 // Local studio light-tent environment for the smooth mirror-polished domed bezel (mirrors kit/night.js line 63:
-// a watch's own envMap is dimmed automatically at night). Real smooth-domed Rolex bezels are photographed inside a
-// bright white light tent with narrow dark reflector cards so the wide convex dome gleams silvery-white with crisp
-// metallic ribbons from every angle (front, hero, side) instead of picking up kit/env.js's dark room gaps.
-const BEZEL_TENT_SIZE = 256;
+// a watch's own envMap is dimmed automatically at night). Keep the physical dome profile/width unchanged while
+// shaping studio brightness by viewing/reflection elevation (Rz) so front, hero, and turned views all show:
+//   - a bright mirror-polished mid-dome band with crisp sliding highlights (roughness 0.035),
+//   - a soft darker slate band near the inner edge at the crystal (high +Z reflection cone),
+//   - a thin dark outer line where the dome turns down to the case (horizon Rz ~ 0..0.10).
+const BEZEL_TENT_SIZE = 512;
 
 // Sapphire tuning on this build's own copies of M.crystal / M.crystalInner.
 // Rolex OP 41 124300 has confirmed underside anti-reflective coating (The Watch Observer),
@@ -110,33 +112,45 @@ function evenly(line, step) {
 
 function makeBezelTentEnv(renderer) {
   const studio = new THREE.Scene();
-  const g = new THREE.SphereGeometry(60, 36, 24);
-  const col = new Float32Array(g.attributes.position.count * 3);
-  for (let i = 0; i < g.attributes.position.count; i++) {
-    const t = (g.attributes.position.getY(i) / 60 + 1) / 2;
-    const v = 0.56 + 0.42 * Math.pow(t, 0.85);
-    col[i * 3] = v * 0.98; col[i * 3 + 1] = v * 0.99; col[i * 3 + 2] = v * 1.03;
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const g = new THREE.SphereGeometry(60, 64, 48);
+  const pos = g.attributes.position;
+  const col = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) / 60, y = pos.getY(i) / 60, z = pos.getZ(i) / 60;
+    // Map dome reflection bands cleanly in sphere Z (viewer sits at +Z in front view):
+    //   outer lip (z <= 0.14): thin dark mirror line (0.045 -> 0.18) where dome rolls into mid-case
+    //   mid-dome (z ~ 0.18..0.68): bright silvery studio tent (0.85..1.10) with slight top-to-bottom gradient
+    //   inner crest near crystal (z >= 0.72): soft darker slate band (0.20..0.28) like gassan/deployant photos
+    const outerRise = sstep(0.02, 0.24, z);
+    const innerDip = 1 - sstep(0.64, 0.84, z);
+    const backLift = sstep(-0.22, -0.55, z) * 0.48;
+    const vertGrad = 0.80 + 0.30 * ((y + 1) / 2);
+    // Subtle studio card modulation around azimuth so highlights visibly slide as the watch turns.
+    const azMod = 0.90 + 0.20 * Math.cos(Math.atan2(y, x) * 2 - 0.9);
+    const v = 0.045 + outerRise * innerDip * 0.96 * vertGrad * azMod + backLift * vertGrad + (1 - innerDip) * 0.18;
+    col[i * 3] = v * 0.97; col[i * 3 + 1] = v * 0.99; col[i * 3 + 2] = v * 1.04;
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   studio.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false })));
-  const card = (pos, size, power, color = 0xffffff) => {
+  const card = (p, size, power, color = 0xffffff) => {
     const m = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false });
     m.color.multiplyScalar(power);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(size[0], size[1]), m);
-    mesh.position.set(pos[0], pos[1], pos[2]);
+    mesh.position.set(p[0], p[1], p[2]);
     mesh.lookAt(0, 0, 0);
     studio.add(mesh);
   };
-  // Bright softboxes matching studio light tent highlights on gassan & deployant photos.
-  card([-18, 16, 22], [20, 18], 3.8, 0xfff8ee);
-  card([0, 30, 8], [34, 24], 2.8);
-  card([26, 6, 16], [4.5, 34], 4.2, 0xf0f6ff);
-  card([0, -24, 18], [40, 14], 1.6);
-  // Crisp narrow slate reflector cards (never pitch-black) for sculpted mirror-steel contrast.
-  card([-26, 18, 10], [6, 26], 0.14);
-  card([-28, -14, 12], [5, 22], 0.16);
-  card([30, -8, -4], [6, 28], 0.15);
-  card([0, -32, -8], [50, 14], 0.18);
+  // Bright asymmetric softboxes positioned on the mid-dome ring so crisp mirror highlights glide on turn.
+  card([-28, 30, 22], [22, 14], 4.8, 0xfff8ee);
+  card([10, 42, 20], [32, 12], 3.4);
+  card([40, 8, 22], [6, 30], 5.2, 0xf0f6ff);
+  card([-38, -8, 18], [5, 22], 2.8);
+  card([4, -36, 20], [28, 10], 2.2);
+  // Crisp narrow dark flags for sculpted mirror-steel reflections as the watch turns.
+  card([-34, 18, 6], [6, 28], 0.04);
+  card([36, -18, 6], [6, 26], 0.04);
+  card([12, 14, 52], [20, 20], 0.14);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const rt = pmrem.fromScene(studio, 0, 0.1, 200, { size: BEZEL_TENT_SIZE });
   pmrem.dispose();
@@ -202,7 +216,7 @@ function buildSteelBezel(M, renderer) {
   const bezelMat = M.polished.clone();
   bezelMat.name = 'bezelSteel';
   bezelMat.color.set(0xd2d6da);
-  bezelMat.roughness = 0.055;
+  bezelMat.roughness = 0.035;
   bezelMat.envMap = tent.texture;
   bezelMat.envMapIntensity = 1.0;
   return {
