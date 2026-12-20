@@ -4,7 +4,7 @@
 // Where the reader was on each step of the history is kept with that step (history.state.y), because the browser's own
 // memory of it is no use here: the sections below the first screen aren't drawn yet when it would scroll. Coming back
 // to a step draws what is above that point, shows what its address says, and goes back to the same place.
-import { $, quietFocus } from './util.js';
+import { $, quietFocus, SITE_BASE, parseSharePath } from './util.js';
 import { ORDER, ensure, drawn, labOn, mod, parse, setHash, step } from './sections.js';
 import { start } from './nav.js';
 
@@ -46,14 +46,46 @@ function sectionOf(id){
 // Where an address goes once its section is drawn: the top of the list when it names a page or a filter, else its own part.
 const targetOf = (id, sec, params) => params && sec === 'picks' ? $('pfilter') : (params || id === 'brands') && sec === 'index' ? $('rows') : $(id);
 
+// Follow a share pathname (/map/, /brand/<slug>/, or /) or hash address.
+async function routePath(opts = {}){
+  const sp = parseSharePath();
+  if (sp.kind === 'map') {
+    await ensure('index');
+    document.dispatchEvent(new Event('wbm-map-open'));
+    document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: null}));
+    const t = $('map');
+    if (opts.y != null) return restore(opts.y);
+    if (t) t.scrollIntoView({block: 'start'});
+    return true;
+  }
+  if (sp.kind === 'brand') {
+    await ensure('index');
+    if (mod.brands && mod.brands.BRAND_INDEX) {
+      mod.brands.BRAND_INDEX.revealBySlug(sp.slug, { url: false, quiet: !!opts.quiet });
+    }
+    if (opts.y != null) return restore(opts.y);
+    return true;
+  }
+  return false;
+}
+function pushMapPath(replace){
+  const target = `${SITE_BASE}map/`;
+  if (location.pathname === target && !location.hash) return;
+  try {
+    if (replace) history.replaceState(history.state, '', target);
+    else history.pushState({ wbmMap: true }, '', target);
+  } catch (e) {}
+}
+
 // Follow an address. y, when given, is where the reader was on this step of the history; without it this is a new step.
-async function route(hash, y){
+async function route(hash, y, fromInit){
   const {id, params} = parse(hash);
   const sec = id ? sectionOf(id) : '';
   if (sec) await ensure(sec);
   const m = sec === 'picks' ? mod.picks : sec === 'index' ? mod.brands : null;
   if (id === 'map' && !params) {
     document.dispatchEvent(new Event('wbm-map-open'));
+    pushMapPath(true);
     if (y != null) return restore(y);
     const t = $('map');
     if (t) t.scrollIntoView({block: 'start'});
@@ -64,12 +96,12 @@ async function route(hash, y){
     // new one, plain #picks or #index keeps what the list shows now, and the address is made to say it, so coming back
     // to this step later shows the same.
     if (params || y != null) m.apply(params || new URLSearchParams());
-    // The address is then written the way the list writes it (#brands becomes #index, a page past the end the last page).
-    setHash(sec, m.params());
     if (sec === 'index' && params && params.get('brand')) {
       if (y != null) return restore(y);
       return;
     }
+    // The address is then written the way the list writes it (#brands becomes #index, a page past the end the last page).
+    setHash(sec, m.params());
   }
   if (y != null) return restore(y);
   // The working models follow their own addresses (#lab-tachymeter) once loaded: lab.js picks the model and scrolls.
@@ -105,6 +137,9 @@ document.addEventListener('click', e => {
 // address names without scrolling away from where the reader was. It is cleared after every hashchange listener has run.
 addEventListener('popstate', e => {
   const y = e.state && e.state.y;
+  const sp = parseSharePath();
+  if (sp.kind === 'map' || sp.kind === 'brand') { routePath({ y, quiet: true }); return; }
+  if (sp.kind === 'watch') return;
   if (y == null) return;      // a link just followed: the hashchange after it does the work
   step.back = location.hash;
   route(location.hash, y);
@@ -115,11 +150,14 @@ addEventListener('hashchange', () => {
   if (!was) route(location.hash);
 });
 
-// Opening the page: a reload goes back to where the reader was; an address goes where it says.
+// Opening the page: a share pathname (/map/, /brand/<slug>/) goes straight there; a reload goes back to where the
+// reader was; a hash address goes where it says.
 {
   const y = history.state && history.state.y;
-  if (y) route(location.hash, y);
-  else if (location.hash) route(location.hash);
+  const sp = parseSharePath();
+  if (sp.kind === 'map' || sp.kind === 'brand') routePath({ y });
+  else if (y) route(location.hash, y, true);
+  else if (location.hash) route(location.hash, undefined, true);
 }
 
 // ---- The service worker (sw.js): the guide offline after one visit, and each page kept on its own deploy's files.
@@ -127,7 +165,7 @@ addEventListener('hashchange', () => {
 // the worker can't know for a page it didn't load (the first visit). The guide works the same without it.
 if ('serviceWorker' in navigator) addEventListener('load', () => {
   const version = (document.querySelector('meta[name="version"]') || {}).content || '';
-  navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).catch(() => {});
+  navigator.serviceWorker.register(SITE_BASE + 'sw.js', {scope: SITE_BASE, updateViaCache: 'none'}).catch(() => {});
   // With what the page loaded without the worker (on the first visit it wasn't there yet), so the worker can keep it for
   // offline: what has loaded so far, then whatever was already on its way and finishes later.
   const mine = e => !e.workerStart && e.name.startsWith(location.origin);

@@ -174,41 +174,18 @@ function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type 
   ].join('\n');
 }
 
-function sharePageHtml({ pageTitle, description, url, imageRel, imageAlt, themeColor, redirectTo, backUp, heading, subline, buttonLabel }) {
+// Builds each share page as the full app shell (copied from site/index.html) with its own <title>, description,
+// OG/Twitter/theme-color tags, data-root prefix, and root-anchored local script/stylesheet/icon URLs. No forwarding.
+function sharePageHtml(shellHtml, { pageTitle, description, url, imageRel, imageAlt, themeColor, backUp }) {
   const tags = ogTags({ title: pageTitle, description, url, imageRel, imageAlt, themeColor });
-  const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests";
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(pageTitle)} — ${esc(SITE_NAME)}</title>
-<meta name="description" content="${esc(description)}">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="${csp}">
-${tags}
-<link rel="icon" href="${backUp}favicon.svg" type="image/svg+xml">
-<style>
-  html,body{margin:0;height:100%;background:#e7e7e2;color:#18181a;font:400 17px/1.45 "Jost","Futura","Avenir Next",system-ui,sans-serif}
-  main{max-width:720px;margin:0 auto;padding:40px 20px;display:grid;gap:16px}
-  h1{margin:0;font-size:clamp(26px,4vw,38px);font-weight:400;line-height:1.15}
-  p{margin:0;color:#5d5d59}
-  img{width:100%;height:auto;display:block;border:1px solid #18181a;background:#fbfbf8}
-  a{display:inline-block;justify-self:start;padding:12px 18px;border:1px solid #18181a;background:#18181a;color:#fbfbf8;text-decoration:none;font-weight:500}
-  a:hover{background:#24408e;border-color:#24408e}
-</style>
-</head>
-<body data-to="${esc(redirectTo)}">
-<main>
-  <h1>${esc(heading)}</h1>
-  <p>${esc(subline)}</p>
-  <img src="${esc(backUp + imageRel)}" width="${CARD_W}" height="${CARD_H}" alt="${esc(imageAlt)}">
-  <a href="${esc(redirectTo)}">${esc(buttonLabel)}</a>
-</main>
-<script src="${backUp}share.js"></script>
-</body>
-</html>
-`;
+  const block = `<!-- og:start -->\n${tags}\n<!-- og:end -->`;
+  let out = shellHtml
+    .replace(/data-root="[^"]*"/, `data-root="${backUp}"`)
+    .replace(/<title>[^<]*<\/title>/, `<title>${esc(pageTitle)} — ${esc(SITE_NAME)}</title>`)
+    .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
+    .replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, block)
+    .replace(/(<(?:script|link|img)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${backUp}$2"`);
+  return out;
 }
 
 function buildPages(data) {
@@ -238,44 +215,36 @@ function buildPages(data) {
   }
   files.set('index.html', indexNext);
 
-  // Map share page
+  // Map share page (full app shell with map OG tags)
   const mapTitle = 'Brand Map — Cost vs Desirability';
   const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`;
-  files.set('map/index.html', sharePageHtml({
+  files.set('map/index.html', sharePageHtml(indexNext, {
     pageTitle: mapTitle,
     description: mapDesc,
     url: `${SITE_URL}map/`,
     imageRel: 'og/map.webp',
     imageAlt: `Brand map plotting ${brands.length} watch brands by cost, desirability, and value`,
     themeColor: '#24408e',
-    redirectTo: '../#map',
     backUp: '../',
-    heading: 'Watch Brand Map',
-    subline: mapDesc,
-    buttonLabel: 'Open the brand map',
   }));
 
-  // 3D watch share pages
+  // 3D watch share pages (full app shell with watch OG tags)
   for (const w of watches) {
     const desc = w.lowQuality
       ? `Interactive 3D ${w.name}. ${w.note}`
       : `Interactive 3D ${w.name} — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.`;
-    files.set(`watch/${w.id}/index.html`, sharePageHtml({
+    files.set(`watch/${w.id}/index.html`, sharePageHtml(indexNext, {
       pageTitle: w.lowQuality ? `${w.name} (lower-quality render)` : w.name,
       description: desc,
       url: `${SITE_URL}watch/${w.id}/`,
       imageRel: `og/watch/${w.id}.webp`,
       imageAlt: `3D render of the ${w.name} at a slight three-quarter angle showing the dial, bezel, crown, and case profile`,
       themeColor: '#24408e',
-      redirectTo: `../../?dial=${w.faceSlug}&full=1`,
       backUp: '../../',
-      heading: w.listName || w.name,
-      subline: desc,
-      buttonLabel: `Open ${w.name} in 3D`,
     }));
   }
 
-  // Brand share pages
+  // Brand share pages (full app shell with brand OG tags)
   for (const b of brands) {
     const ratingStr = `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5`;
     const parts = [b.country, b.priceText, ratingStr];
@@ -290,18 +259,14 @@ function buildPages(data) {
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
         : `${b.name} — ratings and position on the Watch Brand Map`;
-    files.set(`brand/${b.slug}/index.html`, sharePageHtml({
+    files.set(`brand/${b.slug}/index.html`, sharePageHtml(indexNext, {
       pageTitle: b.name,
       description: desc,
       url: `${SITE_URL}brand/${b.slug}/`,
       imageRel: b.imageRel,
       imageAlt,
       themeColor: b.picks.length || b.worth ? '#f0b90b' : '#24408e',
-      redirectTo: `../../#index?brand=${b.slug}`,
       backUp: '../../',
-      heading: b.name,
-      subline: `${b.country} · ${b.priceText} · ${b.knownFor}`,
-      buttonLabel: `View ${b.name} on the Watch Brand Map`,
     }));
   }
 
@@ -727,8 +692,8 @@ run(async () => {
         for (const e of readdirSync(dir)) if (!expectedSet.has(e)) problems.push(`extra share dir: site/${sub}/${e}`);
       }
     }
-    // 2. share.js exists
-    if (!existsSync(path.join(SITE, 'share.js'))) problems.push('missing site/share.js');
+    // 2. share.js should no longer exist (share pages are full app shells)
+    if (existsSync(path.join(SITE, 'share.js'))) problems.push('stale site/share.js should be removed');
     // 3. Manifest & images
     if (!existsSync(MANIFEST_PATH)) {
       problems.push('missing site/og/manifest.json (run node tools/embeds.mjs && node tools/embeds.mjs --watches)');

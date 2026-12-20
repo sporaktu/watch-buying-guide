@@ -93,10 +93,37 @@
   let wasListed = null;   // the list as it was on entering full screen (see onFullscreen)
   const blank = view.querySelector('option[value=""]'), byHand = blank.textContent;
   const unturn = () => { turnedFrom = ''; blank.textContent = byHand; };
-  const mark = () => {
-    if (quiet) return;
+  const BASE = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
+  const relHere = () => location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : '';
+  const pathWatchId = () => { const m = /^watch\/([a-z0-9-]+)\/?$/.exec(relHere()); return m && faceOf(m[1]) ? m[1] : null; };
+  const watchUrl = (id, q) => BASE + 'watch/' + encodeURIComponent(id) + '/' + (q ? '?' + q : '');
+  const shareUrlOf = id => {
+    const u = new URLSearchParams();
     const v = view.value || turnedFrom;
-    dials.address({ dial: dials.slug(), full: '1', view: v && v !== 'hero' ? v : null, cam: null, strap: strapOf(), night: nightOf() });
+    if (v && v !== 'hero') u.set('view', v);
+    const st = strapOf(); if (st) u.set('strap', st);
+    const ng = nightOf(); if (ng) u.set('night', ng);
+    // Preserve frozen screenshot clock params when present.
+    try {
+      const cur = new URLSearchParams(location.search);
+      const t = cur.get('time'), d = cur.get('date');
+      if (t) { u.set('time', t); if (d) u.set('date', d); }
+    } catch (e) {}
+    return watchUrl(id, u.toString());
+  };
+  let inPop = false;
+  const mark = (push) => {
+    if (quiet || inPop) return;
+    const id = idOf(dials.current()) || want;
+    if (!id) return;
+    const target = shareUrlOf(id);
+    const curPath = location.pathname + location.search;
+    if (target === curPath) return;
+    const sameWatch = pathWatchId() === id;
+    try {
+      if (push && !sameWatch) history.pushState({ wbmWatch: id }, '', target);
+      else history.replaceState(history.state, '', target);
+    } catch (e) {}
   };
   function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
@@ -121,8 +148,7 @@
   const copyShareUrl = async () => {
     const id = idOf(dials.current()) || want;
     if (!id) return;
-    const p = location.pathname.replace(/index\.html$/, '');
-    const url = location.origin + (p.endsWith('/') ? p : p + '/') + 'watch/' + encodeURIComponent(id) + '/';
+    const url = location.origin + shareUrlOf(id);
     let ok = false;
     try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; } } catch (e) {}
     if (!ok) {
@@ -193,7 +219,11 @@
     if (handle) { handle.stop(); handle.canvas.hidden = true; }
     dials.pause(false);
     controls(false);
-    if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null, night: null });
+    if (!quiet && !inPop && pathWatchId()) {
+      try { history.replaceState(history.state, '', BASE); } catch (e) {}
+    } else if (!quiet && !inPop) {
+      dials.address({ full: null, view: null, cam: null, strap: null, night: null });
+    }
     if (!was) return;
     if (!byDial) cap.textContent = base;
     // band.js stood down while the watch had the stage; this is its cue to draw the band and its controls again. Not
@@ -226,7 +256,7 @@
     const id = want, mine = ++ticket;
     pending = id; strapAsked = null;   // another watch starts on its own strap
     straps();
-    view.value = 'hero'; mark();
+    view.value = 'hero'; mark(true);
     handle.show(id).then(() => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
       pending = null;
@@ -279,7 +309,7 @@
     const dm = options.time && date && /^(\d{4})-(\d\d)-(\d\d)$/.exec(date), dd = dm && new Date(+dm[1], dm[2] - 1, +dm[3]);
     if (dd && dd.getFullYear() === +dm[1] && dd.getMonth() === dm[2] - 1 && dd.getDate() === +dm[3]) options.date = date;
     // catch() after then(), so an error in showing the built watch is handled like one in building it.
-    building = import('./watch3d/kit/stage.js').then(m => m.mount(stage, options)).then(h => {
+    building = import(BASE + 'watch3d/kit/stage.js').then(m => m.mount(stage, options)).then(h => {
       building = null; handle = h;
       h.canvas.classList.add('watch3d'); h.canvas.hidden = true;
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
@@ -293,21 +323,22 @@
 
   // face: the face whose watch to open; by default the one showing if it has a watch, else the last one asked for, else
   // any. Quietly (on arrival, unasked) the face is shown as the page's own choice, not the reader's.
-  function enter(face) {
+  function enter(face, push) {
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet) dials.address({ full: null, view: null, cam: null, strap: null, night: null }); return; }
     on = true; want = idOf(face); lastFace = face;
+    if (push) mark(true);
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, night: null }); return; }
     controls(true);
-    mark();
+    mark(false);
     open();
   }
 
   picker.innerHTML = '';
   for (const face of FACES) { const o = document.createElement('option'); o.value = face; o.textContent = WATCHES[face].listName; picker.append(o); }
-  btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(); flat.focus(); } });
-  // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit, so the address names it.
-  flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); btn.focus(); });
-  function pickFace(face) { act(); if (WATCHES[face] && dials.choose(face)) mark(); }
+  btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(undefined, true); flat.focus(); } });
+  // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit; address returns to home.
+  flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); try { history.replaceState(history.state, '', BASE); } catch (e) {} btn.focus(); });
+  function pickFace(face) { act(); if (WATCHES[face] && dials.choose(face)) mark(false); }
   picker.addEventListener('change', () => pickFace(picker.value));
   if (strapSel) {
     strapSel.addEventListener('change', () => {
@@ -331,20 +362,43 @@
   if (window.IntersectionObserver) new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; run(); }).observe(stage);
   btn.hidden = false;
   syncCopyBtn();
-  // ?full=1 opens the 3D watch on arrival, as a press of the button would; ?view= picks its view, and ?cam= (for
-  // close-ups; its form is in parseCam in kit/stage.js: az,el,dist or az,el,dist,x,y,z) places the camera anywhere
-  // instead. A malformed cam is ignored and the view stands. Otherwise a watch opens by itself (see the top of this file).
+  // Back and Forward across /watch/<id>/ URLs (and query parameters like ?view=, ?strap=, ?night=).
+  addEventListener('popstate', () => {
+    const pw = pathWatchId();
+    const qs = new URLSearchParams(location.search);
+    if (pw) {
+      inPop = true; quiet = false;
+      const v = qs.get('view');
+      const targetView = v && [...view.options].some(o => o.value === v) ? v : 'hero';
+      view.value = targetView; unturn();
+      strapAsked = qs.get('strap');
+      const n = qs.get('night');
+      nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
+      const f = faceOf(pw);
+      if (f && (!on || want !== pw)) enter(f, false);
+      else if (handle && !pending) {
+        if (handle.setView) handle.setView(targetView, true);
+        if (strapAsked && handle.setStrap) handle.setStrap(strapAsked);
+        if (handle.setNight) handle.setNight(!!nightAsked, true);
+      }
+      inPop = false;
+    }
+  });
+  // Arrival: /watch/<id>/ opens that watch directly and keeps the share URL.
+  // Legacy ?full=1&dial=<slug> opens that watch and upgrades the address bar to /watch/<id>/.
+  // Bare home page (/) opens a random watch quietly without changing the address bar.
   let asked = null; try { asked = new URLSearchParams(location.search); } catch (e) {}
-  if (asked && asked.get('full') === '1') {
-    const v = asked.get('view');
+  const initialWatchId = pathWatchId();
+  if (initialWatchId || (asked && asked.get('full') === '1')) {
+    const v = asked && asked.get('view');
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
-    camAsked = asked.get('cam');
-    strapAsked = asked.get('strap');
-    const n = asked.get('night');
+    camAsked = asked && asked.get('cam');
+    strapAsked = asked && asked.get('strap');
+    const n = asked && asked.get('night');
     nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
-    enter();
+    enter(initialWatchId ? faceOf(initialWatchId) : undefined, false);
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0') && webgl2()) {
     const pin = dials.pinned();
-    if (pin === null || WATCHES[pin]) { quiet = true; enter(pin || anyFace()); }
+    if (pin === null || WATCHES[pin]) { quiet = true; enter(pin || anyFace(), false); }
   }
 })();
