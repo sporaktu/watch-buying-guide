@@ -72,7 +72,7 @@ function splitSkin(skin, cols, M) {
 /** Valley shade of a point on a bar's profile: darker on the roll beside a seam between two bar ends. */
 function endShade(p, y0, y1) {
   const d = Math.min(p[0] - y0, y1 - p[0]);
-  return 1 - 0.2 * Math.pow(Math.max(0, 1 - d / 1.3), 1.5);
+  return 1 - 0.45 * Math.pow(Math.max(0, 1 - d / 1.3), 1.5);
 }
 
 /**
@@ -220,7 +220,8 @@ function linkGeometry(k, s0, bend) {
   for (const i of [0, 1, 2]) {
     const poly = i === 1 ? centreP : outerP;
     const x0 = (y) => rowsAtY(y)[i].x0, x1 = (y) => rowsAtY(y)[i].x1;
-    if (i === 1) bar(poly, x0, x1, { edgeA: EDGE_CENTRE, edgeB: EDGE_CENTRE, polA: true, polB: true }, out);
+    // the centre row's rolls are brushed like its top: polished, they drew a bright outline round every link; the joint stays a thin dark line
+    if (i === 1) bar(poly, x0, x1, { edgeA: EDGE_CENTRE, edgeB: EDGE_CENTRE, polA: false, polB: false }, out);
     else bar(poly, x0, x1, { edgeA: i === 0 ? EDGE_OUTER : EDGE_INNER, edgeB: i === 2 ? EDGE_OUTER : EDGE_INNER, polA: i === 0, polB: i === 2 }, out);
   }
   // (no slab: the faces are concentric arcs, so the hairline gap is a thin curved line and shows nothing behind it)
