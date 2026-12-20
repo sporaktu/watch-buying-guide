@@ -45,8 +45,14 @@ it and every shape and number here is this watch's own.
   checks, contact sheets and the GMT-Master II baseline.
 - **Rounds:** round 1 after the first assembly (dial too light, rehaut lettering too large, hands dull, bracelet joints
   black, lug tips sharp, crown coarse); round 2 (case, hands, dial); round 3 (dial markers wider, hour and minute hands
-  widened with a bright and a near-black facet, bracelet links reshaped). The bracelet was the last thing to settle and
-  has a note under Known faults.
+  widened with a bright and a near-black facet, bracelet links reshaped); round 4, the last allowed, for the bracelet
+  alone (see below). The bracelet was the last thing to settle and has a note under Known faults.
+- **The bracelet's round 4 was done without the Fable reviewer's report.** The coordinator relayed two owner messages
+  (links curved, not square; the whole loop one continuous smooth band) and said a Fable reviewer was writing a
+  prescription at `/home/gray/Pictures/watch3d/oyster-bracelet-review/report.md`. I waited about 25 minutes, the file
+  never appeared and no message came, so I wrote my own prescription for the bracelet builder: tiny roll at the top of a
+  bar into the joint (0.3, was 0.85), no lowered bar ends, one shared smooth shading across a joint, two shallow domed
+  screw heads (no spike) in place of the rod ends, hairline joints. It is a modest gain, not a cure.
 - **How long:** research started about 12:30; the foundation commit was at 13:04; the first full set of parts was
   committed 13:10 to 13:18; round 2 ran 13:28 to 13:37; I merged main at 13:45 and opened the pull request at 13:49
   (all 2026-12-20, machine time, Eastern).
@@ -73,9 +79,11 @@ it and every shape and number here is this watch's own.
   15.2 to the tip with a 4.0 tail and no lume; a centre cap with a screw.
 - **Case back** (`back.js`, 13,760, 4 draws): plain screw-down back with a ring of 120 fine flutes; no window, no
   engraving.
-- **Bracelet** (`bracelet.js`, 68,076, 3 draws): the three-piece solid-link Oyster bracelet, an end link and five links
+- **Bracelet** (`bracelet.js`, 3 draws): the three-piece solid-link Oyster bracelet, an end link and five links
   each side of the clasp, 12 pins, 142 mm long, 21 wide at the lugs tapering to 16 at the clasp, solved by `band.js`
-  with a largest turn of 30.9 degrees per pin and a closing seam at [0, -40.08].
+  with a largest turn of 30.9 degrees per pin and a closing seam at [0, -40.08]. Each link is three bars bent through
+  its pins along a cubic, their end faces arcs about the pin axes, a hairline 0.1 mm between neighbours, and two shallow
+  domed heads with a dark slot on each flank at every pin.
 - **Clasp** (`clasp.js`): the Oysterclasp drawn closed across the seam: brushed cover with a polished chamfer, the
   catch cap with a raised coronet, the knuckles that hold the screws, hinge barrels, folded blades with the Easylink piece,
   ROLEX on the inner blade.
@@ -118,11 +126,13 @@ The tag is set once, in `finish.js`; no part sets it.
 - **The dial's print, vignette and minute track are painted into one colour texture and one roughness map**, not
   modelled as raised ink. The applied markers, coronet and the rehaut's steel are real geometry; the ROLEX engraving
   on the rehaut is a texture.
-- **Each bracelet link carries a dark slab** a little thicker than its hairline gaps and the end gaps, so no daylight
-  shows through a joint; the slab is a plain dark mesh.
-- **Bracelet links are baked into world space and merged by material:** three draw calls for 68,076 triangles. It is not a hinged chain; it is one
-  fixed loop solved once, so it cannot move.
-- **Screw heads and the rods through the pins** are drawn as rounded discs in the flank, not threaded.
+- **No dark slab behind the joints any more.** Rounds 1 to 3 put a dark slab inside every link to shut the hairline gaps;
+  in round 4 the bar ends are concentric arcs, so the gap is a thin curved line that shows nothing behind it. The slab
+  code is still in `bracelet.js` (switched off with `void SLAB_MORE`) and can be deleted.
+- **Bracelet links are baked into world space and merged by material:** three draw calls. It is not a hinged chain; it
+  is one fixed loop solved once, so it cannot move.
+- **Screw heads** are two shallow domes with a dark slot per pin, one on each flank, not threaded and not a rod through
+  the band.
 - **The clasp is drawn shut and is one rigid part;** the flap, the blades and the Easylink do not move.
 - **The brush grain** on the steel is the kit's tiled texture, not simulated.
 - **The 120 flutes of the case back and the 30 of the crown** are real notches in the geometry; their depth and
@@ -153,11 +163,12 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Known faults
 
-- **The bracelet is not yet right.** In the hero, front and bracelet views its links read as flat rectangular brushed
-  bricks with dark joints and, in the side view, small dark wedges where neighbouring links meet on the outer flank.
-  The real Oyster links are domed along their length with a soft edge and rounded ends, and the loop reads as one
-  continuous smooth band. There are also small spikes at some rod heads, the flank is a flat plate with a screw disc, and
-  the 6 o'clock end link was not re-inspected after the last change.
+- **The bracelet is better after round 4 but still not right.** In the hero and bracelet views the links still read as
+  separate flat, squared, brushed tiles with a faint shade change at each joint; the real Oyster links are domed along
+  their length with a soft rounded edge and the loop reads as one continuous smooth band. In the side view the outline
+  is a clean stadium curve with hairline joints, but there are small dark notches at every joint, and the outer flank is
+  a fairly flat plate with a dark shaded region round the screw heads. Round 4 closed the V-shaped valleys between
+  links and removed the spikes at the rod heads. The thickness 3.1 mm was not checked against a side photograph.
 - The hour and minute hands are straight prisms: no tapered or angled tail ends as on the maker's.
 - Seen at 40 degrees the dark facet of the hands goes almost black and the seconds hand's polished side goes grey.
 - The rehaut's pale ring is a texture; the maker's glow render also lights it, which is not modelled.
@@ -174,20 +185,57 @@ to their part file because only that file uses them). The ones that matter most:
 
 ## Measures
 
-- Whole watch, as the renderer counts it at the Front view: **423,794 triangles, 66 draw calls, 37 geometries, 10
-  textures**, 0 warnings, on a graphics card (ANGLE NVIDIA RTX 5090). At night: 38 geometries and 19 textures.
-  Budgets in the playbook: 850,000 triangles, 300 draw calls.
-- By part, as the parts report them: case 91,796; bezel with crystal 57,408; dial 4,692 (plate 160, steel 2,056, lume
-  1,036, rehaut 1,440); back 13,760 in 4 draws; bracelet 68,076 in 3 draws; hands under 1,000 in 6 draws. The clasp and the
+- Whole watch, as the renderer counts it at the Front view, on the final commit: **433,234 triangles, 66 draw calls, 37
+  geometries, 10 textures**, 0 warnings, on a graphics card (ANGLE NVIDIA RTX 5090). At night: 38 geometries and 19
+  textures. Budgets in the playbook: 850,000 triangles, 300 draw calls. (Round 3 was 423,794; the 9,440 added in round 4
+  are the bracelet's domed screw heads.)
+- By part, as the parts reported them before round 4: case 91,796; bezel with crystal 57,408; dial 4,692 (plate 160, steel 2,056, lume
+  1,036, rehaut 1,440); back 13,760 in 4 draws; bracelet 68,076 in 3 draws (about 77,500 after round 4, by the
+  difference of the whole-watch figure); hands under 1,000 in 6 draws. The clasp and the
   hands do not report a count of their own; the whole-watch figure is what the renderer drew, which includes the
   crystal's two shells and the lights' passes, so the by-part figures do not add up to it.
-- Lines: `bracelet.js` 367, `clasp.js` 306, `dial.js` 305, `case.js` 294, `hands.js` 154, `dims.js` 135, `band.js` 119,
-  `emblem.js` 94, `bezel.js` 81, `back.js` 79, `index.js` 68, `finish.js` 35: 2,037 lines of JavaScript.
-- The flat still `site/watch3d/stills/green-lacquer-baton-dial-sonnet.webp` and its entry in `data.js`.
+- Lines: `bracelet.js` 369, `clasp.js` 306, `dial.js` 305, `case.js` 294, `hands.js` 154, `dims.js` 135, `band.js` 119,
+  `emblem.js` 94, `bezel.js` 81, `back.js` 79, `index.js` 68, `finish.js` 35: 2,039 lines of JavaScript.
+- The flat still `site/watch3d/stills/oyster-perpetual-41-sonnet.webp` (82,704 bytes) and its entry in `data.js`.
 
 ## Checks run on the finished watch
 
-(To be completed with the final commit: renderer, window size and clock for each.)
+All on the commit before this note (`cee32ee` for the model; the flat still `f7f066d`), in Chromium at a window of
+1440 by 900, pictures at device scale 2 (2880 by 1800), the clock frozen at 2026-11-26 10:08:30 Asia/Tokyo unless stated.
+Graphics: the ANGLE NVIDIA RTX 5090 card, except the flat still and its check, which used the software renderer
+(SwiftShader), as the playbook says.
+
+- **Six views, strict** (`tools/watch3d-shots.sh`, face slug `green-lacquer-baton-dial-sonnet`): exit 0, the tool printed
+  id `oyster-perpetual-41-sonnet`, 433,234 triangles, 66 draw calls, 37 geometries, 10 textures, 0 warnings.
+- **Night** (`--query night=1`): exit 0, same id, 38 geometries and 19 textures, 0 warnings; eleven batons and the hour and
+  minute hands glow blue, nothing at 12 and nothing on the seconds hand.
+- **Close-ups:** dial `0,0,45,0,0,8`, handstack `0,0,32,0,0,8`, marker3 `0,0,32,10,0,8`, rehaut `0,30,35,0,12,8`, cap
+  `30,35,35,0,0,8`, crown `75,25,40,20,0,3`, lugtop `40,35,50,14,-18,3`, lugbottom `40,-35,50,14,-18,0`, sideclose
+  `90,5,60,20,0,3`, glassedge `270,3,35,-10,0,8`, bezel `20,45,45,0,14,8`, endlink `30,35,45,0,-24,0`, backclose
+  `180,30,45,0,0,-2`, and for the bracelet sidebr `90,5,45,0,-26,-30`, sideloop `90,5,80,0,-20,-15`, threeqb
+  `50,30,110,0,-22,-20`, topthree `50,30,50,0,-20,-20` (az, el, distance, then the point looked at). The tool refused none of them.
+  Two of the close-ups did not show what their name says: `sideclose` shows the crown and case, not the bracelet, and
+  `endlink` shows the bezel and rehaut at 6 o'clock, not the end link; the bracelet ones (`sidebr`, `sideloop`,
+  `threeqb`, `topthree`) are the true side and top views, laid beside the maker's side picture in
+  `bracelet-close-ups.jpg`.
+- **Loop check:** `node tools/watch3d-loopcheck.mjs <checkout> oyster-perpetual-41-sonnet` passes (exit 0); with
+  `segments` 3 it fails ("bracelet loop cannot close: seam y is 5.15 to 6.23"), as the playbook wants.
+- **dims check, failing on purpose:** with `glassTop` at 9.9 the strict six views exited 1 with `dims: thickness is 11.95,
+  not 11.7`; restored by hand.
+- **Console checks** (`tools/watch3d-console.mjs`) on `?dial=green-lacquer-baton-dial-sonnet&full=1` and with
+  `&time=10:08:30`: PASS both, no console messages, the watch showing after 0.8 and 1.2 s, graphics card.
+- **Live clock** at machine time 13:54:11 (America/New_York): hour about 57, minute about 324, seconds about 66 degrees.
+- **Flat still:** baked with `TZ=Asia/Tokyo WATCH3D_RENDERER=software node tools/flat-stills.mjs`; only my entry in
+  `site/watch3d/stills/data.js` is new (checked face by face); `flat-check.mjs` passes with and without `&gl=0`, no
+  console messages.
+- **GMT-Master II beside it, unchanged:** `gmt-master-ii, 823217 triangles, 285 draw calls, 109 geometries, 13 textures,
+  0 warnings`, the same as before I started.
+- **Nothing outside the allowed files changed:** `git diff --stat origin/main -- site/watch3d/kit tools site/watch3d.js
+  site/watch3d/flat.js` printed nothing.
+- **Front within 3% of the maker's picture:** bezel to dial 1.28 against the maker's 1.274, measured on the round 1 front
+  view; the bezel and dial radii have not changed since.
+- **Pictures:** `six-views.jpg`, `close-ups.jpg`, `bracelet-close-ups.jpg`, `beside-reference.jpg`, `beside-gmt.jpg` and
+  `night.png` in `/home/gray/Pictures/watch3d/op-green-sonnet/`; earlier rounds are in `r1/`, `r2/`, `r3/`.
 
 ## Not checked
 

@@ -5,8 +5,9 @@
 // A link is one rigid, straight piece of three bars (band.js says where each lies): two outer bars with screw k through
 // them a quarter of the way along, and a centre bar half a link further on. Each bar is a rounded brick: a brushed top
 // that rolls over into its ends, polished eased flanks (the outer rows on their outer edge, the centre row on both), and a
-// dark flat face where it faces its neighbour across the 0.08 hairline. A dark slab inside every link shuts the hairlines and
-// the end gaps, so no daylight shows. Every link is baked into world space and merged by material: three draw calls.
+// dark flat face where it faces its neighbour across the 0.1 hairline. The faces are concentric arcs about the pin, so the
+// gap is a thin curved line and shows nothing behind it (slab() below is switched off). Every link is baked into world space
+// and merged by material: three draw calls.
 // The end link is a solid piece between the lugs: its top lies a hair under the lug tops, its shoulders stop short of the
 // first link and its centre tab runs on and holds screw 0.
 import * as THREE from '../../vendor/three.module.js';
