@@ -25,6 +25,9 @@ const EDGE = { r: 14.8, cap: 0.40, weight: 600, words: [['SWISS', 186.6, 1.93], 
 const SQ = { w: 0.82, h: 0.80, rc: 14.92 };
 const TICK = { w: 0.17, r0: 14.55, r1: 15.33 };
 
+// NOT IN DIMS: the painted green is darker and less blue than COL.dial/dialEdge, because the lit lacquer in the front view
+// adds reflection and brightness; tuned so a bare front-on sample reads about (0,94,50) at the centre, (0,76,40) at the edge.
+const PAINT = { mid: '#0c5c28', edge: '#084720' };
 const SERIF = '"Times New Roman", "Liberation Serif", "Nimbus Roman", Georgia, serif';
 
 /** A serif bold line of capitals centred on (0, y) in y-up mm units, fitted to `width` by squeezing. */
@@ -68,7 +71,7 @@ function sansLine(x, L) {
 function paintDial(x, mode, ink) {
   if (mode === 'c') {
     const g = x.createRadialGradient(0, 0, 3, 0, 0, D.dialR);
-    g.addColorStop(0, COL.dial); g.addColorStop(0.45, COL.dial); g.addColorStop(1, COL.dialEdge);
+    g.addColorStop(0, PAINT.mid); g.addColorStop(0.45, PAINT.mid); g.addColorStop(1, PAINT.edge);
     x.fillStyle = g;
   } else x.fillStyle = 'rgb(0,87,0)';        // lacquer: roughness 0.34
   x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
@@ -176,7 +179,7 @@ function buildCoronet() {
 const SLOPE = Math.hypot(D.rehautR - D.dialR, D.rehautZ - D.dialZ);
 const RADIAL = D.rehautR - D.dialR;
 // NOT IN DIMS: letters about 0.5 tall seen from the front (research), so SLOPE/RADIAL times that along the slope.
-const RH = { capSeen: 0.5, wordW: 4.6, markH: 0.9, markW: 0.12, coronetSeen: 0.62 };
+const RH = { capSeen: 0.4, wordW: 2.9, markH: 0.6, markW: 0.1, coronetSeen: 0.55 };
 
 function paintRehaut(strip, W, H) {
   const x = strip.x;
@@ -253,7 +256,7 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   const map = keep(new THREE.CanvasTexture(colour.c)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = M.maxAniso;
   const rough = keep(new THREE.CanvasTexture(surface.c)); rough.anisotropy = M.maxAniso;
   const lacquer = keep(F.lacquer.clone());
-  lacquer.color.set(0xffffff); lacquer.map = map; lacquer.roughnessMap = rough; lacquer.roughness = 1;
+  lacquer.color.set(0xd2d2d2); lacquer.clearcoat = 0.3; lacquer.envMapIntensity = 0.4; lacquer.specularIntensity = 0.45; lacquer.map = map; lacquer.roughnessMap = rough; lacquer.roughness = 1;
   const plateGeo = keep(new THREE.CircleGeometry(D.dialR + 0.02, 160));
   const uv = plateGeo.attributes.uv, pp = plateGeo.attributes.position;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, 0.5 + pp.getX(i) / (2 * HALF), 0.5 + pp.getY(i) / (2 * HALF));
@@ -278,7 +281,7 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   paintRehaut(strip, SW, SH);
   const engraving = keep(new THREE.CanvasTexture(strip.c)); engraving.colorSpace = THREE.SRGBColorSpace; engraving.anisotropy = M.maxAniso;
   const ringMat = keep(M.rehaut.clone());
-  ringMat.name = 'rehaut'; ringMat.color.set(0xffffff); ringMat.map = engraving; ringMat.metalness = 0.5; ringMat.roughness = 0.42;
+  ringMat.name = 'rehaut'; ringMat.color.set(0xd9dedb); ringMat.map = engraving; ringMat.metalness = 0.5; ringMat.roughness = 0.42;
   const ringGeo = keep(rehautGeometry());
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.name = 'rehaut'; ring.receiveShadow = true;
