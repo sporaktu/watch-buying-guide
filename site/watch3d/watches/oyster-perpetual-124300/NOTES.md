@@ -73,13 +73,16 @@ A Gemini Helium build on branch `sporaktu/op-green-helium`, cut from `813bbe0` (
 - **Case back (`back.js`):** blank solid screw-down Oystersteel case back: diagonal straight-brushed flat centre
   (`14°` slant), mirror-polished bevel cone, **144** faceted V-groove wrench flutes with valley AO, circular-brushed
   satin outer slope tucked `0.2 mm` into case underside.
-- **Bracelet (`bracelet.js`):** 12 solid 3-piece Oyster links (6 per half) + 2 solid end links, all-brushed top and
-  underside (`braceletBrushedAO` clone: roughness `0.42`, `envMapIntensity: 0.80`, `normalScale: 0.95` so the 12 o'clock
-  link keeps visible grain under `env.js`'s overhead bank), smooth rounded stadium link profiles (`ROLL_TOP = 1.15`,
-  `ROLL_UNDER = 1.25`, `nArc = 24`), polished curved pill outer flanks (`M.polishedAO`), small slotted side screws
-  (`HEAD_R = 0.56`, ~35% of `3.2 mm` height) on the last 2 removable links nearest the clasp (`k = 4, 5`, links 5–6)
-  only with smooth polished flanks elsewhere, dark washers, webs, and joint tongue fillers shutting every slit (min bar
-  clearance `0.425 mm`). Merged by material into **3 draw calls** with pure `Matrix4.makeRotationZ(Math.PI)`.
+- **Bracelet (`bracelet.js`):** 12 solid 3-piece Oyster links (6 per half) + 2 solid end links, slim `2.84 mm` thick
+  (`thicknessUp = thicknessDown = 1.42`, `2.84 / 10.2 = 0.278` vs Bucherer macro `~0.279`), continuous convex outer arch
+  (`LONG_CROWN = 0.38`) and gentle concave inner bow (`INNER_ARCH = 0.14`), full semicircular rounded ends
+  (`ROLL_TOP = ROLL_UNDER = 1.36`, tight `endGap = 0.30` for thin curved joint shadows), pillowed all-brushed top and
+  underside (`braceletBrushedAO` clone: roughness `0.42`, `envMapIntensity: 0.80`, `normalScale: 0.95`), multi-segment
+  curved outer shoulders (`EDGE_OUT = 0.36`, 6 arc steps) placed seamlessly in mirror-polished `M.polishedAO` with shared
+  continuous normals into the curved pill flanks (zero brushed halo around the side or screw heads), small slotted side
+  screws (`HEAD_R = 0.48`, `0.96 mm` dia. = ~34% of `2.84 mm` height) on links 5–6 nearest the clasp only, dark
+  washers, webs, and joint tongue fillers shutting every slit (min bar clearance `0.30 mm`, `endLinkTabBelowLugs: 0.15 mm`).
+  Merged by material into **3 draw calls** with pure `Matrix4.makeRotationZ(Math.PI)`.
 - **Clasp (`clasp.js`):** folding Oysterclasp (NO Oysterlock flip-lock safety catch) across the seam at `[0, -44.44]`,
   `17.6 mm` wide: gently arched brushed cover with soft satin longitudinal creases framing a subtly raised centre band,
   polished bowed outer walls, convex curved crescent front lip meeting a flush concave brushed end-cap block across a
@@ -196,9 +199,9 @@ Marked `[E]` in `research/watch3d/oyster-perpetual-124300.md` and `dims.js`:
 - **Files:** 12 JS files (**3,636 lines**: `clasp.js` 747, `bracelet.js` 706, `dial.js` 615, `case.js` 492, `bezel.js`
   290, `hands.js` 205, `back.js` 156, `dims.js` 133, `band.js` 112, `index.js` 85, `coronet.js` 71, `finish.js` 24)
   + `research/watch3d/oyster-perpetual-124300.md` (155 lines) + this file.
-- **By part (triangles):** `bracelet` 150,108 (3 draw calls) · `case` 61,704 · `bezel` 55,320 · `back` 20,736 ·
+- **By part (triangles):** `bracelet` 177,852 (3 draw calls) · `case` 61,704 · `bezel` 55,320 · `back` 20,736 ·
   `clasp` 16,792 (11 draw calls) · `dial` 11,783 · `hands` 2,104.
-- **Total rendered (stage first frame, shadow pass included):** **624,578 triangles**, **88 draw calls**, **49
+- **Total rendered (stage first frame, shadow pass included):** **680,066 triangles**, **88 draw calls**, **49
   geometries**, **10 textures** (night: 50 geometries, 19 textures).
 - **Note on stale report strings:** `clasp.js` report field `coronetOrientation` still reads `"prongs toward 6 o'clock
   crescent seam (y < 0)"` (actual mesh is upright, prongs pointing UP away from the seam, verified in `fix1/claspface.png`),
@@ -211,6 +214,11 @@ Marked `[E]` in `research/watch3d/oyster-perpetual-124300.md` and `dims.js`:
   lower jewel on `crop_crown.png`), dark base shadow skirt, bright cloned `#f0f2f5` relief, and clean rounded Twinlock
   capsule bar `—`. `tools/random-pick-check.mjs` PASS (`300` Randomize, `300` arrival, `25` fresh loads: `0`
   lower-quality; loads by name).
+- **Owner bracelet curve pass (`bracelet-fix`):** slimmed links to `2.84 mm` (`thicknessUp/Down = 1.42`, clasp
+  thickness `4.33 mm`, `pin0 = [23.343, -0.191]`, `seam = [0, -44.5886]`, `maxTurnDeg = 29.5`), added continuous convex
+  outer arch (`LONG_CROWN = 0.38`) + concave inner bow (`INNER_ARCH = 0.14`), full semicircular ends (`ROLL_TOP =
+  ROLL_UNDER = 1.36`, `endGap = 0.30`), and seamless 6-segment mirror-polished rounded outer shoulders (`EDGE_OUT =
+  0.36`, shared continuous normals into `M.polishedAO` flanks). Loopcheck PASS; `barClearanceMin = 0.30 mm`.
 
 ## Checks run on the finished watch
 
