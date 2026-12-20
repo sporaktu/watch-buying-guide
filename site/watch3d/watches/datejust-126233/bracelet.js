@@ -56,13 +56,13 @@ function endLink(sign, out) {
   const zTopIn = lugTop(yIn) - B.topGap, zTopOut = lugTop(yOut) - B.topGap;
   const zBotIn = zTopIn - 3.0, zBotOut = zTopOut - 3.0; // a thin link, not the lug's full height
   const rows = rowsAt(B.widthLug);
-  const flip = new THREE.Matrix4().makeScale(1, sign, 1);
+  // Mirror Y in the profile itself: a negative scale would flip the winding and leave the
+  // 6 o'clock end link inside-out. extrude() re-orients a clockwise profile, so this is safe.
+  const sy = (y) => sign * y;
   for (const row of rows) {
-    const prof = [[yIn, zBotIn], [yOut, zBotOut], [yOut, zTopOut], [yIn, zTopIn]];
+    const prof = [[sy(yIn), zBotIn], [sy(yOut), zBotOut], [sy(yOut), zTopOut], [sy(yIn), zTopIn]];
     const e = extrude(prof, row.x1 - row.x0, { edge: 0.1, x0: () => row.x0, x1: () => row.x1 });
-    const g = merge([e.skin, e.capA, e.capB]);
-    g.applyMatrix4(flip);
-    (row.finish === 'gold' ? out.gold : out.steel).push(g);
+    (row.finish === 'gold' ? out.gold : out.steel).push(merge([e.skin, e.capA, e.capB]));
   }
 }
 
@@ -97,8 +97,10 @@ export function buildBracelet({ M, report }) {
         (row.finish === 'gold' ? goldGeos : steel).push(geo);
       }
       // Dark backing plate just under the bars, so no daylight shows through the joints.
+      // It must stay inside the bar's thickness: at -DOWN + 0.05 its underside poked 0.01 mm below
+      // the bar's underside and covered every link in black from below.
       const back = new THREE.BoxGeometry(w - 0.2, B.pitch - 0.3, 0.12);
-      back.translate(0, B.pitch / 2, -DOWN + 0.05); // hidden inside the bars; only shows through row gaps
+      back.translate(0, B.pitch / 2, -DOWN + 0.15); // hidden inside the bars; only shows through row gaps
       back.applyMatrix4(m);
       dark.push(back);
     }
