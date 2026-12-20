@@ -15,35 +15,36 @@ const PROUD = 0.02;      // lume pad height above hand blade top (mm, estimate)
 const BEAT = 8;          // calibre 3230: 28,800 vph = 8 beats/second
 const MIN_AIR = 0.05;    // minimum allowed air gap before pushing a warning (mm)
 
-// Measured on crop_pw_dial.png (1130x1130, 24.512 px/mm, center (530.06, 560.25)) and verified
-// visually on timeandtide_124300_lume_macro.jpg, mono_124300_silver_4.jpg, and gassan_124300_0005_upright.png.
+// Measured against ref/gassan_124300_0005_upright.png, crop_pw_dial.png, and timeandtide_124300_lume_macro.jpg:
+// Wide parallel-sided white-gold batons with broad Chromalight lume strips, squared tips, and short tails hidden
+// beneath the round hubs (no cross behind the pivot). Seconds hand: slender polished needle with short tail.
 const HOUR = {
-  len: D.hourLen,        // 9.20 mm (folded into dims.js from photo measurement)
-  tail: 2.65,            // flat rectangular counter-tail behind pivot (mm)
-  half: 0.55,            // half-width of parallel-sided blade (1.10 mm total)
-  bevel: 0.055,          // bevel width along edges and blunt tip
-  lume: [2.55, 8.20, 0.30], // inset rectangular lume strip: [from, to, half-width] (matches real OP41 proportions)
+  len: D.hourLen,        // 9.20 mm (reaches inner end of single batons)
+  tail: 0.72,            // short tail hidden inside hub (1.05 mm radius)
+  half: 0.72,            // 1.44 mm wide polished white-gold baton
+  bevel: 0.055,          // crisp bevel along parallel edges and squared tip
+  lume: [1.75, 8.45, 0.44], // broad 0.88 mm white Chromalight strip (0.28 mm polished rim each side)
   hub: 1.05,             // round hub radius (mm)
 };
 
 const MINUTE = {
-  len: D.minuteLen,      // 14.30 mm (from dims.js)
-  tail: 2.65,            // flat rectangular counter-tail behind pivot (mm)
-  half: 0.48,            // half-width of parallel-sided blade (0.96 mm total, sleeker than hour)
-  bevel: 0.05,           // bevel width along edges and blunt tip
-  lume: [2.65, 13.25, 0.25], // inset rectangular lume strip: [from, to, half-width]
+  len: D.minuteLen,      // 14.30 mm (reaches cleanly onto the minute track 14.21-14.97 mm)
+  tail: 0.65,            // short tail hidden inside hub (0.92 mm radius)
+  half: 0.62,            // 1.24 mm wide baton (sleeker than hour)
+  bevel: 0.05,           // crisp bevel along edges and squared tip
+  lume: [1.80, 13.65, 0.36], // broad 0.72 mm white Chromalight strip (0.26 mm polished rim each side)
   hub: 0.92,             // round hub radius (mm)
 };
 
 const SECONDS = {
   len: D.secondsLen,     // 14.75 mm (from dims.js)
-  tail: 4.05,            // straight narrow flat-ended tail behind pivot (mm)
-  tailHalf: 0.25,        // half-width of tail at its flat rear end (0.50 mm)
-  pivotHalf: 0.20,       // half-width where tail meets hub (0.40 mm)
-  baseHalf: 0.16,        // half-width where forward needle leaves hub (0.32 mm)
-  tipHalf: 0.065,        // half-width at flat needle tip (0.13 mm)
+  tail: 2.85,            // short clean counterweight tail behind pivot (mm)
+  tailHalf: 0.22,        // half-width of tail at its flat rear end (0.44 mm)
+  pivotHalf: 0.18,       // half-width where tail meets hub (0.36 mm)
+  baseHalf: 0.15,        // half-width where forward needle leaves hub (0.30 mm)
+  tipHalf: 0.06,         // half-width at flat needle tip (0.12 mm)
   hub: 0.80,             // round hub radius (mm)
-  capR: 0.24,            // polished centre cap radius (mm)
+  capR: 0.26,            // polished centre cap radius (mm)
 };
 
 // Stacked hub heights: each begins inside the top of the hub below so no seam shows from the side,
@@ -85,26 +86,41 @@ function boss(r, z0, z1, { chamfer = 0.035, segs = 64 } = {}) {
 const pad = (l0, l1, lw, z) =>
   bevelPlate([[-lw, l0], [lw, l0], [lw, l1], [-lw, l1]], z - 0.03, z + PROUD, 0.02, { drop: 0.012 });
 
-function batonHand(M, name, spec, z1, hubRange) {
+/** Slight outward tilt on top normals of flat blades so they catch bright studio light in hero as well as front. */
+function softenTopNormals(g, tilt = 0.18) {
+  const p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    if (n.getZ(i) > 0.85) {
+      const sx = p.getX(i) >= 0 ? 1 : -1;
+      const nx = sx * tilt, ny = -0.14, nz = 1;
+      const l = Math.hypot(nx, ny, nz);
+      n.setXYZ(i, nx / l, ny / l, nz / l);
+    }
+  }
+  return g;
+}
+
+function batonHand(mat, lumeMat, name, spec, z1, hubRange) {
   const g = new THREE.Group();
   g.name = name;
   const z0 = z1 - THICK;
   const { len, tail, half, bevel, lume, hub } = spec;
   const outline = mirrored([[half, -tail], [half, len]]);
-  g.add(mesh(bevelPlate(outline, z0, z1, bevel, { drop: 0.04, under: true }), M.rhodium, `${name} blade`));
-  g.add(mesh(boss(hub, hubRange[0], hubRange[1], { chamfer: 0.04 }), M.rhodium, `${name} hub`));
+  const blade = softenTopNormals(bevelPlate(outline, z0, z1, bevel, { drop: 0.04, under: true }), 0.22);
+  g.add(mesh(blade, mat, `${name} blade`));
+  g.add(mesh(softenTopNormals(boss(hub, hubRange[0], hubRange[1], { chamfer: 0.04 }), 0.14), mat, `${name} hub`));
   const [l0, l1, lw] = lume;
-  g.add(mesh(pad(l0, l1, lw, z1), M.lume, `${name} lume`, false));
+  g.add(mesh(pad(l0, l1, lw, z1), lumeMat, `${name} lume`, false));
   return g;
 }
 
-function secondsHand(M) {
+function secondsHand(mat, capMat) {
   const g = new THREE.Group();
   g.name = 'seconds hand';
   const z1 = D.secondsZ, z0 = z1 - THICK;
   const { len, tail, tailHalf, pivotHalf, baseHalf, tipHalf, hub, capR } = SECONDS;
 
-  // Slender tapered needle with a straight narrow flat-ended tail — NO M.lume anywhere.
+  // Slender tapered needle with a short straight flat-ended tail — NO M.lume anywhere.
   const needle = mirrored([
     [tailHalf, -tail],
     [pivotHalf, -0.35],
@@ -112,10 +128,10 @@ function secondsHand(M) {
     [tipHalf, len],
   ]);
   const metal = [
-    bevelPlate(needle, z0, z1, 0.025, { drop: 0.03, under: true }),
-    boss(hub, HUB.seconds[0], HUB.seconds[1], { chamfer: 0.04 }),
+    softenTopNormals(bevelPlate(needle, z0, z1, 0.025, { drop: 0.03, under: true }), 0.28),
+    softenTopNormals(boss(hub, HUB.seconds[0], HUB.seconds[1], { chamfer: 0.04 }), 0.16),
   ];
-  g.add(mesh(merge(metal.map(m => (m.index ? m.toNonIndexed() : m))), M.rhodium, 'seconds hand metal'));
+  g.add(mesh(merge(metal.map(m => (m.index ? m.toNonIndexed() : m))), mat, 'seconds hand metal'));
 
   // Smooth polished centre cap over the pivot reaching D.capZ (clears D.glassUnder by >= 0.2 mm).
   const c0 = HUB.seconds[1] - 0.01, c1 = D.capZ;
@@ -123,7 +139,7 @@ function secondsHand(M) {
     [[capR, c0], [capR, c1 - 0.065]],
     [[capR, c1 - 0.065], [capR - 0.03, c1 - 0.028], [capR - 0.09, c1 - 0.005], [0, c1]],
   ], { segs: 48 });
-  g.add(mesh(cap, M.polished, 'centre cap'));
+  g.add(mesh(cap, capMat, 'centre cap'));
   return g;
 }
 
@@ -146,9 +162,16 @@ export function buildHands({ M, renderer, frozen = false, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
 
-  const hour = batonHand(M, 'hour hand', HOUR, D.hourZ, HUB.hour);
-  const minute = batonHand(M, 'minute hand', MINUTE, D.minuteZ, HUB.minute);
-  const seconds = secondsHand(M);
+  // Clone M.rhodium with slightly softer roughness so white-gold hands gleam bright across front & hero
+  // instead of mirroring env.js's black flag straight behind the camera.
+  const handMetal = M.rhodium.clone();
+  handMetal.name = 'handRhodium';
+  handMetal.color.set(0xf2f4f7);
+  handMetal.roughness = 0.16;
+
+  const hour = batonHand(handMetal, M.lume, 'hour hand', HOUR, D.hourZ, HUB.hour);
+  const minute = batonHand(handMetal, M.lume, 'minute hand', MINUTE, D.minuteZ, HUB.minute);
+  const seconds = secondsHand(handMetal, handMetal);
   const post = mesh(lathe([[[0.48, D.dialZ - 0.05], [0.48, HUB.hour[0] + 0.02]]], { segs: 32 }), M.dark, 'hand post');
   group.add(hour, minute, seconds, post);
 
