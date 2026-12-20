@@ -1,36 +1,40 @@
-// The Oyster bracelet as numbers: its written figures, the three rows, which rows each segment carries, and the solved
-// loop. Pure maths (no three.js, no canvas), so it loads in node and the loop is checked before a link is modelled.
+// The Oyster bracelet as numbers: its written figures, the three rows, where a link's bars lie, and the solved loop.
+// A link is one rigid piece of three bars and the chain turns once per link, at its screw (kit/knuckle.js): link k's
+// two outer bars end in a round about screw k, its centre bar in a round about screw k + 1. (The first build hinged
+// every 5.1 mm, outer pairs and centre links as separate links two pitches long; a real Oyster hinges once a link.) Pure maths (no three.js, no canvas), so it loads in node and the loop is checked before a link is modelled.
 // bracelet.js (links and end links) and clasp.js (the clasp across the seam) both build from solveBand().
 import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
+import { knuckleBars } from '../../kit/knuckle.js';
 import { D, lugSlope, underLugTop } from './dims.js';
 
 /** Written figures, mm. Which are measured on pictures and which estimated: the research file. */
 export const BAND = {
-  pitch: 5.1,          // pin to pin; a visible link is two pitches long (10.2)
-  segments: 9,         // articulated segments per half, pin 0 to pin 9
-  head: 17.0,          // rigid half of the clasp, from pin 9 to the seam: the clasp is 34 long, pin to pin
-  pin0: [22.421, -0.304],  // (y, z) of the end link's pin; solveBand() derives it from the lug top, this is its value
+  pitch: 9.41,         // screw to screw: one link. Five links a half: the 45.9 of the first build's nine half-links, and 1.15 the clasp gave up
+  segments: 5,         // links per half, screw 0 to screw 5
+  head: 15.85,         // rigid half of the clasp, from screw 5 to the seam: the clasp's body ends at 14.1 (clasp.js), a gap short of the last links' rounds
+  maxTurn: 35 * DEG,   // a round end concentric with its screw turns freely; the loop's most is 33.4
+  pin0: [22.451, -0.264],  // (y, z) of the end link's pin; solveBand() derives it from the lug top, this is its value
   heading0: -40 * DEG, // the first segment leaves the end link pointing down by this much
   widthLug: 20,
   widthClasp: 17,
-  taperLength: 45.9,   // the taper runs the whole chain, pin 0 to pin 9
+  taperLength: 47.05,  // the taper runs the whole chain, screw 0 to screw 5
   taperOffset: 0,      // so the width at pin 0 is exactly widthLug
   taperLinear: 1,      // a straight taper
-  thicknessUp: 1.65,   // crown of a link above the pin line
-  thicknessDown: 1.55, // inside face below the pin line
+  thicknessUp: 1.6,    // top of a link above the screw line: the radius of a link's round end
+  thicknessDown: 1.6,  // inside face below the screw line (3.2 thick, as before, now even about the screws)
   centreShare: 0.48,   // the polished centre row's share of the width; the two brushed outer rows take 0.26 each
   rowGap: 0.07,        // clearance between neighbouring rows
-  endGap: 0.14,        // clearance between consecutive links in a row
+  endGap: 0.15,        // between a bar's crisp end and the next link's round (kit/link.js, OYSTER.gap: 0.016 of the pitch)
   topGap: 0.15,        // the end link's top sits this far below the lug tops
   pinBaseY: 23.5,      // where along the lug-top curve the first pin is hung, just inside the lug tips
-  endLinkY: 24.9,      // how far the end link's centre tongue reaches, RHO past pin 0: 49.8 across the two
+  endLinkY: 24.05,     // how far the end link's centre tongue reaches, RHO past screw 0: 48.1 across the two
 };
 
 /** The same figures under the name tools/watch3d-loopcheck.mjs reads. */
 export const BRACELET = BAND;
 
-/** How far a link overhangs each of its two pins: half a pitch, less half the gap to the next link in its row. */
-export const RHO = BAND.pitch / 2 - BAND.endGap / 2;
+/** How far a round end reaches past the screw it turns about: its radius, half the link's thickness. */
+export const RHO = BAND.thicknessUp;
 
 /** Finish of the three rows, left to right. */
 export const ROW_FINISH = ['brushed', 'polished', 'brushed'];
@@ -53,13 +57,17 @@ export function rowsAt(w, o = BAND) {
 }
 
 /**
- * Which rows segment k (pin k to pin k + 1) carries. Even segments carry the two outer rows (indices 0, 2); odd
- * segments carry the centre row (index 1). Every link is two pitches long: it is centred on its segment and overhangs
- * each of its pins by RHO, so in each row the links lie end to end. The end link holds pin 0 with a centre tongue
- * between the first pair of outer links, and the clasp holds pin 9 the same way (segment 8 is an outer pair).
+ * Where the bars of link k lie along the chain, as distances from screw 0: { outer: [s0, s1], centre: [s0, s1] }. The
+ * outer bars start RHO behind screw k (the back of their round) and stop a gap short of the next link's round; the
+ * centre bar starts a gap past the round before it and ends RHO past screw k + 1. The end link holds screw 0 with a
+ * centre tongue between link 0's outer bars. The clasp holds screw 5 with a centre knuckle too (clasp.js), so the
+ * last link is the one exception: its outer bars have a round about screw 5 as well, and its centre bar stops a gap
+ * short of the clasp's knuckle.
  */
-export function rowsOf(k) {
-  return k % 2 === 0 ? [0, 2] : [1];
+export function barsOf(k, o = BAND) {
+  const b = knuckleBars(k, { pitch: o.pitch, r: o.thicknessUp, gap: o.endGap });
+  if (k === o.segments - 1) return { outer: [b.outer[0], (k + 1) * o.pitch + o.thicknessUp], centre: [b.centre[0], (k + 1) * o.pitch - o.thicknessUp - o.endGap] };
+  return b;
 }
 
 /** Bracelet width at a distance s along the chain from pin 0. */
@@ -95,7 +103,6 @@ export function solveBand(o = BAND) {
   });
   const N = o.segments;
   if (Math.abs(p0[0] + RHO - o.endLinkY) > 0.05) failures.push(`the end link reaches ${(p0[0] + RHO).toFixed(2)}, not ${o.endLinkY}`);
-  if (N % 2 !== 1) failures.push('an even number of segments: the clasp would not meet an outer pair of links');
   if (Math.abs(widthAt(L.s[N], o) - o.widthClasp) > 0.01) failures.push('the taper is not spent at the clasp');
   const summary = {
     failures,

@@ -26,7 +26,7 @@ Nothing. The task asked to confirm ref. 126720VTNR and pick the bracelet it is b
 - **Dial & 9 o'clock date (`dial.js`)**: gloss black lacquer dial plate (`D.dialR = 13.48 mm`, `4096x4096` colour + `2048x2048` surface canvas, `willReadFrequently`) with white printed coronet, custom serif `ROLEX`, `OYSTER PERPETUAL DATE`, white `GMT-MASTER II` (serifed `II`), `SUPERLATIVE CHRONOMETER`, `OFFICIALLY CERTIFIED`, 59-tick minute track (wider hour ticks), curved `SWISS [coronet] MADE` at 6; 11 applied 18k white-gold (`M.rhodium`) Chromalight (`M.lume`) markers (12 inverted triangle, 8 round dots, 3 & 6 batons; no marker at 9); real cutout beveled **9 o'clock date aperture (`4.75 × 3.65 mm` at `x = -9.25 mm`)** over a bright dynamic matte white date wheel with bold numerals filling the Cyclops cleanly, updated in `tick(date)`; leaned-normal engraved rehaut (`13.48..14.55 mm`, `[coronet]` at 12, `ROLEXROLEX...` aligned to minute marks, blank at 6).
 - **Hands (`hands.js`)**: 4-hand stack bottom-to-top inside `hands` group locked to `D.dialR = 13.48`: green-lacquered 24-hour GMT hand (`13.00 mm`, `finish.gmtGreen`) with rhodium/lume triangle, Mercedes hour hand (`8.05 mm`, matching `front.png`), sword minute hand (`12.75 mm`), lollipop seconds hand (`13.20 mm`) with tail counterweight and recessed pinhole central cap (`M.polished` / `M.dark`), plus static cannon post.
 - **Case back (`back.js`)**: solid Oystersteel screw-down fluted case back, plain exterior (no text): straight-brushed flat centre, mirror-polished conical bevel, **132 faceted V-cut flutes** (`M.polishedAO`), polished inner cove, circularly brushed wide outer flange, and chamfered rim tucked `0.25 mm` into the mid-case.
-- **Oyster bracelet (`bracelet.js`, `band.js`)**: sleek continuous three-piece solid Oyster links (`6` per half, `9.0 mm` pitch, `3.00 mm` thick, `0.28 mm` end gap, max joint turn `28.9°`) tapering smoothly from `20.0 mm` at lugs to `15.6 mm` at clasp, **mirror-polished centre row tops & rounded ends (`M.polishedAO`) with satin-brushed wrist-facing undersides (`M.brushedAO`)**, **satin-brushed outer rows (`M.brushedAO`)**, curved-normal polished outer flanks, slotted screw heads / plain stubs, solid end links hugging `lugTop`/`underLugTop` (polished centre-tab top, brushed centre-tab underside & outer shoulders), and dark joint tongues/webs/washers preventing any daylight through seams.
+- **Oyster bracelet (`bracelet.js`, `band.js`)**: sleek continuous three-piece solid Oyster links (`6` per half, `9.0 mm` pitch, `3.00 mm` thick, `0.18 mm` end gap, max joint turn `28.9°`) tapering smoothly from `20.0 mm` at lugs to `15.6 mm` at clasp, **mirror-polished centre row tops & rounded ends (`M.polishedAO`) with satin-brushed wrist-facing undersides (`M.brushedAO`)**, **satin-brushed outer rows (`M.brushedAO`)**, curved-normal polished outer flanks, slotted screw heads / plain stubs, solid end links hugging `lugTop`/`underLugTop` (polished centre-tab top, brushed centre-tab underside & outer shoulders), and dark joint tongues/webs/washers preventing any daylight through seams.
 - **Oysterlock clasp (`clasp.js`)**: one rigid body across `solveBand()`'s seam (`36.4 mm` pin-to-pin): cover (`25.4 × 17.2 mm`) with tall bowed polished walls, brushed outer strips, **mirror-polished raised centre band** and dished thumb scoop; safety catch at 6 o'clock (`y < 0`) with brushed sides, polished centre plate, and high-relief AO-shaded polished coronet + lifting lip; outer-row knuckles at both ends; wrist-side satin folding blades, three multi-knuckle polished hinges, Easylink 5 mm tie plate, side arms, and ball pins.
 
 ## Wording on the watch
@@ -132,3 +132,38 @@ All browser runs on `ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE
 - Live frame rate (FPS) measurement on GPU.
 - Firefox, Safari, and real phone/mobile touch testing.
 - Strap switching (not applicable; watch ships on a single Oyster bracelet).
+
+## Bracelet link shape (2026-12-20)
+
+The owner's note on every Oyster on the site: "The links have more of a curve on the outside to prevent that
+squared off look ... The real one is more elegant and sleek." A separate review (measured on photographs of real
+bracelets) found the cause: every bar ran a quarter of a pitch past its screws, so its end swung out of the band as
+the joint turned and the rows shingled, and the tops were not tangent to the ends. The bracelet is now laid out as
+the real one is (`kit/knuckle.js`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios and their
+sources): one screw a link; the two outer bars end in a round about the link's own screw and stop crisp a gap short
+of the next link's round; the centre bar is the mirror image, with its round about the next link's screw. A round
+turns inside itself, so nothing leaves the band at any angle, and each link's top and underside are curves tangent
+to both rounds: the outside of the bracelet is one smooth band crossed by seams, the rows' seams staggered by a
+thickness and a gap (about 0.3 of the pitch, where they were half a pitch apart). The screw sits in the middle of
+the round end. The brushing's grain runs on from link to link. `checkBand` runs in every build and fails it when
+the tops wander more than 0.10 of the thickness about a smooth band, step more than 0.05 at a seam, or differ by
+more than 0.04 between rows. Where an earlier section of this file describes the links' shape, their layout or
+gives the counts, this section replaces it.
+
+- **Trick, stated:** each link's top is made for the two turns its own joints have in this loop (`FOLLOW = 1`), so
+  the band is exactly smooth. A real bracelet's links are all alike, made for one turn of about 20 degrees;
+  `FOLLOW = 0` builds that, and on this loop it fails the band check (tops wander 0.116 of the thickness, step
+  0.076), because the loop's turns run from a few degrees to its largest.
+- Changed figures: `band.js` `endGap` 0.28 to 0.16, and `barsOf` (the layout above). Pitch 9.0, 3.0 thick, 20 to
+  15.6 mm are unchanged. The thickness is 0.33 of the pitch, heavier than the 0.28 measured on the Oyster
+  Perpetual's bracelet; it stays, because the clasp and the end link are fitted to it and no measured figure for
+  this reference was found.
+- Brushed outer links, polished centre links (satin on the wrist side, through the kit's `satinUnder`), polished
+  sides. The polished centre row is all but flat across now (0.025), where it was a 0.09 pillow.
+- Measures: 538,832 triangles in 187 draw calls (before: 578,640 in 187); bracelet 81,756 triangles;
+  `bracelet.js` 689 lines (was 795).
+- Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
+  (`links-side=90,0,58,0,32.5,-10`, `links-top=0,62,58,0,32.5,-10`): exit 0, 0 warnings. Loop check: passes (14
+  pins, 12 links, 144.4 mm, largest joint turn 28.9 degrees). Band check: tops wander 0.025 of the thickness, step
+  0.017, rows differ 0.014. Least room between bars 0.161.
+- Before and after: `~/Pictures/watch3d/oyster-bracelet/gmt-master-ii-126720vtnr-before-after.jpg`.

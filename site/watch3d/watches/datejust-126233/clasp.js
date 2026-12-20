@@ -57,9 +57,12 @@ export function buildClasp({ M, report }) {
   // Knuckles in the outer rows at each end, holding the two screws.
   const rows = rowsAt(BAND.widthClasp);
   for (const yEnd of [-HEAD, HEAD]) {
-    for (const row of [rows[0], rows[4]]) {
-      const y0 = yEnd < 0 ? yEnd - 1.2 : yEnd - 1.2;
-      group.add(plate([[y0, -1.5], [y0 + 2.4, -1.5], [y0 + 2.4, 1.6], [y0, 1.6]], row.x0, row.x1, M.brushed, 'clasp knuckle'));
+    // Rows 1, 3 and 5: the bracelet's last pieces are in rows 2 and 4 (band.js, rowsOf). Each knuckle runs from just
+    // past its screw back to the cover's end, the centre one in gold as the centre rows are.
+    const sg = Math.sign(yEnd), tip = Math.abs(yEnd) + 1.2, root = 13.8;
+    for (const row of [rows[0], rows[2], rows[4]]) {
+      const prof = [[sg * root, -1.0], [sg * (tip - 0.5), -1.0], [sg * tip, -0.5], [sg * tip, 0.9], [sg * (tip - 0.7), 1.55], [sg * root, 1.55]];
+      group.add(plate(sg > 0 ? prof : prof.reverse(), row.x0, row.x1, row.outer ? M.brushed : gold.polished, 'clasp knuckle'));
     }
     const pin = mesh(new THREE.CylinderGeometry(0.5, 0.5, WIDTH, 20), M.polished, 'clasp pin');
     pin.rotation.z = Math.PI / 2;
