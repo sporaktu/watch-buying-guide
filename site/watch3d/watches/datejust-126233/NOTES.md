@@ -40,7 +40,8 @@ None. The diamond dial's markers and gold hands do not glow, so no material is t
 
 ## Tricks, stated
 - Crystal: two additive shells, no transmission (kit pattern).
-- Diamonds are faceted bevelPlates with a clear stone material, not real gem geometry.
+- Diamonds are faceted geometry (8-gon table, crown and pavilion facets, flat-shaded) held by gold prongs
+  on a raised gold base plate, not real gem geometry.
 - The date window is a canvas card repainted by tick() when the day changes (a ring of 31 numbers cannot fit
   the 3.4 x 2.6 mm window legibly); the Cyclops dome is a superellipse crystal shell with a rim glint, not a
   magnifying lens.
@@ -54,16 +55,36 @@ See the research file's table. Height split, bezel flute count, marker radius, d
 pitch/segments/clasp length and gold colour are all estimates.
 
 ## Known faults
-- The bracelet underside reads dark in the below-front bracelet view: the underside faces are in shadow and the
-  dark backing plates show between the bars. The tops read two-tone steel and gold.
-- The end link is a straight block across the lug's S-curve; it meets the lug without a gap but does not follow
-  its curve.
-- The crystal reads flush or slightly recessed in side views; the report's crystalProud is 0.9 mm (glassTop 9.4
-  against bezelTop 8.5), but the additive crystal shell is pale against the gold bezel.
 - The lug close-up shows dark shading under the lug that reads as a separate fin; the case geometry is one
   continuous rail, checked in code.
 - Dimensions are from search results only (the maker's page returned 403); no reference photographs were
   downloaded, so proportions were not measured against the real watch.
+- The diamond markers are faceted geometry with gold prongs, but at screenshot scale the vision check reads
+  them as flat white octagons with gold blocks beside them (three attempts, see Round 1 below).
+- The Cyclops reads as a raised dome only in side profile; face-on the small vision model reads it as flat
+  (the geometry is 1.1 mm proud, verified in the side view).
+
+## Round 1 (review of PR #66, 2026-12-19 21:15)
+All six review points addressed, one commit each, worked alone:
+1. Bracelet black half: the backing plate poked 0.01 mm below the bar underside; moved up, then removed
+   entirely once the domed centre rows lifted their undersides above it. End link Y-mirrored instead of
+   negative-scaled. Tops and underside now read five rows, steel-gold-gold-gold-steel.
+2. Jubilee: pitch 7.4 -> 4.5 mm, 18 segments (36 links), five rows, outer rows on the pins, centre gold
+   rows domed and offset half a link, gold polished. Loopcheck: 38 pins, 36 links, 194 mm, max turn 15.5 deg.
+3. End link: top edge now samples the lug top at seven stations; five rows at the lug width.
+4. Cyclops: dome raised to 1.1 mm (apex 1.0 mm above the flat crystal), footprint 4.0 x 3.1 mm, fresnel
+   body mesh under the reflective shell, wider rim band; date digits 1.9 -> 2.3. Raised confirmed in the
+   side profile (cam=90,0,32,11,0,8).
+5. Diamond markers: true faceted stone (8-gon table, crown and pavilion facets, flat-shaded) held by four
+   gold prongs on a raised gold base plate. Three attempts at making the facets and prongs read in
+   screenshots failed; committed as-is, reported partly. The supplied brochure PDF was a 435-byte Access
+   Denied page, so no reference was available.
+6. Smaller: flutes deepened 0.12 -> 0.16 mm (60 evenly spaced grooves); sunray contrast widened
+   (#f2d69e / #cfa55c); crystal edge body strengthened (floor 0.3, gain 0.45); clasp coronet added to the
+   cover face as well as the catch (the standard clasp view looks from below, so the outward face is on
+   the far side).
+Final2 six views: 657,988 triangles, 222 draw calls, 84 geometries, 10 textures, 0 warnings. CI data
+check passing. PR #66 open, not merged.
 
 ## Not done
 Reference photographs were not downloaded; proportions were not measured against the maker's front picture.
