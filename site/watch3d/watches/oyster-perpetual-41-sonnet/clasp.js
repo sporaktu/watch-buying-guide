@@ -35,8 +35,10 @@ export const CLASP = {
   tongue: { y0: -15.0, y1: -6.6, o0: 0.55, o1: 1.4, half: 7.2 },   // the cover's stepped-down end under the cap [E]
   coronet: 6.0,         // height of the raised coronet: about 6 mm on the real catch (brief); width 5.8 with it
   coronetRelief: 0.45,
-  // Outer knuckles, in the two outer rows, holding the screws at y = +-19 (they stand in for the last link's outer bars).
-  knuckle: { top: BAND.thicknessUp, bottom: -1.72, hingeY0: 12.2, catchY0: -15.1, nose: BAND.head + BAND.pitch / 4 },
+  // Outer knuckles, in the two outer rows, holding the screws at y = +-19. Each ends in a round of the bracelet's own radius
+  // about its screw, as every link's outer bars do (band.js), so the last link's centre bar turns inside it and its
+  // outer bars stop a hairline short of it.
+  knuckle: { top: BAND.thicknessUp, bottom: -BAND.thicknessDown, round: BAND.thicknessUp, hingeY0: 12.2, catchY0: -15.1 },
   screwR: 0.5,
   // The wrist side. ALL [E].
   blade1: { y0: -12.6, y1: 13.4, o0: -0.75, o1: -0.05, half: 4.2 },     // middle blade, hinged to the cover
@@ -240,10 +242,13 @@ export async function buildClasp({ M, F, renderer, frozen, report }) {
   // 4. The knuckles of the outer rows, at both ends, and the screws through them.
   {
     const K = C.knuckle;
-    for (const [yIn, yOut] of [[K.hingeY0, K.nose], [K.catchY0, -K.nose]]) {
-      const d = Math.sign(yOut);        // towards the bracelet
+    for (const [yIn, yScrew] of [[K.hingeY0, BAND.head], [K.catchY0, -BAND.head]]) {
+      const d = Math.sign(yScrew);      // towards the bracelet
       for (const r of [rows[0], rows[2]]) {
-        const prof = [[yIn, K.bottom], [yOut - d * 0.9, K.bottom], [yOut, K.bottom + 0.9], [yOut, K.top - 0.4], [yOut - d * 0.4, K.top], [yIn, K.top]];
+        // flat underside to the screw, a half round about it, flat top back: one smooth curve, as the links' own
+        const prof = [[yIn, K.bottom]];
+        for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + Math.PI * i / 16; prof.push([yScrew + d * K.round * Math.cos(a), K.round * Math.sin(a)]); }
+        prof.push([yIn, K.top]);
         const e = extrude(prof, r.x1 - r.x0, { edge: 0.12, center: (r.x0 + r.x1) / 2 });
         brushed.push(e.skin); polished.push(e.capA, e.capB);
       }
