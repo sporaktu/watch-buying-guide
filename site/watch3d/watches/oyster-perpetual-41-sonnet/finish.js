@@ -3,9 +3,9 @@
 // applied markers' inlays, and the colour the lume glows at night. Numbers are sRGB read off the maker's pictures
 // (research/watch3d/oyster-perpetual-41-sonnet.md, "Measured on the pictures").
 //
-// Lume. Rolex's Chromalight: the hour markers' inlays and the hour, minute and seconds hands' inlays all glow blue for
-// hours. They are all M.lume and nothing else on this watch is. The tag below is what the night view reads; no part
-// sets it, so there is one place to change it.
+// Lume. Rolex's Chromalight: the hour markers' inlays and the hour and minute hands' inlays glow blue for hours. The
+// seconds hand carries no lume, as on the real watch. The glowing parts are all M.lume and nothing else on this watch
+// is. The tag below is what the night view reads; no part sets it, so there is one place to change it.
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
