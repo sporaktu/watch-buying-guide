@@ -392,33 +392,33 @@ function crown(M) {
   let acx = 0, acy = 0;
   for (const p of apRaw) { acx += p[0]; acy += p[1]; }
   acx /= apRaw.length; acy /= apRaw.length;
-  const aperture = apRaw.map(([px, py]) => [acx + (px - acx) * 0.80, acy + (py - acy) * 0.78]);
+  const aperture = apRaw.map(([px, py]) => [acx + (px - acx) * 0.86, acy + (py - acy) * 0.84]);
 
   const reliefParts = [], darkParts = [];
   for (let i = 0; i < 5; i++) {
-    const prong = insetPoly(ensureCCW(shift(raw[2 * i])), -0.042);
-    reliefParts.push(extrudedPolyWithHole(toLocal(prong), null, zFace + 0.015, L, 0.018, 0.036, 2));
-    darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(prong, -0.014)), null, zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
+    const prong = insetPoly(ensureCCW(shift(raw[2 * i])), -0.014);
+    reliefParts.push(extrudedPolyWithHole(toLocal(prong), null, zFace + 0.015, L, 0.014, 0.032, 2));
+    darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(prong, -0.010)), null, zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
     const ball = raw[2 * i + 1];
     let bx = 0, by = 0;
     for (const p of ball) { bx += p[0]; by += p[1]; }
     bx /= ball.length; by /= ball.length;
-    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) * Math.sqrt(sk) + 0.030;
+    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) * Math.sqrt(sk) + 0.038;
     const sg = new THREE.SphereGeometry(br, 12, 8);
     sg.scale(1, 1, 0.70);
     sg.translate(-(by + CROWN_CORONET_Y), bx * sk, zFace + CROWN_RELIEF * 0.56);
     reliefParts.push(sg.index ? sg.toNonIndexed() : sg);
   }
-  const band = insetPoly(ensureCCW(shift(raw[10])), -0.045);
-  reliefParts.push(extrudedPolyWithHole(toLocal(band), toLocal(aperture), zFace + 0.015, L, 0.020, 0.038, 2));
-  darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(band, -0.014)), toLocal(aperture), zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
-  const eye = apRaw.map(([px, py]) => [acx + (px - acx) * 0.76, acy + (py - acy) * 0.74]);
+  const band = insetPoly(ensureCCW(shift(raw[10])), -0.032);
+  reliefParts.push(extrudedPolyWithHole(toLocal(band), toLocal(aperture), zFace + 0.015, L, 0.016, 0.034, 2));
+  darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(band, -0.010)), toLocal(aperture), zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
+  const eye = apRaw.map(([px, py]) => [acx + (px - acx) * 0.82, acy + (py - acy) * 0.80]);
   darkParts.push(extrudedPolyWithHole(toLocal(eye), null, zFace - 0.005, zFace + 0.028, 0, 0.005, 1));
 
   // Single Twinlock horizontal capsule bar '—' (clean rounded pill, subtle bevel, no boxy bracket flare).
   const barPoly = ensureCCW(pillPoly(0, CROWN_BAR_Y, CROWN_BAR_W, CROWN_BAR_H, 10));
-  reliefParts.push(extrudedPolyWithHole(toLocal(barPoly), null, zFace + 0.015, L - 0.01, 0.012, 0.032, 2));
-  darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(barPoly, -0.014)), null, zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
+  reliefParts.push(extrudedPolyWithHole(toLocal(barPoly), null, zFace + 0.015, L - 0.01, 0.012, 0.030, 2));
+  darkParts.push(extrudedPolyWithHole(toLocal(insetPoly(barPoly, -0.010)), null, zFace - 0.005, zFace + 0.032, 0, 0.006, 1));
 
   // Clone M.polished slightly brighter for the embossed relief so filled prongs pop clearly off the satin crown end.
   const coronetMat = M.polished.clone();
