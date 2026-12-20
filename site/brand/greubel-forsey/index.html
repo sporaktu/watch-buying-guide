@@ -1,12 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="../../">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Greubel Forsey — Watch Brand Map</title>
 <meta name="description" content="Extreme hand-finishing, inclined tourbillons (Switzerland · $200,000+ · Known 1/5 · Value 2/5 · Cred 5/5 · Cool 5/5).">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="version" content="dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<!-- og:start -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Watch Brand Map">
 <meta property="og:title" content="Greubel Forsey">
@@ -23,24 +25,218 @@
 <meta name="twitter:image" content="https://sporaktu.github.io/watch-buying-guide/og/brand/greubel-forsey.webp">
 <meta name="twitter:image:alt" content="Greubel Forsey — ratings and position on the Watch Brand Map">
 <meta name="theme-color" content="#24408e">
+<!-- og:end -->
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<style>
-  html,body{margin:0;height:100%;background:#e7e7e2;color:#18181a;font:400 17px/1.45 "Jost","Futura","Avenir Next",system-ui,sans-serif}
-  main{max-width:720px;margin:0 auto;padding:40px 20px;display:grid;gap:16px}
-  h1{margin:0;font-size:clamp(26px,4vw,38px);font-weight:400;line-height:1.15}
-  p{margin:0;color:#5d5d59}
-  img{width:100%;height:auto;display:block;border:1px solid #18181a;background:#fbfbf8}
-  a{display:inline-block;justify-self:start;padding:12px 18px;border:1px solid #18181a;background:#18181a;color:#fbfbf8;text-decoration:none;font-weight:500}
-  a:hover{background:#24408e;border-color:#24408e}
-</style>
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../../style.css">
+<link rel="modulepreload" href="../../js/main.js">
+<link rel="modulepreload" href="../../js/sections.js">
+<link rel="modulepreload" href="../../js/nav.js">
+<link rel="modulepreload" href="../../js/find.js">
+<link rel="modulepreload" href="../../js/util.js">
+<link rel="modulepreload" href="../../js/data/labs.js">
 </head>
-<body data-to="../../#index?brand=greubel-forsey">
-<main>
-  <h1>Greubel Forsey</h1>
-  <p>Switzerland · $200,000+ · Extreme hand-finishing, inclined tourbillons</p>
-  <img src="../../og/brand/greubel-forsey.webp" width="1200" height="630" alt="Greubel Forsey — ratings and position on the Watch Brand Map">
-  <a href="../../#index?brand=greubel-forsey">View Greubel Forsey on the Watch Brand Map</a>
-</main>
-<script src="../../share.js"></script>
+<body>
+<div class="wrap">
+<dialog class="news" id="news" aria-label="What's new"></dialog>
+<dialog class="shot" id="shot"></dialog>
+<dialog class="lens" id="lens" aria-label="Inspect photo"></dialog>
+<header class="mast">
+  <div>
+    <h1>Watch brand map</h1>
+    <p class="lead">How to buy a good mechanical watch without getting burned, <span class="npicks">68</span> well-made picks with their movements and where to buy each one, and more than 400 brands rated for value, respect and character and plotted on a map of cost against desirability, so the good ones stand out.</p>
+    <p class="asof">Prices checked 14–15 November 2026. Index prices are approximate.</p>
+  </div>
+  <div class="dial-wrap">
+    <button type="button" class="news-btn" id="newsBtn" aria-expanded="false" aria-haspopup="dialog" aria-controls="news" aria-label="What's new" title="What's new">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15z"/><path d="M10 21h4"/><path d="M12 3v2"/></svg>
+      <span class="news-dot" id="newsDot" hidden></span>
+    </button>
+    <div class="dial-stage" id="dialStage">
+      <canvas class="band" id="band" aria-hidden="true" hidden></canvas>
+      <button type="button" class="dial" id="dial" aria-label="Show the next dial design"></button>
+      <p class="dial-wait" id="dialWait"></p>
+    </div>
+    <div class="dial-ctl">
+      <select id="dialPick" aria-label="Choose a dial for this visit"></select>
+      <button type="button" id="dialPin" aria-pressed="false">Pin</button>
+      <button type="button" id="dialRandom" title="Show a random dial and remove the pin">Randomize</button>
+      <select id="dialWatch" aria-label="Choose a 3D watch" hidden></select>
+    </div>
+    <div class="dial-ctl dial-wear">
+      <select id="dialBand" aria-label="Bracelet or strap">
+        <option value="none">Watch head only</option>
+        <option value="steel">Metal bracelet</option>
+        <option value="brown">Brown leather strap</option>
+        <option value="black">Black leather strap</option>
+        <option value="rubber">Rubber strap</option>
+      </select>
+      <select id="dialView" aria-label="View of the watch" hidden>
+        <option value="" hidden>Turned by hand</option>
+        <option value="hero" selected>Three-quarter</option>
+        <option value="front">Front</option>
+        <option value="side">Side</option>
+        <option value="back">Case back</option>
+        <option value="clasp">Clasp</option>
+        <option value="bracelet">Bracelet</option>
+      </select>
+      <select id="dialStrap" aria-label="Strap of the watch" hidden></select>
+      <button type="button" id="dialWrist" aria-pressed="false" title="Show the watch on a wrist">On a wrist</button>
+      <button type="button" id="dialFull" title="Show a whole watch in 3D, to turn" hidden>3D watch</button>
+      <button type="button" class="dial-alt" id="dialFlat" title="Show the flat watch faces instead" hidden>Flat dials</button>
+      <button type="button" class="dial-alt copy-link" id="dialCopy" title="Copy shareable link to this watch" hidden>Copy link</button>
+    </div>
+    <p class="dial-name" id="dialName"></p>
+    <p class="vh" id="dialSay" role="status"></p>
+  </div>
+</header>
+<nav class="jump" aria-label="Sections"><a href="#guide">How to buy</a><a href="#picks"><span class="npicks">68</span> picks</a><a href="#lab" hidden>Try them out</a><a href="#index">Every brand</a><a href="#map" hidden>Brand map</a></nav>
+
+<section id="guide" class="guide">
+  <div class="sec-head"><h2>How to buy a watch</h2><p>The essentials in three boxes. The rest of the page is detail.</p></div>
+  <div class="guide-grid">
+    <div class="gbox">
+      <h3>What makes a good one</h3>
+      <ul>
+        <li><b>Keeps running off the wrist:</b> a self-winding watch stops when it sits in a drawer. Three days or more means it's still running on Monday after a weekend off.</li>
+        <li><b>Keeps good time:</b> "chronometer" or "COSC" on the listing means it passed an official accuracy test.</li>
+        <li><b>A warranty from the maker:</b> two to five years is normal. It covers repairs if anything goes wrong inside.</li>
+        <li><b>A clasp you can adjust by hand:</b> wrists swell in the heat and shrink in the cold. Some clasps let the bracelet out or in by a few millimetres with no tools, even while you're wearing it. Tudor's T-fit is the best known, with 8mm in five steps. The <b>Adjusts by hand</b> filter shows the picks that have one, and each card says how far it moves. A bracelet that only unclips without tools is a different thing: handy for swapping straps, no help with fit.</li>
+        <li><b>A folding clasp on a strap:</b> an ordinary pin buckle bends the strap sharply at the same hole every day, and that is where straps crack. A folding clasp, like a bracelet's, is set to length once and then just opens and closes, so the strap lasts longer. The <b>Folding-clasp strap</b> filter shows the picks sold with one or with one as an extra.</li>
+        <li><b>A case that stays unmarked, if you're hard on watches:</b> ordinary steel picks up scratches from desks, zips and door frames. A few makers harden the case to several times the hardness of ordinary steel. The <b>Extra tough</b> filter on the picks shows those.</li>
+        <li><b>A size that fits:</b> wrists under about 7 inches (18cm) suit 36 to 40mm, and 38 to 39mm is the safe choice. From about 7 inches up, or with a broad build, 41 to 44mm usually looks in proportion. The <b>41mm and up</b> filter on the picks shows those.</li>
+        <li><b>Check lug to lug too:</b> that's the length from tip to tip, and it decides how big a watch wears more than the width does. It should be no longer than your wrist is wide across the top: about 47 to 50mm on a 6.5-inch wrist, and up to about 52mm on a 7.5-inch one. Thickness counts as well: a 41mm chronograph 14mm thick wears much bigger than a 41mm dress watch 9mm thick.</li>
+      </ul>
+    </div>
+    <div class="gbox">
+      <h3>Where to buy, safest first</h3>
+      <ol class="steps">
+        <li><b>The brand's own website, or a shop the brand lists as an "authorized dealer".</b> Full price, but it comes with the maker's warranty.</li>
+        <li><b>Discount sites (the "grey market").</b> Brand-new and often 10 to 30% cheaper, but the warranty usually comes from the shop, not the maker. Above about $500, the real warranty is usually worth the extra.</li>
+        <li><b>Second hand.</b> The cheapest way in. Only buy from a dealer with good reviews, and only with the original box and papers.</li>
+      </ol>
+      <h3>Buying as a gift</h3>
+      <ul>
+        <li>Check the return policy before you pay, and keep the receipt.</li>
+        <li>Ask the shop to date the warranty card. A bracelet can be shortened to fit later, usually for free.</li>
+      </ul>
+    </div>
+    <div class="gbox">
+      <h3>Words you'll see</h3>
+      <dl class="gloss">
+        <div><dt>Automatic</dt><dd>Winds itself as you wear it. No battery.</dd></div>
+        <div><dt>Chronograph</dt><dd>A watch with a stopwatch built in, worked by the buttons on the side. Not the same as a chronometer.</dd></div>
+        <div><dt>Complication</dt><dd>Anything a watch does beyond telling the time: a date, a stopwatch, a second time zone.</dd></div>
+        <div><dt>Power reserve</dt><dd>How long it keeps running once it's off the wrist, in hours. 72 hours is three days.</dd></div>
+        <div><dt>Chronometer or COSC</dt><dd>Tested by an official Swiss lab to stay within a few seconds a day.</dd></div>
+        <div><dt>In-house movement</dt><dd>The brand built the engine itself instead of buying a common one.</dd></div>
+        <div><dt>Authorized dealer</dt><dd>A shop the brand officially supplies. Safe, full warranty.</dd></div>
+        <div><dt>Box and papers</dt><dd>The original box and warranty card. Important when buying used.</dd></div>
+        <div><dt>Tool-free sizing</dt><dd>A bracelet clasp that lengthens or shortens a little by hand, with no trip to a shop.</dd></div>
+        <div><dt>Folding clasp</dt><dd>A hinged metal clasp that opens out so the watch slips over your hand and snaps shut, in place of a pin buckle. Also called a deployant; a butterfly clasp is one that opens on both sides.</dd></div>
+        <div><dt>Strap width (lug width)</dt><dd>The gap between the lugs, the horns that hold the strap. It is the width of strap the watch takes; 20 and 22mm are the easiest to find.</dd></div>
+        <div><dt>Quick-release strap</dt><dd>A strap with a small lever so it comes off and goes on in seconds, no tools.</dd></div>
+        <div><dt>Hardened case (HV)</dt><dd>Steel or titanium treated to resist scratches. Hardness is given in Vickers (HV): ordinary watch steel is about 200, a hardened case 700 to 1,200.</dd></div>
+        <div><dt>mm</dt><dd>How wide the case is. 38 to 40mm is a normal size, and 41 to 44mm suits larger wrists.</dd></div>
+        <div><dt>Lug to lug</dt><dd>The length of the case from the tip of the top lugs to the bottom ones. If it overhangs your wrist, the watch is too big.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="picks">
+  <div class="sec-head">
+    <h2><span class="npicks">68</span> standout picks</h2>
+    <p>Best all-rounders first: long running time, accuracy and easy sizing count most. Each card names the movement inside, and "How to use it" explains what its stopwatch, bezel or date does and when you'd use it. The bar shows how long it runs off the wrist, and the red mark is three days.</p>
+  </div>
+  <div class="pfilter" id="pfilter" role="group" aria-label="Filter picks"></div>
+  <p class="pnote" id="pickNote" hidden></p>
+  <div class="picks" id="pickGrid"></div>
+  <div class="sub-head" id="stepHead"><h3>Worth stretching for</h3><p>Over about $4,000 new, but each is a watch for decades. Most cost far less second hand.</p></div>
+  <div class="picks" id="stepGrid"></div>
+  <p class="empty" id="pickEmpty" hidden>No picks match that filter.</p>
+  <nav class="pager" id="pickPager" aria-label="Pages of picks" hidden></nav>
+</section>
+
+<section id="lab" class="lab" hidden>
+  <div class="sec-head">
+    <h2>Try them out</h2>
+    <p>Working models of the trickier functions. Turn the rings and press the buttons: nothing here can break. Each one matches a "How to use it" entry on the cards above.</p>
+  </div>
+  <div class="tabs" id="labTabs" role="group" aria-label="Choose a working model"></div>
+  <div class="lab-plate">
+    <div class="lab-stage" id="labStage"></div>
+    <div class="lab-side" id="labSide"></div>
+  </div>
+</section>
+
+<section id="index">
+  <div class="sec-head">
+    <h2>Every brand</h2>
+    <p>First a map, then a list with the detail. Both open on the recommended brands; choose <b>All brands</b> to see all of them. In the list, tap a brand for its official website, or a standout watch for its page on that site. Prices are typical new ranges from general knowledge: use them to place a brand, not to budget.</p>
+  </div>
+  <div class="key">
+    <p><b>Recommended</b> is every brand marked Worth a look, plus the brand of each of the <span class="npicks">68</span> picks. Each of them has a line on its row, and under the map when you choose its dot, saying why. <b class="tag w">Worth a look</b> marks brands that give you a lot for the money and are respected by people who know watches. Fame doesn't count towards it, and famous brands that mostly sell a logo are shown faded in the list and as hollow dots on the map.</p>
+    <p><b>Microbrands</b> keeps the notable small brands, most of them selling direct in small batches, whose Cred and Cool add up to 7 or more. Many are design-led, and several make hand-wound watches with the movement on show.</p>
+    <p><b>Desirable</b> leaves value out: it keeps the brands whose Cred and Cool add up to 8 or more out of ten, whatever they cost, so it includes expensive watches that Recommended passes over.</p>
+    <p>Each brand has four ratings out of five: <b>Known</b> is how famous it is, <b>Value</b> is what you get for the money, <b>Cred</b> is respect among enthusiasts, and <b>Cool</b> is how distinctive it is. <b class="tag u">Unusual</b> marks brands doing something few others do. The ratings are opinion, and model-line counts are approximate.</p>
+    <p><b>Movements and Value.</b> A brand loses or gains at most one Value point for its movements, judged on its core collections at their usual price, not on one odd model; where a line offers a better movement, the better one counts. The bar rises with price: under $800 a Seiko, Miyota, Seagull or good quartz movement is fine; from $800 to $2,000 expect a Miyota 9, Seiko 6R, standard Sellita or ETA, or better; from $2,000 to $4,000 an upgraded Sellita or ETA, a La Joux-Perret, a chronometer or an in-house movement; over $4,000 in-house, chronometer-certified or a high-grade movement. Core collections below the bar lose a point, and ones clearly above it (in-house, chronometer, La Joux-Perret or 70 hours and more) gain one; the brand's note names the movement and price.</p>
+    <p><b class="tag st">904L steel</b> marks brands that make cases in 904L, a stainless steel that resists corrosion better than the usual 316L and takes a bright polish; on the map their dots have a solid pale centre. <b class="tag st own">High-grade steel</b> marks brands with a steel of their own, such as Grand Seiko's Ever-Brilliant Steel, that isn't published as 904L; their dots have a dark centre ringed pale. Each brand's line says which steel and on which models, and many use it on only some of them. <b>Fine steel</b> shows just these brands.</p>
+    <p>Under those are three <b>combined scores</b> out of ten, one for each view of the map, and each adds two marks out of five. <b>Cost</b> gives 5 to a brand typically under $500 and one less for each price tier above it. <b>Desirability</b> is Cred and Cool averaged. <b>Value</b> is the Value rating. You can sort the list by any of the three.</p>
+  </div>
+  <div class="controls">
+    <div class="tabs" id="tabs" role="group" aria-label="Price tier"></div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Search brands or models" aria-label="Search brands or models">
+      <select id="country" aria-label="Country"></select>
+    </div>
+  </div>
+  <div class="controls2">
+    <div class="tabs" id="show" role="group" aria-label="Show"></div>
+    <label class="fld">Sort by <select id="sort"></select></label>
+    <div class="fld" role="group" aria-label="Price range in dollars">Budget $ <input id="pmin" type="number" min="0" step="50" inputmode="numeric" placeholder="from" aria-label="Lowest price in dollars"><span>to</span><input id="pmax" type="number" min="0" step="50" inputmode="numeric" placeholder="to" aria-label="Highest price in dollars"></div>
+    <button type="button" id="reset">Reset</button>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
+  <div class="map" id="map" hidden>
+    <div class="sub-head"><h3>Brand map</h3><p>Every brand as a dot, with the ones the list is showing in full colour and the rest faded. In the first view, find your budget along the bottom, then look up: the higher a dot sits, the more people who know watches want one. Click or tap a dot to see the brand. The filters above work on the map as well as the list.</p></div>
+    <div class="map-bar">
+      <div class="tabs" id="mapView" role="group" aria-label="What the map compares"></div>
+      <div class="map-btns">
+        <button type="button" class="copy-link" id="mapCopy" title="Copy shareable link to the brand map">Copy link</button>
+        <button type="button" id="mapToggle" aria-expanded="true" aria-controls="mapBody">Hide map</button>
+      </div>
+    </div>
+    <div id="mapBody">
+      <div class="map-plate">
+        <div class="map-legend" id="mapLegend"></div>
+        <div class="map-plot" id="mapPlot" tabindex="0" role="application" aria-roledescription="chart" aria-label="Brand map" aria-describedby="mapDesc"></div>
+      </div>
+      <p class="vh" id="mapDesc">A chart with one dot for every brand. The brands the list is showing are in full colour, and the list under the map holds the same information as a table. Use the arrow keys to move between those brands, Home and End for the cheapest and the dearest, Enter to choose a brand and Escape to clear.</p>
+      <p class="vh" id="mapLive" aria-live="polite"></p>
+      <div class="map-detail" id="mapDetail"></div>
+      <div class="key map-notes">
+        <p><b>Cost</b> is one figure for each brand: the middle of its typical price range for a new watch, on a scale that gives every doubling in price the same space, so the middle of $500 to $2,000 is $1,000. A brand whose range has no top, such as "$25,000+", is placed at its starting price and has a small point on its right, and brands with no list price sit apart at the far right of the cost scale.</p>
+        <p><b>Desirability</b> is Cred plus Cool, out of ten. Fame doesn't count. <b>Value</b> is the rating from the list. Each view puts two of the three across and up, and shows the third as colour. Where cost runs across, the faint upright lines are where one of the list's price tiers ends and the next begins, and choosing a tier or a budget shades that stretch of the scale. A dot marks the middle of a brand's prices, so a brand that matches can sit outside the shading.</p>
+      </div>
+    </div>
+  </div>
+  <div class="rows" id="rows"></div>
+  <nav class="pager" id="rowPager" aria-label="Pages of brands" hidden></nav>
+</section>
+
+<p class="foot" id="foot"></p>
+</div>
+<script src="../../dial3d.js" defer></script>
+<script src="../../watch3d/stills/data.js" defer></script>
+<script src="../../watch3d/stills/still.js" defer></script>
+<script src="../../watches.js" defer></script>
+<script src="../../dials.js" defer></script>
+<script src="../../band.js" defer></script>
+<script src="../../watch3d.js" defer></script>
+<script type="module" src="../../js/main.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // floating bar's search read. The data is worked out when this file loads; the list is drawn by init(), when the section
 // first comes near the screen (sections.js). The filters' controls can be drawn sooner, by controls(), for the bar.
 import { PICKS } from './picks.js';
-import { $, esc, still, brandSlug, shareBase, copyLink } from './util.js';
+import { $, esc, still, brandSlug, shareBase, copyLink, SITE_BASE, parseSharePath } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
@@ -109,6 +109,14 @@ let writeT = 0;
 function write(later){
   clearTimeout(writeT);
   if (later) writeT = setTimeout(() => setHash('index', params()), 400); else setHash('index', params());
+}
+function pushBrandPath(slug, push){
+  const target = slug ? `${SITE_BASE}brand/${encodeURIComponent(slug)}/` : `${SITE_BASE}map/`;
+  if (location.pathname === target && !location.hash) return;
+  try {
+    if (push) history.pushState({ wbmBrand: slug || '' }, '', target);
+    else history.replaceState(history.state, '', target);
+  } catch (e) {}
 }
 addEventListener('hashchange', () => clearTimeout(writeT));
 // A change to the filters starts the list again at its first page.
@@ -217,27 +225,29 @@ export const BRAND_INDEX = {
   photoAttrs,        // a photo's <img> attributes: its WebP copies and the size it is shown at
   slugOf: brandSlug,
   bySlug(sl){ return all.find(x => brandSlug(x.r[0]) === sl) || null; },
-  setBrandParam(x){
-    activeBrand = x ? brandSlug(x.r[0]) : '';
-    write();
+  setBrandParam(x, opts = {}){
+    const slug = x ? brandSlug(x.r[0]) : '';
+    activeBrand = slug;
+    if (opts.url !== false) pushBrandPath(slug, !!opts.push);
   },
   // Show the page of the list that has a brand the filters keep. Returns its row.
   page(x){
     const i = this.order.indexOf(x);
     if (i < 0) return null;
     const at = Math.floor(i / SIZE) + 1;
-    if (at < pages.a || at > pages.b) { pages = {a: at, b: at}; render(); write(); }
+    if (at < pages.a || at > pages.b) { pages = {a: at, b: at}; render(); }
     return rowOf(x);
   },
   // Show one brand's row: clear the filters if they hide it (the sort stays), show its page, then scroll to it, focus it
-  // and mark it for a moment.
-  reveal(x, quiet){
+  // and mark it for a moment. Keeps the address bar at /brand/<slug>/.
+  reveal(x, quiet, opts = {}){
     if (!this.shown.has(x)) {
       tier = 'all'; show = 'all'; minEl.value = maxEl.value = ''; qEl.value = ''; sel.value = '';
       saveTier(); pages = {a: 1, b: 1}; render();
     }
-    activeBrand = brandSlug(x.r[0]);
-    write();
+    const sl = brandSlug(x.r[0]);
+    activeBrand = sl;
+    if (opts.url !== false) pushBrandPath(sl, !!opts.push);
     const row = this.page(x);
     if (!row) return;
     row.tabIndex = -1;      // focusable just for this, so the keyboard carries on from the row
@@ -246,6 +256,14 @@ export const BRAND_INDEX = {
     row.scrollIntoView({block:'center', behavior: still() ? 'auto' : 'smooth'});
     row.classList.add('found');
     setTimeout(() => row.classList.remove('found'), 2600);
+  },
+  revealBySlug(sl, opts = {}){
+    const bx = sl ? this.bySlug(sl) : null;
+    if (!bx) return false;
+    activeBrand = brandSlug(bx.r[0]);
+    document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: bx}));
+    this.reveal(bx, opts.quiet, opts);
+    return true;
   }
 };
 
@@ -305,7 +323,7 @@ export function apply(q){
   if (bx) {
     setTimeout(() => {
       document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: bx}));
-      BRAND_INDEX.reveal(bx, false);
+      BRAND_INDEX.reveal(bx, false, { push: false });
     }, 0);
   }
 }

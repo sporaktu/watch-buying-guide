@@ -55,13 +55,18 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await sweep();
 })()));
 
+const isAppPage = path => path === '' || path === 'index.html' || /^(?:map|(?:watch|brand)\/[a-z0-9-]+)(?:\/|\/index\.html)?$/.test(path);
+const rewriteRoot = (html, prefix) => html
+  .replace(/data-root="[^"]*"/, `data-root="${prefix}"`)
+  .replace(/(<(?:script|link|img)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${prefix}$2"`);
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(ROOT)) return;
   const url = new URL(req.url), path = url.pathname.slice(new URL(ROOT).pathname.length);
   if (req.mode === 'navigate') {
-    // Only the guide's own page; a photo opened in its own tab goes past.
-    if (path === '' || path === 'index.html') e.respondWith(page(e));
+    // Handle the home page and every share page (watch/<id>/, brand/<slug>/, map/); photos opened in a tab go past.
+    if (isAppPage(path)) e.respondWith(page(e, path));
     return;
   }
   e.respondWith(path.startsWith('img/') ? photo(e) : code(e));
@@ -108,7 +113,7 @@ async function keepSeen(urls){
   for (const u of urls) {
     if (typeof u !== 'string' || !u.startsWith(ROOT)) continue;
     const path = u.slice(ROOT.length).split(/[?#]/)[0];
-    if (!path || path === 'index.html' || path === 'sw.js') continue;
+    if (!path || path === 'index.html' || path === 'sw.js' || path.endsWith('/') || path.endsWith('/index.html')) continue;
     const c = path.startsWith('img/') ? photos : shell;
     if (await c.match(u, {ignoreVary: true})) continue;
     try {
@@ -135,8 +140,9 @@ async function sweep(current){
   for (const n of names) if (n.startsWith(shellOf('')) && !keep.has(n)) await caches.delete(n);
 }
 
-// ---- The page: from the server, checked against the browser's cache; offline, this version's copy.
-async function page(e){
+// ---- The page: from the server, checked against the browser's cache; offline, this version's copy (with depth-matched
+// relative paths for share pages under map/, watch/<id>/, or brand/<slug>/).
+async function page(e, path = ''){
   const id = e.resultingClientId;
   try {
     const r = await fetch(e.request.url, {cache: 'no-cache', credentials: 'same-origin'});
@@ -152,7 +158,10 @@ async function page(e){
     const hit = await caches.match(PAGE, {cacheName: SHELL, ignoreVary: true});
     if (!hit) throw err;
     e.waitUntil(remember(id, VERSION));
-    return hit;
+    const depth = path.replace(/index\.html$/, '').split('/').filter(Boolean).length;
+    if (!depth) return hit;
+    const html = rewriteRoot(await hit.text(), '../'.repeat(depth));
+    return new Response(html, {status: hit.status, statusText: hit.statusText, headers: hit.headers});
   }
 }
 

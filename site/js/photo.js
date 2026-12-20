@@ -1,4 +1,4 @@
-import { esc } from './util.js';
+import { esc, SITE_BASE } from './util.js';
 import { data } from './data.js';
 
 const { photos: PHOTOS, full: FULL } = await data('photos');
@@ -17,13 +17,13 @@ export const PHOTO_SIZES = {
 };
 // The largest copy is img/<name>.webp; smaller ones are img/<name>-<width>w.webp.
 const photoWidths = name => PHOTOS[name] || [];
-export const photoLargest = name => `img/${name}.webp`;
+export const photoLargest = name => `${SITE_BASE}img/${name}.webp`;
 // The attributes of a photo's <img>: its copies, the size it is shown at (a key of PHOTO_SIZES), and its name, which the
 // inspector reads to find the largest copy. The caller adds alt, width and height, and loading="lazy" where it is below the fold.
 export function photoAttrs(name, size){
   const ws = photoWidths(name);
-  const set = ws.length > 1 ? ` srcset="${ws.map((w, i) => esc(i === ws.length - 1 ? photoLargest(name) : `img/${name}-${w}w.webp`) + ' ' + w + 'w').join(', ')}" sizes="${PHOTO_SIZES[size]}"` : '';
+  const set = ws.length > 1 ? ` srcset="${ws.map((w, i) => esc(i === ws.length - 1 ? photoLargest(name) : `${SITE_BASE}img/${name}-${w}w.webp`) + ' ' + w + 'w').join(', ')}" sizes="${PHOTO_SIZES[size]}"` : '';
   return `src="${esc(photoLargest(name))}"${set} data-photo="${esc(name)}"`;
 }
 // The larger copy the inspector loads in place of the page's, img/full/<name>.webp, and its width; or null where there is none.
-export const fullCopy = name => FULL[name] ? {src: `img/full/${name}.webp`, w: FULL[name]} : null;
+export const fullCopy = name => FULL[name] ? {src: `${SITE_BASE}img/full/${name}.webp`, w: FULL[name]} : null;

@@ -9,7 +9,7 @@
 // page of chronographs, #index?show=all&sort=az&page=3 the third page of every brand from A to Z. Anything the
 // address leaves out is as the page opens. Plain #picks, #lab-<model>, #index and #map work as they always have, and
 // any ?dial= or ?full= before the # is kept as it is.
-import { $ } from './util.js';
+import { $, SITE_BASE, parseSharePath } from './util.js';
 import { data } from './data.js';
 
 export const ORDER = ['picks', 'lab', 'index'];
@@ -83,6 +83,13 @@ export function hashOf(id, params){
 // was before). The page links are ordinary links, so moving to another page does make a step.
 export function setHash(id, params){
   const h = hashOf(id, params);
+  const sp = parseSharePath();
+  // On /brand/<slug>/ or /map/, changing brand list filters leaves the share path back to the index hash URL.
+  if (sp.kind === 'brand' || sp.kind === 'map') {
+    if (id === 'index' && params && params.brand) return;
+    try { history.replaceState(history.state, '', SITE_BASE + (h === '#index' ? '' : h)); } catch (e) {}
+    return;
+  }
   if (h === location.hash) return;
   try { history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {}
 }
