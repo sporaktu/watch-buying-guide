@@ -188,13 +188,16 @@ function plateWithHole(outline, hole, z0, z1, bevel) {
   return g;
 }
 
-/** The raised coronet (emblem.js): prongs and balls as bevel plates, the bowl with its oval hole; tops toward -y. */
+/**
+ * The raised coronet, the same outline as the one applied on the dial (emblem.js coronetShapes): the five prongs with their
+ * balls as bevel plates, the bowl with its oval hole. Drawn as the emblem is, bowl at the bottom and prongs up, with up
+ * towards +y here, which is towards the watch's head: the clasp seen as it is worn, from the outside, has it upright.
+ */
 function coronet(h, cx, cy, z0, z1) {
-  const turn = (poly) => poly.map(([x, y]) => [2 * cx - x, 2 * cy - y]);     // half a turn in the plane
-  const shapes = coronetShapes(h, cx, cy, 14).map(turn);
+  const shapes = coronetShapes(h, cx, cy, 14);
   const bowl = shapes.pop();
   const geos = shapes.map((sh) => bevelPlate(sh, z0, z1, h * 0.007 + 0.02));
-  geos.push(plateWithHole(bowl, turn(coronetHoles(h, cx, cy, 24)[0]), z0, z1, h * 0.014));
+  geos.push(plateWithHole(bowl, coronetHoles(h, cx, cy, 24)[0], z0, z1, h * 0.014));
   return geos;
 }
 
@@ -228,7 +231,7 @@ export async function buildClasp({ M, F, renderer, frozen, report }) {
   }
   // 2. The coronet plate in the cap's middle (relief on the centre band), and the raised coronet on it.
   const cy = (C.cap.ya + C.cap.yb) / 2 - 0.05;
-  polished.push(...coronet(C.coronet, 0, cy, C.cap.band - 0.05, C.cap.band + C.coronetRelief));
+  satin.push(...coronet(C.coronet, 0, cy, C.cap.band - 0.05, C.cap.band + C.coronetRelief));   // satin: polished, seen from here, mirrors the dark of the room and the emblem comes out black
   // 3. The stepped-down end of the cover under the cap, and the two thin rails from the cap to the screw it turns on.
   {
     const t = C.tongue;
@@ -287,7 +290,9 @@ export async function buildClasp({ M, F, renderer, frozen, report }) {
   mesh(satin, M.satin, 'clasp-satin');
   mesh(dark, M.dark, 'clasp-slots');
 
-  // 6. ROLEX engraved on the inner blade, facing the wrist (+Z in the watch), reading along the clasp.
+  // 6. ROLEX engraved small on the inner blade, facing the wrist (+Z in the watch), reading along the clasp: 1.1 mm capitals,
+  // the size of a stamping, not a logo. The only photograph of the clasp (ref/ablogtowatch-clasp-wrist-124300.jpg) is of the
+  // closed clasp and shows no inner lettering, so this is [E]: kept small and low in contrast.
   let tex = null, mat = null;
   if (typeof document !== 'undefined') {
     try { await document.fonts.load('600 40px Jost'); } catch (e) { /* the page falls back to its own face */ }
