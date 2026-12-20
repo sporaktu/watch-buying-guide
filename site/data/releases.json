@@ -1,11 +1,53 @@
 [
  {
   "id": 58,
-  "date": "2026-12-15",
+  "date": "2026-12-19",
   "title": "Which brands use 904L steel",
   "notes": [
    "Brands that make cases in 904L steel, which resists corrosion and takes a bright polish, now have a 904L steel tag in the list and a solid pale centre on their dot on the map. Brands with a high-grade steel of their own, such as Grand Seiko's Ever-Brilliant Steel, have a High-grade steel tag and a dark centre on their dot.",
    "Each of them has a line saying which steel and on which models, on its row, in the map's pop-up and under the map. The Fine steel filter shows just these brands."
+   ]
+  },
+  {
+  "id": 64,
+  "date": "2026-12-18",
+  "title": "A microbrand tier list, weighed lightly",
+  "notes": [
+   "We checked the microbrand ratings against The Watch Bros' 2026 microbrand tier list. Its host says he puts design ahead of specs, so we counted it as half a voice: it can't move a rating on its own, and design praise never moves Value or Cred.",
+   "No rating moved and no badge changed. Zelos, Nodus, Trafford and Christopher Ward have a new line in their notes saying where the list disagreed with us and why the rating stays."
+  ]
+ },
+ {
+  "id": 34,
+  "date": "2026-12-18",
+  "title": "Brand ratings weighed against outside opinion",
+  "notes": [
+   "We checked the brand ratings against well-known enthusiast tier lists, reviewer rankings and Reddit. Where several of them agree, a rating moves one step; where only one voice disagrees, the brand's note says so in a line starting \"Counterpoint:\" and the rating stays.",
+   "Movements now count towards Value: a brand gains or loses at most one point for what its core collections use at their usual price. The rule is under the ratings key.",
+   "Twenty-seven ratings moved a step, and the map moves with them. Up: Casio, Longines and Frederique Constant (credibility), Ulysse Nardin and Bulova (character), Chronoswiss, Farer, Oris, Citizen, Chopard and Girard-Perregaux (value). Down: Omega, Panerai, IWC, Breitling, Montblanc, Movado, Norqain, Seiko, Grand Seiko, Tissot and Swatch (value), Bremont, Christopher Ward, Zenith and Oris (credibility), and Baume & Mercier (character).",
+   "Girard-Perregaux is now Worth a look. A brand that has a note but isn't recommended now shows it under \"Our take\"."
+  ]
+ },
+ {
+  "id": 62,
+  "date": "2026-12-17",
+  "title": "A tenth 3D watch: the Jaeger-LeCoultre Master Control Chronometre Date",
+  "notes": [
+   "The Jaeger-LeCoultre Master Control Chronometre Date (ref. Q4158120) is now a full 3D watch: the 38 mm steel case with no lugs, the blue-grey sunray dial with its applied 12, 6 and 9 and the date at 3, faceted dauphine hands, and the three-row bracelet with its polished prisms down to the hidden butterfly clasp.",
+   "Turn it over for Calibre 899 behind the sapphire back: striped bridges, pink gold lettering, the beating balance and the open-worked pink gold rotor. Click the back to give the rotor a push.",
+   "The real watch has no lume, so in the night view it simply goes dark.",
+   "It joins the other nine in the list under the watch, in the flat dials as \"Blue-grey sunray date\", and among the watches the page may open on."
+  ]
+ },
+ {
+  "id": 60,
+  "date": "2026-12-17",
+  "title": "A ninth 3D watch: the Rolex GMT-Master II 126720VTNR",
+  "notes": [
+   "The left-handed Rolex GMT-Master II ref. 126720VTNR (\"Sprite\") is now a full 3D watch: the 40 mm steel case with its 9 o'clock Triplock crown and crown guards, the 60-notch black-and-green Cerachrom bezel, the glossy black dial with its 9 o'clock date under a Cyclops lens and green 24-hour UTC hand, the solid 132-flute case back, and the Oyster bracelet with polished centre links and Oysterlock clasp.",
+   "Click the bezel to turn it one hour at a time in 24 clicks while the flat crystal and 9 o'clock Cyclops stay fixed.",
+   "In the night view the applied hour markers and all four hands glow in Chromalight blue while the ceramic bezel stays dark.",
+   "It joins the other eight in the list under the watch, in the flat dials as \"Left-handed green-black GMT\", and among the watches the page may open on."
   ]
  },
  {
