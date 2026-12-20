@@ -461,51 +461,62 @@ function buildEmbossedCoronet(baseO) {
   const rawShapes = coronetShapes(C.coronet, 0, 0, 16).map((poly) =>
     poly.map(([x, y]) => [-x, -y])
   );
-  // Build each prong as a smooth tapered rounded rod (no flat dark-reflecting top face).
+  // Base oval ring centre & radii (prongs start right on this ring so zero gap shows).
+  const rx = 0.34 * C.coronet, ry = 0.145 * C.coronet, ringCy = 0.335 * C.coronet;
+  const surfLift = 0.04; // sit squarely above the slightly crowned centre band (+0.025)
+
+  // Build each prong from the outer edge of the oval ring to its ball tip as a smooth rounded tapered cylinder.
   for (let i = 0; i < 5; i++) {
     const prong = rawShapes[i * 2];
     const ball = rawShapes[i * 2 + 1];
-    // Ball centre & radius
     const bx = ball.reduce((s, p) => s + p[0], 0) / ball.length;
     const by = ball.reduce((s, p) => s + p[1], 0) / ball.length;
-    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) + C.embolden * 0.72;
-    polished.push(new THREE.SphereGeometry(br, 20, 12).rotateX(Q).scale(1, 1, 0.78).translate(bx, by, C.relief * 0.78));
+    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) + 0.06;
 
-    // Prong foot midpoint (vertices 0 & 3 vs 1 & 2: pick farther pair from ball)
-    const d01 = Math.hypot((prong[0][0] + prong[1][0]) / 2 - bx, (prong[0][1] + prong[1][1]) / 2 - by);
-    const d23 = Math.hypot((prong[2][0] + prong[3][0]) / 2 - bx, (prong[2][1] + prong[3][1]) / 2 - by);
-    const foot = d01 > d23 ? [(prong[0][0] + prong[1][0]) / 2, (prong[0][1] + prong[1][1]) / 2] : [(prong[2][0] + prong[3][0]) / 2, (prong[2][1] + prong[3][1]) / 2];
-    const tip = d01 > d23 ? [(prong[2][0] + prong[3][0]) / 2, (prong[2][1] + prong[3][1]) / 2] : [(prong[0][0] + prong[1][0]) / 2, (prong[0][1] + prong[1][1]) / 2];
-    const dx = tip[0] - foot[0], dy = tip[1] - foot[1];
+    // Pick the prong edge farthest from the ball as the foot, extending into the oval ring.
+    const m01 = [(prong[0][0] + prong[1][0]) / 2, (prong[0][1] + prong[1][1]) / 2];
+    const m23 = [(prong[2][0] + prong[3][0]) / 2, (prong[2][1] + prong[3][1]) / 2];
+    const foot = Math.hypot(m01[0] - bx, m01[1] - by) > Math.hypot(m23[0] - bx, m23[1] - by) ? m01 : m23;
+    const dx = bx - foot[0], dy = by - foot[1];
     const len = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx) - Q;
-    const rod = new THREE.CylinderGeometry(br * 0.44, br * 0.88, len, 14, 1);
-    rod.scale(1, 1, 0.62);
+
+    // Tapered rod (+Y goes from foot to ball): radiusTop=narrower at ball, radiusBottom=wider at ring.
+    // Scaled in Z so it rises solidly out of the brushed cover (-0.01) up to z = +0.35.
+    const rod = new THREE.CylinderGeometry(0.12, 0.22, len, 18, 1);
+    rod.scale(1, 1, 0.85);
     rod.rotateZ(ang);
-    rod.translate((foot[0] + tip[0]) / 2, (foot[1] + tip[1]) / 2, C.relief * 0.60);
+    rod.translate((foot[0] + bx) / 2, (foot[1] + by) / 2, surfLift + 0.13);
     polished.push(rod);
+
+    // Smooth domed ball seated cleanly on the tip of the prong, matching prong crest height.
+    polished.push(
+      new THREE.SphereGeometry(br, 20, 12)
+        .rotateX(Q)
+        .scale(1, 1, 0.68)
+        .translate(bx, by, surfLift + 0.16)
+    );
   }
 
-  // Smooth rounded oval ring base (hollow inside, catches bright studio light from every angle).
+  // Smooth rounded oval ring base (embedded into cover so zero gap shows, crest matches prongs).
   const ringPts = [];
-  const rx = 0.34 * C.coronet, ry = 0.145 * C.coronet, ringCy = 0.335 * C.coronet;
   for (let k = 0; k < 28; k++) {
     const a = (Math.PI * 2 * k) / 28;
-    ringPts.push(new THREE.Vector3(Math.cos(a) * rx, ringCy + Math.sin(a) * ry, C.relief * 0.62));
+    ringPts.push(new THREE.Vector3(Math.cos(a) * rx, ringCy + Math.sin(a) * ry, 0));
   }
   const ringCurve = new THREE.CatmullRomCurve3(ringPts, true);
-  const ringGeo = new THREE.TubeGeometry(ringCurve, 48, 0.24, 12, true);
-  ringGeo.scale(1, 1, 0.80);
+  const ringGeo = new THREE.TubeGeometry(ringCurve, 48, 0.17, 14, true);
+  ringGeo.scale(1, 1, 0.90);
+  ringGeo.translate(0, 0, surfLift + 0.12);
   polished.push(ringGeo);
 
-  // Subtle dark hollow eyelet strictly inside the oval ring base (recessed against brushed cover).
+  // Subtle dark hollow eyelet strictly inside the oval ring base (flush above cover).
   const eye = new THREE.CylinderGeometry(1, 1, 0.08, 24)
     .rotateX(Q)
-    .scale(rx * 0.72, ry * 0.62, 1)
-    .translate(0, ringCy, 0.02);
+    .scale(rx * 0.78, ry * 0.68, 1)
+    .translate(0, ringCy, surfLift + 0.02);
   dark.push(eye);
 
-  // Subtle soft satin/smooth tilt so emblem shines silver rather than mirroring the dark floor panel.
   const tilt = Math.atan(bowSlope(C.coronetY));
   return {
     polished: join(polished).rotateX(tilt).translate(0, C.coronetY, baseO),
