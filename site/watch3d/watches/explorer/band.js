@@ -32,7 +32,7 @@ export const BAND = {
   rowCentre: 8.0,      // centre row at the lugs; it loses centreTaper of the band's taper
   centreTaper: 0.07,   // share of the taper the centre row takes: 8.0 at the lugs, 7.7 at the clasp
   rowGap: 0.08,        // clearance between neighbouring rows
-  endGap: 0.5,         // clearance between consecutive bars in a row, at the top face
+  endGap: 0.18,        // the hairline between consecutive bars in a row (kit/link.js, OYSTER.gap)
   topGap: 0.12,        // the end link's top sits this far below the lug tops
   pinBaseY: 22.3,      // where along the lug-top curve the first screw is hung (the curve runs on past the tip)
   // wrist shape for kit/loop.js: where along the half the turn is tightest, and how flat the rest is. These are the
