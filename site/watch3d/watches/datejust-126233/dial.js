@@ -34,7 +34,8 @@ function paintDial(x, surface) {
     x.moveTo(0, 0);
     x.arc(0, 0, HALF, -a0, -a1);
     x.closePath();
-    x.fillStyle = surface ? (i % 2 ? '#7d7d7d' : '#959595') : (i % 2 ? CHAMPAGNE_DARK : '#f0d49a');
+    const even = i % 2 === 0;
+    x.fillStyle = surface ? (even ? '#959595' : '#7d7d7d') : (even ? '#f0d49a' : CHAMPAGNE_DARK);
     x.fill();
   }
   if (surface) return;
@@ -78,27 +79,29 @@ function diamondMarker(gold, stoneMat) {
   return g;
 }
 
-/** The date disc: numbers 1..31 round a disc, rotated by tick() so the current date sits at the window. */
+/** The date window: a cream card showing the current day, repainted by tick() when the day changes.
+ *  A rotating ring of 31 numbers cannot fit a 3.4 x 2.6 mm window legibly, so the card is drawn for
+ *  the day in view, as the GMT's date card is. */
 function dateDisc() {
-  const size = 512, half = 3.4;
+  const size = 512, half = D.dateW / 2;
   const { c, x } = mmCanvas(size, half);
-  x.fillStyle = '#f5ecd2'; x.fillRect(-half, -half, 2 * half, 2 * half);
-  x.fillStyle = '#1a1408';
-  for (let d = 1; d <= 31; d++) {
-    const a = (d - 1) * (360 / 31) * DEG; // number d at local angle a, measured CCW from +X
-    x.save();
-    x.translate(Math.cos(a) * 2.55, Math.sin(a) * 2.55);
-    x.rotate(a + Math.PI / 2);
-    digits(x, String(d), 1.15, { weight: 0.14 });
-    x.restore();
-  }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0 });
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(half, 48), mat);
+  const disc = new THREE.Mesh(new THREE.PlaneGeometry(D.dateW, D.dateH), mat);
   disc.name = 'date disc';
   disc.position.set(D.dateR, 0, D.dateZ);
-  return disc;
+  let lastDay = 0;
+  const paint = (day) => {
+    if (day === lastDay) return;
+    lastDay = day;
+    x.fillStyle = '#f5ecd2'; x.fillRect(-half, -half, 2 * half, 2 * half);
+    x.fillStyle = '#1a1408';
+    digits(x, String(day), 1.9, { weight: 0.16 });
+    tex.needsUpdate = true;
+  };
+  paint(26);
+  return { disc, paint };
 }
 
 /** The rehaut: a sloped ring from the dial edge to the crystal, engraved ROLEX all round. */
@@ -156,13 +159,10 @@ export function buildDial({ M, report }) {
     m.rotation.z = -hour * 30 * DEG + Math.PI / 2; // diamond's long axis radial
     group.add(m);
   }
-  const disc = dateDisc();
+  const { disc, paint } = dateDisc();
   group.add(disc);
   group.add(rehaut(M));
   if (report) report.dial = { markers: DIAMOND_HOURS.length, dateDisc: true, rehaut: 'ROLEX' };
-  const tick = (date) => {
-    const d = date.getDate();
-    disc.rotation.z = -(d - 1) * (360 / 31) * DEG;
-  };
+  const tick = (date) => paint(date.getDate());
   return { group, tick };
 }

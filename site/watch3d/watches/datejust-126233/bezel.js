@@ -120,11 +120,25 @@ function turned(rows, { segs = SEGS, bend = 3, reach = 0.35 } = {}) {
     const r = keep[i][0] - FLUTE_DEPTH * f * (0.5 + 0.5 * Math.cos(FLUTES * phi));
     o[0] = r * Math.cos(phi); o[1] = r * Math.sin(phi); o[2] = z;
   }, (i, j, o) => { o[0] = j / segs; o[1] = i / (keep.length - 1); }, { closedJ: true, flip: true });
-  const N = g.attributes.normal, cols = segs + 1;
+  // Normals from the displaced positions, not from the section alone: the flutes live only in the
+  // displacement, so section normals would leave the sloped face reading smooth. Finite differences
+  // along both grid directions, signed against the section normal so they stay outward.
+  const P = g.attributes.position, N = g.attributes.normal, cols = segs + 1;
+  const at = (i, j) => [P.getX(i * cols + j), P.getY(i * cols + j), P.getZ(i * cols + j)];
   for (let i = 0; i < keep.length; i++) {
     for (let j = 0; j < cols; j++) {
+      const jm = (j - 1 + segs) % segs, jp = (j + 1) % segs;
+      const a = at(i, jm), b = at(i, jp);
+      const tj = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const im = Math.max(0, i - 1), ip = Math.min(keep.length - 1, i + 1);
+      const c = at(im, j), d = at(ip, j);
+      const ti = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      let n = [tj[1] * ti[2] - tj[2] * ti[1], tj[2] * ti[0] - tj[0] * ti[2], tj[0] * ti[1] - tj[1] * ti[0]];
       const phi = TAU * j / segs;
-      N.setXYZ(i * cols + j, keep[i][2] * Math.cos(phi), keep[i][2] * Math.sin(phi), keep[i][3]);
+      const ref = [keep[i][2] * Math.cos(phi), keep[i][2] * Math.sin(phi), keep[i][3]];
+      if (n[0] * ref[0] + n[1] * ref[1] + n[2] * ref[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      N.setXYZ(i * cols + j, n[0] / l, n[1] / l, n[2] / l);
     }
   }
   return g;
@@ -173,6 +187,55 @@ function glassBody(floor, gain) {
   });
 }
 
+/** The Cyclops dome: a superellipse (rounded-rectangle) lens over the date window, apex 0.55 mm above the
+ *  flat crystal, with a thin glass rim at its perimeter. Built in the watch frame, centred on the origin. */
+function cyclopsDome(M) {
+  const A = 1.85, B = 1.45, EXP = 4, RISE = 0.55, NR = 12, NT = 96;
+  const pt = (rho, theta) => {
+    const c = Math.cos(theta), s = Math.sin(theta);
+    const x = A * rho * Math.sign(c) * Math.pow(Math.abs(c), 2 / EXP);
+    const y = B * rho * Math.sign(s) * Math.pow(Math.abs(s), 2 / EXP);
+    return [x, y, D.glassTop - 0.1 + RISE * (1 - Math.pow(rho, 4))];
+  };
+  const domeGeo = gridGeo(NR + 1, NT + 1,
+    (i, j, out) => { const p = pt(i / NR, TAU * j / NT); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
+    (i, j, out) => { out[0] = j / NT; out[1] = i / NR; }, { closedJ: true, flip: true });
+  // Normals from the displaced positions, signed against up.
+  const POS = domeGeo.attributes.position, N = domeGeo.attributes.normal, cols = NT + 1;
+  const at = (i, j) => [POS.getX(i * cols + j), POS.getY(i * cols + j), POS.getZ(i * cols + j)];
+  for (let i = 0; i <= NR; i++) {
+    for (let j = 0; j <= NT; j++) {
+      const jm = (j - 1 + NT) % NT, jp = (j + 1) % NT;
+      const a = at(i, jm), b = at(i, jp);
+      const tj = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+      const im = Math.max(0, i - 1), ip = Math.min(NR, i + 1);
+      const c = at(im, j), d = at(ip, j);
+      const ti = [d[0] - c[0], d[1] - c[1], d[2] - c[2]];
+      let n = [tj[1] * ti[2] - tj[2] * ti[1], tj[2] * ti[0] - tj[0] * ti[2], tj[0] * ti[1] - tj[1] * ti[0]];
+      if (n[2] < 0) n = [-n[0], -n[1], -n[2]];
+      const l = Math.hypot(n[0], n[1], n[2]) || 1;
+      N.setXYZ(i * cols + j, n[0] / l, n[1] / l, n[2] / l);
+    }
+  }
+  const mat = M.crystal.clone();
+  mat.name = 'crystalCyclopsMat';
+  mat.specularIntensity = 0.14;
+  mat.specularColor = new THREE.Color(0.86, 0.93, 1.0);
+  mat.roughness = 0.006;
+  const dome = part(domeGeo, mat, 'crystal cyclops', { cast: false, receive: false });
+  dome.renderOrder = 21;
+  const rimGeo = gridGeo(2, NT + 1,
+    (i, j, out) => { const p = pt(0.88 + 0.12 * i, TAU * j / NT); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
+    (i, j, out) => { out[0] = j / NT; out[1] = i; }, { closedJ: true, flip: true });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x6f88a0, metalness: 0, roughness: 0.15, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  const rim = part(rimGeo, rimMat, 'crystal cyclops rim', { cast: false, receive: false });
+  rim.renderOrder = 22;
+  const grp = new THREE.Group();
+  grp.name = 'cyclops';
+  grp.add(dome, rim);
+  return grp;
+}
+
 /**
  * Flat sapphire with a chamfered top edge. Three layers, all drawn after everything else and none writing depth:
  * the outer shell (upright edge, chamfer, flat top) and the underside only add their reflections to what is behind
@@ -201,12 +264,11 @@ function crystal(M) {
   a.renderOrder = 20; b.renderOrder = 19; e.renderOrder = 18;
   g.add(a, b, e);
   // Cyclops: a magnifier dome over the date window at 3 o'clock, standing proud of the flat crystal.
-  const cyclops = new THREE.Mesh(new THREE.SphereGeometry(2.3, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2.6), M.crystal);
-  cyclops.name = 'crystal cyclops';
-  cyclops.position.set(D.dateR, 0, D.glassTop - 0.35);
-  cyclops.scale.set(1, 0.72, 1);
-  cyclops.renderOrder = 21;
-  g.add(cyclops);
+  // A rounded-rectangle footprint hugging the window (3.7 x 2.9 mm), rising 0.55 mm, with a thin
+  // glass rim at its edge so it reads face-on, as the GMT's Cyclops does.
+  const dome = cyclopsDome(M);
+  dome.position.set(D.dateR, 0, 0);
+  g.add(dome);
   return g;
 }
 

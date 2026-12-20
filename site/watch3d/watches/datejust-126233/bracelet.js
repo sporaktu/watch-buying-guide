@@ -49,23 +49,21 @@ function pinGeo(w) {
   return g;
 }
 
-/** The end link: five bars from the case wall to pin 0, their tops following the lug-top curve. */
-function endLink(sign, mats) {
-  const g = new THREE.Group();
+/** The end link: five bars from the case wall to pin 0, their tops following the lug-top curve.
+ *  Geometries are pushed into out.steel / out.gold in the watch frame (sign flips Y). */
+function endLink(sign, out) {
   const yIn = 14.2, yOut = B.pin0[0];
   const zTopIn = lugTop(yIn) - B.topGap, zTopOut = lugTop(yOut) - B.topGap;
   const zBotIn = zTopIn - 3.0, zBotOut = zTopOut - 3.0; // a thin link, not the lug's full height
   const rows = rowsAt(B.widthLug);
+  const flip = new THREE.Matrix4().makeScale(1, sign, 1);
   for (const row of rows) {
-    const mat = row.finish === 'gold' ? mats.gold.brushed : mats.steel.brushed;
     const prof = [[yIn, zBotIn], [yOut, zBotOut], [yOut, zTopOut], [yIn, zTopIn]];
     const e = extrude(prof, row.x1 - row.x0, { edge: 0.1, x0: () => row.x0, x1: () => row.x1 });
-    const m = mesh(merge([e.skin, e.capA, e.capB]), mat, 'end link');
-    m.scale.set(1, sign, 1);
-    if (sign < 0) m.position.y = 0;
-    g.add(m);
+    const g = merge([e.skin, e.capA, e.capB]);
+    g.applyMatrix4(flip);
+    (row.finish === 'gold' ? out.gold : out.steel).push(g);
   }
-  return g;
 }
 
 export function buildBracelet({ M, report }) {
@@ -79,39 +77,44 @@ export function buildBracelet({ M, report }) {
   group.name = 'bracelet';
   if (!M || !M.polished) return { group }; // node loop check: the loop above is the check, no geometry needed
   const gold = makeGold(M);
-  const mats = { steel: { brushed: M.brushed, polished: M.polished }, gold };
+  // One mesh per material: every link bar, pin and end link is baked into a shared geometry list
+  // and merged, so the band costs four draw calls instead of one per bar.
+  const steel = [], goldGeos = [], pinGeos = [], dark = [];
   const N = B.segments;
   for (const sign of [1, -1]) {
     for (let k = 0; k < N; k++) {
       const pin = L.pins[k];
-      const y = sign * pin[0], z = pin[1];
       const heading = sign > 0 ? L.heading[k] : Math.PI - L.heading[k];
-      const link = new THREE.Group();
-      link.position.set(0, y, z);
-      link.rotation.x = heading;
+      const m = new THREE.Matrix4().compose(
+        new THREE.Vector3(0, sign * pin[0], pin[1]),
+        new THREE.Quaternion().setFromEuler(new THREE.Euler(heading, 0, 0)),
+        new THREE.Vector3(1, 1, 1));
       const w = B.widthLug + (B.widthClasp - B.widthLug) * Math.min(1, (k * B.pitch) / B.taperLength);
-      const rows = rowsAt(w);
       const { bar } = barsOf(k);
-      const parts = [];
-      for (const row of rows) {
-        const mat = row.finish === 'gold' ? gold.brushed : M.brushed;
-        parts.push(mesh(barGeo(bar[0] - k * B.pitch, bar[1] - k * B.pitch, row.x0, row.x1), mat, 'jubilee link'));
+      for (const row of rowsAt(w)) {
+        const geo = barGeo(bar[0] - k * B.pitch, bar[1] - k * B.pitch, row.x0, row.x1);
+        geo.applyMatrix4(m);
+        (row.finish === 'gold' ? goldGeos : steel).push(geo);
       }
       // Dark backing plate just under the bars, so no daylight shows through the joints.
-      const back = mesh(new THREE.BoxGeometry(w - 0.2, B.pitch - 0.3, 0.12), M.dark, 'link backing');
-      back.position.set(0, B.pitch / 2, -DOWN + 0.05); // hidden inside the bars; only shows through row gaps
-      link.add(back, ...parts);
-      group.add(link);
+      const back = new THREE.BoxGeometry(w - 0.2, B.pitch - 0.3, 0.12);
+      back.translate(0, B.pitch / 2, -DOWN + 0.05); // hidden inside the bars; only shows through row gaps
+      back.applyMatrix4(m);
+      dark.push(back);
     }
     // Pins at every joint of this half.
     for (let k = 0; k <= N; k++) {
       const pin = L.pins[k];
       const w = k === N ? B.widthClasp : B.widthLug + (B.widthClasp - B.widthLug) * Math.min(1, (k * B.pitch) / B.taperLength);
-      const p = mesh(pinGeo(w), M.polished, 'jubilee pin');
-      p.position.set(0, sign * pin[0], pin[1]);
-      group.add(p);
+      const pg = pinGeo(w);
+      pg.translate(0, sign * pin[0], pin[1]);
+      pinGeos.push(pg);
     }
-    group.add(endLink(sign, mats));
+    endLink(sign, { steel, gold: goldGeos });
   }
+  if (steel.length) group.add(mesh(merge(steel), M.brushed, 'band steel'));
+  if (goldGeos.length) group.add(mesh(merge(goldGeos), gold.brushed, 'band gold'));
+  if (pinGeos.length) group.add(mesh(merge(pinGeos), M.polished, 'band pins'));
+  if (dark.length) group.add(mesh(merge(dark), M.dark, 'band backing'));
   return { group };
 }
