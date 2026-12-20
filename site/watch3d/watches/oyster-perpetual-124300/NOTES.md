@@ -52,35 +52,40 @@ A Gemini Helium build on branch `sporaktu/op-green-helium`, cut from `813bbe0` (
   `±10.5 mm`, flat brushed walls between lugs at 12 & 6, stepped spring bars, and a 24-flute Twinlock crown (`+X`,
   `6.0 mm` dia., sharp triangular flutes, scalloped cone, planar-UV satin end face, raised polished 5-point coronet
   with hollow oval aperture above one horizontal bar `—`).
-- **Bezel, crystal & gasket (`bezel.js`):** mirror-polished fixed smooth convex domed bezel (`39.10 mm` outer,
-  `57.7°` lip tapering to `23.8°` crest, skirt overlapping case top), flat sapphire crystal standing `1.00 mm` proud
-  with `0.35 mm` 45° chamfer (two additive shells + `glassBody` edge tint, low reflection tuned for OP 41 underside AR
-  coating), black gasket ring overlapping rehaut top.
+- **Bezel, crystal & gasket (`bezel.js`):** mirror-polished fixed smooth convex domed bezel (`39.30 mm` outer,
+  `DOME_SAG = 0.22`, skirt overlapping case top) with a watch-local studio light-tent `envMap` (`BEZEL_TENT_SIZE = 256`,
+  disposed on unload, dimmed automatically at night by `kit/night.js` line 63) so true convex dome normals gleam
+  silvery-white across `front`, `hero`, and `side`; flat sapphire crystal standing `1.00 mm` proud with `0.35 mm` 45°
+  chamfer (two additive shells + `glassBody` edge tint, low reflection tuned for OP 41 underside AR coating), black
+  gasket ring overlapping rehaut top.
 - **Dial & rehaut (`dial.js`):** glossy deep green lacquer (`#054c2b`, rendering `#026039` vs Gassan `#006337`,
   two-pass 4096 colour / 2048 roughness soft canvases, NOT sunray), white pad-printed wording and minute track (46 ticks
   + 11 crisp white square hour plots, no square at 6, flanking framing ticks at 28m and 32m), applied rhodium 5-point
   coronet at 12 with hollow oval aperture, double applied batons at 3, 6 & 9 (two separate white-gold surrounds with
   `0.18 mm` green channel between), 8 single batons, recessed Chromalight `M.lume` fills, and steep steel rehaut
   engraved repeating `ROLEX` + coronet at 12 (6 o'clock serial span intentionally blank).
-- **Hands (`hands.js`):** straight parallel-sided baton hour (`9.20 × 1.10 mm`) and minute (`14.30 × 0.96 mm`) hands
-  in bevelled rhodium with short flat rectangular counter-tails (`2.65 mm`) and full-length Chromalight `M.lume` strips
-  (`2.55–8.20 mm` hour, `2.65–13.25 mm` minute); slender tapered polished seconds hand (`14.75 mm`, straight `4.05 mm`
-  flat-ended tail, **NO lume**); turned hubs, domed centre cap, and dark hand post.
+- **Hands (`hands.js`):** wide straight parallel-sided baton hour (`9.20 × 1.44 mm`) and minute (`14.30 × 1.24 mm`)
+  hands in a cloned rhodium finish (`#f2f4f7`, roughness `0.16`) with softened top normals so they gleam bright from
+  every angle (including `hero`), short tails (`0.72` / `0.65 mm`) hidden inside the `1.05` / `0.92 mm` hubs (no
+  X-cross), and broad Chromalight `M.lume` strips (`1.75–8.45 mm` hour, `1.80–13.65 mm` minute); slender tapered
+  polished seconds hand (`14.75 mm`, short `2.85 mm` counterweight tail, **NO lume**); hubs, domed cap, dark post.
 - **Case back (`back.js`):** blank solid screw-down Oystersteel case back: diagonal straight-brushed flat centre
   (`14°` slant), mirror-polished bevel cone, **144** faceted V-groove wrench flutes with valley AO, circular-brushed
   satin outer slope tucked `0.2 mm` into case underside.
 - **Bracelet (`bracelet.js`):** 12 solid 3-piece Oyster links (6 per half) + 2 solid end links, all-brushed top and
-  underside (`M.brushedAO`), polished curved pill outer flanks (`M.polishedAO`), slotted side screws on removable links
-  4–6 only (smooth flanks on fixed links 1–3, matching `hodinkee_124300_bracelet_clasp_profile.jpg`), dark washers,
-  webs, and joint tongue fillers shutting every slit (min bar clearance `0.35 mm`). Merged by material into **3 draw
-  calls** with pure `Matrix4.makeRotationZ(Math.PI)` (no negative scale mirrors).
+  underside (`braceletBrushedAO` clone: roughness `0.42`, `envMapIntensity: 0.80`, `normalScale: 0.95` so the 12 o'clock
+  link keeps visible grain under `env.js`'s overhead bank), smooth rounded stadium link profiles (`ROLL_TOP = 1.15`,
+  `ROLL_UNDER = 1.25`, `nArc = 24`), polished curved pill outer flanks (`M.polishedAO`), small slotted side screws
+  (`HEAD_R = 0.56`, ~35% of `3.2 mm` height) on the last 2 removable links nearest the clasp (`k = 4, 5`, links 5–6)
+  only with smooth polished flanks elsewhere, dark washers, webs, and joint tongue fillers shutting every slit (min bar
+  clearance `0.425 mm`). Merged by material into **3 draw calls** with pure `Matrix4.makeRotationZ(Math.PI)`.
 - **Clasp (`clasp.js`):** folding Oysterclasp (NO Oysterlock flip-lock safety catch) across the seam at `[0, -44.44]`,
   `17.6 mm` wide: gently arched brushed cover with soft satin longitudinal creases framing a subtly raised centre band,
   polished bowed outer walls, convex curved crescent front lip meeting a flush concave brushed end-cap block across a
-  dark `0.28 mm` seam, raised chrome-bright embossed 5-point Rolex coronet (smooth rounded tapered prongs seated into a
-  hollow oval ring with domed ball tips, prongs fanning toward the 6 o'clock crescent seam), outer-row pin knuckles and
-  terminal screws, inner folding middle/inner blades (`M.satin`, left plain), three-knuckle hinges, Easylink 5 mm
-  side arms & ball pin, and 3 micro-adjust dimples inside each wall.
+  dark `0.28 mm` seam, upright embossed 5-point Rolex coronet matching the dial's exact outline (`coronetShapes` +
+  `coronetAperture`, `w/h = 0.94`, oval base near crescent lip, 5 tapering prongs with ball tips pointing UP),
+  outer-row pin knuckles and small terminal screws (`headR = 0.56 * k`), inner folding middle/inner blades (`M.satin`,
+  left plain), three-knuckle hinges, Easylink 5 mm side arms & ball pin, and 3 micro-adjust dimples inside each wall.
 
 ## Wording on the watch
 
@@ -116,6 +121,14 @@ The seconds hand, 11 printed white square hour plots, dial wording, and applied 
 
 ## Tricks, stated
 
+- **Watch-local bezel light-tent `envMap` (`bezel.js`):** bright studio light tent (`BEZEL_TENT_SIZE = 256`) with
+  slim slate reflector cards (`0.14–0.18`), dimmed automatically at night by `kit/night.js` line 63 and disposed on
+  unload via `buildBezel().dispose()`. Keeps true physical dome normals while preventing `env.js`'s dark room gaps from
+  turning the wide smooth domed bezel black in `front` and `hero`.
+- **Bright hand rhodium clone (`hands.js`):** cloned `M.rhodium` (`#f2f4f7`, roughness `0.16`) with softened top normals
+  so broad flat hand faces reflect bright studio silver in both `front` and `hero` instead of hitting `env.js`'s black flag.
+- **Bracelet brushed clone (`bracelet.js`):** cloned `M.brushedAO` (`roughness: 0.42`, `envMapIntensity: 0.80`,
+  `normalScale: 0.95`) so the 12 o'clock link reflecting `env.js`'s overhead bank retains crisp brushed grain.
 - **Low crystal reflection (`bezel.js`):** `GLASS = { edge: 0.032, face: 1.05, inner: 0.30 }` on this build's copies
   of `M.crystal` / `M.crystalInner` (supported by Rolex's underside AR coating on `124300`) so the green lacquer stays
   deep instead of veiling grey at glancing angles.
@@ -182,15 +195,21 @@ Marked `[E]` in `research/watch3d/oyster-perpetual-124300.md` and `dims.js`:
 - **Files:** 12 JS files (**3,636 lines**: `clasp.js` 747, `bracelet.js` 706, `dial.js` 615, `case.js` 492, `bezel.js`
   290, `hands.js` 205, `back.js` 156, `dims.js` 133, `band.js` 112, `index.js` 85, `coronet.js` 71, `finish.js` 24)
   + `research/watch3d/oyster-perpetual-124300.md` (155 lines) + this file.
-- **By part (triangles):** `bracelet` 94,496 (3 draw calls) · `case` 60,262 · `bezel` 54,600 · `back` 20,736 · `clasp`
-  ~15,211 (after round 3–4 coronet) · `hands` 2,104 · `dial` ~6k static + furniture.
-- **Total rendered (stage first frame, shadow pass included):** **508,814 triangles**, **86 draw calls**, **48
-  geometries**, **9 textures** (night: 49 geometries, 18 textures).
+- **By part (triangles):** `bracelet` 150,108 (3 draw calls) · `case` 62,470 · `bezel` 55,320 · `back` 20,736 ·
+  `clasp` 16,792 (11 draw calls) · `dial` 11,783 · `hands` 2,104.
+- **Total rendered (stage first frame, shadow pass included):** **626,122 triangles**, **86 draw calls**, **48
+  geometries**, **10 textures** (night: 49 geometries, 19 textures).
+- **Note on stale report strings:** `clasp.js` report field `coronetOrientation` still reads `"prongs toward 6 o'clock
+  crescent seam (y < 0)"` (actual mesh is upright, prongs pointing UP away from the seam, verified in `fix1/claspface.png`),
+  and `dial.js` report field `finish` still reads `specularIntensity 0.48` (material uses `0.44`).
 - **Load time:** `0.7 s` on RTX 5090 (`tools/watch3d-console.mjs`, budget `6.0 s`).
-- **Proportions (`r2/front.png` vs `gassan_124300_0005_upright.png`):** `dialR/caseR = 0.7914` vs `0.7809` (+1.3%);
-  `crownTip/caseR = 1.1391` vs `1.1344` (+0.4%); lug-to-lug `47.35 mm` vs `47.49 mm` (-0.3%).
-- **Dial green (`r2/front.png` vs references):** median `RGB(2, 96, 57) #026039` vs Gassan `RGB(0, 99, 55) #006337`
-  and Bucherer `RGB(15, 106, 62) #0f6a3e`.
+- **Review round 1 (`fix1`):** widened bezel (`bezelR: 19.65`, `dialR: 15.25` -> `outerD/dialD = 1.289`,
+  `ring/dialD = 0.144` vs Gassan `1.263–1.274` / `0.132–0.137`); watch-local bezel light-tent `envMap` (`front` bezel
+  luma `167–199`, `hero` `128–250` across all 8 headings); wide bright white-gold hands & short hidden tails; upright
+  dial-matched embossed coronet on clasp & crown (above single Twinlock bar); small screws on links 5–6 only & smooth
+  rounded link profiles; tightened `SWISS MADE` (`1.80` / `1.76 mm` vs Bucherer `1.82` / `1.80 mm`); tuned bracelet
+  brushed-steel clone (`roughness: 0.42`, `envMapIntensity: 0.80`, `normalScale: 0.95`) for crisp grain on 12 o'clock
+  link (`twelvelink.png`).
 
 ## Checks run on the finished watch
 
