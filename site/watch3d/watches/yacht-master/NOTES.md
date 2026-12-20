@@ -170,3 +170,55 @@ Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. R
 - The seconds disc's lume is not confirmed by a source; the model already had it as lume, and it is kept.
 - Sources: https://www.bobswatches.com/pre-owned-rolex-yacht-master-40-slate-chromalight-dial-ref-126622.html ;
   https://majestixcollection.com/blog/watch-review/rolex-yacht-master-40-126622-review/
+
+## Bracelet link shape (2026-12-20)
+
+The owner's note on every Oyster on the site: "The links have more of a curve on the outside to prevent that
+squared off look ... The real one is more elegant and sleek." A separate review (measured on photographs of real
+bracelets) found the cause: every bar ran a quarter of a pitch past its screws, so its end swung out of the band as
+the joint turned and the rows shingled, and the tops were not tangent to the ends. The bracelet is now laid out as
+the real one is (`kit/knuckle.js`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios and their
+sources): one screw a link; the two outer bars end in a round about the link's own screw and stop crisp a gap short
+of the next link's round; the centre bar is the mirror image, with its round about the next link's screw. A round
+turns inside itself, so nothing leaves the band at any angle, and each link's top and underside are curves tangent
+to both rounds: the outside of the bracelet is one smooth band crossed by seams, the rows' seams staggered by a
+thickness and a gap (about 0.3 of the pitch, where they were half a pitch apart). The screw sits in the middle of
+the round end. The brushing's grain runs on from link to link. `checkBand` runs in every build and fails it when
+the tops wander more than 0.10 of the thickness about a smooth band, step more than 0.05 at a seam, or differ by
+more than 0.04 between rows. Where an earlier section of this file describes the links' shape, their layout or
+gives the counts, this section replaces it.
+
+- **Trick, stated:** each link's top is made for the two turns its own joints have in this loop (`FOLLOW = 1`), so
+  the band is exactly smooth. A real bracelet's links are all alike, made for one turn of about 20 degrees;
+  `FOLLOW = 0` builds that, and on this loop it fails the band check (tops wander 0.132 of the thickness, step
+  0.063), because the loop's turns run from a few degrees to its largest.
+
+This watch needed more than the others. Its band hinged every 5.1 mm, with the outer pairs and the centre links as
+separate links two pitches long; a real Oyster hinges once a link. The loop is solved again at one screw a link.
+
+- Changed figures, `band.js`: `pitch` 5.1 to 9.41 and `segments` 9 to 5 (five links a half); `head` 17.0 to 15.85
+  (the clasp's rods move in, so that its body still ends at 14.1, a gap short of the last links' rounds; the 1.15
+  it gave up went to the links, and the loop is still 125.8 mm round); `taperLength` 45.9 to 47.05; `thicknessUp`
+  and `thicknessDown` 1.65 and 1.55 to 1.6 and 1.6 (still 3.2 thick, now even about the screws: 0.34 of the pitch,
+  heavier than the 0.28 measured on the Oyster Perpetual's bracelet, kept because the clasp and the end link are
+  fitted to it); `endGap` 0.14 to 0.15; `maxTurn` 35 degrees; `rowsOf` gave way to `barsOf`.
+- The last link is the one exception to the layout: the clasp holds screw 5 with a centre knuckle, so that link's
+  outer bars are round at both ends and its centre bar crisp at both (`knuckleLink`'s `both` and `between`).
+- `clasp.js`: its two knuckles are true rounds of the band's radius about their rods; `sag` 0.75 to 0.652 (the same
+  curve, measured at the nearer rods); the bar under each wedge is 0.35 shorter; its clearance checks are made
+  against the last link's real bars. Cover, catch, blades, emblem and their sizes are unchanged: 19.7 of cover in
+  sight, 8.2 of catch, 28.2 between the last links.
+- The end link: its tongue ends in a round about screw 0, which the line of its top runs into without a corner; the
+  shoulders stop a gap short of the first link's rounds.
+- Brushed outer links, polished centre links (satin on the wrist side), polished sides. Slotted screw heads on the
+  three links nearest the clasp on each half, each in the middle of its link's round end.
+- Measures: 1,044,135 triangles in 103 draw calls (before: 1,232,199 in 103); bracelet 112,760 triangles in 6
+  meshes; `bracelet.js` 341 lines (was 568).
+- Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
+  (`links-side=90,0,60,0,30.2,-10`, `links-top=0,68,60,0,30.2,-10`): exit 0, 0 warnings. Loop check: passes (12
+  pins, 10 links, 125.8 mm, largest joint turn 33.4 degrees). Band check: tops wander 0.032 of the thickness, step
+  0.021, rows differ 0.015. Least room between two bars of a row 0.15.
+- Not repeated: the first build's test of 1.44 million straight lines through the gaps (see "Tricks, stated"). The
+  fillers are laid out on the same rule (inside the steel on both sides of every slot), and the views show no
+  page through the band.
+- Before and after: `~/Pictures/watch3d/oyster-bracelet/yacht-master-before-after.jpg`.

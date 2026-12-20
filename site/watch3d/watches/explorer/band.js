@@ -3,15 +3,16 @@
 // modelled. bracelet.js (links and end links) and clasp.js (the clasp across the seam) both build from solveBand().
 //
 // How an Oyster link is made, and so how this chain bends: a link is one rigid piece of three bars, two outer bars side
-// by side and a centre bar set half a link further along, held together by a fixed pin. Links are joined to each other
-// by a screw, and the chain turns only at the screws, once per link. Pin k of the loop is the screw at s = k * pitch.
-// Link k (segment k, pin k to pin k + 1) is straight and carries:
-//   outer bars   from s = k * pitch - pitch / 4   to   k * pitch + 3 * pitch / 4      (screw k passes through them)
-//   centre bar   from s = k * pitch + pitch / 4   to   k * pitch + 5 * pitch / 4      (screw k + 1 passes through it)
-// so the outer bars of link k + 1 sit either side of the far end of link k's centre bar. At the case the end link's
-// centre tab takes the place of a centre bar and holds screw 0; at the clasp the clasp's outer knuckles take the place
-// of outer bars and hold screw N.
+// by side and a centre bar set further along, held together by a fixed pin. Links are joined to each other by a
+// screw, and the chain turns only at the screws, once per link. Pin k of the loop is the screw at s = k * pitch.
+// Link k (segment k, pin k to pin k + 1) carries (kit/knuckle.js, r being half the link's thickness):
+//   outer bars   from s = k * pitch - r         to   (k + 1) * pitch - r - gap   (a round about screw k, then a crisp end)
+//   centre bar   from s = k * pitch + r + gap   to   (k + 1) * pitch + r         (a crisp end, then a round about screw k + 1)
+// so screw k passes through the rounds of link k's outer bars and of link k - 1's centre bar, and the rows' seams are a
+// thickness plus a gap apart (0.3 of the pitch). At the case the end link's centre tab takes the place of a centre bar
+// and holds screw 0; at the clasp the clasp's outer knuckles take the place of outer bars and hold screw N.
 import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
+import { knuckleBars } from '../../kit/knuckle.js';
 import { D, lugSlope, underLugTop } from './dims.js';
 
 /** Written figures, mm. Estimates are marked in the research file. */
@@ -32,7 +33,7 @@ export const BAND = {
   rowCentre: 8.0,      // centre row at the lugs; it loses centreTaper of the band's taper
   centreTaper: 0.07,   // share of the taper the centre row takes: 8.0 at the lugs, 7.7 at the clasp
   rowGap: 0.08,        // clearance between neighbouring rows
-  endGap: 0.5,         // clearance between consecutive bars in a row, at the top face
+  endGap: 0.16,        // between a bar's crisp end and the next link's round (kit/link.js, OYSTER.gap: 0.016 of the pitch)
   topGap: 0.12,        // the end link's top sits this far below the lug tops
   pinBaseY: 22.3,      // where along the lug-top curve the first screw is hung (the curve runs on past the tip)
   // wrist shape for kit/loop.js: where along the half the turn is tightest, and how flat the rest is. These are the
@@ -63,13 +64,12 @@ export function rowsAt(w, o = BAND) {
 }
 
 /**
- * Where the bars of link k lie along the chain, as distances from pin 0, before the end gaps are taken off:
- * { outer: [s0, s1], centre: [s0, s1] }. Both are straight along segment k's heading; the outer bars start a quarter
- * link behind pin k and the centre bar ends a quarter link past pin k + 1.
+ * Where the bars of link k lie along the chain, as distances from pin 0: { outer: [s0, s1], centre: [s0, s1] }. The
+ * outer bars start half a thickness behind pin k (the back of their round) and the centre bar ends half a thickness
+ * past pin k + 1 (the front of its round).
  */
 export function barsOf(k, o = BAND) {
-  const p = o.pitch;
-  return { outer: [k * p - p / 4, k * p + (3 * p) / 4], centre: [k * p + p / 4, k * p + (5 * p) / 4] };
+  return knuckleBars(k, { pitch: o.pitch, r: o.thicknessUp, gap: o.endGap });
 }
 
 /** Bracelet width at a distance s along the chain from pin 0 (negative s, between the lugs, is the lug width). */
@@ -90,7 +90,7 @@ export function solveBand(o = BAND) {
   const p0 = firstPin(o);
   const L = solveLoop(o, { pin0: p0 });
   const failures = checkLoop(L);
-  const N = o.segments, q = o.pitch / 4;
+  const N = o.segments, r = o.thicknessUp;
   // The written pin0 must be the one the build uses, so a check of the written figures is a check of this loop.
   if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) failures.push(`the written pin0 ${o.pin0} is not the pin hung from the lug top, [${p0.map(v => v.toFixed(3))}]`);
   // The end link fits between the lugs.
@@ -104,8 +104,8 @@ export function solveBand(o = BAND) {
     const pts = [[p, `pin ${k}`]];
     if (k < N) {
       const c = Math.cos(L.heading[k]), s = Math.sin(L.heading[k]);
-      if (k > 0) pts.push([[p[0] - q * c, p[1] - q * s], `the near end of link ${k}'s outer bars`]);
-      pts.push([[p[0] + 5 * q * c, p[1] + 5 * q * s], `the far end of link ${k}'s centre bar`]);
+      if (k > 0) pts.push([[p[0] - r * c, p[1] - r * s], `the near end of link ${k}'s outer bars`]);
+      pts.push([[p[0] + (o.pitch + r) * c, p[1] + (o.pitch + r) * s], `the far end of link ${k}'s centre bar`]);
     }
     for (const [[y, z], what] of pts) {
       if (z + o.thicknessUp > D.backZ && Math.abs(y) < D.backR) failures.push(`${what} sits inside the case back`);

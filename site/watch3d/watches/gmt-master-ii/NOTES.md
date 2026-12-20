@@ -150,3 +150,38 @@ Tag in `index.js`: `M.lume.userData.lume = { color: '#3a8cff', strength: 1 }`. R
   blue glow") ; https://www.bobswatches.com/rolex-blog/rolex-news/rolex-126710-gmt-master-ii-ultimate-buying-guide.html ;
   https://www.rolexforums.com/showthread.php?t=650774 (no lume pip on the GMT bezel) ;
   https://www.betteridge.com/Rolex/GMT+Master-II-M126710BLRO+0001/p/17303780
+
+## Jubilee link shape (2026-12-20)
+
+The owner's note: "the jubilee bracelets are slightly off too". The bracelet is now built by the kit
+(`kit/jubilee.js`, with `JUBILEE` in `kit/link.js`; `docs/watch3d-playbook.md` section 4.1 has the measured ratios
+and their sources), and `bracelet.js` here is a thin wrapper that hands it this watch's `band.js`, loop, lugs and
+materials. Seen from the side every piece is a half-moon: a flat wrist side with small round corners and one arc
+over the top with no flat in it, so the valley between two links is a deep V. A visible link is 5.6 long and 2.55
+thick (2.2 to 1; the photographs give 2.0 to 2.5). The pins sit low (1.0 above the wrist side, 1.55 below the
+crown), which is what lets the lower corners of two links clear each other as the loop bends. The three centre
+pieces are rounded across as well. Where an earlier section of this file describes the links or gives the counts,
+this section replaces it.
+
+What was wrong before, against the photographs:
+- the links were pills, not half-moons: the pin at mid-thickness, the wrist side rounded about each pin, the top a
+  flat curve; 5.68 long and 3.0 thick, a little thick;
+- two grey pin-end discs stood proud on every outer flank, on both sides. The real flanks are clean.
+Rows (5.5 / 3.0 / 3.0 / 3.0 / 5.5), finishes, the 20 to 16 taper, the brick offset and the end link's five-row
+face were right and are kept.
+
+- Changed figures: `band.js` `thicknessDown` 1.45 to 1.0 and `endGap` 0.12 to 0.2. `thicknessUp` stays 1.55, so
+  the pin line, the loop and the clasp's seat are where they were. `clasp.js`: only its wrist-side check changed
+  (`wristMax: 1.95` in place of `thicknessDown + 0.5`).
+- No pins or washers are drawn (they would always be inside steel). A dark sheet in each segment, level with the
+  links' end faces, shuts the hairlines between the rows and the slit between two links from straight above: a
+  trick, stated.
+- Slotted screw heads on the last four links of each half only, on the 9 o'clock side.
+- Measures: 736,705 triangles in 253 draw calls (before: 823,217 in 285); bracelet 131,248 triangles;
+  `bracelet.js` 39 lines (was 350).
+- Checks, graphics card (ANGLE, NVIDIA RTX 5090), strict six views and two link close-ups
+  (`links-side=90,0,36,0,31.5,-12`, `links-top=0,75,36,0,31.5,-12`): exit 0, 0 warnings. Loop check: passes (36
+  pins, 34 links, 130.6 mm, largest joint turn 12.1 degrees). The builder's own check: least room between two
+  links of a row at the loop's angles 0.054; the end link 0.146 and 0.142 from the first links. That check was
+  seen to fail (0.019 on the Datejust with a smaller corner radius).
+- Before and after: `~/Pictures/watch3d/oyster-bracelet/gmt-master-ii-before-after.jpg`.
