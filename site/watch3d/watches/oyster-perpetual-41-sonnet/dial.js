@@ -208,12 +208,12 @@ function paintRehaut(strip, W, H, look) {
   };
   for (let k = 0; k < 6; k++) {
     for (const deg of [RH.firstDeg + RH.stepDeg * k, 360 - RH.firstDeg - RH.stepDeg * k]) {
-      at(deg); mark(() => letters(x, 'ROLEX', capL, { weight: 500, fit: RH.wordW }));
+      at(deg); mark(() => letters(x, 'ROLEX', capL, { weight: 400, fit: RH.wordW }));
     }
   }
   at(0); mark(() => drawCoronet(x, 0, 0, RH.coronetSeen * SLOPE / RADIAL));
   // The serial, centred on 6 o'clock where the strip's two ends meet: set once at each end so it joins.
-  for (const dx of [0, W]) { at(180, dx); mark(() => letters(x, RH.serial, capL, { weight: 500, fit: RH.serialW })); }
+  for (const dx of [0, W]) { at(180, dx); mark(() => letters(x, RH.serial, capL, { weight: 400, fit: RH.serialW })); }
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
@@ -291,7 +291,9 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   // Rehaut ring: polished/satin steel with ROLEX engraved round it, the coronet at 12 and the serial at 6.
   const SW = Math.min(8192, renderer.capabilities.maxTextureSize), SH = 160;
   const strip = softCanvas(SW, SH), rstrip = softCanvas(SW, SH);
-  paintRehaut(strip, SW, SH, { base: '#c6cac9', edges: ['rgba(80,92,88,0.22)', 'rgba(0,0,0,0)', 'rgba(255,255,255,0.20)'], ink: '#363f3d', shade: '#f6f9f8' });   // engraved: the cut is dark, its lower lip catches the light
+  // Steel, not white paper: a mid-to-light grey with a little of the dial's green in it. The engraved ROLEX is only slightly
+  // darker than the metal, fine and quiet (fix round 4; the one before had a bright ring and a near-black ink).
+  paintRehaut(strip, SW, SH, { base: '#9aa5a1', edges: ['rgba(58,76,68,0.22)', 'rgba(0,0,0,0)', 'rgba(255,255,255,0.14)'], ink: '#7d8a85', shade: '#b4bdb9' });   // engraved: the cut is a shade darker, its lower lip a shade lighter
   paintRehaut(rstrip, SW, SH, { base: 'rgb(0,84,0)', ink: 'rgb(0,200,0)', shade: null });   // engraved letters scatter: rougher
   const engraving = keep(new THREE.CanvasTexture(strip.c)); engraving.colorSpace = THREE.SRGBColorSpace; engraving.anisotropy = M.maxAniso;
   const scatter = keep(new THREE.CanvasTexture(rstrip.c)); scatter.anisotropy = M.maxAniso;
@@ -299,7 +301,7 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   const ringMat = keep(M.rehaut.clone());
   ringMat.name = 'rehaut'; ringMat.color.set(0xffffff); ringMat.map = engraving;
   ringMat.metalness = 1; ringMat.roughness = 1; ringMat.roughnessMap = scatter;
-  ringMat.envMap = room.texture; ringMat.envMapIntensity = 1.2;
+  ringMat.envMap = room.texture; ringMat.envMapIntensity = 0.85;
   const ringGeo = keep(rehautGeometry());
   const ring = new THREE.Mesh(ringGeo, ringMat);
   ring.name = 'rehaut'; ring.receiveShadow = true;
