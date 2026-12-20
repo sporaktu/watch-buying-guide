@@ -53,10 +53,12 @@ export const CLASP = {
   bowSpan: 15.6,           // NOT IN DIMS: [E] arch smoothly reaches zero near the pin knuckles
 
   // Raised embossed 5-point Rolex coronet on cover just behind curved crescent lip (specific to ref. 124300).
-  coronet: 4.35,           // NOT IN DIMS: [R] coronet height (~4.2 wide across balls on 8.44 mm centre band)
-  coronetY: -6.15,         // NOT IN DIMS: [R] balls reach -8.33 (~1.42 behind crescent lip -9.75); base at -3.98
-  relief: 0.34,            // NOT IN DIMS: [E] embossed relief height above brushed centre band
-  embolden: 0.13,          // NOT IN DIMS: [E] thicken slim dial coronet prongs for crisp stamped clasp relief
+  // UPRIGHT in clasp view (rotateY(PI) keeps +Y pointing up): oval base at bottom (near crescent seam),
+  // 5 tapering prongs with ball tips pointing UP (+Y toward 12 o'clock). Same outline as dial.js applied coronet.
+  coronet: 4.20,           // NOT IN DIMS: [R] coronet height (~3.95 wide across balls on 8.44 mm centre band)
+  coronetY: -5.85,         // NOT IN DIMS: [R] oval base sits cleanly behind crescent lip (-9.75); balls point up
+  relief: 0.30,            // NOT IN DIMS: [E] embossed relief height above brushed centre band
+  embolden: 0.08,          // NOT IN DIMS: [E] slight thickening for stamped clasp legibility
 
   // Outer-row knuckles at both ends holding the terminal screws at y = +-BAND.head.
   padTop: BAND.thicknessUp, // [E] matches link top height cleanly
@@ -450,75 +452,70 @@ function screwEnd(slotted, k = 1) {
   ]).rotateZ(0.45);
 }
 
+function embossedShape(outer, hole, z0, z1, bevel = 0.06, bThick = 0.08) {
+  const shape = new THREE.Shape(outer.map(([x, y]) => new THREE.Vector2(x, y)));
+  if (hole && hole.length) {
+    shape.holes.push(new THREE.Path(hole.map(([x, y]) => new THREE.Vector2(x, y)).reverse()));
+  }
+  const depth = Math.max(0.02, z1 - z0 - bThick);
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth,
+    bevelEnabled: true,
+    bevelThickness: bThick,
+    bevelSize: bevel,
+    bevelSegments: 3,
+    curveSegments: 16,
+  });
+  g.translate(0, 0, z0);
+  const nonIdx = g.index ? g.toNonIndexed() : g;
+  if (!nonIdx.attributes.normal) nonIdx.computeVertexNormals();
+  return nonIdx;
+}
+
 /**
  * Raised embossed 5-point Rolex coronet seated on the brushed centre band.
- * Rotated Math.PI ([-x, -y]) so the 5 prongs/balls fan toward the 6 o'clock crescent seam (y < 0)
- * and the oval base points toward the 12 o'clock long cover (y > 0), matching both live & official OP 41 photos.
+ * Exact same outline as dial.js's applied coronet (scaled to w/h = 0.94 with circular balls),
+ * built UPRIGHT (oval base at bottom -Y, five tapering prongs with ball tips pointing UP +Y).
+ * Note: rotateY(Math.PI) preserves +Y, so it reads upright in clasp view when worn.
  */
 function buildEmbossedCoronet(baseO) {
   const polished = [];
   const dark = [];
-  const rawShapes = coronetShapes(C.coronet, 0, 0, 16).map((poly) =>
-    poly.map(([x, y]) => [-x, -y])
-  );
-  // Base oval ring centre & radii (prongs start right on this ring so zero gap shows).
-  const rx = 0.34 * C.coronet, ry = 0.145 * C.coronet, ringCy = 0.335 * C.coronet;
-  const surfLift = 0.04; // sit squarely above the slightly crowned centre band (+0.025)
+  const h = C.coronet;
+  const w = h * (3.34 / 3.55); // exact dial.js applied coronet ratio
+  const raw = coronetShapes(h, 0, 0, 24);
+  let x0 = Infinity, x1 = -Infinity;
+  for (const poly of raw) for (const p of poly) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); }
+  const k = w / (x1 - x0);
+  const sq = (poly) => poly.map(([px, py]) => [px * k, py]);
 
-  // Build each prong cleanly from inside the oval ring to the centre of its ball tip.
+  const z0 = -0.04;
+  const zTop = C.relief;
+
+  // 5 tapering prongs + domed ball tips (pointing UP toward +Y)
   for (let i = 0; i < 5; i++) {
-    const prong = rawShapes[i * 2];
-    const ball = rawShapes[i * 2 + 1];
-    const bx = ball.reduce((s, p) => s + p[0], 0) / ball.length;
-    const by = ball.reduce((s, p) => s + p[1], 0) / ball.length;
-    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) + 0.05;
-
-    // coronetShapes prongs are [footR, tipR, tipL, footL] -> end midpoints are (0,3) and (1,2).
-    const m03 = [(prong[0][0] + prong[3][0]) / 2, (prong[0][1] + prong[3][1]) / 2];
-    const m12 = [(prong[1][0] + prong[2][0]) / 2, (prong[1][1] + prong[2][1]) / 2];
-    const rawFoot = Math.hypot(m03[0] - bx, m03[1] - by) > Math.hypot(m12[0] - bx, m12[1] - by) ? m03 : m12;
-    // Tuck the foot slightly deeper into the oval ring band so zero daylight or gap ever shows.
-    const fdx = rawFoot[0] - bx, fdy = rawFoot[1] - by, fl = Math.hypot(fdx, fdy);
-    const foot = [rawFoot[0] + (fdx / fl) * 0.22, rawFoot[1] + (fdy / fl) * 0.22];
-    const dx = bx - foot[0], dy = by - foot[1];
-    const len = Math.hypot(dx, dy);
-    const ang = Math.atan2(dy, dx) - Q;
-
-    // Tapered rod (+Y goes from foot to ball): radiusTop=narrower at ball, radiusBottom=wider at ring.
-    const rod = new THREE.CylinderGeometry(0.11, 0.22, len, 18, 1);
-    rod.scale(1, 1, 0.85);
-    rod.rotateZ(ang);
-    rod.translate((foot[0] + bx) / 2, (foot[1] + by) / 2, surfLift + 0.13);
-    polished.push(rod);
-
-    // Smooth domed ball seated cleanly on the tip of the prong, matching prong crest height.
-    polished.push(
-      new THREE.SphereGeometry(br, 20, 12)
-        .rotateX(Q)
-        .scale(1, 1, 0.68)
-        .translate(bx, by, surfLift + 0.16)
-    );
+    const prong = insetPoly(sq(raw[2 * i]), -C.embolden * 0.45);
+    polished.push(embossedShape(prong, null, z0, zTop - 0.03, 0.045, 0.09));
+    const ball = raw[2 * i + 1];
+    let cx = 0, cy = 0;
+    for (const p of ball) { cx += p[0]; cy += p[1]; }
+    cx /= ball.length; cy /= ball.length;
+    const r = Math.hypot(ball[0][0] - cx, ball[0][1] - cy) * Math.sqrt(k) + 0.03;
+    polished.push(new THREE.SphereGeometry(r, 20, 12).rotateX(Q).scale(1, 1, 0.72).translate(cx * k, cy, zTop * 0.56));
   }
 
-  // Smooth rounded oval ring base (embedded into cover so zero gap shows, crest matches prongs).
-  const ringPts = [];
-  for (let k = 0; k < 28; k++) {
-    const a = (Math.PI * 2 * k) / 28;
-    ringPts.push(new THREE.Vector3(Math.cos(a) * rx, ringCy + Math.sin(a) * ry, 0));
-  }
-  const ringCurve = new THREE.CatmullRomCurve3(ringPts, true);
-  const ringGeo = new THREE.TubeGeometry(ringCurve, 48, 0.17, 14, true);
-  ringGeo.scale(1, 1, 0.90);
-  ringGeo.translate(0, 0, surfLift + 0.12);
-  polished.push(ringGeo);
+  // Curved band with hollow oval aperture + lower oval jewel (matching dial.js applied coronet)
+  const band = insetPoly(sq(raw[10]), -0.05);
+  const aperture = sq(coronetAperture(h, 0, 0, 24));
+  const jewel = insetPoly(sq(raw[11]), -0.03);
+  polished.push(embossedShape(band, aperture, z0, zTop, 0.05, 0.09));
+  polished.push(embossedShape(jewel, null, z0, zTop - 0.04, 0.04, 0.07));
 
-  // Subtle dark hollow eyelet strictly inside the oval ring base (flush above cover).
-  const eye = new THREE.CylinderGeometry(1, 1, 0.08, 24)
-    .rotateX(Q)
-    .scale(rx * 0.78, ry * 0.68, 1)
-    .translate(0, ringCy, surfLift + 0.02);
-  dark.push(eye);
+  // Subtle dark recess strictly inside the hollow oval aperture so the eyelet pops cleanly
+  const eye = aperture.map(([px, py]) => [px * 0.90, py]);
+  dark.push(embossedShape(eye, null, -0.02, 0.07, 0, 0.01));
 
+  // Gentle normal tilt keeps the embossed faces reflecting bright studio light cleanly
   const tilt = Math.atan(bowSlope(C.coronetY));
   return {
     polished: join(polished).rotateX(tilt).translate(0, C.coronetY, baseO),

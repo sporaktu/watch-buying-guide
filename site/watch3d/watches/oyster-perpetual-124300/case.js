@@ -41,7 +41,7 @@ const CROWN_FLUTE_DEPTH = 0.38;  // NOT IN DIMS: valley floor at r = 2.62 (sharp
 const CROWN_VALLEY = 0.08;       // NOT IN DIMS: narrow valley floor share of pitch (near-V groove)
 const CROWN_SLOPE = 0.36;        // NOT IN DIMS: steep triangular flank share each side (0.20 sharp ridge)
 const CROWN_TUBE_R = 1.95;       // NOT IN DIMS: crown tube neck radius extending into flank
-const CROWN_RELIEF = 0.11;       // NOT IN DIMS: raised relief height of coronet & bar for sharper contrast
+const CROWN_RELIEF = 0.14;       // NOT IN DIMS: raised relief height of embossed coronet & Twinlock bar
 const CROWN_FACE_R = 1.98;       // NOT IN DIMS: radius of recessed satin end disc inside outer lip
 const CROWN_CORONET_H = 2.40;    // NOT IN DIMS: coronet emblem height on crown face (crop_crown.png)
 const CROWN_CORONET_Y = 0.42;    // NOT IN DIMS: vertical center shift toward dial (+Z)
@@ -372,26 +372,36 @@ function crown(M) {
   const ep = end.attributes.position, euv = end.attributes.uv;
   for (let i = 0; i < ep.count; i++) euv.setXY(i, ep.getX(i) / BRUSH_TILE, ep.getY(i) / BRUSH_TILE);
 
+  // Same five-point coronet outline & w/h ratio (3.34/3.55 = 0.94) as dial.js's applied coronet,
+  // with circular ball tips, embossed rounded bevels, hollow oval base, lower jewel, and single Twinlock bar '—'.
   // Map coronet (cx, cy) -> local (-cy, cx) so after rotation.y = +PI/2:
-  //   +cy (prongs) maps to local -X -> world +Z (UP, toward dial)
-  //   -cy (bar)    maps to local +X -> world -Z (DOWN, toward caseback)
+  //   +cy (prongs/balls) maps to local -X -> world +Z (UP, toward dial)
+  //   -cy (oval base/bar) maps to local +X -> world -Z (DOWN, toward caseback)
   const toLocal = (poly) => poly.map(([x, y]) => [-y, x]);
-  const shapes = coronetShapes(CROWN_CORONET_H, 0, CROWN_CORONET_Y, 16);
-  const aperture = coronetAperture(CROWN_CORONET_H, 0, CROWN_CORONET_Y, 20);
-  // Last two shapes from coronetShapes are the curved band ring (index length - 2) and lower oval jewel base.
+  const ch = CROWN_CORONET_H, cw = ch * (3.34 / 3.55);
+  const raw = coronetShapes(ch, 0, 0, 24);
+  let rx0 = Infinity, rx1 = -Infinity;
+  for (const poly of raw) for (const p of poly) { rx0 = Math.min(rx0, p[0]); rx1 = Math.max(rx1, p[0]); }
+  const sk = cw / (rx1 - rx0);
+  const shift = (poly) => poly.map(([px, py]) => [px * sk, py + CROWN_CORONET_Y]);
+  const aperture = shift(coronetAperture(ch, 0, 0, 24));
   const reliefParts = [];
-  for (let i = 0; i < shapes.length; i++) {
-    const poly = toLocal(shapes[i]);
-    if (i === shapes.length - 2) {
-      reliefParts.push(extrudedPolyWithHole(poly, toLocal(aperture), zFace - 0.01, L + 0.03, 0.024));
-    } else if (i === shapes.length - 1) {
-      continue;
-    } else {
-      reliefParts.push(bevelPlate(poly, zFace - 0.01, L + 0.03, 0.028));
-    }
+  for (let i = 0; i < 5; i++) {
+    reliefParts.push(extrudedPolyWithHole(toLocal(shift(raw[2 * i])), null, zFace - 0.01, L + 0.04, 0.028));
+    const ball = raw[2 * i + 1];
+    let bx = 0, by = 0;
+    for (const p of ball) { bx += p[0]; by += p[1]; }
+    bx /= ball.length; by /= ball.length;
+    const br = Math.hypot(ball[0][0] - bx, ball[0][1] - by) * Math.sqrt(sk) + 0.015;
+    const sg = new THREE.SphereGeometry(br, 18, 12);
+    sg.scale(1, 1, 0.72);
+    sg.translate(-(by + CROWN_CORONET_Y), bx * sk, zFace + CROWN_RELIEF * 0.60);
+    reliefParts.push(sg.index ? sg.toNonIndexed() : sg);
   }
+  reliefParts.push(extrudedPolyWithHole(toLocal(shift(raw[10])), toLocal(aperture), zFace - 0.01, L + 0.04, 0.028));
+  reliefParts.push(extrudedPolyWithHole(toLocal(shift(raw[11])), null, zFace - 0.01, L + 0.02, 0.022));
   const barPoly = toLocal(pillPoly(0, CROWN_BAR_Y, CROWN_BAR_W, CROWN_BAR_H, 10));
-  reliefParts.push(bevelPlate(barPoly, zFace - 0.01, L + 0.03, 0.028));
+  reliefParts.push(extrudedPolyWithHole(barPoly, null, zFace - 0.01, L + 0.04, 0.028));
 
   const g = new THREE.Group();
   g.name = 'crown';
