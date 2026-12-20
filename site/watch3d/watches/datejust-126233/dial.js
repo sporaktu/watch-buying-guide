@@ -97,7 +97,7 @@ function dateDisc() {
     lastDay = day;
     x.fillStyle = '#f5ecd2'; x.fillRect(-half, -half, 2 * half, 2 * half);
     x.fillStyle = '#1a1408';
-    digits(x, String(day), 1.9, { weight: 0.16 });
+    digits(x, String(day), 2.3, { weight: 0.16 }); // fills the 3.4 x 2.6 window; the raised dome reads as the magnifier
     tex.needsUpdate = true;
   };
   paint(26);

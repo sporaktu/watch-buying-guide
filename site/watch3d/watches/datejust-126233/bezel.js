@@ -187,10 +187,10 @@ function glassBody(floor, gain) {
   });
 }
 
-/** The Cyclops dome: a superellipse (rounded-rectangle) lens over the date window, apex 0.55 mm above the
+/** The Cyclops dome: a superellipse (rounded-rectangle) lens over the date window, apex 1.1 mm above the
  *  flat crystal, with a thin glass rim at its perimeter. Built in the watch frame, centred on the origin. */
 function cyclopsDome(M) {
-  const A = 1.85, B = 1.45, EXP = 4, RISE = 0.55, NR = 12, NT = 96;
+  const A = 2.0, B = 1.55, EXP = 4, RISE = 1.1, NR = 12, NT = 96;
   const pt = (rho, theta) => {
     const c = Math.cos(theta), s = Math.sin(theta);
     const x = A * rho * Math.sign(c) * Math.pow(Math.abs(c), 2 / EXP);
@@ -224,15 +224,20 @@ function cyclopsDome(M) {
   mat.roughness = 0.006;
   const dome = part(domeGeo, mat, 'crystal cyclops', { cast: false, receive: false });
   dome.renderOrder = 21;
+  // A body under the reflective shell: the kit's glass only adds reflections, so face-on the dome would
+  // vanish against the pale dial. The fresnel tint keeps a little face-on and grows on the sloped sides,
+  // which is where a raised lens shows.
+  const body = part(domeGeo, glassBody(0.18, 0.55), 'crystal cyclops body', { cast: false, receive: false });
+  body.renderOrder = 20;
   const rimGeo = gridGeo(2, NT + 1,
-    (i, j, out) => { const p = pt(0.88 + 0.12 * i, TAU * j / NT); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
+    (i, j, out) => { const p = pt(0.78 + 0.22 * i, TAU * j / NT); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
     (i, j, out) => { out[0] = j / NT; out[1] = i; }, { closedJ: true, flip: true });
-  const rimMat = new THREE.MeshStandardMaterial({ color: 0x6f88a0, metalness: 0, roughness: 0.15, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide });
+  const rimMat = new THREE.MeshStandardMaterial({ color: 0x6f88a0, metalness: 0, roughness: 0.15, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide });
   const rim = part(rimGeo, rimMat, 'crystal cyclops rim', { cast: false, receive: false });
   rim.renderOrder = 22;
   const grp = new THREE.Group();
   grp.name = 'cyclops';
-  grp.add(dome, rim);
+  grp.add(body, dome, rim);
   return grp;
 }
 
@@ -264,8 +269,8 @@ function crystal(M) {
   a.renderOrder = 20; b.renderOrder = 19; e.renderOrder = 18;
   g.add(a, b, e);
   // Cyclops: a magnifier dome over the date window at 3 o'clock, standing proud of the flat crystal.
-  // A rounded-rectangle footprint hugging the window (3.7 x 2.9 mm), rising 0.55 mm, with a thin
-  // glass rim at its edge so it reads face-on, as the GMT's Cyclops does.
+  // A rounded-rectangle footprint hugging the window (4.0 x 3.1 mm), rising 1.1 mm, with a glass rim
+  // at its edge and a fresnel body so it reads face-on, as the GMT's Cyclops does.
   const dome = cyclopsDome(M);
   dome.position.set(D.dateR, 0, 0);
   g.add(dome);
