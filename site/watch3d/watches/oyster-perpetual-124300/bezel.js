@@ -20,8 +20,9 @@ const UNDER_R = 16.45;      // underside runs in here, then a skirt drops into t
 const SEGS = 360;           // angular resolution (chord error < 0.001 mm)
 const STEP = 0.01;          // section sampling step for tangent/normal calculation, mm
 // Stated shading trick (mirrors kit/env.js bright front wall + softboxes instead of dark mid-horizon walls/black flags):
-// keeps the physical bezel dome fuller while compressing outward normal tilt on the upper face toward +Z.
-const DOME_NORMAL_LEAN = 0.42;
+// keeps the physical bezel dome fuller while smoothly compressing outward normal tilt across the upper face toward +Z.
+const DOME_NORMAL_LEAN = 0.22;
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // Sapphire tuning on this build's own copies of M.crystal / M.crystalInner.
 // Rolex OP 41 124300 has confirmed underside anti-reflective coating (The Watch Observer),
@@ -128,11 +129,15 @@ function turned(rows, { segs = SEGS, bend = 2.8, reach = 0.35 } = {}) {
   const N = g.attributes.normal, cols = segs + 1;
   for (let i = 0; i < keep.length; i++) {
     const [r, z, rawNr, rawNz] = keep[i];
-    // Compress outward tilt smoothly across the visible upper dome so front & hero views mirror the
-    // bright front studio wall/softboxes rather than env.js's dark room band and black flags.
+    // Smoothly compress outward tilt across the visible upper dome so front & hero views mirror the
+    // bright front studio wall/softboxes (env.js [0,8,46] ±33 deg) rather than the dark room band and black flags.
     let nr = rawNr, nz = rawNz;
-    if (z >= D.bezelBandZ + 0.05 && r >= D.bezelInnerR + 0.08 && rawNz > 0.15) {
-      const ang = Math.atan2(rawNr, rawNz) * DOME_NORMAL_LEAN;
+    const w = smooth(D.bezelBandZ - 0.05, D.bezelBandZ + 0.45, z)
+      * smooth(D.bezelInnerR + 0.02, D.bezelInnerR + 0.24, r)
+      * smooth(0.15, 0.45, rawNz);
+    if (w > 0) {
+      const lean = 1 + (DOME_NORMAL_LEAN - 1) * w;
+      const ang = Math.atan2(rawNr, rawNz) * lean;
       nr = Math.sin(ang);
       nz = Math.cos(ang);
     }
@@ -166,8 +171,15 @@ function buildSteelBezel(M) {
     slopeFrom: slopeAngles.length ? Math.min(...slopeAngles) : 0,
     slopeTo: slopeAngles.length ? Math.max(...slopeAngles) : 0,
   };
+  // Clone M.polished (never mutating kit material) with a tiny softness/lift so the wide curved dome
+  // reads bright silvery-white like studio light-tent photography instead of narrow dark slabs.
+  const bezelMat = M.polished.clone();
+  bezelMat.name = 'bezelSteel';
+  bezelMat.color.set(0xd8dce0);
+  bezelMat.roughness = 0.072;
+  bezelMat.envMapIntensity = 1.25;
   return {
-    meshes: [part(body, M.polished, 'bezel'), part(under, M.polished, 'bezel underside')],
+    meshes: [part(body, bezelMat, 'bezel'), part(under, bezelMat, 'bezel underside')],
     shape,
   };
 }
