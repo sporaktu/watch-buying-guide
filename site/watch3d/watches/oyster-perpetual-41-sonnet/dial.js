@@ -135,9 +135,10 @@ function slab(outer, holes, z0, z1, bev) {
   return g;
 }
 
+// NOT IN DIMS: single baton width 1.45 across the frame (coordinator's measure on the maker's front picture; research said 1.0).
 // Markers. NOT IN DIMS: heights. Rim top 6.44, inlay top 6.46 (both under D.markerTop 6.5); the rim is chamfered 0.07.
 const RIM_TOP = D.markerTop - 0.06, RIM_BEV = 0.07, RIM_W = 0.14, LUME_TOP = D.markerTop - 0.04, LUME_BEV = 0.03;
-const BAR = { single: { w: 1.0, r0: 9.85, r1: 13.85 }, dbl: { w: 1.3, r0: 9.55, r1: 14.02, pitch: 1.44 } };
+const BAR = { single: { w: 1.45, r0: 9.85, r1: 13.85 }, dbl: { w: 1.3, r0: 9.55, r1: 14.02, pitch: 1.44 } };
 
 const turn = (pts, deg) => {
   const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG);
