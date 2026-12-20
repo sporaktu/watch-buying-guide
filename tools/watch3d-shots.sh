@@ -7,9 +7,10 @@
 #        tools/watch3d-shots.sh --scale 2 http://127.0.0.1:8773/site/ slide-rule-chronograph /tmp/close \
 #          crown=80,5,60,20,0,6 clasp-under=0,-60,120,0,-30,-20
 #
-# Writes hero.png front.png side.png back.png clasp.png bracelet.png into <out-dir>: the window at 1440 by 900, with
-# the watch showing in the masthead (?full=1) and its hands at 10:08:30. Each shot gets a fresh profile, so nothing a
-# visit stores changes the next one.
+# Writes hero.png front.png side.png back.png clasp.png bracelet.png preview.png into <out-dir>: the window at 1440 by
+# 900, with the watch showing in the masthead (?full=1) and its hands at 10:08:30. Each shot gets a fresh profile, so
+# nothing a visit stores changes the next one. preview.png is the slight three-quarter angle used for Discord/Open Graph
+# link previews (PREVIEW_CAM below, also read by tools/embeds.mjs).
 #
 # Date and zone. The page's clock is frozen at 10:08:30 on 26 November 2026 (?time=10:08:30&date=2026-11-26), and
 # Chromium runs with TZ=Asia/Tokyo, so the same picture comes out on any day and on any machine: without them a date
@@ -82,7 +83,7 @@ extra=("$@")
 for e in "${extra[@]}"; do
   name=${e%%=*}
   if [ "$name" = "$e" ] || ! [[ "$name" =~ ^[a-z0-9-]+$ ]]; then echo "not name=cam: $e" >&2; usage; fi
-  case " hero front side back clasp bracelet " in *" $name "*) echo "$name is one of the six views" >&2; exit 2 ;; esac
+  case " hero front side back clasp bracelet preview " in *" $name "*) echo "$name is one of the built-in views" >&2; exit 2 ;; esac
 done
 here=$(cd "$(dirname "$0")" && pwd)
 
@@ -101,6 +102,7 @@ case "${WATCH3D_RENDERER:-gpu}" in
 esac
 limit=90   # seconds of wall-clock time for one Chromium run
 zone=Asia/Tokyo day=2026-11-26   # see "Date and zone" above
+PREVIEW_CAM="28,9,172,0,0,-7"   # slight three-quarter preview angle (az,el,dist,x,y,z), read by tools/embeds.mjs
 
 mkdir -p "$out"
 echo "${WATCH3D_RENDERER:-gpu}" >"$out/renderer"   # read by watch3d-compare.py, which compares only like with like
@@ -137,6 +139,7 @@ for v in hero front side back clasp bracelet; do
   [ "$v" != hero ] && url="${base}?dial=${slug}&full=1&view=${v}&time=10:08:30&date=${day}${query}"
   shoot "$v" "$url"
 done
+shoot preview "${base}?dial=${slug}&full=1&cam=${PREVIEW_CAM}&time=10:08:30&date=${day}${query}"
 for e in "${extra[@]}"; do
   shoot "${e%%=*}" "${base}?dial=${slug}&full=1&cam=${e#*=}&time=10:08:30&date=${day}${query}"
 done

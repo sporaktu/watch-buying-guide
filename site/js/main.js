@@ -52,6 +52,13 @@ async function route(hash, y){
   const sec = id ? sectionOf(id) : '';
   if (sec) await ensure(sec);
   const m = sec === 'picks' ? mod.picks : sec === 'index' ? mod.brands : null;
+  if (id === 'map' && !params) {
+    document.dispatchEvent(new Event('wbm-map-open'));
+    if (y != null) return restore(y);
+    const t = $('map');
+    if (t) t.scrollIntoView({block: 'start'});
+    return;
+  }
   if (m) {
     // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a
     // new one, plain #picks or #index keeps what the list shows now, and the address is made to say it, so coming back
@@ -59,6 +66,10 @@ async function route(hash, y){
     if (params || y != null) m.apply(params || new URLSearchParams());
     // The address is then written the way the list writes it (#brands becomes #index, a page past the end the last page).
     setHash(sec, m.params());
+    if (sec === 'index' && params && params.get('brand')) {
+      if (y != null) return restore(y);
+      return;
+    }
   }
   if (y != null) return restore(y);
   // The working models follow their own addresses (#lab-tachymeter) once loaded: lab.js picks the model and scrolls.

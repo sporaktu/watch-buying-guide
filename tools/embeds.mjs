@@ -1,0 +1,895 @@
+#!/usr/bin/env node
+// Generates static share pages and Open Graph / Discord preview images, and verifies them in CI.
+//
+// Outputs (all committed under site/):
+//   site/index.html                OG / Twitter / theme-color block between <!-- og:start --> and <!-- og:end -->
+//   site/map/index.html            share page for the brand map -> ..\/#map
+//   site/watch/<id>/index.html     share page for each 3D watch -> ../../?dial=<face-slug>&full=1
+//   site/brand/<slug>/index.html   share page for every brand -> ../../#index?brand=<slug>
+//   site/og/map.webp               1200x630 brand map preview image (also used for home page)
+//   site/og/watch/<id>.webp        1200x630 3D watch render at PREVIEW_CAM (from tools/watch3d-shots.sh)
+//   site/og/brand/<slug>.webp      1200x630 brand card (only for brands without a 3D watch; 3D-watch brands reuse watch image)
+//   site/og/manifest.json          input hashes and SHA-256 checksums so --check runs fast in CI without Chromium
+//
+// Usage:
+//   node tools/embeds.mjs                    regenerate HTML pages, map image, brand images, and manifest (keeps watch renders)
+//   node tools/embeds.mjs --watches [id...]  also re-bake 3D watch preview renders (all watches, or the named ids)
+//   node tools/embeds.mjs --pages            regenerate HTML pages and update index.html only (no Chromium)
+//   node tools/embeds.mjs --check            verify pages, images, and manifest against current data (CI; no Chromium)
+//
+// Needs headless Chromium + python3 with Pillow only when baking images (not for --check or --pages).
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import http from 'node:http';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+import { withPage, run, UsageError } from './watch3d-browser.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = path.join(ROOT, 'site');
+const OG_DIR = path.join(SITE, 'og');
+const MANIFEST_PATH = path.join(OG_DIR, 'manifest.json');
+const SITE_URL = 'https://sporaktu.github.io/watch-buying-guide/';
+const SITE_NAME = 'Watch Brand Map';
+const CARD_W = 1200, CARD_H = 630;
+const CARD_VERSION = 'v1';
+
+// Read PREVIEW_CAM from tools/watch3d-shots.sh (single source of truth).
+const shotsSh = readFileSync(path.join(ROOT, 'tools', 'watch3d-shots.sh'), 'utf8');
+const camMatch = shotsSh.match(/^PREVIEW_CAM="([^"]+)"/m);
+if (!camMatch) throw new Error('Could not find PREVIEW_CAM in tools/watch3d-shots.sh');
+const PREVIEW_CAM = camMatch[1];
+
+const sha = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 16);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const slugify = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/&/g, ' and ').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const dialSlug = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+function parseRange(s) {
+  const m = /^\$([\d,]+)(?:–([\d,]+)|(\+))$/.exec(s);
+  if (!m) return null;
+  const lo = +m[1].replace(/,/g, '');
+  return [lo, m[3] ? Infinity : +m[2].replace(/,/g, '')];
+}
+
+function loadData() {
+  const ctx = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(SITE, 'watches.js'), 'utf8'), ctx);
+  const watches = ctx.window.WBMWatches;
+  if (!Array.isArray(watches) || !watches.length) throw new Error('site/watches.js defined no WBMWatches');
+
+  const brandsData = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8'));
+  const picksData = JSON.parse(readFileSync(path.join(SITE, 'data', 'picks.json'), 'utf8'));
+  const photosData = JSON.parse(readFileSync(path.join(SITE, 'data', 'photos.json'), 'utf8')).photos;
+
+  const tierBands = [];
+  const brands = [];
+  for (const t of brandsData.tiers) {
+    const m = /^Under \$([\d,]+)$/.exec(t.name);
+    const band = m ? [0, +m[1].replace(/,/g, '')] : parseRange(t.name);
+    if (band) tierBands.push({ id: t.id, name: t.name, band });
+    for (const r of t.rows) {
+      const name = r[0];
+      const [known, value, cred, cool, lines, unusual] = brandsData.ratings[name] || [0, 0, 0, 0, 0, 0];
+      const sum = value + cred + cool;
+      const rng = parseRange(r[3]);
+      const open = !!rng && rng[1] === Infinity;
+      const cost = !rng ? null : open ? rng[0] : Math.sqrt(rng[0] * rng[1]);
+      const des = cred + cool;
+      const worth = sum >= 12 && value >= 4;
+      const skip = sum > 0 && sum <= 6;
+      const link = brandsData.links[name] || {};
+      const steel = brandsData.steel && brandsData.steel[name] ? brandsData.steel[name] : null;
+      brands.push({
+        name,
+        slug: slugify(name),
+        tierId: t.id,
+        tierName: t.name,
+        country: r[1],
+        knownFor: r[2],
+        priceText: r[3],
+        standout: r[4],
+        note: r[5] || '',
+        known, value, cred, cool, lines, unusual: !!unusual,
+        sum, rng, open, cost, des, worth, skip,
+        steel: steel ? { level: steel[0], line: steel[1] } : null,
+        why: (brandsData.why && brandsData.why[name]) || '',
+        micro: (brandsData.micro || []).includes(name) && des >= 7,
+        img: link.img || '',
+        picks: [],
+        watches: [],
+      });
+    }
+  }
+  const byName = new Map(brands.map((b) => [b.name, b]));
+  const seenSlugs = new Set();
+  for (const b of brands) {
+    if (seenSlugs.has(b.slug)) throw new Error(`Duplicate brand slug "${b.slug}" for "${b.name}"`);
+    seenSlugs.add(b.slug);
+  }
+  for (const p of picksData.picks) {
+    const rk = picksData.rows[p.brandKey] || p.brandKey;
+    const b = byName.get(rk);
+    if (b) b.picks.push(p);
+  }
+  // Map every 3D watch to its brand row (prefer longest matching brand prefix).
+  const sortedNames = brands.map((b) => b.name).sort((a, b) => b.length - a.length);
+  for (const w of watches) {
+    const wn = w.name.toLowerCase();
+    const matchedName = sortedNames.find((bn) => wn === bn.toLowerCase() || wn.startsWith(bn.toLowerCase() + ' '));
+    if (!matchedName) throw new Error(`3D watch "${w.id}" (${w.name}) did not match any brand in brands.json`);
+    byName.get(matchedName).watches.push(w);
+    w.brandName = matchedName;
+    w.brandSlug = byName.get(matchedName).slug;
+    w.faceSlug = dialSlug(w.face);
+  }
+  // Classify brands into the 3 preview cases:
+  //   watch: has a 3D watch on the site (prefers non-lowQuality watch)
+  //   pick:  no 3D watch, has a featured pick photo
+  //   card:  neither (clean card with brand name, ratings, and mini map)
+  for (const b of brands) {
+    if (b.watches.length) {
+      const preferred = b.watches.find((w) => !w.lowQuality) || b.watches[0];
+      b.previewKind = 'watch';
+      b.previewWatch = preferred;
+      b.imageRel = `og/watch/${preferred.id}.webp`;
+    } else {
+      const pickWithImg = b.picks.find((p) => p.img && photosData[p.img] && existsSync(path.join(SITE, 'img', `${p.img}.webp`)));
+      if (pickWithImg) {
+        b.previewKind = 'pick';
+        b.previewPick = pickWithImg;
+        b.imageRel = `og/brand/${b.slug}.webp`;
+      } else {
+        b.previewKind = 'card';
+        b.imageRel = `og/brand/${b.slug}.webp`;
+      }
+    }
+  }
+  return { watches, brands, picks: picksData.picks, photosData, tierBands };
+}
+
+function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
+  const imageUrl = SITE_URL + imageRel;
+  return [
+    `<meta property="og:type" content="${esc(type)}">`,
+    `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
+    `<meta property="og:title" content="${esc(title)}">`,
+    `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:url" content="${esc(url)}">`,
+    `<meta property="og:image" content="${esc(imageUrl)}">`,
+    `<meta property="og:image:type" content="image/webp">`,
+    `<meta property="og:image:width" content="${CARD_W}">`,
+    `<meta property="og:image:height" content="${CARD_H}">`,
+    `<meta property="og:image:alt" content="${esc(imageAlt)}">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    `<meta name="twitter:title" content="${esc(title)}">`,
+    `<meta name="twitter:description" content="${esc(description)}">`,
+    `<meta name="twitter:image" content="${esc(imageUrl)}">`,
+    `<meta name="twitter:image:alt" content="${esc(imageAlt)}">`,
+    `<meta name="theme-color" content="${esc(themeColor)}">`,
+  ].join('\n');
+}
+
+function sharePageHtml({ pageTitle, description, url, imageRel, imageAlt, themeColor, redirectTo, backUp, heading, subline, buttonLabel }) {
+  const tags = ogTags({ title: pageTitle, description, url, imageRel, imageAlt, themeColor });
+  const csp = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests";
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(pageTitle)} — ${esc(SITE_NAME)}</title>
+<meta name="description" content="${esc(description)}">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="${csp}">
+${tags}
+<link rel="icon" href="${backUp}favicon.svg" type="image/svg+xml">
+<style>
+  html,body{margin:0;height:100%;background:#e7e7e2;color:#18181a;font:400 17px/1.45 "Jost","Futura","Avenir Next",system-ui,sans-serif}
+  main{max-width:720px;margin:0 auto;padding:40px 20px;display:grid;gap:16px}
+  h1{margin:0;font-size:clamp(26px,4vw,38px);font-weight:400;line-height:1.15}
+  p{margin:0;color:#5d5d59}
+  img{width:100%;height:auto;display:block;border:1px solid #18181a;background:#fbfbf8}
+  a{display:inline-block;justify-self:start;padding:12px 18px;border:1px solid #18181a;background:#18181a;color:#fbfbf8;text-decoration:none;font-weight:500}
+  a:hover{background:#24408e;border-color:#24408e}
+</style>
+</head>
+<body data-to="${esc(redirectTo)}">
+<main>
+  <h1>${esc(heading)}</h1>
+  <p>${esc(subline)}</p>
+  <img src="${esc(backUp + imageRel)}" width="${CARD_W}" height="${CARD_H}" alt="${esc(imageAlt)}">
+  <a href="${esc(redirectTo)}">${esc(buttonLabel)}</a>
+</main>
+<script src="${backUp}share.js"></script>
+</body>
+</html>
+`;
+}
+
+function buildPages(data) {
+  const { watches, brands, picks } = data;
+  const files = new Map(); // relative to SITE -> html string
+
+  const homeDesc = `A plain-English watch buying guide: how to buy without getting burned, ${picks.length} standout picks, and ${brands.length} rated brands plotted on a map of cost against desirability.`;
+  const homeTags = ogTags({
+    title: SITE_NAME,
+    description: homeDesc,
+    url: SITE_URL,
+    imageRel: 'og/map.webp',
+    imageAlt: `Watch Brand Map scatter plot comparing cost and desirability across ${brands.length} watch brands`,
+    themeColor: '#24408e',
+  });
+
+  // Update index.html between <!-- og:start --> and <!-- og:end -->
+  const indexPath = path.join(SITE, 'index.html');
+  const indexCur = readFileSync(indexPath, 'utf8');
+  const block = `<!-- og:start -->\n${homeTags}\n<!-- og:end -->`;
+  let indexNext;
+  if (/<!-- og:start -->[\s\S]*?<!-- og:end -->/.test(indexCur)) {
+    indexNext = indexCur.replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, block);
+  } else {
+    indexNext = indexCur.replace(/(\n<link rel="icon" )/, `\n${block}$1`);
+    if (indexNext === indexCur) throw new Error('Could not find insertion point for OG tags in site/index.html');
+  }
+  files.set('index.html', indexNext);
+
+  // Map share page
+  const mapTitle = 'Brand Map — Cost vs Desirability';
+  const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`;
+  files.set('map/index.html', sharePageHtml({
+    pageTitle: mapTitle,
+    description: mapDesc,
+    url: `${SITE_URL}map/`,
+    imageRel: 'og/map.webp',
+    imageAlt: `Brand map plotting ${brands.length} watch brands by cost, desirability, and value`,
+    themeColor: '#24408e',
+    redirectTo: '../#map',
+    backUp: '../',
+    heading: 'Watch Brand Map',
+    subline: mapDesc,
+    buttonLabel: 'Open the brand map',
+  }));
+
+  // 3D watch share pages
+  for (const w of watches) {
+    const desc = w.lowQuality
+      ? `Interactive 3D ${w.name}. ${w.note}`
+      : `Interactive 3D ${w.name} — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.`;
+    files.set(`watch/${w.id}/index.html`, sharePageHtml({
+      pageTitle: w.lowQuality ? `${w.name} (lower-quality render)` : w.name,
+      description: desc,
+      url: `${SITE_URL}watch/${w.id}/`,
+      imageRel: `og/watch/${w.id}.webp`,
+      imageAlt: `3D render of the ${w.name} at a slight three-quarter angle showing the dial, bezel, crown, and case profile`,
+      themeColor: '#24408e',
+      redirectTo: `../../?dial=${w.faceSlug}&full=1`,
+      backUp: '../../',
+      heading: w.listName || w.name,
+      subline: desc,
+      buttonLabel: `Open ${w.name} in 3D`,
+    }));
+  }
+
+  // Brand share pages
+  for (const b of brands) {
+    const ratingStr = `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5`;
+    const parts = [b.country, b.priceText, ratingStr];
+    if (b.worth) parts.push('Worth a look');
+    if (b.picks.length) parts.push(`${b.picks.length} ${b.picks.length === 1 ? 'pick' : 'picks'}`);
+    let desc = `${b.knownFor} (${parts.join(' · ')}).`;
+    if (b.previewKind === 'watch' && b.previewWatch.lowQuality) {
+      desc += ` Preview shows a ${b.previewWatch.note}`;
+    }
+    const imageAlt = b.previewKind === 'watch'
+      ? `${b.name} — 3D render of the ${b.previewWatch.name}`
+      : b.previewKind === 'pick'
+        ? `${b.name} — featured pick ${b.previewPick.model}`
+        : `${b.name} — ratings and position on the Watch Brand Map`;
+    files.set(`brand/${b.slug}/index.html`, sharePageHtml({
+      pageTitle: b.name,
+      description: desc,
+      url: `${SITE_URL}brand/${b.slug}/`,
+      imageRel: b.imageRel,
+      imageAlt,
+      themeColor: b.picks.length || b.worth ? '#f0b90b' : '#24408e',
+      redirectTo: `../../#index?brand=${b.slug}`,
+      backUp: '../../',
+      heading: b.name,
+      subline: `${b.country} · ${b.priceText} · ${b.knownFor}`,
+      buttonLabel: `View ${b.name} on the Watch Brand Map`,
+    }));
+  }
+
+  return files;
+}
+
+function inputHashes(data) {
+  const { watches, brands, tierBands } = data;
+  const mapPayload = {
+    v: CARD_VERSION,
+    brands: brands.map((b) => [b.name, b.cost && Math.round(b.cost), b.open, b.des, b.value, b.skip, b.worth, b.picks.length > 0, b.steel ? b.steel.level : '']),
+    tiers: tierBands.map((t) => [t.name, t.band]),
+  };
+  const out = {
+    map: sha(JSON.stringify(mapPayload)),
+    watches: {},
+    brands: {},
+  };
+  for (const w of watches) {
+    out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.name, cam: PREVIEW_CAM }));
+  }
+  for (const b of brands) {
+    if (b.previewKind === 'watch') continue; // reuses watch image
+    const pickInfo = b.previewKind === 'pick'
+      ? { img: b.previewPick.img, model: b.previewPick.model, price: b.previewPick.price, file: sha(readFileSync(path.join(SITE, 'img', `${b.previewPick.img}.webp`))) }
+      : null;
+    out.brands[b.slug] = sha(JSON.stringify({
+      v: CARD_VERSION, ...(b.open ? { label: 'from' } : {}), kind: b.previewKind, name: b.name, country: b.country, knownFor: b.knownFor,
+      priceText: b.priceText, known: b.known, value: b.value, cred: b.cred, cool: b.cool,
+      des: b.des, cost: b.cost && Math.round(b.cost), open: b.open, worth: b.worth, skip: b.skip,
+      unusual: b.unusual, micro: b.micro, steel: b.steel ? b.steel.level : '', pickCount: b.picks.length,
+      standout: b.standout, pickInfo,
+    }));
+  }
+  return out;
+}
+
+function pngToWebp(pngBuf, outPath, quality = 82) {
+  const tmpPng = outPath + '.tmp.png';
+  writeFileSync(tmpPng, pngBuf);
+  try {
+    execFileSync('python3', ['-I', '-c',
+      'import sys; from PIL import Image; im = Image.open(sys.argv[1]).convert("RGB"); im.save(sys.argv[2], "WEBP", quality=int(sys.argv[3]), method=6)',
+      tmpPng, outPath, String(quality)]);
+  } finally {
+    try { rmSync(tmpPng); } catch {}
+  }
+}
+
+function startStaticServer() {
+  const MIME = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
+    '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml',
+    '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon', '.webmanifest': 'application/manifest+json',
+  };
+  return new Promise((resolve) => {
+    const srv = http.createServer((req, res) => {
+      const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+      if (urlPath === '/__blank__') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('<!doctype html><html><body></body></html>'); return; }
+      let filePath = path.join(SITE, urlPath === '/' ? 'index.html' : urlPath);
+      if (!filePath.startsWith(SITE)) { res.writeHead(403); res.end(); return; }
+      try {
+        if (existsSync(filePath)) {
+          const data = readFileSync(filePath);
+          const ext = path.extname(filePath);
+          res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream', 'Access-Control-Allow-Origin': '*' });
+          res.end(data);
+        } else {
+          res.writeHead(404); res.end('not found');
+        }
+      } catch {
+        res.writeHead(404); res.end('not found');
+      }
+    });
+    srv.listen(0, '127.0.0.1', () => resolve({ srv, url: `http://127.0.0.1:${srv.address().port}/` }));
+  });
+}
+
+// ---------- SVG / HTML renderers for Map & Brand Cards ----------
+
+function mapSvgMarkup(data, { W = CARD_W, H = CARD_H } = {}) {
+  const { brands, picks, tierBands } = data;
+  const priced = brands.filter((b) => b.cost != null);
+  const LO = Math.min(...priced.map((b) => b.rng[0]));
+  const HI = Math.max(...priced.map((b) => (b.open ? b.cost : b.rng[1])), ...priced.map((b) => b.cost));
+  const cuts = tierBands.map((t) => t.band[0]).filter((c) => c > 0);
+  const valCol = ['', '#9ab4eb', '#819ee2', '#6587d5', '#4365ba', '#24408e'];
+
+  const padL = 78, padR = 96, padT = 86, padB = 72;
+  const slotGap = 18, slotW = 34;
+  const x0 = padL, x1 = W - padR - slotGap - slotW;
+  const yTop = padT, yBot = H - padB;
+  const lg = Math.log10;
+  const cx = (c) => x0 + ((lg(Math.max(c, LO)) - lg(LO)) / (lg(HI) - lg(LO))) * (x1 - x0);
+  const slotX = W - padR + 4;
+  const cy = (des) => yBot - ((des - 1.5) / 9.0) * (yBot - yTop);
+
+  // Deterministic jitter inside each desirability row so overlapping dots fan cleanly like a beeswarm.
+  const sorted = [...brands].sort((a, b) => (a.cost || 1e9) - (b.cost || 1e9) || a.name.localeCompare(b.name));
+  const placed = [];
+  const r = 5.4;
+  const pts = [];
+  for (const b of sorted) {
+    const px = b.cost == null ? slotX : cx(b.cost);
+    const baseY = cy(b.des);
+    const bandH = ((yBot - yTop) / 9.0) * 0.42;
+    let oy = 0;
+    const collides = (cand) => placed.some((p) => {
+      const dx = px - p.x, dy = cand - p.y;
+      return dx * dx + dy * dy < (r * 2 + 1.5) ** 2;
+    });
+    if (collides(baseY)) {
+      for (let k = 1; k <= 14; k++) {
+        const d = k * 4.5;
+        if (d > bandH * 1.45) break;
+        if (!collides(baseY - d)) { oy = -d; break; }
+        if (!collides(baseY + d)) { oy = d; break; }
+      }
+    }
+    const y = baseY + oy;
+    placed.push({ x: px, y, b });
+    pts.push({ x: px, y, b });
+  }
+
+  // Labels: pick a readable, iconic subset placed strictly with collision avoidance.
+  const iconic = [
+    'Casio and G-Shock', 'Seiko', 'Tissot', 'Hamilton', 'Mido', 'Formex', 'Farer', 'Christopher Ward',
+    'Longines', 'Sinn', 'Damasko', 'Oris', 'NOMOS', 'Tudor', 'Omega', 'Grand Seiko mechanical',
+    'Rolex', 'Breitling', 'IWC', 'Jaeger-LeCoultre', 'Patek Philippe', 'Audemars Piguet',
+    'F.P. Journe', 'A. Lange & Söhne', 'Cartier', 'Vacheron Constantin', 'Akrivia', 'Scurfa',
+    'Citizen', 'Baltic', 'Lorier', 'Traska', 'Zenith', 'Blancpain', 'MB&F', 'Invicta', 'Daniel Wellington',
+  ];
+  const labelBoxes = [];
+  const labelNodes = [];
+  const approxW = (s) => s.length * 7.6 + 10;
+  const wantPts = iconic
+    .map((n) => pts.find((p) => p.b.name === n))
+    .filter(Boolean);
+  for (const p of wantPts) {
+    const label = p.b.name
+      .replace('Casio and G-Shock', 'Casio / G-Shock')
+      .replace('Grand Seiko mechanical', 'Grand Seiko');
+    const w = approxW(label), h = 18;
+    const dirs = [[9, -9], [-w - 9, -9], [9, 6], [-w - 9, 6], [-w / 2, -23], [-w / 2, 10]];
+    let placedBox = null;
+    for (const [dx, dy] of dirs) {
+      const bx = p.x + dx, by = p.y + dy;
+      if (bx < x0 + 2 || bx + w > W - 18 || by < yTop + 4 || by + h > yBot - 4) continue;
+      const hitLabel = labelBoxes.some((q) => bx < q[2] + 4 && bx + w > q[0] - 4 && by < q[3] + 2 && by + h > q[1] - 2);
+      if (hitLabel) continue;
+      placedBox = [bx, by, bx + w, by + h];
+      break;
+    }
+    if (!placedBox) continue;
+    labelBoxes.push(placedBox);
+    const tx = placedBox[0] + 2;
+    const ty = placedBox[1] + 13;
+    const cls = p.b.skip ? 'fill="#6f6f6a"' : 'fill="#18181a"';
+    const wt = p.b.worth || p.b.picks.length ? '600' : '500';
+    labelNodes.push(`<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="13.5" font-weight="${wt}" ${cls} stroke="#fbfbf8" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${esc(label)}</text>`);
+  }
+
+  const gridLines = [];
+  for (let des = 2; des <= 10; des++) {
+    const y = cy(des);
+    gridLines.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - 24}" y2="${y.toFixed(1)}" stroke="#e0e0d9" stroke-width="1"/>`);
+    gridLines.push(`<text x="${padL - 12}" y="${(y + 4.5).toFixed(1)}" text-anchor="end" font-size="13.5" font-weight="${des >= 8 || des <= 3 ? 600 : 400}" fill="#18181a">${des}</text>`);
+  }
+  for (const c of cuts) {
+    const x = cx(c);
+    gridLines.push(`<line x1="${x.toFixed(1)}" y1="${yTop}" x2="${x.toFixed(1)}" y2="${yBot}" stroke="#d5d5cd" stroke-width="1" stroke-dasharray="3 3"/>`);
+  }
+  const ticks = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000];
+  const fmtMoney = (n) => (n >= 1000 ? `$${n / 1000}K` : `$${n}`);
+  for (const t of ticks) {
+    if (t < LO || t > HI) continue;
+    const x = cx(t);
+    gridLines.push(`<line x1="${x.toFixed(1)}" y1="${yBot}" x2="${x.toFixed(1)}" y2="${yBot + 7}" stroke="#18181a" stroke-width="1.2"/>`);
+    gridLines.push(`<text x="${x.toFixed(1)}" y="${yBot + 26}" text-anchor="middle" font-size="13.5" fill="#18181a">${fmtMoney(t)}</text>`);
+  }
+  const brkX = x1 + slotGap / 2 + 8;
+  gridLines.push(`<line x1="${brkX.toFixed(1)}" y1="${yTop}" x2="${brkX.toFixed(1)}" y2="${yBot}" stroke="#d5d5cd" stroke-width="1"/>`);
+  gridLines.push(`<text x="${slotX}" y="${yBot + 26}" text-anchor="middle" font-size="11.5" fill="#5d5d59">n/a</text>`);
+
+  const dotNodes = pts.map(({ x, y, b }) => {
+    const isPick = b.picks.length > 0;
+    const ring = isPick ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + 2.1).toFixed(1)}" fill="none" stroke="#f0b90b" stroke-width="2.2"/>` : '';
+    const fill = b.skip ? 'none' : valCol[b.value] || '#6587d5';
+    const stroke = b.skip ? '#8a8a85' : '#fbfbf8';
+    const sw = b.skip ? 1.5 : 0.7;
+    const rr = b.skip ? r - 0.6 : r;
+    const dot = b.open
+      ? `<path d="M${(x + rr * 0.6).toFixed(1)} ${(y - rr * 0.8).toFixed(1)}A${rr} ${rr} 0 1 0 ${(x + rr * 0.6).toFixed(1)} ${(y + rr * 0.8).toFixed(1)}L${(x + rr * 1.55).toFixed(1)} ${y.toFixed(1)}Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`
+      : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    const steelPip = b.steel
+      ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.1" fill="${b.steel.level === 'own' ? '#18181a' : '#fbfbf8'}" stroke="${b.steel.level === 'own' ? '#fbfbf8' : '#18181a'}" stroke-width="0.8"/>`
+      : '';
+    return ring + dot + steelPip;
+  });
+
+  const swatches = [1, 2, 3, 4, 5].map((v, i) =>
+    `<circle cx="${860 + i * 24}" cy="50" r="6" fill="${valCol[v]}"/><text x="${860 + i * 24}" y="68" text-anchor="middle" font-size="11" fill="#5d5d59">${v}</text>`
+  ).join('');
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:'Jost','Futura','Avenir Next',system-ui,sans-serif;background:#e7e7e2">
+  <rect x="0" y="0" width="${W}" height="${H}" fill="#e7e7e2"/>
+  <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="#fbfbf8" stroke="#18181a" stroke-width="1.5"/>
+  <text x="42" y="54" font-size="28" font-weight="500" fill="#18181a" letter-spacing="-0.02em">Watch brand map</text>
+  <text x="278" y="54" font-size="15.5" fill="#5d5d59">${brands.length} brands · ${picks.length} picks · cost vs desirability</text>
+  <text x="844" y="54" text-anchor="end" font-size="12.5" fill="#5d5d59">Value:</text>
+  ${swatches}
+  <circle cx="1018" cy="50" r="6.5" fill="#4365ba" stroke="#f0b90b" stroke-width="2.6"/>
+  <text x="1032" y="54.5" font-size="12.5" fill="#5d5d59">pick</text>
+  <circle cx="1086" cy="50" r="5" fill="none" stroke="#8a8a85" stroke-width="1.6"/>
+  <text x="1098" y="54.5" font-size="12.5" fill="#5d5d59">logo-first</text>
+  <line x1="18" y1="74" x2="${W - 18}" y2="74" stroke="#c6c6bf" stroke-width="1"/>
+  ${gridLines.join('\n  ')}
+  <line x1="${padL}" y1="${yBot}" x2="${W - 24}" y2="${yBot}" stroke="#18181a" stroke-width="1.4"/>
+  <line x1="${padL}" y1="${yTop}" x2="${padL}" y2="${yBot}" stroke="#18181a" stroke-width="1.4"/>
+  <text x="${padL + 10}" y="${yTop + 20}" font-size="13.5" font-weight="600" fill="#18181a">loved &amp; affordable: start here</text>
+  <text x="${W - 32}" y="${yTop + 20}" text-anchor="end" font-size="13.5" fill="#5d5d59">loved, at a price</text>
+  <text x="${padL + 10}" y="${yBot - 10}" font-size="13.5" fill="#5d5d59">cheap, and it shows</text>
+  <text x="${W - 32}" y="${yBot - 10}" text-anchor="end" font-size="13.5" fill="#5d5d59">costly &amp; ordinary</text>
+  <text x="${((x0 + x1) / 2).toFixed(1)}" y="${H - 28}" text-anchor="middle" font-size="14" font-weight="500" fill="#18181a" letter-spacing="0.02em">Typical new price (log scale)</text>
+  <text transform="translate(40 ${((yTop + yBot) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="14" font-weight="500" fill="#18181a" letter-spacing="0.02em">Desirability (Cred + Cool, of 10)</text>
+  ${dotNodes.join('\n  ')}
+  ${labelNodes.join('\n  ')}
+</svg>`;
+}
+
+function ratingRowsHtml(b) {
+  const rows = [['Known', b.known], ['Value', b.value], ['Cred', b.cred], ['Cool', b.cool]];
+  return rows.map(([label, val]) => {
+    const pips = [1, 2, 3, 4, 5].map((i) => `<span class="pip${i <= val ? ' on' : ''}"></span>`).join('');
+    return `<div class="mr"><span class="ml">${label}</span><span class="pips">${pips}</span><span class="mv">${val}/5</span></div>`;
+  }).join('');
+}
+
+function tagsHtml(b) {
+  const tags = [];
+  if (b.worth) tags.push('<span class="tag w">Worth a look</span>');
+  if (b.picks.length) tags.push('<span class="tag pk">Pick</span>');
+  if (b.unusual) tags.push('<span class="tag u">Unusual</span>');
+  if (b.micro) tags.push('<span class="tag">Microbrand</span>');
+  if (b.steel) tags.push(`<span class="tag st">${b.steel.level === 'own' ? 'High-grade steel' : '904L steel'}</span>`);
+  if (b.skip) tags.push('<span class="tag sk">Mostly sells a logo</span>');
+  return tags.join('');
+}
+
+function miniMapSvg(data, b, W = 500, H = 370) {
+  const { brands } = data;
+  const priced = brands.filter((x) => x.cost != null);
+  const LO = Math.min(...priced.map((x) => x.rng[0]));
+  const HI = Math.max(...priced.map((x) => (x.open ? x.cost : x.rng[1])), ...priced.map((x) => x.cost));
+  const padL = 44, padR = 34, padT = 26, padB = 46;
+  const x0 = padL, x1 = W - padR - 22;
+  const slotX = W - padR;
+  const yTop = padT, yBot = H - padB;
+  const lg = Math.log10;
+  const cx = (c) => x0 + ((lg(Math.max(c, LO)) - lg(LO)) / (lg(HI) - lg(LO))) * (x1 - x0);
+  const cy = (des) => yBot - ((des - 1.5) / 9.0) * (yBot - yTop);
+  const valCol = ['', '#9ab4eb', '#819ee2', '#6587d5', '#4365ba', '#24408e'];
+
+  const dots = brands.map((x) => {
+    if (x.name === b.name) return '';
+    const px = x.cost == null ? slotX : cx(x.cost);
+    const py = cy(x.des);
+    return `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="2.7" fill="${x.skip ? 'none' : '#c6c6bf'}" stroke="${x.skip ? '#b2b2aa' : 'none'}" stroke-width="0.9" opacity="0.8"/>`;
+  }).join('');
+
+  const bx = b.cost == null ? slotX : cx(b.cost);
+  const by = cy(b.des);
+  const ticks = [100, 1000, 10000, 100000].map((t) => {
+    const x = cx(t);
+    return `<line x1="${x.toFixed(1)}" y1="${yBot}" x2="${x.toFixed(1)}" y2="${yBot + 5}" stroke="#18181a" stroke-width="1"/>
+      <text x="${x.toFixed(1)}" y="${yBot + 19}" text-anchor="middle" font-size="12" fill="#5d5d59">${t >= 1000 ? '$' + t / 1000 + 'K' : '$' + t}</text>`;
+  }).join('');
+  const yTicks = [2, 4, 6, 8, 10].map((d) => {
+    const y = cy(d);
+    return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - 14}" y2="${y.toFixed(1)}" stroke="#ebebdf" stroke-width="1"/>
+      <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="#5d5d59">${d}</text>`;
+  }).join('');
+
+  const hlColor = b.worth || b.picks.length ? '#d3311f' : (valCol[b.value] || '#24408e');
+  const marker = `
+    <line x1="${bx.toFixed(1)}" y1="${yTop}" x2="${bx.toFixed(1)}" y2="${yBot}" stroke="${hlColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
+    <line x1="${padL}" y1="${by.toFixed(1)}" x2="${W - 14}" y2="${by.toFixed(1)}" stroke="${hlColor}" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.65"/>
+    <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="15" fill="${hlColor}" opacity="0.16"/>
+    <circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="9" fill="${hlColor}" stroke="#fbfbf8" stroke-width="2.5"/>`;
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="font-family:'Jost','Futura',sans-serif">
+    <rect x="0" y="0" width="${W}" height="${H}" fill="#fbfbf8"/>
+    <text x="${padL}" y="15" font-size="12" font-weight="500" fill="#5d5d59" letter-spacing="0.06em">POSITION ON THE BRAND MAP</text>
+    ${yTicks}
+    <line x1="${padL}" y1="${yBot}" x2="${W - 14}" y2="${yBot}" stroke="#18181a" stroke-width="1.2"/>
+    <line x1="${padL}" y1="${yTop}" x2="${padL}" y2="${yBot}" stroke="#18181a" stroke-width="1.2"/>
+    ${ticks}
+    <text x="${((x0 + x1) / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#5d5d59">Typical new price</text>
+    <text transform="translate(15 ${((yTop + yBot) / 2).toFixed(1)}) rotate(-90)" text-anchor="middle" font-size="12" fill="#5d5d59">Desirability</text>
+    ${dots}
+    ${marker}
+  </svg>`;
+}
+
+function brandCardHtml(data, b, fontBaseUrl) {
+  const nameSize = b.name.length > 28 ? 38 : b.name.length > 20 ? 46 : b.name.length > 14 ? 54 : 62;
+  const css = `
+    @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${fontBaseUrl}fonts/Jost-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+    @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${fontBaseUrl}fonts/Jost-latin.woff2') format('woff2')}
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;width:1200px;height:630px;overflow:hidden;background:#e7e7e2;font-family:'Jost','Futura','Avenir Next',system-ui,sans-serif;color:#18181a}
+    .frame{position:absolute;inset:20px;background:#fbfbf8;border:1.5px solid #18181a;display:grid;overflow:hidden}
+    .card-pick{grid-template-columns:510px minmax(0,1fr)}
+    .card-plain{grid-template-columns:minmax(0,1fr) 530px}
+    .photo{background:#fff;border-right:1.5px solid #18181a;display:flex;align-items:center;justify-content:center;padding:34px;overflow:hidden}
+    .photo img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+    .body{padding:42px 46px;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
+    .eyebrow{font-size:14px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#24408e;margin:0 0 10px}
+    .tags{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .tag{font-size:13px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;padding:4px 10px;border:1.5px solid #18181a;color:#18181a}
+    .tag.w{background:#18181a;color:#fbfbf8}
+    .tag.pk{background:#f0b90b;border-color:#18181a;color:#18181a}
+    .tag.u{border-color:#d3311f;color:#d3311f}
+    .tag.st{background:#e7e7e2}
+    .tag.sk{color:#5d5d59;border-color:#8a8a85}
+    h1{margin:0;font-weight:500;line-height:1.05;letter-spacing:-0.025em;font-size:${nameSize}px}
+    .meta{margin:14px 0 0;font-size:21px;color:#5d5d59;line-height:1.3}
+    .meta b{color:#18181a;font-weight:500}
+    .known{margin:10px 0 0;font-size:18.5px;color:#18181a;line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pick-model{margin:10px 0 0;font-size:19px;color:#18181a;line-height:1.3}
+    .pick-model span{display:block;font-size:15.5px;color:#5d5d59;margin-top:3px}
+    .meters{display:grid;gap:9px;border-top:1.5px solid #18181a;padding-top:20px}
+    .mr{display:grid;grid-template-columns:72px auto 42px;align-items:center;gap:14px}
+    .ml{font-size:15px;font-weight:500;color:#5d5d59;text-transform:uppercase;letter-spacing:0.06em}
+    .pips{display:flex;gap:6px}
+    .pip{width:34px;height:11px;border:1.5px solid #18181a;background:transparent}
+    .pip.on{background:#18181a}
+    .mv{font-size:15px;font-weight:600;color:#18181a;text-align:right;font-variant-numeric:tabular-nums}
+    .map-col{border-left:1.5px solid #18181a;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:24px 16px;background:#fbfbf8}
+    .map-sub{font-size:13.5px;color:#5d5d59;margin-top:10px;text-align:center}
+    .map-sub b{color:#18181a;font-weight:600}
+  `;
+  if (b.previewKind === 'pick') {
+    const p = b.previewPick;
+    return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
+      <div class="frame card-pick">
+        <div class="photo"><img src="${fontBaseUrl}img/${p.img}.webp" alt=""></div>
+        <div class="body">
+          <div>
+            <p class="eyebrow">Watch Brand Map</p>
+            <div class="tags">${tagsHtml(b)}</div>
+            <h1>${esc(b.name)}</h1>
+            <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
+            <p class="pick-model">Featured pick: ${esc(p.model)}<span>${esc(p.price)}</span></p>
+          </div>
+          <div class="meters">${ratingRowsHtml(b)}</div>
+        </div>
+      </div>
+    </body></html>`;
+  }
+  const mapSub = b.cost == null
+    ? `No list price · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`
+    : b.open
+      ? `From <b>$${Math.round(b.cost).toLocaleString('en-US')}+</b> · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`
+      : `Midpoint <b>$${Math.round(b.cost).toLocaleString('en-US')}</b> · Desirability <b>${b.des}/10</b> · Value <b>${b.value}/5</b>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body>
+    <div class="frame card-plain">
+      <div class="body">
+        <div>
+          <p class="eyebrow">Watch Brand Map</p>
+          <div class="tags">${tagsHtml(b)}</div>
+          <h1>${esc(b.name)}</h1>
+          <p class="meta"><b>${esc(b.country)}</b> · ${esc(b.priceText)}</p>
+          <p class="known">${esc(b.knownFor)}</p>
+        </div>
+        <div class="meters">${ratingRowsHtml(b)}</div>
+      </div>
+      <div class="map-col">
+        ${miniMapSvg(data, b, 498, 410)}
+        <p class="map-sub">${mapSub}</p>
+      </div>
+    </div>
+  </body></html>`;
+}
+
+// ---------- Main CLI ----------
+
+run(async () => {
+  const args = process.argv.slice(2);
+  const check = args.includes('--check');
+  const pagesOnly = args.includes('--pages');
+  const watchesFlag = args.indexOf('--watches');
+  const watchIdsFilter = watchesFlag >= 0 ? args.slice(watchesFlag + 1).filter((a) => !a.startsWith('--')) : null;
+  const doWatches = watchesFlag >= 0;
+
+  const data = loadData();
+  const { watches, brands } = data;
+  const counts = {
+    watches: watches.length,
+    brands: brands.length,
+    brandWatch: brands.filter((b) => b.previewKind === 'watch').length,
+    brandPick: brands.filter((b) => b.previewKind === 'pick').length,
+    brandCard: brands.filter((b) => b.previewKind === 'card').length,
+  };
+  const pages = buildPages(data);
+  const wantInputs = inputHashes(data);
+
+  if (check) {
+    const problems = [];
+    // 1. HTML pages match byte-for-byte
+    for (const [rel, expected] of pages) {
+      const p = path.join(SITE, rel);
+      if (!existsSync(p)) { problems.push(`missing page: site/${rel}`); continue; }
+      if (readFileSync(p, 'utf8') !== expected) problems.push(`stale page: site/${rel}`);
+    }
+    // Check no stale extra share page dirs
+    for (const [sub, expectedSet] of [
+      ['watch', new Set(watches.map((w) => w.id))],
+      ['brand', new Set(brands.map((b) => b.slug))],
+    ]) {
+      const dir = path.join(SITE, sub);
+      if (existsSync(dir)) {
+        for (const e of readdirSync(dir)) if (!expectedSet.has(e)) problems.push(`extra share dir: site/${sub}/${e}`);
+      }
+    }
+    // 2. share.js exists
+    if (!existsSync(path.join(SITE, 'share.js'))) problems.push('missing site/share.js');
+    // 3. Manifest & images
+    if (!existsSync(MANIFEST_PATH)) {
+      problems.push('missing site/og/manifest.json (run node tools/embeds.mjs && node tools/embeds.mjs --watches)');
+    } else {
+      const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
+      const checkImg = (rel, expectedInput, entry) => {
+        const p = path.join(SITE, rel);
+        if (!existsSync(p)) { problems.push(`missing image: site/${rel}`); return; }
+        if (!entry || entry.input !== expectedInput) { problems.push(`stale image inputs: site/${rel}`); return; }
+        const actualSha = sha(readFileSync(p));
+        if (entry.sha !== actualSha) problems.push(`image checksum mismatch: site/${rel}`);
+      };
+      checkImg('og/map.webp', wantInputs.map, manifest.map);
+      for (const w of watches) checkImg(`og/watch/${w.id}.webp`, wantInputs.watches[w.id], manifest.watches && manifest.watches[w.id]);
+      for (const b of brands) {
+        if (b.previewKind === 'watch') continue;
+        checkImg(`og/brand/${b.slug}.webp`, wantInputs.brands[b.slug], manifest.brands && manifest.brands[b.slug]);
+      }
+      // Extra image files check
+      const checkExtras = (sub, expectedFiles) => {
+        const dir = path.join(OG_DIR, sub);
+        if (!existsSync(dir)) return;
+        for (const f of readdirSync(dir)) if (!expectedFiles.has(f)) problems.push(`extra image: site/og/${sub}/${f}`);
+      };
+      checkExtras('watch', new Set(watches.map((w) => `${w.id}.webp`)));
+      checkExtras('brand', new Set(brands.filter((b) => b.previewKind !== 'watch').map((b) => `${b.slug}.webp`)));
+    }
+    if (problems.length) {
+      for (const p of problems.slice(0, 40)) console.error('  ' + p);
+      if (problems.length > 40) console.error(`  ...and ${problems.length - 40} more`);
+      console.error(`embeds check failed (${problems.length} problem${problems.length === 1 ? '' : 's'}). Run: node tools/embeds.mjs (or --watches for 3D watch renders)`);
+      return 1;
+    }
+    console.log(`embeds check ok: ${counts.watches} watches, ${counts.brands} brands (${counts.brandWatch} 3D watch, ${counts.brandPick} pick photo, ${counts.brandCard} card), map, and home page`);
+    return 0;
+  }
+
+  // Write HTML pages
+  for (const [rel, html] of pages) {
+    const p = path.join(SITE, rel);
+    mkdirSync(path.dirname(p), { recursive: true });
+    writeFileSync(p, html);
+  }
+  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, map, index)`);
+  if (pagesOnly) return 0;
+
+  // Ensure OG directories
+  mkdirSync(path.join(OG_DIR, 'watch'), { recursive: true });
+  mkdirSync(path.join(OG_DIR, 'brand'), { recursive: true });
+
+  const manifest = existsSync(MANIFEST_PATH)
+    ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'))
+    : { map: null, watches: {}, brands: {} };
+  manifest.watches = manifest.watches || {};
+  manifest.brands = manifest.brands || {};
+
+  // Clean up orphaned share dirs & images
+  const cleanDir = (dir, keepSet) => {
+    if (!existsSync(dir)) return;
+    for (const f of readdirSync(dir)) if (!keepSet.has(f)) rmSync(path.join(dir, f), { recursive: true, force: true });
+  };
+  cleanDir(path.join(SITE, 'watch'), new Set(watches.map((w) => w.id)));
+  cleanDir(path.join(SITE, 'brand'), new Set(brands.map((b) => b.slug)));
+  cleanDir(path.join(OG_DIR, 'watch'), new Set(watches.map((w) => `${w.id}.webp`)));
+  cleanDir(path.join(OG_DIR, 'brand'), new Set(brands.filter((b) => b.previewKind !== 'watch').map((b) => `${b.slug}.webp`)));
+
+  const { srv, url: baseUrl } = await startStaticServer();
+  try {
+    await withPage({ width: CARD_W, height: CARD_H, scale: 1 }, async (page) => {
+      // 1. 3D watch renders (when --watches passed, or any watch missing/stale)
+      const targetWatches = doWatches
+        ? (watchIdsFilter && watchIdsFilter.length ? watches.filter((w) => watchIdsFilter.includes(w.id)) : watches)
+        : watches.filter((w) => !existsSync(path.join(OG_DIR, 'watch', `${w.id}.webp`)));
+      if (doWatches && watchIdsFilter && watchIdsFilter.length && targetWatches.length !== watchIdsFilter.length) {
+        const missing = watchIdsFilter.filter((id) => !watches.some((w) => w.id === id));
+        throw new UsageError(`unknown watch id(s): ${missing.join(', ')}`);
+      }
+      if (targetWatches.length) {
+        console.log(`Rendering ${targetWatches.length} 3D watch preview(s) at cam=${PREVIEW_CAM} (day view, 10:08:30, Asia/Tokyo)...`);
+        await page.goto(baseUrl + '?gl=0');
+        await page.evaluate(`(() => {
+          document.body.innerHTML = '<div id="renderStage" style="position:fixed;inset:0;width:${CARD_W}px;height:${CARD_H}px;background:#e7e7e2"></div>';
+          document.body.style.margin = '0';
+          document.body.style.background = '#e7e7e2';
+          document.body.style.overflow = 'hidden';
+          const st = document.createElement('style');
+          st.textContent = '#renderStage button, #renderStage select, #renderStage > div { display: none !important; } #renderStage canvas { display: block !important; width: ${CARD_W}px !important; height: ${CARD_H}px !important; }';
+          document.head.appendChild(st);
+        })()`);
+        for (const w of targetWatches) {
+          const gotId = await page.evaluate(`(async () => {
+            if (!window.__stageHandle) {
+              const { mount } = await import('/watch3d/kit/stage.js');
+              window.__stageHandle = await mount(document.getElementById('renderStage'), {
+                watch: ${JSON.stringify(w.id)},
+                time: '10:08:30',
+                date: '2026-11-26',
+                fullscreen: false,
+                shadowSize: 4096,
+              });
+            } else {
+              await window.__stageHandle.show(${JSON.stringify(w.id)});
+            }
+            window.__stageHandle.stop();
+            window.__stageHandle.setCamera(${JSON.stringify(PREVIEW_CAM)}, true);
+            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
+            return window.__stageHandle.about.id;
+          })()`);
+          if (gotId !== w.id) throw new Error(`Expected watch "${w.id}", stage rendered "${gotId}"`);
+          const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+          const outPath = path.join(OG_DIR, 'watch', `${w.id}.webp`);
+          pngToWebp(Buffer.from(shot.data, 'base64'), outPath, 88);
+          manifest.watches[w.id] = { input: wantInputs.watches[w.id], sha: sha(readFileSync(outPath)) };
+          console.log(`  watch/${w.id}.webp (${Math.round(readFileSync(outPath).length / 1024)} KB)`);
+        }
+      }
+
+      // 2. Map image
+      await page.goto(baseUrl + '__blank__');
+      const mapOut = path.join(OG_DIR, 'map.webp');
+      const mapHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
+        @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${baseUrl}fonts/Jost-latin-ext.woff2') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+        @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${baseUrl}fonts/Jost-latin.woff2') format('woff2')}
+        html,body{margin:0;padding:0;width:${CARD_W}px;height:${CARD_H}px;overflow:hidden;background:#e7e7e2}
+      </style></head><body>${mapSvgMarkup(data)}</body></html>`;
+      await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html: mapHtml });
+      await page.evaluate('document.fonts.ready.then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))');
+      const mapShot = await page.send('Page.captureScreenshot', { format: 'png' });
+      pngToWebp(Buffer.from(mapShot.data, 'base64'), mapOut, 90);
+      manifest.map = { input: wantInputs.map, sha: sha(readFileSync(mapOut)) };
+      console.log(`wrote og/map.webp (${Math.round(readFileSync(mapOut).length / 1024)} KB)`);
+
+      // 3. Brand cards (only cases 2 & 3; case 1 reuses og/watch/<id>.webp)
+      const brandTargets = brands.filter((b) => b.previewKind !== 'watch');
+      const frameId = (await page.send('Page.getFrameTree')).frameTree.frame.id;
+      let built = 0;
+      console.log(`Rendering ${brandTargets.length} brand cards (${counts.brandPick} pick photo, ${counts.brandCard} card)...`);
+      for (const b of brandTargets) {
+        const outPath = path.join(OG_DIR, 'brand', `${b.slug}.webp`);
+        const need = !existsSync(outPath) || !manifest.brands[b.slug] || manifest.brands[b.slug].input !== wantInputs.brands[b.slug]
+          || manifest.brands[b.slug].sha !== sha(readFileSync(outPath));
+        if (!need && !args.includes('--force')) continue;
+        const html = brandCardHtml(data, b, baseUrl);
+        await page.send('Page.setDocumentContent', { frameId, html });
+        await page.evaluate(`Promise.all([
+          document.fonts.ready,
+          ...Array.from(document.images).map(im => im.complete ? null : new Promise(r => { im.onload = im.onerror = r; }))
+        ]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
+        const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+        pngToWebp(Buffer.from(shot.data, 'base64'), outPath, b.previewKind === 'pick' ? 84 : 80);
+        manifest.brands[b.slug] = { input: wantInputs.brands[b.slug], sha: sha(readFileSync(outPath)) };
+        built++;
+        if (built % 50 === 0) console.log(`  ...${built} brand cards written`);
+      }
+      console.log(`wrote ${built} brand card(s) (skipped ${brandTargets.length - built} already current)`);
+    });
+  } finally {
+    srv.close();
+  }
+
+  writeFileSync(MANIFEST_PATH, JSON.stringify(manifest, null, 1) + '\n');
+  console.log(`updated site/og/manifest.json — counts: ${counts.watches} watches, ${counts.brands} brands (${counts.brandWatch} 3D watch, ${counts.brandPick} pick photo, ${counts.brandCard} card)`);
+  return 0;
+});
