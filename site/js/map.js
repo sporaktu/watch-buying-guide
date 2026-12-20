@@ -1,6 +1,7 @@
 // Brand map: every brand plotted by cost, desirability and value. Reads the brand data that brands.js prepares.
 import { BRAND_INDEX as IX } from './brands.js';
 import { PICKS } from './picks.js';
+import { shareBase, copyLink } from './util.js';
 
 // Drawn with the brand list, when that section first comes near the screen (main.js).
 export function init() {
@@ -416,11 +417,12 @@ export function init() {
     plot.style.cursor = d && how !== 'key' ? 'pointer' : '';
     if (d && how === 'key') say(sentence(d));
   }
-  function select(d) {
+  function select(d, fromExternal) {
     if (d === sel) return;
     sel = d; place(selRing, d); range(act || sel); fill();
     if (act) showTip(act);                                        // its tooltip says whether it is the chosen one
     clearTimeout(labelTimer); labels(false);
+    if (!fromExternal && IX.setBrandParam) IX.setBrandParam(d ? d.x : null);
   }
 
   // The detail panel under the chart.
@@ -439,12 +441,13 @@ export function init() {
     a(fact('Standout watch'), r[7], r[4], true);
     if (x.steel) fact('Steel').textContent = x.steel.line;
     if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'Our picks' : 'Our pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, '#picks', p.model); H('span', '', li, ', ' + p.price); }); }
-    const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), clr = H('button', '', acts, 'Clear');
-    go.type = clr.type = 'button';
+    const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), copyB = H('button', 'copy-link', acts, 'Copy link'), clr = H('button', '', acts, 'Clear');
+    go.type = copyB.type = clr.type = 'button';
     box.insertAdjacentHTML('beforeend', IX.scores(x));            // the same three combined scores as the list
     if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'Our take'); y.append(x.why); }   // the same reason as on its row in the list
     if (IX.modelsHtml) box.insertAdjacentHTML('beforeend', IX.modelsHtml(x));   // the same main models as on its row
     go.addEventListener('click', () => IX.reveal(x));
+    copyB.addEventListener('click', () => copyLink(copyB, shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/'));
     clr.addEventListener('click', () => { select(null); plot.focus(); });
   }
 
@@ -541,6 +544,14 @@ export function init() {
     if (!h) draw(false);
   }
   toggle.addEventListener('click', () => { setHidden(!hidden); try { localStorage.setItem('wbm-map', hidden ? 'hide' : 'show'); } catch (e) {} });
+  const mapCopy = $('mapCopy');
+  if (mapCopy) mapCopy.addEventListener('click', () => copyLink(mapCopy, shareBase() + 'map/'));
+  document.addEventListener('wbm-map-open', () => { if (hidden) setHidden(false); });
+  document.addEventListener('wbm-brand-select', e => {
+    const x = e.detail;
+    const d = x ? dots.find(q => q.x === x) : null;
+    select(d || null, true);
+  });
   // The map's place on the page, and its link at the top, stay hidden until here: if anything above failed,
   // or the first drawing does, the page shows no empty frame and the list carries on without the map.
   const link = document.querySelector('.jump a[href="#map"]'), reveal = on => { root.hidden = !on; if (link) link.hidden = !on; };

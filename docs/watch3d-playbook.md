@@ -536,6 +536,7 @@ Works:
 - [ ] `checkDims()` empty; the loop or strap check empty; each has been seen to fail.
 - [ ] Flat dial: the still shows this watch's dial and hands; `?dial=<slug>` and `&gl=0` load with a clean console.
 - [ ] `node tools/data.mjs --check` exits 0.
+- [ ] Share pages and preview images current: run `node tools/embeds.mjs --watches <id>` and `node tools/embeds.mjs --check` exits 0.
 
 Looks:
 

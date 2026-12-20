@@ -8,6 +8,24 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="version" content="dev">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<!-- og:start -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Watch Brand Map">
+<meta property="og:title" content="Watch Brand Map">
+<meta property="og:description" content="A plain-English watch buying guide: how to buy without getting burned, 68 standout picks, and 439 rated brands plotted on a map of cost against desirability.">
+<meta property="og:url" content="https://sporaktu.github.io/watch-buying-guide/">
+<meta property="og:image" content="https://sporaktu.github.io/watch-buying-guide/og/map.webp">
+<meta property="og:image:type" content="image/webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Watch Brand Map scatter plot comparing cost and desirability across 439 watch brands">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Watch Brand Map">
+<meta name="twitter:description" content="A plain-English watch buying guide: how to buy without getting burned, 68 standout picks, and 439 rated brands plotted on a map of cost against desirability.">
+<meta name="twitter:image" content="https://sporaktu.github.io/watch-buying-guide/og/map.webp">
+<meta name="twitter:image:alt" content="Watch Brand Map scatter plot comparing cost and desirability across 439 watch brands">
+<meta name="theme-color" content="#24408e">
+<!-- og:end -->
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -69,6 +87,7 @@
       <button type="button" id="dialWrist" aria-pressed="false" title="Show the watch on a wrist">On a wrist</button>
       <button type="button" id="dialFull" title="Show a whole watch in 3D, to turn" hidden>3D watch</button>
       <button type="button" class="dial-alt" id="dialFlat" title="Show the flat watch faces instead" hidden>Flat dials</button>
+      <button type="button" class="dial-alt copy-link" id="dialCopy" title="Copy shareable link to this watch" hidden>Copy link</button>
     </div>
     <p class="dial-name" id="dialName"></p>
     <p class="vh" id="dialSay" role="status"></p>
@@ -186,7 +205,10 @@
     <div class="sub-head"><h3>Brand map</h3><p>Every brand as a dot, with the ones the list is showing in full colour and the rest faded. In the first view, find your budget along the bottom, then look up: the higher a dot sits, the more people who know watches want one. Click or tap a dot to see the brand. The filters above work on the map as well as the list.</p></div>
     <div class="map-bar">
       <div class="tabs" id="mapView" role="group" aria-label="What the map compares"></div>
-      <button type="button" id="mapToggle" aria-expanded="true" aria-controls="mapBody">Hide map</button>
+      <div class="map-btns">
+        <button type="button" class="copy-link" id="mapCopy" title="Copy shareable link to the brand map">Copy link</button>
+        <button type="button" id="mapToggle" aria-expanded="true" aria-controls="mapBody">Hide map</button>
+      </div>
     </div>
     <div id="mapBody">
       <div class="map-plate">

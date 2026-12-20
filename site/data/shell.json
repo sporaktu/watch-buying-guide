@@ -30,6 +30,7 @@
   "js/util.js",
   "js/windows.js",
   "manifest.webmanifest",
+  "share.js",
   "style.css",
   "watch3d.js",
   "watch3d/flat.js",

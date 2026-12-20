@@ -2,7 +2,7 @@
 // floating bar's search read. The data is worked out when this file loads; the list is drawn by init(), when the section
 // first comes near the screen (sections.js). The filters' controls can be drawn sooner, by controls(), for the bar.
 import { PICKS } from './picks.js';
-import { $, esc, still } from './util.js';
+import { $, esc, still, brandSlug, shareBase, copyLink } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
@@ -92,7 +92,7 @@ const SHOWS = [["rec","Recommended"],["desirable","Desirable"],["micro","Microbr
 const SHOW0 = 'rec';   // the list and the map open on the recommended brands; All brands is one click away
 const countries = [...new Set(all.map(x=>x.r[1]))].sort();
 const SIZE = 24;       // brands to a page
-let tier = 'all', sort = 'tier', show = SHOW0, pages = {a: 1, b: 1};
+let tier = 'all', sort = 'tier', show = SHOW0, pages = {a: 1, b: 1}, activeBrand = '';
 try { tier = localStorage.getItem('wbm-tier') || 'all'; } catch(e) {}
 if (!TIERS.some(t => t.id === tier)) tier = 'all';
 const saveTier = () => { try { localStorage.setItem('wbm-tier', tier); } catch(e) {} };
@@ -101,7 +101,7 @@ let tabs, showEl, sortEl, minEl, maxEl, qEl, sel, made = false, listed = false;
 // What the list shows, as the address says it (sections.js). Anything as the page opens is left out.
 const num = s => /^\d+$/.test(s || '') ? s : '';
 export const params = () => ({show: show === SHOW0 ? '' : show, tier: tier === 'all' ? '' : tier, sort: sort === 'tier' ? '' : sort,
-  country: sel.value, min: num(minEl.value), max: num(maxEl.value), q: qEl.value.trim(), page: pageText(pages)});
+  country: sel.value, min: num(minEl.value), max: num(maxEl.value), q: qEl.value.trim(), page: pageText(pages), brand: activeBrand});
 // A page link always names its page, so the link to page 1 shows page 1 rather than keeping the pages shown now.
 const href = page => hashOf('index', {...params(), page});
 // Typing in the search box puts it in the address once the reader pauses.
@@ -112,7 +112,7 @@ function write(later){
 }
 addEventListener('hashchange', () => clearTimeout(writeT));
 // A change to the filters starts the list again at its first page.
-function changed(later){ pages = {a: 1, b: 1}; render(); write(later); }
+function changed(later){ activeBrand = ''; pages = {a: 1, b: 1}; render(); write(later); }
 
 // The filters' controls. The floating bar copies them, so they can be drawn before the list itself is.
 export function controls(){
@@ -148,8 +148,8 @@ function scores(x){
   return `<span class="cs">${SCORES.map(([k,l]) => `<span>${l}<b>${x[k] < 0 ? '–' : x[k]}</b>${x[k] < 0 ? ' <small>no list price</small>' : ' <small>of 10</small>'}</span>`).join('')}</span>`;
 }
 function rowHtml(x){
-  const r = x.r;
-  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
+  const r = x.r, sl = brandSlug(r[0]);
+  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link row-copy" data-copy-brand="${esc(sl)}" aria-label="Copy shareable link to ${esc(r[0])}" title="Copy shareable link">Copy link</button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
 function render(grow){
   grow = grow === true;
@@ -215,6 +215,12 @@ export const BRAND_INDEX = {
   modelsHtml,        // a brand's main model lines, as the list draws them
   steelTag: STEEL_TAG, // the tag's words for each level of case steel
   photoAttrs,        // a photo's <img> attributes: its WebP copies and the size it is shown at
+  slugOf: brandSlug,
+  bySlug(sl){ return all.find(x => brandSlug(x.r[0]) === sl) || null; },
+  setBrandParam(x){
+    activeBrand = x ? brandSlug(x.r[0]) : '';
+    write();
+  },
   // Show the page of the list that has a brand the filters keep. Returns its row.
   page(x){
     const i = this.order.indexOf(x);
@@ -225,16 +231,18 @@ export const BRAND_INDEX = {
   },
   // Show one brand's row: clear the filters if they hide it (the sort stays), show its page, then scroll to it, focus it
   // and mark it for a moment.
-  reveal(x){
+  reveal(x, quiet){
     if (!this.shown.has(x)) {
       tier = 'all'; show = 'all'; minEl.value = maxEl.value = ''; qEl.value = ''; sel.value = '';
-      saveTier(); changed();
+      saveTier(); pages = {a: 1, b: 1}; render();
     }
+    activeBrand = brandSlug(x.r[0]);
+    write();
     const row = this.page(x);
     if (!row) return;
     row.tabIndex = -1;      // focusable just for this, so the keyboard carries on from the row
     row.addEventListener('blur', () => row.removeAttribute('tabindex'), {once:true});
-    row.focus({preventScroll:true});
+    if (!quiet) row.focus({preventScroll:true});
     row.scrollIntoView({block:'center', behavior: still() ? 'auto' : 'smooth'});
     row.classList.add('found');
     setTimeout(() => row.classList.remove('found'), 2600);
@@ -245,7 +253,12 @@ export function init(){
   if (listed) return;
   controls();
   listed = true;
-  $('rows').addEventListener('click', e => { const b = e.target.closest('button[data-show]'); if (!b) return; show = b.dataset.show; changed(); showEl.querySelector(`[data-k="${show}"]`).focus(); });
+  $('rows').addEventListener('click', e => {
+    const cb = e.target.closest('button[data-copy-brand]');
+    if (cb) { copyLink(cb, shareBase() + 'brand/' + encodeURIComponent(cb.dataset.copyBrand) + '/'); return; }
+    const b = e.target.closest('button[data-show]'); if (!b) return;
+    show = b.dataset.show; changed(); showEl.querySelector(`[data-k="${show}"]`).focus();
+  });
   // "Show more" adds the next page under the rows shown, and the keyboard moves to the first new row.
   const box = $('rowPager');
   if (box) box.addEventListener('click', e => {
@@ -285,5 +298,14 @@ export function apply(q){
   minEl.value = num(q.get('min')); maxEl.value = num(q.get('max'));
   qEl.value = q.get('q') || '';
   pages = readPage(q.get('page'));
+  const br = q.get('brand') || '';
+  const bx = br ? BRAND_INDEX.bySlug(br) : null;
+  activeBrand = bx ? brandSlug(bx.r[0]) : '';
   render();
+  if (bx) {
+    setTimeout(() => {
+      document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: bx}));
+      BRAND_INDEX.reveal(bx, false);
+    }, 0);
+  }
 }
