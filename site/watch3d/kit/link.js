@@ -65,7 +65,7 @@ export const JUBILEE = {
   endDown: 0.765,    // x thickness: the top comes this far down at the end face; a short end face is left under it
   sq: 2.2,           // a little fuller than an ellipse: the arc meets the end steeply
   gap: 0.035,        // x length: between two links of one row (0.2 on a 5.6 mm link)
-  underR: 0.175,     // x thickness: radius of the wrist-side corners
+  underR: 0.20,      // x thickness: radius of the wrist-side corners (smaller and two links meet at a 12 degree joint)
   hollow: 0.0,
   edge: 0.03,        // x row width, outer rows: the bright line between the brushed top and the bracelet's polished side
   dome: 0.015,       // x thickness: that side face is all but flat

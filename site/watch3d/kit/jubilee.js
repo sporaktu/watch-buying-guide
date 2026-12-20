@@ -110,7 +110,8 @@ function interp(xs, ys, x) {
  *   materials  outerTop, outerEdge (the bracelet's polished sides), centreTop, centreUnder: all four take the shade
  *              from vertex colours. Buckets that share a material share a mesh
  *   screwLinks the last so many links of each half show a slotted screw head on the 9 o'clock side
- *   merged     false: one object per segment, placed by pose(loop). true: each half baked into one mesh per material
+ *   merged     false: one object per segment, placed by pose(loop). true: the whole bracelet baked into one mesh per
+ *              material (halves is then empty and pose does nothing)
  * Returns { group, pose, halves, checks }; checks = { linkClearanceMin, endLinkClearanceMin, triangles, warnings }.
  */
 export function buildJubilee({ band, rowsAt, rowsOf, bandWidth, loop: L, dims, end, materials = {}, screwLinks = 4, merged = false }) {
@@ -300,7 +301,7 @@ export function buildJubilee({ band, rowsAt, rowsOf, bandWidth, loop: L, dims, e
   for (let k = 0; k < N; k++) plain.push(segment(k, 0));
   const firstScrew = N - 2 * screwLinks;
   const endGeo = endLink(ep);
-  const halves = [];
+  const halves = [], baked = [];
   let triangles = 0;
   for (let h = 0; h < 2; h++) {
     const half = new THREE.Group();
@@ -310,12 +311,18 @@ export function buildJubilee({ band, rowsAt, rowsOf, bandWidth, loop: L, dims, e
     const geos = plain.map((g, k) => (k % 2 === 1 && k >= firstScrew && screwLinks > 0 ? segment(k, h === 0 ? -1 : 1) : g));
     const links = [];
     if (merged) {
-      const baked = geos.map((g, k) => {
+      const bake = (g, k) => {
         const o = {};
-        for (const [key] of BUCKETS) o[key] = g[key].map(q => q.clone().rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]));
+        for (const [key] of BUCKETS) {
+          o[key] = g[key].map((q) => {
+            q = q.clone();
+            if (k >= 0) q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]);
+            return h ? q.rotateZ(Math.PI) : q;
+          });
+        }
         return o;
-      });
-      half.add(...meshes([endGeo, ...baked]));
+      };
+      baked.push(bake(endGeo, -1), ...geos.map(bake));
     } else {
       const el = new THREE.Group();
       el.name = 'end link';
@@ -329,12 +336,14 @@ export function buildJubilee({ band, rowsAt, rowsOf, bandWidth, loop: L, dims, e
         links.push(s);
       });
     }
-    half.traverse((o) => { if (o.isMesh) triangles += o.geometry.index.count / 3; });
+    if (merged) continue;
     halves.push({ half, links });
     group.add(half);
   }
+  if (merged) group.add(...meshes(baked));
+  group.traverse((o) => { if (o.isMesh) triangles += o.geometry.index.count / 3; });
 
-  /** Place every link on a solved loop (not for a merged build, whose links are baked in). */
+  /** Place every link on a solved loop. */
   function pose(loop) {
     for (const { links } of halves) {
       links.forEach((s, k) => {
