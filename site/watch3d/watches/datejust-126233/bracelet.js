@@ -1,7 +1,7 @@
 // The Jubilee bracelet: five rows of bars, one per row, joined by pins at every joint, plus the two end links.
 // The loop itself is band.js's (solveBand); the clasp, from pin N of one half to pin N of the other, is clasp.js's.
 // Outer rows are Oystersteel, the inner three are yellow gold. Each bar is a flat lozenge in side view, extruded
-// across its row; a dark backing plate behind each link stops daylight showing through the joints.
+// across its row; overlapping rounded ends close the joints, with no backing plate behind them.
 import * as THREE from '../../vendor/three.module.js';
 import { extrude, merge } from '../../kit/geo.js';
 import { BAND, barsOf, rowsAt, solveBand } from './band.js';
@@ -54,14 +54,16 @@ function pinGeo(w) {
  *  Geometries are pushed into out.steel / out.gold in the watch frame (sign flips Y). */
 function endLink(sign, out) {
   const yIn = 14.2, yOut = B.pin0[0];
-  const zTopIn = lugTop(yIn) - B.topGap, zTopOut = lugTop(yOut) - B.topGap;
-  const zBotIn = zTopIn - 3.0, zBotOut = zTopOut - 3.0; // a thin link, not the lug's full height
   const rows = rowsAt(B.widthLug);
   // Mirror Y in the profile itself: a negative scale would flip the winding and leave the
   // 6 o'clock end link inside-out. extrude() re-orients a clockwise profile, so this is safe.
   const sy = (y) => sign * y;
+  // Top edge follows the lug-top curve at several stations, not a straight chord; the underside
+  // runs 3.0 mm below it (a thin link, not the lug's full height).
+  const prof = [];
+  for (let i = 0; i <= 6; i++) { const y = yIn + (yOut - yIn) * i / 6; prof.push([sy(y), lugTop(y) - B.topGap - 3.0]); }
+  for (let i = 6; i >= 0; i--) { const y = yIn + (yOut - yIn) * i / 6; prof.push([sy(y), lugTop(y) - B.topGap]); }
   for (const row of rows) {
-    const prof = [[sy(yIn), zBotIn], [sy(yOut), zBotOut], [sy(yOut), zTopOut], [sy(yIn), zTopIn]];
     const e = extrude(prof, row.x1 - row.x0, { edge: 0.1, x0: () => row.x0, x1: () => row.x1 });
     (row.finish === 'gold' ? out.gold : out.steel).push(merge([e.skin, e.capA, e.capB]));
   }
