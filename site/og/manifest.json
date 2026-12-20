@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "717f488a028dda98",
-  "sha": "b98b8edefb2e8e67"
+  "sha": "2c06bf5c692d612b"
  },
  "watches": {
   "navitimer": {
@@ -51,6 +51,10 @@
   "oyster-perpetual-124300": {
    "input": "320bcbf807cdc037",
    "sha": "df20911362a8ae65"
+  },
+  "oyster-perpetual-41-sonnet": {
+   "input": "754a8f9a9167a0dc",
+   "sha": "751c4033e7a7d65f"
   }
  },
  "brands": {
