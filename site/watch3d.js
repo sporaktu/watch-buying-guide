@@ -20,7 +20,7 @@
   'use strict';
   // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/, and name, the real watch's,
   // as the watch list shows it. The list itself is in watches.js, which dials.js reads too.
-  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', random: w.random !== false }]));
+  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', lowQuality: !!w.lowQuality, random: w.random !== false }]));
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
@@ -145,10 +145,79 @@
   }
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
   // Randomize, the bracelet list, On a wrist and 3D watch out of it.
-  const copyShareUrl = async () => {
-    const id = idOf(dials.current()) || want;
-    if (!id) return;
-    const url = location.origin + shareUrlOf(id);
+  const canShareData = data => {
+    if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
+    if (typeof navigator.canShare === 'function') {
+      try { return !!navigator.canShare(data); } catch (e) { return false; }
+    }
+    return true;
+  };
+  const shareDataOf = id => {
+    const f = faceOf(id), w = f ? WATCHES[f] : null;
+    const title = w ? w.listName : '3D watch';
+    const text = w
+      ? (w.lowQuality
+        ? 'Interactive 3D ' + w.name + '. ' + w.note
+        : 'Interactive 3D ' + w.name + ' — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.')
+      : 'Interactive 3D watch on Watch Brand Map.';
+    return { title, text, url: location.origin + shareUrlOf(id) };
+  };
+  let openPop = null;
+  const closePop = () => {
+    if (!openPop) return;
+    const { el, cleanup } = openPop;
+    openPop = null; cleanup(); el.remove();
+  };
+  const showCopyFallback = (anchor, url, host) => {
+    closePop();
+    const el = document.createElement('div');
+    el.className = 'share-pop';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Copy this link');
+    el.innerHTML = '<div class="share-pop-bar"><span class="share-pop-lbl">Copy this link</span><button type="button" class="share-pop-x" aria-label="Close">×</button></div>'
+      + '<input type="text" class="share-pop-in" readonly aria-label="Shareable link">';
+    const inp = el.querySelector('.share-pop-in');
+    inp.value = url;
+    const close = el.querySelector('.share-pop-x');
+    if (host) { el.classList.add('in-stage'); host.append(el); }
+    else {
+      document.body.append(el);
+      const r = anchor.getBoundingClientRect(), w = Math.min(360, innerWidth - 24);
+      el.style.width = w + 'px';
+      const left = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+      const h = el.offsetHeight || 78;
+      const top = innerHeight - r.bottom - 12 >= h ? r.bottom + 8 : Math.max(12, r.top - h - 8);
+      el.style.left = Math.round(left) + 'px';
+      el.style.top = Math.round(top) + 'px';
+    }
+    const onKey = e => { if (e.key === 'Escape') { e.stopPropagation(); closePop(); if (anchor && anchor.focus) anchor.focus({ preventScroll: true }); } };
+    const onDown = e => { if (!el.contains(e.target) && e.target !== anchor && !anchor.contains(e.target)) closePop(); };
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', onDown, true);
+    close.addEventListener('click', () => { closePop(); if (anchor && anchor.focus) anchor.focus({ preventScroll: true }); });
+    openPop = { el, cleanup: () => { document.removeEventListener('keydown', onKey, true); document.removeEventListener('pointerdown', onDown, true); } };
+    inp.focus({ preventScroll: true }); inp.select();
+    try { inp.setSelectionRange(0, url.length); } catch (e) {}
+  };
+  const flashCopied = (targetBtn, host) => {
+    const slot = targetBtn.querySelector('.share-lbl');
+    if (slot) {
+      if (!targetBtn.dataset.label) targetBtn.dataset.label = slot.textContent;
+      slot.textContent = 'Link copied';
+      targetBtn.classList.add('copied');
+      clearTimeout(targetBtn._copyTimer);
+      targetBtn._copyTimer = setTimeout(() => { slot.textContent = targetBtn.dataset.label; targetBtn.classList.remove('copied'); }, 1800);
+      return;
+    }
+    if (!host) return;
+    let toast = host.querySelector('.watch3d-share-toast');
+    if (!toast) { toast = document.createElement('span'); toast.className = 'watch3d-share-toast'; toast.setAttribute('aria-hidden', 'true'); host.append(toast); }
+    toast.textContent = 'Link copied';
+    targetBtn.classList.add('copied');
+    clearTimeout(targetBtn._copyTimer);
+    targetBtn._copyTimer = setTimeout(() => { toast.remove(); targetBtn.classList.remove('copied'); }, 1800);
+  };
+  const copyShare = async (targetBtn, url, host) => {
     let ok = false;
     try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; } } catch (e) {}
     if (!ok) {
@@ -158,17 +227,41 @@
       try { ok = document.execCommand('copy'); } catch (e) {}
       ta.remove();
     }
-    if (copyBtn) {
-      if (!copyBtn.dataset.label) copyBtn.dataset.label = copyBtn.textContent;
-      copyBtn.textContent = ok ? 'Copied' : 'Copy failed';
-      copyBtn.classList.toggle('copied', ok);
-      clearTimeout(copyBtn._copyTimer);
-      copyBtn._copyTimer = setTimeout(() => { copyBtn.textContent = copyBtn.dataset.label; copyBtn.classList.remove('copied'); }, 1800);
-    }
-    say(ok ? 'Watch link copied.' : 'Could not copy watch link.');
+    if (ok) { closePop(); flashCopied(targetBtn, host); say('Link copied.'); }
+    else { showCopyFallback(targetBtn, url, host); say('Clipboard blocked. Link selected to copy.'); }
   };
-  if (copyBtn) copyBtn.addEventListener('click', copyShareUrl);
-  const syncCopyBtn = () => { if (copyBtn) copyBtn.hidden = !(idOf(dials.current()) || (on && want)); };
+  const shareAction = (targetBtn, id, host) => {
+    if (!id) return;
+    const data = shareDataOf(id);
+    if (canShareData(data)) {
+      let p;
+      try { p = navigator.share(data); } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        copyShare(targetBtn, data.url, host); return;
+      }
+      Promise.resolve(p).then(() => {}, err => {
+        if (err && err.name === 'AbortError') return;
+        copyShare(targetBtn, data.url, host);
+      });
+      return;
+    }
+    copyShare(targetBtn, data.url, host);
+  };
+  const syncCopyBtn = () => {
+    if (!copyBtn) return;
+    const id = idOf(dials.current()) || (on && want);
+    copyBtn.hidden = !id;
+    if (!id) return;
+    const native = canShareData(shareDataOf(id));
+    const slot = copyBtn.querySelector('.share-lbl');
+    const txt = native ? 'Share' : 'Copy link';
+    const name = native ? 'Share this watch' : 'Copy link to this watch';
+    if (slot && !copyBtn.classList.contains('copied')) slot.textContent = txt;
+    copyBtn.dataset.label = txt;
+    copyBtn.setAttribute('aria-label', name);
+    copyBtn.title = name;
+  };
+  if (copyBtn) copyBtn.addEventListener('click', () => shareAction(copyBtn, idOf(dials.current()) || want));
   function controls(mode) {
     for (const el of flatCtl) el.hidden = mode;
     picker.hidden = !mode; view.hidden = !mode; flat.hidden = !mode;
@@ -289,6 +382,11 @@
       viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
       watchList: { items: FACES.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)) },
+      // Full screen has its own Share / Copy link button on the watch row.
+      share: {
+        canShare: () => canShareData(shareDataOf(idOf(dials.current()) || want)),
+        act: (targetBtn, host) => shareAction(targetBtn, idOf(dials.current()) || want, host),
+      },
       // Full screen: leaving puts the camera back where it was on entering, so the list and the address go back too.
       onFullscreen: entering => {
         act();

@@ -2,7 +2,7 @@
 // floating bar's search read. The data is worked out when this file loads; the list is drawn by init(), when the section
 // first comes near the screen (sections.js). The filters' controls can be drawn sooner, by controls(), for the bar.
 import { PICKS } from './picks.js';
-import { $, esc, still, brandSlug, shareBase, copyLink, SITE_BASE, parseSharePath } from './util.js';
+import { $, esc, still, brandSlug, shareBase, SHARE_ICON, shareMeta, shareLink, SITE_BASE, parseSharePath } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
@@ -155,9 +155,17 @@ function scores(x){
   if (x.vd < 0) return '';
   return `<span class="cs">${SCORES.map(([k,l]) => `<span>${l}<b>${x[k] < 0 ? '–' : x[k]}</b>${x[k] < 0 ? ' <small>no list price</small>' : ' <small>of 10</small>'}</span>`).join('')}</span>`;
 }
-function rowHtml(x){
+function brandShareData(x){
   const r = x.r, sl = brandSlug(r[0]);
-  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link row-copy" data-copy-brand="${esc(sl)}" aria-label="Copy shareable link to ${esc(r[0])}" title="Copy shareable link">Copy link</button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
+  return {
+    title: r[0],
+    text: `${r[2]} (${r[1]} · ${r[3]}).`,
+    url: shareBase() + 'brand/' + encodeURIComponent(sl) + '/',
+  };
+}
+function rowHtml(x){
+  const r = x.r, sl = brandSlug(r[0]), sm = shareMeta(r[0]);
+  return `<div class="row${x.worth?' worth':''}${x.skip?' skip':''}" data-b="${x.i}"><span class="t">${r[8]?`<img ${photoAttrs(r[8], 'brand')} alt="" loading="lazy" decoding="async" width="176" height="176">`:''}</span><span class="n">${r[6]?`<a href="${esc(r[6])}" target="_blank" rel="noopener">${esc(r[0])}</a>`:esc(r[0])}${x.worth?`<span class="tag w">Worth a look</span>`:''}${pickBrands.has(r[0])?`<span class="tag pk">Pick</span>`:''}${x.unusual?`<span class="tag u">Unusual</span>`:''}${steelTag(x)}<button type="button" class="copy-link share-btn row-copy" data-copy-brand="${esc(sl)}" aria-label="${esc(sm.name)}" title="${esc(sm.name)}">${SHARE_ICON}<span class="share-lbl">${sm.label}</span></button>${r[5]?`<span class="note">${esc(r[5])}</span>`:''}</span><span class="c">${esc(r[1])}</span><span class="k">${esc(r[2])}</span>${meters(x)}<span class="p">${esc(r[3])}${x.lines?`<small>about ${x.lines} model line${x.lines===1?'':'s'}</small>`:''}</span><span class="s">${r[7]?`<a href="${esc(r[7])}" target="_blank" rel="noopener">${esc(r[4])}</a>`:esc(r[4])}</span>${scores(x)}${x.steel?`<span class="y stl"><b>Steel</b>${esc(x.steel.line)}</span>`:''}${x.why?`<span class="y"><b>${x.worth?'Why it’s worth a look':x.rec?'Why it’s here':'Our take'}</b>${esc(x.why)}</span>`:''}${modelsHtml(x)}</div>`;
 }
 function render(grow){
   grow = grow === true;
@@ -273,7 +281,11 @@ export function init(){
   listed = true;
   $('rows').addEventListener('click', e => {
     const cb = e.target.closest('button[data-copy-brand]');
-    if (cb) { copyLink(cb, shareBase() + 'brand/' + encodeURIComponent(cb.dataset.copyBrand) + '/'); return; }
+    if (cb) {
+      const bx = BRAND_INDEX.bySlug(cb.dataset.copyBrand);
+      if (bx) shareLink(cb, brandShareData(bx));
+      return;
+    }
     const b = e.target.closest('button[data-show]'); if (!b) return;
     show = b.dataset.show; changed(); showEl.querySelector(`[data-k="${show}"]`).focus();
   });
