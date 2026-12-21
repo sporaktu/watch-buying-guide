@@ -138,7 +138,11 @@ By part:
   nearer camera.
 - Which long bevel of a marker is black does not match the maker's at every hour. Tiny light dots show in the rehaut's
   letters at 4x, and the coronet's edge is slightly jagged at three-quarters.
-- A hand pointing near 336 or 156 degrees shows two bright facets; from some sides both facets go dark or light.
+- The hands still show black at some angles: one facet of the hour hand from the lower right, one of the minute hand
+  from the lower left, and a thin dark side on the seconds hand from all four tipped headings. From the front, hero and
+  dial cameras all three are bright. A hand pointing near 336 or 156 degrees shows two bright facets.
+- From above, tipped to either side, the inside of the clasp's cover is a flat black strip beside the blades, with a
+  hard step to white near the split. The dark filling behind the blades shows there as a small black block.
 - The third row of seams at 6 sits 2 to 3 mm (outer rows) and 6 mm (centre row) higher than on the maker's flat-laid
   picture, because this bracelet is closed and curves away.
 - The highlight near a link's end stops at a hard line in the brushing. A thin line shows where the end link meets the
