@@ -49,12 +49,14 @@ export async function build({ M, renderer, frozen = false }) {
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const q = bezelRatios();
   report.bezel = { dome: +q.dome.toFixed(4), ring: +q.ring.toFixed(4) };
-  const F = makeFinish(M);
+  const F = makeFinish(M, renderer);
+  // The band's builder knows only the kit's names, so its polished steel is swapped here for the sides' own.
+  const steel = { case: { ...M, polished: F.side }, bracelet: { ...M, polishedAO: F.sideAO }, clasp: { ...M, polishedAO: F.sideAO } };
 
   const built = {};
   for (const [name, load, fn] of PARTS) {
     try {
-      const part = await (await load())[fn]({ M, F, renderer, frozen, report });
+      const part = await (await load())[fn]({ M: steel[name] || M, F, renderer, frozen, report });
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = name;
       group.add(part.group);
@@ -66,7 +68,7 @@ export async function build({ M, renderer, frozen = false }) {
 
   const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, dt, camera); };
   // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
-  const dispose = () => { for (const p of Object.values(built)) if (p.dispose) p.dispose(); };
+  const dispose = () => { for (const p of Object.values(built)) if (p.dispose) p.dispose(); F.dispose(); };
   report.parts = Object.keys(built);
   return { group, tick, press: [], dispose, report };
 }

@@ -7,7 +7,40 @@ export const GREEN = '#00683b';
 export const WHITE = '#f4f5f1';   // the print
 export const LUME = { color: '#3a8cff', strength: 1 };   // Chromalight's blue at night
 
-export function makeFinish(M) {
+const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/**
+ * What the polished sides mirror. A STATED TRICK, as on the bezel: the kit's studio has dark walls to left and right, which
+ * turn a flat mirror flank near-black, and every photograph of this watch shows white sides. This room is a white tent
+ * with a dark opening toward the viewer and a dark pole toward 12 and toward 6, so that the sides still turn as steel.
+ */
+function sideLight(x, y, z) {
+  // white walls to left and right, a little greyer lower down
+  let v = 1.02 - 0.16 * soft(-0.1, 0.5, -y) - 0.1 * soft(0, 0.6, -z);
+  // square on it is a step darker, so that the band's side does not melt into a pale page
+  v *= 1 - 0.3 * soft(0.8, 0.97, Math.abs(x)) * (0.55 + 0.45 * soft(-0.25, 0.25, -y));
+  // toward the viewer the tent is open: a crisp dark band, then a softer grey. It draws the line along a bowed flank
+  v *= 1 - 0.86 * soft(0.3, 0.36, z) * (1 - soft(0.44, 0.62, z)) - 0.35 * soft(0.5, 0.7, z);
+  // two dark poles toward 12 and 6, for the ends of the lugs and the round ends of the links
+  v *= 1 - 0.8 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y)));
+  // the floor behind the watch
+  return v * (1 - 0.6 * soft(0.5, 0.85, -z));
+}
+
+/** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
+export function makeRoom(renderer, light) {
+  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.fill(light(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10), i * 3, i * 3 + 3);
+  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(ball, paint));
+  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
+  pmrem.dispose(); ball.dispose(); paint.dispose();
+  return target;
+}
+
+export function makeFinish(M, renderer) {
   // The bezel's dome: a wide mirror. Brighter than the kit's steel, because a dome shows mostly the dark floor of the room.
   const bezel = M.polished.clone();
   bezel.color.set(0xe6e8ea); bezel.roughness = 0.04; bezel.envMapIntensity = 1.15;
@@ -26,5 +59,8 @@ export function makeFinish(M) {
   const lume = M.lume.clone();
   lume.color.set(0xf3f4ef);
   lume.userData.lume = { ...LUME };
-  return { bezel, rehaut, gold, lacquer, lume };
+  // The polished sides of the case (side) and of the links and the clasp (sideAO, the kit's twin with shaded corners).
+  const tent = makeRoom(renderer, sideLight), side = M.polished.clone(), sideAO = M.polishedAO.clone();
+  for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xf1f2f3); m.roughness = 0.035; }
+  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, dispose: () => tent.dispose() };
 }
