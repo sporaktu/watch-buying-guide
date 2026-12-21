@@ -19,7 +19,7 @@ const GASKET_Z = 7.86;       // top of the gasket, 0.14 below the crest
 // that radius gives the direction it mirrors. Each row: [angle round the dial from 3 o'clock toward 12, from, to], the
 // last two being degrees away from the viewer's own direction.
 const FLAG = [[-180, 0, 0], [-165, 3, 26], [-150, 4, 76], [-135, 5, 100], [-120, 4, 64], [-105, 3, 18], [-90, 0, 0], [-45, 0, 0],
-  [-30, 4, 24], [-15, 7, 62], [0, 4, 135], [15, 11, 150], [30, 95, 150], [45, 128, 145], [60, 140, 140], [180, 0, 0]];
+  [-30, 4, 24], [-15, 7, 62], [0, 4, 135], [18, 6, 150], [27, 34, 150], [35, 95, 150], [47, 128, 145], [60, 140, 140], [180, 0, 0]];
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -39,9 +39,9 @@ function roomLight(x, y, z) {
   const away = Math.acos(Math.min(1, Math.max(-1, z))) / DEG, round = Math.atan2(y, x) / DEG;
   // brightest up and to the left, where the stage's key lamp is, falling away to grey opposite and to the sides
   const toKey = (-14 * x + 17 * y + 20 * z) / 29.75;
-  let v = 0.56 + 0.8 * smooth(-0.8, 0.8, toKey);
+  let v = 0.95 + 0.4 * smooth(-0.8, 0.8, toKey);
   // the light falls off round the sides, so the dome shades from its crest to its outer edge
-  v *= 1 - 0.42 * smooth(10, 135, away);
+  v *= 1 - 0.3 * smooth(10, 135, away);
   // behind the watch the tent is open: that is the thin black line at the dome's outer edge
   v *= 1 - 0.97 * smooth(0.62, 0.76, -z);
   const from = flagAt(round, 1), to = flagAt(round, 2), half = (to - from) / 2;
@@ -85,7 +85,12 @@ function curve(cr, cz, a, b, t0, t1, n) {
   return rows;
 }
 
-/** Turns rows of [r, z, nr, nz] about Z, keeping their normals. */
+// A STATED TRICK: around 3 o'clock the inner roll would mirror the bright left of the room, where the maker's picture
+// shows it black. There its normals (not its shape) are tipped outward, so that it mirrors the flag as the dome does.
+const TIP = 20;              // degrees outward, the least a normal leans there
+const tipAt = (deg) => smooth(-38, -20, deg) * smooth(32, 17, deg);
+
+/** Turns rows of [r, z, nr, nz] about Z. Normals are the rows' own, but for the tipped ones. */
 function turned(rows) {
   const g = gridGeo(rows.length, SEGS, (i, j, o) => {
     const phi = TAU * j / SEGS;
@@ -95,7 +100,9 @@ function turned(rows) {
   rows.forEach(([, , nr, nz], i) => {
     for (let j = 0; j <= SEGS; j++) {
       const phi = TAU * j / SEGS;
-      N.setXYZ(i * (SEGS + 1) + j, nr * Math.cos(phi), nr * Math.sin(phi), nz);
+      const lean = Math.atan2(nr, nz) / DEG, deg = 360 * j / SEGS;
+      const t = (lean + Math.max(0, TIP - lean) * tipAt(deg > 180 ? deg - 360 : deg)) * DEG;
+      N.setXYZ(i * (SEGS + 1) + j, Math.sin(t) * Math.cos(phi), Math.sin(t) * Math.sin(phi), Math.cos(t));
     }
   });
   return g;
@@ -169,6 +176,12 @@ export async function buildBezel({ M, F, renderer, report }) {
   const room = whiteRoom(renderer);
   const steel = F.bezel.clone();
   steel.name = 'bezel'; steel.envMap = room.texture; steel.envMapIntensity = 1;
+  // By day the lamps' own glints would break the black band; at night, when envMapIntensity falls, the moon's return.
+  steel.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.95 * min(1.0, envMapIntensity);');
+  };
+  steel.customProgramCacheKey = () => 'op41-opus56-bezel';
   const ring = new THREE.Mesh(bezelGeometry(), steel);
   ring.name = 'bezel';
   ring.castShadow = ring.receiveShadow = true;
