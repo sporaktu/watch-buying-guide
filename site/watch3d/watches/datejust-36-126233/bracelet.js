@@ -418,7 +418,7 @@ export function buildBracelet({ M = {}, F = {}, report = {} }) {
   parts.gold.push(rod(rows[2].x0 - 0.1, rows[2].x1 + 0.1, sMid[0] - 0.12, sMid[1] - 0.3, 0.17, 0.6));
 
   // ---- meshes: one per finish and half
-  const mats = { steelTop: M.brushedAO, steelEdge: M.polishedAO, gold: F.goldBand, goldUnder: F.goldSatin, satin: M.satin };
+  const mats = { steelTop: M.brushedAO, steelEdge: M.linkEnds, gold: F.goldBand, goldUnder: F.goldSatin, satin: M.satin };
   const group = new THREE.Group();
   let triangles = 0, draws = 0;
   const merged = Object.fromEntries(Object.entries(parts).map(([n, list]) => [n, merge(list)]));

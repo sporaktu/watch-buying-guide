@@ -109,8 +109,9 @@ function through(m, inside, shared, wall) {
 /**
  * Splits every mesh of the groups in `see` into what is seen beside the lens and what is seen through it, and builds the
  * lens itself. `watch` is the group all parts are in. Call it when every part is built: a part must not change a mesh's
- * material afterwards (moving, turning and hiding a mesh are fine). Meshes with userData.noLens are left as they are, and
- * meshes that lie wholly on the watch's left are only lifted.
+ * material afterwards (moving, turning and hiding a mesh are fine). Meshes with userData.noLens are left as they are,
+ * meshes that lie wholly on the watch's left are only lifted, and a mesh with userData.plainBeside (a colour) loses its
+ * picture beside the lens and keeps it inside.
  */
 export function buildLens({ M, watch, see }) {
   const group = new THREE.Group();
@@ -142,6 +143,8 @@ export function buildLens({ M, watch, see }) {
   for (const [o, uniforms, seen] of list) {
     const mats = [].concat(o.material), many = Array.isArray(o.material), wall = o.name === 'rehaut';
     const out = mats.map(m => pair(m, wall, uniforms)[0]), inn = mats.map(m => pair(m, wall, uniforms)[1]);
+    // The figures are drawn through the lens only: from a steep angle a second, small piece of them showed beside it.
+    if (o.userData.plainBeside) for (const m of out) { m.map = null; m.color.set(o.userData.plainBeside); }
     o.material = many ? out : out[0];
     o.onBeforeRender = place;   // the watch may have been turned since the tick
     if (!seen) continue;

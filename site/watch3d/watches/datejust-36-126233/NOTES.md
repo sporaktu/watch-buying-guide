@@ -12,7 +12,9 @@ from nothing: the site's other model of this watch, `datejust-126233`, was not o
 ## What differs from the task
 
 - **No lume.** The task asked for Chromalight. The maker lists it for the baton dial, 126233-0015, and not for this one,
-  and the maker's picture shows solid gold hands and no luminous plots. So nothing on this dial glows.
+  and the maker's picture shows solid gold hands and no luminous plots. So nothing on this dial glows. The page was read
+  again on 21 December 2026: no Chromalight in its specification. The baton dial also has plain ticks where this one has a
+  ring of two lines.
 - **Lug to lug is 43.4 mm, not 44.0.** The 44.0 has one source, 43.3 has most, and the maker's picture gives 42.9 seen a
   little aslant.
 
@@ -33,7 +35,7 @@ the back on Sonnet 5.6. The lead looked at every part beside the maker's picture
 - **Stones** (`gems.js`): ten round brilliants in gold frames with four claws each.
 - **Hands** (`hands.js`): ridged gold batons, a seconds hand with its tail, a stepped cap.
 - **Date lens** (`lens.js`). **Back** (`back.js`): plain, with fine teeth. **Bracelet** (`bracelet.js`, `band.js`): five
-  rows, 34 links of two half-steps. **Clasp** (`clasp.js`): a cover in two parts, blades and engraving inside.
+  rows, 38 links on 40 pins, each link two half-steps. **Clasp** (`clasp.js`): a cover in two parts, blades and engraving inside.
 
 ## Wording on the watch
 
@@ -59,24 +61,32 @@ clasp do not open.
 
 - **The Cyclops** draws the dial, the stones and the hands a second time, moved as a thin lens would move them, and only
   inside its own outline. It enlarges the window 1.57 times and the date 1.71 times, against 1.57 and 1.68 measured.
-  Seen aslant, the enlarged image sits less deep than a true thin lens would put it (`lensDeep`), so that the date stays
-  in the outline about 30 degrees off, as in the photographs. On the flat dial the hands are left whole, because each is
-  drawn once and then turned. Everything beside the lens is drawn 0.7 mm nearer than it is
-  built, as it looks through 1.6 mm of flat sapphire; without that the date showed twice from the side.
-- **Gold** is the kit's steel recoloured, with a steeper curve over the light it sends back (`finish.js`). The studio is made
-  for steel, and its mid greys turned plain gold olive; the real metal jumps from a red-brown near black to cream. The
-  bracelet's and the clasp's gold has a gentler curve (`goldBand`), because in photographs it stays yellow where the
-  flutes go black.
+  Seen aslant, the enlarged image sits less deep than a true thin lens would put it (`lensDeep`, 0.35), so that the date
+  stays whole to about 35 degrees off and is cut by the lens's edge past about 45, as in the photographs. Beside the lens
+  the date disc is plain white, so no second, small figure shows there. On the flat dial the hands are left whole, because
+  each is drawn once and then turned. Everything beside the lens is drawn 0.7 mm nearer than it is built, as it looks
+  through 1.6 mm of flat sapphire.
+- **Rooms for the metal** (`rooms.js`). The site's studio is dim with a few lamps, and this case's broad, nearly flat lug tops
+  and flanks came out slate grey in it. So the case steel, the flat ends of the steel links and the bracelet's middle rows
+  each mirror a small painted room of their own: white, with a few black bands. The bands are placed so that one crosses
+  each lug near its tip, as on the maker's front, and so that every gold link goes from cream to black once. They stand
+  still while the camera goes round, so they slide over the metal.
+- **Gold** is the kit's steel recoloured, with a steeper curve over the light it sends back (`finish.js`). The studio's mid
+  greys turned plain gold olive; the real metal jumps from a red-brown near black to cream. The clasp's strip has a gentler
+  curve (`goldCover`), because in photographs it stays yellow where the flutes go black.
+- **The hands** show one pale and one near-black roof face at every angle, swapping sides at about 35 degrees of tip
+  (`twoTone`). Left to the reflections, both faces went dark together and the hands read as sticks.
 - **The bezel's flutes** see slanting pale and black cards hung in the room, besides the studio (`bezel.js`). The studio's
   lamps are wide, and without the cards up to 28 facets in a row showed one tone. The cards were placed by tracing the
-  facets, not read from a picture. They dim with the room at night.
+  facets, not read from a picture. The two faces of a flute also read the cards at different places, so neighbours never
+  share a tone. They dim with the room at night.
 - **The stones** do not use the studio's reflections. Their own shader follows the view ray inside the cut stone from facet
   to facet, and looks up a small set of lamps written into it, fixed in the room, so the flashes move as the watch turns.
 
 ## Light
 
-The site's shared studio, unchanged. The case, crown, dial and hands use the kit's steel, or the gold made from it. The
-stones and the bezel add something of their own, as described above and in `bezel.js`.
+The site's shared studio, its lamps, exposure and strength unchanged. The polished and brushed steel, the bracelet's gold,
+the hands, the stones and the bezel add something of their own, as described above.
 
 ## Checked against the maker's front picture
 
@@ -120,14 +130,10 @@ Measured figures are marked in `dims.js`. These are not in it, or are guesses:
 - The ring round the dial is evenly pale; the maker's darkens near 12.
 - The maker's stones are a little whiter, with softer glints. The gold of the frames goes from pale to very dark with less
   mid-brown than in the picture.
-- The lug tops look darker than in the maker's picture, and the line along the lug breaks up near the tip.
 - The underside of the mid-case is about 0.4 mm lower than in the photograph.
-- From steep angles the date lens's edge cuts through the date, large inside and small outside. Photographs that steep
-  were not found.
-- From the right, a run of 6 to 14 facets near 7 o'clock on the bezel still shows one tone. The bezel's plain wall is
-  0.93 mm tall where the photograph gives 0.79.
-- The bracelet curls down sooner than in the maker's picture, because it is closed as if worn: by the fourth link the joints
-  are 4 mm nearer the case, seen from the front. The end link stands 0.6 to 1.1 mm above the line of the lugs near the bezel.
+- The bezel's plain wall is 0.93 mm tall where the photograph gives 0.79.
+- The bracelet still curls down a little sooner than in the maker's picture, because it is closed as if worn: the first ten
+  joints are 1.9 mm out on average, seen from the front. A flatter start fits better but stands above the lug's top line.
 - The joints at 6 o'clock show a black line about 0.2 mm wide close up. The gold's valleys are paler than in the picture.
 - The clasp's side walls are 3.4 mm tall where a photograph suggests about 4.1; the outer prongs of its coronet are thin.
 - The bezel and case do not mirror the winding crown, as they do in photographs.

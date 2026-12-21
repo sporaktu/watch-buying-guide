@@ -55,7 +55,7 @@ export const D = {
   lensRise: 0.7,        // [E] its middle above the crystal
   glassIndex: 1.77,     // [E] sapphire's refractive index: the crystal under the lens looks thinner than it is
   lensF: 6.9,           // [R] focal length: makes the window 1.57 times and the date 1.71 times as large (measured 1.57, 1.68)
-  lensDeep: 0.6,        // [R] cyclops-angle-1.jpg: about 30 degrees off, the figures are still inside the outline
+  lensDeep: 0.35,       // [R] cyclops-angle-1.jpg and -2.jpg: 30 to 40 degrees off, the figures are still inside the outline
   // --- dial, rehaut, date (dial.js) ---
   dialZ: 6.5,           // [E]
   dialR: 13.85,         // [R] where the dial ends and the rehaut starts

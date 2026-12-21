@@ -529,7 +529,7 @@ export function buildDial({ M, F, renderer, report }) {
 
   const turn = { value: 0 }, atlas = dateAtlas(2048);
   atlas.anisotropy = aniso;
-  const disc = add(discGeometry(), discMaterial(atlas, turn), 'date disc');
+  const disc = add(discGeometry(), discMaterial(atlas, turn), 'date disc', { plainBeside: '#d2d0cb' });
   disc.position.z = DISC_Z;
 
   const wide = Math.min(4096, max), tone = wallCanvas(wide, '#f0f1f3', '#ffffff', 0.05), surf = wallCanvas(wide, 'rgb(255,120,0)', 'rgb(0,235,0)', 0.1);

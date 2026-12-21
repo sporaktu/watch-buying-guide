@@ -24,7 +24,8 @@
 //   coronet.js   the coronet, for every part that carries one.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
-import { makeFinish } from './finish.js';
+import { brightSteel, makeFinish } from './finish.js';
+import { makeRooms } from './rooms.js';
 import { buildLens } from './lens.js';
 
 export const about = {
@@ -53,12 +54,13 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
-  const F = makeFinish(M);
+  const rooms = makeRooms(renderer);
+  const F = makeFinish(M, rooms), S = brightSteel(M, rooms);
 
   const built = {};
   for (const [name, load, fn] of PARTS) {
     const mod = await load();
-    const part = await mod[fn]({ M, F, renderer, frozen, report });
+    const part = await mod[fn]({ M: S, F, renderer, frozen, report });
     if (!part || !part.group) throw new Error(`${about.id}: ${name} built nothing`);
     part.group.name = name;
     group.add(part.group);
@@ -75,5 +77,5 @@ export async function build({ M, renderer, frozen = false }) {
   };
   report.parts = [...Object.keys(built), 'cyclops'];
   report.throughLens = lens.split;
-  return { group, tick, press: [], report };
+  return { group, tick, press: [], dispose: rooms.dispose, report };
 }

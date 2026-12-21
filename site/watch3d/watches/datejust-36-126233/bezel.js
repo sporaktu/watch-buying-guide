@@ -40,7 +40,7 @@ const CARDS = `
 #ifdef USE_ENVMAP
   {
     vec3 cardDir = inverseTransformDirection( reflect( - normalize( vViewPosition ), normal ), viewMatrix );
-    float cardBars = cardDir.y * cos( dot( cardDir, vec3( 5.1, 4.8, 0.9 ) ) - 1.4 )
+    float cardBars = 0.42 * vCardSide + cardDir.y * cos( dot( cardDir, vec3( 5.1, 4.8, 0.9 ) ) - 1.4 )
       + 0.45 * cos( dot( cardDir, vec3( 5.9, - 7.4, - 0.8 ) ) );
     vec3 cardLight = diffuseColor.rgb * envMapIntensity;
     vec3 cardPale = max( outgoingLight, 0.6 * cardLight );
@@ -54,7 +54,8 @@ const CARDS = `
 function withCards(gold) {
   const m = gold.clone(), before = gold.onBeforeCompile, key = gold.customProgramCacheKey();
   m.onBeforeCompile = (s, renderer) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', CARDS);
+    s.vertexShader = 'varying float vCardSide;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCardSide = uv.x;');
+    s.fragmentShader = 'varying float vCardSide;\n' + s.fragmentShader.replace('#include <opaque_fragment>', CARDS);
     before.call(m, s, renderer);
   };
   m.customProgramCacheKey = () => `${key}|bezel cards`;
@@ -63,24 +64,25 @@ function withCards(gold) {
 
 /** Collects four-sided patches with their own normals. a, b, c, d run anticlockwise seen from outside. */
 function patches() {
-  const P = [], N = [];
+  const P = [], N = [], U = [];
   let wrong = 0;
   const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), v = new THREE.Vector3();
-  const tri = (p, n) => {
+  const tri = (p, n, side) => {
     e1.set(p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]);
     e2.set(p[2][0] - p[0][0], p[2][1] - p[0][1], p[2][2] - p[0][2]);
     if (v.crossVectors(e1, e2).dot(e1.set(...n[0]).add(e2.set(...n[1])).add(e2.set(...n[2]))) <= 0) wrong++;
-    for (let i = 0; i < 3; i++) { P.push(...p[i]); N.push(...n[i]); }
+    for (let i = 0; i < 3; i++) { P.push(...p[i]); N.push(...n[i]); U.push(side, 0); }
   };
   return {
-    quad(a, b, c, d, na, nb = na, nc = na, nd = na) { tri([a, b, c], [na, nb, nc]); tri([a, c, d], [na, nc, nd]); },
+    /** side: which face of a flute this is, -1 or 1, for the cards; 0 for the rest. */
+    quad(a, b, c, d, na, nb = na, nc = na, nd = na, side = 0) { tri([a, b, c], [na, nb, nc], side); tri([a, c, d], [na, nc, nd], side); },
     get wrong() { return wrong; },
     get triangles() { return P.length / 9; },
     geometry() {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-      g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
       return g;
     },
   };
@@ -162,7 +164,7 @@ export function buildBezel({ F, report }) {
 
       const f0 = face(i0 + EDGE, a0, p0), f1 = face(i1 + EDGE, a1, p1);
       const g0 = face(o0 - EDGE, a0, p0), g1 = face(o1 - EDGE, a1, p1);
-      (onRidge ? rounds : flats).quad(f0, f1, g1, g0, n0, n1, n1, n0);
+      (onRidge ? rounds : flats).quad(f0, f1, g1, g0, n0, n1, n1, n0, a0 < 0 ? -1 : 1);
 
       // The ring and its round edge along the zigzag.
       const u0 = radial(...up, p0), u1 = radial(...up, p1);

@@ -497,7 +497,7 @@ export function buildClasp({ M, F, report }) {
   for (const [what, poly] of Object.entries(near)) { const g = polyGap(link, poly); if (g < 0.02) warn(`the last link comes within ${g.toFixed(2)} of ${what}`); }
 
   const satin = M.satin.clone(); satin.vertexColors = true;      // the kit has no satin that takes a shade
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO, gold: F.goldBand, goldSatin: F.goldSatin, satin, dark: M.dark };
+  const mats = { brushed: M.brushedAO, polished: M.polishedAO, gold: F.goldCover, goldSatin: F.goldSatin, satin, dark: M.dark };
   const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = `clasp ${name}`; m.castShadow = m.receiveShadow = true; group.add(m); };
   for (const [name, list] of Object.entries(B.bins)) add(merge(list), mats[name], name);
   add(coronetOn(face, zPin), F.gold, 'coronet');

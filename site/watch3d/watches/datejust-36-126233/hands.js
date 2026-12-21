@@ -96,9 +96,9 @@ export function buildHands({ F, report }) {
   const hourZ0 = D.hourZ - HOUR_T, minZ0 = D.minuteZ - MIN_T, secZ0 = D.secondsZ - SEC_T;
   const h = hand('hour'), m = hand('minute'), s = hand('seconds');
   mesh(roofed([[-D.hourTail, HOUR.tailEnd], [0, HOUR.hub], [D.hourLen, HOUR.tip]], hourZ0, D.hourZ, warn),
-    F.goldMirror, 'hour hand', h);
+    F.goldHand, 'hour hand', h);
   mesh(roofed([[-D.minuteTail, MIN.tailEnd], [0, MIN.hub], [D.minuteLen, MIN.tip]], minZ0, D.minuteZ, warn),
-    F.goldMirror, 'minute hand', m);
+    F.goldHand, 'minute hand', m);
 
   // the seconds hand's hub and the stepped cap turn with it
   const hubTop = D.secondsZ + 0.025, capStep = hubTop + 0.07;
@@ -110,7 +110,7 @@ export function buildHands({ F, report }) {
       [[PIN_R, capStep - 0.02], [PIN_R, D.capZ - 0.03]], [[PIN_R, D.capZ - 0.03], [PIN_R - 0.03, D.capZ]],
       [[PIN_R - 0.03, D.capZ], [0.05, D.capZ]], [[0.05, D.capZ], [0, D.capZ - 0.03]],
     ], { segs: 32 }),
-  ]), F.gold, 'seconds hand and cap', s);
+  ]), F.goldHand, 'seconds hand and cap', s);
 
   // round, so they stand still: the two collars and the post that closes the view between the hands
   const hourCollarTop = D.hourZ + 0.02, minCollarTop = D.minuteZ + 0.02;

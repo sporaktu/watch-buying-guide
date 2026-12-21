@@ -7,10 +7,13 @@ import { D, lugSlope, underLugTop } from './dims.js';
 /** Written figures, mm. Marks as in dims.js: [M] maker, [P] press, [R] read off a named picture, [E] estimate. */
 export const BAND = {
   pitch: 2.8,          // [R] pin to pin; a visible link is two pitches long (5.6 with its gap)
-  segments: 17,        // [E] articulated segments per half, pin 0 to pin 17
-  head: 16.2,          // [R] rigid half of the clasp, from pin 17 to the seam: the clasp is 32.4 long, pin to pin
+  segments: 19,        // [E] articulated segments per half, pin 0 to pin 19: with the drape below, the best fit to the maker's front
+  head: 16.2,          // [R] rigid half of the clasp, from the last pin to the seam: the clasp is 32.4 long, pin to pin
   pin0: [21.56, -0.807], // (y, z) of the end link's pin; solveBand() derives it from the lug top, this is its value
-  heading0: -44 * DEG, // [E] the first segment leaves the end link pointing down by this much
+  heading0: -44 * DEG, // [E] the first segment leaves the end link pointing down by this much, in line with the lug's top
+  // [R] the drape: nearly straight for six links, then round the side of the wrist. Fitted to the ten joints that show on
+  // _front.png: 1.9 mm off on average, where the kit's own drape was 4.0.
+  peak: 0.5, spread: 0.24, peak2: 0.8, spread2: 0.14, second: 0.8, base: 0.15,
   widthLug: 20,        // [P]
   widthClasp: 15.6,    // [R] the maker's picture has it at 16 where the band turns out of sight, still narrowing
   taperLength: 34,     // [R] the taper is spent over this length from pin 0, then the band runs parallel
