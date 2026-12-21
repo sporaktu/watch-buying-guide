@@ -1,0 +1,28 @@
+{
+ "benchmark": "op41",
+ "watch": "Rolex Oyster Perpetual 41, green dial, ref. 124300-0005",
+ "references": [
+  {"file": "front.png", "shows": "The maker's picture of the whole watch, straight on, green dial", "url": "https://media.rolex.com/image/upload/q_auto/f_auto/t_v7/c_limit,w_2440/v1/catalogue/2024/upright-bba-with-shadow/m124300-0005", "size": [2440, 3631], "sha256": "21181835bf7c080429492ca0ce22b2c6fb7f01e650f0a85f9ebf52da9289d4e3"},
+  {"file": "dial.png", "shows": "The green dial alone, straight on, no hands", "url": "https://assets-eu-01.kc-usercontent.com/f3c6491f-b1ec-01e4-bf22-cb84ae84970c/d0948826-144f-4a47-bfb8-a0691cf15045/m124300-0005_dial.png", "size": [1080, 1080], "sha256": "9a0b0049daa85ccb2eab35956fbeda636ec43345298cacb55bddd0eda14e6d2c"},
+  {"file": "three-quarter.jpg", "shows": "Three-quarter from the 6 o'clock side with the crown (silver dial: use it for steel and shape, not colour)", "url": "https://monochrome-watches.com/wp-content/uploads/2020/09/2020-Rolex-Oyster-Perpetual-41-reference-124300-2.jpg", "size": [2100, 1400], "sha256": "48b1a8f179101d7ac6c83cf5d58ae814c272d9bb6576dfd4e10825b7814a24f8"},
+  {"file": "low.jpg", "shows": "Low, from the crown side: bezel, crown, lugs (black dial: shape and steel only)", "url": "https://wornandwound.com/library/uploads/2020/09/Rolex-Oyster-Perpetual-1.jpg", "size": [2500, 1666], "sha256": "e27862f63c37623fb7e67e20977f71bf8948ac72d7f9def068e23dad5de29bb2"},
+  {"file": "profile.jpg", "shows": "The crown side dead level: case height, bezel and crystal, how the bracelet falls away", "url": "https://assets-eu-01.kc-usercontent.com/f3c6491f-b1ec-01e4-bf22-cb84ae84970c/0bb9a626-83ea-43e1-a716-5ba302ac1a1b/m124300-0005_material.jpg", "size": [2880, 1425], "sha256": "c12777f37a05e813c491383579329c4aa4267e404e0ef18870ef5578a98101ee"},
+  {"file": "clasp.jpg", "shows": "The closed clasp at three-quarters, raised coronet", "url": "https://assets-eu-01.kc-usercontent.com/f3c6491f-b1ec-01e4-bf22-cb84ae84970c/b810354b-bfa1-4570-9545-888e81bee1d6/m124300-0005_bracelet.jpg", "size": [2880, 1425], "sha256": "e31136bbbe8c06f9ca9a8f70e5c71b06f961d2adc9f2a0e4fb2462397c2f3889"},
+  {"file": "clasp-worn.jpg", "shows": "The closed clasp from outside, worn (the yellow thread is the shop's tag)", "url": "https://www.ablogtowatch.com/wp-content/uploads/2020/08/Rolex-Oyster-Perpetual-41-124300-watch-8.jpg", "size": [1440, 1285], "sha256": "ba155ea1604020531421a31d529d071bcb4f37b95e10857e1e39f050e2de45c6"},
+  {"file": "back.jpg", "shows": "Case back, crown and lug undersides of the 36 mm model of the same family (126000)", "url": "https://www.ablogtowatch.com/wp-content/uploads/2026/08/Rolex-Oyster-Perpetual-36-Jubilee-Dial-126000-0016-15.jpg", "size": [2000, 1600], "sha256": "3f10ac40ed780e7b0400e7a99fa8bc484230cb039f59e129bcbce877d9ee62e0"},
+  {"file": "rehaut.jpg", "shows": "Close on the inner ring with its engraving, the markers and SWISS MADE (yellow dial: shape and wording only)", "url": "https://monochrome-watches.com/app/uploads/2020/09/2020-Rolex-Oyster-Perpetual-41-Stella-124300-review-7.jpg", "size": [2100, 1400], "sha256": "b304b54fc1b18914205ba5b59bb4e4faa29abaf6f46b3ffec72a5eff9444a2b9"},
+  {"file": "lume.png", "shows": "The maker's drawing of what glows", "url": "https://media.rolex.com/image/upload/q_auto/f_auto/t_v7/c_limit,w_2440/v1/catalogue/2024/luminescence/m124300-0005", "size": [2440, 3631], "sha256": "553c81aa42265ad3a0c243923b7f99a401af32dd2509e8c48ee258c85c558038"}
+ ],
+ "views": [
+  {"name": "front", "cam": "0,0,150,0,0,0", "references": ["front.png"], "parts": ["dial", "hands", "bezel", "branding"]},
+  {"name": "dial", "cam": "0,0,82,0,0,2", "references": ["dial.png"], "parts": ["dial", "hands", "branding"]},
+  {"name": "three-quarter", "cam": "36,-36,125,0,-4,-4", "references": ["three-quarter.jpg"], "parts": ["bezel", "case", "crown", "bracelet"]},
+  {"name": "low", "cam": "62,-3,95,0,0,0", "turn": 90, "references": ["low.jpg"], "parts": ["bezel", "crown", "case"]},
+  {"name": "profile", "cam": "90,0,175,0,0,-19", "turn": 90, "references": ["profile.jpg"], "parts": ["case", "bracelet", "crown"]},
+  {"name": "crown", "cam": "80,8,52,20,0,-3", "turn": 90, "references": ["low.jpg", "profile.jpg"], "parts": ["crown", "branding"]},
+  {"name": "rehaut", "cam": "-30,16,48,8,-10,2", "references": ["rehaut.jpg"], "parts": ["rehaut", "dial", "branding"]},
+  {"name": "clasp", "cam": "165,-10,110,0,-2,-44", "references": ["clasp.jpg", "clasp-worn.jpg"], "parts": ["clasp", "branding"]},
+  {"name": "back", "cam": "140,10,125,0,0,-8", "references": ["back.jpg"], "parts": ["case", "bracelet"]},
+  {"name": "lume", "cam": "0,0,82,0,0,2", "night": true, "references": ["lume.png"], "parts": ["lume"]}
+ ]
+}

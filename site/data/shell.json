@@ -1,6 +1,8 @@
 {
  "shell": [
   "band.js",
+  "benchmarks.css",
+  "benchmarks/index.html",
   "dial3d.js",
   "dials.js",
   "favicon.ico",
@@ -13,6 +15,7 @@
   "icons/icon-512.png",
   "icons/maskable-512.png",
   "index.html",
+  "js/benchmarks.js",
   "js/brands.js",
   "js/data.js",
   "js/data/labs.js",
@@ -22,6 +25,7 @@
   "js/map.js",
   "js/nav.js",
   "js/news.js",
+  "js/offline.js",
   "js/pager.js",
   "js/photo.js",
   "js/picks.js",

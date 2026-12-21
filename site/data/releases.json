@@ -1,12 +1,22 @@
 [
  {
+  "id": 76,
+  "date": "2026-12-21",
+  "title": "A Benchmarks page, and one Oyster Perpetual in the list",
+  "notes": [
+   "A new Benchmarks page shows the same watch built in 3D by different AI models, side by side: how long each took, how many rounds of fixes it needed, what was left wrong, and the scores once a reviewer has given them. Tap a picture to turn that build in 3D.",
+   "The builds made to compare models have moved there from the main watch list and the random choice. Links to them still work.",
+   "One green Oyster Perpetual 41 stays in the main list, with the model that built it named in its caption."
+  ]
+ },
+ {
   "id": 75,
   "date": "2026-12-21",
   "title": "A fourteenth 3D watch: the Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)",
   "notes": [
    "Another build of the Rolex Oyster Perpetual 41, ref. 124300-0005, in full 3D, this one by Claude Opus 5.6, so the builds can be compared side by side: Oystersteel case, green lacquer dial with double batons at 3, 6 and 9, smooth domed polished bezel, the ROLEX engraving round the dial, and a three-piece Oyster bracelet that tapers to a folding Oysterclasp.",
    "There is no date and no rotating bezel, and the crown is screwed down, so drag to turn, zoom in on the dial, the crown and the clasp, and watch the hands follow your local clock at eight beats a second. The night view lights the hour markers and the hour and minute hands in blue Chromalight; the seconds hand has no lume, as on the real watch.",
-   "It is in the list under the watch by name, among the watches the page may open on, and at ?dial=green-lacquer-paired-batons-opus-5-6&full=1."
+   "It is on the Benchmarks page beside the other builds of the same watch, and opens at ?dial=green-lacquer-paired-batons-opus-5-6&full=1."
   ]
  },
  {

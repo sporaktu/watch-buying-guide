@@ -1,11 +1,13 @@
 #!/usr/bin/env node
-// Checks that no random choice on the page ever lands on a lower-quality render (a watch in site/watches.js whose
-// builtBy is not a Fable or Opus model). It loads the page in headless Chromium and
-//   1. clicks Randomize COUNT times (default 300), reading the face each time,
-//   2. calls the 3D arrival's random choice (window.WBMRandomFace) COUNT times,
-//   3. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
-// and fails if any of them is a lower-quality watch. It also fails when no watch is marked, or every one is, so the
-// test cannot pass by having nothing to catch. Lower-quality watches still open by name (checked last).
+// Checks the watch lists and the random choice against site/watches.js: only listed watches are offered (of the builds
+// made to compare AI models, just the one WBMFeatured names), and no random choice lands on any other watch, or on a
+// lower-quality render (one whose builtBy is not a Fable or Opus model and which isn't featured). In headless Chromium it
+//   1. reads both watch lists on the page,
+//   2. clicks Randomize COUNT times (default 300), reading the face each time,
+//   3. calls the 3D arrival's random choice (window.WBMRandomFace) COUNT times,
+//   4. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
+//   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does.
+// It also fails when every watch may be picked, so the test cannot pass by having nothing to catch.
 //
 //   node tools/random-pick-check.mjs http://127.0.0.1:8000/site/
 //   COUNT=300 LOADS=25 node tools/random-pick-check.mjs <site-url>      (settings: see tools/watch3d-browser.mjs)
@@ -22,12 +24,28 @@ await lib.run(async () => {
     await page.goto(base);
     await lib.sleep(1500);
     const info = JSON.parse(await page.evaluate(`JSON.stringify({
-      low: window.WBMWatches.filter(w => w.lowQuality).map(w => w.face),
-      all: window.WBMWatches.map(w => w.face)
+      all: window.WBMWatches.map(w => w.face),
+      listed: window.WBMWatches.filter(w => w.listed).map(w => w.face),
+      random: window.WBMWatches.filter(w => w.random).map(w => w.face),
+      benchmarks: window.WBMWatches.filter(w => w.benchmark).map(w => [w.benchmark, w.id, w.listed]),
+      featured: window.WBMFeatured
     })`));
-    console.log(`watches: ${info.all.length}; lower quality: ${info.low.join(', ') || '(none)'}`);
-    if (!info.low.length) reasons.push('no watch is marked lower quality, so this check proves nothing');
-    if (info.low.length >= info.all.length) reasons.push('every watch is marked lower quality');
+    const unlisted = info.all.filter((f) => !info.listed.includes(f));
+    console.log(`watches: ${info.all.length}; listed: ${info.listed.length}; not listed: ${unlisted.join(', ') || '(none)'}`);
+    if (info.random.length >= info.all.length) reasons.push('every watch may be picked at random, so this check proves nothing');
+    for (const [group, id, listed] of info.benchmarks) {
+      if (listed !== (info.featured[group] === id)) reasons.push(`${id} is ${listed ? '' : 'not '}listed, against WBMFeatured`);
+    }
+
+    // The lists: exactly the listed watches, each once. With the flat view open both hold the same faces.
+    const lists = async () => JSON.parse(await page.evaluate(`JSON.stringify(['dialPick', 'dialWatch'].map(id =>
+      [id, Array.from((document.getElementById(id) || { options: [] }).options, o => o.textContent.trim())]))`));
+    const names = JSON.parse(await page.evaluate(`JSON.stringify(window.WBMWatches.filter(w => w.listed).map(w => w.listName))`));
+    await page.evaluate(`window.WBMDials.choose(${JSON.stringify(info.random[0])})`);
+    for (const [id, shown] of await lists()) {
+      console.log(`${id}: ${shown.length} watches`);
+      if ([...shown].sort().join('|') !== [...names].sort().join('|')) reasons.push(`${id} doesn't show exactly the listed watches: ${shown.join(', ')}`);
+    }
 
     const clicks = JSON.parse(await page.evaluate(`(() => {
       const out = [], b = document.getElementById('dialRandom');
@@ -43,22 +61,26 @@ await lib.run(async () => {
       loads.push(await page.evaluate('window.WBMDials.current()'));
     }
     const report = (what, picks) => {
-      const bad = picks.filter((f) => info.low.includes(f));
+      const bad = picks.filter((f) => !info.random.includes(f));
       const seen = new Set(picks);
-      console.log(`${what}: ${picks.length} picks, ${seen.size} different watches, ${bad.length} lower-quality`);
-      if (bad.length) reasons.push(`${what} picked a lower-quality watch ${bad.length} times (${[...new Set(bad)].join(', ')})`);
-      if (picks.some((f) => !info.all.includes(f))) reasons.push(`${what} returned something that is not a listed watch`);
+      console.log(`${what}: ${picks.length} picks, ${seen.size} different watches, ${bad.length} not allowed`);
+      if (bad.length) reasons.push(`${what} picked a watch it may not ${bad.length} times (${[...new Set(bad)].join(', ')})`);
     };
     report('Randomize', clicks);
     report('3D arrival (WBMRandomFace)', arrival3d);
     report('fresh page loads', loads);
 
-    // A lower-quality watch still opens by name.
-    for (const face of info.low) {
+    // A watch that isn't listed still opens by name, and is in the lists while it shows.
+    for (const face of unlisted) {
       const opened = await page.evaluate(`(window.WBMDials.choose(${JSON.stringify(face)}), window.WBMDials.current())`);
-      console.log(`by name: ${face} -> ${opened}`);
+      const label = await page.evaluate(`(s => s.selectedIndex < 0 ? '' : s.options[s.selectedIndex].textContent.trim())(document.getElementById('dialPick'))`);
+      console.log(`by name: ${face} -> ${opened} ("${label}")`);
       if (opened !== face) reasons.push(`${face} no longer opens by name`);
+      const want = await page.evaluate(`window.WBMWatches.find(w => w.face === ${JSON.stringify(face)}).listName`);
+      if (label !== want) reasons.push(`${face} is open but the list shows "${label}"`);
     }
+    await page.evaluate(`window.WBMDials.choose(${JSON.stringify(info.random[0])})`);
+    for (const [id, shown] of await lists()) if (shown.length !== info.listed.length) reasons.push(`${id} kept a watch that isn't listed`);
     return lib.finish(reasons);
   });
 });

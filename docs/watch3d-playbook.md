@@ -153,8 +153,10 @@ the reader first sees is a still picture baked from your 3D dial.
 1. **`site/watches.js`**: add one row at the end of `window.WBMWatches`:
    `{ face: '<face name>', id: '<id>', name: '<the real watch's name>', builtBy: '<the model that built it>' },`.
    Always set `builtBy` (for example `'Claude Fable 5.2'`): a watch whose builder is not a Fable or Opus model is
-   labelled a lower-quality render in both lists and captions, and is left out of the random choice. `name` is the real name as a shop would
-   write it ("Rolex Explorer"); both pickers on the page show it.
+   labelled a lower-quality render in both lists and captions, and is left out of the random choice. `name` is the
+   real name as a shop would write it ("Rolex Explorer"); both pickers on the page show it. A build made to compare
+   models also gets `benchmark: '<group>'` (its brief says which): it is then shown on the Benchmarks page and not in
+   the pickers, and still opens from `?dial=<slug>` and `/watch/<id>/`, so every tool here works on it as usual.
 2. **`site/dials.js`**: `face` must be the `n` of an entry in the list `D`. Each face belongs to one watch, so if no
    unused entry was plainly drawn after your watch (look at each entry's `a:` text), add one as the first entry,
    straight after the line `const D = [`: copy the nearest design, give it a new `n` that describes the dial
@@ -176,7 +178,9 @@ the reader first sees is a still picture baked from your 3D dial.
 
 `site/watch3d/watches/<id>/**`, `research/watch3d/<id>.md`, `site/watches.js` (one row), `site/dials.js` (one entry,
 only if needed), `site/watch3d/stills/<id>.webp`, `site/watch3d/stills/data.js` (your entry only),
-`site/data/releases.json` and the three files `node tools/data.mjs` rewrites, `README.md` (counts). Nothing else.
+`site/data/releases.json` and the three files `node tools/data.mjs` rewrites, `README.md` (counts), and what
+`node tools/embeds.mjs --watches <id>` writes for your watch: `site/watch/<id>/`, `site/og/watch/<id>.webp`,
+`site/og/manifest.json`, the home page's share tags and your brand's own page and card. Nothing else.
 
 ### 2.6 Budgets
 
@@ -555,7 +559,7 @@ on your shell.
 ### Step 11. Final evidence, report, clean up
 
 One runner, one browser at a time, on the final commit: the strict six views per strap and at night; the close-up
-list; the GMT-Master II's six views (exit 0, 823,217 and 285, as at the start); the unchanged check; the proof
+list; the GMT-Master II's six views (exit 0, the same triangles and draw calls as at the start); the unchanged check; the proof
 sheets, shot at `--scale 2`. Then write the report (section 8), stop your server and any browser, and confirm the
 port is free.
 
@@ -676,7 +680,7 @@ Fits the repo:
 
 - [ ] Within the budgets of section 2.6, numbers stated.
 - [ ] `git diff --stat origin/main` lists only files allowed by section 2.5. Kit, tools and other watches untouched;
-      the GMT-Master II's run exits 0 with 823,217 triangles and 285 draw calls.
+      the GMT-Master II's run exits 0 with the same triangles and draw calls as before you started.
 - [ ] `git status --short site/watch3d/stills/` after a bake showed only this watch's still and `data.js`.
 - [ ] Registered: row in `site/watches.js` under the real name; face in `site/dials.js`; release note with the pull
       request's number; README counts.

@@ -120,7 +120,8 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 /* Full watch (watch3d.js): the 3D watch takes the stage's square. The flat dial and the band keep their boxes, so the
    stage keeps its size, but are not shown. While the watch is being built a label sits over the flat dial. The caption
    is longer in this mode; it keeps the height of one line and its second line runs into the space under it, so nothing
-   below the masthead moves. It takes two lines at every width from 320 px up, never three. */
+   below the masthead moves. It takes two lines at every width from 320 px up, never three, unless it also says who built the
+   watch (.long): then, where the masthead is one column and the heading comes right under it, it takes the height it needs. */
 .dial-stage.full{aspect-ratio:1}
 .dial-stage.full .dial,.dial-stage.full .band{visibility:hidden}
 .dial-stage.full ~ .dial-name{height:1.35em;overflow:visible}
@@ -429,6 +430,7 @@ section{margin-top:88px}
   .mast{grid-template-columns:1fr;padding-top:36px}
   .dial-wrap{justify-self:center;max-width:560px;order:-1}
   .dial-name{text-align:center}
+  .dial-stage.full ~ .dial-name.long{height:auto}
   .sec-head,.sub-head{grid-template-columns:1fr}
   section{margin-top:64px}
   .row{grid-template-columns:var(--ph) minmax(0,1fr) auto;gap:2px 14px;align-items:start;padding:14px 0}

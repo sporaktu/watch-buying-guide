@@ -24,10 +24,12 @@ jobs:
 
       - name: Refuse third-party scripts, styles or images
         run: |
-          if grep -RInE '<(script|link|img|iframe)[^>]+(src|href)="(https?:)?//' site/index.html; then
-            echo "site/index.html loads something from another host; vendor it first"; exit 1
-          fi
-          grep -q 'http-equiv="Content-Security-Policy"' site/index.html || { echo "CSP meta tag missing"; exit 1; }
+          for page in site/index.html site/benchmarks/index.html; do
+            if grep -InE '<(script|link|img|iframe)[^>]+(src|href)="(https?:)?//' "$page"; then
+              echo "$page loads something from another host; vendor it first"; exit 1
+            fi
+            grep -q 'http-equiv="Content-Security-Policy"' "$page" || { echo "$page: CSP meta tag missing"; exit 1; }
+          done
 
       - name: Check the data in site/data/
         run: node tools/data.mjs --check
