@@ -130,7 +130,7 @@ function handsLight(x, y, z) {
   const h = -x * Math.sin(24 * DEG) + y * Math.cos(24 * DEG);
   const dark = step(off, RING[0], RING[1]) * (1 - step(off, RING[2], RING[3]));
   const v = 0.84 + 0.42 * h * (1 - step(off, 40, 60)) + 0.12 * step(off, RING[2], RING[3]);
-  return v * (1 - 0.94 * dark);
+  return v * (1 - 0.6 * dark);
 }
 
 /**
