@@ -7,7 +7,7 @@
 // The crown is 24 straight-sided teeth cut off by a cone at each end, a smooth bevel, and a flat disc with the coronet
 // and one bar in relief.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, BRUSH_TILE, lathe, merge, insetPoly, polyArea } from '../../kit/geo.js';
+import { TAU, BRUSH_TILE, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
 import { coronetOutline } from './coronet.js';
 
@@ -261,9 +261,10 @@ function crownBody() {
     [[vN, 20.1], [vN, TEETH.front[0]]],
     curve,
     [[2.21, 22.31], [DISC_R - 0.03, DISC_X]],
-    [[DISC_R - 0.03, DISC_X], [1.4, DISC_X], [0.7, DISC_X], [0, DISC_X]],
   ], { segs: 192 });
 }
+
+const crownDisc = () => lathe([[[DISC_R - 0.03, DISC_X], [1.4, DISC_X], [0.7, DISC_X], [0, DISC_X]]], { segs: 192 });
 
 /** Give every point a grey between dark and 1, by shade(x, y, z) from 0 to 1: the shadow in the flutes and round the relief. */
 function shaded(g, dark, shade) {
@@ -273,70 +274,117 @@ function shaded(g, dark, shade) {
   return g;
 }
 
-/** A flat-topped relief with bevelled sides, facing +Z, with an optional opening. */
-function raised(body, hole, z0, z1, bevel) {
-  const P = [], tri = (a, b, c) => P.push(...a, ...b, ...c);
-  const ring = (poly, inner) => {
-    for (let i = 0; i < poly.length; i++) {
-      const j = (i + 1) % poly.length, a = [...poly[i], z0], b = [...poly[j], z0], c = [...inner[j], z1], d = [...inner[i], z1];
-      tri(a, b, c); tri(a, c, d);
+/**
+ * The coronet over one bar, standing on the disc with softly rounded tops. The height is read off a fine grid from the
+ * distance to the outline: it rises within PILLOW of the edge and dips just under the disc outside it, so the disc
+ * itself trims the outline clean. Size and place are read off the three-quarter photograph from the crown side.
+ */
+const PILLOW = 0.15, BALL = 0.205, BAR = { y: -1.56, a: 0.55, b: 0.12 };
+function crownEmblem() {
+  const nBall = 22, { body, hole } = coronetOutline(2.85, 0, 0.42, { nBall }), top = D.crownX1 - DISC_X, rise = 0.8 * top;
+  const step = 0.015, nx = 194, ny = 250, X = (i) => (i - nx / 2) * step, Y = (j) => -1.75 + j * step, W = nx + 1;
+  const segs = [body, hole].flatMap(poly => poly.map((p, i) => [p, poly[(i + 1) % poly.length]]));
+  // the balls' centres: coronetOutline draws 13 points of base, then ball (nBall + 1) and valley (7) in turn, and a
+  // ball's middle lies on the line from its far point through the middle of its neck
+  const balls = [0, 1, 2, 3, 4].map((k) => {
+    const i = 13 + k * (nBall + 8), a = body[i], b = body[i + nBall / 2], c = body[i + nBall];
+    const m = [(a[0] + c[0]) / 2 - b[0], (a[1] + c[1]) / 2 - b[1]], l2 = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2;
+    const t = l2 / (2 * (m[0] ** 2 + m[1] ** 2));
+    return [b[0] + m[0] * t, b[1] + m[1] * t];
+  });
+  let d = new Float64Array(W * (ny + 1));
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const x = X(i), y = Y(j);
+    let best = Infinity, inside = false;
+    for (const [[ax, ay], [bx, by]] of segs) {
+      const ux = bx - ax, uy = by - ay, t = clamp01(((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy || 1));
+      best = Math.min(best, (x - ax - ux * t) ** 2 + (y - ay - uy * t) ** 2);
+      if ((ay > y) !== (by > y) && x < ax + ux * (y - ay) / uy) inside = !inside;
     }
-  };
-  const out = polyArea(body) < 0 ? body.slice().reverse() : body, top = insetPoly(out, bevel);
-  ring(out, top);
-  const holes = [];
-  if (hole) {
-    const h = polyArea(hole) > 0 ? hole.slice().reverse() : hole, wide = insetPoly(h, bevel);
-    ring(h, wide);
-    holes.push(wide);
+    const bar = Math.min(BAR.a - Math.abs(x), BAR.b - Math.abs(y - BAR.y));
+    d[j * W + i] = Math.max((inside ? 1 : -1) * Math.sqrt(best), bar);
   }
-  const all = top.concat(...holes), V2 = (p) => new THREE.Vector2(p[0], p[1]);
-  for (const f of THREE.ShapeUtils.triangulateShape(top.map(V2), holes.map(h => h.map(V2)))) {
-    const [a, b, c] = f.map(i => all[i]), ccw = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0;
-    const q = ccw ? [a, b, c] : [a, c, b];
-    tri(...q.map(p => [...p, z1]));
+  // soften the ridge down the middle of each prong; a straight edge stays where it is
+  for (let pass = 0; pass < 3; pass++) for (const o of [1, W]) {
+    d = d.map((v, k) => (k < W || k >= d.length - W || k % W === 0 || k % W === nx ? v : (d[k - o] + 2 * v + d[k + o]) / 4));
+  }
+  const slope = rise * Math.PI / 2 / PILLOW;
+  const z = d.map(v => (v < 0 ? slope * v : rise * Math.sin(Math.PI / 2 * Math.min(1, v / PILLOW))));
+  // the balls stand a little higher and wider than the prongs, as on the photograph
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) {
+    const k = j * W + i, e = BALL - Math.min(...balls.map(([x, y]) => Math.hypot(X(i) - x, Y(j) - y)));
+    if (e > 0) { z[k] = Math.max(z[k], top * Math.sin(Math.PI / 2 * e / BALL)); d[k] = Math.max(d[k], e); }
+    else if (e > -2 * step) z[k] = Math.max(z[k], top * Math.PI / 2 * e / BALL);
+  }
+  const P = [], N = [], C = [], index = [], ids = new Map();
+  const id = (i, j) => {
+    const k = j * W + i;
+    if (!ids.has(k)) {
+      ids.set(k, P.length / 3);
+      P.push(X(i), Y(j), DISC_X + z[k]);
+      N.push(...norm([(z[k - 1] - z[k + 1]) / (2 * step), (z[k - W] - z[k + W]) / (2 * step), 1]));
+      const c = 0.45 + 0.55 * smooth01(d[k] / 0.07);   // the shadow where it meets the disc
+      C.push(c, c, c);
+    }
+    return ids.get(k);
+  };
+  for (let j = 1; j < ny - 1; j++) for (let i = 1; i < nx - 1; i++) {
+    const k = j * W + i;
+    if (Math.max(d[k], d[k + 1], d[k + W], d[k + W + 1]) <= 0) continue;
+    const a = id(i, j), b = id(i + 1, j), c = id(i + 1, j + 1), e = id(i, j + 1);
+    index.push(a, b, c, a, c, e);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.computeVertexNormals();
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.setIndex(index);
   return g;
 }
 
-/** The coronet over one bar. Size and place are read off the three-quarter photograph from the crown side. */
-function crownEmblem() {
-  const z0 = DISC_X - 0.02, z1 = D.crownX1 - 0.06, nBall = 22, { body, hole } = coronetOutline(2.85, 0, 0.42, { nBall });
-  const parts = [raised(body, hole, z0, z1, 0.055)];
-  // a dome on each ball; coronetOutline draws 13 points of base, then ball (nBall + 1) and valley (7) in turn
-  for (let k = 0; k < 5; k++) {
-    const i = 13 + k * (nBall + 8), [a, b, c] = [body[i], body[i + (nBall >> 1)], body[i + nBall]];
-    const d = 2 * (a[0] * (b[1] - c[1]) + b[0] * (c[1] - a[1]) + c[0] * (a[1] - b[1])), q = (p) => p[0] ** 2 + p[1] ** 2;
-    const cx = (q(a) * (b[1] - c[1]) + q(b) * (c[1] - a[1]) + q(c) * (a[1] - b[1])) / d;
-    const cy = (q(a) * (c[0] - b[0]) + q(b) * (a[0] - c[0]) + q(c) * (b[0] - a[0])) / d;
-    const r = Math.hypot(a[0] - cx, a[1] - cy) + 0.004, dome = [];
-    for (let j = 0; j <= 10; j++) { const t = (Math.PI / 2) * j / 10; dome.push([r * Math.cos(t), z0 + (D.crownX1 - z0) * Math.sin(t)]); }
-    const g = lathe([dome], { segs: 28 }).toNonIndexed();
-    g.deleteAttribute('uv');
-    g.translate(cx, cy, 0);
-    parts.push(g);
+/**
+ * A stated trick, as on the bezel and the hands: the crown mirrors a small neutral room of its own. Straight out from the
+ * crown it is pale, for the disc; round the sides it is bright toward one side and dark toward the other, so that of
+ * the two faces of every flute one is bright and one dark, and the coronet's sloped edges stand out from the disc.
+ */
+function crownRoom(renderer) {
+  const toward = new THREE.Vector3(0, 0.85, 0.53).normalize(), d = new THREE.Vector3();
+  const ball = new THREE.SphereGeometry(10, 192, 96), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    d.fromBufferAttribute(p, i).normalize();
+    const side = 0.03 + 1.05 * smooth01((d.dot(toward) + 0.12) / 0.3);
+    const v = side + (0.92 - side) * smooth01((d.x - 0.38) / 0.2);
+    c.set([v, v, v * 1.01], i * 3);
   }
-  parts.push(raised([[-0.55, -1.68], [0.55, -1.68], [0.55, -1.44], [-0.55, -1.44]], null, z0, z1, 0.05));
-  return shaded(merge(parts), 0.3, (x, y, z) => (z - z0) / (z1 - z0));
+  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(ball, paint));
+  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
+  pmrem.dispose(); ball.dispose(); paint.dispose();
+  return target;
 }
 
-function crown(M) {
+function crown(M, room) {
+  const steel = M.polishedAO.clone(), plate = M.polished.clone();
+  steel.name = 'crown steel'; plate.name = 'crown disc';
+  for (const m of [steel, plate]) { m.envMap = room.texture; m.envMapIntensity = 1; }
+  plate.roughness = 0.25;
   const tube = M.dark.clone();
   tube.name = 'crown tube';
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(merge([crownTeeth(), shaded(crownBody(), 1, () => 1)]), M.polishedAO, 'crown body'),
-    part(crownEmblem(), M.polishedAO, 'crown coronet'),
+  g.add(part(merge([crownTeeth(), shaded(crownBody(), 1, () => 1)]), steel, 'crown body'),
+    part(crownDisc(), plate, 'crown disc'),
+    part(crownEmblem(), steel, 'crown coronet'),
     part(lathe([[[TUBE_R, 19.2], [TUBE_R, BACK_X + 0.1]]], { segs: 64 }), tube, 'crown tube'));
   g.rotation.y = Math.PI / 2;
   g.position.set(0, 0, D.crownZ);
   return g;
 }
 
-export function buildCase({ M, report }) {
+export function buildCase({ M, renderer, report }) {
+  const room = crownRoom(renderer);
   const group = new THREE.Group();
   group.name = 'case';
   const marks = rowMarks(), right = rail(1, marks), left = rail(-1, marks), mid = between();
@@ -345,7 +393,7 @@ export function buildCase({ M, report }) {
     part(merge([right.top, left.top, ...mid.tops]), M.brushed, 'case and lug tops'),
     part(merge([right.under, left.under, ...mid.floors]), M.brushed, 'case underside'),
     part(merge([...right.faces, ...left.faces, ...mid.walls]), M.satin, 'lug inner faces and wall'),
-    crown(M),
+    crown(M, room),
   );
 
   const box = new THREE.Box3(), r3 = (v) => +v.toFixed(3);
@@ -359,5 +407,5 @@ export function buildCase({ M, report }) {
   warn(Math.abs(report.case.tipToTip - 2 * D.lugTipY) < 0.03, `the lugs are ${report.case.tipToTip} tip to tip`);
   warn(topAt3 >= D.bezelR, `the bezel overhangs the top edge at 3 o'clock (${r3(topAt3)})`);
   warn(BACK_X > D.caseR + 0.03, 'the crown touches the flank');
-  return { group };
+  return { group, dispose: () => room.dispose() };
 }
