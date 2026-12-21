@@ -15,8 +15,8 @@
 //
 // Everything is drawn in the clasp's own frame: x across, y along the bracelet as in the watch, o outward from the line
 // between the two screws. The outside of the clasp faces -Z, so each geometry is turned half a turn about Y at the end,
-// then leaned with the loop about X (band.js: seven links above and five below set the clasp toward 6 o'clock): turns,
-// not mirrors. The clasp's +x is the watch's 9 o'clock side.
+// then leaned with the loop about X (band.js: seven links above and five below set the clasp toward 6 o'clock, all but
+// level): turns, not mirrors. The clasp's +x is the watch's 9 o'clock side.
 import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, arc, bevelPlate, extrude, gridGeo, roundPoly } from '../../kit/geo.js';
@@ -55,7 +55,7 @@ export const CLASP = {
   pinR: 0.45,
   headR: 0.82,
   blade1: { y0: -10.9, y1: 12.2, o0: -0.3, o1: 0.5, w: 13.0 },
-  blade2: { y0: -10.9, y1: 8.95, o0: -1.57, o1: -0.39, w: 10.4 },
+  blade2: { y0: -10.9, y1: 8.95, o0: -1.5, o1: -0.39, w: 10.4 },
 };
 const C = CLASP, PIN = BAND.head, R = BAND.thicknessUp, Q = Math.PI / 2;
 
@@ -265,8 +265,8 @@ function eased(caps, along = 0.09, across = 0.3) {
 export async function buildClasp({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'clasp';
-  // both of the clasp's joints turn alike (band.js), so one figure serves both ends
-  const { halves, tilt } = solveBand(), L = halves[0], turn = Math.abs(L.turns[L.turns.length - 1]);
+  // the joints at the clasp's two ends turn by different amounts (band.js): turnAt(1) at 12 o'clock, turnAt(-1) at 6
+  const { halves, tilt } = solveBand(), L = halves[0], ends = halves.map(h => Math.abs(h.turns[h.turns.length - 1])), turnAt = (sg) => ends[sg > 0 ? 0 : 1];
   const rows = rowsAt(BAND.widthClasp), centre = rows[1];
   const SZ = linkSizes(OYSTER, { length: BAND.pitch, thickness: 2 * R, width: rows[0].x1 - rows[0].x0 });
 
@@ -274,22 +274,27 @@ export async function buildClasp({ M, F, report }) {
 
   for (const lid of buildCover()) { brushed.push(lid.face); edges.push(lid.edge); shade.push(...lid.inside); }
   // a dark sill under the split, or the blades would shine up through it. It stays above the cover's lower edge, on a
-  // steel tray, so that no black shows under the edge when the watch is tipped
+  // steel tray with a steel wall at each end, so that no black shows under the edge or past the fold when the watch is tipped
   { const p = across(rect(-10.3, -7.1, C.rim + 0.12, C.ceiling - 0.02, 0.02), 14.5, 0, 0.02); dark.push(p.skin, ...p.caps); }
   { const p = across(rect(-10.4, -7.0, C.rim, C.rim + 0.11, 0.02), 14.6, 0, 0.02); shade.push(...[p.skin, ...p.caps].map(g => tint(g, 0.7))); }
+  for (const y of [-10.42, -7.08]) { const p = across(rect(y, y + 0.1, C.rim, C.ceiling - 0.01, 0.02), 14.6, 0, 0.02); shade.push(...[p.skin, ...p.caps].map(g => tint(g, 0.7))); }
 
   // --- the knuckles: rounds about the last screws, as a link's outer bars are. Their tops and undersides leave the
   // rounds along the bisector of the last joint and follow the curve the band would take straight across to the other screw.
-  const line = knuckleLink({ pitch: 2 * PIN, r: R, gap: BAND.endGap, bendA: turn, bendB: turn });
-  const inU = PIN - C.noseIn, a = turn / 2, nose = [];
+  const line = knuckleLink({ pitch: 2 * PIN, r: R, gap: BAND.endGap, bendA: ends[0], bendB: ends[1] });
+  const fromEnd = (f, sg, u) => f(sg > 0 ? u : 2 * PIN - u);   // the line's top or underside, u from the screw at that end
+  const inU = PIN - C.noseIn;
   const along = (u0, i) => (i === 10 ? inU : u0 + (inU - 1.25 - u0) * i / 9);   // room for the rounded corner at the end
-  for (let i = 0; i <= 10; i++) { const u = along(R * Math.sin(a), i); nose.push([u, line.under(u), i === 10 ? 1.0 : 0]); }
-  for (let i = 10; i >= 0; i--) { const u = along(-R * Math.sin(a), i); nose.push([u, line.top(u), i === 10 ? 0.8 : 0]); }
-  for (let i = 1; i < 28; i++) { const t = Q + a + Math.PI * i / 28; nose.push([R * Math.cos(t), R * Math.sin(t), 0]); }
-  const noseProfile = densify(roundCorners(nose), 0.4);
+  const noseProfile = (sg) => {
+    const a = turnAt(sg) / 2, nose = [];
+    for (let i = 0; i <= 10; i++) { const u = along(R * Math.sin(a), i); nose.push([u, fromEnd(line.under, sg, u), i === 10 ? 1.0 : 0]); }
+    for (let i = 10; i >= 0; i--) { const u = along(-R * Math.sin(a), i); nose.push([u, fromEnd(line.top, sg, u), i === 10 ? 0.8 : 0]); }
+    for (let i = 1; i < 28; i++) { const t = Q + a + Math.PI * i / 28; nose.push([R * Math.cos(t), R * Math.sin(t), 0]); }
+    return densify(roundCorners(nose), 0.4);
+  };
   for (const sg of [-1, 1]) {
     // u runs from the screw towards the seam, so y = sg * (PIN - u); the +y end is turned over and read backwards
-    const prof = noseProfile.map(([u, o]) => [sg * (PIN - u), o]);
+    const prof = noseProfile(sg).map(([u, o]) => [sg * (PIN - u), o]);
     if (sg > 0) prof.reverse();
     for (const r of rows.filter(q => q.outer)) {
       const out = Math.sign(r.x0 + r.x1), bright = sideBright(SZ.edge, SZ.dome, { n: 6, rings: 4 }), hair = sideHair(SZ.hair);
@@ -316,9 +321,10 @@ export async function buildClasp({ M, F, report }) {
     // under it closes the gap between them to the light
     const slab = (y0, y1, o0, o1, r) => across(rect(...(sg > 0 ? [y0, y1] : [-y1, -y0]), o0, o1, r), 9.3, 0, 0.1, false);
     for (const p of [slab(13.35, 14.86, -1.42, 1.0, 0.2), slab(14.3, 15.3, -1.52, -1.32, 0.08)]) satin.push(p.skin, ...p.caps);
-    // blackened where it faces out through the slot beside the link, which would otherwise shine like daylight
-    const black = (y0, y1, o0, o1) => { const p = across(rect(...(sg > 0 ? [y0, y1] : [-y1, -y0]), o0, o1, 0.02), 9.24, 0, 0.02, false); dark.push(p.skin, ...p.caps); };
-    black(13.6, 14.89, -1.2, 1.04); black(14.6, 15.28, -1.4, -1.28);
+    // shaded steel where it faces out through the slot beside the link: bright it would shine like daylight, and black it
+    // drew a line under the hinge when the watch was tipped
+    const shaded = (y0, y1, o0, o1) => { const p = across(rect(...(sg > 0 ? [y0, y1] : [-y1, -y0]), o0, o1, 0.02), 9.24, 0, 0.02, false); shade.push(...[p.skin, ...p.caps].map(g => tint(g, 0.5))); };
+    shaded(13.6, 14.89, -1.2, 1.04); shaded(14.6, 15.28, -1.4, -1.28);
     const rod = barrel(sg * PIN, 0, C.pinR, 2 * 8.0, 0, false);
     // a dark washer in each hairline between the rows, or daylight shows through it
     const washers = [-1, 1].map(s => barrel(sg * PIN, 0, 1.25, 0.04, s * (centre.x1 + BAND.rowGap / 2), false));
@@ -348,8 +354,8 @@ export async function buildClasp({ M, F, report }) {
 
   // --- into the watch, with the checks: nothing of the clasp but its screws may be where the last link goes, the cover
   // may stand no more than 0.9 over the links' line and nothing more than 1.05 under it (the coronet apart).
-  const c = Math.cos(turn), s = Math.sin(turn), m = 0.05;
-  const lineAt = (y, f) => { const u = PIN - Math.abs(y); return Math.abs(u) < R ? (f === line.top ? R : -R) + Math.max(0, u) * Math.tan(a) : f(u); };
+  const m = 0.05;
+  const lineAt = (y, f) => { const u = PIN - Math.abs(y), sg = Math.sign(y) || 1; return Math.abs(u) < R ? (f === line.top ? R : -R) + Math.max(0, u) * Math.tan(turnAt(sg) / 2) : fromEnd(f, sg, u); };
   let tris = 0, over = -Infinity, under = -Infinity, trespass = 0, nan = 0;
   const skip = new Set(held);
   const coronet = buildCoronet();
@@ -365,7 +371,7 @@ export async function buildClasp({ M, F, report }) {
         if (!Number.isFinite(x + y + o)) nan++;
         if (skip.has(g)) continue;
         if (list !== coronet && Math.abs(y) < PIN) { over = Math.max(over, o - lineAt(y, line.top)); under = Math.max(under, lineAt(y, line.under) - o); }
-        const u = Math.abs(y) - PIN, al = u * c - o * s, b = u * s + o * c;    // along the last link, away from the seam, and across it
+        const u = Math.abs(y) - PIN, c = Math.cos(turnAt(y)), s = Math.sin(turnAt(y)), al = u * c - o * s, b = u * s + o * c;    // along the last link, away from the seam, and across it
         if (x < centre.x1 && (Math.hypot(u, o) < R + m || (al > 0 && Math.abs(b) < R + m))) trespass++;
         else if (x > rows[2].x0 && x < rows[2].x1 && al > R + BAND.endGap - m && Math.abs(b) < R + m) trespass++;
       }

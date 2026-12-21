@@ -277,13 +277,13 @@ export function buildBracelet({ M, report }) {
     report.bracelet = summary;
     if (!Array.isArray(report.warnings)) report.warnings = [];
   }
-  const E = endLinkProfiles(), turn0 = halves[0].heading[0] - Math.atan2(E.d0[1], E.d0[0]);
-  const profsOf = (L) => linkBends(L, turn0, { follow: FOLLOW }).map(b => knuckleLink({ pitch: P, r: R, gap: GAP, bendA: b.bendA + CROWN_TURN, bendB: b.bendB + CROWN_TURN, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.5, nArc: 20, nLip: 9 }));
+  const E = endLinkProfiles(), turn0s = halves.map(L => L.heading[0] - Math.atan2(E.d0[1], E.d0[0]));
+  const profsOf = (L, h) => linkBends(L, turn0s[h], { follow: FOLLOW }).map(b => knuckleLink({ pitch: P, r: R, gap: GAP, bendA: b.bendA + CROWN_TURN, bendB: b.bendB + CROWN_TURN, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.5, nArc: 20, nLip: 9 }));
 
   const profs = halves.map(profsOf), bands = halves.map((L, h) => checkBand(L, {
     outer: [E.shoulder.poly, ...profs[h].map((q, k) => placeLink(L, k, q.outer))],
     centre: [E.tab.poly, ...profs[h].map((q, k) => placeLink(L, k, q.centre))],
-    thickness: UP + DOWN, turn0, from: 0, to: L.pins.length - 1.2, limits: LIMITS,
+    thickness: UP + DOWN, turn0: turn0s[h], from: 0, to: L.pins.length - 1.2, limits: LIMITS,
   }));
   bands.forEach((b, h) => failures.push(...b.failures.map(f => `${h ? 6 : 12} o'clock half: ${f}`)));
   const first = halves[0].pins[0];
@@ -292,7 +292,7 @@ export function buildBracelet({ M, report }) {
   if (near < GAP - 0.03) failures.push(`the end link's shoulder is ${near.toFixed(3)} from the first link's round`);
   const along = (poly) => poly.flatMap((a, i) => { const b = poly[(i + 1) % poly.length]; return Array.from({ length: 20 }, (_, j) => [a[0] + (b[0] - a[0]) * j / 20, a[1] + (b[1] - a[1]) * j / 20]); });
   const lowest = (poly) => Math.max(...along(poly).filter(p => p[0] < D.lugTipY).map(p => lugUnder(p[0]) - p[1]));
-  const hang = { shoulder: lowest(E.shoulder.poly), tab: lowest(E.tab.poly), link: lowest(placeLink(halves[0], 0, profs[0][0].outer)) };
+  const hang = { shoulder: lowest(E.shoulder.poly), tab: lowest(E.tab.poly), link: Math.min(...halves.map((L, h) => lowest(placeLink(L, 0, profs[h][0].outer)))) };
   if (hang.shoulder > 0) failures.push('the end link\'s shoulders hang below the lugs');
   if (hang.tab > hang.link + 0.05) failures.push('the end link\'s tab hangs below the link beside it');
 
@@ -322,7 +322,7 @@ export function buildBracelet({ M, report }) {
   if (report) {
     let tris = 0, calls = 0;
     group.traverse((o) => { if (o.isMesh) { calls++; tris += o.geometry.index.count / 3; } });
-    Object.assign(summary, { triangles: tris, drawCalls: calls, turn0Deg: +(turn0 * 180 / Math.PI).toFixed(1), band: bands.map(b => ({ ripple: b.ripple, step: b.step, mismatch: b.mismatch, seam: b.seam })), belowLugs: Object.fromEntries(Object.entries(hang).map(([k, v]) => [k, +v.toFixed(2)])) });
+    Object.assign(summary, { triangles: tris, drawCalls: calls, turn0Deg: turn0s.map(t => +(t * 180 / Math.PI).toFixed(1)), band: bands.map(b => ({ ripple: b.ripple, step: b.step, mismatch: b.mismatch, seam: b.seam })), belowLugs: Object.fromEntries(Object.entries(hang).map(([k, v]) => [k, +v.toFixed(2)])) });
     report.warnings.push(...failures.map(f => `bracelet: ${f}`));
   }
   return { group };
