@@ -149,6 +149,7 @@ Every picture: NVIDIA GeForce RTX 5090 through ANGLE (OpenGL ES 3.2), window 144
 | Strict six views, day | exit 0, no message, no warning |
 | Strict six views, `night=1` | exit 0, no message, no warning; only the markers' and hands' lume glows |
 | The close-ups below | exit 0, no message, no warning |
+| Scripted mouse in the full-screen page: drag, zoom in and out, reset, night and day, all six views | every step changed the picture, no message |
 | Live clock, two pictures 5 s apart | right local time, the seconds hand moves, no message |
 | `checkDims` | empty; seen to fail with a raised crystal: "dims: thickness is 12.20, not 11.70", exit 1 |
 | `node tools/watch3d-loopcheck.mjs . oyster-perpetual-41-opus56` | PASS; seen to fail with 3 links a side |
@@ -186,4 +187,4 @@ clasp-coronet=180,0,40,0,-12,-39
 - Against the real watch, or any side-on, clasp, crown-end or case-back picture: none was found. The bracelet's edge was
   compared with the link edges visible in three three-quarter photographs of silver-dial 124300s.
 - On a phone, on a slow graphics card, or in Safari and Firefox.
-- Drag, zoom and the view buttons under a real hand.
+- By a person's hand, or by touch: the drag, the buttons and the view list were worked by a script sending mouse events.
