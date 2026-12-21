@@ -74,6 +74,11 @@ The seconds hand and the coronets do not glow.
   is a canvas texture.
 - Each bracelet link's top is made for its own two joints, so the run reads as one curve.
 - The crystal has a faint glint on its chamfer to suggest the edge.
+- The dial lacquer reflects at a fifth of the physical strength (`specularIntensity: 0.2`). At full strength the
+  softbox turned the whole dial pale mint from one three-quarter angle.
+- The rehaut's lettering canvases are kept in main memory (`willReadFrequently`). Without that, about one first
+  frame in three showed no rehaut in headless Chrome, which left a hole in the share preview. The cause was not
+  found; 16 first frames in 16 had the rehaut after the change.
 - The fillers inside the bracelet joints are painted mid grey, lighter than a real gap's shadow, so that the run
   reads as one band of metal.
 - The end link's inner end runs under the case rim, which hides it.
@@ -105,6 +110,8 @@ is perspective, as the bracelet falls away from the camera). `checkDims()` holds
 - The bezel's dark reflection band is weaker than in the dealer pictures, and the line between bezel and case is faint.
 - A faint teal arc shows in the crystal in the three-quarter view.
 - The clasp coronet reads darker than the real one.
+- Seen through the bracelet in a three-quarter view from below, the inside of the clasp reads as a pale cream
+  ladder of bars.
 - The case back was built without a picture of the real one.
 
 ## Not done
@@ -113,7 +120,7 @@ The rehaut serial at 6 o'clock (not shown in any reference, so not invented). Th
 
 ## Measures
 
-- 2,512 lines of code in 12 files.
+- 2,519 lines of code in 12 files.
 - 297,936 triangles, 92 draw calls, 55 geometries, 11 textures by day (56 and 20 at night).
 - By part: bracelet 67,268, clasp 21,856, case 18,348; bezel, dial, hands and back together 190,464 (they do not
   report their own counts).
@@ -127,9 +134,10 @@ Renderer: ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2), 1440 × 900 window at 
 - Six views by day and at night, and sixteen close-ups (dial, both wording blocks, coronet at 12, rehaut, hands,
   bezel edge, crystal edge, crown, lug root, profile, end link, clasp inside and front, case back, underside):
   no warnings.
+- The benchmark's ten op41 views (`tools/benchmark.mjs`): no messages, loaded after 0.7 s.
 - `tools/watch3d-console.mjs`: pass, no messages, watch showing after about 1.1 s.
 - Live clock against the machine clock: hands match.
-- GMT-Master II six views: 736,705 triangles and 253 draw calls, the same before and after.
+- GMT-Master II six views: 736,705 triangles and 253 draw calls, and the same pictures before and after.
 
 ## Not checked
 

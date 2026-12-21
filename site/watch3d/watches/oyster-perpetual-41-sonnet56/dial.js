@@ -373,10 +373,11 @@ export async function buildDial({ M, renderer, report }) {
   const rough = new THREE.CanvasTexture(surface.c);
   rough.anisotropy = M.maxAniso;
   // Gloss lacquer: a coloured ground under a clear, sharp and deliberately weak reflection (by eye, so that the
-  // studio does not wash the green out).
+  // studio does not wash the green out). At full strength the softbox turned the whole dial pale mint from the
+  // three-quarter view (camera 36,-36); envMapIntensity does nothing here, so specularIntensity carries it.
   const lacquer = new THREE.MeshPhysicalMaterial({
     name: 'dialLacquer', map, roughnessMap: rough, roughness: 1, metalness: 0, ior: 1.5,
-    specularIntensity: 1, envMapIntensity: 1,
+    specularIntensity: 0.2,
   });
 
   // The plate: a short drum, so that its edge is closed under the rehaut.

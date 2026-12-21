@@ -122,7 +122,7 @@ function glyph(x, ch) {
 function strip(width, height, slant, circ, ground, ink) {
   const c = document.createElement('canvas');
   c.width = width; c.height = height;
-  const x = c.getContext('2d');
+  const x = c.getContext('2d', { willReadFrequently: true });   // kept in main memory: see the note in rehaut()
   x.fillStyle = ground; x.fillRect(0, 0, width, height);
   x.fillStyle = x.strokeStyle = ink;
   const kx = width / circ, ky = height / slant;
@@ -170,6 +170,9 @@ function rehaut(M, renderer) {
     for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
   }
 
+  // The lettering canvases are kept in main memory (willReadFrequently in strip()). Drawn on the graphics card,
+  // about one first frame in three showed no rehaut at all in headless Chrome, which left a hole in the share
+  // preview. Cause not pinned down; with this, 16 first frames out of 16 had it.
   const aniso = renderer?.capabilities.getMaxAnisotropy() ?? 8;
   const tex = (ground, ink, colour) => {
     const t = new THREE.CanvasTexture(strip(8192, 160, slant, circ, ground, ink));
