@@ -10,7 +10,7 @@
 export const D = {
   // --- mid-case, lugs, crown tube, crystal seat (case.js) ---
   caseR: 18.0,          // [M] 36 mm; the flank at 3 and 9 o'clock. The plan outline is flankX() below
-  caseTop: 5.2,         // [R] profile picture: a mid-case about 4.9 to 5.2 tall
+  caseTop: 5.7,         // [R] case-side-crown-profile-5.jpg through its fitted camera: 5.74 beside the crown
   caseHoleR: 15.0,      // [E] the mid-case is an open ring inside this radius from z = 0 to caseTop (dial and rehaut sit in it)
   lugGap: 20,           // [P] between the lugs' inner faces, x = +-10
   lugTipY: 21.7,        // [P] 43.4 tip to tip; the inner corner reaches this...
@@ -32,7 +32,7 @@ export const D = {
   backZ: -2.0,          // [R] its lowest point
   backTeeth: 76,        // [E] the fine fluting round it
   // --- bezel, yellow gold (bezel.js): everything from bezelZ0 up, between bezelInnerR and bezelR ---
-  bezelZ0: 5.26,        // [E] its underside, a hairline above the case top
+  bezelZ0: 5.76,        // [E] its underside, a hairline above the case top
   bezelR: 17.68,        // [R] its plain outer rim
   fluteR1: 17.5,        // [R] the flutes' outer, low end...
   fluteZ1: 5.95,        // [R]
@@ -98,7 +98,7 @@ export const D = {
   hubR: 0.83,           // [R] seconds hub
 };
 
-const FALL = 3.7, POWER = 1.7;   // [R] the lug's tip is about 2.7 tall and its top 1.5 above the case's underside
+const FALL = 4.2, POWER = 1.7;   // [R] the lug's tip is about 2.7 tall and its top 1.5 above the case's underside
 const clamp0 = (v) => Math.max(0, v);
 
 /** Height of the top of a lug, and of the case top it continues, at a distance |y| from the centre. 1.5 at the tip. */

@@ -9,8 +9,8 @@ export const BAND = {
   pitch: 2.8,          // [R] pin to pin; a visible link is two pitches long (5.6 with its gap)
   segments: 17,        // [E] articulated segments per half, pin 0 to pin 17
   head: 16.2,          // [R] rigid half of the clasp, from pin 17 to the seam: the clasp is 32.4 long, pin to pin
-  pin0: [21.644, -0.763], // (y, z) of the end link's pin; solveBand() derives it from the lug top, this is its value
-  heading0: -40 * DEG, // [E] the first segment leaves the end link pointing down by this much
+  pin0: [21.56, -0.807], // (y, z) of the end link's pin; solveBand() derives it from the lug top, this is its value
+  heading0: -44 * DEG, // [E] the first segment leaves the end link pointing down by this much
   widthLug: 20,        // [P]
   widthClasp: 15.6,    // [R] the maker's picture has it at 16 where the band turns out of sight, still narrowing
   taperLength: 34,     // [R] the taper is spent over this length from pin 0, then the band runs parallel
