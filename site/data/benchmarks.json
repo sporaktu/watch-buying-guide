@@ -18,9 +18,40 @@
  },
  "benchmarks": [
   {"id": "op41", "name": "Rolex Oyster Perpetual 41", "ref": "green dial, ref. 124300-0005", "version": "v1", "intro": "Every model gets the same brief, the same reference photos and the same method, and builds the same watch. A reviewer photographs each build from the same ten angles, compares it with the photos of the real watch and sends back up to four rounds of fixes. The scores are that reviewer’s judgement; the times and counts are measured."},
-  {"id": "other", "name": "Other model builds", "intro": "Two more watches built by other models, each from its own brief. They aren’t the same task, so they aren’t scored or ranked against anything."}
+  {"id": "other", "name": "Other model builds", "intro": "Three more watches, each built from its own brief. They aren’t the same task, so they aren’t scored or ranked against anything."}
  ],
  "runs": [
+  {
+   "id": "datejust-claude-opus-56",
+   "benchmark": "other",
+   "watch": "datejust-36-126233",
+   "model": "Claude Opus 5.6",
+   "agent": "claude",
+   "effort": "extra high",
+   "brief": null,
+   "date": "2026-12-21",
+   "pr": null,
+   "commits": {
+    "first": null,
+    "final": null
+   },
+   "firstPrMinutes": null,
+   "fixRounds": 0,
+   "totalMinutes": null,
+   "triangles": 713212,
+   "drawCalls": 89,
+   "warnings": 0,
+   "loadSeconds": 1.3,
+   "stalls": null,
+   "restarts": null,
+   "notes": "Claude Opus 5.6 led and wrote the shared files; eight helpers, six on Opus 5.6 and two on Sonnet 5.6, each built one file.",
+   "faults": [
+    "The bracelet curls down sooner than in the maker’s picture",
+    "The lug tops look darker than on the real watch",
+    "From the right, some flutes near 7 o’clock share one tone",
+    "From steep angles the date lens’s edge cuts through the date"
+   ]
+  },
   {
    "id": "op41-gemini-helium",
    "benchmark": "op41",
