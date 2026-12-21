@@ -26,6 +26,8 @@ checks itself instead of handing each to a runner.
   hands, case back, bracelet, clasp), 10 to 23 minutes each.
 - Runners: three Claude Haiku 5.5 subagents (reference research, the GMT-Master II starting run, the first round
   of pictures).
+- Outside help: the lead consulted a stronger reviewer model once, before the build (15:12 EST), and followed its
+  measurement plan and its order for the first gates. The playbook does not mention it.
 - Time: started 2026-12-21 15:09 EST. Parts committed about 16:04; pictures and checks after that.
 
 ## What is modelled

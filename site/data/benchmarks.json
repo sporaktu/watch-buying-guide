@@ -41,7 +41,7 @@
    "loadSeconds": 0.7,
    "stalls": 0,
    "restarts": 0,
-   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners."
+   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners. A stronger reviewer model was consulted once, before the build."
   },
   {
    "id": "op41-gemini-helium",
