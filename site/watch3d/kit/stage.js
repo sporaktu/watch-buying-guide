@@ -167,7 +167,12 @@ function makeClock(time, date) {
  * way the container takes the colour of the page behind it, the renderer follows its new size at the device's pixel
  * ratio (capped, see pixelRatioFor), the key lamp's shadow map is 4096 even if shadowSize asked for 2048 (once the
  * stage is more than 720 px across), and a list of the named views shows beside the buttons, since the page's own
- * controls are out of reach. Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
+ * controls are out of reach. The controls (44 px each) sit in rows along the bottom while the screen is taller than wide,
+ * under the watch; on a screen wider than tall they are a panel down the bottom of the left side, and the watch is
+ * framed in the rest of the screen, to its right, so that no control covers it in its own view (see sideLayout).
+ * The maximized stand-in is as tall as the visible window (100dvh), with or without the browser's own bars, and the
+ * controls keep clear of a notch and a home bar (the safe-area insets).
+ * Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
  * Leaving puts back the container's size, the shadow map, and the camera exactly where it was on entering (the view,
  * the reader's zoom and the framing): what the reader did in full screen is not carried back to the page. A watch
  * shown in full screen (show() while it is on) stays in full screen, and leaving then puts it in its three-quarter view. Leaving
@@ -492,8 +497,11 @@ export async function mount(container, options = {}) {
     let views = VIEWS;
 
     let flight = null;
-    // Views are composed for a wide window; a narrow one stands further back by this factor.
+    // Views are composed for a wide window; a narrow one stands further back by this factor: max(1, NARROW / aspect) of
+    // the frame (see reframe), so a frame NARROW wide for its height or wider shows the watch at its full size.
+    const NARROW = 0.86;
     let fit = 1;
+    let width = 0, height = 0;   // the container's size in CSS pixels, as resize() last found it
     // Where the camera was last put (a named view, or a cam): the reader's zoom works about its point, and resetting
     // goes back to it (to the named view, or the three-quarter one after a cam).
     const home = { name: 'hero', target: new THREE.Vector3(), dist: 0 };
@@ -934,7 +942,9 @@ export async function mount(container, options = {}) {
         const NS = 'http://www.w3.org/2000/svg';
         shareWrap = document.createElement('span');
         shareWrap.style.cssText = 'position:relative;display:inline-flex;flex:0 0 auto;margin-left:8px';
-        shareBtn = button('', 'Share this watch', () => options.share.act(shareBtn, shareWrap));
+        // In the side panel the button is at the panel's right edge: what it opens (a toast, the link to copy) goes over
+        // the panel instead, which has room for it (.watch3d-zoom.side in style.css).
+        shareBtn = button('', 'Share this watch', () => options.share.act(shareBtn, sideLayout() ? ui : shareWrap));
         shareBtn.className = 'watch3d-share';
         shareBtn.style.margin = '0';
         shareBtn.style.display = 'grid';
@@ -958,19 +968,17 @@ export async function mount(container, options = {}) {
         const sLabel = native ? 'Share this watch' : 'Copy link to this watch';
         shareBtn.title = sLabel;
         shareBtn.setAttribute('aria-label', sLabel);
-        const corner = full.on && width > height && width >= 600;
-        if (corner && !canvas.hidden && ready) {
-          if (shareWrap.parentElement !== container) container.append(shareWrap);
+        if (sideLayout()) {
+          // Full screen, wider than tall: in the side panel, on the line of the view list (see syncFull).
+          if (shareWrap.previousElementSibling !== list) list.after(shareWrap);
           Object.assign(shareWrap.style, {
-            position: 'absolute', left: 'auto', top: 'auto',
-            right: 'max(12px, env(safe-area-inset-right))',
-            bottom: 'max(12px, env(safe-area-inset-bottom))',
-            marginLeft: '0', zIndex: '2', display: 'inline-flex',
+            position: 'relative', left: '', top: '', right: '', bottom: '',
+            marginLeft: '8px', zIndex: '', display: 'inline-flex',
           });
           shareBtn.style.width = '44px'; shareBtn.style.height = '44px'; shareBtn.style.flexShrink = '0';
         } else {
           const homeParent = watchRow || ui;
-          if (shareWrap.parentElement !== homeParent) homeParent.append(shareWrap);
+          if (shareWrap.parentElement !== homeParent || shareWrap.previousElementSibling === list) homeParent.append(shareWrap);
           Object.assign(shareWrap.style, {
             position: 'relative', left: '', top: '', right: '', bottom: '',
             marginLeft: watchRow ? '8px' : '0', zIndex: '',
@@ -1008,6 +1016,28 @@ export async function mount(container, options = {}) {
           watchRow.style.display = full.on ? 'flex' : 'none';
           ui.style.width = full.on ? 'min(460px, calc(100% - 24px))' : '';
         }
+        // A short, wide screen: the same controls as a panel at the bottom of the left side (see sideLayout), a line
+        // each: the watch row, the buttons, the view list with Share, the strap list. The watch is framed beside it.
+        const side = sideLayout();
+        ui.classList.toggle('side', !!side);
+        if (side) {
+          ui.style.left = side.left + 'px';
+          ui.style.width = side.panel + 'px';
+          ui.style.maxWidth = 'none';
+          ui.style.rowGap = '8px';
+          ui.style.alignContent = 'flex-end';
+          if (watchRow) watchRow.style.margin = '0';
+          // Wider than what the buttons leave, so it starts a line; Share (8 + 44) beside it, or it takes the line.
+          Object.assign(list.style, { margin: '0', flex: '1 1 calc(100% - 52px)' });
+          Object.assign(straps.style, { margin: '0', flex: '0 0 100%' });
+        } else {
+          if (!watchRow) ui.style.width = '';
+          ui.style.rowGap = '';
+          ui.style.alignContent = '';
+          if (watchRow) watchRow.style.margin = '0 0 8px';
+          for (const sel of [list, straps]) Object.assign(sel.style, { margin: '0 0 0 8px', flex: '0 1 auto' });
+        }
+        if (reframe() && ready && !raf && !disposed) redraw();
       };
       syncFull();
     }
@@ -1030,6 +1060,7 @@ export async function mount(container, options = {}) {
     canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N'].filter(Boolean).join(' '));
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+      if (ev.target.closest && ev.target.closest('.share-pop')) return;   // the link to copy, opened over the side panel
       if (!current && !(full.on && (ev.key === 'f' || ev.key === 'F'))) return;   // F still leaves while the next watch builds
       if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
       else if (ev.key === '-' || ev.key === '_') zoom(STEP);
@@ -1107,7 +1138,6 @@ export async function mount(container, options = {}) {
       try { renderOnce(); } catch (err) { broken(err); }
     }
 
-    let width = 0, height = 0;
     // A browser short of memory may give the canvas a smaller drawing buffer than its width and height ask for (Chromium
     // does, under load, for a large one). three.js would still draw at the asked size, so the picture would land magnified
     // in the corner. The pixel ratio is lowered until the buffer is whole, and kept lower for that size.
@@ -1133,16 +1163,62 @@ export async function mount(container, options = {}) {
       renderer.setSize(w, h, false);
       fitBuffer();
       shadowFor(full.on);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      const next = Math.max(1, 0.86 / camera.aspect);
-      if (next !== fit) {
-        // keep the watch the same size across the element when its shape changes
-        camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
-        if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
-        home.dist *= next / fit;
-        fit = next;
+      reframe();
+      return true;
+    }
+    // Full screen on a screen wider than tall (a phone held sideways, a desktop): rows of controls along the bottom
+    // would sit over the watch, which is framed for the full height (on a phone they took over a quarter of it). So
+    // the controls go in a panel at the bottom of the left side (see syncFull), and the views are framed in the rest
+    // of the screen, to its right: the frame. Width is what a wide screen has to spare, and the watch keeps the whole
+    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (the six buttons
+    // in one row) and PANEL_MAX. Null while not in full screen and on a screen not wider than tall (a phone held
+    // upright), where the controls stay in their rows along the bottom, under the watch.
+    const PANEL_MIN = 260, PANEL_MAX = 320, PANEL_GAP = 12;
+    let insetProbe = null;
+    /** The screen's safe-area insets (a notch, a home bar) in CSS pixels; 0 where there are none. */
+    function safeInsets() {
+      if (!insetProbe) {
+        insetProbe = document.createElement('div');
+        insetProbe.setAttribute('aria-hidden', 'true');
+        insetProbe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;'
+          + 'padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+        container.append(insetProbe);
+        undo.push(() => insetProbe.remove());
       }
+      const cs = getComputedStyle(insetProbe), n = (v) => parseFloat(v) || 0;
+      return { top: n(cs.paddingTop), right: n(cs.paddingRight), bottom: n(cs.paddingBottom), left: n(cs.paddingLeft) };
+    }
+    /** The side panel and the frame beside it, in CSS pixels from the container's top left; null when there is none. */
+    function sideLayout() {
+      if (!full.on || !(width > height)) return null;
+      const s = safeInsets();
+      const left = Math.max(12, s.left);
+      const panel = Math.round(Math.max(PANEL_MIN, Math.min(PANEL_MAX, width - left - PANEL_GAP - s.right - NARROW * height)));
+      const x = left + panel + PANEL_GAP;
+      return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - s.right), h: height } };
+    }
+    /** Frame the views in the frame (all of the canvas unless sideLayout gives one): the camera's lens is shifted so
+     *  the frame's middle is where the canvas's would be, and the canvas still draws all of it, so the watch zoomed in
+     *  can pass under the panel. Then stand back by fit for a narrow frame, keeping the watch the same size across the
+     *  frame when its shape changes. True when anything changed. */
+    function reframe() {
+      if (!width || !height) return false;
+      const was = camera.projectionMatrix.clone();
+      const side = sideLayout();
+      if (side) {
+        const f = side.frame;
+        camera.setViewOffset(f.w, f.h, -f.x, -f.y, width, height);   // also sets the aspect, the frame's
+      } else {
+        camera.clearViewOffset();
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+      }
+      const next = Math.max(1, NARROW / camera.aspect);
+      if (next === fit) return !was.equals(camera.projectionMatrix);
+      camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
+      if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
+      home.dist *= next / fit;
+      fit = next;
       return true;
     }
     // Resizing clears the canvas, and the observer runs after this frame's draw, so draw again at once. A canvas that
@@ -1201,6 +1277,9 @@ export async function mount(container, options = {}) {
       const st = container.style;
       st.position = 'fixed'; st.inset = '0'; st.left = '0'; st.top = '0'; st.right = '0'; st.bottom = '0';
       st.width = 'auto'; st.height = 'auto'; st.maxWidth = 'none'; st.maxHeight = 'none'; st.margin = '0';
+      // The visible height, with or without the browser's own bars (a browser without dvh ignores it and keeps the
+      // insets above); top, bottom and height all set, the bottom gives way.
+      st.height = '100dvh';
       st.aspectRatio = 'auto'; st.zIndex = '2147483000'; st.transform = 'none';
       const root = document.documentElement;
       if (full.rootOverflow === null) { full.rootOverflow = root.style.overflow; root.style.overflow = 'hidden'; }
@@ -1229,6 +1308,7 @@ export async function mount(container, options = {}) {
       if (full.style === null) container.removeAttribute('style'); else container.setAttribute('style', full.style);
       if (full.rootOverflow !== null) { document.documentElement.style.overflow = full.rootOverflow; full.rootOverflow = null; }
       resize();   // first, at once: the observer's resize, later, would find nothing to do and so not move the camera again
+      reframe();  // the whole canvas again, should the size not have changed
       const s = full.saved;
       full.saved = null;
       if (s && s.watch === current && current && !disposed) {
