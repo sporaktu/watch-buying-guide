@@ -16,7 +16,7 @@ const OVAL = { y: 0.485, a: 0.55, b: 0.25, sq: 2.35 };
  * The emblem `h` tall centred on (cx, cy): { body, hole }, both closed anticlockwise polygons of [x, y]. `w` is its width
  * (default the dial emblem's own 0.927 of h). body is the whole outline, prongs and balls in one; hole is the oval.
  */
-export function coronetOutline(h = 1, cx = 0, cy = 0, { w = h * WIDE / TALL, nBall = 14, nOval = 28 } = {}) {
+export function coronetOutline(h = 1, cx = 0, cy = 0, { w = h * WIDE / TALL, nBall = 22, nOval = 44 } = {}) {
   const body = [];
   for (let i = 0; i <= 12; i++) { const u = -1 + i / 6; body.push([CORNER[0] * u, CORNER[1] * Math.pow(Math.abs(u), 2.1)]); }
   for (let k = 4; k >= 0; k--) {
