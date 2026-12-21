@@ -14,18 +14,21 @@ const INK = 0x120d08;                // the dial's printing: black, with the dia
 // real watch polished gold jumps from a red-brown near black to cream. So polished gold gets a steeper curve: what comes back
 // dark is held darker and redder, what comes back bright is lifted and paler. It works on the light the metal has mirrored,
 // so the pattern and its movement stay the studio's own.
-const CURVE = `
+// The band's gold is broad and bowed, and in photographs it stays yellow where the bezel's flutes go black: only its valleys
+// are dark. So its dark end is held up (BAND_DARK), and its valleys get their dark from their vertex colours.
+const DARK = 'vec3( 0.42, 0.27, 0.2 )', BAND_DARK = 'vec3( 2.1, 1.62, 1.0 )';
+const curve = (dark) => `
   {
     float goldY = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
     float goldT = smoothstep( 0.02, 0.4, goldY );
-    vec3 goldDark = outgoingLight * vec3( 0.42, 0.27, 0.2 );
+    vec3 goldDark = outgoingLight * ${dark};
     vec3 goldLit = mix( outgoingLight, goldY * vec3( 1.12, 1.0, 0.74 ), 0.3 ) * 1.6;
     outgoingLight = mix( goldDark, goldLit, goldT );
   }
 #include <opaque_fragment>`;
-function curved(m) {
-  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', CURVE); };
-  m.customProgramCacheKey = () => 'datejust-36 gold';
+function curved(m, dark = DARK) {
+  m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', curve(dark)); };
+  m.customProgramCacheKey = () => `datejust-36 gold ${dark}`;
   return m;
 }
 
@@ -39,6 +42,8 @@ export function makeFinish(M) {
   F.goldMirror = curved(from(M.polished, GOLD, { roughness: 0.025 }));
   // Polished, with vertex colours as shading (a groove's dark). Give every vertex a grey, 1 = none.
   F.goldAO = curved(from(M.polishedAO, GOLD, { roughness: 0.06 }));
+  // The same for the bracelet and the clasp's strip.
+  F.goldBand = curved(from(M.polishedAO, GOLD, { roughness: 0.06 }), BAND_DARK);
   // Brushed gold: UVs in mm / BRUSH_TILE with U along the grain, as M.brushed.
   F.goldSatin = from(M.brushed, GOLD_SATIN);
   F.ink = new THREE.MeshStandardMaterial({ color: INK, metalness: 0, roughness: 0.42 });
