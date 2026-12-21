@@ -15,6 +15,7 @@ import { D } from './dims.js';
 import { grain, GREEN, WHITE } from './finish.js';
 import { coronetOutline, drawCoronet } from './coronet.js';
 
+const SHEEN = '0.030';         // the most light the lacquer's clear coat may add, linear (the green itself is about 0.16)
 const HALF = D.dialR + 0.22;   // half the painted canvas, mm: the plate runs on under the rehaut
 const HOLE = 0.85;             // hidden by the hands' lowest disc
 
@@ -450,8 +451,14 @@ export async function buildDial({ M, F, renderer, report }) {
   const surface = canvas(2048, 'rgb(0,140,0)', 'rgb(255,120,0)');   // red: height, green: roughness
   const lacquer = F.lacquer.clone();
   Object.assign(lacquer, { map, bumpMap: surface, bumpScale: 1.2, roughnessMap: surface, roughness: 1, transparent: true, envMapIntensity: 0.4, specularIntensity: 0.1, clearcoatRoughness: 0.2 });
-  // how much of the mirrored markers comes through: a few hundredths square on, more towards a low angle
+  // The clear coat's reflections (room and lamps together) are held under SHEEN, softly: left alone they reach many times
+  // the green's own light at a low angle and wash the whole dial out to pale grey green. Weak ones pass unchanged.
+  // Then: how much of the mirrored markers comes through, a few hundredths square on, more towards a low angle.
   lacquer.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 coat = (clearcoatSpecularDirect + clearcoatSpecularIndirect) * material.clearcoat;
+        float hold = ${SHEEN} / (${SHEEN} + max(coat.r, max(coat.g, coat.b)));
+        clearcoatSpecularDirect *= hold; clearcoatSpecularIndirect *= hold; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
       'diffuseColor.a = 1.0 - (0.05 + 0.45 * pow(1.0 - saturate(dot(normalize(vNormal), normalize(vViewPosition))), 2.5));\n#include <opaque_fragment>');
   };
