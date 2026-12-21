@@ -9,15 +9,19 @@
 // out of its outline sooner than the real, domed one does, so its image lies only lensDeep of that deep.
 //
 // Each mesh of the parts named in `see` is drawn twice by its own material:
-//   outside  as built, but not where the line from the eye to it passes through the lens;
-//   inside   only there, with its corners moved to P' and then slid along the line of sight back to the height they came
-//            from, so the depth buffer still puts the hands over the dial and the dial over the date.
+//   outside  not where the line from the eye to it passes through the lens, and lifted by LIFT, as everything under a flat
+//            sapphire looks nearer than it is. Without that the date beside the lens lay deeper than the date in it, and
+//            from the side both were seen at once;
+//   inside   only there, with its corners moved to P'.
+// Either way a corner is then slid along the line of sight back to the height it came from, so the depth buffer still puts
+// the hands over the dial and the dial over the date.
 // The inside copy is a child of the mesh it copies, so it turns with a hand and hides with whatever hides it.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo } from '../../kit/geo.js';
 import { D } from './dims.js';
 
 const GLASS = D.glassTop - D.glassUnder, INDEX = D.glassIndex;   // as lensDepth() in dims.js
+const LIFT = GLASS - GLASS / INDEX;   // the rehaut's foot is lifted with the dial, its top edge, at the crystal, not at all
 const LAP = 0.02;      // the two halves overlap by this much, so no hairline of page shows between them
 const CORNER = 0.35;   // [R] the soft corner where a bowed end meets a straight edge
 // The bowed ends are one circle: through the middle of an end and the ends of the straight edges [R].
@@ -40,7 +44,7 @@ varying vec3 vLensE;
 const VERT_HEAD = `${HEAD}
 uniform mat4 uLensFromWatch;
 `;
-const vert = (inside) => `
+const vert = (inside, wall) => `
 {
   vec4 lensW = vec4( transformed, 1.0 );
   #ifdef USE_INSTANCING
@@ -53,9 +57,15 @@ const vert = (inside) => `
   float lensD = lensC.z - lensP.z;
   lensD = lensD < ${f1(GLASS)} ? lensD / ${f1(INDEX)} : lensD - ${f1(GLASS - GLASS / INDEX)};
   vec3 lensQ = lensC + vec3( lensP.xy - lensC.xy, - lensD * ${f1(D.lensDeep)} ) / ( 1.0 - lensD / ${f1(D.lensF)} );
-  lensP = lensE + ( lensQ - lensE ) * ( lensP.z - lensE.z ) / min( lensQ.z - lensE.z, -0.01 );
-  gl_Position = projectionMatrix * viewMatrix * uLensFromWatch * vec4( lensP, 1.0 );
-  ` : ''}
+  ` : `
+  float lensUp = ${f1(LIFT)} * smoothstep( ${f1(D.glassTop)}, ${f1(D.glassTop + 15)}, lensE.z );
+  ${wall ? `lensUp *= clamp( ( ${f1(D.rehautZ)} - lensP.z ) / ${f1(D.rehautZ - D.dialZ)}, 0.0, 1.0 );` : ''}
+  vec3 lensQ = lensP + vec3( 0.0, 0.0, lensUp );
+  `}
+  ${inside ? '{' : `if ( lensE.z > ${f1(D.glassTop)} ) {`}
+    lensP = lensE + ( lensQ - lensE ) * ( lensP.z - lensE.z ) / min( lensQ.z - lensE.z, -0.01 );
+    gl_Position = projectionMatrix * viewMatrix * uLensFromWatch * vec4( lensP, 1.0 );
+  }
   vLensP = lensP;
   vLensE = lensE;
 }
@@ -75,7 +85,7 @@ const frag = (inside) => `
 `;
 
 /** A copy of a material that draws only inside the lens, or only outside it. */
-function through(m, inside, shared) {
+function through(m, inside, shared, wall) {
   const c = m.clone();
   c.userData = m.userData;   // the same object, so a lume tag put on later still counts
   const before = m.onBeforeCompile, key = m.customProgramCacheKey();
@@ -83,19 +93,19 @@ function through(m, inside, shared) {
     before.call(c, s, renderer);
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\n${vert(inside)}`);
+      .replace('#include <project_vertex>', `#include <project_vertex>\n${vert(inside, wall)}`);
     const body = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`);
     s.fragmentShader = body.slice(0, body.lastIndexOf('}')) + frag(inside);   // in place of main's last brace
   };
-  c.customProgramCacheKey = () => `${key}|datejust lens ${inside ? 'in' : 'out'}`;
+  c.customProgramCacheKey = () => `${key}|datejust lens ${inside ? 'in' : wall ? 'wall' : 'out'}`;
   return c;
 }
 
 /**
  * Splits every mesh of the groups in `see` into what is seen beside the lens and what is seen through it, and builds the
  * lens itself. `watch` is the group all parts are in. Call it when every part is built: a part must not change a mesh's
- * material afterwards (moving, turning and hiding a mesh are fine). Meshes with userData.noLens, and meshes that lie
- * wholly on the watch's left, are left as they are.
+ * material afterwards (moving, turning and hiding a mesh are fine). Meshes with userData.noLens are left as they are, and
+ * meshes that lie wholly on the watch's left are only lifted.
  */
 export function buildLens({ M, watch, see }) {
   const group = new THREE.Group();
@@ -107,20 +117,21 @@ export function buildLens({ M, watch, see }) {
   };
   const tick = () => { watch.updateWorldMatrix(true, false); place(); };
   const cache = new Map(), box = new THREE.Box3(), list = [];
-  const pair = (m) => { if (!cache.has(m)) cache.set(m, [through(m, false, shared), through(m, true, shared)]); return cache.get(m); };
+  const pair = (m, wall) => { if (!cache.has(m)) cache.set(m, [through(m, false, shared, wall), through(m, true, shared, wall)]); return cache.get(m); };
   watch.updateMatrixWorld(true);
   for (const part of see) {
     part.traverse((o) => {
       if (!o.isMesh || o.userData.noLens) return;
       const turns = o.parent && part.name === 'hands';
-      if (!turns && box.setFromObject(o).max.x < D.lensX - 2.2 * D.lensHalfX) return;
-      list.push(o);
+      list.push([o, turns || box.setFromObject(o).max.x >= D.lensX - 2.2 * D.lensHalfX]);
     });
   }
-  for (const o of list) {
-    const mats = [].concat(o.material), many = Array.isArray(o.material);
-    const out = mats.map(m => pair(m)[0]), inn = mats.map(m => pair(m)[1]);
+  for (const [o, seen] of list) {
+    const mats = [].concat(o.material), many = Array.isArray(o.material), wall = o.name === 'rehaut';
+    const out = mats.map(m => pair(m, wall)[0]), inn = mats.map(m => pair(m, wall)[1]);
     o.material = many ? out : out[0];
+    o.onBeforeRender = place;   // the watch may have been turned since the tick
+    if (!seen) continue;
     let copy;
     if (o.isInstancedMesh) { copy = new THREE.InstancedMesh(o.geometry, many ? inn : inn[0], o.count); copy.instanceMatrix = o.instanceMatrix; copy.instanceColor = o.instanceColor; }
     else copy = new THREE.Mesh(o.geometry, many ? inn : inn[0]);
@@ -130,7 +141,7 @@ export function buildLens({ M, watch, see }) {
     copy.renderOrder = o.renderOrder;
     copy.frustumCulled = false;
     copy.raycast = () => {};
-    o.onBeforeRender = copy.onBeforeRender = place;   // the watch may have been turned since the tick
+    copy.onBeforeRender = place;
     o.add(copy);
   }
   tick();
