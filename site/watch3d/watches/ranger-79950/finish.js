@@ -17,6 +17,10 @@ export const RANGER_COLORS = {
   night: '#4cf0b0',           // [R] mint green on Tudor's own lume picture; hands, seconds lozenge and the hour dots
 };
 
+// The crystal: how strongly its two shells reflect. The kit's own strength lays a grey veil over a pale dial, so both are
+// turned down, as on the Black Bay Chrono. bezel.js uses these; dial.js sets its paint with them in place.
+export const CRYSTAL = { outer: 0.09, inner: 0.04 };
+
 /** Tags every material that glows. Numerals and batons are plain black paint: they never get this tag. */
 export function lumeTag(material, strength = 1) {
   material.userData.lume = { color: RANGER_COLORS.night, strength };

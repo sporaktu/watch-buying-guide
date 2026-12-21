@@ -249,3 +249,49 @@ export const PRINT = {
   GENEVE: { cy: 5.23, cap: 0.73, v: 0.175, h: 0.155, gaps: [0.16, 0.18, 0.19, 0.13, 0.15] },
   RANGER: { cy: -7.13, cap: 0.87, v: 0.16, h: 0.145, gaps: [-0.02, 0.09, 0.13, 0.155, 0.19] },
 };
+
+// --- the big numerals -------------------------------------------------------------------------------------------
+// Centre lines of the 3, 6, 9 and of the 1 and 2 of 12, in mm from each numeral's middle, read off Tudor's front
+// picture at 219 px a mm. One pen, NUMERAL_PEN wide, ends cut square. The first point starts a stroke; two numbers are
+// a straight line to that point, six a cubic curve. [R]
+export const NUMERAL_PEN = 0.73;
+const NUMERALS = {
+  12: [
+    [[-1.499, 1.901], [-1.499, -1.927]],
+    [[-0.592, 0.531], [-0.592, 1.176, -0.177, 1.565, 0.477, 1.565], [1.132, 1.565, 1.556, 1.264, 1.556, 0.822],
+      [1.556, 0.424, 1.273, 0.177, 0.813, -0.08], [0.124, -0.46, -0.592, -0.813, -0.592, -1.927]],
+    [[-0.592, -1.562], [1.91, -1.562]],
+  ],
+  3: [
+    [[-1.046, 0.566], [-1.046, 1.18, -0.62, 1.565, 0.033, 1.565], [0.678, 1.565, 1.103, 1.238, 1.103, 0.805],
+      [1.103, 0.354, 0.696, 0.027, 0.227, 0.027], [-0.188, 0.027]],
+    [[-0.188, 0.027], [0.227, 0.027], [0.696, 0.027, 1.103, -0.318, 1.103, -0.769],
+      [1.103, -1.238, 0.678, -1.547, 0.033, -1.547], [-0.62, -1.547, -1.046, -1.18, -1.046, -0.531]],
+  ],
+  6: [
+    [[1.091, 0.531], [1.091, 1.15, 0.68, 1.538, 0.048, 1.538], [-0.695, 1.538, -1.031, 0.849, -1.031, -0.018],
+      [-1.031, -0.92, -0.695, -1.565, 0.048, -1.565], [0.684, -1.565, 1.1, -1.256, 1.1, -0.796],
+      [1.1, -0.336, 0.684, -0.018, 0.101, -0.018], [-0.403, -0.018, -0.801, -0.239, -0.925, -0.592]],
+  ],
+};
+// The 9 is the 6 turned half a turn.
+NUMERALS[9] = NUMERALS[6].map(s => s.map(p => p.map(v => -v)));
+
+/** Where each numeral's middle sits on the dial, mm from the dial's centre. [R] */
+export const NUMERAL_AT = { 12: [-0.05, 11.79], 3: [12.35, -0.04], 6: [0.02, -11.81], 9: [-12.32, -0.11] };
+
+/** The strokes of numeral 12, 3, 6 or 9 as lines of points in mm from its own middle; `n` points to a curve. */
+export function numeral(hour, n = 14) {
+  return NUMERALS[hour].map((stroke) => {
+    const out = [stroke[0].slice()];
+    for (const q of stroke.slice(1)) {
+      if (q.length === 2) { out.push(q.slice()); continue; }
+      const p = out[out.length - 1];
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, u = 1 - t, f = (k) => u ** 3 * p[k] + 3 * u * u * t * q[k] + 3 * u * t * t * q[2 + k] + t ** 3 * q[4 + k];
+        out.push([f(0), f(1)]);
+      }
+    }
+    return out;
+  });
+}
