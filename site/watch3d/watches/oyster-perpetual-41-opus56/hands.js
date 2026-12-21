@@ -4,18 +4,20 @@
 // Every hand is drawn pointing at 12 (+Y), its ridge at the height dims.js gives, and turned about Z. One function,
 // blade(), makes all three: a bar joined to a round hub, cut face by face so that every crease stays sharp.
 //
-// TWO STATED TRICKS, both so that the hands read as mirrors, one facet bright and one dark, as in the maker's picture:
-//   - the facets' shading normals lean LEAN from the axis; the metal itself, held to 0.16 thick, can only lean about 5
-//     degrees, and both facets would mirror the same grey wall in front;
-//   - the hands mirror a small light tent of their own (tent()), not the kit's studio, which has nothing bright where the
-//     hour hand's upper facet looks.
+// TWO STATED TRICKS, both so that the hands read as polished white gold: bright from the front and from the first view, one
+// facet a little lighter than the other as in the photographs of real ones, and catching the dark only as the watch turns:
+//   - the facets' shading normals lean LEAN from the axis, and fan out by FAN along the hand, so that a dark reflection
+//     slides along a facet; the metal itself, held to 0.16 thick, can only lean about 5 degrees;
+//   - the hands mirror a small light tent of their own (handsLight(), bright ahead with a dark ring round it), not the kit's
+//     studio, which has nothing bright where the facets look.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, bevelPlate } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { grain } from './finish.js';
+import { grain, makeRoom } from './finish.js';
 
 const BEAT = 8;            // 28,800 an hour
-const LEAN = 25 * DEG;
+const LEAN = 12 * DEG;     // from square in front a facet then looks 24 degrees off the front, well inside the bright
+const FAN = 4 * DEG;       // the normals lean this much outward at the tip, and as much the other way at the same distance back
 const MIN_AIR = 0.095;     // between two things that pass each other
 const MIN_GLASS = 0.2;
 
@@ -79,7 +81,8 @@ function blade({ z, thick, slope, tip, tail, half, taper, hub, edge, lume }) {
       const wa = outer(a), wb = outer(b), ia = inner(a), ib = inner(b);
       const pa = plan(a, round), pb = plan(b, round);
       const wall = (p) => [s * p[0], p[1], 0], cham = (p) => [s * p[0] * up, p[1] * up, up];
-      const face = [s * S, 0, C];
+      const lean = (y) => { const f = Math.sin(FAN) * y / tip, l = Math.hypot(1, f); return [s * S / l, f / l, C / l]; };
+      const face = lean(a), face2 = lean(b);
       const low = (w) => top(w) - drop;
       if (first || last) {                       // the chamfer across a square end, and the end wall
         const e = first ? a : b, f = first ? b : a, we = first ? wa : wb, wi = first ? ib : ia, wf = first ? wb : wa;
@@ -88,7 +91,7 @@ function blade({ z, thick, slope, tip, tail, half, taper, hub, edge, lume }) {
         tri([s * wi, f, top(wi)], [s * wf, f, low(wf)], [s * we, e, low(we)], cham([1, 0]), cham([1, 0]), cham([1, 0]));
         quad([0, e, low(0)], [s * we, e, low(we)], [s * we, e, z0], [0, e, z0], [0, dir, 0]);
       } else {
-        quad([s * from, a, top(from)], [s * ia, a, top(ia)], [s * ib, b, top(ib)], [s * from, b, top(from)], face);
+        quad([s * from, a, top(from)], [s * ia, a, top(ia)], [s * ib, b, top(ib)], [s * from, b, top(from)], face, face2);
         quad([s * ia, a, top(ia)], [s * wa, a, low(wa)], [s * wb, b, low(wb)], [s * ib, b, top(ib)], cham(pa), cham(pb));
       }
       quad([s * wa, a, low(wa)], [s * wa, a, z0], [s * wb, b, z0], [s * wb, b, low(wb)], wall(pa), wall(pb));
@@ -117,13 +120,25 @@ function strip({ z, slope, thick, lume: [a, b, w] }) {
 const turned = (pts, segs = 64) => lathe(pts.slice(1).map((p, i) => [pts[i], p]), { segs });
 
 /**
- * What the hands mirror: a room lit from one side, bright above a line tilted 24 degrees to the left of 12 and dark
- * below it, so that nearly whichever way a hand points one of its facets is bright and the other dark (not within about
- * 5 degrees of the tilted axis itself, where both are bright); pale all round the horizon, for the chamfers. `edge` is
- * where the dark starts: the cap's room has it lower, so the cap stays bright out to 35 degrees from the front on every side. Painted on a sphere by
+ * What the hands mirror: a bright room ahead, lighter toward a line 24 degrees to the left of 12, so that of a hand's two
+ * facets one is a little lighter than the other whichever way it points. RING degrees from the front it ends in a dark
+ * ring, then the pale horizon for the chamfers: a facet meets the ring only when the watch is turned well off the front.
+ */
+const RING = [60, 65, 74, 80];   // degrees from the front: the dark comes in over the first two and goes out over the last
+function handsLight(x, y, z) {
+  const off = Math.acos(Math.max(-1, Math.min(1, z))) / DEG, step = THREE.MathUtils.smoothstep;
+  const h = -x * Math.sin(24 * DEG) + y * Math.cos(24 * DEG);
+  const dark = step(off, RING[0], RING[1]) * (1 - step(off, RING[2], RING[3]));
+  const v = 0.84 + 0.42 * h * (1 - step(off, 40, 60)) + 0.12 * step(off, RING[2], RING[3]);
+  return v * (1 - 0.94 * dark);
+}
+
+/**
+ * What the cap mirrors: bright above a line tilted 24 degrees to the left of 12 and dark below it, the line so low that
+ * the cap stays bright out to 35 degrees from the front on every side; pale all round the horizon. Painted on a sphere by
  * direction, as seen from the watch.
  */
-function tent(renderer, edge) {
+function capTent(renderer, edge = -0.72) {
   const toward = new THREE.Vector3(-Math.sin(24 * DEG), Math.cos(24 * DEG), 0), d = new THREE.Vector3();
   const ball = new THREE.SphereGeometry(10, 192, 96), p = ball.attributes.position, c = new Float32Array(p.count * 3);
   const step = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
@@ -148,7 +163,7 @@ function tent(renderer, edge) {
 export async function buildHands({ F, renderer, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
-  const rooms = [tent(renderer, -0.01), tent(renderer, -0.72)];
+  const rooms = [makeRoom(renderer, handsLight), capTent(renderer)];
   const [metal, capMetal] = rooms.map((room) => { const m = F.gold.clone(); m.envMap = room.texture; return m; });
 
   const lume = grain(F.lume.clone());
