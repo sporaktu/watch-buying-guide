@@ -130,6 +130,7 @@ Measured figures are marked in `dims.js`. These are not in it, or are guesses:
 - The ring round the dial is evenly pale; the maker's darkens near 12.
 - The maker's stones are a little whiter, with softer glints. The gold of the frames goes from pale to very dark with less
   mid-brown than in the picture.
+- The dark line across each lug sits further from the tip than in the maker's picture, with a grey patch beyond it.
 - The underside of the mid-case is about 0.4 mm lower than in the photograph.
 - The bezel's plain wall is 0.93 mm tall where the photograph gives 0.79.
 - The bracelet still curls down a little sooner than in the maker's picture, because it is closed as if worn: the first ten
