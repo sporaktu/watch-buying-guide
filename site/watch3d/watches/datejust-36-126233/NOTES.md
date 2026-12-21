@@ -60,10 +60,13 @@ clasp do not open.
 - **The Cyclops** draws the dial, the stones and the hands a second time, moved as a thin lens would move them, and only
   inside its own outline. It enlarges the window 1.57 times and the date 1.71 times, against 1.57 and 1.68 measured.
   Seen aslant, the enlarged image sits less deep than a true thin lens would put it (`lensDeep`), so that the date stays
-  in the outline about 30 degrees off, as in the photographs. Everything beside the lens is drawn 0.7 mm nearer than it is
+  in the outline about 30 degrees off, as in the photographs. On the flat dial the hands are left whole, because each is
+  drawn once and then turned. Everything beside the lens is drawn 0.7 mm nearer than it is
   built, as it looks through 1.6 mm of flat sapphire; without that the date showed twice from the side.
 - **Gold** is the kit's steel recoloured, with a steeper curve over the light it sends back (`finish.js`). The studio is made
-  for steel, and its mid greys turned plain gold olive; the real metal jumps from a red-brown near black to cream.
+  for steel, and its mid greys turned plain gold olive; the real metal jumps from a red-brown near black to cream. The
+  bracelet's and the clasp's gold has a gentler curve (`goldBand`), because in photographs it stays yellow where the
+  flutes go black.
 - **The bezel's flutes** see slanting pale and black cards hung in the room, besides the studio (`bezel.js`). The studio's
   lamps are wide, and without the cards up to 28 facets in a row showed one tone. The cards were placed by tracing the
   facets, not read from a picture. They dim with the room at night.
@@ -74,6 +77,24 @@ clasp do not open.
 
 The site's shared studio, unchanged. The case, crown, dial and hands use the kit's steel, or the gold made from it. The
 stones and the bezel add something of their own, as described above and in `bezel.js`.
+
+## Checked against the maker's front picture
+
+Outline widths, ours seen from 300 mm away and 7 degrees up, the angle that fits the maker's picture best:
+
+| Height above the dial's centre, mm | Maker, mm | Ours, mm | Difference |
+|---|---|---|---|
+| 18 | 26.38 | 26.13 | -0.9% |
+| 12 | 30.67 | 30.64 | -0.1% |
+| 6 | 34.53 | 34.46 | -0.2% |
+| 3, with the crown | 37.34 | 37.59 | +0.7% |
+| -3 | 35.54 | 35.33 | -0.6% |
+| -6 | 34.27 | 34.03 | -0.7% |
+| -12 | 30.19 | 30.12 | -0.2% |
+| -18 | 25.67 | 25.87 | +0.8% |
+| Lug tip to lug tip | 42.8 | 42.3 | -1.2% |
+
+The dial, bezel, lettering, stones, date and crown were also laid over the maker's picture in stripes and line up by eye.
 
 ## Estimates
 
