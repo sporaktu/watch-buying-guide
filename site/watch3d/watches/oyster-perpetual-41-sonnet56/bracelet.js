@@ -260,7 +260,9 @@ function endLinkProfiles() {
   const web = [], sWeb = -0.95, nWeb = 6;
   for (let i = 0; i < nWeb; i++) {
     const a = sIn + (sWeb - sIn) * i / nWeb, b = sIn + (sWeb - sIn) * (i + 1) / nWeb;
-    const low = (t) => { const y = pt(t, 0)[0]; return [y, floor(y) + 0.4]; };
+    // above the centre tab's underside, which is a chord over the floor: below it the web showed as two grey squares
+    const chord = (y) => from[1] + (to[1] - from[1]) * (y - from[0]) / (to[0] - from[0]);
+    const low = (t) => { const y = pt(t, 0)[0]; return [y, Math.max(floor(y) + 0.4, chord(y) + 0.25)]; };
     web.push([low(a), low(b), pt(b, R - 0.45), pt(a, R - 0.45)]);
   }
 

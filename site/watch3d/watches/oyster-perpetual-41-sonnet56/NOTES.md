@@ -122,7 +122,9 @@ The rehaut serial at 6 o'clock (not shown in any reference, so not invented). Th
 
 ## Measures
 
-- 2,519 lines of code in 12 files.
+- 2,521 lines of code in 12 files.
+- Over one budget: the rehaut's three lettering canvases are 8192 × 160, wider than the playbook's 4096. A device
+  capped at 4096 would have three.js shrink them. 4096 was not tried.
 - 297,936 triangles, 92 draw calls, 55 geometries, 11 textures by day (56 and 20 at night).
 - By part: bracelet 67,268, clasp 21,856, case 18,348; bezel, dial, hands and back together 190,464 (they do not
   report their own counts).
@@ -139,6 +141,9 @@ Renderer: ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2), 1440 × 900 window at 
 - The benchmark's ten op41 views (`tools/benchmark.mjs`): no messages, loaded after 0.7 s.
 - `tools/watch3d-console.mjs`: pass, no messages, watch showing after about 1.1 s.
 - Live clock against the machine clock: hands match.
+- Under real mouse events: a drag turns the watch, and reset, both zoom buttons and night view respond, with no
+  console messages. All six entries of the view list change the picture.
+- Close-ups under the lower lugs: two grey squares under the end link were found this way and removed.
 - GMT-Master II six views: 736,705 triangles and 253 draw calls, and the same pictures before and after.
 
 ## Not checked
