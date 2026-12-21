@@ -203,30 +203,31 @@ function paintDial(size) {
 function brushMap(size) {
   const N = 1 << 16, rand = rng(1260), a = new Float32Array(N), b = new Float32Array(N);
   for (let i = 0; i < N; i++) { a[i] = rand() + rand() - 1; b[i] = rand() + rand() - 1; }
-  const data = new Uint8Array(size * size * 4), step = 2 * HALF / size;
-  const wx = D.dateHalfX + 0.02, wy = D.dateHalfY + 0.02;
+  const data = new Uint8Array(size * size * 4), step = 2 * HALF / size, M = N - 1;
+  const wx = D.dateHalfX + 0.02, wy = D.dateHalfY + 0.02, end = (D.dialR + 0.1) ** 2;
+  // three sizes of ray; the count round the circle doubles with the radius, blended so no ring shows
+  const SHARE = [0.6, 0.14, 0.04], PER = [1 / 1.3, 1 / 2.4, 1 / 5], FINE = [0.026, 0.07, 0.24].map(w => Math.log2(TAU / w));
   for (let j = 0, o = 0; j < size; j++) for (let i = 0; i < size; i++, o += 4) {
-    const x = (i + 0.5) * step - HALF, y = (j + 0.5) * step - HALF, r = Math.hypot(x, y) || 1e-3, t = Math.atan2(y, x) / TAU + 0.5;
+    const x = (i + 0.5) * step - HALF, y = (j + 0.5) * step - HALF, rr = x * x + y * y;
+    if (rr > end) { data[o] = data[o + 1] = data[o + 3] = 127; data[o + 2] = 255; continue; }   // under the rehaut
+    const r = Math.sqrt(rr) || 1e-3, t = Math.atan2(y, x) / TAU + 0.5, log = Math.log2(r > 0.35 ? r : 0.35);
     let lean = 0, tone = 0;
-    // three sizes of ray; the count round the circle doubles with the radius, blended so no ring shows
     for (let q = 0; q < 3; q++) {
-      const lg = Math.log2(Math.max(0.35, r) * TAU / [0.026, 0.07, 0.24][q]), l0 = Math.floor(lg), f = lg - l0;
-      const len = r / [1.3, 2.4, 5][q] + q * 7.3, c0 = Math.floor(len), s = len - c0, w = [0.6, 0.14, 0.04][q];
+      const lg = log + FINE[q], l0 = lg | 0, f = lg - l0, len = r * PER[q] + q * 7.3, c0 = len | 0, s = len - c0, w = SHARE[q];
       for (let u = 0; u < 2; u++) {
-        const n = 2 ** (l0 + u), p = t * n, i0 = Math.floor(p), fp = p - i0, i1 = (i0 + 1) % n, wu = (u ? f : 1 - f) * w;
-        for (let v = 0; v < 2; v++) {
-          const key = (c0 + v) * 7919 + (l0 + u) * 104729 + q * 15485863, m = wu * (v ? s : 1 - s);
-          const h0 = (i0 + key) & (N - 1), h1 = (i1 + key) & (N - 1);
-          lean += m * (a[h0] * (1 - fp) + a[h1] * fp); tone += m * (b[h0] * (1 - fp) + b[h1] * fp);
-        }
+        const n = 1 << (l0 + u), p = t * n, i0 = p | 0, fp = p - i0, i1 = (i0 + 1) & (n - 1), wu = (u ? f : 1 - f) * w;
+        const key = c0 * 7919 + (l0 + u) * 104729 + q * 15485863, m0 = wu * (1 - s), m1 = wu * s, e0 = 1 - fp;
+        const h0 = (i0 + key) & M, h1 = (i1 + key) & M, h2 = (h0 + 7919) & M, h3 = (h1 + 7919) & M;
+        lean += m0 * (a[h0] * e0 + a[h1] * fp) + m1 * (a[h2] * e0 + a[h3] * fp);
+        tone += m0 * (b[h0] * e0 + b[h1] * fp) + m1 * (b[h2] * e0 + b[h3] * fp);
       }
     }
-    const window = Math.abs(x - D.dateX) < wx && Math.abs(y) < wy;
-    const g = lean * 0.17, cg = Math.cos(g), sg = Math.sin(g), tx = -y / r, ty = x / r;
-    const grain = a[(i * 131 + j * 7177) & (N - 1)];
+    const window = x - D.dateX < wx && D.dateX - x < wx && y < wy && -y < wy;
+    const g = lean * 0.17, cg = 1 - g * g / 2, sg = g - g * g * g / 6, tx = -y / r, ty = x / r;
+    const grain = a[(i * 131 + j * 7177) & M];
     data[o] = 127.5 + 127 * (tx * cg - ty * sg);
     data[o + 1] = 127.5 + 127 * (tx * sg + ty * cg);
-    data[o + 2] = window ? 0 : 255 * Math.min(1, r / 0.8);
+    data[o + 2] = window ? 0 : r < 0.8 ? 318.75 * r : 255;
     data[o + 3] = Math.max(0, Math.min(255, 127.5 + (window ? 46 * grain : 150 * tone + 12 * grain)));
   }
   const tex = new THREE.DataTexture(data, size, size);
