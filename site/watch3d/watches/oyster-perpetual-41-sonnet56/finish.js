@@ -11,3 +11,19 @@ export const COLORS = {
 export function tagLume(M) {
   M.lume.userData.lume = { color: COLORS.glow, strength: 1 };
 }
+
+/**
+ * M.polished with its reflection of the studio turned up. envMapIntensity does nothing while the reflection comes
+ * from scene.environment, so the radiance is scaled in the shader: darks stay dark, pale steel turns bright.
+ */
+export function brightSteel(M, name, gain, base = M.polished) {
+  const mat = base.clone();
+  mat.name = name;
+  mat.color.setHex(0xe6e8ea);
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>',
+      `#include <lights_fragment_maps>\n  radiance *= ${gain.toFixed(2)};`);
+  };
+  mat.customProgramCacheKey = () => `brightSteel${gain.toFixed(2)}`;
+  return mat;
+}

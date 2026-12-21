@@ -1,6 +1,7 @@
 // Domed mirror bezel, engraved rehaut, gasket and sapphire crystal of the Oyster Perpetual 41 (124300).
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe } from '../../kit/geo.js';
+import { brightSteel } from './finish.js';
 import { D } from './dims.js';
 import { drawCoronet } from './coronet.js';
 
@@ -70,22 +71,6 @@ function domeSection() {
   arcRows(D.bezelInnerR + LIP_ROUND, D.bezelTop - LIP_ROUND, LIP_ROUND, 90, 180, 6);
   rows.push([D.bezelInnerR, D.gasketZ - 0.25, -1, 0]);
   return rows;
-}
-
-/**
- * M.polished with its reflection of the studio turned up. envMapIntensity does nothing while the reflection comes
- * from scene.environment, so the radiance is scaled in the shader: darks stay dark, pale steel turns bright.
- */
-function brightSteel(M, name, gain) {
-  const mat = M.polished.clone();
-  mat.name = name;
-  mat.color.setHex(0xe6e8ea);
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_maps>',
-      `#include <lights_fragment_maps>\n  radiance *= ${gain.toFixed(2)};`);
-  };
-  mat.customProgramCacheKey = () => `brightSteel${gain.toFixed(2)}`;
-  return mat;
 }
 
 function bezelRing(M) {
@@ -193,10 +178,10 @@ function rehaut(M, renderer) {
     t.anisotropy = aniso;
     return t;
   };
-  const mat = brightSteel(M, 'rehautSteel', 1.15);
-  mat.map = tex('#d0d2d4', '#ffffff', true);        // the cut letters are a little paler than the ground
+  const mat = brightSteel(M, 'rehautSteel', 1.55);
+  mat.map = tex('#eceef0', '#9ea3a9', true);        // polished ground; the cut letters are a frosted, slightly darker steel
   mat.roughness = 1;
-  mat.roughnessMap = tex('rgb(0,62,0)', 'rgb(0,165,0)'); // ground 0.24, frosted letters 0.65
+  mat.roughnessMap = tex('rgb(0,52,0)', 'rgb(0,92,0)'); // ground 0.2, frosted letters 0.36
   mat.bumpMap = tex('#ffffff', '#000000');          // letters cut in
   mat.bumpScale = 1.2;
   return part(geo, mat, 'rehaut');
@@ -228,13 +213,13 @@ function gasket(M) {
 /** A faint milky body so the standing edge of the crystal shows against a pale page. */
 function glassBody() {
   return new THREE.ShaderMaterial({
-    uniforms: { tint: { value: new THREE.Color(0x8d9aa3) } },
+    uniforms: { tint: { value: new THREE.Color(0x989a9b) } },
     vertexShader: `varying vec3 n, v;
       void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); n = normalMatrix * normal; v = -p.xyz;
         gl_Position = projectionMatrix * p; }`,
     fragmentShader: `uniform vec3 tint; varying vec3 n, v;
       void main() { float f = 1.0 - abs(dot(normalize(n), normalize(v)));
-        gl_FragColor = vec4(tint, 0.14 + 0.3 * f * f);
+        gl_FragColor = vec4(tint, 0.08 + 0.22 * f * f);
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
@@ -250,7 +235,7 @@ function crystal(M) {
   M.crystal.specularIntensity = 0.04;
   M.crystalInner.specularIntensity = 0.025;
   const glint = M.crystal.clone();
-  glint.specularIntensity = 0.6;
+  glint.specularIntensity = 0.28;
   g.add(part(lathe([[[R, U], [R, T - c]], [[R - c, T], [0, T]]], { segs: 180 }), M.crystal, 'crystalTop', { order: 20 }));
   g.add(part(lathe([[[R, T - c], [R - c, T]]], { segs: 180 }), glint, 'crystalChamfer', { order: 21 }));
   g.add(part(lathe([[[0, U], [R - 0.02, U]]], { segs: 120 }), M.crystalInner, 'crystalUnder', { order: 19 }));

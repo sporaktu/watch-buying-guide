@@ -30,10 +30,10 @@ export const D = {
 
   // bezel: smooth, domed, polished
   seatR: 19.0,          // the case's step the bezel sits on, seen as a dark shadow gap [M side view]
-  bezelZ0: 6.4,         // underside of the bezel ring [M]
+  bezelZ0: 5.75,        // underside of the bezel ring [M side view: the dome stands about 2 mm tall over a thin dark gap]
   bezelR: 20.22,        // outer radius: 40.44 diameter [M]
   bezelCrestR: 17.85,   // highest point of the dome
-  bezelTop: 7.7,        // height of the crest
+  bezelTop: 7.8,        // height of the crest [M side view]
   bezelInnerR: 17.45,   // inner edge of the dome [M]
 
   // crystal and gasket

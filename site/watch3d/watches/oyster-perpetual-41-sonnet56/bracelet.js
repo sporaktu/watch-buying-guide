@@ -15,6 +15,10 @@ import { OYSTER, linkSizes, piece, sideHair, sideBright } from '../../kit/link.j
 import { checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
 import { BAND, bandWidth, rowsAt, solveBand } from './band.js';
 import { D, lugTop, lugUnder, underLugTop } from './dims.js';
+import { brightSteel } from './finish.js';
+
+// NOT IN DIMS: the links' polished sides face the dim side walls of the studio, as the case flanks do.
+const FLANK_GAIN = 1.9;
 
 export const BRACELET = BAND;
 
@@ -427,7 +431,7 @@ export function buildBracelet({ M, report }) {
   const group = new THREE.Group();
   group.name = 'bracelet';
   let triangles = 0;
-  for (const [key, mat, name, cast] of [['brushed', M.brushedAO, 'bracelet tops and undersides', true], ['polished', M.polishedAO, 'bracelet flanks and screws', true], ['dark', darkMat, 'bracelet joint shadow', false]]) {
+  for (const [key, mat, name, cast] of [['brushed', M.brushedAO, 'bracelet tops and undersides', true], ['polished', brightSteel(M, 'braceletFlankSteel', FLANK_GAIN, M.polishedAO), 'bracelet flanks and screws', true], ['dark', darkMat, 'bracelet joint shadow', false]]) {
     const geo = merge(lists[key]);
     if (!geo) { warn.push(`the ${key} pieces did not merge`); continue; }
     const mesh = new THREE.Mesh(geo, mat);

@@ -10,6 +10,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge, faceted, BRUSH_TILE, TAU } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
+import { brightSteel } from './finish.js';
 import { coronet } from './coronet.js';
 
 // NOT IN DIMS: measured on the side and front reference pictures, or estimated by eye from them.
@@ -19,6 +20,8 @@ const END_ROUND = 2.4;      // roundness of that roll (2 = quarter ellipse)
 const END_KEEP = 0.4;       // share of the thickness left as the flat cut at the very tip
 const WALL_Y = 19.6;        // flat case wall between the lugs; the end link should run at least 0.2 into it
 const BEVEL_IN = 0.36;      // polished bevel: inset on the brushed top,
+// NOT IN DIMS: the flanks face the dim side walls of the studio, so their reflection is turned up.
+const FLANK_GAIN = 2.1;
 const BEVEL_OUT = 0.1;      //   inset on the flank,
 const BEVEL_DROP = 0.27;    //   drop
 const WIDE_AT = 0.56;       // height of the flank's widest line, as a share of bevel foot to underside
@@ -261,7 +264,7 @@ function crown(M) {
   group.add(part(lathe([
     [[CROWN_FACE_R + 0.2, L - 0.19], [CROWN_FACE_R + 0.17, L - 0.06], [CROWN_FACE_R + 0.09, L - 0.02], [CROWN_FACE_R, L - 0.05], [CROWN_FACE_R - 0.05, face]],
   ], { segs: 96 }), M.polished, 'crown rim'));
-  group.add(part(lathe([[[CROWN_FACE_R - 0.05, face], [1.6, face + 0.03], [0, face + 0.05]]], { segs: 96 }), M.polished, 'crown face'));
+  group.add(part(lathe([[[CROWN_FACE_R - 0.05, face], [1.6, face + 0.03], [0, face + 0.05]]], { segs: 96 }), brightSteel(M, 'crownFaceSteel', FLANK_GAIN), 'crown face'));
 
   // the coronet over its short bar, in relief
   const { outline, hole } = coronet(EMBLEM_W);
@@ -274,6 +277,8 @@ function crown(M) {
   const b = 0.05;
   const relief = (sh) => {
     const g = new THREE.ExtrudeGeometry(sh, { depth: RELIEF - b + 0.02, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 1, curveSegments: 8 });
+    // a quarter turn, so the coronet stands toward the crystal (+Z of the watch) with its bar toward the back
+    g.rotateZ(Math.PI / 2);
     g.translate(0, 0, face - 0.02);
     return g;
   };
@@ -291,8 +296,8 @@ export async function buildCase({ M, report }) {
   const rails = [rail(1, half), rail(-1, half)];
   const all = (key) => merge(rails.flatMap((r) => r[key]));
   group.add(
-    part(all('flank'), M.polished, 'case flanks'),
-    part(all('bevel'), M.polished, 'case top bevels'),
+    part(all('flank'), brightSteel(M, 'flankSteel', FLANK_GAIN), 'case flanks'),
+    part(all('bevel'), brightSteel(M, 'bevelSteel', FLANK_GAIN), 'case top bevels'),
     part(all('tops'), M.brushed, 'case and lug tops'),
     part(all('unders'), M.brushed, 'case underside'),
     part(all('faces'), M.satin, 'lug inner faces'),
