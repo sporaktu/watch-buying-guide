@@ -51,7 +51,7 @@ export const CLASP = {
   pinR: 0.45,
   headR: 0.82,
   blade1: { y0: -10.9, y1: 12.2, o0: -0.3, o1: 0.5, w: 13.0 },
-  blade2: { y0: -10.9, y1: 8.95, o0: -1.6, o1: -0.78, w: 10.4 },
+  blade2: { y0: -10.9, y1: 8.95, o0: -1.6, o1: -0.42, w: 10.4 },
 };
 const C = CLASP, PIN = BAND.head, R = BAND.thicknessUp, Q = Math.PI / 2;
 
@@ -212,14 +212,31 @@ function screwEnd(slotted) {
   return { steel: g, dark: [bevelPlate(arc(0, 0, C.headR + 0.06, 0, Math.PI * 2, 36, true), -0.2, 0.02)] };
 }
 
-export async function buildClasp({ M, report }) {
+/**
+ * A blade's flat flanks with their normals leaned as if the edges were rolled a little, up and down and along the length.
+ * Truly flat, each flank mirrors one spot of the room and is one flat tone from end to end.
+ */
+function eased(caps, along = 0.09, across = 0.3) {
+  for (const g of caps) {
+    const p = g.attributes.position, n = g.attributes.normal;
+    let y0 = Infinity, y1 = -Infinity, o0 = Infinity, o1 = -Infinity;
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i), o = p.getZ(i) - arch(y); y0 = Math.min(y0, y); y1 = Math.max(y1, y); o0 = Math.min(o0, o); o1 = Math.max(o1, o); }
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i), a = along * (2 * (y - y0) / (y1 - y0) - 1), b = across * (2 * (p.getZ(i) - arch(y) - o0) / (o1 - o0) - 1), l = Math.hypot(1, a, b);
+      n.setXYZ(i, Math.sign(n.getX(i)) / l, a / l, b / l);
+    }
+  }
+  return caps;
+}
+
+export async function buildClasp({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'clasp';
   const { L } = solveBand(), N = BAND.segments, pin = L.pins[N], turn = Math.abs(L.turns[N - 1]);
   const rows = rowsAt(BAND.widthClasp), centre = rows[1];
   const SZ = linkSizes(OYSTER, { length: BAND.pitch, thickness: 2 * R, width: rows[0].x1 - rows[0].x0 });
 
-  const brushed = [], polished = [], satin = [], dark = [], shade = [], held = [];
+  const brushed = [], polished = [], links = [], satin = [], dark = [], shade = [], held = [];
 
   const cover = buildCover();
   brushed.push(cover.face); polished.push(cover.edge); shade.push(...cover.inside);
@@ -253,10 +270,10 @@ export async function buildClasp({ M, report }) {
           qn.setXYZ(k, sx / l, ny / l, nz / l);
         }
       });
-      brushed.push(g.skin); polished.push(g.polished);
+      brushed.push(g.skin); links.push(g.polished);
       // slotted heads on the 9 o'clock side of both halves, as on the bracelet (+x here, -X in the watch); plain ends on the other
       const x = (out < 0 ? r.x0 : r.x1) + out * g.faceAt(out, sg * PIN, 0), s = screwEnd(out > 0);
-      for (const [k, list] of [['steel', polished], ['dark', dark]]) held.push(...s[k].map((q) => { q.rotateY(out * Q).translate(x, sg * PIN, 0); list.push(q); return q; }));
+      for (const [k, list] of [['steel', links], ['dark', dark]]) held.push(...s[k].map((q) => { q.rotateY(out * Q).translate(x, sg * PIN, 0); list.push(q); return q; }));
     }
     // the bar that ties the two knuckles together stops short of the round of the link's centre bar, and a thin shelf
     // under it closes the gap between them to the light
@@ -273,7 +290,9 @@ export async function buildClasp({ M, report }) {
 
   // --- the wrist side (all estimate) ---
   const A = C.blade1, B = C.blade2;
-  for (const b of [A, B]) { const p = across(rect(b.y0, b.y1, b.o0, b.o1, 0.2), b.w, 0, 0.14); satin.push(p.skin); polished.push(p.caps); }
+  for (const b of [A, B]) { const p = across(rect(b.y0, b.y1, b.o0, b.o1, 0.2), b.w, 0, 0.14); satin.push(p.skin); polished.push(eased(p.caps)); }
+  // the hollow between the blades and under the lid is dark: a black core, wholly hidden, stops the page showing through it
+  { const p = across(rect(-10.3, 8.6, -0.7, C.ceiling - 0.04, 0.1), 8.6, 0, 0.05); dark.push(p.skin, ...p.caps); }
   const oLink = -1.15, yLink = [9.2, 13.0];
   polished.push(
     hinge(A.y1 + 0.1, 0.25, 0.62, 13.6),                    // cover to middle blade, at the 12 o'clock end
@@ -282,12 +301,12 @@ export async function buildClasp({ M, report }) {
     hinge(yLink[1], oLink, 0.45, 11.6, [0.16, 0.68, 0.16]), // Easylink to the 12 o'clock knuckles
   );
   // the Easylink: two arms on the outer knuckles of its hinges, joined by a thin bridge
-  for (const s of [-1, 1]) { const p = across(rect(yLink[0], yLink[1], oLink - 0.36, oLink + 0.36, 0.2), 1.5, s * 4.88); satin.push(p.skin); polished.push(p.caps); }
+  for (const s of [-1, 1]) { const p = across(rect(yLink[0], yLink[1], oLink - 0.36, oLink + 0.36, 0.2), 1.5, s * 4.88); satin.push(p.skin); polished.push(eased(p.caps)); }
   { const p = across(rect(yLink[0] + 1.0, yLink[1] - 0.95, oLink - 0.18, oLink + 0.18, 0.12), 8.6); satin.push(p.skin, ...p.caps); }
   // the catch: two ears under the cover hold a pin, and a hook at the end of the inner blade reaches up behind it
   for (const s of [-1, 1]) { const p = across(roundPoly([[-13.1, C.ceiling + 0.2, 0.1], [-12.9, -0.45, 0.4], [-12.0, -0.45, 0.4], [-11.8, C.ceiling + 0.2, 0.1]], 0.1, 5), 0.8, s * 6.75, 0.06); satin.push(p.skin, ...p.caps); }
   polished.push(barrel(-12.4, -0.02, 0.3, 14.1));
-  { const p = across(roundPoly([[-10.9, -1.5, 0.05], [-13.05, -1.5, 0.3], [-13.12, 0.42, 0.12], [-12.45, 0.42, 0.12], [-12.8, 0.05, 0.1], [-12.8, -0.95, 0.2], [-10.9, -0.95, 0.05]], 0.1, 5), 5.4, 0, 0.08); satin.push(p.skin); polished.push(p.caps); }
+  { const p = across(roundPoly([[-10.9, -1.5, 0.05], [-13.05, -1.5, 0.3], [-13.12, 0.42, 0.12], [-12.45, 0.42, 0.12], [-12.8, 0.05, 0.1], [-12.8, -0.95, 0.2], [-10.9, -0.95, 0.05]], 0.1, 5), 5.4, 0, 0.08); satin.push(p.skin); polished.push(eased(p.caps)); }
 
   // --- into the watch, with the checks: nothing of the clasp but its screws may be where the last link goes, the cover
   // may stand no more than 0.9 over the links' line and nothing more than 1.05 under it (the coronet apart).
@@ -297,8 +316,8 @@ export async function buildClasp({ M, report }) {
   const skip = new Set(held);
   const coronet = buildCoronet();
   const parts = [
-    ['clasp brushed', M.brushedAO, brushed], ['clasp polished', M.polishedAO, polished], ['clasp coronet', M.polishedAO, coronet],
-    ['clasp blades', M.satin, satin], ['clasp inside', M.brushedAO, shade], ['clasp dark', M.gasket, dark],
+    ['clasp brushed', M.brushedAO, brushed], ['clasp polished', F.claspEdge, polished], ['clasp knuckles', M.polishedAO, links], ['clasp coronet', M.polishedAO, coronet],
+    ['clasp blades', F.claspBlade, satin], ['clasp inside', M.brushedAO, shade], ['clasp dark', M.gasket, dark],
   ];
   for (const [name, mat, list] of parts) {
     for (const g of list.flat(Infinity)) {

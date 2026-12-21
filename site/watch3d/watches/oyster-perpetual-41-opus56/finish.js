@@ -28,6 +28,19 @@ function sideLight(x, y, z) {
 }
 
 /**
+ * What the clasp's blades and the cover's edge mirror. Not the white tent above: square on, that is the colour of the page
+ * itself, and thin blades seen from the side turned into pale outlines, like frosted glass. This room is steel grey square
+ * on, light toward the outside of the loop (-z) with one lamp strip, dark toward the wrist, and falls off along the clasp.
+ */
+function claspLight(x, y, z) {
+  let v = 0.13 + 0.5 * soft(-0.1, 0.45, -z) * (1 - 0.6 * soft(0.55, 0.8, -z)) + 0.3 * soft(0.45, 0.95, z);
+  v += 0.42 * soft(0.62, 0.92, Math.abs(y));   // the blades' faces, seen from above or below the watch
+  v += 0.6 * soft(0.16, 0.26, -z) * (1 - soft(0.36, 0.5, -z));
+  v *= 1 - 0.3 * soft(-0.3, 0.3, y);
+  return v * (1 - 0.7 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y))));
+}
+
+/**
  * Gives a lume material the fine frosted grain the real one shows close up. It is worked out from the shape's own
  * coordinates, so it needs no picture and moves with a hand, and it fades out before it is finer than a screen dot.
  */
@@ -84,5 +97,9 @@ export function makeFinish(M, renderer) {
   // The polished sides of the case (side) and of the links and the clasp (sideAO, the kit's twin with shaded corners).
   const tent = makeRoom(renderer, sideLight), side = M.polished.clone(), sideAO = M.polishedAO.clone();
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xf1f2f3); m.roughness = 0.035; }
-  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, dispose: () => tent.dispose() };
+  // The clasp's own steel: polished for its edges and flanks, satin for the faces of the blades.
+  const shop = makeRoom(renderer, claspLight), claspEdge = M.polishedAO.clone(), claspBlade = M.satin.clone();
+  Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
+  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.1 });
+  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, dispose: () => { tent.dispose(); shop.dispose(); } };
 }
