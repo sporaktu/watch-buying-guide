@@ -146,14 +146,14 @@ export function buildLens({ M, watch, see }) {
     }
     return pts;
   };
-  const N = 128, wall = outline(0, N), lip = outline(0.1, N), z0 = D.glassTop, RD = (D.lensHalfX ** 2) / (2 * (D.lensRise - 0.24));
+  const N = 128, wall = outline(0, N), lip = outline(0.08, N), z0 = D.glassTop, RD = (D.lensHalfX ** 2) / (2 * (D.lensRise - 0.24));
   const dome = (x, y) => z0 + D.lensRise - (x * x + y * y) / (2 * RD);
   const skin = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; group.add(m); return m; };
   const top = M.crystal.clone();
   top.specularIntensity = 0.32;
   // Its ground edge shows as a pale line all round [R]: a bevel that sends back more of the room than a clear face does.
   const edge = M.crystal.clone();
-  edge.color.set(0x4a4e52); edge.specularIntensity = 0.6; edge.roughness = 0.4; edge.specularColor.setRGB(1, 1, 1);
+  edge.color.set(0x3c4c66); edge.specularIntensity = 0.6; edge.roughness = 0.4; edge.specularColor.setRGB(1, 1, 1);
   const none = (i, j, o) => { o[0] = i / N; o[1] = j; };
   const put = (o, x, y, z) => { o[0] = D.lensX + x; o[1] = y; o[2] = z; };
   const between = (i, v) => [lip[i][0] + (wall[i][0] - lip[i][0]) * v, lip[i][1] + (wall[i][1] - lip[i][1]) * v];
