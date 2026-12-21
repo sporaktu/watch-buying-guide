@@ -140,6 +140,16 @@ function buildCover() {
       o[0] = o[1] = o[2] = 1 - 0.85 * end * (1 - q.lift) * (lv.a == null ? 1 - smooth((lv.s - 0.55) / 0.45) : 0);
     },
   });
+  // exact normals: differences between unevenly spaced points made the reflections jagged round the corners. The wall's
+  // slight bulge leans them out and in, fading to upright where the roll begins
+  const en = edge.attributes.normal, cols1 = levels.length;
+  for (let k = 0; k < en.count; k++) {
+    const q = loop[Math.floor(k / cols1) % loop.length], lv = levels[k % cols1];
+    let h = 1, z = 0;
+    if (lv.a != null) { h = Math.sin(lv.a); z = Math.cos(lv.a); } else z = 4 * (2 * lv.s - 1) * C.bulge * Math.abs(q.n[0]) / (topAt(q.p[0]) - C.roll - lowAt(q)) * smooth((1 - lv.s) / 0.5);
+    const l = Math.hypot(h, z);
+    en.setXYZ(k, q.n[0] * h / l, q.n[1] * h / l, z / l);
+  }
   const din = C.roll - C.wall;
   const rim = gridGeo(loop.length, 2, (i, j, o) => {
     const q = loop[i];
@@ -232,6 +242,16 @@ export async function buildClasp({ M, report }) {
       const g = piece(prof, prof.map(() => 1), () => r.x0, () => r.x1, {
         a: out < 0 ? bright : hair, b: out > 0 ? bright : hair, nTop: 4,
         crown: out < 0 ? [SZ.crownOuter, 0.02] : [0.02, SZ.crownOuter], uRef: [sg * PIN, R, sg * PIN],
+      });
+      // the side faces take the normals of one shallow dome; averaged round the long profile they showed a fan of light
+      g.polished.forEach((q, side) => {
+        const kinds = g.G.kinds, w = kinds.length, sx = side ? 1 : -1, qp = q.attributes.position, qn = q.attributes.normal, nc = qp.count / g.G.rows;
+        for (let k = 0; k < qp.count; k++) {
+          const j = side ? w - nc + k % nc : k % nc;
+          if (!kinds[j].cap) continue;
+          const lean = 2 * SZ.dome / (R * R), ny = lean * (qp.getY(k) - sg * (PIN - inU / 2)), nz = lean * qp.getZ(k), l = Math.hypot(1, ny, nz);
+          qn.setXYZ(k, sx / l, ny / l, nz / l);
+        }
       });
       brushed.push(g.skin); polished.push(g.polished);
       // slotted heads on the 9 o'clock side of both halves, as on the bracelet (+x here, -X in the watch); plain ends on the other
