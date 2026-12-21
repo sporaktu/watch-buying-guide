@@ -1,7 +1,7 @@
 // Brand map: every brand plotted by cost, desirability and value. Reads the brand data that brands.js prepares.
 import { BRAND_INDEX as IX } from './brands.js';
 import { PICKS } from './picks.js';
-import { shareBase, copyLink } from './util.js';
+import { shareBase, SHARE_ICON, shareMeta, shareLink } from './util.js';
 
 // Drawn with the brand list, when that section first comes near the screen (main.js).
 export function init() {
@@ -441,13 +441,16 @@ export function init() {
     a(fact('Standout watch'), r[7], r[4], true);
     if (x.steel) fact('Steel').textContent = x.steel.line;
     if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'Our picks' : 'Our pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, '#picks', p.model); H('span', '', li, ', ' + p.price); }); }
-    const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), copyB = H('button', 'copy-link', acts, 'Copy link'), clr = H('button', '', acts, 'Clear');
+    const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), sm = shareMeta(r[0]), copyB = H('button', 'copy-link share-btn', acts, ''), clr = H('button', '', acts, 'Clear');
     go.type = copyB.type = clr.type = 'button';
+    copyB.innerHTML = `${SHARE_ICON}<span class="share-lbl">${sm.label}</span>`;
+    copyB.setAttribute('aria-label', sm.name);
+    copyB.title = sm.name;
     box.insertAdjacentHTML('beforeend', IX.scores(x));            // the same three combined scores as the list
     if (x.why) { const y = H('p', 'md-why', box); H('b', '', y, x.worth ? 'Why it’s worth a look' : x.rec ? 'Why it’s here' : 'Our take'); y.append(x.why); }   // the same reason as on its row in the list
     if (IX.modelsHtml) box.insertAdjacentHTML('beforeend', IX.modelsHtml(x));   // the same main models as on its row
     go.addEventListener('click', () => IX.reveal(x));
-    copyB.addEventListener('click', () => copyLink(copyB, shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/'));
+    copyB.addEventListener('click', () => shareLink(copyB, { title: r[0], text: `${r[2]} (${r[1]} · ${r[3]}).`, url: shareBase() + 'brand/' + encodeURIComponent(IX.slugOf(r[0])) + '/' }));
     clr.addEventListener('click', () => { select(null); plot.focus(); });
   }
 
@@ -545,7 +548,19 @@ export function init() {
   }
   toggle.addEventListener('click', () => { setHidden(!hidden); try { localStorage.setItem('wbm-map', hidden ? 'hide' : 'show'); } catch (e) {} });
   const mapCopy = $('mapCopy');
-  if (mapCopy) mapCopy.addEventListener('click', () => copyLink(mapCopy, shareBase() + 'map/'));
+  if (mapCopy) {
+    const mm = shareMeta('the brand map');
+    const lbl = mapCopy.querySelector('.share-lbl');
+    if (lbl) lbl.textContent = mm.label;
+    mapCopy.dataset.label = mm.label;
+    mapCopy.setAttribute('aria-label', mm.name);
+    mapCopy.title = mm.name;
+    mapCopy.addEventListener('click', () => shareLink(mapCopy, {
+      title: 'Brand Map — Cost vs Desirability',
+      text: `${IX.all.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`,
+      url: shareBase() + 'map/',
+    }));
+  }
   document.addEventListener('wbm-map-open', () => { if (hidden) setHidden(false); });
   document.addEventListener('wbm-brand-select', e => {
     const x = e.detail;

@@ -929,6 +929,56 @@ export async function mount(container, options = {}) {
         syncWatch = (id) => { if (wl.some(w => w.id === id)) pick.value = id; };
         watchRow = row;
       }
+      let shareBtn = null, shareWrap = null;
+      if (options.share && typeof options.share.act === 'function') {
+        const NS = 'http://www.w3.org/2000/svg';
+        shareWrap = document.createElement('span');
+        shareWrap.style.cssText = 'position:relative;display:inline-flex;flex:0 0 auto;margin-left:8px';
+        shareBtn = button('', 'Share this watch', () => options.share.act(shareBtn, shareWrap));
+        shareBtn.className = 'watch3d-share';
+        shareBtn.style.margin = '0';
+        shareBtn.style.display = 'grid';
+        shareBtn.style.placeItems = 'center';
+        const sIcon = document.createElementNS(NS, 'svg');
+        sIcon.setAttribute('viewBox', '0 0 24 24'); sIcon.setAttribute('width', '17'); sIcon.setAttribute('height', '17');
+        sIcon.setAttribute('fill', 'none'); sIcon.setAttribute('stroke', 'currentColor'); sIcon.setAttribute('stroke-width', '1.8');
+        sIcon.setAttribute('stroke-linecap', 'square'); sIcon.setAttribute('aria-hidden', 'true');
+        sIcon.style.display = 'block';
+        const sPath = document.createElementNS(NS, 'path');
+        sPath.setAttribute('d', 'M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v7h14v-7');
+        sIcon.append(sPath);
+        shareBtn.append(sIcon);
+        shareWrap.append(shareBtn);
+        if (watchRow) watchRow.append(shareWrap);
+        else { shareWrap.style.display = 'none'; ui.append(shareWrap); }
+      }
+      const placeShare = () => {
+        if (!shareBtn || !shareWrap) return;
+        const native = typeof options.share.canShare === 'function' && options.share.canShare();
+        const sLabel = native ? 'Share this watch' : 'Copy link to this watch';
+        shareBtn.title = sLabel;
+        shareBtn.setAttribute('aria-label', sLabel);
+        const corner = full.on && width > height && width >= 600;
+        if (corner && !canvas.hidden && ready) {
+          if (shareWrap.parentElement !== container) container.append(shareWrap);
+          Object.assign(shareWrap.style, {
+            position: 'absolute', left: 'auto', top: 'auto',
+            right: 'max(12px, env(safe-area-inset-right))',
+            bottom: 'max(12px, env(safe-area-inset-bottom))',
+            marginLeft: '0', zIndex: '2', display: 'inline-flex',
+          });
+          shareBtn.style.width = '44px'; shareBtn.style.height = '44px'; shareBtn.style.flexShrink = '0';
+        } else {
+          const homeParent = watchRow || ui;
+          if (shareWrap.parentElement !== homeParent) homeParent.append(shareWrap);
+          Object.assign(shareWrap.style, {
+            position: 'relative', left: '', top: '', right: '', bottom: '',
+            marginLeft: watchRow ? '8px' : '0', zIndex: '',
+            display: !watchRow && !full.on ? 'none' : 'inline-flex',
+          });
+        }
+      };
+      undo.push(() => { if (shareWrap) shareWrap.remove(); });
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -944,11 +994,12 @@ export async function mount(container, options = {}) {
         fb.title = full.on ? 'Leave full screen (F or Esc)' : 'Full screen (F)';
         // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
         const size = full.on ? '44px' : '34px';
-        for (const b of ui.querySelectorAll('button')) { b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
+        for (const b of ui.querySelectorAll('button')) { if (b.closest('.share-pop')) continue; b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
         ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
         for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
         list.style.display = full.on ? 'block' : 'none';
         syncStraps();
+        if (shareBtn) placeShare();
         ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
         ui.style.bottom = full.on ? 'max(12px, env(safe-area-inset-bottom))' : '8px';
         ui.style.flexWrap = full.on ? 'wrap' : 'nowrap';
@@ -1098,7 +1149,7 @@ export async function mount(container, options = {}) {
     // is stopped and not displayed is left alone; start() fits it before its first frame.
     const ro = new ResizeObserver(() => {
       if (disposed || (!raf && !canvas.getClientRects().length)) return;
-      if (resize()) redraw();
+      if (resize()) { if (full.on) syncFull(); redraw(); }
     });
     ro.observe(container);
     undo.push(() => ro.disconnect());
