@@ -66,12 +66,12 @@ export function drawCoronet(x, cx, cy, h) {
  * prong. The middle of its height is at the origin. `round` is how wide its shoulder is, at the size of the dial's.
  * Position, normal and uv (mm). About 9,000 triangles at n 10.
  */
-export function coronetSolid({ h = CORONET.h, z0 = 0, z1 = 0.5, shoulder = 0.052, n = 10, steps = 4 } = {}) {
+export function coronetSolid({ h = CORONET.h, z0 = 0, z1 = 0.5, shoulder = 0.052, grow = 0, n = 10, steps = 4 } = {}) {
   const k = h / CORONET.h, c = coronet(h, 0, 0, n), b = shoulder * k, bt = Math.min((z1 - z0) * 0.6, 2.2 * b);
   const shape = new THREE.Shape(c.outline.map(([x, y]) => new THREE.Vector2(x, y)));
   shape.holes.push(new THREE.Path(c.hole.map(([x, y]) => new THREE.Vector2(x, y))));
   const g = new THREE.ExtrudeGeometry(shape, {
-    depth: Math.max(0.001, z1 - z0 - bt), bevelEnabled: true, bevelThickness: bt, bevelSize: b, bevelOffset: -b, bevelSegments: steps, curveSegments: 1,
+    depth: Math.max(0.001, z1 - z0 - bt), bevelEnabled: true, bevelThickness: bt, bevelSize: b, bevelOffset: grow * k - b, bevelSegments: steps, curveSegments: 1,
   });
   g.translate(0, 0, z0);
   const pos = [], src = g.getAttribute('position');
