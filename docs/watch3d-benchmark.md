@@ -181,6 +181,15 @@ has a number:
 Check the effort and date against how each was started. Then run `node tools/data.mjs && node tools/embeds.mjs --pages`
 and commit what they write. Everything not in the record shows as not recorded until it is filled in.
 
+Merging either branch after this one gives conflicts in four files, because they changed neighbouring lines:
+
+- `site/watches.js`: keep the rows from `main` and add the branch's one new row, with `benchmark: 'op41'`.
+- `README.md`: keep the text from `main` and raise the two counts (watches built in full 3D, dial designs) by one.
+- `site/data/releases.json`: keep both entries, the higher id first.
+- `site/data/index.json`: take either side; `node tools/data.mjs` writes it again.
+
+This was tried on a copy with pull request 75 as it stood on 21 December 2026, and both checks passed.
+
 ## Change the featured build
 
 The main watch list and the random pick show one build of each benchmark. In `site/watches.js`, change one id:
