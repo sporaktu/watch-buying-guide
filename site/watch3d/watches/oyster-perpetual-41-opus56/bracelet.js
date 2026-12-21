@@ -281,7 +281,7 @@ export function buildBracelet({ M, report }) {
 
   const group = new THREE.Group();
   group.name = 'bracelet';
-  const dark = new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
+  const dark = new THREE.MeshStandardMaterial({ color: 0x5a5753, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
   const put = (parent, g, name) => parent.add(mesh(g.brushed, M?.brushedAO, `${name} brushed`), ...(g.polished ? [mesh(g.polished, M?.polishedAO, `${name} polished`)] : []), mesh(g.dark, dark, `${name} joint shadow`));
 
   const end = endLinkGeometry(E), plain = profs.map((q, k) => (k < FIRST_SCREW ? linkGeometry(k, q, 0) : null));

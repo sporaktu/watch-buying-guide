@@ -27,6 +27,28 @@ function sideLight(x, y, z) {
   return v * (1 - 0.6 * soft(0.5, 0.85, -z));
 }
 
+/**
+ * Gives a lume material the fine frosted grain the real one shows close up. It is worked out from the shape's own
+ * coordinates, so it needs no picture and moves with a hand, and it fades out before it is finer than a screen dot.
+ */
+export function grain(material, depth = 0.11) {
+  material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGrain;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = position.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vGrain;
+      float speck(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
+      float specks(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(speck(i), speck(i + vec2(1, 0)), f.x), mix(speck(i + vec2(0, 1)), speck(i + vec2(1, 1)), f.x), f.y);
+      }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = (vGrain + 40.0) * 17.0; float seen = 1.0 - smoothstep(0.35, 0.9, max(length(dFdx(q)), length(dFdy(q))));
+        diffuseColor.rgb *= 1.0 - ${depth.toFixed(3)} * seen * (0.65 * specks(q) + 0.35 * specks(q * 2.1)); }`);
+  };
+  return material;
+}
+
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
 export function makeRoom(renderer, light) {
   const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);

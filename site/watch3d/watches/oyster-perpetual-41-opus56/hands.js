@@ -12,6 +12,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, bevelPlate } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { grain } from './finish.js';
 
 const BEAT = 8;            // 28,800 an hour
 const LEAN = 25 * DEG;
@@ -150,7 +151,7 @@ export async function buildHands({ F, renderer, report }) {
   const rooms = [tent(renderer, -0.01), tent(renderer, -0.72)];
   const [metal, capMetal] = rooms.map((room) => { const m = F.gold.clone(); m.envMap = room.texture; return m; });
 
-  const lume = F.lume.clone();
+  const lume = grain(F.lume.clone());
   lume.color.set(0xeef2f7);   // the same cool daytime white as the markers' pads in dial.js; the night glow is F.lume's
 
   const mesh = (geo, mat, name, cast = true) => {
@@ -179,8 +180,11 @@ export async function buildHands({ F, renderer, report }) {
   cap.add(mesh(lathe([
     ...creased([[r, D.secondsZ - 0.09], [r, face - DOME - bevel * 0.7], dome[0]]), dome,
   ], { segs: 96 }), capMetal, 'cap'));
-  // the pin and the groove round it mirror the hands' darker room, or they would not show on the white cap
-  cap.add(mesh(turned([[lip, face], [holeR, face - 0.028], [holeR, face - 0.09], [pinR, face - 0.09], [pinR, D.capZ - 0.033], [pinR - 0.07, D.capZ], [0, D.capZ]]), metal, 'pin'));
+  // a small light pin in a thin grey ring: the ring has a steady grey of its own, or the cap's room breaks it into arcs
+  const ring = capMetal.clone();
+  ring.color.set(0x6f7275); ring.roughness = 0.5;
+  cap.add(mesh(turned([[lip, face], [holeR, face - 0.018], [pinR, face - 0.018]]), ring, 'pin ring', false));
+  cap.add(mesh(turned([[pinR, face - 0.02], [pinR, D.capZ - 0.02], [pinR - 0.03, D.capZ], [0, D.capZ]]), capMetal, 'pin'));
   cap.add(mesh(turned([
     [1.32, D.dialZ - 0.2], [1.32, D.dialZ + 0.1], [1.28, D.dialZ + 0.14], [1.08, D.dialZ + 0.14], [1.08, D.dialZ + 0.3],
     [1.04, D.dialZ + 0.34], [0.62, D.dialZ + 0.34], [0.62, D.secondsZ - 0.08], [0, D.secondsZ - 0.08],

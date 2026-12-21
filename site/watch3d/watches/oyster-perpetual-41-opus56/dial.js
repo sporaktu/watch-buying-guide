@@ -12,37 +12,62 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, arc } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
 import { D } from './dims.js';
-import { GREEN, WHITE } from './finish.js';
+import { grain, GREEN, WHITE } from './finish.js';
 import { coronetOutline, drawCoronet } from './coronet.js';
 
 const HALF = D.dialR + 0.22;   // half the painted canvas, mm: the plate runs on under the rehaut
 const HOLE = 0.85;             // hidden by the hands' lowest disc
 
 // ---------------------------------------------------------------------------------------------------------------- print
-// ROLEX in a box one cap tall: [width, polygons]. A polygon list is filled as one shape; holes by the even-odd rule.
-const SLAB = 0.15;
-const ellipse = (cx, cy, a, b, n = 48) => Array.from({ length: n }, (_, i) => [cx + a * Math.cos(TAU * i / n), cy + b * Math.sin(TAU * i / n)]);
+// ROLEX, drawn in units of its cap height: [width, draw]. Heavy stems and thin slabs with round ends, as measured on the
+// maker's front picture: stems 0.25 of the cap, slabs 0.13.
+const STEM = 0.245, SLAB = 0.13, FOOT = SLAB / 2, HEAD = 1 - SLAB / 2;
+/** Lines joined end to end, `w` thick, with round ends and corners. */
+function rule(x, w, ...pts) {
+  x.lineWidth = w; x.beginPath();
+  pts.forEach((p, i) => (i ? x.lineTo(...p) : x.moveTo(...p)));
+  x.stroke();
+}
+/** A slab from its outer left to its outer right end. */
+const slab = (x, a, b, y) => rule(x, SLAB, [a + SLAB / 2, y], [b - SLAB / 2, y]);
+const stem = (x, mid) => { x.fillRect(mid - STEM / 2, FOOT, STEM, 1 - SLAB); };
+/** The pointed serif at the end of an arm: from the arm at height y, `up` tall, its outer edge at `right`. */
+function beak(x, right, y, up) {
+  x.lineWidth = 0.07; x.beginPath();
+  x.moveTo(right - 0.3, y); x.quadraticCurveTo(right - 0.15, y + up * 0.25, right - 0.115, y + up * 0.86);
+  x.lineTo(right - 0.035, y + up * 0.86); x.lineTo(right - 0.035, y); x.closePath();
+  x.fill(); x.stroke();
+}
 const SERIF = {
-  R: [1.24, [[[0, 0], [0.56, 0], [0.56, SLAB], [0.39, SLAB], [0.39, 0.42], [0.62, 0.42], [0.83, SLAB], [0.79, SLAB], [0.79, 0], [1.24, 0], [1.24, SLAB],
-    [1.12, SLAB], [0.89, 0.45], ...arc(0.86, 0.725, 0.275, -75 * DEG, 90 * DEG, 14).map(([x, y]) => [0.86 + (x - 0.86) * 1.22, y]), [0, 1], [0, 1 - SLAB], [0.16, 1 - SLAB], [0.16, SLAB], [0, SLAB]],
-  [[0.39, 0.56], [0.39, 1 - SLAB], ...arc(0.8, 0.705, 0.145, 90 * DEG, -90 * DEG, 12).map(([x, y]) => [0.8 + (x - 0.8) * 1.15, y])]]],
-  O: [1.16, [ellipse(0.58, 0.5, 0.58, 0.52), ellipse(0.58, 0.5, 0.355, 0.39)]],
-  L: [1.02, [[[0, 0], [1.02, 0], [1.02, 0.34], [0.87, 0.34], [0.82, SLAB], [0.37, SLAB], [0.37, 1 - SLAB], [0.5, 1 - SLAB], [0.5, 1], [0, 1], [0, 1 - SLAB], [0.15, 1 - SLAB], [0.15, SLAB], [0, SLAB]]]],
-  E: [1.12, [[[0, 0], [1.12, 0], [1.12, 0.34], [0.97, 0.34], [0.92, SLAB], [0.37, SLAB], [0.37, 0.43], [0.65, 0.43], [0.68, 0.32], [0.8, 0.32], [0.8, 0.7], [0.68, 0.7], [0.65, 0.58], [0.37, 0.58],
-    [0.37, 1 - SLAB], [0.9, 1 - SLAB], [0.95, 0.69], [1.09, 0.69], [1.09, 1], [0, 1], [0, 1 - SLAB], [0.15, 1 - SLAB], [0.15, SLAB], [0, SLAB]]]],
-  X: [1.24, [[[0, 0], [0.47, 0], [0.47, SLAB], [0.35, SLAB], [0.585, 0.39], [0.8, SLAB], [0.7, SLAB], [0.7, 0], [1.24, 0], [1.24, SLAB], [1.12, SLAB], [0.73, 0.555], [1.0, 1 - SLAB], [1.24, 1 - SLAB],
-    [1.24, 1], [0.78, 1], [0.78, 1 - SLAB], [0.84, 1 - SLAB], [0.65, 0.65], [0.46, 1 - SLAB], [0.53, 1 - SLAB], [0.53, 1], [0, 1], [0, 1 - SLAB], [0.13, 1 - SLAB], [0.51, 0.485], [0.18, SLAB], [0, SLAB]]]],
+  R: [1.256, (x) => {
+    x.beginPath();
+    x.moveTo(0.2, 1); x.lineTo(0.8, 1); x.bezierCurveTo(1.08, 1, 1.2, 0.87, 1.2, 0.69); x.bezierCurveTo(1.2, 0.5, 1.06, 0.385, 0.8, 0.385); x.lineTo(0.2, 0.385); x.closePath();
+    x.moveTo(0.3, 0.855); x.lineTo(0.74, 0.855); x.bezierCurveTo(0.88, 0.855, 0.945, 0.79, 0.945, 0.695); x.bezierCurveTo(0.945, 0.59, 0.88, 0.53, 0.74, 0.53); x.lineTo(0.3, 0.53); x.closePath();
+    x.fill('evenodd');
+    stem(x, 0.245); slab(x, 0, 0.5, HEAD); slab(x, 0, 0.48, FOOT); slab(x, 0.78, 1.256, FOOT);
+    x.beginPath(); x.moveTo(0.66, 0.42); x.lineTo(0.94, 0.42); x.quadraticCurveTo(1.02, 0.25, 1.16, 0.1); x.lineTo(0.87, 0.08); x.closePath(); x.fill();
+  }],
+  O: [1.152, (x) => {
+    x.beginPath(); x.ellipse(0.576, 0.5, 0.576, 0.52, 0, 0, TAU); x.ellipse(0.576, 0.5, 0.335, 0.385, 0, 0, TAU); x.fill('evenodd');
+  }],
+  L: [1.028, (x) => { stem(x, 0.25); slab(x, 0.02, 0.48, HEAD); slab(x, 0, 1.0, FOOT); beak(x, 1.028, FOOT, 0.27); }],
+  E: [1.13, (x) => {
+    stem(x, 0.21); slab(x, 0, 1.09, HEAD); slab(x, 0, 1.11, FOOT); beak(x, 1.13, FOOT, 0.27); beak(x, 1.108, HEAD, -0.27);
+    rule(x, 0.145, [0.25, 0.51], [0.68, 0.51]);
+    x.lineWidth = 0.08; x.beginPath(); x.moveTo(0.62, 0.51); x.quadraticCurveTo(0.7, 0.55, 0.73, 0.62); x.lineTo(0.77, 0.62); x.lineTo(0.77, 0.4); x.lineTo(0.73, 0.4); x.quadraticCurveTo(0.7, 0.47, 0.62, 0.51); x.closePath(); x.fill(); x.stroke();
+  }],
+  X: [1.232, (x) => {
+    slab(x, 0, 0.47, HEAD); slab(x, 0.83, 1.232, HEAD); slab(x, 0.01, 0.45, FOOT); slab(x, 0.76, 1.232, FOOT);
+    x.lineCap = 'butt'; rule(x, 0.205, [0.255, 0.89], [0.965, 0.11]); rule(x, 0.15, [0.255, 0.11], [0.975, 0.89]); x.lineCap = 'round';
+  }],
 };
-/** One slab-serif letter between x0 and x1, its foot at y0 and `cap` tall; `soft` rounds its corners (in caps). */
-function serif(x, ch, x0, x1, y0, cap, soft = 0.05) {
-  const [w, polys] = SERIF[ch], g = soft / 2;
+/** One slab-serif letter between x0 and x1, its foot at y0 and `cap` tall. */
+function serif(x, ch, x0, x1, y0, cap) {
+  const [w, draw] = SERIF[ch];
   x.save();
   x.translate(x0, y0); x.scale((x1 - x0) / w, cap);
-  x.translate(g, g); x.scale((w - 2 * g) / w, 1 - 2 * g);
-  x.beginPath();
-  for (const p of polys) { p.forEach((q, i) => (i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]))); x.closePath(); }
-  x.fill('evenodd');
-  x.lineJoin = 'round'; x.lineWidth = soft; x.strokeStyle = x.fillStyle; x.stroke();
+  x.strokeStyle = x.fillStyle; x.lineCap = x.lineJoin = 'round';
+  draw(x);
   x.restore();
 }
 
@@ -73,7 +98,7 @@ const SANS = {
 };
 /** One sans letter with its ink from x0 to x1 and y0 to y0 + cap, `w` thick, its corners a little rounded. */
 function sans(x, ch, x0, x1, y0, cap, w) {
-  const ax = x0 + w / 2, ay = y0 + w / 2, sx = x1 - x0 - w, sy = cap - w, soft = w * 0.17;
+  const ax = x0 + w / 2, ay = y0 + w / 2, sx = x1 - x0 - w, sy = cap - w, soft = w * 0.3;
   const X = (u) => ax + u * sx, Y = (v) => ay + v * sy;
   const path = new Path2D();
   for (const [op, ...n] of SANS[ch]) {
@@ -91,14 +116,14 @@ function sans(x, ch, x0, x1, y0, cap, w) {
 
 // Left and right edge of every letter, mm, measured on the maker's front picture; ~ marks one hidden there by the seconds
 // hand and set from its neighbours.
-const ROLEX = { y0: 6.335, cap: 0.85, at: { R: [-2.79, -1.73], O: [-1.57, -0.58], L: [-0.36, 0.49], E: [0.67, 1.61], X: [1.75, 2.8] } };
+const ROLEX = { y0: 6.345, cap: 0.835, at: { R: [-2.79, -1.73], O: [-1.57, -0.58], L: [-0.36, 0.49], E: [0.67, 1.61], X: [1.75, 2.8] } };
 const LINES = [
-  { text: 'OYSTERPERPETUAL', y0: 5.425, cap: 0.65, w: 0.125, at: [[-5.08, -4.47], [-4.47, -3.85], [-3.79, -3.18], [-3.09, -2.54], [-2.45, -1.9], [-1.79, -1.16],
-    [-0.78, -0.15], [-0.1, 0.42], [0.53, 1.17], [1.23, 1.87], [1.91, 2.46], [2.53, 3.1], [3.14, 3.78], [3.82, 4.52], [4.63, 5.11]] },
-  { text: 'SUPERLATIVECHRONOMETER', y0: -6.365, cap: 0.59, w: 0.085, at: [[-4.77, -4.38], [-4.33, -3.96], [-3.87, -3.5], [-3.46, -3.11], [-3.0, -2.62], [-2.56, -2.25],
+  { text: 'OYSTERPERPETUAL', y0: 5.425, cap: 0.65, w: 0.116, at: [[-5.08, -4.5], [-4.47, -3.85], [-3.79, -3.18], [-3.09, -2.54], [-2.45, -1.9], [-1.79, -1.2],
+    [-0.78, -0.15], [-0.1, 0.42], [0.54, 1.14], [1.23, 1.85], [1.91, 2.46], [2.53, 3.1], [3.14, 3.78], [3.82, 4.52], [4.63, 5.11]] },
+  { text: 'SUPERLATIVECHRONOMETER', y0: -6.365, cap: 0.59, w: 0.076, at: [[-4.77, -4.38], [-4.33, -3.96], [-3.87, -3.5], [-3.46, -3.11], [-3.0, -2.62], [-2.56, -2.25],
     [-2.21, -1.8], [-1.82, -1.44], [-1.37, -1.26], [-1.2, -0.8] /* ~ */, [-0.71, -0.36] /* ~ */,
     [-0.08, 0.27], [0.36, 0.75], [0.82, 1.19], [1.26, 1.63], [1.72, 2.11], [2.18, 2.57], [2.64, 3.1], [3.17, 3.52], [3.58, 3.93], [4.0, 4.33], [4.44, 4.81]] },
-  { text: 'OFFICIALLYCERTIFIED', y0: -7.125, cap: 0.59, w: 0.085, at: [[-3.66, -3.29], [-3.2, -2.87], [-2.78, -2.46], [-2.37, -2.26], [-2.17, -1.82], [-1.73, -1.62], [-1.56, -1.12],
+  { text: 'OFFICIALLYCERTIFIED', y0: -7.125, cap: 0.59, w: 0.076, at: [[-3.66, -3.29], [-3.2, -2.87], [-2.78, -2.46], [-2.37, -2.26], [-2.17, -1.82], [-1.73, -1.62], [-1.56, -1.12],
     [-1.05, -0.73] /* ~ */, [-0.66, -0.37], [-0.33, 0.04], [0.31, 0.68], [0.77, 1.1], [1.21, 1.58], [1.62, 1.97], [2.04, 2.15], [2.24, 2.56], [2.65, 2.76], [2.87, 3.2], [3.31, 3.68]] },
 ];
 // SWISS and MADE follow the edge with their feet outward: x of each letter's left and right edge along the foot circle
@@ -448,7 +473,7 @@ export async function buildDial({ M, F, renderer, report }) {
   coronet(gold, 3.71, 11.855);
   const goldGeo = gold.geometry(), lumeGeo = lume.geometry(), pipGeo = pips.geometry();
   const goldRoom = room(renderer, goldLight), steelRoom = room(renderer, steelLight);
-  const frame = F.gold.clone(), frost = F.gold.clone(), pad = F.lume.clone();
+  const frame = F.gold.clone(), frost = F.gold.clone(), pad = grain(F.lume.clone());
   Object.assign(frame, { envMap: goldRoom.texture, envMapIntensity: 1, vertexColors: true });
   Object.assign(frost, { envMap: goldRoom.texture, envMapIntensity: 0.95, roughness: 0.38 });
   frost.color.set(0xf6f6f4);
