@@ -28,6 +28,7 @@ window.WBMWatches = [
   { face: 'Champagne diamond dial', id: 'datejust-126233', name: 'Rolex Datejust 36', builtBy: 'Muse Glimmer 1.5' },
   { face: 'Green lacquer baton dial, Sonnet', id: 'oyster-perpetual-41-sonnet', name: 'Rolex Oyster Perpetual 41 (Sonnet build)', builtBy: 'Claude Sonnet 5.5' },
   { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium' },
+  { face: 'Meadow lacquer baton', id: 'oyster-perpetual-41-sonnet56', name: 'Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)', builtBy: 'Claude Sonnet 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.lowQuality = !!w.builtBy && !/\b(fable|opus)\b/i.test(w.builtBy);
