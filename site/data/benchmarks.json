@@ -22,6 +22,28 @@
  ],
  "runs": [
   {
+   "id": "op41-claude-sonnet-56",
+   "benchmark": "op41",
+   "watch": "oyster-perpetual-41-sonnet56",
+   "model": "Claude Sonnet 5.6",
+   "agent": "claude",
+   "effort": "extra high",
+   "brief": "v0.1",
+   "date": "2026-12-21",
+   "pr": 77,
+   "commits": {
+    "first": "c165b15"
+   },
+   "firstPrMinutes": 118,
+   "triangles": 297936,
+   "drawCalls": 92,
+   "warnings": 0,
+   "loadSeconds": 0.7,
+   "stalls": 0,
+   "restarts": 0,
+   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners."
+  },
+  {
    "id": "op41-gemini-helium",
    "benchmark": "op41",
    "watch": "oyster-perpetual-124300",
