@@ -23,7 +23,7 @@ export const D = {
   crownX0: 20.32,       // fluted body from here (a dark tube closes the gap to the flank)...
   crownX1: 22.53,       // ...to its end face, which carries the coronet and one bar
   crownFlutes: 24,      // counted from the front picture: one every 14.8 degrees
-  // --- case back (back.js): everything below z = 0 inside backRingR. Radii measured on two dealers' photographs ---
+  // --- case back (back.js): everything below z = 0 inside backRingR. Radii measured on one dealer's photographs ---
   backRingR: 18.2,      // the flat brushed ring round the back; it covers the inner ends of the end links
   backR: 15.8,          // the opening in the mid-case's underside, hidden under that ring
   backFluteR1: 14.7,    // fluted ring, outer...

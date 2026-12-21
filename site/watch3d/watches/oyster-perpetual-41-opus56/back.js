@@ -1,4 +1,4 @@
-// Case back: plain, screw-down, steel, with no engraving, as two dealers' photographs of a 124300 show it. Its radii are
+// Case back: plain, screw-down, steel, with no engraving, as one dealer's photographs of two 124300s show it. Its radii are
 // measured there; its heights are estimates inside the depth of dims.js. From the centre out: a finely satin disc, very
 // slightly domed, with a straight grain from 12 to 6; a smooth rounded step; the steep ring of tool flutes; a flat ring
 // brushed in circles, which covers the inner ends of the end links. It faces -Z.
@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, faceted, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
-// All estimates, mm. Heights are z (negative is away from the dial).
+// Estimates, mm; the radii in dims.js are the measured part. Heights are z (negative is away from the dial).
 const BACK = {
   flutes: 144,          // 0.63 apart at the middle of the ring
   fluteDepth: 0.17,

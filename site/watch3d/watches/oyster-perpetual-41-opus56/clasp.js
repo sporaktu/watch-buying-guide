@@ -1,7 +1,7 @@
 // The folding Oysterclasp, closed as worn: one part across the seam at the bottom of the loop, from the last screw of
 // the 6 o'clock half (y = -BAND.head) to the last screw of the 12 o'clock half (y = +BAND.head). It holds both screws.
 //
-// From two dealers' photographs of closed 124300 clasps: the cover is in two pieces, a short one at the 6 o'clock end and
+// From one dealer's photographs of two closed 124300 clasps: the cover is in two pieces, a short one at the 6 o'clock end and
 // a long one, parted by a dark S-shaped split; the middle of both stands a little over the outer rows; the tops are
 // brushed along the length, the flanks polished; the coronet stands on the long piece with its points toward the split.
 // The 5 mm Easylink inside is known from reviews. ESTIMATED: the sizes in CLASP below, read off slanted photographs, and

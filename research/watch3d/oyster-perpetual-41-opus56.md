@@ -10,8 +10,9 @@ below, **[E]** estimate: nothing was found, and the figure was chosen to look ri
   catalogue pictures did load, from media.rolex.com: a front with the bracelet, 3840 x 5714, for 124300-0005 itself.
 - Hodinkee and Fratello refused or had no page at the address tried. Dealers' clasp guides (Bob's Watches, Everest)
   answered 404. Wikimedia Commons returned nothing for this watch or its bracelet.
-- No square-on side view, crown end-on, case back, clasp or rehaut close-up was found for this reference or a sibling,
-  after two passes. The heights below come from the tilt of the maker's front picture; the shapes nobody showed are [E].
+- No square-on side view, crown end-on, open clasp or usable rehaut close-up was found for this reference or a sibling.
+  The first two passes found no case back or closed clasp either; a third, after the first review, did (SwissWatchExpo
+  below). The heights below come from the tilt of the maker's front picture; the shapes nobody showed are [E].
 
 ## Which watch
 
@@ -36,6 +37,10 @@ crown guards, three-piece Oyster bracelet with a folding Oysterclasp.
 | Bob's Watches | lug width, dial finish | https://www.bobswatches.com/rolex-blog/editorial/rolex-124300-vs-134300.html |
 | Everest | lug width | https://www.everestbands.com/blogs/bezel-barrel/guide-to-rolex-sizes-case-and-lug-dimensions-by-reference |
 | Watchreviewblog | the green in daylight | https://www.watchreviewblog.com/hands-on-rolex-oyster-perpetual-124300-stella-green/ |
+| SwissWatchExpo blue | a used blue-dial 124300: case back, closed clasp, wall between the lugs, bracelet laid flat | https://www.swisswatchexpo.com/watches/rolex-oyster-perpetual-41-steel-blue-dial-mens-watch-124300-box-card-81689/ |
+| SwissWatchExpo silver | a used silver-dial 124300: the same views | https://www.swisswatchexpo.com/watches/rolex-oyster-perpetual-41-steel-silver-dial-mens-watch-124300-box-card-82469/ |
+| SwissWatchExpo unworn | an unworn 124300: wall between the lugs, bracelet laid flat at full length | https://www.swisswatchexpo.com/watches/rolex-oyster-perpetual-41mm-automatic-steel-mens-watch-124300-unworn-37558/ |
+| Moda Watches | the reference is engraved between the lugs at 12 | https://modawatches.com/rolex-bracelet-guide |
 
 ## Figures
 
@@ -81,6 +86,7 @@ degrees below square, so a ring 1 mm higher sits about 5 px further up the pictu
 | Case top 6.0 above the mid-case's underside; back 2.6 deep | sum to the stated 11.7 | [E] |
 | Lug top falls 4.3 to a tip 3.3 thick | the tip's top is a little above a link's | [E], shape from the Monochrome three-quarter pictures |
 | Crown | 5.92 across, from 20.32 to 22.53 from the centre, 24 flutes, axis about 2.7 below the dial | [R] |
+| Case back | flat ring brushed in circles to r 18.2, tool flutes r 14.0 to 14.7, smooth step, satin disc to r 11.4 | [R] SwissWatchExpo blue and silver; heights [E] |
 
 ### Dial and hands
 
@@ -91,8 +97,8 @@ degrees below square, so a ring 1 mm higher sits about 5 px further up the pictu
 | Single batons (1, 2, 4, 5, 7, 8, 10, 11) | r 9.69 to 13.65, 1.28 wide | [R] |
 | Double batons (3, 6, 9) | r 9.39 to 13.78, 2.58 wide over both bars, which touch | [R] |
 | Applied coronet at 12 | 3.42 wide, 3.71 tall, y 10.00 to 13.71 | [R] |
-| Hour hand | tip 9.1, tail 2.7, 1.32 wide at the root, 1.01 at the tip, lume r 4.4 to 7.7 | [R] |
-| Minute hand | tip 13.97, tail 2.7, 1.32 to 0.92, lume r 4.4 to 12.5 | [R] |
+| Hour hand | tip 9.1, tail 2.7, 1.32 wide at the root, 1.01 at the tip, lume r 4.78 to 8.08 | [R], the lume from a second scan along the hand |
+| Minute hand | tip 13.97, tail 2.7, 1.32 to 0.92, lume r 4.80 to 13.03 | [R], the same |
 | Seconds hand | tip 14.65, tail 3.84 with a square-ended counterweight 0.75 wide, no lume | [R] |
 | Centre cap | 1.6 across, a small pin in it, a wider disc below | [R] |
 | Green | #007142 in the upper half, #005d34 in the lower, one flat colour under a reflection | [R] |
@@ -107,9 +113,11 @@ degrees below square, so a ring 1 mm higher sits about 5 px further up the pictu
 | Thickness | 2.85 | [R] from that offset; the playbook gives the same for this bracelet |
 | Centre row | 8.79, constant | [R] |
 | Width | 20.94 at the lugs, 16.05 at the last link seen, 16.2 at the clasp | [R], clasp end [E] |
-| Links from the end link to the clasp | 5 a side | [E], from the loop closing round a 135 mm band |
+| Links from the end link to the clasp | built 5 a side, which closes round a 135 mm band; the real ones have 5 on the 6 o'clock half and 7, 7 and 6 on the 12 o'clock half | [R] SwissWatchExpo, bracelets laid flat |
+| Screws | slotted heads on the 9 o'clock side of the 12 o'clock half and the 3 o'clock side of the other, plain pin ends opposite | [R] SwissWatchExpo; three joints a half [E] |
 | Finish | tops brushed along the band, link sides polished, a round polished roll at each bar's end | [R] Monochrome three-quarter pictures |
-| Clasp | 33 from pin to pin, 16.2 wide | [E] |
+| Clasp, outside | two-piece brushed cover, short piece at the 6 o'clock end, S-shaped split, raised middle row, coronet on the long piece with its points toward the split, polished long edges | [R] SwissWatchExpo blue and silver |
+| Clasp, sizes | 33 from pin to pin, the links 16.2 wide where they enter it | [E] |
 
 ## Wording
 
@@ -119,6 +127,8 @@ degrees below square, so a ring 1 mm higher sits about 5 px further up the pictu
 - Rehaut: `ROLEX` over and over, with a coronet at 12.
 - Crown: the coronet over one short bar (a steel Twinlock crown).
 - Clasp cover: the coronet, raised.
+- Between the lugs at 12, under the end link: `124300`, and below a milled slot `ORIG. ROLEX DESIGN`.
+- Case back: nothing.
 
 ## Behaviour
 
@@ -128,7 +138,9 @@ crown. Chromalight glows blue on the hour markers and the hour and minute hands;
 ## Not found
 
 - The serial number engraved in the rehaut at 6: it is there on the real watch and is left off here, not invented.
-- What is engraved on the case back (believed plain), on the lugs' inner faces and inside the clasp: left off.
-- The clasp's exact shape and width from any picture; whether the 124300's crown bar is one bar was read off a
+  One photograph shows a real watch's own number; it was not copied.
+- What is engraved inside the clasp: the only picture found was a teardown of a replica. What is on the wall between the
+  lugs at 6. Both are left plain.
+- The clasp's wrist side and its exact sizes; whether the 124300's crown bar is one bar was read off a
   photograph of a silver-dial 124300 at three-quarters and is soft there.
-- The number of links, their screws, the weight.
+- How many joints a half carry screws, for certain; the weight.

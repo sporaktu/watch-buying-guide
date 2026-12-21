@@ -34,7 +34,7 @@ const LINK_W0 = 20.65, LINK_TAPER = 0.178, TAPER_TO = 22.5;
 
 const FIRST_SCREW = 3;        // estimate: the links from here to the clasp are removable and show a screw
 const HEAD_SIDE = -1;         // in a half's own frame: the heads face 9 o'clock on the 12 o'clock half and, turned with it, 3 o'clock on
-                              // the other; the pins' plain ends show on the opposite side (two dealers' photographs from the crown side)
+                              // the other; the pins' plain ends show on the opposite side (one dealer's photographs of two 124300s)
 const HEAD_R = 0.88, HEAD_RIM = 0.08, SLOT_HALF = 0.13, HEAD_TOP = 0.07, HEAD_FLOOR = 0.025;   // estimates
 
 const END_IN = D.wallY - 0.2; // the end link runs in to here, under the bezel

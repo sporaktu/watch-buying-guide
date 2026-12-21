@@ -214,9 +214,9 @@ function between() {
 }
 
 /**
- * The wall between the lugs at 12, as on two dealers' photographs of a 124300 with the bracelet off: the reference, a milled
+ * The wall between the lugs at 12, as on one dealer's photographs of three 124300s with the bracelet off: the reference, a milled
  * slot for the end link, and under it ORIG. ROLEX DESIGN. The end link covers all of it. The wall at 6 stays plain: no
- * picture of it was found, and the real one carries nothing that could be copied from another watch.
+ * picture of it was found.
  */
 function engravedWall(M) {
   const half = IN_X + EDGE_IN, zu = lugUnder(D.wallY), k = 1536 / (2 * half), c = document.createElement('canvas');
