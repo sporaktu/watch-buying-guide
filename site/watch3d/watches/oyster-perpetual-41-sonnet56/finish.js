@@ -17,6 +17,7 @@ export function tagLume(M) {
  * from scene.environment, so the radiance is scaled in the shader: darks stay dark, pale steel turns bright.
  */
 export function brightSteel(M, name, gain, base = M.polished) {
+  if (!base?.clone) return base;   // tools/watch3d-loopcheck.mjs builds the bracelet in node with no materials
   const mat = base.clone();
   mat.name = name;
   mat.color.setHex(0xe6e8ea);
