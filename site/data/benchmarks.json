@@ -31,14 +31,14 @@
    "brief": "v0.1",
    "date": "2026-12-21",
    "pr": 75,
-   "commits": {"first": "b424bf7cc", "final": "10cb975fe"},
+   "commits": {"first": "b424bf7cc", "final": "14ad62895"},
    "firstPrMinutes": 55,
-   "fixRounds": 2,
-   "totalMinutes": 169,
-   "triangles": 827558,
+   "fixRounds": 3,
+   "totalMinutes": 192,
+   "triangles": 825822,
    "drawCalls": 141,
    "warnings": 0,
-   "loadSeconds": 1.7,
+   "loadSeconds": 2.1,
    "stalls": 0,
    "restarts": 0,
    "scores": {
@@ -46,8 +46,8 @@
     "final": {}
    },
    "scoredBy": null,
-   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, and seven helper agents each built one part. The lead made the fixes from both reviews alone. The scores are left out until the review is done.",
-   "faults": ["The serial number inside the dial ring and any engraving inside the clasp are missing", "The inside of the clasp was built without a photo of a real one", "The clasp leans about 15 degrees, because the bracelet has seven links above it and five below", "The dial is one even green, where Rolex’s picture darkens toward 6", "The upper lugs and first links are paler and flatter than in Rolex’s picture", "A thin black line shows under the clasp’s lower hinge when the watch is tipped"]
+   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, and seven helper agents each built one part. The lead made the fixes from all three reviews alone. The scores are left out until the review is done.",
+   "faults": ["The serial number inside the dial ring and any engraving inside the clasp are missing", "The inside of the clasp was built without a photo of a real one", "The dial is one even green, where Rolex’s picture darkens toward 6", "The upper lugs and first links are paler and flatter than in Rolex’s picture"]
   },
   {
    "id": "op41-gemini-helium",
