@@ -1,7 +1,214 @@
+// Hands: broad square-ended hour and minute hands and a slim seconds hand, polished white gold, each folded along its
+// middle into two facets, with a lume strip let into the outer part of the hour and minute hands; a chamfered cap with a
+// pin over the pivot, and the stepped post they all ride on.
+// Every hand is drawn pointing at 12 (+Y), its ridge at the height dims.js gives, and turned about Z. One function,
+// blade(), makes all three: a bar joined to a round hub, cut face by face so that every crease stays sharp.
+//
+// TWO STATED TRICKS, both so that the hands read as mirrors, one facet bright and one dark, as in the maker's picture:
+//   - the facets' shading normals lean LEAN from the axis; the metal itself, held to 0.16 thick, can only lean about 5
+//     degrees, and both facets would mirror the same grey wall in front;
+//   - the hands mirror a small light tent of their own (tent()), not the kit's studio, which has nothing bright where the
+//     hour hand's upper facet looks.
 import * as THREE from '../../vendor/three.module.js';
+import { DEG, lathe, bevelPlate } from '../../kit/geo.js';
+import { D } from './dims.js';
 
-export async function buildHands() {
+const BEAT = 8;            // 28,800 an hour
+const LEAN = 25 * DEG;
+const MIN_AIR = 0.095;     // between two things that pass each other
+const MIN_GLASS = 0.2;
+
+// Widths are half-widths: `half` at the pivot, less `taper` for every mm outward, and more by the same on the tail.
+// NOT IN DIMS: hour 1.59 across at the tail's end, 1.33 at r 2.7, 1.01 at the tip; minute 1.50, 1.31, 0.92;
+//   seconds 0.82, 0.61, 0.22: single straight tapers from end to end, scanned across the hands every mm or so.
+// NOT IN DIMS: lume r 4.78 to 8.08 (hour) and 4.80 to 13.03 (minute), from scans along the hands.
+const HOUR = {
+  z: D.hourZ, thick: 0.16, slope: 0.075, tip: D.hourLen, tail: D.hourTail,
+  half: 0.73, taper: 0.0247, hub: 1.2, edge: 0.04, lume: [4.78, 8.08, 0.31],
+};
+const MINUTE = {
+  z: D.minuteZ, thick: 0.15, slope: 0.08, tip: D.minuteLen, tail: D.minuteTail,
+  half: 0.703, taper: 0.0174, hub: 1.06, edge: 0.04, lume: [4.8, 13.03, 0.255],
+};
+const SECONDS = {
+  z: D.secondsZ, thick: 0.12, slope: 0.1, tip: D.secondsLen, tail: D.secondsTail,
+  half: 0.35, taper: 0.0165, hub: 0.87, edge: 0.025, lume: null,
+};
+const RECESS = 0.02;       // the lume's face below the metal beside it
+const LIP = 0.022;         // a line of steel left showing round the lume, the slot's floor
+const DOME = 0.03;         // how far the cap's top falls from its middle to its rim (estimate)
+const CAP = { r: 0.8, bevel: 0.09, face: D.capZ - 0.03, holeR: 0.18, pinR: 0.13 };
+
+/**
+ * One hand's metal. Its top is a roof, z - slope * |x|, over the bar and the hub alike; round the outline a narrow
+ * chamfer, a wall and a flat underside.
+ */
+function blade({ z, thick, slope, tip, tail, half, taper, hub, edge, lume }) {
+  const P = [], N = [], U = [];
+  const top = (x) => z - slope * Math.abs(x), z0 = z - thick, drop = edge * 0.8;
+  const tri = (a, b, c, na, nb, nc) => {
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    const g = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    if (Math.hypot(...g) < 1e-9) return;
+    const out = g[0] * na[0] + g[1] * na[1] + g[2] * na[2] > 0;
+    for (const [p, n] of out ? [[a, na], [b, nb], [c, nc]] : [[a, na], [c, nc], [b, nb]]) { P.push(...p); N.push(...n); U.push(p[0], p[1]); }
+  };
+  // a, b lie on one row and c, d on the next, in order round the face; n2 is the normal on the second row
+  const quad = (a, b, c, d, n, n2 = n) => { tri(a, b, c, n, n, n2); tri(a, c, d, n, n2, n2); };
+
+  const bar = (y) => half - taper * y;
+  const disc = (y, r) => Math.sqrt(Math.max(0, r * r - y * y));
+  const outer = (y) => Math.max(bar(y), disc(y, hub)), inner = (y) => Math.max(bar(y) - edge, disc(y, hub - edge));
+  // where the hub's circle leaves the bar, up and down
+  const meet = (sign) => { let y = sign * hub * 0.8; for (let i = 0; i < 40; i++) y = sign * disc(bar(y), hub); return y; };
+  const y0 = meet(-1), y1 = meet(1);
+  const rows = [-tail, -tail + edge];
+  for (let i = 0; i <= 48; i++) rows.push(y0 + (y1 - y0) * i / 48);
+  if (lume) rows.push(lume[0], lume[1]);
+  rows.push(tip - edge, tip);
+
+  // The outline's normal in plan at row y, on the right-hand side; round the hub it turns with the circle.
+  const plan = (y, round) => (round ? [disc(y, hub) / hub, y / hub] : [1, 0]);
+  const S = Math.sin(LEAN), C = Math.cos(LEAN), up = Math.SQRT1_2;
+  for (let i = 0; i < rows.length - 1; i++) {
+    const a = rows[i], b = rows[i + 1], round = a >= y0 - 1e-9 && b <= y1 + 1e-9;
+    const first = i === 0, last = i === rows.length - 2;
+    const from = lume && a >= lume[0] - 1e-9 && b <= lume[1] + 1e-9 ? lume[2] : 0;
+    for (const s of [-1, 1]) {
+      const wa = outer(a), wb = outer(b), ia = inner(a), ib = inner(b);
+      const pa = plan(a, round), pb = plan(b, round);
+      const wall = (p) => [s * p[0], p[1], 0], cham = (p) => [s * p[0] * up, p[1] * up, up];
+      const face = [s * S, 0, C];
+      const low = (w) => top(w) - drop;
+      if (first || last) {                       // the chamfer across a square end, and the end wall
+        const e = first ? a : b, f = first ? b : a, we = first ? wa : wb, wi = first ? ib : ia, wf = first ? wb : wa;
+        const dir = first ? -1 : 1;
+        quad([0, f, top(0)], [s * wi, f, top(wi)], [s * we, e, low(we)], [0, e, low(0)], [0, dir * up, up]);
+        tri([s * wi, f, top(wi)], [s * wf, f, low(wf)], [s * we, e, low(we)], cham([1, 0]), cham([1, 0]), cham([1, 0]));
+        quad([0, e, low(0)], [s * we, e, low(we)], [s * we, e, z0], [0, e, z0], [0, dir, 0]);
+      } else {
+        quad([s * from, a, top(from)], [s * ia, a, top(ia)], [s * ib, b, top(ib)], [s * from, b, top(from)], face);
+        quad([s * ia, a, top(ia)], [s * wa, a, low(wa)], [s * wb, b, low(wb)], [s * ib, b, top(ib)], cham(pa), cham(pb));
+      }
+      quad([s * wa, a, low(wa)], [s * wa, a, z0], [s * wb, b, z0], [s * wb, b, low(wb)], wall(pa), wall(pb));
+      quad([0, a, z0], [s * wa, a, z0], [s * wb, b, z0], [0, b, z0], [0, 0, -1]);
+      if (from) {                                // the slot's side, and the cut ends of the ridge
+        const deep = top(from) - RECESS * 2;
+        quad([s * from, a, top(from)], [s * from, a, deep], [s * from, b, deep], [s * from, b, top(from)], [-s, 0, 0]);
+        quad([0, a, deep], [s * from, a, deep], [s * from, b, deep], [0, b, deep], [s * Math.sin(40 * DEG), 0, Math.cos(40 * DEG)]);
+        for (const [y, dir] of [[a, 1], [b, -1]]) quad([0, y, top(0)], [s * from, y, top(from)], [s * from, y, deep], [0, y, deep], [0, dir, 0]);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  return g;
+}
+
+function strip({ z, slope, thick, lume: [a, b, w] }) {
+  const x = w - LIP, face = z - slope * w - RECESS;
+  return bevelPlate([[-x, a + LIP], [x, a + LIP], [x, b - LIP], [-x, b - LIP]], z - thick + 0.02, face);
+}
+
+/** A turned part from its section, listed from the bottom outside to the top middle; every corner is a crease. */
+const turned = (pts, segs = 64) => lathe(pts.slice(1).map((p, i) => [pts[i], p]), { segs });
+
+/**
+ * What the hands mirror: a room lit from one side, bright above a line tilted 24 degrees to the left of 12 and dark
+ * below it, so that nearly whichever way a hand points one of its facets is bright and the other dark (not within about
+ * 5 degrees of the tilted axis itself, where both are bright); pale all round the horizon, for the chamfers. `edge` is
+ * where the dark starts: the cap's room has it lower, so the cap stays bright out to 35 degrees from the front on every side. Painted on a sphere by
+ * direction, as seen from the watch.
+ */
+function tent(renderer, edge) {
+  const toward = new THREE.Vector3(-Math.sin(24 * DEG), Math.cos(24 * DEG), 0), d = new THREE.Vector3();
+  const ball = new THREE.SphereGeometry(10, 192, 96), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  const step = (a, b, x) => THREE.MathUtils.smoothstep(x, a, b);
+  for (let i = 0; i < p.count; i++) {
+    d.fromBufferAttribute(p, i).normalize();
+    const h = d.dot(toward);
+    const light = 0.95 + 0.4 * step(0.1, 0.6, h), dark = 0.012 + 0.07 * step(0.3, 0.9, -h);
+    let v = dark + (light - dark) * step(edge - 0.07, edge, h);
+    v += (0.75 - v) * (1 - step(0.12, 0.3, d.z));
+    c[i * 3] = v; c[i * 3 + 1] = v; c[i * 3 + 2] = v * 1.015;
+  }
+  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(ball, paint));
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
+  pmrem.dispose(); ball.dispose(); paint.dispose();
+  return target;
+}
+
+export async function buildHands({ F, renderer, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
-  return { group, tick() {} };
+  const rooms = [tent(renderer, -0.01), tent(renderer, -0.72)];
+  const [metal, capMetal] = rooms.map((room) => { const m = F.gold.clone(); m.envMap = room.texture; return m; });
+
+  const lume = F.lume.clone();
+  lume.color.set(0xeef2f7);   // the same cool daytime white as the markers' pads in dial.js; the night glow is F.lume's
+
+  const mesh = (geo, mat, name, cast = true) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.name = name; m.castShadow = cast; m.receiveShadow = true;
+    return m;
+  };
+  const hand = (name, spec) => {
+    const g = new THREE.Group();
+    g.name = name;
+    g.add(mesh(blade(spec), metal, `${name} blade`));
+    if (spec.lume) g.add(mesh(strip(spec), lume, `${name} lume`, false));
+    group.add(g);
+    return g;
+  };
+  const hour = hand('hour', HOUR), minute = hand('minute', MINUTE), seconds = hand('seconds', SECONDS);
+
+  // The cap and everything round that stands still: it turns with nothing, and being round it need not.
+  const cap = new THREE.Group();
+  cap.name = 'cap';
+  const { r, bevel, face, holeR, pinR } = CAP;
+  // The top is very slightly domed, so that the reflection moves across it instead of switching all at once.
+  const rim = r - bevel, lip = holeR + 0.06, dome = [];
+  for (let i = 0; i <= 8; i++) { const q = rim + (lip - rim) * i / 8; dome.push([q, face - DOME * (q * q - lip * lip) / (rim * rim - lip * lip)]); }
+  const creased = (pts) => pts.slice(1).map((p, i) => [pts[i], p]);
+  cap.add(mesh(lathe([
+    ...creased([[r, D.secondsZ - 0.09], [r, face - DOME - bevel * 0.7], dome[0]]), dome,
+  ], { segs: 96 }), capMetal, 'cap'));
+  // the pin and the groove round it mirror the hands' darker room, or they would not show on the white cap
+  cap.add(mesh(turned([[lip, face], [holeR, face - 0.028], [holeR, face - 0.09], [pinR, face - 0.09], [pinR, D.capZ - 0.033], [pinR - 0.07, D.capZ], [0, D.capZ]]), metal, 'pin'));
+  cap.add(mesh(turned([
+    [1.32, D.dialZ - 0.2], [1.32, D.dialZ + 0.1], [1.28, D.dialZ + 0.14], [1.08, D.dialZ + 0.14], [1.08, D.dialZ + 0.3],
+    [1.04, D.dialZ + 0.34], [0.62, D.dialZ + 0.34], [0.62, D.secondsZ - 0.08], [0, D.secondsZ - 0.08],
+  ]), metal, 'post'));
+  group.add(cap);
+
+  const under = (s) => s.z - s.thick;
+  const gaps = {
+    'post disc to hour': under(HOUR) - (D.dialZ + 0.34),
+    'hour to minute': under(MINUTE) - HOUR.z,
+    'markers to minute': under(MINUTE) - D.markerTop,
+    'minute to seconds': under(SECONDS) - MINUTE.z,
+    'cap to crystal': D.glassUnder - D.capZ,
+  };
+  const shown = { hour: 0, minute: 0, seconds: 0, triangles: 0, gaps };
+  group.traverse((o) => { if (o.isMesh) shown.triangles += (o.geometry.index || o.geometry.attributes.position).count / 3; });
+  if (report) {
+    report.hands = shown;
+    for (const [k, v] of Object.entries(gaps)) {
+      const least = k === 'cap to crystal' ? MIN_GLASS : MIN_AIR;
+      if (!(v >= least)) report.warnings.push(`hands: ${k}: ${v.toFixed(3)} mm, under ${least}`);
+    }
+  }
+
+  function tick(date) {
+    const s = date.getSeconds() + date.getMilliseconds() / 1000, m = date.getMinutes() + s / 60, h = (date.getHours() % 12) + m / 60;
+    shown.hour = h * 30; shown.minute = m * 6; shown.seconds = Math.floor(s * BEAT + 1e-6) / BEAT * 6;
+    hour.rotation.z = -shown.hour * DEG; minute.rotation.z = -shown.minute * DEG; seconds.rotation.z = -shown.seconds * DEG;
+  }
+  return { group, tick, dispose: () => rooms.forEach((room) => room.dispose()) };
 }
