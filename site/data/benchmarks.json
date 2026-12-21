@@ -31,14 +31,14 @@
    "brief": "v0.1",
    "date": "2026-12-21",
    "pr": 75,
-   "commits": {"first": "b424bf7cc", "final": null},
+   "commits": {"first": "b424bf7cc", "final": "53ca41a48"},
    "firstPrMinutes": 55,
-   "fixRounds": null,
-   "totalMinutes": null,
-   "triangles": 840160,
-   "drawCalls": 135,
+   "fixRounds": 1,
+   "totalMinutes": 139,
+   "triangles": 812644,
+   "drawCalls": 141,
    "warnings": 0,
-   "loadSeconds": 1.7,
+   "loadSeconds": 1.8,
    "stalls": 0,
    "restarts": 0,
    "scores": {
@@ -46,8 +46,8 @@
     "final": {}
    },
    "scoredBy": null,
-   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, and seven helper agents each built one part. The fix rounds, the total time and the scores are left out until the review is done.",
-   "faults": ["Seen from the lower right, the dial washes out to a pale green", "The serial number inside the dial ring and the engraving on the case back and inside the clasp are missing", "The clasp and the case back were built without a photo of the real ones", "The dial is one even green, where Rolex’s picture darkens toward 6", "The upper lugs and first links are paler and flatter than in Rolex’s picture"]
+   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, and seven helper agents each built one part. The lead made the fixes from the first review alone. The scores are left out until the review is done.",
+   "faults": ["The serial number inside the dial ring and any engraving inside the clasp are missing", "The inside of the clasp was built without a photo of a real one", "The long polished edges of the clasp are dark grey where photos show them bright", "The upper half of the bracelet has five links, where photos show six or seven", "The dial is one even green, where Rolex’s picture darkens toward 6", "The upper lugs and first links are paler and flatter than in Rolex’s picture"]
   },
   {
    "id": "op41-gemini-helium",
