@@ -1,5 +1,14 @@
 [
  {
+  "id": 74,
+  "date": "2026-12-20",
+  "title": "Full screen on a phone held sideways: the controls move beside the watch",
+  "notes": [
+   "In the 3D watch's full screen on a phone held sideways, the watch list and the buttons no longer lie across the watch. On any screen wider than tall they sit in a panel at the bottom of the left side, and the watch is framed in the rest of the screen, as large as the height allows.",
+   "The panel keeps clear of a notch and the home bar, fits with or without the browser's own bars, and long watch names end in an ellipsis. Held upright, the controls stay in rows under the watch as before."
+  ]
+ },
+ {
   "id": 69,
   "date": "2026-12-20",
   "title": "A thirteenth 3D watch: the Rolex Oyster Perpetual 41 (Sonnet build)",

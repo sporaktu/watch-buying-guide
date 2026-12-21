@@ -505,6 +505,10 @@ section{margin-top:88px}
 /* Brief toast above the full-screen icon-only Share button */
 .watch3d-share-toast{position:absolute;right:0;bottom:calc(100% + 8px);padding:6px 10px;border:1px solid var(--ink);background:var(--ink);color:var(--ground);font:500 13px/1.1 var(--font);white-space:nowrap;pointer-events:none;z-index:3}
 .watch3d-zoom button:focus-visible{position:relative;z-index:2}
+/* Full screen on a screen wider than tall (watch3d/kit/stage.js, sideLayout): the controls are a panel down the left
+   side and Share sits at its right edge, so the link to copy lies over the panel's top instead of reaching off the
+   screen's left edge (or, on a short screen with browser bars, off its top). */
+.watch3d-zoom.side>.share-pop.in-stage{left:0;right:0;top:0;bottom:auto;width:auto}
 .md-acts button:hover{background:var(--ground)}
 .map-plate{background:var(--paper);border:1px solid var(--ink)}
 .map-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px;padding:11px 14px;border-bottom:1px solid var(--rule);font-size:14.5px;line-height:1.3}
