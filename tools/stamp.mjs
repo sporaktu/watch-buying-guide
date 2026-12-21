@@ -48,10 +48,8 @@ const tagged = new Set();
 page = page.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => (n++, tagged.add(url), `${pre}${tag(url)}"`));
 writeFileSync(html, page);
 
-// Stamp the same version meta tag and ?v= query onto every static share page (map/, watch/*/, brand/*/).
-const sharePages = [];
-const mapHtml = path.join(SITE, 'map', 'index.html');
-if (existsSync(mapHtml)) sharePages.push(mapHtml);
+// Stamp the same version meta tag and ?v= query onto every static share page (map/, benchmarks/, watch/*/, brand/*/).
+const sharePages = ['map', 'benchmarks'].map((d) => path.join(SITE, d, 'index.html')).filter((f) => existsSync(f));
 for (const sub of ['watch', 'brand']) {
   const dir = path.join(SITE, sub);
   if (!existsSync(dir)) continue;

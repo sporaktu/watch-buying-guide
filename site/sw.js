@@ -55,7 +55,9 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await sweep();
 })()));
 
-const isAppPage = path => path === '' || path === 'index.html' || /^(?:map|(?:watch|brand)\/[a-z0-9-]+)(?:\/|\/index\.html)?$/.test(path);
+// The Benchmarks page is a page of its own, not a copy of the home page.
+const isBenchmarks = path => /^benchmarks(?:\/|\/index\.html)?$/.test(path);
+const isAppPage = path => isBenchmarks(path) || path === '' || path === 'index.html' || /^(?:map|(?:watch|brand)\/[a-z0-9-]+)(?:\/|\/index\.html)?$/.test(path);
 const rewriteRoot = (html, prefix) => html
   .replace(/data-root="[^"]*"/, `data-root="${prefix}"`)
   .replace(/(<(?:script|link|img)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${prefix}$2"`);
@@ -155,11 +157,12 @@ async function page(e, path = ''){
     }
     return r;
   } catch (err) {
-    const hit = await caches.match(PAGE, {cacheName: SHELL, ignoreVary: true});
+    const own = isBenchmarks(path);
+    const hit = await caches.match(own ? at('benchmarks/index.html') : PAGE, {cacheName: SHELL, ignoreVary: true});
     if (!hit) throw err;
     e.waitUntil(remember(id, VERSION));
     const depth = path.replace(/index\.html$/, '').split('/').filter(Boolean).length;
-    if (!depth) return hit;
+    if (!depth || own) return hit;
     const html = rewriteRoot(await hit.text(), '../'.repeat(depth));
     return new Response(html, {status: hit.status, statusText: hit.statusText, headers: hit.headers});
   }

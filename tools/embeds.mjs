@@ -6,6 +6,8 @@
 //   site/map/index.html            share page for the brand map -> ..\/#map
 //   site/watch/<id>/index.html     share page for each 3D watch -> ../../?dial=<face-slug>&full=1
 //   site/brand/<slug>/index.html   share page for every brand -> ../../#index?brand=<slug>
+//   site/benchmarks/index.html     its share tags only, as in index.html: the page itself is written by hand
+//   site/og/benchmarks.webp        1200x630 card for the Benchmarks page
 //   site/og/map.webp               1200x630 brand map preview image (also used for home page)
 //   site/og/watch/<id>.webp        1200x630 3D watch render at PREVIEW_CAM (from tools/watch3d-shots.sh)
 //   site/og/brand/<slug>.webp      1200x630 brand card (only for brands without a 3D watch; 3D-watch brands reuse watch image)
@@ -133,7 +135,9 @@ function loadData() {
   //   card:  neither (clean card with brand name, ratings, and mini map)
   for (const b of brands) {
     if (b.watches.length) {
-      const preferred = b.watches.find((w) => !w.lowQuality) || b.watches[0];
+      // A build made to compare models is not used while there is another. (Not "listed" or "featured": which build the
+      // site features may change without this page being made again.)
+      const preferred = b.watches.find((w) => !w.benchmark && !w.lowQuality) || b.watches.find((w) => !w.benchmark) || b.watches[0];
       b.previewKind = 'watch';
       b.previewWatch = preferred;
       b.imageRel = `og/watch/${preferred.id}.webp`;
@@ -184,9 +188,13 @@ function sharePageHtml(shellHtml, { pageTitle, description, url, imageRel, image
     .replace(/<title>[^<]*<\/title>/, `<title>${esc(pageTitle)} — ${esc(SITE_NAME)}</title>`)
     .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(description)}">`)
     .replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, block)
-    .replace(/(<(?:script|link|img)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${backUp}$2"`);
+    .replace(/(<(?:script|link|img|a)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${backUp}$2"`);
   return out;
 }
+
+// The Benchmarks page's preview: the same whichever runs are recorded, so adding one leaves it current.
+const BENCH_LINE = 'AI models each build the same Rolex in 3D from the same brief. Turn the results round and compare them.';
+const BENCH_WATCH = 'oyster-perpetual-124300';
 
 function buildPages(data) {
   const { watches, brands, picks } = data;
@@ -228,17 +236,30 @@ function buildPages(data) {
     backUp: '../',
   }));
 
+  // The Benchmarks page: only its share tags are made here
+  const bench = readFileSync(path.join(SITE, 'benchmarks', 'index.html'), 'utf8');
+  files.set('benchmarks/index.html', bench.replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, `<!-- og:start -->\n${ogTags({
+    title: 'Watch-building benchmark for AI models',
+    description: BENCH_LINE,
+    url: `${SITE_URL}benchmarks/`,
+    imageRel: 'og/benchmarks.webp',
+    imageAlt: 'A 3D model of the green Rolex Oyster Perpetual 41 that every AI model in the benchmark builds',
+    themeColor: '#24408e',
+  })}\n<!-- og:end -->`));
+
   // 3D watch share pages (full app shell with watch OG tags)
   for (const w of watches) {
-    const desc = w.lowQuality
-      ? `Interactive 3D ${w.name}. ${w.note}`
+    // A build made to compare models names its builder, in words that hold whether or not the site features it.
+    const desc = w.benchmark
+      ? `Interactive 3D ${w.shareName} as part of a comparison of AI models. Turn it, look at the dial, case, crown and bracelet, or switch to night.`
+      : w.lowQuality ? `Interactive 3D ${w.name}. ${w.note}`
       : `Interactive 3D ${w.name} — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.`;
     files.set(`watch/${w.id}/index.html`, sharePageHtml(indexNext, {
-      pageTitle: w.lowQuality ? `${w.name} (lower-quality render)` : w.name,
+      pageTitle: w.benchmark ? w.shareName : w.listName,
       description: desc,
       url: `${SITE_URL}watch/${w.id}/`,
       imageRel: `og/watch/${w.id}.webp`,
-      imageAlt: `3D render of the ${w.name} at a slight three-quarter angle showing the dial, bezel, crown, and case profile`,
+      imageAlt: `3D render of the ${w.shareName}${w.benchmark ? ',' : ''} at a slight three-quarter angle showing the dial, bezel, crown, and case profile`,
       themeColor: '#24408e',
       backUp: '../../',
     }));
@@ -251,11 +272,11 @@ function buildPages(data) {
     if (b.worth) parts.push('Worth a look');
     if (b.picks.length) parts.push(`${b.picks.length} ${b.picks.length === 1 ? 'pick' : 'picks'}`);
     let desc = `${b.knownFor} (${parts.join(' · ')}).`;
-    if (b.previewKind === 'watch' && b.previewWatch.lowQuality) {
+    if (b.previewKind === 'watch' && !b.previewWatch.benchmark && b.previewWatch.lowQuality) {
       desc += ` Preview shows a ${b.previewWatch.note}`;
     }
     const imageAlt = b.previewKind === 'watch'
-      ? `${b.name} — 3D render of the ${b.previewWatch.name}`
+      ? `${b.name} — 3D render of the ${b.previewWatch.shareName}`
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
         : `${b.name} — ratings and position on the Watch Brand Map`;
@@ -282,11 +303,12 @@ function inputHashes(data) {
   };
   const out = {
     map: sha(JSON.stringify(mapPayload)),
+    benchmarks: sha(JSON.stringify({ v: CARD_VERSION, line: BENCH_LINE, watch: BENCH_WATCH })),
     watches: {},
     brands: {},
   };
   for (const w of watches) {
-    out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.name, cam: PREVIEW_CAM }));
+    out.watches[w.id] = sha(JSON.stringify({ v: CARD_VERSION, id: w.id, name: w.written, cam: PREVIEW_CAM }));
   }
   for (const b of brands) {
     if (b.previewKind === 'watch') continue; // reuses watch image
@@ -707,6 +729,7 @@ run(async () => {
         if (entry.sha !== actualSha) problems.push(`image checksum mismatch: site/${rel}`);
       };
       checkImg('og/map.webp', wantInputs.map, manifest.map);
+      checkImg('og/benchmarks.webp', wantInputs.benchmarks, manifest.benchmarks);
       for (const w of watches) checkImg(`og/watch/${w.id}.webp`, wantInputs.watches[w.id], manifest.watches && manifest.watches[w.id]);
       for (const b of brands) {
         if (b.previewKind === 'watch') continue;
@@ -727,7 +750,7 @@ run(async () => {
       console.error(`embeds check failed (${problems.length} problem${problems.length === 1 ? '' : 's'}). Run: node tools/embeds.mjs (or --watches for 3D watch renders)`);
       return 1;
     }
-    console.log(`embeds check ok: ${counts.watches} watches, ${counts.brands} brands (${counts.brandWatch} 3D watch, ${counts.brandPick} pick photo, ${counts.brandCard} card), map, and home page`);
+    console.log(`embeds check ok: ${counts.watches} watches, ${counts.brands} brands (${counts.brandWatch} 3D watch, ${counts.brandPick} pick photo, ${counts.brandCard} card), map, benchmarks, and home page`);
     return 0;
   }
 
@@ -737,7 +760,7 @@ run(async () => {
     mkdirSync(path.dirname(p), { recursive: true });
     writeFileSync(p, html);
   }
-  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, map, index)`);
+  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, map, benchmarks, index)`);
   if (pagesOnly) return 0;
 
   // Ensure OG directories
@@ -825,6 +848,25 @@ run(async () => {
       pngToWebp(Buffer.from(mapShot.data, 'base64'), mapOut, 90);
       manifest.map = { input: wantInputs.map, sha: sha(readFileSync(mapOut)) };
       console.log(`wrote og/map.webp (${Math.round(readFileSync(mapOut).length / 1024)} KB)`);
+
+      // The Benchmarks page's card, when it is missing or its words change
+      const benchOut = path.join(OG_DIR, 'benchmarks.webp');
+      if (!existsSync(benchOut) || (manifest.benchmarks || {}).input !== wantInputs.benchmarks) {
+        const benchHtml = `<!doctype html><html><head><meta charset="utf-8"><style>
+          @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${baseUrl}fonts/Jost-latin.woff2') format('woff2')}
+          html,body{margin:0;width:${CARD_W}px;height:${CARD_H}px;overflow:hidden;background:#e7e7e2;font-family:Jost;color:#18181a}
+          img{position:absolute;right:-190px;top:0;height:${CARD_H}px}
+          div{position:absolute;left:64px;top:64px;bottom:64px;width:540px;display:flex;flex-direction:column;border-top:6px solid #18181a;padding-top:22px;box-sizing:border-box}
+          b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:104px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
+          p{font-size:30px;line-height:1.3;margin:0}
+        </style></head><body><img src="${baseUrl}og/watch/${BENCH_WATCH}.webp"><div><b>${esc(SITE_NAME)}</b><h1>one watch, many models</h1><p>${esc(BENCH_LINE)}</p></div></body></html>`;
+        await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html: benchHtml });
+        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
+        const benchShot = await page.send('Page.captureScreenshot', { format: 'png' });
+        pngToWebp(Buffer.from(benchShot.data, 'base64'), benchOut, 88);
+        manifest.benchmarks = { input: wantInputs.benchmarks, sha: sha(readFileSync(benchOut)) };
+        console.log(`wrote og/benchmarks.webp (${Math.round(readFileSync(benchOut).length / 1024)} KB)`);
+      }
 
       // 3. Brand cards (only cases 2 & 3; case 1 reuses og/watch/<id>.webp)
       const brandTargets = brands.filter((b) => b.previewKind !== 'watch');
