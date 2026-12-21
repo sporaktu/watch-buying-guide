@@ -106,6 +106,9 @@ By part:
 
 - Missing engraving: the serial in the rehaut at 6 (minutes 26 to 34 are blank), the case back, inside the clasp.
 - The clasp and the case back follow no picture of the real ones.
+- Seen from the lower right, as in the benchmark's three-quarter view, the whole dial washes out to a pale green under a
+  reflection. Found after the fourth and last look round, so not fixed; the picture is `bench/three-quarter.png` in the
+  run's pictures folder.
 - The dial is one even green; the maker's picture darkens to 0, 93, 52 toward 6.
 - From the front the upper lugs and the first links above them are paler and flatter than on the maker's picture, and the
   lower ones a little darker and bluer.
@@ -158,7 +161,7 @@ Every picture: NVIDIA GeForce RTX 5090 through ANGLE (OpenGL ES 3.2), window 144
 | `checkBand` | empty; seen to fail with the links' curve switched off |
 | Flat dial, with 3D and with `gl=0` | clean console; shows this dial and these hands (still baked with the software renderer) |
 | `node tools/data.mjs --check`, `node tools/embeds.mjs --check` | exit 0 |
-| GMT-Master II six views | unchanged; no file outside this watch's own was edited |
+| GMT-Master II six views | unchanged; no shared code was edited |
 
 Close-up cameras used each round (`name=az,el,dist,x,y,z`):
 
