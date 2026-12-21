@@ -1,9 +1,99 @@
+// Case back: plain, screw-down, steel; no engraving. No picture of it was found, so the whole section is an estimate
+// inside the radii and depth of dims.js. From the centre out: a finely satin disc, very slightly domed, with a straight
+// grain from 12 to 6; a polished rounded step; the steep ring of tool flutes; a polished rounded shoulder that turns
+// up into the mid-case. It faces -Z.
 import * as THREE from '../../vendor/three.module.js';
-import { lathe } from '../../kit/geo.js';
+import { TAU, BRUSH_TILE, gridGeo, lathe, faceted, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
-export async function buildBack({ M }) {
+// All estimates, mm. Heights are z (negative is away from the dial).
+const BACK = {
+  flutes: 144,          // 0.57 apart at the middle of the ring
+  fluteDepth: 0.17,
+  fluteZ0: -1.9,        // the ring's inner edge, at D.backFluteR0
+  fluteZ1: -0.95,       // its outer edge, at D.backFluteR1
+  domeRise: 0.14,       // centre of the disc to its rim
+  tuck: 0.2,            // how far the outer wall runs up into the case
+};
+
+// One flute across, as a share of the depth: a flat crest, then a rounded groove.
+const GROOVE = [0, 0, 0.75, 1, 0.75];
+
+// Half the kit's tile and a shallow grain: a finer satin than the case's brushing.
+const GRAIN_TILE = BRUSH_TILE / 2;
+
+const smooth = (t) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x); };
+
+const mesh = (geo, mat, name) => {
+  const m = new THREE.Mesh(geo, mat);
+  m.name = name; m.castShadow = true; m.receiveShadow = true;
+  return m;
+};
+
+/** The satin disc. UVs are planar so the grain runs straight, U from 6 to 12, with no pinch at the middle. */
+function centreGeo(rim, segs, rings) {
+  const at = (i, j) => { const r = D.backFlatR * i / rings, a = TAU * j / segs; return [r * Math.cos(a), r * Math.sin(a), r]; };
+  return gridGeo(rings + 1, segs, (i, j, o) => {
+    const [x, y, r] = at(i, j);
+    o[0] = x; o[1] = y; o[2] = D.backZ + (rim - D.backZ) * (r / D.backFlatR) ** 2;
+  }, (i, j, o) => {
+    const [x, y] = at(i, j);
+    o[0] = y / GRAIN_TILE; o[1] = x / GRAIN_TILE;
+  }, { closedJ: true, flip: true });
+}
+
+export function buildBack({ M }) {
+  const B = BACK;
   const group = new THREE.Group();
-  group.add(new THREE.Mesh(lathe([[[0, D.backZ], [D.backR, D.backZ], [D.backR, 0.2], [0, 0.2]]]), M.satin));
+  const segs = B.flutes * 2;
+  const rim = D.backZ + B.domeRise;
+
+  const centre = centreGeo(rim, segs, 10);
+  const satin = M.satin.clone();
+  satin.normalScale.setScalar(0.22);
+
+  // A thin chamfer round the disc, then a roll that starts level and steepens toward the flutes.
+  const r0 = D.backFlatR + 0.14, z0 = rim + 0.09, r1 = D.backFluteR0 - 0.15, z1 = B.fluteZ0 - 0.04;
+  const roll = Array.from({ length: 15 }, (_, i) => [r0 + (r1 - r0) * i / 14, z0 + (z1 - z0) * (i / 14) ** 2.4]);
+  const step = lathe([
+    [[D.backFlatR, rim], [r0, z0]],
+    roll,
+    [[r1, z1], [D.backFluteR0, B.fluteZ0]],
+  ], { segs });
+
+  // Flat facets, so every flute has its own two flanks and floor; the cut runs out at both edges of the wall.
+  const n = 8;
+  const wall = Array.from({ length: n + 1 }, (_, i) => [
+    D.backFluteR0 + (D.backFluteR1 - D.backFluteR0) * i / n, B.fluteZ0 + (B.fluteZ1 - B.fluteZ0) * i / n]);
+  const nr = B.fluteZ1 - B.fluteZ0, nz = D.backFluteR0 - D.backFluteR1, len = Math.hypot(nr, nz);
+  const cut = (phi, t) => GROOVE[Math.round(phi * B.flutes * GROOVE.length / TAU) % GROOVE.length] * smooth(t / 0.12) * smooth((1 - t) / 0.12);
+  const flutes = faceted(lathe([wall], {
+    segs: B.flutes * GROOVE.length,
+    mod: (r, z, phi, t) => { const d = B.fluteDepth * cut(phi, t); return [r - d * nr / len, z - d * nz / len]; },
+    shade: (r, z, phi, t) => 1 - 0.45 * cut(phi, t),
+  }));
+
+  // The ring has more columns than its neighbours; a strip just under each join closes the hairline between them.
+  const slope = -nr / nz, under = (r) => [[r - 0.06, B.fluteZ0 + (r - D.backFluteR0) * slope - 0.02 * slope + 0.04],
+    [r + 0.04, B.fluteZ0 + (r - D.backFluteR0) * slope + 0.04]];
+  const backing = lathe([under(D.backFluteR0), under(D.backFluteR1)], { segs });
+
+  // A narrow land, then a quarter of an ellipse from facing back to facing outward, and the wall into the case.
+  const landR = D.backFluteR1 + 0.4, landZ = B.fluteZ1 + 0.1, topZ = 0.02;
+  const quarter = Array.from({ length: 19 }, (_, i) => {
+    const a = i / 18 * Math.PI / 2;
+    return [landR + (D.backR - landR) * Math.sin(a), topZ - (topZ - landZ) * Math.cos(a)];
+  });
+  const shoulder = lathe([
+    [[D.backFluteR1, B.fluteZ1], [D.backFluteR1 + 0.14, landZ]],
+    [[D.backFluteR1 + 0.14, landZ], ...quarter],
+    [[D.backR, topZ], [D.backR, B.tuck]],
+  ], { segs });
+
+  group.add(
+    mesh(centre, satin, 'case back centre'),
+    mesh(merge([step, shoulder, backing]), M.polished, 'case back step and shoulder'),
+    mesh(flutes, M.polishedAO, 'case back flutes'),
+  );
   return { group };
 }
