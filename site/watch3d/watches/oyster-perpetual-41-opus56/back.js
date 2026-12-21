@@ -1,19 +1,20 @@
-// Case back: plain, screw-down, steel; no engraving. No picture of it was found, so the whole section is an estimate
-// inside the radii and depth of dims.js. From the centre out: a finely satin disc, very slightly domed, with a straight
-// grain from 12 to 6; a polished rounded step; the steep ring of tool flutes; a polished rounded shoulder that turns
-// up into the mid-case. It faces -Z.
+// Case back: plain, screw-down, steel, with no engraving, as two dealers' photographs of a 124300 show it. Its radii are
+// measured there; its heights are estimates inside the depth of dims.js. From the centre out: a finely satin disc, very
+// slightly domed, with a straight grain from 12 to 6; a smooth rounded step; the steep ring of tool flutes; a flat ring
+// brushed in circles, which covers the inner ends of the end links. It faces -Z.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, faceted, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
 // All estimates, mm. Heights are z (negative is away from the dial).
 const BACK = {
-  flutes: 144,          // 0.57 apart at the middle of the ring
+  flutes: 144,          // 0.63 apart at the middle of the ring
   fluteDepth: 0.17,
   fluteZ0: -1.9,        // the ring's inner edge, at D.backFluteR0
   fluteZ1: -0.95,       // its outer edge, at D.backFluteR1
   domeRise: 0.14,       // centre of the disc to its rim
   tuck: 0.2,            // how far the outer wall runs up into the case
+  edge: 0.12,           // the small chamfer at the ring's outer edge
 };
 
 // One flute across, as a share of the depth: a flat crest, then a rounded groove.
@@ -42,7 +43,7 @@ function centreGeo(rim, segs, rings) {
   }, { closedJ: true, flip: true });
 }
 
-export function buildBack({ M }) {
+export function buildBack({ M, F }) {
   const B = BACK;
   const group = new THREE.Group();
   const segs = B.flutes * 2;
@@ -78,21 +79,15 @@ export function buildBack({ M }) {
     [r + 0.04, B.fluteZ0 + (r - D.backFluteR0) * slope + 0.04]];
   const backing = lathe([under(D.backFluteR0), under(D.backFluteR1)], { segs });
 
-  // A narrow land, then a quarter of an ellipse from facing back to facing outward, and the wall into the case.
-  const landR = D.backFluteR1 + 0.4, landZ = B.fluteZ1 + 0.1, topZ = 0.02;
-  const quarter = Array.from({ length: 19 }, (_, i) => {
-    const a = i / 18 * Math.PI / 2;
-    return [landR + (D.backR - landR) * Math.sin(a), topZ - (topZ - landZ) * Math.cos(a)];
-  });
-  const shoulder = lathe([
-    [[D.backFluteR1, B.fluteZ1], [D.backFluteR1 + 0.14, landZ]],
-    [[D.backFluteR1 + 0.14, landZ], ...quarter],
-    [[D.backR, topZ], [D.backR, B.tuck]],
-  ], { segs });
+  // The flat ring, brushed in circles, with a bright chamfer at each edge and an upright wall into the case.
+  const landR = D.backFluteR1 + 0.1, landZ = B.fluteZ1 - 0.06, R = D.backRingR, e = B.edge;
+  const ring = lathe([[[landR, landZ], [R - e, landZ]], [[R, landZ + e], [R, B.tuck]]], { segs });
+  const edges = lathe([[[D.backFluteR1, B.fluteZ1], [landR, landZ]], [[R - e, landZ], [R, landZ + e]]], { segs });
 
   group.add(
     mesh(centre, satin, 'case back centre'),
-    mesh(merge([step, shoulder, backing]), M.polished, 'case back step and shoulder'),
+    mesh(merge([step, edges, backing]), F.side, 'case back step and edges'),
+    mesh(ring, M.brushed, 'case back ring'),
     mesh(flutes, M.polishedAO, 'case back flutes'),
   );
   return { group };

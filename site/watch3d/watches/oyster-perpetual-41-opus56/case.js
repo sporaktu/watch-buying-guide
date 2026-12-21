@@ -10,6 +10,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
 import { coronetOutline } from './coronet.js';
+import { sans, cutNormals } from './dial.js';
 
 const IN_X = D.lugGap / 2;
 // Estimates, from the three-quarter photographs.
@@ -186,6 +187,7 @@ function rail(s, marks) {
 /** What closes the body between the lugs at 12 and 6: the flat wall, and the case top and underside behind it. */
 function between() {
   const walls = [], tops = [], floors = [], half = IN_X + EDGE_IN;
+  let wall12 = null;
   const xs = Array.from({ length: 25 }, (_, j) => -half + 2 * half * j / 24);
   for (const sy of [1, -1]) {
     const grid = (ts, at, n, uv) => surface(ts.map(t => xs.map((x) => { const p = at(x, t); return { p, n: typeof n === 'function' ? n(p) : n, uv: uv(p) }; })));
@@ -194,7 +196,9 @@ function between() {
     // in a shelf. Only the two corners beside the lugs rise nearly to the case top.
     const ground = (y) => lugTop(y) - 0.15;   // sunk, so that the end link's top covers it
     const zu = lugUnder(D.wallY), flat = (p) => [p[0] / BRUSH_TILE, p[2] / BRUSH_TILE];
-    walls.push(grid([0, 0.5, 1], (x, t) => [x, sy * D.wallY, zu + (SHELF_Z - zu) * t], [0, sy, 0], flat));
+    // the wall at 12 carries the engraving, so it is a piece of its own, mapped from corner to corner as read from outside
+    if (sy > 0) wall12 = grid([0, 0.5, 1], (x, t) => [x, D.wallY, zu + (SHELF_Z - zu) * t], [0, 1, 0], (p) => [(half - p[0]) / (2 * half), (p[2] - zu) / (SHELF_Z - zu)]);
+    else walls.push(grid([0, 0.5, 1], (x, t) => [x, sy * D.wallY, zu + (SHELF_Z - zu) * t], [0, sy, 0], flat));
     tops.push(grid([0, 1], (x, t) => [x, sy * (OPEN_R - 1.5 + (D.wallY - OPEN_R + 1.5) * t), SHELF_Z], [0, 0, 1], long));
     const x0 = Math.sqrt(OPEN_R ** 2 - D.wallY ** 2), circle = (x) => Math.sqrt(OPEN_R ** 2 - x * x);
     for (const s of [1, -1]) {
@@ -206,7 +210,39 @@ function between() {
     }
     floors.push(grid([0, 0.5, 1], (x, t) => { const yi = Math.sqrt(UNDER_IN_R ** 2 - x * x), y = yi + (D.wallY - yi) * t; return [x, sy * y, lugUnder(y)]; }, (p) => skin(IN_X, p[1], -1).n, long));
   }
-  return { walls, tops, floors };
+  return { walls, wall12, tops, floors };
+}
+
+/**
+ * The wall between the lugs at 12, as on two dealers' photographs of a 124300 with the bracelet off: the reference, a milled
+ * slot for the end link, and under it ORIG. ROLEX DESIGN. The end link covers all of it. The wall at 6 stays plain: no
+ * picture of it was found, and the real one carries nothing that could be copied from another watch.
+ */
+function engravedWall(M) {
+  const half = IN_X + EDGE_IN, zu = lugUnder(D.wallY), k = 1536 / (2 * half), c = document.createElement('canvas');
+  c.width = 1536; c.height = Math.round((SHELF_Z - zu) * k);
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 1400; i++) {   // the grain runs along the wall
+    x.fillStyle = `rgba(255,255,255,${0.02 + 0.05 * rnd()})`;
+    x.fillRect(rnd() * c.width - 200, Math.floor(rnd() * c.height), 150 + 500 * rnd(), 1);
+  }
+  x.setTransform(k, 0, 0, -k, c.width / 2, c.height + zu * k);   // mm: to the reader's right, and height z
+  x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(-6.65, 1.95, 13.3, 1.2);
+  x.fillStyle = '#fff';
+  [...'124300'].forEach((ch, i) => { const at = (i - 2.5) * 1.35; sans(x, ch, at - 0.31, at + 0.31, 4.35, 0.84, 0.12); });
+  const wide = { I: 0.13, '.': 0.13, L: 0.52, E: 0.56, ' ': 0.1 }, text = [...'ORIG. ROLEX DESIGN'], w = (ch) => wide[ch] || 0.66;
+  const gap = (9.8 - text.reduce((s, ch) => s + w(ch), 0)) / (text.length - 1);
+  let at = -4.9;
+  for (const ch of text) { if (ch !== ' ') sans(x, ch, at, at + w(ch), 0.75, 0.82, 0.14); at += w(ch) + gap; }
+  x.setTransform(1, 0, 0, 1, 0, 0);
+  cutNormals(x, c.width, c.height, 4, 6);
+  const steel = M.satin.clone();
+  steel.map = null; steel.normalMap = new THREE.CanvasTexture(c); steel.normalMap.anisotropy = M.maxAniso; steel.normalScale.setScalar(1);
+  steel.color.multiplyScalar(0.8);   // what the brushing's own picture takes off the satin beside it
+  return steel;
 }
 
 // ---- crown: built along +Z from the case's centre (z here is the watch's x), then laid along +X ----
@@ -395,6 +431,7 @@ export function buildCase({ M, renderer, report }) {
     part(merge([right.under, left.under, ...mid.floors]), M.brushed, 'case underside'),
     part(merge([...right.faces, ...left.faces, ...mid.walls]), M.satin, 'lug inner faces and wall'),
     crown(M, room),
+    part(mid.wall12, engravedWall(M), 'case wall at 12, engraved'),
   );
 
   const box = new THREE.Box3(), r3 = (v) => +v.toFixed(3);

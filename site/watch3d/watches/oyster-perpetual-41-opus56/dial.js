@@ -82,6 +82,7 @@ const SANS = {
   D: [['M', 0, 0], ['L', 0, 1, 0.42, 1], ['C', 0.82, 1, 1, 0.82, 1, 0.5], ['C', 1, 0.18, 0.82, 0, 0.42, 0], ['L', 0, 0]],
   E: [['M', 1, 1], ['L', 0, 1, 0, 0, 1, 0], ['M', 0, 0.51], ['L', 0.88, 0.51]],
   F: [['M', 1, 1], ['L', 0, 1, 0, 0], ['M', 0, 0.48], ['L', 0.86, 0.48]],
+  G: [['M', 1, 0.78], ['C', 0.95, 0.93, 0.78, 1, 0.53, 1], ['C', 0.18, 1, 0, 0.86, 0, 0.62], ['L', 0, 0.38], ['C', 0, 0.14, 0.18, 0, 0.53, 0], ['C', 0.8, 0, 1, 0.08, 1, 0.3], ['L', 1, 0.46, 0.56, 0.46]],
   H: [['M', 0, 0], ['L', 0, 1], ['M', 1, 0], ['L', 1, 1], ['M', 0, 0.5], ['L', 1, 0.5]],
   I: [['M', 0.5, 0], ['L', 0.5, 1]],
   L: [['M', 0, 1], ['L', 0, 0, 1, 0]],
@@ -96,9 +97,17 @@ const SANS = {
   V: [['M', 0, 1], ['L', 0.5, 0, 1, 1]],
   W: [['M', 0, 1], ['L', 0.25, 0, 0.5, 0.95, 0.75, 0, 1, 1]],
   Y: [['M', 0, 1], ['L', 0.5, 0.45, 1, 1], ['M', 0.5, 0.45], ['L', 0.5, 0]],
+  // only for the engraving between the lugs (case.js): its 3 has a flat top
+  X: [['M', 0, 1], ['L', 1, 0], ['M', 1, 1], ['L', 0, 0]],
+  '.': [['M', 0.5, 0], ['L', 0.5, 0.001]],
+  0: [['M', 0.5, 1], ['C', 0.16, 1, 0, 0.84, 0, 0.6], ['L', 0, 0.4], ['C', 0, 0.16, 0.16, 0, 0.5, 0], ['C', 0.84, 0, 1, 0.16, 1, 0.4], ['L', 1, 0.6], ['C', 1, 0.84, 0.84, 1, 0.5, 1]],
+  1: [['M', 0.1, 0.76], ['L', 0.55, 1, 0.55, 0]],
+  2: [['M', 0, 0.76], ['C', 0, 0.92, 0.2, 1, 0.5, 1], ['C', 0.8, 1, 1, 0.9, 1, 0.72], ['C', 1, 0.48, 0.4, 0.3, 0, 0], ['L', 1, 0]],
+  3: [['M', 0.05, 1], ['L', 0.95, 1, 0.45, 0.6], ['C', 0.8, 0.6, 1, 0.5, 1, 0.3], ['C', 1, 0.1, 0.8, 0, 0.5, 0], ['C', 0.2, 0, 0.03, 0.08, 0, 0.22]],
+  4: [['M', 0.72, 0], ['L', 0.72, 1, 0, 0.3, 1, 0.3]],
 };
 /** One sans letter with its ink from x0 to x1 and y0 to y0 + cap, `w` thick, its corners a little rounded. */
-function sans(x, ch, x0, x1, y0, cap, w) {
+export function sans(x, ch, x0, x1, y0, cap, w) {
   const ax = x0 + w / 2, ay = y0 + w / 2, sx = x1 - x0 - w, sy = cap - w, soft = w * 0.3;
   const X = (u) => ax + u * sx, Y = (v) => ay + v * sy;
   const path = new Path2D();
@@ -356,6 +365,29 @@ const RING = Array.from({ length: 60 }, (_, i) => (i === 0 ? '*' : i <= 25 ? 'RO
 const CELLS = ' *ROLEX', CELL_W = 256, CELL_H = 210;
 const LEAN = [64, 80];            // degrees up from the dial's plane that the shading normals point, foot and top
 const FLOOR = D.dialZ - 0.22;     // the rehaut runs on below the plate
+/**
+ * Turns a canvas painted white on black (white is cut away) into the normal map of that cut. Each pass softens the walls,
+ * until a thin stroke is one rounded groove; `deep` is how steep they are.
+ */
+export function cutNormals(x, w, h, passes, deep) {
+  const px = x.getImageData(0, 0, w, h), src = px.data;
+  let H = Float32Array.from({ length: w * h }, (_, i) => src[i * 4] / 255);
+  for (let pass = 0; pass < passes; pass++) {
+    const B = H.slice();
+    for (let j = 2; j < h - 2; j++) for (let i = 2; i < w - 2; i++) {
+      const k = j * w + i;
+      B[k] = (H[k] * 2 + H[k - 1] + H[k + 1] + H[k - w] + H[k + w] + H[k - 2] + H[k + 2] + H[k - 2 * w] + H[k + 2 * w]) / 10;
+    }
+    H = B;
+  }
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const k = j * w + i, gx = i && i < w - 1 ? (H[k + 1] - H[k - 1]) * deep : 0, gy = j && j < h - 1 ? (H[k - w] - H[k + w]) * deep : 0;
+    const l = Math.hypot(gx, gy, 1);   // cut in, so the slope is the drawing's own, not its reverse
+    src[k * 4] = 127.5 + 127.5 * gx / l; src[k * 4 + 1] = 127.5 + 127.5 * gy / l; src[k * 4 + 2] = 127.5 + 127.5 / l; src[k * 4 + 3] = 255;
+  }
+  x.putImageData(px, 0, 0);
+}
+
 /** The engraving as a normal map: one cell to each character, cut with soft edges. */
 function engraving(aniso) {
   const w = CELL_W * CELLS.length, c = document.createElement('canvas');
@@ -372,23 +404,7 @@ function engraving(aniso) {
     else { const half = SERIF[ch][0] * cap * 0.44; serif(x, ch, -half, half, y0, cap); }
     x.restore();
   });
-  const px = x.getImageData(0, 0, w, CELL_H), src = px.data;
-  let H = Float32Array.from({ length: w * CELL_H }, (_, i) => src[i * 4] / 255);
-  for (let pass = 0; pass < 34; pass++) {   // soften the walls of the cut until a stroke is one rounded groove
-    const B = H.slice();
-    for (let j = 2; j < CELL_H - 2; j++) for (let i = 2; i < w - 2; i++) {
-      const k = j * w + i;
-      B[k] = (H[k] * 2 + H[k - 1] + H[k + 1] + H[k - w] + H[k + w] + H[k - 2] + H[k + 2] + H[k - 2 * w] + H[k + 2 * w]) / 10;
-    }
-    H = B;
-  }
-  const DEEP = 2.5;
-  for (let j = 0; j < CELL_H; j++) for (let i = 0; i < w; i++) {
-    const k = j * w + i, gx = i && i < w - 1 ? (H[k + 1] - H[k - 1]) * DEEP : 0, gy = j && j < CELL_H - 1 ? (H[k - w] - H[k + w]) * DEEP : 0;
-    const l = Math.hypot(gx, gy, 1);   // cut in, so the slope is the drawing's own, not its reverse
-    src[k * 4] = 127.5 + 127.5 * gx / l; src[k * 4 + 1] = 127.5 + 127.5 * gy / l; src[k * 4 + 2] = 127.5 + 127.5 / l; src[k * 4 + 3] = 255;
-  }
-  x.putImageData(px, 0, 0);
+  cutNormals(x, w, CELL_H, 34, 2.5);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = aniso;
   return t;

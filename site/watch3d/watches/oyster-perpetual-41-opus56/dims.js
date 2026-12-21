@@ -23,11 +23,12 @@ export const D = {
   crownX0: 20.32,       // fluted body from here (a dark tube closes the gap to the flank)...
   crownX1: 22.53,       // ...to its end face, which carries the coronet and one bar
   crownFlutes: 24,      // counted from the front picture: one every 14.8 degrees
-  // --- case back (back.js): everything below z = 0 inside backR ---
-  backR: 15.8,          // outer edge of the back, where it meets the mid-case's flat underside
-  backFluteR1: 13.5,    // fluted ring, outer...
-  backFluteR0: 12.6,    // ...and inner edge
-  backFlatR: 10.0,      // flat centre
+  // --- case back (back.js): everything below z = 0 inside backRingR. Radii measured on two dealers' photographs ---
+  backRingR: 18.2,      // the flat brushed ring round the back; it covers the inner ends of the end links
+  backR: 15.8,          // the opening in the mid-case's underside, hidden under that ring
+  backFluteR1: 14.7,    // fluted ring, outer...
+  backFluteR0: 14.0,    // ...and inner edge
+  backFlatR: 11.4,      // flat centre
   backZ: -2.6,          // its lowest point (the flat centre)
   // --- bezel, crystal and gasket (bezel.js): everything above the case top ---
   bezelZ0: 6.04,        // its underside, 0.04 above the case top
@@ -137,6 +138,7 @@ export function checkDims() {
   need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR, 'a hand is longer than the dial');
   need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= 2.85, 'the lug tip is thinner than a link');
   need(Math.abs(flankX(0) - D.caseR) < 1e-9 && flankX(D.lugTipY) > D.lugGap / 2 + 1.5, 'the lug is too narrow at its tip');
-  need(D.backR < flankX(D.backR * 0.7) && D.backR < D.wallY && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backR && D.backFlatR < D.backFluteR0, 'the case back radii are out of order');
+  for (let y = 0; y < D.backRingR; y += 0.5) need(Math.sqrt(D.backRingR ** 2 - y * y) < flankX(y) - 0.6, `the back's ring is wider than the case at y ${y}`);
+  need(D.backR < D.backRingR - 1 && D.backR < flankX(D.backR * 0.7) && D.backR < D.wallY && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backR && D.backFlatR < D.backFluteR0, 'the case back radii are out of order');
   return bad;
 }
