@@ -195,7 +195,7 @@ This was tried on a copy with pull request 75 as it stood on 21 December 2026, a
 The main watch list and the random pick show one build of each benchmark. In `site/watches.js`, change one id:
 
 ```js
-window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56' };
+window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56', other: 'datejust-36-126233' };
 ```
 
 Nothing has to be rebuilt. The build takes the plain name, "Rolex Oyster Perpetual 41", with its model in the caption;
