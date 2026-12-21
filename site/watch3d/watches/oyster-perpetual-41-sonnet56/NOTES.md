@@ -74,6 +74,8 @@ The seconds hand and the coronets do not glow.
   is a canvas texture.
 - Each bracelet link's top is made for its own two joints, so the run reads as one curve.
 - The crystal has a faint glint on its chamfer to suggest the edge.
+- The fillers inside the bracelet joints are painted mid grey, lighter than a real gap's shadow, so that the run
+  reads as one band of metal.
 - The end link's inner end runs under the case rim, which hides it.
 - The hand facets' normals are tilted more than the metal's real slope, so that one half of a hand always reads
   light and the other darker.

@@ -37,6 +37,9 @@ const CROWN_CENTRE = SZ.crownCentre;
 const RIM = SZ.edge + 0.15;                  // a dark filler stops this far inside the bracelet's edge
 // NOT IN DIMS: screw heads, read off the clasp picture (the head fills a little over half of the link's flank).
 const HEAD_R = 0.85;
+// The paint of the joint fillers. Near black they read as notches that break the run into separate links; on the
+// dealer's side picture the joints are only a fine grey line.
+const JOINT_GREY = 0.6;
 const SLOT_HALF = 0.14;
 const PROUD = 0.02;
 const REMOVABLE = 3;                         // links next to the clasp that show screws
@@ -88,7 +91,7 @@ function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.4, caps = [true, true]
 }
 
 /** A closed polygon of [y, z] pushed from xa to xb, flat faces: the dark fillers. */
-function prism(poly, xa, xb, grey = 0.06) {
+function prism(poly, xa, xb, grey = JOINT_GREY) {
   const q = polyArea(poly) < 0 ? poly.slice().reverse() : poly;
   const t = [], n = q.length;
   for (let i = 0; i < n; i++) {
@@ -329,7 +332,7 @@ function linkGeometry(k, prof, tongues, { screws, headSide }) {
   }
   // the pin seen in the hairlines: a dark disc and a strip along the screw line, inside both rounds
   const strip = [[-1.1, -0.28], [1.1, -0.28], [1.1, 0.28], [-1.1, 0.28]];
-  for (const x of [(r0[0].x1 + r0[1].x0) / 2, (r0[1].x1 + r0[2].x0) / 2]) dark.push(flat(washer(x), 0.06), prism(strip, x - 0.012, x + 0.012));
+  for (const x of [(r0[0].x1 + r0[1].x0) / 2, (r0[1].x1 + r0[2].x0) / 2]) dark.push(flat(washer(x), JOINT_GREY), prism(strip, x - 0.012, x + 0.012));
   // a web inside the link where its three bars lie side by side: it shuts the two hairlines, along the link's curve
   const rm = at(P / 2), w0 = 0.95, w1 = P - 0.95;
   for (let i = 0; i < 6; i++) {
@@ -425,7 +428,7 @@ export function buildBracelet({ M, report }) {
   }
 
   // Shadow inside the joints: no light of its own, and it takes the grey painted on it.
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x7c8086, metalness: 0, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide });
   darkMat.envMapIntensity = 0.25;
 
   const group = new THREE.Group();
