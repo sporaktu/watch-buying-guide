@@ -100,6 +100,12 @@ export function makeFinish(M, renderer) {
   // The clasp's own steel: polished for its edges and flanks, satin for the faces of the blades.
   const shop = makeRoom(renderer, claspLight), claspEdge = M.polishedAO.clone(), claspBlade = M.satin.clone();
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
-  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.1 });
+  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.5 });
+  // The key lamp mirrored straight off a flat blade burnt it white, paler than the page: by day the lamps' glint is cut.
+  claspBlade.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
+  };
+  claspBlade.customProgramCacheKey = () => 'op41-opus56-clasp-blade';
   return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, dispose: () => { tent.dispose(); shop.dispose(); } };
 }
