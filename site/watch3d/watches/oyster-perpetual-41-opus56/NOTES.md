@@ -107,6 +107,8 @@ By part:
 - Missing engraving: the serial in the rehaut at 6 (minutes 26 to 34 are blank), the case back, inside the clasp.
 - The clasp and the case back follow no picture of the real ones.
 - The dial is one even green; the maker's picture darkens to 0, 93, 52 toward 6.
+- From the front the upper lugs and the first links above them are paler and flatter than on the maker's picture, and the
+  lower ones a little darker and bluer.
 - The bezel is darker than the maker's in a band about 20 degrees above 3 o'clock.
 - The case is 2% wider on the screen than on the maker's picture at 9 to 3 (20.28 against 19.90 half width), from the
   nearer camera.
