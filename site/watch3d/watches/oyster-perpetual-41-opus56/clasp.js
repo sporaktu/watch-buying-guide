@@ -26,7 +26,7 @@ import { domed, plate } from '../../kit/finishes.js';
 import { BAND, rowsAt, solveBand } from './band.js';
 import { coronetOutline } from './coronet.js';
 
-/** mm. Heights are outward from the screws' line, before the arch is added. All estimates. */
+/** mm. Heights are outward from the screws' line, before the arch is added. Read off slanted photographs or estimated. */
 export const CLASP = {
   half: 8.22,          // half the cover's width at its lower edge: 0.12 outside the links, so its wall clears their flanks
   bulge: 0.12,         // the wall stands out this much in its middle

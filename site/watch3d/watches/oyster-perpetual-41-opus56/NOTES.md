@@ -30,6 +30,10 @@ green from the lower right, a clasp that looked see-through, hands with black ha
 looking for the engravings, a dealer's photographs of the closed clasp and the case back turned up, so both were
 corrected to them.
 
+The second review asked for the photographs' link count and a clasp inside that is not black. The bracelet went from
+five links a side to seven above the clasp and five below, the clasp's inside became brushed steel, its long edges
+polished steel, and the hands' dark facets were softened.
+
 ## What is modelled
 
 - Head: mid-case with four lugs (brushed tops, polished flanks), screw-down crown with 5 raised points and a bar on its
@@ -37,9 +41,11 @@ corrected to them.
 - Dial: gloss plate, print, 46 minute marks, 11 square pips, 11 markers (8 single, 3 pairs) as bevelled frames round
   sunk lume, applied coronet, engraved rehaut, steel ledge.
 - Hands: two facets each with a centre ridge, lume strips on the hour and minute hands, cap with a pin, stepped post.
-- Bracelet: end links and five links a side in three rows, rounded across and along, taper 20.94 to 16.2.
-  The three joints next to the clasp on each half show a slotted screw head on one side (9 o'clock on the upper half, 3
-  o'clock on the lower) and a plain pin end on the other.
+- Bracelet: end links, then seven links on the 12 o'clock half and five on the 6 o'clock half, in three rows, rounded
+  across and along, taper 20.94 to 16.2. The joints of the last three links above the clasp and the last two below
+  show a slotted screw head on one side (9 o'clock on the upper half, 3 o'clock on the lower) and a plain pin end on
+  the other. The clasp sits lower than the middle and leans 15.2 degrees, as it does on a wrist when the halves are
+  uneven.
 - Clasp: cover in two pieces parted by a curved split, with a raised middle row and the coronet, side walls, two folding
   blades, hinges, catch, Easylink link.
 - Back: plain screw-down back: a flat ring brushed in circles, a narrow ring of tool flutes, a smooth step, a satin
@@ -82,8 +88,9 @@ crown is screwed down.
   of their own (`sideLight` in `finish.js`), 30% darker straight on so the bracelet does not melt into the pale page.
   The crown's flutes keep the site's studio.
 - **The clasp mirrors a darker room** (`claspLight`). In the white tent its polished parts took the page's own colour
-  and looked like holes. A dark filling sits behind the blades, and by day the lamps' glint on the blades is cut by 90%:
-  from the lower right it burnt them white.
+  and looked like holes. The cover's long edges and its inside have a brighter room of their own (`coverLight`), so
+  that they stay lighter than the blades. A steel core sits behind the blades, and by day the lamps' glint on the
+  blades is cut by 90%: from the lower right it burnt them white.
 - **The lacquer's clear coat is held down**, both its reflection of the studio and the lamps' highlight on it. Left
   alone, the two washed the dial out to a pale green from the lower right.
 - **The bezel mirrors its own white room** with one black flag, placed to match the maker's front. The shading of its
@@ -92,7 +99,7 @@ crown is screwed down.
   a small room of their own. The rehaut and ledge ignore the warm lamps, and the rehaut's shading leans to the viewer,
   so that it reads as steel and not as a tinted ring.
 - **The hands' facets** are shaded as if they leaned 12 degrees, and 4 degrees outward along the hand; the metal leans
-  about 5. Both facets are bright from the front, and one goes dark only as the watch turns.
+  about 5. Both facets are bright from the front, and one turns mid-grey, not black, as the watch tips.
 - **The green** is painted at 0.74 of the measured colour, because the studio lights it brighter; on the screen it
   measures 7, 111, 64 against the maker's 0, 113, 66.
 - **The markers' reflection** in the lacquer is a mirrored copy seen through a slightly clear plate. The end bevels of
@@ -116,8 +123,8 @@ By part:
 - Bezel: roll radius 0.5, skirt radius 19.2, gasket at z 7.86.
 - Dial: relief of the markers, pips and coronet, depth of the engraving, the ledge's curve.
 - Hands: thickness 0.16, 0.15 and 0.12, the cap's dome, the pin, the post's steps.
-- Bracelet: edge radius 0.04, end radii 1.10 above and 1.15 below, that exactly three joints a half
-  carry screws, and the screw heads' sizes.
+- Bracelet: edge radius 0.04, end radii 1.10 above and 1.15 below, that exactly three links above
+  the clasp and two below carry screws, and the screw heads' sizes.
 - Clasp: its sizes, read off slanted photographs: where the split falls, the middle row's 0.2 step, the coronet's height
   of 4.5. The whole wrist side is drawn from how a folding clasp with an extension link has to work.
 - Back: every height; 144 flutes 0.17 deep, dome 0.14.
@@ -125,11 +132,9 @@ By part:
 ## Known faults
 
 - Missing engraving: the serial in the rehaut at 6 (minutes 26 to 34 are blank) and whatever is inside the clasp.
-- The long polished edges of the clasp's cover are dark grey where the photographs show them bright. A lighter room for
-  the clasp was tried: it gained little there and made the blades' rivets fade.
 - The clasp's wrist side follows no picture of a real one.
-- The upper half of the bracelet has five links. Three photographed 124300s have six or seven there and five on the
-  lower half; the model's is a bracelet sized for a small wrist, with the clasp in the middle.
+- The clasp leans 15.2 degrees, because seven links above and five below cannot close round a level one. With 12 links
+  the bracelet is 155.4 mm round. A third photographed 124300 has six links above, probably with one taken out.
 - The dial is one even green; the maker's picture darkens to 0, 93, 52 toward 6.
 - From the front the upper lugs and the first links above them are paler and flatter than on the maker's picture, and
   the lower ones a little darker and bluer.
@@ -138,11 +143,9 @@ By part:
   nearer camera.
 - Which long bevel of a marker is black does not match the maker's at every hour. Tiny light dots show in the rehaut's
   letters at 4x, and the coronet's edge is slightly jagged at three-quarters.
-- The hands still show black at some angles: one facet of the hour hand from the lower right, one of the minute hand
-  from the lower left, and a thin dark side on the seconds hand from all four tipped headings. From the front, hero and
-  dial cameras all three are bright. A hand pointing near 336 or 156 degrees shows two bright facets.
-- From above, tipped to either side, the inside of the clasp's cover is a flat black strip beside the blades, with a
-  hard step to white near the split. The dark filling behind the blades shows there as a small black block.
+- One facet of a hand turns mid-grey at some tipped headings. A hand pointing near 336 or 156 degrees shows two bright
+  facets.
+- From above, tipped to either side, a thin black line shows in the gap under the clasp's lower hinge.
 - The third row of seams at 6 sits 2 to 3 mm (outer rows) and 6 mm (centre row) higher than on the maker's flat-laid
   picture, because this bracelet is closed and curves away.
 - The highlight near a link's end stops at a hard line in the brushing. A thin line shows where the end link meets the
@@ -157,15 +160,15 @@ The clasp does not open; the crown does not unscrew.
 
 ## Measures
 
-- 812,644 triangles and 141 draw calls as the stage counts them (shadow pass included; limits 850,000 and 300), 61
-  geometries, 18 textures.
+- 827,558 triangles and 141 draw calls as the stage counts them (shadow pass included; limits 850,000 and 300), 83
+  geometries, 19 textures.
 - Triangles and draw calls by part, counted the same way by hiding one part at a time: case 192,016 and 18; bezel 76,800
-  and 6; dial 85,912 and 12; hands 12,140 and 15; bracelet 203,040 and 68; clasp 182,832 and 14; back 59,904 and 8.
-- 12 JavaScript files, 2,719 lines.
+  and 6; dial 85,912 and 12; hands 12,140 and 15; bracelet 217,406 and 66; clasp 183,380 and 16; back 59,904 and 8.
+- 12 JavaScript files, 2,831 lines.
 - Front view against the maker's picture (mm): dial radius 15.51 (15.52), bezel's edge 19.66 (19.72), case half width
   20.28 (19.90), crown's end 22.63 (22.53), whole steel ring 0.1337 of the dial's diameter (0.1355), dial 7, 111, 64
   (0, 113, 66). Hands at 10:08:30: 304.25, 51 and 180 degrees.
-- Bracelet's outside: ripple 0.055 (limit 0.10), step 0.041 (0.05), mismatch 0.014 (0.04) of the thickness. Tip to tip
+- Bracelet's outside: ripple 0.050 (limit 0.10), step 0.035 (0.05), mismatch 0.016 (0.04) of the thickness. Tip to tip
   47.378.
 
 ## Checks run on the finished watch
@@ -181,7 +184,7 @@ Every picture: NVIDIA GeForce RTX 5090 through ANGLE (OpenGL ES 3.2), window 144
 | Scripted mouse in the full-screen page: drag, zoom in and out, reset, night and day, all six views | every step changed the picture, no message |
 | Live clock, two pictures 5 s apart | right local time, the seconds hand moves, no message |
 | `checkDims` | empty; seen to fail with a raised crystal: "dims: thickness is 12.20, not 11.70", exit 1 |
-| `node tools/watch3d-loopcheck.mjs . oyster-perpetual-41-opus56` | PASS; seen to fail with 3 links a side |
+| `node tools/watch3d-loopcheck.mjs . oyster-perpetual-41-opus56` | PASS: 155.4 mm round, largest turn at a joint 25.1 degrees, 20.94 to 16.2 mm wide; seen to fail with 3 links above, with 2 below and with links 11.5 long |
 | `checkBand` | empty; seen to fail with the links' curve switched off |
 | Flat dial, with 3D and with `gl=0` | clean console; shows this dial and these hands (still baked with the software renderer) |
 | `node tools/data.mjs --check`, `node tools/embeds.mjs --check` | exit 0 |
@@ -204,11 +207,11 @@ lug-under=70,-25,38,14,-20,1
 endlink-12=0,35,36,0,21,3
 links-6=0,-25,42,0,-28,-2
 edge-side=90,0,45,0,18,2
-band-side=90,0,150,0,0,-15
-clasp-out=180,0,45,0,0,-39
-clasp-side=90,0,45,0,0,-37
+band-side=90,0,160,0,0,-21
+clasp-out=180,-15,45,0,-7,-47
+clasp-side=90,0,45,0,-7,-46
 back-flutes=160,15,46,0,0,-2
-clasp-coronet=180,0,40,0,-3,-39
+clasp-coronet=180,-15,40,0,-10,-48
 ```
 
 ## Not checked

@@ -113,8 +113,8 @@ degrees below square, so a ring 1 mm higher sits about 5 px further up the pictu
 | Thickness | 2.85 | [R] from that offset; the playbook gives the same for this bracelet |
 | Centre row | 8.79, constant | [R] |
 | Width | 20.94 at the lugs, 16.05 at the last link seen, 16.2 at the clasp | [R], clasp end [E] |
-| Links from the end link to the clasp | built 5 a side, which closes round a 135 mm band; the real ones have 5 on the 6 o'clock half and 7, 7 and 6 on the 12 o'clock half | [R] SwissWatchExpo, bracelets laid flat |
-| Screws | slotted heads on the 9 o'clock side of the 12 o'clock half and the 3 o'clock side of the other, plain pin ends opposite | [R] SwissWatchExpo; three joints a half [E] |
+| Links from the end link to the clasp | 7 on the 12 o'clock half and 5 on the 6 o'clock half, not counting the clasp's own narrow end piece; 155.4 mm round | [R] SwissWatchExpo, three bracelets laid flat: 37558_aa1c5 (silver, unworn) 7 and 5, 82469_9ae8a (silver) 7 and 5, 81689_82cfc (blue) 6 and 5, probably one taken out |
+| Screws | slotted heads on the 9 o'clock side of the 12 o'clock half and the 3 o'clock side of the other, plain pin ends opposite | [R] SwissWatchExpo; the last three links above the clasp and two below [E] |
 | Finish | tops brushed along the band, link sides polished, a round polished roll at each bar's end | [R] Monochrome three-quarter pictures |
 | Clasp, outside | two-piece brushed cover, short piece at the 6 o'clock end, S-shaped split, raised middle row, coronet on the long piece with its points toward the split, polished long edges | [R] SwissWatchExpo blue and silver |
 | Clasp, sizes | 33 from pin to pin, the links 16.2 wide where they enter it | [E] |
@@ -143,4 +143,4 @@ crown. Chromalight glows blue on the hour markers and the hour and minute hands;
   lugs at 6. Both are left plain.
 - The clasp's wrist side and its exact sizes; whether the 124300's crown bar is one bar was read off a
   photograph of a silver-dial 124300 at three-quarters and is soft there.
-- How many joints a half carry screws, for certain; the weight.
+- How many links carry screws, for certain; the weight.
