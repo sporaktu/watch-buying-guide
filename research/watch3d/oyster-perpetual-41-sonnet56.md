@@ -44,7 +44,7 @@ Marks: **[M]** measured on the reference pictures, **[P]** published by a source
 | Bezel ring width / visible dial diameter | 0.136 | R | (20.22 - 15.9) / 31.8 |
 | Rehaut visible | 15.9 to 16.5 mm radius | M | Press photo, R 575 to 605 px |
 | Crown | about 6 mm across, to 22.9 mm from centre | M | Press photo |
-| Crown teeth | about 24 | M | Side view picture |
+| Crown teeth | 22 | M | Counted on the side view picture |
 | Heights, back to crystal top | back -2.8, mid-case -0.2 to 5.5, bezel 6.4 to 7.7, crystal top 8.9 mm | E | Side picture, about 34.6 px/mm from its 405 px crystal-to-back height; in perspective, split made to add up to 11.7 |
 | Bracelet pitch | 9.8 mm | M | Side view picture, centre to centre of neighbouring links, about 335 px at 34.6 px/mm |
 | Bracelet link thickness | 3.0 mm | M | Side view picture |

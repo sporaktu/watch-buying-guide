@@ -19,7 +19,7 @@ export const D = {
   crownR: 3.0,          // outer radius, over the teeth [M]
   crownX0: 20.6,        // inner end of the crown
   crownX1: 22.9,        // outer end (the face with the coronet) [M]
-  crownTeeth: 24,       // [M side view]
+  crownTeeth: 22,       // [M side view]
 
   // case back
   backR: 18.0,          // outer edge of the back plate [M]
