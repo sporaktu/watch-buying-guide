@@ -1,19 +1,17 @@
 // The folding Oysterclasp, closed as worn: one part across the seam at the bottom of the loop, from the last screw of
 // the 6 o'clock half (y = -BAND.head) to the last screw of the 12 o'clock half (y = +BAND.head). It holds both screws.
 //
-// No photograph of this clasp was found. Known: a folding clasp with one smooth cover, brushed along its length, with a
-// raised coronet, and the 5 mm Easylink inside. ESTIMATED: every size in CLASP below, and the whole wrist side, which is
-// drawn after how a folding clasp with an extension link has to work:
-//   the cover     a thin lid with hollow underside, its long edges rolled over and polished. It is fixed to the 6 o'clock
-//                 half's knuckles and lifts at that end, by the lip in the middle of its edge
-//   middle blade  hinged to the cover at the 12 o'clock end, folded back to the 6 o'clock end
+// From two dealers' photographs of closed 124300 clasps: the cover is in two pieces, a short one at the 6 o'clock end and
+// a long one, parted by a dark S-shaped split; the middle of both stands a little over the outer rows; the tops are
+// brushed along the length, the flanks polished; the coronet stands on the long piece with its points toward the split.
+// The 5 mm Easylink inside is known from reviews. ESTIMATED: the sizes in CLASP below, read off slanted photographs, and
+// the whole wrist side, which is drawn after how a folding clasp with an extension link has to work:
+//   the cover     two thin lids with hollow undersides. The short one stays on the 6 o'clock half's knuckles; the long one
+//                 lifts at the split, by the lip in the middle of its edge
+//   middle blade  hinged to the long lid at the 12 o'clock end, folded back to the 6 o'clock end
 //   inner blade   hinged to the middle blade there, running back against the wrist to the 12 o'clock end
 //   Easylink      a short folding link between the inner blade and the 12 o'clock half's knuckles
 //   the catch     a hook on the inner blade that snaps over a pin held by two ears of the cover
-//
-// The coronet sits by the lip, its base to the lip and its points toward the 12 o'clock half, so it reads upright from
-// behind the watch with 12 up. The Oysterlock of the Explorer has it the other way up, but there it sits on a separate
-// safety catch, which this clasp does not have.
 //
 // Everything is drawn in the clasp's own frame: x across, y along the bracelet as in the watch, o outward from the line
 // between the two screws. The outside of the clasp faces -Z, so each geometry is turned half a turn about Y at the end:
@@ -35,8 +33,13 @@ export const CLASP = {
   arch: 0.8,           // rise of the whole clasp in the middle, following the loop
   archSpan: 14.7,
   top: 2.3,            // outer face of the cover
-  crown: 0.06,         // its fall from the middle to the rolled edge
-  roll: 0.5,           // radius of the polished edge
+  step: [4.45, 0.28, 0.2],  // the raised middle ends at this |x|, over this width, and stands this much over the outer rows
+  crown: 0.04,         // its fall from the middle to the rolled edge
+  rollSide: 0.32,      // radius of the polished edge along the flanks...
+  rollEnd: 0.2,        // ...and at the ends and the split
+  split: 8.3,          // the long piece ends at y = -this, its lip apart
+  splitLip: 0.75,      // its middle stands out this far toward 6 o'clock, and the short piece is hollowed to match
+  splitGap: 0.22,
   rim: 0.9,            // lower edge of its walls
   ceiling: 1.4,        // underside of the lid
   wall: 0.85,
@@ -44,8 +47,8 @@ export const CLASP = {
   lip: 0.85,           // the lip stands out this far...
   lipHalf: [0.9, 4.6], // ...over this half-width, and is blended into the edge by this one
   lipLift: 0.75,       // and is cut away underneath, for a fingernail
-  coronet: 4.2,        // height of the emblem
-  coronetY: -11.2,
+  coronet: 4.5,        // height of the emblem
+  coronetY: -3.1,
   relief: 0.3,
   noseIn: 13.55,       // the knuckles end at this |y|, under the cover
   pinR: 0.45,
@@ -85,58 +88,69 @@ function join(geos) {
 // The cover
 // ---------------------------------------------------------------------------------------------------------------------
 
-/**
- * The cover as { face, edge, inside }. Its plan is one closed loop, where the flat of the lid turns into the rolled
- * edge; the edge and walls are lofted outward and down from the loop, the lid is a grid with the loop as its border.
- */
-function buildCover() {
-  const X = C.half - C.roll, Y = C.end - C.roll, c = C.corner;
-  const lipAt = (x) => 1 - smooth((Math.abs(x) - C.lipHalf[0]) / (C.lipHalf[1] - C.lipHalf[0]));
-  // columns across: { x, d: how far the plan corner draws the end in, n: the end's outward direction there }
-  const cols = [], nc = 10, straight = 110;
-  for (let k = nc; k > 0; k--) { const a = Q * k / nc; cols.push({ x: -(X - c + c * Math.sin(a)), d: c * (1 - Math.cos(a)), n: [-Math.sin(a), Math.cos(a)] }); }
-  for (let k = 0; k <= straight; k++) cols.push({ x: (X - c) * (2 * k / straight - 1), d: 0, n: [0, 1] });
-  for (let k = 1; k <= nc; k++) { const a = Q * k / nc; cols.push({ x: X - c + c * Math.sin(a), d: c * (1 - Math.cos(a)), n: [Math.sin(a), Math.cos(a)] }); }
-  const lipEnd = (q) => {                      // the 6 o'clock end, lip and all: position and outward normal
-    if (q.d > 0) return { y: -(Y - q.d), n: [q.n[0], -q.n[1]], lift: 0 };
-    const m = -C.lip * (lipAt(q.x + 1e-3) - lipAt(q.x - 1e-3)) / 2e-3, l = Math.hypot(1, m), b = lipAt(q.x);
-    return { y: -(Y + C.lip * b), n: [m / l, -1 / l], lift: b };
-  };
-  const rowsY = 33, loop = [];                 // loop points: { p, n, lift, base: the same point were there no lip, baseN }
-  for (const q of cols) { const e = lipEnd(q); loop.push({ p: [q.x, e.y], n: e.n, lift: e.lift, base: [q.x, -(Y - q.d)], baseN: [q.n[0], -q.n[1]] }); }
-  const side = (x, y) => loop.push({ p: [x, y], n: [Math.sign(x), 0], lift: 0, base: [x, y], baseN: [Math.sign(x), 0] });
-  for (let j = 1; j < rowsY - 1; j++) side(X, (Y - c) * (2 * j / (rowsY - 1) - 1));
-  for (const q of [...cols].reverse()) loop.push({ p: [q.x, Y - q.d], n: q.n, lift: 0, base: [q.x, Y - q.d], baseN: q.n });
-  for (let j = rowsY - 2; j > 0; j--) side(-X, (Y - c) * (2 * j / (rowsY - 1) - 1));
-  const topAt = (x) => C.top - C.crown * (x / X) ** 2;
+/** How far the middle of an end has come out into its lip at x: 1 in the middle, 0 over the outer rows. */
+const lipAt = (x) => 1 - smooth((Math.abs(x) - C.lipHalf[0]) / (C.lipHalf[1] - C.lipHalf[0]));
+const topAt = (x) => C.top - C.step[2] * smooth((Math.abs(x) - C.step[0]) / C.step[1]) - C.crown * (x / C.half) ** 2;
 
-  const lid = (h, flip, grey) => gridGeo(cols.length, rowsY, (i, j, o) => {
-    const q = cols[i], y0 = flip ? -(Y - q.d) : lipEnd(q).y, y1 = Y - q.d;
-    o[0] = q.x; o[1] = y0 + (y1 - y0) * j / (rowsY - 1); o[2] = flip ? h : topAt(q.x);
-  }, (i, j, o) => {
-    const q = cols[i], y0 = flip ? -(Y - q.d) : lipEnd(q).y, y1 = Y - q.d;
-    o[0] = (y0 + (y1 - y0) * j / (rowsY - 1)) / BRUSH_TILE; o[1] = q.x / BRUSH_TILE;
-  }, { flip, color: (i, j, o) => { o[0] = o[1] = o[2] = grey; } });
+/**
+ * One piece of the cover as { face, edge, inside }. Its plan is one closed loop, where the flat of the lid turns into the
+ * rolled edge; the edge and walls are lofted outward and down from the loop, the lid is a grid with the loop as its border.
+ * from, to: its ends { y: the outer edge, lip: how far the middle stands out toward 6 o'clock, lift: the lip is cut away
+ * underneath, split: this end faces the other piece and its wall is in the dark }. rowsY: rows of the grid along y.
+ */
+function coverPiece(from, to, rowsY) {
+  const X = C.half - C.rollSide, c = C.corner;
+  // columns across: { x, d: how far the plan corner draws the end in, n: the end's outward direction there }. They are
+  // packed at the edge of the raised middle, whose slope the grid's normals would otherwise smear
+  const cols = [], nc = 8, xs = [];
+  for (let k = 0; k <= 72; k++) xs.push((X - c) * (2 * k / 72 - 1));
+  const free = xs.filter(x => Math.abs(Math.abs(x) - C.step[0] - C.step[1] / 2) > C.step[1] / 2 + 0.05);
+  for (const sg of [-1, 1]) for (let k = 0; k <= 9; k++) free.push(sg * (C.step[0] - 0.02 + (C.step[1] + 0.04) * k / 9));
+  free.sort((a, b) => a - b);
+  for (let k = nc; k > 0; k--) { const a = Q * k / nc; cols.push({ x: -(X - c + c * Math.sin(a)), d: c * (1 - Math.cos(a)), n: [-Math.sin(a), Math.cos(a)] }); }
+  for (const x of free) cols.push({ x, d: 0, n: [0, 1] });
+  for (let k = 1; k <= nc; k++) { const a = Q * k / nc; cols.push({ x: X - c + c * Math.sin(a), d: c * (1 - Math.cos(a)), n: [Math.sin(a), Math.cos(a)] }); }
+  // a point of the loop on an end: position, outward normal, and the same without a lip that is cut away underneath
+  const endAt = (e, dir, q) => {
+    const y = e.y - dir * (C.rollEnd + q.d), b = q.d > 0 ? 0 : lipAt(q.x), m = q.d > 0 ? 0 : -e.lip * (lipAt(q.x + 1e-3) - lipAt(q.x - 1e-3)) / 2e-3, l = Math.hypot(1, m);
+    const p = [q.x, y - e.lip * b], n = q.d > 0 ? [q.n[0], dir * q.n[1]] : [-dir * m / l, dir / l];
+    return { p, n, lift: e.lift ? b : 0, base: e.lift ? [q.x, y] : p, baseN: e.lift ? [q.n[0], dir * q.n[1]] : n, split: !!e.split };
+  };
+  const lo = cols.map(q => endAt(from, -1, q)), hi = cols.map(q => endAt(to, 1, q)), loop = [...lo];
+  const side = (x, j) => { const p = [x, lo[0].p[1] + (hi[0].p[1] - lo[0].p[1]) * j / (rowsY - 1)], n = [Math.sign(x), 0]; loop.push({ p, n, lift: 0, base: p, baseN: n, split: false }); };
+  for (let j = 1; j < rowsY - 1; j++) side(X, j);
+  loop.push(...[...hi].reverse());
+  for (let j = rowsY - 2; j > 0; j--) side(-X, j);
+  const rollAt = (n) => C.rollEnd + (C.rollSide - C.rollEnd) * n[0] * n[0];
+
+  const lid = (h, flip, grey, nj = rowsY) => {
+    const y = (i, j) => { const a = (flip ? lo[i].base : lo[i].p)[1], b = hi[i].p[1]; return a + (b - a) * j / (nj - 1); };
+    return gridGeo(cols.length, nj, (i, j, o) => { o[0] = cols[i].x; o[1] = y(i, j); o[2] = flip ? h : topAt(cols[i].x); },
+      (i, j, o) => { o[0] = y(i, j) / BRUSH_TILE; o[1] = cols[i].x / BRUSH_TILE; }, { flip, color: (i, j, o) => { o[0] = o[1] = o[2] = grey; } });
+  };
 
   // the rolled edge and the wall under it, from the lower edge up
   const levels = [];
-  for (let k = 0; k <= 8; k++) levels.push({ s: k / 8 });
-  for (let k = 1; k <= 8; k++) levels.push({ a: Q * (1 - k / 8) });
+  for (let k = 0; k <= 6; k++) levels.push({ s: k / 6 });
+  for (let k = 1; k <= 6; k++) levels.push({ a: Q * (1 - k / 6) });
   const lowAt = (q) => C.rim + C.lipLift * q.lift;
   const out = (q, lv) => {
-    const top = topAt(q.p[0]);
-    if (lv.a != null) return [C.roll * Math.sin(lv.a), top - C.roll * (1 - Math.cos(lv.a))];
+    const top = topAt(q.p[0]), r = rollAt(q.n);
+    if (lv.a != null) return [r * Math.sin(lv.a), top - r * (1 - Math.cos(lv.a))];
     const low = lowAt(q), u = 2 * lv.s - 1;
-    return [C.roll + C.bulge * Math.abs(q.n[0]) * (1 - u * u), low + (top - C.roll - low) * lv.s];
+    return [r + C.bulge * Math.abs(q.n[0]) ** 3 * (1 - u * u), low + (top - r - low) * lv.s];
   };
   const edge = gridGeo(loop.length, levels.length, (i, j, o) => {
     const q = loop[i], [d, h] = out(q, levels[j]);
     o[0] = q.p[0] + q.n[0] * d; o[1] = q.p[1] + q.n[1] * d; o[2] = h;
   }, null, {
     closedI: true,
-    // the end walls stand in the shade of the link's centre bar, between the knuckles; the lip and the rolled edge do not
+    // the walls at the split are in the dark; at the outer ends they stand in the shade of the link's centre bar, between
+    // the knuckles; the lip and the rolled edge do not
     color: (i, j, o) => {
-      const q = loop[i], lv = levels[j], end = Math.abs(q.n[1]) > 0.7 ? 1 - smooth((Math.abs(q.p[0]) - 4.3) / 0.6) : 0;
+      const q = loop[i], lv = levels[j];
+      if (q.split) { const k = smooth((Math.abs(q.n[1]) - 0.2) / 0.6); o[0] = o[1] = o[2] = 1 - k + k * (lv.a == null ? 0.08 + 0.12 * lv.s : 0.2 + 0.8 * smooth(1 - lv.a / Q)); return; }
+      const end = Math.abs(q.n[1]) > 0.7 ? 1 - smooth((Math.abs(q.p[0]) - 4.3) / 0.6) : 0;
       o[0] = o[1] = o[2] = 1 - 0.85 * end * (1 - q.lift) * (lv.a == null ? 1 - smooth((lv.s - 0.55) / 0.45) : 0);
     },
   });
@@ -146,25 +160,33 @@ function buildCover() {
   for (let k = 0; k < en.count; k++) {
     const q = loop[Math.floor(k / cols1) % loop.length], lv = levels[k % cols1];
     let h = 1, z = 0;
-    if (lv.a != null) { h = Math.sin(lv.a); z = Math.cos(lv.a); } else z = 4 * (2 * lv.s - 1) * C.bulge * Math.abs(q.n[0]) / (topAt(q.p[0]) - C.roll - lowAt(q)) * smooth((1 - lv.s) / 0.5);
+    if (lv.a != null) { h = Math.sin(lv.a); z = Math.cos(lv.a); } else z = 4 * (2 * lv.s - 1) * C.bulge * Math.abs(q.n[0]) ** 3 / (topAt(q.p[0]) - rollAt(q.n) - lowAt(q)) * smooth((1 - lv.s) / 0.5);
     const l = Math.hypot(h, z);
     en.setXYZ(k, q.n[0] * h / l, q.n[1] * h / l, z / l);
   }
-  const din = C.roll - C.wall;
+  const inAt = (q) => { const d = rollAt(q.n) - C.wall; return [q.base[0] + q.baseN[0] * d, q.base[1] + q.baseN[1] * d]; };
   const rim = gridGeo(loop.length, 2, (i, j, o) => {
-    const q = loop[i];
-    if (j) { o[0] = q.p[0] + q.n[0] * C.roll; o[1] = q.p[1] + q.n[1] * C.roll; o[2] = lowAt(q); } else { o[0] = q.base[0] + q.baseN[0] * din; o[1] = q.base[1] + q.baseN[1] * din; o[2] = C.rim; }
+    const q = loop[i], r = rollAt(q.n);
+    if (j) { o[0] = q.p[0] + q.n[0] * r; o[1] = q.p[1] + q.n[1] * r; o[2] = lowAt(q); } else { [o[0], o[1]] = inAt(q); o[2] = C.rim; }
   }, null, { closedI: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.9 : 0.7; } });
-  const inner = gridGeo(loop.length, 2, (i, j, o) => {
-    const q = loop[i];
-    o[0] = q.base[0] + q.baseN[0] * din; o[1] = q.base[1] + q.baseN[1] * din; o[2] = j ? C.ceiling + 0.05 : C.rim;
-  }, null, { closedI: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.35 : 0.7; } });
-  return { face: arched(lid(0, false, 1)), edge: arched(edge), inside: [rim, inner, lid(C.ceiling, true, 0.4)].map(arched) };
+  const inner = gridGeo(loop.length, 2, (i, j, o) => { [o[0], o[1]] = inAt(loop[i]); o[2] = j ? C.ceiling + 0.05 : C.rim; },
+    null, { closedI: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.35 : 0.7; } });
+  return { face: arched(lid(0, false, 1)), edge: arched(edge), inside: [rim, inner, lid(C.ceiling, true, 0.4, 7)].map(arched) };
+}
+
+/** The cover: the short piece at the 6 o'clock end and the long one, with the split between them. */
+function buildCover() {
+  return [
+    coverPiece({ y: -C.end, lip: C.lip, lift: true }, { y: -(C.split + C.splitGap), lip: C.splitLip, split: true }, 9),
+    coverPiece({ y: -C.split, lip: C.splitLip, split: true }, { y: C.end, lip: 0 }, 25),
+  ];
 }
 
 /** The coronet in polished relief, standing on the cover: the body with its oval cut through, and five round balls. */
 function buildCoronet() {
-  const nBall = 24, { body, hole } = coronetOutline(C.coronet, 0, C.coronetY, { nBall, nOval: 56 });
+  // drawn with its points toward 12 o'clock and turned half round, so they point at the split
+  const round = (l) => l.map(([x, y]) => [-x, 2 * C.coronetY - y]);
+  const nBall = 24, drawn = coronetOutline(C.coronet, 0, C.coronetY, { nBall, nOval: 56 }), body = round(drawn.body), hole = round(drawn.hole);
   const base = C.top - 0.12, top = C.top + C.relief;
   const s = plate(body, { holes: [hole], z0: base, z1: top, bevel: 0.085, holeBevel: 0.07, steps: 4 });
   const balls = [];
@@ -238,8 +260,9 @@ export async function buildClasp({ M, F, report }) {
 
   const brushed = [], polished = [], links = [], satin = [], dark = [], shade = [], held = [];
 
-  const cover = buildCover();
-  brushed.push(cover.face); polished.push(cover.edge); shade.push(...cover.inside);
+  for (const lid of buildCover()) { brushed.push(lid.face); polished.push(lid.edge); shade.push(...lid.inside); }
+  // a dark sill under the split, or the blades would shine up through it
+  { const p = across(rect(-10.3, -7.1, 0.55, C.rim + 0.06, 0.02), 14.5, 0, 0.02); dark.push(p.skin, ...p.caps); }
 
   // --- the knuckles: rounds about the last screws, as a link's outer bars are. Their tops and undersides leave the
   // rounds along the bisector of the last joint and follow the curve the band would take straight across to the other screw.
@@ -271,8 +294,8 @@ export async function buildClasp({ M, F, report }) {
         }
       });
       brushed.push(g.skin); links.push(g.polished);
-      // slotted heads on the 9 o'clock side of both halves, as on the bracelet (+x here, -X in the watch); plain ends on the other
-      const x = (out < 0 ? r.x0 : r.x1) + out * g.faceAt(out, sg * PIN, 0), s = screwEnd(out > 0);
+      // slotted heads as on the bracelet: 9 o'clock on the 12 o'clock half (+x here, -X in the watch), 3 o'clock on the other; plain ends opposite
+      const x = (out < 0 ? r.x0 : r.x1) + out * g.faceAt(out, sg * PIN, 0), s = screwEnd(out * sg > 0);
       for (const [k, list] of [['steel', links], ['dark', dark]]) held.push(...s[k].map((q) => { q.rotateY(out * Q).translate(x, sg * PIN, 0); list.push(q); return q; }));
     }
     // the bar that ties the two knuckles together stops short of the round of the link's centre bar, and a thin shelf
@@ -339,7 +362,7 @@ export async function buildClasp({ M, F, report }) {
     group.add(mesh);
   }
   if (report) {
-    report.clasp = { triangles: tris, meshes: parts.length, cover: [2 * (C.half + C.bulge), 2 * C.end + C.lip].map(v => +v.toFixed(2)), overLinks: +over.toFixed(3), underLinks: +under.toFixed(3), trespass, opens: '6 o\'clock end' };
+    report.clasp = { triangles: tris, meshes: parts.length, cover: [2 * (C.half + C.bulge), 2 * C.end + C.lip].map(v => +v.toFixed(2)), overLinks: +over.toFixed(3), underLinks: +under.toFixed(3), trespass, opens: 'at the split' };
     const warn = (t) => report.warnings && report.warnings.push(`clasp: ${t}`);
     if (Math.abs(pin[0] - PIN) > 1e-6 || Math.abs(pin[1] - L.seam[1]) > 1e-6) warn('the loop does not arrive level at the clasp');
     if (nan) warn(`${nan} points are not numbers`);

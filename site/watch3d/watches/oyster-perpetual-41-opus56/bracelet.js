@@ -33,7 +33,8 @@ const BURY = 0.3;             // and run this far into the steel beside them
 const LINK_W0 = 20.65, LINK_TAPER = 0.178, TAPER_TO = 22.5;
 
 const FIRST_SCREW = 3;        // estimate: the links from here to the clasp are removable and show a screw
-const HEAD_SIDE = -1;         // the heads face 9 o'clock on both halves
+const HEAD_SIDE = -1;         // in a half's own frame: the heads face 9 o'clock on the 12 o'clock half and, turned with it, 3 o'clock on
+                              // the other; the pins' plain ends show on the opposite side (two dealers' photographs from the crown side)
 const HEAD_R = 0.88, HEAD_RIM = 0.08, SLOT_HALF = 0.13, HEAD_TOP = 0.07, HEAD_FLOOR = 0.025;   // estimates
 
 const END_IN = D.wallY - 0.2; // the end link runs in to here, under the bezel
@@ -224,15 +225,30 @@ function endLinkGeometry(E) {
 const OUTER_ENDS = [{ e: [-R, 0], d: [-1, 0] }, { e: [P - R - GAP, 0], d: [1, 0] }];
 const CENTRE_ENDS = [{ e: [R + GAP, 0], d: [-1, 0] }, { e: [P + R, 0], d: [1, 0] }];
 
-/** Link k in its own frame. headSide: the side that shows a screw head, 0 for none. */
+/** The other end of the screw, a plain round flush with the side, on the plane x = 0 and facing +X. */
+function pinEnd(segs = 40) {
+  const steel = [], dark = [], r = 0.8 * HEAD_R, at = (q, i, x) => [x, q * Math.cos(2 * Math.PI * i / segs), q * Math.sin(2 * Math.PI * i / segs)];
+  const quad = (list, a, b, c, d) => list.push(a, b, c, a, c, d);
+  for (let i = 0; i < segs; i++) {
+    const j = i + 1;
+    steel.push([0.035, 0, 0], at(r - 0.05, i, 0.035), at(r - 0.05, j, 0.035));
+    quad(steel, at(r, i, 0.0), at(r, j, 0.0), at(r - 0.05, j, 0.035), at(r - 0.05, i, 0.035));
+    quad(dark, at(r + 0.05, i, -0.02), at(r + 0.05, j, -0.02), at(r, j, 0.015), at(r, i, 0.015));
+  }
+  return { steel: flat(steel), dark: flat(dark, INK) };
+}
+
+/** Link k in its own frame. headSide: the side that shows a screw head, 0 for none; its plain end shows on the other. */
 function linkGeometry(k, q, headSide) {
   const s0 = k * P, at = (y) => rowsAt(linkWidth(s0 + y)), out = { brushed: [], polished: [], hidden: [] }, dark = [], side = {};
   const shO = shades(q.outer, OUTER_ENDS), shC = shades(q.centre, CENTRE_ENDS), uRef = [P / 2, q.top(P / 2), s0 + P / 2];
   for (const i of [0, 1, 2]) side[i - 1] = bar(i === 1 ? q.centre : q.outer, i === 1 ? shC : shO, (y) => at(y)[i].x0, (y) => at(y)[i].x1, uRef, i - 1, out, q);
   if (headSide) {
-    const f = side[headSide], head = screwHead(0.5 + 1.9 * k), lean = Math.atan((f(-0.3, 0) - f(0.3, 0)) / 0.6);
-    const seat = (g) => g.rotateZ((headSide < 0 ? Math.PI : 0) + lean).translate(f(0, 0), 0, 0);
-    out.polished.push(seat(head.steel)); dark.push(seat(head.dark));
+    for (const [to, end] of [[headSide, screwHead(0.5 + 1.9 * k)], [-headSide, pinEnd()]]) {
+      const f = side[to], lean = Math.atan((f(-0.3, 0) - f(0.3, 0)) / 0.6);
+      const seat = (g) => g.rotateZ((to < 0 ? Math.PI : 0) + lean).translate(f(0, 0), 0, 0);
+      out.polished.push(seat(end.steel)); dark.push(seat(end.dark));
+    }
   }
   // Fillers. Every joint gap is centred on the screw line whatever the turn, so they are fixed shapes: a disc about the
   // screw between the rows, a web along the link between them, and a tongue across each end gap into the next round.
@@ -284,7 +300,7 @@ export function buildBracelet({ M, report }) {
   const dark = new THREE.MeshStandardMaterial({ color: 0x5a5753, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
   const put = (parent, g, name) => parent.add(mesh(g.brushed, M?.brushedAO, `${name} brushed`), ...(g.polished ? [mesh(g.polished, M?.polishedAO, `${name} polished`)] : []), mesh(g.dark, dark, `${name} joint shadow`));
 
-  const end = endLinkGeometry(E), plain = profs.map((q, k) => (k < FIRST_SCREW ? linkGeometry(k, q, 0) : null));
+  const end = endLinkGeometry(E), links = profs.map((q, k) => linkGeometry(k, q, k < FIRST_SCREW ? 0 : HEAD_SIDE));
   for (const h of [0, 1]) {
     const half = new THREE.Group();
     half.name = h ? 'bracelet, 6 o\'clock half' : 'bracelet, 12 o\'clock half';
@@ -293,7 +309,7 @@ export function buildBracelet({ M, report }) {
     profs.forEach((q, k) => {
       const link = new THREE.Group();
       link.name = `link ${k + 1}`;
-      put(link, plain[k] || linkGeometry(k, q, h ? -HEAD_SIDE : HEAD_SIDE), link.name);
+      put(link, links[k], link.name);
       link.position.set(0, L.pins[k][0], L.pins[k][1]);
       link.rotation.x = L.heading[k];
       half.add(link);
