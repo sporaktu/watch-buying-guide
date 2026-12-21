@@ -1,5 +1,15 @@
 [
  {
+  "id": 76,
+  "date": "2026-12-21",
+  "title": "A Benchmarks page, and one Oyster Perpetual in the list",
+  "notes": [
+   "A new Benchmarks page shows the same watch built in 3D by different AI models, side by side: how long each took, how many rounds of fixes it needed, what was left wrong, and the scores once a reviewer has given them. Tap a picture to turn that build in 3D.",
+   "The builds made to compare models have moved there from the main watch list and the random choice. Links to them still work.",
+   "One green Oyster Perpetual 41 stays in the main list, with the model that built it named in its caption."
+  ]
+ },
+ {
   "id": 74,
   "date": "2026-12-20",
   "title": "Full screen on a phone held sideways: the controls move beside the watch",
