@@ -1,4 +1,5 @@
-// The Oyster bracelet: five links a side and the two end links. band.js solves the loop; clasp.js takes over at pin N.
+// The Oyster bracelet: seven links above, five below and the two end links. band.js solves the loop; clasp.js takes over
+// at each half's last pin.
 // A link is one rigid piece of three bars on the kit's hinge (kit/knuckle.js): every bar has one round end about a screw
 // and one crisp end a hairline short of the next round, so a link turns inside its neighbour and the tops run on as one
 // smooth sheet. All tops are brushed along the band; the bracelet's own two sides are polished, with a crisp edge.
@@ -32,7 +33,7 @@ const BURY = 0.3;             // and run this far into the steel beside them
 // 0.178 less for every mm along the band (19.4 at 7.4, 18.07 at 15.4, 16.6 at 22.3), eased into the clasp's width.
 const LINK_W0 = 20.65, LINK_TAPER = 0.178, TAPER_TO = 22.5;
 
-const FIRST_SCREW = 3;        // estimate: the links from here to the clasp are removable and show a screw
+const FIRST_SCREW = [4, 3];   // the first link that shows a screw, 12 and 6 o'clock half: three links and two, as on one photograph
 const HEAD_SIDE = -1;         // in a half's own frame: the heads face 9 o'clock on the 12 o'clock half and, turned with it, 3 o'clock on
                               // the other; the pins' plain ends show on the opposite side (one dealer's photographs of two 124300s)
 const HEAD_R = 0.88, HEAD_RIM = 0.08, SLOT_HALF = 0.13, HEAD_TOP = 0.07, HEAD_FLOOR = 0.025;   // estimates
@@ -271,56 +272,57 @@ function linkGeometry(k, q, headSide) {
 }
 
 export function buildBracelet({ M, report }) {
-  const { L, failures, summary } = solveBand();
+  const { halves, failures, summary } = solveBand();
   if (report) {
     report.bracelet = summary;
     if (!Array.isArray(report.warnings)) report.warnings = [];
   }
-  const N = L.pins.length - 1, E = endLinkProfiles();
-  const turn0 = L.heading[0] - Math.atan2(E.d0[1], E.d0[0]);
-  const profs = linkBends(L, turn0, { follow: FOLLOW }).map(b => knuckleLink({ pitch: P, r: R, gap: GAP, bendA: b.bendA + CROWN_TURN, bendB: b.bendB + CROWN_TURN, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.5, nArc: 20, nLip: 9 }));
+  const E = endLinkProfiles(), turn0 = halves[0].heading[0] - Math.atan2(E.d0[1], E.d0[0]);
+  const profsOf = (L) => linkBends(L, turn0, { follow: FOLLOW }).map(b => knuckleLink({ pitch: P, r: R, gap: GAP, bendA: b.bendA + CROWN_TURN, bendB: b.bendB + CROWN_TURN, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.5, nArc: 20, nLip: 9 }));
 
-  const band = checkBand(L, {
-    outer: [E.shoulder.poly, ...profs.map((q, k) => placeLink(L, k, q.outer))],
-    centre: [E.tab.poly, ...profs.map((q, k) => placeLink(L, k, q.centre))],
-    thickness: UP + DOWN, turn0, from: 0, to: N - 0.2, limits: LIMITS,
-  });
-  failures.push(...band.failures);
-  if (Math.hypot(E.pin[0] - L.pins[0][0], E.pin[1] - L.pins[0][1]) > 0.002) failures.push('the end link does not hold screw 0 where the loop starts');
+  const profs = halves.map(profsOf), bands = halves.map((L, h) => checkBand(L, {
+    outer: [E.shoulder.poly, ...profs[h].map((q, k) => placeLink(L, k, q.outer))],
+    centre: [E.tab.poly, ...profs[h].map((q, k) => placeLink(L, k, q.centre))],
+    thickness: UP + DOWN, turn0, from: 0, to: L.pins.length - 1.2, limits: LIMITS,
+  }));
+  bands.forEach((b, h) => failures.push(...b.failures.map(f => `${h ? 6 : 12} o'clock half: ${f}`)));
+  const first = halves[0].pins[0];
+  if (Math.hypot(E.pin[0] - first[0], E.pin[1] - first[1]) > 0.002) failures.push('the end link does not hold screw 0 where the loop starts');
   const near = Math.min(...E.shoulder.poly.map(p => Math.hypot(p[0] - E.pin[0], p[1] - E.pin[1]))) - R;
   if (near < GAP - 0.03) failures.push(`the end link's shoulder is ${near.toFixed(3)} from the first link's round`);
   const along = (poly) => poly.flatMap((a, i) => { const b = poly[(i + 1) % poly.length]; return Array.from({ length: 20 }, (_, j) => [a[0] + (b[0] - a[0]) * j / 20, a[1] + (b[1] - a[1]) * j / 20]); });
   const lowest = (poly) => Math.max(...along(poly).filter(p => p[0] < D.lugTipY).map(p => lugUnder(p[0]) - p[1]));
-  const hang = { shoulder: lowest(E.shoulder.poly), tab: lowest(E.tab.poly), link: lowest(placeLink(L, 0, profs[0].outer)) };
+  const hang = { shoulder: lowest(E.shoulder.poly), tab: lowest(E.tab.poly), link: lowest(placeLink(halves[0], 0, profs[0][0].outer)) };
   if (hang.shoulder > 0) failures.push('the end link\'s shoulders hang below the lugs');
   if (hang.tab > hang.link + 0.05) failures.push('the end link\'s tab hangs below the link beside it');
 
   const group = new THREE.Group();
   group.name = 'bracelet';
   const dark = new THREE.MeshStandardMaterial({ color: 0x5a5753, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
-  const put = (parent, g, name) => parent.add(mesh(g.brushed, M?.brushedAO, `${name} brushed`), ...(g.polished ? [mesh(g.polished, M?.polishedAO, `${name} polished`)] : []), mesh(g.dark, dark, `${name} joint shadow`));
+  const filler = (m) => { m.castShadow = false; return m; };   // buried between the links, so its shadow is never seen
+  const put = (parent, g, name) => parent.add(mesh(g.brushed, M?.brushedAO, `${name} brushed`), ...(g.polished ? [mesh(g.polished, M?.polishedAO, `${name} polished`)] : []), filler(mesh(g.dark, dark, `${name} joint shadow`)));
 
-  const end = endLinkGeometry(E), links = profs.map((q, k) => linkGeometry(k, q, k < FIRST_SCREW ? 0 : HEAD_SIDE));
-  for (const h of [0, 1]) {
+  const end = endLinkGeometry(E);
+  halves.forEach((L, h) => {
     const half = new THREE.Group();
     half.name = h ? 'bracelet, 6 o\'clock half' : 'bracelet, 12 o\'clock half';
     half.rotation.z = h * Math.PI;
     put(half, end, 'end link');
-    profs.forEach((q, k) => {
+    profs[h].forEach((q, k) => {
       const link = new THREE.Group();
       link.name = `link ${k + 1}`;
-      put(link, links[k], link.name);
+      put(link, linkGeometry(k, q, k < FIRST_SCREW[h] ? 0 : HEAD_SIDE), link.name);
       link.position.set(0, L.pins[k][0], L.pins[k][1]);
       link.rotation.x = L.heading[k];
       half.add(link);
     });
     group.add(half);
-  }
+  });
 
   if (report) {
     let tris = 0, calls = 0;
     group.traverse((o) => { if (o.isMesh) { calls++; tris += o.geometry.index.count / 3; } });
-    Object.assign(summary, { triangles: tris, drawCalls: calls, turn0Deg: +(turn0 * 180 / Math.PI).toFixed(1), band: { ripple: band.ripple, step: band.step, mismatch: band.mismatch, seam: band.seam }, belowLugs: Object.fromEntries(Object.entries(hang).map(([k, v]) => [k, +v.toFixed(2)])) });
+    Object.assign(summary, { triangles: tris, drawCalls: calls, turn0Deg: +(turn0 * 180 / Math.PI).toFixed(1), band: bands.map(b => ({ ripple: b.ripple, step: b.step, mismatch: b.mismatch, seam: b.seam })), belowLugs: Object.fromEntries(Object.entries(hang).map(([k, v]) => [k, +v.toFixed(2)])) });
     report.warnings.push(...failures.map(f => `bracelet: ${f}`));
   }
   return { group };

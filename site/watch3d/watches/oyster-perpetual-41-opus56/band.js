@@ -9,19 +9,19 @@
 //   centre bar   from s = k * pitch + r + gap   to   (k + 1) * pitch + r         (a crisp end, then a round about screw k + 1)
 // At the case the end link's centre tab takes the place of a centre bar and holds screw 0; at the clasp the clasp's
 // outer knuckles take the place of outer bars and hold screw N.
-import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
+import { DEG, widthAt } from '../../kit/loop.js';
 import { knuckleBars } from '../../kit/knuckle.js';
 import { D, lugSlope, underLugTop } from './dims.js';
 
 /** Written figures, mm. Estimates are marked in the research file. */
 export const BAND = {
   pitch: 10.2,         // screw to screw: one link
-  segments: 5,         // links per half, pin 0 to pin 5
-  head: 16.5,          // rigid half of the clasp, from pin 5 to the seam: the clasp is 33 long, pin to pin
+  segments: 7,         // links on the 12 o'clock half, pin 0 to pin 7
+  segmentsLower: 5,    // and on the 6 o'clock half: counted on photographs of an unworn watch (research file)
+  head: 16.5,          // rigid half of the clasp, from its screw to its middle: the clasp is 33 long, pin to pin
   pin0: [24.294, -0.778],  // (y, z) of the first screw; solveBand() derives it from the lug top, this is its value
   heading0: -42 * DEG, // the first link leaves the end link pointing down by this much
-  maxTurn: 40 * DEG,   // the kit's default is 24 deg, set for small links; an Oyster link is 10.2 long and five of them
-                       // carry the whole turn round the wrist, so its joints open far wider
+  maxTurn: 30 * DEG,   // the kit's default is 24 deg, set for small links; an Oyster link is 10.2 long, so its joints open wider
   widthLug: 20.94,     // 0.03 clear of each lug
   widthClasp: 16.2,
   taperLength: 30,     // the taper is spent over this length from pin 0, then the band runs parallel
@@ -35,9 +35,6 @@ export const BAND = {
   endGap: 0.16,        // between a bar's crisp end and the next link's round (0.016 of the pitch)
   topGap: 0.10,        // the end link's top sits this far below the lug tops
   pinBaseY: 25.3,      // where along the lug-top curve the first screw is hung (the curve runs on past the tip)
-  // wrist shape for kit/loop.js, found by a search in node: of the shapes that close the loop with no joint over 33
-  // deg, the one that brings the last link to the clasp flattest. The turns come out 28.0, 32.2, 31.7, 26.7 and 19.3 deg
-  peak: 0.38, spread: 0.69, second: 0, base: 0.11,
 };
 
 /** Finish of the three rows, left to right: the top faces are all brushed along the bracelet, the flanks polished. */
@@ -72,15 +69,88 @@ export function firstPin(o = BAND) {
   return underLugTop(o.pinBaseY, o.topGap + o.thicknessUp);
 }
 
+/** Solve A x = b for a small square matrix. */
+function solveLinear(A, b) {
+  const n = b.length, m = A.map((row, i) => [...row, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let best = i;
+    for (let j = i + 1; j < n; j++) if (Math.abs(m[j][i]) > Math.abs(m[best][i])) best = j;
+    [m[i], m[best]] = [m[best], m[i]];
+    for (let j = 0; j < n; j++) {
+      if (j === i) continue;
+      const f = m[j][i] / m[i][i];
+      for (let k = i; k <= n; k++) m[j][k] -= f * m[i][k];
+    }
+  }
+  return m.map((row, i) => row[n] / row[i]);
+}
+
 /**
- * Solve the loop and check it. Returns { L, failures, summary }: L is kit/loop.js's solution (pins, heading, seam,
- * headHeading, turns, s), failures the list of checks that do not hold, summary plain figures for the report.
+ * Close the loop. kit/loop.js solves two equal halves with a level clasp; this bracelet has more links above than below,
+ * so its clasp sits toward 6 o'clock and leans, as it does on a wrist. One chain is walked from the upper screw 0 over
+ * the rigid clasp to the lower screw 0. Of all the ways to close it, this takes the one whose joints turn as evenly as
+ * they can (least squares, with Lagrange multipliers for the closing conditions), with the same turn at both ends of the
+ * clasp. Returns the two halves in the form kit/loop.js gives, each in its own frame (the lower one turned half round
+ * about Z), and tilt, the clasp's lean about X.
+ */
+function solveUneven(o, p0) {
+  const nu = o.segments, nl = o.segmentsLower, n = nu + nl, P = o.pitch, end = -2 * Math.PI - o.heading0;
+  const step = (p, th, d) => [p[0] + d * Math.cos(th), p[1] + d * Math.sin(th)];
+  const walk = (t) => {
+    let th = o.heading0, p = p0;
+    for (let k = 0; k < nu; k++) { p = step(p, th, P); th -= t[k]; }
+    const clasp = th;
+    p = step(p, th, 2 * o.head);
+    for (let k = nu; k < n; k++) { th -= t[k]; p = step(p, th, P); }
+    return { p, th, clasp };
+  };
+  const miss = (t) => { const w = walk(t); return [w.p[0] + p0[0], w.p[1] - p0[1], 20 * (w.th - end), 20 * (t[nu - 1] - t[nu])]; };
+  const even = (o.heading0 - end) / n;
+  let t = Array(n).fill(even);
+  for (let round = 0; round < 60; round++) {
+    const c = miss(t), J = c.map(() => []);
+    for (let i = 0; i < n; i++) miss(t.map((v, j) => v + (j === i ? 1e-6 : 0))).forEach((v, j) => { J[j][i] = (v - c[j]) / 1e-6; });
+    const dot = (a, b) => a.reduce((sum, v, i) => sum + v * b[i], 0), back = t.map(v => even - v);
+    const pull = solveLinear(J.map(a => J.map(b => dot(a, b))), J.map((a, j) => dot(a, back) + c[j]));
+    const move = back.map((v, i) => v - J.reduce((sum, a, j) => sum + a[i] * pull[j], 0));
+    t = t.map((v, i) => v + move[i]);
+    if (Math.max(...move.map(Math.abs)) < 1e-12) break;
+  }
+  const half = (turns) => {
+    const pins = [[p0[0], p0[1]]], heading = [];
+    let th = o.heading0;
+    for (const v of turns) { heading.push(th); pins.push(step(pins[pins.length - 1], th, P)); th -= v; }
+    const N = turns.length;
+    return { pins, heading, headHeading: th, seam: step(pins[N], th, o.head), turns: turns.map(v => -v), opts: { ...o, segments: N }, s: pins.map((_, k) => k * P), length: N * P + o.head };
+  };
+  return { halves: [half(t.slice(0, nu)), half(t.slice(nu).reverse())], tilt: walk(t).clasp + Math.PI };
+}
+
+/** What must hold for the two halves to be one closed bracelet. Returns a list of failures. */
+function checkUneven({ halves, tilt }, o) {
+  const [a, b] = halves, bad = [], names = ['12', '6'];
+  halves.forEach((L, h) => {
+    L.pins.slice(1).forEach((p, k) => { if (Math.abs(Math.hypot(p[0] - L.pins[k][0], p[1] - L.pins[k][1]) - o.pitch) > 1e-9) bad.push(`screws ${k} and ${k + 1} of the ${names[h]} o'clock half are not a pitch apart`); });
+    L.turns.forEach((t, k) => {
+      if (!(t <= 1e-12)) bad.push(`joint ${k + 1} of the ${names[h]} o'clock half bends backwards`);
+      if (!(Math.abs(t) <= o.maxTurn)) bad.push(`joint ${k + 1} of the ${names[h]} o'clock half bends ${(Math.abs(t) / DEG).toFixed(1)} deg, more than a link allows`);
+    });
+  });
+  const gap = Math.hypot(a.seam[0] + b.seam[0], a.seam[1] - b.seam[1]);
+  if (!(gap < 0.01)) bad.push(`the two halves miss each other in the clasp by ${gap.toFixed(4)} mm`);
+  if (!(Math.abs(a.headHeading + Math.PI - tilt) < 1e-6 && Math.abs(b.headHeading + Math.PI + tilt) < 1e-6)) bad.push('the clasp is not straight');
+  if (!(Math.abs(a.turns[a.turns.length - 1] - b.turns[b.turns.length - 1]) < 1e-6)) bad.push('the clasp\'s two joints do not turn alike');
+  return bad;
+}
+
+/**
+ * Solve the loop and check it. Returns { halves, tilt, failures, summary }: halves are the 12 and the 6 o'clock half,
+ * each as kit/loop.js gives one (pins, heading, seam, headHeading, turns, s), the second in a frame turned half round
+ * about Z; tilt is the clasp's lean about X; failures the checks that do not hold; summary plain figures for the report.
  */
 export function solveBand(o = BAND) {
-  const p0 = firstPin(o);
-  const L = solveLoop(o, { pin0: p0 });
-  const failures = checkLoop(L);
-  const N = o.segments, r = o.thicknessUp;
+  const p0 = firstPin(o), loop = solveUneven(o, p0), { halves, tilt } = loop;
+  const failures = checkUneven(loop, o), r = o.thicknessUp;
   if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) failures.push(`the written pin0 ${o.pin0} is not the pin hung from the lug top, [${p0.map(v => v.toFixed(3))}]`);
   const rows = rowsAt(widthAt(0, o), o);
   if (rows[0].x0 < -D.lugGap / 2 || rows[2].x1 > D.lugGap / 2) failures.push('the end link is wider than the gap between the lugs');
@@ -89,7 +159,8 @@ export function solveBand(o = BAND) {
   const inside = D.lugTipY - (p0[0] - r - o.endGap / 2);
   if (inside < 0.4 || inside > 1.2) failures.push(`the first seam is ${inside.toFixed(2)} inside the lug tip, not 0.4 to 1.2`);
   // No part of a link sits inside the head. Each link is checked at its pins and at the ends of its bars.
-  L.pins.forEach((p, k) => {
+  halves.forEach((L, h) => L.pins.forEach((p, k) => {
+    const N = L.pins.length - 1, where = h ? ', 6 o\'clock half' : ', 12 o\'clock half';
     const pts = [[p, `pin ${k}`]];
     if (k < N) {
       const c = Math.cos(L.heading[k]), s = Math.sin(L.heading[k]);
@@ -97,25 +168,29 @@ export function solveBand(o = BAND) {
       pts.push([[p[0] + (o.pitch + r) * c, p[1] + (o.pitch + r) * s], `the far end of link ${k}'s centre bar`]);
     }
     for (const [[y, z], what] of pts) {
-      if (z + o.thicknessUp > D.backZ && Math.abs(y) < D.backR) failures.push(`${what} sits inside the case back`);
-      if (k > 0 && z + o.thicknessUp > D.lugTipUnder && Math.abs(y) < D.lugTipY) failures.push(`${what} sits inside the lugs`);
+      if (z + o.thicknessUp > D.backZ && Math.abs(y) < D.backR) failures.push(`${what}${where} sits inside the case back`);
+      if (k > 0 && z + o.thicknessUp > D.lugTipUnder && Math.abs(y) < D.lugTipY) failures.push(`${what}${where} sits inside the lugs`);
     }
-  });
-  if (widthAt(L.s[N], o) > o.widthClasp + 0.01) failures.push('the taper is not spent before the clasp');
-  const taper = widthAt(L.s[N], o) / D.lugGap;
+  }));
+  const last = Math.min(...halves.map(L => L.s[L.s.length - 1]));
+  if (widthAt(last, o) > o.widthClasp + 0.01) failures.push('the taper is not spent before the clasp');
+  const taper = widthAt(last, o) / D.lugGap;
   if (taper < 0.76 || taper > 0.86) failures.push(`the bracelet narrows to ${taper.toFixed(2)} of the lug width, not 0.77 to 0.85`);
   const summary = {
     failures,
     pin0: p0.map(v => +v.toFixed(3)),
-    seam: L.seam.map(v => +v.toFixed(4)),
-    pins: (N + 1) * 2,
-    links: N * 2,
-    length: +(2 * L.length).toFixed(1),
-    maxTurnDeg: +(Math.max(...L.turns.map(Math.abs)) / DEG).toFixed(1),
+    seam: halves[0].seam.map(v => +v.toFixed(4)),
+    pins: o.segments + o.segmentsLower + 2,
+    links: o.segments + o.segmentsLower,
+    linksUpper: o.segments,
+    linksLower: o.segmentsLower,
+    length: +(halves[0].length + halves[1].length).toFixed(1),
+    maxTurnDeg: +(Math.max(...halves.flatMap(L => L.turns.map(Math.abs))) / DEG).toFixed(1),
+    claspLeanDeg: +(-tilt / DEG).toFixed(1),
     widthAtLug: +widthAt(0, o).toFixed(2),
-    widthAtClasp: +widthAt(L.s[N], o).toFixed(2),
-    lastPin: L.pins[N].map(v => +v.toFixed(3)),
-    widest: +Math.max(...L.pins.map(p => p[0])).toFixed(2),
+    widthAtClasp: +widthAt(last, o).toFixed(2),
+    lastPins: halves.map(L => L.pins[L.pins.length - 1].map(v => +v.toFixed(3))),
+    widest: halves.map(L => +Math.max(...L.pins.map(p => p[0])).toFixed(2)),
   };
-  return { L, failures, summary };
+  return { halves, tilt, failures, summary };
 }

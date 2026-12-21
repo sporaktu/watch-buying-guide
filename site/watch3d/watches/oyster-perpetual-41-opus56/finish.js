@@ -28,16 +28,27 @@ function sideLight(x, y, z) {
 }
 
 /**
- * What the clasp's blades and the cover's edge mirror. Not the white tent above: square on, that is the colour of the page
+ * What the cover's long edges mirror, and what lights its brushed inside. Photographs show the edges as bright polished
+ * steel, so this room is pale to left and right and brighter toward the outside of the loop (-z), a step darker than the
+ * page, with one crisp dark line and a grey floor toward the wrist, which draw the wall's roll.
+ */
+function coverLight(x, y, z) {
+  let v = 0.6 + 0.3 * soft(0.15, 0.6, -z) - 0.2 * soft(0.3, 0.8, z);
+  v *= 1 - 0.7 * soft(0.16, 0.22, z) * (1 - soft(0.32, 0.42, z));
+  return v * (1 - 0.3 * soft(0.7, 0.95, Math.abs(y)));
+}
+
+/**
+ * What the clasp's blades mirror. Not the white tent above: square on, that is the colour of the page
  * itself, and thin blades seen from the side turned into pale outlines, like frosted glass. This room is steel grey square
  * on, light toward the outside of the loop (-z) with one lamp strip, dark toward the wrist, and falls off along the clasp.
  */
 function claspLight(x, y, z) {
   let v = 0.13 + 0.5 * soft(-0.1, 0.45, -z) * (1 - 0.6 * soft(0.55, 0.8, -z)) + 0.3 * soft(0.45, 0.95, z);
-  v += 0.42 * soft(0.62, 0.92, Math.abs(y));   // the blades' faces, seen from above or below the watch
+  v += 0.6 * soft(0.45, 0.85, Math.abs(y));   // the blades' faces, seen from above or below the watch
   v += 0.6 * soft(0.16, 0.26, -z) * (1 - soft(0.36, 0.5, -z));
   v *= 1 - 0.3 * soft(-0.3, 0.3, y);
-  return v * (1 - 0.7 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y))));
+  return v * (1 - 0.3 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y))));
 }
 
 /**
@@ -101,11 +112,15 @@ export function makeFinish(M, renderer) {
   const shop = makeRoom(renderer, claspLight), claspEdge = M.polishedAO.clone(), claspBlade = M.satin.clone();
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
   Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.5 });
+  // The cover's own: its rolled edges in polished steel, its hollow inside in brushed steel.
+  const cover = makeRoom(renderer, coverLight), coverEdge = M.polishedAO.clone(), coverInside = M.brushedAO.clone();
+  Object.assign(coverEdge, { envMap: cover.texture, envMapIntensity: 1, roughness: 0.06 });
+  Object.assign(coverInside, { envMap: cover.texture, envMapIntensity: 1 });
   // The key lamp mirrored straight off a flat blade burnt it white, paler than the page: by day the lamps' glint is cut.
-  claspBlade.onBeforeCompile = (sh) => {
+  claspBlade.onBeforeCompile = coverInside.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
       '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
   };
-  claspBlade.customProgramCacheKey = () => 'op41-opus56-clasp-blade';
-  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, dispose: () => { tent.dispose(); shop.dispose(); } };
+  claspBlade.customProgramCacheKey = coverInside.customProgramCacheKey = () => 'op41-opus56-clasp-blade';
+  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { tent.dispose(); shop.dispose(); cover.dispose(); } };
 }

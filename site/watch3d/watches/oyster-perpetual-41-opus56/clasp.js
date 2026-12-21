@@ -14,8 +14,9 @@
 //   the catch     a hook on the inner blade that snaps over a pin held by two ears of the cover
 //
 // Everything is drawn in the clasp's own frame: x across, y along the bracelet as in the watch, o outward from the line
-// between the two screws. The outside of the clasp faces -Z, so each geometry is turned half a turn about Y at the end:
-// a turn, not a mirror. The clasp's +x is the watch's 9 o'clock side.
+// between the two screws. The outside of the clasp faces -Z, so each geometry is turned half a turn about Y at the end,
+// then leaned with the loop about X (band.js: seven links above and five below set the clasp toward 6 o'clock): turns,
+// not mirrors. The clasp's +x is the watch's 9 o'clock side.
 import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, arc, bevelPlate, extrude, gridGeo, roundPoly } from '../../kit/geo.js';
@@ -54,7 +55,7 @@ export const CLASP = {
   pinR: 0.45,
   headR: 0.82,
   blade1: { y0: -10.9, y1: 12.2, o0: -0.3, o1: 0.5, w: 13.0 },
-  blade2: { y0: -10.9, y1: 8.95, o0: -1.6, o1: -0.42, w: 10.4 },
+  blade2: { y0: -10.9, y1: 8.95, o0: -1.57, o1: -0.39, w: 10.4 },
 };
 const C = CLASP, PIN = BAND.head, R = BAND.thicknessUp, Q = Math.PI / 2;
 
@@ -165,13 +166,18 @@ function coverPiece(from, to, rowsY) {
     en.setXYZ(k, q.n[0] * h / l, q.n[1] * h / l, z / l);
   }
   const inAt = (q) => { const d = rollAt(q.n) - C.wall; return [q.base[0] + q.baseN[0] * d, q.base[1] + q.baseN[1] * d]; };
+  // the grain runs along the wall. Without these coordinates the brushed steel has no direction to stretch its highlight
+  // in, and the whole face comes out black
+  const run = [0];
+  loop.forEach((q, i) => { const a = inAt(q), b = inAt(loop[(i + 1) % loop.length]); run.push(run[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); });
+  const grain = (depth) => (i, j, o) => { o[0] = run[i] / BRUSH_TILE; o[1] = j * depth / BRUSH_TILE; };
   const rim = gridGeo(loop.length, 2, (i, j, o) => {
     const q = loop[i], r = rollAt(q.n);
     if (j) { o[0] = q.p[0] + q.n[0] * r; o[1] = q.p[1] + q.n[1] * r; o[2] = lowAt(q); } else { [o[0], o[1]] = inAt(q); o[2] = C.rim; }
-  }, null, { closedI: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.9 : 0.7; } });
+  }, grain(C.wall), { closedI: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 1 : 0.9; } });
   const inner = gridGeo(loop.length, 2, (i, j, o) => { [o[0], o[1]] = inAt(loop[i]); o[2] = j ? C.ceiling + 0.05 : C.rim; },
-    null, { closedI: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.35 : 0.7; } });
-  return { face: arched(lid(0, false, 1)), edge: arched(edge), inside: [rim, inner, lid(C.ceiling, true, 0.4, 7)].map(arched) };
+    grain(C.ceiling + 0.05 - C.rim), { closedI: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.7 : 0.9; } });
+  return { face: arched(lid(0, false, 1)), edge: arched(edge), inside: [rim, inner, lid(C.ceiling, true, 0.72, 7)].map(arched) };
 }
 
 /** The cover: the short piece at the 6 o'clock end and the long one, with the split between them. */
@@ -203,6 +209,11 @@ function buildCoronet() {
 // ---------------------------------------------------------------------------------------------------------------------
 // Pieces of the wrist side
 // ---------------------------------------------------------------------------------------------------------------------
+
+/** Give a geometry one grey vertex colour. */
+function tint(g, grey) {
+  return g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(grey), 3));
+}
 
 /** A side profile [y, o] pushed across a width, on the arch. */
 function across(profile, width, center = 0, edge = 0.1, onArch = true) {
@@ -254,15 +265,18 @@ function eased(caps, along = 0.09, across = 0.3) {
 export async function buildClasp({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'clasp';
-  const { L } = solveBand(), N = BAND.segments, pin = L.pins[N], turn = Math.abs(L.turns[N - 1]);
+  // both of the clasp's joints turn alike (band.js), so one figure serves both ends
+  const { halves, tilt } = solveBand(), L = halves[0], turn = Math.abs(L.turns[L.turns.length - 1]);
   const rows = rowsAt(BAND.widthClasp), centre = rows[1];
   const SZ = linkSizes(OYSTER, { length: BAND.pitch, thickness: 2 * R, width: rows[0].x1 - rows[0].x0 });
 
-  const brushed = [], polished = [], links = [], satin = [], dark = [], shade = [], held = [];
+  const brushed = [], edges = [], polished = [], links = [], satin = [], dark = [], shade = [], held = [];
 
-  for (const lid of buildCover()) { brushed.push(lid.face); polished.push(lid.edge); shade.push(...lid.inside); }
-  // a dark sill under the split, or the blades would shine up through it
-  { const p = across(rect(-10.3, -7.1, 0.55, C.rim + 0.06, 0.02), 14.5, 0, 0.02); dark.push(p.skin, ...p.caps); }
+  for (const lid of buildCover()) { brushed.push(lid.face); edges.push(lid.edge); shade.push(...lid.inside); }
+  // a dark sill under the split, or the blades would shine up through it. It stays above the cover's lower edge, on a
+  // steel tray, so that no black shows under the edge when the watch is tipped
+  { const p = across(rect(-10.3, -7.1, C.rim + 0.12, C.ceiling - 0.02, 0.02), 14.5, 0, 0.02); dark.push(p.skin, ...p.caps); }
+  { const p = across(rect(-10.4, -7.0, C.rim, C.rim + 0.11, 0.02), 14.6, 0, 0.02); shade.push(...[p.skin, ...p.caps].map(g => tint(g, 0.7))); }
 
   // --- the knuckles: rounds about the last screws, as a link's outer bars are. Their tops and undersides leave the
   // rounds along the bisector of the last joint and follow the curve the band would take straight across to the other screw.
@@ -314,9 +328,10 @@ export async function buildClasp({ M, F, report }) {
   // --- the wrist side (all estimate) ---
   const A = C.blade1, B = C.blade2;
   for (const b of [A, B]) { const p = across(rect(b.y0, b.y1, b.o0, b.o1, 0.2), b.w, 0, 0.14); satin.push(p.skin); polished.push(eased(p.caps)); }
-  // the hollow between the blades and under the lid is dark: a black core, wholly hidden, stops the page showing through it
-  { const p = across(rect(-10.3, 8.6, -0.7, C.ceiling - 0.04, 0.1), 8.6, 0, 0.05); dark.push(p.skin, ...p.caps); }
-  const oLink = -1.15, yLink = [9.2, 13.0];
+  // the hollow between the blades and under the lid is filled by a brushed steel core, a little shaded, which stops the
+  // page showing through it and takes the light where a tipped view looks in
+  { const p = across(rect(-10.3, 8.6, -0.7, C.ceiling - 0.04, 0.1), 8.6, 0, 0.05); shade.push(...[p.skin, ...p.caps].map(g => tint(g, 0.62))); }
+  const oLink = -1.12, yLink = [9.2, 13.0];
   polished.push(
     hinge(A.y1 + 0.1, 0.25, 0.62, 13.6),                    // cover to middle blade, at the 12 o'clock end
     hinge(A.y0, -0.52, 0.76, 11.6, [0.2, 0.6, 0.2]),        // the fold between the two blades
@@ -339,8 +354,8 @@ export async function buildClasp({ M, F, report }) {
   const skip = new Set(held);
   const coronet = buildCoronet();
   const parts = [
-    ['clasp brushed', M.brushedAO, brushed], ['clasp polished', F.claspEdge, polished], ['clasp knuckles', M.polishedAO, links], ['clasp coronet', M.polishedAO, coronet],
-    ['clasp blades', F.claspBlade, satin], ['clasp inside', M.brushedAO, shade], ['clasp dark', M.gasket, dark],
+    ['clasp brushed', M.brushedAO, brushed], ['clasp cover edges', F.coverEdge, edges], ['clasp polished', F.claspEdge, polished], ['clasp knuckles', M.polishedAO, links], ['clasp coronet', M.polishedAO, coronet],
+    ['clasp blades', F.claspBlade, satin], ['clasp inside', F.coverInside, shade], ['clasp dark', M.gasket, dark],
   ];
   for (const [name, mat, list] of parts) {
     for (const g of list.flat(Infinity)) {
@@ -357,14 +372,19 @@ export async function buildClasp({ M, F, report }) {
     }
     const g = join(list);
     tris += g.attributes.position.count / 3;
-    const mesh = new THREE.Mesh(g.rotateY(Math.PI).translate(0, L.seam[0], L.seam[1]), mat);
+    const mesh = new THREE.Mesh(g.rotateY(Math.PI).rotateX(tilt).translate(0, L.seam[0], L.seam[1]), mat);
     mesh.name = name; mesh.castShadow = mesh.receiveShadow = true;
     group.add(mesh);
   }
   if (report) {
     report.clasp = { triangles: tris, meshes: parts.length, cover: [2 * (C.half + C.bulge), 2 * C.end + C.lip].map(v => +v.toFixed(2)), overLinks: +over.toFixed(3), underLinks: +under.toFixed(3), trespass, opens: 'at the split' };
     const warn = (t) => report.warnings && report.warnings.push(`clasp: ${t}`);
-    if (Math.abs(pin[0] - PIN) > 1e-6 || Math.abs(pin[1] - L.seam[1]) > 1e-6) warn('the loop does not arrive level at the clasp');
+    // the clasp's two screws, set in place, have to be the last screws of the two halves
+    halves.forEach((h, k) => {
+      const end = h.pins[h.pins.length - 1], sg = k ? -1 : 1;
+      const off = Math.hypot(L.seam[0] + sg * PIN * Math.cos(tilt) - sg * end[0], L.seam[1] + sg * PIN * Math.sin(tilt) - end[1]);
+      if (off > 1e-6) warn(`the ${k ? 6 : 12} o'clock half misses the clasp by ${off.toFixed(4)} mm`);
+    });
     if (nan) warn(`${nan} points are not numbers`);
     if (trespass) warn(`${trespass} points sit where the last link goes`);
     if (over > 0.9) warn(`the cover stands ${over.toFixed(2)} over the links' line`);

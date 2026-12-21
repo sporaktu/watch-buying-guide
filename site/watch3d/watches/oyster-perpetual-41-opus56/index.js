@@ -16,7 +16,7 @@
 //                                          engraved rehaut D.dialR -> D.rehautR, the steel ledge out to D.ledgeR.
 //   hands.js    buildHands     'hands'     exactly one child per hand ('hour', 'minute', 'seconds') plus 'cap'; each hand
 //                                          is turned only by rotation.z = -angle.
-//   bracelet.js buildBracelet  'bracelet'  NOT async, loads in node, exports BRACELET, fills report.bracelet. Links k = 0..4
+//   bracelet.js buildBracelet  'bracelet'  NOT async, loads in node, exports BRACELET, fills report.bracelet. Links k = 0..6 above, 0..4 below
 //                                          of both halves and both end links; the end link reaches |y| = D.wallY - 0.2.
 //                                          Stops at pin N: the clasp's knuckles hold it.
 //   clasp.js    buildClasp     'clasp'     everything between pin N of one half and pin N of the other.
