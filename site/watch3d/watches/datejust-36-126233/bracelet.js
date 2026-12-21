@@ -328,7 +328,7 @@ export function buildBracelet({ M = {}, F = {}, report = {} }) {
   const shape = { up: UP, down: DOWN, endDown: DROP, sq: SQ, underR: LINK.underR, nEnd: 18, nUnder: 5, step: 0.5 };
   const steelProf = linkProfile({ y0: -RHO, y1: P + RHO, endAlong: P / 2 + RHO, ...shape });
   const goldProf = linkProfile({ y0: -RHO_G, y1: P + RHO_G, endAlong: P / 2 + RHO_G, ...shape });
-  // light lost next to a joint: over the last 1.0 mm of a steel link (0.7 looks dark on _front.png), 0.45 of a gold one, more in the slit itself
+  // light lost next to a joint: over the last 1.5 mm of a steel link (as on _front.png, where the ends go dark grey), 0.45 of a gold one, more in the slit itself
   const shadeOf = (prof, rho, reach, low) => {
     const nor = normals2(prof);
     return prof.map(([y, z], i) => {
@@ -336,7 +336,7 @@ export function buildBracelet({ M = {}, F = {}, report = {} }) {
       return Math.abs(nor[i][1]) < 0.3 && z < UP - DROP + 0.05 ? 0.3 : g;
     });
   };
-  const steelShade = shadeOf(steelProf, RHO, 1.0, 0.34), goldShade = shadeOf(goldProf, RHO_G, 0.45, 0.55);
+  const steelShade = shadeOf(steelProf, RHO, 1.5, 0.22), goldShade = shadeOf(goldProf, RHO_G, 0.45, 0.55);
   const hair = sideHair(0.07), bright = sideBright(LINK.edge, LINK.dome);
   const screws = { steel: [[], []], dark: [[], []] };   // per half
 
@@ -386,7 +386,7 @@ export function buildBracelet({ M = {}, F = {}, report = {} }) {
     return g;
   };
   const endFoot = placed([[RHO, UP - DROP]], L.pins[0], END.headB)[0], goldFoot = placed([[RHO_G, UP - DROP]], L.pins[0], END.headB)[0];
-  const gSteel = shadeEnd([E.steelB.s, endFoot], 0.34, 1.0), gGold = shadeEnd([E.sGold, E.goldB.s, goldFoot, E.T], 0.55, 0.45);
+  const gSteel = shadeEnd([E.steelB.s, endFoot], 0.22, 1.5), gGold = shadeEnd([E.sGold, E.goldB.s, goldFoot, E.T], 0.55, 0.45);
   const across = (a, b, step) => Array.from({ length: Math.round((b - a) / step) - 1 }, (_, i) => a + (i + 1) * (b - a) / Math.round((b - a) / step));
   for (const i of [0, 4]) {
     const { x0, x1 } = rows[i], fg = i === 0 ? [0.92, 0.3] : [0.3, 0.92], opt = { r: END.side, nf: 4, grey: gSteel, faceGrey: fg, xs: across(x0, x1, 0.6) };
