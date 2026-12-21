@@ -343,9 +343,9 @@ function crownEmblem() {
 }
 
 /**
- * A stated trick, as on the bezel and the hands: the crown mirrors a small neutral room of its own. Straight out from the
- * crown it is pale, for the disc; round the sides it is bright toward one side and dark toward the other, so that of
- * the two faces of every flute one is bright and one dark, and the coronet's sloped edges stand out from the disc.
+ * A stated trick, as on the bezel and the hands: the crown's end mirrors a small neutral room of its own. Straight out from
+ * the crown it is pale, for the disc; round the sides it is bright toward one side and dark toward the other, so that
+ * the coronet's sloped edges stand out from the disc.
  */
 function crownRoom(renderer) {
   const toward = new THREE.Vector3(0, 0.85, 0.53).normalize(), d = new THREE.Vector3();
@@ -367,14 +367,15 @@ function crownRoom(renderer) {
 
 function crown(M, room) {
   const steel = M.polishedAO.clone(), plate = M.polished.clone();
-  steel.name = 'crown steel'; plate.name = 'crown disc';
+  steel.name = 'crown coronet'; plate.name = 'crown disc';
   for (const m of [steel, plate]) { m.envMap = room.texture; m.envMapIntensity = 1; }
   plate.roughness = 0.25;
   const tube = M.dark.clone();
   tube.name = 'crown tube';
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(merge([crownTeeth(), shaded(crownBody(), 1, () => 1)]), steel, 'crown body'),
+  // the flutes and the shoulder mirror the shared studio: in the photograph they are hard black and white, only the disc is pale
+  g.add(part(merge([crownTeeth(), shaded(crownBody(), 1, () => 1)]), M.polishedAO, 'crown body'),
     part(crownDisc(), plate, 'crown disc'),
     part(crownEmblem(), steel, 'crown coronet'),
     part(lathe([[[TUBE_R, 19.2], [TUBE_R, BACK_X + 0.1]]], { segs: 64 }), tube, 'crown tube'));
