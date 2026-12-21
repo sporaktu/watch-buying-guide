@@ -71,7 +71,7 @@ export async function build({ M, renderer, frozen = false }) {
   const parts = Object.values(built);
   const tick = (date, dt, camera) => {
     for (const part of parts) if (part.tick) part.tick(date, dt, camera);
-    lens.tick();
+    lens.tick(camera);
   };
   report.parts = [...Object.keys(built), 'cyclops'];
   report.throughLens = lens.split;

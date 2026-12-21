@@ -15,7 +15,9 @@
 //   inside   only there, with its corners moved to P'.
 // Either way a corner is then slid along the line of sight back to the height it came from, so the depth buffer still puts
 // the hands over the dial and the dial over the date.
-// The inside copy is a child of the mesh it copies, so it turns with a hand and hides with whatever hides it.
+// The inside copy is a child of the mesh it copies, so it turns with a hand and hides with whatever hides it. Its name must
+// not say lens, glass or crystal: the flat dial (../../flat.js) leaves out every mesh that does. The flat dial also draws
+// each hand once and then turns the picture, so for its camera (the orthographic one) the hands are left whole.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo } from '../../kit/geo.js';
 import { D } from './dims.js';
@@ -40,6 +42,9 @@ const HEAD = `
 uniform mat4 uLensToWatch;
 varying vec3 vLensP;
 varying vec3 vLensE;
+`;
+const FRAG_HEAD = `${HEAD}
+uniform float uLensOff;
 `;
 const VERT_HEAD = `${HEAD}
 uniform mat4 uLensFromWatch;
@@ -74,7 +79,7 @@ const vert = (inside, wall) => `
 // shaded from, and a dotted black line round the lens.
 const frag = (inside) => `
   bool lensIn = false;
-  if ( vLensE.z > ${f1(D.glassTop + 0.01)} ) {
+  if ( uLensOff < 0.5 && vLensE.z > ${f1(D.glassTop + 0.01)} ) {
     vec3 lensQ = vLensE + ( vLensP - vLensE ) * ( ${f1(D.glassTop)} - vLensE.z ) / ( vLensP.z - vLensE.z );
     vec2 q = vec2( abs( lensQ.x - ${f1(D.lensX)} ), abs( lensQ.y ) );
     vec2 e = vec2( length( q - vec2( ${f1(BOWX)}, 0.0 ) ) - ${f1(BOW)}, q.y - ${f1(D.lensHalfY)} ) + ${f1(CORNER)};
@@ -94,7 +99,7 @@ function through(m, inside, shared, wall) {
     Object.assign(s.uniforms, shared);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\n${VERT_HEAD}`)
       .replace('#include <project_vertex>', `#include <project_vertex>\n${vert(inside, wall)}`);
-    const body = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`);
+    const body = s.fragmentShader.replace('#include <common>', `#include <common>\n${FRAG_HEAD}`);
     s.fragmentShader = body.slice(0, body.lastIndexOf('}')) + frag(inside);   // in place of main's last brace
   };
   c.customProgramCacheKey = () => `${key}|datejust lens ${inside ? 'in' : wall ? 'wall' : 'out'}`;
@@ -110,32 +115,40 @@ function through(m, inside, shared, wall) {
 export function buildLens({ M, watch, see }) {
   const group = new THREE.Group();
   group.name = 'cyclops';
-  const shared = { uLensToWatch: { value: new THREE.Matrix4() }, uLensFromWatch: { value: new THREE.Matrix4() } };
+  const shared = { uLensToWatch: { value: new THREE.Matrix4() }, uLensFromWatch: { value: new THREE.Matrix4() }, uLensOff: { value: 0 } };
+  const forHands = { ...shared, uLensOff: { value: 0 } };
   const place = () => {
     shared.uLensFromWatch.value.copy(watch.matrixWorld);
     shared.uLensToWatch.value.copy(watch.matrixWorld).invert();
   };
-  const tick = () => { watch.updateWorldMatrix(true, false); place(); };
-  const cache = new Map(), box = new THREE.Box3(), list = [];
-  const pair = (m, wall) => { if (!cache.has(m)) cache.set(m, [through(m, false, shared, wall), through(m, true, shared, wall)]); return cache.get(m); };
+  const tick = (camera) => {
+    watch.updateWorldMatrix(true, false); place();
+    forHands.uLensOff.value = camera && camera.isOrthographicCamera ? 1 : 0;
+  };
+  const caches = new Map([[shared, new Map()], [forHands, new Map()]]), box = new THREE.Box3(), list = [];
+  const pair = (m, wall, uniforms) => {
+    const cache = caches.get(uniforms);
+    if (!cache.has(m)) cache.set(m, [through(m, false, uniforms, wall), through(m, true, uniforms, wall)]);
+    return cache.get(m);
+  };
   watch.updateMatrixWorld(true);
   for (const part of see) {
     part.traverse((o) => {
       if (!o.isMesh || o.userData.noLens) return;
       const turns = o.parent && part.name === 'hands';
-      list.push([o, turns || box.setFromObject(o).max.x >= D.lensX - 2.2 * D.lensHalfX]);
+      list.push([o, part.name === 'hands' ? forHands : shared, turns || box.setFromObject(o).max.x >= D.lensX - 2.2 * D.lensHalfX]);
     });
   }
-  for (const [o, seen] of list) {
+  for (const [o, uniforms, seen] of list) {
     const mats = [].concat(o.material), many = Array.isArray(o.material), wall = o.name === 'rehaut';
-    const out = mats.map(m => pair(m, wall)[0]), inn = mats.map(m => pair(m, wall)[1]);
+    const out = mats.map(m => pair(m, wall, uniforms)[0]), inn = mats.map(m => pair(m, wall, uniforms)[1]);
     o.material = many ? out : out[0];
     o.onBeforeRender = place;   // the watch may have been turned since the tick
     if (!seen) continue;
     let copy;
     if (o.isInstancedMesh) { copy = new THREE.InstancedMesh(o.geometry, many ? inn : inn[0], o.count); copy.instanceMatrix = o.instanceMatrix; copy.instanceColor = o.instanceColor; }
     else copy = new THREE.Mesh(o.geometry, many ? inn : inn[0]);
-    copy.name = `${o.name || 'part'}, through the lens`;
+    copy.name = `${o.name || 'part'}, magnified`;
     copy.receiveShadow = o.receiveShadow;
     copy.castShadow = false;
     copy.renderOrder = o.renderOrder;
