@@ -7,7 +7,7 @@
 // (sections.js), then shows the page it is on. The brand list's filters are driven through the list's own controls.
 // The matching itself is in find.js.
 import { FIND } from './find.js';
-import { $, still } from './util.js';
+import { $, still, SITE_BASE } from './util.js';
 import { LAB } from './data/labs.js';
 import { ORDER, ensure, drawn, labOn, load, mod } from './sections.js';
 import { data } from './data.js';
@@ -133,6 +133,9 @@ export function start(){
       items.forEach(i => { i.target = i.node(); });
       parts.push({id, label, sec, node, head, list, items, live: items.filter(i => i.target)});
     }
+    // The one link in the list to another page.
+    const more = el('div', 'rs'), out = el('a', 'rs-h', 'Benchmarks');
+    out.href = SITE_BASE + 'benchmarks/'; more.append(out); secs.append(more);
     current = null; here = null;
     if (was) mark();
     track();

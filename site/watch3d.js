@@ -20,11 +20,15 @@
   'use strict';
   // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/, and name, the real watch's,
   // as the watch list shows it. The list itself is in watches.js, which dials.js reads too.
-  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', lowQuality: !!w.lowQuality, random: w.random !== false }]));
+  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', lowQuality: !!w.lowQuality, random: w.random !== false, listed: w.listed !== false }]));
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
   const FACES = Object.keys(WATCHES);
+  // The faces the watch lists have. The rest are builds kept for the Benchmarks page (watches.js): they open from their own
+  // addresses, and a list has one only while it is the watch showing.
+  const LISTED = FACES.some(f => WATCHES[f].listed) ? FACES.filter(f => WATCHES[f].listed) : FACES;
+  const listedWith = face => WATCHES[face] && !LISTED.includes(face) ? [...LISTED, face] : LISTED;
   // For dials.js, which shows these faces' flat dials from the watches' own models (watch3d/flat.js).
   window.WBMWatchIds = Object.fromEntries(FACES.map(f => [f, WATCHES[f].id]));
   // The random choice leaves out lower-quality renders (random: false in watches.js); they open only when chosen by name.
@@ -81,8 +85,9 @@
   const caption = () => {
     base = cap.textContent;
     const about = handle.about;
-    const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // a lower-quality render says so, before the hint
+    const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
     cap.textContent = (about.caption || base).replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
+    cap.classList.toggle('long', !!note);   // three or four lines on a phone, where it then takes its own height (style.css)
   };
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
   // default and is left out, and so is a watch turned by hand (the list's empty value): no view names where it is.
@@ -267,7 +272,7 @@
     picker.hidden = !mode; view.hidden = !mode; flat.hidden = !mode;
     straps();
     band.hidden = mode; wrist.hidden = mode; btn.hidden = mode;
-    if (mode && WATCHES[dials.current()]) picker.value = dials.current();
+    if (mode) fillPicker();
     syncCopyBtn();
   }
 
@@ -381,7 +386,7 @@
       // The stage's own view list, shown in full screen, uses the names this one does.
       viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
-      watchList: { items: FACES.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)) },
+      watchList: { items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)) },
       // Full screen has its own Share / Copy link button on the watch row.
       share: {
         canShare: () => canShareData(shareDataOf(idOf(dials.current()) || want)),
@@ -431,8 +436,15 @@
     open();
   }
 
-  picker.innerHTML = '';
-  for (const face of FACES) { const o = document.createElement('option'); o.value = face; o.textContent = WATCHES[face].listName; picker.append(o); }
+  // The list: the listed faces, and the one showing if it is not one of them.
+  function fillPicker() {
+    const now = dials.current(), faces = listedWith(now);
+    if (picker.options.length !== faces.length || faces.some((f, i) => picker.options[i].value !== f)) {
+      picker.replaceChildren(...faces.map(f => { const o = document.createElement('option'); o.value = f; o.textContent = WATCHES[f].listName; return o; }));
+    }
+    if (WATCHES[now]) picker.value = now;
+  }
+  fillPicker();
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(undefined, true); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit; address returns to home.
   flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); try { history.replaceState(history.state, '', BASE); } catch (e) {} btn.focus(); });

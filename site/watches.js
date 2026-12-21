@@ -2,9 +2,17 @@
 // read it: dials.js shows only these faces in the flat view (its list, Randomize and the face chosen on arrival), and
 // watch3d.js opens these watches. face is the face's name in dials.js (its D[].n: the key of the stills, the pins and
 // the ?dial= slugs, so it stays as it is); id is the watch's folder under site/watch3d/watches/; name is the real
-// watch's, as both lists show it; builtBy names the model that built the watch (set it on every new row). A watch whose
-// builtBy is not a Fable or Opus model is a lower-quality render: the loop at the end derives listName (the name with a
-// marker, for the lists) and note (the sentence under the viewer) from it, so nothing else names those watches. Such a watch is also left out of every random choice (random: false).
+// watch's; builtBy names the model that built the watch (set it on every new row).
+//
+// benchmark, on a watch built to compare models, names its group in data/benchmarks.json. The Benchmarks page shows every
+// one of those; the watch lists and the random choice show only the one WBMFeatured names for the group, under the plain
+// name, and a group it doesn't name shows none. The others still open from their own addresses (watch/<id>/, ?dial=).
+// To change which build the site features, change the id in WBMFeatured: nothing else, and no file to rebuild.
+//
+// A watch whose builtBy is not a Fable or Opus model is a lower-quality render, labelled so where it appears and never
+// chosen at random; the featured build of a benchmark is the exception, whatever built it. The loop at the end works all
+// of this out, so no other file names a model or a build.
+
 // Captured once before any script calls history.pushState/replaceState, so root-relative fetches work from /watch/, /brand/, /map/.
 if (typeof document !== 'undefined' && typeof location !== 'undefined') {
   window.WBM_BASE = new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
@@ -13,7 +21,11 @@ if (typeof document !== 'undefined' && typeof location !== 'undefined') {
     const h = el.getAttribute('href');
     if (h && !/^(?:https?:|\/\/|\/)/.test(h)) el.setAttribute('href', new URL(h, location.href).pathname);
   }
+  // The same for the link to the Benchmarks page, the one link in the page to another page of the site.
+  for (const el of document.querySelectorAll('.jump a[href$="benchmarks/"]')) el.setAttribute('href', window.WBM_BASE + 'benchmarks/');
 }
+// The one build of each benchmark that the watch lists show.
+window.WBMFeatured = { op41: 'oyster-perpetual-124300' };
 window.WBMWatches = [
   { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
   { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },
@@ -23,15 +35,26 @@ window.WBMWatches = [
   { face: 'Slate dial, platinum bezel', id: 'yacht-master', name: 'Rolex Yacht-Master 40', builtBy: 'Claude Fable 5.2' },
   { face: 'Ivory pointer date', id: 'farer-pembroke-iii', name: 'Farer Pembroke III', builtBy: 'Claude Fable 5.2' },
   { face: 'Stacked lume numerals', id: 'farer-resolute-iii', name: 'Farer Resolute III', builtBy: 'Claude Fable 5.2' },
-  { face: 'Left-handed green-black GMT', id: 'gmt-master-ii-126720vtnr', name: 'Rolex GMT-Master II 126720VTNR', builtBy: 'Gemini 4 Neon' },
+  { face: 'Left-handed green-black GMT', id: 'gmt-master-ii-126720vtnr', name: 'Rolex GMT-Master II 126720VTNR', builtBy: 'Gemini 4 Neon', benchmark: 'other' },
   { face: 'Blue-grey sunray date', id: 'jlc-master-control-chronometre-date', name: 'Jaeger-LeCoultre Master Control Chronometre Date', builtBy: 'Claude Fable 5.2' },
-  { face: 'Champagne diamond dial', id: 'datejust-126233', name: 'Rolex Datejust 36', builtBy: 'Muse Glimmer 1.5' },
-  { face: 'Green lacquer baton dial, Sonnet', id: 'oyster-perpetual-41-sonnet', name: 'Rolex Oyster Perpetual 41 (Sonnet build)', builtBy: 'Claude Sonnet 5.5' },
-  { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium' },
+  { face: 'Champagne diamond dial', id: 'datejust-126233', name: 'Rolex Datejust 36', builtBy: 'Muse Glimmer 1.5', benchmark: 'other' },
+  { face: 'Green lacquer baton dial, Sonnet', id: 'oyster-perpetual-41-sonnet', name: 'Rolex Oyster Perpetual 41 (Sonnet build)', builtBy: 'Claude Sonnet 5.5', benchmark: 'op41' },
+  { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium', benchmark: 'op41' },
 ];
 for (const w of window.WBMWatches) {
-  w.lowQuality = !!w.builtBy && !/\b(fable|opus)\b/i.test(w.builtBy);
-  w.listName = w.lowQuality ? w.name + ' (lower-quality render)' : w.name;
-  w.random = !w.lowQuality;   // may be chosen at random (on arrival, by Randomize); a lower-quality render is only ever picked by name
-  w.note = w.lowQuality ? 'Lower-quality render, built by ' + w.builtBy + ' as a model comparison.' : '';
+  w.written = w.name;   // the name as the row has it, which older links may still use
+  const plain = w.name.replace(/ \([^()]* build\)$/, ''), byOwn = !w.builtBy || /\b(fable|opus)\b/i.test(w.builtBy);
+  w.featured = !!w.benchmark && window.WBMFeatured[w.benchmark] === w.id;
+  w.listed = !w.benchmark || w.featured;                          // in the watch lists
+  w.lowQuality = !byOwn && !w.featured;
+  w.random = w.listed && !w.lowQuality;                           // may be chosen on arrival and by Randomize
+  w.name = w.listed ? plain : `${plain} (${w.builtBy} build)`;
+  w.listName = !w.lowQuality ? w.name : w.listed ? `${plain} (lower-quality render)` : `${plain} (${w.builtBy} build, lower-quality render)`;
+  // The sentence after the name, in both captions and in what the Share button sends.
+  w.note = w.lowQuality ? `Lower-quality render, built by ${w.builtBy} as a model comparison.`
+    : w.featured ? `3D model built by ${w.builtBy}.`
+    : w.benchmark ? `Built by ${w.builtBy} as a model comparison.` : '';
+  // For the watch's share page (tools/embeds.mjs), which is a file: the same whether or not the build is featured, so
+  // changing WBMFeatured leaves it right.
+  w.shareName = w.benchmark ? `${plain}, built by ${w.builtBy}` : w.name;
 }

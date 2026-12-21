@@ -10,22 +10,26 @@
 //                          the page, its styles, fonts and icons, and every script it starts with or loads for a section.
 //                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
-// The hand-edited files are picks.json, brands.json, models.json and releases.json; photos.json is made by tools/photos.mjs.
+// The hand-edited files are picks.json, brands.json, models.json, releases.json and benchmarks.json; photos.json is made by tools/photos.mjs.
 // Run this after changing any of them:
 //
 //   node tools/data.mjs            check, then write search.json, index.json and shell.json
 //   node tools/data.mjs --check    check, and fail if any of the three is out of date (pull requests and the deploy run this)
 //
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
-// that doesn't exist, a how-to that isn't described, a brand without ratings, and so on.
+// that doesn't exist, a how-to that isn't described, a brand without ratings, a benchmark run of a watch that isn't there or
+// a score out of range, a benchmark's brief changed without a new version, and so on.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
+import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { checkFrozen } from './benchmark.mjs';
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dir = path.join(repo, 'site', 'data');
-const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases'];
+const SOURCES = ['picks', 'brands', 'models', 'photos', 'releases', 'benchmarks'];
 const SEP = ' · ';
 
 const read = (name) => readFileSync(path.join(dir, name + '.json'), 'utf8');
@@ -44,18 +48,66 @@ function shellFiles(bad) {
     .filter((e) => e.isFile() && test(e.name))
     .map((e) => path.relative(site, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
   const files = [
-    'index.html', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css',
+    'index.html', 'benchmarks/index.html', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'benchmarks.css',
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),
   ].sort();
   for (const f of files) if (!existsSync(path.join(site, f))) bad(`shell: ${f} is missing`);
-  // Everything index.html itself asks for must be in the list, or the page would open offline without it.
-  const html = readFileSync(path.join(site, 'index.html'), 'utf8');
-  for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"/g)) {
-    if (!files.includes(url)) bad(`shell: index.html loads ${url}, which shell.json doesn't list`);
+  // Everything the two pages themselves ask for must be in the list, or a page would open offline without it.
+  for (const page of ['index.html', 'benchmarks/index.html']) {
+    const html = readFileSync(path.join(site, page), 'utf8');
+    for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"/g)) {
+      if (!files.includes(path.posix.join(path.posix.dirname(page), url))) bad(`shell: ${page} loads ${url}, which shell.json doesn't list`);
+    }
   }
   return files;
+}
+
+// ---- The benchmark runs (docs/watch3d-benchmark.md). A run says what is known: a measure left out, or null, is unknown.
+function checkBenchmarks(B, bad) {
+  const w = { window: {} };
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const watches = new Map(w.window.WBMWatches.map((x) => [x.id, x])), groups = new Map(B.benchmarks.map((b) => [b.id, b]));
+  const parts = new Set(B.parts.map((p) => p.id)), seen = new Set(), own = new Set();
+  const KEYS = new Set(['id', 'benchmark', 'watch', 'model', 'agent', 'effort', 'brief', 'date', 'pr', 'commits', 'firstPrMinutes', 'fixRounds', 'totalMinutes', 'approx', 'triangles', 'drawCalls', 'warnings', 'loadSeconds', 'stalls', 'restarts', 'scores', 'scoredBy', 'notes', 'faults']);
+  const NUMBERS = ['firstPrMinutes', 'fixRounds', 'totalMinutes', 'triangles', 'drawCalls', 'warnings', 'loadSeconds', 'stalls', 'restarts', 'pr'];
+  for (const r of B.runs) {
+    const at = `benchmarks.json: run "${r.id}"`;
+    for (const k of ['id', 'benchmark', 'watch', 'model']) if (!r[k]) bad(`${at} has no ${k}`);
+    for (const k of Object.keys(r)) if (!KEYS.has(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    if (seen.has(r.id)) bad(`${at} is listed twice`);
+    seen.add(r.id);
+    if (own.has(r.watch)) bad(`${at}: another run already has the watch ${r.watch}`);
+    own.add(r.watch);
+    const x = watches.get(r.watch);
+    if ((groups.get(r.benchmark) || {}).version && !B.versions[r.brief]) bad(`${at}: brief is "${r.brief}", which isn't one of the versions`);
+    if (!groups.has(r.benchmark)) bad(`${at} is of "${r.benchmark}", which isn't in benchmarks`);
+    if (!x) bad(`${at} points at the watch "${r.watch}", which isn't in site/watches.js`);
+    else {
+      if (x.benchmark !== r.benchmark) bad(`${at}: its row in site/watches.js needs benchmark: '${r.benchmark}'`);
+      if (x.builtBy !== r.model) bad(`${at} says ${r.model} built it, and site/watches.js says ${x.builtBy}`);
+      for (const f of [`watch3d/watches/${r.watch}/index.js`, `watch/${r.watch}/index.html`, `og/watch/${r.watch}.webp`]) if (!existsSync(path.join(repo, 'site', f))) bad(`${at}: site/${f} is missing`);
+    }
+    for (const k of NUMBERS) if (r[k] != null && !(typeof r[k] === 'number' && r[k] >= 0)) bad(`${at}: ${k} should be a number, or null when it isn't known`);
+    for (const k of r.approx || []) if (!NUMBERS.includes(k) || r[k] == null) bad(`${at}: approx names "${k}", which isn't one of its measures`);
+    if (r.date != null && !/^\d{4}-\d\d-\d\d$/.test(r.date)) bad(`${at}: date should look like 2026-12-20`);
+    for (const when of Object.keys(r.scores || {})) {
+      if (!['first', 'final'].includes(when)) bad(`${at}: scores has "${when}"; it takes first and final`);
+      for (const [p, n] of Object.entries(r.scores[when] || {})) {
+        if (!parts.has(p)) bad(`${at}: scores.${when} has "${p}", which isn't a part`);
+        if (n !== null && !(Number.isInteger(n) && n >= 0 && n <= 5)) bad(`${at}: scores.${when}.${p} should be a whole number from 0 to 5, or null`);
+      }
+    }
+    if (Object.values(r.scores || {}).some((s) => Object.values(s || {}).some((n) => n != null)) && !r.scoredBy) bad(`${at} has scores and no scoredBy`);
+  }
+  for (const [id, x] of watches) if (x.benchmark && !own.has(id)) bad(`benchmarks.json: ${id} is a benchmark build in site/watches.js and has no run, so no page lists it`);
+  for (const [g, id] of Object.entries(w.window.WBMFeatured)) if (!groups.has(g) || (watches.get(id) || {}).benchmark !== g) bad(`watches.js: WBMFeatured names "${id}" for ${g}, which isn't one of that benchmark's builds`);
+  for (const b of B.benchmarks) if (b.version) {
+    const { version, problems } = checkFrozen(b.id);
+    problems.forEach(bad);
+    if (version && version !== b.version) bad(`benchmarks.json: ${b.id} says ${b.version}, and the latest frozen version is ${version}`);
+  }
 }
 
 export async function build({ check = false } = {}) {
@@ -114,6 +166,8 @@ export async function build({ check = false } = {}) {
     if (i && r.date > D.releases[i - 1].date) bad(`releases.json: ${r.id} is dated after the entry above it (newest first)`);
     ids.add(r.id);
   });
+
+  checkBenchmarks(D.benchmarks, bad);
 
   const shell = shellFiles(bad);
 
