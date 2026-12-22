@@ -40,7 +40,9 @@ export function makeFinish(M) {
   F.whiteGold = new THREE.MeshPhysicalMaterial({ color: 0xeceef1, metalness: 1, roughness: 0.24 });
   F.whiteGold.userData.sparkle = { room: 'sharp' };
   // The rotor: a sandblasted field, a satin rim and polished facets, all one 22k gold.
-  F.goldBlast = new THREE.MeshPhysicalMaterial({ color: COL.gold, metalness: 1, roughness: 0.52 });
+  // The field is part diffuse (metalness under 1): blasted metal scatters light all ways, so it keeps its colour when the
+  // watch is tipped and does not go brown.
+  F.goldBlast = new THREE.MeshPhysicalMaterial({ color: COL.gold, metalness: 0.72, roughness: 0.6 });
   F.goldSatin = new THREE.MeshPhysicalMaterial({
     color: COL.gold, metalness: 1, roughness: 0.34, anisotropy: 0.75, anisotropyRotation: Math.PI / 2,
     normalMap: M && M.brushN, normalScale: new THREE.Vector2(0.45, 0.45),

@@ -21,6 +21,14 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
 - The "half-Maltese-cross links" are single solid links: a tab on each link sits in a recess of the one before, and the
   half cross is cut into the link's near end. There are no separate centre links.
 
+## How it was built
+
+- The lead (Claude Opus 5.6, extra-high effort) measured the pictures and wrote the figures (`dims.js`, `band.js`), the shared
+  cross and lettering (`emblem.js`, `engrave.js`), the finishes, and the bezel, dial, hands, back ring and steel clasp.
+- Three builders (Claude Opus 5.6) made the case and crown, the movement, and the bracelet; the last then made the two straps.
+- Runners (Claude Haiku and Sonnet) found the pictures and facts. No model but Claude was used.
+- The work was stopped once for about fifty minutes because the computer was overheating.
+
 ## Wording on the watch
 
 - **Dial:** VACHERON CONSTANTIN / GENEVE under an applied Maltese cross; SWISS MADE either side of the 30; seconds 5 to 60.
@@ -47,6 +55,17 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
 - **Bracelet:** nine solid links a side, screwed at the flanks, 23.2 wide at the case and 17.6 at the clasp, with the levers
   of the quick change under the first links.
 - **Clasp:** two brushed covers meeting in the middle of a frosted cross, two push-buttons, and the folding blades inside.
+
+## Straps
+
+`about.straps`, the first being the one the watch ships on; `?strap=<id>` opens it on another. Bracelet and clasp, or strap
+and clasp, are one set (`WORN` in `index.js`): the new set is built before the old one is taken off and freed.
+
+| Id | What | Clasp |
+|---|---|---|
+| `steel` | steel bracelet | folding clasp with the frosted cross |
+| `rubber` | dark blue rubber, rows of small half crosses in relief | steel folding clasp, its cover half a Maltese cross |
+| `leather` | dark blue grained calfskin, pale stitching | the same |
 
 ## Behaviour
 

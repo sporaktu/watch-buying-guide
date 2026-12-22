@@ -12,6 +12,7 @@
 //   hands     group named hands with children hour, minute, second (F.whiteGold; M.lume in hour and minute only)
 //   back      ring, sapphire and, through movement.js's buildMovement, calibre 5100 and its rotor
 //   bracelet  links, screws, the levers under the first links; clasp: the cover, its push-buttons and blades
+//   strap     the supplied rubber or calfskin strap (look says which); its folding clasp is strapclasp.js
 // Bracelet and clasp together are what the watch wears (WORN): one set, which a strap and its own clasp can replace.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
@@ -22,6 +23,7 @@ export const about = {
   label: '3D model of a steel Vacheron Constantin Overseas with a blue sunburst dial, a six-notched bezel, a steel bracelet and a glass back. Drag to turn.',
   hint: 'Drag to turn. The back is glass.',
   caption: 'After the Vacheron Constantin Overseas self-winding, ref. 4520V/210A-B128.',
+  straps: [{ id: 'steel', name: 'Steel bracelet' }, { id: 'rubber', name: 'Blue rubber strap' }, { id: 'leather', name: 'Blue calfskin strap' }],
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -35,6 +37,8 @@ const HEAD = [
 // What the watch can wear, each a whole set: built before it replaces the one worn, and freed when taken off.
 const WORN = {
   steel: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
+  rubber: [['strap', () => import('./strap.js'), 'buildStrap'], ['clasp', () => import('./strapclasp.js'), 'buildStrapClasp']],
+  leather: [['strap', () => import('./strap.js'), 'buildStrap'], ['clasp', () => import('./strapclasp.js'), 'buildStrapClasp']],
 };
 
 /** frozen: the time is pinned for a screenshot; nothing may then move by dt. strap: which of WORN to wear, steel by default. */
