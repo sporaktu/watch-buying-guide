@@ -92,11 +92,11 @@ vec3 nvPits( vec2 p, float per, float px ) {
 /**
  * Adds a pattern to a clone of m. `body` may set nvGrad (slope), nvTone, nvRough, and nvDir with nvAni (the way the scratches run and
  * how strongly they stretch the light) from vNv (mm in the movement's plane), vNvC (attribute finCentre) and nvPx (a pixel, mm).
- *   box                         the share of `soft` kept in the display case, whose room is the darker one
+ *   box                         the share of `soft` kept in the display case, whose room is the darker one: over 1 makes up for that, as the maker's pictures have the metal bright
  *   pale                        how far that scattered light is the lamps' white rather than the metal's own colour
  *   cut { map, pieces, fill }   engraving: letters filled with the colour `fill`, or bare and a little darker without it
  */
-function pattern(m, name, body, { soft = 0.3, box = 0.75, pale = 0, ani = 0, cut = null } = {}) {
+function pattern(m, name, body, { soft = 0.3, box = 1.1, pale = 0, ani = 0, cut = null } = {}) {
   const c = m.clone(), base = m.onBeforeCompile, key = m.customProgramCacheKey();
   c.vertexColors = true; c.anisotropy = ani;
   c.onBeforeCompile = (s, r) => {
@@ -136,7 +136,7 @@ function pattern(m, name, body, { soft = 0.3, box = 0.75, pale = 0, ani = 0, cut
 const PITS = /* glsl */`vec3 pit = nvPits( vNv, 0.016, nvPx ) + nvPits( mat2( 0.8, 0.6, -0.6, 0.8 ) * vNv + 7.0, 0.027, nvPx ) * 0.6;`;
 
 /** The bridges. dish: how steep a rib's sides are; tone: how much darker the metal scatters under the crisp edge. */
-export const ribbed = (m, map, gold, { dish = 0.2, depth = 0.1, scratch = 0.42, dark = 0.46, soft = 0.68, box = 1, ...more } = {}) => pattern(m, 'ribbed', /* glsl */`
+export const ribbed = (m, map, gold, { dish = 0.2, depth = 0.1, scratch = 0.42, dark = 0.46, soft = 0.68, box = 1.45, ...more } = {}) => pattern(m, 'ribbed', /* glsl */`
     const vec2 a = vec2( ${f(Math.cos(RIBS.angle * Math.PI / 180))}, ${f(Math.sin(RIBS.angle * Math.PI / 180))} ), b = vec2( - a.y, a.x ); const float w = ${f(RIBS.pitch)}, R = ${f(RIBS.arc)};
     float u = ( dot( vNv, b ) - ${f(RIBS.at)} ) / w, k = floor( u ), t = u - k, edge = smoothstep( 0.0, max( 1.5 * nvPx / w, 0.012 ), t ), on = mix( 1.0, t, edge );
     // the scratches: arcs of radius R that run into the crisp edge above
@@ -164,7 +164,7 @@ export const turned = (m, name, { depth = 0.05, scratch = 0.16, rough = 1.2, ...
     vec2 d = vNv - vNvC; float r = max( length( d ), 1e-3 ); vec2 g = nvLine( r, 0.026, nvPx ) + nvLine( r + 50.0, 0.085, nvPx ) * 0.5;
     nvGrad = d / r * g.y * ${f(depth)} * smoothstep( 0.0, 0.1, r ); nvTone = 1.0 + g.x * ${f(scratch)}; nvRough = ${f(rough)}; nvDir = vec2( - d.y, d.x ) / r; nvAni = smoothstep( 0.05, 0.3, r );`, { ani: 0.6, ...more });
 
-export const spotted = (m, { pitch = 0.46, spot = 0.5, depth = 0.06, scratch = 0.22, ...more } = {}) => pattern(m, 'spotted', /* glsl */`
+export const spotted = (m, { pitch = 0.72, spot = 0.92, depth = 0.05, scratch = 0.2, ...more } = {}) => pattern(m, 'spotted', /* glsl */`
     // spots set by hand, so not quite in rows, each over the last; the pixel belongs to the latest that covers it
     vec2 d = vNv / ${f(pitch)}, base = floor( d ), centre = vec2( 0.0 ); float best = -1e9;
     for ( int j = -2; j <= 2; j ++ ) for ( int i = -2; i <= 2; i ++ ) {

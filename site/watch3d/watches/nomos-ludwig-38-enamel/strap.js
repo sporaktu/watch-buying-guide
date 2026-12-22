@@ -8,6 +8,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
 import { solveStrap, smooth } from './band.js';
+import { scattered } from './finish.js';
 
 // "flat" is strap_5836_group_braungray (19.5 px a mm, an 18 mm strap; across the buckle it is 15.87 wide where this one is 16.4, so the buckle's
 // figures are times 1.033), "side" 234_235_detail_alt2 at 55.4 px a mm, "worn" tw_11. The buckle's bar lies 47 px behind the leather's end on
@@ -168,17 +169,17 @@ export async function buildStrap({ M, F, D, report }) {
         const y = off + 0.08 * (1 - 2 * t) + r * Math.cos(b0), g = 0.05 + 0.9 * t;              // it leaves one hole on one side and enters the next on the other
         const s = a[0] + d[0] * l * g + e[0] * y, x = a[1] + d[1] * l * g + e[1] * y, z = -0.44 + 0.35 * Math.sin(Math.PI * t) ** 0.16 + r * 0.9 * Math.sin(b0);
         at(piece, s, x, face * ((face > 0 ? top : under)(piece, s) + z), out);
-      }, (i, j, t) => { t[0] = l * 1.2 * (1 - Math.cos(Math.PI * i / (NI - 1))); t[1] = 4 * j / (NJ - 1); }, facing(piece, a[0], face)));
+      }, (i, j, t) => { t[0] = l * 0.55 * (1 - Math.cos(Math.PI * i / (NI - 1))); t[1] = 4 * j / (NJ - 1); }, facing(piece, a[0], face)));
     };
     for (let k = 0; k <= n; k++) { const a = point(total * k / n), b = point(Math.min(total, total * k / n + 0.1)), c = point(Math.max(0, total * k / n - 0.1)); holes.push([piece, ...a, Math.atan2(b[1] - c[1], b[0] - c[0])]); }
     for (let k = 0; k < n; k++) for (const face of [1, -1]) for (const off of twiceAt(k, n) ? [-0.2, 0.2] : [0]) one(point(total * k / n), point(total * (k + 1) / n), off, face);
     for (const d of range(0, total, Math.ceil(total / 0.16))) furrows.push([piece, ...point(d)]);
   };
-  for (const side of [1, -1]) sew('short', range(o.stitchAt, S.uP - ROW_END, 60).map((s) => [s, side * (halfAt.short(s) - o.stitchIn)]), o.stitch, (k) => k === 0);
+  for (const side of [1, -1]) sew('short', range(o.stitchAt, S.uP - ROW_END, 60).map((s) => [s, side * (halfAt.short(s) - o.stitchIn)]), o.stitch, () => false);      // detail_3: one thread at the lugs too
   { const s = S.uP - o.crossAt, h = halfAt.short(s) - CROSS.in; sew('short', range(-h, h, 12).map((x) => [s, x]), CROSS.stitch, (k, n) => k === 0 || k === n - 1); }
   const row = outline('long').map((q) => inset(q, o.stitchIn)).filter((q) => q[0] > o.stitchAt && q[0] < o.long - APEX - 0.7);
   row.unshift([o.stitchAt, halfAt.long(o.stitchAt) - o.stitchIn]); row.push([o.long - APEX, 0]);
-  sew('long', [...row, ...row.slice(0, -1).reverse().map(([s, x]) => [s, -x])], o.stitch, (k, n) => k === 0 || k === n - 1);
+  sew('long', [...row, ...row.slice(0, -1).reverse().map(([s, x]) => [s, -x])], o.stitch, () => false);
 
   // ---------------------------------------------------------------- the loops: the first is sewn into the short piece, the second slides on it
   o.loops.forEach((back, nth) => {
@@ -231,7 +232,7 @@ export async function buildStrap({ M, F, D, report }) {
   // shell cordovan has no pores: streaks across the hide (flat: about 0.2 by 1 mm), rolls so shallow that only a highlight shows them, and
   // the finest crackle, which breaks a highlight up from close by (detail_2: scales about 0.15 mm across, stronger in some places)
   const N = 1024, streak = noise(N, N, 66, 17), hair = noise(N, N, 150, 60), fleck = noise(N, N, 120, 110), roll = noise(N, N, 9, 6), crack = crackle(N, 104), where = noise(N, N, 14, 11), ht = new Float32Array(N * N), grey = new Float32Array(N * N);
-  for (let i = 0; i < ht.length; i++) { const c = crack[i] * (0.65 + 0.35 * where[i]); ht[i] = streak[i] * 0.0005 + hair[i] * 0.0003 + fleck[i] * 0.00035 + roll[i] * 0.011 - c * 0.0042; grey[i] = 0.96 + streak[i] * 0.018 + hair[i] * 0.014 + fleck[i] * 0.018 - c * 0.09; }
+  for (let i = 0; i < ht.length; i++) { const c = crack[i] * (0.65 + 0.35 * where[i]); ht[i] = streak[i] * 0.0005 + hair[i] * 0.0003 + fleck[i] * 0.00035 + roll[i] * 0.011 - c * 0.0028; grey[i] = 0.96 + streak[i] * 0.018 + hair[i] * 0.014 + fleck[i] * 0.018 - c * 0.09; }
   const tile = maps(N, TILE, ht, grey);
   // the plan: red is shade, green and blue the slopes of what is pressed into the leather, alpha the clouding
   const { w: W, h: H } = PLAN, kx = W / PLAN.len, ky = H / (4 * PLAN.half), down = new Float32Array(W * H), shade = new Float32Array(W * H);
@@ -246,8 +247,8 @@ export async function buildStrap({ M, F, D, report }) {
   for (const [piece, s, x] of furrows) { spot(down, piece, s, x, 1.6, 1.6, 0, 0.06); spot(shade, piece, s, x, 0.6, 0.6, 0, 0.2); }        // the thread draws the leather down along its row
   for (const [piece, s, x, way] of holes) {
     const more = 0.7 + 0.6 * r(), slant = way + 0.6 + 0.4 * (r() - 0.5);
-    spot(down, piece, s, x, 0.5, 1.5, way + 0.3 * (r() - 0.5), 0.045 * more, true);                  // front: it puckers across the row at every hole
-    spot(down, piece, s, x, 0.56, 0.4, slant, 0.17, true); spot(shade, piece, s, x, 0.5, 0.34, slant, 0.85); spot(shade, piece, s, x, 1, 0.75, slant, 0.5);
+    spot(down, piece, s, x, 0.5, 1.15, way + 0.3 * (r() - 0.5), 0.04 * more, true);                  // front: it puckers across the row at every hole
+    spot(down, piece, s, x, 0.56, 0.4, slant, 0.17, true); spot(shade, piece, s, x, 0.5, 0.34, slant, 0.85); spot(shade, piece, s, x, 1.15, 0.85, slant, 0.6);
   }
   const cloud = noise(W, H, 15, 6), cloud2 = noise(W, H, 40, 10), pull = noise(W, H, 210, 9), plan = new Uint8Array(W * H * 4);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -258,12 +259,13 @@ export async function buildStrap({ M, F, D, report }) {
   const planMap = data(W, H, plan); planMap.wrapS = planMap.wrapT = THREE.ClampToEdgeWrapping; planMap.channel = 1;
   const painted = performance.now() - began;
 
-  const hide = new THREE.MeshPhysicalMaterial({ color: F.COL.leather, ...tile, aoMap: planMap, metalness: 0, roughness: 0.5, clearcoat: 0.24, clearcoatRoughness: 0.36 });
+  const hide = new THREE.MeshPhysicalMaterial({ color: F.COL.leather, ...tile, aoMap: planMap, metalness: 0, roughness: 0.62, specularIntensity: 0.7, clearcoat: 0.07, clearcoatRoughness: 0.42 });      // front, detail_3: an even brown from the lugs down, with only a soft sheen
   hide.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec4 pressed = texture2D( aoMap, vAoMapUv );\ndiffuseColor.rgb *= pressed.r * ( 1.0 + ( pressed.a - 0.5 ) * vec3( 0.34, 0.52, 0.5 ) );')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + tbn * vec3( ( pressed.gb - 0.5 ) * 2.55, 0.0 ) );')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( 0.95, roughnessFactor + 0.2 * ( pressed.a - 0.5 ), pressed.r );')
-      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= pressed.r;');
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoat *= pressed.r;')
+      .replace('#include <opaque_fragment>', scattered('pressed.r'));
   };
   hide.customProgramCacheKey = () => 'ludwig cordovan';
   // the thread: two strands laid round each other
@@ -271,9 +273,10 @@ export async function buildStrap({ M, F, D, report }) {
 
   add(leather, hide, 'strap-leather');
   add(lining, new THREE.MeshPhysicalMaterial({ color: F.COL.lining, ...tile, metalness: 0, roughness: 0.68 }), 'strap-lining');
-  add(edge, new THREE.MeshPhysicalMaterial({ color: 0x2b1d19, metalness: 0, roughness: 0.62, specularIntensity: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.4 }), 'strap-edges');       // worn: the edges are a shade darker than the leather
+  const inRoom = (m) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered()); }; m.customProgramCacheKey = () => 'ludwig in a bright room'; return m; };
+  add(edge, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.strapEdge, metalness: 0, roughness: 0.62, specularIntensity: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.4 })), 'strap-edges');       // detail_3: the edges are a shade darker than the leather
   add(raw, new THREE.MeshStandardMaterial({ color: 0x4c2a18, metalness: 0, roughness: 0.95, side: THREE.DoubleSide }), 'strap-holes');                       // flat, worn: undyed orange brown inside the holes and the slot
-  add(thread, new THREE.MeshPhysicalMaterial({ color: F.COL.thread, ...maps(64, 0.5, strand, tone), metalness: 0, roughness: 0.6, sheen: 0.3, sheenRoughness: 0.5, sheenColor: 0x8a6a5a }), 'strap-stitches');
+  add(thread, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.thread, ...maps(64, 0.5, strand, tone), metalness: 0, roughness: 0.6, sheen: 0.3, sheenRoughness: 0.5, sheenColor: 0x8a6a5a })), 'strap-stitches');
   let triangles = 0; group.traverse((m) => { if (m.isMesh) triangles += m.geometry.index.count / 3; });
   report.strap = { ...S.summary, triangles, paintMs: Math.round(painted) };
   return { group };

@@ -137,8 +137,8 @@ export const JEWELS = [{ at: [0, 0.01], r: 0.64, sink: 0.72 }, { at: [-1.673, -3
 export const STEMSCREW = { at: [-9.98, -1.45], r: 0.47, sink: 0.67, deg: -55 };
 export const SCREWS = [{ at: [0.76, 10.76], r: 0.51, deg: 103 }, { at: [-8.13, 6.03], r: 0.56, deg: -43 }];          // steel, on the cover and the click
 export const LOWSCREWS = [{ at: [6.6, 7.98], r: 0.47, deg: -17 }, { at: [-8.15, -6.55], r: 0.48, deg: -31 }];         // steel, deep in the pockets of the rim
-/** The two screws that hold the movement in the case: not on the bare movement, but on 237's back picture (59.9 px a mm). Their heads reach 0.17 past the plate. */
-export const CASESCREWS = [{ at: [2.72, 10.5], r: 0.97, deg: -29 }, { at: [-1.87, -10.62], r: 0.935, deg: -80 }];
+/** The two screws that hold the movement in the case: not on the bare movement, but on 237's back picture (59.9 px a mm). Their heads reach 0.3 past the plate. */
+export const CASESCREWS = [{ at: [2.72, 10.61], r: 0.99, deg: -29 }, { at: [-1.89, -10.78], r: 0.95, deg: -80 }];
 export const CAPSCREWS = [{ at: [-5.92, 1.09], deg: -17 }, { at: [-5.92, -1.0], deg: 84 }];
 export const CAPSCREW = { r: 0.5, sink: 0.54 };
 export const RATCHETSCREW = { r: 1.03, deg: -54 };

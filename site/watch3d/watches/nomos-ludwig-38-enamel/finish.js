@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 export const COL = {
   dial: 0xeeeff1, ink: 0x18181a,                          // front: the dial (247,247,247), its print (33,33,33), both under the glass and the lacquer's shine
   blue: 0x0f4a7e, blueEdge: 0x2a72ad,                     // front: the hands' median (13,74,122), their lit ridge (82,148,194)
-  leather: 0x4d3833, thread: 0x5b4238, lining: 0xb99a7c,  // front: the strap (81,62,56), its thread (94,67,59); the lining from 231's back
+  leather: 0x554541, thread: 0x624c44, strapEdge: 0x45362f, lining: 0xb99a7c,  // front: the strap (81,62,56), its thread (94,67,59); the lining from 231's back
   rhodium: 0xc3c4c4, gilt: 0xd0a659, jewel: 0xac3c80, screwBlue: 0x1b4f8f,        // DUW4001_Boden_01
 };
 
@@ -30,6 +30,16 @@ export function lifted(m, studio = 0.16, box = 0.12) {
   m.customProgramCacheKey = () => `ludwig lifted ${studio} ${box}`;
   return m;
 }
+
+/**
+ * Shader line for leather and thread: the light a bright room scatters onto their unlit side. The maker's strap is an even brown from the lugs
+ * down, where the page's lamps leave it nearly black. `keep` is a factor in the shader (the shade in the holes). It goes out at night as the lift does.
+ */
+export const scattered = (keep = '1.0', studio = 0.3, box = 0.36) => `
+  #ifdef USE_ENVMAP
+  outgoingLight += diffuseColor.rgb * ${keep} * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+  #endif
+  #include <opaque_fragment>`;
 
 export function makeFinish(M) {
   const F = { COL }, own = [];

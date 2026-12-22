@@ -260,9 +260,9 @@ export async function buildMovement({ F, D, frozen = false, report }) {
   const map = engravingMap(report), gold = new THREE.Color(COL.gilt).toArray();
   const mat = {
     ribs: ribbed(F.rhodium, map, gold), ground: spotted(F.rhodium), field: struck(F.rhodium, map), blast: blasted(F.rhodium, 'blast'), wall: blasted(F.rhodium, 'wall', { rough: 1.2, depth: 0.05, tone: 0.9 }), drum: F.rhodium,
-    bevel: blasted(F.bevel, 'bevel', { rough: 2.2, depth: 0.05, grain: 0.1, soft: 0.4 }), grain: brushed(F.rhodium, 'grain'),
+    bevel: plain(F.bevel, 'bevel', { soft: 0.22 }), grain: brushed(F.rhodium, 'grain'),
     ratchet: swirled(F.rhodium, 'ratchet', { bend: 0.28, rays: 900, scratch: 0.3, soft: 0.3 }), crown: swirled(F.rhodium, 'crown', { rays: 520 }), ringed: turned(F.rhodium, 'ringed'),
-    fine: plain(F.fine, 'fine', { soft: 0.22, box: 1 }), steel: plain(F.fine, 'steel', { soft: 0.05 }), dull: plain(F.fine, 'dull', { soft: 0.02 }), shadow: F.dark,
+    fine: plain(F.fine, 'fine', { soft: 0.22, box: 1.3 }), steel: plain(F.fine, 'steel', { soft: 0.05 }), dull: plain(F.fine, 'dull', { soft: 0.02 }), shadow: F.dark,
     blue: plain(F.screwBlue, 'blue', { soft: 0.3 }), dark: F.dark, jewel: plain(F.jewel, 'jewel', { soft: 0.3, pale: 0.55 }), gilt: turned(F.gilt, 'gilt', { depth: 0.03, scratch: 0.08, rough: 1.5, soft: 0.48, pale: 0.3 }), giltEdge: plain(F.gilt, 'giltEdge', { soft: 0.25, pale: 0.3 }),
     rim: plain(F.gilt, 'rim', { soft: 0.32, pale: 0.3 }), arm: plain(F.gilt, 'arm', { soft: 0.5, pale: 0.3 }), staff: F.fine,
   };

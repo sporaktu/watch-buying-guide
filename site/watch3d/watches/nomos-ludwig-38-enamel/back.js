@@ -33,9 +33,9 @@ export async function buildBack({ M, F, D, model, report }) {
     add(lathe([[[inner + 0.02, h1 - 0.05], [W - 0.03, h1 - 0.05]]], { segs: SEGS }), F.gasket, 'back glass seal');
     // behind the glass: the polished wall, in two steps as the picture has it, and the dark gap round the movement
     // NOT IN DIMS: [R] 237's picture, by radius: glass edge 12.35 to 12.2, a dark line at 12.1, a grey mirroring band to 11.75, dark to the movement. [E] their depths
-    const deep = -(D.moveBottom + 0.02), a = W - 0.12;
+    const deep = -(D.moveBottom + 0.02), a = W - 0.12, floor = deep - 0.62;      // the gap's floor lies under the heads of the two case screws, which reach over it
     shade.push(lathe([[[W + 0.02, low - 0.01], [a, low - 0.01]], [[a, low - 0.01], [a - 0.03, low - 0.1], [a - 0.04, low - 0.22]], [[a - 0.04, low - 0.22], [a - 0.13, low - 0.24]], [[a - 0.13, low - 0.24], [a - 0.3, deep]]], { segs: SEGS, shade: (r, h) => (r > a - 0.01 ? 1 : h > low - 0.23 ? 0.3 : 0.6 + 0.4 * Math.max(0, (h - deep) / (low - deep))) }));
-    add(merge([lathe([[[a - 0.28, deep - 0.03], [D.moveR + 0.03, deep - 0.03]]], { segs: SEGS }), lathe([[[D.moveR + 0.06, deep], [D.moveR + 0.06, -D.moveTop]]], { segs: 160 })]), F.dark, 'back shadow');
+    add(merge([lathe([[[a - 0.29, deep + 0.01], [a - 0.29, floor]], [[a - 0.28, floor], [D.moveR - 0.02, floor]]], { segs: SEGS })]), F.dark, 'back shadow');
     // the sapphire, standing 0.08 out of its ring
     const top = -D.backZ, shell = (m, k) => calm(m.clone(), k);
     add(lathe([[[W, h1 - 0.05], [W, top - 0.09], [W - 0.12, top - 0.004], [W - 0.15, top]], [[W - 0.15, top], [0, top]]], { segs: SEGS }), shell(M.crystal, 0.05), 'crystal back', 20);

@@ -74,7 +74,11 @@ None. Nothing on the watch glows, so the night view shows only its outline.
   (`lifted()` in `finish.js`); brighter ones are untouched. The two backs are nearly flat mirrors that show one spot of the room, so theirs are
   lifted further, towards the bright backs in the maker's pictures.
 - **The dial's shine** is held back at low angles. A real gloss lacquer turns into a mirror there, and in this light that hid the print, which the
-  maker's own low pictures still show.
+  maker's own low pictures still show. The print mirrors far less than the lacquer it lies on, so a lamp in the dial does not grey it.
+- **The strap** gets some scattered light of its own (`scattered()` in `finish.js`), because the page's lamps left its lower half nearly black
+  where the maker's is an even brown. It goes out at night, as the steel's lift does.
+- **The movement's ribs** get much of their light and dark from fixed tones; the relief alone was too weak to read. In the display case its metal
+  is lit a little more than the rest of the watch, as the maker's pictures have it bright.
 - **The bezel's inner wall** mirrors the minute track. The strokes in the narrow lip above it are painted, so they do not move with the view.
 - **The engraved letters** are thin floors with a tone of their own, not cut into the steel.
 
@@ -87,7 +91,8 @@ Unchanged: no `about.light`. The dial stays white in the studio light and in the
 Read off pictures of the watch: 22 crown teeth, the bezel's rings from 16.92 to 17.46 mm, the back's seam at 15.62 and 15.48 mm, the crown boss,
 and the size and place of every engraving. Not measurable in any picture, so estimated: how far the lugs' faces swell (0.02 mm), the radius of
 the crown teeth's crests (0.18), how deep the spring bars' ends sit, and the depth of the glass back's inner wall. The lugs' profile is read
-from the maker's side-on picture of refs 234 and 235, which have the same case.
+from the maker's side-on picture of refs 234 and 235, which have the same case. In the movement: the depth of the wells, the height of the
+hairspring and of the two case screws, and the tooth counts of the ratchet (56) and the crown wheel (42), each within one.
 
 ## Known faults
 

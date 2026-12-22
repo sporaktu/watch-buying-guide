@@ -63,8 +63,9 @@ export function buildDial({ D, F, renderer, frozen, report }) {
     bumpMap: map, bumpScale: -0.6,          // black is high: the print stands on the lacquer
   });
 
-  // seen from low down a real lacquer turns into a mirror; here that hid the print, which the maker's low pictures (detail_3, detail_4) still show
-  lacquer.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoatF90 = 0.22; material.specularF90 = 0.15;'); };
+  // seen from low down a real lacquer turns into a mirror; here that hid the print, which the maker's low pictures (detail_3, detail_4) still show. The
+  // print lies on the lacquer and is duller than it: without that a lamp mirrored in the dial greyed the print too
+  lacquer.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoatF90 = 0.22; material.specularF90 = 0.15;\nfloat bare = smoothstep( 0.15, 0.8, diffuseColor.g ); material.clearcoat *= mix( 0.12, 1.0, bare ); material.specularColorBlended *= mix( 0.3, 1.0, bare ); material.specularF90 *= mix( 0.3, 1.0, bare );'); };
   lacquer.customProgramCacheKey = () => 'ludwig lacquer';
 
   const outer = D.dialR - 0.06, rim = D.subR + STEP, z = D.dialTop;
