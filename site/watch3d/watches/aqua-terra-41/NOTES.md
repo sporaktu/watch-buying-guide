@@ -87,3 +87,20 @@ The numerals, print, date and logo do not glow.
 ## Light
 
 `about.light` unchanged.
+
+## Estimates
+
+Every figure is marked in `dims.js`, `band.js` and the part files. These are the ones a reader could see, with how far off
+they might be:
+
+- How the 13.26 mm of thickness is shared between back, mid-case, bezel and crystal: read off two near side-on photographs
+  of the older watch, within about 0.3 mm. The crystal's edge stands 0.3 proud of the bezel; its dome is a guess.
+- The slope of the lugs' ends: 50 degrees, within about 5.
+- **Links on each half: seven.** An unworn bracelet has 11 to 13 a half; seven and seven is what closes round a wrist of about
+  17.5 cm with the clasp level. The four nearest the case have no screws, as counted on Fratello's photograph.
+- The links' thickness, 3.5 mm: from its share of a link's length on a slanted photograph, within about 0.3.
+- The clasp under its cover: both blades' lengths, heights and hinges when folded. No picture shows a closed clasp from the
+  wrist side.
+- The depth of the dial's grooves (0.065), the date disc (0.5 below the dial) and the applied logo's height (0.3).
+- The movement: the step heights between bridges, the balance's radius (5.1) and four arms, the escape wheel's eight teeth, and
+  everything near the rim on the balance side, which was drawn from a slanted picture.
