@@ -86,7 +86,7 @@ export const D = {
   plateZ: 2.85,        // the deepest floor to be seen, in the balance's well
   backWallR: 15.6,     // the dark wall between the back's ring and the movement
   backGlassR: 16.3,    // [R] B: the back sapphire's edge
-  rotorRest: 152,      // degrees anticlockwise from 3 o'clock, seen from the back: where the rotor's weight stands in B
+  rotorRest: 155,      // [R] B, its camera solved: degrees anticlockwise from 3 o'clock, seen from the back, where the rotor's weight stands
 };
 
 /** A smooth curve through points [[at, value], ...], level at the first and going on straight past the last. */

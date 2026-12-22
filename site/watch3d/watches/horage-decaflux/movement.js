@@ -40,9 +40,7 @@ const PR = B(1632, 697);                   // the power reserve hand's hub
 const ROTOR_R = 14.6, HUB_R = 4.85, NUT_R = 3.95, EDGE_Y = -1.55;
 const SLOT_Y0 = -3.07, SLOT_Y1 = -3.52, SLOT_X = 10.5, ARC_R = 5.37;
 const CELL_X = 1.41, CELL_Y = 1.46, LINE = 0.1, H_ROW = 3;      // the mosaic's pitch across and along, its lines, the H's first row
-// NOT IN DIMS: the weight stands at 155 degrees, not D.rotorRest's 152: the older flattening leans the rotor's edge by 2.5
-// degrees against its own mosaic, and with the camera solved the two are square to each other.
-const REST = 155 * DEG + Math.PI / 2;
+const REST = D.rotorRest * DEG + Math.PI / 2;
 
 // ------------------------------------------------------------------------------------------------- small helpers
 
