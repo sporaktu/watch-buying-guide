@@ -46,8 +46,9 @@ export function makeFinish(M) {
   // the same steel where it lies deep and sees little of the room: floors of slots, ends of pins
   F.shade = F.steel.clone(); F.shade.color.set(0x6e6a65); F.shade.roughness = 0.42;
   // Black lacquer under a polished coat. The studio is white all round, so the coat's mirror is turned down: enough to
-  // see the lamps in it, not enough to grey the black.
-  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55, specularIntensity: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.14, envMapIntensity: 0.14 });
+  // see the lamps in it, not enough to grey the black. The coat is smooth, so that the main lamp shows as a small bright
+  // spot: at 0.14 its glare spread over the whole dial seen from below. All the gloss is the coat's.
+  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7, specularIntensity: 0, clearcoat: 0.5, clearcoatRoughness: 0.05, envMapIntensity: 0.12 });
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lume, metalness: 0, roughness: 0.62 });
   F.lume.userData.lume = { color: COL.glow, strength: 1 };
   F.white = new THREE.MeshStandardMaterial({ color: 0xe9ecec, metalness: 0, roughness: 0.55 });

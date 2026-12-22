@@ -11,7 +11,7 @@ const HALF = 15.4;                                   // half-extent of the paint
 // are bolder and closer than the maker's picture draws them
 const MARK = { r0: 13.58, r1: 15.0, w: 0.38 };       // minute marks: white print, they do not glow
 const HOUR = { r0: 10.97, r1: 15.01, w: 0.92, r3: 11.96, high: 0.09 };   // hour bars; the one at 3 is cut short for the date
-const DATE = { x0: 8.88, x1: 11.65, y: 1.06, ink: 1.52, pen: 0.21, z: 3.62 };
+const DATE = { x0: 8.88, x1: 11.65, y: 1.06, ink: 1.52, pen: 0.185, z: 3.62 };
 const TEXT = [
   { t: 'AUTOMATIK', y: -6.55, ink: 0.66, pen: 0.125, fit: 6.4, squeeze: 1.5 },
   // on the foot of the dial, reading upright: "Made in" left of 6, "Germany" right of it (clock angles of their middles)

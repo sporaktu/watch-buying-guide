@@ -86,4 +86,29 @@ Unchanged.
 - Every height inside the case and in the movement.
 - Width at the clasp (18), the clasp's size (42 x 20.2 x 3.2) and its bow: proportions of a diagram, perhaps 1 mm out.
 - Links in each half (5): counted on the clasp diagram, which may cut the bracelet short.
-- The slope at which the bracelet leaves the lugs (28 degrees).
+- The slope at which the bracelet leaves the lugs (28 degrees). The first centre piece turns about the spring bar, as in
+  Sinn's side picture.
+
+## Known faults
+
+- The outside of the clasp cover is plain because no picture of it was found.
+- The last two figures of the gold movement number are a reading of half-hidden digits.
+- The end link's cut-out follows real photographs (about 4 mm deep). Sinn's own front picture shows it far shallower.
+- The marks' reflections on the steel ring are painted, so they do not shift as the watch turns.
+
+## Not done
+
+Other 556 versions, other straps, an opening clasp, the setting positions of the crown.
+
+## Measures
+
+BRACELET_LINE
+MEASURE_LINE
+
+## Checks run
+
+CHECKS
+
+## Not checked
+
+A phone, Firefox and Safari; frame rate.
