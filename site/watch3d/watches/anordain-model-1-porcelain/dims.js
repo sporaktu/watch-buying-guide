@@ -72,9 +72,9 @@ export const MEDIUM = {
   // the movement and the back
   moveR: 12.8, moveT: 4.45,        // [M] La Joux-Perret's page: 25.6 across, 4.45 high
   moveTop: z(5.75),      // [E] its dial side; its rotor's face is moveT lower
-  backR: 17.3,           // [M] the screwed back where it leaves the mid-case, at z(0.75)
-  backFlatR: 12.6,       // [M] the back is flat inside this
-  backGlassR: 11.35,     // [R] the opening on the straightened case-back picture
+  backR: 18.7,           // [R] the screwed back's edge, on both photographs of the back once their scale is set by the movement's 25.6
+  backFlatR: 12.4, backBend: 17.6,   // [M] the back is flat inside the first and bends round this radius outside it (15.34 at 0.3 up, 16.78 at 0.6)
+  backGlassR: 12.15,     // [R] the window, at the same scale
   backGlassT: 1.0,       // [E]
   // spring bars
   barY: 20.35, barZ: z(2.05), barR: 0.75,       // [R] the bar's hole on the maker's front picture's lugs; [E] height
@@ -95,6 +95,8 @@ export function makeDims(t) {
   D.glassOut = (r) => t.glassEdge + over(r);
   D.glassIn = (r) => t.glassEdge - t.glassT + 0.25 + under(r);
   D.moveBottom = t.moveTop - t.moveT;
+  /** The back's outside at radius r. */
+  D.backFace = (r) => t.backZ + Math.max(0, r - t.backFlatR) ** 2 / (2 * t.backBend);
   D.backGlassIn = t.backZ + 0.1 + t.backGlassT;
   return D;
 }
