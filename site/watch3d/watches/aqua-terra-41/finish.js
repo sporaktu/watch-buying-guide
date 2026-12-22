@@ -61,7 +61,7 @@ export function makeFinish(M, renderer) {
   const blackBrushed = keep(M.brushed.clone());
   blackBrushed.color.set(0x66666a); blackBrushed.roughness = 0.38;
   // The seconds hand: orange lacquer.
-  const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xe9701f, metalness: 0, roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.2 }));
+  const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xdf5f0e, metalness: 0, roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.2 }));
   // White Super-LumiNova by day, blue at night: the only lume on the watch.
   const lume = keep(M.lume.clone());
   lume.color.set(0xf6f7f5);
