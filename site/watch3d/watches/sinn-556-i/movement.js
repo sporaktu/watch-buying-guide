@@ -78,17 +78,17 @@ export async function buildMovement({ M, frozen, report }) {
   // ---- the metals
   const frost = new THREE.MeshPhysicalMaterial({ color: 0x9d9b98, metalness: 1, roughness: 0.5 });       // the main plate: fine matt nickel
   const grey = new THREE.MeshPhysicalMaterial({ color: 0x86837f, metalness: 1, roughness: 0.42 });       // the regulator, the pallet bridge
-  const sunLeft = F.sunburst({ rays: 420, centre: [-4.5, 13.5], color: 0xdedbd6, roughness: 0.3 });      // plates: coarse sunray
-  const sunRight = F.sunburst({ rays: 420, centre: [6.4, 9.0], color: 0xdedbd6, roughness: 0.3 });
-  const sunAuto = F.sunburst({ rays: 620, centre: [0, 0], color: 0xd8d5d0, roughness: 0.34 });
-  const cockGrain = F.brushed({ angle: -24 * DEG, fine: 0.09, color: 0xd6d3ce, roughness: 0.32 });
-  const stripes = F.stripes({ width: ROTOR.stripe, angle: 90 * DEG, centre: [0.2, 0], dish: 0.05, color: 0xe4e2de, roughness: 0.3 });
-  const sunRotor = F.sunburst({ rays: 900, color: 0xb9b5b0, roughness: 0.34 });
-  const sunRim = F.sunburst({ rays: 760, color: 0xe2dfda, roughness: 0.3 });
+  const sunLeft = F.sunburst({ rays: 380, centre: [-4.5, 13.5], color: 0xc9c5bf, roughness: 0.38, relief: 0.2, tone: 0.42 });      // plates: coarse sunray
+  const sunRight = F.sunburst({ rays: 380, centre: [6.4, 9.0], color: 0xc9c5bf, roughness: 0.38, relief: 0.2, tone: 0.42 });
+  const sunAuto = F.sunburst({ rays: 700, centre: [0, 0], color: 0xc4c0ba, roughness: 0.42, relief: 0.12, tone: 0.26 });
+  const cockGrain = F.brushed({ angle: -24 * DEG, fine: 0.07, color: 0xc2beb8, roughness: 0.42, relief: 0.1, tone: 0.22 });
+  const stripes = F.stripes({ width: ROTOR.stripe, angle: 90 * DEG, centre: [0.2, 0], dish: 0.07, color: 0xcfccc7, roughness: 0.38, relief: 0.13, tone: 0.3 });
+  const sunRotor = F.sunburst({ rays: 900, color: 0xb0aca6, roughness: 0.42, relief: 0.12, tone: 0.28 });
+  const sunRim = F.sunburst({ rays: 520, color: 0xcbc7c1, roughness: 0.38, relief: 0.2, tone: 0.42 });
   const gilt = F.grain({ color: 0xd9b25c, roughness: 0.32 }), gold = new THREE.MeshPhysicalMaterial({ color: 0xe3bd68, metalness: 1, roughness: 0.2 });
-  const brass = F.sunburst({ rays: 300, centre: [2.45, 2.7], color: 0xd6a552, roughness: 0.36 }), copper = new THREE.MeshPhysicalMaterial({ color: 0xb57a48, metalness: 1, roughness: 0.34 });
+  const brass = F.sunburst({ rays: 300, centre: [2.45, 2.7], color: 0xb08d46, roughness: 0.42 }), copper = new THREE.MeshPhysicalMaterial({ color: 0xb57a48, metalness: 1, roughness: 0.34 });
   const steel = F.grain({ color: 0xa9a6a2, roughness: 0.32 });
-  const blued = new THREE.MeshPhysicalMaterial({ color: 0x24428f, metalness: 0.9, roughness: 0.3 });
+  const blued = new THREE.MeshPhysicalMaterial({ color: 0x1d3366, metalness: 0.9, roughness: 0.42 });
   const slotGrey = new THREE.MeshPhysicalMaterial({ color: 0x9a948a, metalness: 1, roughness: 0.45 });
   const black = new THREE.MeshStandardMaterial({ color: 0x0b0b0b, metalness: 0, roughness: 0.55 });
   const purple = F.ruby.clone(); purple.color.set(0x5a2c55); purple.emissive.set(0x1c0a1c);
@@ -152,7 +152,7 @@ export async function buildMovement({ M, frozen, report }) {
     lay('steel', flat(hole([5.25, 5.52], 0.3), Z.auto - 0.03));
     ringOf('polished', [6.38, 2.2], 0.39, 0.22, 0.5, Z.auto + 0.05); lay('steel', flat(hole([6.38, 2.2], 0.24), Z.auto - 0.03));
     // the turned groove round the bridge, its left arm lower on the outside
-    lay('grey', flat([...arcD(6.92, 178, 128), ...arcD(6.45, 128, 178)], Z.auto + 0.006));
+    lay('grey', flat([...arcD(6.9, 180, 126), ...arcD(6.76, 126, 180)], Z.auto + 0.006));
   }
   for (const [at, r, high, deg] of SCREWS) {
     const z = (high ? Z.auto : Z.plates) + 0.03, s = screw(at, r, z - 0.4, z, deg, { slot: 0.15 });
