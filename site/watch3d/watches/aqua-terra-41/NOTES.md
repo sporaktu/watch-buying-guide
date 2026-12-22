@@ -149,11 +149,60 @@ they might be:
 
 ## Measures
 
-@@MEASURES@@
+- 558,559 triangles and 113 draw calls in the hero view (shadow pass included), 82 geometries, 28 textures. Shown 2.2 s
+  after the page opened, on a GeForce RTX 5090.
+- Front view against Omega's front picture, at one scale and from the same angle (7 degrees below straight on), measured by
+  matching small patches of edges: the dial's scale is 1.002 across and 0.993 up. Logo, wordmark, print, date window and nine
+  markers then sit within 0.15 mm of Omega's. The bezel's left and right edges are within 0.1 mm. The lugs' tips read 2.9%
+  short, of which our nearer camera accounts for about 2.2% (the tips lie 6 mm lower than the dial).
+- 41.00 across, 47.91 lug to lug, 13.26 thick, 20 between the lugs (`checkDims()` holds the model to Omega's four figures).
 
 ## Checks run on the finished watch
 
-@@CHECKS@@
+Window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, graphics card renderer unless said.
+
+- `tools/watch3d-shots.sh`, strict: the six views, the same at night (`--query night=1`) and in the display case that readers
+  see (`--query light=case`): exit 0, no warnings. The close-ups below: exit 0 each, no warnings, taken one at a time with
+  `tools/watch3d-shot.mjs`, the program that script calls.
+- The six views and the close-ups were taken again on the last merge of main, which brought the finer grain of brushed steel seen
+  close up (pull request 109). The night, display-case, GMT-Master II and page runs were made just before it.
+- On the wrist (`?wrist=1`, all three stops, at dusk, and `?wrist=160`): looked at, no console messages.
+- `checkDims()` holds; the loop check passes. Each was seen to fail (glass 0.5 too high; `segments=3`).
+- The head and the clasp cut by planes in node: no part passes through another.
+- Every surface drawn from 25 directions in node with both sides shown: nowhere does a face turned the wrong way lie outermost
+  (it had found three: the clasp's engraved plate, the crown's neck and the gap round the movement).
+- The flat still: `tools/flat-stills.mjs`, unchanged, zone Asia/Tokyo, software renderer, run on a scratch copy of the site
+  that listed this watch and two controls (the Explorer and the Datejust 41), because a bake of every watch passed the machine's
+  heat limit three times. Both controls came out byte for byte as committed. It was baked before the kit's brushed steel
+  changed (pull request 92).
+- The flat dial, with and without `gl=0`, software renderer: clean console, hands at 10:08:30.
+- Live clock against the machine's, a drag, and a press on the rotor with a real pointer; frozen, nothing moves.
+- The GMT-Master II's six views: exit 0, the same triangles and draw calls as before.
+
+Close-up cameras (name=az,el,dist,x,y,z):
+
+```
+dial=0,0,45,0,0,6.5
+logo=-10,15,30,0,5,6.5
+date=10,-15,30,0,-11.5,6.5
+minute-tip=20,20,30,9,8,7
+hub=-15,20,30,0,0,7
+rehaut-12=0,14,30,0,15,6.5
+crystal-edge=80,10,60,5,0,8
+crown-end=78,14,34,21,0,3
+lug-34=48,30,42,14,-18,3
+lug-top=25,20,45,15,18,3
+flank=90,3,70,18,0,3
+endlink-12=0,35,38,0,21,3
+three-links=90,0,78,9,29.5,-34
+band-top=0,50,60,0,34,-8
+clasp-out=180,0,60,0,1.2,-50
+clasp-side=90,0,55,0,-1,-48
+clasp-in=40,3,95,0,-1,-46
+movement=150,18,95,0,0,-1
+balance=125,-8,48,0,-7,-1
+scallop=238,8,42,-14,10,-2
+```
 
 ## Not checked
 
