@@ -161,18 +161,22 @@ function ringMaps(M) {
   const mx = W / (ROW.span * AT), my = H / 4 / (ROW.r1 - ROW.r0);   // pixels to a millimetre
   soften(3, 2); soften(2, 1);
   const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width;
+  // the grain between its own pixels: taken whole, they show as little bricks when the ring is seen from close by
+  const cols = Array.from({ length: W }, (_, i) => { const f = i / mx / BRUSH_TILE * S, n = Math.floor(f); return [(n % S) * 4, ((n + 1) % S) * 4, f - n]; });
   const [cn, xn] = canvas(), [cc, xc] = canvas(), nrm = xn.createImageData(W, H), col = xc.createImageData(W, H), DEEP = 0.085;
   for (let y = 0; y < H; y++) {
-    const v = Math.floor(y / my / BRUSH_TILE * S) % S, up = y ? -W : 0, down = y < H - 1 ? W : 0;
+    const f = y / my / BRUSH_TILE * S, n = Math.floor(f), fy = f - n, v0 = (n % S) * S * 4, v1 = ((n + 1) % S) * S * 4;
+    const up = y ? -W : 0, down = y < H - 1 ? W : 0;
     for (let i = 0; i < W; i++) {
-      const k = y * W + i, b = (v * S + Math.floor(i / mx / BRUSH_TILE * S) % S) * 4;
+      const k = y * W + i, [c0, c1, fx] = cols[i];
+      const grain = (d, o) => (d[v0 + c0 + o] * (1 - fx) + d[v0 + c1 + o] * fx) * (1 - fy) + (d[v1 + c0 + o] * (1 - fx) + d[v1 + c1 + o] * fx) * fy;
       const l = i ? -1 : 0, r = i < W - 1 ? 1 : 0;
       const sx = -DEEP * (depth[k + r] - depth[k + l]) / 2 * mx, sy = -DEEP * (depth[k + up] - depth[k + down]) / 2 * my;   // slopes, x along and y outward
       const cut = depth[k], floor = 1 - 0.4 * cut;
-      let nx = (bn[b] / 127.5 - 1) * floor - sx, ny = (bn[b + 1] / 127.5 - 1) * floor - sy;
+      let nx = (grain(bn, 0) / 127.5 - 1) * floor - sx, ny = (grain(bn, 1) / 127.5 - 1) * floor - sy;
       const m = Math.hypot(nx, ny, 1); nx /= m; ny /= m;
       nrm.data[k * 4] = (nx * 0.5 + 0.5) * 255; nrm.data[k * 4 + 1] = (ny * 0.5 + 0.5) * 255; nrm.data[k * 4 + 2] = (0.5 / m + 0.5) * 255; nrm.data[k * 4 + 3] = 255;
-      const wall = Math.min(1, Math.hypot(sx, sy) * 1.3), g = bc[b] * (1 - 0.1 * cut) * (1 - 0.5 * wall);
+      const wall = Math.min(1, Math.hypot(sx, sy) * 1.3), g = grain(bc, 0) * (1 - 0.1 * cut) * (1 - 0.5 * wall);
       col.data[k * 4] = col.data[k * 4 + 1] = col.data[k * 4 + 2] = g; col.data[k * 4 + 3] = 255;
     }
   }
