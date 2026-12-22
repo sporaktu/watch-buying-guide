@@ -29,6 +29,12 @@ Built by Claude Opus 5.6 on branch `sporaktu/damasko-dk36`. Research, every sour
 
 One: the steel bracelet. Not built: the fixed butterfly clasp, the submarine-steel bracelet, the leather strap.
 
+## How it was built
+
+One lead (research plan, dimensions, bracelet solver, finishes, bezel, assembly, review) and three builders at once: dial
+and hands; case, crown and back; bracelet and clasp. Two cheap runners gathered the sources and the GMT's baseline. Started
+12:26 on 22 December 2026; the first full round of checks passed at 13:52 the same day.
+
 ## What is modelled
 
 - Head: fixed bezel, flat sapphire, steel ring round the dial, case with drilled lugs and crown guards, screwed crown with
@@ -83,3 +89,30 @@ Unchanged.
 ## Not done
 
 The other bracelets and the strap; an opening clasp; the setting of the crown.
+
+## Measures
+
+- 410,170 triangles, 55 draw calls, 35 geometries, 19 textures. The page shows the watch after 1.7 s.
+- By part, shadows included: case and back about 150,000, bracelet and clasp 157,000, dial and hands 46,000, bezel and glass 56,000.
+- 2,057 lines in 12 files.
+- Front proportions against Damasko's front picture, both measured by the same script and set equal at the dial's edge: hour
+  bars, wedge, cross and minute strokes, ten lengths, all within 0.8 %.
+
+## Checks run
+
+On an RTX 5090 through ANGLE; the flat dial in software drawing.
+
+- Strict six views in the classic light, the display-case light and at night: exit 0, no warnings.
+- `checkDims()` empty, and seen to fail with the flank at 20.6. Loop check passes, and seen to fail with the clasp's tilt at 2.
+- Clock: the frozen time, eighths of a second, local time, day and date on five dates.
+- Wrist view from three sides and at dusk, and the W key. Flat dial with and without WebGL, console clean.
+- GMT-Master II unchanged: 736,705 triangles, 253 draw calls.
+- Dark steel: only screw sockets, the gaps between bars and the hollow under the case fall below 60 of 255; no open face does.
+- Close-ups, name=az,el,dist,x,y,z: dial=0,0,60,0,0,6 dialtilt=25,-40,60,0,0,6 logo=0,0,30,0,7,6 six=0,-10,30,0,-12,6
+  days=5,-5,30,7,-2,6 bezel=-40,30,55,-10,10,6 crown=62,12,48,20,0,3 crownend=90,5,34,23,0,3 lug=35,30,55,12,18,2
+  endlink=20,-40,55,0,-22,2 links=0,-60,60,0,-34,-14 screws=80,-10,45,9,-30,-16 claspside=70,-20,80,0,0,-47
+  cover=180,0,75,0,0,-50 backtip=215,20,80,0,0,0 backlink=140,-20,90,8,8,0
+
+## Not checked
+
+Frame rate, Firefox, Safari, a phone, dragging with a real pointer.
