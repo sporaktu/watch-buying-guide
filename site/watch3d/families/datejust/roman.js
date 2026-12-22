@@ -106,7 +106,7 @@ export default (size) => {
       }
       return [
         [merge(plain.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, D.dialZ + PLAIN.high, PLAIN.bevel))), relief(F.gold, numeralRoom(face)), 'marker numerals'],
-        [merge(framed.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, top, 0.045))), relief(F.gold, { room: NUMERAL_ROOM, share: 0.7, name: 'numeral' }), 'marker settings'],
+        [merge(framed.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, top, 0.045))), relief(F.gold, { room: NUMERAL_ROOM, share: 0.9, name: 'numeral' }), 'marker settings'],
         [merge(beads), F.gold, 'marker beads'],
         [diamonds.roundStone(SETS.stone), diamonds.stoneMaterial(M), 'marker stones', stones],
       ];

@@ -43,9 +43,9 @@ const D = {
   bezelZ0: 4.08,        // [E]
   bezelR: 15.0,         // [M]
   bezelBandZ: 5.04,     // [E]
-  bezelFaceR1: 14.8,    // [R]
+  bezelFaceR1: 14.84,   // [R]
   bezelFaceZ1: 5.27,    // [E]
-  bezelFaceR0: 13.34,   // [R]
+  bezelFaceR0: 13.12,   // [R] the mean of 3 and 9 o'clock
   bezelTop: 6.11,       // [E]
   bezelBevelR: 12.77,   // [R]
   bezelFlats: 24,       // [R] counted

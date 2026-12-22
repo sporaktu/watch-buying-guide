@@ -72,6 +72,12 @@ Scale 28.99 px a mm: the bezel's edge fitted at 434.9 px and set to 15.0 mm.
 - **Bracelet:** 17.85 at the case, 11.55 at the clasp, 9 and 7 steel links in the picture of the open watch.
 - The X of M2830A1A0-0004 is drawn larger than its neighbours in the maker's picture. It is taken for a slip there and not copied.
 
+## Colours that differ between the sizes
+
+Tudor's fronts show most dial colours alike in every size (the middle tones are within a few steps of 255). Two are not, and have an
+entry of their own in `faces.js`: the blue of the 36 and 30 mm is darker than the 40's (middle tone (3,35,62) and (0,36,65) against
+(13,52,83)), and the 30 mm ivory with bars is paler and pinker than the 36 mm ivory with diamonds ((197,180,160) against (184,167,140)).
+
 ## The diamond bezels [R]
 
 62 stones on both sizes, one at 12: even spacing was fitted to the light round the ring in all three fronts, and 62 fits seven times better than

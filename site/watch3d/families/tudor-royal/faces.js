@@ -42,6 +42,11 @@ const COLOURS = {
     ground: '#21415b', light: '#6d9bc4', dark: '#031a30', sun: SUN,      // [R] (4,45,76) to (52,86,120)
     edge: ['0,16,34', '0,12,28'], mirror: { tone: '#26282b', veil: 0.84 }, frames: '#1f486f',
   },
+  'deep-blue': {      // [R] the blue of the 36 and 30 mm is printed darker than the 40's: (0,20,42) to (32,68,102)
+    print: '#ece9e4', ink: 'pale',
+    ground: '#142f47', light: '#56809f', dark: '#021322', sun: SUN,
+    edge: ['0,12,28', '0,10,22'], mirror: { tone: '#24262a', veil: 0.84 }, frames: '#153852',
+  },
   green: {
     print: '#ece9e4', ink: 'pale',
     ground: '#232f03', light: '#8aa24f', dark: '#0a1000', sun: SUN,      // [R] (22,26,0) to (72,88,34)
@@ -92,7 +97,7 @@ const FACES = {
   'black-sticks': face('black', 'sticks', GOLD_ON), 'black-roman': face('black', 'roman', GOLD_ON),
   'silver-sticks': face('silver', 'sticks', GOLD_ON), 'silver-roman': face('silver', 'roman', GOLD_ON),
   'brown-sticks': face('brown', 'sticks', GOLD_ON), 'brown-roman': face('brown', 'roman', GOLD_ON), 'brown-roman-diamonds': face('brown', 'roman-diamonds', GOLD_ON),
-  'blue-sticks': face('blue', 'sticks', STEEL_ON), 'blue-roman': face('blue', 'roman', STEEL_ON), 'blue-roman-diamonds': face('blue', 'roman-diamonds', STEEL_ON),
+  'blue-sticks': face('deep-blue', 'sticks', STEEL_ON), 'blue-roman': face('blue', 'roman', STEEL_ON), 'blue-roman-diamonds': face('deep-blue', 'roman-diamonds', STEEL_ON),
   'green-sticks': face('green', 'sticks', STEEL_ON), 'green-roman': face('green', 'roman', STEEL_ON),
   'salmon-sticks': face('salmon', 'sticks', STEEL_ON), 'salmon-roman': face('salmon', 'roman', STEEL_ON),
   'light-blue-sticks': face('light-blue', 'sticks', BLUE_ON), 'light-blue-roman': face('light-blue', 'roman', BLUE_ON),

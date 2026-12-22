@@ -423,7 +423,7 @@ export default (size) => {
     group.name = 'dial';
     const warn = m => report.warnings.push(`dial: ${m}`);
     const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
-    const size = Math.min(SIZE, renderer.capabilities.maxTextureSize);
+    const pixels = Math.min(SIZE, renderer.capabilities.maxTextureSize);
     const mine = [];                                 // what dispose() frees
     const keep = o => { mine.push(o); return o; };
     const add = (name, g, m, cast = false) => {
@@ -443,7 +443,7 @@ export default (size) => {
       const [left, right] = TUDOR.at.T, stem = at((left + right) / 2, TUDOR.y + TUDOR.h / 2 + (roman ? APART.up : 0)), mark = at(...(roman ? polar(TRACK_MID, 30) : polar((D.trackR0 + D.trackR1) / 2, 6))), plain = at(0, -0.2 * D.dialR);
       return { c, ms: Math.round(performance.now() - t0), stem, mark, plain };
     };
-    const BLUE = blueOf(face), col = paint(size, colours(face)), srf = paint(Math.min(SURF_SIZE, size), surfaces(face));
+    const BLUE = blueOf(face), col = paint(pixels, colours(face)), srf = paint(Math.min(SURF_SIZE, pixels), surfaces(face));
     const sum = (c) => c[0] + c[1] + c[2], apart = (a, b) => Math.abs(sum(a) - sum(b)) > 150;
     if (!apart(col.stem, col.plain) || !apart(col.mark, col.plain) || !sum(col.plain)) warn('the print or the ground did not reach the colour canvas');
     if ((face.ink === 'black' ? srf.stem[2] < 240 : srf.stem[2] > 15) || Math.abs(srf.plain[2] - BLUE) > 12) warn('the print did not reach the surface canvas');
@@ -530,7 +530,7 @@ export default (size) => {
     if (triangles > 40000) warn(`${triangles} triangles, over 40000`);
     report.dial = {
       day: DAYS[+shown.split(' ')[0]], date: +shown.split(' ')[1], triangles, shadowCasterTriangles: casters, paintMs: [col.ms, srf.ms],
-      pxPerMm: +(size / (2 * HALF)).toFixed(1), minuteStrokes: roman ? 60 : STROKES.length, daySpans: spans, rehautShows: [+mirror(D.dialR).toFixed(2), +mirror(D.rehautR).toFixed(2)],
+      pxPerMm: +(pixels / (2 * HALF)).toFixed(1), minuteStrokes: roman ? 60 : STROKES.length, daySpans: spans, rehautShows: [+mirror(D.dialR).toFixed(2), +mirror(D.rehautR).toFixed(2)],
     };
     return { group, tick, dispose() { for (const o of mine) o.dispose(); } };
   }
