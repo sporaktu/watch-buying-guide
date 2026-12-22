@@ -1,8 +1,13 @@
-# Tudor Ranger 39 mm, "Dune white" dial, ref. M79950-0008: notes on the 3D model
+# Tudor Ranger 39 mm, ref. 79950: notes on the 3D model
 
 Built by Claude Opus 5.6 on 2026-12-21, branch `sporaktu/tudor-ranger-39`. Picker name "Tudor Ranger 39", address
 `?dial=tudor-ranger-39&full=1`. Every source and figure is in `research/watch3d/ranger-79950.md`; every figure in
-`dims.js` and `band.js` carries its mark: [M] Tudor, [P] the press, [R] read off a picture, [E] estimated.
+`dims.js` and the family's `band.js` carries its mark: [M] Tudor, [P] the press, [R] read off a picture, [E] estimated.
+
+Since 22 December 2026 this watch is the 39 mm of the **Tudor Ranger** family, with the 36 mm (`../ranger-36-79930/`). The
+parts are shared: `../../families/ranger/` (case, bezel, dial, hands, back, bracelet, clasp) and `../../families/tudor/`
+(the fabric strap and its buckle). This folder holds what is the 39's own: `dims.js`, and the versions in `models.js`. The
+notes below were written for the "Dune white" dial, which stays the default; the black dial has its own section.
 
 ## Which watch
 
@@ -57,22 +62,37 @@ Built by Claude Opus 5.6 on 2026-12-21, branch `sporaktu/tudor-ranger-39`. Picke
 - **Left plain because I could not read it:** the serial and reference numbers under the lugs, and anything on the
   inside of the clasp. The clasp cover really is plain: there is no shield on it.
 
-## Straps
+## Versions
 
-Two, chosen from the viewer's Strap list or with `&strap=<id>`:
+Four, chosen under Configure; all on Tudor's own pages in 2026 (Internet Archive copies, January to December):
 
-- **`steel` (default):** the three-link satin bracelet with the T-fit clasp, as on M79950-0008. `bracelet.js`, `clasp.js`,
-  figures in `band.js`.
-- **`fabric`:** the green fabric strap with the sand stripe and red edges, as on M79950-0011. One length of cloth that runs
-  behind the case, a satin frame buckle with a shield-like edge, a tongue, two bar keepers. `strap.js`, `buckle.js`, figures in
-  `strapband.js`.
+| Reference | Dial | Band |
+| --- | --- | --- |
+| M79950-0008 (default) | Dune white | steel bracelet, T-fit clasp |
+| M79950-0011 | Dune white | green fabric strap |
+| M79950-0001 | black | steel bracelet |
+| M79950-0003 | black | green fabric strap |
 
-`index.js` builds the head once. `setStrap(id)` builds the new strap whole, swaps it in and only then frees the old one's
-own things, so a strap that fails to build leaves the old one on.
+- **Not built:** M79950-0002, the black dial on the hybrid rubber and leather strap. Tudor's list no longer had it by
+  December 2025.
+- **Old addresses:** `?strap=steel` and `?strap=fabric`, from when the watch had a list of straps, still open the first two.
+- `build.js` of the family makes two units, the face (dial and hands) and the band, and builds one again only when a choice
+  changes it. The new unit is built whole before the old one is taken off and freed.
+- **`fabric`:** one length of cloth that runs behind the case, a satin frame buckle with a shield-like edge, a tongue, two
+  bar keepers. Read off Tudor's pictures: the widths, the stripe, the holes, the outlines of the buckle and the keepers.
+  **Estimated:** the cloth's thickness (1.2 mm), every height and side view, the spring bars and the tongue. No marking is
+  visible on the buckle in Tudor's pictures, so it is plain.
 
-On the fabric strap these are read off Tudor's pictures: the widths, the stripe, the holes, the outlines of the buckle and
-the keepers. These are **estimated**: the cloth's thickness (1.2 mm), every height and side view, the spring bars and the
-tongue. No marking is visible on the buckle in Tudor's pictures, so it is plain.
+## The black dial
+
+A row of `DIALS` in the family's `dial.js`, read off Tudor's upright fronts (at the Dune dial's scale) and the press's macros:
+
+- **Plate:** near-black, matt, with a fine grain.
+- **Numerals and bars are cream lume, and glow.** On the Dune dial they are black paint and do not. The print (shield, words,
+  minute marks) is pale cream and does not glow.
+- **At the hours the track has a short wider bar, not a dot**, printed like the rest: in the press's night pictures it stays dark.
+- **RANGER stands 0.28 mm higher** than on the Dune dial of this size. Everything else is at the same place.
+- **Hands:** the same outlines in satin steel with cream lume, steel hubs, and a dark red needle.
 
 ## Behaviour
 
@@ -85,7 +105,8 @@ tongue. No marking is visible on the buckle in Tudor's pictures, so it is plain.
 | --- | --- | --- | --- | --- |
 | Hour and minute hand fills, seconds lozenge | `M.lume`, tagged in `finish.js` | `#4cf0b0` | 1 | Tudor's lume picture of the Ranger dial |
 | Twelve dots at the hours | the dial's own dot paint, tagged with `lumeTag` | `#4cf0b0` | see `finish.js` | the same picture |
-| Numerals and hour bars | black paint | does not glow | 0 | the same picture |
+| Numerals and hour bars, Dune dial | black paint | does not glow | 0 | the same picture |
+| Numerals and hour bars, black dial | cream lume | `#4cf0b0` | 1 | Fratello's and Teddy Baldassarre's night pictures |
 
 ## Tricks, stated
 
@@ -137,7 +158,6 @@ Unchanged: `about.light` is not used.
 
 ## Not done
 
-- The black dial (M79950-0001) and the 36 mm.
 - The T-fit clasp does not slide or open, and the crown does not unscrew.
 
 ## Measures
