@@ -228,7 +228,7 @@ export async function buildDial({ M, F, V, renderer }) {
   add(lathe([
     [[D.glassR + 0.06, D.glassUnder - 0.04], [D.rehautR + 0.12, D.glassUnder - 0.04]],
     [[D.rehautR + 0.12, D.glassUnder - 0.04], [D.rehautR, D.rehautZ]],
-    Array.from({ length: 9 }, (_, i) => i / 8).map(t => [D.rehautR + (D.dialR - D.rehautR) * t, D.rehautZ + (D.grooveZ - 0.03 - D.rehautZ) * t]),
+    (foot < 1 ? [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1] : [0, 1]).map(t => [D.rehautR + (D.dialR - D.rehautR) * t, D.rehautZ + (D.grooveZ - 0.03 - D.rehautZ) * t]),
   ], { segs: 200, shade: (r, z) => foot + (1 - foot) * smooth(((z - D.grooveZ) / high - 0.2) / 0.75) }), mirror, 'inner ring');
   // the minute marks' faint reflections in it [R]
   const ghost = ink(V.dial.marks).clone(), tris = [], z0 = D.grooveZ + 0.35, z1 = D.grooveZ + 0.9, rAt = (z) => D.dialR + (D.rehautR - D.dialR) * (z - D.grooveZ) / (D.rehautZ - D.grooveZ) - 0.02;
