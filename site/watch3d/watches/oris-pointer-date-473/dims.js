@@ -12,7 +12,7 @@ export const D = {
   // --- mid-case and lugs (case.js): the steel between bezelZ0 and caseUnder, with the lugs ---
   caseR: 18.9,          // [R] the flank at its belly, a hair inside the bezel's edge
   caseTopR: 18.75,      // [E] the flank where it meets the bezel
-  caseUnderR: 18.1,     // [R] the flank at its foot, before its small round
+  caseUnderR: 18.5,     // [R] the flank at its foot, before its small round
   caseTop: 2.85,        // the shoulder; the bezel stands on it
   bellyZ: 0.6,          // [E]
   caseUnder: -4.6,      // [R] the polished underside
@@ -69,7 +69,7 @@ export const D = {
   pinR: 0.49, capZ: 4.9,                // [R] the centre pin; the highest point under the crystal: 1.45 above the dial
   // --- case back (back.js): everything inside backR below the mid-case ---
   backZ: -5.8,          // its lowest face: the engraved ring
-  backR: 17.5,          // [R] its foot, on the mid-case's underside
+  backR: 18.1,          // [R] its foot, on the mid-case's underside
   backFaceR1: 16.6,     // [R] the flat engraved ring, from here...
   backFaceR0: 14.9,     // [R] ...to here; a polished slope runs in from it to the window
   backGlassR: 14.1,     // [R] the window

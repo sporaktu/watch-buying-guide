@@ -34,7 +34,7 @@ export const END = {
   rimZ: 2.22,         // [R] and rises to here all along it, just under the bezel (the maker's picture of the bracelet)
   hollow: 1.9,        // [E] over how much of its length it rises
   side: 9.5,          // half its width: 0.05 of air to each lug
-  corner: 0.45,       // [R] the round of its two corners by the case
+  corner: 0.33,       // [R] the round of its two corners by the case
   rollY: 0.75, rollZ: 0.62,   // [R] its end rolls over towards the first link
   cut: 0.2,           // [R] between the plate and the back of its opening
   under: -4.32,       // [R] the flat corners underneath, level with the lugs' undersides

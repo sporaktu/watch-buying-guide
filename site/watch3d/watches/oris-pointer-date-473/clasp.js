@@ -24,7 +24,7 @@ export const CLASP = {
   pinsB: [[-1.35, -0.25, 0.42], [-4.95, -0.02, 0.48]],            // [R]
   blade: { half: 18.5, w: 7.1, rail: 2.3, thick: 1.0, top: -1.32, R: 63 },   // [R] about 37 long; [E] height, radius
   arm: { from: 1.0, w: 4.7, thick: 0.8 },      // [R] the folded arms fill the frame
-  cross: { plate: 4.6, bar: 1.7 },             // [R] half lengths of the thin plate and the bar across the frame's middle
+  cross: { plate: 4.6, bar: 1.75, reach: 5.95 },   // [R] half lengths of the thin plate and the bar across the frame's middle, and how far the bar reaches over the rails
 };
 const C = CLASP, topAB = (u) => C.up - (C.R - Math.sqrt(C.R * C.R - (u - C.crown) ** 2));
 export const stadium = (u, n, len, high, m = 12) => { const r = high / 2, h = len / 2 - r, P = []; for (let i = 0; i <= m; i++) { const a = -Math.PI / 2 + Math.PI * i / m; P.push([u + h + r * Math.cos(a), n + r * Math.sin(a), Math.cos(a), Math.sin(a)]); } for (let i = 0; i <= m; i++) { const a = Math.PI / 2 + Math.PI * i / m; P.push([u - h + r * Math.cos(a), n + r * Math.sin(a), Math.cos(a), Math.sin(a)]); } return P; };
@@ -49,6 +49,17 @@ export function rod(b, xa, xb, s, h, r, list, { dome = 0, grey = 0.8 } = {}) {
   if (dome) for (let i = 1; i <= 4; i++) { const a = i * Math.PI / 8; rows.push([xb + dome * Math.sin(a), r * Math.cos(a), Math.sin(a), Math.cos(a)]); }
   else rows.push([xb, r, 1, 0], [xb, 0.001, 1, 0]);
   list.push(surf(rows.length, m + 1, (i, j) => { const a = 2 * Math.PI * j / m, [x, q, nx, nr] = rows[i]; return [x, u + q * Math.cos(a), n + q * Math.sin(a), nx, nr * Math.cos(a), nr * Math.sin(a), 0, 0, grey]; }));
+}
+
+/** A low block with rounded corners and a rounded rim on the blade's wrist side: half long along it, wide across, high. */
+function pad(b, long, wide, high, corner, list) {
+  const P = [], bend = bendOf(b), e = 0.22;
+  for (const [s, x, a0] of [[long - corner, wide - corner, 0], [corner - long, wide - corner, 90], [corner - long, corner - wide, 180], [long - corner, corner - wide, 270]]) for (let i = 0; i <= 6; i++) { const a = (a0 + i * 15) * Math.PI / 180; P.push([s + corner * Math.cos(a), x + corner * Math.sin(a), Math.cos(a), Math.sin(a)]); }
+  const rows = [[-0.05, 0, 0]]; for (let i = 0; i <= 4; i++) { const a = i * Math.PI / 8; rows.push([high - e + e * Math.sin(a), e * (1 - Math.cos(a)), a]); }
+  const at = (p, d, inset, a, grey) => { const s = p[0] - p[2] * inset, [u, n, f] = bend(s, -b.thick - d), side = Math.cos(a), out = Math.sin(a); return [p[1] - p[3] * inset, u, n, side * p[3], side * p[2] * Math.cos(f) - out * Math.sin(f), -side * p[2] * Math.sin(f) - out * Math.cos(f), 0, 0, grey]; };
+  list.push(surf(rows.length, P.length + 1, (i, j) => at(P[j % P.length], ...rows[i], i ? 0.9 : 0.4)));
+  const n = 9;   // the face, in strips along the bar's length across the clasp
+  list.push(surf(n, 2, (i, j) => { const s = mix(-long + e, long - e, i / (n - 1)), edge = Math.max(0, Math.abs(s) - (long - corner)), x = wide - corner + Math.sqrt(Math.max(0, (corner - e) ** 2 - edge * edge)); return at([s, j ? x : -x, 0, 0], high, 0, Math.PI / 2, 1); }));
 }
 
 /** The push-buttons and the recesses they stand in. */
@@ -159,7 +170,7 @@ export function buildClasp({ M = {}, F = {}, report } = {}) {
     slab(b, -a.w, a.w, arm[0], arm[1], -0.1 - a.thick, -0.1, 0.12, out.polished, { under: 0.8 });
   }
   slab(b, -b.w + b.rail - 0.1, b.w - b.rail + 0.1, -C.cross.plate, C.cross.plate, -b.thick - 0.32, -b.thick + 0.05, 0.08, out.polished, { under: 0.86 });
-  slab(b, -b.w + 0.7, b.w - 0.7, -C.cross.bar, C.cross.bar, -b.thick - 0.75, -b.thick - 0.1, 0.24, out.polished, { under: 1 });
+  pad(b, C.cross.bar, C.cross.reach, 0.75, 0.55, out.polished);
   // the slot and its round hole in B's arm, from the crosspiece to where the arm's spring is held
   const bend = bendOf(b), inlay = (P, h) => { const g = surf(P.length, 2, (i, j) => { const [u, n, f] = bend(P[i][0], h); return [j ? P[i][2] : P[i][1], u, n, 0, -Math.sin(f), -Math.cos(f), 0, 0, 1]; }); out.dark.push(g); };
   inlay(span(-11.9, -4.4, 6).map(s => [s, -0.18, 0.18]), -0.1 - a.thick - 0.01);

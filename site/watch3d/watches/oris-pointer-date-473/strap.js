@@ -37,29 +37,31 @@ function hide(c, b, len, wide, seed, fine = 1) {
     g.addColorStop(0, ink(dark ? '58,36,26' : '176,124,84', 0.16)); g.addColorStop(1, ink(dark ? '58,36,26' : '176,124,84', 0));
     c.fillStyle = g; c.fillRect(x - R, y - R, 2 * R, 2 * R);
   }
-  c.lineCap = b.lineCap = 'round';
-  // the creases: they wander across the strap, fork, and stand a little above the hide
-  for (let i = 0; i < n(0.62 * fine); i++) {
-    let x = r() * len, y = r() * wide, a = Math.PI / 2 + (r() - 0.5) * 1.1; if (r() < 0.5) a += Math.PI;
-    const P = [[x, y]], k = 3 + Math.floor(r() * 7);
-    for (let j = 0; j < k; j++) { a += (r() - 0.5) * 0.9; x += Math.cos(a) * 0.42; y += Math.sin(a) * 0.42; P.push([x, y]); }
-    const w = 0.05 + 0.1 * r(), al = 0.16 + 0.34 * r(), line = (k2, dx) => { k2.beginPath(); P.forEach(([px, py], j) => (j ? k2.lineTo(px + dx, py) : k2.moveTo(px + dx, py))); k2.stroke(); };
-    c.lineWidth = w; c.strokeStyle = ink('52,31,22', al * 0.8); line(c, 0.09);
-    c.strokeStyle = ink('196,142,92', al); line(c, 0);
-    b.lineWidth = w * 1.6; b.strokeStyle = ink('190,190,190', al); line(b, 0);
-    b.strokeStyle = ink('70,70,70', al * 0.6); line(b, 0.12);
-  }
-  // the pores, in short curved rows
-  for (let i = 0; i < n(1.05 * fine); i++) {
-    const x = r() * len, y = r() * wide, k = 2 + Math.floor(r() * 4), bow = (r() - 0.5) * 0.35, tilt = (r() - 0.5) * 0.5, P = [];
-    for (let j = 0; j < k; j++) { const t = j - (k - 1) / 2; P.push([x + bow * t * t * 0.5 + tilt * t * 0.3 + (r() - 0.5) * 0.08, y + t * 0.31]); }
-    c.strokeStyle = ink('48,29,22', 0.1 + 0.2 * r()); c.lineWidth = 0.3 + 0.22 * r();
-    c.beginPath(); P.forEach(([px, py], j) => (j ? c.lineTo(px - 0.05, py) : c.moveTo(px - 0.05, py))); c.stroke();
+  c.lineCap = b.lineCap = 'round'; c.lineJoin = b.lineJoin = 'round';
+  // everything lies along one slow flow across the strap, so that neighbouring rows and creases bend together
+  const p1 = 6 * r(), p2 = 6 * r(), flow = (x, y) => Math.PI / 2 + 0.5 * Math.sin(0.31 * x + 1.3 * Math.sin(0.22 * y + p1)) + 0.32 * Math.sin(0.53 * y - 0.2 * x + p2) + 0.24 * Math.sin(1.1 * x + 0.7 * y + p1);
+  const follow = (x, y, steps, d, loose) => { const P = [[x, y]]; let off = (r() - 0.5) * loose; for (let j = 0; j < steps; j++) { off += (r() - 0.5) * loose * 0.8; const a = flow(x, y) + off; x += Math.cos(a) * d; y += Math.sin(a) * d; P.push([x, y]); } return P; };
+  const draw = (k, P, dx) => { k.beginPath(); P.forEach(([px, py], j) => (j ? k.lineTo(px + dx, py) : k.moveTo(px + dx, py))); k.stroke(); };
+  // the pores, in short rows with a dark smudge behind each
+  for (let i = 0; i < n(1.75 * fine); i++) {
+    const P = follow(r() * len, r() * wide, 1 + Math.floor(r() * 4), 0.27 + 0.1 * r(), 0.7);
+    c.strokeStyle = ink('50,31,24', 0.1 + 0.18 * r()); c.lineWidth = 0.24 + 0.2 * r(); draw(c, P, -0.05);
     for (const [px, py] of P) {
-      const R = 0.04 + 0.035 * r();
-      c.fillStyle = ink('27,16,13', 0.62 + 0.3 * r()); c.beginPath(); c.ellipse(px, py, R * 1.25, R, 0, 0, 7); c.fill();
-      b.fillStyle = ink('0,0,0', 0.75); b.beginPath(); b.arc(px, py, R * 1.3, 0, 7); b.fill();
+      if (r() < 0.25) continue;
+      const R = 0.03 + 0.03 * r();
+      c.fillStyle = ink('27,16,13', 0.5 + 0.4 * r()); c.beginPath(); c.ellipse(px, py, R * 1.3, R, 0, 0, 7); c.fill();
+      b.fillStyle = ink('0,0,0', 0.7); b.beginPath(); b.arc(px, py, R * 1.4, 0, 7); b.fill();
     }
+  }
+  // the creases between the rows: fine, paler, hardly raised; some fork
+  for (let i = 0; i < n(1.5 * fine); i++) {
+    const P = follow(r() * len, r() * wide, 4 + Math.floor(r() * 9), 0.36, 0.95), al = 0.14 + 0.34 * r() * r() + 0.08 * r(), w = 0.035 + 0.07 * r();
+    const one = (Q) => {
+      c.lineWidth = w; c.strokeStyle = ink('56,34,24', al * 0.6); draw(c, Q, 0.07); c.strokeStyle = ink('201,148,98', al); draw(c, Q, 0);
+      b.lineWidth = w * 2; b.strokeStyle = ink('165,165,165', al * 0.8); draw(b, Q, 0); b.strokeStyle = ink('90,90,90', al * 0.6); draw(b, Q, 0.11);
+    };
+    one(P);
+    if (r() < 0.4) { const [x, y] = P[Math.floor(P.length / 2)]; one(follow(x, y, 3 + Math.floor(r() * 3), 0.33, 1.7)); }
   }
 }
 

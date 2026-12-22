@@ -25,7 +25,7 @@ export const COL = {
 // so in the case the mirror steel never falls under a soft panel's light: brighter above than below, LEAST its two ends.
 // Night dims a metal there through envMapIntensity alone, so the panel is scaled by it: CASE_DAY is what the case gives
 // this steel by day (kit/display.js, GAIN). On the wrist the room is real light all round and nothing is added.
-const LEAST = [0.13, 0.5], CASE_DAY = 1 / 8;
+const LEAST = [0.22, 0.5], CASE_DAY = 1 / 8;
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
 
 /** A mirror metal m (a copy: it is changed) with that least light. */
