@@ -29,7 +29,18 @@ A Claude Opus 5.6 build on branch `sporaktu/studio-underd0g-watermel0n`, started
 
 ## What is modelled
 
-TO WRITE
+- **Case:** brushed band and lug flanks in one skin, brushed lug tops, a polished bevel that widens to each tip, polished step round the
+  back, spring bars. **Bezel:** an upright polished wall and a leaning facet in two planes over a dark hairline. **Crystal:** a tall dome
+  with a clear, thick edge. **Crown:** 32 pointed flutes, the barred zero sunk in its end. **Pushers:** plain polished blocks that travel.
+- **Dial:** the outer ring with its scales, a brighter green step with sixty dashes, the sunk pink plate with its skin and its fade,
+  eleven raised seeds (none at 3), the ringed small seconds, the minute counter in three greens.
+- **Hands:** five, each with its own pipe and height; lume lies in the hour and minute hands as inserts.
+- **Back:** the lettered ring with every letter cut in as geometry, six key slots, the hollow slope, a flat sapphire.
+- **Movement:** black plate and bridges with steps, wells and sunk holes; ratchet wheel; the train where it shows; three-armed balance,
+  hairspring, striped cock, swan neck, index and shock spring; driving, clutch, runner, sliding and minute-counter wheels; the column wheel
+  with 14 ratchet teeth and 7 pillars; hammer, operating lever, clutch lever, blocking lever, jumper and springs; the striped chronograph
+  bridge with its two jewels; every blued screw the pictures show.
+- **Strap and buckle:** two pieces with pebbled relief, stitching, nine real holes, two loops, lining; the signed pin buckle and its tang.
 
 ## Wording on the watch
 
@@ -42,7 +53,9 @@ TO WRITE
 
 ## Straps
 
-TO WRITE
+One strap, the black Italian Epsom calfskin the watch is sold on, 20 mm at the lugs to 16 at the buckle. The maker sells three lengths
+at one price; the standard one is drawn, closed on its seventh hole for a wrist of about 190 mm. The steel mesh and the other
+leathers are separate purchases and are not built.
 
 ## Behaviour
 
@@ -64,7 +77,11 @@ markers glow as well. No picture of this watch at night was found to settle it.
 
 ## Tricks, stated
 
-TO WRITE
+- three.js does not bend light, so the crystal's thick edge is a painted grey body under added reflections.
+- The leather's pebbles, the pink skin, the movement's stripes and the blasted steel are relief maps, not geometry. The engraved letters
+  on the back, the crown and the buckle are geometry.
+- Polished and dark parts have a floor under their reflections, so that no facet goes black where the room has nothing to show it.
+- The clutch lever swings about the driving wheel's arbor, so that the two wheels stay in mesh.
 
 ## Light
 
@@ -72,7 +89,14 @@ Unchanged.
 
 ## Estimates
 
-TO WRITE
+- **Heights** inside the case: dial, hands, movement, both sapphires. Only 12.9 over all and 10.1 without the crystal are published.
+- **Case:** where the lugs start under the bezel, hole sizes, pusher collars, the depth of the crown's zero. The flutes could be 33.
+- **Movement:** tooth counts except the column wheel's, thicknesses, everything under the balance, the hearts' shapes, the hidden ends of
+  levers, the third arm of the balance (two show). Three fine wheels sit about 0.4 mm lower than the pictures suggest, so that the hammer
+  clears the runner.
+- **Strap and buckle:** padding, fold length, thickness of the frame and the tang, depth of the engraving, the stitching round the tip.
+- **Back:** depth of the letters and the slots, the sapphire's thickness. The back screws on at any angle; the photographed watch's is copied.
+- **Which parts glow**, and the hue: see Lume.
 
 ## Known faults
 
@@ -80,7 +104,9 @@ TO WRITE
 
 ## Not done
 
-TO WRITE
+- The mesh bracelet and the other leathers. Winding, setting and the crown's positions. The strap's quick-release levers: the maker says it
+  has them, but only first-generation pictures show them.
+- The small hooked marks beside the regulator's plus and minus, and some small parts at the movement's rim that lie outside the glass.
 
 ## Measures
 
@@ -92,4 +118,6 @@ TO WRITE
 
 ## Not checked
 
-TO WRITE
+- Against a real watch in the hand. A true side view of this generation, a close-up of its buckle or crown, the strap's underside and a
+  picture at night were not found; the side is the first generation's, with this one's thinner band.
+- On a real phone or tablet.

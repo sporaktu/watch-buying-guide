@@ -20,7 +20,7 @@ const SEW_IN = 2.35;                      // NOT IN DIMS: [R] the row's distance
 const SEW_AT = 3.4;                       // NOT IN DIMS: [R] the first hole, along the strap from the bar: 2.7 (card), 3.6 (01WMB_1.png), 3.9 (flat picture)
 const CROSS = 12.9;                       // NOT IN DIMS: [R] the row across, between the loops, this far short of the buckle's bar: brown strap of the flat picture, 13.3
 const BARS = [5.3, 5.95], BAR_IN = 2.7;   // NOT IN DIMS: [R] beside the fixed loop two threads run in from each edge, this far short of the bar, this long
-const THREAD = 0.33, SLANT = 0.3;         // NOT IN DIMS: [R] half a stitch's width, and how far each end stands off the row: product card
+const THREAD = 0.33, SLANT = 0.22;        // NOT IN DIMS: [R] half a stitch's width, and how far each end stands off the row: product card
 const TILE = 32, SIDE = 12;               // mm to a tile of the grain; steps along one side of the square round a hole
 const SHIFT = [13.7, 5.3];                // the long piece takes its grain from another place on the tile, so 12 and 6 o'clock differ
 
@@ -31,31 +31,38 @@ function epsom(S, mm, r) {
   const N = S / 2;
   const ACROSS = 2.0, ALONG = 1.6, NX = mm / ACROSS, NY = mm / ALONG;
   const wave = (cells) => { const g = Float32Array.from({ length: cells * cells }, () => r() * 2 - 1); return (u, v) => { const x = u * cells, y = v * cells, i = Math.floor(x), j = Math.floor(y), s = x - i, t = y - j, a = s * s * (3 - 2 * s), b = t * t * (3 - 2 * t), q = (m, n) => g[(n % cells) * cells + m % cells]; return (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }; };
-  const bendA = wave(7), bendB = wave(7), fineA = wave(23), fineB = wave(23), skin = wave(150), roll = wave(52), open = wave(11), pore = wave(260);
+  const bendA = wave(7), bendB = wave(7), fineA = wave(23), fineB = wave(23), fold = wave(96), folds = wave(61), roll = wave(40), open = wave(11), pore = wave(260);
   // the pebbles stand on two families of diagonals: cell (a, b) has its middle at a + b half steps across and a - b along
-  const P = 2 * NX, Q = 2 * NY, seed = new Float32Array(P * Q * 6), wrap = (v, n) => ((v % n) + n) % n;
-  for (let k = 0; k < seed.length; k += 6) { seed[k] = (r() - 0.5) * 0.3; seed[k + 1] = (r() - 0.5) * 0.3; seed[k + 2] = r(); seed[k + 3] = r() - 0.5; seed[k + 4] = r() - 0.5; seed[k + 5] = r(); }
-  const h = new Float32Array(N * N), crease = new Float32Array(N * N), pts = new Float64Array(3 * 40), PITCH = 1 / Math.hypot(1 / ACROSS, 1 / ALONG);
+  const K = 12, P = 2 * NX, Q = 2 * NY, seed = new Float32Array(P * Q * K), wrap = (v, n) => ((v % n) + n) % n;
+  for (let k = 0; k < seed.length; k++) seed[k] = r();
+  /** How deep the crease between two pebbles is, 0 to 1: most are full, about one in six is barely there, so that the two read as one long one. */
+  const between = (k, m) => { const x = Math.sin((Math.min(k, m) + 1) * 12.9898 + (Math.max(k, m) + 1) * 0.078233) * 43758.5453, q = x - Math.floor(x); return q < 0.16 ? 0.12 + q : 0.55 + 0.45 * q; };
+  const ease = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
+  const h = new Float32Array(N * N), crease = new Float32Array(N * N), pts = new Float64Array(3 * 40), JIT = 0.32, PITCH = 1 / Math.hypot(1 / ACROSS, 1 / ALONG);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const u = i / N, v = j / N, along = (u + 0.0155 * bendA(u, v) + 0.0035 * fineA(u, v)) * NY, across = (v + 0.0155 * bendB(u, v) + 0.0035 * fineB(u, v)) * NX, a = across + along, b = across - along, ia = Math.floor(a), ib = Math.floor(b);
+    const u = i / N, v = j / N, along = (u + 0.016 * bendA(u, v) + 0.0035 * fineA(u, v)) * NY, across = (v + 0.016 * bendB(u, v) + 0.0035 * fineB(u, v)) * NX, a = across + along, b = across - along, ia = Math.floor(a), ib = Math.floor(b);
     let n = 0, best = 0, bd = 9;
     for (let m = -1; m <= 1; m++) for (let o = -1; o <= 1; o++) {
-      const ca = ia + m, cb = ib + o, k = (wrap(ca - cb, Q) * P + wrap(ca + cb, P)) * 6, x = ca + 0.5 + seed[k], y = cb + 0.5 + seed[k + 1], split = seed[k + 2] < 0.05 ? 0.24 : 0;
-      for (const e of split ? [-1, 1] : [0]) { const px = x + e * split, py = y - e * split * (seed[k + 2] < 0.035 ? 1 : -1), d = (px - a) ** 2 + (py - b) ** 2; pts[n] = px; pts[n + 1] = py; pts[n + 2] = k; if (d < bd) { bd = d; best = n; } n += 3; }
+      const ca = ia + m, cb = ib + o, k = (wrap(ca - cb, Q) * P + wrap(ca + cb, P)) * K, x = ca + 0.5 + JIT * (seed[k] - 0.5), y = cb + 0.5 + JIT * (seed[k + 1] - 0.5), split = seed[k + 2] < 0.07 ? 0.25 : 0;
+      for (const e of split ? [-1, 1] : [0]) { const px = x + e * split, py = y - e * split * (seed[k + 2] < 0.05 ? 1 : -1), d = (px - a) ** 2 + (py - b) ** 2; pts[n] = px; pts[n + 1] = py; pts[n + 2] = k; if (d < bd) { bd = d; best = n; } n += 3; }
     }
-    let edge = 9, second = 9; const x0 = pts[best], y0 = pts[best + 1], k0 = pts[best + 2];
-    for (let k = 0; k < n; k += 3) if (k !== best) { const dx = pts[k] - x0, dy = pts[k + 1] - y0, l = Math.hypot(dx, dy), e = ((pts[k] + x0) / 2 - a) * dx / l + ((pts[k + 1] + y0) / 2 - b) * dy / l; if (e < edge) { second = edge; edge = e; } else if (e < second) second = e; }
-    // rounded where two creases meet, so that a pebble has no sharp corners
-    const near = Math.max(0, -Math.log(Math.exp(-edge * 15) + Math.exp(-second * 15)) / 15) * PITCH, wide = 0.15 + 0.05 * open(u, v), t = Math.min(1, near / wide), up = 1 - (1 - t) ** 2, dome = Math.min(1, near / 0.72), k = i + j * N;
-    crease[k] = up;
-    h[k] = -0.05 * (1 - up) - 0.3 * (1 - dome) ** 2 + (seed[k0 + 3] * (a - x0) + seed[k0 + 4] * (b - y0)) * 0.16 * up + 0.022 * roll(u, v) * up + seed[k0 + 5] * 0.05 * up;
+    let edge = 9, second = 9, k1 = 0, k2 = 0; const x0 = pts[best], y0 = pts[best + 1], k0 = pts[best + 2];
+    for (let k = 0; k < n; k += 3) if (k !== best) { const dx = pts[k] - x0, dy = pts[k + 1] - y0, l = Math.hypot(dx, dy), e = ((pts[k] + x0) / 2 - a) * dx / l + ((pts[k + 1] + y0) / 2 - b) * dy / l; if (e < edge) { second = edge; k2 = k1; edge = e; k1 = pts[k + 2]; } else if (e < second) { second = e; k2 = pts[k + 2]; } }
+    // a cushion: a broad top, soft shoulders over the last third, rounded where two creases meet
+    const w1 = Math.exp(-edge * 11), w2 = Math.exp(-second * 11), near = Math.max(0, -Math.log(w1 + w2) / 11) * PITCH, full = (between(k0, k1) * w1 + between(k0, k2) * w2) / (w1 + w2);
+    const da = a - x0, db = b - y0, p = (da - db) / 2 * ALONG, q = (da + db) / 2 * ACROSS, wide = 0.36 + 0.07 * open(u, v), dip = (1 - Math.min(1, near / wide)) ** 2.3 * full, k = i + j * N;
+    // one pebble in three is cut by a short shallow wrinkle or two, mostly across the strap
+    let cut = 0;
+    if (seed[k0 + 3] < 0.36) for (let n = 0; n < (seed[k0 + 3] < 0.14 ? 2 : 1); n++) { const c = (seed[k0 + 4 + n] - 0.5) * 0.7, m = (seed[k0 + 6 + n] - 0.5) * 0.9, d = p - c - q * (seed[k0 + 8] - 0.5) * 0.6 - 0.05 * Math.sin(q * 6 + 9 * c); cut = Math.max(cut, Math.exp(-((d / 0.09) ** 2)) * ease((0.85 - Math.abs(q - m)) / 0.45)); }
+    crease[k] = 1 - Math.max(dip, 0.35 * cut);
+    h[k] = -0.19 * dip - 0.055 * cut - 0.13 * (p * p / 0.64 + q * q) + ((seed[k0 + 9] - 0.5) * p + (seed[k0 + 10] - 0.5) * q) * 0.14 + 0.05 * roll(u, v) + 0.03 * seed[k0 + 11];
   }
   // the ridges of the sum are worn round
   const soft = (f, n) => { for (let t = 0; t < n; t++) for (const [p, q] of [[1, 0], [0, 1]]) { const g = f.slice(); for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) f[j * N + i] = 0.5 * g[j * N + i] + 0.25 * (g[((j + q) % N) * N + (i + p) % N] + g[((j - q + N) % N) * N + (i - p + N) % N]); } };
-  soft(h, 8); soft(crease, 2);
-  // twice as fine, with the skin's own small pores over it
+  soft(h, 14); soft(crease, 2);
+  // twice as fine, with the skin's own wrinkles of 0.2 to 0.4 mm and its pores over everything
   const twice = (f, more) => { const g = new Float32Array(S * S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x = i >> 1, y = j >> 1, x1 = (x + (i & 1)) % N, y1 = (y + (j & 1)) % N; g[j * S + i] = (f[y * N + x] + f[y * N + x1] + f[y1 * N + x] + f[y1 * N + x1]) / 4 + (more ? more(i / S, j / S) : 0); } return g; };
-  return { h: twice(h, (u, v) => 0.005 * skin(u, v) + 0.003 * pore(u, v)), crease: twice(crease) };
+  return { h: twice(h, (u, v) => 0.009 * Math.hypot(fold(u, v), 0.25) + 0.008 * Math.hypot(folds(u, v), 0.25) + 0.0025 * pore(u, v)), crease: twice(crease) };
 }
 
 /** gridGeo wound to face the way `out` points at its middle. */
@@ -64,13 +71,14 @@ export function sheet(ni, nj, pos, uv, out) {
   return n[k] * out[0] + n[k + 1] * out[1] + n[k + 2] * out[2] < 0 ? gridGeo(ni, nj, pos, uv, { flip: true }) : g;
 }
 
-export function buildStrap({ M, S, report }) {
+export function buildStrap({ M, S, renderer, report }) {
+  const most = renderer ? renderer.capabilities.maxTextureSize : 4096;   // the kit lowers it on phones and tablets
   const o = S.o, group = new THREE.Group(); group.name = 'strap';
   const add = (list, mat, name) => { const g = merge(list); for (const p of list) if (p !== g) p.dispose(); const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
   const both = () => ({ short: [], long: [] }), leathers = both(), linings = both(), edges = both(), threads = both(), tube = [], inLoop = [];
 
   // the plan of both pieces, the short one's row above the long one's: mm along p from p0, and half a piece's width
-  const PLAN = { w: 4096, h: 1024, p0: -(Math.PI * o.barWrap + FOLD + 1), half: o.width / 2 + 0.6 };
+  const PLAN = { w: Math.min(4096, most), h: Math.min(1024, most / 2), p0: -(Math.PI * o.barWrap + FOLD + 1), half: o.width / 2 + 0.6 };
   PLAN.len = Math.max(o.long, S.uP + Math.PI * o.foldR + FOLD) + 1.5 - PLAN.p0;
 
   // ---------------------------------------------------------------- the two pieces: line, faces, outline
@@ -211,8 +219,8 @@ export function buildStrap({ M, S, report }) {
     const acc = [0]; for (let i = 1; i < path.length; i++) acc.push(acc[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const total = acc[acc.length - 1], n = Math.round(total / o.stitch);
     const point = (d) => { let i = 1; while (i < acc.length - 1 && acc[i] < d) i++; const t = (d - acc[i - 1]) / (acc[i] - acc[i - 1]); return path[i - 1].map((v, k) => v + (path[i][k] - v) * t); };
-    // a hole is a slit across the row, from the end of one stitch to the start of the next
-    for (let k = 0; k <= n; k++) { const c = point(total * k / n), p = point(Math.max(0, total * k / n - 0.1)), q = point(Math.min(total, total * k / n + 0.1)), l = Math.hypot(q[0] - p[0], q[1] - p[1]), w = SLANT + (doubled.includes(k ? 1 : 0) && (k === 0 || k === n) ? 0.2 : 0), e = [-(q[1] - p[1]) / l * w, (q[0] - p[0]) / l * w]; holes[piece].push([[c[0] - e[0], c[1] - e[1]], [c[0] + e[0], c[1] + e[1]]]); }
+    // a hole is round and soft, and the thread's end lies over half of it; the doubled stitch ends in two
+    for (let k = 0; k <= n; k++) { const c = point(total * k / n), two = (k === 0 && doubled.includes(0)) || (k === n && doubled.includes(1)); for (const x of two ? [-0.33, 0.33] : [0]) holes[piece].push([c[0], c[1] + x]); }
     for (let k = 0; k < n; k++) { const a = point(total * k / n), b = point(total * (k + 1) / n), twice = (k === 0 && doubled.includes(0)) || (k === n - 1 && doubled.includes(1));
       for (const face of [1, -1]) for (const off of twice ? [-0.33, 0.33] : [0]) one(piece, a, b, off, face, twice ? 0.16 : SLANT); }
     troughs[piece].push(path);
@@ -220,7 +228,7 @@ export function buildStrap({ M, S, report }) {
   const crossS = S.uP - CROSS, crossX = S.width(crossS) / 2 - SEW_IN;
   for (const side of [1, -1]) sew('short', range(SEW_AT, crossS, 40).map((s) => [s, side * (S.width(s) / 2 - SEW_IN)]), [0]);
   sew('short', range(-crossX, crossX, 12).map((x) => [crossS, x]), []);
-  for (const back of BARS) for (const side of [1, -1]) { const s = S.uP - back, h = S.width(s) / 2, a = [s, side * (h - 0.25)], b = [s, side * (h - BAR_IN)]; one('short', a, b, 0, 1, 0); troughs.short.push([a, b]); holes.short.push([b, [b[0], b[1] + side * 0.1]]); }
+  for (const back of BARS) for (const side of [1, -1]) { const s = S.uP - back, h = S.width(s) / 2, a = [s, side * (h - 0.25)], b = [s, side * (h - BAR_IN)]; one('short', a, b, 0, 1, 0); troughs.short.push([a, b]); holes.short.push(b); }
   const half = outline('long').map((q) => [q.s - q.ns * SEW_IN, q.h - q.nx * SEW_IN]).filter((q) => q[0] > SEW_AT && q[1] > 0);
   half.unshift([SEW_AT, S.longHalf(SEW_AT) - SEW_IN]);
   sew('long', [...half, ...half.slice().reverse().map(([s, x]) => [s, -x])], [0, 1]);
@@ -265,9 +273,9 @@ export function buildStrap({ M, S, report }) {
     }
     return data(size, size, n);
   };
-  const N = 2048, { h: ht, crease } = epsom(N, TILE, r), look = new Uint8Array(N * N * 4);
+  const N = Math.min(2048, most), { h: ht, crease } = epsom(N, TILE, r), look = new Uint8Array(N * N * 4);
   // red: how much light reaches the place, dark in the creases. green: roughness, a pebble's top being rubbed glossier than its sides
-  for (let i = 0; i < ht.length; i++) { const c = crease[i], high = Math.min(1, Math.max(0, 1 + ht[i] / 0.2)); look[4 * i] = 255 * (0.5 + 0.24 * c + 0.26 * high); look[4 * i + 1] = 255 * (0.9 - 0.14 * c - 0.16 * high * high); look[4 * i + 3] = 255; }
+  for (let i = 0; i < ht.length; i++) { const c = crease[i], high = Math.min(1, Math.max(0, 1 + ht[i] / 0.22)); look[4 * i] = 255 * (0.3 + 0.26 * c + 0.44 * high); look[4 * i + 1] = 255 * (0.92 - 0.12 * c - 0.14 * high); look[4 * i + 3] = 255; }
 
   // ---------------------------------------------------------------- the plan of both pieces: red is shade, green and blue the slopes of what is pressed in
   const { w: W, h: H } = PLAN, deep = new Float32Array(W * H), shade = new Float32Array(W * H).fill(1), kx = W / PLAN.len, ky = H / (4 * PLAN.half), rowY = { short: H * 0.75, long: H * 0.25 };
@@ -281,7 +289,7 @@ export function buildStrap({ M, S, report }) {
   };
   for (const piece of ['short', 'long']) {
     for (const path of troughs[piece]) for (let i = 1; i < path.length; i++) press(piece, path[i - 1], path[i], 0.7, 0.16, 0.35);      // the thread draws the leather down along its row
-    for (const [a, b] of holes[piece]) press(piece, a, b, 0.17, 0.2, 0.75);
+    for (const c of holes[piece]) press(piece, c, c, 0.24, 0.12, 0.6);
   }
   const planned = new Uint8Array(W * H * 4), byte = (v) => Math.max(0, Math.min(255, v));
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
@@ -292,8 +300,13 @@ export function buildStrap({ M, S, report }) {
 
   // ---------------------------------------------------------------- materials
   const mats = [], mat = (m) => { mats.push(m); return m; };
-  const calf = mat(new THREE.MeshPhysicalMaterial({ color: COL.leather, specularIntensity: 0.8, normalMap: relief(N, TILE, ht), roughnessMap: data(N, N, look), aoMap: planMap, metalness: 0, roughness: 1 }));
+  /** The studio's key lamp is warm, and on black leather its reflection is most of what is seen: it came out brown. The photograph's black is
+   *  cool in light and shade alike, so what these materials send back keeps its brightness and takes most of that cast. */
+  const cool = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.0, 0.985, 1.07 ), 0.85 );\n#include <opaque_fragment>'); };
+  const cooled = (m) => { m.onBeforeCompile = cool; m.customProgramCacheKey = () => 'watermel0n cool black'; return mat(m); };
+  const calf = mat(new THREE.MeshPhysicalMaterial({ color: 0x1d1d1f, specularIntensity: 0.65, normalScale: new THREE.Vector2(1.55, 1.55), normalMap: relief(N, TILE, ht), roughnessMap: data(N, N, look), aoMap: planMap, metalness: 0, roughness: 1 }));
   calf.onBeforeCompile = (s) => {
+    cool(s);
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nvec3 pressed = texture2D( aoMap, vAoMapUv ).rgb;\nfloat open = pressed.r * texture2D( roughnessMap, vRoughnessMapUv ).r;\ndiffuseColor.rgb *= open;')
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize( normal + tbn * vec3( ( pressed.gb - 0.5 ) * 3.19, 0.0 ) );')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix( 0.95, roughnessFactor, pressed.r );')
@@ -304,10 +317,10 @@ export function buildStrap({ M, S, report }) {
   const Q = 512, LT = 8, nap = new Float32Array(Q * Q), strand = new Float32Array(64 * 64);
   for (let k = 0; k < 9000; k++) { const x = Math.floor(r() * Q), y = Math.floor(r() * Q), d = 0.004 + 0.006 * r(); for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) nap[((y + j + Q) % Q) * Q + (x + i + Q) % Q] -= d * Math.exp(-(i * i + j * j) / 1.6); }
   for (let i = 0; i < strand.length; i++) strand[i] = 0.05 * Math.abs(Math.sin(Math.PI * 2 * ((i >> 6) + (i % 64) / 2) / 64));       // two plies side by side, slowly twisted
-  const pores = relief(Q, LT, nap), smoothCalf = mat(new THREE.MeshPhysicalMaterial({ color: COL.lining, metalness: 0, roughness: 0.72, specularIntensity: 0.7, normalMap: pores }));
+  const pores = relief(Q, LT, nap), smoothCalf = cooled(new THREE.MeshPhysicalMaterial({ color: 0x131314, metalness: 0, roughness: 0.8, specularIntensity: 0.4, normalMap: pores }));
   const loopSkin = mat(new THREE.MeshStandardMaterial({ color: 0x52392a, metalness: 0, roughness: 0.8, normalMap: pores }));       // [E] a light tan shows inside the loops in the flat picture, a few pixels of it
-  const paint = mat(new THREE.MeshPhysicalMaterial({ color: 0x141416, metalness: 0, roughness: 0.5 }));
-  const cord = mat(new THREE.MeshPhysicalMaterial({ color: 0x0f0f10, normalMap: relief(64, 0.6, strand), metalness: 0, roughness: 0.75, specularIntensity: 0.5 }));       // darker than COL.thread, which came out lighter than the leather it lies in
+  const paint = cooled(new THREE.MeshPhysicalMaterial({ color: 0x141416, metalness: 0, roughness: 0.5 }));
+  const cord = cooled(new THREE.MeshPhysicalMaterial({ color: 0x272729, normalMap: relief(64, 0.6, strand), metalness: 0, roughness: 0.75, specularIntensity: 0.5 }));
   const wall = mat(new THREE.MeshStandardMaterial({ color: 0x23150e, metalness: 0, roughness: 0.95, side: THREE.DoubleSide }));       // [R] the cut leather inside a hole is a dark red-brown
   const rescale = (g) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * TILE / LT, uv.getY(i) * TILE / LT); return g; };
   for (const piece of ['short', 'long']) {
