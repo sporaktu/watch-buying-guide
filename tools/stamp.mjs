@@ -12,6 +12,7 @@
 // server). Pages ignores the ?v=.
 import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const [version, folder] = process.argv.slice(2);
@@ -65,6 +66,7 @@ for (const e of readdirSync(path.join(SITE, 'js'), { recursive: true, withFileTy
 // The 3D watches: the imports between their files, also those with a watch's id in them, compare.css, and the three
 // ways in from the page. Browsers with no worker (many in-app ones) could else pair two deploys' files for ten minutes.
 let w = 0;
+const plain = new Map();
 const inside = (s) => s
   .replace(/(\b(?:from|import)\s*\(?\s*)(['"`])(\.\.?\/[^'"`?]+\.js)\2/g, (x, pre, q, url) => (w++, `${pre}${q}${tag(url)}${q}`))
   .replace(/(new URL\(')(\.\.?\/[^'?]+\.css)'/g, (x, pre, url) => (w++, `${pre}${tag(url)}'`));
@@ -72,8 +74,28 @@ if (lstatSync(path.join(SITE, 'watch3d')).isSymbolicLink()) { console.error('wat
 for (const e of readdirSync(path.join(SITE, 'watch3d'), { recursive: true, withFileTypes: true })) {
   if (!e.isFile() || !e.name.endsWith('.js')) continue;
   const p = path.join(e.parentPath, e.name), s = readFileSync(p, 'utf8'), t = inside(s);
+  plain.set(p, s);
   if (t !== s) writeFileSync(p, t);
 }
+// Each watch's print, for the pictures kept between visits (watch3d/kit/kept.js): a hash of every file it is built from, taken from
+// `plain`, their text before this script touched it, so that it stays the same from deploy to deploy until one of them changes.
+const type = createHash('sha256');
+for (const f of readdirSync(path.join(SITE, 'fonts')).sort()) if (/\.(?:woff2?|ttf|otf)$/.test(f)) type.update(f).update(readFileSync(path.join(SITE, 'fonts', f)));
+const letters = type.digest('hex'), prints = {};
+for (const id of readdirSync(path.join(SITE, 'watch3d', 'watches')).sort()) {
+  const files = new Set(), add = (f) => {
+    if (files.has(f) || !plain.has(f)) return;
+    files.add(f);
+    for (const [, , url] of plain.get(f).matchAll(/\b(?:from|import)\s*\(?\s*(['"`])(\.\.?\/[^'"`]+\.js)\1/g)) add(path.join(path.dirname(f), url));
+  };
+  add(path.join(SITE, 'watch3d', 'watches', id, 'index.js'));
+  if (!files.size) continue;
+  const h = createHash('sha256').update(letters);
+  for (const f of [...files].sort()) h.update(path.relative(SITE, f)).update('\0').update(plain.get(f)).update('\0');
+  prints[id] = h.digest('hex').slice(0, 16);
+}
+stamp('watch3d/kit/kept.js', /const PRINTS = \{\};/, `const PRINTS = ${JSON.stringify(prints)};`, true);
+console.log(`watch3d/kit/kept.js: the prints of ${Object.keys(prints).length} watches`);
 let ways = 0;
 for (const f of ['watch3d.js', 'dials.js', 'js/benchmarks.js']) {
   const p = path.join(SITE, f), s = readFileSync(p, 'utf8');

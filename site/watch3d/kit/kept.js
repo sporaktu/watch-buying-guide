@@ -1,0 +1,91 @@
+// Pictures a watch draws for itself in code, kept in this browser between visits, so that a second visit does not draw
+// them again. On a slow processor the drawing of a bezel or a strap takes seconds; reading it back takes a fraction.
+//
+// A picture is found by its watch's print: a hash of every file the watch is built from, which tools/stamp.mjs puts
+// here at each deploy. A deploy that leaves those files alone leaves the pictures in use; one that changes any of them
+// has them drawn afresh. A copy of the site that has not been stamped (a local server) has no prints and keeps nothing.
+
+const PRINTS = {};   // watch: print. Written by tools/stamp.mjs
+const FORMAT = 1, DB = 'watch3d-pictures', STORE = 'pictures';
+const MOST = 160 * 1024 * 1024;   // bytes over all watches; the longest unused go first
+const WAIT = 1500;                // ms for the store to answer before the picture is drawn after all
+
+const done = (r) => new Promise((yes, no) => { r.onsuccess = () => yes(r.result); r.onerror = () => no(r.error); });
+const ended = (t) => new Promise((yes, no) => { t.oncomplete = () => yes(); t.onerror = t.onabort = () => no(t.error); });
+const soon = (p) => { let t; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no(new Error('the store did not answer')), WAIT); })]).finally(() => clearTimeout(t)); };
+
+let opened = null;
+const open = () => (opened ||= new Promise((yes, no) => {
+  const r = indexedDB.open(DB, FORMAT);
+  r.onupgradeneeded = () => { for (const n of [...r.result.objectStoreNames]) r.result.deleteObjectStore(n); r.result.createObjectStore(STORE, { keyPath: 'key' }).createIndex('used', 'used'); };
+  r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); opened = null; }; yes(r.result); };
+  r.onerror = () => no(r.error);
+}));
+
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
+const opaque = (d) => { for (let i = 3; i < d.length; i += 4) if (d[i] !== 255) return false; return true; };
+
+/** A picture as it is stored: a PNG if nothing in it is see-through (a canvas would change the colours under those), else its bytes. */
+async function pack(p) {
+  const canvas = !p.data, w = p.width, h = p.height;
+  const d = canvas ? p.getContext('2d').getImageData(0, 0, w, h).data : p.data;
+  if (d.length !== w * h * 4 || !(d instanceof Uint8Array || d instanceof Uint8ClampedArray)) return { canvas, w, h, raw: d.slice(), size: d.byteLength };
+  if (!opaque(d)) return { canvas, w, h, raw: d.slice(), size: d.byteLength };
+  let c = p;
+  if (!canvas) { const [k, x] = canvasOf(w, h); x.putImageData(new ImageData(new Uint8ClampedArray(d.buffer, d.byteOffset, d.length), w, h), 0, 0); c = k; }
+  const png = await new Promise((yes) => c.toBlob(yes, 'image/png'));
+  if (!png) throw new Error('a picture could not be packed');
+  return { canvas, w, h, png, clamped: d instanceof Uint8ClampedArray, size: png.size };
+}
+
+async function unpack({ canvas, w, h, png, raw, clamped }) {
+  if (raw && !canvas) return { data: raw, width: w, height: h };
+  const [c, x] = canvasOf(w, h);
+  if (raw) x.putImageData(new ImageData(raw, w, h), 0, 0);
+  else { const m = await createImageBitmap(png, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); x.drawImage(m, 0, 0); m.close(); }
+  if (canvas) return c;
+  const d = x.getImageData(0, 0, w, h).data;
+  return { data: clamped ? d : new Uint8Array(d.buffer), width: w, height: h };
+}
+
+/** Room for `size` more: drops this picture's older prints, then whatever has gone unused longest. */
+async function makeRoom(db, name, key, size) {
+  const t = db.transaction(STORE, 'readwrite'), s = t.objectStore(STORE), all = [];
+  await new Promise((yes, no) => { const r = s.index('used').openCursor(); r.onerror = () => no(r.error); r.onsuccess = () => { const c = r.result; if (!c) return yes(); all.push({ key: c.value.key, name: c.value.name, size: c.value.size }); c.continue(); }; });
+  let sum = size + all.reduce((q, e) => q + e.size, 0);
+  for (const e of all) if (e.key !== key && (e.name === name || sum > MOST)) { s.delete(e.key); sum -= e.size; }
+  await ended(t);
+}
+
+let writing = Promise.resolve();
+const idle = () => new Promise((yes) => (globalThis.requestIdleCallback ? requestIdleCallback(yes, { timeout: 8000 }) : setTimeout(yes, 3000)));
+
+/**
+ * The pictures draw() makes, from the last visit if they are still good. watch: its id; name: which of its pictures; with:
+ * whatever else decides how they come out (their size, the color of the strap), as plain values. draw returns, or
+ * promises, a list of canvases and { data, width, height } (bytes, or numbers of any typed array), and a list like it
+ * comes back. Draw nothing else in it: on a later visit it does not run. Any fault in the store ends in drawing.
+ */
+export async function kept(watch, name, given, draw) {
+  const print = PRINTS[watch];
+  if (!print || !globalThis.indexedDB || !globalThis.createImageBitmap) return draw();
+  const id = `${watch}/${name}/${JSON.stringify(given)}`, key = `${id}/${print}`;
+  try {
+    const found = await soon((async () => { const db = await open(); return done(db.transaction(STORE).objectStore(STORE).get(key)); })());
+    if (found) {
+      const list = await Promise.all(found.list.map(unpack));
+      writing = writing.then(idle).then(async () => { const db = await open(), t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put({ ...found, used: Date.now() }); await ended(t); }).catch(() => {});
+      return list;
+    }
+  } catch (err) { console.warn(`${id}: not read back, so drawn again.`, err); }
+  const list = await draw();
+  // Packed and written once the page is at rest, one at a time, so that this visit does not wait for it.
+  writing = writing.then(idle).then(async () => {
+    const packed = []; for (const p of list) packed.push(await pack(p));
+    const size = packed.reduce((q, p) => q + p.size, 0);
+    if (size > MOST / 2) return;
+    const db = await open(); await makeRoom(db, id, key, size);
+    const t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put({ key, name: id, list: packed, size, used: Date.now() }); await ended(t);
+  }).catch((err) => console.warn(`${id}: not kept for the next visit.`, err));
+  return list;
+}
