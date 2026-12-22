@@ -11,6 +11,7 @@ import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
+import { familyOf, joinSizes } from './family.js';
 import { makePicker } from './picker.js';
 import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
@@ -118,6 +119,24 @@ export function optionsOf(about) {
   try { return readOptions(about.options); } catch (err) { throw new Error(`about.options: ${err && err.message}`); }
 }
 
+const families = new Map();   // by id: one table for all of a family's sizes and every view, so a picker keeps its place
+/** What the picker offers for a watch: its own options, or, for a size of a family (known: window.WBMFamilies), those of
+ *  every size with the size as the first choice (kit/family.js). That needs the other sizes' about, so their files are
+ *  fetched. Never rejects: without them the watch has its own options only, and fault says why. */
+export async function soldAs(about, known) {
+  const own = optionsOf(about), family = familyOf(known, about.id);
+  if (!family) return { sold: own, fault: '' };
+  if (families.has(family.id)) return { sold: families.get(family.id), fault: '' };
+  try {
+    const given = {};
+    await Promise.all(family.sizes.map(async ({ watch }) => {
+      given[watch] = watch === about.id ? about.options : (await import(`../watches/${watch}/index.js`)).about.options;
+    }));
+    families.set(family.id, joinSizes(family, given));
+    return { sold: families.get(family.id), fault: '' };
+  } catch (err) { return { sold: own, fault: `the other sizes are missing: ${err && err.message}` }; }
+}
+
 /** Wall-clock source. A time of 'HH:MM:SS' pins it, so screenshots are comparable, on today's date or on date
  *  ('YYYY-MM-DD'), both in the machine's local time zone. */
 export function makeClock(time, date) {
@@ -220,17 +239,24 @@ export function freeGroup(group, shared, own) {
  *                default, and when it has no such model
  *        onModel: called with the reference and what to tell a screen reader when the reader chooses a model in the
  *                full-screen picker (below), once the watch wears it, so the page's own picker and address can follow
+ *        families: the watches that are one model in several sizes, as window.WBMFamilies (site/watches.js) has them. Such a
+ *                watch's options are then those of all its sizes, with the size as the first choice (kit/family.js)
+ *        onSizing: called with true when another size starts to be built in place of the one showing, and with false when
+ *                that has ended, whatever came of it. onModel follows, as for any other choice
  *        onWant: called with { id, strap } or { id, ref } as soon as another strap or model is asked for, whoever asked, and
  *                with null once it is on the watch or came to nothing: what is said about the watch can follow the choice
  *                at once, before the new parts are built
- *        watchList: { items: [{ id, name }], onPick(id) }, the watches the reader can switch to in full screen: a list
+ *        watchList: { items: [{ id, name, also? }], onPick(id) }, the watches the reader can switch to in full screen: a list
  *                of their names with previous and next buttons, on a row above the buttons, and the left and right
  *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
- *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none.
+ *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none. also:
+ *                the ids of other watches the same line stands for (a family's other sizes).
  *                words(id), if given, is a watch's entry in that list in place of its name, and label(id, worn) a few words
  *                about what the watch showing wears (worn: { ref, strap }), put after the list's own name: its price. Both are
  *                asked again when the document gets a wbm-prices event, and so is count(), a few words on how many there are,
  *                shown at the foot of the controls.
+ *                dress(select, { host, frame }), if given, puts the page's own list in place of the menu and resolves with
+ *                { sync(), close(), dispose() }: sync when the menu's value or words have changed (js/watch-list.js).
  *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen Configure panel
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
@@ -342,18 +368,24 @@ export function freeGroup(group, shared, own) {
  *                                      strap was asked for meanwhile. The report is brought up to date (the counts are
  *                                      then those of the frame drawn after the change, not the three-quarter view's)
  *   model: string | null               the reference of the model the watch showing wears (null for a watch with no options)
- *   options: object | null             the options of the watch showing, as readOptions (kit/options.js) gives them, or null
+ *   options: object | null             the options of the watch showing, as readOptions (kit/options.js) gives them, or
+ *                                      its family's (kit/family.js), or null
+ *   first: string | null               the reference of the model the watch showing opens with (null with no options)
  *   setModel(ref: string): Promise<boolean>
  *                                      make the watch showing another of its models, as setStrap does for a strap. The
  *                                      last call wins, also when it asks for the model still worn: an earlier one
- *                                      resolves false and never shows. False too when the watch has no such model
+ *                                      resolves false and never shows. False too when the watch has no such model. A model
+ *                                      of another size of its family puts that watch in its place (about is then the
+ *                                      other's), with the camera, the night and the arm as they are; the loop is then left
+ *                                      stopped, as by show()
  *   show(id: string, { strap, model }?): Promise<void>
  *                                      stop the loop, free the watch showing (but not the kit's own materials, their
  *                                      textures and the studio), import and build watches/<id>/index.js, put it in the three-quarter
  *                                      view and draw one frame. Calls run in turn and the last one wins: one overtaken
  *                                      by a later call resolves without showing its watch. If the build throws,
  *                                      returns something that is not a group and a tick, or the first frame throws,
- *                                      the promise rejects and no watch is showing. The loop is left stopped.
+ *                                      the promise rejects and no watch is showing. The loop is left stopped. A model
+ *                                      of another size of the watch's family shows that size instead: ask about.id
  *   dispose(): void                    stop, free GL resources, remove the canvas and every listener
  *
  * A watch module (watches/<id>/index.js) exports
@@ -389,7 +421,8 @@ export function freeGroup(group, shared, own) {
  *   reference it wears now (a getter), and setModel(model): Promise<boolean>, given a model of the list as build is.
  *   setModel loads and builds only what the new model needs, puts it in place of the old parts, frees those (but not M),
  *   and resolves true once they are in place, or false when overtaken by a later call or by dispose(), having freed what
- *   it built. Asked for the model it wears, it drops a change still on its way and resolves true. The entries of report
+ *   it built. A watch that is a size of a family has options even with one version only, so that the sizes fit together
+ *   (its setModel is then only ever asked for the model it wears). Asked for the model it wears, it drops a change still on its way and resolves true. The entries of report
  *   that depend on the model, warnings included, must be the new model's by then, in the same report object.
  *   Both builds run while the watch is showing, its materials dressed for the display case or the night. m.clone() gives a
  *   copy of the material itself all the same; envMap, envMapIntensity, emissive or colour read off m directly are the dressing's.
@@ -846,6 +879,7 @@ export async function mount(container, options = {}) {
     let syncPrice = () => {};  // the price over that list follows the watch showing and what it wears
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
     let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
+    let closeWatches = () => {};   // put the open watch list away
     let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
     let syncOptions = () => {}; // (fit): the full-screen picker follows the watch showing and its model; fit: and finds its place
 
@@ -1106,7 +1140,10 @@ export async function mount(container, options = {}) {
         }, (err) => { broken(err); return false; }),
         worn: () => (current && current.model ? current.model() : null),
         onClose: () => choose(false),
-        priceOf: (ref) => (current && typeof options.priceOf === 'function' ? options.priceOf(current.about.id, { ref }) : ''),
+        priceOf: (ref) => {   // of the size the reference is one of
+          const m = current && current.options && current.options.model(ref);
+          return m && typeof options.priceOf === 'function' ? options.priceOf(m.watch || current.about.id, { ref }) : '';
+        },
       });
       const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Configure', title: 'Configure the watch', name: 'Configure the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
@@ -1159,8 +1196,8 @@ export async function mount(container, options = {}) {
           options.watchList.onPick(id);
         };
         stepWatch = (by) => {
-          const at = wl.findIndex(w => w.id === pick.value);
-          ask(wl[((at < 0 ? 0 : at) + by + wl.length) % wl.length].id);
+          const ids = [...pick.options].map(o => o.value);   // in the order the reader sees them
+          ask(ids[(Math.max(0, pick.selectedIndex) + by + ids.length) % ids.length]);
         };
         const prev = tile(row, { act: () => stepWatch(-1), hint: '←', icon: 'previous', label: 'Previous', title: 'Previous watch', name: 'Previous watch' });
         prev.setAttribute('aria-keyshortcuts', 'ArrowLeft');
@@ -1170,14 +1207,21 @@ export async function mount(container, options = {}) {
         next.setAttribute('aria-keyshortcuts', 'ArrowRight');
         listen(pick, 'change', () => ask(pick.value));
         ui.prepend(row);
-        syncWatch = (id) => { if (wl.some(w => w.id === id)) pick.value = id; };
+        // The page's own list in place of the menu (options.watchList.dress), once it is there; the menu works until then.
+        let face = null;
+        syncWatch = (id) => { const w = wl.find(x => x.id === id || (x.also && x.also.includes(id))); if (w) pick.value = w.id; if (face) face.sync(); };
+        if (typeof options.watchList.dress === 'function') options.watchList.dress(pick, { host: () => container, frame: () => row }).then((f) => {
+          if (disposed) { f.dispose(); return; }
+          face = f; undo.push(() => f.dispose());
+        }, () => {});
+        closeWatches = () => { if (face) face.close(); };
         // What the watch showing costs as it is worn, after the list's name; and the entries' own words.
         const { words, label } = options.watchList, said = (f, ...a) => (typeof f === 'function' && f(...a)) || '';
         syncPrice = () => {
           const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
           pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
         };
-        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); };
+        const rename = () => { for (const o of pick.options) o.textContent = said(words, o.value) || wl.find(w => w.id === o.value).name; syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); if (face) face.sync(); };
         rename();
         listen(document, 'wbm-prices', rename);
         watchRow = row;
@@ -1226,6 +1270,7 @@ export async function mount(container, options = {}) {
         ui.style.width = side ? `${side.panel}px` : '';
         more.hidden = !full.on;
         if (watchRow) watchRow.hidden = !full.on;
+        if (!full.on) closeWatches();
         syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
         leaveRoom();
@@ -1714,7 +1759,8 @@ export async function mount(container, options = {}) {
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
     // that finds a later one waiting resolves without showing anything.
     let latest = 0, queue = Promise.resolve();
-    async function load(id, ticket, strap, model) {
+    // keep: another size takes this one's place, and is seen from where this one was (see setSize).
+    async function load(id, ticket, strap, model, keep) {
       if (disposed) throw new Error('The 3D watch has been disposed');
       if (ticket !== latest) return;
       stop();
@@ -1730,18 +1776,26 @@ export async function mount(container, options = {}) {
         || (a.straps != null && !(Array.isArray(a.straps) && a.straps.length > 1
           && a.straps.every(t => t && typeof t.id === 'string' && typeof t.name === 'string')) ? 'about.straps must be a list of two or more { id, name }' : '');
       if (fault) throw new Error(`watches/${id}/index.js: ${fault}`);
-      let sold;
-      try { sold = optionsOf(a); } catch (err) { throw new Error(`watches/${id}/index.js: ${err.message}`); }
+      let table;   // its own options
+      try { table = optionsOf(a); } catch (err) { throw new Error(`watches/${id}/index.js: ${err.message}`); }
+      const all = soldAs(a, options.families);   // the other sizes of its family are fetched while it is built
+      if (model && table && !table.model(model)) {
+        // The reference of another size, in an address say: that size is the watch asked for.
+        const to = (await all).sold.model(model);
+        if (disposed || ticket !== latest) return;
+        if (to) return load(to.watch, ticket, strap, model, keep);
+      }
       const copies = materialsFor();
       let built;
       try {
         const offered = a.straps ? a.straps.map(t => t.id) : [];
         built = await mod.build({ M: copies.mine, renderer, frozen, ...(offered.length ? { strap: offered.includes(strap) ? strap : offered[0] } : {}),
-          ...(sold ? { model: sold.model(model) || sold.first } : {}) });
+          ...(table ? { model: table.model(model) || table.first } : {}) });
       } catch (err) {
         dropCopies(copies.made); restoreSettings();
         throw err;
       }
+      const { sold, fault: apart } = await all;
       const group = built && built.group && built.group.isObject3D ? built.group : null;
       const own = built && typeof built.dispose === 'function' ? () => built.dispose() : null;
       // Frees what the build made when it is not to be shown: its group, its own dispose(), the material copies.
@@ -1767,7 +1821,7 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: a watch with about.straps must return strap (one of them) and setStrap`);
       }
-      if (!badPress && sold && (typeof built.setModel !== 'function' || !sold.model(built.model))) {
+      if (!badPress && table && (typeof built.setModel !== 'function' || !table.model(built.model))) {
         discard();
         throw new Error(`watches/${id}/index.js: a watch with about.options must return model (the reference of one of its models) and setModel`);
       }
@@ -1796,12 +1850,13 @@ export async function mount(container, options = {}) {
       syncPrice();
       syncOptions(true);
       if (full.on) reframe();   // the picker, if open, has closed for a watch with no options
-      if (full.on) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
+      if (full.on && !keep) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
-        place(worn ? wrist.stop : 'hero', true);
+        if (!keep) place(worn ? wrist.stop : 'hero', true);
+        else if (worn) { wrist.pose(home.name, 1); reframe(); relit(); }   // the lens and the lamps, which unload() put back
         // Shown in full screen: leaving full screen puts back this watch's own three-quarter view, not the camera
-        // the watch before it had on entering.
-        if (full.on && full.saved) {
+        // the watch before it had on entering; another size of the same one keeps it.
+        if (keep) { if (full.saved && full.saved.watch) full.saved.watch = current; } else if (full.on && full.saved) {
           full.saved = { pos: camera.position.clone(), target: controls.target.clone(),
             home: { name: home.name, target: home.target.clone(), dist: home.dist }, fit, watch: current };
         }
@@ -1810,7 +1865,8 @@ export async function mount(container, options = {}) {
         unload();
         throw err;
       }
-      current.report = account(built.report, id);
+      if (apart) { console.warn(`${id}: ${apart}`); current.given = { ...(built.report || {}), warnings: [...((built.report && built.report.warnings) || []), apart] }; }
+      current.report = account(current.given, id);
       const gl = renderer.getContext();
       if (gl.isContextLost()) {
         unload();
@@ -1827,10 +1883,10 @@ export async function mount(container, options = {}) {
       if (!quality.keep && !current.setModel) forgetPictures(renderer, built.group, shared, texturesOf, current.setStrap ? BAND : null);
       stoppedAt = performance.now();
     }
-    function show(id, { strap, model } = {}) {
+    function show(id, { strap, model, keep } = {}) {
       if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) return Promise.reject(new Error(`Not a watch id: ${id}`));
       const ticket = ++latest;
-      const job = queue.then(() => load(id, ticket, strap, model)).catch((err) => { throw gone(err, 'W2'); });
+      const job = queue.then(() => load(id, ticket, strap, model, keep)).catch((err) => { throw gone(err, 'W2'); });
       queue = job.catch(() => {});
       return job;
     }
@@ -1873,9 +1929,11 @@ export async function mount(container, options = {}) {
     // Another model of the watch showing (about.options), as setStrap for a strap. The last one asked for wins, also when it
     // is the one still worn: the watch is then told so, and drops the change on its way.
     let modelTicket = 0;
+    let sizing = null;   // while another size is on its way: the options it is one of
     async function setModel(ref) {
-      const was = current, to = was && was.options ? was.options.model(ref) : null;
+      const was = current, sold = was ? was.options : sizing, to = sold ? sold.model(ref) : null;
       if (!to) return false;
+      if (!was || (to.watch && to.watch !== was.about.id)) return setSize(to, sold);
       const ticket = ++modelTicket;
       if (!was.changing && was.model() === to.ref) { syncOptions(); return true; }
       const late = () => ticket !== modelTicket || was !== current || disposed;
@@ -1889,6 +1947,17 @@ export async function mount(container, options = {}) {
       if (!done || late()) return false;
       refit(was);
       return true;
+    }
+
+    // Another size of the family: another watch in this one's place, at its true size, with the camera, the night and the arm
+    // as they are. As with show(), the one before is freed first, and the loop stops: the caller starts it again.
+    async function setSize(to, sold) {
+      modelTicket++;   // a change of the watch that goes is dropped with it
+      const tell = (on) => { if (typeof options.onSizing === 'function') options.onSizing(on); };
+      const mine = sizing = { ...sold };
+      tell(true);
+      try { await show(to.watch, { model: to.ref, keep: true }); } finally { if (sizing === mine) { sizing = null; tell(false); } }
+      return !sizing && !!current && current.about.id === to.watch && current.model() === to.ref;
     }
 
     /** A watch's six views: the kit's, or its own in their place. */
@@ -1973,6 +2042,7 @@ export async function mount(container, options = {}) {
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
       get model() { return current && current.model ? current.model() : null; },
       get options() { return current ? current.options : null; },
+      get first() { return current && current.options ? current.options.firstOf(current.about.id).ref : null; },
       setModel: (ref) => setModel(ref).catch((err) => { broken(err); throw err; }),
       show,
       dispose,

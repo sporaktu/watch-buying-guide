@@ -36,7 +36,7 @@ html.comparing{overflow:hidden!important}
 .cmp-words{flex:1;min-width:0;display:grid;gap:2px}
 .cmp-words b{font-weight:500;font-size:17px;line-height:1.2}
 .cmp-what,.cmp-size,.cmp-price{color:var(--soft);font-size:14px;line-height:1.3;font-variant-numeric:lining-nums tabular-nums}
-.cmp-what:empty,.cmp-size:empty,.cmp-price:empty,.cmp-cost:empty{display:none}
+.cmp-what:empty,.cmp-size:empty,.cmp-price:empty{display:none}
 .cmp-size,.cmp-price{color:inherit}
 .cmp-tile button,.cmp-tile select{background:transparent;color:inherit;border-color:var(--line)}
 .cmp-tile select option{background:var(--paper);color:var(--ink)}
@@ -72,16 +72,8 @@ html.comparing{overflow:hidden!important}
 .cmp-range input{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--ink)}
 .cmp-range output{width:3.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
 
-.cmp-list,.cmp>.watch-opts{position:absolute;z-index:4;top:69px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 146px);box-shadow:5px 5px 0 rgba(0,0,0,.35)}
+.cmp>.watch-opts{position:absolute;z-index:4;top:69px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 146px);box-shadow:5px 5px 0 rgba(0,0,0,.35)}
 .cmp>.watch-opts{right:12px}
-.cmp-list{left:12px;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--ink)}
-.cmp-list-h{display:flex;align-items:center;justify-content:space-between;padding-left:14px;font-weight:500}
-.cmp .cmp-list-h button{border:0}
-.cmp-list input{font:400 16px var(--font);min-height:44px;margin:0 14px 10px;padding:8px 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink)}
-.cmp-found{overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--rule)}
-.cmp .cmp-found button{display:grid;gap:2px;width:100%;min-height:52px;padding:8px 14px;border:0;border-bottom:1px solid var(--rule);text-align:left;align-content:center}
-.cmp .cmp-found .cmp-cost{color:var(--ink)}
-.cmp-found small{font-size:13.5px;font-weight:400;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
 
 /* An upright screen: the panel goes under the picture, and the views in a line that scrolls. */
 @media (max-width:900px){
@@ -113,14 +105,14 @@ html.comparing{overflow:hidden!important}
   .cmp-words b{font-size:15px}
   .cmp-what,.cmp-size,.cmp-price{font-size:12.5px}
   .cmp-what{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden}
-  .cmp-list,.cmp>.watch-opts{top:112px;max-height:calc(100% - 124px)}
+  .cmp>.watch-opts{top:112px;max-height:calc(100% - 124px)}
   .cmp>.watch-opts{left:12px}
 }
 @media (max-height:500px){
   .cmp-bar,.cmp-foot{padding:4px 8px}
   :where(.cmp) button,:where(.cmp) select{min-height:38px}
   .cmp-side{width:290px}
-  .cmp-list,.cmp>.watch-opts{top:4px;max-height:calc(100% - 8px)}
+  .cmp>.watch-opts{top:4px;max-height:calc(100% - 8px)}
 }
 /* Fingers: 44 px, and 16 px in what is typed or chosen, or Safari zooms the page. */
 @media (pointer:coarse){
