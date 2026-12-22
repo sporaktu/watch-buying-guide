@@ -20,6 +20,18 @@ closed steel back, on the brown 19 mm Horween Shell Cordovan strap. The options 
 - The maker's own pictures of the watch disagree about the seconds dial by 0.57 mm. The model follows the pictures that agree with a worn watch
   and with the movement's fourth wheel, not the straight front picture (the research file has the figures).
 
+## What is modelled
+
+- **Case**: a bowl-shaped mid-case, four slab lugs curving down with their spring-bar holes bored through, a round boss under the crown, the
+  spring bars. **Crown** with 22 teeth and NOMOS across its domed face. **Bezel**: one smooth polished shoulder, the lip that mirrors the minute
+  track, the speckled seat and the sapphire standing a little proud.
+- **Back**: closed and slightly domed with its engravings (236), or a ring round a sapphire (237).
+- **Movement** (237): the DUW 4001 from separate parts, laid out from the maker's straight-on picture of it: ribbed bridge and balance cock with
+  polished bevels, ratchet and crown wheel with the click, blue screws, set jewels, gold lettering, and a beating balance with its blue hairspring.
+- **Dial**: flat gloss white with a sunk seconds dial over a soft step, black print standing a hair above it. **Hands**: thin blue bars with a
+  ridge along the middle, stepped hubs and a steel pin.
+- **Strap and buckle**: see below.
+
 ## Wording on the watch
 
 | Where | Text |
@@ -46,6 +58,12 @@ The folds at the lugs come from the side-on picture, and the hole in use, the fi
 sits 2.5 mm from the front bar; in the model it is 3.6. The leather's crackle, scales about 0.15 mm across, is in the maker's close-up and shows
 only from near by.
 
+## Behaviour
+
+The hands follow the reader's clock. The small seconds hand makes six steps a second, the beat press articles give for the DUW 4001 (21,600 an
+hour; the maker states none). On ref. 237 the balance swings at that rate. There is no date and nothing on the watch can be pressed. The options panel swaps the backs; what the
+old back used is freed.
+
 ## Lume
 
 None. Nothing on the watch glows, so the night view shows only its outline.
@@ -60,6 +78,10 @@ None. Nothing on the watch glows, so the night view shows only its outline.
 - **The bezel's inner wall** mirrors the minute track. The strokes in the narrow lip above it are painted, so they do not move with the view.
 - **The engraved letters** are thin floors with a tone of their own, not cut into the steel.
 
+## Light
+
+Unchanged: no `about.light`. The dial stays white in the studio light and in the display case.
+
 ## Estimates
 
 Read off pictures of the watch: 22 crown teeth, the bezel's rings from 16.92 to 17.46 mm, the back's seam at 15.62 and 15.48 mm, the crown boss,
@@ -72,3 +94,8 @@ from the maker's side-on picture of refs 234 and 235, which have the same case.
 - The stitches on the strap's lining have no holes, and a few stitch holes on the outside have a small pale glint beside them.
 - The plain drawn dial, which shows only where neither the 3D model nor its still picture can, says IV at 4 where the watch has IIII, and has a
   line at 6 where the watch has none. Both come from drawing code all the site's dials share, which a watch's pull request may not change.
+
+## Not done
+
+- The maker's steel bracelet (see "What differs from the task") and the other straps it sells.
+- The stamp on the strap's lining.
