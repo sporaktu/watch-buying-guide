@@ -144,16 +144,20 @@ pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
 - **Every part's geometry, in node:** no broken or zero-area triangle in the head; rays from the front meet no face
   from behind but 11 on the two-sided bezel joints. The same check failed first, on a bezel top that was inside out.
 - **Dimension checks** (`checkDims`): none fails as shipped; spoiling a figure by 3 mm is caught for 18 of the 34.
-- **Bracelet loop** (`tools/watch3d-loopcheck.mjs`): passes, 32 pins, 30 links, 135.2 mm, largest joint turn 16.3
-  degrees.
+- **Bracelet loop** (`tools/watch3d-loopcheck.mjs`): passes, 30 pins, 28 links, 129.5 mm, largest joint turn 17.8
+  degrees; with three links a half it fails, as it should. The kit's `checkBand` finds no fault in the links as placed:
+  ripple 0.041 (limit 0.10), step 0.019 (0.05), mismatch 0.036 (0.04). It is not part of the build.
+- **Polished faces in the display case,** measured in boxes on the six views (0 to 255; the page behind is 11). The clasp
+  view's lower polished rows read 67 at their darkest tenth, where they read 18 to 25 before `finish.js`; the clasp's
+  plate 135, the crown's cap 77, the pushers' ends 123.
 - **Flat still:** baked by the site's tool in the software renderer, for this watch only; every other
   entry is as it was.
 - **On the real page, with the site's own tools:** `tools/watch3d-shots.sh` exits 0 with no warning in any view, in
   the display case (`--query light=case`) and in the original light; `tools/watch3d-console.mjs` passes with the clock
   running.
-- **On the wrist** (`?wrist=1`, 193 mm): the bracelet closes round it at all three camera stops, with the links under the
-  wrist drawn out to 1.88 times their length, because the loop is built 29.6 mm short of that wrist. Leaving the view
-  brings back the same front picture, pixel for pixel.
+- **On the wrist** (`?wrist=1`, 193 mm): the bracelet closes round it at all three camera stops, and the view
+  counts it link by link: five links added, each drawn out by 2.4 per cent, because the loop is built 35.8 mm short of
+  that wrist. The clasp keeps its size.
 - **The flat dial** with and without WebGL (`&gl=0`), in the software renderer: nothing in the console. Run on
   the final still.
 
@@ -161,7 +165,7 @@ pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
 
 - **Other machines.** Phones, touch, slow graphics cards, and browsers other than Chromium.
 - **The heights against a real watch.** Everything under Estimates was judged from pictures.
-- **The left flank of the bracelet and the inside of the clasp** against a photograph: none shows them clearly.
+- **The left flank of the bracelet and the clasp's folded blades** against a photograph: none shows them shut.
 
 # The movement behind the back (2026-12-10)
 
