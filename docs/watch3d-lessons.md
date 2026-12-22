@@ -392,6 +392,22 @@ The kit design allows a watch to change the lamps' strength and direction, the e
 - **Leave alone:** the steel materials, the tone mapping and the studio's panels. If steel looks wrong, check the renderer first (section 2), then the geometry (a flat face reflecting one thing). The light is rarely the cause.
 - **New materials.** The kit design expects gloss ceramic to be added to the kit, not kept in the watch, so write it to take its colour as an argument. Tune any new material on a bench of primitives first.
 
+### The display case: making facets flash
+
+`site/watch3d/kit/display.js`, added on 21 December 2026. The studio's broad panels are why facets look calm in the ordinary light: a facet reflects some panel at nearly every angle. The case reverses that. The findings, each seen in pictures one to three degrees apart:
+
+- **Dark room, few small lamps.** 46 spots 1.8 to 3.8 degrees across and 30 upright bars 1.2 degrees wide, 46 to 72 times white. 118 spots lit so many facets at once that the gold bezel looked evenly bright again.
+- **Bars do most of the flashing.** The watch turns about an upright, so an upright bar catches every facet that passes at its height; a spot is missed by most.
+- **Never in rows.** Spots on a regular grid drew a visible grid of dots on curved polished links. They sit on a golden spiral, each pushed off its place.
+- **Brushed steel gets its own room.** The same lamps blurred by 0.16, at 0.56 strength. Given the sharp room, brushed faces crawled with streaks and clipped.
+- **The crystal reflects almost none of it** (0.04). At more, one lamp's reflection hid part of the dial.
+- **Drawn light hides lamps.** Some watches add light of their own in a shader, scaled by `envMapIntensity`. The rooms are baked 8 times too bright and the intensity divided by 8, so that drawn light shrinks and the lamps do not.
+- **Glare comes from the finished picture,** from pixels above 0.984, as a small star and a soft blur. That keeps the ordinary light's drawing path untouched and needs no floating-point canvas.
+- **Diamonds** get glints from two refractions at slightly different indices for red, green and blue. At a pixel or two a facet, a lamp must be blurred a little or it is gone before it is seen.
+- **Drift:** the lamps swing 5 degrees and back in 14 seconds, so a watch held still sparkles too. A frozen clock stops it, so shots repeat.
+
+Frame time on an RTX 5090, median, ordinary light then case: Yacht-Master (the heaviest, 1.04 million triangles) 0.7 then 0.8 ms at 800 by 800, 0.9 then 1.1 ms at 3200 by 2000. The first switch takes about 0.1 s. It has not been timed on a phone. When three quarters of the frames in 60 frames or 2 seconds take longer than 28 ms, the glare is switched off for good on that page; the lamps stay, because they cost the same as the studio.
+
 ## 5. The kit: what to use, what to write
 
 ### Use these
