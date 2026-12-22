@@ -61,7 +61,8 @@ from the watch:
 5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
    apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
    shares what is left, less than one link, over the links underneath. The clasp
-   moves as one, with the links whose middle lies under its lid, and keeps its length to within a tenth: it bends to the wrist.
+   moves as one, with the links whose middle lies under its lid (a hidden clasp has none: there it is the group
+   named `clasp`), and keeps its length to within a tenth: it bends to the wrist.
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
    drawn out.
 7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
