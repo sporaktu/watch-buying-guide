@@ -15,6 +15,24 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 - Nothing in the watch: 36 mm, cushion, steel bracelet, VK68, $475 and a closed back were all right.
 - The dial carries no maker's name. The bean pressed into it at 3 is the only mark, as on the real one.
 
+## How it was built
+
+- One lead (Opus 5.6) wrote the dimensions, band, finishes, stopwatch, bean, assembly, the case back and the second version. Three
+  Opus 5.6 builders wrote two parts each: bracelet and clasp, case and bezel, dial and hands. Two Haiku runs did all the searching.
+- The maker's front and three-quarter pictures are renders of one model. Their cameras were solved (0.13 and 0.19 pixels off), so
+  points seen in both could be placed in space. Colours and finishes are from photographs, not from the renders.
+
+## What is modelled
+
+- `case.js`: head, lugs, slots, quick-release spring bars, crown with 15 cut slots and a sunk bean, two pushers in their wells.
+- `bezel.js`: the brushed cushion bezel, the dark mirror frame round the dial, the flat crystal and its gasket.
+- `dial.js`: plate, sloping seconds ring with its 300 marks, markers, dots, both counters with cut grooves, bean, date disc.
+- `hands.js`: hour, minute, running seconds; the stopwatch's centre seconds and minute counter. `chrono.js` is what drives them.
+- `back.js`: plate, rim, lettering, drip tray, bean and four slotted screws, all with real depth.
+- `bracelet.js`: 22 full-width links (11 a half), each hung on a 6 mm tongue under the plate before it, as on the real one; arrows on
+  the links that come out. `clasp.js`: cover, side walls and folding blades.
+- `looks.js`: the two versions. `emblem.js`: the bean's outline, traced from the case back.
+
 ## Wording on the watch
 
 - **Dial:** 60, 15, 30, 45 in the counter; the date; the coffee bean at 3.
@@ -35,3 +53,22 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 |---|---|---|---|
 | dots, marker strips, hour and minute hand strips | cream green | green, `#5fe08a`, 0.7 | Super-LumiNova (The Lost Spring Bar); its colour at night is an estimate |
 | everything else | | does not glow | |
+
+## Versions
+
+- **Retro Dial, METRIC-BLK** (the default) and **Steel Dial, METRIC-SS**, both US$475, through the Options panel. The maker's two front
+  pictures lie on each other mark for mark, so the second one is the same dial in other colours: brushed dial, white ring with blue
+  marks, black counter segments, blue stopwatch hands, black outer halves on the hour and minute hands, black dots that do not glow.
+- **Teal & Yellow, METRIC-TEAL-SS, is not here.** Its ring has numerals, there is no date and no dots, and both counters are dark: it
+  needs a dial of its own.
+
+## Tricks, stated
+
+- The links' joints have a dark bar inside, so no daylight shows between plates.
+- The dark frame round the dial is a mirror kept at just over half strength; photographs show it nearly black, the shop's render white.
+- Polished steel mirrors a small painted room of this watch's own in the studio light, so that no face goes black.
+
+## Estimates
+
+- The lume's colour at night. The heights inside the crystal and between the hands. The depth of the wells, slots and engraving.
+- The back's depth: its picture could only be solved to one or two pixels. It closes with the published 10.75 mm.

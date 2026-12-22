@@ -4,11 +4,13 @@
 import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, TAU } from '../../kit/geo.js';
-import { D, cushion, grow } from './dims.js';
+import { D, cushion, grow, deck } from './dims.js';
 import { lifted } from './finish.js';
 
 const EDGE = 0.07;                  // [E] the crisp polished line on every edge of the brushed steel
 const SEAT = [-0.62, 8.2];          // NOT IN DIMS: a bright line 0.2 wide just inside the crystal's bevel, retro-01 at 1:30 and retro-02; its height [E]
+// NOT IN DIMS: the wall's foot follows the deck down at 12 and 6 (retro-04, site-05), a black seam a tenth above it (site-19).
+const foot = (y) => deck(y) + 0.11;
 const GLASS = { top: 0.13, inner: 0.07 };                   // [E] reflection of the two faces; the photographs show the dial clear
 const STEPS = [36, 30], up = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 
@@ -32,10 +34,10 @@ function build(cols, rows, at, normal, uv, shade) {
   for (let i = 0; i < cols - 1; i++) for (let j = 0; j < rows - 1; j++) { const k = i * rows + j; tri(k, k + rows, k + 1); tri(k + rows, k + rows + 1, k + 1); }
   return g.setIndex(idx);
 }
-/** A band round the opening. rows: [out from the opening, z, normal outwards, normal upwards]. */
+/** A band round the opening. rows: [out from the opening, z or z at y, normal outwards, normal upwards]. */
 function band(rows, uv, shade) {
   const l = rows.map(r => line(r[0]));
-  return build(l[0].length, rows.length, (i, j) => [l[j][i].x, l[j][i].y, rows[j][1]], (i, j) => [l[j][i].nx * rows[j][2], l[j][i].ny * rows[j][2], rows[j][3]], uv, shade);
+  return build(l[0].length, rows.length, (i, j) => { const p = l[j][i], z = rows[j][1]; return [p.x, p.y, typeof z === 'function' ? z(p.y) : z]; }, (i, j) => [l[j][i].nx * rows[j][2], l[j][i].ny * rows[j][2], rows[j][3]], uv, shade);
 }
 /** A flat face across the whole opening, for the crystal. */
 const pane = (d, z, s) => { const p = line(d); return build(p.length, 2, (i, j) => (j ? [0, 0, z] : [p[i].x, p[i].y, z]), () => [0, 0, s]); };
@@ -50,13 +52,12 @@ export async function buildBezel({ M, F }) {
     const m = new THREE.Mesh(list.length > 1 ? mergeGeometries(list, false) : list[0], material); m.name = name; m.castShadow = m.receiveShadow = shadow; group.add(m); return m;
   };
   const top = D.bezelTop, dx = D.bezelBevelOut - D.bezelFlat, dz = top - D.bezelBevelZ, l = Math.hypot(dx, dz), slope = [dz / l, dx / l], e = EDGE / 2;
-  const wall = [1, 0], b0 = [D.bezelFlat + dx * e / l, top - dz * e / l], b1 = [D.bezelBevelOut - dx * e / l, D.bezelBevelZ + dz * e / l], w0 = [D.bezelBevelOut + 0.002, D.bezelBevelZ - e], w1 = [D.bezelWall, D.bezelFoot + 0.05];   // the wall stops short, over a black seam a tenth wide: site-19
+  const wall = [1, 0], b0 = [D.bezelFlat + dx * e / l, top - dz * e / l], b1 = [D.bezelBevelOut - dx * e / l, D.bezelBevelZ + dz * e / l], w0 = [D.bezelBevelOut + 0.002, D.bezelBevelZ - e];
   // The top's grain runs straight from 12 to 6. On the bevel and the wall it runs over the edge, square to the outline all round.
-  const over = (from) => (p, i, j) => [from + (j ? 1 : 0) * (from ? w0[1] - w1[1] : l - EDGE), ROUND[i]];
   add([
     band([[EDGE, top, 0, 1], [D.bezelFlat - e, top, 0, 1]], ([x, y]) => [y, x]),
-    band([[...b0, ...slope], [...b1, ...slope]], over(0)),
-    band([[...w0, ...wall], [D.bezelBevelOut + 0.02, 7.0, ...wall], [...w1, ...wall]], (p, i) => [l + w0[1] - p[2], ROUND[i]], ([, , z]) => (z < 6.9 ? 0.62 : 1)),   // darker at its foot, by the seam
+    band([[...b0, ...slope], [...b1, ...slope]], (p, i, j) => [j * (l - EDGE), ROUND[i]]),
+    band([[...w0, ...wall], [D.bezelBevelOut + 0.04, (y) => foot(y) + 0.45, ...wall], [D.bezelWall, foot, ...wall]], (p, i) => [l + w0[1] - p[2], ROUND[i]], (p, i, j) => (j === 2 ? 0.65 : 1)),   // darker by the seam
   ], F.brushedAO, 'bezel brushed');
   add([
     band(turn([D.bezelFlat - e, top], b0, [0, 1], slope)),
@@ -82,7 +83,7 @@ export async function buildBezel({ M, F }) {
   const g = -D.crystalGap, zb = D.crystalTop - D.crystalBevel * 0.8, dark = (r) => band(r);
   add([
     dark([[g - 0.1, zb - 0.08, 0, 1], [0.03, zb - 0.08, 0, 1]]),
-    dark([[D.bezelWall, w1[1], 0, -1], [D.bezelWall - 0.05, w1[1], 0, -1]]), dark([[D.bezelWall - 0.05, w1[1], 1, 0], [D.bezelWall - 0.05, D.deckZ - 0.03, 1, 0]]),
+    dark([[D.bezelWall, foot, 0, -1], [D.bezelWall - 0.05, foot, 0, -1]]), dark([[D.bezelWall - 0.05, foot, 1, 0], [D.bezelWall - 0.05, (y) => deck(y) - 0.05, 1, 0]]),
     dark([[D.bezelWall - 0.05, D.bezelFoot + 0.01, 0, -1], [0.05, D.bezelFoot + 0.01, 0, -1]]),
     dark([[0.05, D.bezelFoot, -1, 0], [0.05, 8.05, -1, 0]]),
     build(97, 2, (i, j) => { const a = TAU * (i % 96) / 96, r = j ? D.flangeInR + 0.3 : D.ringOut - 0.05; return [r * Math.cos(a), r * Math.sin(a), 7.68]; }, () => [0, 0, 1]),

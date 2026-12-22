@@ -18,6 +18,8 @@ const PLAIN = [1, 2, 3, 4];                    // [R] links 2 to 5 show no pin o
 const LOOSE = 5;                               // [R] links 6 to 11 come out: each has an arrow on its wrist side
 const ARROW = { long: 2.4, head: 0.95, wide: 0.8, shaft: 0.26 };             // [R] on site-03
 const BAR = { heading: -20 * DEG, back: 0.2, side: 0.2, block: 4.3, lip: 0.55, end: 20.5 };   // [E] the T bar: its tilt, its play in the slot, where the spring bars show
+const REACH = 0.3;                             // [R] the first plate's upper end comes this much nearer the case: the gap there is 0.89 on retro-01, 1.26 without
+const NIGH = [0.35, 0.03, 0.06];               // [R] how light the metal is down that gap: the plate's end at its top and at the pin's height, the tongue
 
 // ---- small surfaces, each turned to face the way its normals say
 /** A strip between two rows of points. */
@@ -43,6 +45,12 @@ function facing(pos, nor, uv, ix) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(ix);
   return g;
+}
+/** Vertex colours: how much of its light a corner keeps. */
+function shade(g, light) {
+  const p = g.attributes.position, c = [];
+  for (let i = 0; i < p.count; i++) { const v = light(p.getX(i), p.getY(i), p.getZ(i)); c.push(v, v, v); }
+  return g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
 }
 /** A closed profile's points, normals and lengths along it, counted from its point `zero`. */
 function outline(P, zero = 0) {
@@ -72,14 +80,16 @@ function edge(O, list, xs, xf, e, side, s) {
 
 /** One link in its own frame (x across, y along from its pin, z out), added to the lists of `out` by finish. s: how far along the band its pin is. */
 function link(out, k, o) {
-  const s = k * o.pitch, a = -o.near, b = o.far, w0 = widthAt(s + a, o) / 2, w1 = widthAt(s + b, o) / 2, lean = (w1 - w0) / (b - a);
+  const s = k * o.pitch, first = k === 0, a = -o.near - (first ? REACH : 0), b = o.far, w0 = widthAt(s + a, o) / 2, w1 = widthAt(s + b, o) / 2, lean = (w1 - w0) / (b - a);
+  if (first) o = { ...o, near: -a };
   const half = (y) => w0 + lean * (y - a), C = o.tongue / 2 + o.tongueGap, roof = o.tongueTop + 0.06, n = 8, nTop = 24;
   // The facet's plane: level where it meets the side, `in` for `down` above that. The crown is the arch's highest point.
   let crown = 0; for (let i = 0; i <= 60; i++) crown = Math.max(crown, archAt(a + (b - a) * i / 60, o));
   const [fin, down] = o.facet, foot = crown - down, meet = foot + 0.05;   // meet: where the end's upright edge turns into the facet
-  const raw = plateProfile(o, { n, nTop }), low = 2 * n + 2;                      // its first `low` points are the wrist side with its two rounds
+  // only the first plate's upper end reaches out: below, it must clear the lug's round foot
+  const raw = plateProfile(o, { n, nTop }).map(([y, z]) => (first && y < 0 ? [y + REACH * Math.max(0, Math.min(1, (0.7 - z) / 1.3)), z] : [y, z])), low = 2 * n + 2;                      // its first `low` points are the wrist side with its two rounds
   const O = outline([...raw.slice(0, low), [b, foot], [b, meet], ...raw.slice(low), [a, meet], [a, foot]], low + 2), last = O.n - 1;
-  const mid = outline(plateProfile(o, { low: roof, rNear: 0.1, rFar: 0.1, n, nTop }), low), under = run(0, low - 1), over = [...run(low - 1, last), O.n];
+  const mid = outline(plateProfile(o, { low: roof, rNear: 0.1, rFar: 0.1, n, nTop }), low), under = run(0, low - 1), over = first ? run(low - 1, last) : [...run(low - 1, last), O.n];
   const inset = (p) => Math.max(EDGE, fin * (p[1] - foot) / down);
   for (const side of [-1, 1]) {
     const xo = (p) => side * (half(p[0]) - inset(p)), xi = (p) => side * (p[1] < roof ? C + LINE : C), flank = (y) => side * half(y);
@@ -99,7 +109,15 @@ function link(out, k, o) {
     out.dark.push(face([...I.flat, [b - LINE, roof], [a + LINE, roof]].map(q => [side * C, ...q]), [-side, 0, 0], [...I.flat, [b - LINE, roof], [a + LINE, roof]]));
     if (!PLAIN.includes(k)) pin(out, side, half(0), lean, k >= LOOSE && side < 0);
   }
-  out.brushed.push(skin(mid, [...run(low - 1, mid.n - 1), mid.n], () => -C, () => C, s));
+  out.brushed.push(skin(mid, first ? run(low - 1, mid.n - 1) : [...run(low - 1, mid.n - 1), mid.n], () => -C, () => C, s));
+  if (first) {
+    // its end towards the case, darker the deeper it lies in the gap
+    const [p, q] = [O.P[last], O.P[0]], down = (z0, z1) => Array.from({ length: 7 }, (_, i) => { const z = z0 + (z1 - z0) * i / 6; return [p[0] + (q[0] - p[0]) * (p[1] - z) / (p[1] - q[1]), z]; });
+    for (const [x0, x1, z0, z1] of [[-half(a) + EDGE, -C, foot, q[1]], [C, half(a) - EDGE, foot, q[1]], [-C, C, mid.P[mid.n - 1][1], roof]]) {
+      const L = down(z0, z1), N = L.map(() => [0, -1, 0.2]), U = (x) => L.map(([, z]) => [z / BRUSH_TILE, x / BRUSH_TILE]);
+      out.shaded.push(shade(strip(L.map(v => [x0, ...v]), L.map(v => [x1, ...v]), N, N, U(x0), U(x1)), (x, y, z) => NIGH[1] + (NIGH[0] - NIGH[1]) * Math.max(0, Math.min(1, z / 0.7))));
+    }
+  }
   out.dark.push(skin(mid, under, () => -C, () => C, s));
   tongue(out, outline(tongueProfile(o, n)), o.tongue / 2, s);
   if (k >= LOOSE) arrow(out, (C + half(1.8)) / 2, 1.8, -o.thicknessDown);
@@ -142,6 +160,7 @@ function lugBar(out, o) {
   const box = (y0, y1) => outline([...round(y0 + q, low + q, q, 2 * H), ...round(y1 - q, low + q, q, 3 * H), ...round(y1 - q, top - q, q, 0), ...round(y0 + q, top - q, q, H)]);
   tongue(out, outline([...round(back + q, low + q, q, 2 * H), [root - 0.004, low], [root, low], ...round(far - r, low + r, r, 3 * H), ...round(far - 0.3, top - 0.3, 0.3, 0), [root, top], [root - 0.004, top], ...round(back + q, top - q, q, H)]), o.tongue / 2, 0, undefined, (y) => y < end - q);
   for (const side of [-1, 1]) for (const [x0, x1, y0] of [[o.tongue / 2 + 0.004, BAR.block, back], [BAR.block + 0.004, D.slotX - BAR.side, end - BAR.lip]]) tongue(out, box(y0, end), side > 0 ? x1 : -x0, 0, side > 0 ? x0 : -x1, (y, x) => Math.abs(x) < BAR.block - 0.1 || (Math.abs(Math.abs(x) - BAR.block) < 0.01 && y > end - BAR.lip));
+  out.shaded.push(...out.satin.splice(0).map(g => shade(g, (x, y, z) => (z > 0 ? NIGH[2] : 1))));   // its upper side is seen only down the gap
   return new THREE.Matrix4().makeTranslation(0, o.pin0[0], o.pin0[1]).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(sn, c)));
 }
 
@@ -151,10 +170,10 @@ export function buildBracelet({ F, report }) {
   try { B = solveBand(o); } catch (err) { B = { failures: [err.message], summary: { failures: [err.message], pin0: [...o.pin0] } }; }
   if (report) { report.bracelet = B.summary; (report.warnings || (report.warnings = [])).push(...B.failures.map(t => `bracelet: ${t}`)); }
   if (!B.up) return { group };
-  const all = { brushed: [], satin: [], polished: [], dark: [], blasted: [] }, turn = new THREE.Matrix4().makeRotationZ(Math.PI);
+  const empty = () => ({ brushed: [], satin: [], shaded: [], polished: [], dark: [], blasted: [] }), all = empty(), turn = new THREE.Matrix4().makeRotationZ(Math.PI);
   for (const [H, down] of [[B.up, false], [B.down, true]]) {
     // `put` adds what a piece made to the lot, moved to its place; the 6 o'clock half is the same half turned about z
-    const put = (make, m) => { const out = { brushed: [], satin: [], polished: [], dark: [], blasted: [] }, at = make(out) || m; for (const k in out) for (const g of out[k]) { g.applyMatrix4(at); if (down) g.applyMatrix4(turn); all[k].push(g); } };
+    const put = (make, m) => { const out = empty(), at = make(out) || m; for (const k in out) for (const g of out[k]) { g.applyMatrix4(at); if (down) g.applyMatrix4(turn); all[k].push(g); } };
     put((out) => lugBar(out, o));
     for (let k = 0; k < H.n; k++) put((out) => { link(out, k, o); }, new THREE.Matrix4().makeTranslation(0, ...H.pins[k]).multiply(new THREE.Matrix4().makeRotationX(H.heading[k])));
     // in every joint a dark bar from inside the one plate to inside the next, at the angle this joint stands at
@@ -165,14 +184,14 @@ export function buildBracelet({ F, report }) {
     }
     // and one between the lug tips and the first link
     const [p, q] = place([[-0.75, -0.6], [-0.75, 0]], H.pins[0], H.heading[0]);
-    put((out) => { out.dark.push(filler([[D.tipY - 0.25, 1.6], [D.tipY - 0.25, 1.05], p, q], D.tipX - 0.5)); }, still);
+    put((out) => { out.shaded.push(shade(filler([[D.tipY - 0.25, 1.3], [D.tipY - 0.25, 1], p, q], D.tipX - 0.5), () => NIGH[1])); }, still);
   }
   let tris = 0;
   for (const k in all) {
     const g = merge(all[k]);
     if (!g) { if (report) report.warnings.push(`bracelet: the ${k} surfaces could not be joined`); continue; }
-    const mesh = new THREE.Mesh(g, f[k]);
-    mesh.name = `bracelet ${k}`; mesh.castShadow = mesh.receiveShadow = k !== 'dark';   // down a seam no light falls that a shadow could show in
+    const mesh = new THREE.Mesh(g, k === 'shaded' ? f.brushedAO : f[k]);
+    mesh.name = `bracelet ${k}`; mesh.castShadow = mesh.receiveShadow = k !== 'dark' && k !== 'shaded';   // down a seam no light falls that a shadow could show in
     tris += g.index.count / 3;
     group.add(mesh);
   }

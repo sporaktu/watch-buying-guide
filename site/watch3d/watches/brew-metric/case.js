@@ -73,7 +73,6 @@ const yArc = T - R1, rIn = R1 - EASE - SOFT, yFlank = T - EASE - SOFT;          
 const low = (y) => { const v = Math.abs(y); return v <= yArc ? foot(y) + SOFT : R1 - Math.sqrt(Math.max(0, rIn ** 2 - (v - yArc) ** 2)); };
 const run = []; { let s = 0; for (let i = 0; i <= 420; i++) { const y = i * 0.05; run.push(s); s += 0.05 * Math.hypot(1, deckSlope(y + 0.025)); } }
 const along = (y) => { const v = Math.abs(y) / 0.05, k = Math.min(419, Math.floor(v)); return Math.sign(y) * (run[k] + (run[k + 1] - run[k]) * (v - k)); };   // mm along the deck's grain
-const seat = grow(D.bezelIn, D.bezelWall - 0.12);        // the wall the bezel stands on; it shows at 12 and 6, where the deck falls away
 /** A cushion's distance from the middle at an angle. */
 function reach(c) {
   const p = cushion(c, 40, 30).map(q => [Math.atan2(q.y, q.x), Math.hypot(q.x, q.y)]).sort((a, b) => a[0] - b[0]);
@@ -85,11 +84,11 @@ function deckSheet() {
   const q = [...up(0, corner, 46), ...up(corner, Math.PI / 2, 24).slice(1)], half = [...q, ...q.slice(0, -1).reverse().map(a => Math.PI - a)], t = [...half, ...half.slice(1).map(a => a + Math.PI)];
   const edge = (a) => { const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); let lo = 5, h = yEnd / Math.max(s, 1e-9); if (h * c <= flankX(yEnd) - IN + 1e-9) return h; h = 30; for (let i = 0; i < 40; i++) { const m = (lo + h) / 2; if (m * c < flankX(m * s) - IN) lo = m; else h = m; } return lo; };
   const ends = t.map(a => [hole(a), edge(a), wall(a)]);
-  return sheet(t.length, 17, (i, j) => { const r = ends[i][0] + (ends[i][1] - ends[i][0]) * j / 16, y = r * Math.sin(t[i]); return [r * Math.cos(t[i]), y, deck(y)]; },
+  return sheet(t.length, 25, (i, j) => { const r = ends[i][0] + (ends[i][1] - ends[i][0]) * j / 24, y = r * Math.sin(t[i]); return [r * Math.cos(t[i]), y, deck(y)]; },
     ([, y]) => [0, -deckSlope(y) * Math.sign(y), 1], {
       uv: ([x, y]) => [along(y), x],
-      // the bezel stands over the deck and darkens it where the deck falls away under it
-      shade: ([x, y], i) => 1 - 0.5 * Math.min(1, 0.3 + (D.bezelFoot - deck(y)) / 0.9) * Math.exp(-Math.max(0, Math.hypot(x, y) - ends[i][2]) / 0.55),
+      // the bezel's wall keeps light from the deck at its foot, most at 12 and 6, where it stands highest
+      shade: ([x, y], i) => 1 - 0.35 * Math.min(1, 0.4 + (D.deckZ - deck(y)) / 0.9) * Math.exp(-Math.max(0, Math.hypot(x, y) - ends[i][2]) / 0.5),
     });
 }
 /** The upper bevel: along both flanks and round both ends, mitred at the lug tips. */
@@ -236,15 +235,14 @@ function pusherGeo() {
 export async function buildCase({ F, chrono, frozen = false, report }) {
   const group = new THREE.Group(), add = (list, material, name, to = group) => { const m = new THREE.Mesh(list.isBufferGeometry ? list : mergeGeometries(list, false), material); m.name = name; m.castShadow = m.receiveShadow = true; to.add(m); return m; };
   const right = flank(1, true), base = underside(), knob = crown(), holes = [wells(1), wells(-1)];
-  const wall = cushion(seat, 30, 20), floor = cushion(grow(D.bezelIn, 0.38), 30, 20), ring = (p) => [...p, p[0]];
-  const seatWall = sheet(wall.length + 1, 2, (i, j) => { const p = ring(wall)[i]; return [p.x, p.y, j ? D.bezelFoot - 0.02 : deck(p.y) - 0.25]; }, (p, i) => { const q = ring(wall)[i]; return [q.nx, q.ny, 0]; }, { uv: ([x, y, z]) => [z, Math.atan2(y, x) * 17], shade: () => 0.55 });
-  add([deckSheet(), ...flank(-1, false), ...right.list, ...base.brushed, ...holes.flatMap(h => h.steel), seatWall], F.brushedAO, 'case brushed');
+  const floor = cushion(grow(D.bezelIn, 0.38), 30, 20), ring = (p) => [...p, p[0]];
+  add([deckSheet(), ...flank(-1, false), ...right.list, ...base.brushed, ...holes.flatMap(h => h.steel)], F.brushedAO, 'case brushed');
   add([...upperBevel(), lowerBevel(1, right.cols), lowerBevel(-1, null), ...base.polished, ...holes.flatMap(h => h.bright), ...springBars()], F.polished, 'case polished');
   add([...knob.dark,
     sheet(floor.length + 1, 2, (i, j) => (j ? [0, 0, FLOOR_Z] : [ring(floor)[i].x, ring(floor)[i].y, FLOOR_Z]), () => [0, 0, 1]),
     sheet(floor.length + 1, 2, (i, j) => { const p = ring(floor)[i]; return [p.x, p.y, j ? deck(p.y) - 0.01 : FLOOR_Z]; }, (p, i) => { const q = ring(floor)[i]; return [-q.nx, -q.ny, 0]; })], F.dark, 'case dark');
   // On the photographs the bean is lighter than the end round it, which mirrors something dark, and the slots are darker than both.
-  const pale = F.blasted.clone(), dull = F.blasted.clone(); pale.color.set(0xe2e3e4); pale.roughness = 0.7; dull.color.set(0x77787c);
+  const pale = F.blasted.clone(), dull = F.blasted.clone(); pale.color.set(0xe2e3e4); pale.roughness = 0.7; dull.color.set(0x4c4d50);
   add(knob.polished, F.polished, 'crown'); add(knob.end, F.plate, 'crown end'); add(knob.bean, pale, 'crown bean'); add(knob.slots, dull, 'crown slots');
 
   // The pushers slide along their own axis: in while held, out again by a spring.

@@ -16,6 +16,19 @@ const PRINT = {
   steel: { ink: COL.ink, ring: 0xd6d8db, arc: 0x9c9da1, tick: 0x1c86d8, five: 0x1c86d8, tickArc: 0x1c86d8, segment: 0x2a2a2c, date: 0x242426 },   // silver-01: ring (225 to 171), arc (163,163,166), marks (79,168,242), segments (55,55,55)
 };
 
+/** Blued steel: a mirror whose light is held between two limits, so that it neither goes black nor whitens under a lamp. */
+function blued(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 ), least = 0.05 * smoothstep( 0.001, 0.008, light ), most = 0.34;
+        float held = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
+        outgoingLight *= held * most / pow( pow( held, 4.0 ) + pow( most, 4.0 ), 0.25 ) / light; }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'brew-metric blued';
+  return m;
+}
+
 /**
  * The finishes for one version: F with the dial side's own put in place, and `print` with the colours the dial paints. Give
  * back dispose() when the version is taken off. On the Steel Dial the dots are black paint, not lume.
@@ -32,8 +45,7 @@ export function wear(F, M, model) {
     W.frame = F.polished;
     W.dots = mine(F.black.clone()); W.dots.color.set(0x202022);                            // (90,90,92) where the light catches it
     W.yellow = mine(F.black.clone()); W.yellow.color.set(0x242426);                        // the hands' outer halves: (61,61,63)
-    W.orange = mine(F.polished.clone()); W.orange.color.set(0x2f7fd6); W.orange.roughness = 0.26; W.orange.envMapIntensity *= 0.8;                     // blued: (92,174,247), (87,151,217), (53,69,94)
-    W.orange.onBeforeCompile = F.polished.onBeforeCompile; W.orange.customProgramCacheKey = F.polished.customProgramCacheKey;   // a clone drops these
+    W.orange = mine(blued(F.polished.clone())); W.orange.color.set(0x3f8ad8); W.orange.roughness = 0.26; W.orange.envMapIntensity *= 0.8;   // (92,174,247), (87,151,217), (53,69,94)
     W.black = W.orange;                                                                    // the counters' hands are blue as well
   }
   W.dispose = () => { for (const m of own) m.dispose(); };
