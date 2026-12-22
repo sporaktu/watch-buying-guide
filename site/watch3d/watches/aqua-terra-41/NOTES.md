@@ -83,6 +83,11 @@ The numerals, print, date and logo do not glow.
   alone they went slate grey or black.
 - **The clasp's blades are never burnt out** (`eased` in `finish.js`): they are wide flat mirrors, and in the display case a lamp
   filled them with plain white and hid the engraving.
+- **Polished steel never goes black in the display case** (`cased` in `finish.js`). That light hangs its own dark room on every
+  material, and a face turned from all its lamps went black from edge to edge: the centre links below 6 o'clock read 33 to 40
+  of 255, the lugs' ends and undersides 33 to 51. The centre links, the links' flanks and the lugs now keep a floor of light
+  there, on the centre links in the pattern of Omega's pictures (pale, one dark line near a seam). The same links now read about
+  105 to 120. It switches on only in the display case: the classic light and the wrist view came out pixel for pixel as before.
 - **The dial's lamps are held down** (`calm` in `finish.js`), so it keeps its silver as the watch turns.
 - **The blackened hands and markers cannot mirror a lamp's box at full strength** (`ceiling` in `finish.js`): without that, the slope
   facing the lamp went white against the silver dial and the minute hand looked half as wide. They are also only about half
