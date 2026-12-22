@@ -15,6 +15,10 @@ export const COLORS = {
   lume: 0xf1f0df,
 };
 
+// The brushing is laid this many times to a BRUSH_TILE across the grain, once along it: a row of scratches is 9 mm / 512 / 2,
+// under a hundredth of a millimetre.
+const FINER = 2;
+
 function dataTexture(data, size, srgb) {
   const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -26,10 +30,15 @@ function dataTexture(data, size, srgb) {
   return t;
 }
 
-/** Tileable maps of fine scratches running along U: a normal map and a grey "sheen" map. */
+/** Tileable maps of fine scratches running along U: a normal map and a grey "sheen" map.
+ *  Scratches laid at random also bunch up into broad dark and light bands, which show from afar, long after the scratches
+ *  themselves have become too small to see: steel then looks like wood. So each row is measured against the rows near it
+ *  (LEVEL): the scratches stay and the bands go. TONE is how far the sheen strays from its middle grey, one standard
+ *  deviation in levels of 255, and SLOPE how steep the scratches are; a material's normalScale then sets their depth. */
+const LEVEL = 10, TONE = 8, SLOPE = 0.35;
 function brushMaps(size = 512, seed = 7) {
   const r = rng(seed);
-  const h = new Float32Array(size * size);
+  const raw = new Float32Array(size * size), h = new Float32Array(size * size);
   const streaks = size * 70;
   for (let n = 0; n < streaks; n++) {
     const y = (r() * size) | 0, x0 = (r() * size) | 0;
@@ -37,27 +46,37 @@ function brushMaps(size = 512, seed = 7) {
     const a = (r() - 0.5) * (0.4 + r());
     for (let k = 0; k < len; k++) {
       const w = Math.sin(Math.PI * k / len);
-      h[y * size + ((x0 + k) % size)] += a * w;
+      raw[y * size + ((x0 + k) % size)] += a * w;
     }
+  }
+  // the rows near a row, the nearest counting most
+  let weights = 0, tone = 0, steep = 0;
+  for (let j = -LEVEL; j <= LEVEL; j++) weights += LEVEL + 1 - Math.abs(j);
+  for (let y = 0; y < size; y++) for (let j = -LEVEL; j <= LEVEL; j++) {
+    const from = ((y + j + size) % size) * size, w = (j ? 0 : 1) - (LEVEL + 1 - Math.abs(j)) / weights;
+    for (let x = 0; x < size; x++) h[y * size + x] += raw[from + x] * w;
   }
   const nrm = new Uint8Array(size * size * 4);
   const col = new Uint8Array(size * size * 4);
   const H = (x, y) => h[((y + size) % size) * size + ((x + size) % size)];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { tone += H(x, y) ** 2; steep += (H(x, y + 1) - H(x, y - 1)) ** 2; }
+  tone = TONE / Math.sqrt(tone / h.length); steep = SLOPE / Math.sqrt(steep / h.length);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      const dx = (H(x + 1, y) - H(x - 1, y)) * 0.25;
-      const dy = (H(x, y + 1) - H(x, y - 1)) * 0.5;
+      const dx = (H(x + 1, y) - H(x - 1, y)) * steep / 2;
+      const dy = (H(x, y + 1) - H(x, y - 1)) * steep;
       const l = Math.hypot(dx, dy, 1);
       const k = (y * size + x) * 4;
       nrm[k] = (-dx / l * 0.5 + 0.5) * 255;
       nrm[k + 1] = (-dy / l * 0.5 + 0.5) * 255;
       nrm[k + 2] = (1 / l * 0.5 + 0.5) * 255;
       nrm[k + 3] = 255;
-      const g = Math.max(0, Math.min(1, 0.875 + H(x, y) * 0.085)) * 255;
-      col[k] = col[k + 1] = col[k + 2] = g; col[k + 3] = 255;
+      col[k] = col[k + 1] = col[k + 2] = Math.max(0, Math.min(255, 222 + H(x, y) * tone)); col[k + 3] = 255;
     }
   }
-  return { normal: dataTexture(nrm, size, false), color: dataTexture(col, size, true) };
+  const maps = { normal: dataTexture(nrm, size, false), color: dataTexture(col, size, true) };
+  for (const t of [maps.normal, maps.color]) t.repeat.set(1, FINER);
+  return maps;
 }
 
 export function makeMaterials(renderer) {
@@ -72,8 +91,8 @@ export function makeMaterials(renderer) {
   // Grain runs along U; the highlight is stretched across it, hence the quarter-turn.
   M.brushed = new BrushedMaterial({
     color: COLORS.steel, metalness: 1, roughness: 0.24,
-    anisotropy: 0.5, anisotropyRotation: Math.PI / 2,
-    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.42, 0.42),
+    anisotropy: 0.56, anisotropyRotation: Math.PI / 2,
+    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.28, 0.28),
     userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
   // Same finish with vertex-colour shading, for parts that fake occlusion in their grooves.
@@ -83,8 +102,8 @@ export function makeMaterials(renderer) {
   // Finer satin for the clasp blades and small hardware.
   M.satin = new BrushedMaterial({
     color: COLORS.steel, metalness: 1, roughness: 0.2,
-    anisotropy: 0.44, anisotropyRotation: Math.PI / 2,
-    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.24, 0.24),
+    anisotropy: 0.48, anisotropyRotation: Math.PI / 2,
+    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.2, 0.2),
     userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
 
