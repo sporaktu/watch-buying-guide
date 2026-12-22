@@ -17,6 +17,34 @@ Built by Claude Opus 5.6 on branch `sporaktu/gs-snowflake`. Research, every sour
 - The dial is not painted: Grand Seiko says the white comes from a special silver plating.
 - The seconds hand is tempered steel, blued by heat.
 
+## How it was built
+
+- Lead: Claude Opus 5.6, extra-high effort (figures, snow, dial, hands, finishes, lettering, checks, commits). Builders:
+  three Claude Opus 5.6 agents (case, bezel and crystal; movement and back; bracelet and clasp). Research runners: Claude
+  Haiku 5.5.
+- `dims.js` and `band.js` were written first and every part reads its sizes from them. Where a builder needed a size they do
+  not hold, it is marked NOT IN DIMS in that file with its source.
+
+## What is modelled
+
+- `case.js`: brushed tops, mirror-polished shoulders and flanks (the Zaratsu planes), the stepped ring between the lugs,
+  drilled lug holes, spring bars, the screw-down crown with its raised GS.
+- `bezel.js`: polished cone, the inner ring, the dual-curved crystal.
+- `dial.js` with `snow.js`: the snow plate, print, applied GS and markers, date frame and ring, the sunk power-reserve fan
+  with its ribs, grooves, two blocks and hand.
+- `hands.js`: dauphine hour and minute hands with flat tops and bevels, the blue seconds hand and its bright cap.
+- `movement.js`: striped bridge, outer arc bridge, glide wheel under its cock, jewels in gold settings, ratchet wheel and
+  click, rotor on its bearing. `back.js`: engraved ring, ribbed groove, six notches, glass.
+- `bracelet.js` and `clasp.js`: six full links and a short one on each half, end links, folding clasp with two buttons.
+
+### The snow
+
+`snow.js` works out heights in mm from one seed: soft swells, short broken ripples from 12 to 6, a few low crinkles, and the
+fine tooth of the silver plating. The plate is bent by the swells; the rest reaches the light through a normal map made from
+the same heights, and a second map holds how much sky each hollow sees. The scales were set against the maker's three-quarter
+picture, both shown at the same contrast. It is this model's own pattern: the real dial is stamped, and no photograph was
+used as a texture.
+
 ## Wording on the watch
 
 - Dial: GS (applied), Grand Seiko (raised print), SPRING DRIVE (navy), and along the lower edge JAPAN 9R65-0BL0 T 2.
@@ -37,3 +65,29 @@ Built by Claude Opus 5.6 on branch `sporaktu/gs-snowflake`. Research, every sour
 ## Lume
 
 None. Nothing on this watch glows, so the night view shows it dark.
+
+## Straps
+
+None. The watch is sold on its titanium bracelet, and that is the only one built.
+
+## Tricks, stated
+
+- The snow's fine relief is a normal map, not geometry; its slopes are drawn a little steeper than measured.
+- The crystal is two see-through shells that only add light.
+- The mirror-polished titanium, the brushing and the bright markers reflect a pale room of this watch's own in the ordinary
+  light, so no polished face goes black. The display case puts its own room in.
+- The glide wheel turns eight times a second on the real watch. Its arms fade while it runs, as they do to the eye.
+- The power-reserve hand stands just under full. It does not run down.
+
+## Estimates
+
+- Not on any picture found: the crystal's thickness, the depth of the date ring, the movement's thickness and the heights of
+  its bridges, the underside of the end links, the folding blades inside the clasp.
+- Heights on the dial come from parallax between two pictures: about 0.1 mm either way.
+- The bracelet's length adds to about 190 mm; the maker says 193.
+- The snow's heights are not measured. They were set until the shading matched.
+
+## Not done
+
+- The clasp does not open and the crown does not pull out.
+- The serial number (see Wording).
