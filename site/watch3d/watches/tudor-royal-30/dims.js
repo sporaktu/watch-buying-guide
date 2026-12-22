@@ -8,6 +8,7 @@
 // Heights are the 40's times 8.7 / 11.4 [E].
 import { DEG } from '../../kit/loop.js';
 import { sizeOf } from '../../families/tudor-royal/size.js';
+import { face, dial, roman, hands } from './face.js';
 
 const D = {
   // --- mid-case and crown (case.js) ---
@@ -57,25 +58,8 @@ const D = {
   ringR1: 12.64,        // [R]
   ringR0: 12.1,         // [R]
   ringZ: 5.57,          // [E]
-  // --- dial and rehaut (dial.js): estimates, the 40's times 0.75, until they are read ---
-  dialZ: 3.97,          // [E]
-  dialR: 11.35,         // [R]
-  rehautR: 12.0,        // [R]
-  rehautZ: 5.53,        // [E]
-  trackR0: 10.63,       // [R]
-  trackR1: 11.16,       // [R]
-  lumeDotR: 10.9,       // [R]
-  lumeDotD: 0.36,       // [E]
-  markerR0: 7.6,        // [E]
-  markerR1: 10.6,       // [R]
-  markerW: 0.86,        // [E]
-  markerTop: 4.39,      // [E]
-  discZ: 3.75,          // [E] the dial's underside
-  // --- hands (hands.js) ---
-  hourZ: 4.66, minuteZ: 4.93, secondsZ: 5.16, capZ: 5.37,  // [E]
-  hourLen: 6.37, hourTail: 2.28, hourW: 1.13,       // [E]
-  minuteLen: 10.67, minuteTail: 2.24, minuteW: 0.83, // [E]
-  secondsLen: 10.52, secondsTail: 2.37, secondsW: 0.22, // [E]
+  // --- dial, date window, rehaut and hands: read off the pictures in face.js ---
+  ...face,
 };
 
 export const size = sizeOf({
@@ -115,4 +99,8 @@ export const size = sizeOf({
     },
   },
   back: { UNREAD: [] },   // the ring reads as the 36's, where CALIBRE is in the picture
+  dial, roman, hands,
+  // [R] the stones of the diamond bezel and of the dial's settings; [E] how deep the channel is and how high the claws stand
+  'gem-bezel': { SET: { r: 14.0, radius: 0.515 }, RIM: { outIn: 14.65, inOut: 13.42 }, CLAWS: { out: 14.41, in: 13.61, wide: 0.07, long: 0.14, high: 0.14 }, DEEP: 0.4 },
+  diamonds: { SET: { r: 9.76, half: 0.61, stone: 0.465 } },
 });

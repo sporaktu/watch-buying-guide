@@ -4,6 +4,8 @@
 
 /** Goes into D. */
 export const face = {
+  dialZ: 4.42, rehautZ: 6.17, markerTop: 4.95, discZ: 4.2, hourZ: 5.23, minuteZ: 5.52, secondsZ: 5.78, capZ: 5.99,      // [E] the 40's stack at 9.7 / 11.4
+  dialR: 13.9, rehautR: 14.5,           // [R]
   trackR0: 13.13, trackR1: 13.67,       // [R] the minute strokes of the bar dials
   lumeDotR: 13.37, lumeDotD: 0.45,      // [R]
   markerR0: 9.05, markerR1: 12.9, markerW: 1.0,        // [R] no bar at 3: the date has the lume dot alone beside it

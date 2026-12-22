@@ -6,6 +6,7 @@
 // Overall: 36.0 across the bezel and 9.7 thick [M], 42.4 from end to end [P]. Date at 3, no day.
 // Heights are the 40's times 9.7 / 11.4 [E]: no picture of this size is sharp enough to split the stack anew.
 import { sizeOf } from '../../families/tudor-royal/size.js';
+import { face, dial, roman, hands } from './face.js';
 
 const D = {
   // --- mid-case and crown (case.js) ---
@@ -55,28 +56,8 @@ const D = {
   ringR1: 15.2,         // [R]
   ringR0: 14.6,         // [R]
   ringZ: 6.21,          // [E]
-  // --- dial, date, rehaut (dial.js): estimates, the 40's times 0.92, until they are read ---
-  dialZ: 4.42,          // [E]
-  dialR: 13.9,          // [R]
-  rehautR: 14.5,        // [R]
-  rehautZ: 6.17,        // [E]
-  trackR0: 12.95,       // [E]
-  trackR1: 13.6,        // [E]
-  lumeDotR: 13.38,      // [E]
-  lumeDotD: 0.46,       // [E]
-  markerR0: 9.3,        // [E]
-  markerR1: 12.95,      // [E]
-  markerW: 1.03,        // [E]
-  marker3R0: 11.6,      // [E]
-  markerTop: 4.95,      // [E]
-  dateX0: 9.0, dateX1: 10.98, dateH: 1.66,          // [E]
-  dateFrameX0: 8.69, dateFrameX1: 11.3, dateFrameH: 2.3, // [E]
-  discZ: 4.2,           // [E]
-  // --- hands (hands.js) ---
-  hourZ: 5.23, minuteZ: 5.52, secondsZ: 5.78, capZ: 5.99,  // [E]
-  hourLen: 7.8, hourTail: 2.79, hourW: 1.38,        // [E]
-  minuteLen: 13.07, minuteTail: 2.74, minuteW: 1.01, // [E]
-  secondsLen: 12.89, secondsTail: 2.9, secondsW: 0.26, // [E]
+  // --- dial, date window, rehaut and hands: read off the pictures in face.js ---
+  ...face,
 };
 
 export const size = sizeOf({
@@ -109,4 +90,5 @@ export const size = sizeOf({
     },
   },
   back: { UNREAD: [] },   // CALIBRE stands in the picture of this back
+  dial, roman, hands,
 });
