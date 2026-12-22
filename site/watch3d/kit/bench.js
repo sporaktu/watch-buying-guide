@@ -186,7 +186,7 @@ export async function makeBench(canvas, options) {
     seat.group.updateMatrixWorld(true);
     measure(seat);
     overlay.glassOf(seat);
-    seat.due = true;
+    seat.due = seat.painted = true;
     dress();
   }
   /** Another model or strap for a watch already built. */
@@ -358,6 +358,9 @@ export async function makeBench(canvas, options) {
     renderer.shadowMap.needsUpdate = seat.due || !seat.shadow;
     renderer.render(scene, camera);
     seat.shadow = lamps.key.shadow.map; seat.due = false;
+    // Its pictures are on the graphics card now: on a phone or a tablet the painted canvases are let go, as in the stage.
+    if (seat.painted && !quality.keep && !seat.sold) forgetPictures(renderer, seat.group, shared, texturesOf, seat.straps ? BAND : null);
+    seat.painted = false;
     drawn.triangles += renderer.info.render.triangles; drawn.calls += renderer.info.render.calls;
   }
   /** The part of a picture w by h that the seat's tile covers, from its lower left corner. */

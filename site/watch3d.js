@@ -702,7 +702,7 @@
       act();
       dials.pause(true);
       const { time, date } = clockAsked(), wasFull = handle && handle.fullscreen;
-      if (handle && kitOf.mostWatches() < 4) {
+      if (handle && (kitOf.mostWatches() < 4 || handle.quality !== 'full')) {   // no room for a second canvas
         if (handle.options) refAsked = { id: handle.about.id, ref: handle.model };
         strapAsked = strapOf(); nightAsked = handle.night;
         if (wasFull) handle.setFullscreen(false);
