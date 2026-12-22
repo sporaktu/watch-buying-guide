@@ -115,15 +115,20 @@ The print, the minute ticks, the broad arrow and the red tip do not glow, though
 ## Light and colour
 
 Tuned in the page's original studio light (`?light=classic`, which the repo's tools ask for) and looked at in the display case,
-which is what readers see. No part carries a sparkle tag: the watch has no polished steel and no stones.
+which is what readers see. No part carries a sparkle tag. The watch has no stones, and its only polished parts are
+the ring round the bezel's pip and the end of the centre pin, which are smooth enough for the sharp lamps without one.
 
 The colours lean on Time+Tide's macro and three wrist photographs, which agree with one another, and not on Omega's own front
 picture, a studio composite with a much more orange lume. As sRGB:
 
-| Where | Time+Tide's macro | Omega's front picture | Before the change |
-|---|---|---|---|
-| Lume of the round markers | (193,168,145) | (200,141,92) | (240,185,142) |
-| Middle of the dial | (68,59,53) | (48,45,45) | (60,49,43) |
+| Where | Time+Tide's macro | Omega's front picture | First version | Now, studio light |
+|---|---|---|---|---|
+| Lume of the round markers | (193,168,145) | (200,141,92) | (240,185,142) | (232,200,167) |
+| Bezel scale | (170,142,121) | (195,148,110) | not measured | (234,200,174) |
+| Middle of the dial | (68,59,53) | (48,45,45) | (60,49,43) | (51,47,44) |
+
+What was matched is the hue, since every picture has its own exposure: red over green of the lume is 1.15 to 1.21 in the
+photographs, 1.42 in Omega's picture and 1.16 here.
 
 The titanium is `makeTitanium(M)` from `kit/materials.js`. The hands and the marker frames are the kit's brushed steel with
 their own darker colour. The wire of the mesh is the kit's satin titanium with one addition: its mirror at grazing angles is
