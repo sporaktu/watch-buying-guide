@@ -1,5 +1,8 @@
-// The opaline dial of the Black Bay Pro: the domed silver-white plate with its black print, the applied markers of white
-// luminous ceramic in thin black surrounds, the date behind its sloped window, and the steel rehaut up to D.rehautZ.
+// The dials of the Black Bay Pro: the domed plate with its print, the applied markers of luminous ceramic, the date behind its
+// sloped window, and the steel rehaut up to D.rehautZ. The opaline has black print and thin black surrounds round its markers; the
+// matt black one has cream print, a yellow depth line and cream blocks with nothing round them. Paints: FACES in finish.js; markers:
+// MARKS here. The print, the minute track and the date window are one drawing: on Tudor's two upright fronts every line of print
+// falls in the same place to 0.02, and the ring, marks and blocks to 0.01.
 // Millimetres; the dial faces +Z, 12 o'clock is +Y. Positions of the print: the maker's front picture x 1.01, checked
 // against two press photographs laid flat on the minute ring. Letter shapes: the maker's close-up, laid flat the same way.
 // All lettering is this file's own drawing: no font is used.
@@ -8,7 +11,7 @@ import { TAU, gridGeo, flatRing, merge, roundPoly, rng } from '../../kit/geo.js'
 import { polar } from '../../kit/type.js';
 import { D, dialTop } from './dims.js';
 import { drawShield, shield } from './emblem.js';
-import { COL } from './finish.js';
+import { FACES } from './finish.js';
 
 const HALF = 14.6;                 // half-extent of the dial canvases, mm
 const SIZE = 4096, SURF_SIZE = 2048;
@@ -17,18 +20,25 @@ const MAX_TRIANGLES = 60000, MAX_PAINT_MS = 2000;
 // The markers. The maker's front picture is a drawing with heavier surrounds and smaller lume than the watch: it would give 1.06 and
 // 0.83 for the round ones. Two press photographs (Monochrome 2025, pictures 3 and 7) and the maker's own close-up agree with
 // each other to 0.03, and dims.js has theirs.
-const MARK = {
+const MARKS = { opaline: {
   dotOuter: D.dotOuter, dotLume: D.dotLume,
   frame: D.triFrame,                                   // the surround seen from above
   triBase: D.triBase, triApex: D.triTip - 0.26, triHalf: D.triHalf,   // drawn with sharp corners; rounded, its point ends at D.triTip
   triTipR: 0.16, triBaseR: 0.12,                       // [R] its corner radii
   batonR0: D.batonR0, batonR1: D.batonR1, batonW: D.batonW, batonCorner: 0.1,      // [R]
-};
+}, black: {
+  // NOT IN DIMS: [R] Beyond the Dial's picture 11, laid flat on its eight round markers (they fit to 0.01; the minute ring then reads
+  // 13.80 and all is divided by 1.0033), and Tudor's front, which agrees to 0.03. The round blocks and the widths are those of the
+  // opaline's ceramic without its surround; the long blocks lie 0.17 further out than the opaline's.
+  dotOuter: 1.01, dotLume: 1.01,
+  frame: 0,                                            // no surround
+  triBase: 13.19, triApex: 9.4, triHalf: 1.524, triTipR: 0.166, triBaseR: 0.12,
+  batonR0: 9.49, batonR1: 13.17, batonW: 1.285, batonCorner: 0.12,
+} };
 const DATE_LIP = 0.13;             // [E] upright edge between the foot of the window's slopes and the disc
 
-// The two paint sets. Surface canvas: red is height, green roughness (full on the dial, so F.opaline keeps its own).
-const COLOUR = { dial: COL.dial, ink: COL.ink, shade: 'rgba(24,27,34,0.5)' };
-const SURFACE = { dial: 'rgb(120,250,0)', ink: 'rgb(165,205,0)', shade: null };
+// The surface's paints; the colours are the dial's own (FACES). Red is height, green roughness (full on the dial, so the plate keeps its own).
+const SURFACE = { dial: 'rgb(120,250,0)', ink: 'rgb(165,205,0)', depth: 'rgb(165,205,0)', shade: null };
 
 // ---------------------------------------------------------------------------------------------
 // print
@@ -206,23 +216,23 @@ const MADE = { r: 14.11, deg: 174.84, h: 0.43, t: 0.082, w: [0.45, 0.49, 0.42, 0
 const word = (x, str, o) => curved(x, str, o.r, o.deg, o.h, o.t, o.w, o.gap);
 
 /** Outlines of the ten markers seen from above, for the soft dark they leave on the dial. */
-function markerShapes() {
+function markerShapes(MARK) {
   const list = [];
   for (const h of DOTS) { const p = polar(D.dotR, h * 30); list.push(Array.from({ length: 48 }, (_, i) => [p[0] + MARK.dotOuter * Math.cos(TAU * i / 48), p[1] + MARK.dotOuter * Math.sin(TAU * i / 48)])); }
-  return list.concat([roundPoly(TRIANGLE, 0.1), ...BATONS.map(b => roundPoly(b, 0.1))]);
+  return list.concat([roundPoly(triangle(MARK), 0.1), ...batons(MARK).map(b => roundPoly(b, 0.1))]);
 }
 const DOTS = [1, 2, 4, 5, 7, 8, 10, 11];
-const TRIANGLE = [[-MARK.triHalf, MARK.triBase, MARK.triBaseR], [0, MARK.triApex, MARK.triTipR], [MARK.triHalf, MARK.triBase, MARK.triBaseR]];
-const BATONS = [Math.PI, -Math.PI / 2].map((a) => {
+const triangle = MARK => [[-MARK.triHalf, MARK.triBase, MARK.triBaseR], [0, MARK.triApex, MARK.triTipR], [MARK.triHalf, MARK.triBase, MARK.triBaseR]];
+const batons = MARK => [Math.PI, -Math.PI / 2].map((a) => {
   const c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)), w = MARK.batonW / 2, at = (r, k) => [r * c - k * s, r * s + k * c, MARK.batonCorner];
   return [at(MARK.batonR0, -w), at(MARK.batonR1, -w), at(MARK.batonR1, w), at(MARK.batonR0, w)];
 });
 
 /** Paint the dial over its grain. `pal` supplies the paints, so one drawing gives the colour texture and the surface texture. */
-function paintDial(x, k, pal) {
+function paintDial(x, k, pal, MARK) {
   if (pal.shade) {                 // light that the markers keep off the dial close beside them
     x.save(); x.fillStyle = pal.dial; x.shadowColor = pal.shade; x.shadowBlur = 0.42 * k;
-    for (const s of markerShapes()) { x.beginPath(); trace(x, s); x.fill(); }
+    for (const s of markerShapes(MARK)) { x.beginPath(); trace(x, s); x.fill(); }
     x.restore();
   }
   x.strokeStyle = x.fillStyle = pal.ink;
@@ -236,7 +246,9 @@ function paintDial(x, k, pal) {
   [...'TUDOR'].forEach((ch, i) => { x.save(); x.translate(TUDOR.left[i], TUDOR.base); x.scale(TUDOR.sx, TUDOR.sy); SLAB[ch](x); x.restore(); });
   // [R] baselines, cap heights and strokes, the strokes a touch heavier than read so that they hold at page size.
   capitals(x, 'GENEVE', 3.78, 0.715, 0.138, GENEVE);
+  x.strokeStyle = x.fillStyle = pal.depth;
   depthLine(x);
+  x.strokeStyle = x.fillStyle = pal.ink;
   capitals(x, 'CHRONOMETER', -6.09, 0.6, 0.13, CHRONOMETER);
   capitals(x, 'OFFICIALLY CERTIFIED', -7.09, 0.605, 0.13, CERTIFIED);
   word(x, 'SWISS', SWISS); word(x, 'MADE', MADE);
@@ -258,7 +270,7 @@ function canvasTexture(canvas, aniso, srgb = true) {
 }
 
 /**
- * The opaline's grain, laid over the whole canvas as a repeated tile: soft unevenness about 0.03 mm across and a few bright
+ * The plate's grain, laid over the whole canvas as a repeated tile: soft unevenness about 0.03 mm across and a few bright
  * points. amp [red, green, blue] is its strength in steps of 255, `spark` how much a bright point adds, dot its size in pixels.
  */
 function grain(cv, paint, amp, spark, dot) {
@@ -378,21 +390,21 @@ function sweep(outline, profile, zAt, cap = false) {
   return geo(P, N, U, idx);
 }
 
-/** Black surrounds, as high as the ceramic they hold, and the ceramic: a flat top with a tiny rounded edge. */
-function markers() {
+/** The ceramic, a flat top with a tiny rounded edge, and the black surrounds as high as it, where the dial has them; without them its walls go down into the plate. */
+function markers(MARK) {
   const black = [], lume = [], H = D.markerRise, E = 0.03;
   const quarter = (n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(Math.PI / 2 * i / n));
   const add = (outline, f, z) => {
-    black.push(sweep(outline, [[0, -0.2, 1, 0], [0, H - E, 1, 0],
+    if (f) black.push(sweep(outline, [[0, -0.2, 1, 0], [0, H - E, 1, 0],
       ...quarter(4, a => [E - E * Math.cos(a), H - E + E * Math.sin(a), Math.cos(a), Math.sin(a)]).slice(1),
       ...quarter(2, a => [f - 0.012 + 0.012 * Math.sin(a), H - 0.012 + 0.012 * Math.cos(a), -Math.sin(a), Math.cos(a)]), [f, H - 0.08, -1, 0]], z));
     const R = 0.035;               // the ceramic's edge
-    lume.push(sweep(outline, [[f, H - 0.1, 1, 0], ...quarter(4, a => [f + R - R * Math.cos(a), H - R + R * Math.sin(a), Math.cos(a), Math.sin(a)])], z, H));
+    lume.push(sweep(outline, [[f, f ? H - 0.1 : -0.2, 1, 0], ...quarter(4, a => [f + R - R * Math.cos(a), H - R + R * Math.sin(a), Math.cos(a), Math.sin(a)])], z, H));
   };
   for (const h of DOTS) { const p = polar(D.dotR, h * 30); add(roundOutline(p[0], p[1], MARK.dotOuter), MARK.dotOuter - MARK.dotLume, dialTop(D.dotR)); }
-  add(cornerOutline(TRIANGLE), MARK.frame, dialTop(11.2));
-  for (const b of BATONS) add(cornerOutline(b), MARK.frame, dialTop(11.2));
-  return { black: merge(black), lume: merge(lume) };
+  add(cornerOutline(triangle(MARK)), MARK.frame, dialTop(11.2));
+  for (const b of batons(MARK)) add(cornerOutline(b), MARK.frame, dialTop(11.2));
+  return { black: black.length ? merge(black) : null, lume: merge(lume) };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -422,11 +434,11 @@ const DATE_H = D.dateDigitH - DATE.stroke;
 const figWidths = day => [...String(day)].map(f => FIG_W[f] ?? W);
 const dateWidth = (day) => { const w = figWidths(day); return (w.reduce((s, v) => s + v, 0) + DATE.gap * (w.length - 1)) * DATE_H + DATE.stroke; };
 
-function dateDisc(aniso, z, F) {
+function dateDisc(aniso, z, F, face) {
   const pad = 0.21, w = D.dateW + 2 * pad, h = D.dateH + 2 * pad, { c, x, mm } = softCanvas(768, Math.round(768 * h / w), w / 2), map = canvasTexture(c, aniso);
   const draw = (day) => {
     mm();
-    x.fillStyle = COL.dateDisc; x.fillRect(-w / 2, -h / 2, w, h);
+    x.fillStyle = face.paper; x.fillRect(-w / 2, -h / 2, w, h);
     const shade = (x0, y0, x1, y1, a) => {        // the window's shadow along the opening's edges
       const g = x.createLinearGradient(x0, y0, x1, y1);
       g.addColorStop(0, `rgba(26,30,38,${a})`); g.addColorStop(1, 'rgba(26,30,38,0)');
@@ -438,12 +450,12 @@ function dateDisc(aniso, z, F) {
     const widths = figWidths(day);
     x.save();
     x.translate(-(dateWidth(day) - DATE.stroke) / 2, -DATE_H / 2); x.scale(DATE_H, DATE_H);
-    x.strokeStyle = COL.dateInk; x.lineWidth = DATE.stroke / DATE_H; x.lineCap = 'butt'; x.lineJoin = 'miter';
+    x.strokeStyle = face.figures; x.lineWidth = DATE.stroke / DATE_H; x.lineCap = 'butt'; x.lineJoin = 'miter';
     [...String(day)].forEach((f, i) => { x.save(); x.beginPath(); FIG[f](x); x.stroke(); x.restore(); x.translate(widths[i] + DATE.gap, 0); });
     x.restore();
     map.needsUpdate = true;
   };
-  const mat = F.dateDisc.clone(); mat.map = map;
+  const mat = F[face.disc].clone(); mat.map = map;
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
   mesh.name = 'date disc'; mesh.receiveShadow = true;
   mesh.position.set(D.dateX, 0, z);
@@ -454,26 +466,26 @@ function dateDisc(aniso, z, F) {
 
 /**
  * The rehaut: a steel cone, fine satin-polished. A STATED TRICK: the room it mirrors knows nothing of the dial, so what the
- * real ring mirrors of it is painted on: the dial's pale edge low down with SWISS MADE upside down, the minute ring at
+ * real ring mirrors of it is painted on: the dial's edge low down with SWISS MADE upside down, the minute ring at
  * mid-height, the marks above it, fainter and softer the higher they stand. Heights are those of a mirror this steep seen
  * from in front: a point at radius r on the dial shows (D.dialR - r) / 0.68 above its foot.
  */
 const MIRROR = 0.68;
-function rehautMesh(F, aniso) {
+function rehautMesh(F, aniso, { tones, marks }) {
   const foot = dialTop(D.dialR), H = D.rehautZ - foot, wide = 4096, tall = 160, { c, x } = softCanvas(wide, tall, 1);
   const g = x.createLinearGradient(0, tall, 0, 0);        // the canvas's lower edge is the ring's foot
-  for (const [at, tone] of [[0, '#8d9093'], [0.05, '#c9cbcd'], [0.3, '#dcdddf'], [0.5, '#c6c8ca'], [0.75, '#b2b5b8'], [1, '#d6d8da']]) g.addColorStop(at, tone);
+  for (const [at, tone] of tones) g.addColorStop(at, tone);
   x.fillStyle = g; x.fillRect(0, 0, wide, tall);
   const kx = wide / (TAU * (D.dialR + D.rehautR) / 2), ky = tall / H, up = r => tall - (D.dialR - r) / MIRROR * ky, ux = deg => (((90 - deg) / 360 + 1) % 1) * wide;
-  x.fillStyle = 'rgba(40,44,52,0.26)'; x.fillRect(0, up(D.trackR) - 2.5, wide, 5);
+  x.fillStyle = `rgba(${marks},0.26)`; x.fillRect(0, up(D.trackR) - 2.5, wide, 5);
   for (let i = 0; i < 60; i++) {
     const w = (i % 5 ? D.tickW + 0.05 : D.hourW + 0.03) * kx, y0 = up(D.trackR), y1 = Math.max(4, up(i % 15 ? D.tickR0 : D.shortBlockR0));
     for (let k = 0; k < 9; k++) {        // nine sizes laid over each other, for a soft edge
-      x.fillStyle = `rgba(40,44,52,${0.042 - 0.003 * k})`;
+      x.fillStyle = `rgba(${marks},${0.042 - 0.003 * k})`;
       for (const v of [ux(i * 6), ux(i * 6) - wide]) x.fillRect(v - w / 2 - k, Math.max(2, y1 - 2 * k + 6), w + 2 * k, y0 - Math.max(2, y1 - 2 * k + 6));
     }
   }
-  x.fillStyle = x.strokeStyle = 'rgba(40,44,52,0.042)';       // SWISS MADE; sixteen overlapping strokes make each letter
+  x.fillStyle = x.strokeStyle = `rgba(${marks},0.042)`;       // SWISS MADE; sixteen overlapping strokes make each letter
   for (const [str, o] of [['SWISS', SWISS], ['MADE', MADE]]) {
     const s = 14.4 / o.r; let at = -(o.w.reduce((a, v) => a + v, 0) + o.gap * (o.w.length - 1)) / 2;
     [...str].forEach((ch, i) => {
@@ -489,7 +501,7 @@ function rehautMesh(F, aniso) {
     o[0] = r(i) * Math.cos(a); o[1] = r(i) * Math.sin(a); o[2] = foot + (r(i) - D.dialR) * slope;
   }, (i, j, o) => { o[0] = j / n; o[1] = Math.max(0, (r(i) - D.dialR) / (D.rehautR - D.dialR)); }, { closedJ: true });
   // F.steel, because it keeps a floor of light where the display case is dark; rougher than polished, but under the 0.2 at
-  // which that floor goes. Not all metal: the white dial lights this ring from below, whatever the room does.
+  // which that floor goes. Not all metal: a white dial lights this ring from below, whatever the room does.
   const mat = F.steel.clone();
   mat.name = 'rehaut'; mat.map = canvasTexture(c, aniso); mat.roughness = 0.17; mat.metalness = 0.72;
   const mesh = new THREE.Mesh(ring, mat);
@@ -499,41 +511,42 @@ function rehautMesh(F, aniso) {
 
 // ---------------------------------------------------------------------------------------------
 
-export async function buildDial({ M, F, renderer, report }) {
+export async function buildDial({ M, F, renderer, report, model }) {
+  const kind = model ? model.dial : 'opaline', face = FACES[kind], MARK = MARKS[kind];
   const group = new THREE.Group(), warn = text => report.warnings.push(`dial: ${text}`);
   group.name = 'dial';
   const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
 
   const t0 = performance.now(), col = softCanvas(SIZE, SIZE, HALF);
-  grain(col, COLOUR.dial, [7, 7, 7], 14, 3);
-  col.mm(); paintDial(col.x, col.k, COLOUR);
+  grain(col, face.paint.dial, face.grain.amp, face.grain.spark, 3);
+  col.mm(); paintDial(col.x, col.k, face.paint, MARK);
   // has the print reached the canvas? the T's stem and the block at 4 against the plain dial
   const at = (px, py) => col.x.getImageData(Math.round(SIZE / 2 + px * col.k), Math.round(SIZE / 2 - py * col.k), 1, 1).data[0];
   const b4 = polar(13.2, 120), probe = { stem: at(TUDOR.left[0] + 0.48, 5.1), block: at(b4[0], b4[1]), plain: at(0, 2.5) };
-  if (probe.stem > 60 || probe.block > 60 || probe.plain < 190) warn(`the print did not reach the canvas (${JSON.stringify(probe)})`);
+  if (Math.min(Math.abs(probe.stem - probe.plain), Math.abs(probe.block - probe.plain)) < 130) warn(`the print did not reach the canvas (${JSON.stringify(probe)})`);
   const t1 = performance.now(), srf = softCanvas(SURF_SIZE, SURF_SIZE, HALF);
   grain(srf, SURFACE.dial, [60, 5, 0], 0, 2);
-  srf.mm(); paintDial(srf.x, srf.k, SURFACE);
+  srf.mm(); paintDial(srf.x, srf.k, SURFACE, MARK);
   const t2 = performance.now();
   if (t1 - t0 > MAX_PAINT_MS || t2 - t1 > MAX_PAINT_MS) warn(`painting took ${Math.round(t1 - t0)} and ${Math.round(t2 - t1)} ms, over 2 s for a canvas`);
 
-  const surf = canvasTexture(srf.c, aniso, false), opaline = F.opaline.clone();
-  opaline.map = canvasTexture(col.c, aniso); opaline.roughnessMap = opaline.bumpMap = surf; opaline.bumpScale = 0.5;
+  const surf = canvasTexture(srf.c, aniso, false), plate = F[face.plate].clone();
+  plate.map = canvasTexture(col.c, aniso); plate.roughnessMap = plate.bumpMap = surf; plate.bumpScale = 0.5;
   const zDate = dialTop(D.dateX) - D.dateSink, [slopes, lip] = dateFrame(zDate);
   const add = (name, geometry, material, cast = false) => {
     const m = new THREE.Mesh(geometry, material);
     m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m);
     return m;
   };
-  add('dial plate', merge([plateGeo(), slopes]), opaline);
-  add('date edge', lip, new THREE.MeshStandardMaterial({ name: 'dateEdge', color: 0x9da0a3, metalness: 0, roughness: 0.7 }));
-  const date = dateDisc(aniso, zDate, F);
+  add('dial plate', merge([plateGeo(), slopes]), plate);
+  add('date edge', lip, new THREE.MeshStandardMaterial({ name: 'dateEdge', color: face.lip, metalness: 0, roughness: 0.7 }));
+  const date = dateDisc(aniso, zDate, F, face);
   group.add(date.mesh);
   add('dial underside', flatRing(0, D.dialR + 0.1, zDate - 0.06, { segs: 96 }), M.gasket);
-  const mk = markers();
-  add('marker surrounds', mk.black, F.black, true);
-  add('marker lume', mk.lume, F.lume);
-  group.add(rehautMesh(F, aniso));
+  const mk = markers(MARK);
+  if (mk.black) add('marker surrounds', mk.black, F.black, true);
+  add('marker lume', mk.lume, F[face.lume], !mk.black);
+  group.add(rehautMesh(F, aniso, face.rehaut));
 
   const wide = [];
   for (let d = 1; d <= 31; d++) if (dateWidth(d) > D.dateW - 0.1) wide.push(d);
