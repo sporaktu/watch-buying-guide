@@ -97,8 +97,7 @@ tongue. No marking is visible on the buckle in Tudor's pictures, so it is plain.
 - **The dial's paint is not the colour you would sample.** It is set from rendered pixels, so that the dial comes out as
   Tudor's pictures show it.
 - The rehaut's warm tone, its blurred reflected marks and the darkening at the dial's edge are painted.
-- The steel's lamp highlights are turned down to 0.48 to 0.53 of the kit's and its grain drawn twice as fine
-  (`satinLight` and `applySteel` in `finish.js`), to match Tudor's even grey. The room's blue and pink are taken 0.85 of
+- The steel's lamp highlights are turned down to 0.48 to 0.53 of the kit's (`satinLight` in `finish.js`), to match Tudor's even grey. The room's blue and pink are taken 0.85 of
   the way to grey. The satin mirrors 1.25 times the room (the bezel's slope 1.36 times), rolled off at the top so that no
   flank goes blank white (`SATIN`). So this watch's steel is a little lighter and more neutral than on the site's other
   watches. The materials are this watch's own copies; the brush textures
