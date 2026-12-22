@@ -51,6 +51,12 @@ await lib.run(async () => {
       console.log(`${id}: ${shown.length} watches`);
       if ([...shown].sort().join('|') !== [...names].sort().join('|')) reasons.push(`${id} doesn't show exactly the listed watches: ${shown.join(', ')}`);
     }
+    // The line of how many there are (#dialCount) against the list itself: its entries, and the versions their marks give.
+    const said = await page.evaluate(`(document.getElementById('dialCount') || {}).textContent || ''`);
+    const marks = names.map((n) => (n.match(/ · (\d+ (?:versions|straps)(?:, \d+ straps)?)$/) || [, '1'])[1].match(/\d+/g).reduce((a, b) => a * b, 1));
+    const should = `${names.length} watches · ${marks.reduce((a, b) => a + b, 0)} versions`;
+    console.log(`count: ${said}`);
+    if (said !== should) reasons.push(`the page says "${said}", but its list makes it "${should}"`);
 
     const clicks = JSON.parse(await page.evaluate(`(() => {
       const out = [], b = document.getElementById('dialRandom');

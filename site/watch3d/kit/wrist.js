@@ -238,20 +238,35 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const did = lengthen(parts, W, lines, section, top, lug); W = did.W;
     // Nothing goes deeper into the skin than it gives.
     const lie = (y, z) => { const r = Math.hypot(y, z - mid), need = radiusOf(section, y, z - mid) - 0.25; return r < need ? need / (r || 1) : 1; };
+    // Links drawn from one shape are turned and set down whole. One that would lie deeper is lifted out whole, and with it all else
+    // that is drawn at its place along the bracelet, so that a row keeps together.
+    const links = [];
+    for (const part of parts) {
+      const o = part.o; if (!o.isInstancedMesh) continue;
+      const c = new THREE.Vector3(), p = o.geometry.getAttribute('position'); o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c);
+      part.links = [];
+      part.pieces.forEach((q, i) => { if (q.off !== null) for (const off of [q.off, ...q.more]) {
+        const now = new THREE.Matrix4(); o.getMatrixAt(i, now); now.premultiply(o.matrixWorld); v.copy(c).applyMatrix4(now);
+        const u = W.locate(v.y, v.z), [y, z, a] = W.carry(v.y, v.z, off, u);
+        now.premultiply(M.makeTranslation(0, -v.y, -v.z)).premultiply(M.makeRotationX(a)).premultiply(M.makeTranslation(0, y, z));
+        let deep = 0;
+        for (let k = 0; k < p.count; k++) { v.fromBufferAttribute(p, k).applyMatrix4(now); deep = Math.max(deep, radiusOf(section, v.y, v.z - mid) - Math.hypot(v.y, v.z - mid)); }
+        const link = { i, now, y, z: z - mid, at: u + off, lift: Math.max(0, deep - 0.28) };
+        part.links.push(link); links.push(link);
+      } });
+    }
+    const sunk = links.filter(l => l.lift > 0).map(l => [l.at, l.lift]);
+    for (const l of links) {
+      let lift = 0; for (const [at, by] of sunk) if (Math.abs(at - l.at) < 0.6) lift = Math.max(lift, by);
+      if (lift) { const r = lift / Math.hypot(l.y, l.z); l.now.premultiply(M.makeTranslation(0, l.y * r, l.z * r)); }
+    }
     for (const part of parts) {
       const o = part.o;
       if (o.isInstancedMesh) {
-        // links drawn from one shape: each is turned and set down whole
-        const was = o.instanceMatrix, count = o.count, tint = o.instanceColor, c = new THREE.Vector3(), list = []; o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c);
-        part.pieces.forEach((q, i) => { if (q.off !== null) for (const off of [q.off, ...q.more]) list.push([i, off]); });
-        const now = new THREE.InstancedBufferAttribute(new Float32Array(16 * list.length), 16), world = o.matrixWorld, back_ = world.clone().invert();
-        list.forEach(([i, off], k) => {
-          o.getMatrixAt(i, one); M.multiplyMatrices(world, one); v.copy(c).applyMatrix4(M);
-          const [y, z, a] = W.carry(v.y, v.z, off);
-          const move = new THREE.Matrix4().makeTranslation(0, y, z).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(0, -v.y, -v.z));
-          now.array.set(one.premultiply(world).premultiply(move).premultiply(back_).elements, 16 * k);
-        });
-        if (tint) { const t = new THREE.InstancedBufferAttribute(new Float32Array(3 * list.length), 3); list.forEach(([i], k) => { for (let j = 0; j < 3; j++) t.array[3 * k + j] = tint.array[3 * i + j]; }); o.instanceColor = t; }
+        const was = o.instanceMatrix, count = o.count, tint = o.instanceColor, list = part.links;
+        const now = new THREE.InstancedBufferAttribute(new Float32Array(16 * list.length), 16), back_ = o.matrixWorld.clone().invert();
+        list.forEach((l, k) => { now.array.set(l.now.premultiply(back_).elements, 16 * k); });
+        if (tint) { const t = new THREE.InstancedBufferAttribute(new Float32Array(3 * list.length), 3); list.forEach(({ i }, k) => { for (let j = 0; j < 3; j++) t.array[3 * k + j] = tint.array[3 * i + j]; }); o.instanceColor = t; }
         o.instanceMatrix = now; o.count = list.length; o.boundingSphere = null; o.boundingBox = null;
         fitted.push({ o, matrices: was, count, tint });
         continue;

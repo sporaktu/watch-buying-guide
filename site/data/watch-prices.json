@@ -5,6 +5,12 @@
    {"grey": {"low": 10880, "high": 13940, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.prestigetime.com/Chopard-Alpine-Eagle-41mm-298600-3001.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "timex-q-marbella-gold": {
+  "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey dealer listing was opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing was opened."}}
+  ]
+ },
  "anordain-model-1-plum-fume": {
   "versions": {
    "SW210": {"amount": 2995, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "note": "Before tax."},
@@ -464,12 +470,6 @@
   },
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
-  ]
- },
- "timex-q-marbella-gold": {
-  "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",
-  "market": [
-   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey dealer listing was opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing was opened."}}
   ]
  },
  "tudor-royal-gold": {

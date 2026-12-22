@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { run, sleep, withPage, UsageError } from './watch3d-browser.mjs';
 
 const TOOLS = path.dirname(fileURLToPath(import.meta.url)), SITE = path.join(TOOLS, '..', 'site');
-const BIG = ['img', 'watch3d']; // linked, not copied
+const BIG = ['img']; // linked, not copied: stamp.mjs must never write to what is linked
 
 async function main() {
   const args = process.argv.slice(2);

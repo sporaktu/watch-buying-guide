@@ -12,6 +12,11 @@ import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
 import { makePicker } from './picker.js';
+import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
+export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
+
+/** The parts of a watch that go round the wrist, among its group's children. */
+export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
 export { fullName, makePicker } from './picker.js';   // for the page, which has a picker and a caption of its own
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
@@ -21,10 +26,10 @@ const NEAREST = 30, FARTHEST = 520;
 // The drawing buffer: at most 2 device pixels a CSS pixel, and at most about a 4K screen's worth of pixels in all, so
 // a large high-density screen in full screen does not swamp the graphics card. The masthead's stage (400 px square)
 // is far under the budget, so there it is the device's pixel ratio capped at 2, as it always was.
-const MAX_RATIO = 2, PIXEL_BUDGET = 3840 * 2160;
-export function pixelRatioFor(w, h) {
-  const dpr = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
-  return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (w * h))) : dpr;
+// Phones and tablets have a smaller budget (kit/quality.js).
+export function pixelRatioFor(w, h, quality = QUALITY.full) {
+  const dpr = Math.min(window.devicePixelRatio || 1, quality.ratio);
+  return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(quality.pixels / (w * h))) : dpr;
 }
 
 // Named views: camera direction from the target, distance, and where to look.
@@ -204,6 +209,8 @@ export function freeGroup(group, shared, own) {
  *        fullscreen: false leaves out the full-screen button and the F key (see Full screen, below); on by default
  *        viewLabels: { [view name]: string }, the names the view list shows in full screen ('hero' shows as
  *                'Three-quarter' unless given); a view left out shows its own name
+ *        onNews: called when the reader presses What's new, a small link at the foot of the full-screen controls; without it
+ *                there is no such link
  *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
  *                the camera is back where it was on entering
  *        strap: the id of the strap (from the watch's about.straps) the first watch is built with; its first by default
@@ -222,8 +229,9 @@ export function freeGroup(group, shared, own) {
  *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none.
  *                words(id), if given, is a watch's entry in that list in place of its name, and label(id, worn) a few words
  *                about what the watch showing wears (worn: { ref, strap }), put after the list's own name: its price. Both are
- *                asked again when the document gets a wbm-prices event.
- *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen options picker
+ *                asked again when the document gets a wbm-prices event, and so is count(), a few words on how many there are,
+ *                shown at the foot of the controls.
+ *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen Configure panel
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
@@ -270,7 +278,7 @@ export function freeGroup(group, shared, own) {
  * controls are out of reach. The controls (44 px each) sit in rows along the bottom while the screen is taller than wide,
  * under the watch; on a screen wider than tall they are a panel down the bottom of the left side, and the watch is
  * framed in the rest of the screen, to its right, so that no control covers it in its own view (see sideLayout).
- * A watch with about.options has an Options button there too, which opens the picker (kit/picker.js): in the side panel,
+ * A watch with about.options has a Configure button there too, which opens the picker (kit/picker.js): in the side panel,
  * above the other controls, or in their place on a short screen; on a screen taller than wide, in their place along the
  * bottom, with the watch framed in the rest of the screen above it. So it never covers the watch in its own view.
  * The maximized stand-in is as tall as the visible window (100dvh), with or without the browser's own bars, and the
@@ -325,6 +333,7 @@ export function freeGroup(group, shared, own) {
  *   setWristLook(look: { skin?: number, ring?: string }): void     the arm's skin tone, its wedding band
  *   light: string                      'case', or 'classic' when it was asked for: the light by day
  *                                      (see options.light and Display case, above)
+ *   quality: string                    the level it is drawn at: full, tablet, light or lightest (kit/quality.js)
  *   glare: boolean                     false once the glare was left out (glare: false, or a slow device)
  *   setStrap(id: string): Promise<boolean>
  *                                      put the watch showing on another of its straps (about.straps) without rebuilding
@@ -438,13 +447,14 @@ export function freeGroup(group, shared, own) {
 export async function mount(container, options = {}) {
   if (typeof options.watch !== 'string' || !/^[a-z0-9-]+$/.test(options.watch)) throw new Error('mount needs a watch id');
   const reducedMotion = !!options.reducedMotion;
-  const shadowSize = options.shadowSize === 2048 ? 2048 : 4096;
+  const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
+  const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
 
   // The lettering is drawn on canvases in Jost, which the page's stylesheet declares.
   await document.fonts.load('600 40px Jost');
 
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab';
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab';
   canvas.setAttribute('role', 'img');
   // The canvas's name while no watch is showing (being built, or after a failure); a watch's own label replaces it.
   const UNNAMED = '3D watch';
@@ -493,7 +503,9 @@ export async function mount(container, options = {}) {
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
     } catch (err) { throw Object.assign(err, { code3d: 'W1', detail3d: { refused: said } }); }
-    renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight));
+    holdTo(renderer, quality);
+    undo.push(watchOver());
+    renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight, quality));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -502,7 +514,7 @@ export async function mount(container, options = {}) {
     renderer.setClearColor(0x000000, 0);   // the page's own ground shows round the watch
 
     scene = new THREE.Scene();
-    scene.environment = makeEnvironment(renderer, 512);
+    scene.environment = makeEnvironment(renderer, quality.room);
     scene.environmentIntensity = 1.0;
 
     const camera = new THREE.PerspectiveCamera(26, 1, 2, 3000);
@@ -526,7 +538,7 @@ export async function mount(container, options = {}) {
     // The display case (kit/display.js): small hard lamps in a dark room, so facets flash. It is the light by day, unless
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic';
-    const display = makeDisplay({ renderer, scene });
+    const display = makeDisplay({ renderer, scene, room: quality.room });
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
@@ -588,7 +600,7 @@ export async function mount(container, options = {}) {
     // Night from the start (the address asked for it) only once the day's settings above are noted, or they would note
     // the night's clear colour as the kit's.
     if (options.night) night.set(options.night === true ? 1 : Number(options.night), true);
-    display.allowGlare(options.glare !== false);
+    display.allowGlare(options.glare !== false && quality.glare);
     function restoreSettings() {
       const k = kitSettings;
       renderer.toneMapping = k.toneMapping; renderer.outputColorSpace = k.outputColorSpace;
@@ -967,6 +979,8 @@ export async function mount(container, options = {}) {
       setView(name);
       if (typeof options.onView === 'function') options.onView(name);
     }
+    // Safari's own pinch, which zooms the page: over the watch, two fingers zoom the watch.
+    for (const type of ['gesturestart', 'gesturechange']) listen(canvas, type, (ev) => ev.preventDefault(), { passive: false });
     listen(canvas, 'dblclick', (ev) => { if (!hit(ev)) reset(); });
 
     // The controls: a row of buttons under the stage (over its bottom edge in full screen), each an icon with its name in
@@ -1094,7 +1108,7 @@ export async function mount(container, options = {}) {
         onClose: () => choose(false),
         priceOf: (ref) => (current && typeof options.priceOf === 'function' ? options.priceOf(current.about.id, { ref }) : ''),
       });
-      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Options', title: 'Options of the watch', name: 'Options of the watch' });
+      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Configure', title: 'Configure the watch', name: 'Configure the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
       ui.append(picker.el, more);
       const choose = (open) => {
@@ -1130,6 +1144,8 @@ export async function mount(container, options = {}) {
       // through show() as it would for its own list, so the page's list and address follow.
       const wl = options.watchList && Array.isArray(options.watchList.items) && typeof options.watchList.onPick === 'function'
         ? options.watchList.items.filter(w => w && typeof w.id === 'string' && typeof w.name === 'string') : [];
+      // The foot of the controls: What's new (below) and how many watches there are.
+      const foot = make('div', 'w3-foot'), tally = make('span', 'w3-count');
       if (wl.length > 1) {
         const row = make('div', 'w3-watch');
         row.setAttribute('role', 'group');
@@ -1161,7 +1177,7 @@ export async function mount(container, options = {}) {
           const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
           pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
         };
-        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); };
+        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); };
         rename();
         listen(document, 'wbm-prices', rename);
         watchRow = row;
@@ -1181,6 +1197,15 @@ export async function mount(container, options = {}) {
           if (!shareBtn.classList.contains('copied')) label.textContent = words;
         };
       }
+      // What's new (options.onNews), a small link under the rest; style.css shows its dot when the page's own link has one.
+      if (typeof options.onNews === 'function') {
+        const news = make('button', 'news-btn w3-news');
+        news.type = 'button'; news.setAttribute('aria-haspopup', 'dialog');
+        news.innerHTML = '<span>What\'s new</span><span class="news-dot"><span class="vh">(unread)</span></span>';
+        listen(news, 'click', () => options.onNews());
+        foot.append(news);
+      }
+      foot.append(tally); ui.append(foot);
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -1190,7 +1215,7 @@ export async function mount(container, options = {}) {
         } else blank.textContent = worn ? 'On the wrist' : 'Turned by hand';
         list.value = name;
       };
-      // In full screen: the watch row, the controls, then the lists with Options and Share. Upright they are along the
+      // In full screen: the watch row, the controls, then the lists with Configure and Share. Upright they are along the
       // bottom, with the watch framed above them; on a screen wider than tall, a panel at the bottom of the left side, with
       // the watch framed beside it (see sideLayout and framed). Out of it, the controls alone, under the stage.
       syncFull = () => {
@@ -1344,7 +1369,7 @@ export async function mount(container, options = {}) {
     // in the corner. The pixel ratio is lowered until the buffer is whole, and kept lower for that size.
     let capped = null;   // { w, h, ratio } the ratio the browser allowed at that size
     function ratioFor(w, h) {
-      const ratio = pixelRatioFor(w, h);
+      const ratio = pixelRatioFor(w, h, quality);
       return capped && capped.w === w && capped.h === h ? Math.min(ratio, capped.ratio) : ratio;
     }
     function fitBuffer() {
@@ -1551,7 +1576,7 @@ export async function mount(container, options = {}) {
     }
     // Esc leaves the maximized stand-in (the browser's own full screen handles Esc itself).
     listen(document, 'keydown', (ev) => {
-      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container) { ev.preventDefault(); setFull(false); }
+      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container && !document.querySelector('dialog[open]')) { ev.preventDefault(); setFull(false); }
     });
     // In full screen, the left and right arrow keys ask for the previous and next watch (options.watchList), unless the
     // focus is in a field or list, whose own arrows they are.
@@ -1570,7 +1595,7 @@ export async function mount(container, options = {}) {
     // even where the page asked for the smaller one (a narrow window, chosen at mount). The normal size keeps the
     // map the page asked for.
     function shadowFor(on) {
-      const size = on && shadowSize < 4096 && Math.min(width, height) > 720 ? 4096 : shadowSize;
+      const size = on && !quality.shadow && shadowSize < 4096 && Math.min(width, height) > 720 ? 4096 : shadowSize;
       if (key.shadow.mapSize.x === size) return;
       key.shadow.mapSize.set(size, size);
       if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
@@ -1750,6 +1775,7 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
+      shrinkData(built.group, quality, shared, texturesOf);
       scene.add(built.group);
       if (worn) wrist.fit(built.group);
       light(mod.about.light);
@@ -1797,6 +1823,8 @@ export async function mount(container, options = {}) {
         unload();
         throw Object.assign(new Error('The graphics card ran out of memory while the watch was being built'), { code3d: 'W3' });
       }
+      // Not for a watch that can change its model, whose new parts may use a picture again; nor a strap that can be changed.
+      if (!quality.keep && !current.setModel) forgetPictures(renderer, built.group, shared, texturesOf, current.setStrap ? BAND : null);
       stoppedAt = performance.now();
     }
     function show(id, { strap, model } = {}) {
@@ -1833,6 +1861,7 @@ export async function mount(container, options = {}) {
     function refit(was) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
       night.adopt(null); if (worn) wrist.fit(was.group);
+      shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
@@ -1939,6 +1968,7 @@ export async function mount(container, options = {}) {
       setWristLook,
       get light() { return classic ? 'classic' : 'case'; },
       get glare() { return display.glareOn; },
+      quality: quality.id,
       get strap() { return current && current.strap ? current.strap() : null; },
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
       get model() { return current && current.model ? current.model() : null; },
