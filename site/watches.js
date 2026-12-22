@@ -61,6 +61,7 @@ window.WBMWatches = [
   { face: 'Turquoise diver, broad minute hand', id: 'doxa-sub-300-aquamarine', name: 'Doxa Sub 300 Aquamarine', builtBy: 'Claude Opus 5.6' },
   { face: 'Brown enamel, sand and brown bezel', id: 'serica-8315', name: 'Serica 8315-2 Travel Chronometer', builtBy: 'Claude Opus 5.6' },
   { face: 'Navy lacquer diver', id: 'hydroconquest-2026', name: 'Longines HydroConquest', builtBy: 'Claude Opus 5.6' },
+  { face: 'White pilot, countdown bezel', id: 'sinn-104', name: 'Sinn 104', builtBy: 'Claude Opus 5.6' },
   { face: 'White porcelain, cobalt calligraphy numerals', id: 'anordain-model-1-porcelain', name: 'anOrdain Model 1 Porcelain', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
