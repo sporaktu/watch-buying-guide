@@ -17,7 +17,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 
-const ROOM = 512;                 // the size of the studio's map: at the same size no shader has to be built again
+const ROOM = 512;                 // the size of the studio's map, unless the stage gives another: at the same size no shader has to be built again
 const SPREAD = 0.16;              // radians the lamps are spread by in the map for brushed and matt parts
 const CALM = 0.56;                // the strength of that map: brushed parts sit back and leave the light to the facets
 const GLOSS = 0.55;               // and on lacquer and ceramic, whose colour the room would otherwise wash out
@@ -111,10 +111,10 @@ function buildRoom() {
   return scene;
 }
 
-function makeRooms(renderer) {
+function makeRooms(renderer, size) {
   const pmrem = new THREE.PMREMGenerator(renderer), scene = buildRoom();
-  const sharp = pmrem.fromScene(scene, 0, 0.1, 200, { size: ROOM });
-  const soft = pmrem.fromScene(scene, SPREAD, 0.1, 200, { size: ROOM });
+  const sharp = pmrem.fromScene(scene, 0, 0.1, 200, { size });
+  const soft = pmrem.fromScene(scene, SPREAD, 0.1, 200, { size });
   pmrem.dispose();
   scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   return { sharp: sharp.texture, soft: soft.texture, dispose() { sharp.dispose(); soft.dispose(); } };
@@ -167,7 +167,7 @@ function isGem(o) {
   return tag && tag.gem !== undefined ? !!tag.gem : /^diamonds?$/i.test(o.name);
 }
 
-export function makeDisplay({ renderer, scene }) {
+export function makeDisplay({ renderer, scene, room: roomSize = ROOM }) {
   let on = false, rooms = null, glow = null, glints = null;
   let stones = [];                 // the glints laid over the watch's gems
   let glareOn = true;              // false once it has proved too much for the device (see pace)
@@ -300,7 +300,7 @@ export function makeDisplay({ renderer, scene }) {
     get on() { return on; },
     get room() { return rooms.sharp; },
     get gain() { return GAIN; },
-    set(to) { on = !!to; if (on && !rooms) rooms = makeRooms(renderer); if (!on) bare(); },
+    set(to) { on = !!to; if (on && !rooms) rooms = makeRooms(renderer, roomSize); if (!on) bare(); },
     get glareOn() { return glareOn; },
     /** false: without the glare, for a weak graphics card. */
     allowGlare(yes) { glareOn = !!yes; },

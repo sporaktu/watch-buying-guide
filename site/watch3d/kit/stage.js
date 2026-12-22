@@ -12,6 +12,11 @@ import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
 import { makePicker } from './picker.js';
+import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
+export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
+
+/** The parts of a watch that go round the wrist, among its group's children. */
+export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
 export { fullName, makePicker } from './picker.js';   // for the page, which has a picker and a caption of its own
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
@@ -21,10 +26,10 @@ const NEAREST = 30, FARTHEST = 520;
 // The drawing buffer: at most 2 device pixels a CSS pixel, and at most about a 4K screen's worth of pixels in all, so
 // a large high-density screen in full screen does not swamp the graphics card. The masthead's stage (400 px square)
 // is far under the budget, so there it is the device's pixel ratio capped at 2, as it always was.
-const MAX_RATIO = 2, PIXEL_BUDGET = 3840 * 2160;
-export function pixelRatioFor(w, h) {
-  const dpr = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
-  return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (w * h))) : dpr;
+// Phones and tablets have a smaller budget (kit/quality.js).
+export function pixelRatioFor(w, h, quality = QUALITY.full) {
+  const dpr = Math.min(window.devicePixelRatio || 1, quality.ratio);
+  return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(quality.pixels / (w * h))) : dpr;
 }
 
 // Named views: camera direction from the target, distance, and where to look.
@@ -327,6 +332,7 @@ export function freeGroup(group, shared, own) {
  *   setWristLook(look: { skin?: number, ring?: string }): void     the arm's skin tone, its wedding band
  *   light: string                      'case', or 'classic' when it was asked for: the light by day
  *                                      (see options.light and Display case, above)
+ *   quality: string                    the level it is drawn at: full, tablet, light or lightest (kit/quality.js)
  *   glare: boolean                     false once the glare was left out (glare: false, or a slow device)
  *   setStrap(id: string): Promise<boolean>
  *                                      put the watch showing on another of its straps (about.straps) without rebuilding
@@ -440,13 +446,14 @@ export function freeGroup(group, shared, own) {
 export async function mount(container, options = {}) {
   if (typeof options.watch !== 'string' || !/^[a-z0-9-]+$/.test(options.watch)) throw new Error('mount needs a watch id');
   const reducedMotion = !!options.reducedMotion;
-  const shadowSize = options.shadowSize === 2048 ? 2048 : 4096;
+  const quality = pickQuality();   // full on a desktop; lighter on a phone or a tablet
+  const shadowSize = quality.shadow || (options.shadowSize === 2048 ? 2048 : 4096);
 
   // The lettering is drawn on canvases in Jost, which the page's stylesheet declares.
   await document.fonts.load('600 40px Jost');
 
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab';
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab';
   canvas.setAttribute('role', 'img');
   // The canvas's name while no watch is showing (being built, or after a failure); a watch's own label replaces it.
   const UNNAMED = '3D watch';
@@ -495,7 +502,9 @@ export async function mount(container, options = {}) {
     try {
       renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
     } catch (err) { throw Object.assign(err, { code3d: 'W1', detail3d: { refused: said } }); }
-    renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight));
+    holdTo(renderer, quality);
+    undo.push(watchOver());
+    renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight, quality));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.0;
@@ -504,7 +513,7 @@ export async function mount(container, options = {}) {
     renderer.setClearColor(0x000000, 0);   // the page's own ground shows round the watch
 
     scene = new THREE.Scene();
-    scene.environment = makeEnvironment(renderer, 512);
+    scene.environment = makeEnvironment(renderer, quality.room);
     scene.environmentIntensity = 1.0;
 
     const camera = new THREE.PerspectiveCamera(26, 1, 2, 3000);
@@ -528,7 +537,7 @@ export async function mount(container, options = {}) {
     // The display case (kit/display.js): small hard lamps in a dark room, so facets flash. It is the light by day, unless
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic';
-    const display = makeDisplay({ renderer, scene });
+    const display = makeDisplay({ renderer, scene, room: quality.room });
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
@@ -590,7 +599,7 @@ export async function mount(container, options = {}) {
     // Night from the start (the address asked for it) only once the day's settings above are noted, or they would note
     // the night's clear colour as the kit's.
     if (options.night) night.set(options.night === true ? 1 : Number(options.night), true);
-    display.allowGlare(options.glare !== false);
+    display.allowGlare(options.glare !== false && quality.glare);
     function restoreSettings() {
       const k = kitSettings;
       renderer.toneMapping = k.toneMapping; renderer.outputColorSpace = k.outputColorSpace;
@@ -969,6 +978,8 @@ export async function mount(container, options = {}) {
       setView(name);
       if (typeof options.onView === 'function') options.onView(name);
     }
+    // Safari's own pinch, which zooms the page: over the watch, two fingers zoom the watch.
+    for (const type of ['gesturestart', 'gesturechange']) listen(canvas, type, (ev) => ev.preventDefault(), { passive: false });
     listen(canvas, 'dblclick', (ev) => { if (!hit(ev)) reset(); });
 
     // The controls: a row of buttons under the stage (over its bottom edge in full screen), each an icon with its name in
@@ -1354,7 +1365,7 @@ export async function mount(container, options = {}) {
     // in the corner. The pixel ratio is lowered until the buffer is whole, and kept lower for that size.
     let capped = null;   // { w, h, ratio } the ratio the browser allowed at that size
     function ratioFor(w, h) {
-      const ratio = pixelRatioFor(w, h);
+      const ratio = pixelRatioFor(w, h, quality);
       return capped && capped.w === w && capped.h === h ? Math.min(ratio, capped.ratio) : ratio;
     }
     function fitBuffer() {
@@ -1580,7 +1591,7 @@ export async function mount(container, options = {}) {
     // even where the page asked for the smaller one (a narrow window, chosen at mount). The normal size keeps the
     // map the page asked for.
     function shadowFor(on) {
-      const size = on && shadowSize < 4096 && Math.min(width, height) > 720 ? 4096 : shadowSize;
+      const size = on && !quality.shadow && shadowSize < 4096 && Math.min(width, height) > 720 ? 4096 : shadowSize;
       if (key.shadow.mapSize.x === size) return;
       key.shadow.mapSize.set(size, size);
       if (key.shadow.map) { key.shadow.map.dispose(); key.shadow.map = null; }
@@ -1760,6 +1771,7 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
+      shrinkData(built.group, quality, shared, texturesOf);
       scene.add(built.group);
       if (worn) wrist.fit(built.group);
       light(mod.about.light);
@@ -1807,6 +1819,8 @@ export async function mount(container, options = {}) {
         unload();
         throw Object.assign(new Error('The graphics card ran out of memory while the watch was being built'), { code3d: 'W3' });
       }
+      // Not for a watch that can change its model, whose new parts may use a picture again; nor a strap that can be changed.
+      if (!quality.keep && !current.setModel) forgetPictures(renderer, built.group, shared, texturesOf, current.setStrap ? BAND : null);
       stoppedAt = performance.now();
     }
     function show(id, { strap, model } = {}) {
@@ -1843,6 +1857,7 @@ export async function mount(container, options = {}) {
     function refit(was) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
       night.adopt(null); if (worn) wrist.fit(was.group);
+      shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
@@ -1949,6 +1964,7 @@ export async function mount(container, options = {}) {
       setWristLook,
       get light() { return classic ? 'classic' : 'case'; },
       get glare() { return display.glareOn; },
+      quality: quality.id,
       get strap() { return current && current.strap ? current.strap() : null; },
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
       get model() { return current && current.model ? current.model() : null; },
