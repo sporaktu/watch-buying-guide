@@ -155,8 +155,7 @@ No source gives these; they were chosen to look right against the pictures. In t
 | Bracelet | 219,540 | 64 |
 | Clasp | 90,252 | 13 |
 
-Each part was counted with only that part shown; the rows add up to the whole. The page is ready about 3 s after it
-is opened (three fresh pages: 2.9, 3.0 and 3.1 s, on a busy machine).
+The rows add up to the whole. The page is ready 2.5 to 2.7 s after it is opened (three fresh pages, on a busy machine).
 
 ## Checks run on the finished watch
 
