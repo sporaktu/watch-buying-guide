@@ -106,7 +106,7 @@ export function buildHands({ F, chrono, frozen, report }) {
   };
 
   // The hands' faces are the same pale satin from every side on the photographs, their cut edges polished.
-  const metal = (into, name, g) => { mesh(into, `${name}, face`, part(g, true), F.sub); mesh(into, `${name}, edges`, part(g, false), F.rhodium); };
+  const metal = (into, name, g) => { mesh(into, `${name}, face`, part(g, true), F.hand); mesh(into, `${name}, edges`, part(g, false), F.handEdge); };
 
   const hour = child('hour');
   metal(hour, 'hour hand', plate(outline(HOUR), D.hourZ - THICK.hour, D.hourZ, 0.05, HOUR.slot));
@@ -126,8 +126,9 @@ export function buildHands({ F, chrono, frozen, report }) {
     mesh(g, `${name} hand`, plate(outline(SMALL, null, 48), z - THICK.sub, z, 0.045), F.black);
     mesh(g, `${name} hub`, turned([
       [[0.3, D.dialZ - D.subDrop - 0.02], [0.3, z - THICK.sub + 0.02]],
-      [[0.37, z - 0.02], [0.37, c - 0.06], [0.355, c - 0.025], [0.32, c - 0.005], [0.28, c]], [[0.28, c], [0.17, c]], [[0.17, c], [0.13, c - 0.07], [0, c - 0.07]],
+      [[0.37, z - 0.02], [0.37, c - 0.06], [0.36, c - 0.03], [0.33, c - 0.01]], [[0.24, c], [0.17, c]], [[0.17, c], [0.13, c - 0.07], [0, c - 0.07]],
     ], 40), F.black);
+    mesh(g, `${name} ring`, turned([[[0.33, c - 0.01], [0.24, c]]], 40), F.rhodium);
     mesh(g, `${name} pin`, turned([[[0.075, c - 0.08], [0.075, c - 0.045], [0.05, c - 0.025], [0, c - 0.02]]], 20), F.rhodium);
   }
 

@@ -11,11 +11,12 @@ import { makeTitanium } from '../../kit/materials.js';
 
 /** Colours sampled off Sinn's own pictures (medians of lit areas), sRGB; research/watch3d/sinn-903-jubilaeum.md. */
 export const COL = {
-  tiPolished: 0xbdb7ad,   // links (218,216,211) lit: a mirror, a little darker and warmer than steel's
-  tiSatin: 0xb0aba4,      // links (207,201,191), flank (243,240,234) in full light
-  ring: 0xb2aea6,         // slide-rule ring (165,164,160) in even light
+  tiPolished: 0xbdbab5,   // lugs (243,240,235) and (227,224,219), end links (216,213,207): a pale, nearly neutral grey
+  tiSatin: 0xb0aca5,      // links (207,201,191), flank (243,240,234) in full light: a touch warmer than the polished parts
+  ring: 0xb2b0ab,         // slide-rule ring (196,188,182) to (242,235,227)
   dial: 0x1d3a66,         // sunburst from (51,72,103) through (68,102,150)
   dialPrint: 0xeef0f2,
+  script: 0xe9ebec,       // the applied Sinn
   sub: 0xd6d3cc,          // (150,147,140) to (225,221,212)
   red: 0xc3162a,          // the scales' red and the arrow
   black: 0x0c0d0f,        // the ring's print, the sub-dial hands
@@ -28,7 +29,62 @@ export const COL = {
 /** The hybrid ceramic at night, sampled off Sinn's lume pictures: (156,227,237) at the core of a glowing bar, one colour. */
 export const GLOW = '#5fdcec';
 
-export function makeFinish(M) {
+/**
+ * The room the titanium mirrors. The kit's studio is dark between its lamps, which suits steel; Sinn photographs this
+ * watch in a tent of pale cloth, so that its lugs and links stay light grey to their tips. So: a pale room without any colour
+ * of its own, brighter overhead and in front, with a few soft lamps, and narrow dark strips that draw a crisp line where
+ * a polished edge turns. The strips are 3 to 4 degrees wide, much less than a link or a lug shows, so none turns a whole face dark. The display-case light puts its own
+ * room in place of this one. Directions are the watch's: z out of the dial, y to 12.
+ */
+function tent(renderer) {
+  const scene = new THREE.Scene(), sphere = new THREE.SphereGeometry(60, 48, 32);
+  scene.add(new THREE.Mesh(sphere, new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir;
+      float lamp( vec3 d, vec3 at, float from, float to ) { return smoothstep( cos( to ), cos( from ), dot( d, normalize( at ) ) ); }
+      float strip( float a, float at, float half_, float soft ) { return 1.0 - smoothstep( half_, half_ + soft, abs( a - at ) ); }
+      void main() {
+        vec3 d = normalize( vDir );
+        float az = degrees( atan( d.x, d.z ) ), el = degrees( asin( clamp( d.y, -1.0, 1.0 ) ) );
+        float v = 0.72 + 0.95 * smoothstep( 0.05, 0.62, d.z ) + 0.16 * smoothstep( -0.5, 0.7, d.y ) + 0.4 * smoothstep( 0.55, 0.95, abs( d.x ) );
+        v += 0.6 * lamp( d, vec3( -0.45, 0.62, 0.72 ), 0.3, 0.45 );
+        v += 0.7 * lamp( d, vec3( 0.1, 1.0, 0.0 ), 0.35, 0.6 );
+        v += 0.4 * lamp( d, vec3( 0.0, 0.85, 0.45 ), 0.5, 0.85 ) + 0.45 * lamp( d, vec3( 0.0, -0.85, 0.45 ), 0.5, 0.85 );
+        v += 1.0 * lamp( d, vec3( -0.5, 0.45, -0.8 ), 0.3, 0.5 );
+        v += 0.8 * strip( az, 78.0, 4.0, 1.5 ) * strip( el, 12.0, 34.0, 6.0 );
+        v += 0.7 * strip( az, -88.0, 4.0, 1.5 ) * strip( el, 8.0, 32.0, 6.0 );
+        v += 0.7 * strip( az, 140.0, 5.0, 1.5 ) * strip( el, -4.0, 34.0, 6.0 );
+        float front = smoothstep( 0.0, 0.08, d.z ), level = strip( el, -21.0, 1.5, 1.0 ) * front;
+        level = max( level, strip( el, 72.0, 1.5, 1.0 ) * front );
+        level = max( level, strip( abs( el ), 62.0, 1.2, 1.0 ) * ( 1.0 - front ) );
+        float upright = 0.6 * max( strip( abs( az ), 66.0, 1.5, 1.0 ), strip( abs( az ), 112.0, 1.5, 1.0 ) ) * strip( el, 0.0, 45.0, 6.0 );
+        v = mix( v, 0.06, max( level, upright ) );
+        gl_FragColor = vec4( vec3( v ), 1.0 );
+      }`,
+  })));
+  const pmrem = new THREE.PMREMGenerator(renderer), room = pmrem.fromScene(scene, 0, 0.1, 200, { size: 512 });   // the studio's size: no new shader
+  pmrem.dispose(); sphere.dispose(); scene.children[0].material.dispose();
+  return room;
+}
+
+/**
+ * The stage's key lamp is warm, and on satin its glow came out cream where Sinn's pictures are grey. This takes most of a
+ * lamp's own tint off titanium and leaves the metal's. A clone needs it again: three.js does not copy it.
+ */
+function neutral(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      { float light = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );
+        outgoingLight = mix( outgoingLight, light * vec3( 1.04, 0.998, 0.905 ), 0.75 * metalnessFactor ); }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'sinn-903 neutral';
+  return m;
+}
+
+/** Call once in build(). F.dispose() frees the room. */
+export function makeFinish(M, renderer) {
   const F = {};
   // --- titanium. The brushed and the blasted parts are the kit's (makeTitanium). Its colour and sheen are set for matt
   // grade 2; this case is grade 5, whose satin is paler and catches more light, so those two are set to Sinn's pictures.
@@ -38,6 +94,17 @@ export function makeFinish(M) {
   F.tiPolishedAO = F.tiPolished.clone(); F.tiPolishedAO.vertexColors = true;
   F.tiSatin = T.satin; F.tiSatinAO = T.satinAO;
   for (const m of [F.tiSatin, F.tiSatinAO]) { m.color.set(COL.tiSatin); m.metalness = 1; m.roughness = 0.36; }
+  const room = renderer ? tent(renderer) : null;                                                        // none in node
+  if (room) for (const m of [F.tiPolished, F.tiPolishedAO, F.tiSatin, F.tiSatinAO]) m.envMap = room.texture;
+  for (const m of [F.tiSatin, F.tiSatinAO]) {
+    m.envMapIntensity = 0.72;                       // satin stands a step below the polished parts...
+    m.userData.sparkle = { strength: 0.8 };         // ...and the display-case light, which has its own balance, is given that back
+  }
+  neutral(F.tiSatin); neutral(F.tiSatinAO); F.neutral = neutral;
+  // In the display-case light a polished face away from every lamp mirrors only a dim room and would go black: titanium's
+  // are kept grey by a stronger room.
+  for (const m of [F.tiPolished, F.tiPolishedAO]) m.userData.sparkle = { room: 'sharp', strength: 2.4 };
+  F.dispose = () => { if (room) room.dispose(); };
   F.tiBlast = T.blasted;                                                                                // grounds of engravings
   F.dark = new THREE.MeshStandardMaterial({ color: 0x12110f, metalness: 0.4, roughness: 0.7 });         // behind seams and in holes
   // --- dial side
@@ -47,7 +114,12 @@ export function makeFinish(M) {
   F.white = new THREE.MeshStandardMaterial({ color: COL.dialPrint, metalness: 0, roughness: 0.55 });
   F.red = new THREE.MeshPhysicalMaterial({ color: COL.red, metalness: 0, roughness: 0.4, clearcoat: 0.4, clearcoatRoughness: 0.25 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.42, specularIntensity: 0.5 });
-  F.rhodium = M.rhodium.clone();                                                                        // logo, hand frames, hubs
+  F.rhodium = M.rhodium.clone();                                                                        // hubs, sub-dial edges
+  F.hand = F.sub.clone(); F.handEdge = F.rhodium.clone();                                               // hand frames: pale from every side
+  if (room) F.hand.envMap = F.handEdge.envMap = room.texture;
+  F.hand.envMapIntensity = 0.55; F.handEdge.envMapIntensity = 0.75;                                     // a step under the lume, as photographed
+  // The applied Sinn is pale from every side on the photographs, so it is not left to mirror the room.
+  F.script = new THREE.MeshPhysicalMaterial({ color: COL.script, metalness: 0, roughness: 0.45, specularIntensity: 0.6 });
   F.lume = new THREE.MeshPhysicalMaterial({ color: COL.lume, metalness: 0, roughness: 0.38, clearcoat: 0.25, clearcoatRoughness: 0.35 });
   F.lume.userData.lume = { color: GLOW, strength: 1 };
   // --- movement

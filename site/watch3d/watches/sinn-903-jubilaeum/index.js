@@ -62,7 +62,7 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  const F = makeFinish(M), chrono = makeChrono();
+  const F = makeFinish(M, renderer), chrono = makeChrono();
   // For looking at a part by itself (the case back without the clasp in the way): ?parts=case,back builds only those.
   // Read from the address the page was opened with, since the page tidies unknown settings out of the live one.
   const opened = globalThis.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
@@ -150,6 +150,6 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   // Time that passed while no frames were drawn: a running stopwatch kept counting.
   const idle = (seconds) => { if (!frozen) chrono.idle(seconds); };
   // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
-  const dispose = () => { disposed = true; ticket++; for (const p of all()) if (p.dispose) p.dispose(); };
+  const dispose = () => { disposed = true; ticket++; for (const p of all()) if (p.dispose) p.dispose(); F.dispose(); };
   return { group, tick, idle, press, dispose, report, setStrap, get strap() { return worn.id; } };
 }

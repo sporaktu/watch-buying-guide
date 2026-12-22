@@ -176,8 +176,13 @@ export function paintDial(x, ink) {
   for (const [name, cx, cy] of SUBS) {
     x.save(); x.translate(cx, cy);
     use(ink.silver); x.beginPath(); x.arc(0, 0, D.subR + 0.02, 0, TAU); x.fill();
+    if (ink.groove) {          // the turned rings' own shade, which carries them from where the relief is too fine to see
+      x.strokeStyle = ink.groove; x.lineWidth = GROOVE.pitch * 0.42;
+      for (let r = GROOVE.pitch; r < GROOVE.r - 0.05; r += GROOVE.pitch) { x.beginPath(); x.arc(0, 0, r, 0, TAU); x.stroke(); }
+      x.lineWidth = 0.04; x.beginPath(); x.arc(0, 0, GROOVE.r, 0, TAU); x.stroke();
+    }
     use(ink.black);
-    const say = (str, px, py) => { x.save(); x.translate(px, py); label(x, str, 0.615, { weight: 0.205, wide: WIDE_SUB, square: true, gap: (p, q) => (p === '1' || q === '1' ? 0.3 : 0.19) }); x.restore(); };
+    const say = (str, px, py) => { x.save(); x.translate(px, py); label(x, str, 0.615, { weight: 0.245, wide: WIDE_SUB, square: true, gap: (p, q) => (p === '1' || q === '1' ? 0.3 : 0.19) }); x.restore(); };
     if (name === 'nine') {
       for (let i = 0; i < 12; i++) mark(x, i * 30, 4.09, 3.23, [0.2, 0.095, 0.2, 0.075][i % 6 > 3 ? 6 - i % 6 : i % 6]);
       say('60', 0.02, 2.57); say('20', 1.82, -1.22); say('40', -1.7, -1.22);
@@ -332,7 +337,9 @@ const BLUE_FINISH = `
 // The silver's sectors run from (125,123,121) to (245,238,232) there: darker darks, no burnt-out lights, and less of the lamps' yellow.
 const SILVER_FINISH = `
   float l = max( max( metalLight.r, metalLight.g ), max( metalLight.b, 1e-5 ) );
-  metalLight *= l < 0.6 ? max( 0.65, sqrt( l / 0.6 ) ) : ( 0.6 + 0.5 * ( 1.0 - exp( ( 0.6 - l ) / 0.5 ) ) ) / l;
+  float low = 0.2 * smoothstep( 0.004, 0.04, l ), up = pow( pow( l, 4.0 ) + pow( low, 4.0 ), 0.25 );   // tipped, it stays silver behind its black print
+  metalLight *= up / l; l = up;
+  metalLight *= l < 0.6 ? max( 0.8, sqrt( l / 0.6 ) ) : ( 0.6 + 0.5 * ( 1.0 - exp( ( 0.6 - l ) / 0.5 ) ) ) / l;
   metalLight = mix( vec3( max( metalLight.r, max( metalLight.g, metalLight.b ) ) ) * vec3( 1.0, 0.965, 0.93 ), metalLight, 0.45 );`;
 
 // ------------------------------------------------------------------------------------------------ shapes
@@ -409,7 +416,7 @@ export function buildDial({ M, F, report }) {
 
   const hex = (m) => `#${m.color.getHexString()}`;
   const colour = softCanvas(COLOUR_PX), surface = softCanvas(SURFACE_PX);
-  paintDial(colour.x, { blue: hex(F.dial), silver: hex(F.sub), white: hex(F.white), red: hex(F.red), black: hex(F.black) });
+  paintDial(colour.x, { blue: hex(F.dial), silver: hex(F.sub), white: hex(F.white), red: hex(F.red), black: hex(F.black), groove: 'rgba(70,64,58,0.36)' });
   // green: roughness, blue: metalness, as three.js reads them
   const spec = (m) => `rgb(0,${Math.round(255 * m.roughness)},${Math.round(255 * m.metalness)})`;
   paintDial(surface.x, { blue: spec(F.dial), silver: spec(F.sub), white: spec(F.white), red: spec(F.red), black: spec(F.black) });
@@ -425,6 +432,7 @@ export function buildDial({ M, F, report }) {
   blue.anisotropy = 0.8; blue.anisotropyMap = brush;
   brushed(blue, { fan: 0.7, grain: 0.35, finish: BLUE_FINISH, key: 'blue' });
   const silver = printed(F.sub);
+  silver.specularIntensity = 0.3;          // the black print's own shine: at full strength the lamps turned it grey
   silver.anisotropy = 0.6; silver.anisotropyMap = turned; silver.normalMap = grooves; silver.normalScale = new THREE.Vector2(1, 1);
   brushed(silver, { fan: 0.6, grain: 0.35, finish: SILVER_FINISH, key: 'silver' });
   if (!HOOK.test(THREE.ShaderChunk.lights_fragment_maps)) warnings.push('dial: three.js no longer takes the brushed reflection where the sunray looks for it');
@@ -441,7 +449,7 @@ export function buildDial({ M, F, report }) {
   add('sub-dials', subGeometry(), silver);
   add('sub-dial edges', wallGeometry(), F.rhodium);
   add('dial underside', merge([flatRing(0, D.dialR, D.dialZ - 0.3, { segs: 96, down: true }), lathe([[[D.dialR, D.dialZ - 0.3], [D.dialR, D.dialZ]]], { segs: 96 })]), F.dark);
-  add('applied Sinn', scriptGeometry(warnings), F.rhodium, { cast: true });
+  add('applied Sinn', scriptGeometry(warnings), F.script, { cast: true });
   add('lume 12 and bars', lumeGeometry(), F.lume, { cast: true });
 
   // --- own checks: the print is there and in its colours, and the budget holds

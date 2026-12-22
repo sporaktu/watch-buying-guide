@@ -152,7 +152,7 @@ function print(x, black, red) {
 }
 
 function ringMaterial(F, M) {
-  const m = F.tiSatin.clone();                            // its grain runs round the ring on the first set of coordinates
+  const m = F.neutral(F.tiSatin.clone());                            // its grain runs round the ring on the first set of coordinates
   m.name = 'slide-rule ring';
   m.color.set(0xffffff); m.roughness = 1; m.metalness = 1; m.normalScale = new THREE.Vector2(0.22, 0.22);
   if (typeof document === 'undefined') return m;          // in node, for checking the shapes

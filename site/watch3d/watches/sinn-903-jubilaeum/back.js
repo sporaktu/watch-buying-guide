@@ -248,7 +248,7 @@ export function buildBack({ M, F, report }) {
   dark.push(flatRing(D.backGlassR - 0.05, D.backGlassR + 0.6, RING - 0.6, { segs: 192, down: true }));
 
   const plain = (g) => (g.index ? g.toNonIndexed() : g), join = (list) => merge(list.map(plain));
-  const ringMat = F.tiSatin.clone();
+  const ringMat = F.neutral(F.tiSatin.clone());
   Object.assign(ringMat, ringMaps(M));
   ringMat.normalScale = new THREE.Vector2(0.8, 0.8);
   // the grain's direction, given rather than worked out from each triangle: clockwise round the ring

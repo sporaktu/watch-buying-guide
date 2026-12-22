@@ -19,6 +19,8 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-903-jubilaeum`, started 2026-12
 - The brushed and blasted titanium are the kit's `makeTitanium(M)`. Its colour and sheen are set for matt grade 2. This watch
   is grade 5, whose satin is paler and brighter in Sinn's pictures, so `finish.js` sets those two on what the kit returns.
   Both versions were rendered side by side in both lights. The kit has no polished titanium, so that finish is this watch's own.
+  All of the titanium mirrors a pale, colourless room of its own in the studio light (`tent` in `finish.js`), as Sinn photographs
+  it: in the kit's studio, dark between its lamps, the polished lugs went black.
 
 ## Wording on the watch
 
@@ -101,8 +103,13 @@ The night colour was taken from Sinn's own night pictures.
 
 `about.light` is unchanged. Colours were set beside Sinn's pictures under both lights, the studio's and the display case's,
 with more weight on the display case's. The dial's median in front view is (57, 78, 113) in the studio light, against (56, 76, 109)
-in Sinn's studio picture. The titanium was set beside the site's steel GMT-Master II in the same light: the steel's flank
-reads bluer than grey there, this watch's reads warmer. No material carries a `sparkle` tag.
+in Sinn's studio picture. The titanium was set beside the site's steel
+GMT-Master II and its titanium Pelagos 39 in the same light: the steel reads bluer than grey, the titanium warmer.
+
+In the studio light the titanium takes its reflections from `tent`, not from the kit's room, and `neutral` takes most of the
+key lamp's warm tint off the satin parts. Medians in front view, ours against Sinn's studio picture: see Checks. The display-case
+light puts its own room in place of the tent. There the polished titanium carries a `sparkle` strength of 2.4, so that a face
+turned away from every lamp stays dark grey and not black, and the satin one of 0.8.
 
 ## Estimates
 
@@ -119,8 +126,7 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 
 ## Known faults
 
-- Seen straight on, the polished lug edges and the flutes' lower sides mirror a dark part of the stage and look nearly black; on Sinn's
-  studio picture they are pale. In the three-quarter view the applied Sinn script goes dark the same way.
+- In the display-case light the lugs' faces towards 6 are dark grey seen straight on: no lamp stands where they look.
 - The sub-dials' darkest sectors are lighter than Sinn's, (130, 129, 127) against (109, 105, 102). The crystal's edge is slightly bluer,
   and the red slightly brighter in the studio light.
 - The crown's dome mirrors the stage's separate lamps where Sinn's picture shows one soft gradient.
