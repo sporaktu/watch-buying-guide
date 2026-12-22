@@ -75,8 +75,9 @@ check: the 44.4 mm across the guards then comes out at 739 px, as measured.
 ## Measured on FRONT (radii from the dial's centre, mm) [R]
 
 - Bezel: opening 17.05, black ring 16.7 to 17.0, the glass's bright edge 16.15 to 16.65. Face 40.9 across at 12-6 and 40.8 at 9-3,
-  corners at (10.3, 19.9) and (20.3, 8.4), so the flats at 12, 6, 3 and 9 are 20.6 and 16.8 long and the diagonals 15.2; sides bow
-  out by about 0.4. The mirror flank flares 0.5 on its way down.
+  corners at (10.2, 19.4) and (20.0, 8.5); the ring's foot at (10.4, 20.15) and (20.35, 8.65). Sides bow out by 0.62 at 12 and 6,
+  0.15 at 3 and 9, 0.1 on the slanted ones. (A first reading gave corners at (10.3, 19.9) and (20.3, 8.4) and one bow of 0.4; laid
+  over FRONT it stood off at 12 and 6, so it was read again.)
 - Flange: lume blocks 15.4 to 16.0, 2.5 wide at 12, 1.55 at the others; minute grooves 14.2 to 15.75; break of slope at 14.9; foot 13.9.
 - Step ring of fine circles 12.6 to 13.85. Central field inside 12.55, cut away round each marker by 0.5 to 0.7 mm.
 - Markers, each a bent bar with fine lengthwise lines: a bright lip 14.65 to 15.05, a slope 13.3 to 14.65, a flat arm in to 11.0
@@ -99,13 +100,21 @@ check: the 44.4 mm across the guards then comes out at 739 px, as measured.
 - Clasp: a curved brushed cover 31.5 x 20.8 with G-SHOCK pressed in across its 6 o'clock end, tops towards 6; a pusher in each
   flank; three spring-bar holes in each flank near its 12 end and one more towards the other; polished blades with two ribs.
 
+## Back [R]
+
+WEBC's studio picture and ABTW's, each turned square through its four screws; the two agree to about 0.3 mm.
+
+- Screws at (10.8, 16.08), heads 2.8 across with a slot and a cross. The raised round: outer line 16.8, foot of its shoulder 16.3,
+  flat from 14.3. Plate 18.2 from the centre at 3 and 9, 18.3 at 12 and 6. Brushed along the 12-6 line.
+- Black resin round it, #1d1d1d to #373739 on WEBC, with a tongue at 12 and at 6 that goes down inside the end link.
+
 ## Wording [R]
 
 - Bezel, engraved: G-SHOCK (12), PROTECTION (6), ADJUST (10), LIGHT (2), MODE (8), START (4). FRONT.
 - Dial: G-SHOCK, CASIO, WR 20BAR, DST, HND, MUTE, ALM, SIG; sub-dial SU M T W T F S. FRONT.
 - Case back, WEBC's studio picture and ABTW: round the outside, clockwise from the left, CASED IN CHINA, WATER RESIST 20BAR, 5611 in a
   round-cornered frame, GM-2110D, ST.STEEL BACK, JAPAN MOV'T EL. Inside a thin circle CASIO, a script G, SHOCK RESIST in a shield over a
-  hatched triangle, and SHOCK ABSORBING STRUCTURE along the bottom. 5611 stands at the top, towards 12. ABTW's watch also has a
+  triangle that is duller than the plate (built plain: no hatching could be made out for certain), and SHOCK ABSORBING STRUCTURE along the bottom. 5611 stands at the top, towards 12. ABTW's watch also has a
   code, "E6HXBB", and TK's another: they belong to one watch each and are left off.
 - Bracelet: S-1520DV inside the end links; an arrow inside each removable link. Clasp cover: G-SHOCK.
 - Blades of the clasp: small text can be seen inside on TK's picture and cannot be read. Left plain.

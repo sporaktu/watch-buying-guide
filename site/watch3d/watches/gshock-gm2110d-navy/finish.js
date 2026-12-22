@@ -11,7 +11,7 @@ export const COL = {
   lume: 0xafc3c3,       // the blocks on the flange; the hands' inlays aebfc3
   lcd: 0xa4a89a,        // the display's ground
   lcdInk: 0x23242c,
-  resin: 0x292a2d,      // the glass-fibre resin case under the steel; in the pictures 17181a to 3a3b3d
+  resin: 0x292a2d,      // the glass-fibre resin case under the steel; 1d1d1d to 373739 on WEBC's back [R]
 };
 /**
  * The colour a material needs so that hex is what is seen: the stage's tone mapping (three.js's Neutral) takes the greyness out of dark
