@@ -151,7 +151,7 @@ function printed() {
  * the lacquer turns to grey granite at a slant. What shows of the grain in a close-up is a light and dark side given to each
  * bump in the black itself, even on average, so it cannot wash the dial out; it fades where a bump is smaller than a pixel.
  */
-const TOOTH = { bump: 0.085, depth: 0.25, sheen: 0.16, size: 0.11, shade: 1.1, black: 0x232526 };   // mm, lean, specular, mm [R], strength [E], colour
+const TOOTH = { bump: 0.085, depth: 0.25, sheen: 0.16, size: 0.11, shade: 0.8, black: 0x232526 };   // mm, lean, specular, mm [R], strength [E], colour
 function lacquerOf(F) {
   const m = F.dial.clone(), base = m.onBeforeCompile;
   m.vertexColors = true; m.specularIntensity = TOOTH.sheen;

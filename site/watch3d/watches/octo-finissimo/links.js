@@ -1,5 +1,5 @@
-// The Octo Finissimo's link and what the bracelet and the clasp share: flat satin steel with sharp, hair-thin polished
-// edges, polished flanks, and a polished tongue that lies a little lower in the next link's notch.
+// The Octo Finissimo's link and what the bracelet and the clasp share: slim satin steel, its outer face barely crowned and
+// rounded over at both ends, with polished flanks and a polished tongue that lies a little lower in the next link's notch.
 // A link's own frame: its pin A at the origin, the next pin B at (0, pitch, 0), +z the outer face, x across the band. Its
 // EARS stand round pin A, towards the watch's case, with the NOTCH between them; its TONGUE runs out round pin B.
 // Read off [R]: 103297-front-maker-1, -back-maker-1, -side-maker-1, bracelet-timeandtide-5, and the clasp photographs of
@@ -8,15 +8,20 @@ import { Faces, add } from './solid.js';
 import { BAND, bandWidth } from './band.js';
 
 export const R = BAND.r, GAP = BAND.gap, P = BAND.pitch;
-export const HAIR = 0.07;          // [E] width of the polished line on every sharp outer edge: a flat bevel, so that it lights up whole and does not sparkle
-const EAR_TOP = 0.4;               // [R] polished round on the ears' outer edge towards the case (side picture, 20 px at 51 a mm)
+export const HAIR = 0.09;          // [E] width of the polished line on every sharp outer edge: a flat bevel, and no thinner, or it sparkles from afar
+// The outer face along the band: highest at `y`, it falls in one curve towards the ears and in a flatter one to the far end,
+// then turns over in a round. The ears stand behind the pin, so at a joint that turns 21 degrees they swing outwards; the
+// fall takes that up, and the row of links reads as one smooth band (the check at the end of bracelet.js).
+const CROWN = { y: 3.0, ears: 0.3, far: 0.03 };   // [E] fitted to that check: how far each curve would fall by the link's end, were it not rounded there
+const ROUND = { ears: 0.7, far: 0.6 };             // [E] the flank's outer corners, more generous than the maker's side picture (about 0.4 at the ears, sharper at the far end) so that the band has no steps; Fratello s2-04 shows them round
+const SATIN = 30;                  // [E] degrees the brushing follows a round before the polished line takes over
 const EAR_LOW = 0.85;              // [R] the big round on their wrist side; it is also what lets a joint turn 21 degrees
 const END_LOW = 0.4;               // [R] round of the other end, wrist side
 const NOTCH_LOW = 0.5;             // [R] round of the notch's wall, wrist side
 const NOSE = 0.5;                  // [R] round of the tongue's tip, outer side: the dark line behind the tongue is this and the gap
 const SIDE = 0.07;                 // [R] open line beside the tongue
 export const DROP = BAND.tongueDrop, TOP = R - DROP;
-export const Y_NOTCH = R + GAP, Y_END = P - R - GAP;   // the notch's wall and the end of the satin
+export const Y_NOTCH = R + GAP, Y_END = P - R - GAP;   // the notch's wall and the end of the link's body
 const EAR = BAND.earW;
 const BOW = { flank: [0.1, 0.06], tongue: [0.07, 0.035] };   // [E] how far the polished flats lean at their ends: along and across, about 2 to 6 degrees
 
@@ -57,15 +62,16 @@ export const seat = (at, heading, sy) => {
   return { p: ([x, y, z]) => [x, sy * (at[0] + y * c - z * s), at[1] + y * s + z * c], n: ([x, y, z]) => [x, sy * (y * c - z * s), y * s + z * c] };
 };
 
-/** A run of points swept across the band from x0 to x1 (numbers or functions of y). shade: grey, or a function of the point. */
-export function across(F, pts, x0, x1, shade = 1) {
+/** A run of points swept across the band through each x of xs (numbers or functions of y). shade: grey, or a function of the point. */
+export function sweep(F, pts, xs, shade = 1) {
   const at = (x, y) => (typeof x === 'function' ? x(y) : x);
-  let s = 0;
+  let s = pts[0].s ?? pts[0].y;
   return F.grid(pts.map((q, i) => {
     if (i) s += Math.hypot(q.y - pts[i - 1].y, q.z - pts[i - 1].z);
-    return [x0, x1].map(x => ({ p: [at(x, q.y), q.y, q.z], n: [0, q.ny, q.nz], uv: [pts[0].y + s, -at(x, q.y)], g: typeof shade === 'function' ? shade(q, i / (pts.length - 1)) : shade }));
+    return xs.map(x => ({ p: [at(x, q.y), q.y, q.z], n: [0, q.ny, q.nz], uv: [s, -at(x, q.y)], g: typeof shade === 'function' ? shade(q, i / (pts.length - 1)) : shade }));
   }));
 }
+export const across = (F, pts, x0, x1, shade) => sweep(F, pts, [x0, x1], shade);
 /** An upright face across the band at y, from z0 to z1, looking along dir (1 or -1). */
 export const wall = (F, y, z0, z1, x0, x1, dir, g0 = 1, g1 = g0) => {
   const at = (x) => (typeof x === 'function' ? x(y) : x);
@@ -79,8 +85,8 @@ export const wall = (F, y, z0, z1, x0, x1, dir, g0 = 1, g1 = g0) => {
 export function flank(F, o, half, s, holes = [], g = 1) {
   const m = half(1) - half(0), out = [s, -m, 0], e = HAIR, land = (q) => q.to || [q.y - q.ny * e, q.z - q.nz * e];
   F.grid([...o, o[0]].map((q) => {
-    const [y, z] = land(q), lean = (a, b) => [s * b, q.ny * a - m * b, q.nz * a];
-    return [{ p: [s * (half(q.y) - e), q.y, q.z], n: lean(0.85, 0.5) }, { p: [s * half(y), y, z], n: lean(0.5, 0.85), g }];
+    const [y, z] = land(q), lean = (a, b) => [s * b, q.ny * a - m * b, q.nz * a], k = q.nz < -0.3 ? 0.3 : 1;   // dull on the wrist side, where a bright line one pixel wide breaks into teeth
+    return [{ p: [s * (half(q.y) - e), q.y, q.z], n: lean(0.85, 0.5), g: k }, { p: [s * half(y), y, z], n: lean(0.5, 0.85), g: g * k }];
   }));
   const rim = o.map(land).filter(([y, z], i, l) => !i || Math.hypot(y - l[i - 1][0], z - l[i - 1][1]) > 1e-4);
   const ring = (h) => Array.from({ length: 28 }, (_, i) => { const a = i / 28 * 2 * Math.PI, y = h.y + h.r * Math.cos(a); return [s * half(y), y, h.z + h.r * Math.sin(a)]; });
@@ -105,15 +111,35 @@ export function widths(k) {
   const notch = (j) => bandWidth(j * P) * (0.5 - EAR);
   return { half: (y) => a + m * (y + R), notch: notch(k), tongue: notch(k + 1) - SIDE };
 }
+/**
+ * The outer face from the ears' front to the far end: points with normals, `s` the way along it, `t` the tilt in degrees.
+ * A clasp's half (groove given) falls only towards its ears; from the crown on it is flat, and its groove is left open.
+ */
+export function crown({ end = Y_END, groove = null } = {}) {
+  const side = (len, fall, re, m) => {                                   // one way from the crown (m: -1 to the ears): its curve, then its round
+    const rho = fall ? (len * len + fall * fall) / (2 * fall) : 1e6, f = Math.asin((len - re) / (rho - re)), cz = R - rho + (rho - re) * Math.cos(f), D = 180 / Math.PI;
+    const on = (d) => { const a = Math.asin(d / rho); return { y: CROWN.y + m * d, z: R - rho * (1 - Math.cos(a)), ny: m * Math.sin(a), nz: Math.cos(a), t: a * D }; };
+    const turn = (a) => ({ y: CROWN.y + m * (len - re + re * Math.sin(a)), z: cz + re * Math.cos(a), ny: m * Math.sin(a), nz: Math.cos(a), t: a * D });
+    const to = (a0, a1, n) => Array.from({ length: n }, (_, i) => turn(a0 + (a1 - a0) * (i + 1) / n));
+    return { on, last: rho * Math.sin(f), round: [...to(f, SATIN / D, 4), ...to(SATIN / D, Math.PI / 2, 7)] };
+  };
+  const a = side(CROWN.y + R, CROWN.ears, ROUND.ears, -1), b = side(end - CROWN.y, groove ? 0 : CROWN.far, ROUND.far, 1), dn = CROWN.y - Y_NOTCH;
+  const run = (e, d0, d1, n) => Array.from({ length: n }, (_, i) => e.on(d0 + (d1 - d0) * i / n));
+  const near = [...a.round.slice().reverse(), ...run(a, a.last, dn, 5), ...run(a, dn, 0, 4)];
+  const flat = (y) => ({ y, z: R, ny: 0, nz: 1, t: 0 });
+  const far = [...(groove ? [flat(CROWN.y), flat(groove[0]), flat(groove[1])] : run(b, 0, b.last, 4)), b.on(b.last), ...b.round];
+  let s = 0;
+  return [...near, ...far].map((q, i, l) => { if (i) s += Math.hypot(q.y - l[i - 1].y, q.z - l[i - 1].z); return { ...q, s }; });
+}
 /** The side outlines, for drawing and for the band's check: ears with body, and the body between them without its tongue. */
 export function outlines({ end = Y_END, low = END_LOW, groove = null } = {}) {
-  const front = [...arc(EAR_TOP - R, R - EAR_TOP, EAR_TOP, 90, 180, 6), ...arc(EAR_LOW - R, EAR_LOW - R, EAR_LOW, 180, 270, 12)];
-  const back = [...arc(end - low, low - R, low, 270, 360, 8), ...arc(end - HAIR - 0.01, R - HAIR - 0.01, HAIR + 0.01, 0, 90, 4)];
-  const hollow = groove ? hollowOf(groove) : [], lip = (k) => [groove[k] + (k ? HAIR : -HAIR), R - HAIR], flat = (k) => ({ y: groove[k], z: R, ny: 0, nz: 1, to: lip(k) });
+  const top = crown({ end, groove }), front = arc(EAR_LOW - R, EAR_LOW - R, EAR_LOW, 180, 270, 12), back = arc(end - low, low - R, low, 270, 360, 8);
+  const hollow = groove ? hollowOf(groove) : [], lip = (k) => [groove[k] + (k ? HAIR : -HAIR), R - HAIR];
   const cut = hollow.map((q, i) => (q.z > R - HAIR ? { ...q, to: lip(i < hollow.length / 2 ? 1 : 0) } : q));
-  const ears = [...front, ...back, ...(groove ? [flat(1), ...cut, flat(0)] : [])];
-  const body = [[Y_NOTCH, R], [Y_NOTCH, NOTCH_LOW - R], [Y_NOTCH + NOTCH_LOW, -R], [end - low, -R], [end, low - R], [end, R]];
-  return { ears, front, back, hollow, body };
+  const over = top.slice().reverse().flatMap((q) => (!groove || !groove.includes(q.y) ? [q] : q.y === groove[1] ? [{ ...q, to: lip(1) }, ...cut] : [{ ...q, to: lip(0) }]));
+  const ears = [...over, ...front, ...back];
+  const body = [...top.filter(q => q.y > Y_NOTCH - 1e-6).reverse().map(q => [q.y, q.z]), [Y_NOTCH, NOTCH_LOW - R], [Y_NOTCH + NOTCH_LOW, -R], [end - low, -R], [end, low - R]];
+  return { ears, top, front, back, hollow, body };
 }
 /** The clasp's groove from y0 to y1, `deep` at its middle: part of a round, from its far lip to its near one. */
 function hollowOf([y0, y1, deep]) {
@@ -122,61 +148,63 @@ function hollowOf([y0, y1, deep]) {
 }
 
 /**
- * One link, or with `clasp` one half of the clasp: { end (its y at the seam), groove: [y0, y1, depth] }, which has no
- * tongue. w: from widths(). pins: flank holes [{ y, z, r, slotted }].
+ * One link, or with `clasp` one half of the clasp: { end (its y at the seam), groove: [y0, y1, depth], cut: openings in its
+ * plate, loops of [x, y] }, which has no tongue. w: from widths(). pins: flank holes [{ y, z, r, slotted }].
  */
 export function addLink(K, w, { clasp = null, pins = [] } = {}) {
-  const { satin: S, bright: B } = K, { half, notch: xn, tongue: xt } = w, rim = (y) => half(y) - HAIR, up = [0, 0, 1], down = [0, 0, -1];
-  const end = clasp ? clasp.end : Y_END, low = clasp ? 0.75 : END_LOW, o = outlines({ end, low, groove: clasp && clasp.groove });
-  const yA = EAR_TOP - R, yU = EAR_LOW - R, yT = end - HAIR - 0.01, side = (s, x0, x1) => [(y) => s * (typeof x0 === 'function' ? x0(y) : x0), (y) => s * x1(y)];
+  const { satin: S, bright: B } = K, { half, notch: xn, tongue: xt } = w, rim = (y) => half(y) - HAIR, edge = (y) => -rim(y), up = [0, 0, 1], down = [0, 0, -1];
+  const end = clasp ? clasp.end : Y_END, low = clasp ? 0.75 : END_LOW, o = outlines({ end, low, groove: clasp && clasp.groove }), T = o.top;
+  const yU = EAR_LOW - R, side = (s, x0, x1) => [(y) => s * (typeof x0 === 'function' ? x0(y) : x0), (y) => s * x1(y)];
   const Z = (z, list) => list.map(([x, y]) => [x, y, z]), both = (list) => [...list, ...list.slice().reverse().map(([x, y]) => [-x, y])];
+  const iN = T.findIndex(q => q.y > Y_NOTCH - 1e-6), iF = T.findIndex(q => q.t < SATIN + 1e-6), iB = T.length - 1 - T.slice().reverse().findIndex(q => q.t < SATIN + 1e-6), last = T.length - 1;
 
-  // --- outer face, ears and body in one plane ---
-  const stop = clasp ? clasp.groove[0] : yT;
-  S.face(Z(R, both([[xn, Y_NOTCH], [xn, yA], [rim(yA), yA], [rim(stop), stop]])), up);
-  B.edge([-xn, Y_NOTCH, R], [xn, Y_NOTCH, R], up, [0, -1, 0], 0.045);
-  // --- wrist face: ears, body and the tongue's underside in one plane too ---
+  // --- outer face: ears and body are one curved surface ---
+  const stop = clasp ? T.findIndex(q => q.y === clasp.groove[0]) : iB;
+  sweep(S, T.slice(iN, stop + 1), [edge, -xn, xn, rim]);
+  // --- wrist face: ears, body and the tongue's underside in one plane ---
   const tip = P + R - EAR_LOW, lowEnd = end - low, inner = Y_NOTCH + NOTCH_LOW;
   S.face(Z(-R, both([[xn, inner], [xn, yU], [rim(yU), yU], [rim(lowEnd), lowEnd], ...(clasp ? [] : [[xt, lowEnd], [xt, tip]])])), down);
   // --- the notch's wall ---
-  wall(B, Y_NOTCH, NOTCH_LOW - R, R, -xn, xn, -1, 0.05, 0.24);   // it stands in the dark behind the tongue: a thin black line in every photograph
+  wall(B, Y_NOTCH, NOTCH_LOW - R, T[iN].z, -xn, xn, -1, 0.05, 0.24);   // it stands in the dark behind the tongue: a thin black line in every photograph
   const under = arc(inner, NOTCH_LOW - R, NOTCH_LOW, 180, 270, 7);
   across(S, under, -xn, xn, (q, t) => 0.12 + 0.88 * t);
   for (const s of [1, -1]) {
     // --- the ears' rounded ends, and their sides in the notch ---
     const [a, b] = side(s, xn, rim);
-    across(B, o.front.slice(0, 7), a, b, (q, t) => 1 - 0.75 * t);
-    wall(S, -R, EAR_LOW - R, R - EAR_TOP, a, b, -1, 0.15, 0.25);
-    across(S, o.front.slice(7), a, b, (q, t) => 0.15 + 0.85 * t);
-    S.face([...o.front.map(q => [s * xn, q.y, q.z]), ...under.slice().reverse().map(q => [s * xn, q.y, q.z]), [s * xn, Y_NOTCH, R]], [-s, 0, 0], [0, 1, 0], { g: (p) => (p[2] > R - 0.05 ? 0.6 : 0.2) });
-    B.edge([s * xn, yA, R], [s * xn, Y_NOTCH, R], up, [-s, 0, 0], 0.04);
-    // --- the far end beside the tongue (or the whole end of the clasp's plate) ---
+    across(S, T.slice(iF, iN + 1), a, b);
+    across(B, T.slice(0, iF + 1), a, b, (q, t) => 0.25 + 0.75 * t);
+    wall(S, -R, EAR_LOW - R, T[0].z, a, b, -1, 0.15, 0.25);
+    across(S, o.front, a, b, (q, t) => 0.15 + 0.85 * t);
+    S.face([...T.slice(0, iN + 1).reverse(), ...o.front, ...under.slice().reverse()].map(q => [s * xn, q.y, q.z]), [-s, 0, 0], [0, 1, 0], { g: (p) => (p[2] > TOP ? 0.6 : 0.2) });
+    // --- the far end beside the tongue ---
     if (!clasp) {
-      const [c, d] = side(s, xt, rim);
-      wall(S, Y_END, low - R, R - HAIR - 0.01, c, d, 1, 0.12, 0.45);
-      across(S, o.back.slice(0, 9), c, d, (q, t) => 1 - 0.88 * t);
+      const [c, d] = side(s, xt, rim), y0 = tongueFrom(T);
+      wall(S, Y_END, low - R, T[last].z, c, d, 1, 0.12, 0.35);
+      across(S, o.back, c, d, (q, t) => 1 - 0.88 * t);
       const nose = [...arc(P + R - NOSE, TOP - NOSE, NOSE, 90, 0, 6), ...arc(tip, EAR_LOW - R, EAR_LOW, 0, -90, 8)];
-      B.face([[s * xt, Y_END, TOP], ...nose.map(q => [s * xt, q.y, q.z]), ...o.back.slice(0, 9).map(q => [s * xt, q.y, q.z])], [s, 0, 0], [0, 1, 0], { g: (p) => (p[2] > TOP - 0.05 ? 0.6 : 0.2) });
-      B.edge([s * xt, Y_END, TOP], [s * xt, P + R - NOSE, TOP], up, [s, 0, 0], 0.04);
+      B.face([[s * xt, y0, TOP], ...nose.map(q => [s * xt, q.y, q.z]), ...o.back.map(q => [s * xt, q.y, q.z]), [s * xt, Y_END, T[last].z]], [s, 0, 0], [0, 1, 0], { g: (p) => (p[2] > TOP - 0.05 ? 0.6 : 0.2) });
     }
     flank(B, o.ears, half, s, pins);
     for (const p of pins) pinEnd(K, p, half, s, p.slotted);
   }
-  across(B, bevel(o.back.slice(9)), (y) => -rim(y), rim, 1);                                          // the hairline over the far end
+  across(B, T.slice(iB), edge, rim, (q, t) => 1 - 0.6 * t);                                          // the polished line over the far end
   if (clasp) {
-    const [y0, y1] = clasp.groove, wide = [(y) => -rim(y), rim];
-    S.face(Z(R, both([[rim(y1), y1], [rim(yT), yT]])), up);
-    across(B, o.hollow, ...wide, (q) => 0.4 + 0.6 * (q.z - (R - clasp.groove[2])) / clasp.groove[2]);
-    for (const [y, n] of [[y0, o.hollow[14]], [y1, o.hollow[0]]]) B.edge([-rim(y), y, R], [rim(y), y, R], up, [0, n.ny, n.nz], 0.045);
-    wall(S, end, low - R, R - HAIR - 0.01, ...wide, 1, 0.12, 0.45);
-    across(S, o.back.slice(0, 9), ...wide, (q, t) => 1 - 0.88 * t);
-  } else addTongue(K, xt);
+    const [y0, y1] = clasp.groove, i1 = T.findIndex(q => q.y === y1), yF = T[i1 + 1].y;
+    S.face(Z(R, both([[rim(y1), y1], [rim(yF), yF]])), up, [0, 1, 0], { holes: (clasp.cut || []).map(l => Z(R, l)) });
+    across(S, T.slice(i1 + 1, iB + 1).map(({ s, ...q }) => q), edge, rim);
+    across(B, o.hollow, edge, rim, (q) => 0.4 + 0.6 * (q.z - (R - clasp.groove[2])) / clasp.groove[2]);
+    for (const [y, n] of [[y0, o.hollow[14]], [y1, o.hollow[0]]]) B.edge([-rim(y), y, R], [rim(y), y, R], up, [0, n.ny, n.nz], HAIR);
+    wall(S, end, low - R, T[last].z, edge, rim, 1, 0.12, 0.35);
+    across(S, o.back, edge, rim, (q, t) => 1 - 0.88 * t);
+  } else addTongue(K, xt, tongueFrom(T));
 }
-/** The polished tongue, from the end of the satin round pin B: its face, its rounded tip and the little riser behind it. */
-export function addTongue(K, xt) {
+/** Where the tongue's face comes out of the round at the end of a link's body. */
+const tongueFrom = (T) => { const i = T.findIndex(q => q.y > CROWN.y && q.z < TOP), a = T[i - 1], b = T[i]; return a.y + (b.y - a.y) * (a.z - TOP) / (a.z - b.z) - 0.02; };
+/** The polished tongue, from the end of the satin round pin B: its face and its rounded tip, and with `riser` the little wall behind it. */
+export function addTongue(K, xt, y0 = Y_END, riser = false) {
   const { satin: S, bright: B } = K, y1 = P + R - NOSE;
-  B.bowed(([x, y]) => [BOW.tongue[0] * x / xt, BOW.tongue[1] * (2 * y - Y_END - y1) / (y1 - Y_END), 0], () => B.face([[-xt, Y_END, TOP], [xt, Y_END, TOP], [xt, y1, TOP], [-xt, y1, TOP]], [0, 0, 1], [1, 0, 0]));
-  wall(B, Y_END, TOP, R - HAIR - 0.01, -xt, xt, 1, 0.7, 0.95);
+  B.bowed(([x, y]) => [BOW.tongue[0] * x / xt, BOW.tongue[1] * (2 * y - y0 - y1) / (y1 - y0), 0], () => B.face([[-xt, y0, TOP], [xt, y0, TOP], [xt, y1, TOP], [-xt, y1, TOP]], [0, 0, 1], [1, 0, 0]));
+  if (riser) wall(B, Y_END, TOP, R - HAIR - 0.01, -xt, xt, 1, 0.7, 0.95);
   across(B, arc(y1, TOP - NOSE, NOSE, 90, 0, 8), -xt, xt, (q, t) => 1 - 0.75 * t);
   wall(S, P + R, EAR_LOW - R, TOP - NOSE, -xt, xt, 1, 0.15, 0.25);
   across(S, arc(P + R - EAR_LOW, EAR_LOW - R, EAR_LOW, 0, -90, 12), -xt, xt, (q, t) => 0.15 + 0.85 * t);
