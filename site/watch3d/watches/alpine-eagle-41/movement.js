@@ -152,7 +152,8 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   const mat = {
     bridge: K.snail({ color: PLATE, arms: 330, twist: 2.41, dish: 0.17, roughness: 0.34, anisotropy: 0.7, tone: 0.2, envMapIntensity: 1.15 }),
     plate: K.snail({ color: PLATE, arms: 420, twist: 5.97, dish: 0.17, roughness: 0.34, anisotropy: 0.7, tone: 0.2, envMapIntensity: 1.15 }),
-    perlage: K.perlage({ color: 0x8f887e, pitch: 0.72, spot: 0.86, dish: 0.07, relief: 0.06, tone: 0.2 }),
+    perlage: K.perlage({ color: 0x8f887e, pitch: 0.72, spot: 0.86, dish: 0.035, relief: 0.03, tone: 0.16, roughness: 0.4 }),
+    holder: F.satin.clone(),
     brushed: K.brushed({ color: PLATE, angle: -4 * DEG, fine: 0.05 }),
     cover: K.brushed({ color: 0xe0dbd1, angle: 8 * DEG, fine: 0.03, tone: 0.05, relief: 0.03, roughness: 0.46, anisotropy: 0.3 }),
     turned: K.grain({ color: 0xdcd7cd, ownCentre: true, fine: 0.04 }),
@@ -164,6 +165,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     edge: F.polished, shadow: F.shadow,
     ink: new THREE.MeshStandardMaterial({ color: 0x070708, metalness: 0, roughness: 0.55 }),
   };
+  mat.holder.color.setHex(0x77777a); mat.holder.roughness = 0.5;
   mat.jewel.color.setHex(0x58203f); mat.jewel.emissive.setHex(COL.jewel); mat.jewel.emissiveIntensity = 0.06; mat.jewel.envMapIntensity = 0.9; mat.jewel.specularIntensity = 1;
   const bag = {};
   // the gilt parts are grained round their own middles: a part that names none takes its box's
@@ -314,9 +316,9 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   for (const gap of [[[4.7, 9.6], [6.2, 8], [7, 8.2], [9.4, 9.2], [9.1, 10]], [[10.6, 0.6], [13.5, 1.5], [13.4, 2.3], [10.6, 1.6]], [[-8, -6], [-8.4, -7], [-11.2, -8.2], [-11.4, -7.2]]]) add('shadow', face(ccw(gap.map(q => q.map(P.mm))), [], Z_PLATE - 0.95));
   // the foot of the main bridge's wall over the balance (press picture): it hides the rim just where the back picture is black
   add('shadow', face(ccw([[5.0, -0.9], [8.5, -0.7], [8.6, -1.4], [7.8, -1.62], [6.6, -1.66], [5.4, -1.8]].map(q => q.map(P.mm))), [], Z_FACE - 0.98));
-  // the holding ring: dark from the outer plates' edge on, as the picture shows it; it closes the case to radius 16.
+  // the holding ring: grey metal in the shade of the back's lip, from the outer plates' edge on; it closes the case to radius 16.
   // The balance's rim reaches out to 14.0, so the ring's wall stands just outside that
-  add('shadow', turned([0, 0], [[P.mm(13.3), Z_FLOOR + 0.03], [P.mm(13.57), Z_FLOOR + 0.03], [P.mm(13.57), Z_PLATE - 0.26], [16, Z_PLATE - 0.26], [16, Z_FLOOR]], 120));
+  add('holder', turned([0, 0], [[P.mm(13.3), Z_FLOOR + 0.03], [P.mm(13.57), Z_FLOOR + 0.03], [P.mm(13.57), Z_PLATE - 0.26], [16, Z_PLATE - 0.26], [16, Z_FLOOR]], 120));
 
   // ---- the balance cock and the regulator over the balance
   const B = P.BALANCE, R = P.REG;
