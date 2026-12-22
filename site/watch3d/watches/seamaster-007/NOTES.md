@@ -137,8 +137,9 @@ photographs, 1.42 in Omega's picture and 1.16 here.
 
 The titanium is `makeTitanium(M)` from `kit/materials.js`. The hands and the marker frames are the kit's brushed steel with
 their own darker colour. The case, the clasp's cover and the wire of the mesh are the kit's satin titanium with one
-addition: its mirror at grazing angles is taken down where the vertex colour says a face lies deep, in the weave, in the
-clasp's slot or in the gap under the bezel. Without it every coil ended in a white spark and the gaps showed white dashes.
+addition, `satinFix` (see Tricks): its mirror at grazing angles is taken down where the vertex colour says a face lies deep, in
+the weave, in the clasp's slot or in the gap under the bezel, and small faces where the brushing has no direction are plain
+satin. Without it every coil ended in a white spark, and the clasp and the gaps showed white dashes.
 
 ## Known faults
 
@@ -146,10 +147,8 @@ clasp's slot or in the gap under the bezel. Without it every coil ended in a whi
 - At low angles a few pale specks run along the outer edge of the insert: bevels thinner than a pixel, not gaps.
 - At 30 mm one inner edge of the hour hand looks slightly jagged.
 - Seen square-on, the disc of the case back is darker than in Omega's picture of it.
-- From behind, a white glint breaks up along the flank above the crown: a lamp met at a glancing angle on a face seen almost
-  edge-on, scattered by the brushing. Its shape is right, its sparkle is harsher than metal's.
-- Also from behind, the ends of the push-pieces and the lower edge of the clasp's slot flash white at some angles: the front
-  lamp met edge-on. Satin metal does this, but here the flash clips.
+- From behind, a small bright glint breaks up into streaks where the crown guard meets the lug: a lamp met at a glancing angle
+  on a face seen almost edge-on. Its place is right, its sparkle is harsher than metal's.
 - The lugs may be about 0.4 mm long: the square picture of the back suggests less than the 24.8 used here, which keeps Omega's
   own 49.60 from tip to tip.
 

@@ -25,7 +25,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'seamaster-007',
   label: '3D model of a titanium dive watch with a matt brown dial, cream markers, a broad arrow, a brown bezel ring and a woven titanium mesh bracelet. Drag to turn.',
-  hint: 'Drag to turn. Press the bezel\'s scalloped edge to turn it a click, or drag the edge round: it only goes anticlockwise.',
+  hint: 'Drag to turn. Press or drag the bezel\'s edge to turn it anticlockwise.',
   caption: 'After the Omega Seamaster Diver 300M 007 Edition, ref. 210.90.42.20.01.001.',
 };
 
