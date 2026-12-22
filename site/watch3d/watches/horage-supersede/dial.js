@@ -110,12 +110,13 @@ function lacquer(base, U) {
         blue *= smoothstep( 0.0, 0.07, lit ) * plan.g;       // no light, no blue: the night view falls to black
         vec3 outgoingLight = mix( blue, totalDiffuse + totalSpecular, plan.r );`);
   };
+  if (globalThis.HORAGE_RAW) { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('vec3 outgoingLight = mix( blue', 'raw = vec4( lit / 5.0, dot( getIBLRadiance( geometryViewDir, geometryNormal, 1.0 ), vec3( 0.2126, 0.7152, 0.0722 ) ) / 5.0, plan.r, 1.0 );\n vec3 outgoingLight = mix( blue').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor = raw;').replace('void main() {', 'vec4 raw;\nvoid main() {'); }; }
   m.customProgramCacheKey = () => 'horage supersede dial';
   return m;
 }
 
 // ---------------------------------------------------------------------------------------------- date
-/** The disc as far as the window shows it, painted with the day. Numerals 1.75 tall with a 0.2 pen, wider than the bezel's. */
+/** The disc as far as the window shows it, painted with the day. Numerals 1.75 tall with a 0.235 pen, wider than the bezel's. */
 function dateDisc(F, aniso) {
   const w = D.dateOpenX1 - D.dateOpenX0 + 0.5, h = 2 * D.dateOpenY + 0.5, k = 180, c = document.createElement('canvas');
   c.width = Math.round(w * k); c.height = Math.round(h * k);
@@ -130,7 +131,7 @@ function dateDisc(F, aniso) {
     // the frame stands over the disc and shades its edge, most from above
     for (const [a, v] of [[0.75, 0.06], [0.5, 0.1], [0.34, 0.14]]) { x.fillStyle = `rgba(20,24,30,${v})`; const q = a * k; x.fillRect(0, 0, c.width, q * 1.15); x.fillRect(0, c.height - q * 0.8, c.width, q * 0.8); x.fillRect(0, 0, q, c.height); x.fillRect(c.width - q, 0, q, c.height); }
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2); x.strokeStyle = `#${COL.dateInk.toString(16).padStart(6, '0')}`;
-    const pen = 0.2, wide = 1.32, lines = word(String(day), 1.75 - pen, { track: 0.27 }).map(l => l.map(([a, b]) => [a * wide, b]));
+    const pen = 0.235, wide = 1.3, lines = word(String(day), 1.75 - pen, { track: 0.27 }).map(l => l.map(([a, b]) => [a * wide, b]));
     ink(x, lines, pen, 0, -0.07 - (1.75 - pen) / 2); t.needsUpdate = true;
   };
   return { mesh, set, dispose() { g.dispose(); m.dispose(); t.dispose(); } };

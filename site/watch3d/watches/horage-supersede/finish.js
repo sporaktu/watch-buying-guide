@@ -54,7 +54,7 @@ export function makeFinish(M, room) {
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.75, roughness: 0.4, clearcoat: 0, envMapIntensity: 1 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.05, roughness: 0.55 });
   F.dateDisc = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0.1, roughness: 0.55 });
-  F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3 });
+  F.orange = new THREE.MeshPhysicalMaterial({ color: 0xe04a0a, metalness: 0, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lumeDay, metalness: 0, roughness: 0.65 });
   F.lume.userData.lume = { color: COL.lumeNight, strength: 1 };
   F.pip = F.lume.clone(); F.pip.userData.lume = { color: COL.pipNight, strength: 0.9 };

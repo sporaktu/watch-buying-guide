@@ -1,7 +1,6 @@
 // The round-ended single-stroke lettering this watch uses everywhere but in its logo: printed on the dial, on the bezel, and cut
 // with a round tool into the case back. Letters are lines, in cap heights, y up from the baseline; the caller gives the pen's width.
 import * as THREE from '../../vendor/three.module.js';
-import { merge } from '../../kit/geo.js';
 
 const RAD = Math.PI / 180;
 /** Points on an ellipse from a0 to a1 degrees, anticlockwise from +x. */
@@ -88,34 +87,51 @@ export function ink(x, lines, width, dx = 0, dy = 0) {
 }
 
 /**
+ * A line as a run of cross-sections: each piece is [[x, y, sx, sy], ...], a point and the sideways offset that makes a ribbon of the
+ * given half width there, mitred through gentle bends and split at sharp ones. tips: the points that need a round pad, and the way the
+ * line leaves there (null at a corner, where the pad is a full disc).
+ */
+export function ribbon(l0, half, split = 0.75) {
+  const l = l0.filter((p, i) => !i || Math.hypot(p[0] - l0[i - 1][0], p[1] - l0[i - 1][1]) > 1e-5), n = l.length, closed = n > 3 && Math.hypot(l[0][0] - l[n - 1][0], l[0][1] - l[n - 1][1]) < 1e-4;
+  const d = l.slice(1).map((b, i) => { const v = [b[0] - l[i][0], b[1] - l[i][1]], k = Math.hypot(...v); return [v[0] / k, v[1] / k]; });
+  const turn = (a, b) => Math.abs(Math.atan2(a[0] * b[1] - a[1] * b[0], a[0] * b[0] + a[1] * b[1]));
+  const side = (a, b) => { const v = [a[0] + b[0], a[1] + b[1]], k = Math.hypot(...v), c = (v[0] * a[0] + v[1] * a[1]) / k; return [-v[1] / k * half / c, v[0] / k * half / c]; };
+  const loop = closed && turn(d[n - 2], d[0]) < split, pieces = [], tips = [];
+  let run = [];
+  l.forEach((p, i) => {
+    const a = i ? d[i - 1] : loop ? d[n - 2] : d[0], b = i < n - 1 ? d[i] : loop ? d[0] : d[n - 2];
+    if (turn(a, b) < split) { run.push([...p, ...side(a, b)]); return; }
+    run.push([...p, ...side(a, a)]); pieces.push(run); run = [[...p, ...side(b, b)]]; tips.push([p, null]);
+  });
+  pieces.push(run);
+  if (!loop) { if (closed) tips.push([l[0], null]); else tips.push([l[0], [-d[0][0], -d[0][1]]], [l[n - 1], d[n - 2]]); }
+  return { pieces, tips };
+}
+
+/**
  * Lines cut by a round tool, laid a hair above a face at height h (facing +Z). They are flat ribbons whose normals are those of a
  * hollow groove, so each line mirrors the light the way a cut does, one wall bright and the other dark; vertex colour darkens the floor.
  */
-export function grooves(lines, width, h, { steep = 62, floor = 0.42 } = {}) {
-  const parts = [], N = 6, half = width / 2;
+export function grooves(lines, width, h, { steep = 50, floor = 0.5 } = {}) {
+  const P = [], Nn = [], C = [], N = 8, half = width / 2;
   lines.forEach((l0, li) => {
-    const l = l0.filter((p, i) => !i || Math.hypot(p[0] - l0[i - 1][0], p[1] - l0[i - 1][1]) > 1e-5);
-    const z = h + (li % 7) * 0.0006, P = [], Nn = [], C = [];
-    const put = (c, d, u) => { const a = u * steep * RAD, s = Math.sin(a), k = floor + (1 - floor) * u ** 4; P.push(c[0] + d[0] * u * half, c[1] + d[1] * u * half, z); Nn.push(-d[0] * s, -d[1] * s, Math.cos(a)); C.push(k, k, k); };
-    const tri = (a, b, c) => { a(); b(); c(); };
-    for (let i = 0; i + 1 < l.length; i++) {
-      const a = l[i], b = l[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), side = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], other = [-side[0], -side[1]];
-      const col = (c, k) => () => { const u = k / N * 2 - 1; put(c, u < 0 ? other : side, Math.abs(u)); };
-      for (let k = 0; k < N; k++) { tri(col(a, k), col(b, k), col(b, k + 1)); tri(col(a, k), col(b, k + 1), col(a, k + 1)); }
+    const z = h + (li % 7) * 0.0006, { pieces, tips } = ribbon(l0, half);
+    // u from -1 to 1 across the cut, (sx, sy) the full offset at u = 1
+    const put = (x, y, sx, sy, u, dz = 0) => { const k = Math.hypot(sx, sy) || 1, a = u * steep * RAD, s = Math.sin(a), v = floor + (1 - floor) * u ** 4; P.push(x + sx * u, y + sy * u, z + dz); Nn.push(-sx / k * s, -sy / k * s, Math.cos(a)); C.push(v, v, v); };
+    for (const r of pieces) for (let i = 0; i + 1 < r.length; i++) for (let k = 0; k < N; k++) {
+      const u = k / N * 2 - 1, w = (k + 1) / N * 2 - 1, a = r[i], b = r[i + 1];
+      put(...a, u); put(...b, u); put(...b, w); put(...a, u); put(...b, w); put(...a, w);
     }
-    // round ends, and round pads under the corners, so no bend shows a notch
-    l.forEach((c, i) => {
-      const end = i === 0 || i === l.length - 1, turn = !end && Math.abs(Math.atan2((c[0] - l[i - 1][0]) * (l[i + 1][1] - c[1]) - (c[1] - l[i - 1][1]) * (l[i + 1][0] - c[0]), (c[0] - l[i - 1][0]) * (l[i + 1][0] - c[0]) + (c[1] - l[i - 1][1]) * (l[i + 1][1] - c[1])));
-      if (!end && turn < 0.3) return;
-      const M = 14; for (let k = 0; k < M; k++) for (const [u0, u1] of [[0, 0.55], [0.55, 1]]) {
-        const d = (j) => [Math.cos(j / M * 2 * Math.PI), Math.sin(j / M * 2 * Math.PI)], q = (j, u) => () => { const s = z; put(c, d(j), u); P[P.length - 1] = s - 0.0003; };
-        tri(q(k, u0), q(k, u1), q(k + 1, u1)); if (u0) tri(q(k, u0), q(k + 1, u1), q(k + 1, u0));
+    for (const [c, way] of tips) {
+      const M = way ? 9 : 18, a0 = way ? Math.atan2(way[1], way[0]) - Math.PI / 2 : 0, da = (way ? Math.PI : 2 * Math.PI) / M, dz = way ? 0 : -0.0003;
+      for (let k = 0; k < M; k++) for (let q = 0; q < N / 2; q++) {
+        const e = (j) => [half * Math.cos(a0 + j * da), half * Math.sin(a0 + j * da)], A = e(k), B = e(k + 1), u = q / N * 2, w = (q + 1) / N * 2;
+        put(...c, ...A, u, dz); put(...c, ...A, w, dz); put(...c, ...B, w, dz); if (q) { put(...c, ...A, u, dz); put(...c, ...B, w, dz); put(...c, ...B, u, dz); }
       }
-    });
-    const g = new THREE.BufferGeometry(), n = P.length / 3;
-    g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-    parts.push(g);
+    }
   });
-  return merge(parts);
+  const g = new THREE.BufferGeometry(), n = P.length / 3;
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(Nn, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return g;
 }

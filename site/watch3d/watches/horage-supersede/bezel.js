@@ -9,7 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, TAU, DEG } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { word } from './strokes.js';
+import { word, ribbon } from './strokes.js';
 
 const SLOPE = (D.insertZ1 - D.insertZ0) / (D.insertR1 - D.insertR0), top = (r) => D.insertZ0 + (r - D.insertR0) * SLOPE;
 const NR = -SLOPE / Math.hypot(1, SLOPE), NZ = 1 / Math.hypot(1, SLOPE);          // the cone's normal, outwards and up
@@ -59,15 +59,18 @@ const bend = (str, cap, r, deg, { wide = 1, track = 0.3 } = {}) => word(str, cap
 function strips(lines, width, up, drop = 0) {
   const s = soup(), h = width / 2, zOf = (x, y) => top(Math.hypot(x, y)) + up;
   const v = (x, y, dz = 0, n = null) => { const r = Math.hypot(x, y); return [[x, y, zOf(x, y) - dz], n || [NR * x / r, NR * y / r, NZ]]; };
-  const wall = (a, b, n) => { if (drop) s.quad(v(...a, 0, n), v(...b, 0, n), v(...b, drop, n), v(...a, drop, n)); };
-  for (const l0 of lines) {
-    const l = l0.filter((p, i) => !i || Math.hypot(p[0] - l0[i - 1][0], p[1] - l0[i - 1][1]) > 1e-5);
-    for (let i = 0; i + 1 < l.length; i++) {
-      const [a, b] = [l[i], l[i + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = [-(b[1] - a[1]) / L * h, (b[0] - a[0]) / L * h], o = (p, k) => [p[0] + n[0] * k, p[1] + n[1] * k];
+  const T = 20;
+  for (const l of lines) {
+    const { pieces, tips } = ribbon(l, h), unit = (x, y) => { const k = Math.hypot(x, y); return [x / k, y / k, 0]; };
+    for (const r of pieces) for (let i = 0; i + 1 < r.length; i++) {
+      const [a, b] = [r[i], r[i + 1]], o = (p, k) => [p[0] + p[2] * k, p[1] + p[3] * k];
       s.quad(v(...o(a, -1)), v(...o(b, -1)), v(...o(b, 1)), v(...o(a, 1)));
-      for (const k of [1, -1]) wall(o(a, k), o(b, k), [n[0] / h * k, n[1] / h * k, 0]);
+      if (drop) for (const k of [1, -1]) { const na = unit(a[2] * k, a[3] * k), nb = unit(b[2] * k, b[3] * k); s.quad(v(...o(a, k), 0, na), v(...o(b, k), 0, nb), v(...o(b, k), drop, nb), v(...o(a, k), drop, na)); }
     }
-    const T = 16; for (const c of l) for (let k = 0; k < T; k++) { const e = (j) => [Math.cos(j / T * TAU), Math.sin(j / T * TAU)], a = e(k), b = e(k + 1); s.tri(v(...c), v(c[0] + a[0] * h, c[1] + a[1] * h), v(c[0] + b[0] * h, c[1] + b[1] * h)); wall([c[0] + a[0] * h, c[1] + a[1] * h], [c[0] + b[0] * h, c[1] + b[1] * h], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0]); }
+    for (const [c, way] of tips) {
+      const n = way ? T / 2 : T, a0 = way ? Math.atan2(way[1], way[0]) - Math.PI / 2 : 0;
+      for (let k = 0; k < n; k++) { const e = (j) => [Math.cos(a0 + j / T * TAU), Math.sin(a0 + j / T * TAU), 0], a = e(k), b = e(k + 1), p = (q) => [c[0] + q[0] * h, c[1] + q[1] * h]; s.tri(v(...c), v(...p(a)), v(...p(b))); if (drop) s.quad(v(...p(a), 0, a), v(...p(b), 0, b), v(...p(b), drop, b), v(...p(a), drop, a)); }
+    }
   }
   return s.geo();
 }
@@ -78,10 +81,13 @@ export async function buildBezel({ F, report }) {
 
   const steel = soup(), frost = soup();
   const low = row([19.73, D.row1R[1]], [D.row1Z[0], D.row1Z[1]], steel, frost), high = row([D.row2R[1], D.row2R[1] + 0.02], [D.row2Z[0], D.row2Z[1]], steel, frost);
-  add(merge([steel.geo(),
+  const plain = (g) => (g.index ? g.toNonIndexed() : g);
+  add(merge([steel.geo(), lathe([[low.A, high.E]], { segs })].map(plain)), F.spark, 'bezel lands');
+  // the plain band under the teeth is one broad polished face, so it takes the broad steel, which never goes black
+  add(merge([
     lathe([[[D.bandR - 0.12, D.bezelZ0], [D.bandR, D.bezelZ0 + 0.12]], [[D.bandR, D.bezelZ0 + 0.12], [D.bandR, D.bandZ1]], [[D.bandR, D.bandZ1], [low.E[0], D.bandZ1]]], { segs }),
-    lathe([[low.A, high.E]], { segs }), lathe([[[16.3, D.bezelZ0], [D.bandR - 0.12, D.bezelZ0]]], { segs: 90 }),
-  ].map(g => (g.index ? g.toNonIndexed() : g))), F.spark, 'bezel lands');
+    lathe([[[16.3, D.bezelZ0], [D.bandR - 0.12, D.bezelZ0]]], { segs: 90 }),
+  ].map(plain)), F.bright, 'bezel band');
   add(frost.geo(), F.frost, 'bezel cuts');
 
   // the insert's polished parts, one cone

@@ -1,0 +1,71 @@
+# Horage Supersede Date, Cenote Blue: notes
+
+Built 2026-12-22. Marks: [M] the maker's page, [P] named press, [R] read off a picture, [E] estimate. The figures and how they were read:
+`research/watch3d/horage-supersede.md`. The part contract: the top of `index.js`.
+
+## Which watch
+Horage Supersede Date, Cenote Blue dial, 904L steel, integrated bracelet with polished centre links, K2 movement with the standard
+gold-plated tungsten rotor. Horage gives it no reference number on any page we could open. Ruled out: the Black Coral dial, the GMT and GMT G2,
+the Dual Time; brushed centre links and rubber straps are options of this same watch.
+
+## What differs from the task
+- 39.5 mm is right. There is no reference number to give.
+- Thickness: 10.28 mm, from the Date page's own sentence and three press outlets. The same page's specification list says 9.85 mm.
+- The spec list and the manual say the bezel turns one way, the page's story says both ways. Built as one way (its one visible effect: the arrow
+  and the pip; the bezel does not turn on the page).
+
+## How it was built
+Lead: Claude Opus 5.6, extra-high effort (research reading, dims, band, logo, room, finishes, glass, back, hands, markers, dial, bezel, review).
+Builders: three on Opus 5.6 (case with crown and end links; movement; bracelet and clasp). Runners on Haiku: maker's pages, press, baseline shots.
+
+## What is modelled
+Mid-case with slanted brushed tops, a polished chamfer from nothing to 0.9 mm along each lug, lug screws, crown guards, screw-down crown with 16 teeth
+and the raised H; bezel with two rows of 60 polished lands parted by frosted cuts, polished quarter with cut marks, sunk frosted ring with raised
+bars, 30 and 45, lume pip; domed sapphire, brushed rehaut; sunray dial, applied markers, date frame and disc; three hands; the K2 movement in parts
+behind sapphire; engraved case-back ring; bracelet of eight links a half with fixed centre bar in the end link; HMAC clasp with cover, pushers,
+adjusting slide and two blades.
+
+## Wording on the watch
+Dial: HORAGE, K2-DATE, CHRONOMETER, OFFICIALLY CERTIFIED, BIEL, BIENNE. Bezel: 15, 30, 45. Back ring: HORAGE, SWITZERLAND, an arrow, 904L,
+200m/660ft, SG0000 (the serial on the maker's own picture), SUPERSEDE. Crown and clasp: the H of blocks. Clasp blade: HORAGE.
+Movement: see "Movement" below. Letters are drawn as strokes or as the maker's blocks (`strokes.js`, `logo.js`), not set in a font.
+
+## Straps
+The steel bracelet only. The maker also sells rubber straps and brushed centre links; not built.
+
+## Behaviour
+Time, date and a seconds hand at seven steps a second (3.5 Hz). The real watch's hour hand jumps in whole hours; ours creeps, so that the page
+reads true. A press on the back swings the rotor. Under gravity the rotor hangs as the watch is turned.
+
+## Lume
+| part | material | colour | source |
+|---|---|---|---|
+| markers, hands, seconds square | F.lume | blue | [M] |
+| bezel pip | F.pip | green | [M] |
+
+## Tricks, stated
+- The dial's blue is not one paint in the light: the brightness that the brushing mirrors is mapped to three blues read off the maker's picture, so the
+  beam and the dark parts keep their colours as the watch turns.
+- The engraving on the back is ribbons lying 0.012 mm proud whose normals are those of a groove. The cut marks of the bezel are likewise surfaces with
+  a frosted finish, not holes.
+- Crystals are thin additive shells and reflect less than real glass would, so that the dial and movement stay visible.
+- Broad polished faces keep a share of a pale room in the display-case light so they never go black (`finish.js`).
+- Shade in the joints of the bracelet and case is baked in vertex colours.
+
+## Light
+`about.light` unchanged.
+
+## Estimates
+Depths in section (hands, markers, bezel cuts, dial layers), the crystal's dome height, lug underside, clasp inside, hidden wheels' tooth counts.
+Bracelet's droop angle at the lugs (40 degrees on the wrist).
+
+## Known faults
+
+## Not done
+Turning the bezel; the date jumping at midnight in one step; the adjusting clasp's movement; the rubber straps.
+
+## Measures
+
+## Checks run
+
+## Not checked
