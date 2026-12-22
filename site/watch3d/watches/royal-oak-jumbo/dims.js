@@ -71,9 +71,9 @@ export const D = {
   dateX0: 9.58, dateX1: 13.0, dateH: 1.47,  // [R] outer edge of the window's sloped frame: x, x, half its height
   dateInX0: 10.05, dateInX1: 12.65, dateInH: 1.1, // [R] its opening
   dateZ: 3.6,         // [E] the date disc's face
-  nameBase: 4.44, nameCap: 1.12, nameW: 9.5,      // [R] AUDEMARS PIGUET: baseline, capital height, width
+  nameBase: 4.44, nameW: 9.5,                     // [R] AUDEMARS PIGUET: baseline and width; the tall A and P come out 1.22 high (1.25 on the photograph)
   autoBase: 3.49, autoCap: 0.58, autoW: 4.76,     // [R] AUTOMATIC
-  logoTop: -3.88, logoBase: -6.36, logoW: 2.8,    // [R] the applied AP
+  logoTop: -3.88, logoBase: -6.36,                // [R] the applied AP, 2.8 wide
   swissR: 11.65, swissCap: 0.46, swissDeg: 8.1,   // [R] SWISS and MADE, set on the circle either side of the 6 o'clock baton
   // --- hands (hands.js): undersides and tops, in the order they are stacked ---
   hourZ0: 4.62, hourZ1: 4.84,

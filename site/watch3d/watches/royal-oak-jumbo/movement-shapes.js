@@ -71,7 +71,6 @@ export const WINDING = [
   { at: AT.wind3, r: 1.68, teeth: 28, cap: 1.13, screw: [-9.17, -1.1], deg: 24, hole: [-9.2, -0.18] },
 ];
 const WELL = [[AT.wind1, 1.68], [AT.wind2, 1.56], [AT.wind3, 1.95]], WELL_MID = [-7.9, 0.5];
-export const WELL_FLOOR = around(WELL, WELL_MID, 0, 354, 6);
 
 // --- the big striped bridge --------------------------------------------------------------------------------------------------
 export const STRIPE = { width: 2.6, deg: 63.8, edge: [8.95, 1.0] };   // an edge between two bands runs through `edge`

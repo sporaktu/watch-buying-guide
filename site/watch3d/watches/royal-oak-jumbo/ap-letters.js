@@ -63,7 +63,6 @@ export const WORDMARK = SET.map(([c, x]) => NAME[c].map(l => loop(l, x - NAME_W 
 
 // --- the AP: an A whose right leg is the P's stem, with a long slot down it. Holes: the P's, the slot, the A's.
 const HALF = 56.8;
-export const MONOGRAM_W = 2 * HALF / 100;
 export const SLOT = { x0: 0.02, x1: 0.164, y0: 0.044, y1: 0.955 };   // filled on the dial by a frosted bar with round ends
 export const MONOGRAM = [[
   loop([[-HALF, 0], [-35, 0], [-35, 4], [-41, 4, -39, 9], [-30.5, 29.8], [-9.5, 29.8], [-9.5, 10], [-9.5, 4, -20, 4], [-20, 0], [39.3, 0], [39.3, 4], [28.7, 4, 28.7, 10], [28.7, 45.5],
