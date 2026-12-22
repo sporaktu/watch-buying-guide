@@ -225,8 +225,9 @@ export function quarter(recess) {
   out.brushed.push(sheet(ruled(tl.map(t => on(FALL[0], mix(aq[0], aL[0], t))), tl.map(t => on(FALL[1], mix(aq[1], aL[1], t))), span(0, 1, 6), underZ), slope(0), round));
   const footU = [...flank.U.slice(iq[1]), ...after.flatMap(w => w.U.slice(1))];
   out.brushed.push(sheet(ruled(lengthOf(footU).map(t => on(FALL[1], mix(aq[1], aL[1], t))), footU, [0, 0.35, 0.7, 1], underZ), slope(1), round));
-  // the wall of the plate's opening, and the dark behind the seam
-  out.brushed.push(sheet(hole.map(p => [[...p, RIM_Z], [...p, SEAM_DEEP]]), (p) => [-p[0], -p[1], 0], { uv: (p) => [p[0] - p[1], p[2]] }));
+  // the wall of the plate's opening, and the dark behind the seam. Both are dark: a brushed wall drew a bright line round the
+  // plate where the watch has a black one
+  out.gap.push(sheet(hole.map(p => [[...p, RIM_Z], [...p, SEAM_DEEP]]), (p) => [-p[0], -p[1], 0], { uv: (p) => [p[0] - p[1], p[2]] }));
   out.gap.push(sheet(hole.map(p => [[...p, SEAM_DEEP - 0.02], [p[0] * 0.9, p[1] * 0.9, SEAM_DEEP - 0.02]]), () => down));
 
   // 4. dark: the wall that closes the shoulder under the bezel, and the bar's hole in the lug's cheek

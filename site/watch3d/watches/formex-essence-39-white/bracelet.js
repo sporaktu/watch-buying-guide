@@ -19,11 +19,12 @@ const REACH = lipOf(LIP).along, OPEN = valley(LIP, BAND.gap / 2);
 const HOLE = { r: 0.66, h: -0.05, sunk: 0.15 };   // [R] screw holes in the flanks: 1.35 across on Fratello 9, just clear of the bevel
 const SCREW_AT_LUG = true;     // [R] the first link has the same hole at screw 0 (look23.png left; maker's back picture)
 const END = {
-  half: D.lugGap - 0.06, wall: D.gapWallR + 0.06,
-  creaseY: 18.62,              // [R] look24.png: the shoulder's crease lies 0.24 of the way from the lug's inner corner to its end
+  half: D.lugGap - 0.06,
+  wall: D.gapWallR + 0.1, midWall: D.gapWallR + 0.25,   // [R] look29.png: a thin dark line beside the shoulders, 0.25 to 0.3 at the centre piece
+  creaseY: Math.sqrt(D.creaseR ** 2 - D.lugGap ** 2) - 0.02,   // [R] look24.png, look29.png: the shoulder's crease runs on from the lug's own
   under: 0.06,                 // the shoulders lie this far under the lug faces beside them
   roll: { r: 0.32, crease: 8 * Math.PI / 180 },   // [E] their end's roll
-  midY: 20.85, midZ: 4.15, midRise: 0.55,   // [R] the centre piece's crease and the rise of its first face: level side view, 30 px/mm
+  midY: 20.83, midZ: 4.15, midRise: 0.55,   // [R] the centre piece's crease and the rise of its first face: level side view, 30 px/mm; 1.2 deep on look29.png
   barrel: 1.25,                // [R] r1: the centre piece ends in a round about screw 0 on the wrist side
 };
 // The plate on the wrist side, [R] r1. It lies in the lugs' underside: z at y = 16.4, and the fall a millimetre further out [E].
@@ -40,8 +41,8 @@ function endLink(S, B, line, failures) {
   const e = EASE, half = BAND.centre / 2, xi = half + BAND.hair, xo = END.half, q = BAND.pitch / 4, g = BAND.gap / 2;
   const { P: P0, N: N0 } = line(-1), O = [P0[0] + N0[1], P0[1] - N0[0]], T0 = [N0[1], -N0[0]];
   const flat = (y, z) => [(y - O[0]) * T0[0] + (z - O[1]) * T0[1], (y - O[0]) * N0[0] + (z - O[1]) * N0[1]];
-  const Y = (s, h) => O[0] + T0[0] * s + N0[0] * h, yWall = (x) => Math.sqrt(END.wall ** 2 - x * x);
-  const inward = (x) => { const y = yWall(x); return [-x / END.wall, -y / END.wall, 0]; };
+  const Y = (s, h) => O[0] + T0[0] * s + N0[0] * h, yWall = (x, r = END.wall) => Math.sqrt(r * r - x * x);
+  const inward = (x, r = END.wall) => [-x / r, -yWall(x, r) / r, 0];
   const V = (x, s, h, n, uv, grey) => ({ p: B.at(x, s, h), n: B.dir(s, n), uv: T2(...uv), g: grey });
   const W = (x, y, z, n, uv, grey) => ({ p: [x, y, z], n, uv: T2(...uv), g: grey });
 
@@ -71,18 +72,18 @@ function endLink(S, B, line, failures) {
   }
 
   // --- the centre piece: a short face at the case, a crease, then one long face that runs out into the band's line ----------
-  const [cs, ch] = flat(END.midY, END.midZ), c1 = q - g, rt = REACH, nf = unit([0, END.midRise, 1]), zf = (y) => END.midZ + END.midRise * (END.midY - y);
+  const R = END.midWall, [cs, ch] = flat(END.midY, END.midZ), c1 = q - g, rt = REACH, nf = unit([0, END.midRise, 1]), zf = (y) => END.midZ + END.midRise * (END.midY - y);
   const soft = 0.12, k0 = Math.hypot(1, soft) - soft, face = (s) => { const len = c1 - rt - cs, t = Math.max(0, (c1 - rt - s) / len), r = Math.hypot(t, soft); return [BAND.up + (ch - BAND.up) * (r - soft) / k0, -(ch - BAND.up) * t / r / k0 / len]; };
   const low = outline(-1.45, c1, { up: BAND.up, down: BAND.down, lip: LIP, ru: END.barrel - 0.18 });
   const top = Array.from({ length: 19 }, (_, i) => { const s = mix(cs, c1 - rt, i / 18), [h, d] = face(s), l = Math.hypot(1, d); return { s, h, n: [-d / l, 1 / l], u: s, g: 1 }; });
   delete low.lip0; low.top = top;
   bar(S, B, low, { m: 1, a: -half, b: () => half, up: BAND.up, sides: false });
   const cols = Array.from({ length: 11 }, (_, i) => mix(-half + e, half - e, i / 10)), first = B.at(0, top[0].s, top[0].h), nt = B.dir(top[0].s, [0, ...top[0].n]);
-  S.grid('brush', 5, cols.length, (i, j) => { const x = cols[j], y = mix(yWall(x) + e, END.midY, Math.min(1, i / 3)); return i < 4 ? W(x, y, zf(y), nf, [y, x], 1) : W(x, first[1], first[2], nt, [y, x], 1); });
-  S.grid('brush', cols.length, 4, (i, j) => { const x = cols[i], y = yWall(x), n = inward(x); return j ? W(x, y, zf(y) - [0, e, 0.4, 1.8][j], n, [y, x], [1, 0.4, 0.12, 0.07][j]) : W(x, y + e, zf(y + e), nf, [y, x], 1); });
+  S.grid('brush', 5, cols.length, (i, j) => { const x = cols[j], y = mix(yWall(x, R) + e, END.midY, Math.min(1, i / 3)); return i < 4 ? W(x, y, zf(y), nf, [y, x], 1) : W(x, first[1], first[2], nt, [y, x], 1); });
+  S.grid('brush', cols.length, 4, (i, j) => { const x = cols[i], y = yWall(x, R), n = inward(x, R); return j ? W(x, y, zf(y) - [0, e, 0.4, 1.8][j], n, [y, x], [1, 0.4, 0.12, 0.07][j]) : W(x, y + e, zf(y + e), nf, [y, x], 1); });
   // its sides: lit where they stand over the shoulders, dark below
   const n2 = [nf[1] * T0[0] + nf[2] * T0[1], nf[1] * N0[0] + nf[2] * N0[1]];
-  const edge = [...[0, 0.5, 1].map(t => { const y = mix(yWall(half - e) + e, END.midY, t), [s, h] = flat(y, zf(y)); return { s, h, n: n2 }; }), ...top, ...low.lip1.slice(1)];
+  const edge = [...[0, 0.5, 1].map(t => { const y = mix(yWall(half - e, R) + e, END.midY, t), [s, h] = flat(y, zf(y)); return { s, h, n: n2 }; }), ...top, ...low.lip1.slice(1)];
   const shade = (h, hs) => h > hs ? mix(0.55, 0.95, Math.min(1, (h - hs) / 0.7)) : mix(0.55, 0.07, smooth((hs - h) / 0.35));
   for (const m of [1, -1]) {
     S.grid('brush', edge.length, 7, (i, j) => {

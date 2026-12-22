@@ -39,7 +39,7 @@ export async function buildDial({ M, F, frozen }) {
   const tooth = toothMap(), white = F.dial.clone(); own.push(tooth, white);
   white.vertexColors = true; white.normalMap = tooth; white.normalScale = new THREE.Vector2(0.22, 0.22);
   const p = plate(), ring = minuteRing();
-  add(merge([p.flat, p.recess[0]]), white, 'dial plate'); add(merge([...p.slots, ...p.recess.slice(1), ring]), white, 'dial grooves and ring', { cast: true });
+  add(merge([p.flat, p.recess[0]]), white, 'dial plate'); add(merge([...p.recess.slice(1), ring]), white, 'date slopes and minute ring', { cast: true });
 
   // the applied markers and the mark
   const cut = { land: new Faces(), cut: new Faces(), lume: new Faces() };

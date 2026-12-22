@@ -80,7 +80,7 @@ export function discShade(x, y) {
   return Math.min(1, 0.75 * near(WINDOW.top - y, 0.5) + 0.7 * near(x + b, 0.5) + 0.35 * near(b - x, 0.22) + 0.25 * near(y - WINDOW.bottom, 0.22));
 }
 
-/** The grooved plate: { flat, sunk }, both with grey vertex colours; `sunk` is the slots and the recess with their painted shade. */
+/** The grooved plate: { flat, recess }, with grey vertex colours: the plate with its slots, and the parts of the date's recess, with their painted shade. */
 export function plate() {
   const flat = new Faces(), sunk = [], z = D.dialZ, h = D.grooveW / 2, list = slots();
   const rim = Array.from({ length: 240 }, (_, i) => { const a = 2 * Math.PI * i / 240; return [PLATE_R * Math.cos(a), PLATE_R * Math.sin(a)]; });
@@ -94,6 +94,8 @@ export function plate() {
     sunk.push(gridGeo(T.length, n, (i, j, o) => { o[0] = lines[i][j][0]; o[1] = lines[i][j][1]; o[2] = z - D.grooveD * depth(T[i]); }, (i, j, o) => { const q = lines[i][j % n]; o[0] = q[0] / BRUSH_TILE; o[1] = q[1] / BRUSH_TILE; },
       { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = T[i] > 0.97 ? 1 : slotShade(T[i], (lines[i][j][1] - s[2]) / h); } }));
   }
+  // white behind the grooves, so that no seam between plate and slot can show the dark below
+  const under = new Faces(); under.flat(rim, [[...rec].reverse()], z - D.grooveD - 0.02);
   const cut = new Faces(), n = rec.length, recess = [], NY = 40, NX = 10, H = RECESS.top - RECESS.bottom;
   const row = (i) => RECESS.top - H * (0.5 - 0.5 * Math.cos(Math.PI * i / NY));   // rows crowd at both ends, where the coves are
   for (const k of [-1, 1]) recess.push(gridGeo(NY + 1, NX + 1, (i, j, o) => { const y = row(i), a = halfAt(RECESS, y), b = halfAt(WINDOW, y); o[0] = k * (a + (b - a) * j / NX); o[1] = y; o[2] = z - sinkAt(o[0], y); },
@@ -102,7 +104,7 @@ export function plate() {
     (i, j, o) => { o[0] = j * 0.1 / BRUSH_TILE; o[1] = i * 0.1 / BRUSH_TILE; }, { color: (i, j, o) => { o[0] = o[1] = o[2] = 0.76; } }));
   for (let j = 0; j < n; j++) {
     const k = (j + 1) % n, a = rec[j], b = rec[k], w0 = win[j], w1 = win[k];
-    cut.face([[...a, z], [...b, z], [...b, z - sinkAt(...b)], [...a, z - sinkAt(...a)]], [-(b[1] - a[1]), b[0] - a[0], 0.02], a[1] > -9.3 && b[1] > -9.3 ? 0.74 : 0.94);
+    cut.face([[...a, z], [...b, z], [...b, z - sinkAt(...b) - 0.05], [...a, z - sinkAt(...a) - 0.05]], [-(b[1] - a[1]), b[0] - a[0], 0.02], a[1] > -9.3 && b[1] > -9.3 ? 0.74 : 0.94);
     cut.face([[...w0, z - LIP - SINK + 0.02], [...w1, z - LIP - SINK + 0.02], [...w1, D.dateDiscZ + 0.01], [...w0, D.dateDiscZ + 0.01]], [-(w1[1] - w0[1]), w1[0] - w0[0], 0.02], 0.62);
   }
   // the window's corners are round: a sill fills what the straight slopes leave open there
@@ -111,7 +113,9 @@ export function plate() {
   // they lie flat but take the slope's light: its normal, up and in towards the window
   const corner = sill.geometry(true); { const p = corner.attributes.position, q = corner.attributes.normal, run = RECESS.a - WINDOW.a, l = Math.hypot(SINK, run); for (let i = 0; i < p.count; i++) q.setXYZ(i, -Math.sign(p.getX(i)) * SINK / l, 0, run / l); }
   const top = flat.geometry(true), N = top.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 0, 1);   // slivers of no area would point anywhere
-  return { flat: top, slots: sunk, recess: [merge([cut.geometry(true), corner]), ...recess] };
+  // the slots cast no shadow (theirs is painted): the page's shadow is coarse and dotted their own lips. The walls of the recess
+  // run on a little below its slopes, which are sampled at other points, so nothing opens between them
+  return { flat: merge([top, under.geometry(true), ...sunk.map(g => g.toNonIndexed())]), recess: [merge([cut.geometry(true), corner]), ...recess] };
 }
 
 /** The minute ring: its step at the inner edge, eased, and the gentle rise to the bezel's wall. */
