@@ -127,10 +127,11 @@ One dial canvas of 4096. The page shows the watch 2.3 s after loading (2.8 s wit
 
 On 2026-12-22, on the graphics card, window 1440 by 900, clock 10:08:30.
 
-- The six views, strict: no messages or warnings. The same run with the hour hand set 0.45 mm too high failed, as it should.
+- The six views by day and at night, strict: no messages or warnings. The day run with the hour hand set 0.45 mm too high failed, as it should.
 - The page's console, for both versions: no messages.
 - Versions switched back and forth three times: what is on the graphics card goes back to the same numbers. An unknown version is refused.
 - The wrist view on and off, at 175 and 193 mm. Close-ups in the display-case light and the original one.
+- The GMT-Master II is unchanged: 736,705 triangles and 253 draw calls before and after.
 - `checkDims()`, `tools/data.mjs --check`, `tools/embeds.mjs --check`; the flat dial with and without WebGL.
 
 ## Not checked
