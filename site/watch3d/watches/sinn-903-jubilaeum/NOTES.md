@@ -94,6 +94,13 @@ The night colour was taken from Sinn's own night pictures.
 - The crystal is two thin shells that only add light. Real sapphire would also bend the view a little at its edge.
 - The bezel and pushers answer to unseen shapes slightly larger than they are, so that a finger can find them.
 
+## Light
+
+`about.light` is unchanged. Colours were set beside Sinn's pictures under both lights, the studio's and the display case's,
+with more weight on the display case's. The dial's median in front view is (57, 78, 113) in the studio light, against (56, 76, 109)
+in Sinn's studio picture. The titanium was set beside the site's steel GMT-Master II in the same light: the steel's flank
+reads bluer than grey there, this watch's reads warmer. No material carries a `sparkle` tag.
+
 ## Estimates
 
 - **The bracelet's folding clasp.** No picture of this watch's own clasp could be found. Its outside follows the clasp of
