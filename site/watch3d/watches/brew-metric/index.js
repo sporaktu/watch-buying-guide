@@ -33,6 +33,15 @@ export const about = {
   hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to set it back to zero.',
   caption: 'After the Brew Metric Retro Dial, ref. METRIC-BLK.',
   options: { axes: AXES, models: MODELS },
+  // The kit's six directions, with distance and middle worked out so that the whole watch stands in each with a small margin.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 167, target: [-2, 4.5, -10.3] },
+    front: { dir: [0, 0, 1], dist: 150, target: [1.2, 0.1, 2] },
+    side: { dir: [1, 0.06, 0.03], dist: 176, target: [0.1, 0.3, -22.9] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 187, target: [-6.6, -1, -13.1] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 167, target: [3.6, -0.7, -29.5] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 160, target: [2.2, -4.3, -17.6] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.

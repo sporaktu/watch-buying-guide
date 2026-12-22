@@ -96,7 +96,7 @@ export function makeFinish(M, renderer) {
   F.crownEnd = F.polished.clone(); F.crownEnd.color.set(0xb4b6ba); lifted(F.crownEnd, 0.24, 0.12);                      // polished as well, but flat: it must show grey where there is nothing to mirror, and let the pale bean stand out
   F.yellow = new THREE.MeshPhysicalMaterial({ color: COL.fluo, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
-  F.black = new THREE.MeshPhysicalMaterial({ color: COL.ink, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+  F.black = new THREE.MeshPhysicalMaterial({ color: COL.ink, metalness: 0, roughness: 0.42, specularIntensity: 0.22 });   // no lacquer: with it the slots and counter hands went grey-brown from below
   F.slot = F.black.clone();                 // the slot and the tip of the hour and minute hands: black on every version (F.black is the counters' hands)
   F.date = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7 });                           // the date disc's own map goes on it
   F.lume = M.lume.clone();
