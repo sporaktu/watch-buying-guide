@@ -701,6 +701,9 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "timex-q-marbella-blue": {
+  "amount": 219, "by": "maker", "source": "Timex", "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400", "date": "2026-12-22"
+ },
  "tudor-royal-gold": {
   "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
   "market": [
