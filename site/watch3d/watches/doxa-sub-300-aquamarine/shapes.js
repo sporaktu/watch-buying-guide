@@ -50,6 +50,19 @@ export function buffer(P, N, U, C) {
   return g;
 }
 
+/** Turn every triangle that faces against its own normals. */
+export function agree(g) {
+  const p = g.attributes.position, n = g.attributes.normal, ix = g.index.array, e = [0, 0, 0], f = [0, 0, 0];
+  for (let i = 0; i < ix.length; i += 3) {
+    const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]], P = p.array, N = n.array;
+    for (let k = 0; k < 3; k++) { e[k] = P[b * 3 + k] - P[a * 3 + k]; f[k] = P[c * 3 + k] - P[a * 3 + k]; }
+    const x = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+    let d = 0; for (let k = 0; k < 3; k++) d += x[k] * (N[a * 3 + k] + N[b * 3 + k] + N[c * 3 + k]);
+    if (d < 0) { ix[i + 1] = c; ix[i + 2] = b; }
+  }
+  return g;
+}
+
 export const circle = (r, n = 160, cx = 0, cy = 0) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(TAU * i / n), cy + r * Math.sin(TAU * i / n)]);
 /** Drop the index of geometries so that indexed and plain ones can be merged, and keep only the attributes named. */
 export function alike(list, keep = ['position', 'normal', 'uv']) {
