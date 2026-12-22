@@ -681,7 +681,15 @@ export async function buildStrap({ M, report, model }) {
   const [stA, stB, stS, stK] = strips;
 
   const colourMap = dataMap(maps.colour, AW / 2, AH / 2, aniso, { srgb: true }), normalMap = dataMap(maps.normal, AW, AH, aniso), surfaceMap = dataMap(maps.surface, AW / 2, AH / 2, aniso);
-  const leather = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: colourMap, normalMap, roughnessMap: surfaceMap, aoMap: surfaceMap, roughness: 1, metalness: 0, ior: 1.75, specularColor: blue ? new THREE.Color(0.74, 0.84, 1) : new THREE.Color(0.8, 0.85, 0.95), alphaTest: 0.5 });   // what it mirrors is tinted: on IWC's picture the leather's highlights are (149, 160, 180), blue-grey, under white lamps
+  const leather = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: colourMap, normalMap, roughnessMap: surfaceMap, aoMap: surfaceMap, roughness: 1, metalness: 0, ior: 1.7, alphaTest: 0.5 });
+  // A stated trick: what the leather mirrors keeps its brightness but takes this tint in place of the lamps' own (warm in the display case, cool in the
+  // studio), or navy goes brown in one and black goes blue in the other. Blue: the highlights on IWC's picture, (149, 160, 180). Black: none.
+  const sheen = blue ? '0.86, 1.01, 1.31' : '1.0, 1.0, 1.0';
+  leather.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += vec3( ${sheen} ) * dot( totalSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) - totalSpecular;
+      #include <opaque_fragment>`);
+  };
+  leather.customProgramCacheKey = () => `portugieser-42-leather-${sheen}`;
   leather.name = 'strap leather'; leather.userData.sparkle = { room: 'sharp', strength: 0.8 };
   const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.edge), roughness: 0.46, metalness: 0 }); edge.name = 'strap edge';
   const liningOf = (name, maps, more) => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, ...maps, roughness: 0.62, metalness: 0, ...more }); m.name = name; return m; };

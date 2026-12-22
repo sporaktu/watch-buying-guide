@@ -83,6 +83,9 @@ C.52011.
 - Polished steel has a small floor of its own light (`neverBlack`), so that no face goes black.
 - The rotor's bevels are rounded and slightly soft, so some of each always finds a light.
 - The movement has soft painted shade under its bridges: the page's lamps cast shadows from the front only.
+- What the leather mirrors keeps its brightness but not the lamps' colour, or navy goes brown in the display case and black goes blue in the
+  studio. The blue strap's tint is that of the highlights on IWC's picture.
+- The strap is sized for the wrist view's own 193 mm, so that nothing has to slide there.
 - The rotor's medallion is drawn 0.32 mm lower on the maker's picture than its axis allows; here it runs true, as on real photographs.
 
 ## Light
@@ -97,7 +100,16 @@ clasp's inside. The hub's steps. Anything marked [E] in the files.
 
 ## Known faults
 
-FAULTS
+1. On a wrist set to more than about 200 mm the wrist view slides the short half and the clasp along, and the long piece then lies over the
+   clasp's cover instead of under it. From 155 to 193 mm it is right. The cure is in the kit's `wrist.js`, not here.
+2. The plate's perlage reads a little like fish scales, and in the small Back view in the studio light like a weave.
+3. In the studio light the lugs' inner walls and the underside of their tips are one flat dark grey.
+4. The blue of hands and numerals is slightly more violet than IWC's. The gold ones go mid-brown on the faces that turn away.
+5. The dial's grain shows dark specks where IWC's shows bright ones, and the sub-dials' sheen is weaker than on the real watch.
+6. The leather's darkest creases are not as black as on IWC's picture (its tones run from 0 to 163 of 255, here from about 43 to 132).
+7. Thin polished edges (the bezel's lip, the back ring) look dotted in extreme close-ups. The keepers' corners show slight facets.
+8. In perhaps one headless picture in ten a mesh was missing (rotor bevels, the lining), and the same shot taken again was whole. Two other watches'
+   notes describe the same with headless Chromium. Never seen on the live page, but not explained.
 
 ## Not done
 
@@ -116,11 +128,27 @@ Proportions, my front from 400 mm away against IWC's front picture, as shares of
 
 Laid over each other the two pictures agree everywhere but in the small seconds and the date, which stand elsewhere.
 
-MEASURES
+710,833 triangles and 132 draw calls as the page reports them, 98 geometries, 31 textures (38 in the display case, 40 at night), the same for both
+references. Loads in 1.8 to 4.1 s on an NVIDIA RTX 5090; another reference is up in about 1.3 s. 60 frames a second front and back at 1440 by 900 (the slowest
+twentieth 16.8 ms).
+
+Close-ups to shoot again after a change (az, el, distance, x, y, z): dial 0,20,62,0,3,5; numerals 20,25,42,6,12,6; hands -20,25,40,0,0,7; seconds
+-15,20,40,-10.5,0,6; reserve 15,20,40,10.5,0,6; bezel 55,20,45,14,12,6; crown 80,10,50,22,0,1; lug 60,40,55,14,20,2; profile 90,0,95,0,0,0; strap-lug
+10,50,55,0,22,2; rotor 190,-20,50,-4,-10,-5; pellaton 170,10,42,7.5,1.5,-5; clasp 180,0,70,0,0,-50; clasp-side 100,-10,70,0,0,-50; underside
+180,-30,140,0,0,-20.
 
 ## Checks run on the finished watch
 
-CHECKS
+NVIDIA RTX 5090 (ANGLE, OpenGL ES 3.2), window 1440 by 900, clock 10:08:30 in Asia/Tokyo, 22 December 2026.
+
+- Strict six views, each exit 0 with no console message and no warning: IW501702, IW501701, night, display case.
+- `checkDims()`, `checkCalibre()` and the strap's own checks are empty; a wrong glass height and a wrong strap length were each seen to be caught.
+- Hands right at 03:15:20, 10:08:30 and 18:45:50; the date right for 1, 26, 28 and 31. Nothing moves while the time is pinned. Live, the small seconds
+  turned 15.8 degrees in 2.65 s, and the balance, escape wheel, fourth wheel, pallets and rotor moved.
+- Four changes of reference on one page: geometries and textures came back to the same numbers each time.
+- Flat dial with and without `gl=0`: clean console.
+- On the wrist at 155, 175, 193, 210 and 230 mm (fault 1).
+- GMT-Master II before and after: 736,705 triangles, 253 draw calls both times.
 
 ## Not checked
 
