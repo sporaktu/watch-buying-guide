@@ -16,24 +16,23 @@ import { TAU, BRUSH_TILE, gridGeo, lathe, insetPoly, merge } from '../../kit/geo
 import { D, flankR, lugTop, lugTopR, lugUnder, lugOuterX } from './dims.js';
 import { orisAt } from './emblem.js';
 
-// NOT IN DIMS: the flank's foot against the crease above it, by |y|: further outside it towards the tip. Read from ROOT1 on.
+// The flank's foot against the crease above it, by |y|: further outside it towards the tip. Read from ROOT1 on.
 // [R] mean of the 1 and 5 o'clock lugs on the close picture and on the straight front one, each good to about 0.3.
 const LEAN = [[13.5, -0.1], [15, 0.04], [17, 0.16], [19, 0.26], [21, 0.38], [22.75, 0.44]];
 const FLANK_BOW = 0.05;         // [E] the lug flank's slight belly
 const ROOT0 = 8.4, ROOT1 = 16;  // [R] the flank leaves the case's circle at the first |y| and is on lugOuterX by the second
-const TIP_LEAN = 0.7;           // NOT IN DIMS: [R] the tip's foot is this much nearer the case than its top
+const TIP_LEAN = 0.7;           // [R] the tip's foot is this much nearer the case than its top
 const TIP_BOW = 0.07;           // [R] its end is very slightly round in plan
 const CREASE = 0.1;             // the round between top and walls
-const BEVEL = 0.22;             // NOT IN DIMS: [R] the polished bevel round the foot, on the maker's picture of the back
+const BEVEL = 0.22;             // [R] the polished bevel round the foot, on the maker's picture of the back
 const UNDER_BOW = 0.07;         // [E] the underside is this much round across a lug: its reflections curl at the edges on that picture
 const CORNER_OUT = 0.2, CORNER_IN = 0.12;   // [R] the tip's upright corners
-const FILLET = 0.35;            // NOT IN DIMS: [R] the inner corner between lug and case wall
+const FILLET = 0.35;            // [R] the inner corner between lug and case wall
 const WALL_TOP = D.caseTop - 0.11;          // the flank stops short of the bezel: the thin black line
 const LIFT = WALL_TOP - lugTopR(19);        // under the bezel the lug's top climbs to the flank's top edge
 const UNDER_R = 17.0;           // the underside is carried in to here, under the case back
-const CROWN_X0 = 19.53, CROWN_X1 = 22.08;   // NOT IN DIMS: [R] dims has 19.35 and 22.2; the flutes' points stand at 19.6 and 22.05 on the close picture
 const FLUTE = 0.28;             // [E] depth of a flute, from the length of its pointed ends on the straight front picture
-const DISC_R = 3.28, ENGRAVE = 0.1, CROWN_CAP = 1.19, THIN = 0.045, CROWN_GAP = 0.12;   // NOT IN DIMS: [R] the disc (dims 3.3);
+const ENGRAVE = 0.1, CROWN_CAP = 1.19, THIN = 0.045, CROWN_GAP = 0.12;
                                 // ORIS, once thinned by THIN all round, 1.1 high and 4.65 long: lighter strokes, set wider than on the dial
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -237,7 +236,7 @@ const flute = (t) => {
 const FLUTE_T = [0, 0.07, 0.14, 0.32, 0.55, 0.8, 0.88, 0.95, 1];
 
 function crown(M, F) {
-  const polished = [], g = new THREE.Group(), R = D.crownR, x0 = CROWN_X0, x1 = CROWN_X1;
+  const polished = [], g = new THREE.Group(), R = D.crownR, x0 = D.crownX0, x1 = D.crownX1;
   const lay = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)).setPosition(0, 0, D.crownZ);
   // the barrel's columns: angle and radius, crest to bottom to crest
   const col = [];
@@ -258,15 +257,15 @@ function crown(M, F) {
   const X = D.crownEndX, e = 0.05;
   polished.push(lathe([
     [[D.crownNeckR, 18.3], [D.crownNeckR, 18.85], [D.crownNeckR + 0.03, 18.98], [3.2, x0 - 0.04], [3.3, x0]],
-    [[3.36, x1], [DISC_R - 0.1, x1]],
-    [[DISC_R, x1 - 0.1], [DISC_R + 0.012, (x1 + X) / 2], [DISC_R, X - e]],
-    [[DISC_R, X - e], [DISC_R - e * 0.3, X - e * 0.3], [DISC_R - e, X]],
+    [[3.36, x1], [D.crownDiscR - 0.1, x1]],
+    [[D.crownDiscR, x1 - 0.1], [D.crownDiscR + 0.012, (x1 + X) / 2], [D.crownDiscR, X - e]],
+    [[D.crownDiscR, X - e], [D.crownDiscR - e * 0.3, X - e * 0.3], [D.crownDiscR - e, X]],
   ], { segs: 160 }));
   // The disc's face and the name. On the close picture, turned straight on the crown's end, the letters stand upright with
   // the dial above and 12 o'clock to the right: they read from 6 towards 12, heads to the dial. Here x is 12 and y is up.
   const letters = orisAt(CROWN_CAP).map(({ outer, holes }, i) => { const f = ([x, y]) => new THREE.Vector2(x + (i - 1.5) * CROWN_GAP, y); return { outer: insetPoly(outer, THIN).map(f), holes: holes.map(h => insetPoly(h, THIN).map(f)) }; });
   const flat = (shapes, z) => { const s = new THREE.ShapeGeometry(shapes); s.translate(0, 0, z); const uv = s.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / BRUSH_TILE, uv.getY(i) / BRUSH_TILE); return s; };
-  const disc = new THREE.Shape(Array.from({ length: 160 }, (_, i) => new THREE.Vector2((DISC_R - e) * Math.cos(TAU * i / 160), (DISC_R - e) * Math.sin(TAU * i / 160))));
+  const disc = new THREE.Shape(Array.from({ length: 160 }, (_, i) => new THREE.Vector2((D.crownDiscR - e) * Math.cos(TAU * i / 160), (D.crownDiscR - e) * Math.sin(TAU * i / 160))));
   disc.holes = letters.map(l => new THREE.Path(l.outer));
   const face = flat([disc, ...letters.flatMap(l => l.holes.map(h => new THREE.Shape(h)))], X);
   const P = [], Nn = [], U = [];

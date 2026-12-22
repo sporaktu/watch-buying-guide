@@ -26,10 +26,10 @@ export const D = {
   crownZ: 0.4,          // [R] 3.0 below the dial
   crownR: 3.75,         // [R] 7.5 across the flutes
   crownNeckR: 2.6,      // [E] the smooth neck between case and crown
-  crownX0: 19.35,       // [R] the fluted barrel starts here...
-  crownX1: 22.2,        // [R] ...and ends here; a polished step, then a raised disc of crownDiscR
+  crownX0: 19.53,       // [R] the fluted barrel starts here...
+  crownX1: 22.08,       // [R] ...and ends here; a polished step, then a raised disc of crownDiscR
   crownEndX: 22.6,      // [R] the disc's brushed face, engraved ORIS
-  crownDiscR: 3.3,      // [R]
+  crownDiscR: 3.28,     // [R]
   crownFlutes: 43,      // [R] rounded flutes, 8.35 degrees apart on the close picture
   // --- bezel (bezel.js): a smooth polished ring above bezelZ0 ---
   bezelZ0: 2.85,
@@ -50,21 +50,22 @@ export const D = {
   dialEdgeR: 14.0,      // [E] flat to about here, then the rim falls very slightly [R: the light rolls at the date ring]
   dialEdgeDrop: 0.12,
   dialUnder: 2.95,
-  railR0: 13.16, railR1: 13.90, railLine: 0.13,    // [R] the minute rail's two circles, centre lines
-  triBase: 1.06, triTip: 0.3,           // [R] the twelve lume wedges in the rail: wide side out
+  railR0: 13.16, railR1: 13.90, railLine: 0.12, railStroke: 0.115,    // [R] the minute rail's two circles, centre lines
+  triFrame: [1.1, 0.51], triLume: [0.9, 0.3],   // [R] the twelve wedges in the rail, wide side out: across the white frame and the lume in it
   numeralH: 2.46,       // [R] height of a flat figure; round ones overshoot 0.05 each way
   dateR: 14.75, dateH: 1.04,            // [R] the date figures' centres and height
   orisY: 6.47, orisCap: 1.47,           // [R] middle and cap height of ORIS
   bigCrownY: 4.25, bigCrownCap: 0.64, bigCrownW: 5.49,   // [R]
   fiveDaysY: 3.10, fiveDaysCap: 0.60, fiveDaysW: 3.05,   // [R]
-  swissR: 12.2, swissCap: 0.62, swissDeg: 17.2,          // [R] SWISS and MADE, each this far from 6 o'clock
+  swissR: 12.57, swissCap: 0.62, swissDeg: 16.7,          // [R] SWISS and MADE, each this far from 6 o'clock
   subY: -8.89,          // [R] centre of the small seconds
-  subR0: 2.88, subR1: 3.67, subLine: 0.1,                // [R] its two circles; twelve strokes between them
+  subR0: 2.88, subR1: 3.67, subLine: 0.126,                // [R] its two circles; twelve strokes between them
   // --- hands (hands.js). Heights are each hand's underside; from the dial up: small seconds, date, hour, minute ---
-  secZ: 3.65, secThick: 0.09, secLen: 3.45, secTail: 1.4, secHubR: 0.75,     // [R]
-  dateZ: 3.72, dateThick: 0.1, dateLen: 13.74, dateArrowR: 10.8, dateArrowW: 1.48, dateNeedleW: 0.24, dateHubR: 1.3, // [R]
-  hourZ: 4.1, hourLen: 9.2, hourW: 1.27, hourLumeW: 0.92, hourLumeR0: 3.85, hourLumeR1: 8.73, hourPointR: 7.8,       // [R]
-  minuteZ: 4.55, minuteLen: 13.75, minuteW: 1.13, minuteLumeW: 0.69, minuteLumeR0: 3.77, minuteLumeR1: 12.95, minutePointR: 12.25, // [R]
+  secZ: 3.63, secThick: 0.09, secLen: 3.45, secTail: 1.4, secHubR: 0.75,     // [R]
+  dateZ: 3.85, dateThick: 0.1, dateLen: 13.85, dateArrowR: 10.97, dateArrowW: 1.48, dateNeedleW: 0.24, dateHubR: 1.3, // [R]
+  hourHubZ: 4.06, minuteHubZ: 4.4,   // [E] the two swords' hubs are thicker than their blades and reach down towards the hand below
+  hourZ: 4.1, hourLen: 9.2, hourW: 1.27, hourLumeW: 0.96, hourLumeR0: 3.85, hourLumeR1: 8.73, hourPointR: 7.8,       // [R]
+  minuteZ: 4.55, minuteLen: 13.75, minuteW: 1.13, minuteLumeW: 0.64, minuteLumeR0: 3.77, minuteLumeR1: 12.95, minutePointR: 12.25, // [R]
   handThick: 0.16, handHubR: 1.24, handNeckW: 0.72,      // [R]
   pinR: 0.49, capZ: 4.9,                // [R] the centre pin; the highest point under the crystal: 1.45 above the dial
   // --- case back (back.js): everything inside backR below the mid-case ---
@@ -141,7 +142,7 @@ export const NUMERALS = {
 /** Degrees clockwise from 12 o'clock of date n: 1 stands at 12, 31 dates share the circle. [R] */
 export const dateAngle = (n) => (n - 1) * 360 / 31;
 /** Dates 10 to 23 stand with their heads towards the centre, the others with their feet towards it. [R] */
-export const dateFlipped = (n) => n >= 10 && n <= 23;
+export const dateFlipped = (n) => n >= 9 && n <= 23;
 
 /** Checks of the height stack and the seams between parts. Returns a list of failures (empty when all hold). */
 export function checkDims() {
@@ -160,10 +161,11 @@ export function checkDims() {
   need(Math.abs(glassOuter(0) - D.glassTop) < 1e-9, 'the dome misses its top');
   need(D.flangeR0 === D.dialR && D.flangeR1 < D.glassR && D.flangeZ1 < glassInner(D.flangeR1), 'the flange does not run from the dial to the crystal');
   need(D.dialUnder < D.dialZ && D.mvtTop <= D.dialUnder, 'the movement reaches into the dial');
-  const hands = [['small seconds', D.secZ, D.secThick], ['date', D.dateZ, D.dateThick + 0.1], ['hour', D.hourZ, D.handThick], ['minute', D.minuteZ, D.handThick]];
+  const hands = [['small seconds', D.secZ, D.secThick], ['date', D.dateZ, D.dateThick + 0.01], ['hour', D.hourHubZ, D.hourZ + D.handThick - D.hourHubZ], ['minute', D.minuteHubZ, D.minuteZ + D.handThick - D.minuteHubZ]];
   need(D.secZ - D.dialZ >= 0.2, 'the small seconds hand scrapes the dial');
   need(D.dateZ - dialAt(D.dateLen) >= 0.2, 'the date hand scrapes the dial');
   for (let i = 2; i < hands.length; i++) { const air = hands[i][1] - hands[i - 1][1] - hands[i - 1][2]; need(air >= 0.1 - 1e-9, `only ${air.toFixed(2)} mm of air under the ${hands[i][0]} hand`); }
+  need(D.dateZ - (D.secZ + D.secThick) >= 0.1, 'the date hand meets the small seconds hand as it passes 16 and 17');
   need(-D.subY - D.secLen > D.dateHubR + 0.3, 'the small seconds hand meets the hubs at the centre');
   need(D.hourZ - (D.secZ + D.secThick) >= 0.15, 'the small seconds hand meets the hour hand');
   need(D.minuteZ + D.handThick <= D.capZ, 'the centre pin does not cover the minute hand');

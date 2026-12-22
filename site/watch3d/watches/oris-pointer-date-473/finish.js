@@ -11,9 +11,9 @@ import * as THREE from '../../vendor/three.module.js';
 export const COL = {
   dial: 0x6f9db0,       // lagoon blue, matte: the maker's render runs from #81aebe where the light falls to #6f9aab
   print: 0xeef2f1,      // rails, date figures, wording
-  numeral: 0xf3f4ea,    // the raised hour figures, a warm white
-  wedge: 0xdfe2c0,      // the lume wedges: a pale yellow green
-  panel: 0xeff0dc,      // the hands' lume by day
+  numeral: 0xeef1ee,    // the raised hour figures: on the maker's pictures the same white as the print
+  wedge: 0xdfe3d0,      // the lume wedges: a very pale yellow green
+  panel: 0xf0f2e4,      // the hands' lume by day
   red: 0xb3171b,        // the date hand's arrow
   engrave: 0x6a6d71,    // the floor of an engraving in steel
   scale: 0x2b5c9c,      // the power reserve's print and hand on the bridge
@@ -76,9 +76,9 @@ export function makeFinish(M) {
     thread: matte(COL.thread, 0.75),
   };
   F.hand.userData.sparkle = { room: 'sharp' };
-  F.panel.userData.lume = { color: COL.glow, strength: 0.8 };
-  F.wedge.userData.lume = { color: COL.glowWedge, strength: 0.5 };
-  F.numeral.userData.lume = { color: COL.glowWedge, strength: 0.065 };
+  F.panel.userData.lume = { color: COL.glow, strength: 0.6 };
+  F.wedge.userData.lume = { color: COL.glowWedge, strength: 0.1 };
+  F.numeral.userData.lume = { color: COL.glowWedge, strength: 0.035 };
   for (const [k, m] of Object.entries(F)) m.name = `oris ${k}`;
   return F;
 }
