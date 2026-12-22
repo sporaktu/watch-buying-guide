@@ -169,7 +169,7 @@ function clipGeo([open0, open1], crown) {
     if (o < 0.1 || over >= CORNER) return h;
     const d = CORNER - Math.max(0.004, over);
     return [h - CORNER + Math.sqrt(CORNER * CORNER - d * d), -Math.sign(x) * d / CORNER];
-  }, { r: 0.075, crown });
+  }, { r: 0.065, crown });
 }
 
 // ---- the mesh ----------------------------------------------------------------------------------------------------------
@@ -178,11 +178,11 @@ function clipGeo([open0, open1], crown) {
  *  down between its neighbours, the far one leaning to the right. z = 0 is the flat. */
 function loopGeo(fine) {
   const F = fine
-    ? [[0.13, -0.29], [0.13, 0.3], [0.09, 0.375], [-0.02, 0.39], [-0.1, 0.34], [-0.13, 0.26], [-0.13, -0.3], [-0.085, -0.375], [0.02, -0.39], [0.1, -0.35]]
+    ? [[0.13, -0.29], [0.135, 0.28], [0.12, 0.345], [0.07, 0.39], [-0.02, 0.395], [-0.095, 0.35], [-0.135, 0.27], [-0.135, -0.28], [-0.115, -0.345], [-0.05, -0.395], [0.04, -0.395], [0.105, -0.35]]
     : [[0.13, -0.32], [0.13, 0.33], [0.0, 0.39], [-0.13, 0.31], [-0.13, -0.33], [0.01, -0.39]];
   const E = fine
-    ? [[0.2, -0.31, -0.17], [0.215, 0.36, -0.17], [0.22, 0.61, -0.3], [0.12, 0.7, -0.34], [-0.03, 0.59, -0.29], [-0.19, 0.29, -0.17], [-0.2, -0.32, -0.17], [-0.11, -0.6, -0.29], [0.03, -0.68, -0.34], [0.15, -0.58, -0.29]]
-    : [[0.2, -0.36, -0.2], [0.22, 0.42, -0.2], [0.12, 0.69, -0.33], [-0.19, 0.36, -0.2], [-0.2, -0.38, -0.2], [0.03, -0.67, -0.33]];
+    ? [[0.205, -0.31, -0.17], [0.215, 0.33, -0.17], [0.25, 0.53, -0.23], [0.23, 0.69, -0.31], [0.1, 0.73, -0.33], [-0.04, 0.6, -0.28], [-0.2, 0.3, -0.17], [-0.205, -0.31, -0.17], [-0.19, -0.5, -0.23], [-0.11, -0.68, -0.32], [0.06, -0.71, -0.33], [0.18, -0.56, -0.26]]
+    : [[0.205, -0.36, -0.2], [0.23, 0.44, -0.2], [0.15, 0.71, -0.33], [-0.195, 0.36, -0.2], [-0.205, -0.4, -0.2], [0.0, -0.7, -0.33]];
   const n = F.length, P = [], N = [], I = [], v = new THREE.Vector3();
   for (const [x, y] of F) { P.push(x, y, 0); N.push(0, 0, 1); }
   for (let j = 1; j < n - 1; j++) I.push(0, j, j + 1);
@@ -233,7 +233,7 @@ function core(way, s0, s1) {
 function endLink() {
   const w = B.barLength && 20 / LINK.flutes, R = (w * w / 4 + LINK.depth ** 2) / (2 * LINK.depth), H = LINK.half, SEG = 8, r = 0.1, sink = 0.03;
   const P = [], N = [], U = [], I = [], v = new THREE.Vector3();
-  const slope = (y) => (lugTop(y + 0.05) - lugTop(y - 0.05)) / 0.1, foot = (y) => Math.min(0.75, lugTop(y) - LINK.thick);
+  const slope = (y) => (lugTop(y + 0.05) - lugTop(y - 0.05)) / 0.1, FOOT = 0.6;     // [E] its underside: flat, and over the bar's tube
   const put = (x, y, z, n) => { P.push(x, y, z); N.push(n.x, n.y, n.z); U.push(y / BRUSH_TILE, x / BRUSH_TILE); return P.length / 3 - 1; };
   const quads = (rows, flip) => { for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < rows[i].length - 1; j++) { const a = rows[i][j], b = rows[i][j + 1], c = rows[i + 1][j], d = rows[i + 1][j + 1]; if (flip) I.push(a, c, d, a, d, b); else I.push(a, d, c, a, b, d); } };
   const steps = [];
@@ -253,17 +253,21 @@ function endLink() {
         rows[i].push(put(x - v.x * q + out.x * l, y - v.y * q + out.y * l, z - v.z * q, n));
       });
       const top0 = (rows[0][j]) * 3, top1 = rows[steps.length - 1][j] * 3, inn = v.clone().set(away[0], away[1], 0), outn = new THREE.Vector3(0, 1, 0);
-      wall[0].push(put(P[top0], P[top0 + 1], P[top0 + 2], inn)); wall[1].push(put(P[top0], P[top0 + 1], foot(y0), inn));
-      end[0].push(put(P[top1], P[top1 + 1], P[top1 + 2], outn)); end[1].push(put(P[top1], P[top1 + 1], foot(y1), outn));
+      wall[0].push(put(P[top0], P[top0 + 1], P[top0 + 2], inn)); wall[1].push(put(P[top0], P[top0 + 1], FOOT, inn));
+      end[0].push(put(P[top1], P[top1 + 1], P[top1 + 2], outn)); end[1].push(put(P[top1], P[top1 + 1], FOOT, outn));
     }
     quads(rows, false); quads(wall, true); quads(end, false);
   }
-  // underneath: plain, polished, a little hollow, seen from the wrist between the case and the bar
-  const under = [];
-  for (let i = 0; i <= 5; i++) { const row = []; for (let j = 0; j <= 24; j++) { const x = -H + 2 * H * j / 24, y0 = Math.sqrt(LINK.innerR ** 2 - x * x), y = y0 + (LINK.outerY - y0) * i / 5; row.push(put(x, y, foot(y), v.set(x * 0.012, slope(y) * (foot(y) < 0.74 ? 1 : 0.15), -1).normalize())); } under.push(row); }
+  // underneath: plain and polished, a hint hollow, its edge along the case eased off; seen between the case and the bar
+  const under = [[], [], []], n0 = v.clone(), COLS = 96;
+  for (let j = 0; j <= COLS; j++) {
+    const x = -H + 2 * H * j / COLS, y0 = Math.sqrt(LINK.innerR ** 2 - x * x), lean = x / H * 0.05;
+    under[0].push(put(x, y0, FOOT, n0.set(-x / LINK.innerR * 0.7, -y0 / LINK.innerR * 0.7, -0.7).normalize()));
+    under[1].push(put(x, y0 + 0.08, FOOT - 0.08, n0.set(lean, -0.1, -1).normalize())); under[2].push(put(x, LINK.outerY, FOOT - 0.08, n0.set(lean, 0.1, -1).normalize()));
+  }
   quads(under, true);
   // the two sides, a hair from the lugs
-  for (const s of [-1, 1]) { const rows = [[], []], y0 = Math.sqrt(LINK.innerR ** 2 - H * H); for (let i = 0; i <= 6; i++) { const y = y0 + 0.05 + (LINK.outerY - y0 - 0.1) * i / 6; v.set(s, 0, 0); rows[0].push(put(s * H, y, lugTop(y) - sink - 0.1, v)); rows[1].push(put(s * H, y, foot(y), v)); } quads(rows, s < 0); }
+  for (const s of [-1, 1]) { const rows = [[], []], y0 = Math.sqrt(LINK.innerR ** 2 - H * H); for (let i = 0; i <= 6; i++) { const y = y0 + 0.05 + (LINK.outerY - y0 - 0.1) * i / 6; v.set(s, 0, 0); rows[0].push(put(s * H, y, lugTop(y) - sink - 0.1, v)); rows[1].push(put(s * H, y, FOOT, v)); } quads(rows, s < 0); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I);
@@ -335,7 +339,8 @@ export function buildBracelet({ M, report }) {
   const group = new THREE.Group(), L = solveBand();
   reportBand(report, L);
   const dark = variant(M.dark, m => { m.color.set(0x141518); m.metalness = 0.75; m.roughness = 0.42; });
-  const wire = { A: M.polished, C: variant(M.polished, m => { m.roughness = 0.17; m.userData.sparkle = { room: 'soft' }; }) };
+  const below = variant(M.dark, m => { m.color.set(0x45474b); m.metalness = 0.9; m.roughness = 0.45; m.envMapIntensity = 0.6; });   // the wires under the ones that show
+  const wire = { A: M.polished, C: M.polished };
   const fine = loopGeo(true), coarse = loopGeo(false);
 
   for (const [name, side, next, turn] of [['A', 1, L.plate, 0], ['C', -1, L.sleeve, Math.PI]]) {
@@ -348,7 +353,7 @@ export function buildBracelet({ M, report }) {
 
     const clips = part.clips.map((_, i) => lay(clipGeo(way.ends[i].map(a => -a * side), name === 'A' ? 0.045 : 0), way, i, 0.35));
     group.add(mesh(merge(clips), M.polished, `clips, ${hour}`, false));
-    group.add(mesh(core(way, -0.4, way.length + 0.3), dark, `mesh ground, ${hour}`));
+    group.add(mesh(core(way, -0.4, way.length + 0.3), below, `mesh ground, ${hour}`));
 
     const out = [], far = [], inside = [];
     for (let k = 0; k * MESH.row < way.length - 0.3; k++) {

@@ -12,7 +12,7 @@ const B = BRACELET, T = B.thick / 2;
 const LIP = { long: 2.4, half: 8.7, top: 1.08, low: -0.95 };                         // [R]
 const PLATE = { end: 8.3, half: 8.4, top: 0.74, low: -0.35, tilt: 6 * Math.PI / 180 };  // [R] it leans in towards the carriage
 const TONGUE = { end: 9.8, half: 4.75 };                                             // [R]
-const EMBLEM = { at: 5.9, up: 0.66, relief: 0.17 };                                  // [R] middle from the lip's end; [E] heights
+const EMBLEM = { at: 5.9, up: 0.66, relief: 0.2 };                                  // [R] middle from the lip's end; [E] heights
 const TUBE = { at: 10.1, r: 1.75, o: 1.75, half: 8.72, slot: 4.9 };                  // [R] roll's middle, from the lip's end
 const CHEEK = { half: 3.1, low: -1.2, top: 3.55, x0: 8.72, x1: 9.3, pin: 2.7 };      // [R] D-shaped, 6.2 by 4.5 or so
 const SLEEVE = { half: 8.88, low: -1.0, top: 0.98 };                                 // [R]
@@ -47,7 +47,7 @@ const RELIEF = [
 function relief(o) {
   const path = (l, C) => { const c = new C(); roundPoly(l.map(([x, v, r]) => [x, EMBLEM.at - v, r]), 0, 5).forEach(([x, u], i) => (i ? c.lineTo(x, u) : c.moveTo(x, u))); c.closePath(); return c; };
   const shapes = RELIEF.map(({ out, holes }) => { const s = path(out, THREE.Shape); s.holes = holes.map(h => path(h, THREE.Path)); return s; });
-  const bevel = 0.035;
+  const bevel = 0.05;
   return new THREE.ExtrudeGeometry(shapes, { depth: EMBLEM.relief - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2 }).translate(0, 0, o);
 }
 
@@ -85,13 +85,14 @@ export function buildClasp({ M }) {
   const middle = K.length / 2 - (TUBE.at - B.tubeAt), at = (u, o) => K.at(middle + u, o), world = (l) => l.map(([u, o, r]) => { const p = at(u, o); return r === undefined ? p : [...p, r]; });
   const { r: R, o: O } = TUBE, round = (a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [R * Math.cos(a), O + R * Math.sin(a)]; });
   const apron = [[-1.83, 1.68], [-2.0, 1.44], [-2.25, 1.25], [-2.55, 1.2], [-2.85, 1.2], [-3.0, 1.18], [-3.05, 1.1], [-3.0, 1.0], [-2.6, 0.92]];
-  const wing = [...round(-22, 172, 26), ...apron, [1.55, 0.88]];
-  const cut = -0.35, topCut = Math.acos(cut / R) * 180 / Math.PI;
-  const centre = [[1.5, 0.88], [1.5, 1.2], [cut, 1.2], ...round(topCut, 172, 12), ...apron];
-  const w = TUBE.half - TUBE.slot;
+  // The front half runs the whole width. The two wings behind the slot lie a hair under it where they overlap, so no seam shows.
+  const cut = -0.35, edge = Math.acos(cut / R) * 180 / Math.PI, w = TUBE.half - TUBE.slot;
+  const front = [[1.5, 0.88], [1.5, 1.2], [cut, 1.2], ...round(edge, 172, 18), ...apron];
+  const wing = [...round(-22, edge, 30), ...round(edge + 4, 140, 8).map(([u, o]) => [u * 0.994, O + (o - O) * 0.994]), [-0.6, 0.95], [1.55, 0.88]];
   for (const s of [-1, 1]) polished.push(solid(world(wing), w, { edge: 0.08, center: s * (TUBE.slot + w / 2) }));
-  polished.push(solid(world(centre), 2 * TUBE.slot + 0.1, { edge: 0.02 }));
-  polished.push(solid(roundPoly(world([[-2.5, 0.98, 0.1], [-3.5, 1.02, 0.2], [-3.55, 1.5, 0.2], [-3.1, 1.6, 0.3], [-2.2, 1.35, 0.1]]), 0.1, 5), 7.2, { edge: 0.2 }));   // the thumb tab
+  polished.push(solid(world(front), 2 * TUBE.half, { edge: 0.05 }));
+  const tab = (half, u0, u1, o0, o1, cutBy) => slab([[half, u0, 0.05], [half - cutBy, u1, 0.35], [-half + cutBy, u1, 0.35], [-half, u0, 0.05]].map(([x, u, r]) => [u1 > u0 ? x : -x, u, r]), o0, o1, { r: 0.16 });
+  polished.push(tab(3.75, -2.3, -3.55, 0.98, 1.52, 0.3).translate(0, middle, 0).applyMatrix4(K.matrix()));   // the thumb tab
   polished.push(solid(roundPoly(world([[-CHEEK.half, CHEEK.low, 0.12], [CHEEK.half, CHEEK.low, 0.12], [CHEEK.half, CHEEK.low + 0.36, 0.12], [-CHEEK.half, CHEEK.low + 0.36, 0.12]]), 0.1, 5), 2 * CHEEK.x0 + 0.1, { edge: 0.05, crown: 0.02 }));   // the floor, against the wrist
   const D = [[CHEEK.half, CHEEK.low]];
   for (let i = 0; i <= 32; i++) { const a = Math.PI * i / 32; D.push([CHEEK.half * Math.cos(a), CHEEK.low + 0.25 + (CHEEK.top - CHEEK.low - 0.25) * Math.sin(a) ** 0.9]); }
@@ -125,7 +126,8 @@ export function buildClasp({ M }) {
   const A = frameOf(near.c, 1), on = (u, o) => [near.q[0] + A.e[0] * u + A.n[0] * o, near.q[1] + A.e[1] * u + A.n[1] * o], b = KEEPER.bar / 2, lo = T + 0.12, hi = T + 0.72;
   const shape = (l) => roundPoly(l.map(([u, o, r]) => [...on(u, o), r]), 0, 5);
   polished.push(solid(shape([[-b, lo, 0.05], [b, lo, 0.05], [b, hi, 0.12], [-b, hi, 0.12]]), 2 * KEEPER.half, { edge: 0.12 }));
-  polished.push(solid(shape([[-b - 0.5, hi - 0.28, 0.12], [-b + 0.3, hi - 0.35, 0.05], [-b + 0.3, hi - 0.06, 0.05], [-b - 0.42, hi + 0.12, 0.12]]), 2 * KEEPER.tab, { edge: 0.12 }));
+  const onA = new THREE.Matrix4().set(1, 0, 0, 0, 0, A.e[0], A.n[0], near.q[0], 0, A.e[1], A.n[1], near.q[1], 0, 0, 0, 1);
+  polished.push(tab(KEEPER.tab + 0.2, 0, -b - 0.42, hi - 0.34, hi + 0.06, 0.3).applyMatrix4(onA));
   const eye = Array.from({ length: 24 }, (_, i) => { const a = i / 24 * 2 * Math.PI; return [pivot[0] + 0.6 * Math.cos(a), pivot[1] + 0.6 * Math.sin(a)]; });
   const arm = hull([...eye, on(-b + 0.05, hi - 0.08), on(b - 0.05, hi - 0.08), on(-b + 0.05, lo - 0.3), on(b - 0.05, lo - 0.3)]);
   for (const s of [-1, 1]) {

@@ -1,17 +1,23 @@
-// The turning bezel of the Serica 8315-2: a coin edge of 184 pointed teeth cut off aslant above and below, a thin polished
-// rim, one ring of gloss ceramic that slopes up inward, brown for the night half and ivory for the day half, with its print
+// The turning bezel of the Serica 8315-2: a coin edge of 184 fine waves that flare outward to the foot, a thin polished rim, one ring of gloss ceramic that slopes up inward, brown for the night half and ivory for the day half, with its print
 // engraved and filled, and the thin steel wall beside the crystal. Everything is inside `ring`, which index.js turns.
 // Millimetres. Shared sizes are dims.js's. Read off the pictures here: the teeth's section, the numerals' and letters'
-// shapes. Estimated: the depth of the engraving. No 12, 0 or 24 stands anywhere on the scale: a dot does.
+// shapes, the two colours under the studio's light. Estimated: the depth of the engraving. No 12, 0 or 24 stands anywhere on the scale: a dot does.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, planarUV, merge, roundPoly } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import { D, SCALE } from './dims.js';
 import { COL } from './finish.js';
-import { canvas, canvasTexture, capsArc, held } from './dial.js';
+import { canvas, canvasTexture, capsArc, held, tone } from './dial.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 
+/** Grey vertex colour by height. */
+function shaded(geo, at) {
+  const p = geo.attributes.position, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.fill(at(p.getZ(i)), i * 3, i * 3 + 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return geo;
+}
 function part(geo, mat, name, cast = true) {
   const m = new THREE.Mesh(geo, mat);
   m.name = name; m.castShadow = cast; m.receiveShadow = true;
@@ -22,45 +28,44 @@ function part(geo, mat, name, cast = true) {
 // The coin edge
 // ---------------------------------------------------------------------------------------------------------------
 
-const TIP = 0.045;                        // half width of a tooth's blunt tip
-const CUT = 0.42;                         // height over which the slants take the teeth from full depth to nothing
+const WAVE = 0.22;                        // from the bottom of a groove to the crest beside it, at every height
+const STEPS = 10;                         // points to a tooth
 
 /**
- * A tooth is two flanks, a narrow blunt tip, and a slanted facet above and below, which widen from the tip to the whole
- * pitch at the root: the row of small diamonds the pictures show. Each face's normals are bent a little, as polishing
- * leaves them, so that a light runs over a face and does not switch it on and off.
+ * The coin edge as one skin: a wave with straight flanks and rounded crests, upright grooves in a wall that flares outward
+ * going down. From straight above, a bright wavy line (the rounded upper edge) stands round a narrow dark ledge, and the
+ * flanks show beyond it as small diamonds; from the side it is a row of fine flutes. Its grooves are at D.bezelRootR at
+ * the top and its crests at D.bezelR at the foot. Vertex colour: the grooves are darker, as they see less light.
  */
 function teeth() {
-  const n = D.bezelTeeth, R = D.bezelR, r0 = D.bezelRootR, z0 = D.bezelToothZ0, z1 = D.bezelToothZ1, half = Math.PI / n, tip = TIP / R;
+  const n = D.bezelTeeth * STEPS, z0 = D.bezelToothZ0, z1 = D.bezelToothZ1, top = D.bezelRootR + WAVE / 2, foot = D.bezelR - WAVE / 2, sharp = 0.78;
+  const lean = (foot - top) / (z1 - z0), across = Math.PI * 2 / STEPS;
+  const wave = Array.from({ length: STEPS }, (_, j) => {
+    const s = Math.sin(across * j), c = Math.cos(across * j), q = Math.asin(sharp);
+    return { w: Math.asin(sharp * s) / q, dw: sharp * c / Math.sqrt(1 - sharp * sharp * s * s) / q };
+  });
+  // rows: height, how far in from the wall along its own normal, and that normal's outward and upward share
+  const E = 0.1, IN = 0.065, rows = [[z0, IN, 0, -1, 0.25], [z0 + 0.01, IN * 0.8, 0.3, -1, 0.4], [z0 + E, 0, 1, -0.2, 0.6], [(z0 + z1) / 2, 0, 1, 0, 1], [z1 - E, 0, 1, 0.1, 1]];
+  for (let i = 1; i <= 3; i++) { const a = Math.PI / 6 * i; rows.push([z1 - E + E * Math.sin(a), IN * (1 - Math.cos(a)), Math.cos(a) * E, Math.sin(a) * IN, 1]); }
   const P = [], N = [], U = [], C = [], idx = [];
-  const run = Math.tan(half) * r0 - TIP, deep = R - r0, l = Math.hypot(run, deep), flank = [deep / l, run / l];   // [round, out]
-  for (let k = 0; k < n; k++) {
-    const mid = (k + 0.5) * 2 * half;
-    // rows of points [angle from the tooth's middle, r, z, normal round, out, up, shade]
-    const patch = (rows, flip) => {
-      const base = P.length / 3, w = rows[0].length;
-      for (const row of rows) for (const [a, r, z, nt, no, nz, g] of row) {
-        const c = Math.cos(mid + a), s = Math.sin(mid + a), m = Math.hypot(nt, no, nz);
-        P.push(r * c, r * s, z); N.push((no * c - nt * s) / m, (no * s + nt * c) / m, nz / m); C.push(g, g, g); U.push(a * R + k * 0.37, z);
-      }
-      for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < w - 1; j++) {
-        const a = base + i * w + j, b = a + w;
-        if (flip) idx.push(a, b, a + 1, b, b + 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1);
-      }
-    };
-    for (const side of [-1, 1]) {
-      const row = (top) => [0, 0.3, 0.7, 1].map((u) => {
-        const bend = [-0.35, -0.05, 0.05, 0.3][Math.round(u * 3)], a = Math.atan2(flank[1], flank[0]) + (u < 0.1 ? 0.35 : bend * 0.5);
-        return [side * mix(half, tip, u), mix(r0, R, u), top ? z1 - CUT * u : z0 + CUT * u, side * Math.cos(a), Math.sin(a), 0, 0.32 + 0.68 * u];
-      });
-      patch([row(false), row(true)], side > 0);
-    }
-    const land = (z) => [-1, 0, 1].map(t => [t * tip, R, z, t * 0.45, 1, 0, 1]);
-    patch([land(z0 + CUT), land(z1 - CUT)], false);
-    const facet = (r, z, a, up, g) => [-1, 0, 1].map(t => [t * a, r, z, t * 0.1, CUT, up * deep, g]);
-    patch([facet(R, z1 - CUT, tip, 1, 1), facet(r0, z1, half, 1, 0.95)], false);
-    patch([facet(r0, z0, half, -1, 0.6), facet(R, z0 + CUT, tip, -1, 0.8)], false);
-  }
+  const ring = (at) => { for (let k = 0; k < n; k++) at(k * TAU / n, wave[k % STEPS]); };
+  ring((a) => { P.push(19 * Math.cos(a), 19 * Math.sin(a), z0); N.push(0, 0, -1); U.push(a * D.bezelR, 0); C.push(0.2, 0.2, 0.2); });
+  for (const [z, inset, out, up, light] of rows) ring((a, { w, dw }) => {
+    const mid = foot + lean * (z0 - z), r = mid + WAVE / 2 * w, slope = WAVE / 2 * dw * D.bezelTeeth / r, l = Math.hypot(1, slope);
+    const no = 1 / l, nt = -slope / l, c = Math.cos(a), s = Math.sin(a), x = r - inset * no, y = -inset * nt;
+    P.push(x * c - y * s, x * s + y * c, z);
+    const o = no * out, t = nt * out, u = up + lean * out, m = Math.hypot(o, t, u);
+    N.push((o * c - t * s) / m, (o * s + t * c) / m, u / m);
+    U.push(a * D.bezelR, z);
+    const g = light * (0.62 + 0.38 * Math.min(1, (w + 1) * 0.8)); C.push(g, g, g);
+  });
+  // the narrow ledge between the wave and the rim, a separate flat face
+  const edge = P.length / 3 - n;
+  for (let k = 0; k < n; k++) { const i = edge + k; P.push(P[3 * i], P[3 * i + 1], z1); N.push(0, 0, 1); U.push(U[2 * i], z1); C.push(0.42, 0.42, 0.42); }
+  ring((a) => { const r = D.bezelRimR - 0.05; P.push(r * Math.cos(a), r * Math.sin(a), z1); N.push(0, 0, 1); U.push(a * D.bezelR, z1 + 0.2); C.push(0.3, 0.3, 0.3); });
+  const band = (from) => { for (let k = 0; k < n; k++) { const a = from + k, b = from + (k + 1) % n; idx.push(a, b, b + n, a, b + n, a + n); } };
+  for (let i = 0; i < rows.length; i++) band(i * n);
+  band(edge + n);
   const g = new THREE.BufferGeometry();
   for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
   g.setIndex(idx);
@@ -160,6 +165,9 @@ function paint(size, ink, ground, soft = 0) {
 
 const slopeZ = (r) => { const t = (D.insertR1 - r) / (D.insertR1 - D.insertR0); return mix(D.insertZ1, D.insertZ0, t) + 0.1 * t * (1 - t); };   // crowned 0.025
 
+// The colours as painted: brought to what the maker's front picture shows once the studio's warm, strong light is on them.
+const BROWN = tone(COL.brown, 0.78, 0.85, 0.95), IVORY = tone(COL.ivory, 0.93, 0.955, 0.99);
+
 function insert(M, report) {
   const r1 = D.insertR1, r0 = D.insertR0, e = 0.05, run = [[r1, slopeZ(r1) - 0.3], [r1, slopeZ(r1) - e]];
   for (let i = 1; i <= 4; i++) { const a = Math.PI / 2 * i / 4; run.push([r1 - e + e * Math.cos(a), slopeZ(r1 - e) - e + e * Math.sin(a) - 0.002]); }
@@ -167,12 +175,12 @@ function insert(M, report) {
   for (let i = 0; i <= 4; i++) { const a = Math.PI / 2 * (1 + i / 4); run.push([r0 + e + e * Math.cos(a), slopeZ(r0 + e) - e + e * Math.sin(a)]); }
   run.push([r0, slopeZ(r0) - 0.35]);
   const began = performance.now();
-  const map = canvasTexture(paint(4096, d => (night(d) ? COL.white : COL.brown), d => (night(d) ? COL.brown : COL.ivory)), M.maxAniso);
+  const map = canvasTexture(paint(4096, d => (night(d) ? COL.white : BROWN), d => (night(d) ? BROWN : IVORY)), M.maxAniso);
   const sunk = canvasTexture(paint(2048, () => 'rgb(90,90,90)', () => 'rgb(200,200,200)', 1.6), M.maxAniso, false);
   const ms = Math.round(performance.now() - began);
   if (ms > 4000) report?.warnings.push(`bezel: painting the insert's two canvases took ${ms} ms, over 2 s each`);
   // Zirconia mirrors about twice what lacquer does; the mirror is held back, so that a softbox shows but never greys it.
-  const ceramic = held(new THREE.MeshPhysicalMaterial({ name: 'ceramic', map, bumpMap: sunk, bumpScale: 0.14, metalness: 0, roughness: 0.09, ior: 1.8 }), 'ceramic', { most: 0.08, lamps: 0.3 });
+  const ceramic = held(new THREE.MeshPhysicalMaterial({ name: 'ceramic', map, bumpMap: sunk, bumpScale: 0.14, metalness: 0, roughness: 0.09, ior: 1.8 }), 'ceramic', { most: 0.09, lamps: 0.3 });
   ceramic.userData.sparkle = { room: 'sharp', strength: 0.55 };
   return { mesh: part(planarUV(lathe([run], { segs: 288 }), HALF), ceramic, 'bezel insert', false), ms };
 }
@@ -186,10 +194,12 @@ export function buildBezel({ M, report }) {
   ring.add(
     part(teeth(), M.polishedAO, 'bezel teeth'),
     part(merge([
-      // the rim over the teeth, down into the seat; then the wall beside the crystal
-      lathe([[[root, zt], [root - 0.008, zt + 0.05], [rim - 0.005, zr - 0.012], [rim - 0.03, zr], [rim - 0.05, zr], [D.insertR1 + 0.03, zr - 0.02], [D.insertR1 + 0.025, zr - 0.3]]], { segs: 368 }),
-      lathe([[[D.insertR0 - 0.02, zw - 0.3], [D.insertR0 - 0.02, zw - 0.03], [D.insertR0 - 0.05, zw]], [[D.insertR0 - 0.05, zw], [W + 0.04, zw]], [[W + 0.04, zw], [W, zw - 0.04], [W, 7.2]]], { segs: 240 }),
-    ]), M.polished, 'bezel rim and wall'),
+      // the rim that holds the ceramic, down into the seat; then the bright lip inside it
+      lathe([[[rim, zt - 0.05], [rim, zr - 0.02], [rim - 0.02, zr], [rim - 0.045, zr], [D.insertR1 + 0.03, zr - 0.02], [D.insertR1 + 0.025, zr - 0.3]]], { segs: 288 }),
+      lathe([[[D.insertR0 - 0.02, zw - 0.3], [D.insertR0 - 0.02, zw - 0.03], [D.insertR0 - 0.045, zw - 0.005], [D.insertR0 - 0.075, zw - 0.03]]], { segs: 240 }),
+    ]), M.polished, 'bezel rim and lip'),
+    // The wall beside the crystal falls away from the lip and sees little light.
+    part(shaded(lathe([[[D.insertR0 - 0.075, zw - 0.03], [W + 0.02, zw - 0.22], [W, zw - 0.4], [W, 7.2]]], { segs: 240 }), (z) => 0.1 + 0.6 * Math.max(0, 1 - (zw - 0.03 - z) / 0.2)), M.polishedAO, 'bezel wall', false),
     part(lathe([[[root - 0.12, D.bezelZ0], [root, D.bezelZ0 + 0.1]], [[root, D.bezelZ0 + 0.1], [root, D.bezelToothZ0]]], { segs: 240 }), M.brushed, 'bezel foot'),
     mesh,
     // under it, behind the hairlines each side of the ceramic, and inside: dark

@@ -57,10 +57,11 @@ export const D = {
   bezelWallR: 15.35,    // [R] thin steel inner wall beside the crystal
   bezelClicks: 48,      // [E] not published. Two ways [P]
   // --- dial and rehaut (dial.js) ---
-  dialZ: 5.3,           // [E]
+  dialZ: 5.45,          // [R] where it APPEARS through the sapphire: camera pose fitted to 21 points of the maker's tilted picture, 0.04 mm rms
   dialR: 13.75,         // [R] where the enamel ends and the polished cone starts
-  rehautR: 15.2,        // [R] top of that cone, under the crystal
-  rehautZ: 8.35,        // [E]
+  rehautR: 15.05,       // [R] top of that cone; the crystal's grey edge shows from here up
+  rehautZ: 7.4,         // [R] from the same tilted picture: the wall seen at the far side is this shallow
+  glassSeatZ: 8.3,      // [E] top of the crystal's edge as seen from inside
   // --- hands (hands.js): [underside, top face] of each, lowest first: 24-hour, hour, minute, seconds ---
   gmtZ: [5.75, 5.9],
   hourZ: [6.12, 6.32],

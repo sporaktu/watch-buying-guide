@@ -28,6 +28,7 @@ const HOLE = { r: 0.62, bore: 0.52, deep: 1.3 };   // [E] spring-bar hole: no pi
 // The polished slope round the back, [r, z] from the flank inwards: the two dark rings of the back picture are at 18.77
 // and 18.25, the bright flat lip next to the back at 18.1.
 const SLOPE = [[[D.caseR, 0], [19.1, -0.17], [18.84, -0.4]], [[18.84, -0.4], [18.72, -0.74]], [[18.72, -0.74], [18.5, -0.85], [18.27, -0.91]], [[18.27, -0.91], [D.underR, D.underZ]], [[D.underR, D.underZ], [17.96, D.underZ]]];
+const ROOT_R = 18.9;                              // [E] the case wall over the lugs' roots
 const SEAT_R = 15.28, SEAT_Z = 8.27;               // the tube the crystal stands on, inside the bezel's wall
 const GLASS = { outer: 0.13, inner: 0.07, soft: 0.06, round: 0.5 };   // reflection of the two shells; radius of the tall edge
 
@@ -42,8 +43,9 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
   return m;
 }
 
-/** A surface through rows of points, turned to face `out(p)`; `normal(p, i, j)` replaces the worked-out normals. */
-function sheet(rows, uv, out, { normal = null, color = null } = {}) {
+/** A surface through rows of points, turned to face `out(p)`; `normal(p, i, j)` replaces the worked-out normals, `even`
+ *  averages them over that many rows either way, so that a long polished face mirrors straight lines straight. */
+function sheet(rows, uv, out, { normal = null, color = null, even = 0 } = {}) {
   const make = (flip) => gridGeo(rows.length, rows[0].length, (i, j, o) => { const p = rows[i][j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; },
     (i, j, o) => { const t = uv(rows[i][j], i, j); o[0] = t[0]; o[1] = t[1]; }, { flip, color: color ? (i, j, o) => { o[0] = o[1] = o[2] = color(rows[i][j]); } : null });
   let g = make(false), sum = 0;
@@ -53,6 +55,14 @@ function sheet(rows, uv, out, { normal = null, color = null } = {}) {
   if (normal) {
     const M = g.attributes.normal, w = rows[0].length;
     rows.forEach((row, i) => row.forEach((p, j) => { const n = normal(p, i, j), l = Math.hypot(...n); M.setXYZ(i * w + j, n[0] / l, n[1] / l, n[2] / l); }));
+  }
+  if (even) {
+    const N = g.attributes.normal, w = rows[0].length, h = rows.length, old = Float32Array.from(N.array);
+    for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) {
+      const reach = Math.min(even, i, h - 1 - i), n = [0, 0, 0];
+      for (let k = -reach; k <= reach; k++) for (let c = 0; c < 3; c++) n[c] += old[((i + k) * w + j) * 3 + c] * (reach + 1 - Math.abs(k));
+      const l = Math.hypot(...n); N.setXYZ(i * w + j, n[0] / l, n[1] / l, n[2] / l);
+    }
   }
   return g;
 }
@@ -201,19 +211,19 @@ function body(M, report, checks) {
     const endLine = [...q.wallTop].reverse().map((p, k) => [p, k < lastFacet.length ? lastFacet[lastFacet.length - 1 - k] : q.brushedTop.at(-1)[0]]);
     const innerLine = q.brushedTop.filter(r => r[0][0] < IN + EDGE + 1e-6).map(r => [[IN, r[0][1], r[0][2] - EDGE], r[0]]);
     const upOut = (dx, dy) => () => [sx * dx, sy * dy, 1];
-    polished.push(sheet(map(q.facet), flat, () => [0.3 * sx, 0, 1]), sheet(map(line), uv, upOut(1, 0)), sheet(map(cap), uv, upOut(1, 1)), sheet(map(endLine), uv, upOut(0.4, 1)), sheet(map(innerLine), uv, upOut(-1, 0)));
+    polished.push(sheet(map(q.facet), flat, () => [0.3 * sx, 0, 1], { even: 5 }), sheet(map(line), uv, upOut(1, 0)), sheet(map(cap), uv, upOut(1, 1)), sheet(map(endLine), uv, upOut(0.4, 1)), sheet(map(innerLine), uv, upOut(-1, 0)));
     // the sliver of facet inside the rounded corner, lying as the facet does there; and the corner by the inner face
     const fan = cap.map(r => r[1]), hub = mix3(fan[0], fan[fan.length - 1], 0.5), [fa, fb] = [q.facet.at(-2), lastFacet], e1 = [0, 1, 2].map(c => fb.at(-1)[c] - fa.at(-1)[c]), e2 = [0, 1, 2].map(c => fa.at(-1)[c] - fa.at(-2)[c]);
     let fn = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]; if (fn[2] < 0) fn = fn.map(c => -c);
     polished.push(sheet([fan.map(() => put(hub)), fan.map(put)], flat, () => [0, 0, 1], { normal: () => put(fn) }));
     const nook = q.brushedTop.at(-1)[0], tipIn = put(q.wallTop[0]);
     polished.push(sheet([[tipIn, tipIn], [put([IN, nook[1], nook[2] - EDGE]), put(nook)]], flat, () => [0, 0, 1], { normal: () => [-0.4 * sx, 0.4 * sy, 0.8] }));
-    // end face, its bevel, the corner beside each
-    const cut = (rows, from, to) => map(rows.map(r => r.slice(from, to)));
-    polished.push(sheet(cut(q.end, 0, q.main), uv, endward), sheet(cut(q.end, q.main - 1), uv, () => [0, sy, -1]));
-    polished.push(sheet(map(q.corner.slice(0, q.main)), uv, () => [sx, sy, 0]), sheet(map(q.corner.slice(q.main - 1)), uv, () => [sx, sy, -1]));
+    // the end face and the rounded corner in one skin, then the bevel below in another
+    const skin = q.corner.map((row, i) => row.concat([...q.end].reverse().slice(1).map(col => col[i])));
+    polished.push(sheet(map(skin.slice(0, q.main)), uv, endward), sheet(map(skin.slice(q.main - 1)), uv, () => [0.4 * sx, sy, -1]));
     // underside and the thin line between it and the flank
-    polished.push(sheet(map(q.under), flat, () => [0, 0, -1]));
+    const h = 0.12, tilt = (p) => { const x = Math.abs(p[0]), y = Math.abs(p[1]); return [sx * (underZ(x + h, y) - underZ(x - h, y)) / (2 * h), sy * (underZ(x, y + h) - underZ(x, y - h)) / (2 * h), -1]; };
+    polished.push(sheet(map(q.under), flat, () => [0, 0, -1], { normal: tilt }));
     const foot = q.flank.map(r => r[0]).map(p => { const n = planN(p[1]), w = FOOT * (1 - smooth((p[1] - TIP_Y) / 0.8)); return [p, [p[0] - n[0] * w, p[1] - n[1] * w, p[2] - w]]; });
     polished.push(sheet(map(foot), uv, () => [sx, 0, -1]));
     const inner = innerFace(q, put);
@@ -230,15 +240,20 @@ function body(M, report, checks) {
   const rows = []; for (let i = 0; i <= 5; i++) { const row = []; for (let j = 0; j <= 360; j++) { const a = TAU * j / 360, [R, z] = outer(a), r = i === 0 ? R : mix(R - 0.03, SLOPE[1][0][0], (i - 1) / 4); row.push([r * Math.cos(a), r * Math.sin(a), i === 0 ? z : slopeZ(r)]); } rows.push(row); }
   polished.push(sheet(rows, (p) => [p[0] / T, p[1] / T], () => [0, 0, -1]), lathe(SLOPE.slice(1).map(r => [...r].reverse()).reverse(), { segs: 360 }));
 
-  // The case wall between the lugs, brushed round, with a bright edge. It runs on over the lugs' roots, where their tops
-  // fall away from under the bezel. The plate over it is under the bezel.
-  const half = Math.asin(13.6 / D.caseEndR), wall = [], rim = [];
+  // The case wall between the lugs, brushed round, with a bright edge. Over the lugs' roots, where their tops fall a little
+  // away from the bezel, it stands further in. The plate on top is under the bezel.
+  const half = Math.asin((IN + 0.1) / D.caseEndR), edgeZ = D.caseTop - 0.06, wall = [lathe([[[ROOT_R, 4.2], [ROOT_R, edgeZ]]], { segs: 180 })], rim = [lathe([[[ROOT_R, edgeZ], [ROOT_R - 0.06, D.caseTop]]], { segs: 180 })];
+  const plate = [lathe([[[ROOT_R - 0.06, D.caseTop], [SEAT_R, D.caseTop]]], { segs: 180 })];
   for (const mid of [Math.PI / 2, -Math.PI / 2]) {
     const opt = { segs: 72, phi0: mid - half, phiLen: 2 * half };
-    wall.push(lathe([[[D.caseEndR, slopeZ(D.caseEndR)], [D.caseEndR, D.caseTop - 0.06]]], opt));
-    rim.push(lathe([[[D.caseEndR, D.caseTop - 0.06], [D.caseEndR - 0.06, D.caseTop]]], opt));
+    wall.push(lathe([[[D.caseEndR, slopeZ(D.caseEndR)], [D.caseEndR, edgeZ]]], opt));
+    rim.push(lathe([[[D.caseEndR, edgeZ], [D.caseEndR - 0.06, D.caseTop]]], opt));
+    plate.push(lathe([[[D.caseEndR - 0.06, D.caseTop], [ROOT_R - 0.1, D.caseTop]]], opt));
+    for (const t of [-1, 1]) {
+      const c = Math.cos(mid + t * half), n = Math.sin(mid + t * half), at = (R, z) => [R * c, R * n, z];
+      wall.push(sheet([[at(ROOT_R - 0.05, 4.2), at(D.caseEndR, 4.2)], [at(ROOT_R - 0.05, D.caseTop), at(D.caseEndR - 0.03, D.caseTop - 0.03)]], (q) => [q[1] / T, q[2] / T], () => [c, 0, 0]));
+    }
   }
-  const plate = lathe([[[D.caseEndR - 0.06, D.caseTop], [SEAT_R, D.caseTop]]], { segs: 180 });
 
   // Dark: behind the gap under the bezel, in the groove round the back, and all round the inside.
   const dark = M.gasket.clone(); dark.name = 'case inside'; dark.side = THREE.DoubleSide;
@@ -253,7 +268,7 @@ function body(M, report, checks) {
   if (Math.abs(checks.lugLength - 2 * D.lugTipY) > 0.05) report.warnings.push(`case: the lugs are ${checks.lugLength} tip to tip, not ${2 * D.lugTipY}`);
   return [
     part(merge(flanks), M.brushedAO, 'case flanks'), part(merge(tops), M.brushed, 'lug tops'), part(merge([...polished, ...rim]), M.polished, 'case polish'),
-    part(merge(faces), M.satin, 'lug inner faces'), part(merge(wall), M.satin, 'case wall between the lugs'), part(plate, M.satin, 'case top', { cast: false }),
+    part(merge(faces), M.satin, 'lug inner faces'), part(merge(wall), M.satin, 'case wall between the lugs'), part(merge(plate), M.satin, 'case top', { cast: false }),
     part(merge(bores), M.gasket, 'spring-bar holes', { cast: false }), part(inside, dark, 'case inside', { cast: false }),
     part(lathe([[[SEAT_R, D.caseTop - 0.05], [SEAT_R, SEAT_Z]], [[SEAT_R, SEAT_Z], [D.rehautR - 0.04, SEAT_Z]]], { segs: 200 }), M.rehaut, 'crystal seat', { cast: false }),
   ];
@@ -295,14 +310,14 @@ function crown(M) {
 
   // The dome: a short step, a rounded shoulder, then a cap that is flatter in the middle. It is plain: no picture shows a mark.
   const r0 = D.crownDomeR, z0 = D.crownX1 + 0.05, cap = [];
-  for (let k = 0; k <= 26; k++) { const r = k === 26 ? 0 : (r0 - 0.04) * Math.cos(Math.PI / 2 * k / 26); cap.push([r, z0 + (D.crownX2 - z0) * (1 - (r / (r0 - 0.04)) ** 2.5)]); }
-  const dome = lathe([[[r0, D.crownX1 - 0.01], [r0 - 0.01, z0 - 0.02], [r0 - 0.04, z0]], cap], { segs: 144 });
+  for (let k = 0; k <= 36; k++) { const r = k === 36 ? 0 : (r0 - 0.04) * Math.cos(Math.PI / 2 * k / 36); cap.push([r, z0 + (D.crownX2 - z0) * (1 - (r / (r0 - 0.04)) ** 2.5)]); }
+  const dome = lathe([[[r0, D.crownX1 - 0.01], [r0 - 0.01, z0 - 0.02], [r0 - 0.04, z0]], cap], { segs: 220 });
   // The collar between case and crown, then a dark line where the crown begins.
   const collar = lathe([[[D.crownNeckR, 18.6], [D.crownNeckR, D.crownX0 - 0.16]], [[D.crownNeckR, D.crownX0 - 0.16], [D.crownNeckR - 0.05, D.crownX0 - 0.11]], [[D.crownNeckR - 0.05, D.crownX0 - 0.11], [2.2, D.crownX0 - 0.11]]], { segs: 96 });
   const gap = lathe([[[D.crownNeckR - 0.2, D.crownX0 - 0.2], [D.crownNeckR - 0.2, D.crownX0 + 0.1]]], { segs: 64 });
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(teeth, M.polishedAO, 'crown teeth'), part(dome, M.polished, 'crown dome'), part(collar, M.satin, 'crown collar'), part(gap, M.gasket, 'crown gap', { cast: false }));
+  g.add(part(teeth, M.polishedAO, 'crown teeth'), part(dome, M.polished, 'crown dome', { cast: false }), part(collar, M.satin, 'crown collar'), part(gap, M.gasket, 'crown gap', { cast: false }));
   g.rotation.y = Math.PI / 2;
   g.position.z = D.crownZ;
   return g;
@@ -340,12 +355,12 @@ function crystal(M, checks) {
   outer.specularIntensity = GLASS.outer; inner.specularIntensity = GLASS.inner;
   // uv.x carries how strongly each row of the two bodies shows
   const body = (rows, strength) => { const g = lathe([rows], { segs: 220 }), U = g.attributes.uv, w = 221; for (let i = 0; i < rows.length; i++) for (let j = 0; j < w; j++) U.setXY(i * w + j, strength(i / (rows.length - 1)), 0); return g; };
-  const ring = []; for (let k = 0; k <= 8; k++) { const r = re + 0.12 - 0.34 * k / 8; ring.push([r, (r > re ? zc + Math.sqrt(rs * rs - (r - R + rs) ** 2) : domeZ(r)) + 0.004]); }
+  const ring = []; for (let k = 0; k <= 12; k++) { const r = re + 0.12 - 0.85 * k / 12; ring.push([r, (r > re ? zc + Math.sqrt(rs * rs - (r - R + rs) ** 2) : domeZ(r)) + 0.004]); }
   const g = new THREE.Group(), opt = { cast: false, receive: false };
   g.name = 'crystal';
   [[lathe([[...wall, ...round, ...dome]], { segs: 220 }), outer, 'crystal', 20], [lathe([under], { segs: 160 }), inner, 'crystal underside', 19],
     [body([...wall, ...round].map(p => [p[0] - 0.01, p[1]]), (t) => 1 - smooth((t - 0.8) / 0.2)), glassBody('crystal edge', 0.05, 0.34, 0x9aa6ae), 'crystal edge', 18],
-    [body(ring, (t) => Math.sin(Math.PI * t) ** 2), glassBody('crystal ring', 0.3, 0.1, 0xc4ced6), 'crystal ring', 18]]
+    [body(ring, (t) => Math.sin(Math.PI * t ** 0.5) ** 2), glassBody('crystal ring', 0.26, 0.1, 0xc4ced6), 'crystal ring', 18]]
     .forEach(([geo, mat, name, order]) => { const m = part(geo, mat, name, opt); m.renderOrder = order; g.add(m); });
   checks.crystalEdge = [+re.toFixed(2), +domeZ(re).toFixed(2)];
   checks.crystalOverInsert = +(domeZ(re) - D.insertZ0).toFixed(2);

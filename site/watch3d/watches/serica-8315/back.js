@@ -17,7 +17,7 @@ import { D } from './dims.js';
 
 const BACK = {
   turn: 0,             // degrees clockwise, seen from behind, that the engraving is turned from "8315 at 12"
-  fall: 0.07,          // [E] the outer ring falls this much towards the rim, so it catches the light apart from the disc
+  fall: 0.16,          // [E] the outer ring falls this much towards the rim, so it catches the light apart from the disc
   chamfer: 0.12,       // [R]
   line: 0.05,          // [R] the fine line between ring and disc
   cap: 1.3,            // [R] height of the capitals on the disc, over the stroke's own width

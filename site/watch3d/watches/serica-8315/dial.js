@@ -154,6 +154,8 @@ function goldPrint(x) {
   x.save(); x.translate(-0.03, -4.755); capsLine(x, 'CHRONOMÈTRE', 0.585, { weight: 0.178, fit: 7.38 }); x.restore();
 }
 
+/** A colour with its red, green and blue light multiplied. */
+export const tone = (colour, r, g = r, b = r) => { const c = new THREE.Color(colour); return c.setRGB(c.r * r, c.g * g, c.b * b).getStyle(); };
 /** A canvas in mm from its middle, +Y up. */
 export function canvas(w, h = w) {
   const c = document.createElement('canvas');
@@ -308,7 +310,8 @@ function grainMap(aniso, size = 256) {
 /**
  * Polished steel that mirrors the dial. A STATED TRICK: the studio's surroundings know nothing of the dial, so the shader
  * follows the mirrored ray down to the enamel and reads the dial's own picture there; a ray that goes up finds the studio, as
- * any polished steel does. So the cone is a dark mirror with pale ticks from in front and bright steel from the side.
+ * any polished steel does. So the cone is a dark mirror with pale ticks from in front and bright steel from the side. The
+ * picture is read soft and dim, under a grey veil: so faint are the mirrored ticks in the maker's front picture.
  * STRETCH: the crystal's edge draws the mirrored ticks out. By the maker's front picture a point at r is seen again at
  * 13.75 + (13.75 - r) / 1.06, where the cone's slope alone gives (13.75 - r) / 1.58.
  */
@@ -330,9 +333,10 @@ function coneMaterial(M, seen) {
 		vec2 met = vConeAt.xy + ray.xy * ( ( ${f(D.dialZ)} - vConeAt.z ) / down );
 		float far = max( length( met ), 1e-3 ), share = smoothstep( 0.02, 0.12, - ray.z ) * ( 1.0 - smoothstep( ${f(D.dialR + 0.1)}, ${f(D.dialR + 3)}, far ) );
 		vec2 spot = met / far * ( ${f(D.dialR)} - ( ${f(D.dialR)} - far ) * ${f(STRETCH)} );
-		vec3 dialLight = texture2D( seenDial, 0.5 + spot / ${f(2 * HALF)} ).rgb * getIBLIrradiance( normalize( vDialUp ) ) * RECIPROCAL_PI * 1.5;
-		reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, dialLight * vec3( 0.6 ), share );
-		reflectedLight.directSpecular *= 1.0 - 0.85 * share;
+		vec3 dialLight = 0.4 * texture2D( seenDial, 0.5 + spot / ${f(2 * HALF)} ).rgb + vec3( 0.036, 0.03, 0.028 );
+		dialLight *= getIBLIrradiance( normalize( vDialUp ) ) * RECIPROCAL_PI;
+		reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, dialLight + 0.05 * reflectedLight.indirectSpecular, share );
+		reflectedLight.directSpecular *= 1.0 - 0.9 * share;
 	}
 	#endif`);
   };
@@ -348,16 +352,21 @@ export function buildDial({ M, F, report }) {
 
   const flecks = speckTile((a, b) => { const k = 0.62 + 0.75 * a * a + (b > 0.9 ? 0.25 : 0); return [205 * k, 158 * k, 94 * k].map(v => Math.min(255, v)); }, 61);
   const lumps = speckTile((a, b) => [90 + 165 * a, 95 + 50 * b, 150], 62);
-  const map = canvasTexture(paint(SIZE, COL.dial, COL.white, flecks), aniso);
+  const map = canvasTexture(paint(SIZE, tone(COL.dial, 0.8), tone(COL.white, 0.86), flecks), aniso);
   const surf = canvasTexture(paint(SURF_SIZE, 'rgb(110,185,0)', 'rgb(150,150,0)', lumps), aniso, false);
+  // The dial as the cone shows it: small and out of focus.
+  const { c: far, x: draw } = canvas(1024);
+  if ('filter' in draw) draw.filter = 'blur(2.6px)';
+  draw.drawImage(map.image, 0, 0, 1024, 1024);
+  const soft = canvasTexture(far, aniso);
   const ms = Math.round(performance.now() - began);
-  if (ms > 4000) report?.warnings.push(`dial: painting its two canvases took ${ms} ms, over 2 s each`);
+  if (ms > 4000) report?.warnings.push(`dial: painting its canvases took ${ms} ms, over 2 s each`);
 
   // Enamel: all its gloss is a clear coat, whose mirror is held back so that it stays dark brown as it turns.
   const enamel = held(new THREE.MeshPhysicalMaterial({
     name: 'enamel', map, roughnessMap: surf, roughness: 1, metalnessMap: surf, metalness: 1, bumpMap: surf, bumpScale: 0.06,
     specularIntensity: 0.15, clearcoat: 0.7, clearcoatRoughness: 0.05,
-  }), 'enamel', { most: 0.03, lamps: 0.2, tint: [1, 0.78, 0.6], coat: true });
+  }), 'enamel', { most: 0.03, lamps: 0.1, tint: [1, 0.78, 0.6], coat: true });
   enamel.userData.sparkle = { room: 'sharp', strength: 0.55 };
   const plate = flatRing(0, HALF, D.dialZ, { segs: 180, rings: 3 });
   const p = plate.attributes.position, uv = plate.attributes.uv;
@@ -372,11 +381,10 @@ export function buildDial({ M, F, report }) {
   add(made.lume, M.lume, 'marker lume', true);
 
   const slope = (D.rehautZ - D.dialZ) / (D.rehautR - D.dialR), foot = 0.05;
-  add(lathe([[[D.rehautR, D.rehautZ], [(D.rehautR + D.dialR) / 2, (D.rehautZ + D.dialZ) / 2], [D.dialR - foot / slope, D.dialZ - foot]]], { segs: 240 }), coneMaterial(M, map), 'rehaut');
-  // The cone's rim, and the dark behind and under everything.
+  add(lathe([[[D.rehautR, D.rehautZ], [(D.rehautR + D.dialR) / 2, (D.rehautZ + D.dialZ) / 2], [D.dialR - foot / slope, D.dialZ - foot]]], { segs: 240 }), coneMaterial(M, soft), 'rehaut');
+  // The dark over the cone's edge, and behind and under everything.
   const back = D.rehautR + 0.12;
-  add(lathe([[[back, D.rehautZ - 0.03], [D.rehautR + 0.03, D.rehautZ], [D.rehautR, D.rehautZ]]], { segs: 200 }), M.polished, 'rehaut rim');
-  add(lathe([[[0, D.dialZ - 0.25], [back, D.dialZ - 0.25]], [[back, D.dialZ - 0.25], [back, D.rehautZ - 0.03]]], { segs: 120 }), M.gasket, 'dial underside');
+  add(lathe([[[0, D.dialZ - 0.25], [back, D.dialZ - 0.25]], [[back, D.dialZ - 0.25], [back, D.rehautZ - 0.03], [D.rehautR + 0.03, D.rehautZ], [D.rehautR - 0.005, D.rehautZ]]], { segs: 200 }), M.gasket, 'dial underside');
 
   if (report) report.dial = { pxPerMm: +(SIZE / (2 * HALF)).toFixed(1), paintMs: ms, markerTopZ: D.dialZ + DIAL.raised };
   return { group };
