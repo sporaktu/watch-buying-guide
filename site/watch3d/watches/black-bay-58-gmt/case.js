@@ -13,7 +13,7 @@ import { rose } from './emblem.js';
 
 const FLUTES = D.crownFlutes;
 // The crown's section: x from the watch's axis, r the radius; the cones' slopes and the tube are estimates.
-const CROWN = { valleyR: D.crownValleyR, backX: D.crownBackX, backK: 1.05, frontX: D.crownFrontX, frontK: 1.05, discR: D.crownDiscR, discX: D.crownDiscX, tubeR: 2.45, roseD: D.roseD };
+const CROWN = { valleyR: D.crownValleyR, backX: D.crownBackX, backK: 1.05, frontX: D.crownFrontX, frontK: 1.75, discR: D.crownDiscR, discX: D.crownDiscX, tubeR: 2.45, roseD: D.roseD };
 const BEVEL_Y0 = D.bevelY0, BEVEL_Y1 = D.bevelY1;
 const BEVEL_K = 0.75;         // [E] the bevel drops this much for each mm of its width
 const TIP_EASE = 0.3;         // [R] the brushed top's edge draws in this much more over the last 2.4 mm of the lug
@@ -234,11 +234,17 @@ function crown(M) {
   const knurl = new THREE.BufferGeometry();
   for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) knurl.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
 
-  // The polished end: a narrow step up from the cone, a softened edge and a very slightly domed disc.
+  // The polished end stands about half a millimetre above the foot of the flutes (close-up photo): the cone runs up into
+  // it in a hollow curve, then come a softened edge and a very slightly domed disc.
+  const HOLLOW = 0.17, hollow = [];
+  for (let k = 0; k <= 10; k++) {
+    const t = k / 10, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t, r0 = discR + HOLLOW;
+    hollow.push([a * r0 + (b + c) * discR, a * (front(r0) + 0.004) + b * (front(discR) + 0.004) + c * discX]);
+  }
   const edgeR = discR - 0.05, domeZ = (r) => discX + 0.03 + (D.crownX1 - 0.07 - discX - 0.03) * (1 - (r / edgeR) * (r / edgeR));
   const dome = [];
   for (let k = 0; k <= 14; k++) { const r = edgeR * (1 - k / 14); dome.push([r, domeZ(r)]); }
-  const disc = lathe([[[discR, front(discR) - 0.03], [discR, discX]], [[discR, discX], [edgeR + 0.015, discX + 0.018], [edgeR, discX + 0.03]], dome], { segs: 160 });
+  const disc = lathe([hollow, [[discR, discX], [edgeR + 0.015, discX + 0.018], [edgeR, discX + 0.03]], dome], { segs: 160 });
   const tube = lathe([[[tubeR, 18.7], [tubeR, back(tubeR) + 0.05]]], { segs: 80 });
 
   // The rose in relief: a lobe towards the dial once the crown is laid along +X. Lines are rounded ridges.
