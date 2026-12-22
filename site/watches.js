@@ -53,6 +53,7 @@ window.WBMWatches = [
   { face: 'Blue sunburst slide rule, silver sub-dials', id: 'sinn-903-jubilaeum', name: 'Sinn 903 Ti II Jubilaeum', builtBy: 'Claude Opus 5.6' },
   { face: 'Pleated slate dial, copper batons', id: 'formex-aria', name: 'Formex Aria', builtBy: 'Claude Opus 5.6' },
   { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue eagle-iris dial, eight-screw bezel', id: 'alpine-eagle-41', name: 'Chopard Alpine Eagle 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Brown enamel, sand and brown bezel', id: 'serica-8315', name: 'Serica 8315-2 Travel Chronometer', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
