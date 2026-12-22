@@ -100,11 +100,14 @@ seconds hand.
 
 - **The dial is raised about 0.5 mm** (6.6 above the case's underside, not 6.1). A real crystal bends light, so a dial
   looks nearer than it is; this crystal does not bend light, so the dial is moved instead.
-- **The crystal is two thin additive shells,** not a glass body. It adds reflections and never darkens or tints.
+- **The crystal's flat faces are thin additive shells,** not a glass body: they add reflections and never tint the dial. Its
+  upright edge and bevel have a dark see-through body that comes in only as the watch turns side on, and a thin pale line
+  at the corner. Without it the edge added its reflections to the pale page and turned white. The line goes out at night.
 - **The dial and the black hubs reflect less than real lacquer and black metal would.** At full strength both turned
   light grey when the watch was tipped, where the photographs stay near black.
-- **Each bracelet link's top is shaped for its own two joints** (`FOLLOW = 1` in `bracelet.js`), so the draped band reads as
-  one smooth curve. Real links are all alike.
+- **Each bracelet link's arch is bent part of the way to suit its own two joints** (`FOLLOW = 0.62` in `bracelet.js`), so
+  the draped band reads as one smooth curve. Real links are all alike; with none of this the seams step more than the
+  kit's smoothness check allows. The arch the links start from is the photographed one.
 - **The rubber gives off a trace of its own light** (0.024). Without it the page's lighting turned the lower half blue-black.
   It goes out at night. The rolled end of its centre band is painted a little lighter, and the end pieces' faces towards
   the rubber are matt black, because as metal they caught a white glint.
@@ -113,6 +116,9 @@ seconds hand.
 
 ## Estimates
 
+- **The links' side shape** is traced, not guessed: four links in two side photographs, levelled and laid over the model,
+  agree with it to about 0.03 mm (3.26 thick, 0.37 of a link's length; both ends equally round; the outer face arched
+  to a radius of 16 to 20). `reach` in `band.js` sets the rows half a link apart, as on Tudor's flat picture.
 - **How the bracelet hangs.** Pitch, link length, widths and the count come from Tudor's full-length picture (27.9
   pixels a millimetre). The shape of the closed loop is chosen: its joints turn 9, 14, 20, 21, 21 and 40 degrees from lug
   to clasp. The last is over the kit's usual limit of 24; the real clasp is curved and its ends point 21 degrees off the
@@ -136,7 +142,6 @@ seconds hand.
 - **The plain drawing behind the flat dial prints 10 on its bezel,** where the real watch has a bar. The page shows this
   watch's own baked still instead, which is right, with or without WebGL; the drawing appears only if the still does not
   load. All dive bezels in `site/dials.js` share that drawing, and changing it would touch other watches.
-- Almost side on, the crystal's bevelled edge is near white against the page. It does not cover the dial there.
 - The rubber strap's lower half is darker than in Tudor's picture, about `#17181a` against `#262626`.
 - The third raised shape on each wrist side of the rubber is a guess: the pictures show only where it starts. The spring
   bars in its end pieces are plain turned pins.
@@ -151,33 +156,35 @@ seconds hand.
 ## Front proportions against Tudor's picture
 
 Widths of the outline in units of the bezel's width, the mean of the upper and lower halves, measured with a circle fitted
-to the bezel's edge. Tudor's front picture (2000 pixels, bezel 983 across) against ours from 300 mm (bezel 235 across, so
-one pixel is 0.4%). Everything checked is within 3%.
+to the bezel's edge. Tudor's front picture (2000 pixels, bezel 983 across) against ours from 300 mm (bezel 473 across).
+Seven of the eight are within 3%. The last is lower on the bracelet, where ours bends away sooner than Tudor's.
 
 | Checked | Tudor | Ours | Difference |
 |---|---|---|---|
-| Axis to the crown's tip | 0.579 | 0.577 | -0.5% |
-| Case and lugs, 0.40 of a bezel width from the centre | 0.747 | 0.732 | -2.0% |
-| 0.44 | 0.719 | 0.723 | +0.7% |
-| 0.47 | 0.697 | 0.698 | +0.1% |
-| 0.50 | 0.674 | 0.670 | -0.6% |
-| 0.52, near the lug tips | 0.658 | 0.647 | -1.7% |
-| Bracelet at 0.60 | 0.517 | 0.511 | -1.3% |
-| Bracelet at 0.64 | 0.512 | 0.500 | -2.4% |
+| Axis to the crown's tip | 0.579 | 0.574 | -0.9% |
+| Case and lugs, 0.40 of a bezel width from the centre | 0.747 | 0.736 | -1.5% |
+| 0.44 | 0.719 | 0.716 | -0.4% |
+| 0.47 | 0.697 | 0.695 | -0.3% |
+| 0.50 | 0.674 | 0.663 | -1.7% |
+| 0.52, near the lug tips | 0.658 | 0.643 | -2.3% |
+| Bracelet at 0.60 | 0.517 | 0.512 | -1.1% |
+| Bracelet at 0.64 | 0.512 | 0.495 | -3.4% |
+
+Along the band itself, link by link against Tudor's flat picture, the six links' widths are within 1.4%.
 
 ## Measures
 
-13 files, 4,260 lines. On the bracelet 396,455 triangles, 126 draw calls, 59 geometries and 14 textures; on
-the rubber strap 232,597, 75, 46 and 13. By night on the bracelet 396,455, 126, 60 and 23.
-The dial's picture paints in 113 ms and the watch shows within about two seconds of opening the page.
+13 files, 4,291 lines. On the bracelet 456,871 triangles, 129 draw calls, 60 geometries and 14 textures; on
+the rubber strap 234,517, 78, 47 and 13. By night on the bracelet 456,871, 129, 61 and 23.
+The dial's picture paints in 106 ms and the watch shows within about two seconds of opening the page.
 
 | Part | Triangles | Allowed |
 |---|---|---|
 | Case and crown | 29,997 | 50,000 |
-| Bezel and crystal | 48,956 | 75,000 |
+| Bezel and crystal | 50,876 | 75,000 |
 | Dial | 5,626 | 35,000 |
-| Bracelet and end links | 72,268 | 110,000 |
-| Clasp | 39,597 | 50,000 |
+| Bracelet and end links | 99,396 | 110,000 |
+| Clasp | 41,717 | 50,000 |
 | Rubber strap | 25,984 | 45,000 |
 | Pin buckle | 4,068 | 20,000 |
 | Hands, with their shadows | 8,607 | 15,000 |
@@ -205,7 +212,7 @@ ES 3.2).
 
 Close-up cameras (azimuth, elevation, distance, then the point looked at), for the next person to repeat:
 `links=0,35,70,0,27,-4` `lug=40,35,55,14,-18,3` `crown=75,25,45,20,0,3` `caseback=150,20,75,0,0,0`
-`catch=165,-25,60,0,-14,-46` `tfit=165,30,60,0,20,-44` `dial=0,0,95,0,0,8` `text=0,-20,34,0,-6,6` `logo=0,20,34,0,6,6`
+`catch=165,-25,60,0,-14,-46` `tfit=165,30,60,0,20,-44` `band=90,0,70,0,36,-20` `edge=90,0,40,8,0,8` `edgeb=75,25,40,8,-8,8` `dial=0,0,95,0,0,8` `text=0,-20,34,0,-6,6` `logo=0,20,34,0,6,6`
 `teeth=62,28,40,17,-6,5` `crownend=90,0,32,22,0,2.5` `flank=-90,0,32,-19,0,4`; by night `nightdial=0,0,95,0,0,8`
 `nighttilt=35,25,80,0,0,6`.
 

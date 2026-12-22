@@ -67,7 +67,7 @@ pictures show satin bevels, so they are satin. Monochrome calls the back steel; 
 | Hour hand | to r 8.45; stem 1.38 wide; the diamond 4.4 across at r 5.9 |
 | Minute hand | to r 13.0, 1.18 wide, pointed from r 12.25 |
 | Seconds hand | to r 13.0, 0.36 wide, small diamond at r 7.85 |
-| Links | six on each half as sold; pitch 9.13; centre row 10.02 wide; 3.8 thick (0.42 of the length) |
+| Links | six on each half as sold; pitch 9.13; centre row 10.02 wide; 3.26 thick (0.37 of the length, traced on four links), rows half a link apart, ends equally round, outer face arched to a radius of 16 to 20 |
 | Bracelet width | 20.98 at the case to 15.9, all of it lost over the first three links |
 | Clasp | 17.2 wide; cover 35.6 long, catch 9.4 |
 | Crown | 6.8 across, r 19.9 to 23.09 |
