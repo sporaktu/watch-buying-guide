@@ -15,12 +15,12 @@ export const COL = {
   bridge: 0xb3b2ae,     // blasted bridges of the calibre: (172,170,165) to (197,197,197)
   steel: 0xc2c3c5,      // screws, steel wheels, springs
   gilt: 0xd9b25f,       // wheels of the train
-  print: 0xe9ebea,      // all white print; the hours, the power reserve's sector and the hands' filling are lume
+  print: 0xe9ebea,      // all white print, the power reserve's sector and hand among it; lume are the hours, the two hands and the small seconds hand
   lume: 0xeef0ec,
   ink: 0x1b1b1d,        // engravings and the figures on white
 };
-/** By night the lume is a blue leaning to green on the maker's night picture. */
-export const GLOW = '#35d6f2';
+/** By night: cyan, (0, 226, 244) in the middle of the glowing parts on the maker's night picture. */
+export const GLOW = '#12dcf2';
 
 export function makeFinish(M) {
   const F = {};
