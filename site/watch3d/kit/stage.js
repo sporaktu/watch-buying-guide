@@ -1271,17 +1271,40 @@ export async function mount(container, options = {}) {
     listen(ui, 'keydown', onKey);
 
     // Parts the reader can press (a watch's press list): pressing one calls its down(), letting go its up(), and the
-    // orbit controls sit that gesture out. Everywhere else a drag turns the watch.
-    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    // orbit controls sit that gesture out. Everywhere else a drag turns the watch. A part is pressed only where it shows:
+    // the dial over a movement, the bracelet over the back or the arm under it stops the press. What is clear does not
+    // (a crystal, an unseen press zone).
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), met = [];
+    const local = new THREE.Ray(), inverse = new THREE.Matrix4(), at = new THREE.Vector3();
+    const solid = (m) => !!m && m.visible && m.depthWrite && !m.transparent;
+    /** Whether a mesh's box begins nearer than ray.far. A mesh tests its every triangle, too slow for each move of the mouse. */
+    const begins = (o) => {
+      const own = o.isInstancedMesh ? o : o.geometry;
+      if (!own.boundingBox) own.computeBoundingBox();
+      local.copy(ray.ray).applyMatrix4(inverse.copy(o.matrixWorld).invert());
+      if (own.boundingBox.containsPoint(local.origin)) return true;
+      return !!local.intersectBox(own.boundingBox, at) && at.applyMatrix4(o.matrixWorld).distanceTo(ray.ray.origin) < ray.far;
+    };
+    /** Whether anything solid in `o` lies nearer than ray.far. The pressable parts are left out: the nearest is the one asked about. */
+    const covers = (o, parts) => {
+      if (!o.visible || parts.includes(o)) return false;
+      if (o.isMesh && [].concat(o.material).some(solid) && begins(o)) {
+        met.length = 0; o.raycast(ray, met);
+        if (met.some(h => solid(Array.isArray(o.material) ? o.material[h.face.materialIndex] : o.material))) return true;
+      }
+      return o.children.some(c => covers(c, parts));
+    };
     const hit = (ev) => {
       const press = current ? current.press : null;
       if (!press || !press.length) return null;
       const r = canvas.getBoundingClientRect();
       ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(ndc, camera);
+      ray.setFromCamera(ndc, camera); ray.far = Infinity;
       const targets = press.map(p => p.object);
       const found = ray.intersectObjects(targets, true)[0];
       if (!found) return null;
+      ray.far = found.distance - 0.01;   // mm: a zone laid on a surface is not under it
+      if (covers(scene, targets)) return null;
       let o = found.object;
       while (o && !targets.includes(o)) o = o.parent;
       return o ? press[targets.indexOf(o)] : null;
