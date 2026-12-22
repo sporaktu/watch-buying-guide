@@ -127,7 +127,7 @@ What a reader could see, with how far off it might be. The rest is marked [E] in
 
 ## Measures
 
-2,937 lines in 12 files. The stage counts 659,825 triangles and 47 draw calls with the shadow pass, 32 geometries and 8 textures.
+2,962 lines in 12 files. The stage counts 659,825 triangles and 47 draw calls with the shadow pass, 32 geometries and 8 textures.
 
 | Part | Triangles | Meshes |
 |---|---|---|
