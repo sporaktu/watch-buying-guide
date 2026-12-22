@@ -142,7 +142,15 @@ The watch keeps the site's light and sets none of its own. The checks were run i
 | Bracelet, once round | not published | 194 mm |
 | Turquoise, mean round the dial | 146, 189, 196 (Citizen's front picture) | 145, 190, 196 |
 
-@@MEASURES
+**The front against Citizen's own front picture**, laid one on the other at 60 pixels to the millimetre: case outline, bezel, crystal, bars,
+minute strokes, print, hands and lens fall within a line's width. Case width row by row, seen from 500 mm as Citizen's camera saw it: within
+1.2% from the centre to 21 mm above it, 2.3 to 3.0% narrower at the lower lugs. The rows with the crown differ by up to 4.7%, because the
+crown is seen from a slightly different angle. From nearer the lugs look narrower still, as they would on the real watch.
+
+**The seven dials**, mean colour round the dial against Citizen's catalogue pictures: typically 5 to 12 levels of 255 apart, burgundy the
+most, because it is kept a little lighter than Citizen's nearly black lower rim.
+
+**Size:** 294,798 triangles, 94 draw calls, 15 textures, on screen after 1.7 seconds.
 
 ## Checks run
 
