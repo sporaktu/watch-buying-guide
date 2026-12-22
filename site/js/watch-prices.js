@@ -1,5 +1,5 @@
 // What each 3D watch costs and what can be changed on it, in words, for every list and label that names a watch: the Watch
-// lists (the page's, full screen's and the flat dials'), the line under the viewer, the options panel and the compare view.
+// lists (the page's, full screen's and the flat dials'), the line under the viewer, the Configure panel and the compare view.
 //
 // It reads data/watch-list.json, which tools/data.mjs makes from data/watch-prices.json (the prices, edited by hand) and from
 // each watch's own about (its options and straps), so no file here names a watch: a new one gets its price from the data and
@@ -53,6 +53,13 @@ export function makePrices(list) {
     if (own.length < 2) return (own.length && list[own[0]].choices) || '';
     return `${own.reduce((n, id) => n + (list[id].versions || 1), 0)} versions`;
   }
+  /** How many there are to look at, for the page: "61 watches · 262 versions". watches is window.WBMWatches (watches.js): a watch
+   *  counts once for each line the watch lists give it (a line may stand for several, a family's sizes), and its versions are
+   *  those its mark counts, one for a watch sold one way. tools/data.mjs checks both against the watches' own files. */
+  function count(watches) {
+    const lines = watches.filter((w) => w.listed), own = known(watches.filter((w) => lines.some((l) => l.id === (w.line || w.id))).map((w) => w.id));
+    return own.length ? `${lines.length} watches · ${own.reduce((n, id) => n + (list[id].versions || 1), 0)} versions` : '';
+  }
   /** The price in a list: "from $8,950" for a watch with choices (its cheapest version), else its own. */
   function price(ids) {
     const own = known(ids);
@@ -79,7 +86,7 @@ export function makePrices(list) {
     return { name, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.` };
   }
   return {
-    entry, choices, price,
+    entry, choices, price, count,
     /** A watch's entry in a native list, where only text fits: "Rolex Datejust 41 · from $8,950 · 114 versions". */
     listName: (ids, name) => [name, price(ids), choices(ids)].filter(Boolean).join(' · '),
     /** The price of what it wears, with whose price it is and when: "$8,950 list price, Dec 2026"; tight, "$8,950 list, Dec 2026". */

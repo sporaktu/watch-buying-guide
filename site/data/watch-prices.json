@@ -5,6 +5,15 @@
    {"grey": {"low": 10880, "high": 13940, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.prestigetime.com/Chopard-Alpine-Eagle-41mm-298600-3001.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "brew-metric": {
+  "versions": {
+   "METRIC-BLK": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22"},
+   "METRIC-SS": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-silver", "date": "2026-12-22"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}}
+  ]
+ },
  "anordain-model-1-plum-fume": {
   "versions": {
    "SW210": {"amount": 2995, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "note": "Before tax."},
@@ -57,15 +66,6 @@
   "amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16",
   "market": [
    {"grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
-  ]
- },
- "brew-metric": {
-  "versions": {
-   "METRIC-BLK": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22"},
-   "METRIC-SS": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-silver", "date": "2026-12-22"}
-  },
-  "market": [
-   {"grey": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}}
   ]
  },
  "casio-a1000d": {
