@@ -152,7 +152,19 @@ width, at the upper lug tip; the projection leaves out the picture's perspective
 
 ## Checks run on the finished watch
 
-@@RUN@@
+Pictures and page checks on commit b2f74825; only these notes changed after it. Renderer: ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2),
+window 1440 x 900, clock 10:08:30 on 26 November 2026, zone Asia/Tokyo.
+
+- Six views (`tools/watch3d-shots.sh --scale 2`) in the display case, in the studio's light and at night: all 0 warnings.
+- Close-ups with the cameras below, in both lights; on the wrist (wearer, above, side) by day, and at dusk (wearer, above).
+- `tools/watch3d-console.mjs`, by day and at night: the watch showed after 2.6 s and 2.7 s on a busy PC, no messages.
+- Press: the glass back spins the rotor; a press on the dial or the clasp does nothing.
+- Glide: 183 frames in 3 s, 6.000 degrees a second, no frame where the hand stood still.
+- `checkDims()` finds nothing, and does find a wrong lug to lug when one figure is spoiled. `tools/watch3d-loopcheck.mjs` passes, and
+  fails with the clasp's cover made 25.0 long.
+- Flat dial, with the lit renderer and with `gl=0`: no messages. The still was baked again and came out the same, byte for byte.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
+- The GMT-Master II was shot again as a control: six views, 0 warnings, 736,705 triangles and 253 draw calls, the same as before. About 1% of its picture differs from an older set, taken before several kit changes on main. This branch changes nothing in the kit or in that watch; of the tools, only `tools/embeds.mjs`.
 
 Close-up cameras (`az,el,dist,x,y,z`): dialfront 0,0,62,0,0,4; snow -30,30,31,-6,3,4; tip 20,-50,34,4,3,5; lug
 30,-20,40,12,-20,2; crown 70,15,45,22,0,3.3; links 60,20,60,8,30,-8; threelinks 90,0,45,8,30,-12. With
