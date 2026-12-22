@@ -59,8 +59,9 @@ go into it, came out at 41.46. Heights are from the case's underside (the dial i
   20.73). Deck z 6.43, falling from y 14.1 to 3.7 at the tips. Polished bevel 0.35 out, 0.55 down. Flank 5.88 to 0.93; feet at 0 from y 18.3.
 - Crown: diameter 5.97, from the flank to x 20.87; pushers: diameter 4.36, turned 30 degrees, end middle at (19.33, 11.11). All at z 2.77.
 - Dial: dots on r 13.09, 0.66 across. Markers r 9.65 to 12.45, 1.48 wide; at 6 and 9 from 11.45; none at 10. Ring r 13.75 to 14.78, rising
-  about 1.9. Counters at 7.45 from the middle: at 292.6 degrees (r 4.7) and at 6 (r 3.7). Date on the 136 degree line, 3.4 by 2.45.
-- Hands: hour 8.65, minute 12.65, both 1.15 wide with tails to 2.7; centre seconds 13.1, tail ring at 4.25.
+  about 1.9. Counters: at 292.6 degrees, 7.45 from the middle (r 4.7), and at 6,
+  7.57 out (r 3.7). Date on the 136.6 degree line, 11.72 out, 3.5 by 2.48. Bean at 6.18, 0.28 below the middle.
+- Hands: hour 8.65, minute 12.65, both 1.15 wide with tails to 2.7; centre seconds 12.77 (read at its own height), tail ring at 4.25.
 - Back plate: face z -1.58. The bean lies on the middle of the watch to 0.05 at that height, which is how the height was found.
 - Bracelet: 11 links a side (Time+Tide's side picture and the maker's two agree), 6.0 pin to pin (5.88 to 6.1 on ten pairs), body 5.8, side
   face 2.35 thick, arched above it. Widths at the joints 26.2, 23.0, 20.3, 18.0, 16.6, 15.9, then parallel. Clasp 33 by 17.
