@@ -72,7 +72,11 @@ export async function bring(...paths) {
   const urls = paths.map(p => { const u = new URL(p, here); u.search = mine ? `?v=${encodeURIComponent(mine)}` : ''; return u.href; });
   const seen = new Set();
   await Promise.all(urls.map(u => all(u, seen)));
-  return import(urls[0]);
+  // A browser that keeps nothing between the two asks the server a second time here, and can get a bad answer then.
+  return import(urls[0]).catch(err => {
+    if (!(err instanceof SyntaxError) && /import|fetch|load failed/i.test(err.message)) err.stale = true;
+    throw err;
+  });
 }
 
 /** As bring(), for what joins a stage that is already up (the wrist, a watch in the compare view). A page left open while the
