@@ -15,17 +15,21 @@ import { rose } from './emblem.js';
 // NOT IN DIMS: read off the maker's front (lugs.png, readings x 1.033 at the tips) and the side view (side_l, side_r).
 const SLANT = 0.24;                 // [R] the lug's end falls back this much for each mm outwards...
 const SLANT_Y0 = 11, SLANT_Y1 = 20.5; // [R] ...growing from nothing at this |y| to all of it at this one
-const TURN_IN = 0.12;               // [R] the flank turns in this much over its last 1.5 mm. There is no round corner of lugCornerR
-const TURN_Y0 = 21.2, TURN_Y1 = 22.72;
-const BEVEL_END = 0.25;             // [R] seen from above the bevel gets this much wider over the last 1.6 mm of the lug
-// [R] how far the bevel drops down the flank, square to the lug-top curve: [|y|, drop]
-const DROP = [[0, D.bevelDropRoot], [D.bevelY0, D.bevelDropRoot], [8.5, 0.76], [12, 0.82], [17, 0.78], [19, 0.6], [20.5, 0.44], [21.5, 0.34], [22.5, 0.26], [D.lugTipY, 0.19]];
+const TURN_IN = 0.17;               // [R] the flank turns in this much over its last millimetre. There is no round corner of lugCornerR
+const TURN_Y0 = 21.4, TURN_Y1 = 22.5;
+// The polished bevel, from three pictures: seen from above on the maker's front (tips), from 9 o'clock on Worn & Wound's close
+// view with its camera solved from the bezel's strokes, and thinning to nothing towards 3 and 9 on the maker's feature-bezel.
+// [R] [|y|, width seen from above] and [|y| before the slant, drop below the lug's top, square to its curve]
+const WIDTH = [[0, 0.08], [6, 0.08], [8.5, 0.12], [10.3, 0.19], [12.6, 0.28], [15, 0.37], [18, 0.41], [21.5, 0.42], [22.2, 0.49], [22.8, 0.62], [23.12, 0.78]];
+const DROP = [[0, 0.11], [6, 0.11], [8.5, 0.14], [10.3, 0.2], [12.6, 0.32], [15, 0.48], [17.7, 0.63], [19, 0.6], [20.5, 0.5], [21.5, 0.42], [22.5, 0.39], [D.lugTipY, 0.42]];
+const ROLL = 0.3, ROLL_H = 0.4;     // [R] beside 3 and 9, where there is hardly a bevel, the flank's normals roll over this much in its last 0.4 mm
 // Polished chamfer under the flank: [|y|, how far in, how far down]. Broad beside the back, a hairline at the lug's tip.
 const CHAMFER = [[0, 0.35, 0.3], [7, 0.35, 0.3], [14, 0.22, 0.16], [20, 0.1, 0.06], [D.lugTipY, 0, 0]];   // [R]
 const UNDER_EASE = 1.6;             // [R] the lugs' underside starts to fall this softly (lugUnder() has a crease at |y| 14)
 const CONE_K = 0.353;               // [R] the brushed underside round the back rises this much for each mm outwards from D.backR
-const GRAIN = 44 * DEG;             // [R] the lug tops' grain leans this far off the lug's length, measured on the surface
-const WALL_R = 18.9;                // [E] round case wall between the lugs, just inside the bezel's foot; the end links reach in to 18.4
+const GRAIN = 45 * DEG;             // [R] the lug tops' grain leans this far off the lug's length seen from above, the same from root to tip:
+                                    // 44 at the root and 47 near the tip, read at 16 places on each lug of the maker's front
+const WALL_R = 18.7;                // [E] round case wall between the lugs, set in under the bezel's foot; the end links reach in to 18.4
 const TOP_IN_R = 17.2;              // [E] the case top is carried in to here under the bezel
 const UNDER_IN_R = 17.9;            // the underside is carried in to here, 0.3 inside the back's ring
 const DARK_R = 17;                  // the dark inside: its wall...
@@ -41,14 +45,16 @@ const CROWN = {
   valleyR: 3.32,     // [R] foot of the flutes: circles fitted to valleys and ridges on the close-up are 0.922 to 1
   backK: 0.8,        // [R] steepness of the cone cut at the back: mm of radius for each mm along the axis...
   frontK: 1.35,      // [R] ...and of the one in front: valleys end 0.21 further out than ridges on both maker's pictures
-  coneR: 2.95,       // [R] in front the straight cone ends here and sweeps up in a hollow curve to the disc
+  coneR: 3.08,       // [R] in front the straight cone ends here and sweeps up in a hollow curve to the disc
+  discR: 2.8,        // [R] an ellipse through 14 points of its edge is 0.80 of the ridges' ellipse on the close-up
   collarR: 3.24,     // [R] smooth collar behind the flutes
   collarX: 19.42,    // [R] it ends here; then a dark gap
   gapR: 3.05,        // [E]
   land: 0.05,        // [E] width of the bright edge on each ridge
   discEdgeX: 22.52,  // [R] top of the raised disc's upright edge
-  line: 0.058,       // [R] the rose's lines, as a share of its width
-  rise: 0.09,        // [E] how far they stand out
+  roseD: 4.5,        // [R] over the thorns, which reach 0.81 of the way to the disc's edge
+  line: 0.065,       // [R] the rose's lines, as a share of its width: 0.29 mm
+  rise: 0.11,        // [E] how far they stand out
 };
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -96,7 +102,6 @@ const plan = (y) => flankX(y) - TURN_IN * clamp01((y - TURN_Y0) / (TURN_Y1 - TUR
 const planSlope = (y) => { const h = 1e-3; return y < h ? 0 : (plan(y + h) - plan(y - h)) / (2 * h); };
 /** x where the slanted line y meets a curve x = f(true y). */
 const meet = (f, y) => { let x = f(y); for (let k = 0; k < 30; k++) x = f(slant(x, y)); return x; };
-const bevelW = (y) => D.bevelRoot + (D.bevelTip - D.bevelRoot) * smooth((y - D.bevelY0) / (D.bevelY1 - D.bevelY0)) + BEVEL_END * Math.pow(clamp01((y - 21.5) / 1.58), 2.5);
 /** The lugs' underside: lugUnder() with its crease rounded off (at most 0.06 lower), the same at the tip. */
 const softUnder = (y) => { const v = y - 14, w = UNDER_EASE * clamp01((D.lugTipY - y) / 6); return lugUnder(14 + (v + Math.sqrt(v * v + w * w)) / 2); };
 const underZ = (y) => softUnder(y) - table(CHAMFER, y, 2);
@@ -115,7 +120,7 @@ function stations() {
     const s = total * i / n;
     while (k < fine - 1 && len[k + 1] < s) k++;
     const y = i === n ? D.lugTipY : D.lugTipY * (k + (s - len[k]) / (len[k + 1] - len[k])) / fine;
-    const ex = meet(t => flankX(t) - bevelW(t), y), u = underLugTop(y, table(DROP, y)), v = Math.max(0, u[0]);
+    const ex = meet(t => flankX(t) - table(WIDTH, t), y), u = underLugTop(y, table(DROP, y)), v = Math.max(0, u[0]);
     const tx = meet(plan, v), ty = slant(tx, v), zu = softUnder(v), m = planSlope(ty), l = Math.hypot(1, m), c = table(CHAMFER, v);
     out.push({ y, s, v, zu, n: [1 / l, -m / l],
       E: [ex, slant(ex, y), lugTop(y)], T: [tx, ty, Math.max(u[1], zu + 1e-3)], C: [tx - c / l, ty + c * m / l, underZ(v)] });
@@ -132,19 +137,25 @@ function side(sx, half, shade, NF) {
   const run = half.slice(1).reverse().map(q => [q, 1]).concat(half.map(q => [q, -1]));
   const uvSide = (p) => [p[1] / T, p[2] / T];
 
-  const flank = sheet(run.map(([q, sy]) => between([q.T[0], q.T[1], q.zu], q.T, NF).map(p => turn(p, sy))), uvSide, (p) => [sx, 0.3 * Math.sign(p[1]), 0],
-    { normal: (i, j) => { const [q, sy] = run[i]; return [sx * q.n[0], sy * q.n[1], BULGE * (2 * j / NF - 1)]; }, color: shade });
+  // Rows of the flank stand closer together near its top edge, where its normals roll over.
+  const up = (j) => (j <= NF ? 0.93 * j / NF : 0.93 + 0.07 * (j - NF) / 5);
+  const flank = sheet(run.map(([q, sy]) => { const row = []; for (let j = 0; j <= NF + 5; j++) row.push(turn([q.T[0], q.T[1], q.zu + (q.T[2] - q.zu) * up(j)], sy)); return row; }), uvSide,
+    (p) => [sx, 0.3 * Math.sign(p[1]), 0], { normal: (i, j) => {
+      const [q, sy] = run[i], near = 1 - smooth((q.y - 7) / 6);
+      return [sx * q.n[0], sy * q.n[1], BULGE * (2 * up(j) - 1) + ROLL * near * clamp01(1 - (1 - up(j)) * (q.T[2] - q.zu) / ROLL_H) ** 2];
+    }, color: shade });
   const bevel = sheet(run.map(([q, sy]) => between(q.T, q.E, 2).map(p => turn(p, sy))), uvSide, (p) => [sx, 0.3 * Math.sign(p[1]), 1], { color: () => 1 });
   const chamfer = sheet(run.map(([q, sy]) => between(q.C, [q.T[0], q.T[1], q.zu], 2).map(p => turn(p, sy))), uvSide, () => [sx, 0, -1], { color: () => 0.92 });
 
-  // The brushed top. The grain runs outwards and towards the middle on all four lugs; it darkens a little under the bezel's edge.
+  // The brushed top. The grain runs outwards and towards the middle on all four lugs, straight as seen from above: v is measured in
+  // plan, u along the curve so that its lines do not stretch at the steep tip. It darkens a little under the bezel's edge.
   const cg = Math.cos(GRAIN), sg = Math.sin(GRAIN), K = 6;
   const nearBezel = (p) => 1 - 0.38 * Math.exp(-(((Math.hypot(p[0], p[1]) - D.bezelFootR) / 0.55) ** 2)) - 0.1 * smooth((p[2] - 6) / 1.2);
   const top = [1, -1].map(sy => sheet(half.map(q => {
     const x0 = inner(TOP_IN_R, q.y), row = [];
     for (let k = 0; k <= K; k++) { const x = x0 + (q.E[0] - x0) * k / K; row.push([sx * x, sy * slant(x, q.y), q.E[2]]); }
     return row;
-  }), (p, i) => { const x = Math.abs(p[0]), s = half[i].s; return [(s * cg - x * sg) / T, (s * sg + x * cg) / T]; }, () => [0, 0, 1], {
+  }), (p, i) => { const x = Math.abs(p[0]); return [(half[i].s * cg - x * sg) / T, (Math.abs(p[1]) * sg + x * cg) / T]; }, () => [0, 0, 1], {
     normal: (i, j, p) => {
       const { y } = half[i], h = 1e-3, x = Math.abs(p[0]), k = (slant(x, y + h) - slant(x, y - h)) / (2 * h), m = lugSlope(y);
       return [-sx * m * slantAt(y), -sy * m, k];                     // across the slanted rows and down the curve
@@ -196,30 +207,29 @@ function body(M, F, report, checks) {
   const right = side(1, half, shade, 24), left = side(-1, half, () => 1, 8);
 
   // The round wall between the lugs, brushed upright. It also closes the step between the falling lug tops and the bezel.
-  const wallTop = D.caseTop - 0.05, foot = coneZ(WALL_R), T = BRUSH_TILE, rows = [];
+  const wallTop = D.caseTop + 0.02, foot = coneZ(WALL_R), T = BRUSH_TILE, rows = [];
   for (let i = 0; i < 200; i++) {
     const a = TAU * i / 200, c = Math.cos(a), s = Math.sin(a);
     rows.push([[WALL_R - 0.12, foot - 0.04], [WALL_R, foot + 0.1], [WALL_R, 3], [WALL_R, 6], [WALL_R, wallTop]].map(([r, z]) => [r * c, r * s, z]));
   }
   const wall = sheet(rows, (p, i) => [p[2] / T, i / 200 * TAU * WALL_R / T], (p) => [p[0], p[1], 0], {
-    closedI: true, normal: (i, j, p) => [p[0] / WALL_R, p[1] / WALL_R, j === 0 ? -0.6 : 0], color: (p) => 0.85 - 0.4 * smooth((p[2] - 5.6) / 1.4) });
+    closedI: true, normal: (i, j, p) => [p[0] / WALL_R, p[1] / WALL_R, j === 0 ? -0.6 : 0], color: (p) => 0.85 - 0.5 * smooth((p[2] - 5.4) / 1.4) });
   const floors = [1, -1].map(sy => {
     const rows = [], a0 = Math.acos(INNER_X / WALL_R) - 0.03, a1 = Math.PI - a0;
-    for (let i = 0; i <= 50; i++) { const a = a0 + (a1 - a0) * i / 50; rows.push([UNDER_IN_R, WALL_R - 0.12].map(r => [r * Math.cos(a), sy * r * Math.sin(a), coneZ(r) - (r > 18 ? 0.04 - 0.12 * CONE_K : 0)])); }
+    for (let i = 0; i <= 50; i++) { const a = a0 + (a1 - a0) * i / 50; rows.push([UNDER_IN_R, WALL_R - 0.12].map(r => [r * Math.cos(a), sy * r * Math.sin(a), coneZ(r) - (r > 18 ? 0.04 - 0.02 * CONE_K : 0)])); }
     return sheet(rows, (p) => [Math.atan2(p[1], p[0]) * 18.4 / T, Math.hypot(p[0], p[1]) / T], () => [0, 0, -1]);
   });
-  const lip = lathe([[[WALL_R, wallTop], [TOP_IN_R, wallTop]]], { segs: 160, shade: () => 0.45 });
 
   const dark = M.dark.clone();
   dark.name = 'caseInside'; dark.side = THREE.DoubleSide;
   // floor, wall, and a ring that closes the hairline between case and bezel, which would let light through beside the wall
-  const inside = lathe([[[0, FLOOR_Z], [18, FLOOR_Z]], [[DARK_R, FLOOR_Z], [DARK_R, D.seatZ - 0.05]], [[18.6, wallTop - 0.2], [18.6, D.bezelZ0 + 0.1]]], { segs: 128 });
+  const inside = lathe([[[0, FLOOR_Z], [18, FLOOR_Z]], [[DARK_R, FLOOR_Z], [DARK_R, D.seatZ - 0.05]], [[WALL_R - 0.15, D.caseTop - 0.3], [WALL_R - 0.15, D.bezelZ0 + 0.1]]], { segs: 128 });
   return [
     part(merge([right.polished, left.polished]), F.steelAO, 'case flanks and bevels'),
     part(merge([right.top, left.top]), M.brushedAO, 'lug tops'),
     part(merge([right.under, left.under, ...floors]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.brushed, 'lug inner faces'),
-    part(merge([wall, lip]), M.brushedAO, 'case wall'),
+    part(wall, M.brushedAO, 'case wall'),
     part(inside, dark, 'case inside', { cast: false }),
   ];
 }
@@ -288,7 +298,7 @@ function crown(M, F, report, checks) {
   }
 
   // The cone sweeps up in a hollow curve to the disc's upright edge; then a rounded corner and a very slightly domed face.
-  const zc = front(coneR), rd = D.crownDiscR, ctrl = [rd + 0.04, zc + (coneR - rd - 0.04) / frontK], hollow = [], corner = [], dome = [];
+  const zc = front(coneR), rd = CROWN.discR, ctrl = [rd + 0.04, zc + (coneR - rd - 0.04) / frontK], hollow = [], corner = [], dome = [];
   for (let k = 0; k <= 10; k++) { const t = k / 10, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; hollow.push([a * coneR + b * ctrl[0] + c * rd, a * zc + b * ctrl[1] + c * (D.crownDiscX + 0.09)]); }
   const rc = 0.06, edgeR = rd - rc, end = D.crownX1 - CROWN.rise, z0 = discEdgeX + rc, domeZ = (r) => z0 + (end - z0) * (1 - (r / edgeR) ** 2);
   for (let k = 0; k <= 6; k++) { const t = 90 * DEG * k / 6; corner.push([edgeR + rc * Math.cos(t), discEdgeX + rc * Math.sin(t)]); }
@@ -298,7 +308,7 @@ function crown(M, F, report, checks) {
   const gap = lathe([[[gapR, 18.8], [gapR, back(collarR)]]], { segs: 72 });
 
   // The rose in relief: a lobe towards the dial once the crown is laid along +X. Lines are rounded ridges.
-  const { rise, line: pen } = CROWN, drawn = rose(D.roseD, pen, 20), turn = ([x, y]) => [-y, x];
+  const { rise, line: pen } = CROWN, drawn = rose(CROWN.roseD, pen, 20), turn = ([x, y]) => [-y, x];
   const zAt = (p, h) => [p[0], p[1], domeZ(Math.hypot(p[0], p[1])) + h], flat = (p) => [p[0] / T, p[1] / T], up = () => [0, 0, 1];
   const ridge = (A, B, closedI) => sheet(A.map((a, i) => {
     const p = turn(a), q = turn(B[i]);
@@ -306,7 +316,7 @@ function crown(M, F, report, checks) {
   }), flat, up, { closedI, color: lit });
   const relief = [ridge(drawn.rim.outer, drawn.rim.inner, true), ridge(drawn.heart.outer, drawn.heart.inner, true)];
   for (const d of drawn.dashes) { const n = d.length / 2; relief.push(ridge(d.slice(0, n), d.slice(n).reverse(), false)); }
-  relief.push(lathe([[0, 1, 2, 3, 4, 5, 6].map(k => { const t = (k / 6) * 90 * DEG, r = 0.05 * D.roseD * Math.cos(t); return [r, domeZ(r) - 0.012 + (rise + 0.012) * Math.sin(t)]; })], { segs: 28, shade: lit }));
+  relief.push(lathe([[0, 1, 2, 3, 4, 5, 6].map(k => { const t = (k / 6) * 90 * DEG, r = 0.05 * CROWN.roseD * Math.cos(t); return [r, domeZ(r) - 0.012 + (rise + 0.012) * Math.sin(t)]; })], { segs: 28, shade: lit }));
   const star = soup(), sub = (a, b) => a.map((v, i) => v - b[i]);
   for (const th of drawn.thorns) {
     const pts = th.map(turn), mid = zAt([pts[2][0] * 0.82, pts[2][1] * 0.82], rise);

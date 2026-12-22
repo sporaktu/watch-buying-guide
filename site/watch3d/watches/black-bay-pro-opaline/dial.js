@@ -38,7 +38,7 @@ const trace = (x, pts) => { pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.
 const block = (x, pts) => { x.beginPath(); trace(x, roundPoly(pts, 0, 5)); x.fill(); };
 /** Draw the same thing shifted round a small circle: it grows by e all round, and its corners round off as printed ink's do. */
 function soft(x, e, draw) {
-  for (let i = 0; i < 12; i++) { x.save(); x.translate(e * Math.cos(TAU * i / 12), e * Math.sin(TAU * i / 12)); draw(); x.restore(); }
+  for (let i = 0; i < 16; i++) { x.save(); x.translate(e * Math.cos(TAU * i / 16), e * Math.sin(TAU * i / 16)); draw(); x.restore(); }
 }
 /** A mark along a radius at clock angle `deg`, its inner end with corners of radius e. */
 function radial(x, deg, r0, r1, w, e) {
@@ -57,7 +57,7 @@ const SANS = {
   D: (x, { a, b, c, d, m }) => { x.moveTo(a, c); x.lineTo(m * 0.95, c); x.bezierCurveTo(b * 1.04, c, b * 1.04, d, m * 0.95, d); x.lineTo(a, d); x.closePath(); },
   E: (x, { w, h, a, c, d }) => { x.moveTo(w, c); x.lineTo(a, c); x.lineTo(a, d); x.lineTo(w * 0.985, d); x.moveTo(a, h * 0.52); x.lineTo(w * 0.94, h * 0.52); },
   F: (x, { w, h, a, d }) => { x.moveTo(a, 0); x.lineTo(a, d); x.lineTo(w, d); x.moveTo(a, h * 0.49); x.lineTo(w * 0.9, h * 0.49); },
-  G: (x, { w, h, a, b, c, m }) => { x.ellipse(m, h / 2, m - a, h / 2 - c, 0, 0.72, TAU - 0.62); x.lineTo(b, h * 0.46); x.lineTo(w * 0.56, h * 0.46); },
+  G: (x, { w, h, a, c, m }) => { x.ellipse(m, h / 2, m - a, h / 2 - c, 0, 0.72, TAU - 0.13); x.lineTo(w * 0.56, h * 0.45); },
   H: (x, { h, a, b }) => { x.moveTo(a, 0); x.lineTo(a, h); x.moveTo(b, 0); x.lineTo(b, h); x.moveTo(a, h * 0.53); x.lineTo(b, h * 0.53); },
   I: (x, { h, m }) => { x.moveTo(m, 0); x.lineTo(m, h); },
   L: (x, { w, h, a, c }) => { x.moveTo(a, h); x.lineTo(a, c); x.lineTo(w, c); },
@@ -156,7 +156,7 @@ function emblem(x) {
 }
 
 // The depth line: upright figures, smaller slanted units, and a colon of two small dots. 1 is the figures' height.
-const DEPTH = { base: -5.12, h: 0.675, t: 0.13, slant: 0.21 };
+const DEPTH = { base: -5.12, h: 0.675, t: 0.122, slant: 0.21 };
 const UPRIGHT = {
   0: (x, w, a) => {
     const m = w / 2, r = m - a, v = 0.5 - a, k = 0.6;
@@ -164,19 +164,19 @@ const UPRIGHT = {
     x.bezierCurveTo(m + r, 0.5 - v * k, m + r * k, a, m, a); x.bezierCurveTo(m - r * k, a, m - r, 0.5 - v * k, m - r, 0.5); x.closePath();
   },
   2: (x, w, a) => {
-    x.moveTo(a * 1.15, 0.77); x.bezierCurveTo(a * 1.6, 0.95, w * 0.42, 1 - a, w * 0.54, 1 - a); x.bezierCurveTo(w * 0.8, 1 - a, w - a, 0.86, w - a, 0.71);
-    x.bezierCurveTo(w - a, 0.5, w * 0.66, 0.42, a * 1.15, a); x.lineTo(w - a, a);
+    x.moveTo(a * 1.25, 0.76); x.bezierCurveTo(a * 1.6, 0.84, w * 0.34, 1 - a, w * 0.51, 1 - a); x.bezierCurveTo(w * 0.72, 1 - a, w - a, 0.82, w - a, 0.7);
+    x.bezierCurveTo(w - a, 0.59, w * 0.8, 0.52, w * 0.66, 0.41); x.lineTo(a * 1.15, a); x.lineTo(w - a, a);
   },
   6: (x, w, a) => {
-    x.moveTo(w - a * 1.4, 0.77); x.bezierCurveTo(w * 0.8, 0.89, w * 0.67, 1 - a, w * 0.54, 1 - a); x.bezierCurveTo(w * 0.22, 1 - a, a, 0.75, a, 0.42);
-    x.bezierCurveTo(a, 0.2, w * 0.24, a, w * 0.52, a); x.bezierCurveTo(w * 0.8, a, w - a, 0.2, w - a, 0.33); x.bezierCurveTo(w - a, 0.47, w * 0.8, 0.59, w * 0.53, 0.59);
-    x.bezierCurveTo(w * 0.28, 0.59, a, 0.47, a, 0.34);
+    const v = 0.335 - a;
+    x.moveTo(w - a * 1.35, 0.78); x.bezierCurveTo(w * 0.8, 0.86, w * 0.68, 1 - a, w * 0.53, 1 - a); x.bezierCurveTo(w * 0.26, 1 - a, a, 0.72, a, 0.335);
+    x.moveTo(w - a, 0.335); x.ellipse(w / 2, 0.335, w / 2 - a, v, 0, 0, TAU);
   },
   m: (x, w, a) => {
     const top = 0.73 - a, s0 = a, gap = (w - 2 * a - DEPTH.slant * (top - a)) / 2;
     x.transform(1, 0, DEPTH.slant, 1, -DEPTH.slant * a, 0);
     x.moveTo(s0, a); x.lineTo(s0, top);
-    for (const s of [s0, s0 + gap]) { x.moveTo(s, 0.42); x.bezierCurveTo(s, 0.57, s + gap * 0.35, top, s + gap * 0.62, top); x.bezierCurveTo(s + gap * 0.95, top, s + gap, top - 0.06, s + gap, 0.44); x.lineTo(s + gap, a); }
+    for (const s of [s0, s0 + gap]) { x.moveTo(s, 0.42); x.bezierCurveTo(s, 0.55, s + gap * 0.32, top, s + gap * 0.6, top); x.bezierCurveTo(s + gap * 0.84, top, s + gap, top - 0.07, s + gap, 0.47); x.lineTo(s + gap, a); }
   },
   f: (x, w, a) => {                                        // f and t share the bar
     x.transform(1, 0, DEPTH.slant, 1, -DEPTH.slant * a, 0);
@@ -473,7 +473,7 @@ function rehautMesh(F, aniso) {
       for (const v of [ux(i * 6), ux(i * 6) - wide]) x.fillRect(v - w / 2 - grow, y1, w + 2 * grow, y0 - y1);
     }
   }
-  x.fillStyle = x.strokeStyle = 'rgba(40,44,52,0.055)';       // SWISS MADE; twelve overlapping strokes make each letter
+  x.fillStyle = x.strokeStyle = 'rgba(40,44,52,0.042)';       // SWISS MADE; sixteen overlapping strokes make each letter
   for (const [str, o] of [['SWISS', SWISS], ['MADE', MADE]]) {
     const s = 14.4 / o.r; let at = -(o.w.reduce((a, v) => a + v, 0) + o.gap * (o.w.length - 1)) / 2;
     [...str].forEach((ch, i) => {
