@@ -1,5 +1,5 @@
 // The black leather strap as numbers: where its two pieces run round the wrist, how wide and thick they are, and where the frame of
-// the folding clasp, its centre plate, the holes, keepers and stitches sit. Pure maths (no three.js), so node loads and checks it.
+// the folding clasp, its end link, the holes, keepers and stitches sit. Pure maths (no three.js), so node loads and checks it.
 // leather.js (the leather) and folding-clasp.js (the steel) both build from one solveLeather(), which is how they meet.
 //
 // Everything lies on one closed curve in the (y, z) plane, measured by u in mm: u = 0 at the 12 o'clock spring bar, u = half at
@@ -15,19 +15,20 @@ export const LEATHER = {
   pitch: 1, segments: 64, head: 6, pin0: [D.barY, D.barZ],
   heading0: -50 * DEG, peak: 0.22, spread: 0.2, second: 0.22, peak2: 0.62, spread2: 0.18, base: 0.4, maxTurn: 7 * DEG,
   width: 21.8, end: 20,      // [M] 22 at the lugs, less the air beside it; [R] at the clasp
+  pad: 0.75, padEnd: 0.12,   // [R] how much of `top` is padding, inside the stitches: along the wrist, and near the clasp
   taper: 58,                 // [E] where it has come down to `end`
   barWrap: 1.85,             // [R] outside radius of the fold round the spring bar
   top: 2.1, under: 1.6,      // [R] the padded leather's outer face and its lining, over and under the curve...
   endTop: 1.25, endUnder: 1.15,   // [R] ...and near the clasp
-  flank: 1.8,                // [R] the padding falls to this much less at the edges, outside the stitches
-  // along the curve from the bottom of the wrist, towards 6 o'clock positive, all [R] to about 0.7
-  frame: 7.2, frameL: 7.8,   // the engraved frame's middle and its length along the strap
-  plate: -1.0, plateL: 10.5, // the butterfly's centre plate
-  link: -6.8, linkL: 8.6,    // the end link with its two rivets, on the short piece's end
-  end12: -5.0,               // where the short piece's leather stops
-  keepers: [-12.6, -26.0], keeperW: 5.6, keeperT: 1.3,     // the fixed one and the free one
-  tip: 32.5, tipL: 9,        // the long piece's point, past the free keeper, and the length it narrows over
-  holes: [-4, 5], holePitch: 6.3, holeR: 0.95, holeAt: 1.2,     // hole 0 is this far on from the frame's middle: its pin holds it there
+  // along the curve from the bottom of the wrist, towards 6 o'clock positive, all [R] to about 0.7: each part's place in the two
+  // pictures, found through the solved camera of maker-gallery-2 and by the frame's 7.8 in strap-leather-black
+  frame: 4.75, frameL: 7.8,  // the engraved frame's middle and its length along the strap
+  link: -4.1, linkL: 7.6,    // the end link with its two rivets, on the short piece's end; the butterfly's plate lies at 0
+  end12: -4.9,               // where the short piece's leather stops
+  keepers: [-14, -28.5], keeperW: 5.4, keeperT: 1.3,       // the fixed one and the free one
+  tip: 34, tipL: 6,          // the long piece's point, just past the free keeper, and the length it narrows over
+  holes: [-4, 2], holePitch: 7.0, holeR: 0.95, holeAt: 1.45,    // hole 0 is this far on from the frame's middle: its pin holds it there
+  tipHole: 3.4,              // one more hole, this far from the point, half under the free keeper
   stitchIn: 1.95, stitch: 2.1, stitchAt: 4.6,               // from the edge; from one to the next; the first one from the bar
   gap: 0.1,
 };
@@ -71,6 +72,7 @@ export function solveLeather(spec = {}) {
   /** Half width of the long piece at s: the taper, then its short rounded point. */
   const longHalf = (s) => { const w = width(s) / 2, t = (s - (long - o.tipL)) / o.tipL; return t <= 0 ? w : t >= 1 ? 0 : w * Math.pow(1 - Math.pow(t, 2.2), 0.62); };
   const holeS = []; for (let k = o.holes[0]; k <= o.holes[1]; k++) holeS.push(sFrame + o.holeAt + k * o.holePitch);
+  holeS.push(long - o.tipHole);
   const keeperU = o.keepers.map(at);
 
   const need = (ok, text) => { if (!ok) failures.push(text); };
@@ -85,6 +87,6 @@ export function solveLeather(spec = {}) {
     if (y < D.backR && h > D.backZ - 0.5) failures.push(`the strap runs into the case back at u ${u}`);
   }
   const p = (u) => loop(u).P.map((v) => +v.toFixed(2));
-  const summary = { half, frame: p(at(o.frame)), plate: p(at(o.plate)), link: p(at(o.link)), keepers: keeperU.map(p), bottomZ: p(half)[1], long, holeS: holeS.map((v) => +v.toFixed(1)), most: +Math.max(...L.turns.map((t) => Math.abs(t) / DEG)).toFixed(2) };
+  const summary = { half, frame: p(at(o.frame)), link: p(at(o.link)), keepers: keeperU.map(p), bottomZ: p(half)[1], long, holeS: holeS.map((v) => +v.toFixed(1)), most: +Math.max(...L.turns.map((t) => Math.abs(t) / DEG)).toFixed(2) };
   return { o, L, half, loop, at, width, longHalf, faces, lift, shortLine, longLine, uEnd, sFrame, long, holeS, keeperU, failures, summary };
 }
