@@ -111,7 +111,7 @@ export async function buildBezel({ M, F }) {
   const outer = [[R, D.glassZ0], [R, wallZ]], shoulder = [], top = [];
   for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) ]); }
   for (let i = 0; i <= 16; i++) { const r = D.shoulderR * (1 - i / 16); top.push([r, dome(r)]); }
-  const crystal = M.crystal.clone(); crystal.specularIntensity = 0.26;
+  const crystal = M.crystal.clone(); crystal.specularIntensity = 0.15;
   const shell = part(lathe([[...outer, ...shoulder.slice(1), ...top.slice(1)]], { segs: 160 }), crystal, 'crystal', { cast: false, receive: false });
   const Ri = D.glassInR, inner = [[Ri, 7.95], [Ri, 8.75], ...arc(Ri - 0.7, 8.75, 0.7, 0, Math.PI / 2, 8, true)];
   for (let i = 1; i <= 12; i++) { const r = (Ri - 0.7) * (1 - i / 12); inner.push([r, D.glassInZ + 0.55 * (1 - (r / (Ri - 0.7)) ** 2)]); }

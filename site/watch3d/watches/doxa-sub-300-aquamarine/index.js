@@ -151,7 +151,7 @@ export async function build({ M, renderer, frozen = false }) {
     canvas.removeEventListener('pointerdown', onDown, true);
     window.removeEventListener('pointermove', onMove);
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
-    for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
+    for (const m of Object.values(F)) if (m && (m.isMaterial || m.isTexture)) m.dispose();
   };
   return { group, tick, press, dispose, report };
 }

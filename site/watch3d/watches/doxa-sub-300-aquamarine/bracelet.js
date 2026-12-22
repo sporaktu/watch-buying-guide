@@ -17,8 +17,8 @@ const mid = B.pitch / 2;
 
 /** Side profiles in a piece's own frame: y along the band from its first joint, z away from the wrist. */
 export const PROFILE = {
-  edge: linkProfile({ y0: mid - B.edgeLen / 2, y1: mid + B.edgeLen / 2, up: B.up, down: B.down, crown: 0.16, endAlong: 0.95, endDown: 1.0, sq: 2.2, underR: 1.0, nEnd: 8, nUnder: 6, step: 0.8 }),
-  bead: linkProfile({ y0: mid - B.beadLen / 2, y1: mid + B.beadLen / 2, up: B.beadUp, down: B.beadDown, crown: 0.2, endAlong: 1.75, endDown: 1.3, sq: 2, underR: 1.1, nEnd: 10, nUnder: 5, step: 0.7 }),
+  edge: linkProfile({ y0: mid - B.edgeLen / 2, y1: mid + B.edgeLen / 2, up: B.up, down: B.down, crown: 0.2, endAlong: 1.75, endDown: 1.35, sq: 2.15, underR: 1.3, nEnd: 10, nUnder: 6, step: 0.8 }),
+  bead: linkProfile({ y0: mid - B.beadLen / 2, y1: mid + B.beadLen / 2, up: B.beadUp, down: B.beadDown, crown: 0.02, endAlong: B.beadLen / 2 - 0.02, endDown: 1.25, sq: 2.45, underR: 1.1, nEnd: 16, nUnder: 5, step: 0.7 }),
 };
 
 /** Light reaching a point of a link's skin: less deep in the gaps between links, full on both faces. */
@@ -41,18 +41,18 @@ const KEEP = ['position', 'normal', 'uv', 'color'];
 const strip = (list) => list.map((g) => { for (const k of Object.keys(g.attributes)) if (!KEEP.includes(k)) g.deleteAttribute(k); return g; });
 
 function halfBand(L) {
-  const S = { brushed: [], polished: [], core: [] };
-  const beadSide = { ...sideHair(0.78), n: 6, rings: 1 }, xIn = B.beadsX + HAIR;
-  const bead = (k) => { const m = MIDS[k], w = B.bead / 2 - HAIR; return piece(PROFILE.bead, shade(PROFILE.bead, B.beadUp, -B.beadDown), () => m - w, () => m + w, { a: beadSide, b: beadSide, crown: 0.16, nTop: 4, hairGrey: 0.4 }).skin; };
+  const S = { brushed: [], polished: [], sides: [], core: [] };
+  const beadSide = { ...sideHair(0.62), n: 6, rings: 1 }, xIn = B.beadsX + HAIR;
+  const bead = (k) => { const m = MIDS[k], w = B.bead / 2 - HAIR; return piece(PROFILE.bead, shade(PROFILE.bead, B.beadUp, -B.beadDown), () => m - w, () => m + w, { a: beadSide, b: beadSide, crown: 0.4, nTop: 8, hairGrey: 0.4 }).skin; };
   for (const { j, row } of pieces()) {
-    const here = { brushed: [], polished: [], core: [] }, s0 = j * B.pitch;
+    const here = { brushed: [], polished: [], sides: [], core: [] }, s0 = j * B.pitch;
     if (row === 'A') {
       for (const side of [-1, 1]) {
-        const xo = (y) => edgeX(s0 + y), inn = sideHair(0.12), out = sideBright(0.16, 0.05, { n: 3, rings: 3 });
+        const xo = (y) => edgeX(s0 + y), inn = sideHair(0.12), out = sideBright(0.16, 0, { n: 3, rings: 1 });
         const opts = side > 0 ? { a: inn, b: out } : { a: out, b: inn };
         const xa = side > 0 ? () => xIn : (y) => -xo(y), xb = side > 0 ? (y) => xo(y) : () => -xIn;
         const e = piece(PROFILE.edge, shade(PROFILE.edge, B.up, -B.down), xa, xb, { ...opts, nTop: 3, uRef: [mid, B.up, s0 + mid] });
-        here.brushed.push(...e.skin, ...e.under); here.polished.push(...e.polished);
+        here.brushed.push(...e.skin, ...e.under); here.sides.push(...e.polished);
       }
       here.polished.push(...bead(1), ...bead(3));
     } else here.polished.push(...bead(0), ...bead(2), ...bead(4));
@@ -121,8 +121,8 @@ export function buildBracelet({ F = {}, report }) {
   };
 
   const S = halfBand(L), E = endLink();
-  for (const k of Object.keys(S)) S[k].push(...E[k]);
-  const geos = { brushed: [merge(strip(S.brushed)), F.satinAO], polished: [merge(strip(S.polished)), F.polishedAO], core: [merge(strip(S.core)), F.core] };
+  for (const k of Object.keys(E)) S[k].push(...E[k]);
+  const geos = { brushed: [merge(strip(S.brushed)), F.satinAO], polished: [merge(strip(S.polished)), F.bead], sides: [merge(strip(S.sides)), F.side], core: [merge(strip(S.core)), F.core] };
   for (const [name, turn] of [['12', 0], ['6', Math.PI]]) {
     const half = new THREE.Group(); half.name = `half ${name}`; half.rotation.z = turn;
     for (const [k, [g, m]] of Object.entries(geos)) half.add(part(g, m, `bracelet ${k}`));

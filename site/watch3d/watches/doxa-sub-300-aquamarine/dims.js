@@ -14,10 +14,10 @@ export const D = {
   deckR: 18.3, deckZ: 4.3, deckFall: 0.42,   // [R] the brushed top is one cone round the dial: 23 degrees
   underDrop: 0.95,                   // [R] the lugs' tips hang this far below the middle of the flank
   boreR: 17.3,                       // [E] inside of the ring, hidden by the bezel and the back
-  notchX: 18.5, notchY: 3.65,        // [R] the cut the crown stands in
+  notchX: 18.5, notchY: 3.42,        // [R] the cut the crown stands in
   // crown
-  crownZ: 2.8, crownR: 3.2, crownX0: 18.7, crownX1: 23.05, crownEnd: 23.67,   // [R]
-  crownFlutes: 44,                   // [E] counted on part of the edge only
+  crownZ: 2.8, crownR: 3.2, crownX0: 18.7, crownX1: 22.75, crownEnd: 23.72,   // [R]
+  crownFlutes: 40,                   // [R] 0.5 mm apart on the maker's front picture
   // bezel
   toothR: 19.6, notchR: 19.1, groups: 30, groupPhase: 2,   // [R] 30 toothed lands, 12 degrees apart
   bezelZ1: 8.12, rimZ1: 7.95, toothZ1: 7.72, toothZ0: 7.2, rimZ0: 7.0,       // [R]

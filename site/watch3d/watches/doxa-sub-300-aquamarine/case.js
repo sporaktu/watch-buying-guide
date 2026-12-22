@@ -69,13 +69,13 @@ export async function buildCase({ M, F }) {
   // ---- the crown, drawn along +Z and turned to point at 3
   const crown = new THREE.Group(); crown.name = 'crown';
   const len = D.crownX1 - D.crownX0, R = D.crownR, n = D.crownFlutes, bulge = D.crownEnd - D.crownX1;
-  const cols = [];                               // flat-topped ridges between round-bottomed cuts [R]
-  for (let k = 0; k < n; k++) for (const [t, v] of [[0, 1], [0.42, 1], [0.52, 0.55], [0.71, 0], [0.9, 0.55]]) cols.push([(k + t) / n * TAU, v]);
+  const cols = [];                               // rounded ridges with a sharp cut between every two [R]
+  for (let k = 0; k < n; k++) for (const [t, v] of [[0, 0], [0.1, 0.52], [0.24, 0.84], [0.42, 1], [0.58, 1], [0.76, 0.84], [0.9, 0.52]]) cols.push([(k + t) / n * TAU, v]);
   const lev = [[0, -0.5, 0.2], [0.02, -0.32, 0.3], [0.25, 0, 0.72], [len - 0.3, 0, 1], [len - 0.12, -0.1, 1], [len, -0.24, 1]];
   const P = [], U = [], C = [];
   for (let j = 0; j + 1 < lev.length; j++) for (let i = 0; i < cols.length; i++) {
     const p = cols[i], q = i + 1 < cols.length ? cols[i + 1] : [TAU, cols[0][1]];
-    const at = ([z, d, g], [a, v]) => { const depth = j > 0 || z > 0.02 ? 0.26 * Math.min(1, z > len - 0.05 ? 0 : 1) : 0, r = R + d - depth * (1 - v); return [r * Math.cos(a), r * Math.sin(a), z, g * (0.28 + 0.72 * v), a]; };
+    const at = ([z, d, g], [a, v]) => { const depth = j > 0 || z > 0.02 ? 0.22 * Math.min(1, z > len - 0.05 ? 0 : 1) : 0, r = R + d - depth * (1 - v); return [r * Math.cos(a), r * Math.sin(a), z, g * (0.28 + 0.72 * v), a]; };
     const a = at(lev[j], p), b = at(lev[j], q), c = at(lev[j + 1], q), d = at(lev[j + 1], p);
     for (const v of [a, b, c, a, c, d]) { P.push(v[0], v[1], v[2]); U.push(v[4], v[2] / 9); C.push(v[3], v[3], v[3]); }
   }
@@ -88,7 +88,7 @@ export async function buildCase({ M, F }) {
   x.save(); x.lineJoin = 'round'; x.fillStyle = COL.figure; x.shadowColor = 'rgba(4,60,64,.9)'; x.shadowBlur = 5; fish(x, R - 0.24); x.restore();
   s2.x.fillStyle = 'rgb(0,110,0)'; fish(s2.x, R - 0.24);
   const map = canvasTexture(c, M), surf = canvasTexture(s2.c, M, { srgb: false });
-  const cap = M.polished.clone(); cap.map = map; cap.metalnessMap = cap.roughnessMap = surf; cap.roughness = 1; cap.metalness = 1; cap.color.set(0xffffff);
+  const cap = F.polished.clone(); cap.map = map; cap.metalnessMap = cap.roughnessMap = surf; cap.roughness = 1; cap.metalness = 1; cap.color.set(0xffffff);
   const r0 = R - 0.24, end = gridGeo(12, 72, (i, j, o) => { const r = r0 * i / 11, a = TAU * j / 72; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = len + bulge * (1 - (r / r0) ** 2); },
     (i, j, o) => { const r = r0 * i / 11, a = TAU * j / 72; o[0] = 0.5 + r * Math.cos(a) / (2 * R); o[1] = 0.5 + r * Math.sin(a) / (2 * R); }, { closedJ: true });
   crown.add(part(end, cap, 'crown end'));
