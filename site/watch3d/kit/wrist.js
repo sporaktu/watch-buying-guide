@@ -12,14 +12,15 @@ import { MAP, THUMB, armMesh, skinMaps } from './wrist-arm.js';
 import { makeRoom, DUSK } from './wrist-room.js';
 
 const D = Math.PI / 180, KEEP = 'wbm-wrist-mm';   // where the size is remembered (wbm-dial-wrist is the flat dial's own)
-const FOV = 36, FAR = 900;                       // the lens, in degrees up and down, and how far off the camera may go
+const FOV = 48, FAR = 900;                       // the lens, in degrees up and down, and how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, and the hand a little further off than the elbow. eye is the
-// way to the camera in the room, or dir in the watch's axes; up is what is up in the picture (the room's, unless given).
+// way to the camera in the room, or dir in the watch's axes; up is what is up in the picture (the room's, unless given),
+// and ahead how many mm past the watch the wearer's eyes rest, which lets the room into the picture.
 const STOPS = {
-  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.71, 0.705], dist: 350, target: [4, 12, 0] },
-  above: { name: 'Above', tip: 0, slant: 0, dir: [0, 0, 1], up: [0, 1, 0], dist: 350, target: [0, 0, 0] },
-  side: { name: 'Side', tip: 0, slant: 0, dir: [0, -1, 0.09], up: [0, 0, 1], dist: 330, target: [0, 0, -4] },
+  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.743, 0.669], dist: 350, target: [6, 0, 0], ahead: 30 },
+  above: { name: 'Above', tip: 0, slant: 0, dir: [0, 0, 1], up: [0, 1, 0], dist: 270, target: [0, 0, 0] },
+  side: { name: 'Side', tip: 0, slant: 0, dir: [0, -1, 0.09], up: [0, 0, 1], dist: 255, target: [0, 0, -4] },
 };
 export const NAMES = Object.keys(STOPS);
 
@@ -44,7 +45,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   const poseOf = (s) => new THREE.Quaternion().setFromAxisAngle(Z, STOPS[s].slant * D).multiply(q.setFromAxisAngle(X, STOPS[s].tip * D)).invert();
   const views = Object.fromEntries(NAMES.map((n) => {
     const s = STOPS[n], p = poseOf(n), way = (a) => new THREE.Vector3(...a).applyQuaternion(p).toArray();
-    return [n, { dir: s.dir || way(s.eye), up: s.up || way([0, 0, 1]), dist: s.dist, target: s.target }];
+    return [n, { dir: s.dir || way(s.eye), up: s.up || way([0, 0, 1]), dist: s.dist, target: s.ahead ? new THREE.Vector3(0, s.eye[2], -s.eye[1]).multiplyScalar(s.ahead).applyQuaternion(p).add(v.set(...s.target)).toArray() : s.target }];
   }));
 
   // ---- The fit --------------------------------------------------------------------------------------------------------
@@ -192,6 +193,17 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec3 vArm; varying vec3 vOut; uniform sampler2D under, grain, press; uniform float girth;
         float nail; float shut;`)
+        .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
+          #if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF )
+            // a window is a wide lamp: the watch's shadow on the skin has an edge some millimetres soft
+            float wideShadow( sampler2DShadow map, vec2 size, float strength, float bias, float radius, vec4 at ) {
+              at.xyz /= at.w; at.z += bias; if ( at.z > 1.0 || at.x < 0.0 || at.x > 1.0 || at.y < 0.0 || at.y > 1.0 ) return 1.0;
+              float s = 0.0, phi = interleavedGradientNoise( gl_FragCoord.xy ) * PI2;
+              for ( int i = 0; i < 18; i ++ ) s += texture( map, vec3( at.xy + vogelDiskSample( i, 18, phi ) * 0.034, at.z ) );
+              return mix( 1.0, s / 18.0, strength );
+            }
+            #define getShadow wideShadow
+          #endif`)
         .replace('#include <color_fragment>', `
           float round_ = atan( vArm.y, vArm.z ) / 6.2831853 + 0.5, other = fract( round_ + 0.5 ) - 0.5;
           float lay = fwidth( round_ ) <= fwidth( other ) + 1e-5 ? round_ : other;   // no seam where the angle starts again
@@ -200,9 +212,9 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec4 gx = texture2D( grain, vArm.yz / 11.0 ), gy = texture2D( grain, vArm.xz / 11.0 ), gz = texture2D( grain, vArm.xy / 11.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
           vec4 broad = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 73.0 );
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
-          vec3 pale = vec3( 0.845, 0.655, 0.575 ) * ( 0.975 + 0.05 * broad.a );
+          vec3 pale = vec3( 0.90, 0.765, 0.70 ) * ( 0.975 + 0.05 * broad.a );
           pale *= mix( vec3( 1.0 ), vec3( 1.0, 0.8, 0.77 ), clamp( ( deep.g - 0.25 ) * 1.1, -0.15, 1.0 ) );        // pinker over the knuckles
-          pale *= mix( vec3( 1.0 ), vec3( 0.60, 0.775, 0.84 ), deep.r * 0.62 );                                  // the veins: what red goes in does not come out
+          pale *= mix( vec3( 1.0 ), vec3( 0.56, 0.775, 0.86 ), deep.r * 0.66 );                                  // the veins: what red goes in does not come out
           pale *= 1.0 - 0.07 * fine.b;
           vec3 at_ = vArm - ${g3(nail)}; vec2 nq = vec2( dot( at_, ${g3(along)} ) + 0.5, dot( at_, ${g3(new THREE.Vector3().crossVectors(up, along))} ) );
           nail = smoothstep( 1.06, 0.98, pow( pow( abs( nq.x / 7.6 ), 3.0 ) + pow( abs( nq.y / 5.9 ), 3.0 ), 1.0 / 3.0 ) ) * smoothstep( 0.35, 0.5, dot( normalize( vOut ), ${g3(up)} ) );
@@ -214,7 +226,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
           slope += 0.38 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
-          slope *= 1.0 - nail; slope -= o * dot( o, slope );
+          slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
         }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -339,7 +351,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   {
     const css = 'height:34px;margin:0 -1px 0 0;border:1px solid var(--ink,#111);border-radius:0;background:var(--paper,#fff);color:var(--ink,#111);font:500 14px/1 inherit;font-family:inherit;opacity:.92;';
     panel.className = 'watch3d-wrist'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'On the wrist');
-    panel.style.cssText = 'position:absolute;left:8px;top:8px;z-index:2;display:none;flex-wrap:wrap;gap:6px 8px;max-width:calc(100% - 16px);touch-action:manipulation;font-size:14px';
+    panel.style.cssText = 'position:absolute;right:8px;top:8px;z-index:2;display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px 8px;max-width:calc(100% - 60px);touch-action:manipulation;font-size:14px';
     const row = (label) => { const r = document.createElement('div'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', label); r.style.cssText = 'display:flex'; panel.append(r); return r; };
     const key = (r, text, label, act, wide) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label); b.style.cssText = css + `padding:0 ${wide ? 10 : 0}px;min-width:34px;cursor:pointer`; b.addEventListener('click', act); r.append(b); return b; };
     const at = row('Where you look from'), of = row('Wrist size');

@@ -50,7 +50,7 @@ function buildMesh() {
       add(pts, nrm, idx, colour, kind);
     }
   };
-  const WALL = [0.86, 0.85, 0.82], LINEN = [0.78, 0.73, 0.64], OAK = [0.66, 0.53, 0.38], F = FLOOR;
+  const WALL = [0.86, 0.85, 0.82], LINEN = [0.85, 0.81, 0.74], OAK = [0.80, 0.71, 0.59], F = FLOOR;
   quad([LEFT, BEHIND, F], [RIGHT, BEHIND, F], [RIGHT, AHEAD, F], [LEFT, AHEAD, F], [0, 0, 1], OAK, KIND.wood);
   quad([LEFT, AHEAD, CEILING], [RIGHT, AHEAD, CEILING], [RIGHT, BEHIND, CEILING], [LEFT, BEHIND, CEILING], [0, 0, -1], WALL, KIND.wall);
   quad([LEFT, BEHIND, F], [LEFT, AHEAD, F], [LEFT, AHEAD, CEILING], [LEFT, BEHIND, CEILING], [1, 0, 0], WALL, KIND.wall);
@@ -72,10 +72,10 @@ function buildMesh() {
     add(pts, nrm, idx, [0.88, 0.86, 0.8], KIND.linen);
   }
   // the rug, and on it a round table of light wood with a bowl and a book
-  const [rx, ry, rr] = RUG; turned(rx, ry, [[rr, F], [rr, F + 0.014], [0, F + 0.014]], [0.52, 0.4, 0.25], KIND.jute, 72);
+  const [rx, ry, rr] = RUG; turned(rx, ry, [[rr, F], [rr, F + 0.014], [0, F + 0.014]], [0.68, 0.57, 0.42], KIND.jute, 72);
   const [tx, ty, tr] = TABLE, tz = F + 0.4;
-  turned(tx, ty, [[0.2, F + 0.014], [0.13, F + 0.16], [0.17, tz - 0.05]], [0.6, 0.45, 0.29], KIND.table);
-  turned(tx, ty, [[tr - 0.03, tz - 0.05], [tr, tz - 0.02], [tr - 0.01, tz], [0, tz]], [0.62, 0.47, 0.31], KIND.table, 64);
+  turned(tx, ty, [[0.2, F + 0.014], [0.13, F + 0.16], [0.17, tz - 0.05]], [0.72, 0.59, 0.43], KIND.table);
+  turned(tx, ty, [[tr - 0.03, tz - 0.05], [tr, tz - 0.02], [tr - 0.01, tz], [0, tz]], [0.75, 0.62, 0.46], KIND.table, 64);
   turned(tx - 0.12, ty + 0.1, [[0.05, tz], [0.11, tz + 0.05], [0.13, tz + 0.09], [0.115, tz + 0.09], [0, tz + 0.03]], [0.83, 0.82, 0.78], KIND.plain, 32);
   box(tx + 0.03, tx + 0.25, ty - 0.2, ty - 0.03, tz, tz + 0.03, [0.33, 0.47, 0.52], KIND.plain); box(tx + 0.05, tx + 0.23, ty - 0.18, ty - 0.05, tz + 0.03, tz + 0.05, [0.8, 0.77, 0.7], KIND.plain);
   // a low linen sofa
@@ -134,7 +134,7 @@ const LIT = `
       e += sky * max( dot( n, w ), 0.0 ) * max( w.y, 0.0 ) / d2 * ${f((DOOR[1] - DOOR[0]) * (DOOR[2] - FLOOR) / 6 / Math.PI)};
     }
     // day: what the sunlit floor sends up is warm. dusk: what the lamp leaves in the room
-    e += mix( mix( vec3( 0.44, 0.45, 0.47 ), vec3( 0.46, 0.39, 0.3 ), 0.5 - 0.5 * n.z ), vec3( 0.05, 0.036, 0.026 ), dusk );
+    e += mix( mix( vec3( 0.78, 0.79, 0.82 ), vec3( 0.74, 0.66, 0.56 ), 0.5 - 0.5 * n.z ), vec3( 0.05, 0.036, 0.026 ), dusk );
     vec3 l = ${v3(LAMP)} - p; float d2 = dot( l, l ) + 0.03; l *= inversesqrt( d2 );
     e += dusk * vec3( 0.5, 0.27, 0.115 ) * ( 0.35 + 0.65 * max( dot( n, l ), 0.0 ) ) / d2;
     return e;
@@ -177,21 +177,22 @@ function roomMaterial(state) {
           vec3 sky = mix( mix( vec3( 2.3, 2.6, 2.85 ), vec3( 1.0, 1.75, 2.9 ), smoothstep( 0.0, 0.5, h ) ), mix( vec3( 0.75, 0.33, 0.15 ), vec3( 0.07, 0.09, 0.2 ), smoothstep( 0.0, 0.32, h ) ), dusk );
           float az = d.x / d.y;
           float glint = smoothstep( 0.45, 0.0, abs( az + 0.35 ) ) * step( 0.55, noise( vec2( az * 60.0, h * 900.0 ) ) );
-          vec3 sea = mix( mix( vec3( 0.55, 1.15, 1.4 ), vec3( 0.18, 0.62, 0.92 ), smoothstep( -0.12, -0.01, h ) ) + glint * vec3( 2.2, 2.1, 1.8 ), vec3( 0.07, 0.085, 0.15 ) + glint * vec3( 0.25, 0.12, 0.06 ), dusk );
+          vec3 sea = mix( mix( vec3( 0.55, 1.15, 1.4 ), vec3( 0.18, 0.62, 0.92 ), smoothstep( -0.3, -0.02, h ) ) + glint * vec3( 2.2, 2.1, 1.8 ), vec3( 0.07, 0.085, 0.15 ) + glint * vec3( 0.25, 0.12, 0.06 ), dusk );
           vec3 sand = mix( vec3( 1.75, 1.5, 1.15 ), vec3( 0.12, 0.09, 0.08 ), dusk ) * ( 0.92 + 0.16 * noise( vec2( az * 30.0, h * 90.0 ) ) );
-          float shore = - 0.125 + 0.012 * sin( az * 7.0 );
+          float shore = - 0.3 + 0.012 * sin( az * 7.0 );
           c = mix( sky, sea, smoothstep( 0.002, - 0.002, h ) );
           c = mix( c, vec3( mix( 2.4, 0.2, dusk ) ), smoothstep( 0.014, 0.0, abs( h - shore ) ) * 0.8 );
           c = mix( c, sand, smoothstep( shore, shore - 0.008, h ) );
-          c = mix( c, mix( vec3( 1.05, 0.98, 0.88 ), vec3( 0.09, 0.07, 0.06 ), dusk ), smoothstep( - 0.27, - 0.28, h ) );
+          c = mix( c, mix( vec3( 1.05, 0.98, 0.88 ), vec3( 0.09, 0.07, 0.06 ), dusk ), smoothstep( - 0.345, - 0.355, h ) );
           gl_FragColor = vec4( c * gain, 20.0 ); return;
         }
         float ao = 1.0;
         if ( k == ${KIND.wood.toFixed(1)} ) {
           float w = 0.17, row = floor( vP.x / w ), y = vP.y + hash( vec2( row, 3.0 ) ) * 2.4, board = floor( y / 2.2 ), id = hash( vec2( row, board ) );
-          float gap = smoothstep( 0.0, 0.004, abs( fract( vP.x / w + 0.5 ) - 0.5 ) * w ) * smoothstep( 0.0, 0.004, abs( fract( y / 2.2 + 0.5 ) - 0.5 ) * 2.2 );
+          vec2 px = fwidth( vP.xy ) + 1e-5, edge = vec2( abs( fract( vP.x / w + 0.5 ) - 0.5 ) * w, abs( fract( y / 2.2 + 0.5 ) - 0.5 ) * 2.2 );
+          vec2 dark = ( 1.0 - smoothstep( vec2( 0.0 ), 0.004 + px, edge ) ) * 0.004 / ( 0.004 + px ); float gap = ( 1.0 - dark.x ) * ( 1.0 - dark.y );   // the same darkness however few pixels it falls on
           float grain = noise( vec2( vP.x * 95.0 + id * 40.0, vP.y * 3.0 ) ) * 0.6 + noise( vec2( vP.x * 34.0 + 3.0 * noise( vec2( vP.y * 1.6, id * 9.0 ) ), vP.y * 1.1 + id * 7.0 ) ) * 0.4;
-          c *= mix( vec3( 1.06, 1.08, 1.12 ), vec3( 0.86, 0.82, 0.76 ), id ) * ( 0.84 + 0.3 * grain ) * mix( 0.45, 1.0, gap );
+          c *= mix( vec3( 1.04, 1.05, 1.07 ), vec3( 0.92, 0.895, 0.86 ), id ) * ( 0.84 + 0.3 * grain ) * mix( 0.45, 1.0, gap );
           shine = 0.05;
         } else if ( k == ${KIND.jute.toFixed(1)} ) {
           vec2 q = vP.xy - vec2( ${f(RUG[0])}, ${f(RUG[1])} ); float r = length( q ), ring = r / 0.034, a = atan( q.y, q.x ) * floor( ring ) * 1.4;
@@ -207,7 +208,7 @@ function roomMaterial(state) {
         vec3 l = lit( vP, n ) * ao;
         if ( k == ${KIND.leaf.toFixed(1)} ) l = l * 1.2 + ( 1.0 - dusk ) * vec3( 0.7, 0.8, 0.3 ) * smoothstep( - 0.6, 0.6, vP.z );
         float s = ( 1.0 - dusk ) * ( 1.0 - dusk ) * sunAt( vP ) * max( dot( n, ${v3(SUN.toArray())} ), 0.0 );
-        vec3 o = c * ( l + s * vec3( 4.6, 3.95, 3.05 ) ) + extra;
+        vec3 o = c * ( l + s * vec3( 3.5, 3.2, 2.75 ) ) + extra;
         // the lacquer of the floor and table throws a little of the sky back
         if ( shine > 0.0 ) { vec3 r = reflect( - e, n ); float t = ( ${f(AHEAD)} - vP.y ) / max( r.y, 1e-3 ); vec3 q = vP + r * t;
           float in_ = smoothstep( ${f(DOOR[0] - 0.25)}, ${f(DOOR[0] + 0.25)}, q.x ) * smoothstep( ${f(DOOR[1] + 0.25)}, ${f(DOOR[1] - 0.25)}, q.x ) * smoothstep( ${f(DOOR[2] + 0.4)}, ${f(DOOR[2] - 0.4)}, q.z ) * step( 0.0, r.y );
