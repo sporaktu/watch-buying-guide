@@ -65,6 +65,7 @@ window.WBMWatches = [
   { face: 'Silver teak dial, orange seconds', id: 'aqua-terra-41', name: 'Omega Seamaster Aqua Terra', builtBy: 'Claude Opus 5.6' },
   { face: 'Tropical brown diver', id: 'seamaster-007', name: 'Omega Seamaster Diver 300M 007 Edition', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue crosshair, ribbed steel ring', id: 'ug-polerouter', name: 'Universal Genève Polerouter Date', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue gilt diver', id: 'baltic-aquascaphe-blue-gilt', name: 'Baltic Aquascaphe Classic Blue Gilt', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
