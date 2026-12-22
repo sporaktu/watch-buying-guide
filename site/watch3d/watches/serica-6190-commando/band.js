@@ -49,8 +49,8 @@ export const BAND = {
 export const CLASP = {
   neckW: 17.2, neck: 1.5,     // as narrow as a rung where it takes the last loop...
   coverW: 20,                 // [M] 20 ...then as wide as the bar at the lugs
-  cover: 11.2,                // to the free edge
-  groove: 5.4, grooveW: 1.8,  // middle and width of the groove pressed across it
+  cover: 10.95,               // to the free edge
+  groove: 4.75, grooveW: 2.1, // middle and width of the groove pressed across it
   pin: 3.1, pinR: 0.57,       // the slotted hinge pin in each polished cheek
   badgeW: 9.0, badgeH: 5.2, badge: 9.8,   // six-sided, long way across; its middle
   end: 14.8,                  // the hook plate's end, beyond which it turns back under itself
@@ -174,7 +174,7 @@ export function solveBand(o = BAND) {
   const all = [...short.list, ...inner.list], two = (v) => +v.toFixed(2);
   const summary = {
     failures, rungs: { short: o.short, long: o.total, front: o.front, inner: nInner, turned: o.turned }, frontPitch: two(front.pitch), held,
-    line: two(line.length), wrist: two(line.length + 2 * h0[0] - 2 * Math.PI * o.cover),
+    pin0: h0.map(two), seam: at(front.s0, o.lift).slice(0, 2).map(two), line: two(line.length), wrist: two(line.length + 2 * h0[0] - 2 * Math.PI * o.cover),
     widest: two(Math.max(...all.map(r => Math.abs(r.y)))), lowest: two(Math.min(...all.map(r => r.z))), bendDeg: two(bend),
     gap: [two(Math.min(...gaps)), two(Math.max(...gaps))], ring: ring.bar.map(two),
     clasp: { from: a.slice(0, 2).map(two), to: b.slice(0, 2).map(two), tiltDeg: two(tilt) },

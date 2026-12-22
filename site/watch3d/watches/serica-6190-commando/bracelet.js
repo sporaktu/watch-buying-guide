@@ -52,7 +52,7 @@ function subset(g, keep) {
 
 /** Push a side outline of [y, z] points across `width`. `bright` marks the points whose stretch is polished; the rest, and
  *  both ends, are brushed along the outline. `shift` moves the brushing, so that no two rungs carry the same scratches. */
-function pushed(outline, width, { edge = 0.04, bright = null, shift = [0, 0] } = {}) {
+export function pushed(outline, width, { edge = 0.04, bright = null, shift = [0, 0] } = {}) {
   let poly = outline, mark = bright;
   if (polyArea(poly) < 0) { poly = poly.slice().reverse(); mark = mark && mark.slice().reverse(); }
   const { skin, capA, capB } = extrude(poly, width, { edge });
@@ -66,20 +66,21 @@ function pushed(outline, width, { edge = 0.04, bright = null, shift = [0, 0] } =
 
 /**
  * A flat piece standing upright beside the bracelet, polished on both faces: its edge is rounded by r and its outer face
- * domed, so that it never mirrors as one flat tone. outline and target are closed rings of as many [a, b] points; the faces
- * are drawn from each outline point to its target point (a middle line, or the rim of a hole).
- * place(x, a, b, out) puts a corner in the watch; the piece runs from x1 (inner face) to x0 (outer).
+ * bows out in one smooth curve, so that it never mirrors as one flat tone: bulge(a, b) says how far its face lies back at a
+ * place on it. outline and target are closed rings of as many [a, b] points; the faces are drawn from each outline point to
+ * its target point (a middle line). place(x, a, b, out) puts a corner in the watch; the piece runs from x1 (inner) to x0.
  */
-export function upright(outline, target, x0, x1, { r = 0.1, dome = 0.05, place, flip = false }) {
-  const rows = [], inset = (d) => (d > 1e-6 ? insetPoly(outline, d) : outline), side = Math.sign(x0 - x1);
-  const rim = inset(r), face = (f) => rim.map((p, i) => [p[0] + (target[i][0] - p[0]) * f, p[1] + (target[i][1] - p[1]) * f]);
+export function upright(outline, target, x0, x1, { r = 0.1, bulge, place, flip = false }) {
+  const rows = [], inset = (d) => (d > 1e-6 ? insetPoly(outline, d) : outline), side = Math.sign(x0 - x1), rim = inset(r);
+  const face = (f) => rim.map((p, i) => [p[0] + (target[i][0] - p[0]) * f, p[1] + (target[i][1] - p[1]) * f]);
+  const outer = (ring, back) => rows.push(ring.map(([a, b]) => [x0 - side * (bulge(a, b) + back), a, b]));
   const steps = [1, 0.8, 0.6, 0.4, 0.22, 0.08];
-  for (const f of steps) rows.push([face(f), x0 - side * dome * (1 - f) ** 2]);
-  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; rows.push([inset(r * (1 - Math.sin(a))), x0 - side * (dome + r * (1 - Math.cos(a)))]); }
-  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; rows.push([inset(r * (1 - Math.cos(a))), x1 + side * r * (1 - Math.sin(a))]); }
-  for (const f of steps.slice().reverse()) rows.push([face(f), x1]);
-  return gridGeo(rows.length, outline.length, (i, j, o) => place(rows[i][1], rows[i][0][j][0], rows[i][0][j][1], o),
-    (i, j, o) => { const p = rows[i][0][j % outline.length]; o[0] = p[0] / BRUSH_TILE; o[1] = p[1] / BRUSH_TILE; }, { closedJ: true, flip });
+  for (const f of steps) outer(face(f), 0);
+  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; outer(inset(r * (1 - Math.sin(a))), r * (1 - Math.cos(a))); }
+  for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; rows.push(inset(r * (1 - Math.cos(a))).map(([p, q]) => [x1 + side * r * (1 - Math.sin(a)), p, q])); }
+  for (const f of steps.slice().reverse()) rows.push(face(f).map(([p, q]) => [x1, p, q]));
+  return gridGeo(rows.length, outline.length, (i, j, o) => place(...rows[i][j], o),
+    (i, j, o) => { const p = rows[i][j % outline.length]; o[0] = p[1] / BRUSH_TILE; o[1] = p[2] / BRUSH_TILE; }, { closedJ: true, flip });
 }
 
 /** The same closed ring with no step longer than `max`. */
@@ -135,9 +136,10 @@ function platePoly() {
 }
 
 /** One of a rung's two J hooks, the one towards +e: down beside the middle, then out and under the wire. */
-function hookPoly() {
+export function hookPoly() {
   const c = BAND.hooks / 2, a = HOOK.half - HOOK.sheet / 2, b = BAND.hook - HOOK.sheet / 2, line = [];
-  for (let k = 0; k <= 5; k++) line.push([c - a, BAND.cover - 0.12 - (BAND.cover - 0.12) * k / 6]);
+  const top = BAND.cover - 0.22;      // its rounded end stops inside the plate, short of the plate's face
+  for (let k = 0; k <= 5; k++) line.push([c - a, top * (1 - k / 6)]);
   for (let k = 0; k <= 16; k++) { const w = Math.PI + (Math.PI + HOOK.end) * k / 16; line.push([c + a * Math.cos(w), b * Math.sin(w)]); }
   return sheetPoly(line, HOOK.sheet, 4);
 }
@@ -171,13 +173,14 @@ function ringPieces({ bar, from }) {
   const eBar = (bar[0] - from.y) * c + (bar[1] - from.z) * s, e1 = eBar + EAR.past, mid = (EAR.d0 + EAR.d1) / 2, x0 = BAND.ringW / 2;
   const outline = densify(roundPoly([[EAR.e0, EAR.d0], [e1, EAR.d0], [e1, EAR.d1], [EAR.e0, EAR.d1]], EAR.round, 8), 0.35);
   const inner = (EAR.d1 - EAR.d0) / 2, target = outline.map(([e]) => [Math.min(e1 - inner, Math.max(EAR.e0 + inner, e)), mid]);
+  const bulge = (e, d) => 0.09 * ((d - mid) / inner) ** 2 + 0.05 * ((e - (EAR.e0 + e1) / 2) / ((e1 - EAR.e0) / 2)) ** 2;
   const hook = BAND.hooks / 2, pieces = [];
   // the tab: [distance from the middle, half its width along the bracelet, half its thickness]; it flares into the ear
   const tab = [[7.9, TAB.tongue, 0.12], [8.0, TAB.tongue, 0.15], [8.6, TAB.tongue, 0.15], [8.66, TAB.half - 0.05, 0.13], [8.72, TAB.half, 0.15],
     [9.3, TAB.half, 0.15], [9.55, TAB.half + 0.03, 0.17], [9.72, TAB.half + 0.1, 0.23], [9.82, TAB.half + 0.2, 0.32], [9.95, TAB.half + 0.24, 0.36]];
   for (const sg of [1, -1]) {
     const place = (x, e, d, o) => { const [y, z] = put(e, d); o[0] = x; o[1] = y; o[2] = z; };
-    pieces.push({ name: `ear ${sg}`, polished: [upright(outline, target, sg * x0, sg * (x0 - EAR.thick), { r: 0.13, dome: 0.07, place, flip: sg < 0 })] });
+    pieces.push({ name: `ear ${sg}`, polished: [upright(outline, target, sg * x0, sg * (x0 - EAR.thick), { r: 0.13, bulge, place, flip: sg < 0 })] });
     const ends = [[tab[0][0], 0, 0], ...tab, [tab[tab.length - 1][0], 0, 0]], N = 20;
     pieces.push({ name: `tab ${sg}`, polished: [gridGeo(ends.length, N, (i, j, o) => {
       const [x, half, h] = ends[i], w = Math.PI * 2 * j / N, q = 2 / 5;
