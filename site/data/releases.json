@@ -1,13 +1,5 @@
 [
  {
-  "id": 109,
-  "date": "2026-12-22",
-  "title": "Brushed steel stays clean when you zoom in",
-  "notes": [
-   "Close up, the brushing on the 3D watches' steel used to break into rows of tiny dots. It now stays in fine, unbroken lines, however near you go."
-  ]
- },
- {
   "id": 105,
   "date": "2026-12-22",
   "title": "A new 3D watch: the Grand Seiko Snowflake",
@@ -17,6 +9,22 @@
    "The blue seconds hand glides without a tick, as a Spring Drive's does. The small hand near 8 o'clock shows the power reserve.",
    "Turn it over: behind the glass back, calibre 9R65 is built as real parts. Press the back to spin the rotor.",
    "Nothing on this watch glows, so it stays dark in the night view."
+  ]
+ },
+ {
+  "id": 110,
+  "date": "2026-12-22",
+  "title": "The Tudor Ranger 39's dial is the right beige again",
+  "notes": [
+   "The display-case light made the Ranger's \"Dune white\" dial too dark and too tan. It now matches Tudor's own pictures, and the hands, from every side."
+  ]
+ },
+ {
+  "id": 109,
+  "date": "2026-12-22",
+  "title": "Brushed steel stays clean when you zoom in",
+  "notes": [
+   "Close up, the brushing on the 3D watches' steel used to break into rows of tiny dots. It now stays in fine, unbroken lines, however near you go."
   ]
  },
  {
