@@ -74,6 +74,9 @@ export function makeFinish(M, rooms) {
   const F = {};
   const steel = (base, room, more = {}) => Object.assign(base.clone(), { envMap: room, envMapIntensity: 1, roughness: 0.035, ...more });
   const tint = (m, hex) => { m.color.set(hex); return m; };
+  // The kit's brushed steel, lit by this watch's own soft room. M is this build's own copy, so it is changed in place, here and
+  // before any part has used it.
+  for (const m of [M.brushed, M.brushedAO, M.satin]) calm(Object.assign(tint(m, 0xd6d7d8), { envMap: rooms.brush, envMapIntensity: 1 }), 0.55);
   // --- case and crown: polished lug tops and flanks, both in the case's room ---
   F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
   F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading

@@ -47,8 +47,18 @@ float room( vec3 d ) {
   float t = fract( atan( d.y, d.z ) / 0.81 + 0.1 + 0.05 * d.x );
   float v = mix( 1.45, 0.62, smoothstep( 0.1, 0.86, t ) );
   v = mix( v, 1.45, smoothstep( 0.9, 1.0, t ) );
-  v = mix( v, 0.06, bar( t, 0.845, 0.885, 0.012 ) );
   return v * ( 1.0 - 0.35 * smoothstep( 0.45, 0.9, abs( d.x ) ) );
+}`;
+
+// Brushed steel (rows of the bracelet, underside, back): a soft neutral light from the front that falls off evenly toward 12 and 6,
+// so both halves of the bracelet read alike, 200 at its lightest to 110 where a link turns away [R, front picture]. The studio's
+// own light made the lower half dark and blue.
+const BRUSH = `
+float room( vec3 d ) {
+  float v = mix( 0.42, 1.12, smoothstep( - 0.35, 0.92, d.z ) );
+  v += 0.22 * smoothstep( 0.1, 0.8, - d.z );
+  v *= 1.0 - 0.2 * bar( abs( d.y ), 0.5, 0.75, 0.12 );
+  return v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );
 }`;
 
 // The sides of the links: white walls, a step darker square on, a dark line toward the viewer and dark poles at 12 and 6, which
@@ -90,7 +100,7 @@ function paint(pmrem, glsl) {
 /** The rooms as environment maps. Call dispose() when the watch is freed: the stage does not own them. */
 export function makeRooms(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer), made = {};
-  for (const [name, glsl] of Object.entries({ case: CASE, bezel: BEZEL, band: BAND, side: SIDE, clasp: CLASP })) made[name] = paint(pmrem, glsl);
+  for (const [name, glsl] of Object.entries({ case: CASE, bezel: BEZEL, band: BAND, brush: BRUSH, side: SIDE, clasp: CLASP })) made[name] = paint(pmrem, glsl);
   pmrem.dispose();
   const maps = Object.fromEntries(Object.entries(made).map(([k, t]) => [k, t.texture]));
   return { ...maps, dispose() { for (const t of Object.values(made)) t.dispose(); } };
