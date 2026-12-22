@@ -45,7 +45,7 @@ import { makeRooms } from './rooms.js';
 
 export const about = {
   id: 'datejust-41-126300',
-  label: '3D model of a steel watch with a smooth polished bezel, a white dial with bar markers and a magnified date, and a three-row steel bracelet. Drag to turn.',
+  label: '3D model of a watch in steel, or in steel and gold, with a magnified date at 3 and a metal bracelet. The line under it says which version it shows. Drag to turn.',
   hint: 'Drag to turn. Scroll or pinch to come closer.',
   caption: 'After the Rolex Datejust 41, ref. 126300.',
   options: { axes, models },
