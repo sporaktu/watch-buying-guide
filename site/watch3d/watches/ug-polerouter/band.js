@@ -59,7 +59,7 @@ export function solveBand(o = BAND) {
     if (k > 1 && z + o.thicknessUp > D.lugTipUnder && Math.abs(y) < D.lugTipY) failures.push(`pin ${k} sits inside the lugs`);
   });
   const summary = {
-    failures, pin0: p0.map(v => +v.toFixed(3)), seam: L.seam.map(v => +v.toFixed(3)), links: N * 2, length: +(2 * L.length).toFixed(1),
+    failures, pins: L.pins.map(p => p.map(v => +v.toFixed(3))), pin0: p0.map(v => +v.toFixed(3)), seam: L.seam.map(v => +v.toFixed(3)), links: N * 2, length: +(2 * L.length).toFixed(1),
     maxTurnDeg: +(Math.max(...L.turns.map(Math.abs)) / DEG).toFixed(1), widest: +Math.max(...L.pins.map(p => p[0])).toFixed(2),
     widthAtLug: +widthAt(0, o).toFixed(2), widthAtClasp: +widthAt(L.s[N], o).toFixed(2),
   };
