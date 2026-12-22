@@ -31,36 +31,65 @@ const CASE_FILL = 0.6, CASE_LEAST = 0.32;
 const CASE_DAY = 1 / 8;       // envMapIntensity the case gives this steel by day (kit/display.js, GAIN): night fades the fill with it
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');   // real daylight all round there: no fill
 
-function brightSteel(kit, room, { color = COL.steel, day = 1, keep = CASE_FILL, least = CASE_LEAST } = {}) {
+// On the wrist the room is real daylight, and steel that mirrors a wooden table and skin went taupe from edge to edge. The maker's
+// steel is a cool neutral, so there, and only there, most of the tint is taken out of what it mirrors, it is lifted a little, and
+// the broad mirrors keep some of the pale room. At dusk the kit warms it again: it looks for the 0.7152 below in onBeforeCompile.
+const WRIST = { grey: 0.72, lift: 1.22, fill: 0.5 };
+const wristUniform = (m) => {
+  const worn = { value: 0 }, before = m.onBeforeRender;
+  m.onBeforeRender = function (r, scene, ...rest) { worn.value = onWrist(scene) ? 1 : 0; before.call(m, r, scene, ...rest); };
+  return worn;
+};
+
+function brightSteel(kit, room, { color = COL.steel, day = 1, keep = CASE_FILL, least = CASE_LEAST, home = room && room.pale, wrist = WRIST.fill } = {}) {
   const m = kit.clone(), fill = { value: 0 };
   m.color.setHex(color);
   if (!room) return m;
-  m.envMap = room.pale; m.envMapIntensity = day;
-  m.onBeforeRender = (_, scene) => { fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : keep * Math.min(1, m.envMapIntensity / CASE_DAY); };
+  m.envMap = home; m.envMapIntensity = day;
+  m.onBeforeRender = (_, scene) => {
+    fill.value = m.envMap === home ? 0 : onWrist(scene) ? wrist * Math.min(1, m.envMapIntensity) : keep * Math.min(1, m.envMapIntensity / CASE_DAY);
+  };
+  const worn = wristUniform(m);
   m.onBeforeCompile = (s) => {
-    s.uniforms.caseFill = fill;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
+    s.uniforms.caseFill = fill; s.uniforms.worn = worn;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill, worn;\n${PALE}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 fillRay = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
         vec3 fillLeast = caseFill * max( ${least.toFixed(2)}, pale( fillRay.x, fillRay.y, fillRay.z ) ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, vec3( ${WRIST.lift} * dot( reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) ), ${WRIST.grey} * worn );
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + fillLeast * fillLeast );`);
   };
   m.customProgramCacheKey = () => `jlc chronograph calendar bright steel ${least}`;
   return m;
 }
 
+/** The other steels: the kit's shader, made neutral on the wrist only. A clone() loses this and is merely tinted there. */
+function wornNeutral(m) {
+  const worn = wristUniform(m), was = m.customProgramCacheKey;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.worn = worn;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float worn;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, vec3( ${WRIST.lift} * dot( reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) ), ${WRIST.grey} * worn );`);
+  };
+  m.customProgramCacheKey = () => `${was.call(m)} jlc chronograph calendar worn`;
+  return m;
+}
+
 /** room: makeRoom()'s, or nothing for the kit's studio. */
 export function makeFinish(M, room) {
   const F = {}, lit = (m, k = 1) => { if (room) { m.envMap = room.steel; m.envMapIntensity = k; } return m; };
-  for (const k of ['polished', 'polishedAO', 'brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); }
+  for (const k of ['brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); wornNeutral(F[k]); }
+  // Sloping and round polish catches the case's lamps by itself: a weaker floor, so that no arc of it goes black.
+  for (const k of ['polished', 'polishedAO']) F[k] = brightSteel(M[k], room, { home: room && room.steel, keep: 0.36, least: 0.2, wrist: 0.35 });
   F.bright = brightSteel(M.polished, room);
   F.brightAO = brightSteel(M.polishedAO, room);
-  F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.56 }));
+  F.blasted = wornNeutral(lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.56 })));
 
   // Applied markers, the 12, the emblem, the windows' frame, the polished half of the dauphine hands and the date hand: rhodium, a
   // shade darker than the silver dial in the pale room, whose grey bars cross the facets as they turn. They sparkle in the case,
   // over a weaker fill than the case steel gets, so that light and dark facets still trade places. Never clone (see brightSteel).
-  F.rhodium = brightSteel(M.rhodium, room, { color: 0xd9dbde, day: 0.6, keep: 0.42, least: 0.34 });
+  F.rhodium = brightSteel(M.rhodium, room, { color: 0xd9dbde, day: 0.6, keep: 0.42, least: 0.34, wrist: 0 });
   F.rhodium.userData.sparkle = { room: 'sharp', strength: 1, gem: false };
   F.rhodiumBrushed = new THREE.MeshPhysicalMaterial({ color: 0xe0e1e2, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });   // the hands' other half
 

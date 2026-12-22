@@ -19,22 +19,22 @@ import { mmCanvas, polar } from '../../kit/type.js';
 
 // ---------------------------------------------------------------------------------------------------------------- sizes, mm
 const HALF = 16.75;                                  // the print's canvas covers +-HALF: 122 px a mm at 4096
-const GROOVE = 0.1;                                  // NOT IN DIMS: [R] pitch of every groove (0.0995 by Fourier on flange, sub-dials and moon plate)
+const GROOVE = 0.1;                                  // [R] kept here: pitch of every groove (0.0995 by Fourier on flange, sub-dials and moon plate)
 const SUB_DROP = 0.1, DATE_DROP = 0.13, PLATE_DROP = 0.1;     // [E] how far the sub-dials, the date ring and the moon's plate lie under the field
 const Z = {
   sub: D.dialZ - SUB_DROP, date: D.dialZ - DATE_DROP, plate: D.dialZ - PLATE_DROP,
   sky: 2.53, moon: 2.555, disc: 2.52, base: 2.48,    // [E] over the movement's top (2.45)
   frame: D.dialZ + 0.16,                             // [E] the windows' frame stands this proud
 };
-// The moon's window, from the middle of the date ring. NOT IN DIMS: [R] circles fitted to the edge of the blue, within 0.02
+// The moon's window, from the middle of the date ring. [R] kept here: circles fitted to the edge of the blue, within 0.02
 const WINDOW = { r: 3.72, hump: { x: 2.09, y: -0.03, r: 1.58 }, boss: 0.74, foot: 0.55 };     // foot: how high its two ends stop
-const MOON = { at: 2.0, r: 1.365 };                  // NOT IN DIMS: [R] the silver moon, and how far from the disc's middle it goes round
-const FIG = {                                        // NOT IN DIMS: [R] figures, height and the radius of their middle
+const MOON = { at: 2.0, r: 1.365 };                  // [R] kept here: the silver moon, and how far from the disc's middle it goes round
+const FIG = {                                        // [R] kept here: figures, height and the radius of their middle
   pulse: { h: 0.76, r: 15.87 }, sub: { h: 0.71, r: 3.75 }, date: { h: 0.82, r: 4.37, dot: 0.11 },
 };
-const SUB = { minor: [4.47, 4.73, 0.095], major: [4.38, 4.76, 0.135] };                  // NOT IN DIMS: [R] strokes: from, to, wide
-const PULSE = { mark: [15.53, 16.02], thin: 0.1, thick: 0.16, tick: 15.22, line: 0.11 }; // NOT IN DIMS: [R]
-const INNER = { inset: 0.2, r: 0.16 };               // NOT IN DIMS: [R] the rounded opening inside each window
+const SUB = { minor: [4.47, 4.73, 0.095], major: [4.38, 4.76, 0.135] };                  // [R] kept here: strokes: from, to, wide
+const PULSE = { mark: [15.53, 16.02], thin: 0.1, thick: 0.16, tick: 15.22, line: 0.11 }; // [R] kept here:
+const INNER = { inset: 0.2, r: 0.16 };               // [R] kept here: the rounded opening inside each window
 
 // ---------------------------------------------------------------------------------------------------------------- figures
 // The watch's figures are Times, whose 2, 3, 5, 6 and 9 differ from serif.js's, so the ten are drawn here over the enlarged picture.
@@ -101,7 +101,7 @@ export function paintPlan(x) {
   for (let i = 0; i < 240; i++) {
     const deg = i * 1.5, off = Math.abs(((deg + 45) % 90) - 45);
     if (off < 2 || Math.abs(deg - 180) < 9.5) continue;
-    if (i % 4 === 0 && i % 20 !== 0) bar(x, 0, 0, deg, ...D.trackMajor, 0.138); else bar(x, 0, 0, deg, ...D.trackMinor, 0.112);   // widths NOT IN DIMS: [R]
+    if (i % 4 === 0 && i % 20 !== 0) bar(x, 0, 0, deg, ...D.trackMajor, 0.138); else bar(x, 0, 0, deg, ...D.trackMinor, 0.112);   // widths [R] kept here:
   }
   for (const deg of [0, 90, 180, 270]) { const p = polar(D.dotR, deg); spot(x, p[0], p[1], D.dot); }     // black; the lume on top leaves a ring
   ink(x, BLACK, ring('SWISS', 0.37, 14.31, 185.95, { inward: true, fit: 1.72 }), 0.018);
@@ -170,8 +170,8 @@ function paintSky(x) {
 
 // ---------------------------------------------------------------------------------------------------------------- the metal, as shaders
 // What falls on a matt white dial by day in the studio and in the display case. [E], then checked: in renders of both lights the bare
-// field comes out within 3 of 255 of the tone asked for.
-const DAY = { studio: 1.62, case: 1.1 };
+// field comes out within 3 of 255 of the tone asked for. On the wrist it is set by eye, a little under it.
+const DAY = { studio: 1.62, case: 1.1, wrist: 1.2 };
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
 const FIELD = 0, AZURE = 1, MATT = 2, FLANGE = 3, EDGE = 4, SILVER_MOON = 5;       // what a piece of the dial is (vZone.w)
 const rgb = (hex) => `vec3( ${[hex >> 16, hex >> 8 & 255, hex & 255].map(v => (v / 255).toFixed(4)).join(', ')} )`;
@@ -257,7 +257,7 @@ function shown(base, map, body, name, warn) {
   const m = base.clone(), day = { value: DAY.studio }, texels = map.image.width;
   m.map = map; m.color.setHex(0xffffff); m.metalness = 0; m.roughness = 1;      // only as a measure of the light that falls on it
   m.shadowSide = THREE.DoubleSide;
-  m.onBeforeRender = (_, scene) => { day.value = m.envMap && !onWrist(scene) ? DAY.case : DAY.studio; };
+  m.onBeforeRender = (_, scene) => { day.value = !m.envMap ? DAY.studio : onWrist(scene) ? DAY.wrist : DAY.case; };
   m.onBeforeCompile = (s) => {
     s.uniforms.uDay = day;
     const put = (where, chunk, text) => { if (!s[where].includes(chunk)) warn(`dial: three.js no longer has ${chunk}`); else s[where] = s[where].replace(chunk, text); };

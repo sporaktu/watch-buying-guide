@@ -13,24 +13,24 @@ const LEAVE = 35.5;           // [R] degrees from 3 o'clock at which the lug lea
 const SEAT_R = 19.62;         // [R] the case's top ring starts here; inside it a dark hairline groove runs round the bezel's foot
 const GROOVE_Z = 3.2;         // [E] its floor
 
-// NOT IN DIMS: the lug's outline. Outermost pixel of all four lugs on the back picture (97.0 px/mm at the flank), averaged; the front
+// [R] kept here: the lug's outline. Outermost pixel of all four lugs on the back picture (97.0 px/mm at the flank), averaged; the front
 // picture's four lugs, averaged to cancel its tilt, agree within 0.1. D.lugOuter is up to 0.35 narrower between y 17 and 22.
 const OUTER = [[16.02, 11.97], [15.3, 13.0], [14.7, 14.02], [14.2, 15.0], [13.79, 16.0], [13.46, 17.0], [13.18, 18.0], [12.95, 19.0], [12.77, 20.0], [12.62, 21.0], [12.48, 21.9]];
 const CORNER = [12.37, 22.34], END = [11.5, 23.18];   // [R] the tip's cut corner, back picture; END is where bevel, end and underside meet
 // The top line, D.lugTop, eased where it leaves the flat so that a reflection runs over it unbroken.
 const TOP = [[16.3, 3.43], [17.15, 3.335], [17.9, 2.985], [19.0, 2.35], [20.9, 1.04], [21.9, 0], [22.6, -1], [23.05, -2], [23.33, -3], [23.5, TIP_Z]];
-// NOT IN DIMS: the bevel's lower edge starts further back, at y 13.3 (D.lugBevel: 14.4), and ends at 22.3. Side picture, corrected for its perspective.
+// [R] kept here: the bevel's lower edge starts further back, at y 13.3 (D.lugBevel: 14.4), and ends at 22.3. Side picture, corrected for its perspective.
 const BEVEL = [[13.3, 3.38], [14.3, 3.22], [15.3, 2.93], [16.3, 2.54], [17.3, 2.09], [18.25, 1.56], [19.15, 0.99], [20.45, 0], [21.3, -1], [21.88, -2], [22.18, -3], [22.3, TIP_Z]];
-// NOT IN DIMS: the flank's lower edge, same picture. D.lugUnder is up to 0.25 lower between y 18 and 21.
+// [R] kept here: the flank's lower edge, same picture. D.lugUnder is up to 0.25 lower between y 18 and 21.
 const LOWER = [[11.4, -2.17], [13.0, -2.15], [15.0, -2.17], [16.6, -2.32], [18.15, -2.64], [19.1, -2.9], [20.06, -3.22], [20.8, -3.53], [21.45, TIP_Z]];
-// NOT IN DIMS: how far, in plan, the bevel leans in from the outline, [y, mm]: the crisp line on the front picture, top and bottom lugs averaged.
+// [R] kept here: how far, in plan, the bevel leans in from the outline, [y, mm]: the crisp line on the front picture, top and bottom lugs averaged.
 const LEAN = [[11, 0.05], [13.3, 0.055], [15, 0.1], [16, 0.14], [17, 0.19], [18, 0.25], [19, 0.32], [20, 0.42], [20.6, 0.5]];
 const FACET_IN = 22.5;        // [R] the flat under the tip starts here at the inner edge, at 21.45 at the outer one (back picture)
 
-const CORRECTOR_Y = 4.35;     // NOT IN DIMS (4.2): 561 px from the crown's axis on the side picture, at 128 to 129 px/mm; front and SJX agree
-const CROWN_TEETH = 22;       // NOT IN DIMS: counted on the side picture, unrolled round the crown's axis
+const CORRECTOR_Y = D.corrector.right;   // [R] 561 px from the crown's axis on the side picture, at 128 to 129 px/mm; front and SJX agree
+const CROWN_TEETH = 22;       // [R] kept here: counted on the side picture, unrolled round the crown's axis
 const TOOTH = 0.2;            // [R] their depth
-const MARK_W = 3.5;           // NOT IN DIMS (3.3): 538 px on the side picture where the crown's 5.4 are 827
+const MARK_W = D.crown.markW; // [R] 538 px on the side picture where the crown's 5.4 are 827
 const GAP = 0.07;             // [R] the dark line round pushers and correctors
 
 const lerp = (a, b, t) => a + (b - a) * t, mix = (p, q, t) => p.map((v, k) => lerp(v, q[k], t));

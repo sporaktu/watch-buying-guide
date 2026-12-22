@@ -6,7 +6,7 @@ import { lathe, merge } from '../../kit/geo.js';
 import { D, crystalAt } from './dims.js';
 
 const SEGS = 360, GLASS_SEGS = 192;
-// NOT IN DIMS: the wall's foot. A small chamfer at z 3.50 to 3.55 catches a thin bright line, and under it a hairline of shadow runs
+// [R] kept here: the wall's foot. A small chamfer at z 3.50 to 3.55 catches a thin bright line, and under it a hairline of shadow runs
 // round r 19.5 to 19.6. Side picture at 127.6 px/mm.
 const FOOT_Z = 3.5, FOOT = 0.05, NECK_R = 19.3, NECK_Z = 3.15;
 const BREAK = 0.03;           // [R] the crease between wall and slope, and the lip's outer edge, are broken by about this much
@@ -14,7 +14,7 @@ const FULL = 0.015;           // [E] the slope is very slightly full, so its ref
 const SEAT_R = D.crystalR + 0.02;                 // the bezel's wall round the crystal
 const LEDGE_Z = crystalAt(D.crystalR).under - 0.04;   // the ledge it sits on, just clear of its underside
 const GASKET = 0.09;          // [R] the dark line round the crystal's foot, front picture
-const CHAMFER = [17.43, 17.3];// NOT IN DIMS: the ledge's bright inner edge, r 17.25 to 17.43 on the front picture
+const CHAMFER = [17.43, 17.3];// [R] kept here: the ledge's bright inner edge, r 17.25 to 17.43 on the front picture
 const REHAUT_LOW = 3.0;       // [E] the wall runs on to here, out of sight under the dial's flange
 const EDGE = { in: 0.15, down: 0.08 };            // [R] the crystal's own chamfer, side picture
 // How much of the room each face of the sapphire returns. A broad dome at the kit's strength whites the dial out.

@@ -301,29 +301,39 @@ function lift(m, day, shown) {
 /**
  * Geneva stripes as this maker cuts them [R]: in every band the scratches are arcs that start steep at its left edge and flatten to
  * the right, and the band goes from dark to light the same way, so the edges between bands stand out hard. from, to: how far the
- * scratches lean (sine) at the two edges. dark: what is left of the metal's red, green and blue at the dark edge. rib: regular grooves of this pitch (the rotor's), else fine scratches.
+ * scratches lean (sine) at the two edges. dark: what is left of the metal's red, green and blue at the dark edge.
+ * ends: the dark sides deepen towards the left and right of the calibre [R]. rib: regular grooves of this pitch (the rotor's), else fine scratches.
  */
-function geneva(kit, { from, to, dark, rib = 0, report, ...o }) {
+function geneva(kit, { from, to, dark, rib = 0, ends = false, report, ...o }) {
   const m = kit.stripes({ width: STRIPE, angle: -90 * DEG, centre: [STRIPE_X, 0], arc: 1 / (from - to), ...o });
   const lines = rib
     ? `g = vec2( 0.5 * cos( 6.2831853 * along / ${rib.toFixed(4)} ), - 1.5 * sin( 6.2831853 * along / ${rib.toFixed(4)} ) ) * ( 1.0 - smoothstep( 0.2, 0.5, px / ${rib.toFixed(4)} ) );`
     : 'g = finGrooves( along, w / 64.0, px );';
-  return recut(m, `jlc-${from}-${to}-${dark}-${rib}`, [
+  return recut(m, `jlc-${from}-${to}-${dark}-${rib}-${ends}`, [
     ['#include <common>', '#include <common>\nfloat bandLight = 1.0;'],
     ['float sn = clamp( f * w / rho, -0.96, 0.96 )', `float sn = clamp( ${(-(from + to) / 2).toFixed(4)} + f * w / rho, -0.97, 0.97 )`],
     ['float along = v - rho * cs + finHash( k ) * 7.0;', 'float along = v - rho * cs;'],
     ['else g = finGrooves( along, w / 26.0, px );', `else ${lines}`],
     ['tone = 1.0 + g.x * uFinG.y;', 'tone = 1.0 + g.x * uFinG.y; bandLight = smoothstep( -0.65, 0.3, f );'],
-    ['diffuseColor.rgb *= finTone;', `diffuseColor.rgb *= finTone * mix( mix( vec3( ${dark.map(v => v.toFixed(3)).join(', ')} ), vec3( 1.0 ), bandLight ), vec3( 1.0 ), finInk );`],
+    ['diffuseColor.rgb *= finTone;', `float bandEnd = ${ends ? 'smoothstep( 2.5, 7.3, abs( vFinP.x ) )' : '0.0'};
+        diffuseColor.rgb *= finTone * mix( mix( vec3( ${dark.map(v => v.toFixed(3)).join(', ')} ) * ( 1.0 - 0.45 * bandEnd ), vec3( 1.0 ), pow( bandLight, 1.0 + 0.6 * bandEnd ) ), vec3( 1.0 ), finInk );`],
   ], report);
 }
-/** Graining that winds out from the middle at a steady lean to the radius (45 to 50 degrees on deck and rim [R]): `lines` grooves round. */
-function winding(kit, { lines, r, lean, even = false, report, ...o }) {
+/** Graining that winds out from the middle at a steady lean to the radius (45 to 50 degrees on deck and rim [R]): `lines` grooves round.
+ *  shade: a colour in GLSL for the slow light and dark round the calibre, from vec2 at (mm) and float far (mm from the middle); turn: a uniform
+ *  with the angle the part has turned by, so the shade stays where the light is. */
+function winding(kit, { lines, r, lean, even = false, shade, turn = { value: 0 }, report, ...o }) {
   const m = kit.snail({ arms: lines, twist: lines * Math.tan(lean * DEG) / (TAU * r), ...o });
-  return recut(m, `jlc-winding-${even}`, [
+  const cut = recut(m, `jlc-winding-${even}-${shade}`, [
+    ['#include <common>', '#include <common>\nuniform float shadeTurn;'],
+    ['diffuseColor.rgb *= finTone;', `{ float c = cos( shadeTurn ), s = sin( shadeTurn ), far = length( vFinP ); vec2 at = vec2( c * vFinP.x - s * vFinP.y, s * vFinP.x + c * vFinP.y );
+      diffuseColor.rgb *= finTone * ( ${shade} ); }`],
     ['vec2 g = finGrooves( r, bandW / 14.0, px );', even ? 'vec2 g = vec2( cos( 6.2831853 * ph ) * 0.5, 0.0 );' : 'vec2 g = finNoiseRound( ph, arms ) + 0.8 * finNoiseRound( ph / 4.0, floor( arms / 4.0 ), 31.0 );'],
     ['er * g.y * uFinG.x', 'gn * g.y * uFinG.x'],
   ], report);
+  const before = cut.onBeforeCompile;
+  cut.onBeforeCompile = (shader, q) => { before.call(cut, shader, q); shader.uniforms.shadeTurn = turn; };
+  return cut;
 }
 
 // ------------------------------------------------------------------------------------------------ the movement
@@ -336,8 +346,10 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   // ---- materials
   const RHODIUM = 0xf3f4f5, ROSE = 0xf2ceb0;       // paler than they show: the picture's colour divided by the light that falls on them
   const mats = {
-    stripes: lift(geneva(kit, { from: 0.86, to: 0.68, dark: [0.22, 0.22, 0.23], dish: 0.05, relief: 0.05, tone: 0.16, color: RHODIUM, roughness: 0.3, anisotropy: 0.7, map: engraving(aniso), engrave: 0, report }), 0.5, 0.65),
-    deck: lift(winding(kit, { lines: 1500, r: 11.2, lean: 49, dish: 0.02, relief: 0.06, tone: 0.2, color: 0xdfe0e1, roughness: 0.32, anisotropy: 0.7, report }), 0.4, 0.55),
+    stripes: lift(geneva(kit, { from: 0.86, to: 0.68, dark: [0.26, 0.26, 0.27], ends: true, dish: 0.05, relief: 0.05, tone: 0.16, color: RHODIUM, roughness: 0.3, anisotropy: 0.7, map: engraving(aniso), engrave: 0, report }), 0.5, 0.65),
+    // light at the top and upper right, mid grey at both ends [R]
+    deck: lift(winding(kit, { lines: 1500, r: 11.2, lean: 49, dish: 0.02, relief: 0.06, tone: 0.2, color: 0xfbfcfc, roughness: 0.32, anisotropy: 0.7, report,
+      shade: 'vec3( mix( 0.3, 1.0, smoothstep( 0.15, 1.02, dot( at, vec2( 0.242, 0.970 ) ) / far ) ) )' }), 0.27, 0.4),
     perlage: lift(kit.perlage({ pitch: 0.62, spot: 0.52, dish: 0.03, color: 0x7d7f84, roughness: 0.38, anisotropy: 0.6 }), 0.25, 0.4),
     brushed: lift(kit.brushed({ angle: 72 * DEG, fine: 0.05, color: 0xdcdee0, roughness: 0.3 }), 0.4, 0.55),
     lever: lift(kit.brushed({ angle: -48 * DEG, fine: 0.045, color: 0xcfd1d4, roughness: 0.32 }), 0.45, 0.6),
@@ -354,10 +366,14 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
     gap: lift(new THREE.MeshPhysicalMaterial({ color: 0x3c4452, metalness: 1, roughness: 0.36 }), 0.3, 0.45),
     ruby: kit.ruby,
   };
-  mats.white.color.setHex(0xe9ebec); mats.depth.color.setHex(0x7b7d82);
+  mats.white.color.setHex(0xe9ebec); mats.depth.color.setHex(0x54565b);
   mats.ruby.color.setHex(0x5d3f55); mats.ruby.emissive.setHex(0x4c2d47);     // the stones are plum, not red [P]
   const rotorStripes = lift(geneva(kit, { from: 0.9, to: 0.38, dark: [0.28, 0.13, 0.13], rib: 0.092, dish: 0.05, relief: 0.1, tone: 0.3, color: ROSE, roughness: 0.27, anisotropy: 0.7, report }), 0.5, 0.65);
-  const rotorRim = lift(winding(kit, { lines: 560, r: 11.8, lean: 45, even: true, dish: 0.07, relief: 0, tone: 0.16, color: 0xf0c4a0, roughness: 0.3, anisotropy: 0.65, report }), 0.7, 0.75);
+  // the rim: light at the lower left, dark towards the right end and along its outer edge, a thin bright line at its inner step [R]
+  const rimTurn = { value: 0 }, RIM_SHADE = `mix( vec3( 0.48, 0.31, 0.24 ), vec3( 1.0 ), smoothstep( 0.0, 0.75, dot( at, vec2( -0.574, -0.819 ) ) / far ) )
+    * mix( vec3( 1.0 ), vec3( 0.66, 0.5, 0.42 ), smoothstep( ${(D.rotorR - 0.34).toFixed(2)}, ${(D.rotorR - 0.07).toFixed(2)}, far ) )
+    * mix( mix( 1.5, 0.6, smoothstep( ${(RIM_IN + 0.14).toFixed(3)}, ${(RIM_IN + 0.16).toFixed(3)}, far ) ), 1.0, smoothstep( ${(RIM_IN + 0.19).toFixed(3)}, ${(RIM_IN + 0.23).toFixed(3)}, far ) )`;
+  const rotorRim = lift(winding(kit, { lines: 560, r: 11.8, lean: 45, even: true, shade: RIM_SHADE, turn: rimTurn, dish: 0.07, relief: 0, tone: 0.16, color: 0xf8d4b4, roughness: 0.3, anisotropy: 0.65, report }), 0.7, 0.75);
   const frost = lift(new THREE.MeshPhysicalMaterial({ color: 0xf0d7bd, metalness: 1, roughness: 0.46, normalMap: frosting() }), 0.45, 0.65);
 
   // ---- collecting the still parts by material
@@ -376,14 +392,14 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   const pit = around([4.3, -4.2], [[BALANCE, 4.5], [THIRD, 3.05]]);
   const floor = face(circle([0, 0], EDGE, 120), H.pit);
   still.perlage.push(floor);
-  const main = put(plate(circle([0, 0], EDGE, 120), { holes: [pit], z0: H.pit, z1: PLATE, bevel: 0, holeBevel: 0.06 }), 'perlage', 'grained');
+  const main = put(plate(circle([0, 0], EDGE, 120), { holes: [pit], z0: H.pit, z1: PLATE, bevel: 0, holeBevel: 0.06 }), 'perlage', 'depth');
   // a plain ring outside the plates, so a slanting look past the window's edge ends on metal [E]
   still.grained.push(turned([[EDGE - 0.02, H.pit - 0.05], [EDGE - 0.02, 2.53]], [0, 0], 96));
   still.grained.push(turned([[EDGE - 0.15, 2.5], [EDGE + 0.05, 2.55], [16.8, 2.55], [16.9, 1.2]], [0, 0], 96));
 
   // ---- the automatic bridge: grained deck, striped disc on two levels, the slope between them
   const PINS = [[-9.75, 6.75], [11.95, 0.63]], DARK_SCREW = [-7.55, 8.62], BIG_BLUE = [9.02, 5.72];
-  put(plate(deckOutline(), { holes: [...PINS.map(c => circle(c, 0.31, 24)), circle(DARK_SCREW, 0.68), circle(BIG_BLUE, 0.69)], z0: 1.9, z1: DECK, bevel: 0.07, holeBevel: 0.035 }), 'deck');
+  put(plate(deckOutline(), { holes: [...PINS.map(c => circle(c, 0.31, 24)), circle(DARK_SCREW, 0.68), circle(BIG_BLUE, 0.69)], z0: 1.9, z1: DECK, bevel: 0.07, holeBevel: 0.035 }), 'deck', 'white');     // its cut-outs have a bright turned edge [R]
   for (const c of PINS) pin(c, 0.27, DECK + 0.01);
   for (const [c, r, deg, mat] of [[DARK_SCREW, 0.58, -76, 'grained'], [BIG_BLUE, 0.58, 72, 'blued']]) { still.grained.push(face(circle(c, 0.72), DECK - 0.13)); fix(c, r, DECK - 0.14, DECK + 0.02, deg, mat); }
 
@@ -551,8 +567,10 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   // ---- shade
   const lay = (tops, shapes, name, o, parent = back) => { const g = join(tops.map(t => t.clone())); g.translate(0, 0, 0.014); const m = mesh(g, dusk(shapes, aniso, o), name); m.castShadow = m.receiveShadow = false; m.renderOrder = 2; parent.add(m); return m; };
   const deckShape = deckOutline();
-  lay([floor], [bridge, cock, lowDeck, cockDeck, circle(THIRD, 2.8, 48), circle(ESCAPE, 1.3), deckShape], 'shade in the pit', { dark: 0.45, blur: 0.25 });
-  lay([main.top], [bridge, deckShape, lowLeft, circle(COLUMN, 1.9)], 'shade on the mainplate', { dark: 0.5, blur: 0.22 });
+  // the floors lie in the dark, darker still along whatever stands over them, so the wheels and screws stand out [R]
+  const all = circle([0, 0], EDGE, 96);
+  lay([floor], [all, bridge, cock, lowDeck, cockDeck, circle(THIRD, 2.8, 48), circle(ESCAPE, 1.3), deckShape], 'shade in the pit', { dark: 0.42, blur: 0.3 });
+  lay([main.top], [all, bridge, deckShape, lowLeft, circle(COLUMN, 1.9)], 'shade on the mainplate', { dark: 0.44, blur: 0.25 });
   lay([lowTop, leftTop], [bridge, yoke, arm], 'shade on the lower left', { dark: 0.55, blur: 0.13 });
   lay([cockTop, footTop], [bridge, deckShape, circle(BALANCE, 1.62, 40)], 'shade on the cock', { dark: 0.5, blur: 0.13 });
 
@@ -603,7 +621,7 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
     escape.rotation.z = -((b.beats % (ESCAPE_TEETH * 2)) - 1 + b.step) * (TAU / (ESCAPE_TEETH * 2));
     third.rotation.z = TAU * (((ms % 450000) + 450000) % 450000) / 450000;
     const a = hang.step(dt, camera, back, frozen);
-    rotor.rotation.z = a;
+    rotor.rotation.z = rimTurn.value = a;
     winder.rotation.z = 0.02 - 1.6 * a;
   };
   return { group, tick, spin: (v) => hang.kick(v), dispose() { for (const m of [kit.gold, kit.rose, kit.blued, kit.shadow]) m.dispose(); } };

@@ -40,6 +40,7 @@ export const D = {
   backScrew: { at: 12.78, r: 0.88 },  // [R] four, at (+-12.78, +-12.78); r is the scoop they lie in
 
   // ---- lugs (front picture for x and y, side picture for z). Top right one; the rest are mirror images.
+  // These are the first readings, for the checks and for the parts that meet the lugs; case.js draws from finer ones of its own.
   // Outer outline from where it leaves the round case to the tip, [x, y]
   lugOuter: [[16.4, 11.5], [15.2, 13.2], [14.1, 15.0], [13.35, 16.8], [12.9, 18.2], [12.55, 19.6], [12.25, 21.2], [12.1, 22.1], [11.85, 22.65], [11.35, 23.2], [10.7, 23.42], [10.0, 23.5]],
   lugInX: 10.0,               // [M] half the 20 mm between the lugs
@@ -51,10 +52,10 @@ export const D = {
   lugUnder: [[13.0, -2.12], [15.0, -2.15], [16.6, -2.3], [18.4, -2.6], [19.7, -3.0], [21.0, -3.45], [21.8, -3.9], [23.5, -3.9]],
 
   // ---- crown, pushers, correctors
-  crown: { r: 2.7, x0: 20.2, x1: 22.0, capR: 2.28, capX: 22.55, markW: 1.65 * 2 },   // [R] fluted barrel, stepped polished cap, JL cut in it
+  crown: { r: 2.7, x0: 20.2, x1: 22.0, capR: 2.28, capX: 22.55, markW: 3.5 },   // [R] fluted barrel, stepped polished cap, JL cut in it
   // Pushers: a block with a slightly round outer face; its axis leaves the centre at 26.6 degrees from 3 o'clock
   pusher: { deg: 26.6, reach: 21.5, wide: 4.75, z: 0.55, tall: 3.25, travel: 0.7 },   // [R] tall is along z
-  corrector: { r: 1.02, z: 0.95, right: 4.2, left: 9.9 },   // [R] y of the two on the right flank and [P, sjx-side-1] the two on the left
+  corrector: { r: 1.02, z: 0.95, right: 4.35, left: 9.9 },   // [R] y of the two on the right flank and [P, sjx-side-1] the two on the left
 
   // ---- the dial (front picture, 90.3 px/mm)
   dialZ: 2.90,                // [E] the sunray field's face
@@ -80,7 +81,7 @@ export const D = {
 
   // ---- the movement, calibre 759: 6.85 mm thick [M]; what shows through the back
   movementR: 12.9,            // [E] a little over the window, so its edge never shows
-  rotorR: 12.45,              // [R]
+  rotorR: 12.45,              // [R] 12.62 on the picture, less because it stands nearer the camera
   rotorZ: [-3.75, -3.35],     // [E] the rotor's plate, outer face first; its heavy rim goes to rotorRimZ
   rotorRimZ: -2.95,
   bridgeZ: -3.05,             // [E] the striped bridge's face
