@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, BRUSH_TILE } from '../../kit/geo.js';
 import { linkBends } from '../../kit/knuckle.js';
 import { BAND, solveBand, linkSides, bandWidth, rowsAt } from './band.js';
+import { strokes } from './logo.js';
 import { solid, planeOf, plane } from './solid.js';
 import { bar, side, sideScrew, frame, lists, meshes } from './links.js';
 
@@ -116,16 +117,9 @@ export function buildClasp({ F, report }) {
   // --- LIFT, on the facet between the cover's two breaks; reads with 12 up, seen from outside. Mid grey with a darker outline
   const cap = 2.3, total = WIDE.reduce((a, b) => a + b, 0) + 3 * SPACE, tilt = [C.crease - C.fold, C.hTop - C.hFold], tl = Math.hypot(...tilt), uc = (C.crease + C.fold) / 2, hc = (C.hTop + C.hFold) / 2;
   const word = (sw, lift, m) => {
-    const pen = [], spot = (a, b) => W(-a, uc + b * tilt[0] / tl - lift * tilt[1] / tl, hc + b * tilt[1] / tl + lift * tilt[0] / tl); let x = -total / 2;
-    LIFT.forEach((strokes, i) => {
-      for (const line of strokes) for (let j = 0; j + 1 < line.length; j++) {
-        const a = [(line[j][0] + x) * cap, (line[j][1] - 0.5) * (cap - 0.36)], b = [(line[j + 1][0] + x) * cap, (line[j + 1][1] - 0.5) * (cap - 0.36)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = sw / 2, c = h * 0.28, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-        const at = (p, u, v) => spot(p[0] + d[0] * u - d[1] * v, p[1] + d[1] * u + d[0] * v), q = [at(a, -h, -h + c), at(a, -h + c, -h), at(b, h - c, -h), at(b, h, -h + c), at(b, h, h - c), at(b, h - c, h), at(a, -h + c, h), at(a, -h, h - c)];
-        for (let k = 1; k < 7; k++) for (const o of [0, k, k + 1]) pen.push(...q[o]);
-      }
-      x += WIDE[i] + SPACE;
-    });
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pen, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pen.length / 3 * 2), 2)); g.computeVertexNormals();
+    const lines = []; let x = -total / 2;
+    LIFT.forEach((set, i) => { for (const line of set) lines.push(line.map(p => [(p[0] + x) * cap, (p[1] - 0.5) * (cap - 0.36)])); x += WIDE[i] + SPACE; });
+    const g = strokes(lines, sw, (a, b) => W(-a, uc + b * tilt[0] / tl - lift * tilt[1] / tl, hc + b * tilt[1] / tl + lift * tilt[0] / tl));
     const o = new THREE.Mesh(g, m); o.receiveShadow = true; group.add(o);
   };
   word(0.43, 0.014, F.laserEdge); word(0.31, 0.028, F.laser);

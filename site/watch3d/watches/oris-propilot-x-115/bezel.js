@@ -22,9 +22,10 @@ export function buildBezel({ M, F }) {
   const edges = add(cone.edge, F.edge); edges.castShadow = false;
   // the foot, the underside, the groove floors' way in under the rim, and the wall down to the flange
   add(lathe([
-    [[D.bezelR, D.bezelLowZ + 0.05], [D.bezelR, D.fluteLowZ - 0.17], [D.bezelR - 0.05, D.fluteLowZ - 0.12]],
-    [[D.bezelR - 1.6, D.bezelLowZ], [D.bezelR - 0.05, D.bezelLowZ], [D.bezelR, D.bezelLowZ + 0.05]],
+    [[D.bezelR, D.bezelLowZ + 0.2], [D.bezelR, D.fluteLowZ - 0.17], [D.bezelR - 0.05, D.fluteLowZ - 0.12]],
+    [[D.bezelR - 0.7, D.bezelLowZ + 0.15], [D.bezelR - 0.05, D.bezelLowZ + 0.15], [D.bezelR, D.bezelLowZ + 0.2]],
   ], { segs: 240 }), F.ti);
+  add(lathe([[[D.bezelR - 0.68, D.bezelLowZ - 0.5], [D.bezelR - 0.68, D.bezelLowZ + 0.2]]], { segs: 160 }), F.gap);   // the dark line all round between the bezel and what lies under it
   add(lathe([[[D.fluteR - 0.02, D.fluteZ - 0.25], [A[0], A[1] - 0.12]], [[D.fluteLowR - 0.3, D.fluteLowZ - 0.05], [D.bezelR - 0.05, D.fluteLowZ - 0.12]].reverse(), [[C[0], C[1] - 0.12], [D.flangeTopR + 0.12, D.flangeTopZ - 0.1]]], { segs: 160 }), F.tiBlast);
 
   // --- flange: blasted like the dial, slots in its outer part

@@ -10,6 +10,7 @@ import { polyGap } from '../../kit/link.js';
 import { BAND, solveBand, linkSides, bandWidth, rowsAt } from './band.js';
 import { D } from './dims.js';
 import { solid, planeOf, plane } from './solid.js';
+import { strokes } from './logo.js';
 import { bar, side, sideScrew, frame, lists, meshes } from './links.js';
 
 export const BRACELET = BAND;
@@ -28,10 +29,19 @@ function endLink(F) {
     cuts.push([{ n: [Math.sin(a0), -Math.cos(a0), 0], d: 0 }, { n: [-Math.sin(a1), Math.cos(a1), 0], d: 0 }, { n: [-Math.cos(am), -Math.sin(am), 0], d: -h, show: true, grain: [0, 0, 1] }]);
   }
   const s = solid(planes, { bevel: 0.09, cuts });
-  // the two slots in its underside for the spring bar, dark in the maker's picture of the back
-  const slope = Math.atan2(lo[2] - 0.95, lo[1] - 0.25 - 21.8), g = [];
-  for (const x of [7.9, -7.9]) { const h = new THREE.Shape(); h.moveTo(-0.85, -1.9); h.lineTo(0.85, -1.9); h.lineTo(0.85, 0.9); h.absarc(0, 0.9, 0.85, 0, Math.PI, false); const q = new THREE.ShapeGeometry(h, 8); q.rotateX(Math.PI); q.rotateX(slope); const y = 22.6; q.translate(x, y, 0.75 + (y - 21.8) * (lo[2] - 0.95) / (lo[1] - 0.25 - 21.8) - 0.015); g.push(q); }
-  return [new THREE.Mesh(s.face, F.ti), new THREE.Mesh(s.edge, F.edge), new THREE.Mesh(merge(g), F.gap)];
+  // its underside, as on the maker's picture of the back: a slot at each side with the spring bar in it, and 7759 twice
+  const lean = [lo[1] - 0.25 - 21.8, lo[2] - 0.95], ll = Math.hypot(...lean), under = (x, y, lift) => { const t = (y - 21.8) / lean[0]; return [x, y + lift * lean[1] / ll, 0.75 + lean[1] * t - lift * lean[0] / ll]; };
+  const slot = [], bar = [];
+  for (const sx of [1, -1]) {
+    const w = 1.01, y0 = 22.58, x0 = 8.46 + w, rim = [[D.endHalf - 0.1, -w], [D.endHalf - 0.1, w]]; for (let i = 0; i <= 12; i++) { const a = (90 + 15 * i) * DEG; rim.push([x0 + w * Math.cos(a), w * Math.sin(a)]); }
+    const P = rim.map(([x, y]) => under(sx * x, y0 + y, 0.015)); for (let i = 1; i + 1 < P.length; i++) slot.push(...P[0], ...(sx > 0 ? P[i + 1] : P[i]), ...(sx > 0 ? P[i] : P[i + 1]));
+    const g = new THREE.CylinderGeometry(0.62, 0.62, D.endHalf - 0.12 - 8.7, 20, 1); g.rotateZ(Math.PI / 2); g.translate(...under(sx * (D.endHalf - 0.12 + 8.7) / 2, y0 + 0.05, -0.5)); bar.push(g.toNonIndexed());
+  }
+  const gap = new THREE.BufferGeometry(); gap.setAttribute('position', new THREE.Float32BufferAttribute(slot, 3)); gap.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(slot.length / 3 * 2), 2)); gap.computeVertexNormals();
+  const SEVEN = [[[0, 1], [0.56, 1], [0.2, 0]]], FIVE = [[[0.54, 1], [0.06, 1], [0.03, 0.56], [0.36, 0.6], [0.55, 0.44], [0.55, 0.2], [0.38, 0], [0, 0.04]]], NINE = [[[0.08, 0], [0.38, 0.06], [0.56, 0.42], [0.56, 0.78], [0.4, 1], [0.16, 1], [0, 0.8], [0, 0.6], [0.16, 0.42], [0.4, 0.42], [0.56, 0.6]]];
+  const stamp = [SEVEN, SEVEN, FIVE, NINE].flatMap((c, i) => c.map(l => l.map(([a, b]) => [(a + i * 0.72 - 1.36) * 0.76, (b - 0.5) * 0.86])));
+  const marks = [6.95, -6.95].map(x => strokes(stamp, 0.11, (a, b) => under(x + b, 23.78 + a, 0.014)));
+  return [new THREE.Mesh(s.face, F.ti), new THREE.Mesh(s.edge, F.edge), new THREE.Mesh(gap, F.gap), new THREE.Mesh(merge(bar), F.steelDark), new THREE.Mesh(merge(marks), F.laserEdge)];
 }
 
 export function buildBracelet({ F = {}, report }) {

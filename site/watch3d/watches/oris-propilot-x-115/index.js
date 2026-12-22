@@ -30,8 +30,9 @@
 //   clasp     from pin N of one half to pin N of the other: blade, cover with LIFT, its frame, the cross piece
 // For work on one part at a time: ?parts=case-bezel builds only those.
 import * as THREE from '../../vendor/three.module.js';
-import { checkDims } from './dims.js';
+import { D, checkDims } from './dims.js';
 import { makeFinish, dropFinish } from './finish.js';
+import { shade } from './shade.js';
 
 export const about = {
   id: 'oris-propilot-x-115',
@@ -90,6 +91,11 @@ export async function build({ M, renderer, frozen = false }) {
     }
   }
   report.parts = Object.keys(built);
+  let shadow = null;
+  if (built.movement) try {   // the depth of the calibre: its metal is darkened where the dial and its own bridges keep the light away
+    const halves = built.movement.group.children;
+    shadow = shade({ root: built.movement.group, others: built.dial ? [built.dial.group] : [], still: m => halves.includes(m.parent), collars: { front: [D.flangeLowR, D.flangeTopZ], back: [D.windowR, D.backRimZ] } });
+  } catch (err) { console.error(err); report.warnings.push(`shade: left out (${(err && err.message) || err})`); }
   const parts = Object.values(built);
   const tick = (date, dt, camera) => {
     if (!frozen && dt > 0) {
@@ -100,6 +106,7 @@ export async function build({ M, renderer, frozen = false }) {
   };
   const dispose = () => {
     for (const p of parts) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } }
+    if (shadow) shadow.dispose();
     dropFinish(F);
   };
   return { group, tick, press: parts.flatMap(p => p.press || []), dispose, report };

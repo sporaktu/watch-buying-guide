@@ -50,8 +50,10 @@ function faceOf(planes, i) {
  * (default: level, across the face). hide: a face inside another part, not drawn. sharp: no bevel on its edges.
  * cuts: lists of further planes, one list per piece; the body is drawn once per list, cut by it, with no bevel or face on
  * those planes unless a plane there has show set (it is then drawn, for the inside wall of a round recess).
+ * belly: how far, in radians, a face's normals lean outward at its far corners. A brushed facet is never quite flat, so a
+ * sheen runs across it; a true plane would show one single tone.
  */
-export function solid(planes, { bevel = 0.1, cuts = [[]] } = {}) {
+export function solid(planes, { bevel = 0.1, cuts = [[]], belly = 0.055 } = {}) {
   const F = { P: [], N: [], U: [] }, E = { P: [], N: [], U: [] }, all = [...planes];
   if (bevel > 0) planes.forEach((a, i) => {
     for (const { side: j } of faceOf(planes, i)) {
@@ -62,18 +64,25 @@ export function solid(planes, { bevel = 0.1, cuts = [[]] } = {}) {
       all.push({ n: m, d: dot(m, edge) - bevel / 2 * Math.sqrt(1 - half * half) / half, between: [i, j] });
     }
   });
+  const centre = (q) => [0, 1, 2].map(k => q.reduce((s, v) => s + v.p[k], 0) / q.length);
+  const whole = all.map((f, i) => {   // of the uncut face: pieces of one face share one sheen
+    const q = f.hide || f.between ? [] : faceOf(all, i); if (q.length < 3) return null;
+    const mid = centre(q), far = Math.max(...q.map(v => Math.hypot(...v.p.map((c, k) => c - mid[k])))); return { mid, lean: belly * Math.min(1, far / 5) / far };
+  });
   for (const cut of cuts) {
     const L = [...all, ...cut.map(c => ({ hide: !c.show, sharp: true, ...c }))];
     L.forEach((f, i) => {
       if (f.hide) return;
       const poly = faceOf(L, i); if (poly.length < 3) return;
       const O = f.between ? E : F, g = f.grain ? unit(f.grain) : unit(cross([0, 0, 1], f.n)), u = unit(g.map((v, k) => v - dot(g, f.n) * f.n[k])), v = cross(f.n, u);
+      const mid = centre(poly), w0 = whole[i];
       const normal = (p) => {
-        if (!f.between) return f.n;
+        if (!f.between) return w0 ? unit(f.n.map((v, k) => v + (p[k] - w0.mid[k]) * w0.lean)) : f.n;
         const [a, b] = f.between.map(k => all[k]), da = a.d - dot(a.n, p), db = b.d - dot(b.n, p), t = da / (da + db || 1), w = 0.12 + 0.76 * t;
         return unit([0, 1, 2].map(k => a.n[k] * (1 - w) + b.n[k] * w));
       };
-      for (let k = 1; k + 1 < poly.length; k++) for (const { p } of [poly[0], poly[k], poly[k + 1]]) { O.P.push(...p); O.N.push(...normal(p)); O.U.push(dot(p, u) / BRUSH_TILE, dot(p, v) / BRUSH_TILE); }
+      const fan = f.between ? poly.slice(1, -1).map((q, k) => [poly[0], q, poly[k + 2]]) : poly.map((q, k) => [{ p: mid }, q, poly[(k + 1) % poly.length]]);
+      for (const t of fan) for (const { p } of t) { O.P.push(...p); O.N.push(...normal(p)); O.U.push(dot(p, u) / BRUSH_TILE, dot(p, v) / BRUSH_TILE); }
     });
   }
   return { face: geometry(F), edge: geometry(E) };

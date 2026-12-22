@@ -1,5 +1,6 @@
 // ORIS as it stands on the crown: raised, rounded strokes, drawn from the maker's pictures of the crown's end (NOTES.md).
 // The dial's ORIS is a flat print with heavier letters: dial-shapes.js.
+import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge } from '../../kit/geo.js';
 
 const arc = (cx, cy, rx, ry, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
@@ -28,4 +29,21 @@ export function crownName(width, z0, z1, stroke = 0.2) {
     }
   }
   return merge(parts);
+}
+
+/**
+ * Marks written with single strokes. lines: polylines in the mark's own plane, mm; width: of the stroke. spot(a, b) puts a
+ * point of that plane in the watch. Ends are nearly square, as a laser leaves them.
+ */
+export function strokes(lines, width, spot) {
+  const pen = [], h = width / 2, c = h * 0.28;
+  for (const line of lines) for (let j = 0; j + 1 < line.length; j++) {
+    const a = line[j], b = line[j + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+    const at = (p, u, v) => spot(p[0] + d[0] * u - d[1] * v, p[1] + d[1] * u + d[0] * v);
+    const q = [at(a, -h, -h + c), at(a, -h + c, -h), at(b, h - c, -h), at(b, h, -h + c), at(b, h, h - c), at(b, h - c, h), at(a, -h + c, h), at(a, -h, h - c)];
+    for (let k = 1; k < 7; k++) for (const o of [0, k, k + 1]) pen.push(...q[o]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pen, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pen.length / 3 * 2), 2)); g.computeVertexNormals();
+  return g;
 }
