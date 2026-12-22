@@ -77,13 +77,13 @@ stamps inside the clasp.
 
 ## Lume
 
-| Part | By day | At night |
-|---|---|---|
-| Hour markers (triangle, dots, batons) | cream | mint green |
-| Hour, minute and 24-hour hands, seconds disc | cream | mint green |
-| Bezel, dial print, date | gilt, black on cream | dark |
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| Hour markers (triangle, dots, batons) | the kit's lume, tagged once in `finish.js` | cream by day (#efedd0), mint green at night (#2be494) | 0.28 | maker's front picture by day; the median of the lit lume in a Fratello photograph in the dark |
+| Snowflake hour, minute and 24-hour hands, seconds disc | the same | the same | 0.28 | the same |
+| Bezel, dial print, date | print and enamel, no lume | dark at night | none | dark in the same photograph |
 
-The night colour (#2be494) is sampled from a press photograph of the watch glowing in the dark.
+At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 
 ## Tricks, stated
 
@@ -94,6 +94,7 @@ The night colour (#2be494) is sampled from a press photograph of the watch glowi
 - Dark fillers behind the gaps between links stop daylight from showing through.
 - The recess behind the end links' centre row is lined dark, because the lit bezel shone through it from the wrist side.
 - The catch's lip and slope carry some painted shading, because the room's reflections cut them into hard bands.
+- The crown's teeth are polished softer and lit brighter than the rest of the polished steel.
 - The hands' gilt is a little brighter than the markers', so that it stays gold when the watch is tipped. On the real
   watch the thin hands go nearly black at some angles.
 
@@ -122,7 +123,10 @@ No source gives these; they were chosen to look right against the pictures. In t
 - The engraving on the back and on the inner blade grows faint where a lamp is mirrored in the steel.
 - The dial turns slightly blue when tipped, and the inner ring has more contrast than the maker's.
 - "7939G1A0" under the lug is in a rounder letter than the real, narrower one.
-- The polished flanks are a little softer than a true mirror.
+- The polished flanks and the clasp's blades are a little softer than a true mirror, because a full mirror shows the studio
+  picture's own pixels as steps.
+- The crown's teeth are greyer from the front than on the maker's studio picture.
+- With `gl=0` (no 3D at all) the flat dial always shows the date it was baked with, the 26th.
 
 ## Not done
 
@@ -131,7 +135,7 @@ No source gives these; they were chosen to look right against the pictures. In t
 
 ## Measures
 
-3,211 lines of code in 12 files. 623,570 triangles counting the shadow pass, 154 draw calls, 18 textures.
+3,215 lines of code in 12 files. 623,570 triangles counting the shadow pass, 155 draw calls, 18 textures.
 
 | Part | Triangles | Draw calls |
 |---|---|---|
@@ -141,7 +145,7 @@ No source gives these; they were chosen to look right against the pictures. In t
 | Hands | 16,924 | 23 |
 | Back | 6,336 | 5 |
 | Bracelet | 221,364 | 64 |
-| Clasp | 90,436 | 12 |
+| Clasp | 90,436 | 13 |
 
 Each part was counted with only that part shown; the rows add up to the whole. The page is ready about 2.5 s after it
 is opened (three fresh pages: 2.4, 2.5 and 2.7 s).
