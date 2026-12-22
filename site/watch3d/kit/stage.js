@@ -222,7 +222,9 @@ export function freeGroup(group, shared, own) {
  *                address can follow
  *        wrist: true, or the wrist's size in mm (130 to 230), to open on the wrist (see On the wrist, below); wristStop: the
  *                stop to open at, 'wearer', 'far', 'above' or 'side'
- *        onWrist: called with { on, mm, stop } when the reader goes in or out of that view, or changes its size or stop
+ *        onWrist: called with { on, mm, stop, skin, ring } when the reader goes in or out of that view, or changes any of them
+ *        wristLook: { skin, ring }, the arm's skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
+ *                out, what this device last had
  *        onCompare: called when the reader presses the Compare button or C, to open the compare view (kit/compare.js). The
  *                button is there only when this is given
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
@@ -313,6 +315,7 @@ export function freeGroup(group, shared, own) {
  *   wrist: object | null               { on, mm, stop, ... } while on the wrist
  *   setWrist(on: boolean | number, stop?: string, instant?: boolean): Promise<boolean>
  *                                      on the wrist (a number is its size in mm), or off it
+ *   setWristLook(look: { skin?: number, ring?: string }): void     the arm's skin tone, its wedding band
  *   light: string                      'case', or 'classic' when it was asked for: the light by day
  *                                      (see options.light and Display case, above)
  *   glare: boolean                     false once the glare was left out (glare: false, or a slow device)
@@ -513,7 +516,7 @@ export async function mount(container, options = {}) {
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic';
     const display = makeDisplay({ renderer, scene });
-    let wrist = null, worn = false, wristAsked = 0;   // kit/wrist.js once fetched; whether the watch is on the wrist
+    let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
     const dayRoom = scene.environment;
@@ -1823,10 +1826,12 @@ export async function mount(container, options = {}) {
         const kit = await import('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
-          wrist = kit.makeWrist({ renderer, scene, camera, container, ask: {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, ask: {
             stop: (name) => { place(name); if (ready && !raf) redraw(); toldWrist(); },
             size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
+            look: setWristLook,
           } });
+          keyRow.after(wrist.choices);
           undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });
         }
       }
@@ -1850,7 +1855,12 @@ export async function mount(container, options = {}) {
       if (ready) toldWrist();
       return true;
     }
-    function toldWrist() { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '' }); }
+    /** The arm's skin tone and wedding band (kit/wrist-look.js): { skin, ring }, either or both. Kept until the wrist is asked for. */
+    function setWristLook(look) {
+      if (!wrist) { lookAsked = { ...lookAsked, ...look }; return; }
+      if (wrist.setLook(look)) { if (worn && ready && !raf) redraw(); toldWrist(); }
+    }
+    function toldWrist() { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '', ...(wrist && wrist.look) }); }
 
     await show(options.watch, { strap: options.strap, model: options.model });
     if (!current) throw new Error('The watch was not shown');
@@ -1875,6 +1885,7 @@ export async function mount(container, options = {}) {
       setNight,
       get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
       setWrist,
+      setWristLook,
       get light() { return classic ? 'classic' : 'case'; },
       get glare() { return display.glareOn; },
       get strap() { return current && current.strap ? current.strap() : null; },

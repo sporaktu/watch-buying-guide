@@ -56,10 +56,10 @@ function make(d) {
   const wide = band === null ? 0 : (() => { const z = size[Math.round((band - S0) / STEP)]; return { r: (z[0] * 2 + z[1] + z[2]) / 4, off: (z[1] - z[2]) / 2 }; })();
   // how far the skin is from the line of the bones, s along it, in the direction round it whose sine and cosine are given (cosine 1: the back)
   const at = (s, A) => { const f = clamp((s - S0) / STEP, 0, n - 1e-6), i = f | 0, w = f - i; return A[i].map((q, c) => q + (A[i + 1][c] - q) * w); };
-  const reach = (s, sn_, cs, plain) => {
+  const reach = (s, sn_, cs, plain, bare) => {
     const [w, hd, hp] = at(s, size), h = cs > 0 ? hd : hp, m = cs > 0 ? 2.25 : 2.15;
     let r = (abs(sn_ / w) ** m + abs(cs / h) ** m) ** (-1 / m);
-    if (band !== null) { const o = wide.off, b = o * cs + sqrt(max(0, wide.r * wide.r - o * o * sn_ * sn_)), k = 1 - ease(3, 7, abs(s - band)); r += (b - r) * k + 0.4 * (bell(s - band - 4.6, 1.3) + bell(s - band + 4.6, 1.3)); }
+    if (band !== null && !bare) { const o = wide.off, b = o * cs + sqrt(max(0, wide.r * wide.r - o * o * sn_ * sn_)), k = 1 - ease(3, 7, abs(s - band)); r += (b - r) * k + 0.4 * (bell(s - band - 4.6, 1.3) + bell(s - band + 4.6, 1.3)); }
     const t = (s - (L - cap)) / cap; if (t > 0) r *= max(0, 1 - min(1, t) ** 2.5) ** 0.5;
     if (plain) return r;
     // the creases inside each joint, and at the root
@@ -95,20 +95,21 @@ export const digits = DIGITS.map(make);
 /** The wedding band: its middle, the way the finger runs there, and its radius. */
 export const RING = (() => { const f = digits[2], c = f.at(f.band, f.C), u = f.at(f.band, f.U), t = unit(f.at(f.band, f.T)); return { at: c.map((q, i) => q + u[i] * f.wide.off), way: t, r: f.wide.r + 0.24 }; })();
 
-/** One digit as triangles, added to `to` ({ pos, nor, fin, index }). hand(x, y, z): the distance to the skin of the hand it grows from. */
-export function sweep(f, hand, to) {
+/** One digit as triangles, added to `to` ({ pos, nor, fin, index }). hand(x, y, z): the distance to the skin of the hand it
+ *  grows from. bare: with no wedding band, so without what a band does to its finger; the corners are the same ones. */
+export function sweep(f, hand, to, bare) {
   const { knots, L, S0, sn } = f, COL = f.thumb ? 38 : 34, rows = [], m2 = [0, 0], soft = f.thumb ? 13 : 9, last = f.thumb ? knots[1] + 14 : knots[1] * 0.82, first = f.thumb ? 12 : S0 + 3;
   // rings: closest at the joints, on the nail and round the tip
   const cap = L - (f.thumb ? 11.5 : 9.5 * f.fat);
   for (let s = first; s < cap;) { rows.push(s); const j = min(...knots.slice(f.thumb ? 1 : 1, 3).map(k => abs(s - k))), nail = s > sn - f.nail[0] - 2.5; s += nail ? 0.95 : j < 5 ? 0.95 : j < 9 ? 1.5 : 2.3; }
   for (let i = 0; i <= 13; i++) rows.push(cap + (L - cap) * sin(i / 13 * PI / 2) * (i === 13 ? 1 : 0.9995));
   const base = to.pos.length / 3, R = rows.length, e = 0.12;
-  const skin = (s, th) => { const a = sin(th), b = cos(th), r = f.reach(s, a, b), c = f.at(s, f.C), u = f.at(s, f.U), v = f.at(s, f.E); return [0, 1, 2].map(j => c[j] + r * (b * u[j] + a * v[j])); };
+  const skin = (s, th) => { const a = sin(th), b = cos(th), r = f.reach(s, a, b, false, bare), c = f.at(s, f.C), u = f.at(s, f.U), v = f.at(s, f.E); return [0, 1, 2].map(j => c[j] + r * (b * u[j] + a * v[j])); };
   for (let i = 0; i < R; i++) {
     const s = rows[i], c = f.at(s, f.C), u = f.at(s, f.U), v = f.at(s, f.E), t = f.at(s, f.T), k = soft * ease(first, first + (f.thumb ? 24 : 17), s) * (1 - ease(last * 0.72, last, s)) + 0.02;
     const j = s < (knots[0] + knots[1]) / 2 ? 0 : s < (knots[1] + knots[2]) / 2 ? 1 : s < sn - f.nail[0] - 3 ? 2 : 3, J = f.thumb ? min(3, j) : j;
     for (let q = 0; q < COL; q++) {
-      const th = q / COL * 2 * PI, a = sin(th), b = cos(th), dir = [0, 1, 2].map(j_ => b * u[j_] + a * v[j_]); let r = f.reach(s, a, b), away = 99, mine = 1;
+      const th = q / COL * 2 * PI, a = sin(th), b = cos(th), dir = [0, 1, 2].map(j_ => b * u[j_] + a * v[j_]); let r = f.reach(s, a, b, false, bare), away = 99, mine = 1;
       // its own skin: across the ring and along it
       let n;
       if (s > L - 0.02) n = t.slice(); else { const p1 = skin(s, th + 0.03), p0 = skin(s, th - 0.03), q1 = skin(min(L, s + e), th), q0 = skin(s - e, th); n = unit(cross(p1.map((g, h) => g - p0[h]), q1.map((g, h) => g - q0[h]))); if (dot(n, dir) + dot(n, t) * ease(cap, L, s) < 0) n = n.map(g => -g); }

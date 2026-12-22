@@ -79,11 +79,14 @@
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
   // wrist (130 to 230); ?from=far, above or side is the camera stop. Kept in the address while the watch is worn.
-  let wristAsked = false, wristStop = null;
+  // ?skin= and ?ring= are the arm's skin tone and wedding band (kit/wrist-look.js); the stage says what they came to.
+  // (Not band=, which is the flat dial's bracelet: band.js.)
+  let wristAsked = false, wristStop = null, wristLook = {};
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
+    wristLook = {}; if (wristAsked) for (const k of ['skin', 'ring']) if (q.get(k)) wristLook[k] = q.get(k);
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
@@ -146,6 +149,7 @@
     const rf = refOf(id); if (rf) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
+    if (wristAsked) for (const k in wristLook) u.set(k, wristLook[k]);
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (lightAsked.classic) u.set('light', 'classic');
     if (lightAsked.low) u.set('display', 'low');
@@ -410,7 +414,7 @@
     if (!quiet && !inPop && pathWatchId()) {
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -486,9 +490,10 @@
       glare: !lightAsked.low,
       wrist: wristAsked,
       wristStop,
+      wristLook,
       onWrist: w => {
         const was = !!wristAsked;
-        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null;
+        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null; wristLook = { skin: w.skin, ring: w.ring };
         if (w.on !== was) { wasListed = null; unturn(); if (w.on) view.value = ''; else if (!view.value) view.value = 'hero'; }
         if (inPop) return;
         act(); if (on) mark();
@@ -532,7 +537,7 @@
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
       // A camera from the address, if it is well formed, takes the place of the view; the list then reads Turned by hand.
       if (camAsked && h.setCamera(camAsked, true)) view.value = ''; else if (!h.wrist) h.setView(view.value, true);
-      if (h.wrist) { wristAsked = h.wrist.mm; unturn(); view.value = ''; } else wristAsked = false;
+      if (h.wrist) { wristAsked = h.wrist.mm; wristLook = { skin: h.wrist.skin, ring: h.wrist.ring }; unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
       if (on) mark();
       open();   // otherwise the reader left while it was loading: keep it for the next press
@@ -608,7 +613,7 @@
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
     on = true; want = idOf(face); lastFace = face;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null }); return; }
     controls(true);
     mark(false);
     open();
@@ -682,7 +687,7 @@
         if (strapAsked && handle.setStrap) handle.setStrap(strapAsked);
         if (handle.setNight) handle.setNight(!!nightAsked, true);
       }
-      if (handle) handle.setWrist(...worn);
+      if (handle) { handle.setWristLook(wristLook); handle.setWrist(...worn); }
       inPop = false;
     }
   });
