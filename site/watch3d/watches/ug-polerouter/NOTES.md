@@ -20,16 +20,23 @@ lume photograph was found.
 - Light: each kind of steel mirrors a small painted room of its own (`rooms.js`) instead of the studio, which is too dark for
   broad polish. The rooms stand still while the camera moves.
 - The lamps' glints on this watch's steel are cut by day (`finish.js`).
+- The crystal mirrors a soft light of its own too. With the kit's glass, the studio's square key lamp left a straight, jagged
+  line across the dial and the minute hand from low angles. It looked like a fault in the dial and was not.
+- The bricks are stepped on purpose, as the real ones are: each has a bevel at one end and a pale slope down each long side, with
+  0.10 mm of dark between. The smooth outline the site asks for is judged on the side bars and the curve of the whole band.
 
 ## Estimates
 
 - How the 9.5 mm of height is split between back, case, bezel and crystal.
 - The bracelet's thickness (2.4 mm) and the seam between two rows.
 - The colour the lume glows.
+- One slotted screw head, on the first free link of the 6 o'clock half, is all a picture shows. The other bars are left plain.
 
 ## Checks so far
 
 - Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0 (NVIDIA RTX 5090).
 - Stand-in parts, strict six views: exit 0, 0 warnings. The same with the thickness broken on purpose: exit 1.
 - Loop check: pass as written; fails with 3 segments a half.
-- Steel from the front, median of 255, maker against model: links at 12, 200 against 204; links at 6, 193 against 175.
+- Bracelet, real part: 110,226 triangles in 8 meshes, no light through the seams, no black faces, 0 warnings.
+- Links from the front, median of 255, maker against model: 200 against 170 at 12, 193 against 170 at 6. The light was raised after
+  that picture; the final figures belong here once the last set is shot.
