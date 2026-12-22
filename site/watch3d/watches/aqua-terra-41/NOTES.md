@@ -104,3 +104,10 @@ they might be:
 - The depth of the dial's grooves (0.065), the date disc (0.5 below the dial) and the applied logo's height (0.3).
 - The movement: the step heights between bridges, the balance's radius (5.1) and four arms, the escape wheel's eight teeth, and
   everything near the rim on the balance side, which was drawn from a slanted picture.
+
+## Not done
+
+- The strap versions, the other dial colours and the 38 mm.
+- The clasp does not open, the crown does not pull out, and the bracelet's quick release is modelled but does not work.
+- The serial number on the movement's outer ring, the faint engraving under the balance, and the makers' marks inside the clasp
+  other than STAINLESS STEEL and the triangle. No picture shows them clearly, or they belong to one single watch.
