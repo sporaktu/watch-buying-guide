@@ -9,7 +9,10 @@
 //
 // One row: four bricks in a dark trough, a bar down each side, a foot inside each bar at the wrist. The plates between the
 // feet stand half a row out of step with the bricks (seen inside the band on the maker's three-quarter picture), so each
-// one lies across a joint. A closed dark tube runs the whole length inside, so no light comes through a slit or a seam.
+// one lies across a joint. A closed dark tube runs inside, so no light comes through a slit or a seam.
+//
+// On the wrist (docs/watch3d-wrist-view.md) the kit puts whole links in or takes them out, so everything here is cut at the joints
+// and shares no corner with the next link. One piece the length of a half would make it take the band for a strap.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, gridGeo, merge } from '../../kit/geo.js';
 import { bandLine, checkBand } from '../../kit/knuckle.js';
@@ -39,6 +42,8 @@ const BAR_R = 0.16;         // [E] its corners at the outer face; no less than B
 const WRIST_R = 0.38;       // [R] its rounded corners at the wrist: parts/clasp-lug-large.png
 const FOOT_W = 1.95;        // [R] a bar and its foot together, seen from inside the band
 const PLATE_UP = 0.75;      // [E] thickness of a wrist plate
+const PAST = 0.15;          // [E] plates and tabs lie this much past the middle of their joint, so that each clearly belongs to the link after it
+const LAP = 0.01;           // two lengths of the dark tube overlap by twice this: no gap, and no corner in common
 // NOT IN DIMS: the screw head, on the first free link of parts/clasp-lug-large.png (bar 2.4 thick, 4.0 long there).
 const SCREW = { s: 0.96, v: -0.25, r: 0.65, slot: 0.13 };   // [R] from the link's upper end; from the pin line; radius; half the slot
 const SCREW_ON = [[], [1]];  // links with a head, on the 12 and the 6 o'clock half. One link only, the first that is clear of the lug: the
@@ -302,22 +307,26 @@ function addLink(path, into, k) {
   }
 }
 
-/** The plates at the wrist, each across one joint, and the dark tube that shuts every slit and seam. */
+/** The plates at the wrist, each across one joint, and the dark tube, a length to a link, that shuts every slit and seam. */
 function addInside(path, into) {
   const p = BAND.pitch, end = path.N * p;
   for (let k = 0; k <= path.N; k++) {
-    const s0 = k === 0 ? HALF_SEAM : (k - 0.5) * p + HALF_SEAM, s1 = k === path.N ? end - HALF_SEAM : (k + 0.5) * p - HALF_SEAM;
+    const s0 = k === 0 ? HALF_SEAM : (k - 0.5) * p + PAST + HALF_SEAM, s1 = k === path.N ? end - HALF_SEAM : (k + 0.5) * p + PAST - HALF_SEAM;
     addBlock(path, into, block(s0, s1, -DOWN + 0.02, -DOWN + PLATE_UP, 0.12, 0.12), (s0 + s1) / 2, (s) => -bandWidth(s) / 2 + FOOT_W + 0.08, (s) => bandWidth(s) / 2 - FOOT_W - 0.08, { hair: 0.09, grey: seamShade(s0, s1) });
   }
   // The tube runs 0.2 into the clasp and 3 back into the end link. Its top is the trough's floor.
-  const ss = range(-3, end + 0.2, Math.ceil((end + 3) / 0.8)), X = (s) => bandWidth(s) / 2 - 0.15, low = -0.5;
-  into.side.push(patch(path, ss.length, 2, (i, j) => [ss[i], (j ? 1 : -1) * X(ss[i]), FLOOR], [0, 0, 1], 0.3));
-  into.side.push(patch(path, ss.length, 2, (i, j) => [ss[i], (j ? 1 : -1) * X(ss[i]), low], [0, 0, -1], 0.12));
-  for (const sd of [-1, 1]) into.side.push(patch(path, ss.length, 2, (i, j) => [ss[i], sd * X(ss[i]), j ? low : FLOOR], [0, sd, 0], 0.12));
+  const X = (s) => bandWidth(s) / 2 - 0.15, low = -0.5;
+  const lengths = [[-3, 0, 4], ...Array.from({ length: path.N }, (_, k) => [k * p, (k + 1) * p, 5]), [end, end + 0.2, 1]];
+  for (const [a, b, n] of lengths) {
+    const ss = range(a - LAP, b + LAP, n);
+    into.side.push(patch(path, n + 1, 2, (i, j) => [ss[i], (j ? 1 : -1) * X(ss[i]), FLOOR], [0, 0, 1], 0.3));
+    into.side.push(patch(path, n + 1, 2, (i, j) => [ss[i], (j ? 1 : -1) * X(ss[i]), low], [0, 0, -1], 0.12));
+    for (const sd of [-1, 1]) into.side.push(patch(path, n + 1, 2, (i, j) => [ss[i], sd * X(ss[i]), j ? low : FLOOR], [0, sd, 0], 0.12));
+  }
   // Inside the bars it has a tab under each seam, or daylight would run straight across the band in the groove between two
   // rows. At its two ends, where no plate crosses the joint, a dark bar closes the lower half of the seam as well.
   for (let k = 0; k <= path.N; k++) {
-    const a = k * p - 0.3, b = Math.min(k * p + 0.3, end + 0.05);
+    const a = k * p - 0.3 + PAST / 2, b = Math.min(k * p + 0.3 + PAST / 2, end + 0.05);
     for (const sd of [-1, 1]) {
       const x0 = (s) => sd * (halfInner(s) + 0.25), x1 = (s) => sd * (bandWidth(s) / 2 - 0.04), hi = UP - BAR_LOW - 0.16;   // out to the bars' own rounded ends, or a notch of daylight shows at the edge
       into.side.push(patch(path, 2, 2, (i, j) => [i ? b : a, x1(k * p), j ? hi : low], [0, sd, 0], 0.12));
