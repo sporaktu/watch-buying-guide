@@ -200,7 +200,8 @@ export function paint(x, pieces, thin = 0) {
 // ---------------------------------------------------------------------------------------------
 // raised shapes
 
-/** Collects triangles; every corner has its own normal. build(uv) gives the geometry; uv(x, y, z) its coordinates. */
+/** Collects triangles; every corner has its own normal. build(uv) gives the geometry; uv(x, y, z, nz) its coordinates,
+ *  nz being how far the corner's normal points up. */
 export function heap() {
   const P = [], N = [];
   const tri = (a, b, c, na, nb, nc) => {
@@ -219,7 +220,7 @@ export function heap() {
     },
     build(uv) {
       const g = new THREE.BufferGeometry(), U = new Float32Array(P.length / 3 * 2);
-      for (let i = 0; i < P.length / 3; i++) { const t = uv(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]); U[i * 2] = t[0]; U[i * 2 + 1] = t[1]; }
+      for (let i = 0; i < P.length / 3; i++) { const t = uv(P[i * 3], P[i * 3 + 1], P[i * 3 + 2], N[i * 3 + 2]); U[i * 2] = t[0]; U[i * 2 + 1] = t[1]; }
       g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
       g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
       g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
