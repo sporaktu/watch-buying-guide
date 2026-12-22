@@ -34,8 +34,9 @@ Seen beside the photographs, in order of how much each one cost:
   a dark gap at its foot; each sub-dial is cut on two levels, a smooth track and a grooved middle; the date opening is
   cut through both, with walls. Hollows are darkened toward their walls (see Tricks).
 - `applied.js`, new: ridged bars with a block of lume at the outer end, and the pierced wings.
-- `hands.js`, new shapes: roof-shaped hour and minute hands with the lume set into them, stacked on tall hubs; the red
-  needle with a steel hub and arrow; steel sub-dial hands. The clock and stopwatch are as they were.
+- `hands.js`, new shapes: roof-shaped hour and minute hands with the lume set into them, on low hubs that
+  sit one on another; the red needle with a steel hub and arrow; steel sub-dial hands. The clock and
+  stopwatch are as they were.
 - `case.js`, new: lugs with a ridge, a polished bevel and a brushed flank; the scalloped bezel; the crystal's body and
   edge; a crown with 24 pointed teeth and a raised script B; pushers with a collar.
 - `numerals.js`, new: the watch's own wide, square-shouldered figures.
@@ -50,7 +51,8 @@ Seen beside the photographs, in order of how much each one cost:
 ## Wording on the watch
 
 BREITLING, 1884, NAVITIMER, MPH, KM, NAUT., STAT., SWISS, MADE: all printed, spelled and placed as in Breitling's front
-picture. The wings carry no letters. The crown carries the script B, set with its top toward 12 (a real crown stops at any angle). The case back is described in the second part.
+picture. The wings carry no letters. The crown carries the script B, set with its top toward 12 (a real crown stops at
+any angle). The case back is described in the second part.
 
 ## Behaviour
 
@@ -75,6 +77,14 @@ bars changed with the rework (a block at the outer end, not a strip along the ba
 - **A shade plane in the date window,** dark along the edges, stands for the shadow of the opening's walls on the disc.
 - **The crystal is three shells,** and its body is a painted shader that shows only from the side. Both glass shells
   have a ceiling on how bright a reflection may get, so that glare cannot wash the dial out.
+- **The steel on the dial takes the display case at 1.6 times its strength** (`dialSteel` in `applied.js`). A flat facet
+  shows one spot of the room, and most of that room is dark, so bars and hands went grey where the photographs show
+  them bright. The original light is not changed by it.
+- **Broad polished faces take no cast shadow** (bezel ring, lug tops and bevels, polished links). A mirror shows none,
+  and the steps of the shadow map showed on them.
+- **The hands' faces fall by 13 degrees.** At 22 the minute hand's left face threw the main lamp straight at the front
+  view at ten past ten, and the whole hand went white.
+- **The lugs' polished faces swell by 0.05 to 0.07 mm,** so that a reflection runs along them.
 - **The date's figures are 1.72 mm high,** a little smaller than the 2.0 mm in Breitling's picture.
 
 ## Estimates
