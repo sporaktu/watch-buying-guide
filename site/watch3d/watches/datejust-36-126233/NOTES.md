@@ -37,6 +37,12 @@ The part files are in `site/watch3d/families/datejust/`; the 41's NOTES.md descr
 - **Only on the 36:** the bezel set with diamonds (`gem-bezel.js`), mother-of-pearl, the Roman dials whose VI and IX are set with
   stones, and nine dials the 41 is not sold with.
 
+## The smooth bezel
+
+It is a dome, where the 41's is a cone: on the side view its slope falls from 58 to 25 degrees between rim and crest. So its black fields
+sweep across the ring in curves. What it mirrors was read off Rolex's front picture of 126200-0002, each pixel put back to the direction it
+shows, and is painted by direction. Inside the black groove a narrow lip of the bezel's own metal runs in to the crystal.
+
 ## The bezel set with diamonds
 
 52 brilliants, counted by unrolling Rolex's front pictures of all three metals and fitting an even spacing: 52 fits three times better
@@ -51,17 +57,32 @@ slate dial with green numerals. The Roman and the diamond dials do not, hands in
 
 ## Prices
 
-`site/data/watch-prices.json` has an entry for each reference, taken from saved copies of Rolex's own pages because rolex.com refuses
-plain programs. 155 come from the version's own page. 57 take the figure of a version that costs the same (same metal, bezel, bracelet and
-kind of dial), and say so. Two are unknown: 126281RBR-0035 and 126281RBR-0037.
+`site/data/watch-prices.json` has an entry for each reference, all US list prices. rolex.com refuses plain programs, so they come from
+saved copies of Rolex's own pages and from two authorized dealers' pages read on 22 December 2026. 166 were read for the version itself.
+48 take the figure of a version that costs the same (same metal, bezel, bracelet and kind of dial), and their note says so.
 
 ## Known faults
 
 - The Oyster's first link leaves the lugs about 7 degrees steeper than on Rolex's side view: laid flatter, the end link's top steps.
 - The Oyster's end-link seam sits about 0.6 mm further out than Rolex's. The Jubilee's first large beads sit about 1.5 mm further in.
-- The clasps' width (17 mm) and coronet are estimates. No picture of a 36's clasp from above was found.
+- The clasps' width (17 mm) and the coronet's size are estimates: the only pictures found, Hausmann's of the Oyster clasp on
+  126200-0002 and 126203-0058, are taken at an angle. The design agrees with them; the real coronet stands out more. No picture
+  of the 36's Jubilee clasp was found.
 - The dark band along the case's flank is thinner than on the maker's side view, on both sizes.
 - The settings' four beads on the bezel are round; Rolex's are cut to small claws, seen from closer than about 40 mm.
+- On the diamond dials the claws of each setting are flat tabs, where Rolex's are bright rounded beads, and the bevels shine less.
+- The mother-of-pearl is quieter than Rolex's: fewer and softer clouds. How the real one changes as it turns was not studied.
+- Of the 214, 17 are known only from their picture in the 2026 catalogue, which does not prove they are sold. The research file names them.
 - The faults the 41's notes list for the shared parts hold here too.
 
-@CHECKS@
+## Checks run on the finished watch
+
+- Every one of the 214 shot from the front and looked at beside Rolex's picture of the same reference: metal, bezel, bracelet and dial are
+  right on each. No version failed, none gave a warning, and the console stayed clean.
+- 643,191 to 812,597 triangles, 95 to 126 draw calls, about 0.55 s to change a version, never more than 63 geometries and 25 textures at once.
+- `tools/watch3d-loopcheck.mjs` passes for the Oyster and the Jubilee.
+- Back, side, clasp and display case looked at on three versions, night on four, not on all.
+- The 41 shot from six sides in four versions before and after its parts were shared: 23 of 24 pictures are the same to 1 in 255. The other
+  differs in 0.1% of its pixels, where the older picture caught a part mid-change.
+
+Not checked: a real phone (only the phone layout in a desktop browser), and the watch in hand.
