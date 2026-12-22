@@ -40,7 +40,11 @@ Seen beside the photographs, in order of how much each one cost:
   edge; a crown with 24 pointed teeth and a raised script B; pushers with a collar.
 - `numerals.js`, new: the watch's own wide, square-shouldered figures.
 - `dims.js`: new figures, and `checkDims()`, which puts a line in the report's warnings when parts would collide.
-- `bracelet.js`: BRACELET_LINE
+- `bracelet.js`, new: links 8 mm long and curved along their length, where the first build had flat 3 mm ones. The three
+  polished rows sit half a link out of step with the four brushed ones, and the end link's polished fingers hold the
+  first pin. Slotted screws show on the crown side only, because no picture shows the other flank clearly. The
+  butterfly clasp keeps its plain full-width cover; the real one has a smaller centre plate over the five inner rows
+  and a script B, which are left off. Eight brushed links a half, where Breitling's picture seems to show seven.
 - `back.js` and `movement.js`: untouched.
 
 ## Wording on the watch
