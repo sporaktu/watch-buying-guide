@@ -40,7 +40,7 @@ export const CLASP = {
   stripY: [-7.96, -6.07],       // the polished strip in the pocket, notched for the catch's point
   endY: [-13.5, -8.32],         // the end piece's block, 5.2 long
   bed: 4.1,                     // [E] floor under the catch
-  plateY: [-12.42, -8.64], point: 1.53, plate: 4.5, shieldH: 4.73, cut: 0.13,
+  plateY: [-12.42, -8.64], point: 1.53, plate: 4.5, shieldH: 4.73, cut: 0.13, line: 0.085,   // the shield: height, depth of the cut, and how wide the line along its top and sides is
   lipY: [-15.72, -13.04],
   pinHead: [-4.9, 2.75],        // the blade's pin through the walls: y, and height before the bow
 };
@@ -68,10 +68,10 @@ function paint(g, v) {
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
 }
-/** Grain along y, or along x. */
-function grain(g, along = 'y') {
+/** Grain along y, or along x, `fine` times finer than the brushing. */
+function grain(g, along = 'y', fine = 1) {
   const p = g.attributes.position, u = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), o = p.getZ(i); u[2 * i] = (along === 'y' ? y : x) / BRUSH_TILE; u[2 * i + 1] = ((along === 'y' ? x : y) + o) / BRUSH_TILE; }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), o = p.getZ(i); u[2 * i] = (along === 'y' ? y : x) * fine / BRUSH_TILE; u[2 * i + 1] = ((along === 'y' ? x : y) + o) * fine / BRUSH_TILE; }
   g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
   return g;
 }
@@ -101,23 +101,28 @@ function grid(ni, nj, at, round = false) {
 }
 
 /** A flat face with holes: points [x, y] at height o, facing up or down; `dome` leans the normals out from the middle a little. */
+const torn = [];   // faces whose triangles do not add up to their outline: an outline that crosses itself
 function flat(outline, holes, o, up = true, dome = 0) {
   const all = outline.concat(...holes), v2 = (l) => l.map((p) => new THREE.Vector2(p[0], p[1])), P = [], N = [], idx = [];
   const cx = outline.reduce((t, p) => t + p[0], 0) / outline.length, cy = outline.reduce((t, p) => t + p[1], 0) / outline.length;
   for (const [x, y] of all) { const nx = dome * (x - cx), ny = dome * (y - cy), l = Math.hypot(nx, ny, 1); P.push(x, y, o); N.push(nx / l, ny / l, (up ? 1 : -1) / l); }
+  let area = 0;
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(v2(outline), holes.map(v2))) {
-    const left = (all[b][0] - all[a][0]) * (all[c][1] - all[a][1]) - (all[c][0] - all[a][0]) * (all[b][1] - all[a][1]) > 0;
-    idx.push(a, ...(left === up ? [b, c] : [c, b]));
+    const twice = (all[b][0] - all[a][0]) * (all[c][1] - all[a][1]) - (all[c][0] - all[a][0]) * (all[b][1] - all[a][1]);
+    area += Math.abs(twice) / 2;
+    idx.push(a, ...(twice > 0 === up ? [b, c] : [c, b]));
   }
+  const due = Math.abs(polyArea(outline)) - holes.reduce((t, h) => t + Math.abs(polyArea(h)), 0);
+  if (Math.abs(area - due) > 0.002 + 0.002 * due) torn.push(`the face at height ${o.toFixed(2)} round (${cx.toFixed(1)}, ${cy.toFixed(1)}) covers ${area.toFixed(2)} sq mm of ${due.toFixed(2)}`);
   return raw(P, N, idx);
 }
 /** A strip between two outlines of as many points: a wall or a bevel. Each point keeps its own smooth normal. */
-function skirt(A, oA, B, oB, inward = false) {
+function skirt(A, oA, B, oB, inward = false, soft = false) {
   const n = A.length, P = [], N = [], idx = [], nor = polyNormals(A);
   let run = 0; for (let i = 0; i < n; i++) run += Math.hypot(B[i][0] - A[i][0], B[i][1] - A[i][1]) / n;
   const l = Math.hypot(oB - oA, run) || 1, s = inward ? -1 : 1, c = Math.abs(oB - oA) / l, t = run / l;
   for (let i = 0; i < n; i++) {
-    for (const [q, o] of [[A[i], oA], [B[i], oB]]) { P.push(q[0], q[1], o); N.push(s * nor[i][0] * c, s * nor[i][1] * c, t); }
+    for (const [q, o, k] of [[A[i], oA, 1], [B[i], oB, soft ? 0.1 : 1]]) { const h = c * k, u = soft && k < 1 ? 1 : t, m = Math.hypot(h, u); P.push(q[0], q[1], o); N.push(s * nor[i][0] * h / m, s * nor[i][1] * h / m, u / m); }
     const a = 2 * i, b = 2 * ((i + 1) % n);
     idx.push(...(inward ? [a, b + 1, b, a, a + 1, b + 1] : [a, b, b + 1, a, b + 1, a + 1]));
   }
@@ -131,17 +136,17 @@ function rimDown(A, B, oA, oB) {
   return raw(P, N, idx);
 }
 const ccw = (p) => (polyArea(p) < 0 ? p.slice().reverse() : p);
-/** Extra points along long edges, so a plate can follow the bow. */
-const fine = (p, max = 1.6) => densify(ccw(p), max, 0.08, 0.5);
+/** Extra points along long edges, so a plate can follow the bow; the ones by the corners stand further in than the bevel. */
+const fine = (p, bevel = 0, max = 1.6) => densify(ccw(p), max, 0.06 + 1.5 * bevel, 0.5);
 /**
  * A part cut from plate, drawn in plan, standing from o0 to o1 with a bevel round its show face (o1, or o0 with `down`).
- * holes go through; cuts are sunk `sink` deep. Returns lists { face, rim, floor, back }.
+ * holes go through; cuts are sunk `sink` deep. With `soft` the bevel shades as a rounded edge that runs into the face. Returns lists { face, rim, floor, back }.
  */
-function plate(outline, o0, o1, { bevel = 0.08, holes = [], cuts = [], sink = 0, down = false, dome = 0 } = {}) {
-  const p = fine(outline), hs = holes.map(ccw), cs = cuts.map(ccw), inner = insetPoly(p, bevel);
+function plate(outline, o0, o1, { bevel = 0.08, holes = [], cuts = [], sink = 0, down = false, dome = 0, soft = false } = {}) {
+  const p = fine(outline, bevel), hs = holes.map(ccw), cs = cuts.map(ccw), inner = insetPoly(p, bevel);
   const out = {
     face: [flat(inner, [...hs, ...cs], o1, true, dome)],
-    rim: [skirt(p, o0, p, o1 - bevel), skirt(p, o1 - bevel, inner, o1), ...hs.map((h) => skirt(h, o0, h, o1, true)), ...cs.map((h) => skirt(h, o1 - sink, h, o1, true))],
+    rim: [skirt(p, o0, p, o1 - bevel), skirt(p, o1 - bevel, inner, o1, false, soft), ...hs.map((h) => skirt(h, o0, h, o1, true)), ...cs.map((h) => skirt(h, o1 - sink, h, o1, true))],
     floor: cs.map((h) => flat(h, [], o1 - sink)),
     back: [flat(p, hs, o0, false)],
   };
@@ -151,6 +156,22 @@ function plate(outline, o0, o1, { bevel = 0.08, holes = [], cuts = [], sink = 0,
     for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
   }
   return out;
+}
+/** The line `d` to the right of an open run of points, without the loops it would make inside sharp corners. */
+function within(run, d) {
+  const off = run.map((p, i) => { const a = run[Math.max(0, i - 1)], b = run[Math.min(run.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + (b[1] - a[1]) / l * d, p[1] - (b[0] - a[0]) / l * d]; });
+  const far = (p) => { let m = Infinity; for (let i = 0; i + 1 < run.length; i++) { const [a, b] = [run[i], run[i + 1]], u = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * u[0] + (p[1] - a[1]) * u[1]) / (u[0] ** 2 + u[1] ** 2 || 1))); m = Math.min(m, Math.hypot(p[0] - a[0] - u[0] * t, p[1] - a[1] - u[1] * t)); } return m; };
+  return off.filter((p) => far(p) > 0.97 * d);
+}
+/** A plain closed solid, the outline `poly` of [y, o] from x0 to x1: only ever drawn into the shadow map. */
+function prism(poly, x0, x1) {
+  const q = ccw(poly), n = q.length, P = [], idx = [];
+  for (const x of [x0, x1]) for (const [y, o] of q) P.push(x, y, o);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(i, j, n + j, i, n + j, n + i); }
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(q.map((v) => new THREE.Vector2(...v)), [])) idx.push(a, c, b, n + a, n + b, n + c);
+  const g = raw(P, new Array(P.length).fill(0), idx);   // y, o and x turn the same way as x, y and o: the sides face out
+  g.deleteAttribute('normal');
+  return g;
 }
 const box = (x0, x1, y0, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
@@ -180,7 +201,7 @@ function coil(x0, x1, y, o, r, wire, turns, segs = 26) {
 /** A pin's end in a side wall: a dark ring, then the polished end, facing `side`. */
 function pinEnd(side, x, y, o, r0, r1) {
   const ring = (a, b, at, lean, seg = 28) => { const P = [], N = [], idx = []; for (let i = 0; i <= seg; i++) for (const q of [a, b]) { const t = 2 * Math.PI * i / seg, l = Math.hypot(1, q === b ? lean : 0), k = q === b ? lean / l : 0; P.push(x + side * at, y + q * Math.cos(t), o + q * Math.sin(t)); N.push(side / l, k * Math.cos(t), k * Math.sin(t)); } for (let i = 0; i < seg; i++) { const k = 2 * i; idx.push(k, k + 1, k + 3, k, k + 3, k + 2); } const g = raw(P, N, idx); fixWinding(P, N, g.index.array); return g; };
-  return { dark: ring(r1, r0, 0.012, 0), bright: merge([ring(0, r1 - 0.09, 0.02, 0.1), ring(r1 - 0.09, r1, 0.02, 0.9), ring(r0, r0 + 0.05, 0.012, -0.8)]) };
+  return { dark: ring(r1, r0, 0.03, 0), bright: merge([ring(0, r1 - 0.09, 0.045, 0.1), ring(r1 - 0.09, r1, 0.045, 0.9), ring(r0, r0 + 0.05, 0.03, -0.8)]) };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -197,10 +218,11 @@ function stations(from, to, steps, max) {
 
 /**
  * A length of the clasp from y0 to y1. `under` is the floor of its channel (open to the wrist) or, with solid, its flat
- * underside. lift(x, y) is added to the outer face; panel(x, y) says which of its cells are polished.
- * Returns { satin, polished, inside }: lists of geometries, straight (not yet bowed).
+ * underside; dip(y) brings that floor nearer the wrist, under the pocket. lift(x, y) is added to the outer face; panel(x, y) says which of its cells are polished.
+ * A step in the outer face is a wall of its own, not a fold in the skin, so that it shades as one.
+ * Returns { satin, polished, inside, floor }: lists of geometries, straight (not yet bowed).
  */
-function body(y0, y1, { solid = false, under = C.roof, lift = () => 0, panel = () => false, xSteps = [], ySteps = [] }) {
+function body(y0, y1, { solid = false, under = C.roof, dip = () => 0, lift = () => 0, panel = () => false, xSteps = [], ySteps = [] }) {
   const e = C.ease, X = W - C.chamfer, xi = W - C.wall, b = 0.07;
   // the section, clockwise from the foot of the left wall: [x, o] by strips
   const wall = [];
@@ -214,7 +236,7 @@ function body(y0, y1, { solid = false, under = C.roof, lift = () => 0, panel = (
   const inner = solid
     ? [{ to: 'polished', pts: foot }, { to: 'satin', pts: [foot[2], [-foot[2][0], C.lip]] }, mirror({ to: 'polished', pts: foot })]
     : [{ to: 'polished', pts: [...foot, [xi + 0.34, C.lip]] }, { to: 'polished', pts: [[xi + 0.34, C.lip], [xi, C.lip + 0.36]] },
-      { to: 'inside', grey: [0.8, 0.45], pts: [[xi, C.lip + 0.36], [xi, under]] }, { to: 'inside', grey: [0.45, 0.45], pts: [[xi, under], [-xi, under]] }, { to: 'inside', grey: [0.45, 0.8], pts: [[-xi, under], [-xi, C.lip + 0.36]] },
+      { to: 'inside', grey: [0.8, 0.45], pts: [[xi, C.lip + 0.36], [xi, under]] }, { to: 'floor', grey: [0.7, 0.7], pts: [[xi, under], [0, under], [-xi, under]] }, { to: 'inside', grey: [0.45, 0.8], pts: [[-xi, under], [-xi, C.lip + 0.36]] },
       { to: 'polished', pts: [[-xi, C.lip + 0.36], [-xi - 0.34, C.lip]] }, mirror({ to: 'polished', pts: [...foot, [xi + 0.34, C.lip]] })];
   const strips = [...left, { top: true, pts: [[-X + b, C.top], [X - b, C.top]] }, ...left.map(mirror).reverse(), ...inner];
   const ring = [];
@@ -222,11 +244,12 @@ function body(y0, y1, { solid = false, under = C.roof, lift = () => 0, panel = (
   if (Math.hypot(ring[0][0] - ring[ring.length - 1][0], ring[0][1] - ring[ring.length - 1][1]) < 1e-6) { const n = ring.length - 1; ring.pop(); for (const s of strips) s.at = s.at.map((k) => k % n); }
   const drawn = insetPoly(ring.slice().reverse(), e).reverse(), ys = [[y0, 1], ...stations(y0 + e, y1 - e, ySteps, 1.2).map((y) => [y, 0]), [y1, 1]];
   const point = (k, t) => [ring[k][0] + (drawn[k][0] - ring[k][0]) * t, ring[k][1] + (drawn[k][1] - ring[k][1]) * t];
-  const out = { satin: [], polished: [], inside: [] };
+  const floored = ([x, o], y) => (!solid && Math.abs(x) < xi + 0.1 && Math.abs(o - under) < 0.15 ? [x, o - dip(y)] : [x, o]);
+  const out = { satin: [], polished: [], inside: [], floor: [] };
   let xs = null, kL = 0, kR = 0;
   for (const s of strips) {
     if (!s.top) {
-      const n = s.at.length, g = grid(n, ys.length, (i, j) => { const [x, o] = point(s.at[i], ys[j][1]); return [x, ys[j][0], o]; });
+      const n = s.at.length, g = grid(n, ys.length, (i, j) => { const [x, o] = floored(point(s.at[i], ys[j][1]), ys[j][0]); return [x, ys[j][0], o]; });
       paint(g, 1);
       if (s.grey) { const c = g.attributes.color; for (let i = 0; i < n; i++) for (let j = 0; j < ys.length; j++) { const v = s.grey[0] + (s.grey[1] - s.grey[0]) * i / (n - 1); c.setXYZ(i * ys.length + j, v, v, v); } }
       out[s.to].push(g);
@@ -236,7 +259,18 @@ function body(y0, y1, { solid = false, under = C.roof, lift = () => 0, panel = (
     xs = stations(ring[kL][0], ring[kR][0], xSteps.flatMap((x) => [-x, x]), 0.7);
     const m = ys.length, high = (x, y, t) => { const f = (x - ring[kL][0]) / (ring[kR][0] - ring[kL][0]), l = point(kL, t), r = point(kR, t); return [l[0] + (r[0] - l[0]) * f, y, l[1] + lift(x, Math.min(y1 - e, Math.max(y0 + e, y)))]; };
     const g = paint(grid(xs.length, m, (i, j) => high(xs[i], ys[j][0], ys[j][1])), (x, y, o) => (o < C.top - 0.4 ? 0.1 : 1)), lists = { satin: [], polished: [] };
-    for (let q = 0; q < g.index.count; q += 3) { const v = [0, 1, 2].map((k) => g.index.getX(q + k)), mid = (c) => v.reduce((t, k) => t + g.attributes.position.getComponent(k, c), 0) / 3; lists[panel(mid(0), mid(1)) ? 'polished' : 'satin'].push(...v); }
+    const pos = g.attributes.position, steps = { satin: [], polished: [] };
+    for (let q = 0; q < g.index.count; q += 6) {   // cell by cell, two triangles each
+      const v = [0, 1, 2, 3, 4, 5].map((k) => g.index.getX(q + k)), of = (c) => v.map((k) => pos.getComponent(k, c)), [x, y, o] = [0, 1, 2].map(of);
+      const span = (l) => Math.max(...l) - Math.min(...l), mid = (l) => l.reduce((t, w) => t + w, 0) / 6, to = panel(mid(x), mid(y)) ? 'polished' : 'satin';
+      if (span(o) > 0.05 && Math.min(span(x), span(y)) < 0.03) steps[to].push(...v.map((k) => [pos.getX(k), pos.getY(k), pos.getZ(k)]));
+      else lists[to].push(...v);
+    }
+    for (const [to, pts] of Object.entries(steps)) if (pts.length) {
+      const w = raw(pts.flat(), new Array(pts.length * 3).fill(0), pts.map((_, i) => i));
+      w.computeVertexNormals();
+      out[to].push(paint(w, (x, y, o) => (o < C.top - 0.4 ? 0.1 : 1)));
+    }
     for (const [to, idx] of Object.entries(lists)) if (idx.length) { const part = g.clone(); part.setIndex(idx); out[to].push(part); }
     s.high = high;
   }
@@ -244,7 +278,7 @@ function body(y0, y1, { solid = false, under = C.roof, lift = () => 0, panel = (
   const topStrip = strips.find((s) => s.top);
   for (const [y, plus] of [[y0, false], [y1, true]]) {
     const poly = [];
-    for (let k = 0; k < ring.length; k++) { if (k === kL) for (const x of xs) { const p = topStrip.high(x, y, 1); poly.push([p[0], p[2]]); } else if (k !== kR) poly.push(point(k, 1)); }
+    for (let k = 0; k < ring.length; k++) { if (k === kL) for (const x of xs) { const p = topStrip.high(x, y, 1); poly.push([p[0], p[2]]); } else if (k !== kR) poly.push(floored(point(k, 1), y)); }
     const P = [], N = [], idx = [];
     for (const [x, o] of poly) { P.push(x, y, o); N.push(0, plus ? 1 : -1, 0); }
     for (const f of THREE.ShapeUtils.triangulateShape(poly.map((p) => new THREE.Vector2(...p)), [])) idx.push(...f);
@@ -260,13 +294,14 @@ export async function buildClasp({ M, report } = {}) {
   const group = new THREE.Group();
   group.name = 'clasp';
   const { L } = solveBand(), pin = L.pins[BAND.segments], rows = rowsAt(BAND.widthClasp), warn = [];
-  const made = { satin: [], polished: [] };
+  const made = { satin: [], polished: [] }, casts = [];   // casts: plain solids inside the parts, which throw the clasp's shadow for them
+  torn.length = 0;
   const isBowed = (x, y, o) => [x, y, o - bow(y)];
   /** Take geometries in: finish, grey, grain, and the map that lays them in place. */
-  const add = (finish, geos, { grey = null, along = 'y', to = isBowed } = {}) => {
+  const add = (finish, geos, { grey = null, along = 'y', fine = 1, to = isBowed } = {}) => {
     for (const g of [geos].flat(Infinity)) {
       if (grey !== null || !g.attributes.color) paint(g, grey ?? 1);
-      if (along) grain(g, along);
+      if (along) grain(g, along, fine);
       if (to) warp(g, to);
       made[finish].push(g);
     }
@@ -275,8 +310,8 @@ export async function buildClasp({ M, report } = {}) {
    * A profile of [y, o] pushed from x0 to x1 (those not `bowed` are already where they belong). Its long edges are rounded by
    * ra and rb and polished, like its two ends; the outer face takes `finish` and falls by `crown` to both sides.
    */
-  const swept = (prof, x0, x1, { finish = 'satin', ra = 0.08, rb = ra, crown = 0, nTop = 2, grey = 1, max = 0.5, bowed = false } = {}) => {
-    const p = densify(ccw(prof), max, 0.05, 0.3), n = p.length, nor = normals2(p), cols = [], half = (x1 - x0) / 2, mid = (x0 + x1) / 2, K = 3;
+  const swept = (prof, x0, x1, { finish = 'satin', ra = 0.08, rb = ra, crown = 0, nTop = 2, grey = 1, max = 0.5, bowed = false, near = 0.05 } = {}) => {
+    const p = near ? densify(ccw(prof), max, near, 0.3) : ccw(prof), n = p.length, nor = normals2(p), cols = [], half = (x1 - x0) / 2, mid = (x0 + x1) / 2, K = 3;
     for (let k = 0; k <= K; k++) { const a = Q * k / K; cols.push([x0 + ra * (1 - Math.cos(a)), ra * (1 - Math.sin(a))]); }
     const first = cols.length - 1, xs = [x0 + ra + 0.04, x1 - rb - 0.04];
     for (let k = 0; k <= nTop; k++) cols.push([xs[0] + (xs[1] - xs[0]) * k / nTop, 0]);
@@ -298,9 +333,9 @@ export async function buildClasp({ M, report } = {}) {
   };
 
   // --- the cover ---
-  const inPanel = (x, y) => Math.abs(x) < C.panel && y > C.panelY;
+  const inPanel = (x, y) => Math.abs(x) < C.panel + 0.005 && y > C.panelY - 0.005;   // the step round it is polished with it
   const cover = body(C.y0, C.y1, {
-    xSteps: [C.panel], ySteps: [C.panelY],
+    xSteps: [C.panel], ySteps: [C.panelY, -5.2], dip: (y) => (y < -5.2 ? C.roof - C.pocket + 0.25 : 0),   // the bar across hides that step
     lift: (x, y) => (Math.abs(x) >= C.panel ? 0 : y > C.panelY ? C.raise + C.crown * (1 - (x / C.panel) ** 2) : C.pocket - C.top),
     panel: inPanel,
   });
@@ -309,13 +344,18 @@ export async function buildClasp({ M, report } = {}) {
   add('satin', cover.satin, { to: slanted });
   add('polished', cover.polished, { to: slanted });
   add('polished', cover.inside, { to: slanted });
+  add('satin', cover.floor, { to: slanted });
+
+  const bowed = (list) => list.map(([y, o]) => [y, o - bow(y)]), run2 = (y0, y1, o, n = 12) => Array.from({ length: n + 1 }, (_, i) => [y0 + (y1 - y0) * i / n, o]);
+  casts.push(prism(bowed([...run2(C.y0 + 0.08, C.y1 - C.slant - 0.1, C.lip + 0.08), ...run2(C.y1 - 0.1, C.y0 + 0.08, C.top - 0.08)]), 0.15 - W, W - 0.15));
 
   // --- the end piece's block, with the bed of the catch down its middle ---
   const block = body(C.endY[0], C.endY[1], { solid: true, xSteps: [C.plate + 0.08], lift: (x) => (Math.abs(x) < C.plate + 0.08 ? C.bed - C.top : 0) });
   add('satin', [block.satin, block.inside]);
   add('polished', block.polished);
+  casts.push(prism(bowed([...run2(C.endY[0] + 0.08, C.endY[1] - 0.08, C.lip + 0.08, 4), ...run2(C.endY[1] - 0.08, C.endY[0] + 0.08, C.top - 0.08, 4)]), 0.15 - W, W - 0.15));
   // steel in the dark behind the gap between the two
-  add('satin', Object.values(plate(box(-7.8, 7.8, -9.2, -7.4), 1.3, C.bed - 0.1, { bevel: 0 })), { grey: 0.06 });
+  add('satin', Object.values(plate(box(-7.8, 7.8, -9.2, -7.4), 1.3, C.pocket - 0.3, { bevel: 0 })), { grey: 0.06 });
 
   // --- the catch: the shield's lower half is the plate's own edge, its fields and its upper outline are cut in ---
   const apex = C.plateY[1] + C.point, h = C.shieldH, S = shield(h), flip = (p) => p.map(([x, y]) => [x, apex - (y + h / 2)]);
@@ -324,17 +364,17 @@ export async function buildClasp({ M, report } = {}) {
   const low = cutAt(half, share), nose = [low.p, ...half.slice(low.i)];
   const mirrored = (p) => p.map(([x, y]) => [-x, y]).reverse();
   const tip = flip([...nose, ...mirrored(nose).slice(1)]), P = C.plate, [b0, b1] = C.plateY;
-  const plateLine = [[-P, b0], [P, b0], [P, b1], [tip[0][0] + 0.25, b1], ...tip, [-tip[0][0] - 0.25, b1], [-P, b1]];
+  const plateLine = roundPoly([[-P, b0, 0.16], [P, b0, 0.16], [P, b1, 0.16], [tip[0][0] + 0.25, b1], ...tip, [-tip[0][0] - 0.25, b1], [-P, b1, 0.16]], 0, 5);
   const upTo = cutAt(half, 0.45), upper = [...half.slice(0, upTo.i), upTo.p], run = [...mirrored(upper), ...upper.slice(1)];
-  const runIn = run.map((p, i) => { const a = run[Math.max(0, i - 1)], b = run[Math.min(run.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] + (b[1] - a[1]) / l * 0.12, p[1] - (b[0] - a[0]) / l * 0.12]; });
-  const line = flip([...run, ...runIn.reverse()]);
+  const line = flip([...run, ...within(run, C.line).reverse()]);
   const plateTop = C.top + 0.07, cut = plate(plateLine, C.bed + 0.05, plateTop, { bevel: 0.09, cuts: [line, ...S.holes.map(flip)], sink: C.cut, dome: 0.012 });
   add('polished', [cut.face, cut.rim]);
   add('satin', [cut.back], { grey: 0.2 });
-  add('satin', cut.floor, { grey: 0.5 });
+  add('satin', cut.floor[0], { grey: 0.12 });
+  add('satin', cut.floor.slice(1), { grey: 0.5, fine: 6 });   // blasted, not brushed: grain too fine to see
   // the strip in the cover's pocket, with a notch round the point
   const gap = 0.62, notch = tip.map(([x, y], i) => { const a = tip[Math.max(0, i - 1)], b = tip[Math.min(tip.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [x - (b[1] - a[1]) / l * -gap, y + (b[0] - a[0]) / l * -gap]; }).filter((p) => p[1] > C.stripY[0] + 0.02);
-  const strip = plate([[P, C.stripY[0]], [P, C.stripY[1]], [-P, C.stripY[1]], [-P, C.stripY[0]], [Math.min(...notch.map((p) => p[0])), C.stripY[0]], ...notch.slice().sort((a, b) => a[0] - b[0]), [Math.max(...notch.map((p) => p[0])), C.stripY[0]]], C.pocket - 0.05, C.top - 0.05, { bevel: 0.07, dome: 0.015 });
+  const strip = plate(roundPoly([[P, C.stripY[0], 0.12], [P, C.stripY[1], 0.12], [-P, C.stripY[1], 0.12], [-P, C.stripY[0], 0.12], [Math.min(...notch.map((p) => p[0])), C.stripY[0]], ...notch.slice().sort((a, b) => a[0] - b[0]), [Math.max(...notch.map((p) => p[0])), C.stripY[0]]], 0, 4), C.pocket - 0.12, C.top - 0.05, { bevel: 0.035, dome: 0.015, soft: true });
   add('polished', [strip.face, strip.rim]);
   // the lip, a rolled bar a little proud at its free end
   const [l0, l1] = C.lipY;
@@ -343,26 +383,28 @@ export async function buildClasp({ M, report } = {}) {
   // --- the end piece round pin 13, in the pins' own line: outlines from the side picture ---
   const at = (list) => list.map(([a, o, r]) => [a - PIN, o, r]);
   const cheek = (d) => roundPoly(at([[-1.55, -0.4, 0.6], [-1.15, -1.55, 0.7], [0.3, -1.8, 1.5], [5.0, -0.85, 0], [5.0, 3.35 + d, 0], [3.1, 2.9 + d, 1.5], [0.8, 2.2 + d, 2], [-0.7, 1.45 + d, 1.0], [-1.45, 0.45, 0.8]]), 0, 7);
+  const shy = (poly, d = 0.08) => insetPoly(ccw(poly), d).filter((_, i) => i % 2 === 0);
   for (const s of [-1, 1]) {
+    casts.push(prism(shy(cheek(-0.08)), ...(s < 0 ? [0.15 - W, rows[0].x1 - 0.1] : [rows[4].x0 + 0.1, W - 0.15])));
     const x = s < 0 ? [-W + 0.07, -8.07] : [8.07, W - 0.07], r = s < 0 ? [-8.02, rows[0].x1] : [rows[4].x0, 8.02];
     swept(cheek(-0.08), ...x, { ra: s < 0 ? 0.13 : 0.05, rb: s < 0 ? 0.05 : 0.13 });
     swept(cheek(0.05), ...r, { ra: 0.05, crown: 0.02, nTop: 3 });
   }
   swept(roundPoly(at([[-1.6, -0.3, 0.5], [-1.0, -1.25, 0.8], [0.6, -1.62, 1.5], [4.0, -1.1, 0], [4.0, 2.7, 0], [1.9, 1.95, 1.5], [0.4, 1.55, 1.5], [-0.8, 0.95, 0.8], [-1.6, 0.25, 0.5]]), 0, 7), rows[2].x0, rows[2].x1, { finish: 'polished', ra: 0.22, crown: 0.05, nTop: 6 });
-  swept(at([[2.02, -1.3], [5.0, -0.85], [5.0, 3.0], [2.35, 2.3], [2.02, 2.0]]), -5.1, 5.1, { grey: 0.35 });   // the body under the lip, clear of the last links
+  swept(at([[2.02, -1.3], [5.0, -0.85], [5.0, 2.7], [2.35, 1.85], [2.02, 1.6]]), -5.1, 5.1, { grey: 0.35 });   // the body under the lip, clear of the last links
 
   // --- inside: the T-fit ---
   const F = 0.95, back = C.roof - 0.08;     // the wrist face of block and yoke, before the bow
   // the yoke: a bar across, two arms round the spring, three fingers on the pin
-  const yoke = plate(roundPoly([[-7.8, 14.1, 0.5], [-3.55, 14.1, 0.1], [-3.55, 10.3, 0.15], [-1.6, 10.3, 0.15], [-1.6, 14.55, 0.1], [1.6, 14.55, 0.1], [1.6, 10.3, 0.15], [3.55, 10.3, 0.15], [3.55, 14.1, 0.1], [7.8, 14.1, 0.5], [7.8, 16.28, 0.02], [-7.8, 16.28, 0.02]], 0.1, 4), F, back - 0.2, { down: true, bevel: 0.1 });
+  const yoke = plate(roundPoly([[-7.8, 14.1, 0.5], [-3.55, 14.1, 0.14], [-3.55, 10.3, 0.15], [-1.6, 10.3, 0.15], [-1.6, 14.55, 0.14], [1.6, 14.55, 0.14], [1.6, 10.3, 0.15], [3.55, 10.3, 0.15], [3.55, 14.1, 0.14], [7.8, 14.1, 0.5], [7.8, 16.28, 0.14], [-7.8, 16.28, 0.14]], 0.14, 4), F, back - 0.2, { down: true, bevel: 0.1 });
   add('satin', [yoke.face, yoke.back]);
   add('polished', yoke.rim, { grey: 0.6 });
   const crest = PIN + RHO - HALF, finger = [];
-  for (let i = 0; i <= 14; i++) { const y = 15.9 + (17.7 - 15.9) * i / 14; if (i % 3 === 0) finger.push([y, F - bow(y)]); }
+  for (let i = 0; i <= 14; i++) { const y = 15.9 + (17.7 - 15.9) * i / 14; if (i % 3 === 0) finger.push([y, F + 0.08 - bow(y)]); }
   for (let i = 0; i <= 12; i++) { const y = PIN + RHO - 1.75 * (1 - Math.sin(Q * i / 12)); finger.push([y, -face(y - crest)]); }
   for (let i = 11; i >= 0; i--) { const y = PIN + RHO - 2.6 * (1 - Math.sin(Q * i / 12)); finger.push([y, face(y - crest)]); }
   finger.push([15.9, 1.55]);
-  for (const [x0, x1] of [[-7.8, rows[0].x1], [rows[2].x0, rows[2].x1], [rows[4].x0, 7.8]]) swept(finger, x0, x1, { ra: 0.12, crown: 0.02 });
+  for (const [x0, x1] of [[-7.8, rows[0].x1], [rows[2].x0, rows[2].x1], [rows[4].x0, 7.8]]) { swept(finger, x0, x1, { ra: 0.12, crown: 0.02 }); casts.push(prism(shy(finger), x0 + 0.1, x1 - 0.1)); }
   // the sliding block, with two slots in each side, each with its roller, and one round hole
   const slotY = [11.7, 6.3], sw = 0.65, X = 7.6, deep = 1.95;
   const slotR = (y) => [[X, y - sw], ...arc(X - deep + sw, y, sw, -Q, -3 * Q, 8), [X, y + sw]];
@@ -385,28 +427,30 @@ export async function buildClasp({ M, report } = {}) {
   // two oval recesses in the floor beyond the block
   for (const y of [1.15, -0.95]) {
     const oval = (a) => { const r = 0.74 + a, l = 0.55; return [...arc(-1.3 + l, y, r, -Q, Q, 10), ...arc(-1.3 - l, y, r, Q, 3 * Q, 10)]; };
-    add('polished', rimDown(oval(0.06), oval(-0.12), C.roof - 0.02, C.roof - 0.1));
+    add('polished', rimDown(oval(0.06), oval(-0.12), C.roof + 0.04, C.roof - 0.12));
     add('polished', flat(oval(-0.12), [], C.roof - 0.06, false, 0.05), { grey: 0.8 });
   }
   // the satin bar across the catch's end, its grain across
-  const bar = plate(box(-7.92, 7.92, -7.94, -1.6), F + 0.1, back, { down: true, bevel: 0.08 });
-  add('satin', [bar.face, bar.back, bar.rim], { along: 'x' });
+  const bar = plate(box(-7.88, 7.88, -7.94, -1.6), F + 0.1, C.pocket - 0.32, { down: true, bevel: 0.08 }), heel = plate(box(-7.88, 7.88, -5.0, -1.6), C.pocket - 0.32, back, { bevel: 0 });
+  add('satin', [bar.face, bar.back, bar.rim, heel.rim], { along: 'x' });
 
   // --- the folded blades. [E] in this pose: on the side picture they are 41 and 32 long, which folds them 5 mm beyond the cover;
   // here the loop turns up more sharply there, so they fold just past the cover's end, under the first links ---
   const oA = (y) => -0.2 - 0.0082 * (y - 1) ** 2, oB = (y) => 0.42 - 0.0087 * (y - 1.5) ** 2, FOLD = [19.55, -2.74], HB = [-6.3, 0.38], HA = [-16.0, -2.5];
   const blade = (f, y0, y1, t, w) => {
-    const n = 26, lo = [], hi = [];
-    for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n; lo.push([y, f(y) - t / 2]); hi.unshift([y, f(y) + t / 2]); }
-    swept([...lo, ...hi], -w, w, { finish: 'polished', ra: 0.16, crown: 0.05, nTop: 6, max: 2 });
+    // even steps along the bend and a point just inside each rounded end, so that a mirror's picture runs through unbroken
+    const n = 40, r = 0.45 * t, ys = [y0, y0 + 2.1 * r, ...Array.from({ length: n - 1 }, (_, i) => y0 + (y1 - y0) * (i + 1) / n), y1 - 2.1 * r, y1], lo = [], hi = [];
+    for (const y of ys) { const e = y === y0 || y === y1 ? r : 0; lo.push([y, f(y) - t / 2, e]); hi.unshift([y, f(y) + t / 2, e]); }
+    swept(roundPoly([...lo, ...hi], 0, 5), -w, w, { finish: 'polished', ra: 0.13, crown: 0.05, nTop: 6, max: 2, near: 0 });
+    casts.push(prism([...lo, ...hi].map(([y, o]) => [y, o]), 0.1 - w, w - 0.1));
   };
-  blade(oB, HB[0], FOLD[0] - 0.1, 0.46, 2.5);
-  blade(oA, HA[0], FOLD[0] - 0.05, 0.6, 3.2);
+  blade(oB, HB[0], FOLD[0] - 0.4, 0.46, 2.5);
+  blade(oA, HA[0], FOLD[0] - 0.4, 0.6, 3.2);
   const flatly = { to: null }, knuckles = (y, o, r, l) => [rod(-l, -l * 0.42, y, o, r), rod(-l * 0.4, l * 0.4, y, o, r * 0.94), rod(l * 0.42, l, y, o, r)];
-  add('polished', [knuckles(...FOLD, 0.52, 2.9), knuckles(...HB, 0.5, 2.9), knuckles(...HA, 0.6, 3.15)], flatly);
+  add('polished', [knuckles(...FOLD, 0.62, 2.9), knuckles(...HB, 0.5, 2.9), knuckles(...HA, 0.6, 3.15)], flatly);
   // the end piece's two ears that carry the wide blade
-  const ear = roundPoly(at([[0.3, -3.15, 0.5], [6.6, -2.55, 0.6], [7.0, -0.9, 0.1], [2.4, -0.9, 0.1], [2.0, -2.05, 0.15], [0.3, -2.1, 0.4]]), 0.1, 6);
-  for (const s of [-1, 1]) swept(ear, ...(s < 0 ? [-4.25, -3.3] : [3.3, 4.25]), { finish: 'polished', ra: 0.1 });
+  const ear = roundPoly(at([[0.3, -3.15, 0.5], [6.6, -2.55, 0.6], [7.0, -0.9, 0.14], [2.4, -0.9, 0.14], [2.0, -2.05, 0.15], [0.3, -2.1, 0.4]]), 0.14, 6);
+  for (const s of [-1, 1]) { const x = s < 0 ? [-4.25, -3.3] : [3.3, 4.25]; swept(ear, ...x, { finish: 'polished', ra: 0.1 }); casts.push(prism(shy(ear), x[0] + 0.08, x[1] - 0.08)); }
 
   // --- pins seen in the side walls, and the two pins 13 ---
   for (const s of [-1, 1]) {
@@ -439,23 +483,31 @@ export async function buildClasp({ M, report } = {}) {
   if (Math.abs(pin[0] - PIN) > 1e-6) warn.push(`the loop's last pin is at y ${pin[0]}, not ${PIN}`);
   if (!(air[0] >= 0.05)) warn.push(`it comes within ${air[0].toFixed(3)} mm of the last links of rows 2 and 4, at ${air.at0}`);
   if (!(air[1] >= 0.05)) warn.push(`it comes within ${air[1].toFixed(3)} mm of the last links of rows 1, 3 and 5, at ${air.at1}`);
+  warn.push(...torn);
   if (triangles > 110000) warn.push(`${triangles} triangles, over the budget of 110,000`);
   if (oMax > 5.7 || oMin < -3.6) warn.push(`it reaches from ${oMin.toFixed(2)} to ${oMax.toFixed(2)} about the pins' line, outside -3.6 to 5.7`);
 
   // --- into the watch's frame ---
   const plain = new THREE.MeshBasicMaterial(), mats = { satin: (M && M.brushedAO) || plain, polished: (M && M.polishedAO) || plain };
+  const place = (g) => g.rotateY(Math.PI).translate(0, 0, pin[1]);
   for (const [finish, geos] of Object.entries(made)) {
-    const m = new THREE.Mesh(merge(geos.map(tidy)).rotateY(Math.PI).translate(0, 0, pin[1]), mats[finish]);
+    const m = new THREE.Mesh(place(merge(geos.map(tidy))), mats[finish]);
     m.name = `clasp, ${finish}`;
-    m.castShadow = m.receiveShadow = true;
+    m.receiveShadow = finish === 'satin';   // a mirror shows the room, not the shade on it
     group.add(m);
   }
+  // the shadow is thrown by the plain solids, a few hundred triangles; they are never seen themselves
+  const dull = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), caster = new THREE.Mesh(place(merge(casts)), dull);
+  caster.name = 'clasp, shadow';
+  caster.castShadow = true;
+  group.add(caster);
+  triangles += caster.geometry.index.count / 3;
   if (report) {
     report.clasp = { triangles, outside: +oMax.toFixed(2), wristSide: +oMin.toFixed(2), airToRows24: +air[0].toFixed(3), airToRows135: +air[1].toFixed(3) };
     if (!Array.isArray(report.warnings)) report.warnings = [];
     report.warnings.push(...warn.map((t) => `clasp: ${t}`));
   }
-  return { group };
+  return { group, dispose: () => { dull.dispose(); plain.dispose(); } };
 }
 
 /** Ready for merge(): the same four attributes on every piece, no triangles without area and no points without a triangle. */

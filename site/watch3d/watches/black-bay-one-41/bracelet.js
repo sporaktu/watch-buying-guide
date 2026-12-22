@@ -219,6 +219,26 @@ function segment(k, s0, prof, shade, head, first, dz) {
   return out;
 }
 
+/** What throws segment k's shadow: plain solids a hair inside its links and round its sheet, about 60 triangles a link. */
+function casters(k, s0, slim, dz) {
+  const at = rowsAt(bandWidth(s0 + P / 2)), out = rowsOf(k).map((i) => prism(slim, at[i].x0 + 0.08, at[i].x1 - 0.08));
+  const line = SAG.map(([y, z]) => [y, z < -0.9 ? z + dz : z]);
+  out.push(prism([...line.map(([y, z]) => [y, z - 0.03]), ...line.map(([y, z]) => [y, z + 0.03]).reverse()], at[0].x0 + SHEET_IN, at[4].x1 - SHEET_IN));
+  return out;
+}
+
+/** A closed solid without normals: the anticlockwise outline `poly` of [y, z] from xa to xb. */
+function prism(poly, xa, xb) {
+  const n = poly.length, pos = [], idx = [];
+  for (const x of [xa, xb]) for (const [y, z] of poly) pos.push(x, y, z);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n; idx.push(i, j, n + j, i, n + j, n + i); }
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(poly.map((p) => new THREE.Vector2(...p)), [])) idx.push(a, c, b, n + a, n + b, n + c);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  return g;
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // The end link
 
@@ -383,11 +403,12 @@ export function buildBracelet({ M, report } = {}) {
   group.name = 'bracelet';
   let triangles = 0;
   /** One mesh a finish: the outer rows, the wrist side, the bars and the shadow are all satin, by their own greys. */
-  const put = (all, name) => {
+  const put = (all, name, cast) => {
     for (const [key, list, m] of [['satin', [...all.satin, ...all.under, ...all.dark], mat('brushedAO')], ['polished', all.polished, mat('polishedAO')]]) {
       const o = new THREE.Mesh(merge(list.map(tidy)), m);
       o.name = `${name}, ${key}`;
-      o.castShadow = o.receiveShadow = true;
+      o.receiveShadow = true;
+      o.castShadow = cast;
       triangles += o.geometry.index.count / 3;
       group.add(o);
     }
@@ -395,19 +416,28 @@ export function buildBracelet({ M, report } = {}) {
   // the end links are meshes of their own: on the wrist they stay with the head
   const end = endLink(ep), ends = buckets();
   for (const key of Object.keys(ends)) for (const h of [0, 1]) ends[key].push(...end[key].map((g) => (h ? g.clone().rotateZ(Math.PI) : g.clone())));
-  put(ends, 'end links');
+  put(ends, 'end links', true);
+  // The links' own triangles do not go into the shadow map: plain solids inside them, which are never seen, stand in for them.
+  const casts = [], slim = insetPoly2(prof, 0.06).filter((_, i) => i % 4 === 0);
   for (let h = 0; h < 2; h++) {
     const all = buckets();
     for (let k = 0; k < N; k++) {
       const show = HOLES.find(([half, seg]) => half === h && seg === k);   // the 6 o'clock half is turned round, so its crown side is its own -X
       const g = segment(k, L.s[k], prof, shade, show ? [h ? -1 : 1, show[2]] : null, k === 0, dzOf(k));
-      for (const key of Object.keys(all)) for (const q of g[key]) { q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]); all[key].push(h ? q.rotateZ(Math.PI) : q); }
+      const place = (q) => { q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]); return h ? q.rotateZ(Math.PI) : q; };
+      for (const key of Object.keys(all)) for (const q of g[key]) all[key].push(place(q));
+      casts.push(...casters(k, L.s[k], slim, dzOf(k)).map(place));
     }
-    put(all, h ? 'links at 6 o\'clock' : 'links at 12 o\'clock');
+    put(all, h ? 'links at 6 o\'clock' : 'links at 12 o\'clock', false);
   }
+  const dull = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }), caster = new THREE.Mesh(merge(casts), dull);
+  caster.name = 'links, shadow';
+  caster.castShadow = true;
+  group.add(caster);
+  triangles += caster.geometry.index.count / 3;
   summary.triangles = Math.round(triangles);
   if (triangles > 330000) reportLoop(report, 'bracelet', [`${Math.round(triangles)} triangles, over the budget of 330,000`]);
-  return { group };
+  return { group, dispose: () => { dull.dispose(); plain.dispose(); } };
 }
 
 /** Ready for merge(): the same four attributes on every piece, no triangles without area and no points without a triangle. */
