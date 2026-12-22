@@ -89,11 +89,12 @@ export function flankLow(y) {
   return a <= D.flankLowY ? 0 : D.lugLowZ * (a - D.flankLowY) / (D.lugLowY - D.flankLowY);
 }
 /**
- * The notch in the end of the case and of every link, as fractions of nothing: millimetres. hw is half the piece's width
- * where the notch is. Its mouth is `mouth` wide each side at the end, its floor `floor` wide, `depth` in. The polished
- * bevel round it is `bevel` wide seen from above and goes `drop` down.
+ * The notch in the end of the case and of every link, mm. hw is half the piece's width at that end. Its mouth reaches
+ * `mouth` each side of the middle at the very end, its floor `floor`, `depth` further in. The polished bevel round it is
+ * `bevel` wide seen from above and falls `drop`; `round` is the radius of its corners. depth is measured along the piece:
+ * a link's is 2.05 [R]; the case's is given along y, 1.35 [R], because its top falls away steeply there.
  */
-export function notch(hw) { return { mouth: hw - 3.1, floor: hw - 5.45, depth: 1.75, bevel: 0.8, drop: 0.8, round: 0.55 }; }
+export function notch(hw, depth = 1.35) { return { mouth: hw - 3.1, floor: hw - 5.45, depth, bevel: 0.8, drop: 0.8, round: 0.55 }; }
 
 /** Returns a list of failures, empty when every check holds. */
 export function checkDims() {
