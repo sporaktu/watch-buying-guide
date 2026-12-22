@@ -20,6 +20,32 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-104`, started 2026-12-21 20:33 
 - The rest of the task line was right: polished steel, white dial, black syringe hands, day and date at 3, a captive pilot's
   bezel, a glass back over the Sellita SW220-1, and the quick-adjust clasp.
 
+## How it was built
+
+| Part | File | Who |
+|---|---|---|
+| Sizes, bracelet loop, finishes, traced scripts, assembly, dial, hands | `dims.js`, `band.js`, `finish.js`, `script.js`, `index.js`, `dial.js`, `hands.js` | the lead, Claude Opus 5.6 |
+| Case with crown; bezel with crystal | `case.js`, `bezel.js` | a Claude Opus 5.6 builder |
+| Bracelet; clasp | `bracelet.js`, `clasp.js` | a Claude Opus 5.6 builder |
+| Case back; movement | `back.js`, `movement.js` | a Claude Opus 5.6 builder |
+| Searches, picture gathering, the first baseline run | none | Claude Haiku runners |
+
+Work stopped twice: a restart of the computer on 21 December, and a pause for heat until the early hours of the 22nd.
+
+## What is modelled
+
+- **Case:** polished mid-case hollow inside, four lugs with their cut tips and bevels, two flat-faced crown guards, the thin
+  ring in the gap under the bezel, and the screwed crown with its flutes and raised S.
+- **Bezel:** teeth in groups between plain lands, three slotted screws 120 degrees apart, black insert, print as thin raised
+  shapes, luminous triangle. It turns.
+- **Dial and hands:** white dial, 240-tick track, 12 framed luminous indices, two bevelled openings with day and date behind
+  them, the polished wall that mirrors the track, three black hands on one stepped hub.
+- **Back and movement:** the engraved ring with six key dimples, a glass, and the SW220-1 behind it: bridges, wheels, jewels,
+  blued screws, a swinging balance with spring and regulator, and the gold rotor, which hangs down and swings as the watch
+  is turned.
+- **Bracelet and clasp:** two end links, 13 links (7 on the 12 o'clock half, 6 on the other), 15 pads, hex screws, and the
+  quick-adjust clasp with its slide, bridge, press piece, frame, blade, catches and both push buttons.
+
 ## Wording on the watch
 
 - Dial: Sinn and Automatik, both traced from a 6000 pixel photograph of this dial; Made in and Germany either side of 6; the
@@ -46,3 +72,47 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-104`, started 2026-12-21 20:33 
 | Bezel triangle | `F.lume` | `#35e08c` | 0.9 | the same |
 
 Nothing else glows: not the bezel's numerals and ticks, the print, or the day and date.
+
+## Straps
+
+One: the H-link bracelet of the listing. The maker also sells the watch on leather, which is not built.
+
+## Tricks, stated
+
+- **The case, the bezel's steel and the pads mirror rooms painted for them** (`caseLight` and `padLight` in `finish.js`). In the
+  kit's studio, dark to left and right, this watch's broad flat lug sides and its flank went black, where every photograph
+  has them pale with soft dark bands. For the lug tops and the steep facets round them the room is turned again
+  (`case.js`). The display-case light puts its own room in place of these.
+- **Each bracelet joint has two pins,** 3.4 mm apart, as on the real one, where a screw goes through each link and the pad
+  sits between. The kit's check for bracelets with one pin a joint does not fit that, so `band.js` carries its own.
+- **The bevel round the day and date openings and the soft shade along their upper edge are painted,** not cut.
+- **The bevel of the back's glass is a thin grey veil:** glass in this kit does not bend light.
+- **The clasp's engraving is shaded as if its walls leaned back,** so that they catch light.
+- **The movement's glass reflects about a third of what the front crystal does,** so that the movement can be read.
+
+## Light
+
+Tuned in the classic light, then looked at in the display-case light, which is what readers see. No sparkle tag is used: the
+kit's rule (sharp lamps for anything smoother than 0.2) picks right for every part here. On the black page of the display case
+the pads and the lower lugs go near black at some angles, as polished steel does on every watch in that light.
+
+## Estimates
+
+- **How the bracelet hangs.** Link and pad sizes, widths and counts were read off photographs. The shape of the closed loop is
+  solved: the clasp leans 2 degrees, and no joint turns more than 27 degrees.
+- **Every height inside the watch:** dial, hands, date discs and all of the movement. The total, 11.9, is the maker's, and the
+  split between back, case, bezel and crystal was read off the maker's side pictures.
+- **What the rotor covers** of the movement comes from Sellita's tilted drawings, good to about 0.4 mm, and is built plainly.
+- **Depths inside the closed clasp,** and the groove depth of every engraving.
+- **The rounding of the links' long edges** and the crown of the pads.
+
+## Known faults
+
+- **The clasp does not open and the quick adjustment does not slide.** The parts are there, closed and at the short end.
+- **The crystal does not bend light,** so the dial's edge does not swell or double at a slant as on the real domed sapphire.
+- **The dealer's own page says nothing of the rotor's colour.** If a rhodium one is ever delivered, the maker's render was right.
+
+## Not done
+
+- No unscrewing crown, no hand setting, no German day disc.
+- The Allen screws show on the links where the photographs show them; the pins on the other side are plain.
