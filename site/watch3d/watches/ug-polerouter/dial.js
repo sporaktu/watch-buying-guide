@@ -379,8 +379,8 @@ const KEY_SHADOW = /* glsl */`
   #endif`;
 
 /** One of the disc's two finishes. The kit works out which way the grooves run; the fan across them is added here. */
-function blue(kind, base, { measures, haze }) {
-  const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 1, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone: 0.15, glare: 0 });
+function blue(kind, base, { measures, haze, tone = 0.15 }) {
+  const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 1, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone, glare: 0 });
   m.envMap = base.envMap;      // three.js wants one here; what the disc mirrors is worked out below
   return addShader(m, `disc ${haze}`, (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
@@ -477,7 +477,7 @@ export function buildDial({ M, F, renderer, report }) {
   };
   // Each quarter is brushed on its own, and the two sunray ones not equally even: the one from 3 to 6 is the hazier [R] F.
   const circled = keep(blue('grain', F.ring, { measures: [0.05, 0, 0, 0], haze: 0.031 }));
-  const sunray = [0.395, 0.75].map(haze => keep(blue('sunburst', F.ring, { measures: [700, 0, 0, 0], haze })));
+  const sunray = [0.395, 0.75].map(haze => keep(blue('sunburst', F.ring, { measures: [1100, 0, 0, 0], haze, tone: 0.09 })));   // fine and faint: no long streaks on C [R]
   for (let q = 0; q < 4; q++) quarter(q).forEach(g => add(g, CIRCLED.includes(q) ? circled : sunray[q === 1 || q === 2 ? 1 : 0], `disc quarter ${q + 1}`));
 
   const print = keep(new THREE.CanvasTexture(paintPrint(Math.min(4096, renderer.capabilities.maxTextureSize))));
