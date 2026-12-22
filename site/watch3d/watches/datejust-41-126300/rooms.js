@@ -76,7 +76,7 @@ float room( vec3 d ) {
 const BRUSH = `
 float room( vec3 d ) {
   float v = mix( 0.3, 1.5, smoothstep( - 0.2, 0.94, d.z ) );
-  v += 0.22 * smoothstep( 0.1, 0.8, - d.z );
+  v += 0.5 * smoothstep( 0.1, 0.8, - d.z );
   v *= 1.0 - 0.2 * bar( abs( d.y ), 0.5, 0.75, 0.12 );
   return v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );
 }`;
