@@ -30,7 +30,7 @@ const SPOKES = [152, 243, 326];      // where the balance's arms stand at rest, 
 const PUSH = 20;                     // rad/s, when spin() is called without a speed
 
 // The studio's lamps behind the watch are a little blue; the picture's rhodium is neutral. So the plated parts and the
-// rotor are a warm shade of COL.plate, which comes out neutral on screen.
+// rotor are a warm shade of the rhodium plating (#dcdcda), which comes out neutral on screen.
 const PLATE = 0xe5dfd3;
 
 const loose = (g) => {
