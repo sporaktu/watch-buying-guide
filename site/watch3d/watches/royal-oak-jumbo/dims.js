@@ -26,7 +26,7 @@ export const D = {
   chamferBend: 0.78,  // [R] ...to this width (seen from the front) at the fold...
   chamferEnd: 0.9,    // [R] ...and this at the lug's end
   chamferDrop: 0.6,   // [R] height of that bevel over its width
-  lugScrewY: 22.0, lugScrewZ: 0.45, lugScrewR: 0.75, // [R] slotted screw head in the flank, one at each lug end
+  lugScrewY: 22.0, lugScrewZ: 0.7, lugScrewR: 0.75, // [R] slotted screw head in the flank, one at each lug end
   // --- crown (case.js) ---
   crownZ: 2.6,        // [R] its axis
   crownFlats: 4.65,   // [R] across the flats: the hexagon stands on a flat, points to 12 and 6

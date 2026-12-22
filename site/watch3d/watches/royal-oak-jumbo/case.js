@@ -20,8 +20,7 @@ const END_R = 3.1;
 // NOT IN DIMS: a blasted bevel between flank and underside, from nothing at the upright edge to this at the fold and on down the lug.
 // Height [R] gold-side-crown-ap-1 (0.24 to 0.3), width [E] from xt-back-rotor-sjx-1
 const LOW_H = 0.22, LOW_W = 0.3;
-// NOT IN DIMS: height of the lug screws [R] gold-side-crown-ap-1: 0.7 to 0.77, where dims has 0.45
-const SCREW_Z = 0.7;
+const SCREW_Z = D.lugScrewZ;
 const SCREW_HOLE = 0.81, SCREW_SLOT = 0.45;            // [R] the same picture
 const SCREW_TURN = [[97, 62], [81, 118]];              // [E] the slots' chance angles: [crown side 12, 6], [other side 12, 6]
 const NOTCH_AIR = 0.03;                                // [E] between a stud and the notch's side

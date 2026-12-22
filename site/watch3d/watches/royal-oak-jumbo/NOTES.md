@@ -36,12 +36,12 @@ and the movement. Cheaper helpers (Haiku) did the searches.
 - **Calibre 7121:** plate, striped bridge, jewels, winding wheels, barrel under its pink gold skeleton bridge, balance with
   hairspring and weights under its full bridge, and the openwork rotor. The dial side of the movement is not built.
 - **Bracelet:** eight links on each half, counted on a side photograph, tapering from 25.5 to 15.6 mm, two studs at every
-  joint, screws in the last three links' flanks.
+  joint, screws in the last three links' flanks, 1240 cut inside the first link.
 - **Clasp:** two blocks meeting at a seam, the AP badge, two pushers, the frame and folded blades inside.
 
 ## Wording on the watch
 - Dial: AUDEMARS PIGUET / AUTOMATIC printed, AP applied, SWISS and MADE either side of the baton at 6.
-- Crown and clasp badge: AP. Inside of the clasp's blade: AUDEMARS PIGUET.
+- Crown and clasp badge: AP. Inside of the bracelet's first link: 1240. Inside of the clasp's blade: AUDEMARS PIGUET.
 - Case back: "Royal Oak" at 12. Movement: AUDEMARS PIGUET on the bridge and on the rotor, AP on the rotor, THIRTY-THREE (33)
   JEWELS, SWISS MADE, 7121.
 - All of it is drawn for this model (`ap-letters.js`, `movement-glyphs.js`, `engraving.js`), from photographs of the watch. An
@@ -95,4 +95,3 @@ No `about.light`. `about.views` moves the Side view 2 mm lower.
 
 ## Not done
 - The clasp does not open and the crown does not pull out.
-- "1240", engraved inside the first link of the real bracelet, is left out.
