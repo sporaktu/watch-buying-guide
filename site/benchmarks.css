@@ -13,8 +13,9 @@ body.bench{padding-left:0}
 .b-run{min-width:0}
 .b-pic{position:relative;aspect-ratio:40/21;background:var(--ground);border:1px solid var(--rule);overflow:hidden}
 .b-pic img{display:block;width:100%;height:100%;object-fit:cover}
-.b-pic.live{aspect-ratio:1}
-.b-pic.live img,.b-pic.live .b-open{visibility:hidden}
+.b-pic.live{aspect-ratio:1;overflow:visible;margin-bottom:var(--w3-bar,114px)}
+.b-pic.live img{visibility:hidden}
+.b-pic.live .b-open{display:none}
 .b-open{position:absolute;left:0;bottom:0;font:500 15px/1 var(--font);border:0;border-radius:0;background:var(--ink);color:var(--ground);padding:14px 16px;min-height:44px;cursor:pointer}
 .b-pic:hover .b-open,.b-open:hover{background:var(--red);color:#fff}
 .b-open::after{content:"";position:absolute;left:0;bottom:0;width:100vw;height:100vh}

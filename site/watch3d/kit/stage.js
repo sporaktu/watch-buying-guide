@@ -228,12 +228,15 @@ export function freeGroup(group, shared, own) {
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
  *
- * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
- * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
+ * Controls: the stage puts a row of buttons, an icon and a plain-words label each, under the container (they follow the
+ * canvas's hidden attribute, and go with dispose). They are the table CONTROLS, below: a new one is an entry there. The
+ * container's property --w3-bar is the height they take, for the page to leave under it (style.css, .dial-stage.full).
+ *
+ * Zoom: buttons zoom in, zoom out and reset, and with the watch focused + and - zoom and 0 resets; a
  * two-finger pinch zooms on a touch screen. Distances run from 30 to 520 mm, the bounds of views and cams below.
  * Zooming calls onInteract once for a run of zoom steps, as turning the watch does.
  *
- * Night: a moon button after the turn button (a sun while it is night), and the N key with the watch or its buttons
+ * Night: a button (Night, or Day while it is night), and the N key with the watch or its buttons
  * focused (not in a list), turn the room dark: the lamps and the studio's reflections drop to a few per cent, the rim
  * lamp becomes a faint cool moonlight so the case's outline still reads, the canvas takes a night-sky ground, and the
  * watch's lume (see Lume, in the watch module, below) glows in its own colour with a soft halo. It fades over a second.
@@ -244,7 +247,7 @@ export function freeGroup(group, shared, own) {
  * while brushed parts and the dial stay calm. Night is the studio gone dark, so the lamps' glints do not show in it: the
  * case fades out and the rooms change over once it is dark. kit/display.js has the details, and the sparkle tag.
  *
- * On the wrist: a button and the W key put the watch at its true size on an arm in a room, with camera stops of its own
+ * On the wrist: the first button (View on wrist, then Back to watch) and the W key put the watch at its true size on an arm in a room, with camera stops of its own
  * and a control for the size of the wrist. kit/wrist.js does it, and is fetched when it is first asked for. The room is then
  * the light, by day and at dusk, and the slow turn waits. setView leaves it; another watch or strap stays on the wrist.
  *
@@ -783,9 +786,9 @@ export async function mount(container, options = {}) {
       turn.moving = false; turn.ramp = 0;
       // Turned on by the reader: start now, easing in, rather than after the idle wait.
       turn.quietFrom = turn.on ? -Infinity : performance.now();
-      syncTurn();
+      syncKeys();
     }
-    let syncTurn = () => {};
+    let syncKeys = () => {};   // the controls' words and pictures follow what they stand for
 
     // Full screen (see mount's comment). on: the reader's full screen is on, by the API (native) or maximized.
     const full = {
@@ -798,7 +801,6 @@ export async function mount(container, options = {}) {
       rootOverflow: null,
     };
     let syncFull = () => {};
-    let syncNight = () => {};
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
@@ -806,14 +808,13 @@ export async function mount(container, options = {}) {
       const now = !!instant || reducedMotion || frozen || !raf;
       night.set(to, now);
       relight();
-      syncNight();
+      syncKeys();
       if (now && ready && current && !disposed) redraw();
     }
     // The reader changed it (their button or key): the page is told, so its address can follow.
     function told() {
       if (typeof options.onNight === 'function') { try { options.onNight(night.on); } catch (err) { console.error(err); } }
     }
-    let syncWrist = () => {};
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
@@ -953,102 +954,88 @@ export async function mount(container, options = {}) {
     }
     listen(canvas, 'dblclick', (ev) => { if (!hit(ev)) reset(); });
 
-    // The zoom buttons, in the stage's bottom left corner. They follow the canvas: hidden while it is, and taken away
-    // with it.
+    // The controls: a row of buttons under the stage (over its bottom edge in full screen), each an icon with its name in
+    // plain words. They follow the canvas: hidden while it is, and taken away with it. Their looks are in style.css.
     const STEP = 1.35;
-    const ui = document.createElement('div');
-    ui.className = 'watch3d-zoom';
+    const make = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+    const ui = make('div', 'watch3d-zoom'), keyRow = make('div', 'w3-keys');
     ui.setAttribute('role', 'group');
-    ui.setAttribute('aria-label', 'Zoom and turn the 3D watch');
-    ui.style.cssText = 'position:absolute;left:8px;bottom:8px;z-index:2;display:flex;touch-action:manipulation';
-    const button = (text, label, act) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = text;
-      b.title = label;
-      b.setAttribute('aria-label', label);
-      b.style.cssText = 'width:34px;height:34px;margin:0 -1px 0 0;padding:0;border:1px solid var(--ink,#111);border-radius:0;'
-        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:20px;font-weight:500;line-height:1;cursor:pointer;opacity:.92';
-      listen(b, 'click', () => { act(); });
-      ui.append(b);
-      return b;
+    ui.setAttribute('aria-label', 'Controls of the 3D watch');
+    ui.append(keyRow);
+    // Drawn, not glyphs: fonts draw such marks at odd sizes, or as emoji. Lines in a 24 by 24 box; SOLID ones are filled.
+    const LENS = 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L21 21M7.5 10.5h6';
+    const ICONS = {
+      wrist: 'M1 6.5h4.5M18.5 6.5H23M1 17.5h4.5M18.5 17.5H23M8.6 6V1.5h6.8V6M8.6 18v4.500h6.8V18M12 5.200a6.800 6.800 0 1 0 0 13.600a6.800 6.800 0 1 0 0-13.600zM12 8.500V12l2.500 1.500',
+      watch: 'M12 5.200a6.800 6.800 0 1 0 0 13.600a6.800 6.800 0 1 0 0-13.600zM8.600 6l.8-4.500h5.200l.8 4.500M8.600 18l.8 4.500h5.200l.8-4.500M12 8.500V12l2.500 1.500',
+      zoomIn: LENS + 'M10.5 7.5v6', zoomOut: LENS,
+      reset: 'M5 4v5.500h5.500M5.600 9A7.800 7.800 0 1 1 4.300 13.500',
+      turn: 'M7 4l13 8-13 8z', stop: 'M6 4h4v16H6zM14 4h4v16h-4z',
+      moon: 'M14.500 3A9.500 9.500 0 1 0 21 16.500A8.200 8.200 0 0 1 14.500 3z',
+      sun: 'M12 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM12 1.500v2.500M12 20v2.500M1.500 12H4M20 12h2.500M4.600 4.600l1.700 1.700M17.700 17.700l1.700 1.700M4.600 19.400l1.700-1.700M17.700 6.300l1.700-1.700',
+      full: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', exit: 'M9 4v5H4M15 4v5h5M20 15h-5v5M4 15h5v5',
+      previous: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
+      options: 'M4 7h8M17 7h3M4 17h3M12 17h8M14.500 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5zM9.500 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5z',
+      share: 'M12 3v12M7.500 7.500L12 3l4.500 4.500M5 13v7h14v-7',
+      compare: 'M7 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM17 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM5 7.500V3.500h4v4M5 16.500v4h4v-4M15 7.500V3.500h4v4M15 16.500v4h4v-4',
     };
-    button('+', 'Zoom in', () => zoom(1 / STEP));
-    button('−', 'Zoom out', () => zoom(STEP));
-    button('↺', 'Reset the view', reset).style.fontSize = '17px';
-    if (turn.able) {
-      const tb = button('', 'Turn the watch slowly', () => setTurn(!turn.on));
-      // Drawn, not a glyph: fonts draw pause and play marks at odd sizes, or as emoji.
-      const NS = 'http://www.w3.org/2000/svg';
-      const icon = document.createElementNS(NS, 'svg');
-      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '12'); icon.setAttribute('height', '12');
-      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
-      const mark = document.createElementNS(NS, 'path');
-      mark.setAttribute('fill', 'currentColor');
-      icon.append(mark);
-      tb.append(icon);
-      syncTurn = () => {
-        mark.setAttribute('d', turn.on ? 'M2 1h3v10H2zM7 1h3v10H7z' : 'M3 1l8 5-8 5z');
-        tb.setAttribute('aria-pressed', turn.on ? 'true' : 'false');
-        tb.title = turn.on ? 'Pause the slow turn (space)' : 'Turn the watch slowly (space)';
+    const SOLID = new Set(['turn', 'stop', 'moon']);
+    const drawing = (name) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke-width="1.8" stroke-linecap="square" ${SOLID.has(name) ? 'fill="currentColor"' : 'fill="none" stroke="currentColor"'}><path d="${ICONS[name]}"/></svg>`;
+    // A control is one entry like those in CONTROLS below. Each gives, for how it stands now, { icon, label, title } and,
+    // where the label alone is too short for a screen reader, name (which must hold the label's words). One with two
+    // states gives off and on, and state(), which says which; the button keeps the width of the longer label.
+    /** The button of a control, put in `row`. Its sync() writes the words, the picture and the title for the state now. */
+    function tile(row, c) {
+      const b = make('button', `w3-tile${c.main ? ' w3-main' : ''}`), picture = make('span', 'w3-icon'), words = make('span', 'w3-words');
+      const faces = c.state ? [c.off, c.on] : [c];
+      b.type = 'button';
+      words.append(...faces.map((f) => { const w = make('span'); w.textContent = f.label; return w; }));
+      b.append(picture, words);
+      let drawn = null;
+      b.sync = () => {
+        const n = c.state && c.state() ? 1 : 0, f = faces[n], hint = f.hint || c.hint;
+        if (drawn !== f.icon) { drawn = f.icon; picture.innerHTML = drawing(f.icon); }
+        faces.forEach((_, i) => { words.children[i].classList.toggle('w3-not', i !== n); });
+        b.title = hint ? `${f.title} (${hint})` : f.title;
+        b.setAttribute('aria-label', f.name || f.label);
       };
-      syncTurn();
+      b.sync();
+      listen(b, 'click', () => { c.act(); });
+      row.append(b);
+      return b;
     }
-    {
-      // Day and night: a moon by day (press for night), a sun by night.
-      const nb = button('', 'Night view', () => { setNight(!night.on); told(); });
-      const NS = 'http://www.w3.org/2000/svg';
-      const icon = document.createElementNS(NS, 'svg');
-      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '13'); icon.setAttribute('height', '13');
-      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
-      const mark = document.createElementNS(NS, 'path');
-      icon.append(mark);
-      nb.append(icon);
-      syncNight = () => {
-        const on = night.on;
-        if (on) {
-          mark.setAttribute('d', 'M6 3.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8zM6 .4v1.6M6 10v1.6M.4 6H2M10 6h1.6M2 2l1.1 1.1M8.9 8.9L10 10M2 10l1.1-1.1M8.9 3.1L10 2');
-          mark.setAttribute('fill', 'none'); mark.setAttribute('stroke', 'currentColor'); mark.setAttribute('stroke-width', '1.3');
-          mark.setAttribute('stroke-linecap', 'round');
-        } else {
-          mark.setAttribute('d', 'M7.6 1.1A5 5 0 1 0 10.9 8.4A4.1 4.1 0 0 1 7.6 1.1z');
-          mark.setAttribute('fill', 'currentColor'); mark.removeAttribute('stroke');
-        }
-        nb.setAttribute('aria-pressed', on ? 'true' : 'false');
-        // The name stays "Night view" and aria-pressed says whether it is on, as full screen does.
-        nb.title = on ? 'Back to day (N)' : 'Night view: the lume in the dark (N)';
-      };
-      syncNight();
-    }
-    {
-      // On the wrist: a watch head on a band across an arm.
-      const wb = button('', 'On the wrist (W)', () => setWrist(!worn));
-      wb.innerHTML = '<svg viewBox="0 0 12 12" width="15" height="15" aria-hidden="true" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 3.2h2.6M9.4 3.2H12M0 8.8h2.6M9.4 8.8H12M4.3 2.9V.4h3.4v2.5M4.3 9.1v2.5h3.4V9.1"/><circle cx="6" cy="6" r="3.3"/></svg>';
-      wb.setAttribute('aria-label', 'On the wrist');
-      syncWrist = () => { wb.setAttribute('aria-pressed', worn ? 'true' : 'false'); wb.title = worn ? 'Off the wrist (W)' : 'On the wrist, at its true size (W)'; };
-      syncWrist();
-    }
-    if (typeof options.onCompare === 'function') {
-      const cb = button('Compare', 'Compare with other watches (C)', () => options.onCompare());
-      Object.assign(cb.style, { width: 'auto', padding: '0 10px', fontSize: '15px' });
-      cb.className = 'watch3d-wide';
-    }
+    /** A list with its name over the value it shows. */
+    const field = (name, list) => { const f = make('label', 'w3-field'), n = make('span'); n.textContent = name; f.append(n, list); return f; };
+    // THE CONTROLS, in the order they stand in. To add one, add an entry: an icon (drawn in ICONS), a label, a title and
+    // act(). With keys, those keys press it too while the watch or its buttons have the focus (hint names them in the
+    // title); onWatch: only on the watch itself; inLists: also in a list, where a letter otherwise picks an entry.
+    const CONTROLS = [
+      { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn), state: () => worn,
+        off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
+        on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
+      { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
+      { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
+      { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view: back to where it started' },
+      turn.able && { id: 'turn', keys: [' '], hint: 'Space', onWatch: true, act: () => setTurn(!turn.on), state: () => turn.on,   // on a button, space presses it
+        off: { icon: 'turn', label: 'Turn', title: 'Turn the watch slowly', name: 'Turn the watch slowly' },
+        on: { icon: 'stop', label: 'Stop turning', title: 'Stop turning' } },
+      { id: 'night', keys: ['n'], hint: 'N', act: () => { setNight(!night.on); told(); }, state: () => night.on,
+        off: { icon: 'moon', label: 'Night', title: 'Night: the lume in the dark', name: 'Night view' },
+        on: { icon: 'sun', label: 'Day', title: 'Day: back to the light', name: 'Day view' } },
+      typeof options.onCompare === 'function' && { id: 'compare', keys: ['c'], hint: 'C', act: () => options.onCompare(),
+        icon: 'compare', label: 'Compare', title: 'Compare with other watches' },
+      full.able && { id: 'full', keys: ['f'], hint: 'F', always: () => full.on, act: () => setFull(!full.on), state: () => full.on,   // F still leaves while the next watch builds
+        off: { icon: 'full', label: 'Full screen', title: 'Full screen' },
+        on: { icon: 'exit', label: 'Exit full screen', title: 'Exit full screen', hint: 'F or Esc' } },
+    ].filter(Boolean);
+    const tiles = CONTROLS.map((c) => tile(keyRow, c));
+    syncKeys = () => { for (const b of tiles) b.sync(); };
+    // Under the stage the row takes room of its own, which the page leaves by this property (style.css).
+    const leaveRoom = () => { if (!full.on && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
     if (full.able) {
-      const fb = button('', 'Full screen', () => setFull(!full.on));
-      const NS = 'http://www.w3.org/2000/svg';
-      const icon = document.createElementNS(NS, 'svg');
-      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '13'); icon.setAttribute('height', '13');
-      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
-      const mark = document.createElementNS(NS, 'path');
-      mark.setAttribute('fill', 'none'); mark.setAttribute('stroke', 'currentColor'); mark.setAttribute('stroke-width', '1.6');
-      mark.setAttribute('stroke-linecap', 'square');
-      icon.append(mark);
-      fb.append(icon);
       // The named views, shown only in full screen, where the page's own list is out of reach.
+      const more = make('div', 'w3-more');
       const list = document.createElement('select');
       list.setAttribute('aria-label', 'View of the watch');
-      list.style.cssText = 'display:none;height:34px;margin:0 0 0 8px;padding:0 8px;border:1px solid var(--ink,#111);border-radius:0;'
-        + 'background:var(--paper,#fff);color:var(--ink,#111);font-family:inherit;font-size:15px;font-weight:500;line-height:1;cursor:pointer;opacity:.92;flex:0 1 auto;min-width:0;text-overflow:ellipsis';
       const blank = document.createElement('option');
       blank.value = ''; blank.hidden = true; blank.textContent = 'Turned by hand';
       list.append(blank);
@@ -1061,16 +1048,16 @@ export async function mount(container, options = {}) {
         if (!n || !setView(n)) return;
         if (typeof options.onView === 'function') options.onView(n);
       });
-      ui.append(list);
+      more.append(field('View', list));
       // The straps of a watch that offers more than one (about.straps), shown only in full screen beside the views.
       const straps = document.createElement('select');
       straps.setAttribute('aria-label', 'Strap of the watch');
-      straps.style.cssText = list.style.cssText;
       listen(straps, 'change', () => {
         const id = straps.value;
         setStrap(id).then(done => { if (done && typeof options.onStrap === 'function') options.onStrap(id); }, broken);
       });
-      ui.append(straps);
+      const strapField = field('Strap', straps);
+      more.append(strapField);
       syncStraps = () => {
         const offered = current && current.straps ? current.straps : [];
         if (straps.dataset.watch !== (current ? current.about.id : '')) {
@@ -1078,7 +1065,7 @@ export async function mount(container, options = {}) {
           straps.replaceChildren(...offered.map(t => { const o = document.createElement('option'); o.value = t.id; o.textContent = t.name; return o; }));
         }
         if (current && current.strap) straps.value = current.strap();
-        straps.style.display = full.on && offered.length > 1 ? 'block' : 'none';
+        strapField.hidden = offered.length < 2;
       };
       // The options of a watch that has them (about.options), shown only in full screen: a button, and the picker it opens
       // (kit/picker.js) above the other controls or in their place (see fitPicker).
@@ -1091,10 +1078,9 @@ export async function mount(container, options = {}) {
         worn: () => (current && current.model ? current.model() : null),
         onClose: () => choose(false),
       });
-      const pickBtn = button('Options', 'Options of the watch', () => choose(!choosing));
-      Object.assign(pickBtn.style, { fontSize: '15px', padding: '0 12px' });
+      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Options', title: 'Options of the watch', name: 'Options of the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
-      ui.append(picker.el);
+      ui.append(picker.el, more);
       const choose = (open) => {
         choosing = open;
         syncFull();
@@ -1104,16 +1090,14 @@ export async function mount(container, options = {}) {
         const sold = current ? current.options : null;
         if (sold) picker.show(sold, current.model());
         if (!sold || !full.on) choosing = false;
-        pickBtn.style.display = full.on && sold ? 'block' : 'none';
+        pickBtn.hidden = !sold;
         pickBtn.setAttribute('aria-expanded', choosing ? 'true' : 'false');
-        pickBtn.style.background = choosing ? 'var(--ink,#111)' : 'var(--paper,#fff)';
-        pickBtn.style.color = choosing ? 'var(--paper,#fff)' : 'var(--ink,#111)';
         if (fit) fitPicker();
       };
       // Where the picker goes: beside the watch, above the controls, when the screen is wider than tall and has the room;
       // otherwise in their place. Its height is held while it is open. Upright, the watch is framed above it (see framed);
       // beside the watch it stands on its lower edge, and its rows would move up when a line comes under them (LINE, its room).
-      const ROOM = 640, LINE = 20;
+      const ROOM = 740, LINE = 20;
       const fitPicker = () => {
         const el = picker.el, side = width > height, above = side && height >= ROOM;
         el.hidden = !choosing; el.style.height = '';
@@ -1123,7 +1107,6 @@ export async function mount(container, options = {}) {
         const most = above ? height - clear - (ui.offsetHeight - el.offsetHeight) : side ? height - clear : Math.round(height * 0.46);
         el.style.maxHeight = `${most}px`;
         if (side) { el.style.height = `${Math.min(most, el.offsetHeight + LINE)}px`; return; }
-        ui.style.width = 'min(460px, calc(100% - 24px))';   // as with the watch row, should there be none
         el.style.height = `${el.offsetHeight}px`;
       };
       // The watches (options.watchList), shown only in full screen on a row of their own above the buttons: the
@@ -1132,14 +1115,11 @@ export async function mount(container, options = {}) {
       const wl = options.watchList && Array.isArray(options.watchList.items) && typeof options.watchList.onPick === 'function'
         ? options.watchList.items.filter(w => w && typeof w.id === 'string' && typeof w.name === 'string') : [];
       if (wl.length > 1) {
-        const row = document.createElement('div');
+        const row = make('div', 'w3-watch');
         row.setAttribute('role', 'group');
         row.setAttribute('aria-label', 'Switch watch');
-        row.style.cssText = 'display:none;flex:0 0 100%;margin:0 0 8px;min-width:0';
         const pick = document.createElement('select');
         pick.setAttribute('aria-label', 'Choose a 3D watch');
-        pick.style.cssText = list.style.cssText;   // as the view list, but always shown in its row, and filling it
-        Object.assign(pick.style, { display: 'block', margin: '0 -1px 0 0', flex: '1 1 auto', width: 'auto', minWidth: '0' });
         for (const w of wl) { const o = document.createElement('option'); o.value = w.id; o.textContent = w.name; pick.append(o); }
         const ask = (id) => {
           if (!wl.some(w => w.id === id)) return;
@@ -1150,67 +1130,31 @@ export async function mount(container, options = {}) {
           const at = wl.findIndex(w => w.id === pick.value);
           ask(wl[((at < 0 ? 0 : at) + by + wl.length) % wl.length].id);
         };
-        const prev = button('‹', 'Previous watch (←)', () => stepWatch(-1));
+        const prev = tile(row, { act: () => stepWatch(-1), hint: '←', icon: 'previous', label: 'Previous', title: 'Previous watch', name: 'Previous watch' });
         prev.setAttribute('aria-keyshortcuts', 'ArrowLeft');
-        const next = button('›', 'Next watch (→)', () => stepWatch(1));
+        row.append(field('Watch', pick));
+        const next = tile(row, { act: () => stepWatch(1), hint: '→', icon: 'next', label: 'Next', title: 'Next watch', name: 'Next watch' });
         next.setAttribute('aria-keyshortcuts', 'ArrowRight');
-        for (const b of [prev, next]) { b.style.fontSize = '26px'; b.style.lineHeight = '0'; b.style.paddingBottom = '3px'; }
         listen(pick, 'change', () => ask(pick.value));
-        row.append(prev, pick, next);
         ui.prepend(row);
         syncWatch = (id) => { if (wl.some(w => w.id === id)) pick.value = id; };
         watchRow = row;
       }
-      let shareBtn = null, shareWrap = null;
+      // Share, or Copy link where the browser cannot share. The page's act() writes "Link copied" in the label for a moment.
+      let nameShare = () => {};
       if (options.share && typeof options.share.act === 'function') {
-        const NS = 'http://www.w3.org/2000/svg';
-        shareWrap = document.createElement('span');
-        shareWrap.style.cssText = 'position:relative;display:inline-flex;flex:0 0 auto;margin-left:8px';
-        // In the side panel the button is at the panel's right edge: what it opens (a toast, the link to copy) goes over
-        // the panel instead, which has room for it (.watch3d-zoom.side in style.css).
-        shareBtn = button('', 'Share this watch', () => options.share.act(shareBtn, sideLayout() ? ui : shareWrap));
-        shareBtn.className = 'watch3d-share';
-        shareBtn.style.margin = '0';
-        shareBtn.style.display = 'grid';
-        shareBtn.style.placeItems = 'center';
-        const sIcon = document.createElementNS(NS, 'svg');
-        sIcon.setAttribute('viewBox', '0 0 24 24'); sIcon.setAttribute('width', '17'); sIcon.setAttribute('height', '17');
-        sIcon.setAttribute('fill', 'none'); sIcon.setAttribute('stroke', 'currentColor'); sIcon.setAttribute('stroke-width', '1.8');
-        sIcon.setAttribute('stroke-linecap', 'square'); sIcon.setAttribute('aria-hidden', 'true');
-        sIcon.style.display = 'block';
-        const sPath = document.createElementNS(NS, 'path');
-        sPath.setAttribute('d', 'M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v7h14v-7');
-        sIcon.append(sPath);
-        shareBtn.append(sIcon);
-        shareWrap.append(shareBtn);
-        if (watchRow) watchRow.append(shareWrap);
-        else { shareWrap.style.display = 'none'; ui.append(shareWrap); }
+        const shareBtn = tile(more, { act: () => options.share.act(shareBtn, ui), icon: 'share', label: 'Copy link', title: 'Copy link to this watch' });
+        const label = shareBtn.querySelector('.w3-words span');
+        label.className = 'share-lbl'; shareBtn.classList.add('w3-share');
+        nameShare = () => {
+          const native = typeof options.share.canShare === 'function' && options.share.canShare();
+          const words = native ? 'Share' : 'Copy link';
+          shareBtn.title = native ? 'Share this watch' : 'Copy link to this watch';
+          shareBtn.setAttribute('aria-label', shareBtn.title);
+          shareBtn.dataset.label = words;
+          if (!shareBtn.classList.contains('copied')) label.textContent = words;
+        };
       }
-      const placeShare = () => {
-        if (!shareBtn || !shareWrap) return;
-        const native = typeof options.share.canShare === 'function' && options.share.canShare();
-        const sLabel = native ? 'Share this watch' : 'Copy link to this watch';
-        shareBtn.title = sLabel;
-        shareBtn.setAttribute('aria-label', sLabel);
-        if (sideLayout()) {
-          // Full screen, wider than tall: in the side panel, on the line of the view list (see syncFull).
-          if (shareWrap.previousElementSibling !== list) list.after(shareWrap);
-          Object.assign(shareWrap.style, {
-            position: 'relative', left: '', top: '', right: '', bottom: '',
-            marginLeft: '8px', zIndex: '', display: 'inline-flex',
-          });
-          shareBtn.style.width = '44px'; shareBtn.style.height = '44px'; shareBtn.style.flexShrink = '0';
-        } else {
-          const homeParent = watchRow || ui;
-          if (shareWrap.parentElement !== homeParent || shareWrap.previousElementSibling === list) homeParent.append(shareWrap);
-          Object.assign(shareWrap.style, {
-            position: 'relative', left: '', top: '', right: '', bottom: '',
-            marginLeft: watchRow ? '8px' : '0', zIndex: '',
-            display: !watchRow && !full.on ? 'none' : 'inline-flex',
-          });
-        }
-      };
-      undo.push(() => { if (shareWrap) shareWrap.remove(); });
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -1220,58 +1164,30 @@ export async function mount(container, options = {}) {
         } else blank.textContent = worn ? 'On the wrist' : 'Turned by hand';
         list.value = name;
       };
+      // In full screen: the watch row, the controls, then the lists with Options and Share. Upright they are along the
+      // bottom, with the watch framed above them; on a screen wider than tall, a panel at the bottom of the left side, with
+      // the watch framed beside it (see sideLayout and framed). Out of it, the controls alone, under the stage.
       syncFull = () => {
-        mark.setAttribute('d', full.on ? 'M4 1v3H1M8 1v3h3M11 8H8v3M1 8h3v3' : 'M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8');
-        fb.setAttribute('aria-pressed', full.on ? 'true' : 'false');
-        fb.title = full.on ? 'Leave full screen (F or Esc)' : 'Full screen (F)';
-        // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
-        const size = full.on ? '44px' : '34px';
-        for (const b of ui.querySelectorAll('button')) { if (b.closest('.share-pop,.watch-opts')) continue; b.style.width = b === pickBtn || b.className === 'watch3d-wide' ? 'auto' : size; b.style.height = size; b.style.flexShrink = '0'; }
-        if (full.on) {   // the row of buttons fits a phone's width, or the side panel's
-          const row = [...ui.children].filter(b => b.tagName === 'BUTTON' && b !== pickBtn && b.className !== 'watch3d-wide'), beside = sideLayout();
-          const worded = ui.querySelector('.watch3d-wide'), room = (beside ? beside.panel : width - 24) - (worded ? worded.offsetWidth : 0);
-          for (const b of row) b.style.width = Math.min(44, Math.floor((room - 1) / row.length) + 1) + 'px';
-        }
-        ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
-        for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
-        list.style.display = full.on ? 'block' : 'none';
-        syncStraps();
-        if (shareBtn) placeShare();
-        ui.style.left = full.on ? 'max(12px, env(safe-area-inset-left))' : '8px';
-        ui.style.bottom = full.on ? 'max(12px, env(safe-area-inset-bottom))' : '8px';
-        ui.style.flexWrap = full.on ? 'wrap' : 'nowrap';
-        if (watchRow) {
-          // A set width, so the row of watches can take all of it and the buttons and view list go on the line below.
-          watchRow.style.display = full.on ? 'flex' : 'none';
-          ui.style.width = full.on ? 'min(460px, calc(100% - 24px))' : '';
-        }
-        // A short, wide screen: the same controls as a panel at the bottom of the left side (see sideLayout), a line
-        // each: the watch row, the buttons, the view list with Share, the strap list. The watch is framed beside it.
         const side = sideLayout();
-        ui.classList.toggle('side', !!side);
         ui.classList.toggle('full', full.on);
-        if (side) {
-          ui.style.left = side.left + 'px';
-          ui.style.width = side.panel + 'px';
-          ui.style.maxWidth = 'none';
-          ui.style.rowGap = '8px';
-          ui.style.alignContent = 'flex-end';
-          if (watchRow) watchRow.style.margin = '0';
-          // Wider than what the buttons leave, so it starts a line; Share (8 + 44) beside it, or it takes the line.
-          Object.assign(list.style, { margin: '0', flex: '1 1 calc(100% - 52px)' });
-          for (const one of [straps, pickBtn]) Object.assign(one.style, { margin: '0', flex: '0 0 100%' });
-        } else {
-          if (!watchRow) ui.style.width = '';
-          ui.style.rowGap = '';
-          ui.style.alignContent = '';
-          if (watchRow) watchRow.style.margin = '0 0 8px';
-          for (const sel of [list, straps, pickBtn]) Object.assign(sel.style, { margin: '0 0 0 8px', flex: '0 1 auto' });
-        }
+        ui.classList.toggle('side', !!side);
+        ui.style.left = side ? `${side.left}px` : '';
+        ui.style.width = side ? `${side.panel}px` : '';
+        more.hidden = !full.on;
+        if (watchRow) watchRow.hidden = !full.on;
+        syncKeys(); syncStraps(); nameShare();
         syncOptions(true);
+        leaveRoom();
         if (reframe() && ready && !raf && !disposed) redraw();
       };
       syncFull();
     }
+    const barSize = new ResizeObserver(() => {
+      leaveRoom();
+      if (full.on && ready && !disposed && reframe() && !raf) redraw();
+    });
+    barSize.observe(ui);
+    undo.push(() => { barSize.disconnect(); container.style.removeProperty('--w3-bar'); });
     undo.push(() => { ui.remove(); });
     container.append(ui);
     // (display rather than hidden, which the inline display would override)
@@ -1285,23 +1201,17 @@ export async function mount(container, options = {}) {
     undo.push(() => mo.disconnect());
     follow();
 
-    // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
+    // Keys, while the watch or its buttons have the focus: those of CONTROLS. With Ctrl or Cmd, + - and 0 are the
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N', 'W', options.onCompare ? 'C' : ''].filter(Boolean).join(' '));
+    canvas.setAttribute('aria-keyshortcuts', CONTROLS.map((c) => c.hint).filter(Boolean).join(' '));
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.target.closest && ev.target.closest('.share-pop,.watch-opts')) return;   // the link to copy, opened over the side panel; the picker
-      if (!current && !(full.on && (ev.key === 'f' || ev.key === 'F'))) return;   // F still leaves while the next watch builds
-      if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
-      else if (ev.key === '-' || ev.key === '_') zoom(STEP);
-      else if (ev.key === '0' && ev.target === canvas) reset();
-      else if (ev.key === ' ' && ev.target === canvas && turn.able) setTurn(!turn.on);   // on a button, space presses it
-      else if ((ev.key === 'f' || ev.key === 'F') && full.able && ev.target.tagName !== 'SELECT') setFull(!full.on);   // in the list, F picks Front
-      else if ((ev.key === 'n' || ev.key === 'N') && ev.target.tagName !== 'SELECT') { setNight(!night.on); told(); }
-      else if ((ev.key === 'w' || ev.key === 'W') && ev.target.tagName !== 'SELECT') setWrist(!worn);
-      else if ((ev.key === 'c' || ev.key === 'C') && ev.target.tagName !== 'SELECT' && typeof options.onCompare === 'function') options.onCompare();
-      else return;
+      const c = CONTROLS.find((x) => x.keys && x.keys.includes(ev.key.toLowerCase()));
+      if (!c || (c.onWatch && ev.target !== canvas) || (!c.inLists && ev.target.tagName === 'SELECT')) return;
+      if (!current && !(c.always && c.always())) return;
+      c.act();
       ev.preventDefault();
     };
     listen(canvas, 'keydown', onKey);
@@ -1429,8 +1339,8 @@ export async function mount(container, options = {}) {
     // would sit over the watch, which is framed for the full height (on a phone they took over a quarter of it). So
     // the controls go in a panel at the bottom of the left side (see syncFull), and the views are framed in the rest
     // of the screen, to its right: the frame. Width is what a wide screen has to spare, and the watch keeps the whole
-    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (the buttons
-    // in one row) and PANEL_MAX. Null while not in full screen and on a screen not wider than tall (a phone held
+    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (three
+    // of the wider buttons in a row) and PANEL_MAX. Null while not in full screen and on a screen not wider than tall (a phone held
     // upright), where the controls stay in their rows along the bottom, under the watch.
     const PANEL_MIN = 303, PANEL_MAX = 320, PANEL_GAP = 12;
     let insetProbe = null;
@@ -1457,11 +1367,12 @@ export async function mount(container, options = {}) {
       return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - s.right), h: height } };
     }
     /** The part of the canvas the views are framed in, or null for all of it: beside the side panel, or on a screen taller
-     *  than wide, above the picker while it is open in place of the controls. */
+     *  than wide, above the controls (or the picker, while it is open in their place). Such a screen's width sets the
+     *  watch's size, so that costs it nothing. */
     function framed() {
       const side = sideLayout();
       if (side) return side.frame;
-      if (!full.on || !ui.classList.contains('choosing')) return null;
+      if (!full.on || !(width && ui.offsetTop > 8)) return null;
       return { x: 0, y: 0, w: width, h: Math.max(1, ui.offsetTop - 8) };
     }
     /** Frame the views in the frame (all of the canvas unless framed gives a part): the camera's lens is shifted so
@@ -1934,7 +1845,7 @@ export async function mount(container, options = {}) {
       }
       if (silent || !(on || was)) { if (on !== was) upright(new THREE.Vector3(0, 1, 0)); }
       else place(on ? (Object.prototype.hasOwnProperty.call(wrist.views, stop) ? stop : on === was ? home.name : 'wearer') : 'hero', on !== was || instant);
-      syncWrist();
+      syncKeys();
       if (ready && current && !raf) redraw();
       if (ready) toldWrist();
       return true;

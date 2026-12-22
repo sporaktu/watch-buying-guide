@@ -52,7 +52,15 @@
   const optBtn = document.createElement('button');
   optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Options'; optBtn.hidden = true;
   optBtn.setAttribute('aria-expanded', 'false');
-  view.after(optBtn);
+  // Each list of the 3D watch has its name over the value it shows (.w3-field in style.css, which hides it with its list).
+  const named = (name, list) => {
+    const f = document.createElement('label'), n = document.createElement('span');
+    f.className = 'w3-field'; n.textContent = name;
+    list.replaceWith(f); f.append(n, list);
+    return f;
+  };
+  named('Watch', picker); if (strapSel) named('Strap', strapSel);
+  named('View', view).after(optBtn);
   let kit = null, optPicker = null;   // the stage's module, once it has loaded, and the picker, once it was needed
 
   let on = false;         // what the reader last asked for
@@ -201,7 +209,7 @@
       });
       optPicker.el.id = 'dialOptsPanel';
       optBtn.setAttribute('aria-controls', 'dialOptsPanel');
-      view.parentElement.after(optPicker.el);
+      view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
   }

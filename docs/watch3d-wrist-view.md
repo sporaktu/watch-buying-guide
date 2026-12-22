@@ -1,6 +1,6 @@
 # On the wrist
 
-Every 3D watch can be put on a wrist: the button beside the night button, or the W key. The point of it is size, so the
+Every 3D watch can be put on a wrist: the blue View on wrist button, first in the row under the watch (Back to watch while it is worn), or the W key. The point of it is size, so the
 watch keeps its real millimetres and so does the arm. A 36 mm watch and a 42 mm one look as different here as they do in
 life. A watch needs to do nothing for it.
 
