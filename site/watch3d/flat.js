@@ -38,6 +38,11 @@ const OFF_HEAD = /bracelet|clasp|strap|buckle|back/i;   // parts of the watch (c
 const flat = m => { const e = m.elements; return [e[0], e[1], e[4], e[5], e[12], e[13]]; };
 const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
 const inv = m => { const d = m[0] * m[3] - m[1] * m[2]; return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; };
+// A segment of a digital display is a child of 'hands' that stands still and comes and goes with the time. It says when in
+// its userData.shown = { of, on }: on[v] is '1' for each value v of the clock's field `of` at which it shows (stills/still.js
+// reads the same rule from stills/data.js). A hand without one always shows.
+const FIELD = { second: d => d.getSeconds(), minute: d => d.getMinutes(), hour: d => d.getHours(), day: d => d.getDay(), date: d => d.getDate() };
+const showing = (o, d) => { const s = o.userData.shown; return !s || s.on[FIELD[s.of](d)] === '1'; };
 const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
 /**
@@ -147,7 +152,7 @@ export async function open(id) {
   const t0 = new Date(2026, 0, 5, 10, 8, 0);
   pose(t0); const a0 = handList.map(angleOf);
   pose(new Date(t0.getTime() + 10000)); const a1 = handList.map(angleOf);
-  const seconds = handList.map((_, i) => { const d = Math.abs(Math.atan2(Math.sin(a1[i] - a0[i]), Math.cos(a1[i] - a0[i]))); return d > 0.8 && d < 1.3; });
+  const seconds = handList.map((o, i) => { if (o.userData.shown) return o.userData.shown.of === 'second'; const d = Math.abs(Math.atan2(Math.sin(a1[i] - a0[i]), Math.cos(a1[i] - a0[i]))); return d > 0.8 && d < 1.3; });
 
   let size = 0, k = 1, day = '', base = null, sprites = [], lights = [], lost = false, failed = 0, warm = false;
   gl.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
@@ -281,7 +286,7 @@ export async function open(id) {
     pose(date);
     const p = P(), pi = inv(p), sp = mul([scale, 0, 0, scale, 0, 0], p);
     sprites.forEach((s, n) => {
-      if (still && s.seconds) return;
+      if ((still && s.seconds) || !showing(s.hand, date)) return;
       // canvas pixels -> mm -> (undo the baked pose) -> (the pose now) -> canvas pixels
       const m = mul(sp, mul(flat(s.hand.matrixWorld), mul(s.back, pi)));
       ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
@@ -295,14 +300,14 @@ export async function open(id) {
   function key(date, still, drift = 0) {
     pose(date);
     const [i, f] = blend(drift);
-    return sprites.map(s => still && s.seconds ? '' : angleOf(s.hand).toFixed(4) + ',' + flat(s.hand.matrixWorld)[4].toFixed(3)).join() + day + i + (f * 100 | 0);   // a hundred steps between two lights: a few redraws a second
+    return sprites.map(s => (still && s.seconds) || !showing(s.hand, date) ? '' : angleOf(s.hand).toFixed(4) + ',' + flat(s.hand.matrixWorld)[4].toFixed(3)).join() + day + i + (f * 100 | 0);   // a hundred steps between two lights: a few redraws a second
   }
 
   // For tools/flat-stills.mjs: the last bake's pictures, each hand's matrix (in mm) as baked, and each hand's matrix at
   // each of `dates`, from which the tool works out how each hand turns with the time.
   function snapshot(dates) {
     const poses = dates.map(d => { pose(d); return sprites.map(s => flat(s.hand.matrixWorld)); });
-    return { size, k, base, sprites: sprites.map((s, n) => ({ pic: lights[MID].pics[n], x: s.x, y: s.y, seconds: s.seconds, m0: inv(s.back) })), poses };
+    return { size, k, base, sprites: sprites.map((s, n) => ({ pic: lights[MID].pics[n], x: s.x, y: s.y, seconds: s.seconds, m0: inv(s.back), shown: s.hand.userData.shown })), poses };
   }
 
   function dispose() {
