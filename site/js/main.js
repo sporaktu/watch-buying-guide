@@ -1,128 +1,72 @@
-// The page's one module script. It starts the floating bar, draws each section as it comes near the screen, and follows
-// the address: links into the page, Back and Forward, and a reload part-way down.
+// Every page's one module script (the Benchmarks page has its own). It starts the floating bar, draws the part of the page
+// that comes from data, and follows the address: filters and page numbers, Back and Forward, and a reload part-way down.
 //
 // Where the reader was on each step of the history is kept with that step (history.state.y), because the browser's own
-// memory of it is no use here: the sections below the first screen aren't drawn yet when it would scroll. Coming back
-// to a step draws what is above that point, shows what its address says, and goes back to the same place.
-import { $, quietFocus, SITE_BASE, parseSharePath } from './util.js';
-import { ORDER, ensure, drawn, labOn, mod, parse, setHash, step } from './sections.js';
+// memory of it is no use here: the lists aren't drawn yet when it would scroll. Coming back to a step shows what its address
+// says and goes back to the same place.
+import { $, PAGE, quietFocus, parseSharePath } from './util.js';
+import { ORDER, ensure, mod, setAddress, listPage } from './sections.js';
 import { start } from './nav.js';
 import { keepOffline } from './offline.js';
 
-// Decided up front so the section list and the cards know about the models before lab.js loads.
-labOn();
-const mapLink = document.querySelector('.jump a[href="#map"]'); if (mapLink) mapLink.hidden = false;
-start();
+const bar = start();
 
-// The What's new link's code (and the index it reads for its dot) waits until the page has loaded, or the reader reaches the bell,
+// watch3d.js has run by now and has said whether the 3D watch opens: the stage no longer keeps its room for it (style.css).
+if ($('dialStage')) $('dialStage').classList.remove('soon');
+
+// Only the home page has What's new and the 3D watch. The What's new link's code (and the index it reads for its dot) waits until the page has loaded, or the reader reaches the bell,
 // so none of it is on the way to the first paint. A press that comes first opens the notes once they're there.
-const bell = $('newsBtn');
-let news = null;
-const loadNews = () => news || (news = import('./news.js').then(n => n.start(), e => { news = null; console.error(e); }));
-if (document.readyState === 'complete') loadNews(); else addEventListener('load', loadNews, {once: true});
+const bell = $('newsBtn'), loaded = f => { if (document.readyState === 'complete') f(); else addEventListener('load', f, {once: true}); };
 if (bell) {
+  let news = null;
+  const loadNews = () => news || (news = import('./news.js').then(n => n.start(), e => { news = null; console.error(e); }));
+  loaded(loadNews);
   for (const ev of ['pointerenter', 'focus']) bell.addEventListener(ev, loadNews, {once: true});
   bell.addEventListener('click', () => { if (!news) loadNews().then(open => open && open()); }, {once: true});
 }
-
 // What each 3D watch costs, for the watch lists and the line under the viewer (watch-prices.js), once the page has loaded.
-const loadPrices = () => import('./watch-prices.js').then(p => p.start(), e => { console.error(e); });
-if (document.readyState === 'complete') loadPrices(); else addEventListener('load', loadPrices, {once: true});
-
-// ---- Draw a section when it comes within one and a half screens of view. ensure() draws the ones above it first.
-if ('IntersectionObserver' in window) {
-  // A section stops being watched once drawn; one that failed to load is tried again when it next comes near.
-  const io = new IntersectionObserver(seen => seen.forEach(e => {
-    if (e.isIntersecting) ensure(e.target.id).then(() => { if (drawn(e.target.id)) io.unobserve(e.target); });
-  }), {rootMargin: '0px 0px 150% 0px'});
-  ORDER.forEach(id => { if ($(id)) io.observe($(id)); });
-} else ensure(ORDER[ORDER.length - 1]);
+if ($('dialStage')) loaded(() => import('./watch-prices.js').then(p => p.start(), e => { console.error(e); }));
 
 // ---- The address.
-// The section a part of the page is in: 'lab-tachymeter' is in 'lab', 'map' and 'rows' in 'index'. #brands is another
-// name for the brand list's address.
-function sectionOf(id){
-  if (/^lab(-|$)/.test(id)) return 'lab';
-  if (id === 'brands') return 'index';
-  if (ORDER.includes(id)) return id;
-  const n = $(id);
-  return n ? ORDER.find(s => n.closest('#' + s)) || '' : '';
-}
-// Where an address goes once its section is drawn: the top of the list when it names a page or a filter, else its own part.
-const targetOf = (id, sec, params) => params && sec === 'picks' ? $('pfilter') : (params || id === 'brands') && sec === 'index' ? $('rows') : $(id);
-
-// Follow a share pathname (/map/, /brand/<slug>/, or /) or hash address.
-async function routePath(opts = {}){
-  const sp = parseSharePath();
-  if (sp.kind === 'map') {
-    await ensure('index');
-    document.dispatchEvent(new Event('wbm-map-open'));
-    document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: null}));
-    const t = $('map');
-    if (opts.y != null) return restore(opts.y);
-    if (t) t.scrollIntoView({block: 'start'});
-    return true;
+const PART = ORDER[0];
+// Show what the address says. y, when known, is where the reader was on this step of the history. back: this is a step taken
+// before, not a new one. paged: the reader followed a page link.
+async function follow({y = null, back = y != null, paged} = {}){
+  if (PART) await ensure(PART);
+  window.WBMTitle();   // Back and Forward change the path too
+  const q = new URLSearchParams(location.search), at = parseSharePath(), part = location.hash.slice(1);
+  // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a new
+  // one, a bare address keeps the filter the reader last used, and the address is made to say it.
+  const said = [...q.keys()].some(k => !['pick', 'model'].includes(k));
+  let to = null;
+  if (PART === 'picks' && mod.picks) {
+    if (said || back) mod.picks.apply(q);
+    const key = q.get('pick');
+    setAddress('picks', mod.picks.params());
+    if (key && !back) return bar.toPick(key);
+    to = said ? $('pfilter') : null;
   }
-  if (sp.kind === 'brand') {
-    await ensure('index');
-    if (mod.brands && mod.brands.BRAND_INDEX) {
-      mod.brands.BRAND_INDEX.revealBySlug(sp.slug, { url: false, quiet: !!opts.quiet });
-    }
-    if (opts.y != null) return restore(opts.y);
-    return true;
-  }
-  return false;
-}
-function pushMapPath(replace){
-  const target = `${SITE_BASE}map/`;
-  if (location.pathname === target && !location.hash) return;
-  try {
-    if (replace) history.replaceState(history.state, '', target);
-    else history.pushState({ wbmMap: true }, '', target);
-  } catch (e) {}
-  window.WBMTitle();
-}
-
-// Follow an address. y, when given, is where the reader was on this step of the history; without it this is a new step.
-async function route(hash, y, fromInit){
-  const {id, params} = parse(hash);
-  const sec = id ? sectionOf(id) : '';
-  if (sec) await ensure(sec);
-  const m = sec === 'picks' ? mod.picks : sec === 'index' ? mod.brands : null;
-  if (id === 'map' && !params) {
-    document.dispatchEvent(new Event('wbm-map-open'));
-    pushMapPath(true);
-    if (y != null) return restore(y);
-    const t = $('map');
-    if (t) t.scrollIntoView({block: 'start'});
-    return;
-  }
-  if (m) {
-    // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a
-    // new one, plain #picks or #index keeps what the list shows now, and the address is made to say it, so coming back
-    // to this step later shows the same.
-    if (params || y != null) m.apply(params || new URLSearchParams());
-    if (sec === 'index' && params && params.get('brand')) {
-      if (y != null) return restore(y);
+  if (PART === 'index' && mod.brands) {
+    if (said || back) mod.brands.apply(q);
+    if (at.kind === 'brand') {
+      const model = q.get('model');
+      if (model != null) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
+      mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back});
+      if (y != null) scrollTo(0, y); else if (!back && model != null) bar.toModel(at.slug, +model);
       return;
     }
-    // The address is then written the way the list writes it (#brands becomes #index, a page past the end the last page).
-    setHash(sec, m.params());
+    setAddress(listPage(), mod.brands.params());
+    if (at.kind === 'map') {
+      document.dispatchEvent(new Event('wbm-map-open'));
+      document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: null}));
+      to = PAGE === 'map' ? null : $('map');
+    } else to = said ? $('rows') : null;
   }
-  if (y != null) return restore(y);
-  // The working models follow their own addresses (#lab-tachymeter) once loaded: lab.js picks the model and scrolls.
-  if (sec === 'lab' && id !== 'lab') return;
-  const t = targetOf(id, sec, params);
-  if (t) t.scrollIntoView({block: 'start'});
+  if (back) { if (y != null) scrollTo(0, y); return; }
+  if (part && PART !== 'lab') to = document.getElementById(part) || to;   // lab.js follows #lab-<model>
+  if (to) to.scrollIntoView({block: 'start'});
   // After a page link the keyboard moves to the first card or row of the page, as after "Show more".
-  if (paged) { paged = false; const f = sec === 'picks' ? document.querySelector('#picks .card') : sec === 'index' ? document.querySelector('#rows .row:not(.head)') : null; if (f) quietFocus(f); }
-}
-let paged = false;
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.pager a')) paged = true; }, true);
-// Go back to a point on the page, drawing the sections above it first.
-async function restore(y){
-  for (const s of ORDER) { const n = $(s); if (n && !n.hidden && n.offsetTop > y + innerHeight) break; await ensure(s); }
-  scrollTo(0, y);
+  if (paged) { const f = document.querySelector(PART === 'picks' ? '#picks .card' : '#rows .row:not(.head)'); if (f) quietFocus(f); }
 }
 
 try { history.scrollRestoration = 'manual'; } catch (e) {}
@@ -130,41 +74,27 @@ let saveT = 0;
 const save = () => { clearTimeout(saveT); try { history.replaceState({...(history.state || {}), y: Math.round(scrollY)}, ''); } catch (e) {} };
 addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(save, 250); }, {passive: true});
 addEventListener('pagehide', save);
-// Before a link to somewhere on the page makes a new step, the step being left keeps where the reader was.
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) save(); }, true);
-// Following a link to the address already shown makes no new step and no hashchange, so it is followed by hand.
 document.addEventListener('click', e => {
-  const a = e.target.closest && e.target.closest('a[href^="#"]');
-  if (a && !e.defaultPrevented && a.getAttribute('href') === location.hash) route(location.hash);
+  const a = e.target.closest && e.target.closest('a[href]');
+  if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  // Before a link to somewhere on the page makes a new step, the step being left keeps where the reader was.
+  if (a.getAttribute('href').startsWith('#')) { save(); return; }
+  // A page link is an ordinary link to the list's address, followed here without loading the page again.
+  if (!a.closest('.pager')) return;
+  e.preventDefault(); save();
+  try { history.pushState({}, '', a.href); } catch (err) { location.href = a.href; return; }
+  follow({paged: true});
 });
-
-// Back and Forward: popstate comes first, with the step's state; hashchange follows when the address differs.
-// step.back is the address of a step being gone back (or forward) to; lab.js reads it too, so it picks the model the
-// address names without scrolling away from where the reader was. It is cleared after every hashchange listener has run.
+// Back and Forward between steps made on this page. The 3D watch follows its own (watch3d.js).
 addEventListener('popstate', e => {
-  const y = e.state && e.state.y;
-  const sp = parseSharePath();
-  if (sp.kind === 'map' || sp.kind === 'brand') { routePath({ y, quiet: true }); return; }
-  if (sp.kind === 'watch') return;
-  if (y == null) return;      // a link just followed: the hashchange after it does the work
-  step.back = location.hash;
-  route(location.hash, y);
-});
-addEventListener('hashchange', () => {
-  const was = step.back === location.hash;
-  setTimeout(() => { step.back = null; });
-  if (!was) route(location.hash);
+  const y = e.state ? e.state.y : null;
+  if (!e.state && location.hash) return;      // a link just followed to a part of the page: the browser goes there
+  if (PART && PART !== 'lab') follow({y, back: true});
+  else if (y != null) scrollTo(0, y);
 });
 
-// Opening the page: a share pathname (/map/, /brand/<slug>/) goes straight there; a reload goes back to where the
-// reader was; a hash address goes where it says.
-{
-  const y = history.state && history.state.y;
-  const sp = parseSharePath();
-  if (sp.kind === 'map' || sp.kind === 'brand') routePath({ y });
-  else if (y) route(location.hash, y, true);
-  else if (location.hash) route(location.hash, undefined, true);
-}
+// Opening the page: a reload, or coming back to it, goes back to where the reader was.
+follow({y: history.state ? history.state.y : null});
 
 // ---- The service worker, for reading the guide offline.
 keepOffline();
