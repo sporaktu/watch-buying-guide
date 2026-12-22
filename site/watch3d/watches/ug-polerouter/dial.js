@@ -409,18 +409,22 @@ function ribbed(base) {
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {
         float r = length( vRibP ), turn = atan( vRibP.x, vRibP.y ), n = ${D.ribs.toFixed(1)} / ${TAU.toFixed(6)};
-        float px = length( fwidth( vRibP ) ) * 0.7071 * n / r;                  // ribs to a pixel; near two pixels a rib they blend
-        float foot = min( 1.0, px * ( 1.0 + 0.6 * smoothstep( 0.33, 0.58, px ) ) );
+        float px = length( fwidth( vRibP ) ) * 0.7071 * n / r;                  // ribs to a pixel
+        // From two pixels a rib on, a pixel takes in one whole rib, from a fixed start: the average is the same wherever a rib
+        // is begun, so nothing is left to beat against the pixels. Sharp lights need more samples to average true.
+        float foot = min( 1.0, px * ( 1.0 + smoothstep( 0.3, 0.5, px ) ) ), start = foot < 1.0 ? turn * n : 0.0;
+        int count = foot > 0.5 ? 24 : 8;
         vec3 way = normalize( ( vRibX * vRibP.y - vRibY * vRibP.x ) / r );       // clockwise, along the ring
         way = normalize( way - geometryNormal * dot( way, geometryNormal ) );
         float got = 0.0;
-        for ( int i = 0; i < 8; i ++ ) {
-          float f = fract( turn * n + foot * ( ( float( i ) + 0.5 ) / 8.0 - 0.5 ) ) * 2.0 - 1.0;      // 0 on a rib's crest, 1 in the groove
+        for ( int i = 0; i < 24; i ++ ) {
+          if ( i >= count ) break;
+          float f = fract( start + foot * ( ( float( i ) + 0.5 ) / float( count ) - 0.5 ) ) * 2.0 - 1.0;      // 0 on a rib's crest, 1 in the groove
           float open = 1.0 - 0.591 * smoothstep( 0.6, 1.0, abs( f ) );                               // little light reaches the groove
           got += ringRoom( mirrored( normalize( geometryNormal + way * ( vRib * 1.800 * f * abs( f ) ) ), geometryViewDir ) ) * mix( 1.0, open, vRib );
         }
         iblIrradiance = irradiance = vec3( 0.0 );
-        radiance = vec3( got / 8.0 * envMapIntensity );
+        radiance = vec3( got / float( count ) * envMapIntensity );
         reflectedLight.directSpecular = vec3( 0.0 );       // the lamps are in the room already; their own glint takes the ring for smooth and bleaches it
         // the plain slot each marker stands in
         float deg = degrees( turn ), off = abs( mod( deg + 15.0, 30.0 ) - 15.0 );
