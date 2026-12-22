@@ -132,8 +132,8 @@ down -1.6 to -0.4 %, power reserve down -1.3 to -1.0 %, ORIS to BIG CROWN -0.7 t
 
 ## Checks run on the finished watch
 
-- `node tools/watch3d-loopcheck.mjs . oris-propilot-x-115`: PASS, and seen to fail when a link was lengthened on purpose.
-- `checkDims()`: empty, and seen to fail when a height was changed on purpose.
+- `node tools/watch3d-loopcheck.mjs . oris-propilot-x-115`: PASS; the same with `segments=3` fails, as it should.
+- `checkDims()`: empty; with the crystal 0.4 higher and the minute hand 2 mm longer it names both.
 - `tools/watch3d-shots.sh`, strict: all views exit 0 with no warnings, in the original light, in the display case and at night.
 - The flat dial: `tools/flat-stills.mjs` finds three hands (once a minute, 12 hours, an hour); it draws with and without WebGL.
 - Holding the crown was watched on the page: it turns, the coils close up, the reserve hand climbs, and it eases back upright.

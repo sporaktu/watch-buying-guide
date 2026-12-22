@@ -39,7 +39,9 @@ export const about = {
   label: '3D model of an Oris Big Crown ProPilot X Calibre 115 in titanium: a dark grey dial cut away to a web of struts, with the mainspring, bridges and gilt wheels of the movement behind it, white hands, a small seconds dial, a power reserve scale from 10 to 0, a notched bezel and a titanium bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the crown to wind the ten-day spring.',
   caption: 'After the Oris Big Crown ProPilot X Calibre 115, ref. 01 115 7759 7153-Set7 22 01TLC.',
-  views: {
+  views: {   // the kit's hero and back cut the bracelet and the clasp off at the picture's edge: this is a longer watch than most
+    hero: { dir: [0.38, 0.41, 0.83], dist: 192, target: [0, 5, -13] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 188, target: [0, 0, -22] },
     side: { dir: [1, 0.05, 0.03], dist: 205, target: [0, 0, -25] },
     clasp: { dir: [0.12, -0.16, -1], dist: 178, target: [0, 0, -46] },
     bracelet: { dir: [0.5, -0.9, 0.33], dist: 190, target: [0, -6, -25] },
