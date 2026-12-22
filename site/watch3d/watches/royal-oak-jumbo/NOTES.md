@@ -91,6 +91,7 @@ No `about.light`. `about.views` moves the Side view 2 mm lower.
 - **Heights of the movement's parts**, from how they shade and cover each other in slanted pictures.
 - **The clasp's inside:** depth of the badge's letters, the blades' thickness.
 - **The angles of the case back's and lugs' screw slots**, which are chance on the real watch.
+- **1240 inside the first link:** read on a photograph of the gold watch only.
 - **The night colour,** as above.
 
 ## Not done
