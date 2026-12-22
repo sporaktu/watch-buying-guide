@@ -48,7 +48,7 @@ export async function build({ M, renderer, frozen = false, strap = 'steel' }) {
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   // Night: the blue-green of the maker's lume in the markers, the hour hand and the minute hand, sampled on a dealer's
   // picture in the dark. Set before any part clones M.lume.
-  M.lume.userData.lume = { color: '#20d0c8', strength: 1 };
+  M.lume.userData.lume = { color: '#20d0c8', strength: 0.8 };
   M.lume.color.set(0xf3f5f4);   // by day the inlays are plain white, not the kit's cream
   const F = makeFinish(M);
   const assemble = async (list, into, report, look) => {

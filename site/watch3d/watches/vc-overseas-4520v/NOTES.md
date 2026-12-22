@@ -64,7 +64,7 @@ and clasp, are one set (`WORN` in `index.js`): the new set is built before the o
 | Id | What | Clasp |
 |---|---|---|
 | `steel` | steel bracelet | folding clasp with the frosted cross |
-| `rubber` | dark blue rubber, rows of small half crosses in relief | steel folding clasp, its cover half a Maltese cross |
+| `rubber` | dark blue rubber, rows of small half crosses in relief | steel folding clasp, its cover three arms of a Maltese cross with the strap as the fourth |
 | `leather` | dark blue grained calfskin, pale stitching | the same |
 
 ## Behaviour
@@ -81,6 +81,9 @@ and clasp, are one set (`WORN` in `index.js`): the new set is built before the o
   picks a blue from three tones by how bright that is, so the dial goes from royal blue to near black as it turns and does
   not wash out (`LACQUER` in `dial.js`).
 - **The crystal reflects less than the kit's glass**, front and back, so the dial and the movement keep their colour.
+- **The bezel does not mirror one black flag.** The kit's studio hangs a small black card above the lens, and this wide cone
+  mirrored it whole, as a square that looked like a chip. Near that one direction its reflection is blurred (`mirror()` in
+  `bezel.js`).
 - **The date ring has no teeth**, and nothing drives the hands, wheels or rotor but the page's clock and the camera.
 - **Dark fillers** stand behind the bracelet's joints and in the lug slots.
 
@@ -88,8 +91,8 @@ and clasp, are one set (`WORN` in `index.js`): the new set is built before the o
 
 | Part | Material | Colour by night | Strength | Source |
 |---|---|---|---|---|
-| Eleven markers | `M.lume` | `#20d0c8`, blue-green | 1 | a dealer's picture of a 4520V in the dark, published by Fratello |
-| Hour hand, minute hand | `M.lume` | the same | 1 | the same picture |
+| Eleven markers | `M.lume` | `#20d0c8`, blue-green | 0.8 | a dealer's picture of a 4520V in the dark, published by Fratello |
+| Hour hand, minute hand | `M.lume` | the same | 0.8 | the same picture |
 
 The seconds hand, the prints, the cross and the date do not glow, in the picture or here. By day the inlays are plain white.
 

@@ -152,11 +152,32 @@ function crystal(M) {
   return [put(shell, M.crystal, 'crystal-shell', 20), put(under, M.crystalInner, 'crystal-under', 19), put(body, edgeBody(0.12, 0.3), 'crystal-edge', 18)];
 }
 
+/**
+ * The studio hangs a small black flag above the lens. A flat face or a rod mirrors it as a passing shade, but this wide,
+ * nearly flat cone mirrors it whole, as a black square that reads as a chip in the steel. Near that one direction the
+ * bezel therefore reflects a blurred room; everywhere else it is the kit's mirror.
+ */
+function mirror(M) {
+  const m = M.polished.clone();
+  m.name = 'bezel polish';
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `
+      #ifdef USE_ENVMAP
+        vec3 seen = envMapRotation * transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+        material.roughness = mix( material.roughness, 0.42, smoothstep( 0.915, 0.968, dot( normalize( seen ), vec3( 0.314, 0.768, 0.558 ) ) ) );
+      #endif
+      #include <lights_fragment_maps>`);
+  };
+  m.customProgramCacheKey = () => 'overseas-bezel';
+  return m;
+}
+
 export async function buildBezel({ M, F, report }) {
   const group = new THREE.Group();
   const add = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
   const { geo, H } = polished();
-  add(geo, M.polished, 'bezel');
+  const shine = mirror(M);
+  add(geo, shine, 'bezel');
   // The base ring, brushed round the watch: its top is the floor of the notches and a thin line outside the tabs.
   const top = D.bezelRingTop, out = D.bezelRingR;
   add(lathe([
@@ -181,5 +202,5 @@ export async function buildBezel({ M, F, report }) {
     if (!geo.attributes.normal.array.every(Number.isFinite)) report.warnings.push('bezel: a normal is not a number');
   }
   void F;
-  return { group, dispose() { pale.dispose(); } };
+  return { group, dispose() { pale.dispose(); shine.dispose(); } };
 }
