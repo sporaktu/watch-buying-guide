@@ -19,7 +19,7 @@ const LOOK = {
   flankR: 0.32,              // NOT IN DIMS: [R] the long edges' round, 0.3 to 0.4 wide on 78122 and 78123 enlarged
   hairR: 0.07,               // the edges beside the hairline between two rows
   seamIn: 0.40,              // NOT IN DIMS: [R] the folded edge's oval lies this far inside the outline (78123: 0.35 to 0.45)
-  seamW: 0.09, seamDeep: 0.07,   // [E]
+  seamW: 0.09, seamDeep: 0.03,   // [E] shallow, so that it stays one line from a low angle too
   foldAt: 0.38,              // NOT IN DIMS: [R] the butt joint across the wrist side, share of the link from the watch's end (78122)
   crownMid: 0.03, domeMid: 0.07, rollMid: 0.09, lean: 0.32, // [E] a mirror is never dead flat: how far its normals lean at its edges
   crownOuter: 0.03,
@@ -121,9 +121,9 @@ export function sweep(S, { prof, mid, x0, x1, a, b, skins, crown = 0, dome = 0, 
     if (e.seam) {
       const q = LOOK.seamIn, w = LOOK.seamW, g = LOOK.seamDeep;
       strip(e.face, [flat(e.r), flat(q)]);
-      strip(e.face, [{ dx: 0, d: q, nn: -0.8, nx: 0.6 }, { dx: g, d: q + 0.02, nn: -0.8, nx: 0.6 }]);
+      strip(e.seam, [{ dx: 0, d: q, nn: -0.8, nx: 0.6 }, { dx: g, d: q + 0.02, nn: -0.8, nx: 0.6 }]);
       strip(e.seam, [{ dx: g, d: q + 0.02, nn: 0, nx: 1 }, { dx: g, d: q + w - 0.02, nn: 0, nx: 1 }]);
-      strip(e.face, [{ dx: g, d: q + w - 0.02, nn: 0.8, nx: 0.6 }, { dx: 0, d: q + w, nn: 0.8, nx: 0.6 }]);
+      strip(e.seam, [{ dx: g, d: q + w - 0.02, nn: 0.8, nx: 0.6 }, { dx: 0, d: q + w, nn: 0.8, nx: 0.6 }]);
       strip(e.face, [flat(q + w, 0.04), { mid: true, lean: LOOK.lean }]);
     } else if (e.dark) {
       strip(e.face, [flat(e.r), flat(0.3)]);
