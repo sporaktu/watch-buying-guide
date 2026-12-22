@@ -103,7 +103,8 @@ export function finishMeshes(parts, F, name) {
   return out;
 }
 
-export function buildBracelet({ M, F, report }) {
+// F is left out only by tools/watch3d-loopcheck.mjs, which runs this in node to read report.bracelet.
+export function buildBracelet({ F = {}, report }) {
   const { L, failures, summary } = solveBand();
   if (report) {
     report.bracelet = summary;
