@@ -146,7 +146,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const tail = Math.min(...six.map(q => q.u0)), buckle = Math.max(...twelve.map(q => q.u1)), slide = Math.max(4 - tail, Math.min(buckle - 10 - tail, short));
       // The buckle is on the short half, and stays there; the long one runs through it, and climbs where the buckle is.
       const six6 = has - tail > buckle, long = six6 ? six : twelve, held_ = six6 ? 0 : slide, by = six6 ? slide : -slide;
-      const line = (list) => { const p = []; for (const q of list) q.part.along(q, (y, z) => { const u = W.locate(y, z); p.push([u, W.height(y, z, u)]); }); return p; };
+      const line = (list) => { const p = []; for (const part of new Set(list.map(q => q.part))) part.along(list.filter(q => q.part === part), (y, z) => { const u = W.locate(y, z); p.push([u, W.height(y, z, u)]); }); return p; };
       const on = layers(line(long), line(six6 ? twelve : six), has, six6 ? 1 : 0), tip = on.rise(by);
       const first = (q) => q.part.o.name.split(',')[0], named = (list, q) => q.part.o.name && list.some(s => first(s) === first(q));
       let c0 = six6 ? buckle - 14 : tail - 8, c1 = six6 ? buckle + 8 : tail + 14;
@@ -250,14 +250,23 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const o = b.o, many = o.isInstancedMesh, { of, count } = many ? { of: null, count: o.count } : piecesOf(o.geometry);
       const part = { o, of, us: many ? null : new Float32Array(of.length), pieces: Array.from({ length: count }, () => ({ part: null, n: 0, u0: Infinity, u1: -Infinity, x0: Infinity, x1: -Infinity })) };
       corners(o, (x, y, z, i, c) => { const k = many ? c : of[i]; if (k < 0) return; const u = W.locate(y, z), q = part.pieces[k]; if (!many) part.us[i] = u; q.n++; q.u0 = Math.min(q.u0, u); q.u1 = Math.max(q.u1, u); q.x0 = Math.min(q.x0, x); q.x1 = Math.max(q.x1, x); });
-      part.each = (q, fn) => { const k = part.pieces.indexOf(q); corners(o, (x, y, z, i, c) => { if ((many ? c : of[i]) === k) fn(x, y, z); }); };
-      // along its edges too, which can be long: fn(y, z) for points a millimetre apart
-      part.along = (q, fn) => {
-        const k = part.pieces.indexOf(q); if (many) { part.each(q, (x, y, z) => fn(y, z)); return; }
-        const P = []; corners(o, (x, y, z) => { P.push(y, z); });
-        faces(o.geometry, (t) => { if (of[t[0]] !== k) return; for (let j = 0; j < 3; j++) { const a = 2 * t[j], b = 2 * t[(j + 1) % 3], n = Math.max(1, Math.ceil(Math.hypot(P[a] - P[b], P[a + 1] - P[b + 1]))); for (let i = 0; i < n; i++) fn(P[a] + (P[b] - P[a]) * i / n, P[a + 1] + (P[b + 1] - P[a + 1]) * i / n); } });
+      // The corners of each piece, sorted out once, when they are first asked for: there can be thousands of pieces.
+      let P = null, start, list;
+      const sort = () => {
+        const n = o.geometry.getAttribute('position').count * (many ? o.count : 1), own = new Int32Array(n).fill(-1), N = n / (many ? o.count : 1); P = new Float32Array(3 * n);
+        corners(o, (x, y, z, i, c) => { const a = many ? c * N + i : i; P[3 * a] = x; P[3 * a + 1] = y; P[3 * a + 2] = z; own[a] = many ? c : of[i]; });
+        start = new Int32Array(count + 2); for (const k of own) if (k >= 0) start[k + 2]++;
+        for (let k = 2; k < start.length; k++) start[k] += start[k - 1];
+        list = new Int32Array(start[count + 1]); for (let a = 0; a < n; a++) if (own[a] >= 0) list[start[own[a] + 1]++] = a;
       };
-      part.pieces.forEach((q) => { q.part = part; q.kind = `${[].concat(o.material)[0].uuid}|${q.n}|${Math.sign(Math.round((q.x0 + q.x1) / 4))}`; });
+      part.each = (q, fn) => { if (!P) sort(); for (let i = start[q.k]; i < start[q.k + 1]; i++) { const a = 3 * list[i]; fn(P[a], P[a + 1], P[a + 2]); } };
+      // along the edges of the pieces named too, which can be long: fn(y, z) for points a millimetre apart
+      part.along = (some, fn) => {
+        if (!P) sort(); if (many) { for (const q of some) part.each(q, (x, y, z) => fn(y, z)); return; }
+        const mine = new Set(some.map(q => q.k));
+        faces(o.geometry, (t) => { if (!mine.has(of[t[0]])) return; for (let j = 0; j < 3; j++) { const a = 3 * t[j], b = 3 * t[(j + 1) % 3], dy = P[b + 1] - P[a + 1], dz = P[b + 2] - P[a + 2], n = Math.max(1, Math.ceil(Math.hypot(dy, dz))); for (let i = 0; i < n; i++) fn(P[a + 1] + dy * i / n, P[a + 2] + dz * i / n); } });
+      };
+      part.pieces.forEach((q, k) => { q.part = part; q.k = k; q.kind = `${[].concat(o.material)[0].uuid}|${q.n}|${Math.sign(Math.round((q.x0 + q.x1) / 4))}`; });
       parts.push(part);
     }
     const did = lengthen(parts, W, lines, section, top, lug); W = did.W;
