@@ -132,12 +132,12 @@ Against the mean of the two ends the model is within 2% everywhere. The model is
 Brushed bezel, middle tone: maker 205, model 207 in the display-case light and 166 in the classic studio.
 
 ## Measures
-22 source files, about 3,150 lines. 335,549 triangles and 102 draw calls with the shadow pass, 75 geometries, 18 textures.
+22 source files, about 3,200 lines. 335,579 triangles and 104 draw calls with the shadow pass, 77 geometries, 19 textures.
 Triangles by part, before the shadow pass:
 
 | Part | Triangles | Part | Triangles |
 |---|---|---|---|
-| dial | 76,207 | bezel | 10,608 |
+| dial | 76,237 | bezel | 10,608 |
 | movement and rotor | 76,642 | clasp | 9,310 |
 | bracelet | 50,498 | back | 5,266 |
 | case and crown | 12,694 | hands | 2,600 |
