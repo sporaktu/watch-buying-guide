@@ -66,6 +66,9 @@ No photograph of this watch glowing was found, so the green is an estimate from 
 - **Polished steel has a brighter studio of its own behind the watch** (`room.js`, plain light only): with the kit's, the
   case's underside, the back's ring and the clasp's ends mirrored bare dark walls. The display case and the wrist view
   put their own rooms in its place.
+- **The case's underside takes the display case's soft lamps**: one flat mirror there showed a single dark patch of the room.
+- The wall round the dial shows what lies under it on the dial, computed for each point, because the studio's reflections
+  know nothing of the dial. Lamps' glints on it are held down, or they shone blue at night.
 - The bezel's print is drawn as bare metal with a coarse grain, as the maker's picture shows it, a little coarser than real
   so that it still reads at the size of the page.
 - Each link's top is shaped for its own joints, so that the bracelet reads as one band. Real links are all alike.
@@ -75,6 +78,9 @@ No photograph of this watch glowing was found, so the green is an estimate from 
 
 - The heights inside the crystal, the crystal's own thickness, the depth of the thumb notch in the clasp and everything on
   the clasp's wrist side beyond what the open-clasp picture shows.
+- On the dial: the fine print's place and shapes and the day wheel's other letters rest on one reviewer's photograph; only M, O,
+  N, S, U, F, R, I and the figures 1, 2, 3 and 6 were seen. The 5's height over the dial (0.14) is by eye.
+- On the case: how far the flank is hollowed under the guards, the edge roundings, and the crown's ridge depth (0.21).
 - The slotted and plain pin ends change sides between the two halves: seen on one side, inferred on the other.
 - The colours of the sisters come from one maker's picture each.
 - **Movement:** its scale rests on a rotor 27.2 mm across; the tooth counts (63 on the ratchet wheel, from the arc that shows),
@@ -91,6 +97,11 @@ No photograph of this watch glowing was found, so the green is an estimate from 
   photographs, and the rotor's left slot shows pale bridge where the photograph is dark.
 - The small print on the back's glass and on the rotor is set in Jost, a little wider than the real letters. The places of
   `4R36-07G0`, `A0` and the horseshoe come from one slanted picture. WATER RESISTANT is hard to read at a slant.
+
+- The flank's upper edge lies up to 0.7 mm below the measured line in the last millimetre before a lug tip, where it is steep:
+  about 0.2 mm sideways. Hairline gaps of up to 0.04 mm run where the flank meets the slope under a tip.
+- The lower crown guard's polished face goes nearly black between highlights in the display case, as polished steel there does.
+- The fan of light on the dial is weaker in the display case than in the plain light.
 
 ## Not done
 
