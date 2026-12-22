@@ -95,10 +95,11 @@ export async function buildLcd({ report }) {
   const colon = add(flat(figure(':', at.colon), z), ink, 'display colon');
   if (columns('10:08') !== ROW_COLUMNS || lay('10:08', null).length !== ['1', '0', ':', '0', '8'].reduce((n, ch) => n + dots(ch).join('').replace(/0/g, '').length, 0)) report.warnings.push('lcd: 10:08 does not fill the upper row');
 
-  // The light: the ground turns blue and the figures white-blue; a soft wash lies on the dial from the lamp between 4 and 5.
+  // The light: the ground turns blue and the figures white-blue; the lamp lights its own
+  // panel between 4 and 5 and hardly anything else (Casio's picture of the light, catalogue im-021; G-Central: it does not reach the hands well).
   const N = 64, px = new Uint8Array(N * N * 4), c = new THREE.Color(LED.spill), R = D.ringR, la = 135 * Math.PI / 180, lx = 14.3 * Math.sin(la), ly = 14.3 * Math.cos(la);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i + 0.5) / N * 2 * R - R, y = (j + 0.5) / N * 2 * R - R, d = Math.hypot(x - lx, y - ly), e = 0.10 + 0.75 * Math.exp(-(d * d) / 60), k = (j * N + i) * 4;
+    const x = (i + 0.5) / N * 2 * R - R, y = (j + 0.5) / N * 2 * R - R, d = Math.hypot(x - lx, y - ly), e = 0.008 + 0.30 * Math.exp(-(d * d) / 7) + 0.05 * Math.exp(-(d * d) / 40), k = (j * N + i) * 4;
     px[k] = c.r * e * 255; px[k + 1] = c.g * e * 255; px[k + 2] = c.b * e * 255; px[k + 3] = 255;
   }
   const wash = new THREE.DataTexture(px, N, N); wash.magFilter = wash.minFilter = THREE.LinearFilter; wash.needsUpdate = true;

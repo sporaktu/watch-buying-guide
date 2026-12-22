@@ -26,7 +26,7 @@ export const COL = {
   glow: '#8df0b0',         // the lume at night: inferred
 };
 /** The light: a white-blue LED behind the display and one under the ring between 4 and 5 [M, CATALOG light picture]. */
-export const LED = { ground: '#2f57d8', ink: '#c9f6ff', spill: '#a9bcff' };
+export const LED = { ground: '#3468b4', ink: '#c9f0ff', spill: '#a9b8e6' };
 
 /** The fine even grain of moulded resin: a tileable normal map (its tile is TILE mm). */
 export const GRAIN_TILE = 5;
