@@ -72,12 +72,12 @@ function twoTone(m) {
 
 // The fluted bezel: 148 flat faces, each one tone, white beside black nearly all the way round. A room baked into a map is too
 // soft for that, so the stripes are drawn here from the direction a face mirrors. Two tables, for the faces on either side of a
-// ridge: 144 tones each round the compass, 0 to z, read off Rolex's front picture of the 126334-0001 [R]. Seen from there every
-// face has the tone it has on the picture; as the watch turns the stripes run through the faces, as they do on the real one.
+// ridge: 144 tones each round the compass, 0 to z, read off Rolex's front picture of the 126334-0001 [R]. Seen from there (6.2 degrees
+// below square on) every face has the tone it has on the picture; as the watch turns the stripes run through the faces, as they do on the real one.
 // Like the two tones of the hands this is a drawing aid. It is as strong as the room: night dims it, the display case all but hides it.
 const STRIPES = [
-  'uu000077ggllzzzzzzyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyxxwww000000zzzzzzzzzxxwwvvqkkee0003377aaxzzzzzzzzzssff722000000kqqrrssttuu',
-  'baffwwwuuxxyyzzzzzzyyzzggg0000iizzvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvssmmcc00000sshh00000ccjoonnnnmllkkkkj000000iiiii00lqqqqssuunnaabbccb',
+  'sttuuuu000077ggllzzzzzyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyyxxww000000zzzzzzzzzzxxwwvvqqqkkee000033777aaxxzzzzzzzzzzzssff7722000000kkkqqrs',
+  'bbccbbaaffwuuxxyyzzzzzyyzzg0000iizvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvssmcc0000000sshh000000ccjjjoonnnnmmllkkkkkjj000000iiiiiii00llqqqqssuunnaa',
 ];
 /** The light that the stage's tone curve turns into this tone of the picture, 0 to 35. */
 function lightFor(tone) {
@@ -87,7 +87,7 @@ function lightFor(tone) {
 }
 function striped(m) {
   const before = m.onBeforeCompile, k = m.customProgramCacheKey();
-  const table = (name, s) => `const float ${name}[ 144 ] = float[ 144 ]( ${[...s].map((h) => lightFor(parseInt(h, 36)).toFixed(3)).join(', ')} );\n`;
+  const table = (name, s) => `const float ${name}[ ${s.length} ] = float[ ${s.length} ]( ${[...s].map((h) => lightFor(parseInt(h, 36)).toFixed(3)).join(', ')} );\n`;
   m.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r);
     // flute: 1 on the faces clockwise of a ridge, -1 on the others (fluted.js)
