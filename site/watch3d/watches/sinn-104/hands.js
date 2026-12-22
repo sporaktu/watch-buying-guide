@@ -93,13 +93,13 @@ export async function buildHands({ M, F, report }) {
   const air = [['hour hand over the dial', h.z[0] - 0.04 - D.dialZ - 0.045], ['minute hand over the hour hand', m.z[0] - 0.04 - h.z[1] - 0.03],
     ['seconds hand over the minute hand', HANDS.second.z[0] - 0.03 - m.z[1] - 0.03], ['hub under the crystal', D.glassUnder - CAP]];
   for (const [what, gap] of air) if (gap < 0.1) report.warnings.push(`hands: ${what}: ${gap.toFixed(3)} mm, under 0.1`);
-  const shown = report.hands = { hour: 0, minute: 0, second: 0 };
-  const round = v => Math.round(v * 1e4) / 1e4;
+
   /** The reader's local time: the hour and minute hands move smoothly, the seconds hand in eighths of a second. */
   function tick(now) {
     const s = now.getSeconds() + now.getMilliseconds() / 1000, mins = now.getMinutes() + s / 60;
-    shown.hour = round(((now.getHours() % 12) + mins / 60) * 30); shown.minute = round(mins * 6); shown.second = round(Math.floor(s * BEAT + 1e-6) / BEAT * 6);
-    hour.rotation.z = -shown.hour * DEG; minute.rotation.z = -shown.minute * DEG; second.rotation.z = -shown.second * DEG;
+    hour.rotation.z = -((now.getHours() % 12) + mins / 60) * 30 * DEG;
+    minute.rotation.z = -mins * 6 * DEG;
+    second.rotation.z = -Math.floor(s * BEAT + 1e-6) / BEAT * 6 * DEG;
   }
   return { group, tick };
 }

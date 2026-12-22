@@ -7,10 +7,10 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
-// NOT IN DIMS: the case is a little smaller than D.caseR (20.3). From the front, white shows through the floors of the bezel's
+// [R] The case is a little smaller than the bezel. From the front, white shows through the floors of the bezel's
 // notches (r 20.05 to 20.1); in the side pictures the case's outline at 12 o'clock is at 19.9 to 20.0, and the flank meets the
 // lugs at y 12.6, as a radius of 19.7 would.
-const CASE_R = 19.8;
+const CASE_R = D.caseR;
 const LOWER = { r: [19.45, 19.72], z: 1.22 };       // [R] the satin part under the flank, down to the screwed back
 // NOT IN DIMS: the polished ring in the gap between case and bezel, [R] side pictures: outline at 12 o'clock r 19.6.
 const GAP_RING = { r: 19.5, z: [6.4, 6.95] };       // its top runs 0.09 into the bezel's underside
@@ -22,9 +22,8 @@ const HOLLOW = 17;
 
 const TIP = [0.4845, 0.8749];                       // across the slanted end, from D.lugTipIn and D.lugTipOut
 const LUG = {
-  // NOT IN DIMS: the top facet falls 0.67 along the lug and 0.375 outward (D's lugTop has 0.71 and 0.49). In the side pictures
-  // the facet's inner and outer edges are 1.19 apart in height at y 19.8, over 3.17 mm of width. On the inner edge, where the
-  // end link meets it, the two agree within 0.15.
+  // [R] The top facet falls 0.67 along the lug and 0.375 outward, as lugTop in dims.js says. In the side pictures
+  // the facet's inner and outer edges are 1.19 apart in height at y 19.8, over 3.17 mm of width.
   top: { n: [0.375, 0.67, 1], p: [D.lugGap / 2, 19.8, 4.47] },
   // NOT IN DIMS: between the top facet and the flat side runs a steep facet, 0.32 wide seen from the front and 0.9 tall.
   // `low` is its lower edge on the side plane as [y, z] at two places.
@@ -447,7 +446,7 @@ export function buildCase({ M, F, report }) {
   const must = (ok, what) => { if (!ok) report.warnings.push(`case: ${what}`); };
   must(Math.abs(2 * lug.reach - D.lugSpan) < 0.12, `the lugs span ${(2 * lug.reach).toFixed(2)}, not ${D.lugSpan}`);
   must(Math.abs(lug.low - D.lugLowZ) < 0.02, `the lugs reach down to ${lug.low.toFixed(2)}, not ${D.lugLowZ}`);
-  must(CASE_R < D.caseR + 0.001 && CASE_R > GAP_RING.r, 'the flank, the gap ring and dims.js disagree');
+  must(CASE_R > GAP_RING.r, 'the flank, the gap ring and dims.js disagree');
   must(Math.abs(CROWN.dome + CROWN.relief - D.crownTip) < 0.05, 'the crown\'s S does not reach the measured tip');
   must(D.crownR < RECESS - 0.2, 'the crown rubs on its guards');
   must(triangles < 90000, `${triangles} triangles`);

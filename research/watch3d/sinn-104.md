@@ -46,7 +46,7 @@ Front 23.6 px/mm, centre (821.5, 1270) of the 1640 x 2540 picture; sides 24.2 px
 | Part | Radius or size, mm |
 |---|---|
 | Bezel teeth: tips, floors | 20.5, 20.1 |
-| Teeth | groups of 7 notches between 12 plain lands at the hours, each land 9.5 degrees wide, the notches 3.05 degrees apart |
+| Teeth | groups of 7 notches between 12 plain lands at the hours, each land 9.5 degrees wide, the notches 3.2 degrees apart |
 | Insert | 19.5 to 16.52, sloping up inward |
 | Insert's minute ticks, thin | 17.56 to 16.55, 0.22 wide, every minute |
 | Insert's five-minute blocks | 0.74 wide, 17.50 to 16.55 under the small numerals, 17.25 to 16.55 under the large |
@@ -76,8 +76,8 @@ Heights from the lowest point of the back, from the side pictures: back ring to 
 below the back.
 
 Lugs: in plan the inner side is straight at 10.0, the end is cut at a slant from (10.0, 23.25) to (13.07, 21.55), and the outer
-side runs straight from there to (14.77, 14.2). The top is one flat facet, z = 23.43 - 0.71 y - 0.49 x, meeting the flat side in
-a crisp edge. Crown 5.86 across, 23.3 out, with a domed polished cap to 24.35 carrying an S in relief, about 24 flutes. Guards:
+side runs straight from there to (14.77, 14.2). The top is one flat facet, z = 21.49 - 0.67 y - 0.375 x, and a steep
+facet 0.32 wide and 0.9 tall joins it to the flat side. The round case is 19.8 in radius. Crown 5.86 across, 23.3 out, with a domed polished cap to 24.35 carrying an S in relief, 22 flutes. Guards:
 a flat face at x 20.95 from y 2.93 to 4.71, a slope to the case at 5.6 and another towards the crown.
 
 Back, 12 up: brushed round, engraving ring 19.38 to 15.7, a fine step, then a ring to 13.0 with six round key holes 1.6 across

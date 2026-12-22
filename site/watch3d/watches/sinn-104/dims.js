@@ -6,7 +6,7 @@
 export const DEG = Math.PI / 180;
 
 export const D = {
-  caseR: 20.3,             // [R] the round mid-case, a hair inside the bezel's teeth
+  caseR: 19.8,             // [R] the round mid-case: white shows between it and the floors of the bezel's teeth
   flankZ: [1.32, 6.03],    // [R] the polished band round the case
   caseTop: 6.33,           // [R]
   lugGap: 20,              // [M]
@@ -43,7 +43,7 @@ export const CLASP = {
 };
 
 /** Height of a lug's top face at (|x|, |y|): one flat facet that falls along the lug and outward. */
-export const lugTop = (x, y) => 23.43 - 0.71 * Math.abs(y) - 0.49 * Math.abs(x);
+export const lugTop = (x, y) => 21.486 - 0.67 * Math.abs(y) - 0.375 * Math.abs(x);
 
 /** What must hold for the parts to meet. Returns a list of failures. */
 export function checkDims(d = D, h = HANDS) {
