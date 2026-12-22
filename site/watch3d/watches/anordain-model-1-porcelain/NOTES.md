@@ -111,7 +111,7 @@ does, so the ordinary light, the display case and night need nothing special.
 - **Once in all the pictures taken, a frame of the Plum Fumé came out without its dial and back**, though a hand was drawn (display-case
   light, `cam=0,-25,34,0,13,4.6`, 1100 by 1100 at scale 1.5, on a page that had just shown other pictures, the graphics card busy). Both
   watches are put together by this folder's `assemble.js`, so it could happen here too. The same camera 30 times over five fresh loads
-  at 600 by 600 was always right, which is not the same conditions; the cause was not found.
+  at 600 by 600 was always right, and so was it twice more at the same size on a page used before. The cause was not found.
 
 ## Not done
 
