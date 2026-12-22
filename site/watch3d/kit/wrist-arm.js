@@ -205,7 +205,7 @@ export function skinMaps(rand) {
       const s = seeds[((cv + j + C) % C) * C + (cu + i + C) % C], e = hypot((cu + i + s[0] - u) * 0.85, cv + j + s[1] - v);
       if (e < a) { b = a; a = e; } else if (e < b) b = e;
     }
-    fine[y * S + x] = -Math.exp(-(((b - a) / 0.13) ** 2)) + 0.25 * (rand() - 0.5);
+    fine[y * S + x] = -Math.exp(-(((b - a) / 0.2) ** 2)) + 0.25 * (rand() - 0.5);
     mott[y * S + x] = 0.5 + 0.25 * Math.sin(2 * Math.PI * (x + 40 * Math.sin(2 * Math.PI * y / S)) / S) * Math.sin(4 * Math.PI * y / S);
   }
   const grain = new Uint8Array(S * S * 4), F = (x, y) => fine[((y + S) % S) * S + (x + S) % S];

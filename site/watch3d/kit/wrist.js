@@ -31,7 +31,7 @@ const LIGHT = {
   back: { dir: [0.6, -0.5, 0.62], share: 0.22, color: 0xfff0dc },
 };
 /** What night keeps here: a room at dusk with a lamp on, not the dark (kit/night.js). */
-const EVENING = { env: DUSK, lamp: 0.03, color: 0xffb877, strength: 0.32, dir: [0.35, 0.72, 0.42] };
+const EVENING = { env: DUSK, lamp: 0.045, color: 0xffcfa0, strength: 0.42, dir: [0.35, 0.72, 0.42] };
 
 export function makeWrist({ renderer, scene, camera, container, ask }) {
   let on = false, mm = GIRTH, stop = 'wearer';
@@ -215,7 +215,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec3 pale = vec3( 0.90, 0.765, 0.70 ) * ( 0.95 + 0.1 * broad.a );
           pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.77, 0.735 ), clamp( ( deep.g - 0.25 ) * 1.3, -0.3, 1.0 ) );        // pinker over the knuckles
           pale *= mix( vec3( 1.0 ), vec3( 0.56, 0.775, 0.86 ), deep.r * 0.66 );                                  // the veins: what red goes in does not come out
-          pale *= 1.0 - 0.13 * fine.b;
+          pale *= 1.0 - 0.07 * fine.b;
           vec3 at_ = vArm - ${g3(nail)}; vec2 nq = vec2( dot( at_, ${g3(along)} ) + 0.5, dot( at_, ${g3(new THREE.Vector3().crossVectors(up, along))} ) );
           nail = smoothstep( 1.06, 0.98, pow( pow( abs( nq.x / 7.6 ), 3.0 ) + pow( abs( nq.y / 5.9 ), 3.0 ), 1.0 / 3.0 ) ) * smoothstep( 0.35, 0.5, dot( normalize( vOut ), ${g3(up)} ) );
           pale = mix( pale, mix( vec3( 0.84, 0.58, 0.51 ), vec3( 0.87, 0.80, 0.74 ), smoothstep( 5.2, 6.2, nq.x ) ), nail );
@@ -225,7 +225,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += 0.66 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          slope += 0.42 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
         }`)
@@ -321,7 +321,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
         if (!m.isMeshStandardMaterial || dressed.has(m)) continue;
         dressed.set(m, { envMap: m.envMap, intensity: m.envMapIntensity, rotation: m.envMapRotation.clone() });
         const clear = m.transparent && m.metalness < 0.5;
-        m.envMapIntensity = strength * (clear ? 0.5 : m.metalness < 0.5 ? 0.85 : 1);
+        m.envMapIntensity = strength * (clear ? 0.5 : m.metalness < 0.5 ? 0.85 : m.defines && 'BRUSHED_ROOM' in m.defines ? 1.35 : 1);   // brushed steel gathers light from all round, the picture's bright window too
       }
     });
     hang();

@@ -129,16 +129,16 @@ const v3 = (a) => `vec3( ${a.map(x => x.toFixed(4)).join(', ')} )`, f = (x) => x
 const LIT = `
   uniform float dusk; uniform float gain; uniform float glare;
   vec3 lit( vec3 p, vec3 n ) {
-    vec3 e = vec3( 0.0 ), sky = mix( vec3( 2.5, 2.85, 3.2 ), vec3( 0.16, 0.17, 0.3 ), dusk );
+    vec3 e = vec3( 0.0 ), sky = mix( vec3( 2.5, 2.85, 3.2 ), vec3( 0.26, 0.28, 0.44 ), dusk );
     for ( int i = 0; i < 6; i ++ ) {
       vec3 w = vec3( mix( ${f(DOOR[0])}, ${f(DOOR[1])}, ( float( i / 2 ) + 0.5 ) / 3.0 ), ${f(AHEAD)}, i % 2 == 0 ? -0.55 : 0.5 ) - p;
       float d2 = max( dot( w, w ), 0.12 ); w *= inversesqrt( d2 );
       e += sky * max( dot( n, w ), 0.0 ) * max( w.y, 0.0 ) / d2 * ${f((DOOR[1] - DOOR[0]) * (DOOR[2] - FLOOR) / 6 / Math.PI)};
     }
     // day: what the sunlit floor sends up is warm. dusk: what the lamp leaves in the room
-    e += mix( mix( vec3( 0.78, 0.79, 0.82 ), vec3( 0.74, 0.66, 0.56 ), 0.5 - 0.5 * n.z ), vec3( 0.05, 0.036, 0.026 ), dusk );
+    e += mix( mix( vec3( 0.78, 0.79, 0.82 ), vec3( 0.74, 0.66, 0.56 ), 0.5 - 0.5 * n.z ), vec3( 0.085, 0.068, 0.056 ), dusk );
     vec3 l = ${v3(LAMP)} - p; float d2 = dot( l, l ) + 0.03; l *= inversesqrt( d2 );
-    e += dusk * vec3( 0.5, 0.27, 0.115 ) * ( 0.35 + 0.65 * max( dot( n, l ), 0.0 ) ) / d2;
+    e += dusk * vec3( 0.72, 0.46, 0.27 ) * ( 0.35 + 0.65 * max( dot( n, l ), 0.0 ) ) / d2;
     return e;
   }`;
 
