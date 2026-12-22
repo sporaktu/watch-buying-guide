@@ -8,7 +8,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { BAND, DEG, solveBand, plateProfile, tongueProfile, widthAt, archAt, place } from './band.js';
 import { D } from './dims.js';
-import { BRUSH_TILE, merge, polyArea, polyNormals } from '../../kit/geo.js';
+import { BRUSH_TILE, merge, polyArea, polyNormals, roundPoly } from '../../kit/geo.js';
 
 export const BRACELET = { ...BAND };
 
@@ -19,6 +19,9 @@ const LOOSE = 5;                               // [R] links 6 to 11 come out: ea
 const ARROW = { long: 2.4, head: 0.95, wide: 0.8, shaft: 0.26 };             // [R] on site-03
 const BAR = { heading: -20 * DEG, back: 0.2, side: 0.2, block: 4.3, lip: 0.55, end: 20.5 };   // [E] the T bar: its tilt, its play in the slot, where the spring bars show
 const REACH = BAND.reach;
+// The bar's upper face, which closes the notch in the case: a brushed strip from the notch's roof down and outwards, [y, z] going round it.
+// On retro-01 it runs from pixel row 2047 to 2063 at 6 o'clock; at 12 the case hides it from that camera. [R] face [E] the rest
+const SILL = [[20.1, 2.47], [20.72, 2.47], [20.97, 1.4], [20.9, 1.2], [20.1, 1.2]];
 const NIGH = [0.35, 0.03, 0.06];               // [R] how light the metal is down that gap: the plate's end at its top and at the pin's height, the tongue
 
 // ---- small surfaces, each turned to face the way its normals say
@@ -177,6 +180,10 @@ export function buildBracelet({ F, report }) {
     // `put` adds what a piece made to the lot, moved to its place; the 6 o'clock half is the same half turned about z
     const put = (make, m) => { const out = empty(), at = make(out) || m; for (const k in out) for (const g of out[k]) { g.applyMatrix4(at); if (down) g.applyMatrix4(turn); all[k].push(g); } };
     put((out) => lugBar(out, o));
+    put((out) => {
+      tongue(out, outline(roundPoly(SILL, 0.06, 5)), D.slotX - 0.12, 0);
+      out.shaded.push(...out.satin.splice(0).map(g => shade(g, (x, y, z) => 1 - 0.4 * Math.max(0, Math.min(1, (z - 1.7) / 0.75)))));   // darker under the roof
+    }, new THREE.Matrix4());
     for (let k = 0; k < H.n; k++) put((out) => { link(out, k, o); }, new THREE.Matrix4().makeTranslation(0, ...H.pins[k]).multiply(new THREE.Matrix4().makeRotationX(H.heading[k])));
     // in every joint a dark bar from inside the one plate to inside the next, at the angle this joint stands at
     const still = new THREE.Matrix4();
