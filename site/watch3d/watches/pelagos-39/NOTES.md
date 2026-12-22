@@ -84,7 +84,8 @@ seconds hand.
 
 ## Light
 
-`about.light` is unchanged.
+`about.light` is unchanged. In the display-case light (`?display=1`) the dial stays readable and no material needs a
+`sparkle` tag: everything on this watch is satin, blasted or matt, so little of it flashes, as on the real one.
 
 ## Behaviour
 
@@ -176,7 +177,7 @@ Along the band itself, link by link against Tudor's flat picture, the six links'
 
 13 files, 4,291 lines. On the bracelet 456,871 triangles, 129 draw calls, 60 geometries and 14 textures; on
 the rubber strap 234,517, 78, 47 and 13. By night on the bracelet 456,871, 129, 61 and 23.
-The dial's picture paints in 106 ms and the watch shows within about two seconds of opening the page.
+The dial's picture paints in 81 ms and the watch shows within about two seconds of opening the page.
 
 | Part | Triangles | Allowed |
 |---|---|---|
@@ -200,8 +201,8 @@ ES 3.2).
 
 - `checkDims()`: nothing wrong; seen to fail with one size changed.
 - `node tools/watch3d-loopcheck.mjs . pelagos-39`: PASS; seen to fail with `segments=3`.
-- `tools/watch3d-shots.sh --scale 2`, strict: exit 0 on the bracelet, on the rubber strap and by night. No console
-  message, no failed request, no warning.
+- `tools/watch3d-shots.sh --scale 2`, strict: exit 0 on the bracelet and on the rubber strap, by day and by night,
+  and on the bracelet in the display-case light. No console message, no failed request, no warning.
 - The page under a real pointer: dragging, both zoom buttons, reset, night and day, and the six views all do what they
   should, and the watch returns to the same picture. The same script fails when it presses beside the buttons.
 - The live clock: hands within a second of the computer's time. Bracelet and rubber strap swapped six times, with no growth
