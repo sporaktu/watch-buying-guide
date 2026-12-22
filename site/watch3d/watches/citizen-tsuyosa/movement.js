@@ -30,10 +30,10 @@ const H_UNDER = H_TOP - 1.18;                    // [E] the bridges' undersides
 const H_WHEEL = H_TOP - 1.25, H_BALANCE = H_TOP - 1.62, H_PALLET = H_TOP - 2.2;   // [E] in the order the pictures show them overlap
 const H_PLATE = H_TOP - 1.95;                    // [M] the main plate's back face
 const H_STEEL = H_TOP - 2.85, H_FLOOR = H_TOP - 3.2, H_BACK = H_TOP - 4.3;      // [E] the well under the balance, the plain plate behind all
-const WALL_R = D.backGlassR + 0.08;              // the dark wall that closes the gap between movement and back ring
+const WALL_R = D.backGlassR + 0.08;              // the wall that closes the gap between movement and back ring
 
 // Gilt: warm brass gold. abtw_8 in daylight reads #e5cf9e on the rotor and #b89c63 on the bridge, 1260_1 #ddb884 and #c59f6e.
-const GILT = { rotor: 0xe5c892, bridge: 0xd9b87c, brushed: 0xf3d190, edge: 0xf0cf92, wheel: 0xf0cd8a, dark: 0x8a6c42 };
+const GILT = { rotor: 0xe5c892, bridge: 0xd9b87c, brushed: 0xf3d190, edge: 0xf0cf92, wheel: 0xf0cd8a, dark: 0x7e6a49 };
 const GREY = { plate: 0xb0aca8, steel: 0xb4b3b5, reg: 0xa19ea0, disc: 0xa9a3a1 };
 
 const ccw = (l) => (polyArea(l) < 0 ? l.slice().reverse() : l);
@@ -386,12 +386,12 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
     add('plate', face(circle(o0, 13, 90), H_FLOOR), (z, x, y) => (Math.hypot(x - B.at[0], y - B.at[1]) < 5.3 ? 0.5 : 0.3));
     // the wide round hole beside the bridges holds a polished steel head: half bright, half dark on abtw_8, all dark on the maker's
     const hd = P.HOLES[0]; add('steel', turned(hd.at, [...Array.from({ length: 11 }, (_, i) => [1.2 * i / 10, H_PLATE - 0.08 - 0.13 * (i / 10) ** 2]), [1.26, H_PLATE - 0.27], [1.27, H_PLATE - 0.6]], 56), (z, x, y) => 0.8 + 0.34 * Math.sin(Math.atan2(y - hd.at[1], x - hd.at[0]) + 0.9) * Math.min(1, Math.hypot(x - hd.at[0], y - hd.at[1])));
-    add('plate', turned(o0, [[R - 0.05, H_PLATE - 0.75], [D.movR, H_PLATE - 0.75], [D.movR, H_BACK]], 120), 0.3);
+    add('plate', turned(o0, [[R - 0.05, H_PLATE - 0.75], [WALL_R + 0.02, H_PLATE - 0.75]], 120), 0.5);      // the plate's lower ledge, out to the wall: no black gap round the rotor from close by
     add('shadow', turned(o0, [[0, H_BACK], [WALL_R + 0.02, H_BACK]], 90), 1);
-    // the wall between the movement and the back ring mirrors the gilt beside it (1260_1, abtw_8): dark at its foot, warm half way, grey above
+    // the wall between the movement and the back ring: the plate's grey, a little warm half way up, where it mirrors the gilt (1260_1, abtw_8)
     const w = turned(o0, [[WALL_R, H_BACK], [WALL_R, H_PLATE], [WALL_R, H_RING], [WALL_R, H_TOP + 0.1], [WALL_R, -D.backGlassUnder - 0.02]], 120), n = w.attributes.normal, q = w.attributes.position;
     for (let i = 0; i < n.count; i++) n.setXYZ(i, -q.getX(i) / WALL_R, -q.getY(i) / WALL_R, 0);
-    add('steel', w, (z) => (z < H_PLATE - 0.01 ? [0.015, 0.012, 0.01] : z < H_PLATE + 0.01 ? [0.07, 0.052, 0.03] : z < H_RING + 0.01 ? [0.2, 0.145, 0.08] : z < H_TOP + 0.11 ? [0.3, 0.235, 0.15] : [0.26, 0.25, 0.25]));
+    add('steel', w, (z) => (z < H_PLATE + 0.01 ? [0.3, 0.29, 0.28] : z < H_RING + 0.01 ? [0.37, 0.34, 0.3] : z < H_TOP + 0.11 ? [0.42, 0.385, 0.34] : [0.42, 0.41, 0.41]));
     lay('plate', plate(ccw(smooth(P.CRESCENT, true)), { z0: H_FLOOR, z1: H_PLATE - 0.4, bevel: 0.03 }), 0.72, 'plate');
     lay('steel', plate(ccw(smooth(P.LEVER, true)), { z0: H_PLATE - 0.45, z1: H_PLATE - 0.12, bevel: 0.05 }), 0.8, 'steel');
     for (const s of P.CASING) {
@@ -444,7 +444,8 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
     const up = (g) => { const q = g.attributes.position; for (let i = 0; i < q.count; i += 3) { const v = [0, 1, 2].map(t => new THREE.Vector3().fromBufferAttribute(q, i + t)), c = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])); if (c.y < 0) { q.setXYZ(i + 1, v[2].x, v[2].y, v[2].z); q.setXYZ(i + 2, v[1].x, v[1].y, v[1].z); } } return g; };
     rotor.add(mesh([loose(sheet.top)], top, 'rotor', true), mesh([shade(sheet.edge, (z) => (z > H_TOP - 0.05 ? 1 : 0.6)), ring(0, 0.72), ring(1, 0.4), ring(2, 0.3), ring(3, 0.3), ...ends.map(g => shade(up(g), 0.6))], side, 'rotor-rim', true));
     const s = screw(o0, V.screw.r, H_TOP - 0.1, H_TOP + 0.13, V.screw.deg, { slot: 0.075, bevel: 0.06 });
-    const heads = [centred(shade(s.head, 1), o0)]; rotor.add(mesh(heads, mat.ledge, 'rotor-screw'), mesh([shade(s.slot, 1)], mat.deep, 'rotor-slot'));
+    s.slot.translate(0, 0, 0.03);      // the kit puts the slot's floor 0.14 down, which is just under the rotor's face: lift it clear
+    rotor.add(mesh([centred(shade(s.head, 1), o0)], mat.ledge, 'rotor-screw'), mesh([shade(s.slot, 0.35)], mat.deep, 'rotor-slot'));
     // its soft shade on the bridges just under it
     const edge = [...right.slice(1), ...arcOf(o0, V.hub, hub, Math.PI - hub), ...right.slice(1).reverse().map(p => [-p[0], p[1]])], dim = halo(edge, H_PLATEAU + 0.015, 0.32, 0.42, false), m = mesh([dim], mat.halo, 'rotor-shade');
     m.renderOrder = 2; rotor.add(m);
