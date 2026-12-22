@@ -70,7 +70,8 @@ heights read through it (left over: 3 to 8 px). z = 0 is the underside of the mi
 - **Bezel.** Teeth at r 19.6 between z 7.2 and 7.75, 30 groups of four lands and a full-height notch (r 19.1). Skirt r 17.6.
   A black groove at r 16.15 to 16.45 parts the two scales; the inner one starts at r 14.15.
 - **Crystal.** Wall r 14.05 from z 8.0, shoulder r 13.2 at z 9.95. The top, 10.6, is [E]. The case back is then at -2.8.
-- **Crown.** Axis at z 2.8, radius 3.2, ends at x 23.67.
+- **Crown.** Axis at z 2.8, radius 3.2; its ridges end at x 22.75 and the domed end stands 1 mm proud, to 23.72. Rounded
+  ridges 0.5 mm apart: 40 round it.
 - **Depth figures.** Centre r 17.75, 1.4 high, standing at 60: 28.2 degrees, 55: 38.6, 50: 48.5, 45: 60.9, 40: 90, 35: 108,
   30: 150, 25: 204.3, 20: 301. Small ticks at minutes 5, 6, 8, 10, 15, 18, 25, 34, 50: the time allowed at each depth.
 - **Minute figures.** Centre r 15.15, 1.4 high; ticks r 14.3 to 15.83 at every minute but the fives.
@@ -105,4 +106,4 @@ heights read through it (left over: 3 to 8 px). z = 0 is the underside of the mi
 
 - A side-on picture of the bracelet, laid flat or on a wrist; the thickness of its beads is [E].
 - The clasp's inside or underside, its height, and which half of the bracelet the lock belongs to.
-- The click count of the bezel, the crystal's thickness, the crown's tooth count (44 [E]).
+- The click count of the bezel, the crystal's thickness.

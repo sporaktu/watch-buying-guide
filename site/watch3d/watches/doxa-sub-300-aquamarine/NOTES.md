@@ -91,7 +91,7 @@ of the Aquamarine was found.
 
 ## Estimates
 
-- The clasp's height and bow, the drape of the bracelet, the crown's number of flutes, the heights of the hands and the
+- The clasp's height and bow, the drape of the bracelet, the heights of the hands and the
   apex of the crystal. No side-on picture of the whole watch and no manual were found.
 - Which half of the bracelet carries the lock is not known; it is drawn on the 12 o'clock half.
 
