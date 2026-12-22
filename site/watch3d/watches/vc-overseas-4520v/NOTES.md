@@ -147,6 +147,7 @@ crown fall on top of the maker's.
 
 - The studio lights steel more softly than the maker's photographer, so the brushed lugs and bracelet look a shade darker and
   bluer than in the maker's front picture.
+- The calfskin's pale glints are thinner than the maker's, so the leather looks a little flatter. From below it is very dark.
 - Tipped by 25 degrees or more, the movement's bridges go nearly white and their stripes lose contrast.
 - The Geneva hallmark on the back and on the movement is a simplified drawing: a shield, an eagle's half and a key.
 - The maker's rotor hub has a darker centre than any jewel here, and the seconds hand covers the C of CONSTANTIN in the frozen
@@ -159,3 +160,31 @@ crown fall on top of the maker's.
   Calfskin strap: 366,415 triangles, 103 draw calls. The budget is 850,000 triangles and 300 draw calls.
 - Triangles by part (steel): case and crown 34,502, bezel and crystal 25,200, dial 9,006, hands 2,343, back and movement 76,017,
   bracelet 43,230, clasp 9,092. The page draws some of them twice for shadows, so its total is higher than their sum.
+
+## Checks run on the finished watch
+
+All on the graphics card (ANGLE, NVIDIA RTX 5090) unless a line says otherwise, with the clock fixed at 10:08:30 on 26 November
+2026 and any warning counted as a failure.
+
+- Six standard views on the steel bracelet, in the plain light, in the display-case light and at night: exit 0, 0 warnings each.
+- The same six views on the rubber strap and on the calfskin strap: @@STRAPRUN@@.
+- Fourteen close-ups: exit 0, 0 warnings. The cameras (name = azimuth, elevation, distance, aim x, y, z):
+  `twelve=0,0,30,0,8,6` `date=0,0,30,9,0,6` `bezel=22,22,40,6,12,6` `low=70,0,60,0,0,6` `crown=82,8,34,22,0,2`
+  `side-crown=90,0,75,0,0,2` `lug=-28,35,42,-10,22,2` `underlug=25,-55,60,0,-24,-6` `clasp-top=0,-75,45,0,0,-52`
+  `clasp-side=90,-15,70,0,0,-45` `links=-35,45,60,0,30,-8` `inside=143,12,50,0,-28,-28` `back-tip=155,14,42,0,0,0`
+  `back-low=205,-18,42,0,0,0`
+- Console: no messages. The flat dial: no messages, with and without WebGL.
+- In a real page with the clock running: the time and date are the reader's own, the watch turns when dragged, the night view
+  goes on and off, and each strap was put on three times with the same counts every time, so nothing is left behind.
+- Without a browser: the bracelet loop closes (largest turn 16.4 degrees); hands right at six times and the date on eight days,
+  the ends of 28, 29, 30 and 31 day months included; no part has a bad number, no surface faces the wrong way.
+- These checks were made to fail on purpose first: thickness, the bracelet's segment count, the case's outline, width, lugs,
+  crown and triangle limit, and the straps' own checks.
+- The Rolex GMT-Master II, as a check that nothing shared changed: 736,705 triangles and 253 draw calls, the same as before.
+- The flat dial's still was drawn in software, as `tools/flat-stills.mjs` advises, by the same code limited to this one watch.
+
+## Not checked
+
+- Phones and tablets, Safari and Firefox, and a slow graphics card. Frame rate was not measured.
+- No one has compared the colours with a real watch, only with pictures.
+- The case's draw-call limit and the kit's own loop check on the straps have not been seen to fail.
