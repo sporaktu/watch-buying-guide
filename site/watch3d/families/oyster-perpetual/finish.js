@@ -74,8 +74,8 @@ export function grain(material, depth = 0.11) {
 }
 
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
-export function makeRoom(renderer, light) {
-  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+export function makeRoom(renderer, light, w = 128, h = 64) {
+  const ball = new THREE.SphereGeometry(10, w, h), p = ball.attributes.position, c = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) c.fill(light(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10), i * 3, i * 3 + 3);
   ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
   const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
@@ -122,5 +122,8 @@ export function makeFinish(M, renderer) {
       '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
   };
   claspBlade.customProgramCacheKey = coverInside.customProgramCacheKey = () => 'op41-opus56-clasp-blade';
-  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { tent.dispose(); shop.dispose(); cover.dispose(); } };
+  // Rooms the parts ask for by name, painted once for the watch: a new dial and new hands mirror the ones that are there.
+  const rooms = new Map([['side', tent], ['clasp', shop], ['cover', cover]]);
+  const room = (name, light, w, h) => { if (!rooms.has(name)) rooms.set(name, makeRoom(renderer, light, w, h)); return rooms.get(name); };
+  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, room, dispose: () => { for (const r of rooms.values()) r.dispose(); } };
 }
