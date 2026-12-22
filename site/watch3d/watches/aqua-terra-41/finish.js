@@ -90,10 +90,11 @@ function claspLight(x, y, z) {
 
 export function makeFinish(M, renderer) {
   const own = [], keep = (m) => { own.push(m); return m; };
-  // Blackened metal (hands, markers, logo): a dark coating over steel, brushed on the tops and polished on the bevels.
-  const black = keep(new THREE.MeshPhysicalMaterial({ color: 0x55555a, metalness: 1, roughness: 0.16 }));
+  // Blackened metal (hands, markers, logo): a dark coating over steel, brushed on the tops and polished on the bevels. Half
+  // of it answers as a coating, not a mirror, or its shaded sides go to pure black: the maker's measure 43 to 99 in 255 [R].
+  const black = keep(new THREE.MeshPhysicalMaterial({ color: 0x575758, metalness: 0.55, roughness: 0.16 }));
   const blackBrushed = keep(M.brushed.clone());
-  blackBrushed.color.set(0x56565a); blackBrushed.roughness = 0.38;
+  blackBrushed.color.set(0x575758); blackBrushed.metalness = 0.55; blackBrushed.roughness = 0.38;
   // Without a ceiling the slope that faces a soft box goes white against the silver dial and the hand looks half as wide.
   calm(ceiling(black, 0.12, 'black'), 0.2, 'black'); calm(ceiling(blackBrushed, 0.2, 'black-brushed'), 0.4, 'black-brushed');
   // The seconds hand: orange lacquer.

@@ -17,7 +17,7 @@ import { BRUSH_TILE, extrude, gridGeo, merge, roundPoly } from '../../kit/geo.js
 import { mmCanvas, letters } from '../../kit/type.js';
 import { plate } from '../../kit/finishes.js';
 import { BAND, CAPSULE, rowsAt, solveBand } from './band.js';
-import { bar, flat, prism, shades, shadowSteel, well } from './bracelet.js';
+import { EDGE, bar, flat, prism, shades, shadowSteel, well } from './bracelet.js';
 import { OMEGA, OMEGA_SIZE, fillShapes, scaled, wordmarkSpaced } from './emblem.js';
 
 /** mm. */
@@ -95,7 +95,7 @@ function endPiece(turn, out, roofMid) {
     // the face is one sheet from the flank to the insert; under it a full cheek outside and, inside, the room for the blade
     const span = (a, b) => [() => Math.min(s * a, s * b), () => Math.max(s * a, s * b)], i0 = rows[2].x0;
     bar(cheek, shades(cheek, ends), ...span(W, i0), uRef, 'outer', s, out, 0.9 + s, { crown, wells: [{ y: E - 1.05, z: 0.75, r: 0.46 }], keep: (z) => z > 0.35 });
-    bar(cheek, shades(cheek, ends), ...span(W - 0.4, xc), uRef, 'outer', 0, out, null, { crown, hair: [tight, tight], keep: (z) => z <= 0.35 });
+    bar(cheek, shades(cheek, ends), ...span(W - EDGE, xc), uRef, 'outer', 0, out, null, { crown, hair: [tight, tight], keep: (z) => z <= 0.35 });
     bar(notched, shades(notched, ends), ...span(xc, i0), uRef, 'outer', 0, out, null, { crown, hair: s < 0 ? [tight, 0.09] : [0.09, tight], keep: (z) => z <= 0.35 });
   }
   bar(insert, shades(insert, [{ e: [yI, 0.9], d: [-1, 0] }]), () => rows[1].x0, () => rows[1].x1, uRef, 'centre', 0, out);
@@ -190,9 +190,9 @@ function blades(out) {
   // the short blade's engraved face, just clear of the steel under it, and the two letters on the long one
   const n = 40;
   out.engraved.push(dress(gridGeo(n + 1, 2, (i, j, o) => { const y = mix(S.y0 + 0.5, S.y1 - 0.5, i / n); o[0] = (j ? 1 : -1) * (S.x - 0.3); o[1] = y; o[2] = shortAt(y) - S.t / 2 - 0.025; },
-    (i, j, o) => { o[0] = 0.5 + mix(S.y0 + 0.5, S.y1 - 0.5, i / n) / 20; o[1] = 0.5 + (j ? 1 : -1) * (S.x - 0.3) / 20; }, { flip: true })));
+    (i, j, o) => { o[0] = 0.5 + mix(S.y0 + 0.5, S.y1 - 0.5, i / n) / 20; o[1] = 0.5 + (j ? 1 : -1) * (S.x - 0.3) / 20; })));
   for (const [s, u] of [[-1, 4], [1, -4]]) out.engraved.push(dress(gridGeo(5, 2, (i, j, o) => { const y = 9.2 + 1.8 * i / 4; o[0] = s * (xr + (j ? -1 : 1) * 0.9); o[1] = y; o[2] = longAt(y) + L.t / 2 + 0.025; },
-    (i, j, o) => { o[0] = 0.5 + (u + (j ? -1 : 1) * 0.9 * s) / 20; o[1] = 0.5 + (7.1 + 1.8 * i / 4) / 20; }, { flip: s > 0 })));
+    (i, j, o) => { o[0] = 0.5 + (u + (j ? -1 : 1) * 0.9 * s) / 20; o[1] = 0.5 + (7.1 + 1.8 * i / 4) / 20; }, { flip: s < 0 })));
   // hinges: the two blades at the 12 o'clock end, the short one and the cover at the other, the long one and the tongue
   const y1 = -L.y + 0.45, z1 = longAt(y1) + 0.35;
   barrel(-S.x - 0.35, S.x + 0.35, y1, z1, 0.62, 0.95, out.bright); barrel(-L.x + 0.1, L.x - 0.1, y1, z1, 0.4, 0.8, out.bright);

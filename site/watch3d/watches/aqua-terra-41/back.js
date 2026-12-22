@@ -137,7 +137,9 @@ export function buildBack({ M, F }) {
   // behind the glass: a grey satin seat, then the dark wall down to the movement
   const under = -D.backGlassUnder;
   add(lathe([[[D.backGlassR, under - 0.05], [15.1, under - 0.05]]], { segs: 160 }), dull, 'back seat');
-  add(lathe([[[15.1, under - 0.05], [D.backWallR, under - 0.35]], [[D.backWallR, under - 0.35], [D.backWallR, -D.plateZ - 0.1]]], { segs: 160 }), M.dark, 'back wall');
+  // the wall ends in the ring that holds the movement, or the dial's far side would show through the gap round it
+  const hold = -D.plateZ - 0.45;
+  add(lathe([[[15.1, under - 0.05], [D.backWallR, under - 0.35]], [[D.backWallR, under - 0.35], [D.backWallR, hold]], [[D.backWallR, hold], [13.4, hold]]], { segs: 160 }), M.dark, 'back wall');
   const face = M.crystal.clone();
   face.specularIntensity = 0.06;
   const glass = add(lathe([[[0, -D.backGlassZ], [0.2, -D.backGlassZ], [D.backGlassR - 0.12, -D.backGlassZ]], [[D.backGlassR - 0.12, -D.backGlassZ], [D.backGlassR, RING - 0.03]]], { segs: 192 }), face, 'crystal back');

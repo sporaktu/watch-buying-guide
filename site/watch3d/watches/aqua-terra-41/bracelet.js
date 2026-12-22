@@ -22,7 +22,7 @@ export const BRACELET = BAND;
 
 const B = BAND, P = B.pitch, R = B.thicknessUp, GAP = B.endGap, DEG = Math.PI / 180;
 const LIP_TOP = CAPSULE.lipTop * R, LIP_UNDER = CAPSULE.lipUnder * R;
-const EDGE = 0.06;                   // [R] the crisp edge between a brushed top and the polished flank
+export const EDGE = 0.06;                   // [R] the crisp edge between a brushed top and the polished flank
 const HAIR = 0.09;                   // [E] edges beside the hairline between two rows
 const ARCH = 5 * DEG;                // [R] extra bend at each joint: the tops are arched a little more than the loop is (6 fails checkBand)
 const FALL = [0.045, 0.15];             // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
@@ -132,7 +132,7 @@ function flank(ring, edge, s, screw, out, wells = []) {
  * half a millimetre, so in the centre links' striped room it showed three or four dark lines like ribs; it mirrors the
  * flanks' room instead, and shows one.
  */
-function parted(g, test = (z) => z > 0.88) {
+function parted(g, test) {
   const nor = g.attributes.normal, ix = g.index.array, w = ix[1] - ix[0], per = 6 * (w - 1), top = [], rest = [];   // whole rows of the kit's strip
   for (let i = 0; i < ix.length; i += per) {
     const r = ix[i] + (w >> 1);   // the middle of the row: its sides turn away into the seams
@@ -142,11 +142,11 @@ function parted(g, test = (z) => z > 0.88) {
   return [of(top), of(rest)];
 }
 
-export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [], crown = kind === 'centre' ? 0 : 0.015, keep = null } = {}) {
+export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [], crown = kind === 'centre' ? 0 : 0.015, keep = null, lip = 0.88 } = {}) {
   const bright = sideBright(EDGE, 0, { n: 4, rings: 1 }), centre = kind === 'centre';
   const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : sideHair(hair[0]), b: open > 0 ? bright : sideHair(hair[1]), crown, nTop: centre ? 5 : 3, hairGrey: 0.5, uRef, satinUnder: centre ? [0, -1] : null });
   if (!centre) out.brushed.push(...(keep ? g.skin.map(q => parted(q, keep)[0]).filter(Boolean) : g.skin));
-  else for (const q of g.skin) { const [top, lips] = parted(q); if (top) out.centre.push(top); if (lips) out.side.push(lips); }
+  else for (const q of g.skin) { const [top, lips] = parted(q, z => z > lip); if (top) out.centre.push(top); if (lips) out.side.push(lips); }
   out.brushed.push(...g.under);
   g.polished.forEach((cap, i) => { if (open !== (i ? 1 : -1)) out.hidden.push(cap); });
   if (!open) return;
@@ -238,7 +238,7 @@ function springBar(x0, x1, y, z, s) {
 
 function endLink(E, out) {
   const rows = rowsAt(B.widthLug);
-  bar(E.tab.poly, shades(E.tab.poly, E.tab.ends), () => rows[1].x0, () => rows[1].x1, E.tab.uRef, 'centre', 0, out);
+  bar(E.tab.poly, shades(E.tab.poly, E.tab.ends), () => rows[1].x0, () => rows[1].x1, E.tab.uRef, 'centre', 0, out, null, { lip: 0.6 });   // its top itself falls away to 0.64
   for (const s of [-1, 1]) {
     const r = rows[s < 0 ? 0 : 2], q = E.slotted;
     bar(q.poly, shades(q.poly, q.ends), () => r.x0, () => r.x1, q.uRef, 'outer', 0, out);

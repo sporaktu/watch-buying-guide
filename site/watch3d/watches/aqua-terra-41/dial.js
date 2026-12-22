@@ -88,7 +88,7 @@ function row(x, text, widths, gaps, cap, w) {
 }
 
 // The ring's numerals [R], unrolled picture: widths of the figures and the gap that follows each, mm
-const RING_NUM = { cap: 1.0, r: 15.35, w: 0.088, width: { 0: 0.85, 1: 0.42, 2: 0.81, 3: 0.75, 4: 0.97, 5: 0.87, 6: 0.86 }, gap: { 1: 0.4, 4: 0.22 }, usual: 0.29 };
+const RING_NUM = { cap: 1.0, r: 15.35, w: 0.088, wQuarter: 0.108, width: { 0: 0.85, 1: 0.42, 2: 0.81, 3: 0.75, 4: 0.97, 5: 0.87, 6: 0.86 }, gap: { 1: 0.4, 4: 0.22 }, usual: 0.29 };
 const TICK = { r0: 14.88, r1: 15.86, short: 15.28, w: 0.068 };   // [R] the ticks over SWISS and MADE are half as long
 const EDGE = [   // [R]
   { text: 'SWISS', deg: 191.3, widths: [0.4, 0.62, 0.055, 0.41, 0.41], gap: 0.05 },
@@ -137,7 +137,7 @@ function paint(x, size, c, grain, grainAlpha) {
     const t = String(m).padStart(2, '0');
     x.strokeStyle = m % 15 ? c.ink : c.orange;
     // 20 to 40 have their tops toward the centre, the others outward
-    onCircle(x, RING_NUM.r, m * 6, () => row(x, t, [...t].map(d => RING_NUM.width[d]), [RING_NUM.gap[t[0]] ?? RING_NUM.usual], RING_NUM.cap, RING_NUM.w), m >= 20 && m <= 40);
+    onCircle(x, RING_NUM.r, m * 6, () => row(x, t, [...t].map(d => RING_NUM.width[d]), [RING_NUM.gap[t[0]] ?? RING_NUM.usual], RING_NUM.cap, m % 15 ? RING_NUM.w : RING_NUM.wQuarter), m >= 20 && m <= 40);
   }
   x.strokeStyle = c.ink;   // [R] middle radius 15.625, 0.35 high, 0.055 thick
   for (const e of EDGE) onCircle(x, 15.625, e.deg, () => row(x, e.text, e.widths, e.widths.slice(1).map(() => e.gap), 0.35, 0.055), true);

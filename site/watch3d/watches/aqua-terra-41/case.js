@@ -320,7 +320,7 @@ function crownBody() {
   const rest = lathe([
     [[TUBE_R - 0.2, a], [r0 - 0.14, a]],
     // the tube with its flange, sunk 0.3 in the flank
-    [[TUBE_R, a + 0.02], [TUBE_R, D.caseR + 0.22]],
+    [[TUBE_R, D.caseR + 0.22], [TUBE_R, a + 0.02]],
     [[TUBE_R, D.caseR + 0.22], [2.96, D.caseR + 0.22], [3.02, D.caseR + 0.16], [3.02, D.caseR - 0.3]].reverse(),
   ], { segs: 120 });
   return merge([side, rest]);
