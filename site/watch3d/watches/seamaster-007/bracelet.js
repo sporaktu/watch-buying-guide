@@ -37,7 +37,7 @@ function pen() {
 }
 
 /** How dark a point of the wire is: open to the light at the ground faces, black down in the weave. */
-const depthShade = (z) => 0.03 + 0.5 * smooth((Math.abs(z) - 0.98) / (HALF - 0.98));
+const depthShade = (z) => 0.03 + 0.2 * smooth((Math.abs(z) - 0.98) / (HALF - 0.98));
 
 /** One coil at full width: x across, y along the band, z outward; ovals at x = -9.375 + 2.5 i on the outer face.
  *  hook: how its end is finished, see cell(). skip(x, y) leaves out the wire there (round an eyelet). */

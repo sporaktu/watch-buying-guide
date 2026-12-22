@@ -285,7 +285,7 @@ export function ratchet() {
 
 function turning(group, moving, renderer, frozen) {
   const canvas = renderer && renderer.domElement, pawl = ratchet();
-  let cam = null, held = false, last = null, shown = 0;
+  let cam = null, held = false, last = null, shown = 0, travel = 0;
   // The angle about the watch's axis of the point of the ring under the pointer: on the plane of its top when it is seen
   // from in front, on the near side of its wall when it is seen from the side. [angle, which], or null.
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), inverse = new THREE.Matrix4(), point = new THREE.Vector3();
@@ -309,7 +309,7 @@ function turning(group, moving, renderer, frozen) {
     if (!held) return;
     if (!last && ev.type === 'pointermove' && canvas.setPointerCapture) { try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* the pointer is already up */ } }
     const now = angleAt(ev);
-    if (now && last && now[1] === last[1]) { const d = now[0] - last[0]; pawl.push(Math.atan2(Math.sin(d), Math.cos(d))); }
+    if (now && last && now[1] === last[1]) { const d = Math.atan2(Math.sin(now[0] - last[0]), Math.cos(now[0] - last[0])); travel += Math.abs(d); pawl.push(d); }
     last = now;
   };
   if (canvas) { canvas.addEventListener('pointerdown', follow); canvas.addEventListener('pointermove', follow); }
@@ -319,7 +319,8 @@ function turning(group, moving, renderer, frozen) {
     for (const [name, phi0] of [['bezel edge, 3 o\'clock side', -Math.PI / 2], ['bezel edge, 9 o\'clock side', Math.PI / 2]]) {
       const zone = new THREE.Mesh(lathe([[[r, D.bezelZ0], [r, z]], [[r, z], [19.5, z]]], { segs: 48, phi0, phiLen: Math.PI }), unseen);
       zone.name = name; group.add(zone);
-      press.push({ object: zone, down() { held = true; last = null; }, up() { held = false; last = null; pawl.settle(); } });
+      press.push({ object: zone, down() { held = true; last = null; travel = 0; },
+        up() { held = false; last = null; if (travel < 0.4 * DEG) pawl.push(CLICK); pawl.settle(); } });   // a plain press: one click
     }
   }
   return {
