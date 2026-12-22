@@ -10,7 +10,7 @@ import { facets, plain } from './facet.js';
 function dauphine(len, tail, half, z, keep) {
   const ring = (k, e, zz) => [[0, len - e, zz], [-half * k, 0, zz], [0, -tail + e, zz], [half * k, 0, zz]];
   const t = D.handThick;
-  return facets([ring(1, 0, z - t), ring(1, 0, z - t * 0.72), ring(keep, 0.35, z)]);
+  return facets([ring(1, 0, z - t), ring(1, 0, z - t * 0.72), ring(keep, 0.35, z)], true, true);
 }
 /** A round boss from z0 up to z1 with its top edge broken. */
 const boss = (r, z0, z1, segs = 64, e = 0.04) => plain(lathe([[[r, z0], [r, z1 - e]], [[r, z1 - e], [r - e, z1]], [[r - e, z1], [0, z1]]], { segs }));
@@ -32,7 +32,7 @@ export function buildHands({ F }) {
   const z = D.secondsZ, t = 0.14, run = [[-D.secondsTail, 0.32], [-1.0, 0.15], [0, 0.13], [D.secondsLen * 0.5, 0.085], [D.secondsLen, 0.035]];
   const outline = (k, zz) => [...run.map(([y, w]) => [w * k, y, zz]), ...run.map(([y, w]) => [-w * k, y, zz]).reverse()];
   const seconds = add('seconds', [
-    [merge([facets([outline(1, z - t), outline(1, z - 0.05), outline(0.55, z)]), boss(0.6, D.minuteZ + 0.12, z + 0.05)]), F.blued],
+    [merge([facets([outline(1, z - t), outline(1, z - 0.05), outline(0.55, z)], true, true), boss(0.6, D.minuteZ + 0.12, z + 0.05)]), F.blued],
     [boss(0.38, z - 0.02, D.capZ, 48), F.rhodium],
   ]);
   return { group, tick(date) {

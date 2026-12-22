@@ -14,7 +14,7 @@ export const COL = {
   mirror: 0xc8c5c0,       // Zaratsu flats: bright, a shade darker and warmer than steel (the kit's is c9cbce)
   satin: 0xc6c4c0,        // hairline brushing beside them. Grand Seiko's titanium is a light one: pale grey in the maker's pictures
   rhodium: 0xd6d7d8,      // hands and markers
-  blued: 0x1c3f9e,        // tempered steel seconds hand: (28,62,160) in full light, near black turned away
+  blued: 0x0f3080,        // tempered steel seconds hand: about (10,50,135) in even light, near black turned away
   black: 0x17171a,        // Grand Seiko, minute track
   navy: 0x1b2350,         // SPRING DRIVE
   plate: 0xcfcdc9,        // rhodium-plated bridges and rotor
@@ -36,7 +36,7 @@ function sky(renderer) {
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
     fragmentShader: `varying vec3 vDir;
       float glow( vec3 d, vec3 at, float from, float to ) { return smoothstep( cos( to ), cos( from ), dot( d, normalize( at ) ) ); }
-      float line( float a, float at, float half_ ) { return 1.0 - smoothstep( half_, half_ + 1.2, abs( a - at ) ); }
+      float line( float a, float at, float half_ ) { return 1.0 - smoothstep( 0.6 * half_, 0.6 * half_ + 1.2 + 0.8 * half_, abs( a - at ) ); }   // soft edged
       void main() {
         vec3 d = normalize( vDir );
         float el = degrees( asin( clamp( d.z, -1.0, 1.0 ) ) );            // height over the dial's plane
@@ -49,8 +49,8 @@ function sky(renderer) {
         v += 0.35 * glow( d, vec3( 0.6, -0.4, -0.7 ), 0.3, 0.7 );
         v = mix( v, 0.36, 0.85 * line( el, 15.0, 1.3 ) );                 // the horizon's edge
         float low = ( 1.0 - smoothstep( 2.0, 14.0, el ) ) * smoothstep( -46.0, -30.0, el );   // only low down: the lugs' flats look higher up
-        v = mix( v, 0.12, 0.92 * line( az, 27.0, 3.4 ) * low );           // two broad dark bars, as in the maker's front picture:
-        v = mix( v, 0.12, 0.92 * line( az, -141.0, 4.6 ) * low );         // one side of the bezel up right, the other down left
+        v = mix( v, 0.2, 0.9 * line( az, 27.0, 3.4 ) * low );           // two broad dark bars, as in the maker's front picture:
+        v = mix( v, 0.2, 0.9 * line( az, -141.0, 4.6 ) * low );         // one side of the bezel up right, the other down left
         v = mix( v, 0.16, 0.7 * line( az, 122.0, 1.2 ) * low );
         v = mix( v, 0.16, 0.7 * line( az, -58.0, 1.2 ) * low );
         gl_FragColor = vec4( vec3( v ), 1.0 );

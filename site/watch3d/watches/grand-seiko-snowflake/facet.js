@@ -4,18 +4,19 @@ import * as THREE from '../../vendor/three.module.js';
 /**
  * A solid through a stack of rings with the same number of corners, each corner [x, y, z], anticlockwise seen from the
  * front, lowest ring first. Every side face is flat shaded; the last ring is closed with a flat cap (cap false: left open).
+ * under: close the lowest ring too. A part that hangs clear of the dial needs it: shadows are drawn from the faces turned
+ * away from the lamp, so a hand without an underside throws only a hairline.
  */
-export function facets(rings, cap = true) {
+export function facets(rings, cap = true, under = false) {
   const P = [], n = rings[0].length, tri = (a, b, c) => P.push(...a, ...b, ...c);
   for (let k = 0; k + 1 < rings.length; k++) {
     const A = rings[k], B = rings[k + 1];
     for (let i = 0; i < n; i++) { const j = (i + 1) % n; tri(A[i], A[j], B[j]); tri(A[i], B[j], B[i]); }
   }
-  if (cap) {
-    const T = rings[rings.length - 1];
+  for (const [T, face] of [cap && [rings[rings.length - 1], 1], under && [rings[0], -1]].filter(Boolean)) {
     for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(T.map((p) => new THREE.Vector2(p[0], p[1])), [])) {
       const up = (T[b][0] - T[a][0]) * (T[c][1] - T[a][1]) - (T[c][0] - T[a][0]) * (T[b][1] - T[a][1]) > 0;
-      if (up) tri(T[a], T[b], T[c]); else tri(T[a], T[c], T[b]);
+      if (up === face > 0) tri(T[a], T[b], T[c]); else tri(T[a], T[c], T[b]);
     }
   }
   const g = new THREE.BufferGeometry();

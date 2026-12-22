@@ -74,6 +74,18 @@ None. Nothing on this watch glows, so the night view shows it dark.
 
 None. The watch is sold on its titanium bracelet, and that is the only one built.
 
+## Light
+
+`about.light` is not set: the page's lamps are unchanged in both lights. What the materials do with them:
+
+- Snow: under a lamp, white snow runs far past what a screen can show and its relief goes with it. Its shader lets the
+  brightest part climb slowly instead of cutting it off, and puts back the relief that this squeezes out, worked out from the
+  angle between each grain and the key lamp. So the dial keeps its relief as the watch turns. Most of the lamps' warm tint is
+  taken off. In the display case the shading is also drawn out about its usual brightness. The floor of the power reserve
+  is treated the same way.
+- Titanium and rhodium: the lamps' tint is taken off, and titanium is given its own, a little warmer than steel. In the case, whose room is
+  nearly black between the lamps, a polished flat stops at dark grey.
+
 ## Tricks, stated
 
 - The snow's fine relief is a normal map, not geometry; its slopes are drawn 2.7 times as steep as the

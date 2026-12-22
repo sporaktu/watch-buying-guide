@@ -219,12 +219,43 @@ function reserveHand() {
   const L = D.prHand, z = D.prHubTop - 0.16, t = 0.2;
   // flat top, a bevel each side, and near the point a ridge that runs out to it
   const ring = (w0, w1, l, e, zz) => [[0.3, -w0, zz], [l, -w1, zz], [l + e, 0, zz], [l, w1, zz], [0.3, w0, zz]];
-  const hand = facets([ring(0.23, 0.17, L - 0.3, 0.3, z - t), ring(0.23, 0.17, L - 0.3, 0.3, z - 0.07), ring(0.15, 0.09, L - 0.62, 0.34, z)]);
+  const hand = facets([ring(0.23, 0.17, L - 0.3, 0.3, z - t), ring(0.23, 0.17, L - 0.3, 0.3, z - 0.07), ring(0.15, 0.09, L - 0.62, 0.34, z)], true, true);
   const hub = lathe([[[0.0, D.prHubTop], [0.42, D.prHubTop]].reverse(), [[0.48, D.prHubTop - 0.06], [0.42, D.prHubTop]], [[0.48, FLOOR - 0.05], [0.48, D.prHubTop - 0.06]]], { segs: 72 });
   return { hand, hub };
 }
 
 // --- the part -----------------------------------------------------------------------------------------------------------
+
+/**
+ * How the dial's white answers the lamps. White snow under a lamp runs far past what a screen can show, and its relief goes
+ * with it: so light over uSnow.x climbs slowly instead of being cut off, and as much of the relief as that squeezes out is
+ * put back from the angle between each grain and the key lamp. The display case lights the dial from all round, and warmly:
+ * there the shading is drawn out about its usual brightness. Most of the lamps' tint is taken off.
+ */
+function white(m, uSnow, uCase) {
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uSnow, uCase });
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uSnow; uniform vec2 uCase;\nvoid main() {').replace('#include <opaque_fragment>', `
+      {
+        float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ), shown = light;
+        #ifdef USE_ENVMAP
+        if ( envMapIntensity < 0.6 && diffuseColor.g > 0.4 ) shown = uCase.y * pow( light / 0.91, light < 0.91 ? uCase.x : 2.2 );
+        #endif
+        if ( shown > uSnow.x ) {
+          float full = shown;
+          shown = uSnow.x + uSnow.y * log( 1.0 + ( full - uSnow.x ) / uSnow.y );
+          #if NUM_DIR_LIGHTS > 0
+          vec3 lamp = directionalLights[ 0 ].direction;
+          float relief = max( dot( normal, lamp ), 0.0 ) / max( dot( nonPerturbedNormal, lamp ), 0.25 );
+          shown *= mix( 1.0, clamp( relief, 0.75, 1.15 ), uSnow.w * clamp( 2.0 * ( 1.0 - shown / full ), 0.0, 1.0 ) );
+          #endif
+        }
+        outgoingLight = mix( outgoingLight, vec3( light ), uSnow.z ) * shown / light;
+      }
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'snowflake white';
+}
 
 export function buildDial({ F, renderer, report }) {
   const group = new THREE.Group(), out = [];
@@ -236,25 +267,16 @@ export function buildDial({ F, renderer, report }) {
   const maps = snowMaps(renderer), map = new THREE.CanvasTexture(printCanvas());
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
   // silver plating under thin clear lacquer: white, with a broad soft shine that the grain breaks up
-  const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.69, 0.69, 0.69), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });
+  const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.71, 0.71, 0.71), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });
   snow.userData.sparkle = { room: 'soft', strength: 1 };
-  // The display case lights the dial from all round, which flattens the snow, and warmly: there its shading is drawn out
-  // about its usual brightness, and half the tint taken off, so it stays white and shows its relief
-  snow.onBeforeCompile = (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-      #ifdef USE_ENVMAP
-      if ( envMapIntensity < 0.6 && diffuseColor.g > 0.4 ) {
-        float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
-        outgoingLight = mix( outgoingLight, vec3( light ), 0.5 ) * 0.82 * pow( max( light / 0.91, 0.6 ), 1.2 ) / 0.91;
-      }
-      #endif
-      #include <opaque_fragment>`);
-  };
-  snow.customProgramCacheKey = () => 'snowflake snow';
+  const uSnow = snow.userData.uSnow = { value: new THREE.Vector4(0.72, 0.10, 0.75, 1.0) };   // shoulder from, its climb, tint taken off, relief given back
+  const uCase = snow.userData.uCase = { value: new THREE.Vector2(1.5, 0.9) };                 // the case: how far the shading is drawn out, brightness
+  white(snow, uSnow, uCase);
   add(plateGeo(maps.swell, [fan, windowHole]), snow, 'snow');
   out.push(map, maps.normal, maps.sky);
 
-  const satin = new THREE.MeshPhysicalMaterial({ color: 0xb9bbbe, roughness: 0.36, metalness: 0.35, specularIntensity: 0.9, side: THREE.DoubleSide });
+  const satin = new THREE.MeshPhysicalMaterial({ color: 0xc4c6c8, roughness: 0.36, metalness: 0.35, specularIntensity: 0.9, side: THREE.DoubleSide });
+  white(satin, uSnow, uCase);
   add(merge([fanFloor(fan), fanWall(fan, fanIn)]), satin, 'power reserve floor');
 
   const block = (deg, r) => xform(bevelPlate(roundPoly([[-0.525, -0.2], [0.525, -0.2], [0.525, 0.2], [-0.525, 0.2]], 0.07, 3), FLOOR - 0.12, FLOOR + 0.3, 0.05), { rz: deg * RAD, t: [D.prX + r * Math.cos(deg * RAD), D.prY + r * Math.sin(deg * RAD), 0] });
