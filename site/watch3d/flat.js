@@ -21,7 +21,8 @@
 // drifts: see rig() below.
 //
 // The studio, lamps and tone mapping are the stage's (kit/stage.js, mount()), copied here because mount() keeps its
-// scene to itself: keep the two the same.
+// scene to itself: keep the two the same. That is the stage's classic light (?light=classic): the flat dial and its
+// stills do not use the display case the 3D watches now open in.
 import * as THREE from './vendor/three.module.js';
 import { makeEnvironment } from './kit/env.js';
 import { makeMaterials } from './kit/materials.js';
