@@ -410,14 +410,17 @@ export function buildBracelet({ M, report } = {}) {
   return { group };
 }
 
-/** Ready for merge(): the same four attributes on every piece, and no triangles without area (the middles of the side faces). */
+/** Ready for merge(): the same four attributes on every piece, no triangles without area and no points without a triangle. */
 function tidy(g) {
   for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
-  const p = g.attributes.position.array, ix = g.index.array, keep = [];
+  const p = g.attributes.position.array, ix = g.index.array, now = new Map(), keep = [];
   for (let i = 0; i < ix.length; i += 3) {
     const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3], u = [0, 1, 2].map((k) => p[b + k] - p[a + k]), v = [0, 1, 2].map((k) => p[c + k] - p[a + k]);
-    if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-9) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+    if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) < 1e-9) continue;
+    for (let k = 0; k < 3; k++) { const w = ix[i + k]; if (!now.has(w)) now.set(w, now.size); keep.push(now.get(w)); }
   }
-  g.setIndex(keep);
-  return g;
+  const out = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) { const q = new Float32Array(now.size * a.itemSize); for (const [w, i] of now) for (let k = 0; k < a.itemSize; k++) q[i * a.itemSize + k] = a.array[w * a.itemSize + k]; out.setAttribute(name, new THREE.BufferAttribute(q, a.itemSize)); }
+  out.setIndex(keep);
+  return out;
 }
