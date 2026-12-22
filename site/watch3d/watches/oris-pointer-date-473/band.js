@@ -21,16 +21,17 @@ export const BAND = {
   head: 11.4,           // [R] from the last joint to the butt joint of the clasp: clasp link A on one half; the short
                         //     link (5.0) and clasp part B (6.4) on the other
   shortLink: 5.0,       // [R]
-  pin0: [21.7578, -3.6254],  // the joint between end link and first link; solveBand() derives it, this is its value
-  heading0: -47 * DEG,  // [E] the first link leaves the lug pointing down by this much
+  pin0: [22.0439, -2.8371],  // the joint between end link and first link; solveBand() derives it, this is its value
+  heading0: -48 * DEG,  // [E] the first link leaves the lug pointing down by this much
   maxTurn: 26 * DEG,    // the kit's 24 is for shorter links
   gap: 0.10,            // [R] between two arms' end faces, half of it on each link
   up: 1.75, down: 1.2,  // [E] crown of a link above the line through the joints, and its inside face below it
   crownR: 16,           // [R] radius of the arms' tops: about 0.6 lower at the joints than in the middle
-  endR: 0.28,           // [R] the round where an arm's top meets its end face
+  endR: 0.4,            // [R] the round where an arm's top meets its end face
   heelR: 1.0,           // [E] the round at the foot of an end face: the room two links need to turn
+  firstLift: 0.12,      // [R] the first link's near edge above the lug tips' top
   plateLen: 6.05,       // [R] a plate along the chain, middle over the joint
-  plateLast: 5.6,       // [R] the plate over the end link's joint shows this much, from 2.5 before it
+  facetLen: 0.95, facetDrop: 0.4,   // [R] the plate over the end link's joint has a satin slope at the end nearer the case
   plateW: 9.35,         // [R] constant along the bracelet, while the arms get narrower
   openW: 9.5,           // [R] the H's opening
   plateGap: 0.28,       // [R] between a plate's end and the crossbar (0.45 seen on one side, 0.12 on the other)
@@ -97,10 +98,14 @@ export function plateFrame(L, k, o = BAND) {
 }
 const place = (poly, { at, heading }) => { const c = Math.cos(heading), s = Math.sin(heading); return poly.map(([y, z]) => [at[0] + y * c - z * s, at[1] + y * s + z * c]); };
 
-/** The first joint: `up` under the lug's top line, just past the lug tips, square to the line that halves its turn. */
+/**
+ * The first joint. The first link's near edge, `endDrop` under its crown, stands level with the lug tips' top (read off
+ * the maker's close picture of the end link), just past them, square to the line that halves the joint's turn.
+ */
 export function firstPin(o = BAND) {
-  const h = (lugTopHeading() + o.heading0) / 2, y = D.lugTipY + 0.12, z = D.lugTipTop + 0.12 * Math.tan(lugTopHeading());
-  return [y + o.up * Math.sin(h), z - o.up * Math.cos(h)];
+  const e = lugTopHeading(), h = (e + o.heading0) / 2, d = 0.12, t = topAt(o.gap / 2, o.pitch, o) - o.firstLift;
+  const y = D.lugTipY + d * Math.cos(e), z = D.lugTipTop + d * Math.sin(e);
+  return [y + t * Math.sin(h), z - t * Math.cos(h)];
 }
 
 /** Solve the loop and check it. Returns { L, smooth, failures, summary }; L also carries endHeading and turn0. */

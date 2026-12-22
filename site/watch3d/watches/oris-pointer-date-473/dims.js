@@ -19,9 +19,7 @@ export const D = {
   lugGap: 19.1,         // [M] 19 "interhorn width", with 0.05 of play a side for the bracelet
   lugTipY: 22.75,       // [P] 45.5 tip to tip, at the tip's inner corner...
   lugTipOuterY: 21.85,  // [R] ...the tip's end is cut slanting, its outer corner this much nearer the case
-  lugTopY0: 13.2,       // [E] the lug's top comes out from under the bezel about here, at lugTopZ0
-  lugTopZ0: 2.6,        // [E]
-  lugTipTop: -2.2,      // [R] height of the lug's top at its tip: 5.6 below the dial
+  lugTipTop: -2.06,     // [R] height of the lug's top at its tip's inner corner, 5.5 below the dial; lugTopR() gives the rest
   lugTipUnder: -4.3,    // [R] and of its underside: 1.4 above the back's lowest face
   barY: 20.6, barZ: -2.95, barR: 0.75,  // [E] spring bar axis (quick release on strap and bracelet [R])
   // --- crown (case.js): along +X at y = 0 ---
@@ -32,7 +30,7 @@ export const D = {
   crownX1: 22.2,        // [R] ...and ends here; a polished step, then a raised disc of crownDiscR
   crownEndX: 22.6,      // [R] the disc's brushed face, engraved ORIS
   crownDiscR: 3.3,      // [R]
-  crownFlutes: 36,      // [R] rounded flutes; count checked by the case builder on the close picture
+  crownFlutes: 43,      // [R] rounded flutes, 8.35 degrees apart on the close picture
   // --- bezel (bezel.js): a smooth polished ring above bezelZ0 ---
   bezelZ0: 2.85,
   bezelR: 19.0,         // [M] 38.0 across
@@ -107,11 +105,15 @@ export function flankR(z) {
   const u = clamp01((D.bellyZ - z) / (D.bellyZ - D.caseUnder)); return D.caseR - (D.caseR - D.caseUnderR) * u * u;
 }
 
-const LUG_TOP = smoothLine([[D.lugTopY0, D.lugTopZ0], [15, 2.02], [17, 1.12], [19, 0.0], [21, -1.12], [D.lugTipY, D.lugTipTop]]);
-/** Top of a lug at |y|: out from under the bezel, then one sweep down to the tip. The bracelet's end link shares it. */
-export const lugTop = (y) => LUG_TOP(Math.abs(y));
+// [R] The lugs' tops are one turned surface: 35 points read on five lugs, inner and outer edges, fall on one curve of the
+// distance from the watch's axis within 0.08. It comes out from under the bezel nearly level and falls away to the tips.
+const LUG_TOP = smoothLine([[18.0, 2.3], [19, 2.2], [20, 2.0], [21, 1.56], [22, 0.9], [23, -0.05], [24, -1.2], [24.7, -2.1], [25, -2.45]]);
+/** Height of the lugs' tops at distance r from the watch's axis. */
+export const lugTopR = (r) => LUG_TOP(r);
+/** Top of a lug at |y| and |x|; without x, along its inner edge, which is the line the bracelet's end link shares. */
+export const lugTop = (y, x = D.lugGap / 2) => LUG_TOP(Math.hypot(x, y));
 /** Slope of that line at the tip, as a heading in radians: which way the end link hands the bracelet on. */
-export const lugTopHeading = () => Math.atan((D.lugTipTop - lugTop(21.5)) / (D.lugTipY - 21.5));
+export const lugTopHeading = () => Math.atan((lugTop(D.lugTipY) - lugTop(D.lugTipY - 0.8)) / 0.8);
 
 const LUG_UNDER = smoothLine([[13, D.caseUnder], [16, -4.6], [19, -4.52], [21, -4.4], [D.lugTipY, D.lugTipUnder]]);
 /** Underside of a lug at |y|. */
@@ -147,6 +149,7 @@ export function checkDims() {
   need(Math.abs((D.glassTop - D.backZ) - 12.7) < 0.05, `thickness is ${(D.glassTop - D.backZ).toFixed(2)}, not 12.7`);
   need(Math.abs(2 * D.bezelR - 38) < 0.05, 'the case is not 38.0 across');
   need(Math.abs(2 * D.lugTipY - 45.5) < 0.05, 'lug to lug is not 45.5');
+  need(Math.abs(lugTop(D.lugTipY) - D.lugTipTop) < 0.03, `the lug's top misses its tip: ${lugTop(D.lugTipY).toFixed(3)}`);
   need(D.lugGap >= 19 && D.lugGap <= 19.2, 'the lugs are not 19 apart');
   need(D.bezelZ0 === D.caseTop, 'the bezel does not stand on the mid-case');
   need(D.bezelZ0 < D.bezelEdgeZ && D.bezelEdgeZ < D.bezelStepZ && D.bezelStepZ < D.bezelLipZ, "the bezel's heights are out of order");
@@ -170,7 +173,7 @@ export function checkDims() {
   need(D.crownX0 > D.bezelR && D.crownX0 < D.crownX1 && D.crownX1 < D.crownEndX, "the crown's lengths are out of order");
   need(D.crownZ + D.crownR < D.bezelStepZ && D.crownZ - D.crownR > D.backZ, 'the crown is taller than the case');
   need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= 1.8, 'the lug tip is thinner than 1.8 mm');
-  need(lugTop(D.barY) - D.barZ >= 0.45 + 0.6 && D.barZ - lugUnder(D.barY) >= 0.45 + 0.5, "the spring bar's hole is not inside the lug");
+  need(lugTop(D.barY, lugOuterX(D.barY)) - D.barZ >= 0.45 + 0.6 && D.barZ - lugUnder(D.barY) >= 0.45 + 0.5, "the spring bar's hole is not inside the lug");
   need(lugOuterX(D.barY) - D.lugGap / 2 >= 1.8, 'the lug is too narrow at the spring bar');
   for (let y = 11, last = 1e9; y <= D.lugTipOuterY; y += 0.25) { const x = lugOuterX(y); need(x < last, `the lug widens at y ${y}`); last = x; }
   need(D.backGlassR < D.backFaceR0 && D.backFaceR0 < D.notchR0 && D.notchR0 < D.backFaceR1 && D.backFaceR1 < D.backR && D.backR < D.caseUnderR, "the back's radii are out of order");
