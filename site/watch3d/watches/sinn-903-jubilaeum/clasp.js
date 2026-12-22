@@ -67,6 +67,17 @@ function crease(g, deg = 30) {
   return g;
 }
 
+/** The grain's direction at each vertex, shared by its triangles. Left to the shader, each half of a slanted cell takes its own and the satin shows stripes. */
+function grained(g) {
+  g.computeTangents();
+  const t = g.attributes.tangent, n = g.attributes.normal;
+  for (let i = 0; i < t.count; i++) {
+    if (t.getX(i) ** 2 + t.getY(i) ** 2 + t.getZ(i) ** 2 > 0.5) continue;   // a vertex whose triangles have no area: any direction along the surface
+    const [x, y, z] = [n.getX(i), n.getY(i), n.getZ(i)], l = Math.hypot(y, z);
+    if (l > 0.1) t.setXYZW(i, 0, z / l, -y / l, 1); else t.setXYZW(i, 0, 1, 0, 1);
+  }
+}
+
 export function buildClasp({ F, report } = {}) {
   const o = BRACELET, B = bandSpace(o), N = o.segments, p = o.pitch, up = o.thicknessUp, down = o.thicknessDown, C = CLASP, S = B.end;
   const half = { polished: [], satin: [], dark: [] }, single = { polished: [], satin: [], dark: [] }, failures = [], low = (q) => ({ ...q, v: Array.isArray(q.v) ? q.v.map(v => v - down) : q.v - down });
@@ -183,6 +194,7 @@ export function buildClasp({ F, report } = {}) {
   for (const f of Object.keys(single)) {
     const h2 = half[f] || [], g = merge([...h2, ...h2.map(q => q.clone().applyMatrix4(turn)), ...single[f]]);
     if (!g) { failures.push(`the ${f} pieces could not be merged into one geometry`); continue; }
+    if (f === 'satin') grained(g);
     const mesh = new THREE.Mesh(g, mats[f]);
     mesh.name = f === 'dark' ? 'dark fillers' : `${f} titanium`;
     mesh.castShadow = f === 'polished' || f === 'satin'; mesh.receiveShadow = f !== 'dark';

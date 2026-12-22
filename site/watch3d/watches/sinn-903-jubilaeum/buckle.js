@@ -40,17 +40,26 @@ export async function buildBuckle({ M, F, report }) {
   const st = [...half, ...half.slice(0, -1).reverse().map(p => ({ ...p, I: [-p.I[0], p.I[1]], E: [-p.E[0], p.E[1]] }))];
   // once round the section: f runs from the opening's edge (0) to the outside (1), g from the underside (0) to the top (1)
   const sec = [];
-  for (const a of range(0, 1, 44)) { const w = Math.PI * (1 - a), c = Math.cos(w), s = Math.sin(w); sec.push([0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 0.62), 0.42 + 0.58 * Math.pow(s, 0.5)]); }
+  const over = (a) => { const w = Math.PI * (1 - a), c = Math.cos(w), s = Math.sin(w); return [0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 0.62), 0.42 + 0.58 * Math.pow(s, 0.5)]; };
+  const angles = range(0, 1, 44);
+  angles.forEach((a, i) => {   // close enough together across the middle of the plate for the notch's round end
+    if (i) { const b = angles[i - 1], n = Math.ceil((over(a)[0] - over(b)[0]) / 0.022); for (let k = 1; k < n; k++) sec.push(over(b + (a - b) * k / n)); }
+    sec.push(over(a));
+  });
+  const top = sec.length;
   for (const a of range(0.08, 0.92, 12)) { const w = Math.PI * a, c = Math.cos(w), s = Math.sin(w); sec.push([0.5 + 0.5 * Math.sign(c) * Math.pow(Math.abs(c), 0.4), 0.42 - 0.42 * Math.pow(s, 0.35)]); }
   sec.push(sec[0]);
-  const top = 45, run = [0];
+  const run = [0];
   for (let i = 1; i < st.length; i++) run.push(run[i - 1] + Math.hypot((st[i].I[0] + st[i].E[0] - st[i - 1].I[0] - st[i - 1].E[0]) / 2, (st[i].I[1] + st[i].E[1] - st[i - 1].I[1] - st[i - 1].E[1]) / 2));
   const pos = (i, j, t) => {
     const p = st[i], [f, g] = sec[j], x = mix(p.I[0], p.E[0], f), a = mix(p.I[1], p.E[1], f), h = heights(p.t);
     const mid = mix(h.lo, h.hi, 0.42);
     let v = mix(h.lo, h.hi, g);
     v = mid + (v - mid) * Math.max(0.02, p.cap);
-    if (p.t > 0.68 && g > 0.5) { const d = Math.max(Math.abs(x) - NOTCH.half * Math.sqrt(Math.max(0, 1 - Math.max(0, (a - A1 - NOTCH.len + NOTCH.half) / NOTCH.half) ** 2)), 0); v -= NOTCH.deep * (1 - smooth(d / 0.22)) * (a < A1 + NOTCH.len ? 1 : 0); }
+if (p.t > 0.68 && g > 0.5) {   // the notch: straight sides, a round end, walls that lean 0.3
+      const past = Math.max(0, a - (A1 + NOTCH.len - NOTCH.half)), d = Math.hypot(x, past) - NOTCH.half;
+      v -= NOTCH.deep * (1 - smooth(d / 0.3));
+    }
     out3(x, a, v, t);
   };
   const wide = (i) => Math.hypot(st[i].E[0] - st[i].I[0], st[i].E[1] - st[i].I[1]);
