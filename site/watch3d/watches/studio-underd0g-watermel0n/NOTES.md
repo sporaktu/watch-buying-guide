@@ -72,7 +72,7 @@ leathers are separate purchases and are not built.
 |---|---|---|---|---|
 | stripes of the hour and minute hands | C3 Super-LumiNova [M] | yellow-green `#8dffa8` | 0.9 | [P] "hands only" (Worn & Wound, first generation), "luminous hands" (a dealer, this generation); the hue is the grade's, not read off a picture |
 
-Nothing else glows: the seeds are glossy black print, and the white ends of the stopwatch's hands are paint. Two shop texts say the
+Nothing else glows: the seeds are glossy black drops, and the white ends of the stopwatch's hands are paint. Two shop texts say the
 markers glow as well. No picture of this watch at night was found to settle it.
 
 ## Tricks, stated
@@ -118,7 +118,15 @@ Unchanged.
 
 ## Measures
 
-TO WRITE
+- **Size:** 618,542 triangles, 193 draw calls, 17 textures with the studio light (budgets 850,000 and 300), of which the strap has 99,016
+  triangles, the movement 97,881, the bezel and crystal 48,768. The page counts shadows as well. The files hold 2,572 lines of code.
+- **Largest texture:** the dial's colour, 4096 px (2048 on phones and tablets, where the print still reads).
+- **Against the maker's straight front picture** (`tools/propor.py` beside the proof sheets), each as a share of the pink plate's radius:
+  minute counter's radius +0.1% and place -0.1%, seeds' circle -0.2%, small seconds' rails -0.8% and -0.7%, the green ring's outer edge
+  +2.8% (the real dome's edge squeezes the ring in the photograph; its width was taken from the maker's flat card).
+- **Case:** 38.5 across, 12.9 thick, 10.1 without the crystal, 44.5 lug to lug, 20 between the lugs: the maker's figures, checked by
+  `checkDims()` each time the watch loads.
+- **On the wrist:** at 160, 193 and 215 mm nothing lies deeper than 0.25 mm in the skin.
 
 ## Checks run on the finished watch
 
