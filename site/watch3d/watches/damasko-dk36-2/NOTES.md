@@ -112,7 +112,9 @@ On an RTX 5090 through ANGLE; the flat dial in software drawing.
 - Clock: the frozen time, eighths of a second, local time, day and date on five dates.
 - Wrist view from three sides and at dusk, and the W key. Flat dial with and without WebGL, console clean.
 - GMT-Master II unchanged: 736,705 triangles, 253 draw calls.
-- Dark steel: only screw sockets, the gaps between bars and the hollow under the case fall below 60 of 255; no open face does.
+- Dark steel: the script, whose limit was set for polished faces on another watch, still prints FAIL. In the display-case light
+  it finds patches under 60 of 255 on the bars' round ends where they turn down into a joint (darkest 44), in the screw sockets
+  (42) and in the hollow under the case (7 to 33). Seen up close, these are shade. The dial ring failed too and was mended.
 - Close-ups, name=az,el,dist,x,y,z: dial=0,0,60,0,0,6 dialtilt=25,-40,60,0,0,6 logo=0,0,30,0,7,6 six=0,-10,30,0,-12,6
   days=5,-5,30,7,-2,6 bezel=-40,30,55,-10,10,6 crown=62,12,48,20,0,3 crownend=90,5,34,23,0,3 lug=35,30,55,12,18,2
   endlink=20,-40,55,0,-22,2 links=0,-60,60,0,-34,-14 screws=80,-10,45,9,-30,-16 claspside=70,-20,80,0,0,-47
