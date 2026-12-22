@@ -20,6 +20,9 @@ lume photograph was found.
 - Light: each kind of steel mirrors a small painted room of its own (`rooms.js`) instead of the studio, which is too dark for
   broad polish. The rooms stand still while the camera moves.
 - The lamps' glints on this watch's steel are cut by day (`finish.js`).
+- The disc, ribs, markers, date frame and hands work out their reflection in the shader, so the display case (kit/display.js)
+  could not hand them its lamps and cut their light to an eighth: the ring came out nearly black. `inCase` in finish.js gives the
+  share back through the sparkle tag, and `lampFlash` lets the lamps show on top. Check this watch with `light=case` as well.
 - The crystal mirrors a soft light of its own too. With the kit's glass, the studio's square key lamp left a straight, jagged
   line across the dial and the minute hand from low angles. It looked like a fault in the dial and was not.
 - Hands: 8.1, 12.2 and 12.1 mm long, read on two pictures each. Their light is painted in hands.js from the maker's front picture, so
