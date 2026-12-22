@@ -97,6 +97,9 @@ pipes under the two long hands. Thickness, 12.5, is the
 press's figure. Lug to lug is 51.6 here: the press says 50 and 51.6, and the pictures gave 52.0.
 
 The outer links' screws are placed on the first link and the last four, where pictures show slots; the others' sides are plain.
+In the calibre's dial side: tooth counts are good to two or three teeth; the gearing of the power reserve and the barrel's one
+turn in 15 hours are estimates, and so is all that lies hidden under the dial's struts. The bearing near (9.5, -5.3) was seen on
+one picture only.
 The clasp's blade is seen on two pictures only, half open: its length and curve are fitted to the bracelet's loop.
 
 ## Known faults
@@ -105,6 +108,8 @@ The clasp's blade is seen on two pictures only, half open: its length and curve 
   lit from big white panels.
 - The flat dial looks straight down, so the page shows through between the coils of the spring. On the real watch, and in the
   3D view, they are seen a little from the side and read grey.
+- In the power reserve's train the third wheel is crisp and bright where the photograph shows only dim gilt, and a dark toothed
+  wheel behind it is missing. The levers and the fork spring at 5 are mid grey; on the photograph they are nearly white.
 - Lug to lug and thickness rest on the press; no picture taken square from the side was found.
 
 ## Not done

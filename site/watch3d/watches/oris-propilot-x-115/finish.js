@@ -31,10 +31,12 @@ export function makeFinish(M) {
   // the narrow bevels along edges: the same metal cut smooth, so they draw a bright line without being a mirror
   F.edge = new THREE.MeshPhysicalMaterial({ color: 0xb7b8b8, metalness: 1, roughness: 0.24 });
   F.tiBlast = blasted; F.tiBlast.color.set(0x8a8783);                   // grounds of engravings, crown's end face, notches
-  const pits = (color, metalness, roughness, depth) => new THREE.MeshPhysicalMaterial({ color, metalness, roughness, normalMap: tooth, normalScale: new THREE.Vector2(depth, depth) });
+  // the blasting of dial and bridges is finer than the kit's: about 70 grains to the millimetre on the macro pictures
+  F.toothFine = tooth.clone(); F.toothFine.repeat.set(2.5, 2.5); F.toothFine.needsUpdate = true;
+  const pits = (color, metalness, roughness, depth) => new THREE.MeshPhysicalMaterial({ color, metalness, roughness, normalMap: F.toothFine, normalScale: new THREE.Vector2(depth, depth) });
   F.dial = pits(COL.dial, 0.55, 0.6, 0.55);
   F.flange = pits(COL.flange, 0.55, 0.6, 0.55);
-  F.bridge = pits(COL.bridge, 0.9, 0.46, 0.4);                          // top faces of plates and bridges, front and back
+  F.bridge = pits(COL.bridge, 0.9, 0.46, 0.34);                          // top faces of plates and bridges, front and back
   F.bridgeWall = new THREE.MeshPhysicalMaterial({ color: 0x8f8f8d, metalness: 0.95, roughness: 0.34 });   // their upright walls
   F.steel = new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.2 });           // screws, springs, levers
   F.steelDark = new THREE.MeshPhysicalMaterial({ color: 0x77797c, metalness: 1, roughness: 0.3 });        // steel wheels and pinions in shade
@@ -61,7 +63,7 @@ export function tile(g) {
 
 /** Free what makeFinish made. */
 export function dropFinish(F) {
-  F.tooth.dispose();
+  F.tooth.dispose(); F.toothFine.dispose();
   for (const m of [F.ti, F.tiAO]) { m.map.dispose(); m.normalMap.dispose(); }
   for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
   for (const m of Object.values(F.fin)) if (m && m.isMaterial) m.dispose();
