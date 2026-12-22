@@ -97,12 +97,12 @@ export async function buildLcd({ report }) {
 
   // The light: the ground turns blue and the figures white-blue; the lamp lights its own
   // panel between 4 and 5 and hardly anything else (Casio's picture of the light, catalogue im-021; G-Central: it does not reach the hands well).
-  const N = 64, px = new Uint8Array(N * N * 4), c = new THREE.Color(LED.spill), R = D.ringR, la = 135 * Math.PI / 180, lx = 14.3 * Math.sin(la), ly = 14.3 * Math.cos(la);
+  const N = 64, px = new Uint16Array(N * N * 4), half = THREE.DataUtils.toHalfFloat, c = new THREE.Color(LED.spill).convertLinearToSRGB(), R = D.ringR, la = 135 * Math.PI / 180, lx = 14.3 * Math.sin(la), ly = 14.3 * Math.cos(la);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const x = (i + 0.5) / N * 2 * R - R, y = (j + 0.5) / N * 2 * R - R, d = Math.hypot(x - lx, y - ly), e = 0.008 + 0.30 * Math.exp(-(d * d) / 7) + 0.05 * Math.exp(-(d * d) / 40), k = (j * N + i) * 4;
-    px[k] = c.r * e * 255; px[k + 1] = c.g * e * 255; px[k + 2] = c.b * e * 255; px[k + 3] = 255;
+    const x = (i + 0.5) / N * 2 * R - R, y = (j + 0.5) / N * 2 * R - R, d = Math.hypot(x - lx, y - ly), e = 0.015 + 0.48 * Math.exp(-(d * d) / 8) + 0.07 * Math.exp(-(d * d) / 40), k = (j * N + i) * 4;
+    [c.r, c.g, c.b].forEach((v, n) => { px[k + n] = half((v * e) ** 2.2); }); px[k + 3] = half(1);     // e is brightness as seen; half floats, or so dim a wash shows rings
   }
-  const wash = new THREE.DataTexture(px, N, N); wash.magFilter = wash.minFilter = THREE.LinearFilter; wash.needsUpdate = true;
+  const wash = new THREE.DataTexture(px, N, N, THREE.RGBAFormat, THREE.HalfFloatType); wash.magFilter = wash.minFilter = THREE.LinearFilter; wash.needsUpdate = true;
   const spill = new THREE.Mesh(new THREE.CircleGeometry(R - 0.3, 64), new THREE.MeshBasicMaterial({ map: wash, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0, toneMapped: false }));
   spill.position.z = D.hour.z - 0.04; spill.name = 'display spill'; spill.visible = false; group.add(spill);
 
