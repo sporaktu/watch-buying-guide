@@ -19,26 +19,10 @@
 // land on. To add a size, add its row to WBMWatches and its id here; its about.options must have the same axes as the
 // others', and a choice two sizes share must have the same id and name in both.
 
-// Captured once before any script calls history.pushState/replaceState, so root-relative fetches work from /watch/, /brand/, /map/.
+// The site's root is worked out by go.js, before anything changes the address. The 3D watch changes it to one at another depth
+// (/watch/<id>/), so the page's links to the other pages are made whole first.
 if (typeof document !== 'undefined' && typeof location !== 'undefined') {
-  window.WBM_BASE = new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
-  // Anchor manifest/icon links to WBM_BASE so late fetches still resolve after history.replaceState/pushState.
-  for (const el of document.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]')) {
-    const h = el.getAttribute('href');
-    if (h && !/^(?:https?:|\/\/|\/)/.test(h)) el.setAttribute('href', new URL(h, location.href).pathname);
-  }
-  // The same for the link to the Benchmarks page, the one link in the page to another page of the site.
-  for (const el of document.querySelectorAll('.jump a[href$="benchmarks/"]')) el.setAttribute('href', window.WBM_BASE + 'benchmarks/');
-  // The tab's title says what a fresh load of the address would: a watch's name at its address, whichever size or watch the
-  // reader has gone to since; the title the page came with at its own address; the site's name elsewhere. Every script that
-  // changes the path calls this right after.
-  const came = { path: location.pathname, title: document.title }, site = (document.querySelector('meta[property="og:site_name"]') || {}).content || document.title;
-  window.WBMTitle = () => {
-    const path = location.pathname, base = window.WBM_BASE;
-    const w = path.startsWith(base) && window.WBMWatches.find(w => path.slice(base.length).replace(/\/$/, '') === 'watch/' + w.id);
-    const title = w ? `${w.pageName} — ${site}` : path === came.path ? came.title : site;
-    if (document.title !== title) document.title = title;
-  };
+  for (const el of document.querySelectorAll('.jump a')) el.setAttribute('href', new URL(el.getAttribute('href'), location.href).pathname);
 }
 // The one build of each benchmark that the watch lists show.
 window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56', other: 'datejust-36-126233' };
@@ -142,7 +126,7 @@ for (const w of window.WBMWatches) {
   // changing WBMFeatured leaves it right.
   w.compared = !!w.benchmark && !family;                          // shared as a build of a comparison, not as a watch of the site
   w.shareName = w.compared ? `${plain}, built by ${w.builtBy}` : w.name;
-  w.pageName = w.compared ? w.shareName : w.fullName;             // the title of its page, and of the tab while it shows (WBMTitle)
+  w.pageName = w.compared ? w.shareName : w.fullName;             // the title of its page, and of the tab while it shows (WBMTitle, go.js)
 }
 // A watch as an entry of the watch lists (js/watch-list.js): its brand, its name without it, and, once the prices are here
 // (js/watch-prices.js), what it costs and what can be changed. One entry may stand for several watches: those whose line is its.
