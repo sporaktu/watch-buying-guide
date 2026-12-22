@@ -9,7 +9,7 @@ import { lay, markQ, timex } from './letters.js';
 const G = {
   // [R] each groove's y, and where it stops beside the print (null: it runs right across)
   at: [[10.74, null], [8.86, null], [6.98, 3.73], [4.97, 4.86], [3.23, null], [1.36, null], [-0.94, null], [-2.81, null], [-4.76, 3.8], [-6.64, 2.6], [-8.48, null], [-10.35, null]],
-  w: 0.26, floor: 0.14, deep: 0.08, dark: 0.3,   // [R] width off the macro; depth and shade [E]
+  w: 0.26, floor: 0.14, deep: 0.08, dark: 0.68,   // [R] width off the macro; depth [E]. A groove reads 0.6 to 0.7 of the plate; 0.78 on the flat front picture, darker in the macro
 };
 const INK = 0.014;   // [E] the print stands this high
 
@@ -32,7 +32,7 @@ function plate(S) {
   const f = G.floor / 2, slope = h - f, lip = (ny) => (ny > 0 ? 1.45 : 0.8);
   const wall = (outer, inner) => S.grid('dial', outer.length, 3, (i, j) => {
     const a = outer[Math.max(0, i - 1)], b = outer[Math.min(outer.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], t = [0, 0.3, 1][j], p = [outer[i][0] + (inner[i][0] - outer[i][0]) * t, outer[i][1] + (inner[i][1] - outer[i][1]) * t];
-    return V(p, -G.deep * t, [m[0] * G.deep, m[1] * G.deep, slope], [lip(m[1]), m[1] > 0 ? 0.8 : 0.5, G.dark][j]);
+    return V(p, -G.deep * t, [m[0] * G.deep, m[1] * G.deep, slope], [lip(m[1]), m[1] > 0 ? 0.9 : 0.72, G.dark][j]);
   });
   for (const [y, stop] of G.at) {
     if (stop === null) {   // each edge runs out to the plate's round rim by itself

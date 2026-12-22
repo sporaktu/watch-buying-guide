@@ -4,8 +4,8 @@ import * as THREE from '../../vendor/three.module.js';
 
 /** Colours read off the maker's pictures, sRGB; every sample is in research/watch3d/timex-q-marbella-blue.md. */
 export const COL = {
-  dial: 0x31426c,      // blue: (32,41,69) on the flat front picture, (54,69,115) on the wrist, (58,82,124) in the sun, (48,67,94) in the macro
-  ring: 0x2d3a5e,      // the ring round it, a shade greyer
+  dial: 0x374467,      // blue, set so the drawn dial has the pictures' blue to red (2.0 to 2.2) and green to red (1.3 to 1.4): (32,41,69) on the flat front picture, (54,69,115) on the wrist, (58,82,124) in the sun, (48,67,94) in the macro
+  ring: 0x35405d,      // the ring round it, a shade greyer
   print: 0xd9d7d0,     // the print: a warm silver white
   lume: 0xdbd9ba,      // the lume by day, pale yellow green: (199,197,166) flat, (218,216,190) on the wrist
 };
