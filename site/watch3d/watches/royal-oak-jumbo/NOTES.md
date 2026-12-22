@@ -72,6 +72,8 @@ Nothing else glows: not the print, the monogram, the date or the minute marks.
 - **A third of that room stays in every light** (`SHARE` in `finish.js`). In the site's display-case light, small lamps in
   a dark case, a whole bevel went black between two lamps. The share is put out at night.
 - **The dial has a light room of its own too** (`dial.js`), so its two light wedges lie where the maker's picture has them.
+- **The dial, its print and the date take under a third of the lamps' direct glare** (`calm` in `dial.js`). At one tipped
+  angle the key lamp whitened the whole dial, names and date too.
 - **The ghost of the minute marks in the ring round the dial is drawn**, not reflected.
 - **The studs bend.** On the real watch they are stiff and stand about 0.25 mm proud where the band curves. Here they follow
   the two links they join, so the band reads as one smooth sheet.
@@ -123,3 +125,14 @@ per mm) and off this model's Front view (21.28). "Up" is towards 12.
 The maker's watch is wider at the bottom than at the top, by up to 0.4 mm: its camera stood a little below the middle.
 Against the mean of the two ends the model is within 2% everywhere. The model is the same at both ends.
 Brushed bezel, middle tone: maker 205, model 207 in the display-case light and 166 in the classic studio.
+
+## Measures
+22 source files, about 3,150 lines. 335,549 triangles and 102 draw calls with the shadow pass, 75 geometries, 18 textures.
+Triangles by part, before the shadow pass:
+
+| Part | Triangles | Part | Triangles |
+|---|---|---|---|
+| dial | 76,207 | bezel | 10,608 |
+| movement and rotor | 76,642 | clasp | 9,310 |
+| bracelet | 50,498 | back | 5,266 |
+| case and crown | 12,694 | hands | 2,600 |
