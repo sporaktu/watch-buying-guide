@@ -35,6 +35,9 @@ const LINK = {
   lipC: 0.8,           // [R] ...roll...
   footC: 0.6,          // [E] ...and wrist-side corners: they must clear the crossbar at the tightest joint
   lastOver: 0.35,      // the last centre piece runs this far past its pin: it stops at the end of the clasp's cover
+  dome: [3, 4.5],      // [E] the polished flank is a little domed: its normal leans this many degrees at its ends, and at its
+                       // top and foot. Flat, it mirrors one spot of the room and reads as pale plastic; at twice this it
+                       // looks like the bowl of a spoon in the display-case light
   bevel: 0.2,          // [R] polished round between the satin and the flank
   hair: 0.08,          // edges beside the hairlines
   flare: 0.9,          // [R] the crossbar rises into the bars over this width
@@ -135,13 +138,17 @@ function tongue(a, b, h) {
   return [[a[0] - n[0], a[1] - n[1]], [b[0] - n[0], b[1] - n[1]], [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]];
 }
 
-/** A flat face in the plane of a flank: outline and round hole in [y, z], x from xOf(y), looking to `side`. */
+/** The face of a flank, flat with its normals slightly domed: outline and round hole in [y, z], x from xOf(y), looking to `side`. */
 function flankFace(outline, hole, xOf, side) {
   const shape = new THREE.Shape(outline.map(([y, z]) => new THREE.Vector2(y, z)));
   if (hole) { const p = new THREE.Path(); p.absarc(hole[0], hole[1], hole[2], 0, 2 * Math.PI, true); shape.holes.push(p); }
   const g = new THREE.ShapeGeometry(shape, 10), p = g.attributes.position, n = g.attributes.normal, ix = g.index;
-  const m = (xOf(1) - xOf(0)) * side, l = Math.hypot(1, m);
-  for (let i = 0; i < p.count; i++) { const y = p.getX(i), z = p.getY(i); p.setXYZ(i, xOf(y), y, z); n.setXYZ(i, side / l, -m / l, 0); }
+  const m = (xOf(1) - xOf(0)) * side, ys = outline.map(q => q[0]), zs = outline.map(q => q[1]), [ty, tz] = LINK.dome.map(a => Math.tan(a * Math.PI / 180));
+  const ym = (Math.max(...ys) + Math.min(...ys)) / 2, zm = (Math.max(...zs) + Math.min(...zs)) / 2, hy = Math.max(...ys) - ym, hz = Math.max(...zs) - zm;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getX(i), z = p.getY(i), ny = -m + ty * (y - ym) / hy, nz = tz * (z - zm) / hz, l = Math.hypot(1, ny, nz);
+    p.setXYZ(i, xOf(y), y, z); n.setXYZ(i, side / l, ny / l, nz / l);
+  }
   // (y, z) seen from +X keeps its sense; from -X it is turned over
   if (side < 0) for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); }
   return paint(g, 0.96);

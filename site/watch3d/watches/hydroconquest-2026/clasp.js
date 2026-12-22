@@ -21,15 +21,18 @@ const C = {
   half: 18.1,        // [R] half its length
   x: 9.6,            // NOT IN DIMS: 19.2 wide, [R] against the last links on clasp-closed.png
   wall: 0.85,        // [R] thickness of its sides
-  top: 1.86,         // [E] the strips beside the panel...
-  panel: 0.18,       // [R] ...and the panel above them...
-  step: 6.4,         // [R] ...as far as this from the middle
+  top: 1.76,         // [E] the shoulders beside the panel...
+  panel: 0.28,       // [R] ...the panel stands this far above them...
+  step: 6.05,        // NOT IN DIMS: [R] ...as far as this from the middle: 0.68 of the flat top's width on clasp-closed.png,
+                     // 0.70 and 0.71 at the two ends on hydro-gallery-clasp-emblem.png...
+  hollow: 0.34,      // [R] ...and meets them in a hollow this wide
   under: 1.34,       // inner face of its top
   bottom: -1.75,     // [R] lower edge of its sides
   bevel: 0.9,        // [R] the polished bevel along both long sides
-  round: 0.35,       // its ends
+  endBevel: 0.45,    // [R] the polished bevel across both ends, this long...
+  endDrop: 0.3,      // [E] ...and this deep
   corner: 1.8,       // [R] lower corners of the sides
-  wings: 10.7,       // [R] width of the emblem...
+  wings: 10.1,       // NOT IN DIMS: [R] width of the emblem: 0.838 of the panel's on both pictures...
   wingsEnd: 6.0,     // [R] ...and how far its wing tips are from the 6 o'clock end
   hinge: 8.7,        // half width of the hinge pieces
   hingeTop: 1.27,    // their top, under the cover's
@@ -70,35 +73,53 @@ function grain(g) {
   return g;
 }
 
+/** A polished side face reads as a slight dome: its normals lean by up to 3 degrees along the clasp and 4.5 across. */
+function domed(g, [s0, s1], [o0, o1]) {
+  const p = g.attributes.position, n = g.attributes.normal, lean = (v, a, b, deg) => Math.tan(deg * Math.PI / 180) * (2 * v - a - b) / (b - a);
+  for (let i = 0; i < p.count; i++) { const y = lean(p.getY(i), s0, s1, 3), z = lean(p.getZ(i), o0, o1, 4.5), l = Math.hypot(1, y, z); n.setXYZ(i, Math.sign(n.getX(i)) / l, y / l, z / l); }
+  return g;
+}
+
 // --- the cover ------------------------------------------------------------------------------------------------------
 
-const END = [0, 0.03, 0.1, 0.2, 0.35, 0.6, 0.95, 1.35, 1.8];
+const END = [0, 0.03, 0.1, 0.22, C.endBevel, 0.7, 1.0, 1.35, 1.8];
 const S = [...END.map(e => -C.half + e), ...Array.from({ length: 27 }, (_, i) => -C.half + 1.8 + (i + 1) * (2 * C.half - 3.6) / 28), ...END.map(e => C.half - e).reverse()];
 const round = (e, r) => (e < r ? r - Math.sqrt(r * r - (r - e) ** 2) : 0);
-const drop = (s) => round(C.half - Math.abs(s), C.round), foot = (s) => C.bottom + round(C.half - Math.abs(s), C.corner);
+const FLAT = S.filter(s => Math.abs(s) < C.half - C.endBevel + 1e-6);      // between the two end bevels
+const drop = (s) => C.endDrop * Math.max(0, 1 - (C.half - Math.abs(s)) / C.endBevel), foot = (s) => C.bottom + round(C.half - Math.abs(s), C.corner);
 
-/** One strip of the cover: line(s) gives its points [x, o] across, in the order that keeps the metal on the right. */
-function strip(line, grey) {
-  const rows = S.map(line), n = rows[0].length, v = [0];
-  for (let i = 1; i < n; i++) { const a = rows[20][i - 1], b = rows[20][i]; v.push(v[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
-  return gridGeo(n, S.length, (i, j, out) => { const [x, o] = rows[j][i]; out[0] = x; out[1] = S[j]; out[2] = o; },
-    (i, j, out) => { out[0] = S[j] / BRUSH_TILE; out[1] = (rows[20][0][0] + v[i]) / BRUSH_TILE; }, { color: (i, j, out) => { out[0] = out[1] = out[2] = grey; } });
+/**
+ * One strip of the cover: line(s) gives its points [x, o] across, in the order that keeps the metal on the right; at: the
+ * places along the clasp it is drawn through. grey: one shade, or one to each point across.
+ */
+function strip(line, grey, at = S) {
+  const rows = at.map(line), n = rows[0].length, mid = rows[at.length >> 1], v = [0];
+  for (let i = 1; i < n; i++) v.push(v[i - 1] + Math.hypot(mid[i][0] - mid[i - 1][0], mid[i][1] - mid[i - 1][1]));
+  return gridGeo(n, at.length, (i, j, out) => { const [x, o] = rows[j][i]; out[0] = x; out[1] = at[j]; out[2] = o; },
+    (i, j, out) => { out[0] = at[j] / BRUSH_TILE; out[1] = (mid[0][0] + v[i]) / BRUSH_TILE; }, { color: (i, j, out) => { out[0] = out[1] = out[2] = Array.isArray(grey) ? grey[i] : grey; } });
 }
 
 function cover(set) {
-  const { x: X, top: T, bevel: B, step: P, under: U } = C, IN = X - C.wall, peak = T + C.panel, mirror = (line) => (s) => line(s).map(([x, o]) => [-x, o]).reverse();
-  const crest = (x) => peak + 0.05 * (1 - (x / P) ** 2);
+  const { x: X, top: T, bevel: B, step: P, hollow: H, under: U } = C, IN = X - C.wall, peak = T + C.panel, mirror = (line) => (s) => line(s).map(([x, o]) => [-x, o]).reverse();
+  const crest = (x) => peak + 0.04 * (1 - (x / P) ** 2);
   const wall = (s) => [0, 0.33, 0.66, 1].map(t => { const a = foot(s) + 0.16, b = T - B - drop(s); return [-X, a + (b - a) * t]; });
   const bevel = (s) => [[-X, T - B - drop(s)], [-X + B * 0.5, T - B * 0.5 - drop(s)], [-X + B, T - drop(s)]];
-  const side = (s) => [[-X + B, T - drop(s)], [-(X - B + P) / 2, T - drop(s)], [-P - 0.14, T - drop(s)]];
-  const rise = (s) => [[-P - 0.14, T - drop(s)], [-P - 0.02, T + 0.05 - drop(s)], [-P, crest(P) - 0.05 - drop(s)], [-P + 0.06, crest(P) - drop(s)]];
+  const side = (s) => [[-X + B, T - drop(s)], [-(X - B + P + H) / 2, T - drop(s)], [-P - H, T - drop(s)]];
+  // the step: a hollow that starts level with the shoulder and ends nearly upright, and a small round onto the panel
+  const HOLLOW = Array.from({ length: 9 }, (_, i) => { const a = i / 8 * 1.35; return [-P - H * (1 - Math.sin(a) / Math.sin(1.35)), (C.panel - 0.06) * (1 - Math.cos(a)) / (1 - Math.cos(1.35))]; });
+  const rise = (s) => [...HOLLOW.map(([x, o]) => [x, T + o - drop(s)]), [-P + 0.02, crest(P) - 0.018 - drop(s)], [-P + 0.06, crest(P) - drop(s)]];
+  const RISE = [0.45, 0.5, 0.6, 0.75, 0.9, 1, 1, 1, 1, 1, 1];
   const rim = (s) => { const f = foot(s); return [[-IN, f + 0.16], [-IN - 0.05, f + 0.05], [-IN - 0.16, f], [-X + 0.16, f], [-X + 0.05, f + 0.05], [-X, f + 0.16]]; };
   const inner = (s) => [[-IN, U - 0.02], [-IN, (U + foot(s)) / 2], [-IN, foot(s) + 0.16]];
+  const panel = (s) => Array.from({ length: 9 }, (_, i) => { const x = (P - 0.06) * (i / 4 - 1); return [x, crest(Math.abs(x)) - drop(s)]; });
+  const ends = [-1, 1].map(e => [e * C.half, e * (C.half - C.endBevel)].sort((a, b) => a - b));
   for (const m of [(l) => l, mirror]) {
-    set.brushed.push(strip(m(wall), 0.97), strip(m(side), 1), strip(m(inner), 0.5));
-    set.polished.push(strip(m(bevel), 1), strip(m(rise), 0.72), strip(m(rim), 0.9));
+    set.brushed.push(strip(m(wall), 0.97), strip(m(side), 1, FLAT), strip(m(inner), 0.5));
+    set.polished.push(strip(m(bevel), 1, FLAT), strip(m(rise), m === mirror ? [...RISE].reverse() : RISE, FLAT), strip(m(rim), 0.9));
+    for (const at of ends) set.polished.push(strip(m(bevel), 0.95, at), strip(m(side), 1, at), strip(m(rise), 0.8, at));
   }
-  set.brushed.push(strip((s) => Array.from({ length: 9 }, (_, i) => { const x = (P - 0.06) * (i / 4 - 1); return [x, crest(Math.abs(x)) - drop(s)]; }), 1));
+  set.brushed.push(strip(panel, 1, FLAT));
+  for (const at of ends) set.polished.push(strip(panel, 1, at));
   set.brushed.push(strip(() => [[IN, U], [0, U], [-IN, U]], 0.32));
   // its two ends: the section itself, closed
   for (const e of [-1, 1]) {
@@ -124,7 +145,7 @@ function pushPieces(set) {
   const { s, length, o0, o1, x0, x1 } = PUSH, box = (m, r) => densify(roundPoly([[s - length / 2 - m, o0 - m], [s + length / 2 + m, o0 - m], [s + length / 2 + m, o1 + m], [s - length / 2 - m, o1 + m]], r, 6), 1.2);
   for (const e of [-1, 1]) {
     const b = extrude(box(0, 0.6), x1 - x0, { center: e * (x0 + x1) / 2, edge: 0.28 });
-    set.polished.push(paint(b.skin, 0.95), paint(e > 0 ? b.capB : b.capA, 1));
+    set.polished.push(paint(b.skin, 0.95), paint(domed(e > 0 ? b.capB : b.capA, [s - length / 2, s + length / 2], [o0, o1]), 1));
     const gap = extrude(box(0.12, 0.7), 0.3, { center: e * (C.x - 0.13), edge: 0.005 });
     set.dark.push(paint(e > 0 ? gap.capB : gap.capA, 1));
   }
@@ -144,7 +165,7 @@ function holedCap(poly, x, r) {
   hole.absarc(0, 0, r, 0, 2 * Math.PI, true); shape.holes.push(hole);
   const g = new THREE.ShapeGeometry(shape, 12).rotateY(Math.PI / 2).rotateX(Math.PI / 2);      // (y, z) in the plane x = 0, facing +X
   if (side < 0) { const ix = g.index, n = g.attributes.normal; for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); } for (let i = 0; i < n.count; i++) n.setXYZ(i, -1, 0, 0); }
-  return paint(g.translate(x, 0, 0), 0.96);
+  return paint(domed(g.translate(x, 0, 0), [-4, 4], [-DOWN, C.hingeTop]), 0.96);
 }
 
 /** What shows in a hole at x (looking outward): a slotted screw, or the plain end of a pin. */
