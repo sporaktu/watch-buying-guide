@@ -36,11 +36,11 @@ function pen() {
 }
 
 /** How dark a point of the wire is: open to the light at the ground faces, black down in the weave. */
-const depthShade = (z) => 0.07 + 0.93 * smooth((Math.abs(z) - 0.35) / (HALF - 0.42));
+const depthShade = (z) => 0.03 + 0.5 * smooth((Math.abs(z) - 0.98) / (HALF - 0.98));
 
 /** One coil at full width: x across, y along the band, z outward; ovals at x = -9.375 + 2.5 i on the outer face.
- *  skip(x, y) leaves out the wire there (round an eyelet). */
-function coilGeo(skip = null) {
+ *  hook: how its end is finished, see cell(). skip(x, y) leaves out the wire there (round an eyelet). */
+function coilGeo(hook, skip = null) {
   const { turn: P, wire: r, along: a, thick: b } = WEAVE, pen1 = pen(), px = P / TAU, r1 = rng(7);
   const x0 = -(WEAVE.columns / 2 - 0.5) * P / 2;                        // the first column of ovals
   const at = (t) => {                                                   // one section of the tube
@@ -56,10 +56,10 @@ function coilGeo(skip = null) {
   };
   let lo = 0, hi = Math.PI / 2;                                         // the oval's end, by bisection
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (cut(at(m)).flat) lo = m; else hi = m; }
-  const E = lo, steps = [-E, -E * 0.86, -E * 0.5, 0, E * 0.5, E * 0.86, E, Math.PI / 2 - 0.2, Math.PI / 2 + 0.2];
+  const E = lo, steps = [-1, -0.95, -0.8, -0.48, 0, 0.48, 0.8, 0.95, 1].map(q => q * E).concat([Math.PI / 2 - 0.25, Math.PI / 2 + 0.25]);
   const list = [], tEnd = (W0 / 2 - 0.55 - x0) / px;
   for (let h = 0; h * Math.PI < tEnd + 1; h++) for (const q of steps) { const t = h * Math.PI + q; if (t > -0.2 && t <= tEnd) list.push(t); }
-  const M = 3, OPEN = 2.0;
+  const M = 2, OPEN = 2.0;
   let prev = null, oval = -1, lean = [0, 0];
   for (const t of list) {
     const S = at(t), K = cut(S);
@@ -84,31 +84,37 @@ function coilGeo(skip = null) {
     }
     prev = now;
   }
-  cell(pen1);
+  cell(pen1, hook);
   return pen1.geo();
 }
 
-/** The closed cell at a coil's first end: two wire ends pressed together and ground flat, with a slanted slit and the
- *  S-shaped seam between them. It fills the band's edge from face to face. */
-function cell(g) {
-  const h = BAND.pitch - 0.03, X = -W0 / 2, out = roundPoly([[-h, -HALF], [h, -HALF], [h, HALF], [-h, HALF]], 0.42, 3);
-  const n = out.length, ring = (x, d, tilt, shade) => out.map(([y, z]) => {
-    const l = Math.hypot(y, z), ay = Math.abs(y) > h - 0.43 && Math.abs(z) < HALF - 0.01 ? y / l : 0, k = [Math.sign(y) * Math.min(Math.abs(y), h - d), Math.sign(z) * Math.min(Math.abs(z), HALF - d)];
-    const nz = Math.abs(z) > HALF - 0.43 ? z / l : 0, m = Math.hypot(ay, nz) || 1;
-    return g.v([x, k[0], k[1]], [-tilt, ay / m * (1 - tilt), nz / m * (1 - tilt)], shade * (Math.abs(z) > HALF - 0.05 ? 1 : 0.55 + 0.45 * Math.abs(z) / HALF));
-  });
-  const face = ring(X, 0.09, 1, 1), bev = ring(X, 0.09, 0.6, 0.95), r1 = ring(X + 0.09, 0, 0.12, 0.9), r2 = ring(X + 0.78, 0, 0, 0.95), r3 = ring(X + 1.0, 0.24, -0.6, 0.3);
+/** The end of a coil at the band's cut edge, ground flat. The strip's two edges are not alike: along one the wire is closed
+ *  on itself, a rounded cell with a slanted slit; along the other each end hooks into the next, and the seam between them
+ *  runs on as a chain of S's. Read on Gear Patrol's clasp profile and Omega's three-quarter picture. */
+function cell(g, hook) {
+  const h = BAND.pitch - (hook ? 0.0 : 0.02), X = -W0 / 2, rad = hook ? 0.62 : 0.86, B = 0.1;
+  const outline = (d) => roundPoly([[-h + d, -HALF + d], [h - d, -HALF + d], [h - d, HALF - d], [-h + d, HALF - d]], rad - d, 4);
+  const out = outline(0), inn = outline(B), n = out.length;
+  const side = out.map(([y, z]) => { const cy = Math.sign(y) * (h - rad), cz = Math.sign(z) * (HALF - rad), a = Math.max(0, (Math.abs(y) - (h - rad)) / rad), b = Math.max(0, (Math.abs(z) - (HALF - rad)) / rad); void cy; void cz; const l = Math.hypot(a, b) || 1; return [Math.sign(y) * a / l, Math.sign(z) * b / l]; });
+  const shade = out.map(([, z]) => 0.06 + 0.94 * smooth((Math.abs(z) - 0.7) / (HALF - 0.8)));
+  const ring = (pts, x, tilt, k) => pts.map(([y, z], i) => g.v([x, y, z], [-tilt, side[i][0] * (1 - tilt), side[i][1] * (1 - tilt)], k === 1 ? 1 : k * shade[i]));
+  const face = ring(inn, X, 1, 1), bev = ring(inn, X, 0.75, 1), r1 = ring(out, X + B, 0.1, 1.0 - 1e-9), r2 = ring(out, X + 0.72, 0, 1.0 - 1e-9), r3 = ring(inn.map(([y, z]) => [y * 0.8, z * 0.8]), X + 1.02, -0.5, 0.35);
   const mid = g.v([X, 0, 0], [-1, 0, 0], 1);
   // seen from outside (-x), the outline runs clockwise, so it is taken backwards
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.tri(mid, face[j], face[i]); for (const [p, q] of [[bev, r1], [r1, r2], [r2, r3]]) g.quad(p[i], p[j], q[j], q[i]); }
-  const dark = (pts, w) => {                                             // a thin black line drawn on the ground face
-    const L = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, ww = typeof w === 'function' ? w(i / (pts.length - 1)) : w; return [[p[0] + nx * ww, p[1] + ny * ww], [p[0] - nx * ww, p[1] - ny * ww]]; });
-    const V = L.map(([p, q]) => [g.v([X - 0.012, p[0], p[1]], [-1, 0, 0], 0.03), g.v([X - 0.012, q[0], q[1]], [-1, 0, 0], 0.03)]);
-    for (let i = 0; i + 1 < V.length; i++) { g.quad(V[i][0], V[i + 1][0], V[i + 1][1], V[i][1]); g.quad(V[i][1], V[i + 1][1], V[i + 1][0], V[i][0]); }
+  const line = (pts, w, tone) => {                                       // a dark line lying on the ground face
+    const L = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, ww = w(i / (pts.length - 1)); return [[p[0] + nx * ww, p[1] + ny * ww], [p[0] - nx * ww, p[1] - ny * ww]]; });
+    const V = L.map(([p, q]) => [g.v([X - 0.014, p[0], p[1]], [-1, 0, 0], tone), g.v([X - 0.014, q[0], q[1]], [-1, 0, 0], tone)]);
+    for (let i = 0; i + 1 < V.length; i++) g.quad(V[i][0], V[i + 1][0], V[i + 1][1], V[i][1]);
   };
-  const S = []; for (let i = 0; i <= 14; i++) { const u = i / 14 * 2 - 1; S.push([u * h, 0.62 * Math.sin(u * Math.PI) * (1 - 0.25 * Math.abs(u))]); }
-  dark(S, 0.028);
-  dark([[-0.2, -0.36], [-0.09, -0.16], [0, 0], [0.09, 0.16], [0.2, 0.36]], (t) => 0.02 + 0.13 * Math.sin(Math.PI * t));
+  const curve = (P, k) => { const o = []; for (let i = 0; i + 1 < P.length; i++) for (let q = 0; q < k; q++) { const t = q / k, [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; o.push([0, 1].map(m => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t))); } o.push(P[P.length - 1]); return o; };
+  if (hook) {
+    const half = [[0.3, 0.36], [0.72, 0.43], [1.02, 0.02], [0.93, -0.56], [0.52, -1.26]];
+    line(curve([...half.map(p => [-p[0], -p[1]]).reverse(), [0, 0], ...half], 3), () => 0.034, 0.03);
+  } else {
+    line(curve([[-0.17, -0.37], [-0.02, -0.02], [0.02, 0.02], [0.17, 0.37]], 3), (t) => 0.012 + 0.135 * Math.sin(Math.PI * t), 0.02);
+    for (const s of [-1, 1]) line(curve([[0.17, 0.37], [0.42, 0.62], [0.8, 0.6], [1.1, 0.42]].map(p => [s * p[0], s * p[1]]), 2), () => 0.014, 0.3);
+  }
 }
 
 /** The matrix that puts a coil in its place. */
@@ -118,6 +124,9 @@ function placeCoil(c, extra = 0) {
   const s = c.odd ? -1 : 1, k = c.width / W0;                            // every other coil is turned half a turn about n
   return new THREE.Matrix4().set(s * x * k, 0, 0, 0, 0, s * u[1], n[1], c.y, 0, s * u[2], n[2], c.z, 0, 0, 0, 1);
 }
+
+/** The coil before the first of each half, mostly inside the end bar, so that the ovals run in under its edge. */
+const stubs = (coils) => ['12', '6'].map(name => { const c = coils.find(q => q.half === name); return { ...c, y: c.y - BAND.pitch * Math.cos(c.heading), z: c.z - BAND.pitch * Math.sin(c.heading), odd: !c.odd, s: 0 }; });
 
 /** The black core: a thin ribbon through the middle of the weave, cut away round the eyelets. */
 function coreGeo(coils) {
@@ -140,13 +149,14 @@ function coreGeo(coils) {
 /** End bar at the lugs, in its own frame: u along the band from the spring bar's axis, v outward. The profile is round
  *  over the spring bar and square where the mesh is let in; at both ends the underside is cut open to the spring bar. */
 function endBar(F) {
-  const g = new THREE.Group(), L = 2.8, R = HALF, half = W0 / 2, notch = 1.95;
-  const full = roundPoly([[-1.5, R * 0.55], [-0.75, R], [L, R], [L, -R], [-0.75, -R], [-1.5, -R * 0.55]], 0.3, 5);
-  const cut = roundPoly([[-1.5, R * 0.55], [-0.75, R], [L, R], [L, -R], [1.05, -R], [1.05, 0.5], [-1.5, 0.5]], 0.16, 3);
-  const long = (o) => { const p = o.attributes.position, n = o.attributes.normal, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / BRUSH_TILE, (Math.abs(n.getY(i)) > 0.7 ? p.getZ(i) : p.getY(i)) / BRUSH_TILE); return o; };
-  const mid = solid(full, 2 * (half - notch), { edge: 0.03 });
-  const ends = [-1, 1].map(s => solid(cut, notch, { edge: 0.12, center: s * (half - notch / 2) }));
-  const bar = new THREE.Mesh(long(merge([mid, ...ends])), F.ti);
+  const g = new THREE.Group(), L = 2.8, RO = HALF + 0.07, half = W0 / 2, notch = 1.95;
+  // round over the spring bar on the case side, flat where the mesh is let in
+  const over = []; for (let k = 0; k <= 9; k++) { const a = Math.PI / 2 + k / 9 * 1.35; over.push([0.25 + 1.75 * Math.cos(a), RO - 1.75 + 1.75 * Math.sin(a)]); }
+  const shell = [[L - 0.12, RO], ...over, [-1.4, 0.35], [1.05, 0.35], [1.05, -RO], [L - 0.12, -RO], [L, -RO + 0.12], [L, RO - 0.12]];
+  const below = roundPoly([[-1.38, 0.6], [1.3, 0.6], [1.3, -RO], [-0.65, -RO], [-1.38, -RO + 0.75]], 0.28, 4);
+  // the grain runs along the band: u follows the profile, v goes across
+  const long = (o) => { const p = o.attributes.position, n = o.attributes.normal, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (Math.abs(n.getX(i)) > 0.7 ? p.getY(i) : p.getY(i) + p.getZ(i)) / BRUSH_TILE, (Math.abs(n.getX(i)) > 0.7 ? p.getZ(i) : p.getX(i)) / BRUSH_TILE); return o; };
+  const bar = new THREE.Mesh(long(merge([solid(shell, 2 * half, { edge: 0.1 }), solid(below, 2 * (half - notch), { edge: 0.08 })])), F.ti);
   bar.castShadow = bar.receiveShadow = true;
   g.add(bar);
   // spring bar: its tube, the shoulder one pushes with a tool, and the pin that goes into the lug
@@ -160,7 +170,7 @@ function endBar(F) {
     const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
     const text = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ color: 0x4a4744, metalness: 0.6, roughness: 0.6, map: null, alphaMap: null, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     text.material.map = t; text.material.color.set(0xffffff);
-    text.rotation.x = Math.PI; text.position.set(0, 1.35, -R - 0.012);
+    text.rotation.x = Math.PI; text.position.set(0, 1.0, -RO - 0.012);
     text.name = 'end bar engraving';
     g.add(text);
   }
@@ -169,14 +179,10 @@ function endBar(F) {
 
 /** An eyelet: a flat washer on each face joined by a tube, in the frame of the coil under its middle. */
 function eyeletGeo() {
-  const { r, hole, stand } = EYELETS, z = HALF, run = (s) => [
-    [[hole, s * (z - 0.6)], [hole, s * (z + stand - 0.12)]],
-    [[hole, s * (z + stand - 0.12)], [hole + 0.05, s * (z + stand - 0.03)], [hole + 0.14, s * (z + stand)]],
-    [[hole + 0.14, s * (z + stand)], [r - 0.1, s * (z + stand)]],
-    [[r - 0.1, s * (z + stand)], [r - 0.02, s * (z + stand - 0.04)], [r, s * (z + stand - 0.12)]],
-    [[r, s * (z + stand - 0.12)], [r, s * (z - 0.05)]]];
-  const flip = run(-1).map(p => p.slice().reverse()).reverse();
-  return lathe([...run(1).map(p => p), ...flip, [[hole, -z + 0.6], [hole, z - 0.6]]], { segs: 40 });
+  const { r, hole, stand } = EYELETS, z = HALF, t = z + stand;           // the profile runs anticlockwise: up outside, down the hole
+  const top = [[[r, z - 0.05], [r, t - 0.12]], [[r, t - 0.12], [r - 0.02, t - 0.04], [r - 0.1, t]], [[r - 0.1, t], [hole + 0.14, t]], [[hole + 0.14, t], [hole + 0.05, t - 0.03], [hole, t - 0.12]]];
+  const low = top.map(run => run.map(([a, b]) => [a, -b]).reverse()).reverse();
+  return lathe([...top, [[hole, t - 0.12], [hole, 0.12 - t]], ...low], { segs: 40 });
 }
 
 export function buildBracelet({ M, F, report }) {
@@ -193,12 +199,13 @@ export function buildBracelet({ M, F, report }) {
     m.name = name; m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false;
     group.add(m); return m;
   };
-  const made = [put(coilGeo(), coils.filter(c => c.eyelet === null), 'mesh coils')];
-  for (const d of [-1, 0, 1]) {
-    const list = coils.filter(c => c.eyelet === d);
+  const HOOK = (c) => c.odd, made = [];                                 // see cell(): which edge gets which end follows from the weave
+  for (const hook of [false, true]) made.push(put(coilGeo(hook), [...coils.filter(c => c.eyelet === null && HOOK(c) === hook), ...stubs(coils).filter(c => HOOK(c) === hook)], `mesh coils, ${hook ? 'hooked' : 'closed'} ends`));
+  for (const d of [-1, 0, 1]) for (const hook of [false, true]) {
+    const list = coils.filter(c => c.eyelet === d && HOOK(c) === hook);
     if (!list.length) continue;
     const s = list[0].odd ? -1 : 1, off = d * BAND.pitch;                // the coil's own frame may be turned half a turn
-    made.push(put(coilGeo((x, y) => Math.hypot(x, s * y + off) < EYELETS.hole + WEAVE.wire + 0.1), list, `mesh coils at the eyelets ${d}`));
+    made.push(put(coilGeo(hook, (x, y) => Math.hypot(x, s * y + off) < EYELETS.hole + WEAVE.wire + 0.1), list, `mesh coils at the eyelets ${d}`));
   }
   const core = new THREE.Mesh(coreGeo(coils), M.gasket ? M.gasket.clone() : undefined);
   if (core.material) { core.material.side = THREE.DoubleSide; core.material.color.set(0x050505); }

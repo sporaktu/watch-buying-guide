@@ -96,7 +96,7 @@ export function buildClasp({ M, F, frozen }) {
     const p = add(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), F.ti, 'push-piece');
     p.userData.side = s; return p;
   });
-  for (const s of [-1, 1]) { const pin = lathe([[[0, 0.16], [0.24, 0.12]], [[0.24, 0.12], [0.3, -0.1]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); add(pin, F.ti, 'clasp pivot'); }
+  for (const s of [-1, 1]) { const pin = lathe([[[0.3, -0.1], [0.24, 0.12]], [[0.24, 0.12], [0, 0.16]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); add(pin, F.ti, 'clasp pivot'); }
 
   // the folding blade: along the inside of the 12 o'clock mesh, in the watch's own frame
   const line = [], A = S.A, off = 2.3;

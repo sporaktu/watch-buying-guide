@@ -104,7 +104,7 @@ export const WEAVE = {
   columns: 16,          // [R] columns of flat-ground ovals across, at the lugs and at the clasp alike
   turn: 2.5,            // [R] one turn of a coil across the band = two columns
   wire: 0.56,           // [R] wire radius, from the ovals' 1.03 width
-  along: 1.47,          // [R] a coil's half axis along the band, from the ovals' length and lean...
+  along: 1.3,           // [R] a coil's half axis along the band, from the ovals' length and lean...
   thick: 1.11,          // [R] ...and through it (both to the wire's middle)
   half: 1.37,           // [R] ground flat at this height each side: 2.74 thick (2.86 measured, 3 in one review)
 };
