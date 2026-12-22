@@ -27,10 +27,14 @@ export const about = {
   label: '3D model of an all-gold watch with a gold dial cut by level grooves, gold bar hour markers, a round bezel with four bolts, a six-sided crown and an integrated gold bracelet of H-shaped links. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Q Timex Marbella 34 mm in gold-tone, ref. TW2Y82000.',
-  // The case is small and its bracelet hangs in a tall loop, so these views stand a little lower than the stage's own.
+  // The case is small and its bracelet hangs in a tall loop, so these views stand a little lower and further off than the
+  // stage's own: from those the bracelet ran out of the picture.
   views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 176, target: [0, 4, -14] },
     side: { dir: [1, 0.06, 0.03], dist: 182, target: [0, 0, -25] },
-    clasp: { dir: [0.12, -0.16, -1], dist: 170, target: [0, -3, -30] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 180, target: [1, 0, -24] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 170, target: [0, 0, -30] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 170, target: [1, -6, -21] },
   },
 };
 
