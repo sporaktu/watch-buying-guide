@@ -59,8 +59,12 @@ function crown() {
   // the sides lean, so that the sign keeps a line of light round it even looked at end on
   for (const [line, d] of [[outer, SLOPE], [islands[0], -SLOPE], [islands[1], -SLOPE]]) {
     const top = ccw(line), foot = low(line, d), s = -Math.sign(d);
-    top.forEach((p, i) => { const k = (i + 1) % top.length, q = top[k], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l < 1e-6) return; const n = [s * (q[1] - p[1]) / l, s * (p[0] - q[0]) / l, SLOPE / SUNK];
-      face.quad([[...p, L], [...q, L], [...foot[k], L - SUNK], [...foot[i], L - SUNK]], [n, n, n, n], [1, 1, 0.6, 0.6]); });
+    const sides = top.map((p, i) => { const q = top[(i + 1) % top.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return l < 1e-6 ? null : [s * (q[1] - p[1]) / l, s * (p[0] - q[0]) / l]; });
+    // smooth round the curves, sharp where the bar meets them: a corner takes both sides' mean only if they nearly agree
+    const mean = (a, b) => { const m = b && a[0] * b[0] + a[1] * b[1] > 0.8 ? [a[0] + b[0], a[1] + b[1]] : a, l = Math.hypot(...m); return [m[0] / l, m[1] / l, SLOPE / SUNK]; };
+    const near = (i, step) => { for (let k = 1; k < top.length; k++) { const n = sides[(i + step * k + k * top.length) % top.length]; if (n) return n; } return null; };
+    top.forEach((p, i) => { const k = (i + 1) % top.length, n = sides[i]; if (!n) return; const from = mean(n, near(i, -1)), to = mean(n, near(i, 1));
+      face.quad([[...p, L], [...top[k], L], [...foot[k], L - SUNK], [...foot[i], L - SUNK]], [from, to, to, from], [1, 1, 0.6, 0.6]); });
   }
   // glyph's right to the back of the watch, its top to 12, its face out along 3 o'clock
   const lay = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)).setPosition(D.crownX0, 0, D.crownZ);
