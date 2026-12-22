@@ -17,7 +17,7 @@ export const D = {
   lugCornerY: 22.7,     // [R] the tip is cut off at a slant: its outer corner stops 1.55 short of its inner one
   lugRootY: 12.0,       // [R] the lug's top leaves the flank's top edge here and falls almost straight to the tip
   lugTipTop: 0.7,      // [R] side render: top of the lug at its tip
-  lugTipUnder: -3.35,    // [R] side render: underside of the lug at its tip; the end face is upright and 4 tall
+  lugTipUnder: -3.5,     // [R] side render: underside of the lug at its tip; the end face is upright and 4 tall
   barY: 21.7,           // [E] spring bar axis: the bracelet's first link turns on it too
   barZ: 0.1,            // [E]
   barR: 0.9,            // [E]
@@ -106,11 +106,26 @@ export function lugSlope(y) {
   return -((D.bandTop - D.lugTipTop) * 1.3 / L) * Math.pow(t, 0.3);
 }
 
-/** Underside of a lug: level with the flank's foot to |y| 12.5, then down to lugTipUnder at the tip. */
-export function lugUnder(y) {
-  const u = clamp01((Math.abs(y) - 12.5) / (D.lugTipY - 12.5));
-  return D.lugTipUnder * Math.pow(u, 1.1);                          // [R] side render: -0.4, -1.85 and -3.4 at y 14.7, 18.2 and 23.1
+// Underside of a lug, [|y|, z]: level with the flank's foot by the root, level again at the tip. [R] side render, corrected
+// for its perspective.
+const LUG_UNDER = [[10.6, 0], [11.7, -0.01], [12.6, -0.12], [13.6, -0.36], [14.6, -0.63], [15.6, -0.92], [16.6, -1.26], [17.5, -1.65], [18.5, -2.07], [19.5, -2.47], [20.47, -2.88], [21.44, -3.28], [22.1, -3.47], [22.8, -3.5]];
+
+/** A smooth line through [y, z] points, held level past its ends. */
+export function smoothRun(P) {
+  const slope = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); });
+  return (y) => {
+    if (y <= P[0][0]) return P[0][1];
+    if (y >= P[P.length - 1][0]) return P[P.length - 1][1];
+    let i = 0;
+    while (y > P[i + 1][0]) i++;
+    const h = P[i + 1][0] - P[i][0], t = (y - P[i][0]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * slope[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * slope[i + 1];
+  };
 }
+const underRun = smoothRun(LUG_UNDER);
+
+/** Underside of a lug at |y|. */
+export function lugUnder(y) { return underRun(Math.abs(y)); }
 
 // The lug's outer edge seen from above, [|y|, x at the top edge, x at the foot]. The flank leans out a little toward
 // the wrist. [R] back picture (orthographic) for the foot, front picture for the top.

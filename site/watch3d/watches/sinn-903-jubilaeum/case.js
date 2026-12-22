@@ -7,7 +7,7 @@
 // off, so a point at x is drawn 570 / (570 - x) too large about that axis; every height below is after that correction.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, DEG, TAU, insetPoly, lathe, merge, polyArea } from '../../kit/geo.js';
-import { D } from './dims.js';
+import { D, lugUnder, smoothRun } from './dims.js';
 
 const T = 1 / BRUSH_TILE, INNER = D.lugGap / 2, ROOT = 7.8;   // the lug's outer edge leaves the flank's circle at |y| ROOT, by a tangent
 
@@ -17,9 +17,6 @@ const T = 1 / BRUSH_TILE, INNER = D.lugGap / 2, ROOT = 7.8;   // the lug's outer
 const TOP_IN = [[10.6, 4.9], [15.6, 4.9], [16.6, 4.78], [17.85, 4.34], [18.63, 4.0], [19.6, 3.52], [20.6, 2.98], [21.58, 2.44], [22.56, 1.8], [23.54, 1.08], [24.25, 0.52]];   // at x = 11
 const TOP_OUT = [[10.6, 4.9], [12.6, 4.78], [13.6, 4.62], [14.6, 4.42], [15.57, 4.1], [16.57, 3.68], [17.57, 3.27], [18.54, 2.85], [19.52, 2.4], [20.5, 1.93], [21.47, 1.42], [22.45, 0.88], [23.2, 0.5]];
 const SATIN = [[10.6, 4.9], [11.7, 4.74], [12.9, 4.46], [13.6, 4.22], [14.6, 3.84], [15.57, 3.45], [16.57, 3.07], [17.54, 2.65], [18.5, 2.2], [19.5, 1.74], [20.5, 1.2], [21.45, 0.57], [22.4, -0.1], [22.8, -0.38]];
-// The underside lies up to 0.8 below dims.lugUnder in the middle of the lug, and runs level by the tip.
-const UNDER = [[10.6, 0], [11.7, -0.01], [12.6, -0.12], [13.6, -0.36], [14.6, -0.63], [15.6, -0.92], [16.6, -1.26], [17.5, -1.65], [18.5, -2.07], [19.5, -2.47], [20.47, -2.88], [21.44, -3.28], [22.1, -3.47], [22.8, -3.5]];
-const TIP_UNDER = -3.5;
 // The lug from above, x by |y|: the edge between its two polished faces, and the satin's. Read on all four
 // lugs of Sinn's front render (and the satin's on the back render too), each picture scaled by its own lug tips, 48.5 apart. Against
 // dims.lugOuterX the satin edge is up to 0.35 further out by the bezel and 0.1 further in at the tip.
@@ -35,21 +32,9 @@ const BACK_R = 19.3;         // the lugs reach in to here below the flank; the c
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
-/** A smooth line through [y, z] points, held level past its ends. */
-function line(P) {
-  const slope = P.map((p, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)]; return (b[1] - a[1]) / (b[0] - a[0]); });
-  return (y) => {
-    if (y <= P[0][0]) return P[0][1];
-    if (y >= P[P.length - 1][0]) return P[P.length - 1][1];
-    let i = 0;
-    while (y > P[i + 1][0]) i++;
-    const h = P[i + 1][0] - P[i][0], t = (y - P[i][0]) / h, t2 = t * t, t3 = t2 * t;
-    return (2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * h * slope[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * h * slope[i + 1];
-  };
-}
-const topIn = line(TOP_IN), topOut = line(TOP_OUT), satinTop = line(SATIN), under = line(UNDER);
+const topIn = smoothRun(TOP_IN), topOut = smoothRun(TOP_OUT), satinTop = smoothRun(SATIN), under = lugUnder;
 const flankX = (y) => Math.sqrt(Math.max(0, D.bandR * D.bandR - y * y)), from = (f) => (y) => (y < ROOT ? flankX(y) : f(y));
-const topX = from(line(EDGE_TOP)), footX = from(line(EDGE_OUT));
+const topX = from(smoothRun(EDGE_TOP)), footX = from(smoothRun(EDGE_OUT));
 
 // ---------------------------------------------------------------- surfaces
 
@@ -164,7 +149,7 @@ function quarter(crownSide) {
 
   // the upright end, cut at a slant, satin with a thin bright edge all round
   const k = Math.hypot(1, slant), n = [slant / k, 1 / k, 0], on = ([u, z]) => [INNER + u / k, D.lugTipY - slant * u / k, z];
-  const last = ts.length - 1, body = [[INNER, yi1, topIn(yi1)], O[last], B[last], [B[last][0], B[last][1], TIP_UNDER], [INNER, yi1, TIP_UNDER]];
+  const last = ts.length - 1, body = [[INNER, yi1, topIn(yi1)], O[last], B[last], [B[last][0], B[last][1], D.lugTipUnder], [INNER, yi1, D.lugTipUnder]];
   let loop = body.map(p => [(p[0] - INNER) * k, p[2]]);
   const ccw = polyArea(loop) > 0;
   loop = ccw ? insetPoly(loop, EDGE) : insetPoly(loop.slice().reverse(), EDGE).reverse();
