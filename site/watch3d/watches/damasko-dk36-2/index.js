@@ -16,7 +16,7 @@
 //   back.js      the solid screwed back with its slots and engraving
 //   bracelet.js  end links, capsule bars, their screws, whatever is dark between them
 //   clasp.js     cover, side plates, slide, pushers, pins and blades
-// Shared drawings: emblem.js (the D in its eight-sided frame; dial, back and crown), glyphs.js (letters and figures).
+// Shared drawings: glyphs.js (the emblem, the dial's print and numerals, letters for the engravings).
 // The flat stills read the groups by name: glass is meshes whose names contain 'crystal', each hand is one child of the
 // hands group, and the bracelet, clasp and back are left out by their names.
 // For work on one part at a time: ?only=case-bezel builds just those.
@@ -27,7 +27,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'damasko-dk36-2',
   name: 'Damasko DK36/2',
-  label: '3D model of a Damasko DK36/2 in matt grey bead-blasted steel: a black dial with raised white luminous 3, 6 and 9, a luminous triangle at 12, the day and date below 3, a solid engraved back and a steel bracelet of rounded links, showing the current time. Drag to turn.',
+  label: '3D model of a Damasko DK36/2 in matt grey bead-blasted steel: a black dial with raised white luminous 3, 6 and 9, a luminous wedge at 12, the day and date below 3, a solid engraved back and a steel bracelet of rounded links, showing the current time. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Damasko DK36/2, art. SW10263.6.',
 };
