@@ -361,18 +361,19 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
           float at1 = vFinger.x - 40.0, at2 = vFinger.x - 80.0, top_ = smoothstep( 0.0, 4.0, vFinger.z ) * digit;
           // not where a triangle spans two joints and the count runs from one to the next, nor where the folds are finer than the picture
-          vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ); top_ *= ( 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ) ) * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
+          vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ), whole = 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ); top_ *= whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           fold = 0.45 * ( folds( at1, vFinger.y, 1.0 ) + 0.8 * folds( at2, vFinger.y, 3.0 ) ) * top_;
-          float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.62 + digit * ( 0.30 * exp( - at1 * at1 / 60.0 ) + 0.2 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.10 );
-          vec3 pale = vec3( 0.86, 0.60, 0.485 ) * ( 0.98 + 0.04 * broad.a );
+          float fleck = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 41.0 ).b * hand;      // the blood under it lies in a faint net
+          float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.8 + 0.1 * ( fleck - 0.3 ) + digit * ( 0.30 * exp( - at1 * at1 / 60.0 ) + 0.2 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.10 );
+          vec3 pale = vec3( 0.90, 0.545, 0.455 ) * ( 0.98 + 0.04 * broad.a );
           pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.755, 0.72 ), clamp( pink, -0.35, 1.0 ) );                      // pinker over the knuckles, blotched elsewhere
           pale *= mix( vec3( 1.0 ), vec3( 1.02, 1.03, 0.97 ), hue.g );                                         // pale over cord and bone
-          pale *= mix( vec3( 1.0 ), vec3( 0.74, 0.86, 0.90 ), deep.r * 0.8 );                                   // a vein: a faint cool shadow
+          pale *= mix( vec3( 1.0 ), vec3( 0.80, 0.82, 0.87 ), deep.r * 0.8 );                                   // a vein: a faint cool shadow
           pale *= mix( vec3( 1.0 ), vec3( 0.62, 0.45, 0.36 ), hue.r );                                          // freckles
-          pale *= 1.0 - 0.05 * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
+          pale *= 1.0 - vec3( 0.05, 0.08, 0.08 ) * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
           vec2 nq = vec2( vFinger.x - 113.6, vFinger.y ); float rim_ = pow( pow( abs( nq.x / 6.6 ), 3.0 ) + pow( abs( nq.y / 5.6 ), 3.0 ), 1.0 / 3.0 );
-          nail = smoothstep( 1.03, 0.98, rim_ ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
-          pale *= 1.0 - 0.16 * smoothstep( 1.2, 1.03, rim_ ) * ( 1.0 - nail ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
+          nail = smoothstep( 1.03, 0.98, rim_ ) * whole * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
+          pale *= 1.0 - 0.16 * smoothstep( 1.2, 1.03, rim_ ) * ( 1.0 - nail ) * whole * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
           vec3 bed = mix( vec3( 0.87, 0.67, 0.61 ), vec3( 0.90, 0.80, 0.755 ), smoothstep( -3.4, -5.0, nq.x + nq.y * nq.y * 0.06 ) );   // its half moon, and the free edge
           pale = mix( pale, mix( bed, vec3( 0.90, 0.86, 0.80 ), smoothstep( 4.9, 5.6, nq.x + nq.y * nq.y * 0.05 ) ), nail );
           diffuseColor.rgb = pale;`)
@@ -416,7 +417,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   let hair = null;
   function makeHair() {
     const P = [], T = [], N = [], E = [], I = [];
-    for (const { root, way, lift, long, bend } of hairs(rng(9), 640)) {
+    for (const { root, way, lift, long, bend } of hairs(rng(9), 900)) {
       const o = P.length / 3;
       for (let i = 0; i < 4; i++) {
         const t = i / 3, up = bend * long * t * (1 - 0.55 * t), p = root.map((c, j) => c + way[j] * long * t + lift[j] * up), d = way.map((c, j) => c + lift[j] * bend * (1 - 1.1 * t));
@@ -431,7 +432,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       vertexShader: `attribute vec3 way; attribute vec2 edge; uniform float pixel; varying vec3 vWay, vN, vE; varying float vA;
         void main() {
           vec4 p = modelViewMatrix * vec4( position, 1.0 ); vec3 d = normalize( normalMatrix * way ); vec2 s = normalize( vec2( - d.y, d.x ) + 1e-5 );
-          float real = 0.045 * ( 1.0 - 0.8 * edge.y ), wide = max( real, 0.55 * pixel * - p.z ); vA = real / wide * smoothstep( 0.0, 0.2, edge.y );
+          float real = 0.026 * ( 1.0 - 0.8 * edge.y ), wide = max( real, 0.55 * pixel * - p.z ); vA = real / wide * smoothstep( 0.0, 0.2, edge.y );
           p.xy += s * edge.x * wide; vWay = normalize( way ); vN = normal; vE = normalize( cameraPosition - ( modelMatrix * vec4( position, 1.0 ) ).xyz );
           gl_Position = projectionMatrix * p;
         }`,
@@ -449,7 +450,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   // The wedding band: plain yellow gold, 4 mm wide, a little domed.
   let ring = null;
   function makeRing() {
-    const at = [], n = 14, r = RING.r - 0.35;
+    const at = [], n = 14, r = RING.r - 0.2;
     at.push([r, -2]); for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * Math.PI; at.push([r + 0.75 + 0.75 * Math.cos(a) ** 0.7, 2 * Math.sin(a)]); } at.push([r, 2]);
     const g = new THREE.LatheGeometry(at.map(([x, y]) => new THREE.Vector2(x, y)), 96);
     ring = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffcd6b, metalness: 1, roughness: 0.16 }));

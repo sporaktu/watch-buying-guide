@@ -94,13 +94,14 @@ const fingers = FINGERS.map(([r], i) => digit(JOINTS[i], r, [0.75, 0.3, 0.6]));
 // (the thumb has a joint fewer: its s starts at 1)
 const thumb = digit([[46, -17, -9], ...THUMB], 10.8, THUMB_UP, [[0, 1.22], [0.5, 1.02], [0.85, 1.0], [1, 1.05], [1.5, 0.86], [2, 0.93], [2.45, 0.93], [2.75, 0.84], [3, 0.64]]);
 const metacarpals = KNUCKLES.map((k, i) => cone([14, [-12, -4, 5, 13][i], 6], [k[0] - 6, k[1], k[2] - 1], 15.5, FINGERS[i][0] * 1.02));
-const heads = KNUCKLES.map((k, i) => ball([k[0] - 1, k[1], k[2] + 0.2], [12.5, 10, FINGERS[i][0] + 0.7]));
+const heads = KNUCKLES.map((k, i) => ball([k[0] - 1, k[1], k[2] + 0.8], [12.5, 10, FINGERS[i][0] + 0.7]));
 const palm = ball([78, 2, -7], [42, 38, 16]), heel = ball([64, -20, -11], [32, 17.5, 16]), blade = ball([74, 25.5, -8], [36, 14, 15]);
 const between = cone([66, -25, -5], [98, -27, -4], 14, 10.5);            // the muscle between thumb and forefinger
-const webs = [0, 1, 2].map(i => { const a = JOINTS[i], b = JOINTS[i + 1], at = (j, t) => j[0].map((q, k) => q + (j[1][k] - q) * t - (k === 2 ? 3 : 0)); return cone(at(a, 0.4), at(b, i === 2 ? 0.46 : 0.4), 7.4, 7); });
+const webs = [0, 1, 2].map(i => { const a = JOINTS[i], b = JOINTS[i + 1], at = (j, t) => j[0].map((q, k) => q + (j[1][k] - q) * t - (k === 2 ? 3 : 0)); return cone(at(a, 0.36), at(b, i === 2 ? 0.42 : 0.36), 7, 6.6); });
 
-/** The wedding band: the middle of it on the ring finger, the way the finger runs there, and the finger's radius under it. */
-export const RING = (() => { const [a, b] = JOINTS[2], v = b.map((q, i) => q - a[i]), l = hypot(...v); return { at: a.map((q, i) => q + v[i] * 0.68), way: v.map(q => q / l), r: FINGERS[2][0] * thickness(0.68, THICK) }; })();
+/** The wedding band: the middle of it on the ring finger, the way the finger runs there, and the finger's radius under it
+ *  (measured on the finished skin, which the joins between the fingers fill out a little). */
+export const RING = (() => { const [a, b] = JOINTS[2], v = b.map((q, i) => q - a[i]), l = hypot(...v); return { at: a.map((q, i) => q + v[i] * 0.76), way: v.map(q => q / l), r: 10.35 }; })();
 
 // The cords that straighten the fingers, fanning over the back of the hand, and the thumb's, which stands off the wrist.
 export const TENDONS = [...KNUCKLES.map(([x, y], i) => [[46, y * 0.2 - 1], [72, y * 0.58], [x - 4, y * 0.985], [[0.3, 0.4, 0.35, 0.2][i]]]), [[40, -13], [64, -29], [84, -36], [0.25]]];
@@ -128,7 +129,7 @@ export function skinAt(x, y, z, on) {
   for (const m of metacarpals) hand = melt(hand, m(x, y, z), 18);
   hand = melt(melt(melt(hand, palm(x, y, z), 12), heel(x, y, z), 12), blade(x, y, z), 12);
   hand = melt(hand, between(x, y, z), 14);
-  for (const h of heads) hand = melt(hand, h(x, y, z), 9);
+  for (const h of heads) hand = melt(hand, h(x, y, z), 5.5);
   thumb(x, y, z, F1);
   { const s = F1[1], t = F1[0]; if (on && t < hand) { on[0] = thumb.place(x, y, z, s); on[1] = F1[2]; on[2] = F1[3]; on[3] = ease(1.3, 1.75, s); }
     hand = melt(hand, t, 11 - 7.5 * ease(76, 100, x)); }
@@ -136,12 +137,12 @@ export function skinAt(x, y, z, on) {
     let all = 1e3, s0 = 0;
     for (let i = 0; i < 4; i++) {
       fingers[i](x, y, z, F1);
-      const s = F1[1], k = 8 - 5.6 * ease(0.2, 0.75, max(s, s0)), t = F1[0];
+      const s = F1[1], k = 7 - 5.4 * ease(0.15, 0.6, max(s, s0)), t = F1[0];
       if (on && t < all && t < hand + 1.5) { on[0] = fingers[i].place(x, y, z, s); on[1] = F1[2]; on[2] = F1[3]; on[3] = ease(0.25, 0.6, s); }
       if (t < all) s0 = s;
       all = melt(all, t, k);
     }
-    for (const w of webs) all = melt(all, w(x, y, z), 5);
+    for (const w of webs) all = melt(all, w(x, y, z), 4);
     hand = melt(hand, all, 12);
   }
   if (z > -2 && hand < 6 && x < 124) hand -= cords(x, y) * ease(-2, 6, z);
@@ -226,7 +227,7 @@ export function skinOut(x, deg) {
 /** Veins: [how strongly it shows, thickness in mm, points]. Its owner's hardly show: a faint cool shadow or two on the back
  *  of the hand, nothing on the forearm, and a little on the inside of the wrist. */
 const veins = () => [
-  [0.85, 1.7, [back(52, 7), back(62, 0.7), back(69, -11.5), back(76.5, -21), back(83, -25)]],
+  [0.72, 1.9, [back(52, 7), back(62, 0.7), back(69, -11.5), back(76.5, -21), back(83, -25)]],
   [0.36, 1.9, [back(58, 12), back(70, 11), back(82, 9), back(93, 5)]],
   [0.3, 1.7, [back(64, 20), back(76, 21), back(88, 21)]],
   [0.4, 1.6, [[44, -116], [26, -110], [6, -113], [-18, -107], [-60, -110], [-112, -103]]],
@@ -269,7 +270,7 @@ export function skinMaps(rand) {
   // over the cords the skin is pale and a little yellow, and pinker between them; fine lines cross the knuckles
   TENDONS.forEach(([a, b, c, [v]]) => spline([a, b, c].map(p => back(...p)), (x, deg, u) => dab(pale, x, deg, 3, 0.5 * v * ease(0.05, 0.4, u) * (1 - 0.5 * ease(0.85, 1, u)))));
   KNUCKLES.forEach(([x, y], n) => {
-    const deg = back(x, y)[1]; dab(pink, x + 1, deg, 7.5, 0.44, true); dab(pink, x + 8, deg, 8, 0.2, true);
+    const deg = back(x, y)[1]; dab(pink, x + 1, deg, 6.5, [0.62, 0.62, 0.46, 0.5][n], true); dab(pink, x + 9, deg, 8, 0.3, true);
     for (let i = -5; i <= 5; i++) {
       const bow = wander(4), long = 6.5 - abs(i) * 0.5 + rand() * 2, v = (0.016 - 0.002 * abs(i)) * (0.6 + 0.6 * rand()), off = (rand() - 0.5) * 3;
       for (let q = -long; q <= long; q += 0.35) dab(high, x + i * 1.75 + 1.6 * (bow(q + 40) - 0.5) - 0.012 * i * q * q, back(x, y + q + off)[1], 0.3, -v * (1 - (q / long) ** 2), true);
@@ -280,6 +281,7 @@ export function skinMaps(rand) {
     const bow = wander(9), cut = wander(14); for (let g = a; g < b; g += 0.6) dab(high, x + 3 * (bow(g * 0.5 + 60) - 0.5), g, 0.36, -0.45 * v * (0.3 + 0.9 * cut(g * 0.5 + 90)) * sin(PI * (g - a) / (b - a)) ** 0.4, true);
   }
   for (let i = 0; i < 520; i++) { const r = 3 + rand() * rand() * 15; dab(pink, x0 + rand() * (x1 - x0), rand() * 360 - 180, r, (rand() - 0.5) * 0.16, true, r * (0.6 + rand() * 0.8)); }
+  dab(pink, 84, 0, 26, 0.16, true, 30);                                       // the back of the hand is pinker than the arm
   for (let i = 0; i < 6; i++) dab(pink, 60 + rand() * 30, -75 - rand() * 50, 14, 0.09, true);           // the heel of the hand
   dab(pink, 42, 30, 8, 0.2, true);                                            // over the bone at the wrist
   // hardly a freckle: a few faint ones on the forearm, one small mole behind the watch and a pink spot beyond it
@@ -317,16 +319,16 @@ export function skinMaps(rand) {
   return { under, tone, grain, size: S };
 }
 
-/** Hairs: fine and sparse, on the forearm and hardly any on the hand's outer side. For each, its root and how it lies:
+/** Hairs: fine and sparse, on the forearm, none on the hand. For each, its root and how it lies:
  *  { root: [x, y, z], way: [..], lift: [..], long }. */
 export function hairs(rand, count = 900) {
   const out = [];
   for (let i = 0; i < count; i++) {
-    const hand = rand() < 0.03, x = hand ? 48 + rand() * 40 : -34 - rand() * 250, deg = hand ? 12 + rand() * 60 : (rand() + rand() - 1) * 125 + 12;
+    const x = -34 - rand() * 250, deg = (rand() + rand() - 1) * 125 + 12;
     const [y, z] = skinOut(x, deg), e = 0.4, n = [skinAt(x + e, y, z) - skinAt(x - e, y, z), skinAt(x, y + e, z) - skinAt(x, y - e, z), skinAt(x, y, z + e) - skinAt(x, y, z - e)], l = hypot(...n) || 1; for (let j = 0; j < 3; j++) n[j] /= l;
     // they lie along the arm and over towards the little finger
-    const a = 0.55 + 0.45 * (rand() - 0.5) + deg * 0.002, r = [0, n[2], -n[1]], way = [cos(a), r[1] * sin(a), r[2] * sin(a)];
-    out.push({ root: [x, y, z], way, lift: n, long: (hand ? 3.5 : 5.5) + rand() * (hand ? 3 : 7), bend: 0.25 + 0.4 * rand() });
+    const a = 0.5 + 1.1 * (rand() + rand() - 1) * 0.6 + deg * 0.002, r = [0, n[2], -n[1]], way = [cos(a), r[1] * sin(a), r[2] * sin(a)];
+    out.push({ root: [x, y, z], way, lift: n, long: 3.5 + rand() * 6, bend: 0.2 + 0.5 * rand() });
   }
   return out;
 }
