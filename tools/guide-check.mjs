@@ -1,226 +1,280 @@
-// Checks what a reader does with the guide, in headless Chromium: the bar's search (how many results of each kind for a
-// few queries), going from a result to a pick, a brand and a main model line wherever they are in their lists, the
-// links into the page (#picks, #index, #map, #lab-<model>), back and forward, the "Try it" links on the picks, and the
-// bar's brand filters. Exits 1 if anything fails or the console reports an error.
+// Checks what a reader does with the guide's pages, in headless Chromium. Exits 1 if anything fails or the console reports
+// an error. Its parts don't depend on each other, so they can run at the same time, each in a browser of its own:
 //
-//   node tools/guide-check.mjs [--profile desktop|phone] [--json FILE] <url>          e.g. http://127.0.0.1:8780/
+//   node tools/guide-check.mjs [--profile desktop|phone] [--only PART,PART] [--table FILE] <url>     e.g. http://127.0.0.1:8780/
+//
+//   pages    every page opens with its own title, one main heading, its place marked in the navigation, nothing wider than the
+//            window; and the links between the pages work, from a watch's and a brand's page too
+//   old      every kind of link from when the guide was one page opens the page and the state it named (--table writes them
+//            as a Markdown table)
+//   search   how many results of each kind a few searches give, and going from a result to its pick, brand or model line
+//   lists    page numbers, Show more, Back and Forward, a reload part-way down, and filters kept in the address
+//   rest     the "Try it" links on the picks, the bar's brand filters, the map's links, and What's new
 //
 // On the phone profile the bar is the dock at the foot of the screen: the search and the filters are used through its sheets.
-//
-// The page is opened on a flat dial (?dial=1&gl=0), so the 3D watch does not slow it. Run it against two versions and
-// compare the "search" lines: they should be the same. Uses watch3d-browser.mjs, so nothing is installed.
-
+// The home page is opened on a flat dial (?dial=1&gl=0), so the 3D watch does not slow it. Uses watch3d-browser.mjs, so
+// nothing is installed. It waits for what it expects rather than for a time, so a part takes well under a minute.
 import { writeFileSync } from 'node:fs';
 import { withPage, run, sleep, UsageError } from './watch3d-browser.mjs';
+import { PAGES } from '../site/js/pages.js';
 
-const QUERIES = ['seiko', 'black bay', 'gmt', 'nomos', 'diver', 'tachymeter', 'otsuka'];
-// What to go to from the search, and how to know the page got there.
-const JUMPS = [
-  { kind: 'Pick', q: 'patria small second', find: `[...document.querySelectorAll('#picks .card h3')].find(h => h.textContent.startsWith('Patria Small Second'))` },
-  { kind: 'Pick', q: 'black bay pro opaline', find: `[...document.querySelectorAll('#picks .card h3')].find(h => h.textContent.startsWith('Black Bay Pro'))` },
-  { kind: 'Brand', q: 'felipe pikullik', find: `[...document.querySelectorAll('#rows .row .n')].find(n => n.textContent.startsWith('Felipe Pikullik'))` },
-  { kind: 'Brand', q: 'invicta', find: `[...document.querySelectorAll('#rows .row .n')].find(n => n.textContent.startsWith('Invicta'))` },
-  { kind: 'Model line', q: 'no.8 otsuka', find: `[...document.querySelectorAll('#rows details.models[open] li .mn')].find(n => n.textContent.startsWith('No.8'))` },
+const FLAT = '?dial=1&gl=0';
+const J = JSON.stringify;
+// In view: some of it is on the screen.
+const seen = (expr) => `(() => { const n = ${expr}; if (!n) return false; const r = n.getBoundingClientRect(); return r.height > 0 && r.bottom > 0 && r.top < innerHeight; })()`;
+const el = (sel) => `document.querySelector(${J(sel)})`;
+const at = (box) => `((${el(box + ' .pg-at')} || {}).textContent || '')`;
+const pressed = (box) => `((b) => b ? b.dataset.k || b.dataset.t || b.dataset.id : '')(document.querySelector(${J(box + ' [aria-pressed="true"]')}))`;
+
+// Old address, the address it should open now, and what must be true there. Watches' queries stay with the home page.
+const card = (name) => `[...document.querySelectorAll('#picks .card h3')].find(h => h.textContent.startsWith(${J(name)}))`;
+const row = (name) => `[...document.querySelectorAll('#rows .row .n')].find(n => n.textContent.startsWith(${J(name)}))`;
+const OLD = [
+  ['#guide', 'how-to-buy/', seen(el('h1'))],
+  ['#picks', 'picks/', `${seen(el('h1'))} && document.querySelectorAll('#picks .card').length > 0`],
+  ['#lab', 'try-them-out/', `${seen(el('h1'))} && !!${el('#labStage svg')}`],
+  ['#index', 'brands/', `${seen(el('h1'))} && document.querySelectorAll('#rows .row[data-b]').length > 0`],
+  ['#map', 'map/', `${seen(el('h1'))} && !!${el('#mapPlot svg')}`],
+  ['#brands', 'brands/#rows', seen(el('#rows'))],
+  ['#rows', 'brands/#rows', seen(el('#rows'))],
+  ['#pfilter', 'picks/#pfilter', seen(el('#pfilter'))],
+  ['#pickGrid', 'picks/#pickGrid', seen(el('#pickGrid'))],
+  ['#mapPlot', 'map/#mapPlot', seen(el('#mapPlot'))],
+  ['#picks?page=2', 'picks/?page=2', `${at('#pickPager')}.startsWith('13–24 of')`],
+  ['#picks?page=1-2', 'picks/?page=1-2', `${at('#pickPager')}.startsWith('1–24 of')`],
+  ['#picks?f=chrono', 'picks/?f=chrono', `${pressed('#pfilter')} === 'chrono'`],
+  ['#picks?f=manual&page=2', 'picks/?f=manual&page=2', `${pressed('#pfilter')} === 'manual' && ${at('#pickPager')}.startsWith('13–')`],
+  ['#index?page=3', 'brands/?page=3', `${at('#rowPager')}.startsWith('49–72 of')`],
+  ['#index?page=1-2', 'brands/?page=1-2', `${at('#rowPager')}.startsWith('1–48 of')`],
+  ['#index?show=all', 'brands/?show=all', `${pressed('#show')} === 'all'`],
+  ['#brands?show=all&sort=az&page=2', 'brands/?show=all&sort=az&page=2', `${pressed('#show')} === 'all' && ${el('#sort')}.value === 'az' && ${at('#rowPager')}.startsWith('25–48 of')`],
+  ['#index?country=Japan', 'brands/?country=Japan', `${el('#country')}.value === 'Japan'`],
+  ['#index?min=500&max=1500', 'brands/?min=500&max=1500', `${el('#pmin')}.value === '500' && ${el('#pmax')}.value === '1500'`],
+  ['#index?q=seiko', 'brands/?q=seiko', `${el('#q')}.value === 'seiko' && ${seen(row('Seiko'))}`],
+  ['#index?brand=tudor', 'brand/tudor/', seen(row('Tudor'))],
+  ['#index?show=all&brand=invicta', 'brand/invicta/?show=all', seen(row('Invicta')), { rest: 'brand/invicta/' }],
+  ...['sliderule', 'tachymeter', 'telemeter', 'stopwatch', 'gmt', 'bezel'].map((id) => [`#lab-${id}`, `try-them-out/#lab-${id}`, `${pressed('#labTabs')} === ${J(id)} && ${seen(el('#labStage'))}`]),
+  ['#lab-bezel-countdown', 'try-them-out/#lab-bezel-countdown', `${pressed('#labTabs')} === 'bezel' && ${seen(el('#labStage'))}`],
+  // The same addresses after a share page's, as Copy link and Back could leave them, and from the Benchmarks page
+  ['map/#index?show=all', 'brands/?show=all', `${pressed('#show')} === 'all'`],
+  ['brand/tudor/#index?page=2', 'brands/?page=2', `${at('#rowPager')}.startsWith('25–48 of')`],
+  ['watch/explorer/?gl=0#picks', 'picks/', seen(el('h1'))],
+  ['benchmarks/#picks', 'picks/', seen(el('h1'))],
+  ['?dial=1&gl=0#picks?f=travel', 'picks/?f=travel', `${pressed('#pfilter')} === 'travel'`],
+  // What stays where it is
+  // a number has always been turned into the dial's name
+  ['?dial=1&gl=0', '?dial=slide-rule-chronograph&gl=0', `!!${el("#dial canvas")} && /Breitling Navitimer/.test(${el("#dialName")}.textContent)`, { exact: true }],
+  ['?dial=black-bay-chrono&gl=0', '', `/Black Bay/.test(${el('#dialName')}.textContent)`, { home: true }],
+  ['?dial=explorer&view=back&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
+  ['?dial=explorer&full=1&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
+  ['watch/explorer/?gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
+  ['map/', 'map/', `!!${el('#mapPlot svg')}`],
+  ['brand/tudor/', 'brand/tudor/', `${seen(row('Tudor'))} && !!${el('#mapPlot svg')}`],
+  ['benchmarks/', 'benchmarks/', seen(el('h1'))],
 ];
 
-const inView = (expr) => `(() => { const n = ${expr}; if (!n) return 'missing'; const r = n.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight ? 'in view' : 'off screen at ' + Math.round(r.top); })()`;
+const QUERIES = ['seiko', 'black bay', 'gmt', 'nomos', 'diver', 'tachymeter', 'otsuka', 'gift'];
+// What to go to from the search on the home page, and how to know the reader got there.
+const JUMPS = [
+  ['Page', 'brand map', 'map/', el('h1')],
+  ['Guide', 'buying as a gift', 'how-to-buy/', el('#buying-as-a-gift')],
+  ['Pick', 'patria small second', 'picks/', card('Patria Small Second')],
+  ['Pick', 'black bay pro opaline', 'picks/', card('Black Bay Pro')],
+  ['Working model', 'telemeter', 'try-them-out/', el('#labTabs [data-id="telemeter"][aria-pressed="true"]')],
+  ['Brand', 'felipe pikullik', 'brand/felipe-pikullik/', row('Felipe Pikullik')],
+  ['Brand', 'invicta', 'brand/invicta/', row('Invicta')],
+  ['Model line', 'no.8 otsuka', 'brand/', `[...document.querySelectorAll('#rows details.models[open] li .mn')].find(n => n.textContent.startsWith('No.8'))`],
+];
 
 async function main() {
-  const args = process.argv.slice(2);
-  let json = null, profile = 'desktop';
-  for (;;) {
-    if (args[0] === '--json') { json = args[1]; args.splice(0, 2); }
-    else if (args[0] === '--profile') { profile = args[1]; args.splice(0, 2); }
-    else break;
-  }
+  const o = { profile: 'desktop' }, args = process.argv.slice(2);
+  while (args[0] && args[0].startsWith('--')) { const k = args.shift().slice(2); if (!['profile', 'only', 'table'].includes(k)) throw new UsageError(`unknown option --${k}`); o[k] = args.shift(); }
   const PROFILES = { desktop: { width: 1440, height: 900, scale: 1 }, phone: { width: 412, height: 823, scale: 2.625 } };
-  const phone = profile === 'phone';
-  const base = args[0];
-  if (!base || !PROFILES[profile]) throw new UsageError('usage: node tools/guide-check.mjs [--profile desktop|phone] [--json FILE] <url>');
-  const url = (hash = '') => new URL('?dial=1&gl=0' + hash, base).href;
-  const out = { search: {}, jumps: {}, links: {}, history: null, tryIt: null, filters: null }, bad = [];
-  const settle = async (page, ms = 2500) => { await sleep(ms); await page.evaluate('new Promise(r => requestAnimationFrame(() => r(true)))'); };
-
-  await withPage(PROFILES[profile], async (page) => {
+  const only = o.only ? o.only.split(',') : ['pages', 'old', 'search', 'lists', 'rest'];
+  if (!args[0] || !PROFILES[o.profile] || only.some((p) => !PARTS[p])) throw new UsageError('usage: node tools/guide-check.mjs [--profile desktop|phone] [--only pages,old,search,lists,rest] [--table FILE] <url>');
+  const phone = o.profile === 'phone', base = new URL(args[0].replace(/\/?$/, '/')).href, bad = [];
+  await withPage(PROFILES[o.profile], async (page) => {
     if (phone) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
-    await page.goto(url()); await settle(page, 1500);
-    const type = async (q) => {
-      // On a phone the search is in a sheet the dock opens.
-      if (phone) { await page.evaluate(`(() => { const r = document.getElementById('railQ'); if (r && r.offsetParent) return true; const b = document.querySelector('.dock-find'); if (b) b.click(); return true; })()`); await sleep(300); }
-      await page.evaluate(`(() => { const i = document.getElementById('railQ'); i.focus(); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
-      // The results can wait for data to arrive; take them once two looks in a row agree.
-      let last = null;
-      for (let i = 0; i < 40; i++) {
-        await sleep(150);
-        const now = await page.evaluate(`JSON.stringify([...document.querySelectorAll('#railRes .fg-h')].map(h => [h.firstChild.textContent, +h.lastChild.textContent]))`);
-        if (now === last && now !== '[]') break;
-        last = now;
-      }
-      return Object.fromEntries(JSON.parse(last || '[]'));
+    const t = {
+      page, phone, o, base,
+      fail: (s) => { bad.push(s); console.log('  FAIL ' + s); },
+      // Wait for an expression to hold. The page may be on its way to another address, so an error is "not yet".
+      async until(expr, ms = 10000) {
+        for (const end = Date.now() + ms; ;) {
+          try { const v = await page.evaluate(expr); if (v) return v; } catch { /* between two pages */ }
+          if (Date.now() > end) return false;
+          await sleep(60);
+        }
+      },
+      // Open an address as if it were pasted into a new tab.
+      async open(rel, ready = 'true') { await page.goto('about:blank'); await page.goto(base + rel); return t.until(`document.readyState === 'complete' && !!(${ready})`); },
+      where: async () => { const h = await page.evaluate('location.href'); return h.startsWith(base) ? h.slice(base.length) : h; },
+      // Do something that ends at another address, and wait for that.
+      async expect(name, js, rel, cond = 'true', ms) {
+        if (js) await page.evaluate(`(() => { ${js}; return true; })()`);
+        const ok = await t.until(`${rel instanceof RegExp ? `${rel}.test(location.href.slice(${base.length}))` : `location.href === ${J(base + rel)}`} && !!(${cond})`, ms);
+        const now = await t.where();
+        console.log(`  ${ok ? 'ok  ' : '    '} ${name} -> /${now}`);
+        if (!ok) t.fail(`${name}: at /${now}, wanted ${rel}${cond === 'true' ? '' : ` with ${cond.slice(0, 160)}`}`);
+        return ok;
+      },
+      // Let scrolling and the address settle where a scroll position is about to be read.
+      still: () => sleep(450),
     };
-    for (const q of QUERIES) {
-      out.search[q] = await type(q);
-      console.log(`search "${q}": ${JSON.stringify(out.search[q])}`);
-      if (!Object.keys(out.search[q]).length) bad.push(`search "${q}" found nothing`);
-    }
-    for (const j of JUMPS) {
-      await page.goto(url()); await settle(page, 1200);
-      await type(j.q);
-      const clicked = await page.evaluate(`(() => { const r = [...document.querySelectorAll('#railRes .fr')].find(n => { const k = n.querySelector('.fr-k'); return k && k.textContent.toLowerCase() === ${JSON.stringify(j.kind.toLowerCase())}; }); if (!r) return false; r.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); r.click(); return r.querySelector('.fr-n').textContent; })()`);
-      await settle(page, 3000);
-      const where = clicked ? await page.evaluate(inView(j.find)) : 'no result of that kind';
-      out.jumps[`${j.kind}: ${j.q}`] = where;
-      console.log(`jump ${j.kind.padEnd(5)} "${j.q}" -> ${clicked || '-'}: ${where}`);
-      if (where !== 'in view') bad.push(`jump to ${j.kind} "${j.q}": ${where}`);
-    }
-
-    const LINKS = [
-      ['#picks', `document.querySelector('#picks h2')`],
-      ['#index', `document.querySelector('#index h2')`],
-      ['#map', `document.getElementById('map')`],
-      ['#lab-tachymeter', `document.querySelector('#labTabs button[aria-pressed="true"]')`],
-      ['#lab-bezel-countdown', `document.querySelector('#labTabs button[aria-pressed="true"]')`],
-    ];
-    for (const [hash, expr] of LINKS) {
-      await page.goto('about:blank'); await page.goto(url(hash)); await settle(page, 3000);
-      const where = await page.evaluate(inView(expr));
-      const what = hash.startsWith('#lab-') ? await page.evaluate(`(() => { const b = ${expr}; return b ? b.dataset.id : null; })()`) : null;
-      out.links[hash] = what ? `${where}, tab ${what}` : where;
-      console.log(`link ${hash.padEnd(21)} ${out.links[hash]}`);
-      if (where !== 'in view' || (hash.startsWith('#lab-') && !hash.startsWith('#lab-' + what))) bad.push(`link ${hash}: ${out.links[hash]}`);
-    }
-
-    // Back and forward between two sections reached by the page's own links.
-    await page.goto(url()); await settle(page, 1200);
-    for (const h of ['#picks', '#index']) { await page.evaluate(`document.querySelector('.jump a[href="${h}"]').click(), true`); await settle(page, 2000); }
-    await page.evaluate('history.back(), true'); await settle(page, 2500);
-    const back = await page.evaluate(`location.hash + ' ' + ${inView(`document.querySelector('#picks h2')`)}`);
-    await page.evaluate('history.forward(), true'); await settle(page, 2500);
-    const fwd = await page.evaluate(`location.hash + ' ' + ${inView(`document.querySelector('#index h2')`)}`);
-    out.history = { back, forward: fwd };
-    console.log(`history back: ${back}; forward: ${fwd}`);
-    if (!/^#picks\b.* in view$/.test(back)) bad.push(`back: ${back}`);
-    if (!/^#index\b.* in view$/.test(fwd)) bad.push(`forward: ${fwd}`);
-
-    // "Try it" links on the first twelve picks, and that one opens its working model.
-    await page.goto(url('#picks')); await settle(page, 2500);
-    out.tryIt = await page.evaluate(`[...document.querySelectorAll('#picks .card')].slice(0, 12).reduce((s, c) => s + c.querySelectorAll('a[href^="#lab-"]').length, 0)`);
-    const tried = await page.evaluate(`(() => { const a = document.querySelector('#picks .card a[href^="#lab-"]'); if (!a) return null; a.click(); return a.getAttribute('href'); })()`);
-    await settle(page, 3000);
-    const opened = tried ? await page.evaluate(`(() => { const b = document.querySelector('#labTabs button[aria-pressed="true"]'); return (b ? b.dataset.id : 'none') + ', ' + ${inView(`document.getElementById('labStage')`)}; })()`) : 'no link';
-    console.log(`try it: ${out.tryIt} links on the first 12 picks; ${tried} -> ${opened}`);
-    if (!tried || !opened.startsWith(tried.slice(5).split('-')[0]) || !/in view$/.test(opened)) bad.push(`try it: ${tried} -> ${opened}`);
-
-    // The bar's filters drive the list: show all brands, then one price band, then reset. They join the bar once the
-    // first screen has scrolled away, so the page is scrolled to the list first.
-    await page.goto(url()); await settle(page, 1500);
-    await page.evaluate(`(document.getElementById('index').scrollIntoView(), true)`); await settle(page, 2000);
-    const count = () => page.evaluate(`document.getElementById('count').textContent`);
-    const setSel = (label, value) => page.evaluate(`(() => { const l = [...document.querySelectorAll('.rail-fld')].find(f => f.firstChild.textContent === ${JSON.stringify(label)}); const s = l && l.querySelector('select'); if (!s) return false; s.value = ${JSON.stringify(value)}; s.dispatchEvent(new Event('change', { bubbles: true })); return true; })()`);
-    const f = {};
-    // On a phone the filters are in the Sections sheet.
-    if (phone) { await page.evaluate(`(document.querySelector('.dock-secs').click(), true)`); await settle(page, 1200); }
-    f.start = await count();
-    f.showAll = (await setSel('Show', 'all')) ? (await settle(page, 1200), await count()) : 'no Show field';
-    // Where the list has pages, a filter change redraws its first page rather than adding to the rows shown.
-    f.rowsShown = await page.evaluate(`document.querySelectorAll('#rows .row[data-b]').length`);
-    const tier = await page.evaluate(`(() => { const b = document.querySelectorAll('#tabs button')[2]; return b ? b.dataset.t : null; })()`);
-    f.tier = tier && (await setSel('Price', tier)) ? (await settle(page, 1200), await count()) : 'no Price field';
-    f.reset = await page.evaluate(`(() => { const b = document.querySelector('.rail-reset'); if (!b) return false; b.click(); return true; })()`) ? (await settle(page, 1200), await count()) : 'no Reset';
-    out.filters = f;
-    console.log(`filters: ${JSON.stringify(f)}`);
-    if (await page.evaluate(`!!document.getElementById('rowPager')`) && f.rowsShown !== 24) bad.push(`filters: ${f.rowsShown} rows after Show all`);
-    if (f.start === f.showAll || f.showAll === f.tier || /^no /.test(f.showAll + f.tier + f.reset)) bad.push(`filters: ${JSON.stringify(f)}`);
-
-    // Pages, where the lists have them (an older page shows every pick and brand at once, and skips this): a link to a
-    // later page, Show more, the page links with Back and Forward, a reload part-way down, and a filter kept in the address.
-    if (await page.evaluate(`!!document.getElementById('rowPager')`)) {
-      const st = (sel) => `(() => { const box = document.querySelector('${sel}'); const at = box && box.querySelector('.pg-at'); return location.hash + ' | ' + (at ? at.textContent : 'no pager') + ' | ' + ${inView(`document.querySelector('${sel}').parentNode`)}; })()`;
-      const P = {};
-      const look = async (name, want, sel) => { const got = await page.evaluate(st(sel)); P[name] = got; if (!want.test(got)) bad.push(`pages ${name}: ${got}`); };
-      await page.goto(url('#index?page=3')); await settle(page, 2500);
-      await look('deep link #index?page=3', /^#index\?page=3 \| 49–72 of 98 brands \| in view/, '#rowPager');
-      await page.goto(url('#brands?show=all&sort=az&page=2')); await settle(page, 2500);
-      await look('old name #brands?show=all&sort=az&page=2', /^#index\?show=all&sort=az&page=2 \| 25–48 of 439 brands/, '#rowPager');
-      P.firstRow = await page.evaluate(`document.querySelector('#rows .row[data-b] .n').textContent.slice(0, 30)`);
-      // Show more on the brand list adds 24 rows, with each price tier named once.
-      await page.goto(url('#index')); await settle(page, 2500);
-      await page.evaluate(`(document.querySelector('#rowPager [data-more]').click(), true)`); await settle(page, 1200);
-      await look('brands show more', /^#index\?page=1-2 \| 1–48 of 98 brands/, '#rowPager');
-      P.brandRows = await page.evaluate(`(() => { const n = [...document.querySelectorAll('#rows .tiername')].map(t => t.textContent); return document.querySelectorAll('#rows .row[data-b]').length + ' rows, tiers ' + n.join(', ') + (new Set(n).size === n.length ? '' : ' REPEATED'); })()`);
-      if (!/^48 rows/.test(P.brandRows) || /REPEATED/.test(P.brandRows)) bad.push(`pages brands show more: ${P.brandRows}`);
-      await page.goto(url('#picks?f=chrono')); await settle(page, 2500);
-      await look('filter in the address', /^#picks\?f=chrono \| 1–12 of \d+ picks/, '#pickPager');
-      P.chronoPressed = await page.evaluate(`document.querySelector('#pfilter [aria-pressed="true"]').dataset.k`);
-      if (P.chronoPressed !== 'chrono') bad.push(`pages: filter button ${P.chronoPressed}`);
-      await page.goto(url('#picks')); await settle(page, 2500);
-      await page.evaluate(`(document.querySelector('#pfilter [data-k="all"]').click(), true)`); await settle(page, 800);
-      await look('picks page 1', /^#picks \| 1–12 of 68 picks/, '#pickPager');
-      // Show more adds cards under the ones shown, so a "Where to buy" opened above stays open.
-      await page.evaluate(`(document.querySelector('#picks .card details').open = true, true)`);
-      await page.evaluate(`(document.querySelector('#pickPager [data-more]').click(), true)`); await settle(page, 800);
-      P.keptOpen = await page.evaluate(`document.querySelector('#picks .card details').open`);
-      if (!P.keptOpen) bad.push('pages: Show more closed a card opened above');
-      await look('show more', /^#picks\?page=1-2 \| 1–24 of 68 picks/, '#pickPager');
-      P.cards = await page.evaluate(`document.querySelectorAll('#picks .card').length`);
-      if (P.cards !== 24) bad.push(`pages: ${P.cards} cards after Show more`);
-      await page.evaluate(`(document.querySelector('#pickPager a[aria-label="Page 4"]').click(), true)`); await settle(page, 1200);
-      await look('page link', /^#picks\?page=4 \| 37–48 of 68 picks \| in view/, '#pickPager');
-      await page.evaluate(`(document.querySelector('#pickPager a[rel="next"]').click(), true)`); await settle(page, 1200);
-      await look('next', /^#picks\?page=5 \| 49–60 of 68 picks/, '#pickPager');
-      await page.evaluate('history.back()'); await settle(page, 1500);
-      await look('back', /^#picks\?page=4 \| 37–48 of 68 picks \| in view/, '#pickPager');
-      await page.evaluate('history.back()'); await settle(page, 1500);
-      await look('back again', /^#picks\?page=1-2 \| 1–24 of 68 picks/, '#pickPager');
-      await page.evaluate('history.forward()'); await settle(page, 1500);
-      await look('forward', /^#picks\?page=4 \| 37–48 of 68 picks \| in view/, '#pickPager');
-      const y0 = await page.evaluate(`(scrollBy(0, 300), scrollY)`); await settle(page, 1200);
-      await page.send('Page.reload', {}); await settle(page, 3000);
-      const y1 = await page.evaluate('scrollY');
-      P.reload = `${y0} -> ${y1}`;
-      await look('reload', /^#picks\?page=4 \| 37–48 of 68 picks/, '#pickPager');
-      if (Math.abs(y1 - y0) > 4) bad.push(`pages reload: scroll ${P.reload}`);
-      // The links back to page 1 (the number, and Previous from page 2) show page 1, and the keyboard moves to its first card.
-      await page.evaluate(`(document.querySelector('#pickPager a[aria-label="Page 1"]').click(), true)`); await settle(page, 1200);
-      await look('page 1 link', /^#picks \| 1–12 of 68 picks \| in view/, '#pickPager');
-      P.focus = await page.evaluate(`document.activeElement === document.querySelector('#picks .card') ? 'first card' : document.activeElement.tagName`);
-      if (P.focus !== 'first card') bad.push(`pages: focus after a page link is on ${P.focus}`);
-      await page.evaluate(`(document.querySelector('#pickPager a[aria-label="Page 2"]').click(), true)`); await settle(page, 1200);
-      await page.evaluate(`(document.querySelector('#pickPager a[rel="prev"]').click(), true)`); await settle(page, 1200);
-      await look('previous to page 1', /^#picks \| 1–12 of 68 picks \| in view/, '#pickPager');
-      // Back to a working model's address returns to where the reader was, not to the top of the section.
-      await page.goto(url('#lab-tachymeter')); await settle(page, 2500);
-      const ly0 = await page.evaluate(`(scrollBy(0, 500), scrollY)`); await settle(page, 1200);
-      await page.evaluate(`(document.querySelector('.jump a[href="#index"]').click(), true)`); await settle(page, 1500);
-      await page.evaluate('history.back()'); await settle(page, 2000);
-      const lab = await page.evaluate(`location.hash + ' ' + Math.round(scrollY) + ' ' + (document.querySelector('#labTabs button[aria-pressed="true"]') || {}).dataset?.id`);
-      P.labBack = `${ly0} -> ${lab}`;
-      if (lab !== `#lab-tachymeter ${ly0} tachymeter` && !(lab.startsWith('#lab-tachymeter') && Math.abs(+lab.split(' ')[1] - ly0) <= 4 && lab.endsWith('tachymeter'))) bad.push(`pages lab back: ${P.labBack}`);
-      out.pages = P;
-      for (const [k, v] of Object.entries(P)) console.log(`pages ${k.padEnd(42)} ${v}`);
-    }
-
-    // What's new: the dot shows until the newest entry has been opened, the link opens the notes, and the dot stays away after.
-    {
-      await page.goto(url()); await page.evaluate(`(() => { localStorage.removeItem('wbm-news'); return true; })()`);
-      await page.goto(url()); await settle(page, 2000);
-      const dot = await page.evaluate(`!document.getElementById('newsDot').hidden`);
-      await page.evaluate(`(() => { document.getElementById('newsBtn').click(); return true; })()`); await settle(page, 1200);
-      const box = await page.evaluate(`(() => { const b = document.getElementById('news'); return {open: b.open, first: (b.querySelector('h3') || {}).textContent || '', earlier: (b.querySelector('summary') || {}).textContent || ''}; })()`);
-      await page.evaluate(`(() => { document.querySelector('#news .news-close').click(); return true; })()`); await settle(page, 300);
-      await page.goto(url()); await settle(page, 2000);
-      const after = await page.evaluate(`!document.getElementById('newsDot').hidden`);
-      out.news = { dot, open: box.open, first: box.first, earlier: box.earlier, dotAfter: after };
-      console.log(`news: dot ${dot}, opens ${box.open}: "${box.first}", ${box.earlier}; dot after ${after}`);
-      if (!dot || !box.open || !box.first || !/Earlier releases \(\d+\)/.test(box.earlier) || after) bad.push(`news: ${JSON.stringify(out.news)}`);
-    }
-
-    const errs = page.messages.filter((m) => m.kind === 'error' || m.kind === 'uncaught' || m.kind === 'request');
-    for (const m of errs) bad.push(`console ${m.kind}: ${m.text}`);
+    for (const p of only) { console.log(p); const from = Date.now(); await PARTS[p](t); console.log(`  ${p}: ${((Date.now() - from) / 1000).toFixed(0)} s`); }
+    for (const m of page.messages) if (['error', 'uncaught', 'request'].includes(m.kind) && !/ERR_ABORTED/.test(m.text)) bad.push(`console ${m.kind}: ${m.text}`);
   });
-  if (json) writeFileSync(json, JSON.stringify(out, null, 2));
   console.log(bad.length ? 'FAIL\n  ' + bad.join('\n  ') : 'ok');
   if (bad.length) process.exitCode = 1;
 }
+
+const PARTS = {
+  async pages(t) {
+    const titles = new Set();
+    const rel = [...PAGES.map((p) => [p.path + (p.id === 'home' ? FLAT : ''), p.label]), ['watch/explorer/?gl=0', '3D watches'], ['brand/tudor/', 'Every brand']];
+    for (const [path, label] of rel) {
+      const ok = await t.open(path, `document.querySelectorAll('#railNav .rs-h, .rail .rs-h').length === ${PAGES.length}`);
+      const got = JSON.parse(await t.page.evaluate(`JSON.stringify({ title: document.title, h1: document.querySelectorAll('h1').length, on: [...document.querySelectorAll('.rail .rs-h[aria-current]')].map(a => a.textContent).join(), row: ((document.querySelector('.jump [aria-current]') || {}).textContent) || '', wide: document.documentElement.scrollWidth - innerWidth, links: [...document.querySelectorAll('.jump a')].map(a => a.href), rail: [...document.querySelectorAll('.rail .rs-h')].map(a => a.href) })`));
+      console.log(`  /${path}: "${got.title}"`);
+      if (!ok) t.fail(`/${path}: the navigation has not all its pages`);
+      if (got.h1 !== 1) t.fail(`/${path}: ${got.h1} main headings`);
+      if (got.on !== label || got.row !== label) t.fail(`/${path}: marked "${got.on}" and "${got.row}", not "${label}"`);
+      if (got.wide > 0) t.fail(`/${path}: ${got.wide} px wider than the window`);
+      if (titles.has(got.title)) t.fail(`/${path}: its title is another page's`);
+      titles.add(got.title);
+      const want = PAGES.map((p) => t.base + p.path).join();
+      if (got.links.join() !== want) t.fail(`/${path}: the row of links goes to ${got.links}`);
+      if (got.rail.join() !== want) t.fail(`/${path}: the bar goes to ${got.rail}`);
+    }
+    // Walk through the pages by the navigation itself.
+    await t.open(FLAT, `document.querySelector('.rail .rs-h')`);
+    for (const p of [...PAGES.slice(1), PAGES[0]]) {
+      await t.expect(`the bar's ${p.label}`, `[...document.querySelectorAll('.rail .rs-h')].find(a => a.textContent === ${J(p.label)}).click()`, p.id === 'home' ? /^(?:watch\/[\w-]+\/)?(?:\?.*)?$/ : p.path, `document.documentElement.dataset.page === ${J(p.id)} && document.querySelector('.rail .rs-h')`);
+    }
+  },
+
+  async old(t) {
+    const rows = [];
+    for (const [old, now, cond, how = {}] of OLD) {
+      await t.page.goto('about:blank'); await t.page.goto(t.base + old);
+      const want = how.home ? `document.documentElement.dataset.page === 'home'` : `[${[now, how.rest].filter((x) => x != null).map((x) => J(t.base + x))}].includes(location.href)`;
+      const ok = await t.until(`${want} && !!(${cond})`);
+      const at = await t.where();
+      rows.push([old, at, ok]);
+      console.log(`  ${ok ? 'ok  ' : '    '} /${old} -> /${at}`);
+      if (!ok) t.fail(`/${old}: at /${at}, wanted /${now} with ${cond.slice(0, 160)}`);
+    }
+    // Typed into a page that is already open, and the step back from it.
+    await t.open('how-to-buy/', 'true');
+    await t.expect('an old address typed into an open page', `location.hash = '#picks?f=chrono'`, 'picks/?f=chrono', `${pressed('#pfilter')} === 'chrono'`);
+    if (t.o.table) writeFileSync(t.o.table, `| Old link | Opens now | Result |\n| --- | --- | --- |\n${rows.map(([a, b, ok]) => `| \`/${a}\` | \`/${b}\` | ${ok ? 'right page and state' : 'WRONG'} |`).join('\n')}\n`);
+  },
+
+  async search(t) {
+    const type = async (q) => {
+      if (t.phone) { await t.page.evaluate(`(() => { const r = document.getElementById('railQ'); if (r && r.offsetParent) return true; const b = document.querySelector('.dock-find'); if (b) b.click(); return true; })()`); await t.until(`document.getElementById('railQ').offsetParent`); }
+      await t.page.evaluate(`(() => { const i = document.getElementById('railQ'); i.focus(); i.value = ${J(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+      // The results can wait for data to arrive; take them once three looks in a row agree.
+      let last = null, same = 0;
+      for (let i = 0; i < 80 && same < 2; i++) {
+        await sleep(80);
+        const now = await t.page.evaluate(`JSON.stringify([...document.querySelectorAll('#railRes .fg-h')].map(h => [h.firstChild.textContent, +h.lastChild.textContent]))`);
+        same = now === last && now !== '[]' ? same + 1 : 0; last = now;
+      }
+      return last;
+    };
+    // The same results from any page.
+    const first = {};
+    for (const from of [FLAT, 'picks/', 'benchmarks/']) {
+      await t.open(from, `document.getElementById('railQ')`);
+      for (const q of QUERIES) {
+        const got = await type(q);
+        if (first[q] === undefined) { first[q] = got; console.log(`  "${q}": ${got}`); if (got === '[]') t.fail(`search "${q}" found nothing`); }
+        else if (got !== first[q]) t.fail(`search "${q}" on /${from}: ${got}, not ${first[q]}`);
+      }
+    }
+    for (const [kind, q, path, find] of JUMPS) {
+      await t.open(FLAT, `document.getElementById('railQ')`); await type(q);
+      await t.expect(`${kind} "${q}"`, `const r = [...document.querySelectorAll('#railRes .fr')].find(n => { const k = n.querySelector('.fr-k'); return k && k.textContent.toLowerCase() === ${J(kind.toLowerCase())}; }); if (r) r.click()`, new RegExp('^' + path), seen(find));
+    }
+    // And a result on the page that is open.
+    await t.open('picks/', `document.getElementById('railQ') && document.querySelector('#picks .card')`); await type('patria small second');
+    await t.expect('Pick on its own page', `[...document.querySelectorAll('#railRes .fr')].find(n => /^pick$/i.test(n.querySelector('.fr-k').textContent)).click()`, /^picks\//, seen(card('Patria Small Second')));
+  },
+
+  async lists(t) {
+    const P = '#pickPager', R = '#rowPager', first = (s) => `${at(P)}.startsWith(${J(s)})`, rows = (s) => `${at(R)}.startsWith(${J(s)})`;
+    const more = (box) => `document.querySelector('${box} [data-more]').click()`, link = (label) => `document.querySelector('#pickPager a[aria-label=${J(label)}]').click()`;
+    await t.open('brands/', rows('1–24'));
+    await t.expect('brands, more', more(R), 'brands/?page=1-2', rows('1–48'));
+    const tiers = await t.page.evaluate(`(() => { const n = [...document.querySelectorAll('#rows .tiername')].map(t => t.textContent); return document.querySelectorAll('#rows .row[data-b]').length + (new Set(n).size === n.length ? '' : ' with a tier named twice'); })()`);
+    if (tiers !== '48') t.fail(`brands, more: ${tiers} rows`);
+    await t.open('picks/', first('1–12'));
+    await t.page.evaluate(`(document.querySelector('#picks .card details').open = true, true)`);
+    await t.expect('picks, more', more(P), 'picks/?page=1-2', `${first('1–24')} && document.querySelectorAll('#picks .card').length === 24`);
+    if (!await t.page.evaluate(`document.querySelector('#picks .card details').open`)) t.fail('more closed a card opened above');
+    await t.expect('page 4', link('Page 4'), 'picks/?page=4', `${first('37–48')} && ${seen(el('#pickGrid'))}`);
+    await t.expect('next', `document.querySelector('#pickPager a[rel="next"]').click()`, 'picks/?page=5', first('49–60'));
+    await t.expect('back', 'history.back()', 'picks/?page=4', first('37–48'));
+    await t.expect('back again', 'history.back()', 'picks/?page=1-2', first('1–24'));
+    await t.expect('forward', 'history.forward()', 'picks/?page=4', first('37–48'));
+    await t.still();
+    const y0 = await t.page.evaluate(`(scrollBy(0, 300), Math.round(scrollY))`); await t.still();
+    await t.page.send('Page.reload', {});
+    const y1 = await t.until(`${first('37–48')} && Math.abs(scrollY - ${y0}) <= 4 && scrollY`);
+    console.log(`  reload: ${y0} -> ${y1}`);
+    if (!y1) t.fail(`reload: from ${y0} to ${await t.page.evaluate('scrollY')}`);
+    await t.expect('page 1', link('Page 1'), 'picks/', `${first('1–12')} && document.activeElement === document.querySelector('#picks .card')`);
+    await t.expect('a filter', `document.querySelector('#pfilter [data-k="chrono"]').click()`, 'picks/?f=chrono', first('1–12'));
+    // Away to another page and back: the same filter, and the same place.
+    await t.still();
+    const y2 = await t.page.evaluate(`(scrollTo(0, 900), Math.round(scrollY))`); await t.still();
+    await t.expect('to another page', `document.querySelector('.jump a[href$="how-to-buy/"]').click()`, 'how-to-buy/');
+    await t.expect('back to the list', 'history.back()', 'picks/?f=chrono', `${pressed('#pfilter')} === 'chrono' && Math.abs(scrollY - ${y2}) <= 4`);
+    await t.expect('all again', `document.querySelector('#pfilter [data-k="all"]').click()`, 'picks/', first('1–12'));
+    await t.expect('brand filters', `document.querySelector('#show [data-k="all"]') || (location.href = ${J(t.base + 'brands/')})`, 'brands/', rows('1–24'));
+    await t.expect('all brands', `document.querySelector('#show [data-k="all"]').click()`, 'brands/?show=all', rows('1–24'));
+    await t.expect('the same on the map', `document.getElementById('otherView').click()`, 'map/?show=all', `${pressed('#show')} === 'all' && ${el('#mapPlot svg')}`);
+    await t.expect('and back to the list', `document.getElementById('otherView').click()`, 'brands/?show=all', rows('1–24'));
+  },
+
+  async rest(t) {
+    await t.open('picks/', `document.querySelector('#picks .card a[href*="#lab-"]')`);
+    const to = await t.page.evaluate(`document.querySelector('#picks .card a[href*="#lab-"]').hash`);
+    await t.expect(`Try it ${to}`, `document.querySelector('#picks .card a[href*="#lab-"]').click()`, 'try-them-out/' + to, `${J(to)}.startsWith('#lab-' + ${pressed('#labTabs')}) && ${seen(el('#labStage'))}`);
+    // The bar's filters drive the list. On a wide window they join the bar once the first screen has scrolled away.
+    await t.open('brands/', `document.querySelector('#rows .row[data-b]')`);
+    await t.page.evaluate(`(document.getElementById('rows').scrollIntoView(), true)`);
+    if (t.phone) await t.page.evaluate(`(document.querySelector('.dock-secs').click(), true)`);
+    await t.until(`document.querySelector('.rail-fld option[value="all"]')`);
+    const set = (label, value) => `const s = [...document.querySelectorAll('.rail-fld')].find(f => f.firstChild.textContent === ${J(label)}).querySelector('select'); s.value = ${value}; s.dispatchEvent(new Event('change', { bubbles: true }))`;
+    await t.expect('the bar: all brands', set('Show', J('all')), 'brands/?show=all', `document.querySelectorAll('#rows .row[data-b]').length === 24`);
+    await t.expect('the bar: a price', set('Price', `document.querySelectorAll('#tabs button')[2].dataset.t`), /^brands\/\?(?=.*show=all)(?=.*tier=)/, `document.querySelectorAll('#rows .row[data-b]').length > 0`);
+    await t.expect('the bar: reset', `document.querySelector('.rail-reset').click()`, 'brands/');
+    // On the map, a dot gets the brand's address, and Back lets it go.
+    await t.open('map/', `document.querySelector('#mapPlot svg')`);
+    await t.page.evaluate(`(document.getElementById('mapPlot').scrollIntoView({ block: 'center' }), true)`);
+    await t.page.evaluate(`(document.getElementById('mapPlot').focus(), true)`);
+    const key = async (k) => { for (const type of ['keyDown', 'keyUp']) await t.page.send('Input.dispatchKeyEvent', { type, key: k, code: k, windowsVirtualKeyCode: { ArrowRight: 39, Enter: 13 }[k], ...(k === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }); };
+    await key('ArrowRight'); await key('Enter');
+    await t.expect('a dot on the map', '', /^brand\/[a-z0-9-]+\/$/, `document.getElementById('mapDetail').textContent.trim() && document.title !== 'Watch Brand Map' && !/^Brand Map/.test(document.title)`);
+    console.log(`  its tab: "${await t.page.evaluate('document.title')}"`);
+    await t.expect('back to the map', 'history.back()', 'map/', `document.documentElement.dataset.page === 'map' && /^Brand Map/.test(document.title)`);
+    // A filter changed on a brand's own page makes it the list's address, and the tab says so.
+    await t.open('brand/tudor/', `document.querySelector('#rows .row[data-b]') && /^Tudor/.test(document.title)`);
+    await t.expect("a filter on a brand's page", `document.querySelector('#show [data-k="all"]').click()`, 'brands/?show=all', `/^Every brand/.test(document.title)`);
+    // What's new: the dot shows until the newest entry has been opened, and stays away after.
+    await t.open(FLAT); await t.page.evaluate(`(localStorage.removeItem('wbm-news'), true)`);
+    await t.open(FLAT);
+    const dot = await t.until(`!document.getElementById('newsDot').hidden`);
+    await t.page.evaluate(`(document.getElementById('newsBtn').click(), true)`);
+    const open = await t.until(`(b => b.open && b.querySelector('h3') && /Earlier releases \\(\\d+\\)/.test((b.querySelector('summary') || {}).textContent) && b.querySelector('h3').textContent)(document.getElementById('news'))`);
+    await t.page.evaluate(`(document.querySelector('#news .news-close').click(), true)`);
+    await t.open(FLAT); await sleep(1200);
+    const after = await t.page.evaluate(`!document.getElementById('newsDot').hidden`);
+    console.log(`  news: dot ${dot}, opens on "${open}", dot after ${after}`);
+    if (!dot || !open || after) t.fail(`news: dot ${dot}, opens on "${open}", dot after ${after}`);
+  },
+};
 
 run(main);
