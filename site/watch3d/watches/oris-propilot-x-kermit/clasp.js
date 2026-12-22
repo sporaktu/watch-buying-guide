@@ -114,8 +114,10 @@ export async function buildClasp({ M, F, report }) {
       const e = screwEnd(side * (railX(c) + 0.005), side, W(c, c ? o : -0.35), false, 0, side * tilt);
       steel.push(...e.steel); dark.push(...e.dark);
     }
-    // dark beside the short blade, where the gap between the last link and the cover would let daylight through
-    dark.push(block([[1.1, -1.25], [3.2, -1.05], [3.2, 0.9], [1.55, 0.6], [1.42, 0]], Math.min(side * 4.7, side * 6.4), Math.max(side * 4.7, side * 6.4)));
+    // shaded steel beside the short blade, where the gap between the last link and the cover would let daylight through
+    const plug = block([[1.1, -1.25], [3.2, -1.05], [3.2, 0.9], [1.55, 0.6], [1.42, 0]], Math.min(side * 4.7, side * 6.4), Math.max(side * 4.7, side * 6.4));
+    plug.attributes.color.array.fill(0.4);
+    steel.push(plug);
     // dark behind the seam between the rail and the cover
     const under = [[2.9, 0.4], [5.6, 0.6], [19.4, 1.6], [24.0, 2.1], [24.0, 2.35], [21.6, 2.95], [19.4, 3.4], [6, 2.8], [4, 1.5], [2.9, 1.35]];
     const a = (y) => side * (coverX(cOf(y)) - 0.6), b = (y) => side * (coverX(cOf(y)) + 0.5);
@@ -123,15 +125,20 @@ export async function buildClasp({ M, F, report }) {
   }
 
   // --- the end piece: cheeks on the 6 o'clock screw, and the block between them that the long blade grows from ---
-  const cheekX = (c) => 8.0 + 0.7 * Math.max(0, (LONG - c) / 2.2);
+  // square to the pin all round it, then leaning out to meet the rail
+  const cheekX = (c) => 8.0 + 0.7 * Math.max(0, (LONG - 0.75 - c) / 1.45);
   for (const side of [-1, 1]) {
-    solid([...ends.map(d => LONG - d), 24.4], (c) => {
+    solid([...ends.map(d => LONG - d), LONG - 0.75, 24.4], (c) => {
       const r = round(c - LONG), t = Math.max(0, (LONG - c) / 2.2), low = Math.max(-1.35, -r);
       return [[5.11, low], [cheekX(c), low], [cheekX(c), Math.min(0.6 + 1.0 * t, r)], [5.11, Math.min(1.35 + 0.55 * t, r)]];
     }, side, ends.length);
-    // a dark floor behind the seam between the rail's tip and this cheek, let into both
+    // a floor behind the seam between the rail's tip and this cheek, let into both: shaded steel, since its end shows from
+    // the side, under a thin dark sheet that keeps the seam dark from outside
     const floor = [[23.2, 0.2], [25.1, 0.2], [25.1, 1.0], [24.45, 1.5], [24.2, 1.6], [23.2, 1.75]];
-    dark.push(block(floor, Math.min(side * 4.8, side * 8.5), Math.max(side * 4.8, side * 8.5)));
+    const lo = Math.min(side * 4.8, side * 8.25), hi = Math.max(side * 4.8, side * 8.25), body = block(floor, lo, hi);
+    body.attributes.color.array.fill(0.4);
+    steel.push(body);
+    dark.push(block([[23.2, 1.74], [24.2, 1.59], [24.45, 1.49], [25.1, 0.99], [25.1, 1.03], [24.45, 1.53], [24.2, 1.63], [23.2, 1.78]], lo, hi));
     const e = screwEnd(side * 8.04, side, W(LONG, -0.35), false);
     steel.push(...e.steel); dark.push(...e.dark);
   }
@@ -182,7 +189,9 @@ export async function buildClasp({ M, F, report }) {
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.computeVertexNormals();
     if (g.attributes.normal.getZ(0) > 0) bad.push('LIFT faces the wrist');
-    dark.push(dress(g));
+    // cut into the metal: the same titanium in shade, with the grain along the bracelet as on the facet
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(Array.from({ length: pos.length / 3 }, (_, i) => [pos[3 * i + 1] / BRUSH_TILE, pos[3 * i] / BRUSH_TILE]).flat(), 2));
+    steel.push(dress(g, 0.45));
   }
 
   // --- checks: it spans the loop, and nothing stands in the links it folds under ---

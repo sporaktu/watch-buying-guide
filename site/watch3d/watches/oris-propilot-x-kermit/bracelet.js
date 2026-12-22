@@ -276,7 +276,7 @@ function endLink(L) {
   steel.push(onUnder([...rim, ...half, ...half.map(([x, y]) => [-x, y]).reverse()], 0, 1));
   for (const side of [-1, 1]) {
     const line = right.map(([x, y]) => [side * x, y]);
-    steel.push(dress(gridGeo(line.length, 2, (i, j, o) => { o[0] = line[i][0]; o[1] = line[i][1]; o[2] = underZ(line[i][1]) + j * NOTCH.deep; }, (i, j, o) => { o[0] = line[i][1] / T; o[1] = (line[i][0] + j * NOTCH.deep) / T; }, { flip: side > 0, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.2 : 0.6; } })));
+    steel.push(dress(gridGeo(line.length, 2, (i, j, o) => { o[0] = line[i][0]; o[1] = line[i][1]; o[2] = underZ(line[i][1]) + j * NOTCH.deep; }, (i, j, o) => { o[0] = line[i][1] / T; o[1] = (line[i][0] + j * NOTCH.deep) / T; }, { flip: side < 0, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.2 : 0.6; } })));
     dark.push(onUnder(line, NOTCH.deep - 0.02));
     // the spring bar's end, with the collar a nail pushes
     const bar = (r, a, b) => dress(lathe([[[r, a], [r, b]], [[r, b], [0, b]]], { segs: 20 }).rotateY(side * Math.PI / 2).translate(0, NOTCH.y, underZ(NOTCH.y) + 1.15));
