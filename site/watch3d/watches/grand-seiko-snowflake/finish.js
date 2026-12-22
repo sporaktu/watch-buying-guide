@@ -12,7 +12,7 @@ import { BrushedMaterial } from '../../kit/brushed.js';
 
 export const COL = {
   mirror: 0xc8c5c0,       // Zaratsu flats: bright, a shade darker and warmer than steel (the kit's is c9cbce)
-  satin: 0xb9b7b2,        // hairline brushing beside them. Grand Seiko's titanium is a light one: pale grey in the maker's pictures
+  satin: 0xc6c4c0,        // hairline brushing beside them. Grand Seiko's titanium is a light one: pale grey in the maker's pictures
   rhodium: 0xd6d7d8,      // hands and markers
   blued: 0x1c3f9e,        // tempered steel seconds hand: (28,62,160) in full light, near black turned away
   black: 0x17171a,        // Grand Seiko, minute track
@@ -47,10 +47,10 @@ function sky(renderer) {
         v += 0.5 * glow( d, vec3( 0.05, -0.85, 0.5 ), 0.25, 0.6 );        // light table, below
         v += 0.8 * glow( d, vec3( -0.3, 0.5, -0.8 ), 0.3, 0.7 );          // and one behind, for the back
         v += 0.35 * glow( d, vec3( 0.6, -0.4, -0.7 ), 0.3, 0.7 );
-        v = mix( v, 0.11, 0.85 * line( el, 13.0, 1.6 ) );                 // the horizon's edge
-        float low = ( 1.0 - smoothstep( 42.0, 62.0, el ) ) * smoothstep( -80.0, -60.0, el );
-        v = mix( v, 0.09, 0.92 * line( az, 36.0, 4.5 ) * low );           // two broad dark bars, as in the maker's front picture:
-        v = mix( v, 0.09, 0.92 * line( az, -146.0, 5.5 ) * low );         // one side of the bezel up right, the other down left
+        v = mix( v, 0.36, 0.85 * line( el, 15.0, 1.3 ) );                 // the horizon's edge
+        float low = ( 1.0 - smoothstep( 2.0, 14.0, el ) ) * smoothstep( -46.0, -30.0, el );   // only low down: the lugs' flats look higher up
+        v = mix( v, 0.12, 0.92 * line( az, 27.0, 3.4 ) * low );           // two broad dark bars, as in the maker's front picture:
+        v = mix( v, 0.12, 0.92 * line( az, -141.0, 4.6 ) * low );         // one side of the bezel up right, the other down left
         v = mix( v, 0.16, 0.7 * line( az, 122.0, 1.2 ) * low );
         v = mix( v, 0.16, 0.7 * line( az, -58.0, 1.2 ) * low );
         gl_FragColor = vec4( vec3( v ), 1.0 );

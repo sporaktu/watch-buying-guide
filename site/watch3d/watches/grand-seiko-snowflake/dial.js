@@ -15,7 +15,7 @@ import { snowHeights, soften } from './snow.js';
 const RAD = Math.PI / 180, HALF = D.dialR + 0.2, N = 2048;
 const FAN_DEPTH = D.prDrop;
 const FLOOR = D.dialZ - FAN_DEPTH;
-const SNOW_SLOPE = 1.35;            // [E] slopes a little steeper than measured: a screen shows less contrast than an eye sees
+const SNOW_SLOPE = 2.7;             // [E] set so the snow's contrast in the front view is that of the maker's front picture (0.035 to 0.042)
 const WHITE = '#eceeef';
 
 // --- outlines -----------------------------------------------------------------------------------------------------------
@@ -236,7 +236,17 @@ export function buildDial({ F, renderer, report }) {
   const maps = snowMaps(renderer), map = new THREE.CanvasTexture(printCanvas());
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
   // silver plating under thin clear lacquer: white, with a broad soft shine that the grain breaks up
-  const snow = new THREE.MeshPhysicalMaterial({ map, normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.42, metalness: 0, specularIntensity: 0.9 });
+  const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.76, 0.76, 0.76), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });
+  snow.userData.sparkle = { room: 'soft', strength: 1 };
+  // The display case is dimmer and its lamps warm: there the plate is lifted a little and half its tint taken off, so it stays white
+  snow.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      #ifdef USE_ENVMAP
+      if ( envMapIntensity < 0.6 ) outgoingLight = 1.22 * mix( outgoingLight, vec3( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.5 * step( 0.4, diffuseColor.g ) );
+      #endif
+      #include <opaque_fragment>`);
+  };
+  snow.customProgramCacheKey = () => 'snowflake snow';
   add(plateGeo(maps.swell, [fan, windowHole]), snow, 'snow');
   out.push(map, maps.normal, maps.sky);
 
