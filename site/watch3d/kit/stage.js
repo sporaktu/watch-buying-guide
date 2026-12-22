@@ -9,6 +9,7 @@ import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
+import { makeDisplay, GROUND, LIGHT } from './display.js';
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
 // bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
@@ -148,6 +149,8 @@ function makeClock(time, date) {
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
+ *        display: true to open in the display case (see Display case, below); 'low' for it without the glare. night wins
+ *        onDisplay: called with true or false when the reader turns the display case on or off (the button or D)
  *
  * Zoom: the stage puts zoom-in, zoom-out and reset buttons in the bottom left corner of the container (they follow the
  * canvas's hidden attribute, and go with dispose), and with the watch focused + and - zoom and 0 resets; a
@@ -159,6 +162,11 @@ function makeClock(time, date) {
  * lamp becomes a faint cool moonlight so the case's outline still reads, the canvas takes a night-sky ground, and the
  * watch's lume (see Lume, in the watch module, below) glows in its own colour with a soft halo. It fades over a second.
  * By day nothing is drawn or made for it. kit/night.js has the details.
+ *
+ * Display case: a sparkle button after the moon, and the D key, put the watch under a jeweller's lamps: many small, very
+ * bright ones in a dark room, slowly drifting, so polished facets snap from dark to brilliant as they pass one, with a
+ * little glare on the hottest pixels, while brushed parts and the dial stay calm. It and night are two rooms: turning
+ * one on turns the other off. Off, it draws and makes nothing. kit/display.js has the details, and the sparkle tag.
  *
  * Full screen (fullscreen: false leaves it out): a button after the zoom buttons, and the F key with the watch or its
  * buttons focused, make the container fill the screen through the Fullscreen API; Esc, F or the button again leave.
@@ -216,6 +224,9 @@ function makeClock(time, date) {
  *                                      day (false), night (true) or a level between (a number 0 to 1, for screenshots
  *                                      of the fade). Fades over a second while the loop runs; at once (and drawn) with
  *                                      instant, while the loop is stopped, when the time is frozen or under reduced motion
+ *   display: boolean                   whether the watch is in the display case
+ *   setDisplay(on: boolean): void      into it or out of it, at once
+ *   glare: boolean                     false once the glare was left out (display: 'low', or a slow device)
  *   setStrap(id: string): Promise<boolean>
  *                                      put the watch showing on another of its straps (about.straps) without rebuilding
  *                                      the rest of it: resolves true once it wears it and a frame has been drawn, false
@@ -263,6 +274,10 @@ function makeClock(time, date) {
  *   night: lamps and studio drop, and the stage turns down what lights itself (emissive, MeshBasicMaterial colours,
  *   Color uniforms of a ShaderMaterial), so a watch need do nothing else. Say in its notes which parts glow, in what
  *   colour, and the sources. A watch with no lume (no tag) simply goes dark.
+ *   Sparkle: a material may carry userData.sparkle = { gem?, room?, strength? } for the display case; most need none.
+ *   gem: true, a cut stone, which then gets the lamps' glints and fire drawn over it. room: 'sharp' or 'soft', which
+ *   lamps it mirrors, when the rule (sharp under a roughness of 0.2) picks the wrong one. strength: a share of the
+ *   light it mirrors (1 for polished metal). Set it before cloning, as for lume.
  *   build({ M, renderer, frozen, strap? }): Promise<{ group, tick(date, dt, camera), press: [{ object, down(), up?() }],
  *                                             idle?(seconds), dispose?(), report?, strap?, setStrap? }>
  *   group must be a THREE.Object3D and tick a function, or show() rejects. Each press entry's object must be an
@@ -405,12 +420,17 @@ export async function mount(container, options = {}) {
     // Night (kit/night.js): the lamps, studio and clear colour dimmed, the lume glowing. Off (level 0) it changes nothing.
     const night = makeNight({ renderer, scene, camera, lamps });
     undo.push(() => night.dispose());
+    // The display case (kit/display.js): small hard lamps in a dark room, so facets flash. Off, it changes nothing.
+    const display = makeDisplay({ renderer, scene });
+    undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
+    const dayRoom = scene.environment;
     const kitLight = {};
     for (const [k, l] of Object.entries(lamps)) kitLight[k] = { strength: l.intensity, position: l.position.clone() };
     function light(a) {
+      const shop = display.on ? LIGHT : null;
       for (const [k, l] of Object.entries(lamps)) {
         const mine = (a && a[k]) || {};
-        l.intensity = kitLight[k].strength * (mine.strength ?? 1);
+        l.intensity = kitLight[k].strength * (mine.strength ?? 1) * (shop ? shop[k] : 1);
         if (mine.dir) {
           const reach = kitLight[k].position.distanceTo(l.target.position);
           l.position.copy(l.target.position).addScaledVector(new THREE.Vector3(...mine.dir).normalize(), reach);
@@ -419,7 +439,7 @@ export async function mount(container, options = {}) {
         }
       }
       renderer.toneMappingExposure = 1.0 * ((a && a.exposure) ?? 1);
-      scene.environmentIntensity = 1.0 * ((a && a.environment) ?? 1);
+      scene.environmentIntensity = 1.0 * ((a && a.environment) ?? 1) * (shop ? shop.environment / display.gain : 1);
       night.lampsSet();   // these are the day's; night dims them from here
     }
 
@@ -468,6 +488,7 @@ export async function mount(container, options = {}) {
     // Night from the start (the address asked for it) only once the day's settings above are noted, or they would note
     // the night's clear colour as the kit's.
     if (options.night) night.set(options.night === true ? 1 : Number(options.night), true);
+    else if (options.display) { display.allowGlare(options.display !== 'low'); display.set(true); showcase(); night.clearSet(); light(null); }
     function restoreSettings() {
       const k = kitSettings;
       renderer.toneMapping = k.toneMapping; renderer.outputColorSpace = k.outputColorSpace;
@@ -487,7 +508,27 @@ export async function mount(container, options = {}) {
       if (camera.fov !== k.fov || camera.near !== k.near || camera.far !== k.far || camera.zoom !== k.zoom) {
         camera.fov = k.fov; camera.near = k.near; camera.far = k.far; camera.zoom = k.zoom; camera.updateProjectionMatrix();
       }
+      if (display.on) showcase();
       night.clearSet();
+    }
+    // The display case's room and ground, over the kit's own settings just put back.
+    function showcase() {
+      scene.environment = display.room;
+      renderer.setClearColor(GROUND, 1);
+    }
+    // Turns the display case on or off at once, for the watch showing.
+    function applyDisplay(on) {
+      if (on === display.on) return;
+      night.adopt(null);   // night's notes of the materials are taken again below, in the new light
+      display.set(on);
+      if (on) showcase();
+      else {
+        scene.environment = dayRoom; scene.environmentRotation.copy(kitSettings.environmentRotation);
+        renderer.setClearColor(kitSettings.clearColor, kitSettings.clearAlpha);
+      }
+      night.clearSet();
+      light(current ? current.about.light : null);
+      if (current) { display.wear(current.group); night.adopt(current.group); }
     }
     const clock = makeClock(options.time, options.date);
     const frozen = !!options.time;
@@ -639,16 +680,32 @@ export async function mount(container, options = {}) {
     };
     let syncFull = () => {};
     let syncNight = () => {};
+    let syncDisplay = () => {};
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
       const to = typeof on === 'number' ? Math.max(0, Math.min(1, on)) : (on ? 1 : 0);
-      const now = !!instant || reducedMotion || frozen || !raf;
+      // Night and the display case are two rooms: into the one is out of the other, without a second of day between.
+      const from = to > 0 && display.on;
+      if (from) { applyDisplay(false); syncDisplay(); }
+      const now = !!instant || from || reducedMotion || frozen || !raf;
       night.set(to, now);
       syncNight();
       if (now && ready && current && !disposed) redraw();
     }
-    // The reader changed it (the button or N): the page is told, so its address can follow.
+    // The display case, on or off, at once: the picture comes up from faint so that the change is not a jolt.
+    function setDisplay(on) {
+      if (!!on === display.on) return;
+      if (on && night.level > 0) { night.set(0, true); }
+      applyDisplay(!!on);
+      syncNight(); syncDisplay();
+      if (!raf && ready && current && !disposed) redraw();
+      if (raf && !reducedMotion && !frozen && canvas.animate) canvas.animate([{ opacity: 0.1 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+    }
+    // The reader changed it (their button or key): the page is told, so its address can follow.
+    function toldDisplay() {
+      if (typeof options.onDisplay === 'function') { try { options.onDisplay(display.on); } catch (err) { console.error(err); } }
+    }
     function told() {
       if (typeof options.onNight === 'function') { try { options.onNight(night.on); } catch (err) { console.error(err); } }
     }
@@ -855,6 +912,25 @@ export async function mount(container, options = {}) {
       };
       syncNight();
     }
+    {
+      // The display case: a four-pointed sparkle, filled while it is on.
+      const db = button('', 'Display case', () => { setDisplay(!display.on); toldDisplay(); });
+      const NS = 'http://www.w3.org/2000/svg';
+      const icon = document.createElementNS(NS, 'svg');
+      icon.setAttribute('viewBox', '0 0 12 12'); icon.setAttribute('width', '14'); icon.setAttribute('height', '14');
+      icon.setAttribute('aria-hidden', 'true'); icon.style.display = 'block'; icon.style.margin = 'auto';
+      const mark = document.createElementNS(NS, 'path');
+      mark.setAttribute('d', 'M6 .6C6.4 4 8 5.6 11.4 6C8 6.4 6.4 8 6 11.4C5.6 8 4 6.4 .6 6C4 5.6 5.6 4 6 .6z');
+      mark.setAttribute('stroke', 'currentColor'); mark.setAttribute('stroke-width', '1'); mark.setAttribute('stroke-linejoin', 'round');
+      icon.append(mark);
+      db.append(icon);
+      syncDisplay = () => {
+        mark.setAttribute('fill', display.on ? 'currentColor' : 'none');
+        db.setAttribute('aria-pressed', display.on ? 'true' : 'false');
+        db.title = display.on ? 'Back to day (D)' : 'Display case: small bright lamps that make the facets flash (D)';
+      };
+      syncDisplay();
+    }
     if (full.able) {
       const fb = button('', 'Full screen', () => setFull(!full.on));
       const NS = 'http://www.w3.org/2000/svg';
@@ -1057,7 +1133,7 @@ export async function mount(container, options = {}) {
     // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N'].filter(Boolean).join(' '));
+    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N', 'D'].filter(Boolean).join(' '));
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.target.closest && ev.target.closest('.share-pop')) return;   // the link to copy, opened over the side panel
@@ -1068,6 +1144,7 @@ export async function mount(container, options = {}) {
       else if (ev.key === ' ' && ev.target === canvas && turn.able) setTurn(!turn.on);   // on a button, space presses it
       else if ((ev.key === 'f' || ev.key === 'F') && full.able && ev.target.tagName !== 'SELECT') setFull(!full.on);   // in the list, F picks Front
       else if ((ev.key === 'n' || ev.key === 'N') && ev.target.tagName !== 'SELECT') { setNight(!night.on); told(); }
+      else if ((ev.key === 'd' || ev.key === 'D') && ev.target.tagName !== 'SELECT') { setDisplay(!display.on); toldDisplay(); }
       else return;
       ev.preventDefault();
     };
@@ -1119,6 +1196,7 @@ export async function mount(container, options = {}) {
       renderer.render(scene, camera);
       drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
       if (night.level > 0) night.halo();
+      else if (display.on) display.glare();
     }
     function renderOnce() {
       controls.update();
@@ -1170,10 +1248,10 @@ export async function mount(container, options = {}) {
     // would sit over the watch, which is framed for the full height (on a phone they took over a quarter of it). So
     // the controls go in a panel at the bottom of the left side (see syncFull), and the views are framed in the rest
     // of the screen, to its right: the frame. Width is what a wide screen has to spare, and the watch keeps the whole
-    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (the six buttons
+    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (the seven buttons
     // in one row) and PANEL_MAX. Null while not in full screen and on a screen not wider than tall (a phone held
     // upright), where the controls stay in their rows along the bottom, under the watch.
-    const PANEL_MIN = 260, PANEL_MAX = 320, PANEL_GAP = 12;
+    const PANEL_MIN = 303, PANEL_MAX = 320, PANEL_GAP = 12;
     let insetProbe = null;
     /** The screen's safe-area insets (a notch, a home bar) in CSS pixels; 0 where there are none. */
     function safeInsets() {
@@ -1402,6 +1480,7 @@ export async function mount(container, options = {}) {
       guard();
       if (current) current.tick(clock(), dt, camera);
       night.step(dt);
+      if (!frozen) { display.pace(dt); if (!reducedMotion) display.drift(dt); }
       draw();
     }
     // The loop runs only with a watch to show; show() stops it, and the caller starts it again when it wants it.
@@ -1457,7 +1536,7 @@ export async function mount(container, options = {}) {
       if (held) { held = null; controls.enabled = true; }
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); free(was.group, was.dispose); dropCopies(was.copies); }
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); display.bare(); free(was.group, was.dispose); dropCopies(was.copies); }
       views = VIEWS;
       keepOut.makeEmpty(); measured = false;
       restoreSettings();
@@ -1548,6 +1627,7 @@ export async function mount(container, options = {}) {
       }
       scene.add(built.group);
       light(mod.about.light);
+      display.wear(built.group);
       night.adopt(built.group);   // its lume glows (and the rest goes dark) from the first frame when it is night
       current = {
         about: mod.about, group: built.group, tick: built.tick,
@@ -1601,6 +1681,7 @@ export async function mount(container, options = {}) {
       const done = await was.setStrap(id);
       if (!done || was !== current || disposed) return false;
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
+      night.adopt(null); display.wear(was.group);
       night.adopt(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
@@ -1628,6 +1709,9 @@ export async function mount(container, options = {}) {
       setFullscreen: setFull,
       get night() { return night.on; },
       setNight,
+      get display() { return display.on; },
+      setDisplay,
+      get glare() { return display.glareOn; },
       get strap() { return current && current.strap ? current.strap() : null; },
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
       show,
