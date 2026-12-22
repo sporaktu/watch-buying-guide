@@ -170,7 +170,56 @@ function bezel(M) {
 // ---------------------------------------------------------------------------------------------
 // crystal
 
-/** Crystal: a domed sapphire with an upright edge and a rounded shoulder, drawn as two reflecting shells. */
+// The two shells below only add light, so against a pale page they cannot show, and three.js does not bend light. The
+// thickness of the glass is therefore painted, as on the Ranger: a grey body with the bright and dark lines a thick edge
+// shows. It is there only from the side and thins out fast as the eye rises, so it never lies on the dial.
+// `body` holds three strengths (wall, lines, dome); it is a Color because night turns Color uniforms down.
+function thickGlass() {
+  const z = (v) => v.toFixed(3), W = D.glassWall, B = D.bezelZ1;
+  return new THREE.ShaderMaterial({
+    name: 'navitimerCrystalBody',
+    uniforms: { tint: { value: new THREE.Color(0.96, 0.98, 1) }, body: { value: new THREE.Color(0.85, 0.4, 0.7) } },
+    vertexShader: `varying vec3 vN; varying vec3 vV; varying float vZ;
+      void main() {
+        vec4 w = modelMatrix * vec4(position, 1.0);
+        vN = normal; vZ = position.z;
+        vV = (cameraPosition - w.xyz) * mat3(modelMatrix);
+        gl_Position = projectionMatrix * viewMatrix * w;
+      }`,
+    fragmentShader: `uniform vec3 tint; uniform vec3 body; varying vec3 vN; varying vec3 vV; varying float vZ;
+      float line(float z, float w) { float d = (vZ - z) / w; return exp(-d * d); }
+      void main() {
+        vec3 n = normalize(vN), v = normalize(vV);
+        float low = 1.0 - abs(v.z), front = clamp(dot(n, v), 0.0, 1.0);
+        float bright = max(line(${z(W - 0.06)}, 0.045), line(${z(B + 0.12)}, 0.05));
+        float dark = max(line(${z(B + 0.02)}, 0.05), 0.45 * line(${z((W + B) / 2)}, 0.07));
+        float tone = mix(0.74, 0.6, front) + front * (0.36 * bright - 0.42 * dark);
+        float up = smoothstep(0.75, 0.97, n.z);
+        float a = mix(body.r * pow(low, 5.0) + body.g * bright * pow(low, 1.6), body.b * pow(low, 14.0), up);
+        gl_FragColor = vec4(tint * pow(clamp(tone, 0.0, 1.0), 2.2), clamp(a, 0.0, 1.0));
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, toneMapped: false,
+  });
+}
+
+/** Puts a soft ceiling on what one shell of the crystal adds: `top` where it lies flat, `wall` where it turns down. */
+function capGlare(m, top, wall) {
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vGlassUp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlassUp = abs( normal.z );');
+    // after the colour space, because the shells are added to the picture in screen values
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vGlassUp;')
+      .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+        float glassCap = mix( ${wall.toFixed(4)}, ${top.toFixed(4)}, smoothstep( 0.75, 0.95, vGlassUp ) );
+        gl_FragColor.rgb = glassCap * ( 1.0 - exp( - gl_FragColor.rgb / glassCap ) );`);
+  };
+  m.customProgramCacheKey = () => `navitimer-crystal-${top.toFixed(4)}`;
+}
+
+/** Crystal: a domed sapphire with an upright edge and a rounded shoulder: two reflecting shells and a painted body. */
 function crystal(M) {
   const R = D.glassR - 0.03, edge = R - 0.42, rise = D.glassApex - D.glassWall;
   const S = (edge * edge + rise * rise) / (2 * rise);
@@ -183,12 +232,17 @@ function crystal(M) {
   for (let i = 1; i <= 30; i++) { const r = edge * (1 - i / 30); outer.push([r, dome(r)]); }
   const inner = [], thick = 1.5;
   for (let i = 0; i <= 26; i++) { const r = (R - 0.7) * (1 - i / 26); inner.push([r, dome(r) - thick + 0.3 * (r / R) ** 2]); }
+  const over = M.crystal.clone(), under = M.crystalInner.clone();
+  over.name = 'navitimerCrystal'; under.name = 'navitimerCrystalInner';
+  capGlare(over, 0.16, 0.5);
+  capGlare(under, 0.08, 0.25);
   const g = new THREE.Group();
   g.name = 'crystal';
-  const a = part(lathe([outer], { segs: 200 }), M.crystal, 'crystal', { cast: false, receive: false });
-  const b = part(lathe([inner], { segs: 120 }), M.crystalInner, 'crystal underside', { cast: false, receive: false });
-  a.renderOrder = 20; b.renderOrder = 19;
-  g.add(a, b);
+  const off = { cast: false, receive: false };
+  const add = (geo, mat, name, order) => { const m = part(geo, mat, name, off); m.renderOrder = order; g.add(m); };
+  add(lathe([outer.map(([r, z]) => [Math.max(0, r - 0.01), z - 0.01])], { segs: 200 }), thickGlass(), 'crystal body', 18);
+  add(lathe([inner], { segs: 120 }), under, 'crystal underside', 19);
+  add(lathe([outer], { segs: 200 }), over, 'crystal', 20);
   return g;
 }
 
