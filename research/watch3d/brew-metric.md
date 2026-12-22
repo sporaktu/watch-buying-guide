@@ -44,7 +44,7 @@ The task's "36 mm cushion steel case on a steel bracelet, VK68, about $475, clos
 | Water resistance | 50 m | M | engraved on the back: WATER RESIST 50M |
 | Lug width | about 19.6 mm | R | the slot between the lugs in the back picture. The maker sells 19.50 mm straps for it [M]; Time+Tide's 22 mm is wrong |
 | Bar in the notch between the lugs | brushed face 19.4 mm wide, from just under the notch's roof about 0.25 mm outwards and 1.1 mm down | R | the maker's front picture, pixel rows 2047 to 2063 at 6 o'clock; its depth is E |
-| Lume | Super-LumiNova in the markers, the dots and both hands | P / R | The Lost Spring Bar, `https://thelostspringbar.com/2021/11/24/hands-on-review-the-brew-metric-retro-dial/`: "a luminous strip in the center and a lume dot just beyond the markers", "the luminous material is Superluminova". No source names its colour and no picture of it glowing was found: green is an estimate from its cream-green look by day |
+| Lume | Super-LumiNova in the markers, the dots and both hands | P / R | The Lost Spring Bar, `https://thelostspringbar.com/2021/11/24/hands-on-review-the-brew-metric-retro-dial/`: "a luminous strip in the center and a lume dot just beyond the markers", "the luminous material is Superluminova". No source names its colour and no picture of it glowing was found: green is an estimate from its cream-green look by day. That review is of the Retro Dial. For the Steel Dial no text was found; the maker's front picture shows the same cream strips in its markers and hands, so they are taken as lume [E], and its black dots as paint |
 
 ## Measured on the pictures
 

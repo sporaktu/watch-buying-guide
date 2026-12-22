@@ -77,7 +77,8 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 
 ## Estimates
 
-- The lume's colour at night. The heights inside the crystal and between the hands. The depth of the wells, slots and engraving.
+- The lume's colour at night. That the Steel Dial glows at all: the review names lume on the Retro Dial only, and the maker's picture shows the
+  same cream strips in the Steel Dial's markers and hands. The heights inside the crystal and between the hands. The depth of the wells, slots and engraving.
 - The back's depth: its picture could only be solved to one or two pixels. It closes with the published 10.75 mm.
 - The clasp: the cover's and walls' thickness, how far the buttons stand out, the bean's depth, the blades' thickness and bend, and the
   small lip that closes the cover's end at 6 o'clock (no picture shows the clasp closed from there).
