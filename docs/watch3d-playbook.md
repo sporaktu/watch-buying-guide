@@ -144,6 +144,9 @@ The contract `index.js` must meet (the stage throws if it does not):
 - A watch with more than one strap gives `about.straps = [{ id, name }, ...]` (two or more, its own first), is handed
   `strap`, and returns `strap` and `setStrap(id)` (build the other strap and its buckle, swap, free the old one,
   resolve `true`).
+- A watch sold in many versions gives `about.options = { axes, models }`, is handed `model` and returns `model` (the
+  reference it wears) and `setModel(model)`: see the comment on `mount` in `kit/stage.js` and
+  `watches/datejust-41-126300/`. A watch that is one size of a family has options even with one version.
 
 ### 2.4 Registration: how a watch reaches the page
 
@@ -173,6 +176,9 @@ the reader first sees is a still picture baked from your 3D dial.
 5. **Release note**: a new first entry in `site/data/releases.json`, then `node tools/data.mjs` (step 10).
 6. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
    (designs, and "one of the eight") if you added a face.
+7. **One model in several sizes** is one line in the lists, with Size at the top of its Options panel. Each size is a
+   watch of its own (folder, row, share page, prices, `sizes.js`); `window.WBMFamilies` in `site/watches.js` joins them.
+   The rules are in README.md, "Families"; `node tools/data.mjs --check` says what does not fit.
 
 ### 2.5 Files a watch's pull request may touch
 

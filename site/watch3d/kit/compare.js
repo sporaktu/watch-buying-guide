@@ -206,16 +206,20 @@ export async function openCompare(page) {
     for (const d of p.drops) label(d, `Remove the ${name}`);
     label(p.style.el, `How the ${name} is drawn`); label(p.range, `Opacity of the ${name}`);
   }
-  /** The watch has been built, or wears something else: its label says what. */
-  function dressed(seat) {
-    const p = ui.get(seat);
-    if (!p) return;
+  /** The label's lines: what the watch wears. */
+  function wears(seat, p) {
     called(seat);
     const model = seat.sold && seat.sold.model(seat.ref), strap = seat.straps && seat.straps.find(s => s.id === seat.strap);
     for (const h of [p.t, p.r]) {
       h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
       h.wear.replaceChildren(wear(seat));
     }
+  }
+  /** The watch has been built, or wears something else: its label says what. */
+  function dressed(seat) {
+    const p = ui.get(seat);
+    if (!p) return;
+    wears(seat, p);
     p.wait.hidden = p.ring.hidden = true;
     p.tile.classList.add('up');
   }
@@ -264,7 +268,7 @@ export async function openCompare(page) {
     const p = ui.get(seat);
     if (!p) return;
     p.wait.hidden = p.ring.hidden = false; p.tile.classList.remove('up');
-    called(seat); sync();
+    wears(seat, p); sync();
   }
   function openOptions(seat) {
     if (openPicker) { openPicker.p.picker.el.hidden = true; openPicker = null; }

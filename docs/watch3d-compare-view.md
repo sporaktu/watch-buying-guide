@@ -31,6 +31,9 @@ overlay they are always linked.
 
 A phone (a window whose shorter side is 500 pixels or less) is held to two watches.
 
+A family (one model in several sizes, `WBMFamilies` in `site/watches.js`) is one line in the list to add from, with a button
+for each size. The Options panel of a watch in the comparison changes its size too: its tile then builds the other size.
+
 ## The files
 
 | File | What is in it |
