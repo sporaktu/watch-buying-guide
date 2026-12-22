@@ -1,6 +1,6 @@
 # Chopard Alpine Eagle 41, reference 298600-3001: how this model was made
 
-**Paused 2026-12-21 20:53 (the PC was overheating).** All nine parts are built, main (985531e) is merged, and the strict six views passed by day (before the merge), by night and in the display case (after it); next: look at those three sets of pictures, shoot the close-ups, check the live clock and the press on the back, bake the still, make the share pages, compare the GMT-Master II, fill in the @@ gaps in this file, then mark pull request 85 ready.
+**In progress, 2026-12-21 22:15.** Built, main (af23bcaa) merged, close-ups looked at; next: the live clock and press test, tones after softening the light room, main's new default light, the strict six views again, the flat still, the share pages, the GMT-Master II comparison, the @@ gaps in this file, then pull request 85 ready.
 
 ## Which watch
 
@@ -29,7 +29,8 @@ the case and bezel, the dial and markers, and the movement. Haiku runners fetche
 - **Case** (`case.js`): brushed barrel and lugs, polished chamfers, four polished flank blocks, the polished cap between
   each pair of lugs, a nine-fluted crown with the compass rose in relief on a blasted field.
 - **Bezel** (`bezel.js`): brushed 12 to 6, polished bevel, eight slotted screws, the crystal.
-- **Dial** (`dial.js`): one height field of stamped furrows drives the normals; nothing about the light is painted.
+- **Dial** (`dial.js`): one height field of stamped furrows drives the normals, so the rays catch the light
+  as the watch turns. The colour map also darkens the furrow floors and the dial just round the markers.
 - **Markers, hands** (`markers.js`, `hands.js`): applied numerals and batons with lume; the seconds hand has the feather.
 - **Back** (`back.js`): the ring's lettering is cut into it; eight screws, sapphire.
 - **Movement** (`movement.js`, `movement-parts.js`): bridges, wheels, jewels, screws, balance and a rotor that turns.
@@ -66,8 +67,9 @@ The seconds hand has none.
 ## Tricks, stated
 
 - The steel mirrors a room drawn for this watch (`room.js`), not the site's studio.
-- The crystal's flat faces reflect about a fiftieth of what the kit's do; at the kit's strength they whited out the dial
-  from low angles.
+- The crystals' flat faces reflect less than the kit's: about a tenth on the front, about a sixth on the back. At the
+  kit's strength the front whited out the dial from low angles and the back veiled half the movement.
+- The dial's relief is in its normals, not its outline: seen almost edge on, the furrows do not cut the surface.
 - The grooves beside the caps, the slots and the pin holes have dark floors, not computed shadows. Link ends carry a baked
   darkening.
 - The date disc is a patch behind the window, redrawn when the day changes.
@@ -82,11 +84,26 @@ is nearly white. Hands and numerals keep the kit's studio: in the bright room th
 
 ## Estimates
 
-@@EST@@
+No picture shows these, so they are judged by eye (`[E]` in the code). Heights could be 0.1 to 0.3 mm off.
+
+- **Heights in the head** (`dims.js`): thickness of both sapphires, the dial, the date disc, the marker tops, the hands, the
+  movement's place in the case and the rotor's lowest face.
+- **Dial**: furrow depth, 0.03 to 0.095 mm; how far the lume lies under the marker tops, 0.09; six of the ten date
+  figures' shapes; one table for the furrows' lean, used all the way round.
+- **Movement**: every height but its 4.95 thickness (Chopard) and the outer plates' step of 0.87 below the bridges
+  (measured); the parts under the rotor at the lower left; tooth counts; the balance's centre, where two pictures
+  disagree by 0.35 mm.
+- **Clasp**: half widths of the arms, bow and housing; every depth of cut lettering.
+- **Case and bezel**: slot depth, the steps inside the bezel, the relief height of the crown's rose.
 
 ## Known faults
 
-@@FAULTS@@
+- The furrows are a little smoother and wavier than Chopard's, with less beading, and their lightest tones fall short.
+- From low angles the dial turns a lighter blue than the real one, which goes nearly navy.
+- The minute ring is one even tone; Chopard's runs from dark at the top to lighter at the bottom.
+- The balance is a flat pink, and the bridges come close to white from some angles.
+- The small foot and cut-outs round the crown are simplified to a plain collar.
+- The clasp cap's CHOPARD is hard to read when the cap mirrors something dark, because it is dark on dark then.
 
 ## Not done
 
@@ -102,4 +119,4 @@ is nearly white. Hands and numerals keep the kit's studio: in the bright room th
 
 ## Not checked
 
-Firefox, Safari, a phone.
+Firefox, Safari, a phone. The date changing at midnight while the page is open.
