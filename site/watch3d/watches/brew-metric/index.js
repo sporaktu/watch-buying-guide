@@ -53,9 +53,9 @@ export async function build({ M, renderer, frozen = false }) {
   // For looking at a part by itself (the case back without the clasp in the way): ?parts=case,back builds only those.
   // Read from the address the page was opened with, since the page tidies unknown settings out of the live one.
   const opened = globalThis.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
-  const asked = opened && opened.name.includes('?') ? new URL(opened.name).searchParams.get('parts') : null;
+  const query = opened && opened.name.includes('?') ? new URL(opened.name).searchParams : null, asked = query && (query.get('parts') || query.get('only'));
   for (const [name, load, fn] of PARTS) {
-    if (asked && !asked.split(',').includes(name)) continue;
+    if (asked && !asked.split(/[,-]/).includes(name)) continue;
     try {
       const part = await (await load())[fn]({ M, F, chrono, renderer, frozen, report });
       if (!part || !part.group) throw new Error('built nothing');
