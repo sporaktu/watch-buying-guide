@@ -71,6 +71,40 @@ export class Faces {
     });
     return this.grid(out);
   }
+  /**
+   * A flat ring-shaped face at height z facing up (or down) whose grain runs round the axis, as a turned finish does:
+   * from radius `inner` out to the outline `loop` ([x, y] points; every ray from the axis meets it once), less round
+   * holes [{ x, y, r }], which are cut to their true edge.
+   */
+  plate(z, down, inner, loop, holes = [], step = 0.5) {
+    const T = 2 * Math.PI, ang = (x, y) => (Math.atan2(y, x) + T) % T, cuts = new Set([0, T]);
+    const reach = (a) => {
+      const c = Math.cos(a), k = Math.sin(a); let r = Infinity;
+      loop.forEach(([x, y], i) => {
+        const [u, v] = loop[(i + 1) % loop.length], dx = u - x, dy = v - y, m = c * dy - k * dx;
+        if (Math.abs(m) < 1e-12) return;
+        const t = (x * dy - y * dx) / m, q = Math.abs(dx) > Math.abs(dy) ? (t * c - x) / dx : (t * k - y) / dy;
+        if (t > 0 && q > -1e-9 && q < 1 + 1e-9) r = Math.min(r, t);
+      });
+      return r;
+    };
+    for (const [x, y] of loop) { const a = ang(x, y); cuts.add(a); }
+    const hs = holes.map(h => { const d = Math.hypot(h.x, h.y), a = ang(h.x, h.y), w = Math.asin(h.r / d); for (const e of [a - w, a, a + w]) cuts.add((e + T) % T); return { d, a, w, r: h.r }; });
+    const at = [...cuts].sort((a, b) => a - b), eps = 1e-7;
+    for (let i = 0; i + 1 < at.length; i++) {
+      const a0 = at[i] + eps, a1 = at[i + 1] - eps; if (a1 - a0 < 1e-6) continue;
+      const off = (a, h) => { let q = a - h.a; if (q > Math.PI) q -= T; if (q < -Math.PI) q += T; return q; };
+      const h = hs.find(o => Math.abs(off((a0 + a1) / 2, o)) < o.w), n = Math.max(1, Math.ceil((a1 - a0) * 360 / T / step), h ? 14 : 0);
+      const band = (lo, hi) => this.grid(Array.from({ length: n + 1 }, (_, j) => {
+        const t = h ? 0.5 - 0.5 * Math.cos(Math.PI * j / n) : j / n, a = a0 + (a1 - a0) * t, r0 = lo(a), r1 = hi(a), c = Math.cos(a), k = Math.sin(a);
+        return [r0, r1].map(r => ({ p: [r * c, r * k, z], n: [0, 0, down ? -1 : 1], uv: [a * 20, r] }));
+      }));
+      if (!h) { band(() => inner, reach); continue; }
+      const half = (a) => Math.sqrt(Math.max(0, h.r * h.r - (h.d * Math.sin(off(a, h))) ** 2)), mid = (a) => h.d * Math.cos(off(a, h));
+      band(() => inner, a => mid(a) - half(a)); band(a => mid(a) + half(a), reach);
+    }
+    return this;
+  }
   /** The polished hairline along a sharp edge from a to b between faces with normals na and nb: w wide on each face. */
   edge(a, b, na, nb, w = 0.05) {
     na = unit(na); nb = unit(nb);

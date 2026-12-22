@@ -14,7 +14,7 @@ export const COL = {
   print: 0xe9eaeb,      // [R] small-seconds marks, SWISS MADE
   rhodium: 0xe2e3e5,    // [R] applied numerals, batons, name, hands
   flange: 0xb9babb,     // [R] the blasted ring round the dial
-  engrave: 0x3c3d40,    // [R] the dark floor of the case back's letters
+  engrave: 0x77797d,    // [R] the grey floor of the case back's letters
   ceramic: 0x0a0b0d,    // [R] the crown's insert
   gilt: 0xd2a24a,       // [R] gilt letters, balance and wheels of the movement
 };
@@ -25,11 +25,14 @@ export const COL = {
 // Never under 0.2, so that no facet is a hole; every border is at least 3 degrees soft.
 const ROOM = `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
+float panel( float a, float c, float h ) { float q = abs( mod( degrees( a ) - c + 540.0, 360.0 ) - 180.0 ); return 1.0 - smoothstep( h - 3.5, h + 3.5, q ); }
 vec3 room( vec3 d ) {
   float flat_ = length( d.xy ), a = atan( d.y, d.x );
-  // walls: bright towards the upper corners, falling to a soft grey below, with slow folds so two neighbours never match
-  float wall = 0.86 + 0.34 * d.y + 0.10 * d.x + 0.26 * sin( 2.0 * a + 0.5 ) * sin( a - 0.9 );
-  wall *= 1.0 - 0.42 * bar( d.z + 0.10 * sin( 3.0 * a ), - 0.40, - 0.24, 0.05 );                    // a dark skirting under the horizon
+  // walls: white panels of unequal width with dark ones between, so that a facet goes from white to dark within a few
+  // degrees of turning and two neighbours seldom match; in the front view the upper lugs are white and the lower ones dark
+  float wall = 0.30 + 1.35 * ( panel( a, 50.0, 17.0 ) + panel( a, 124.0, 17.0 ) + panel( a, 190.0, 12.0 ) + 0.85 * panel( a, 250.0, 11.0 ) + 0.8 * panel( a, 304.0, 7.0 ) + 0.9 * panel( a, 6.0, 9.0 ) );
+  wall *= 0.92 + 0.18 * d.y + 0.25 * d.z;
+  wall *= 1.0 - 0.35 * bar( d.z + 0.10 * sin( 3.0 * a ), - 0.44, - 0.26, 0.05 );                    // a dark skirting under the horizon
   // ahead: a pale screen with three slanting dark cards, for the octagon and the tongues to flash against
   float ahead = 0.92 + 0.22 * d.y - 0.12 * d.x;
   ahead = mix( ahead, 0.24, bar( d.x + 0.42 * d.y, 0.17, 0.31, 0.03 ) );
@@ -116,7 +119,7 @@ vec3 tooth( vec3 p ) {
   customProgramCacheKey() { return 'octo-finissimo-grained'; }
 }
 
-const GRAIN_FINE = 1.6, GRAIN_DEPTH = 0.22;   // [R] the brushing's lines this many times closer than the kit's, and their depth (the kit's is 0.42)
+const GRAIN_FINE = 2.6, GRAIN_DEPTH = 0.17;   // [R] the brushing's lines this many times closer than the kit's, and their depth (the kit's is 0.42)
 
 export function makeFinish(M, renderer) {
   const baked = renderer ? bake(renderer, ROOM) : null, room = baked && baked.texture, own = [];
@@ -146,7 +149,7 @@ export function makeFinish(M, renderer) {
     dial: new Grained({ color: COL.dial, metalness: 0, roughness: 0.62, specularIntensity: 0.55, envMapIntensity: 0.6 }, 0.085, 0.42),
     blasted: lit(new Grained({ color: COL.flange, metalness: 1, roughness: 0.5 }, 0.05, 0.7)),
     ceramic: new THREE.MeshPhysicalMaterial({ color: COL.ceramic, metalness: 0, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }),
-    engrave: new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.5, roughness: 0.7 }),
+    engrave: new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.7, roughness: 0.62 }),
     shadow: new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.75 }),   // the floor of a gap
     room,
     dispose() { if (baked) baked.dispose(); own.forEach(t => t.dispose()); },
