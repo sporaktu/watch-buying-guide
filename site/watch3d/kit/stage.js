@@ -292,7 +292,7 @@ function makeClock(time, date) {
  *   old ones (freeing those, but not M) and resolves true, or false when overtaken by a later call or by dispose().
  *   about.options, if given, is { axes, models }, for a watch sold in many versions (metal, bezel, bracelet, dial and so
  *   on): kit/options.js says what is in them, kit/picker.js what a choice may carry for the picker and the caption
- *   (swatch, phrase). A watch gives options or straps, not both, and show() rejects a table that is not sound. Its build
+ *   (swatch, group, phrase). A watch gives options or straps, not both, and show() rejects a table that is not sound. Its build
  *   is then also given model, the one to wear: one of the models listed, the object itself, the first when none or an
  *   unknown one was asked for. (watch3d/flat.js gives none: build must then take the first.) It must return model, the
  *   reference it wears now (a getter), and setModel(model): Promise<boolean>, given a model of the list as build is.
@@ -1044,8 +1044,9 @@ export async function mount(container, options = {}) {
         if (fit) fitPicker();
       };
       // Where the picker goes: beside the watch, above the controls, when the screen is wider than tall and has the room;
-      // otherwise in their place. Upright, its height is held while it is open: the watch is framed above it (see framed).
-      const ROOM = 640;
+      // otherwise in their place. Its height is held while it is open. Upright, the watch is framed above it (see framed);
+      // beside the watch it stands on its lower edge, and its rows would move up when a line comes under them (LINE, its room).
+      const ROOM = 640, LINE = 20;
       const fitPicker = () => {
         const el = picker.el, side = width > height, above = side && height >= ROOM;
         el.hidden = !choosing; el.style.height = '';
@@ -1054,7 +1055,7 @@ export async function mount(container, options = {}) {
         const s = safeInsets(), clear = Math.max(12, s.top) + Math.max(12, s.bottom);
         const most = above ? height - clear - (ui.offsetHeight - el.offsetHeight) : side ? height - clear : Math.round(height * 0.46);
         el.style.maxHeight = `${most}px`;
-        if (side) return;
+        if (side) { el.style.height = `${Math.min(most, el.offsetHeight + LINE)}px`; return; }
         ui.style.width = 'min(460px, calc(100% - 24px))';   // as with the watch row, should there be none
         el.style.height = `${el.offsetHeight}px`;
       };
