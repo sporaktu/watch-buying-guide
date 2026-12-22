@@ -1,0 +1,49 @@
+// The Overseas's own finishes, beside the kit's steels (M): the three blues of its dial, the 22k gold of its rotor, the
+// date's white. One place, so that parts built separately match. A part that needs a map of its own clones the material
+// here and adds the map; it does not change the colour, metalness or roughness.
+import * as THREE from '../../vendor/three.module.js';
+
+// Sampled on the maker's front picture and checked on a dealer's daylight pictures (research file, Colours). sRGB hex.
+export const COL = {
+  sun: 0x00469a,        // the sunburst where the light catches it; it falls to 0x003168 and near black away from it
+  sunDeep: 0x002c62,
+  track: 0x003a78,      // the sunken circular-satin minutes track
+  velvet: 0x1560a6,     // the matte flange that carries the seconds
+  print: 0xe9eef4,      // white print, a little cool
+  date: 0xf1f1ee,       // the date disc
+  ink: 0x16171a,        // the date's figures
+  gold: 0xd9a75a,       // 22k rotor, lit field
+  goldDeep: 0x9c6c2c,   // the same in its shade
+  fill: 0xb07a2c,       // gold paint in the bridges' engraving
+  engrave: 0x55585c,    // the floor of an engraving in steel
+  // the two straps supplied with it
+  rubber: 0x1b2b45, leather: 0x1c2b49, leatherThread: 0xc9ccd0, lining: 0x23262c,
+};
+
+export function makeFinish(M) {
+  const F = {};
+  // Lacquer over a brushed sunburst: blue metal under a clear coat. The dial adds its grain and colour maps.
+  // specularIntensity and envMapIntensity are held down so the dial stays blue when it turns to the bright lamps.
+  F.sun = new THREE.MeshPhysicalMaterial({
+    color: COL.sun, metalness: 0.72, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.18, envMapIntensity: 0.9,
+  });
+  F.track = new THREE.MeshPhysicalMaterial({ color: COL.track, metalness: 0.7, roughness: 0.38, clearcoat: 0.2, clearcoatRoughness: 0.25, envMapIntensity: 0.85 });
+  F.velvet = new THREE.MeshPhysicalMaterial({ color: COL.velvet, metalness: 0.05, roughness: 0.82, specularIntensity: 0.35 });
+  F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.6 });
+  F.date = new THREE.MeshStandardMaterial({ color: COL.date, metalness: 0, roughness: 0.7 });
+  F.ink = new THREE.MeshStandardMaterial({ color: COL.ink, metalness: 0, roughness: 0.6 });
+  // Hands and markers: white gold, a shade whiter than the case's steel (the kit's rhodium).
+  F.whiteGold = M && M.rhodium;
+  // The rotor: a sandblasted field, a satin rim and polished facets, all one 22k gold.
+  F.goldBlast = new THREE.MeshPhysicalMaterial({ color: COL.gold, metalness: 1, roughness: 0.52 });
+  F.goldSatin = new THREE.MeshPhysicalMaterial({
+    color: COL.gold, metalness: 1, roughness: 0.34, anisotropy: 0.75, anisotropyRotation: Math.PI / 2,
+    normalMap: M && M.brushN, normalScale: new THREE.Vector2(0.45, 0.45),
+  });
+  F.goldPolish = new THREE.MeshPhysicalMaterial({ color: COL.gold, metalness: 1, roughness: 0.12 });
+  // What shows down a gap between links or inside the lug's slot: steel in shadow.
+  F.dark = new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0.6, roughness: 0.6, envMapIntensity: 0.25 });
+  // The quick-release levers: bead-blasted, darker than the case.
+  F.lever = new THREE.MeshPhysicalMaterial({ color: 0x8d9094, metalness: 1, roughness: 0.5 });
+  return F;
+}
