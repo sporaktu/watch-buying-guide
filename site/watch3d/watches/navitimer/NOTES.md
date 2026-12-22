@@ -116,14 +116,14 @@ stands over the rows (0.3 mm), the rounding of its edge, and the shape of the bl
 
 | | Before | After |
 |---|---|---|
-| Triangles, as the page reports them (shadow passes counted) | 422,565 | 627,453 |
-| Draw calls | 339 | 136 |
-| Geometries, textures | 160, 20 | 97, 20 |
+| Triangles, as the page reports them (shadow passes counted) | 422,565 | 631,173 |
+| Draw calls | 339 | 140 |
+| Geometries, textures | 160, 20 | 99, 20 |
 | Build and first compile on this PC's graphics card | 1.6 s | 1.9 s |
-| Bracelet meshes | 98 | 5 |
+| Bracelet meshes | 98 | 7 |
 
-The bracelet and clasp are 192,368 of the triangles, counted once; the head, hands and applied parts 107,364. The code
-is ten files and about 2,430 lines, 613 of them the untouched back and movement.
+The bracelet and clasp are 194,420 of the triangles, counted once. The code is twelve files and 2,609 lines, the back and
+the movement among them. In the display case there are seven more textures, the room's.
 
 ## Checks run on the finished watch
 
@@ -131,7 +131,7 @@ On the graphics card (ANGLE, NVIDIA RTX 5090; the renderer string was read in ev
 pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
 
 - **34 pictures from one list of cameras, before and after:** six views, eleven close-ups, a turn in six steps, ten
-  views in the original light and one at night, and two more close-ups after. No console error, no warning in the report.
+  views in the original light and one at night; seven more close-ups after, of the clasp and the case back among others. No console error, no warning in the report.
 - **Beside Breitling's front picture,** half and half at one scale: sub-dials, bars, scales, hands, wings, crown and
   pushers meet at the seam. The crown's end is at 23.12 mm against 23.26, the bracelet's half width 26 mm down is 10.2
   against 10.4.
@@ -149,15 +149,15 @@ pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
   ripple 0.041 (limit 0.10), step 0.019 (0.05), mismatch 0.036 (0.04). It is not part of the build.
 - **Polished faces in the display case,** measured in boxes on the six views (0 to 255; the page behind is 11). The clasp
   view's lower polished rows read 67 at their darkest tenth, where they read 18 to 25 before `finish.js`; the clasp's
-  plate 135, the crown's cap 77, the pushers' ends 123.
-- **Flat still:** baked by the site's tool in the software renderer, for this watch only; every other
-  entry is as it was.
+  plate 141, the crown's cap 73, the pushers' ends 114.
+- **Flat still:** baked by the site's tool in the software renderer, for this watch only; every other entry is as it was.
+  Baked again on the finished watch: the same file, byte for byte.
 - **On the real page, with the site's own tools:** `tools/watch3d-shots.sh` exits 0 with no warning in any view, in
   the display case (`--query light=case`) and in the original light; `tools/watch3d-console.mjs` passes with the clock
   running.
 - **On the wrist** (`?wrist=1`, 193 mm): the bracelet closes round it at all three camera stops, and the view
   counts it link by link: five links added, each drawn out by 2.4 per cent, because the loop is built 35.8 mm short of
-  that wrist. The clasp keeps its size.
+  that wrist. The clasp keeps its size. Going back to the front view brings back the same picture, pixel for pixel.
 - **The flat dial** with and without WebGL (`&gl=0`), in the software renderer: nothing in the console. Run on
   the final still.
 
