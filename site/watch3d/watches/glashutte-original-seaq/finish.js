@@ -45,8 +45,8 @@ export function makeFinish(M) {
   // Grain without a direction: the hollows of the bezel's teeth, the crown's end face, the floor of the clasp's plaque.
   F.grain = new THREE.MeshPhysicalMaterial({ color: 0xb9bcc0, metalness: 1, roughness: 0.5 });
   // The matt floor of the case-back medallion, darker than the bright satin relief that stands on it.
-  F.medalFloor = new THREE.MeshPhysicalMaterial({ color: 0x7e8286, metalness: 1, roughness: 0.62 });
-  F.relief = M.satin.clone(); F.relief.roughness = 0.24;
+  F.medalFloor = new THREE.MeshPhysicalMaterial({ color: 0x74746f, metalness: 1, roughness: 0.75 });
+  F.relief = M.satin.clone(); F.relief.roughness = 0.42; F.relief.color.set(0xf4f3ef);
   // Black for gaps that must read as depth: screw slots, the space between links, the bottom of a hole.
   F.shadow = new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.7 });
   return F;
