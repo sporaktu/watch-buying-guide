@@ -310,8 +310,8 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
         float nail; float shut; vec3 fold;
         // the folds over a finger's two joints: their height, and how it changes with q, how far past the joint, and y, how far to its side
         vec3 folds( float q, float y, float n ) {
-          float a = 6.2832 * ( q / 1.75 + 0.2 * sin( y * 0.8 + n ) + 0.12 * sin( y * 2.1 + 2.0 * n ) ), c = 0.5 + 0.5 * cos( a ), e = exp( - q * q / 13.0 - y * y / 42.0 ), s = 1.5 * c * c * sin( a ) * 6.2832 * e, h = - c * c * c * e;
-          return vec3( h, s / 1.75 - h * q / 6.5, s * ( 0.16 * cos( y * 0.8 + n ) + 0.252 * cos( y * 2.1 + 2.0 * n ) ) - h * y / 21.0 );
+          float a = 6.2832 * ( q / 1.75 + 0.16 * sin( y * 0.5 + n ) + 0.05 * sin( y * 1.7 + 2.0 * n ) ), c = 0.5 + 0.5 * cos( a ), e = exp( - q * q / 13.0 - y * y / 42.0 ) * ( 0.62 + 0.38 * sin( q * 2.3 + y * 0.35 + 1.7 * n ) ), s = 1.5 * c * c * sin( a ) * 6.2832 * e, h = - c * c * c * e;
+          return vec3( h, s / 1.75 - h * q / 6.5, s * ( 0.08 * cos( y * 0.5 + n ) + 0.085 * cos( y * 1.7 + 2.0 * n ) ) - h * y / 21.0 );
         }`)
         .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
           #if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF )
@@ -344,7 +344,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec3 blood = mix( vec3( 0.66, 0.845, 0.86 ), vec3( 0.56, 0.755, 0.93 ), smoothstep( -30.0, 60.0, vArm.x ) );   // the veins: greener up the arm, bluer on the hand
           pale *= mix( vec3( 1.0 ), blood, deep.r * 0.66 );
           pale *= mix( vec3( 1.0 ), vec3( 0.70, 0.52, 0.38 ), hue.r );                                          // freckles
-          pale *= 1.0 - 0.085 * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
+          pale *= 1.0 - 0.06 * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
           vec2 nq = vec2( vFinger.x - 113.6, vFinger.y ); float rim_ = pow( pow( abs( nq.x / 6.6 ), 3.0 ) + pow( abs( nq.y / 5.6 ), 3.0 ), 1.0 / 3.0 );
           nail = smoothstep( 1.03, 0.98, rim_ ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
           pale *= 1.0 - 0.16 * smoothstep( 1.2, 1.03, rim_ ) * ( 1.0 - nail ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
@@ -356,11 +356,11 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += 0.5 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          slope += 0.4 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
           // the folds on the fingers, from how their height changes across the picture
-          vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx ), h = 0.07 * nail; vec2 lean = 0.2 * fold.yz;
+          vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx ), h = 0.07 * nail; vec2 lean = 0.16 * fold.yz;
           vec3 grad = sign( det ) * ( ( dFdx( h ) + dot( lean, dFdx( vFinger.xy ) ) ) * rx + ( dFdy( h ) + dot( lean, dFdy( vFinger.xy ) ) ) * ry ); if ( digit > 0.02 ) normal = normalize( abs( det ) * normal + grad );
         }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

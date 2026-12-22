@@ -80,10 +80,10 @@ function buildMesh() {
     add(pts, nrm, idx, [0.88, 0.86, 0.8], KIND.linen);
   }
   // the rug, and on it a round table of light wood with a bowl and a book
-  const [rx, ry, rr] = RUG; turned(rx, ry, [[rr, F], [rr, F + 0.014], [0, F + 0.014]], [0.50, 0.375, 0.235], KIND.jute, 72);
+  const [rx, ry, rr] = RUG; turned(rx, ry, [[rr, F], [rr, F + 0.014], [0, F + 0.014]], [0.46, 0.375, 0.27], KIND.jute, 72);
   const [tx, ty, tr] = TABLE, tz = F + 0.4;
-  turned(tx, ty, [[0.2, F + 0.014], [0.13, F + 0.16], [0.17, tz - 0.05]], [0.42, 0.275, 0.155], KIND.table);
-  turned(tx, ty, [[tr - 0.03, tz - 0.05], [tr, tz - 0.02], [tr - 0.01, tz], [0, tz]], [0.47, 0.31, 0.175], KIND.table, 64);
+  turned(tx, ty, [[0.2, F + 0.014], [0.13, F + 0.16], [0.17, tz - 0.05]], [0.40, 0.285, 0.185], KIND.table);
+  turned(tx, ty, [[tr - 0.03, tz - 0.05], [tr, tz - 0.02], [tr - 0.01, tz], [0, tz]], [0.44, 0.315, 0.205], KIND.table, 64);
   turned(tx - 0.12, ty + 0.1, [[0.05, tz], [0.11, tz + 0.05], [0.13, tz + 0.09], [0.115, tz + 0.09], [0, tz + 0.03]], [0.83, 0.82, 0.78], KIND.plain, 32);
   box(tx + 0.03, tx + 0.25, ty - 0.2, ty - 0.03, tz, tz + 0.03, [0.07, 0.20, 0.31], KIND.plain); box(tx + 0.05, tx + 0.23, ty - 0.18, ty - 0.05, tz + 0.03, tz + 0.05, [0.72, 0.34, 0.20], KIND.plain);
   // a low linen sofa
