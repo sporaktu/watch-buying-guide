@@ -69,7 +69,8 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 ## Tricks, stated
 
 - The links' joints have a dark bar inside, so no daylight shows between plates.
-- The dark frame round the dial is a mirror kept at just over half strength; photographs show it nearly black, the shop's render white.
+- The dark frame round the dial is a mirror at about a third of full strength, with a floor under its darkest reflections so that it never
+  goes black; photographs show it from nearly black to mid grey, the shop's render white.
 - Polished steel mirrors a small painted room of this watch's own in the studio light, so that no face goes black.
 
 ## Estimates

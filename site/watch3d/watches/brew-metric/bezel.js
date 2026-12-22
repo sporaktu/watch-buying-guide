@@ -70,7 +70,9 @@ export async function buildBezel({ M, F }) {
   ], F.polished, 'bezel polished');
 
   // A mirror: 16 to 100 of 255 on retro-02, 20 to 130 on site-16, light grey on the Steel Dial's wrist picture. So dark, never black.
-  const mirror = lifted(F.plate.clone(), 0.28, 0.09); mirror.color.multiplyScalar(0.6); mirror.vertexColors = true;
+  // Its strength in the display case is set so that the floor counts in full there; one floor then serves both lights.
+  const mirror = lifted(F.plate.clone(), 0.1, 0.1); mirror.color.multiplyScalar(0.6); mirror.vertexColors = true;
+  mirror.userData.sparkle = { room: 'sharp', strength: 3 };
   // The frame: from under the seat, level with it all round, falling a little to the circle where the ring begins.
   const o = line(SEAT[0] - 0.02), zo = D.flangeOutZ - 0.03, lip = 0.05, circle = (i, r, z) => { const a = Math.atan2(o[i].y, o[i].x); return [r * Math.cos(a), r * Math.sin(a), z]; };
   const plate = build(o.length, 9, (i, j) => { const c = circle(i, D.flangeInR + lip, D.flangeInZ), t = (j / 8) ** 2; return [o[i].x + (c[0] - o[i].x) * t, o[i].y + (c[1] - o[i].y) * t, zo + (D.flangeInZ - zo) * t]; },
