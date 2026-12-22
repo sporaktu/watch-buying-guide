@@ -1,0 +1,3 @@
+# Omega Seamaster Aqua Terra 41, ref. 220.10.41.21.02.005: notes on the 3D model
+
+**Paused 2026-12-21 20:53 (work in progress, machine overheating):** hands, bezel, back, dims, band and emblem are done; `case.js`, `dial.js` and `movement.js` are unfinished builder drafts (stopped mid-work, not reviewed), `bracelet.js` is a first draft whose loop check passes but whose `checkBand` warns of a 0.065 step at a seam (limit 0.05) and whose pictures have not been looked at, and `clasp.js` is still the placeholder; next: resume the three builders, fix the bracelet's seam step, brief `clasp.js`, then the look rounds (playbook step 6).
