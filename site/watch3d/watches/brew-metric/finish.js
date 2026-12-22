@@ -9,7 +9,7 @@ export const COL = {
   dial: 0x1d1e1e,       // matt black: (36,36,36) in even light; the shop's render has it bluer
   teal: 0x35a8a1,       // the seconds ring: (7,209,200) in full light, (112,202,195), (60,139,136) in shade
   yellow: 0xe9c81c,     // the 25 to 35 s arc and the five-second ticks: (253,229,31), (231,181,30), (198,174,45)
-  fluo: 0xdcea3a,       // the hour and minute hands' outer halves: greener than the arc
+  fluo: 0xf0cf1a,       // the hour and minute hands' outer halves: (238,195,25), (192,169,44), (228,192,36) in five photographs, hue 48; the shop's render is greener
   orange: 0xf0690a,     // the centre seconds and the counter's segments: (253,141,2), (251,130,14), (248,104,18)
   silver: 0xbcbdc0,     // the counters
   ink: 0x141416,        // print on silver, the counters' hands

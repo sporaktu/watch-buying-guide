@@ -4,15 +4,15 @@
 // are two small tiles, the plate's tooth and the counters' grooves.
 // Lengths in mm; angles in degrees clockwise from 12. [R] figures were read on the maker's front picture made square.
 import * as THREE from '../../vendor/three.module.js';
-import { lathe, merge, roundPoly, insetPoly, rng } from '../../kit/geo.js';
+import { BRUSH_TILE, lathe, merge, roundPoly, insetPoly, rng } from '../../kit/geo.js';
 import { BrushedMaterial } from '../../kit/brushed.js';
 import { D, DEG, polar } from './dims.js';
-import { COL, lifted } from './finish.js';
+import { lifted } from './finish.js';
 import { beanHalves } from './emblem.js';
 
 const Z = D.dialZ, LIFT = 0.02;                          // print stands this far off what it is printed on
 // NOT IN DIMS: the seconds counter's middle is 7.57 from the watch's, not 7.5 (its inner line and its hand's pin agree)
-const SECONDS = { angle: 180, dist: 7.57, r: D.subSeconds.r };
+export const SECONDS = { angle: 180, dist: 7.57, r: D.subSeconds.r };
 // what is printed on each counter [R]: r of the inner line; groove pitch inside and outside it; ticks { at, from r, width }
 const COUNTERS = [
   { ...D.subMinutes, line: 3.22, pitch: [0.1095, 0.098], ticks: [[6, 4.04, 0.1], [30, 4.04, 0.175]], long: { 90: 3.34, 210: 3.34, 330: 3.34 }, bars: true },
@@ -23,13 +23,16 @@ const BAR = { from: 3.345, to: 4.03, half: 0.168 };      // the orange segments:
 const RING = { fifth: [0.09, 0.505, 0.065], second: [0.09, 0.835, 0.135], five: [0.1, 0.815, 0.23], edge: [0, 0.97, 0.19] }, LEAN = 0.7;
 const MARK = { wall: 0.31, side: [0.72, 0.345], lip: [0.36, 0.565], end: 0.045, floor: 0.45, lume: 0.58 };   // [E] the block's section, of D.markH 0.6
 const FAN = [0.1, 0.05];                                 // [E] radians each way
-const DATE = { bevel: 0.29, sill: 0.27, up: -0.1, h: 1.28, w: 0.135, gap: 0.33 };   // [R] but for the sill [E]; up: the figures sit low in the window
+// NOT IN DIMS: the window's outline laid over the picture stands at 136.6 degrees, 11.72 out, 3.5 by 2.48 (dims: 136, 11.75, 3.4 by 2.45)
+const WINDOW = { angle: 136.6, r: 11.72, long: 3.5, wide: 2.48, bevel: 0.29, sill: 0.27 };   // [R] but for the sill [E]
+const DATE = { out: 0.07, up: -0.07, h: 1.28, w: 0.135, gap: 0.33 };   // [R] out, up: where the figures stand from the window's middle
+const BEAN = [6.18, -0.28];                              // NOT IN DIMS: the bean stands 0.28 below the middle (dims: 0.05), in the render and on teal-06.jpg
 
 // ---------------------------------------------------------------------------------------------
 // building blocks
 
 /** Triangles with their own normals, gathered into one geometry. Points are [x, y, z]. */
-class Soup {
+export class Soup {
   P = []; N = []; U = []; C = [];
   /** One corner: point, normal, texture coordinate, colour. */
   put(p, n, u = [0, 0], c = null) { this.P.push(...p); this.N.push(...n); this.U.push(...u); if (c) this.C.push(c.r, c.g, c.b); }
@@ -40,13 +43,13 @@ class Soup {
     const s = dot(n, out) < 0 ? -1 : 1, l = s * (Math.hypot(...n) || 1), flat = n.map(v => v / l), p = [a, b, c, d];
     for (const i of s > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) this.put(p[i], ns ? ns[i] : flat, us ? us[i] : [p[i][0], p[i][1]], col);
   }
-  /** A flat face lying at height z and facing up: an outline of [x, y], with holes. */
-  face(outline, z, holes = [], tile = 1) {
+  /** A flat face lying at height z, facing up (or down): an outline of [x, y], with holes. */
+  face(outline, z, holes = [], tile = 1, down = false) {
     const v = p => p.map(q => new THREE.Vector2(q[0], q[1])), o = v(outline), h = holes.map(v);
     if (THREE.ShapeUtils.isClockWise(o)) o.reverse();
     for (const q of h) if (!THREE.ShapeUtils.isClockWise(q)) q.reverse();
     const all = [...o, ...h.flat()];
-    for (const t of THREE.ShapeUtils.triangulateShape(o, h)) for (const i of t) this.put([all[i].x, all[i].y, z], [0, 0, 1], [all[i].x / tile, all[i].y / tile]);
+    for (const t of THREE.ShapeUtils.triangulateShape(o, h)) for (const i of down ? t.reverse() : t) this.put([all[i].x, all[i].y, z], [0, 0, down ? -1 : 1], [all[i].x / tile, all[i].y / tile]);
   }
   geo() {
     const g = new THREE.BufferGeometry(), set = (k, a, n) => g.setAttribute(k, new THREE.Float32BufferAttribute(a, n));
@@ -56,7 +59,7 @@ class Soup {
 }
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const UP = [0, 0, 1];
+export const UP = [0, 0, 1];
 /** Puts [across, along] of something standing on the line `deg` where it belongs on the dial. */
 const turned = (deg) => { const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG); return (x, y) => [x * c + y * s, y * c - x * s]; };
 const circle = (cx, cy, r, n) => Array.from({ length: n }, (_, i) => [cx + r * Math.cos(2 * Math.PI * i / n), cy + r * Math.sin(2 * Math.PI * i / n)]);
@@ -95,7 +98,7 @@ const LABELS = [['60', 0, 2.53], ['15', 2.37, 0], ['30', 0, -2.57], ['45', -2.19
 const T = DATE.h - DATE.w, ROUND = {
   0: { w: 0.84, s: [oval(0.42, T / 2, 0.42, T / 2)] },
   1: { w: 0.27, s: [line([0, 0.9], [0.27, T], [0.27, -0.067])] },
-  2: { w: 0.86, s: [[...bow(0.42, 0.84, 0.42, T - 0.84, 163, -33), [0.02, 0], [0.9, 0]]] },
+  2: { w: 0.86, s: [[...bow(0.42, 0.84, 0.42, T - 0.84, 163, -33), [0.04, 0.02]], [[-0.04, 0], [0.9, 0]]] },
   3: { w: 0.82, s: [[...bow(0.4, 0.862, 0.37, 0.283, 155, -90), [0.3, 0.579]], [[0.3, 0.579], ...bow(0.4, 0.29, 0.42, 0.29, 90, -155)]] },
   4: { w: 0.86, s: [line([0.62, -0.067], [0.62, T], [0.02, 0.29], [0.88, 0.29])] },
   5: { w: 0.84, s: [[[0.78, T], [0.19, T], [0.1, 0.59], ...bow(0.41, 0.36, 0.43, 0.36, 128, -152)]] },
@@ -130,7 +133,7 @@ function toothMap(aniso, n = 256) {
   return tile(n, n, (x, y) => normal((at(h, x + 1, y) - at(h, x - 1, y)) * 0.4, (at(h, x, y + 1) - at(h, x, y - 1)) * 0.4), aniso);
 }
 /** One groove of the counters and the land beside it, v running outwards: a round-topped land, then a narrow cut. */
-const CUT = 0.3, LAND = 0.93, slopeAt = t => (t < CUT ? (t < CUT / 2 ? -0.75 : 0.75) : 0.3 * (1 - 2 * (t - CUT) / (1 - CUT)));
+const CUT = 0.3, LAND = 0.88, slopeAt = t => (t < CUT ? (t < CUT / 2 ? -0.75 : 0.75) : 0.3 * (1 - 2 * (t - CUT) / (1 - CUT)));
 const grooveMap = (aniso) => tile(4, 64, (i, j) => normal(0, slopeAt((j + 0.5) / 64)), aniso);
 const grooveShade = (aniso) => tile(4, 64, (i, j) => { const t = (j + 0.5) / 64, v = LAND * (t < CUT ? 0.55 + 0.45 * Math.abs(2 * t / CUT - 1) ** 1.5 : 1); return [v, v, v]; }, aniso);
 
@@ -139,16 +142,16 @@ const grooveShade = (aniso) => tile(4, 64, (i, j) => { const t = (j + 0.5) / 64,
 
 const holeOf = (c, extra) => { const [x, y] = polar(c.dist, c.angle); return circle(x, y, c.r + extra, 144); };
 const EDGE = 0.045;                                      // the plate's edges round everything let into it are broken by this
-const windowAt = () => { const at = turned(D.dateAngle - 90); const [x, y] = polar(D.dateR, D.dateAngle); return (u, v) => { const p = at(u, v); return [p[0] + x, p[1] + y]; }; };   // u outwards, v up as the date is read
+const windowAt = () => { const at = turned(WINDOW.angle - 90); const [x, y] = polar(WINDOW.r, WINDOW.angle); return (u, v) => { const p = at(u, v); return [p[0] + x, p[1] + y]; }; };   // u outwards, v up as the date is read
 const box = (a, b) => [[-a, -b], [a, -b], [a, b], [-a, b]];
 
 /** The black plate with its holes, their walls, the bean pressed into it and the date disc's face under the window. */
-function plate() {
+function plate(grained) {
   const s = new Soup(), at = windowAt(), wall = (a, za, b, zb, mid) => {
     for (let i = 0, n = a.length; i < n; i++) { const j = (i + 1) % n; s.quad([...a[i], za], [...a[j], za], [...b[j], zb], [...b[i], zb], [mid[0] - a[i][0], mid[1] - a[i][1], 0.4], { us: [a[i], a[j], b[j], b[i]].map(p => [p[0] / TOOTH, p[1] / TOOTH]) }); }
   };
-  const frame = box(D.dateLong / 2, D.dateWide / 2).map(p => at(...p));
-  const bean = beanHalves(D.beanH, { n: 34 }).map(h => h.map(([x, y]) => [x + D.beanAt[0], y + D.beanAt[1]]));
+  const frame = box(WINDOW.long / 2, WINDOW.wide / 2).map(p => at(...p));
+  const bean = beanHalves(D.beanH, { n: 34 }).map(h => h.map(([x, y]) => [x + BEAN[0], y + BEAN[1]]));
   s.face(circle(0, 0, D.ringIn + 0.15, 240), Z, [...COUNTERS.map(c => holeOf(c, EDGE)), frame, ...bean], TOOTH);
   for (const c of COUNTERS) {
     const mid = polar(c.dist, c.angle), rim = holeOf(c, 0);
@@ -164,17 +167,22 @@ function plate() {
     }
     s.face(rings[rings.length - 1][0], rings[rings.length - 1][1], [], TOOTH);
   }
-  s.face(box(D.dateLong / 2, D.dateWide / 2).map(p => at(...p)), Z - D.dateDepth, [], TOOTH);
-  return s.geo();
+  s.face(box(WINDOW.long / 2, WINDOW.wide / 2).map(p => at(...p)), Z - D.dateDepth, [], TOOTH);
+  const g = s.geo();
+  if (grained) {                                         // brushed from 12 to 6: u runs along the grain, in tiles of the kit's brushing
+    const uv = g.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * TOOTH / BRUSH_TILE, uv.getX(i) * TOOTH / BRUSH_TILE);
+  }
+  return g;
 }
 
 /** The frame of the date window: four slopes down to a sill, and the short wall under it. */
 function dateFrame() {
-  const s = new Soup(), at = windowAt(), a = box(D.dateLong / 2, D.dateWide / 2), b = box(D.dateLong / 2 - DATE.bevel, D.dateWide / 2 - DATE.bevel), mid = at(0, 0);
+  const s = new Soup(), at = windowAt(), a = box(WINDOW.long / 2, WINDOW.wide / 2), b = box(WINDOW.long / 2 - WINDOW.bevel, WINDOW.wide / 2 - WINDOW.bevel), mid = at(0, 0);
   for (let i = 0; i < 4; i++) {
     const j = (i + 1) % 4, [p, q, r, t] = [a[i], a[j], b[j], b[i]].map(v => at(...v)), out = [mid[0] - (p[0] + q[0]) / 2, mid[1] - (p[1] + q[1]) / 2, 0.5];
-    s.quad([...p, Z], [...q, Z], [...r, Z - DATE.sill], [...t, Z - DATE.sill], out);
-    s.quad([...t, Z - DATE.sill], [...r, Z - DATE.sill], [...r, Z - D.dateDepth - 0.01], [...t, Z - D.dateDepth - 0.01], out);
+    s.quad([...p, Z], [...q, Z], [...r, Z - WINDOW.sill], [...t, Z - WINDOW.sill], out);
+    s.quad([...t, Z - WINDOW.sill], [...r, Z - WINDOW.sill], [...r, Z - D.dateDepth - 0.01], [...t, Z - D.dateDepth - 0.01], out);
   }
   return s.geo();
 }
@@ -184,7 +192,7 @@ function dateFigures() {
   const s = new Soup();
   for (let d = 1; d <= 31; d++) {
     const at = turned((d - 1) * DAY - 90), z = Z - D.dateDepth + LIFT;
-    number(s, String(d), ROUND, { h: T, width: DATE.w, gap: DATE.gap, z, at: (u, v) => at(u + D.dateR, v + DATE.up) });
+    number(s, String(d), ROUND, { h: T, width: DATE.w, gap: DATE.gap, z, at: (u, v) => at(u + WINDOW.r + DATE.out, v + DATE.up) });
   }
   return s.geo();
 }
@@ -201,7 +209,7 @@ function floors() {
     };
     run(c.pitch[0], [0.2, 0], [L / 2, 0], [L - 0.05, 0]);
     // the line between the two fields: a smooth shallow channel, so one flank of it always finds the light
-    run(9, [L - 0.05, 0], [L - 0.03, -0.022]); run(9, [L - 0.03, -0.022], [L + 0.03, -0.022]); run(9, [L + 0.03, -0.022], [L + 0.05, 0]);
+    run(9, [L - 0.05, 0], [L - 0.03, -0.014]); run(9, [L - 0.03, -0.014], [L + 0.03, -0.014]); run(9, [L + 0.03, -0.014], [L + 0.05, 0]);
     run(c.pitch[1], [L + 0.05, 0], [(L + c.r) / 2, 0], [c.r - 0.035, 0]);
     run(9, [c.r - 0.035, 0], [c.r + 0.005, 0.05]);
   }
@@ -233,14 +241,14 @@ function counterPrint() {
 }
 
 /** The ring of fifths: a cone in teal, yellow from 25 to 35 s, and its 300 ticks a hair above it. */
-function ring() {
+function ring(P) {
   const base = new Soup(), ticks = new Soup(), rise = D.ringOutZ - Z, run = D.ringOut - D.ringIn;
-  const teal = new THREE.Color(COL.teal), yellow = new THREE.Color(COL.yellow), ink = new THREE.Color(COL.ink);
+  const [band, arcBand, tick, five5, tickArc] = [P.ring, P.arc, P.tick, P.five, P.tickArc].map(c => new THREE.Color(c));
   // lit as if it leaned back a little more than it does: the frame and the crystal's rim throw light into the real one
   const nor = deg => { const s = polar(1, deg), a = LEAN * rise, l = Math.hypot(a, run); return [-s[0] * a / l, -s[1] * a / l, run / l]; };
   const at = (t, deg, up = 0) => { const n = nor(deg), p = polar(D.ringIn + run * t, deg); return [p[0] + n[0] * up, p[1] + n[1] * up, Z + rise * t + n[2] * up]; };
   for (let g = 0; g < 360; g += 2) {
-    const c = g >= 150 && g < 210 ? yellow : teal, n = [nor(g), nor(g + 2), nor(g + 2), nor(g)];
+    const c = g >= 150 && g < 210 ? arcBand : band, n = [nor(g), nor(g + 2), nor(g + 2), nor(g)];
     base.quad(at(-0.04, g), at(-0.04, g + 2), at(1, g + 2), at(1, g), n[0], { ns: n, c });
     const far = d => [...polar(D.ringOut + 0.4, d), D.ringOutZ + 0.01];                    // a ledge in under the frame, so no gap shows
     base.quad(at(1, g), at(1, g + 2), far(g + 2), far(g), UP, { c });
@@ -249,7 +257,7 @@ function ring() {
     const g = k * 1.2, five = k % 25 === 0, arc = g >= 149 && g <= 211;
     const [t0, t1, w] = five ? (arc ? RING.edge : RING.five) : k % 5 === 0 ? RING.second : RING.fifth;
     const n = nor(g), side = polar(w / 2, g + 90), a = at(t0, g, LIFT), b = at(t1, g, LIFT), q = (p, s) => [p[0] + s * side[0], p[1] + s * side[1], p[2]];
-    ticks.quad(q(a, -1), q(a, 1), q(b, 1), q(b, -1), n, { ns: [n, n, n, n], c: five && !arc ? yellow : ink });
+    ticks.quad(q(a, -1), q(a, 1), q(b, 1), q(b, -1), n, { ns: [n, n, n, n], c: arc ? tickArc : five ? five5 : tick });
   }
   return { base: base.geo(), ticks: ticks.geo() };
 }
@@ -278,6 +286,7 @@ function markers() {
     for (const [y, s] of [[y0, -1], [y1, 1]]) for (const f of cap) {
       const v = f.map(k => at(ends[k], y)); steel.quad(v[0], v[1], v[2], v[2], out(0, s, 0));
     }
+    steel.quad(at(prof[0], y0 + e), at(prof[prof.length - 1], y0 + e), at(prof[prof.length - 1], y1 - e), at(prof[0], y1 - e), [0, 0, -1]);   // a foot, so the shadow is whole
     const strip = [[c, MARK.lume], [-c, MARK.lume]], low = [[c, MARK.floor - 0.05], [-c, MARK.floor - 0.05]];
     lume.quad(at(strip[0], y0 + e / 2), at(strip[1], y0 + e / 2), at(strip[1], y1 - e / 2), at(strip[0], y1 - e / 2), UP);
     for (const [y, s] of [[y0 + e / 2, -1], [y1 - e / 2, 1]]) lume.quad(at(low[0], y), at(low[1], y), at(strip[1], y), at(strip[0], y), out(0, s, 0));
@@ -286,7 +295,7 @@ function markers() {
   const r = D.dotSize, R = (r * r + D.dotH ** 2) / (2 * D.dotH), a0 = Math.acos(Math.min(1, r / R)), dome = [];
   for (let i = 0; i <= 8; i++) { const a = a0 + (Math.PI / 2 - a0) * i / 8; dome.push([Math.max(0, R * Math.cos(a)), Z + D.dotH - R + R * Math.sin(a)]); }
   const dots = Array.from({ length: 12 }, (_, i) => lathe([[[r, Z - 0.02], [r, dome[0][1]]], dome], { segs: 32 }).translate(...polar(D.dotR, i * 30), 0).toNonIndexed());
-  return { steel: steel.geo(), lume: merge([lume.geo(), ...dots]) };
+  return { steel: steel.geo(), lume: lume.geo(), dots: merge(dots) };
 }
 
 export async function buildDial({ M, F }) {
@@ -294,33 +303,34 @@ export async function buildDial({ M, F }) {
   const add = (name, geometry, material, casts = false) => {
     const m = new THREE.Mesh(mine(geometry), material); m.name = name; m.castShadow = casts; m.receiveShadow = true; group.add(m); return m;
   };
-  const black = mine(F.dial.clone());
-  black.normalMap = mine(toothMap(aniso)); black.normalScale.set(0.3, 0.3);
+  const P = F.print;                                     // this version's colours (looks.js)
+  const black = F.grained ? F.dial : mine(F.dial.clone());
+  if (!F.grained) { black.normalMap = mine(toothMap(aniso)); black.normalScale.set(0.3, 0.3); }
   // silver cut with rings: the kit's brushed class mirrors the room softly, drawn out across the grooves, so the light goes round
   const silver = mine(lifted(new BrushedMaterial().copy(F.silver), 0.22, 0.2));
   Object.assign(silver, { anisotropy: 0.62, anisotropyRotation: Math.PI / 2, normalMap: mine(grooveMap(aniso)), map: mine(grooveShade(aniso)) });
   silver.map.colorSpace = THREE.SRGBColorSpace;
-  const orange = mine(F.ring.clone()); orange.color.set(COL.orange);      // printed, so matt like the ring
+  const orange = mine(F.ring.clone()); orange.color.set(P.segment); orange.specularIntensity = 0.15;      // printed, so matt like the ring
   orange.normalMap = silver.normalMap; orange.normalScale.set(0.35, 0.35);
-  const ink = mine(F.ring.clone()); ink.color.set(COL.ink);
-  const paint = mine(F.ring.clone()); paint.vertexColors = true;
-  const white = mine(F.date.clone()); white.color.set(COL.white);
+  const ink = mine(F.ring.clone()); ink.color.set(P.ink);
+  const paint = mine(F.ring.clone()); paint.vertexColors = true; paint.specularIntensity = 0.2;
+  const white = mine(F.date.clone()); white.color.set(P.date);
 
-  add('dial plate', plate(), black);
-  add('date frame', dateFrame(), F.black);
+  add('dial plate', plate(F.grained), black);
+  add('date frame', dateFrame(), F.frame);
   const disc = add('date figures', dateFigures(), white);
   add('counters', floors(), silver);
   const print = counterPrint();
   add('counter print', print.ink, ink); add('counter segments', print.orange, orange);
-  const fifths = ring();
+  const fifths = ring(P);
   add('seconds ring', fifths.base, paint); add('seconds ring ticks', fifths.ticks, paint);
   const m = markers();
-  add('markers', m.steel, F.polished, true); add('marker lume', m.lume, F.lume, true);
+  add('markers', m.steel, F.polished, true); add('marker lume', m.lume, F.lume, true); add('dots', m.dots, F.dots, true);
 
   let shown = 0;
   const tick = (date) => {
     const d = date.getDate(); if (d === shown) return;
-    shown = d; disc.rotation.z = -(D.dateAngle - (d - 1) * DAY) * DEG;
+    shown = d; disc.rotation.z = -(WINDOW.angle - (d - 1) * DAY) * DEG;
   };
   return { group, tick, dispose() { for (const x of own) x.dispose(); } };
 }

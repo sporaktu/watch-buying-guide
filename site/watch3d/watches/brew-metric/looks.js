@@ -1,6 +1,6 @@
 // The versions of the steel Metric that share every shape: the Retro Dial and the Steel Dial. The maker's front pictures of the two
 // lie on each other tick for tick, so a version is a set of colours and finishes for the dial and the hands and nothing else.
-import { COL } from './finish.js';
+import { COL, lifted } from './finish.js';
 
 /** What the options panel offers, the default first. */
 export const AXES = [{ id: 'dial', name: 'Dial', choices: [
@@ -12,8 +12,8 @@ export const MODELS = [{ ref: 'METRIC-BLK', dial: 'retro' }, { ref: 'METRIC-SS',
 // ring and arc: the seconds ring and its stretch from 25 to 35 s; tick, five, tickArc: its marks, those every five seconds, those
 // on the arc; segment: the three stretches on the counter; date: the date's figures.
 const PRINT = {
-  retro: { ring: COL.teal, arc: COL.yellow, tick: COL.ink, five: COL.yellow, tickArc: COL.ink, segment: COL.orange, date: COL.white },
-  steel: { ring: 0xd6d8db, arc: 0x9c9da1, tick: 0x1c86d8, five: 0x1c86d8, tickArc: 0x1c86d8, segment: 0x2a2a2c, date: 0x242426 },   // silver-01: ring (225 to 171), arc (163,163,166), marks (79,168,242), segments (55,55,55)
+  retro: { ink: COL.ink, ring: COL.teal, arc: COL.yellow, tick: COL.ink, five: COL.yellow, tickArc: COL.ink, segment: COL.orange, date: COL.white },
+  steel: { ink: COL.ink, ring: 0xd6d8db, arc: 0x9c9da1, tick: 0x1c86d8, five: 0x1c86d8, tickArc: 0x1c86d8, segment: 0x2a2a2c, date: 0x242426 },   // silver-01: ring (225 to 171), arc (163,163,166), marks (79,168,242), segments (55,55,55)
 };
 
 /**
@@ -28,7 +28,7 @@ export function wear(F, M, model) {
   W.dots = F.lume;
   if (model.dial === 'steel') {
     W.grained = true;
-    W.dial = mine(M.brushed.clone()); W.dial.color.set(0xc4c5c8);                          // (199,199,199)
+    W.dial = mine(lifted(M.brushed.clone(), 0.3, 0.34)); W.dial.color.set(0xd2d3d6); W.dial.metalness = 0.62;   // (199,199,199): part of its light is even, so it stays pale as it turns
     W.frame = F.polished;
     W.dots = mine(F.black.clone()); W.dots.color.set(0x202022);                            // (90,90,92) where the light catches it
     W.yellow = mine(F.black.clone()); W.yellow.color.set(0x242426);                        // the hands' outer halves: (61,61,63)

@@ -5,6 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, TAU } from '../../kit/geo.js';
 import { D, cushion, grow } from './dims.js';
+import { lifted } from './finish.js';
 
 const EDGE = 0.07;                  // [E] the crisp polished line on every edge of the brushed steel
 const SEAT = [-0.62, 8.2];          // NOT IN DIMS: a bright line 0.2 wide just inside the crystal's bevel, retro-01 at 1:30 and retro-02; its height [E]
@@ -49,7 +50,7 @@ export async function buildBezel({ M, F }) {
     const m = new THREE.Mesh(list.length > 1 ? mergeGeometries(list, false) : list[0], material); m.name = name; m.castShadow = m.receiveShadow = shadow; group.add(m); return m;
   };
   const top = D.bezelTop, dx = D.bezelBevelOut - D.bezelFlat, dz = top - D.bezelBevelZ, l = Math.hypot(dx, dz), slope = [dz / l, dx / l], e = EDGE / 2;
-  const wall = [1, 0], b0 = [D.bezelFlat + dx * e / l, top - dz * e / l], b1 = [D.bezelBevelOut - dx * e / l, D.bezelBevelZ + dz * e / l], w0 = [D.bezelBevelOut + 0.002, D.bezelBevelZ - e], w1 = [D.bezelWall, D.bezelFoot + 0.05];
+  const wall = [1, 0], b0 = [D.bezelFlat + dx * e / l, top - dz * e / l], b1 = [D.bezelBevelOut - dx * e / l, D.bezelBevelZ + dz * e / l], w0 = [D.bezelBevelOut + 0.002, D.bezelBevelZ - e], w1 = [D.bezelWall, D.bezelFoot + 0.05];   // the wall stops short, over a black seam a tenth wide: site-19
   // The top's grain runs straight from 12 to 6. On the bevel and the wall it runs over the edge, square to the outline all round.
   const over = (from) => (p, i, j) => [from + (j ? 1 : 0) * (from ? w0[1] - w1[1] : l - EDGE), ROUND[i]];
   add([
@@ -60,7 +61,6 @@ export async function buildBezel({ M, F }) {
   add([
     band(turn([D.bezelFlat - e, top], b0, [0, 1], slope)),
     band(turn(b1, w0, slope, wall)),
-    band(turn(w1, [D.bezelWall - 0.05, D.bezelFoot], wall, [0, -1])),
     band(turn([EDGE, top], [0, top - EDGE], [0, 1], [-1, 0])),
     band([[0, top - EDGE, -1, 0], [0, 8.0, -1, 0]]),
     // the bright seat round the frame, seen through the crystal
@@ -68,20 +68,24 @@ export async function buildBezel({ M, F }) {
     band(turn([SEAT[0] + EDGE, SEAT[1]], [SEAT[0], SEAT[1] - EDGE], [-0.12, 1], [-1, 0.3])),
   ], F.polished, 'bezel polished');
 
+  // On retro-02 the frame is nearly as dark as the dial (16 to 100 of 255), darker than F.plate draws it here.
+  const mirror = lifted(F.plate.clone(), 0.09, 0.05); mirror.color.multiplyScalar(0.4); mirror.vertexColors = true;
   // The frame: from under the seat, level with it all round, falling a little to the circle where the ring begins.
   const o = line(SEAT[0] - 0.02), zo = D.flangeOutZ - 0.03, lip = 0.05, circle = (i, r, z) => { const a = Math.atan2(o[i].y, o[i].x); return [r * Math.cos(a), r * Math.sin(a), z]; };
-  const plate = build(o.length, 7, (i, j) => { const c = circle(i, D.flangeInR + lip, D.flangeInZ), t = j / 6; return [o[i].x + (c[0] - o[i].x) * t, o[i].y + (c[1] - o[i].y) * t, zo + (D.flangeInZ - zo) * t]; },
-    (i, j, p) => { const r = Math.hypot(p[0], p[1]); return [-0.05 * p[0] / r, -0.05 * p[1] / r, 1]; });
+  const plate = build(o.length, 9, (i, j) => { const c = circle(i, D.flangeInR + lip, D.flangeInZ), t = (j / 8) ** 2; return [o[i].x + (c[0] - o[i].x) * t, o[i].y + (c[1] - o[i].y) * t, zo + (D.flangeInZ - zo) * t]; },
+    (i, j, p) => { const r = Math.hypot(p[0], p[1]); return [-0.06 * p[0] / r, -0.06 * p[1] / r, 1]; },
+    null, (p, i) => 1 - 0.5 * Math.exp(-Math.hypot(p[0] - o[i].x, p[1] - o[i].y) / 0.4));       // the bezel's shadow along its outer edge, as on retro-01
   const rows = up(0, 1, 4).map(t => [D.flangeInR + lip * (1 - Math.sin(t * Math.PI / 2)), D.flangeInZ - lip * (1 - Math.cos(t * Math.PI / 2)), t]).concat([[D.flangeInR, 7.7, 1]]);
-  add([plate, build(o.length, rows.length, (i, j) => circle(i, rows[j][0], rows[j][1]), (i, j, p) => { const r = Math.hypot(p[0], p[1]), a = rows[j][2] * Math.PI / 2; return [-Math.sin(a) * p[0] / r, -Math.sin(a) * p[1] / r, Math.cos(a)]; })], F.plate, 'bezel frame');
+  add([plate, build(o.length, rows.length, (i, j) => circle(i, rows[j][0], rows[j][1]), (i, j, p) => { const r = Math.hypot(p[0], p[1]), a = rows[j][2] * Math.PI / 2; return [-Math.sin(a) * p[0] / r, -Math.sin(a) * p[1] / r, Math.cos(a)]; })], mirror, 'bezel frame');
 
   // Dark: the line between bezel and crystal, the closed underside, and what lies behind the frame.
   const g = -D.crystalGap, zb = D.crystalTop - D.crystalBevel * 0.8, dark = (r) => band(r);
   add([
     dark([[g - 0.1, zb - 0.08, 0, 1], [0.03, zb - 0.08, 0, 1]]),
-    dark([[D.bezelWall - 0.03, D.bezelFoot + 0.01, 0, -1], [0.05, D.bezelFoot + 0.01, 0, -1]]),
+    dark([[D.bezelWall, w1[1], 0, -1], [D.bezelWall - 0.05, w1[1], 0, -1]]), dark([[D.bezelWall - 0.05, w1[1], 1, 0], [D.bezelWall - 0.05, D.deckZ - 0.03, 1, 0]]),
+    dark([[D.bezelWall - 0.05, D.bezelFoot + 0.01, 0, -1], [0.05, D.bezelFoot + 0.01, 0, -1]]),
     dark([[0.05, D.bezelFoot, -1, 0], [0.05, 8.05, -1, 0]]),
-    build(TAU ? 97 : 0, 2, (i, j) => { const a = TAU * (i % 96) / 96, r = j ? D.flangeInR + 0.3 : D.ringOut - 0.05; return [r * Math.cos(a), r * Math.sin(a), 7.68]; }, () => [0, 0, 1]),
+    build(97, 2, (i, j) => { const a = TAU * (i % 96) / 96, r = j ? D.flangeInR + 0.3 : D.ringOut - 0.05; return [r * Math.cos(a), r * Math.sin(a), 7.68]; }, () => [0, 0, 1]),
   ], M.gasket, 'gasket seat', false);
   // The crystal's bevelled edge throws light back from inside, which additive shells cannot do: it is drawn as steel in shadow.
   add([band([[g, zb - 0.15, 1, 0], [g, zb, 1, 0]]), band([[g, zb, 0.62, 0.78], [g - D.crystalBevel, D.crystalTop, 0.62, 0.78]])], M.rehaut, 'gasket edge', false);
@@ -89,5 +93,5 @@ export async function buildBezel({ M, F }) {
   M.crystal.specularIntensity = GLASS.top; M.crystalInner.specularIntensity = GLASS.inner;     // this watch's own set, so the glass may be set here
   const under = add([pane(g - 0.05, D.crystalTop - D.crystalThick, 1)], M.crystalInner, 'crystal underside', false), glass = add([pane(g - D.crystalBevel, D.crystalTop, 1)], M.crystal, 'crystal', false);
   under.renderOrder = 18; glass.renderOrder = 20;
-  return { group };
+  return { group, dispose() { mirror.dispose(); } };
 }

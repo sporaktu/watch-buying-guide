@@ -10,9 +10,9 @@ import { beanHalves } from './emblem.js';
 
 // NOT IN DIMS: 15 slots, not 18. Their edges on retro-01 against R sin(angle): off by 4 px (R 559) for 15, by 41 px for 18.
 const SLOTS = 15, SLOT_W = 0.53, SLOT_X = 19.36, SLOT_AT = -6.6 * DEG;   // NOT IN DIMS: width, middle and turn, same picture
-const SLOT_DEEP = 0.32, BEAN_H = 3.4, BEAN_DEEP = 0.12;                  // bean NOT IN DIMS: site-01, 0.57 of the crown's diameter; depths [E]
+const SLOT_DEEP = 0.32, BEAN_H = 3.4, BEAN_DEEP = 0.12, DOME = 0.045;                  // bean NOT IN DIMS: site-01, 0.57 of the crown's diameter; depths and the end's slight dome [E]
 const HEAD_L = 3.0, STEM_R = 1.55;        // NOT IN DIMS: the pusher's length and the thinner stem behind it, retro-01 and site-16
-const WELL_R = 2.6, WELL_L = 4.1;         // NOT IN DIMS: the round well in the flank it goes into, site-01 and retro-04; its depth [E]
+const WELL_R = 2.5, WELL_L = 4.1;         // NOT IN DIMS: the round well in the flank it goes into, site-01 and retro-04; its depth [E]
 const EASE = 0.12, SOFT = 0.05, RIM = 0.07;        // [E] the least bevel on any edge, the round beside it, the well's bright edge
 const T = D.tipY, R1 = D.footR, FLOOR_Z = 4.9, AZ = D.axisZ;
 const up = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -49,10 +49,10 @@ function raw(P, N, U, C, idx) {
   for (const [name, A, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(A, n));
   return g.setIndex(idx);
 }
-/** A flat face in the plane x = const looking to +x, from an outline and holes in (y, z). */
-function face(outline, holes, x) {
+/** A flat face in the plane x = const looking to +x, from an outline and holes in (y, z). `dome` turns its normals outwards per mm from the axis. */
+function face(outline, holes, x, dome = 0) {
   const all = [outline, ...holes].flat(), v2 = (p) => p.map(q => new THREE.Vector2(...q)), tris = THREE.ShapeUtils.triangulateShape(v2(outline), holes.map(v2));
-  return raw(all.flatMap(([y, z]) => [x, y, z]), all.flatMap(() => [1, 0, 0]), all.flatMap(p => p.map(c => c / BRUSH_TILE)), all.flatMap(() => [1, 1, 1]),
+  return raw(all.flatMap(([y, z]) => [x, y, z]), all.flatMap(([y, z]) => { const l = Math.hypot(1, dome * y, dome * (z - AZ)); return [1 / l, dome * y / l, dome * (z - AZ) / l]; }), all.flatMap(p => p.map(c => c / BRUSH_TILE)), all.flatMap(() => [1, 1, 1]),
     tris.flatMap(([a, b, c]) => ((all[b][0] - all[a][0]) * (all[c][1] - all[a][1]) - (all[c][0] - all[a][0]) * (all[b][1] - all[a][1]) > 0 ? [a, b, c] : [a, c, b])));
 }
 /** a to b to c to d with the corners at b and c rounded; works in the plane and in space. */
@@ -147,25 +147,27 @@ function lowerBevel(s, cols) {
     rough: true, clamp: (p, i, j) => (starts[i] && j <= starts[i].k ? [s * starts[i].p[0], starts[i].p[1], starts[i].p[2]] : p),
   });
 }
+/** The wells' turned walls and floors: steel, lit at the mouth and in shadow at the bottom. */
 function wells(k) {
-  const n = 72, a = (i) => TAU * i / n, turn = ([x, y, z]) => [x, k * y, z], bright = [], dark = [];
+  const n = 72, a = (i) => TAU * i / n, turn = ([x, y, z]) => [x, k * y, z], bright = [], steel = [];
   const outer = [], inner = []; for (let i = 0; i <= n; i++) { outer.push(mouth(rimR, a(i % n))); inner.push(Math.max(-WELL_L, mouth(WELL_R, a(i % n)) - RIM)); }
   const away = (i, r, t) => { const c = r * Math.cos(a(i)); return turn([t * ax[0] - c * ax[1], t * ax[1] + c * ax[0], r * Math.sin(a(i))]); };
   bright.push(sheet(n + 1, 2, (i, j) => turn(wellPoint(j ? WELL_R : rimR, a(i % n), j ? inner[i] : outer[i])), (p, i) => away(i, -0.7, 0.7)));
-  dark.push(sheet(n + 1, 2, (i, j) => turn(wellPoint(WELL_R, a(i % n), j ? -WELL_L : inner[i])), (p, i) => away(i, -1, 0)));
-  dark.push(sheet(n + 1, 2, (i, j) => turn(wellPoint(j ? 0.5 : WELL_R, a(i % n), -WELL_L)), (p, i) => away(i, 0, 1)));
-  return { bright, dark };
+  const deep = (i, j) => inner[i] + (-WELL_L - inner[i]) * j / 5;
+  steel.push(sheet(n + 1, 6, (i, j) => turn(wellPoint(WELL_R, a(i % n), deep(i, j))), (p, i) => away(i, -1, 0), { uv: (p, i, j) => [WELL_R * a(i), deep(i, j)], shade: (p, i, j) => 0.25 + 0.7 * Math.exp(-(inner[i] - deep(i, j)) / 0.7) }));
+  steel.push(sheet(n + 1, 2, (i, j) => turn(wellPoint(j ? 0.5 : WELL_R, a(i % n), -WELL_L)), (p, i) => away(i, 0, 1), { uv: (p, i, j) => [WELL_R * a(i), j * 2], shade: () => 0.25 }));
+  return { bright, steel };
 }
 
 // --- the underside: flat, brushed 12 to 6, up over the lugs' round feet to the end faces; and the slots
 function underside() {
-  const E = 0.08, sx = D.slotX + E, sy = D.slotY - E, sr = D.slotR + E, edge = (y) => flankX(y) - (Math.abs(y) < yArc ? under(y) : EASE) - SOFT, brushed = [], polished = [], roof = D.slotTop;
+  const E = 0.08, sx = D.slotX + E, sy = D.slotY - E, sr = D.slotR + E, edge = (y) => flankX(y) - (Math.abs(y) < yArc ? under(y) : EASE) - SOFT, brushed = [], polished = [], roof = D.slotTop, dim = (p) => 0.95 - 0.5 * p[2] / D.slotTop;    // the slot darkens towards its roof
   const ys = up(-sy, sy, 60);
   brushed.push(sheet(ys.length, 2, (i, j) => [(j ? 1 : -1) * edge(ys[i]), ys[i], 0], () => [0, 0, -1], { uv: ([x, y]) => [y, x] }));
   const arc = up(0, 90, 10).map(a => a * DEG), path = [...arc.map(a => [sy + sr * (1 - Math.cos(a)), 0, 0, -1, sx - sr + sr * Math.sin(a)]), ...up(sy + sr, yArc, 6).slice(1).map(y => [y, 0, 0, -1, sx]),
     ...arc.slice(1).map(a => [yArc + R1 * Math.sin(a), R1 * (1 - Math.cos(a)), Math.sin(a), -Math.cos(a), sx]), [T, roof, 1, 0, sx]];
   let s = path[0][0]; const len = path.map((p, i) => (i ? (s += Math.hypot(p[0] - path[i - 1][0], p[1] - path[i - 1][1])) : s));
-  const cornerPath = [...up(-1, 1, 12).map(t => [t * (sx - sr), sy]), ...[]];
+  const cornerPath = up(-1, 1, 12).map(t => [t * (sx - sr), sy]);
   for (const k of [1, -1]) {
     for (const h of [1, -1]) {
       brushed.push(sheet(path.length, 2, (i, j) => [h * (j ? edge(path[i][0]) : path[i][4]), k * path[i][0], path[i][1]], (p, i) => [0, k * path[i][2], path[i][3]], { uv: ([x], i) => [k * len[i], x] }));
@@ -173,11 +175,11 @@ function underside() {
       const into = path.map(([y, z, ny, nz], i) => (i < arc.length ? [D.slotX - D.slotR + D.slotR * Math.sin(arc[i]), sy + sr - D.slotR * Math.cos(arc[i]), E] : [D.slotX, y - ny * E, z - nz * E]));
       polished.push(sheet(path.length, 2, (i, j) => { const p = j ? into[i] : [path[i][4], path[i][0], path[i][1]]; return [h * p[0], k * p[1], p[2]]; },
         (p, i) => { const a = i < arc.length ? arc[i] : Math.PI / 2; return [-h * Math.sin(a), k * (Math.cos(a) + path[i][2]), path[i][3]]; }));
-      brushed.push(sheet(path.length - 1, 2, (i, j) => [h * into[i][0], k * into[i][1], j ? roof : into[i][2]], (p, i) => { const a = i < arc.length ? arc[i] : Math.PI / 2; return [-h * Math.sin(a), k * Math.cos(a), 0]; }, { uv: ([, y, z]) => [z, y] }));
+      brushed.push(sheet(path.length - 1, 2, (i, j) => [h * into[i][0], k * into[i][1], j ? roof : into[i][2]], (p, i) => { const a = i < arc.length ? arc[i] : Math.PI / 2; return [-h * Math.sin(a), k * Math.cos(a), 0]; }, { uv: ([, y, z]) => [z, y], shade: dim }));
     }
     polished.push(sheet(cornerPath.length, 2, (i, j) => [cornerPath[i][0], k * (j ? D.slotY : sy), j ? E : 0], () => [0, k, -1]));
-    brushed.push(sheet(2, 2, (i, j) => [(i ? 1 : -1) * (D.slotX - D.slotR), k * D.slotY, j ? roof : E], () => [0, k, 0], { uv: ([x, , z]) => [z, x] }));
-    brushed.push(sheet(2, 2, (i, j) => [(i ? 1 : -1) * D.slotX, k * (j ? T : D.slotY), roof], () => [0, 0, -1], { uv: ([x, y]) => [y, x] }));
+    brushed.push(sheet(2, 2, (i, j) => [(i ? 1 : -1) * (D.slotX - D.slotR), k * D.slotY, j ? roof : E], () => [0, k, 0], { uv: ([x, , z]) => [z, x], shade: dim }));
+    brushed.push(sheet(2, 2, (i, j) => [(i ? 1 : -1) * D.slotX, k * (j ? T : D.slotY), roof], () => [0, 0, -1], { uv: ([x, y]) => [y, x], shade: dim }));
     brushed.push(sheet(2, 2, (i, j) => [(i ? 1 : -1) * edge(T), k * T, j ? hi(T) + 0.01 : roof], () => [0, k, 0], { uv: ([x, , z]) => [k * (len[len.length - 1] + z - roof), x] }));
   }
   return { brushed, polished };
@@ -193,42 +195,42 @@ function springBars() {
   return g;
 }
 
-/** Polished barrel with round-ended slots, broad bevel, flat end with the bean's halves sunk in it; both grounds blasted. */
+/** Polished barrel with round-ended slots, broad bevel, and the end with the bean's halves sunk in it; both grounds blasted. */
 function crown() {
-  const R = D.crownR, x0 = 18.2, x1 = D.crownX1 - 0.06, r = SLOT_W / 2, a = D.crownSlotL / 2 - r, polished = [], blasted = [], dark = [], H = Math.PI / SLOTS * R;
-  const back = x0 - SLOT_X, front = x1 - SLOT_X, end = 4 * DEG;
+  const R = D.crownR, x0 = 18.2, x1 = D.crownX1 - 0.06, r = SLOT_W / 2, a = D.crownSlotL / 2 - r, polished = [], slots = [], bean = [], end = [], dark = [], H = Math.PI / SLOTS * R;
+  const back = x0 - SLOT_X, front = x1 - SLOT_X;
   // round a slot: [point on its middle line, direction outwards], with the directions that meet the panel's corners among them
   const dirs = (s, reachX) => [...up(-90, 90, 14).map(d => d * DEG), Math.atan2(H, reachX), -Math.atan2(H, reachX)].sort((p, q) => p - q).map(d => [s * a, s * Math.cos(d), s * Math.sin(d)]);
   const ring = [...dirs(1, front - a), ...up(a, -a, 6).slice(1, -1).map(x => [x, 0, 1]), ...dirs(-1, -back - a), ...up(-a, a, 6).slice(1, -1).map(x => [x, 0, -1])]; ring.push(ring[0]);
   const out = ([x, dx, ds]) => { const t = Math.min(dx > 1e-6 ? (front - x) / dx : dx < -1e-6 ? (back - x) / dx : 99, Math.abs(ds) > 1e-6 ? H / Math.abs(ds) : 99); return [x + t * dx, t * ds]; };
-  void end;
   for (let k = 0; k < SLOTS; k++) {
     const mid = SLOT_AT + TAU * k / SLOTS, on = (x, s, rr) => { const b = mid + s / R; return [SLOT_X + x, rr * Math.sin(b), AZ + rr * Math.cos(b)]; }, radial = ([, y, z]) => [0, y, z - AZ];
-    const at = ([x, dx, ds], d, rr) => on(x + d * dx, d * ds, rr), inward = (i) => { const [, dx, ds] = ring[i], b = mid; return [-dx, -ds * Math.cos(b), ds * Math.sin(b)]; };
+    const at = ([x, dx, ds], d, rr) => on(x + d * dx, d * ds, rr), inward = (i) => { const [, dx, ds] = ring[i]; return [-dx, -ds * Math.cos(mid), ds * Math.sin(mid)]; };
     polished.push(sheet(ring.length, 4, (i, j) => { const p = out(ring[i]), d = r + 0.035, q = [ring[i][0] + d * ring[i][1], d * ring[i][2]], t = j / 3; return on(q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t, R); }, radial));
     polished.push(sheet(ring.length, 2, (i, j) => at(ring[i], j ? r : r + 0.035, j ? R - 0.035 : R), (p, i) => { const n = inward(i), q = radial(p); return [n[0], n[1] + q[1] / R, n[2] + q[2] / R]; }));
     polished.push(sheet(ring.length, 2, (i, j) => at(ring[i], r, j ? R - SLOT_DEEP : R - 0.035), (p, i) => inward(i)));
-    blasted.push(sheet(ring.length, 2, (i, j) => (j ? on(ring[i][0], 0, R - SLOT_DEEP) : at(ring[i], r, R - SLOT_DEEP)), radial));
+    slots.push(sheet(ring.length, 2, (i, j) => (j ? on(ring[i][0], 0, R - SLOT_DEEP) : at(ring[i], r, R - SLOT_DEEP)), radial));
   }
   polished.push(turned([[2.3, D.crownX0], [2.78, D.crownX0]], [0, -1]), turned([[2.78, D.crownX0], [R, x0]], [1, -1]));
   polished.push(turned(soft([R, x1], [R, D.crownX1], [D.crownFaceR, D.crownEnd], [D.crownFaceR - SOFT, D.crownEnd]), [1, 1], 120));
   // the end: seen from 3 o'clock with the dial up, 12 is on the right, so the bean's x is y here and its height z
   const halves = beanHalves(BEAN_H).map(h => h.map(([x, y]) => [x, AZ + y])), rim = up(0, 1, 120).slice(0, -1).map(t => [(D.crownFaceR - SOFT) * Math.cos(TAU * t), AZ + (D.crownFaceR - SOFT) * Math.sin(TAU * t)]);
-  polished.push(face(rim, halves, D.crownEnd));
+  end.push(face(rim, halves, D.crownEnd, DOME));
   for (const h of halves) {
-    blasted.push(face(h, [], D.crownEnd - BEAN_DEEP));
-    const c = h.reduce((s, p) => [s[0] + p[0] / h.length, s[1] + p[1] / h.length], [0, 0]), loop = [...h, h[0]], n = h.length; void c;
+    bean.push(face(h, [], D.crownEnd - BEAN_DEEP));
+    const loop = [...h, h[0]], n = h.length;
     polished.push(sheet(n + 1, 2, (i, j) => [D.crownEnd - j * BEAN_DEEP, ...loop[i]], (p, i) => { const u = h[(i + n - 1) % n], v = h[(i + 1) % n]; return [0, -(v[1] - u[1]), v[0] - u[0]]; }));   // inwards: left of an anticlockwise outline
   }
   dark.push(turned([[1.75, 16.6], [1.75, D.crownX0 + 0.05]], [1, 0], 48));         // the tube it turns on
-  return { polished, blasted, dark };
+  return { polished, slots, bean, end, dark };
 }
 /** A pusher, its end's middle at the origin and its axis along +x. */
 function pusherGeo() {
-  const r = D.pusherR, e = 0.32, shift = (g) => g.translate(0, 0, -AZ), lip = up(0, 90, 8).map(a => [r - e + e * Math.cos(a * DEG), -e + e * Math.sin(a * DEG)]);
+  const r = D.pusherR, e = 0.32, h = 0.09, shift = (g) => g.translate(0, 0, -AZ), lip = up(0, 90, 8).map(a => [r - e + e * Math.cos(a * DEG), -h - e + e * Math.sin(a * DEG)]);
+  const cap = up(1, 0, 6).map(t => [Math.max(0.001, (r - e) * t), -h * t * t]);          // a hair domed [E], so that no reflection fills the whole end
   return mergeGeometries([
-    turned([[STEM_R - 0.1, -HEAD_L], [r - 0.12, -HEAD_L]], [0, -1]), turned([[r - 0.12, -HEAD_L], [r, 0.12 - HEAD_L]], [1, -1]), turned([[r, 0.12 - HEAD_L], [r, -e]], [1, 0]),
-    turned(lip, [1, 1]), turned([[r - e, 0], [0.001, 0]], [0, 1]), turned([[STEM_R, -HEAD_L - 1.9], [STEM_R, -HEAD_L + 0.1]], [1, 0], 48)].map(shift), false);
+    turned([[STEM_R - 0.1, -HEAD_L], [r - 0.12, -HEAD_L]], [0, -1]), turned([[r - 0.12, -HEAD_L], [r, 0.12 - HEAD_L]], [1, -1]), turned([[r, 0.12 - HEAD_L], [r, -h - e]], [1, 0]),
+    turned(lip, [1, 1]), turned(cap, [0, 1]), turned([[STEM_R, -HEAD_L - 1.9], [STEM_R, -HEAD_L + 0.1]], [1, 0], 48)].map(shift), false);
 }
 
 export async function buildCase({ F, chrono, frozen = false, report }) {
@@ -236,12 +238,14 @@ export async function buildCase({ F, chrono, frozen = false, report }) {
   const right = flank(1, true), base = underside(), knob = crown(), holes = [wells(1), wells(-1)];
   const wall = cushion(seat, 30, 20), floor = cushion(grow(D.bezelIn, 0.38), 30, 20), ring = (p) => [...p, p[0]];
   const seatWall = sheet(wall.length + 1, 2, (i, j) => { const p = ring(wall)[i]; return [p.x, p.y, j ? D.bezelFoot - 0.02 : deck(p.y) - 0.25]; }, (p, i) => { const q = ring(wall)[i]; return [q.nx, q.ny, 0]; }, { uv: ([x, y, z]) => [z, Math.atan2(y, x) * 17], shade: () => 0.55 });
-  add([deckSheet(), ...flank(-1, false), ...right.list, ...base.brushed, seatWall], F.brushedAO, 'case brushed');
+  add([deckSheet(), ...flank(-1, false), ...right.list, ...base.brushed, ...holes.flatMap(h => h.steel), seatWall], F.brushedAO, 'case brushed');
   add([...upperBevel(), lowerBevel(1, right.cols), lowerBevel(-1, null), ...base.polished, ...holes.flatMap(h => h.bright), ...springBars()], F.polished, 'case polished');
-  add([...holes.flatMap(h => h.dark), ...knob.dark,
+  add([...knob.dark,
     sheet(floor.length + 1, 2, (i, j) => (j ? [0, 0, FLOOR_Z] : [ring(floor)[i].x, ring(floor)[i].y, FLOOR_Z]), () => [0, 0, 1]),
     sheet(floor.length + 1, 2, (i, j) => { const p = ring(floor)[i]; return [p.x, p.y, j ? deck(p.y) - 0.01 : FLOOR_Z]; }, (p, i) => { const q = ring(floor)[i]; return [-q.nx, -q.ny, 0]; })], F.dark, 'case dark');
-  add(knob.polished, F.polished, 'crown'); add(knob.blasted, F.blasted, 'crown grounds');
+  // On the photographs the bean is lighter than the end round it, which mirrors something dark, and the slots are darker than both.
+  const pale = F.blasted.clone(), dull = F.blasted.clone(); pale.color.set(0xe2e3e4); pale.roughness = 0.7; dull.color.set(0x77787c);
+  add(knob.polished, F.polished, 'crown'); add(knob.end, F.plate, 'crown end'); add(knob.bean, pale, 'crown bean'); add(knob.slots, dull, 'crown slots');
 
   // The pushers slide along their own axis: in while held, out again by a spring.
   const geo = pusherGeo(), rest = [1, -1].map(k => new THREE.Vector3(D.pusherEnd[0], k * D.pusherEnd[1], AZ)), state = [1, -1].map((k, i) => {
@@ -260,5 +264,5 @@ export async function buildCase({ F, chrono, frozen = false, report }) {
     });
   };
   for (const m of group.children) if (m.isMesh && m.geometry.attributes.position.array.some(v => !Number.isFinite(v))) report.warnings.push(`case: ${m.name} has points that are not numbers`);
-  return { group, press, tick };
+  return { group, press, tick, dispose() { pale.dispose(); dull.dispose(); } };
 }

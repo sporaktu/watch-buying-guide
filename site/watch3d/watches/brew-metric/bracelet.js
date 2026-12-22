@@ -85,9 +85,9 @@ function link(out, k, o) {
     const xo = (p) => side * (half(p[0]) - inset(p)), xi = (p) => side * (p[1] < roof ? C + LINE : C), flank = (y) => side * half(y);
     out.satin.push(skin(O, under, xi, xo, s));
     out.brushed.push(skin(O, over, xi, xo, s));
-    // the side face and the polished line round it
+    // the side face and the broken edge round it, satin: a polished line this thin breaks up into dots from afar
     const rim = [last, ...run(O.n, O.n + low)].map(i => i % O.n === last ? last : i % O.n), E = edge(O, rim, xo, flank, EDGE, side, s);
-    out.polished.push(E.g);
+    out.satin.push(E.g);
     out.brushed.push(face(E.flat.map(q => [flank(q[0]), ...q]), [side, -lean, 0], E.flat.map(q => [q[0] + s, q[1]])));
     // The facet: flat across; along it the normal leans a little with the arch, as a buffed face does.
     const top = run(low, last), A = top.map(i => [xo(O.P[i]), ...O.P[i]]), F = top.map(i => { const y = Math.min(b - EDGE, Math.max(a + EDGE, O.P[i][0])); return [flank(y), y, foot]; });
@@ -104,12 +104,12 @@ function link(out, k, o) {
   tongue(out, outline(tongueProfile(o, n)), o.tongue / 2, s);
   if (k >= LOOSE) arrow(out, (C + half(1.8)) / 2, 1.8, -o.thicknessDown);
 }
-/** A bar of one profile all across, `w` to each side, satin. */
-function tongue(out, O, w, s, x0 = -w) {
-  const all = run(0, O.n), mid = (x0 + w) / 2;
-  out.satin.push(skin(O, all, () => x0 + LINE, () => w - LINE, s));
+/** A satin bar of one profile all across, from x0 to w. Its long edges are broken, but where flush(y, x) says it lies against the next bar of the same piece. */
+function tongue(out, O, w, s, x0 = -w, flush = () => false) {
+  const all = run(0, O.n), mid = (x0 + w) / 2, end = (x) => (p) => flush(p[0], x) ? x : x - Math.sign(x - mid) * LINE;
+  out.satin.push(skin(O, all, end(x0), end(w), s));
   for (const x of [x0, w]) {
-    const side = Math.sign(x - mid), E = edge(O, all, () => x - side * LINE, () => x, LINE, side, s);
+    const side = Math.sign(x - mid), E = edge(O, all, end(x), () => x, LINE, side, s);
     out.satin.push(E.g, face(E.flat.slice(0, -1).map(q => [x, ...q]), [side, 0, 0], E.flat.slice(0, -1)));
   }
 }
@@ -138,10 +138,10 @@ function filler(P, w) {
 function lugBar(out, o) {
   const c = Math.cos(BAR.heading), sn = Math.sin(BAR.heading), back = (D.slotY + BAR.back - o.pin0[0]) / c, end = (BAR.end - o.pin0[0]) / c;   // along the bar
   const low = -o.thicknessDown, top = o.tongueTop, q = 0.15, r = o.cornerFar, far = o.tongueFar - o.pitch, H = Math.PI / 2;
-  const round = (y, z, R, a0) => Array.from({ length: 7 }, (_, i) => [y + R * Math.cos(a0 + H * i / 6), z + R * Math.sin(a0 + H * i / 6)]);
+  const root = end - q + 0.002, round = (y, z, R, a0) => Array.from({ length: 7 }, (_, i) => [y + R * Math.cos(a0 + H * i / 6), z + R * Math.sin(a0 + H * i / 6)]);
   const box = (y0, y1) => outline([...round(y0 + q, low + q, q, 2 * H), ...round(y1 - q, low + q, q, 3 * H), ...round(y1 - q, top - q, q, 0), ...round(y0 + q, top - q, q, H)]);
-  tongue(out, outline([...round(back + q, low + q, q, 2 * H), ...round(far - r, low + r, r, 3 * H), ...round(far - 0.3, top - 0.3, 0.3, 0), ...round(back + q, top - q, q, H)]), o.tongue / 2, 0);
-  for (const side of [-1, 1]) for (const [x0, x1, y0] of [[o.tongue / 2 + 0.004, BAR.block, back], [BAR.block + 0.004, D.slotX - BAR.side, end - BAR.lip]]) tongue(out, box(y0, end), side > 0 ? x1 : -x0, 0, side > 0 ? x0 : -x1);
+  tongue(out, outline([...round(back + q, low + q, q, 2 * H), [root - 0.004, low], [root, low], ...round(far - r, low + r, r, 3 * H), ...round(far - 0.3, top - 0.3, 0.3, 0), [root, top], [root - 0.004, top], ...round(back + q, top - q, q, H)]), o.tongue / 2, 0, undefined, (y) => y < end - q);
+  for (const side of [-1, 1]) for (const [x0, x1, y0] of [[o.tongue / 2 + 0.004, BAR.block, back], [BAR.block + 0.004, D.slotX - BAR.side, end - BAR.lip]]) tongue(out, box(y0, end), side > 0 ? x1 : -x0, 0, side > 0 ? x0 : -x1, (y, x) => Math.abs(x) < BAR.block - 0.1 || (Math.abs(Math.abs(x) - BAR.block) < 0.01 && y > end - BAR.lip));
   return new THREE.Matrix4().makeTranslation(0, o.pin0[0], o.pin0[1]).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(sn, c)));
 }
 
