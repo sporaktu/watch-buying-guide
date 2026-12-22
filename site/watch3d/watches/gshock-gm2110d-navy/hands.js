@@ -11,7 +11,7 @@ const MINUTE = { z: D.minuteZ, tip: D.minuteLen + 0.1, shoulder: [10.95, 0.735],
 const LOW = 0.3, SINK = 0.03;       // [E] how much of the hand's height its edges keep; how far the inlay lies under its frame
 // A STATED TRICK: the facets are lit as if they were this many times steeper. The room between dial and glass leaves a hand 0.3 of
 // height, and lit truly the two facets came out as one tone, where every picture has one pale and one dark.
-const LEAN = 2.4;
+const LEAN = 2.4, GLINT = 0.6;
 
 /** Flat faces, each with one normal, so that facets meet in sharp edges. */
 function faces() {
@@ -68,6 +68,19 @@ export async function buildHands({ F }) {
   const group = new THREE.Group();
   group.name = 'hands';
   const steel = new THREE.MeshPhysicalMaterial({ color: 0xc4c9c9, metalness: 1, roughness: 0.33 });   // fine satin, no lines to be seen [R]
+  // A lamp's glint on a leaned facet is many times the lamp. By day that is white either way; at night, with the lamps at a few per cent, the
+  // tail still shone white among the lume. So a glint is never more than GLINT of the lamp that makes it, and of a faint lamp less.
+  steel.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #if NUM_DIR_LIGHTS > 0
+      { float lamp = 0.0;
+        #pragma unroll_loop_start
+        for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) { lamp = max( lamp, max( directionalLights[ i ].color.r, max( directionalLights[ i ].color.g, directionalLights[ i ].color.b ) ) ); }
+        #pragma unroll_loop_end
+        reflectedLight.directSpecular = min( reflectedLight.directSpecular, vec3( ${GLINT.toFixed(2)} * lamp * min( lamp, 1.0 ) ) ); }
+      #endif`);
+  };
+  steel.customProgramCacheKey = () => 'gm-2110d hands';
   const hour = makeHand(HOUR, steel, F.lume), minute = makeHand(MINUTE, steel, F.lume);
   hour.name = 'hour'; minute.name = 'minute';
   // The hour hand's collar shows as a ring round the minute hand's boss; the boss is turned, with a bright groove and the pin's end.

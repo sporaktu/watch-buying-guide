@@ -86,6 +86,7 @@ Nothing else glows. The LED is not lume: it lights only when LIGHT is pressed.
   room once, straight ahead, and gave the flat ring one tone. The fans follow the eye.
 - In the classic light the brushed parts mirror four soft bars painted round the bracelet, for the same reason.
 - The two facets of a hand are lit as if 2.4 times steeper: there is 0.3 mm of height for a hand, and lit truly both came out as one tone.
+- A lamp's glint on the hands' steel is held to a share of that lamp (`GLINT` in `hands.js`), so that a tail does not shine among the lume at night.
 - The brushed lines on the bracelet are twice the kit's strength, after press close-ups.
 - A press is taken on an unseen ball round each button's face, larger than the button.
 - The LED's light on the dial is painted light, not a lamp.
@@ -107,6 +108,7 @@ throughout; the button's travel 0.4. Read off pictures and good to about 0.3 mm:
 - The flange at 2 o'clock is about 23% paler than on Casio's picture, which has it in shadow.
 - The back's outer ring of words is faint from some angles in the display-case light.
 - The triangle under RESIST is plain. On Webchronos's picture it is duller than the plate, perhaps hatched.
+- Without WebGL the flat dial's still shows 26 November, the day it was baked, as on the site's other watches with a date.
 - The black resin is hard to tell from the dark ground of the display-case light.
 
 ## Not done
