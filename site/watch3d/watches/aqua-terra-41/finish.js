@@ -2,8 +2,6 @@
 // (M.polished, M.brushed, M.satin and their AO twins). Colours were sampled on the maker's pictures; see the research file.
 import * as THREE from '../../vendor/three.module.js';
 
-export const SILVER = '#e8e7e7';      // the dial in the open, 232,231,231 on the maker's front picture
-export const RING = '#e2e2e1';        // the minute ring, a shade darker
 export const INK = '#17171a';         // the black print
 export const ORANGE = '#e4651d';      // the printed orange: 228,101,25 to 232,111,34
 export const RED = '#a01f1f';         // the movement's lettering

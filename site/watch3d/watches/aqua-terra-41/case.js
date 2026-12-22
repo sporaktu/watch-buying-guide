@@ -179,7 +179,6 @@ function quarter() {
   return { rows, line, cornerY, underY, yb, yi };
 }
 
-const OUTER = 13, INNER = 13;   // columns on each side of the crease; their sum with the crease is the last row's
 
 function build(q) {
   const { rows, line, cornerY, underY, yb, yi } = q, last = rows.length - 1;
