@@ -169,7 +169,6 @@ function occlude(x) {
   ring(D.ringR0, 0.45, 0.45);
   ring(D.ringR1 + 0.1, 0.75, 0.4);
   ring(1.35, 1.5, 0.35);                       // under the hub of the hands
-  disc(x, 0, '#000');
   for (const b of bars.outlines()) shade(x, 0.42, 0.3, () => { trace(x, b); x.stroke(); });
   shade(x, 0.34, 0.35, () => { trace(x, wings.outline()); x.stroke(); });
 }
