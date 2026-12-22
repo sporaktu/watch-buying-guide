@@ -29,7 +29,7 @@ export function makeFinish(M, look) {
   F.wheel = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.6, specularIntensity: 0.15 });
   // Applied markers, SEIKO, the 5 and the hands: polished, softened so that small bevels do not go black or blow out.
   const metal = (hex, roughness) => { const m = M.rhodium.clone(); m.color.setHex(hex); m.roughness = roughness; return m; };
-  F.applied = metal(look.rim, 0.2);
+  F.applied = metal(look.rim, 0.2); F.applied.color.multiplyScalar(0.8);      // the maker's front shows grey steel round the lume, not white
   F.logo = metal(look.logo, 0.2);
   F.hand = metal(look.hand, 0.17);
   // Everything that glows shares this: the eleven plots, the hour and minute hands and the disc on the seconds hand's

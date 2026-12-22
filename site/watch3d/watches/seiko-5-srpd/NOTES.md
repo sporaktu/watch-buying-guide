@@ -87,3 +87,11 @@ No photograph of this watch glowing was found, so the green is an estimate from 
 ## Not done
 
 - The clasp does not open, the crown does not pull out, and the day is in English only (the real wheel has a second language).
+
+## Measures
+
+- Proportions against the maker's front picture, both seen from the same place at one fixed scale, read by one script; maker
+  then ours, in mm: case across the lugs 20 above the middle 28.7, 28.6; 20 below 29.9, 29.4; at 14 above 34.2, 34.3; left
+  edge at 9 from the middle 21.0, 21.1; crown's reach 23.4, 23.5; insert's outer edge 19.2, 19.3; round plots' centres 11.55,
+  11.50; bar at 9 11.05, 11.13; triangle 11.41, 11.41; day and date 8.50, 8.55; bracelet 27.5 above 21.2, 20.8. All within
+  3%. The plots' steel rims, too grey in the maker's picture for the script, were read by eye: 270 against 268 pixels.
