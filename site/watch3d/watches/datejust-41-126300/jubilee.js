@@ -498,3 +498,6 @@ export function buildJubilee({ M, F, renderer, report, model, loop = null } = {}
   }
   return { group, dispose() { for (const x of made) x.dispose(); } };
 }
+
+/** For the loop check (FILE=jubilee.js node tools/watch3d-loopcheck.mjs . datejust-41-126300): the written figures and the build by the kit's names. */
+export { JUB as BRACELET, buildJubilee as buildBracelet };
