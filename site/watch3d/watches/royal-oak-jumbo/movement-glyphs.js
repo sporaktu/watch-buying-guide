@@ -2,7 +2,7 @@
 // number on the plate are plain letters of one stroke, given here as the lines the cutter runs along.
 import * as THREE from '../../vendor/three.module.js';
 import { plate } from '../../kit/finishes.js';
-import { WORDMARK } from './ap-letters.js';
+import { WORDMARK, WORDMARK_W } from './ap-letters.js';
 import { DEG } from './movement-shapes.js';
 
 const bow = (cx, cy, rx, ry, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * DEG; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
@@ -77,7 +77,8 @@ export function penLine({ text, at, deg, cap, w }, z, pen = 0.085) {
 
 /** The brand's name, letter by letter: place(x, y, mid) as above, in units of the first A's height. Returns outlines with holes. */
 export function wordmark(place) {
-  return WORDMARK.flatMap(letter => {
+  const k = 7.227 / WORDMARK_W;                 // on the movement the name is cut 7.23 times as wide as its A is tall [R]
+  return WORDMARK.map(s => s.map(l => l.map((v, i) => (i % 2 ? v : v * k)))).flatMap(letter => {
     const xs = letter[0].filter((_, i) => i % 2 === 0), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
     const loops = letter.map(l => { const o = []; for (let i = 0; i < l.length; i += 2) o.push(place(l[i] - mid, l[i + 1], mid)); return o; });
     return [{ l: loops[0], holes: loops.slice(1) }];

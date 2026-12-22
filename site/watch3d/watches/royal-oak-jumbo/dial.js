@@ -7,7 +7,7 @@ import { bakeRoom } from './finish.js';
 import { baton, bar, barFace } from './baton.js';
 import { tapisserieGeometry, tapisserieMaps } from './tapisserie.js';
 import { flatShapes, line } from './glyphs.js';
-import { WORDMARK, WORDMARK_W, SERIF, SANS } from './ap-letters.js';
+import { MONOGRAM, SLOT, WORDMARK, WORDMARK_W, SERIF, SANS } from './ap-letters.js';
 
 const PRINT_Z = D.dialZ + 0.02;       // print lies this far over the squares
 const SWISS_W = 2.2;                  // [R] width of SWISS and of MADE
@@ -29,27 +29,9 @@ vec3 room( vec3 d ) {
   return mix( under, vec3( v ), smoothstep( - 0.1, 0.12, d.z ) );
 }`;
 
-/** The dial's applied AP, traced from the maker's close picture, in mm about the dial's centre [R]. */
-const AP = {
-  outline: [[-1.62, -6.37], [-1.12, -6.37], [-1.12, -6.25, 0.03], [-1.225, -6.21, 0.05], [-1.225, -6.14, 0.03], [-1.055, -5.63, 0.03], [-0.52, -5.63, 0.05], [-0.49, -6.23, 0.14],
-    [-0.715, -6.24], [-0.715, -6.37], [0.72, -6.37], [0.72, -6.24], [0.49, -6.23, 0.14], [0.49, -5.25], [1.17, -5.25, 0.22], [1.17, -3.86, 0.18],
-    [-0.78, -3.86], [-0.78, -4.02, 0.02], [-0.655, -4.03, 0.05], [-0.665, -4.1, 0.02], [-1.42, -6.12, 0.04], [-1.44, -6.24, 0.08], [-1.62, -6.26]],
-  holes: [[[-0.61, -4.42, 0.02], [-0.54, -4.42, 0.02], [-0.505, -5.47, 0.03], [-0.97, -5.47, 0.02]], [[0.49, -3.99], [0.845, -3.99, 0.08], [0.845, -5.1, 0.08], [0.49, -5.1]]],
-  inlay: { x: -0.02, y0: -6.03, y1: -4.13, h: 0.145 },
-};
-
-function rounded(pts) {                 // a path with the given corner radii
-  const n = pts.length, path = new THREE.Path();
-  for (let i = 0; i < n; i++) {
-    const a = pts[(i + n - 1) % n], p = pts[i], b = pts[(i + 1) % n], r = p[2] || 0;
-    const la = Math.hypot(a[0] - p[0], a[1] - p[1]), lb = Math.hypot(b[0] - p[0], b[1] - p[1]), t = Math.min(r, la * 0.49, lb * 0.49);
-    const s = [p[0] + (a[0] - p[0]) / la * t, p[1] + (a[1] - p[1]) / la * t], e = [p[0] + (b[0] - p[0]) / lb * t, p[1] + (b[1] - p[1]) / lb * t];
-    if (i) path.lineTo(s[0], s[1]); else path.moveTo(s[0], s[1]);
-    if (t) path.quadraticCurveTo(p[0], p[1], e[0], e[1]);
-  }
-  path.closePath();
-  return path;
-}
+/** Where the applied AP stands: its letters' height, and the frosted bar in its slot, which lies on the 12 to 6 line [R]. */
+const AP_H = D.logoTop - D.logoBase, AP_X = -0.02 - AP_H * (SLOT.x0 + SLOT.x1) / 2;
+const INLAY = { x: -0.02, y0: D.logoBase + 0.135 * AP_H, y1: D.logoBase + 0.9 * AP_H, h: 0.145 };
 
 /** The date's figures: thin round-ended strokes [R]. Each draws itself in a box `w` wide and 1 tall, +Y up. */
 const FIGURES = {
@@ -115,8 +97,8 @@ export async function buildDial({ M, F, V, renderer }) {
   // --- print: outlines, not a drawn texture, so it stays sharp close up ---
   const ink = (color) => { const m = new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.55 }); free.push(m); return m; };
   const print = [], marks = [], k = D.nameW / WORDMARK_W;
-  print.push(flatShapes(WORDMARK, (x, y) => [x * k, D.nameBase + y * k], 0.011));
-  print.push(line(SERIF, 'AUTOMATIC', D.autoCap, D.autoW, (x, y) => [x, D.autoBase + y], 0.034, 0.84));
+  print.push(flatShapes(WORDMARK, (x, y) => [x * k, D.nameBase + y * k]));
+  print.push(line(SERIF, 'AUTOMATIC', D.autoCap, D.autoW, (x, y) => [x, D.autoBase + y]));
   for (const [word, side] of [['SWISS', -1], ['MADE', 1]]) {
     const R = D.swissR + D.swissCap / 2;
     marks.push(line(SANS, word, D.swissCap, SWISS_W, (x, y) => {
@@ -145,11 +127,12 @@ export async function buildDial({ M, F, V, renderer }) {
   add(merge(lume), F.lume, 'marker lume');
 
   // --- the applied AP: polished, its shared upright inlaid with a frosted bar ---
-  const shape = new THREE.Shape(rounded(AP.outline).getPoints(5));
-  shape.holes = AP.holes.map(h => new THREE.Path(rounded(h).getPoints(5)));
+  const at = (l) => Array.from({ length: l.length / 2 }, (_, i) => new THREE.Vector2(AP_X + AP_H * l[2 * i], D.logoBase + AP_H * l[2 * i + 1]));
+  const [edge, bowl, , legs] = MONOGRAM[0], shape = new THREE.Shape(at(edge));      // the slot is left out: the bar fills it
+  shape.holes = [bowl, legs].map(h => new THREE.Path(at(h)));
   const logo = new THREE.ExtrudeGeometry(shape, { depth: LOGO_TOP - D.grooveZ - 0.02, bevelThickness: 0.02, bevelSize: 0.02, bevelOffset: -0.02, bevelSegments: 1, curveSegments: 5 });
   add(logo.translate(0, 0, D.grooveZ), F.marker, 'applied monogram', true);
-  const frost = F.white.clone(), I = AP.inlay;
+  const frost = F.white.clone(), I = INLAY;
   frost.roughness = 0.5; frost.color.set(F.marker.color).multiplyScalar(0.95);
   free.push(frost);
   add(merge([barFace(I.y0, I.y1, I.h, LOGO_TOP + 0.012), bar(I.y0, I.y1, I.h, [[[0, LOGO_TOP - 0.02], [0, LOGO_TOP + 0.012]]])]).translate(I.x, 0, 0), frost, 'monogram inlay');

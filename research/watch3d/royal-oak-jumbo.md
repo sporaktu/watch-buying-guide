@@ -64,3 +64,12 @@ Paths are under the picture folder `ref/`.
 - Engraved: AUDEMARS PIGUET (gold) on the striped bridge, THIRTY-THREE (33) JEWELS / SWISS MADE on the rim, 7121 on the plate.
 - Rotor: 22 ct gold, openwork, two pairs of curved bars from a many-sided hub, brushed with polished edges, a polished heavy
   rim, the AP monogram standing in the opening and AUDEMARS PIGUET engraved beside it.
+
+## Lettering
+Every letter is drawn for this model in `ap-letters.js`, from stems, serifs and quarter rounds; no logo file and no font is
+used. Proportions were judged on `steel-dial-macro-monochrome-1.jpg` (54.6 px/mm), in units of the first A's height:
+- AUDEMARS PIGUET: 7.78 wide for a first A 1 tall [R]; the other letters 0.83; upright stems 0.14, hairlines 0.055; the A
+  leans on an upright right leg, as the AP does. The name on the movement and rotor is 7.23 wide for the same height [R].
+- AP: 1.136 wide for 1 tall [R]; the slot 0.144 wide, filled on the dial by a frosted bar with round ends.
+- AUTOMATIC: sturdy roman, stems 0.17, thin strokes 0.09. SWISS MADE: one even stroke of 0.19.
+- "Royal Oak" on the back is drawn stroke by stroke over a photograph of the engraving (`engraving.js`).

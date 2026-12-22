@@ -44,6 +44,9 @@ and the movement. Cheaper helpers (Haiku) did the searches.
 - Crown and clasp badge: AP. Inside of the clasp's blade: AUDEMARS PIGUET.
 - Case back: "Royal Oak" at 12. Movement: AUDEMARS PIGUET on the bridge and on the rotor, AP on the rotor, THIRTY-THREE (33)
   JEWELS, SWISS MADE, 7121.
+- All of it is drawn for this model (`ap-letters.js`, `movement-glyphs.js`, `engraving.js`), from photographs of the watch. An
+  earlier version, still in this branch's history, took the name and the AP from a downloaded logo file and the small dial
+  lines from a font; the playbook allows neither, so both were drawn again.
 - Left plain: the serial number engraved on the back at 6 and the one on the movement. Each belongs to one owner's watch, and
   any number here would be invented.
 

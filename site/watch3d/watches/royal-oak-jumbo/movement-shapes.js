@@ -199,8 +199,8 @@ export const ROTOR = {
   opening: ccw([...line(T.armIn, 1), ...arcPts(11.0, -18.5, -64.3), ...half([[10.33, 26.9]], 1), ...half([[10.33, 26.9]], -1), ...arcPts(11.0, -115.7, -161.5), ...line(T.armIn, -1).reverse(), ...hubFrom(-156, -24)]),
   windows: [1, -1].map(s => ccw([...line(T.winOut, s), ...line(T.winIn, s)])),
   chord: 9.21,
-  // the AP, from ap-letters.js: its unit x mapped knot by knot, because the rotor's strokes are thicker than the logo's
-  monoX: [[-0.546, -3.45], [-0.47, -3.07], [-0.095, -1.2], [0.046, -0.5], [0.16, 0.17], [0.302, 0.79], [0.399, 1.4], [0.546, 2.1]],
+  // the AP, from ap-letters.js: its unit x mapped knot by knot, because the rotor's strokes are thicker than the dial's
+  monoX: [[-0.568, -3.45], [-0.47, -3.07], [-0.095, -1.2], [0.02, -0.5], [0.164, 0.17], [0.287, 0.79], [0.393, 1.4], [0.568, 2.1]],
   monoY: (y, x) => (y <= 0 ? -9.55 : y < 0.05 ? -9.32 : y >= 1 && x < 0.4 ? -4.0 : -9.33 + 5.1 * y),   // foot and top run on under the rim and the hub
   word: { x: -0.35, foot: -11.0, cap: 1.2 },
 };

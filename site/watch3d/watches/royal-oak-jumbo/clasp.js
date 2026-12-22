@@ -11,7 +11,7 @@ import { roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { BAND, bandThick, bandBevel, solveBand } from './band.js';
 import { LINK, notchesAt, notchFloors } from './bracelet.js';
-import { MONOGRAM, WORDMARK } from './ap-letters.js';
+import { MONOGRAM, WORDMARK, WORDMARK_W } from './ap-letters.js';
 import { Pieces, bare, darkBox, laid, lerp, meshes, pinEnd, plate, plateProfile, pushed, rod, slab, walls } from './links.js';
 
 // [R] read off press/steel-bracelet-links-timeandtide-1.jpg (outside, 63.6 px/mm), press/steel-bracelet-side-monochrome-1.jpg
@@ -137,7 +137,7 @@ function pushers(K, seamZ) {
 /** AUDEMARS PIGUET on the 12 o'clock blade's wrist side: read with 3 o'clock up, from the hinge to the middle. */
 function engraving(K, seamZ) {
   K.at = laid(0, [0, seamZ]);
-  const k = C.nameW / 7.227, r = C.arcR + C.bladeIn - 0.02, mid = Math.asin(C.nameY / r);
+  const k = C.nameW / WORDMARK_W, r = C.arcR + C.bladeIn - 0.02, mid = Math.asin(C.nameY / r);
   for (const shape of WORDMARK) {
     const [loop, ...holes] = shape.map(l => loopOf(l, k, -k / 2)), all = [loop, ...holes].flat();
     const id = all.map(([tx, ty]) => {
