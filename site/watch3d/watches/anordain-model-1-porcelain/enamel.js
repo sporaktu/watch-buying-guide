@@ -19,6 +19,8 @@
 //     art         canvas, square, mapR mm from its middle to its edge: how much print covers each point (its red)
 //     print       { color, metal, roughness, coat, height, edge }: height mm of the raised print; edge mm its sides are rounded over; coat 0..1 how glassy it is;
 //                 shade: how dark it leaves the base underneath
+//     coat        how strongly the glass's surface mirrors, 0..1 (1)
+//     studio      how much of that is left in the original light (1), whose wide lamps would lay a grey veil over a dark dial
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, rng } from '../../kit/geo.js';
 
@@ -77,7 +79,7 @@ function moundOf(art, mm, sigma) {
 
 const DECLARE = `
   varying vec3 vAt, vEye, vUp;
-  uniform sampler2D art, mound, peelMap; uniform float artR, artPx, discR, peelMm, peelUp, coatAll;
+  uniform sampler2D art, mound, peelMap; uniform float artR, artPx, discR, peelMm, peelUp, coatAll, coatStudio;
   uniform vec3 depth, absorb, baseColor, inkColor; uniform vec4 inkIs; uniform vec2 inkRise, baseIs;
   #ifdef RELIEF
     uniform sampler2D reliefMap; uniform vec2 reliefIs;
@@ -140,7 +142,7 @@ export function makeEnamel(spec) {
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: base.metal ? 1 : 0, roughness: base.roughness, clearcoat: 1, clearcoatRoughness: 0.03 });
   const uniforms = {
     art: { value: map }, mound: { value: mound }, artR: { value: artR }, artPx: { value: art.width }, discR: { value: R },
-    peelMap: { value: peel.texture }, peelMm: { value: peel.mm }, peelUp: { value: peel.amount }, coatAll: { value: spec.coat ?? 1 },
+    peelMap: { value: peel.texture }, peelMm: { value: peel.mm }, peelUp: { value: peel.amount }, coatAll: { value: spec.coat ?? 1 }, coatStudio: { value: spec.studio ?? 1 },
     depth: { value: v3(thick) }, absorb: { value: v3(absorb) }, baseColor: { value: lin(base.color) }, inkColor: { value: lin(print.color) },
     inkIs: { value: new THREE.Vector4(print.metal, print.roughness, print.coat, print.shade) }, inkRise: { value: new THREE.Vector2(print.height, print.edge) },
     baseIs: { value: new THREE.Vector2(base.metal ? 1 : 0, base.roughness) },
@@ -155,6 +157,9 @@ export function makeEnamel(spec) {
       .replace('#include <clearcoat_normal_fragment_maps>', TRACE)
       // seen through glass the base is never looked at along its face, so it does not turn white at the rim of the eye
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #ifdef USE_ENVMAP
+        shine *= mix( 1.0, coatStudio, step( 0.6, envMapIntensity ) );       // only that light's room is this strong
+        #endif
         material.clearcoat *= shine; float bare = ink * inkIs.x + ( 1.0 - ink ) * baseIs.x;   // metal, print or base, mirrors the light itself; the rest has only the glass's own shine
         material.specularF90 = ink * inkIs.x; material.specularColor *= bare; material.specularColorBlended *= bare;`);
   };

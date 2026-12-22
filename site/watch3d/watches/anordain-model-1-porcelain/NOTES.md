@@ -27,7 +27,9 @@ size table, hands and dial, and calls `assemble()` here.
 - **Crown:** the raised A standing in an O. **Buckle:** the same emblem.
 - **Back, both versions:** anOrdain twice, OLD CRAFTS, NEW HANDS.
 - **Left plain:** the stamp between the lugs, the small number in one key slot, and the words under the A1's balance. Pictures show
-  them, but none lets them be read for certain. The middle of the solid back is plain too: buyers have their own engraving put there.
+  them, but none lets them be read for certain.
+- **The middle of the closed back is plain** by choice, not for want of a picture. The maker engraves a map or a text there free of charge,
+  as the buyer asks. The two photographs found, a map of Skye and one of Scotland, show what those two owners chose.
 
 ## Lume
 
@@ -106,7 +108,10 @@ does, so the ordinary light, the display case and night need nothing special.
 - The jewels show small speckled highlights in the display-case light. The gilt and the rotor's steel hub look dull seen straight on and
   brighten at an angle.
 - Behind the glass back, from a low angle, a dark crescent shows between the movement's edge and the window: the case's inside.
-- The middle of the closed back is turned steel; the maker's pictures of older watches have a map of Scotland there.
+- **Once in all the pictures taken, a frame of the Plum Fumé came out without its dial and back**, though a hand was drawn (display-case
+  light, `cam=0,-25,34,0,13,4.6`, 1100 by 1100 at scale 1.5, on a page that had just shown other pictures, the graphics card busy). Both
+  watches are put together by this folder's `assemble.js`, so it could happen here too. The same camera 30 times over five fresh loads
+  at 600 by 600 was always right, which is not the same conditions; the cause was not found.
 
 ## Not done
 
