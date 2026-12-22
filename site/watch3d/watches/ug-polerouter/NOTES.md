@@ -13,7 +13,8 @@ lume photograph was found.
   bracelet has the blue dial, and the coordinator chose it.
 - The back is glass, so the movement is built.
 - The real 6 o'clock half has 20 rows of bricks. The model has 15 hinged rows and two on the clasp a half, so that the loop
-  closes at the size the site's other watches are worn at.
+  closes at the size the site's other watches are worn at. The 12 o'clock half could not be counted: the case hides its first rows
+  on every picture. It is built like the other.
 
 ## Tricks, stated
 
@@ -33,6 +34,8 @@ lume photograph was found.
   an outer track on the dial and is not one: it has the same 300 ribs and is missing from the tipped pictures.
 - The bricks are stepped on purpose, as the real ones are: each has a bevel at one end and a pale slope down each long side, with
   0.10 mm of dark between. The smooth outline the site asks for is judged on the side bars and the curve of the whole band.
+- The plate at the clasp's closing end is black with the emblem in steel, as on the maker's flat-lay picture. It is not a steel
+  face gone dark.
 
 ## Estimates
 
