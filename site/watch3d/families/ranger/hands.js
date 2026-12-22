@@ -95,11 +95,11 @@ export default (size) => {
 
     // satin: weak reflection, or a face seen at a slant turns silver
     const steel = model.dial === 'black';
-    const metal = steel ? satinLight(new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.handSteel, metalness: 1, roughness: 0.34 }), 1.45)
+    const metal = steel ? satinLight(new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.handSteel, metalness: 1, roughness: 0.34 }), 1.7)
       : new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.hand, metalness: 0, roughness: 0.55,
         specularIntensity: 0.22, clearcoat: 0.08, clearcoatRoughness: 0.4 });
-    // the steel hands are filled with the dial's own cream lume
-    const lume = steel ? lumeTag(new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.blackLume, roughness: 0.8, metalness: 0, specularIntensity: 0.3 })) : M.lume;
+    // the steel hands have a cream fill of their own
+    const lume = steel ? lumeTag(new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.blackHandLume, roughness: 0.8, metalness: 0, specularIntensity: 0.3 })) : M.lume;
     if (steel) lume.userData.sparkle = { room: 'soft', strength: 1 };
     // turned down in light, not hue: at full strength the tone mapping washes a lit red out to pink
     const red = new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.red, metalness: 0, roughness: 0.5,
