@@ -73,9 +73,10 @@ hour, minute, second, date and day from them.
 The flat dial is cut out as a circle as wide as the case is at 9 o'clock. This case is longer than it is wide, so the frozen build
 carries one triangle without area at the radius of the lug tips (`index.js`), and the whole head shows.
 
-Other watches are not touched by it. The Explorer's still was baked twice from the same tree, once with `main`'s own three files and
-once with this branch's: the same bytes. Both differ from the committed `explorer.webp`, which is older than the kit's present steel, so
-that difference is not this change's.
+Other watches are not touched by it. The stills of all 38 other watches on `main` at the time were baked twice from the same tree, once
+with `main`'s own three files and once with this branch's: every pair came out byte for byte the same. Many of the committed stills
+differ from both bakes (the Explorer's among them), because they are older than the kit's present steel; that is not this change's doing,
+and none of them is committed here.
 
 ## Lume
 
@@ -148,3 +149,30 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 - No other strap: the bracelet is the only one sold with it.
 - The time and alarm cannot be set. The hourly signal and the alarm make no sound.
 
+## Measures
+
+2,045 lines in 16 script files. 190,179 triangles and 181 draw calls in the hero view, shadow pass included; 8 textures in the studio light,
+15 in the display case. By part: bracelet and clasp 151,864 triangles in 19 draw calls, bezel and dial about 15,300 in 20, case 11,656 in 7,
+back about 10,600; most of the remaining draw calls are the display, where each segment is a part of its own. On the screen 1.8 seconds after the page opens
+(NVIDIA RTX 5090).
+
+## Checks run on the finished watch
+
+Headless Chromium on the graphics card (ANGLE, NVIDIA GeForce RTX 5090), 1440 x 900 at scale 2, clock 10:08:30 on 26 November 2026,
+zone Asia/Tokyo, after `main` with the finer brushing was merged.
+
+- Six views, strict: in the studio light, in the display-case light (`light=case`) and at night (`night=1`): no warning, no console message.
+- `checkDims()`, `checkSegments()` and the bracelet's loop check: empty. Each was seen to fail: a glass 1 mm too high stopped the strict run with
+  "thickness is 8.30, not 7.3"; the loop with `segments=3` cannot close.
+- The buttons under a real pointer, 18 checks: light, modes, 12 and 24 hours, alarm signs, stopwatch with split and clear, back to the time.
+- The flat dial, live and from its still (`gl=0`), at 10:08:30, at 23:59:58 on 1 November, and running: the time is right and the console is clean.
+- The wrist view from all four places, and at night.
+- Front view beside Casio's front picture at one scale: outline of case, bezel, ring and window, buttons, guards, every line of print, digit sizes.
+
+Close-up cameras (`name=az,el,dist,x,y,z`): dial=0,0,60,0,0,4 lcd=0,0,34,0,-0.6,4 tilt=38,18,60,0,0,4 guards=62,8,48,17,0,2
+button=-70,10,34,-18,6,2 lug=28,38,42,9,17,1 links=88,4,46,8,27,-10 profile=90,4,80,0,0,-4 cover=180,0,46,0,-3,-49
+blades=35,-62,150,0,0,-42 backface=146,8,150,0,0,-2 underside=200,-20,60,0,12,-2
+
+## Not checked
+
+Frame rate; Firefox, Safari and phones.
