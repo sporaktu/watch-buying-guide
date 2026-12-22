@@ -28,9 +28,9 @@ const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3
 /**
  * What the watch's polished sides mirror (case flanks, link sides, clasp sides): the kit's studio with a round pale
  * card at each side of the watch, as a photographer sets one. The kit's own side walls end just below the crown, so the
- * half of the flank towards 6 looked into the dark between wall and floor and went black. The card is graded as the
- * flank is in the maker's three-quarter picture: palest straight out from the crown, a soft dark ring where the lugs
- * look, lighter again beyond. The display-case light puts its own room in place of this one.
+ * half of the flank towards 6 looked into the dark between wall and floor and went black. The card is graded so
+ * that the flank shows what it does in photographs: pale beside the crown, a soft dark band on each side of that, then the
+ * lugs' long flat sides bright towards 12 and a middle grey towards 6. The display-case light puts its own room in place of this one.
  */
 function flankRoom(renderer) {
   const studio = buildStudio(), R = 34, RINGS = 36, SEGS = 48, FAR = 78 * Math.PI / 180;
@@ -39,7 +39,7 @@ function flankRoom(renderer) {
     for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= SEGS; j++) {
       const off = FAR * i / RINGS, deg = off * 180 / Math.PI, a = 2 * Math.PI * j / SEGS, up = Math.sin(off) * Math.sin(a);
       pos.push(sx * R * Math.cos(off), R * up, R * Math.sin(off) * Math.cos(a));
-      const v = 0.4 + 0.7 * (1 - smooth((deg - 14) / 25)) + 0.42 * smooth((deg - 44) / 16) + 0.24 * up;
+      const v = 0.95 - 0.6 * smooth((deg - 14) / 10) + (0.42 + 0.35 * up) * smooth((deg - 30) / 8);
       col.push(v, v * 0.995, v * 0.985);
       if (i < RINGS && j < SEGS) { const q = i * (SEGS + 1) + j; idx.push(q, q + 1, q + SEGS + 1, q + 1, q + SEGS + 2, q + SEGS + 1); }
     }
