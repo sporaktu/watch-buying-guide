@@ -11,6 +11,7 @@ export const SIZES = {
   'black-bay-chrono': { diameter: 41, thickness: 14.4, lugToLug: 49.9 },   // P P P
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
+  'brew-metric': { diameter: 36, thickness: 10.75, lugToLug: 41.5 },   // M P P
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'damasko-dk36-2': { diameter: 40, thickness: 12.3, lugToLug: 48.6 },   // M M M
   'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P

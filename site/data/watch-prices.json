@@ -59,6 +59,12 @@
    {"grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
   ]
  },
+ "brew-metric": {
+  "amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22",
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No listing was opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "No listing was opened."}}
+  ]
+ },
  "casio-a1000d": {
   "state": "unknown", "note": "Casio does not list this reference in the US, and no authorized dealer or press price was found.", "date": "2026-12-22",
   "market": [
