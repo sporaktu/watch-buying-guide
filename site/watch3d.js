@@ -771,7 +771,11 @@
     const mine = comparing = { close() { comparing = null; } };
     run();
     try {
-      const kitOf = await (await loader()).fresh(['./compare.js'], other);
+      const l = await loader(), kitOf = await l.fresh(['./compare.js'], other).catch(err => {
+        const now = (err.detail3d || {}).now;   // the site has moved on: this view stands by itself, so it can be of the new deploy
+        if (!now) throw err;
+        return l.fresh(['./compare.js'], now);
+      });
       const ask = asked ? kitOf.readCompare(asked, IDS) : { items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }], mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null };
       if (comparing !== mine) return;
       if (!ask) { comparing = null; back(); return; }
@@ -813,7 +817,6 @@
       if (wasFull && handle && document.fullscreenElement) view.el.requestFullscreen().catch(() => {}).then(() => { if (handle && handle.fullscreen) handle.setFullscreen(false); });
     } catch (err) {
       console.warn('The compare view could not be opened.', err);
-      if (err && err.code3d === 'W8' && renew()) return;
       if (comparing === mine) { comparing = null; back(); }
       say('The compare view could not be opened on this device.');
     }

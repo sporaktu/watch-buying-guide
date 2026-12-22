@@ -7,7 +7,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
-import { bring } from './load.js';
+import { bring, join } from './load.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
@@ -1073,7 +1073,7 @@ export async function mount(container, options = {}) {
     // act(). With keys, those keys press it too while the watch or its buttons have the focus (hint names them in the
     // title); onWatch: only on the watch itself; inLists: also in a list, where a letter otherwise picks an entry.
     const CONTROLS = [
-      { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn), state: () => worn,
+      { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
@@ -1973,7 +1973,7 @@ export async function mount(container, options = {}) {
     async function setWrist(to, stop, instant, silent) {
       const mine = ++wristAsked;
       if (to !== false && !wrist) {
-        const kit = await bring('./wrist.js');
+        const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
           wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, ask: {

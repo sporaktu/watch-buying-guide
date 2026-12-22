@@ -45,7 +45,7 @@ async function read(url) {
     }
     if (!r.ok) throw fault(`answered ${r.status}`, { stale: true });
     const of = mine ? (/\n\/\/v=(\S+)\s*$/.exec(text.slice(-100)) || [])[1] || 'unknown' : null;
-    if (of !== mine) throw fault(`of version ${of}, not ${mine}`, { stale: true });
+    if (of !== mine) throw fault(`of version ${of}, not ${mine}`, { stale: true, other: true });
     return text;
   }
 }
@@ -74,6 +74,15 @@ export async function bring(...paths) {
   await Promise.all(urls.map(u => all(u, seen)));
   return import(urls[0]);
 }
+
+/** As bring(), for what joins a stage that is already up (the wrist, a watch in the compare view). A page left open while the
+ *  site was updated gets the next deploy's files for it, which nearly always fit, so here they will do. */
+export const join = (...paths) => bring(...paths).catch(err => {
+  if (!err.other) throw err;
+  console.warn(err.message);
+  const u = new URL(paths[0], here); u.search = here.search;
+  return import(u.href);
+});
 
 /** As bring(), and after a bad answer again under another spelling, a few times. version: the deploy to take the files from, if
  *  not this one's. Each spelling's kit is a kit of its own, so this is for what starts something new, not for adding to it. */

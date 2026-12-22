@@ -19,7 +19,7 @@ not arrive, and only then imports it. What that rests on, measured on 22 Decembe
   and was still giving a stored 404 after 50 seconds. Another spelling of the path (`%77atch3d`) is a separate entry there.
 - While a deploy lands, the servers do not change over together: one still gave the old file just after another gave the new.
 
-So: bring in a watch's or the kit's files with `bring()` or `fresh()`, not with a bare `import()` of a computed address, and write
+So: bring in a watch's or the kit's files with `bring()`, `join()` or `fresh()`, not with a bare `import()` of a computed address, and write
 the imports inside a watch as plain strings, which `load.js` can read. `tools/stamp.mjs` stops the deploy when one names a file
 that is not there, in a comment too.
 
