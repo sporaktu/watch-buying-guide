@@ -147,7 +147,7 @@ clasp is shown closed.
 
 ## Measures
 
-The steel 126300-0005: @@BASE@@ triangles, @@CALLS@@ draw calls, no warnings. Over all 114 versions: @@RANGE@@. Changing the version takes
+The steel 126300-0005: 727,164 triangles, 113 draw calls, no warnings. Over all 114 versions: @@RANGE@@. Changing the version takes
 @@SWAP@@ and leaves no more geometries or textures behind than the first time each was shown. Dial canvas 4096 for colour, 2048 for
 its surface.
 
