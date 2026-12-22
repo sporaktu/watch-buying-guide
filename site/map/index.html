@@ -51,11 +51,6 @@
     <p class="asof">Prices checked 14–15 November 2026. Index prices are approximate.</p>
   </div>
   <div class="dial-wrap">
-    <button type="button" class="news-btn" id="newsBtn" aria-expanded="false" aria-haspopup="dialog" aria-controls="news">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15z"/><path d="M10 21h4"/><path d="M12 3v2"/></svg>
-      What's new
-      <span class="news-dot" id="newsDot" hidden></span>
-    </button>
     <div class="dial-stage" id="dialStage">
       <canvas class="band" id="band" aria-hidden="true" hidden></canvas>
       <button type="button" class="dial" id="dial" aria-label="Show the next dial design"></button>
@@ -92,6 +87,7 @@
     </div>
     <p class="dial-name" id="dialName"></p>
     <p class="vh" id="dialSay" role="status"></p>
+    <p class="news-row"><button type="button" class="news-btn" id="newsBtn" aria-expanded="false" aria-haspopup="dialog" aria-controls="news"><span>What's new</span><span class="news-dot" id="newsDot" hidden><span class="vh">(unread)</span></span></button></p>
   </div>
 </header>
 <nav class="jump" aria-label="Sections"><a href="#guide">How to buy</a><a href="#picks"><span class="npicks">68</span> picks</a><a href="#lab" hidden>Try them out</a><a href="#index">Every brand</a><a href="#map" hidden>Brand map</a><a href="../benchmarks/">Benchmarks</a></nav>
