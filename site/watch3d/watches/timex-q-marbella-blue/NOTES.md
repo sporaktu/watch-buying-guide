@@ -20,6 +20,8 @@ A Claude Opus 5.6 build on branch `sporaktu/timex-q-falcon-eye`, started 2026-12
 - The task guessed the Falcon Eye, 38 mm, $199. Timex calls its dial "chocolate brown", and the US shop does not list it.
 - **No battery hatch**: the back is one engraved plate, a globe under lettering, and that is what is built.
 - 40.5 mm, no day and no date.
+- **Eight and seven links a half, not the ten and nine counted in Timex's side picture.** The picture shows the bracelet as sold, for a large
+  wrist; two links are out of each half, as a jeweller would do, so that the loop sits like a worn watch. The wrist view adds links back.
 - **The links are flat blocks with bevelled ends,** as on the real watch. The owner's standing note asks for links "slim and rounded on
   the outside, not squared-off blocks", and says to compare with a real side-on photo: Timex's own side picture shows flat outer
   faces with a 45 degree bevel 0.78 wide at each end. The bevels and the short pin steps keep the draped band smooth.
@@ -105,9 +107,9 @@ green-glowing lume, so green is built.
 
 - The links are flat blocks with bevelled ends, so the worn bracelet shows a small angle at each link. Timex's own side picture shows the same.
 - Brushed steel in the studio light is cooler and darker than in Timex's pictures. That is the page's own light, the same for every watch.
-- The back's mirror is shaded to three quarters, so that the etched wording reads from every side; Timex's sweeps from black to white and loses some words.
+- The back's mirror is shaded to four fifths, so that the etched wording reads from every side; Timex's sweeps from black to white and loses some words.
 - The end of the crown is mid-grey where Timex's picture has it white, and its Q shows only as fine lines.
-- Up to 5 or so in a hundred spots of the back's wording are faint at some angles in the display-case light.
+- Up to 8 in a hundred spots of the back's wording are faint at some angles in the display-case light.
 - The hinge's pin fills more of the open curl than on Timex's side picture, and a few tiny dark specks show at link corners from the side.
 - Small readings kept as they were: the crease where the top breaks reads 20.5 to 20.6 (built 20.7), and each flank is about 0.1 wider at y 18.9.
 

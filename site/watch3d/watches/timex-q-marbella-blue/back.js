@@ -19,10 +19,10 @@ const TAB = [22, 37], TAB_OUT = 0.24;          // the pry step, degrees clockwis
 const LIFT = 0.025;                            // the lid's lip lies on the underside with this seam
 const EASE = 0.05, LEAN = Math.atan((DISC_H - RIM_H) / (RIM_R - DISC_R));
 const MIRROR = 0.045, MATT = 0.5;              // roughness of ground and etching
-const MATT_METAL = 0.35;                       // the etched, broken surface throws light about: most of it answers as a matt grey
+const MATT_METAL = 0.2;                       // the etched, broken surface throws light about: most of it answers as a matt grey
 // The mirror's shade beside the etching's white. At 1 the mirror met the etching's own grey and nearly half of the wording was lost in the
-// display-case light; at 0.6 the disc went black in the studio. 0.75 keeps both, measured at five angles in each light.
-const GROUND = 0.75;
+// display-case light; at 0.6 the disc went black in the studio. 0.8 keeps both, measured at five angles in each light.
+const GROUND = 0.8;
 
 /** Section of the rim, from the disc's edge out and down into the case: runs of [r, h, normal r, normal h, shade]. */
 function section(out) {
