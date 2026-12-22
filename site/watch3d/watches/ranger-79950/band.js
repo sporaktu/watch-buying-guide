@@ -20,13 +20,10 @@ import { D, lugTop } from './dims.js';
 /** Written figures, mm. */
 export const BAND = {
   pitch: 10.3,         // [R] screw to screw: flat lay 10.27 to 10.43, side picture 10.3 to 10.8
-  segments: 5,         // [E] links per half as worn. The unsized press watch shows six to seven a half; five close a
-                       // 17.5 cm wrist, the size the site's other bracelets are worn at
-  head: 18.2,          // [R] rigid half of the clasp, from pin 5 to the seam: the cover is 36.9 long
+  segments: 6,         // [R] links per half: the unsized press watch shows six to seven a half
+  head: 18.2,          // [R] rigid half of the clasp, from pin 6 to the seam: the cover is 36.9 long
   pin0: [24.3, -1.0],  // [R] (y, z) of the first screw, just past the lug tip on the side picture (24.8, -1.2)
-  heading0: -44 * DEG, // [R/E] the first link leaves the end link this far down (38 on the side picture, where the
-                       // bracelet hangs open; closed on a wrist it goes down a little steeper)
-  maxTurn: 36 * DEG,   // [E] the kit's default is 24 deg, set for small links; five long links carry the whole turn
+  heading0: -38 * DEG, // [R] the first link leaves the end link this far down: about 38 on the side picture
   widthLug: 19.9,      // [R] between lugs 20 apart
   widthClasp: 16.0,    // [R] 15.6 to 16.5 near the clasp
   taperLength: 31,     // [R] the taper is spent over three links, then the band runs parallel
@@ -39,8 +36,8 @@ export const BAND = {
   endGap: 0.2,         // [R] slot between one bar's end and the next, at its narrowest
   topGap: 0.12,        // [E] the end link's top sits at least this far below the lug tops
   // wrist shape for kit/loop.js, found by a search in node over heading0, peak, spread and base: at this heading the
-  // loop closes with all five joints open by almost the same amount (27.1 to 27.4 deg), the smoothest band there is
-  peak: 0.2, spread: 0.15, second: 0, base: 0.1,
+  // loop closes with all six joints open by almost the same amount (23.5 to 23.8 deg), the smoothest band there is
+  peak: 0.2, spread: 0.3, second: 0, base: 0.1,
 };
 
 /**
@@ -69,7 +66,7 @@ export const CLASP = {
 };
 
 /** Links whose 9 o'clock outer bar shows a screw head at its pin k (the clasp's own end piece shows one at pin N). */
-export const SCREWED = [2, 3, 4];
+export const SCREWED = [3, 4, 5];
 
 /** Finish of the three rows, left to right: all satin along the bracelet, flanks included. */
 export const ROW_FINISH = ['brushed', 'brushed', 'brushed'];

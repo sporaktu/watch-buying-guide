@@ -38,15 +38,23 @@ export function applyLume(M) {
 }
 
 /**
- * The kit's shared steel, set to Tudor's satin for this watch only (M is built fresh for each watch). In Tudor's pictures the
+ * The kit's steel, set to Tudor's satin for this watch only. The materials in M are this build's own copies, but the brush
+ * textures they hold are the kit's for every watch, so the finer grain goes on copies of those (the picture itself is
+ * shared). Returns a function that frees the copies. In Tudor's pictures the
  * steel is neutral (blue minus red -2 to 0) with a fine, even grain and soft gradients; the kit's is bluer and more streaked.
  */
 export function applySteel(M) {
   for (const m of [M.brushed, M.brushedAO, M.satin, M.polished, M.polishedAO]) m.color.set(RANGER_COLORS.steel);
   for (const m of [M.brushed, M.brushedAO]) { m.normalScale.set(0.32, 0.32); m.roughness = 0.4; }
   M.satin.normalScale.set(0.22, 0.22);
-  for (const t of [M.brushN, M.brushC]) t.repeat.set(1, 2);   // twice as fine across the grain, the same along it
+  const own = new Map([M.brushN, M.brushC].map((t) => [t, t.clone()]));
+  for (const t of own.values()) t.repeat.set(1, 2);           // twice as fine across the grain, the same along it
+  for (const m of Object.values(M)) {
+    if (m && m.isMaterial) for (const key of ['map', 'normalMap']) if (own.has(m[key])) m[key] = own.get(m[key]);
+  }
+  for (const key of ['brushN', 'brushC']) M[key] = own.get(M[key]);
   for (const m of [M.brushed, M.brushedAO, M.satin]) satinLight(m);
+  return () => { for (const t of own.values()) t.dispose(); };
 }
 
 /**
