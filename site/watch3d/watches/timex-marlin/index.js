@@ -29,6 +29,8 @@ export const about = {
   label: '3D model of a small polished steel watch with a high domed crystal, a silver sunray dial with tall black 1960s numerals at the even hours and black bars between them, and thin black hands, on a glossy black strap with a small-scale lizard pattern. Drag to turn.',
   hint: 'Drag to turn. Scroll or pinch to come closer.',
   caption: 'After the Timex Marlin 1965 Reissue Hand-Wound, ref. TW2R47900.',
+  // the strap is as long as a 193 mm wrist needs: the kit's own hero and back views cut it off at the edge
+  views: { hero: { dir: [0.38, 0.41, 0.83], dist: 166, target: [0, 6, -12] }, back: { dir: [0.6, 0.1, -0.79], dist: 198, target: [-8, -1.7, -14.2] }, clasp: { dir: [0.12, -0.16, -1], dist: 178, target: [1.5, -0.4, -30] } },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
