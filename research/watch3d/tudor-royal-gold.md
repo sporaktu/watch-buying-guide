@@ -59,8 +59,10 @@ day at 12, date at 3, integrated five-row bracelet in steel and yellow gold. $6,
 - Dial: Tudor shield / TUDOR / GENEVE; CHRONOMETER / OFFICIALLY CERTIFIED; SWISS and MADE either side of the dot at 6.
 - Crown: Tudor shield in relief. Clasp: gold Tudor shield outside; inside, on a blade, shield / TUDOR / GENEVE (seen on a
   steel one).
-- Case back: on the 36 mm steel watch, a ring reading "TUDOR GENEVE", a shield, and a word ending "...CURE" that could not
-  be read in full; the underside of the case carries the reference and a serial number.
+- Case back: on the 36 mm steel watch, a ring of roman capitals, tops outward, read clockwise: "...CTURE", a shield,
+  "TUDOR GE...", and the same again half a turn on, between two fine circles. So TUDOR GENEVE and MANUFACTURE are
+  certain; CALIBRE before MANUFACTURE is inferred (Tudor's other backs carry it, and the ring then closes evenly). The
+  underside of the case carries the reference and a serial number, one line at each end.
 
 ## Behaviour
 - Hour, minute and seconds hands from the clock, the seconds hand in 8 steps a second. Day at 12 and date at 3 show today.

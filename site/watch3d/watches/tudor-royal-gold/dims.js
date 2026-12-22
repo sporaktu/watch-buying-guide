@@ -21,7 +21,7 @@ export const D = {
   endZ: 0.5,            // [E] the facet stops here and the nose rounds under
   noseY: 21.9,          // [E] the nose's lowest point...
   noseZ: -1.2,          // [R] ...hangs this far below the case's underside
-  underY: 15.0,         // [R] the underside is flat (z 0) out to here, then falls to the nose
+  underY: 17.4,         // [R] the underside is flat (z 0) out to here, the back's own edge, then falls to the nose
   slotX: 3.43,          // [R] centre of the two slots, and of the gold rows
   slotW: 2.34,          // [R] the slot is a hair wider than the gold (2.2)
   slotY: 21.7,          // [R] the slots are open from here outward
@@ -31,10 +31,10 @@ export const D = {
   crownX1: 22.9,        // [R] ...and the raised rim of the end face is here
   crownTeeth: 26,       // [R] pointed-end flutes, counted on the half in view and doubled; good to two or three
   // --- case back (back.js): everything below z = 0 inside backR ---
-  backR: 14.4,          // [E] foot of the back, where it meets the flat underside
-  backCoinR: 13.9,      // [R] outer edge of the ring of pointed teeth (share of the 36 mm back, scaled)
-  backCoinR0: 12.7,     // [R] its inner edge
-  backTextR: 11.5,      // [R] middle of the engraved ring
+  backR: 17.4,          // [R] foot of the back, where it meets the flat underside
+  backCoinR: 14.0,      // [R] outer edge of the ring of pointed teeth (the 36 mm back unrolled, then scaled)
+  backCoinR0: 13.3,     // [R] its inner edge
+  backTextR: 11.65,     // [R] middle of the engraved ring
   backZ: -2.8,          // [E] its flat centre, the lowest point
   // --- bezel, inner steel ring, crystal (bezel.js): everything above the case top ---
   bezelZ0: 5.34,        // [E] underside, 0.04 above the case top
@@ -122,7 +122,7 @@ export function checkDims() {
   need(flankX(D.endY) > 11.9, 'the case is narrower at its end than the bracelet');
   need(D.slotX + D.slotW / 2 < flankX(D.endY) && D.slotY > D.facetY, 'the slots leave the facet');
   need(D.crownX0 > D.caseR + 0.1 && D.crownX0 > D.bezelR && D.crownX1 > D.crownX0, 'the crown runs into the case or the bezel');
-  need(D.backR < flankX(D.backR) && D.backCoinR < D.backR && D.backCoinR0 < D.backCoinR && D.backTextR < D.backCoinR0, 'the case back radii are out of order');
+  need(D.backR < D.caseR - 1 && D.underY > D.backR - 0.3 && D.backCoinR < D.backR && D.backCoinR0 < D.backCoinR && D.backTextR < D.backCoinR0, 'the case back radii are out of order');
   need(D.trackR1 < D.dialR && D.markerR1 <= D.trackR0 + 1e-9 && D.markerR0 < D.marker3R0, 'the minute track and the markers overlap or leave the dial');
   need(D.dateFrameX1 < D.marker3R0 && D.dateFrameX0 < D.dateX0 && D.dateX1 < D.dateFrameX1, 'the date window runs into the marker at 3');
   need(D.dayFrameR1 < D.trackR0 && D.dayR1 < D.dayFrameR1 && D.dayFrameR0 < D.dayR0, 'the day window runs into the minute track');
