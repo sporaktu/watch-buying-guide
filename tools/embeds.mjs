@@ -27,7 +27,7 @@ import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { withPage, run, UsageError } from './watch3d-browser.mjs';
+import { withPage, run, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
@@ -676,6 +676,29 @@ function brandCardHtml(data, b, fontBaseUrl) {
 
 // ---------- Main CLI ----------
 
+/**
+ * Photographs the watch on the stage with every part of it drawn. On a graphics card the browser can show a frame the
+ * card has not finished, and then a part is missing from it at random (a date, the hands' gold): waiting longer does not
+ * bring it back, only a new frame does. So each frame waits for the card (gl.finish) before the browser may show it, and
+ * the picture counts once ALIKE frames in a row, each drawn afresh, come out the same.
+ */
+async function wholePicture(page, id) {
+  const ALIKE = 3, TRIES = 15, SAME = 0.001;   // SAME: per cent of the picture, about 8 pixels; the smallest part seen missing was 246
+  let last = null, alike = 0;
+  for (let n = 0; n < TRIES; n++) {
+    await page.evaluate(`(async () => {
+      window.__stageHandle.setCamera(${JSON.stringify(PREVIEW_CAM)}, true);
+      document.querySelector('#renderStage canvas').getContext('webgl2').finish();
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
+    })()`);
+    const png = Buffer.from((await page.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'), img = readPng(png);
+    alike = last && diffStats(last, img).over24 <= SAME ? alike + 1 : 1;
+    if (alike === ALIKE) return png;
+    last = img;
+  }
+  throw new Error(`the picture of "${id}" never came out the same ${ALIKE} times in a row (${TRIES} tries)`);
+}
+
 run(async () => {
   const args = process.argv.slice(2);
   const check = args.includes('--check');
@@ -785,6 +808,7 @@ run(async () => {
 
   const { srv, url: baseUrl } = await startStaticServer();
   try {
+    process.env.TZ = 'Asia/Tokyo';   // the browser inherits it: a 24-hour hand shows UTC, so it must not follow this machine's zone
     await withPage({ width: CARD_W, height: CARD_H, scale: 1 }, async (page) => {
       // 1. 3D watch renders (when --watches passed, or any watch missing/stale)
       const targetWatches = doWatches
@@ -822,14 +846,12 @@ run(async () => {
               await window.__stageHandle.show(${JSON.stringify(w.id)});
             }
             window.__stageHandle.stop();
-            window.__stageHandle.setCamera(${JSON.stringify(PREVIEW_CAM)}, true);
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
             return window.__stageHandle.about.id;
           })()`);
           if (gotId !== w.id) throw new Error(`Expected watch "${w.id}", stage rendered "${gotId}"`);
-          const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+          const shot = await wholePicture(page, w.id);
           const outPath = path.join(OG_DIR, 'watch', `${w.id}.webp`);
-          pngToWebp(Buffer.from(shot.data, 'base64'), outPath, 88);
+          pngToWebp(shot, outPath, 88);
           manifest.watches[w.id] = { input: wantInputs.watches[w.id], sha: sha(readFileSync(outPath)) };
           console.log(`  watch/${w.id}.webp (${Math.round(readFileSync(outPath).length / 1024)} KB)`);
         }
