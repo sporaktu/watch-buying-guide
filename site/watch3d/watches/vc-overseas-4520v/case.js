@@ -28,7 +28,7 @@ const TOP_IN = 19.3, UNDER_IN = 18.2;                   // hidden joins under th
 // NOT IN DIMS: the bridge between the two lugs of an end stands lower than the lugs and rolls down to the slot.
 const BRIDGE_STEP = 0.1, BRIDGE_ROLL = 1.55, BRIDGE_FROM = 18.6;
 // The slot's floor from the bridge's edge to the underside [E]; clear of the first link's tab at its resting angle.
-const SLOT_FLOOR = [[D.slotTopY, null], [21.62, 3.45], [20.75, 3.0], [20.1, 2.2], [19.8, 1.1], [D.slotBackY, 0]];
+const SLOT_FLOOR = [[D.slotTopY, null], [21.62, 3.45], [20.75, 3.0], [20.1, 2.2], [19.8, 1.1], [D.slotBackY, underZ(D.slotBackY)]];
 const HOLE_R = 0.8;       // NOT IN DIMS: the screw hole in the two lugs on the 9 o'clock side (none on the crown's side)
 const HOLE = BAND.pin0;   // its place: the bracelet's first screw, which is what it holds
 
@@ -119,6 +119,8 @@ function wall(poly, at, dir) {
 /** The flank's outward normal on side s; exact, since the flank is a sum of a curve in y and one in z. */
 const flankNormal = (s) => (p) => [s, -underSlope(Math.abs(p[1])) * Math.sign(p[1]), -leanSlope(p[2])];
 
+const underNormal = (p) => { const h = 1e-3; return [0, (underZ(p[1] + h) - underZ(p[1] - h)) / (2 * h), -1]; };
+
 /** One side of the case (s: +1 the crown's), as lists of geometries by finish. */
 function side(s, out) {
   const NV = 13, MAIN = 44, FALL = 16, HOLE_FROM = 4;
@@ -142,7 +144,7 @@ function side(s, out) {
     const e = edgeU(Math.abs(t)), y = e[1] * (Math.sign(t) || 1), a = Math.max(HALF_SLOT, Math.sqrt(Math.max(0, UNDER_IN ** 2 - y * y)));
     return range(a, e[0], 4).map(x => [s * x, y, e[2]]);
   });
-  out.brushed.push(sheet(foot, (p) => { const h = 1e-3; return [0, (underZ(p[1] + h) - underZ(p[1] - h)) / (2 * h), -1]; }));
+  out.brushed.push(sheet(foot, underNormal));
 
   for (const sy of [1, -1]) {
     const at = place(sy), lug = range(1, 2, FALL);
@@ -196,7 +198,7 @@ function middle(out) {
       const [a, b] = [F[i - 1], F[i]], dark = [0.75, 0.42, 0.3, 0.3, 0.42, 0.7];
       out.shade.push(sheet([a, b].map(([y, z]) => xs.map(x => [x, sy * y, z])), () => [0, sy * (a[1] - b[1]), -(a[0] - b[0])], { uv: alongX, shade: (k) => dark[i - 1 + k] }));
     }
-    out.brushed.push(sheet(range(0, 1, 3).map(w => xs.map(x => [x, sy * mix(Math.sqrt(UNDER_IN ** 2 - x * x), D.slotBackY, w), underZ(D.slotBackY * w)])), () => [0, 0, -1]));
+    out.brushed.push(sheet(range(0, 1, 3).map(w => xs.map(x => { const y = mix(Math.sqrt(UNDER_IN ** 2 - x * x), D.slotBackY, w); return [x, sy * y, underZ(y)]; })), underNormal));
   }
   // closed in to the bore, under the bezel and over the back
   out.brushed.push(flatRing(D.boreR, TOP_IN + 0.15, D.caseTop - 0.02, { tile: BRUSH_TILE }), flatRing(D.boreR, UNDER_IN + 0.15, 0.02, { down: true, tile: BRUSH_TILE }));
@@ -228,8 +230,8 @@ function flutes() {
     const c = Math.cos(n * pitch), s = Math.sin(n * pitch);
     [5, 8, 1, 8].forEach((nu, k) => {
       const at = (u, z) => { const a = corner(k, z), b = corner(k + 1, z); return [mix(a[0], b[0], u), mix(a[1], b[1], u)]; };
-      const meet = (u, lo, hi) => {                     // where the facet comes out through the blank; lo is inside it
-        for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (blank(m) >= Math.hypot(...at(u, m))) lo = m; else hi = m; }
+      const meet = (u, lo, hi) => {                     // where the facet comes out through the blank; lo is inside it (1e-5: a crest edge lies on it)
+        for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (blank(m) + 1e-5 >= Math.hypot(...at(u, m))) lo = m; else hi = m; }
         return lo;
       };
       const put = (nz, zAt, onBlank) => { const g = gridGeo(nu + 1, nz + 1, (i, j, o) => {
