@@ -65,7 +65,7 @@ export function engraved({ xs, ys, place, dist, depth = 0.12, slope = 0.06, tone
     });
     return out;
   };
-  const face = (poly, kind, hx, hy) => {
+  const face = (poly, kind, hx, hy, own = false) => {      // own: take the slope's normal from the face itself
     if (poly.length < 3) return;
     const v = poly.map(([x, y, d]) => ({ p: put(x, y, level[kind](d)), n: normal(x, y, kind, hx, hy), u: uv(x, y) }));
     const o = put(poly[0][0], poly[0][1], 0), out = put(poly[0][0], poly[0][1], 1).map((q, k) => q - o[k]);     // nothing overhangs, so every face looks out
@@ -73,16 +73,26 @@ export function engraved({ xs, ys, place, dist, depth = 0.12, slope = 0.06, tone
       const [a, b, c] = [v[0], v[i], v[i + 1]], e = b.p.map((q, k) => q - a.p[k]), f = c.p.map((q, k) => q - a.p[k]);
       const g = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
       if (Math.hypot(...g) < 1e-9) continue;
-      for (const w of g[0] * out[0] + g[1] * out[1] + g[2] * out[2] < 0 ? [a, c, b] : [a, b, c]) { P.push(...w.p); N.push(...w.n); U.push(...w.u); C.push(grey[kind], grey[kind], grey[kind]); }
+      const l = Math.hypot(...g) * (g[0] * out[0] + g[1] * out[1] + g[2] * out[2] < 0 ? -1 : 1), flat = own && kind === 1 && g.map(q => q / l);
+      for (const w of g[0] * out[0] + g[1] * out[1] + g[2] * out[2] < 0 ? [a, c, b] : [a, b, c]) { P.push(...w.p); N.push(...(flat || w.n)); U.push(...w.u); C.push(grey[kind], grey[kind], grey[kind]); }
     }
   };
-  for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < n; j++) {
-    const q = [[xs[i], ys[j], D[i][j]], [xs[i + 1], ys[j], D[i + 1][j]], [xs[i + 1], ys[j + 1], D[i + 1][j + 1]], [xs[i], ys[j + 1], D[i][j + 1]]];
-    const hx = (xs[i + 1] - xs[i]) * 0.02, hy = (ys[j + 1] - ys[j]) * 0.02, d = q.map(p => p[2]);
-    if (Math.min(...d) >= TOP) face(q, 0, hx, hy);
-    else if (Math.max(...d) <= FOOT) face(q, 2, hx, hy);
-    else for (const t of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { face(cut(t, TOP, 1), 0, hx, hy); face(cut(cut(t, TOP, -1), FOOT, 1), 1, hx, hy); face(cut(t, FOOT, -1), 2, hx, hy); }
-  }
+  /** One cell from its corners' distances. Where two strokes meet the distance has a crease; such a cell is cut in four, up to three times. */
+  const cell = (x0, x1, y0, y1, d, deep) => {
+    const hx = (x1 - x0) * 0.02, hy = (y1 - y0) * 0.02, q = [[x0, y0, d[0]], [x1, y0, d[1]], [x1, y1, d[2]], [x0, y1, d[3]]];
+    if (Math.min(...d) >= TOP) return face(q, 0, hx, hy);
+    if (Math.max(...d) <= FOOT) return face(q, 2, hx, hy);
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, m = dist(mx, my);
+    if (deep && Math.abs(m - (d[0] + d[1] + d[2] + d[3]) / 4) > 0.003) {
+      const s = dist(mx, y0), e = dist(x1, my), t = dist(mx, y1), w = dist(x0, my);
+      cell(x0, mx, y0, my, [d[0], s, m, w], deep - 1); cell(mx, x1, y0, my, [s, d[1], e, m], deep - 1);
+      cell(mx, x1, my, y1, [m, e, d[2], t], deep - 1); cell(x0, mx, my, y1, [w, m, t, d[3]], deep - 1);
+      return undefined;
+    }
+    for (const t of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { face(cut(t, TOP, 1), 0, hx, hy); face(cut(cut(t, TOP, -1), FOOT, 1), 1, hx, hy, deep < 3); face(cut(t, FOOT, -1), 2, hx, hy); }
+    return undefined;
+  };
+  for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < n; j++) cell(xs[i], xs[i + 1], ys[j], ys[j + 1], [D[i][j], D[i + 1][j], D[i + 1][j + 1], D[i][j + 1]], 3);
   const g = new THREE.BufferGeometry();
   for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
   g.setIndex(Array.from({ length: P.length / 3 }, (_, i) => i));
