@@ -72,15 +72,18 @@ stroke 0.55. **18, 20, 22, 24, 2, 4 and 6 have their tops outward; 8, 10, 12, 14
 Markers stand off the dial with matte black walls and frames 0.26 (rounds 0.32) wide round a neutral white lume (245): triangle at 12 (x ±2.05,
 y 9.27 to 13.87, point down), rounds 2.72 across at r 12.5, batons at 6 and 9 (1.83 wide, r 9.22 to 13.87).
 
-**Hands** (matte black). Hour: tip r 8.93, Mercedes ring at r 5.25, outer radius 1.9. Minute: tip r 13.83, 2.05 wide, lume 0.98 wide
-from r 2.23 to 10.9. Seconds: tip r 14.2, lumed disc at r 7.9, radius 1.13, counterweight at r 5.3 radius 0.65. 24-hour: orange
-`#eb5f01`, arrow base r 7.83 and 3.2 wide, swept back, closing to a thin stem at r 11.64 that runs to r 14.12; white inside. From the dial
+**Hands** (matte black). Hour: tip r 8.89, Mercedes ring at r 5.2, outer radius 1.9. Minute: tip r 13.76, 2.07 wide, lume 1.09 wide
+from r 2.19 to 10.8. Seconds: tip r 14.28, lumed disc at r 8.03, radius 1.13, counterweight at r 5.09 radius 0.65. 24-hour: orange
+`#eb5f01`, arrow base r 7.83, straight and 3.29 wide, closing to a thin stem at r 11.83 that runs to r 14.16; white inside. From the dial
 up: hour, 24-hour, minute, seconds.
 
 **Heights.** No true side-on picture of this watch was found, so every height is [E], tied to the 12.5 total. Two tilted pictures
 gave the shape: a camera fitted to the 12 bezel triangles of SwissWatchExpo's crown-side photograph (tilt 37.5 degrees, 4 px rms)
 and its photograph of the engraving between the lugs. The brushed face falls outward by about 26 degrees; the inner ridge stands 0.45
 above the triangles, the bezel's widest edge 1.8 below them. The polished wall under the face is 0.9 high on a 0.5 step.
+The same camera, laid along the two lugs at 9 o'clock, gave the lug tops: beside the end link they stand at 5.4 at y 19, 5.15 at 20, 4.2 at 22,
+3.3 at 23, 2.2 at 24, so they stay high and roll down late. The edge above the flank reads 0.7 to 1 lower, but that reading leans on how
+far the flank slopes; 0.6 is built. The end link's top runs level with the lugs and ends 0.8 under the bezel's foot at 12 and 6.
 
 **Bracelet.** 10.2 from screw to screw (against an inch rule in SwissWatchExpo's photograph, and on the maker's front). Six full links and
 one short link on the 12 o'clock half, five full links on the 6 o'clock half. On the 12 half the short link and the two full links after it have slotted screws, the rest plain pins (two photographs).

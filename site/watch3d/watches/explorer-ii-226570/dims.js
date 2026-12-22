@@ -12,9 +12,10 @@ export const D = {
   wallY: 19.3,           // [E] the flat wall between the lugs that carries the reference engraving
   lugTipY: 24.97,        // [R] 49.9 lug to lug (press: 50 to 50.5)
   lugTipOuterY: 24.64,   // [R] the tip is cut a little slanted: its outer corner is 0.33 shorter
-  lugRootY: 12.0,        // [E] where the lug tops start to fall
-  lugDrop: 4.65,         // [E] how far they have fallen at the tip
-  lugTipUnder: -2.0,     // [E] underside of the lug tip
+  lugRootY: 8.0,         // [R] where the lug tops start to fall (the curve is almost level to y 17)
+  lugDrop: 5.2,          // [R] how far they have fallen at the tip
+  lugFall: 0.6,          // [R] and how much lower the flank's edge lies than the edge beside the end link (0.5 to 1 read)
+  lugTipUnder: -2.4,     // [R] underside of the lug tip
   crownZ: 2.75,          // [E]
   crownR: 3.55,          // [R] over the ridges of the flutes
   crownX0: 21.15,        // [R] inner end of the fluted part
@@ -87,36 +88,39 @@ export const D = {
   triPointY: 9.27,       // [R] and its point
   dateX: 10.2,           // [R] middle of the date window as seen through the lens
   // ---- hands.js -----------------------------------------------------------------------------------------------------
-  hourZ: 7.0,            // each hand is 0.12 thick, measured from its underside at these heights
+  hourZ: 7.0,            // each hand is 0.1 thick, measured from its underside at these heights
   gmtZ: 7.2,             // [R] order from the dial up: hour, 24-hour, minute, seconds
   minuteZ: 7.4,
   secondsZ: 7.6,
   capZ: 7.85,            // top of the seconds hand's boss
-  handThick: 0.12,       // [E]
-  hourTip: 8.93,         // [R]
-  hourRingR: 5.25,       // [R] middle of the Mercedes ring
+  handThick: 0.1,       // [E]
+  hourTip: 8.89,         // [R]
+  hourRingR: 5.195,       // [R] middle of the Mercedes ring
   hourRing: 1.9,         // [R] its outer radius
-  minuteTip: 13.83,      // [R]
-  minuteW: 2.05,         // [R]
-  minuteLumeR0: 2.23,    // [R]
-  minuteLumeR1: 10.9,    // [R]
-  minuteLumeW: 0.98,     // [R]
-  secondsTip: 14.2,      // [R]
-  secondsDiscR: 7.9,     // [R] middle of the lumed disc
+  minuteTip: 13.76,      // [R]
+  minuteW: 2.066,         // [R]
+  minuteLumeR0: 2.189,    // [R]
+  minuteLumeR1: 10.802,    // [R]
+  minuteLumeW: 1.093,     // [R]
+  secondsTip: 14.28,      // [R]
+  secondsDiscR: 8.034,     // [R] middle of the lumed disc
   secondsDisc: 1.13,     // [R] its radius
-  secondsTailR: 5.3,     // [R] middle of the counterweight
+  secondsTailR: 5.09,     // [R] middle of the counterweight
   secondsTail: 0.65,     // [R] its radius
-  gmtTip: 14.12,         // [R]
+  gmtTip: 14.16,         // [R]
   gmtArrowR0: 7.83,      // [R] base of the arrow
-  gmtArrowW: 3.2,        // [R]
-  gmtArrowR1: 11.64,     // [R] the arrow has closed to a thin stem that runs on to the tip
-  gmtStemW: 0.7,         // [R] at the hub
+  gmtArrowW: 3.286,        // [R]
+  gmtArrowR1: 11.83,     // [R] the arrow has closed to a thin stem that runs on to the tip
+  gmtStemW: 0.92,         // [R] at the hub, 0.58 at the arrow
 };
 
 const clamp0 = (v) => Math.max(0, v);
-const LUG_POWER = 1.7;
+const LUG_POWER = 5.8;
 
-/** Height of the lug tops at a distance y from the middle: level to lugRootY, then a curve falling to the tip. */
+/**
+ * Height of the lug tops beside the end link at a distance y from the middle. Read off the seam between lug and end link
+ * on the tilted dealer picture, whose camera was solved from the bezel, and fitted within 0.05 from y 18 to 24.
+ */
 export function lugTop(y) {
   const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
   return D.caseTop - D.lugDrop * t ** LUG_POWER;
@@ -136,7 +140,7 @@ export function underLugTop(y, depth) {
 
 /** Underside of the lugs: flat under the case, then curving down to the tip. */
 export function lugUnder(y) {
-  return D.lugTipUnder * clamp0((Math.abs(y) - 15.5) / (D.lugTipY - 15.5)) ** 1.5;
+  return D.lugTipUnder * clamp0((Math.abs(y) - 13) / (D.lugTipY - 13)) ** 1.2;
 }
 
 /** Half width of the case at y without the crown guards: one curve fitted to the maker's outline within 0.04. */

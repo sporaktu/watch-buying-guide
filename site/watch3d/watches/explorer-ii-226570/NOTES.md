@@ -66,16 +66,26 @@ Chromalight, blue `#35c4e0` at night, neutral white by day. Read off a picture o
 - The sapphire is two faint reflecting shells and does not bend light. The dial and hands stand about 0.8 mm higher than on the real watch,
   at the height they appear to have through the real sapphire.
 - The date is drawn at the size it appears through the Cyclops, not magnified by it.
-OPEN: tricks added by the parts.
+- The stage is lit by a warm lamp and a blue sky. On this watch's steel the reflections keep their brightness and lose their tint (`grey()` in
+  `finish.js`), because the maker's pictures show neutral grey steel.
+- Most of the steel does not mirror the shared studio but small rooms painted for it (`makeRoom()`): one for the brushed steel, even toward
+  12 and toward 6; one each for the bezel's face and its polished rings; one for the polished sides; others for the crown, the inner
+  ring and the clasp. All are freed in `dispose`.
+- The black print and the orange are painted darker than they look, because the stage's light pales them; the whites are balanced against the
+  warm lamp.
+- The reflections of the minute ticks in the inner ring are painted on it.
+- The gasket round the sapphire is grey, not black, because the maker's picture shows no dark ring there.
 
 ## Light
 
-OPEN
+The site's own stage, unchanged. The rooms above were tuned until the front, tipped 6.7 degrees as the maker's picture is, had about the
+maker's brightness at the same places: `steelcmp.sh` in the picture folder prints both side by side.
 
 ## Estimates
 
 - Every height. No true side-on picture of this watch was found; heights are tied to the 12.5 mm total and to two tilted photographs.
-OPEN: estimates from the parts.
+- The step under the bezel's wall in section, the fall of the Cyclops's dome, the depth of the gasket, the small bevels of case and crown.
+- Date figures: pictures show only 2, 8 and 9; the rest are drawn to match them.
 
 ## Known faults
 

@@ -36,7 +36,7 @@ const BORE = { r: 4.15, floorX: 21.2, cone: 0.338, inner: 1.7 };
 // Estimates, from the three-quarter photographs.
 const RIM = 0.12, RIM_LUG = 0.17;        // the polished bevel along the flank's and the guards' edges; wider along the lug tops
 const RIM_BORE = 0.06, RIM_IN = 0.06;    // at the crown's pocket, and at the lug's inner face
-const NOSE = 2.5;             // the top rolls over the lug's end within this length...
+const NOSE = 2.2, NOSE_IN = 1.0;   // the top rolls over the lug's end within this length at the flank, and in a tighter turn beside the end link...
 const NOSE_UNDER = 0.22;      // ...and meets the underside in a small round, which makes the lug's pointed tip
 const NOSE_Z = D.lugTipUnder + 0.24;
 const NOSE_ROWS = 22, FLANK_ROWS = 46, WALL_POINTS = 15, SKIN_POINTS = 7;
@@ -67,15 +67,20 @@ const END_SLOPE = (D.lugTipY - D.lugTipOuterY) / (TIP_X - IN_X);
 /** The lug's end line in plan: slightly slanted, from the inner corner to the outer one. */
 const endAt = (x) => D.lugTipY - END_SLOPE * (x - IN_X);
 
+/** How much lower the brushed top lies at x than beside the end link. It fades out toward the crown guards, whose land is level. */
+const fall = (x, y) => D.lugFall * clamp01((x - IN_X) / (flankX(y) - LEAN_LUG - IN_X)) * smooth01((y - 11) / 5);
+
 /** Height and outward normal of the brushed top (dir 1) or underside (dir -1) at x, y > 0. */
 function skin(x, y, dir) {
-  const up = dir > 0, len = up ? NOSE : NOSE_UNDER, h = 1e-3;
-  const base = up ? lugTop(y) : lugUnder(y);
-  const slope = up ? lugSlope(y) : (lugUnder(y + h) - lugUnder(y - h)) / (2 * h);
-  const w = Math.min(1, (y - endAt(x) + len) / len);
-  if (w <= 0) return { z: base, n: norm([0, -slope * dir, dir]) };
+  const up = dir > 0, h = 1e-3, span = TIP_X - IN_X, q = clamp01((x - IN_X) / span), inside = q > 0 && q < 1;
+  const len = up ? lerp(NOSE_IN, NOSE, q) : NOSE_UNDER, dLen = up && inside ? (NOSE - NOSE_IN) / span : 0;
+  const f = up ? fall(x, y) : 0, base = up ? lugTop(y) - f : lugUnder(y);
+  const cross = up ? -(fall(x + h, y) - fall(x - h, y)) / (2 * h) : 0;     // slope toward the flank
+  const slope = up ? lugSlope(y) - (fall(x, y + h) - fall(x, y - h)) / (2 * h) : (lugUnder(y + h) - lugUnder(y - h)) / (2 * h);
+  const past = y - endAt(x), w = Math.min(1, (past + len) / len);
+  if (w <= 0) return { z: base, n: norm([-cross * dir, -slope * dir, dir]) };
   const H = Math.abs(base - NOSE_Z), u = Math.sqrt(Math.max(0, 1 - w * w)), gw = w / len, gu = u / H;
-  return { z: NOSE_Z + dir * H * u, n: norm([gw * END_SLOPE, gw - gu * u * slope * dir, dir * gu]) };
+  return { z: NOSE_Z + dir * H * u, n: norm([gw * (END_SLOPE - past * dLen / len) - gu * u * cross * dir, gw - gu * u * slope * dir, dir * gu]) };
 }
 
 // ---- the wall: flank and hollow ----

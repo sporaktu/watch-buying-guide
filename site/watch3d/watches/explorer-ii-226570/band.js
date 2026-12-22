@@ -13,7 +13,7 @@
 // outer knuckles take the place of outer bars and hold screw N.
 import { DEG, widthAt } from '../../kit/loop.js';
 import { knuckleBars } from '../../kit/knuckle.js';
-import { D, lugSlope, underLugTop } from './dims.js';
+import { D, lugTop } from './dims.js';
 
 /** Written figures, mm. Estimates are marked in the research file. */
 export const BAND = {
@@ -22,7 +22,7 @@ export const BAND = {
   segments: 7,         // links on the 12 o'clock half: 6 full ones, then the short one
   segmentsLower: 5,    // full links on the 6 o'clock half
   head: 16.5,          // [E] rigid half of the clasp, from its screw to its middle: 33 pin to pin, 36 over its ends
-  pin0: [25.952, -1.238],  // (y, z) of the first screw; solveBand() derives it from the lug top, this is its value
+  pin0: [25.9, -1.4],      // [R] (y, z) of the first screw, set so that the first link's top lies where the tilted picture shows it
   heading0: -44 * DEG, // [R] the first link leaves the upper end link pointing down by this much (43 to 46 on the front picture)
   heading0Lower: -46 * DEG,  // and the lower one
   claspLean: 3 * DEG,  // the clasp lies this near to level under the wrist, its 6 o'clock end the higher
@@ -40,7 +40,6 @@ export const BAND = {
   rowGap: 0.08,        // clearance between neighbouring rows
   endGap: 0.16,        // between a bar's crisp end and the next link's round (0.016 of the pitch)
   topGap: 0.10,        // the end link's top sits this far below the lug tops
-  pinBaseY: 26.8,      // where along the lug-top curve the first screw is hung (the curve runs on past the tip)
 };
 
 /** Screw to screw of link k of a half (0: 12 o'clock, 1: 6 o'clock). */
@@ -76,9 +75,9 @@ export function bandWidth(s, o = BAND) {
   return widthAt(Math.max(0, s), o);
 }
 
-/** The first screw, hung under the lug-top curve so the end link's top follows the lugs. Returns [y, z]. */
+/** The first screw, [y, z]. The end link's top follows the lugs and then rounds over it. */
 export function firstPin(o = BAND) {
-  return underLugTop(o.pinBaseY, o.topGap + o.thicknessUp);
+  return o.pin0;
 }
 
 /** Solve A x = b for a small square matrix. */
@@ -175,10 +174,9 @@ function checkUneven({ halves, tilt }, o) {
 export function solveBand(o = BAND) {
   const p0 = firstPin(o), loop = solveUneven(o, p0), { halves, tilt } = loop;
   const failures = checkUneven(loop, o), r = o.thicknessUp;
-  if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) failures.push(`the written pin0 ${o.pin0} is not the pin hung from the lug top, [${p0.map(v => v.toFixed(3))}]`);
   const rows = rowsAt(widthAt(0, o), o);
   if (rows[0].x0 < -D.lugGap / 2 || rows[2].x1 > D.lugGap / 2) failures.push('the end link is wider than the gap between the lugs');
-  if (Math.max(o.heading0, o.heading0Lower) > Math.atan(lugSlope(o.pinBaseY)) + 1e-9) failures.push('the first link leaves above the line of the lug top');
+  if (lugTop(D.lugTipY) - (p0[1] + r) < 0.3) failures.push('the first screw\'s barrel stands as high as the lug tip');
   // The seam between the end link and the first link shows 0.4 to 1.2 inside the lug tip, as measured on the front picture.
   const inside = D.lugTipY - (p0[0] - r - o.endGap / 2);
   if (inside < 0.4 || inside > 1.2) failures.push(`the first seam is ${inside.toFixed(2)} inside the lug tip, not 0.4 to 1.2`);
