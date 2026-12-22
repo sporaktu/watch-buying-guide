@@ -8,6 +8,7 @@ import { casio } from './logo.js';
 import { grooves, moved, round, sunk, word } from './engrave.js';
 
 const B = D.back, FRAME = -D.frameZ, PLATE = -D.backZ, DEG = Math.PI / 180;
+const SCREWS = [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([x, y]) => [x * B.screwX, y * B.screwY]);
 const TURNS = [12, -7, 28, -16];                                        // [R] how the four crosses stand, about as photographed
 
 /** The frame's outline: cut corners between straight sides, and a round ear at each screw. */
@@ -76,7 +77,9 @@ export async function buildBack({ F, report }) {
   out.rotation.y = Math.PI;
   group.add(out);
   const own = (m, k) => { const c = m.clone(); c.color.multiplyScalar(k); return c; };
-  const cut = own(F.edge, 0.8), floor = own(F.brushed, 0.66);
+  // an engraving's walls are etched, not polished: a mirror this narrow breaks up into light and dark dashes round every curve
+  const cut = own(F.edge, 0.62), floor = own(F.brushed, 0.66);
+  cut.roughness = 0.46;
   const put = (name, list, mat) => { const m = new THREE.Mesh(merge(list.map(g => (g.index ? g.toNonIndexed() : g))), mat); m.name = name; out.add(m); return m; };
 
   // the frame, its rounded outer edge going up into the case, and the sloping polished band from the frame to the plate
@@ -84,7 +87,7 @@ export async function buildBack({ F, report }) {
   for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; edge.push([-r + r * Math.sin(a), FRAME - r + r * Math.cos(a), a]); }
   edge.push([0, -0.25, Math.PI / 2]);
   put('frame', [
-    face(grown(outer, -r), [grown(plate, B.band)], FRAME, 0.006),
+    face(grown(outer, -r), [grown(plate, B.band), ...SCREWS.map(([x, y]) => Array.from({ length: 24 }, (_, i) => [x + (B.screwR - 0.22) * Math.cos(i / 12 * Math.PI), y + (B.screwR - 0.22) * Math.sin(i / 12 * Math.PI)]))], FRAME, 0.006),   // open under the screws, whose slots go deeper
     band(outer, edge),
     // from the plate outwards: a crisp chamfer, then a hollow slope running out into the frame
     band(plate, [[-0.09, PLATE, 0.25], [0, PLATE - 0.05, 0.8], [0.10, PLATE - 0.17, 1.02], [0.32, PLATE - 0.45, 0.86], [0.55, FRAME + 0.10, 0.5], [B.band + 0.03, FRAME + 0.002, 0.04]]),
@@ -93,8 +96,8 @@ export async function buildBack({ F, report }) {
 
   // screws
   const heads = [], crosses = [], rings = [];
-  [[1, 1], [-1, 1], [-1, -1], [1, -1]].forEach(([x, y], i) => {
-    const s = screw(FRAME + 0.24), m = new THREE.Matrix4().makeRotationZ(TURNS[i] * DEG).setPosition(x * B.screwX, y * B.screwY, 0);
+  SCREWS.forEach(([x, y], i) => {
+    const s = screw(FRAME + 0.24), m = new THREE.Matrix4().makeRotationZ(TURNS[i] * DEG).setPosition(x, y, 0);
     for (const [list, parts] of [[heads, s.head], [crosses, s.cross], [rings, s.ring]]) for (const g of parts) list.push(g.applyMatrix4(m));
   });
   put('screws', heads, F.polished); put('screw slots', crosses, own(F.satin, 0.2)); put('screw seats', rings, F.dark);
