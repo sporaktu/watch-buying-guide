@@ -69,6 +69,7 @@
     const q = new URLSearchParams(location.search);
     return { classic: q.get('light') === 'classic', low: q.get('display') === 'low' };
   } catch (e) { return { classic: false, low: false }; } })();
+  if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   let quiet = false;      // opened by the page on arrival, not by the reader: see the top of this file
   let lastFace = null;    // the face of the watch last asked for, for the 3D watch button on a face with none
   const act = () => { quiet = false; };   // the reader did something: from now on the address follows the mode
