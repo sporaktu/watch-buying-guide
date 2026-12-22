@@ -110,8 +110,8 @@ export function sweep(f, hand, to, bare) {
   const { knots, L, S0, sn } = f, COL = f.thumb ? 60 : 34, rows = [], m2 = [0, 0], soft = 9, last = f.thumb ? knots[1] + 27 : knots[1] * 0.82, first = f.thumb ? knots[1] - 7 : S0 + 3;
   // rings: closest at the joints, on the nail and round the tip
   const cap = f.cap;
-  for (let s = first; s < cap;) { rows.push(s); const j = min(...knots.slice(f.thumb ? 1 : 1, 3).map(k => abs(s - k))), nail = s > sn - f.nail[0] - 2.5; s += f.thumb && abs(s - knots[2]) < 6.5 ? 0.5 : nail ? 0.95 : j < 5 ? 0.95 : j < 9 ? 1.5 : 2.3; }
-  for (let i = 0; i <= 13; i++) rows.push(cap + (L - cap) * sin(i / 13 * PI / 2) * (i === 13 ? 1 : 0.9995));
+  for (let s = first; s < cap;) { rows.push(s); const j = min(...knots.slice(f.thumb ? 1 : 1, 3).map(k => abs(s - k))), nail = s > sn - f.nail[0] - 2.5; s += f.thumb && abs(s - knots[2]) < 6.5 ? 0.6 : nail ? 0.95 : j < 5 ? 0.95 : j < 9 ? 1.5 : 2.3; }
+  const END = f.thumb ? 20 : 13; for (let i = 0; i <= END; i++) rows.push(cap + (L - cap) * sin(i / END * PI / 2) * (i === END ? 1 : 0.9995));
   const base = to.pos.length / 3, R = rows.length, e = 0.12;
   const skin = (s, th) => { const a = sin(th), b = cos(th), r = f.reach(s, a, b, false, bare), c = f.at(s, f.C), u = f.at(s, f.U), v = f.at(s, f.E); return [0, 1, 2].map(j => c[j] + r * (b * u[j] + a * v[j])); };
   for (let i = 0; i < R; i++) {
@@ -142,7 +142,7 @@ export function sweep(f, hand, to, bare) {
       // the skin's shader draws a nail with squarer corners than a thumb's: its places are drawn in or out to match the plate above
       if (f.thumb && J === 3) { const a_ = abs(x - 113.6) / 6.6, b_ = abs(my) / 5.6, g = a_ + b_ < 0.01 ? 1 : (a_ ** 2.6 + b_ ** 2.6) ** (1 / 2.6) / (a_ ** 3 + b_ ** 3) ** (1 / 3); mx = (x - 113.6) * g; my *= g; 
         // and its free edge is cut short; the corners keep their roundness
-        if (mx > 3) { const was = (mx / 6.6) ** 3, b0 = abs(my) / 5.6; mx -= 1.1 * ease(3, 5.7, mx) * (1 - ease(5.7, 6.6, mx)); if (b0 > 0.01) my *= 1 + (max(0, was - (mx / 6.6) ** 3 + b0 ** 3) ** (1 / 3) / b0 - 1) * ease(0.15, 0.6, b0); }
+        if (mx > 3) { const was = (mx / 6.6) ** 3, b0 = abs(my) / 5.6; mx -= 0.85 * ease(2.6, 5.5, mx) * (1 - ease(5.2, 6.7, mx)); if (b0 > 0.01) my *= 1 + (max(0, was - (mx / 6.6) ** 3 + b0 ** 3) ** (1 / 3) / b0 - 1) * ease(0.15, 0.6, b0); }
         mx += 113.6; }
       to.pos.push(...p); to.nor.push(...n); to.fin.push(mx, my, r * b, s < last ? ease(0, 7, away) : 1);
     }
