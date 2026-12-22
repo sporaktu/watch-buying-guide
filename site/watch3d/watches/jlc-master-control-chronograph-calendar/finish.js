@@ -31,21 +31,21 @@ const CASE_FILL = 0.6, CASE_LEAST = 0.6;
 const CASE_DAY = 1 / 8;       // envMapIntensity the case gives this steel by day (kit/display.js, GAIN): night fades the fill with it
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');   // real daylight all round there: no fill
 
-function brightSteel(kit, room) {
+function brightSteel(kit, room, { color = COL.steel, day = 1, keep = CASE_FILL, least = CASE_LEAST } = {}) {
   const m = kit.clone(), fill = { value: 0 };
-  m.color.setHex(COL.steel);
+  m.color.setHex(color);
   if (!room) return m;
-  m.envMap = room.pale; m.envMapIntensity = 1;
-  m.onBeforeRender = (_, scene) => { fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : CASE_FILL * Math.min(1, m.envMapIntensity / CASE_DAY); };
+  m.envMap = room.pale; m.envMapIntensity = day;
+  m.onBeforeRender = (_, scene) => { fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : keep * Math.min(1, m.envMapIntensity / CASE_DAY); };
   m.onBeforeCompile = (s) => {
     s.uniforms.caseFill = fill;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 fillRay = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-        vec3 fillLeast = caseFill * max( ${CASE_LEAST.toFixed(2)}, pale( fillRay.x, fillRay.y, fillRay.z ) ) * diffuseColor.rgb;
+        vec3 fillLeast = caseFill * max( ${least.toFixed(2)}, pale( fillRay.x, fillRay.y, fillRay.z ) ) * diffuseColor.rgb;
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + fillLeast * fillLeast );`);
   };
-  m.customProgramCacheKey = () => 'jlc chronograph calendar bright steel';
+  m.customProgramCacheKey = () => `jlc chronograph calendar bright steel ${least}`;
   return m;
 }
 
@@ -57,14 +57,16 @@ export function makeFinish(M, room) {
   F.brightAO = brightSteel(M.polishedAO, room);
   F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.56 }));
 
-  // Applied markers, the 12, the emblem, the windows' frame, the polished half of the dauphine hands and the date hand. They keep
-  // the kit's darker studio: in the bright room their facets vanish against the silver dial. Faceted, so they sparkle in the case.
-  F.rhodium = M.rhodium.clone();
+  // Applied markers, the 12, the emblem, the windows' frame, the polished half of the dauphine hands and the date hand: rhodium, a
+  // shade darker than the silver dial in the pale room, whose grey bars cross the facets as they turn. They sparkle in the case,
+  // over a weaker fill than the case steel gets, so that light and dark facets still trade places. Never clone (see brightSteel).
+  F.rhodium = brightSteel(M.rhodium, room, { color: 0xd9dbde, day: 0.86, keep: 0.42, least: 0.4 });
   F.rhodium.userData.sparkle = { room: 'sharp', strength: 1, gem: false };
-  F.rhodiumBrushed = new THREE.MeshPhysicalMaterial({ color: 0xd6d7d8, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });   // the hands' other half
+  F.rhodiumBrushed = new THREE.MeshPhysicalMaterial({ color: 0xe0e1e2, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });   // the hands' other half
 
   // The blued hands: a blue that is nearly black where nothing lights it. Metal with a clear, tight reflection.
-  F.blued = new THREE.MeshPhysicalMaterial({ color: 0x24539c, metalness: 0.92, roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.12, envMapIntensity: 1.15 });
+  F.blued = new THREE.MeshPhysicalMaterial({ color: 0x24539c, metalness: 0.92, roughness: 0.24, clearcoat: 0.25, clearcoatRoughness: 0.12, envMapIntensity: 1.15 });
+  if (room) { F.blued.envMap = room.pale; F.blued.envMapIntensity = 0.85; }                             // one even blue from every side, as on the pictures
 
   // The dial's silver. dial.js clones these and adds its own sunray, azure and relief maps.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.55, roughness: 0.44, envMapIntensity: 1 });

@@ -31,13 +31,13 @@ export const D = {
   rehautTopR: 17.35, rehautLowR: 16.55,   // [R] the plain steel wall inside, from the flange up to the crystal
   crystalSag: 1.0,            // [R] how far the dome falls from its middle to crystalR
   crystalT: 1.3,              // [E] its thickness
-  backWallR: 19.0,            // [R] the case back's upright wall
+  backWallR: 19.0,            // [R] the case back at its joint with the case (back.js draws the waist and the roll below it)
   backRoundR: 17.7,           // [R] the end of its rounded polished shoulder
   backTextOutR: 17.55, backTextInR: 14.75,  // [R] the lettered cone
   backCrystalR: 14.45,        // [R] the back crystal
   backWindowR: 12.65,         // [R] the clear opening the movement shows through
   backCrystalT: 1.2,          // [E]
-  backScrew: { at: 12.8, r: 0.86 },   // [R] four, at (+-12.8, +-12.8)
+  backScrew: { at: 12.78, r: 0.88 },  // [R] four, at (+-12.78, +-12.78); r is the scoop they lie in
 
   // ---- lugs (front picture for x and y, side picture for z). Top right one; the rest are mirror images.
   // Outer outline from where it leaves the round case to the tip, [x, y]

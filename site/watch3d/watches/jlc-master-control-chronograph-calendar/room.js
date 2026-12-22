@@ -30,15 +30,15 @@ vec3 room( vec3 d ) {
   return v * vec3( 0.995, 0.998, 1.0 );
 }`;
 
-// (Written so that the text also runs in finish.js's shader for the display case.) Never under 0.4, mid-grey on screen.
+// (Written so that the text also runs in finish.js's shader for the display case.) Never under 0.36, a middle grey on screen.
 export const PALE = `
 float dent( float a, float at, float wide ) { float t = abs( mod( a - at + 3.14159, 6.28318 ) - 3.14159 ) / wide; return exp( - t * t ); }
 float pale( float x, float y, float z ) {
   float a = atan( y, z ) + 0.38 * x;                                                 // round the 3 to 9 axis, the way the bracelet runs
   float grey = dent( a, 0.42, 0.13 ) + dent( a, 1.28, 0.1 ) + dent( a, 2.2, 0.14 ) + dent( a, 3.3, 0.12 ) + dent( a, 4.15, 0.1 ) + dent( a, 5.1, 0.14 ) + dent( a, 5.85, 0.1 );
-  float round_ = 1.18 + 0.13 * sin( 2.0 * a + 0.9 ) + 0.05 * sin( 5.0 * a ) - 0.62 * grey;
+  float round_ = 1.0 + 0.3 * cos( 4.0 * a + 0.25 ) + 0.06 * sin( 9.0 * a ) - 0.5 * grey;       // light and shade by turns, so links flash one after another
   float wall = 0.86 + 0.26 * sin( 6.2 * y + 4.4 * z + 0.6 );                          // towards 3 and 9, where that angle closes up
-  return max( 0.4, mix( round_, wall, smoothstep( 0.76, 0.95, abs( x ) ) ) );
+  return max( 0.36, mix( round_, wall, smoothstep( 0.76, 0.95, abs( x ) ) ) );
 }`;
 
 /** The two rooms as environment maps: { steel, pale, dispose() }. The stage does not own them, so the watch frees them. */

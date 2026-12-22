@@ -19,6 +19,43 @@ const cone = (r) => -D.backTextOutZ + (D.backTextOutR - r) * (D.backTextOutZ - D
 const P = (r, deg, h, o) => { const a = deg * DEG; o[0] = r * Math.sin(a); o[1] = r * Math.cos(a); o[2] = h; };
 const SUNK = 0.13;                       // [E] the panels' depth
 
+// The shoulder, read off the side picture's outline at 12 and 6 and the back picture: out of the joint with the case it hollows in
+// to a waist, stands up, and rolls over to the cone; tight at the panels, broad at 3 and 9. v runs 0 at the joint to 1 at the cone.
+const JOINT = 19.35, WAIST = 18.36, FOOT = 3.42, STEP = 0.045, FLARE = 0.35, SCOOP = 0.88, C8 = 0.8;
+function shoulder(v, deg) {
+  if (v < FLARE) { const t = Math.max(0, v / FLARE) * Math.PI / 2; return [JOINT - (JOINT - WAIST) * Math.sin(t), -D.caseLowZ + (FOOT - -D.caseLowZ) * (1 - Math.cos(t))]; }
+  const a = Math.min(1, (v - FLARE) / (1 - FLARE)) * Math.PI / 2, q = rim(deg), top = cone(q) + STEP;
+  return [q + (WAIST - q) * Math.max(0, Math.cos(a)) ** C8, FOOT + (top - FOOT) * Math.sin(a) ** C8];
+}
+const onBack = (v, deg) => { const [r, h] = shoulder(v, deg), a = deg * DEG; return [r * Math.sin(a), r * Math.cos(a), h]; };
+/** A sheet of the shoulder through a grid of (v, deg), its normals taken from the surface itself, so sheets meet without a seam. */
+function skin(ni, nj, at) {
+  const P = [], N = [], U = [], I = [], e = 1e-3, V = THREE.Vector3, n = new V();
+  for (let j = 0; j < nj; j++) for (let i = 0; i < ni; i++) {
+    const [v, d] = at(i, j), p = onBack(v, d), v0 = Math.max(0.002, Math.min(0.992, v)), du = new V(...onBack(v0 + e, d)).sub(new V(...onBack(v0 - e, d))), dv = new V(...onBack(v0, d + 0.05)).sub(new V(...onBack(v0, d - 0.05)));
+    n.crossVectors(dv, du).normalize(); if (n.x * p[0] + n.y * p[1] + n.z * 9 < 0) n.negate();
+    P.push(...p); N.push(n.x, n.y, n.z); U.push(d * DEG * 16 / BRUSH_TILE, v * 3 / BRUSH_TILE);
+  }
+  const g = new THREE.BufferGeometry(), v = (k) => new V(P[3 * k], P[3 * k + 1], P[3 * k + 2]);
+  for (let j = 0; j < nj - 1; j++) for (let i = 0; i < ni - 1; i++) for (const t of [[j * ni + i, j * ni + i + 1, (j + 1) * ni + i + 1], [j * ni + i, (j + 1) * ni + i + 1, (j + 1) * ni + i]]) {
+    const [a, b, c] = t.map(v), f = b.clone().sub(a).cross(c.clone().sub(a)); if (f.length() < 1e-9) continue;
+    const m = new V(); for (const k of t) m.add(new V(N[3 * k], N[3 * k + 1], N[3 * k + 2])); I.push(...(f.dot(m) > 0 ? t : [t[0], t[2], t[1]]));
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
+}
+/** The shoulder round one screw: from the edge of its scoop out to a window 9 degrees wide. Also gives the scoop's edge, point by point. */
+function scooped(deg, cx, cy) {
+  const half = 4.5, mid = [0.52, deg], n = 96, edge = [];
+  const out = (t) => { const c = Math.cos(t), s = Math.sin(t), k = Math.min(1 / Math.max(1e-9, Math.abs(c)), 1 / Math.max(1e-9, Math.abs(s))); return [c * k, s * k]; };
+  const vd = ([a, b]) => [a < 0 ? mid[0] + a * mid[0] : mid[0] + a * (1 - mid[0]), mid[1] + b * half];
+  const rays = Array.from({ length: n + 1 }, (_, j) => {
+    const w = out(-Math.PI + j * 2 * Math.PI / n + Math.PI / 4); let a = 0, b = 1;
+    for (let k = 0; k < 30; k++) { const m = (a + b) / 2, [x, y] = onBack(...vd([w[0] * m, w[1] * m])); if (Math.hypot(x - cx, y - cy) < SCOOP) a = m; else b = m; }
+    edge.push(onBack(...vd([w[0] * b, w[1] * b]))); return { w, b };
+  });
+  return { sheet: skin(8, n + 1, (i, j) => { const { w, b } = rays[j], t = b + (1 - b) * (i / 7) ** 1.4; return vd([w[0] * t, w[1] * t]); }), edge };
+}
+
 /** A ring or part of one: point(u 0..1, deg) -> [r, h], from d0 to d1, facing the reader or outwards. */
 function turned(nu, d0, d1, step, point, tile = BRUSH_TILE) {
   const whole = d1 - d0 > 359.9, n = Math.ceil((d1 - d0) / step), deg = (j) => d0 + (d1 - d0) * j / n;
@@ -60,12 +97,20 @@ function grainMap() {
 export function buildBack({ M, F, report }) {
   const group = new THREE.Group(), back = new THREE.Group(); back.rotation.y = Math.PI; back.name = 'back, as seen from behind'; group.add(back);
   const add = (name, g, m) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; back.add(o); return o; };
-  const foot = 3.93, R = D.backWallR, low = -D.caseLowZ - 0.22, step = 0.045;
+  const low = -D.caseLowZ - 0.3, B = D.backScrew;
 
-  // The upright wall, and the shoulder that rolls from it to the cone, a hair higher than the cone's edge.
-  add('back wall', lathe([[[R - 0.6, low], [R, low]], [[R, low], [R, foot]]], { segs: 240 }), F.polished);
-  add('back shoulder', turned(17, 0, 360, 1, (u, d) => { const a = u * Math.PI / 2, q = rim(d), top = cone(q) + step, c = Math.cos(a) ** (2 / 2.5), s = Math.sin(a) ** (2 / 2.5); return [q + (R - q) * c, foot + (top - foot) * s]; }), F.polished);
-  add('back shoulder step', turned(2, 0, 360, 1, (u, d) => { const q = rim(d); return [q - 0.02 * u, cone(q) + step * (1 - u)]; }), F.shadow);
+  // The joint with the case, and the shoulder in eight sheets: four plain, four with a scoop for a screw.
+  add('back wall', lathe([[[JOINT - 0.5, low], [JOINT, low]], [[JOINT, low], [JOINT, -D.caseLowZ]]], { segs: 240 }), F.polished);
+  const sheets = [], walls = [];
+  for (const m of [45, 135, 225, 315]) {
+    sheets.push(skin(29, 82, (i, j) => [i / 28, m + 4.45 + 81.1 * j / 81]));
+    const cx = B.at * Math.sign(Math.sin(m * DEG)), cy = B.at * Math.sign(Math.cos(m * DEG)), { sheet, edge } = scooped(m, cx, cy); sheets.push(sheet);
+    const wall = gridGeo(2, edge.length, (i, j, o) => { const [x, y, h] = edge[j]; o[0] = x; o[1] = y; o[2] = i ? h : 2.62; }, (i, j, o) => { o[0] = j / 16; o[1] = i * 0.2; });
+    const p = wall.attributes.position, q = wall.attributes.normal; if (q.getX(0) * (p.getX(0) - cx) + q.getY(0) * (p.getY(0) - cy) > 0) { for (let k = 0; k < q.count; k++) q.setXYZ(k, -q.getX(k), -q.getY(k), -q.getZ(k)); const I = wall.index.array; for (let k = 0; k < I.length; k += 3) [I[k + 1], I[k + 2]] = [I[k + 2], I[k + 1]]; }
+    walls.push(wall);
+  }
+  add('back shoulder', merge(sheets), F.bright); add('back screw scoops', merge(walls), F.polished);
+  add('back shoulder step', turned(2, 0, 360, 1, (u, d) => { const q = rim(d); return [q - 0.02 * u, cone(q) + STEP * (1 - u)]; }), F.shadow);
 
   // The cone: whole beside 3 and 9, and the border left round each panel.
   const bright = [], edge = [], floor = [];
@@ -84,16 +129,16 @@ export function buildBack({ M, F, report }) {
   add('JAEGER-LECOULTRE', raised(bendMark(WORD, 16.7, 16.6, 180, true), SUNK + 0.01), F.polished);
 
   // The lettering lies on the cone as a thin skin.
-  const map = engraving(), skin = F.engrave.clone(); Object.assign(skin, { map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, metalness: 0.35, roughness: 0.45 }); skin.color.setHex(0xffffff);
+  const map = engraving(), inked = F.engrave.clone(); Object.assign(inked, { map, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, metalness: 0.35, roughness: 0.45 }); inked.color.setHex(0xffffff);
   const text = (left) => gridGeo(9, 61, (i, j, o) => { const r = 13.6 + 3.3 * i / 8 + (left ? 0 : 0), q = Math.max(D.backTextInR + 0.02, Math.min(16.9, r + 0.35)), a = (left ? 270 : 90) + 27.5 * (2 * j / 60 - 1); P(q, a, cone(q) + 0.012 * Math.sin((16.95 - q) / 2.2 * Math.PI) + 0.006, o); },
     (i, j, o) => { const q = Math.max(D.backTextInR + 0.02, Math.min(16.9, 13.6 + 3.3 * i / 8 + 0.35)), a = ((left ? 270 : 90) + 27.5 * (2 * j / 60 - 1)) * DEG, k = 2048 / 15.2; o[0] = ((left ? 256 + 15.35 * k : 768 - 15.35 * k) + q * Math.sin(a) * k) / 1024; o[1] = 0.5 + q * Math.cos(a) * k / 2048; });
-  const words = add('back engraving', merge([text(true), text(false)].map(g => facing(g))), skin); words.castShadow = false; words.renderOrder = 1;
+  const words = add('back engraving', merge([text(true), text(false)].map(g => facing(g))), inked); words.castShadow = false; words.renderOrder = 1;
 
-  // Four screws, each a flat polished head in its own round well.
-  const heads = [], slots = [], wells = [], B = D.backScrew;
+  // Four screws, each a flat polished head at the bottom of its scoop, a dark ring of shade round it.
+  const heads = [], slots = [], wells = [];
   [[1, 1, 32], [-1, 1, -118], [-1, -1, 108], [1, -1, 106]].forEach(([sx, sy, deg]) => {
-    const at = [sx * B.at, sy * B.at], s = screw(at, B.r - 0.05, 3.9, 4.42, deg, { slot: 0.2, bevel: 0.045 }); heads.push(s.head); slots.push(s.slot);
-    const w = new THREE.CylinderGeometry(B.r + 0.03, B.r + 0.03, 0.55, 40); w.rotateX(Math.PI / 2); w.translate(...at, 4.12); wells.push(w);
+    const at = [sx * B.at, sy * B.at], s = screw(at, 0.74, 2.7, 3.0, deg, { slot: 0.17, bevel: 0.045 }); heads.push(s.head); slots.push(s.slot);
+    const w = new THREE.CircleGeometry(SCOOP + 0.02, 40); w.translate(...at, 2.72); wells.push(w);
   });
   const plain = (l) => merge(l.map(g => (g.index ? g.toNonIndexed() : g)));
   add('back screws', plain(heads), F.polished); add('back screw slots', plain(slots), F.satin); add('back screw wells', plain(wells), F.shadow);

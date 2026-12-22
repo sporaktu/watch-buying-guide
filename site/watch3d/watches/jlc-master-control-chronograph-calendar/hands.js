@@ -24,7 +24,7 @@ function dauphine(F, brushed, name, L, [z0, z1], { shoulder: [ys, ws], tail, tip
   const zAt = (x, y) => { const f = (y - ys) / (L - ys), w = ws + (tip - ws) * f, top = z1 + (ridge.e[2] - z1) * f; return top + (E - top) * Math.min(1, -x / w); };
   const [a, b, w] = strip, stadium = (o) => { const R = w / 2 + o, P = []; for (let i = 0; i <= 12; i++) P.push([-w / 2 + R * Math.cos(Math.PI * i / 12), b - w / 2 + R * Math.sin(Math.PI * i / 12)]); for (let i = 0; i <= 12; i++) P.push([-w / 2 - R * Math.cos(Math.PI * i / 12), a + w / 2 - R * Math.sin(Math.PI * i / 12)]); return P.map(p => new THREE.Vector2(Math.min(p[0], 0.012), p[1])); };
   const laid = (o, up) => { const s = new THREE.ShapeGeometry(new THREE.Shape(stadium(o))), p = s.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, zAt(Math.min(0, p.getX(i)), p.getY(i)) + up); s.computeVertexNormals(); return s; };
-  add('strip seat', [laid(0.022, 0.006)], F.shadow, false); add('lume strip', [laid(0, 0.012)], F.lumeStrip, false);
+  add('strip seat', [laid(0.022, 0.014)], F.shadow, false); add('lume strip', [laid(0, 0.028)], F.lumeStrip, false);
   return g;
 }
 
@@ -45,6 +45,8 @@ function needle(mat, name, L, tail, [z0, z1], boss, [wb, wt, tb, te], { roundTip
   // Across: up the left wall, over the rolled edge, a very slightly full top, and down again.
   const S = [[-1, 0, 0], [-1, 0, 0.6], [-1, 0.13, 0.87], [-1, 0.5, 1], [-1, 1, 1], [0, 0, 1.12], [1, 1, 1], [1, 0.5, 1], [1, 0.13, 0.87], [1, 0, 0.6], [1, 0, 0]], h = z1 - z0 - roll, P = [], U = [], I = [], n = S.length;
   ys.forEach((y, i) => { const w = Math.max(0.004, arm(y)), e = Math.min(roll, w * 0.8); S.forEach(([s, k, q], j) => { P.push(s * (w - e * k), y, q <= 0 ? z0 : z0 + h + roll * (q <= 0.6 ? 0 : (q - 0.6) / 0.4) * 0.98); U.push(y / 9, s * w / 9); if (i && j) { const a = (i - 1) * n + j - 1, b = i * n + j - 1; I.push(a, a + 1, b + 1, a, b + 1, b); } }); });
+  // The two ends are closed with a face of their own.
+  for (const [row, turn] of [[0, 0], [ys.length - 1, 1]]) { const q = P.length / 3; S.forEach((_, j) => { const k = 3 * (row * n + j); P.push(P[k], P[k + 1], P[k + 2]); U.push(j / n, 0); }); for (let j = 1; j < n - 1; j++) I.push(q, q + j + (turn ? 0 : 1), q + j + (turn ? 1 : 0)); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
   if (g.attributes.normal.getZ(n * 20 + 5) < 0) { for (let i = 0; i < I.length; i += 3) [I[i + 1], I[i + 2]] = [I[i + 2], I[i + 1]]; g.setIndex(I); g.computeVertexNormals(); }
   const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = true;
@@ -61,7 +63,7 @@ function cap(F, name, r, z0, z1) {
 
 export function buildHands({ M, F }) {
   const group = new THREE.Group(), small = new THREE.Group();
-  const brushed = F.rhodiumBrushed.clone(); brushed.normalMap = M.brushN; brushed.map = M.brushC; brushed.normalScale = new THREE.Vector2(0.55, 0.55);   // the lines run along the hand
+  const brushed = F.rhodiumBrushed.clone(); brushed.normalMap = M.brushN; brushed.map = M.brushC; brushed.normalScale = new THREE.Vector2(0.32, 0.32);   // the lines run along the hand
   const at = (name, x, y, ...parts) => { const g = new THREE.Group(); g.name = name; g.position.set(x, y, 0); g.add(...parts); return g; };
   const shoulder = [-0.3, 1.17];
   const hour = at('hour hand', 0, 0, dauphine(F, brushed, 'hour hand', D.hourL, D.hourHand, { shoulder, tail: 2.1, tip: 0.03, strip: [1.8, 5.32, 0.23] }));
@@ -69,7 +71,7 @@ export function buildHands({ M, F }) {
   const subWide = [0.15, 0.065, 0.14, 0.155], sub = (name, x) => at(name, x, D.sub.y, needle(F.blued, name, D.subL, D.subTail, D.subHand, 0.555, subWide), cap(F, name, 0.255, D.subHand[1] - 0.02, D.subHand[1] + 0.09));
   const run = sub('running seconds hand', -D.sub.x), counter = sub('30-minute hand', D.sub.x);
   const sec = at('chronograph seconds hand', 0, 0, needle(F.blued, 'chronograph seconds hand', D.chronoL, D.chronoTail, D.chronoHand, 0.72, [0.21, 0.062, 0.2, 0.335]), cap(F, 'chronograph seconds hand', 0.33, D.chronoHand[1] - 0.02, D.chronoHubZ));
-  const day = at('date hand', 0, D.moon.y, needle(F.polished, 'date hand', D.dateL, D.dateTail, D.dateHand, 0.54, [0.15, 0.085, 0.14, 0.15]), cap(F, 'date hand', 0.25, D.dateHand[1] - 0.02, D.dateHand[1] + 0.09));
+  const day = at('date hand', 0, D.moon.y, needle(F.rhodium, 'date hand', D.dateL, D.dateTail, D.dateHand, 0.54, [0.15, 0.085, 0.14, 0.15]), cap(F, 'date hand', 0.25, D.dateHand[1] - 0.02, D.dateHand[1] + 0.09));
   // What the hands sit on: the pipe in the middle, and a post under each small hand.
   const post = (r, z0, z1, x, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, z1 - z0, 32), F.polished); m.rotation.x = Math.PI / 2; m.position.set(x, y, (z0 + z1) / 2); m.name = 'hand post'; return m; };
   small.add(sec, counter, day, post(0.6, D.dialZ - 0.2, D.chronoHand[0] + 0.02, 0, 0), ...[[-D.sub.x, D.sub.y], [D.sub.x, D.sub.y], [0, D.moon.y]].map(([x, y]) => post(0.2, D.dialZ - 0.4, D.subHand[0] + 0.02, x, y)));
