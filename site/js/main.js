@@ -14,7 +14,7 @@ labOn();
 const mapLink = document.querySelector('.jump a[href="#map"]'); if (mapLink) mapLink.hidden = false;
 start();
 
-// The bell's code (and the index it reads for its dot) waits until the page has loaded, or the reader reaches the bell,
+// The What's new link's code (and the index it reads for its dot) waits until the page has loaded, or the reader reaches the bell,
 // so none of it is on the way to the first paint. A press that comes first opens the notes once they're there.
 const bell = $('newsBtn');
 let news = null;
