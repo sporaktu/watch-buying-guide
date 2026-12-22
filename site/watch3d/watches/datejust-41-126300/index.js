@@ -1,19 +1,23 @@
-// The Rolex Datejust 41 in Oystersteel with the white dial, ref. 126300-0005: what the stage needs to know about it, and
-// the build that assembles its parts. Nothing on it is pressed or turned by the reader: the crown is screwed down.
+// The Rolex Datejust 41 in every version Rolex sells (models.js), by default in Oystersteel with the white dial, ref. 126300-0005:
+// what the stage needs to know about it, and the build that assembles its parts. Nothing on it is pressed or turned by the reader:
+// the crown is screwed down. Case, back and crystal are built once; the face (dial, hands, lens), the ring (bezel, crown) and the
+// band (bracelet, clasp) are three units, each built again only when a new version needs another one, and loaded only then.
 //
 // THE PART CONTRACT (what each part file owns, exports and may rely on)
 //   Every size comes from dims.js (band.js for the bracelet and the clasp). A part that finds a shared figure wrong uses a
 //   local constant marked `// NOT IN DIMS:` with its measurement; the lead folds it back. No part edits another's file.
-//   Each exports  build<Part>({ M, F, renderer, frozen, report }) -> { group, tick?(date, dt, camera), dispose?() }.
+//   Each exports  build<Part>({ M, F, renderer, frozen, report, model }) -> { group, tick?(date, dt, camera), dispose?(), wear?(model) }.
+//     model   the version, a row of models.js: material, bezel, bracelet, dial. For the parts built once it is null: what changes
+//             on them with the version is done in wear(model).
 //     M       the kit's materials (kit/materials.js): brushed steel is M.brushed / M.brushedAO, plus M.dark, M.glass ...
-//     F       this watch's own (finish.js); which part uses which is said there. Never use M.polished on a broad surface.
+//     F       this watch's own (finish.js), already in the version's metal; which part uses which is said there. Never use M.polished on a broad surface.
 //     report  plain data; push every failed check to report.warnings as text.
 //   The group is in the watch's own axes (dims.js) and is not moved. Never change a shared material: clone it first. After the
 //   build no mesh's material may be swapped or recoloured: lens.js has copied dial and hands by then.
 //
 //   case.js     'case'      mid-case with its four lugs: broad POLISHED tops (topAt), crisp edge, polished flank (flankX), brushed
 //                           underside (lugUnder), a small polished facet at each lug's nose. A flat wall at |y| = D.wallY between the
-//                           lugs, engraved: 126300 at 12 over a slot, ORIG. ROLEX DESIGN. Open underneath inside D.backR and above
+//                           lugs, engraved: the reference at 12 over a slot, ORIG. ROLEX DESIGN. Open underneath inside D.backR and above
 //                           inside D.seatR (floor at D.seatZ, hole inside r 16).
 //   crown.js    'crown'     tube, toothed crown, coronet over one bar on its end. From the flank out to D.crownX1.
 //   back.js     'back'      z <= 0 inside D.backRingR, down to D.backZ; also closes the case from behind the dial (a dark disc).
@@ -22,6 +26,10 @@
 //   dial.js     'dial'      plate at D.dialZ, print, markers and coronet up to D.markerTop, the date window with its bevel, the date
 //                           disc under it, the engraved rehaut D.dialR -> D.rehautR (its mesh is named 'rehaut') and the ledge out
 //                           to D.ledgeR. The date disc belongs to 'dial', never to 'hands'.
+//   crystal.js  'crystal'   the sapphire and its gasket (meshes named 'crystal...').
+//   fluted.js   'bezel'     the fluted ring of 74 flutes, in the smooth one's place.
+//   faces.js, roman.js, diamonds.js   the 22 dials: a row of data for each, and the layouts the bars do not cover.
+//   jubilee.js, jubilee-clasp.js      the five-row bracelet and its clasp, in the Oyster's place, with the same names and duties.
 //   hands.js    'hands'     exactly one child per hand ('hour', 'minute', 'seconds') plus 'cap'; each turned only by rotation.z.
 //   lens.js     'lens'      the lead's: the Cyclops (meshes named 'crystal...') and the enlarged view through it.
 //   bracelet.js 'bracelet'  NOT async, loads in node with no M and no F, exports BRACELET, fills report.bracelet. The links of both
@@ -150,6 +158,7 @@ export async function build({ M, renderer, frozen = false, model }) {
     const next = await Promise.all(Object.keys(UNITS).filter((n) => !worn[n] || worn[n].key !== UNITS[n].key(m)).map((n) => makeUnit(n, m)));
     if (ticket !== asked || disposed) { next.forEach(release); return false; }
     for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
+    for (const p of Object.values(built)) if (p.wear) p.wear(m);
     wears = m;
     account();
     return true;
