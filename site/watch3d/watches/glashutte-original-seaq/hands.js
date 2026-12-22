@@ -115,12 +115,14 @@ const circle = (cy, r, n = 48) => Array.from({ length: n }, (_, i) => [r * Math.
 // ---------------------------------------------------------------- metal
 /** A flat polished face seen straight on mirrors only the dark behind the viewer, so its normals lean out to either side:
     evenly with the distance from the hand's middle line, or the triangles of the face would show. `wide(y)` is the half
-    width at which the lean is full. */
+    width at which the lean is full; the minute hand's triangle, which is wider, leans only a little more. The lean is
+    large enough that one edge of a hand still catches a light when the watch is turned. */
 function leanTops(g, tilt, wide) {
   const p = g.attributes.position, n = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
     if (n.getZ(i) < 0.9) continue;
-    const x = p.getX(i) / wide(p.getY(i)) * tilt, y = -0.14, l = Math.hypot(x, y, 1);
+    const t = p.getX(i) / wide(p.getY(i)), a = Math.abs(t);
+    const x = Math.sign(t) * (a < 1 ? a : 1 + (a - 1) * 0.3) * tilt, y = -0.05, l = Math.hypot(x, y, 1);
     n.setXYZ(i, x / l, y / l, 1 / l);
   }
   return g;
@@ -169,9 +171,9 @@ export async function buildHands({ F, report }) {
     group.add(g);
     return g;
   };
-  const hour = hand('hour', blade(hourOutline(HOUR), [baton(HOUR.fill)], HOUR, 0.06, 0.2), [pipe(PIPE.hour)]);
-  const minute = hand('minute', blade(minuteOutline(MINUTE), [baton(MINUTE.fill), triangle(MINUTE.headFill)], MINUTE, 0.055, 0.2), [pipe(PIPE.minute)]);
-  const seconds = hand('seconds', blade(secondsOutline(SECONDS), [circle(SECONDS.disc.at, SECONDS.disc.fill)], SECONDS, 0.035, 0.24, secondsWide), [pipe(PIPE.seconds), pivotRing()]);
+  const hour = hand('hour', blade(hourOutline(HOUR), [baton(HOUR.fill)], HOUR, 0.06, 0.34), [pipe(PIPE.hour)]);
+  const minute = hand('minute', blade(minuteOutline(MINUTE), [baton(MINUTE.fill), triangle(MINUTE.headFill)], MINUTE, 0.055, 0.34), [pipe(PIPE.minute)]);
+  const seconds = hand('seconds', blade(secondsOutline(SECONDS), [circle(SECONDS.disc.at, SECONDS.disc.fill)], SECONDS, 0.035, 0.3, secondsWide), [pipe(PIPE.seconds), pivotRing()]);
   mesh(seconds, new THREE.CircleGeometry(PIVOT.hole + 0.02, 32).translate(0, 0, PIVOT.floor), F.shadow, 'pivot hole', false);
 
   const round = (v) => Math.round(v * 1e4) / 1e4;

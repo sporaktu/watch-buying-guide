@@ -14,7 +14,7 @@ export const D = {
   caseTop: 4.55,        // top of the mid-case, under the bezel; the lug tops fall away from it
   bandR0: 18.4,         // polished band under the flank: its radius at z 0...
   bandR1: 18.2,         // ...and at bandZ
-  bandZ: -1.7,          // lower edge of the polished band, where the case back starts
+  bandZ: -1.35,         // lower edge of the polished band, where the case back starts
   lugGap: 20.2,         // between the lugs' inner faces, x = +-10.1
   lugTipY: 23.75,       // lug tip; 47.5 tip to tip
   lugRootY: 11.0,       // the lug top starts to fall from the case top here (under the bezel)

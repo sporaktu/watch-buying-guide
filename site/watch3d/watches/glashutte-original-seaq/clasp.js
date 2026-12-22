@@ -19,7 +19,7 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
   const warn = (t) => { if (report) (report.warnings = report.warnings || []).push(`clasp: ${t}`); };
   group.position.set(0, L.seam[0], L.seam[1]);
 
-  const S = { brushed: new Soup(), polished: new Soup(), satin: new Soup(), shadow: new Soup(), grain: new Soup() };
+  const S = { brushed: new Soup(), polished: new Soup(), satin: new Soup(), shadow: new Soup(), grain: new Soup(), plaque: new Soup() };
   const E = o.claspLen / 2, X = o.widthClasp / 2, t = o.thickness / 2, xc = o.centreClasp / 2;
 
   /** Straight clasp to place: rolled on the arc, then turned over, since the clasp faces away from the dial. side = -1 mirrors. */
@@ -70,7 +70,7 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
 
   // -------------------------------------------------------------- the plaque
   const G = doubleG(4.26).map(l => dense(l, STEP)), sunk = top - 0.17;
-  plate(T, { face: S.polished }, plaque(0), G, sunk, top + 0.03, { r: 0.06, n: 2, cuts, sideGrey: () => 0.5 });
+  plate(T, { face: S.plaque }, plaque(0), G, sunk, top + 0.03, { r: 0.06, n: 2, cuts, sideGrey: () => 0.5 });
   for (const l of G) sheet(T, S.grain, l, [], sunk + 0.02, { cuts, grey: () => 0.42 });
 
   // -------------------------------------------------------------- the inside of the cover, with a recess in its floor
@@ -195,8 +195,12 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
   const matte = M.satin ? M.satin.clone() : undefined;
   if (matte) { matte.vertexColors = true; matte.map = matte.normalMap = null; matte.anisotropy = 0; matte.roughness = 0.46; }
   const letters = F.grain ? F.grain.clone() : undefined;      // sunk, so less light reaches it than the plaque round it
-  if (letters) letters.vertexColors = true;
-  const made = meshes('clasp', [['brushed', S.brushed, M.brushedAO], ['polished', S.polished, M.polishedAO], ['inside', S.satin, matte], ['shadow', S.shadow, F.shadow], ['letters', S.grain, letters]]);
+  if (letters) { letters.vertexColors = true; letters.color.set(0xacafb3); }
+  // The plaque is polished, but a true mirror here shows only the page's dark or grey: softened, it stays the
+  // brightest thing on the cover, as in the photographs, and the letters stand dark in it.
+  const plate2 = M.polishedAO ? M.polishedAO.clone() : undefined;
+  if (plate2) { plate2.roughness = 0.24; plate2.color.setScalar(1); }
+  const made = meshes('clasp', [['brushed', S.brushed, M.brushedAO], ['polished', S.polished, M.polishedAO], ['plaque', S.plaque, plate2], ['inside', S.satin, matte], ['shadow', S.shadow, F.shadow], ['letters', S.grain, letters]]);
   group.add(...made);
   if (report) report.clasp = { triangles: Object.values(S).reduce((n, s) => n + s.triangles, 0), drawCalls: made.length, coverLength: o.claspLen };
   return { group, dispose: () => { for (const m of made) m.geometry.dispose(); for (const m of [matte, letters]) if (m) m.dispose(); } };

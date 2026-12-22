@@ -23,7 +23,7 @@ export const BAND = {
   pitch: 10.0,          // outer link to outer link, laid flat
   thickness: 3.4,       // both rows; the link ends are full rounds about it
   archR: 45,            // the links are bowed along the band to this radius
-  claspLen: 30,         // the clasp's cover
+  claspLen: 25,         // the clasp's cover: 24.7 to 25.2 on press-abtw-blue-crystal-J, straightened by its 18 mm width
   claspR: 150,          // the clasp is bowed too, much less
   claspIn: 1.65,        // the 12 o'clock half's last pin lies this far under the cover's edge
   claspOut: 3.3,        // the 6 o'clock half's last pin lies this far outside it, in the clasp's end piece
