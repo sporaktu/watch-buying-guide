@@ -38,6 +38,23 @@ stamp shows only in part in one picture and cannot be read, so the lining is pla
 
 None. Nothing on the watch glows, so the night view shows only its outline.
 
+## Tricks, stated
+
+- **Polished steel** mirrors a mostly empty room, and faces turned from every lamp would go black. Their darkest reflections are lifted to a grey
+  (`lifted()` in `finish.js`); brighter ones are untouched. The two backs are nearly flat mirrors that show one spot of the room, so theirs are
+  lifted further, towards the bright backs in the maker's pictures.
+- **The dial's shine** is held back at low angles. A real gloss lacquer turns into a mirror there, and in this light that hid the print, which the
+  maker's own low pictures still show.
+- **The bezel's inner wall** mirrors the minute track. The strokes in the narrow lip above it are painted, so they do not move with the view.
+- **The engraved letters** are thin floors with a tone of their own, not cut into the steel.
+
+## Estimates
+
+Read off pictures of the watch: 22 crown teeth, the bezel's rings from 16.92 to 17.46 mm, the back's seam at 15.62 and 15.48 mm, the crown boss,
+and the size and place of every engraving. Not measurable in any picture, so estimated: how far the lugs' faces swell (0.02 mm), the radius of
+the crown teeth's crests (0.18), how deep the spring bars' ends sit, and the depth of the glass back's inner wall. The lugs' profile is read
+from the maker's side-on picture of refs 234 and 235, which have the same case.
+
 ## Known faults
 
 - The plain drawn dial, which shows only where neither the 3D model nor its still picture can, says IV at 4 where the watch has IIII, and has a
