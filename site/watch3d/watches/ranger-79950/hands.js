@@ -83,8 +83,8 @@ export function buildHands({ M, frozen = false, report }) {
   group.name = 'hands';
 
   // satin: weak reflection, or a face seen at a slant turns silver
-  const black = new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.hand, metalness: 0, roughness: 0.38,
-    specularIntensity: 0.35, envMapIntensity: 0.7, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+  const black = new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.hand, metalness: 0, roughness: 0.55,
+    specularIntensity: 0.22, envMapIntensity: 0.7, clearcoat: 0.08, clearcoatRoughness: 0.4 });
   // turned down in light, not hue: at full strength the tone mapping washes a lit red out to pink
   const red = new THREE.MeshPhysicalMaterial({ color: RANGER_COLORS.red, metalness: 0, roughness: 0.5,
     envMapIntensity: 0.55, specularIntensity: 0.4 });

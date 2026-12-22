@@ -107,12 +107,30 @@ function thickGlass() {
   });
 }
 
+/** Puts a soft ceiling on what one crystal shell adds: `top` where it lies flat, CRYSTAL.wall where it turns down. */
+function capGlare(m, top) {
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vGlassUp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlassUp = abs( normal.z );');
+    // after the colour space, because the shells are added to the picture in screen values
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vGlassUp;')
+      .replace('#include <colorspace_fragment>', `#include <colorspace_fragment>
+        float glassCap = mix( ${CRYSTAL.wall.toFixed(4)}, ${top.toFixed(4)}, smoothstep( 0.75, 0.95, vGlassUp ) );
+        gl_FragColor.rgb = glassCap * ( 1.0 - exp( - gl_FragColor.rgb / glassCap ) );`);
+  };
+  m.customProgramCacheKey = () => `ranger-crystal-${top.toFixed(4)}`;
+}
+
 function crystal(M) {
   const g = new THREE.Group();
   g.name = 'crystal';
   const outer = M.crystal.clone(), inner = M.crystalInner.clone();
   outer.name = 'rangerCrystal'; inner.name = 'rangerCrystalInner';
   outer.specularIntensity = CRYSTAL.outer; inner.specularIntensity = CRYSTAL.inner;
+  capGlare(outer, CRYSTAL.glare);
+  capGlare(inner, CRYSTAL.glare / 2);
 
   const fall = 0.3, under = [];     // [E] how far the underside's dome falls before it rounds down to the foot
   for (let i = 0; i <= 14; i++) { const r = UNDER_R * i / 14; under.push([r, D.glassUnder - fall * (r / UNDER_R) ** 2]); }

@@ -19,7 +19,10 @@ export const RANGER_COLORS = {
 
 // The crystal: how strongly its two shells reflect. The kit's own strength lays a grey veil over a pale dial, so both are
 // turned down, as on the Black Bay Chrono. bezel.js uses these; dial.js sets its paint with them in place.
-export const CRYSTAL = { outer: 0.09, inner: 0.04 };
+// `glare` is the most the flat top may add to the picture, as a share of full white on screen, and `wall` the same for the
+// rounded shoulder and wall. Without it the top mirrors the key lamp at some angles (az 30, el -35) and the beige goes white
+// with RANGER wiped out; Tudor's crystal is coated and its dial stays beige as it turns.
+export const CRYSTAL = { outer: 0.09, inner: 0.04, glare: 0.045, wall: 0.3 };
 
 /** Tags every material that glows. Numerals and batons are plain black paint: they never get this tag. */
 export function lumeTag(material, strength = 1) {
