@@ -12,7 +12,9 @@
 // shown"; the problem is then the page's last console line. It reads the watch's report from the stage's
 // data-watch3d-report attribute, which the page writes in the same step as it shows the watch. A page with no report
 // fails the run, unless --no-report is given (for shooting a commit from before the attribute existed; the report is
-// then null). It then lets three frames and 250 ms go by and takes the picture of the window. Then it lets the watch
+// then null). It then lets three frames and 250 ms go by and takes the picture: the largest square in the middle of the
+// watch's own canvas, wherever the page has put it. A canvas wider than tall only adds ground at the sides, so the watch
+// is framed the same whatever the viewer's shape. Then it lets the watch
 // run for 2 seconds more and checks again that it is still on screen, so a watch that throws once it is running
 // fails.
 // Meanwhile it records what a console would show: console errors and warnings (the page's own and the browser's, such
@@ -22,7 +24,7 @@
 // or the run fails.
 //
 // Writes <png> only when the watch was on screen, and <json> always:
-//   { url, ok, problem, renderer, timeZone, clock, viewport, report, console: [{ level, text }], pageErrors: [],
+//   { url, ok, problem, renderer, timeZone, clock, viewport, canvas, clip, report, console: [{ level, text }], pageErrors: [],
 //     failedRequests: [{ url, error }] }
 // and prints the same in a few lines.
 //
@@ -60,7 +62,7 @@ if (!chrome || !(+secs > 0) || (scale && !(+scale[1] > 0))) {
   process.exit(2);
 }
 
-const out = { url, ok: false, problem: null, renderer: null, timeZone: null, clock: null, viewport: null, report: null,
+const out = { url, ok: false, problem: null, renderer: null, timeZone: null, clock: null, viewport: null, canvas: null, clip: null, report: null,
   console: [], pageErrors: [], failedRequests: [] };
 const profile = mkdtempSync(join(tmpdir(), 'watch3d-shot-'));
 // Started inside its profile with TMPDIR=., so the socket Chromium makes in its temporary folder has a short path
@@ -75,7 +77,7 @@ const firstLine = t => String(t).split('\n')[0];
 function summary() {
   const r = out.report || {};
   const warnings = out.report && Array.isArray(out.report.warnings) ? out.report.warnings : [];
-  if (out.renderer || out.viewport) console.log(`  renderer: ${out.renderer}; zone ${out.timeZone}; window ${(out.viewport || []).join(' x ')}`);
+  if (out.renderer || out.viewport) console.log(`  renderer: ${out.renderer}; zone ${out.timeZone}; window ${(out.viewport || []).join(' x ')}${out.clip ? `; picture ${out.clip[2]} square at ${out.clip[0]}, ${out.clip[1]}` : ''}`);
   if (out.ok) {
     if (!out.report) console.log(`  report: none (the page wrote no data-watch3d-report)${needReport ? '' : '; allowed by --no-report'}`);
     else console.log(`  report: ${r.watch}, ${r.triangles} triangles, ${r.drawCalls} draw calls, ${r.geometries} geometries, ${r.textures} textures, ${warnings.length} warnings`);
@@ -204,13 +206,18 @@ try {
     const chooser = document.getElementById('dialView');
     return { renderer, report: s.dataset.watch3dReport, label: c.getAttribute('aria-label'), view: chooser ? chooser.value : null,
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, clock: new Date().toString(),
+      canvas: (b => [b.x + scrollX, b.y + scrollY, b.width, b.height])(c.getBoundingClientRect()),
       viewport: [innerWidth, innerHeight, devicePixelRatio] };
   })()`);
   // A camera asked for by cam= that the page ignored (malformed, or out of range) would leave a named view on screen.
   if (new URL(url).searchParams.has('cam') && facts.view !== '') throw new Error(`the page ignored cam= (the view chooser reads ${JSON.stringify(facts.view)})`);
-  Object.assign(out, { view: facts.view, renderer: facts.renderer, timeZone: facts.timeZone, clock: facts.clock, viewport: facts.viewport, label: facts.label });
+  Object.assign(out, { view: facts.view, renderer: facts.renderer, timeZone: facts.timeZone, clock: facts.clock, viewport: facts.viewport, canvas: facts.canvas, label: facts.label });
   try { out.report = facts.report ? JSON.parse(facts.report) : null; } catch (e) { out.report = facts.report; }
-  const shot = await send('Page.captureScreenshot', { format: 'png' });
+  const [cx, cy, cw, ch] = facts.canvas, side = Math.floor(Math.min(cw, ch));
+  const x = Math.round(cx + (cw - side) / 2), y = Math.round(cy + (ch - side) / 2);
+  if (side < 100 || x < 0 || y < 0 || x + side > facts.viewport[0] || y + side > facts.viewport[1]) throw new Error(`the watch's canvas is not wholly in the window (x, y, width, height: ${facts.canvas.join(', ')})`);
+  out.clip = [x, y, side, side];
+  const shot = await send('Page.captureScreenshot', { format: 'png', clip: { x, y, width: side, height: side, scale: 1 } });
   writeFileSync(png, Buffer.from(shot.data, 'base64'));
   // The watch runs on: one whose tick throws a moment later is freed by the stage, and the page leaves the mode.
   await sleep(2000);

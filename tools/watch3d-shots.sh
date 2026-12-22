@@ -7,8 +7,10 @@
 #        tools/watch3d-shots.sh --scale 2 http://127.0.0.1:8773/site/ slide-rule-chronograph /tmp/close \
 #          crown=80,5,60,20,0,6 clasp-under=0,-60,120,0,-30,-20
 #
-# Writes hero.png front.png side.png back.png clasp.png bracelet.png preview.png into <out-dir>: the window at 1440 by
-# 900, with the watch showing in the masthead (?full=1) and its hands at 10:08:30. Each shot gets a fresh profile, so
+# Writes hero.png front.png side.png back.png clasp.png bracelet.png preview.png into <out-dir>: the watch alone, a square
+# from the middle of its canvas in the masthead (?full=1) of a window 1440 by 900 (450 pixels a side while the viewer is
+# half the window tall; the shot tool measures the canvas, so it follows the page), its hands at 10:08:30. Sets shot before
+# 22 December 2026 are the whole window instead. tools/watch3d-sheet.py lays pictures out in a sheet. Each shot gets a fresh profile, so
 # nothing a visit stores changes the next one. preview.png is the slight three-quarter angle used for Discord/Open Graph
 # link previews (PREVIEW_CAM below, also read by tools/embeds.mjs).
 #
@@ -27,8 +29,7 @@
 # millimetres away, and the point looked at in millimetres; see parseCam in site/watch3d/kit/stage.js). A name is
 # lower-case letters, digits and hyphens, and not one of the six views. A cam the page ignores fails the run.
 # --scale N gives the page N device pixels to each CSS pixel (Chromium's --force-device-scale-factor), so the picture
-# is N times as wide and tall: at 2 the masthead's canvas is 800 pixels wide and the Navitimer's head 467 pixels
-# across. N must be above 0. The stage draws at most 2 device pixels a CSS pixel, so more than 2 adds nothing. Compare
+# is N times as wide and tall: at 2 it is 900 pixels a side. N must be above 0. The stage draws at most 2 device pixels a CSS pixel, so more than 2 adds nothing. Compare
 # only sets shot at the same scale.
 #
 # Beside each picture, <view>.json holds what tools/watch3d-shot.mjs recorded for it (it drives Chromium over the
