@@ -31,7 +31,7 @@ export const D = {
   crownX1: 22.55,       // [R] ...to here, then a polished cone in to crownDiscR...
   crownDiscR: 2.0,      // [R] ...and the end disc with the rose in relief
   crownDiscX: 23.35,    // [R] top of the rose
-  crownFlutes: 24,      // [R] pitch 0.87 at the middle of the launch photograph; give or take two
+  crownFlutes: 22,      // [R] counted all round on the 79680's own end-on close-up of the crown
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 17.3,          // [S] coin-edged ring at z = 0...
   backEdgeR: 16.4,      // [S] ...its foot

@@ -67,10 +67,14 @@ export function buildBack({ M, report }) {
     [[D.backR - 0.2, TOOTH_TOP], [D.backR - 0.17, TOOTH_TOP + 0.03], [D.backR - 0.06, (TOOTH_TOP + RING_Z) / 2], [D.backR - 0.015, RING_Z - 0.1], [D.backR, RING_Z], [D.backR, 0.3]],
   ], { segs: 300, shade: (r, z) => (z > TOOTH_TOP - 0.01 && z < TOOTH_TOP + 0.01 && r < TOOTH_R - 0.1 ? 0.2 : 1) });
 
-  for (const [name, geo, mat] of [['case back flat', flat, M.brushed], ['case back coin edge and bevel', merge([turned.toNonIndexed(), coinGeo()]), M.polishedAO]]) {
+  // One flat face mirrors one patch of the room; a slightly rougher satin, a tenth darker, keeps its grain when that patch is a lamp.
+  const satin = M.brushed.clone();
+  satin.name = 'case back satin';
+  satin.color.multiplyScalar(0.9); satin.roughness = 0.3; satin.normalScale = new THREE.Vector2(0.55, 0.55);
+  for (const [name, geo, mat] of [['case back flat', flat, satin], ['case back coin edge and bevel', merge([turned.toNonIndexed(), coinGeo()]), M.polishedAO]]) {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
-    m.castShadow = m.receiveShadow = true;
+    m.castShadow = true; m.receiveShadow = mat === satin; // a mirror shows no shadow
     group.add(m);
   }
   if (report) {

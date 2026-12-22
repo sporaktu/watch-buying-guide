@@ -6,7 +6,7 @@ import { TAU, DEG, lathe, roundPoly, planarUV } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
-import { SHIELD_W, drawShield, drawText, drawArcText, textWidth } from './emblem.js';
+import { SHIELD_W, drawShield, drawGlyph, drawArcText, textWidth } from './emblem.js';
 
 const SINK = 0.25;                        // the plate's edge and the rehaut's foot run on this far past the line where they meet
 const HALF = D.dialR + SINK + 0.05;       // half the width of the dial's canvases, mm
@@ -23,16 +23,18 @@ const WALL = [27, 29, 35], WALL_INK = [84, 88, 98];   // [R] the rehaut and the 
 const DAY = 1.63;
 
 // --- the print, mm ------------------------------------------------------------------------------------------------
-// NOT IN DIMS: read off the front picture by threshold. `wide` is the line's width, met by letter spacing; `gaps` are the
-// spaces between the letters of TUDOR, in capitals; `broad` widens the letters, which are a little wider than the alphabet's.
+// NOT IN DIMS: read off the front picture by threshold: `at` is the left edge of each letter, so every word has its width
+// and its spacing from the watch (launch photograph 7 also has CHRONOMETER 0.08 right of the middle). `broad` widens the
+// alphabet's letters to the printed ones.
 const SHIELD = { h: 1.61, w: 1.28, cy: 6.4 };
-const TUDOR = { cap: 0.9, foot: 4.33, wide: 5.52, v: 0.235, h: 0.15, gaps: [0.27, 0.24, 0.2, 0.15] };
 const LINES = [
-  { text: 'GENEVE', cap: 0.62, foot: 3.4, wide: 3.79 },
-  { text: 'CHRONOMETER', cap: 0.62, foot: -5.95, wide: 7.79 },
-  { text: 'OFFICIALLY CERTIFIED', cap: 0.62, foot: -7.0, wide: 11.0 },
+  { face: 'slab', text: 'TUDOR', cap: 0.9, foot: 4.33, v: 0.21, h: 0.14, broad: 1, at: [-2.76, -1.62, -0.41, 0.67, 1.79] },
+  { text: 'GENEVE', cap: 0.62, foot: 3.4, at: [-1.9, -1.12, -0.53, 0.12, 0.73, 1.45] },
+  { text: 'CHRONOMETER', cap: 0.62, foot: -5.95, at: [-3.79, -3.03, -2.31, -1.65, -0.83, -0.15, 0.64, 1.47, 2.06, 2.72, 3.4] },
+  { text: 'OFFICIALLYCERTIFIED', cap: 0.62, foot: -7.0,
+    at: [-5.47, -4.65, -4.05, -3.44, -3.19, -2.45, -2.21, -1.53, -0.96, -0.5, 0.39, 1.12, 1.79, 2.45, 3.1, 3.36, 3.98, 4.23, 4.93] },
 ];
-const PEN = { v: 0.155, h: 0.135 }, BROAD = 1.06;
+const PEN = { v: 0.15, h: 0.13 }, BROAD = 1.07;
 // SWISS runs from 189.75 to 181.75 degrees and MADE from 178.05 to 170.2, feet outward at r 15.65
 const SWISS_MADE = { feet: 15.65, cap: 0.5, words: [['SWISS', 185.75, 8.0], ['MADE', 174.12, 7.85]] };
 
@@ -73,20 +75,20 @@ function paintPrint(x) {
   drawShield(x, SHIELD.h);
   x.restore();
 
-  const t = TUDOR, sum = t.gaps.reduce((a, b) => a + b, 0), bare = textWidth('slab', 'TUDOR', { v: t.v, gap: 0 });
-  x.save();
-  x.translate(0, t.foot + t.cap / 2);
-  x.scale(t.wide / ((bare + sum) * t.cap), 1);     // within 1% of 1: the gaps are measured
-  drawText(x, 'slab', 'TUDOR', 0, 0, t.cap, t);
-  x.restore();
-
-  for (const { text, cap, foot, wide } of LINES) {
-    const gap = (wide / BROAD / cap - textWidth('grot', text, { v: PEN.v, gap: 0 })) / (text.length - 1);
-    x.save();
-    x.translate(0, foot + cap / 2);
-    x.scale(BROAD, 1);
-    drawText(x, 'grot', text, 0, 0, cap, { ...PEN, gap });
-    x.restore();
+  for (const { face = 'grot', text, cap, foot, at, v = PEN.v, h = PEN.h, broad = BROAD } of LINES) {
+    [...text].forEach((ch, i) => {
+      x.save();
+      x.translate(at[i], foot);
+      x.scale(broad, 1);
+      if (ch === 'U') {        // the alphabet's U has its two serifs all but touching; the watch's stand 0.2 apart
+        x.beginPath();
+        x.rect(-0.1, -0.1, 1.2, 1.2);
+        x.rect(0.395, 0.45, 0.2, 0.6);
+        x.clip('evenodd');
+      }
+      drawGlyph(x, face, ch, cap, { v, h });
+      x.restore();
+    });
   }
   const m = SWISS_MADE;
   for (const [word, deg, span] of m.words) {

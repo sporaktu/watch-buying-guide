@@ -6,11 +6,13 @@ import { D } from './dims.js';
 import { CRYSTAL } from './finish.js';
 
 const SEGS = 480;             // round the bezel, so that a reflection's edge does not wobble
-const SAG = 0.045;            // NOT IN DIMS: [E] the slope is this much full in its middle: a highlight slides over it, from 40 to 32 degrees
+const SAG = 0.014;            // NOT IN DIMS: [E] the slope is this much full in its middle, 37 to 35 degrees: a highlight slides over it and still
+                              // fills it from edge to edge
 const BREAK = 4 * DEG;        // [R] the slope ends at the rounded edge in a line, not a blend: front picture, bright to dark in one pixel
+const BARREL = 2.1, BELLY_Z = 6.42; // NOT IN DIMS: [E] the wall is a slight barrel of this radius, fullest at this height
 const CREST = 0.11;           // [R] rounding at the slope's inner end, the bright line at r 17.95 to 18.1 on launch photograph 7
 const GASKET_Z = 8.85;        // [E] top of the gasket in the gap between crystal and bezel
-const EDGE_STEEL = 0.34;      // [R] strength of the crystal's broken edge, which reads as a bright ring from r 17.05 to 17.45
+const EDGE_STEEL = 0.2;       // [R] strength of the crystal's broken edge, which reads as a bright ring from r 17.05 to 17.45
 
 function part(geo, mat, name, { cast = true, receive = true, order = 0 } = {}) {
   const m = new THREE.Mesh(geo, mat);
@@ -32,19 +34,25 @@ function section() {
   const on = (t) => { const s = 4 * SAG * t * (1 - t); return [edge[0] + dr * t + dz / c * s, edge[1] + dz * t - dr / c * s]; };
   const t1 = 1 - CREST / c, top = on(t1), n = 14;
   const face = Array.from({ length: n + 1 }, (_, i) => on(t1 * i / n));
-  const foot = [D.bezelR, D.bezelEdgeZ - (D.bezelR - D.bezelEdgeR) * Math.tan(slope + tilt + BREAK)];
-  const wall = [[D.bezelR - 0.1, D.bezelZ0], [D.bezelR - 0.03, D.bezelZ0 + 0.02], [D.bezelR, D.bezelZ0 + 0.09], [D.bezelR, 6.5], [D.bezelR, D.bezelWallZ - 0.04],
-    ...curve([D.bezelR, D.bezelWallZ], foot, edge, 16)];
+  // the wall, and the rounding that carries on from it to the slope's foot
+  const belly = (z) => D.bezelR - (z - BELLY_Z) ** 2 / (2 * BARREL), z0 = D.bezelZ0 + 0.09, z1 = D.bezelWallZ;
+  const lean = (z1 - BELLY_Z) / BARREL, k = Math.tan(slope + tilt + BREAK), u = (belly(z1) - edge[0] - lean * (edge[1] - z1)) / (1 - lean * k);
+  const wall = [[belly(z0) - 0.1, D.bezelZ0], [belly(z0) - 0.03, D.bezelZ0 + 0.02]];
+  for (let i = 0; i < 9; i++) { const z = z0 + (z1 - z0) * i / 9; wall.push([belly(z), z]); }
+  wall.push(...curve([belly(z1), z1], [edge[0] + u, edge[1] - u * k], edge, 16));
   // over the crest, down a narrow chamfer and into the inner wall
   const land = [D.bezelInnerR + 0.07, D.bezelTop - 0.035];
   const over = curve(top, [D.bezelCrestR - 0.02, D.bezelTop + 0.012], land, 8);
   return [
-    [[D.bezelR - 1, D.bezelZ0], [D.bezelR - 0.1, D.bezelZ0]],
+    [[D.bezelR - 1, D.bezelZ0], wall[0]],
     wall, face, over,
     [land, [D.bezelInnerR, land[1] - 0.09]],
     [[D.bezelInnerR, land[1] - 0.09], [D.bezelInnerR, D.rehautZ]],
   ];
 }
+
+/** The rounded edge mirrors the dark between bezel, case and strap: on every picture it is a darker line round the slope. */
+const edgeShade = (r, z) => (r < D.bezelEdgeR + 1e-4 || z > D.bezelEdgeZ ? 1 : 0.62 + 0.3 * Math.min(1, Math.max(0, (D.bezelEdgeZ - 0.15 - z) / 0.5)));
 
 function crystal(M) {
   const outer = M.crystal.clone(), inner = M.crystalInner.clone(), edge = M.crystal.clone();
@@ -72,7 +80,7 @@ export function buildBezel({ M, report }) {
     [[D.bezelInnerR, D.glassUnder - 0.03], [r0, D.glassUnder - 0.03]],
     [[r0, D.glassUnder - 0.03], [r0, D.rehautZ - 0.2]],
   ], { segs: 200 });
-  group.add(part(lathe(section(), { segs: SEGS }), M.polished, 'bezel steel'), part(black, M.gasket, 'gasket', { cast: false }), ...crystal(M));
+  group.add(part(lathe(section(), { segs: SEGS, shade: edgeShade }), M.polishedAO, 'bezel steel', { receive: false }), part(black, M.gasket, 'gasket', { cast: false }), ...crystal(M));
 
   if (report) {
     let triangles = 0;

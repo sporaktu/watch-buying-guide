@@ -13,15 +13,19 @@ const IN_X = D.lugGap / 2;
 const BORE_R = D.rehautR + 0.2, FLOOR_Z = 4;
 const WALL_R = D.caseR;       // NOT IN DIMS: [E] the round wall between two lugs, just inside the bezel's edge
 
-const DOME_R = 18;            // NOT IN DIMS: [E] radius of the flank's swell from top to bottom: 0.25 fuller at mid-height than at its edges
+// NOT IN DIMS: [E] the flank's swell from top to bottom: an even curve, SWELL deep for a half height of 3, and along the bevel a
+// roll that leans in by ROLL, all the way for the first ROLL_W[0] below that edge and gone at ROLL_W[1]. The roll follows the
+// edge round the lug's shoulder, so a light band runs along it wherever the watch is seen from. A weaker one ends at the foot.
+const SWELL = 0.09, ROLL = 0.49, ROLL_W = [0.45, 0.95], FOOT_ROLL = 0.3;
 const SKEW = 0.2;             // NOT IN DIMS: [R] the lug falls earlier towards the flank, by this much a mm of x: the tip's end
                               // edge slants 0.23 a mm on the front picture and 0.21 on launch photograph 7
-const BEVEL_PLAN = 0.6;       // NOT IN DIMS: [R] share of the bevel's width seen from above (0.42 to 0.5 of 0.75, front picture)...
-const BEVEL_DROP = 0.8;       // ...and from the side ([S] 0.55 to 0.6, the sibling's side picture)
+const BEVEL_PLAN = 0.35;      // NOT IN DIMS: [R] share of the bevel's width seen from above: with the flank's swell 0.42 to 0.5 on the front picture...
+const BEVEL_PLAN_TIP = 0.25;  // ...less at the tip, so that the satin top's edge stays straight to its corner as it does there
+const BEVEL_DROP = 0.85;      // ...and from the side ([S] 0.55 to 0.6, the sibling's side picture)
 const BEVEL_FROM = 11.5, BEVEL_TO = 20; // NOT IN DIMS: [R] |y| where the bevel starts to widen and where it is widest
 const BROW = 0.045;           // [S] the fine bright line between bevel and flank: that edge is broken by this much
 const FOOT = 0.1;             // NOT IN DIMS: [S] polished hairline between flank and underside
-const GRAIN = 52 * DEG;       // NOT IN DIMS: [R] lug-top brushing against the 3-9 line: 45 beside the bezel, 58 near the tip, all four lugs mirrored
+const GRAIN = 56 * DEG;       // NOT IN DIMS: [R] lug-top brushing against the 3-9 line: 45 beside the bezel, 58 near the tip, all four lugs mirrored
 const TIP_FROM = 24.55;       // lugTop() is followed to here; from there the outline bends upright, to stay inside lugTipY
 const TIP_Z = -0.75;          // [S] it is upright from here down
 const TIP_ROUND = 0.2;        // [S] radius of the tip's bottom corner
@@ -31,17 +35,18 @@ const GROOVE = 0.27;          // NOT IN DIMS: [R] depth of the teeth, same pictu
 const CHAMFER_BACK = 0.33, CHAMFER_FRONT = 0.3; // NOT IN DIMS: [R] how much shorter a tooth's crest is than its foot at each end, front picture
 const RIM_R = 2.63, RIM_X = 22.8;  // NOT IN DIMS: [R] the line round the end disc on the same close-up; from there it swells to the flat
 const FIELD_X = 23.24;        // [E] the end's flat; the rose stands from here to crownDiscX
-const DOME_FROM = 1.5, DOME_FALL = 0.42; // [R] how the disc rounds down to the rim, fitted to the front picture's outline
+const DOME_FROM = 1.5;        // [R] the disc rounds down to the rim from here, fitted to the front picture's outline (domeFall)
 const ROSE_R = 2.15;          // NOT IN DIMS: [R] tip of a barb, 0.66 of the crown's radius on the close-up
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
 const lerp = (a, b, t) => a + (b - a) * t;
 
-function part(geo, mat, name) {
+/** A mirror shows no shadow, so the polished parts take none. */
+function part(geo, mat, name, mirror = false) {
   const m = new THREE.Mesh(geo, mat);
   m.name = name;
-  m.castShadow = m.receiveShadow = true;
+  m.castShadow = true; m.receiveShadow = !mirror;
   return m;
 }
 
@@ -54,9 +59,36 @@ const underAt = (x, y) => lugUnder(unskew(x, y));
 
 /** Height at which the flank is fullest. It comes down with the lug, slowly, so the reflections do not twist. */
 const crest = (y) => 3 - 1.6 * smooth01((Math.abs(y) - 11) / 14.1);
-const bulge = (y, z) => flankX(y) - (z - crest(y)) ** 2 / (2 * DOME_R);
+/** How far a roll has fallen back at a distance d from its edge, and how steeply it leans there. */
+const lean = (d) => 1 - smooth01((d - ROLL_W[0]) / (ROLL_W[1] - ROLL_W[0]));
+const fallen = (d) => {
+  if (d >= ROLL_W[1]) return 0;
+  const w = ROLL_W[1] - ROLL_W[0], u = clamp01((d - ROLL_W[0]) / w);
+  return Math.max(0, ROLL_W[0] - Math.max(0, d)) + w * (0.5 - u + u ** 3 - u ** 4 / 2);
+};
+// The bevel's edge on the flank as a dense line in (y, z) with its outward normals, for distances to it.
+let edgeLine = null;
+function toEdge(y, z) {
+  let best = Infinity, k = 0;
+  for (let i = 0; i < edgeLine.length; i++) { const e = edgeLine[i], d = (e[0] - y) ** 2 + (e[1] - z) ** 2; if (d < best) { best = d; k = i; } }
+  const [ey, ez, ny, nz] = edgeLine[k];
+  return { d: (ey - y) * ny + (ez - z) * nz, ny, nz };
+}
+function setEdge(C) {
+  const pts = C.filter(c => !c.round).map((c) => { const w = bevelWidth(c.m) * BEVEL_DROP; return [c.m - skew(c.m) * (flankX(c.m) - 0.6 - IN_X) - c.nm * w, c.z - c.nz * w, c.nm, c.nz]; });
+  edgeLine = [];
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.01));
+    for (let k = 0; k < n; k++) { const p = a.map((v, q) => lerp(v, b[q], k / n)), l = Math.hypot(p[2], p[3]); edgeLine.push([p[0], p[1], p[2] / l, p[3] / l]); }
+  }
+}
+
+/** The flank without its upper roll, and the whole of it: x at a height z. */
+const plain = (y, z) => flankX(y) - SWELL * ((z - crest(y)) / 3) ** 2 - FOOT_ROLL * fallen(z - lugUnder(y) - FOOT);
+const bulge = (y, z) => plain(y, z) - ROLL * fallen(toEdge(y, z).d);
 const flankNormal = (y, z) => {
-  const h = 0.005, fy = (bulge(y + h, z) - bulge(y - h, z)) / (2 * h), fz = (bulge(y, z + h) - bulge(y, z - h)) / (2 * h), l = Math.hypot(1, fy, fz);
+  const h = 0.005, e = toEdge(y, z), t = ROLL * lean(e.d);
+  const fy = (plain(y + h, z) - plain(y - h, z)) / (2 * h) - t * e.ny, fz = (plain(y, z + h) - plain(y, z - h)) / (2 * h) - t * e.nz, l = Math.hypot(1, fy, fz);
   return [1 / l, -fy / l, -fz / l];
 };
 /** Lower edge of the flank at y. */
@@ -89,6 +121,7 @@ const bevelWidth = (m) => lerp(D.bevelRoot, D.bevelTip, smooth01((m - BEVEL_FROM
 /** One quarter of the body as sheets of rows running from 3 o'clock to the tip. */
 function quarter() {
   const C = sideCurve();
+  setEdge(C);
   // The bevel: for each point of the curve, the end of the satin top (in) and the flank's edge (out).
   const rows = [];
   for (const c of C) {
@@ -98,7 +131,7 @@ function quarter() {
     for (let k = 0; k < 14; k++) {
       yT = c.m - skew(c.m) * (xT - IN_X);
       yE = yT - c.nm * w * BEVEL_DROP; zE = Math.max(c.z - c.nz * w * BEVEL_DROP, footZ(yE));
-      xE = bulge(yE, zE); xT = xE - w * BEVEL_PLAN;
+      xE = bulge(yE, zE); xT = xE - w * lerp(BEVEL_PLAN, BEVEL_PLAN_TIP, c.nm ** 2);
     }
     rows.push({ c, xT, yT, out: [xE, yE, zE], w });
   }
@@ -111,7 +144,7 @@ function quarter() {
   });
 
   // Flank and the hairline at its foot. Where the bevel's edge turns upright at the tip the flank ends.
-  const flank = [], foot = [], J = 19;
+  const flank = [], foot = [], J = 25;
   for (const r of rows) {
     const [, y, z1] = r.out;
     if (flank.length && y < flank[flank.length - 1][0][1] + 1e-4) continue;
@@ -151,7 +184,7 @@ function sheet(q, sx, flip, uv, normal = null) {
   const all = q.slice(1).reverse().map(r => [r, -1]).concat(q.map(r => [r, 1]));
   const g = gridGeo(all.length, q[0].length,
     (i, j, o) => { const p = all[i][0][j]; o[0] = sx * p[0]; o[1] = all[i][1] * p[1]; o[2] = p[2]; },
-    (i, j, o) => uv(all[i][0][j], o), { flip: (sx > 0) === flip });
+    (i, j, o) => uv(all[i][0][j], o, all[i][1]), { flip: (sx > 0) === flip });
   if (normal) {
     const N = g.attributes.normal, nj = q[0].length;
     for (let i = 0; i < all.length; i++) for (let j = 0; j < nj; j++) {
@@ -207,14 +240,14 @@ function grained(g) {
 function body(M) {
   const q = quarter(), T = BRUSH_TILE, bright = [], satin = [];
   const bev = bevelRows(q.bevel), cg = Math.cos(GRAIN), sg = Math.sin(GRAIN);
-  const plain = (p, o) => { o[0] = p[1] / T; o[1] = p[2] / T; };
+  const along = (p, o) => { o[0] = p[1] / T; o[1] = p[2] / T; };
   // At its last rows the foot's strip has no neighbour to take a direction from but the row before, which is enough.
   for (const sx of [1, -1]) {
-    bright.push(sheet(q.flank, sx, false, plain, (r, j) => flankNormal(r[j][1], r[j][2])));
-    bright.push(sheet(q.foot, sx, false, plain));
-    bright.push(sheet(bev, sx, false, plain, (r, j) => r.n[j]));
+    bright.push(sheet(q.flank, sx, false, along, (r, j) => flankNormal(r[j][1], r[j][2])));
+    bright.push(sheet(q.foot, sx, false, along));
+    bright.push(sheet(bev, sx, false, along, (r, j) => r.n[j]));
     satin.push(sheet(q.top, sx, true, (p, o) => { o[0] = (sg * p[3] - cg * p[0]) / T; o[1] = (cg * p[3] + sg * p[0]) / T; }));
-    satin.push(sheet(q.under, sx, false, (p, o) => { o[0] = p[1] / T; o[1] = p[0] / T; }));
+    satin.push(sheet(q.under, sx, false, (p, o, sy) => { o[0] = sy * p[1] / T; o[1] = p[0] / T; }));
     for (const sy of [1, -1]) satin.push(innerFace(q.face, sx, sy));
   }
   // Between two lugs: the round wall behind the end link, the case top under the bezel, and the flat underside.
@@ -224,7 +257,7 @@ function body(M) {
   }
   const bore = lathe([[[BORE_R, D.caseTop], [BORE_R, FLOOR_Z]], [[BORE_R, FLOOR_Z], [0, FLOOR_Z]]], { segs: 120 });
   return { q, meshes: [
-    part(merge(bright), M.polished, 'case flanks and bevels'),
+    part(merge(bright), M.polished, 'case flanks and bevels', true),
     part(grained(merge(satin)), M.brushed, 'case satin faces'),
     part(bore, M.dark, 'case bore'),
   ] };
@@ -282,8 +315,8 @@ function teeth() {
   return S.done();
 }
 
-/** Height of the crown's end over its flat: 0 in the middle, falling to the rim. */
-const domeFall = (r) => -DOME_FALL * (Math.max(0, r - DOME_FROM) / (RIM_R - DOME_FROM)) ** 2;
+/** Height of the crown's end over its middle: all but flat out to DOME_FROM, then rounding down to the rim. */
+const domeFall = (r) => -0.03 * (r / DOME_FROM) ** 2 - 0.33 * (Math.max(0, r - DOME_FROM) / (RIM_R - DOME_FROM)) ** 2;
 
 /** Outline of a line of width w with round ends. */
 function stroke(line, w) {
@@ -296,6 +329,22 @@ function stroke(line, w) {
     return out;
   };
   return [...R, ...cap(n - 1, 1), ...L.reverse(), ...cap(0, -1)];
+}
+
+/** The star round the middle: a raised ring, and from it five points that slope down to their tips. */
+function starGeo(E, at, z0, rise) {
+  const spokes = E.star.map(([x, y]) => [Math.atan2(x, y), Math.hypot(x, y)]).sort((a, b) => a[0] - b[0]), n = spokes.length, rows = [];
+  const tall = Math.max(...spokes.map(p => p[1])), low = Math.min(...spokes.map(p => p[1]));
+  for (let i = 0; i < n; i++) {
+    const [a, r] = spokes[i], next = spokes[(i + 1) % n], da = (next[0] - a + TAU) % TAU;
+    for (let k = 0; k < 2; k++) rows.push([a + da * k / 2, lerp(r, next[1], k / 2)]);
+  }
+  const g = gridGeo(rows.length, 5, (i, j, o) => {
+    const [a, r] = rows[i], tip = (r - low) / (tall - low);
+    const [rad, z] = [[E.ring, z0], [E.ring + 0.004, FIELD_X + rise * 0.7], [E.ring + 0.02, FIELD_X + rise], [r - 0.012, FIELD_X + rise * lerp(0.75, 0.3, tip)], [r, z0]][j];
+    [o[0], o[1]] = at([rad * Math.sin(a), rad * Math.cos(a)]); o[2] = z;
+  }, null, { closedI: true });
+  return g.toNonIndexed();
 }
 
 /** The rose, one barb towards the bezel: lines and star with rounded tops, barbs as ridges, all bent down with the disc. */
@@ -312,8 +361,8 @@ function roseGeo() {
   const circle = (r, n) => Array.from({ length: n }, (_, i) => [r * Math.cos(TAU * i / n), r * Math.sin(TAU * i / n)]);
   for (const p of [...E.petals, ...E.stubs]) raise(stroke(p, E.petalW));
   for (const p of E.dashes) raise(stroke(p, E.dashW));
-  raise(E.star, circle(E.ring, 48));
   raise(circle(E.dot, 24));
+  list.push(starGeo(E, at, z0, rise));
   // A barb: every point of its outline is joined to the ridge on its centre line, highest at the foot, nothing at the tip.
   const P = [];
   for (const b of E.barbs) {
@@ -350,7 +399,7 @@ function crown(M) {
   const V = D.crownR - GROOVE, disc = [[RIM_R, RIM_X - 0.02], [RIM_R, FIELD_X + domeFall(RIM_R) - 0.03], [RIM_R - 0.012, FIELD_X + domeFall(RIM_R) - 0.008]];
   const dome = [];
   for (let i = 0; i <= 14; i++) { const r = lerp(RIM_R - 0.03, DOME_FROM, i / 14); dome.push([r, FIELD_X + domeFall(r)]); }
-  dome.push([0.7, FIELD_X], [0, FIELD_X]);
+  for (const r of [1.2, 0.9, 0.6, 0.3, 0]) dome.push([r, FIELD_X + domeFall(r)]);
   const turned = lathe([
     [[D.crownTubeR, 19.4], [D.crownTubeR, D.crownX0 + 0.02]],
     [[D.crownTubeR - 0.1, D.crownX0], [V, D.crownX0]],
@@ -361,7 +410,7 @@ function crown(M) {
   const g = merge([turned.toNonIndexed(), teeth(), roseGeo()]);
   g.rotateY(Math.PI / 2);
   g.translate(0, 0, D.crownZ);
-  return part(g, M.polishedAO, 'crown');
+  return part(g, M.polishedAO, 'crown', true);
 }
 
 export function buildCase({ M, report }) {

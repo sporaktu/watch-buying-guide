@@ -9,7 +9,6 @@ export const COL = {
   dialShade: [37, 43, 77],   // [R] targets on screen, straight on, 10% a channel
   dialMid: [54, 67, 112],
   dialBright: [92, 118, 169],
-  dial: '#2c3f7c',           // the metal's own blue, a first value: dial.js sets it against rendered pictures
   print: '#eef0f4',          // [R] white print with a faint silver sheen
   lume: '#eeefee',           // [R] 222 221 225 in a dim photograph, 225 226 225 on the front picture: neutral white
   night: '#55edb0',          // [S] green, 126 229 195 at the exposed core of the sibling's glow; Tudor's own Ranger lume picture is the same mint
