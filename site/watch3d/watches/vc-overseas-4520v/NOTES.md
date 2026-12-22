@@ -109,8 +109,8 @@ The seconds hand, the prints, the cross and the date do not glow, in the picture
 The display case is nearly black between its lamps, so flat mirrors went black in it: the links' flanks, the case's sides, the
 crown's cap and the low half of the bezel. `mirrorSteel` in `finish.js` gives this watch's polished steel a least light there,
 brighter above than below, with less of it on the bezel, whose dark side is what shows its notches. The parts get this steel in
-place of the kit's (`index.js`). It is off in the plain light, at night and on the wrist. The darkest polished face in the six
-views is now the foot of the bezel, 47 of 255 on a ground of 11; it is dark on the maker's front picture too. The calfskin and
+place of the kit's (`index.js`). It is off in the plain light, at night and on the wrist. In the six views the
+darkest polished faces measured there are now the bezel's foot and its notch walls, 61 to 66 of 255 on a ground of 11. The calfskin and
 its stitching take more of the case's room than the kit gives matt parts, or they sank into the ground.
 
 ## On the wrist
@@ -172,7 +172,7 @@ crown fall on top of the maker's.
 
 ## Measures
 
-- 18 script files, about 3,800 lines.
+- 18 script files, about 3,900 lines.
 - On the steel bracelet: 308,135 triangles, 124 draw calls, 20 textures. Rubber strap: 267,549 triangles, 101 draw calls.
   Calfskin strap: 366,415 triangles, 103 draw calls. The budget is 850,000 triangles and 300 draw calls.
 - Triangles by part (steel): case and crown 34,502, bezel and crystal 25,200, dial 9,006, hands 2,343, back and movement 76,017,
@@ -190,7 +190,8 @@ All on the graphics card (ANGLE, NVIDIA RTX 5090) unless a line says otherwise, 
   `side-crown=90,0,75,0,0,2` `lug=-28,35,42,-10,22,2` `underlug=25,-55,60,0,-24,-6` `clasp-top=0,-75,45,0,0,-52`
   `clasp-side=90,-15,70,0,0,-45` `links=-35,45,60,0,30,-8` `inside=143,12,50,0,-28,-28` `back-tip=155,14,42,0,0,0`
   `back-low=205,-18,42,0,0,0`
-- On the real page it was ready in 5.8 seconds and drew 60 frames a second at 900 by 900 and a scale of 2, measured once on a
+- On the wrist, one page load for each strap: all four stops at 193 mm, and the steel bracelet at 160 mm too. No messages.
+- On the real page it was ready in 5.2 seconds and drew 60 frames a second at 900 by 900 and a scale of 2, measured once on a
   card that other builds were using too. The straps stay dark in the night view.
 - Console: no messages. The flat dial: no messages, with and without WebGL.
 - In a real page with the clock running: the time and date are the reader's own, the watch turns when dragged, the night view
