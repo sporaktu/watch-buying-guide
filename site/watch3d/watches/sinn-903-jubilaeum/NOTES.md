@@ -110,8 +110,8 @@ In the studio light the titanium takes its reflections from `tent`, not from the
 lamp's warm tint off the satin parts. Medians in front view, ours against Sinn's studio picture: lugs towards 12 (214, 210, 205)
 and (243, 240, 235), lugs towards 6 (205, 201, 195) and (227, 224, 219), satin links (186, 182, 174) and (153, 145, 135), scale
 ring at 5 o'clock (249, 244, 235) and (242, 235, 227). The display-case light puts its own room in place of the tent. There the
-polished titanium carries a `sparkle` strength of 2.4, so that a face turned away from every lamp stays dark grey and not black,
-and the satin one of 0.8.
+polished titanium carries a `sparkle` strength of 1.8 and the satin one of 0.8, and `lifted` keeps a polished face that is turned
+away from every lamp at mid-grey instead of black.
 
 ## Estimates
 

@@ -83,6 +83,25 @@ function neutral(m) {
   return m;
 }
 
+/**
+ * In the display case a polished face turned away from every lamp mirrors a nearly black room. Sinn's polished titanium is
+ * never darker than mid-grey, so there its darkest reflections are lifted to that; what is brighter keeps its own. Only
+ * there: the case gives a material a room about 0.2 strong, the studio 1, and night next to none.
+ */
+function lifted(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
+      #ifdef USE_ENVMAP
+      { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
+        float least = 0.15 * smoothstep( 0.08, 0.2, envMapIntensity ) * ( 1.0 - step( 0.6, envMapIntensity ) ) * smoothstep( 0.002, 0.02, light );
+        outgoingLight *= pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 ) / light; }
+      #endif
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => 'sinn-903 lifted';
+  return m;
+}
+
 /** Call once in build(). F.dispose() frees the room. */
 export function makeFinish(M, renderer) {
   const F = {};
@@ -101,9 +120,7 @@ export function makeFinish(M, renderer) {
     m.userData.sparkle = { strength: 0.8 };         // ...and the display-case light, which has its own balance, is given that back
   }
   neutral(F.tiSatin); neutral(F.tiSatinAO); F.neutral = neutral;
-  // In the display-case light a polished face away from every lamp mirrors only a dim room and would go black: titanium's
-  // are kept grey by a stronger room.
-  for (const m of [F.tiPolished, F.tiPolishedAO]) m.userData.sparkle = { room: 'sharp', strength: 2.4 };
+  for (const m of [F.tiPolished, F.tiPolishedAO]) lifted(m).userData.sparkle = { room: 'sharp', strength: 1.8 };
   F.dispose = () => { if (room) room.dispose(); };
   F.tiBlast = T.blasted;                                                                                // grounds of engravings
   F.dark = new THREE.MeshStandardMaterial({ color: 0x12110f, metalness: 0.4, roughness: 0.7 });         // behind seams and in holes
