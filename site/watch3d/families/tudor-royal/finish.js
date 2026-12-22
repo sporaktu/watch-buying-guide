@@ -45,8 +45,20 @@ function makeSteel(M, rooms) {
   return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: brightSteel(M.polishedAO, rooms), facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08) };
 }
 
+/** The blue of the light blue dials' markers and hands: polished metal under a deep blue coat. Only a face wears it. */
+function makeBlue(M) {
+  const coat = (hex, rough, floor) => {
+    const c = M.polished.clone();
+    c.color.set(hex); c.roughness = rough;
+    c.emissive.set(0x0b4f86); c.emissiveIntensity = floor;
+    return c;
+  };
+  const facet = coat(0x2f7ab4, 0.36, 0.30);      // [R] from (8,60,105) on the dark side to (74,131,178) on the lit one
+  return { polished: coat(0x2f7ab4, 0.2, 0.25), satin: facet, polishedAO: facet, facet, flat: facet, rib: facet, numeral: coat(0x2b6ea6, 0.36, 0.28) };
+}
+
 /** One set of each metal, shared by the parts: a part that wants another shade clones first. */
-export function makeTrims(M, rooms) { return { gold: makeGold(M), steel: makeSteel(M, rooms) }; }
+export function makeTrims(M, rooms) { return { gold: makeGold(M), steel: makeSteel(M, rooms), blue: makeBlue(M) }; }
 
 /** Lume, by day in the face's own white or cream, tagged for the night view (kit/stage.js). */
 export function makeLume(M, day) {

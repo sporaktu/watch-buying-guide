@@ -6,26 +6,30 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, merge, xform, planarUV, rng } from '../../kit/geo.js';
 import { polar, onCircle } from '../../kit/type.js';
 import { makeLume } from './finish.js';
-import { drawShield, windows } from './emblem.js';
+import { drawShield, windows as shieldWindows } from './emblem.js';
+import { pearlOver, pearlShine } from '../../kit/pearl.js';
 import romanOf from './roman.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
-  const { D } = size;
-  const { numerals, railroad, ROMAN_SWISS } = size.part(romanOf);
+  const { D } = size, own = (name, value) => size.own('dial', name, value);
+  const { numerals, railroad, ROMAN_SWISS, TRACK_MID } = size.part(romanOf);
+  const HAS_DAY = D.dayR0 !== undefined, HAS_DATE = D.dateX0 !== undefined;     // the 36 has no day, the 30 neither
 
-  const HALF = 15.3, SIZE = 4096, SURF_SIZE = 2048;   // the dial canvases: half-extent in mm, pixels
+  const HALF = own('HALF', 15.3), SIZE = 4096, SURF_SIZE = 2048;   // the dial canvases: half-extent in mm, pixels
 
   // NOT IN DIMS: the date window, its figures too, sits a little above the 3 o'clock line: its frame runs y -1.17 to 1.35 [R]
-  const DATE_Y = 0.09;
+  const DATE_Y = own('DATE_Y', 0.09);
   // NOT IN DIMS: the day's baseline; D.dayTextR (12.3) leaves the letters low in the opening, they run r 12.37 to 13.57 [R]
   const DAY_BASE = 12.37;
   const DAY = { cap: 1.2, stroke: 0.175, max: 20.7 };              // [R]; the longest names are condensed to +-max degrees
-  const DATE = { cap: 1.46, w: 0.83, gap: 0.15, stroke: 0.195 };     // [R] a figure's height and width, the gap, the stroke
-  const STROKE_W = 0.25;                                            // [R] the minute strokes
+  const DATE = own('DATE', { cap: 1.46, w: 0.83, gap: 0.15, stroke: 0.195 });     // [R] a figure's height and width, the gap, the stroke
+  const STROKE_W = own('STROKE_W', 0.25);                                            // [R] the minute strokes
   // [R] strokes stand only between the hours (each hour has its lume dot alone), and none at 29 and 31, under the words
-  const STROKES = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && i !== 29 && i !== 31);
-  const STICK_HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
+  const BARE = own('BARE', [29, 31]), STROKES = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && !BARE.includes(i));
+  // the hours with a full stick; D.marker3R0, where a size has it, is the short one beside the date
+  const STICK_HOURS = own('STICK_HOURS', [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]);
+  const SET_HOURS = own('SET_HOURS', [12, 6, 9]);                   // the numerals that stay on a dial with diamonds
   const STICK_WALL = 0.27;                                          // [E] how high the sticks' sides stand off the dial
   const FRAME_LIP = 0.05;                                           // [E] the frames end this far above the discs
   const FLANGE = 0.25;                                              // the rehaut runs on under the steel ring by this much
@@ -96,18 +100,18 @@ export default (size) => {
   const row = (x, str, boxes, y, cap, t) => [...str].forEach((ch, i) => glyph(x, ch, boxes[i][0], boxes[i][1], y, y + cap, t));
 
   // [R] every letter's left and right edge on the picture. The two lower lines are not quite centred there: nor are they here.
-  const LINES = [
+  const LINES = own('LINES', [
     ['GENEVE', [[-1.98, -1.3], [-1.21, -0.67], [-0.54, 0.02], [0.15, 0.69], [0.72, 1.37], [1.42, 1.99]], 4.62, 0.72, 0.165],
     ['CHRONOMETER', [[-4.03, -3.4], [-3.3, -2.71], [-2.6, -1.97], [-1.94, -1.24], [-1.14, -0.54], [-0.47, 0.22], [0.29, 0.99], [1.13, 1.69],
       [1.76, 2.28], [2.39, 2.91], [3.01, 3.64]], -5.86, 0.62, 0.15],
     ['OFFICIALLYCERTIFIED', [[-5.36, -4.66], [-4.59, -4.1], [-4, -3.47], [-3.4, -3.26], [-3.16, -2.53], [-2.43, -2.29], [-2.22, -1.59],
       [-1.52, -1.07], [-0.96, -0.51], [-0.54, 0.08], [0.36, 0.99], [1.1, 1.62], [1.72, 2.35], [2.39, 2.94], [3.01, 3.15], [3.29, 3.78],
       [3.87, 4.01], [4.13, 4.69], [4.79, 5.39]], -6.83, 0.62, 0.15],
-  ];
+  ]);
   // [R] SWISS and MADE in the track: each letter's first and last degree, reading left to right (tops towards the centre)
-  const SWISS = { r0: 14.27, r1: 14.77, t: 0.1, set: [
+  const SWISS = own('SWISS', { r0: 14.27, r1: 14.77, t: 0.1, set: [
     ['S', 191.02, 189.4], ['W', 189.25, 186.6], ['I', 186.5, 185.95], ['S', 185.75, 184.1], ['S', 183.9, 182.2],
-    ['M', 177.65, 175.4], ['A', 175.25, 173.2], ['D', 172.95, 171], ['E', 170.65, 168.95]] };
+    ['M', 177.65, 175.4], ['A', 175.25, 173.2], ['D', 172.95, 171], ['E', 170.65, 168.95]] });
 
   // [R] how heavy the print is: S and T are TUDOR's serifs and stems, for a letter 1 tall; k thins its other strokes, and the sans with
   // them; heavy is what the shield's bars gain. Tudor prints the dark dials finer: the same letters in the same boxes, about two thirds
@@ -122,7 +126,7 @@ export default (size) => {
     x.closePath(); x.fill();
   }
   const SERIF = {
-    T: { w: 0.95, at: [-2.7, -1.8], draw(x, { S, T, k }) {
+    T: { w: 0.95, draw(x, { S, T, k }) {
       const m = 0.475, a = m - T / 2, b = m + T / 2;
       box(x, a, 0, b, 1); box(x, a - 0.19, 0, b + 0.19, S); box(x, 0, 1 - S, 0.95, 1);
       for (const s of [-1, 1]) {
@@ -132,7 +136,7 @@ export default (size) => {
       }
       bracket(x, a, S, -1, 1); bracket(x, b, S, 1, 1); bracket(x, a, 1 - S, -1, -1); bracket(x, b, 1 - S, 1, -1);
     } },
-    U: { w: 1.07, at: [-1.63, -0.61], draw(x, { S, T, k }) {
+    U: { w: 1.07, draw(x, { S, T, k }) {
       const l0 = 0.12, l1 = l0 + T, r1 = 0.94, r0 = r1 - 0.14 * k, y = 0.36;
       box(x, l0, y, l1, 1); box(x, r0, y, r1, 1);
       box(x, 0, 1 - S, l1 + 0.13, 1); box(x, r0 - 0.14, 1 - S, 1.07, 1);
@@ -141,7 +145,7 @@ export default (size) => {
       x.lineTo(r0, y); x.ellipse((l1 + r0) / 2, y, (r0 - l1) / 2, y - 0.12 * k, 0, TAU, Math.PI, true);
       x.closePath(); x.fill();
     } },
-    D: { w: 0.99, at: [-0.44, 0.5], draw(x, { S, T, k }) {
+    D: { w: 0.99, draw(x, { S, T, k }) {
       const l0 = 0.13, l1 = l0 + T, i = l1 - 0.02, c = 0.99 - 0.25 * k;
       box(x, l0, 0, l1, 1); box(x, 0, 0, 0.45, S); box(x, 0, 1 - S, 0.45, 1);
       x.beginPath();
@@ -149,14 +153,14 @@ export default (size) => {
       PATH(x, [i, 1 - S], [0.46, 1 - S], [c - 0.09, 1 - S, c, 0.74, c, 0.5], [c, 0.26, c - 0.09, S, 0.46, S], [i, S]); x.closePath();
       x.fill('evenodd');
     } },
-    O: { w: 1.09, at: [0.61, 1.65], draw(x, { S, T, k }) {
+    O: { w: 1.09, draw(x, { S, T, k }) {
       x.beginPath();
       x.ellipse(0.545, 0.5, 0.545, 0.52, 0, 0, TAU);
       const a = 0.545 - 0.27 * k;
       x.moveTo(0.545 + a, 0.5); x.ellipse(0.545, 0.5, a, 0.52 - S, 0, 0, TAU);
       x.fill('evenodd');
     } },
-    R: { w: 1.07, at: [1.69, 2.7], draw(x, { S, T, k }) {
+    R: { w: 1.07, draw(x, { S, T, k }) {
       const l0 = 0.13, l1 = l0 + T, i = l1 - 0.02, e = 0.93, c = e - T;
       box(x, l0, 0, l1, 1); box(x, 0, 0, l1 + 0.12, S); box(x, 0, 1 - S, 0.45, 1);
       bracket(x, l0, S, -1, 1); bracket(x, l1, S, 1, 1);
@@ -167,8 +171,10 @@ export default (size) => {
       x.beginPath(); PATH(x, [0.42, 0.5], [0.68, 0.48], [0.93, S], [1.07, S], [1.07, 0], [0.78, 0]); x.closePath(); x.fill();
     } },
   };
-  const TUDOR = { y: 5.6, h: 0.94 }, SHIELD = { y: 7.745, h: 1.69 };     // [R]
-  const APART = { up: 0.44, down: 0.45 };      // [R] on the dials with numerals the same print stands that much further from the middle
+  // [R] at: where each letter stands, from its left to its right edge
+  const TUDOR = own('TUDOR', { y: 5.6, h: 0.94, at: { T: [-2.7, -1.8], U: [-1.63, -0.61], D: [-0.44, 0.5], O: [0.61, 1.65], R: [1.69, 2.7] } });
+  const SHIELD = own('SHIELD', { y: 7.745, h: 1.69 });     // [R]
+  const APART = own('APART', { up: 0.44, down: 0.45 });      // [R] on the dials with numerals the same print stands that much further from the middle
 
   // ------------------------------------------------------------------------------------------------ the painter
   // One drawing, run with two sets of paints. Surface: green is roughness times the material's, blue metalness.
@@ -183,10 +189,11 @@ export default (size) => {
 
   function paintDial(x, pal, face) {
     x.fillStyle = pal.ground; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+    x.lineCap = 'butt';
+    if (face.pearl && pal.shade) pearlOver(x, HALF, { ...face.pearl, ground: pal.ground });
     // the brushing: many short fine scratches along the radii, light and dark
     const r = rng(23);
-    x.lineCap = 'butt';
-    for (let n = 0; n < SUNRAY.rays; n++) {
+    if (!face.pearl) for (let n = 0; n < SUNRAY.rays; n++) {
       const a = r() * TAU, r0 = Math.sqrt(r()) * HALF, r1 = Math.min(HALF, r0 + 0.5 + r() * r() * 6), s = Math.sin(a), c = Math.cos(a);
       x.strokeStyle = n & 1 ? pal.light : pal.dark;
       x.globalAlpha = Math.min(1, (0.0125 + 0.03 * r()) * pal.alpha);
@@ -195,7 +202,7 @@ export default (size) => {
     }
     x.globalAlpha = 1;
     if (pal.shade) {        // [R] the dial darkens over its last half millimetre, under the rehaut
-      const g = x.createRadialGradient(0, 0, 14.3, 0, 0, D.dialR);
+      const g = x.createRadialGradient(0, 0, D.dialR - 0.8, 0, 0, D.dialR);
       g.addColorStop(0, `rgba(${face.edge[0]},0)`); g.addColorStop(0.5, `rgba(${face.edge[0]},0.12)`); g.addColorStop(1, `rgba(${face.edge[1]},0.45)`);
       x.fillStyle = g; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
     }
@@ -209,9 +216,10 @@ export default (size) => {
     drawShield(x, 0, SHIELD.y + up, SHIELD.h);
     // [R] in black the shield is printed heavier than the emblem's drawing: its windows are smaller, its outline the same
     x.lineWidth = 2 * weight.heavy; x.lineJoin = 'miter';
-    if (weight.heavy) for (const w of windows(SHIELD.h, 0, SHIELD.y + up)) { x.beginPath(); w.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.stroke(); }
-    for (const g of Object.values(SERIF)) {
-      x.save(); x.translate(g.at[0], TUDOR.y + up); x.scale((g.at[1] - g.at[0]) / g.w, TUDOR.h); g.draw(x, weight); x.restore();
+    if (weight.heavy) for (const w of shieldWindows(SHIELD.h, 0, SHIELD.y + up)) { x.beginPath(); w.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.stroke(); }
+    for (const [ch, g] of Object.entries(SERIF)) {
+      const [left, right] = TUDOR.at[ch];
+      x.save(); x.translate(left, TUDOR.y + up); x.scale((right - left) / g.w, TUDOR.h); g.draw(x, weight); x.restore();
     }
     for (const [str, boxes, y, cap, t] of LINES) row(x, str, boxes, y > 0 ? y + up : y - down, cap, t * weight.k);
     const made = roman ? ROMAN_SWISS : SWISS, stroke = made.t * (roman ? 1 : weight.k), rm = (made.r0 + made.r1) / 2, h = (made.r1 - made.r0) / 2;
@@ -416,8 +424,8 @@ export default (size) => {
     const warn = m => report.warnings.push(`dial: ${m}`);
     const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
     const size = Math.min(SIZE, renderer.capabilities.maxTextureSize);
-    const own = [];                                  // what dispose() frees
-    const keep = o => { own.push(o); return o; };
+    const mine = [];                                 // what dispose() frees
+    const keep = o => { mine.push(o); return o; };
     const add = (name, g, m, cast = false) => {
       const mesh = new THREE.Mesh(keep(g), m);
       mesh.name = name; mesh.receiveShadow = true; mesh.castShadow = cast;
@@ -432,7 +440,7 @@ export default (size) => {
       paintDial(x, pal, face);
       const at = (mx, my) => x.getImageData(Math.round(px / 2 + mx * k), Math.round(px / 2 - my * k), 1, 1).data;
       // the T's stem, the stroke at 1 minute (or the track at 5), and plain dial below the centre
-      const stem = at(-2.25, 6.07 + (roman ? APART.up : 0)), mark = at(...(roman ? polar(14.63, 30) : polar(14.47, 6))), plain = at(0, -3);
+      const [left, right] = TUDOR.at.T, stem = at((left + right) / 2, TUDOR.y + TUDOR.h / 2 + (roman ? APART.up : 0)), mark = at(...(roman ? polar(TRACK_MID, 30) : polar((D.trackR0 + D.trackR1) / 2, 6))), plain = at(0, -0.2 * D.dialR);
       return { c, ms: Math.round(performance.now() - t0), stem, mark, plain };
     };
     const BLUE = blueOf(face), col = paint(size, colours(face)), srf = paint(Math.min(SURF_SIZE, size), surfaces(face));
@@ -445,35 +453,43 @@ export default (size) => {
     // --- the plate, cut through for the two windows
     const ground = keep(new THREE.MeshPhysicalMaterial({
       map, roughnessMap: surf, metalnessMap: surf, roughness: sun.rough, metalness: 1, ior: sun.ior, specularColor: new THREE.Color(...sun.sheen),
-      anisotropy: SUNRAY.anisotropy, anisotropyMap: keep(sunrayMap()), clearcoat: 0.06, clearcoatRoughness: 0.3, 
+      anisotropy: SUNRAY.anisotropy, anisotropyMap: face.pearl ? null : keep(sunrayMap()), clearcoat: 0.06, clearcoatRoughness: 0.3,
     }));
     ground.name = 'sunray and print';
-    const dateOut = dateSides(D.dateFrameX0, D.dateFrameX1, D.dateFrameH), dayOut = daySides(D.dayFrameR0, D.dayFrameR1, D.dayFrameHalf);
+    if (face.pearl) { ground.anisotropy = 0; keep(pearlShine(ground, face.pearl)); }
+    const dateOut = HAS_DATE && dateSides(D.dateFrameX0, D.dateFrameX1, D.dateFrameH), dayOut = HAS_DAY && daySides(D.dayFrameR0, D.dayFrameR1, D.dayFrameHalf);
     const shape = new THREE.Shape();
     shape.absarc(0, 0, D.dialR + 0.05, 0, TAU, false);
-    for (const sides of [dateOut, dayOut]) shape.holes.push(new THREE.Path(sides.flatMap(s => s.slice(0, -1)).map(p => new THREE.Vector2(p[0], p[1]))));
+    for (const sides of [dateOut, dayOut]) if (sides) shape.holes.push(new THREE.Path(sides.flatMap(s => s.slice(0, -1)).map(p => new THREE.Vector2(p[0], p[1]))));
     add('dial plate', planarUV(new THREE.ShapeGeometry(shape, 90), HALF).translate(0, 0, D.dialZ), ground);
 
     // --- the windows' frames, the discs under them, and a dark floor below everything
     // stamped in the dial and lacquered with it; the champagne's are the markers' gold
-    let frames = metal.satin;
-    if (face.frames) { frames = keep(metal.satin.clone()); frames.color.set(face.frames); frames.emissive.set(face.frames); frames.emissiveIntensity = 0.12; }
-    const zLow = D.discZ + FRAME_LIP, zEnd = D.discZ - 0.03;
-    add('window frames', merge([
-      frameGeo(dateOut, dateSides(D.dateX0, D.dateX1, D.dateH), D.dialZ, zLow, zEnd),
-      frameGeo(dayOut, daySides(D.dayR0, D.dayR1, D.dayHalf), D.dialZ, zLow, zEnd),
-    ]), frames);
-    const day = dayDisc(aniso, face.disc), date = dateDisc(aniso, face.disc);
-    for (const [name, d] of [['day disc', day], ['date disc', date]]) add(name, d.g, keep(new THREE.MeshPhysicalMaterial({ map: keep(d.map), roughness: 0.8, metalness: 0, specularIntensity: 0.2 })));
+    const zLow = D.discZ + FRAME_LIP, zEnd = D.discZ - 0.03, windows = [], discs = {};
+    if (HAS_DATE) { windows.push(frameGeo(dateOut, dateSides(D.dateX0, D.dateX1, D.dateH), D.dialZ, zLow, zEnd)); discs.date = dateDisc(aniso, face.disc); }
+    if (HAS_DAY) { windows.push(frameGeo(dayOut, daySides(D.dayR0, D.dayR1, D.dayHalf), D.dialZ, zLow, zEnd)); discs.day = dayDisc(aniso, face.disc); }
+    if (windows.length) {
+      let frames = metal.satin;
+      if (face.frames) { frames = keep(metal.satin.clone()); frames.color.set(face.frames); frames.emissive.set(face.frames); frames.emissiveIntensity = 0.12; }
+      add('window frames', merge(windows), frames);
+    }
+    for (const [name, d] of Object.entries(discs)) add(`${name} disc`, d.g, keep(new THREE.MeshPhysicalMaterial({ map: keep(d.map), roughness: 0.8, metalness: 0, specularIntensity: 0.2 })));
     add('dial underside', new THREE.CircleGeometry(D.dialR + 0.05, 64).translate(0, 0, D.discZ - 0.1), M.gasket);
 
-    // --- the applied markers: numerals, or sticks with a lume dot at every hour
-    if (roman) add('numerals', numerals(), metal.numeral, true);
+    // --- the applied markers: numerals, on some dials with diamonds between them, or sticks with a lume dot at every hour
+    if (roman) {
+      const set = face.markers === 'roman-diamonds';
+      add('numerals', numerals(set ? SET_HOURS : undefined), metal.numeral, true);
+      if (set) {
+        const { default: diamondsOf } = await import('./diamonds.js');
+        for (const [g, m, name] of size.part(diamondsOf).diamonds({ M, metal })) add(name, g, m, false);
+      }
+    }
     else {
       const z0 = D.dialZ - 0.05, wall = D.dialZ + STICK_WALL;
       // cut facets in the soft-sheened metal: a true mirror this small shows only a lamp or the black room
       const sticks = STICK_HOURS.map(h => xform(stick(D.markerR0, D.markerR1, D.markerW, z0, wall, D.markerTop, true), { rz: -h * 30 * DEG }));
-      sticks.push(xform(stick(D.marker3R0, D.markerR1, D.markerW, z0, wall, D.markerTop, false), { rz: -90 * DEG }));
+      if (D.marker3R0 !== undefined) sticks.push(xform(stick(D.marker3R0, D.markerR1, D.markerW, z0, wall, D.markerTop, false), { rz: -90 * DEG }));
       add('sticks', merge(sticks), metal.facet, true);
       const R = D.lumeDotD / 2, top = D.dialZ + 0.07;
       const dot = () => lathe([[[R, z0], [R, top - 0.035]], [[R, top - 0.035], [R - 0.03, top - 0.01], [R - 0.09, top - 0.002], [0, top]]], { segs: 28 });
@@ -497,7 +513,7 @@ export default (size) => {
       const d = now.getDate(), w = now.getDay(), key = `${w} ${d}`;
       if (key === shown) return;
       shown = key;
-      day.draw(DAYS[w]); date.draw(d);
+      discs.day?.draw(DAYS[w]); discs.date?.draw(d);
       if (report.dial) { report.dial.day = DAYS[w]; report.dial.date = d; }
     };
     tick(new Date());
@@ -509,14 +525,14 @@ export default (size) => {
       if (o.geometry.attributes.position.array.some(v => !Number.isFinite(v))) warn(`${o.name} has a point that is not a number`);
       triangles += n; if (o.castShadow) casters += n;
     });
-    const spans = Object.fromEntries(DAYS.map(n => { const s = setDay(n); return [n, [+s.half.toFixed(2), +s.k.toFixed(2)]]; }));
-    for (const [n, [half]] of Object.entries(spans)) if (half > 21) warn(`${n} spans +-${half} degrees, over 21`);
+    const spans = HAS_DAY && Object.fromEntries(DAYS.map(n => { const s = setDay(n); return [n, [+s.half.toFixed(2), +s.k.toFixed(2)]]; }));
+    for (const [n, [half]] of Object.entries(spans || {})) if (half > 21) warn(`${n} spans +-${half} degrees, over 21`);
     if (triangles > 40000) warn(`${triangles} triangles, over 40000`);
     report.dial = {
       day: DAYS[+shown.split(' ')[0]], date: +shown.split(' ')[1], triangles, shadowCasterTriangles: casters, paintMs: [col.ms, srf.ms],
       pxPerMm: +(size / (2 * HALF)).toFixed(1), minuteStrokes: roman ? 60 : STROKES.length, daySpans: spans, rehautShows: [+mirror(D.dialR).toFixed(2), +mirror(D.rehautR).toFixed(2)],
     };
-    return { group, tick, dispose() { for (const o of own) o.dispose(); } };
+    return { group, tick, dispose() { for (const o of mine) o.dispose(); } };
   }
 
   return { buildDial };

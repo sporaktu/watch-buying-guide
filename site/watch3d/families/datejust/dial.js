@@ -10,7 +10,8 @@ import { mmCanvas, onCircle } from '../../kit/type.js';
 import { coronetSolid, drawCoronet } from './coronet.js';
 import { faceOf } from './faces.js';
 import { PRINT, WHITE } from './finish.js';
-import { relief } from './relief.js';
+import { relief } from '../../kit/gems.js';
+import { PEARL_SHINE, pearlTexture } from '../../kit/pearl.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -669,40 +670,16 @@ export default (size) => {
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) { return uGround; }`,
     // Mother-of-pearl: pearlMap()'s clouds, each lighting up and dying down on its own as the light and the eye move over it.
     pearl: `uniform vec3 uGround; uniform sampler2D uPearl;
+    ${PEARL_SHINE}
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
       vec3 p = texture2D( uPearl, at / ${(2 * HALF).toFixed(4)} + 0.5 ).rgb;
       vec2 lean = normalize( eye + lamp ).xy;
-      float shine = sin( 31.0 * p.r + 19.0 * p.g + 11.0 * lean.x + 7.0 * lean.y );
-      return uGround * ( 2.0 * p ) * ( 1.0 + 0.09 * shine );
+      return uGround * ( 2.0 * p ) * pearlShine( p, lean );
     }`,
   };
 
-  /**
-   * Mother-of-pearl as data, drawn once with a fixed seed: soft clouds of white with faint grey, pink and green, flat along the shell's growth.
-   * Half grey is the ground's own colour; the shares are read by eye off 126234-0019 [E].
-   */
   let pearl = null;
-  function pearlMap() {
-    if (pearl) return pearl;
-    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
-    const x = c.getContext('2d');
-    let seed = 126234;
-    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
-    x.fillStyle = 'rgb(128,128,128)'; x.fillRect(0, 0, S, S);
-    const TINTS = [[152, 151, 148], [146, 147, 145], [111, 113, 110], [147, 124, 122], [110, 140, 118], [114, 128, 146], [136, 135, 122]];
-    for (const [count, size_, alpha] of [[70, 200, 0.5], [260, 85, 0.26], [350, 40, 0.1]]) for (let i = 0; i < count; i++) {
-      const [r, g, b] = TINTS[Math.floor(next() * TINTS.length)], w = size_ * (0.5 + next());
-      x.save(); x.translate(next() * S, next() * S); x.rotate(-0.35 + 0.5 * (next() - 0.5)); x.scale(1, 0.45);
-      // a scallop: thickest at its upper edge, which stays crisp, and fading below
-      const fade = x.createRadialGradient(0, w * 0.45, w * 0.1, 0, w * 0.2, w);
-      fade.addColorStop(0, `rgba(${r},${g},${b},0)`); fade.addColorStop(0.68, `rgba(${r},${g},${b},${alpha})`); fade.addColorStop(1, `rgba(${r},${g},${b},0)`);
-      x.fillStyle = fade; x.beginPath(); x.arc(0, w * 0.2, w, 0, TAU); x.fill();
-      x.restore();
-    }
-    pearl = new THREE.CanvasTexture(c);
-    pearl.colorSpace = THREE.NoColorSpace;
-    return pearl;
-  }
+  const pearlMap = () => (pearl ??= pearlTexture());     // the shell's clouds (kit/pearl.js)
   // The strokes of the brushing, three sizes of them: as wide at the edge as in the middle (their number doubles outward, one count fading into
   // the next) and a mm or two long, each starting where it likes. Strokes finer than a screen dot fade out.
   const BRUSHED = `

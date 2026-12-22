@@ -256,5 +256,5 @@ export default (size) => {
     return { group };
   }
 
-  return { buildBezel, buildCrystal };
+  return { buildBezel, buildCrystal, steelRing, underside };      // the last two for the bezel with stones (gem-bezel.js)
 };

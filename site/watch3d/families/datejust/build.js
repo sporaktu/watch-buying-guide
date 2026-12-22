@@ -31,7 +31,7 @@
 //   crystal.js  'crystal'   the sapphire and its gasket (meshes named 'crystal...').
 //   fluted.js   'bezel'     the fluted ring in the smooth one's place: 74 flutes on the 41, 76 on the 36.
 //   gem-bezel.js 'bezel'    the ring set with brilliants, for the sizes that have one; same place.
-//   relief.js   the painted light on small raised metal and on stones, for the parts that carry them.
+//   kit/gems.js the set stones, their settings and the painted light on small raised metal, shared with the Tudor Royal.
 //   faces.js, roman.js, diamonds.js   the dials of every size: a row of data for each, and the layouts the bars do not cover.
 //   jubilee.js, jubilee-clasp.js      the five-row bracelet and its clasp, in the Oyster's place, with the same names and duties.
 //   hands.js    'hands'     exactly one child per hand ('hour', 'minute', 'seconds') plus 'cap'; each turned only by rotation.z.

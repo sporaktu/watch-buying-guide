@@ -11,6 +11,7 @@
 //                a dark floor in them (buildCase); the crown (buildCrown). Not the back, not the bezel.
 //   bezel.js     everything above the case top outside D.ringR0: the notched bezel and the polished steel ring inside it
 //                (buildBezel), and the crystal (buildCrystal, meshes named 'crystal...').
+//   gem-bezel.js the bezel set with diamonds, in the notched one's place; diamonds.js: the set stones among the hour markers.
 //   dial.js      dial, print, markers, the windows with their discs, and the rehaut from the dial's edge up to the steel ring. Sets
 //                day and date from the time it is given. faces.js: what each dial looks like. roman.js: the applied numerals.
 //   hands.js     three hands, hubs and the pin; one child per hand under a group named 'hands'.
@@ -18,7 +19,7 @@
 //   bracelet.js  both halves from the case's slots to the last pins, and the pins in the gaps.
 //   clasp.js     the closed folding clasp between the last pins: end piece, catch, cover, shield, blades, hinges.
 //   finish.js    the metals. trim(metal) is what the bezel, the crown, the slim rows and the clasp's shield are made of: 'gold' or
-//                'steel'; a face's markers and hands have their own (faces.js).
+//                'steel'; a face's markers and hands have their own, gold, steel or blue (faces.js).
 //   rooms.js     the light room the polished steel mirrors.
 import { inVersions } from '../../kit/versions.js';
 import { makeTrims } from './finish.js';
@@ -32,7 +33,10 @@ const FIXED = [
 ];
 const UNITS = {
   face: { key: (m) => m.dial, parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
-  ring: { key: (m) => `${m.bezel} ${m.metal}`, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./case.js'), 'buildCrown']] },
+  ring: { key: (m) => `${m.bezel} ${m.metal}`, parts: (m) => [
+    m.bezel === 'diamonds' ? ['bezel', () => import('./gem-bezel.js'), 'buildGemBezel'] : ['bezel', () => import('./bezel.js'), 'buildBezel'],
+    ['crown', () => import('./case.js'), 'buildCrown'],
+  ] },
   band: { key: (m) => m.metal, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']] },
 };
 
