@@ -19,6 +19,36 @@ import { mmCanvas, polar } from '../../kit/type.js';
 // The blue. The metal's own colour, not what is seen: set so that the front view shows Chopard's #34486b (COL.dialSeen).
 const BLUE = { color: 0x4c6185, metalness: 0.72, roughness: 0.44, relief: 0.78 };
 const RING = { color: 0x2a3548, metalness: 0.55, roughness: 0.5, grain: 0.16 };
+// The most light the dial's metal may mirror, as an unstamped dial would see it: what it sees from in front. The studio's
+// lamps stand where a tipped dial mirrors them (from 58 degrees below 3 times this much light, from lower right 8 times),
+// and the blue went pale there, where the maker's stays as deep or turns darker. Over HOLD everything the metal mirrors is
+// turned down together, so the furrows keep their contrast. EDGE: how white the metal turns at a grazing look.
+const HOLD = 1.15, EDGE = 0.25;
+function steady(m) {
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        material.specularF90 = ${EDGE.toFixed(2)};`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        {
+          const vec3 EYE = vec3( 0.2126, 0.7152, 0.0722 );
+          float seen = 0.0, a2 = pow4( material.roughness );
+          #ifdef USE_ENVMAP
+            seen += dot( getIBLRadiance( geometryViewDir, nonPerturbedNormal, 0.6 ), EYE );
+          #endif
+          #if NUM_DIR_LIGHTS > 0
+            for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
+              vec3 l = directionalLights[ i ].direction;
+              float nh = saturate( dot( nonPerturbedNormal, normalize( l + geometryViewDir ) ) ), q = nh * nh * ( a2 - 1.0 ) + 1.0;
+              seen += step( 0.0, dot( nonPerturbedNormal, l ) ) * dot( directionalLights[ i ].color, EYE ) * a2 / ( PI * q * q ) / ( 4.0 * max( 0.2, dot( nonPerturbedNormal, geometryViewDir ) ) );
+            }
+          #endif
+          float held = min( 1.0, ${HOLD.toFixed(3)} / max( seen, 1e-4 ) );
+          reflectedLight.indirectSpecular *= held; reflectedLight.directSpecular *= held;
+        }`);
+  };
+  m.customProgramCacheKey = () => 'alpine eagle dial';
+  return m;
+}
 const FLOOR = 0.78;         // how much of its light the deepest furrow's floor loses
 
 const SIZE = 2048, HALF = 13.5;            // the maps: 76 texels a mm over the whole field
@@ -332,7 +362,7 @@ export async function buildDial({ M, F, report }) {
   const add = (name, g, m) => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; group.add(o); return o; };
 
   // The field: flat, with the window cut out of its edge (which lies under the ring) and a hole for the hands' post.
-  const st = stamping(M.maxAniso), blue = F.dial.clone();
+  const st = stamping(M.maxAniso), blue = steady(F.dial.clone());
   blue.color.setHex(BLUE.color); blue.metalness = BLUE.metalness; blue.roughness = BLUE.roughness;
   blue.map = st.map; blue.normalMap = st.normalMap; blue.normalScale.setScalar(BLUE.relief);
   own.push(blue, st.map, st.normalMap);
@@ -344,7 +374,7 @@ export async function buildDial({ M, F, report }) {
   add('dial, stamped field', planarUV(new THREE.ShapeGeometry(shape, 24).translate(0, 0, D.dialZ), HALF), blue);
 
   // The ring, its small lip and step; the window's bevelled frame and walls; the post's collar. One plain blue.
-  const ringMat = F.dial.clone(), grain = texture(normals(pebbles(512, 1, 3, 31).map(v => v * 0.006), 512, 0.012, true), 512, M.maxAniso, { repeat: true });
+  const ringMat = steady(F.dial.clone()), grain = texture(normals(pebbles(512, 1, 3, 31).map(v => v * 0.006), 512, 0.012, true), 512, M.maxAniso, { repeat: true });
   ringMat.color.setHex(RING.color); ringMat.metalness = RING.metalness; ringMat.roughness = RING.roughness; ringMat.vertexColors = true;
   ringMat.normalMap = grain; ringMat.normalScale.setScalar(RING.grain); own.push(ringMat, grain);
   const r0 = D.ringR0, body = strip2(lathe([[[D.dialR + 0.04, D.ringZ], [r0 + 0.035, D.ringZ]], [[r0 + 0.035, D.ringZ], [r0, D.ringZ - 0.035]], [[r0, D.ringZ - 0.035], [r0, D.dateZ - 0.02]]], { segs: 300 }));

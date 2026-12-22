@@ -36,16 +36,35 @@ vec3 room( vec3 d ) {
   return v * vec3( 0.992, 0.997, 1.0 );
 }`;
 
-/** The room as an environment map: { steel, dispose() }. The stage does not own it, so the watch frees it. */
+// The second room, for the broad flat mirrors: the bracelet's caps and wrist-side faces, the clasp, and the case's own caps
+// and flank blocks. Each of them shows a patch of a few degrees, so in the bezel's room above any that met a dark card
+// turned into a black slab, where Chopard's front picture has every cap between 230 and 255. This one is pale all round:
+// slow waves of light, never under 0.45, so that neighbours differ in tone and none is darker than mid-grey.
+// (It is written so that the text also runs as JavaScript, for the check in NOTES.md that adds up what each face mirrors.)
+export const PALE = `
+float pale( float x, float y, float z ) {
+  float a = atan( y, z );                                                            // round the 3-9 axis, as the band runs
+  float band = 0.92 + 0.36 * sin( 3.0 * a + 1.2 ) + 0.09 * sin( 11.0 * a );
+  float fold = 6.0 * y + 4.0 * z;                                                    // toward 3 and 9, where that angle closes up
+  float wall = 0.86 + 0.3 * sin( fold ) + 0.08 * sin( 2.0 * fold + 1.0 );
+  return mix( band, wall, smoothstep( 0.7, 0.95, abs( x ) ) );
+}`;
+
+/** The two rooms as environment maps: { steel, pale, dispose() }. The stage does not own them, so the watch frees them. */
 export function makeRoom(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, toneMapped: false, depthWrite: false,
-    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vDir; ${STEEL}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
-  });
-  scene.add(new THREE.Mesh(geo, mat));
-  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
-  geo.dispose(); mat.dispose(); pmrem.dispose();
-  return { steel: target.texture, dispose() { target.dispose(); } };
+  const pmrem = new THREE.PMREMGenerator(renderer), geo = new THREE.SphereGeometry(50, 48, 32);
+  const bake = (code, call) => {
+    const scene = new THREE.Scene(), mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, toneMapped: false, depthWrite: false,
+      vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+      fragmentShader: `varying vec3 vDir; ${code}\nvoid main() { vec3 d = normalize( vDir ); gl_FragColor = vec4( ${call}, 1.0 ); }`,
+    });
+    scene.add(new THREE.Mesh(geo, mat));
+    const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
+    mat.dispose();
+    return target;
+  };
+  const steel = bake(STEEL, 'room( d )'), pale = bake(PALE, 'pale( d.x, d.y, d.z ) * vec3( 0.992, 0.997, 1.0 )');
+  geo.dispose(); pmrem.dispose();
+  return { steel: steel.texture, pale: pale.texture, dispose() { steel.dispose(); pale.dispose(); } };
 }

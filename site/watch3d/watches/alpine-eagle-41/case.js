@@ -97,7 +97,7 @@ function cap(sy, out) {
   const dark = [];
   for (const s of [-1, 1]) dark.push(sheet([19, D.shoulderY, 23.1].map(y => [2.8, 3.08].map(x => [s * x, y, topAt(y) - 0.35])), null, s > 0));
   const rz = sy > 0 ? 0 : Math.PI;
-  for (const [list, to] of [[parts, out.polished], [brushed, out.brushed], [dark, out.shadow]]) for (const p of list) to.push(xform(p, { rz }));
+  for (const [list, to] of [[parts, out.bright], [brushed, out.brushed], [dark, out.shadow]]) for (const p of list) to.push(xform(p, { rz }));
 }
 
 // The flank block's outline, (|y|, x), from the front picture's silhouette (both sides; the picture gives 20.6 to 20.7 at
@@ -117,13 +117,13 @@ function block(s, out) {
   const inset = poly.map((p, i) => [p[0] - nor[i][0] * E, p[1] - nor[i][1] * E]);
   const f = s < 0;
   // The outline runs from +y to -y; columns run from the top down or outwards.
-  const add = (fn) => out.polished.push(sheet(poly.map((p, i) => fn(p, inset[i])), null, f));
+  const add = (fn) => out.bright.push(sheet(poly.map((p, i) => fn(p, inset[i])), null, f));
   add((p, q) => [19.6, 20.05].map(r => { const c = inw(q, Math.min(r, R(q))); return P(c, up(r)); }).concat([P(q, up(R(q)))]));
   add((p, q) => [P(q, up(R(q))), P(p, up(R(p)) - EZ)]);
   add((p) => [0, 0.5, 1].map(t => P(p, lerp(up(R(p)) - EZ, dn(R(p)), t))));
   add((p) => [P(p, dn(R(p))), P(inw(p, Math.min(19.95, R(p) - 0.05)), 0.03), P(inw(p, 19.3), 0.03)]);
   // The block's two ends, which stand a little clear of the barrel.
-  for (const e of [1, -1]) { const q = [[16, 10.85], [17.1, 10.85]].map(([x, y]) => [x, y * e]); out.polished.push(facet((s * e > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0]).map(k => [P(q[0], 0.03), P(q[0], 6.0), P(q[1], up(20.25) - 0.1), P(q[1], 0.17)][k]))); }
+  for (const e of [1, -1]) { const q = [[16, 10.85], [17.1, 10.85]].map(([x, y]) => [x, y * e]); out.bright.push(facet((s * e > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0]).map(k => [P(q[0], 0.03), P(q[0], 6.0), P(q[1], up(20.25) - 0.1), P(q[1], 0.17)][k]))); }
 }
 
 /** The low polished step the bezel stands on, left out where the caps cross it, and the bore behind everything. */
@@ -170,7 +170,7 @@ function crown(out) {
 }
 
 export async function buildCase({ F, report }) {
-  const group = new THREE.Group(), out = { brushed: [], polished: [], shadow: [], blasted: [] };
+  const group = new THREE.Group(), out = { brushed: [], polished: [], bright: [], shadow: [], blasted: [] };
   for (const sx of [1, -1]) { for (const sy of [1, -1]) lug(sx, sy, out); block(sx, out); }
   for (const sy of [1, -1]) cap(sy, out);
   step(out); crown(out);

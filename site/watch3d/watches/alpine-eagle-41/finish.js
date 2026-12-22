@@ -7,6 +7,7 @@
 // every steel part here is a copy of the kit's steel in a slightly whiter tone, and mirrors this watch's own light room
 // (room.js). Use F's steels, not M's.
 import * as THREE from '../../vendor/three.module.js';
+import { PALE } from './room.js';
 
 // Colours as sRGB hex; where each was sampled is in research/watch3d/alpine-eagle-41.md.
 export const COL = {
@@ -25,10 +26,35 @@ export const COL = {
   // (the movement's plating, gilt and rose gold are in movement.js, beside the finishes that use them)
 };
 
+// The display case swaps every room for one that is nearly black between its lamps, and there the caps went black again.
+// CASE_FILL is how much of the pale room they keep under it; the lamps still flash far over that.
+const CASE_FILL = 0.42;
+
+/** Polished steel for the broad flat faces (the caps, the clasp, the flank blocks): it mirrors the pale room. */
+function capSteel(kit, room) {
+  const m = kit.clone(), fill = { value: 0 };
+  m.color.setHex(COL.steel);
+  if (!room) return m;
+  m.envMap = room.pale; m.envMapIntensity = 1;
+  m.onBeforeRender = () => { fill.value = m.envMap === room.pale ? 0 : CASE_FILL; };   // by day and by night the room is its own
+  m.onBeforeCompile = (s) => {
+    s.uniforms.caseFill = fill;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        vec3 capRay = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+        vec3 capLeast = caseFill * pale( capRay.x, capRay.y, capRay.z ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + capLeast * capLeast );`);
+  };
+  m.customProgramCacheKey = () => 'alpine eagle cap steel';
+  return m;
+}
+
 /** room: makeRoom()'s, or nothing for the kit's studio. */
 export function makeFinish(M, room) {
   const F = {}, lit = (m, k = 1) => { if (room) { m.envMap = room.steel; m.envMapIntensity = k; } return m; };
-  for (const k of ['polished', 'brushed', 'polishedAO', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); }
+  for (const k of ['polished', 'brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); }
+  F.bright = capSteel(M.polished, room);          // the case's caps and flank blocks, the clasp
+  F.polishedAO = capSteel(M.polishedAO, room);   // the links
   // Sand-blasted steel, no direction to it: the crown's field behind the rose, the clasp's blades' flanks.
   F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.55 }));
   // Applied numerals, batons and hands: rhodium. Polished is the kit's M.rhodium; this is the matt top of a marker.

@@ -80,7 +80,7 @@ export async function buildClasp({ F, report }) {
   const inner = mark.map(c => ({ outer: insetPoly(ccw(c.outer), LINE), holes: c.holes.map(h => insetPoly(ccw(h), -LINE)) }));
   const floor = merge(inner.map(c => flat(c.outer, c.holes, H - CUT)));
   const cut = merge([...mark.map((c, i) => flat(ccw(c.outer), [inner[i].outer], H - CUT)), ...mark.flatMap((c, i) => c.holes.map((h, j) => flat(inner[i].holes[j], [h], H - CUT))), walls(mark.map(c => c.outer), H - CUT, H, true), walls(mark.flatMap(c => c.holes), H - CUT, H, false)]);
-  add(top.applyMatrix4(M), F.polished, 'clasp cap top');
+  add(top.applyMatrix4(M), F.bright, 'clasp cap top');
   add(floor.applyMatrix4(M), F.engraveFloor, 'clasp engraving');
   add(cut.applyMatrix4(M), F.engrave, 'clasp engraving line');
 
@@ -93,16 +93,16 @@ export async function buildClasp({ F, report }) {
   const bowHalf = [...curve(BOW_TOP).slice(1).reverse()], end = round([16.95, 7.45], 0.83, -60, 62, 10);
   const under = high.map(([a, b]) => [a, b - 0.05]), side = [...under.slice().reverse(), ...end, ...bowHalf];   // from the middle out along the arm, round the end and back
   const slotTop = curve(SLOT, 4), slot = [...slotTop.map(([a, b, t]) => [a, b - t / 1]), ...slotTop.slice().reverse().map(([a, b, t]) => [a, b + t / 1])];
-  slab(K, [...side, [0, BOW_TOP[0][1]], ...mirror(side)], -W.bow, W.bow, 0.12, X, 'polished', 'polished', { holes: [slot, mirror(slot)] });
+  slab(K, [...side, [0, BOW_TOP[0][1]], ...mirror(side)], -W.bow, W.bow, 0.12, X, 'bright', 'bright', { holes: [slot, mirror(slot)] });
   for (const s of [1, -1]) slab(K, round([s * PIVOT[0], PIVOT[1]], PIVOT_R, 0, 360, 28).slice(0, -1), -W.arm - 0.12, W.arm + 0.12, 0.1, X, 'satin', 'satin');
-  slab(K, box(-HOUSING[0], HOUSING[1], HOUSING[0], HOUSING[2], 0.1), -W.housing, W.housing, 0.1, X, 'polished', 'brushed');
-  slab(K, box(-COVER[0], COVER[1], COVER[0], COVER[2], 0.2), -W.housing - 0.15, W.housing + 0.15, 0.12, X, 'polished', 'polished');
+  slab(K, box(-HOUSING[0], HOUSING[1], HOUSING[0], HOUSING[2], 0.1), -W.housing, W.housing, 0.1, X, 'bright', 'brushed');
+  slab(K, box(-COVER[0], COVER[1], COVER[0], COVER[2], 0.2), -W.housing - 0.15, W.housing + 0.15, 0.12, X, 'bright', 'bright');
   slab(K, box(-3.6, 1.2, 3.6, 3.4, 0.1), -W.arm, W.arm, 0.05, X, 'blasted', 'blasted');   // the arms' inner ends, pinned to the two links
 
   // --- the pushers: bars that run in under the links and stand out of the flanks ---
   const flank = bandWidth(l.sB) / 2, P = PUSH, x1 = flank + P.out, slope = P.half - P.flat;
   const bar = [[W.arm - 0.3, -P.half], [x1 - slope, -P.half], [x1, -P.flat], [x1, P.flat], [x1 - slope, P.half], [W.arm - 0.3, P.half]];
-  for (const o of [bar, mirror(bar)]) slab(K, o, P.z0, P.z1, 0.22, (a, b, h) => [a, b, Z + h], 'polished', 'brushed', { grain: 1 });
+  for (const o of [bar, mirror(bar)]) slab(K, o, P.z0, P.z1, 0.22, (a, b, h) => [a, b, Z + h], 'bright', 'brushed', { grain: 1 });
 
   for (const [name, g] of Object.entries(K.geometries())) add(g, F[name], `clasp ${name}`);
 
