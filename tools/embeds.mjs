@@ -122,7 +122,8 @@ function loadData() {
   const sortedNames = brands.map((b) => b.name).sort((a, b) => b.length - a.length);
   for (const w of watches) {
     const wn = w.name.toLowerCase();
-    const matchedName = sortedNames.find((bn) => wn === bn.toLowerCase() || wn.startsWith(bn.toLowerCase() + ' '));
+    const starts = (bn) => wn === bn.toLowerCase() || wn.startsWith(bn.toLowerCase() + ' ');
+    const matchedName = sortedNames.find(starts) || picksData.rows[Object.keys(picksData.rows).find(starts)];   // "Grand Seiko": as the picks do
     if (!matchedName) throw new Error(`3D watch "${w.id}" (${w.name}) did not match any brand in brands.json`);
     byName.get(matchedName).watches.push(w);
     w.brandName = matchedName;
