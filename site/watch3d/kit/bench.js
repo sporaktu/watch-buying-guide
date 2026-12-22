@@ -383,7 +383,8 @@ export async function makeBench(canvas, options) {
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, size.w, size.h);
     } else { size.scale = scaleOf(show[0]); overlay.draw(show, { size, look: (s) => look(s, s.rect.w, s.rect.h, scaleOf(s)), paint }); }
-    if (display.on) display.glare();
+    // Not over the overlay: it takes a white dial's tint and the outlines for reflections, and blurs what is to be measured.
+    if (display.on && mode === 'side') display.glare();
     if (night.level > 0) night.halo(glow);
     for (const s of seats) if (s.group) s.group.visible = true;
   }

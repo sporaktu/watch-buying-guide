@@ -59,7 +59,7 @@ The size on the screen is the model's. The labels are the makers' figures, and t
 
 Each watch is drawn by itself, with its depth, into a picture of its own; one pass then sorts the pictures by depth at each
 pixel and lays them over each other. So no watch's materials are touched, and a see-through watch does not show its own
-insides through itself.
+insides through itself. The case light's glare is left off here: it burnt out white dials and blurred the outlines.
 
 The dial's centre is x = y = 0 in every watch. The case back is the lowest point of the head within 15 mm of that centre (lugs
 often reach lower); the top is the highest within 6 mm, which leaves out a date magnifier, as makers do. The parts that go
