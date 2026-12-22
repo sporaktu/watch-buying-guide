@@ -152,9 +152,12 @@ a close-up at 58 pixels a millimetre.
 Two rows are outside 3%: the 24's height, and the lugs, whose outline in our picture is 3 to 4% narrow, and 6% at the upper tips. That is the page's
 camera, which stands 130 to 180 mm away where the maker's stood far off, so whatever lies lower than the bezel looks smaller. Checked in numbers: the
 model's own outline seen from 700 mm is within 0.4% of the maker's above and 0.5 to 1.5% (2% at the very tips) below, and seen from the page's camera
-it is our picture within 0.2 mm. The height of the triangle at 12 was not measured: at this size its point runs into the coronet.
+it is our picture within 0.2 mm. The bezel's slope makes the 24 look shorter from close by for the same reason: worked out from afar the
+model's 24 and 12 are 1.99 and 2.23 high, against 2.06 and 2.26 on the maker's picture. The height of the triangle at 12 was not measured: at this size its point runs into the coronet.
 
-SIZE_LINE
+Size: 765,121 triangles as the page counts them (shadow passes included), 95 draw calls, 22 textures; 766,867 to 768,067 and 97 when the minute
+hand passes under the lens. The code is 3,956 lines in 16 files. One picture, from starting the browser to the finished file, took about 6 seconds
+on an RTX 5090, so loading and building the watch takes less than that.
 
 ## Checks run on the finished watch
 
