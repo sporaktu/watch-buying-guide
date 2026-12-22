@@ -41,7 +41,7 @@ const UNDER_IN_R = D.backR - 0.2;
 // Crown. Ratios to its 5.94 mm read on crown-wornandwound-1, side-wornandwound-1 and side-crown-1500.
 const BORE_R = 3.12, BORE_X = 19.2, BORE_LIP = 0.05;   // the hollow it sits in: 0.15 of air round it
 const FLUTE_DEPTH = 0.15, FLUTE_SHARE = 0.8;           // [E] rounded hollows, a fifth of the pitch left as land
-const RIM_R = 2.55, GROUND_R = 2.2, GROUND_DROP = 0.17, GS_W = 3.16;
+const RIM_R = 2.55, GROUND_R = 2.2, GROUND_DROP = 0.17, GROUND_COL = 0x55514c, GS_W = 3.16;
 const HOLE_LIP = 0.1;         // [E] countersink of the lug's drilled hole
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -335,15 +335,20 @@ function crown(F) {
   // round one flute: the land's two edges close together so that they stay crisp, the hollow a shallow arc between
   const h = FLUTE_SHARE / 2, us = [-h - 0.012, -h, -h * 0.8, -h * 0.55, -h * 0.28, 0, h * 0.28, h * 0.55, h * 0.8, h, h + 0.012, 0.5], cols = [];
   for (let k = 0; k < n; k++) for (const u of us) cols.push([(k + u) * TAU / n, Math.abs(u) >= h ? Rc : Rc - FLUTE_DEPTH * (1 - (u / h) ** 2)]);
-  const prof = [];                              // [radius of the turned blank, height]
-  for (let i = 0; i <= 7; i++) prof.push([lerp(Rc - 0.42, Rc + 0.001, i / 7), z0 + 0.3 * i / 7]);
-  prof.push([Rc + 0.001, lerp(z0 + 0.3, z1 - 0.34, 0.5)]);
-  for (let i = 0; i <= 11; i++) prof.push([lerp(Rc + 0.001, low - 0.02, i / 11), z1 - 0.34 + 0.2 * i / 11]);
-  prof.push([RIM_R + 0.06, z1], [RIM_R - 0.06, z1 + 0.02]);
-  const body = gridGeo(prof.length, cols.length, (i, j, o) => {
-    const rr = Math.min(prof[i][0], cols[j][1]);
-    o[0] = rr * Math.cos(cols[j][0]); o[1] = rr * Math.sin(cols[j][0]); o[2] = prof[i][1];
-  }, null, { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = 1 - 0.3 * (Rc - cols[j][1]) / FLUTE_DEPTH * (i < prof.length - 2 ? 1 : 0); } });
+  // Each column runs up its flute and stops exactly where the hollow leaves the turned blank, at both ends. So the arches
+  // are clean curves with a crease along them, not steps of the grid.
+  const c0 = z0 + 0.3, c1 = z1 - 0.34, drop = FLUTE_DEPTH + 0.02;
+  const footAt = (r) => c0 - 0.3 * (Rc - r) / 0.42, archAt = (r) => c1 + 0.2 * (Rc - r) / drop;
+  const ring = (rows, at, tone) => gridGeo(rows, cols.length, (i, j, o) => {
+    const [r, z] = at(i / (rows - 1), cols[j][1]);
+    o[0] = r * Math.cos(cols[j][0]); o[1] = r * Math.sin(cols[j][0]); o[2] = z;
+  }, null, { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = tone((Rc - cols[j][1]) / FLUTE_DEPTH); } });
+  const body = merge([
+    ring(2, (t, r) => [lerp(Rc - 0.42, r, t), lerp(z0, footAt(r), t)], () => 0.7),
+    ring(4, (t, r) => [r, lerp(footAt(r), archAt(r), t)], (d) => 1 - 0.3 * d),
+    ring(3, (t, r) => [lerp(r, low - 0.02, t), lerp(archAt(r), z1 - 0.14, t)], () => 1),
+    ring(3, (t) => [lerp(low - 0.02, RIM_R - 0.06, t), lerp(z1 - 0.14, z1 + 0.02, t)], () => 1),
+  ]);
   const e = 0.12, f = 0.05, zg = z2 - GROUND_DROP;
   const smooth = lathe([
     [[2.2, -0.1], [2.2, z0 + 0.02]],
@@ -357,9 +362,12 @@ function crown(F) {
   const ground = lathe([[[GROUND_R + 0.02, zg], [GROUND_R / 2, zg], [0, zg]]], { segs: 72 });
   const k = GS_W / 2.82, relief = new THREE.ExtrudeGeometry(markShapes(GS_DIAL, k), { depth: GROUND_DROP - 0.09, bevelThickness: 0.06, bevelSize: 0.055, bevelOffset: -0.06, bevelSegments: 2, curveSegments: 1 });
   relief.translate(0, 0, zg - 0.01);
+  // darker than the blasted metal elsewhere, as on both close pictures: the raised letters must stand out from it
+  const matt = F.tiBlast.clone();
+  matt.color.set(GROUND_COL);
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(body, F.tiMirrorAO, 'crown flutes'), part(smooth, F.tiMirror, 'crown rim'), part(ground, F.tiBlast, 'crown ground'), part(relief, F.tiMirror, 'crown GS'));
+  g.add(part(body, F.tiMirrorAO, 'crown flutes'), part(smooth, F.tiMirror, 'crown rim'), part(ground, matt, 'crown ground'), part(relief, F.tiMirror, 'crown GS'));
   g.matrixAutoUpdate = false;
   g.matrix.makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)).setPosition(BORE_X, 0, D.crownZ);
   return g;
@@ -374,7 +382,7 @@ export async function buildCase({ F, report }) {
   group.add(
     part(merge(all.mirror), F.tiMirror, 'case shoulders and flanks'),
     part(merge([...all.satin, mid.floor]), F.tiSatin, 'case tops, undersides and lug insides'),
-    part(merge([...all.bore, mid.recess]), F.tiMirrorAO, 'case recesses'),
+    part(merge([...all.bore, mid.recess]), F.dark, 'case recesses'),
     part(mid.band, F.tiMirror, 'case band between the lugs'),
     part(merge(all.dark), F.dark, 'lug holes'),
     part(merge([...all.bar]), F.steel, 'spring bar ends'),

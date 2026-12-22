@@ -20,7 +20,8 @@ const B = BAND, P = B.pitch, R = B.r, GAP = B.gap, DEG = Math.PI / 180;
 
 // The shape of a bar, mm. NOT IN DIMS: read off the clasp and link close-ups (Monochrome 9) and the maker's side picture.
 const EDGE = 0.55;          // radius of the polished outer edge: 0.5 to 0.7 seen from above
-const DOME = 0.05;          // the polished flank stands this far out in its middle, so it bands the light
+// That edge and the polished flank under it. The flank is dead flat: a dome on so long a face creases along its diagonals.
+export const BRIGHT = sideBright(EDGE, 0, { n: 8, rings: 1 });
 const LIP = 0.7;            // the crisp end's corner on the outside; more than EDGE, or the edge would fold over itself
 const LIP_UNDER = 0.8;      // and on the wrist side
 const CROWN = 0.03;         // an outer bar's top falls this much to its polished edge
@@ -45,6 +46,17 @@ export function seamShade(p, ends) {
     if (a > -0.8 && a < 0.4) v = Math.min(v, 1 - smooth((a + 0.8) / 0.65) * 0.75 * (1 - smooth((h - 0.45) / 0.7)));
   }
   return v;
+}
+
+/**
+ * Make the polished flank of a piece() dead flat: its face and the first line of its round edge get the one normal of the
+ * plane. Left to the kit they lean, because the band tapers between the edge's points and the face's, and the mirror streaks.
+ * rows: profile points + 1; side: -1 or 1; lean: how fast the half width grows with y.
+ */
+export function flatFlank(g, rows, side, lean = 0) {
+  const n = g.attributes.normal, w = n.count / rows, l = Math.hypot(1, lean);
+  for (let i = 0; i < rows; i++) for (let j = 0; j < 3; j++) n.setXYZ(i * w + (side < 0 ? j : w - 1 - j), side / l, -lean / l, 0);
+  return g;
 }
 
 /** Triangles (a flat list of corners [x, y, z]) as a geometry with the attributes piece() gives. */
@@ -97,13 +109,15 @@ export function linkParts(q, p, s0) {
   const grain = [p / 2, q.top(p / 2), s0 + p / 2];
   const eO = [{ e: [-R, 0], d: [-1, 0] }, { e: [p - R - GAP, 0], d: [1, 0] }], eC = [{ e: [R + GAP, 0], d: [-1, 0] }, { e: [p + R, 0], d: [1, 0] }];
   // outer bars
-  const bright = sideBright(EDGE, DOME, { n: 6, rings: 3 }), hair = sideHair(HAIR), shO = q.outer.map((v) => seamShade(v, eO));
+  const bright = BRIGHT, hair = sideHair(HAIR), shO = q.outer.map((v) => seamShade(v, eO));
   for (const sg of [-1, 1]) {
     const g = sg > 0
       ? piece(q.outer, shO, () => inner, half, { a: hair, b: bright, crown: [0.01, CROWN], nTop: 3, uRef: grain })
       : piece(q.outer, shO, (y) => -half(y), () => -inner, { a: bright, b: hair, crown: [CROWN, 0.01], nTop: 3, uRef: grain });
+    const lean = (half(p) - half(0)) / p;
+    flatFlank(g.polished[sg > 0 ? 1 : 0], q.outer.length + 1, sg, lean);
     satin.push(...g.skin); mirror.push(...g.polished);
-    const h = pinHole(half(0) + g.faceAt(sg, 0, 0), [0, 0], sg, (half(0.3) - half(-0.3)) / 0.6);
+    const h = pinHole(half(0) + g.faceAt(sg, 0, 0), [0, 0], sg, lean);
     mirror.push(h.mirror); dark.push(h.dark);
   }
   // centre block: the satin middle, and a polished strip each side cut 0.1 lower all round, satin on the wrist side
@@ -131,7 +145,7 @@ export function linkParts(q, p, s0) {
 }
 
 /** A link's side profiles: knuckleLink() at this bracelet's sizes. */
-export const linkProfile = (p, bend) => knuckleLink({ pitch: p, r: R, gap: GAP, lipTop: LIP, lipUnder: LIP_UNDER, step: 0.45, nArc: 24, nLip: 7, ...bend });
+export const linkProfile = (p, bend) => knuckleLink({ pitch: p, r: R, gap: GAP, lipTop: LIP, lipUnder: LIP_UNDER, step: 0.45, nArc: 34, nLip: 9, ...bend });
 
 /** The short link beside the clasp, on the head's arc: its two pins [y, z], its heading, its pitch and the turn at each pin. */
 export function shortLink(S) {
@@ -201,7 +215,7 @@ function endLinkParts() {
   const E = endLines(), satin = [], mirror = [], dark = [], row = rowsAt(B.widthLug), xi = row.outer[0], sh = (p) => seamShade(p, E.end);
   const N = NOTCH, skin = (y) => E.top(y) - N.skin;
   // shoulders: from the crisp face over the lip and up the top to the case, one surface right across each
-  const low = E.vTop - N.skin, faceUp = [E.face(low), E.face(low + 0.1)], cols = easedCols(xi, END_X, HAIR, N.skin + 0.02);
+  const low = E.vTop - N.skin, faceUp = [E.face(low), E.face(low + 0.1)], cols = easedCols(xi, END_X, HAIR, 0.76 * N.skin);
   for (const c of [cols, mirrored(cols)]) satin.push(ribbon([...faceUp, ...E.topRun], c, sh));
   const down = [E.face(E.vPlate), E.face((E.vPlate + low) / 2), E.face(low)];
   for (const sg of [-1, 1]) {
@@ -240,10 +254,10 @@ function endLinkParts() {
   const a0 = END_ARRIVE - Math.PI / 2, arcN = 24, tab = [], inZ = D.footZ + 0.3, tb = [E.pin[0] - R * E.u0[0], E.pin[1] - R * E.u0[1]];
   let run = 0.2; while (run < 4 && tb[1] - E.d0[1] * run < E.plate(tb[0] - E.d0[0] * run) + 0.3) run += 0.05;   // back along the round's tangent into the plate
   const root = [tb[0] - E.d0[0] * run, tb[1] - E.d0[1] * run];
-  tab.push([END_IN, inZ], [root[0], inZ], root);
+  tab.push([END_IN, inZ], [END_IN + 0.3, inZ], [root[0], inZ], root);     // the points 0.3 from a corner keep the normals of its long faces true
   for (const f of [0.03, 0.35, 0.7, 0.97]) tab.push([root[0] + (tb[0] - root[0]) * f, root[1] + (tb[1] - root[1]) * f]);
   for (let i = 0; i <= arcN; i++) { const a = a0 + Math.PI * i / arcN; tab.push([E.pin[0] + R * Math.cos(a), E.pin[1] + R * Math.sin(a)]); }
-  tab.push(...E.walk(E.y1 - 0.05, END_IN, 0.4, E.top));
+  tab.push(...E.walk(E.y1 - 0.05, END_IN, 0.4, E.top), [END_IN, E.top(END_IN) - 0.3], [END_IN, inZ + 0.3]);
   const eT = [{ e: [E.pin[0] + R * E.d0[0], E.pin[1] + R * E.d0[1]], d: E.d0 }], grain = [E.y1, E.top(E.y1), 0];
   const mid = piece(tab, tab.map((v) => seamShade(v, eT)), () => -row.satin, () => row.satin, { a: sideHair(STEP), b: sideHair(STEP), crown: 0.01, nTop: 3, hairGrey: 0.95, uRef: grain });
   satin.push(...mid.skin); mirror.push(...mid.polished);
@@ -256,14 +270,16 @@ function endLinkParts() {
   // dark: the tongue across the seam to the first link's outer bars, sheets under the two hairlines beside the tab and the
   // two beside the lugs, a plug about the pin
   const T = (s, v) => [E.pin[0] + s * E.d0[0] + v * E.u0[0], E.pin[1] + s * E.d0[1] + v * E.u0[1]], xr = (xi + row.centre) / 2;
-  dark.push(...bothSides([T(-R - GAP - 0.4, -0.3), T(-0.2, -0.3), T(-0.2, 0.35), T(-R - GAP - 0.4, 0.35)], xi + 0.2, 9.3));
+  dark.push(...bothSides([T(-R - GAP - 0.4, -0.3), T(-0.2, -0.3), T(-0.2, 0.35), T(-R - GAP - 0.4, 0.35)], xi + 0.2, 9.3),
+    ...bothSides([T(-R - GAP - 0.3, -0.25), T(-0.6, -0.25), T(-0.6, 0.25), T(-R - GAP - 0.3, 0.25)], 9.2, 9.85));   // on to the lug, behind the rounded corners
   const ys = E.walk(END_IN + 0.1, E.face(0.5)[0], 0.9, (y) => E.top(y));
   for (let i = 0; i < ys.length - 1; i++) {
     const [ya, za] = ys[i], [yb, zb] = ys[i + 1];
     dark.push(...bothSides([[ya, za - 0.8], [yb, zb - 0.8], [yb, zb - 0.32], [ya, za - 0.32]], xr - 0.2, xr + 0.2), ...bothSides([[ya, za - 0.7], [yb, zb - 0.7], [yb, zb - 0.25], [ya, za - 0.25]], END_X - 0.3, D.lugInnerX + 0.06));
   }
   dark.push(...bothSides(disc(0.9, 14, E.pin), xr - 0.25, xr + 0.25));
-  // a floor inside the shoulders where they lie in the case, so nobody looks up into them past the case back
+  // a floor and an end wall inside the shoulders where they lie in the case, so nobody looks up into them past the case back
+  dark.push(...bothSides([[END_IN - 0.06, -0.25], [END_IN + 0.1, -0.25], [END_IN + 0.1, E.top(END_IN)], [END_IN - 0.06, E.top(END_IN)]], xi - 0.2, END_X + 0.03));
   dark.push(...bothSides([[END_IN, -0.25], [20.5, -0.25], [20.5, -0.05], [END_IN, -0.05]], xi - 0.3, END_X - 0.05));
   return { satin, mirror, dark, E, tab };
 }

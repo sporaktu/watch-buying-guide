@@ -201,8 +201,8 @@ function fanFloor(outline) {
     o[0] = D.prX + r * Math.cos(a * RAD); o[1] = D.prY + r * Math.sin(a * RAD); o[2] = FLOOR + H(r, a);
   }, (i, j, o) => { o[0] = 0; o[1] = 0; }, { flip: true });
   // the rest of the round end, behind the pivot
-  const back = gridGeo(60, 40, (i, j, o) => {
-    const a = 205 + (435 - 205) * i / 59, r = 0.3 + (D.prHub + 0.2 - 0.3) * j / 39, u = (r / 0.1) % 1;
+  const back = gridGeo(60, 60, (i, j, o) => {                 // far enough out to close the corners beside the straight sides
+    const a = 205 + (435 - 205) * i / 59, r = 0.3 + (2.05 - 0.3) * j / 59, u = (r / 0.1) % 1;
     o[0] = D.prX + r * Math.cos(a * RAD); o[1] = D.prY + r * Math.sin(a * RAD); o[2] = FLOOR - 0.004 - 0.022 * (1 - Math.abs(2 * u - 1));
   }, (i, j, o) => { o[0] = 0; o[1] = 0; }, { flip: true });
   return merge([flat, back]);

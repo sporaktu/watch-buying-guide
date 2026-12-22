@@ -11,7 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, merge } from '../../kit/geo.js';
 import { densify, piece, roundCorners, sideBright, sideHair } from '../../kit/link.js';
 import { BAND, bandWidth, rowsAt, solveBand } from './band.js';
-import { linkParts, linkProfile, mesh, pinHole, prism, seamShade, shortLink, tris } from './bracelet.js';
+import { BRIGHT, flatFlank, linkParts, linkProfile, mesh, pinHole, prism, seamShade, shortLink, tris } from './bracelet.js';
 import { GS_DIAL, markShapes } from './letters.js';
 
 const B = BAND, R = B.r, PIN = B.head - B.shortPitch;      // u of the end pieces' pins, 13.5 either side of the seam
@@ -115,19 +115,56 @@ function flush(g, rows, left, right) {
   return g;
 }
 
+/** A traced outline [x, y, x, y...] with three points more on every stretch that is a curve; its sharp corners stay. */
+function eased(l) {
+  const n = l.length / 2, at = (i) => { const k = (i + n) % n; return [l[2 * k], l[2 * k + 1]]; }, out = [];
+  const corner = (i) => { const a = at(i - 1), p = at(i), b = at(i + 1), t = Math.atan2(b[1] - p[1], b[0] - p[0]) - Math.atan2(p[1] - a[1], p[0] - a[0]); return Math.cos(t) < 0.8; };
+  for (let i = 0; i < n; i++) {
+    const p = at(i), q = at(i + 1), a = corner(i) ? p : at(i - 1), b = corner(i + 1) ? q : at(i + 2), L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    const slope = (u, v) => { const h = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [(v[0] - u[0]) / h * L, (v[1] - u[1]) / h * L]; }, m0 = slope(a, q), m1 = slope(p, b);
+    for (let k = 0; k < 4; k++) {
+      const t = k / 4, t2 = t * t, t3 = t2 * t;
+      for (const c of [0, 1]) out.push((2 * t3 - 3 * t2 + 1) * p[c] + (t3 - 2 * t2 + t) * m0[c] + (3 * t2 - 2 * t3) * q[c] + (t3 - t2) * m1[c]);
+    }
+  }
+  return out;
+}
+
+/** Normals of an unindexed solid averaged over the faces that meet within 35 degrees, so curves shine evenly and edges stay sharp. */
+function creased(g) {
+  const p = g.attributes.position, n = p.count, face = [], at = new Map(), A = new THREE.Vector3(), Q = new THREE.Vector3(), C3 = new THREE.Vector3();
+  const key = (i) => [p.getX(i), p.getY(i), p.getZ(i)].map((v) => Math.round(v * 1e4)).join();
+  for (let i = 0; i < n; i += 3) {
+    A.fromBufferAttribute(p, i); Q.fromBufferAttribute(p, i + 1).sub(A); C3.fromBufferAttribute(p, i + 2).sub(A);
+    const f = new THREE.Vector3().crossVectors(Q, C3), size = f.length();
+    face.push({ size, unit: f.clone().divideScalar(size || 1) });
+    for (let k = 0; k < 3; k++) { const s = key(i + k); if (!at.has(s)) at.set(s, []); at.get(s).push(i / 3); }
+  }
+  const nor = g.attributes.normal;
+  for (let i = 0; i < n; i++) {
+    const own = face[Math.floor(i / 3)];
+    if (own.unit.z > 0.999) { nor.setXYZ(i, 0, 0, 1); continue; }     // the letters' flat tops stay flat
+    const sum = new THREE.Vector3();
+    for (const f of at.get(key(i))) if (face[f].unit.dot(own.unit) > 0.82) sum.addScaledVector(face[f].unit, face[f].size);
+    if (sum.lengthSq() > 1e-16) { sum.normalize(); nor.setXYZ(i, sum.x, sum.y, sum.z); }
+  }
+}
+
 /** An end piece: two arms with a round about the pin, and the body between them that stops short of the short link's block. */
 function endPiece(sg, parts) {
   // drawn for the 12 o'clock side (pin at -PIN, cover to the right) and turned about for the other
   const uA = -PIN, uS = uA + R + C.slot, uE = -(sg < 0 ? -C0 : C1) + 0.6;    // it runs 0.6 in under the cover's edge
-  const arcL = Array.from({ length: 23 }, (_, i) => { const a = Math.PI / 2 + Math.PI * (i + 1) / 24; return [uA + R * Math.cos(a), R * Math.sin(a), 0]; });
+  const arcL = Array.from({ length: 33 }, (_, i) => { const a = Math.PI / 2 + Math.PI * (i + 1) / 34; return [uA + R * Math.cos(a), R * Math.sin(a), 0]; });
   const arm = densify(roundCorners([[uA, -R, 0], [uE, -R, 0.6, 5], [uE, R, 0.6, 5], [uA, R, 0], ...arcL]), 0.6, 0.05, 0.5);
   const body = densify(roundCorners([[uS, -R, 0.5, 6], [uE, -R, 0.6, 5], [uE, R, 0.6, 5], [uS, R, 0.3, 7]]), 0.6, 0.05, 0.5);
   const turn = (poly) => (sg < 0 ? poly : poly.map(([u, o]) => [-u, o]).reverse());
   const w = B.widthClasp / 2, row = rowsAt(B.widthClasp), xi = row.outer[0], s0 = B.segments * B.pitch + B.shortPitch;
   const ends = [{ e: [sg * (PIN + R), 0], d: [sg, 0] }], slot = [{ e: [sg * (PIN - R - C.slot), 0], d: [sg, 0] }];
-  const bright = sideBright(0.55, 0.05, { n: 6, rings: 3 }), tight = sideHair(0.003), grain = [sg * (PIN - 2), R, s0 + 2];
+  const bright = BRIGHT, tight = sideHair(0.003), grain = [sg * (PIN - 2), R, s0 + 2];
   const add = (prof, ends_, x0, x1, a, b, crown, keep) => {
     const poly = turn(prof), g = piece(poly, poly.map((p) => seamShade(p, ends_)), () => x0, () => x1, { a, b, crown, nTop: 3, uRef: grain });
+    if (a === bright) flatFlank(g.polished[0], poly.length + 1, -1);
+    if (b === bright) flatFlank(g.polished[1], poly.length + 1, 1);
     parts.satin.push(...g.skin.map((x) => flush(x, poly.length + 1, a === tight, b === tight))); parts.mirror.push(...g.polished.filter((_, i) => keep[i]));
     return g;
   };
@@ -173,12 +210,14 @@ function cover(parts) {
   parts.blast.push(...loft(flatRows(inner, shrunk(inner, cf), C.face + C.floor, 1, 3)));
   // the GS, polished, its edges eased as on a struck relief
   const bev = 0.09, deep = C.gsUp - C.floor + 0.03 - 2 * bev;
-  const gs = new THREE.ExtrudeGeometry(markShapes(GS_DIAL, C.gs / 2.82), { depth: Math.max(0.01, deep), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 3, curveSegments: 1 });
+  const gs = new THREE.ExtrudeGeometry(markShapes(GS_DIAL.map((l) => l.map(eased)), C.gs / 2.82), { depth: Math.max(0.01, deep), bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 3, curveSegments: 1 });
+  creased(gs);
   gs.computeBoundingBox();
   parts.mirror.push(alike(gs).translate(0, cf, C.face + C.gsUp - gs.boundingBox.max.z));
   // one bar for both push buttons
   const [bl, bh, bo, bm] = C.button, xb = C.half + bo, bar = densify(roundCorners([[MID - bl / 2, bm - bh / 2, 0.45, 7], [MID + bl / 2, bm - bh / 2, 0.45, 7], [MID + bl / 2, bm + bh / 2, 0.45, 7], [MID - bl / 2, bm + bh / 2, 0.45, 7]]), 0.8, 0.05, 0.4);
-  const rim = sideBright(0.32, 0.06, { n: 6, rings: 3 }), btn = piece(bar, bar.map(() => 1), () => -xb, () => xb, { a: rim, b: rim, nTop: 2 });
+  const rim = sideBright(0.32, 0, { n: 7, rings: 1 }), btn = piece(bar, bar.map(() => 1), () => -xb, () => xb, { a: rim, b: rim, nTop: 2 });
+  btn.polished.forEach((g, i) => flatFlank(g, bar.length + 1, i ? 1 : -1));
   parts.mirror.push(...btn.skin, ...btn.polished);
   const gap = roundCorners([[MID - bl / 2 - 0.1, bm - bh / 2 - 0.1, 0.5, 5], [MID + bl / 2 + 0.1, bm - bh / 2 - 0.1, 0.5, 5], [MID + bl / 2 + 0.1, bm + bh / 2 + 0.1, 0.5, 5], [MID - bl / 2 - 0.1, bm + bh / 2 + 0.1, 0.5, 5]]);
   for (const sd of [-1, 1]) {

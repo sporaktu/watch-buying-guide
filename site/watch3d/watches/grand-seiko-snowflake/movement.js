@@ -28,7 +28,7 @@ const Z = {
 // 24.5 and 2.48 on the rotor when it hangs straight down
 const STRIPE = { bridge: [25, 2.46, 1.46], rotor: [24.5, 2.48, 1.06] };     // degrees, width, where one ridge lies
 const J1 = [-1.84, 9.27], J2 = [-2.46, 6.17], J3 = [-3.65, -3.28], RATCHET = [1.05, -7.07], CROWN_WHEEL = [5.7, -5.2], TRAIN = [10.87, -4.1];
-const REST = 97.2 * DEG;     // round 1: as on the photograph
+const REST = 0;     // the rotor hangs towards 6 o'clock
 
 // ------------------------------------------------------------------------------------------------- outlines
 
@@ -155,19 +155,34 @@ export async function buildMovement({ F, frozen, report }) {
   const K = makeFinishes({ polished: F.steel });
   // the kit's finishes in this watch's metal and room
   const metal = (m, k = 0.8) => { if (F.room) m.envMap = F.room; m.envMapIntensity = k; return m; };
-  const striped = ([deg, width, at]) => metal(K.stripes({ width, angle: deg * DEG, dish: 0.2, color: COL.plate, roughness: 0.22, relief: 0.05, tone: 0.1, centre: [-Math.sin(deg * DEG) * at, Math.cos(deg * DEG) * at] }));
+  const striped = ([deg, width, at]) => metal(K.stripes({ width, angle: deg * DEG, dish: 0.27, color: COL.plate, roughness: 0.22, relief: 0.05, tone: 0.1, centre: [-Math.sin(deg * DEG) * at, Math.cos(deg * DEG) * at] }));
+  // the cut edges: a trace of plain reflection under the mirror, so that one turned to a dark corner is grey and not black
+  const facet = F.steel.clone(); facet.metalness = 0.82;
+  // sampled on the pictures: the two stones in gold settings are a darker, bluer red than F.jewel
+  const ruby = F.jewel.clone(); ruby.color.set(0xb02a6c); ruby.vertexColors = true;
   const mats = {
     stripes: striped(STRIPE.bridge),
     arc: metal(K.circular({ width: 2.9, r0: 10.1, dish: 0.05, color: COL.plate, roughness: 0.24, relief: 0.06, tone: 0.12 })),
-    cock: metal(K.brushed({ angle: -57 * DEG, fine: 0.05, color: 0xc4c1ba, relief: 0.09, tone: 0.2 })),
+    cock: metal(K.brushed({ angle: -57 * DEG, fine: 0.07, color: 0xc4c1ba, relief: 0.14, tone: 0.26 })),
     plates: metal(K.brushed({ angle: -48 * DEG, fine: 0.05, color: 0xb3b1ab, relief: 0.08, tone: 0.18 }), 0.7),
-    base: metal(K.brushed({ angle: 40 * DEG, fine: 0.06, color: 0x34332f, relief: 0.07, tone: 0.16 }), 0.6),
+    base: metal(K.brushed({ angle: 40 * DEG, fine: 0.06, color: 0x4c4a46, relief: 0.07, tone: 0.16 }), 0.6),
     sun: metal(K.sunburst({ rays: 700, ownCentre: true, color: COL.plate })),
-    steel: F.steel, gold: F.gold, jewel: F.jewel, dark: F.dark,
+    // what lies flat faces the reader and would mirror the dark behind him: it is satin on the watch too
+    flats: metal(K.grain({ color: 0xd3d4d5, roughness: 0.27, relief: 0.05, fine: 0.05 })), ruby,
+    steel: facet, gold: F.gold, jewel: F.jewel, dark: F.dark,
     copper: metal(new THREE.MeshPhysicalMaterial({ color: 0xc8704a, metalness: 1, roughness: 0.34 })),
   };
   const still = {}, loose = (g) => (g.index ? g.toNonIndexed() : g);
-  const put = (name, ...list) => { (still[name] ||= []).push(...list.map(loose)); };
+  /** Part a steel piece into its flat faces and the rest. */
+  const parted = (g) => {
+    const s = loose(g), n = s.attributes.normal.array, t = n.length / 9, out = [[], []];
+    for (let i = 0; i < t; i++) out[(n[9 * i + 2] + n[9 * i + 5] + n[9 * i + 8]) / 3 > 0.95 ? 0 : 1].push(i);
+    return out.map((list) => geo(...['position', 'normal', 'uv'].map((k) => { const a = s.attributes[k], w = a.itemSize * 3; return list.flatMap((i) => Array.from(a.array.subarray(i * w, i * w + w))); })));
+  };
+  const put = (name, ...list) => {
+    if (name !== 'steel') { (still[name] ||= []).push(...list.map(loose)); return; }
+    for (const g of list) { const [flat, rest] = parted(g); (still.flats ||= []).push(flat); (still.steel ||= []).push(rest); }
+  };
   const plate = (name, outline, opt) => { const p = cut(outline, opt); put(name, p.top); put('steel', p.edge); return p; };
   const slotted = (at, r, z1, deg, tall = 0.35) => { const s = screw(at, r, z1 - tall, z1, deg, { slot: 0.09, bevel: 0.05 }); put('steel', s.head); put('dark', s.slot); };
   const turned = (name, at, z, runs, segs = 48) => put(name, lathe(runs, { segs }).translate(at[0], at[1], z));
@@ -175,7 +190,7 @@ export async function buildMovement({ F, frozen, report }) {
 
   // --- the ground: the main plate's body, its dark rim, and the plate under everything
   put('dark', lathe([[[0, -D.movementTopZ], [14.9, -D.movementTopZ]], [[14.9, -D.movementTopZ], [14.9, Z.floor]], [[14.9, Z.floor], [0, Z.floor]]], { segs: 96 }));
-  plate('base', arcDeg(11.7, 0, 357.5), { z0: Z.floor - 0.1, z1: Z.base, bevel: 0.1 });
+  const ground = cut(ringPts(14.85, 144), { z0: Z.floor - 0.1, z1: Z.base, bevel: 0 }); put('base', ground.top); put('dark', ground.edge);
 
   // --- the striped bridge with its two windows, two countersunk jewels and the bearing's bore
   const pocket = through([[-5.83, 6.0], [-5.58, 6.5], [-5.0, 6.8], [-3.6, 6.9], [-3.17, 7.28], [-2.5, 7.46], [-1.83, 7.28], [-1.4, 6.92], [-0.6, 6.7], [0.02, 6.33], [0.2, 5.75], [-0.17, 5.12], [-1, 4.75], [-1.83, 4.42], [-2.67, 3.9], [-3.33, 3.32], [-4, 3.13], [-4.67, 3.5], [-5.4, 4.5], [-5.78, 5.3]]);
@@ -191,16 +206,16 @@ export async function buildMovement({ F, frozen, report }) {
     z0: Z.under, z1: FACE, bevel: 0.34, drop: 0.3, holeBevel: 0, holeDrop: 0 });
   put('stripes', bridge.top); put('steel', bridge.edge);
   // each hole's own facet: the windows' are the widest on the watch
-  const facet = (loop, w, drop) => { const c = ccw(loop), foot = insetPoly(c, w), n = c.length, P = [], N = [], U = [], len = Math.hypot(w, drop);
+  const rimCut = (loop, w, drop) => { const c = ccw(loop), foot = insetPoly(c, w), n = c.length, P = [], N = [], U = [], len = Math.hypot(w, drop);
     const nn = c.map((_, i) => { const a = c[(i + n - 1) % n], b = c[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
     for (let i = 0; i < n; i++) { const j = (i + 1) % n;
       for (const [hi, zh, lo, zl, side, up] of [[c, FACE, foot, FACE - drop, drop / len, w / len], [foot, FACE - drop, foot, Z.under - 0.25, 1, 0]]) {
         const q = [[lo[i], zl, nn[i]], [lo[j], zl, nn[j]], [hi[j], zh, nn[j]], [hi[i], zh, nn[i]]];
         for (const k of [0, 2, 1, 0, 3, 2]) { const [v, z, m] = q[k]; P.push(v[0], v[1], z); N.push(m[0] * side, m[1] * side, up); U.push(v[0], v[1]); } } }
     put('steel', geo(P, N, U)); return foot; };
-  const wells = [facet(pocket, 0.44, 0.34), facet(kidney, 0.42, 0.34)];
-  facet(ringPts(4.02, 72), 0.12, 0.1);
-  for (const [at, r, w] of [[J3, 0.82, 0.24], [J4, 0.76, 0.2], [P4, 0.74, 0.2], [S1, 0.56, 0.12], [S2, 0.34, 0.06]]) facet(ringPts(r, 32, ...at), w, w);
+  const wells = [rimCut(pocket, 0.44, 0.34), rimCut(kidney, 0.42, 0.34)];
+  rimCut(ringPts(4.02, 72), 0.12, 0.1);
+  for (const [at, r, w] of [[J3, 0.82, 0.24], [J4, 0.76, 0.2], [P4, 0.74, 0.2], [S1, 0.56, 0.12], [S2, 0.34, 0.06]]) rimCut(ringPts(r, 32, ...at), w, w);
 
   // --- the raised arc along its outside: two pieces, parted by the glide wheel's pocket
   const A = [-9.54, 7.35], B = [-6.98, -8.93], S3 = [11.65, 2.17], H = [-11.24, 1.61];
@@ -224,13 +239,17 @@ export async function buildMovement({ F, frozen, report }) {
   for (let i = 0; i < 14; i++) { const p = polar(2.42, i * 360 / 14 + 8); put('steel', new THREE.SphereGeometry(0.15, 10, 8).translate(p[0], p[1], FACE - 0.12)); }
 
   // --- jewels. Two sit in gold settings held by a gold clip, three in polished steel rings
-  const goldJewel = (at, z) => {
-    turned('gold', at, z, [[[0.95, -0.3], [0.95, 0.02]], [[0.95, 0.02], [0.91, 0.07], [0.8, 0.07]], [[0.8, 0.07], [0.72, -0.05]]], 48);
-    const clip = []; for (let i = 0; i < 72; i++) { const t = i / 72 * TAU; let r = 0.5 + 0.05 * Math.cos(4 * t); for (const a of [0.9, 4.1]) { const d = Math.atan2(Math.sin(t - a), Math.cos(t - a)); r += 0.17 * Math.exp(-(d * d) / 0.02); } clip.push([at[0] + r * Math.cos(t), at[1] + r * Math.sin(t)]); }
-    const c = cut(ringPts(0.75, 40, ...at), { holes: [clip], z0: z - 0.15, z1: z - 0.03, bevel: 0, holeBevel: 0.03 }); put('gold', c.top, c.edge);
-    turned('jewel', at, z - 0.14, [[[0.72, 0], [0.4, 0.05], [0.14, 0.07]], [[0.14, 0.07], [0.09, 0.03], [0, 0.02]]], 32);
+  const goldJewel = (at, z, turn) => {
+    // a turned cup, the stone domed in it, and a flat gold spring bent round three sides of the stone to hold it
+    turned('gold', at, z, [[[0.95, -0.3], [0.95, 0.03]], [[0.95, 0.03], [0.93, 0.07], [0.87, 0.09], [0.81, 0.07]], [[0.81, 0.07], [0.79, -0.1]], [[0.79, -0.1], [0.6, -0.16], [0.5, -0.2]]], 56);
+    const c = Math.cos(turn * DEG), s = Math.sin(turn * DEG), line = [[-0.83, 0.0], [-0.64, 0.03], [-0.55, 0.2], [-0.38, 0.47], [-0.18, 0.56], [0.12, 0.52], [0.4, 0.4], [0.53, 0.2], [0.55, -0.05], [0.48, -0.22], [0.53, -0.4], [0.66, -0.52]];
+    const side = (q) => line.map((p, i) => { const e = line[Math.max(i - 1, 0)], f = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(f[0] - e[0], f[1] - e[1]), x = p[0] - q * (f[1] - e[1]) / l, y = p[1] + q * (f[0] - e[0]) / l; return [at[0] + x * c - y * s, at[1] + x * s + y * c]; });
+    const spring = cut([...side(0.03), ...side(-0.03).reverse()], { z0: z - 0.18, z1: z + 0.04, bevel: 0.012 }); put('gold', spring.top, spring.edge);
+    const stone = lathe([[[0.56, -0.19], [0.5, -0.11], [0.38, -0.05], [0.22, -0.015], [0.1, -0.01]], [[0.1, -0.01], [0.07, -0.05], [0, -0.06]]], { segs: 40 }).toNonIndexed().translate(at[0], at[1], z);
+    const p = stone.attributes.position, tint = []; for (let i = 0; i < p.count; i++) { const d = Math.hypot(p.getX(i) - at[0], p.getY(i) - at[1]), v = d < 0.085 ? 0.18 : d < 0.3 ? 0.5 + d : 1.15 - 1.3 * (d - 0.3); tint.push(v, v, v * 1.05); }
+    stone.setAttribute('color', new THREE.Float32BufferAttribute(tint, 3)); put('ruby', stone);
   };
-  goldJewel(J1, Z.cock + 0.02); goldJewel(J2, Z.pocket + 0.02);
+  goldJewel(J1, Z.cock + 0.02, 0); goldJewel(J2, Z.pocket + 0.02, -62);
   const plainJewel = (at, r, z, ring = 0.12) => { const j = jewel(at, r, z, { chaton: ring, segs: 28 }); put('jewel', j.stone); put('steel', j.pivot, j.chaton); };
   plainJewel(J3, 0.43, FACE - 0.16, 0.14); plainJewel(J4, 0.43, FACE - 0.2, 0.12);
   pin(P4, 0.5, FACE - 0.05); pin(S1, 0.36, FACE - 0.12); pin(S2, 0.22, FACE - 0.03);
@@ -265,6 +284,8 @@ export async function buildMovement({ F, frozen, report }) {
     { z0: Z.lobe - 0.2, z1: Z.lobe, bevel: 0.07 });
   for (const at of [[10.2, -1.2], TRAIN, [10.3, -6.6]]) plainJewel(at, 0.33, Z.lobe + 0.03, 0.05);
   for (const at of [[10.4, -2.1], [12.2, -3.95], [10.5, -5.75]]) pin(at, 0.28, Z.lobe + 0.02);
+  geared([11.75, 1.15], Z.lobe - 0.02, { r: 1.5, teeth: 24, depth: 0.24, spokes: 0 }, 'plates');    // only its teeth show, below the screw
+  plainJewel([11.15, 0.1], 0.3, Z.lobe + 0.12, 0.05);
   geared(TRAIN, Z.lobe - 0.2, { r: 2.6, teeth: 58, depth: 0.2, rim: 0.5, spokes: 0 }, 'plates');
 
   // --- behind the glide wheel: the stator's plates, a screw, and the coil that feeds the regulator
@@ -304,7 +325,8 @@ export async function buildMovement({ F, frozen, report }) {
   // --- the glide wheel: a gold ring on three arms. At eight turns a second the arms are a shimmer, so they thin out while it runs
   const glide = new THREE.Group(); glide.name = 'glide wheel'; glide.position.set(J1[0], J1[1], FACE - 0.72); works.add(glide);
   const rim = cut(ringPts(2.88, 96), { holes: [ringPts(2.42, 80)], z0: -0.3, z1: 0, bevel: 0.07, holeBevel: 0.05 });
-  glide.add(new THREE.Mesh(merge([rim.top, rim.edge]), F.gold));
+  const ringGold = metal(K.circular({ width: 0.42, r0: 2.42, dish: 0.12, color: COL.gold, roughness: 0.25, relief: 0.07, tone: 0.12 }));
+  glide.add(new THREE.Mesh(rim.top, ringGold), new THREE.Mesh(rim.edge, F.gold));
   const armMat = F.gold.clone(), arms = cut(ringPts(2.47, 72), { holes: crossings(0.6, 2.4, 3, 0.5, { phase: 42 * DEG, steps: 14 }).map((h) => ccw(h)), z0: -0.2, z1: -0.06, bevel: 0, holeBevel: 0.03 });
   if (!frozen) { armMat.transparent = true; armMat.opacity = 0.4; armMat.depthWrite = false; }
   glide.add(new THREE.Mesh(merge([arms.top, arms.edge]), armMat));
@@ -322,7 +344,7 @@ export async function buildMovement({ F, frozen, report }) {
   const sector = (r0, r1) => [...arcDeg(r1, 181, 359, 72), ...arcDeg(r0, 359, 181, 60)];
   const heavy = cut(sector(12.62, D.rotorR - 0.12), { z0: Z.rotorUnder, z1: Z.rotor - 0.08, bevel: 0.1 }), skirt = cut(sector(13.45, D.rotorR - 0.12), { z0: FACE - 0.5, z1: Z.rotorUnder + 0.1, bevel: 0.1 });
   rot.rim.push(heavy.top, heavy.edge, skirt.top, skirt.edge);
-  for (const at of RIVET) rot.steel.push(loose(lathe([[[0.47, 0], [0.45, 0.012], [0, 0.03]]], { segs: 28 }).translate(at[0], at[1], Z.rotor + 0.012)));
+  for (const at of RIVET) rot.steel.push(loose(lathe([[[0.47, 0], [0.45, 0.012]], [[0.45, 0.012], [0, 0.013]]], { segs: 28 }).translate(at[0], at[1], Z.rotor + 0.012)));
   // the hub: a turned disc with three screws' ends and the pivot in it
   const ends = [92, 211, 332].map((a) => polar(1.17, a));
   const hub = cut(ringPts(1.6, 72), { holes: [ringPts(0.34, 24), ...ends.map((p) => ringPts(0.27, 20, ...p))], z0: Z.rotorUnder - 0.2, z1: Z.hub, bevel: 0.1, holeBevel: 0.05 });
@@ -337,7 +359,11 @@ export async function buildMovement({ F, frozen, report }) {
     for (let i = 0; i < p.count; i++) p.setZ(i, Math.max(0, p.getZ(i)) + Z.rotor + 0.003);
     rot.ink.push(loose(g));
   }
-  const rotMats = { stripes: striped(STRIPE.rotor), steel: F.steel, rim: metal(K.grain({ color: 0x85878a, roughness: 0.36, fine: 0.05 }), 0.7), hub: metal(K.grain({ color: COL.plate, roughness: 0.2, relief: 0.1 })), dark: F.dark, ink: F.engraved };
+  // NOT IN finish.js: the ink sampled on the pictures is (18, 18, 37), darker than F.engraved
+  const ink = F.engraved.clone(); ink.color.set(0x14183c);
+  const flat = [], cutEdge = []; for (const g of rot.steel) { const [f, e] = parted(g); flat.push(f); cutEdge.push(e); }
+  rot.flats = flat; rot.steel = cutEdge;
+  const rotMats = { flats: mats.flats, stripes: striped(STRIPE.rotor), steel: facet, rim: metal(K.grain({ color: 0x96989a, roughness: 0.36, fine: 0.05 }), 0.7), hub: metal(K.grain({ color: COL.plate, roughness: 0.2, relief: 0.1 })), dark: F.dark, ink };
   for (const [name, list] of Object.entries(rot)) { const m = new THREE.Mesh(merge(list.map(loose)), rotMats[name]); m.name = `rotor ${name}`; rotor.add(m); }
   rotor.add(fringe([[outline, 1], [finR, -1], [finL, -1]], Z.rotorUnder - 0.04, 0.4, 0.45));
   rotor.rotation.z = REST;
@@ -353,6 +379,6 @@ export async function buildMovement({ F, frozen, report }) {
       rotor.rotation.z = hang.step(dt, camera, works, frozen);
       glide.rotation.z = -TAU * ((date.getTime() % 125) / 125);
     },
-    dispose() { for (const m of [...Object.values(mats), ...Object.values(rotMats), dusk, armMat]) if (!Object.values(F).includes(m)) m.dispose(); },
+    dispose() { for (const m of [...Object.values(mats), ...Object.values(rotMats), dusk, armMat, ringGold]) if (!Object.values(F).includes(m)) m.dispose(); },
   };
 }

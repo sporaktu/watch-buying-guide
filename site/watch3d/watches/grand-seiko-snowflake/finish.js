@@ -11,8 +11,8 @@ import { makeTitanium } from '../../kit/materials.js';
 import { BrushedMaterial } from '../../kit/brushed.js';
 
 export const COL = {
-  mirror: 0xc4c0b8,       // Zaratsu flats: bright, a shade darker and warmer than steel (the kit's is c9cbce)
-  satin: 0xaeaaa3,        // hairline brushing beside them: a clear step down
+  mirror: 0xc8c5c0,       // Zaratsu flats: bright, a shade darker and warmer than steel (the kit's is c9cbce)
+  satin: 0xb9b7b2,        // hairline brushing beside them. Grand Seiko's titanium is a light one: pale grey in the maker's pictures
   rhodium: 0xd6d7d8,      // hands and markers
   blued: 0x1c3f9e,        // tempered steel seconds hand: (28,62,160) in full light, near black turned away
   black: 0x17171a,        // Grand Seiko, minute track
@@ -76,7 +76,7 @@ function toned(m, tone, key, least = 0) {
   m.customProgramCacheKey = () => `snowflake ${key} ${least}`;
   return m;
 }
-const TI = [1.03, 0.999, 0.93], RH = [1.0, 1.0, 1.0];
+const TI = [1.014, 1.0, 0.966], RH = [1.0, 1.0, 1.0];
 
 /** Call once in build(). F.dispose() frees the room. */
 export function makeFinish(M, renderer) {
@@ -93,7 +93,7 @@ export function makeFinish(M, renderer) {
   F.tiSatin = new BrushedMaterial().copy(T.satin);           // the kit's brushed class: the room, drawn out across the grain
   F.tiSatin.color.set(COL.satin); F.tiSatin.metalness = 1; F.tiSatin.roughness = 0.3; F.tiSatin.anisotropy = 0.5; F.tiSatin.normalScale.set(0.22, 0.22);
   F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
-  for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(toned(own(m, 0.7), TI, 'ti satin'), 0.8);
+  for (const m of [F.tiSatin, F.tiSatinAO]) sparkle(toned(own(m, 1.1), TI, 'ti satin'), 1.2);
   F.tiBlast = T.blasted;                                     // grounds of engravings
   F.dark = new THREE.MeshStandardMaterial({ color: 0x100f0e, metalness: 0.4, roughness: 0.7 });   // seams, holes
   // --- dial side. dial.js makes the snow itself

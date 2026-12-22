@@ -42,7 +42,8 @@ export async function buildBack({ M, F }) {
     put('blast', grid(24, a, b, 2, (i, t) => [i ? outer : inEnd(t), NOTCH_H]));
     put('mirror', grid(10, a, b, 2, (i) => [outer, i ? foot : NOTCH_H]));
     for (const [ang, side] of [[a, 1], [b, -1]]) {      // the two side walls
-      const g = gridGeo(2, 2, (i, j, o) => { const r = j ? outer : NOTCH_R + 0.28, h = i ? NOTCH_H : ringH(Math.min(r, eased)); o[0] = r * Math.cos(ang); o[1] = r * Math.sin(ang); o[2] = h; }, null, { flip: side < 0 });
+      const edge = [[NOTCH_R + 0.28, ringH(NOTCH_R + 0.28)], [eased, ringH(eased)], [outer - 0.02, ringH(eased) - 0.03], [outer, ringH(eased) - 0.1]];     // follows the ring's rounded rim
+      const g = gridGeo(2, 4, (i, j, o) => { const [r, h] = edge[j]; o[0] = r * Math.cos(ang); o[1] = r * Math.sin(ang); o[2] = i ? NOTCH_H : h; }, null, { flip: side > 0 });
       put('blast', g);
     }
   }
@@ -103,11 +104,12 @@ export async function buildBack({ M, F }) {
   }
 
   const mats = { mirror: F.tiMirror, blast: F.tiBlast, dark: F.dark };
+  const fill = F.tiBlast.clone(); fill.color.set(0x4d4b48); fill.roughness = 0.8;     // darker than the notches, or the words fade where the ring mirrors grey
   for (const [name, list] of Object.entries(parts)) { const m = new THREE.Mesh(merge(list), mats[name]); m.name = `back ${name}`; body.add(m); }
-  body.add(Object.assign(new THREE.Mesh(ink, F.tiBlast), { name: 'back words' }));
+  body.add(Object.assign(new THREE.Mesh(ink, fill), { name: 'back words' }));
 
   // --- the sapphire: clear, only a faint reflection on its face
   const glass = new THREE.Mesh(new THREE.CircleGeometry(D.backGlassR + 0.02, 96), M.crystal);
   glass.name = 'crystal back outer'; glass.position.z = top - 0.03; glass.renderOrder = 20; body.add(glass);
-  return { group };
+  return { group, dispose() { fill.dispose(); } };
 }
