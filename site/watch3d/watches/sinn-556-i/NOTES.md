@@ -119,7 +119,7 @@ Other 556 versions, other straps, an opening clasp, the setting positions of the
 | Sinn script: width, height, foot | 0.1%, 2.3%, 0.1% |
 | AUTOMATIK: width, distance from the centre | 1.2%, 1.0% |
 | AUTOMATIK: letter height | 4.8%, under one pixel of Sinn's picture |
-| Case and lugs, half width at 12 heights from 6 to 20 mm off centre | 0.1 to 1.2% |
+| Case and lugs, half width at 11 heights, 6 to 20 mm off centre | 0.1 to 1.2% |
 
 ## Checks run
 
