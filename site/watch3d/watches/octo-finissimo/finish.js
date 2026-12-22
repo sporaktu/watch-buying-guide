@@ -119,27 +119,19 @@ vec3 tooth( vec3 p ) {
   customProgramCacheKey() { return 'octo-finissimo-grained'; }
 }
 
-const GRAIN_FINE = 3.0, GRAIN_DEPTH = 0.16, CALM = 0.6;   // [R] the brushing's lines this many times closer than the kit's, and their depth (the kit's is 0.42)
+const GRAIN_DEPTH = 0.22;   // [R] how deep the kit's brushing is cut here (its own is 0.28)
 
 export function makeFinish(M, renderer) {
-  const baked = renderer ? bake(renderer, ROOM) : null, room = baked && baked.texture, own = [];
+  const baked = renderer ? bake(renderer, ROOM) : null, room = baked && baked.texture;
   const lit = (m) => { if (room) { m.envMap = room; m.envMapIntensity = 1; } return m; };
   const mirrorOf = (color, roughness, ao = false) => {
     const m = lit(new Mirror({ color, metalness: 1, roughness }));
     m.vertexColors = ao; m.own = room;
     return m;
   };
-  const fine = (t) => { const c = t.clone(); c.repeat.set(1, GRAIN_FINE); c.needsUpdate = true; own.push(c); return c; };
-  // the kit's streaks at half their contrast: on wide flat faces they would read as scratches
-  const calm = (t) => {
-    const from = t.image, c = new THREE.DataTexture(Uint8Array.from(from.data, (v, i) => (i % 4 === 3 ? v : Math.min(255, 223 + (v - 223) * CALM))), from.width, from.height);
-    for (const k of ['wrapS', 'wrapT', 'minFilter', 'magFilter', 'anisotropy', 'generateMipmaps', 'colorSpace']) c[k] = t[k];
-    c.repeat.set(1, GRAIN_FINE); c.needsUpdate = true; own.push(c); return c;
-  };
-  const lines = M.brushC && calm(M.brushC), scratches = M.brushN && fine(M.brushN);
   const satin = (from, gain) => {
     const m = lit(from.clone());
-    m.color.setHex(COL.steel).multiplyScalar(gain); m.map = lines; m.normalMap = scratches; m.normalScale.setScalar(GRAIN_DEPTH);
+    m.color.setHex(COL.steel).multiplyScalar(gain); m.normalScale.setScalar(GRAIN_DEPTH);
     return m;
   };
   const F = {
@@ -158,7 +150,7 @@ export function makeFinish(M, renderer) {
     engrave: new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.7, roughness: 0.62 }),
     shadow: new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.75 }),   // the floor of a gap
     room,
-    dispose() { if (baked) baked.dispose(); own.forEach(t => t.dispose()); },
+    dispose() { if (baked) baked.dispose(); },
   };
   return F;
 }

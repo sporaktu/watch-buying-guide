@@ -561,7 +561,7 @@ export async function mount(container, options = {}) {
         camera.fov = k.fov; camera.near = k.near; camera.far = k.far; camera.zoom = k.zoom; camera.updateProjectionMatrix();
       }
       if (display.on) showcase();
-      if (worn) { camera.fov = wrist.fov; camera.updateProjectionMatrix(); wrist.enter(); }
+      if (worn) { camera.fov = wrist.lens(camera.aspect); camera.updateProjectionMatrix(); wrist.enter(); }
       night.clearSet();
     }
     // The display case's room and ground, over the kit's own settings just put back.
@@ -583,7 +583,7 @@ export async function mount(container, options = {}) {
         scene.environment = dayRoom; scene.environmentRotation.copy(kitSettings.environmentRotation);
         renderer.setClearColor(kitSettings.clearColor, kitSettings.clearAlpha);
       }
-      camera.fov = worn ? wrist.fov : kitSettings.fov; camera.updateProjectionMatrix();
+      camera.fov = worn ? wrist.lens(camera.aspect) : kitSettings.fov; camera.updateProjectionMatrix();
       if (worn) wrist.enter();
       night.clearSet();
       light(current ? current.about.light : null);
@@ -640,7 +640,7 @@ export async function mount(container, options = {}) {
       zoomLeft = 0;
       if (instant) settle(); else hold();   // instant: the page placing it (on load, from the address); else the reader
       if (instant || reducedMotion) {
-        upright(u); if (worn) { wrist.pose(home.name, 1); relit(); }
+        upright(u); if (worn) { wrist.pose(home.name, 1); reframe(); relit(); }
         camera.position.copy(pos); controls.target.copy(target); controls.update(); flight = null;
       } else {
         flight = { t: 0, p0: camera.position.clone(), p1: pos, q0: controls.target.clone(), q1: target, u0: camera.up.clone(), u1: u };
@@ -1271,17 +1271,40 @@ export async function mount(container, options = {}) {
     listen(ui, 'keydown', onKey);
 
     // Parts the reader can press (a watch's press list): pressing one calls its down(), letting go its up(), and the
-    // orbit controls sit that gesture out. Everywhere else a drag turns the watch.
-    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+    // orbit controls sit that gesture out. Everywhere else a drag turns the watch. A part is pressed only where it shows:
+    // the dial over a movement, the bracelet over the back or the arm under it stops the press. What is clear does not
+    // (a crystal, an unseen press zone).
+    const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), met = [];
+    const local = new THREE.Ray(), inverse = new THREE.Matrix4(), at = new THREE.Vector3();
+    const solid = (m) => !!m && m.visible && m.depthWrite && !m.transparent;
+    /** Whether a mesh's box begins nearer than ray.far. A mesh tests its every triangle, too slow for each move of the mouse. */
+    const begins = (o) => {
+      const own = o.isInstancedMesh ? o : o.geometry;
+      if (!own.boundingBox) own.computeBoundingBox();
+      local.copy(ray.ray).applyMatrix4(inverse.copy(o.matrixWorld).invert());
+      if (own.boundingBox.containsPoint(local.origin)) return true;
+      return !!local.intersectBox(own.boundingBox, at) && at.applyMatrix4(o.matrixWorld).distanceTo(ray.ray.origin) < ray.far;
+    };
+    /** Whether anything solid in `o` lies nearer than ray.far. The pressable parts are left out: the nearest is the one asked about. */
+    const covers = (o, parts) => {
+      if (!o.visible || parts.includes(o)) return false;
+      if (o.isMesh && [].concat(o.material).some(solid) && begins(o)) {
+        met.length = 0; o.raycast(ray, met);
+        if (met.some(h => solid(Array.isArray(o.material) ? o.material[h.face.materialIndex] : o.material))) return true;
+      }
+      return o.children.some(c => covers(c, parts));
+    };
     const hit = (ev) => {
       const press = current ? current.press : null;
       if (!press || !press.length) return null;
       const r = canvas.getBoundingClientRect();
       ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-      ray.setFromCamera(ndc, camera);
+      ray.setFromCamera(ndc, camera); ray.far = Infinity;
       const targets = press.map(p => p.object);
       const found = ray.intersectObjects(targets, true)[0];
       if (!found) return null;
+      ray.far = found.distance - 0.01;   // mm: a zone laid on a surface is not under it
+      if (covers(scene, targets)) return null;
       let o = found.object;
       while (o && !targets.includes(o)) o = o.parent;
       return o ? press[targets.indexOf(o)] : null;
@@ -1411,6 +1434,7 @@ export async function mount(container, options = {}) {
       if (!width || !height) return false;
       const was = camera.projectionMatrix.clone();
       const f = framed();
+      if (worn) camera.fov = wrist.lens(f ? f.w / f.h : width / height);
       if (f) {
         camera.setViewOffset(f.w, f.h, -f.x, -f.y, width, height);   // also sets the aspect, the frame's
       } else {
@@ -1418,7 +1442,7 @@ export async function mount(container, options = {}) {
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
       }
-      const next = Math.max(1, NARROW / camera.aspect);
+      const next = worn ? 1 : Math.max(1, NARROW / camera.aspect);   // on the wrist the lens does it
       if (next === fit) return !was.equals(camera.projectionMatrix);
       camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
       if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
@@ -1601,7 +1625,7 @@ export async function mount(container, options = {}) {
         camera.position.copy(tgt).addScaledVector(dirNow, la + (lb - la) * k);
         controls.target.copy(tgt);
         upright(flight.u0.clone().lerp(flight.u1, k));
-        if (worn) { wrist.pose(home.name, k); relit(); }
+        if (worn) { wrist.pose(home.name, k); reframe(); relit(); }
         if (flight.t >= 1) flight = null;
       }
       zoomStep(dt);
@@ -1885,7 +1909,7 @@ export async function mount(container, options = {}) {
         controls.maxDistance = on ? wrist.far : FARTHEST;
         views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
         keepOut.makeEmpty(); measured = false;
-        relight(true);
+        relight(true); reframe();
       }
       if (silent || !(on || was)) { if (on !== was) upright(new THREE.Vector3(0, 1, 0)); }
       else place(on ? (Object.prototype.hasOwnProperty.call(wrist.views, stop) ? stop : on === was ? home.name : 'wearer') : 'hero', on !== was || instant);
