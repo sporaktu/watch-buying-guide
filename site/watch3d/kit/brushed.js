@@ -14,13 +14,13 @@
 // the console says so, which fails tools/watch3d-shots.sh.
 import * as THREE from '../vendor/three.module.js';
 
-const TAPS = 11;
+const TAPS = 13;
 
 /** The readings: x, how far the scratch's slope is from the face's, over the spread; y, the gap to the next one.
  *  Each stands for an equal share of the light: they are the quantiles of a GGX surface's slopes along one line. */
 const taps = Array.from({ length: TAPS }, (_, i) => {
   const at = u => { const q = 2 * u - 1; return q / Math.sqrt(1 - q * q); };
-  return [at((i + 0.5) / TAPS), (at(Math.min((i + 1) / TAPS, 0.97)) - at(Math.max(i / TAPS, 0.03)))];
+  return [at((i + 0.5) / TAPS), at(Math.min((i + 1) / TAPS, 0.97)) - at(Math.max(i / TAPS, 0.03))];
 });
 
 const PARS = `
@@ -33,7 +33,7 @@ const PARS = `
 		for ( int i = 0; i < ${TAPS}; i ++ ) {
 			vec3 n = normalize( normal + across * ( BRUSHED_TAPS[ i ].x * m.alphaT ) );
 			// Far out the readings stand further apart, so each is blurred enough to meet the next: no row of dots.
-			float blur = sqrt( max( along, min( 0.5 * BRUSHED_TAPS[ i ].y * m.alphaT, 0.3 ) ) );
+			float blur = sqrt( max( along, min( 0.7 * BRUSHED_TAPS[ i ].y * m.alphaT, 0.3 ) ) );
 			float w = saturate( dot( normal, reflect( - viewDir, n ) ) ) + 1e-3;
 			sum += vec4( getIBLRadiance( viewDir, n, blur ), 1.0 ) * w;
 		}

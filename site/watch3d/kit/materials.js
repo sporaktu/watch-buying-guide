@@ -70,9 +70,9 @@ export function makeMaterials(renderer) {
 
   // Grain runs along U; the highlight is stretched across it, hence the quarter-turn.
   M.brushed = new BrushedMaterial({
-    color: COLORS.steel, metalness: 1, roughness: 0.22,
-    anisotropy: 0.52, anisotropyRotation: Math.PI / 2,
-    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.6, 0.6),
+    color: COLORS.steel, metalness: 1, roughness: 0.24,
+    anisotropy: 0.5, anisotropyRotation: Math.PI / 2,
+    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.42, 0.42),
     userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
   // Same finish with vertex-colour shading, for parts that fake occlusion in their grooves.
@@ -81,9 +81,9 @@ export function makeMaterials(renderer) {
 
   // Finer satin for the clasp blades and small hardware.
   M.satin = new BrushedMaterial({
-    color: COLORS.steel, metalness: 1, roughness: 0.19,
-    anisotropy: 0.46, anisotropyRotation: Math.PI / 2,
-    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.32, 0.32),
+    color: COLORS.steel, metalness: 1, roughness: 0.2,
+    anisotropy: 0.44, anisotropyRotation: Math.PI / 2,
+    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.24, 0.24),
     userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
 
