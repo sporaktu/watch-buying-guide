@@ -132,7 +132,7 @@ export function buildFront({ F, frozen, state }) {
     top: F.bridge, bevel: F.edge, wall: F.bridgeWall, steel: F.steel, dark: F.steelDark, gold: F.giltEdge, ruby, dish,
     slot: keep(new THREE.MeshStandardMaterial({ color: 0x6e6e71, metalness: 0.8, roughness: 0.5 })),   // cut steel: a middle grey on the maker's picture, not a black line
   };
-  const wheelFace = { gilt: keep(graved(F.fin.grain({ color: 0xe8bf68, roughness: 0.3, glare: 0.6, envMapIntensity: 1.25 }))), steel: keep(graved(F.fin.grain({ color: 0xe4e4e4, roughness: 0.3, glare: 0.8, envMapIntensity: 1.35 }))), drum: keep(graved(F.fin.grain({ color: 0x9b9893, roughness: 0.38 }))) };
+  const wheelFace = { gilt: keep(graved(F.fin.grain({ color: 0xecce86, roughness: 0.3, glare: 0.6, envMapIntensity: 1.35 }))), steel: keep(graved(F.fin.grain({ color: 0xe4e4e4, roughness: 0.3, glare: 0.8, envMapIntensity: 1.35 }))), drum: keep(graved(F.fin.grain({ color: 0x9b9893, roughness: 0.38 }))) };
   wheelFace.gilt.name = 'gold grain'; wheelFace.steel.name = 'steel grain'; wheelFace.drum.name = 'drum grain';
   const ribbon = keep(new THREE.MeshPhysicalMaterial({ color: 0xcfd0d1, metalness: 1, roughness: 0.3, vertexColors: true }));
   // seen at a flat angle a metal mirrors all it meets, whatever its colour; in the shade between two coils there is nothing to mirror

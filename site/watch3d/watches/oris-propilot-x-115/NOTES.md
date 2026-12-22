@@ -52,7 +52,7 @@ closes. The spring runs down at the real rate. The small seconds runs in six ste
 | Power reserve | 10 9 8 7 6 5 4 3 2 1 0 and 10 DAYS |
 | Crown | ORIS |
 | Bridges | ORIS CAL. 115 / THIRTY-EIGHT (38) JEWELS; POWER RESERVE 10 DAYS; SWISS MADE; PAT. CH702847; SN. 0524 |
-| Back ring | ORIS · SWISS; 7759; TITANIUM; WR 10BAR/100M; SAPPHIRE CRYSTAL |
+| Back ring | ORIS - SWISS (a short dash); 7759; TITANIUM; WR 10BAR/100M; SAPPHIRE CRYSTAL |
 | End links, inside | 7759, twice on each |
 | Clasp | LIFT |
 
@@ -110,6 +110,9 @@ The clasp's blade is seen on two pictures only, half open: its length and curve 
   3D view, they are seen a little from the side and read grey.
 - In the power reserve's train the third wheel is crisp and bright where the photograph shows only dim gilt, and a dark toothed
   wheel behind it is missing. The levers and the fork spring at 5 are mid grey; on the photograph they are nearly white.
+- The second, third and low gilt wheels seen from the back and the power reserve's wheels stand still; the fourth wheel, the
+  escape wheel, the fork and the balance run.
+- The regulator over the balance can flare white where one reviewer's picture has it dark.
 - Lug to lug and thickness rest on the press; no picture taken square from the side was found.
 
 ## Not done

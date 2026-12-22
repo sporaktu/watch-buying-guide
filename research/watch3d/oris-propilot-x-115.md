@@ -80,7 +80,7 @@ Read from pictures; "|" is a new line.
 | Power reserve | 10 9 8 7 6 5 4 3 2 1 0, and 10 DAYS |
 | Crown | ORIS |
 | Bridges | ORIS CAL. 115 | THIRTY-EIGHT (38) JEWELS; POWER RESERVE 10 DAYS; SWISS MADE; PAT. CH702847; SN. and a number |
-| Back ring | ORIS · SWISS; 7759; TITANIUM; WR 10BAR/100M; SAPPHIRE CRYSTAL; a serial number |
+| Back ring | ORIS - SWISS (a short dash); 7759; TITANIUM; WR 10BAR/100M; SAPPHIRE CRYSTAL; a serial number |
 | End links, inside | 7759, twice on each |
 | Clasp | LIFT |
 

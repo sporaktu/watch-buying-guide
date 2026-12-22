@@ -14,7 +14,7 @@ export const COL = {
   flange: 0x646466,     // the sloped ring round it, the same finish a little lighter
   bridge: 0xb3b2ae,     // blasted bridges of the calibre: (172,170,165) to (197,197,197)
   steel: 0xc2c3c5,      // screws, steel wheels, springs
-  gilt: 0xd9b25f,       // wheels of the train
+  gilt: 0xd9b67c,       // wheels of the train
   print: 0xe9ebea,      // all white print, the power reserve's sector and hand among it; lume are the hours, the two hands and the small seconds hand
   lume: 0xeef0ec,
   ink: 0x1b1b1d,        // engravings and the figures on white
@@ -41,7 +41,7 @@ export function makeFinish(M) {
   F.steel = new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.2 });           // screws, springs, levers
   F.steelDark = new THREE.MeshPhysicalMaterial({ color: 0x77797c, metalness: 1, roughness: 0.3 });        // steel wheels and pinions in shade
   F.gilt = new THREE.MeshPhysicalMaterial({ color: COL.gilt, metalness: 1, roughness: 0.26 });            // wheels' faces
-  F.giltEdge = new THREE.MeshPhysicalMaterial({ color: 0xe8c77c, metalness: 1, roughness: 0.14 });        // teeth, balance rim
+  F.giltEdge = new THREE.MeshPhysicalMaterial({ color: 0xe8ca90, metalness: 1, roughness: 0.14 });        // teeth, balance rim
   F.fin = makeFinishes(M);                                              // the kit's movement finishes: F.fin.ruby, F.fin.grain() ...
   F.laser = new THREE.MeshPhysicalMaterial({ color: 0x7f7d80, metalness: 0.6, roughness: 0.55 });         // LIFT, burnt grey into the clasp's cover
   F.laserEdge = new THREE.MeshPhysicalMaterial({ color: 0x3f3d41, metalness: 0.5, roughness: 0.6 });      // and its darker outline
