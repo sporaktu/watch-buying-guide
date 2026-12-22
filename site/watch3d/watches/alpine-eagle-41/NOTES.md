@@ -1,7 +1,5 @@
 # Chopard Alpine Eagle 41, reference 298600-3001: how this model was made
 
-**In progress, 2026-12-21 23:00 (no rendering for now: the PC is too hot).** Built; main (af23bcaa) merged; the live clock and press test passed; next, once rendering is allowed: the clasp cap in the display case, the close-ups again, main's new default light when it lands, the strict six views again, the flat still, the share picture, the GMT-Master II comparison, the @@ gaps in this file, then pull request 85 ready.
-
 ## Which watch
 
 The steel one with the blue dial: 41 mm Lucent Steel, "Aletsch Blue" dial, Calibre 01.01-C behind sapphire, on its
@@ -115,6 +113,8 @@ No picture shows these, so they are judged by eye (`[E]` in the code). Heights c
 - The minute ring is one even tone; Chopard's runs from dark at the top to lighter at the bottom.
 - The balance is a flat pink, and from some angles the bridges, and the bezel seen from below left, come close to white.
 - The small foot and cut-outs round the crown are simplified to a plain collar.
+- From straight in front, the polished cap between the lower lugs mirrors something dark; on Chopard's picture it is bright.
+- In a browser without WebGL the flat dial always shows the 26th, the day its still was made for.
 
 ## Not done
 
@@ -151,7 +151,16 @@ does not lie over it, 0.08 for the minute hand. The step that picture shows in t
 
 ## Checks run on the finished watch
 
-@@CHECKS@@
+On 2026-12-22, Chromium 1440 x 900 at 2 device pixels, NVIDIA RTX 5090 (OpenGL ES 3.2 through ANGLE), clock 10:08:30:
+
+- Strict six views by day, at night and in the display case: exit 0, no warnings. Sixteen close-ups from 30 to 62 mm.
+- Live clock: the hands and date follow it. A real pointer press on the back spins the rotor, it settles within 9 s, and a second
+  press sends it the other way. The console stays empty.
+- On screen after 2.0 s; 60 frames a second at that window size (the browser's own limit).
+- Flat dial with and without WebGL: clean console.
+- `checkDims()` empty and the loop check passes; both were seen to fail on wrong numbers.
+- The GMT-Master II draws the same as before this watch was added: 736,705 triangles, 253 draw calls.
+- `tools/data.mjs --check` and `tools/embeds.mjs --check` pass.
 
 ## Not checked
 
