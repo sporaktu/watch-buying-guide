@@ -64,17 +64,18 @@ Pictures are kept outside the repo. Each was flattened on the minute ticks, whos
 
 ## The snow
 
-Three scales lie on top of each other on the macros:
+Four layers lie on top of each other on the maker's front and three-quarter pictures and on the macros:
 
-1. drifts: ledges 1 to 3 mm across with irregular scalloped lips, mostly running across the dial, one side soft, the
-   other a small step;
-2. ripples: fine ridges running from 12 to 6 like crepe paper, 0.15 to 0.25 mm apart, broken and branching, each 0.5 to
-   2 mm long;
-3. a very fine pearly grain from the silver plating under the lacquer.
+1. drifts: soft swells, and low ledges with irregular scalloped lips, mostly running across the dial, 1.5 to 2 mm apart,
+   one side soft, the other a small step;
+2. fibres: fine upright ridges from 12 to 6, like washi paper, about 0.19 mm apart (0.15 to 0.25), each 1 to 2 mm long; a
+   few stand out as thin lines;
+3. crinkles: a few short lips that rise to the right;
+4. a very fine pearly grain from the silver plating under the lacquer.
 
 The relief is shallow. Seen square on in flat light the dial is nearly plain white; tipped or side-lit the ledges draw
-fine grey lines. It is stamped, so every dial has the same pattern; the model's pattern is made by rule in the same three
-scales and is not a copy of it.
+fine grey lines. It is stamped, so every dial has the same pattern; the model's pattern is made by rule in the same four
+layers and is not a copy of it. None of the heights is published: they are estimates, set until the shading matched.
 
 ## Words
 
