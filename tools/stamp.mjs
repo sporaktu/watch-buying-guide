@@ -3,14 +3,14 @@
 //
 // The deploy runs it with the commit it is deploying (see .github/workflows/pages.yml), on the copy it uploads; the
 // repository keeps 'dev' in both places. It sets `const VERSION` in sw.js, which names the worker's cache and makes
-// the browser install the new worker, and <meta name="version"> in index.html, which tells the worker which version a
+// the browser install the new worker, and <meta name="version"> in every page, which tells the worker which version a
 // page is. Each must be there exactly once.
 //
-// It also adds ?v=<version> to the address of every script and style sheet index.html loads, and to every import in
+// It also adds ?v=<version> to the address of every script and style sheet a page loads, and to every import in
 // js/ and of the 3D watches (watch3d/, all of it: a file asked for at two addresses would be loaded twice), so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
 // old script it still holds (Chrome reuses one it fetched for the page before without asking the worker or the
 // server). Pages ignores the ?v=.
-import { readFileSync, writeFileSync, readdirSync, existsSync, lstatSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, lstatSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,7 +26,7 @@ if (/\.(?:js|css)\?v=/.test(readFileSync(path.join(SITE, 'index.html'), 'utf8'))
   process.exit(1);
 }
 
-function stamp(file, pattern, text) {
+function stamp(file, pattern, text, quiet) {
   const p = path.join(SITE, file), s = readFileSync(p, 'utf8');
   const found = s.match(new RegExp(pattern.source, 'g')) || [];
   if (found.length !== 1) {
@@ -34,35 +34,24 @@ function stamp(file, pattern, text) {
     process.exit(1);
   }
   writeFileSync(p, s.replace(pattern, text));
-  console.log(`${file}: ${text}`);
+  if (!quiet) console.log(`${file}: ${text}`);
 }
 
 stamp('sw.js', /const VERSION = '[^']*';/, `const VERSION = '${version}';`);
-stamp('index.html', /<meta name="version" content="[^"]*">/, `<meta name="version" content="${version}">`);
 
-// ---- ?v= on the page's scripts and style sheets, and on the imports between the modules in js/.
+// ---- The version in every page, ?v= on its scripts and style sheets, and on the imports between the modules in js/.
 const tag = (url) => `${url}?v=${encodeURIComponent(version)}`;
-const html = path.join(SITE, 'index.html');
-let page = readFileSync(html, 'utf8'), n = 0;
 const tagged = new Set();
-page = page.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => (n++, tagged.add(url), `${pre}${tag(url)}"`));
-writeFileSync(html, page);
-
-// Stamp the same version meta tag and ?v= query onto every static share page (map/, benchmarks/, watch/*/, brand/*/).
-const sharePages = ['map', 'benchmarks'].map((d) => path.join(SITE, d, 'index.html')).filter((f) => existsSync(f));
-for (const sub of ['watch', 'brand']) {
-  const dir = path.join(SITE, sub);
-  if (!existsSync(dir)) continue;
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    const f = path.join(dir, e.name, 'index.html');
-    if (e.isDirectory() && existsSync(f)) sharePages.push(f);
-  }
-}
-for (const f of sharePages) {
-  let s = readFileSync(f, 'utf8');
-  s = s.replace(/<meta name="version" content="[^"]*">/, `<meta name="version" content="${version}">`);
-  s = s.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => `${pre}${tag(url)}"`);
-  writeFileSync(f, s);
+// Every page of the site: the ones written by hand and the ones tools/embeds.mjs makes. All of them, so that none is left
+// saying 'dev', which the worker would take for a page of another version.
+const pages = readdirSync(SITE, { recursive: true, withFileTypes: true })
+  .filter((e) => e.isFile() && e.name === 'index.html').map((e) => path.relative(SITE, path.join(e.parentPath, e.name)).split(path.sep).join('/'))
+  .filter((f) => !f.startsWith('watch3d/') && !f.startsWith('img/'));
+let n = 0;
+for (const f of pages) {
+  stamp(f, /<meta name="version" content="[^"]*">/, `<meta name="version" content="${version}">`, true);
+  const p = path.join(SITE, f), s = readFileSync(p, 'utf8');
+  writeFileSync(p, s.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^":?#]+\.(?:js|css))"/g, (m, pre, url) => (n++, tagged.add(path.posix.join(path.posix.dirname(f), url)), `${pre}${tag(url)}"`)));
 }
 
 let m = 0;
@@ -100,4 +89,4 @@ const list = path.join(SITE, 'data', 'shell.json');
 const shell = JSON.parse(readFileSync(list, 'utf8'));
 shell.shell = shell.shell.map((f) => (tagged.has(f) ? tag(f) : f));
 writeFileSync(list, JSON.stringify(shell, null, 1) + '\n');
-console.log(`index.html: ?v= on ${n} scripts and style sheets; ${sharePages.length} share pages stamped; js/: ?v= on ${m} imports; data/shell.json: ?v= on ${shell.shell.filter((f) => f.includes('?v=')).length} files`);
+console.log(`${pages.length} pages stamped, ?v= on their ${n} scripts and style sheets; js/: ?v= on ${m} imports; data/shell.json: ?v= on ${shell.shell.filter((f) => f.includes('?v=')).length} files`);
