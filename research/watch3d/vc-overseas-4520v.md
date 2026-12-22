@@ -77,6 +77,22 @@ light on the dealer's pictures; flange 28,130,195 at 12 and 30,92,155 elsewhere;
 Lume about 32,208,200 on the dealer's picture in the dark, in the eleven markers and the hour and minute hands; the seconds
 hand, the print and the date do not glow.
 
+### The two supplied straps
+
+Read off the maker's flat pictures, each scaled by its own 23.2 mm at the lug end. [R] unless marked.
+
+| | Rubber | Calfskin |
+|---|---|---|
+| Long piece, lug to tip | 111 | 119 |
+| Width at the lug, at 49 to 55 along | 23.2, 17.3 | 23.2, 18.6 |
+| Holes: count, first from the lug, spacing | 8, 46.8, 6.34 | 7, 53.5, 7.0 |
+| Keepers, wide | 5.9 | 7.0 |
+| Thickness at the lug, at the clasp [E] | 3.45, 2.4 | 3.45, 2.2 |
+
+Rubber: a smooth sloping border round a sunken field of rows of small faceted triangles. Calfskin: fine grain, one line of
+pale stitching. Both have a tab 6.9 wide for the lug's slot, and a steel folding clasp whose cover makes a Maltese cross.
+VACHERON CONSTANTIN and GENEVE are pressed into the inside of both; the calfskin also carries the cross.
+
 ## Wording
 
 - **Dial:** (applied cross) VACHERON CONSTANTIN / GENEVE / SWISS 30 MADE on the flange.
