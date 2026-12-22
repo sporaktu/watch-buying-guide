@@ -54,9 +54,22 @@
   ]
  },
  "black-bay-one-41": {
-  "amount": 4825, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260105025601/https://www.tudorwatch.com/en/watches/black-bay-one/m79680-0002", "date": "2026-01-05",
+  "versions": {
+   "M79680-0002": {"amount": 4975, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0001": {"amount": 4975, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0003": {"amount": 4975, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0005": {"amount": 5950, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0004": {"amount": 5950, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79680-0006": {"amount": 5950, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0001": {"amount": 7450, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0002": {"amount": 7450, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0005": {"amount": 7450, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0006": {"amount": 8425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0007": {"amount": 8425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"},
+   "M79683-0008": {"amount": 8425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260906113330/https://www.tudorwatch.com/en/watches/black-bay-one/m79683-0007", "date": "2026-09-06"}
+  },
   "market": [
-   {"grey": {"low": 4199, "high": 4625, "basis": "asking", "count": 2, "source": "NYC Watcher and Seth and Co", "url": "https://nycwatcher.com/products/tudor-black-bay-41-41-mm-steel-blue-dial-m79680-0002", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+   {"for": "the blue dial in steel, without diamonds", "match": {"metal": "steel", "dial": "blue", "markers": "plain"}, "grey": {"low": 4199, "high": 4625, "basis": "asking", "count": 2, "source": "NYC Watcher and Seth and Co", "url": "https://nycwatcher.com/products/tudor-black-bay-41-41-mm-steel-blue-dial-m79680-0002", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "black-bay-pro-opaline": {
