@@ -21,8 +21,8 @@ export const D = {
   // --- crown and pushers, all on one level
   axisZ: 2.77,                                           // [R]
   crownR: 2.985, crownX0: 18.05, crownX1: 20.42, crownEnd: 20.87, crownFaceR: 2.51,   // [R]
-  crownSlots: 18, crownSlotL: 1.65, crownSlotW: 0.42,    // [R] the slots round it: 20 degrees apart on the front picture
-  pusherR: 2.18, pusherAngle: 30, pusherEnd: [19.33, 11.11], pusherTravel: 0.7,       // [R] [R] [R] [E]
+  crownSlots: 15, crownSlotL: 1.65, crownSlotW: 0.53, crownSlotX: 19.36, crownBean: 3.4,   // [R] the slots round it, their middle, and the bean on the end
+  pusherR: 2.18, pusherAngle: 30, pusherEnd: [19.33, 11.11], pusherL: 3.0, stemR: 1.55, wellR: 2.5, wellL: 4.1, pusherTravel: 0.7,   // [R]; the well's depth and the travel [E]
 
   // --- bezel, a cushion as tall as it is wide (cushion() below)
   bezelIn: { a: 16.15, R: 34.6, rc: 5.5 },               // [R] the opening; every other outline of the bezel is an offset of it
@@ -35,14 +35,14 @@ export const D = {
   ringIn: 13.75, ringOut: 14.8, ringOutZ: 7.86,          // [R] the 1/5-second ring climbs from the dial to the frame
   dotR: 13.09, dotSize: 0.33, dotH: 0.2,                 // [R] [R] [E] the lume dots
   markIn: 9.65, markOut: 12.45, markInShort: 11.45, markW: 1.48, markLume: 0.6, markH: 0.6,          // [R]; the height [E]
-  subMinutes: { angle: 292.6, dist: 7.45, r: 4.7 }, subSeconds: { angle: 180, dist: 7.5, r: 3.7 }, subDepth: 0.22,   // [R] [R] [E]
-  dateAngle: 136, dateR: 11.75, dateLong: 3.4, dateWide: 2.45, dateDepth: 0.35,                      // [R] outside the bevelled frame
-  beanAt: [6.2, -0.05], beanH: 2.5,                      // [R] pressed into the dial
+  subMinutes: { angle: 292.6, dist: 7.45, r: 4.7 }, subSeconds: { angle: 180, dist: 7.57, r: 3.7 }, subDepth: 0.22,   // [R] [R] [E]
+  dateAngle: 136.6, dateR: 11.72, dateLong: 3.5, dateWide: 2.48, dateDepth: 0.35,                      // [R] outside the bevelled frame
+  beanAt: [6.18, -0.28], beanH: 2.5,                      // [R] pressed into the dial
 
   // --- hands: [underside, top]. Dial to crystal is 2.27: read through the crystal, everything stands a little high, so the gaps are true to the picture
   hourZ: [6.68, 6.84], minuteZ: [6.96, 7.12], sweepZ: [7.40, 7.54], subHandZ: [6.14, 6.26],         // [R] to 0.1
   hourL: 8.65, minuteL: 12.65, handW: 1.15, handSlot: 0.38, handTail: 2.7, handColour: 4.8, handLumeEnd: 0.88, hubR: 0.98,   // [R]
-  sweepL: 13.1, sweepW: [0.44, 0.2], sweepHub: 0.7, sweepTailW: 0.55, sweepRing: [4.25, 0.75, 0.42],  // [R]
+  sweepL: 12.77, sweepW: [0.44, 0.15], sweepHub: 0.7, sweepTailW: 0.55, sweepRing: [4.25, 0.75, 0.42],  // [R]
   subHandW: 0.35, subHandHub: 0.6, minuteCounterL: 4.6, secondsL: 3.6,                              // [R]
   pinTop: 7.72,
 

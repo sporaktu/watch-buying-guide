@@ -8,11 +8,11 @@ import { BRUSH_TILE, TAU } from '../../kit/geo.js';
 import { D, DEG, cushion, grow, flankX, flankN, deck, deckSlope, flankFoot, underWidth } from './dims.js';
 import { beanHalves } from './emblem.js';
 
-// NOT IN DIMS: 15 slots, not 18. Their edges on retro-01 against R sin(angle): off by 4 px (R 559) for 15, by 41 px for 18.
-const SLOTS = 15, SLOT_W = 0.53, SLOT_X = 19.36, SLOT_AT = -6.6 * DEG;   // NOT IN DIMS: width, middle and turn, same picture
-const SLOT_DEEP = 0.32, BEAN_H = 3.4, BEAN_DEEP = 0.12, DOME = 0.045;                  // bean NOT IN DIMS: site-01, 0.57 of the crown's diameter; depths and the end's slight dome [E]
-const HEAD_L = 3.0, STEM_R = 1.55;        // NOT IN DIMS: the pusher's length and the thinner stem behind it, retro-01 and site-16
-const WELL_R = 2.5, WELL_L = 4.1;         // NOT IN DIMS: the round well in the flank it goes into, site-01 and retro-04; its depth [E]
+// 15 slots, not 18. Their edges on retro-01 against R sin(angle): off by 4 px (R 559) for 15, by 41 px for 18.
+const SLOTS = D.crownSlots, SLOT_W = D.crownSlotW, SLOT_X = D.crownSlotX, SLOT_AT = -6.6 * DEG;
+const SLOT_DEEP = 0.32, BEAN_H = D.crownBean, BEAN_DEEP = 0.12, DOME = 0.045;                  // bean: site-01, 0.57 of the crown's diameter; depths and the end's slight dome [E]
+const HEAD_L = D.pusherL, STEM_R = D.stemR;   // the pusher's length and the thinner stem behind it, retro-01 and site-16
+const WELL_R = D.wellR, WELL_L = D.wellL;     // the round well in the flank it goes into, site-01 and retro-04; its depth [E]
 const EASE = 0.12, SOFT = 0.05, RIM = 0.07;        // [E] the least bevel on any edge, the round beside it, the well's bright edge
 const T = D.tipY, R1 = D.footR, FLOOR_Z = 4.9, AZ = D.axisZ;
 const up = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -210,7 +210,7 @@ function crown() {
     polished.push(sheet(ring.length, 2, (i, j) => at(ring[i], r, j ? R - SLOT_DEEP : R - 0.035), (p, i) => inward(i)));
     slots.push(sheet(ring.length, 2, (i, j) => (j ? on(ring[i][0], 0, R - SLOT_DEEP) : at(ring[i], r, R - SLOT_DEEP)), radial));
   }
-  polished.push(turned([[2.3, D.crownX0], [2.78, D.crownX0]], [0, -1]), turned([[2.78, D.crownX0], [R, x0]], [1, -1]));
+  polished.push(turned([[1.65, D.crownX0], [2.78, D.crownX0]], [0, -1]), turned([[2.78, D.crownX0], [R, x0]], [1, -1]));
   polished.push(turned(soft([R, x1], [R, D.crownX1], [D.crownFaceR, D.crownEnd], [D.crownFaceR - SOFT, D.crownEnd]), [1, 1], 120));
   // the end: seen from 3 o'clock with the dial up, 12 is on the right, so the bean's x is y here and its height z
   const halves = beanHalves(BEAN_H).map(h => h.map(([x, y]) => [x, AZ + y])), rim = up(0, 1, 120).slice(0, -1).map(t => [(D.crownFaceR - SOFT) * Math.cos(TAU * t), AZ + (D.crownFaceR - SOFT) * Math.sin(TAU * t)]);

@@ -11,22 +11,18 @@ import { lifted } from './finish.js';
 import { beanHalves } from './emblem.js';
 
 const Z = D.dialZ, LIFT = 0.02;                          // print stands this far off what it is printed on
-// NOT IN DIMS: the seconds counter's middle is 7.57 from the watch's, not 7.5 (its inner line and its hand's pin agree)
-export const SECONDS = { angle: 180, dist: 7.57, r: D.subSeconds.r };
 // what is printed on each counter [R]: r of the inner line; groove pitch inside and outside it; ticks { at, from r, width }
 const COUNTERS = [
   { ...D.subMinutes, line: 3.22, pitch: [0.1095, 0.098], ticks: [[6, 4.04, 0.1], [30, 4.04, 0.175]], long: { 90: 3.34, 210: 3.34, 330: 3.34 }, bars: true },
-  { ...SECONDS, line: 2.724, pitch: [0.117, 0.117], ticks: [[6, 3.35, 0.1], [30, 2.87, 0.1], [60, 2.83, 0.19]], long: {} },
+  { ...D.subSeconds, line: 2.724, pitch: [0.117, 0.117], ticks: [[6, 3.35, 0.1], [30, 2.87, 0.1], [60, 2.83, 0.19]], long: {} },
 ];
 const BAR = { from: 3.345, to: 4.03, half: 0.168 };      // the orange segments: a band, and at both ends a tab out to the rim
 // the ring's ticks: from and to as shares of its slope, width [R]
 const RING = { fifth: [0.09, 0.505, 0.065], second: [0.09, 0.835, 0.135], five: [0.1, 0.815, 0.23], edge: [0, 0.97, 0.19] }, LEAN = 0.7;
 const MARK = { wall: 0.31, side: [0.72, 0.345], lip: [0.36, 0.565], end: 0.045, floor: 0.45, lume: 0.58 };   // [E] the block's section, of D.markH 0.6
 const FAN = [0.1, 0.05];                                 // [E] radians each way
-// NOT IN DIMS: the window's outline laid over the picture stands at 136.6 degrees, 11.72 out, 3.5 by 2.48 (dims: 136, 11.75, 3.4 by 2.45)
-const WINDOW = { angle: 136.6, r: 11.72, long: 3.5, wide: 2.48, bevel: 0.29, sill: 0.27 };   // [R] but for the sill [E]
+const WINDOW = { angle: D.dateAngle, r: D.dateR, long: D.dateLong, wide: D.dateWide, bevel: 0.29, sill: 0.27 };   // [R] but for the sill [E]
 const DATE = { out: 0.07, up: -0.07, h: 1.28, w: 0.135, gap: 0.33 };   // [R] out, up: where the figures stand from the window's middle
-const BEAN = [6.18, -0.28];                              // NOT IN DIMS: the bean stands 0.28 below the middle (dims: 0.05), in the render and on teal-06.jpg
 
 // ---------------------------------------------------------------------------------------------
 // building blocks
@@ -151,7 +147,7 @@ function plate(grained) {
     for (let i = 0, n = a.length; i < n; i++) { const j = (i + 1) % n; s.quad([...a[i], za], [...a[j], za], [...b[j], zb], [...b[i], zb], [mid[0] - a[i][0], mid[1] - a[i][1], 0.4], { us: [a[i], a[j], b[j], b[i]].map(p => [p[0] / TOOTH, p[1] / TOOTH]) }); }
   };
   const frame = box(WINDOW.long / 2, WINDOW.wide / 2).map(p => at(...p));
-  const bean = beanHalves(D.beanH, { n: 34 }).map(h => h.map(([x, y]) => [x + BEAN[0], y + BEAN[1]]));
+  const bean = beanHalves(D.beanH, { n: 34 }).map(h => h.map(([x, y]) => [x + D.beanAt[0], y + D.beanAt[1]]));
   s.face(circle(0, 0, D.ringIn + 0.15, 240), Z, [...COUNTERS.map(c => holeOf(c, EDGE)), frame, ...bean], TOOTH);
   for (const c of COUNTERS) {
     const mid = polar(c.dist, c.angle), rim = holeOf(c, 0);

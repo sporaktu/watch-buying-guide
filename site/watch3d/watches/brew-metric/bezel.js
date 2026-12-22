@@ -92,7 +92,7 @@ export async function buildBezel({ M, F }) {
   add([band([[g, zb - 0.15, 1, 0], [g, zb, 1, 0]]), band([[g, zb, 0.62, 0.78], [g - D.crystalBevel, D.crystalTop, 0.62, 0.78]])], M.rehaut, 'gasket edge', false);
 
   M.crystal.specularIntensity = GLASS.top; M.crystalInner.specularIntensity = GLASS.inner;     // this watch's own set, so the glass may be set here
-  const under = add([pane(g - 0.05, D.crystalTop - D.crystalThick, 1)], M.crystalInner, 'crystal underside', false), glass = add([pane(g - D.crystalBevel, D.crystalTop, 1)], M.crystal, 'crystal', false);
+  const under = add([pane(g - 0.05, D.crystalTop - D.crystalThick, -1)], M.crystalInner, 'crystal underside', false), glass = add([pane(g - D.crystalBevel, D.crystalTop, 1)], M.crystal, 'crystal', false);
   under.renderOrder = 18; glass.renderOrder = 20;
   return { group, dispose() { mirror.dispose(); } };
 }

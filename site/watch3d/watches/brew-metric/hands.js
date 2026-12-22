@@ -5,10 +5,9 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, insetPoly } from '../../kit/geo.js';
 import { D, DEG, polar } from './dims.js';
-import { Soup, UP, SECONDS } from './dial.js';           // the seconds counter's middle is measured there, not in dims.js
+import { Soup, UP } from './dial.js';
 
-// NOT IN DIMS: the centre seconds is 12.77 long (dims 13.1) and 0.15 wide at its tip (dims 0.2), read at its own height of z 7.54
-const SWEEP = { length: 12.77, tip: 0.15 };
+const SWEEP = { length: D.sweepL, tip: D.sweepW[1] };     // read at its own height of z 7.54
 const HAND = { edge: 0.045, soft: 0.02, floor: 0.06, lume: 0.115, end: 0.045, paint: 0.012 };   // [E] heights over the hand's underside; paint: the yellow's thickness
 const HUB = { collar: 0.33, rise: 0.08, hole: 0.15, pin: 0.1 };                                  // [R] on hands.png, the rise [E]
 
@@ -100,7 +99,7 @@ export async function buildHands({ F, chrono }) {
     return g;
   };
   const roles = ({ steel, ...rest }) => ({ polished: steel, ...rest });
-  const minutes = polar(D.subMinutes.dist, D.subMinutes.angle), seconds = polar(SECONDS.dist, SECONDS.angle);
+  const minutes = polar(D.subMinutes.dist, D.subMinutes.angle), seconds = polar(D.subSeconds.dist, D.subSeconds.angle);
   const hour = part('hour', roles(bladed(D.hourL, D.hourZ)), hands), minute = part('minute', roles(bladed(D.minuteL, D.minuteZ)), hands);
   const running = part('seconds', { black: small(D.secondsL) }, hands, seconds);
   const sweepHand = part('chrono seconds', { orange: sweep() }, group), counter = part('chrono minutes', { black: small(D.minuteCounterL) }, group, minutes);
