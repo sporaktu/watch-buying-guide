@@ -214,8 +214,8 @@ export function buildBracelet({ M, F, report }) {
     const s = list[0].odd ? -1 : 1, off = d * BAND.pitch;                // the coil's own frame may be turned half a turn
     made.push(put(coilGeo(hook, (x, y) => Math.hypot(x, s * y + off) < EYELETS.hole + WEAVE.wire + 0.1), list, `mesh coils at the eyelets ${d}`));
   }
-  const core = new THREE.Mesh(coreGeo(coils), M.gasket ? M.gasket.clone() : undefined);
-  if (core.material) { core.material.side = THREE.DoubleSide; core.material.color.set(0x050505); }
+  // plain black, reflecting nothing: rubber seen edge-on between the wires mirrored the lamps as white specks
+  const core = new THREE.Mesh(coreGeo(coils), new THREE.MeshBasicMaterial({ color: 0x040404, side: THREE.DoubleSide }));
   core.castShadow = true; core.receiveShadow = false; core.name = 'mesh core';
   group.add(core);
 

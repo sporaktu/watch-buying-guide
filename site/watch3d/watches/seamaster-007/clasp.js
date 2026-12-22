@@ -93,9 +93,10 @@ export function buildClasp({ M, F, frozen }) {
     ...[-1, 1].map(s => along(solid(side, 0.95, { edge: 0.1, center: s * (W - 0.6) }))),
     along(solid(roundPoly([[-6.7, -4.3], [-1.9, -4.3], [-1.9, -4.95], [-6.7, -4.95]], 0.2, 3), 2 * W - 0.6, { edge: 0.05 })),
   ]), F.ti, 'clasp base');
-  // the black inside of the cover, seen past the push-pieces and through the slot
-  add(solid([[-5.4, 1.2], [-0.35, 1.2], [-0.35, -0.42], [-5.4, -0.42]], 2 * C.armIn + 1.9, { edge: 0.05 }), M.gasket, 'clasp inside');
-  for (const s of [-1, 1]) add(solid([[GAP0 - 0.4, 1.1], [GAP1 + 0.4, 1.1], [GAP1 + 0.4, -1.6], [GAP0 - 0.4, -1.6]], 0.7, { edge: 0.03, center: s * (W - 0.75) }), M.gasket, 'clasp inside');
+  // the black inside of the cover, seen past the push-pieces and through the slot: plain black, for rubber seen edge-on mirrored a lamp
+  const hole = new THREE.MeshBasicMaterial({ color: 0x040404 });
+  add(solid([[-5.4, 1.2], [-0.35, 1.2], [-0.35, -0.42], [-5.4, -0.42]], 2 * C.armIn + 1.9, { edge: 0.05 }), hole, 'clasp inside');
+  for (const s of [-1, 1]) add(solid([[GAP0 - 0.4, 1.1], [GAP1 + 0.4, 1.1], [GAP1 + 0.4, -1.6], [GAP0 - 0.4, -1.6]], 0.7, { edge: 0.03, center: s * (W - 0.75) }), hole, 'clasp inside');
 
   // push-pieces: rounded blocks that stand out of the opening
   const pushes = [-1, 1].map(s => {
