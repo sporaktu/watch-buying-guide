@@ -493,7 +493,6 @@ export async function mount(container, options = {}) {
     // the night's clear colour as the kit's.
     if (options.night) night.set(options.night === true ? 1 : Number(options.night), true);
     display.allowGlare(options.glare !== false);
-    relight();
     function restoreSettings() {
       const k = kitSettings;
       renderer.toneMapping = k.toneMapping; renderer.outputColorSpace = k.outputColorSpace;
@@ -542,6 +541,7 @@ export async function mount(container, options = {}) {
 
     // The watch showing: { about, group, tick, press, idle }, or null while there is none.
     let current = null;
+    relight();   // the first light, before there is a watch to put in it
     let views = VIEWS;
 
     let flight = null;
