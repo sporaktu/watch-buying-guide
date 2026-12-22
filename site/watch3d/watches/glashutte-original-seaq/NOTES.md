@@ -104,6 +104,8 @@ by day; the maker does not name the lume.
   distorts the edge of the dial strongly.
 - The grey ring's normals lean toward the viewer, or it would mirror the empty foreground and go black from the front.
 - The marks mirrored in the grey ring are painted.
+- The plated parts of the movement keep only 0.16 of the lamps' own image (the kit's default is 0.45), or the plates went
+  white where they faced the lamp behind the watch.
 - The page's lamps throw no shadow inside the movement, so the darkness under the rotor and round the raised plates is laid
   on as thin see-through films.
 - The gilt lettering is flat geometry just above the plate whose edges are lit as if it were sunk.
@@ -149,9 +151,9 @@ by day; the maker does not name the lume.
 
 ## Measures
 
-3,115 lines in 14 files, notes not counted. 471,432 triangles, 78 draw calls, 12 textures by day (21 by night). By part,
-without the shadow pass: case and crown 47,794; bezel and crystal about 96,000; dial 22,824; hands 16,362; back 34,040;
-bracelet 75,616; clasp 12,100. Bracelet loop 213.6 mm round, largest turn at a pin 23 degrees, 20 wide at the lugs and 18
+3,778 lines in 19 files, notes not counted, the two files of the closed back included. 497,240 triangles, 112 draw calls, 18
+textures by day (27 by night). By part, without the shadow pass: case and crown 47,794; bezel and crystal about 96,000; dial
+22,824; hands 16,362; glass back 74,816, of which the movement 56,425; bracelet about 76,000; clasp 12,100. Bracelet loop 213.6 mm round, largest turn at a pin 23 degrees, 20 wide at the lugs and 18
 at the clasp.
 
 ## Checks run on the finished watch
@@ -159,11 +161,12 @@ at the clasp.
 Renderer NVIDIA GeForce RTX 5090 through ANGLE unless said; window 1440 by 900 at scale 2; clock 10:08:30 on 26
 November 2026.
 
-- Strict six views with ten close-ups, and the six views at night: no warning, no console message.
+- Strict six views with ten close-ups, the six views at night and the six in the display case: no warning, no console
+  message.
 - GMT-Master II, before and after: 736,705 triangles and 253 draw calls both times.
 - `checkDims()` holds; with a wrong thickness or crown position it fails, and the page reports it.
 - `tools/watch3d-loopcheck.mjs` passes; with `segments=3` it fails.
-- Loads in 3.8 s with a clean console. Flat still (software renderer) and flat dial with and without WebGL: clean.
+- Loads in 3.4 to 3.6 s with a clean console. Flat still (software renderer) and flat dial with and without WebGL: clean.
 - Bezel, with real mouse events: a press turns it 6 degrees anticlockwise, a 30 degree drag another 30, a clockwise drag
   nothing; a drag on the dial turns the watch.
 - Live clock and today's date match the machine's.
