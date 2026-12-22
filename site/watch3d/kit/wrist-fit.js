@@ -128,8 +128,9 @@ export function pitchOf(pieces, from, to) {
  * @param {number} lug                   how far out the lugs reach: up to there nothing moves
  * @param {number} loose                 how much longer than the wrist it is to be: it then hangs a little low underneath
  * @returns has: the length of the bracelet from lug to lug as modelled; needs: what this wrist takes; locate(y, z): u;
+ *          height(y, z, u): how far the point is off the inside line; place(u): where along the finished line u has come to lie;
  *          sides: how far from each lug, 6 first, its links are in sight; carry(y, z, off): the point's place on the wrist, and
- *          how far it is turned, when the bracelet has slid by `off` mm there; ease(zones, extra): spreads what is still missing
+ *          how far it is turned, when the bracelet has slid by `off` mm there (tip: see layers below); ease(zones, extra): spreads what is still missing
  *          over the parts of the bracelet named, each [from, to] once slid, and returns how much that draws them out.
  */
 export function wrap(lines, section, top, lug, loose = 0) {
@@ -179,24 +180,50 @@ export function wrap(lines, section, top, lug, loose = 0) {
   const along = (w) => { let t = w; for (const [f, e] of zones) t += (Math.max(f, Math.min(e, w)) - f) * (scale - 1); return t; };
   const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
   return {
-    has, needs, sides, worn, locate,
+    has, needs, sides, worn, locate, place: along,
+    height(y, z, u) { const b = at(loop, u + u0); return (y - b[0]) * b[2] + (z - b[1]) * b[3]; },
     ease(parts, extra) {
       zones = parts.filter(([f, e]) => e > f);
       const long = zones.reduce((s, [f, e]) => s + e - f, 0);
       scale = long ? Math.max(0.2, 1 + (needs - has - extra) / long) : 1;
       return scale;
     },
-    carry(y, z, off = 0, u = locate(y, z)) {
+    carry(y, z, off = 0, u = locate(y, z), tip = null) {
       if (u <= 0 || u >= has) return [y, z, 0];
+      let lean = 0;
+      if (tip) {
+        // turned about the strap's own underside, then raised or lowered with it
+        const b = at(loop, u + u0), [low, by, a] = tip(u), c = Math.cos(a), s = Math.sin(a), py = b[0] + b[2] * low, pz = b[1] + b[3] * low, dy = y - py, dz = z - pz;
+        y = py + b[2] * by + dy * c - dz * s; z = pz + b[3] * by + dy * s + dz * c; lean = a;
+      }
       const was = at(loop, u + u0), now = at(worn, along(u + off)), k = smooth(Math.min(u, has - u) / 7);
       let turn = Math.atan2(now[3], now[2]) - Math.atan2(was[3], was[2]);
       turn = (turn - 2 * Math.PI * Math.round(turn / (2 * Math.PI))) * k;
       // the place across and off the inside line, carried over
       const dy = y - was[0], dz = z - was[1], c = Math.cos(turn), s = Math.sin(turn);
       const oy = was[0] + (now[0] - was[0]) * k, oz = was[1] + (now[1] - was[1]) * k;
-      return [oy + dy * c - dz * s, oz + dy * s + dz * c, turn];
+      return [oy + dy * c - dz * s, oz + dy * s + dz * c, turn + lean];
     },
   };
+}
+
+/** How a strap that slides through its buckle climbs. Its long half lies on the skin, then over the buckle's bar and on top of the
+ *  short half. That climb belongs to the buckle, not to the leather: slid along, each bit of the long half takes the height of
+ *  the place it comes to. long and short: [u, height] of many points of the two halves; end: which end of the loop the long
+ *  half hangs from, 1 for has. Returns rise(by): the `tip` for carry when it slides by `by` past the buckle: u -> [the height
+ *  of its underside as built, how much higher it is to be, how far it is to be turned]; low(u): that height; tail: its free end. */
+export function layers(long, short, has, end) {
+  const n = Math.ceil(has) + 1, bin = (list, start, best) => { const r = new Array(n).fill(start); for (const [u, h] of list) { const i = Math.round(u); if (i >= 0 && i < n) r[i] = best(r[i], h); } return r; };
+  const under = bin(long, Infinity, Math.min), over = bin(short, -Infinity, Math.max), up = end ? 1 : -1;
+  let tail = end ? 0 : n - 1; while (tail > 0 - !end && tail < n && !Number.isFinite(under[tail])) tail += up;
+  for (let i = tail; i >= 0 && i < n; i += up) if (!Number.isFinite(under[i])) under[i] = under[i - up];
+  // past its free end it would go on over the short half, as far off it as it lies at the end
+  const k = tail + 3 * up, rest = under[k] - (Number.isFinite(over[k]) ? over[k] : under[k]);
+  for (let i = k - up; i >= 0 && i < n; i -= up) under[i] = Number.isFinite(over[i]) ? Math.max(over[i] + rest, under[i + up] - 0.25) : under[i + up];
+  const G = [0.03, 0.11, 0.22, 0.28, 0.22, 0.11, 0.03], line = under.map((_, i) => G.reduce((s, g, j) => s + g * under[Math.max(0, Math.min(n - 1, i + j - 3))], 0));
+  const low = (u) => { const f = Math.max(0, Math.min(n - 1.001, u)), i = Math.floor(f); return line[i] + (line[i + 1] - line[i]) * (f - i); };
+  const slope = (u) => Math.atan((low(u + 1) - low(u - 1)) / 2);
+  return { low, tail, rise: (by) => (u) => [low(u), low(u + by) - low(u), slope(u + by) - slope(u)] };
 }
 
 /** Where the skin is under the middle of the watch: against the case back, or lower if the lugs would else be in it. */
