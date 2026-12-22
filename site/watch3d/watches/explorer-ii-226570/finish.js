@@ -86,7 +86,25 @@ export function makeRoom(renderer, light) {
   return target;
 }
 
+/**
+ * STATED TRICK. The stage is lit by a warm lamp and a blue sky, so its steel comes out cream on one side and blue on the
+ * other; on the maker's pictures the brushed steel of this watch is a neutral grey all over. This keeps how bright each
+ * reflection is and drops its tint. Set it on a clone only: three.js does not carry it over when a material is copied.
+ */
+export function grey(material, lamps = 1) {
+  material.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      const vec3 EYE = vec3(0.2126, 0.7152, 0.0722);
+      reflectedLight.indirectSpecular = vec3(dot(reflectedLight.indirectSpecular, EYE));
+      reflectedLight.directSpecular = vec3(${lamps.toFixed(3)} * dot(reflectedLight.directSpecular, EYE));`);
+  };
+  material.customProgramCacheKey = () => `explorer-ii-226570-grey-${lamps}`;
+  return material;
+}
+
 export function makeFinish(M, renderer) {
+  // The kit's brushed and satin steel without the stage's tint, for the case, the bracelet and the clasp.
+  const brushed = grey(M.brushed.clone()), brushedAO = grey(M.brushedAO.clone()), satin = grey(M.satin.clone());
   // The polished rings of the bezel: brighter than the kit's steel, because a ring shows mostly the dark floor of the room.
   const bezel = M.polished.clone();
   bezel.color.set(0xe6e8ea); bezel.roughness = 0.04; bezel.envMapIntensity = 1.15;
@@ -128,5 +146,5 @@ export function makeFinish(M, renderer) {
       '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
   };
   claspBlade.customProgramCacheKey = coverInside.customProgramCacheKey = () => 'explorer-ii-226570-clasp-blade';
-  return { bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { tent.dispose(); shop.dispose(); cover.dispose(); } };
+  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { tent.dispose(); shop.dispose(); cover.dispose(); } };
 }

@@ -48,8 +48,10 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const F = makeFinish(M, renderer);
-  // The band's builder knows only the kit's names, so its polished steel is swapped here for the sides' own.
-  const steel = { case: { ...M, polished: F.side }, bracelet: { ...M, polishedAO: F.sideAO }, clasp: { ...M, polishedAO: F.sideAO } };
+  // The builders know only the kit's names, so the steel they ask for is swapped here for this watch's own: brushed and satin
+  // without the stage's tint, and polished sides that mirror a room of their own.
+  const G = { ...M, brushed: F.brushed, brushedAO: F.brushedAO, satin: F.satin };
+  const steel = { case: { ...G, polished: F.side }, back: G, bracelet: { ...G, polishedAO: F.sideAO }, clasp: { ...G, polishedAO: F.sideAO } };
 
   const built = {};
   for (const [name, load, fn] of PARTS) {

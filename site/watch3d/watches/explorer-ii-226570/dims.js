@@ -49,8 +49,8 @@ export const D = {
   bezelPeakZ: 9.05,      // [R]
   bezelInnerR: 16.2,     // [R] inner edge, beside the sapphire
   bezelInnerZ: 8.87,     // [R]
-  numeralR0: 17.75,      // [R] the 24-hour figures stand between these radii
-  numeralR1: 19.95,      // [R]
+  numeralR0: 17.82,      // [R] the 24-hour figures stand between these radii, read at 3 and 9 o'clock, where the maker's
+  numeralR1: 19.94,      // [R] picture, tilted 6.7 degrees, does not change a radius
   numeralH: 2.12,        // [R] figure height
   numeralStroke: 0.55,   // [R]
   triangleR0: 17.56,     // [R] point of the odd-hour triangles, toward the centre
@@ -77,7 +77,8 @@ export const D = {
   trackR1: 14.99,        // [R]
   markerR: 12.5,         // [R] centres of the round markers
   markerRound: 1.36,     // [R] their outer radius
-  markerFrame: 0.24,     // [R] width of the matte black frames
+  markerFrame: 0.26,     // [R] width of the matte black frames of the triangle and the batons
+  markerFrameRound: 0.32, // [R] and of the round markers
   markerTop: 6.79,       // [R] apparent
   batonR0: 9.22,         // [R] the 6 and 9 batons, and
   batonR1: 13.87,        // [R]

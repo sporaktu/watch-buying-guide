@@ -64,12 +64,12 @@ face at x 22.98 from 4.05 to 6.45 each side of the crown, then a polished hollow
 lengthwise with a thin bright bevel; the flank is one tall polished wall.
 
 **Bezel.** Widest at r 21.0, brushed face r 20.62 to 17.18, polished inner chamfer with its ridge at r 16.66, inner edge r 16.2.
-Numerals at the even hours, 24 at the top, a triangle at every odd hour, nothing else. Figures 2.12 tall between r 17.75 and 19.95,
+Numerals at the even hours, 24 at the top, a triangle at every odd hour, nothing else. Figures 2.12 tall between r 17.82 and 19.94,
 stroke 0.55. **18, 20, 22, 24, 2, 4 and 6 have their tops outward; 8, 10, 12, 14 and 16 have their tops toward the centre.** Triangles
 1.33 wide at r 18.27, pointing inward to r 17.56.
 
 **Dial.** White (252, 252, 252), even, no pattern. Edge r 15.04. Minute ticks r 14.18 to 14.99, 0.11 wide, five-minute ticks 0.18.
-Markers stand off the dial with matte black walls and frames 0.24 wide round a neutral white lume (245): triangle at 12 (x ±2.05,
+Markers stand off the dial with matte black walls and frames 0.26 (rounds 0.32) wide round a neutral white lume (245): triangle at 12 (x ±2.05,
 y 9.27 to 13.87, point down), rounds 2.72 across at r 12.5, batons at 6 and 9 (1.83 wide, r 9.22 to 13.87).
 
 **Hands** (matte black). Hour: tip r 8.93, Mercedes ring at r 5.25, outer radius 1.9. Minute: tip r 13.83, 2.05 wide, lume 0.98 wide

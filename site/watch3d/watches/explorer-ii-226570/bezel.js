@@ -14,9 +14,7 @@ import { buildCrystal } from './crystal.js';
 const SEGS = 288;
 
 // ---- the figures ------------------------------------------------------------------------------------------------------
-// NOT IN DIMS: the figures stand between r 17.82 and 19.94, centred on 18.88 (dims: 17.75 to 19.95). Read at 3 and 9 o'clock,
-// where the 6.7 degree tilt of the maker's picture does not change a radius.
-const FIG_R = 18.88;
+const FIG_R = (D.numeralR0 + D.numeralR1) / 2;
 const T = D.numeralH / 2;   // half a figure's height: every outline below runs from -T to T, centred on its own box
 
 // Own outlines, traced corner by corner on the maker's front picture: [x, y, corner radius], mm, y up. The first loop is the

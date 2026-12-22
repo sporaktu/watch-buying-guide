@@ -23,8 +23,7 @@ const SHEEN = 0.05;            // the most light the lacquer's clear coat may ad
 // The stage's key lamp is warm: a neutral white comes out 249, 246, 244. This balance, on every white of the dial, undoes it.
 const neutral = (m) => { m.color.r *= 0.966; m.color.b *= 1.03; return m; };
 const HOLE = 0.8;              // the hole for the hands' arbors, hidden by the lowest hand's disc
-const FRAME = 0.26;            // NOT IN DIMS: the triangle's and the batons' frames, 0.25 to 0.29 on front-flat.png (dims: 0.24)
-const FRAME_ROUND = 0.32;      // NOT IN DIMS: the rounds' frames, 0.31 at half tone on front-flat.png (dims: 0.24)
+const FRAME = D.markerFrame, FRAME_ROUND = D.markerFrameRound;
 
 /** A canvas in mm with +Y up. Drawn in memory, not on the graphics card, where large even-odd fills have come out blank. */
 function sheet(w, h, k, x0 = w / 2, y0 = h / 2) {
