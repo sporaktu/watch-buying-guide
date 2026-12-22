@@ -161,9 +161,12 @@ function rounded(corners, STEPS = 4) {
   });
   return out;
 }
+/** The half ring with its pieces across the strap cut into split[i] each, so that the end by the case can follow the round of its wall. */
+const across = (half, split) => (split ? half.flatMap(([x, h], i) => (i + 1 < half.length ? Array.from({ length: split[i] }, (_, k) => [x + (half[i + 1][0] - x) * k / split[i], h + (half[i + 1][1] - h) * k / split[i]]) : [[x, h]])) : half);
+
 /** The whole ring at s: the right half as solved, then its mirror image. Closed, without a repeated point. */
-function ringAt(S, s, tongue) {
-  const right = rounded(S.section(s, tongue));
+function ringAt(S, s, tongue, split) {
+  const right = across(rounded(S.section(s, tongue)), split);
   return [...right, ...right.slice(1, -1).reverse().map(([x, h]) => [-x, h])];
 }
 
@@ -257,17 +260,32 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
     const ch = (S.up(s) - S.down(s)) / 2, pts = ring.map(([x, h]) => [x - Math.sign(x) * Math.min(Math.abs(x), draw), h - Math.sign(h - ch) * Math.min(Math.abs(h - ch), draw)]);
     const g = new THREE.BufferGeometry(), P = [], U = [];
     for (const [x, h] of pts) { const [y, z] = S.at(s, h, x); P.push(x, y, z); U.push(x / GRAIN, h / GRAIN); }
-    const idx = THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(...p)), []).flatMap(([a, b, c]) => (way > 0 ? [a, b, c] : [a, c, b]));
+    const idx = THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(...p)), []).flatMap(([a, b, c]) => (way > 0 ? [a, c, b] : [a, b, c]));
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2));
+    g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+
+  /** The end by the case follows its round wall, so it is filled in rows across, from each point of the ring to its mirror image. */
+  const seat = ({ s, ring, draw = 0 }) => {
+    const n = ring.length, half = n / 2, K = 24, ch = (S.up(s) - S.down(s)) / 2, P = [], U = [], idx = [];
+    for (let i = 0; i <= half; i++) for (let k = 0; k <= K; k++) {
+      const [x0, h0] = ring[i], x = Math.max(0, x0 - draw) * (1 - 2 * k / K), h = h0 - Math.sign(h0 - ch) * Math.min(Math.abs(h0 - ch), draw), [y, z] = S.at(s, h, x);
+      P.push(x, y, z); U.push(x / GRAIN, h / GRAIN);
+    }
+    for (let i = 0; i < half; i++) for (let k = 0; k < K; k++) { const a = i * (K + 1) + k, b = a + 1, c = a + K + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2));
     g.setIndex(idx); g.computeVertexNormals();
     return g;
   };
 
   // The rings of the body, up to its shoulders' end, whose edge is rounded; and of the tongue beyond.
-  const last = S.shoulder, row = (s, tongue, draw = 0) => ({ s, ring: ringAt(S, s, tongue), draw });
+  const split = rounded(S.section(0)).map(([x], i, r) => (i + 1 < r.length ? Math.max(1, Math.ceil(Math.abs(r[i + 1][0] - x) / 1.2)) : 1));
+  const last = S.shoulder, row = (s, tongue, draw = 0) => ({ s, ring: ringAt(S, s, tongue, tongue ? null : split), draw });
   const body = [...start.map(([s, d]) => row(s, false, d)), ...stations(0.4, last - ROUND, fine).map((s) => row(s, false))];
   // the shoulders end in a round corner: the section's sides come in, the rib stays
-  const narrowed = (s, by) => { const c = S.section(s).map(([x, h, r]) => [x, h, r]), W = S.half(s), rib = S.rib(s); for (const p of c) if (p[0] > rib + 0.1) p[0] = Math.max(rib + 0.1, p[0] - by * (p[0] - rib) / (W - rib)); const right = rounded(c); return { s, ring: [...right, ...right.slice(1, -1).reverse().map(([x, h]) => [-x, h])] }; };
+  const narrowed = (s, by) => { const c = S.section(s).map(([x, h, r]) => [x, h, r]), W = S.half(s), rib = S.rib(s); for (const p of c) if (p[0] > rib + 0.1) p[0] = Math.max(rib + 0.1, p[0] - by * (p[0] - rib) / (W - rib)); const right = across(rounded(c), split); return { s, ring: [...right, ...right.slice(1, -1).reverse().map(([x, h]) => [-x, h])] }; };
   for (let k = 1; k <= 5; k++) { const a = k / 5 * Math.PI / 2; body.push(narrowed(last - ROUND + ROUND * Math.sin(a), ROUND * (1 - Math.cos(a)))); }
   const tongue = [last - 0.6, ...stations(last + 0.01, S.pin, [])].map((s) => row(s, true)), R = o.tongueOn;
   for (let k = 1; k <= 8; k++) tongue.push(row(S.pin + R * Math.sin(k / 8 * Math.PI / 2), true));
@@ -280,7 +298,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
 
   const turned = (g) => g.rotateZ(Math.PI);
   const mesh = (g, m, name) => { const k = new THREE.Mesh(g, m); k.name = name; k.castShadow = k.receiveShadow = true; k.userData.cut = true; return k; };   // cut: sold in lengths (kit/wrist.js)
-  const ends = () => [cap(body[0], -1), cap(body[body.length - 1], 1), loft(tongue), cap(tongue[tongue.length - 1], 1)];
+  const ends = () => [seat(body[0]), cap(body[body.length - 1], 1), loft(tongue), cap(tongue[tongue.length - 1], 1)];
   group.add(mesh(merge([loft(body), ...ends()]), rubber, 'strap, 12'));
   group.add(mesh(turned(merge([loft(rows6, { skip: (...c) => wallCell(...c) || floorCell(...c) }), ...ends()])), rubber, 'strap, 6'));
 
