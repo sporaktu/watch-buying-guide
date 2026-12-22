@@ -32,16 +32,25 @@
    "date": "2026-12-21",
    "pr": 77,
    "commits": {
-    "first": "c165b15"
+    "first": "c165b15",
+    "final": "35ecf4a"
    },
    "firstPrMinutes": 118,
-   "triangles": 297936,
-   "drawCalls": 92,
+   "fixRounds": 1,
+   "totalMinutes": 262,
+   "triangles": 298512,
+   "drawCalls": 94,
    "warnings": 0,
-   "loadSeconds": 0.7,
+   "loadSeconds": 1.5,
    "stalls": 0,
-   "restarts": 0,
-   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners. A stronger reviewer model was consulted once, before the build."
+   "restarts": 1,
+   "approx": ["loadSeconds"],
+   "notes": "Started at 15:09 and opened the pull request at 17:07 US Eastern time, with seven Sonnet 5.6 builders and three Haiku 5.5 runners. A stronger reviewer model was consulted once, before the build. The fix round, done by the lead alone, polished the bezel, case and hands, reshaped the bracelet links and lengthened the lugs. Orca crashed during it and the run was restarted. The load time was measured with other builds running on the machine; the first build loaded in 0.7 s.",
+   "faults": [
+    "Close up, the polished bezel and flanks show hard black patches that a photograph would not.",
+    "At the three-quarter angle the dial reads paler than from the front and the lettering on the rehaut is lost.",
+    "The inside of the clasp reads as flat pale bars, not as machined parts."
+   ]
   },
   {
    "id": "datejust-claude-opus-56",
