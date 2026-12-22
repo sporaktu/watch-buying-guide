@@ -36,8 +36,8 @@ None: no picture or text of the maker's names any.
 ## Tricks, stated
 
 - **No gradient is painted.** The dial is a hammered silver mirror under coloured glass, 0.125 mm deep in the middle and 0.34 at the
-  edge. The silver is given the pink that a first, even coat would lend it. The shader bends the line of sight into the glass, meets the silver, and lets the glass swallow red, green and blue on the way
-  down and back. The fade from garnet to near black, and its shift as the watch turns, come from that.
+  edge. The silver is given the pink that a first, even coat would lend it. The shader bends the line of sight into the glass, meets
+  the silver, and lets the glass swallow red, green and blue on the way down and back. The fade from garnet to near black, and its shift as the watch turns, come from that.
 - **The hammered silver** is a mosaic of small facets, each tilted its own way, so that a facet that finds a lamp lights up whole. It is
   13 mm square and repeats. The gold print is a height map on the glass, not separate solids.
 
@@ -47,3 +47,41 @@ None: no picture or text of the maker's names any.
 - The heights of the case. The side view of this size's drawing is 12.1 mm thick and has a crown 7.1 across; the page says 11, and
   the page's photograph shows a crown 1.11 times the 38 mm one's. The model follows the page and the photograph.
 - How far the facets lean, and the first coat's pink. The facets' size, about 0.3 by 0.12 mm, is read off the page's front picture.
+
+## Known faults
+
+- From very close, a facet's edges show as thin bright lines, where the real silver's dents are softer.
+- In the original light the glass between the flashes is a little more violet than in the page's picture.
+- **Once in all the pictures taken, the dial was missing from a frame** (display-case light, `cam=0,-25,34,0,13,4.6`, graphics card busy
+  with other builds). The same camera, 30 times over five page loads, always had it. The cause was not found.
+- The shared parts' faults are in the porcelain's `NOTES.md`.
+
+## Measures
+
+| | Closed back (SW210) | Glass back (A1) |
+| --- | --- | --- |
+| Triangles | 520,938 | 640,722 |
+| Draw calls | 81 | 134 |
+| Geometries | 44 | 83 |
+
+One dial canvas of 4096 and one relief texture of 1024. The page shows the watch 3.0 s after loading (5.1 s with the A1) on an RTX 5090
+shared with other work.
+
+## Checks run
+
+On 2026-12-22, on the graphics card, window 1440 by 900, clock 10:08:30.
+
+- The six views by day and at night, strict: no messages or warnings. The page's console, for both versions: no messages.
+- Versions switched back and forth three times: what is on the graphics card goes back to the same numbers. An unknown version is refused.
+- The wrist view on and off. Close-ups in the display-case light and the original one. The dial's colour by radius against the page's picture.
+- The GMT-Master II is unchanged: 736,705 triangles and 253 draw calls before and after.
+- `checkDims()` for this size, `tools/data.mjs --check`, `tools/embeds.mjs --check`; the flat dial with and without WebGL.
+
+## Not checked
+
+- Frame rate, a phone, Firefox and Safari.
+- Colours against a real watch: all of them come from pictures.
+
+## Not done
+
+- The page's other leathers, sizes and dial colours.
