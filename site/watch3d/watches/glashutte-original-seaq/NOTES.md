@@ -152,8 +152,8 @@ by day; the maker does not name the lume.
 ## Measures
 
 3,778 lines in 19 files, notes not counted, the two files of the closed back included. 497,240 triangles, 112 draw calls, 18
-textures by day (27 by night). By part, without the shadow pass: case and crown 47,794; bezel and crystal about 96,000; dial
-22,824; hands 16,362; glass back 74,816, of which the movement 56,425; bracelet about 76,000; clasp 12,100. Bracelet loop 213.6 mm round, largest turn at a pin 23 degrees, 20 wide at the lugs and 18
+textures by day (27 by night). By part, without the shadow pass: case and crown 47,794; bezel and crystal 95,955; dial
+22,824; hands 16,362; glass back 74,816, of which the movement 56,425; bracelet 84,944; clasp 11,662. Bracelet loop 213.6 mm round, largest turn at a pin 23 degrees, 20 wide at the lugs and 18
 at the clasp.
 
 ## Checks run on the finished watch
