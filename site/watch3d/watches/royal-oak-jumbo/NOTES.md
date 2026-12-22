@@ -23,6 +23,22 @@ Claude Opus 5.6 throughout. The lead measured the pictures, wrote `dims.js`, `ba
 the dial, hands and back. Three helpers of the same model built the case with bezel and crown, the bracelet with its clasp,
 and the movement. Cheaper helpers (Haiku) did the searches.
 
+## What is modelled
+- **Case:** the flat top that folds down into the lugs, brushed flanks with an upright edge under each side corner of the
+  bezel, the polished bevel that widens towards the lugs, the notches for the bracelet's studs, the blasted underside, a
+  slotted screw at each lug end, and the six-sided crown with AP on its boss.
+- **Bezel:** the black gasket line, the octagon with shallow curved sides, eight mirror bevels, the brushed face, eight
+  hexagonal white gold screws in their pockets, the flat crystal with its bright edge.
+- **Dial:** 0.93 mm raised squares with fine rings turned on their tops and dots in the grooves between them, cut as real
+  relief; applied batons and AP; print as outlines, not a picture; the sloped date frame; the mirror ring round the edge.
+- **Hands:** two, each with a raised polished rim round a lume channel.
+- **Back:** the brushed octagonal ring with a polished bevel, eight round screws, "Royal Oak" cut in, the glass.
+- **Calibre 7121:** plate, striped bridge, jewels, winding wheels, barrel under its pink gold skeleton bridge, balance with
+  hairspring and weights under its full bridge, and the openwork rotor. The dial side of the movement is not built.
+- **Bracelet:** eight links on each half, counted on a side photograph, tapering from 25.5 to 15.6 mm, two studs at every
+  joint, screws in the last three links' flanks.
+- **Clasp:** two blocks meeting at a seam, the AP badge, two pushers, the frame and folded blades inside.
+
 ## Wording on the watch
 - Dial: AUDEMARS PIGUET / AUTOMATIC printed, AP applied, SWISS and MADE either side of the baton at 6.
 - Crown and clasp badge: AP. Inside of the clasp's blade: AUDEMARS PIGUET.
@@ -45,3 +61,35 @@ Behind the glass the balance swings at 4 Hz [M] and the rotor sways.
 | Twelve applied batons (a pair at 12, none at 3) | the same | the same | the same | 0.8 | the same |
 
 Nothing else glows: not the print, the monogram, the date or the minute marks.
+
+## Tricks, stated
+- **Polished metal mirrors a light room of its own** (`ROOM` in `finish.js`), written so that the bezel's bevels towards 12,
+  3, 6 and 9 are white and the four between them dark, as in the maker's front picture. The room stands still while the
+  watch turns, so the bevels change over.
+- **A third of that room stays in every light** (`SHARE` in `finish.js`). In the site's display-case light, small lamps in
+  a dark case, a whole bevel went black between two lamps. The share is put out at night.
+- **The dial has a light room of its own too** (`dial.js`), so its two light wedges lie where the maker's picture has them.
+- **The ghost of the minute marks in the ring round the dial is drawn**, not reflected.
+- **The studs bend.** On the real watch they are stiff and stand about 0.25 mm proud where the band curves. Here they follow
+  the two links they join, so the band reads as one smooth sheet.
+- **The bezel's sides and bevels are built from flat pieces with a curved face's shading**; no shading crosses an edge.
+- **Shadows inside the movement are painted.** No lamp throws any there, and without them the bridges float.
+- **The engraving on the back is a drawn groove**, not cut into the ring's shape.
+- **The balance and hairspring are clean shapes that swing**; the escapement does not drive them.
+
+## Light
+No `about.light`. `about.views` moves the Side view 2 mm lower.
+
+## Estimates
+- **Heights inside the head.** 8.1 mm over all [M] and the 3.2 mm movement [M] are held; dial, hands and glass thickness
+  are fitted between them. The outer heights are read off the maker's side picture of the gold watch.
+- **The bracelet's width at the clasp** (15.6), and how the bracelet hangs: 62 wide and 47 high over all, no joint turning
+  more than 18 degrees.
+- **Heights of the movement's parts**, from how they shade and cover each other in slanted pictures.
+- **The clasp's inside:** depth of the badge's letters, the blades' thickness.
+- **The angles of the case back's and lugs' screw slots**, which are chance on the real watch.
+- **The night colour,** as above.
+
+## Not done
+- The clasp does not open and the crown does not pull out.
+- "1240", engraved inside the first link of the real bracelet, is left out.
