@@ -19,7 +19,6 @@ const BEVEL_K = 0.75;         // [E] the bevel drops this much for each mm of it
 const TIP_EASE = 0.3;         // [R] the brushed top's edge draws in this much more over the last 2.4 mm of the lug
 const FOOT = 0.09;            // [E] polished edge between the flank and the underside
 const STEP = 0.2;             // spacing along the lug-top curve
-const FLANK_ROUGH = 0.12;     // [E] see body()
 const NF = 24;                // steps up the flank
 const GRAIN = 40 * DEG;       // [R] the lug tops' grain leans this far off the watch's length (maker-front, 12/crown lug)
 const WALL_R = 19.0;          // [E] round case wall under the bezel and between the lugs
@@ -134,7 +133,7 @@ function side(sx, half, shade) {
   return { polished: merge([flank, bevel, foot]), top: merge(top), under, faces: merge(faces) };
 }
 
-function body(M, report, checks) {
+function body(M, F, report, checks) {
   const half = stations();
   for (let i = 1; i < half.length; i++) if (half[i].T[1] < half[i - 1].T[1] - 1e-6) { report.warnings.push(`case: the flank's edge folds back at y ${half[i].y.toFixed(1)}`); break; }
   const end = half[half.length - 1].E[0] - D.lugGap / 2;
@@ -150,14 +149,11 @@ function body(M, report, checks) {
     for (let j = 0; j <= 40; j++) { const x = -hx + 2 * hx * j / 40; rows.push([D.backR - 0.4, WALL_R - 0.14].map(r => [x, sy * Math.sqrt(r * r - x * x), 0.02])); }
     return sheet(rows, (p) => [p[1] / BRUSH_TILE, p[0] / BRUSH_TILE], () => [0, 0, -1]);
   });
-  // The flank is so nearly flat that it magnifies the studio map until its pixels show as ragged edges: a touch softer.
-  const mirror = M.polishedAO.clone();
-  mirror.name = 'flankMirror'; mirror.roughness = FLANK_ROUGH;
   const dark = M.dark.clone();
   dark.name = 'caseInside'; dark.side = THREE.DoubleSide;
   const inside = lathe([[[0, FLOOR_Z], [D.backR, FLOOR_Z]], [[TOP_IN_R, FLOOR_Z], [TOP_IN_R, D.seatZ - 0.02]]], { segs: 96 });
   return [
-    part(merge([right.polished, left.polished]), mirror, 'case flanks and bevels'),
+    part(merge([right.polished, left.polished]), F.flank, 'case flanks and bevels'),
     part(merge([right.top, left.top]), M.brushed, 'lug tops'),
     part(merge([right.under, left.under, ...floors]), M.brushed, 'case underside'),
     part(merge([right.faces, left.faces]), M.satin, 'lug inner faces'),
@@ -340,10 +336,10 @@ function seat(M) {
   ];
 }
 
-export function buildCase({ M, renderer, report }) {
+export function buildCase({ M, F, renderer, report }) {
   const group = new THREE.Group(), checks = {};
   group.name = 'head';
-  group.add(...body(M, report, checks), engraving(M, renderer), crown(M), crystal(M, checks), ...seat(M));
+  group.add(...body(M, F, report, checks), engraving(M, renderer), crown(M), crystal(M, checks), ...seat(M));
   checks.flutes = FLUTES;
   report.case = checks;
   return { group };

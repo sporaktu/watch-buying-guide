@@ -26,6 +26,9 @@ export const about = {
   label: '3D model of a steel watch with a black and burgundy 24-hour bezel, a black dial and gilt snowflake hands, on a steel bracelet with rivet heads. Drag to turn.',
   hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a click, or drag the edge round.',
   caption: 'After the Tudor Black Bay 58 GMT, ref. M7939G1A0NRU-0001.',
+  // The kit's opening view looks through the loop at the wrist side of the closed clasp, beside the case at 3 o'clock.
+  // This one, 13 degrees round and 14 up, keeps the clasp behind the head.
+  views: { hero: { dir: [0.218, 0.242, 0.945], dist: 172, target: [0, 0, -9] } },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -47,7 +50,7 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
-  const F = makeFinish(M);   // tags the lume for the night view, so before any part clones it
+  const F = makeFinish(M, renderer);   // tags the lume for the night view, so before any part clones it
 
   // For looking at a part by itself (the case back without the bracelet in the way): ?parts=case,back builds only those.
   // The page tidies its address before a watch is built, so the address it was opened with is read instead.
@@ -129,6 +132,7 @@ export async function build({ M, renderer, frozen = false }) {
   const dispose = () => {
     canvas.removeEventListener('pointerdown', onDown, true);
     globalThis.removeEventListener('pointermove', onMove);
+    F.dispose();
   };
 
   const press = [];

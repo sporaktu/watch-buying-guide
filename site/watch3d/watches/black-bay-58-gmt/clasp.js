@@ -309,7 +309,7 @@ function engraving() {
   return tex;
 }
 
-export async function buildClasp({ M, report }) {
+export async function buildClasp({ M, F, report }) {
   const group = new THREE.Group(), band = solveBand(), at = placer(band.clasp), S = at.span;
   group.name = 'clasp';
   const warn = (t) => report.warnings.push(`clasp: ${t}`);
@@ -457,7 +457,7 @@ export async function buildClasp({ M, report }) {
   const bladePolish = M.polishedAO.clone(); bladePolish.name = 'clasp, blade polish'; bladePolish.roughness = 0.13;
 
   // --- place it all, count it, check it ---
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO, dark: M.dark, blast, sheen, bladePolish }, sum = {};
+  const mats = { brushed: M.brushedAO, polished: F.flank, dark: M.dark, blast, sheen, bladePolish }, sum = {};
   let tris = 0, casting = 0;
   const box3 = new THREE.Box3();
   for (const [key, geos] of Object.entries(bins)) {

@@ -15,7 +15,7 @@ const SIZE = 4096, SURF_SIZE = 2048;
 const K = 1.01;                    // depth factor for sizes read off the picture, as in dims.js
 
 // The two paint sets. Surface canvas: red is height, green roughness, blue metalness.
-const COLOUR = { dial: COL.dial, print: COL.giltPrint };
+const COLOUR = { dial: COL.dial, print: COL.printTrack, block: COL.printBlock, logo: COL.printLogo, text: COL.printText };
 const SURFACE = { dial: 'rgb(110,140,0)', print: 'rgb(165,105,150)' };
 
 // ---------------------------------------------------------------------------------------------
@@ -189,12 +189,15 @@ function paintDial(x, pal) {
   x.lineWidth = D.trackW; x.beginPath(); x.arc(0, 0, D.trackR, 0, TAU); x.stroke();
   for (let i = 0; i < 60; i++) {
     const short = i === 0 || i === 30 || i === 45 || i === 1 || i === 59;
+    x.strokeStyle = (i % 5 === 0 && pal.block) || pal.print;
     radial(x, i * 6, short ? D.trackCut : D.tickR0, D.trackR, i % 5 ? D.tickW : D.hourW);
   }
+  x.strokeStyle = x.fillStyle = pal.logo || pal.print;
   emblem(x);
   wordmark(x);
   // [R] baselines, cap heights, strokes, radius and angles of the print, read off the front picture (x 1.01).
   capitals(x, 'GENEVE', 3.55, 0.685, 0.108, GENEVE);
+  x.strokeStyle = x.fillStyle = pal.text || pal.print;
   capitals(x, 'GMT', -5.215, 0.87, 0.122, GMT);
   capitals(x, 'MASTER CHRONOMETER', -6.215, 0.625, 0.094, MASTER.concat(CHRONOMETER));
   curved(x, 'SWISS', 13.81, 184.97, 0.47, 0.072, [0.4, 0.62, 0.09, 0.4, 0.4], 0.05);

@@ -39,10 +39,10 @@ function paint(g, grey) {
   return g;
 }
 
-/** A dark filler: the polygon pushed from xa to xb. */
-function filler(poly, xa, xb) {
+/** A filler, dark unless told otherwise: the polygon pushed from xa to xb. */
+function filler(poly, xa, xb, grey = 0.06) {
   const e = extrude(poly, xb - xa, { center: (xa + xb) / 2 });
-  return paint(merge([e.skin, e.capA, e.capB]), 0.06);
+  return paint(merge([e.skin, e.capA, e.capB]), grey);
 }
 
 // --- side profiles of the end link, in the watch's own (y, z) ----------------------------------------------------------
@@ -193,7 +193,7 @@ function head(kind, turn) {
   return { steel: steel.map((g) => lay(g)), dark: dark.map(lay) };
 }
 
-function build(M, band) {
+function build(M, F, band) {
   const warn = [], group = new THREE.Group(), clearances = [], prof = endProfiles();
   group.name = 'bracelet';
   // Shadow inside the joints: takes the grey painted on it.
@@ -217,7 +217,7 @@ function build(M, band) {
   const put = (parent, set, name, heading = 0, pin = [0, 0]) => {
     const g = new THREE.Group();
     g.name = name;
-    g.add(mesh(merge(set.brushed), M.brushedAO, `${name}, brushed`), mesh(merge(set.polished), M.polishedAO, `${name}, polished`));
+    g.add(mesh(merge(set.brushed), M.brushedAO, `${name}, brushed`), mesh(merge(set.polished), F ? F.flank : M.polishedAO, `${name}, polished`));
     g.position.set(0, pin[0], pin[1]);
     g.rotation.x = heading;
     g.updateMatrix();
@@ -237,7 +237,11 @@ function build(M, band) {
       if (!poly) return;
       const q = rowsAt(w);
       if (row === 1) set.dark.push(filler(poly, q[1].x0 - 0.06, q[1].x1 + 0.06));
-      else set.dark.push(filler(poly, q[0].x0 + 0.7, q[0].x1 + 0.06), filler(poly, q[2].x0 - 0.06, q[2].x1 - 0.7));
+      else {
+        set.dark.push(filler(poly, q[0].x0 + 0.95, q[0].x1 + 0.06), filler(poly, q[2].x0 - 0.06, q[2].x1 - 0.95));
+        // from the side steel shows between two rounds, not a hole: the centre row's bar behind them [R]
+        set.heads.push(filler(poly, q[0].x0 + 0.5, q[0].x0 + 0.97, 0.6), filler(poly, q[2].x1 - 0.97, q[2].x1 - 0.5, 0.6));
+      }
     };
 
     // --- end link ---
@@ -312,11 +316,11 @@ function build(M, band) {
   return { group, shadow, warn, clearance: Math.min(...clearances) };
 }
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, F, report }) {
   const band = solveBand(BRACELET);
   report.bracelet = band.summary;
   reportLoop(report, 'bracelet', band.failures);
-  const { group, shadow, warn, clearance } = build(M, band);
+  const { group, shadow, warn, clearance } = build(M, F, band);
   let triangles = 0;
   group.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   Object.assign(report.bracelet, { triangles: Math.round(triangles), barClearanceMin: +clearance.toFixed(3) });

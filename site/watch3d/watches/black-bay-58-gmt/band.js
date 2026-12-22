@@ -23,7 +23,7 @@ export const BAND = {
   heading0: -40 * DEG,  // [E] the first link leaves the case pointing down by this much
   maxTurn: 45 * DEG,    // [R] in the side-on picture joints of the free bracelet bend further than this
   thickness: 2.9,       // [R]
-  endGap: 0.2,          // [E] between a bar's end and the next link's round; puts the rivets 7.2 apart (read: 7.0)
+  endGap: 0.13,         // [R] between a bar's end and the next link's round: 0.1 to 0.25 in the side-on picture
   rowGap: 0.08,         // [E] between the rows
   centreW: 9.0,         // [R] the centre row, the same at every link
   capsuleTop: 1.1,      // [R] corner radii at the outer bars' far end: seen from the side each is a capsule
@@ -41,7 +41,7 @@ export const BAND = {
 /** Figures of the links and end links that only bracelet.js needs, mm. */
 export const LINK = {
   BEVEL: 0.36,      // [R] polished rounded edge between brushed top and mirror flank
-  DOME: 0.09,       // [E] the flank is slightly domed, so its reflection runs from light to dark
+  DOME: 0.13,       // [E] the flank is domed, so its reflection runs from light to dark round the edge
   HAIR: 0.09,       // [E] eased edge along the gaps between the rows
   CUP_R: 1.08,      // [R] bright ring round a rivet, 2.2 across
   HEAD_R: 0.76,     // [R] the domed head, 1.5 across...
