@@ -71,6 +71,9 @@ Unchanged. `about.views` moves the hero and back cameras back so the long bracel
 
 - The clasp's blades, hinges and catches [E]: no picture of an open clasp could be found. They carry no text, because none could
   be read.
+- Which half of the clasp carries TISSOT [R, not certain]: the 6 o'clock half, from the thumb's side in one press wrist picture. Both
+  words so stand upside down in the clasp view, which has 12 at the top. If that reading is wrong, the two words change places.
+- The pin holes in the clasp links' crown flank, and those of the end links on the 9 o'clock side [E]: no picture shows them.
 - Ten full links and one half link on each half [R], counted from the maker's flat, angled and underside pictures laid
   together, since no single picture shows a whole half end to end.
 - The date numerals other than the 8 [E], drawn to match the 8 in the maker's picture; two-figure dates set narrower.
@@ -81,6 +84,7 @@ Unchanged. `about.views` moves the hero and back cameras back so the long bracel
 ## Known faults
 
 - The clasp's inside is plain: see Estimates.
+- The end link's flank is one flat face; the maker's underside picture shows a slight fold near each end of it.
 - The bezel's bevel is more even than on the maker's front, where its inner edge goes white at 2 and 10 o'clock (about 166 here).
 - The blue wedge at 3 and 9 fades a little faster than the maker's towards 4 and 8 o'clock.
 - The light green dial's straight brushing is a little weaker than the maker's (contrast 5.8 against 6.9).
