@@ -36,7 +36,7 @@ export function buildBracelet({ F = {}, report }) {
   L.failures.forEach(warn);
 
   const K = mesher(), outer = smoothMoon(outerY()), centre = smoothMoon(centreY()), nO = normals2(outer), nC = normals2(centre);
-  const XL = 10.8, under = [17.5, 18.5, 19.5, 20.5, D.footY1].map(y => [y, underAt(XL, y)]);       // the lug cut through near its flank, where its foot is lowest
+  const XL = 10.8, under = [17.5, 18.5, 19.5, 20.5, D.footY1].map(y => [y, underAt(XL, y)]);       // [E] the lug cut through near its flank, where its foot is lowest
   const lug = [...under, [D.lugY, D.tipZ], [D.fallY, topAt(D.fallY)], [17.5, D.topZ]];
   for (const [H, side] of [[L.A, 0], [L.B, 1]]) {
     const O = H.links.map(l => place(outer, l.at, l.heading)), C = H.links.map(l => place(centre, l.at, l.heading));

@@ -51,6 +51,7 @@ const BODY_A = [[1571.5, 770, 0.3], [1573.5, 862, 0.1], [1655, 862, 0.1], [1650,
 const BODY_B = [[1510, 1296, 0.1], [1497, 1369, 0.3], [1566, 1378, 0.45], [1573, 1350, 0.3], [1577, 1306, 0.2]];
 const FLOOR = [[1498, 1271], [1479, 1336], [1487, 1340.5], [1507, 1272.5]], BOX_PIN = [1552, 1318];                    // the box's floor, and its pin
 const PIVOT = [1580, 1233], HINGE = [1437, 437], HINGE_R = 1.12;        // [R] the rolled hinge, 2.2 to 2.7 across
+const HINGE_PIN = 0.82, PIVOT_R = 0.72, FOOT_X = [8.3, 8.92];           // [E] the pin in it, the roll about the pivot, and where the button's foot lies across
 const LOWER = [[1415, 452], [1424, 472], [1437, 492], [1452, 515], [1469, 545], [1485, 580], [1500, 616], [1513, 655], [1523, 693], [1532, 730],
   [1539, 770], [1544, 812], [1547, 855], [1548.5, 900], [1549, 950], [1548, 1000], [1545, 1040], [1539, 1080], [1531, 1122], [1521, 1165],
   [1511, 1210], [1500, 1255], [1489, 1298], [1480, 1335]];
@@ -110,7 +111,7 @@ function cover(K) {
   const put = (name, cols, out) => K.add(name, sheet(rows, cols.length, (i, j, o) => { const p = row(i, cols[j]); o[0] = cols[j][0]; o[1] = p[0]; o[2] = p[1]; },
     (i, j, t) => { t[0] = sAt(i) + 30; t[1] = cols[j][0] + 12 + cols[j][1]; }, out));
   put('brushed', flat, [0, 0, 1]);
-  for (const s of [-1, 1]) put('polished', shoulder.map(([x, d]) => [s * x, d]), [s, 0, 0.3]);
+  for (const s of [-1, 1]) put('flatAO', shoulder.map(([x, d]) => [s * x, d]), [s, 0, 0.3]);
 
   // the inside: the same section, a sheet's thickness in; the lip's back; and the 12 end's edge
   const half = [[XI, 1.6], [XI - 0.25, 1.0], [XI - 0.8, 0.68]], inside = [...half, [0, WALL], ...half.slice().reverse().map(([x, d]) => [-x, d])], back = SEND - 0.35;
@@ -122,7 +123,7 @@ function cover(K) {
     o[0] = XI * f; o[1] = p[0]; o[2] = p[1];
   }, (i, j, t) => { t[0] = i; t[1] = j; }, [0, -1, -0.3], { grey: 0.55 }));
   const full = [...shoulder.slice().reverse().map(([x, d]) => [-x, d]), ...flat.slice(1, -1), ...shoulder];
-  K.add('polished', surf(full.length, 2, (i, j) => {
+  K.add('flatAO', surf(full.length, 2, (i, j) => {
     const [x, d] = full[i], p = onArc(S0, j ? d + WALL * (1 - (Math.abs(x) / WALLX) ** 6) : d);
     return [j ? x * XI / WALLX : x, p[0], p[1], 0, ...turn(S0, -1, 0)];
   }));
@@ -149,7 +150,7 @@ function wall(K, side) {
     return [side * x, p[0], p[1], ...(n || [side, ...turn(s, m, l)]), s / 9, d / 9, grey];
   };
   const down = (s, f) => SHOULDER + (lowAt(s) - EASE - SHOULDER) * f;
-  const plain = (a, b) => { if (b - a > 1e-3) { const c = between(a, b); K.add('polished', surf(c.length, 4, (i, j) => V(c[i], down(c[i], j / 3)))); } };
+  const plain = (a, b) => { if (b - a > 1e-3) { const c = between(a, b); K.add('flatAO', surf(c.length, 4, (i, j) => V(c[i], down(c[i], j / 3)))); } };
   const [sa, sb] = SLOT.s, [da, db] = SLOT.d;
   const cuts = [
     ...HOLES.map(([s, d]) => ({
@@ -171,7 +172,7 @@ function wall(K, side) {
     const ways = [...eased, ...rim].map(p => Math.atan2(p[1] - mid[1], p[0] - mid[0])).sort((p, q) => p - q)
       .filter((t, i, l) => !i || t - l[i - 1] > 1e-3);
     const rays = [...ways, ways[0]].map(t => [t, rayTo(eased, mid, t), rayTo(rim, mid, t)]);
-    K.add('polished', surf(rays.length, 4, (i, j) => {
+    K.add('flatAO', surf(rays.length, 4, (i, j) => {
       const [t, r0, r1] = rays[i], r = r0 + (r1 - r0) * [0, 0.12, 0.5, 1][j];
       return V(mid[0] + r * Math.cos(t), mid[1] + r * Math.sin(t));
     }));
@@ -193,11 +194,11 @@ function wall(K, side) {
     return [(q[1] - p[1]) / l, (p[0] - q[0]) / l];
   });
   const prof = [...roll.map(t => [WALLX - 0.22 * (1 - Math.cos(t)), EASE * Math.sin(t), t]), [XI + 0.02, EASE, Math.PI / 2]];
-  K.add('polished', surf(c.length, prof.length, (i, j) => {
+  K.add('flatAO', surf(c.length, prof.length, (i, j) => {
     const [x, by, t] = prof[j], n = under[i], p = onArc(c[i], lowAt(c[i]) - EASE);
     return [side * x, p[0] + n[0] * by, p[1] + n[1] * by, side * Math.cos(t), n[0] * Math.sin(t), n[1] * Math.sin(t)];
   }));
-  K.add('polished', surf(5, 2, (i, j) => {
+  K.add('flatAO', surf(5, 2, (i, j) => {
     const p = onArc(S0, SHOULDER + (lowAt(S0) - SHOULDER) * i / 4);
     return [side * (j ? XI : WALLX), p[0], p[1], 0, ...turn(S0, -1, 0)];
   }));
@@ -213,9 +214,9 @@ function wall(K, side) {
   const tip = [[TIP_R, -0.5, 0], [TIP_R, -0.13, 0], [TIP_R - 0.06, -0.07, 0.8], [TIP_R / 2, -0.05, 1], [0, -0.05, 1]];
   for (const [s, d, pin] of HOLES) if (pin) {
     const [u, v] = onArc(s, d);
-    K.add('polishedAO', surf(21, 5, (i, j) => {
+    K.add('brushedAO', surf(21, 5, (i, j) => {
       const a = i / 20 * TAU, [q, h, n] = tip[j], w = 1.03 - n;
-      return [side * (WALLX + h), u + q * Math.cos(a), v + q * Math.sin(a), side * n, w * Math.cos(a), w * Math.sin(a), 0, 0, j < 2 ? 0.4 : 0.9];
+      return [side * (WALLX + h), u + q * Math.cos(a), v + q * Math.sin(a), side * n, w * Math.cos(a), w * Math.sin(a), a * TIP_R / 9, (q - h) / 9, j < 2 ? 0.4 : 0.9];
     }));
   }
 }
@@ -238,7 +239,7 @@ function button(K, side) {
     const k = i % n, p = inset(k, R), f = j / 2, way = Math.max(-1, Math.min(1, (p[1] - dm) * 3));
     return V(p[0], p[1] + (dm - p[1]) * f, high(ring[k]) + BUTTON.ridge * Math.abs(p[1] - dm) / hd * f, [1, 2 * bow * (p[0] - sm) / hs ** 2, BUTTON.ridge / hd * way]);
   }));
-  const foot = px(FOOT), fn = normals2(foot), x0 = 8.3, x1 = 8.92, m = foot.length;
+  const foot = px(FOOT), fn = normals2(foot), [x0, x1] = FOOT_X, m = foot.length;
   K.add('polishedAO', plate(foot, side * x1, side, 0.9));
   K.add('polishedAO', plate(foot, side * x0, -side, 0.6));
   K.add('polishedAO', surf(m + 1, 2, (i, j) => [side * (j ? x1 : x0), ...foot[i % m], 0, ...fn[i % m], 0, 0, 0.8]));
@@ -290,13 +291,13 @@ export function buildClasp({ F = {}, report }) {
       return [e - s * 0.002, hinge[0] + q * Math.cos(t), hinge[1] + q * Math.sin(t), s, 0, 0];
     }));
   }
-  roller(K, hinge, -6.6, 6.6, 0.82);
-  for (const s of [-1, 1]) K.add('polishedAO', surf(25, 5, (i, j) => {    // the hinge pin's domed ends
+  roller(K, hinge, -6.6, 6.6, HINGE_PIN);
+  for (const s of [-1, 1]) K.add('satin', surf(25, 5, (i, j) => {         // the hinge pin's domed ends, turned: the grain runs round them
     const a = i / 24 * TAU, t = j / 4 * Math.PI / 2, q = Math.cos(t);
-    return [s * (6.55 + 0.35 * Math.sin(t)), hinge[0] + 0.8 * q * Math.cos(a), hinge[1] + 0.8 * q * Math.sin(a), s * (Math.sin(t) + 1e-6), q * Math.cos(a), q * Math.sin(a)];
+    return [s * (6.55 + 0.35 * Math.sin(t)), hinge[0] + 0.8 * q * Math.cos(a), hinge[1] + 0.8 * q * Math.sin(a), s * (Math.sin(t) + 1e-6), q * Math.cos(a), q * Math.sin(a), a * 0.8 / 9, 0.8 * q / 9];
   }));
   const pivot = PX(PIVOT);
-  roller(K, pivot, -5.6, 5.6, 0.72);
+  roller(K, pivot, -5.6, 5.6, PIVOT_R);
   for (const p of [pivot, onArc(...HOLES[0])]) roller(K, p, -XI + 0.2, XI - 0.2, TIP_R - 0.02);
 
   // the pieces that run in from each side: two prongs of the bracelet's outer rows and a lower polished body between them

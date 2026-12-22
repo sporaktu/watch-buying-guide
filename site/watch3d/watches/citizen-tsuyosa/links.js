@@ -9,6 +9,19 @@ export const SCREW = { r: 0.62, ring: 0.74, head: 0.48, slot: 0.11 }; // [R] the
 const BOW = Math.tan(1.6 * Math.PI / 180);   // [E] polishing leaves no face quite flat: only the normals lean, by this at a side's rim
 const rand = rng(151);
 
+/**
+ * STATED TRICK: 'flatAO' is F.polishedAO in the same room (finish.js) with its dark window-bars faint. A flat mirror shows only a few
+ * degrees of the room, so one bar filled a whole half-moon and it went black in the three-quarter view; on the maker's angled photograph
+ * and on 12&60's macro these faces are pale all over. Colour, roughness and the strength of the room are the polish's own.
+ */
+const FLAT_BARS = 0.25;   // [E] 0.85 on the curved polish
+function flatSteel(F) {
+  if (!F.steelClone) return undefined;      // in node there are no materials
+  const m = F.steelClone(F.polishedAO), [level, , key] = F.polishedAO.userData.room;
+  m.userData.room = [level, FLAT_BARS, key];
+  return F.steelClone(m);
+}
+
 /** Collects geometries by finish, placed by the matrix set last, and gives one mesh for each finish. */
 export function mesher() {
   const bins = {};
@@ -22,7 +35,7 @@ export function mesher() {
       (bins[name] = bins[name] || []).push(g.applyMatrix4(at));
     },
     meshes(F, label) {
-      return Object.entries(bins).map(([name, list]) => { const m = new THREE.Mesh(merge(list), F[name]); m.name = `${label} ${name}`; return m; });
+      return Object.entries(bins).map(([name, list]) => { const m = new THREE.Mesh(merge(list), name === 'flatAO' ? flatSteel(F) : F[name]); m.name = `${label} ${name}`; return m; });
     },
   };
 }
@@ -168,7 +181,8 @@ export function pinEnd(K, x, y, z, sign, kind) {
   const round = (i) => { const a = i / 28 * 2 * Math.PI; return [Math.cos(a), Math.sin(a)]; }, h0 = HOLE.pin;
   put('polishedAO', surf(29, 2, (i, j) => { const [c, s] = round(i); return [r * c, r * s, -j * t, -c, -s, 0.25, 0, 0, j ? 0.12 : 0.6]; }));
   put('shadow', surf(29, 2, (i, j) => { const [c, s] = round(i); return [j * r * c, j * r * s, -t, 0, 0, 1]; }));
-  if (!big) { put('polishedAO', lathe([[[h0, -t], [h0, -0.16]], [[h0, -0.16], [h0 - 0.07, -0.09], [h0 / 2, -0.05], [0.001, -0.04]]], { segs: 24 }), 0.82); return; }
+  // a plain pin's end is turned: fine rings, not a mirror (12&60's macro of the first link)
+  if (!big) { put('brushedAO', lathe([[[h0, -t], [h0, -0.16]], [[h0, -0.16], [h0 - 0.07, -0.09], [h0 / 2, -0.05], [0.001, -0.04]]], { segs: 24 }), 0.82); return; }
   const turn = rand() * Math.PI, h = SCREW.head, s = SCREW.slot / 2, a0 = Math.asin(s / h);
   for (const k of [0, 1]) {
     const half = Array.from({ length: 15 }, (_, i) => { const a = a0 + (Math.PI - 2 * a0) * i / 14 + k * Math.PI; return [h * Math.cos(a), h * Math.sin(a)]; });
@@ -219,7 +233,7 @@ export function bar(K, prof, xa, xb, { top, under = top, flat = null, shade = nu
       return [xf(q[0]) - sign * back, q[0], q[1], sign, BOW * (q[0] - cy) / 3 - lean * w[0], BOW * (q[1] - cz) / 1.7 - lean * w[1],
         (q[0] * Math.cos(turn) + q[1] * Math.sin(turn)) / BRUSH_TILE, (q[1] * Math.cos(turn) - q[0] * Math.sin(turn)) / BRUSH_TILE, m];
     };
-    K.add(e.out ? 'polishedAO' : 'brushedAO', surf(rays, 3, (i, j) => at(i, [0, 0.5, 1][j])));
+    K.add(e.out ? 'flatAO' : 'brushedAO', surf(rays, 3, (i, j) => at(i, [0, 0.5, 1][j])));
     if (!h) continue;
     const r1 = h.kind === 'screw' ? SCREW.r : HOLE.r;    // the hole's bevelled rim
     K.add('polishedAO', surf(rays, 2, (i, j) => {
