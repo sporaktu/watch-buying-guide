@@ -33,9 +33,9 @@ export const SNOW = {
   ledges: 0.56,        // [R] ledges to a millimetre, from 12 to 6
   line: 0.0032,        // [E] depth of the lines that stand out
   crinkle: 0.0065,     // [E] height of a crinkle's lip
-  fibre: 0.0034,       // [E]
+  fibre: 0.0031,       // [E]
   spacing: 0.185,      // [R] mm from fibre to fibre, on the maker's three-quarter picture
-  grain: 0.0019,       // [E]
+  grain: 0.0024,       // [E]
 };
 
 /** Heights on an N by N grid over [-half, half] mm, row 0 at the bottom (6 o'clock). */
@@ -47,12 +47,12 @@ export function snowHeights(N, half, o = SNOW) {
     const x = -half + (i + 0.5) * D, y = -half + (j + 0.5) * D, k = j * M + i;
     const wx = noise(x * 0.31 + 7, y * 0.31), wy = noise(x * 0.31, y * 0.31 + 31);
     const p = noise(x * 0.36 + wx, y * 0.42 + wy), q = noise(x * 0.85 + 40, y * 0.7 + wy);
-    slow[0][k] = o.pillow * (p + 0.5 * q + 0.22 * noise(x * 1.7 + 3, y * 1.4 + 88));
+    slow[0][k] = o.pillow * (p + 0.5 * q + 0.42 * noise(x * 1.5 + 3, y * 1.05 + 88));
     slow[1][k] = 0.6 + 0.4 * step(-0.35, 0.35, noise(x * 0.55 + 60, y * 0.4 + 77));         // how strong the fibres are
     slow[2][k] = x + 0.05 * y * noise(x * 0.09 + 3, y * 0.09 + 14) + 0.10 * noise(x * 0.5 + 5, y * 0.3 + 9);   // fibres lean and sway
     slow[3][k] = step(-0.15, 0.2, noise(x * 0.55 + 130, y * 0.5 + 41));                      // where there are crinkles
     slow[4][k] = 0.55 + 0.45 * step(-0.3, 0.3, noise(x * 0.62 + 230, y * 0.6 + 21));        // how coarse the grain is
-    slow[6][k] = y * o.ledges + 0.5 * noise(x * 0.3 + 91, y * 0.24 + 12) + 0.2 * noise(x * 0.9 + 21, y * 0.4 + 57);   // the ledges, one a whole number
+    slow[6][k] = y * o.ledges + 1.5 * noise(x * 0.24 + 91, y * 0.2 + 12) - 1.1 * Math.abs(noise(x * 0.42 + 21, y * 0.3 + 57)) + 0.35 * noise(x * 0.95 + 5, y * 0.8 + 71);   // the ledges, one a whole number
     slow[5][k] = -0.52 * x + 0.86 * y + 1.1 * noise(x * 0.4 + 17, y * 0.45 + 3);            // crinkles rise to the right
   }
   const at = new Float32Array(F);
@@ -67,13 +67,13 @@ export function snowHeights(N, half, o = SNOW) {
       const n2 = noise(x * 4.4 + 11, y * 3.2 + 2), xs = at[2] + 0.028 * n2, n3 = noise(x * 6.2 + 31, y * 6.0 + 71);
       // fibres: long upright ridges in three widths, the middle one nearly even in its beat
       const slip = noise(xs * 1.1 + 9, y * 0.3 + 33), len = noise(xs * 3.4 + 71, y * 0.75 + 12), wide = noise(xs * 3.1 + 50, y * 0.5 + 5), thin = noise(xs * 7.0 + 150, y * 1.0 + 45);
-      z += o.fibre * at[1] * (0.5 * Math.sin(TAU * (xs / o.spacing + 1.6 * slip)) * step(-0.15, 0.4, len) + 2.3 * wide + 2.2 * thin);
+      z += o.fibre * at[1] * (0.5 * Math.sin(TAU * (xs / o.spacing + 1.6 * slip)) * step(-0.15, 0.4, len) + 1.7 * wide + 2.4 * thin);
       // some of them stand out as thin dark lines
       const t = (noise(xs * 1.35 + 0.05 * y + 19, y * 0.3 + 63) + 0.03 * n2) / 0.085;
       if (t > -1 && t < 1) z -= o.line * (1 - t * t) * (1 - t * t) * step(0.0, 0.35, noise(x * 1.1 + 200, y * 0.55 + 6));
       // ledges: going up, the skin sinks slowly and then climbs ever steeper to a lip, frayed along the fibres
       const e = at[6] + 0.2 * wide + 0.07 * thin + 0.05 * n3, m = e - Math.floor(e);
-      z += o.ledge * (0.35 + 0.65 * step(-0.25, 0.25, noise(x * 0.6 + 130, y * 0.5 + 141))) * (m < 0.5 ? 1 - step(0, 0.5, m) : ((m - 0.5) / 0.5) ** 2);
+      z += o.ledge * (0.15 + 0.85 * step(-0.2, 0.3, noise(x * 0.5 + 130, y * 0.55 + 141))) * (m < 0.5 ? 1 - step(0, 0.5, m) : ((m - 0.5) / 0.5) ** 2);
       // crinkles: where this field crosses a whole number the skin has a low lip, sharp below and soft above
       if (at[3] > 0) {
         const f = at[5] * 0.62 + 0.30 * noise(x * 1.7 + 3, y * 1.7 + 8) + 0.11 * n2 + 0.07 * n3, w = (f - Math.round(f)) / 0.62;
