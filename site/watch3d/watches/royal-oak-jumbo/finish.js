@@ -44,6 +44,27 @@ export const PINK = 0xe2a67e;        // [R] the pink gold bridges and rotor
 export const LUME_DAY = '#f2f3ee';   // [R] white by day
 export const LUME_NIGHT = '#8dffa8'; // [E] Super-LumiNova [P]; no picture of it glowing was found, green assumed
 
+/** Bead-blasted metal: a fine sandy grain (0.09 mm) that stays with the metal, and fades out where it is too small to see. */
+function sandy(m) {
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position / 0.09;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vSand;
+vec3 sandAt( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ); }
+vec3 sand( vec3 p ) {
+  vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( mix( sandAt( i ), sandAt( i + vec3( 1, 0, 0 ) ), f.x ), mix( sandAt( i + vec3( 0, 1, 0 ) ), sandAt( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+    mix( mix( sandAt( i + vec3( 0, 0, 1 ) ), sandAt( i + vec3( 1, 0, 1 ) ), f.x ), mix( sandAt( i + vec3( 0, 1, 1 ) ), sandAt( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec3 w = fwidth( vSand ); float seen = 1.0 - smoothstep( 0.5, 1.6, max( w.x, max( w.y, w.z ) ) );
+  normal = normalize( normal + 0.75 * seen * ( sand( vSand + 500.0 ) - 0.5 ) );
+}`);
+  };
+  m.customProgramCacheKey = () => 'royal-oak-sandy';
+  return m;
+}
+
 /** metal: 'steel' or 'gold', the metal of case, bezel and bracelet. */
 export function makeFinish(M, renderer, metal = 'steel') {
   const room = renderer ? bakeRoom(renderer, ROOM) : null, gold = metal === 'gold';
@@ -65,7 +86,7 @@ export function makeFinish(M, renderer, metal = 'steel') {
     polishedAO: copy(M.polishedAO, body, bright),    // the same with grey vertex colours (black without them)
     brushed: gold ? copy(M.brushed, body) : M.brushed,       // grain along U, UVs in mm / BRUSH_TILE
     brushedAO: gold ? copy(M.brushedAO, body) : M.brushedAO, // the same with grey vertex colours
-    blasted: new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x8d9094, metalness: 1, roughness: 0.62 }), // the underside
+    blasted: sandy(new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x96989a, metalness: 1, roughness: 0.62, envMap: room && room.texture })), // the underside
     // white gold: bezel screws on both watches; markers, hands and monogram on the steel one
     white: copy(M.polished, 0xdcdcdb, bright),
     marker: copy(M.polished, gold ? YELLOW : 0xcfd1d3, bright),
