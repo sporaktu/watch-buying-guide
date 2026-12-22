@@ -131,8 +131,9 @@ What was matched is the hue, since every picture has its own exposure: red over 
 photographs, 1.42 in Omega's picture and 1.16 here.
 
 The titanium is `makeTitanium(M)` from `kit/materials.js`. The hands and the marker frames are the kit's brushed steel with
-their own darker colour. The wire of the mesh is the kit's satin titanium with one addition: its mirror at grazing angles is
-taken down where the vertex colour says the wire lies deep, or every coil ended in a white spark.
+their own darker colour. The case, the clasp's cover and the wire of the mesh are the kit's satin titanium with one
+addition: its mirror at grazing angles is taken down where the vertex colour says a face lies deep, in the weave, in the
+clasp's slot or in the gap under the bezel. Without it every coil ended in a white spark and the gaps showed white dashes.
 
 ## Known faults
 
@@ -142,6 +143,8 @@ taken down where the vertex colour says the wire lies deep, or every coil ended 
 - Seen square-on, the disc of the case back is darker than in Omega's picture of it.
 - From behind, a white glint breaks up along the flank above the crown: a lamp met at a glancing angle on a face seen almost
   edge-on, scattered by the brushing. Its shape is right, its sparkle is harsher than metal's.
+- Also from behind, the ends of the push-pieces and the lower edge of the clasp's slot flash white at some angles: the front
+  lamp met edge-on. Satin metal does this, but here the flash clips.
 - The lugs may be about 0.4 mm long: the square picture of the back suggests less than the 24.8 used here, which keeps Omega's
   own 49.60 from tip to tip.
 
