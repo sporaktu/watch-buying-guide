@@ -83,7 +83,8 @@ and every date numeral except 1 and 0, which are the only two on the pictures.
 - The lug tips are 47 mm apart, as two reviews say. The maker's front picture suggests about 45.
 - In the original light the dial is brighter than on the maker's pictures; in the display case it matches them.
 - Two lamp spots can show in the crystal from low angles.
-- Seen exactly side on, a thin gap shows between the clasp's cover and its blade near LIFT.
+- Seen exactly side on, a thin gap shows between the clasp's long blade and its rails.
+- The links are 2.7 mm thick. The side picture suggests about 3.5 with the facet.
 - The clasp does not open.
 
 ## Close-up cameras
@@ -99,12 +100,23 @@ Rubber straps.
 
 ## Measures
 
-To fill.
+2,364 lines in 14 files. 515,226 triangles, 123 draw calls, 71 geometries, 13 textures in the original light. By part, about:
+case 14,000, bezel 40,000, dial and hands 28,000, back and movement 94,000, clasp 8,000, bracelet the rest.
 
 ## Checks run on the finished watch
 
-To fill.
+All on ANGLE, NVIDIA GeForce RTX 5090, window 1440 x 900 at scale 2, clock 10:08:30, zone Asia/Tokyo.
+
+- Strict six views in the original light, the display case and at night: pass, 0 warnings.
+- `checkDims`, shown to fail when the glass is raised by 1 mm; `node tools/watch3d-loopcheck.mjs . oris-propilot-x-kermit`: pass.
+- Hands at 10:08:30, still while pinned, running when live; date today, over midnight, 28 February, 1 March, 31 December: pass.
+- Console, flat dial, wrist view from four places: clean.
+- Dial colour: (165, 185, 70) in the display case; (164, 185, 74) on the maker's front picture.
+- Green ring seen from far away: 14.9 to 16.35 mm; 15.05 to 16.4 on the maker's front picture.
+- Dark polished faces: nothing to measure. The only polished parts are hairline bevels and the balance's shock setting.
+- GMT-Master II unchanged: 736,705 triangles, 253 draw calls.
+- `node tools/data.mjs --check`, `node tools/embeds.mjs --check`: pass.
 
 ## Not checked
 
-To fill.
+Frame rate, Firefox, Safari, a phone.
