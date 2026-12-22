@@ -19,10 +19,16 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `?wrist=1` | Opens on the wrist, at the size last used in this browser, or 193 mm |
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230 |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
+| `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
+| `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
-localStorage under `wbm-wrist-mm`. The panel at the top right of the stage has the four stops and the size, in inches and
-centimetres; its buttons go in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
+localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
+`wbm-wrist-ring`. The band's word is `ring`, not `band`: `?band=black` already gives the flat dial a black strap (`site/band.js`).
+
+The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
+are a group in the row of controls under it, there only while the watch is worn, each with its name and the present choice in
+words. The size goes in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
@@ -45,7 +51,8 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-hand.js` | The four fingers and the thumb, each a closed surface of its own, and where the ring sits. Numbers only |
 | `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, the elbow and upper arm, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
 | `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
-| `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the panel |
+| `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
+| `wrist-look.js` | The skin tones and the wedding bands: one table each |
 
 ## The wrist
 
@@ -69,6 +76,19 @@ the triangles that end up inside are dropped. The dark between the fingers is wo
 
 The hand hangs loosely half closed, each finger curled more than the one before it, from the forefinger out. To change the
 pose, change `bend`, `lean` and `draw` in `DIGITS`; the ring follows its finger.
+
+### Skin tones and wedding bands
+
+Both are tables in `wrist-look.js`; the swatches, the address and the memory follow from them. The first tone has no numbers:
+it is the owner's, written in the skin's shader, and the others are a branch of that shader (`TONED`), so nothing done to them
+can change it. They are evenly spaced in lightness from it. Each says its skin, its palm side (deep skin keeps far less
+pigment there, so the palm changes much less than the back of the hand), what the pink places do to it, how much of the veins
+and freckles still shows, the nail beds and the hairs. The polished steel mirrors the arm, so a new tone has the room's
+reflection made again (about 60 ms on the PC this was built on).
+
+A band presses its finger in and swells the skin beside it, and the shader darkens the skin at its edge. With `none` the ring
+is not drawn, the finger's corners are put to those of a finger that never wore one (`bareFinger`), and that shading is left
+out (`BARE`). The triangles are the same ones, and putting a band back on restores the corners exactly.
 
 ### The end of the arm
 
