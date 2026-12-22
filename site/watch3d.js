@@ -136,7 +136,7 @@
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
   let refAsked = null;    // { id, ref }: the address's ?ref= on arrival, Back or Forward, and its watch, until that shows
-  const readRef = q => q && (q.get('ref') || q.get('model'));   // model: a second name for it, read but never written
+  const readRef = q => q && (q.get('ref') || q.get('model') || q.get('strap'));   // model: a second name for it, read but never written; strap: a version named by the strap it had before the watch had options
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
@@ -215,7 +215,7 @@
     const v = view.value || turnedFrom;
     if (v && v !== 'hero') u.set('view', v);
     const st = strapOf(); if (st) u.set('strap', st);
-    const rf = refOf(id); if (rf) u.set('ref', rf);
+    const rf = refOf(id); if (rf && rf !== st) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
     if (wristAsked) for (const k in wristLook) u.set(k, wristLook[k]);
@@ -248,7 +248,8 @@
   function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
   function strapOf() {
-    if (!handle || pending || !handle.about || !handle.about.straps) return strapAsked;
+    if (!handle || pending || !handle.about) return strapAsked;
+    if (!handle.about.straps) return handle.options ? null : strapAsked;   // with options the strap is part of the reference
     return handle.strap && handle.strap !== handle.about.straps[0].id ? handle.strap : null;
   }
   // The address names a model only when it is not the watch's first. While the watch is not up yet, it is the one asked for.
