@@ -260,40 +260,45 @@ const FIGURES = {
   1: (x) => { x.moveTo(0.12, 0.8); x.lineTo(0.36, 1); x.lineTo(0.36, 0); },
   2: (x) => { x.moveTo(0.02, 0.76); x.bezierCurveTo(0.05, 1.08, 0.6, 1.08, 0.6, 0.73); x.bezierCurveTo(0.6, 0.5, 0.2, 0.32, 0.02, 0); x.lineTo(0.62, 0); },
   3: (x) => { x.moveTo(0.05, 1); x.lineTo(0.57, 1); x.lineTo(0.29, 0.62); x.bezierCurveTo(0.72, 0.62, 0.72, 0, 0.31, 0); x.bezierCurveTo(0.14, 0, 0.04, 0.09, 0.01, 0.22); },
+  4: (x) => { x.moveTo(0.46, 0); x.lineTo(0.46, 1); x.lineTo(0, 0.28); x.lineTo(0.62, 0.28); },
   6: (x) => { x.moveTo(0.55, 0.88); x.bezierCurveTo(0.4, 1.08, 0.02, 1.05, 0.02, 0.42); x.bezierCurveTo(0.02, -0.14, 0.6, -0.14, 0.6, 0.31); x.bezierCurveTo(0.6, 0.7, 0.08, 0.7, 0.03, 0.33); },
   0: (x) => { x.ellipse(0.31, 0.5, 0.29, 0.5, 0, 0, 2 * Math.PI); },
 };
 
-/** The engraved wall's steel: brushed along the wall, with dark-filled cuts. Its picture covers the wall from corner to corner. */
+/** The engraved wall's steel: brushed along the wall, with dark-filled cuts. Its picture covers the wall from corner to corner.
+ *  engrave(ref) cuts the reference, which differs from version to version. */
 function engraved(M) {
   const c = document.createElement('canvas'), h = document.createElement('canvas'), k = 2048 / D.lugGap;
   for (const q of [c, h]) { q.width = 2048; q.height = Math.round(D.seatZ * k); }
   const x = c.getContext('2d'), y = h.getContext('2d');
-  x.fillStyle = '#d2d2d2'; x.fillRect(0, 0, c.width, c.height);
-  y.fillStyle = '#fff'; y.fillRect(0, 0, c.width, c.height);
-  let seed = 11;
-  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 2600; i++) {
-    const at = [rnd() * c.width - 300, Math.floor(rnd() * c.height), 200 + 700 * rnd(), 1], v = rnd();
-    x.fillStyle = v < 0.5 ? `rgba(0,0,0,${0.03 + 0.1 * rnd()})` : `rgba(255,255,255,${0.04 + 0.14 * rnd()})`;
-    x.fillRect(...at);
-    y.fillStyle = `rgba(0,0,0,${0.02 + 0.06 * rnd()})`; y.fillRect(...at);
-  }
-  for (const [q, ink] of [[x, '#191919'], [y, '#000']]) {
-    q.setTransform(k, 0, 0, -k, c.width / 2, c.height);   // mm: to the reader's right, and height z
-    q.strokeStyle = q.fillStyle = ink; q.lineCap = q.lineJoin = 'round';
-    [...D_REF].forEach((ch, i) => {
-      q.save(); q.translate((i - 2.5) * 1.33 - 0.31 * 0.75, 4.34); q.scale(0.75, 0.75);
-      q.lineWidth = 0.13; q.beginPath(); FIGURES[ch](q); q.stroke(); q.restore();
-    });
-    q.save(); q.translate(0, 0.68); letters(q, 'ORIG.ROLEX DESIGN', 0.76, { weight: 400, fit: 9.87 }); q.restore();
-  }
+  const engrave = (ref) => {
+    for (const q of [x, y]) q.setTransform(1, 0, 0, 1, 0, 0);
+    x.fillStyle = '#d2d2d2'; x.fillRect(0, 0, c.width, c.height);
+    y.fillStyle = '#fff'; y.fillRect(0, 0, c.width, c.height);
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 2600; i++) {
+      const at = [rnd() * c.width - 300, Math.floor(rnd() * c.height), 200 + 700 * rnd(), 1], v = rnd();
+      x.fillStyle = v < 0.5 ? `rgba(0,0,0,${0.03 + 0.1 * rnd()})` : `rgba(255,255,255,${0.04 + 0.14 * rnd()})`;
+      x.fillRect(...at);
+      y.fillStyle = `rgba(0,0,0,${0.02 + 0.06 * rnd()})`; y.fillRect(...at);
+    }
+    for (const [q, ink] of [[x, '#191919'], [y, '#000']]) {
+      q.setTransform(k, 0, 0, -k, c.width / 2, c.height);   // mm: to the reader's right, and height z
+      q.strokeStyle = q.fillStyle = ink; q.lineCap = q.lineJoin = 'round';
+      [...ref].forEach((ch, i) => {
+        q.save(); q.translate((i - 2.5) * 1.33 - 0.31 * 0.75, 4.34); q.scale(0.75, 0.75);
+        q.lineWidth = 0.13; q.beginPath(); FIGURES[ch](q); q.stroke(); q.restore();
+      });
+      q.save(); q.translate(0, 0.68); letters(q, 'ORIG.ROLEX DESIGN', 0.76, { weight: 400, fit: 9.87 }); q.restore();
+    }
+    for (const t of [steel.map, steel.bumpMap]) t.needsUpdate = true;
+  };
   const steel = M.brushed.clone(), picture = (q, colour) => { const t = new THREE.CanvasTexture(q); t.anisotropy = M.maxAniso; if (colour) t.colorSpace = THREE.SRGBColorSpace; return t; };
   steel.name = 'engraved wall';
   steel.map = picture(c, true); steel.normalMap = null; steel.bumpMap = picture(h); steel.bumpScale = 1.5;
-  return steel;
+  return { steel, engrave };
 }
-const D_REF = '126300';
 
 function mesh(geo, material, name) {
   const m = new THREE.Mesh(geo, material);
@@ -313,9 +318,9 @@ export async function buildCase({ M, F, report }) {
   const cut = merge(wallRows(true).map(r => skin(r, 1, 1, 0))), at = cut.attributes.position, uv = cut.attributes.uv;
   for (let i = 0; i < at.count; i++) uv.setXY(i, (IN - at.getX(i)) / D.lugGap, at.getZ(i) / D.seatZ);
 
-  const group = new THREE.Group();
+  const group = new THREE.Group(), wall = engraved(M);
   group.name = 'case';
-  group.add(mesh(merge(steel), F.case, 'case, polished'), mesh(merge(brushed), M.brushed, 'case, brushed underside'), mesh(cut, engraved(M), 'wall between the lugs at 12, engraved'));
+  group.add(mesh(merge(steel), F.case, 'case, polished'), mesh(merge(brushed), M.brushed, 'case, brushed underside'), mesh(cut, wall.steel, 'wall between the lugs at 12, engraved'));
 
   let triangles = 0;
   for (const m of group.children) {
@@ -326,5 +331,6 @@ export async function buildCase({ M, F, report }) {
   if (Math.abs(size.y - 2 * D.lugTipY) > 0.06) warn(`lug to lug is ${size.y.toFixed(2)}, not ${2 * D.lugTipY}`);
   if (Math.abs(size.x - 2 * D.caseR) > 0.03) warn(`the case is ${size.x.toFixed(2)} across, not ${2 * D.caseR}`);
   report.case = { across: +size.x.toFixed(3), tipToTip: +size.y.toFixed(3), triangles };
-  return { group };
+  // wear: the version's own number on the wall (index.js calls it at the start and at every change).
+  return { group, wear: ({ ref }) => wall.engrave(ref.slice(0, 6)) };
 }

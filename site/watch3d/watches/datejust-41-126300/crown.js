@@ -19,6 +19,8 @@ const FRONT = [[R, 21.42], [2.84, 21.5], [2.72, 21.6], [2.6, 21.71], [2.5, 21.83
 const FACE_R = 2.17, FACE_X = 22.205, DOME = 0.05;
 // NOT IN DIMS: the coronet and the bar, off the side view: 25.5 degrees clockwise, its middle 0.4 up its own axis.
 const LEAN = 25.5 * Math.PI / 180, CREST_H = 3.0, CREST_UP = 0.4, BALL_R = 0.235, BAR = { up: -1.75, half: 0.62, r: 0.135 };
+// Under the coronet: one bar on a steel crown, two dots on a gold one [R, the side view of 126333-0010].
+const DOTS = { up: -1.58, x: 0.626, r: 0.235 };
 
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map(q => q / l); };
 const curve = (pts, n) => new THREE.CatmullRomCurve3(pts.map(([r, x]) => new THREE.Vector3(r, x, 0)), false, 'centripetal').getPoints(n).map(p => [p.x, p.y]);
@@ -91,27 +93,30 @@ function body() {
   return merge(out);
 }
 
-/** The coronet with full balls, and the bar, about the face's middle with +Y up. */
-function emblem() {
+/** The coronet with full balls, and under it the bar or the two dots, about the face's middle with +Y up. */
+function emblem(gold) {
   const z0 = FACE_X - 0.03, z1 = D.crownX1 - 0.03, list = [], plain = (g) => (g.index ? g.toNonIndexed() : g);
   list.push(coronetSolid({ h: CREST_H, z0, z1: z1 - 0.05, shoulder: 0.09, grow: 0.045, n: 8, steps: 3 }).translate(0, CREST_UP, 0));
   const dome = [[BALL_R, z0], [BALL_R * 0.99, z0 + 0.1], [BALL_R * 0.9, z1 - 0.07], [BALL_R * 0.68, z1 - 0.01], [BALL_R * 0.36, D.crownX1 - 0.005], [0, D.crownX1]];
   const ball = curve(dome, 14);
   for (const [x, y] of coronet(CREST_H).balls) list.push(plain(lathe([ball], { segs: 28 })).translate(x, y + CREST_UP, 0));
-  // the bar: a rounded profile swept round a slot-shaped outline
-  const side = curve([[BAR.r, z0], [BAR.r, z1 - 0.09], [BAR.r * 0.75, z1 - 0.02], [BAR.r * 0.4, z1], [0, z1]], 12), rows = [];
-  for (const [r, z] of side) {
-    const row = [];
-    for (let i = 0; i <= 48; i++) {
-      const a = TAU * i / 48, c = Math.cos(a), s = Math.sin(a), end = i === 12 || i === 36 ? 0 : Math.sign(c) * (BAR.half - BAR.r);
-      row.push({ at: [end + r * c, BAR.up + r * s, z], c, s });
+  if (gold) for (const side of [-1, 1]) list.push(plain(lathe([ball], { segs: 28 })).scale(DOTS.r / BALL_R, DOTS.r / BALL_R, 1).translate(side * DOTS.x, DOTS.up, 0));
+  else {
+    // the bar: a rounded profile swept round a slot-shaped outline
+    const side = curve([[BAR.r, z0], [BAR.r, z1 - 0.09], [BAR.r * 0.75, z1 - 0.02], [BAR.r * 0.4, z1], [0, z1]], 12), rows = [];
+    for (const [r, z] of side) {
+      const row = [];
+      for (let i = 0; i <= 48; i++) {
+        const a = TAU * i / 48, c = Math.cos(a), s = Math.sin(a), end = i === 12 || i === 36 ? 0 : Math.sign(c) * (BAR.half - BAR.r);
+        row.push({ at: [end + r * c, BAR.up + r * s, z], c, s });
+      }
+      rows.push(row);
     }
-    rows.push(row);
+    list.push(plain(skin(rows.map((row, i) => {
+      const [a, b] = [side[Math.max(0, i - 1)], side[Math.min(side.length - 1, i + 1)]], dr = b[0] - a[0], dz = b[1] - a[1];
+      return row.map(({ at, c, s }) => ({ p: at, n: unit([dz * c, dz * s, -dr]), c: 1 }));
+    }))));
   }
-  list.push(plain(skin(rows.map((row, i) => {
-    const [a, b] = [side[Math.max(0, i - 1)], side[Math.min(side.length - 1, i + 1)]], dr = b[0] - a[0], dz = b[1] - a[1];
-    return row.map(({ at, c, s }) => ({ p: at, n: unit([dz * c, dz * s, -dr]), c: 1 }));
-  }))));
   // the shadow where the relief meets the face
   for (const g of list) {
     const p = g.attributes.position, c = new Float32Array(3 * p.count);
@@ -124,13 +129,14 @@ function emblem() {
 /** From +Z to +X. Seen from outside, the build's +Y is toward the dial and its +X toward 12. */
 const place = (g) => g.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0))).translate(0, 0, D.crownZ);
 
-export async function buildCrown({ M, F, report }) {
+export async function buildCrown({ M, F, report, model }) {
   const group = new THREE.Group();
   group.name = 'crown';
+  const gold = !!model && (model.material === 'yellow' || model.material === 'everose');     // white Rolesor wears the steel crown
   const face = lathe([Array.from({ length: 13 }, (_, i) => { const r = FACE_R * (1 - i / 12); return [r, FACE_X + DOME * (1 - (r / FACE_R) ** 2)]; })], { segs: 120 });
   const tube = lathe([[[2.3, 19.3], [2.3, 20]]], { segs: 72 });
   // the teeth start from a crest on the build's +X, so a quarter turn puts one toward the dial
-  const parts = [[body().rotateZ(TAU / 4), F.crownAO, 'crown, teeth and shoulder'], [face, F.crown, 'crown, end face'], [emblem(), F.crownAO, 'crown, coronet and bar'], [tube, M.dark, 'crown tube']];
+  const parts = [[body().rotateZ(TAU / 4), F.crownAO, 'crown, teeth and shoulder'], [face, F.crown, 'crown, end face'], [emblem(gold), F.crownAO, gold ? 'crown, coronet and dots' : 'crown, coronet and bar'], [tube, M.dark, 'crown tube']];
   let triangles = 0;
   for (const [g, material, name] of parts) {
     const m = new THREE.Mesh(place(g), material);
