@@ -137,7 +137,7 @@ export default (size) => {
   const EDGE_CORONET = own('EDGE_CORONET', { x: 0.012, foot: -13.655, h: 0.68, w: 0.7 });
   const TICK = own('TICK', { w: 0.108, five: 0.188, cut: 13.12 });      // widths of the minute and the hour marks, and where the marks 29 and 31 stop
   // The letters of the rehaut: how far up the wall and how wide against the wordmark's cap heights, mm, and the coronet at 12 [R] F.
-  const RING = own('RING', { cap: 0.84, wide: 0.77, bold: 0.17, crest: [0.89, 1.02] });
+  const RING = own('RING', { cap: 0.84, wide: 0.77, bold: 0.125, crest: [0.89, 1.02] });
   const TICKS = Array.from({ length: 60 }, (_, i) => i).filter((i) => i !== 30);
 
   /** All of the print, in the fill colour that is set. */

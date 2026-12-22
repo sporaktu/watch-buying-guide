@@ -50,7 +50,7 @@ const D = {
   markerTop: 6.62,      // [E] top of the applied hour markers and the coronet
   // --- hands (hands.js): heights of each hand's top, in the order they are stacked ---
   hourZ: 6.93, minuteZ: 7.21, secondsZ: 7.45, capZ: 7.71,             // [R] F, as the Datejust 36's
-  hourLen: 7.7, minuteLen: 12.1, secondsLen: 13.0,
+  hourLen: 7.8, minuteLen: 12.11, secondsLen: 12.51,   // [R] F
 };
 
 export const size = explorerSize({ D, over: { thick: 11.8, lugToLug: 43.34, across: 35.5 },

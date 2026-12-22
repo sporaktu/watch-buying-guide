@@ -53,7 +53,7 @@ const D = {
   markerTop: 6.62,      // [E]
   // --- hands (hands.js) ---
   hourZ: 6.93, minuteZ: 7.21, secondsZ: 7.45, capZ: 7.71,   // [E] as the 36's: the same movement
-  hourLen: 8.5, minuteLen: 13.4, secondsLen: 14.4,
+  hourLen: 8.9, minuteLen: 13.94, secondsLen: 14.49,   // [R] F
 };
 
 export const size = explorerSize({ D, over: { thick: 11.8, lugToLug: 46.7, across: 39 },
