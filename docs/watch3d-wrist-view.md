@@ -74,13 +74,18 @@ the whole hand, on a grid too coarse for the gaps. A digit's first rings lie on 
 the triangles that end up inside are dropped. The dark between the fingers is worked out from all of them together
 (`bodyAt`).
 
-**The thumb belongs to the edge of the hand, not to the palm.** Its line (`line` in `DIGITS`) starts at the thumb-side corner of
-the wrist, and its first bone runs along the hand's edge. The hand's own form follows that bone (`thenar` in `wrist-arm.js`):
-one sweep from the wrist, thickest half way and towards the palm, tapering past the thumb's knuckle until it is thinner than
-the thumb, which comes out through it there. Unlike a finger, the thumb is not drawn onto the hand's skin, because its rays only
-graze the palm and leave a ragged edge; only the way the skin faces is blended over the line. A sheet of skin (`web`) runs from
-it to the forefinger. If you move the thumb, both follow. Move its knuckle under the palm and it looks as if it grew out of
-the palm again.
+**The thumb stands out to the side, and the hand widens to meet it.** Its line (`line` in `DIGITS`) starts at the thumb-side
+corner of the wrist and runs out at about 38 degrees from the forefinger. The hand's edge follows it: `wing` in `wrist-arm.js`
+draws the arm's own cross-section out on that side, from nothing at the wrist to its widest near the thumb's knuckle, then back in
+to the forefinger, which makes the web of skin between the two. Do not build that edge from a lump melted onto the arm: a lump has
+a front end, and it shows as a swelling with a dent before it at the wrist. The pad that moves the thumb is a low rise of about
+3 mm on the palm's side. Unlike a finger, the thumb is not drawn onto the hand's skin, because its rays only graze it there; it
+comes out through a form that thins inside it (`thenar`). If you move the thumb, `thenar` follows but `wing` does not.
+
+The shape was checked against three scans of real hands, laid over ours in cross-sections every 10 mm: a man's forearm
+([Razionale, CC BY 4.0](https://zenodo.org/records/4646752)), a hand by photogrammetry
+([Moraes, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:3D_hand.stl)) and an average of 21 adults
+([Hegde, CC BY 4.0](https://3d.nih.gov/entries/17237)). Nothing of them is in the site.
 
 The hand hangs loosely half closed, each finger curled more than the one before it, from the forefinger out. To change the
 pose, change `bend`, `lean` and `draw` in `DIGITS`; the ring follows its finger.
