@@ -101,8 +101,8 @@ The clasp's blade is seen on two pictures only, half open: its length and curve 
 
 ## Known faults
 
-- In the display-case light the titanium is one even grey from straight in front; the photographs, lit from big white panels,
-  show stronger steps from facet to facet.
+- In the display-case light the titanium is a darker, more even grey from straight in front than on the photographs, which are
+  lit from big white panels.
 - The flat dial looks straight down, so the page shows through between the coils of the spring. On the real watch, and in the
   3D view, they are seen a little from the side and read grey.
 - Lug to lug and thickness rest on the press; no picture taken square from the side was found.

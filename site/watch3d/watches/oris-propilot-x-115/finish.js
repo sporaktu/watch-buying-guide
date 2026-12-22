@@ -9,7 +9,7 @@ import { BRUSH_TILE } from '../../kit/geo.js';
 
 /** Colours read off the pictures, sRGB: medians of evenly lit areas (research/watch3d/oris-propilot-x-115.md). */
 export const COL = {
-  ti: 0x9fa0a1,         // brushed titanium of case and bracelet: (146,143,139) to (208,208,208) on the maker's pictures
+  ti: 0xaeafb0,         // brushed titanium of case and bracelet: (146,143,139) to (208,208,208) on the maker's pictures
   dial: 0x5a5a5d,       // the blasted, dark grey dial plate: (86..123) on every picture, a trace of violet in warm light
   flange: 0x646466,     // the sloped ring round it, the same finish a little lighter
   bridge: 0xb3b2ae,     // blasted bridges of the calibre: (172,170,165) to (197,197,197)
@@ -25,8 +25,8 @@ export const GLOW = '#12dcf2';
 export function makeFinish(M) {
   const F = {};
   const { satin, satinAO, blasted, tooth } = makeTitanium(M);
-  F.ti = satin; F.ti.color.set(COL.ti); F.ti.roughness = 0.44;          // every brushed face of case, bezel, links, clasp, crown
-  F.tiAO = satinAO; F.tiAO.color.set(COL.ti); F.tiAO.roughness = 0.44;  // the same with darkened corners in the vertex colours
+  F.ti = satin; F.ti.color.set(COL.ti); F.ti.roughness = 0.36; F.ti.metalness = 0.92;          // every brushed face of case, bezel, links, clasp, crown
+  F.tiAO = satinAO; F.tiAO.color.set(COL.ti); F.tiAO.roughness = 0.36; F.tiAO.metalness = 0.92;  // the same with darkened corners in the vertex colours
   F.tooth = tooth;
   // the narrow bevels along edges: the same metal cut smooth, so they draw a bright line without being a mirror
   F.edge = new THREE.MeshPhysicalMaterial({ color: 0xb7b8b8, metalness: 1, roughness: 0.24 });
