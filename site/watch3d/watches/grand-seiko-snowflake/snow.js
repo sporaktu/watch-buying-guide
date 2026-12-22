@@ -29,8 +29,8 @@ const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))
 export const SNOW = {
   pillow: 0.030,       // [E] soft swells, 2 to 4 mm across
   trough: 0.0075,      // [E] soft furrows a fifth of a millimetre wide
-  crinkle: 0.0075,     // [E] height of a crinkle's lip
-  ripple: 0.0026,      // [E]
+  crinkle: 0.0100,     // [E] height of a crinkle's lip
+  ripple: 0.0030,      // [E]
   spacing: 0.185,      // [R] mm from ripple to ripple, on the maker's three-quarter picture
   grain: 0.0030,       // [E]
 };
@@ -45,8 +45,8 @@ export function snowHeights(N, half, o = SNOW) {
     const wx = noise(x * 0.31 + 7, y * 0.31), wy = noise(x * 0.31, y * 0.31 + 31);
     const p = noise(x * 0.36 + wx, y * 0.42 + wy), q = noise(x * 0.85 + 40, y * 0.7 + wy);
     slow[0][k] = o.pillow * (p + 0.5 * q + 0.22 * noise(x * 1.7 + 3, y * 1.4 + 88));
-    slow[1][k] = 0.2 + 0.8 * step(-0.35, 0.25, noise(x * 0.5 + 60, y * 0.42 + 77));         // how strong the ripples are
-    slow[2][k] = x + 0.10 * y * noise(x * 0.09 + 3, y * 0.09 + 14) + 0.22 * noise(x * 0.5 + 5, y * 0.4 + 9);   // ripples lean and sway
+    slow[1][k] = 0.42 + 0.58 * step(-0.35, 0.3, noise(x * 0.5 + 60, y * 0.42 + 77));         // how strong the ripples are
+    slow[2][k] = x + 0.05 * y * noise(x * 0.09 + 3, y * 0.09 + 14) + 0.10 * noise(x * 0.5 + 5, y * 0.3 + 9);   // ripples lean and sway
     slow[3][k] = step(-0.15, 0.2, noise(x * 0.55 + 130, y * 0.5 + 41));                      // where there are crinkles
     slow[4][k] = 0.55 + 0.45 * step(-0.3, 0.3, noise(x * 0.62 + 230, y * 0.6 + 21));        // how coarse the grain is
     slow[5][k] = -0.52 * x + 0.86 * y + 1.1 * noise(x * 0.4 + 17, y * 0.45 + 3);            // crinkles rise to the right
@@ -60,20 +60,20 @@ export function snowHeights(N, half, o = SNOW) {
       const gi = Math.max(0, (i + 0.5) / 8 - 0.5), I = Math.min(M - 2, Math.floor(gi)), u = gi - I, k = J * M + I;
       for (let q = 0; q < F; q++) { const S = slow[q]; at[q] = (S[k] * (1 - u) + S[k + 1] * u) * (1 - v) + (S[k + M] * (1 - u) + S[k + M + 1] * u) * v; }
       let z = at[0];
-      const n2 = noise(x * 4.4 + 11, y * 3.2 + 2), xs = at[2] + 0.035 * n2;
+      const n2 = noise(x * 4.4 + 11, y * 3.2 + 2), xs = at[2] + 0.028 * n2, n3 = noise(x * 6.2 + 31, y * 6.0 + 71);
       // ripples: nearly even ridges whose beat slips every millimetre or so, broken along their length
-      const slip = noise(xs * 2.1 + 9, y * 1.1 + 33), len = noise(xs * 3.6 + 71, y * 1.9 + 12);
-      z += o.ripple * at[1] * (Math.sin(TAU * (xs / o.spacing + 1.6 * slip)) * step(-0.15, 0.35, len) * 1.5 + 1.7 * noise(xs * 8.2 + 50, y * 2.6 + 5));
+      const slip = noise(xs * 1.3 + 9, y * 0.5 + 33), len = noise(xs * 3.9 + 71, y * 2.3 + 12);
+      z += o.ripple * at[1] * (Math.sin(TAU * (xs / o.spacing + 1.1 * slip)) * step(-0.2, 0.4, len) * 1.25 + 1.7 * noise(xs * 6.9 + 50, y * 3.1 + 5));
       // furrows: leaning, soft, about a millimetre long
-      const t = Math.abs(noise(x * 0.95 - y * 0.42 + 19, y * 0.5 + x * 0.12 + 63));
-      if (t < 0.13) z -= o.trough * (1 - t / 0.13) * (1 - t / 0.13) * step(0.0, 0.4, noise(x * 1.2 + 200, y * 1.0 + 6));
+      const t = (noise(x * 0.95 - y * 0.42 + 19, y * 0.5 + x * 0.12 + 63) + 0.075 * n2 + 0.05 * n3) / 0.15;
+      if (t > -1 && t < 1) z -= o.trough * (1 - t * t) * (1 - t * t) * (0.8 + 0.9 * n3) * step(0.0, 0.4, noise(x * 1.2 + 200, y * 1.0 + 6));
       // crinkles: where this field crosses a whole number the skin has a low lip, sharp below and soft above
       if (at[3] > 0) {
-        const f = at[5] * 0.62 + 0.10 * noise(x * 2.1 + 3, y * 2.1 + 8) + 0.035 * n2, w = (f - Math.round(f)) / 0.62;
-        const keep = step(0.05, 0.3, noise(x * 1.1 + 160, y * 1.1 + Math.round(f) * 7.7));
-        if (w > -0.09 && w < 0.7) z += o.crinkle * at[3] * keep * (w < 0 ? step(-0.09, 0, w) : 1 - step(0, 0.7, w));
+        const f = at[5] * 0.62 + 0.30 * noise(x * 1.7 + 3, y * 1.7 + 8) + 0.11 * n2 + 0.07 * n3, w = (f - Math.round(f)) / 0.62;
+        const keep = step(0.08, 0.36, noise(x * 1.5 + 160, y * 1.5 + Math.round(f) * 7.7));
+        if (w > -0.17 && w < 0.7) z += o.crinkle * at[3] * keep * (0.75 + 0.8 * n3) * (w < 0 ? step(-0.17, 0, w) : 1 - step(0, 0.7, w));
       }
-      z += o.grain * at[4] * (0.7 * noise(x * 7.6 + 9, y * 5.6) + 1.35 * noise(x * 13.5 + 77, y * 12 + 3) + 0.4 * noise(x * 27 + 7, y * 25 + 13));
+      z += o.grain * at[4] * (1.1 * noise(x * 5.6 + 9, y * 5.0) + 1.75 * noise(x * 9.4 + 77, y * 8.6 + 3) + 0.25 * noise(x * 19 + 7, y * 18 + 13));
       h[j * N + i] = z;
     }
   }
