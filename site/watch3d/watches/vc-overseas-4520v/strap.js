@@ -25,16 +25,16 @@ const BOSS_R = 1.37;                              // [R] the plain ring round a 
 const FOOT = 0.3;                                 // [E] round from flank to inside face
 const EDGE_R = 0.7;                               // [E] the calfskin's turned edge
 const STITCH_IN = [[0, 2.4], [40, 2.0]], STITCH0 = 6, STITCH_PITCH = 3.45, STITCH_LEN = 2.6, THREAD = 0.29; // [R]
-const GRAIN_TILE = 9;                             // mm to one repeat of the calfskin's grain
+const GRAIN_TILE = 12;                            // mm to one repeat of the calfskin's grain
 // Colours, set so that the `field` view of the page gives the medians sampled on the maker's worn pictures (48 61 81 for
 // the rubber, 44 56 73 for the calfskin). The rubber's is multiplied by a tiling map of mean one half; the calfskin's map
 // is dark (0.15) so that its glints can stand well above it, and its colour is tripled to match. GLOW is a trace
 // of light of their own: what the room would throw into the shade under the wrist, which the studio leaves black.
-const RUBBER = 0x2b384b, CALF = 0x1c2b3e, THREAD_COL = 0x4e5059, GLOW = [0.0035, 0.0045, 0.007];
+const RUBBER = 0x3a4557, CALF = 0x223245, THREAD_COL = 0x434955, GLOW = [0.01, 0.0065, 0.0075];
 const PRESSED = 0x202a38;                         // the rubber where the pressed map, not the speckle, lies over it
 // BAKED: the maker's picture is lit hard from one side, the studio is not, so each facet of the rubber's field carries its
 // own tone in the vertex colours, the same way round on both pieces as in that picture. The darks are the bluer ones.
-const TONE = { wedge: [2.1, 1.95, 1.75], lit: [2.4, 2.15, 1.85], mid: [1.1, 1.08, 1.05], half: [0.8, 0.84, 0.9], dark: [0.2, 0.25, 0.34], foot: [0.26, 0.31, 0.4] };
+const TONE = { wedge: [2.1, 1.95, 1.75], lit: [2.4, 2.15, 1.85], mid: [1.1, 1.08, 1.05], half: [0.8, 0.84, 0.9], dark: [0.12, 0.17, 0.26], foot: [0.16, 0.21, 0.31] };
 const PRESS_LEN = 72, PRESS_W = 24;               // the inside of the short piece covered by the pressed map
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -412,13 +412,13 @@ function speckleMap() {
  * Returns the normal map and the colour map.
  */
 function calfMaps() {
-  const n = 512, k = n / GRAIN_TILE, r = rng(4520), H = new Float32Array(n * n), G = new Float32Array(n * n);
-  const wrap = (v) => ((v % n) + n) % n, soft = cloud(r, n, 11, 16), fine = cloud(r, n, 60, 80), patch = cloud(r, n, 5, 5);
+  const n = 640, k = n / GRAIN_TILE, r = rng(4520), H = new Float32Array(n * n), G = new Float32Array(n * n);
+  const wrap = (v) => ((v % n) + n) % n, soft = cloud(r, n, 15, 21), fine = cloud(r, n, 80, 106), patch = cloud(r, n, 7, 7);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) H[y * n + x] = 0.035 * soft(x, y) + 0.008 * fine(x, y);
   const glint = new Float32Array(n * n);
-  for (let c = 0; c < 135; c++) {
-    let x = r() * GRAIN_TILE, y = r() * GRAIN_TILE;
-    const big = r() < 0.55, len = big ? 0.9 + 1.3 * r() : 0.35 + 0.5 * r(), force = (big ? 0.65 + 0.35 * r() : 0.3 + 0.4 * r()) * (0.6 + 0.6 * patch(x * k, y * k));
+  for (let c = 0; c < 240; c++) {
+    let x = (c % 15 + 1.1 * r()) / 15 * GRAIN_TILE, y = (Math.floor(c / 15) + 1.1 * r()) / 16 * GRAIN_TILE;   // one to a cell, so that they do not bunch
+    const big = r() < 0.55, len = big ? 0.8 + 1.0 * r() : 0.35 + 0.5 * r(), force = (big ? 0.65 + 0.35 * r() : 0.3 + 0.4 * r()) * (0.6 + 0.6 * patch(x * k, y * k));
     const lean = 0.7 * (r() - 0.4), wave = 2.5 + 3 * r(), phase = 6.28 * r(), step = 0.05, steps = Math.round(len / step), L = [];
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
     for (let q = 0; q <= steps; q++) {
@@ -445,7 +445,7 @@ function calfMaps() {
     return [0.5 - dx * l, 0.5 - dy * l, 0.5 + l];
   });
   const map = tile(n, (i) => {
-    const x = i % n, y = (i - x) / n, v = 0.15 + 0.035 * (patch(x, y) - 0.5) + 0.035 * (fine(x, y) - 0.5) + 0.03 * (r() - 0.5), g = 0.6 * Math.min(1, 2 * glint[i] * clamp(2.6 * fine(x, y) - 0.6));
+    const x = i % n, y = (i - x) / n, v = 0.15 + 0.06 * (patch(x, y) - 0.5) + 0.035 * (fine(x, y) - 0.5) + 0.03 * (r() - 0.5), g = 0.6 * Math.min(1, 2 * glint[i] * clamp(2.6 * fine(x, y) - 0.6));
     return [v + g, v + g * 0.62, v + g * 0.4];
   });
   return { normal, map };
@@ -493,7 +493,7 @@ export function buildStrap({ F, report, look = 'rubber' }) {
     leatherPiece(S, short, body, underS, thread, underL);
     leatherPiece(S, long, body, underL, thread, underL);
     const { normal, map } = calfMaps(), emissive = new THREE.Color(...GLOW);
-    const skin = make(new THREE.MeshPhysicalMaterial({ name: 'calfskin', color: new THREE.Color(CALF).multiplyScalar(3), map, emissive, metalness: 0, roughness: 0.58, specularIntensity: 0.4, sheen: 0.1, sheenColor: 0x5d6f8c, sheenRoughness: 0.55, normalMap: normal, normalScale: new THREE.Vector2(1, 1) }));
+    const skin = make(new THREE.MeshPhysicalMaterial({ name: 'calfskin', color: new THREE.Color(CALF).multiplyScalar(3), map, emissive, metalness: 0, roughness: 0.58, specularIntensity: 0.4, sheen: 0.1, sheenColor: 0x5d6f8c, sheenRoughness: 0.55, normalMap: normal, normalScale: new THREE.Vector2(0.75, 0.75) }));
     const lining = { color: COL.lining, metalness: 0, roughness: 0.95 };
     S.keepers.forEach(k => keeper(S, k, body, true));
     // the sewn keeper's joint is inside: two pale stitches side by side
