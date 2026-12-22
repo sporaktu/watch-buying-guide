@@ -67,7 +67,7 @@ taken along 9 to 3, and heights were worked out from those offsets.
 - Date window: an opening 2.03 wide at the top, 2.52 at the bottom and 2.82 high, its middle at y -11.47, with slightly
   curved top and bottom; round it a bevelled step, 2.71 to 3.2 wide and 3.55 high over all. The figure is 2.09 high, black
   on white, plain round-cornered numerals. [R]
-- Hour hand 9.2 long, 2.15 wide at the base, 0.54 at the blunt tip; tail 2.05; lume from r 1.9 to 7.0. Minute hand 14.0, its
+- Hour hand 9.2 long, 2.15 wide at the base, 0.54 at the blunt tip; tail 2.05; lume from r 1.5 to 5.98. Minute hand 14.0, its
   arrow head 2.98 long and 2.28 wide, shaft 0.79 to 1.74 wide, tail 2.05. Seconds hand 15.5 with a lume dart from r 10.2
   to 12.8, 1.31 wide, a counterweight to 4.6, 1.24 wide at its end, hub r 0.67. Each black hand has a brushed facet
   down the middle framed by darker polished bevels. [R]
