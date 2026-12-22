@@ -16,6 +16,55 @@ lume photograph was found.
   closes at the size the site's other watches are worn at. The 12 o'clock half could not be counted: the case hides its first rows
   on every picture. It is built like the other.
 
+## How it was built
+
+Claude Opus 5.6 led and built the foundation, the rooms the steel mirrors, the finishes and the bracelet's figures. Six Opus 5.6
+builders made the case, the dial, the bracelet, the front and back (bezel, crystal, hands, glass back), the clasp and the movement.
+Haiku runners fetched pages and pictures. The first lead stopped at a usage limit on 22 December 2026, with the parts built. A second
+lead of the same model mended the bracelet on the wrist and the polish in the display case, and finished the checks.
+
+## What is modelled
+
+- **Case** (`case.js`): round mid-case, four lugs with a broad polished top, a brushed face inside it and a brushed flank; the fluted
+  crown on its tube, with the emblem.
+- **Bezel** (`bezel.js`): polished ring and the domed sapphire, with the U under it.
+- **Dial** (`dial.js`): the blue disc in four quarters brushed two ways, crosshair, raised emblem and hour dots, print, a steel ring of
+  300 ribs, eleven hours of applied markers (two at 12), the date in its frame at 3.
+- **Hands** (`hands.js`): dauphine hour and minute hands with sunk lume, a round seconds hand with a counterweight.
+- **Back** (`back.js`): polished steel ring and flat sapphire.
+- **Movement** (`movement.js`): striped bridges, circular-grained plate, two barrels, train wheels, jewels, screws, the balance with its
+  hairspring under a cock, and the rose gold micro-rotor in its opening.
+- **Bracelet** (`band.js`, `bracelet.js`): 15 hinged rows a half, each of four stepped bricks between two side bars, plain plates on the
+  wrist side, one slotted screw.
+- **Clasp** (`clasp.js`): two more rows a side, the black plate with the emblem, and inside it the centre block, two push tabs and two
+  folded wings.
+
+## Wording on the watch
+
+Dial: UNIVERSAL, GENÈVE, POLEROUTER DATE, MICROTOR, SWISS, MADE. Movement: UNIVERSAL, GENEVE, SWISS, CAL. UG-110, P41, 28 TWENTY-EIGHT
+JEWELS; UNIVERSAL GENEVE on the rotor. The U emblem is on the dial, crystal, crown, clasp plate and movement. All of it was read off the
+maker's and press pictures. The minute hand hides the last three letters of DATE on every picture found, so their spacing is an
+estimate. Nothing is engraved on the back's ring, because no picture shows what is there. The rotor's "Au 916" belongs to the UG-100;
+both pictures of the UG-110 leave that place blank.
+
+## Straps
+
+None. The bracelet is part of the watch.
+
+## Behaviour
+
+Hands and date follow the reader's clock; the seconds hand steps eight times a second (4 Hz) and the balance swings at the same rate.
+The rotor's heavy side settles to the bottom as the watch is turned. There is nothing to press. Nothing moves by itself when the clock
+is pinned. On the wrist the bracelet gains whole links: seven at 193 mm.
+
+## Lume
+
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| Hour and minute hands | `F.lume` | #8fd6ff | 0.5 | Where it is: the maker's page. Colour and strength: estimates, no lume picture was found |
+
+The markers, the dots and the seconds hand have none.
+
 ## Tricks, stated
 
 - Light: each kind of steel mirrors a small painted room of its own (`rooms.js`) instead of the studio, which is too dark for
@@ -36,6 +85,18 @@ lume photograph was found.
   0.10 mm of dark between. The smooth outline the site asks for is judged on the side bars and the curve of the whole band.
 - The plate at the clasp's closing end is black with the emblem in steel, as on the maker's flat-lay picture. It is not a steel
   face gone dark.
+
+## Light
+
+`about.light` is unchanged. The steel is the kit's, copied, with the room it mirrors changed: the kit's studio is dark with a few lamps,
+and this watch's broad polish read as black slabs in it.
+
+In the display case, the light readers see, the kit replaces those rooms with its own, black between small lamps. Two finishes needed
+help there. Both changes are off in the studio, at night and on the wrist:
+
+- The lug tops mirrored the black: in the three-quarter view the lower lug read 32 of 255 near its tip, a hole on the page. `fillInCase` in finish.js lays a soft light under the lamps on them.
+- The clasp's flat polished faces were all white from the bracelet view or all black from the clasp view, at any strength of the sharp
+  lamps. They take the case's soft lamps, at 0.055 of their studio light.
 
 ## Estimates
 
@@ -59,7 +120,22 @@ lume photograph was found.
   16.8 and 14.1); 16 cannot be ruled out. The depth of the flutes and the height of the domed end are estimates.
 - One slotted screw head, on the first free link of the 6 o'clock half, is all a picture shows. The other bars are left plain.
 
-## Checks
+## Known faults
+
+- The bezel's dark sweeps are paler than the maker's: 106 against 56 at 4 o'clock, 91 against 10 at 9. Part of it is meant: the site
+  wants no polished face to go black.
+- The dial's upper right quarter is lighter than the maker's near the middle.
+- The lug tops are brighter than the maker's from the front, by 14 and 22 levels of 255.
+- The seconds hand's counterweight is too pale on its dark side: 108 against 43.
+- A small notch where the lug's ridge meets the bezel is not modelled, and each lug tip has a thin pale crescent at its outer corner.
+- The movement's lettering is the site's Jost squeezed to width, not the maker's own letters.
+
+## Not done
+
+- The clasp does not open, and nothing on the case back's ring is engraved: no picture shows either well enough.
+- The squared lug at the clasp's closing end, about 3 mm, is left out.
+
+## Checks run on the finished watch
 
 - Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0 (NVIDIA RTX 5090).
 - Front view against the maker's front picture, each outline divided by its own blue disc: width 6 mm above and below the middle

@@ -9,6 +9,20 @@ export const inCase = (m, share, room) => { m.userData = { ...m.userData, sparkl
 /** GLSL for a faceted part with drawn light, before that light replaces `radiance`: the case's lamps, so that it still flashes. No
  *  studio room is brighter than 2, so there this is nothing. */
 export const lampFlash = (share) => `vec3 flash = max( vec3( 0.0 ), radiance - 2.0 * envMapIntensity ) * ${(0.7 / (8 * share)).toFixed(4)};`;
+/** Broad polish in the display case: between two lamps its room is black, and a lug tip that mirrored only that read 34 of 255, a hole
+ *  on the page. `amount` of soft light lies under the lamps there, and nowhere else: not in the studio, at night or on the wrist.
+ *  Returns what the mesh's onBeforeRender must do to tell the shader where it is. */
+function fillInCase(m, amount) {
+  const own = m.envMap, on = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, renderer) => {
+    before.call(m, s, renderer);
+    s.uniforms.caseFill = on;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float caseFill;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      { vec3 d = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz; radiance += caseFill * envMapIntensity * ( 0.75 + 0.35 * d.z - 0.25 * d.x ); }`);
+  };
+  m.customProgramCacheKey = () => `${key} fill`;
+  return () => { on.value = m.envMap !== own && m.envMapIntensity < 0.3 ? amount : 0; };   // the case is the one place with a map of its own this weak
+}
 export const PRINT = '#eef1f4';   // the print on the disc
 export const LUME = { color: '#8fd6ff', strength: 0.5 };   // [E] the maker does not say which colour it glows
 
@@ -46,6 +60,7 @@ export function makeFinish(M, rooms) {
   };
   // case.js
   F.caseAO = make(M.polishedAO, rooms.case, 0xeff0f1, { roughness: 0.04 });
+  F.caseFill = fillInCase(F.caseAO, 0.85);
   F.flankAO = brushed(M.brushedAO, rooms.brush, 0xd4d5d6);
   F.flankAO.envMapIntensity *= 1.25;      // the brushed face inside a lug reads 215 on the front picture [R]
   F.crownAO = make(M.polishedAO, rooms.crown, 0xe6e7e8, { roughness: 0.06 });
@@ -58,7 +73,7 @@ export function makeFinish(M, rooms) {
   F.bevel = make(M.polishedAO, rooms.bevel, 0xeff0f1, { roughness: 0.07 });
   F.side = brushed(M.brushedAO, rooms.brush, 0xd0d1d2, 0.27);
   // clasp.js
-  F.clasp = make(M.polishedAO, rooms.clasp, 0xe9eaeb, { roughness: 0.08 });
+  F.clasp = inCase(make(M.polishedAO, rooms.clasp, 0xe9eaeb, { roughness: 0.08 }), 0.055, 'soft');   // under the case's sharp lamps its flat faces were all white or all black
   F.claspBrushed = brushed(M.brushedAO, rooms.clasp, 0xd4d5d6);
   // dial.js and hands.js
   F.ring = make(M.polished, rooms.brush, 0xdfe1e3, { roughness: 0.22 });

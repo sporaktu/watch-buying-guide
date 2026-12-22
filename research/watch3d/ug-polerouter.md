@@ -35,7 +35,7 @@ bezel, on the steel four-row "brick" bracelet with a butterfly clasp [M].
 | Calibre | UG-110 "Microtor", 32 mm by 3.8 mm, ball-bearing 3/4 rotor winding one way, about 72 h | [M] |
 | Beat | 28,800 an hour (4 Hz), so 8 steps a second | [M] |
 | Jewels | 28 | [R] engraved on the rotor bridge |
-| Rotor | 22 ct gold ("Au 916"), rose | [P] Revolution, [R] engraving |
+| Rotor | 22 ct gold, rose | [P] Revolution; "Au 916" is engraved on the UG-100's [R] |
 
 ## Measured on the pictures
 
@@ -104,7 +104,8 @@ Shapes and finishes, for the part files:
 
 - Dial: the U emblem; UNIVERSAL; GENÈVE; POLEROUTER DATE; MICROTOR; SWISS and MADE either side of 6.
 - Movement: the U emblem in a square; UNIVERSAL; GENEVE; SWISS; CAL. UG-110; 28 TWENTY-EIGHT JEWELS; on the rotor the
-  square emblem and UNIVERSAL GENEVE, and Au 916 at one end of its rim.
+  square emblem and UNIVERSAL GENEVE. "Au 916" at one end of the rim is only on the UG-100's rotor (the maker's animation); both
+  pictures of the UG-110 show that place blank.
 - "P41" stands under the calibre number on the press picture of the UG-110. The maker's animation shows another calibre,
   the UG-100, marked "P57": it is used for finish and orientation only, never for layout.
 - Crown: the U emblem.

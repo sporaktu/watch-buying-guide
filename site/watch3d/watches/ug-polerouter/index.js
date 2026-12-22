@@ -60,6 +60,7 @@ export async function build({ M, renderer, frozen = false }) {
       report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
     }
   }
+  group.traverse(o => { if (o.material === F.caseAO) o.onBeforeRender = F.caseFill; });
   report.parts = Object.keys(built);
   const each = (what, ...args) => { for (const p of Object.values(built)) if (p[what]) p[what](...args); };
   return {
