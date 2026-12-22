@@ -36,7 +36,9 @@ export const GS_DIAL = [
 /** THREE shapes of a mark at `k` times its size, moved to (cx, cy). */
 export function markShapes(mark, k = 1, cx = 0, cy = 0) {
   const pts = (l) => { const o = []; for (let i = 0; i < l.length; i += 2) o.push(new THREE.Vector2(cx + l[i] * k, cy + l[i + 1] * k)); return o; };
-  return mark.map((loops) => {
+  const size = (l) => { let a = 0; for (let i = 0, n = l.length, j = n - 2; i < n; j = i, i += 2) a += l[j] * l[i + 1] - l[i] * l[j + 1]; return Math.abs(a); };
+  return mark.map((all) => {
+    const loops = [...all].sort((a, b) => size(b) - size(a));     // the logo file draws the last o's hole before its outside
     const s = new THREE.Shape(pts(loops[0]));
     for (const h of loops.slice(1)) s.holes.push(new THREE.Path(pts(h)));
     return s;
