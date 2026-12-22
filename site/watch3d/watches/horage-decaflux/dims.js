@@ -85,7 +85,7 @@ export const D = {
   bridgeZ: 1.15,       // the bridges' faces
   plateZ: 2.85,        // the deepest floor to be seen, in the balance's well
   backWallR: 15.6,     // the dark wall between the back's ring and the movement
-  backGlassR: 16.3,    // [R] B: the back sapphire's edge
+  backGlassR: 15.55,   // [R] B: the back sapphire's visible edge, inside the ring's pale polished lip
   rotorRest: 155,      // [R] B, its camera solved: degrees anticlockwise from 3 o'clock, seen from the back, where the rotor's weight stands
 };
 
@@ -147,7 +147,7 @@ export function checkDims() {
   const rs = ['secondsTip', 'tickR0', 'tickR1', 'rehautR', 'gasketR0', 'gasketR1', 'bezelIn', 'caseR', 'bezelR'];
   rs.slice(1).forEach((n, i) => need(D[n] >= D[rs[i]], `${n} (${D[n]}) is inside ${rs[i]} (${D[rs[i]]})`));
   need(D.markR1 < D.tickR0 && D.numeralR - D.numeralH / 2 > D.markR1, 'a marker runs into the minute track');
-  need(D.moveR < D.backWallR && D.backWallR < D.backGlassR && D.backGlassR < D.backBevelR && D.backBevelR < D.backR && D.backR < D.caseR, 'the back\'s radii are out of order');
+  need(D.moveR < D.backGlassR && D.backGlassR <= D.backWallR && D.backWallR < D.backBevelR && D.backBevelR < D.backR && D.backR < D.caseR, 'the back\'s radii are out of order');
   need(flankX(D.lugTipOuterY) > D.lugGap / 2 + 1.5, 'the lug tips are under 1.5 wide');
   need(D.crownZ - D.crownR > D.backZ && D.crownZ + D.crownR < D.bezelTopZ, 'the crown stands out past the watch');
   for (let y = 0; y < D.lugTipOuterY; y += 0.5) need(lugOut(y) - lugUnder(y) > (y > 21.5 ? 0.9 : 1.6), `the lug is only ${f(lugOut(y) - lugUnder(y))} thick at y ${y}`);

@@ -14,7 +14,7 @@ import { arcLines } from './letters.js';
 // NOT IN DIMS: the ring is not flat. On S the camera looks along the back (the glass is a sliver) and still sees the ring
 // 1.7 mm wide, so it slopes by about 29 degrees; the polished step under the flank is only half a millimetre high there.
 const RING_OUT = [D.backR, 0.55], RING_IN = [16.3, 2.1];
-const LIP_TOP = -D.backZ, GLASS_R = 15.55;   // NOT IN DIMS: the pale lip covers r 15.5 to 16.1 on B; the glass shows inside it
+const LIP_TOP = -D.backZ, GLASS_R = D.backGlassR;   // the pale lip covers r 15.5 to 16.1 on B; the glass shows inside it
 const FLOOR = -1.6;                          // the ledge behind the movement's edge
 
 const ringZ = (r) => RING_OUT[1] + (RING_OUT[0] - r) / (RING_OUT[0] - RING_IN[0]) * (RING_IN[1] - RING_OUT[1]);
