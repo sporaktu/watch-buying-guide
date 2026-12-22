@@ -1,0 +1,124 @@
+// This watch's own finishes, made once by index.js and handed to every part as F. The rest (M) is the kit's: brushed steel,
+// darks, glass. Colours were judged against the maker's pictures; see the research file. What the polish mirrors: rooms.js.
+import * as THREE from '../../vendor/three.module.js';
+
+export const WHITE = '#f8f8f6';   // the lacquer: the maker's picture has it at 253, 253, 253 beside a page of 231, 231, 226
+export const PRINT = '#141414';   // the print
+// The maker's own night layer is one flat colour, 0, 158, 167. The kit adds a halo to it: at full strength the two clip to plain cyan.
+export const LUME = { color: '#009ea7', strength: 0.5 };
+
+/** The studio's lamps glint less on this material by day (they have to burn a mirror white before it reads as steel). */
+export function calm(m, cut, key = '') {
+  const before = m.onBeforeCompile, k = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n  reflectedLight.directSpecular *= ${(1 - cut).toFixed(3)};`);
+  };
+  m.customProgramCacheKey = () => `${k}|dj41 calm ${cut}${key}`;
+  return m;
+}
+
+/**
+ * Gives a lume material the fine frosted grain the real one shows close up. It is worked out from the shape's own
+ * coordinates, so it needs no picture and moves with a hand, and it fades out before it is finer than a screen dot.
+ */
+function grain(material, depth) {
+  material.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vGrain;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = position.xy;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec2 vGrain;
+      float speck(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 43.7); }
+      float specks(vec2 p) {
+        vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(speck(i), speck(i + vec2(1, 0)), f.x), mix(speck(i + vec2(0, 1)), speck(i + vec2(1, 1)), f.x), f.y);
+      }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      { vec2 q = (vGrain + 40.0) * 15.0; float seen = 1.0 - smoothstep(0.35, 0.9, max(length(dFdx(q)), length(dFdy(q))));
+        diffuseColor.rgb *= 1.0 - ${depth.toFixed(3)} * seen * (0.65 * specks(q) + 0.35 * specks(q * 2.1)); }`);
+  };
+  material.customProgramCacheKey = () => `dj41 lume grain ${depth}`;
+  return material;
+}
+
+// A hand is a roof with two faces. On the maker's picture one is always white and the other black, the white one toward 12, and
+// that is what makes a white-gold hand readable on a white dial [R]. In the studio both faces mirror the same lamp for many hours
+// of the day and the hand is lost. So here the two are made to differ: which is pale goes by the hand's own direction, and they
+// change places when the watch is tipped some 35 degrees to 12 or to 6. A drawing aid, and not a thing in the room; night dims it.
+const TWO_TONE = `
+#ifdef USE_ENVMAP
+  {
+    vec2 handUp = vec2( - 0.34, 0.94 );
+    vec3 handEye = inverseTransformDirection( normalize( vViewPosition ), viewMatrix );
+    float handLit = vHandSide * ( dot( vHandAcross, handUp ) < 0.0 ? - 1.0 : 1.0 ) * cos( 2.7 * dot( handEye.xy, handUp ) );
+    vec3 handLight = diffuseColor.rgb * envMapIntensity;
+    vec3 handTone = mix( min( outgoingLight, 0.012 * handLight ), max( outgoingLight, handLight * 0.95 ), smoothstep( - 0.05, 0.05, handLit ) );
+    outgoingLight = mix( outgoingLight, handTone, smoothstep( 0.6, 0.9, abs( vHandSide ) ) );
+  }
+#endif
+#include <opaque_fragment>`;
+function twoTone(m) {
+  const vary = 'varying float vHandSide;\nvarying vec2 vHandAcross;\n';
+  m.onBeforeCompile = (s) => {
+    // A roof face leans 13 degrees to its side of the ridge, which runs along Y; flat tops (hubs) do not lean and keep the studio.
+    s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vHandSide = normal.z > 0.9 ? clamp( normal.x / 0.22, - 1.0, 1.0 ) : 0.0;
+      vHandAcross = ( modelMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xy;`);
+    s.fragmentShader = vary + s.fragmentShader.replace('#include <opaque_fragment>', TWO_TONE);
+  };
+  m.customProgramCacheKey = () => 'dj41 two tone';
+  return m;
+}
+
+/** Makes the watch's own materials from the kit's. Call once per build; rooms are rooms.js's. */
+export function makeFinish(M, rooms) {
+  const F = {};
+  const steel = (base, room, more = {}) => Object.assign(base.clone(), { envMap: room, envMapIntensity: 1, roughness: 0.035, ...more });
+  const tint = (m, hex) => { m.color.set(hex); return m; };
+  // The kit's brushed steel, lit by this watch's own soft room. M is this build's own copy, so it is changed in place, here and
+  // before any part has used it.
+  // Its strokes are laid closer than the kit's: on F they are finer than a tenth of a millimetre.
+  const fine = {};
+  for (const m of [M.brushed, M.brushedAO]) {
+    for (const key of ['map', 'normalMap']) {
+      const t = m[key];
+      if (t) { m[key] = fine[t.uuid] ??= Object.assign(t.clone(), { needsUpdate: true }); m[key].repeat.set(1, 2.4); }
+    }
+    m.normalScale.multiplyScalar(0.75);
+  }
+  F.own = Object.values(fine);     // textures made here: index.js frees them
+  for (const m of [M.brushed, M.brushedAO, M.satin]) calm(Object.assign(tint(m, 0xd6d7d8), { envMap: rooms.brush, envMapIntensity: 1 }), 0.85);
+  // --- case and crown: polished lug tops and flanks, both in the case's room ---
+  F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
+  F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading
+  F.backAO = tint(steel(M.polishedAO, rooms.back), 0xf0f1f2);       // the case back's polished cone and gutters
+  F.lensRoom = rooms.lens;
+  F.crown = tint(steel(M.polished, rooms.crown), 0xe9eaeb);
+  F.crownAO = tint(steel(M.polishedAO, rooms.crown), 0xe9eaeb);
+  // --- the bezel's smooth ring ---
+  F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 1);
+  // --- the bracelet: polished centre row (tops), polished sides of the outer rows ---
+  F.linkTop = calm(tint(steel(M.polishedAO, rooms.band, { roughness: 0.05 }), 0xeff0f1), 0.7);
+  F.linkSide = tint(steel(M.polishedAO, rooms.side), 0xf0f1f2);
+  // --- the clasp ---
+  F.claspTop = calm(tint(steel(M.polishedAO, rooms.clasp, { roughness: 0.05 }), 0xeff0f1), 0.7);     // the cover's polished centre strip
+  F.claspEdge = calm(steel(M.polishedAO, rooms.clasp, { roughness: 0.06 }), 0.6);    // edges and flanks of blades
+  F.claspBlade = calm(Object.assign(M.satin.clone(), { envMap: rooms.clasp, envMapIntensity: 1.1 }), 0.9);   // faces of the blades, the core
+  F.claspInside = calm(Object.assign(M.brushedAO.clone(), { envMap: rooms.clasp, envMapIntensity: 0.9 }), 0.9);  // the cover's brushed inside
+  // --- the dial's side of things ---
+  F.rehaut = tint(Object.assign(M.polished.clone(), { roughness: 0.16, envMapIntensity: 1.0 }), 0xd6d8da);
+  // 18 ct white gold: the coronet and the marker frames.
+  F.gold = tint(Object.assign(M.rhodium.clone(), { roughness: 0.06 }), 0xeceded);
+  // The hands: roofs with the ridge along Y, each face leaning 13 degrees (normal.x = +-0.225), and the flat hubs and cap.
+  F.hand = twoTone(tint(Object.assign(M.polished.clone(), { roughness: 0.06 }), 0xf2f2f2));
+  F.hub = tint(Object.assign(M.polished.clone(), { roughness: 0.12 }), 0xe8e8e8);
+  // Gloss lacquer: a white body under a thin clear mirror. dial.js puts its painted canvas on it as the map.
+  F.lacquer = calm(new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 0, roughness: 0.6, specularIntensity: 0.35, clearcoat: 0.35, clearcoatRoughness: 0.04, envMapIntensity: 0.6,
+  }), 0.6);
+  // Chromalight: white by day, blue at night. The only lume material on the watch.
+  F.lume = grain(M.lume.clone(), 0.09);
+  F.lume.color.set(0xedf1f3);
+  F.lume.userData.lume = { ...LUME };
+  return F;
+}
