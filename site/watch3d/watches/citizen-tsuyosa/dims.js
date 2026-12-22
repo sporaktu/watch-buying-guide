@@ -21,9 +21,11 @@ export const D = {
   topZ: 7.15,           // [R] the brushed top
   flankZ: 2.5,          // [R] the flank's lower edge between the lugs
   lugZ: 0.95,           // [R] the lugs' flat feet...
-  footY0: 20.5, footY1: 21.8,   // [R] ...from |y| 20.5 to 21.8; the tip's end face leans out from there to lugY at tipZ
-  footRiseY: 16.9,      // [R] and the underside climbs from footY0 back to flankZ here
-  lowerR: 18.7,         // [R] the brushed drum under the flank, from flankZ down to z = 0
+  // The underside is turned: flat at flankZ from the drum to footRiseR, then a cone down to lugZ at footR, all circles about the
+  // dial's centre (the square-on back picture unwrapped about its centre; the side pictures put both 0.3 further out).
+  footRiseR: 21.7, footR: 23.4,   // [R]
+  footY1: 21.6,         // [R] the tip's end face leans out from here, at lugZ, to lugY at tipZ
+  lowerR: 18.5, lowerR1: 19.7,    // [R] the drum under the flank, brushed round: a steep cone from z = 0 up to flankZ
   // --- bezel, crystal -----------------------------------------------------------------------------------------------------
   grooveR: 18.35,       // [R] the brushed neck between case and bezel...
   bezelZ0: 7.75,        // [R] ...up to the bezel's underside
@@ -103,13 +105,10 @@ export function chamferAt(y) {
   const a = Math.abs(y), k = a <= D.fallY ? 1 : Math.max(0, 1 - (a - D.fallY) / (D.lugY - D.fallY));
   return { w: D.chamferW * k, h: D.chamferH * k };
 }
-/** The underside of the mid-case at y, seen from the side. */
-export function underAt(y) {
-  const a = Math.abs(y);
-  if (a <= D.footRiseY) return D.flankZ;
-  if (a <= D.footY0) return D.flankZ + (D.lugZ - D.flankZ) * (a - D.footRiseY) / (D.footY0 - D.footRiseY);
-  if (a <= D.footY1) return D.lugZ;
-  return D.lugZ + (D.tipZ - D.lugZ) * (a - D.footY1) / (D.lugY - D.footY1);
+/** The underside of the mid-case at (x, y): turned about the centre, then cut off by the leaning end face. */
+export function underAt(x, y) {
+  const r = Math.hypot(x, y), turned = D.flankZ + (D.lugZ - D.flankZ) * Math.min(1, Math.max(0, (r - D.footRiseR) / (D.footR - D.footRiseR)));
+  return Math.max(turned, D.lugZ + (D.tipZ - D.lugZ) * (Math.abs(y) - D.footY1) / (D.lugY - D.footY1));
 }
 /** The outline of the lens: how far (x, y), from its centre, lies outside it (negative inside). CORNER rounds the cut. */
 export const LENS_CORNER = 0.16;
@@ -155,6 +154,7 @@ export function checkDims(o = D) {
   // the case
   need(o.bezelZ0 > o.topZ && o.bezelR < o.caseR - o.chamferW, 'the bezel overhangs the brushed top');
   need(o.notchY > o.lowerR + 0.2, 'the notch cuts into the drum');
+  need(o.lowerR1 > o.lowerR && o.lowerR1 < o.caseR && o.caseR < o.footRiseR && o.footRiseR < o.footR, 'the underside does not nest');
   need(o.crownZ + o.crownR < o.topZ - 0.2 && o.crownZ - o.crownR > 0, 'the crown does not fit the flank');
   need(o.crownX1 > o.caseR + 1 && o.crownX1 < o.caseR + 2.5, 'the crown stands out wrongly');
   return bad;
