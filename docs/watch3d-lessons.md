@@ -403,7 +403,7 @@ The kit design allows a watch to change the lamps' strength and direction, the e
 
 ### The display case: making facets flash
 
-`site/watch3d/kit/display.js`, added on 21 December 2026. The studio's broad panels are why facets look calm in the ordinary light: a facet reflects some panel at nearly every angle. The case reverses that. The findings, each seen in pictures one to three degrees apart:
+`site/watch3d/kit/display.js`, added on 21 December 2026 and the light of every 3D watch since the same day; the studio's, called the ordinary light here, is at `?light=classic`, which the picture tools ask for (`docs/watch3d-display-case.md`). The studio's broad panels are why facets look calm in the ordinary light: a facet reflects some panel at nearly every angle. The case reverses that. The findings, each seen in pictures one to three degrees apart:
 
 - **Dark room, few small lamps.** 46 spots 1.8 to 3.8 degrees across and 30 upright bars 1.2 degrees wide, 46 to 72 times white. 118 spots lit so many facets at once that the gold bezel looked evenly bright again.
 - **Bars do most of the flashing.** The watch turns about an upright, so an upright bar catches every facet that passes at its height; a spot is missed by most.
