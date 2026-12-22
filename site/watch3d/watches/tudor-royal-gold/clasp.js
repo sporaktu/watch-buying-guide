@@ -20,7 +20,7 @@ import { BRUSH_TILE, bevelPlate, gridGeo, insetPoly, lathe, merge, roundPoly } f
 import { piece, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { BAND, solveBand } from './band.js';
 import { CLASP_HALF, shield, windows } from './emblem.js';
-import { LINK_FLOOR, flatMirror, litSteel, makeGold } from './finish.js';
+import { LINK_FLOOR, brightSteel, litSteel, makeGold } from './finish.js';
 
 /** mm. s-lengths were read from the closed clasp's 6 o'clock end, which lies at y0. */
 export const CLASP = {
@@ -28,8 +28,8 @@ export const CLASP = {
   half: 8.95,               // [R] 17.9 wide
   strip: 4.54,              // [R] half the polished middle, 9.1
   wall: 1.06,               // [R] the side walls, and the fine joint on the end piece
-  end: 1.62,                // [E] outer face above the pins' line at the two ends...
-  bow: 2.0,                 // [E] ...and this much more in the middle: about 12 degrees of slope at each end
+  end: 1.3,                 // [E] outer face above the pins' line at the two ends...
+  bow: 2.6,                 // [R] ...and this much more in the middle: 16 degrees of slope at each end, as the links have there
   deep: 3.3,                // [E] height of the side walls
   roof: 0.55,               // [E] thickness of the cover over the blades
   endLen: 4.36,             // [R]
@@ -93,7 +93,7 @@ function sideFace(G, side, rings, grey) {
   return g;
 }
 
-export async function buildClasp({ M, report }) {
+export async function buildClasp({ M, report, rooms }) {
   const group = new THREE.Group();
   group.name = 'clasp';
   const gold = makeGold(M);
@@ -223,7 +223,7 @@ export async function buildClasp({ M, report }) {
 
   const groove = gold.polished.clone();
   groove.color.multiplyScalar(0.42);
-  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: flatMirror(M.polishedAO), bright: M.polished, gold: gold.satin, groove, dark: M.dark };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), bright: brightSteel(M.polished, rooms), gold: gold.satin, groove, dark: M.dark };
   const names = { brushed: 'satin steel', polished: 'polished steel', bright: 'safety catch', gold: 'gold shield', groove: 'engraved lines of the shield', dark: 'gaps' };
   const inner = new THREE.Group();
   let total = 0;
@@ -239,7 +239,8 @@ export async function buildClasp({ M, report }) {
     inner.add(mesh);
   }
   inner.rotation.y = Math.PI;
-  inner.position.z = solveBand().claspZ;
+  // drawn with its middle at MID; the loop says where the middle of its two last pins is
+  inner.position.set(0, (BAND.head - BAND.head6) / 2 + 3.55, solveBand().claspZ);
   group.add(inner);
   if (report) report.clasp = { triangles: total, length: +(C.y1 - C.y0).toFixed(1), width: C.half * 2 };
   return { group };

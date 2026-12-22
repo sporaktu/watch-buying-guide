@@ -9,7 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { makeGold, GOLD } from './finish.js';
+import { brightSteel, makeGold, GOLD } from './finish.js';
 
 const STEP = 360 / D.bezelFlats;  // one flat and one notch, degrees
 // NOT IN DIMS: the notch, degrees either side of its middle and depths square to the sloping face, mm
@@ -26,6 +26,8 @@ const FLOOR_HALF = 0.11;    // [R] each groove has a narrow floor (0.07 mm wide)
 const INNER_Z = 7.75;       // [E] foot of the inner bevel; with the groove depth it puts the points at r 17.38 [R 17.3]
 const FACE_ROUND = 0.07;    // [E]
 const BAND_ROUND = 0.12;    // [E]
+const RING_CROWN = 0.07;     // [E] the steel ring's middle stands this far above its edges
+const RING_TONE = [[15, 0.4], [16.0, 0.5], [16.12, 0.95], [16.25, 1], [16.45, 0.95], [16.62, 0.6], [16.78, 0.45], [18, 0.45]];   // [R] its brightness by radius
 const WALL_FOOT = 7.0;      // [E] the inner wall runs down past the steel ring
 const UNDER_R = 17.0;       // [E] the underside closes the slit over the case to here
 const GLASS_BEVEL = 0.16;   // [E]
@@ -189,14 +191,21 @@ function underside() {
   ], { segs: 120 });
 }
 
-/** Polished steel ring under the crystal's edge: barely crowned, a lip down inside the rehaut's top, out into the gold. */
+/**
+ * Polished steel ring under the crystal's edge: a soft half round, brightest along its middle and darker to both edges, as
+ * the maker's front picture unrolled shows it, with a thin dark joint against the gold. The two dark lines are painted
+ * greys, so they are there at every heading.
+ */
 function steelRing() {
-  const z = D.ringZ, r0 = D.ringR0 - 0.15;
+  const z = D.ringZ, r0 = D.ringR0 - 0.15, mid = (D.ringR0 + D.ringR1) / 2 - 0.08, half = D.ringR1 - mid;
+  const crown = Array.from({ length: 13 }, (_, i) => { const u = 1 - i / 6; return [mid + half * u, z - RING_CROWN * u * u]; });
+  const low = crown[12];
+  const grey = (r) => { const i = Math.max(1, RING_TONE.findIndex((p) => p[0] >= r)), [r0, a] = RING_TONE[i - 1], [r1, b] = RING_TONE[i]; return a + (b - a) * Math.min(1, Math.max(0, (r - r0) / (r1 - r0))); };
   return lathe([
-    [[D.bezelBevelR + 0.2, z - 0.06], [D.ringR1 + 0.02, z - 0.06]],
-    [[D.ringR1 + 0.02, z - 0.06], [D.ringR1, z - 0.02], [16.7, z - 0.004], [16.45, z], [16.2, z - 0.006], [D.ringR0, z - 0.02], [r0 + 0.03, z - 0.035]],
-    [[r0 + 0.03, z - 0.035], [r0, z - 0.07], [r0, z - 0.35]],
-  ], { segs: 200 });
+    [[D.bezelBevelR + 0.2, z - RING_CROWN - 0.03], [D.ringR1, z - RING_CROWN - 0.03]],
+    crown,
+    [low, [r0 + 0.03, low[1] - 0.02], [r0, low[1] - 0.06], [r0, z - 0.35]],
+  ], { segs: 200, shade: (r) => (r > D.ringR1 - 1e-6 ? 0.05 : grey(r)) });
 }
 
 function crystal(M) {
@@ -226,7 +235,7 @@ function crystal(M) {
   return g;
 }
 
-export async function buildBezel({ M, report }) {
+export async function buildBezel({ M, report, rooms }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   const gold = bezelGeometry(), { polished: metal, facet } = makeGold(M);
@@ -234,7 +243,7 @@ export async function buildBezel({ M, report }) {
   const flat = facet.clone(), rib = facet.clone();
   flat.roughness = FLAT_ROUGH; flat.color.multiplyScalar(FLAT_GAIN); flat.emissiveIntensity = FLAT_FLOOR;
   rib.roughness = RIB_ROUGH; rib.color.set(GOLD).multiplyScalar(RIB_GAIN); rib.emissiveIntensity = RIB_FLOOR; rib.vertexColors = true;
-  group.add(part(gold.cut, metal, 'bezel gold', true), part(gold.flats, flat, 'bezel flats', true), part(gold.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), M.polished, 'bezel steel ring'), glass);
+  group.add(part(gold.cut, metal, 'bezel gold', true), part(gold.flats, flat, 'bezel flats', true), part(gold.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), brightSteel(M.polishedAO, rooms), 'bezel steel ring'), glass);
   if (report) {
     let triangles = 0, casters = 0;
     group.traverse((o) => {

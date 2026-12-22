@@ -37,12 +37,13 @@ export function makeLume(M) {
 }
 
 /**
- * Polished steel for the long flat side faces (case flanks, clasp walls). A flat mirror magnifies the studio's picture so
- * far that the straight edge of a lamp shows as a row of steps; a touch more roughness reads a softer copy of it.
+ * Polished steel in this watch's own light room (rooms.js). A flat mirror magnifies its picture so far that a straight
+ * edge shows as a row of steps; a touch more roughness reads a softer copy of it.
  */
-export function flatMirror(from) {   // M.polished, or M.polishedAO for a part that carries grey vertex colours (without them it draws black)
+export function brightSteel(from, rooms) {   // M.polished, or M.polishedAO for a part that carries grey vertex colours (without them it draws black)
   const m = from.clone();
   m.roughness = 0.1;
+  if (rooms) m.envMap = rooms.steel;
   return m;
 }
 

@@ -13,9 +13,11 @@
 //   hands.js     three gold hands, hubs and the pin; one child per hand under a group named 'hands'.
 //   back.js      everything below z 0 inside backR: closed steel back with its toothed ring and engraving.
 //   bracelet.js  both halves from the case's slots to the last pins, steel and gold, and the pins in the gaps.
+//   rooms.js     the light room the polished steel mirrors, handed to the parts that have any.
 //   clasp.js     the closed folding clasp between the last pins: end piece, catch, cover, gold shield, blades, hinges.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
+import { makeRooms } from './rooms.js';
 
 export const about = {
   id: 'tudor-royal-gold',
@@ -41,10 +43,10 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: [] };
   report.warnings.push(...checkDims().map(f => `dims: ${f}`));
-  const built = {};
+  const built = {}, rooms = makeRooms(renderer);
   for (const [name, load, fn] of PARTS) {
     try {
-      const part = await (await load())[fn]({ M, renderer, frozen, report });
+      const part = await (await load())[fn]({ M, renderer, frozen, report, rooms });
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = part.group.name || name;
       group.add(part.group);
@@ -56,7 +58,7 @@ export async function build({ M, renderer, frozen = false }) {
   const tick = (date, dt, camera) => {
     for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
   };
-  const dispose = () => { for (const part of Object.values(built)) if (part.dispose) part.dispose(); };
+  const dispose = () => { for (const part of Object.values(built)) if (part.dispose) part.dispose(); rooms.dispose(); };
   report.parts = Object.keys(built);
   return { group, tick, press: [], dispose, report };
 }

@@ -45,7 +45,7 @@ export const D = {
   bezelFaceZ1: 6.9,     // [E]
   bezelFaceR0: 17.8,    // [R] ...up to here, at bezelTop
   bezelTop: 8.0,        // [E]
-  bezelBevelR: 17.2,    // [R] foot of the bevel that falls inward from r 17.6
+  bezelBevelR: 17.03,   // [R] foot of the bevel that falls inward from r 17.6
   bezelFlats: 24,       // [R] polished flats, centred on every hour and half hour, with a ribbed section between each two
   bezelRibs: 5,         // [R] sharp V ridges in each ribbed section
   bezelRibPitch: 1.5,   // [R] degrees between ridges, so a ribbed section is 7.5 degrees and a flat 7.5

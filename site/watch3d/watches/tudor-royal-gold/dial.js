@@ -30,7 +30,7 @@ const FLANGE = 0.25;                                              // the rehaut 
 // the champagne's own colour, which
 // keeps the dark quarters from going brown, and its high ior adds a sheen that pales the lit
 // fans; `sheen` tints it (linear) towards green, because the page's tone curve pulls bright gold towards orange.
-const SUNRAY = { metal: 0.72, rough: 0.33, anisotropy: 0.92, ior: 2.2, sheen: [0.55, 1.6, 0.5], rays: 36000, lean: [[120, 1.3], [1440, 1.3]] };
+const SUNRAY = { metal: 0.82, rough: 0.45, anisotropy: 0.92, ior: 2.2, sheen: [0.65, 1.7, 0.8], rays: 36000, lean: [[40, 4], [120, 2], [1440, 1.3]], turn: 102 };
 
 const MIRROR = { tone: '#3a2f21', veil: 0.86 };                  // [R] the rehaut's tone in the picture, about (90,74,52)
 
@@ -242,7 +242,7 @@ function sunrayMap(size = 2048) {
   const data = new Uint8Array(size * size * 4);
   for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
     const at = Math.atan2((j + 0.5) / size * 2 - 1, (i + 0.5) / size * 2 - 1), k = (j * size + i) * 4;
-    const a = at + lean[Math.floor(((at / TAU + 1) % 1) * TABLE) % TABLE];
+    const a = at + SUNRAY.turn * DEG + lean[Math.floor(((at / TAU + 1) % 1) * TABLE) % TABLE];
     data[k] = Math.round(127.5 - 127.5 * Math.sin(a)); data[k + 1] = Math.round(127.5 + 127.5 * Math.cos(a));
     data[k + 2] = data[k + 3] = 255;
   }

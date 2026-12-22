@@ -19,7 +19,7 @@ import { occl, smooth, densify, polyGap, piece, domeAt, sideHair, sideBright } f
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { BAND, bandWidth, metalOf, rowsAt, solveBand } from './band.js';
 import { D, topZ } from './dims.js';
-import { LINK_FLOOR, flatMirror, litSteel, makeGold } from './finish.js';
+import { LINK_FLOOR, brightSteel, litSteel, makeGold } from './finish.js';
 
 export const BRACELET = BAND;
 
@@ -29,7 +29,7 @@ const B = BAND, P = B.pitch, R = B.steelR;
 const FOLLOW = 0.7;             // see TRICK above
 const EDGE = 0.2;               // [R] the bright round edge between a steel top and the bracelet's polished side
 const HAIR = 0.09;              // an edge beside the hairline between two rows
-const DOME = 0.09;              // the polished side stands out this far in its middle, so that it shades from light to dark
+const DOME = 0.003;             // [R] the polished side is all but flat: a pill with one even face inside a bright round edge
 const GOLD_END = 0.85;          // [R] radius of a gold piece's ends, at the top
 const GOLD_HEEL = 0.8;          // ...and under
 const GOLD_EDGE = 0.14;         // [R] the soft long edges of the gold
@@ -121,6 +121,12 @@ function screw(x, side, slot, at) {
 
 const SIDE_HAIR = sideHair(HAIR), SIDE_GOLD = { ...sideHair(GOLD_EDGE), n: 3 }, SIDE_BRIGHT = sideBright(EDGE, DOME, { n: 4, rings: 3 });
 
+/** One normal all over a flat side face that leans by `slope`: on the tapering links the kit's rings do not agree, and a mirror shows it. */
+function evenFace(g, rows, side, slope) {
+  const N = g.attributes.normal, w = N.count / rows, l = Math.hypot(1, slope), flat = SIDE_BRIGHT.rings + 2;   // the face's own columns, and the first of the round edge
+  for (let i = 0; i < N.count; i++) if (side < 0 ? i % w < flat : i % w >= w - flat) N.setXYZ(i, side / l, -side * slope / l, 0);
+}
+
 function steelLink(s0, prof, screws, rand) {
   const out = { brushed: [], polished: [], gold: [], dark: [] };
   const ys = prof.map(q => q[0]), lo = Math.min(...ys), hi = Math.max(...ys), gap = 2 * P - (hi - lo);
@@ -132,7 +138,11 @@ function steelLink(s0, prof, screws, rand) {
     });
     // only the bracelet's own two sides are polished; a wall in the hairline between two rows stays dull, or it mirrors a lamp
     out.brushed.push(...g.skin);
-    g.polished.forEach((face, end) => out[(i === 0 && end === 0) || (i === 4 && end === 1) ? 'polished' : 'brushed'].push(face));
+    g.polished.forEach((face, end) => {
+      const own = (i === 0 && end === 0) || (i === 4 && end === 1), edge = (y) => (end ? at(y)[i].x1 : at(y)[i].x0);
+      if (own) evenFace(face, g.G.rows, end ? 1 : -1, (edge(hi) - edge(lo)) / (hi - lo));
+      out[own ? 'polished' : 'brushed'].push(face);
+    });
     if (screws && i !== 2) {
       const side = i === 0 ? -1 : 1, x = (side < 0 ? at(0)[0].x0 : at(0)[4].x1) + side * (domeAt(g.G, side, 0, 0, DOME) + 0.004);
       const s = screw(x, side, side > 0 ? rand() * Math.PI : null, [0, 0]);
@@ -158,7 +168,7 @@ function goldLink(prof, first) {
   return out;
 }
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, report, rooms }) {
   const { L12, L6, failures, summary } = solveBand();
   if (report) {
     report.bracelet = summary;
@@ -168,7 +178,7 @@ export function buildBracelet({ M, report }) {
   const group = new THREE.Group();
   group.name = 'bracelet';
   const gold = M.polishedAO ? makeGold(M) : {};      // the loop check runs without materials
-  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? flatMirror(M.polishedAO) : null, gold: gold.polishedAO, dark: M.dark };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? brightSteel(M.polishedAO, rooms) : null, gold: gold.polishedAO, dark: M.dark };
   const rand = rng(284013), count = {}, bands = [];
   let clearance = Infinity;
 
