@@ -167,7 +167,7 @@ const ROTOR_R = 14.2, FIELD_R = 12.36, GRAIN_R0 = 5.85, GRAIN_R1 = 9.1, RIB_R = 
 const SPIKES = [[180, 9.65, 3.85, 0.85], [90, 8.9, 3.8, 0.72], [270, 8.9, 3.85, 0.72], [135, 6.95, 3.75, 0.55], [225, 6.95, 3.75, 0.55],
   [0, 5.62, 3.68, 0.56], [45, 5.05, 3.7, 0.46], [315, 5.05, 3.7, 0.46]];
 
-/** The carved surface of the gold: sandblasting, the coarse granular zone, and the raised name, as slopes and as shade. */
+/** The carved surface of the gold: sandblasting, the granular zone, and the raised name, as slopes, shade and roughness. */
 function carve(aniso) {
   const K = 120, X0 = -12.6, Y0 = -12.6, W = Math.round(25.2 * K), H = Math.round(18.6 * K);
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -177,9 +177,9 @@ function carve(aniso) {
   x.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K);
   x.filter = 'blur(2.6px)';
   x.fillStyle = '#fff'; x.strokeStyle = '#fff';
-  const type = { t: 0.115, w: 0.5, round: true, inward: true };
-  arcText(x, 'VACHERON', 10.75, 180 + 28.9, 1.22, { ...type, span: 43.2 });
-  arcText(x, 'CONSTANTIN', 10.75, 180 - 30.1, 1.22, { ...type, span: 45.8 });
+  const type = { t: 0.13, w: 0.5, track: 0.1, round: true, inward: true };
+  arcText(x, 'VACHERON', 10.93, 208.3, 1.34, { ...type, span: 41.8 });
+  arcText(x, 'CONSTANTIN', 10.9, 149.2, 1.34, { ...type, span: 48 });
   cross(x, 0, -10.92, 1.68);   // its shadow and its foot: the cross itself is cut as facets
   const ink = x.getImageData(0, 0, W, H).data;
   // two layers of smooth noise
@@ -191,28 +191,41 @@ function carve(aniso) {
       const k = j * nx + i; return (v[k] * (1 - f) + v[k + 1] * f) * (1 - g) + (v[k + nx] * (1 - f) + v[k + nx + 1] * f) * g;
     };
   };
-  const big = layer(0.115 * K), mid = layer(0.06 * K), fine = layer(0.028 * K);
+  const fine = layer(0.02 * K);
+  // the granular zone: grains scattered evenly, one to a cell, each a small dome of its own height, a little tilted so
+  // that every one catches the light differently
+  const CELL = 0.115 * K, gx = Math.ceil(W / CELL) + 3, gy = Math.ceil(H / CELL) + 3, G = new Float32Array(gx * gy * 5);
+  for (let i = 0; i < G.length; i += 5) { G[i] = 0.12 + 0.76 * rnd(); G[i + 1] = 0.12 + 0.76 * rnd(); G[i + 2] = 0.7 + 0.5 * rnd(); G[i + 3] = 0.7 * (rnd() - 0.5); G[i + 4] = 0.7 * (rnd() - 0.5); }
+  const grain = (px, py) => {
+    const u = px / CELL + 1, v = py / CELL + 1, i0 = u | 0, j0 = v | 0; let top = 0;
+    for (let j = j0 - 1; j <= j0 + 1; j++) for (let i = i0 - 1; i <= i0 + 1; i++) {
+      const k = (j * gx + i) * 5, dx = u - i - G[k], dy = v - j - G[k + 1], d2 = (dx * dx + dy * dy) / 0.55;
+      if (d2 < 1) top = Math.max(top, G[k + 2] * (1 - d2) * (1 + G[k + 3] * dx + G[k + 4] * dy));
+    }
+    return top;
+  };
+  const inGrain = (X, Y, r) => (Y < 0 && r > GRAIN_R0 && r < GRAIN_R1) || (r > 3.9 && r < 4.12);
   const h = new Float32Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const X = X0 + i / K, Y = Y0 + j / K, r = Math.hypot(X, Y), k = j * W + i;
-    const coarse = (Y < 0 && r > GRAIN_R0 && r < GRAIN_R1) || (r > 3.9 && r < 4.12);
-    let v = 0.0034 * fine(i, j);
-    if (coarse) { const s = 0.55 * big(i, j) + 0.45 * mid(i, j); v += 0.04 * Math.min(1, Math.max(0, (s - 0.25) / 0.5)); }
-    h[k] = v + 0.1 * ink[k * 4] / 255;
+    h[k] = 0.0022 * fine(i, j) + (inGrain(X, Y, r) ? 0.032 * grain(i, j) : 0) + 0.1 * ink[k * 4] / 255;
   }
-  const N = new Uint8Array(W * H * 4), w2 = W >> 1, h2 = H >> 1, S = new Uint8Array(w2 * h2 * 4);
+  const N = new Uint8Array(W * H * 4), w2 = W >> 1, h2 = H >> 1, S = new Uint8Array(w2 * h2 * 4), R = new Uint8Array(w2 * h2 * 4);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const k = j * W + i, dx = (h[i < W - 1 ? k + 1 : k] - h[i ? k - 1 : k]) * K / 2, dy = (h[j < H - 1 ? k + W : k] - h[j ? k - W : k]) * K / 2, l = Math.hypot(dx, dy, 1);
     N[k * 4] = (0.5 - 0.5 * dx / l) * 255; N[k * 4 + 1] = (0.5 - 0.5 * dy / l) * 255; N[k * 4 + 2] = (0.5 + 0.5 / l) * 255; N[k * 4 + 3] = 255;
   }
-  // the shade: the pits of the grain lie dark, and so does the ground on the side of a letter away from the light
+  // the shade: the blasted ground is a tone browner than the raised letters; between the grains it is dark and their crests
+  // are bright and smoother; the ground on the side of a letter away from the light lies in its shadow
   for (let j = 0; j < h2; j++) for (let i = 0; i < w2; i++) {
-    const k = 2 * j * W + 2 * i, X = X0 + 2 * i / K, Y = Y0 + 2 * j / K, r = Math.hypot(X, Y);
-    let s = 1;
-    if (Y < 0 && r > GRAIN_R0 && r < GRAIN_R1) s = 0.72 + 0.28 * Math.min(1, h[k] / 0.032);
-    const up = Math.min(H - 1, 2 * j + 7), lf = Math.max(0, 2 * i - 7), cast = ink[(up * W + lf) * 4] / 255 - ink[k * 4] / 255;
+    const k = 2 * j * W + 2 * i, X = X0 + 2 * i / K, Y = Y0 + 2 * j / K, q = (j * w2 + i) * 4, up = ink[k * 4] / 255;
+    let s = 0.97 + 0.05 * (rnd() - 0.5), smooth = 1, pale = up;
+    if (inGrain(X, Y, Math.hypot(X, Y))) { const c = Math.min(1, h[k] / 0.03); s = 0.7 + 0.32 * c; pale = c * c; smooth = 1 - 0.5 * c * c; }
+    const a = Math.min(H - 1, 2 * j + 7), lf = Math.max(0, 2 * i - 7), cast = ink[(a * W + lf) * 4] / 255 - up;
     if (cast > 0) s *= 1 - 0.42 * cast;
-    const q = (j * w2 + i) * 4; S[q] = S[q + 1] = S[q + 2] = 255 * s; S[q + 3] = 255;
+    const ground = [0.94, 0.905, 0.86];
+    for (let c = 0; c < 3; c++) { S[q + c] = 255 * Math.min(1, s * (ground[c] + (1 - ground[c]) * pale)); R[q + c] = 255 * smooth; }
+    S[q + 3] = R[q + 3] = 255;
   }
   const tex = (d, a, b, srgb) => {
     const t = new THREE.DataTexture(d, a, b, THREE.RGBAFormat);
@@ -221,7 +234,7 @@ function carve(aniso) {
     t.repeat.set(K / W, K / H); t.offset.set(-X0 * K / W, -Y0 * K / H); t.needsUpdate = true;
     return t;
   };
-  return { normal: tex(N, W, H, false), shade: tex(S, w2, h2, true) };
+  return { normal: tex(N, W, H, false), shade: tex(S, w2, h2, true), rough: tex(R, w2, h2, false) };
 }
 
 /** Flat triangles with their own normals; UVs in mm, or over the brushing's tile. */
@@ -270,7 +283,7 @@ function raisedCross(at, span) {
 
 // The 22k gold as this studio shows it. NOT IN DIMS: finish.js's COL.gold is the colour read off the lit field in the
 // picture; as a metal's own colour it is multiplied by the room and comes out a deep orange, so the rotor's copies are paler.
-const GOLD = 0xe3bf88;
+const GOLD = 0xe5b569, GOLD_RIM = 0xeec27a;   // the field and points; the brushed rim and collar, brighter
 
 function buildRotor({ F, K, mats, aniso, own }) {
   const g = new THREE.Group(); g.name = 'rotor';
@@ -309,12 +322,12 @@ function buildRotor({ F, K, mats, aniso, own }) {
     polish.push(l.top, l.edge);
   }
 
-  const gold = (m, rough) => { const c = own(m.clone()); c.color.set(GOLD); if (rough) c.roughness = rough; return c; };
+  const gold = (m, rough, color = GOLD) => { const c = own(m.clone()); c.color.set(color); if (rough) c.roughness = rough; return c; };
   const map = carve(aniso);
-  const field = gold(F.goldBlast); field.map = map.shade; field.normalMap = map.normal; field.normalScale = new THREE.Vector2(1, 1);
-  own(map.normal); own(map.shade);
+  const field = gold(F.goldBlast); field.map = map.shade; field.normalMap = map.normal; field.roughnessMap = map.rough; field.normalScale = new THREE.Vector2(1, 1);
+  own(map.normal); own(map.shade); own(map.rough);
   const point = gold(F.goldPolish, 0.4);    // the points are satin-polished: they show a tone, not the room
-  g.add(mesh(join(satin), gold(F.goldSatin), 'rotor-satin'), mesh(join(polish), gold(F.goldPolish, 0.2), 'rotor-polished'), mesh(join(blast), field, 'rotor-field'), mesh(join(spikes), point, 'rotor-spikes'));
+  g.add(mesh(join(satin), gold(F.goldSatin, 0.25, GOLD_RIM), 'rotor-satin'), mesh(join(polish), gold(F.goldPolish, 0.2), 'rotor-polished'), mesh(join(blast), field, 'rotor-field'), mesh(join(spikes), point, 'rotor-spikes'));
 
   // 22K, cut in the rim at its right-hand end: a small patch of its own so that the rim keeps its grain
   {
@@ -337,9 +350,9 @@ function buildRotor({ F, K, mats, aniso, own }) {
   steel.push(disc.edge, lathe([[[2.6, -1.2], [2.6, -0.86], [2.55, -0.8]], [[2.55, -0.8], [2.42, -0.8]], [[2.42, -0.8], [2.4, -0.76]], [[2.4, -0.76], [2.28, -0.76]], [[2.28, -0.76], [2.24, -1.1]]], { segs: 160 }));
   for (const [p, s] of at) { const q = screw(p, 0.49, -0.95, -0.69, s); heads.push(q.head); slots.push(q.slot); }
   const floor = new THREE.CircleGeometry(2.62, 64); floor.translate(0, 0, -1.02); dark.push(floor);
-  const eye = jewel([0, 0], 0.36, -0.86);
-  steel.push(eye.pivot);
-  g.add(mesh(join(steel), K.polished, 'rotor-steel'), mesh(join(heads), mats.screw, 'rotor-screws'), mesh(join(slots), mats.slot, 'rotor-slots'), mesh(join(dark), K.shadow, 'rotor-recesses'), mesh(clean(eye.stone), K.ruby, 'rotor-jewel'));
+  // the end of the pivot down the hole: small, domed and dark
+  const eye = lathe([[[0.34, -1.02], [0.34, -0.92], [0.28, -0.88], [0.17, -0.87]], [[0.17, -0.87], [0.13, -0.82], [0, -0.8]]], { segs: 32 });
+  g.add(mesh(join(steel), K.polished, 'rotor-steel'), mesh(join(heads), mats.screw, 'rotor-screws'), mesh(join(slots), mats.slot, 'rotor-slots'), mesh(join(dark), K.shadow, 'rotor-recesses'), mesh(eye, mats.pivot, 'rotor-pivot'));
   g.rotation.z = REST;
   return g;
 }
@@ -398,6 +411,7 @@ export async function buildMovement({ M, F, frozen, report }) {
     gilt: K.grain({ color: CALIBRE.gilt, roughness: 0.26 }),
     black: new THREE.MeshPhysicalMaterial({ color: 0x3c3e43, metalness: 1, roughness: 0.05 }),
     ring: new THREE.MeshPhysicalMaterial({ color: 0x55585d, metalness: 1, roughness: 0.32, envMapIntensity: 0.6 }),
+    pivot: new THREE.MeshPhysicalMaterial({ color: 0x2c2e32, metalness: 1, roughness: 0.16 }),
     polished: K.polished, ruby: K.ruby, gold: K.gold, shadow: K.shadow,
   };
   mats.ruby.color.set(0x6d0632); mats.ruby.emissive.set(0x3c0320);
