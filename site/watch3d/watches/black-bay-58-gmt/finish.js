@@ -34,6 +34,8 @@ const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3
  */
 function flankRoom(renderer) {
   const studio = buildStudio(), R = 34, RINGS = 36, SEGS = 48, FAR = 78 * Math.PI / 180;
+  // The kit's strong strip behind the watch at the right fills a whole flat flank from three-quarters and burns it white.
+  for (const o of studio.children) if (o.position.x === 18 && o.position.z === -22) o.material.color.multiplyScalar(0.14);
   for (const sx of [1, -1]) {
     const pos = [], col = [], idx = [];
     for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= SEGS; j++) {
