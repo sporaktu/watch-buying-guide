@@ -16,19 +16,22 @@ import { letters } from './type.js';
 
 /** What every Oysterflex has in common, mm. A watch gives the rest (see solveOysterflex) and may replace any of these. */
 const COMMON = {
-  heading0: -21 * DEG,         // [R] it leaves the case a little flatter than the lugs fall
+  heading0: -21 * DEG,         // [R] fitted, with the drape below, to the maker's side view of the 126655, the shoulders level with the lugs beside the case
   play: 0.1,                   // [R] air to the lug, each side
   rise: 0.6,                   // [R] the rib stands this far above the shoulders
   crown: 0.12,                 // [E] and is bowed across by this much
   ribNear: 8.95, ribFrom: 26,  // [R] width of the rib, the same up to here; it then narrows to the clasp's middle row
   up: [2.0, 1.0], down: [2.1, 1.6], thinTo: 40,   // [R] from the line to the shoulder and to the wrist side, at the case and at the clasp
-  hollow: [4.5, 0.66], hollowDeep: 1.5, rim: 1.7, ramp: 0.5,   // [R] the hollow: from, and to this share of the piece; [E] its depth
-  cushion: { at: 0.42, foot: 3.4, top: 2.7, proud: [1.5, 0.25], from: 0.5, to: 1.4, flare: 0.8 },   // [R] places; [E] how far they stand out
+  // The wrist side: behind the walls stands a body, set in by `rim`. By the case it is a solid block; from there two cushions run on,
+  // crisp at their edges and forked at their ends, with a hollow between them; then a step, and the flat end that carries the name.
+  rim: 1.25,
+  body: { foot: 3.9, most: 5.0, mostAt: [8, 13], last: 1.6, nose: 2.0, under: 0.25 },   // [R] how far it stands below the walls' edge: at the end face, at most, where, and at the cushions' end; the round of its end
+  cushion: { from: 5.0, to: 0.66, at: 0.42, half: 1.5, inner: 0.5, outer: 1.3, flare: 0.45, hollow: 1.2, notch: 1.1 },   // [R] from, to (a share of the piece) and place across; [E] the rest
   corner: 0.55, cornerIn: 0.35,   // [R] rounds of the outer and the inner long edges
   shoulderBack: 1.95,          // [R] the shoulders stop this far short of the screw: just clear of the wings
   tongueOn: 1.45, tongueR: 1.62,  // the tongue ends this far beyond the screw, rounded about it
   word: { from: 7.5, to: 24.5, cap: 1.75 },       // [R] OYSTERFLEX, moulded into the wall on the crown's side at 6 o'clock
-  name: { back: 13.5, long: 9.5, half: 6 },       // [R] and ROLEX with its coronet on the wrist side, ending this far before the screw
+  name: { back: 13.5, long: 9.5, half: 7.6 },       // [R] and ROLEX with its coronet on the wrist side, ending this far before the screw
 };
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -45,12 +48,12 @@ const mix = (a, b, t) => a + (b - a) * t;
  *   and anything of COMMON that is to differ
  */
 export function solveOysterflex(spec) {
-  const o = { ...COMMON, ...spec, cushion: { ...COMMON.cushion, ...spec.cushion }, word: { ...COMMON.word, ...spec.word }, name: { ...COMMON.name, ...spec.name } };
+  const o = { ...COMMON, ...spec, cushion: { ...COMMON.cushion, ...spec.cushion }, body: { ...COMMON.body, ...spec.body }, word: { ...COMMON.word, ...spec.word }, name: { ...COMMON.name, ...spec.name } };
   const c0 = Math.cos(o.heading0), s0 = Math.sin(o.heading0);
   // the line starts `up` below the shoulder's edge, measured square to it
   const pin0 = [o.endY + s0 * o.up[0], o.topZ - c0 * o.up[0]], N = 60;
   // Two unknowns, two aims: solveLoop's own brings the end to the clasp's middle, the length brings the screw to its depth.
-  const run = (pitch) => solveLoop({ pitch, segments: N, head: o.pin[0], pin0, heading0: o.heading0, base: 0.5, peak: 0.3, spread: 0.22, second: 0.35, maxTurn: 12 * DEG, ...(o.drape || {}) });
+  const run = (pitch) => solveLoop({ pitch, segments: N, head: o.pin[0], pin0, heading0: o.heading0, base: 0.251, peak: 0.347, spread: 0.206, second: 1.074, maxTurn: 12 * DEG, ...(o.drape || {}) });
   let lo = 0.6, hi = 1.3, L = null;
   const deep = (p) => { try { L = run(p); return L.pins[N][1] - o.pin[1]; } catch { return NaN; } };
   while (Number.isNaN(deep(lo)) && lo < hi) lo += 0.02;
@@ -73,29 +76,40 @@ export function solveOysterflex(spec) {
     rib: (s) => mix(o.ribNear, o.row - 0.16, smooth((s - o.ribFrom) / (shoulder - o.ribFrom))) / 2,
     up: (s) => mix(o.up[0], o.up[1], thin(s)),
     down: (s) => mix(o.down[0], o.down[1], thin(s)),
-    hollow: [o.hollow[0], o.hollow[1] * pin],
+    hollow: [o.cushion.from, o.cushion.to * pin],
   };
-  /** The point of the watch at (s, h, x): [y, z]. By the case the piece is drawn out to a flat face that follows the round wall. */
+  /** How far the body stands below the walls' edge at s. */
+  S.foot = (s) => {
+    const b = o.body, [m0, m1] = b.mostAt, end = S.hollow[1], nose = s < b.nose ? b.nose - Math.sqrt(b.nose ** 2 - (b.nose - s) ** 2) : 0;
+    return (s < m1 ? mix(b.foot, b.most, smooth(s / m0)) : mix(b.most, b.last, clamp((s - m1) / (end - m1)))) - nose;
+  };
+  /**
+   * The point of the watch at (s, h, x): [y, z]. By the case the piece is drawn out to an upright end face: above the walls' edge it
+   * follows the round wall of the case, below that it is straight across.
+   */
   S.at = (s, h, x = 0) => {
-    const f = frame(s), g = frame(0), near = clamp(1 - s / 6);
-    const face = Math.max(o.endY, Math.abs(x) < o.wall ? Math.sqrt(o.wall * o.wall - x * x) : 0);
-    const push = near ? (face - (g.y + g.ny * h)) / g.ty * near : 0;
+    const f = frame(s), near = clamp(1 - s / 9);
+    if (!near) return [f.y + f.ny * h, f.z + f.nz * h];
+    const g = frame(0), round = Math.max(o.endY, Math.abs(x) < o.wall ? Math.sqrt(o.wall * o.wall - x * x) : 0);
+    const face = mix(round, o.wall, smooth((-S.down(0) - h) / 0.8));
+    const push = (face - (g.y + g.ny * h)) / g.ty * near;
     return [f.y + f.ny * h + f.ty * push, f.z + f.nz * h + f.tz * push];
   };
   /** The section at s as a list of corners [x, h, radius], from the middle of the wrist side out to the right and up to the rib. */
   S.section = (s, tongue = false) => {
-    const q = o.cushion, up = S.up(s), rib = S.rib(s), W = tongue ? rib : S.half(s), [a, b] = S.hollow;
+    const q = o.cushion, up = S.up(s), rib = S.rib(s), W = tongue ? rib : S.half(s), [c0, c1] = S.hollow;
     let low = -S.down(s), top = up + o.rise;
-    if (s > pin) { const r = Math.sqrt(Math.max(0.01, o.tongueR ** 2 - (s - pin) ** 2)); low = Math.max(low, -r); top = Math.min(top, r); }
-    const deep = o.hollowDeep * smooth((s - a) / 1) * smooth((b - s) / 1.6), floor = low + deep;
-    const c0 = a + q.from, c1 = b - q.to, on = smooth((s - c0) / 2) * smooth((c1 - s) / 2), t = clamp((s - c0) / (c1 - c0));
-    const proud = mix(q.proud[0], q.proud[1], t), cushion = mix(floor, low - proud, on);
-    const flare = 1 + q.flare * (Math.exp(-(((s - c0) / 0.9) ** 2)) + Math.exp(-(((s - c1) / 0.9) ** 2))) * 0.5;
-    const full = S.half(s), cx = Math.min(q.at * full, W * 0.45), foot = Math.min(q.foot * flare / 2, W * 0.3), cap = Math.min(q.top / 2, foot - 0.05), rimIn = W - Math.min(o.rim, W * 0.2);
-    const r = Math.min(o.corner, (top - low) * 0.2), ri = Math.min(o.cornerIn, (top - low) * 0.2), edge = Math.min(up, top - 0.02);
+    if (s > pin) { const r = Math.cbrt(Math.max(0.01, o.tongueR ** 3 - (s - pin) ** 3)); low = Math.max(low, -r); top = Math.min(top, r); }   // squarer than a circle: it all but meets the cover
+    const solid = smooth((c0 - s) / 0.35), on = s <= c1 ? 1 : smooth((c1 + 0.3 - s) / 0.3), sunk = smooth((s - c0 + 0.35) / 0.35) * smooth((c1 + 1.7 - s) / 0.3);
+    const foot = S.foot(Math.min(s, c1)), block = low - foot + o.body.under, dip = q.notch * Math.exp(-(((s - c0 + 0.45) / 0.3) ** 2));
+    const crest = mix(low, mix(low - foot, block + dip, solid), on), mid = mix(mix(low, block + dip, solid * on), low + q.hollow, sunk);
+    const fork = 1 + q.flare * (Math.exp(-(((s - c0) / 0.8) ** 2)) + Math.exp(-(((s - c1) / 0.8) ** 2)));
+    const wi = W - Math.min(o.rim, W * 0.18), cx = Math.min(q.at * S.half(s), wi * 0.52), half = Math.min(q.half * fork, wi * 0.3), ledge = low + 0.12 * on;
+    const r = Math.min(o.corner, (top - low) * 0.2), ri = Math.min(o.cornerIn, (top - low) * 0.2), edge = Math.min(up, top - 0.02), rc = Math.min(0.3, 0.1 + foot * 0.1);
     return [
-      [0, floor, 0], [cx - foot, floor, 0.3], [cx - cap, cushion, 0.3], [cx + cap, cushion, 0.3], [cx + foot, floor, 0.3],
-      [rimIn - o.ramp, floor, 0.15], [rimIn, low, 0.15], [W, low, ri],
+      [0, mid, 0], [cx - half - q.inner, mid, 0.2], [cx - half, crest, rc],
+      [mix(cx + half, wi - 0.75, solid), crest, rc], [mix(Math.min(cx + half + q.outer, wi - 0.3), wi - 0.3, solid), ledge, 0.2],
+      [wi, ledge - 0.02 * on, 0.1], [wi + 0.12, low, 0.05], [W, low, ri],
       ...(tongue ? [[W, top, 0.18]] : [[W, up, r], [rib + 0.06, edge, 0.1], [rib, top, 0.18]]),
       [0, top + (tongue || s > pin ? 0 : 1) * o.crown + (tongue ? o.crown * clamp(1 - (s - shoulder) / 2) : 0), 0],
     ];
@@ -117,15 +131,16 @@ export function checkOysterflex(S, { lugTop, backR, bezel } = {}) {
   need(!back, `it bends away from the wrist at ${back} places`);
   need(bend > 9, `it bends to a radius of ${bend.toFixed(1)}`);
   need(S.half(S.shoulder) >= o.row / 2 + 1, 'the shoulders are hardly wider than the rib at the clasp');
-  need(S.hollow[1] < S.shoulder - o.name.back - 0 + 3, 'the hollow runs into the name');
+  need(S.hollow[1] + 1.7 < pin - o.name.back, 'the cushions run into the name');
   const top = (s, h) => S.at(s, h, S.half(s));
   let step = 0;
   if (lugTop) for (let s = 0; s <= 3; s += 0.5) { const p = top(s, S.up(s)); step = Math.max(step, Math.abs(p[1] - lugTop(p[0]))); }
   need(step < 0.45, `beside the case the shoulders stand ${step.toFixed(2)} off the lugs`);
   if (backR) { const p = S.at(0, -S.down(0), 0); need(p[1] > 0 || p[0] > backR + 0.2, 'the end runs into the case back'); }
+  { const deep = Math.min(...Array.from({ length: 12 }, (_, k) => S.at(k / 4, -S.down(k / 4) - S.foot(k / 4), 4)[0])); need(!backR || deep > backR + 0.5, `the body comes within ${(deep - backR).toFixed(2)} of the case back`); }
   if (bezel) for (let s = 0; s < 6; s += 0.25) { const p = S.at(s, S.up(s) + o.rise + o.crown, 0); if (p[0] < bezel.r && p[1] > bezel.z - 0.15) { bad.push(`the rib touches the bezel at y ${p[0].toFixed(1)}`); break; } }
   const n = (v) => +v.toFixed(2);
-  return { failures: bad, summary: { failures: bad, piece: n(pin), loop: n(2 * L.length), tightest: n(bend), lugStep: n(step), width: [n(2 * S.half(0)), n(2 * S.half(S.shoulder))], thick: [n(S.up(0) + S.down(0) + o.rise), n(S.up(pin) + S.down(pin) + o.rise)] } };
+  return { failures: bad, summary: { failures: bad, piece: n(pin), loop: n(2 * L.length), tightest: n(bend), lugStep: n(step), width: [n(2 * S.half(0)), n(2 * S.half(S.shoulder))], thick: [n(S.up(0) + S.down(0) + o.rise), n(S.up(pin) + S.down(pin) + o.rise)], through: n(S.up(10) + S.down(10) + S.foot(10) + o.rise + o.crown) } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------
@@ -186,9 +201,9 @@ function grainMap() {
 }
 
 /** Where sections are taken: close together where the shape changes, and within the round of each end. */
-function stations(from, to, dense) {
+function stations(from, to, fine) {
   const out = [];
-  for (let s = from; s < to - 1e-6;) { out.push(s); s += dense.some(([a, b]) => s >= a - 0.25 && s < b) ? 0.25 : 0.9; }
+  for (let s = from; s < to - 1e-6;) { out.push(s); s += fine.some(([a, b]) => s >= a - 0.12 && s < b) ? 0.12 : 0.9; }
   out.push(to);
   return out;
 }
@@ -206,7 +221,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
   rubber.userData.sparkle = { strength: 1.1 };   // the display case gives matt parts about half its room, and black sinks into its ground
 
   const ROUND = 0.4, start = [[0, 0.1], [0.1, 0.03], [0.25, 0]];   // the end face's edge: [s, how far the section is drawn in]
-  const dense = [[S.hollow[0], S.hollow[0] + 3.5], [S.hollow[1] - 4.5, S.hollow[1] + 0.3]];
+  const fine = [[0.3, 2.2], [S.hollow[0] - 1.4, S.hollow[0] + 2], [S.hollow[1] - 2, S.hollow[1] + 2]];
   /** A run of rings as an indexed shape with its own normals; `skip` leaves out cells, `uv` replaces the grain's. */
   const loft = (rows, { skip = null, only = null, uv = null } = {}) => {
     const n = rows[0].ring.length, P = new Float32Array(rows.length * (n + 1) * 3), U = new Float32Array(rows.length * (n + 1) * 2), index = [], all = [];
@@ -221,10 +236,10 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
     });
     for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i < n; i++) {
       const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1;
-      all.push(a, b, d, a, d, c);
+      all.push(a, d, b, a, c, d);
       const cell = [rows[j].s, rows[j + 1].s, rows[j].ring[i], rows[j].ring[(i + 1) % n]];
       if ((skip && skip(...cell)) || (only && !only(...cell))) continue;
-      index.push(a, b, d, a, d, c);
+      index.push(a, d, b, a, c, d);
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.BufferAttribute(U, 2));
@@ -240,7 +255,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
     const ch = (S.up(s) - S.down(s)) / 2, pts = ring.map(([x, h]) => [x - Math.sign(x) * Math.min(Math.abs(x), draw), h - Math.sign(h - ch) * Math.min(Math.abs(h - ch), draw)]);
     const g = new THREE.BufferGeometry(), P = [], U = [];
     for (const [x, h] of pts) { const [y, z] = S.at(s, h, x); P.push(x, y, z); U.push(x / GRAIN, h / GRAIN); }
-    const idx = THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(...p)), []).flatMap(([a, b, c]) => (way > 0 ? [a, c, b] : [a, b, c]));
+    const idx = THREE.ShapeUtils.triangulateShape(pts.map((p) => new THREE.Vector2(...p)), []).flatMap(([a, b, c]) => (way > 0 ? [a, b, c] : [a, c, b]));
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(U), 2));
     g.setIndex(idx); g.computeVertexNormals();
     return g;
@@ -248,7 +263,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
 
   // The rings of the body, up to its shoulders' end, whose edge is rounded; and of the tongue beyond.
   const last = S.shoulder, row = (s, tongue, draw = 0) => ({ s, ring: ringAt(S, s, tongue), draw });
-  const body = [...start.map(([s, d]) => row(s, false, d)), ...stations(0.8, last - ROUND, dense).map((s) => row(s, false))];
+  const body = [...start.map(([s, d]) => row(s, false, d)), ...stations(0.4, last - ROUND, fine).map((s) => row(s, false))];
   // the shoulders end in a round corner: the section's sides come in, the rib stays
   const narrowed = (s, by) => { const c = S.section(s).map(([x, h, r]) => [x, h, r]), W = S.half(s), rib = S.rib(s); for (const p of c) if (p[0] > rib + 0.1) p[0] = Math.max(rib + 0.1, p[0] - by * (p[0] - rib) / (W - rib)); const right = rounded(c); return { s, ring: [...right, ...right.slice(1, -1).reverse().map(([x, h]) => [-x, h])] }; };
   for (let k = 1; k <= 5; k++) { const a = k / 5 * Math.PI / 2; body.push(narrowed(last - ROUND + ROUND * Math.sin(a), ROUND * (1 - Math.cos(a)))); }
@@ -257,7 +272,7 @@ export function buildOysterflex({ S, bar, coronet, size = 'E', code = '350501', 
 
   // the letters, on the 6 o'clock piece alone: that piece is turned half a turn, so its crown side is x < 0 here
   const w = o.word, wordH = [-S.down(w.to) + 0.42, S.up(w.to) - 0.62], wallCell = (s0, s1, a, b) => s0 >= w.from - 1e-6 && s1 <= w.to + 1e-6 && a[0] < 0 && b[0] < 0 && Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) > 0.8;
-  const q = o.name, n1 = S.pin - q.back + q.long, n0 = S.pin - q.back, floorCell = (s0, s1, a, b) => s0 >= n0 - 1e-6 && s1 <= n1 + 1e-6 && Math.max(Math.abs(a[0]), Math.abs(b[0])) <= S.half(s0) - o.rim + 0.2 && Math.max(a[1], b[1]) < 0;
+  const q = o.name, n1 = S.pin - q.back + q.long, n0 = S.pin - q.back, floorCell = (s0, s1, a, b) => s0 >= n0 - 1e-6 && s1 <= n1 + 1e-6 && Math.max(Math.abs(a[0]), Math.abs(b[0])) <= S.half(s0) - o.rim + 0.02 && Math.max(a[1], b[1]) < 0;
   const bodyRows = (extra) => { const set = [...body, ...extra.filter((s) => !body.some((r) => Math.abs(r.s - s) < 1e-6)).map((s) => row(s, false))]; return set.sort((a, b) => a.s - b.s); };
   const rows6 = bodyRows([w.from, w.to, n0, n1]);
 

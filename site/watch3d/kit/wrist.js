@@ -133,8 +133,13 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** What is put on, taken off and slid along so that the bracelet is as long as this wrist is round. Each piece gets `off`, how
    *  far it slides, and `more`, the slides of its copies; off null: it is taken out. Returns what was done. */
   function lengthen(parts, W, lines, section, top, lug) {
-    const all = parts.flatMap(b => b.pieces), { has, sides } = W, short = W.needs - has;
+    const all = parts.flatMap(b => b.pieces), { has, sides } = W, short = W.needs - has, inClasp = (o) => { for (; o; o = o.parent) if (o.name === 'clasp') return true; return false; };
     for (const q of all) { q.u = (q.u0 + q.u1) / 2; q.long = q.u1 - q.u0; q.size = q.x1 - q.x0 + 0.3; q.off = 0; q.more = []; }
+    // A strap sold in lengths (userData.cut), its two halves screwed to a clasp: another length each side of the clasp, which stays whole.
+    if (parts.some(b => b.o.userData.cut)) {
+      const own = all.filter(q => inClasp(q.part.o)), u0 = Math.min(...own.map(q => q.u0)), u1 = Math.max(...own.map(q => q.u1)), near = Math.max(8, u0 * 0.25);
+      return { W, how: 'cut', links: 0, pitch: 0, loose: 0, drawn: W.ease([[near, u0 - 1], [u1 + 1, has - near]], 0) };
+    }
     // A strap of two halves: the half from the lugs at 6 slides through the buckle, as it does from one hole to another.
     const body = all.filter(q => q.long > 25), six = body.filter(q => q.u1 > has - 10), twelve = body.filter(q => q.u0 < 10 && !six.includes(q));
     if (six.length && twelve.length) {
@@ -162,7 +167,6 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       // The clasp moves as one: a link whose middle lies under its lid is part of it, and is neither copied nor taken out.
       const lids = all.filter(q => q.long > pitch * 2.2 && q.long < has * 0.6 && q.size > 6 && q.u0 < has / 2 && q.u1 > has / 2);
       // A hidden clasp has no lid, or a short one: what the watch calls its clasp goes with it too.
-      const inClasp = (o) => { for (; o; o = o.parent) if (o.name === 'clasp') return true; return false; };
       const own = all.filter(q => inClasp(q.part.o)), u0 = Math.min(...own.map(q => q.u0)), u1 = Math.max(...own.map(q => q.u1));
       if (u0 < has / 2 && u1 > has / 2 && u1 - u0 < has * 0.6 && !lids.some(q => q.long > (u1 - u0) / 2)) lids.push({ u0, u1 });
       const before = (last, lid) => { while (last > lid && last > pitch * 3) last -= pitch; return last; };

@@ -316,7 +316,12 @@ export default (size) => {
     return cut ? -d : d;
   }
 
-  function buildClasp({ M, F, renderer, frozen, report }) {
+  /**
+   * On the Oysterflex the clasp is the same but for its two ends: a wing each side holds the screw, with a round end as a link's outer
+   * bar has, and the strap's own tongue takes the place of the knuckle between them.
+   */
+  function buildClasp({ M, F, renderer, frozen, report, model }) {
+    const flex = !!model && model.bracelet === 'oysterflex';
     const group = new THREE.Group();
     group.name = 'clasp';
     const { L } = solveBand();
@@ -362,7 +367,7 @@ export default (size) => {
     // --- the two centre knuckles, the lip, the emblem ---
     const cw = centre.x1 - centre.x0;
     const knuckle = (s, back) => across(knuckleProfile(s, back), cw, { edge: 0.09, crown: 0.04 });
-    const polished = [knuckle(1, PIN - C.end + 0.8), knuckle(-1, PIN - C.end + 1.2)];
+    const polished = flex ? [] : [knuckle(1, PIN - C.end + 0.8), knuckle(-1, PIN - C.end + 1.2)];
     const crownTop = C.catchTop + C.bandRaise + C.bandCrown;
     const bandBox = coronetOutlines()[10].reduce((b, [x, y]) => [Math.min(b[0], x), Math.max(b[1], x), Math.max(b[2], y)], [9, -9, -9]);
     const emblemY = C.catchY1 - 0.15 - bandBox[2];          // the emblem's band ends just short of the catch's edge
@@ -372,7 +377,14 @@ export default (size) => {
     const tabW = (bandBox[1] - bandBox[0]) / 2 + 0.35, tab0 = coverCrown + 0.06, tab1 = crownTop + 0.06;
     const tab = bevelPlate(roundPoly([[-tabW, -1.1, 0.2], [tabW, -1.1, 0.2], [tabW + 0.25, 0.75, 0.7], [-tabW - 0.25, 0.75, 0.7]], 0.2, 8), tab0, tab1, 0.07)
       .rotateX(Math.atan(slope(C.catchY1))).translate(0, C.catchY1, bend(C.catchY1));
-    add('clasp knuckles', F.centre.polished, polished);
+    if (flex) {
+      const back = PIN - C.end - 0.18, side = relieve(roundPoly([[-back, -DOWN + 0.1, 0.35], ...linkEnd(), [-back, UP - 0.1, 0.35]], 0, 6));
+      const wings = [-1, 1].flatMap(s => [rows[0], rows[2]].map(r => across(side.map(([y, o]) => [s * (PIN + y), o]), r.x1 - r.x0 - 0.1, { center: (r.x0 + r.x1) / 2, edge: 0.14, crown: 0.05 })));
+      add('clasp wings, brushed', F.case.brushed, wings.map(w => w[0]));
+      add('clasp wings, polished sides', F.case.polished, wings.map(w => w.slice(1)));
+      // the two prongs each wing slides on, in the gap beside the cover
+      add('clasp prongs', F.case.satin, [-1, 1].flatMap(s => [rows[0], rows[2]].flatMap(r => [-1, 1].map(k => slab(s * (C.end - 0.7), s * (C.end + 0.6), -0.55, 0.35, 0.8, { r: 0.08, edge: 0.05, center: (r.x0 + r.x1) / 2 + k * 0.95, flat: true })))));
+    } else add('clasp knuckles', F.centre.polished, polished);
     add('clasp coronet and lip', F.centre.polished, [coronet(emblemY, crownTop), tab]);
 
     // --- the wrist side: two blades, their hinges and the Easylink link ---
@@ -399,12 +411,12 @@ export default (size) => {
     add('clasp rods', F.case.satin, [-1, 1].map(s => new THREE.CylinderGeometry(C.rodR, C.rodR, rodLen, 20).rotateZ(Q).translate(0, s * PIN, 0)), true);
     const BAR = { y0: C.end - 0.9, y1: C.end + 0.65, o0: -DOWN, o1: -DOWN + 0.27 };
     const dark = [];
-    for (const s of [-1, 1]) {
+    if (!flex) for (const s of [-1, 1]) {
       // 0.02 thick: inside the bracelet's own 0.03 dark sheet in the same hairline, so no two faces share a plane
       for (const x of [centre.x0 - BAND.rowGap / 2, centre.x1 + BAND.rowGap / 2]) dark.push(new THREE.CylinderGeometry(1.15, 1.15, 0.02, 24).rotateZ(Q).translate(x, s * PIN, 0));
     }
     // steel in shadow, not black: from the side their ends are in sight
-    add('clasp bars under the wedges', F.case.brushedAO, [-1, 1].flatMap(s => [rows[0], rows[2]].map(r =>
+    if (!flex) add('clasp bars under the wedges', F.case.brushedAO, [-1, 1].flatMap(s => [rows[0], rows[2]].map(r =>
       slab(s * BAR.y0, s * BAR.y1, BAR.o0, BAR.o1, r.x1 - r.x0, { r: 0.06, edge: 0.05, center: (r.x0 + r.x1) / 2, flat: true }).map(g => paint(g, 0.32)))));
     // The rod of the catch's end is a screw (clasp-1 shows its slotted head on the 3 o'clock edge of the bracelet); the
     // other three ends are plain. Sizes as the bracelet's own screws, all but flush with the links' side faces.
@@ -435,7 +447,7 @@ export default (size) => {
     const next = pose(at(N), at(N - 1), [[RHO + G, -DOWN], [P - RHO - G, -DOWN], [P - RHO - G, UP], [RHO + G, UP]]);   // its centre bar, square-ended: the worst case
     const bodyEnd = [[C.end - 4, C.lip + bend(C.end)], [C.end, C.lip + bend(C.end)], [C.end, crownTop], [C.end - 4, crownTop]];
     const barBox = [[BAR.y0, BAR.o0], [BAR.y1, BAR.o0], [BAR.y1, BAR.o1], [BAR.y0, BAR.o1]];
-    const gaps = {
+    const gaps = flex ? {} : {
       coverToOuterLink: clearance(bodyEnd, outer),
       barToOuterLink: clearance(barBox, outer),
       knuckleToCentreLink: clearance(knuckleProfile(1, 2), next),
@@ -452,7 +464,7 @@ export default (size) => {
         if (o < oMin) oMin = o;
         if (o > oMax) oMax = o;
         if (y > yMax) yMax = y;
-        if (exempt || y < PIN - 4) continue;
+        if (flex || exempt || y < PIN - 4) continue;
         // nothing of the clasp's may be inside the last link's outer bars (in the outer rows) or its centre bar (in the centre row)
         if (x > rows[2].x0 + 0.01 && x < rows[2].x1 - 0.01 && inPoly([y, o], outer)) trespass++;
         if (x < centre.x1 - 0.01 && inPoly([y, o], next)) trespass++;

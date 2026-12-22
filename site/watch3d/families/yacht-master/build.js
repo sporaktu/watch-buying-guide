@@ -22,6 +22,7 @@ import turning from './turn.js';
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
 const BAND = {
   oyster: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
+  oysterflex: [['strap', () => import('./oysterflex.js'), 'buildStrap'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
 };
 const UNITS = {
   body: { key: (m) => WORN[m.metal].case, parts: () => [['case', () => import('./case.js'), 'buildCase'], ['crown', () => import('./case.js'), 'buildCrown'], ['back', () => import('./back.js'), 'buildBack']] },
