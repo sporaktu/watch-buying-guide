@@ -149,18 +149,18 @@ The kit's own, unchanged. The watch was judged in the display-case light, the on
 
 | Span | Off by |
 | --- | --- |
-| Width over the lugs at 20 mm, width of the case at 12 mm (against the width at 17 mm) | -0.4%, +0.2% |
-| Lug to lug | -1.3% |
-| Left edge at 9 to the crown's end; the crown's height | +0.2%, +1.1% |
+| Width over the lugs at 20 mm, width of the case at 12 mm (against the width at 17 mm) | -0.5%, +0.3% |
+| Lug to lug | -1.2% |
+| Left edge at 9 to the crown's end; the crown's height | +0.2%, +1.2% |
 | The dial's opening (against the distance between the bars at 3 and 9) | +1.6% |
 | Five-minute marks across the dial, outer and inner ends | -0.1 to +1.3% |
-| Numerals: 9 to 3, 8 to 4, 12 to 6, 11 to 5 | +0.3%, +2.2%, -0.1%, +0.3% |
-| The dial against the outline | +0.6% |
+| Numerals: 9 to 3, 8 to 4, 12 to 6, 11 to 5 | +0.3%, +2.2%, -0.1%, +0.1% |
+| The dial against the outline | +0.7% |
 
 ## Checks run
 
 Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2); window 1440 x 900 at scale 2; clock
-10:08:30. The full round was run again after the last merge of main.
+10:08:30. The full round was run again, on commit `c73ba9c2`, after the last merge that changed anything these checks see.
 
 | Check | Result |
 | --- | --- |
