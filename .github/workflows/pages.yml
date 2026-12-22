@@ -24,7 +24,8 @@ jobs:
 
       - name: Refuse third-party scripts, styles or images
         run: |
-          for page in site/index.html site/benchmarks/index.html; do
+          # Every page: the ones written by hand, and one of each kind tools/embeds.mjs copies from them.
+          for page in site/index.html site/*/index.html site/watch/explorer/index.html site/brand/tudor/index.html; do
             if grep -InE '<(script|link|img|iframe)[^>]+(src|href)="(https?:)?//' "$page"; then
               echo "$page loads something from another host; vendor it first"; exit 1
             fi
@@ -35,7 +36,7 @@ jobs:
         run: node tools/data.mjs --check
 
       # The service worker keeps each deploy's files apart by this version (site/sw.js).
-      - name: Stamp the deploy's commit into sw.js and index.html
+      - name: Stamp the deploy's commit into sw.js and every page
         run: node tools/stamp.mjs "$GITHUB_SHA"
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

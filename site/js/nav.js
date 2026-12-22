@@ -1,22 +1,24 @@
-// The floating bar: a search box over the whole guide, filters for the brand list, and a list of the page's sections,
-// all of which stay on screen. On a wide window it is a rail down the left edge, as tall as the window. On a narrow one
-// it is a bar along the bottom with a Sections button and a search field: search opens the rail as a full-screen sheet,
-// and Sections opens it as a sheet that slides up from the bottom.
-// Its lists and its search come from the sections' data (picks.js, brands.js, data/labs.js), not from what is drawn, so
-// they hold every pick and brand while the lists show a page at a time. Going to something draws its section first
-// (sections.js), then shows the page it is on. The brand list's filters are driven through the list's own controls.
-// The matching itself is in find.js.
+// The floating bar, the same on every page: a search box over the whole guide, the list of the site's pages (pages.js) with
+// the places inside the one being read, and on the brand pages the list's filters. All of it stays on screen. On a wide
+// window it is a rail down the left edge, as tall as the window. On a narrow one it is a bar along the bottom with a Pages
+// button and a search field: search opens the rail as a full-screen sheet, and Pages opens it as a sheet that slides up from
+// the bottom.
+// Its lists come from the page's data (picks.js, brands.js, data/labs.js), not from what is drawn, so they hold every pick
+// and brand while the lists show a page at a time. The search has a file of its own, so it finds everything from any page:
+// a result on this page is gone to, and one on another page is a link there, which that page follows when it opens
+// (main.js). The brand list's filters are driven through the list's own controls. The matching itself is in find.js.
 import { FIND } from './find.js';
-import { $, still, SITE_BASE } from './util.js';
+import { $, still, PAGE, SITE_BASE, brandSlug } from './util.js';
+import { PAGES, pathOf } from './pages.js';
 import { LAB } from './data/labs.js';
-import { ORDER, ensure, drawn, labOn, load, mod } from './sections.js';
+import { ORDER, ensure, drawn, mod } from './sections.js';
 import { data } from './data.js';
 
 export function start(){
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   const wide = matchMedia('(min-width:1200px)');
-  const SECTIONS = [['guide', 'How to buy'], ['picks', 'Picks'], ['lab', 'Try them out'], ['index', 'Every brand']];
-  if (!$('index') || !$('rows')) return;
+  // The page the navigation marks: a brand's own page is under Every brand.
+  const HERE = PAGE === 'brand' ? 'brands' : PAGE, FILTERS = !!$('index'), LIST = FILTERS && PAGE !== 'map';
 
   const rail = el('nav', 'rail'); rail.id = 'rail';
   const shade = el('div', 'rail-shade'); shade.hidden = true;
@@ -32,24 +34,23 @@ export function start(){
   const tierSel = field('Price', el('select'));
   const landSel = field('Country', el('select'));
   const sortSel = field('Sort by', el('select'));
-  // The choices copy the list's own controls, which brands.js draws when the bar first needs them (want), or with the list.
+  // The choices copy the list's own controls, once brands.js has drawn them.
   const fromButtons = (s, box, key) => box.querySelectorAll('button').forEach(b => { const o = el('option', '', b.firstChild.textContent); o.value = b.dataset[key]; s.append(o); });
   const copyOf = (s, src) => [...src.options].forEach(o => { const c = el('option', '', o.textContent); c.value = o.value; s.append(c); });
-  let filled = false, asked = false;
+  let filled = false;
   function fill(){
-    if (filled || !$('show').querySelector('button')) return;
+    if (filled || !FILTERS || !$('show').querySelector('button')) return;
     filled = true;
     fromButtons(showSel, $('show'), 'k'); fromButtons(tierSel, $('tabs'), 't'); copyOf(landSel, $('country')); copyOf(sortSel, $('sort'));
   }
-  const want = () => { if (asked) return; asked = true; load('brands').then(m => m.controls()).catch(e => { asked = false; console.error(e); }); };
   const num = ph => { const i = el('input'); i.type = 'number'; i.min = '0'; i.step = '50'; i.inputMode = 'numeric'; i.placeholder = ph; return i; };
   const lo = num('from'), hi = num('to'); lo.setAttribute('aria-label', 'Lowest price in dollars'); hi.setAttribute('aria-label', 'Highest price in dollars');
   const money = el('div', 'rail-fld rail-money'); money.setAttribute('role', 'group'); money.setAttribute('aria-label', 'Price range in dollars'); money.append(el('span', '', 'Budget $'), lo, hi); fBox.append(money);
   const reset = el('button', 'rail-reset', 'Reset'); reset.type = 'button'; fBox.append(reset);
   tools.append(fBtn, fBox, count);
 
-  // After a change made from the bar, bring the list into view unless its top is already on screen.
-  const toList = () => ensure('index').then(() => { const r = $('rows').getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) $('rows').scrollIntoView({block: 'start'}); });
+  // After a change made from the bar, bring the list (or on its page the map) into view unless its top is already on screen.
+  const toList = () => ensure('index').then(() => { const n = LIST ? $('rows') : $('map'), r = n.getBoundingClientRect(); if (r.top < 0 || r.top > innerHeight * .6) n.scrollIntoView({block: 'start'}); });
   const send = (target, type, value) => { target.value = value; target.dispatchEvent(new Event(type, {bubbles: true})); toList(); };
   const press = (box, key, value) => { const b = box.querySelector(`[data-${key}="${CSS.escape(value)}"]`); if (b) b.click(); toList(); };
   showSel.addEventListener('change', () => press($('show'), 'k', showSel.value));
@@ -59,13 +60,14 @@ export function start(){
   lo.addEventListener('input', () => send($('pmin'), 'input', lo.value));
   hi.addEventListener('input', () => send($('pmax'), 'input', hi.value));
   reset.addEventListener('click', () => { $('reset').click(); toList(); });
-  // In the Sections sheet the open filters take the room of the places list.
+  // In the Pages sheet the open filters take the room of the places list.
   fBtn.addEventListener('click', () => { fBox.hidden = !fBox.hidden; fBtn.setAttribute('aria-expanded', String(!fBox.hidden)); rail.classList.toggle('filtering', !fBox.hidden); if (fBox.hidden) showHere(); });
   const pressed = box => { const b = box.querySelector('[aria-pressed="true"]'); return b ? b.dataset.k || b.dataset.t : ''; };
   // Until the brand list's controls are drawn there is nothing to filter, and the block stays away.
   let listed = false;
   function syncTools(){
     fill(); listed = filled;
+    if (!listed) return;
     showSel.value = pressed($('show')); tierSel.value = pressed($('tabs'));
     landSel.value = $('country').value; sortSel.value = $('sort').value;
     if (document.activeElement !== lo) lo.value = $('pmin').value;
@@ -76,13 +78,12 @@ export function start(){
     fBtn.textContent = n ? `Filters (${n})` : 'Filters';
   }
 
-  // ---- The sections. Each has a heading link and a list of the places inside it. Only the section being read shows its
-  // list, and that list scrolls inside the bar when it is longer than the room left.
+  // ---- The pages. The one being read has a list of the places inside it, which scrolls inside the bar when it is longer than
+  // the room left.
   const secs = el('div', 'rail-secs');
-  // parts: {id, label, sec, node, head, list, items, live}. An item is a place: {a, node, target}. node() finds it on the
+  // part: the page being read, {node, head, list, items, live}. An item is a place: {a, node, target}. node() finds it on the
   // page, where it may not be yet (a pick on another page of the list); act() puts it there first.
-  let parts = [];
-  // Going to a place in a section draws the sections above it first, so nothing arrives above it and moves it.
+  let part = null;
   const draw = id => ORDER.includes(id) ? ensure(id) : Promise.resolve();
   const go = (node, act) => async e => {
     e.preventDefault();
@@ -92,11 +93,11 @@ export function start(){
   };
   const item = (list, label, node, cls, act) => { const a = el('a', cls || '', label), n = node(); a.href = n && n.id ? '#' + n.id : '#'; a.addEventListener('click', go(node, act)); list.append(a); return {a, node}; };
   const tierHead = t => [...$('rows').querySelectorAll('.tiername')].find(n => n.textContent === t.name);
-  function places(id, list){
+  function places(list){
     const out = [];
-    if (id === 'guide') document.querySelectorAll('#guide h3').forEach(h => out.push(item(list, h.textContent, () => h)));
+    if (HERE === 'guide') document.querySelectorAll('#guide h3').forEach(h => out.push(item(list, h.textContent, () => h)));
     const P = mod.picks;
-    if (id === 'picks' && P && drawn('picks')) {
+    if (P && drawn('picks')) {
       // Every pick the filter keeps, on whichever page it is.
       let stepped = false;
       for (const p of P.list()) {
@@ -105,9 +106,9 @@ export function start(){
         out.push(item(list, p.brand + ' ' + p.model, () => P.cardOf(p), '', show));
       }
     }
-    if (id === 'lab') LAB.forEach(([key, name]) => out.push(item(list, name, () => $('lab'), '', () => draw('lab').then(() => { const b = labTab(key); if (b) b.click(); }))));
+    if (HERE === 'lab') LAB.forEach(([key, name]) => out.push(item(list, name, () => { const b = labTab(key); return b && b.getAttribute('aria-pressed') === 'true' ? $('lab') : null; }, '', () => draw('lab').then(() => { const b = labTab(key); if (b) b.click(); }))));
     const B = mod.brands && mod.brands.BRAND_INDEX;
-    if (id === 'index' && B && drawn('index')) {
+    if (LIST && B && drawn('index')) {
       out.push(item(list, 'Search and filters', () => document.querySelector('#index .controls'), 'sub'));
       if ($('map') && !$('map').hidden) out.push(item(list, 'Brand map', () => $('map'), 'sub'));
       // Every brand the filters keep, in the list's order, with the price tiers' names when the list shows them.
@@ -121,42 +122,36 @@ export function start(){
     return out;
   }
   function build(){
-    const was = parts.some(p => p.node.classList.contains('on'));
-    secs.textContent = ''; parts = [];
-    for (const [id, label] of SECTIONS) {
-      const sec = $(id); if (!sec || sec.hidden) continue;
-      const node = el('div', 'rs'), head = el('a', 'rs-h', label), list = el('div', 'rs-list');
-      head.href = '#' + id; head.addEventListener('click', go(() => sec, () => draw(id)));
-      node.append(head, list); secs.append(node);
-      const items = places(id, list);
+    secs.textContent = ''; part = null;
+    for (const {id, path, label} of PAGES) {
+      const node = el('div', 'rs'), head = el('a', 'rs-h', label);
+      head.href = SITE_BASE + path; node.append(head); secs.append(node);
+      if (id !== HERE) continue;
+      // The link to this page goes to its top, unless it is a watch's or a brand's own page, where it is a link like the others.
+      if (PAGE !== 'brand' && head.pathname === location.pathname) head.addEventListener('click', e => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (!wide.matches) close(); scrollTo({top: 0, behavior: still() ? 'auto' : 'smooth'}); });
+      head.setAttribute('aria-current', 'page'); node.classList.add('on');
+      const list = el('div', 'rs-list'), items = places(list);
+      if (items.length) node.append(list);
       // The places on the page now, in page order, for the marker that follows the reader.
       items.forEach(i => { i.target = i.node(); });
-      parts.push({id, label, sec, node, head, list, items, live: items.filter(i => i.target)});
+      part = {node, head, list, items, live: items.filter(i => i.target)};
+      dockName.textContent = label;
     }
-    // The one link in the list to another page.
-    const more = el('div', 'rs'), out = el('a', 'rs-h', 'Benchmarks');
-    out.href = SITE_BASE + 'benchmarks/'; more.append(out); secs.append(more);
-    current = null; here = null;
-    if (was) mark();
-    track();
+    here = null;
+    mark(); track();
     buildIndex(); search();
   }
 
-  // ---- Which section, and which place in it, the reader is at: the last one whose top has passed a line a third of the way down.
-  let current = null, here = null, queued = false;
+  // ---- Which place on the page the reader is at: the last one whose top has passed a line a third of the way down.
+  let here = null, queued = false;
   function mark(){
-    const line = innerHeight * .34;
-    let p = parts[0];
-    for (const x of parts) if (x.sec.getBoundingClientRect().top <= line) p = x;
+    const line = innerHeight * .34, p = part;
     if (!p) return;
-    if (p !== current) {
-      if (current) { current.node.classList.remove('on'); current.head.removeAttribute('aria-current'); }
-      current = p; p.node.classList.add('on'); p.head.setAttribute('aria-current', 'true');
-      dockName.textContent = p.head.textContent;
-    }
     // The places are in page order, so a halving search finds the last one above the line.
     let a = 0, b = p.live.length - 1, hit = -1;
     while (a <= b) { const m = (a + b) >> 1; if (p.live[m].target.getBoundingClientRect().top <= line) { hit = m; a = m + 1; } else b = m - 1; }
+    // Of places side by side (the guide's columns, a row of cards), the first.
+    while (hit > 0 && Math.abs(p.live[hit - 1].target.getBoundingClientRect().top - p.live[hit].target.getBoundingClientRect().top) < 1) hit--;
     const it = hit < 0 ? null : p.live[hit];
     if (it !== here) {
       if (here) here.a.classList.remove('here');
@@ -176,9 +171,8 @@ export function start(){
     requestAnimationFrame(() => {
       queued = false; mark();
       // On a wide window the filters join the bar once the first screen has scrolled away, and stay while one of them is in use.
-      // On a narrow one they are always in the Sections sheet.
+      // On a narrow one they are always in the Pages sheet.
       const past = scrollY > innerHeight * .85, was = tools.hidden;
-      if (wide.matches && past) want();
       if (!listed) tools.hidden = true;
       else if (!wide.matches) tools.hidden = false;
       else if (past || !tools.contains(document.activeElement)) tools.hidden = !past;
@@ -186,36 +180,35 @@ export function start(){
     });
   }
 
-  // ---- Search over the whole guide. The index is one entry for everything a reader can go to: the sections, the guide's
+  // ---- Search over the whole guide. The index is one entry for everything a reader can go to: the pages, the guide's
   // headings, the picks, the working models, every brand (whatever the filters show) and every main model line.
   // Each entry has a name, secondary text that is also searched (pieces joined by SEP), and a way to go there.
-  const KINDS = [['sec', 'Sections', 'Section'], ['guide', 'Guide headings', 'Guide'], ['pick', 'Picks', 'Pick'], ['lab', 'Working models', 'Working model'], ['brand', 'Brands', 'Brand'], ['model', 'Model lines', 'Model line']];
+  const KINDS = [['sec', 'Pages', 'Page'], ['guide', 'Guide headings', 'Guide'], ['pick', 'Picks', 'Pick'], ['lab', 'Working models', 'Working model'], ['brand', 'Brands', 'Brand'], ['model', 'Model lines', 'Model line']];
   const FEW = 5;        // how many of a kind are listed before "Show all"
   const SEP = ' \u00b7 ';
   let index = [], S = null;
+  // Somewhere on another page of the site.
+  const away = to => { location.href = SITE_BASE + to; };
   const uniq = list => { const seen = new Set(); return list.filter(s => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())); };
   // keep: how many of the secondary pieces always show on the result. The rest show only when they matched.
   const add = (kind, name, sub, keep, to) => index.push({kind, name: FIND.prep(name), sub: sub ? FIND.prep(sub) : null, keep, to});
   // The search reads data/search.json (made by tools/data.mjs from the picks' and the brands' data), fetched the first
-  // time the box is used (need). The picks and the brand list themselves load only when the reader goes to one.
+  // time the box is used (need).
   let ready = null;
   const need = () => ready || (ready = data('search').then(s => { S = s; buildIndex(); search(); }, e => { ready = null; console.error(e); }));
   function buildIndex(){
     index = [];
-    for (const p of parts) {
-      const h = p.sec.querySelector('h2'), long = h ? h.textContent.trim() : '';
-      add('sec', p.label, long.toLowerCase() === p.label.toLowerCase() ? '' : long, 1, () => draw(p.id).then(() => land(p.sec, h)));
-    }
-    document.querySelectorAll('#guide h3').forEach(h => add('guide', h.textContent, '', 0, () => land(h)));
+    for (const p of PAGES) add('sec', p.label, '', 0, () => away(p.path));
     if (!S) return;
+    for (const [name, id] of S.guide) add('guide', name, '', 0, () => { const h = $(id); if (HERE === 'guide' && h) land(h); else away(pathOf('guide') + '#' + id); });
     // A pick is found by its brand and name, and by its chips and the filters it belongs to.
-    for (const [name, sub, key] of S.picks) add('pick', name, sub, 0, () => toPick(key));
+    for (const [name, sub, key] of S.picks) add('pick', name, sub, 0, () => (HERE === 'picks' ? toPick(key) : away(`${pathOf('picks')}?pick=${encodeURIComponent(key)}`)));
     // A working model is found by its tab, and by the names the cards use for what it shows ("GMT" for the second time zone).
-    if (labOn()) LAB.forEach(([id, name]) => add('lab', name, (S.lab[id] || []).join(SEP), 0, () => toLab(id)));
+    LAB.forEach(([id, name]) => add('lab', name, (S.lab[id] || []).join(SEP), 0, () => (HERE === 'lab' ? toLab(id) : away(`${pathOf('lab')}#lab-${id}`))));
     // A brand is found by its name, its country and its standout watch ("royal oak"), which its row shows; a model line
     // by its name, with its brand beside it.
-    for (const [name, sub, keep] of S.brands) add('brand', name, sub, keep, () => toBrand(name));
-    for (const [name, b, i] of S.models) add('model', name, S.brands[b][0], 1, () => toModel(S.brands[b][0], i));
+    for (const [name, sub, keep] of S.brands) add('brand', name, sub, keep, () => (LIST ? toBrand(name) : away(`brand/${brandSlug(name)}/`)));
+    for (const [name, b, i] of S.models) add('model', name, S.brands[b][0], 1, () => (LIST ? toModel(S.brands[b][0], i) : away(`brand/${brandSlug(S.brands[b][0])}/?model=${i}`)));
   }
 
   // Mark something for a moment. The mark starts once the page has stopped moving, so it isn't spent before the reader
@@ -297,7 +290,7 @@ export function start(){
   const cancel = el('button', 'rail-cancel', 'Cancel'); cancel.type = 'button';
   find.append(rq, key, cancel);
   const res = el('div', 'rail-res'); res.id = 'railRes'; res.hidden = true;
-  const hint = el('p', 'rail-hint', 'Search the sections, the guide, the picks, the working models, every brand and their main models. Close is good enough: “blk bay” finds the Black Bay.');
+  const hint = el('p', 'rail-hint', 'Search the guide, the picks, the working models, every brand and their main models. Close is good enough: “blk bay” finds the Black Bay.');
   const said = el('p', 'vh'); said.setAttribute('role', 'status');
 
   // Text from..to with the matched letters marked.
@@ -346,7 +339,7 @@ export function start(){
     rq.setAttribute('aria-expanded', 'false'); res.removeAttribute('role'); res.removeAttribute('aria-label');
     if (!on) {
       said.textContent = ''; active = -1; rq.removeAttribute('aria-activedescendant');
-      if (was) showHere();      // the section lists are back
+      if (was) showHere();      // the page lists are back
       return;
     }
     const by = new Map();
@@ -406,14 +399,14 @@ export function start(){
 
   // ---- The bottom bar and the two sheets, for narrow windows.
   const dockSecs = el('button', 'dock-secs'); dockSecs.type = 'button'; dockSecs.setAttribute('aria-controls', 'rail'); dockSecs.setAttribute('aria-haspopup', 'dialog');
-  const dockName = el('b', '', 'Sections'); dockSecs.append(el('span', '', 'Sections'), dockName);
+  const dockName = el('b', '', 'Pages'); dockSecs.append(el('span', '', 'Pages'), dockName);
   const dockFind = el('button', 'dock-find'); dockFind.type = 'button'; dockFind.setAttribute('aria-controls', 'rail'); dockFind.setAttribute('aria-haspopup', 'dialog'); dockFind.setAttribute('aria-label', 'Search the guide');
   const dockField = el('span', 'dock-field'), dockQ = el('span', 'dock-q', 'Search the guide');
   const glass = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); glass.setAttribute('viewBox', '0 0 20 20'); glass.setAttribute('aria-hidden', 'true');
   for (const [tag, attrs] of [['circle', {cx: 8.5, cy: 8.5, r: 5.5}], ['path', {d: 'M13 13l5 5'}]]) { const s = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const a in attrs) s.setAttribute(a, attrs[a]); glass.append(s); }
   dockField.append(glass, dockQ); dockFind.append(dockField);
   const head = el('div', 'rail-head'), shut = el('button', 'rail-close', '\u00d7'); shut.type = 'button'; shut.setAttribute('aria-label', 'Close');
-  head.append(el('b', '', 'Sections'), shut);
+  head.append(el('b', '', 'Pages'), shut);
   dock.append(dockSecs, dockFind);
   let opener = null, mode = '', hushed = [];
   // The search sheet ends where the on-screen keyboard begins, so the results are never under it.
@@ -428,14 +421,14 @@ export function start(){
     if (!was) opener = document.activeElement;
     mode = m;
     rail.classList.toggle('find', m === 'find'); rail.classList.add('open'); rail.inert = false;
-    rail.setAttribute('aria-label', m === 'find' ? 'Search the guide' : 'Sections and filters');
+    rail.setAttribute('aria-label', m === 'find' ? 'Search the guide' : FILTERS ? 'Pages and filters' : 'Pages');
     shade.hidden = false; document.documentElement.classList.add('rail-open');
     // The page behind can't be scrolled or reached with the keyboard while a sheet is open.
     if (!was) { hushed = [...document.body.children].filter(n => n !== rail && n !== shade && n.tagName !== 'SCRIPT' && !n.inert); hushed.forEach(n => { n.inert = true; }); }
     dockSecs.setAttribute('aria-expanded', String(m !== 'find')); dockFind.setAttribute('aria-expanded', String(m === 'find'));
     fit();
     if (m === 'find') { rq.focus(); rq.select(); }
-    else { want(); showHere(); (current ? current.head : shut).focus(); }
+    else { showHere(); (part ? part.head : shut).focus(); }
   }
   // Closing puts the keyboard back where it was, unless the reader chose somewhere to go.
   function close(back){
@@ -448,11 +441,11 @@ export function start(){
     opener = null;
   }
   // On a wide window the rail is part of the page. On a narrow one it is a sheet: a dialog while open, and out of the
-  // tab order while closed. The filters sit under the search box in the rail and under the sections in the sheet.
+  // tab order while closed. The filters sit under the search box in the rail and under the pages in the sheet.
   function layout(){
     const w = wide.matches;
     if (w && rail.classList.contains('open')) close(false);
-    if (w) { rail.removeAttribute('role'); rail.removeAttribute('aria-modal'); rail.setAttribute('aria-label', 'Search, filters and page sections'); rail.inert = false; }
+    if (w) { rail.removeAttribute('role'); rail.removeAttribute('aria-modal'); rail.setAttribute('aria-label', 'Search, pages and filters'); rail.inert = false; }
     else { rail.setAttribute('role', 'dialog'); rail.setAttribute('aria-modal', 'true'); if (!rail.classList.contains('open')) rail.inert = true; }
     const before = w ? res : null;
     if (tools.parentNode !== rail || tools.nextElementSibling !== before) rail.insertBefore(tools, before);
@@ -478,14 +471,18 @@ export function start(){
   document.body.append(rail, shade, dock);
   layout(); syncTools(); build();
 
-  // Redraw the lists and the search index when the page behind them changes: a section drawn, a filter or page changed
+  // Redraw the lists and the search index when the page behind them changes: its data drawn, a filter or page changed
   // in the picks or the brand list, the map arriving or giving up.
   let again = 0;
   const rebuild = () => { clearTimeout(again); again = setTimeout(() => { syncTools(); build(); }, 60); };
   for (const ev of ['wbm-index', 'wbm-picks', 'wbm-section', 'wbm-lab']) document.addEventListener(ev, rebuild);
+  // Another working model chosen: the marker moves to it.
+  if ($('labTabs')) $('labTabs').addEventListener('click', () => { if (!part) return; part.items.forEach(i => { i.target = i.node(); }); part.live = part.items.filter(i => i.target); showHere(); });
   const watch = new MutationObserver(rebuild);
-  for (const id of ['lab', 'map']) if ($(id)) watch.observe($(id), {attributes: true, attributeFilter: ['hidden']});
+  for (const id of ['map']) if ($(id)) watch.observe($(id), {attributes: true, attributeFilter: ['hidden']});
   addEventListener('scroll', track, {passive: true});
   addEventListener('resize', track);
   addEventListener('load', rebuild);
+  // For main.js, when an address names a pick, or a model line under a brand.
+  return {toPick, toModel: (slug, i) => { const x = mod.brands.BRAND_INDEX.bySlug(slug); if (x) return toModel(x.r[0], i); }};
 }
