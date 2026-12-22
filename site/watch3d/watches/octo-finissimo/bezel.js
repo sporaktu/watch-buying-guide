@@ -38,7 +38,7 @@ export function buildBezel({ F, M }) {
   t(P, [[D.bezelInR + 0.07, D.bezelInZ - k * 0.07, 0.1, 0.99], [D.bezelInR, D.bezelInZ, -0.15, 0.98]]);
   t(P, [[LIP[0][0], LIP[0][1], -0.27, 0.96], [LIP[1][0], LIP[1][1], -0.27, 0.96]]);
   t(P, [[LIP[1][0], LIP[1][1], -1, 0], [LIP[2][0], LIP[2][1], -1, 0]]);
-  g.add(B.mesh(F.brushed, 'bezel brushed'), P.mesh(F.polished, 'bezel polished'));
+  g.add(B.mesh(F.swept, 'bezel brushed'), P.mesh(F.polished, 'bezel polished'));
 
   // the sapphire: a low dome, its bevelled edge standing just clear of the steel, and its flat underside
   const top = quiet(M.crystal, GLASS.top), edge = quiet(M.crystal, GLASS.edge), inner = quiet(M.crystalInner, GLASS.inner), r = D.glassR, rise = D.glassTop - D.glassEdgeZ, rad = (r * r + rise * rise) / (2 * rise);

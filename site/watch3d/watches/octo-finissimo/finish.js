@@ -7,6 +7,7 @@
 // maker's pictures they run from white to mid-grey and turn over as the watch moves. So polished steel mirrors ROOM, and in
 // the display case it keeps a share of it under the lamps (FILL), which still flash far over it.
 import * as THREE from '../../vendor/three.module.js';
+import { BrushedMaterial } from '../../kit/brushed.js';
 
 export const COL = {
   steel: 0xd2d3d5,      // [R] a shade whiter than the kit's steel
@@ -93,6 +94,32 @@ class Mirror extends THREE.MeshPhysicalMaterial {
   customProgramCacheKey() { return 'octo-finissimo-mirror'; }
 }
 
+/**
+ * The bezel's satin. On a cone brushed outwards a lamp shows as bright sectors, where the grain lies square to the half-way
+ * direction between lamp and eye. Bulgari's front picture has three, at 12, half past 4 and half past 7: two soft lamps,
+ * left and right of the camera. The site's rooms are too even to draw them, so these two are worked out here, as a share of
+ * the light already on the face: they turn with the view, in every light, and go dark with the rest at night.
+ */
+class Swept extends BrushedMaterial {
+  onBeforeCompile(s) {
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#ifdef USE_ANISOTROPY
+  {
+    vec2 off = vec2( 1.0 );
+    for ( int i = 0; i < 2; i ++ ) {
+      vec3 lamp = normalize( ( viewMatrix * vec4( i == 0 ? 0.878 : - 0.878, 0.319, 0.358, 0.0 ) ).xyz );
+      float t = dot( normalize( material.anisotropyB ), normalize( lamp + geometryViewDir ) ) / ${SWEEP.width.toFixed(3)};
+      off[ i ] = 1.0 - exp( - 0.5 * t * t );
+    }
+    float sweep = mix( ${SWEEP.dark.toFixed(3)}, ${SWEEP.light.toFixed(3)}, 1.0 - off.x * off.y );
+    reflectedLight.indirectSpecular *= sweep; reflectedLight.directSpecular *= sweep;
+  }
+#endif`);
+  }
+  customProgramCacheKey() { return 'octo-finissimo-swept'; }
+}
+const SWEEP = { dark: 0.5, light: 1.1, width: 0.14 };   // [R] share of the light between and in the sectors; how wide they are
+
 /** A fine tooth without direction (blasted steel, the dial's grained lacquer): bumps `size` mm across that lean the
  *  normal by `depth`, fixed to the part and faded out where they are smaller than a pixel. A class, for the same reason. */
 class Grained extends THREE.MeshPhysicalMaterial {
@@ -134,8 +161,8 @@ export function makeFinish(M, renderer) {
     m.vertexColors = ao; m.own = room;
     return m;
   };
-  const satin = (from, gain) => {
-    const m = lit(from.clone());
+  const satin = (from, gain, copy = from.clone()) => {
+    const m = lit(copy);
     m.color.setHex(COL.steel).multiplyScalar(gain); m.normalScale.setScalar(GRAIN_DEPTH);
     return m;
   };
@@ -144,6 +171,7 @@ export function makeFinish(M, renderer) {
     polished: mirrorOf(COL.steel, 0.07),              // every mirror face
     polishedAO: mirrorOf(COL.steel, 0.07, true),      // the same with grey vertex colours (needs them: black without)
     brushed: satin(M.brushed, 0.94),                  // satin; UVs in mm / BRUSH_TILE with U along the grain
+    swept: satin(M.brushed, 0.94, new Swept({}).copy(M.brushed)),   // the same on the bezel's cone, with its bright sectors
     brushedAO: satin(M.brushedAO, 0.94),
     fine: satin(M.satin, 0.92),                       // the clasp's blades
     // dial furniture and hands: rhodium plated, polished
