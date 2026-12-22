@@ -1,7 +1,5 @@
 # Glashütte Original SeaQ, 39.5 mm, blue dial, on the steel bracelet: notes
 
-**Paused 2026-12-21 20:55:** review round 1 (pale centre links, smooth loop, side view, notch floors) is in the code and main is merged up to 985531e, but the strict day and night runs, bezel and clock tests, flat still and fix1 sheets are not redone; the glass back of ref. 1-39-11-09-61-70 with calibre 39-11 is measured from pictures (`/home/gray/Pictures/watch3d/go-seaq-blue/work/mvpos.py` and `mvzoom.py`, plans in `fix1/mv/`) and not one line of it is written, so next is `movement.js` and `glass-back.js`, then the reference, caption, notes, still and share picture to 61-70.
-
 What is modelled, what is a trick and what is a guess. Marks as in `research/watch3d/glashutte-original-seaq.md`:
 [M] the maker, [P] press, [R] read or measured on a picture, [E] my estimate.
 
@@ -28,6 +26,9 @@ PARTS in `index.js` at `./back.js`.
 By Claude Opus 5.6 as lead (which watch, measuring, bracelet solver, dimensions, case back, assembly, flat dial, all
 looking) with three Opus 5.6 builders (case and bezel; dial and hands; bracelet and clasp) and Haiku runners for the
 searches and pictures. A restart of the workspace stopped the builders once; they went on from their files.
+
+The glass back and calibre 39-11 came in the first fix round, by the lead alone. The first submission had the closed back
+of reference 81-70, with the raised trident; its code is kept in `back.js` and `back-glyphs.js` and nothing loads it.
 
 ## What is modelled
 
@@ -108,7 +109,7 @@ by day; the maker does not name the lume.
   on as thin see-through films.
 - The gilt lettering is flat geometry just above the plate whose edges are lit as if it were sunk.
 - The polished centre links have a pale reflection room of their own (`room.js`): a broad mirror that faces back or down
-  finds only the dark walls of the kit's studio, and the links looked like black ceramic.
+  finds only the dark walls of the kit's studio, and the links looked like black ceramic. The movement's screw heads use it too.
 - `about.views` replaces the kit's side view, which stands 13 mm behind the head and looked into the case back.
 
 ## Light

@@ -152,7 +152,7 @@ export const CHAMFERS = [
 export const WORDS = {
   number: { text: '№108486', cap: 0.62, along: curve([[-7.3, 3.9], [-6.5, 3.32], [-5.6, 2.94], [-4.6, 2.66], [-3.4, 2.44]], 8) },
   jewels: { text: '25 JEWELS', cap: 0.6, along: curve([[2.54, 2.28], [3.56, 2.84], [4.66, 3.62], [5.7, 4.52], [6.4, 5.14]], 8) },
-  origin: { text: 'MADE IN GERMANY', cap: 0.6, along: arcPts(8.62, 33, -14.5, [0, 0], 2) },
+  origin: { text: 'MADE IN GERMANY', cap: 0.55, along: arcPts(8.62, 33, -14.5, [0, 0], 2) },
   script: { at: [-2.12, -6.92], deg: 160.8, k: 0.97 },
   original: { at: [-1.88, -5.38], deg: 162.6, k: 1.06 },
 };

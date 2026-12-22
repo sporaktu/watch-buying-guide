@@ -84,14 +84,15 @@ export async function buildBack({ M, F, frozen, report }) {
   // the ring's polished inner edge, the gasket, and below the glass the bright ring that holds the movement
   add(lathe([[[r0, FACE], [r0 - 0.05, FACE - 0.02], [r0 - 0.15, FACE - 0.16]]], { segs: 256 }), M.polished, 'case back inner edge');
   add(lathe([[[r0 - 0.13, FACE - 0.14], [D.paneR - 0.05, FACE - 0.2]]], { segs: 200 }), new THREE.MeshPhysicalMaterial({ color: 0x6d7074, roughness: 0.55, specularIntensity: 0.4 }), 'gasket', false);
-  add(lathe([[[D.paneR + 0.1, 1.5], [13.75, 1.5]], [[13.38, 1.45], [13.36, 0.4]]], { segs: 200 }), F.shadow, 'gap round the movement', false);
+  add(lathe([[[D.paneR + 0.1, FACE - 0.17], [D.paneR + 0.1, 1.5]], [[D.paneR + 0.1, 1.5], [13.75, 1.5]], [[13.38, 1.45], [13.36, 0.4]]], { segs: 200 }), F.shadow, 'gap round the movement', false);
   add(lathe([[[13.76, 1.5], [13.74, 1.66], [13.66, 1.72], [13.44, 1.72], [13.38, 1.66], [13.37, 1.45]], [[13.37, 0.5], [13.37, -1.95]]], { segs: 200 }), M.polished, 'movement ring', false);
 
   const cut = engraved(WORDS.flatMap(word), 0.008, 0.05);
   add(onCone(merge(cut.floor)), new THREE.MeshPhysicalMaterial({ color: 0x4e5257, metalness: 1, roughness: 0.5 }), 'case back lettering', false);
   add(onCone(merge(cut.wall)), new THREE.MeshPhysicalMaterial({ color: 0x9a9ea4, metalness: 1, roughness: 0.35 }), 'case back lettering edges', false);
 
-  const movement = buildMovement({ M, frozen });
+  const bright = (F.bright || M.polished).clone(); bright.vertexColors = false;   // the links' steel, without their painted-in shade
+  const movement = buildMovement({ M, frozen, bright });
   group.add(movement.group);
 
   const pane = new THREE.CircleGeometry(D.paneR, 180); pane.translate(0, 0, D.paneZ);

@@ -31,18 +31,19 @@ function bodies(loops) {
 }
 
 // --- engraving -------------------------------------------------------------------------------------------------------------
-/** Letters spread evenly along a line of points, their feet on it. */
+/** Letters spread evenly along a line of points, their feet on it; narrowed when the line is short, as the real ones are. */
 function wordAlong({ text, cap, along }) {
   const s = [0]; for (let i = 1; i < along.length; i++) s.push(s[i - 1] + Math.hypot(along[i][0] - along[i - 1][0], along[i][1] - along[i - 1][1]));
-  const list = [...text].map(ch => [ch, ch === ' ' ? 0.35 : SERIF[ch][0]]), ink = list.reduce((n, l) => n + l[1], 0);
-  const gap = (s[s.length - 1] / cap - ink) / (list.length - 1), out = []; let x = 0;
+  const full = s[s.length - 1] / cap, chars = [...text], air = 0.5 * chars.filter(c => c === ' ').length, letters = chars.reduce((n, c) => n + (c === ' ' ? 0 : SERIF[c][0]), 0);
+  const sx = Math.min(1, (full - air) / letters), list = chars.map(ch => [ch, ch === ' ' ? 0.5 : SERIF[ch][0] * sx]);
+  const gap = (full - air - letters * sx) / (list.length - 1), out = []; let x = 0;
   for (const [ch, adv] of list) {
     const m = (x + adv / 2) * cap; x += adv + gap;
     if (ch === ' ') continue;
     let i = 0; while (i < s.length - 2 && s[i + 1] < m) i++;
     const l = s[i + 1] - s[i], t = (m - s[i]) / l, d = [(along[i + 1][0] - along[i][0]) / l, (along[i + 1][1] - along[i][1]) / l];
     const p = [along[i][0] + d[0] * l * t, along[i][1] + d[1] * l * t];
-    out.push(SERIF[ch][1].map(loop => loop.map(([a, b]) => [p[0] + ((a - adv / 2) * d[0] - b * d[1]) * cap, p[1] + ((a - adv / 2) * d[1] + b * d[0]) * cap])));
+    out.push(SERIF[ch][1].map(loop => loop.map(([a, b]) => [p[0] + ((a * sx - adv / 2) * d[0] - b * d[1]) * cap, p[1] + ((a * sx - adv / 2) * d[1] + b * d[0]) * cap])));
   }
   return out;
 }
@@ -88,7 +89,8 @@ function dusk(layers, aniso, half = 13.4, size = 1024) {
   return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
 }
 
-export function buildMovement({ M, frozen }) {
+/** bright: the watch's own polished steel in a pale room (finish.js); the screw heads mirror that, or half of each goes black. */
+export function buildMovement({ M, frozen, bright = M.polished }) {
   const group = new THREE.Group(); group.name = 'calibre 39-11';
   const F = makeFinishes(M), aniso = M.maxAniso || 8;
   const add = (g, mat, name, to = group) => { const m = new THREE.Mesh(g, mat); m.name = name; to.add(m); return m; };
@@ -103,12 +105,12 @@ export function buildMovement({ M, frozen }) {
     gilt: F.grain({ color: 0xd9a24e, roughness: 0.28, centre: AT.fourth }),
     cut: new THREE.MeshPhysicalMaterial({ color: 0xb4752f, metalness: 1, roughness: 0.42 }),
     cutWall: new THREE.MeshPhysicalMaterial({ color: 0x8a5520, metalness: 1, roughness: 0.3 }),
-    pink: F.ruby.clone(),
+    pink: F.ruby.clone(), heads: bright,
   };
   mats.pink.color.set(0x98106e); mats.pink.emissive.set(0x68084e);
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const put = (p, top, edge = 'polished') => { still[top].push(p.top); still[edge].push(p.edge); return p; };
-  const fix = (at, r, z0, z1, deg, o) => { const s = screw(at, r, z0, z1, deg, o); still.polished.push(domed(s.head, at, r, 0.22)); still.shadow.push(s.slot); };
+  const fix = (at, r, z0, z1, deg, o) => { const s = screw(at, r, z0, z1, deg, o); still.heads.push(domed(s.head, at, r, 0.12)); still.shadow.push(s.slot); };
   const stone = (at, r, z, o, mat = 'ruby') => { const j = jewel(at, r, z, o); still[mat].push(j.stone); if (j.pivot) still.polished.push(j.pivot); if (j.chaton) still.gold.push(j.chaton); };
   const sink = (at, r) => ring(r, at, 40);
 
@@ -118,7 +120,7 @@ export function buildMovement({ M, frozen }) {
   put(plate(S.ccw(lowRing), { holes: [S.EIGHT], z0: Z.floor, z1: Z.lowRing, bevel: 0.05 }), 'satin');
   fix([-11.15, 4.6], 0.5, Z.floor, Z.lowRing - 0.1, 60);
   for (const l of [S.RIM_LEFT, S.RIM_LOW, S.RIM_RIGHT]) put(plate(l, { z0: Z.rimFoot, z1: Z.rim, bevel: 0.08 }), 'rim');
-  for (const at of S.PINS) { const p = plate(ring(0.3, at, 24), { z0: Z.rim - 0.05, z1: Z.rim + 0.08, bevel: 0.06 }); still.polished.push(domed(p.top, at, 0.3, 0.3), p.edge); still.shadow.push(disc(0.37, Z.rim + 0.006, at, 24)); }
+  for (const at of S.PINS) { const p = plate(ring(0.3, at, 24), { z0: Z.rim - 0.05, z1: Z.rim + 0.08, bevel: 0.06 }); still.heads.push(domed(p.top, at, 0.3, 0.15), p.edge); still.shadow.push(disc(0.37, Z.rim + 0.006, at, 24)); }
   for (const [at, r, deg] of S.RIM_SCREWS) { still.shadow.push(disc(r + 0.09, Z.rim + 0.006, at, 32)); fix(at, r, Z.rim - 0.05, Z.rim + 0.16, deg); }
 
   // ---- under the balance: the pad with the maker's stamp
@@ -226,7 +228,7 @@ export function buildMovement({ M, frozen }) {
   // ---- the rotor, its weight toward +x
   const rotor = new THREE.Group(); rotor.name = 'rotor'; group.add(rotor);
   {
-    const shine = [], gaps = [], body = plate(S.ROTOR, { holes: [ring(2.11, [0, 0], 72), ...S.OPENINGS], z0: Z.rotorFoot, z1: Z.rotor, bevel: 0.07, holeBevel: 0.05 });
+    const shine = [], heads = [], gaps = [], body = plate(S.ROTOR, { holes: [ring(2.11, [0, 0], 72), ...S.OPENINGS], z0: Z.rotorFoot, z1: Z.rotor, bevel: 0.07, holeBevel: 0.05 });
     const stripes = (color, roughness) => F.stripes({ width: S.STRIPE.width, angle: 0, dish: 0.05, color, roughness });
     add(body.top, stripes(CALIBRE.rhodium, 0.3), 'rotor plate', rotor); shine.push(body.edge);
     const gs = S.LETTERS.map(l => plate(insetPoly(l, -0.014), { z0: Z.rotorFoot - 0.01, z1: Z.rotor + 0.012, bevel: 0.05 }));
@@ -238,14 +240,14 @@ export function buildMovement({ M, frozen }) {
       shine.push(p);
     }
     const weight = plate(S.WEIGHT, { z0: Z.weightFoot, z1: Z.rotor - 0.01, bevel: 0.09 });
-    add(weight.top, F.sunburst({ rays: 1300, color: 0x9a9da4, roughness: 0.36 }), 'rotor weight', rotor); shine.push(weight.edge);
-    for (const at of S.ROTOR_SCREWS) { const p = plate(ring(0.46, at, 32), { z0: Z.rotor, z1: Z.rotor + 0.05, bevel: 0.04 }); shine.push(domed(p.top, at, 0.46, 0.18), p.edge); gaps.push(disc(0.52, Z.rotor + 0.008, at, 32)); }
+    add(weight.top, F.sunburst({ rays: 1300, color: 0xb6b8bd, roughness: 0.36 }), 'rotor weight', rotor); shine.push(weight.edge);
+    for (const at of S.ROTOR_SCREWS) { const p = plate(ring(0.46, at, 32), { z0: Z.rotor, z1: Z.rotor + 0.05, bevel: 0.04 }); heads.push(domed(p.top, at, 0.46, 0.1), p.edge); gaps.push(disc(0.52, Z.rotor + 0.008, at, 32)); }
     // outer race, balls and the gilt cage between them
     const race = plate(ring(2.13, [0, 0], 72), { holes: [ring(1.62, [0, 0], 56)], z0: Z.rotorFoot - 0.1, z1: Z.rotor + 0.05, bevel: 0.12, holeBevel: 0.05 }); shine.push(...both(race));
     const cage = [];
     for (let i = 0; i < 7; i++) { const a = 360 * i / 7, b = new THREE.SphereGeometry(0.13, 14, 10); b.translate(1.47 * Math.cos(a * DEG), 1.47 * Math.sin(a * DEG), Z.rotor - 0.14); shine.push(b); cage.push(...both(plate([...arcPts(1.58, a + 14, a + 37), ...arcPts(1.36, a + 37, a + 14)], { z0: Z.rotor - 0.3, z1: Z.rotor - 0.12, bevel: 0.02 }))); }
     gaps.push(plate(ring(1.66, [0, 0], 56), { holes: [ring(1.3, [0, 0], 48)], z0: Z.rotorFoot - 0.2, z1: Z.rotorFoot, bevel: 0 }).top);
-    add(join(cage), F.gold, 'bearing cage', rotor); add(join(shine), M.polished, 'rotor polished', rotor); add(join(gaps), F.shadow, 'rotor gaps', rotor);
+    add(join(cage), F.gold, 'bearing cage', rotor); add(join(shine), M.polished, 'rotor polished', rotor); add(join(heads), bright, 'rotor screws', rotor); add(join(gaps), F.shadow, 'rotor gaps', rotor);
     // its own soft shadow turns with it, just above the bridges
     film(disc(R.rotor + 0.5, Z.plate + 0.05, [0, 0], 96), dusk([{ shapes: [S.ROTOR], holes: S.OPENINGS, blur: 0.42, dark: 0.72 }, { shapes: [S.WEIGHT], blur: 0.3, dark: 0.6 }], aniso), 'dusk under the rotor', rotor);
   }
