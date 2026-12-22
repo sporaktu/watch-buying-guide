@@ -258,7 +258,7 @@ function crown(M, F) {
   for (let i = 0; i < n * n; i++) { pits[4 * i] = 128 + (rand() - 0.5) * 110; pits[4 * i + 1] = 128 + (rand() - 0.5) * 110; pits[4 * i + 2] = 235; pits[4 * i + 3] = 255; }
   const tooth = new THREE.DataTexture(pits, n, n);
   tooth.wrapS = tooth.wrapT = THREE.RepeatWrapping; tooth.generateMipmaps = true; tooth.minFilter = THREE.LinearMipmapLinearFilter; tooth.magFilter = THREE.LinearFilter; tooth.anisotropy = M.maxAniso || 1; tooth.needsUpdate = true;
-  const matt = new THREE.MeshPhysicalMaterial({ name: 'crown ground', color: 0x9c9ea2, metalness: 1, roughness: 0.46, normalMap: tooth, normalScale: new THREE.Vector2(0.4, 0.4) });
+  const matt = new THREE.MeshPhysicalMaterial({ name: 'crown ground', color: 0x82858b, metalness: 1, roughness: 0.46, normalMap: tooth, normalScale: new THREE.Vector2(0.4, 0.4) });
   const g = new THREE.Group();
   g.name = 'crown';
   g.add(part(geometry(P, N, U, I), F.edge, 'crown teeth'), part(merge([rim, ...letters]), F.zaratsu, 'crown rim and letters'),
