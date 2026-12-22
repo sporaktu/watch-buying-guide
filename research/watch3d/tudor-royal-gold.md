@@ -60,8 +60,9 @@ day at 12, date at 3, integrated five-row bracelet in steel and yellow gold. $6,
 - Crown: Tudor shield in relief. Clasp: gold Tudor shield outside; inside, on a blade, shield / TUDOR / GENEVE (seen on a
   steel one).
 - Case back: on the 36 mm steel watch, a ring of roman capitals, tops outward, read clockwise: "...CTURE", a shield,
-  "TUDOR GE...", and the same again half a turn on, between two fine circles. So TUDOR GENEVE and MANUFACTURE are
-  certain; CALIBRE before MANUFACTURE is inferred (Tudor's other backs carry it, and the ring then closes evenly). The
+  "TUDOR GE...", and the same again half a turn on, between two fine circles. So it reads TUDOR GENEVE
+  and MANUFACTURE. What stands before MANUFACTURE is hidden by the clasp; Tudor's other backs have CALIBRE there and the
+  spacing fits it, but no photograph confirms it, so the model leaves that place plain. The
   underside of the case carries the reference and a serial number, one line at each end.
 
 ## Behaviour

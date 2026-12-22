@@ -39,8 +39,10 @@ crystal, and the dial. Cheaper helpers (Haiku) did the picture searches.
 ## Wording on the watch
 - Dial: Tudor shield / TUDOR / GENEVE; CHRONOMETER / OFFICIALLY CERTIFIED; SWISS and MADE either side of the dot at 6.
 - Crown and clasp: the Tudor shield, no letters.
-- Back, read clockwise, tops outward, twice round: TUDOR GENEVE, shield, CALIBRE MANUFACTURE, shield. Read off the 36 mm
-  steel watch, half hidden: TUDOR GENEVE and MANUFACTURE are certain, CALIBRE is inferred.
+- Back, read clockwise, tops outward, twice round: shield, TUDOR GENEVE, shield, MANUFACTURE. Read off the 36 mm steel
+  watch, the only 2026 back photographed; its clasp hides half of it, and of MANUFACTURE the last five letters show.
+- Left plain: the place before MANUFACTURE. Tudor's other backs read CALIBRE MANUFACTURE and the ring's spacing fits that
+  word, but no photograph shows it on this watch (`UNREAD` in `back.js` holds it back).
 - Left plain: the underside of the case, which carries the reference and a serial number on the real watch (not seen on
   this size, and a serial would be invented). The clasp's wide blade is engraved shield / TUDOR / GENEVE on the face that
   lies against the cover; with the clasp shut it cannot be seen, so it is not drawn.
@@ -87,6 +89,7 @@ Unchanged: no `about.light` and no `about.views`.
 - **The night colour,** as above.
 
 ## Known faults
+- The engraved ring on the back has a blank stretch before each MANUFACTURE, where a word could not be confirmed.
 - Front-on, the dial's bright fans point to 2 and 8 o'clock; in the maker's picture they stand nearly upright. They follow
   the studio's lamps. The dark quarters are lighter than the maker's, about (173,140,68) against (145,109,39).
 - The light and dark sides of the date's frame are swapped against the maker's picture, for the same reason.

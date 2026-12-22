@@ -4,8 +4,9 @@
 //
 // Radii: read off fratello_caseback_01.jpg (the 36 mm steel Royal, the only 2026 back in the press pictures), unrolled
 // and scaled to the 40. The clasp hides most of that back. What can be read is "...CTURE", a shield, "TUDOR GE..." and the
-// same shield and "TUDOR" again half a turn on, so the ring repeats twice. MANUFACTURE is certain; CALIBRE before it is
-// inferred: Tudor's other backs carry it, and with it each half of the ring closes to within a few degrees.
+// same shield and "TUDOR" again half a turn on, so the ring repeats twice. That is TUDOR GENEVE and MANUFACTURE. The clasp
+// hides what stands before MANUFACTURE: Tudor's other backs have CALIBRE there, and with it each half of the ring closes
+// to within a few degrees, but no photograph shows it on this watch, so its place is kept and left plain (UNREAD).
 //
 // Built facing +Z in a group turned half a turn about the 12-6 line, so here +X is on the right as you look at the back
 // with 12 up, and a height h is -z on the watch.
@@ -91,6 +92,7 @@ const R0 = 10.3, R1 = D.backCoinR0;
 const CIRCLES = [10.5, 13.08];    // [R] the two fine circles
 const FIRST = 264;                // [R] degrees clockwise from 12, seen from behind, to the centre of the first shield
 const PHRASES = ['TUDOR GENEVE', 'CALIBRE MANUFACTURE'];
+const UNREAD = ['CALIBRE'];       // spaced but not engraved; empty this list if a photograph confirms the word
 const WORD = 0.55, BESIDE = 0.49; // [R] mm: word space, and shield edge to letter
 
 /** Letter centres in mm along the half ring, with one letter space chosen so that the half closes. */
@@ -108,7 +110,7 @@ function layout() {
     u += shieldW / 2 + BESIDE;
     s.split(' ').forEach((w, i) => {
       if (i) u += WORD;
-      [...w].forEach((c, k) => { if (k) u += gap; items.push({ c, u }); u += GLYPH[c][0] * CAP; });
+      [...w].forEach((c, k) => { if (k) u += gap; items.push({ c, u, plain: UNREAD.includes(w) }); u += GLYPH[c][0] * CAP; });
     });
     u += BESIDE + shieldW / 2;
   }
@@ -125,7 +127,7 @@ function engraving(M) {
   x.fillStyle = '#fff';
   x.setTransform(k, 0, 0, -kv, 0, HT);       // mm along the ring, mm out from R0
   const mid = D.backTextR - R0;
-  for (const it of layout().items) for (const shift of it.shield ? [0, HALF_LEN] : [0]) {   // the first shield straddles the seam
+  for (const it of layout().items) if (!it.plain) for (const shift of it.shield ? [0, HALF_LEN] : [0]) {   // the first shield straddles the seam
     x.save();
     if (it.shield) { x.translate(it.u + shift, mid + 0.02); drawShield(x, 0, 0, SHIELD_H); }
     else { x.translate(it.u, mid - CAP / 2); x.scale(CAP, CAP); GLYPH[it.c][1](x); }
