@@ -836,6 +836,7 @@ run(async () => {
               const { mount } = await import('/watch3d/kit/stage.js');
               window.__stageHandle = await mount(document.getElementById('renderStage'), {
                 watch: ${JSON.stringify(w.id)},
+                light: 'classic',
                 time: '10:08:30',
                 date: '2026-11-26',
                 fullscreen: false,

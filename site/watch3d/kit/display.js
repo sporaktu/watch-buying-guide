@@ -10,8 +10,9 @@
 //   - glare: the few hottest pixels of the finished picture get a small star and a soft glow, as they do in the eye;
 //   - gems: a cut stone gets the lamps' glints and colours drawn over it (see gemGlints);
 //   - a dark ground behind the watch.
-// The stage owns one of these. Nothing here is made, drawn or changed until it is first turned on, and turning it off
-// puts back every setting it took.
+// The stage owns one of these. It is the light of every watch by day; the page's ?light=classic asks for the studio
+// instead, and night is the studio's too. Nothing here is made, drawn or changed until it is first turned on, and turning
+// it off puts back every setting it took.
 
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
@@ -126,14 +127,15 @@ function makeRooms(renderer) {
 // out at three indices, so red, green and blue leave by slightly different ways and a flash is often one pure colour: fire.
 function gemGlints(room, turn) {
   return new THREE.ShaderMaterial({
-    uniforms: { room: { value: room }, turn: { value: turn }, gain: { value: 1 / GAIN } },
+    // tint: white; night darkens every colour a material holds as it falls (kit/night.js), and the glints go with it
+    uniforms: { room: { value: room }, turn: { value: turn }, gain: { value: 1 / GAIN }, tint: { value: new THREE.Color(1, 1, 1) } },
     vertexShader: `varying vec3 vWorld; varying mat3 vStone;
       void main() {
         vec4 w = modelMatrix * vec4( position, 1.0 ); vWorld = w.xyz;
         vStone = mat3( modelMatrix );
         gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
       }`,
-    fragmentShader: `uniform samplerCube room; uniform mat3 turn; uniform float gain; varying vec3 vWorld; varying mat3 vStone;
+    fragmentShader: `uniform samplerCube room; uniform mat3 turn; uniform float gain; uniform vec3 tint; varying vec3 vWorld; varying mat3 vStone;
       // A little out of focus: a stone's facets are a pixel or two wide, so a lamp must stay in one for a few frames to be seen.
       vec3 lamps( vec3 d ) { return max( textureLod( room, turn * d, 1.6 ).rgb * gain - 1.2, 0.0 ) * 1.6; }
       void main() {
@@ -150,7 +152,7 @@ function gemGlints(room, turn) {
         if ( dot( q, up ) < 0.0 ) q = reflect( q, up );
         vec3 r = refract( q, - up, 2.395 ), g = refract( q, - up, 2.417 ), b = refract( q, - up, 2.439 );
         c += 0.5 * vec3( lamps( r ).r * step( 0.01, dot( r, r ) ), lamps( g ).g * step( 0.01, dot( g, g ) ), lamps( b ).b * step( 0.01, dot( b, b ) ) );
-        gl_FragColor = vec4( min( c, 24.0 ), 1.0 );
+        gl_FragColor = vec4( min( c, 24.0 ) * tint * tint * tint, 1.0 );
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -174,11 +176,12 @@ export function makeDisplay({ renderer, scene }) {
   let around = 0;                  // where the lamps are on their circle, radians
   const turn = new THREE.Euler(), turnMat = new THREE.Matrix3(), m4 = new THREE.Matrix4();
 
-  function wear(group) {
+  /** Puts the case's room on the watch's materials; strength is the room's by day (at night the scene's own is dimmed). */
+  function wear(group, strength) {
     bare();
     if (!on || !group) return;
     worn = new Map();
-    const strength = scene.environmentIntensity, gems = [];
+    const gems = [];
     group.traverse((o) => {
       if (o.isMesh && isGem(o)) gems.push(o);
       for (const m of [].concat(o.material || [])) {

@@ -40,6 +40,9 @@
 # say), a warning in the watch's report, or a console warning. --allow-warnings lets the warnings of the last two
 # kinds through (they are still printed). A watch must put each of its own checks that fails in its report's warnings
 # (see the stage's contract); a check it only prints to the console still fails the run, as a console warning.
+# The watch is lit by the studio, not by the display case readers see: every earlier set and every benchmark run was shot
+# and judged in it, so the script adds &light=classic. --query light=case shoots the display case instead (so does
+# --query display=1, the way it was asked for before it was the page's own light).
 # --query k=v adds &k=v to every address the script loads, for a choice the page reads from its address, such as a
 # watch's strap (--query strap=brown); it may be given more than once. k is lower-case letters, v letters, digits and
 # hyphens.
@@ -77,6 +80,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ $# -ge 3 ] || usage
+case "$query" in *"&light="*|*"&display="*) ;; *) query="$query&light=classic" ;; esac   # see "lit by the studio" above
 base=$1 slug=$2 out=$3
 shift 3
 extra=("$@")
