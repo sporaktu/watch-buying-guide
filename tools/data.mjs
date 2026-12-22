@@ -147,6 +147,7 @@ async function watchList(prices, bad) {
   const w = { window: {} }, out = {};
   vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
   const from = (...p) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...p)).href);
+  const sold = {};   // how many versions each watch's own file gives it
   const { choicesOf } = await from('kit', 'options.js'), ids = w.window.WBMWatches.map((x) => x.id);
   for (const id of Object.keys(prices)) if (!ids.includes(id)) bad(`watch-prices.json: "${id}" isn't a watch in site/watches.js`);
   const entry = (e, at) => {
@@ -193,6 +194,7 @@ async function watchList(prices, bad) {
   };
   for (const id of ids) {
     const { about } = await from('watches', id, 'index.js'), { keys, words } = choicesOf(about), at = `watch-prices.json: ${id}`;
+    sold[id] = keys.length;
     let p = prices[id];
     if (p && p.same) { if (!prices[p.same] || prices[p.same].same) bad(`${at} is the same as "${p.same}", which has no entry of its own`); p = prices[p.same]; }
     if (!p) { bad(`${at} has no entry. Add its US list price${keys.length ? `, one for each of ${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ` and ${keys.length - 4} more` : ''}` : ''}, or {"state": "unknown", "note": "...", "date": "..."}`); continue; }
@@ -207,6 +209,14 @@ async function watchList(prices, bad) {
     for (const [k, e] of Object.entries(p.versions)) { if (keys.includes(k)) entry(e, `${at} "${k}"`); else bad(`${at} has "${k}", which isn't one of its versions`); }
     out[id] = { ...more, prices: Object.fromEntries(keys.filter((k) => p.versions[k]).map((k) => [k, p.versions[k]])) };
   }
+  // The page's line of how many there are ("61 watches · 262 versions", count in js/watch-prices.js), worked out again here from
+  // the watches' own files; and every watch in it must have its count of versions.
+  const { makePrices } = await import(pathToFileURL(path.join(repo, 'site', 'js', 'watch-prices.js')).href);
+  const all = w.window.WBMWatches, lines = new Set(all.filter((x) => x.listed).map((x) => x.id));
+  let versions = 0;
+  for (const x of all) if (lines.has(x.line || x.id)) versions += Math.max(1, sold[x.id]);
+  const says = makePrices(out).count(all), should = `${lines.size} watches · ${versions} versions`;
+  if (says !== should) bad(`the page's count says "${says}", but the watches' own files make it "${should}"`);
   return out;
 }
 
