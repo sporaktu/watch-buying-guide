@@ -70,7 +70,7 @@ function spread(m) {
         }
         reflectedLight.indirectSpecular *= 0.72 + 1.5 * walls; }`);
   };
-  m.customProgramCacheKey = () => key.call(m) + ' gm-2110d ring';
+  m.customProgramCacheKey = () => key + ' gm-2110d ring';
 }
 
 export async function buildBezel({ M, F }) {
