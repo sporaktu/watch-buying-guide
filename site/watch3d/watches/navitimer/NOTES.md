@@ -85,6 +85,8 @@ bars changed with the rework (a block at the outer end, not a strip along the ba
 - **The hands' faces fall by 13 degrees.** At 22 the minute hand's left face threw the main lamp straight at the front
   view at ten past ten, and the whole hand went white.
 - **The lugs' polished faces swell by 0.05 to 0.07 mm,** so that a reflection runs along them.
+- **The slide rule ring has a quarter of a normal sheen.** At 4 o'clock it climbs toward the main lamp, and at full
+  strength the shine turned the black figures from 13 to 17 grey (ink 88 of 255 in the display case, now 52).
 - **The date's figures are 1.72 mm high,** a little smaller than the 2.0 mm in Breitling's picture.
 
 ## Estimates
@@ -108,7 +110,30 @@ is ten files and about 2,430 lines, 613 of them the untouched back and movement.
 
 ## Checks run on the finished watch
 
-CHECKS
+On the graphics card (ANGLE, NVIDIA RTX 5090; the renderer string was read in every run), 720 by 720 at 2 device
+pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
+
+- **34 pictures from one list of cameras, before and after:** six views, eleven close-ups, a turn in six steps, ten
+  views in the original light and one at night, and two more close-ups after. No console error, no warning in the report.
+- **Beside Breitling's front picture,** half and half at one scale: sub-dials, bars, scales, hands, wings, crown and
+  pushers meet at the seam. The crown's end is at 23.12 mm against 23.26, the bracelet's half width 26 mm down is 10.2
+  against 10.4.
+- **Beside the Ranger, Pelagos 39, Datejust 36 and Oyster Perpetual 41 (Opus)** at the same cameras.
+- **With both kit branches merged in** (the display case as the default, #88, and the new brushed steel, #92, neither
+  in main at the time): no conflict and no warning, in both lights and at night.
+- **The stopwatch, with a real mouse on the running watch:** the red hand runs; the upper pusher stops it and starts
+  it again; the lower one sends it to 12. 60 frames a second, no error.
+- **Every part's geometry, in node:** no broken or zero-area triangle in the head; rays from the front meet no face
+  from behind but 11 on the two-sided bezel joints. The same check failed first, on a bezel top that was inside out.
+- **Dimension checks** (`checkDims`): none fails as shipped; spoiling a figure by 3 mm is caught for 18 of the 34.
+- **Bracelet loop** (`tools/watch3d-loopcheck.mjs`): passes, 32 pins, 30 links, 135.2 mm, largest joint turn 16.3
+  degrees.
+- **Flat still:** baked by the site's tool in the software renderer, for this watch only; the other 21 entries are
+  byte for byte as they were.
+- **On the real page, with the site's own tools:** `tools/watch3d-shots.sh --query display=1` exits 0 with no warning in
+  any view, and `tools/watch3d-console.mjs` passes with the clock running.
+- **The flat dial** with and without WebGL (`&gl=0`), in the software renderer: nothing in the console. This ran before
+  the ring's sheen was cut; the still was baked again after it.
 
 ## Not checked
 
