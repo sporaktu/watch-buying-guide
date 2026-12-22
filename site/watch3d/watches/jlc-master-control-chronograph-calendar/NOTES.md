@@ -75,6 +75,8 @@ Nothing else glows. Neither the chronograph hands nor the small hands carry lume
   still cast shadows on it and it goes dark at night.
 - **Two rooms of its own to reflect** (`room.js`). In the kit's studio the broad flat mirrors of this watch went black. The pale room is white
   crossed by eight unequal dark cards, never darker than 0.18; the other is for brushed steel. They follow the page's light.
+  The bracelet's flat brushed centres mirror the cards too and are bowed 3.5 degrees in their normals: in the white room each was a
+  single tone and looked matt.
 - **Broad flat faces are bowed in their normals** by up to 2.4 degrees, so a reflection slides over them instead of switching.
 - **In the display case every polished part keeps a floor of light** (`finish.js`, `onBeforeRender`), so none goes black: broad mirrors keep
   0.6 of the pale room and never less than 0.32, round and sloping polish (bezel, crown, lug bevels) 0.4 and 0.27. `F.bright`, `F.polished`,
@@ -100,6 +102,8 @@ Nothing else glows. Neither the chronograph hands nor the small hands carry lume
 
 ## Known faults
 
+- The brushing lines are fainter than on the maker's picture (1 against 12 levels of 255 on the end link, at the same scale). That is
+  the kit's finer brushing, the owner's choice for every watch: an even satin from afar, the lines only close up.
 - The date ring measures 0.1 mm lower on the picture than it is built.
 - Press photographs show the date figures very dark blue; the maker's picture shows black, and black is built.
 - The maker's lower lugs end in a black reflection in its front picture; here they stay grey.
@@ -114,8 +118,8 @@ Nothing else glows. Neither the chronograph hands nor the small hands carry lume
 
 ## Measures
 
-551,555 triangles, 213 draw calls, 126 geometries, 29 textures, no warnings (NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at 2 device
-pixels). On screen 1.7 s after opening. Bracelet: 12 full links and the two half links under the clasp, 160 mm round the wrist, 20.0 mm
+551,571 triangles, 217 draw calls, 128 geometries, 29 textures, no warnings (NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at 2 device
+pixels). On screen 1.6 s after opening. Bracelet: 12 full links and the two half links under the clasp, 160 mm round the wrist, 20.0 mm
 wide at the case and 17.7 at the clasp.
 
 Outline widths on our front view and on the maker's front picture, both in mm at the height of the crown's axis. The maker's lower
@@ -135,7 +139,7 @@ On 2026-12-22, headless Chromium, clock 10:08:30 on 26 November 2026:
 
 - Strict six views in the classic light, in the display case and at night: exit 0, no warnings. 34 close-ups in both lights.
 - No polished part goes black in the six views in the display case (each part found by its own colour, blocks of 10 pixels).
-- Live clock, 9 checks with real pointer presses: the stopwatch starts, stops and resets, the reset does nothing while it runs, the
+- Live clock, 10 checks with real pointer presses: the stopwatch starts, stops and resets, the reset does nothing while it runs, the
   minute hand counts, day, month and date over year's end and a leap day, the rotor swings, and a pinned clock stands still.
 - On the wrist: all four camera stops and dusk, no warnings. Flat dial with and without WebGL: clean console.
 - `checkDims()` and the loop check pass; both were seen to fail on wrong numbers. Hands, dial, markers and crystal clear each other by
