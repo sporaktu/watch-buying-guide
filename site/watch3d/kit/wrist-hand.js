@@ -140,7 +140,10 @@ export function sweep(f, hand, to, bare) {
       const nail = J === 3 ? 6.6 / f.nail[0] : 1, x = J === 3 ? 113.6 + (s - sn) * nail : 40 * mark + clamp(s - knots[j], -19, 19);
       let mx = x, my = r * a * (J >= 2 ? 5.6 / f.nail[1] : 1);
       // the skin's shader draws a nail with squarer corners than a thumb's: its places are drawn in or out to match the plate above
-      if (f.thumb && J === 3) { const a_ = abs(x - 113.6) / 6.6, b_ = abs(my) / 5.6, g = a_ + b_ < 0.01 ? 1 : (a_ ** 2.6 + b_ ** 2.6) ** (1 / 2.6) / (a_ ** 3 + b_ ** 3) ** (1 / 3); mx = (x - 113.6) * g; my *= g; if (mx > 3) mx -= 1.1 * ease(3, 5.7, mx) * (1 - ease(5.7, 6.6, mx)); mx += 113.6; }      // and its free edge is cut short
+      if (f.thumb && J === 3) { const a_ = abs(x - 113.6) / 6.6, b_ = abs(my) / 5.6, g = a_ + b_ < 0.01 ? 1 : (a_ ** 2.6 + b_ ** 2.6) ** (1 / 2.6) / (a_ ** 3 + b_ ** 3) ** (1 / 3); mx = (x - 113.6) * g; my *= g; 
+        // and its free edge is cut short; the corners keep their roundness
+        if (mx > 3) { const was = (mx / 6.6) ** 3, b0 = abs(my) / 5.6; mx -= 1.1 * ease(3, 5.7, mx) * (1 - ease(5.7, 6.6, mx)); if (b0 > 0.01) my *= 1 + (max(0, was - (mx / 6.6) ** 3 + b0 ** 3) ** (1 / 3) / b0 - 1) * ease(0.15, 0.6, b0); }
+        mx += 113.6; }
       to.pos.push(...p); to.nor.push(...n); to.fin.push(mx, my, r * b, s < last ? ease(0, 7, away) : 1);
     }
   }
