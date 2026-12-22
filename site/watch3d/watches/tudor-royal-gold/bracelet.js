@@ -178,7 +178,7 @@ export function buildBracelet({ M, report, rooms }) {
   const group = new THREE.Group();
   group.name = 'bracelet';
   const gold = M.polishedAO ? makeGold(M) : {};      // the loop check runs without materials
-  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? brightSteel(M.polishedAO, rooms) : null, gold: gold.polishedAO, dark: M.dark };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? brightSteel(M.polishedAO, rooms, true) : null, gold: gold.polishedAO, dark: M.dark };
   const rand = rng(284013), count = {}, bands = [];
   let clearance = Infinity;
 

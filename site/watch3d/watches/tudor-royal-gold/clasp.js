@@ -223,7 +223,7 @@ export async function buildClasp({ M, report, rooms }) {
 
   const groove = gold.polished.clone();
   groove.color.multiplyScalar(0.42);
-  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), bright: brightSteel(M.polished, rooms), gold: gold.satin, groove, dark: M.dark };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: gold.satin, groove, dark: M.dark };
   const names = { brushed: 'satin steel', polished: 'polished steel', bright: 'safety catch', gold: 'gold shield', groove: 'engraved lines of the shield', dark: 'gaps' };
   const inner = new THREE.Group();
   let total = 0;
