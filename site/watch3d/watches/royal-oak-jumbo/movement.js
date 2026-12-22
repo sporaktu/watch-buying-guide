@@ -227,8 +227,8 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   { const w = plate(ring(R.balance, [0, 0], 128), { holes: S.BALANCE_HOLES, z0: Z.balance - 0.28, z1: Z.balance, bevel: 0.05 }), shine = [w.edge], gaps = [];
     S.WEIGHTS.forEach((at, i) => { const s = screw(at, 0.36, Z.balance - 0.1, Z.balance + 0.02, 60 * i + 75, { slot: 0.13, bevel: 0.03 }); shine.push(s.head); gaps.push(s.slot, washer(0.42, 0.35, Z.balance + 0.005, at, 28), disc(0.09, Z.balance + 0.024, at, 12)); });
     add(centred(loose(w.top), [0, 0]), mats.wheels, 'balance', balance); add(walled(join(shine)), mats.pink, 'balance edges and weights', balance); add(join(gaps), K.shadow, 'balance gaps', balance); }
-  const spring = hairspring({ r0: 0.55, r1: 2.85, turns: 14, width: 0.03, height: 0.12, z: Z.balance + 0.05, color: 0x5a6068 }); own.push(spring.material);
-  spring.position.set(...AT.balance, 0); spring.rotation.z = 95 * DEG; calibre.add(spring);
+  const spring = hairspring({ r0: 0.55, r1: 2.62, turns: 14, width: 0.03, height: 0.12, z: Z.balance + 0.05, color: 0x5a6068 }); own.push(spring.material);
+  spring.position.set(...AT.balance, 0); spring.rotation.z = Math.atan2(S.STUD.finger[3][1] - AT.balance[1], S.STUD.finger[3][0] - AT.balance[0]); calibre.add(spring);   // its outer end is at the stud's finger
   const TEETH = 20, escape = turning(AT.escape, 'escape wheel');
   { const w = wheel({ r: 1.35, teeth: TEETH, depth: 0.26, club: true, spokes: 4, rim: 0.13, hub: 0.32, spokeW: 0.16, z0: Z.escape - 0.12, z1: Z.escape }); add(centred(join(both(w)), [0, 0]), mats.grain, 'escape wheel', escape); }
 
