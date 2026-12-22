@@ -56,6 +56,7 @@ const UP = BAND.thicknessUp, DOWN = BAND.thicknessDown, HALF_SEAM = BAND.seam / 
 const T = BRUSH_TILE;
 const lerp = (a, b, t) => a + (b - a) * t;
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
+const SEAM_SHADE = 0.35;   // how far the dark of a seam reaches along a block
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -202,7 +203,12 @@ export function addRow(path, into, s0, s1, options) {
 function block(s0, s1, v0, v1, rTop, rLow, { step = 1.3, round = 2 } = {}) {
   const out = [], H = Math.PI / 2;
   const corner = (s, v, r, a) => { const m = r > 0.3 ? round + 2 : round; for (let k = 0; k <= m; k++) out.push([s + r * Math.cos(a + H * k / m), v + r * Math.sin(a + H * k / m)]); };
-  const run = (a, b, v) => { const n = Math.max(3, Math.ceil(Math.abs(b - a) / step)); for (let k = 1; k < n; k++) out.push([lerp(a, b, k / n), v]); };
+  // A point just past the seam's shade at each end, or shade and rounding would spread along the flat to the next point.
+  const run = (a, b, v) => {
+    const d = Math.sign(b - a), p = d > 0 ? s0 + SEAM_SHADE + 0.03 : s1 - SEAM_SHADE - 0.03, q = d > 0 ? s1 - SEAM_SHADE - 0.03 : s0 + SEAM_SHADE + 0.03;
+    const n = Math.max(1, Math.ceil(Math.abs(q - p) / step)), ends = [[a, p], [q, b]].map(([x, y]) => (y - x) * d > 0.02);
+    for (let k = 0; k <= n; k++) if ((k > 0 || ends[0]) && (k < n || ends[1])) out.push([lerp(p, q, k / n), v]);
+  };
   corner(s0 + rLow, v0 + rLow, rLow, 2 * H); run(s0 + rLow, s1 - rLow, v0);
   corner(s1 - rLow, v0 + rLow, rLow, 3 * H);
   corner(s1 - rTop, v1 - rTop, rTop, 0); run(s1 - rTop, s0 + rTop, v1);
@@ -273,7 +279,7 @@ function addScrew(path, into, s, v, sd, x, turn) {
 const halfInner = (s) => bandWidth(s) / 2 - BAND.sideW;
 const seamShade = (s0, s1) => (s, v) => {   // the ends of a block are deep in a seam: dark but for their outer edge
   const d = Math.min(s - s0, s1 - s);
-  return v > UP - 0.25 ? 1 : lerp(0.25, 1, smooth(d / 0.35));
+  return v > UP - 0.25 ? 1 : lerp(0.25, 1, smooth(d / SEAM_SHADE));
 };
 
 const barOutline = (s0, s1) => block(s0, s1, -DOWN + 0.04, UP - BAR_LOW, BAR_R, WRIST_R, { step: 0.7, round: 3 });
