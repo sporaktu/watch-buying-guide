@@ -121,6 +121,7 @@ for (const w of window.WBMWatches) {
   // changing WBMFeatured leaves it right.
   w.compared = !!w.benchmark && !family;                          // shared as a build of a comparison, not as a watch of the site
   w.shareName = w.compared ? `${plain}, built by ${w.builtBy}` : w.name;
+  w.pageName = w.compared ? w.shareName : w.fullName;             // the title of its page, and of the tab while it shows (WBMTitle, go.js)
 }
 // A watch as an entry of the watch lists (js/watch-list.js): its brand, its name without it, and, once the prices are here
 // (js/watch-prices.js), what it costs and what can be changed. One entry may stand for several watches: those whose line is its.
