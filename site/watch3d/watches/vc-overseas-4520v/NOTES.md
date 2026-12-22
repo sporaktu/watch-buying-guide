@@ -147,8 +147,8 @@ crown fall on top of the maker's.
 
 ## Known faults
 
-- The studio lights steel more softly than the maker's photographer, so the brushed lugs and bracelet look a shade darker and
-  bluer than in the maker's front picture.
+- In the plain light, seen from the front, the brushed steel below 6 o'clock is darker and bluer than in the maker's picture (123
+  against 194, of 255). Above 12 o'clock it is close (226 against 218). The parts use the kit's steel unchanged.
 - The calfskin's pale glints are thinner than the maker's, so the leather looks a little flatter. From below, and in
   the display-case light, it is darker than it should be.
 - Tipped by 25 degrees or more, the movement's bridges go nearly white and their stripes lose contrast.
