@@ -180,3 +180,7 @@ three-quarter -35,42,75,0,0,4. The page does not let the camera nearer than 30 m
 - Firefox, Safari, a phone, and the frame rate.
 - The inside of the steel bracelet's clasp, against a picture of that clasp.
 - The number of bezel clicks and of bezel teeth, against the maker.
+
+## Review round 1, paused 21 December 2026, 20:55 (the PC was overheating)
+
+Nothing in the watch is changed yet, only measured: next are the paler dial print (maker's TUDOR is green/red 0.87 and blue/red 0.65, ours 0.82 and 0.62), light on the case flank (`case.js`, `flankMirror`), a rounder loop with the clasp less proud (`band.js`: now 43.6 mm at its widest and 46.9 deep; the photo has the clasp about 0.9 proud of the links, ours is 1.2), and a hero view in which the clasp's inside does not show; then all checks again.
