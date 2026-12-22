@@ -134,8 +134,11 @@ pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
 - **On the real page, with the site's own tools:** `tools/watch3d-shots.sh` exits 0 with no warning in any view, in
   the display case (`--query light=case`) and in the original light; `tools/watch3d-console.mjs` passes with the clock
   running.
-- **The flat dial** with and without WebGL (`&gl=0`), in the software renderer: nothing in the console. This ran before
-  the ring's sheen was cut and the brushed steel changed; the still was baked again after both.
+- **On the wrist** (`?wrist=1`, 193 mm): the bracelet closes round it at all three camera stops, with the links under the
+  wrist drawn out to 1.88 times their length, because the loop is built 29.6 mm short of that wrist. Leaving the view
+  brings back the same front picture, pixel for pixel.
+- **The flat dial** with and without WebGL (`&gl=0`), in the software renderer: nothing in the console. Run on
+  the final still.
 
 ## Not checked
 
