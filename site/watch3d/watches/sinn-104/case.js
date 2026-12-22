@@ -42,6 +42,37 @@ const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
 
+/**
+ * What the case and the bezel's steel mirror by day. A STATED TRICK: finish.js's light tent keeps flat faces bright, but round
+ * ones came out the same pale grey all over and read as plaster. This is a tent a little darker, with a soft dark patch straight
+ * ahead of each side and a bright ring about it, which the round flank and the teeth draw out into the gradients of the maker's
+ * pictures. `steep` is the version for the narrow facets round the lugs' tops: dark behind the watch, so that from the front
+ * they draw the dark line round the lug that every picture has, and from the side they are as bright as the rest.
+ */
+export function steelLight(x, y, z, steep = false) {
+  const off = (v) => Math.acos(Math.min(1, Math.abs(v))), side = off(x);      // angle from the axis through 3 and 9 o'clock
+  let v = 0.56 + 0.2 * smooth(-0.7, 0.5, y) + 0.36 * Math.exp(-(((side - 0.8) / 0.22) ** 2));
+  v *= (0.36 + 0.64 * smooth(0.06, 0.42, side)) * (0.62 + 0.38 * smooth(0.05, 0.4, off(y))) * (0.78 + 0.22 * smooth(0, 0.37, off(z)));
+  v *= 1 - 0.6 * (1 - smooth(0.03, 0.08, Math.abs(z - 0.3)));
+  return steep ? v * (1 - 0.88 * smooth(0.45, 0.78, -z)) : v;
+}
+
+/** F.steelAO mirroring steelLight. Returns { mat, dispose }; without a renderer (node) it mirrors what F.steelAO does. */
+export function steelFor(F, renderer, steep = false) {
+  const mat = F.steelAO.clone();
+  mat.name = steep ? 'case steel, steep facets' : 'case steel';
+  if (!renderer) return { mat, dispose() { mat.dispose(); } };
+  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.fill(steelLight(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10, steep), i * 3, i * 3 + 3);
+  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false }), scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(ball, paint));
+  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
+  pmrem.dispose(); ball.dispose(); paint.dispose();
+  mat.envMap = target.texture;
+  return { mat, dispose() { target.dispose(); mat.dispose(); } };
+}
+
 const plane = (n, p, tag) => { const u = unit(n); return { n: u, c: dot(u, p), tag }; };
 /** The plane through three points, facing away from `inside`. */
 function planeBy(a, b, c, inside, tag) {
@@ -177,8 +208,10 @@ function lugPolys() {
   return [...body, ...foot];
 }
 
+const STEEP = ['shoulder', 'tipTop'];
+
 function lugs() {
-  const polys = lugPolys(), tops = [], steel = [], under = [];
+  const polys = lugPolys(), tops = [], steep = [], steel = [], under = [], rest = p => p.tag !== 'top' && p.tag !== 'under' && !STEEP.includes(p.tag);
   // a little darkness where the facet runs in under the bezel's teeth
   const shade = (p, n) => (n[2] > 0.6 ? 0.8 + 0.2 * smooth(20.3, 21.1, Math.hypot(p[0], p[1])) : 1);
   // the satin underside is brushed round the watch; over a lug's width that is a straight grain along the tip
@@ -186,11 +219,12 @@ function lugs() {
   for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
     const o = { sx, sy, shade, uv };
     tops.push(polysGeo(polys.filter(p => p.tag === 'top'), o));
-    steel.push(polysGeo(polys.filter(p => p.tag !== 'top' && p.tag !== 'under'), o));
+    steep.push(polysGeo(polys.filter(p => STEEP.includes(p.tag)), o));
+    steel.push(polysGeo(polys.filter(rest), o));
     under.push(polysGeo(polys.filter(p => p.tag === 'under'), o));
   }
   const pts = polys.flatMap(p => p.pts);
-  return { tops, steel, under, reach: Math.max(...pts.map(p => p[1])), low: Math.min(...pts.map(p => p[2])) };
+  return { tops, steep, steel, under, reach: Math.max(...pts.map(p => p[1])), low: Math.min(...pts.map(p => p[2])) };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -241,16 +275,19 @@ function guards() {
   ];
   const under = [patch(n, 8, (i, j, o) => { const z = zl(xs[i]); o[0] = xs[i]; o[1] = mix(yi(z), yo(xs[i]), j / 7); o[2] = z; }, [0.3, 0, -1], { shade, uv: p => [p[1] / BRUSH_TILE, p[0] / BRUSH_TILE] })];
   // The recess: walk the guard's inner edge from the case up its lower slope, across the flat face, and down the upper slope.
-  const rim = [];
-  for (let i = n - 1; i >= 0; i--) rim.push([xs[i], zl(xs[i])]);
-  for (let k = 1; k < 12; k++) rim.push([D.guardX, mix(zl(D.guardX), zt(D.guardX), k / 12)]);
-  for (let i = 0; i < n; i++) rim.push([xs[i], zt(xs[i])]);
-  const at = (i, x, r) => { const a = Math.asin((rim[i][1] - zc) / (RECESS + lip)); return [x, r * Math.cos(a), zc + r * Math.sin(a)]; };
+  const rims = [
+    xs.map(x => [x, zl(x)]).reverse(),
+    Array.from({ length: 13 }, (_, k) => [D.guardX, mix(zl(D.guardX), zt(D.guardX), k / 12)]),
+    xs.map(x => [x, zt(x)]),
+  ];
   const put = (o, p) => { o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; };
-  steel.push(
-    patch(rim.length, 2, (i, j, o) => put(o, j ? at(i, rim[i][0] - lip, RECESS) : at(i, rim[i][0], RECESS + lip)), [1, -1, 0]),
-    patch(rim.length, 4, (i, j, o) => put(o, at(i, mix(rim[i][0] - lip, 18.7, j / 3), RECESS)), [0, -1, 0], { shade: x => mix(0.15, 0.4, smooth(19.6, 20.9, x)) }),
-  );
+  for (const rim of rims) {
+    const at = (i, x, r) => { const a = Math.asin((rim[i][1] - zc) / (RECESS + lip)); return [x, r * Math.cos(a), zc + r * Math.sin(a)]; };
+    steel.push(
+      patch(rim.length, 2, (i, j, o) => put(o, j ? at(i, rim[i][0] - lip, RECESS) : at(i, rim[i][0], RECESS + lip)), [1, -1, 0]),
+      patch(rim.length, 4, (i, j, o) => put(o, at(i, mix(rim[i][0] - lip, 18.7, j / 3), RECESS)), [0, -1, 0], { shade: x => mix(0.15, 0.4, smooth(19.6, 20.9, x)) }),
+    );
+  }
   const mirror = (g) => {
     const q = g.clone(), p = q.attributes.position, nn = q.attributes.normal, ix = q.index.array;
     for (let i = 0; i < p.count; i++) { p.setY(i, -p.getY(i)); nn.setY(i, -nn.getY(i)); }
@@ -297,10 +334,10 @@ const domeAt = (r) => CROWN.dome - CROWN.domeR + Math.sqrt(CROWN.domeR ** 2 - r 
 
 function monogram() {
   const k = 0.96;                                   // the picture's scale at the crown's end, which is nearest the camera
-  let line = ease([...S_HALF, ...S_HALF.map(([x, y]) => [-x, -y])], 2).map(([x, y]) => [x * k, y * k]);
+  let line = ease([...S_HALF, ...S_HALF.map(([x, y]) => [-x, -y])], 3).map(([x, y]) => [x * k, y * k]);
   if (polyArea(line) < 0) line.reverse();
   // inset and height; the first two rows lie on the dome round the letter and darken towards it, as its foot does on the picture
-  const steps = [[-0.1, 0.004], [-0.015, 0.012], [0, 0.03], [0.035, 0.12], [0.08, CROWN.relief]], rings = steps.map(([d]) => (d ? insetPoly(line, d) : line));
+  const steps = [[-0.05, 0.004], [-0.01, 0.012], [0, 0.03], [0.035, 0.12], [0.08, CROWN.relief]], rings = steps.map(([d]) => (d ? insetPoly(line, d) : line));
   const wall = gridGeo(steps.length, line.length, (i, j, o) => { const [x, y] = rings[i][j]; o[0] = x; o[1] = y; o[2] = domeAt(Math.hypot(x, y)) + steps[i][1]; },
     null, { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = [0.95, 0.3, 0.2, 0.6, 1][i]; } });
   const top = rings[steps.length - 1], P = [], N = [], C = [], idx = [];
@@ -388,7 +425,7 @@ function midCase() {
   return { steel, satin, inside };
 }
 
-export function buildCase({ M, F, report }) {
+export function buildCase({ M, F, renderer, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   const mid = midCase(), lug = lugs(), guard = guards(), wind = crown();
@@ -397,13 +434,16 @@ export function buildCase({ M, F, report }) {
   const topSteel = F.steelAO.clone();
   topSteel.name = 'lug tops';
   topSteel.envMapRotation.set(-2.576, -1.463, 1.634);
+  topSteel.envMapIntensity = 0.84;                  // [R] the tops are 200 of 255 on the maker's front picture
 
+  const body = steelFor(F, renderer), edges = steelFor(F, renderer, true);
   const parts = [
-    ['mid-case', [...mid.steel, ...lug.steel, ...guard.steel], F.steelAO],
+    ['mid-case', [...mid.steel, ...lug.steel, ...guard.steel], body.mat],
+    ['lug edges', lug.steep, edges.mat],
     ['lug tops', lug.tops, topSteel],
     ['case satin', [...mid.satin, ...lug.under, ...guard.under], M.brushedAO],
     ['movement holder', [mid.inside], M.dark],
-    ['crown', wind, F.steelAO],
+    ['crown', wind, body.mat],
   ];
   let triangles = 0;
   for (const [name, list, mat] of parts) {
@@ -421,5 +461,5 @@ export function buildCase({ M, F, report }) {
   must(D.crownR < RECESS - 0.2, 'the crown rubs on its guards');
   must(triangles < 90000, `${triangles} triangles`);
   report.caseBuild = { triangles, meshes: parts.length };
-  return { group, dispose() { topSteel.dispose(); } };
+  return { group, dispose() { topSteel.dispose(); body.dispose(); edges.dispose(); } };
 }

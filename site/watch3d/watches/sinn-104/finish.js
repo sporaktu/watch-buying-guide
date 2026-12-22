@@ -22,22 +22,26 @@ const band = (v, at, half, ease) => soft(at - half - ease, at - half, v) * (1 - 
 
 /**
  * What the polished case mirrors. A STATED TRICK: the kit's studio is dark to left and right, which turns this watch's broad
- * flat lug sides and its flank black, where every photograph has them pale with a few soft dark bands. This room is a
- * light grey tent with a grey patch straight ahead of each side, a dark line low down toward the viewer and dark poles.
+ * flat lug sides and its flank black, where every photograph has them pale with soft dark bands. This room is a light grey
+ * tent: darker behind the watch, so that a lug's side stands off from its top; a grey patch straight out to each side, which
+ * draws the dark band down the middle of the flank and the dark flat of the crown guards; a dark line low down toward the
+ * viewer; and dark poles. It is nowhere black.
  */
 function caseLight(x, y, z) {
-  let v = 0.86 - 0.18 * soft(0.1, 0.9, -z) + 0.12 * soft(0.2, 0.8, y);
-  v *= 1 - 0.42 * band(Math.abs(x), 1, 0.012, 0.03) - 0.3 * soft(0.93, 1, Math.abs(z));
-  v *= 1 - 0.6 * band(z, 0.3, 0.035, 0.05);
+  let v = 0.9 - 0.48 * soft(0.25, 0.85, -z) + 0.08 * soft(0.2, 0.8, y);
+  v *= 1 - 0.76 * soft(0.75, 0.95, Math.abs(x)) * band(y, 0, 0.12, 0.28);
+  v *= 1 - 0.66 * band(z, 0.3, 0.035, 0.05);
   v *= 1 - 0.55 * band(Math.abs(y), 0.72, 0.05, 0.06);
   return v;
 }
 
-/** What the bracelet's polished pads mirror: brighter toward the outside of the loop, one soft dark shape across it. */
+/**
+ * What the bracelet's polished pads mirror: slanting light and dark bands round the watch, 60 degrees from one to the next,
+ * so that every pad shows a pale part and a dark part with an edge between them, as in the photographs.
+ */
 function padLight(x, y, z) {
-  let v = 0.72 + 0.24 * soft(-0.3, 0.6, z) + 0.1 * soft(0.3, 0.9, Math.abs(x));
-  v *= 1 - 0.55 * band(y * 0.8 + x * 0.35, 0.18, 0.08, 0.12);
-  return v * (1 - 0.3 * soft(0.55, 0.95, -y));
+  const u = (Math.atan2(z, y) / (Math.PI / 3) + 0.62 * x + 6.3) % 1;
+  return 0.17 + 0.78 * soft(0.02, 0.12, u) * (1 - 0.35 * soft(0.12, 0.6, u)) * (1 - soft(0.62, 0.84, u));
 }
 
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
@@ -66,8 +70,8 @@ export function makeFinish(M, renderer) {
   F.steelAO = steel(M.polishedAO, 'case');    // the same with vertex colours as shading (needs a color attribute)
   F.pad = steel(M.polishedAO, 'pad');         // polished centre links, and every small polished edge of bracelet and clasp
   F.pad.roughness = 0.05;
-  F.insert = new THREE.MeshPhysicalMaterial({ color: COL.insert, metalness: 0.25, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 });
-  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xf8fbff, metalness: 0, roughness: 0.6, specularIntensity: 0.4, clearcoat: 0.28, clearcoatRoughness: 0.04, envMapIntensity: 0.62 });
+  F.insert = new THREE.MeshPhysicalMaterial({ color: COL.insert, metalness: 0, roughness: 0.5, specularIntensity: 0.45, clearcoat: 0.22, clearcoatRoughness: 0.25 });
+  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xf8f9f8, metalness: 0, roughness: 0.6, specularIntensity: 0.4, clearcoat: 0.28, clearcoatRoughness: 0.04, envMapIntensity: 0.62 });
   F.wheel = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.75, envMapIntensity: 0.62 });   // day and date discs
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.lume = M.lume.clone();

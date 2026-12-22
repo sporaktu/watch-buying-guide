@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, gridGeo, lathe, merge, bevelPlate, roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
+import { steelFor } from './case.js';
 
 const [BOTTOM, TOP] = D.bezelZ;
 // NOT IN DIMS: the teeth, off the maker's front picture unrolled at 24 px a degree. Between two lands lie seven notches,
@@ -280,7 +281,7 @@ function crystalRing() {
   return { steel, dark };
 }
 
-export function buildBezel({ M, F, report }) {
+export function buildBezel({ M, F, renderer, report }) {
   const group = new THREE.Group(), ring = new THREE.Group();
   group.name = 'bezel'; ring.name = 'bezel ring';
   const own = [], keep = (m, name) => { m.name = name; own.push(m); return m; };
@@ -292,8 +293,8 @@ export function buildBezel({ M, F, report }) {
     to.add(m);
   };
 
-  const [ri, ro] = D.insertR, marks = print();
-  add(ring, merge([...steelRing(), ...SCREW.at.flatMap((_, k) => screwLand(k))]), F.steelAO, 'bezel steel');
+  const [ri, ro] = D.insertR, marks = print(), steel = steelFor(F, renderer);
+  add(ring, merge([...steelRing(), ...SCREW.at.flatMap((_, k) => screwLand(k))]), steel.mat, 'bezel steel');
   add(ring, lathe([
     [[ro, 8.9], [ro, D.insertZ[1] - 0.05]],
     [[ro, D.insertZ[1] - 0.05], [ro - 0.02, D.insertZ[1] - 0.015], [ro - 0.08, insertZ(ro - 0.08)]],
@@ -302,12 +303,12 @@ export function buildBezel({ M, F, report }) {
   ], { segs: 300 }), F.insert, 'bezel insert');
   // the black line round the insert, and the floor between it and the crystal's ring
   add(ring, lathe([[[RIM.inner + 0.03, 8.97], [ro - 0.03, 8.97]], [[ri + 0.03, 9.3], [D.ringR[1] - 0.03, 9.3]]], { segs: 200 }), M.gasket, 'bezel gaps', { cast: false });
-  add(ring, marks.g, keep(new THREE.MeshStandardMaterial({ color: COL.numeral, metalness: 0, roughness: 0.55 }), 'bezel print'), 'bezel print', { cast: false });
+  add(ring, marks.g, keep(new THREE.MeshStandardMaterial({ color: COL.numeral, metalness: 0, roughness: 0.6, envMapIntensity: 0.55 }), 'bezel print'), 'bezel print', { cast: false });
   add(ring, triangle(), F.lume, 'bezel triangle', { cast: false });
   group.add(ring);
 
   const hold = crystalRing(), glass = crystal(M);
-  add(group, hold.steel, F.steelAO, 'crystal ring');
+  add(group, hold.steel, steel.mat, 'crystal ring');
   // [R] through the crystal's edge the seat shows a deep blue-black with a soft sheen
   add(group, hold.dark, keep(new THREE.MeshPhysicalMaterial({ color: 0x10121a, metalness: 0.2, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 }), 'glass seat'), 'glass seat', { cast: false });
   for (const m of glass.meshes) { triangles += m.geometry.index.count / 3; group.add(m); }
@@ -321,5 +322,5 @@ export function buildBezel({ M, F, report }) {
   must(D.crystalR < D.ringR[1], 'the crystal is wider than its ring');
   must(triangles < 130000, `${triangles} triangles`);
   report.bezelBuild = { triangles, meshes: ring.children.length + group.children.length - 1 };
-  return { group, ring, dispose() { for (const m of own) m.dispose(); } };
+  return { group, ring, dispose() { steel.dispose(); for (const m of own) m.dispose(); } };
 }
