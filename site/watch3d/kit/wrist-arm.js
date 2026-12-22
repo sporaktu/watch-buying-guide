@@ -13,7 +13,7 @@ const bell = (v, s) => exp(-0.5 * (v / s) ** 2);
 // and 26, under the watch and bracelet, it does not change: there it is exactly the section the bracelet is fitted to.
 // Towards the elbow it fills out on the thumb's side; the little finger's side runs nearly straight.
 const ALONG = [
-  [-330, 54, 48, 2.05, -5, -17], [-215, 50, 43, 2.1, -4, -14.5], [-130, 43, 36, 2.25, -2.2, -14], [-76, 35.6, 29.5, 2.5, -0.9, -9], [-52, 32.3, 26.8, 2.9, -0.3, -3.6], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
+  [-330, 54, 48, 2.05, -5, -17], [-215, 50, 43, 2.1, -4, -14.5], [-130, 42.5, 36, 2.25, -2.2, -16], [-76, 34.9, 29.5, 2.5, -0.9, -9.7], [-52, 32.2, 26.8, 2.9, -0.3, -3.8], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
   [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [44, 31, 24, 2.8, -0.4, 0.6], [62, 34, 21, 2.6, -1, 1.2], [92, 40, 16, 2.4, -2.4, 2],
 ];
 function section(x) {
