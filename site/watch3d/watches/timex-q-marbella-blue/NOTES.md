@@ -153,13 +153,14 @@ All on the graphics card (ANGLE, NVIDIA GeForce RTX 5090), 22 December 2026.
 | Six views, strict, studio light, display case and night | exit 0 each, no warnings |
 | `checkDims()` | nothing; made to fail once with a wrong thickness (exit 1) |
 | Loop check | pass, 149 mm round, links 8 and 7; made to fail once with a wrong pitch (exit 1) |
-| Polished faces gone black, both lights, six views | none; darkest patch 75 of 255 |
+| Polished faces gone black, both lights, six views, the back's mirror included | none; the darkest hundredth is 75 of 255 |
 | Back's wording against its ground, five angles in each light | reads; see Known faults |
 | Wrist at 160, 193 and 215 mm | deepest 0.25 mm (limit 0.29) |
 | Hands against the machine's clock; seconds rest on whole seconds | pass |
 | Dragging, the six view buttons, day and night with a real pointer | pass |
 | Flat dial from its still, at 23:59:58 and live, without 3D | clean |
 | Console on opening, by either name | clean |
+| Phone version (`?quality=light`), six views and two close-ups | clean; dial print and back wording still read |
 | `data.mjs --check`, `embeds.mjs --check` | pass |
 | GMT-Master II, before and after | the same 736,705 triangles and 253 draw calls |
 
