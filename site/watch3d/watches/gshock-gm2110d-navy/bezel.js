@@ -49,6 +49,30 @@ function walls(pairs, z0, z1) {
   return g;
 }
 
+/**
+ * A STATED TRICK. Hairlines spread what they mirror across themselves, so a face brushed in circles shows a pale fan towards each light. The
+ * kit's grain reads the room once, straight ahead, and a flat ring came out as one tone. Here seven readings across the hairline of two pale
+ * walls, at 3 and at 9, set how strong the mirrored room is: Casio's picture is pale at 9 and 3 and grey at 12 [R]. It follows the eye.
+ */
+function spread(m) {
+  const first = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    first.call(m, shader, renderer);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRing, vEye;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRing = position; vEye = ( inverse( modelMatrix ) * vec4( cameraPosition, 1.0 ) ).xyz - position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRing, vEye;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec2 out2 = normalize( vRing.xy ); vec3 eye = normalize( vEye ); float walls = 0.0;
+        for ( int i = - 3; i <= 3; i ++ ) {
+          float q = float( i ) / 3.5, slope = 0.59 * q / sqrt( 1.0 - q * q );          // equal shares of a GGX surface's slopes, as kit/brushed.js
+          float x = reflect( - eye, normalize( vec3( out2 * slope, 1.0 ) ) ).x;
+          walls += smoothstep( 0.12, 0.6, abs( x ) ) * ( x < 0.0 ? 1.0 : 0.85 ) / 7.0;
+        }
+        reflectedLight.indirectSpecular *= 0.72 + 1.5 * walls; }`);
+  };
+  m.customProgramCacheKey = () => key.call(m) + ' gm-2110d ring';
+}
+
 export async function buildBezel({ M, F }) {
   const group = new THREE.Group(), add = (g, m, name) => { const o = new THREE.Mesh(g, m); if (name) o.name = name; group.add(o); return o; };
   group.name = 'bezel';
@@ -58,6 +82,7 @@ export async function buildBezel({ M, F }) {
   const face = flats([{ outer: rim, holes: [bore, ...text.map(l => l.outer)] }, ...text.flatMap(l => l.holes.map(h => ({ outer: h, holes: [] })))], D.faceZ);
   // brushed in circles about the dial's middle [M] "circular hairline finish"
   const hairline = finishMaterial('grain', { color: 0xabb1b3, roughness: 0.3, anisotropy: 0.74, measures: [0.07, 0, 0, 0], relief: 0.07, tone: 0.2, glare: 0.4 });
+  spread(hairline);
   add(face, hairline, 'face');
 
   // The engraving: leaning polished walls down to a pale, matt floor.

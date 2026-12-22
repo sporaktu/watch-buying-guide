@@ -82,6 +82,9 @@ Nothing else glows. The LED is not lume: it lights only when LIGHT is pressed.
 - The polished steel mirrors a room of its own, painted in `finish.js` (a pale tent with dark gaps; wide bars for the bracelet), because
   the kit's studio is dark at the sides, where most of this mirror faces. In the display case it keeps a dim copy of that room, so that
   no polished face goes black.
+- The ring's hairline face spreads two pale walls, at 3 and 9, across its scratches (`spread()` in `bezel.js`). The kit's `grain` reads the
+  room once, straight ahead, and gave the flat ring one tone. The fans follow the eye.
+- In the classic light the brushed parts mirror four soft bars painted round the bracelet, for the same reason.
 - The two facets of a hand are lit as if 2.4 times steeper: there is 0.3 mm of height for a hand, and lit truly both came out as one tone.
 - The brushed lines on the bracelet are twice the kit's strength, after press close-ups.
 - A press is taken on an unseen ball round each button's face, larger than the button.
@@ -99,8 +102,7 @@ throughout; the button's travel 0.4. Read off pictures and good to about 0.3 mm:
 
 ## Known faults
 
-- The ring's hairline face is more even than on Casio's picture, which runs from #7e8689 at 12 to #d2d7da at 9; ours is up to 20% darker
-  at 3 and 9 in the display-case light and up to 30% in the classic light.
+- In the classic light the ring's face at 9 is 14% darker than on Casio's picture; elsewhere, and in the display-case light, it is within 10%.
 - In the classic light the lume and the hands' inlays are about 20% too pale. In the display-case light, the default, they are within 10%.
 - The flange at 2 o'clock is about 23% paler than on Casio's picture, which has it in shadow.
 - The back's outer ring of words is faint from some angles in the display-case light.
@@ -120,7 +122,7 @@ MEASURES
 CHECKS
 
 Close-up cameras (`az,el,dist,x,y,z`): dial 0,0,60,0,0,4; lcd 0,0,34,5,-3,4; tilt 38,18,60,0,0,4; guards 62,8,48,17,0,2;
-button -70,10,34,-18,6,2; lug 28,38,42,9,17,1; links 88,4,46,8,27,-10; profile 90,4,80,0,0,-4; cover 180,0,56,0,-12,-60;
+button -70,10,34,-18,6,2; lug 28,38,42,9,17,1; links 88,4,46,8,27,-10; profile 90,4,80,0,0,-4; cover 180,0,78,0,-12,-60;
 blades 20,-40,110,0,-10,-50; backface 146,8,110,0,0,-2; underside 200,-20,60,0,12,-2.
 
 ## Not checked

@@ -58,6 +58,13 @@ const LIGHTS = {
     float u = fract( atan( d.z, d.y ) / 2.0943951 + 0.4 * d.x + 7.2 );          // three bars round: more, and a tab's small round shows stripes
     return 0.3 + 0.68 * easeIn( 0.04, 0.24, u ) * ( 1.0 - easeIn( 0.52, 0.86, u ) );
   }`,
+  // the brushed parts: soft bars round the bracelet, so that every link runs from one tone into another. They must not lean with d.x: a
+  // brushed face spreads what it mirrors sideways, and leaning bars average out to one grey.
+  satin: `${GLSL}
+  float light( vec3 d ) {
+    float u = fract( atan( d.z, d.y ) / 1.5707963 + 0.12 );                    // four bars round
+    return 0.2 + 0.8 * easeIn( 0.0, 0.5, u ) * ( 1.0 - easeIn( 0.5, 1.0, u ) );
+  }`,
 };
 
 function makeRoom(renderer, light) {
@@ -107,7 +114,7 @@ const LINES = 2;   // [R] this bracelet's scratches show more than the kit's fin
 
 /** The materials. renderer may be missing (node): then the polished steels mirror the studio like the kit's. */
 export function makeFinish(M, renderer) {
-  const F = {}, rooms = renderer ? { case: makeRoom(renderer, LIGHTS.case), band: makeRoom(renderer, LIGHTS.band) } : {};
+  const F = {}, rooms = renderer ? { case: makeRoom(renderer, LIGHTS.case), band: makeRoom(renderer, LIGHTS.band), satin: makeRoom(renderer, LIGHTS.satin) } : {};
   const steel = (base, room) => {
     const m = rooms[room] ? new MirrorSteel().copy(base) : base.clone();
     if (rooms[room]) { m.light = LIGHTS[room]; m.envMap = m.own = rooms[room].texture; m.envMapIntensity = 1; }
@@ -123,7 +130,8 @@ export function makeFinish(M, renderer) {
   F.brushed = M.brushed.clone();              // satin: guards, lug ends, bracelet, clasp cover. uv = mm / BRUSH_TILE, u along the grain
   F.brushedAO = M.brushedAO.clone();
   for (const m of [F.brushed, F.brushedAO]) m.normalScale.multiplyScalar(LINES);
-  F.face = M.brushed.clone();                 // the ring's circular hairline face: u runs round the watch
+  // a room of their own in the classic light; the display case brings its own
+  if (rooms.satin) for (const m of [F.brushed, F.brushedAO]) { m.envMap = rooms.satin.texture; m.envMapIntensity = 1; }
   F.marker = M.brushed.clone();               // the markers' and the hands' fine lengthwise lines
   F.marker.color.set(0xd6d9da); F.marker.roughness = 0.2;
   F.dial = plain(COL.dial, 0.42, { metalness: 0.35, clearcoat: 0.12, clearcoatRoughness: 0.3 });   // navy lacquer over a metal ground
