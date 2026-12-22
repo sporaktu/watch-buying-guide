@@ -247,15 +247,15 @@ function plainArm(state) {
   return new THREE.ShaderMaterial({
     uniforms: { ...state }, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: `uniform mat3 toRoom; varying vec3 vP, vN, vArm; void main() { vArm = ( modelMatrix * vec4( position, 1.0 ) ).xyz * 1000.0; vP = toRoom * vArm / 1000.0; vN = toRoom * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
-    fragmentShader: `varying vec3 vP, vN, vArm; ${LIT}
-      void main() { float near = 1.0 - 0.3 * exp( - dot( vArm.xy, vArm.xy ) / 900.0 ); gl_FragColor = vec4( vec3( 0.80, 0.62, 0.53 ) * lit( vP, normalize( vN ) ) * near * gain, 1.0 ); }`,
+    fragmentShader: `uniform vec3 skin; varying vec3 vP, vN, vArm; ${LIT}
+      void main() { float near = 1.0 - 0.3 * exp( - dot( vArm.xy, vArm.xy ) / 900.0 ); gl_FragColor = vec4( skin * lit( vP, normalize( vN ) ) * near * gain, 1.0 ); }`,
   });
 }
 
 /** The room: { scene, group, state, triangles, bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
- *  the arm is held); state holds the shader's dusk (0 day to 1) and gain. */
+ *  the arm is held); state holds the shader's dusk (0 day to 1) and gain, and the skin's colour as the steel mirrors it. */
 export function makeRoom() {
-  const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, toRoom: { value: new THREE.Matrix3() } };
+  const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, toRoom: { value: new THREE.Matrix3() }, skin: { value: new THREE.Vector3() } };
   const geometry = buildMesh(), mesh = new THREE.Mesh(geometry, roomMaterial(state)), scene = new THREE.Scene(), armSkin = plainArm(state);
   mesh.frustumCulled = false; scene.add(mesh);
   const turn = new THREE.Matrix4();
