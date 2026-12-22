@@ -18,6 +18,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { D, checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
+import { paleStudio } from './room.js';
 import { AXES, MODELS, modelOf } from './models.js';
 
 export const about = {
@@ -99,6 +100,8 @@ export async function build({ M, renderer, frozen = false, model = null }) {
     }
     freeMaterials(v.F);
   };
+  const room = paleStudio(renderer);
+  for (const m of [M.polished, M.polishedAO]) m.envMap = room.texture;     // before any part copies them
   const steelF = makeFinish(M, MODELS[0]), steel = await make(PARTS, steelF, MODELS[0], report);
   const base = { ...report }, fixed = report.warnings;
   let worn = null, built = { ...steel }, asked = 0, disposed = false;
@@ -201,6 +204,7 @@ export async function build({ M, renderer, frozen = false, model = null }) {
     canvas.removeEventListener('pointerdown', onDown, true);
     window.removeEventListener('pointermove', onMove);
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
+    room.dispose();
     freeMaterials(steelF); if (worn) freeMaterials(worn.F);
   };
   return { group, tick, press, dispose, report, setModel, get model() { return worn.look.ref; } };
