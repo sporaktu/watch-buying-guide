@@ -129,7 +129,7 @@ export function makeFinish(M, renderer, metal = 'steel') {
     polishedAO: mirrorOf(M.polishedAO, body, bright),    // the same with grey vertex colours (black without them)
     brushed: satin(M.brushed),       // grain along U, UVs in mm / BRUSH_TILE
     brushedAO: satin(M.brushedAO),   // the same with grey vertex colours
-    blasted: sandy(new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x96989a, metalness: 1, roughness: 0.62, envMap: room && room.texture })), // the underside
+    blasted: sandy(new THREE.MeshStandardMaterial({ color: gold ? 0xb89267 : 0x96989a, metalness: 1, roughness: 0.62, envMap: room && room.texture })), // the underside
     // white gold: bezel screws on both watches; markers, hands and monogram on the steel one
     white: mirrorOf(M.polished, 0xdcdcdb, bright),
     marker: mirrorOf(M.polished, gold ? YELLOW : 0xcfd1d3, bright, 0.17),   // softer: on bevels a pixel wide a true mirror breaks into beads
