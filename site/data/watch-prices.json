@@ -60,9 +60,12 @@
   ]
  },
  "black-bay-pro-opaline": {
-  "amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16",
+  "versions": {
+   "M79470-0004": {"amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"},
+   "M79470-0001": {"amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"}
+  },
   "market": [
-   {"grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
+   {"for": "the M79470-0004 (opaline dial, steel bracelet)", "match": {"dial": "opaline", "band": "bracelet"}, "grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
   ]
  },
  "casio-a1000d": {
