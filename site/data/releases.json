@@ -543,25 +543,19 @@
   "id": 20,
   "date": "2026-11-24",
   "title": "Softer light on the watch face",
-  "notes": [
-   "The light that follows your pointer across the watch face is now broad and diffuse, not a bright spot."
-  ]
+  "notes": ["The light that follows your pointer across the watch face is now broad and diffuse, not a bright spot."]
  },
  {
   "id": 19,
   "date": "2026-11-24",
   "title": "The bell moved beside the watch face",
-  "notes": [
-   "The bell now floats at the top left of the watch face, and the notes open in a window over the page."
-  ]
+  "notes": ["The bell now floats at the top left of the watch face, and the notes open in a window over the page."]
  },
  {
   "id": 18,
   "date": "2026-11-24",
   "title": "What's new: release notes behind the bell",
-  "notes": [
-   "The bell beside the watch face opens these notes. It shows a red dot when there is something you haven't read."
-  ]
+  "notes": ["The bell beside the watch face opens these notes. It shows a red dot when there is something you haven't read."]
  },
  {
   "id": 15,
@@ -578,92 +572,35 @@
   "id": 16,
   "date": "2026-11-24",
   "title": "New pick: the Trafford Crossroads S 40 Fern",
-  "notes": [
-   "A Texas-made watch joins the picks, with its photo, movement and where to buy it."
-  ]
+  "notes": ["A Texas-made watch joins the picks, with its photo, movement and where to buy it."]
  },
- {
-  "id": 14,
-  "date": "2026-11-24",
-  "title": "Brand index: Maen added"
- },
- {
-  "id": 13,
-  "date": "2026-11-22",
-  "title": "New pick: the Tudor Black Bay Chrono \"Flamingo Blue\""
- },
+ {"id":14,"date":"2026-11-24","title":"Brand index: Maen added"},
+ {"id":13,"date":"2026-11-22","title":"New pick: the Tudor Black Bay Chrono \"Flamingo Blue\""},
  {
   "id": 12,
   "date": "2026-11-22",
   "title": "Six more travel watches, and a second time zone filter",
-  "notes": [
-   "Six picks that show a second time zone, chosen around the Black Bay GMT.",
-   "A new filter above the picks shows only the travel watches."
-  ]
+  "notes": ["Six picks that show a second time zone, chosen around the Black Bay GMT.","A new filter above the picks shows only the travel watches."]
  },
- {
-  "id": 11,
-  "date": "2026-11-22",
-  "title": "New pick: the Tudor Black Bay GMT with the opaline dial"
- },
- {
-  "id": 10,
-  "date": "2026-11-21",
-  "title": "Sinn cards corrected: the clasp has six positions, not six steps"
- },
+ {"id":11,"date":"2026-11-22","title":"New pick: the Tudor Black Bay GMT with the opaline dial"},
+ {"id":10,"date":"2026-11-21","title":"Sinn cards corrected: the clasp has six positions, not six steps"},
  {
   "id": 9,
   "date": "2026-11-21",
   "title": "Bracelet, clasp and strap details on every pick",
-  "notes": [
-   "Each pick now says how its bracelet or strap adjusts and what clasp it has.",
-   "Two new filters: easy to adjust, and folding clasp."
-  ]
+  "notes": ["Each pick now says how its bracelet or strap adjusts and what clasp it has.","Two new filters: easy to adjust, and folding clasp."]
  },
- {
-  "id": 8,
-  "date": "2026-11-21",
-  "title": "Seven extra tough picks with hardened cases"
- },
- {
-  "id": 7,
-  "date": "2026-11-21",
-  "title": "A thirty-first masthead dial: a slide-rule chronograph"
- },
- {
-  "id": 6,
-  "date": "2026-11-21",
-  "title": "Slide rule explained as a times table you set, with sums worked in steps"
- },
+ {"id":8,"date":"2026-11-21","title":"Seven extra tough picks with hardened cases"},
+ {"id":7,"date":"2026-11-21","title":"A thirty-first masthead dial: a slide-rule chronograph"},
+ {"id":6,"date":"2026-11-21","title":"Slide rule explained as a times table you set, with sums worked in steps"},
  {
   "id": 5,
   "date": "2026-11-19",
   "title": "Six more chronographs, and working models to try",
-  "notes": [
-   "How to use each chronograph function, with models you can operate on the page."
-  ]
+  "notes": ["How to use each chronograph function, with models you can operate on the page."]
  },
- {
-  "id": 4,
-  "date": "2026-11-19",
-  "title": "Photos for the 14 picks of 41mm and up"
- },
- {
-  "id": 3,
-  "date": "2026-11-19",
-  "title": "Picks for larger wrists",
-  "notes": [
-   "Watches from 41 to 43mm, and advice on choosing a size."
-  ]
- },
- {
-  "id": 2,
-  "date": "2026-11-17",
-  "title": "Phone layout: the dial is full width and centred"
- },
- {
-  "id": 1,
-  "date": "2026-11-17",
-  "title": "The dial's lamp follows the tilt of your phone"
- }
+ {"id":4,"date":"2026-11-19","title":"Photos for the 14 picks of 41mm and up"},
+ {"id":3,"date":"2026-11-19","title":"Picks for larger wrists","notes":["Watches from 41 to 43mm, and advice on choosing a size."]},
+ {"id":2,"date":"2026-11-17","title":"Phone layout: the dial is full width and centred"},
+ {"id":1,"date":"2026-11-17","title":"The dial's lamp follows the tilt of your phone"}
 ]
