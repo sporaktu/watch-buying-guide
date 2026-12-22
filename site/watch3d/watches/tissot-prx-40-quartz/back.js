@@ -81,7 +81,8 @@ export async function buildBack({ M, F, report }) {
   // a cut's walls are torn metal, not a mirror: one this narrow would break up into dashes round every curve
   const cut = F.cut.clone(), steel = satinSteel(M, { least: 0.24 });
   Object.assign(cut, { metalness: 0.9, roughness: 0.42 });
-  const mats = { polished: M.polished, brushed: steel.plain, satin: M.satin, shade: steel.shaded, dark: F.gap, cut, floor: F.cut };
+  // the ring takes the head's paler room: in the kit's it went black along half its length in the side, back and clasp views
+  const mats = { polished: F.mirror, brushed: steel.plain, satin: M.satin, shade: steel.shaded, dark: F.gap, cut, floor: F.cut };
   out.brushed.push(...out.plate); delete out.plate;             // one material, one call
   let triangles = 0;
   for (const [k, list] of Object.entries(out)) {
