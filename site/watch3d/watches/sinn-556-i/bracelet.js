@@ -1,0 +1,105 @@
+// The solid H-link bracelet, satin all over: the end links between the lugs, five H links and six centre pieces in each
+// half, hinged as on the watch (band.js), and the screws at the joints. Not async and no canvas: node runs it for the
+// loop check (tools/watch3d-loopcheck.mjs).
+import * as THREE from '../../vendor/three.module.js';
+import { merge } from '../../kit/geo.js';
+import { reportLoop } from '../../kit/loop.js';
+import { BAND, solveBand, widthAt, bow } from './band.js';
+import { profile, bar, place, triangles } from './links.js';
+import { D, lugInner } from './dims.js';
+
+export const BRACELET = BAND;
+
+const T = BAND.thickness / 2;
+export const CORNER = 1.0;                 // [R] radius of a centre piece's corners, and of the cut-outs', seen from above
+const SHOULDER = 1.0, HEEL = 0.6;          // [R] side picture: how a link's outer and wrist corners are rounded
+const mesh = (list, m, name) => { const o = new THREE.Mesh(merge(list.map(g => (g.index ? g.toNonIndexed() : g))), m); o.name = name; o.castShadow = o.receiveShadow = true; return o; };
+
+/** A centre piece in its own frame, its two pins on y = -1.5 and 1.5. */
+export function centrePiece(o, sOff) {
+  const L = o.lenC / 2, hw = o.centre / 2, r = CORNER, marks = [];
+  for (const u of [0.04, 0.12, 0.25, 0.42, 0.62, 0.82, 1]) marks.push(-L + u * r, L - u * r);
+  const P = profile({ s0: -L, s1: L, up: T + o.proud, down: T - 0.1, rTop: SHOULDER, rBot: HEEL, R: o.archR, lift: -bow(o.spanC / 2, 0, o.archR), marks, nc: 9 });
+  const out = (s) => { const u = 1 - Math.min(1, Math.max(0, L - Math.abs(s)) / r); return hw - r * (1 - Math.sqrt(Math.max(0, 1 - u * u))); };
+  return bar(P, { out, edge: 0.4, sOff, endGrey: 0.55 });
+}
+
+/** The cut-out a centre piece sits in, from s = a to s = b, with the points its rounded corners need. */
+export function cutOut(o, a, b, open) {
+  const r = CORNER, marks = [], way = open > 0 ? 1 : -1, at = open > 0 ? a : b;
+  for (const u of [-0.004, 0, 0.03, 0.12, 0.25, 0.42, 0.62, 0.82, 1]) marks.push(at + way * u * r);
+  return { gap: { a: open > 0 ? a : a - 1, b: open > 0 ? b + 1 : b, half: o.cut / 2, r }, marks };
+}
+
+function hLink(o, sOff) {
+  const L = o.lenH / 2, B = o.bridge / 2, g1 = cutOut(o, B, L, 1), g0 = cutOut(o, -L, -B, -1);
+  const P = profile({ s0: -L, s1: L, up: T, down: T, rTop: SHOULDER, rBot: HEEL, R: o.archR, lift: -bow(o.spanH / 2, 0, o.archR), marks: [...g0.marks, ...g1.marks], nc: 7 });
+  return bar(P, { out: (s) => widthAt(sOff + s, o) / 2, gaps: [g0.gap, g1.gap], edge: 0.32, sOff });
+}
+
+/** The end link: from under the bezel along the lugs' own line to a round end about its pin, cut out for the first centre piece. */
+function endLink(o) {
+  const [py, pz] = o.pin0, P = [], r = 1.22, notch = 19.45, up = (y) => lugInner(y) - 0.12;
+  const marks = [-0.004, 0, 0.03, 0.12, 0.25, 0.42, 0.62, 0.82, 1].map(u => notch + u * CORNER);
+  const put = (y, z) => P.push({ y, z, s: y });
+  const ys = [15.8, 16.6, 17.4, 18.2, 19, ...marks, 20.9, 21.3];
+  for (const y of ys) put(y, -0.75 - (y - 15.8) * 0.31);                                   // the underside, a little below the lugs'
+  for (let i = 0; i <= 14; i++) { const a = (-75 + 135 * i / 14) * Math.PI / 180; put(py + r * Math.cos(a), pz + r * Math.sin(a) + 0.12 * Math.max(0, Math.sin(a))); }
+  for (const y of [22.05, 21.75, ...ys.slice().reverse()]) put(y, up(y));
+  return bar(P, { out: () => o.widthLug / 2, gaps: [{ a: notch, b: 30, half: o.cut / 2, r: CORNER }], edge: 0.1, sOff: -D.barY, endGrey: 0.55 });
+}
+
+/** Something dark inside every joint, so no daylight shows between two links, and the pins themselves. */
+function joint(o, W) {
+  const s = o.spanC / 2, L = [];
+  const sheet = new THREE.BoxGeometry(W - 1.4, o.spanC + 0.6, 1.0).toNonIndexed(); L.push(sheet);
+  for (const y of [-s, s]) { const g = new THREE.CylinderGeometry(0.55, 0.55, W - 0.9, 14).toNonIndexed(); g.rotateZ(Math.PI / 2); g.translate(0, y, 0); L.push(g); }
+  return L;
+}
+
+/** A screw's head in the side of a link: a round face with a hexagon socket [R, the maker's picture of the open clasp]. */
+function screwHead(x, y) {
+  const face = new THREE.RingGeometry(0.3, 0.66, 24, 1).toNonIndexed(), hex = new THREE.CircleGeometry(0.34, 6).toNonIndexed(), rim = new THREE.RingGeometry(0.66, 0.74, 24, 1).toNonIndexed();
+  const turn = (g, d) => { g.rotateY(-Math.PI / 2); g.translate(-x - d, y, 0); return g; };
+  return { face: turn(face, 0.012), dark: [turn(hex, 0.008), turn(rim, 0.006)] };
+}
+
+export function buildBracelet({ M, report }) {
+  const o = BAND, { L, failures, summary } = solveBand(o);
+  if (report) report.bracelet = summary;
+  const group = new THREE.Group(); group.name = 'bracelet';
+  if (L) {
+    const H = [], C = [], dark = [], heads = [], socket = [];
+    for (const half of L.halves) {
+      const side = half.side;
+      H.push(...endLink(o).map(g => (side ? g.rotateZ(Math.PI) : g)));
+      half.pieces.forEach((p) => {
+        const mid = [(p.a[0] + p.b[0]) / 2, (p.a[1] + p.b[1]) / 2], set = g => place(g, mid, p.h, side);
+        if (p.kind === 'H') {
+          H.push(...hLink(o, p.s).map(set));
+          for (const y of [-o.spanH / 2, o.spanH / 2]) {
+            // the screws go in from the 9 o'clock side: the side pictured from 3 o'clock shows none
+            const s = screwHead(widthAt(p.s + y, o) / 2 + 0.002, y);
+            const flip = g => (side ? turnFaces(g.scale(-1, 1, 1)) : g);   // the 6 o'clock half is turned round, so its 9 is the other way
+            heads.push(set(flip(s.face))); socket.push(...s.dark.map(flip).map(set));
+          }
+        } else {
+          C.push(...centrePiece(o, p.s).map(set));
+          dark.push(...joint(o, widthAt(p.s, o)).map(set));
+        }
+      });
+    }
+    const AO = M && M.brushedAO;
+    group.add(mesh(H, AO, 'H links'), mesh(C, AO, 'centre pieces'), mesh(dark, M && M.gasket, 'bracelet joints'), mesh(heads, M && M.satin, 'bracelet screws'), mesh(socket, M && M.gasket, 'bracelet sockets'));
+    summary.triangles = triangles(group);
+  }
+  reportLoop(report, 'bracelet', failures);
+  return { group };
+}
+
+/** Turn a mirrored piece's triangles the right way out again. */
+function turnFaces(g) {
+  for (const a of Object.values(g.attributes)) for (let i = 0; i < a.count; i += 3) for (let k = 0; k < a.itemSize; k++) { const t = a.array[(i + 1) * a.itemSize + k]; a.array[(i + 1) * a.itemSize + k] = a.array[(i + 2) * a.itemSize + k]; a.array[(i + 2) * a.itemSize + k] = t; }
+  g.computeVertexNormals();
+  return g;
+}
