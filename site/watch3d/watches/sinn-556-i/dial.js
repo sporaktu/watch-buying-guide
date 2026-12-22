@@ -2,7 +2,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { planarUV, bevelPlate, roundPoly, merge, gridGeo } from '../../kit/geo.js';
 import { mmCanvas, DEG } from '../../kit/type.js';
-import { fillSinn, strokeLine, strokeArc } from './logo.js';
+import { fillSinn, typeLine, strokeArc } from './logo.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
 
@@ -11,12 +11,12 @@ const HALF = 15.4;                                   // half-extent of the paint
 // are bolder and closer than the maker's picture draws them
 const MARK = { r0: 13.58, r1: 15.0, w: 0.38 };       // minute marks: white print, they do not glow
 const HOUR = { r0: 10.97, r1: 15.01, w: 0.92, r3: 11.96, high: 0.09 };   // hour bars; the one at 3 is cut short for the date
-const DATE = { x0: 8.88, x1: 11.65, y: 1.06, cap: 1.52, z: 3.62 };
+const DATE = { x0: 8.88, x1: 11.65, y: 1.06, ink: 1.52, pen: 0.21, z: 3.62 };
 const TEXT = [
-  { t: 'AUTOMATIK', y: -6.55, cap: 0.68, fit: 6.45, weight: 0.2 },
+  { t: 'AUTOMATIK', y: -6.55, ink: 0.66, pen: 0.125, fit: 6.4, squeeze: 1.5 },
   // on the foot of the dial, reading upright: "Made in" left of 6, "Germany" right of it (clock angles of their middles)
-  { t: 'Made in', r: 12.87, deg: 191.2, cap: 0.5, fit: 2.9, weight: 0.15 },
-  { t: 'Germany', r: 12.87, deg: 167.55, cap: 0.5, fit: 3.05, weight: 0.15 },
+  { t: 'Made in', r: 12.87, deg: 191.2, cap: 0.45, fit: 2.9, weight: 0.16 },
+  { t: 'Germany', r: 12.87, deg: 167.55, cap: 0.45, fit: 3.05, weight: 0.16 },
 ];
 const SCRIPT = { x: -0.42, y: 5.93, w: 6.45 };
 
@@ -34,7 +34,7 @@ function paint(x) {
   x.save(); x.translate(SCRIPT.x, SCRIPT.y); fillSinn(x, SCRIPT.w); x.restore();
   for (const l of TEXT) {
     if (l.r) strokeArc(x, l.t, l.r, l.deg, l.cap, l.fit, { weight: l.weight, inward: true });
-    else { x.save(); x.translate(0, l.y); strokeLine(x, l.t, l.cap, l.fit, { weight: l.weight }); x.restore(); }
+    else { x.save(); x.translate(0, l.y); typeLine(x, l.t, l.ink, l.pen, l.fit, { squeeze: l.squeeze }); x.restore(); }
   }
 }
 
@@ -73,8 +73,8 @@ export async function buildDial({ M, F }) {
     if (d === shown) return;
     shown = d;
     dx.setTransform(1, 0, 0, 1, 0, 0); dx.fillStyle = '#0b0b0d'; dx.fillRect(0, 0, 512, 384);
-    dx.setTransform(k, 0, 0, -k, 256, 192); dx.strokeStyle = COL.print; dx.lineCap = 'round'; dx.lineJoin = 'round';
-    strokeLine(dx, String(d), DATE.cap, 0, { weight: 0.165, gap: 0.12 });
+    dx.setTransform(k, 0, 0, -k, 256, 192); dx.strokeStyle = COL.print;
+    typeLine(dx, String(d), DATE.ink, DATE.pen, 0, { gap: 0.14 });
     dmap.needsUpdate = true;
   };
 

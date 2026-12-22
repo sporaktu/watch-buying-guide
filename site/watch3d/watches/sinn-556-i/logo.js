@@ -70,7 +70,7 @@ const G = {
   1: [0.28, ['M', 0, 0.76, 'C', 0.14, 0.78, 0.24, 0.88, 0.25, 1, 'L', 0.25, 0]],
   2: [0.54, ['M', 0.02, 0.7, 'C', 0.02, 1.1, 0.54, 1.1, 0.54, 0.72, 'C', 0.54, 0.45, 0.06, 0.36, 0, 0, 'L', 0.55, 0]],
   3: [0.54, ['M', 0.03, 0.76, 'C', 0.06, 1.08, 0.52, 1.08, 0.52, 0.76, 'C', 0.52, 0.6, 0.4, 0.53, 0.22, 0.53, 'C', 0.42, 0.53, 0.55, 0.44, 0.55, 0.27, 'C', 0.55, -0.08, 0.03, -0.1, 0, 0.24]],
-  4: [0.6, ['M', 0.44, 0, 'L', 0.44, 1, 'L', 0, 0.28, 'L', 0.6, 0.28]],
+  4: [0.62, ['M', 0.44, 0, 'L', 0.44, 1, 'L', 0.3, 1, 'L', 0, 0.28, 'L', 0.62, 0.28]],
   5: [0.54, ['M', 0.5, 1, 'L', 0.1, 1, 'L', 0.04, 0.5, 'C', 0.2, 0.7, 0.55, 0.64, 0.55, 0.32, 'C', 0.55, -0.08, 0.03, -0.1, 0, 0.22]],
   6: [0.54, ['M', 0.5, 0.78, 'C', 0.44, 1.08, 0, 1.12, 0, 0.42, 'C', 0, -0.14, 0.55, -0.14, 0.55, 0.32, 'C', 0.55, 0.7, 0.06, 0.7, 0.01, 0.34]],
   7: [0.54, ['M', 0, 1, 'L', 0.54, 1, 'C', 0.34, 0.72, 0.2, 0.36, 0.17, 0]],
@@ -94,6 +94,16 @@ function run(str, cap, fit, { squeeze = 1, weight = 0.14, gap = 0.2 } = {}) {
   let at = -total / 2;
   w.forEach((v, i) => { out.push([str[i], at + v / 2, v]); at += v + g; });
   return { out, total };
+}
+/**
+ * A straight line of type with flat ends, as print has them: `ink` is the height of the capitals from edge to edge and
+ * `pen` the width of a stroke, both mm. Strokes are drawn a little long and cut off level at the top and foot.
+ */
+export function typeLine(x, str, ink, pen, fit, o = {}) {
+  const cap = ink - pen;
+  x.save(); x.lineCap = 'square'; x.lineJoin = 'miter'; x.miterLimit = 8;
+  x.beginPath(); x.rect(-20, -ink / 2, 40, ink); x.clip();
+  strokeLine(x, str, cap, fit, { ...o, weight: pen / cap }); x.restore();
 }
 /** Stroke a straight line of text, capitals `cap` tall, centred on the origin. Uses the current strokeStyle and line caps. */
 export function strokeLine(x, str, cap, fit, o = {}) {

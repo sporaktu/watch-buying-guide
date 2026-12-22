@@ -80,20 +80,23 @@ function guards() {
   const parts = [], R = D.pocketR, zc = D.crownZ, e = 0.16;
   const cut = (z) => Math.sqrt(Math.max(0, R * R - (z - zc) * (z - zc)));
   for (const sy of [1, -1]) {
-    const nz = 14, ny = 40, zs = [];
-    for (let j = 0; j <= nz; j++) zs.push(j / nz);
+    const nz = 14, ny = 96;
+    // distance along the face, for the grain
+    const along = (y) => { let s = 0, p = 0; for (let k = 1; k <= 60; k++) { const u = y * k / 60, d = guardSide(u) - guardSide(p); s += Math.hypot(u - p, d); p = u; } return s; };
     // outer face, its upper edge turned over
     const z = (j) => { const t = j / nz; return t < 0.7 ? D.guardTop * 0.965 * t / 0.7 : D.guardTop - e + e * Math.sin((t - 0.7) / 0.3 * Math.PI / 2); };
     const inset = (j) => { const t = j / nz; return t < 0.7 ? 0 : e * (1 - Math.cos((t - 0.7) / 0.3 * Math.PI / 2)); };
-    const yAt = (i, j) => { const a = cut(z(j)); return a + (7.5 - a) * i / ny; };
+    // level lines on both sides of the shoulder, whose corner would otherwise come out toothed
+    const C = 4.84, n1 = 12, n2 = 30, yFrom = (a, i) => (i <= n1 ? a + (C - a) * i / n1 : i <= n2 ? C + 0.24 * (i - n1) / (n2 - n1) : C + 0.24 + (7.5 - C - 0.24) * (i - n2) / (ny - n2));
+    const yAt = (i, j) => yFrom(cut(z(j)), i);
     parts.push(gridGeo(ny + 1, nz + 1, (i, j, o) => { const y = yAt(i, j); o[0] = guardSide(y) - inset(j); o[1] = sy * y; o[2] = z(j); },
-      (i, j, o) => { o[0] = sy * yAt(i, j) / BRUSH_TILE; o[1] = z(j) / BRUSH_TILE; }, { flip: sy < 0 }));
+      (i, j, o) => { o[0] = sy * along(yAt(i, j)) / BRUSH_TILE; o[1] = z(j) / BRUSH_TILE; }, { flip: sy < 0 }));
     // flat top, in to the case's round
-    const yt = (i) => cut(D.guardTop) + (7.5 - cut(D.guardTop)) * i / ny;
+    const yt = (i) => yFrom(cut(D.guardTop), i);
     parts.push(gridGeo(ny + 1, 4, (i, j, o) => { const y = yt(i), x0 = guardSide(y) - e, x1 = Math.sqrt(19.1 * 19.1 - y * y); o[0] = x0 + (Math.min(x1, x0) - x0) * j / 3; o[1] = sy * y; o[2] = D.guardTop; },
       (i, j, o) => { o[0] = sy * yt(i) / BRUSH_TILE; o[1] = (guardSide(yt(i)) - j * 0.6) / BRUSH_TILE; }, { flip: sy < 0 }));
     // underside
-    parts.push(gridGeo(ny + 1, 4, (i, j, o) => { const y = cut(0) + (7.5 - cut(0)) * i / ny, x0 = guardSide(y); o[0] = x0 + (17 - x0) * j / 3; o[1] = sy * y; o[2] = 0; },
+    parts.push(gridGeo(ny + 1, 4, (i, j, o) => { const y = yFrom(cut(0), i), x0 = guardSide(y); o[0] = x0 + (17 - x0) * j / 3; o[1] = sy * y; o[2] = 0; },
       (i, j, o) => { o[0] = sy * i / ny; o[1] = j / 3; }, { flip: sy > 0 }));
     // the pocket's wall
     const a0 = Math.asin((0 - zc) / R), a1 = Math.asin((D.guardTop - zc) / R);
@@ -108,9 +111,9 @@ const DOME = (r) => D.crownOut - 0.1 - (3.35 - Math.sqrt(3.35 * 3.35 - r * r));
 
 /** The S on the crown's end: a block letter with square ends, raised on the dome [R]. Its top at +Y, facing +Z. */
 function letterS() {
-  const w = 0.74, h = 1.02, t = 0.2;     // half width, half height, half the stroke
+  const w = 1.36, h = 1.12, t = 0.29;     // half width, half height, half the stroke: wider than it is tall
   // the middle line, walked from the upper end to the lower, as an even-width band
-  const mid = roundPoly([[w - t, 0.4, 0], [w - t, h - t, 0.24], [-w + t, h - t, 0.3], [-w + t, 0.02, 0.3], [w - t, -0.02, 0.3], [w - t, -h + t, 0.3], [-w + t, -h + t, 0.24], [-w + t, -0.4, 0]], 0.24, 5);
+  const mid = roundPoly([[w - t, 0.36, 0], [w - t, h - t, 0.36], [-w + t, h - t, 0.4], [-w + t, 0.06, 0.4], [w - t, -0.06, 0.4], [w - t, -h + t, 0.4], [-w + t, -h + t, 0.36], [-w + t, -0.36, 0]], 0.3, 7);
   const fine = [];
   mid.forEach((p, i) => { const b = mid[i + 1]; fine.push(p); if (b) { const n = Math.floor(Math.hypot(b[0] - p[0], b[1] - p[1]) / 0.07); for (let k = 1; k < n; k++) fine.push([p[0] + (b[0] - p[0]) * k / n, p[1] + (b[1] - p[1]) * k / n]); } });
   // across the stroke: up the wall, over a narrow bevel, along the flat top and down again
@@ -141,7 +144,9 @@ function crown(M, F) {
   const cap = [[r - deep - 0.02, x1 - 0.02], [r - deep - 0.05, x1 + 0.1]];
   const dome = []; for (let i = 0; i <= 14; i++) { const q = 2.6 * (1 - i / 14); dome.push([q, DOME(q)]); }
   const rim = [[2.68, x1 + 0.1], [2.74, x1 + 0.2], [2.72, x1 + 0.3], [2.6, DOME(2.6)]];
-  const ends = lathe([[[r - deep - 0.05, x1 + 0.01], [2.62, x1 + 0.02]], cap, rim, dome, [[1.4, x0], [r - deep, x0]]], { segs: 96 });
+  const ends = lathe([[[r - deep - 0.05, x1 + 0.01], [2.62, x1 + 0.02]], cap, rim, dome, [[1.4, x0], [r - deep, x0]]], { segs: 144 });
+  // the end is satin straight across, not turned: the grain runs from the dial side to the back
+  { const p = ends.attributes.position, t = ends.attributes.uv; for (let i = 0; i < p.count; i++) t.setXY(i, p.getY(i) / BRUSH_TILE, p.getX(i) / BRUSH_TILE); }
   // the letter follows the dome, 0.13 proud, each of its faces flat
   const s = letterS().toNonIndexed(); s.computeVertexNormals();
   const turn = (geo) => { geo.rotateZ(Math.PI / 2); geo.rotateY(Math.PI / 2); geo.translate(0, 0, D.crownZ); return geo; };
@@ -166,12 +171,17 @@ export async function buildCase({ M, F, report }) {
     [[D.backR - 0.4, D.ringZ], [D.ringR - 0.1, D.ringZ]], arc(D.ringR - 0.1, D.ringZ + 0.1, 0.1, -Math.PI / 2, 0, 4),
     [[D.ringR, D.ringZ + 0.1], [D.ringR, 0.02]], [[D.ringR, 0.02], [r, 0.02]],
     [[r, 0.02], [r, D.flankTop - 0.1]], [[r, D.flankTop - 0.1], [r - 0.06, D.flankTop - 0.04]], [[r - 0.06, D.flankTop - 0.04], [17.5, D.flankTop - 0.04]],
-  ], { segs: 200 }));
+  ], { segs: 540 }));
   group.add(mesh(merge(satin.map(g => (g.index ? g.toNonIndexed() : g))), F.steel, 'mid-case'));
   // the shadow gap under the bezel's foot, and the tube in the crown's pocket
   const dark = [lathe([[[18.7, D.flankTop - 0.05], [18.7, D.bezelZ0 + 0.1]]], { segs: 120 })];
   const tube = new THREE.CylinderGeometry(2.55, 2.55, 1.6, 40).toNonIndexed(); tube.rotateZ(Math.PI / 2); tube.translate(19.0, 0, D.crownZ);
   dark.push(tube);
+  // the pocket's floor lies in the crown's shadow all round
+  dark.push(gridGeo(2, 73, (i, j, o) => {
+    const a = TAU * j / 72, s = Math.sin(a), far = Math.min(D.pocketR - 0.01, s > 0 ? (D.guardTop - 0.02 - D.crownZ) / s : s < 0 ? (D.crownZ - 0.02) / -s : 99), q = i ? far : Math.min(1.7, far - 0.05);
+    o[0] = 19.25; o[1] = q * Math.cos(a); o[2] = D.crownZ + q * s;
+  }, (i, j, o) => { o[0] = i; o[1] = j / 72; }));
   // the drilled lug holes: a dark bore with the spring bar's end in it
   const bars = [], lean = Math.atan((outline(D.barY - 0.4) - outline(D.barY + 0.4)) / 0.8);   // the lug's side leans in toward the tip
   for (const sx of [1, -1]) for (const sy of [1, -1]) {

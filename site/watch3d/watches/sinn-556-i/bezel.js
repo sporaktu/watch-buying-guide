@@ -33,7 +33,7 @@ export async function buildBezel({ M, F }) {
     [[D.bezelR - 0.03, D.bezelSlopeZ + 0.02], [D.bezelFlat + 0.04, t - 0.035], [D.bezelFlat, t]],
     [[D.bezelR, D.bezelZ0 + 0.06], [D.bezelR, D.bezelSlopeZ - 0.04], [D.bezelR - 0.03, D.bezelSlopeZ + 0.02]],
     [[16.0, D.bezelZ0], [D.bezelR - 0.06, D.bezelZ0], [D.bezelR, D.bezelZ0 + 0.06]],
-  ]), { segs: 240 });
+  ]), { segs: 720 });     // fine steps: the satin's highlight is worked out a triangle at a time
   group.add(mesh(steel, F.steel, 'bezel ring'));
 
   // the ring round the dial, leaning out as it rises
