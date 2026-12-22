@@ -22,6 +22,7 @@ export const SIZES = {
   'farer-pembroke-iii': { diameter: 40, thickness: 11.7, lugToLug: 44 },   // M M M
   'farer-resolute-iii': { diameter: 39, thickness: 11.8, lugToLug: 45 },   // M M M
   'formex-aria': { diameter: 40, thickness: 6.9, lugToLug: 45.45 },   // M M M
+  'formex-essence-39-white': { diameter: 39, thickness: 10, lugToLug: 45.5 },   // M M M; two reviews measured 10.5 thick
   'glashutte-original-seaq': { diameter: 39.5, thickness: 12.15, lugToLug: 47.5 },   // M M P
   'gmt-master-ii': { diameter: 40, thickness: 12, lugToLug: 48 },   // P P P
   'gmt-master-ii-126720vtnr': { diameter: 40, thickness: 12, lugToLug: 48 },   // M P P
