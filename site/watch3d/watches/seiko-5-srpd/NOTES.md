@@ -68,7 +68,7 @@ No photograph of this watch glowing was found, so the green is an estimate from 
   put their own rooms in its place.
 - **The case's underside takes the display case's soft lamps**: one flat mirror there showed a single dark patch of the room.
 - The wall round the dial shows what lies under it on the dial, computed for each point, because the studio's reflections
-  know nothing of the dial. Lamps' glints on it are held down, or they shone blue at night.
+  know nothing of the dial. A lamp's glint on it is never brighter than the light on the dial allows, or it shone blue at night.
 - The bezel's print is drawn as bare metal with a coarse grain, as the maker's picture shows it, a little coarser than real
   so that it still reads at the size of the page.
 - Each link's top is shaped for its own joints, so that the bracelet reads as one band. Real links are all alike.

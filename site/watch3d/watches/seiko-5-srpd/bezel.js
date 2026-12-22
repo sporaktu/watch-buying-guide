@@ -209,6 +209,18 @@ export async function buildBezel({ M, F, report, look }) {
   ring.add(part(scale(), print, 'bezel scale', { cast: false }));
   // Fixed: the black line between insert and glass, and the polished seat seen through the glass's edge.
   const wall = F.wall.clone(); wall.color.setHex(look.wall); made.push(wall);
+  // as on the dial's part of this wall: a lamp's glint is never brighter than the light of the room allows, or it shines blue at night
+  wall.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    #ifdef USE_ENVMAP
+    {
+      float lit = dot( getIBLIrradiance( normal ), vec3( 0.3333 ) ) * RECIPROCAL_PI;
+      vec3 hue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 0.001 ) );
+      reflectedLight.directSpecular = min( reflectedLight.directSpecular, 0.5 * lit * hue );
+    }
+    #endif`);
+  };
+  wall.customProgramCacheKey = () => 'srpd-bezel-wall';
   group.add(ring,
     part(lathe([[[D.insertR0 + 0.05, Z - 0.35], [D.glassR + 0.02, Z - 0.12]]], { segs: 200 }), M.gasket, 'crystal gasket', { cast: false }),
     part(lathe([[[D.glassR, Z - 0.1], [D.chapterR + 0.42, D.seatZ - 0.05]]], { segs: 240 }), wall, 'crystal seat', { cast: false }),
