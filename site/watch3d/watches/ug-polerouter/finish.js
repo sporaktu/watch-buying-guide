@@ -24,9 +24,10 @@ export function makeFinish(M, rooms) {
     m.color.set(color);
     return calm(m, keep);
   };
-  // Brushed steel: satin with a soft reflection, its strokes finer than the kit's. Textures are cloned, the kit shares them.
+  // Brushed steel: the kit's own, with its soft reflection drawn out across the grain (kit/brushed.js), in this watch's room and
+  // with finer strokes. Roughness stays the kit's unless a part says otherwise. Textures are cloned, the kit shares them.
   const fine = new Map();
-  const brushed = (base, room, color, roughness) => {
+  const brushed = (base, room, color, roughness = base.roughness) => {
     const m = make(base, room, color, { roughness }, 0.2);
     for (const key of ['map', 'normalMap']) {
       const t = m[key];
@@ -40,8 +41,8 @@ export function makeFinish(M, rooms) {
   // case.js
   F.case = make(M.polished, rooms.case, 0xeff0f1, { roughness: 0.04 });
   F.caseAO = make(M.polishedAO, rooms.case, 0xeff0f1, { roughness: 0.04 });
-  F.flank = brushed(M.brushed, rooms.brush, 0xd4d5d6, 0.33);
-  F.flankAO = brushed(M.brushedAO, rooms.brush, 0xd4d5d6, 0.33);
+  F.flank = brushed(M.brushed, rooms.brush, 0xd4d5d6);
+  F.flankAO = brushed(M.brushedAO, rooms.brush, 0xd4d5d6);
   F.crown = make(M.polished, rooms.crown, 0xe6e7e8, { roughness: 0.06 });
   F.crownAO = make(M.polishedAO, rooms.crown, 0xe6e7e8, { roughness: 0.06 });
   // bezel.js
@@ -49,12 +50,12 @@ export function makeFinish(M, rooms) {
   // back.js
   F.backAO = make(M.polishedAO, rooms.back, 0xeceded, { roughness: 0.06 });
   // bracelet.js: satin brick tops, polished end bevels, brushed side bars
-  F.brick = brushed(M.brushedAO, rooms.brush, 0xd8d9da, 0.3);
+  F.brick = brushed(M.brushedAO, rooms.brush, 0xd8d9da);
   F.bevel = make(M.polishedAO, rooms.bevel, 0xeff0f1, { roughness: 0.07 });
-  F.side = brushed(M.brushedAO, rooms.brush, 0xd0d1d2, 0.34);
+  F.side = brushed(M.brushedAO, rooms.brush, 0xd0d1d2, 0.27);
   // clasp.js
   F.clasp = make(M.polishedAO, rooms.clasp, 0xe9eaeb, { roughness: 0.08 });
-  F.claspBrushed = brushed(M.brushedAO, rooms.clasp, 0xd4d5d6, 0.32);
+  F.claspBrushed = brushed(M.brushedAO, rooms.clasp, 0xd4d5d6);
   // dial.js and hands.js
   F.ring = make(M.polished, rooms.brush, 0xdfe1e3, { roughness: 0.22 });
   F.applied = make(M.rhodium, rooms.case, 0xf0f1f2, { roughness: 0.06 });

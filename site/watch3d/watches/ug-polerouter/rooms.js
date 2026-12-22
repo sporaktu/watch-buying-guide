@@ -12,7 +12,7 @@ const ROOMS = {
     float ay = abs( d.y ), ax = abs( d.x );
     float v = mix( 0.42, 1.0, smoothstep( - 0.25, 0.9, d.z ) ) * ( 1.0 + 0.14 * d.y );
     v *= 1.0 - 0.35 * smoothstep( 0.35, 0.8, ay );
-    v = mix( v, 0.08, bar( ay, 0.80, 0.91, 0.03 ) * smoothstep( 0.1, 0.3, d.z ) * ( 1.0 - smoothstep( 0.4, 0.6, ax ) ) );
+    v = mix( v, 0.24, bar( ay, 0.78, 0.96, 0.1 ) * smoothstep( 0.0, 0.4, d.z ) * ( 1.0 - smoothstep( 0.3, 0.7, ax ) ) );
     v = mix( v, 0.62, smoothstep( 0.6, 0.85, ax ) );
     return v * mix( 0.6, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );`,
   // The bezel's polished slope looks at one ring of directions, so the room is written round the clock: white at 12, dark
@@ -29,7 +29,8 @@ const ROOMS = {
     return mix( mix( 0.12, 1.25, strip ), 0.95, smoothstep( 0.5, 0.85, ax ) );`,
   // Brushed steel: one wide soft light in front, so both halves of the bracelet read alike.
   brush: `
-    float v = mix( 0.16, 0.86, smoothstep( - 0.15, 0.97, d.z ) );
+    float v = mix( 0.24, 0.9, smoothstep( - 0.15, 0.97, d.z ) );
+    v += 0.75 * smoothstep( 0.6, 0.95, abs( d.y ) ) * smoothstep( - 0.75, - 0.1, d.z );
     v += 0.4 * smoothstep( 0.1, 0.8, - d.z );
     v *= 1.0 - 0.3 * bar( abs( d.y ), 0.45, 0.7, 0.14 );
     return v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );`,
