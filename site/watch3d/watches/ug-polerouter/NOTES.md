@@ -86,3 +86,5 @@ lume photograph was found.
 - Blue, red/green/blue at 9.5 to 11.3 mm, maker against model: upper right 0/75/113 and 0/75/118, lower right 0/81/120 and
   0/69/109, lower left 0/39/61 and 0/44/72, upper left 0/84/125 and 0/98/152. Nearer the middle the upper right is lighter than
   the maker's: 0/35/56 against 0/73/116.
+- Seen from below, the dial looks straight into the upper lamp and all four quarters went one bright blue: median 213, where the maker's
+  brightest hundredth is 196. dial.js caps the light by tilt, so the front view keeps its fitted figures.

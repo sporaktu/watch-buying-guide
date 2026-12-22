@@ -394,7 +394,10 @@ function blue(kind, base, { measures, haze, tone = 0.15 }) {
         }
         float seen = mix( fan / all, discHaze( mirrored( geometryNormal, geometryViewDir ) ), ${haze.toFixed(3)} );
         iblIrradiance = irradiance = vec3( 0.0 );        // light from all round would lift every quarter alike and hide the brushing
-        radiance = vec3( 1.4 * ( 1.0 - exp( - seen / 1.351 ) ) * envMapIntensity );     // a film's shoulder: facing a lamp the blue stays blue
+        // A film's shoulder: facing a lamp the blue stays blue. Tipped away from the eye the disc looks straight into the upper lamp,
+        // so the shoulder comes sooner there, at the brightest blue on the maker's pictures; straight on nothing changes.
+        float most = mix( 0.6, 1.4, smoothstep( 0.80, 0.98, dot( geometryNormal, geometryViewDir ) ) );
+        radiance = vec3( most * ( 1.0 - exp( - seen * 1.036 / most ) ) * envMapIntensity );
         ${KEY_SHADOW.replace('SHADED', '0.4')}
       }`);
   });
