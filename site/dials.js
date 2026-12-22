@@ -863,8 +863,7 @@
   // first: the face shown on arrival, which writes the address only if the address named a face (a bare one stays bare).
   function show(i, first) {
     idx = i; render(i); mark(i);
-    // The case, for band.js, which draws the bracelet or strap to suit it.
-    el.dataset.cs = D[i].cs || 'round'; el.dataset.cf = D[i].cf || STEEL; document.dispatchEvent(new Event('wbm-dial'));
+    document.dispatchEvent(new Event('wbm-dial'));
     if (pick) { fill(); pick.value = lineOf(i); face.sync(); }
     if (pinBtn) { const on = pinned === i; pinBtn.setAttribute('aria-pressed', on); pinBtn.textContent = on ? 'Pinned' : 'Pin'; pinBtn.title = on ? 'Unpin this dial' : 'Keep this dial on every visit'; }
     if ((!first || asked !== null) && !onSharePath()) address({ dial: slug(D[i].n) });
