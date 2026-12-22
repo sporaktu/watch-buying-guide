@@ -46,6 +46,32 @@ const FIGURES = {
   8: [0.58, (x) => { x.ellipse(0.29, 0.765, 0.235, 0.235, 0, 0, 7); x.moveTo(0.58, 0.265); x.ellipse(0.29, 0.265, 0.29, 0.265, 0, 0, 7); }],
   9: [0.56, (x) => { x.moveTo(0.1, 0); x.quadraticCurveTo(0.51, 0.32, 0.56, 0.71); x.arc(0.28, 0.72, 0.28, 0, 2 * Math.PI); }],
 };
+/**
+ * TRICK: the soft shadow the applied markers and the AP throw on the dial, drawn once. The stage's lamps are too many to
+ * leave one, and without it gold letters on a gold dial cannot be read. It falls towards half past four, as in the
+ * maker's pictures [R]. Returns a texture, black with the shade in its alpha, over the square of half a side `half`.
+ */
+function appliedShade(half, outline) {
+  const c = document.createElement('canvas'), size = c.width = c.height = 1024, x = c.getContext('2d'), k = size / (2 * half), away = 3 * size;
+  const path = () => {
+    x.beginPath();
+    for (let h = 1; h <= 12; h++) if (h !== 3) for (const s of h === 12 ? [-1, 1] : [0]) {
+      const w = (h === 12 ? D.marker12W : D.markerW) / 2, off = s * (D.marker12W + D.marker12Gap) / 2, a = h * 30 * DEG;
+      const at = (u, r) => [(off + u) * Math.cos(a) + r * Math.sin(a), r * Math.cos(a) - (off + u) * Math.sin(a)];
+      [[-w, D.markerR0], [w, D.markerR0], [w, D.markerR1], [-w, D.markerR1]].forEach(([u, r], i) => x[i ? 'lineTo' : 'moveTo'](...at(u, r)));
+      x.closePath();
+    }
+    for (const l of outline) { l.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](p.x, p.y)); x.closePath(); }
+  };
+  x.setTransform(k, 0, 0, -k, size / 2 - away, size / 2);      // the shapes stand off the canvas; only their shadow falls on it
+  for (const [shift, soft, dark] of [[0.09, 0.1, 0.75], [0.02, 0.05, 0.6]]) {   // [E] the cast shadow, and the dark line at the foot
+    x.shadowColor = `rgba(0,0,0,${dark})`; x.shadowBlur = 2 * soft * k; x.shadowOffsetX = away + shift * k; x.shadowOffsetY = shift * k;
+    path(); x.fill('evenodd');
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 const FIG = 1.54, FIG_LINE = 0.12, FIG_GAP = 0.26;   // [R] height between the strokes' middles, their width, and the space between figures
 
 function drawDate(ctx, V, day, half) {
@@ -147,11 +173,24 @@ export async function buildDial({ M, F, V, renderer }) {
   const [edge, bowl, , legs] = MONOGRAM[0], shape = new THREE.Shape(at(edge));      // the slot is left out: the bar fills it
   shape.holes = [bowl, legs].map(h => new THREE.Path(at(h)));
   const logo = new THREE.ExtrudeGeometry(shape, { depth: LOGO_TOP - D.grooveZ - 0.02, bevelThickness: 0.02, bevelSize: 0.02, bevelOffset: -0.02, bevelSegments: 1, curveSegments: 5 });
-  add(logo.translate(0, 0, D.grooveZ), F.marker, 'applied monogram', true);
-  const frost = F.white.clone(), I = INLAY;
-  frost.roughness = 0.5; frost.color.set(F.marker.color).multiplyScalar(0.95);
-  free.push(frost);
-  add(merge([barFace(I.y0, I.y1, I.h, LOGO_TOP + 0.012), bar(I.y0, I.y1, I.h, [[[0, LOGO_TOP - 0.02], [0, LOGO_TOP + 0.012]]])]).translate(I.x, 0, 0), frost, 'monogram inlay');
+  logo.translate(0, 0, D.grooveZ);
+  // The letters' face is slightly crowned: a true flat shows one patch of the room and lay on the dial as an even grey, where
+  // the maker's runs from light at the top to dark at the foot [R]. A slope that grows evenly needs no more corners.
+  const place = logo.attributes.position, slope = logo.attributes.normal, middle = (D.logoTop + D.logoBase) / 2;
+  for (let n = 0; n < place.count; n++) {
+    if (slope.getZ(n) < 0.99) continue;
+    const u = 0.1 * place.getX(n), v = 0.12 * (place.getY(n) - middle), l = Math.hypot(u, v, 1);
+    slope.setXYZ(n, u / l, v / l, 1 / l);
+  }
+  const tone = (rough, white, k) => { const m = F.marker.clone(); m.roughness = rough; m.color.lerp(new THREE.Color(0xffffff), white).multiplyScalar(k); free.push(m); return m; };
+  const I = INLAY, top = LOGO_TOP;
+  add(logo, tone(0.17, 0.12, 1.45), 'applied monogram', true);                       // [R] paler than the markers' rims
+  add(barFace(I.y0 - 0.04, I.y1 + 0.04, I.h + 0.04, top + 0.02).translate(I.x, 0, 0), tone(0.4, 0, 0.3), 'monogram slot');
+  add(merge([barFace(I.y0, I.y1, I.h, top + 0.04), bar(I.y0, I.y1, I.h, [[[0, top - 0.02], [0, top + 0.04]]])]).translate(I.x, 0, 0), tone(0.5, 0.12, 1.5), 'monogram inlay');
+  const reach = D.markerR1 + 0.6, shade = appliedShade(reach, [edge, bowl, legs].map(at));
+  const dusk = new THREE.MeshBasicMaterial({ map: shade, transparent: true, depthWrite: false });
+  free.push(shade, dusk);
+  add(new THREE.PlaneGeometry(2 * reach, 2 * reach).translate(0, 0, D.dialZ + 0.012), dusk, 'applied shade').renderOrder = -1;   // before the glass
 
   // --- the date: a sloped frame in the dial's colour, the disc under it ---
   const lacquer = own(new THREE.MeshPhysicalMaterial({ color: V.dial.frame, metalness: 1, roughness: 0.2, side: THREE.DoubleSide, emissive: V.dial.dark, emissiveIntensity: 0.4 }));

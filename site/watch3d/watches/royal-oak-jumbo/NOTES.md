@@ -152,6 +152,7 @@ On the graphics card (GeForce RTX 5090) in the original light, unless it says ot
 | `checkDims()` | no failures, and seen to fail: 37 of the 109 figures trip a check when moved 0.6 mm |
 | `tools/watch3d-loopcheck.mjs` | PASS; with three links a half it fails, as it should |
 | `tools/data.mjs --check`, `tools/embeds.mjs --check` | both pass |
+| Live page | opens in 1.4 s; clock and date right (3:58, the 22nd); wrist view works; no console messages |
 | Flat still | baked on the software renderer, this watch only |
 
 Close-up cameras (`az,el,dist,x,y,z`): dial `0,0,45,0,3,4`; bezel `28,25,55,11,11,6`; crown `70,8,50,20,0,3`; lug
