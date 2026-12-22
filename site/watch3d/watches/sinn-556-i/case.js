@@ -187,10 +187,10 @@ export async function buildCase({ M, F, report }) {
   for (const sx of [1, -1]) for (const sy of [1, -1]) {
     const x = outline(D.barY), hole = new THREE.CylinderGeometry(D.barR, D.barR, 0.02, 24).toNonIndexed(); hole.rotateZ(Math.PI / 2 + lean * sx * sy); hole.translate(sx * (x + 0.004), sy * D.barY, D.barZ);
     dark.push(hole);
-    const pin = new THREE.CylinderGeometry(0.3, 0.3, 0.03, 20).toNonIndexed(); pin.rotateZ(Math.PI / 2 + lean * sx * sy); pin.translate(sx * (x + 0.012), sy * D.barY, D.barZ);
+    const pin = new THREE.CylinderGeometry(0.24, 0.24, 0.02, 20).toNonIndexed(); pin.rotateZ(Math.PI / 2 + lean * sx * sy); pin.translate(sx * (x + 0.012), sy * D.barY, D.barZ);
     bars.push(pin);
   }
-  group.add(mesh(merge(dark.map(g => (g.index ? g.toNonIndexed() : g))), M.gasket, 'case gaps'), mesh(merge(bars), M.satin, 'spring bar ends'));
+  group.add(mesh(merge(dark.map(g => (g.index ? g.toNonIndexed() : g))), M.gasket, 'case gaps'), mesh(merge(bars), F.shade, 'spring bar ends'));
   group.add(crown(M, F));
   let triangles = 0; group.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   report.case = { triangles, teeth: TEETH };

@@ -43,6 +43,8 @@ export function makeFinish(M) {
   // the grain runs along U and the highlight stretches across it, hence the quarter turn
   F.steel = new THREE.MeshPhysicalMaterial({ color: 0xc2bfb9, metalness: 1, roughness: 0.36, anisotropy: 0.75, anisotropyRotation: Math.PI / 2, map: color, normalMap: normal, normalScale: new THREE.Vector2(0.5, 0.5) });
   F.steelAO = F.steel.clone(); F.steelAO.vertexColors = true;
+  // the same steel where it lies deep and sees little of the room: floors of slots, ends of pins
+  F.shade = F.steel.clone(); F.shade.color.set(0x6e6a65); F.shade.roughness = 0.42;
   // Black lacquer under a polished coat. The studio is white all round, so the coat's mirror is turned down: enough to
   // see the lamps in it, not enough to grey the black.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55, specularIntensity: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.14, envMapIntensity: 0.14 });

@@ -35,7 +35,7 @@ function patch(a0, a1, nA, r0, r1, nR, zOf = height, reps = 11) {
 }
 
 function ring() {
-  const parts = [], half = (r) => Math.asin(D.slotHalf / r);
+  const parts = [], deep = [], half = (r) => Math.asin(D.slotHalf / r);
   const h0 = half(SLOT_C), rEdge = 17.12;             // beyond rEdge the face lies below the slots' floor
   SLOTS.forEach((deg) => {
     const c = deg * DEG, next = (deg + 60) * DEG;
@@ -44,19 +44,19 @@ function ring() {
     // over a slot: the face as far in as its round end, the flat floor, and the rim beyond it
     const end = (f) => { const t = (2 * f - 1) * D.slotHalf; return SLOT_C - Math.sqrt(Math.max(0, D.slotHalf ** 2 - t * t)) - (SLOT_C - Math.sqrt(SLOT_C ** 2 - t * t)); };
     parts.push(patch(c - h0, c + h0, 20, () => 12.45, end, 22));
-    parts.push(patch(c - h0, c + h0, 20, end, () => rEdge, 2, () => FLOOR));
+    deep.push(patch(c - h0, c + h0, 20, end, () => rEdge, 2, () => FLOOR));
     parts.push(patch(c - h0, c + h0, 20, () => rEdge, () => 17.5, 6));
     // its walls: round the end, and out along both sides
     const way = [];
     for (let r = rEdge; r > SLOT_C + 0.05; r -= 0.12) way.push([r, c - h0]);
     for (let j = 0; j <= 20; j++) way.push([end(j / 20), c - h0 + 2 * h0 * j / 20]);
     for (let r = SLOT_C + 0.1; r <= rEdge + 1e-6; r += 0.12) way.push([r, c + h0]);
-    parts.push(gridGeo(way.length, 3, (i, j, o) => { const [r, a] = way[i], z = height(r); o[0] = r * Math.sin(a); o[1] = r * Math.cos(a); o[2] = FLOOR + (Math.max(FLOOR, z) - FLOOR) * j / 2; },
+    deep.push(gridGeo(way.length, 3, (i, j, o) => { const [r, a] = way[i], z = height(r); o[0] = r * Math.sin(a); o[1] = r * Math.cos(a); o[2] = FLOOR + (Math.max(FLOOR, z) - FLOOR) * j / 2; },
       (i, j, o) => { o[0] = i * 0.12 / BRUSH_TILE; o[1] = j * 0.4 / BRUSH_TILE; }, { flip: true }));
   });
   // the seat's chamfer round the glass, and the ring's outer wall
   parts.push(lathe([[[17.5, -0.6], [17.5, 1.2]], [[12.45, 3.47], [12.2, 3.3]], [[12.2, 3.3], [12.2, 1.55]]], { segs: 180 }));
-  return merge(parts);
+  return { face: merge(parts), slots: merge(deep) };
 }
 
 /** The engraved ring unrolled: how deep each place is cut, as pixels from 0 (not cut) to 255. */
@@ -120,7 +120,8 @@ export async function buildBack({ M, F }) {
   group.name = 'back';
   const seen = new THREE.Group(); seen.name = 'as seen from behind'; seen.rotation.y = Math.PI;
   group.add(seen);
-  seen.add(mesh(ring(), F.steel, 'back ring'), engraving(M, F));
+  const { face, slots } = ring();
+  seen.add(mesh(face, F.steel, 'back ring'), mesh(slots, F.shade, 'key slots'), engraving(M, F));
   // the dark joint between the back and the case
   seen.add(mesh(lathe([[[D.backR + 0.26, -D.ringZ + 0.01], [D.backR - 0.05, -D.ringZ + 0.01]]], { segs: 120 }), M.gasket, 'back joint'));
   // sapphire: reflections only

@@ -15,12 +15,12 @@ export const DEG = 180 / Math.PI;
 
 export const BAND = {
   links: [5, 5],          // [R] H links in each half: the maker's Quick Adjust diagram shows six centre pieces from clasp to case
-  pin0: [21.85, -0.6],    // [R] side picture: the pin in the end link, good to about half a millimetre
-  heading0: -20,          // [E] deg: the way the end link points, the slope of the lug
+  pin0: [21.2, -0.69],    // [R] the spring bar itself: in the side picture the first centre piece turns about the lug hole
+  heading0: -28,          // [E] deg: the way the end link points; its face falls away to the tip in the photographs
   spanH: 6.9,             // [R] an H link's two pins
   spanC: 3.0,             // [R] a centre piece's two pins
-  lenH: 9.6,              // [R] an H link from end to end
-  lenC: 7.2,              // [R] a centre piece
+  lenH: 9.68,             // [R] an H link from end to end (9.55 to 9.7)
+  lenC: 7.25,             // [R] a centre piece
   thickness: 2.7,         // [R] an H link (2.6 to 2.9)
   archR: 34,              // [R] the links are bowed along the band; the H link's middle line
   widthLug: 19.85, widthClasp: 18.0,   // [M] 20 at the lugs; [E] at the clasp, from the Quick Adjust diagram
