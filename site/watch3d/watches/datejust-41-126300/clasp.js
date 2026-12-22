@@ -455,7 +455,7 @@ export async function buildClasp({ M, F, report }) {
 
   const dark = new THREE.MeshStandardMaterial({ color: 0x585858, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
   const finishes = {
-    brushed: [M?.brushedAO, 'brushed bands and stub links'], strip: [F?.claspTop, 'polished centre strip'], flank: [F?.claspEdge, 'polished flanks of the cover'],
+    brushed: [M?.brushedAO, 'brushed bands and stub links'], strip: [F?.claspTop, 'polished centre strip'], flank: [F?.linkSide, 'polished flanks of the cover'],
     edges: [F?.claspEdge, 'polished edges and hinges'],
     coronet: [F?.claspTop, 'coronet'], centre: [F?.linkTop, 'stub links, polished centre'], side: [F?.linkSide, 'stub links, polished sides and screws'],
     blade: [F?.claspBlade, 'blades'], inside: [F?.claspInside, 'inside of the cover'], shadow: [dark, 'sides between the rows'], dark: [dark, 'joint shadows'],

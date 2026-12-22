@@ -69,7 +69,7 @@ float room( vec3 d ) {
   float ax = abs( d.x ), ay = abs( d.y );
   float v = 1.0 - 0.18 * smoothstep( - 0.1, 0.5, - d.y ) - 0.1 * smoothstep( 0.0, 0.6, - d.z );
   v *= 1.0 - 0.26 * smoothstep( 0.8, 0.97, ax );
-  v *= 1.0 - 0.85 * bar( d.z, 0.33, 0.52, 0.03 ) - 0.3 * smoothstep( 0.6, 0.75, d.z );
+  v *= 1.0 - 0.45 * bar( d.z, 0.33, 0.52, 0.05 ) - 0.3 * smoothstep( 0.6, 0.75, d.z );
   v *= 1.0 - 0.8 * bar( ay, 0.63, 0.82, 0.04 );
   return v * ( 1.0 - 0.5 * smoothstep( 0.5, 0.85, - d.z ) );
 }`;
