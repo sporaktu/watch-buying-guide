@@ -32,7 +32,7 @@ export function wear(F, M, model) {
     W.frame = F.polished;
     W.dots = mine(F.black.clone()); W.dots.color.set(0x202022);                            // (90,90,92) where the light catches it
     W.yellow = mine(F.black.clone()); W.yellow.color.set(0x242426);                        // the hands' outer halves: (61,61,63)
-    W.orange = mine(F.polished.clone()); W.orange.color.set(0x2f7fd6);                     // blued: (92,174,247), (87,151,217), (53,69,94)
+    W.orange = mine(F.polished.clone()); W.orange.color.set(0x2f7fd6); W.orange.roughness = 0.26; W.orange.envMapIntensity *= 0.8;                     // blued: (92,174,247), (87,151,217), (53,69,94)
     W.orange.onBeforeCompile = F.polished.onBeforeCompile; W.orange.customProgramCacheKey = F.polished.customProgramCacheKey;   // a clone drops these
     W.black = W.orange;                                                                    // the counters' hands are blue as well
   }
