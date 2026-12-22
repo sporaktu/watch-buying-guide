@@ -68,7 +68,7 @@ lume photograph was found.
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
 - Ribbed ring: at the size visitors see it (about 5 px/mm) 300 ribs fall under a pixel each and beat against the pixels. The shader now
   averages over one whole rib from a fixed start once ribs are that small. It does not show in 2x pictures, so judge the ring at 1x.
-- Movement, real part: 63,053 triangles in 23 meshes. Swept through a whole turn in node, the rotor keeps at least 0.12 mm of air to
+- Movement, real part: 83,214 triangles in 25 meshes. Swept through a whole turn in node, the rotor keeps at least 0.11 mm of air to
   every other part; the check's self-test covers parts below, beside, above and in the way.
 - Clasp, real part: 36,272 triangles in 6 meshes. Measured against the bracelet's real mesh, the folded frames keep at least 0.09 mm of
   air on both halves; pushed 0.4 mm toward the links on purpose, the same check fails.
