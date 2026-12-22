@@ -89,10 +89,10 @@ at the top or the right.
 - The bezel's brushing is lightest at 10 and at 4; in Timex's front picture it is lightest at 10 and darkest at 4. The lamps differ.
 - One plane through its other three corners sets the case's polished cut corner, so it falls 0.73 at the flank, not the 0.8 read.
 - The back's small opening lip, at about 1 o'clock seen from behind, is left out.
-
 - The hands are 0.70 wide. Timex's front render reads nearer 0.94, its two photographs 0.70; the photographs are followed.
 - In Timex's render every frame is dark from 3 to 8 o'clock and pale at 10 and 11; here each has a light and a dark side.
 - In the display-case light the dial is a step darker than in Timex's photographs.
+- The case may be up to 0.3 mm too narrow a side between 14 and 21 mm from the middle (see Measures).
 
 ## Not done
 - The clasp does not open. The movement (M684, quartz [P]) is not modelled: the back is closed.
@@ -103,7 +103,23 @@ Opus 5.6: case and back, bracelet and clasp, dial and hands. Runners on Haiku 5.
 Start 15:40:56 on 2026-12-22 (stopped 15:49 to 15:50 while it was settled which Marbella was whose).
 
 ## Measures
-TO FILL
+My front view against Timex's front render, each at its own scale (17.07 px/mm at the bezel, 16.9 at the dial); mm; limit 3%.
+
+| What | Timex | Here | Off by |
+|---|---|---|---|
+| Bezel, half width at the middle | 17.02 | 16.83 | -1.1% |
+| Crown's reach from the centre | 19.54 | 19.17 | -1.9% |
+| Case width 14 from the middle | 26.5 | 25.9 | -2.2% |
+| Case width 18 from the middle | 23.4 | 22.8 | -2.3% |
+| Case end, 21 from the middle | 20.6 | 20.2 | -2.0% |
+| First link, width | 20.0 | 20.2 | +0.9% |
+| TIMEX, width | 5.68 | 5.76 | +1.5% |
+| QUARTZ, width | 5.50 | 5.54 | +0.6% |
+| SINCE line, width | 3.49 | 3.50 | +0.4% |
+
+The four rows from the case to the link have perspective taken out: those parts lie 5 to 6 mm deeper than the bezel, and Timex's
+camera (about 225 mm away by its two scales) stands farther off than ours. In the raw pictures they differ by 2.5 to 5%.
+Lettering, grooves, markers and hands lie on Timex's in an overlay, to about 0.05 mm.
 
 ## Checks
 TO FILL
