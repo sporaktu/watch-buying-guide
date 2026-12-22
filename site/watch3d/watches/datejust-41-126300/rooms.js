@@ -36,7 +36,7 @@ float room( vec3 d ) {
 // dark ring round the shoulder with one bright line in it [R, front picture]; its end face stays pale [R, side view].
 const CROWN = `
 float room( vec3 d ) {
-  float ax = abs( d.x ), t = atan( d.y, d.z ), at = abs( t );
+  float ax = abs( d.x ), t = atan( d.y, d.z );
   float v = 1.15 * ( 1.0 + 0.12 * d.y );
   float black = bar( t, 0.42, 0.8, 0.04 ) + bar( t, 1.35, 1.75, 0.05 ) + bar( t, 2.3, 2.6, 0.05 ) + bar( t, - 0.62, - 0.2, 0.04 ) + bar( t, - 1.75, - 1.15, 0.05 ) + bar( t, - 2.7, - 2.25, 0.05 );
   v = mix( v, 0.03, black * ( 1.0 - smoothstep( 0.3, 0.45, ax ) ) );
