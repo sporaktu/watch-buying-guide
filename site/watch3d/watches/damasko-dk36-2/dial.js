@@ -368,5 +368,7 @@ export async function buildDial({ M, F, report }) {
   add(g, paper, 'day and date');
   own.push(grain, card, face, paper);
   group.traverse(o => { if (o.isMesh && !o.geometry.attributes.position.array.every(Number.isFinite)) report.warnings.push(`dial: ${o.name} has broken points`); });
-  return { group, tick: show, dispose() { for (const t of own) t.dispose(); } };
+  // the report says what the windows show, for the checks
+  const tick = (date) => { show(date); report.date = `${DAYS[date.getDay()]} ${date.getDate()}`; };
+  return { group, tick, dispose() { for (const t of own) t.dispose(); } };
 }
