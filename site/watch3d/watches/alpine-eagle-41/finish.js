@@ -35,7 +35,7 @@ export function makeFinish(M, room) {
   // Applied numerals, batons and hands: rhodium. Polished is the kit's M.rhodium; this is the matt top of a marker.
   // These two keep the kit's darker studio: in the bright room the hands and numerals lost their facets.
   F.rhodium = M.rhodium.clone();
-  F.rhodiumSatin = new THREE.MeshPhysicalMaterial({ color: 0xdcdedf, metalness: 1, roughness: 0.32 });
+  F.rhodiumSatin = new THREE.MeshPhysicalMaterial({ color: 0xe6e7e8, metalness: 1, roughness: 0.34, envMapIntensity: 1.3 });
   // The dial's metal. dial.js clones it, paints the blue and gives it the relief's normal map.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.7, roughness: 0.42, clearcoat: 0, envMapIntensity: 1 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.15, roughness: 0.5 });

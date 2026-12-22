@@ -12,6 +12,7 @@ import { ALPINE, onArc, rose, SCRIPT } from './logo.js';
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const FACE = -D.backRimZ, CUT = 0.09;          // the brushed face, and how deep the lettering is cut [E]
 const LETTER_R = 16.67, CAP = 1.55;            // [R] ALPINE and EAGLE: 15.90 to 17.45
+const LIP = 14.15;                              // [R] the opening's edge: the fine bright line at 14.1 to 14.3 all round
 const ROSE_R = 16.72, SCRIPT_R = 17.0, SCRIPT_DEG = 270.7;   // [R]
 // [R] The screws, degrees clockwise from 12 as seen from behind, and each slot's lean from upright (clockwise). They
 // stand as they were left on Chopard's own watch, no two alike.
@@ -100,10 +101,11 @@ export async function buildBack({ M, F, report }) {
   add(merge([
     lathe([[[D.backR, -0.1], [D.backR, 0.14]], [[D.backR, 0.14], [18.84, 0.58], [D.backFlatR, FACE]]], { segs: 200 }),                   // the ring's polished slope
     lathe([[[D.rimR, 0.95 * -1], [D.rimR, -0.16]], [[D.rimR, -0.16], [D.rimR - 0.05, -0.07], [D.rimR - 0.14, -0.04]], [[D.rimR - 0.14, -0.04], [D.rimR - 0.24, -0.08], [D.rimR - 0.26, -0.2]]], { segs: 200 }),
-    lathe([[[14.66, 1.2], [14.6, 1.19], [14.52, 1.13]], [[14.52, 1.13], [14.5, 1.0], [14.5, 0.25]]], { segs: 160 }),                      // the lip round the glass and its wall
+    lathe([[[LIP + 0.19, 1.2], [LIP + 0.12, 1.19], [LIP + 0.02, 1.13]], [[LIP + 0.02, 1.13], [LIP, 1.0], [LIP, 0.25]]], { segs: 160 }),     // the lip round the glass and its wall
     lathe([[[D.backGlassR, FACE - 0.05], [D.backGlassR - 0.05, FACE + 0.1]]], { segs: 160 }),
   ]), F.polished, 'back edge');
-  add(lathe([[[D.backGlassR - 0.05, FACE + 0.1], [14.9, 1.17], [14.66, 1.2]]], { segs: 160 }), F.satin, 'back collar');
+  // The collar is turned in two steps with a fine groove between them.
+  add(lathe([[[D.backGlassR - 0.05, FACE + 0.1], [D.backGlassR - 0.12, 1.12], [14.8, 1.15]], [[14.8, 1.15], [14.77, 1.08], [14.71, 1.08]], [[14.71, 1.08], [14.68, 1.17], [LIP + 0.19, 1.2]]], { segs: 160 }), F.satin, 'back collar');
   add(lathe([[[D.rimR - 0.2, -0.12], [D.backR - 0.05, -0.12]]], { segs: 120 }), F.shadow, 'back joint');
   add(underside(), F.brushed, 'underside');
 
@@ -118,7 +120,7 @@ export async function buildBack({ M, F, report }) {
   add(merge([walls(wells, FACE - 0.5, FACE, true), ...wells.map(w => flat(w, [], FACE - 0.45))]), F.shadow, 'back screw wells');
 
   // Sapphire: two thin additive shells, as on the front.
-  const glass = -D.backGlassZ, R = 14.5;
+  const glass = -D.backGlassZ, R = LIP;
   add(lathe([[[R, glass - 0.02], [R - 0.1, glass]], [[R - 0.1, glass], [0, glass]]], { segs: 96 }), M.crystal, 'crystal back');
   const under = add(new THREE.CircleGeometry(R, 96), M.crystalInner, 'crystal back inner'); under.position.z = glass - D.backGlassThick;
   if (D.backZ > -1.2 + 1e-9) report.warnings.push('back: the collar is not the lowest point');
