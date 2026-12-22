@@ -39,10 +39,10 @@ export const D = {
   backR: 18.2,          // [R] plain outer ring, polished
   backStepZ: -0.6,      // [R] that ring's upper, outer edge; above it the mid-case's own chamfered underside...
   backRingZ: -1.35,     // [R] ...and its lower edge
-  toothR: 17.3,         // [R] cone of triangular teeth, over its points at the top...
+  toothR: 17.5,         // [R] cone of triangular teeth, over its points at the top...
   toothZ: -1.5,         // [R]
-  toothR1: 16.5,        // [R] ...and at the bottom
-  toothZ1: -2.45,       // [R]
+  toothR1: 16.0,        // [R] ...and at the bottom
+  toothZ1: -2.55,       // [R]
   backLandR: 14.25,     // [R] a brushed slope runs from the teeth in to here...
   backInnerR: 11.7,     // [R] ...the lettered ring from there to a fine line here, and a flat brushed disc inside it
   backZ: -3.15,         // [R] lowest point

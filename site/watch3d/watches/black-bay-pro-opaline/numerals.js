@@ -27,13 +27,14 @@ function path(pts, closed = false) {
 
 const box = (x0, y0, x1, y1, r) => path([[x0, y0, r], [x1, y0, r], [x1, y1, r], [x0, y1, r]], true);
 
-/** Digit: { w, strokes: [polyline], closed ones start and end at one point }. Feet at y = 0. */
+/** Digit: { w, strokes: [polyline], closed ones start and end at one point }. Feet at y = 0. cut: the first stroke leans at its
+ *  open end, on the left (-1) or right (1), and is cut level there, at this height. */
 const DIGITS = {
   0: { w: W, strokes: [box(h, h, W - h, H - h, 0.36)] },
   1: { w: 0.5, strokes: [[[0.5 - h, 0], [0.5 - h, H]], [[0.03, H - 0.42], [0.5 - h, H - 0.2]]] },
-  2: { w: W, strokes: [path([[h + 0.02, H - 0.5], [h + 0.02, H - h, 0.3], [W - h, H - h, 0.4], [W - h, 1.24, 0.3], [h, 0.92, 0.32], [h, 0.1]]), [[0, h], [W, h]]] },
+  2: { w: W, cut: [-1, H - 0.45], strokes: [path([[-0.03, H - 0.6], [0.25, H - h, 0.18], [W - h, H - h, 0.4], [W - h, 1.24, 0.3], [h, 0.92, 0.32], [h, 0.1]]), [[0, h], [W, h]]] },
   4: { w: 1.46, strokes: [[[0.94, 0], [0.94, H - 0.02]], [[0.13, 0.55], [0.62, H - h]], [[0.5, H - h], [1.08, H - h]], [[0.02, 0.55], [1.46, 0.55]]] },
-  6: { w: W, strokes: [path([[W - h, H - 0.5], [W - h, H - h, 0.32], [h, H - h, 0.42], [h, 0.9]]), box(h, h, W - h, 1.36 - h, 0.34)] },
+  6: { w: W, cut: [1, H - 0.45], strokes: [path([[W + 0.01, H - 0.6], [W - 0.27, H - h, 0.18], [h, H - h, 0.42], [h, 0.9]]), box(h, h, W - h, 1.36 - h, 0.34)] },
   8: { w: W, strokes: [box(h, H / 2 - 0.06, W - h, H - h, 0.34), box(h + 0.03, h, W - h - 0.03, H / 2 - 0.06, 0.34)] },
 };
 const GAP = 0.22;                    // [R] between two digits
@@ -108,7 +109,7 @@ export function numeral(text) {
   let x = 0;
   const shapes = [];
   for (const ch of text) {
-    const g = DIGITS[ch], at = x, f = (px, py) => Math.min(...g.strokes.map(s => toStroke(s, px, py))) - h;
+    const g = DIGITS[ch], at = x, f = (px, py) => Math.min(...g.strokes.map((s, i) => Math.max(toStroke(s, px, py), g.cut && i === 0 && py > 1.5 && (px - W / 2) * g.cut[0] > 0 ? g.cut[1] + h - py : 0))) - h;
     for (const c of contours(f, -0.1, -0.1, g.w + 0.1, H + 0.1)) shapes.push(c.map(([a, b]) => [a + at, b]));
     x += g.w + GAP;
   }

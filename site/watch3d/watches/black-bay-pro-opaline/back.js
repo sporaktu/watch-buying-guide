@@ -17,8 +17,8 @@ import { shield } from './emblem.js';
 // degrees clockwise from 12 o'clock, seen from behind. A screwed back stops where it stops: these are the press watch's.
 export const BACK = {
   teeth: 144,          // [R] best fit to the ring's beat over the clear three quarters of it; 142 to 146 fit nearly as well
-  edgeR: 17.06,        // [E] the edge the teeth are cut across...
-  edgeH: 2.32,         // [E] ...so that the cuts are 0.34 deep
+  edgeR: 16.8,         // [R] the edge the teeth are cut across: the diamonds are widest half way...
+  edgeH: 2.3,          // [E] ...and the cuts are 0.31 deep
   tuck: 0.22,          // the ring runs up into the case this far
   lineW: 0.08,         // [R] the fine circle
   textR: 12.92,        // [R] middle of the lettering
@@ -144,8 +144,8 @@ function centreMaps(M, renderer) {
   for (let pass = 0; pass < 2; pass++) { blur(a, b, T, W, W, 1); blur(b, a, W, T, 1, W); }
   for (let i = 0; i < n; i++) a[i] = a[i] * a[i] * (3 - 2 * a[i]);
 
-  // The kit's brushing, read at the scale the satin finish uses it: BRUSH_TILE mm a tile, U along the grain.
-  const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, step = bs / (BRUSH_TILE * k), strength = M.satin.normalScale.x;
+  // The kit's brushing, read as finely as finish.js sets it: half of BRUSH_TILE mm a tile, U along the grain.
+  const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, step = 2 * bs / (BRUSH_TILE * k), strength = M.satin.normalScale.x;
   const nrm = new Uint8Array(n * 4), col = new Uint8Array(n * 4), cut = BACK.cutDepth * k / 2;
   for (let j = 0; j < T; j++) {
     const ty = j * step, j0 = (ty | 0) % bs, j1 = (j0 + 1) % bs, fy = ty % 1, up = Math.min(T - 1, j + 1) * W, dn = Math.max(0, j - 1) * W;
@@ -159,7 +159,7 @@ function centreMaps(M, renderer) {
       const sy = (mix(bn.data, 1) / 127.5 - 1) * fade + cut * (a[up + i] - a[dn + i]);
       const l = Math.hypot(sx, sy, 1);
       nrm[q] = (sx / l * 0.5 + 0.5) * 255; nrm[q + 1] = (sy / l * 0.5 + 0.5) * 255; nrm[q + 2] = (1 / l * 0.5 + 0.5) * 255;
-      col[q] = col[q + 1] = col[q + 2] = Math.min(255, mix(bc, 0) * (1 + 0.6 * m * (1 - m) - 0.36 * m * m));   // light edge, dark floor
+      col[q] = col[q + 1] = col[q + 2] = Math.min(255, mix(bc, 0) * (1 + 0.6 * m * (1 - m) - 0.24 * m * m));   // light edge, dark floor
       nrm[q + 3] = col[q + 3] = 255;
     }
   }
