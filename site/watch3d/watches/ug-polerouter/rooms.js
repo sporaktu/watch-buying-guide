@@ -44,9 +44,10 @@ const ROOMS = {
     v = mix( v, 1.45, bar( d.y + 0.2 * d.x, - 0.2, 0.12, 0.05 ) * smoothstep( 0.2, 0.5, - d.z ) );
     return mix( v, 0.09, bar( d.y + 0.2 * d.x, 0.18, 0.34, 0.03 ) * smoothstep( 0.1, 0.4, - d.z ) );`,
   // The crystal: one broad light, high on the left, with no edges. In the kit's studio a flat glass mirrors the square key lamp,
-  // whose straight edge then lies across the dial and the hands from below.
+  // whose straight edge then lies across the dial and the hands from below. Kept weak: glass mirrors far more at a low angle, and at
+  // 2.2 it washed the dial out in the bracelet view.
   glass: `
-    return 0.08 + 2.2 * pow( max( 0.0, dot( d, normalize( vec3( - 0.42, 0.51, 0.6 ) ) ) ), 5.0 );`,
+    return 0.05 + 0.85 * pow( max( 0.0, dot( d, normalize( vec3( - 0.42, 0.51, 0.6 ) ) ) ), 5.0 );`,
   // The case back's polished ring round the glass.
   back: `
     float v = 0.9 + 0.35 * dot( d, vec3( - 0.45, 0.6, - 0.3 ) );
