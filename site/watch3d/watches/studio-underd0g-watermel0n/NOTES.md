@@ -130,7 +130,7 @@ Unchanged.
 
 ## Checks run on the finished watch
 
-All on the graphics card (RTX 5090), after main was merged at 951bfb78. The scripts lie beside the proof sheets, in `tools/`.
+All on the graphics card (RTX 5090), on commit 33ef406d, with main merged at 40945e62 (the close-ups and dark faces were run one merge earlier, on c1cd62d5, and the proportions just before that; the watch itself has not changed since). The scripts lie beside the proof sheets, in `tools/`.
 
 - **Six views, strict:** in the studio light, in the display case and at night: each exits 0 with no warning, no console message and no failed request; 618,542 triangles, 193 draw calls. The whole watch is inside every picture.
 - **Close-ups:** 14 cameras, strict: exit 0.
