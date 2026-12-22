@@ -1,7 +1,7 @@
 // Sinn's script wordmark, and the S its crown carries, as outlines: drawn by eye as pen strokes (a centre line with a
 // width at each point) from the rotor and dial pictures, not traced from a logo file. One place, because the watch
-// carries it five times: applied on the dial, printed on the rotor, engraved on the case back, on the crown, and on
-// the clasp and buckle. Pure maths, so node loads it.
+// carries it in several places: applied on the dial, printed on the rotor, engraved on the case back and on the strap's
+// buckle, with the S alone on the crown. Pure maths, so node loads it.
 //
 // The word is 1 wide and stands on y = 0 at x from 0 to 1 (its tallest point is about 0.335); ask script() for a size.
 

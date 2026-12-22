@@ -47,7 +47,7 @@ Pictures are kept outside the repo. Rulers, each from the bezel's 41.0 mm:
 
 | Picture | Scale | Centre |
 |---|---|---|
-| Sinn's front render, `903.100_410_22_mit_band.png`, 1640 x 2540 | 23.47 px/mm | bezel (815.8, 1269.0), dial (817.3, 1268.9) |
+| Sinn's front render, `903.100_410_22_mit_band.png`, 1640 x 2540 | 23.47 px/mm | bezel (815.8, 1269.0), dial (820.8, 1267.2), fitted on the white circle and the sub-dials |
 | Sinn's side render from 3 o'clock, `..._s3.png` | 23.47 px/mm | y 1269.5; the crystal's top at x 614 |
 | Sinn's back render, `..._rs.png` | 23.47 px/mm | about (818, 1265) |
 | Sinn's night render, `..._n.png`, and gift-box picture, `..._etui.png` | as the front | |
@@ -55,8 +55,8 @@ Pictures are kept outside the repo. Rulers, each from the bezel's 41.0 mm:
 | aBlogtoWatch's 903 St BE II, front and side (the same case in steel) | 29.0 and 30.4 to 33.4 px/mm | |
 
 Readings: `dims.js` and `band.js` carry each figure with its mark. The main ones: 60 flutes (tips 6.0 degrees apart on
-three pictures), slide-rule ring r 16.3 to 19.15, white circle r 14.27, sub-dials r 4.34 centred 8.3 left and right and 8.07
-below, hour bars r 9.45 to 12.8 and 0.7 wide, flank 4.6 to 5.3 tall, lug tips 4.0 tall. Colours are in `finish.js`.
+three pictures), slide-rule ring r 16.3 to 19.15, white circle r 14.19, sub-dials r 4.34 centred 8.3 left and right and 8.07
+below, hour bars r 9.45 to 12.8 and 0.7 wide, hour hand 8.1 and minute hand 12.15 long, flank 4.6 to 5.3 tall, lug tips 4.0 tall. Crown 5.9 across with 24 teeth, pushers on axes 30 degrees above and below 3 o'clock. Colours are in `finish.js`.
 
 Slide rule: both scales are logarithmic with one decade to the turn, so a value v stands at 360 x log10(v / 60) degrees
 clockwise from 12. Checked against both printed scales on the macro photograph: within 0.2 degrees at 10, 15, 25 and 40.

@@ -35,3 +35,72 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-903-jubilaeum`, started 2026-12
 - **`bracelet`**, the titanium bracelet, the default: Sinn sells the watch on it.
 - **`cordovan`**, the brown shell cordovan strap that comes in the box, with its titanium pin buckle. Built from one maker's
   picture of the open box, so its lengths are estimates.
+
+## How it was built
+
+By a lead (Claude Opus 5.6) with three builder agents on the same model: case and bezel; dial and hands; bracelet and
+clasp. The lead did the research, the shared dimensions, the case back, the movement, the strap and its buckle. The
+pictures were searched for by Haiku agents. Kinds of figure in the code: [M] maker's, [P] press, [R] read off a picture,
+[E] estimate.
+
+| File | What it holds |
+|---|---|
+| `dims.js` | every size two parts share, and `checkDims()` |
+| `finish.js` | the watch's own materials: both titaniums, the blue plate, silver, lume, blued steel |
+| `figures.js`, `emblem.js` | the scales' figures as strokes; Sinn's script and the crown's S as outlines |
+| `chrono.js` | the stopwatch as numbers |
+| `case.js`, `bezel.js` | mid-case, lugs, crown, pushers; turning bezel, slide-rule ring, crystal |
+| `dial.js`, `hands.js` | plate, print, sub-dials, lume blocks; seven hands |
+| `back.js`, `movement.js` | engraved ring and window; the La Joux-Perret L112 |
+| `band.js`, `bracelet.js`, `clasp.js` | the bracelet as numbers; links and end links; the folding clasp |
+| `strapband.js`, `strap.js`, `buckle.js` | the strap as numbers; the leather; the pin buckle |
+
+## What is modelled
+
+- **Case:** satin flank running into four lugs with two polished faces each, polished cove, 24-tooth crown with the raised
+  S, two pushers, spring bars.
+- **Bezel:** 60 half-cone flutes, polished in a satin wall, three slotted screws; the slide-rule ring; a domed crystal.
+- **Dial:** both printed scales, three sunk sub-dials with turned grooves, applied script, eight solid bars and the 12.
+- **Movement:** automatic bridge and rotor with Geneva stripes, perlage, column wheel with seven pillars, balance with its
+  spring, regulator and shock spring, escape and fourth wheels, levers, jewels, blued screws.
+- **Bracelet:** five rows laid like bricks, seven polished and eight satin link rows a half, end links, clasp.
+- **Strap:** padded leather with real holes, sewn thread, two keepers, pin buckle with its tang.
+
+## Behaviour
+
+- Seconds step eight times a second. Small seconds at 9, 30-minute counter at 3, 12-hour counter at 6.
+- **Upper pusher** starts, stops and starts again. **Lower pusher** sets to zero, and does nothing while the stopwatch runs.
+- **Bezel:** press and hold its right side or its left side to turn the slide rule one way or the other.
+- **Behind the glass:** the balance beats, the escape and fourth wheels go round with the time, the rotor hangs towards the
+  bottom of the screen and the column wheel moves one ratchet tooth at each press of the upper pusher.
+- With the time pinned (`&time=`) nothing moves by itself.
+
+## Lume
+
+| Part | By day | At night |
+|---|---|---|
+| the 12, eight bars, hour and minute hands | off-white solid ceramic | blue-green, `#5fdcec` |
+| everything else | | does not glow |
+
+The night colour was taken from Sinn's own night pictures.
+
+## Tricks, stated
+
+- Each bracelet link's top is made for its own joints: a piece bends with the smooth line through the bracelet, by up to
+  about 18 degrees over its 9.9 mm. Sinn's links are rigid and all alike.
+- The flutes, lugs and links are real shapes. The satin and perlage grains, the turned sub-dial grooves and the back's
+  engraving are relief in the surface, not cut geometry.
+- The dial's sunburst is a direction map that spreads the room's reflection across the brushing. It is not painted on.
+- The crystal is two thin shells that only add light. Real sapphire would also bend the view a little at its edge.
+- The bezel and pushers answer to unseen shapes slightly larger than they are, so that a finger can find them.
+
+## Estimates
+
+- **The bracelet's folding clasp.** No picture of this watch's own clasp could be found. Its outside follows the clasp of
+  Sinn's sister five-row bracelet; its blades are a usual butterfly clasp's. The sister clasp is engraved Sinn. This one is
+  left plain because that is not confirmed here.
+- **Heights inside the case:** dial, hands, slide-rule ring, crystal's dome and every level of the movement. They add up to
+  the maker's 14.5 mm and to La Joux-Perret's 7.9 mm.
+- **The half of the movement under the rotor** follows La Joux-Perret's drawing of the bare calibre.
+- **The strap's** lengths, thicknesses and hole spacing.
+- **The third bezel screw** (two are in the pictures), and that the 30-minute counter jumps instead of creeping.
