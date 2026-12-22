@@ -103,6 +103,8 @@ throughout; the button's travel 0.4. Read off pictures and good to about 0.3 mm:
 
 ## Known faults
 
+- The end link at 6 is 0.6 mm too narrow on each side where it leaves the case.
+- The dial's print sits about 0.4 mm left of Casio's when seen from 14 degrees: the dial may lie deeper than built.
 - In the classic light the ring's face at 9 is 14% darker than on Casio's picture; elsewhere, and in the display-case light, it is within 10%.
 - In the classic light the lume and the hands' inlays are about 20% too pale. In the display-case light, the default, they are within 10%.
 - The flange at 2 o'clock is about 23% paler than on Casio's picture, which has it in shadow.
@@ -117,11 +119,28 @@ Alarm sound; setting the time; hands-shift; the oval hole and the small pale win
 
 ## Measures
 
-MEASURES
+305,983 triangles, 77 draw calls, 67 geometries, 12 textures (19 in the display-case light), 2,720 lines in 16 files.
+
+Front, from the watch's axis to its left edge, against Casio's picture from the same 14.3 degrees (the right edge has the far half of the
+bracelet behind it): guards -0.4%, buttons +1.5% and +1.5%, ribs +1.9% and +1.0%, lugs +1.6% and +1.0%, end link -2.4% at 12 and
+**-5.0% at 6**. Laid over the picture, the ring, opening, markers, hands, day dial and display fall on Casio's.
+
+Colours at 18 places against the same picture: all within 10% in the display-case light but the flange at 2 (23%) and the day disc (14%).
 
 ## Checks run on the finished watch
 
-CHECKS
+Graphics card (ANGLE, NVIDIA GeForce RTX 5090), window 1440 x 900 at 2, clock 10:08:30 on 26 November 2026, Asia/Tokyo.
+
+- Strict six views: exit 0 in the original light, in the display-case light and at night. The twelve close-ups below: exit 0 in both lights.
+- `checkDims()` and the bracelet's check: empty. Seen to fail: a thickness of 12.4 gave a warning and exit 1; four links in place of six
+  gave ten failures and exit 1. Bracelet 225.3 mm round, largest turn at a joint 21.8 degrees.
+- Module's logic, 25 checks in node. The four buttons under a real pointer, 17 checks: date, seconds, hour and minute, light on and off, home
+  city, the five modes, stopwatch run, stop and clear, alarm on and off.
+- Flat dial, baked and without WebGL, and the full view: clean console; the clock moves. Wrist view from four sides and at night: clean.
+- GMT-Master II before and after: 736,705 triangles, 253 draw calls, exit 0 both times.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: exit 0. No file of the kit, the tools or another watch is changed.
+- The still was baked with a copy of `tools/flat-stills.mjs` that leaves every other watch's alone: the whole bake was stopped by the
+  heat guard, and rewrote 30 other stills by a few bytes, which were put back.
 
 Close-up cameras (`az,el,dist,x,y,z`): dial 0,0,60,0,0,4; lcd 0,0,34,5,-3,4; tilt 38,18,60,0,0,4; guards 62,8,48,17,0,2;
 button -70,10,34,-18,6,2; lug 28,38,42,9,17,1; links 88,4,46,8,27,-10; profile 90,4,80,0,0,-4; cover 180,0,78,0,-12,-60;
