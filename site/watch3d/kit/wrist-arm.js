@@ -143,6 +143,12 @@ function upper(to, face) {
     }
   });
 }
+/** How open the skin is to the light at a place whose normal is g: between the fingers and under the hand the way out is soon
+ *  blocked. From the skin's own surface: a digit's root starts a little under the hand's. */
+function openAt(x, y, z, gx, gy, gz) {
+  const up = clamp(-bodyAt(x, y, z), 0, 6); let shut = 0; for (const [h, w] of [[2.5, 0.34], [6, 0.3], [13, 0.24], [26, 0.2]]) shut += w * clamp(1 - bodyAt(x + gx * (h + up), y + gy * (h + up), z + gz * (h + up)) / h, 0, 1);
+  return 1 - min(1, shut);
+}
 /** The skin as triangles: { position, normal, finger, open, index }, for a wrist k times the size drawn. Surface nets on a grid,
  *  then each corner is brought onto the skin exactly and given its true normal, so the coarse grid does not show. */
 export function armMesh(k = 1, cell = 2) {
@@ -195,19 +201,27 @@ export function armMesh(k = 1, cell = 2) {
   const to = { pos, nor, fin, index: [] };
   for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i], index[i + 1], index[i + 2]]; if (!(sunk[a] && sunk[b] && sunk[c])) to.index.push(a, b, c); }
   upper(to, face);
-  const own = pos.length / 3, from = to.index.length; for (const f of digits) sweep(f, skinAt, to);
+  const own = pos.length / 3, from = to.index.length; const banded = [0, 0];
+  for (const f of digits) { if (f.band !== null) banded[0] = pos.length / 3; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; }
   const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -0.7 ? 1 : 0; }
   const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
   const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(nor), open = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const [x, y, z] = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], [gx, gy, gz] = [nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]];
-    // how open the skin is to the light: between the fingers and under the hand the way out is soon blocked
-    // (from the skin's own surface: a digit's root starts a little under the hand's)
-    const up = clamp(-bodyAt(x, y, z), 0, 6); let shut = 0; for (const [h, w] of [[2.5, 0.34], [6, 0.3], [13, 0.24], [26, 0.2]]) shut += w * clamp(1 - bodyAt(x + gx * (h + up), y + gy * (h + up), z + gz * (h + up)) / h, 0, 1); open[i] = 1 - min(1, shut);
+    open[i] = openAt(x, y, z, gx, gy, gz);
     if (x < B0) { const p = [x, y, z], g = [gx, gy, gz]; bend(p, g); position.set(p, 3 * i); normal.set(g, 3 * i); }
     if (k !== 1) for (let j = 0; j < 3; j++) position[3 * i + j] *= k;
   }
-  return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index) };
+  return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index), banded };
+}
+
+/** The finger that wears the band as it is without one: position, normal, finger and open for the corners from banded[0] to
+ *  banded[1] of the mesh, whose triangles stay. */
+export function bareFinger() {
+  const to = { pos: [], nor: [], fin: [], index: [] }; sweep(digits.find(f => f.band !== null), skinAt, to, true);
+  const { pos: p, nor: g } = to, open = new Float32Array(p.length / 3);
+  for (let i = 0; i < open.length; i++) open[i] = openAt(p[3 * i], p[3 * i + 1], p[3 * i + 2], g[3 * i], g[3 * i + 1], g[3 * i + 2]);
+  return { position: new Float32Array(p), normal: new Float32Array(g), finger: new Float32Array(to.fin), open };
 }
 
 // ---- Skin. The first two maps are laid round the arm: across them x from MAP.x0 to MAP.x1, up them the angle round from the
