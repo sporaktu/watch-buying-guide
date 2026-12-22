@@ -22,7 +22,7 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-903-jubilaeum`, started 2026-12
   the one before in both lights. The kit has no polished titanium, so that finish is this watch's own.
   All of the titanium mirrors a pale, colourless room of its own in the studio light (`tent` in `finish.js`), as Sinn photographs
   it: in the kit's studio, dark between its lamps, the polished lugs went black. The crown and pushers are the exception. Sinn's
-  picture shows strong dark bands on them, so they mirror the kit's studio, held at mid-grey or lighter.
+  picture shows strong dark bands on them, so they mirror the kit's studio, lifted so that the darkest band is about 92 of 255 (Sinn's go down to 5 to 24).
 
 ## Wording on the watch
 
@@ -113,7 +113,7 @@ lamp's warm tint off the satin parts. Medians in front view, ours against Sinn's
 and (243, 240, 235), lugs towards 6 (205, 201, 195) and (227, 224, 219), satin links (177, 174, 166) and (153, 145, 135), scale
 ring at 5 o'clock (235, 230, 220) and (242, 235, 227). The display-case light puts its own room in place of the tent. There the
 polished titanium carries a `sparkle` strength of 1.8 and the satin one of 0.8, and `lifted` keeps a polished face that is turned
-away from every lamp at mid-grey instead of black.
+away from every lamp grey instead of black.
 
 ## Estimates
 
@@ -130,8 +130,10 @@ away from every lamp at mid-grey instead of black.
 
 ## Known faults
 
-- In the display-case light the lugs' faces towards 6 are mid-grey seen straight on, (96, 93, 89), where Sinn's studio picture has
+- In the display-case light the lugs' faces towards 6 are a darker grey seen straight on, (96, 93, 89), where Sinn's studio picture has
   them pale: no lamp stands where they look.
+- Satin and polished links differ less than Sinn's: satin (177, 174, 166) against (153, 145, 135), polished end links (241, 238, 231)
+  against (216, 213, 207).
 - The sub-dials' darkest sectors are lighter than Sinn's, (130, 129, 127) against (109, 105, 102). The crystal's edge is slightly bluer,
   and the red slightly brighter in the studio light.
 - The crown's dome mirrors the stage's separate lamps where Sinn's picture shows one soft gradient.

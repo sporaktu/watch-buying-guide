@@ -85,8 +85,8 @@ function neutral(m) {
 }
 
 /**
- * In the display case a polished face turned away from every lamp mirrors a nearly black room. Sinn's polished titanium is
- * never darker than mid-grey, so there its darkest reflections are lifted to that; what is brighter keeps its own. Only
+ * In the display case a polished face turned away from every lamp mirrors a nearly black room. A whole lug should not go
+ * black, so there its darkest reflections are lifted to grey, about 95 of 255; what is brighter keeps its own. Only
  * there: the case gives a material a room about 0.2 strong, the studio 1, and night next to none.
  *   studio   the least light in the studio, for parts that mirror the kit's own dark room there; its blue is taken off them too
  */
