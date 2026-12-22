@@ -203,8 +203,13 @@ export function makeDisplay({ renderer, scene }) {
       return s;
     });
   }
+  /** Takes the case's room off `copy`, a copy made of the material `m` while m wore it. */
+  function strip(copy, m) {
+    const was = worn && worn.get(m);
+    if (was) { copy.envMap = was.envMap; copy.envMapIntensity = was.intensity; copy.envMapRotation.copy(was.rotation); }
+  }
   function bare() {
-    if (worn) for (const [m, was] of worn) { m.envMap = was.envMap; m.envMapIntensity = was.intensity; m.envMapRotation.copy(was.rotation); }
+    if (worn) for (const m of worn.keys()) strip(m, m);
     worn = null;
     for (const s of stones) s.removeFromParent();
     stones = [];
@@ -307,7 +312,7 @@ export function makeDisplay({ renderer, scene }) {
       if (slow > seen * 0.75) glareOn = false;
       seen = slow = since = 0;
     },
-    wear, bare, glare,
+    wear, bare, strip, glare,
     drift(dt) {
       if (!on || !worn) return;
       around = (around + dt * 2 * Math.PI / DRIFT_S) % (2 * Math.PI);

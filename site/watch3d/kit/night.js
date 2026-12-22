@@ -99,6 +99,11 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     for (const m of lumeGlow.values()) m.dispose();
     lumeGlow.clear();
   }
+  /** Brings `copy`, a copy made of the material `m` while m was shaded for the night, back to its day. */
+  function strip(copy, m) {
+    const s = watch && watch.materials.get(m);
+    if (s) dayOf(copy, s);
+  }
   function dayOf(m, s) {
     if (s.emissive) { m.emissive.copy(s.emissive); m.emissiveIntensity = s.emissiveIntensity; }
     if (s.color) m.color.copy(s.color);
@@ -281,7 +286,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     /** The stage has just put its clear colour back (restoreSettings()). */
     clearSet() { captureClear(); shade(); },
     /** The watch now in the scene (or null): its materials are noted by day, then shaded for the level. */
-    adopt,
+    adopt, strip,
     /** Go to night (1) or day (0), or any level between; `now` skips the fade. */
     set(to, now) {
       target = Math.max(0, Math.min(1, Number(to) || 0));
