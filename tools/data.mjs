@@ -22,8 +22,8 @@
 //
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
 // that doesn't exist, a how-to that isn't described, a brand without ratings, a benchmark run of a watch that isn't there or
-// a score out of range, a benchmark's brief changed without a new version, a 3D watch or a version of one without a price
-// entry, and so on.
+// a score out of range, a benchmark's brief changed without a new version, sizes of a family whose options don't fit
+// together, a 3D watch or a version of one without a price entry, and so on.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -117,6 +117,31 @@ function checkBenchmarks(B, bad) {
     const { version, problems } = checkFrozen(b.id);
     problems.forEach(bad);
     if (version && version !== b.version) bad(`benchmarks.json: ${b.id} says ${b.version}, and the latest frozen version is ${version}`);
+  }
+}
+
+// ---- The families (window.WBMFamilies in site/watches.js): one model in several sizes, each a watch of its own. Their
+// options must join into one table (kit/family.js), and the size each is called by must be the watch's own (sizes.js).
+async function checkFamilies(bad) {
+  const w = { window: {} }, kit = (f) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...f.split('/'))).href);
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const [{ joinSizes }, { SIZES }] = await Promise.all([kit('kit/family.js'), kit('sizes.js')]);
+  const ids = new Set(w.window.WBMWatches.map((x) => x.id)), seen = new Set(), names = new Set();
+  for (const f of w.window.WBMFamilies) {
+    const at = `watches.js: family "${f.id}"`;
+    if (names.has(f.id) || ids.has(f.id)) bad(`${at}: another family or watch has that id`);
+    names.add(f.id);
+    if (!f.name || f.sizes.length < 2) { bad(`${at} needs a name and two sizes or more`); continue; }
+    const given = {};
+    for (const s of f.sizes) {
+      if (!ids.has(s.watch)) { bad(`${at}: ${s.watch} isn't in WBMWatches`); continue; }
+      if (seen.has(s.watch)) bad(`${at}: ${s.watch} is already a size`);
+      seen.add(s.watch);
+      const mm = (SIZES[s.watch] || {}).diameter;
+      if (s.name !== `${mm} mm`) bad(`${at}: ${s.watch} is called "${s.name}", and sizes.js says ${mm} mm`);
+      given[s.watch] = (await kit(`watches/${s.watch}/index.js`)).about.options;
+    }
+    if (f.sizes.every((s) => ids.has(s.watch))) try { joinSizes(f, given); } catch (err) { bad(`${at}: ${err.message}`); }
   }
 }
 
@@ -258,6 +283,7 @@ export async function build({ check = false } = {}) {
   });
 
   checkBenchmarks(D.benchmarks, bad);
+  await checkFamilies(bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(PAGES, bad);
