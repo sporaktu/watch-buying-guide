@@ -767,7 +767,7 @@ export async function buildDial({ M, F, renderer, report, model }) {
   }
   // paint(hex): the colour a matt part needs to be seen as `hex`
   const paint = (hex) => sent(hex).multiplyScalar(1 / Number(DAY));
-  for (const [geo, mat, name] of lay.make ? lay.make({ M, F, relief, paint }) : []) add(geo, mat, name, true).receiveShadow = false;
+  for (const [geo, mat, name] of lay.make ? lay.make({ M, F, relief, paint, face }) : []) add(geo, mat, name, true).receiveShadow = false;
   // coronetSolid's balls stand up to 0.083 over its flat top, so its top is set lower by that.
   const [y0, y1] = lay.crest, crest = coronetSolid({ h: y1 - y0, z0: D.dialZ - 0.02, z1: D.markerTop - 0.085 });
   add(xform(crest, { t: [0, (y0 + y1) / 2, 0] }), first ? F.gold : relief(F.gold, { room: CREST_ROOM, share: 0.75, name: 'coronet' }), 'coronet', true).receiveShadow = false;

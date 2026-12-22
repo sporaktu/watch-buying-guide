@@ -43,14 +43,16 @@ const plainSets = Object.entries(PLAIN.at).map(([hour, letters]) => letters.flat
 
 // Their tops are one pale even tone, the edges toward 11 bright and the ones toward 5 black [R].
 const NUMERAL_ROOM = 'float side = dot( d.xy, vec2( - 0.34, 0.94 ) ); return mix( mix( 0.05, 1.15, smoothstep( - 0.25, 0.35, side ) ), 1.08 + 0.1 * side, smoothstep( 0.72, 0.8, d.z ) );';
+// On the white dial a bright edge would be lost on the ground: there the ones toward 11 are a grey line, 125 to 145 of 255 against 66 to 80 [R].
+const NUMERAL_ON_WHITE = 'float side = dot( d.xy, vec2( - 0.34, 0.94 ) ); return mix( mix( 0.05, 0.24, smoothstep( - 0.25, 0.35, side ) ), 1.02 + 0.1 * side, smoothstep( 0.72, 0.8, d.z ) );';
 
 export const roman = {
   bars: null, crest: [10.2, 13.5], raise: 1.0,              // [R] a smaller coronet, higher up, and ROLEX to DATEJUST with it
   track: (x, { railroad }) => railroad(x, { inner: 14.13, outer: 14.6, line: 0.075, bar: 0.08, five: 0.125 }),     // [R]
   outlines: plainSets,
-  make: ({ F, relief }) => [[
+  make: ({ F, relief, face }) => [[
     merge(plainSets.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, D.dialZ + PLAIN.high, PLAIN.bevel))),
-    relief(F.gold, { room: NUMERAL_ROOM, share: 0.9, name: 'numeral' }), 'marker numerals',
+    relief(F.gold, face.finish === 'lacquer' ? { room: NUMERAL_ON_WHITE, share: 0.95, name: 'numeral on white' } : { room: NUMERAL_ROOM, share: 0.9, name: 'numeral' }), 'marker numerals',
   ]],
 };
 

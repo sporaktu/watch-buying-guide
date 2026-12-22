@@ -568,7 +568,22 @@ export async function mount(container, options = {}) {
       }
       night.clearSet();
       light(current ? current.about.light : null);
-      if (current) { display.wear(current.group, studio); night.adopt(current.group); }
+      if (current) dress(current.group);
+    }
+    // Lights a watch: the case's room on its materials, then the night's shade over that. A watch may copy a material while it is
+    // so dressed, to build another strap or model: the copy is then of the material itself, not of its dressing, or the new part
+    // would be dimmed twice.
+    function dress(group) {
+      display.wear(group, studio); night.adopt(group);
+      group.traverse((o) => {
+        for (const m of [].concat(o.material || [])) {
+          m.clone = function () {
+            const copy = Object.getPrototypeOf(this).clone.call(this);
+            night.strip(copy, this); display.strip(copy, this);
+            return copy;
+          };
+        }
+      });
     }
     const clock = makeClock(options.time, options.date);
     const frozen = !!options.time;
@@ -1697,8 +1712,7 @@ export async function mount(container, options = {}) {
       }
       scene.add(built.group);
       light(mod.about.light);
-      display.wear(built.group, studio);
-      night.adopt(built.group);   // its lume glows (and the rest goes dark) from the first frame when it is night
+      dress(built.group);   // its lume glows (and the rest goes dark) from the first frame when it is night
       current = {
         about: mod.about, group: built.group, tick: built.tick,
         press, idle: built.idle, dispose: own, report: null,
@@ -1759,8 +1773,7 @@ export async function mount(container, options = {}) {
     /** The watch showing has new parts, of a strap or a model: draw a frame with them and bring the report up to date. */
     function refit(was) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
-      night.adopt(null); display.wear(was.group, studio);
-      night.adopt(was.group);   // the new strap's materials, by day, then shaded for the level
+      night.adopt(null); dress(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
