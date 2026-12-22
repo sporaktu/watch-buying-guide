@@ -80,8 +80,10 @@ function rotorPrint(maxAniso, size) {
   const { c, x } = mmCanvas(size, 4.1); x.fillStyle = '#0d0d0f';
   const w = { weight: 600 }, mm = (deg, r) => deg * DEG * r, r = 3.46;
   arcLetters(x, 'TWENTY', r, -56, .5, { ...w, fit: mm(55, r) }); arcLetters(x, '-', r, -22.6, .5, w); arcLetters(x, 'FOUR', r, 3.8, .5, { ...w, fit: mm(38, r) }); arcLetters(x, 'EWELS', r, 61.5, .5, { ...w, fit: mm(46, r) });
-  arcLetters(x, '4R36A SEIKO TIME CORP.', 3.5, 196.1, .4, { ...w, inward: true, fit: mm(117, 3.5) }); arcLetters(x, 'APAN', 3.5, 115.3, .4, { ...w, inward: true, fit: mm(22.5, 3.5) });
-  x.strokeStyle = '#0d0d0f'; jay(x, r, 33, .5, .17); jay(x, 3.5, 130.6, .4, .17, true); x.lineWidth = .045; x.beginPath(); x.arc(0, 0, 3.03, 0, TAU); x.stroke();
+  // Angles read off work/ww-back.jpg, which shows no full stop after CORP.
+  const line = { weight: 500, inward: true };
+  arcLetters(x, '4R36A SEIKO TIME CORP', 3.5, 196.2, .4, { ...line, fit: mm(113, 3.5) }); arcLetters(x, 'APAN', 3.5, 114.6, .4, { ...line, fit: mm(27, 3.5) });
+  x.strokeStyle = '#0d0d0f'; jay(x, r, 33, .5, .17); jay(x, 3.5, 131.7, .4, .14, true); x.lineWidth = .045; x.beginPath(); x.arc(0, 0, 3.03, 0, TAU); x.stroke();
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = maxAniso;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 8.2), new THREE.MeshStandardMaterial({ map, transparent: true, depthWrite: false, roughness: .6 })); m.name = 'rotor print'; return m;
 }

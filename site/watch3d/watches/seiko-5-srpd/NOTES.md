@@ -32,7 +32,7 @@ could not be found: `research/watch3d/seiko-5-srpd.md`. The flat dial it belongs
 - **Bezel:** 10 to 50, tops outward.
 - **Glass back:** SEIKO, WATER RESISTANT 10BAR, STAINLESS STEEL, 4R36-07G0, A0 in a box, MOVEMENT JAPAN and the small horseshoe
   mark. A screwed back stops where it stops, so real ones stand at any angle; here SEIKO is upright at 12.
-- **Rotor:** TWENTY-FOUR JEWELS, 4R36A SEIKO TIME CORP., SEIKO and the 5.
+- **Rotor:** TWENTY-FOUR JEWELS, 4R36A SEIKO TIME CORP JAPAN, SEIKO and the 5.
 - **Left plain because no picture shows it well enough:** a part code of about seven characters under the second centre
   link of each half (it starts M0VW), the serial number on the back's steel ring (each watch has its own). No lettering can
   be seen on the clasp or the crown in any picture, and both reviewers call the crown unsigned.

@@ -72,7 +72,8 @@ the dial (tilted 5 degrees, corrected); the dealer's side view, 28.2 px a mm by 
 - Day wheel: English and Spanish, Sunday red, Saturday blue [P].
 - Glass of the back, printed on the inside: `SEIKO`, `MOVEMENT JAPAN`, `WATER RESISTANT 10BAR`, `STAINLESS STEEL`,
   `4R36-07G0`, `A0` in a box and a horseshoe-shaped mark. The serial number on the ring belongs to one watch and is left out.
-- Rotor: `TWENTY-FOUR JEWELS`, `4R36A SEIKO TIME CORP.`; plate: `SEIKO` and the 5 emblem.
+- Rotor: `TWENTY-FOUR JEWELS`, `4R36A SEIKO TIME CORP JAPAN` (no full stop), `SEIKO` and the 5 emblem, read from Worn & Wound's
+  photograph of a sibling's back with the same calibre.
 - Crown, clasp cover and lock: no lettering visible in any picture, so plain.
 
 ## Colours
