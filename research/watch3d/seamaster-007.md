@@ -72,7 +72,7 @@ pictures show neither. The maker's 13.48 is used for the thickness, not the revi
 | Crown | 6.3 across, 24 flutes, a thinner cap, reaches x 25.25 |
 | Helium valve | fluted cone, 6 narrowing to 4.7, axis 29° above 9 o'clock |
 | Back | screwed disc r 18.9; blasted ground; raised brushed ring with a scalloped edge, peaks r 18.0, hollows r 16.4; blasted text ring; straight-brushed disc r 12.5 |
-| Mesh | 16 columns of flat ovals across, at the lugs and at the clasp alike; one coil every 1.22, coils half a turn apart, a turn 2.5 across at the lugs; ovals about 2.3 × 1.03, leaning like "/" from either face |
+| Mesh | 16 columns of flat ovals across, at the lugs and at the clasp alike; one coil every 1.22, coils half a turn apart, a turn 2.5 across at the lugs; ovals about 2.3 × 1.0, leaning like "/" from either face. The lean reads 9° on the clasp picture and 14° on the stretched-out one (both corrected by their round eyelets) and about 20° on Omega's front, where the mesh curves away; built at 15° |
 | Mesh edge | nearly square ground cells, one to each two coils, with a slanted slit and an S-shaped seam |
 | Eyelets | washer 3.9 across, 7.32 apart (6 coils), the first about 48 from the end bar |
 | Clasp | cover 21.5 wide, 8.25 from its curved upper edge to the slot, two arms 8.3 beyond it, push-pieces 1.55 out on both sides |

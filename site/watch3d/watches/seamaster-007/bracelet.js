@@ -77,10 +77,10 @@ function coilGeo(skip = null) {
     const now = { ring, f, side: K.side, K };
     if (prev) {
       for (let j = 0; j < M; j++) {
-        pen1.quad(prev.ring[j], now.ring[j], now.ring[j + 1], prev.ring[j + 1]);
-        const q = M + 1; pen1.quad(prev.ring[q + j + 1], now.ring[q + j + 1], now.ring[q + j], prev.ring[q + j]);
+        pen1.quad(prev.ring[j], prev.ring[j + 1], now.ring[j + 1], now.ring[j]);   // round the wire, then along it: outward
+        const q = M + 1; pen1.quad(prev.ring[q + j + 1], prev.ring[q + j], now.ring[q + j], now.ring[q + j + 1]);
       }
-      if (prev.f && f) pen1.quad(prev.f[0], f[0], f[1], prev.f[1]);
+      if (prev.f && f) pen1.quad(prev.f[0], prev.f[1], f[1], f[0]);
     }
     prev = now;
   }
@@ -128,10 +128,10 @@ function coreGeo(coils) {
       const pos = [];
       const row = (c, d) => { const x1 = c.width / 2 - 0.3, gap = c.eyelet === null ? 0 : 0.8; pos.push([[side0 ? -x1 : gap, side1 ? x1 : -gap], c, d]); };
       for (const c of list) { row(c, -BAND.pitch / 2); row(c, BAND.pitch / 2); }
-      for (const v of [0.45, -0.45]) parts.push(gridGeo(pos.length, 2, (i, j) => {
+      for (const v of [0.45, -0.45]) parts.push(gridGeo(pos.length, 2, (i, j, out) => {
         const [xs, c, d] = pos[i], inner = name !== '12', n = inner ? [Math.sin(c.heading), -Math.cos(c.heading)] : [-Math.sin(c.heading), Math.cos(c.heading)];
-        return [xs[j], c.y + d * Math.cos(c.heading) + v * n[0], c.z + d * Math.sin(c.heading) + v * n[1]];
-      }, (i, j) => [i, j]));
+        out[0] = xs[j]; out[1] = c.y + d * Math.cos(c.heading) + v * n[0]; out[2] = c.z + d * Math.sin(c.heading) + v * n[1];
+      }, (i, j, out) => { out[0] = i; out[1] = j; }));
     }
   }
   return merge(parts);
