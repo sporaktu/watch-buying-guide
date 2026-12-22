@@ -29,7 +29,7 @@
 //   clasp.js    buildClasp     'clasp'     everything between pin N of one half and pin N of the other: two end pieces, the
 //                                          cover with its pushers, the folded blades.
 import * as THREE from '../../vendor/three.module.js';
-import { checkDims } from './dims.js';
+import { D, checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
 
 export const about = {
@@ -64,6 +64,30 @@ function wanted() {
   return names.length ? PARTS.filter(p => names.includes(p[0])) : PARTS;
 }
 
+/**
+ * What a press on the back lands on: the back's glass, met from outside with nothing in front of it. The stage looks for a
+ * press among the pressable parts alone, so with the whole movement in that list a drag begun on the dial went through the
+ * dial, pushed the rotor and did not turn the watch. This draws nothing.
+ */
+function backGlass(covers) {
+  const glass = new THREE.Object3D(), inv = new THREE.Matrix4(), local = new THREE.Ray(), at = new THREE.Vector3();
+  glass.name = 'back glass, for a press';
+  glass.raycast = (caster, hits) => {
+    local.copy(caster.ray).applyMatrix4(inv.copy(glass.matrixWorld).invert());
+    const t = (D.backGlassZ - local.origin.z) / local.direction.z;
+    if (!(local.direction.z > 0) || !(t > 0)) return;            // from the front, or edge on
+    local.at(t, at);
+    if (Math.hypot(at.x, at.y) > D.backGlassR) return;
+    let top = glass;
+    while (top.parent) top = top.parent;
+    if (top.children.some(o => o.name === 'wrist')) return;      // worn, the back lies on the arm
+    const point = at.applyMatrix4(glass.matrixWorld).clone(), distance = point.distanceTo(caster.ray.origin);
+    if (caster.intersectObjects(covers, true).some(h => h.distance < distance)) return;   // the bracelet or the clasp is in the way
+    hits.push({ distance, point, object: glass });
+  };
+  return glass;
+}
+
 /** frozen: the time is pinned for a screenshot; nothing may then move by dt. */
 export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
@@ -88,7 +112,11 @@ export async function build({ M, renderer, frozen = false }) {
 
   let way = 1;
   const push = () => { if (!frozen && built.movement?.spin) { built.movement.spin(PUSH * way); way = -way; } };
-  const press = ['movement', 'back'].filter(n => built[n]).map(n => ({ object: built[n].group, down: push }));
+  const press = [];
+  if (built.movement) {
+    const glass = backGlass(['bracelet', 'clasp'].filter(n => built[n]).map(n => built[n].group));
+    group.add(glass); press.push({ object: glass, down: push });
+  }
 
   const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, frozen ? 0 : dt, camera); };
   // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
