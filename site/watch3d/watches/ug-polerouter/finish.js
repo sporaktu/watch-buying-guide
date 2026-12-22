@@ -62,6 +62,9 @@ export function makeFinish(M, rooms) {
   F.hand = make(M.polished, rooms.case, 0xf1f1f2, { roughness: 0.06 });
   F.disc = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.55, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.08, envMapIntensity: 0.7 });
   F.lume = M.lume.clone();
+  // Sapphire, both faces: the kit's, mirroring a room without edges (rooms.js, glass).
+  F.glass = M.crystal.clone(); F.glass.envMap = rooms.glass;
+  F.glassInner = M.crystalInner.clone(); F.glassInner.envMap = rooms.glass;
   F.lume.color.set(0xf1f4f2);
   F.lume.userData.lume = { ...LUME };
   return F;

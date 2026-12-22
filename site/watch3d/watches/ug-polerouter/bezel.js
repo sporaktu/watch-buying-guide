@@ -7,7 +7,7 @@ const ring = (r0, r1, z0, z1, mat) => new THREE.Mesh(new THREE.LatheGeometry([[r
 export function buildBezel({ M, F }) {
   const group = new THREE.Group();
   group.add(ring(D.bezelInnerR, D.bezelR, D.bezelZ0, D.bezelTop, F.bezel));
-  const glass = new THREE.Mesh(new THREE.CircleGeometry(D.glassR, 96), M.crystal);
+  const glass = new THREE.Mesh(new THREE.CircleGeometry(D.glassR, 96), F.glass);
   glass.name = 'crystal'; glass.position.z = D.glassTop;
   group.add(glass);
   return { group };
