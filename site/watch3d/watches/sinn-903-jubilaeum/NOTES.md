@@ -123,3 +123,26 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 
 - The bracelet clasp does not open, and the strap's buckle does not undo. The crown does not pull or screw.
 - The quick-release bars are drawn as plain spring bars.
+
+## Measures
+
+3,690 lines of code in 18 files. On the bracelet the stage counts 696,362 triangles with the shadow pass, 146 draw calls and
+16 textures; on the cordovan strap 473,450, 144 and 20.
+
+| Part | Triangles, without the shadow pass | Meshes |
+|---|---|---|
+| Case, crown, pushers | 33,972 | 11 |
+| Bezel, slide-rule ring, crystal | 71,390 | 24 |
+| Dial | 8,792 | 6 |
+| Hands | 5,561 | 20 |
+| Movement | 51,246 | 30 |
+| Case back | 21,032 | 6 |
+| Bracelet | 175,304 | 6 |
+| Clasp | 46,516 | 3 |
+| Cordovan strap | 64,756 | 5 |
+| Pin buckle | 32,824 | 2 |
+
+**Proportions.** Front view from Sinn's own camera distance (520 mm, the furthest the stage allows) against Sinn's studio
+photograph, both scaled by the bezel's 41.0 mm: bezel to crown -0.1%, crown's edge +0.2%, pushers -0.1 and -0.6%, case at
+16 mm from the centre +1.8%, lugs +1.1 to +1.7%, bracelet at 27 mm -0.5 and -2.3%, at 32 mm -2.0%. From the page's nearer
+front camera the outer parts look up to 7% narrower, which is perspective.
