@@ -57,8 +57,8 @@ export const D = {
   pusherTravel: 0.6,    // [E]
   // --- case back (back.js): everything below underZ ---
   backR: 19.15,         // [R] 38.2 to 38.6 across on the two back pictures
-  backEdgeZ: -2.6,     // [R] foot of its satin edge; from here the engraved ring slopes in to the window
-  backRingZ: -3.65,      // [E] the ring's inner edge
+  backEdgeZ: -2.25,    // [R] both side pictures: foot of its satin edge, 1.26 tall; from here the engraved ring slopes in to the window
+  backRingZ: -3.85,     // [R] side render: the ring's inner edge
   backRingR0: 14.75,    // [R] a narrow polished step between the ring and the glass
   backGlassR: 14.45,    // [R] the window
   backZ: -3.95,          // [E] the glass's face, the lowest point: backZ to glassTop is 14.5 [M]
