@@ -383,6 +383,8 @@ function blue(kind, base, { measures, haze, tone = 0.15 }) {
   const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 1, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone, glare: 0 });
   m.envMap = base.envMap;      // three.js wants one here; what the disc mirrors is worked out below
   return addShader(m, `disc ${haze}`, (s) => {
+    // Bare metal mirrors white light at a flat angle, and the blue went pale from the side. The colour lies in the finish: keep it blue.
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = 0.1;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {
         float fan = 0.0, all = 0.0;
