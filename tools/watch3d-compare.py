@@ -15,14 +15,15 @@ without one was shot on the graphics card). --max-diff and --max-pixels replace 
 view. The count of pixels that differ by more than 8 levels is printed, not checked: smoothing of text and edges
 stays under it, so a change there is usually a real one.
 
-The pixel counts are for pictures 1440 pixels wide; for a wider or narrower set (--scale 2 in watch3d-shots.sh) they
-are multiplied by (width / 1440) squared. A close-up has the limits of CLOSEUP unless --limits names it.
+The pixel counts are for a watch drawn in a square 400 pixels wide, as in the whole windows 1440 pixels wide they were
+measured on. For a square picture (watch3d-shots.sh cuts to the watch) they are multiplied by (width / 400) squared, for
+a whole window by (width / 1440) squared. A close-up has the limits of CLOSEUP unless --limits names it.
 
 The built-in limits are the Navitimer's. For another watch, shoot it twice from the same code, compare the two sets
 with loose limits (--max-diff 255 --max-pixels 1000000) to see its own noise, and write limits a little above that in a
 JSON file given with --limits FILE:
     { "renderer": "software", "hero": [10, 120], "back": [255, 6000], "crown": [10, 200], "*": [10, 120] }
-Each entry is [largest channel difference, differing pixels at 1440 pixels wide] for a view or close-up by name; "*"
+Each entry is [largest channel difference, differing pixels for a watch 400 pixels wide] for a view or close-up by name; "*"
 is for any picture not named; "renderer", if given, must match the sets' renderer. Names left out keep the built-in
 limits. --max-diff and --max-pixels still replace their limit for every picture.
 """
@@ -57,7 +58,7 @@ LIMITS = {
     },
 }
 CLOSEUP = (10, 120)   # a close-up's limits, unless --limits gives its own: those of the quiet views
-WIDTH = 1440   # the width the pixel counts are for
+WIDTH, SQUARE = 1440, 400   # the widths the pixel counts are for: a whole window's, and a square picture's of the watch
 STRONG = 8   # a pixel 'differs strongly' when some channel differs by more than this
 
 
@@ -74,7 +75,7 @@ def compare(a_path, b_path):
     b = Image.open(b_path).convert('RGBA')
     if a.size != b.size:
         return None, f'sizes differ: {a.size} and {b.size}'
-    width = a.size[0]
+    width = a.size[0] / (SQUARE if a.size[0] == a.size[1] else WIDTH)   # 1 at the size the limits are for
     diff = ImageChops.difference(a, b)
     # A pixel differs if any channel does: the largest channel difference per pixel, then count.
     bands = diff.split()
@@ -92,7 +93,7 @@ def main():
     p.add_argument('b')
     p.add_argument('--limits', help='JSON file of limits for a watch that is not the Navitimer (see above)')
     p.add_argument('--max-diff', type=int, help='largest channel difference allowed, for every picture')
-    p.add_argument('--max-pixels', type=int, help='number of differing pixels allowed at 1440 wide, for every picture')
+    p.add_argument('--max-pixels', type=int, help='number of differing pixels allowed for a watch 400 wide, for every picture')
     args = p.parse_args()
 
     ra, rb = renderer(args.a), renderer(args.b)
@@ -151,7 +152,7 @@ def main():
             ok = False
             continue
         differing, strong, largest, width = figures
-        allowed = round(max_pixels * (width / WIDTH) ** 2)
+        allowed = round(max_pixels * width ** 2)
         within = largest <= max_diff and differing <= allowed
         ok = ok and within
         print(f'{v:9} {differing:7d} pixels differ, {strong:6d} by more than {STRONG}, largest difference {largest:3d}'
