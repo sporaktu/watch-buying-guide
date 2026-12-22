@@ -62,8 +62,8 @@ slate dial, copper batons" (`?dial=pleated-slate-dial-copper-batons&full=1`).
 
 | Part | Material | Colour | Strength | Source |
 |---|---|---|---|---|
-| Bars in the twelve markers | `F.lume` | `#38efa9` | 1 | the maker's night picture |
-| Bars in the hour and minute hands | `F.lume` | `#38efa9` | 1 | the same |
+| Bars in the twelve markers | `F.lume` | `#38ef70` | 1 | the maker's night picture |
+| Bars in the hour and minute hands | `F.lume` | `#38ef70` | 1 | the same |
 
 By day the lume is burnt orange. The logo, the print, the small seconds and its hand do not glow.
 
@@ -115,3 +115,28 @@ By day the lume is burnt orange. The logo, the print, the small seconds and its 
 
 - No opening clasp, no winding crown, no quick release that works.
 - None of the small codes inside the bracelet; no picture shows any.
+
+## Titanium
+
+The kit's satin titanium (`makeTitanium`) is grade 2, tuned for the Tudor Pelagos. The Aria is grade 5, which Formex's pictures
+show a shade paler and more neutral, so `finish.js` sets its colour (`#a2a09d`) and a slightly lower roughness (0.42) on this
+watch's own copies. Polished parts are a copy of the kit's polished steel, a little darker and warmer (`#bdbab6`).
+
+## Front proportions against the maker's picture
+
+Half widths of the outline in mm at a height above the centre, the mean of both sides, in the maker's square-on picture (as
+printed by aBlogtoWatch, 33.75 pixels to the mm) and in ours. The case is within 0.25 mm. Past the lugs our band turns away from
+the viewer sooner, so it looks narrower; along the band itself the links' widths are as measured on the photographs.
+
+| Height | Picture | Ours |
+|---|---|---|
+| 4 | 19.64 | 19.56 |
+| 8 | 18.70 | 18.54 |
+| 12 | 17.28 | 17.26 |
+| 16 | 15.93 | 15.93 |
+| 20 | 14.54 | 14.49 |
+| 22 | 13.72 | 13.78 |
+| 24, first link | 12.90 | 12.70 |
+| 26 | 12.20 | 11.78 |
+| 28 | 11.60 | 10.96 |
+| 30 | 11.10 | 10.19 |

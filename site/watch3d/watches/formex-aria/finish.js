@@ -12,8 +12,12 @@ export const COL = {
   sub: 0x393d42,        // the ribbed small seconds, a shade darker
   lume: 0xb95c38,       // the lume by day: burnt orange
 };
-/** The lume by night: green with a touch of blue, one colour everywhere (night pictures: 56,239,169). */
-export const GLOW = '#38efa9';
+/**
+ * The lume by night: green with a touch of blue, one colour everywhere. The maker's night picture reads (105,244,187).
+ * The page lays the glow's halo over the glow itself, which fills up the blue: '#38efa9' came out cyan (104,255,255). So
+ * the tag holds less blue than the picture shows.
+ */
+export const GLOW = '#38ef70';
 
 export function makeFinish(M) {
   const F = {};
