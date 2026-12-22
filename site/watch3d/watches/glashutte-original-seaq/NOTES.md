@@ -92,6 +92,7 @@ by day; the maker does not name the lume.
 - 120 clicks for the bezel's 120 hollows.
 - How the clasp's leaves lie when it is shut; the first link's 0.46 rise to the end link.
 - Depth of the crown's flutes, width of the polished bevel, size and exact place of the case number.
+- The date's figures 0, 4, 7, 8 and 9, drawn to match the ones seen in pictures; the thickness of the hands.
 
 ## Known faults
 
@@ -100,5 +101,41 @@ by day; the maker does not name the lume.
 - A picture of the clasp shows a full-width brushed piece at the cover's 12 o'clock edge; the model has ordinary links.
 - The centre links are polished on top, as in the maker's picture; one press picture of a blue one shows them satin.
 - The inside of the clasp goes near white from some angles.
+- The dial's dark wedges are weaker than in the maker's picture, where some are nearly black, and its blue is a little
+  stronger. Facing the main lamp from below (az 40, el -35) the lamp shows as a round white spot in the crystal.
+- Around az 45, el 20 the lower half of the minute hand goes dark.
 - Some measured figures differ a little from `dims.js`; they are in the parts, marked NOT IN DIMS, with their picture.
 
+## Not done
+
+- The fabric and rubber straps. The small text named above.
+
+## Measures
+
+3,115 lines in 14 files, notes not counted. 471,432 triangles, 78 draw calls, 12 textures by day (21 by night). By part,
+without the shadow pass: case and crown 47,794; bezel and crystal about 96,000; dial 22,824; hands 16,362; back 34,040;
+bracelet 75,616; clasp 12,100. Bracelet loop 213.6 mm round, largest turn at a pin 27 degrees, 20 wide at the lugs and 18
+at the clasp.
+
+## Checks run on the finished watch
+
+Renderer NVIDIA GeForce RTX 5090 through ANGLE unless said; window 1440 by 900 at scale 2; clock 10:08:30 on 26
+November 2026.
+
+- Strict six views with ten close-ups, and the six views at night: no warning, no console message.
+- GMT-Master II, before and after: 736,705 triangles and 253 draw calls both times.
+- `checkDims()` holds; with a wrong thickness or crown position it fails, and the page reports it.
+- `tools/watch3d-loopcheck.mjs` passes; with `segments=3` it fails.
+- Loads in 3.8 s with a clean console. Flat still (software renderer) and flat dial with and without WebGL: clean.
+- Bezel, with real mouse events: a press turns it 6 degrees anticlockwise, a 30 degree drag another 30, a clockwise drag
+  nothing; a drag on the dial turns the watch.
+- Live clock and today's date match the machine's.
+- `tools/data.mjs --check` and `tools/embeds.mjs --check` pass.
+
+Close-up cameras (az, el, dist, target): dial 0,0,45,0,0,6; date 15,-10,30,9,0,6; stack 40,-35,60,0,0,5; scale
+0,0,32,12,12,6; teeth 30,-45,45,8,-15,4; crown 70,12,42,20,0,2; lug 0,45,34,9,19,2; claspout 170,10,85,0,4,-52;
+claspend 150,-35,95,0,-14,-52; belly 0,-55,36,8,-20,1.
+
+## Not checked
+
+Frame rate, Firefox, Safari, a phone.
