@@ -63,6 +63,8 @@ window.WBMWatches = [
   { face: 'Navy lacquer diver', id: 'hydroconquest-2026', name: 'Longines HydroConquest', builtBy: 'Claude Opus 5.6' },
   { face: 'White pilot, countdown bezel', id: 'sinn-104', name: 'Sinn 104', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver teak dial, orange seconds', id: 'aqua-terra-41', name: 'Omega Seamaster Aqua Terra', builtBy: 'Claude Opus 5.6' },
+  { face: 'Tropical brown diver', id: 'seamaster-007', name: 'Omega Seamaster Diver 300M 007 Edition', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue crosshair, ribbed steel ring', id: 'ug-polerouter', name: 'Universal Genève Polerouter Date', builtBy: 'Claude Opus 5.6' },
   { face: 'White porcelain, cobalt calligraphy numerals', id: 'anordain-model-1-porcelain', name: 'anOrdain Model 1 Porcelain', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
