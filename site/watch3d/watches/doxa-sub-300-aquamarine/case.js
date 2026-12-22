@@ -36,7 +36,7 @@ export async function buildCase({ M, F }) {
   const cl = Math.hypot(D.deckFall, 1);
   const cone = (x, y) => { const r = Math.hypot(x, y); return [x, y, deckZ(r), D.deckFall * x / r / cl, D.deckFall * y / r / cl, 1 / cl]; };
   const under = (x, y) => { const k = -2 * D.underDrop * y / D.tipY ** 2, l = Math.hypot(k, 1); return [x, y, underZ(y), 0, k / l, -1 / l]; };
-  group.add(part(laid(top, [circle(D.boreR, 120)], cone, { max: 1.1, grainR: 21 }), F.satin, 'case top'));
+  group.add(part(laid(top, [circle(D.boreR, 120)], cone, { max: 1.1, grainR: 21 }), F.satin, 'case top', { cast: false }));   // lit at a glancing angle, it would shade itself in shreds
   group.add(part(laid(low, [circle(D.boreR, 120)], under, { max: 1.6, down: true, grain: 'y' }), F.satin, 'case underside'));
 
   // walls, with a narrow polished chamfer along both edges

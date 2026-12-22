@@ -107,7 +107,7 @@ export async function buildBezel({ M, F }) {
   ring.add(sheetMesh);
   ring.add(...dot(FIG.dotR, 0, FIG.dot, deck(FIG.dotR), F.dot, F, 'bezel dot'), ...dot(FIG.blackR, 0, FIG.black, minutes(FIG.blackR), F.black, F, 'zero dot'));
 
-  // The crystal: an upright wall, a round shoulder, a shallow dome [R]. Two additive shells and a faint grey wall.
+  // The crystal: an upright wall, a round shoulder, a shallow dome [R]. Two additive shells, a faint grey wall and its lamps.
   const R = D.glassR, sr = R - D.shoulderR, wallZ = D.shoulderZ - 0.95, dome = (r) => D.apexZ - (D.apexZ - D.shoulderZ) * (r / D.shoulderR) ** 2;
   const outer = [[R, D.glassZ0], [R, wallZ]], shoulder = [], top = [];
   for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) ]); }
@@ -120,7 +120,10 @@ export async function buildBezel({ M, F }) {
   // light the glass keeps from what is behind it: without it an upright wall cannot be told from air on a pale page
   const tint = new THREE.MeshStandardMaterial({ color: 0x1b2226, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0.17, depthWrite: false });
   const edgeOf = part(lathe([[...outer, ...shoulder.slice(1, 8)]], { segs: 160 }), tint, 'crystal edge', { cast: false, receive: false });
-  shell.renderOrder = 6; under.renderOrder = 5; edgeOf.renderOrder = 4;
-  group.add(edgeOf, under, shell);
-  return { group, ring, dispose() { map.dispose(); print.dispose(); crystal.dispose(); inside.dispose(); tint.dispose(); } };
+  // and in the display case, where the page is black, the lamps along its wall and shoulder: the only sign of a dome from the side
+  const glint = lit(M.crystal.clone(), F.glassRoom, 0.1, 1.6, 'sharp'); glint.specularIntensity = 0.7;
+  const glintOf = part(lathe([[...outer, ...shoulder.slice(1, 11)]], { segs: 160 }), glint, 'crystal glint', { cast: false, receive: false });
+  shell.renderOrder = 6; under.renderOrder = 5; edgeOf.renderOrder = 4; glintOf.renderOrder = 7;
+  group.add(edgeOf, under, shell, glintOf);
+  return { group, ring, dispose() { map.dispose(); print.dispose(); crystal.dispose(); inside.dispose(); tint.dispose(); glint.dispose(); } };
 }
