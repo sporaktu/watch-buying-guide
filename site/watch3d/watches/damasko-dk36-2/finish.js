@@ -55,6 +55,13 @@ export function makeFinish(M) {
   F.seam = new THREE.MeshStandardMaterial({ name: 'seam', color: 0x131314, metalness: 0.3, roughness: 0.7 });
   // hands: "polished silver"
   F.hand = new THREE.MeshPhysicalMaterial({ name: 'polished hands', color: 0xdcdde0, metalness: 1, roughness: 0.1 });
+  // A flat polished face that mirrors a dark corner still picks up the room around it: at least 0.2 of the light that
+  // reaches the face from all sides. It follows the room, so it fades with it at night.
+  F.hand.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #if defined( USE_ENVMAP ) && defined( RE_IndirectDiffuse )
+        { vec3 least = 0.2 * RECIPROCAL_PI * iblIrradiance * diffuseColor.rgb; reflectedLight.indirectSpecular = sqrt(reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least); }
+      #endif`); };
+  F.hand.customProgramCacheKey = () => 'dk36-2-hand';
   F.lume = new THREE.MeshStandardMaterial({ name: 'lume', color: COL.lume, metalness: 0, roughness: 0.6 });
   F.lume.userData.lume = { color: COL.glow, strength: 0.27 };   // at 0.5 the middle of a block clips to cyan
   F.print = new THREE.MeshStandardMaterial({ name: 'print', color: COL.print, metalness: 0, roughness: 0.6 });
@@ -63,7 +70,8 @@ export function makeFinish(M) {
     const m = kit.clone(); m.name = name; m.roughness = 0.14;
     m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       reflectedLight.indirectSpecular /= 1.0 + dot(reflectedLight.indirectSpecular, vec3(0.2126, 0.7152, 0.0722)) / ${most.toFixed(4)};
-      reflectedLight.directSpecular *= 0.04;`); };
+      // a lamp's own mirror image: a faint sheen, never a white spot over the lume
+      reflectedLight.directSpecular *= 0.04 / (1.0 + dot(reflectedLight.directSpecular, vec3(0.2126, 0.7152, 0.0722)) * 0.04 / 0.018);`); };
     m.customProgramCacheKey = () => `dk36-2-glass-${most}`;
     return m;
   };
