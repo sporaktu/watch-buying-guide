@@ -71,7 +71,7 @@ function coverGeo() {
   }
   face(2, 2, (u, v) => [C.armIn - 2 * C.armIn * u, C.slotY + 0.06 * v, topN(0) - 0.08 * v], false);
   face(2, 2, (u, v) => [C.armIn - 2 * C.armIn * u, C.slotY + 0.06, topN(0) - 0.08 - 1.1 * v], false);
-  parts.forEach((g, i) => tone(g, () => (i < open ? 1 : 0.3)));
+  parts.forEach((g, i) => tone(g, () => (i < open ? 1 : 0.07)));
   return merge(parts);
 }
 
@@ -99,7 +99,7 @@ export function buildClasp({ M, F, frozen }) {
 
   // push-pieces: rounded blocks that stand out of the opening
   const pushes = [-1, 1].map(s => {
-    const p = add(tone(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), (y, ny) => 1 - 0.55 * Math.abs(ny)), F.tiAO, 'push-piece');
+    const p = add(tone(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), (y, ny) => 1 - 0.88 * ny * ny), F.tiAO, 'push-piece');
     p.userData.side = s; return p;
   });
   for (const s of [-1, 1]) { const pin = lathe([[[0.3, -0.1], [0.24, 0.12]], [[0.24, 0.12], [0, 0.16]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); add(pin, F.ti, 'clasp pivot'); }
