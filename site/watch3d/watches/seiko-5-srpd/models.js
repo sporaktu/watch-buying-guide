@@ -19,4 +19,13 @@ export const MODELS = [
   { ref: 'SRPD63', dial: 'green', dialLit: 0x0a4a34, dialDark: 0x03211a, chapter: 0x04261d, wall: 0x07382a, insert: [[0, 360, 0x07422a]],
     scale: SILVER, rim: ROSE, logo: ROSE, print: 0xe3b795, minute: 0x9aa7a2, hand: ROSE, seconds: 0xcd8c5c },
 ];
+// What the options panel offers (kit/options.js, kit/picker.js): the one choice there is.
+export const AXES = [{ id: 'dial', name: 'Dial', choices: [
+  { id: 'blue', name: 'Blue', swatch: '#24388a', phrase: 'blue dial and bezel' },
+  { id: 'blue-red', name: 'Blue, red and blue bezel', swatch: '#a31a33', phrase: 'blue dial, red and blue bezel' },
+  { id: 'black', name: 'Black', swatch: '#141416', phrase: 'black dial and bezel' },
+  { id: 'orange', name: 'Orange, black bezel', swatch: '#f2801a', phrase: 'orange dial, black bezel' },
+  { id: 'green', name: 'Green', swatch: '#0a4a34', phrase: 'green dial and bezel' },
+] }];
+
 export const modelOf = (ref) => MODELS.find(m => m.ref === ref) || MODELS[0];

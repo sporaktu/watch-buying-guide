@@ -428,7 +428,13 @@
   ]
  },
  "seiko-5-srpd": {
-  "amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd51", "date": "2026-12-22"
+  "versions": {
+   "SRPD51": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd51", "date": "2026-12-22"},
+   "SRPD53": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd53", "date": "2026-12-22"},
+   "SRPD55": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd55", "date": "2026-12-22"},
+   "SRPD59": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd59", "date": "2026-12-22"},
+   "SRPD63": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd63", "date": "2026-12-22"}
+  }
  },
  "serica-6190-commando": {
   "amount": 1290, "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
