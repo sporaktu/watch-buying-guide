@@ -61,7 +61,7 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  const freeSteel = applySteel(M);
+  applySteel(M);
   applyLume(M);
 
   /** Builds a list of parts into `into`. A part that fails is left out and named, so one bad file never blanks the
@@ -132,7 +132,7 @@ export async function build({ M, renderer, frozen = false, strap = about.straps[
   const parts = () => [...Object.values(head), ...Object.values(worn.parts)];
   const tick = (date, dt, camera) => { for (const part of parts()) if (part.tick) part.tick(date, dt, camera); };
   // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
-  const dispose = () => { disposed = true; for (const part of parts()) if (part.dispose) part.dispose(); freeSteel(); };
+  const dispose = () => { disposed = true; for (const part of parts()) if (part.dispose) part.dispose(); };
 
   return { group, tick, press: [], dispose, report, get strap() { return worn.id; }, setStrap };
 }

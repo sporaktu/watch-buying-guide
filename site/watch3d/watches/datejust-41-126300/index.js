@@ -173,7 +173,7 @@ export async function build({ M, renderer, frozen = false, model }) {
     disposed = true; asked++;
     for (const p of all()) if (p.dispose) p.dispose();
     for (const G of metals.values()) for (const m of G.made || []) m.dispose();
-    rooms.dispose(); for (const t of F.own) t.dispose();
+    rooms.dispose();
   };
   return { group, tick, press: [], report, dispose, setModel, get model() { return wears.ref; } };
 }
