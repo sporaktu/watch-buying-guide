@@ -129,8 +129,9 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 
 ## Measures
 
-Our front, tipped 6.7 degrees as the maker's picture is, and the maker's front, measured by one script at the same tone (bezel 42.0 wide on both;
-the page draws the watch at 13.8 pixels a millimetre, so 0.07 mm is one pixel):
+Our front, tipped 6.7 degrees as the maker's picture is, and the maker's front, measured by one script at the same tone, with the bezel 42.0 wide on
+both. The page draws the watch at 13.8 pixels a millimetre, so one pixel is 0.07 mm, or 3% of a 2 mm feature: small features were measured again on
+a close-up at 58 pixels a millimetre.
 
 | | Maker | Ours |
 |---|---|---|
@@ -140,14 +141,18 @@ the page draws the watch at 13.8 pixels a millimetre, so 0.07 mm is one pixel):
 | Rounds at 11 and 1, across their outer edges | 15.20 | 15.00 |
 | Rounds at 10 and 8, across their outer edges | 15.17 | 15.07 |
 | `ROLEX`, width | 6.97 | 6.87 |
+| Coronet on the dial, height by width (close-up) | 2.23 x 1.84 | 2.24 x 1.82 |
 | `SUPERLATIVE CHRONOMETER`, width | 9.57 | 9.57 |
 | 24 and 12 on the bezel, width | 5.53, 4.30 | 5.47, 4.40 |
 | 18 on the bezel, length along the ring | 4.37 | 4.43 |
-| Coronet's height and width over the width of `ROLEX` (close-up) | 0.320, 0.266 | 0.323, 0.266 |
+| 24 on the bezel, height | 2.10 | 1.90 |
+| Head's outline 12 to 20 mm above the middle, half width | 17.73 to 14.65 | 17.15 to 13.81 |
+| Head's outline 12 to 23 mm below the middle, half width | 18.31 to 14.24 | 17.66 to 13.66 |
 
-All within 3%. Two things are not, and both come from where the camera stands: the page's camera is much nearer than the maker's, so what lies lower
-looks smaller. The 24's height reads 1.90 for 2.10, and the lugs' outline in our front view is 1 to 2% narrow at the top and 4 to 5% at the
-bottom and at the tips (6.6% at the worst place), though the model's own outline is the maker's within 0.04 mm.
+Two rows are outside 3%: the 24's height, and the lugs, whose outline in our picture is 3 to 4% narrow, and 6% at the upper tips. That is the page's
+camera, which stands 130 to 180 mm away where the maker's stood far off, so whatever lies lower than the bezel looks smaller. Checked in numbers: the
+model's own outline seen from 700 mm is within 0.4% of the maker's above and 0.5 to 1.5% (2% at the very tips) below, and seen from the page's camera
+it is our picture within 0.2 mm. The height of the triangle at 12 was not measured: at this size its point runs into the coronet.
 
 SIZE_LINE
 
