@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Checks the watch lists and the random choice against site/watches.js: only listed watches are offered (of the builds
-// made to compare AI models, just the one WBMFeatured names), and no random choice lands on any other watch, or on a
+// made to compare AI models, just the one WBMFeatured names; of a family's sizes, one line for them all), and no random choice lands on any other watch, or on a
 // lower-quality render (one whose builtBy is not a Fable or Opus model and which isn't featured). In headless Chromium it
 //   1. reads both watch lists on the page,
 //   2. clicks Randomize COUNT times (default 300), reading the face each time,
 //   3. calls the 3D arrival's random choice (window.WBMRandomFace) COUNT times,
 //   4. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
-//   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does.
+//   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does,
+//      or under its family's line, which is always there.
 // It also fails when every watch may be picked, so the test cannot pass by having nothing to catch.
 //
 //   node tools/random-pick-check.mjs http://127.0.0.1:8000/site/
@@ -27,7 +28,8 @@ await lib.run(async () => {
       all: window.WBMWatches.map(w => w.face),
       listed: window.WBMWatches.filter(w => w.listed).map(w => w.face),
       random: window.WBMWatches.filter(w => w.random).map(w => w.face),
-      benchmarks: window.WBMWatches.filter(w => w.benchmark).map(w => [w.benchmark, w.id, w.listed]),
+      benchmarks: window.WBMWatches.filter(w => w.benchmark && !w.family).map(w => [w.benchmark, w.id, w.listed]),
+      families: window.WBMFamilies.map(f => [f.id, f.name, f.sizes.map(s => window.WBMWatches.find(w => w.id === s.watch)).map(w => [w.id, w.listed, w.listName])]),
       featured: window.WBMFeatured
     })`));
     const unlisted = info.all.filter((f) => !info.listed.includes(f));
@@ -35,6 +37,11 @@ await lib.run(async () => {
     if (info.random.length >= info.all.length) reasons.push('every watch may be picked at random, so this check proves nothing');
     for (const [group, id, listed] of info.benchmarks) {
       if (listed !== (info.featured[group] === id)) reasons.push(`${id} is ${listed ? '' : 'not '}listed, against WBMFeatured`);
+    }
+
+    for (const [id, name, sizes] of info.families) {
+      if (sizes.map(([, listed]) => listed).join() !== sizes.map((_, i) => i === 0).join()) reasons.push(`family ${id}: only its first size may have a line`);
+      if (sizes.some(([, , line]) => line !== name)) reasons.push(`family ${id}: its line should say ${name}`);
     }
 
     // The lists: exactly the listed watches, each once. With the flat view open both hold the same faces.

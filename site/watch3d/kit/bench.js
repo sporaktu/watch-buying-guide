@@ -18,7 +18,7 @@ import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { makeOverlay } from './overlay.js';
-import { makeLamps, makeClock, clearGlass, freeGroup, optionsOf, pixelRatioFor, texturesOf } from './stage.js';
+import { makeLamps, makeClock, clearGlass, freeGroup, optionsOf, soldAs, pixelRatioFor, texturesOf } from './stage.js';
 
 export const FAR = 1200;                      // mm from the camera to the point looked at
 const DEPTH = 220;                            // mm drawn in front of that point and behind it
@@ -58,7 +58,8 @@ function aim(p, q) {
 /**
  * @param {HTMLCanvasElement} canvas
  * @param {{ classic?: boolean, glare?: boolean, night?: boolean, time?: string, date?: string, reducedMotion?: boolean,
- *           onError(seat, err): void, onLost(): void, onFrame?(): void }} options
+ *           families?: object[], onSizing(seat): void, onError(seat, err): void, onLost(): void, onFrame?(): void }} options
+ *        families: as the stage's; onSizing: another size is being built in the seat, whose id and ref are already the new ones
  */
 export async function makeBench(canvas, options) {
   await document.fonts.load('600 40px Jost');
@@ -143,13 +144,22 @@ export async function makeBench(canvas, options) {
     return seat;
   }
   let queue = Promise.resolve();
-  /** Builds a seat's watch, after those asked for before it. False when the seat was taken away meanwhile. */
+  /** Builds a seat's watch, after those asked for before it. False when the seat was taken away meanwhile, or is to have
+   *  another size. */
   function build(seat) {
+    const ticket = seat.ticket || 0, over = () => seat.gone || disposed || (seat.ticket || 0) !== ticket;
     const job = queue.then(async () => {
-      if (seat.gone || disposed) return false;
-      const mod = await import(`../watches/${seat.id}/index.js`), a = mod.about;
-      if (!a || a.id !== seat.id || typeof mod.build !== 'function') throw new Error(`watches/${seat.id}/index.js does not export about and build`);
-      const sold = optionsOf(a), straps = a.straps || null;
+      if (over()) return false;
+      const open = async () => {
+        const mod = await import(`../watches/${seat.id}/index.js`), a = mod.about;
+        if (!a || a.id !== seat.id || typeof mod.build !== 'function') throw new Error(`watches/${seat.id}/index.js does not export about and build`);
+        return { mod, a, own: optionsOf(a), ...(await soldAs(a, options.families)) };
+      };
+      let { mod, a, own, sold } = await open();
+      if (over()) return false;
+      const asked = seat.ref && own && !own.model(seat.ref) ? sold.model(seat.ref) : null;
+      if (asked) { seat.id = asked.watch; ({ mod, a, own, sold } = await open()); if (over()) return false; }   // the reference of another size
+      const straps = a.straps || null;
       const mine = {}, made = [];
       for (const [k, v] of Object.entries(M)) { if (v && v.isMaterial) made.push(mine[k] = v.clone()); else mine[k] = v; }
       const drop = () => { for (const m of made) m.dispose(); };
@@ -157,7 +167,7 @@ export async function makeBench(canvas, options) {
       try {
         built = await mod.build({ M: mine, renderer: deaf, frozen,
           ...(straps ? { strap: straps.some(t => t.id === seat.strap) ? seat.strap : straps[0].id } : {}),
-          ...(sold ? { model: sold.model(seat.ref) || sold.first } : {}) });
+          ...(own ? { model: own.model(seat.ref) || own.first } : {}) });
         if (!built || !built.group || typeof built.tick !== 'function') throw new Error(`watches/${seat.id}/index.js: build() must return a group and a tick function`);
       } catch (err) { drop(); throw err; }
       seat.free = () => {
@@ -165,7 +175,7 @@ export async function makeBench(canvas, options) {
         freeGroup(built.group, shared, typeof built.dispose === 'function' ? () => built.dispose() : null);
         drop();
       };
-      if (seat.gone || disposed) { seat.free(); return false; }
+      if (over()) { seat.free(); return false; }
       Object.assign(seat, { about: a, sold, straps, built, group: built.group });
       root.add(built.group);
       refit(seat);
@@ -186,11 +196,18 @@ export async function makeBench(canvas, options) {
     seat.due = true;
     dress();
   }
-  /** Another model or strap for a watch already built. */
+  /** Another model or strap for a watch already built. A model of another size of its family is another watch: it is built
+   *  in the seat, once the one before has been freed. */
   async function change(seat, { ref, strap }) {
-    const b = seat.built, ticket = seat.ticket = (seat.ticket || 0) + 1;
-    if (!b) return false;
-    const to = ref ? seat.sold && seat.sold.model(ref) : null;
+    const b = seat.built, to = ref ? seat.sold && seat.sold.model(ref) : null;
+    if (!b && !to) return false;
+    const ticket = seat.ticket = (seat.ticket || 0) + 1;
+    if (to && (!b || (to.watch && to.watch !== seat.id))) {
+      empty(seat);
+      Object.assign(seat, { id: to.watch, ref: to.ref });
+      options.onSizing(seat);
+      try { return await build(seat) && ticket === seat.ticket; } catch (err) { if (!seat.gone && ticket === seat.ticket) fail(seat, err); return false; }
+    }
     if (ref ? !to : !(seat.straps && seat.straps.some(t => t.id === strap))) return false;
     let done;
     try { done = await (to ? b.setModel(to) : b.setStrap(strap)); } catch (err) { if (!seat.gone) fail(seat, err); return false; }
@@ -198,14 +215,17 @@ export async function makeBench(canvas, options) {
     refit(seat);
     return true;
   }
+  function empty(seat) {
+    if (seat.group) { night.adopt(null); display.bare(); seat.free(); seat.group = seat.built = null; dress(); }
+    overlay.drop(seat);
+    dirty = true;
+  }
   function remove(seat) {
     const i = seats.indexOf(seat);
     if (i < 0) return;
     seats.splice(i, 1);
     seat.gone = true;
-    if (seat.group) { night.adopt(null); display.bare(); seat.free(); seat.group = seat.built = null; dress(); }
-    overlay.drop(seat);
-    dirty = true;
+    empty(seat);
   }
   function fail(seat, err) { remove(seat); options.onError(seat, err); }
 

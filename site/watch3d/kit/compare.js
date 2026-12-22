@@ -2,7 +2,7 @@
 // other. It fills the window over the page. This file is what is round the picture: the tiles and their labels, the list to
 // add from, the controls, the pointer and the keys, and the address. The picture itself is kit/bench.js.
 //
-// The address (the page writes it; docs/watch3d-compare.md has the whole table):
+// The address (the page writes it; docs/watch3d-compare-view.md has the whole table):
 //   ?compare=<watch>,<watch>...   a watch is its id, or id~choice: the reference or the strap it wears, when not its first
 //   &mode=overlay  &turn=free  &view=<name>  &align=middle  &bracelets=off  &night=1
 import { makeBench, VIEWS, ZOOM } from './bench.js';
@@ -71,10 +71,11 @@ function sizeWords(id) {
 
 /**
  * Opens the view over the page.
- * @param {{ watches: { id: string, name: string }[], nameOf(id): string, ask: object, adding?: boolean, classic: boolean,
+ * @param {{ watches: { id: string, name: string, sizes?: { watch: string, name: string }[] }[], families: object[],
+ *           nameOf(id): string, ask: object, adding?: boolean, classic: boolean,
  *           glare: boolean, time?: string, date?: string, reducedMotion: boolean,
  *           onAddress(first: string, query: string): void, onLeave(): void, share(button, host): void }} page
- *        watches: the ones the list offers; ask: as readCompare gives it; adding: open the list at once
+ *        watches: the ones the list offers, a family (families, as the stage's) once, with its sizes; ask: as readCompare gives it; adding: open the list at once
  *        onAddress: something the address holds has changed; onLeave: the reader has left (the view is gone by then)
  * @returns {Promise<{ close(): void, report(): object }>}
  */
@@ -114,16 +115,25 @@ export async function openCompare(page) {
   const find = el('input'); find.type = 'search'; find.placeholder = 'Find a watch'; find.setAttribute('aria-label', 'Find a watch');
   const found = el('div', 'cmp-found'), list = el('div', 'cmp-list', el('div', 'cmp-list-h', el('p', '', 'Add a watch'), button('cmp-lb', 'Close the list', () => { openList(false); refocus(add); }, 'Close')), find, found);
   list.hidden = true; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Add a watch');
-  const rows = page.watches.map((w) => {
-    const b = button('', w.name, () => addWatch(w.id), el('span', '', w.name));
-    b.append(el('small', '', sizeWords(w.id))); b.removeAttribute('title'); b.removeAttribute('aria-label');
-    return { b, text: w.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() };
-  });
-  found.append(...rows.map(r => r.b));
-  find.addEventListener('input', () => {
-    const words = find.value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/\s+/);
+  // A family is one line with a button for each size; any other watch is one button.
+  const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), lines = [], rows = [];
+  for (const w of page.watches) {
+    const sizes = w.sizes && w.sizes.length > 1 ? w.sizes : null, line = sizes && el('div', 'cmp-fam', el('span', '', w.name));
+    for (const s of sizes || [{ watch: w.id, name: w.name }]) {
+      const b = button('', `${w.name}, ${s.name}`, () => addWatch(s.watch), el('span', '', s.name));
+      b.append(el('small', '', sizes ? sizeWords(s.watch).replace(/^[\d.]+ mm · /, '') : sizeWords(s.watch))); b.removeAttribute('title');
+      if (sizes) line.append(b); else b.removeAttribute('aria-label');
+      rows.push({ b, line, text: plain(sizes ? `${w.name} ${s.name}` : w.name) });
+    }
+    lines.push(line || rows[rows.length - 1].b);
+  }
+  found.append(...lines);
+  const filter = () => {
+    const words = plain(find.value).split(/\s+/);
     for (const r of rows) r.b.hidden = !words.every(x => r.text.includes(x));
-  });
+    for (const r of rows) if (r.line) r.line.hidden = rows.every(x => x.line !== r.line || x.b.hidden);
+  };
+  find.addEventListener('input', filter);
   find.addEventListener('keydown', (ev) => { const first = rows.find(r => !r.b.hidden); if (ev.key === 'Enter' && first) first.b.click(); });
 
   const root = el('div', 'cmp', bar, stage, side, foot, list, live);
@@ -169,30 +179,41 @@ export async function openCompare(page) {
     return s;
   }
   function makeParts(seat) {
-    const name = page.nameOf(seat.id), drop = () => removeWatch(seat);
-    const head = () => ({ title: el('b', '', name), what: el('span', 'cmp-what'), size: el('span', 'cmp-size', sizeWords(seat.id)), wear: el('span', 'cmp-wear') });
+    const drop = () => removeWatch(seat), dropT = button('cmp-lb', 'Remove', drop, 'Remove'), dropR = button('cmp-lb', 'Remove', drop, 'Remove');
+    const head = () => ({ title: el('b'), what: el('span', 'cmp-what'), size: el('span', 'cmp-size'), wear: el('span', 'cmp-wear') });
     const t = head(), r = head();
-    const turnOne = button('cmp-lb', `Turn the ${name} slowly`, () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
+    const turnOne = button('cmp-lb', 'Turn slowly', () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
     const ring = el('div', 'cmp-ring'), wait = el('p', 'cmp-wait', 'Waiting'), bar = el('div', 'cmp-mm', el('span'));
-    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.size), t.wear, turnOne, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')), ring, wait, bar);
-    tile.tabIndex = 0; tile.setAttribute('role', 'group'); tile.setAttribute('aria-label', `${name}. Drag or use the arrow keys to turn it.`);
-    const eye = button('cmp-eye', `Show the ${name}`, () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
-    const style = choice(`How the ${name} is drawn`, STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
-    const range = el('input'); range.type = 'range'; range.min = 5; range.max = 100; range.setAttribute('aria-label', `Opacity of the ${name}`);
+    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.size), t.wear, turnOne, dropT), ring, wait, bar);
+    tile.tabIndex = 0; tile.setAttribute('role', 'group');
+    const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
+    const style = choice('How it is drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
+    const range = el('input'); range.type = 'range'; range.min = 5; range.max = 100;
     const pct = el('output');
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
     const dot = el('i', 'cmp-dot');
     const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.size)),
-      el('div', 'cmp-ctl', eye, r.wear, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
-    return { tile, row, t, r, turnOne, ring, wait, bar, eye, style, range, pct, dot, picker: null };
+      el('div', 'cmp-ctl', eye, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
+    return { tile, row, t, r, turnOne, drops: [dropT, dropR], ring, wait, bar, eye, style, range, pct, dot, picker: null };
+  }
+  /** Names the seat's watch, also when it has become another size of its family. */
+  function called(seat) {
+    const p = ui.get(seat), name = page.nameOf(seat.id);
+    if (!p) return;
+    for (const h of [p.t, p.r]) { h.title.textContent = name; h.size.textContent = sizeWords(seat.id); }
+    const label = (node, text) => { node.setAttribute('aria-label', text); if (node.title) node.title = text; };
+    label(p.tile, `${name}. Drag or use the arrow keys to turn it.`); label(p.turnOne, `Turn the ${name} slowly`);
+    for (const d of p.drops) label(d, `Remove the ${name}`);
+    label(p.style.el, `How the ${name} is drawn`); label(p.range, `Opacity of the ${name}`);
   }
   /** The watch has been built, or wears something else: its label says what. */
   function dressed(seat) {
     const p = ui.get(seat);
     if (!p) return;
+    called(seat);
     const model = seat.sold && seat.sold.model(seat.ref), strap = seat.straps && seat.straps.find(s => s.id === seat.strap);
     for (const h of [p.t, p.r]) {
-      h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model)}` : strap ? strap.name : '';
+      h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
       h.wear.replaceChildren(wear(seat));
     }
     p.wait.hidden = p.ring.hidden = true;
@@ -207,7 +228,7 @@ export async function openCompare(page) {
     seat.style = 'clear'; seat.opacity = 0.5; seat.view = bench.seats[0].view ?? (begun ? 'hero' : ask.view || 'hero');
     const p = makeParts(seat);
     p.dot.style.background = seat.tint; p.dot.title = TINT_NAMES[TINTS.indexOf(seat.tint)];
-    ui.set(seat, p);
+    ui.set(seat, p); called(seat);
     tiles.append(p.tile); legend.append(p.row);
     openList(false);
     layout(); sync(); refocus(add);
@@ -238,6 +259,13 @@ export async function openCompare(page) {
     say(`${page.nameOf(seat.id)} removed.`);
     if (!bench.seats.length) openList(true); else refocus(add);
   }
+  /** Another size is being built in the seat: its label is already the new size's. */
+  function sizing(seat) {
+    const p = ui.get(seat);
+    if (!p) return;
+    p.wait.hidden = p.ring.hidden = false; p.tile.classList.remove('up');
+    called(seat); sync();
+  }
   function openOptions(seat) {
     if (openPicker) { openPicker.p.picker.el.hidden = true; openPicker = null; }
     const p = seat && ui.get(seat);
@@ -257,7 +285,7 @@ export async function openCompare(page) {
     if (open && bench.seats.length >= most) return;
     if (open) openOptions(null);
     list.hidden = !open; add.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { find.value = ''; for (const r of rows) r.b.hidden = false; find.focus({ preventScroll: true }); }
+    if (open) { find.value = ''; filter(); find.focus({ preventScroll: true }); }
   }
   let noted = 0;
   const noteEl = el('p', 'cmp-note'); noteEl.hidden = true; stage.append(noteEl);
@@ -341,7 +369,7 @@ export async function openCompare(page) {
   let soon = 0;
   const layoutSoon = () => { cancelAnimationFrame(soon); soon = requestAnimationFrame(layout); };   // a label may have grown
   function itemOf(s) {
-    const worn = !s.group ? s.asked : s.sold ? (s.ref !== s.sold.first.ref ? s.ref : null) : s.straps && s.strap !== s.straps[0].id ? s.strap : null;
+    const worn = s.sold ? (s.ref !== s.sold.firstOf(s.id).ref ? s.ref : null) : !s.group ? s.asked : s.straps && s.strap !== s.straps[0].id ? s.strap : null;
     return s.id + (worn ? `~${encodeURIComponent(worn)}` : '');
   }
   function address() {
@@ -446,6 +474,7 @@ export async function openCompare(page) {
   try {
     bench = await makeBench(canvas, {
       classic: page.classic, glare: page.glare, night: ask.night, time: page.time, date: page.date, reducedMotion: page.reducedMotion,
+      families: page.families, onSizing: sizing,
       onError: (seat, err) => { console.error('A watch stopped: its code threw.', err); gone(seat); note(`The ${page.nameOf(seat.id)} stopped.`); },
       onLost: () => { note('The graphics card was lost. Leave the comparison and open it again.'); },
       onFrame: measures,

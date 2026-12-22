@@ -80,6 +80,10 @@ html.comparing{overflow:hidden!important}
 .cmp-list input{font:400 16px var(--font);min-height:44px;margin:0 14px 10px;padding:8px 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink)}
 .cmp-found{overflow:auto;overscroll-behavior:contain;border-top:1px solid var(--rule)}
 .cmp .cmp-found button{display:grid;gap:2px;width:100%;min-height:52px;padding:8px 14px;border:0;border-bottom:1px solid var(--rule);text-align:left;align-content:center}
+/* A model sold in several sizes: its name, and under it a button for each size. */
+.cmp-fam{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px 12px;border-bottom:1px solid var(--rule)}
+.cmp-fam>span{flex:0 0 100%;font-weight:500}
+.cmp .cmp-found .cmp-fam button{flex:1 0 150px;width:auto;min-height:48px;padding:6px 10px;border:1px solid var(--ink)}
 .cmp-found small{font-size:13.5px;font-weight:400;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
 
 /* An upright screen: the panel goes under the picture, and the views in a line that scrolls. */
