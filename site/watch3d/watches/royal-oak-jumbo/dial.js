@@ -191,7 +191,7 @@ export async function buildDial({ M, F, V, renderer }) {
     [[D.rehautR, D.rehautZ], [D.dialR, D.grooveZ - 0.03]],
   ], { segs: 200 }), mirror, 'inner ring');
   // the minute marks' faint reflections in it [R]
-  const ghost = ink.clone(), tris = [], z0 = D.grooveZ + 0.35, z1 = D.grooveZ + 0.9, rAt = (z) => D.dialR + (D.rehautR - D.dialR) * (z - D.grooveZ) / (D.rehautZ - D.grooveZ) - 0.02;
+  const ghost = ink(V.dial.marks).clone(), tris = [], z0 = D.grooveZ + 0.35, z1 = D.grooveZ + 0.9, rAt = (z) => D.dialR + (D.rehautR - D.dialR) * (z - D.grooveZ) / (D.rehautZ - D.grooveZ) - 0.02;
   ghost.transparent = true; ghost.opacity = 0.16; ghost.depthWrite = false; free.push(ghost);
   for (let m = 0; m < 60; m++) if (m % 5 && !(m > 13 && m < 17)) {
     const a = m * 6 * DEG, at = (r, w, z) => [r * Math.sin(a) + w * Math.cos(a), r * Math.cos(a) - w * Math.sin(a), z], w = D.tickW / 2;
