@@ -129,6 +129,8 @@ and the wire's own thickness (1.10; the 1.25 of `band.js` is the width of a lean
 - Seen straight on, the bridges are greyer and the step from stripe to stripe weaker than on the photograph, and the spiral on the
   winding wheels shows about two bright arms a band where the photograph has four. Tipped, they show five or six.
 - The blued screws are bluer than the photograph's near black.
+- The hands are darker and bluer than on the photographs: the hour hand's middle is (12, 37, 63) here, in the display case, against
+  (49, 63, 78) and (54, 82, 99) on two of Monochrome's pictures. The maker's rendering has them much lighter, (60, 130, 186).
 - In the studio light the bridges go dark slate when the back is tipped far down.
 - In the studio light the bridges are almost white in the Back view, and the stripes faint. The display case, the site's own light, shows them.
 - The dial is tinted against warm lamps, so it is neutral in the display case (237, 236, 236) but a touch blue in the studio light
@@ -166,7 +168,8 @@ All on 22 December 2026, on the last code with main merged in, Chromium without 
   gold script was drawn white for a while. Seen to fail on purpose since.
 - Behaviour: hands right at 10:08:30, 0:00:00, 18:59:59 and 15:30:15; five steps a second; balance, escape wheel and pallet fork move; a pinned
   clock stands still; the strap changed three times each way leaves the same counts behind.
-- Dark faces: in the six views, both bands, both lights, no patch of polished steel is black.
+- Dark faces: in the six views, both bands, both lights, no patch of polished steel is black. The blued hands are the darkest metal
+  (52 to 59 of 255 in places), which is their colour.
 - Wrist view on both bands, and the mesh on a 160 mm wrist: clasp under the arm, weave unbroken. Compare view: true size, and Hide bracelets
   takes both bands off.
 - Flat dial: live, from the still, and without WebGL at 23:59:58: clean, hands about their own centres.
