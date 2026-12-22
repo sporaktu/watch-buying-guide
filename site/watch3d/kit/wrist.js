@@ -578,19 +578,18 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   // ---- The panel ----------------------------------------------------------------------------------------------------------
   const panel = document.createElement('div'), keys = {}, note = document.createElement('span');
   {
-    const css = 'height:34px;margin:0 -1px 0 0;border:1px solid var(--ink,#111);border-radius:0;background:var(--paper,#fff);color:var(--ink,#111);font:500 14px/1 inherit;font-family:inherit;opacity:.92;';
     panel.className = 'watch3d-wrist'; panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', 'On the wrist');
-    panel.style.cssText = 'position:absolute;right:8px;top:8px;z-index:2;display:none;flex-wrap:wrap;justify-content:flex-end;gap:6px 8px;max-width:calc(100% - 60px);touch-action:manipulation;font-size:14px';
-    const row = (label) => { const r = document.createElement('div'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', label); r.style.cssText = 'display:flex'; panel.append(r); return r; };
-    const key = (r, text, label, act, wide) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label); b.style.cssText = css + `padding:0 ${wide ? 10 : 0}px;min-width:34px;cursor:pointer`; b.addEventListener('click', act); r.append(b); return b; };
+    panel.style.display = 'none';
+    const row = (label) => { const r = document.createElement('div'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', label); panel.append(r); return r; };
+    const key = (r, text, label, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label.startsWith(text) ? label : `${text}: ${label}`); b.addEventListener('click', act); r.append(b); return b; };
     const at = row('Where you look from'), of = row('Wrist size');
-    keys.wearer = key(at, 'Wearer', 'Looking down at your own wrist', () => ask.stop('wearer'), true);
-    keys.far = key(at, 'Room', 'Your wrist and the room round it', () => ask.stop('far'), true);
-    keys.above = key(at, 'Above', 'From straight above', () => ask.stop('above'), true);
-    keys.side = key(at, 'Side', 'From the side, to see how high it sits', () => ask.stop('side'), true);
-    key(of, '−', 'Smaller wrist', () => ask.size(step(-1)));
-    note.setAttribute('role', 'status'); note.style.cssText = css + 'display:inline-flex;align-items:center;justify-content:center;padding:0 8px;box-sizing:border-box;min-width:128px;font-variant-numeric:tabular-nums'; of.append(note);
-    key(of, '+', 'Larger wrist', () => ask.size(step(1)));
+    keys.wearer = key(at, 'Wearer', 'Looking down at your own wrist', () => ask.stop('wearer'));
+    keys.far = key(at, 'Room', 'Your wrist and the room round it', () => ask.stop('far'));
+    keys.above = key(at, 'Above', 'From straight above', () => ask.stop('above'));
+    keys.side = key(at, 'Side', 'From the side, to see how high it sits', () => ask.stop('side'));
+    key(of, 'Smaller', 'Smaller wrist', () => ask.size(step(-1)));
+    note.setAttribute('role', 'status'); of.append(note);
+    key(of, 'Larger', 'Larger wrist', () => ask.size(step(1)));
     container.append(panel);
   }
   /** The next size up or down: every 5 mm, and the wrist this was made for, so that one can always be come back to. */
@@ -600,7 +599,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   }
   function tell() {
     note.textContent = `${(mm / 25.4).toFixed(1)} in · ${(mm / 10).toFixed(1)} cm`;
-    for (const n of NAMES) { const here = n === stop; keys[n].setAttribute('aria-pressed', here ? 'true' : 'false'); keys[n].style.background = here ? 'var(--ink,#111)' : 'var(--paper,#fff)'; keys[n].style.color = here ? 'var(--ground,#fff)' : 'var(--ink,#111)'; }
+    for (const n of NAMES) { const here = n === stop; keys[n].setAttribute('aria-pressed', here ? 'true' : 'false'); }
   }
   tell();
 
