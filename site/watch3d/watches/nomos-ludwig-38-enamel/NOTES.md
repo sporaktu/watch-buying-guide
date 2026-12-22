@@ -103,6 +103,8 @@ hairspring and of the two case screws, and the tooth counts of the ratchet (56) 
 
 ## Known faults
 
+- From the front in the studio light, the strap's lining shows between the case and the strap at 6 paler than in the maker's picture (140 against
+  47 in red, the same hue), and narrower: the strap hangs in a wide loop here, and one sees its far side with a lamp on it.
 - From a three-quarter angle in the studio light the hands' hubs mirror a lamp and look pale blue, where the maker's stay dark.
 - The stitches on the strap's lining have no holes, and a few stitch holes on the outside have a small pale glint beside them.
 - The plain drawn dial, which shows only where neither the 3D model nor its still picture can, says IV at 4 where the watch has IIII, and has a
@@ -125,7 +127,7 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, clock at 10:08:30 on 26 Novemb
 
 - The six views in the studio light, the display case, at night and with ref. 237, strict: no warnings, no console messages, no failed requests.
 - `checkDims` and the strap's own checks for both references: nothing. Both were seen to fail when a figure was spoiled on purpose.
-- Front view against the maker's straight front picture: 12 lengths within 2.0 per cent. The three that differ on purpose are named above.
+- Front view against the maker's straight front picture: 12 lengths within 2.1 per cent. The three that differ on purpose are named above.
 - Hands against the clock, six steps a second counted on screen, three swaps to ref. 237 and back with nothing left in memory, and the balance
   swinging 270 degrees each way, six passes a second.
 - Polished parts in all six views: none goes black.
