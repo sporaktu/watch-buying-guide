@@ -216,7 +216,7 @@ export async function buildBack({ M, F, report }) {
   const plan = layout(), art = engraving(M, plan);
   const frost = F.blast.clone();
   frost.name = 'case back engraving';
-  frost.color.set(0xd2cfca); frost.roughness = 0.5; frost.map = art.map; frost.normalMap = art.normalMap;
+  frost.color.set(0xb4b0aa); frost.roughness = 0.55; frost.map = art.map; frost.normalMap = art.normalMap;
   frost.transparent = true; frost.depthWrite = false;
 
   face.add(

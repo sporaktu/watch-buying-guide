@@ -97,7 +97,7 @@ export async function buildClasp({ M, report, rooms }) {
   const group = new THREE.Group();
   group.name = 'clasp';
   const gold = makeGold(M);
-  const parts = { brushed: [], polished: [], bright: [], gold: [], groove: [], dark: [] };
+  const parts = { brushed: [], polished: [], sides: [], bright: [], gold: [], groove: [], dark: [] };
 
   /** A piece between x0 and x1 (numbers or functions of y); finish of its skin; which of its sides are the clasp's own. */
   function add(finish, x0, x1, prof, shade, { a = HAIR, b = HAIR, crown = 0, nTop = 2, u = 0 } = {}) {   // a polished piece is satin inside
@@ -105,7 +105,7 @@ export async function buildClasp({ M, report, rooms }) {
     const g = piece(prof, shade, f(x0), f(x1), { a, b, crown, nTop, uRef: [MID, C.end + C.bow, u], satinUnder: finish === 'polished' ? [0, -1] : null });
     parts[finish].push(...g.skin);
     parts.brushed.push(...g.under);
-    [a, b].forEach((e, end) => parts[e.bright ? 'polished' : finish].push(sideFace(g.G, end ? 1 : -1, e.rings, e.bright ? 0.95 : 0.3)));
+    [a, b].forEach((e, end) => parts[e.bright ? 'sides' : finish].push(sideFace(g.G, end ? 1 : -1, e.rings, e.bright ? 0.95 : 0.3)));
     return g;
   }
   /** The same piece on both sides of the clasp: x from the inner edge to the outer one. */
@@ -201,10 +201,10 @@ export async function buildClasp({ M, report, rooms }) {
       const g = side > 0 ? piece(p, grey, f, wide, { a: SHUT, b: WALL, nTop: 1, uRef: [MID, C.end + C.bow, 0] })
         : piece(p, grey, (y) => -wide(y), (y) => -f(y), { a: WALL, b: SHUT, nTop: 1, uRef: [MID, C.end + C.bow, 0] });
       parts.brushed.push(...g.skin);
-      parts.polished.push(sideFace(g.G, side, WALL.rings, 0.8));
+      parts.sides.push(sideFace(g.G, side, WALL.rings, 0.8));
       for (const o of [oval, fork]) {
         const n = 36, at2 = (j) => o.y - o.l * Math.cos(Math.PI * j / n);
-        parts.polished.push(gridGeo(2, n + 1, (i, j, out) => { const y = at2(j); out[0] = side * win(y); out[1] = y; out[2] = i ? top(y) - 0.02 : low(y) + 0.02; },
+        parts.sides.push(gridGeo(2, n + 1, (i, j, out) => { const y = at2(j); out[0] = side * win(y); out[1] = y; out[2] = i ? top(y) - 0.02 : low(y) + 0.02; },
           (i, j, out) => { out[0] = at2(j) / 9; out[1] = i * 0.07; }, { flip: side < 0, color: (i, j, out) => { out[0] = out[1] = out[2] = 0.6; } }));
       }
     }
@@ -212,19 +212,19 @@ export async function buildClasp({ M, report, rooms }) {
     add('brushed', -4.1, 4.1, q, q.map(() => 0.6), { nTop: 1 });
     const L = 5.75, r = 0.8, oH = outer(HINGE) - 3.05;
     const pin = lathe([[[r, -L], [r, L]], [[r, L], [r * 0.8, L + 0.28], [r * 0.4, L + 0.42], [0, L + 0.46]], [[0, -L - 0.46], [r * 0.4, -L - 0.42], [r * 0.8, -L - 0.28], [r, -L]]], { segs: 28, shade: () => 0.95 });
-    parts.polished.push(pin.rotateY(Math.PI / 2).translate(0, HINGE + 0.35, oH));
+    parts.sides.push(pin.rotateY(Math.PI / 2).translate(0, HINGE + 0.35, oH));
   }
   // --- pins in the polished sides: one near each end of the catch ---
   for (const [y, d] of [[at(1.55), 1.5], [at(C.cover + 1.6), 1.05]]) for (const side of [-1, 1]) {
     const x = side * (C.half + 0.022), turn = (g) => g.rotateY(side * Math.PI / 2).translate(x, y, outer(y) - d);
-    parts.polished.push(turn(lathe([[[0.36, 0], [0.32, 0.03]], [[0.32, 0.03], [0, 0.03]]], { segs: 24, shade: () => 1 })));
+    parts.sides.push(turn(lathe([[[0.36, 0], [0.32, 0.03]], [[0.32, 0.03], [0, 0.03]]], { segs: 24, shade: () => 1 })));
     parts.dark.push(turn(lathe([[[0.45, 0.012], [0.35, 0.012]]], { segs: 24 }).toNonIndexed()));
   }
 
   const groove = gold.polished.clone();
   groove.color.multiplyScalar(0.42);
-  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: gold.satin, groove, dark: M.dark };
-  const names = { brushed: 'satin steel', polished: 'polished steel', bright: 'safety catch', gold: 'gold shield', groove: 'engraved lines of the shield', dark: 'gaps' };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: gold.satin, groove, dark: M.dark };
+  const names = { brushed: 'satin steel', polished: 'polished steel', sides: 'polished sides', bright: 'safety catch', gold: 'gold shield', groove: 'engraved lines of the shield', dark: 'gaps' };
   const inner = new THREE.Group();
   let total = 0;
   for (const f of Object.keys(parts)) {
