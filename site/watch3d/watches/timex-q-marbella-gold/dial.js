@@ -33,13 +33,13 @@ const ringSlope = (D.ringZ1 - D.ringZ0) / (D.ringR1 - D.ringR0);
 const ringZ = r => D.ringZ0 + (r - D.ringR0) * ringSlope;
 
 // The satin gold: part metal, so it takes light softly; the rest is the lacquer's own colour, which holds the tone.
-// NOT IN DIMS: finish.js's DIAL and RING are the tones as SEEN; lit by the stage these paints come out at them [R] w1.png.
+// NOT IN DIMS: paints. Lit by the stage they come out at the tones seen in w1.png, dial (220,196,143) and ring (211,186,131) [R].
 // `floor` is a faint even light of its own, as the brushed gold has, for the dimmer lamps of the display case.
 const SATIN = { metal: 0.42, rough: 0.5, env: 1, floor: 0.2, dial: '#b9aa7f', ring: '#b5a477' };
 
 // NOT IN DIMS: the frames of markers and hands are a deeper gold than the case [R] w1.png, w7.png, and the lume yellower than
 // finish.js has it: with the common gold and lume, frame, lume and dial were one pale tone and the hands melted away.
-const FRAME_TOP = '#9e8c6a', FRAME_BEVEL = '#b5a07c', LUME = '#e9d890';
+const FRAME_TOP = '#9e8c6a', FRAME_BEVEL = '#b5a07c';
 /** That gold, for the flat tops and sides, and for the bevels. Clones, so finish.js's stays as it is; whoever asks disposes. */
 export function frameGold(gold) {
   const top = gold.facet.clone(), bevel = gold.facet.clone();
@@ -48,7 +48,7 @@ export function frameGold(gold) {
   return { top, bevel };
 }
 /** The lume of markers and hands, with finish.js's tag for the night. */
-export function frameLume(M) { const m = makeLume(M); m.color.set(LUME); return m; }
+export function frameLume(M) { return makeLume(M); }
 
 // ------------------------------------------------------------------------------------------------ the print
 /** QUARTZ: wide letters with square ends and round bends, in mm on the dial as they stand there [R] w1.png. */
