@@ -1,5 +1,48 @@
 [
  {
+  "id": 88,
+  "date": "2026-12-21",
+  "title": "Every 3D watch is now shown in the display-case light",
+  "notes": [
+   "The jeweller's light, with many small bright lamps in a dark case, is now how every 3D watch is lit, on the first page, on its own page and in full screen. Fluted bezels, hands, polished edges and diamonds flash as the watch turns.",
+   "The star button and the D key are gone, as there is nothing left to switch. The night view works as before, and older links to the display case still open.",
+   "The earlier, softer light is still there by address: add ?light=classic. A link copied from such a page keeps it."
+  ]
+ },
+ {
+  "id": 81,
+  "date": "2026-12-21",
+  "title": "A twenty-third 3D watch: the Tudor Royal 40 in steel and gold",
+  "notes": [
+   "The Tudor Royal 40 mm in steel and yellow gold, ref. M2840D1A3-0002, in full 3D: a champagne sunray dial with gold stick markers, the notched solid gold bezel, a gold crown and the integrated five-row bracelet with its two slim gold rows and folding clasp.",
+   "The day at 12 and the date at 3 show today, and the hands follow your own clock at eight beats a second. The bezel is fixed and the crown is screwed down, so there is nothing to press: drag to turn it, and zoom in on the bezel, the crown and the clasp.",
+   "The night view lights the bars in the hour and minute hands and the twelve dots round the dial. Nothing else on this watch glows.",
+   "It is in the watch list and the random choice."
+  ]
+ },
+ {
+  "id": 89,
+  "date": "2026-12-21",
+  "title": "A twenty-second 3D watch: the Rolex Explorer II with the white dial",
+  "notes": [
+   "The Rolex Explorer II, ref. 226570, in full 3D with the white dial collectors call the Polar: a 42 mm steel case, a fixed 24-hour bezel with its figures cut in and filled black, black-framed markers and hands, and the steel Oyster bracelet with its folding Oysterlock clasp.",
+   "The orange hand goes round once a day and points at the hour on the bezel. All four hands and the date show your own time.",
+   "The lens over the date enlarges it only where you look through it, as on the real watch.",
+   "The night view lights the markers, the hands and the white tip of the orange hand in blue. It is in the watch list and the random choice."
+  ]
+ },
+ {
+  "id": 91,
+  "date": "2026-12-21",
+  "title": "A new 3D watch: the Rolex Datejust 41 with the white dial",
+  "notes": [
+   "The Rolex Datejust 41 in steel, ref. 126300-0005, in full 3D: a gloss white dial with ten applied bar markers, a smooth polished bezel, polished lugs and the Oyster bracelet with its folding clasp.",
+   "The lens over the date enlarges it the way the real one does, and the date changes at midnight.",
+   "Switch to the night view to see the ten markers and the hour and minute hands glow blue.",
+   "It shows your own time and date. It was built by Claude Opus 5.6 and is in the watch list and the random choice."
+  ]
+ },
+ {
   "id": 83,
   "date": "2026-12-21",
   "title": "A twentieth 3D watch: the Glashütte Original SeaQ",

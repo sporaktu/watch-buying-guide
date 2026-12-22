@@ -34,6 +34,15 @@ const NOISE = [
 /** A usage mistake: printed without a stack, exit code 2. */
 export class UsageError extends Error {}
 
+/** The page address with light=classic, the studio's light every earlier picture and benchmark run was made in, unless it
+ * already says which light it wants (light=case is the display case readers see; display=1 is how it was once asked for). */
+export function classicLight(address) {
+  let u;
+  try { u = new URL(address); } catch (e) { throw new UsageError(`"${address}" is not a page address`); }
+  if (u.searchParams.has('light') || u.searchParams.has('display')) return address;
+  return address.replace(/(?=#|$)/, `${u.search ? '&' : '?'}light=classic`);
+}
+
 /** Runs a tool's main function and exits with what it returns (0 pass, 1 a check failed, 2 wrong usage). A main that
  * returns nothing but set process.exitCode (guide-check, app-check, photos-check) exits with that, not 0. */
 export async function run(main) {

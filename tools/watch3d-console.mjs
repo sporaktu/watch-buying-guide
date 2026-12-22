@@ -6,6 +6,8 @@
 //   node tools/watch3d-console.mjs <page-url> [seconds-to-listen]
 //   WATCH3D_RENDERER=software node tools/watch3d-console.mjs 'http://127.0.0.1:8000/site/?dial=<slug>&full=1&time=10:08:30'
 //
+// The watch is lit by the studio (light=classic is added to the address), so load times compare with earlier ones, unless
+// the address has a light= or display= of its own: light=case is the display case, which readers see.
 // Listens for 3 seconds after the watch shows unless told otherwise. REPORT=1 also prints the page handle's own
 // report (the lab page's window.__nav.report), when there is one. A failed bracelet check on the site page is a
 // console warning, so it fails this tool. Other settings: see tools/watch3d-browser.mjs.
@@ -13,8 +15,9 @@
 const lib = await import(new URL('watch3d-browser.mjs', import.meta.url).href);
 
 await lib.run(async () => {
-  const [url, seconds = '3'] = process.argv.slice(2);
-  if (!url || !Number.isFinite(Number(seconds))) throw new lib.UsageError('usage: node tools/watch3d-console.mjs <page-url> [seconds-to-listen]');
+  const [given, seconds = '3'] = process.argv.slice(2);
+  if (!given || !Number.isFinite(Number(seconds))) throw new lib.UsageError('usage: node tools/watch3d-console.mjs <page-url> [seconds-to-listen]');
+  const url = lib.classicLight(given);
   return lib.withPage({ width: lib.envNumber('W', 1400), height: lib.envNumber('H', 900), scale: lib.envNumber('SCALE', 1) }, async (page) => {
     console.log(`page: ${url}`);
     await page.goto(url);
