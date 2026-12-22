@@ -65,6 +65,21 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing opened with a US-dollar price; eBay (403), where used listings would be; Chrono24 and WatchCharts 403."}}
   ]
  },
+ "citizen-tsuyosa": {
+  "versions": {
+   "NJ0151-53M": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0151-53M.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56Z": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56Z.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56X": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56X.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56L": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56L.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56E": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56E.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56A": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56A.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56W": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56W.html", "date": "2026-12-22", "note": "Sold out on that day."}
+  },
+  "market": [
+   {"for": "the green and the black dial", "match": {"dial": ["green", "black"]}, "grey": {"low": 346.5, "high": 346.5, "basis": "asking", "count": 2, "source": "Jomashop", "url": "https://www.jomashop.com/citizen-tsuyosa-automatic-black-dial-mens-watch-nj0150-56e.html", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "eBay and Chrono24 refused (403) and Bezel had no page (404); no used listing could be opened."}},
+   {"for": "the other five dials", "match": {"dial": ["turquoise", "yellow", "blue", "white", "burgundy"]}, "grey": {"state": "unread", "date": "2026-12-22", "note": "No page of a dealer outside Citizen's network was opened for these."}, "used": {"state": "unread", "date": "2026-12-22", "note": "eBay and Chrono24 refused (403) and Bezel had no page (404); no used listing could be opened."}}
+  ]
+ },
  "damasko-dk36-2": {
   "amount": 3022, "by": "dealer", "source": "WatchMann", "url": "https://www.watchmann.com/proddetail.php?prod=DK362B", "date": "2026-12-22",
   "market": [
@@ -647,6 +662,15 @@
    {"grey": {"low": 9940, "high": 9950, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.jomashop.com/omega-seamaster-automatic-chronometer-brown-dial-mens-watch-210-90-42-20-01-001.html", "date": "2026-12-22"}, "used": {"low": 8795, "high": 9295, "basis": "asking", "count": 2, "source": "Bob's Watches", "url": "https://www.bobswatches.com/omega/preowned-omega-seamaster-007-edition-titanium.html", "date": "2026-12-22"}}
   ]
  },
+ "seiko-5-srpd": {
+  "versions": {
+   "SRPD51": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd51", "date": "2026-12-22"},
+   "SRPD53": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd53", "date": "2026-12-22"},
+   "SRPD55": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd55", "date": "2026-12-22"},
+   "SRPD59": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd59", "date": "2026-12-22"},
+   "SRPD63": {"amount": 350, "by": "maker", "source": "Seiko", "url": "https://www.seikowatches.com/us-en/products/5sports/srpd63", "date": "2026-12-22"}
+  }
+ },
  "serica-6190-commando": {
   "amount": 1290, "by": "press", "source": "Wrist Enthusiast", "url": "https://www.wristenthusiast.com/latest/serica-watches", "date": "2026-12-11",
   "market": [
@@ -685,6 +709,12 @@
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
+ },
+ "timex-marlin": {"amount": 259, "by": "maker", "source": "Timex", "url": "https://timex.com/products/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900", "date": "2026-12-22", "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No listing could be read with a price and stock: Jomashop's page is out of stock and shows no price; Rubicon's shows $330 but no stock. Ashford and WatchNation refused (429)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "WatchCharts, eBay and Chrono24 refused (403). Bob's Watches lists none."}}
+  ]},
+ "studio-underd0g-watermel0n": {
+  "amount": 850, "by": "maker", "source": "Studio Underd0g", "url": "https://underd0g.com/products/01wmb", "date": "2026-12-22"
  },
  "timex-q-marbella-blue": {
   "amount": 219, "by": "maker", "source": "Timex", "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400", "date": "2026-12-22"
