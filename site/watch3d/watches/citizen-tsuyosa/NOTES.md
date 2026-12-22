@@ -106,7 +106,7 @@ The watch keeps the site's light and sets none of its own. The checks were run i
 ## Estimates
 
 - The thickness of both sapphires, of the dial plate and of the hands; the depth of the date disc under the dial.
-- The heights of the movement's smaller parts. The rotor, the train bridge and the main plate are Miyota's drawing of the 8215, a sister calibre.
+- The heights of the movement's smaller parts, and the depth of the main plate's lower level. The rotor, the train bridge and the main plate are Miyota's drawing of the 8215, a sister calibre.
 - The width of the clasp's upper blade, and the shape of the opening over the barrel where the rotor hides it.
 - Pins on the side of the bracelet away from the crown: no picture shows it, so it is plain.
 
@@ -117,6 +117,8 @@ The watch keeps the site's light and sets none of its own. The checks were run i
   would cure it; that is a change to the kit, so it is not made here.
 - No photograph shows the movement under the heavy side of the rotor, from about 11 to 1 o'clock seen from behind. Bridge and plate run on
   plainly there, and that ground shows when the rotor hangs.
+- The movement is a little cleaner than the real one: the main plate's casting has softer grain and neater edges than on the macros, and the
+  bridges' fine brushing fades from about 100 mm away.
 - The tiny square code on the balance bridge cannot be read on any picture and is left out.
 - The two numbers on the back are those of the maker's own picture; every watch sold has its own.
 
@@ -124,3 +126,26 @@ The watch keeps the site's light and sets none of its own. The checks were run i
 
 - The clasp does not open and the crown does not pull out.
 - The 37 mm Tsuyosa and the two-tone versions are other cases and are not among the options.
+
+## Measures
+
+| What | Real watch | Model |
+|---|---|---|
+| Case, 3 to 9 o'clock | 40 mm (Citizen) | 40.0 mm |
+| Thickness | 12.1 mm (Citizen) | 12.1 mm to the flat crystal; the date lens stands above it |
+| Lug to lug | 45 mm (press) | 45.0 mm |
+| Links | 9 on the 12 o'clock half, 8 on the other (Citizen's profile picture) | the same |
+| Bracelet width | 22.3 mm at the lugs, 18 at the clasp (read off pictures) | the same |
+| Bracelet, once round | not published | 194 mm |
+| Turquoise, mean round the dial | 146, 189, 196 (Citizen's front picture) | 145, 190, 196 |
+
+@@MEASURES
+
+## Checks run
+
+@@CHECKS
+
+## Not checked
+
+- Safari, Firefox and a real phone. The phone quality level was looked at on a PC.
+- The watch in the hand: every figure is Citizen's own, the press's, or read off a picture.

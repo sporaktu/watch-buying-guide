@@ -16,9 +16,9 @@ import * as P from './movement-parts.js';
 // crown, seen from behind, and Miyota's drawing gives 239.7 from the stem. The maker's own back picture has it at about 120: that
 // picture is a composite, used here for shapes and finish only, never for this angle.
 const MOUNT = -(360 - D.crownA - P.STEM) * DEG;
-// REST: where the weight's middle stands in still pictures, degrees clockwise from 12 seen from behind. Lower left, so that balance,
-// bridges and jewels show. Live, the rotor hangs straight down instead, and only then does its lettering stand upright, as on the real one.
-const REST = 235, HEAVY = -Math.PI / 2;
+// REST: where the weight's middle stands in still pictures, degrees clockwise from 12 seen from behind. Upper left, so that only ground the
+// photographs show lies open. Live, the rotor hangs straight down instead, and only then does its lettering stand upright, as on the real one.
+const REST = 305, HEAVY = -Math.PI / 2;
 const AMPLITUDE = 4.4;                           // [E] the balance's swing either way, radians
 
 // heights toward the glass
@@ -29,12 +29,13 @@ const H_COCK = H_TOP - 0.82, H_FOOT = H_COCK - 0.12, H_REG = H_TOP - 0.44;     /
 const H_UNDER = H_TOP - 1.18;                    // [E] the bridges' undersides
 const H_WHEEL = H_TOP - 1.25, H_BALANCE = H_TOP - 1.62, H_PALLET = H_TOP - 2.2;   // [E] in the order the pictures show them overlap
 const H_PLATE = H_TOP - 1.95;                    // [M] the main plate's back face
+const H_LOW = H_PLATE - 0.22;                    // [E] the plate's lower level, between its pads
 const H_STEEL = H_TOP - 2.85, H_FLOOR = H_TOP - 3.2, H_BACK = H_TOP - 4.3;      // [E] the well under the balance, the plain plate behind all
 const WALL_R = D.backGlassR + 0.08;              // the wall that closes the gap between movement and back ring
 
 // Gilt: warm brass gold. abtw_8 in daylight reads #e5cf9e on the rotor and #b89c63 on the bridge, 1260_1 #ddb884 and #c59f6e.
 const GILT = { rotor: 0xe5c892, bridge: 0xd9b87c, brushed: 0xf3d190, edge: 0xf0cf92, wheel: 0xf0cd8a, dark: 0x7e6a49 };
-const GREY = { plate: 0xb0aca8, steel: 0xb4b3b5, reg: 0xa19ea0, disc: 0xa9a3a1 };
+const GREY = { plate: 0x96928e, steel: 0xb4b3b5, reg: 0xa19ea0, disc: 0xa9a3a1 };
 
 const ccw = (l) => (polyArea(l) < 0 ? l.slice().reverse() : l);
 /** The traced points joined by a curve that passes through them; a point where the line turns by more than 38 degrees stays a corner. */
@@ -133,19 +134,19 @@ function halo(loop, z, w, dark, closed = true) {
 }
 
 /** Blasted grain, tiling over 4 mm: a normal map of fine soft noise, and the same grain as a faint speckle of light and dark. */
-function grainMaps(size = 512) {
+function grainMaps({ size = 512, fine: kf = 1, soft: ks = 0.22, lean = 1.9, mid = 240, gain = 70, tile = 4 } = {}) {
   const rnd = rng(8210), w = (i) => (i + size) % size, noise = (n) => new Float32Array(n * n).map(() => rnd() - 0.5);
   const fine = noise(size), n = size / 8, wide = noise(n), h = new Float32Array(size * size), d = new Uint8Array(size * size * 4), c = new Uint8Array(size * size * 4);
   const soft = (x, y) => { const X = x / 8, Y = y / 8, i = Math.floor(X), j = Math.floor(Y), e = (t) => t * t * (3 - 2 * t), f = e(X - i), g = e(Y - j), q = (a, b) => wide[(b % n) * n + a % n]; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; };
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { let v = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) v += fine[w(y + j) * size + w(x + i)] * (2 - Math.abs(i)) * (2 - Math.abs(j)); h[y * size + x] = v / 16 + soft(x, y) * 0.22; }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { let v = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) v += fine[w(y + j) * size + w(x + i)] * (2 - Math.abs(i)) * (2 - Math.abs(j)); h[y * size + x] = v / 16 * kf + soft(x, y) * ks; }
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const gx = (h[y * size + w(x + 1)] - h[y * size + w(x - 1)]) * 1.9, gy = (h[w(y + 1) * size + x] - h[w(y - 1) * size + x]) * 1.9, l = Math.hypot(gx, gy, 1), k = (y * size + x) * 4;
+    const gx = (h[y * size + w(x + 1)] - h[y * size + w(x - 1)]) * lean, gy = (h[w(y + 1) * size + x] - h[w(y - 1) * size + x]) * lean, l = Math.hypot(gx, gy, 1), k = (y * size + x) * 4;
     d[k] = 127.5 - 127.5 * gx / l; d[k + 1] = 127.5 - 127.5 * gy / l; d[k + 2] = 127.5 + 127.5 / l; d[k + 3] = 255;
-    c.fill(Math.min(255, 240 + 70 * h[y * size + x]), k, k + 3); c[k + 3] = 255;
+    c.fill(Math.min(255, mid + gain * h[y * size + x]), k, k + 3); c[k + 3] = 255;
   }
   return [d, c].map(a => {
     const t = new THREE.DataTexture(a, size, size, THREE.RGBAFormat);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.25, 0.25);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1 / tile, 1 / tile);
     t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true;
     return t;
   });
@@ -215,7 +216,7 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
   const group = new THREE.Group(), mv = new THREE.Group(), fixed = new THREE.Group();
   mv.name = 'calibre 8210'; mv.rotation.y = Math.PI; group.add(mv);
   fixed.name = 'movement-fixed'; fixed.rotation.z = MOUNT; mv.add(fixed);
-  const K = makeFinishes(M), [grain, speck] = grainMaps(), maps = rotorMaps();
+  const K = makeFinishes(M), [grain, speck] = grainMaps(), [cast, pits] = grainMaps({ fine: 1.7, soft: 0.8, lean: 1.9, mid: 205, gain: 185, tile: 2.4 }), maps = rotorMaps();
 
   // ---- the finishes. All metal here carries the watch's own room (finish.js), so that none of it goes black. A kit finish is written into
   // the shader, which three's clone() leaves behind: it is handed over by name.
@@ -226,16 +227,18 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
   // the stones: dark plum with a paler ring round the pivot's well, as tbz_5 shows them, never bright red
   const stone = (color, glow, k) => { const m = K.ruby.clone(); m.color.setHex(color); m.emissive.setHex(glow); m.emissiveIntensity = k; return m; };
   const mat = {
-    brushed: roomy(K.brushed({ color: GILT.brushed, angle: 90 * DEG, fine: 0.013, relief: 0.15, tone: 0.22, roughness: 0.34, anisotropy: 0.6 }), 0.62, 0.3, 'gilt'),
+    brushed: roomy(K.brushed({ color: GILT.brushed, angle: 90 * DEG, fine: 0.0055, relief: 0.13, tone: 0.17, roughness: 0.36, anisotropy: 0.6 }), 0.62, 0.3, 'gilt'),
     frost: frost(lit, GILT.bridge, 0.44, 0.7),
     edge: metal(F.polished, GILT.edge, 0.2),
     ledge: roomy(K.grain({ color: GILT.edge, ownCentre: true, fine: 0.06, roughness: 0.32 }), 0.55, 0.4, 'gilt'),
     wheel: metal(F.satin, GILT.wheel, 0.26),
     deep: metal(F.satin, GILT.dark, 0.42),
-    plate: frost(F.satin, GREY.plate, 0.46, 1.3),
+    plate: metal(F.satin, GREY.plate, 0.5, { map: pits, normalMap: cast, normalScale: new THREE.Vector2(1, 1) }),      // a rough casting
+    dome: metal(F.polished, 0xd4d8de, 0.34),      // rough enough to run the case's many lamps into one light
     steel: metal(F.satin, GREY.steel, 0.3),
     bright: metal(F.polished, 0xd6d6d8, 0.14),
     reg: metal(F.satin, GREY.reg, 0.3),
+    rough: metal(F.satin, GREY.plate, 0.5),       // the casting's walls, without the grain
     disc: roomy(K.grain({ color: GREY.disc, ownCentre: true, fine: 0.05, roughness: 0.34 }), 0.5, 0.4, 'gilt'),
     slot: metal(F.satin, 0x8b8a8b, 0.45),
     ruby: stone(0x32162a, 0x40203a, 0.4), rubyPale: stone(0x5a3050, 0x744a68, 0.5), violet: stone(0x684872, 0x90709a, 0.55),
@@ -299,7 +302,8 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
     // what the holes look down on
     add('shadow', turned(P.BIGHOLE.at, [[P.BIGHOLE.R - 0.02, H_UNDER - 0.7], [P.BIGHOLE.R + 0.02, H_UNDER + 0.1]], 40), 1);
     add('steel', turned(P.BIGHOLE.at, [[0, H_UNDER - 0.3], [0.3, H_UNDER - 0.31], [0.6, H_UNDER - 0.36], [0.85, H_UNDER - 0.43], [1.0, H_UNDER - 0.52], [1.08, H_UNDER - 0.68]], 40), 0.3);    // a polished head, dark in the hole
-    add('steel', face([[-5.8, -4.3], [-5.05, -4.25], [-4.75, -4.05], [-4.6, -4.7], [-4.9, -5.0], [-5.8, -4.95]], H_WHEEL - 0.45), 0.4);
+    add('steel', face([[-5.8, -4.3], [-5.05, -4.25], [-4.75, -4.05], [-4.6, -4.7], [-4.9, -5.0], [-5.8, -4.95]], H_WHEEL - 0.45), 0.22);
+    add('shadow', face(circle(P.GEARHOLE.at, 1.15, 36), H_WHEEL - 0.6), 1);
   }
 
   // ---- the wheels under it, and the barrel's teeth in the opening
@@ -326,7 +330,7 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
     bridge('frost', main, [setPost(C.pins[1], H_COCK, 'steel'), ...marks], H_COCK, H_UNDER - 0.15);
     const shift = (l) => l.map(p => [p[0] - 0.09, p[1]]);       // a gap a hair wide along the step, dark in every picture
     const foot = [...smooth(C.foot), [-9.27, -5.26], ...shift(C.stepLow).reverse(), ...round(ang(shift([low])[0]), ang(shift([up])[0]), -1).slice(1, -1), ...shift(C.stepTop).reverse(), [-10.6, 1.26]];
-    bridge('frost', foot, [setPost(C.pins[0], H_FOOT, 'steel')], H_FOOT, H_PLATE + 0.02);
+    bridge('frost', foot, [setPost(C.pins[0], H_FOOT, 'steel')], H_FOOT, H_LOW - 0.02);
     for (const l of [[[-10.51, 1.35], ...C.stepTop], [...C.stepLow, [-9.14, -5.18]]]) add('shadow', face([...l.map(p => [p[0] + 0.05, p[1]]), ...shift(shift(l)).reverse()], H_FOOT - 0.1), 1);
     setScrew(S.cock, H_COCK);
     add('shadow', turned(S.cock.at, [[0, H_FOOT - 0.42], [1.1, H_FOOT - 0.42]], 30), 1);
@@ -379,29 +383,54 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
 
   // ---- the main plate, grained grey, with the holes and parts the pictures show round the bridges
   {
-    const R = 12.8, slot = (() => { const [p, q, r] = P.SLOT, a = Math.atan2(q[1] - p[1], q[0] - p[0]); return [...arcOf(p, r, a + Math.PI / 2, a + 1.5 * Math.PI), ...arcOf(q, r, a - Math.PI / 2, a + Math.PI / 2)]; })();
-    const holes = P.HOLES.filter(h => !h.floor), over = holes.filter(h => Math.hypot(...h.at) + h.r > R - 0.05).map(h => ({ at: h.at, R: h.r })), [c0, c1] = P.CASING;
-    const p = plate(arcPast(R, 0, TAU, [...over, { at: c1.at, R: c1.R }], true).slice(0, -1), { holes: [ccw(smooth(P.WELL, true)), slot, circle(c0.at, c0.R), circle(P.BUSH.at, P.BUSH.R, 28), ...holes.filter(h => Math.hypot(...h.at) + h.r <= R - 0.05).map(h => circle(h.at, h.r, 40))], z0: H_FLOOR - 0.4, z1: H_PLATE, bevel: 0.05 });
-    add('plate', p.top, 0.86); add('plate', p.edge, (z) => (z > H_PLATE - 0.06 ? 0.8 : 0.42));
-    add('plate', face(circle(o0, 13, 90), H_FLOOR), (z, x, y) => (Math.hypot(x - B.at[0], y - B.at[1]) < 5.3 ? 0.5 : 0.3));
-    // the wide round hole beside the bridges holds a polished steel head: half bright, half dark on abtw_8, all dark on the maker's
-    const hd = P.HOLES[0]; add('steel', turned(hd.at, [...Array.from({ length: 11 }, (_, i) => [1.2 * i / 10, H_PLATE - 0.08 - 0.13 * (i / 10) ** 2]), [1.26, H_PLATE - 0.27], [1.27, H_PLATE - 0.6]], 56), (z, x, y) => 0.8 + 0.34 * Math.sin(Math.atan2(y - hd.at[1], x - hd.at[0]) + 0.9) * Math.min(1, Math.hypot(x - hd.at[0], y - hd.at[1])));
-    add('plate', turned(o0, [[R - 0.05, H_PLATE - 0.75], [WALL_R + 0.02, H_PLATE - 0.75]], 120), 0.5);      // the plate's lower ledge, out to the wall: no black gap round the rotor from close by
+    const R = 12.6, slot = (() => { const [p, q, r] = P.SLOT, a = Math.atan2(q[1] - p[1], q[0] - p[0]); return [...arcOf(p, r, a + Math.PI / 2, a + 1.5 * Math.PI), ...arcOf(q, r, a - Math.PI / 2, a + Math.PI / 2)]; })();
+    const [c0, c1] = P.CASING, dm = P.DOME, pn = P.PIN, out = (h) => Math.hypot(...h.at) + h.r > R - 0.05, over = [...P.HOLES.filter(out), { at: c0.at, r: c0.R }, { at: c1.at, r: c1.R }].map(h => ({ at: h.at, R: h.r })), well = ccw(smooth(P.WELL, true));
+    const p = plate(arcPast(R, 0, TAU, over, true).slice(0, -1), { holes: [well, slot, circle(P.BUSH.at, P.BUSH.R, 28), circle(pn.at, pn.R, 24), ...P.HOLES.filter(h => !out(h)).map(h => circle(h.at, h.r, 40))], z0: H_FLOOR - 0.4, z1: H_LOW, bevel: 0.05 });
+    // the lower level: mid grey by the balance, darker where it runs out under the edge of the case at the lower right (tbz_4)
+    const low = (x, y) => { const a = Math.atan2(y, x) / DEG; return a > 116 && a < 136 ? 0.36 : a > 85 && a <= 116 ? 0.58 : 0.74; };
+    add('plate', p.top, (z, x, y) => low(x, y)); add('rough', p.edge, (z, x, y) => (z > H_LOW - 0.06 ? 1.15 : 0.32) * low(x, y));
+    add('plate', face(circle(o0, 13, 90), H_FLOOR), (z, x, y) => (Math.hypot(x - B.at[0], y - B.at[1]) < 5.3 ? 0.78 : 0.3));
+    // the pads: raised, coarse and pale, a bright worn edge round each
+    const pad = (outline, holes, k) => { const q = plate(ccw(outline), { holes, z0: H_LOW - 0.1, z1: H_PLATE, bevel: 0.06 }); add('plate', q.top, k); add('rough', q.edge, (z) => (z > H_PLATE - 0.07 ? k * 0.95 : k * 0.3)); (bag.halo ||= []).push(halo(outline, H_LOW + 0.012, 0.3, 0.6)); };
+    const N = P.PADS, hole = (h) => Math.atan2(h[1] - dm.at[1], h[0] - dm.at[0]), from = hole(N.band[N.band.length - 1]);
+    pad(smooth(N.slot, true), [slot], 1.3); pad(smooth(N.neck, true), [], 1.2);
+    pad([...N.band.slice(0, -1), ...arcOf(dm.at, dm.r + 0.09, from, hole(N.bandEnd[0]) + TAU), ...N.bandEnd, ...arcOf(o0, R - 0.06, N.bandArc[0] * DEG, N.bandArc[1] * DEG)], [], 1.05);
+    // the well's wall is a smooth hollow, from its ragged edge down toward the pallet bridge
+    {
+      const near = (p) => well.reduce((b, q, i) => (Math.hypot(q[0] - p[0], q[1] - p[1]) < Math.hypot(well[b][0] - p[0], well[b][1] - p[1]) ? i : b), 0), i0 = near([-4.5, 9.35]), i1 = near([-10.2, 5.5]), run = well.slice(Math.min(i0, i1), Math.max(i0, i1) + 1);
+      const soft = run.map((_, i) => { const l = run.slice(Math.max(0, i - 6), i + 7); return [l.reduce((a, q) => a + q[0], 0) / l.length, l.reduce((a, q) => a + q[1], 0) / l.length]; });
+      const rows = [[0, -0.05], [0.18, -0.34], [0.46, -0.58], [0.95, -0.72]], n = soft.map((q, i) => { const a = soft[Math.max(0, i - 1)], b = soft[Math.min(soft.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / d, (b[0] - a[0]) / d]; });
+      const g = gridGeo(rows.length, run.length, (r, i, q) => { const k = rows[r], l = r ? soft[i] : run[i]; q[0] = l[0] + n[i][0] * k[0]; q[1] = l[1] + n[i][1] * k[0]; q[2] = H_LOW + k[1]; }, (r, i, u) => { u[0] = soft[i][0]; u[1] = soft[i][1]; }, { flip: true });
+      const nz = g.attributes.normal.getZ(Math.floor(g.attributes.normal.count / 2)); if (nz < 0) report.warnings.push('movement: the well wall faces away');
+      add('rough', g, (z) => 0.3 + 0.3 * Math.max(0, 1 + (z - H_LOW) / 0.45));
+    }
+    // the polished head in the round hole: a true dome, so that it mirrors the lamps; its far side is dark on both pictures
+    {
+      const h = 0.4, S = (dm.r ** 2 + h * h) / 2 / h, top = H_PLATE + 0.06, rows = 14, a1 = Math.asin(dm.r / S), g = turned(dm.at, [...Array.from({ length: rows + 1 }, (_, i) => [S * Math.sin(a1 * i / rows), top - S * (1 - Math.cos(a1 * i / rows))]), [dm.r, H_FLOOR]], 64), q = g.attributes.position, m = g.attributes.normal;
+      for (let i = 0; i < q.count; i++) if (q.getZ(i) > top - h - 0.001) { const v = [q.getX(i) - dm.at[0], q.getY(i) - dm.at[1], q.getZ(i) - top + S]; m.setXYZ(i, v[0] / S, v[1] / S, v[2] / S); }
+      add('dome', g, (z, x, y) => { const d = ((x - dm.at[0]) * dm.light[0] + (y - dm.at[1]) * dm.light[1]) / dm.r; return z < top - h - 0.01 ? 0.1 : 0.2 + 0.95 * Math.max(0, Math.min(1, (d + 0.5) / 0.8)) ** 1.2; });
+      add('shadow', turned(dm.at, [[dm.r - 0.02, H_LOW - 0.3], [dm.r + 0.1, H_LOW - 0.3]], 48), 1);
+    }
+    // a sunk pin beside the balance, another in the slot's end, and the gilt that shows outside the grey
+    for (const [w, k] of [[{ ...pn }, 0.8], [P.SLOTPIN, 0.75]]) add('steel', turned(w.at, [[0, H_LOW - 0.06], [w.r - 0.05, H_LOW - 0.07], [w.r, H_LOW - 0.12], [w.r, H_LOW - 0.6]], 24), k);
+    add('shadow', turned(pn.at, [[0, H_LOW - 0.3], [pn.R + 0.02, H_LOW - 0.3]], 24), 1);
+    for (const [a, b] of P.GILTS) add('frost', face([...arcOf(o0, R - 0.02, a * DEG, b * DEG), ...Array.from({ length: 23 }, (_, i) => at(o0, R + 0.15 * Math.sin(Math.PI * (22 - i + 0.5) / 23) ** 0.4, (b + (a - b) * (i + 0.5) / 23) * DEG))], H_LOW - 0.12), 0.7);
+    add('plate', turned(o0, [[R - 0.05, H_PLATE - 0.75], [WALL_R + 0.02, H_PLATE - 0.75]], 120), 0.36);      // the plate's lower ledge, out to the wall: no black gap round the rotor from close by
     add('shadow', turned(o0, [[0, H_BACK], [WALL_R + 0.02, H_BACK]], 90), 1);
     // the wall between the movement and the back ring: the plate's grey, a little warm half way up, where it mirrors the gilt (1260_1, abtw_8)
     const w = turned(o0, [[WALL_R, H_BACK], [WALL_R, H_PLATE], [WALL_R, H_RING], [WALL_R, H_TOP + 0.1], [WALL_R, -D.backGlassUnder - 0.02]], 120), n = w.attributes.normal, q = w.attributes.position;
     for (let i = 0; i < n.count; i++) n.setXYZ(i, -q.getX(i) / WALL_R, -q.getY(i) / WALL_R, 0);
     add('steel', w, (z) => (z < H_PLATE + 0.01 ? [0.3, 0.29, 0.28] : z < H_RING + 0.01 ? [0.37, 0.34, 0.3] : z < H_TOP + 0.11 ? [0.42, 0.385, 0.34] : [0.42, 0.41, 0.41]));
-    lay('plate', plate(ccw(smooth(P.CRESCENT, true)), { z0: H_FLOOR, z1: H_PLATE - 0.4, bevel: 0.03 }), 0.72, 'plate');
-    lay('steel', plate(ccw(smooth(P.LEVER, true)), { z0: H_PLATE - 0.45, z1: H_PLATE - 0.12, bevel: 0.05 }), 0.8, 'steel');
+    lay('plate', plate(ccw(smooth(P.CRESCENT, true)), { z0: H_FLOOR, z1: H_LOW - 0.2, bevel: 0.05 }), (z, x, y) => 0.98 - 0.55 * Math.max(0, Math.min(1, (y - 9.45 + 0.25 * Math.abs(x + 3.2)) / 0.45)), 'plate');      // rounded: dark along its upper edge
+    lay('steel', plate(ccw(smooth(P.LEVER, true)), { z0: H_PLATE - 0.45, z1: H_PLATE - 0.12, bevel: 0.05 }), 1.15, 'bright');
     for (const s of P.CASING) {
-      const g = screw(s.at, s.r, H_PLATE - 0.4, H_PLATE + 0.12, s.deg, { slot: 0.17, bevel: 0.05 }); add('steel', g.head, 0.85); add('slot', g.slot, 0.5);
-      add('steel', turned(s.at, [[s.r * 0.9, H_PLATE - 0.02], [s.R - 0.32, H_PLATE - 0.02], [s.R - 0.26, H_PLATE - 0.08], [s.R - 0.26, H_FLOOR]], 40), 0.62);
+      const g = screw(s.at, s.r, H_PLATE - 0.4, H_PLATE + 0.12, s.deg, { slot: 0.17, bevel: 0.05 }); add('steel', g.head, 0.58); add('slot', g.slot, 0.3);
+      add('steel', turned(s.at, [[s.r * 0.9, H_PLATE - 0.02], [s.R - 0.32, H_PLATE - 0.02], [s.R - 0.26, H_PLATE - 0.08], [s.R - 0.26, H_FLOOR]], 40), (z) => (z > H_PLATE - 0.05 ? 0.4 : z > H_PLATE - 0.09 ? 0.7 : 0.2));
     }
     const b = P.BUSH, k = P.KNOB;
-    add('steel', turned(b.at, [[b.r, H_PLATE - 0.1], [b.r + 0.05, H_PLATE + 0.04], [b.R - 0.06, H_PLATE + 0.04], [b.R - 0.02, H_PLATE - 0.02], [b.R - 0.02, H_PLATE - 0.3]], 32), 0.7);
-    add('shadow', turned(b.at, [[0, H_PLATE - 0.12], [b.R - 0.03, H_PLATE - 0.12]], 24), 1);
-    add('steel', turned(k.at, [[0, H_PLATE + 0.2], [k.r - 0.06, H_PLATE + 0.18], [k.r, H_PLATE + 0.1], [k.r, H_PLATE - 0.05]], 32), 0.8);
+    add('steel', turned(b.at, [[b.r, H_LOW - 0.1], [b.r + 0.05, H_LOW + 0.04], [b.R - 0.06, H_LOW + 0.04], [b.R - 0.02, H_LOW - 0.02], [b.R - 0.02, H_LOW - 0.3]], 32), 0.6);
+    add('shadow', turned(b.at, [[0, H_LOW - 0.12], [b.R - 0.03, H_LOW - 0.12]], 24), 1);
+    add('shadow', turned(k.at, [[k.r - 0.02, H_LOW + 0.012], [k.r + 0.03, H_LOW + 0.012]], 40), 1); add('plate', turned(k.at, [[0, H_LOW + 0.03], [k.r - 0.03, H_LOW + 0.03], [k.r, H_LOW]], 40), 0.95);      // a plug, flush with the plate
     // the shade the bridges throw on it
     for (const l of [[...P.BRIDGE_LEFT, ...P.BRIDGE_TOP, ...arcOf(o0, T.ring, Math.atan2(7.45, 7.5), Math.atan2(-9.44, -4.79)), ...P.BRIDGE_LOW.slice().reverse()], [...C.foot, ...C.right.slice().reverse(), ...C.top.slice().reverse()]]) { const o = roundPoly(ccw(l), 0.3, 6); (bag.halo ||= []).push(halo(o, H_PLATE + 0.015, 0.75, 0.62), halo(o, H_BALANCE + 0.03, 0.4, 0.5)); }
     bag.halo.push(halo(rounded(P.PALLET, 0.1), H_FLOOR + 0.05, 0.6, 0.6));
@@ -440,9 +469,13 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
     // the heavy rim: a slope that falls away from the face, an upright wall, and its two cut ends
     const a0 = Math.PI - k, a1 = TAU + k, n = 150, sec = [[V.face - 0.03, H_TOP - 0.012], [V.rim, H_TOP - V.drop], [V.rim, H_RING + 0.02], [V.rim - 0.75, H_RING + 0.02], [V.rim - 0.75, H_SHEET - 0.02], [V.face - 0.1, H_SHEET]];
     const ring = (i, s) => shade(gridGeo(2, n + 1, (r, j, q) => { const u = a0 + (a1 - a0) * j / n, p = sec[i + r]; q[0] = p[0] * Math.cos(u); q[1] = p[0] * Math.sin(u); q[2] = p[1]; }, (r, j, u) => { const q = a0 + (a1 - a0) * j / n; u[0] = sec[i + r][0] * Math.cos(q); u[1] = sec[i + r][0] * Math.sin(q); }), s);
+    // the slope is real: on tbz_4 and abtw_8 the face ends sharply at 11.35 and dark brown gilt runs on to 12.6, about a third as bright as the
+    // face where it starts and nearly black at its edge, for it leans to the dark wall of the case. Said in the shade.
+    const slope = shade(gridGeo(5, n + 1, (r, j, q) => { const u = a0 + (a1 - a0) * j / n, k = r / 4, R = sec[0][0] + (sec[1][0] - sec[0][0]) * k; q[0] = R * Math.cos(u); q[1] = R * Math.sin(u); q[2] = sec[0][1] + (sec[1][1] - sec[0][1]) * k; }, (r, j, u) => { const q = a0 + (a1 - a0) * j / n, R = sec[0][0] + (sec[1][0] - sec[0][0]) * r / 4; u[0] = R * Math.cos(q); u[1] = R * Math.sin(q); }),
+      (z, x, y) => { const k = Math.max(0, Math.min(1, (Math.hypot(x, y) - V.face) / (V.rim - V.face))), v = 0.5 - 0.42 * k ** 0.8; return [v, v * 0.88, v * 0.86]; });
     const ends = [-1, 1].map(s => { const g = face(sec.map(p => [s * p[0], p[1]]), 0); g.rotateX(Math.PI / 2); g.translate(0, y, 0); const nn = g.attributes.normal; for (let i = 0; i < nn.count; i++) nn.setXYZ(i, 0, 1, 0); return g; });
     const up = (g) => { const q = g.attributes.position; for (let i = 0; i < q.count; i += 3) { const v = [0, 1, 2].map(t => new THREE.Vector3().fromBufferAttribute(q, i + t)), c = v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])); if (c.y < 0) { q.setXYZ(i + 1, v[2].x, v[2].y, v[2].z); q.setXYZ(i + 2, v[1].x, v[1].y, v[1].z); } } return g; };
-    rotor.add(mesh([loose(sheet.top)], top, 'rotor', true), mesh([shade(sheet.edge, (z) => (z > H_TOP - 0.05 ? 1 : 0.6)), ring(0, 0.72), ring(1, 0.4), ring(2, 0.3), ring(3, 0.3), ...ends.map(g => shade(up(g), 0.6))], side, 'rotor-rim', true));
+    rotor.add(mesh([loose(sheet.top)], top, 'rotor', true), mesh([shade(sheet.edge, (z) => (z > H_TOP - 0.05 ? 1 : 0.6)), slope, ring(1, 0.14), ring(2, 0.3), ring(3, 0.3), ...ends.map(g => shade(up(g), 0.6))], side, 'rotor-rim', true));
     const s = screw(o0, V.screw.r, H_TOP - 0.1, H_TOP + 0.13, V.screw.deg, { slot: 0.075, bevel: 0.06 });
     s.slot.translate(0, 0, 0.03);      // the kit puts the slot's floor 0.14 down, which is just under the rotor's face: lift it clear
     rotor.add(mesh([centred(shade(s.head, 1), o0)], mat.ledge, 'rotor-screw'), mesh([shade(s.slot, 0.35)], mat.deep, 'rotor-slot'));
@@ -477,5 +510,5 @@ export async function buildMovement({ M, F, frozen = false, report = {} }) {
   if (under > H_SHEET - 0.05) warn(`a fixed part ${under.toFixed(3)} high is in the way of the rotor's underside at ${H_SHEET.toFixed(3)}`);
   report.movement = { triangles: Math.round(tris), meshes: all.length, highest: +hi.toFixed(3), underRotor: +under.toFixed(3), balance: +bal.toFixed(1), weight: +weight.toFixed(1) };
   const own = new Set(all.map(m => m.material)); for (const m of Object.values(F)) own.delete(m);
-  return { group, tick, spin, dispose() { for (const m of own) m.dispose(); for (const t of [grain, speck, maps.normal, maps.colour]) t.dispose(); }, moving: { rotor, balance, spring } };
+  return { group, tick, spin, dispose() { for (const m of own) m.dispose(); for (const t of [grain, speck, cast, pits, maps.normal, maps.colour]) t.dispose(); }, moving: { rotor, balance, spring } };
 }

@@ -1,5 +1,5 @@
 // The bezel: a brushed neck, then a ring with an upright edge and one broad polished slope in to the crystal; inside it the crystal's
-// gasket and the ledge the crystal sits on. Turned. The rehaut inside is dial.js's.
+// gasket. Turned. The rehaut inside, and the ledge from its top out to the gasket, are dial.js's: they take the dial's colour.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, arc } from '../../kit/geo.js';
 import { D } from './dims.js';
@@ -19,8 +19,5 @@ export async function buildBezel({ M, F }) {
     [top[top.length - 1], [r1 - 0.02, zt - 0.22], [r1 - 0.02, D.glassUnder - 0.1]],
   ], { segs: 260 }), F.polished, 'bezel');
   add(lathe([[[r1, zt - 0.2], [D.glassR - 0.02, zt - 0.2]]], { segs: 160 }), M.gasket, 'bezel gasket');
-  // What shows through the crystal's bevel: the ledge it stands on, and light caught in the glass, so a pale ring (tbz_8).
-  const pale = F.steelClone(F.rehaut, { color: new THREE.Color(0xdfe6e8), roughness: 0.42 });
-  add(lathe([[[r1, D.rehautZ + 0.01], [D.rehautR - 0.06, D.rehautZ + 0.01]]], { segs: 160 }), pale, 'bezel ledge');
   return { group };
 }
