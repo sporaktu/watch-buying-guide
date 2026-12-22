@@ -156,7 +156,8 @@ NVIDIA RTX 5090 through ANGLE, headless Chromium, 1440 x 900 at scale 2, clock 1
 - `tools/behave.mjs` (own script): the hands show the machine's time, the seconds hand steps in sevenths, a press on the back glass
   spins the rotor. The W key puts the watch on the wrist and takes it off again.
 - `tools/random-pick-check.mjs`: passes, and all 52 listed watches came up in 300 random picks. `tools/stamp.mjs` stamps a copy of the site without complaint.
-- Compare view beside and over the Horage Supersede: right sizes in the labels, clean console.
+- Compare view beside and over the Horage Supersede, and with the bracelets hidden: right sizes in the labels, clean console. The bare case
+  first showed an open gap between the lugs and a sharp corner inside each lug's tip; both are closed.
 - Wrist view from four places, flat dial from the still at 10:08:30 and at 23:59:58 on the 1st of a month, and running: clean console.
 - Polished faces in the six views (`darkfaces.mjs`, own script), in the studio light and in the display case: only the ring round the dial is
   over the limit, because it mirrors the near-black dial (44 of 255 at its darkest), as on the photograph. A few spots, six blocks at most in

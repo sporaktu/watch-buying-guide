@@ -97,9 +97,10 @@ function flank(s) {
 /** What faces the end links: the lugs' inner faces, the walls between them and the floor by the back's edge. All polished. */
 function inside() {
   const out = [], first = TOP.findIndex(p => p[1].y > 15.4);
+  const below = (y) => (y > INNER.y ? onRound(INNER, -Math.acos((y - INNER.y) / INNER.r)) : { y, z: lugUnder(y) });   // the lower edge: the underside, then the end's round
   for (const s of [1, -1]) for (const q of [1, -1]) {
     const rows = [];
-    for (let i = first; i <= BODY; i++) rows.push([TOP[i][1], { y: TOP[i][1].y, z: lugUnder(TOP[i][1].y) }]);
+    for (let i = first; i <= BODY; i++) rows.push([TOP[i][1], below(TOP[i][1].y)]);
     for (let i = 1; i <= ROUND / 2; i++) { const a = lerp(INNER.a, 0, i / (ROUND / 2)); rows.push([onRound(INNER, a), onRound(INNER, -a)]); }
     out.push(gridGeo(rows.length, 5, (i, j, o) => { const [a, b] = rows[i]; o[0] = s * IN_X; o[1] = q * lerp(a.y, b.y, j / 4); o[2] = lerp(a.z, b.z, j / 4); }, null, { flip: s * q < 0 }));
     const x0 = Math.sqrt(UNDER_R ** 2 - WALL_Y ** 2);
@@ -111,7 +112,11 @@ function inside() {
   // between the lugs the end links run up under the bezel. Behind them stands a wall as high as their tops, then a shelf in to
   // the bezel's own round, a wall up from there and a ceiling; the bezel is rounder than the first wall, so its corners stand out
   const w = IN_X + 0.1, top = D.caseTop - 0.01, shelf = lugTop(WALL_Y) - 0.1, back = (x) => Math.min(WALL_Y, Math.sqrt((COLLAR_R - 0.15) ** 2 - x * x));
+  // a floor from the first wall out to the back's edge, just under its top: the end links hide it, and without it the case is
+  // open there when the compare view takes the bracelet off
+  const FLOOR_R = 19.32, FLOOR_Z = 0.17, half = Math.sqrt(FLOOR_R ** 2 - WALL_Y ** 2);
   for (const q of [1, -1]) {
+    out.push(gridGeo(49, 2, (i, j, o) => { const x = lerp(-half, half, i / 48); o[0] = x; o[1] = q * (j ? WALL_Y : Math.sqrt(FLOOR_R ** 2 - x * x)); o[2] = FLOOR_Z; }, null, { flip: q > 0 }));
     const line = (x) => [[WALL_Y, lugUnder(WALL_Y)], [WALL_Y, shelf], [back(x), shelf], [back(x), top], [Math.max(back(x), Math.sqrt(18.5 ** 2 - x * x)), top]];
     for (let k = 0; k < 4; k++) out.push(gridGeo(49, 2, (i, j, o) => { const x = lerp(-w, w, i / 48), p = line(x)[k + j]; o[0] = x; o[1] = q * p[0]; o[2] = p[1]; }, null, { flip: q > 0 }));
   }
