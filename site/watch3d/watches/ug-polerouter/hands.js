@@ -6,6 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { inCase, lampFlash } from './finish.js';
 
 // Lengths from the pivot, half widths, mm [R]. `drop` is the ridge's height over the edge, `wall` the edge's own height [E].
 // NOT IN DIMS: the hour hand reaches 8.1 (dims 8.0), the seconds hand 12.1 (dims 11.7).
@@ -120,7 +121,7 @@ const disc = (r, z0, z1, c = 0.03) => { const p = [[0, z0], [r - c, z0], [r, z0 
  * The eye's own place counts for a third, so the light still slides as the watch turns.
  */
 function handMetal(base) {
-  const m = Object.assign(base.clone(), { customProgramCacheKey: () => `${base.customProgramCacheKey()}|ug-polerouter hands` });
+  const m = inCase(Object.assign(base.clone(), { customProgramCacheKey: () => `${base.customProgramCacheKey()}|ug-polerouter hands` }), 0.65, 'sharp');
   m.onBeforeCompile = (s, r) => {
     base.onBeforeCompile.call(m, s, r);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 handLook; varying vec2 vHandLook;')
@@ -140,7 +141,8 @@ function handMetal(base) {
           float hq = clamp( dot( hn.xy + 0.35 * he.xy, vec2( - 0.731, 0.682 ) ), - 1.0, 1.0 );
           hv = max( 0.06, pow( 1.0 + min( 0.0, hq ), 1.55 ) + min( 0.7, 2.5 * max( 0.0, hq ) ) );
         }
-        radiance = vec3( hv * envMapIntensity );
+        ${lampFlash(0.65)}
+        radiance = vec3( hv * envMapIntensity ) + flash;
       }`);
   };
   return m;

@@ -2,6 +2,13 @@
 // Colours are first readings off the maker's front picture; NOTES.md records what the look loop changed.
 import * as THREE from '../../vendor/three.module.js';
 
+// The display case (kit/display.js) divides a metal's envMapIntensity by its GAIN of 8, to take back the brightness of its own map.
+// Light this watch draws in a shader is scaled by that number too and never sees the map: the steel ring came out at 25 of 255. The
+// tag gives it back, `share` being how much of its studio light a part keeps in the case.
+export const inCase = (m, share, room) => { m.userData = { ...m.userData, sparkle: { ...(room && { room }), strength: 8 * share } }; return m; };
+/** GLSL for a faceted part with drawn light, before that light replaces `radiance`: the case's lamps, so that it still flashes. No
+ *  studio room is brighter than 2, so there this is nothing. */
+export const lampFlash = (share) => `vec3 flash = max( vec3( 0.0 ), radiance - 2.0 * envMapIntensity ) * ${(0.7 / (8 * share)).toFixed(4)};`;
 export const PRINT = '#eef1f4';   // the print on the disc
 export const LUME = { color: '#8fd6ff', strength: 0.5 };   // [E] the maker does not say which colour it glows
 
@@ -65,7 +72,7 @@ export function makeFinish(M, rooms) {
   // Sapphire, both faces: the kit's, mirroring a room without edges (rooms.js, glass).
   F.glass = M.crystal.clone(); F.glass.envMap = rooms.glass;
   F.glassInner = M.crystalInner.clone(); F.glassInner.envMap = rooms.glass;
-  F.lume.color.set(0xdde1df);
+  F.lume.color.set(0xb4b7b5);
   F.lume.userData.lume = { ...LUME };
   return F;
 }

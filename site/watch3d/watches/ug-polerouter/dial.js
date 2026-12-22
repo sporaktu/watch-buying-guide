@@ -8,7 +8,7 @@ import { TAU, DEG, gridGeo, lathe, roundPoly } from '../../kit/geo.js';
 import { mmCanvas, onCircle, polar } from '../../kit/type.js';
 import { finishMaterial } from '../../kit/finishes.js';
 import { D } from './dims.js';
-import { PRINT } from './finish.js';
+import { PRINT, inCase, lampFlash } from './finish.js';
 
 // NOT IN DIMS: the blue of the metal itself [R]. On F the lit quarters read 0, 100, 148 and the shaded ones 0, 22, 37: one hue,
 // green to blue 0.42 in light. P leans a little less to green (0.37). This is between them; finish.js has a bluer first guess.
@@ -382,7 +382,7 @@ const KEY_SHADOW = /* glsl */`
 function blue(kind, base, { measures, haze, tone = 0.15 }) {
   const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 1, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone, glare: 0 });
   m.envMap = base.envMap;      // three.js wants one here; what the disc mirrors is worked out below
-  return addShader(m, `disc ${haze}`, (s) => {
+  return addShader(inCase(m, 0.75), `disc ${haze}`, (s) => {
     // Bare metal mirrors white light at a flat angle, and the blue went pale from the side. The colour lies in the finish: keep it blue.
     s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = 0.1;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
@@ -404,7 +404,7 @@ function blue(kind, base, { measures, haze, tone = 0.15 }) {
 /** Ribs worked out in the shader. Each pixel averages the ribs under it, so they fade to an even satin and never shimmer. */
 function ribbed(base) {
   const m = copyOf(base);
-  return addShader(m, 'ribs', (s) => {
+  return addShader(inCase(m, 0.6), 'ribs', (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float rib; varying float vRib; varying vec2 vRibP; varying vec3 vRibX; varying vec3 vRibY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRib = rib; vRibP = position.xy; vRibX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vRibY = normalMatrix * vec3( 0.0, 1.0, 0.0 );');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vRib; varying vec2 vRibP; varying vec3 vRibX; varying vec3 vRibY;\n${ROOMS}`)
@@ -449,13 +449,14 @@ function ribbed(base) {
 
 /** A copy of a finish that mirrors one of the rooms above; `room` is written in the shader's language. */
 function facing(base, key, room) {
-  return addShader(copyOf(base), key, (s) => {
+  return addShader(inCase(copyOf(base), 0.65, 'sharp'), key, (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vUp;\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {
         vec3 d = mirrored( geometryNormal, geometryViewDir );
         iblIrradiance = irradiance = vec3( 0.0 );
-        radiance = vec3( ${room} * envMapIntensity );
+        ${lampFlash(0.65)}
+        radiance = vec3( ${room} * envMapIntensity ) + flash;
       }`);
   });
 }
