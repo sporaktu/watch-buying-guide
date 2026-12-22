@@ -2,6 +2,8 @@
 // check it. Drawn for a wrist 193 mm round and scaled to others. Axes, from the middle of the wrist under the watch:
 // x along the arm to the hand, y across to the little finger's side (12 o'clock; it is a left arm), z out of its back.
 import { WIDE, DEEP, SQUARE } from './wrist-fit.js';
+import { digits, sweep, RING } from './wrist-hand.js';
+export { RING };
 
 const D = Math.PI / 180, { min, max, abs, hypot, exp, sin, cos, floor, PI } = Math;
 const clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -9,30 +11,51 @@ const bell = (v, s) => exp(-0.5 * (v / s) ** 2);
 
 // ---- Shape: a distance field (roughly millimetres to the skin, negative inside), so that parts can melt into each other.
 
-// The forearm and wrist: half width, half depth, squareness, and where the middle is up and across, along x. Between -28
-// and 26, under the watch and bracelet, it does not change: there it is exactly the section the bracelet is fitted to.
-// Towards the elbow it fills out on the thumb's side; the little finger's side runs nearly straight.
+// The forearm, the wrist and the hand as far as the knuckles, one form from end to end: half width, half depth, squareness,
+// and where the middle is up and across, along x. Between -28 and 26, under the watch and bracelet, it does not change:
+// there it is exactly the section the bracelet is fitted to. The line down its middle runs straight from the elbow into the
+// hand, and the back of it goes on into the back of the hand without a step.
 const ALONG = [
-  [-330, 54, 48, 2.05, -5, -17], [-215, 50, 43, 2.1, -4, -14.5], [-130, 42.5, 36, 2.25, -2.2, -16], [-76, 34.9, 29.5, 2.5, -0.9, -9.7], [-52, 32.2, 26.8, 2.9, -0.3, -3.8], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
-  [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [44, 31, 24, 2.8, -0.4, 0.6], [62, 34, 21, 2.6, -1, 1.2], [92, 40, 16, 2.4, -2.4, 2],
+  [-820, 52, 54, 2, 0, -8], [-560, 50, 53, 2, 0, -8], [-400, 45.5, 48, 2, 0, -8], [-300, 46.5, 40.5, 2.1, 0, -9], [-215, 46, 40, 2.1, 0, -8], [-130, 39.5, 33.2, 2.25, 0, -5.6], [-76, 34.4, 28.6, 2.5, 0, -3], [-52, 32.2, 26.6, 2.85, 0, -1.2], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
+  [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [46, 32.4, 25.2, 2.9, 0, 0.2], [64, 34.6, 22.8, 2.6, 0.6, 1], [81, 36.8, 18.4, 2.5, 2.2, 1.8], [98, 39, 15, 2.5, 3.2, 2], [130, 39, 14, 2.5, 3.2, 2],
 ];
 function section(x) {
   let i = 0; while (i < ALONG.length - 2 && x > ALONG[i + 1][0]) i++;
   const u = ALONG[i], v = ALONG[i + 1], h = v[0] - u[0], t = (x - u[0]) / h, slope = (k, j) => k < 1 || k > ALONG.length - 2 || ALONG[k][1] === WIDE / 2 ? 0 : (ALONG[k + 1][j] - ALONG[k - 1][j]) / (ALONG[k + 1][0] - ALONG[k - 1][0]);
   return u.map((q, j) => q * (1 + 2 * t) * (1 - t) ** 2 + v[j] * t * t * (3 - 2 * t) + h * (slope(i, j) * t * (1 - t) ** 2 - slope(i + 1, j) * t * t * (1 - t)));
 }
-const SECTIONS = Array.from({ length: 851 }, (_, i) => section(-330 + i * 0.5));
+const SECTIONS = Array.from({ length: 1831 }, (_, i) => section(-820 + i * 0.5));
+
+// Past the forearm comes the elbow, a little bent, and an upper arm that goes on until it is out of every picture (END is
+// where it stops; wrist.js keeps the camera from turning to where that could be seen). All of it is worked out straight and
+// bent last: BEND degrees between x = -245 and -325, towards the thumb's side and up.
+const BEND = 22 * D, B0 = -245, B1 = -325, HINGE = [0, -0.9, 0.436], LAST = -800, JOIN = -200;
+function bent(x) {       // how far it has turned at x, and where the middle line is
+  const w = B0 - B1, t = clamp((B0 - x) / w, 0, 1), a = BEND * t * t * (3 - 2 * t); let along = 0, off = 0; const n = 24;
+  for (let i = 0; i < n; i++) { const s = t * (i + 0.5) / n, b = BEND * s * s * (3 - 2 * s); along += cos(b) * t * w / n; off += sin(b) * t * w / n; }
+  const more = max(0, B1 - x); return [a, B0 - along - more * cos(a), off + more * sin(a)];
+}
+/** Bends a point of the straight arm, and the way its skin faces, where they are past the elbow. */
+function bend(p, n) {
+  if (p[0] >= B0) return;
+  const [a, x, off] = bent(p[0]), u = p[1] * HINGE[1] + p[2] * HINGE[2], c = cos(a), s = sin(a), m = n[1] * HINGE[1] + n[2] * HINGE[2], du = off + u * (c - 1), nx = n[0] * c + m * s, dm = m * c - n[0] * s - m;
+  p[0] = x + u * s; p[1] += HINGE[1] * du; p[2] += HINGE[2] * du; n[0] = nx; n[1] += HINGE[1] * dm; n[2] += HINGE[2] * dm;
+}
+const middle = (x) => { const s = section(x), p = [x, s[5], s[4]]; bend(p, [0, 0, 0]); return p; };
+/** The end of the arm, as a ball that holds it, and the arm's middle line past the forearm with its thickness: for the camera. */
+export const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-240, -285, -330, -480, LAST].map(x => [...middle(x), max(section(x)[1], section(x)[2])]);
 function limb(x, y, z) {
-  const f0 = clamp((x + 330) * 2, 0, 849.999), i = f0 | 0, w = f0 - i, S = SECTIONS[i], T = SECTIONS[i + 1], mix = (j) => S[j] + (T[j] - S[j]) * w;
+  const f0 = clamp((x + 820) * 2, 0, 1829.999), i = f0 | 0, w = f0 - i, S = SECTIONS[i], T = SECTIONS[i + 1], mix = (j) => S[j] + (T[j] - S[j]) * w;
   y -= mix(5); const a = mix(1), b = mix(2), n = mix(3), u = abs(y) / a, v = abs(z - mix(4)) / b;
   const un = u ** (n - 1), vn = v ** (n - 1), q = un * u + vn * v;
   if (q < 1e-6) return -b;
   const f = q ** (1 / n), g = f / q;                       // |grad f| = f^(1-n) (u^(n-1)/a, v^(n-1)/b)
   let d = (f - 1) / hypot(g * un / a, g * vn / b);
   if (x < -30 && d < 30) {
-    // the muscles, all of them soft: the long one down the thumb's side, the straighteners on the back, the flexors inside
-    const t = Math.atan2(y, z) / D, on = ease(-34, -110, x), up = ease(-90, -230, x);
-    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t - 128, 32) - 0.6 * bell(t + 22, 18));
+    // the muscles, all of them soft: the long one down the thumb's side, the straighteners on the back, the flexors inside (these reach
+    // past straight down, where t goes from 180 to -180)
+    const t = Math.atan2(y, z) / D, on = ease(-34, -110, x), up = ease(-90, -230, x) * (1 - ease(-235, -320, x));
+    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t < -52 ? t + 232 : t - 128, 32) - 0.6 * bell(t + 22, 18)) + 5 * bell(x + 292, 15) * bell(t - 118, 15);   // and the point of the elbow
   }
   return d;
 }
@@ -47,64 +70,21 @@ function cone(a, b, ra, rb) {
 const ball = (c, r) => (x, y, z) => { const u = (x - c[0]) / r[0], v = (y - c[1]) / r[1], w = (z - c[2]) / r[2], l = hypot(u, v, w); return (l - 1) * min(r[0], r[1], r[2]); };
 const melt = (a, b, k) => { if (k < 0.01) return min(a, b); const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; };
 
-// A finger or the thumb: its joints, how thick it is along the way, and which way its nail faces. s counts along it by
-// joints: 0 the knuckle, 1 and 2 the next two, 3 the tip.
-const THICK = [[0, 1], [0.35, 0.98], [0.7, 0.9], [1, 0.97], [1.45, 0.83], [2, 0.86], [2.4, 0.83], [2.75, 0.76], [3, 0.62]];
-function thickness(s, line) {
-  const at_ = (q) => { let i = 0; while (i < line.length - 2 && q > line[i + 1][0]) i++; const [a, u] = line[i], [b, v] = line[i + 1]; return u + (v - u) * clamp((q - a) / (b - a), -1, 1); };
-  let t = 0, w = 0; for (let k = -6; k <= 6; k++) { const g = bell(k, 3); t += at_(s + k * 0.045) * g; w += g; } return t / w;
-}
-function digit(joints, r, up, line = THICK) {
-  const R = Array.from({ length: 121 }, (_, i) => r * thickness(i / 40, line));
-  const bones = joints.slice(1).map((b, i) => { const a = joints[i], v = b.map((q, j) => q - a[j]), l = hypot(...v), n = up.map((q, j) => q - v[j] * (up[0] * v[0] + up[1] * v[1] + up[2] * v[2]) / l / l), m = hypot(...n), d = n.map(q => q / m), t = v.map(q => q / l);
-    return { a, v, ll: l * l, d, e: [d[1] * t[2] - d[2] * t[1], d[2] * t[0] - d[0] * t[2], d[0] * t[1] - d[1] * t[0]] }; });
-  // where along a finger a place is, for its creases and nail: 40 times the nearest joint's number, and how many mm past it
-  // (joint 3 is the tip), counted straight across the bend
-  const mids = joints.map((_, i) => { const u = bones[max(0, i - 1)], v = bones[min(2, i)], q = u.v.map((c, j) => c / Math.sqrt(u.ll) + v.v[j] / Math.sqrt(v.ll)), l = hypot(...q); return q.map(c => c / l); });
-  const place = (x, y, z, s) => { const j = s < 0.5 ? 0 : s < 1.5 ? 1 : s < 2.3 ? 2 : 3, p = joints[j], m = mids[j]; return 40 * j + clamp((x - p[0]) * m[0] + (y - p[1]) * m[1] + (z - p[2]) * m[2], -19, 19); };
-  const lo = [0, 1, 2].map(j => min(...joints.map(q => q[j])) - r), hi = [0, 1, 2].map(j => max(...joints.map(q => q[j])) + r);
-  // out: distance, s, how far to the side of its middle, how far to its back
-  const near = (x, y, z, out) => {
-    const away = hypot(max(lo[0] - x, x - hi[0], 0), max(lo[1] - y, y - hi[1], 0), max(lo[2] - z, z - hi[2], 0));
-    out[0] = 1e3; out[1] = 0; out[2] = out[3] = 0;
-    if (away > 14) { out[0] = away; return out; }
-    for (let i = 0; i < bones.length; i++) {
-      const { a, v, ll, d, e } = bones[i], px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * v[0] + py * v[1] + pz * v[2]) / ll, 0, 1);
-      const qx = px - v[0] * t, qy = py - v[1] * t, qz = pz - v[2] * t, side = qx * e[0] + qy * e[1] + qz * e[2], back = qx * d[0] + qy * d[1] + qz * d[2], s = i + t;
-      // a fingertip is wider than it is deep, and flat on its back where the nail is
-      const flat = ease(1.6, 2.6, s), f = 1 + (back > 0 ? 0.24 : 0.1) * flat, g = hypot(qx, qy, qz), l = hypot(g, back * Math.sqrt(f * f - 1)), h = l - R[min(120, s * 40 | 0)] - (R[min(120, (s * 40 | 0) + 1)] - R[min(120, s * 40 | 0)]) * (s * 40 % 1);
-      if (h < out[0]) { out[0] = h; out[1] = s; out[2] = side; out[3] = back; }
-    }
-    return out;
-  };
-  near.place = place;
-  return near;
-}
-
-// The hand is loosely closed and at rest, as it is when its owner reads the time: from above the fingers fall away from
-// the knuckles and lean to the little finger's side. Each finger: its knuckle, how thick it is, the lengths of its three
-// bones, how far each is bent down, and how far it leans.
-export const KNUCKLES = [[103, -23.5, 7], [109, -5.5, 9.6], [102, 14, 8], [92, 31, 3.6]];
-const FINGERS = [[10.4, [43, 25, 21], [31, 100, 142], 22], [10.7, [47, 29, 22], [34, 104, 144], 22], [10.1, [44, 27, 22], [30, 102, 144], 22], [8.9, [35, 20, 19], [27, 96, 136], 32]];
-const chain = (k, bones, bend, lean) => { const out = [k]; let p = k; bones.forEach((l, i) => { const f = l * cos(bend[i] * D); p = [p[0] + f * cos(lean * D), p[1] + f * sin(lean * D), p[2] - l * sin(bend[i] * D)]; out.push(p); }); return out; };
-export const JOINTS = FINGERS.map(([, bones, bend, lean], i) => chain(KNUCKLES[i], bones, bend, lean));
-export const THUMB = [[80, -30, -17], [110, -33, -27], [135, -26, -34]];
-const THUMB_UP = [0.3, -0.72, 0.62];
-const fingers = FINGERS.map(([r], i) => digit(JOINTS[i], r, [0.75, 0.3, 0.6]));
-// (the thumb has a joint fewer: its s starts at 1)
-const thumb = digit([[46, -17, -9], ...THUMB], 10.8, THUMB_UP, [[0, 1.22], [0.5, 1.02], [0.85, 1.0], [1, 1.05], [1.5, 0.86], [2, 0.93], [2.45, 0.93], [2.75, 0.84], [3, 0.64]]);
-const metacarpals = KNUCKLES.map((k, i) => cone([14, [-12, -4, 5, 13][i], 6], [k[0] - 6, k[1], k[2] - 1], 15.5, FINGERS[i][0] * 1.02));
-const heads = KNUCKLES.map((k, i) => ball([k[0] - 1, k[1], k[2] + 0.8], [12.5, 10, FINGERS[i][0] + 0.7]));
-const palm = ball([78, 2, -7], [42, 38, 16]), heel = ball([64, -20, -11], [32, 17.5, 16]), blade = ball([74, 25.5, -8], [36, 14, 15]);
-const between = cone([66, -25, -5], [98, -27, -4], 14, 10.5);            // the muscle between thumb and forefinger
-const webs = [0, 1, 2].map(i => { const a = JOINTS[i], b = JOINTS[i + 1], at = (j, t) => j[0].map((q, k) => q + (j[1][k] - q) * t - (k === 2 ? 3 : 0)); return cone(at(a, 0.36), at(b, i === 2 ? 0.42 : 0.36), 7, 6.6); });
-
-/** The wedding band: the middle of it on the ring finger, the way the finger runs there, and the finger's radius under it
- *  (measured on the finished skin, which the joins between the fingers fill out a little). */
-export const RING = (() => { const [a, b] = JOINTS[2], v = b.map((q, i) => q - a[i]), l = hypot(...v); return { at: a.map((q, i) => q + v[i] * 0.76), way: v.map(q => q / l), r: 10.35 }; })();
+// What stands on that form: the bones of the back of the hand and the knuckles, the pads of the palm, the ball of the thumb.
+const KNUCKLES = digits.slice(0, 4).map(f => f.joints[0]), [T0, T1, T2] = digits[4].joints;
+const metacarpals = KNUCKLES.map((k, i) => cone([40, [-13, -4.5, 5, 14][i], 7], [k[0] - 3, k[1], k[2] - 0.3], 11, 10 * digits[i].fat));
+const heads = KNUCKLES.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15, 10.2 * digits[i].fat, 10.6 * digits[i].fat]));
+const pads = KNUCKLES.map((k, i) => ball([k[0] - 4, k[1], k[2] - 9], [15, 11, 10]));
+const ballOfThumb = cone([34, -17.5, -6], [T1[0] - 1, T1[1] + 2, T1[2] + 0.6], 11.6, 9.8), heel = ball([74, 25, -6.5], [38, 12.5, 13.5]);
+const between = cone([50, -20, -4], [86, -27, 0], 11.5, 9.5), web1 = cone([T1[0] + 6, T1[1] + 1, T1[2] + 6], [91, -29, -1], 7.5, 7);   // the muscle and the fold between thumb and forefinger
+// the folds between the fingers: a little way out from the knuckles, lower on the palm's side than on the back
+const webs = [0, 1, 2].map(i => { const a = digits[i], b = digits[i + 1], p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 2.5); }; return cone(p(a, 0.3), p(b, 0.3), 6.2, 6.2); });
+// where the form ends, across the hand: at the knuckles
+const END = [[-60, 96], [-28, 101], [-7.5, 105], [13.5, 99], [31.5, 90], [60, 78]];
+const end = (y) => { let i = 0; while (i < END.length - 2 && y > END[i + 1][0]) i++; const [a, u] = END[i], [b, v] = END[i + 1]; return u + (v - u) * clamp((y - a) / (b - a), 0, 1); };
 
 // The cords that straighten the fingers, fanning over the back of the hand, and the thumb's, which stands off the wrist.
-export const TENDONS = [...KNUCKLES.map(([x, y], i) => [[46, y * 0.2 - 1], [72, y * 0.58], [x - 4, y * 0.985], [[0.3, 0.4, 0.35, 0.2][i]]]), [[40, -13], [64, -29], [84, -36], [0.25]]];
+export const TENDONS = [...KNUCKLES.map(([x, y], i) => [[46, y * 0.22 - 1], [72, y * 0.6], [x - 4, y * 0.985], [[0.4, 0.55, 0.5, 0.35][i]]]), [[40, -14], [58, -24], [74, -30], [0.35]]];
 function cords(x, y) {
   let h = 0;
   for (const [a, b, c, [v]] of TENDONS) {
@@ -116,56 +96,63 @@ function cords(x, y) {
   return h;
 }
 
-const F1 = [0, 0, 0, 0];
-/** The distance to the skin; on, if given, gets where on a finger the nearest skin is: along it (see place), side, back, and how much finger
- *  rather than hand it is (0 to 1). */
-export function skinAt(x, y, z, on) {
-  if (on) on[0] = on[1] = on[2] = on[3] = 0;
-  let d = x < 92 ? limb(x, y, z) : 1e3;
-  // The hand and the bump at the wrist's outer side set in past the watch: up to 24 the section is left exactly alone.
+/** The distance to the skin of the arm and hand, without the fingers and thumb, which are surfaces of their own. */
+export function skinAt(x, y, z) {
+  let d = limb(x, y, z);
+  // up to 24 the section is left exactly alone, and what stands on the hand comes in past it a little at a time
   if (x <= 24) return d;
-  const set = ease(24, 88, x), ulna = z < 0 ? 0 : 1.5 * bell(x - 42, 7.5) * bell(y - 15, 8) * ease(24, 34, x) * ease(0, 14, z);   // the end of the ulna, a soft bump
-  let hand = 1e3;
-  for (const m of metacarpals) hand = melt(hand, m(x, y, z), 18);
-  hand = melt(melt(melt(hand, palm(x, y, z), 12), heel(x, y, z), 12), blade(x, y, z), 12);
-  hand = melt(hand, between(x, y, z), 14);
-  for (const h of heads) hand = melt(hand, h(x, y, z), 5.5);
-  thumb(x, y, z, F1);
-  { const s = F1[1], t = F1[0]; if (on && t < hand) { on[0] = thumb.place(x, y, z, s); on[1] = F1[2]; on[2] = F1[3]; on[3] = ease(1.3, 1.75, s); }
-    hand = melt(hand, t, 11 - 7.5 * ease(76, 100, x)); }
-  if (x > 62) {
-    let all = 1e3, s0 = 0;
-    for (let i = 0; i < 4; i++) {
-      fingers[i](x, y, z, F1);
-      const s = F1[1], k = 7 - 4.4 * ease(0.15, 0.6, max(s, s0)), t = F1[0];
-      if (on && t < all && t < hand + 1.5) { on[0] = fingers[i].place(x, y, z, s); on[1] = F1[2]; on[2] = F1[3]; on[3] = ease(0.25, 0.6, s); }
-      if (t < all) s0 = s;
-      all = melt(all, t, k);
-    }
-    for (const w of webs) all = melt(all, w(x, y, z), 4);
-    hand = melt(hand, all, 12);
+  if (x > 70) d = -melt(-d, end(y) - x, 16);
+  if (d > 40) return d;
+  const late = 9 * (1 - ease(24, 70, x)), slow = 0.35 + 0.65 * ease(40, 75, x);     // where two forms nearly coincide, running them together would raise a ridge
+  let bones = 1e3; for (const m of metacarpals) bones = melt(bones, m(x, y, z), 9);
+  d = melt(d, bones + late, 8 * slow);
+  d = melt(d, heel(x, y, z) + late, 10 * slow);
+  d = melt(d, ballOfThumb(x, y, z) + 5 * (1 - ease(24, 60, x)), 7 + 13 * ease(26, 66, x));
+  d = melt(d, between(x, y, z) + late, 20 * slow);
+  if (x > 44) {      // these too come in by degrees: switched on at one place they would leave a crease there
+    const soon = 15 * (1 - ease(44, 70, x));
+    d = melt(d, web1(x, y, z) + soon, 14);
+    for (const p of pads) d = melt(d, p(x, y, z) + soon, 8);
+    for (const h of heads) d = melt(d, h(x, y, z) + soon, 9);
+    for (const w of webs) d = melt(d, w(x, y, z) + soon, 6);
   }
-  if (z > -2 && hand < 6 && x < 124) hand -= cords(x, y) * ease(-2, 6, z);
-  // the wrist turns into the hand a little at a time, so neither has an edge there
-  return x < 92 ? d + (hand - d) * set - ulna : hand;
+  if (z > -2 && d < 6) d -= cords(x, y) * ease(-2, 6, z) + 1.4 * bell(x - 42, 8) * bell(y - 15, 9) * ease(24, 34, x) * ease(0, 14, z);   // and the end of the ulna, a soft bump
+  return d;
 }
+/** The distance to the skin of all of it. */
+export function bodyAt(x, y, z) { let d = skinAt(x, y, z); if (x > 20) for (const f of digits) d = min(d, f.near(x, y, z)); return d; }
 
 // The grid the skin is found on: fine over the hand, long along the forearm, where little changes.
 function steps() {
-  const at = [-300]; let x = -300;
-  while (x < 192) { x += x < -60 ? 6.4 : x < 18 ? 4.2 : x < 34 ? 2.2 : 1.75; at.push(x); }
+  const at = [JOIN - 6]; let x = at[0];
+  while (x < 136) { x += x < -60 ? 6.4 : x < 18 ? 4.2 : x < 34 ? 2.4 : 1.9; at.push(x); }
   return at;
+}
+/** The elbow and the upper arm: rings round the middle line, the first of them just under the end of the grid's skin. */
+function upper(to, face) {
+  const xs = [], N = 72; for (let x = JOIN; x > -345; x -= 7.25) xs.push(x); for (let i = 1; i <= 12; i++) xs.push(-345 + (LAST + 345) * (i / 12) ** 1.25);
+  const from = to.pos.length / 3;
+  xs.forEach((x, k) => {
+    for (let i = 0; i < N; i++) {
+      const a = i / N * 2 * PI, c = cos(a), s = sin(a), mid = section(x)[5]; let r = 46;
+      for (let pass = 0; pass < 6; pass++) { const d = skinAt(x, mid + r * c, r * s), e = skinAt(x, mid + (r + 0.3) * c, (r + 0.3) * s) - d; r -= d / max(0.5, e / 0.3); }
+      if (k === 0) r -= 0.12;
+      const g = face(x, mid + r * c, r * s), l = hypot(...g) || 1;
+      to.pos.push(x, mid + r * c, r * s); to.nor.push(g[0] / l, g[1] / l, g[2] / l); to.fin.push(0, 0, 0, 0);
+      if (k) { const j = (i + 1) % N, p = from + (k - 1) * N, q = from + k * N; to.index.push(p + i, q + i, q + j, p + i, q + j, p + j); }
+    }
+  });
 }
 /** The skin as triangles: { position, normal, finger, open, index }, for a wrist k times the size drawn. Surface nets on a grid,
  *  then each corner is brought onto the skin exactly and given its true normal, so the coarse grid does not show. */
-export function armMesh(k = 1, cell = 1.9) {
-  const xs = steps(), lo = [-300, -72, -84], nx = xs.length - 1, ny = Math.ceil(134 / cell), nz = Math.ceil(134 / cell);
+export function armMesh(k = 1, cell = 2) {
+  const xs = steps(), lo = [xs[0], -68, -62], nx = xs.length - 1, ny = Math.ceil(134 / cell), nz = Math.ceil(118 / cell);
   const X = nx + 1, Y = ny + 1, field = new Float32Array(X * Y * (nz + 1)).fill(99), B = 4;
   // Only the blocks the skin passes through are worked out corner by corner.
   for (let c = 0; c <= nz; c += B) for (let b = 0; b <= ny; b += B) for (let a = 0; a <= nx; a += B) {
     const h = (B - 1) / 2, a1 = min(nx, a + B - 1), wide = xs[a1] - xs[a], d = skinAt((xs[a] + xs[a1]) / 2, lo[1] + (b + h) * cell, lo[2] + (c + h) * cell), skip = abs(d) > hypot(wide / 2, h * cell, h * cell) * 1.25 + 7;
     for (let r = c; r < min(c + B, nz + 1); r++) for (let q = b; q < min(b + B, ny + 1); q++) for (let p = a; p < min(a + B, nx + 1); p++) {
-      field[p + X * (q + Y * r)] = p === 0 ? 99 : skip ? d : skinAt(xs[p], lo[1] + q * cell, lo[2] + r * cell);
+      field[p + X * (q + Y * r)] = skip ? d : skinAt(xs[p], lo[1] + q * cell, lo[2] + r * cell);
     }
   }
   const at = new Int32Array(field.length).fill(-1), pos = [], index = [], size = [];
@@ -193,21 +180,34 @@ export function armMesh(k = 1, cell = 1.9) {
       if (here) index.push(a, b, c, a, c, d); else index.push(a, c, b, a, d, c);
     }
   }
-  const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(n * 3), finger = new Float32Array(n * 4), open = new Float32Array(n), E = 0.3, on = [0, 0, 0, 0];
-  for (let i = 0; i < n; i++) {
-    let x = position[3 * i], y = position[3 * i + 1], z = position[3 * i + 2], gx, gy, gz;
+  const E = 0.3, nor = new Array(pos.length), fin = new Array(pos.length / 3 * 4).fill(0), sunk = new Uint8Array(pos.length / 3), face = (x, y, z) => [skinAt(x + E, y, z) - skinAt(x - E, y, z), skinAt(x, y + E, z) - skinAt(x, y - E, z), skinAt(x, y, z + E) - skinAt(x, y, z - E)];
+  for (let i = 0; i < pos.length; i += 3) {
+    let [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], g, l;
     for (let pass = 0; ; pass++) {
-      gx = skinAt(x + E, y, z) - skinAt(x - E, y, z); gy = skinAt(x, y + E, z) - skinAt(x, y - E, z); gz = skinAt(x, y, z + E) - skinAt(x, y, z - E);
-      const l = hypot(gx, gy, gz) || 1; gx /= l; gy /= l; gz /= l;
-      if (pass === 3 || x < xs[1] + 3) break;     // the open end keeps its flat cap
-      const d = clamp(skinAt(x, y, z) / max(0.5, l / (2 * E)), -cell, cell); x -= gx * d; y -= gy * d; z -= gz * d;
+      g = face(x, y, z); l = hypot(...g) || 1; g = g.map(q => q / l);
+      if (pass === 3) break;
+      const d = clamp(skinAt(x, y, z) / max(0.5, l / (2 * E)), -cell, cell); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
     }
-    skinAt(x, y, z, on); finger.set(on, 4 * i);
-    // how open the skin is to the light: between the fingers and under the hand the way out is soon blocked
-    let shut = 0; for (const [h, w] of [[2.5, 0.34], [6, 0.3], [13, 0.24], [26, 0.2]]) shut += w * clamp(1 - skinAt(x + gx * h, y + gy * h, z + gz * h) / h, 0, 1); open[i] = 1 - min(1, shut);
-    position.set([x * k, y * k, z * k], 3 * i); normal.set([gx, gy, gz], 3 * i);
+    pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; for (let j = 0; j < 3; j++) nor[i + j] = g[j];
+    if (x > 40) for (const f of digits) if (f.near(x, y, z) < -1.6) { sunk[i / 3] = 1; break; }
   }
-  return { position, normal, finger, open, index: new Uint32Array(index) };
+  // what lies inside a finger's root is never seen
+  const to = { pos, nor, fin, index: [] };
+  for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i], index[i + 1], index[i + 2]]; if (!(sunk[a] && sunk[b] && sunk[c])) to.index.push(a, b, c); }
+  upper(to, face);
+  const own = pos.length / 3, from = to.index.length; for (const f of digits) sweep(f, skinAt, to);
+  const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -0.7 ? 1 : 0; }
+  const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
+  const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(nor), open = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const [x, y, z] = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], [gx, gy, gz] = [nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]];
+    // how open the skin is to the light: between the fingers and under the hand the way out is soon blocked
+    // (from the skin's own surface: a digit's root starts a little under the hand's)
+    const up = clamp(-bodyAt(x, y, z), 0, 6); let shut = 0; for (const [h, w] of [[2.5, 0.34], [6, 0.3], [13, 0.24], [26, 0.2]]) shut += w * clamp(1 - bodyAt(x + gx * (h + up), y + gy * (h + up), z + gz * (h + up)) / h, 0, 1); open[i] = 1 - min(1, shut);
+    if (x < B0) { const p = [x, y, z], g = [gx, gy, gz]; bend(p, g); position.set(p, 3 * i); normal.set(g, 3 * i); }
+    if (k !== 1) for (let j = 0; j < 3; j++) position[3 * i + j] *= k;
+  }
+  return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index) };
 }
 
 // ---- Skin. The first two maps are laid round the arm: across them x from MAP.x0 to MAP.x1, up them the angle round from the
@@ -328,7 +328,8 @@ export function hairs(rand, count = 900) {
     const [y, z] = skinOut(x, deg), e = 0.4, n = [skinAt(x + e, y, z) - skinAt(x - e, y, z), skinAt(x, y + e, z) - skinAt(x, y - e, z), skinAt(x, y, z + e) - skinAt(x, y, z - e)], l = hypot(...n) || 1; for (let j = 0; j < 3; j++) n[j] /= l;
     // they lie along the arm and over towards the little finger
     const a = 0.5 + 1.1 * (rand() + rand() - 1) * 0.6 + deg * 0.002, r = [0, n[2], -n[1]], way = [cos(a), r[1] * sin(a), r[2] * sin(a)];
-    out.push({ root: [x, y, z], way, lift: n, long: 3.5 + rand() * 6, bend: 0.2 + 0.5 * rand() });
+    const root = [x, y, z]; bend([x, y, z], way); bend(root, n);
+    out.push({ root, way, lift: n, long: 3.5 + rand() * 6, bend: 0.2 + 0.5 * rand() });
   }
   return out;
 }
