@@ -3,10 +3,10 @@
 // y across the wrist (12 o'clock is +y), z up out of the dial.
 //
 // A bracelet or strap was modelled round a loop of its own size. Here its inside line is measured from the finished watch
-// (innerLine), the line it would take on this wrist is worked out (path), and `carry` moves any point of it from the one
-// to the other: the same distance along the bracelet, the same height off the skin. From the lugs until it is round the
-// side of the wrist no length changes, so links keep their size. Under the wrist, where the links an owner would add or
-// take out are, the rest is drawn out or pushed together to meet at the clasp.
+// (innerLine), the line it takes on this wrist is worked out (wrap), and `carry` moves any point of it from the one to the
+// other: the same distance along the bracelet, the same height off the skin. A bracelet is made longer or shorter as a
+// watchmaker does it, by whole links under the wrist (pitchOf finds how far apart they are); only what is then still
+// missing, less than half a link, is spread over the links there. A strap keeps its length and slides through its buckle.
 
 /** The wrist this is drawn for: its girth, and its width and depth, which every other size keeps in proportion. */
 export const GIRTH = 193, WIDE = 62, DEEP = 51, LEAST = 130, MOST = 230;
@@ -93,45 +93,78 @@ export function reach(line, y) {
   return best * line.step;
 }
 
+/** How far apart the links of a bracelet are, from where its pieces lie. pieces: [{ kind, u, long, size }]: pieces alike have
+ *  the same kind; u is how far along the loop the middle of one is, long how much of the loop it covers, size how much it
+ *  counts. from and to bound the stretch looked at. Returns { pitch, last }, last being the middle of the last link of the
+ *  kind measured, or null where nothing repeats evenly, as on a strap. */
+export function pitchOf(pieces, from, to) {
+  const kinds = new Map();
+  for (const p of pieces) if (p.u > from && p.u < to && p.long > 1.5 && p.long < 16) { if (!kinds.has(p.kind)) kinds.set(p.kind, []); kinds.get(p.kind).push(p); }
+  const found = [];
+  for (const list of kinds.values()) {
+    list.sort((a, b) => a.u - b.u);
+    const rows = []; let weight = 0;
+    for (const p of list) { weight += p.size * p.long; if (!rows.length || p.u - rows[rows.length - 1] > 0.6) rows.push(p.u); }
+    // the longest run of even steps
+    let run = 1, most = 1, end = 0;
+    for (let i = 2; i < rows.length; i++) { run = Math.abs((rows[i] - rows[i - 1]) / (rows[i - 1] - rows[i - 2]) - 1) < 0.14 ? run + 1 : 1; if (run >= most && run > 1) { most = run; end = i; } }
+    if (most < 2) continue;
+    const pitch = (rows[end] - rows[end - most]) / most;
+    if (pitch > 3 && pitch < 16) found.push({ pitch, last: rows[end], weight });
+  }
+  // rows of a bracelet can repeat twice as often as others: a whole link is the longest step any of the larger parts takes
+  const most = Math.max(...found.map(f => f.weight));
+  const large = found.filter(f => f.weight > most * 0.3), pitch = Math.max(...large.map(f => f.pitch));
+  const same = large.filter(f => f.pitch > pitch * 0.9);
+  return same.length ? { pitch, last: Math.max(...same.map(f => f.last)) } : null;
+}
+
 /**
- * How one side of a bracelet goes round this wrist.
- * @param {{ p, step, length }} line  its inside line as modelled (innerLine)
- * @param {{ a, b, n }} section       the wrist (sectionOf)
- * @param {number} top                the height of the skin under the middle of the watch
- * @param {number} lug                how far out the lugs reach: up to there nothing moves
- * @returns {{ start, side, scale, short, carry(y, z): [y, z, turn] }}  carry takes a point (y outwards) to its place on
- *          the wrist and says how far it is turned, in radians; short is how many millimetres of bracelet this wrist needs
- *          more than was modelled on this side (fewer, if negative), and scale how much the links underneath are drawn out.
+ * How a bracelet goes round this wrist. Everything is counted along the loop: u from the lug at 12, down that side, under the
+ * wrist and up to the lug at 6.
+ * @param {{ p, step, length }[]} lines  the inside line of its 6 o'clock and its 12 o'clock side, as modelled (innerLine)
+ * @param {{ a, b, n }} section          the wrist (sectionOf)
+ * @param {number} top                   the height of the skin under the middle of the watch
+ * @param {number} lug                   how far out the lugs reach: up to there nothing moves
+ * @param {number} loose                 how much longer than the wrist it is to be: it then hangs a little low underneath
+ * @returns has: the length of the bracelet from lug to lug as modelled; needs: what this wrist takes; locate(y, z): u;
+ *          sides: how far from each lug, 6 first, its links are in sight; carry(y, z, off): the point's place on the wrist, and
+ *          how far it is turned, when the bracelet has slid by `off` mm there; ease(zones, extra): spreads what is still missing
+ *          over the parts of the bracelet named, each [from, to] once slid, and returns how much that draws them out.
  */
-export function path(line, section, top, lug) {
-  const start = reach(line, lug), from = at(line, start), mid = top - section.b;
+export function wrap(lines, section, top, lug, loose = 0) {
+  const mid = top - section.b, starts = lines.map(l => reach(l, lug));
+  // the modelled loop as one line, from the middle of the watch round by 12, the bottom and 6
+  const loop = even([...lines[1].p, ...lines[0].p.slice(0, -1).reverse().map(q => [-q[0], q[1]])]);
+  const u0 = starts[1], has = loop.length - starts[0] - starts[1];
   const skin = [];
   for (let i = 0; i <= 720; i++) { const q = corner(section.a, section.b, section.n, i / 720 * Math.PI); skin.push([q[0], mid + q[1]]); }
   // From the lug the bracelet is pulled taut: straight to the point where it first lies flat on the skin.
-  let touch = 0, best = -Infinity;
-  for (let i = 0; i < skin.length; i++) {
-    if (skin[i][1] < mid) break;
-    if (skin[i][0] <= from[0] + 0.5) continue;
-    const slope = (skin[i][1] - from[1]) / (skin[i][0] - from[0]);
-    if (slope > best) { best = slope; touch = i; }
-  }
-  if (!touch) touch = skin.findIndex(q => q[1] <= mid);   // a wrist narrower than the lugs: straight down to its side
-  const worn = even([[from[0], from[1]], ...skin.slice(touch)]);
+  const halves = lines.map((line, k) => {
+    const from = at(line, starts[k]); let touch = 0, best = -Infinity;
+    for (let i = 0; i < skin.length; i++) {
+      if (skin[i][1] < mid) break;
+      if (skin[i][0] <= from[0] + 0.5) continue;
+      const slope = (skin[i][1] - from[1]) / (skin[i][0] - from[0]);
+      if (slope > best) { best = slope; touch = i; }
+    }
+    if (!touch) touch = skin.findIndex(q => q[1] <= mid);   // a wrist narrower than the lugs: straight down to its side
+    return [[from[0], from[1]], ...skin.slice(touch)];
+  });
+  const hung = (d) => even([...halves[1], ...halves[0].slice(0, -1).reverse().map(q => [-q[0], q[1]])].map(q => (q[1] < mid ? [q[0], mid + (q[1] - mid) * (1 + d)] : q)));
+  let worn = hung(0);
+  if (loose > 0) { const goal = worn.length + loose; let lo = 0, hi = 1; for (let i = 0; i < 24; i++) { const d = (lo + hi) / 2; if (hung(d).length < goal) lo = d; else hi = d; } worn = hung(hi); }
+  const needs = worn.length;
   // Round the side, and a little under: from here on nobody looking at the watch sees the links.
-  let side = 0;
-  for (let i = 0; i < worn.p.length; i++) if (worn.p[i][1] <= mid - section.b * 0.35) { side = i * worn.step; break; }
-  const has = line.length - start, needs = worn.length;
-  side = Math.min(side, has * 0.75);
-  // The clasp keeps its own length as well, unless that leaves too little to give.
-  const clasp = Math.min(18, (has - side) * 0.3, (needs - side) * 0.3);
-  const scale = (needs - side - clasp) / (has - side - clasp);
-  const along = (s) => (s <= side ? s : s >= has - clasp ? needs - (has - s) : side + (s - side) * scale);
-  const ease = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
-  const { p, step } = line, last = p.length - 1;
-  const angles = p.map(q => Math.atan2(q[0], q[1] - mid));
-  function carry(y, z) {
+  const low = mid - section.b * 0.35, n = worn.p.length - 1;
+  let a = 0, b = n; while (a < n && worn.p[a][1] > low) a++; while (b > 0 && worn.p[b][1] > low) b--;
+  const sides = [(n - b) * worn.step, a * worn.step];
+
+  const { p, step } = loop, last = p.length - 1, turnOf = (y, z) => { const t = Math.atan2(y, z - mid); return t < 0 ? t + 2 * Math.PI : t; };
+  const angles = p.map((q, i) => (i === 0 ? 0 : i === last ? 2 * Math.PI : turnOf(q[0], q[1])));
+  function locate(y, z) {
     // the nearest point of the inside line: a first guess from the angle, then downhill
-    const t = Math.atan2(y, z - mid);
+    const t = turnOf(y, z);
     let lo = 0, hi = last;
     while (hi - lo > 1) { const m = (lo + hi) >> 1; if (angles[m] < t) lo = m; else hi = m; }
     let i = lo, d = (p[i][0] - y) ** 2 + (p[i][1] - z) ** 2;
@@ -139,18 +172,31 @@ export function path(line, section, top, lug) {
       const j = i + way; if (j < 0 || j > last) break;
       const e = (p[j][0] - y) ** 2 + (p[j][1] - z) ** 2; if (e >= d) break; i = j; d = e;
     }
-    const a = p[Math.max(0, i - 1)], b = p[Math.min(last, i + 1)], uy = b[0] - a[0], uz = b[1] - a[1], ul = uy * uy + uz * uz || 1;
-    const s = Math.max(0, Math.min(line.length, (Math.max(0, i - 1) + ((y - a[0]) * uy + (z - a[1]) * uz) / ul * (Math.min(last, i + 1) - Math.max(0, i - 1))) * step));
-    if (s <= start) return [y, z, 0];
-    const was = at(line, s), now = at(worn, along(s - start)), k = ease((s - start) / 7);
-    // the place across and off the inside line, carried over
-    const dy = y - was[0], dz = z - was[1], h = dy * was[2] + dz * was[3], g = dy * was[3] - dz * was[2];
-    const turn = (Math.atan2(now[2], now[3]) - Math.atan2(was[2], was[3])) * k;
-    const c = Math.cos(turn), q = Math.sin(turn), ny = was[2] * c + was[3] * q, nz = was[3] * c - was[2] * q;
-    const oy = was[0] + (now[0] - was[0]) * k, oz = was[1] + (now[1] - was[1]) * k;
-    return [oy + ny * h + nz * g, oz + nz * h - ny * g, turn];
+    const g = Math.max(0, i - 1), h = Math.min(last, i + 1), q = p[g], r = p[h], uy = r[0] - q[0], uz = r[1] - q[1], ul = uy * uy + uz * uz || 1;
+    return Math.max(0, Math.min(loop.length, (g + ((y - q[0]) * uy + (z - q[1]) * uz) / ul * (h - g)) * step)) - u0;
   }
-  return { start, side, scale, short: needs - has, carry, worn };
+  let zones = [], scale = 1;
+  const along = (w) => { let t = w; for (const [f, e] of zones) t += (Math.max(f, Math.min(e, w)) - f) * (scale - 1); return t; };
+  const smooth = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
+  return {
+    has, needs, sides, worn, locate,
+    ease(parts, extra) {
+      zones = parts.filter(([f, e]) => e > f);
+      const long = zones.reduce((s, [f, e]) => s + e - f, 0);
+      scale = long ? Math.max(0.2, 1 + (needs - has - extra) / long) : 1;
+      return scale;
+    },
+    carry(y, z, off = 0, u = locate(y, z)) {
+      if (u <= 0 || u >= has) return [y, z, 0];
+      const was = at(loop, u + u0), now = at(worn, along(u + off)), k = smooth(Math.min(u, has - u) / 7);
+      let turn = Math.atan2(now[3], now[2]) - Math.atan2(was[3], was[2]);
+      turn = (turn - 2 * Math.PI * Math.round(turn / (2 * Math.PI))) * k;
+      // the place across and off the inside line, carried over
+      const dy = y - was[0], dz = z - was[1], c = Math.cos(turn), s = Math.sin(turn);
+      const oy = was[0] + (now[0] - was[0]) * k, oz = was[1] + (now[1] - was[1]) * k;
+      return [oy + dy * c - dz * s, oz + dy * s + dz * c, turn];
+    },
+  };
 }
 
 /** Where the skin is under the middle of the watch: against the case back, or lower if the lugs would else be in it. */

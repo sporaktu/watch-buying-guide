@@ -47,6 +47,13 @@
   const say = text => { sayEl.textContent = text; };
   // The strap list, for a watch that offers more than one strap (its about.straps); hidden for the others.
   const strapSel = $('dialStrap');
+  // The Options button, for a watch sold in many versions (its about.options), and the picker it opens beside the watch
+  // (watch3d/kit/picker.js; under the watch on a phone). Made here, not in the page, as only such a watch needs them.
+  const optBtn = document.createElement('button');
+  optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Options'; optBtn.hidden = true;
+  optBtn.setAttribute('aria-expanded', 'false');
+  view.after(optBtn);
+  let kit = null, optPicker = null;   // the stage's module, once it has loaded, and the picker, once it was needed
 
   let on = false;         // what the reader last asked for
   let want = null;        // the id of the watch the reader last asked for
@@ -58,16 +65,17 @@
   let base = '';          // the dial's own caption, to put back
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
+  let refAsked = null;    // { id, ref }: the address's ?ref= on arrival, Back or Forward, and its watch, until that shows
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
-  // wrist (130 to 230); ?from=above or side is the camera stop. Kept in the address while the watch is worn.
+  // wrist (130 to 230); ?from=far, above or side is the camera stop. Kept in the address while the watch is worn.
   let wristAsked = false, wristStop = null;
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
-    wristStop = wristAsked && (from === 'above' || from === 'side') ? from : null;
+    wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
@@ -99,11 +107,14 @@
     if (on && full() && !pending && inView && !document.hidden) handle.start(); else handle.stop();
   }
   // In the mode the caption names the watch that is modelled, when its about says so, and adds its hint.
-  const caption = () => {
-    base = cap.textContent;
-    const about = handle.about;
+  const caption = () => { base = cap.textContent; describe(); };
+  // A watch with options is named with the reference it wears and what that is.
+  const describe = () => {
+    const about = handle.about, sold = handle.options, model = sold && sold.model(handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
-    cap.textContent = (about.caption || base).replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
+    const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model)}` : about.caption || base;
+    cap.classList.toggle('model', !!model);   // as long, for the same reason
+    cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
     cap.classList.toggle('long', !!note);   // three or four lines on a phone, where it then takes its own height (style.css)
   };
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
@@ -124,6 +135,7 @@
     const v = view.value || turnedFrom;
     if (v && v !== 'hero') u.set('view', v);
     const st = strapOf(); if (st) u.set('strap', st);
+    const rf = refOf(id); if (rf) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
     const ng = nightOf(); if (ng) u.set('night', ng);
@@ -157,6 +169,13 @@
     if (!handle || pending || !handle.about || !handle.about.straps) return strapAsked;
     return handle.strap && handle.strap !== handle.about.straps[0].id ? handle.strap : null;
   }
+  // The address names a model only when it is not the watch's first. While the watch is not up yet, it is the one asked for.
+  function refOf(id) {
+    if (handle && !pending && handle.about && handle.about.id === id) {
+      return handle.options && handle.model !== handle.options.first.ref ? handle.model : null;
+    }
+    return refAsked && refAsked.id === id ? refAsked.ref : null;
+  }
   // The strap list follows the watch showing and the strap it wears.
   function straps() {
     if (!strapSel) return;
@@ -168,6 +187,44 @@
     }
     if (offered.length) strapSel.value = handle.strap;
     strapSel.hidden = offered.length < 2;
+  }
+  // The Options button and its picker follow the watch showing and the model it wears.
+  function opts() {
+    const sold = on && handle && !pending && handle.options || null;
+    optBtn.hidden = !sold;
+    if (!sold) { openOpts(false); return; }
+    if (!optPicker) {
+      optPicker = kit.makePicker({
+        onPick: (ref, words) => toModel(ref, words),
+        worn: () => handle && handle.model,
+        onClose: () => { openOpts(false); optBtn.focus({ preventScroll: true }); },
+      });
+      optPicker.el.id = 'dialOptsPanel';
+      optBtn.setAttribute('aria-controls', 'dialOptsPanel');
+      view.parentElement.after(optPicker.el);
+    }
+    optPicker.show(sold, handle.model);
+  }
+  function openOpts(open) {
+    if (!optPicker || optPicker.el.hidden === !open) return;
+    optPicker.el.hidden = !open;
+    optBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (!open) return;
+    optPicker.focus();
+    optPicker.el.scrollIntoView({ block: 'nearest' });
+  }
+  optBtn.addEventListener('click', () => openOpts(optBtn.getAttribute('aria-expanded') !== 'true'));
+  // Puts a model on the watch showing. A model that fails to build stops the watch through the stage's onError.
+  function toModel(ref, words) {
+    if (!handle || pending) return Promise.resolve(false);
+    return handle.setModel(ref).then(done => { if (done) modelled(ref, words); return done; }, () => false);
+  }
+  // A model chosen here, in full screen's own picker or by Back and Forward: the stage has put it on and drawn a frame.
+  function modelled(ref, words) {
+    if (!on || pending) return;   // the reader has left meanwhile, or gone to another watch: show() catches up
+    act();
+    opts(); writeReport(); describe(); mark();
+    if (words) say(words);
   }
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
   // Randomize, the bracelet list, On a wrist and 3D watch out of it.
@@ -291,7 +348,7 @@
   function controls(mode) {
     for (const el of flatCtl) el.hidden = mode;
     picker.hidden = !mode; view.hidden = !mode; flat.hidden = !mode;
-    straps();
+    straps(); opts();
     band.hidden = mode; wrist.hidden = mode; btn.hidden = mode;
     if (mode) fillPicker();
     syncCopyBtn();
@@ -304,10 +361,14 @@
     handle.canvas.hidden = false;
     dials.pause(true);   // the flat dial is hidden under the watch: stop drawing it
     caption();
-    straps();
+    straps(); opts();
     writeReport();
     if (!quiet) say(was && handle.fullscreen ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
     run();
+    // Back or Forward asked for another model while this one was being built.
+    const late = refAsked && refAsked.id === handle.about.id && handle.options ? handle.options.model(refAsked.ref) || handle.options.first : null;
+    refAsked = null;
+    if (late && late.ref !== handle.model) toModel(late.ref);
   }
 
   // A report that cannot be written as JSON is replaced by one that says so, never dropped: a missing report would
@@ -341,7 +402,7 @@
     if (!quiet && !inPop && pathWatchId()) {
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, night: null, display: null, wrist: null, from: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -354,6 +415,7 @@
     console.warn('The 3D watch could not be shown.', err);
     const was = on;
     ticket++; pending = null;   // a switch still building is forgotten
+    if (handle && handle.about && handle.options) refAsked = { id: handle.about.id, ref: handle.model };   // built again, it is the same model
     if (handle) { handle.dispose(); handle = null; }   // a lost context: the next press builds afresh
     delete stage.dataset.watch3dReport;
     leave(false);
@@ -374,9 +436,9 @@
     // Another watch: the stage frees the one it holds and builds this one, which starts on the three-quarter view.
     const id = want, mine = ++ticket;
     pending = id; strapAsked = null;   // another watch starts on its own strap
-    straps();
+    straps(); opts();
     view.value = 'hero'; mark(true);
-    handle.show(id).then(() => {
+    handle.show(id, { model: refOf(id) }).then(() => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
       pending = null;
       // Switched in full screen: leaving it goes to this watch's three-quarter view (the stage's doing), so the list
@@ -393,6 +455,8 @@
       watch: want,
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
+      model: refOf(want),
+      onModel: modelled,   // chosen in full screen's picker
       night: nightAsked,
       light: lightAsked.classic ? 'classic' : null,
       glare: !lightAsked.low,
@@ -445,7 +509,7 @@
     const dm = options.time && date && /^(\d{4})-(\d\d)-(\d\d)$/.exec(date), dd = dm && new Date(+dm[1], dm[2] - 1, +dm[3]);
     if (dd && dd.getFullYear() === +dm[1] && dd.getMonth() === dm[2] - 1 && dd.getDate() === +dm[3]) options.date = date;
     // catch() after then(), so an error in showing the built watch is handled like one in building it.
-    building = import(BASE + 'watch3d/kit/stage.js').then(m => m.mount(stage, options)).then(h => {
+    building = import(BASE + 'watch3d/kit/stage.js').then(m => { kit = m; return m.mount(stage, options); }).then(h => {
       building = null; handle = h;
       h.canvas.classList.add('watch3d'); h.canvas.hidden = true;
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
@@ -464,7 +528,7 @@
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
     on = true; want = idOf(face); lastFace = face;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, night: null, display: null, wrist: null, from: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null }); return; }
     controls(true);
     mark(false);
     open();
@@ -499,7 +563,7 @@
     const id = idOf(dials.current());
     if (id) { lastFace = dials.current(); picker.value = lastFace; }
     if (!id) leave(true);   // a face with no 3D watch ends the mode, even while one is building
-    else if (id !== want) { want = id; open(); }   // a face with another watch: show that one
+    else if (id !== want) { want = id; refAsked = null; open(); }   // a face with another watch: show that one
     else if (full() && !pending && handle && handle.about && handle.about.id === id) caption();   // the same dial was shown again (Pin), which wrote its plain caption
   });
   document.addEventListener('visibilitychange', run);
@@ -516,12 +580,18 @@
       const targetView = v && [...view.options].some(o => o.value === v) ? v : 'hero';
       view.value = targetView; unturn();
       strapAsked = qs.get('strap');
+      refAsked = { id: pw, ref: qs.get('ref') };
       const n = qs.get('night');
       nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
       readWrist(qs); const worn = [wristAsked, wristStop || 'wearer', true];   // kept: choosing a view below takes it off the wrist
       const f = faceOf(pw);
       if (f && (!on || want !== pw)) enter(f, false);
       else if (handle && !pending) {
+        refAsked = null;
+        if (handle.options) {
+          const to = (handle.options.model(qs.get('ref')) || handle.options.first).ref;
+          toModel(to, to === handle.model ? '' : 'Reference ' + to + ' shown.');
+        }
         if (handle.setView) handle.setView(targetView, true);
         if (strapAsked && handle.setStrap) handle.setStrap(strapAsked);
         if (handle.setNight) handle.setNight(!!nightAsked, true);
@@ -540,6 +610,7 @@
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
     camAsked = asked && asked.get('cam');
     strapAsked = asked && asked.get('strap');
+    refAsked = { id: initialWatchId || idOf(dials.current()), ref: asked && asked.get('ref') };
     const n = asked && asked.get('night');
     nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
     readWrist(asked);

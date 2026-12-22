@@ -23,6 +23,7 @@ const ENV_FLOOR = 0.006;                       // what the studio's reflections 
 const GLOW_CORE = 1.0;                         // the lume's own emissive at full strength (before tone mapping)
 const HALO = 1.5;                              // the halo's strength
 const LEVELS = 4;                              // blur sizes, each half the one before
+const SHARES = [0.8, 0.45, 0.16, 0.05];        // how much of each goes into the halo
 
 const smooth = (t) => t * t * (3 - 2 * t);
 
@@ -33,7 +34,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
   let t = 0;              // linear progress 0..1 behind `level` (level = smooth(t))
   let base = null;        // the lamps, studio and clear colour as the stage last set them (day)
   let watch = null;       // { materials: Map(material -> day state), meshes: [[mesh, glowMaterial(s)]] }
-  let mood = null;        // another evening than this dark one (the wrist view's): { env, lamp, strength, color, dir }
+  let mood = null;        // another evening than this dark one (the wrist view's): { env, lamp, strength, color, dir, core, halo }
   let glow = null;        // the halo's targets and materials, made on the first night frame
 
   // Each is taken just after the stage sets it by day (light() for the lamps and studio, restoreSettings() for the clear
@@ -62,7 +63,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       const glows = list.map((m) => {
         if (!materials.has(m)) {
           const s = { emissive: m.emissive ? m.emissive.clone() : null, emissiveIntensity: m.emissiveIntensity,
-            color: m.isMeshBasicMaterial && m.color ? m.color.clone() : null, uniforms: null, lume: lumeOf(m),
+            color: m.isMeshBasicMaterial && m.color ? m.color.clone() : null, uniforms: null, lume: lumeOf(m), stone: /^diamonds?$/i.test(o.name),
             // A map of its own to mirror (a stated trick of some watches) is not the studio's, so night dims it here.
             envMap: m.envMap && m.envMapIntensity !== undefined ? m.envMapIntensity : null };
           if (m.isShaderMaterial && m.uniforms) {
@@ -98,6 +99,11 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     watch = null;
     for (const m of lumeGlow.values()) m.dispose();
     lumeGlow.clear();
+  }
+  /** Brings `copy`, a copy made of the material `m` while m was shaded for the night, back to its day. */
+  function strip(copy, m) {
+    const s = watch && watch.materials.get(m);
+    if (s) dayOf(copy, s);
   }
   function dayOf(m, s) {
     if (s.emissive) { m.emissive.copy(s.emissive); m.emissiveIntensity = s.emissiveIntensity; }
@@ -136,14 +142,14 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       if (n === 0) { dayOf(m, s); continue; }
       if (s.lume) {
         m.emissive.copy(s.emissive).lerp(s.lume.color, n);
-        m.emissiveIntensity = s.emissiveIntensity * (1 - n) + GLOW_CORE * s.lume.strength * n;
+        m.emissiveIntensity = s.emissiveIntensity * (1 - n) + (mood ? mood.core : GLOW_CORE) * s.lume.strength * n;
         continue;
       }
       if (s.envMap !== null) m.envMapIntensity = s.envMap * dim(mood ? mood.env : ENV_FLOOR, n);
       // Anything else that lights itself goes dark with the room.
       if (s.emissive) m.emissiveIntensity = s.emissiveIntensity * (1 - n);
       if (s.color) m.color.copy(s.color).multiplyScalar(1 - 0.92 * n);
-      if (s.uniforms) for (const [k, c] of s.uniforms) m.uniforms[k].value.copy(c).multiplyScalar(1 - 0.9 * n);
+      if (s.uniforms) for (const [k, c] of s.uniforms) m.uniforms[k].value.copy(c).multiplyScalar(1 - (mood && s.stone ? 0.65 : 0.9) * n);   // a stone multiplies two of them, and keeps the light of a lamp-lit room
     }
     for (const [m, g] of lumeGlow) {
       const s = watch.materials.get(m);
@@ -187,13 +193,13 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     });
     // The sum of the blurs, on the frame: added, and brought from linear light to the screen's encoding.
     const sum = new THREE.ShaderMaterial({
-      uniforms: { b0: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, strength: { value: 1 } },
+      uniforms: { b0: { value: null }, b1: { value: null }, b2: { value: null }, b3: { value: null }, strength: { value: 1 }, share: { value: new THREE.Vector4() } },
       vertexShader: VERTEX,
       // Mostly the small blurs: lume's halo is tight; the wide ones only soften its edge.
-      fragmentShader: `uniform sampler2D b0, b1, b2, b3; uniform float strength; varying vec2 vUv;
+      fragmentShader: `uniform sampler2D b0, b1, b2, b3; uniform float strength; uniform vec4 share; varying vec2 vUv;
         void main() {
-          vec3 g = texture2D(b0, vUv).rgb * 0.8 + texture2D(b1, vUv).rgb * 0.45 + texture2D(b2, vUv).rgb * 0.16
-                 + texture2D(b3, vUv).rgb * 0.05;
+          vec3 g = texture2D(b0, vUv).rgb * share.x + texture2D(b1, vUv).rgb * share.y + texture2D(b2, vUv).rgb * share.z
+                 + texture2D(b3, vUv).rgb * share.w;
           g = 1.0 - exp(-g * strength);
           vec3 c = pow(max(g, 0.0), vec3(1.0 / 2.2));
           gl_FragColor = vec4(c, max(c.r, max(c.g, c.b)));
@@ -257,7 +263,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       }
       quad.material = glow.sum;
       for (let i = 0; i < LEVELS; i++) glow.sum.uniforms[`b${i}`].value = glow.down[i].texture;
-      glow.sum.uniforms.strength.value = HALO;
+      glow.sum.uniforms.strength.value = HALO; glow.sum.uniforms.share.value.fromArray(mood ? mood.halo : SHARES);
       renderer.setRenderTarget(was.target);
       renderer.autoClear = false;
       renderer.render(quadScene, quadCamera);
@@ -281,7 +287,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     /** The stage has just put its clear colour back (restoreSettings()). */
     clearSet() { captureClear(); shade(); },
     /** The watch now in the scene (or null): its materials are noted by day, then shaded for the level. */
-    adopt,
+    adopt, strip,
     /** Go to night (1) or day (0), or any level between; `now` skips the fade. */
     set(to, now) {
       target = Math.max(0, Math.min(1, Number(to) || 0));
