@@ -113,3 +113,27 @@ What a reader could see, with how far off each might be:
 - The bezel's slight dome and its 0.07 mm chamfer, judged by how its reflections bend.
 - The bracelet's thickness between the links and the wrist's shape. Worn, a real one closes to the wearer's size.
 - Everything under the rotor and in the movement's gaps that no picture shows: plain dark steel stands there.
+
+## The front beside the maker's picture
+
+Read the same way in the maker's front picture and in the Front view, both scaled to a 41.0 mm case. The Front view has
+perspective, so what stands nearer the lens reads a little large.
+
+| Radius or size, mm | Maker | Here | Off by |
+|---|---|---|---|
+| Edge of the sunburst | 12.3 | 12.25 | 0.4% |
+| Outer edge of the minutes track | 13.85 | 13.85 | 0 |
+| Foot of the flange | 14.5 | 14.5 | 0 |
+| Outer edge of the seconds scale | 16.0 | 15.9 | 0.6% |
+| Inner edge of the polished bezel | 17.05 | 17.4 | 2.0% |
+| Floor of the notches | 18.4 | 18.6 | 1.1% |
+| Outer edge of the tabs | 20.1 | 20.1 | 0 |
+
+Laid over each other at half strength, the case outline, the six notches, the markers, the wording, the date frame and the
+crown fall on top of the maker's.
+
+## Not done
+
+- The clasp and the levers do not open, and the crown does not pull out or turn.
+- The extra half link that one dealer's watch has beside its clasp is not there; the maker's pictures do not show it.
+- The other dials, the gold versions and the smaller sizes of the Overseas.

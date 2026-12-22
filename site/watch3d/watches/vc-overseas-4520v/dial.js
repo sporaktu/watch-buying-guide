@@ -140,7 +140,8 @@ function printed(base, name, U, L) {
         vec2 lean = over + vec2( - over.y, over.x ) * grain.r * 0.09;
         vec3 fanT = normalize( vTX * lean.x + vTY * lean.y );
         fanT = normalize( fanT - normal * dot( normal, fanT ) );
-        material.anisotropyT = fanT; material.anisotropyB = normalize( cross( normal, fanT ) );`)
+        material.anisotropyT = fanT; material.anisotropyB = normalize( cross( normal, fanT ) );
+        material.clearcoatF90 = 0.18;      // a full veil at grazing angles would turn the blue lilac`)
       .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(HOOK, `
         vec3 iblRadiance = vec3( 0.0 );
         {

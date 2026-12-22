@@ -17,7 +17,7 @@ import { COL } from './finish.js';
 
 // Of this file. [R] read off strap-rubber-blue.png / strap-leather-blue-buckle.png, [E] estimate, mm.
 const PITCH_S = 2.86, PITCH_X = 2.36, ROW0 = 0.6; // [R] rows and crosses of the rubber; the second row starts at ROW0
-const FIELD_LOW = 0.5, FIELD_HIGH = 0.06;         // [E] valleys and crests of the field under the border's inner edge
+const FIELD_LOW = 0.64, FIELD_HIGH = 0.06;         // [E] valleys and crests of the field under the border's inner edge
 const BORDER_DROP = 0.8;                          // [E] how far the border falls to the flank
 const BORDER = [[0, 1.17], [14, 1.6]];            // [R] its width, at the lugs and from there on
 const WALL = 0.35, END_BAND = 0.25, TIP_BAND = 2.0; // [R]
@@ -26,6 +26,15 @@ const FOOT = 0.3;                                 // [E] round from flank to ins
 const EDGE_R = 0.7;                               // [E] the calfskin's turned edge
 const STITCH_IN = [[0, 2.4], [40, 2.0]], STITCH0 = 6, STITCH_PITCH = 3.45, STITCH_LEN = 2.6, THREAD = 0.29; // [R]
 const GRAIN_TILE = 9;                             // mm to one repeat of the calfskin's grain
+// Colours, set so that the `field` view of the page gives the medians sampled on the maker's worn pictures (48 61 81 for
+// the rubber, 44 56 73 for the calfskin). The rubber's is multiplied by a tiling map of mean one half; the calfskin's map
+// is dark (0.15) so that its glints can stand well above it, and its colour is tripled to match. GLOW is a trace
+// of light of their own: what the room would throw into the shade under the wrist, which the studio leaves black.
+const RUBBER = 0x2b384b, CALF = 0x1c2b3e, THREAD_COL = 0x4e5059, GLOW = [0.0035, 0.0045, 0.007];
+const PRESSED = 0x202a38;                         // the rubber where the pressed map, not the speckle, lies over it
+// BAKED: the maker's picture is lit hard from one side, the studio is not, so each facet of the rubber's field carries its
+// own tone in the vertex colours, the same way round on both pieces as in that picture. The darks are the bluer ones.
+const TONE = { wedge: [2.1, 1.95, 1.75], lit: [2.4, 2.15, 1.85], mid: [1.1, 1.08, 1.05], half: [0.8, 0.84, 0.9], dark: [0.2, 0.25, 0.34], foot: [0.26, 0.31, 0.4] };
 const PRESS_LEN = 72, PRESS_W = 24;               // the inside of the short piece covered by the pressed map
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -39,14 +48,14 @@ const line = (T, s) => { const t = clamp((s - T[0][0]) / (T[1][0] - T[0][0])); r
 
 /** Triangles for one mesh: positions, normals and UVs, not indexed. */
 export class Soup {
-  constructor() { this.p = []; this.n = []; this.t = []; }
+  constructor() { this.p = []; this.n = []; this.t = []; this.c = []; this.tone = [1, 1, 1]; }
   /** a, b, c: world points; n: one normal or three; uv: three pairs. Wound to face the normals. */
   tri(a, b, c, n, uv) {
     const f = crossP(sub(b, a), sub(c, a));
     if (Math.hypot(...f) < 1e-7) return;
     const N = n && Array.isArray(n[0]) ? n : null, m = N ? [N[0][0] + N[1][0] + N[2][0], N[0][1] + N[1][1] + N[2][1], N[0][2] + N[1][2] + N[2][2]] : n || f;
     const back = dot(f, m) < 0, order = back ? [0, 2, 1] : [0, 1, 2], P = [a, b, c], one = N ? null : unit(back ? f.map(v => -v) : f);
-    for (const i of order) { this.p.push(...P[i]); this.n.push(...(N ? N[i] : one)); this.t.push(...(uv ? uv[i] : [0, 0])); }
+    for (const i of order) { this.p.push(...P[i]); this.n.push(...(N ? N[i] : one)); this.t.push(...(uv ? uv[i] : [0, 0])); this.c.push(...this.tone); }
   }
   /** A smooth sheet of world points rows[i][j]; ref(i, j) is any vector on the side it faces. */
   sheet(rows, ref, { uv = null, closed = false } = {}) {
@@ -65,8 +74,8 @@ export class Soup {
       }
     }
     for (let i = 0; i < ni - 1; i++) for (let j = 0; j < (closed ? nj : nj - 1); j++) {
-      const k = (j + 1) % nj, T = uv || (() => [0, 0]);
-      const A = [rows[i][j], nor[i][j], T(i, j)], B = [rows[i + 1][j], nor[i + 1][j], T(i + 1, j)], C = [rows[i + 1][k], nor[i + 1][k], T(i + 1, k)], E = [rows[i][k], nor[i][k], T(i, k)];
+      const k = (j + 1) % nj, T = uv || (() => [0, 0]), k2 = uv ? j + 1 : k;   // UVs run on over the seam of a closed sheet
+      const A = [rows[i][j], nor[i][j], T(i, j)], B = [rows[i + 1][j], nor[i + 1][j], T(i + 1, j)], C = [rows[i + 1][k], nor[i + 1][k], T(i + 1, k2)], E = [rows[i][k], nor[i][k], T(i, k2)];
       this.tri(A[0], B[0], C[0], [A[1], B[1], C[1]], [A[2], B[2], C[2]]);
       this.tri(A[0], C[0], E[0], [A[1], C[1], E[1]], [A[2], C[2], E[2]]);
     }
@@ -86,6 +95,7 @@ export class Soup {
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3));
     g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(this.n), 3));
     g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(this.t), 2));
+    if (material.vertexColors) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(this.c), 3));
     const m = new THREE.Mesh(g, material);
     m.name = name; m.castShadow = true; m.receiveShadow = true;
     return m;
@@ -220,19 +230,20 @@ const footLoops = (piece, o, rows, low) => [90, 60, 30, 0].map(a => {
 // ---------------------------------------------------------------------------------------------------------------------
 
 function rubberPiece(S, piece, body, under) {
-  const { o } = S, { end, long } = piece, rows = flankRows(end, long ? 0.9 : 1.6), top = S.top, uv = (x, s) => [s / PRESS_LEN, 0.5 + x / PRESS_W];
-  const low = inside(under, piece, o, rows, uv), b = (s) => line(BORDER, s), tip = long ? TIP_BAND : 0.6, w0 = piece.half0(o.corner), cut = w0 - b(0);
+  const { o } = S, { end, long } = piece, rows = flankRows(end, long ? 0.9 : 1.6), top = S.top, uv = (x, s) => [s / GRAIN_TILE, x / GRAIN_TILE];
+  const low = inside(under, piece, o, rows, long ? uv : (x, s) => [s / PRESS_LEN, 0.5 + x / PRESS_W]), b = (s) => line(BORDER, s), tip = long ? TIP_BAND : 0.6, w0 = piece.half0(o.corner), cut = w0 - b(0);
   const edge = (run, x, s) => top(s) - (run === 'flank' ? BORDER_DROP : run === 'tip' ? BORDER_DROP * (long ? 1 : 0.1) : run === 'face' ? BORDER_DROP * clamp((x - cut) / (w0 - cut)) : 0);
   const out0 = outline(piece, o, rows, 0, () => 0, 0), c = 0.08;
   const outer = { out: out0, h: (r, x, s) => edge(r, x, s) - c }, bevel = { out: outline(piece, o, rows, c, () => c, c), h: (r, x, s) => edge(r, x, s) };
   const inner = { out: outline(piece, o, rows, END_BAND, b, tip), h: (r, x, s) => top(s) };
   const foot = { out: outline(piece, o, rows, END_BAND + WALL, (s) => b(s) + WALL, tip + WALL), h: (r, x, s) => top(s) - FIELD_LOW - 0.03 };
   const foots = footLoops(piece, o, rows, low);
-  sweep(body, piece, foots, cut, 0.5, null, -0.5);
-  sweep(body, piece, [foots[3], outer], cut, 1);
-  sweep(body, piece, [outer, bevel], cut, 0.6);
-  sweep(body, piece, [bevel, inner], cut, 0);
-  sweep(body, piece, [inner, foot], cut, 0);
+  sweep(body, piece, foots, cut, 0.5, uv, -0.5);
+  sweep(body, piece, [foots[3], outer], cut, 1, uv);
+  sweep(body, piece, [outer, bevel], cut, 0.6, uv);
+  sweep(body, piece, [bevel, inner], cut, 0, uv);
+  body.tone = TONE.half;
+  sweep(body, piece, [inner, foot], cut, 0, uv);
 
   // the field: rows of facets, clipped to the border's foot and round the holes
   const field = (s) => Math.max(0, piece.half0(s) - b(s) - WALL), sEnd = end - tip - WALL, tabX = o.tabW / 2 - END_BAND - WALL;
@@ -243,18 +254,20 @@ function rubberPiece(S, piece, body, under) {
     const parts = k < 0 ? [[-o.tabLen + END_BAND + WALL, s0 + PITCH_S]] : [[s0, s0 + PITCH_S / 2], [s0 + PITCH_S / 2, s0 + PITCH_S]];
     for (let m = -5; m <= 5; m++) for (const q of [1, -1]) {
       const A = V(m, 0, 0), Bq = V(m + q / 2, 1, 0), C = V(m + q / 2, 0.3, H), P = V(m, 0.75, H), A1 = V(m + q / 2, 0, 0), B0 = V(m, 1, 0);
-      for (const t of [[A, P, Bq], [A, Bq, C], [P, B0, Bq], [A, C, A1]]) for (const [a, z] of parts) {
+      for (const [name, ...t] of [[q < 0 ? 'lit' : 'mid', A, P, Bq], [q < 0 ? 'dark' : 'half', A, Bq, C], ['foot', P, B0, Bq], ['wedge', A, C, A1]]) for (const [a, z] of parts) {
+        body.tone = TONE[name];
         let poly = clip(clip(t, 0, 1, Math.min(z, sEnd)), 0, -1, -a);
         const xa = k < 0 ? tabX : field(a), xz = k < 0 ? tabX : field(Math.min(z, sEnd)), g = (xz - xa) / (Math.min(z, sEnd) - a || 1);
         poly = clip(clip(poly, 1, -g, xa - g * a), -1, -g, xa - g * a);
         if (!poly.length) continue;
         for (const f of punchAll([poly], piece.holes, BOSS_R)) for (let i = 1; i < f.length - 1; i++) {
           const w = [f[0], f[i], f[i + 1]].map(p => piece.map(p[0], p[1], top(p[1]) - FIELD_LOW + p[2]));
-          body.tri(w[0], w[1], w[2], piece.up(s0));
+          body.tri(w[0], w[1], w[2], piece.up(s0), [f[0], f[i], f[i + 1]].map(p => uv(p[0], p[1])));
         }
       }
     }
   }
+  body.tone = [1, 1, 1];
   for (const sc of piece.holes) {
     const h = (x, s) => top(s) - FIELD_HIGH, R = ring(sc, BOSS_R), r = ring(sc, o.holeR), rowsB = [R, r].map(q => q.map(([x, s]) => piece.map(x, s, h(x, s))));
     body.sheet(rowsB, () => piece.up(sc), { closed: true });
@@ -347,10 +360,14 @@ function keeper(S, k, soup, calf) {
   };
   const place = (u, x, h) => { const p = S.at(u, h); return [x, p[0], p[1]]; };
   const lay = (list) => list.map(([v, , g]) => path(g * T).map(([x, h]) => place(k.u + v * k.w, x, h)));
-  const mid = (i) => { const p = S.at(k.u, (k.h0 + k.h1) / 2); return [0, p[0], p[1]]; }, uv = (i, j) => [i * 0.12, j * 0.05];
-  const out = lay(prof), inn = lay([[-0.5, 0, 0.1], [0.5, 0, 0.1]]);
+  const mid = (i) => { const p = S.at(k.u, (k.h0 + k.h1) / 2); return [0, p[0], p[1]]; }, along = [0];
+  const out = lay(prof), inn = lay([[-0.5, 0, 0.1], [0.5, 0, 0.1]]), ring0 = path(T);
+  // surface coordinates in mm, as on the strap's own top: u along the strap (over the keeper's section), v round it
+  for (let j = 1; j <= ring0.length; j++) { const a = ring0[j - 1], b = ring0[j % ring0.length]; along.push(along[j - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+  const over = [0]; for (let i = 1; i < prof.length; i++) over.push(over[i - 1] + Math.hypot((prof[i][0] - prof[i - 1][0]) * k.w, (prof[i][2] - prof[i - 1][2]) * T));
+  const uv = (i, j) => [over[i] / GRAIN_TILE, along[j] / GRAIN_TILE], uvIn = (i, j) => [i * k.w / GRAIN_TILE, along[j] / GRAIN_TILE];
   soup.sheet(out, (i, j) => sub(out[i][j], mid(i)), { closed: true, uv });
-  soup.sheet(inn, (i, j) => sub(mid(i), inn[i][j]), { closed: true, uv });
+  soup.sheet(inn, (i, j) => sub(mid(i), inn[i][j]), { closed: true, uv: uvIn });
 }
 
 /** The quick-release lever behind the tab: a blasted plate on the inside face, stepped, its near end bent into the slot. */
@@ -368,30 +385,70 @@ function lever(piece, o, soup) {
 // Materials
 // ---------------------------------------------------------------------------------------------------------------------
 
-/** Calfskin grain as a tiling normal map: pebbles of uneven size parted by fine creases. */
-function grainMap() {
-  const n = 256, cellsN = 15, r = rng(4520), P = [];
-  for (let i = 0; i < cellsN * cellsN; i++) P.push([(i % cellsN) + 0.1 + 0.8 * r(), Math.floor(i / cellsN) + 0.1 + 0.8 * r(), r()]);
-  const H = new Float32Array(n * n), k = cellsN / n;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const u = x * k, v = y * k, cx = Math.floor(u), cy = Math.floor(v);
-    let a = 9, b = 9, tone = 0;
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) {
-      const gx = cx + i, gy = cy + j, q = P[((gy + cellsN) % cellsN) * cellsN + ((gx + cellsN) % cellsN)];
-      const px = q[0] - ((gx + cellsN) % cellsN) + gx, py = q[1] - ((gy + cellsN) % cellsN) + gy, d = Math.hypot((px - u) * 0.8, py - v);
-      if (d < a) { b = a; a = d; tone = q[2]; } else if (d < b) b = d;
-    }
-    const e = b - a;
-    H[y * n + x] = (1 - Math.exp(-e * 6)) * (0.55 + 0.45 * tone) - 0.25 * a * a;
-  }
-  const px = new Uint8Array(n * n * 4), g = 1.5;
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
-    const h = (i, j) => H[((j + n) % n) * n + ((i + n) % n)], dx = (h(x + 1, y) - h(x - 1, y)) * g, dy = (h(x, y + 1) - h(x, y - 1)) * g, l = 127.5 / Math.hypot(dx, dy, 1), o = (y * n + x) * 4;
-    px[o] = 127.5 - dx * l; px[o + 1] = 127.5 - dy * l; px[o + 2] = 127.5 + l; px[o + 3] = 255;
-  }
-  const t = new THREE.DataTexture(px, n, n);
+/** A tiling texture of n x n linear texels from px(i) -> [r, g, b] in 0..1. */
+function tile(n, px) {
+  const d = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) { const c = px(i); for (let k = 0; k < 3; k++) d[4 * i + k] = 255 * clamp(c[k]); d[4 * i + 3] = 255; }
+  const t = new THREE.DataTexture(d, n, n);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true;
   return t;
+}
+/** Tiling smooth noise, 0..1, with `a` by `b` cells to the tile. */
+function cloud(r, n, a, b) {
+  const G = Array.from({ length: a * b }, r);
+  return (x, y) => {
+    const u = x / n * a, v = y / n * b, i = Math.floor(u), j = Math.floor(v), f = smooth(u - i), g = smooth(v - j), at = (p, q) => G[((q % b) + b) % b * a + ((p % a) + a) % a];
+    return mix(mix(at(i, j), at(i + 1, j), f), mix(at(i, j + 1), at(i + 1, j + 1), f), g);
+  };
+}
+/** The rubber's matt speckle: a grey field with a few pale specks. */
+function speckleMap() {
+  const r = rng(210);
+  return tile(256, () => { const v = 0.5 + 0.16 * (r() - 0.5) + (r() < 0.05 ? 0.3 * r() : 0); return [v, v, v * 0.99]; });
+}
+/**
+ * The calfskin: a smooth skin with short, broken, wavy creases that run mostly along the strap (the tile's x), uneven in
+ * size and spacing. Each is a shallow fold with a raised lip on one side, and the lip carries a thin pale glint.
+ * Returns the normal map and the colour map.
+ */
+function calfMaps() {
+  const n = 512, k = n / GRAIN_TILE, r = rng(4520), H = new Float32Array(n * n), G = new Float32Array(n * n);
+  const wrap = (v) => ((v % n) + n) % n, soft = cloud(r, n, 11, 16), fine = cloud(r, n, 60, 80), patch = cloud(r, n, 5, 5);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) H[y * n + x] = 0.035 * soft(x, y) + 0.008 * fine(x, y);
+  const glint = new Float32Array(n * n);
+  for (let c = 0; c < 135; c++) {
+    let x = r() * GRAIN_TILE, y = r() * GRAIN_TILE;
+    const big = r() < 0.55, len = big ? 0.9 + 1.3 * r() : 0.35 + 0.5 * r(), force = (big ? 0.65 + 0.35 * r() : 0.3 + 0.4 * r()) * (0.6 + 0.6 * patch(x * k, y * k));
+    const lean = 0.7 * (r() - 0.4), wave = 2.5 + 3 * r(), phase = 6.28 * r(), step = 0.05, steps = Math.round(len / step), L = [];
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let q = 0; q <= steps; q++) {
+      const a = lean + 0.5 * Math.sin(phase + wave * q * step), fade = Math.max(0, Math.sin(Math.PI * q / steps)) ** 0.7 * force * (0.72 + 0.28 * Math.sin(phase * 3 + 6 * q * step));
+      L.push([x, y, Math.cos(a), Math.sin(a), fade]);
+      x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+      x += step * Math.cos(a); y += step * Math.sin(a);
+    }
+    for (let Y = Math.floor((y0 - 0.3) * k); Y <= (y1 + 0.3) * k; Y++) for (let X = Math.floor((x0 - 0.1) * k); X <= (x1 + 0.1) * k; X++) {
+      const u = X / k, v = Y / k;
+      let near = 1e9, e = null;
+      for (const l of L) { const m = (u - l[0]) ** 2 + (v - l[1]) ** 2; if (m < near) { near = m; e = l; } }
+      if (near > 0.09) continue;
+      const along = (u - e[0]) * e[2] + (v - e[1]) * e[3], d = (v - e[1]) * e[2] - (u - e[0]) * e[3], fade = e[4] * Math.exp(-((Math.max(0, Math.abs(along) - step / 2) / 0.04) ** 2)), i = wrap(Y) * n + wrap(X);
+      const h = fade * (0.05 * Math.exp(-(((d - 0.08) / 0.09) ** 2)) - 0.04 * Math.exp(-(((d + 0.05) / 0.05) ** 2)));
+      if (Math.abs(h) > Math.abs(G[i])) G[i] = h;
+      glint[i] = Math.max(glint[i], fade * Math.exp(-(((d - 0.03) / 0.033) ** 2)));
+    }
+  }
+  for (let i = 0; i < n * n; i++) H[i] += G[i];
+  const slope = k * 0.5, at = (x, y) => H[wrap(y) * n + wrap(x)];
+  const normal = tile(n, (i) => {
+    const x = i % n, y = (i - x) / n, dx = (at(x + 1, y) - at(x - 1, y)) * slope, dy = (at(x, y + 1) - at(x, y - 1)) * slope, l = 0.5 / Math.hypot(dx, dy, 1);
+    return [0.5 - dx * l, 0.5 - dy * l, 0.5 + l];
+  });
+  const map = tile(n, (i) => {
+    const x = i % n, y = (i - x) / n, v = 0.15 + 0.035 * (patch(x, y) - 0.5) + 0.035 * (fine(x, y) - 0.5) + 0.03 * (r() - 0.5), g = 0.6 * Math.min(1, 2 * glint[i] * clamp(2.6 * fine(x, y) - 0.6));
+    return [v + g, v + g * 0.62, v + g * 0.4];
+  });
+  return { normal, map };
 }
 
 /** What is pressed into the inside of the short piece, white paper and dark marks: u runs along s, v across x. */
@@ -435,22 +492,22 @@ export function buildStrap({ F, report, look = 'rubber' }) {
     const thread = new Soup();
     leatherPiece(S, short, body, underS, thread, underL);
     leatherPiece(S, long, body, underL, thread, underL);
-    const grain = grainMap();
-    const skin = make(new THREE.MeshPhysicalMaterial({ name: 'calfskin', color: COL.leather, metalness: 0, roughness: 0.56, specularIntensity: 0.7, sheen: 0.35, sheenColor: 0x5d6f8c, sheenRoughness: 0.55, normalMap: grain, normalScale: new THREE.Vector2(0.8, 0.8) }));
+    const { normal, map } = calfMaps(), emissive = new THREE.Color(...GLOW);
+    const skin = make(new THREE.MeshPhysicalMaterial({ name: 'calfskin', color: new THREE.Color(CALF).multiplyScalar(3), map, emissive, metalness: 0, roughness: 0.58, specularIntensity: 0.4, sheen: 0.1, sheenColor: 0x5d6f8c, sheenRoughness: 0.55, normalMap: normal, normalScale: new THREE.Vector2(1, 1) }));
     const lining = { color: COL.lining, metalness: 0, roughness: 0.95 };
     S.keepers.forEach(k => keeper(S, k, body, true));
     // the sewn keeper's joint is inside: two pale stitches side by side
     const k = S.keepers[0], flat = { map: (x, s, h) => { const p = S.at(k.u + s, h); return [x, p[0], p[1]]; } };
     for (const x of [-2.75, 0.15]) stitch(thread, flat, (d) => [d, 0], x, 2.6, () => k.h0 - k.t * 1.03, -1, 15, 9);
-    meshes.push(body.mesh(skin, 'strap-leather'), thread.mesh(make(new THREE.MeshStandardMaterial({ name: 'thread', color: COL.leatherThread, metalness: 0, roughness: 0.85 })), 'strap-thread'),
+    meshes.push(body.mesh(skin, 'strap-leather'), thread.mesh(make(new THREE.MeshStandardMaterial({ name: 'thread', color: THREAD_COL, metalness: 0, roughness: 0.85 })), 'strap-thread'),
       underS.mesh(make(new THREE.MeshStandardMaterial({ name: 'lining pressed dark', ...lining, ...marks })), 'strap-lining-short'), underL.mesh(make(new THREE.MeshStandardMaterial({ name: 'lining dark', ...lining })), 'strap-lining-long'));
   } else {
     rubberPiece(S, short, body, underS);
     rubberPiece(S, long, body, underL);
     S.keepers.forEach(k => keeper(S, k, body, false));
-    const rubber = { color: COL.rubber, metalness: 0, roughness: 0.78, specularIntensity: 0.55, sheen: 0.3, sheenColor: 0x6d7f9c, sheenRoughness: 0.6 };
-    const plain = make(new THREE.MeshPhysicalMaterial({ name: 'rubber', ...rubber }));
-    meshes.push(body.mesh(plain, 'strap-rubber'), underL.mesh(plain, 'strap-inside-long'), underS.mesh(make(new THREE.MeshPhysicalMaterial({ name: 'rubber pressed', ...rubber, ...marks })), 'strap-inside-short'));
+    const rubber = { color: RUBBER, emissive: new THREE.Color(...GLOW), metalness: 0, roughness: 0.82, specularIntensity: 0.4, sheen: 0.12, sheenColor: 0x6d7f9c, sheenRoughness: 0.6 };
+    const plain = make(new THREE.MeshPhysicalMaterial({ name: 'rubber', ...rubber, map: speckleMap(), vertexColors: true }));
+    meshes.push(body.mesh(plain, 'strap-rubber'), underL.mesh(plain, 'strap-inside-long'), underS.mesh(make(new THREE.MeshPhysicalMaterial({ name: 'rubber pressed', ...rubber, ...marks, color: PRESSED })), 'strap-inside-short'));
   }
   lever(short, S.o, steel); lever(long, S.o, steel);
   const spare = F && F.lever ? null : make(new THREE.MeshPhysicalMaterial({ color: 0x8d9094, metalness: 1, roughness: 0.5 }));
