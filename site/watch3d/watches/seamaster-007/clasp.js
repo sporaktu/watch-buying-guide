@@ -30,6 +30,9 @@ const lowN = (y) => { const b = -1.75 + 0.022 * (y - 0.5) ** 2; return Math.min(
 
 const uvOf = (x, y) => [y / BRUSH_TILE, x / BRUSH_TILE];     // the grain runs along the band
 
+/** Greys in the vertex colours: by(y, normal's y) of each corner. */
+const tone = (g, by) => { const p = g.attributes.position, n = g.attributes.normal; g.setAttribute('color', new THREE.BufferAttribute(Float32Array.from({ length: p.count * 3 }, (_, i) => by(p.getY(i / 3 | 0), n.getY(i / 3 | 0))), 3)); return g; };
+
 function coverGeo() {
   const parts = [];
   const face = (ni, nj, at, flip) => parts.push(gridGeo(ni, nj, (i, j, out) => { const p = at(i / (ni - 1), j / (nj - 1)); out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; }, (i, j, out) => { const p = at(i / (ni - 1), j / (nj - 1)); const q = uvOf(p[0], p[1]); out[0] = q[0]; out[1] = q[1]; }, { flip }));
@@ -60,13 +63,15 @@ function coverGeo() {
     }
     parts.push(gridGeo(cols.length, 2, (i, j, out) => { const [p, low] = cols[i]; out[0] = p[0]; out[1] = p[1]; out[2] = j ? Math.min(low, wallTop(p[1])) : wallTop(p[1]); }, (i, j, out) => { const [p, low] = cols[i]; out[0] = p[1] / BRUSH_TILE; out[1] = (j ? low : 0) / BRUSH_TILE + p[0] * (which === 1 ? 1 / BRUSH_TILE : 0); }));
   });
-  // inner faces of the arms and the edge of the plate over the slot
+  // inner faces of the arms and the edge of the plate over the slot: down in the slot, so dark (see shaded() in finish.js)
+  const open = parts.length;
   for (const s of [-1, 1]) {
     face(2, 22, (u, v) => { const y = C.slotY + (C.armY - C.slotY) * Math.sin(v * Math.PI / 2), t = topN(y); return [s * (C.armIn + 0.12 * (1 - u)), y, u ? t - 0.1 : t]; }, s > 0);
     face(2, 22, (u, v) => { const y = C.slotY + (C.armY - C.slotY) * Math.sin(v * Math.PI / 2), t = topN(y) - 0.1; return [s * C.armIn, y, u ? Math.min(lowN(y), t) : t]; }, s > 0);
   }
   face(2, 2, (u, v) => [C.armIn - 2 * C.armIn * u, C.slotY + 0.06 * v, topN(0) - 0.08 * v], false);
   face(2, 2, (u, v) => [C.armIn - 2 * C.armIn * u, C.slotY + 0.06, topN(0) - 0.08 - 1.1 * v], false);
+  parts.forEach((g, i) => tone(g, () => (i < open ? 1 : 0.3)));
   return merge(parts);
 }
 
@@ -75,8 +80,9 @@ export function buildClasp({ M, F, frozen }) {
   const S = solveBand(), { zA } = S.clasp, w = bandWidth(200) / 2;
   const g = new THREE.Group(); g.position.z = zA; g.rotation.y = Math.PI; group.add(g);
   const add = (geo, m, name, to = g) => { const o = new THREE.Mesh(geo, m); o.name = name; o.castShadow = o.receiveShadow = true; to.add(o); return o; };
-  const two = F.ti.clone(); two.side = THREE.DoubleSide;
-  add(coverGeo(), two, 'clasp cover');
+  const two = F.ti.clone(), cover = F.tiAO.clone(); two.side = cover.side = THREE.DoubleSide;
+  cover.onBeforeCompile = F.tiAO.onBeforeCompile;        // clone() does not copy it
+  add(coverGeo(), cover, 'clasp cover');
 
   // the bar that ends the 12 o'clock mesh, and the base: two shaped sides and the floor that lies on the wrist
   const along = (o) => { const p = o.attributes.position, n = o.attributes.normal, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getY(i) / BRUSH_TILE, (Math.abs(n.getX(i)) > 0.7 ? p.getZ(i) : p.getX(i)) / BRUSH_TILE); return o; };
@@ -93,7 +99,7 @@ export function buildClasp({ M, F, frozen }) {
 
   // push-pieces: rounded blocks that stand out of the opening
   const pushes = [-1, 1].map(s => {
-    const p = add(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), F.ti, 'push-piece');
+    const p = add(tone(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), (y, ny) => 1 - 0.55 * Math.abs(ny)), F.tiAO, 'push-piece');
     p.userData.side = s; return p;
   });
   for (const s of [-1, 1]) { const pin = lathe([[[0.3, -0.1], [0.24, 0.12]], [[0.24, 0.12], [0, 0.16]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); add(pin, F.ti, 'clasp pivot'); }

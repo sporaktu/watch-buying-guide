@@ -139,6 +139,8 @@ taken down where the vertex colour says the wire lies deep, or every coil ended 
 - At 30 mm the grain of the bezel insert still shows slightly where the light rakes it. From the front it is even.
 - At low angles a few pale specks run along the outer edge of the insert: bevels thinner than a pixel, not gaps.
 - Seen square-on, the disc of the case back is darker than in Omega's picture of it.
+- From behind, a white glint breaks up along the flank above the crown: a lamp met at a glancing angle on a face seen almost
+  edge-on, scattered by the brushing. Its shape is right, its sparkle is harsher than metal's.
 - The lugs may be about 0.4 mm long: the square picture of the back suggests less than the 24.8 used here, which keeps Omega's
   own 49.60 from tip to tip.
 
@@ -148,3 +150,33 @@ taken down where the vertex colour says the wire lies deep, or every coil ended 
 - The crown does not unscrew and the helium valve does not turn.
 - No NATO strap. It belongs to reference 210.92.42.20.01.001.
 - No movement: the back is closed titanium.
+
+## Front proportions
+
+Outline of the model seen from 300 mm, almost without perspective, against Omega's front picture. Millimetres across.
+
+| Height | Omega | Model | Difference |
+|---|---|---|---|
+| lugs at 6, 21 below the centre | 27.40 | 27.15 | -0.9 % |
+| 15 below | 31.48 | 31.44 | -0.1 % |
+| 9 below | 38.24 | 38.66 | 1.1 % |
+| 3 below, with the crown | 44.81 | 44.85 | 0.1 % |
+| 3 above, with the crown | 43.35 | 44.67 | 3.1 % |
+| 15 above | 31.25 | 31.27 | 0.1 % |
+| lugs at 12, 18 above | 28.94 | 28.87 | -0.3 % |
+
+## Measures
+
+14 files, 2,851 lines. On the page: 523,156 triangles and 81 draw calls with the shadow pass, 57 geometries, 17 textures, 0 warnings.
+
+| Part | Triangles | Allowed |
+|---|---|---|
+| Mesh, end bars, eyelets | 244,728 | none set |
+| Bezel and crystal | 60,326 | 90,000 |
+| Case, crown, valve | 45,020 | 90,000 |
+| Dial | 39,480 | 60,000 |
+| Case back | 29,937 | 60,000 |
+| Hands | 4,220 | 25,000 |
+| Clasp and folding blade | 3,972 | none set |
+
+The table counts each part once. The page's count adds the shadow pass, where the black core stands in for the mesh.

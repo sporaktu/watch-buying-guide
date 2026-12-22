@@ -25,17 +25,23 @@ export const COL = {
  *  read the one against the other. [P] three reviews; the photograph in the dark shows the two colours. */
 export const GLOW = { blue: '#5fc4ff', green: '#6dffa4' };
 
+/** Down in a groove or in the weave, metal cannot see the lamps at a glancing angle, so it gets no white glint from them
+ *  there: the glancing reflection fades with the darkening in the vertex colours. Without it, edges thinner than a pixel
+ *  (the ends of the ovals, the bevel under the bezel) broke up into white dashes. */
+const shaded = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.specularF90 *= vColor.g * vColor.g;');
+};
+
 export function makeFinish(M) {
   const F = {};
   const { satin, satinAO, blasted, tooth } = makeTitanium(M);
   F.ti = satin;                                           // satin titanium: case, lugs, bezel edge, end bars, clasp, back
-  F.tiAO = satinAO;                                       // the same with darkened corners in the vertex colours
+  F.tiAO = satinAO.clone();                               // the same with darkened corners in the vertex colours
   F.blast = blasted;                                      // blasted grounds of the case back, grounds of engravings
   F.blastTooth = blasted.clone(); F.blastTooth.normalMap = tooth; F.blastTooth.normalScale.setScalar(0.35);
   F.mesh = satinAO.clone();                               // the wire: darker where the coils sink into one another
   F.mesh.roughness = 0.42;                                // ground a little smoother than the case, so the ovals flash as it turns
-  // Deep in the weave a wire cannot see the lamps at a grazing angle, so it gets no white glint from them there.
-  F.mesh.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.specularF90 *= vColor.g * vColor.g;'); };
+  for (const m of [F.tiAO, F.mesh]) m.onBeforeCompile = shaded;
   F.dial = new THREE.MeshStandardMaterial({ color: COL.dial, metalness: 0.25, roughness: 0.62 });       // matt, fine grain
   F.insert = new THREE.MeshStandardMaterial({ color: COL.insert, metalness: 0.35, roughness: 0.5 });    // matt aluminium
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.65 });

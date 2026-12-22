@@ -256,7 +256,7 @@ function quarter(crown) {
   }));
   const uLast = upper[0].length - 1;
   // where it ends at the case wall, a lip carries it in under the bezel
-  const lip = upper.map(r => r[uLast]).filter(c => Math.hypot(c.p[0], c.p[1]) < WALL_R + 0.02).map(c => { const k = 20 / Math.hypot(c.p[0], c.p[1]); return [c, { ...c, p: [c.p[0] * k, c.p[1] * k, c.p[2] - 0.01] }].map(q => ({ ...q, n: [0, 0, 1] })); });
+  const lip = upper.map(r => r[uLast]).filter(c => Math.hypot(c.p[0], c.p[1]) < WALL_R + 0.02).map(c => { const k = 20 / Math.hypot(c.p[0], c.p[1]); return [c, { ...c, p: [c.p[0] * k, c.p[1] * k, c.p[2] - 0.01] }].map(q => ({ ...q, n: [0, 0, 1], c: 0.2 })); });
 
   // inner face, the lug's side towards the bracelet; and the rounded corner that joins it to the case wall
   const first = upper.findIndex(r => r[uLast].p[1] >= NOTCH[1] - 1e-6), side = [-1, 0, 0];
@@ -297,8 +297,8 @@ function quarter(crown) {
   faces.push(facet, flank, upper, lip, inner, corner, patch(upperZ, 1), patch(underZ, -1), low, toe);
 
   if (!crown) {
-    // the level top under the bezel, out to the flank
-    const deck = [...before, D.lugRootY].map(y => { const x0 = X(y), x1 = Math.sqrt(20.15 ** 2 - y * y); return across(x0 - x1, 1, true, false).map(t => ({ p: [mix(x0, x1, t), y, TOP], n: [0, 0, 1], uv: [y, mix(x0, x1, t)] })); });
+    // the level top under the bezel, out to the flank; dark, as it lies in the gap under the ring (lit, it showed as dashes)
+    const deck = [...before, D.lugRootY].map(y => { const x0 = X(y), x1 = Math.sqrt(20.15 ** 2 - y * y); return across(x0 - x1, 1, true, false).map(t => ({ p: [mix(x0, x1, t), y, TOP], n: [0, 0, 1], uv: [y, mix(x0, x1, t)], c: t ? 0.2 : 0.4 })); });
     ease(deck.map(r => r[0]), flank.slice(0, deck.length).map(r => r[0]));
     faces.push(deck);
     return faces;
@@ -344,7 +344,7 @@ function round() {
   const grey = (v) => () => v, { z, r0, r1 } = COLLAR;
   return [
     lathe([[[WALL_R, 0], [WALL_R, 2.6], [WALL_R, 5.5]]], { segs: 220, shade: grey(0.62) }),
-    lathe([[[WALL_R, 5.5], [20.24, 5.6], [20.1, TOP - 0.02]], [[20.1, TOP - 0.02], [0, TOP - 0.02]]], { segs: 220, shade: grey(1) }),
+    lathe([[[WALL_R, 5.5], [20.24, 5.6], [20.1, TOP - 0.02]], [[20.1, TOP - 0.02], [0, TOP - 0.02]]], { segs: 220, shade: grey(0.2) }),
     lathe([[[0, 0.5], [r0, 0.5]], [[r0, 0.5], [r0, z + 0.07]]], { segs: 220, shade: grey(0.25) }),
     lathe([[[r0, z + 0.07], [r0 + 0.025, z + 0.02], [r0 + 0.08, z]], [[r0 + 0.08, z], [r1 - 0.1, z]], [[r1 - 0.1, z], [r1 - 0.03, z + 0.02], [r1, z + 0.08]]], { segs: 220, shade: grey(1) }),
     lathe([[[r1, z + 0.08], [r1 + 0.05, -0.5], [r1 + 0.17, -0.25], [r1 + 0.36, -0.085], [WALL_R, 0]]], { segs: 220, shade: (r) => mix(0.72, 1, smooth(r1, 20.2, r)) }),
