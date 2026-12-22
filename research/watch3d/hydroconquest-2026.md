@@ -82,15 +82,14 @@ hand and the bezel's capsule glow blue (8-36, 200-248, 201-250). Nothing else gl
 
 ## Wording
 
-- Dial: LONGINES (applied, with the winged hourglass under it), HYDROCONQUEST, AUTOMATIC, 30bar (300meter), SWISS and
+- Dial: LONGINES printed, the winged hourglass applied under it, HYDROCONQUEST, AUTOMATIC, 30bar (300meter), SWISS and
   MADE either side of 6. "30bar" and "300meter" are lower case with no space between figure and unit.
 - Bezel: 10 20 30 40 50.
 - Crown: LONGINES on an arc over the winged hourglass, in relief, with short rays either side.
 - Back, clockwise on the ring from the top: HYDROCONQUEST, a serial number, 30bar (300meter), MAGNETIC RESISTANT,
   STAINLESS STEEL, the reference. In the middle: LONGINES in relief on an arc over a globe, the winged hourglass below.
-  - The photographs are all of the 39 mm, which reads L3.779.4. The model has L3.788.4, by the same rule: the case part
-    of its own reference. No photograph of a 42 mm back was found.
-  - The serial number belongs to one watch, so its place is left plain and the notes say so.
+  - Longines's own gallery picture of the 42 mm (L3.788.4.96.6, third picture) shows it whole: it reads L3.788.4 and
+    the serial 58304592. The model carries both, that serial being the one on the maker's picture of this reference.
 - Clasp: the winged hourglass engraved on the cover near one end. Inside, one end piece carries the letters AEK on the
   photographed 39 mm; what they mean was not found.
 
@@ -103,4 +102,4 @@ hand and the bezel's capsule glow blue (8-36, 200-248, 201-250). Nothing else gl
 ## Not found
 
 The bracelet's published widths, thickness and full link count (photographs show three to five Hs a side before the
-band turns under), the clasp's size, a photograph of the 42 mm's own back, and where Longines measures its 42 mm.
+band turns under), the clasp's size, and where Longines measures its 42 mm.
