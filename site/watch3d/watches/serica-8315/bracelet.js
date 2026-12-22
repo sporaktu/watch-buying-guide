@@ -11,8 +11,8 @@
 //              plate with two slotted screws inside
 //   clip       one folded piece: a lip over each edge of the mesh, a rounded side, a plate against the wrist. Its ends
 //              slant, so that the plates stand apart where the lips all but touch
-//   mesh       wire loops with flats ground on their crowns. The flats of one spot all lie in one plane, which is why
-//              the real mesh mirrors a room like one sheet cut into small ovals and does not glitter
+//   mesh       wire loops with slightly flattened crowns, dark where they touch and between them. From afar that dark
+//              would flicker, so it fades as a wire gets down to a few pixels (byPixels)
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, extrude, lathe, merge, roundPoly } from '../../kit/geo.js';
 import { BRACELET, solveBand, reportBand } from './band.js';
@@ -132,6 +132,26 @@ export function outline(pts, { mids = 1 } = {}) {
   return out;
 }
 
+const WIRE = 0.41;          // [R] width of a wire, mm
+/**
+ * Makes a material of the mesh depend on how wide a wire is on the screen: `near` is 1 from 8 pixels up and 0 from 3 down.
+ * The size of a pixel comes from the camera alone (x / z changes by the same step everywhere), so a slope does not alter it.
+ */
+function byPixels(m, name, colour, light) {
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDeep;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDeep = position.z;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying float vDeep;
+        float wireNear() {
+          vec2 q = vViewPosition.xy / vViewPosition.z;
+          return smoothstep( 3.0, 8.0, ${WIRE} / ( abs( vViewPosition.z ) * max( length( dFdx( q ) ), length( dFdy( q ) ) ) ) );
+        }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${colour}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${light}`);
+  };
+  m.customProgramCacheKey = () => `serica 8315 ${name}`;
+}
+
 /** Lays a flat-drawn piece (x, u from its own middle, o) along a clip of the way. */
 function lay(g, way, clip, follow) {
   const p = g.attributes.position, n = g.attributes.normal, s0 = (clip + 0.5) * B.pitch;
@@ -180,8 +200,8 @@ function clipGeo([open0, open1], crown) {
 
 // ---- the mesh ----------------------------------------------------------------------------------------------------------
 
-/** One loop of wire as it shows: the flat ground on it, the bright round of the wire beside that, and both its ends going
- *  down between its neighbours, the far one leaning to the right. z = 0 is the flat. */
+/** One loop of wire as it shows: its crown, the round of the wire beside that, and both its ends going down between its
+ *  neighbours, the far one leaning to the right. z = 0 is the crown. */
 function loopGeo(fine, strip) {
   const F = strip ? [[0.12, -0.38], [0.12, 0.38], [-0.12, 0.38], [-0.12, -0.38]] : fine
     ? [[0.13, -0.29], [0.135, 0.28], [0.12, 0.345], [0.07, 0.39], [-0.02, 0.395], [-0.095, 0.35], [-0.135, 0.27], [-0.135, -0.28], [-0.115, -0.345], [-0.05, -0.395], [0.04, -0.395], [0.105, -0.35]]
@@ -191,14 +211,16 @@ function loopGeo(fine, strip) {
     ? [[0.205, -0.31, -0.17], [0.215, 0.33, -0.17], [0.27, 0.58, -0.26], [0.26, 0.85, -0.45], [0.1, 0.9, -0.48], [-0.04, 0.7, -0.35], [-0.2, 0.3, -0.17], [-0.205, -0.31, -0.17], [-0.19, -0.56, -0.26], [-0.11, -0.86, -0.46], [0.08, -0.88, -0.47], [0.19, -0.6, -0.28]]
     : [[0.205, -0.36, -0.2], [0.24, 0.5, -0.23], [0.16, 0.86, -0.46], [-0.195, 0.36, -0.2], [-0.205, -0.45, -0.22], [0.0, -0.86, -0.46]];
   const n = F.length, P = [], N = [], I = [], v = new THREE.Vector3();
-  for (const [x, y] of F) { P.push(x, y, 0); N.push(0, 0, 1); }
-  for (let j = 1; j < n - 1; j++) I.push(0, j, j + 1);
+  // the crown and the sides share their edge, whose normal leans out: across the wire the light rolls over as on a round one
   F.forEach(([x, y], j) => {
     const [a, b, c] = E[j], d = Math.hypot(a - x, b - y);
-    for (const [px, py, pz, lean] of [[x, y, 0, 0.42], [a, b, c, 1.15]]) { P.push(px, py, pz); v.set((a - x) / d * Math.sin(lean), (b - y) / d * Math.sin(lean), Math.cos(lean)); N.push(v.x, v.y, v.z); }
-    const p = n + 2 * j, q = n + 2 * ((j + 1) % n);
+    for (const [px, py, pz, lean] of [[x, y, 0, 0.5], [a, b, c, 1.15]]) { P.push(px, py, pz); v.set((a - x) / d * Math.sin(lean), (b - y) / d * Math.sin(lean), Math.cos(lean)); N.push(v.x, v.y, v.z); }
+    const p = 2 * j, q = 2 * ((j + 1) % n);
     I.push(p, p + 1, q + 1, p, q + 1, q);
   });
+  // the crown in strips from its far end, so that its normals run evenly from one side to the other
+  let l = strip ? 1 : fine ? 3 : 2, r = l + 1;
+  for (let k = 0; k < n - 2; k++) { if (k % 2) { I.push(2 * l, 2 * r, 2 * (r + 1)); r++; } else { const m = (l + n - 1) % n; I.push(2 * m, 2 * l, 2 * r); l = m; } }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
@@ -343,14 +365,18 @@ function blockGeo(c, side) {
 /** From this clip on, part C lies under the clasp and part A: its outside is seen only through the slit between the two. */
 const HIDDEN_FROM = 19;
 
+/** Close up, a wire darkens down its sides to nearly black where it meets its neighbours. */
+const SHADE = `float wireShade = mix( 1.0, mix( 0.05, 1.0, smoothstep( -0.2, -0.02, vDeep ) ), wireNear() );
+  reflectedLight.directSpecular *= wireShade; reflectedLight.indirectSpecular *= wireShade;`;
+
 export function buildBracelet({ M, report }) {
   const group = new THREE.Group(), L = solveBand();
   reportBand(report, L);
   const dark = variant(M.dark, m => { m.color.set(0x141518); m.metalness = 0.75; m.roughness = 0.45; m.envMapIntensity = 0.45; });
-  const below = variant(M.dark, m => { m.color.set(0x55575b); m.metalness = 0.9; m.roughness = 0.5; m.envMapIntensity = 0.6; });   // for the wires under the ones that show
+  const below = variant(M.dark, m => { m.color.set(0x55575b); m.metalness = 0.9; m.roughness = 0.5; m.envMapIntensity = 0.6; byPixels(m, 'gaps', 'diffuseColor.rgb *= mix( 1.0, 0.12, wireNear() );', ''); });   // for the wires under the ones that show
   // The wires take the soft room and are a little less sharp than the lips: from afar thousands of them average to an even
   // grey, where sharp ones flicker between the black and the white of the room.
-  const wire = variant(M.polished, m => { m.roughness = 0.16; m.userData.sparkle = { room: 'soft' }; });
+  const wire = variant(M.polished, m => { m.roughness = 0.16; m.userData.sparkle = { room: 'soft' }; byPixels(m, 'wires', '', SHADE); });
   const fine = loopGeo(true), coarse = loopGeo(false), short = loopGeo(false, true);
 
   for (const [name, side, next, turn] of [['A', 1, L.plate, 0], ['C', -1, L.sleeve, Math.PI]]) {
