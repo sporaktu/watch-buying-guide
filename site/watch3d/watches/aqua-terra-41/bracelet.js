@@ -24,7 +24,8 @@ const B = BAND, P = B.pitch, R = B.thicknessUp, GAP = B.endGap, DEG = Math.PI / 
 const LIP_TOP = CAPSULE.lipTop * R, LIP_UNDER = CAPSULE.lipUnder * R;
 const EDGE = 0.06;                   // [R] the crisp edge between a brushed top and the polished flank
 const HAIR = 0.09;                   // [E] edges beside the hairline between two rows
-const ARCH = 7 * DEG;                // [R] extra bend at each joint: the tops are arched a little more than the loop is
+const ARCH = 5 * DEG;                // [R] extra bend at each joint: the tops are arched a little more than the loop is (6 fails checkBand)
+const FALL = [0.018, 0.045];         // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
 const PLAIN = 4;                     // [R] the first links from the case have no screws: 4 or 5 on the photograph
 const HOLE = CAPSULE.screwR, HEAD = 0.8, SLOT = 0.15, SINK = 0.13, DEEP = 0.34;   // [R] hole and head; depths [E]
 const END_IN = 16.95;                // the end link runs in to here, under the bezel
@@ -73,10 +74,10 @@ const shades = (poly, ends) => poly.map((p) => ends.reduce((v, { e, d }) => {
 
 /** A bracelet flank: the profile's own outline at x = edge(y), flat, with a countersunk hole and a slotted head if asked. */
 function flank(ring, edge, s, screw, out) {
-  const n = [s, 0, 0], V = (p) => new THREE.Vector2(p[0], p[1]), at = (p, d = 0) => [edge(p[0]) - s * d, p[0], p[1]];
+  const n = [s, 0, 0], face = [], V = (p) => new THREE.Vector2(p[0], p[1]), at = (p, d = 0) => [edge(p[0]) - s * d, p[0], p[1]];
   const N = 48, circle = (r, a0 = 0) => Array.from({ length: N }, (_, i) => [r * Math.cos(a0 + 2 * Math.PI * i / N), r * Math.sin(a0 + 2 * Math.PI * i / N)]);
   const hole = screw == null ? [] : circle(HOLE), all = [...ring, ...hole], tris = [];
-  for (const t of THREE.ShapeUtils.triangulateShape(ring.map(V), hole.length ? [hole.map(V)] : [])) tris.push([...t.map(i => at(all[i])), n, 0.98]);
+  for (const t of THREE.ShapeUtils.triangulateShape(ring.map(V), hole.length ? [hole.map(V)] : [])) face.push([...t.map(i => at(all[i])), n, 0.98]);
   if (screw != null) {
     const dark = [], c = Math.cos(screw), q = Math.sin(screw), turn = (u, v) => [u * c - v * q, u * q + v * c];
     for (let i = 0; i < N; i++) {                              // the hole's wall, and its floor round the head
@@ -102,7 +103,11 @@ function flank(ring, edge, s, screw, out) {
     dark.push([at(turn(-u, -SLOT), f), at(turn(u, -SLOT), f), at(turn(u, SLOT), f), n, 0.3], [at(turn(-u, -SLOT), f), at(turn(u, SLOT), f), at(turn(-u, SLOT), f), n, 0.3]);
     out.dark.push(flat(dark));
   }
-  out.side.push(flat(tris));
+  const g = flat(face), pos = g.attributes.position, nor = g.attributes.normal, v = new THREE.Vector3();
+  let y0 = Infinity, y1 = -Infinity;
+  for (const q of ring) { y0 = Math.min(y0, q[0]); y1 = Math.max(y1, q[0]); }
+  for (let i = 0; i < pos.count; i++) { v.set(s, FALL[0] * (pos.getY(i) - (y0 + y1) / 2), FALL[1] * pos.getZ(i)).normalize(); nor.setXYZ(i, v.x, v.y, v.z); }
+  out.side.push(g, ...(tris.length ? [flat(tris)] : []));
 }
 
 /**
@@ -241,7 +246,7 @@ function link(k, q, screws, out) {
   out.dark.push(prism(tongue(R - 0.5, yc + 0.5), r0[1].x0 - BURY, r0[1].x1 + BURY));
 }
 
-export function buildBracelet({ M, F, report }) {
+export function buildBracelet({ M, report }) {
   const { halves, failures: loopFaults, summary } = solveBand(), failures = [...loopFaults];
   if (report) report.bracelet = summary;
   const E = endLinkProfiles(), turn0s = halves.map(L => L.heading[0] - Math.atan2(E.d0[1], E.d0[0]));
@@ -273,8 +278,8 @@ export function buildBracelet({ M, F, report }) {
   let triangles = 0;
   const add = (list, mat, name, casts) => { const g = merge(list), o = new THREE.Mesh(g, mat); o.name = name; o.castShadow = casts; o.receiveShadow = true; group.add(o); triangles += g.index.count / 3; };
   add(all.brushed, M?.brushedAO, 'bracelet outer links', true);
-  add(all.centre, F?.centre ?? M?.polishedAO, 'bracelet centre links', true);
-  add(all.side, M?.polishedAO, 'bracelet flanks and screws', false);
+  add(all.centre, M?.polishedAO, 'bracelet centre links', true);
+  add(all.side, M?.sideAO, 'bracelet flanks and screws', false);
   add([...all.hidden, ...all.dark], shadow, 'bracelet joint shadow', false);
   Object.assign(summary, { triangles, drawCalls: group.children.length, turn0Deg: turn0s.map(t => +(t / DEG).toFixed(1)), band: bands.map(({ ripple, step, mismatch, seam }) => ({ ripple, step, mismatch, seam })) });
   reportLoop(report, 'bracelet', failures);

@@ -55,7 +55,9 @@ const PUSH = 20;   // radians a second a press gives the rotor
 
 /** ?only=case-dial in the address builds only those parts (for working on one); anything else builds them all. */
 function wanted() {
-  const only = /[?&]only=([a-z-]+)/.exec(globalThis.location ? location.search : '');
+  // the page has tidied its address by now, so this reads the one it was opened with
+  const opened = globalThis.performance?.getEntriesByType?.('navigation')[0]?.name || '';
+  const only = /[?&]only=([a-z-]+)/.exec(opened);
   const names = only ? only[1].split('-').filter(n => PARTS.some(p => p[0] === n)) : [];
   return names.length ? PARTS.filter(p => names.includes(p[0])) : PARTS;
 }
@@ -67,7 +69,7 @@ export async function build({ M, renderer, frozen = false }) {
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const F = makeFinish(M, renderer);
   // The band's builder knows only the kit's names, so the polished steel of its sides is swapped here for F's.
-  const steel = { bracelet: { ...M, polishedAO: F.sideAO } };
+  const steel = { bracelet: { ...M, sideAO: F.sideAO } };
 
   const built = {};
   for (const [name, load, fn] of wanted()) {
