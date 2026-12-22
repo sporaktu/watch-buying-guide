@@ -19,12 +19,20 @@ export const D = {
   lugCornerR: 1.7,      // [R] plan radius of the lug's outer corner at the tip
   lugTipZ: -2.25,       // [R] the lug's top curve and its underside meet here, so in side view the tip is a point
   bevelTip: 0.65,       // [R] polished bevel between the brushed top and the mirror flank: width in plan along the lug...
-  bevelRoot: 0.12,      // [R] ...fading to this where the lug runs under the bezel, |y| about 10
+  bevelRoot: 0.12,      // [R] ...fading to this where the lug runs under the bezel...
+  bevelY0: 9,           // [R] ...widening from this |y|...
+  bevelY1: 20,          // [R] ...to its full width at this one
   crownZ: 3.5,          // [R] crown axis height. No crown guards
   crownR: 3.3,          // [R] over the flutes (6.4 on one picture, 6.8 on another)
   crownX0: 19.25,       // [R] the crown sits flush against the flank, no tube showing...
   crownX1: 22.0,        // [R] ...and ends here
-  crownFlutes: 36,      // [E] deep V flutes; case.js counts them on the close-up
+  crownFlutes: 22,      // [R] deep V flutes, one row: fits both the end-on side photo and the maker's front picture
+  crownValleyR: 2.84,   // [R] foot of the flutes
+  crownBackX: 19.5,     // [R] full radius from here...
+  crownFrontX: 21.1,    // [R] ...to here, with a cone at each end
+  crownDiscR: 2.62,     // [R] the polished end disc...
+  crownDiscX: 21.8,     // [R] ...and its foot
+  roseD: 3.76,          // [R] the rose on it, over its thorns
   // --- case back (back.js): everything below z = 0 ---
   backR: 18.3,          // [R] plain brushed outer ring
   backStepZ: -0.35,     // [E] its face

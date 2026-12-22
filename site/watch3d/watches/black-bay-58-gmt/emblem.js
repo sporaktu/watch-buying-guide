@@ -60,7 +60,7 @@ function stroke(line, w, closed) {
  * Tudor's rose as it stands on the crown's end: thin raised lines on a flat disc. `d` is the width over the thorns.
  *   rim    - the five-lobed outline { outer, inner } with a thorn's point where two lobes meet
  *   dashes - five short curved dashes, one inside each lobe
- *   heart  - the inner ring { outer, inner } with five small points, each on the middle of a lobe
+ *   heart  - the inner ring { outer, inner }: a circle with five small thorns, each towards the middle of a lobe
  *   centre - the dot in the middle
  * One lobe points up (+Y).
  */
@@ -75,7 +75,7 @@ export function rose(d = 1, line = 0.045, n = 16) {
     const mid = Math.PI / 2 + TAU * i / 5;
     for (let k = -n; k < n; k++) { const a = (k / n) * (TAU / 10); line1.push([Math.cos(mid + a) * rimAt(a) * R, Math.sin(mid + a) * rimAt(a) * R]); }
   }
-  const thorns = [], dashes = [], heart = [], centre = [];
+  const thorns = [], dashes = [], heart = { outer: [], inner: [] }, centre = [];
   for (let i = 0; i < 5; i++) {
     const j = Math.PI / 2 + TAU * (i + 0.5) / 5, at = (r, a) => [Math.cos(a) * r * R, Math.sin(a) * r * R];
     thorns.push([at(0.74, j - 0.1), at(0.8, j - 0.085), at(1, j), at(0.8, j + 0.085), at(0.74, j + 0.1)]);
@@ -83,11 +83,12 @@ export function rose(d = 1, line = 0.045, n = 16) {
     for (let k = -6; k <= 6; k++) arcLine.push(at(0.64, mid + (k / 6) * 0.26));
     dashes.push(stroke(arcLine, w, false));
   }
-  for (let k = 0; k < 100; k++) {
-    const a = Math.PI / 2 + TAU * k / 100, u = Math.abs(((k / 20) % 1 + 1) % 1 - 0.5) * 2;    // 1 on a lobe's middle
-    const r = 0.34 + 0.12 * Math.pow(u, 6);
-    heart.push([Math.cos(a) * r * R, Math.sin(a) * r * R]);
+  // The inner ring is a true circle on its inside; on the outside five short thorns stand on it.
+  for (let k = 0; k < 160; k++) {
+    const a = Math.PI / 2 + TAU * k / 160, u = Math.abs(((k / 32) % 1 + 1) % 1 - 0.5) * 2;    // 1 on a lobe's middle
+    const at = (r) => [Math.cos(a) * r * R, Math.sin(a) * r * R];
+    heart.outer.push(at(0.375 + 2 * line + 0.125 * Math.pow(u, 5))); heart.inner.push(at(0.375));
   }
   for (let k = 0; k < 24; k++) centre.push([Math.cos(TAU * k / 24) * 0.1 * R, Math.sin(TAU * k / 24) * 0.1 * R]);
-  return { rim: stroke(line1, w, true), thorns, dashes, heart: stroke(heart, w, true), centre };
+  return { rim: stroke(line1, w, true), thorns, dashes, heart, centre };
 }

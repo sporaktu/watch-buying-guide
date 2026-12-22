@@ -50,7 +50,9 @@ export async function build({ M, renderer, frozen = false }) {
   const F = makeFinish(M);   // tags the lume for the night view, so before any part clones it
 
   // For looking at a part by itself (the case back without the bracelet in the way): ?parts=case,back builds only those.
-  const asked = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('parts');
+  // The page tidies its address before a watch is built, so the address it was opened with is read instead.
+  const opened = globalThis.performance?.getEntriesByType?.('navigation')?.[0]?.name || globalThis.location?.href;
+  const asked = opened ? new URL(opened).searchParams.get('parts') : null;
   const only = asked ? asked.split(',') : null;
 
   const built = {};

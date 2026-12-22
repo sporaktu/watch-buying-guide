@@ -35,7 +35,7 @@ otherwise. Each is marked **[M]** the maker states it, **[P]** a review or shop 
 | Bezel clicks | 48 a turn | [P] one review only: https://hiconsumption.com/watches/tudor-black-bay-58-gmt-review/ |
 | Dial | black, domed, satin radial-brushed, gilt applied markers | [M] |
 | Movement | MT5450-U, COSC and METAS, 65 h, 28,800 an hour, hour hand jumps by one hour with the date linked | [M], [P] |
-| Crown | screw-down, TUDOR rose in relief, sits flush to the case | [M]; 6.6 across, reaches x 22.0 [R] |
+| Crown | screw-down, TUDOR rose in relief, sits flush to the case; one row of 22 flutes | [M]; 6.6 across, reaches x 22.0, flutes counted [R] (the second row in the Revolution macro is the mirror flank's reflection) |
 | Bracelet | rivets with laser-finished heads, links "stepping" up in size from the clasp | [M] |
 | Clasp | T-fit, five positions over 8 mm, safety catch | [M]; 18 wide [P] (same review), 18.1 [R] |
 
