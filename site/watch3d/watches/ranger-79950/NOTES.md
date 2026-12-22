@@ -145,7 +145,7 @@ Unchanged: `about.light` is not used.
 
 - **Size:** 619,636 triangles in 86 draw calls on steel, 472,908 in 78 on the fabric strap; 14 and 16 textures; about
   3,800 lines in 15 files.
-- **Speed:** shows in 2.0 to 2.7 s; 60 frames a second at 2880 x 1800 while turning, slowest frame 16.8 ms (RTX 5090).
+- **Speed:** shows in 2 to 3 s; 60 frames a second at 2880 x 1800 while turning, slowest frame 16.8 ms (RTX 5090).
 - **Dial colour as rendered**, against [241 224 201] in Tudor's three-quarter picture: front [241 224 199], tipped 40 degrees
   and turned 40 degrees [241 221 194], at the key lamp's mirror angle [255 236 208]. All within 6 percent a channel.
 - **Front outline** against Tudor's picture: widths within 2.2 percent from the 6 o'clock lug tips up to y 13, then as told
