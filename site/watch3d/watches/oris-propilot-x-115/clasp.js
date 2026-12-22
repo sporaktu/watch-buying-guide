@@ -119,7 +119,7 @@ export function buildClasp({ F, report }) {
     const pen = [], spot = (a, b) => W(-a, uc + b * tilt[0] / tl - lift * tilt[1] / tl, hc + b * tilt[1] / tl + lift * tilt[0] / tl); let x = -total / 2;
     LIFT.forEach((strokes, i) => {
       for (const line of strokes) for (let j = 0; j + 1 < line.length; j++) {
-        const a = [(line[j][0] + x) * cap, (line[j][1] - 0.5) * (cap - 0.36)], b = [(line[j + 1][0] + x) * cap, (line[j + 1][1] - 0.5) * (cap - 0.36)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = sw / 2, c = h * 0.55, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+        const a = [(line[j][0] + x) * cap, (line[j][1] - 0.5) * (cap - 0.36)], b = [(line[j + 1][0] + x) * cap, (line[j + 1][1] - 0.5) * (cap - 0.36)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = sw / 2, c = h * 0.28, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
         const at = (p, u, v) => spot(p[0] + d[0] * u - d[1] * v, p[1] + d[1] * u + d[0] * v), q = [at(a, -h, -h + c), at(a, -h + c, -h), at(b, h - c, -h), at(b, h, -h + c), at(b, h, h - c), at(b, h - c, h), at(a, -h + c, h), at(a, -h, h - c)];
         for (let k = 1; k < 7; k++) for (const o of [0, k, k + 1]) pen.push(...q[o]);
       }

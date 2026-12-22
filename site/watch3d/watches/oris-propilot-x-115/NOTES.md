@@ -1,0 +1,44 @@
+# Oris Big Crown ProPilot X Calibre 115: notes
+
+## Which watch
+
+Oris Big Crown ProPilot X Calibre 115, ref. **01 115 7759 7153-Set7 22 01TLC**: 44 mm multi-piece titanium, grey openworked
+dial, ten-day hand-wound calibre 115, titanium bracelet with the LIFT clasp. Launched 2019, still on the maker's pages.
+Ruled out: 01 115 7759 7153-Set5 22 04TLC (the same head on black leather), 7115 (UAE 50th), 7117 (Year of the Snake, 88
+pieces), 7180 (Gonzo), and the ProPilot X Calibre 400 and Kermit, which are other watches. Sources, figures and every
+measurement: `research/watch3d/oris-propilot-x-115.md`.
+
+## What differs from the task
+
+Nothing the task said was wrong. Added from the maker's page: 12.5 thick (press), 22 between the lugs, 100 m, small seconds at
+half past seven, a power reserve with uneven steps at 3, sapphire domed on both sides.
+
+## How it was built
+
+Lead: Claude Opus 5.6 (research reading, all measuring, case, bezel, crown, bracelet, clasp, joining). Builders: three Claude
+Opus 5.6 subagents (dial and hands; the calibre's dial side; its bridge side and the back). Runner: one Claude Haiku start
+for pictures and figures, then resumed once. 2026-12-22, started 13:11.
+
+No straight side view or bracelet laid flat was found. So the photographs were solved as cameras: five of the front at
+once from the 60 minute strokes and shared landmarks, four of the back at once. A point seen in two or more of them has a
+place in space, good to about 0.2 mm ([R3] in `dims.js`). The plan of the clasp was solved the same way from two pictures.
+
+## What is modelled
+
+- Case: round body, four lugs cut from flat facets, two crown guards of four facets each with a round recess for the crown,
+  crown with 20 grooves and ORIS raised in a sunk field. Its fluted bezel has 120 leaning grooves with bright edges.
+- Flange with 60 slots that slope down to the dial. Front crystal domed inside and out.
+- Bracelet: facetted end links, a U-shaped first link round the first middle bar, nine pairs of outer bars and nine middle
+  bars a half, slotted screws in the sides of the first and the last four. Outer bars slope down to the outside.
+- Clasp, closed: the LIFT cover, two bevelled rails, the cross piece, the long blade with its window and its arch.
+
+## Bracelet
+
+`checkLoop` and the band's own checks pass; the build also measures the room between neighbouring bars of a row
+(`polyGap`) and warns under 0.05 mm. Ratios read on the maker's packshot and on aBlogtoWatch's picture from the side:
+pitch to width at the lugs 0.35, middle row 0.62 of the width there and 0.59 at the clasp, thickness to pitch 0.40.
+
+## Behaviour
+
+Press and hold the crown to wind: the crown turns, the power reserve hand climbs from where it stands to 10, and the spring
+closes. The spring runs down at the real rate. The small seconds runs in six steps a second (21,600 an hour).
