@@ -27,6 +27,7 @@ A Claude Opus 5.6 build on branch `sporaktu/formex-essence-39-white`, started 20
   built the bezel, the dial, the hands and the clasp.
 - Three agents on the same model built the rest at the same time: `case.js` with the crown; `bracelet.js` with `link.js`;
   `back.js` with `movement.js`. A Claude Haiku agent did the searches and fetched the pictures.
+- 1 hour 45 minutes from the start to the finished checks.
 - Nothing in `site/watch3d/kit/` or `tools/` was changed.
 
 ## What is modelled
@@ -110,3 +111,86 @@ One: the steel bracelet. No `about.straps`.
 - In the movement: three arms on the balance (one shows), the still ring of the rotor's bearing, the wheels where bridges hide them.
 - The folded blades inside the clasp, drawn from two pictures of it half open.
 
+## Known faults
+
+- **The clasp does not open,** and its fine adjustment does not slide. The watch shows it shut with the adjustment in.
+- The blued screws of the movement are a little brighter than in Monochrome's picture, and the reversing wheels paler.
+- The crown wheel's corner of the movement is simplified.
+- Enlarged five times, very faint dots show along the lower lips of some grooves.
+- The dark line between the bezel and the end link's middle piece is thinner than in the maker's picture.
+
+## Not done
+
+- No opening clasp, no winding crown, no quick release that works, no moving case suspension.
+- Each watch's own number on the back, and a small stamp beside the balance that no picture shows sharply.
+- The leather, nylon and rubber straps.
+
+## Front proportions against the maker's picture
+
+Square on, the maker's picture as WatchTime prints it (12.16 pixels to the mm) beside ours from 500 mm away. The scale is set so that
+the case is 39 across in both.
+
+| Measure, mm | Picture | Ours |
+|---|---|---|
+| Markers at 3 and 9, outer end | 13.07 | 12.77 |
+| Markers at 3 and 9, inner end | 9.15 | 9.24 |
+| Crown reaches | 21.77 | 21.96 |
+| Half width 8 from the middle | 17.61 | 17.78 |
+| Half width 12 from the middle | 16.13 | 16.28 |
+| Half width 16 from the middle | 14.61 | 14.80 |
+| Top of the mark above the middle | 7.27 | 7.19 |
+| Crystal's rim | 14.89 | 15.05 |
+
+With the camera of the maker's smaller picture fitted as well, the outline is 0.06 mm off on average.
+
+## Measures
+
+18 JavaScript files, 2,528 lines. The page counts 441,741 triangles, 100 draw calls, 67 geometries and 20 textures (13 in the
+original light, 22 by night). The watch shows 1.5 seconds after the page opens.
+
+| Part | Triangles | Meshes |
+|---|---|---|
+| Case and crown | 42,153 | 5 |
+| Bezel, screws and crystal | 48,128 | 9 |
+| Dial | 24,162 | 8 |
+| Hands | 3,140 | 10 |
+| Back and movement | 79,214 | 22 |
+| Bracelet and end links | 55,416 | 8 |
+| Clasp and blades | 16,569 | 8 |
+
+The page's own count adds the shadow pass, so many parts are in it twice.
+
+## Checks run on the finished watch
+
+Renderer for every picture and page check but the flat dial: the graphics card (ANGLE, NVIDIA GeForce RTX 5090, OpenGL
+ES 3.2).
+
+- `checkDims()`: nothing wrong. With the crystal set 0.8 too high the page reported `dims: thickness is 10.80, not 10`.
+- `node tools/watch3d-loopcheck.mjs . formex-essence-39-white`: PASS; seen to fail with `segments=6`.
+- `tools/watch3d-shots.sh --scale 2`, strict, in the display-case light, the original light and at night: exit 0 each, no
+  console message, no failed request, no warning.
+- No polished part goes black in the six views, in the display-case light: no block of 10 by 10 pixels under 60 of 255. With
+  the dim soft room (see Tricks) switched off the same count is 36 to 277 a view; with a part missing the check fails.
+- On the wrist (wearer, above, side, and at dusk) at 193 mm: the bracelet follows the arm, no warning.
+- The page under a real pointer: dragging, zoom, reset, night and day and the six views all do what they should; reset gives
+  the same picture back to within 0.02%. The same script fails when it presses nothing.
+- The clock: at 10:10:30 the hands stand at 305.25, 63 and 180 degrees; running, they move, and so do the balance and the
+  rotor; at a frozen time nothing moves. The date was looked at on six days, over midnight and at the end of February.
+- The flat still, baked with the software renderer (SwiftShader) in zone Asia/Tokyo for this watch alone. The flat page has a
+  clean console.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: exit 0.
+- The GMT-Master II before and after: 736,705 triangles, 253 draw calls, exit 0.
+
+Close-up cameras (azimuth, elevation, distance, then the point looked at), for the next person to repeat:
+`dial=0,0,60,0,0,6` `mark=0,0,32,0,5.5,6` `window=0,0,32,0,-9,6` `tilted=40,10,70,0,0,6` `low=-12,-32,52,-3,-8,6`
+`screw=-35,30,36,-13,13,6` `crown=62,12,48,20,0,4` `endlink=20,-40,60,0,-20,2` `lugs=35,25,62,8,17,2`
+`links=-35,35,80,0,24,-14` `word=180,0,36,0,2,-47` `emblem=180,0,36,0,-5,-47` `button=120,-20,45,6,0,-47`.
+The back wants `?parts=back-case`, because the stage never lets the camera inside the bracelet: `back=180,0,80`
+`balance=180,0,34,0,6,0` `letters=180,0,34,11,3,0`.
+
+## Not checked
+
+- No phone, no touch screen, and no browser but Chromium. The frame rate was not measured.
+- Twice during the build one picture of many came out without its brushed steel. It did not come back, and none of the final
+  pictures shows it; the cause was not found.
+- No real watch was at hand: every shape comes from photographs and Formex's own pictures.
