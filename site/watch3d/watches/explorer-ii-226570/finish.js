@@ -28,27 +28,13 @@ function sideLight(x, y, z) {
 }
 
 /**
- * What the cover's long edges mirror, and what lights its brushed inside. Photographs show the edges as bright polished
- * steel, so this room is pale to left and right and brighter toward the outside of the loop (-z), a step darker than the
- * page, with one crisp dark line and a grey floor toward the wrist, which draw the wall's roll.
+ * What lights the brushed hollow inside the clasp's cover: pale to left and right and brighter toward the outside of the loop
+ * (-z), a step darker than the page, with one dark line and a grey floor toward the wrist.
  */
 function coverLight(x, y, z) {
   let v = 0.6 + 0.3 * soft(0.15, 0.6, -z) - 0.2 * soft(0.3, 0.8, z);
   v *= 1 - 0.7 * soft(0.16, 0.22, z) * (1 - soft(0.32, 0.42, z));
   return v * (1 - 0.3 * soft(0.7, 0.95, Math.abs(y)));
-}
-
-/**
- * What the clasp's blades mirror. Not the white tent above: square on, that is the colour of the page
- * itself, and thin blades seen from the side turned into pale outlines, like frosted glass. This room is steel grey square
- * on, light toward the outside of the loop (-z) with one lamp strip, dark toward the wrist, and falls off along the clasp.
- */
-function claspLight(x, y, z) {
-  let v = 0.13 + 0.5 * soft(-0.1, 0.45, -z) * (1 - 0.6 * soft(0.55, 0.8, -z)) + 0.3 * soft(0.45, 0.95, z);
-  v += 0.6 * soft(0.45, 0.85, Math.abs(y));   // the blades' faces, seen from above or below the watch
-  v += 0.6 * soft(0.16, 0.26, -z) * (1 - soft(0.36, 0.5, -z));
-  v *= 1 - 0.3 * soft(-0.3, 0.3, y);
-  return v * (1 - 0.3 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y))));
 }
 
 /**
@@ -103,15 +89,18 @@ export function makeRoom(renderer, light) {
  * STATED TRICK. The stage is lit by a warm lamp and a blue sky, so its steel comes out cream on one side and blue on the
  * other; on the maker's pictures the brushed steel of this watch is a neutral grey all over. This keeps how bright each
  * reflection is and drops its tint. Set it on a clone only: three.js does not carry it over when a material is copied.
+ * lamps: how much of the lamps' own glint is kept. even: lifts the dim reflections and holds back the bright ones, for a face
+ * that would otherwise burn white from one side.
  */
-export function grey(material, lamps = 1) {
+export function grey(material, lamps = 1, even = false) {
   material.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       const vec3 EYE = vec3(0.2126, 0.7152, 0.0722);
       reflectedLight.indirectSpecular = vec3(dot(reflectedLight.indirectSpecular, EYE));
-      reflectedLight.directSpecular = vec3(${lamps.toFixed(3)} * dot(reflectedLight.directSpecular, EYE));`);
+      reflectedLight.directSpecular = vec3(${lamps.toFixed(3)} * dot(reflectedLight.directSpecular, EYE));${even ? `
+      reflectedLight.indirectSpecular *= 2.42 / (1.0 + 2.9 * reflectedLight.indirectSpecular);` : ''}`);
   };
-  material.customProgramCacheKey = () => `explorer-ii-226570-grey-${lamps}`;
+  material.customProgramCacheKey = () => `explorer-ii-226570-grey-${lamps}-${even}`;
   return material;
 }
 
@@ -147,19 +136,14 @@ export function makeFinish(M, renderer) {
   // The polished sides of the case (side) and of the links and the clasp (sideAO, the kit's twin with shaded corners).
   const tent = makeRoom(renderer, sideLight), side = M.polished.clone(), sideAO = M.polishedAO.clone();
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xf1f2f3); m.roughness = 0.035; }
-  // The clasp's own steel: polished for its edges and flanks, satin for the faces of the blades.
-  const shop = makeRoom(renderer, claspLight), claspEdge = M.polishedAO.clone(), claspBlade = M.satin.clone();
-  Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
-  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.5 });
-  // The cover's own: its rolled edges in polished steel, its hollow inside in brushed steel.
-  const cover = makeRoom(renderer, coverLight), coverEdge = M.polishedAO.clone(), coverInside = M.brushedAO.clone();
-  Object.assign(coverEdge, { envMap: cover.texture, envMapIntensity: 1, roughness: 0.06 });
+  // The clasp cover's hollow inside, in brushed steel.
+  const cover = makeRoom(renderer, coverLight), coverInside = M.brushedAO.clone();
   Object.assign(coverInside, { envMap: cover.texture, envMapIntensity: 1 });
-  // The key lamp mirrored straight off a flat blade burnt it white, paler than the page: by day the lamps' glint is cut.
-  claspBlade.onBeforeCompile = coverInside.onBeforeCompile = (sh) => {
+  // The key lamp mirrored straight off a flat face burnt it white, paler than the page: by day the lamps' glint is cut.
+  coverInside.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
       '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
   };
-  claspBlade.customProgramCacheKey = coverInside.customProgramCacheKey = () => 'explorer-ii-226570-clasp-blade';
-  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { hall.dispose(); tent.dispose(); shop.dispose(); cover.dispose(); } };
+  coverInside.customProgramCacheKey = () => 'explorer-ii-226570-clasp-blade';
+  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, coverInside, dispose: () => { hall.dispose(); tent.dispose(); cover.dispose(); } };
 }

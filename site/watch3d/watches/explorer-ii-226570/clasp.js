@@ -396,8 +396,8 @@ export async function buildClasp({ M, F, renderer, report }) {
   if (room) Object.assign(emblem, { name: 'clasp coronet', envMap: room.texture, envMapIntensity: 1, roughness: 0.05 }).color.set(0xe8e9ea);
 
   // The blade against the wrist: pale, neutral, lengthwise-brushed steel, as photographed through the loop.
-  const sheet = M.satin && grey(M.satin.clone(), 0.35);
-  if (sheet) Object.assign(sheet, { name: 'clasp blades', envMapIntensity: 1.3 });
+  const sheet = M.satin && grey(M.satin.clone(), 0.2, true);
+  if (sheet) Object.assign(sheet, { name: 'clasp blades', envMapIntensity: 1.15 });
   // Polished steel as on the links' sides, without the lamps' cream and blue.
   const mirror = F.sideAO && grey(F.sideAO.clone(), 0.4);
 

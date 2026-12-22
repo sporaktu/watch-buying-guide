@@ -113,6 +113,10 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 - Without 3D (the drawn dial for old browsers) the orange hand shows UTC and the bezel has dots at the odd hours: that drawing code is shared by every
   watch and was not changed.
 
+- The flat dial's still: `tools/flat-stills.mjs` takes every hand that turns once a day for a UTC hand. This one shows local time, so its entry in
+  `site/watch3d/stills/data.js` has `utc: 0`, set by a private copy of the tool. Baking all stills again with the tool sets it back to 1 and
+  the still then shows the wrong hour, for the moment until the model replaces it, to readers whose clock is not at UTC. The tool needs a fix.
+
 ## Not done
 
 - The laser-etched coronet at 6 o'clock in the sapphire: no picture of this watch shows it.
