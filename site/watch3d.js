@@ -124,9 +124,8 @@
     const about = handle.about, sold = handle.options, model = sold && sold.model(handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
     const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model)}` : about.caption || base;
-    cap.classList.toggle('model', !!model);   // as long, for the same reason
+    cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
     cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
-    cap.classList.toggle('long', !!note);   // three or four lines on a phone, where it then takes its own height (style.css)
   };
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
   // default and is left out, and so is a watch turned by hand (the list's empty value): no view names where it is.
