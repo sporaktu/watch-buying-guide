@@ -76,8 +76,6 @@ Nothing else glows: not the print, the monogram, the date or the minute marks.
   angle the key lamp whitened the whole dial, names and date too.
 - **The sapphire throws back a fifth of what the kit's does** (`GLASS` in `bezel.js`, 0.04 against 0.2). The real one is
   glareproofed [M]; at the kit's figure this flat glass mirrored a whole lamp over the dial at that same angle.
-- **The brushing is drawn 1.7 times closer than the kit's, and half as deep** (`finish.js`). At the kit's size it showed hard
-  black and white lines from near, where the maker's is a close, soft satin.
 - **The batons and the AP throw a painted shadow** on the dial, falling towards half past four, and the AP's flat face is
   shaded as if slightly crowned (`appliedShade` in `dial.js`). Without both, the gold watch's AP could not be told from the
   gold behind it. The shadow does not move with the light.

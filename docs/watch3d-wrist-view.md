@@ -7,7 +7,9 @@ life. A watch needs to do nothing for it.
 The owner asked for it in these words: "Let's also make a view that looks like it's on my wrist. I have very pale white
 skin that shows my veins easily. I want to be able to see what a watch would look like on my 7.6 inch wrist." Then: "Lets
 make the wrist look seem like it's in real life and looking down at a watch with the floor and furniture in view", and
-"Let's make the scene like a California beach home".
+"Let's make the scene like a California beach home". Then, of the second version: "The arm rendered is close but kind of
+creepy looking. Model it more after mine", with a photograph of his own wrist. That photograph is private: it is not in
+this repository, and no part of it should ever be. What was measured from it is, as numbers.
 
 ## Address and controls
 
@@ -19,10 +21,16 @@ make the wrist look seem like it's in real life and looking down at a watch with
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`. The panel at the top right of the stage has the four stops and the size, in inches and
-centimetres; its buttons go in steps of 5 mm, stopping at 193 on the way. The
-wearer's stop looks from about 18 cm, so that a 36 to 42 mm case fills 19 to 22% of the width of a 3:2 picture; `far` is the
-same view from 35 cm. The slow turn waits while the watch is worn, and dragging, zoom, night, full
-screen, another strap and another watch all work. Choosing one of the watch's own views takes it off.
+centimetres; its buttons go in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
+dragging, zoom, night, full screen, another strap and another watch all work. Choosing one of the watch's own views takes it
+off.
+
+**The wearer's stop is the owner's photograph.** The camera's place was worked out from the marks on the dial in it: 34 cm
+away, 13 degrees round towards 6 o'clock and 11 towards the elbow, the watch turned 12 degrees in the picture and a little left
+of the middle. In a picture 3 wide and 4 high the framing is the photograph's, with a 40 mm case 22% of the width; in a wide
+one the same case is 19% of a 3:2 picture. `far` steps back and looks further up, to show the room. Each stop has its own lens
+(`tall` and `wide` in `STOPS`): on a narrow screen the lens widens and the camera stays where it is, so the watch keeps its share
+of the width.
 
 ## The files
 
@@ -32,9 +40,9 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | File | What is in it |
 |---|---|
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
-| `wrist-arm.js` | The shape of the arm and hand, and the skin's maps: veins, tendons, creases, pores, freckles, and where the fine hairs grow. Numbers only |
+| `wrist-arm.js` | The shape of the arm and hand, how open each part of it is to the light, the skin's maps (veins, pink and pale places, creases, pores), where the fine hairs grow and where the ring sits. Numbers only |
 | `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
-| `wrist.js` | Puts them together: the fit on the watch showing, the skin and hair, the shadow, the blur, the light, the panel |
+| `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the panel |
 
 ## The wrist
 
@@ -42,6 +50,19 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 squarer curve, `|y/31|^n + |z/25.5|^n = 1`, with n found from the girth: 3.24. It is flat on top with round sides, as a
 wrist is. Other sizes keep the same proportions. Under the watch, for 24 mm either side of its middle, the arm is exactly this
 section; the ulna's bump and the hand begin beyond that.
+
+## The arm and hand
+
+Drawn from the owner's photograph. Its outline and knuckles were turned into millimetres with the camera above, and the
+model was laid over it until the two outlines agreed to about 3 mm. The hand is loosely closed: from the wearer's eye the
+fingers fall away from the knuckles and lean to the little finger's side, and the thumb lies underneath. The forearm runs
+nearly straight on the little finger's side and fills out on the thumb's. What the photograph does not show (the underside,
+the fingertips, the inside of the wrist, the depth of the arm) is an estimate.
+
+The skin is even, pale and warm: pinker over the knuckles, one faint vein across the back of the hand and two fainter, none
+on the forearm, one small mole. The hairs are thinner than a pixel at the wearer's stop and fade to match, so they show only
+close up. A plain gold band is on the ring finger. Do not make the veins, cords, creases or freckles stronger: the version
+before this had more of each, and it was called creepy.
 
 It is a left arm with the crown towards the hand. A watch with its crown on the left (the GMT-Master II 126720VTNR) is
 not turned round, so its crown points to the elbow, as it does on a left wrist.
@@ -101,6 +122,9 @@ from the floor. The sun's patches on the floor are worked out in the room's shad
 sofa, the palm and the arm in them. Night is the same room at dusk with a lamp on. Only lume lights up: its halo is much smaller than in the ordinary
 night, because the watch is small in the picture and a wide one would lay a blue haze over the steel and the dial
 (`mood.core` and `mood.halo` in `night.js`). Leaving brings back the light the page had.
+
+Matt paint takes more of the room's light here than polished parts do (`PAINT` in `wrist.js`), or cream and beige dials come out
+tan. At dusk every paint also takes the lamp's colour (`LAMPLIT`), or a white dial looks lit from within.
 
 Behind the watch the room is drawn at half size and put out of focus by its distance, in two passes, as a phone focused on
 the watch would. The room is a backdrop: it is modelled only where these cameras look.

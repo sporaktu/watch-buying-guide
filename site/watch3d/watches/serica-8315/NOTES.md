@@ -105,9 +105,9 @@ the height of the lume. Each is marked [E] in `dims.js`.
 - The lug tips are up to 0.35 mm narrower than in the maker's front picture (see Measures).
 - In the classic light part of the engraving on the back is faint from an angle, where the brushing takes the same grey. In
   the display case all of it reads.
-- The drawn dial (shown where a browser has no 3D) uses the site's shared drawing: its bezel carries 24-hour numbers in one
-  gold colour, its small markers are square and its 24-hour hand ends in an arrow. The real ones are twelve-hour numbers
-  in two colours, round plots and an orange disc.
+- The drawn dial in `site/dials.js` has the real bezel scale, but its small markers are square and its 24-hour hand ends in
+  an arrow; the real ones are round plots and an orange disc. Readers seldom see it: the still, baked from this model, takes
+  its place with or without 3D, unless its picture fails to load or takes longer than 0.4 s.
 
 ## Not done
 
