@@ -1,9 +1,10 @@
-// The picks: the cards, their filter, and their pages. Drawn when the section first comes near the screen (sections.js).
-import { $, esc } from './util.js';
+// The picks page: the cards, their filter, and their pages.
+import { $, esc, SITE_BASE } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
-import { setHash, hashOf } from './sections.js';
+import { setAddress, urlOf } from './sections.js';
+import { pathOf } from './pages.js';
 import { data } from './data.js';
 import { tagPick } from './tags.js';
 
@@ -25,7 +26,6 @@ const SPEC=[["case","Case"],["hard","Hardening"],["water","Water resistance"],["
 export function cardBody(p){
   const pct = Math.min(100, p.reserveH / 120 * 100), sp = p.specs || {};
   // The how-to text lives in reasons.js.
-  const lab = document.documentElement.classList.contains('has-lab');      // set (sections.js) when the working models can show
   const how = (PICK_HOW[p.key] || []).filter(([k]) => HOW[k]);
   return `<div class="body">
       <p class="maker">${esc(p.brand)}<span>${esc(p.origin)}</span></p>
@@ -42,7 +42,7 @@ export function cardBody(p){
       <ul class="chips">${p.chips.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
       ${how.length ? `<details class="buy how">
         <summary>How to use it</summary>
-        <dl>${how.map(([k, note]) => `<div><dt>${esc(HOW[k].n)}</dt><dd><p>${esc(HOW[k].how)}</p><p><b>In real life</b>${esc(HOW[k].eg)}</p>${note ? `<p><b>On this watch</b>${esc(note)}</p>` : ''}${HOW[k].demo && lab ? `<p class="try"><a href="#lab-${esc(HOW[k].demo)}">Try it on a working model</a></p>` : ''}</dd></div>`).join('')}</dl>
+        <dl>${how.map(([k, note]) => `<div><dt>${esc(HOW[k].n)}</dt><dd><p>${esc(HOW[k].how)}</p><p><b>In real life</b>${esc(HOW[k].eg)}</p>${note ? `<p><b>On this watch</b>${esc(note)}</p>` : ''}${HOW[k].demo ? `<p class="try"><a href="${SITE_BASE}${pathOf('lab')}#lab-${esc(HOW[k].demo)}">Try it on a working model</a></p>` : ''}</dd></div>`).join('')}</dl>
       </details>` : ''}
       <details class="buy">
         <summary>Where to buy</summary>
@@ -78,7 +78,7 @@ export function list(){
 }
 export const params = () => ({f: pf === 'all' ? '' : pf, page: pageText(pages)});
 // A page link always names its page, so the link to page 1 shows page 1 rather than keeping the pages shown now.
-const href = page => hashOf('picks', {f: pf === 'all' ? '' : pf, page});
+const href = page => urlOf('picks', {f: pf === 'all' ? '' : pf, page});
 // grow: "Show more" added a page at the end, so only its cards are added, and the ones above stay as the reader left them
 // (a "Where to buy" opened, a photo loaded).
 function draw(grow){
@@ -115,7 +115,7 @@ export function init(){
     const b = e.target.closest('button'); if (!b) return;
     pf = b.dataset.k; pages = {a: 1, b: 1};
     try { localStorage.setItem('wbm-pf', pf); } catch(e) {}
-    draw(); setHash('picks', params());
+    draw(); setAddress('picks', params());
   });
   // "Show more" adds the next page under the cards shown, and the keyboard moves to the first new card.
   const box = $('pickPager');
@@ -123,7 +123,7 @@ export function init(){
     if (!e.target.closest('[data-more]')) return;
     const first = pages.b * SIZE;
     pages = {a: pages.a, b: pages.b + 1};
-    draw(true); setHash('picks', params());
+    draw(true); setAddress('picks', params());
     const c = card$(list()[first].key);
     if (c) { c.tabIndex = -1; c.addEventListener('blur', () => c.removeAttribute('tabindex'), {once: true}); c.focus({preventScroll: true}); }
   });
@@ -137,7 +137,7 @@ export function init(){
   draw();
   $('foot').textContent = FOOT;
 }
-// Show what an address says (#picks?f=chrono&page=2). A filter the buttons don't have is All.
+// Show what an address says (/picks/?f=chrono&page=2). A filter the buttons don't have is All.
 export function apply(q){
   const f = q.get('f') || 'all';
   pf = PF.some(([k]) => k === f) ? f : 'all';
@@ -150,7 +150,7 @@ export function show(p){
   if (pf !== 'all' && !(p.tags || []).includes(pf)) { pf = 'all'; moved = true; try { localStorage.setItem('wbm-pf', pf); } catch(e) {} }
   const at = Math.floor(list().indexOf(p) / SIZE) + 1;
   if (at < pages.a || at > pages.b) { pages = {a: at, b: at}; moved = true; }
-  if (moved) { draw(); setHash('picks', params()); }
+  if (moved) { draw(); setAddress('picks', params()); }
   return card$(p.key);
 }
 // The card for a pick, if it is on the page now.

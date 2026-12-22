@@ -247,6 +247,18 @@
   "timex-marlin": {
    "input": "452d8d3716ea512b",
    "sha": "80b77b99e20cb48c"
+  },
+  "citizen-tsuyosa": {
+   "input": "a03e25699d24ca4a",
+   "sha": "ed78ef4c96466c48"
+  },
+  "seiko-5-srpd": {
+   "input": "a2385681e932453a",
+   "sha": "cfaff20ad304bc01"
+  },
+  "studio-underd0g-watermel0n": {
+   "input": "c0a2a5b089a6b439",
+   "sha": "d96e08cb2242d75b"
   }
  },
  "brands": {
@@ -1982,5 +1994,27 @@
  "benchmarks": {
   "input": "ce4042d78e459407",
   "sha": "065276d018803846"
+ },
+ "pages": {
+  "home": {
+   "input": "9018f427195aeeae",
+   "sha": "ad2b9b2482e33d29"
+  },
+  "guide": {
+   "input": "2e75c7241a68174a",
+   "sha": "688a3f8781d33d65"
+  },
+  "picks": {
+   "input": "efc22c0de398ffb7",
+   "sha": "f1971414251d201d"
+  },
+  "lab": {
+   "input": "2c51c3a95901cbfd",
+   "sha": "af56845de0c0a028"
+  },
+  "brands": {
+   "input": "88cd20d74c23d5d1",
+   "sha": "b8e334645a5560ca"
+  }
  }
 }

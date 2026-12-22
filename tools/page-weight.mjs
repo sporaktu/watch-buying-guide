@@ -1,4 +1,4 @@
-// Measures what the guide costs a visitor: the bytes sent over the wire on the first load and after scrolling the
+// Measures what one of the guide's pages costs a visitor: the bytes sent over the wire on the first load and after scrolling the
 // whole page, how soon something is on screen, and what the console said. Optionally takes pictures of the page at
 // fixed places, to compare a change against main with --compare. Drives headless Chromium over the DevTools protocol
 // (tools/watch3d-browser.mjs), so there is nothing to install. Serve the site first with tools/serve.mjs, which
@@ -18,8 +18,8 @@
 // network to settle at each step. Bytes are as sent (gzipped where the server gzips), headers included, split into
 // the 3D watch (watch3d/), pictures, scripts, styles, fonts, data (JSON) and the rest.
 //
-// --shots DIR saves a picture of the window at each section (the top, How to buy, the picks, Try them out, Every
-// brand, the map and the brand list) with the masthead's dial frozen (?dial=1&time=10:08:30&date=2026-11-26&gl=0).
+// --shots DIR saves a picture of the top of every page of the site (js/pages.js), a brand's page, and the brand list and the
+// map at the top of the window, with the home page's dial frozen (?dial=1&time=10:08:30&date=2026-11-26&gl=0).
 // --compare prints how much each pair of pictures differs and exits 1 when any differs in more than 0.5% of its
 // pixels by more than 24 grey levels.
 // Exit status: 0 done (no console errors), 1 console errors or failed requests, 2 wrong usage.
@@ -27,12 +27,13 @@
 import { mkdirSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
+import { PAGES } from '../site/js/pages.js';
 
 const PROFILES = {
   desktop: { width: 1440, height: 900, scale: 1, mobile: false, cpu: 1, net: null },
   phone: { width: 412, height: 823, scale: 2.625, mobile: true, cpu: 4, net: { latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 } },
 };
-const PLACES = [['top', null], ['guide', '#guide'], ['picks', '#picks'], ['lab', '#lab'], ['index', '#index'], ['map', '#map'], ['rows', '#rows']];
+const PLACES = [...PAGES.map((p) => [p.id, p.path]), ['brand', 'brand/tudor/'], ['rows', 'brands/', '#rows'], ['mapbody', 'map/', '#map']];
 
 function args(argv) {
   const o = { profile: 'desktop' };
@@ -151,18 +152,12 @@ async function measure(o) {
       mkdirSync(o.shots, { recursive: true });
       await page.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       await page.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
-      const shotUrl = url + (url.includes('?') ? '&' : '?') + 'dial=1&time=10:08:30&date=2026-11-26&gl=0';
+      const root = new URL(await page.evaluate('window.WBM_BASE'), url).href;
       // Reduced motion stops the working models' demonstrations, so two pictures show the same frame.
       await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-      await page.goto(shotUrl);
-      await quiet(1500);
-      // Load every lazy picture first, so the pictures show the same thing whatever loads when.
-      for (let i = 0; i < 400; i++) {
-        const done = await page.evaluate('(() => { const b = scrollY; scrollBy(0, innerHeight); return scrollY === b; })()');
-        await sleep(60); if (done) break;
-      }
-      await quiet(1500);
-      for (const [name, sel] of PLACES) {
+      for (const [name, at, sel] of PLACES) {
+        await page.goto(root + at + (at ? '' : '?dial=1&time=10:08:30&date=2026-11-26&gl=0'));
+        await quiet(800, 15000);
         // A section can start part-way through a pixel, by a different fraction on two versions of the page whose sections
         // above differ in height, and the browser snaps the text and lines inside it to pixels from there. Move the section
         // (relative positioning, so nothing else moves) to start on a whole device pixel, and scroll it to the top.
