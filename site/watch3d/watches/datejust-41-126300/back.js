@@ -109,8 +109,8 @@ export async function buildBack({ M, F, report }) {
 
   add(disc(), M.brushed, 'case back, disc');
   add(ring, M.brushed, 'case back, ring');
-  add(merge([cone, graded(edges, (r) => r > R - 0.1 ? 0.1 : 1)]), F.caseAO, 'case back, polished cone and edges');
-  add(gutters, F.caseAO, 'case back, gutters');
+  add(merge([cone, graded(edges, (r) => r > R - 0.1 ? 0.1 : 1)]), F.backAO, 'case back, polished cone and edges');
+  add(gutters, F.backAO, 'case back, gutters');
   // closes the case from behind the dial
   add(lathe([[[15.45, 0.35], [15.45, 5]], [[15.45, 5], [0, 5]], [[0, 0.35], [15.45, 0.35]]], { segs: 96 }), M.dark, 'dark drum behind the dial');
 

@@ -91,6 +91,7 @@ export function makeFinish(M, rooms) {
   // --- case and crown: polished lug tops and flanks, both in the case's room ---
   F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
   F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading
+  F.backAO = tint(steel(M.polishedAO, rooms.back), 0xf0f1f2);       // the case back's polished cone and gutters
   F.lensRoom = rooms.lens;
   F.crown = tint(steel(M.polished, rooms.crown), 0xe9eaeb);
   F.crownAO = tint(steel(M.polishedAO, rooms.crown), 0xe9eaeb);
