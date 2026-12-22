@@ -23,7 +23,7 @@ export const STRAP = {
   inner: [[-0.15, -3.05], [1.6, -1.5], [3.4, -1.35], [4.7, -3.15], [8.4, -3.25], [9.6, -2.5], [9.8, -1.4], [11.6, -1.4], [12.9, -3.15], [16.5, -3.25], [17.6, -2.5], [18.0, -1.3]],
   // [D] half the width at distance s from a joint: stepped at the ribs, then a long taper
   half: [[-1.35, 13.2], [3.0, 13.1], [6.3, 12.2], [8.4, 12.1], [12.0, 11.8], [14.6, 11.2], [16.7, 11.1], [27.8, 10.2], [38.9, 9.75], [46, 9.45], [140, 9.45]],
-  dimples: [[4.0, 8.75], [12.2, 7.7]],   // [D] [s, +-x] the round dents in the ribs
+  dimples: [[3.0, 8.85], [11.2, 7.8]],   // [D] [s, +-x] the round dents in the ribs, laid over the drawing's front view
   dimpleR: 1.75, dimpleFloor: 1.1, dimpleDeep: 0.7,   // [D, depth E]
   panel: { from: 20.5, half: 6.3, deep: 0.3, r: 1.6, beyond: 16.9 },   // [D] the sunk panel the holes stand in; it ends this far past P [R]
   holes: 12, hole0: 25.3, holePitch: 6.7, holeW: 4.4, holeL: 2.4,     // [D] the first and the pitch; [R] count and size

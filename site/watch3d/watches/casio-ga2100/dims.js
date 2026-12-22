@@ -14,7 +14,8 @@ export const D = {
   // --- the octagon (bezel.js): sharp corners of its foot, [x, y]; its edges bow out a little
   oct: [[9.85, 19.85], [20.2, 8.15]],   // [D] the two corners of one quarter
   octMidY: 20.55, octMidX: 20.6,        // [D] the middle of the edge at 12 and at 3
-  octR: 1.3,            // [D] corners rounded in plan
+  octR: 2.1,            // [D] corners rounded in plan: the drawing marks where each arc begins and ends (9.05, 19.8; y = 8.4 and 7.3 from the side)
+  octBow: 0.18,         // [D] the slanting edges bow out by this in their middle
   octFoot: 7.73,        // [D] the octagon's wall stands on the cover here
   octDraft: 0.28,       // [D] the wall leans in by this much up to the rounding
   octRound: 0.9,        // [D] the rounding of its top edge, in plan ...
@@ -37,14 +38,11 @@ export const D = {
     [20.5, 9.9], [21.05, 7.25],                                                           // the button's well [D, its floor E]
     [22.45, 5.5], [22.7, 5.0], [22.7, 0],                                                 // the guard and the flank
   ],                    // [D]
-  coverTop: 7.45,       // [D] the ribs' and guards' upper edge, under the octagon's foot
-  wallTop: 6.3,         // [D] below this the flank is upright; above it leans in to the octagon
-  coverFoot: 0.45,      // [D] the ribs' lower edge; the body goes on to z = 0 set in by about 0.6
   skirt: [[20.5, 7.73], [22.36, 6.24], [23.66, 4.68], [23.72, 3.83], [24.25, 2.84]],     // [D] [|y|, z] of the skirt's back, at 12 and 6
   joint: [[24.06, 2.71], [21.8, 0.38]],                                                  // [D] [|y|, z] the slanting face the strap's end lies against
   skirtHalf: 13.3,      // [D] half the skirt's width where the strap meets it
-  button: { x: 21.0, y: 9.8, z: 3.4, turn: 21.5, faceR: 1.87, r: 2.23, holeR: 2.5 },     // [D] turn: its axis, degrees from 3 towards 12
-  sideScrew: { x: 14.3, y: 20.2, z: 2.98, turn: 19, holeR: 1.54, r: 1.13 },              // [D] the four that hold the cover, cross heads
+  button: { x: 21.0, y: 9.8, z: 3.4, turn: 21.5, faceR: 1.87, r: 2.23, holeR: 2.38, sunk: 0.27 },     // [D] turn: its axis, degrees from 3 towards 12; sunk: the face lies this much further in along it
+  sideScrew: { x: 14.3, y: 20.2, z: 2.98, turn: 19, holeR: 1.4, r: 1.2 },                // [D, R] the four that hold the cover, cross heads; the drawing's ring, 1.54, is the edge of the hole's bevel
 
   // --- the back (back.js): a steel plate, four ears, four cross-head screws, the middle pressed out
   plateR: 17.9,         // [R] CATALOG back

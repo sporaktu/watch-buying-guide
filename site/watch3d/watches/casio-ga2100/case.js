@@ -10,7 +10,7 @@ import { DEG, lathe, xform } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { makeSoup, octQuarter, part } from './bezel.js';
 
-// NOT IN DIMS, all read off the drawing's side view (lines at z) and front view (lines at x), but where a picture is named.
+// This part's own figures, all read off the drawing's side view (lines at z) and front view (lines at x), but where a picture is named.
 const SHOULDER = { round: 0.6, drop: 0.74 };   // the edge from shoulder to wall: 0.55 to 0.65 in, 0.7 to 0.8 down (z 7.1 to 6.38 at the flank)
 const SLOPE = { top: 1.06, run: 1.5 };         // the wall ends at z = 1.06; from there a slope of 35 degrees runs in 1.5 to z = 0
 const RAY = 32.5 * DEG;                        // the notches' walls all run this way (34 and 31 degrees in D.outline)
@@ -19,9 +19,9 @@ const NOTCH_Z = [[0.85, 5.8], [0.95, 6.1], [1.2, 6.45], [1.75, 6.8], [2.2, 6.95]
 const WELL = { lean: 0.7, foot: 0.2, round: 0.18 };   // the button's hollow leans back 0.7 up to the shoulder, and its foot is at z = 0.2
 const SEAM = [[11.6, 21.7], [12.35, 18.2], [12.9, 16.75], [13.25, 16.3], [18.5, 10.3], [19.05, 9.65], [19.5, 9.0], [19.7, 8.2], [19.7, 0]];   // where cover and case meet (Directness's back, 22 px a mm)
 const LIP = { r: 18.4, foot: 18.85, z: -0.5, side: 12.5, end: 17.7, ear: 13.4 };   // the case's raised ring round the plate, and the bed under the plate's ears
-const HOLE = { screw: 1.4, head: 1.2, edge: 0.14, button: 2.38, well: 2.4 };       // the drawing's rings (1.54, 2.5) are the outer edges of the holes' bevels (Feldmar's side)
+const HOLE = { screw: D.sideScrew.holeR, head: D.sideScrew.r, edge: 0.14, button: D.button.holeR, well: 2.4 };   // edge: the holes' bevels (Feldmar's side)
 const BEVEL = 0.12;         // [E] the eased edges of the ribs
-const SINK = 0.27;          // the buttons' faces lie this much further in than D.button's x and y (front view: 20.1, 11.3 to 21.65, 7.5)
+const SINK = D.button.sunk;
 const ROWS = 12, STEPS = Array.from({ length: 11 }, (_, i) => i / 10);   // points down a wall, and over the shoulder
 
 const leaning = (z) => Math.min(1, Math.max(0, (z - SLOPE.top) / 6)) ** 2;   // most of the lean lies above the button

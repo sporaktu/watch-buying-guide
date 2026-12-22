@@ -81,3 +81,6 @@ Nothing else glows. The display's light is a lamp, on only while LIGHT is presse
 - The hour hand covers part of the day ring about 10 o'clock, and the hands cover the display twice an hour, as on the real watch. The real one can move its hands
   aside; this one cannot.
 - Cut words on the bezel are darkened to read as deep; on the real watch it is only shadow.
+- On a 215 mm wrist the band passes over the buckle's far bar instead of under it, and on a 160 mm wrist the long piece lies in the short one beside the loop.
+  The wrist view slides the long piece as one, with its climb over the buckle; the Pembroke III does the same. The cure belongs in the kit.
+- In the display case, seen from low on the left or from below, the bezel's wall and the lower skirt fall close to black: black resin turned away from every lamp.

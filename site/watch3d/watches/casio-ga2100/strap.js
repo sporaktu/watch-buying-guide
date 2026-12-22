@@ -15,12 +15,10 @@ import { D } from './dims.js';
 import { STRAP, solveStrap, halfWidthAt } from './band.js';
 import { GRAIN_TILE } from './finish.js';
 
-// NOT IN DIMS: the dents sit nearer the case than STRAP.dimples has them (s 4.0 and 12.2): laid over the drawing's front view, the
-// rings' middles fall at s 3.0 and 11.2, x 8.85 and 7.8 [D].
-const DENTS = [[3.0, 8.85], [11.2, 7.8]];
-// NOT IN DIMS: the short piece has the same holes in the same places [D: one under its loop, two over it; R: one just past the tail].
+const DENTS = STRAP.dimples;
+// The short piece has the same holes in the same places [D: one under its loop, two over it; R: one just past the tail].
 const SHORT_HOLES = 7, SHORT_PANEL_END = 3.2;   // [E] how many are left between the ribs and the buckle; its panel ends this far before P
-// NOT IN DIMS: the sunk panel on the wrist side, seen on Directness's picture of the slide pin; its depth is an estimate.
+// The sunk panel on the wrist side, seen on Directness's picture of the slide pin; its depth is an estimate.
 const UNDER_DEEP = 0.25;
 const EDGE_OUT = 0.6, EDGE_IN = 0.45;            // [D] rounding of the long edges, outside and on the wrist side
 const R_OUT = [0.62, 0.9, 0.8, 0.8, 0.6, 1.0, 1.35, 0.8, 0.72, 0.6, 1.0, 1.35];   // [D; R: Feldmar's side view] the zigzag's corners, one for each
@@ -32,7 +30,7 @@ const RIM = 0.3;                                 // [D] rounding of a hole's rim
 const SLOT = { half: 1.98, back: 2.0, r: 1.1, rim: 0.18 };   // [D] the slot in the short piece's end for the buckle's tang
 const NEST = { deep: 0.9, air: 0.06, ramp: 0.9 };            // [E] the short piece is thinner under its loop, so that the loop ends flush on the wrist
 const LOOP = { gap: 0.1, r: 1.1, rUnder: 0.75, rIn: 0.35, edge: 0.35, rim: 0.25 };   // [D, R] the loop's corners and edges
-// NOT IN DIMS: the tongue and what is in it [R: Directness's picture of the slide pin, 46 px a mm there]
+// The tongue and what is in it [R: Directness's picture of the slide pin, 46 px a mm there]
 const TONGUE = { half: 8, tip: 16.5, edge: 0.35 };
 const WINDOW = { x: 3.4, y: 20.4, half: [2.6, 1.95], r: 0.45, rim: 0.2 };
 const PIN = { y: 21.25, z: -0.55, r: 0.58, knob: [1.0, 20.35, -0.95], knobR: 0.5 };  // knob: x from the window's middle, y, z

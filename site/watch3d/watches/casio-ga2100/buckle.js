@@ -8,7 +8,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, gridGeo, lathe, merge, xform } from '../../kit/geo.js';
 import { solveStrap, STRAP } from './band.js';
 
-// NOT IN DIMS, all [R] off that picture, good to about 0.3 mm
+// All [R] off that picture, good to about 0.3 mm
 const ARM_END = 10.55;       // the arms' middle, this far from the strap's middle at P; STRAP.frame.out gives the far bar's end of them
 const CORNER = 3.5;          // the corners' radius along the middle of the bar
 const EDGE = 0.42;           // how far the polished edge reaches in on the far bar; on the arms it widens until the satin runs out in a point

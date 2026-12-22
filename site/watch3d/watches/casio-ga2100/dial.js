@@ -16,25 +16,25 @@ import { line, place } from './letters.js';
 
 const EASE = 0.07;        // [E] the rounding of the plate's edges
 const LOW = D.troughZ - 0.05;     // walls run on to here, under the floor
-// NOT IN DIMS: the blocks at 8 and 10 begin further out than their neighbours, so that they clear the day dial's half ring: their
+// The blocks at 8 and 10 begin further out than their neighbours, so that they clear the day dial's half ring: their
 // notches begin at 11.33 in the drawing, those of 1, 2, 7 and 11 at 10.73.
 const BLOCK = { ...D.markers, 8: { ...D.markers[8], r0: 11.65 }, 10: { ...D.markers[10], r0: 11.65 } };
-// NOT IN DIMS: the blocks at 4 and 5 end in a slanting face, parallel to the display's edge at half past 4: this far from the axis [D, R]
+// The blocks at 4 and 5 end in a slanting face, parallel to the display's edge at half past 4: this far from the axis [D, R]
 const SLANT = { foot: 11.85, notch: 11.6 };
-// NOT IN DIMS: air beside a block in its notch: 0.18 at the narrow ones, 0.29 at 12, 3 and 6; D.notchGap is the air before it [D]
+// Air beside a block in its notch: 0.18 at the narrow ones, 0.29 at 12, 3 and 6; D.notchGap is the air before it [D]
 const sideAir = (h) => (h % 3 ? 0.18 : 0.29);
-// NOT IN DIMS: the blocks' second crease and end, where they are nearly level again [D for r, E for z]
+// The blocks' second crease and end, where they are nearly level again [D for r, E for z]
 const BEND = { r2: 14.45, z2: 7.98, r3: 14.96, z3: 8.04 };
-// NOT IN DIMS: the notched ring first rises as a wall (13.8 to 14.1), then come its two slopes, then a steep rim from 15.75 [D for r, E for z]
+// The notched ring first rises as a wall (13.8 to 14.1), then come its two slopes, then a steep rim from 15.75 [D for r, E for z]
 const RING = { r0: 13.8, r1: 14.1, z1: 6.8, rim: 15.75, rimZ: 7.85, line0: 14.36, line: 0.36, deep: 0.14 };
-// NOT IN DIMS: a minute mark across: a thin bar standing 0.05 proud between two narrow cuts [R: two dark lines 0.23 apart; Casio's lit picture]
+// A minute mark across: a thin bar standing 0.05 proud between two narrow cuts [R: two dark lines 0.23 apart; Casio's lit picture]
 const MARK = [[-0.21, 0], [-0.18, 0.03], [-0.17, RING.deep], [-0.115, RING.deep], [-0.105, 0], [-0.095, -0.03], [-0.07, -0.05]];
 const slope = (r) => D.ringStepZ + (r - D.ringStepR) * (RING.rimZ - D.ringStepZ) / (RING.rim - D.ringStepR);
-// NOT IN DIMS: the light panel [D for r, E for z]
+// The light panel [D for r, E for z]
 const PANEL = { r0: 13.47, r1: 14.62, z0: 7.0, z1: 7.22, hollow: 0.035 };
-// NOT IN DIMS: the display's surround. cut: the opening in the plate; tray: the sunk grey piece with DST, HND, MUTE, ALM, SIG [D for x and y, E for z]
+// The display's surround. cut: the opening in the plate; tray: the sunk grey piece with DST, HND, MUTE, ALM, SIG [D for x and y, E for z]
 const TOP_Y = -1.68, LEFT_X = -3.32, FOOT_Y = -10.34, SLANT_C = 15.55, HND_Y = -4.5, FALL_C = 4.37, TRAY_Z = 5.5, TRAY_R = 12.92;
-// NOT IN DIMS: the half ring's face ends at 5.2 and a lip goes on to 5.66; the ticks on the disc [D, R]
+// The half ring's face ends at 5.2 and a lip goes on to 5.66; the ticks on the disc [D, R]
 const DAY = { faceR: 5.2, lipR: 5.66, tick: [2.6, 3.42, 0.2], tickDeep: 0.14, edge: 0.11 };
 const PRINT_UP = 0.015;
 

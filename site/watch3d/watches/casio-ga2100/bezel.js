@@ -7,15 +7,11 @@ import { D } from './dims.js';
 import { GRAIN_TILE } from './finish.js';
 import { arcLine, line } from './letters.js';
 
-// NOT IN DIMS: the corners' round in plan, 2.1: the drawing marks where each arc begins and ends (front view 9.05, 19.8 and side view
-// y = 8.4 and 7.3), a chord of 1.3 to 1.4 over a turn of 38 degrees. D.octR says 1.3.
-const CORNER_R = 2.1;
-// NOT IN DIMS: the slanting edges bow out too, by 0.18 in their middle (the drawing's line passes 15.0, 14.3).
-const BOW = 0.18;
+const CORNER_R = D.octR, BOW = D.octBow;
 const RIM = 0.2;            // [E] the round of the opening's edge
 const BURY = 0.5;           // how far the wall runs on down inside the cover
 
-// NOT IN DIMS: the words, read off the drawing. Each stands on an arc: about the dial's own centre for the four buttons, about a centre
+// The words, read off the drawing. Each stands on an arc: about the dial's own centre for the four buttons, about a centre
 // far below (above) for the two long ones, which follow the bowed edge. r: that arc at the middle of the capitals; at: where its middle
 // lies on the face; deg: the clock angle there; fit: the length over all; cap: the capitals' height; inward: tops towards the dial.
 const WORDS = [

@@ -84,8 +84,9 @@ export async function build({ M, renderer, frozen = false }) {
   for (const [name, object] of Object.entries((built.case && built.case.buttons) || {})) {
     const [ax, ay] = object.userData.axis, x = object.position.x, y = object.position.y;
     // From the front only a sliver of a button shows, too little for a finger: a zone nobody sees stands out from it, 5 mm by 8 by 8 (a button's own +Z is its axis).
-    const zone = new THREE.Mesh(new THREE.BoxGeometry(8, 8, 5), new THREE.MeshBasicMaterial());
-    zone.name = `press zone ${name}`; zone.visible = false; zone.position.z = 2.6; object.add(zone);
+    // It stands upright, so no corner of it hangs lower than the steel back: the wrist view counts it as a part and would hold the watch off the skin.
+    const zone = new THREE.Mesh(new THREE.BoxGeometry(8, 8, 5), new THREE.MeshBasicMaterial({ visible: false }));
+    zone.name = `press zone ${name}`; zone.visible = false; zone.position.z = 2.6; zone.rotation.z = Math.atan2(ay, ax); object.add(zone);
     press.push({
       object,
       down() { object.position.set(x - ax * PRESS_IN, y - ay * PRESS_IN, object.position.z); if (module.down[name]) module.down[name](now); },
