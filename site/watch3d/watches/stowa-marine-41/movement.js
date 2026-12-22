@@ -96,6 +96,7 @@ const trays = (finish) => (name, into) => {
   };
   const done = () => {
     for (const [key, list] of Object.entries(lists)) {
+      if (!finish.mats[key]) throw new Error(`no finish called ${key}`);      // three.js would draw it plain white
       const o = new THREE.Mesh(merge(list), finish.mats[key]);
       o.name = `${name}, ${key}`; o.receiveShadow = true;
       into.add(o);

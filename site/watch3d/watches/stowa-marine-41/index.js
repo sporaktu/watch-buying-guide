@@ -33,6 +33,7 @@ export const about = {
   label: '3D model of a polished steel marine watch with a white lacquer dial, black Arabic numerals, a small seconds dial at 6 and blued hands, on a steel mesh bracelet. Drag to turn.',
   hint: 'Drag to turn. Scroll or pinch to come closer.',
   caption: 'After the Stowa Marine Original 41, Arabic numerals.',
+  views: { back: { dir: [0.6, 0.1, -0.79], dist: 174, target: [0, 0, -19] } },      // the kit's own cuts the clasp off at the edge
   // The bands it can wear, the default first. The maker sells it on either.
   straps: [{ id: 'mesh', name: 'Steel mesh' }, { id: 'leather', name: 'Black leather' }],
 };

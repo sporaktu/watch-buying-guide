@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 /** Colours read off the maker's pictures and Monochrome's photographs, sRGB; research/watch3d/stowa-marine-41.md. */
 export const COL = {
   steel: 0xc9cbcd,
+  script: 0xc79a3c,
   hand: 0x313f55, handEdge: 0x46668c,      // [R] heat-blued steel: near black-blue in shade, bright blue where a lamp catches it
   lacquer: 0xf3f3f2,                       // [R] the dial, 243 to 245 grey
   ink: 0x222222,                           // [R] numerals and track
@@ -49,7 +50,9 @@ export function makeFinish(M) {
   mat('hand', lifted(metal(COL.hand, 0.16), 0.03, 0.03));
   mat('handEdge', lifted(metal(COL.handEdge, 0.12), 0.04, 0.04));
   mat('post', lifted(metal(0xd2d3d4, 0.12)));                        // the pinions' ends
-  // the movement's own finishes are in movement-finish.js
+  mat('fine', lifted(metal(0xc6c8ca, 0.2)));                         // plain polished steel parts of the movement
+  mat('script', lifted(metal(COL.script, 0.3), 0.08, 0.08));         // the gold filling of the engraved Stowa
+  // the movement's other finishes are in movement-finish.js
   F.dispose = () => { for (const m of own) m.dispose(); };
   return F;
 }
