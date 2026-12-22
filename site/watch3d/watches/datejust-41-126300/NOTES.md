@@ -63,10 +63,11 @@ what lies under it, hands included, as they pass.
 
 | Part | Material | Colour | Strength | Source |
 |---|---|---|---|---|
-| Ten batons | `F.lume` | #009ea7 | 1 | the maker's night picture, one flat colour |
-| Hour and minute hand strips | `F.lume` | #009ea7 | 1 | the same |
+| Ten batons | `F.lume` | #009ea7 | 0.5 | the maker's night picture, one flat colour |
+| Hour and minute hand strips | `F.lume` | #009ea7 | 0.5 | the same |
 
-Nothing else glows: not the seconds hand, the coronet, the date or the print.
+Nothing else glows: not the seconds hand, the coronet, the date or the print. Half strength, because the kit adds a halo to the glow
+and at full strength the two clip to plain cyan.
 
 ## Tricks, stated
 
