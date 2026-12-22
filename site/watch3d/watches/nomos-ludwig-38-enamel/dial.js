@@ -44,13 +44,17 @@ function paint(x, D, ink) {
   // words
   x.save(); x.translate(0, D.nameY); nomos(x, D.nameCap, { weight: 0.155 }); x.restore();
   x.save(); x.translate(0, D.townY); town(x, D.townCap, { weight: 0.155 }); x.restore();
-  monoArc(x, 'MADE IN GERMANY', D.madeR, 180, D.madeCap, { inward: true, span: 2 * D.madeHalf, weight: 0.13 });
+  monoArc(x, 'MADE IN GERMANY', D.madeR, 180, D.madeCap, { inward: true, span: 2 * D.madeHalf, weight: 0.175 });
 }
 
 export function buildDial({ D, F, renderer, frozen, report }) {
   const group = new THREE.Group(), began = performance.now(); group.name = 'dial';
   const { c, x } = mmCanvas(SIZE, REACH);
   x.fillStyle = '#ffffff'; x.fillRect(-REACH, -REACH, 2 * REACH, 2 * REACH);
+  // the sunk floor is a shade greyer than the dial (244 against 247 on front), a little more under the step's upper edge
+  const floor = x.createLinearGradient(-2.2, D.subY + D.subR, 1.2, D.subY - D.subR);
+  floor.addColorStop(0, '#eeeef0'); floor.addColorStop(0.22, '#f6f6f7'); floor.addColorStop(1, '#fafafa');
+  x.fillStyle = floor; x.beginPath(); x.arc(0, D.subY, D.subR, 0, 2 * Math.PI); x.fill();
   paint(x, D, `#${F.COL.ink.toString(16).padStart(6, '0')}`);
   const map = new THREE.CanvasTexture(c);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 8;
