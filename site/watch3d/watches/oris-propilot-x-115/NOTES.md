@@ -123,11 +123,22 @@ The clasp's blade is seen on two pictures only, half open: its length and curve 
 
 ## Measures
 
-MEASURES
+Compared with the maker's three front pictures from the same place (render against photo): markers -1.1 to 0.0 %, small seconds
+down -1.6 to -0.4 %, power reserve down -1.3 to -1.0 %, ORIS to BIG CROWN -0.7 to -0.5 %, bezel -1.4 to +1.9 %, lugs -2.2 to
++1.2 %, crown to the far side of the bezel +0.7 to +1.6 %. The outlines of the calibre's back lie on four photographs.
+
+417,504 triangles, 179 draw calls, 125 geometries, 17 textures on the page in the original light. Bracelet: 20 pins, 18 links,
+169.4 mm round, 21.4 mm wide at the lugs and 17.8 at the clasp.
 
 ## Checks run on the finished watch
 
-CHECKS
+- `node tools/watch3d-loopcheck.mjs . oris-propilot-x-115`: PASS, and seen to fail when a link was lengthened on purpose.
+- `checkDims()`: empty, and seen to fail when a height was changed on purpose.
+- `tools/watch3d-shots.sh`, strict: all views exit 0 with no warnings, in the original light, in the display case and at night.
+- The flat dial: `tools/flat-stills.mjs` finds three hands (once a minute, 12 hours, an hour); it draws with and without WebGL.
+- Holding the crown was watched on the page: it turns, the coils close up, the reserve hand climbs, and it eases back upright.
+- The wrist view (W) was looked at from the front and the side.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`.
 
 Close-up cameras (name=az,el,distance,x,y,z), for `tools/watch3d-shots.sh`: dial=0,0,40,0,0,7.7 oris=0,-12,32,0,9,7.7
 reserve=12,-14,34,8,1,7.7 seconds=-14,-18,32,-6,-5,7.7 words=0,-22,32,0,-11,7.7 barrel=-8,22,34,0,6,6
