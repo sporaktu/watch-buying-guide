@@ -107,7 +107,7 @@ export function makeFinish(M, renderer) {
   for (const m of [mirror, mirrorAO]) {
     Object.assign(m, { envMap: head, envMapIntensity: 1.35, roughness: 0.055 });
     m.userData.sparkle = { room: 'sharp', strength: 1.1 };
-    cased(m, 'head', '0.13 + 0.06 * to.y + 0.05 * to.z');
+    cased(m, 'head', '0.21 + 0.05 * to.y + 0.05 * to.z');
   }
   // Rhodium of the hands and markers: diamond-cut, so its facets go from black to white; the ceiling keeps the white from
   // burning into the lume beside it.

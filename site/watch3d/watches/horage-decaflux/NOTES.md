@@ -140,10 +140,10 @@ Unchanged: the kit's lamps, exposure and room.
 |---|---|
 | Triangles | 502,243 |
 | Draw calls | 76 |
-| On screen after | 2.1 s |
+| On screen after | 2.0 s |
 | Frame rate while turned | 60 a second (the screen's own limit in this browser) |
 | Case | 40.0 x 9.98 mm, 46.0 lug to lug, by `checkDims()` |
-| Outline against the shop's front photograph | within 2% from 10 to 20 mm above and below the middle, 4 to 5% (half a millimetre a side) at the lugs' rounded corners. The viewer cannot stand as far away as the shop's camera did, so this is worked out from the sizes for a camera 400 to 800 mm away (`farfront.mjs`, own script); the same sums for 150 mm agree with a measured shot from there to 0.5% |
+| Outline against the shop's front photograph | within 3% at fifteen heights from 30 mm above to 30 mm below the middle, lugs within 2%; shot from 520 mm, the farthest the viewer goes, because from close by perspective pulls the lugs in. One more height cannot be read: pale steel meets the white page |
 | Bracelet | 23 links, 185.9 mm round with the head, 21.9 to 15.8 mm wide, largest turn at a joint 20.1 degrees |
 
 ## Checks run
@@ -155,9 +155,11 @@ NVIDIA RTX 5090 through ANGLE, headless Chromium, 1440 x 900 at scale 2, clock 1
   segments.
 - `tools/behave.mjs` (own script): the hands show the machine's time, the seconds hand steps in sevenths, a press on the back glass
   spins the rotor. The W key puts the watch on the wrist and takes it off again.
+- `tools/random-pick-check.mjs`: passes, and all 52 listed watches came up in 300 random picks. `tools/stamp.mjs` stamps a copy of the site without complaint.
 - Wrist view from four places, flat dial from the still at 10:08:30 and at 23:59:58 on the 1st of a month, and running: clean console.
-- Polished faces in the six views (`darkfaces.mjs`, own script): one part is flagged, the ring round the dial, which mirrors the near-black
-  dial (51 of 255 at its darkest) as it does on the photograph. All others pass.
+- Polished faces in the six views (`darkfaces.mjs`, own script), in the studio light and in the display case: only the ring round the dial is
+  over the limit, because it mirrors the near-black dial (44 of 255 at its darkest), as on the photograph. A few spots, six blocks at most in
+  a view, lie in and beside the shaded grooves between the crown's teeth.
 - The GMT-Master II draws 736,705 triangles in 253 draw calls before and after. No kit file was touched.
 
 ## Not checked

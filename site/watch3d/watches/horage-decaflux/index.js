@@ -8,7 +8,7 @@
 //   Clone a material before changing it. Group names are fixed:
 //   case.js     buildCase      'case'      z 0 to D.caseTop: the mid-case, its brushed flank carried on into the four lugs in one
 //                                          sweep (M.brushed), the polished lug tops between lugOut and lugTop, the round
-//                                          polished lug ends, the walls between the lugs, the underside (polished, as on B); the crown with
+//                                          polished lug ends, the walls between the lugs, the underside (polished, as on p-back-DFP021.jpg); the crown with
 //                                          its twelve teeth and tube, and the H on its satin face. Open inside r 17 above
 //                                          z = 4.4, and inside D.backBevelR below z = 0.6.
 //   bezel.js    buildBezel     'bezel'     everything above D.caseTop outside the dial: the thin polished band, the domed bezel with
