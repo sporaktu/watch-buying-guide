@@ -45,9 +45,9 @@ function along(table, t) {
   return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[1] + (u3 - u2) * m1;
 }
 // The lug from the front, [y, x]: the ridge where the flat top meets the bevel, and the outer edge, which runs out of the
-// round of the case at y = 10 [R, to about 0.1 mm]. Then [y, drop]: how far the bevel falls [E, from the side macros].
+// round of the case near y = 11 [R, to about 0.1 mm]; below that the lug lies inside the case. Then [y, drop]: how far the bevel falls [E, from the side macros].
 const RIDGE = [[9, 16.9], [10, 16.45], [12, 15.35], [14, 14.6], [17, 13.75], [19.6, 13.0], [22.5, 12.3], [23.1, 12.15]];
-const OUTER = [[9, 17.5], [10, 17.03], [12, 15.95], [14, 15.2], [17, 14.3], [19.6, 13.55], [21, 13.25], [22, 13.1], [23.1, 12.95]];
+const OUTER = [[9, 17.3], [10, 16.92], [12, 15.95], [14, 15.2], [17, 14.3], [19.6, 13.55], [21, 13.25], [22, 13.1], [23.1, 12.95]];
 const DROP = [[9, 0.3], [12, 0.45], [15, 0.7], [18, 0.95], [21, 1.1], [23.1, 1.15]];
 const LUG_FROM = 9.2, STATIONS = 48, SLANT = 1.1 / 2.1;
 
@@ -64,11 +64,12 @@ function lug(sx, sy) {
   };
   const edges = Array.from({ length: STATIONS }, (_, i) => {
     const r = on(RIDGE, i), o = on(OUTER, i), drop = along(DROP, y0(i));
-    const hi = lugTop(o[1]) - drop, lo = lugUnder(o[1]);
+    const start = Math.max(0, 1 - (o[1] - LUG_FROM) / 3);        // the lower edge, too, starts inside the case
+    const hi = lugTop(o[1]) - drop, lo = lugUnder(o[1]) + 0.3 * start, x = o[0] - 0.15 * start;
     return {
       a: [inner, y0(i), lugTop(y0(i))], r: [...r, lugTop(r[1])], o: [...o, hi],
-      m: [o[0] - 0.02, o[1], (hi + lo) / 2], f: [o[0] - 0.09, o[1], lo + 0.45],
-      g: [o[0] - 0.18, o[1], lo + 0.17], h: [o[0] - 0.42, o[1], lo], b: [inner, y0(i), lugUnder(y0(i))],
+      m: [o[0] - 0.02, o[1], (hi + lo) / 2], f: [x - 0.09, o[1], lo + 0.45],
+      g: [x - 0.18, o[1], lo + 0.17], h: [x - 0.42, o[1], lo], b: [inner, y0(i), lugUnder(y0(i))],
     };
   });
   const run = [0];
