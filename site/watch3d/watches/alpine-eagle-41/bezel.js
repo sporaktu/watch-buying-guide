@@ -8,7 +8,7 @@ import { D } from './dims.js';
 // Each screw: [direction, clockwise from 12; its slot's angle, anticlockwise from 3 o'clock]. The slots were read by
 // turning a line about each head's middle until it lay darkest: they stray up to 2 degrees from the tangent.
 const SCREWS = [[-1, 0, 13.5], [1, 0, -11.5], [-1, 90, -77], [1, 90, -100.5], [-1, 180, 13.5], [1, 180, -11.5], [-1, 270, -78.5], [1, 270, -103]];
-const HOLE_R = 1.09, HEAD_R = 1.0;   // NOT IN DIMS: the fine dark ring runs from 0.98 to 1.08; screwHeadR (1.05) lies inside it
+const HOLE_R = D.screwHoleR, HEAD_R = D.screwHeadR;   // the fine dark ring runs from 0.98 to 1.08 on the front picture
 const SLOT = 0.33, SLOT_D = 0.3;     // slot width on the front picture (15 px); depth estimated
 const SEGS = 256;
 

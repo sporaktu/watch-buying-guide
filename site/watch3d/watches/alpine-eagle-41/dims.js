@@ -11,9 +11,11 @@
 export const D = {
   // --- mid-case (case.js): a barrel, brushed 12 to 6 on top and round the flanks, polished chamfers ---
   caseW: 41.0,          // [M] across the flank blocks at 9 and 3
-  caseTop: 6.0,         // [R] the flat top the bezel stands on (side picture)
+  caseTop: 6.0,         // [R] top of the round polished step the bezel stands on (side picture, 5.36 to 6.05)
+  stepR: 20.0,          // [R] that step's radius
+  lugZ: 5.36,           // [R] the lugs' level brushed top, under the step
   caseUnder: 0.85,      // [R] the barrel's own underside (side picture): level out to underY, then it sweeps down to the lug's end
-  flankTop: 5.35,       // [R] the brushed flank's upper edge; the polished chamfer runs from here to caseTop
+  flankTop: 5.35,       // [R] the brushed flank's upper edge at its lowest; case.js has the chamfer's width and drop along the case
   underChamfer: 0.2,    // [R] the thin bevel round the underside's edge: the flank runs down to caseUnderAt(y) + this
   shoulderY: 20.4,      // [R] the top is level to here, then falls straight to the lug's end
   endTopY: 23.5,        // [P] 47.0 lug to lug (2 x 23.5), the upper corner of the end face
@@ -37,7 +39,8 @@ export const D = {
   bezelTop: 8.15,       // [R]
   screwR: 17.25,        // [R] the eight screws' circle
   screwDeg: 12.4,       // [R] each stands this far either side of 12, 3, 6 and 9
-  screwHeadR: 1.05,     // [R] slotted heads, polished, flush; every slot lies along the bezel's tangent
+  screwHeadR: 1.0,      // [R] slotted heads, polished, flush; every slot lies along the bezel's tangent
+  screwHoleR: 1.09,     // [R] the fine dark ring round each head
   // --- crystal and rehaut (bezel.js) ---
   glassR: 14.95,        // [R]
   glassTop: 8.5,        // 9.70 over all from backZ
@@ -49,7 +52,7 @@ export const D = {
   crownR: 3.5,          // [P] 7 mm across
   crownX0: 20.3,        // [R] start of the fluted body
   crownX1: 23.6,        // [R] its end face, with the compass rose in relief
-  crownFlutes: 10,      // [R] counted on the side picture, lobe by lobe (case.js counts again)
+  crownFlutes: 9,       // [R] the side picture unwrapped round the crown: valleys at 2, 43, 83 ... 323 degrees
   // --- dial (dial.js) ---
   dialZ: 5.5,           // [E] the stamped face
   dialR: 14.45,         // [R] visible edge, under the foot of the rehaut
@@ -100,7 +103,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 /** Height of the case's top at |y|: level, then a straight fall to the end. */
 export function caseTopAt(y) {
   const t = clamp01((Math.abs(y) - D.shoulderY) / (D.endTopY - D.shoulderY));
-  return D.caseTop + (D.endTopZ - D.caseTop) * t;
+  return D.lugZ + (D.endTopZ - D.lugZ) * t;
 }
 /** Height of the case's underside at |y|. */
 export function caseUnderAt(y) {
@@ -141,7 +144,7 @@ export function checkDims() {
   need(D.secondsZ - D.secondsT - D.minuteZ >= 0.1 - 1e-9, 'the seconds hand is less than 0.1 over the minute hand');
   need(D.glassUnder - D.capZ >= 0.2 - 1e-9, 'the hands are less than 0.2 under the crystal');
   need(D.caseTop < D.bezelUnder && D.bezelUnder < D.bezelEdgeZ && D.bezelEdgeZ < D.bezelTop, 'the bezel heights are out of order');
-  need(D.glassR < D.bezelInnerR && D.bezelInnerR < D.screwR - D.screwHeadR && D.screwR + D.screwHeadR < D.bezelFlatR && D.bezelFlatR < D.bezelR, 'the bezel rings are out of order');
+  need(D.glassR < D.bezelInnerR && D.bezelInnerR < D.screwR - D.screwHoleR && D.screwHeadR < D.screwHoleR && D.screwR + D.screwHoleR < D.bezelFlatR && D.bezelFlatR < D.bezelR, 'the bezel rings are out of order');
   need(D.ringR0 < D.dialR && D.rehautR0 <= D.dialR && D.rehautR0 < D.rehautR1 && D.rehautR1 <= D.glassR, 'the rehaut does not sit between the dial and the crystal');
   need(D.markR1 < D.ringR0 && D.hourLen < D.markR0 + 0.2 && D.minuteLen < D.ringR0 && D.secondsLen < D.rehautR0 - 0.2, 'a hand or a marker overshoots');
   need(D.crownX0 < D.caseW / 2 && D.crownX1 > D.caseW / 2 + 2.5, 'the crown does not stand out of its guards');

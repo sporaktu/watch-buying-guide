@@ -7,13 +7,12 @@ import { gridGeo, lathe, extrude, roundPoly, faceted, merge, xform, BRUSH_TILE, 
 import { D, caseEdgeX, caseUnderAt } from './dims.js';
 
 const T = BRUSH_TILE;
-// NOT IN DIMS: the lugs' level brushed top is at 5.36, not caseTop (6.0). The side picture shows a polished upright band from
+// The lugs' level brushed top is at 5.36, not caseTop (6.0). The side picture shows a polished upright band from
 // 5.36 to 6.05 above it (y pixel 1371 to 1345) which is round, not lug: Deployant's pictures show it as a polished step
 // between the bezel's foot and the brushing. caseTop is the top of that step.
-const LUG_Z = 5.36;
-const STEP_R = 20.0;         // NOT IN DIMS: the step's radius: its ends on the side picture, at the bezel's own scale; 20.3 on the front one
+const LUG_Z = D.lugZ, STEP_R = D.stepR;   // the step's radius: its ends on the side picture, at the bezel's own scale; 20.3 on the front one
 const CREASE = 0.15;         // half the bright band along the crease (front picture, pixels 3313 to 3327)
-const END_Y = 23.05;         // NOT IN DIMS: the falling top stops here and a steeper brushed bevel runs to the end (front, pixel 3463)
+const END_Y = 23.05;         // the falling top stops here and a steeper brushed bevel runs to the end (front, pixel 3463)
 const END_Z = 1.75;          // that bevel's foot, at endTopY
 const FALL = (LUG_Z - D.endTopZ) / (D.endTopY - D.shoulderY);
 const END = [[D.shoulderY + CREASE, LUG_Z - CREASE * FALL], [END_Y, LUG_Z - (END_Y - D.shoulderY) * FALL], [D.endTopY, END_Z]];
@@ -25,7 +24,7 @@ const topAt = (y) => {
   return END_Z;
 };
 const table = (t) => (y) => { for (let i = 1; i < t.length; i++) if (y <= t[i][0]) { const [a, p] = t[i - 1], [b, q] = t[i]; return p + (q - p) * Math.max(0, y - a) / (b - a); } return t[t.length - 1][1]; };
-// NOT IN DIMS: the top chamfer is not 0.75 all along. Width on the front picture, drop on the side one.
+// The top chamfer is not caseChamfer all along. Width on the front picture, drop on the side one.
 const chamferW = table([[10.8, 0.12], [12.3, 0.2], [14.1, 0.31], [16.6, 0.52], [18.76, 0.82], [20.4, 1.06], [23.5, 0.93]]);
 const chamferDrop = table([[10.8, 0.05], [12.8, 0.12], [15.7, 0.28], [18.6, 0.6], [20.4, 0.95], [23.5, 0.4]]);
 /** The end face's sloping line: its |y| at a height. */
@@ -85,7 +84,7 @@ function lug(sx, sy, out) {
 
 /** The cap between two lugs: over 12 o'clock (sy = 1) or 6. */
 function cap(sy, out) {
-  // NOT IN DIMS, all off the side picture's upper outline, at the bezel's scale there (33.1 px/mm: the cap stands as far
+  // All off the side picture's upper outline, at the bezel's scale there (33.1 px/mm: the cap stands as far
   // back as the bezel's middle), and the front picture (pixels 1281 and 3505 its ends, 1413 and 3328 its crease).
   const half = 2.95, z0 = 6.1, crease = 20.6, y1 = 23.6, z1 = 2.95;
   const side = [[18.6, z0, 0.05], [crease, z0, 0.35], [y1, z1, 0.12], [23.95, 2.3, 0.1], [22.05, D.endUnderZ, 0.05], [D.endUnderY, D.endUnderZ, 0], [D.underY, D.caseUnder, 0], [18.6, D.caseUnder, 0]];
@@ -134,12 +133,12 @@ function step(out) {
   out.shadow.push(lathe([[[16, D.caseTop], [16, 0.9]]], { segs: 72 }));
 }
 
-// NOT IN DIMS: NINE flutes, not 10. Unwrapped round its middle (1642, 1447), the crown on the side picture has valleys at 2, 43,
+// Nine flutes. Unwrapped round its middle (1642, 1447), the crown on the side picture has valleys at 2, 43,
 // 83, 123, 163, 203, 243, 283 and 323 degrees from the top: nine, 40 apart, one straight up. On the front picture
 // neighbouring lobes stand 105 px apart, which is also 40 degrees at 3.5 (36 would be 95).
-const FLUTES = 9;
+const FLUTES = D.crownFlutes;
 function crown(out) {
-  const p = [], x0 = 20.57, x1 = 23.1, lo = 3.08, hi = D.crownR;             // NOT IN DIMS: the lobes run 20.57 to 23.1 (front, 2608 to 2726)
+  const p = [], x0 = 20.57, x1 = 23.1, lo = 3.08, hi = D.crownR;             // the lobes run 20.57 to 23.1 (front, 2608 to 2726)
   const flute = (phi) => {                                                   // half a period: floor to 4 degrees, lobe from 9.5
     const d = phi / DEG - 180, a = Math.abs(((d % (360 / FLUTES)) + 540) % (360 / FLUTES) - 180 / FLUTES), v = 180 / FLUTES - a;
     const t = Math.min(1, Math.max(0, (v - 3.5) / 6)); return lerp(lo, hi, t * t * (3 - 2 * t) * 0.5 + t * 0.5);
