@@ -20,10 +20,11 @@ vec3 room( vec3 d ) {
   v = mix( v, 0.09, bar( d.x - 0.5 * d.y, - 0.62, - 0.52, 0.012 ) * step( 0.6, d.z ) );
   v = mix( v, 0.16, bar( d.y - 0.2 * d.x, 0.66, 0.74, 0.015 ) * bar( away, 0.3, 1.0, 0.03 ) );
   v = mix( v, 0.12, bar( d.z + 0.1 * d.y, - 0.34, - 0.2, 0.03 ) );
-  // The side walls, which the flanks and the polished blocks see: white, darker low down.
-  float aside = smoothstep( 0.72, 0.86, abs( d.x ) );
-  v = mix( v, mix( 0.7, 1.3, smoothstep( - 0.5, 0.5, d.y + 0.5 * d.z ) ), aside );
-  v = mix( v, 0.12, aside * bar( d.y - 0.6 * d.z, - 0.36, - 0.24, 0.03 ) );
+  // The side walls, which the flanks and the polished blocks see: folds of light and shade, so that two flat faces side by
+  // side never come out the same grey, and one black card.
+  float aside = smoothstep( 0.6, 0.8, abs( d.x ) ) * ( 1.0 - smoothstep( 0.22, 0.38, d.z ) ), fold = 5.2 * d.y + 3.4 * d.z + 0.7 * sign( d.x );
+  v = mix( v, 0.92 + 0.72 * sin( fold ) + 0.1 * sin( 2.0 * fold + 1.0 ), aside );
+  v = mix( v, 0.06, aside * bar( d.y - 0.5 * d.z, - 0.3, - 0.2, 0.02 ) );
   // Two lamps for crisp lights.
   v += 2.6 * bar( d.x, - 0.7, - 0.46, 0.015 ) * bar( d.y, 0.3, 0.62, 0.015 ) * step( 0.0, d.z );
   v += 2.2 * bar( d.x, 0.6, 0.7, 0.012 ) * bar( d.y, - 0.35, 0.5, 0.02 ) * step( 0.0, d.z );
