@@ -40,11 +40,12 @@ function satinMaps(size = 512, seed = 556) {
 export function makeFinish(M) {
   const F = {};
   const { normal, color } = satinMaps(); normal.anisotropy = color.anisotropy = M.maxAniso;
-  // the grain runs along U and the highlight stretches across it, hence the quarter turn
-  F.steel = new THREE.MeshPhysicalMaterial({ color: 0xc2bfb9, metalness: 1, roughness: 0.36, anisotropy: 0.75, anisotropyRotation: Math.PI / 2, map: color, normalMap: normal, normalScale: new THREE.Vector2(0.5, 0.5) });
+  // the kit's brushed steel, which mirrors the room, with this watch's finer lines and Sinn's slightly warm grey
+  F.steel = M.brushed.clone();
+  F.steel.map = color; F.steel.normalMap = normal; F.steel.normalScale.set(0.42, 0.42); F.steel.color.set(0xc2bfb9);
   F.steelAO = F.steel.clone(); F.steelAO.vertexColors = true;
   // the same steel where it lies deep and sees little of the room: floors of slots, ends of pins
-  F.shade = F.steel.clone(); F.shade.color.set(0x6e6a65); F.shade.roughness = 0.42;
+  F.shade = F.steel.clone(); F.shade.color.set(0x6e6a65); F.shade.roughness = 0.36;
   // Black lacquer under a polished coat. The studio is white all round, so the coat's mirror is turned down: enough to
   // see the lamps in it, not enough to grey the black. The coat is smooth, so that the main lamp shows as a small bright
   // spot: at 0.14 its glare spread over the whole dial seen from below. All the gloss is the coat's.

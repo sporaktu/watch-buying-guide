@@ -63,6 +63,8 @@ const offGap = (g, x, s) => {
   const qx = Math.abs(x) - (g.half - g.r), qs = Math.abs(s - (g.a + g.b) / 2) - ((g.b - g.a) / 2 - g.r);
   return Math.hypot(Math.max(qx, 0), Math.max(qs, 0)) + Math.min(Math.max(qx, qs), 0) - g.r;
 };
+/** How much of the room the walls of a gap between two links see: the gaps are a quarter of a millimetre wide. */
+const DEEP = 0.12;
 /** Places across a rounded edge that keep it round, as parts of its radius. */
 export const ROLL = [0, 0.06, 0.25, 0.6, 1];
 
@@ -114,19 +116,19 @@ export function bar(P, { out, gaps = [], edge = 0.25, inner = 0.12, sOff = 0, en
         const l = Math.hypot(b.y - a.y, b.z - a.z) || 1, along = Math.max(-1, Math.min(1, (b.s - a.s) / l));
         const gx = cap((drop(x + e, p.s) - drop(x - e, p.s)) / (2 * e)), gs = cap((drop(x, p.s + e) - drop(x, p.s - e)) / (2 * e)) * along;
         const f = gaps.length ? Math.min(1, near(x, p.s) / Math.max(inner, 0.3)) : 1;
-        return { p: [sx * x, p.y - ny * d, p.z - nz * d], n: [sx * gx, ny + gs * nz * -1, nz + gs * ny], uv: [p.s + sOff, sx * x], grey: grey[q] * (0.62 + 0.38 * Math.max(0, f)) };
+        return { p: [sx * x, p.y - ny * d, p.z - nz * d], n: [sx * gx, ny + gs * nz * -1, nz + gs * ny], uv: [p.s + sOff, sx * x], grey: grey[q] * (0.34 + 0.66 * Math.sqrt(Math.max(0, f))) };
       }, sx < 0));
     }
     const inset = (d) => P.map((p, i) => ({ y: p.y - nor[i][0] * d, z: p.z - nor[i][1] * d, s: p.s }));
     parts.push(wall(inset(edge), (s) => sx * out(s), sx, 0.94, sOff));
-    for (const g of gaps) parts.push(wall(inset(inner).filter(p => p.s >= g.a - 1e-9 && p.s <= g.b + 1e-9), (s) => sx * inside(g, Math.min(g.b, Math.max(g.a, s))), -sx, 0.42, sOff));
+    for (const g of gaps) parts.push(wall(inset(inner).filter(p => p.s >= g.a - 1e-9 && p.s <= g.b + 1e-9), (s) => sx * inside(g, Math.min(g.b, Math.max(g.a, s))), -sx, DEEP, sOff));
   }
   // the ends of the openings that lie inside the bar: a flat wall across
   for (const g of gaps) for (const [s, way] of [[g.a, 1], [g.b, -1]]) {
     if (s <= s0 + 1e-6 || s >= s1 - 1e-6) continue;
     const at = P.map((p, i) => ({ s: p.s, y: p.y - nor[i][0] * inner, z: p.z - nor[i][1] * inner })).filter(p => Math.abs(p.s - s) < 1e-6).sort((a, b) => a.z - b.z); if (at.length < 2) continue;
     const lo = at[0], hi = at[at.length - 1], w = g.half - g.r, l = Math.hypot(hi.y - lo.y, hi.z - lo.z), ny = way * (hi.z - lo.z) / l, nz = -way * (hi.y - lo.y) / l;
-    const V = [[-w, lo], [w, lo], [w, hi], [-w, hi]], q = sheet(2, 2, (i, j) => { const [x, p] = V[i ? (j ? 2 : 3) : j]; return { p: [x, p.y, p.z], n: [0, ny, nz], uv: [p.z, x], grey: 0.42 }; }, way < 0);
+    const V = [[-w, lo], [w, lo], [w, hi], [-w, hi]], q = sheet(2, 2, (i, j) => { const [x, p] = V[i ? (j ? 2 : 3) : j]; return { p: [x, p.y, p.z], n: [0, ny, nz], uv: [p.z, x], grey: DEEP }; }, way < 0);
     parts.push(q);
   }
   return parts;
@@ -153,7 +155,7 @@ export function pillow({ hw, L, r, up, down, eTop, eBot, R = 0, lift = 0, sOff =
   return [sheet(ring.length, O.length + 1, (i, j) => {
     const g = ring[i], [x, s, dx, ds] = O[j % O.length], X = (x - dx * g.in) * g.w, S = s - ds * g.in, [y, z] = bent(R, S, g.z, lift), t = R ? S / R : 0;
     const ny = g.h * ds, nn = g.n;
-    return { p: [X, y, z], n: [g.h * dx, ny * Math.cos(t) + nn * Math.sin(t), nn * Math.cos(t) - ny * Math.sin(t)], uv: [S + sOff, X], grey: i < 4 + na ? 1 : i <= 4 + na + 1 ? 0.6 : 0.55 };
+    return { p: [X, y, z], n: [g.h * dx, ny * Math.cos(t) + nn * Math.sin(t), nn * Math.cos(t) - ny * Math.sin(t)], uv: [S + sOff, X], grey: g.n > 0 ? 1 - 0.62 * g.h ** 6 : g.n > -0.4 ? DEEP : 0.85 };
   }, false)];
 }
 

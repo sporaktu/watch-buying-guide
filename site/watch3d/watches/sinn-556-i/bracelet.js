@@ -12,13 +12,13 @@ export const BRACELET = BAND;
 
 const T = BAND.thickness / 2;
 const LEAN = 36 * Math.PI / 180;           // the first centre piece's slope, near enough
-export const CORNER = 1.0;                 // [R] radius of a centre piece's corners, and of the cut-outs', seen from above
+const CORNER = 1.0;                 // [R] radius of a centre piece's corners, and of the cut-outs', seen from above
 const SOFT = 0.5;                          // [R] photographs: the edge of a cut-out rolls over softly
 const SHOULDER = 1.3, HEEL = 0.6;          // [R] side picture: how a link's outer and wrist corners are rounded
 const mesh = (list, m, name) => { const o = new THREE.Mesh(merge(list.map(g => (g.index ? g.toNonIndexed() : g))), m); o.name = name; o.castShadow = o.receiveShadow = true; return o; };
 
 /** A centre piece in its own frame, its two pins on y = -1.5 and 1.5. */
-export function centrePiece(o, sOff) {
+function centrePiece(o, sOff) {
   return pillow({ hw: o.centre / 2, L: o.lenC / 2, r: CORNER, up: T + o.proud, down: T - 0.1, eTop: 0.5, eBot: 0.3, R: o.archR, lift: -bow(o.spanC / 2, 0, o.archR), sOff });
 }
 
