@@ -217,14 +217,13 @@ export function buildClasp({ M, F, report }) {
   });
   cover(out); blades(out);
 
-  const map = engraving(), engraved = F.claspBlade.clone(), floor = M.satin.clone(), shadow = shadowSteel(), dim = M.satin.clone();
+  const map = engraving(), engraved = F.claspEngraved, floor = M.satin.clone(), shadow = shadowSteel(), dim = M.satin.clone();
   engraved.map = map;
   Object.assign(floor, { metalness: 0.35, roughness: 0.75, vertexColors: true }); floor.color.set(0x5a5c60);
   dim.vertexColors = true;
-  const bladeSteel = F.claspBlade.clone(); bladeSteel.vertexColors = true;
   const parts = [
     ['clasp cover and end pieces', M.brushedAO, out.brushed], ['clasp inserts', F.centreAO, out.centre], ['clasp flanks', F.sideAO, out.side],
-    ['clasp buttons and edges', F.claspEdge, out.bright], ['clasp lettering floor', floor, out.floor], ['clasp blades', bladeSteel, out.blade],
+    ['clasp buttons and edges', F.claspEdge, out.bright], ['clasp lettering floor', floor, out.floor], ['clasp blades', F.claspBlade, out.blade],
     ['clasp engraving', engraved, out.engraved], ['clasp inside', dim, out.steel], ['clasp joint shadow', shadow, [...out.hidden, ...out.dark]],
   ];
   let triangles = 0;

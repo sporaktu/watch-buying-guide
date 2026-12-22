@@ -30,6 +30,20 @@ export function ceiling(material, top, key) {
   return material;
 }
 
+/** A mirror that is never burnt out: what it reflects is left alone up to `from` and eased toward `top` above it, before the
+ *  steel's own colour is counted, so that an engraving in it still reads with a lamp on it. */
+export function eased(material, from, top, key) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => {
+    if (before) before.call(material, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  { vec3 g = reflectedLight.indirectSpecular / max(material.specularColorBlended, vec3(1e-3)); float v = max(g.r, max(g.g, g.b));
+    if (v > ${from.toFixed(3)}) reflectedLight.indirectSpecular *= (${top.toFixed(3)} - ${(top - from).toFixed(3)} * exp((${from.toFixed(3)} - v) / ${(top - from).toFixed(3)})) / v; }`);
+  };
+  material.customProgramCacheKey = () => `aqua-terra-eased-${key}-${from}-${top}`;
+  return material;
+}
+
 /**
  * Fine print seen from a distance: the texture is read from a sharper level than the card would choose, or lines a tenth of a
  * millimetre wide fade into the silver and the orange turns salmon. Close up nothing changes. Call it after calm().
@@ -110,11 +124,18 @@ export function makeFinish(M, renderer) {
   const glassEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xdfe7ea, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.42, depthWrite: false }));
   // Polished sides of the links (side) and the clasp's own steel.
   const tent = makeRoom(renderer, sideLight), shop = makeRoom(renderer, claspLight), hall = makeRoom(renderer, centreLight);
-  const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), centreAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone()), claspBlade = keep(M.polished.clone());
+  const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), centreAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone());
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xeceef0); m.roughness = 0.04; }
   Object.assign(centreAO, { envMap: hall.texture, envMapIntensity: 1.6, roughness: 0.05 });
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
-  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.4, roughness: 0.17 });   // polished on Omega's open clasp, softened so the engraving reads
-  calm(claspBlade, 0.12, 'blade');
-  return { black, blackBrushed, orange, lume, mirror, glassEdge, side, sideAO, centreAO, claspEdge, claspBlade, rooms: { tent, shop, hall }, dispose: () => { own.forEach(m => m.dispose()); tent.dispose(); shop.dispose(); hall.dispose(); } };
+  // The blades, polished on Omega's open clasp. Wide flat mirrors: in the display case a lamp fills them, so they take less of it
+  // and never burn out. Made twice, not copied: a copy of a material does not keep its shader's changes.
+  const [claspBlade, claspEngraved] = ['blade', 'engraved'].map((name) => {
+    const m = keep(M.polished.clone());
+    Object.assign(m, { envMap: shop.texture, envMapIntensity: 1.4, roughness: 0.1 });
+    m.userData.sparkle = { room: 'sharp', strength: 0.5 };
+    return calm(eased(m, 0.55, 1, name), 0.12, name);
+  });
+  claspBlade.vertexColors = true;
+  return { black, blackBrushed, orange, lume, mirror, glassEdge, side, sideAO, centreAO, claspEdge, claspBlade, claspEngraved, rooms: { tent, shop, hall }, dispose: () => { own.forEach(m => m.dispose()); tent.dispose(); shop.dispose(); hall.dispose(); } };
 }
