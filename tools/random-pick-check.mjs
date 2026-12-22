@@ -38,9 +38,12 @@ await lib.run(async () => {
     }
 
     // The lists: exactly the listed watches, each once. With the flat view open both hold the same faces.
+    // A list's entry is the watch's name with, once they are in, its price and what can be changed (js/watch-prices.js).
+    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${w}.id, ${w}.listName) : ${w}.listName)`;
+    for (let i = 0; i < 50 && !(await page.evaluate(`!!window.WBMPrices`)); i++) await lib.sleep(100);
     const lists = async () => JSON.parse(await page.evaluate(`JSON.stringify(['dialPick', 'dialWatch'].map(id =>
       [id, Array.from((document.getElementById(id) || { options: [] }).options, o => o.textContent.trim())]))`));
-    const names = JSON.parse(await page.evaluate(`JSON.stringify(window.WBMWatches.filter(w => w.listed).map(w => w.listName))`));
+    const names = JSON.parse(await page.evaluate(`JSON.stringify(window.WBMWatches.filter(w => w.listed).map(w => ${worded('w')}))`));
     await page.evaluate(`window.WBMDials.choose(${JSON.stringify(info.random[0])})`);
     for (const [id, shown] of await lists()) {
       console.log(`${id}: ${shown.length} watches`);
@@ -76,7 +79,7 @@ await lib.run(async () => {
       const label = await page.evaluate(`(s => s.selectedIndex < 0 ? '' : s.options[s.selectedIndex].textContent.trim())(document.getElementById('dialPick'))`);
       console.log(`by name: ${face} -> ${opened} ("${label}")`);
       if (opened !== face) reasons.push(`${face} no longer opens by name`);
-      const want = await page.evaluate(`window.WBMWatches.find(w => w.face === ${JSON.stringify(face)}).listName`);
+      const want = await page.evaluate(`window.WBMWatches.find(w => w.face === ${JSON.stringify(face)})`.replace(/^(.*)$/, `(w => ${worded('w')})($1)`));
       if (label !== want) reasons.push(`${face} is open but the list shows "${label}"`);
     }
     await page.evaluate(`window.WBMDials.choose(${JSON.stringify(info.random[0])})`);

@@ -40,6 +40,7 @@ A phone (a window whose shorter side is 500 pixels or less) is held to two watch
 | `site/watch3d/kit/overlay.js` | The overlay's last pass: tint, see-through, outline |
 | `site/watch3d/compare.css` | Its styles |
 | `site/watch3d/sizes.js` | Published diameter, thickness and lug to lug of each watch, for the labels. **A new watch needs a line here**; without one it is shown with its name alone |
+| `site/js/watch-prices.js`, `site/data/watch-prices.json` | What each watch costs as it is worn, under its name, and in the list to add from the price and what can be changed (playbook, section 2.4) |
 | `site/watch3d.js` | `compare()` and `back()`: opening, leaving, Back and Forward |
 
 All of it is fetched when the view is first opened. `document.querySelector('.cmp').report()` gives what is drawn, for tools.
