@@ -9,8 +9,8 @@ import * as THREE from '../../vendor/three.module.js';
 export const COL = {
   dial: 0x040405,        // (3, 3, 3), with a high gloss
   print: 0xcdd3d7,       // ticks and words (205, 211, 215): a cold white
-  lume: 0xe4dfcf,        // numerals, bars and dots (228, 223, 207): pale cream
-  lumeHand: 0xe6d5bc,    // in the hands (230, 213, 188): a shade warmer
+  lume: 0xdeded3,        // numerals, bars and dots: comes out (228, 223, 207), pale cream, under the case's warm lamps
+  lumeHand: 0xe1d5c0,    // in the hands, the same way (230, 213, 188): a shade warmer
   blast: 0x9b9c9d,       // the clasp badge's ground
   engraved: 0x3a3a3b,    // bottoms of the back's engraving
 };

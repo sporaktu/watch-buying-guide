@@ -79,7 +79,7 @@ export function buildHands({ M, F, report }) {
   matt.color.copy(M.rhodium.color);
   matt.map = null;
   matt.normalScale.setScalar(0.05);
-  matt.roughness = 0.36;
+  matt.roughness = 0.5;       // wide enough that no hand mirrors only the dark between two lamps, whichever way it points
   matt.anisotropy = 0.25;
   const hand = (name, parts) => {
     const g = new THREE.Group();

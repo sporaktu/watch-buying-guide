@@ -39,3 +39,79 @@ closes, and it is built that way:
   level under it, a little off-centre.
 - The clasp is the one of 2026, with a groove pressed across its cover, as on the maker's newest picture of this watch. The
   maker's older front picture and every press picture show an earlier, shorter one.
+
+## What is modelled
+
+- **Case** (`case.js`): 38 mm, lyre lugs with a brushed top and flank and a polished facet between them that widens to the whole
+  lug at its tip, a slanting polished cut at each lug's end, polished undersides, the brushed step round the bezel's foot, the
+  crown with its 25 teeth and plain polished dome.
+- **Bezel and crystal** (`bezel.js`): brushed upright band, polished bevel, flat top brushed from 12 to 6, a domed crystal with an
+  inside face.
+- **Back** (`back.js`): a flat steel lid, circular brushed, six key slots, a fine turned line and the engraving.
+- **Dial** (`dial.js`, `numerals.js`, `words.js`): black enamel, raised lume numerals 1 to 12, four bars, two dots, printed
+  minute and five-minute marks.
+- **Hands** (`hands.js`): arrow hour hand and minute hand, both with lume, the plain seconds hand and its hub.
+- **Bracelet and clasp** (`bracelet.js`, `clasp.js`, `band.js`): every rung with its rolled edges and hooks, every wire loop, the
+  spring bars in their tubes, the ring, the clasp's cover, hook plate, cheeks, hinge pin and badge.
+
+## Wording
+
+Everything written on the watch was read from the maker's pictures:
+
+- Dial: CHRONOMÈTRE, 200m=660ft, L SERICA, SWISS L.
+- Back: CHRONOMÈTRE - 200m / 660ft - MONTRES SERICA - FAB. SUISSE -, and 6190.
+- The back in the maker's picture also carries that one watch's own number, 05242/0643. It is **left off**: a number of our own
+  would be invented.
+- The clasp has Serica's emblem and no words. The crown is plain: the side picture and the film show nothing on it.
+- The letters are drawn as pen strokes measured on the pictures, because Jost, the site's only font, is narrower than Serica's
+  letters and shapes some of them differently.
+
+## Straps
+
+The steel ladder bracelet only. The watch is sold with it.
+
+## Behaviour
+
+- The hands follow the visitor's clock. The seconds hand makes 8 steps a second, as the Soprod M100's 28,800 beats an hour do.
+- With the time pinned (`?time=`) nothing moves.
+- Nothing can be pressed: the back is solid and the watch has no other function.
+- `?parts=case,back` on the address builds only those parts, for looking at one by itself.
+
+## Lume
+
+Read from the maker's night picture. Super-LumiNova C3, `#50ee87`.
+
+| Part | Glows |
+| --- | --- |
+| Numerals 1 to 12 | yes |
+| Bars at 12, 3, 6 and 9, and the two dots at 12 | yes |
+| Hour and minute hands | yes, a little weaker |
+| Seconds hand, minute marks, words, bezel, crown | no |
+
+## Tricks, stated
+
+- **Polished steel never goes black** (`F.steel` in `finish.js`). The display case is nearly black between its lamps, so the
+  ring's ears, the lugs' undersides and the clasp's cheeks went black between two glints, where every photograph shows grey. In
+  the case this steel also mirrors a dim, soft room. It is off in the classic light and on the wrist.
+- **The engraving** on the back is a normal map with darker floors on a thin skin over the lid, not cut geometry.
+- **The case under the dial** is empty: nothing there can be seen.
+
+## Light
+
+The kit's own, unchanged. The watch was judged in the display-case light, the one readers get, and checked in the classic one.
+
+## Estimates
+
+- The dial's height, the lume's and the hands' heights above it, and the crystal's underside.
+- The first rung beside each lug, and the inside of the clasp: how the hook plate meets the cover is not visible in any picture.
+- How far the bracelet stands off a wrist, since it is drawn closed in the air.
+
+## Known faults
+
+- The clasp's inside is partly a guess, as above.
+- The maker's side picture shows the watch on a thinner, chain-like band, so the bracelet's thickness comes from the
+  bracelet's own pictures.
+
+## Not done
+
+- The crown at 9 o'clock, the other bracelet lengths, solid end links, and the sister dials.

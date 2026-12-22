@@ -110,9 +110,9 @@ at most 24 cm round for the Standard [M]. How it closes was worked out from that
 - The outer row's wires lie 1.75 further out than the inner row's (1.67 measured on one picture) [R].
 - Clasp, the new kind of 2026, from bonklip-nature-morte-05 (38.3 px/mm) and new-bonklip_nature-morte_01, mm from the edge of its
   neck: a neck 17.2 wide and 1.5 long takes the last loop; then a cover 20 wide [M], crowned either side of a groove pressed
-  across it (middle 5.4, 1.8 wide), to its free edge at 11.2. Polished cheeks each side, 1.7 deep at the hinge, a slotted pin at
+  across it (middle 4.75, 2.1 wide), to its free edge at 10.95. Polished cheeks each side, 1.7 deep at the hinge, a slotted pin at
   3.1 (head 1.15 across), rising to a notch at about 7 and ending in a rounded lobe 1.4 deep. A six-sided badge, 9.0 across by
-  5.2, middle at 9.8, overhangs the free edge. Under the cover a brushed hook plate shows from 11.2 to 14.8, then turns back under
+  5.2, middle at 9.8, overhangs the free edge. Under the cover a brushed hook plate shows from 10.95 to 14.8, then turns back under
   itself in a J that takes a rung [R].
 - Press pictures and the maker's older packshot show an earlier clasp, shorter, with a step and no groove. This watch's own newest
   picture shows the new one, so that is built.
