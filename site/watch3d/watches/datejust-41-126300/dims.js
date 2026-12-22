@@ -57,9 +57,8 @@ export const D = {
   glassUnder: 7.6,      // [E]
   // --- the Cyclops (lens.js) ---
   lensX: 10.1,          // [R] F: its centre, on the 3 o'clock axis
-  lensHalfX: 3.45,      // [R] F: 6.9 across, 9 to 3, at the middle of the bowed ends...
-  lensHalfY: 2.8,       // [R] F and S: ...by 5.6, 12 to 6
-  lensStraight: 2.25,   // [R] F: half the length of its straight edges
+  lensHalfX: 3.55,      // [R] F: a round lens of this radius, 7.1 across...
+  lensHalfY: 2.8,       // [R] F and S: ...cut off flat toward 12 and 6, 5.6 apart
   lensWall: 0.5,        // [R] S: height of its upright side
   lensRise: 1.1,        // [R] S: its middle above the crystal
   glassIndex: 1.77,     // [E] sapphire's refractive index: the crystal under the lens looks thinner than it is
