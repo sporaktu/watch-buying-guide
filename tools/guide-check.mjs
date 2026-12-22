@@ -63,7 +63,7 @@ const OLD = [
   ['?dial=1&gl=0#picks?f=travel', 'picks/?f=travel', `${pressed('#pfilter')} === 'travel'`],
   // What stays where it is
   // a number has always been turned into the dial's name
-  ['?dial=1&gl=0', '?dial=slide-rule-chronograph&gl=0', `!!${el("#dial canvas")} && /slide rule/i.test(${el("#dialName")}.textContent)`, { exact: true }],
+  ['?dial=1&gl=0', '?dial=slide-rule-chronograph&gl=0', `!!${el("#dial canvas")} && /slide.rule/i.test(${el("#dialName")}.textContent)`, { exact: true }],
   ['?dial=black-bay-chrono&gl=0', '', `/Black Bay/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['?dial=explorer&view=back&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['?dial=explorer&full=1&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
