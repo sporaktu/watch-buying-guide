@@ -1,5 +1,13 @@
 [
  {
+  "id": 167,
+  "date": "2026-12-22",
+  "title": "Simpler flat dials",
+  "notes": [
+   "The flat dials no longer have a bracelet list or a drawn wrist. To see a watch worn, open it in 3D and choose View on wrist."
+  ]
+ },
+ {
   "id": 166,
   "date": "2026-12-22",
   "title": "The tab names the watch you are looking at",
