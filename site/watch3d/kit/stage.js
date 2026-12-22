@@ -255,6 +255,8 @@ export function freeGroup(group, shared, own) {
  *                about what the watch showing wears (worn: { ref, strap }), put after the list's own name: its price. Both are
  *                asked again when the document gets a wbm-prices event, and so is count(), a few words on how many there are,
  *                shown at the foot of the controls.
+ *                dress(select, { host, frame }), if given, puts the page's own list in place of the menu and resolves with
+ *                { sync(), close(), dispose() }: sync when the menu's value or words have changed (js/watch-list.js).
  *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen Configure panel
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
@@ -877,6 +879,7 @@ export async function mount(container, options = {}) {
     let syncPrice = () => {};  // the price over that list follows the watch showing and what it wears
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
     let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
+    let closeWatches = () => {};   // put the open watch list away
     let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
     let syncOptions = () => {}; // (fit): the full-screen picker follows the watch showing and its model; fit: and finds its place
 
@@ -1193,8 +1196,8 @@ export async function mount(container, options = {}) {
           options.watchList.onPick(id);
         };
         stepWatch = (by) => {
-          const at = wl.findIndex(w => w.id === pick.value);
-          ask(wl[((at < 0 ? 0 : at) + by + wl.length) % wl.length].id);
+          const ids = [...pick.options].map(o => o.value);   // in the order the reader sees them
+          ask(ids[(Math.max(0, pick.selectedIndex) + by + ids.length) % ids.length]);
         };
         const prev = tile(row, { act: () => stepWatch(-1), hint: '←', icon: 'previous', label: 'Previous', title: 'Previous watch', name: 'Previous watch' });
         prev.setAttribute('aria-keyshortcuts', 'ArrowLeft');
@@ -1204,14 +1207,21 @@ export async function mount(container, options = {}) {
         next.setAttribute('aria-keyshortcuts', 'ArrowRight');
         listen(pick, 'change', () => ask(pick.value));
         ui.prepend(row);
-        syncWatch = (id) => { const w = wl.find(x => x.id === id || (x.also && x.also.includes(id))); if (w) pick.value = w.id; };
+        // The page's own list in place of the menu (options.watchList.dress), once it is there; the menu works until then.
+        let face = null;
+        syncWatch = (id) => { const w = wl.find(x => x.id === id || (x.also && x.also.includes(id))); if (w) pick.value = w.id; if (face) face.sync(); };
+        if (typeof options.watchList.dress === 'function') options.watchList.dress(pick, { host: () => container, frame: () => row }).then((f) => {
+          if (disposed) { f.dispose(); return; }
+          face = f; undo.push(() => f.dispose());
+        }, () => {});
+        closeWatches = () => { if (face) face.close(); };
         // What the watch showing costs as it is worn, after the list's name; and the entries' own words.
         const { words, label } = options.watchList, said = (f, ...a) => (typeof f === 'function' && f(...a)) || '';
         syncPrice = () => {
           const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
           pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
         };
-        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); };
+        const rename = () => { for (const o of pick.options) o.textContent = said(words, o.value) || wl.find(w => w.id === o.value).name; syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); if (face) face.sync(); };
         rename();
         listen(document, 'wbm-prices', rename);
         watchRow = row;
@@ -1260,6 +1270,7 @@ export async function mount(container, options = {}) {
         ui.style.width = side ? `${side.panel}px` : '';
         more.hidden = !full.on;
         if (watchRow) watchRow.hidden = !full.on;
+        if (!full.on) closeWatches();
         syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
         leaveRoom();

@@ -36,6 +36,7 @@
   "js/sections.js",
   "js/tags.js",
   "js/util.js",
+  "js/watch-list.js",
   "js/watch-prices.js",
   "js/windows.js",
   "manifest.webmanifest",

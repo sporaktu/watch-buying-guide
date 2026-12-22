@@ -598,12 +598,58 @@ section{margin-top:88px}
 .w3-share{min-width:78px}
 /* Where one row is just too short for them all, four to a row, so that none is left alone on the second. */
 @container (min-width:400px) and (max-width:600px){.w3-keys>.w3-tile{min-width:23%}}
+.wl-btn:focus-visible{z-index:2}
 .watch3d-zoom button:focus-visible,.watch3d-zoom select:focus-visible,.watch3d-wrist button:focus-visible,.w3-wrist button:focus-visible{position:relative;z-index:2}
 /* A list with its name over the value it shows; the list fills the box, so a press anywhere in it opens it. */
 .w3-field{position:relative;flex:1 1 112px;min-width:0;display:block;margin:0 -1px -1px 0;color:var(--ink)}
 .w3-field:has(>[hidden]){display:none}
 .w3-field>span{position:absolute;z-index:3;left:12px;top:7px;max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 13px/1 var(--font);color:var(--muted);pointer-events:none}
 .w3-field>select,.dial-ctl .w3-field>select{display:block;width:100%;height:50px;margin:0;padding:20px 8px 4px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:500 15px/1.2 var(--font);text-overflow:ellipsis;cursor:pointer}
+/* The watch lists (js/watch-list.js): the button that shows the watch chosen, which stands where the menu stood, and the
+   list it opens, brands A to Z with a rail of letters at its right edge. */
+select.wl-held{display:none!important}
+select[hidden]+.wl-btn{display:none!important}
+.wl-btn,.dial-ctl button.wl-btn{position:relative;display:flex;align-items:center;gap:8px;flex:1 1 100%;min-width:0;min-height:44px;margin:0;padding:0 30px 0 12px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:500 15px/1.25 var(--font);text-align:left;white-space:nowrap;cursor:pointer}
+.wl-btn::after{content:"";position:absolute;right:12px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(45deg)}
+.dial-ctl button.wl-btn:hover,.wl-btn:hover,.dial-ctl button.wl-btn[aria-expanded="true"]{background:var(--ground);color:var(--ink)}
+.wl-now{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wl-cost{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:400;font-size:14px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.w3-field>.wl-btn,.dial-ctl .w3-field>.wl-btn{width:100%;height:50px;padding:20px 30px 4px 12px}
+.w3-watch .wl-cost{display:none}   /* full screen gives the price over it */
+.wl{position:fixed;z-index:60;display:flex;flex-direction:column;overflow:hidden;background:var(--paper);color:var(--ink);border:1px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.35);font:400 15px/1.3 var(--font);text-align:left}
+.wl[hidden],.wl [hidden]{display:none!important}
+.wl.sheet{left:0;right:0;bottom:0;height:min(620px,82vh);height:min(620px,82dvh);border-width:1px 0 0;box-shadow:0 0 0 100vmax rgba(22,22,24,.6);padding-bottom:env(safe-area-inset-bottom,0px)}
+html:has(.wl.sheet){overflow:hidden}
+.wl-head{flex:none;display:flex;align-items:center;gap:7px;padding-left:12px;border-bottom:1px solid var(--ink)}
+.wl-head p{margin:0;font-weight:500;white-space:nowrap}
+.wl-count{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.wl .wl-x{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;background:transparent;color:var(--ink);font:400 22px/1 var(--font);cursor:pointer}
+.wl .wl-x:hover{background:var(--ground)}
+.wl .wl-find{flex:none;height:44px;margin:10px 14px;padding:8px 10px;border:1px solid var(--ink);border-radius:0;background:var(--paper);color:var(--ink);font:400 16px var(--font)}
+.wl-body{position:relative;flex:1;min-height:0;display:flex}
+.wl-rows{flex:1;min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;outline:0}
+.wl .wl-rows:focus-visible{outline:0}   /* the entry the keys act on has the mark */
+.wl-rows::-webkit-scrollbar{display:none}
+.wl-brand{position:sticky;top:0;z-index:1;margin:0;padding:7px 14px 5px;background:var(--ground);font-size:13px;font-weight:500;color:var(--muted)}
+.wl-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:5px 10px 5px 14px;border-bottom:1px solid var(--rule);cursor:pointer}
+.wl-row:hover{background:var(--ground)}
+.wl-row[aria-selected="true"]{box-shadow:inset 4px 0 var(--red)}
+.wl-row[aria-selected="true"] .wl-name{font-weight:600}
+.wl-rows:focus-visible .wl-row.on,.wl:has(.wl-find:focus) .wl-row.on{outline:2px solid var(--red);outline-offset:-2px}
+.wl-words{flex:1;min-width:0;display:grid;gap:1px}
+.wl-name{font-weight:500;line-height:1.25}
+.wl-price,.wl-more,.wl-note{font-size:13px;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
+.wl-note{color:var(--ink)}
+.wl-choices{flex:none;padding:3px 7px;border:1px solid var(--rule);font-size:12.5px;line-height:1.2;white-space:nowrap;color:var(--ink);font-variant-numeric:lining-nums tabular-nums}
+.wl-none{position:absolute;left:14px;top:12px;margin:0;color:var(--muted)}
+.wl-rail{flex:none;width:34px;display:flex;flex-direction:column;padding:4px 0;border-left:1px solid var(--rule);touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer}
+.wl .wl-rail button{flex:1 1 0;width:100%;height:auto;min-height:0;margin:0;padding:0;border:0;background:transparent;color:var(--ink);font:500 12px/1 var(--font);cursor:pointer}
+.wl .wl-rail button:disabled{color:var(--muted);opacity:.4;cursor:default}
+.wl .wl-rail button:hover:not(:disabled),.wl .wl-rail button.on{background:var(--ink);color:var(--ground)}
+.wl-letter{position:absolute;right:52px;top:50%;width:64px;margin:-32px 0 0;background:var(--ink);color:var(--ground);font-size:36px;font-weight:300;line-height:64px;text-align:center;pointer-events:none}
+@media (pointer:coarse){.wl-rail{width:44px}.wl-letter{right:62px}}
+@media (max-height:500px){.wl .wl-rail button{font-size:9.5px}.wl-rail{padding:0}.wl.sheet{height:100vh;height:100dvh}}
+@media print{.wl{display:none}}
 /* How many watches and versions there are: at the far end of the Watch list's name, and in full screen at the foot. */
 .w3-field>.w3-count{left:auto;right:28px;max-width:calc(100% - 90px)}
 .w3-foot{flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -613,7 +659,7 @@ section{margin-top:88px}
 /* Full screen: along the bottom, or (.side) in a panel at the bottom of the left side. */
 .watch3d-zoom.full{top:auto;right:auto;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));width:min(460px,calc(100% - 24px))}
 .w3-watch>.w3-tile,.w3-more>.w3-tile{flex:0 0 auto}
-@media (max-height:500px){.watch3d-zoom.full{gap:6px}.watch3d-zoom.full .w3-tile,.watch3d-zoom.full .w3-field>select{height:44px}.watch3d-zoom.full .w3-tile{gap:2px}.watch3d-zoom.full .w3-field>span{top:4px}.watch3d-zoom.full .w3-field>select{padding-top:17px}}
+@media (max-height:500px){.watch3d-zoom.full{gap:6px}.watch3d-zoom.full .w3-tile,.watch3d-zoom.full .w3-field>:is(select,.wl-btn){height:44px;min-height:0}.watch3d-zoom.full .w3-tile{gap:2px}.watch3d-zoom.full .w3-field>span{top:4px}.watch3d-zoom.full .w3-field>:is(select,.wl-btn){padding-top:17px}}
 /* On the wrist (watch3d/kit/wrist.js): where to look from, in the stage's top right corner. */
 .watch3d-wrist{position:absolute;right:8px;top:8px;z-index:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 8px;max-width:calc(100% - 16px);touch-action:manipulation}
 .watch3d-wrist>div{display:flex}
