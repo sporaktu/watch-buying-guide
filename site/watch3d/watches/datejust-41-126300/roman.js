@@ -21,7 +21,7 @@ const leg = (foot, top, w0, w1, r0, r1, cut = 0) => {
 // ------------------------------------------------------------------------------------------------------- the plain numerals
 // [R] all of it, mm. Each letter: the middle of its width at half height, and how many degrees it leans clockwise.
 const PLAIN = {
-  r0: 10.65, r1: 13.44, bar: 0.555, slant: 0.5, foot: 0.56, spreadV: 1.02, spreadX: 1.0, cut: 0.07, high: 0.34, bevel: 0.05,
+  r0: 10.65, r1: 13.44, bar: 0.555, slant: 0.5, foot: 0.5, fork: 0.87, spreadV: 1.02, spreadX: 1.0, cut: 0.07, high: 0.34, bevel: 0.05,
   at: {
     1: [['I', -0.01, 0]], 2: [['I', -0.55, 0], ['I', 0.54, 0]], 4: [['I', -1.6, 0], ['I', -0.52, 0], ['I', 0.54, 0], ['I', 1.59, 0]],
     5: [['V', 0.05, 0]], 6: [['V', -0.53, -2.9], ['I', 1.11, 1.5]], 7: [['V', -1.18, -4.7], ['I', 0.43, 1], ['I', 1.46, 1]],
@@ -32,7 +32,8 @@ const PLAIN = {
 function plain(letter) {
   const P = PLAIN, V = P.spreadV, X = P.spreadX;
   if (letter === 'I') return [leg(0, 0, P.bar, P.bar, P.r0, P.r1)];
-  if (letter === 'V') return [leg(0.07, -V, P.foot, P.slant, P.r0, P.r1, P.cut), leg(-0.07, V, P.foot, P.slant, P.r0, P.r1, P.cut)];
+  // one outline, blunt at the foot: two crossed strokes would each stick out past the other there
+  if (letter === 'V') return [[[-P.foot / 2, P.r0], [P.foot / 2, P.r0], [V + P.slant / 2, P.r1 - P.cut], [V - P.slant / 2, P.r1], [0, P.r0 + P.fork], [P.slant / 2 - V, P.r1], [-V - P.slant / 2, P.r1 - P.cut]]];
   return [leg(X, -X, P.slant, P.slant, P.r0, P.r1, P.cut), leg(-X, X, P.slant, P.slant, P.r0, P.r1, P.cut)];
 }
 const plainSets = Object.entries(PLAIN.at).map(([hour, letters]) => letters.flatMap(([letter, t, lean]) => {
@@ -57,7 +58,7 @@ export const roman = {
 // [R] mm, the black part; the green rim goes round it. Serifs are strips of the circle, so a numeral's serifs run together in one bow.
 const RIMMED = {
   r0: 10.17, r1: 12.76, stem: 0.68, slant: 0.6, serif: 0.17, reach: 0.6, rim: 0.1, topV: 1.2, footV: 0.15, serifV: 1.09, topX: 1.36, serifX: 1.1, reachX: 0.6,
-  highRim: 0.1, high: 0.17, dome: 0.12, green: '#0c9f5c', black: '#040504',
+  highRim: 0.1, high: 0.17, edge: 0.055, green: '#0c9f5c', gloss: '#808080',
   at: {
     1: [['I', 0.03]], 2: [['I', -0.52], ['I', 0.6]], 4: [['I', -1.63], ['I', -0.53], ['I', 0.57], ['I', 1.66]],
     5: [['V', 0.03]], 6: [['V', -0.53], ['I', 1.14]], 7: [['V', -1.14], ['I', 0.42], ['I', 1.54]],
@@ -70,8 +71,9 @@ const bow = (t0, t1, r, a, b, n = 6) => {
   return [...Array.from({ length: n + 1 }, (_, i) => at(i, a)), ...Array.from({ length: n + 1 }, (_, i) => at(n - i, b))];
 };
 function rimmed(letter, t) {
-  const R = RIMMED, up = (x) => Math.sqrt(R.r1 ** 2 - x * x) - R.serif / 2, down = (x) => Math.sqrt(R.r0 ** 2 - x * x) + R.serif / 2;
-  const slab = (foot, top, w) => leg(t + foot, t + top, w, w, down(t + foot), up(t + top));
+  const R = RIMMED, up = (x, in_) => Math.sqrt(R.r1 ** 2 - x * x) - in_, down = (x, in_) => Math.sqrt(R.r0 ** 2 - x * x) + in_;
+  // a slanted stroke ends lower inside its serif, or the corner of its rim would stick out over it
+  const slab = (foot, top, w, in_ = R.serif * (foot === top ? 0.5 : 0.9)) => leg(t + foot, t + top, w, w, down(t + foot, in_), up(t + top, in_));
   const head = (x, half) => bow(t + x - half, t + x + half, R.r1, R.r1 - R.serif, R.r1), sole = (x, half) => bow(t + x - half, t + x + half, R.r0, R.r0, R.r0 + R.serif);
   if (letter === 'I') return [slab(0, 0, R.stem), head(0, R.reach), sole(0, R.reach)];
   if (letter === 'V') return [slab(R.footV, -R.topV, R.slant), slab(-R.footV, R.topV, R.slant), head(-R.serifV, 0.55), head(R.serifV, 0.57), sole(0, 0.56)];
@@ -80,13 +82,16 @@ function rimmed(letter, t) {
 const rimmedSets = Object.entries(RIMMED.at).map(([hour, letters]) => letters.flatMap(([letter, t]) => rimmed(letter, t).map((p) => placed(p, Number(hour)))));
 const grown = rimmedSets.map((set) => set.map((p) => insetPoly(p, -RIMMED.rim)));
 
+// The black is glossy: its flat top mirrors the dark, its edges the light, the ones toward 11 most [R]. Shares of the grey `gloss`.
+const GLOSS_ROOM = 'float side = dot( d.xy, vec2( - 0.34, 0.94 ) ); return mix( mix( 0.12, 1.3, smoothstep( - 0.2, 0.8, side ) ), 0.02, smoothstep( 0.8, 0.95, d.z ) );';
+
 export const greenRoman = {
   bars: { hours: [9], r0: 8.74, r1: 12.95, w: 1.62, lume0: 9.02, lume1: 12.67, lumeW: 1.14 },    // [R] shorter of the edge and broader than the other dials'
   crest: [D.crestY0, D.crestY1], raise: 0, track: null, outlines: grown,
-  make: ({ F, paint }) => {
+  make: ({ relief, paint }) => {
     const matt = (hex, roughness) => calm(new THREE.MeshPhysicalMaterial({ color: paint(hex), metalness: 0, roughness, specularIntensity: 0.6, envMapIntensity: 1 }), 0.7, ' numeral');
     const plates = (sets, low, high, bevel) => merge(sets.flat().map((p) => bevelPlate(p, D.dialZ + low, D.dialZ + high, bevel)));
     // overlapping strokes lie in one plane and are one colour, so where they cross nothing shows
-    return [[plates(grown, -0.02, RIMMED.highRim, 0.02), matt(RIMMED.green, 0.6), 'marker rims'], [plates(rimmedSets, 0, RIMMED.high, RIMMED.dome * 0.4), matt(RIMMED.black, 0.35), 'marker fills']];
+    return [[plates(grown, -0.02, RIMMED.highRim, 0.02), matt(RIMMED.green, 0.6), 'marker rims'], [plates(rimmedSets, 0, RIMMED.high, RIMMED.edge), relief(matt(RIMMED.gloss, 0.35), { room: GLOSS_ROOM, share: 1, name: 'gloss' }), 'marker fills']];
   },
 };

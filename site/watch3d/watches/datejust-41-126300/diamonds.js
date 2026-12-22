@@ -93,8 +93,8 @@ const outlines = HOURS.map((hour) => {
 // The bevels: near white toward 12, a black band to either side of it, a middle tone all round below; the flat frame a pale even tone,
 // and steep walls dark, which are the gaps at the corners [R].
 const SETTING_ROOM = `float up = d.y / max( length( d.xy ), 0.01 );
-  float bevel = mix( 0.3 - 0.1 * d.x + 0.08 * up, 1.25, smoothstep( 0.7, 0.86, up ) ) * ( 1.0 - 0.93 * smoothstep( 0.1, 0.2, up ) * ( 1.0 - smoothstep( 0.38, 0.5, up ) ) );
-  return mix( bevel * smoothstep( - 0.45, - 0.15, d.z ), 0.8, smoothstep( 0.72, 0.8, d.z ) );`;
+  float bevel = mix( 0.46 - 0.12 * d.x + 0.1 * up, 1.25, smoothstep( 0.7, 0.86, up ) ) * ( 1.0 - 0.75 * smoothstep( 0.1, 0.2, up ) * ( 1.0 - smoothstep( 0.38, 0.5, up ) ) );
+  return mix( bevel * smoothstep( - 0.45, - 0.15, d.z ), 0.9, smoothstep( 0.72, 0.8, d.z ) );`;
 
 // The stones: what a facet shows of the many facets under it is, by its direction, mostly white, some grey and here and there nearly black, and
 // each goes its own way as the watch turns [R, by eye]. The studio's small hard lamps, a quarter of what is seen, make the sparkle.
