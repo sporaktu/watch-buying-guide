@@ -176,7 +176,7 @@ export function buildClasp({ M = {}, F, report } = {}) {
   pushers(K, seamZ);
   engraving(K, seamZ);
   meshes(group, K, { brushed: F.brushed, polished: F.polishedAO, dark: M.dark, blasted: F.blasted }, 'clasp');
-  // F.blasted draws its sand in the mesh's own millimetres, 0.06 a grain: made for the case, coarse in letters this fine.
+  // F.blasted draws its sand in the mesh's own millimetres, 0.035 a grain: made for the case, coarse in letters this fine.
   const sunk = group.children.find(m => m.name === 'clasp-blasted');
   sunk.geometry.scale(C.sand, C.sand, C.sand); sunk.scale.setScalar(1 / C.sand);
   const c = check(L, seamZ);
