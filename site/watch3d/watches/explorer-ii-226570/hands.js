@@ -11,6 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, arc, roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { grain } from './finish.js';
+import { FACES } from './faces.js';
 
 const BEAT = 8;           // calibre 3285, 28,800 beats an hour: eight steps of the seconds hand a second
 const THICK = D.handThick;   // (estimate) 0.12 would leave only 0.08 of air between two hands
@@ -240,6 +241,38 @@ function blackPvd(F, roughness = F.pvd.roughness) {
   m.customProgramCacheKey = () => 'explorer-ii-226570-hand-pvd';
   return m;
 }
+/**
+ * White gold, for the black dial. On the maker's picture an hour or minute hand is split along its middle line: the side that faces
+ * 12 is white and the other black, crisp, though the plate is all but flat; the hubs are pale, and the thin seconds hand is one even
+ * grey (224 of 255). Two mirrors that near to flat would show one lamp for hours on end and the hand would be lost, so the split
+ * is drawn here, a STATED TRICK, as on the Datejust (families/datejust/finish.js): which side is pale goes by the hand's own direction,
+ * and the two change places when the watch is tipped some 35 degrees to 12 or to 6. It is as strong as the room: night dims it.
+ * hub: inside this radius the metal is pale all round; split false: pale all over. The rounded edges keep the studio's own mirror.
+ */
+function whiteGold(M, { hub = 0, split = true } = {}) {
+  const m = M.polished.clone();
+  m.color.set(0xf2f2f2); m.roughness = 0.08;
+  m.onBeforeCompile = (sh) => {
+    const vary = 'varying vec2 vAt;\nvarying float vUp;\nvarying vec2 vAcross;\n';
+    sh.vertexShader = vary + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      vAt = position.xy; vUp = normal.z; vAcross = (modelMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xy;`);
+    sh.fragmentShader = vary + sh.fragmentShader.replace('#include <opaque_fragment>', `
+#ifdef USE_ENVMAP
+      {
+        vec2 up12 = vec2(-0.34, 0.94);
+        vec3 eye = inverseTransformDirection(normalize(vViewPosition), viewMatrix), light = diffuseColor.rgb * envMapIntensity;
+        float edge = max(fwidth(vAt.x), 0.012), side = smoothstep(-edge, edge, vAt.x) * 2.0 - 1.0;
+        float lit = side * (dot(vAcross, up12) < 0.0 ? -1.0 : 1.0) * cos(2.7 * dot(eye.xy, up12));
+        float pale = ${split ? `max(smoothstep(-0.05, 0.05, lit), 1.0 - smoothstep(${hub.toFixed(3)} - 0.02, ${hub.toFixed(3)}, length(vAt)))` : '1.0'};
+        vec3 tone = mix(min(outgoingLight, 0.012 * light), clamp(outgoingLight, light * ${split ? '0.86' : '0.66'}, light * 1.02), pale);
+        outgoingLight = mix(outgoingLight, tone, smoothstep(0.9, 0.97, vUp));
+      }
+#endif
+      #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `explorer-ii-226570-hand-gold-${hub}-${split}`;
+  return m;
+}
 /** The orange lacquer. The stage's mirror washes it out to salmon, so that is held down; what makes it glossy is one long pale
  *  window to the left of the watch, mirrored where the edge has rolled about 6 to 17 degrees over. It follows the eye less than
  *  a true mirror would, and goes out with the light. Beyond it the lip is darker, as is the root, in the minute hub's shade:
@@ -282,15 +315,16 @@ function angles(now) {
   return { hour: (h % 12) * 30, gmt: h * 15, minute: m * 6, seconds: Math.floor(s * BEAT + 1e-6) / BEAT * 6 };
 }
 
-export async function buildHands({ M, F, report }) {
-  const group = new THREE.Group(), hands = {};
+export async function buildHands({ M, F, report, model }) {
+  const group = new THREE.Group(), hands = {}, gold = FACES[model.dial].metal === 'gold';
+  const metal = (hub, roughness) => (gold ? whiteGold(M, hub ? { hub } : { split: false }) : blackPvd(F, roughness));
   group.name = 'hands';
   /** One hand: its metal and its lume, each a mesh with a material of its own. */
-  const hand = (name, metal, material, lume) => {
+  const hand = (name, body, material, lume) => {
     const g = hands[name] = new THREE.Group();
     g.name = name;
     const add = (geometry, mat, what, cast) => { const o = new THREE.Mesh(geometry, mat); o.name = `${name} ${what}`; o.castShadow = cast; o.receiveShadow = true; g.add(o); };
-    add(metal.geometry(), material, 'metal', true);
+    add(body.geometry(), material, 'metal', true);
     if (lume) add(lume.geometry(true), lumePad(F), 'lume', false);
     group.add(g);
     return g;
@@ -303,7 +337,7 @@ export async function buildHands({ M, F, report }) {
     const { outline, windows, spines } = hourShape(), m = mesher(), z = D.hourZ + THICK;
     plate(m, outline, cut(windows), D.hourZ, z);
     wall(m, 0.9, D.dialZ - 0.02, D.hourZ + 0.01);     // the pipe: it closes the dial's centre hole from every side
-    hand('hour', m, blackPvd(F), pads(windows, z, spines));
+    hand('hour', m, metal(HOUR.hub), pads(windows, z, spines));
   }
   {
     const { outline, windows, spines } = gmtShape(), m = mesher(), z = D.gmtZ + THICK;
@@ -315,19 +349,19 @@ export async function buildHands({ M, F, report }) {
     const { outline, windows, spines } = minuteShape(), m = mesher(), z = D.minuteZ + THICK;
     plate(m, outline, cut(windows), D.minuteZ, z - 0.02);   // the hub's disc stands a hair proud of the blade: a fine line on the picture
     disc(m, MINUTE.hub, D.gmtZ + THICK - 0.02, z);
-    hand('minute', m, blackPvd(F), pads(windows, z - 0.02, spines));
+    hand('minute', m, metal(MINUTE.hub), pads(windows, z - 0.02, spines));
   }
   {
     const { outline, windows, spines } = secondsShape(), m = mesher(), z = D.secondsZ + THICK;
     plate(m, outline, windows, D.secondsZ, z);
     disc(m, SECONDS.boss, D.minuteZ + THICK - 0.02, z + 0.02);
-    hand('seconds', m, blackPvd(F), pads(windows, z, spines));
+    hand('seconds', m, metal(0), pads(windows, z, spines));
   }
   {
     // the cap: a small black tube with the bright end of the pivot in it
     const m = mesher(), r = SECONDS.cap, z = D.capZ, foot = D.secondsZ + THICK;
     sweep(m, edged(circle(r, 0, 48)), () => [[0, foot, 0], [0, z - 0.03, 0], [0.01, z - 0.009, 45], [0.03, z, 80], [0.06, z, 100], [0.1, z - 0.03, 135], [0.13, z - 0.08, 150], [r - 1e-3, z - 0.09, 90]]);
-    const cap = hand('cap', m, blackPvd(F, 0.34)), pin = mesher();
+    const cap = hand('cap', m, metal(0, 0.34)), pin = mesher();
     sweep(pin, edged(circle(0.055, 0, 24)), () => [[0, z - 0.1, 0], [0, z - 0.05, 10], [0.016, z - 0.034, 45], [0.054, z - 0.028, 88]]);
     const end = new THREE.Mesh(pin.geometry(), M.polished);
     end.name = 'pivot'; cap.add(end);
