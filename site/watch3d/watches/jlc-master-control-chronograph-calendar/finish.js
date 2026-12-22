@@ -2,8 +2,8 @@
 // clones the material and adds the map; it does not change colour, metalness or roughness. If a finish reads wrong, say so.
 //
 // Which steel is which:
-//   F.polished    sloping and round polished faces: the bezel, lug bevels and tops, crown, pushers' edges, crystal seat, screws
-//   F.bright      broad flat or nearly flat mirrors: the bracelet's capsules and bars, end links, clasp tile, case-back cone
+//   F.polished    sloping and round polished faces: the bezel, lug bevels, crown, pushers' edges, crystal seat, screws
+//   F.bright      broad flat or nearly flat mirrors: lug tops, pushers' faces, the bracelet's capsules and bars, end links, clasp tile, case-back cone
 //   F.brushed     the flank, the brushed centre pieces, the clasp's plates (needs UVs in mm / BRUSH_TILE, U along the grain)
 //   F.satin       the plain wall inside the bezel, the bracelet's wrist side
 //   F.blasted     grained floors: the case back's two panels, the emblem's floor on crown and tile
