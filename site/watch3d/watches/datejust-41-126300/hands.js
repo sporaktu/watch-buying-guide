@@ -1,10 +1,11 @@
 // The three hands and the cap. Hour and minute hands are white-gold roofs, tapering from tail to square tip, each with a
-// lume strip let into the ridge; the seconds hand is a slim roofed needle with a broader bar tail. Every hand is drawn
+// lume strip let into the ridge (plain roofs on the Roman and diamond dials); the seconds hand is a slim roofed needle with a broader bar tail. Every hand is drawn
 // pointing at 12 (+Y), its ridge at the height dims.js gives, and is turned about Z only. Shapes are read off the maker's
 // front picture (45.81 px a mm), scanned across each hand turned upright.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { faceOf } from './faces.js';
 
 const BEAT = 8;                          // steps a second, 28,800 an hour
 const SLOPE = Math.tan(13 * DEG);        // fall of each roof face; finish.js tells the faces apart by this lean
@@ -98,8 +99,8 @@ const turned = (pts, segs = 48) => lathe(pts.slice(1).map((p, i) => [pts[i], p])
 /** A flat hub with a chamfered rim. */
 const disc = (r, z0, z1) => turned([[0, z0], [r - BEVEL, z0], [r, z0 + BEVEL], [r, z1 - BEVEL], [r - BEVEL, z1], [0, z1]]);
 
-export async function buildHands({ F, report }) {
-  const group = new THREE.Group();
+export async function buildHands({ F, report, model }) {
+  const group = new THREE.Group(), lumed = faceOf(model).lume;
   group.name = 'hands';
   const mesh = (to, geo, mat, name) => {
     const m = new THREE.Mesh(geo, mat);
@@ -108,14 +109,16 @@ export async function buildHands({ F, report }) {
   };
   const child = (name) => { const g = new THREE.Group(); g.name = name; group.add(g); return g; };
   const hour = child('hour'), minute = child('minute'), seconds = child('seconds'), cap = child('cap');
-  // The flat hubs and cap: F.hub's metal in the case's room, which is bright square on; the studio left them dull grey.
+  // The flat hubs and cap: F.hub's metal in the bezel's room, which is white square on with a black arc round it, so a flat top is
+  // bright and its chamfer partly black, as on Rolex's picture [R]; in the studio they were dull grey.
   const hubs = F.hub.clone();
-  hubs.envMap = F.case.envMap;
+  hubs.onBeforeCompile = F.hub.onBeforeCompile; hubs.customProgramCacheKey = F.hub.customProgramCacheKey;   // clone() leaves out the gold
+  hubs.envMap = F.bezelRoom;
 
   for (const [g, s] of [[hour, HOUR], [minute, MINUTE]]) {
     const pts = [[-s.tail, s.ends[0]], [s.tip, s.ends[1]]];
-    mesh(g, blade(pts, s.z, s.thick, s.lume), F.hand, `${g.name} hand`);
-    mesh(g, strip(s), F.lume, `${g.name} lume`);
+    mesh(g, blade(pts, s.z, s.thick, lumed ? s.lume : null), F.hand, `${g.name} hand`);
+    if (lumed) mesh(g, strip(s), F.lume, `${g.name} lume`);
     mesh(g, disc(s.hub, s.z - s.thick - 0.01, s.z + HUB_OVER), hubs, `${g.name} hub`);
   }
   mesh(seconds, blade(NEEDLE, SECONDS.z, SECONDS.thick), F.hand, 'seconds hand');
@@ -129,7 +132,8 @@ export async function buildHands({ F, report }) {
     turned([[0.2, top - 0.01], [0.2, D.capZ - 0.025], [0.175, D.capZ], [0, D.capZ]]),
   ]), hubs, 'cap and pin');
   // the fine shadow line round the pin, as the picture shows it
-  const line = hubs.clone();
+  const line = F.hub.clone();
+  line.envMap = hubs.envMap;
   line.color.set(0x55585c); line.roughness = 0.4;
   mesh(cap, turned([[0.255, top - 0.005], [0.255, top + 0.008], [0.2, top + 0.008]]), line, 'pin line');
 
