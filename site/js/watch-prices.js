@@ -43,14 +43,22 @@ export function makePrices(list) {
     const key = [worn.ref, worn.strap].filter(Boolean).join('+');
     return w.prices[key] || Object.values(w.prices)[0];
   };
+  // A family of watches that is one entry in a list (one model in several sizes, each a watch of its own here) is asked for
+  // by all its ids at once, wherever a list asks: choices, price and listName. What is worn is always one watch's.
+  const known = (ids) => [].concat(ids).filter((id) => list[id]);
+  const entries = (id) => (list[id].price ? [list[id].price] : Object.values(list[id].prices));
   /** What can be changed: "114 versions", "2 straps", or '' for a watch sold one way. */
-  const choices = (id) => (list[id] && list[id].choices) || '';
+  function choices(ids) {
+    const own = known(ids);
+    if (own.length < 2) return (own.length && list[own[0]].choices) || '';
+    return `${own.reduce((n, id) => n + (list[id].versions || 1), 0)} versions`;
+  }
   /** The price in a list: "from $8,950" for a watch with choices (its cheapest version), else its own. */
-  function price(id) {
-    const w = list[id];
-    if (!w) return '';
-    const sold = (w.price ? [w.price] : Object.values(w.prices)).filter((e) => !e.state);
-    if (!w.choices || !sold.length) return shortWords(entry(id));
+  function price(ids) {
+    const own = known(ids);
+    if (!own.length) return '';
+    const sold = own.flatMap(entries).filter((e) => !e.state);
+    if (!choices(ids) || !sold.length) return shortWords(entry(own[0]));
     return `from ${money(sold.reduce((a, b) => (b.amount < a.amount ? b : a)))}`;
   }
   /** The market figures for what it wears: { for, grey, used } of its group of versions, or null where none was looked up. */
@@ -66,12 +74,14 @@ export function makePrices(list) {
     // Beside the list price of the version showing, where both are in one currency: all of the range over it, or all under it.
     const base = e && e.amount && (e.currency || 'USD') === (m.currency || 'USD') ? e.amount : 0, was = e && e.state === 'discontinued' ? 'its last list price' : 'list price';
     const side = !base ? '' : m.low > base ? `, over ${was}` : m.high < base ? `, under ${was}` : '';
-    return { name, text: `${BASIS[m.basis]} about ${range}`, source: m.source, url: m.url, end: ` ${month(m.date)}${side}.` };
+    // Few listings are said to be few: a figure from one or two is a price asked, not yet a going rate.
+    const few = m.count === 1 ? ' in one listing' : m.count > 1 ? ` in ${m.count} ${m.basis === 'sold' ? 'sales' : 'listings'}` : '';
+    return { name, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.` };
   }
   return {
     entry, choices, price,
     /** A watch's entry in a native list, where only text fits: "Rolex Datejust 41 · from $8,950 · 114 versions". */
-    listName: (id, name) => [name, price(id), choices(id)].filter(Boolean).join(' · '),
+    listName: (ids, name) => [name, price(ids), choices(ids)].filter(Boolean).join(' · '),
     /** The price of what it wears, with whose price it is and when: "$8,950 list price, Dec 2026"; tight, "$8,950 list, Dec 2026". */
     label(id, worn, tight = false) {
       const e = entry(id, worn);

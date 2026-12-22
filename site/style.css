@@ -635,7 +635,7 @@ section{margin-top:88px}
   .dial-wrap{max-width:none}
   .dial-stage.full,.dial-stage.loading{aspect-ratio:auto;height:var(--view)}
   .dial-stage:not(.full,.loading){width:400px;max-width:100%;margin:calc((var(--view) - 400px)/2) auto}
-  .dial-stage:not(.full,.loading) ~ :is(.dial-ctl,.dial-name){max-width:400px;margin-left:auto;margin-right:auto}
+  .dial-stage:not(.full,.loading) ~ :is(.dial-ctl,.dial-name,.dial-price){max-width:400px;margin-left:auto;margin-right:auto}
   .dial-stage:is(.full,.loading) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - 200px);top:calc(50% - 200px);width:400px;height:400px}
   .dial-stage:is(.full,.loading).worn .dial{left:calc(50% - 120px);top:calc(50% - 120px);width:240px;height:240px}
 }

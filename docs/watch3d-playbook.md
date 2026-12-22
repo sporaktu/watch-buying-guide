@@ -185,7 +185,8 @@ the reader first sees is a still picture baked from your 3D dial.
      `"state": "unknown"` with a `note` saying why. Never a guess, and never a price worked out from another version's.
      `note` is shown to readers after the price.
    - What it trades for, shown in the details only: `"market": [{"grey": {...}, "used": {...}}]`, each
-     `{"low": 9000, "high": 9800, "basis": "asking" or "sold", "source", "url", "date"}`, `{"state": "thin", "date"}` where
+     `{"low": 9000, "high": 9800, "basis": "asking" or "sold", "count": 4, "source", "url", "date"}` (`count`: how many
+     listings or sales it stands on, which readers are told), `{"state": "thin", "date"}` where
      too few have sold to say, or `{"state": "unread", "note", "date"}` where no site could be read. Where versions trade
      differently, one group each, with `"for": "steel, Oyster bracelet"` and `"match": {"material": "steel", "bracelet": "oyster"}`.
    - Whether a watch is marked customizable is never written anywhere: it follows from its `options` and `straps`

@@ -171,7 +171,7 @@ async function watchList(prices, bad) {
     let p = prices[id];
     if (p && p.same) { if (!prices[p.same] || prices[p.same].same) bad(`${at} is the same as "${p.same}", which has no entry of its own`); p = prices[p.same]; }
     if (!p) { bad(`${at} has no entry. Add its US list price${keys.length ? `, one for each of ${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ` and ${keys.length - 4} more` : ''}` : ''}, or {"state": "unknown", "note": "...", "date": "..."}`); continue; }
-    const more = { ...(words ? { choices: words } : {}), ...groups(p.market, about, keys, at) }, { market: _, ...one } = p;
+    const more = { ...(words ? { choices: words, versions: keys.length } : {}), ...groups(p.market, about, keys, at) }, { market: _, ...one } = p;
     if (!p.versions) {
       entry(one, at);
       if (keys.length && !p.every) bad(`${at} comes in ${words}: give "versions" an entry for each, or say in "every" why one price holds for all`);

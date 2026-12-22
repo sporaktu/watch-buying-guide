@@ -198,7 +198,7 @@ export async function openCompare(page) {
   }
   /** What the watch costs as it is worn, under its name. Before it is built, as it was asked for. */
   function cost(seat) {
-    const p = ui.get(seat), P = page.prices(), text = P ? P.label(seat.id, seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap } : { ref: seat.asked }) : '';
+    const p = ui.get(seat), P = page.prices(), text = P ? P.label(seat.id, seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap } : { ref: seat.asked }, most < 3) : '';   // fewer words on a phone
     for (const h of [p.t, p.r]) h.cost.textContent = text;
   }
   /** The watch has been built, or wears something else: its label says what. */

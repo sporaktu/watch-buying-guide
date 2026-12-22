@@ -86,7 +86,7 @@
     const m = P.market(id, worn);
     cost.replaceChildren(main, ...(m ? [
       ...m.lines.map(l => bit('p', bit('span', l.name), ' ' + l.text, l.source && ', ', l.source && from(l.source, l.url), l.end)),
-      bit('p', bit('small', m.for && m.lines.length ? `Market prices are for ${m.for}. ` : '', m.lines.length ? 'They are approximate, and they move.' : `Grey market and used: ${m.for}.`)),
+      bit('p', bit('small', m.lines.length ? `Market prices are ${m.for ? `for ${m.for}. They are ` : ''}approximate, and they move.` : `Grey market and used: ${m.for}.`)),
     ] : []));
   }
   document.addEventListener('wbm-prices', () => {
