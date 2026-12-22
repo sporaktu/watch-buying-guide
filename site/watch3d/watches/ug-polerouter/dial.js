@@ -165,6 +165,12 @@ function quarter(q) {
   return [discPatch(s, e, rings.slice(0, cut + 1)), q ? discPatch(s + HOLE_STEPS, e, rings.slice(cut)) : discPatch(s, e - HOLE_STEPS, rings.slice(cut))];
 }
 
+/** What carries the print: the whole disc less the date's hole, or the print's shade would lie over the date. */
+function printSheets() {
+  const rings = [...DISC_RINGS.map(r => Math.min(r, D.dialR)), HOLE_R].sort((a, b) => a - b), cut = rings.indexOf(HOLE_R), three = PER_QUARTER + HOLE_STEPS;
+  return [discPatch(0, 4 * PER_QUARTER, rings.slice(0, cut + 1), 0.02, HALF), discPatch(three, three + 4 * PER_QUARTER - 2 * HOLE_STEPS, rings.slice(cut), 0.02, HALF)];
+}
+
 function dotPlaces() { return [-DOT_PAIR, DOT_PAIR, ...DOT_HOURS.map(h => h * 30)].map(a => polar(DOT_R, a)); }
 /** The pale domed dots [R, P]: shallow caps standing on the disc. */
 function dots() {
@@ -200,7 +206,10 @@ const RING_SLOPE = (D.ringZ1 - D.ringZ0) / (D.ringR1 - D.dialR), ringZ = (r) => 
 const RIB_R = 12.74;                      // NOT IN DIMS: [R] F and C: the plain band ends and the ribs begin
 const MARK_DEG = 3.03, MARK_H = 0.5;      // NOT IN DIMS: [R] C: sides on radii 3.03 degrees either side of the hour. [E, P] height over the ring
 const PAIR_DEG = 3.56, PAIR_W = 1.34;     // NOT IN DIMS: [R] F: the pair at 12, each of one width, its middle this far off 12
-const FRAME_GAP = 0.13;                   // NOT IN DIMS: [R] C: the dark gap between the date frame and the ring cut for it
+const UNDER_FRAME = [7.8, 14.56];         // the ring's opening for the date, degrees off 3 and outer radius: both under the frame's flat rim
+// NOT IN DIMS: [R] C and F agree: the band round the date frame reads 31 to 45 where the ring reads 205, and is this wide above,
+// below and outside the frame. A stated trick: it is painted on the ring, which runs on under the frame without a gap.
+const FRAME_SHADE = [0.22, 0.14, 0.33];
 
 function ring() {
   const P = [], N = [], U = [], R = [], I = [];
@@ -213,11 +222,10 @@ function ring() {
     }
     for (let i = 1; i < rows.length; i++) for (let j = 0; j < segs; j++) { const a = base + (i - 1) * (segs + 1) + j, b = a + segs + 1; I.push(a, a + 1, b, a + 1, b + 1, b); }
   };
-  const on = (r, rib) => [r, ringZ(r), rib, RING_SLOPE], past = D.dateR1 + 0.12;
-  const gap = D_FRAME_DEG + FRAME_GAP / 13.6 / DEG;
+  const on = (r, rib) => [r, ringZ(r), rib, RING_SLOPE], [gap, past] = UNDER_FRAME;
   sheet([[D.dialR, discZ(D.dialR) - 0.1, 0, Infinity], [D.dialR, D.ringZ0, 0, Infinity]], gap, 320);
   sheet([on(D.dialR, 0), on(RIB_R - 0.03, 0), on(RIB_R + 0.09, 1), on(past, 1)], gap, 320);
-  sheet([on(past - 0.02, 1), on(D.ringR1, 1)], 0, 360);        // unbroken outside the frame [R, P]
+  sheet([on(past - 0.02, 1), on(D.ringR1, 1)], 0, 360);        // unbroken outside the opening [R, P]
   sheet([[D.ringR1, D.ringZ1, 0, 0], [D.ringR1 + 0.25, D.ringZ1, 0, 0]], 0, 240);   // runs on under the bezel
   const g = new THREE.BufferGeometry();
   for (const [name, list, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['rib', R, 1]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
@@ -269,22 +277,6 @@ function dateFrame() {
   for (let i = 1; i < L.length; i++) m.band(L[i - 1], L[i]);
   return m.geometry();
 }
-/** Dark behind the gap round the frame: a floor under it and the cut edges of the ring. */
-function gapFill() {
-  const m = facets(), z = D.dateDiscZ - 0.05, a = D_FRAME_DEG + FRAME_GAP / 13.6 / DEG, r1 = D.dateR1 + 0.12;
-  const at = (r, deg, h) => { const [x, y] = polar(r, deg); return [x, y, h]; };
-  for (let i = 0; i < 12; i++) {
-    const p = 90 - 11 + 22 * i / 12, q = p + 22 / 12, u = 90 - a + 2 * a * i / 12, v = u + 2 * a / 12;
-    m.quad(at(10.42, q, z), at(15.3, q, z), at(15.3, p, z), at(10.42, p, z));
-    m.quad(at(r1, v, z), at(r1, u, z), at(r1, u, ringZ(r1)), at(r1, v, ringZ(r1)));
-  }
-  for (const e of [-1, 1]) {
-    const q = [at(D.dialR, 90 + e * a, z), at(r1, 90 + e * a, z), at(r1, 90 + e * a, ringZ(r1)), at(D.dialR, 90 + e * a, ringZ(D.dialR))];
-    m.quad(...(e > 0 ? q : q.reverse()));
-  }
-  return m.geometry();
-}
-
 // The figures, pen lines in a box 1 by 1. 1 and 8 are drawn after C; the others follow their round, even-lined manner [E].
 // Width in mm, and how far the round ones reach over and under the flat ones.
 const FLAT_H = 1.46, ROUND = 0.1, FIG_NIB = [0.2, 0.188], FIG_GAP = 0.28;   // NOT IN DIMS: [R] C. The 8 is 1.67 high, the 1 is 1.46
@@ -327,37 +319,28 @@ function paintDate(c, day) {
 // The kit's studio has its bright lamps where neither finish catches them from the front, and one reflection a point cannot show
 // brushing at all: seen square on, every groove mirrors the same spot. So the disc and the ring each look into a small room of
 // their own, as the steel does (rooms.js), and each point of them gathers a fan of reflections across its grooves.
-// A stated trick: the rooms are invented. They stand still in the watch's axes, so all of it moves as the watch turns.
-const ROOMS = {
-  // A soft lamp above, a little toward 11, and one low down, with dark between: a groove lying across the way to a lamp lights up.
-  disc: `
-    float u = d.y * 0.985 - d.x * 0.174, w = d.x * 0.985 + d.y * 0.174;
-    float up = smoothstep( 0.17, 0.37, u ) * ( 1.0 - smoothstep( 0.52, 0.72, u ) );
-    float low = smoothstep( 0.44, 0.62, - u ) * ( 1.0 - smoothstep( 0.71, 0.89, - u ) );
-    return 0.02 + ( 2.3 * up + 1.7 * low + 0.35 * smoothstep( 0.86, 0.99, abs( u ) ) + 0.7 * smoothstep( 0.62, 0.9, abs( w ) ) ) * smoothstep( - 0.35, 0.1, d.z );`,
-  // The ribs lie across the light at 3 and 9 and along it at 12 and 6. Read on F, ribs' lit tops and shaded flanks: 252 and 170 at
-  // 3 and 9, 190 and 85 at 12 and 6.
-  ring: `
-    float a = d.x * d.x - d.y * d.y;
-    float top = mix( 0.66, 1.3, smoothstep( - 0.22, 0.22, a ) ), flank = mix( 0.72, 0.12, smoothstep( - 0.3, 0.3, a ) );
-    return mix( flank, top, smoothstep( 0.45, 0.86, d.z ) ) * mix( 0.45, 1.0, smoothstep( - 0.3, 0.35, d.z ) ) * ( 1.0 - 0.1 * d.x + 0.05 * d.y );`,
-};
-function makeRooms(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer), made = {};
-  for (const [name, body] of Object.entries(ROOMS)) {
-    const ball = new THREE.SphereGeometry(50, 48, 32), scene = new THREE.Scene();
-    const mat = new THREE.ShaderMaterial({
-      side: THREE.BackSide, toneMapped: false, depthWrite: false,
-      vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-      fragmentShader: `varying vec3 vDir; float room( vec3 d ) {${body}\n}\nvoid main() { gl_FragColor = vec4( vec3( room( normalize( vDir ) ) ), 1.0 ); }`,
-    });
-    scene.add(new THREE.Mesh(ball, mat));
-    made[name] = pmrem.fromScene(scene, 0, 0.1, 100, { size: 256 });
-    ball.dispose(); mat.dispose();
+// A stated trick: the rooms are invented. They stand still in the watch's axes, so all of it moves as the watch turns. They are
+// worked out in the shader and not made into textures, for three.js softens those until the dark between the lamps is gone.
+const ROOMS = /* glsl */`
+  vec3 mirrored( vec3 n, vec3 toEye ) { return ( vec4( reflect( - toEye, n ), 0.0 ) * viewMatrix ).xyz; }
+  // A lamp above, a little toward 11, and a weaker one low down, with dark between: a groove lying across the way to a lamp
+  // lights up. The figures are fitted to F, 9 radii and 48 clock angles; the outer lights only keep the tipped dial from going dark.
+  float discRoom( vec3 d ) {
+    float u = d.y * 0.993 - d.x * 0.116, w = d.x * 0.993 + d.y * 0.116;
+    float up = smoothstep( 0.124, 0.381, u ) * ( 1.0 - smoothstep( 0.531, 0.788, u ) );
+    float low = smoothstep( 0.35, 0.51, - u ) * ( 1.0 - smoothstep( 0.53, 0.69, - u ) );
+    float lamps = ( 3.0 * up + 1.3 * low ) * ( 1.0 - 0.695 * smoothstep( 0.159, 0.509, abs( w ) ) );
+    float outer = 0.8 * smoothstep( 0.78, 0.98, abs( u ) ) + 0.6 * smoothstep( 0.5, 0.85, abs( w ) ) * ( 1.0 - 0.5 * smoothstep( 0.3, 0.7, abs( u ) ) );
+    return 0.031 + ( lamps + outer ) * smoothstep( - 0.35, 0.1, d.z );
   }
-  pmrem.dispose();
-  return made;
-}
+  // What the less even scratches of the sunray quarters gather from all round.
+  float discHaze( vec3 d ) { return 0.1 + 0.6 * smoothstep( - 0.26, 0.24, d.y + 0.5 * d.x ); }
+  // The ribs lie across the light at 3 and 9 and along it at 12 and 6. Fitted to F's light and dark in twelve places round the ring.
+  float ringRoom( vec3 d ) {
+    float a = d.x * d.x - d.y * d.y;
+    float top = mix( 0.313, 1.350, smoothstep( - 0.100, 0.100, a ) ), flank = mix( 1.200, 0.380, smoothstep( - 0.178, 0.178, a ) );
+    return mix( flank, top, smoothstep( 0.45, 0.86, d.z ) ) * mix( 0.45, 1.0, smoothstep( - 0.3, 0.35, d.z ) ) * ( 1.0 - 0.052 * d.x + 0.136 * d.y );
+  }`;
 
 /** Runs `more` after whatever a material already does to its shader. `key` names the change. */
 function addShader(m, key, more) {
@@ -379,50 +362,54 @@ const KEY_SHADOW = /* glsl */`
   #endif`;
 
 /** One of the disc's two finishes. The kit works out which way the grooves run; the fan across them is added here. */
-function blue(kind, room, { measures, spread, soft }) {
-  const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 0.94, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone: 0.15, glare: 0.1 });
-  m.envMap = room; m.specularIntensity = 0.3;
-  return addShader(m, `disc ${spread} ${soft}`, (s) => {
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+function blue(kind, base, { measures, haze }) {
+  const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 0.94, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone: 0.15, glare: 0 });
+  m.envMap = base.envMap; m.specularIntensity = 0.3;      // the steel's room serves only the little that is not mirrored
+  return addShader(m, `disc ${haze}`, (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {
-        vec3 fan = vec3( 0.0 ); float all = 0.0;
+        float fan = 0.0, all = 0.0;
         for ( int i = - 4; i <= 4; i ++ ) {
           float t = float( i ) / 4.0, w = exp( - 2.25 * t * t );
-          fan += w * getIBLRadiance( geometryViewDir, normalize( geometryNormal + material.anisotropyT * t * ${spread.toFixed(3)} ), 0.2 );
+          fan += w * discRoom( mirrored( normalize( geometryNormal + material.anisotropyT * t * 0.301 ), geometryViewDir ) );
           all += w;
         }
-        radiance = mix( fan / all, getIBLRadiance( geometryViewDir, geometryNormal, 0.6 ), ${soft.toFixed(3)} );
-        radiance = 0.95 * ( 1.0 - exp( - radiance / 0.72 ) );       // a film's shoulder: facing a lamp the blue stays blue
+        float seen = mix( fan / all, discHaze( mirrored( geometryNormal, geometryViewDir ) ), ${haze.toFixed(3)} );
+        radiance = vec3( 0.95 * ( 1.0 - exp( - seen / 0.72 ) ) * envMapIntensity );     // a film's shoulder: facing a lamp the blue stays blue
         ${KEY_SHADOW.replace('SHADED', '0.4')}
       }`);
   });
 }
 
 /** Ribs worked out in the shader. Each pixel averages the ribs under it, so they fade to an even satin and never shimmer. */
-function ribbed(base, room) {
+function ribbed(base) {
   const m = copyOf(base);
-  m.envMap = room;
   return addShader(m, 'ribs', (s) => {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float rib; varying float vRib; varying vec2 vRibP; varying vec3 vRibX; varying vec3 vRibY;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRib = rib; vRibP = position.xy; vRibX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vRibY = normalMatrix * vec3( 0.0, 1.0, 0.0 );');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRib; varying vec2 vRibP; varying vec3 vRibX; varying vec3 vRibY;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vRib; varying vec2 vRibP; varying vec3 vRibX; varying vec3 vRibY;\n${ROOMS}`)
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {
         float r = length( vRibP ), turn = atan( vRibP.x, vRibP.y ), n = ${D.ribs.toFixed(1)} / ${TAU.toFixed(6)};
-        float px = length( fwidth( vRibP ) ) * 0.7071, foot = min( 1.0, 1.35 * px * n / r );
+        float px = length( fwidth( vRibP ) ) * 0.7071 * n / r;                  // ribs to a pixel; near two pixels a rib they blend
+        float foot = min( 1.0, px * ( 1.0 + 0.6 * smoothstep( 0.33, 0.58, px ) ) );
         vec3 way = normalize( ( vRibX * vRibP.y - vRibY * vRibP.x ) / r );       // clockwise, along the ring
         way = normalize( way - geometryNormal * dot( way, geometryNormal ) );
-        vec3 got = vec3( 0.0 );
+        float got = 0.0;
         for ( int i = 0; i < 8; i ++ ) {
           float f = fract( turn * n + foot * ( ( float( i ) + 0.5 ) / 8.0 - 0.5 ) ) * 2.0 - 1.0;      // 0 on a rib's crest, 1 in the groove
-          float open = 1.0 - 0.8 * smoothstep( 0.6, 1.0, abs( f ) );                               // little light reaches the groove
-          got += getIBLRadiance( geometryViewDir, normalize( geometryNormal + way * ( vRib * 0.95 * f * abs( f ) ) ), material.roughness ) * mix( 1.0, open, vRib );
+          float open = 1.0 - 0.502 * smoothstep( 0.6, 1.0, abs( f ) );                               // little light reaches the groove
+          got += ringRoom( mirrored( normalize( geometryNormal + way * ( vRib * 1.352 * f * abs( f ) ) ), geometryViewDir ) ) * mix( 1.0, open, vRib );
         }
-        radiance = got / 8.0;
-        // the narrow shade along the markers' feet
+        radiance = vec3( got / 8.0 * envMapIntensity );
+        reflectedLight.directSpecular = vec3( 0.0 );       // the lamps are in the room already; their own glint takes the ring for smooth and bleaches it
+        // the narrow shade along the feet of the markers and the date frame
         float deg = degrees( turn ), off = abs( mod( deg + 15.0, 30.0 ) - 15.0 );
         float gap = abs( deg ) < 15.0 ? abs( off - ${PAIR_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r - ${(PAIR_W / 2).toFixed(3)} : ( off - ${MARK_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r;
         if ( abs( deg - 90.0 ) > 15.0 && r > ${(D.markerR0 + 0.06).toFixed(3)} && r < ${(D.markerR1 + 0.1).toFixed(3)} ) radiance *= 0.45 + 0.55 * smoothstep( 0.0, 0.16, gap );
+        // the deep shade round the date frame: how far out of it, over the shade's width above, below and outside
+        float side = deg - 90.0, clear = max( ( abs( side ) - ${D_FRAME_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r / ( side < 0.0 ? ${FRAME_SHADE[0].toFixed(3)} : ${FRAME_SHADE[1].toFixed(3)} ), ( r - ${FRAME_R1.toFixed(3)} ) / ${FRAME_SHADE[2].toFixed(3)} );
+        radiance *= mix( 0.05, 1.0, smoothstep( 0.5, 1.0, clear ) );
         ${KEY_SHADOW.replace('SHADED', '0.55')}
       }`);
   });
@@ -449,16 +436,15 @@ export function buildDial({ M, F, renderer, report }) {
     group.add(o);
     return o;
   };
-  const rooms = makeRooms(renderer);
-  own.push(rooms.disc, rooms.ring);
-
-  const circled = keep(blue('grain', rooms.disc.texture, { measures: [0.05, 0, 0, 0], spread: 0.306, soft: 0.03 }));
-  const sunray = keep(blue('sunburst', rooms.disc.texture, { measures: [700, 0, 0, 0], spread: 0.306, soft: 0.2 }));
-  for (let q = 0; q < 4; q++) quarter(q).forEach(g => add(g, CIRCLED.includes(q) ? circled : sunray, `disc quarter ${q + 1}`));
+  // Each quarter is brushed on its own, and the two sunray ones not equally even: the one from 3 to 6 is the hazier [R] F.
+  const circled = keep(blue('grain', F.ring, { measures: [0.05, 0, 0, 0], haze: 0 }));
+  const sunray = [0.32, 0.75].map(haze => keep(blue('sunburst', F.ring, { measures: [700, 0, 0, 0], haze })));
+  for (let q = 0; q < 4; q++) quarter(q).forEach(g => add(g, CIRCLED.includes(q) ? circled : sunray[q === 1 || q === 2 ? 1 : 0], `disc quarter ${q + 1}`));
 
   const print = keep(new THREE.CanvasTexture(paintPrint(Math.min(4096, renderer.capabilities.maxTextureSize))));
   print.anisotropy = M.maxAniso; print.colorSpace = THREE.NoColorSpace;     // amounts, not a colour
-  add(discPatch(0, 4 * PER_QUARTER, DISC_RINGS.map(r => Math.min(r, D.dialR)), 0.02, HALF), keep(printMaterial(print)), 'print').renderOrder = -1;
+  const ink = keep(printMaterial(print));
+  for (const g of printSheets()) add(g, ink, 'print').renderOrder = -1;
   const painted = performance.now() - began;
 
   const pale = keep(new THREE.MeshPhysicalMaterial({ color: PRINT, metalness: 0, roughness: 0.32 }));
@@ -466,13 +452,12 @@ export function buildDial({ M, F, renderer, report }) {
   domes.forEach(g => add(g, pale, 'hour dot', { receive: false }));
   // the shadow map is too coarse for faces this small, so they throw a shadow and take none
   add(emblem(), F.applied, 'emblem', { cast: true, receive: false });
-  add(ring(), keep(ribbed(F.ring, rooms.ring.texture)), 'ribbed ring');
+  add(ring(), keep(ribbed(F.ring)), 'ribbed ring');
   add(markers(), F.applied, 'markers', { cast: true, receive: false });
 
   const satin = keep(copyOf(F.applied));
   satin.roughness = 0.24;                 // P: the frame is finely frosted, not a mirror
   add(dateFrame(), satin, 'date frame', { cast: true, receive: false });
-  add(gapFill(), M.dark, 'behind the date');
   const page = document.createElement('canvas');
   page.width = 1216; page.height = 928;
   const dates = keep(new THREE.CanvasTexture(page));
