@@ -102,7 +102,7 @@ export function makeDims(t) {
 }
 
 /** Returns a list of failures, empty when every check holds. */
-export function checkDims(D) {
+export function checkDims(D = makeDims(MEDIUM)) {
   const bad = [];
   const need = (ok, text) => { if (!ok) bad.push(text); };
   const near = (v, w, by, what) => need(Math.abs(v - w) <= by, `${what} is ${v.toFixed(2)}, not ${w}`);
