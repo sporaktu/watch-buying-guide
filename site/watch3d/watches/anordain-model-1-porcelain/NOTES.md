@@ -41,6 +41,11 @@ None. No picture or text of the maker's names any, so the watch goes dark at nig
   layers. Two faint grey-blue shells give its edge a body, since the kit's glass only adds reflections.
 - **No polished face goes black:** the darkest reflections of the polished parts are lifted to a grey (`lifted()` in `finish.js`). A real
   mirror-polished face can look black.
+- **The glass of the back** mirrors as little as the front one, or a lamp in it would hide the movement.
+- **The balance** beats at 4 Hz and swings 268 degrees each way. The rotor swings at most 9 degrees and settles where the maker's
+  picture has it, so that the balance stays in sight.
+- **A darker floor** lies behind the closed back's face so that no light shows through a slot's seams.
+- **The strap** starts out flatter from the case than it might hang by itself, which keeps it from bending back in the wrist view.
 - **The seconds hand** moves in eight steps a second, the movement's 4 Hz [M].
 
 ## How it was built
@@ -58,8 +63,20 @@ None. No picture or text of the maker's names any, so the watch goes dark at nig
   dark seam and the thin bright line that runs in it, the pale ring round the dial, the seal, a domed sapphire.
 - **Dial:** a white body under a layer of clear glaze, the raised cobalt print, the lip round the centre hole, the rounded rim.
 - **Hands:** three, blued, with rolled edges and stacked hubs, and the pinion's end with its small hole.
-- **Backs:** the closed steel back (G101) and the glass one (A1), with the A1's bridges, rotor, reversing wheel and balance behind it.
-- **Strap:** both leathers with their lining, stitches, holes and two keepers, quick-release pins, the pin buckle with its emblem.
+- **Backs:** the closed steel back (G101) and the glass one (A1). Each has six real key slots with sloping blasted floors, the
+  engraving, a polished edge and a dark seam at the case. They are two parts, not one with another middle: slots and lettering sit at
+  other places on them in the pictures.
+- **The A1 movement**, behind the glass, as solid parts at their own heights: dark galvanised bridges with fine curved stripes over a
+  pebbled ground, the open rotor with 14 curved fins (13 openings, 12 degrees apart, in both photographs), its ball race and three
+  blued screws, the bright reversing wheel, the gilt balance with its hairspring and regulator, jewels, wheels showing through the
+  openings.
+- **Strap:** both leathers with their lining, painted edges, waxed stitches, holes and two keepers, quick-release pins with their levers,
+  anOrdain stamped in the lining, the pin buckle with its emblem.
+
+## Straps
+
+One: black calf, 18 mm at the lugs and 16 at the buckle [E], black stitches, tan lining. The stamped name is on the 12 o'clock piece and
+reads towards the watch [R]. The maker sells many more leathers; none of them is under Options.
 
 ## Behaviour
 
@@ -78,7 +95,19 @@ does, so the ordinary light, the display case and night need nothing special.
   each lug's root, the ends of the spring bars, how strongly each layer of glass mirrors. None is published.
 - Where the drawing and a photograph disagreed by more than 0.1 mm the part says which it follows (`NOT IN DIMS` in the code).
 
+- The heights of the movement's levels (photographs show their order, not their amounts), the parts the rotor hides, and tooth counts,
+  which could be off by one.
+- The strap's length, thickness and taper, and the depth of the engraving.
+
 ## Known faults
 
 - Reflections break up at the outer corner of each lug's tip.
 - The thin bright line along the lower edge of the facet at the lugs' roots is missing.
+- The jewels show small speckled highlights in the display-case light. The gilt and the rotor's steel hub look dull seen straight on and
+  brighten at an angle.
+- Behind the glass back, from a low angle, a dark crescent shows between the movement's edge and the window: the case's inside.
+- The middle of the closed back is turned steel; the maker's pictures of older watches have a map of Scotland there.
+
+## Not done
+
+- The maker's other leathers, custom engraving, the A1 stamped words that no picture shows whole.

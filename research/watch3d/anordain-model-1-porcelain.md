@@ -78,7 +78,7 @@ and a lug gap of 18.07 with the same scale.
 - Case: polished domed bezel, a flank with long level brushing, a polished bevel along each lug, a small facet at each lug's inner root,
   the crown sunk between two pointed shoulders with a raised A standing in an O.
 - Back: ring turned in fine circles, six square key slots with blasted floors.
-- A1: dark grey galvanised bridges and rotor with curved fan stripes, a rotor of about 17 curved open fins, a hub with a ball race and
+- A1: dark grey galvanised bridges and rotor with curved fan stripes, a rotor of 14 curved open fins, a hub with a ball race and
   three blued screws, gilt balance and regulator, a bright reversing wheel with five windows, purple-red jewels.
 - Buckle: polished steel, its front bar swelling in the middle round an engraved A-in-O (`btd-signed-buckle.jpg`, Beyond the Dial). No
   words are seen on it.
