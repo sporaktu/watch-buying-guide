@@ -60,15 +60,15 @@ tie points lie on (the bridges' faces); a part higher or lower is shifted.
   at 6, where it ends in two bars either side of SWISS and MADE.
 - Print, all black on both references: IWC (serif), SCHAFFHAUSEN, AUTOMATIC on the middle line; SWISS and MADE at 6.
 - Small seconds at 9: sunk, fine rings, a circle, long and short strokes; 60 10 20 30 40 50 set round it, feet inward.
-- Power reserve at 3: DAYS at the top, 1 to 7 round it, the hand 26.5 degrees right of 12 when full. The blocks round its edge run from full to empty.
+- Power reserve at 3: DAYS at the top, 1 to 7 round it, the hand 29.25 degrees right of 12 when full (read twice, on both fronts). The blocks round its edge run from full to empty.
 - Date at 6: a window with radial sides and a sloped, polished frame; upright black figures on white.
 - Hands: long leaf hands with a round foot; the small ones thin with a short square-ended tail. Blue on 1702, gold on 1701.
 
 ## Case, back, strap, clasp
 
-- Brushed round band; polished two-step bezel over a hairline gap; polished lugs with flat inner walls and a slanted tip; toothed crown with
-  PROBUS SCAFUSIA round a trident on its end.
-- Back ring: polished, sloped, with four ears, each with a slotted screw. Engraved, feet inward: INTERNATIONAL WATCH CO. PORTUGIESER on the side
+- Brushed round band; polished two-step bezel over a hairline gap; polished lugs with flat inner walls and a slanted tip; crown with 26
+  teeth; on its end, in relief, PROBUS over and SCAFUSIA under a lens (a fish without its tail) that holds a serif IWC.
+- Back ring: outer edge r 21.02, glass r 19.55, movement seen out to r 19.03, lettering 0.78 tall at r 20.57. Polished, sloped, with four ears, each with a slotted screw. Engraved, feet inward: INTERNATIONAL WATCH CO. PORTUGIESER on the side
   away from the crown; a fish, a dot and 5 BAR on the crown's side. The serial number (2345678 on IWC's picture, one owner's number on SJX's) is left out.
 - Strap: alligator, large square scales, stitched near the edge in its own colour. The piece with the keepers is on the 6 o'clock lugs, the one with
   the holes on the 12 o'clock lugs (WA's wrist pictures). Lining stamped IWC near the 12 o'clock lug.
