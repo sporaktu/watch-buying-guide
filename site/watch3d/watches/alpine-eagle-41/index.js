@@ -57,7 +57,10 @@ const PUSH = 20;   // rad/s given to the rotor by a press on the back
 
 const only = (() => {
   try {
-    const v = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('only');
+    // The page rewrites its address to /watch/<id>/ before this loads and drops what it does not know, so the address
+    // the page was opened with is read as well.
+    const opened = performance.getEntriesByType('navigation')[0];
+    const v = [location.search, opened ? new URL(opened.name).search : ''].map(q => new URLSearchParams(q).get('only')).find(Boolean);
     return v ? new Set(v.split('-')) : null;
   } catch (e) { return null; }
 })();

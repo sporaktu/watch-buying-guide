@@ -12,15 +12,15 @@ export const D = {
   // --- mid-case (case.js): a barrel, brushed 12 to 6 on top and round the flanks, polished chamfers ---
   caseW: 41.0,          // [M] across the flank blocks at 9 and 3
   caseTop: 6.0,         // [R] the flat top the bezel stands on (side picture)
-  caseUnder: 0.0,       // the underside of the mid-case, where the back starts
+  caseUnder: 0.85,      // [R] the barrel's own underside (side picture): level out to underY, then it sweeps down to the lug's end
   flankTop: 5.35,       // [R] the brushed flank's upper edge; the polished chamfer runs from here to caseTop
-  flankUnder: 0.85,     // [R] its lower edge; a second chamfer runs from here down to the underside
+  underChamfer: 0.2,    // [R] the thin bevel round the underside's edge: the flank runs down to caseUnderAt(y) + this
   shoulderY: 20.4,      // [R] the top is level to here, then falls straight to the lug's end
   endTopY: 23.5,        // [P] 47.0 lug to lug (2 x 23.5), the upper corner of the end face
   endTopZ: 1.95,        // [R] its height
   endUnderY: 21.6,      // [R] the end face's lower corner
   endUnderZ: -0.1,      // [R]
-  underY: 19.6,         // [R] the underside is level to here, then falls to the end's lower corner
+  underY: 19.4,         // [R]
   endX: 12.0,           // [R] half the case's width at its end: the first link is as wide
   caseChamfer: 0.75,    // [R] the polished chamfer's width seen from the front
   notchX: 3.05,         // [R] half the slot in each end that the case's own centre cap sits in
@@ -72,16 +72,17 @@ export const D = {
   secondsLen: 14.1,     // [R] onto the ring
   hourTail: 2.66,       // [R]
   minuteTail: 2.7,      // [R]
-  secondsTail: 4.95,    // [R] the feather's end
+  secondsTail: 5.1,     // [R] the feather's end
   // --- case back (back.js): everything below z = 0 but the movement ---
-  backR: 19.4,          // [R] over the polished edge
-  backFlatR: 19.0,      // [R] the brushed ring's outer edge
+  rimR: 19.45,          // [R] a polished round rim under the barrel, from its underside down to z = 0 (between the flank blocks)
+  backR: 19.1,          // [R] the back ring over its polished edge...
+  backFlatR: 18.55,     // [R] ...a slope falling to the brushed face's outer edge
   backRimZ: -0.95,      // [R] the brushed ring's face
-  backGlassR: 15.2,     // [R] where the ring steps down to the glass
+  backGlassR: 15.1,     // [R] the brushed face's inner edge, where the satin collar round the glass starts
   backZ: -1.2,          // lowest point: the raised collar round the glass
   backGlassZ: -1.1,     // [E] outer face of the sapphire
   backGlassThick: 0.6,  // [E]
-  backScrewR: 16.8,     // [R] eight screws, in four pairs
+  backScrewR: 16.75,    // [R] eight screws, in four pairs
   backScrewDeg: 12.5,   // [R]
   backScrewHeadR: 1.05, // [R]
   // --- movement (movement.js): Calibre 01.01-C, behind the glass, seen from -Z ---
@@ -145,7 +146,7 @@ export function checkDims() {
   need(D.markR1 < D.ringR0 && D.hourLen < D.markR0 + 0.2 && D.minuteLen < D.ringR0 && D.secondsLen < D.rehautR0 - 0.2, 'a hand or a marker overshoots');
   need(D.crownX0 < D.caseW / 2 && D.crownX1 > D.caseW / 2 + 2.5, 'the crown does not stand out of its guards');
   need(D.crownZ - D.crownR > D.backRimZ && D.crownX0 > D.bezelR, 'the crown meets the back or the bezel');
-  need(D.backGlassR < D.backScrewR - D.backScrewHeadR && D.backScrewR + D.backScrewHeadR < D.backFlatR && D.backFlatR < D.backR && D.backR < caseEdgeX(0), 'the case back rings are out of order');
+  need(D.backGlassR < D.backScrewR - D.backScrewHeadR && D.backScrewR + D.backScrewHeadR < D.backFlatR && D.backFlatR < D.backR && D.backR < D.rimR && D.rimR < caseEdgeX(0), 'the case back rings are out of order');
   need(D.movementZ + 4.95 <= D.dialZ + 0.01, 'the movement does not fit under the dial');
   return bad;
 }

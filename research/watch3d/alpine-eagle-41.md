@@ -50,7 +50,7 @@ Side picture 05: 34.4 px a mm on the same bezel; its height over all then reads 
 | Picture | Scale | Centre (px) |
 |---|---|---|
 | front, a-chopard-01.jpg, 3307x4677 | 46.4 px/mm | dial 1653.3, 2370.5 (mean of the twelve lume squares and of 12-6, 3-9) |
-| back, b-chopard-04.jpg, 3307x4724 | 40.5 px/mm (bezel-side ring 39.7) | about 1645, 2372 |
+| back, b-chopard-04.jpg, 3307x4724 | 39.1 px/mm (1598 px across the flank blocks; the 28.8 mm movement agrees) | back ring and rotor hub 1645, 2371 |
 | side, c-chopard-05.jpg, 3307x4677 | 34.4 px/mm | the middle of the crown 1641, 1446 |
 | clasp side, f-chopard-06.jpg | about 49.5 px/mm at the clasp (20.9 wide there) | - |
 

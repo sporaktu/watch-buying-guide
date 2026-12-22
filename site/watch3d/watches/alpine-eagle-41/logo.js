@@ -62,7 +62,7 @@ export function onArc(glyphs, str, cap, r, midDeg, { gap = 0.3, space = 0.9 } = 
   return [...str].map((ch, i) => { const mid = x + adv[i] / 2; x += adv[i] + gap; return ch === ' ' ? null : { ch, deg: midDeg + (mid * cap / r) * 360 / TAU, contours: move(glyphs[ch].c, -adv[i] / 2 * cap, -cap / 2, cap) }; }).filter(Boolean);
 }
 
-// --- the script Chopard: centre lines traced on the picture enlarged 8 times, [x, y, width], px; 371 px a mm there ---
+// --- the script Chopard: centre lines traced on the picture enlarged 8 times, [x, y, width], px; 313 px a mm there ---
 const S = [
   [[425, 243, 15], [330, 237, 17], [230, 270, 19], [172, 330, 22], [166, 380, 24], [200, 420, 22], [262, 435, 20], [345, 420, 24], [430, 405, 30], [505, 368, 34], [568, 312, 32], [590, 268, 22], [560, 254, 20], [500, 268, 26], [420, 322, 34], [340, 396, 38], [282, 470, 38], [256, 530, 36], [266, 575, 30], [312, 594, 26], [370, 584, 26], [424, 545, 28], [456, 490, 28], [455, 443, 24], [420, 427, 20], [370, 441, 22], [330, 475, 22], [308, 520, 20]],
   [[430, 588, 34], [500, 500, 38], [585, 410, 38], [662, 325, 32], [697, 302, 24], [700, 328, 26], [660, 382, 30], [596, 432, 26]],
@@ -75,8 +75,8 @@ const S = [
   [[1378, 474, 24], [1304, 480, 28], [1244, 536, 34], [1230, 580, 32], [1262, 597, 24], [1322, 572, 26], [1384, 500, 30]],
   [[1546, 302, 32], [1460, 412, 36], [1382, 512, 38], [1332, 584, 32], [1350, 602, 24], [1402, 576, 22], [1441, 514, 18]],
 ];
-const S_K = 371, S_MID = [860, 440];
-/** The script as strokes in mm, centred: [[ [x, y, width], ... ], ...]; 3.8 wide at scale 1, its size on the watch. */
+const S_K = 313, S_MID = [860, 440];
+/** The script as strokes in mm, centred: [[ [x, y, width], ... ], ...]; 4.4 wide at scale 1, its size on the watch. */
 export const SCRIPT = S.map(s => s.map(([x, y, w]) => [(x - S_MID[0]) / S_K, -(y - S_MID[1]) / S_K, w / S_K]));
 
 /** Draw the script on a millimetre canvas (kit/type.js mmCanvas) in the current stroke colour, baseline along +x. */
@@ -105,7 +105,7 @@ export function drawContours(x, list) {
   }
 }
 
-/** The back ring's compass rose, point radius r (0.96 on the watch): dark star with eight bright slits. */
+/** The back ring's compass rose, point radius r (1.15 on the watch): dark star with eight bright slits. */
 export function rose(r) {
   const k = r / 44.5, p = (a, b) => [a * k, b * k], out = [];
   const spin = (pts, q) => pts.map(([a, b]) => (q === 0 ? [a, b] : q === 1 ? [b, -a] : q === 2 ? [-a, -b] : [-b, a]));

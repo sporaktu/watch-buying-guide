@@ -30,7 +30,7 @@ export const BAND = {
   thicknessDown: 1.38,  // [R] the wrist face's depth under it
   capUp: 0.42,          // [R] the polished cap stands this far over the brushed top
   capHalf: 2.95,        // [R] half the cap's width: the caps do not taper
-  gap: 0.16,            // [R] between two blocks, along the chain, at the pin line
+  gap: 0.3,             // [R] between two blocks, along the chain, at the pin line (0.30 to 0.34 on the level links)
   endBevel: 0.85,       // [R] length of the bevel at each end of a block's top...
   endBevelDrop: 0.5,    // [R] ...and how far it falls
   sideBevel: 0.95,      // [R] width of the polished bevel along each side
