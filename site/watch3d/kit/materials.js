@@ -35,7 +35,7 @@ function dataTexture(data, size, srgb) {
  *  themselves have become too small to see: steel then looks like wood. So each row is measured against the rows near it
  *  (LEVEL): the scratches stay and the bands go. TONE is how far the sheen strays from its middle grey, one standard
  *  deviation in levels of 255, and SLOPE how steep the scratches are; a material's normalScale then sets their depth. */
-const LEVEL = 10, TONE = 8, SLOPE = 0.35;
+const LEVEL = 10, TONE = 10, SLOPE = 0.35;
 function brushMaps(size = 512, seed = 7) {
   const r = rng(seed);
   const raw = new Float32Array(size * size), h = new Float32Array(size * size);
