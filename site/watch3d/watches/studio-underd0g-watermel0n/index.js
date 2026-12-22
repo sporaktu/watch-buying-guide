@@ -47,6 +47,12 @@ export const about = {
   label: '3D model of a Studio Underd0g Watermel0n chronograph in steel on a black leather strap: a watermelon of a dial, pink ripening to red inside a pale green rind with a tachymeter scale, black seeds for hour markers, a small seconds at 9, a green 30-minute counter at 3, and black hands showing the current time',
   hint: 'Drag to turn. Press the pushers to run the stopwatch, and turn it over to see the movement answer.',
   caption: 'After the Studio Underd0g 01Series Watermel0n, third generation, 38.5 mm.',
+  // The kit's own three stand too near for this strap: its loop left the picture at the top, right and bottom.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 174, target: [0, 7, -8.5] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 194, target: [0, 0, -18.7] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 178, target: [0, 0, -30] },
+  },
 };
 
 const PARTS = [

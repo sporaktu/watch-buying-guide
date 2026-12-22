@@ -301,8 +301,9 @@ export function buildStrap({ M, S, renderer, report }) {
   // ---------------------------------------------------------------- materials
   const mats = [], mat = (m) => { mats.push(m); return m; };
   /** The studio's key lamp is warm, and on black leather its reflection is most of what is seen: it came out brown. The photograph's black is
-   *  cool in light and shade alike, so what these materials send back keeps its brightness and takes most of that cast. */
-  const cool = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.0, 0.985, 1.07 ), 0.85 );\n#include <opaque_fragment>'); };
+   *  cool in light and shade alike, so what these materials send back keeps its brightness and takes most of that cast. The display case
+   *  lights the strap's lower half so little that it was lost against the case's black: there it is lifted. */
+  const cool = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = mix( outgoingLight, dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) * vec3( 1.0, 0.985, 1.07 ), 0.85 );\n#ifdef USE_ENVMAP\noutgoingLight *= mix( 1.7, 1.0, step( 0.6, envMapIntensity ) );\n#endif\n#include <opaque_fragment>'); };
   const cooled = (m) => { m.onBeforeCompile = cool; m.customProgramCacheKey = () => 'watermel0n cool black'; return mat(m); };
   const calf = mat(new THREE.MeshPhysicalMaterial({ color: 0x1d1d1f, specularIntensity: 0.65, normalScale: new THREE.Vector2(1.55, 1.55), normalMap: relief(N, TILE, ht), roughnessMap: data(N, N, look), aoMap: planMap, metalness: 0, roughness: 1 }));
   calf.onBeforeCompile = (s) => {
