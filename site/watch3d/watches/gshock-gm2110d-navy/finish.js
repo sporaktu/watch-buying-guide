@@ -11,7 +11,7 @@ export const COL = {
   lume: 0xafc3c3,       // the blocks on the flange; the hands' inlays aebfc3
   lcd: 0xa4a89a,        // the display's ground
   lcdInk: 0x23242c,
-  resin: 0x17181a,      // the glass-fibre resin case under the steel
+  resin: 0x292a2d,      // the glass-fibre resin case under the steel; in the pictures 17181a to 3a3b3d
 };
 /**
  * The colour a material needs so that hex is what is seen: the stage's tone mapping (three.js's Neutral) takes the greyness out of dark
@@ -80,7 +80,7 @@ function makeRoom(renderer, light) {
  * SHAPE where it is brightest. The lamps still flash far over it. Off in the classic light and at full night, where the steel has its
  * own room, and on the wrist, which is lit all round. A class, not an onBeforeCompile, because clones must keep it.
  */
-const LEAST = 0.15, SHAPE = 0.2, SPARKLE = 1.6, CASE_DAY = SPARKLE / 8;   // 8: GAIN in kit/display.js
+const LEAST = 0.08, SHAPE = 0.2, SPARKLE = 1.4, CASE_DAY = SPARKLE / 8;   // 8: GAIN in kit/display.js
 class MirrorSteel extends THREE.MeshPhysicalMaterial {
   constructor() { super(); this.light = ''; this.own = null; this.fill = { value: 0 }; }
   copy(from) {
@@ -130,7 +130,7 @@ export function makeFinish(M, renderer) {
   F.dial.userData.sparkle = { room: 'soft', strength: 0.8 };
   F.print = plain(COL.print, 0.4, { metalness: 0.4 });
   F.black = plain(COL.black, 0.38, { clearcoat: 0.25, clearcoatRoughness: 0.25 });
-  F.resin = plain(COL.resin, 0.62);
+  F.resin = plain(COL.resin, 0.46, { envMapIntensity: 2.2 });      // satin: a duller black is a hole against the display case
   F.lume = M.lume.clone();
   F.lume.color.set(COL.lume);
   F.lume.userData.lume = { ...GLOW };

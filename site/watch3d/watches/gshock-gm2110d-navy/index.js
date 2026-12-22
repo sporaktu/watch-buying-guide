@@ -82,11 +82,11 @@ export async function build({ M, renderer, frozen = false }) {
   let clock = new Date();
   const pushed = {};      // each button: how far in it is, 0 to 1, and where it is going
   const turn = { hour: null, minute: null };
-  const press = [], unseen = new THREE.MeshBasicMaterial({ visible: false }), ball = new THREE.SphereGeometry(2.7, 12, 8);
+  const press = [], unseen = new THREE.MeshBasicMaterial({ visible: false }), ball = new THREE.SphereGeometry(3.2, 12, 8);
   for (const [key, b] of Object.entries((built.case && built.case.buttons) || {})) {
     const zone = new THREE.Mesh(ball, unseen), home = b.object.position.clone();
     zone.name = `button ${key}, ${NAMES[key]}`;
-    zone.position.copy(b.object.userData.middle || home);      // what is pressed is an unseen ball round the button, easier to hit
+    zone.position.copy(home).addScaledVector(new THREE.Vector3(...b.axis), 1.9);      // an unseen ball round the button's face, easier to hit; seen from the front the cover hides the rest
     group.add(zone);
     pushed[key] = { at: 0, to: 0, object: b.object, home, axis: new THREE.Vector3(...b.axis) };
     press.push({
@@ -118,6 +118,7 @@ export async function build({ M, renderer, frozen = false }) {
       b.at = frozen ? b.to : b.at + (b.to - b.at) * Math.min(1, dt * 26);
       b.object.position.copy(b.home).addScaledVector(b.axis, -TRAVEL * b.at);
     }
+    group.userData.view = view;      // for tests under a real pointer
     const state = { view, hour: turn.hour, minute: turn.minute, day: date.getDay(), light: view.light, flat };
     for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera, state);
   };
