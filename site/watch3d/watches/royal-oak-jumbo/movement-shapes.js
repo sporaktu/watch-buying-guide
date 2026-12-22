@@ -201,7 +201,7 @@ export const ROTOR = {
   chord: 9.21,
   // the AP, from ap-letters.js: its unit x mapped knot by knot, because the rotor's strokes are thicker than the logo's
   monoX: [[-0.546, -3.45], [-0.47, -3.07], [-0.095, -1.2], [0.046, -0.5], [0.16, 0.17], [0.302, 0.79], [0.399, 1.4], [0.546, 2.1]],
-  monoY: (y) => (y <= 0 ? -9.5 : y >= 1 ? -4.0 : -9.33 + 5.1 * y),   // foot and top run on under the rim and the hub
+  monoY: (y, x) => (y <= 0 ? -9.55 : y < 0.05 ? -9.32 : y >= 1 && x < 0.4 ? -4.0 : -9.33 + 5.1 * y),   // foot and top run on under the rim and the hub
   word: { x: -0.35, foot: -11.0, cap: 1.2 },
 };
 /** Screws and holes of the bearing's middle, which stands still. */
@@ -209,5 +209,5 @@ export const BEARING = { r: 2.07, screws: [[[-1.12, 0.38], -32], [[1.02, -0.68],
 /** The monogram's loops, [outline, hole, hole, hole], corners rounded as they are on the rotor. */
 export function monogram(loops) {
   const k = ROTOR.monoX, x = (v) => { let i = 0; while (i < k.length - 2 && v > k[i + 1][0]) i++; const [a, b] = [k[i], k[i + 1]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]); };
-  return loops.map((l, i) => { const p = []; for (let j = 0; j < l.length; j += 2) p.push([x(l[j]), ROTOR.monoY(l[j + 1])]); return ccw(roundPoly(ccw(p), i === 3 ? 0.08 : i ? 0.2 : 0.16, 4)); });
+  return loops.map((l, i) => { const p = []; for (let j = 0; j < l.length; j += 2) p.push([x(l[j]), ROTOR.monoY(l[j + 1], l[j])]); return ccw(roundPoly(ccw(p), i === 3 ? 0.08 : i ? 0.2 : 0.16, 4)); });
 }

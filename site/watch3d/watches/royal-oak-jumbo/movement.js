@@ -8,7 +8,6 @@ import * as THREE from '../../vendor/three.module.js';
 import { merge, lathe, BRUSH_TILE } from '../../kit/geo.js';
 import { makeFinishes, plate, wheel, gearOutline, screw, centred, domed, hairspring, beat, rotorSwing } from '../../kit/finishes.js';
 import { D } from './dims.js';
-import { YELLOW } from './finish.js';
 import * as S from './movement-shapes.js';
 import { wordmark, onArc, engraved, penArc, penLine } from './movement-glyphs.js';
 import { rotorParts } from './rotor.js';
@@ -25,10 +24,10 @@ const loose = (g) => (g.index ? g.toNonIndexed() : g);
 const both = (p) => [p.top, p.edge];
 const disc = (r, z, at = [0, 0], n = 48) => plate(ring(r, at, n), { z0: z - 0.01, z1: z, bevel: 0 }).top;
 const washer = (r1, r0, z, at = [0, 0], n = 48) => plate(ring(r1, at, n), { holes: [ring(r0, at, n)], z0: z - 0.01, z1: z, bevel: 0 }).top;
-/** UVs for the kit's brushed metals: the grain runs along `deg`. */
-function grainUV(g, deg) {
+/** UVs for the kit's brushed metals: the grain runs along `deg`, its scratches `fine` times closer than on a case. */
+function grainUV(g, deg, fine = 1.7) {
   const p = g.attributes.position, uv = g.attributes.uv, c = Math.cos(deg * DEG), s = Math.sin(deg * DEG);
-  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) * c + p.getY(i) * s) / BRUSH_TILE, (p.getY(i) * c - p.getX(i) * s) / BRUSH_TILE);
+  for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) * c + p.getY(i) * s) / BRUSH_TILE, (p.getY(i) * c - p.getX(i) * s) * fine / BRUSH_TILE);
   return g;
 }
 
@@ -67,19 +66,23 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   const group = new THREE.Group(), calibre = new THREE.Group(); calibre.name = 'calibre 7121'; calibre.rotation.y = Math.PI; group.add(calibre);
   const K = makeFinishes(M), own = [K.gold, K.rose, K.blued, K.ruby, K.shadow], keep = (m) => { own.push(m); return m; };
   const tinted = (m, color) => { const c = keep(m.clone()); c.color.set(color); return c; };
-  const glare = 0.2, steel = 0xd6d8dc, pink = F.pink.color.getHex(), yellow = V.rotor === 'yellow';
+  // Seen from behind a flat face mirrors the floor of the room, about half as bright as the walls: gold given the tone it
+  // has in the pictures would come out brown. So the movement has lighter copies of its own, and a calmer grain.
+  const glare = 0.2, steel = 0xdedbd3, GOLD = { pink: 0xf3c19c, yellow: 0xf1d592 }, yellow = V.rotor === 'yellow';
+  const calm = (m, color, k) => { const c = tinted(m, color); c.normalScale = new THREE.Vector2(k, k); return c; };
+  const mirror = (m, color) => Object.assign(tinted(m, color), { envMapIntensity: 1.25 });
   const mats = {
-    stripes: keep(K.stripes({ width: S.STRIPE.width, angle: S.STRIPE.deg * DEG, centre: S.STRIPE.edge, dish: 0.15, arc: 0.9, color: steel, roughness: 0.27, glare })),
-    perlage: keep(K.perlage({ pitch: 0.74, spot: 0.64, color: 0xcfd1d5, glare })),
+    stripes: keep(K.stripes({ width: S.STRIPE.width, angle: S.STRIPE.deg * DEG, centre: S.STRIPE.edge, dish: 0.24, arc: 0.9, color: steel, roughness: 0.27, relief: 0.055, tone: 0.15, glare })),
+    perlage: keep(K.perlage({ pitch: 0.74, spot: 0.64, color: 0xd6d3cc, glare })),
     grain: keep(K.grain({ color: steel, ownCentre: true, glare })),
-    rays: keep(K.sunburst({ rays: 420, color: 0xc4c6ca, ownCentre: true, glare, tone: 0.2 })),
-    satin: M.brushed, dark: tinted(M.satin, 0x8d9096), steel: F.white, ruby: K.ruby, shadow: K.shadow,
-    pink: F.pink, pinkSatin: F.pinkBrushed, wheels: keep(K.grain({ color: pink, ownCentre: true, glare })),
-    gilt: keep(new THREE.MeshPhysicalMaterial({ color: 0xe0a272, metalness: 1, roughness: 0.3 })),
+    rays: keep(K.sunburst({ rays: 420, color: 0xccc9c2, ownCentre: true, glare, tone: 0.2 })),
+    satin: calm(M.brushed, 0xd8d6d0, 0.2), dark: calm(M.satin, 0x92918e, 0.16), steel: F.white, ruby: K.ruby, shadow: K.shadow,
+    pink: mirror(F.pink, GOLD.pink), pinkSatin: calm(F.pinkBrushed, GOLD.pink, 0.2), wheels: keep(K.grain({ color: 0xecb48c, ownCentre: true, glare })),
+    gilt: keep(new THREE.MeshPhysicalMaterial({ color: 0xf6c09a, metalness: 1, roughness: 0.42, envMap: F.pink.envMap || null, envMapIntensity: 1.3 })),
     giltWall: keep(new THREE.MeshPhysicalMaterial({ color: 0x8a5732, metalness: 1, roughness: 0.32 })),
     cut: keep(new THREE.MeshPhysicalMaterial({ color: 0x4b4d52, metalness: 1, roughness: 0.35 })),
   };
-  mats.ruby.color.set(0xa00c56); mats.ruby.emissive.set(0x70063c);
+  mats.ruby.color.set(0xa40d58); mats.ruby.emissive.set(0x3c0320);
   const lists = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const add = (g, mat, name, to = calibre) => { const m = new THREE.Mesh(g, mat); m.name = name; to.add(m); return m; };
   const join = (l) => merge(l.map(loose));
@@ -123,7 +126,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   gear(AT.barrel, R.barrel, 122, 0.3, Z.barrel - 0.3, Z.barrel, 'grain', 'grain');
   { const p = plate(ring(5.92, AT.barrel, 110), { z0: Z.barrel - 0.05, z1: Z.barrel + 0.05, bevel: 0.05 }); turned(p.top, AT.barrel, 'rays'); lists.steel.push(p.edge); }
   gear(AT.barrel, R.ratchet, 52, 0.36, Z.barrel, Z.ratchet, 'grain', 'grain');
-  gap(washer(3.12, 2.94, Z.ratchet + 0.005, AT.barrel, 80));
+  gap(washer(3.08, 2.95, Z.ratchet + 0.005, AT.barrel, 80));
   { const p = plate(ring(2.98, AT.barrel, 80), { z0: Z.ratchet, z1: Z.ratchet + 0.035, bevel: 0.035 }); turned(p.top, AT.barrel, 'rays'); lists.steel.push(p.edge); }
 
   // ---- the gilt wheels that look out from under the bridge
@@ -197,7 +200,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   const balance = turning(AT.balance, 'balance');
   { const w = plate(ring(R.balance, [0, 0], 128), { holes: S.BALANCE_HOLES, z0: Z.balance - 0.28, z1: Z.balance, bevel: 0.05 }), shine = [w.edge], gaps = [];
     S.WEIGHTS.forEach((at, i) => { const s = screw(at, 0.36, Z.balance - 0.1, Z.balance + 0.02, 60 * i + 75, { slot: 0.13, bevel: 0.03 }); shine.push(s.head); gaps.push(s.slot, washer(0.42, 0.35, Z.balance + 0.005, at, 28), disc(0.09, Z.balance + 0.024, at, 12)); });
-    add(centred(loose(w.top), [0, 0]), mats.wheels, 'balance', balance); add(join(shine), F.pink, 'balance edges and weights', balance); add(join(gaps), K.shadow, 'balance gaps', balance); }
+    add(centred(loose(w.top), [0, 0]), mats.wheels, 'balance', balance); add(join(shine), mats.pink, 'balance edges and weights', balance); add(join(gaps), K.shadow, 'balance gaps', balance); }
   const spring = hairspring({ r0: 0.55, r1: 2.85, turns: 14, width: 0.03, height: 0.12, z: Z.balance + 0.05, color: 0x5a6068 }); own.push(spring.material);
   spring.position.set(...AT.balance, 0); spring.rotation.z = 95 * DEG; calibre.add(spring);
   const TEETH = 20, escape = turning(AT.escape, 'escape wheel');
@@ -206,7 +209,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   // ---- the rotor
   const rotor = new THREE.Group(); rotor.name = 'rotor'; calibre.add(rotor);
   { const p = rotorParts(Z, grainUV);
-    add(join(p.brushed), yellow ? tinted(F.pinkBrushed, YELLOW) : F.pinkBrushed, 'rotor brushed', rotor); add(join(p.polished), yellow ? tinted(F.pink, YELLOW) : F.pink, 'rotor polished', rotor);
+    add(join(p.brushed), yellow ? calm(F.pinkBrushed, GOLD.yellow, 0.2) : mats.pinkSatin, 'rotor brushed', rotor); add(join(p.polished), yellow ? mirror(F.pink, GOLD.yellow) : mats.pink, 'rotor polished', rotor); add(join(p.walls), yellow ? tinted(mats.giltWall, 0x7d5f2a) : mats.giltWall, 'rotor engraving', rotor);
     add(join(p.steel), F.white, 'rotor race', rotor); add(join(p.gaps), K.shadow, 'rotor gaps', rotor); }
 
   // ---- shade: films a hair above the faces they darken
