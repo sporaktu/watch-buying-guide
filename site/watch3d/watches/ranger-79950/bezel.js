@@ -159,14 +159,17 @@ function crystal(M) {
   return g;
 }
 
-/** Black ring: its top fills the gap beside the bezel, its inner wall drops behind the top of the rehaut. */
+/** Dark ring: its top fills the gap beside the bezel, its inner wall drops behind the top of the rehaut. */
 function gasket(M) {
   const r0 = D.rehautR + 0.02;
+  // Tudor's front picture has the ring at 70 to 91 of 255, a warm dark grey; the kit's gasket renders near black.
+  const ring = M.gasket.clone();
+  ring.name = 'gasketRing'; ring.color.set('#4b4743'); ring.roughness = 0.6;
   return part(lathe([
     [[D.bezelInnerR + 0.05, D.gasketZ], [FOOT_R, D.gasketZ]],
     [[FOOT_R, D.gasketZ], [FOOT_R, D.glassUnderEdge - 0.02]],
     [[r0, D.rehautZ], [r0, D.rehautZ - 0.2]],
-  ], { segs: 200 }), M.gasket, 'gasket', { cast: false });
+  ], { segs: 200 }), ring, 'gasket', { cast: false });
 }
 
 export function buildBezel({ M, report }) {
