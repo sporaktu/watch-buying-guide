@@ -20,6 +20,8 @@ Built by Claude Opus 5.6 on branch `sporaktu/doxa-sub-300-teal`. Research, every
 
 - One model wrote every part; cheap runners did the web searches and picture downloads before the pause for an
   overheating PC. The second dispatch asked for no helpers.
+- The first agent stopped at a usage limit with the shapes finished. A second one of the same model merged main, settled
+  the display-case light, tested the bezel in the browser and made the final checks.
 - Shapes were checked with a small previewer that needs no browser and laid over Doxa's front picture at one scale.
 - Nothing in `site/watch3d/kit/` was changed.
 
@@ -82,6 +84,8 @@ of the Aquamarine was found.
 
 - In the studio light the polished steel mirrors a pale room of this watch's own (`room.js`), as on the SeaQ. The kit's
   studio is dark with a few lamps, and the beads, flanks and link sides, all broad mirrors, went navy or black in it.
+  The dark line that room draws down each bead is mid grey for the flanks, the bezel's skirt and the link sides: on a broad
+  face it became a black band.
 - The crystal mirrors a second, nearly dark room with one tall window. The studio's lamps bleached the tall dome white
   from every low view. A faint grey tint on its wall lets the glass be told from air on the pale page.
 - The dial, the bezel's print and the enamel take less of the room than the kit gives (0.4), or the turquoise goes neon.
@@ -104,8 +108,54 @@ of the Aquamarine was found.
 - The strip of dial colour on the crystal's wall is painted, so it does not slide as the watch turns.
 - No picture of the clasp from inside was found: its blades are plain, and any engraving there is missing.
 - The bezel's click count and the wetsuit extension's look are not confirmed. The extension is not modelled.
+- On Doxa's front picture the upper half of the bracelet is 4 to 6% narrower than here (see Measures).
 - At 10:08 the hour hand covers part of DOXA and "automatic", as it does on the real watch.
 
 ## Not done
 
 - The turquoise rubber strap, the open clasp, the setting of the time by the crown.
+
+## Measures
+
+1,432 lines in 13 files. 690,952 triangles, 92 draw calls, 58 geometries, 20 textures by day, no warnings. Built
+triangles by part, before shadows: bracelet 260,444, bezel 51,784, case 33,170, clasp 18,044, back 2,740, dial 2,156,
+hands 800. Bracelet: 18 pieces on 38 pins, 165 mm round, 22.84 mm wide at the case and 19.84 at the clasp; no joint turns
+more than 14.2 degrees.
+
+The front drawn without perspective beside Doxa's front picture, each as a share of the black groove's radius:
+
+| Measured | Doxa | Model | Difference |
+|---|---|---|---|
+| Case, half width at 9 | 1.312 | 1.313 | 0.0% |
+| Case at the four corners | 1.374 to 1.473 | 1.379 to 1.463 | -0.9 to +0.8% |
+| Crown's end | 1.462 | 1.458 | -0.3% |
+| Dial at the pale ring | 0.755 | 0.764 | +1.1% |
+| Turquoise, outer edge | 0.850 | 0.864 | +1.7% |
+| Case, 21 mm above and below the middle | 0.821, 0.869 | 0.851, 0.850 | +3.7, -2.2% |
+| Bracelet above, first and second link | 0.671, 0.627 | 0.696, 0.663 | +3.7, +5.7% |
+
+The last two rows are over 3%. Doxa's own case is 6% wider at the bottom than at the top in that picture, so it was taken
+with some perspective; the mean of the two is 0.6% from the model. The bracelet falls away from the camera there.
+
+## Checks run on the finished watch
+
+On 2026-12-22, Chromium 1440 x 900 at 2 device pixels, NVIDIA RTX 5090 (OpenGL ES 3.2 through ANGLE), clock 10:08:30:
+
+- Strict six views in the classic light and at night: exit 0, no warnings, nothing in the console. The six also in the
+  display case. No broad polished face is black in either light.
+- Close-ups in both lights (azimuth, height, distance, target): dial 0,0,46,0,0,6; crown 60,14,44,20,0,3; lug
+  40,25,60,12,20,0; side 90,2,60,0,-24,-6; beads 14,30,50,2,28,-2; medal 143,6,80,0,0,-2; tip -35,38,80,0,0,4; lock
+  180,-4,70,0,4,-54; low 0,-72,120,0,-10,0; three to set beside the maker's: 0,0,150,0,0,4, 33,33,190,0,-4,-6 and
+  90,40,150,0,0,-4. The dial, side, medal and the last three were not taken in the display case.
+- A real pointer on the bezel's edge, live clock: a drag anticlockwise turned it 30 degrees, the same drag back did nothing,
+  one press turned it 6 degrees, a drag from the dial left it alone. All six views answer. 61 frames a second in a window of
+  1000 x 1000.
+- Wrist view at 193 mm: wearer, 35 cm, above and side, console empty.
+- `checkDims()` empty and the bracelet's loop check passes; both were seen to fail on wrong numbers.
+- `tools/data.mjs --check` and `tools/embeds.mjs --check` pass. In the flat stills' list only this watch's entry is new.
+- On screen after 1.3 s in full view, console empty. The flat dial with and without WebGL: console empty.
+- The GMT-Master II draws the same as before this watch was added: 736,705 triangles, 253 draw calls.
+
+## Not checked
+
+Firefox, Safari, a phone. The date changing at midnight while the page is open.

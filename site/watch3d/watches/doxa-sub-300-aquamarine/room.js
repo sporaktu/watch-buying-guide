@@ -11,15 +11,18 @@ const DEG = Math.PI / 180;
 const BARS = [[38, 7], [126, 10], [214, 8], [301, 9]];         // darker posts round the 3-9 axis: [angle, half width], degrees
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-/** Linear light from a direction. */
-export function level(x, y, z) {
+/** Linear light from a direction. line: how light the dark line down a bead is on the 3 o'clock side. */
+export function level(x, y, z, line = 0.1) {
   const a = Math.atan2(y, z) / DEG;
   let v = 0.88 + 0.15 * Math.sin((2 * a + 40) * DEG);
   for (const [at, w] of BARS) { const d = Math.abs((a - at + 900) % 360 - 180) / w; v += (0.3 - v) * Math.exp(-d * d); }
   const side = Math.abs(x), ring = smooth(0.78, 0.84, side) * (1 - smooth(0.93, 0.975, side));   // the dark line down a bead
-  v += ((x > 0 ? 0.1 : 0.34) - v) * ring;
+  v += ((x > 0 ? line : Math.max(line, 0.34)) - v) * ring;
   return v + (0.66 - v) * smooth(0.95, 0.985, side);          // straight out at 3 and 9: what a flat link side shows
 }
+
+/** The same room for the broad flat faces: that line is mid grey here, as a flank or a link side shows it as a wide black band. */
+export const broad = (x, y, z) => level(x, y, z, 0.45);
 
 /** What the crystal mirrors in the studio light: near nothing, a tall window up on the left and a low strip on the right.
  *  The tall dome meets the eye at a glancing angle from every low view, and there the studio's lamps bleached it white. */
