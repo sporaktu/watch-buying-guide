@@ -97,6 +97,7 @@ window.WBMWatches = [
   { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue grooved dial, four-bolt bezel', id: 'timex-q-marbella-blue', name: 'Timex Q Marbella Blue', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, tall 1960s numerals', id: 'timex-marlin', name: 'Timex Marlin Hand-Wound', builtBy: 'Claude Opus 5.6' },
+  { face: 'Turquoise sunray, date under a lens', id: 'citizen-tsuyosa', name: 'Citizen Tsuyosa Automatic', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];

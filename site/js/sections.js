@@ -28,7 +28,7 @@ const LOAD = {
   // The brand list, the map, or on a brand's own page both. The map page draws only the list's filters. If the map fails on a
   // brand's page the list carries on without it.
   index: () => load('brands').then(m => (PAGE === 'map' ? m.controls() : m.init()))
-    .then(() => PAGE === 'brands' ? null : import('./map.js').then(m => m.init()).catch(e => console.error(e))),
+    .then(() => PAGE === 'brands' ? null : import('./map.js').then(m => m.init()).catch(e => { console.error(e); document.documentElement.classList.add('no-map'); })),
 };
 const done = {};
 // Draw a part of the page. One that fails to load (offline, or mid-deploy) is tried again the next time it is wanted.
