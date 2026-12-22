@@ -822,7 +822,7 @@ run(async () => {
     mkdirSync(path.dirname(p), { recursive: true });
     writeFileSync(p, html);
   }
-  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, map, benchmarks, index)`);
+  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, and the site's own pages)`);
   if (pagesOnly) return 0;
 
   // Ensure OG directories
