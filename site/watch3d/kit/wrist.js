@@ -480,6 +480,11 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     }
     return maps[key].texture;
   }
+  // Some steel here has the tint taken out of what it mirrors (its shader weighs the colours, 0.7152 for green), to look a
+  // neutral grey under the studio's lamps. In a room lit by one warm lamp a neutral grey looks blue, so it warms with the rest.
+  const WARM = new THREE.Color(1.17, 0.98, 0.74), white = new THREE.Color(1, 1, 1);
+  const greyed = (m) => m.metalness > 0.5 && String(m.onBeforeCompile).includes('0.7152') && Math.max(m.color.r, m.color.g, m.color.b) - Math.min(m.color.r, m.color.g, m.color.b) < 0.12;
+  const warm = () => { if (dressed) for (const [m, was] of dressed) if (was.color) m.color.copy(white).lerp(WARM, level).multiply(was.color); };
   const spin = new THREE.Euler();
   let dressed = null;                      // Map(material -> what it had)
   /** Puts the room on the watch's materials that carry a room of their own, and turns down what a bright one would wash out. */
@@ -489,15 +494,15 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     group.traverse((o) => {
       for (const m of [].concat(o.material || [])) {
         if (!m.isMeshStandardMaterial || dressed.has(m)) continue;
-        dressed.set(m, { envMap: m.envMap, intensity: m.envMapIntensity, rotation: m.envMapRotation.clone() });
+        dressed.set(m, { envMap: m.envMap, intensity: m.envMapIntensity, rotation: m.envMapRotation.clone(), color: greyed(m) ? m.color.clone() : null });
         const clear = m.transparent && m.metalness < 0.5;
         m.envMapIntensity = strength * (clear ? 0.5 : m.metalness < 0.5 ? 0.85 : m.defines && 'BRUSHED_ROOM' in m.defines ? 1.35 : 1);   // brushed steel gathers light from all round, the picture's bright window too
       }
     });
-    hang();
+    hang(); warm();
   }
   function bare() {
-    if (dressed) for (const [m, was] of dressed) { m.envMap = was.envMap; m.envMapIntensity = was.intensity; m.envMapRotation.copy(was.rotation); }
+    if (dressed) for (const [m, was] of dressed) { m.envMap = was.envMap; m.envMapIntensity = was.intensity; m.envMapRotation.copy(was.rotation); if (was.color) m.color.copy(was.color); }
     dressed = null;
   }
   /** The map for the pose and hour now, turned by what the arm has moved since the pose it was made for. */
@@ -582,7 +587,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       if (dressed) hang();
     },
     /** The hour: 0 day to 1 dusk. */
-    evening(n) { if (n === level) return; const swap = (n > 0.75) !== (level > 0.75); level = n; if (swap && dressed) hang(); },
+    evening(n) { if (n === level) return; const swap = (n > 0.75) !== (level > 0.75); level = n; if (swap && dressed) hang(); warm(); },
     /** The room for the scene's own light, before the watch's materials are dressed. */
     enter() { scene.environment = mapOf(heldAs, level > 0.75); scene.environmentRotation.set(0, 0, 0); },
     /** While the lume's halo is drawn the arm only hides what is behind it, and the room is not there. */
