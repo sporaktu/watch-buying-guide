@@ -1,12 +1,12 @@
 {
  "map": {
-  "input": "717f488a028dda98",
-  "sha": "2c06bf5c692d612b"
+  "input": "28c45b2e92725b5d",
+  "sha": "54d17913a8a287fa"
  },
  "watches": {
   "navitimer": {
    "input": "90f6cb592a7ec31f",
-   "sha": "c0386e4371517844"
+   "sha": "3e42fc89c17a8c0a"
   },
   "gmt-master-ii": {
    "input": "6f7a90db9d276d04",
@@ -112,6 +112,10 @@
    "input": "6993ae252e340724",
    "sha": "745295867a217d73"
   },
+  "vc-overseas-4520v": {
+   "input": "1db99c31de62721e",
+   "sha": "b1abb4b3d075eff6"
+  },
   "royal-oak-jumbo": {
    "input": "452e2d99053cce64",
    "sha": "8d196355d270377b"
@@ -131,6 +135,26 @@
   "serica-8315": {
    "input": "f5c74bff281b822f",
    "sha": "e20a820799a14262"
+  },
+  "hydroconquest-2026": {
+   "input": "dfafca09e559975e",
+   "sha": "5162611146370f56"
+  },
+  "sinn-104": {
+   "input": "0d229817c99111b4",
+   "sha": "afc4d8ff0b389bf8"
+  },
+  "aqua-terra-41": {
+   "input": "88236246041a253a",
+   "sha": "f8beaadbf3045ffd"
+  },
+  "seamaster-007": {
+   "input": "448b001d5b547192",
+   "sha": "279155beed12ef13"
+  },
+  "ug-polerouter": {
+   "input": "8f43ddd650da193d",
+   "sha": "99cbf9d081edabee"
   }
  },
  "brands": {
@@ -1477,10 +1501,6 @@
   "audemars-piguet": {
    "input": "0f75f7252c22bd3e",
    "sha": "4ff80c937ae4bc92"
-  },
-  "vacheron-constantin": {
-   "input": "aa7c39547a8a0850",
-   "sha": "c7ad42f747b7361c"
   },
   "breguet": {
    "input": "7e220c829c0edaea",
