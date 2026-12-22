@@ -83,8 +83,8 @@ export async function buildBack({ M, F, frozen, report }) {
   add(lathe([[[D.backR, FOOT - 0.4], [D.backR, FOOT]]], { segs: 256 }), M.polished, 'case back edge');
   // the ring's polished inner edge, the gasket, and below the glass the bright ring that holds the movement
   add(lathe([[[r0, FACE], [r0 - 0.05, FACE - 0.02], [r0 - 0.15, FACE - 0.16]]], { segs: 256 }), M.polished, 'case back inner edge');
-  add(lathe([[[r0 - 0.13, FACE - 0.14], [D.glassR - 0.05, FACE - 0.2]]], { segs: 200 }), new THREE.MeshPhysicalMaterial({ color: 0x6d7074, roughness: 0.55, specularIntensity: 0.4 }), 'gasket', false);
-  add(lathe([[[D.glassR + 0.1, 1.5], [13.75, 1.5]], [[13.38, 1.45], [13.36, 0.4]]], { segs: 200 }), F.shadow, 'gap round the movement', false);
+  add(lathe([[[r0 - 0.13, FACE - 0.14], [D.paneR - 0.05, FACE - 0.2]]], { segs: 200 }), new THREE.MeshPhysicalMaterial({ color: 0x6d7074, roughness: 0.55, specularIntensity: 0.4 }), 'gasket', false);
+  add(lathe([[[D.paneR + 0.1, 1.5], [13.75, 1.5]], [[13.38, 1.45], [13.36, 0.4]]], { segs: 200 }), F.shadow, 'gap round the movement', false);
   add(lathe([[[13.76, 1.5], [13.74, 1.66], [13.66, 1.72], [13.44, 1.72], [13.38, 1.66], [13.37, 1.45]], [[13.37, 0.5], [13.37, -1.95]]], { segs: 200 }), M.polished, 'movement ring', false);
 
   const cut = engraved(WORDS.flatMap(word), 0.008, 0.05);
@@ -94,7 +94,7 @@ export async function buildBack({ M, F, frozen, report }) {
   const movement = buildMovement({ M, frozen });
   group.add(movement.group);
 
-  const pane = new THREE.CircleGeometry(D.glassR, 180); pane.translate(0, 0, D.glassZ);
+  const pane = new THREE.CircleGeometry(D.paneR, 180); pane.translate(0, 0, D.paneZ);
   add(pane, M.crystal, 'back glass', false).renderOrder = 20;
 
   if (report) {

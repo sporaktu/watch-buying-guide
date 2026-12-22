@@ -130,7 +130,7 @@ export function buildMovement({ M, frozen }) {
 
   // ---- what shows between cock and plate: the pallet bridge, and the barrel and ratchet wheel at the plate's edge
   put(plate(ribbon([[-0.95, 4.72], [-0.1, 4.72], [0.6, 4.95], [1.3, 5.9]], [1.05, 1.15, 0.95, 0.9]), { z0: -1.32, z1: -1.12, bevel: 0.06 }), 'satin');
-  stone(AT.pallet, 0.27, -1.09, {});
+  stone(AT.pallet, 0.38, -1.09, {}, 'pink');
   const barrel = wheel({ r: R.barrel, teeth: 90, depth: 0.3, spokes: 0, z0: -1.02, z1: -0.78, bevel: 0.03 }), drum = plate(ring(5.2, [0, 0], 90), { z0: -0.8, z1: -0.64, bevel: 0.06 });
   add(join([...both(barrel), ...both(drum)]), F.grain({ color: 0xb9bcc2, roughness: 0.36 }), 'barrel').position.set(...AT.barrel, 0);
   const ratchet = wheel({ r: R.ratchet, teeth: 32, depth: 0.32, spokes: 0, z0: -0.62, z1: -0.4, bevel: 0.05 });
@@ -154,10 +154,11 @@ export function buildMovement({ M, frozen }) {
 
   // ---- the automatic's wheel in its well
   still.base.push(disc(3.5, Z.foot + 0.03, AT.winder), disc(1.0, Z.foot + 0.03, AT.pinion, 24));
+  still.shadow.push(plate(ring(3.4, AT.winder, 72), { holes: [ring(2.6, AT.winder, 64)], z0: Z.foot, z1: Z.foot + 0.05, bevel: 0 }).top);   // the dark between its teeth
   const turning = (at, name) => { const g = new THREE.Group(); g.position.set(at[0], at[1], 0); g.name = name; group.add(g); return g; };
   const winder = turning(AT.winder, 'winding wheel');
   { const w = wheel({ r: R.winder, teeth: 56, depth: 0.27, spokes: 0, bore: 0, z0: -0.08, z1: 0.1, bevel: 0.03 }), rings = [[2.35, 0.17], [1.62, 0.26]].map(([r, z]) => plate(ring(r, [0, 0], 72), { z0: 0.08, z1: z, bevel: 0.06 }));
-    const flat = F.grain({ color: 0xbfc2c8, roughness: 0.3 });
+    const flat = F.grain({ color: 0xd6d8dc, roughness: 0.3 });
     add(join([w.top, ...rings.map(p => p.top)]), flat, 'winding wheel', winder); add(join([w.edge, ...rings.map(p => p.edge)]), M.polished, 'winding wheel edges', winder); }
   stone(AT.winder, 0.45, Z.plate + 0.03, { chaton: 0.53, segs: 28 });
   const pinion = turning(AT.pinion, 'pinion'); add(join(both(wheel({ r: 0.6, teeth: 12, depth: 0.18, spokes: 0, z0: -0.08, z1: 0.16, bevel: 0.03 }))), M.polished, 'pinion', pinion);
@@ -184,13 +185,13 @@ export function buildMovement({ M, frozen }) {
   const sc = S.SCALE, ray = (r, a) => [AT.balance[0] + r * Math.cos(a * DEG), AT.balance[1] + r * Math.sin(a * DEG)];
   const scale = [wide(sc.r0, sc.a0, sc.a1, 0.075), wide(sc.r1, sc.a0, sc.a1, 0.075)];
   for (let i = 0; i < sc.ticks; i++) { const a = sc.a0 + 2.5 + (sc.a1 - sc.a0 - 5) * i / (sc.ticks - 1); scale.push(ribbon([ray(sc.r0 + 0.05, a - sc.slant / 2), ray(sc.r1 - 0.05, a + sc.slant / 2)], 0.075, 2)); }
-  const text = engraved([
+  const script = engraved([stamped(WORDMARK.map(pairs), S.WORDS.script), stamped(ORIGINAL.map(pairs), S.WORDS.original)], Z.plate);
+  const text = engraved([   // the serifs are 0.03 wide: a wider lip would turn the letters inside out
     ...wordAlong(S.WORDS.number), ...wordAlong(S.WORDS.jewels), ...wordAlong(S.WORDS.origin),
-    stamped(WORDMARK.map(pairs), S.WORDS.script), stamped(ORIGINAL.map(pairs), S.WORDS.original),
     ...S.SCALE_LETTERS.map(([ch, at]) => letterAt(SERIF, ch, at, Math.atan2(at[1] - AT.balance[1], at[0] - AT.balance[0]) / DEG, 0.55)),
-  ], Z.plate);
+  ], Z.plate, 0.01);
   const lines = engraved(scale.map(l => [l]), Z.plate, 0.02);
-  still.cut.push(...text.floor, ...lines.floor); still.cutWall.push(...text.wall, ...lines.wall);
+  for (const e of [script, text, lines]) { still.cut.push(...e.floor); still.cutWall.push(...e.wall); }
 
   // ---- the balance and the escapement
   const balance = turning(AT.balance, 'balance');
@@ -218,7 +219,7 @@ export function buildMovement({ M, frozen }) {
   const near = dusk([{ shapes: [S.PLATE, S.COCK], blur: 0.5, dark: 0.7 }], aniso);
   film(join([...rims, lowRing].map((l, i) => plate(S.ccw(l), { holes: i === 3 ? [S.EIGHT] : [], z0: -2, z1: (i === 3 ? Z.lowRing : Z.rim) + 0.012, bevel: 0.08 }).top)), near, 'dusk on the rim plates');
   film(disc(R.barrel - 0.35, -0.625, AT.barrel, 64), near, 'dusk on the barrel');
-  film(disc(3.2, 0.275, AT.winder), dusk([{ shapes: [ring(9, AT.winder)], holes: [ring(2.75, AT.winder)], blur: 0.35, dark: 0.55 }], aniso), 'dusk in the well');
+  film(disc(3.2, 0.275, AT.winder), dusk([{ shapes: [ring(9, AT.winder)], holes: [ring(3.12, AT.winder)], blur: 0.25, dark: 0.5 }], aniso), 'dusk in the well');
   const on = [plate(S.PLATE_UPPER, { holes: upper, z0: 0, z1: Z.plate + 0.008, bevel: 0.11, holeBevel: 0.08 }).top, plate(S.COCK, { z0: 0, z1: Z.plate + 0.008, bevel: 0.12 }).top];
   film(join(on), dusk([{ shapes: [S.SWAN, S.SWAN_BLOCK, S.INDEX, S.STUD, ring(1.8, AT.balance)], blur: 0.16, dark: 0.55 }, { shapes: [ring(2.0)], blur: 0.6, dark: 0.45 }], aniso), 'dusk on the bridges');
 
@@ -246,7 +247,7 @@ export function buildMovement({ M, frozen }) {
     gaps.push(plate(ring(1.66, [0, 0], 56), { holes: [ring(1.3, [0, 0], 48)], z0: Z.rotorFoot - 0.2, z1: Z.rotorFoot, bevel: 0 }).top);
     add(join(cage), F.gold, 'bearing cage', rotor); add(join(shine), M.polished, 'rotor polished', rotor); add(join(gaps), F.shadow, 'rotor gaps', rotor);
     // its own soft shadow turns with it, just above the bridges
-    film(disc(R.rotor + 0.5, Z.plate + 0.05, [0, 0], 96), dusk([{ shapes: [S.ROTOR], holes: S.OPENINGS, blur: 0.4, dark: 0.5 }, { shapes: [S.WEIGHT], blur: 0.3, dark: 0.6 }], aniso), 'dusk under the rotor', rotor);
+    film(disc(R.rotor + 0.5, Z.plate + 0.05, [0, 0], 96), dusk([{ shapes: [S.ROTOR], holes: S.OPENINGS, blur: 0.42, dark: 0.72 }, { shapes: [S.WEIGHT], blur: 0.3, dark: 0.6 }], aniso), 'dusk under the rotor', rotor);
   }
 
   // ---- the motion: the escapement keeps the clock's time, the rotor hangs toward whatever is down on the screen

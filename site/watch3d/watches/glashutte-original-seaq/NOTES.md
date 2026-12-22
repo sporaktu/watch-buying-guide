@@ -7,17 +7,21 @@ What is modelled, what is a trick and what is a guess. Marks as in `research/wat
 
 ## Which watch
 
-Ref. 1-39-11-09-81-70: 39.5 mm steel case, blue sunray dial with the date at 3, blue ceramic bezel, closed engraved
-case back, three-row steel bracelet, calibre 39-11. Sources and the list of the other blue references are in the
-research file. The maker's site could only be read through a page fetcher, and its page for 81-70 now answers with the
-page of 61-70, the version with a sapphire case back.
+Ref. 1-39-11-09-61-70: 39.5 mm steel case, blue sunray dial with the date at 3, blue ceramic bezel, sapphire case back over
+calibre 39-11, three-row steel bracelet. It is the maker's current page. Sources and the list of the other blue references
+are in the research file. The maker's site could only be read through a page fetcher.
+
+The first version of this model was 81-70, the same watch with the closed, engraved back. The owner then chose the glass
+back. The engraved one is kept in `back.js` and `back-glyphs.js`; nothing loads it. To see it, point the `back` line of
+PARTS in `index.js` at `./back.js`.
 
 ## What differs from the task
 
-- The maker's current page is headed 61-70 and shows a display back. The task asks for the engraved back, so the model
-  is 81-70. That 81 means the closed back and 61 the display back is my reading; no source says so in words.
-- The steel bracelet is offered with the blue dial, as the task hoped. Fabric and rubber versions exist; they are not
-  built.
+- The task named 81-70 and an engraved trident back; the owner later asked for the glass back of 61-70, which this is. That
+  81 means the closed back and 61 the glass one is my reading; no source says so in words.
+- The owner's note asked for blued screws "if the calibre shows them". It does not: in every picture of the sapphire back the
+  screws are polished steel, and so are the model's. One third-party page speaks of blued ones.
+- The steel bracelet is offered with the blue dial, as the task hoped. Fabric and rubber versions exist; they are not built.
 
 ## How it was built
 
@@ -34,8 +38,13 @@ searches and pictures. A restart of the workspace stopped the builders once; the
   turns; the script wordmark and every line of print traced from pictures; applied numerals and bars, polished rims
   round a white filling; date window with bevelled sides over a turning disc; the grey ring round the dial with the
   dial's blue and the five-minute marks mirrored at its foot; three hands.
-- **Case back** (`back.js`, `back-glyphs.js`): brushed ring with six key notches, sunk medallion with the trident, whose
-  foot is the double-G, over waves, and the lettering round it, all raised geometry.
+- **Case back** (`glass-back.js`): brushed ring sloping outward, six key notches, sunk lettering, grey gasket, sapphire.
+- **Calibre 39-11** (`movement.js`, `movement-shapes.js`, `movement-glyphs.js`), all real parts at their own heights: the
+  three-quarter plate and balance cock with stripes, polished bevels and sunk gilt lettering; the swan-neck regulator with
+  its index, scale, fine-adjustment screw and stud; the balance with its smooth rim, hairspring and shock-setting jewel;
+  the barrel, ratchet wheel, gilt fourth wheel, escape wheel and pallet bridge seen past the plates; the winding wheel in its
+  gold chaton; jewels, pins and slotted screws; the plates round the rim with their fine rings; the skeletonised rotor with
+  the two gilt Gs, its four screws, its heavy rim and its ball bearing.
 - **Bracelet and clasp** (`band.js`, `bracelet.js`, `clasp.js`): end links, seven outer links a half with two slotted
   screws each underneath (the first has one), polished centre links that are satin on the wrist side; folding clasp with
   the double-G plaque, a pusher on each side, and inside it blade, latch, eight-step rack and screwed corner plates.
@@ -44,8 +53,11 @@ searches and pictures. A restart of the workspace stopped the builders once; the
 
 - Dial: "Glashütte" (script), "ORIGINAL", "GLASHÜTTE I/SA" with a small raised I, "MADE IN", "GERMANY".
 - Bezel: 10, 20, 30, 40, 50.
-- Back: "GLASHÜTTE ORIGINAL", "20 bar", "MADE IN GERMANY", "DIN 8306", "Nr. M2020"; under a lug 132897. Both numbers are
-  those of the watch in the maker's picture.
+- Back's ring, clockwise: "GLASHÜTTE", "ORIGINAL", "DIN8306", "20 bar", "MADE IN GERMANY", "M1 6320".
+- Calibre: "Glashütte" in script, "ORIGINAL", "№108486", "25 JEWELS", "MADE IN GERMANY", N and V beside the regulator's
+  scale, "GO" over "39" beside the balance; the double-G on the rotor.
+- Under a lug 132897. M1 6320 and №108486 are the numbers of the watch in the pictures of the sapphire back. 132897 is from
+  the maker's picture of a closed-back watch: the case is the same, but on the glass-back watches a strap hides the place.
 - Crown and clasp: the double-G.
 - Left plain, because no picture is sharp enough to read: the small text under the end links ("W00505..." and more) and
   on the clasp's blade.
@@ -59,6 +71,17 @@ One: the steel bracelet. No strap menu.
 - Hands and date from the visitor's clock; the seconds hand makes 8 steps a second (28,800 A/h).
 - A press on the bezel's toothed edge turns it one minute (two clicks) anticlockwise; a drag on the edge takes it along
   click by click, anticlockwise only. A drag that starts anywhere else turns the watch.
+
+- The balance beats at 4 Hz with its hairspring and escape wheel. The rotor hangs heavy side down and swings when the watch is
+  turned or tilted, and the winding wheel turns with it. With the clock pinned for a picture they stand still.
+
+## How the movement was measured
+
+No picture shows the calibre straight on. Three pictures of the sapphire back were used: Europa Star's (the maker's own) and
+WristReview's two. In each the rotor's axis and its four screws give the camera's tilt; each was straightened on them and
+turned to 12 up by the crown. The same screw head then lies at slightly different places in the three, and how far apart
+tells how deep it lies: solving for both gives plan and heights together, with a mean miss of 0.10 mm. The outlines in
+`movement-shapes.js` were then drawn over the pictures and corrected. The scale is the rotor's radius, 12.75 [E].
 
 ## Lume
 
@@ -81,6 +104,12 @@ by day; the maker does not name the lume.
   distorts the edge of the dial strongly.
 - The grey ring's normals lean toward the viewer, or it would mirror the empty foreground and go black from the front.
 - The marks mirrored in the grey ring are painted.
+- The page's lamps throw no shadow inside the movement, so the darkness under the rotor and round the raised plates is laid
+  on as thin see-through films.
+- The gilt lettering is flat geometry just above the plate whose edges are lit as if it were sunk.
+- The polished centre links have a pale reflection room of their own (`room.js`): a broad mirror that faces back or down
+  finds only the dark walls of the kit's studio, and the links looked like black ceramic.
+- `about.views` replaces the kit's side view, which stands 13 mm behind the head and looked into the case back.
 
 ## Light
 
@@ -94,6 +123,8 @@ by day; the maker does not name the lume.
 - 120 clicks for the bezel's 120 hollows.
 - How the clasp's leaves lie when it is shut; the first link's 0.46 rise to the end link.
 - Depth of the crown's flutes, width of the polished bevel, size and exact place of the case number.
+- In the calibre: its size (from the rotor's radius), what lies under the rotor's weight in every picture (towards 4 o'clock
+  seen from behind), the balance's four arms (two are seen), the depths of the train wheels, the counts of small teeth.
 - The date's figures 0, 4, 7, 8 and 9, drawn to match the ones seen in pictures; the thickness of the hands.
 
 ## Known faults
@@ -108,7 +139,6 @@ by day; the maker does not name the lume.
 - Around az 45, el 20 the lower half of the minute hand goes dark.
 - The end links follow `lugTop(y)` in `dims.js`, the lugs the case's own turned shape: the links sit up to 0.45 mm below
   the lug's inner edge near the bezel and up to 0.9 above it at the tip. No gap shows in close-ups.
-- The polished centre links mirror the dark part of the studio and look near black in the clasp, back and bracelet views.
 - At night the polished edges still catch a faint line of light from the dimmed lamps.
 - Some measured figures differ a little from `dims.js`; they are in the parts, marked NOT IN DIMS, with their picture.
 
