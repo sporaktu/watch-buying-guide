@@ -751,7 +751,7 @@
   },
   "market": [
    {"for": "the steel versions", "match": {"metal": "steel"}, "grey": {"low": 3495, "high": 3495, "basis": "asking", "count": 2, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-40mm-stainless-steel-m2840d1a0-7", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
-   {"for": "the M2840D1A3-0002, steel and gold with the champagne dial", "match": {"metal": "gold", "dial": "champagne-sticks"}, "grey": {"low": 5500, "high": 6325, "basis": "asking", "count": 3, "source": "Jomashop, Reference in Time and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2840D1A3-0002, steel and gold with the champagne dial", "match": {"metal": "gold", "dial": "champagne-sticks"}, "grey": {"low": 5500, "high": 5595, "basis": "asking", "count": 2, "source": "Reference in Time and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
    {"for": "the M2840D1A3-0001, steel and gold with the brown dial", "match": {"metal": "gold", "dial": "brown-roman"}, "grey": {"low": 5950, "high": 5950, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abbe33aae664bb2d4c84ab2", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
