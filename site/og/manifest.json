@@ -111,6 +111,18 @@
   "alpine-eagle-41": {
    "input": "6993ae252e340724",
    "sha": "745295867a217d73"
+  },
+  "royal-oak-jumbo": {
+   "input": "452e2d99053cce64",
+   "sha": "8d196355d270377b"
+  },
+  "royal-oak-jumbo-gold": {
+   "input": "d467760b53e15fbf",
+   "sha": "3bd67abcd011699f"
+  },
+  "grand-seiko-snowflake": {
+   "input": "bb89a0120ad7809d",
+   "sha": "93d8c9a79938d5ef"
   }
  },
  "brands": {
