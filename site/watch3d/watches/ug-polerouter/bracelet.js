@@ -319,7 +319,7 @@ function addInside(path, into) {
   for (let k = 0; k <= path.N; k++) {
     const a = k * p - 0.3, b = Math.min(k * p + 0.3, end + 0.05);
     for (const sd of [-1, 1]) {
-      const x0 = (s) => sd * (halfInner(s) + 0.25), x1 = (s) => sd * X(s), hi = UP - BAR_LOW - 0.16;
+      const x0 = (s) => sd * (halfInner(s) + 0.25), x1 = (s) => sd * (bandWidth(s) / 2 - 0.04), hi = UP - BAR_LOW - 0.16;   // out to the bars' own rounded ends, or a notch of daylight shows at the edge
       into.side.push(patch(path, 2, 2, (i, j) => [i ? b : a, x1(k * p), j ? hi : low], [0, sd, 0], 0.12));
       into.side.push(patch(path, 2, 2, (i, j) => [i ? b : a, x0(k * p), j ? hi : low], [0, -sd, 0], 0.12));
       into.side.push(patch(path, 2, 2, (i, j) => [i ? b : a, (j ? x1 : x0)(k * p), hi], [0, 0, 1], 0.12));
