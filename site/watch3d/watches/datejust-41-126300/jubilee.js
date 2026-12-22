@@ -319,7 +319,7 @@ function segment(k, ends) {
   const w = halfWidth(s0 + P) - RIM;
   out.dark.push(filler([[-0.15, FOOT - 0.06], [P + 0.15, FOOT - 0.06], [P + 0.15, FOOT + 0.06], [-0.15, FOOT + 0.06]], -w, w));
   // Under the hairline between two outer links it runs on to the bracelet's edge, or light comes through there.
-  if (k % 2 === 0) { const y = P / 2, e = halfWidth(s0 + y + 0.3) - 0.05; out.dark.push(filler([[y - 0.3, FOOT - 0.05], [y + 0.3, FOOT - 0.05], [y + 0.3, FOOT + 0.05], [y - 0.3, FOOT + 0.05]], -e, e)); }
+  if (k % 2 === 0) { const y = P / 2, d = 0.5, e = halfWidth(s0 + y + d) - 0.05; out.dark.push(filler([[y - d, FOOT - 0.05], [y + d, FOOT - 0.05], [y + d, FOOT + 0.05], [y - d, FOOT + 0.05]], -e, e)); }
   return out;
 }
 
@@ -339,15 +339,15 @@ function cutSlot(g, cols, sg) {
   g.setIndex(keep);
 }
 
-/** The slot's dark pocket and the end of the spring bar in it. */
+/** The slot's dark pocket and the end of the spring bar in it. It ends where the skin gives way to the polished side, half round the edge: xo, lift. */
 function slotInside(sg, out) {
-  const { x, y0, y1, deep } = SLOT, xo = JUB.widthLug / 2 - EDGE - 0.01, z0 = floor(y0), z1 = floor(y1), zt = Math.max(z0, z1) + deep, t = [];
+  const { x, y0, y1, deep } = SLOT, xo = JUB.widthLug / 2 - EDGE / 2, lift = 0.025, z0 = floor(y0), z1 = floor(y1), zt = Math.max(z0, z1) + deep, t = [];
   const face = (a, b, c, d) => (sg > 0 ? quad(t, a, b, c, d) : quad(t, a, d, c, b)), p = (u, y, z) => [sg * u, y, z];
   face(p(x, y0, zt), p(x, y1, zt), p(xo, y1, zt), p(xo, y0, zt));
-  face(p(x, y0, z0), p(x, y0, zt), p(xo, y0, zt), p(xo, y0, z0));
-  face(p(x, y1, z1), p(xo, y1, z1), p(xo, y1, zt), p(x, y1, zt));
+  face(p(x, y0, z0), p(x, y0, zt), p(xo, y0, zt), p(xo, y0, z0 + lift));
+  face(p(x, y1, z1), p(xo, y1, z1 + lift), p(xo, y1, zt), p(x, y1, zt));
   face(p(x, y0, z0), p(x, y1, z1), p(x, y1, zt), p(x, y0, zt));
-  face(p(xo, y0, z0), p(xo, y0, zt), p(xo, y1, zt), p(xo, y1, z1));
+  face(p(xo, y0, z0 + lift), p(xo, y0, zt), p(xo, y1, zt), p(xo, y1, z1 + lift));
   out.dark.push(flat(t, INK));
   const y = (y0 + y1) / 2, z = (z0 + z1) / 2 + 0.5;
   for (const [r, a, b] of [[SLOT.barR, x - 0.1, xo], [SLOT.collarR, 9.0, 9.35]]) {
