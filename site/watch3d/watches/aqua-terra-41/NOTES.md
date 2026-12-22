@@ -60,7 +60,9 @@ One: the steel bracelet it is sold on. Omega sells the same head on rubber and l
 ## Behaviour
 
 - Shows the reader's time and date. The seconds step at the movement's 25,200 beats an hour. The date changes at midnight.
-- Seen from the back, the balance swings and the rotor hangs; pressing the movement or the back spins the rotor.
+- Seen from the back, the balance swings and the rotor hangs; pressing the back's glass spins the rotor. Only the glass takes a
+  press, and only from outside with no link or clasp in front of it (`backGlass` in `index.js`). With the whole movement and back
+  pressable, a drag begun on the dial went through it, spun the rotor and did not turn the watch.
 - Frozen (`?time=`), nothing moves on its own.
 
 ## Lume
@@ -169,9 +171,11 @@ Window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, graphics card
 - `tools/watch3d-shots.sh`, strict: the six views, the same at night (`--query night=1`) and in the display case that readers
   see (`--query light=case`): exit 0, no warnings. The close-ups below: exit 0 each, no warnings, taken one at a time with
   `tools/watch3d-shot.mjs`, the program that script calls.
-- The six views, the display-case views and the close-ups were taken again on the last merge of main, which brought the finer
-  grain of brushed steel seen close up (pull request 109). The night, GMT-Master II and page runs were made just before it.
-- On the wrist (`?wrist=1`, all three stops, at dusk, and `?wrist=160`): looked at, no console messages.
+- All of these, the GMT-Master II and the page checks were run again on commit 4e19d435, after the display-case fix, the fix to
+  what a press reaches, and the merge that brought the Snowflake and the Doxa. The next merge (HydroConquest, Navitimer) changed
+  nothing in this watch, the kit, the tools or the page's own code.
+- On the wrist (second round of that view): from the wearer's eye, 35 cm, above and the side, at dusk, and at 160 and 220 mm:
+  looked at, no console messages. The W key puts it on and takes it off, and N there gives dusk, pressed on the real page.
 - `checkDims()` holds; the loop check passes. Each was seen to fail (glass 0.5 too high; `segments=3`).
 - The head and the clasp cut by planes in node: no part passes through another.
 - Every surface drawn from 25 directions in node with both sides shown: nowhere does a face turned the wrong way lie outermost
@@ -181,7 +185,10 @@ Window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, graphics card
   heat limit three times. Both controls came out byte for byte as committed. It was baked before the kit's brushed steel
   changed (pull request 92).
 - The flat dial, with and without `gl=0`, software renderer: clean console, hands at 10:08:30.
-- Live clock against the machine's, a drag, and a press on the rotor with a real pointer; frozen, nothing moves.
+- With a real pointer, judged by the camera's and the rotor's own positions, live and frozen: a press on the dial leaves the
+  rotor alone; a drag from the dial or from the clasp's cover turns the watch and not the rotor; a press on the back's glass
+  spins it, and does nothing when frozen. The live clock matched the machine's. An earlier line here said a drag had been seen
+  to work; it had not, and it did not.
 - The GMT-Master II's six views: exit 0, the same triangles and draw calls as before.
 
 Close-up cameras (name=az,el,dist,x,y,z):
