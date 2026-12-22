@@ -119,7 +119,10 @@ Heights from the underside of the mid-case (z 0), tilt taken out and both lugs a
 
 Clasp: 38 overall and 18.1 wide; a cover 27.6 long with a centre panel 8.96 wide between grooves, slanted at its far end;
 an end piece 10.2 to 11.5 long at the 6 o'clock side carrying the safety catch with a raised shield; flanks 4.5 deep, curved
-with a radius of about 80; pin to pin 35.5. Hinge pin 2.66 below the outer face.
+with a radius of about 80; pin to pin 35.5. First read as 2.66 from the hinge pin to the
+outer face; read again on the side-on picture for the review, the face stands 2.1 (12 o'clock end) to 2.5 (6 o'clock end)
+outside the line of the pins, and 2.35 is used. Between two links' round ends 0.1 to 0.25, with steel showing behind.
+No picture found shows this bracelet closed round a wrist from the side, so the loop's shape is an estimate.
 
 ### Back, `back-bracelet-1.jpg` (Fratello) and `back-1.jpg` (aBlogtoWatch)
 

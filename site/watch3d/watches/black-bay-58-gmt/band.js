@@ -17,8 +17,8 @@ export const BAND = {
   links12: 7,           // [R] counted on two pictures
   links6: 6,            // [R]
   claspSpan: 35.5,      // [R] the clasp, pin to pin
-  head12: 8,          // [E] the clasp's share on the 12 o'clock side of y = 0, found so both halves meet...
-  head6: 27.5,          // [E] ...and the rest: the clasp's middle sits 7.8 towards 6 o'clock
+  head12: 8,            // [E] the clasp's share on the 12 o'clock side of y = 0, found so both halves meet...
+  head6: 27.5,          // [E] ...and the rest: the clasp's middle sits 9.75 towards 6 o'clock
   pin0: [25.4, -1.55],  // [R] (y, z) of the first pin, just past the lug tips
   heading0: -40 * DEG,  // [E] the first link leaves the case pointing down by this much
   maxTurn: 45 * DEG,    // [R] in the side-on picture joints of the free bracelet bend further than this

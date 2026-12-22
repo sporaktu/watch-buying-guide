@@ -3,7 +3,7 @@
 ## Which watch
 
 Tudor Black Bay 58 GMT, reference M7939G1A0NRU-0001: 39 mm steel case, black and burgundy 24-hour bezel, black dial
-with gilt print and markers, calibre MT5450-U, on the three-row steel bracelet with rivets and the "T-fit" clasp.
+with cream lettering and gilt markers, calibre MT5450-U, on the three-row steel bracelet with rivets and the "T-fit" clasp.
 Sources, picture list and every measured figure: `research/watch3d/black-bay-58-gmt-m7939g1a0nru.md`. The figures come
 from the maker's own product page and from its transparent product pictures (59.08 pixels to the millimetre), the side
 heights and the link shapes from a side-on press photograph.
@@ -23,7 +23,7 @@ Nothing in the reference: every detail the task gave was right.
 
 Lead: Claude Opus 5.6 (research, dimensions, the bracelet's loop, finishes, emblems, assembly, all fixes). Part files:
 Claude Opus 5.6 builders, no more than three at a time. Searches and downloads: Claude Haiku runners.
-About an hour and three quarters from start to the final checks, on 21 December 2026.
+About two hours and a quarter from start to the first submission on 21 December 2026, then one review round.
 
 ## Straps
 
@@ -99,7 +99,8 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 - The mirror flank cannot reflect the crown, so a soft shade is painted on the case round it.
 - Each link's top is shaped for the two joints it sits between, so that the draped bracelet reads as one band. Real links
   are all alike.
-- Dark fillers behind the gaps between links stop daylight from showing through.
+- Dark fillers behind the gaps between links stop daylight from showing through. From the side a steel-grey one shows
+  between the rounds of two links, where the real bracelet shows its centre row.
 - The recess behind the end links' centre row is lined dark, because the lit bezel shone through it from the wrist side.
 - The catch's lip and slope carry some painted shading, because the room's reflections cut them into hard bands.
 - The crown's teeth are polished softer and lit brighter than the rest of the polished steel.
