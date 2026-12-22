@@ -74,6 +74,10 @@ Nothing else glows: not the print, the monogram, the date or the minute marks.
 - **The dial has a light room of its own too** (`dial.js`), so its two light wedges lie where the maker's picture has them.
 - **The dial, its print and the date take under a third of the lamps' direct glare** (`calm` in `dial.js`). At one tipped
   angle the key lamp whitened the whole dial, names and date too.
+- **The sapphire throws back a fifth of what the kit's does** (`GLASS` in `bezel.js`, 0.04 against 0.2). The real one is
+  glareproofed [M]; at the kit's figure this flat glass mirrored a whole lamp over the dial at that same angle.
+- **The brushing is drawn 1.7 times closer than the kit's, and half as deep** (`finish.js`). At the kit's size it showed hard
+  black and white lines from near, where the maker's is a close, soft satin.
 - **The ghost of the minute marks in the ring round the dial is drawn**, not reflected.
 - **The studs bend.** On the real watch they are stiff and stand about 0.25 mm proud where the band curves. Here they follow
   the two links they join, so the band reads as one smooth sheet.
@@ -97,8 +101,6 @@ No `about.light`. `about.views` moves the Side view 2 mm lower.
 - **The night colour,** as above.
 
 ## Known faults
-- **The steel's grain is coarse from very near** (about 30 mm from the camera): the kit's brushed pattern is stretched over
-  9 mm.
 - **On the tapered links the band's outer line has a ripple of 0.15 mm** (`checkBand` allows 0.10). The same links at one
   even thickness pass, so this is the taper and not a step.
 - **The first link stands 0.03 mm from the lug's end.** The two do not touch.
