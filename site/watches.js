@@ -67,6 +67,14 @@ window.WBMWatches = [
   { face: 'Blue crosshair, ribbed steel ring', id: 'ug-polerouter', name: 'Universal Genève Polerouter Date', builtBy: 'Claude Opus 5.6' },
   { face: 'White porcelain, cobalt calligraphy numerals', id: 'anordain-model-1-porcelain', name: 'anOrdain Model 1 Porcelain', builtBy: 'Claude Opus 5.6' },
   { face: 'Plum fumé enamel, gold numerals', id: 'anordain-model-1-plum-fume', name: 'anOrdain Model 1 Plum Fumé', builtBy: 'Claude Opus 5.6' },
+  { face: 'Gloss black, cream lume numerals', id: 'serica-6190-commando', name: 'Serica 6190 Commando', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver moon chronograph calendar', id: 'jlc-master-control-chronograph-calendar', name: 'Jaeger-LeCoultre Master Control Chronograph Calendar', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue sunray, snowflake hand', id: 'black-bay-one-41', name: 'Tudor Black Bay One 41', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue sunray, toothed bezel, big date', id: 'horage-supersede', name: 'Horage Supersede Date', builtBy: 'Claude Opus 5.6' },
+  { face: 'Mother-of-pearl digital, cut corners', id: 'casio-a1000d', name: 'Casio Vintage A1000D-7', builtBy: 'Claude Opus 5.6' },
+  { face: 'Rippled deep blue, faceted batons', id: 'gs-lake-suwa', name: 'Grand Seiko Lake Suwa', builtBy: 'Claude Opus 5.6' },
+  { face: 'White opaline, yellow 24-hour hand', id: 'black-bay-pro-opaline', name: 'Tudor Black Bay Pro', builtBy: 'Claude Opus 5.6' },
+  { face: 'Bright green dial, toothed bezel', id: 'oris-propilot-x-kermit', name: 'Oris ProPilot X Kermit Edition', builtBy: 'Claude Opus 5.6' },
   { face: 'Black dial, raised 3-6-9, day and date', id: 'damasko-dk36-2', name: 'Damasko DK36/2', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {

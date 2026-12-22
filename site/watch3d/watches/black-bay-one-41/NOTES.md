@@ -1,0 +1,166 @@
+# Tudor Black Bay One 41 mm, blue dial, ref. M79680-0002: notes on the 3D model
+
+Built by Claude Opus 5.6 on 2026-12-22, branch `sporaktu/bb-one-41-blue`. Picker name "Tudor Black Bay One 41", address
+`?dial=blue-sunray-snowflake-hand&full=1`. Every source and figure is in `research/watch3d/black-bay-one-41.md`; every
+figure in `dims.js` and `band.js` carries its mark: [P] a dealer or the press, [R] read off a picture of this watch, [S] read off
+a picture of its sibling, [E] estimated.
+
+## Which watch
+
+- **Tudor Black Bay One 41 mm, M79680-0002**: blue sunray dial without stones, fixed polished steel bezel, five-row steel
+  bracelet with the T-fit clasp, calibre MT5601. Named by Watches of Switzerland and Dickson Watch.
+- **Tudor's own site refused every request (HTTP 403)**, so nothing here comes from the maker's page. The figures are from
+  dealers and the press, and the proportions are measured on photographs.
+- **The sibling:** the Black Bay 41 Monochrome (7941A1A0) wears the same style of bracelet and clasp. It stands in only where
+  no picture of the 79680 was found: the side outline, a link from the side, the clasp, the glow.
+
+## What differs from the task
+
+- **The back is solid steel**, so there is no movement to show. A reviewer who handled a 79680 calls the back "vertically brushed and
+  predominantly sterile".
+- The size, the thickness, the polished bezel and the blue dial in 41 mm were as the task believed. Dickson says "polished and
+  satin finish" of the bezel; on every picture its slope is a plain mirror.
+
+## How it was built
+
+One lead and three builders, all Claude Opus 5.6; searches by runners on Haiku. The lead measured the photographs, wrote `dims.js`,
+`band.js`, `finish.js`, `emblem.js` and the contract in `index.js`, and judged every round of pictures; the builders wrote case, bezel
+and back, then bracelet and clasp, then dial and hands. The builders started before the strict six-view run on the placeholder had
+come through the queue; both that run and the one that must fail came back as they should a few minutes later.
+
+## What is modelled
+
+- **Case:** round middle with domed polished flanks, four lugs with satin tops brushed at a slant, a polished bevel between the two, a
+  straight-brushed underside, and the screw-down crown with 22 teeth and the rose in relief.
+- **Bezel:** fixed, one polished slope, the wall under it, the seat of the crystal; a flat sapphire crystal in two shells.
+- **Dial:** the blue sunray, white print with a trace of relief, markers with polished surrounds, and the polished rehaut.
+- **Hands:** snowflake hour hand, pointed minute hand, seconds hand with its lume dot.
+- **Bracelet:** 26 rigid pieces round the wrist, laid like bricks in five rows: satin outer rows, polished inner rows, end links, and in
+  every valley the cross-piece and rod seen in the photographs.
+- **Back:** solid, straight-brushed, with the notched ring it is screwed in by.
+
+## Wording on the watch
+
+| Where | What | Seen on |
+| --- | --- | --- |
+| Dial | shield, TUDOR, GENEVE, CHRONOMETER, OFFICIALLY CERTIFIED, SWISS MADE | the dealer's front picture and Tudor's launch photograph |
+| Crown | the rose in relief | The Calibrated Wrist's close-up of a 79680 |
+| Clasp catch | the shield | Beans & Bezels, on the sibling |
+
+- **Left plain because no picture of it could be opened:** the case back. The real one may carry small wording.
+
+## Straps
+
+One: the steel bracelet the watch is sold on.
+
+## Behaviour
+
+- The hands follow the reader's clock. The seconds hand moves in eighths of a second (28,800 beats an hour); the hour and
+  minute hands creep. Nothing else on this watch moves or can be pressed.
+
+## Lume
+
+| Part | Material | Colour at night | Strength | Source |
+| --- | --- | --- | --- | --- |
+| Markers | white lume in polished surrounds | `#55edb0`, green | 1 | the sibling's lume picture; Tudor's own of the Ranger is the same mint |
+| Hour and minute hand | the same | the same | 1 | the same |
+| Dot on the seconds hand | the same | the same | 1 | the same |
+
+Nothing else glows. No lume picture of a 79680 was found, so the colour is inferred.
+
+## Tricks, stated
+
+- **The sunray is worked out, not lit.** The dial's shader places the bright wedges from the real directions of the eye and the
+  main lamp, and paints them between three blues read off the launch photographs (shade 37 43 77, wedge 92 118 169, flare 150 180
+  208, as seen on screen). A plain metal would wash out or go black as the watch turns.
+- **The rehaut mirrors the dial by sums.** Each point of the polished ring follows its mirror line down to the dial and shows the
+  print it meets, so the minute marks slide as on the real ring. It does not mirror the hands or the markers.
+- **The crystal lightens and never adds.** Real glass adds the light it mirrors; here each of its two shells moves
+  what is behind it towards white, by at most a tenth and a twenty-fifth. A lamp met head on is then a veil the dial reads through.
+- **The shade** in corners, under the hands' hubs and between links is baked into the parts; real shadows fall on the dial and between
+  the larger parts.
+- **The polished sides take no cast shadows**, because a mirror shows its surroundings and not a shadow.
+- The T-fit clasp is drawn closed and in one of its five positions. It does not open.
+- **The case back is flat but lit as if very slightly domed** (6 degrees at its edge), so that light rolls across the brushing.
+- **Unseen solids cast the shadows** of the links and the clasp. Those under the links are tied together in pairs, which is what lets
+  the wrist view find a whole link: the visible rows are laid like bricks, half a link apart.
+- **The lower flank mirrors a wall that is not in the room.** The studio's side walls stop just under the crown, so the lower half of the
+  flank read 40 of 255. For the flanks alone `case.js` draws the wall on downwards with a slim strip light in it. It moves with the mirror
+  line, is weak in the display case and at night, and is off on the wrist.
+
+## Light
+
+`about.light` is unchanged. The dial asks for the whole of the display case's room (`sparkle`, soft, strength 1), as matt parts get
+only half of it and the blue would be darker there than in daylight. No kit material was changed: the watch clones those it adjusts.
+
+## Estimates
+
+What a reader could see, with how far off it might be. The rest is marked [E] in the code.
+
+| What | Value | Could be off by |
+| --- | --- | --- |
+| Heights inside the head: dial, rehaut, crystal, hands | dial 6.2, glass 8.05 to 9.5 mm above the case's underside | 0.3 mm |
+| Bezel slope | rises 1.6 mm over 2.7 mm of width | 3 degrees |
+| Height of the markers | 0.35 mm | 0.1 mm |
+| Links a side | 13 half links, a wrist of about 18 cm | the dealer's pictures do not show the whole loop |
+| Bracelet's width at the clasp | 17.0 mm | 0.7 mm |
+| Inside of the clasp | after the sibling's picture | 0.5 mm; the hidden parts more |
+| Glow colour | `#55edb0` | a shade |
+
+## Known faults
+
+1. When a lamp is met head on (seen from about 30 degrees right and 32 below, in the display case) the flat hub and the root of the
+   hour hand flash plain white, and a little of the glow reaches GENEVE.
+2. In the display case the lower half of the polished flank stays dark between its streaks of light, as that room is dark there.
+3. The upright walls of the round markers show short light and dark blocks when the watch is tipped steeply.
+4. The lugs' undersides go pale and nearly even when tipped in the studio light.
+5. The marks mirrored in the rehaut stretch into long lines at the top and bottom of the dial when the watch is tipped, and a white
+   crescent shows in it at some angles.
+6. The case back carries no wording, because no picture of the real one could be found.
+7. On some wrist sizes the wrist view squeezes the links under the wrist by up to a sixth (at 185 mm), where nobody sees them.
+
+## Not done
+
+- The clasp does not open, and its five positions cannot be chosen.
+- The crown does not unscrew or pull.
+- The movement is not built: the back is solid.
+
+## Measures
+
+2,962 lines in 12 files. The stage counts 659,825 triangles and 47 draw calls with the shadow pass, 32 geometries and 8 textures.
+
+| Part | Triangles | Meshes |
+|---|---|---|
+| Bracelet and end links | 225,826, with the unseen solids that cast its shadow | 7 |
+| Case and crown | 61,552 | 4 |
+| Bezel and crystal | 55,840 | 5 |
+| Clasp | 48,982 | 3 |
+| Dial and markers | 34,147 | 4 |
+| Case back | 14,340 | 2 |
+| Hands | 14,224 | 7 |
+
+## Checks run on the finished watch
+
+All on ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2), window 1440 by 900 at two pixels a point, 22 December 2026, with the shared kit of main at that
+time. The last merge after it only added two other watches.
+
+| Check | Result |
+|---|---|
+| Six views in the studio light, strict | exit 0, no warnings, clean console |
+| Six views in the display case's light, strict | exit 0, no warnings |
+| Six views at night, strict | exit 0, no warnings; only the lume glows |
+| Ten close-ups, strict | exit 0, no warnings |
+| Wrist view: four cameras at 193 mm, the side at 130, 160, 185 and 215 mm | no warnings; by eye every link whole and no gaps |
+| Wrist refit in node, ten sizes from 130 to 230 mm | every row even |
+| `checkDims()` and the bracelet loop | hold; both also seen to fail on a broken copy (thickness 12.6; loop that cannot close) |
+| Behaviour | on screen after 2.8 s; hands on the clock, seconds hand in eighths and never back; drag and six views work |
+| GMT-Master II | the same 736,705 triangles and 253 draw calls as before the work, exit 0 |
+| Flat dial | clean console |
+| `node tools/embeds.mjs --check`, data check, syntax | pass |
+
+Close-up cameras: dial, text, hub, snow (the snowflake), crown, lug, endlink, side3 (the links from the side), clasp-top, back2.
+
+## Not checked
+
+- Firefox, Safari, a phone, a weak graphics card.
+- The real watch in the hand: everything is from pictures and published figures.
