@@ -39,7 +39,7 @@ class CaseSteel extends THREE.MeshPhysicalMaterial {
       uniform float caseFill;
       float softRoom( vec3 d ) {
         float up = smoothstep( -0.75, 0.95, d.y ), side = smoothstep( 0.35, 0.95, abs( d.x ) );
-        return ( 0.155 + 0.2 * up ) * ( 1.0 - 0.3 * side );
+        return ( 0.2 + 0.22 * up ) * ( 1.0 - 0.18 * side );
       }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
         vec3 least = caseFill * softRoom( ray ) * diffuseColor.rgb;

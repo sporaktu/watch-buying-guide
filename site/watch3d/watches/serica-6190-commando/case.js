@@ -202,6 +202,13 @@ function body() {
     y => { const s = min(1, y / (END.under[1] - e)); return y < 15.7 ? [INNER + e, y, underZ(INNER + e, y)] : underGrid(1, s); }, true);
   function topIn2(y) { const x = min(INNER + e, topIn(y)[0]); return [x, y, topZ(x, y)]; }
 
+  // [R] the corner between that face and the round wall is hollowed out a little: upright, with its small flats above and below
+  const F = 0.28, cx = INNER - F, cy = sqrt((D.stepR + F) ** 2 - cx * cx), sweep = Math.PI - Math.atan2(cy, cx);
+  const hollow = (t) => [cx + F * cos(sweep * t), cy - F * sin(sweep * t)], flat = (i, j) => { const [x, y] = hollow(j / 10); return [lerp(x, INNER + 0.1, i), lerp(y, root - 0.1, i)]; };
+  brushed.push(...mirrored(true, 2, 11, (i, j) => { const [x, y] = hollow(j / 10); return [x, y, i ? topZ(INNER, y) : underZ(INNER, y)]; }, p => [p[1] / T, p[2] / T], true),
+    ...mirrored(true, 2, 11, (i, j) => { const [x, y] = flat(i, j); return [x, y, topZ(INNER, y) - 0.004]; }, p => [p[1] / T, p[0] / T], true));
+  polished.push(...mirrored(true, 2, 11, (i, j) => { const [x, y] = flat(i, j); return [x, y, underZ(INNER, y) + 0.004]; }, null, false));
+
   // --- the small three-sided gaps at the lug's four corners ---
   const c0 = endAt(0, 0), c1 = endAt(0, 1), c2 = endAt(1, 1), c3 = endAt(1, 0);
   polished.push(
@@ -243,7 +250,7 @@ function crown() {
     const f = TAU * j / segs; o[0] = pts[i][0]; o[1] = pts[i][1] * sin(f); o[2] = D.crownZ + pts[i][1] * cos(f);
   }, (i, j, o) => { o[0] = i / 9; o[1] = j / 9; }, { closedJ: true }));
   // the cones: x at a distance d from the axis, measured across the middle of each tooth gap, so every gap has a flat of its own
-  const inner = 3.07, xBack = (d) => D.crownX0 + (d - inner) * 0.84, xFront = (d) => D.crownX1 + 0.07 - (d - inner) * 0.5;
+  const inner = 3.07, xBack = (d) => D.crownX0 + (d - inner) * 0.84, xFront = (d) => D.crownX1 - 0.03 - (d - inner) * 0.5;
   const peak = [R * sin(half), R * cos(half)], keep = 0.92;
   /** One side of a gap, q from the valley (0) to the tooth's edge (+-1): [across, out], with a hair of crown. */
   const side = (q) => {
@@ -278,13 +285,13 @@ function crown() {
       for (let c = 0; c < 3; c++) o[c] = lerp(p[c], n[c], w);
     }, (i, j, o) => { o[0] = i / 9; o[1] = j / 9; }));
   }
-  const x1 = xFront(inner), rim = inner - 0.08, foot = x1 - 0.05, rise = D.crownX2 - foot;
+  const x1 = xFront(inner), rim = inner - 0.05, foot = x1 - 0.05, rise = D.crownX2 - foot;
   revolve([[D.crownX0, 1.5], [D.crownX0, 2.6], [D.crownX0 + 0.002, inner + 0.01]]);
-  revolve([[x1 + 0.005, inner + 0.01], [x1 - 0.12, inner - 0.02], [x1 - 0.12, rim]], 72);
-  // [R] the dome, rounder towards its rim. As on the lugs its normals lean more than its shape, or seen end-on it is black.
-  const dome = (lean) => Array.from({ length: 25 }, (_, i) => { const r = rim * (1 - i / 24); return [D.crownX2 - lean * rise * (r / rim) ** 2.3, r]; });
-  revolve([[x1 - 0.12, rim + 0.001], [foot - 0.02, rim + 0.001], [foot, rim]], 72);
-  revolve(dome(1)); revolve(dome(1.2));
+  revolve([[x1 + 0.005, inner + 0.01], [x1 - 0.1, inner - 0.02], [x1 - 0.1, rim], [foot, rim]], 72);
+  // [R] the dome in the front picture: a smooth band turning over at the rim, then nearly level. As on the lugs its
+  // normals lean a little more than its shape, or seen end-on the middle of it is one dead tone.
+  const dome = (lean) => Array.from({ length: 33 }, (_, i) => { const u = cos(Math.PI / 2 * i / 32); return [foot + rise * sqrt(1 - u ** 4.5) - lean * u * u, rim * u]; });
+  revolve(dome(0)); revolve(dome(0.28));
   const lean = out.pop(); out[out.length - 1].setAttribute('normal', lean.attributes.normal);
   // the tube it is screwed on
   revolve([[18.3, D.crownTubeR + 0.35], [18.95, D.crownTubeR + 0.35], [19.06, D.crownTubeR + 0.05], [19.14, D.crownTubeR], [D.crownX0 + 0.1, D.crownTubeR]], 72);

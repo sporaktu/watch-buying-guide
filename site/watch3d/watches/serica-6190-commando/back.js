@@ -15,7 +15,7 @@ const FACE = -D.backZ, STEP = -D.backRimZ, HALF = D.slotW / 2;
 // NOT IN DIMS: the outer zone leans. The maker's side picture shows the lid's edge at z -1.7, not -2.15, and in Fratello's
 // low picture and Monochrome's the ring outside r 14.1 is dark while the middle is light. [R] edge height, within 0.1
 const EDGE = 1.7, LINE = { w: 0.05, deep: 0.05 };
-const SLOT = 1.38;                                     // [R] height of the slots' floors, from Fratello's low picture
+const SLOT = 1.2;                                      // [R] height of the slots' floors, from Fratello's low picture
 const SOFT = 0.05;
 /** Height of the lid's face at a radius r. The middle is crowned by a few hundredths. */
 const face = (r) => (r < D.zoneR ? FACE - 0.04 * (r / D.zoneR) ** 2 : lerp(FACE - 0.05, EDGE, (r - D.zoneR) / (D.lidR - D.zoneR)));
