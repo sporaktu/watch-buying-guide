@@ -129,7 +129,27 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 
 ## Measures
 
-OPEN
+Our front, tipped 6.7 degrees as the maker's picture is, and the maker's front, measured by one script at the same tone (bezel 42.0 wide on both;
+the page draws the watch at 13.8 pixels a millimetre, so 0.07 mm is one pixel):
+
+| | Maker | Ours |
+|---|---|---|
+| Triangle at 12, width | 4.10 | 4.00 |
+| Baton at 9, length by height | 4.67 x 1.83 | 4.67 x 1.83 |
+| Rounds at 8, 10 and 11, width | 2.73, 2.90, 2.73 | 2.73, 2.93, 2.70 |
+| Rounds at 11 and 1, across their outer edges | 15.20 | 15.00 |
+| Rounds at 10 and 8, across their outer edges | 15.17 | 15.07 |
+| `ROLEX`, width | 6.97 | 6.87 |
+| `SUPERLATIVE CHRONOMETER`, width | 9.57 | 9.57 |
+| 24 and 12 on the bezel, width | 5.53, 4.30 | 5.47, 4.40 |
+| 18 on the bezel, length along the ring | 4.37 | 4.43 |
+| Coronet's height and width over the width of `ROLEX` (close-up) | 0.320, 0.266 | 0.323, 0.266 |
+
+All within 3%. Two things are not, and both come from where the camera stands: the page's camera is much nearer than the maker's, so what lies lower
+looks smaller. The 24's height reads 1.90 for 2.10, and the lugs' outline in our front view is 1 to 2% narrow at the top and 4 to 5% at the
+bottom and at the tips (6.6% at the worst place), though the model's own outline is the maker's within 0.04 mm.
+
+SIZE_LINE
 
 ## Checks run on the finished watch
 
