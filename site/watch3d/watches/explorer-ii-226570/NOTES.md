@@ -159,8 +159,8 @@ it is our picture within 0.2 mm. The bezel's slope makes the 24 look shorter fro
 model's 24 and 12 are 1.99 and 2.23 high, against 2.06 and 2.26 on the maker's picture. The height of the triangle at 12 was not measured: at this size its point runs into the coronet.
 
 Size: 765,121 triangles as the page counts them (shadow passes included), 95 draw calls, 22 textures; 766,867 to 768,067 and 97 when the minute
-hand passes under the lens. The code is 3,956 lines in 16 files. One picture, from starting the browser to the finished file, took about 6 seconds
-on an RTX 5090, so loading and building the watch takes less than that.
+hand passes under the lens. The code is 3,956 lines in 16 files. The watch showed 1.9 seconds after the page was opened,
+on an RTX 5090.
 
 ## Checks run on the finished watch
 
