@@ -26,7 +26,7 @@ const SUNRAY = { anisotropy: 0.7, rays: 42000, bump: 0.03, lean: [[1440, 3], [28
 const TONE = [[0, COL.dialCentre], [0.25, 0x1b426b], [0.62, COL.dialMid], [0.86, 0x0f2b4a], [1, COL.dialEdge]];
 // The page's studio is bright and lifts a blue that is painted as it should look; it is painted this much darker (in
 // linear light) and a touch less saturated, so that the dial comes out as deep as on the maker's picture.
-const DEEP = { scale: 0.66, grey: 0.07 };
+const DEEP = { scale: 0.7, grey: 0.2 };
 
 const HIGH = D.markerTop - D.dialZ;
 const RIM = 0.19;                // polished rim of the applied markers, measured on the front pictures

@@ -174,7 +174,7 @@ function glint(blend, tint, line, graze) {
 function glassBody(floor, gain) {
   return new THREE.ShaderMaterial({
     name: 'crystal body',
-    uniforms: { tint: { value: new THREE.Color(0x71808c) }, lo: { value: floor }, gain: { value: gain } },
+    uniforms: { tint: { value: new THREE.Color(0x5f6c78) }, lo: { value: floor }, gain: { value: gain } },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 tint; uniform float lo; uniform float gain; varying vec3 vN; varying vec3 vV;
@@ -199,7 +199,7 @@ function crystal(M) {
   for (let i = 0; i <= 24; i++) { const t = 1 - i / 24; dome.push([rs * t, D.glassTop - (D.glassTop - zs) * t * t]); }
   // Low reflection: the coated glass must not lay a grey veil over the blue dial.
   const face = M.crystal.clone(), inner = M.crystalInner.clone(), wall = M.crystal.clone();
-  face.specularIntensity = 0.045; inner.specularIntensity = 0.016; wall.specularIntensity = 0.14;
+  face.specularIntensity = 0.045; inner.specularIntensity = 0.016; wall.specularIntensity = 0.05;
   const add = (geo, mat, name, order) => { const m = part(geo, mat, name, { cast: false, receive: false }); m.renderOrder = order; g.add(m); };
   add(lathe([dome], { segs: 240 }), face, 'crystal dome', 20);
   add(lathe([[[R, foot], [R, wallZ], ...shoulder.slice(1)]], { segs: 240 }), wall, 'crystal wall', 21);
@@ -208,9 +208,9 @@ function crystal(M) {
   add(lathe([under], { segs: 200 }), inner, 'crystal underside', 19);
   // uv.y runs 0..1 over the shoulder here, so tile is the arc's own length
   const lit = arc(R - r, wallZ, r + 0.004, 0.1, Math.PI / 2 - 0.08, 14);
-  add(lathe([lit], { segs: 240, tile: (r + 0.004) * (Math.PI / 2 - 0.18) }), glint(M.crystal, 0xc4d6e6, 0.34, 0.3), 'crystal shoulder', 22);
+  add(lathe([lit], { segs: 240, tile: (r + 0.004) * (Math.PI / 2 - 0.18) }), glint(M.crystal, 0xc4d6e6, 0.2, 0.1), 'crystal shoulder', 22);
   // The glass's own body, so that the box's upright wall shows against the pale page as well as over the dial.
-  add(lathe([[[R - body, D.gasketZ], [R - body, wallZ], ...arc(R - r, wallZ, r - body, 0.1, Math.PI / 2 - 0.06, 8)]], { segs: 240 }), glassBody(0.05, 0.34), 'crystal body', 18);
+  add(lathe([[[R - body, D.gasketZ], [R - body, wallZ], ...arc(R - r, wallZ, r - body, 0.1, Math.PI / 2 - 0.06, 8)]], { segs: 240 }), glassBody(0.16, 0.5), 'crystal body', 18);
   return g;
 }
 
