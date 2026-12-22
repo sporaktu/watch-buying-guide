@@ -88,7 +88,7 @@ const heel = ball([74, 25, -6.5], [38, 12.5, 13.5]), between = cone([50, -20, -4
 // The thumb's first bone runs along the edge of the hand from the corner of the wrist, deep in the pad that moves it: one mass with
 // the palm, thickest half way. It goes on past the thumb's knuckle, thinning inside the thumb itself, so that no neck shows there.
 const T = digits[4], KNUCKLE = T.knots[1], PAST = KNUCKLE + 21, PAD = Array.from({ length: 67 }, (_, i) => {
-  const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 21, 13); return [c[0], c[1] + 2.2 * fat, c[2] - 4.4 * fat, 9.6 + 4.6 * fat + 0.5 * bell(s - KNUCKLE, 6) - 3.4 * ease(KNUCKLE, PAST, s)];
+  const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 21, s < 21 ? 13 : 16); return [c[0], c[1] + 2.2 * fat, c[2] - 4.4 * fat, 9.6 + 4.6 * fat - 3.2 * ease(KNUCKLE - 12, PAST, s)];
 });
 function thenar(x, y, z) {
   let b = 0, best = 1e9; const n = PAD.length - 1, far = (i) => { const p = PAD[i]; return (x - p[0]) ** 2 + (y - p[1]) ** 2 + (z - p[2]) ** 2; };
