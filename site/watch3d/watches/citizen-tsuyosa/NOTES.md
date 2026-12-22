@@ -122,6 +122,7 @@ The watch keeps the site's light and sets none of its own. The checks were run i
   plainly there, and that ground shows when the rotor hangs.
 - The movement is a little cleaner than the real one: the main plate's casting has softer grain and neater edges than on the macros, and the
   bridges' fine brushing fades from about 100 mm away.
+- Off the wrist, the closed bracelet stands a little rounder and wider than on Citizen's profile picture.
 - The tiny square code on the balance bridge cannot be read on any picture and is left out.
 - The two numbers on the back are those of the maker's own picture; every watch sold has its own.
 
@@ -154,7 +155,20 @@ most, because it is kept a little lighter than Citizen's nearly black lower rim.
 
 ## Checks run
 
-@@CHECKS
+- Six views in the studio light, in the display case and at night, and 16 close-ups: exit 0, no warnings.
+- `checkDims()` empty and `tools/watch3d-loopcheck.mjs` passes; both were seen to fail on a copy broken on purpose.
+- Dark faces: the script's strict verdict is FAIL in both lights. Under 1% of the steel is darker than 60 of 255 in the studio light and at
+  most 2.3% in the display case: the centre links' curves, the back's rim, thin parts of the bezel and the case side. Looked at in all six
+  views, no whole face goes black.
+- Live clock at six steps a second, a press on the back glass, the W key and the console: pass.
+- All seven dials put on twice round: about 140 ms each, no growth in memory.
+- Flat dial and flat still, running and at 23:59:58: pass, and no piece of dial is left in the hands' cut-outs.
+- `tools/data.mjs --check` and `tools/embeds.mjs --check` pass; `tools/stamp.mjs` runs clean on a copy.
+- The GMT-Master II is unchanged: 736,705 triangles, 253 draw calls, six identical pictures.
+- On wrists of 160, 193 and 215 mm the deepest point in the skin is 0.25 mm (the glass back); the bracelet and clasp rest on it. The four
+  wrist cameras: pass.
+- Compare view beside and over the Alpine Eagle 41, and with bracelets hidden: pass. Random pick and both watch lists: pass.
+- Phone quality level on a PC: six views, no warnings.
 
 ## Not checked
 
