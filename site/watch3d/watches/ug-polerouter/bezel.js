@@ -168,8 +168,9 @@ function crystal(F, own) {
   const rim = merge([
     tint([[R - u, crystalUnder(R) + u, 0.3, 0.28], [...foot, 0.3, 0.28]]),
     tint([[...foot, of(RIM), 0.6], [R - 0.1, top(R - 0.1), of(RIM), 0.65], [16.5, top(16.5), of(RIM), 0.6]]),
-    // the slope, soft at both ends; the second ring fades in from the outside
-    tint([[16.5, top(16.5), of(SLOPE), 0.6, 0.002], [16.36, top(16.36), of(SLOPE), 0.6, 0.8], [16.15, top(16.15), of(SLOPE), 0.6, 1], [15.97, top(15.97), of(SLOPE), 0.6, 1], [15.89, top(15.89), of(SLOPE), 0.6, 0.002]], 288),
+    // the slope, soft at both ends; the second ring fades in from the outside. It covers most of the bright ring behind it: at 0.6 it read
+    // 155 to 205 over the upper half, where F has 90 to 135
+    tint([[16.5, top(16.5), of(SLOPE), 0.6, 0.002], [16.36, top(16.36), of(SLOPE), 0.86, 0.8], [16.15, top(16.15), of(SLOPE), 0.86, 1], [15.97, top(15.97), of(SLOPE), 0.86, 1], [15.89, top(15.89), of(SLOPE), 0.6, 0.002]], 288),
     // the polished edge: a thin bright line that is gone before radius 15.65, where the ring is still seen plainly
     tint([[15.89, top(15.89), of(LINE), 0.6], [15.84, top(15.84) - 0.01, of(LINE), 0.8], [15.76, top(15.76) - 0.01, of(LINE), 0.8], [15.66, top(15.66), of(LINE), 0]]),
     tint([15.66, 14, 11, 8, 5, 2.5, 0.01].map(r => [r, top(r), 0.42, 0]), 96),
