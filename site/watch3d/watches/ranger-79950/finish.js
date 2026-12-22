@@ -60,7 +60,7 @@ export function applySteel(M) {
 
 // How the satin mirrors the room: `room` times the kit's strength, then rolled off above `knee` toward `top`. The dark faces
 // come up toward Tudor's pictures (median steel 181 of 255; ours was 162) and no flank goes blank white as the watch turns.
-export const SATIN = { room: 1.25, knee: 0.5, top: 0.92 };
+export const SATIN = { room: 1.25, knee: 0.46, top: 0.84 };
 
 /**
  * Turns down what the three lamps mirror straight into a satin face, and takes the key lamp's warm tint out of it: they are

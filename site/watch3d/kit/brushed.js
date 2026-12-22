@@ -6,7 +6,9 @@
 // instead, along a line across the grain, each time only lightly blurred, and adds the readings up.
 //   roughness   the blur along the grain, which every reading shares: how fuzzy an edge in the room looks
 //   anisotropy  how far the streak runs across the grain (three.js works both widths out from the two numbers)
-// Lamps are left as they are: three.js already draws them stretched.
+// Lamps are left as they are: three.js already draws them stretched. A flat face that catches one head-on would go blank
+// white, so the light is held back smoothly from KNEE up and never passes TOP. That is done before the colour of the steel
+// and its scratches is counted, so the grain shows on the brightest face too.
 //
 // It is a class and not an onBeforeCompile, because watches copy the kit's steel and put an onBeforeCompile of their own
 // on the copy; a copy of this one stays brushed. The shader's own text is changed once, behind BRUSHED_ROOM, so every
@@ -15,6 +17,7 @@
 import * as THREE from '../vendor/three.module.js';
 
 const TAPS = 13;
+const KNEE = 1, TOP = 2.1;   // the light coming off the face, where 1 is a white wall; steel sends back about half
 
 /** The readings: x, how far the scratch's slope is from the face's, over the spread; y, the gap to the next one.
  *  Each stands for an equal share of the light: they are the quantiles of a GGX surface's slopes along one line. */
@@ -42,6 +45,20 @@ const PARS = `
 #endif
 `;
 
+const HOLD = `
+#ifdef BRUSHED_ROOM
+	{
+		vec3 light = ( reflectedLight.directSpecular + reflectedLight.indirectSpecular ) / max( material.specularColorBlended, vec3( 1e-3 ) );
+		float most = max( light.r, max( light.g, light.b ) );
+		if ( most > float( ${KNEE} ) ) {
+			float held = mix( float( ${TOP} ), float( ${KNEE} ), exp( ( float( ${KNEE} ) - most ) / float( ${TOP - KNEE} ) ) ) / most;
+			reflectedLight.directSpecular *= held;
+			reflectedLight.indirectSpecular *= held;
+		}
+	}
+#endif
+`;
+
 const CALL = 'vec3 iblRadiance = getIBLAnisotropyRadiance( geometryViewDir, geometryNormal, material.roughness, material.anisotropyB, material.anisotropy );';
 
 const chunk = THREE.ShaderChunk;
@@ -52,6 +69,7 @@ if (chunk.lights_fragment_maps.includes(CALL)) {
 			${CALL}
 		#endif`);
   chunk.lights_physical_pars_fragment += PARS;
+  chunk.lights_fragment_end += HOLD;
 } else console.warn('watch3d: this three.js reads the room for anisotropic metal in another way; brushed steel is drawn matt (kit/brushed.js)');
 
 export class BrushedMaterial extends THREE.MeshPhysicalMaterial {
