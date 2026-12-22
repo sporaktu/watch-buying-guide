@@ -38,6 +38,8 @@ None: no picture or text of the maker's names any.
 - **No gradient is painted.** The dial is a hammered silver mirror under coloured glass, 0.125 mm deep in the middle and 0.34 at the
   edge. The silver is given the pink that a first, even coat would lend it. The shader bends the line of sight into the glass, meets
   the silver, and lets the glass swallow red, green and blue on the way down and back. The fade from garnet to near black, and its shift as the watch turns, come from that.
+- **The glass mirrors less in the original light** than in the display case (`studio` in `dial.js`). That light's wide lamps laid a grey
+  veil over the whole dial as soon as the watch was tipped, which no picture of the real one shows.
 - **The hammered silver** is a mosaic of small facets, each tilted its own way, so that a facet that finds a lamp lights up whole. It is
   13 mm square and repeats. The gold print is a height map on the glass, not separate solids.
 
@@ -51,9 +53,9 @@ None: no picture or text of the maker's names any.
 ## Known faults
 
 - From very close, a facet's edges show as thin bright lines, where the real silver's dents are softer.
-- In the original light the glass between the flashes is a little more violet than in the page's picture.
-- **Once in all the pictures taken, the dial was missing from a frame** (display-case light, `cam=0,-25,34,0,13,4.6`, graphics card busy
-  with other builds). The same camera, 30 times over five page loads, always had it. The cause was not found.
+- In the original light the glass between the flashes is a little more violet than in the page's picture, and a faint grey sheen still
+  lies over the dial from the lowest angles.
+- One picture of this watch came out without its dial and back; the porcelain's `NOTES.md` says what is known.
 - The shared parts' faults are in the porcelain's `NOTES.md`.
 
 ## Measures

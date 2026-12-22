@@ -50,7 +50,7 @@ export async function buildDial({ D, F, frozen, report }) {
     R: EDGE, hole: D.centreHole, top, thick: [MIDDLE, 0.5 * (RIM - MIDDLE), 0.5 * (RIM - MIDDLE)], absorb: GARNET,
     base: { color: FIRST, metal: true, roughness: 0.17, relief: hammered(1024, 13), reliefMm: 13, reliefUp: 1 },
     peel: { texture: waveMap(256, 11, [[1, 3, 0.002], [6, 14, 0.0018]]), mm: 11, amount: 1 },
-    coat: 0.8, art, artR: REACH, print: { color: 0xcdb083, metal: 0.55, roughness: 0.46, coat: 0.35, height: 0.045, edge: 0.03, shade: 0.75 },
+    coat: 0.8, studio: 0.18, art, artR: REACH, print: { color: 0xcdb083, metal: 0.55, roughness: 0.46, coat: 0.35, height: 0.045, edge: 0.03, shade: 0.75 },
   });
   const low = top(EDGE), silver = new THREE.MeshPhysicalMaterial({ color: 0xd8d6d2, metalness: 1, roughness: 0.3 });
   const disc = new THREE.Mesh(lathe([[[D.centreHole, D.moveTop], [EDGE, D.moveTop]], [[EDGE, D.moveTop], [EDGE, low]], [[D.centreHole, top(D.centreHole)], [D.centreHole, D.moveTop]]], { segs: 128 }), silver);
