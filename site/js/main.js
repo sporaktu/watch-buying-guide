@@ -80,6 +80,7 @@ function pushMapPath(replace){
     if (replace) history.replaceState(history.state, '', target);
     else history.pushState({ wbmMap: true }, '', target);
   } catch (e) {}
+  window.WBMTitle();
 }
 
 // Follow an address. y, when given, is where the reader was on this step of the history; without it this is a new step.
