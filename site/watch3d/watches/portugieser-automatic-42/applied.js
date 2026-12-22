@@ -22,6 +22,14 @@ export function coat(F, model) {
     // shaded flank of a hand still goes brown, as on the maker's picture. The case's lamps are strong enough: the tag takes the lift back.
     m.color.set('#f9d0ab').multiplyScalar(1.42); m.metalness = 0.96; m.roughness = 0.15;
     m.userData.sparkle = { room: 'sharp', strength: 0.72 };
+    // On the maker's picture every rounded edge is a dark brown line (#503519): it mirrors the dark camera side. No room here has that, so
+    // a face darkens as it turns away from the dial's front. Everything drawn in this metal turns about Z only.
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFlat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlat = abs( normal.z );');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFlat;')
+        .replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix( vec3( 0.36, 0.27, 0.2 ), vec3( 1.0 ), smoothstep( 0.3, 0.88, vFlat ) );');
+    };
+    m.customProgramCacheKey = () => 'portugieser-42-gold';
   }
   return m;
 }
