@@ -6,12 +6,14 @@
 // Overall: 39.8 across the case at 9 to 3 (measured; the maker's nominal is 41), 11.8 from the back to the top of the flat
 // crystal and 12.9 over the date lens, 47.4 from lug tip to lug tip, 21 between the lugs.
 //
-// Every part file reads its sizes from here, so that parts built separately meet. Each group names the file that owns
-// it; where two parts meet, the figure on the seam is here and neither part invents its own.
+// Every part file (site/watch3d/families/datejust/) reads its sizes from here, so that parts built separately meet. Each group
+// names the file that owns it; where two parts meet, the figure on the seam is here and neither part invents its own.
+import { sizeOf } from '../../families/datejust/size.js';
 
-export const D = {
+const D = {
   // --- mid-case, lugs, crown (case.js) ---
-  caseR: 19.88,         // [R] F: the flank at 3 and 9 o'clock; the plan outline is flankX() below
+  caseR: 19.88,         // [R] F: the flank at 3 and 9 o'clock
+  flankBend: 0.4178, flankFrom: 7.5,   // [R] F, within 0.03 mm: the plan outline, caseR - bend * (hypot(y, from) - from): 18.45 at |y| 8, 16.35 at 14, 14.1 at 20 and 12.8 at the tip
   caseTop: 5.75,        // [R] S: the top edge of the flank at 3 o'clock, 5.72; the lug tops fall away from it
   seatR: 19.72,         // [E] inside this radius the case top is sunk...
   seatZ: 5.5,           // [R] S: ...to here, and the bezel's skirt sits in it
@@ -101,99 +103,5 @@ export const D = {
   secondsLen: 14.25, secondsTail: 4.35,            // [R] F
 };
 
-const clamp0 = (v) => Math.max(0, v), smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
-const LUG_POWER = 2.2;   // [R] S, within 0.1 mm at six points
-
-/**
- * Height of the lug's inner top edge (x = +-10.5), and of the case top it continues, at a distance |y| from the centre.
- * 1.72 at the tip; past it the line runs on straight, 46 degrees down, as the end link and the first link do on S.
- */
-export function lugTop(y) {
-  const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-  return D.caseTop - D.lugDrop * (t <= 1 ? Math.pow(t, LUG_POWER) : 1 + LUG_POWER * (t - 1));
-}
-
-/** Slope dz/d|y| of that edge. */
-export function lugSlope(y) {
-  const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-  return -(D.lugDrop * LUG_POWER / (D.lugTipY - D.lugRootY)) * Math.pow(Math.min(1, t), LUG_POWER - 1);
-}
-
-/**
- * Height of the lug's polished top at any (x, y), x > 0: it leans outward, by lugLean at the flank, a little rounded. The
- * lean dies away under the bezel, so the case top is level at 3 and 9 o'clock.
- */
-export function topAt(x, y) {
-  const u = Math.min(1, clamp0((Math.abs(x) - D.lugGap / 2) / (flankX(y) - D.lugGap / 2)));
-  return lugTop(y) - D.lugLean * smooth((Math.abs(y) - 9.5) / 9) * Math.pow(u, 1.35);
-}
-
-/** A point `depth` below the lug-top curve at y (y > 0), measured square to the curve. Returns [y, z]. */
-export function underLugTop(y, depth) {
-  const s = lugSlope(y), l = Math.hypot(1, s);
-  return [y + (s / l) * depth, lugTop(y) - (1 / l) * depth];
-}
-
-/** The flank's lower edge: 0.62 to |y| 12, then down to lugTipUnder at the tip. Also the underside of a lug at any x. */
-export function lugUnder(y) {
-  const u = clamp0((Math.abs(y) - 12) / (D.lugTipY - 12));
-  return D.flankLow + (D.lugTipUnder - D.flankLow) * Math.pow(u, 2.1);
-}
-
-/**
- * Outer edge of the case seen from above, as a positive x at y. Fitted to the maker's front picture within 0.03 mm: 19.88 at
- * 3 and 9 o'clock, 18.45 at |y| 8, 16.35 at 14, 14.1 at 20 and 12.8 at the tip.
- */
-export function flankX(y) {
-  return D.caseR - 0.4178 * (Math.hypot(y, 7.5) - 7.5);
-}
-
-/** How far below the lens plane the height z looks to be: the sapphire counts for its thickness over its index. */
-export function lensDepth(z) {
-  const d = D.glassTop - z, g = D.glassTop - D.glassUnder;
-  return d < g ? d / D.glassIndex : d - g + g / D.glassIndex;
-}
-
-/** How many times as large the Cyclops makes what lies at the height z. */
-export const lensPower = (z) => 1 / (1 - lensDepth(z) / D.lensF);
-
-/** Checks of the height stack and the seams between parts. Returns a list of failures (empty when all hold). */
-export function checkDims() {
-  const bad = [];
-  const need = (ok, text) => { if (!ok) bad.push(text); };
-  need(Math.abs((D.glassTop - D.backZ) - 11.8) < 0.05, `thickness is ${(D.glassTop - D.backZ).toFixed(2)}, not 11.80`);
-  need(Math.abs(2 * D.lugTipY - 47.4) < 0.05, `lug to lug is ${(2 * D.lugTipY).toFixed(2)}, not 47.40`);
-  need(Math.abs(2 * flankX(0) - 39.76) < 0.01, `the case is ${(2 * flankX(0)).toFixed(2)} across, not 39.76`);
-  need(D.bezelZ0 >= D.seatZ + 0.02 && D.seatZ < D.caseTop, 'the bezel does not clear its seat');
-  need(D.bezelR < D.seatR && D.bezelBaseR < D.bezelR, 'the bezel does not fit in its seat');
-  for (let y = 0; y <= D.lugRootY; y += 0.2) {
-    if (Math.hypot(flankX(y), y) < D.seatR + 0.1) { bad.push(`the case has no rim outside the bezel at y ${y.toFixed(1)}`); break; }
-  }
-  need(D.crownX0 >= D.caseR + 0.1, 'the crown touches the flank');
-  need(D.crownZ - D.crownR >= -0.1 && D.crownZ + D.crownR < D.bezelEdgeZ, 'the crown is not between the back and the bezel');
-  need(Math.hypot(D.lugGap / 2, D.wallY) < D.bezelR - 0.2, 'the wall between the lugs shows outside the bezel');
-  need(D.bezelInnerR < D.bezelCrestR && D.bezelCrestR < D.bezelTurnR && D.bezelTurnR < D.bezelR, 'the bezel radii are out of order');
-  need(D.bezelZ0 < D.bezelEdgeZ && D.bezelEdgeZ < D.bezelTurnZ && D.bezelTurnZ < D.bezelTop, 'the bezel heights are out of order');
-  need(D.glassR < D.bezelInnerR && D.glassFlatR < D.glassEdgeR && D.glassEdgeR < D.glassR, 'the crystal is wider than the bezel opening');
-  need(D.glassTop - D.bezelTop >= 0.8, 'the crystal does not stand proud of the bezel');
-  need(D.dialZ < D.rehautZ && D.rehautZ < D.ledgeZ && D.ledgeZ <= D.glassUnder - 0.05, 'dial, rehaut, ledge and crystal are out of order');
-  need(D.dialR < D.rehautR && D.rehautR < D.ledgeR && D.ledgeR <= D.bezelInnerR, 'dial, rehaut, ledge and bezel radii are out of order');
-  need(D.lensX + D.lensHalfX < D.glassFlatR, 'the date lens runs over the crystal\'s edge');
-  const p = lensPower(D.dialZ - D.dateDepth);
-  need(p > 1.63 && p < 1.72, `the date lens makes the window ${p.toFixed(2)} times as large, not 1.67`);
-  need(D.dateX + D.dateHalfX < D.trackR0, 'the date window runs into the minute track');
-  need(D.trackR0 < D.trackR1 && D.trackR1 < D.dialR && D.batonR1 < D.trackR0 && D.crestY1 < D.trackR0, 'the minute track, the markers and the dial\'s edge are out of order');
-  need(D.batonR0 < D.lumeR0 && D.lumeR0 < D.lumeR1 && D.lumeR1 < D.batonR1 && D.lumeW < D.batonW, 'the lume does not lie inside its marker');
-  need(D.markerTop <= D.hourZ - 0.25, 'the hour hand does not clear the markers');
-  const z = [D.hourZ, D.minuteZ, D.secondsZ, D.capZ];
-  for (let i = 1; i < z.length; i++) need(z[i] - z[i - 1] >= 0.2, 'two hands are closer than 0.2 mm, ridge to ridge');
-  need(D.glassUnder - D.capZ >= 0.2, 'under 0.2 mm between the hands and the crystal');
-  need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR && D.hourLen < D.batonR0, 'a hand is too long');
-  need(D.hourLume1 < D.hourLen && D.minuteLume1 < D.minuteLen, 'the lume runs off a hand');
-  need(topAt(flankX(D.lugTipOuterY), D.lugTipOuterY) - lugUnder(D.lugTipOuterY) >= 2, 'the lug tip is thinner than 2 mm');
-  need(flankX(D.lugTipY) > D.lugGap / 2 + 1.8, 'the lug is too narrow at its tip');
-  for (let y = 0; y < D.backRingR; y += 0.5) if (Math.sqrt(D.backRingR ** 2 - y * y) > flankX(y) - 0.3) { bad.push(`the back's ring is wider than the case at y ${y}`); break; }
-  need(D.backFlatR < D.backFluteR0 && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backRingR1 && D.backRingR1 < D.backR && D.backR < D.backRingR - 1, 'the case back radii are out of order');
-  need(D.backZ < D.backFluteZ && D.backFluteZ < D.backRingZ && D.backRingZ < 0, 'the case back heights are out of order');
-  return bad;
-}
+/** This size, for the part files. over: what it measures over all, which the heights and radii above must add up to. */
+export const size = sizeOf({ D, over: { thick: 11.8, lugToLug: 47.4, across: 39.76, date: 1.67 } });
