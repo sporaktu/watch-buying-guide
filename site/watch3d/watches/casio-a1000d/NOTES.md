@@ -66,7 +66,7 @@ reader's own clock.
 ## The flat dial and the still
 
 This was the first watch here without hands. `site/watch3d/flat.js`, `site/watch3d/stills/still.js` and `tools/flat-stills.mjs` learned one
-opt-in rule for it: a child of `hands` with `userData.shown` is drawn only when the rule says so (docs/watch3d-playbook.md, 2.3).
+opt-in rule for it: a child of `hands` with `userData.shown` is drawn only when the rule says so (`docs/watch3d-lessons.md`, "A digital display").
 `segments.js` holds the one table that lights the segments in 3D and writes those rules, and `checkSegments()` reads back every
 hour, minute, second, date and day from them.
 
