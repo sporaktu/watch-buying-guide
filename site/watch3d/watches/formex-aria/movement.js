@@ -1,0 +1,227 @@
+// Calibre FX01 as it shows through the back glass: four bridges in dark-grey plating, brushed from 12 to 6 with polished
+// bevels, grained fields sunk in them with raised lettering, the gilt train, the silicon escapement, a free-sprung balance
+// under its open bridge, and the tungsten micro-rotor in its well. Outlines in movement-shapes.js.
+// Built as you look at the back: x to the right, y up (12), z toward you; back.js turns the group round, so z here is minus
+// the watch's z. Heights are [E]: they are ranked by how far each part shifts sideways between pictures taken from
+// different angles, and scaled to fit the calibre's 2.9 mm.
+import * as THREE from '../../vendor/three.module.js';
+import { BRUSH_TILE, insetPoly, merge } from '../../kit/geo.js';
+import { makeFinishes, finishMaterial, plate, wheel, jewel, screw, centred, hairspring, beat, rotorSwing } from '../../kit/finishes.js';
+import * as S from './movement-shapes.js';
+
+const { AT, R, DEG, TAU, ring, arcPts, ccw } = S;
+const Z = {
+  low: -2.05, base: -1.5, floor: -1.05, wellFloor: -0.95, recess: -1.22, foot: 0.26, sink: 0.24, field: 0.58, top: 0.72,
+  barrel: -0.42, third: -0.1, centre: 0.14, fourth: 0.2, escape: -0.4, balance: 0.04, wheels: -0.62, rotor: 0.74, rotorField: 0.64, rotorFoot: 0.36,
+};
+/** Holds a plate's mirror image of the room below white: true to about mid grey, then it levels off. The studio's soft box
+ *  behind the watch would otherwise bleach every plate it faces, and a material's own envMapIntensity does nothing here
+ *  (three.js puts the scene's figure in its place). */
+function calm(m) {
+  const make = m.onBeforeCompile, key = m.customProgramCacheKey;
+  m.onBeforeCompile = (shader, renderer) => {
+    make.call(m, shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 s = reflectedLight.indirectSpecular; float l = max(s.r, max(s.g, s.b));
+        if (l > 0.28) reflectedLight.indirectSpecular = s * (0.28 + 0.34 * (1.0 - exp((0.28 - l) / 0.34))) / l; }`);
+  };
+  m.customProgramCacheKey = () => `${key.call(m)}-calm`;
+  return m;
+}
+const loose = (g) => (g.index ? g.toNonIndexed() : g);
+const join = (list) => merge(list.map(loose));
+const both = (p) => [p.top, p.edge];
+const flat = (outline, z, holes = []) => plate(outline, { holes, z0: z - 0.02, z1: z, bevel: 0 }).top;
+const disc = (r, z, at = [0, 0], n = 40) => flat(ring(r, at, n), z);
+/** An outline kept inside the movement's rim. */
+const within = (l, r = R.edge - 0.05) => l.map(p => { const d = Math.hypot(p[0], p[1]); return d > r ? [p[0] * r / d, p[1] * r / d] : p; });
+/** Soft darkness under raised parts, on see-through films: the page's lamps throw no shadows in here.
+ *  Drawn by the processor (willReadFrequently): a graphics card's canvas can come back blank. */
+function dusk(layers, aniso, half = 15.6, size = 1024) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d', { willReadFrequently: true }), k = size / (2 * half);
+  x.setTransform(k, 0, 0, -k, size / 2, size / 2);
+  for (const { shapes, holes = [], blur = 0.4, dark = 0.6 } of layers) {
+    x.filter = `blur(${(blur * k).toFixed(1)}px)`; x.fillStyle = `rgba(6,7,9,${dark})`;
+    for (const s of shapes) { x.beginPath(); for (const l of [s, ...holes]) { l.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); } x.fill('evenodd'); }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(1 / (2 * half), 1 / (2 * half)); t.offset.set(0.5, 0.5);
+  return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
+}
+
+/** M: the kit's materials. tooth: the watch's map of blasting pits, for the grained fields. */
+export function buildMovement({ M, tooth, frozen }) {
+  const group = new THREE.Group(); group.name = 'calibre FX01';
+  const K = makeFinishes(M), aniso = M.maxAniso || 8;
+  const add = (g, mat, name, to = group) => { const m = new THREE.Mesh(g, mat); m.name = name; to.add(m); return m; };
+  // How much of the lamps' own image the plates keep: at the kit's 0.45 a flat plate goes white where it faces a lamp.
+  const glare = 0.05, up = 90 * DEG;
+  const pits = tooth ? tooth.clone() : null;                       // plate() lays its coordinates in mm, the map in tiles
+  if (pits) { pits.repeat.set(4 / BRUSH_TILE, 4 / BRUSH_TILE); pits.needsUpdate = true; }
+  const grained = (color, roughness, deep) => {                    // an even laser grain: no direction, no gloss
+    const m = finishMaterial('brushed', { color, roughness, anisotropy: 0, relief: 0, tone: 0, glare });
+    if (pits) { m.normalMap = pits; m.normalScale.set(deep, deep); }
+    return m;
+  };
+  const steel = (color, roughness) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness });
+  const purple = K.ruby.clone(); purple.color.set(0x560c3a); purple.emissive.set(0x3c062a); purple.emissiveIntensity = 0.3;   // these stones are purple, not red
+  const mats = {
+    top: K.brushed({ color: 0x9b958c, angle: up, roughness: 0.5, fine: 0.045, tone: 0.26, relief: 0.07, glare }),
+    bevel: steel(0xc6c2bc, 0.1), field: grained(0x928c84, 0.56, 0.4), floor: grained(0x6e6a64, 0.6, 0.45), wall: steel(0x4e4b47, 0.34),
+    screw: steel(0x9f9a93, 0.2),
+    satin: K.brushed({ color: 0x99948c, angle: 0.5, roughness: 0.4, glare }), polished: M.polished, shadow: K.shadow,
+    gold: K.gold, ruby: purple, cap: K.grain({ color: 0xbcb7af, roughness: 0.36, centre: AT.balance, glare }),
+  };
+  const spare = {
+    gilt: K.grain({ color: 0xd2a656, roughness: 0.32, ownCentre: true, glare: 0.3 }), black: K.grain({ color: 0x4c4844, roughness: 0.3, ownCentre: true, glare }),
+    silicon: new THREE.MeshPhysicalMaterial({ color: 0x2f6f96, metalness: 0.75, roughness: 0.16, iridescence: 0.45, iridescenceIOR: 1.8, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 260 }),
+    balance: K.brushed({ color: 0x777470, angle: 0.4, roughness: 0.34, glare: 0.3 }),
+    tungsten: K.brushed({ color: 0xb7b1a8, angle: up, roughness: 0.5, fine: 0.045, tone: 0.2, glare }), tungstenField: grained(0xa9a49c, 0.55, 0.32),
+  };
+  for (const m of [mats.top, mats.field, mats.floor, mats.satin, mats.cap, spare.tungsten, spare.tungstenField, spare.balance]) calm(m);
+  const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
+  const put = (p, top, edge = 'bevel') => { still[top].push(p.top); still[edge].push(p.edge); };
+  const fix = (at, r, z0, z1, deg) => { const s = screw(at, r, z0, z1, deg, { slot: 0.13 }); still.screw.push(s.head); still.shadow.push(s.slot); };
+  const stone = (at, r, z, o) => { const j = jewel(at, r, z, o); still.ruby.push(j.stone); if (j.pivot) still.polished.push(j.pivot); };
+
+  // ---- the plate at the bottom, its rim, and the well
+  const wellAt = (r) => within(ring(r, AT.rotor, 120));
+  still.floor.push(disc(R.edge, Z.base, [0, 0], 96));
+  still.wall.push(...both(plate(ring(R.edge, [0, 0], 160), { holes: [ring(R.edge - 0.12, [0, 0], 160)], z0: Z.low, z1: Z.foot - 0.01, bevel: 0 })));
+  still.floor.push(flat([...arcPts(R.edge - 0.05, 27.8, 357.8), ...arcPts(7.74, 342.3, 43.4, AT.rotor)], Z.floor));
+  const recess = S.twoRings(AT.winder, 2.42, AT.rotor, 3.78);
+  put(plate(wellAt(7.74), { holes: [recess], z0: Z.recess, z1: Z.wellFloor, bevel: 0, holeBevel: 0.05 }), 'floor', 'wall');
+  still.shadow.push(flat(insetPoly(ccw(recess), -0.05), Z.recess + 0.01));
+  still.wall.push(...both(plate([...arcPts(7.84, 42, 343, AT.rotor, 4), ...arcPts(7.7, 343, 42, AT.rotor, 4)], { z0: Z.floor, z1: Z.foot + 0.02, bevel: 0 })));
+  for (const l of S.NUMBER) still.wall.push(flat(l[0], Z.wellFloor + 0.012, [l[1]]));
+
+  // ---- the bridges: brushed tops, polished bevels; the fields are holes in them with a grained floor
+  const islands = [ring(S.BIG_JEWEL.sink, AT.barrel, 48), ring(S.SMALL_BOSS.hole, S.SMALL_BOSS.at, 24)];
+  for (const b of S.BRIDGES) {
+    const cut = [...b.through, ...b.cuts, ...b.sinks];
+    put(plate(b.outline, { holes: b.field ? [...cut, b.field] : cut, z0: Z.foot, z1: Z.top, bevel: 0.07, holeBevel: 0.05 }), 'top');
+    if (b.field) still.field.push(flat(insetPoly(ccw(b.field), -0.03), Z.field, b.name === 'barrel' ? islands : []));
+    for (const [at, r] of S.JEWELS[b.name] || []) { still.wall.push(disc(r + 0.05, 0.34, at)); stone(at, r * 0.86, 0.62, {}); }
+    for (const [at, r, deg] of S.SCREWS[b.name] || []) { still.wall.push(disc(r + 0.06, Z.sink, at)); fix(at, r * 0.72, Z.sink, 0.5, deg); }
+  }
+  put(plate(ring(S.BIG_JEWEL.ring, AT.barrel, 72), { holes: [islands[0]], z0: Z.sink, z1: Z.top, bevel: 0.05 }), 'top');
+  still.wall.push(disc(S.BIG_JEWEL.sink + 0.05, 0.27, AT.barrel)); stone(AT.barrel, 1.0, 0.62, { segs: 40 });
+  put(plate(ring(S.SMALL_BOSS.r, S.SMALL_BOSS.at, 32), { holes: [islands[1]], z0: Z.sink, z1: Z.top, bevel: 0.04 }), 'top');
+  still.wall.push(disc(0.33, 0.35, S.SMALL_BOSS.at)); stone(S.SMALL_BOSS.at, 0.28, 0.62, {});
+  for (const [at, r] of S.PINS) { still.wall.push(disc(r + 0.05, Z.sink, at, 28)); still.polished.push(...both(plate(ring(r * 0.62, at, 24), { z0: Z.sink, z1: 0.52, bevel: 0.05 }))); }
+  still.wall.push(flat(insetPoly(S.SLOT, -0.05), Z.sink)); still.polished.push(...both(plate(ring(0.3, [-13.5, 2.93], 24), { z0: Z.sink, z1: 0.46, bevel: 0.05 })));
+  for (const [outer, ...holes] of S.LETTERING) put(plate(outer, { holes, z0: Z.field - 0.01, z1: Z.top - 0.02, bevel: 0.022, steps: 1 }), 'field');
+
+  // ---- what stands in the notches of the edge: screws on a lower storey, the clamps that hold the movement in the case
+  put(plate(S.TAB, { z0: Z.floor, z1: 0.42, bevel: 0.04 }), 'satin');
+  put(plate(S.TAB_LOW, { z0: Z.floor, z1: 0.14, bevel: 0.04 }), 'satin');
+  put(plate(ring(0.98, [7.75, 10.58], 32), { z0: Z.floor, z1: 0.14, bevel: 0.04 }), 'satin');
+  for (const [at, r, deg] of S.LOW_SCREWS) fix(at, r, 0.1, 0.42, deg);
+  for (const [at, r, deg] of S.CASE_SCREWS) { put(plate(within(ring(r > 0.9 ? 1.42 : 0.92, at, 40)), { z0: Z.floor, z1: -0.02, bevel: 0.05 }), 'wall'); fix(at, r, -0.05, r > 0.9 ? 0.45 : 0.2, deg); }
+  put(plate(within(ring(1.25, [11.15, -11.1], 36)), { z0: Z.floor, z1: -0.02, bevel: 0.05 }), 'wall');
+  still.wall.push(disc(0.5, 0.05, [0.02, 0.13], 28)); stone([0.02, 0.05], 0.4, 0.34, {});
+
+  // ---- the balance's cap and jewel, the stud, and what lies under the balance
+  const near = (r, n = 64) => ring(r, AT.balance, n);
+  put(plate(near(2.2), { holes: [near(1.0, 48)], z0: 0.27, z1: 0.5, bevel: 0.07 }), 'satin');
+  put(plate(near(1.63), { holes: [near(1.02, 48)], z0: 0.45, z1: Z.top + 0.05, bevel: 0.07, holeBevel: 0.05 }), 'cap');
+  still.gold.push(...both(plate(near(1.01, 48), { holes: [near(0.8, 40)], z0: 0.35, z1: 0.66, bevel: 0.05 })));
+  still.gold.push(...both(plate(near(0.84, 40), { holes: [S.TRILOBE.map(p => [p[0] + AT.balance[0], p[1] + AT.balance[1]])], z0: 0.5, z1: 0.6, bevel: 0.03 })));
+  stone(AT.balance, 0.68, 0.56, { pivot: false, segs: 32 }); still.ruby.push(disc(0.3, 0.44, AT.balance, 20));
+  put(plate(S.STUD, { holes: S.STUD_HOLES.map(p => ring(0.15, p, 16)), z0: 0.28, z1: 0.46, bevel: 0.04, holeBevel: 0.02 }), 'wall');
+  put(plate(S.PIT_PLATE, { z0: Z.floor, z1: -0.6, bevel: 0.05 }), 'field');
+  put(plate(S.PALLET_COCK, { holes: [ring(0.4, AT.pallet, 28)], z0: -0.34, z1: -0.25, bevel: 0.03 }), 'satin');
+  stone(AT.pallet, 0.38, -0.22, {});
+
+  // ---- the parts that turn, one mesh each where they can
+  const turning = (at, name) => { const g = new THREE.Group(); g.position.set(at[0], at[1], 0); g.name = name; group.add(g); return g; };
+  const turner = (at, name, mat, o) => { const g = turning(at, name); add(centred(join(both(wheel(o))), [0, 0]), mat, name, g); return g; };
+  const barrel = turner(AT.barrel, 'barrel', spare.black, { r: R.barrel, teeth: 108, depth: 0.28, spokes: 0, z0: Z.barrel - 0.2, z1: Z.barrel, bevel: 0.03 });
+  const gear = (at, name, r, teeth, z, o = {}) => turner(at, name, spare.gilt, { r, teeth, depth: 0.24, rim: 0.42, hub: 1.0, spokes: 5, spokeW: 0.36, z0: z - 0.13, z1: z, bevel: 0.025, ...o });
+  const centre = gear(AT.centre, 'centre wheel', R.centre, 96, Z.centre), third = gear(AT.third, 'third wheel', R.third, 90, Z.third);
+  const fourth = gear(AT.fourth, 'fourth wheel', R.fourth, 90, Z.fourth, { depth: 0.19, rim: 0.36, hub: 1.35, spokeW: 0.27, z0: Z.fourth - 0.11 });
+  const TEETH = 20, escape = turner(AT.escape, 'escape wheel', spare.silicon, { r: R.escape, teeth: TEETH, depth: 0.42, club: true, spokes: 4, rim: 0.16, hub: 0.42, spokeW: 0.24, z0: Z.escape - 0.12, z1: Z.escape, bevel: 0.02 });
+  const fork = turning(AT.pallet, 'pallet fork'), LEVER = Math.atan2(AT.balance[1] - AT.pallet[1], AT.balance[0] - AT.pallet[0]);
+  add(join(both(plate(S.FORK, { z0: Z.escape - 0.12, z1: Z.escape, bevel: 0.02 }))), spare.silicon, 'pallet fork', fork);
+
+  const balance = turning(AT.balance, 'balance');
+  {
+    const z = Z.balance, dull = [], bright = [], turned = (g, i) => g.rotateZ(TAU * i / 4), hub = plate(ring(0.7, [0, 0], 36), { z0: z - 0.2, z1: z - 0.02, bevel: 0.05 });
+    dull.push(...both(hub));
+    for (let i = 0; i < 4; i++) {
+      for (const p of [plate(S.RIM_PART, { z0: z - 0.24, z1: z, bevel: 0.03 }), plate(S.ARM_BAR, { z0: z - 0.18, z1: z - 0.01, bevel: 0.03 })]) { dull.push(turned(p.top, i)); bright.push(turned(p.edge, i)); }
+      const arm = plate(S.ARM, { holes: [S.ARM_HOLE], z0: z - 0.18, z1: z - 0.05, bevel: 0.03 }); dull.push(turned(arm.top, i)); bright.push(turned(arm.edge, i));
+      for (const [r, x0, x1] of [[0.1, 3.85, 4.42], [0.19, 4.06, 4.2]]) { const g = new THREE.CylinderGeometry(r, r, x1 - x0, 14).toNonIndexed(); g.rotateZ(-Math.PI / 2); g.translate((x0 + x1) / 2, 0, z - 0.12); bright.push(turned(g, i)); }
+    }
+    add(join(dull), spare.balance, 'balance', balance); add(join(bright), M.polished, 'balance edges and screws', balance);
+  }
+  const spring = hairspring({ r0: 0.5, r1: 2.15, turns: 11, width: 0.034, height: 0.1, z: 0.1, color: 0x565c86 });
+  const STUD_ANGLE = Math.atan2(S.STUD_HOLES[0][1] - AT.balance[1], S.STUD_HOLES[0][0] - AT.balance[0]);
+  spring.position.set(...AT.balance, 0); spring.rotation.z = STUD_ANGLE; group.add(spring);
+
+  // the automatic's wheels in their recess
+  const reverser = turner(AT.rotor, 'reversing wheel', spare.black, { r: R.reverser, teeth: 76, depth: 0.24, spokes: 0, z0: Z.wheels - 0.22, z1: Z.wheels, bevel: 0.03 });
+  const winder = turner(AT.winder, 'winding wheel', spare.gilt, { r: 2.1, teeth: 44, depth: 0.24, spokes: 0, z0: Z.wheels - 0.2, z1: Z.wheels + 0.02, bevel: 0.03 });
+  {
+    const w = Z.wheels, on = (at, r, hole, z) => both(plate(ring(r, at, 56), { holes: hole ? [ring(hole, at, 48)] : [], z0: w - 0.05, z1: z, bevel: 0.05 }));
+    still.shadow.push(disc(1.45, w + 0.035, AT.winder, 56)); still.polished.push(...on(AT.winder, 1.5, 1.37, w + 0.16), ...on(AT.winder, 1.08, 0.96, w + 0.2));
+    still.gold.push(...on(AT.winder, 0.76, 0.52, w + 0.26)); fix(AT.winder, 0.49, w, w + 0.24, 8);
+    // the rotor's bearing: outer race, balls, inner race, screw
+    still.shadow.push(disc(1.45, w + 0.035, AT.rotor, 48)); still.polished.push(...on(AT.rotor, 1.5, 1.34, 0.02), ...on(AT.rotor, 0.97, 0.82, 0.12)); fix(AT.rotor, 0.78, -0.2, 0.18, 37);
+    for (let i = 0; i < 9; i++) { const b = new THREE.SphereGeometry(0.105, 12, 8).toNonIndexed(), a = TAU * i / 9; b.translate(AT.rotor[0] + 1.135 * Math.cos(a), AT.rotor[1] + 1.135 * Math.sin(a), -0.04); still.polished.push(b); }
+  }
+
+  // ---- the still meshes
+  const fixed = new THREE.Group(); fixed.name = 'plates and bridges'; group.add(fixed);
+  for (const [k, list] of Object.entries(still)) if (list.length) add(join(list), mats[k], `movement ${k}`, fixed);
+
+  // ---- the rotor, its weight toward -y
+  const rotor = turning(AT.rotor, 'rotor');
+  {
+    const sinks = S.ROTOR_SCREWS.map(p => ring(S.ROTOR_SINK, p, 32)), tops = [], edges = [], heads = [], gaps = [];
+    const take = (p) => { tops.push(p.top); edges.push(p.edge); };
+    take(plate(S.ROTOR, { holes: [S.ROTOR_FIELD], z0: Z.rotorFoot, z1: Z.rotor, bevel: 0.05, holeBevel: 0.04 }));
+    take(plate(S.ROTOR_DISC, { holes: sinks, z0: Z.rotorFoot, z1: Z.rotor - 0.05, bevel: 0.03, holeBevel: 0.05 }));
+    take(plate(ccw(S.ROTOR_LOGO), { z0: Z.rotorField - 0.01, z1: Z.rotor, bevel: 0.025, steps: 1 }));
+    // the arm under it that the two screws hold
+    const arm = plate(ccw([...arcPts(3.2, 184, 356), ...arcPts(1.7, 356, 184)]), { z0: 0.2, z1: Z.rotorFoot + 0.02, bevel: 0 }); gaps.push(...both(arm));
+    S.ROTOR_SCREWS.forEach((p, i) => { const s = screw(p, 0.43, Z.rotorFoot, Z.rotorFoot + 0.2, i ? 70 : 20); heads.push(s.head); gaps.push(s.slot); });
+    add(join(tops), spare.tungsten, 'rotor', rotor); add(flat(insetPoly(S.ROTOR_FIELD, -0.03), Z.rotorField), spare.tungstenField, 'rotor field', rotor);
+    add(join([...edges, ...heads]), M.polished, 'rotor edges', rotor); add(join(gaps), K.shadow, 'rotor gaps', rotor);
+  }
+
+  // ---- dusk
+  const film = (g, mat, name, to = group) => { const m = add(g, mat, name, to); m.renderOrder = 2; return m; };
+  const bridges = S.BRIDGES.map(b => b.outline), round = [ring(17)];
+  film(flat(within([...arcPts(R.edge - 0.1, 27.8, 357.8), ...arcPts(7.8, 342.3, 43.4, AT.rotor)]), Z.floor + 0.012), dusk([{ shapes: bridges, blur: 0.8, dark: 0.7 }, { shapes: [ring(R.centre, AT.centre), ring(R.third, AT.third), ring(R.escape, AT.escape), ring(R.balance, AT.balance)], blur: 0.4, dark: 0.35 }], aniso), 'dusk on the plate');
+  film(flat(wellAt(7.7), Z.wellFloor + 0.02, [recess]), dusk([{ shapes: round, holes: [ring(7.4, AT.rotor, 90)], blur: 0.9, dark: 0.85 }, { shapes: [recess], blur: 0.25, dark: 0.5 }], aniso), 'dusk in the well');
+  const deep = dusk([{ shapes: bridges, blur: 0.45, dark: 0.55 }], aniso);
+  film(join([disc(R.barrel - 0.3, Z.barrel + 0.015, AT.barrel, 64), disc(R.reverser - 0.3, Z.wheels + 0.012, AT.rotor, 56)]), deep, 'dusk on the barrel');
+  film(join(S.BRIDGES.filter(b => b.field).map(b => flat(b.field, Z.field + 0.01, b.name === 'barrel' ? [ring(1.66, AT.barrel, 48), ring(0.56, S.SMALL_BOSS.at, 24)] : []))),
+    dusk([{ shapes: round, holes: S.BRIDGES.filter(b => b.field).map(b => b.field), blur: 0.1, dark: 0.6 }, ...S.LETTERING.map(([outer, ...holes]) => ({ shapes: [outer], holes, blur: 0.07, dark: 0.5 })), { shapes: [ring(1.62, AT.barrel), ring(0.53, S.SMALL_BOSS.at)], blur: 0.07, dark: 0.5 }], aniso, 15.6, 2048), 'dusk in the fields');
+  const under = dusk([{ shapes: [ccw([...arcPts(R.rotor, 180, 360), ...arcPts(1.63, 360, 180)])], blur: 0.5, dark: 0.75 }], aniso, 8.6, 512);
+  film(disc(7.66, Z.wheels + 0.03, [0, 0], 80), under, 'dusk under the rotor', rotor);   // turns with it, over wheels and floor
+
+  // ---- the motion: the escapement keeps the clock's time, the rotor hangs toward whatever is down on the screen
+  const rest = S.ROTOR_REST * DEG, hang = rotorSwing({ heavy: -Math.PI / 2, rest, pull: 34, drag: 1.4 }), AMPLITUDE = 2.4;
+  rotor.rotation.z = rest;
+  const tick = (date, dt, camera, parent) => {
+    const b = beat(date, 3.5), s = date.getTime() / 1000, turn = (b.beats % (TEETH * 2)) - 1 + b.step;
+    balance.rotation.z = 20 * DEG + AMPLITUDE * b.swing; spring.userData.wind(AMPLITUDE * b.swing);
+    escape.rotation.z = -turn * TAU / (TEETH * 2);
+    fork.rotation.z = LEVER + (b.beats % 2 ? 1 : -1) * (1 - 2 * b.step) * 5 * DEG;
+    fourth.rotation.z = -23 * DEG + TAU * (s % 60) / 60; third.rotation.z = -TAU * (s % 450) / 450; centre.rotation.z = 39 * DEG + TAU * (s % 3600) / 3600;
+    barrel.rotation.z = -TAU * (s % 21600) / 21600;
+    const a = hang.step(dt, camera, parent, frozen), d = a - rest;
+    rotor.rotation.z = a; reverser.rotation.z = d; winder.rotation.z = -d * 76 / 44;
+  };
+  const dispose = () => {
+    const seen = new Set([...Object.values(K), ...Object.values(mats), ...Object.values(spare)]);
+    group.traverse(o => { if (o.isMesh) { o.geometry.dispose(); seen.add(o.material); } });
+    const kits = new Set(Object.values(M));                         // the kit frees its own
+    for (const m of seen) if (m && m.isMaterial && !kits.has(m)) { if (m.map) m.map.dispose(); m.dispose(); }
+    if (pits) pits.dispose();
+  };
+  return { group, tick, dispose, moving: { balance, hairspring: spring, escape, fork, fourth, third, centre, rotor, winder } };
+}
