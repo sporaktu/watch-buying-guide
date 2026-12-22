@@ -61,9 +61,12 @@
 .cmp-row .cmp-what{color:var(--muted)}
 .cmp-row.off .cmp-words,.cmp-row.off .cmp-dot{opacity:.45}
 .cmp-dot{flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;border:1px solid var(--ink)}
-.cmp-row .cmp-wear:empty{display:none}
-.cmp-row .cmp-wear button,.cmp-row .cmp-wear select{width:100%;max-width:none;min-height:40px;font-size:14px}
-.cmp-eye{min-width:54px;padding:0 8px;font-size:14px;flex:none}
+.cmp-ctl{display:flex;gap:8px}
+.cmp .cmp-ctl>button,.cmp-ctl .cmp-wear{flex:1 1 0;min-width:0}
+.cmp-ctl button,.cmp-ctl select{min-height:40px;font-size:14px}
+.cmp-ctl .cmp-wear:empty{display:none}
+.cmp-ctl .cmp-wear button,.cmp-ctl .cmp-wear select{width:100%;max-width:none}
+.cmp-band{min-width:134px}
 .cmp-range{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted)}
 .cmp-range input{flex:1;min-width:0;height:30px;margin:0;accent-color:var(--ink)}
 .cmp-range output{width:3.2em;text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}
@@ -100,7 +103,9 @@
   .cmp-bar .cmp-lb:not(.cmp-x) svg{display:none}
   .cmp-foot>*{flex:1 1 100%}.cmp-foot .cmp-seg:not(.cmp-views) button{flex:1;padding:0 4px}
   .cmp-x{order:1}
-  .cmp-add,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-share{order:3}
+  .cmp-add,.cmp-band,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-share{order:3}
+  .cmp-bar button[aria-label^="Full"]{display:none!important}   /* it fills a phone's window already */
+  .cmp-band{min-width:108px}
   .cmp-add{flex:1}
   .cmp-label{padding:6px 6px 4px 10px}
   .cmp-words b{font-size:15px}

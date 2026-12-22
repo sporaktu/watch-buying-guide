@@ -9,6 +9,7 @@ export const SIZES = {
   'black-bay-58-gmt': { diameter: 39, thickness: 12.8, lugToLug: 47.8 },   // M P P
   'black-bay-chrono': { diameter: 41, thickness: 14.4, lugToLug: 49.9 },   // P P P
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
+  'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
   'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P
   'datejust-36-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // M P P
@@ -29,6 +30,8 @@ export const SIZES = {
   'jlc-master-control-chronograph-calendar': { diameter: 40, thickness: 12.05, lugToLug: 47 },   // M M P
   'jlc-master-control-chronometre-date': { diameter: 38, thickness: 8.4, lugToLug: 41.8 },   // M M R (press says about 45, over the first links)
   'navitimer': { diameter: 41, thickness: 13.6, lugToLug: 47 },   // M M P
+  'oris-pointer-date-473': { diameter: 38, thickness: 12.7, lugToLug: 45.5 },   // M P P
+  'oris-propilot-x-kermit': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'oyster-perpetual-124300': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-sonnet': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P

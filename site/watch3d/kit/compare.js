@@ -34,7 +34,7 @@ export function readCompare(search, ids) {
 const el = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
 /** A button. label is what it says; or, with `kids` in its place (a mark, words), its full name for a screen reader. */
 function button(cls, label, act, ...kids) {
-  const b = el('button', cls, ...(kids.length ? kids : [label]));
+  const b = el('button', cls, ...(kids.length > 1 ? kids.map(k => (typeof k === 'string' ? el('span', '', k) : k)) : kids.length ? kids : [label]));
   b.type = 'button';
   if (kids.length) { b.setAttribute('aria-label', label); b.title = label; }
   b.addEventListener('click', act);
@@ -85,13 +85,14 @@ export async function openCompare(page) {
   const link = choice('How they turn', [['on', 'Linked'], ['off', 'Free']], (l) => setLinked(l === 'on'));
   link.el.title = 'Linked: turning or zooming one moves them all. Free: each by itself (L)';
   const add = button('cmp-add', 'Add a watch', () => openList(list.hidden));
+  const bandBtn = button('cmp-band', 'Hide bracelets', () => { bench.bands = !bench.bands; sync(); });
   const nightBtn = button('cmp-lb', 'Night view (N)', () => setNight(!bench.night), icon(MOON, SOLID), 'Night');
   const fullBtn = button('cmp-lb', 'Full screen (F)', toggleFull, icon('M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8'), 'Full screen');
   fullBtn.hidden = !document.fullscreenEnabled;
   const shareBox = el('span', 'cmp-share'), shareBtn = button('share-btn', 'Copy link to this comparison', () => page.share(shareBtn, shareBox), el('span', 'share-lbl', 'Copy link'));
   shareBox.append(shareBtn);
   const leaveBtn = button('cmp-lb cmp-x', 'Close the comparison (C or Esc)', leave, '×', 'Close');
-  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), modes.el, link.el, add, el('span', 'cmp-gap'), nightBtn, fullBtn, shareBox, leaveBtn);
+  const bar = el('div', 'cmp-bar', el('h2', '', 'Compare'), modes.el, link.el, bandBtn, add, el('span', 'cmp-gap'), nightBtn, fullBtn, shareBox, leaveBtn);
 
   const views = choice('View', Object.entries(VIEW_NAMES), (n) => setView(n)); views.el.classList.add('cmp-views');
   const turnBtn = button('cmp-lb', 'Turn slowly (space)', () => turn(!bench.touched?.turning), icon(PLAY, SOLID), 'Turn');
@@ -101,8 +102,7 @@ export async function openCompare(page) {
 
   // The overlay's panel: what holds for all, then a row for each watch.
   const aligns = choice('Line the watches up by', [['back', 'Case backs'], ['middle', 'Case middles']], (a) => { bench.align = a; sync(); });
-  const bandBtn = button('', 'Bracelets', () => { bench.bands = !bench.bands; sync(); });
-  const legend = el('div', 'cmp-legend'), side = el('div', 'cmp-side', el('div', 'cmp-all', el('p', 'cmp-h', 'Line them up by'), aligns.el, bandBtn), legend);
+  const legend = el('div', 'cmp-legend'), side = el('div', 'cmp-side', el('div', 'cmp-all', el('p', 'cmp-h', 'Line them up by'), aligns.el), legend);
 
   // The list to add from.
   const find = el('input'); find.type = 'search'; find.placeholder = 'Find a watch'; find.setAttribute('aria-label', 'Find a watch');
@@ -170,8 +170,8 @@ export async function openCompare(page) {
     const pct = el('output');
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
     const dot = el('i', 'cmp-dot');
-    const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.size), eye, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')),
-      r.wear, style.el, el('label', 'cmp-range', 'Opacity', range, pct));
+    const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.size)),
+      el('div', 'cmp-ctl', eye, r.wear, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
     return { tile, row, t, r, turnOne, ring, wait, bar, eye, style, range, pct, dot, picker: null };
   }
   /** The watch has been built, or wears something else: its label says what. */
@@ -310,12 +310,12 @@ export async function openCompare(page) {
     press(nightBtn, bench.night);
     add.disabled = n >= most; add.title = n >= most ? `This screen holds ${most} watches` : '';
     const going = !!bench.touched?.turning;
-    turnBtn.replaceChildren(icon(going ? PAUSE : PLAY, SOLID), going ? 'Stop' : 'Turn'); press(turnBtn, going);
+    turnBtn.replaceChildren(icon(going ? PAUSE : PLAY, SOLID), el('span', '', going ? 'Stop' : 'Turn')); press(turnBtn, going);
     for (const s of bench.seats) {
       const p = ui.get(s);
       if (!p) continue;
       p.tile.classList.toggle('on', free && s === bench.touched);
-      p.turnOne.hidden = !free; p.turnOne.replaceChildren(icon(s.turning ? PAUSE : PLAY, SOLID), s.turning ? 'Stop' : 'Turn'); press(p.turnOne, s.turning);
+      p.turnOne.hidden = !free; p.turnOne.replaceChildren(icon(s.turning ? PAUSE : PLAY, SOLID), el('span', '', s.turning ? 'Stop' : 'Turn')); press(p.turnOne, s.turning);
       p.eye.textContent = s.shown ? 'Hide' : 'Show'; p.eye.setAttribute('aria-label', `${s.shown ? 'Hide' : 'Show'} the ${page.nameOf(s.id)}`); p.eye.title = ''; p.row.classList.toggle('off', !s.shown);
       p.style.set(s.style); p.range.value = Math.round(s.opacity * 100); p.pct.textContent = `${p.range.value}%`;
     }
