@@ -4,7 +4,8 @@ import * as THREE from '../../vendor/three.module.js';
 
 export const WHITE = '#f8f8f6';   // the lacquer: the maker's picture has it at 253, 253, 253 beside a page of 231, 231, 226
 export const PRINT = '#141414';   // the print
-export const LUME = { color: '#009ea7', strength: 1 };   // the maker's own night layer: one flat colour, 0, 158, 167
+// The maker's own night layer is one flat colour, 0, 158, 167. The kit adds a halo to it: at full strength the two clip to plain cyan.
+export const LUME = { color: '#009ea7', strength: 0.5 };
 
 /** The studio's lamps glint less on this material by day (they have to burn a mirror white before it reads as steel). */
 export function calm(m, cut, key = '') {
@@ -90,6 +91,7 @@ export function makeFinish(M, rooms) {
   // --- case and crown: polished lug tops and flanks, both in the case's room ---
   F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
   F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading
+  F.backAO = tint(steel(M.polishedAO, rooms.back), 0xf0f1f2);       // the case back's polished cone and gutters
   F.lensRoom = rooms.lens;
   F.crown = tint(steel(M.polished, rooms.crown), 0xe9eaeb);
   F.crownAO = tint(steel(M.polishedAO, rooms.crown), 0xe9eaeb);

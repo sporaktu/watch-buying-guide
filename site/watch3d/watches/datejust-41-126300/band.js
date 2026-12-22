@@ -10,7 +10,6 @@
 // At the case the end link's centre tab takes the place of a centre bar and holds screw 0; at the clasp the clasp's
 // outer knuckles take the place of outer bars and hold screw N.
 import { DEG, widthAt } from '../../kit/loop.js';
-import { knuckleBars } from '../../kit/knuckle.js';
 import { D, lugSlope, underLugTop } from './dims.js';
 
 /** Written figures, mm. S is the maker's side view, F its front, K two dealer photographs of one 126300 (research file). */
@@ -40,9 +39,6 @@ export const BAND = {
   pinBaseY: 25.45,     // [R] S: where along the lug-top line the first screw is hung (the line runs on past the tip)
 };
 
-/** Finish of the three rows' top faces, left to right: the centre row is polished on this watch, the flanks too. */
-export const ROW_FINISH = ['brushed', 'polished', 'brushed'];
-
 /** The three rows across the bracelet at width w: [{ index, outer, x0, x1 }], left to right, each inset by half the row gap. */
 export function rowsAt(w, o = BAND) {
   const centre = o.rowCentre - (o.widthLug - w) * o.centreTaper;
@@ -55,16 +51,6 @@ export function rowsAt(w, o = BAND) {
     x += rw;
   }
   return rows;
-}
-
-/** Where the bars of link k lie along the chain, as distances from pin 0: { outer: [s0, s1], centre: [s0, s1] }. */
-export function barsOf(k, o = BAND) {
-  return knuckleBars(k, { pitch: o.pitch, r: o.thicknessUp, gap: o.endGap });
-}
-
-/** Bracelet width at a distance s along the chain from pin 0 (negative s, between the lugs, is the lug width). */
-export function bandWidth(s, o = BAND) {
-  return widthAt(Math.max(0, s), o);
 }
 
 /** The first screw, hung under the lug-top curve so the end link's top follows the lugs. Returns [y, z]. */

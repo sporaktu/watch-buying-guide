@@ -36,7 +36,7 @@ float room( vec3 d ) {
 // dark ring round the shoulder with one bright line in it [R, front picture]; its end face stays pale [R, side view].
 const CROWN = `
 float room( vec3 d ) {
-  float ax = abs( d.x ), t = atan( d.y, d.z ), at = abs( t );
+  float ax = abs( d.x ), t = atan( d.y, d.z );
   float v = 1.15 * ( 1.0 + 0.12 * d.y );
   float black = bar( t, 0.42, 0.8, 0.04 ) + bar( t, 1.35, 1.75, 0.05 ) + bar( t, 2.3, 2.6, 0.05 ) + bar( t, - 0.62, - 0.2, 0.04 ) + bar( t, - 1.75, - 1.15, 0.05 ) + bar( t, - 2.7, - 2.25, 0.05 );
   v = mix( v, 0.03, black * ( 1.0 - smoothstep( 0.3, 0.45, ax ) ) );
@@ -76,7 +76,7 @@ float room( vec3 d ) {
 const BRUSH = `
 float room( vec3 d ) {
   float v = mix( 0.3, 1.5, smoothstep( - 0.2, 0.94, d.z ) );
-  v += 0.22 * smoothstep( 0.1, 0.8, - d.z );
+  v += 0.5 * smoothstep( 0.1, 0.8, - d.z );
   v *= 1.0 - 0.2 * bar( abs( d.y ), 0.5, 0.75, 0.12 );
   return v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );
 }`;
@@ -104,6 +104,15 @@ float room( vec3 d ) {
   return v * ( 1.0 - 0.35 * smoothstep( 0.8, 0.97, abs( d.x ) ) );
 }`;
 
+// The case back's polished cone and gutters: an even soft light, so the cone shows one slow turn from pale to grey [R, a dealer's
+// photograph], with dark strips only round the sides, where the gutters' steep walls look and the cone does not.
+const BACK = `
+float room( vec3 d ) {
+  float v = 0.92 + 0.34 * dot( d, vec3( - 0.45, 0.6, - 0.3 ) );
+  float strips = smoothstep( 0.3, 0.7, 0.5 + 0.5 * sin( 5.0 * atan( d.y, d.x ) + 0.6 ) );
+  return v * ( 1.0 - 0.85 * strips * smoothstep( 0.1, 0.25, d.z ) );
+}`;
+
 function paint(pmrem, glsl) {
   const scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
   const mat = new THREE.ShaderMaterial({
@@ -120,7 +129,7 @@ function paint(pmrem, glsl) {
 /** The rooms as environment maps. Call dispose() when the watch is freed: the stage does not own them. */
 export function makeRooms(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer), made = {};
-  for (const [name, glsl] of Object.entries({ case: CASE, lens: LENS, crown: CROWN, bezel: BEZEL, band: BAND, brush: BRUSH, side: SIDE, clasp: CLASP })) made[name] = paint(pmrem, glsl);
+  for (const [name, glsl] of Object.entries({ case: CASE, lens: LENS, crown: CROWN, bezel: BEZEL, band: BAND, brush: BRUSH, side: SIDE, clasp: CLASP, back: BACK })) made[name] = paint(pmrem, glsl);
   pmrem.dispose();
   const maps = Object.fromEntries(Object.entries(made).map(([k, t]) => [k, t.texture]));
   return { ...maps, dispose() { for (const t of Object.values(made)) t.dispose(); } };
