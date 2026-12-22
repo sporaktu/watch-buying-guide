@@ -7,7 +7,8 @@
 // A link from the side: flat on the wrist, one shallow arch outside that stops at a crease, then a round end. The foremost
 // part of that round is a circle about the link's own pin, so two links stay the same hair apart however the joint bends.
 // What shows of it from outside is polished: the narrow strip at each joint.
-// Links, pads and end links are merged by finish: three draw calls.
+// Links, pads and end links are merged by finish: four draw calls. Only the pads mirror F.pad's room: its slanting bands are
+// painted for their broad crowns, and on a strip or an edge as narrow as a joint's they would repeat as stripes.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, merge } from '../../kit/geo.js';
 import { polyGap } from '../../kit/link.js';
@@ -269,13 +270,13 @@ function addLink(bag, m, o, s0, run, screwed, turns) {
   for (const sx of [-1, 1]) {
     bag.add('brushed', patch(vs.length, 4, (i, j) => { const v = vs[i], x = across(sx, v, j / 3), [h, s] = E.arch(v); return [x, v, h, 0, -s, 1, ...uv(x, v), 1]; }), m);
     bag.add('brushed', patch(3, 3, (i, j) => { const v = (i - 1) * E.flat, x = across(sx, v, j / 2); return [x, v, -E.down, 0, 0, -1, ...uv(x, v), 0.96]; }), m);
-    for (const k of [-1, 1]) for (const [finish, list] of [['polished', E.strip], ['brushed', E.under]]) {
+    for (const k of [-1, 1]) for (const [finish, list] of [['steel', E.strip], ['brushed', E.under]]) {
       bag.add(finish, patch(list.length, 3, (i, j) => { const [v, h, nv, nh, g] = list[i], x = across(sx, k * v, j / 2); return [x, k * v, h, 0, k * nv, nh, (run + s0 + k * (v + E.down - Math.abs(h))) / T, x / T, g]; }), m);
     }
     // The outer flank: the whole outline, its edge eased and polished as on the photographs, with the screw's hole.
     const half = [...crest(0), [E.flat / 2, -E.down, 0, -1, 1], [0, -E.down, 0, -1, 1]];
     const loop = [...half, ...half.slice(0, -1).reverse().map(([v, h, nv, nh, g]) => [-v, h, -nv, nh, g])];
-    bag.add('polished', flankEdge(loop, (v) => sx * w(v), sx, e, uv), m);
+    bag.add('steel', flankEdge(loop, (v) => sx * w(v), sx, e, uv), m);
     const hole = steps(0, 2 * Math.PI, 28).slice(1).map(a => [E.mid + (HOLE + 0.05) * Math.cos(a), (HOLE + 0.05) * Math.sin(a)]);
     bag.add('brushed', sheet(cut(loop.slice(0, -1)), screwed ? [hole] : [], (v, h) => [sx * w(v), v, h, sx, 0, 0, (run + s0 + v) / T, h / T, 0.97]), m);
     if (screwed) bag.add('brushed', flankScrew([sx * w(E.mid), E.mid, 0], sx), m);
@@ -288,11 +289,11 @@ function addLink(bag, m, o, s0, run, screwed, turns) {
   }
   for (const k of [-1, 1]) {
     for (const g of notchWalls(N, arch, flat, e, k, uv, { lean: lean[(k + 1) / 2] })) bag.add('brushed', g, m);
-    addFiller(bag, m, k * (N.f - 0.2), k * (E.mid + 1.5), N.x + 0.1);
+    addFiller(bag, m, k * (N.f - 0.2), k * (E.mid + 1.72), N.x - 0.01);
   }
 }
 
-/** Something dark in the bottom of a notch, inside the pad and the arms: the gap round a pad is black on every photograph. */
+/** Something dark in the bottom of a notch, inside the pad and reaching the next link's: the gap round a pad is black on every photograph. */
 export function addFiller(bag, m, v0, v1, x) {
   const z = [-0.5, 0.35], g = 0.5;
   for (const [h, n] of [[z[1], 1], [z[0], -1]]) bag.add('dark', patch(2, 2, (i, j) => [j ? x : -x, i ? v1 : v0, h, 0, 0, n, i, j, g]), m);
@@ -371,7 +372,7 @@ function addEndLink(bag, m, o, pin, run, turn) {
   const cornerY = (x) => outY(N.cv - Math.sqrt(Math.max(0, N.r ** 2 - (x - N.cx) ** 2)));
   for (const sx of [-1, 1]) {
     bag.add('brushed', patch(rows.length + ends.length, 7, (i, j) => { const x = sx * mix(xi, W - e, j / 6); return skin(x, i < rows.length ? mix(start(x), cv, rows[i]) : ends[i - rows.length]); }), m);
-    for (const [finish, list] of [['polished', strip], ['brushed', low]]) bag.add(finish, patch(list.length, 3, (i, j) => { const [v, h, nv, nh, g] = list[i], x = sx * mix(xi, W - e, j / 2); return [x, v, h, 0, nv, nh, ...uv(x, v + E.down - Math.abs(h)), g]; }), m);
+    for (const [finish, list] of [['steel', strip], ['brushed', low]]) bag.add(finish, patch(list.length, 3, (i, j) => { const [v, h, nv, nh, g] = list[i], x = sx * mix(xi, W - e, j / 2); return [x, v, h, 0, nv, nh, ...uv(x, v + E.down - Math.abs(h)), g]; }), m);
     const face = (x0, x1, n, from) => bag.add('brushed', patch(5, n + 1, (i, j) => { const x = mix(x0, x1, j / n); return world(sx * x, mix(Math.max(from(x), inY(x)), inY(x), i / 4), Z0, 0, -1, mix(0.9, 0.6, soft(i / 4))); }), m);
     face(N.x, W, 6, () => Y0);
     face(N.cx, N.x, 6, cornerY);
@@ -379,13 +380,13 @@ function addEndLink(bag, m, o, pin, run, turn) {
     const crest = (x, from, n) => [...steps(from, vc, n).map(v => { const [h, k] = top(x, v), l = Math.hypot(1, k); return [v, h, -k / l, 1 / l, 1]; }), ...strip.slice(1), ...low.slice(1)];
     const cut = (l) => l.map(([v, h, nv, nh]) => [v - nv * e, h - nh * e]), outer = crest(W, start(W), 14), arm = crest(N.x, cv, 6);
     const side = (x, facing, pts, g) => bag.add('brushed', sheet(pts, [], (v, h) => [x, v, h, facing, 0, 0, (run + v) / T, h / T, g]), m);
-    bag.add('polished', flankEdge(outer, () => sx * W, sx, e, uv), m);
+    bag.add('steel', flankEdge(outer, () => sx * W, sx, e, uv), m);
     side(sx * W, sx, [...cut(outer), local(inY(W), Z0)], 0.9);
     bag.add('brushed', flankEdge(arm, () => sx * N.x, -sx, e, uv, 0.8), m);
     side(sx * N.x, -sx, [...cut(arm), local(outY(N.cv), Z0)], 0.45);
   }
   for (const g of notchWalls(N, top, () => [-3.1, 0], e, 1, uv, { lean, open: true })) bag.add('brushed', g, m);
-  addFiller(bag, m, N.f - 0.2, 1.5, N.x + 0.1);
+  addFiller(bag, m, N.f - 0.2, 1.72, N.x - 0.01);
   let peak = 0;
   for (const x of steps(0, W, 20)) { const [h] = top(x, start(x)); peak = Math.max(peak, pin[1] + start(x) * s + h * c); }
   return peak;   // how high it climbs under the bezel
@@ -445,6 +446,7 @@ export function buildBracelet({ M, F = {}, report = {} }) {
 
   const group = new THREE.Group();
   group.name = 'bracelet';
-  group.add(bag.mesh('brushed', M.brushedAO, 'links'), bag.mesh('polished', F.pad || M.polishedAO, 'pads and joints'), bag.mesh('dark', M.gasket, 'notch floors'));
+  group.add(bag.mesh('brushed', M.brushedAO, 'links'), bag.mesh('polished', F.pad || M.polishedAO, 'pads'),
+    bag.mesh('steel', F.steelAO || M.polishedAO, 'joints and edges'), bag.mesh('dark', M.gasket, 'notch floors'));
   return { group };
 }

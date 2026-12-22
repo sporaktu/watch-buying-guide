@@ -226,10 +226,10 @@ export function buildClasp({ M, F = {}, report = {} }) {
   const group = new THREE.Group(), body = new THREE.Group();
   // The insides are bead blasted on every photograph: matt, no grain. Polished steel made rough, and a copy, not the shared one.
   const blasted = (F.pad || M.polishedAO).clone();
-  blasted.envMap = null; blasted.roughness = 0.42; blasted.vertexColors = true;
+  blasted.envMap = null; blasted.roughness = 0.46; blasted.vertexColors = true;
   delete blasted.userData.sparkle;                            // matt: the display case picks its soft room by itself
-  if (M.polished && M.polished.color) blasted.color.copy(M.polished.color);
-  body.add(bag.mesh('brushed', M.brushedAO, 'clasp'), bag.mesh('blasted', blasted, 'clasp, inside'), bag.mesh('polished', F.pad || M.polishedAO, 'push buttons'));
+  if (M.polished && M.polished.color) blasted.color.copy(M.polished.color).multiplyScalar(0.6);   // blasting greys the steel
+  body.add(bag.mesh('brushed', M.brushedAO, 'clasp'), bag.mesh('blasted', blasted, 'clasp, inside'), bag.mesh('polished', F.steelAO || M.polishedAO, 'push buttons'));
   body.applyMatrix4(place({ a: band.clasp.b, b: band.clasp.a, th: band.clasp.th + Math.PI, half: 1 }));
   group.name = 'clasp';
   group.add(body);

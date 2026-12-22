@@ -34,8 +34,8 @@ Work stopped twice: a restart of the computer on 21 December, and a pause for he
 
 ## What is modelled
 
-- **Case:** polished mid-case hollow inside, four lugs with their cut tips and bevels, two flat-faced crown guards, the thin
-  ring in the gap under the bezel, and the screwed crown with its flutes and raised S.
+- **Case:** polished mid-case hollow inside, four lugs with their cut tips and the steep facet between top and side, two
+  flat-faced crown guards, the thin ring in the gap under the bezel, and the screwed crown with its 22 flutes and raised S.
 - **Bezel:** teeth in groups between plain lands, three slotted screws 120 degrees apart, black insert, print as thin raised
   shapes, luminous triangle. It turns.
 - **Dial and hands:** white dial, 240-tick track, 12 framed luminous indices, two bevelled openings with day and date behind
@@ -104,7 +104,11 @@ is a stated trick, and it does nothing in the classic light. Pads still go dark 
 - **Every height inside the watch:** dial, hands, date discs and all of the movement. The total, 11.9, is the maker's, and the
   split between back, case, bezel and crystal was read off the maker's side pictures.
 - **What the rotor covers** of the movement comes from Sellita's tilted drawings, good to about 0.4 mm, and is built plainly.
-- **Depths inside the closed clasp,** and the groove depth of every engraving.
+- **Depths inside the closed clasp,** the length of its frame (scaled to fit inside the cover), and the groove depth of every
+  engraving.
+- **The gaps:** 0.1 between two links and 0.2 along a pad's sides, tighter than the first reading in `band.js`; the side
+  photograph shows the ends all but touching.
+- **A third screwed link on the 6 o'clock half.** The pictures show two.
 - **The rounding of the links' long edges** and the crown of the pads.
 
 ## Known faults
@@ -113,7 +117,17 @@ is a stated trick, and it does nothing in the classic light. Pads still go dark 
 - **The crystal does not bend light,** so the dial's edge does not swell or double at a slant as on the real domed sapphire.
 - **The dealer's own page says nothing of the rotor's colour.** If a rhodium one is ever delivered, the maker's render was right.
 
+- **In the display-case light the lower lug tops are dark grey from the front.** In the classic light the lugs and the bezel's
+  teeth come close to the pale page behind them.
+- **Small glints on the lip of the crown's recess,** seen only from very near.
+- **The bezel's block at 45 is centred;** on the maker's picture it sits about 0.1 mm to one side.
+
+- **The first joint may sit up to 0.7 mm too near the case.** One photograph suggests y 24.2 against the 23.45 built.
+- **The rotor's stripes are fainter than on the maker's picture.**
+- **The code stamped beside the balance is left off:** the maker's picture shows "DM11" and digits that cannot be read.
+
 ## Not done
 
 - No unscrewing crown, no hand setting, no German day disc.
+- The end links' undersides are plain; the real ones have slots for the spring bars.
 - The Allen screws show on the links where the photographs show them; the pins on the other side are plain.

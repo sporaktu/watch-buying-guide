@@ -44,6 +44,7 @@ const RATCHET = [-2.93, -6.9], RATCHET_R = 3.6;
 const REVERSERS = [[3.2, 3.1], [4.35, -0.95]]; // the two reversing wheels, mirror images across the line at AXIS
 const AXIS = 15.9 * DEG;
 const INDEX = [-4.9, 6.35];                    // the screw that sets the regulator
+const STUD = [2.38, 7.78];                     // the stud that holds the spring's outer end
 
 const STRIPE = 2.05, STRIPE_AT = 0.1;          // the stripes of the rotor's disc: width, and where one edge lies
 const GOLD = 0xe2ba84;                         // the rotor's gold: hue from a photograph of this watch, lighter because the room takes some away
@@ -313,13 +314,8 @@ export function buildMovement({ M, F: W, frozen, report }) {
   // the large steel screw at the right, sunk in a dark round bay
   lay(flat(hole([10.6, 5.3], 1.12, 48).map(([x, y]) => { const k = Math.min(1, EDGE_R / Math.hypot(x, y)); return [x * k, y * k]; }), BRIDGE + 0.012), 'dark', [10.6, 5.3]);
   fix([10.6, 5.3], 0.68, BRIDGE + 0.07, 70, 'polished', 0.14);
-  // the calibre's name on the plate's rim over the balance, its tops toward the middle as in the pictures
-  for (const { x, strokes } of lineOf('SW220-1', 0.52, 0.04, 3.1)) {
-    const c = 6 - x / 12.05 / DEG, [px, py] = polar(12.05, c), co = -Math.cos(c * DEG), si = -Math.sin(c * DEG);
-    const loops = outlines(strokes, 0.04, 0.02).map(l => l.map(([a, b]) => [px + a * co + b * si, py - a * si + b * co]));
-    const inner = loops.filter(l => polyArea(l) < 0);
-    loops.filter(l => polyArea(l) > 0).forEach((l, i) => lay(plate(l, { holes: i ? [] : inner, z0: PLATE, z1: PLATE + 0.012, bevel: 0 }).top, 'mark'));
-  }
+  // LEFT OUT: a faint stamped code on the plate's rim over the balance, clockwise 357 to 12 degrees, 0.5 tall. The maker's
+  // picture shows it ("DM11", a slash and more digits) but not sharply enough to read, and a guess would be a false marking.
 
   // ---- the train bridge, whose striped edge shows round the right of the self-winding bridge
   put(tidy([[6.85, 7.75], [8.85, 5.6], ...arcC(BAND_OUT, 59, 156.5), [1.45, -7.0], [1.2, -4], [3, 0], [4.6, 3.9], [5.6, 4.9], [6.15, 5.62], [6.38, 6.2]]), PLATE - 0.3, BRIDGE, 'spiral');
@@ -388,7 +384,8 @@ export function buildMovement({ M, F: W, frozen, report }) {
     for (const d of [-0.2, 0.2]) put(bar([add(B, at(1.95, (30 + d * 24) * DEG)), [2.12 - d * 0.5, 7.52 + d * 0.7]], 0.17), COCK - 0.05, h - 0.04, 'regulator', { bevel: 0.03 });
     put(block([2.4, 7.78], 0.96, 1.02, -30, 0.1), COCK - 0.3, h, 'regulator', { holes: [block([2.38, 7.78], 0.6, 0.66, -30, 0.06)], bevel: 0.05 });
     put(block([2.38, 7.78], 0.56, 0.62, -30, 0.05), COCK - 0.3, h - 0.03, 'dark', { bevel: 0.03, c: [2.38, 7.78] });
-    pin([2.38, 7.78], 0.13, h);
+    pin(STUD, 0.13, h);
+    put(hole(STUD, 0.1, 16), COCK - 0.52, COCK - 0.25, 'regulator', { bevel: 0.02 });   // its foot, down to the spring
     put(block([2.18, 5.95], 0.55, 0.2, -78, 0.04), COCK - 0.3, h - 0.06, 'regulator', { bevel: 0.03 });   // the regulator's pins
     // the setting: a turned steel cup, a gilt lyre spring across it, the cap jewel in the middle
     const f = h + 0.03;
@@ -472,8 +469,9 @@ export function buildMovement({ M, F: W, frozen, report }) {
     tops.push(hub.top); edges.push(hub.edge);
     balance.add(mesh(centred(join(tops), [0, 0]), mats.gilt, 'balance wheel'), mesh(join(edges), mats.gold, 'balance edges'));
   }
-  const spring = hairspring({ r0: 0.55, r1: 2.95, turns: 13, width: 0.04, height: 0.11, z: COCK - 0.56, color: 0xa7a5a6, segs: 44 });
+  const spring = hairspring({ r0: 0.55, r1: Math.hypot(STUD[0] - B[0], STUD[1] - B[1]), turns: 13, width: 0.04, height: 0.11, z: COCK - 0.56, color: 0xa7a5a6, segs: 44 });
   spring.position.set(B[0], B[1], 0);
+  spring.rotation.z = Math.atan2(STUD[1] - B[1], STUD[0] - B[0]);   // its fixed end lies under the stud
   mv.add(balance, spring);
 
   // ---- the reversing wheels: a coppery toothed ring with a gilt pinion ring on it, seen through the windows
