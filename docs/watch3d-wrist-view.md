@@ -24,7 +24,8 @@ looks like its broken and the fingers are one stuck together mass", which is why
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`. The band's word is `ring`, not `band`: `?band=black` already gives the flat dial a black strap (`site/band.js`).
+`wbm-wrist-ring`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+strap, which is gone; it is ignored.
 
 The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
 are a group in the row of controls under it, there only while the watch is worn, each with its name and the present choice in
@@ -81,6 +82,13 @@ to the forefinger, which makes the web of skin between the two. Do not build tha
 a front end, and it shows as a swelling with a dent before it at the wrist. The pad that moves the thumb is a low rise of about
 3 mm on the palm's side. Unlike a finger, the thumb is not drawn onto the hand's skin, because its rays only graze it there; it
 comes out through a form that thins inside it (`thenar`). If you move the thumb, `thenar` follows but `wing` does not.
+
+**An even tube with a round end is a toe.** What makes the free part a thumb (`THUMB` in `wrist-hand.js`), each of it measured on
+the scans below: it is widest at its last joint and slimmer before it; it is rather deeper than wide before that joint and a
+third wider than deep at the pad; past the joint the back steps down to the root of the nail and then runs level, while the pad
+curves up to meet it, so the tip stands high; the tip bends back a little (`BACK`). The nail covers half the length of the last
+bone and three quarters of the width there, with rounder corners than a finger's, and skin shows all round it. Laid along the
+forefinger the thumb would reach its middle joint.
 
 The shape was checked against three scans of real hands, laid over ours in cross-sections every 10 mm: a man's forearm
 ([Razionale, CC BY 4.0](https://zenodo.org/records/4646752)), a hand by photogrammetry

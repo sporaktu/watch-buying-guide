@@ -124,7 +124,7 @@ export async function open(id) {
   const glass = [];
   group.traverse(o => { if (o.isMesh && GLASS.test(o.name) && !NOT_GLASS.test(o.name)) glass.push(o); });
   for (const o of glass) o.visible = false;
-  // Nor the bracelet or strap and its fastening, or the back: the flat dial is the head alone (band.js draws a band).
+  // Nor the bracelet or strap and its fastening, or the back: the flat dial is the head alone.
   for (const c of group.children) if (OFF_HEAD.test(c.name)) c.visible = false;
 
   // The case's radius: how far the head reaches at 9 o'clock (no crown or lug there), a hair over.

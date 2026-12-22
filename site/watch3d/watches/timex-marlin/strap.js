@@ -381,9 +381,9 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
   x2.setTransform(ST.px, 0, 0, -ST.px, cw / 2, 2 * ST.px); timex(x2, WORD.cap, { weight: 0.15, width: WORD.w }); x2.setTransform(ST.px, 0, 0, -ST.px, cw / 2, (4 + 1.3) * ST.px); plain(x2, LINING.short, WORDS.cap, { weight: 0.17, fit: WORDS.w });
   const ink = x2.getImageData(0, 0, cw, ch).data, sc = new Uint8Array(cw * ch * 4), sn = new Uint8Array(cw * ch * 4), val = (i, j) => ink[(Math.min(ch - 1, Math.max(0, j)) * cw + Math.min(cw - 1, Math.max(0, i))) * 4] / 255;
   for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) { const e = ((ch - 1 - j) * cw + i) * 4, a = (val(i + 1, j) - val(i - 1, j)) * 1.9, b = (val(i, j - 1) - val(i, j + 1)) * 1.9, l = Math.hypot(a, b, 1), v = val(i, j); sc[e] = sc[e + 1] = sc[e + 2] = 255; sc[e + 3] = Math.min(255, 235 * smooth(v * 1.25)); sn[e] = 127.5 + 127 * a / l; sn[e + 1] = 127.5 + 127 * b / l; sn[e + 2] = 127.5 + 127 / l; sn[e + 3] = 255; }
-  const stamp = [];
+  const stamp = {};
   for (const [pc, k, mid, y0, hh] of [['long', 1, WORD.from + WORD.w / 2, 1 - 2 / sh, 2], ['short', -1, WORDS.from + WORDS.w / 2, 1.3 / sh, 1.3]]) {       // back: both read from 12 towards 6, their tops towards 9
-    const f = inner.face(pc, mid); stamp.push(sheet(33, 9, (i, j, t) => { const v = inner.pos(pc, mid + k * ST.w / 2 * (i / 16 - 1), -hh * 0.97 * (j / 4 - 1), -0.015); t[0] = v[0]; t[1] = v[1]; t[2] = v[2]; }, (i, j, t) => { t[0] = i / 32; t[1] = y0 + hh * 0.97 / sh * (j / 4 - 1); }, [0, f[0], f[1]]));
+    const f = inner.face(pc, mid); stamp[pc] = [sheet(33, 9, (i, j, t) => { const v = inner.pos(pc, mid + k * ST.w / 2 * (i / 16 - 1), -hh * 0.97 * (j / 4 - 1), -0.015); t[0] = v[0]; t[1] = v[1]; t[2] = v[2]; }, (i, j, t) => { t[0] = i / 32; t[1] = y0 + hh * 0.97 / sh * (j / 4 - 1); }, [0, f[0], f[1]])];
   }
 
   // ---------------------------------------------------------------- materials
@@ -408,7 +408,8 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
   add(rims, cut.material, 'strap-loops, edges');       // named after the loops: the wrist view slides the strap through them by these names
   add(dark, keep(new THREE.MeshStandardMaterial({ color: 0x0b0a0a, metalness: 0, roughness: 0.85, side: THREE.DoubleSide })), 'strap-holes', false);
   add(thread, inRoom(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...twistMaps, metalness: 0, roughness: 0.65, specularIntensity: 0.6 }), 0.3, 0.36, 'thread'), 'strap-stitches', false);
-  const word = add(stamp, inRoom(new THREE.MeshStandardMaterial({ color: STAMP, map: keep(raw(sc, cw, ch, M.maxAniso, { srgb: true })), normalMap: keep(raw(sn, cw, ch, M.maxAniso)), metalness: 0, roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 0.16, 0.18, 'stamp'), 'strap-stamp', false); word.renderOrder = 2;
+  const pressed = inRoom(new THREE.MeshStandardMaterial({ color: STAMP, map: keep(raw(sc, cw, ch, M.maxAniso, { srgb: true })), normalMap: keep(raw(sn, cw, ch, M.maxAniso)), metalness: 0, roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 0.16, 0.18, 'stamp');
+  for (const pc of ['long', 'short']) add(stamp[pc], pressed, `strap-${pc}, stamp`, false).renderOrder = 2;       // each named after its half: the wrist view slides the 6 o'clock half, and its word must go with it
   add(knob, F.steel, 'strap-release');
 
   let triangles = 0; group.traverse((m) => { if (!m.isMesh) return; triangles += m.geometry.index.count / 3; const p = m.geometry.attributes.position.array; for (let i = 0; i < p.length; i++) if (!Number.isFinite(p[i])) { report.warnings.push(`strap: ${m.name} has a point that is no number`); break; } });

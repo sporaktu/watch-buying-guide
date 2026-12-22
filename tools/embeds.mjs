@@ -2,13 +2,13 @@
 // Generates static share pages and Open Graph / Discord preview images, and verifies them in CI.
 //
 // Outputs (all committed under site/):
-//   site/index.html                OG / Twitter / theme-color block between <!-- og:start --> and <!-- og:end -->
-//   site/map/index.html            share page for the brand map -> ..\/#map
-//   site/watch/<id>/index.html     share page for each 3D watch -> ../../?dial=<face-slug>&full=1
-//   site/brand/<slug>/index.html   share page for every brand -> ../../#index?brand=<slug>
-//   site/benchmarks/index.html     its share tags only, as in index.html: the page itself is written by hand
-//   site/og/benchmarks.webp        1200x630 card for the Benchmarks page
-//   site/og/map.webp               1200x630 brand map preview image (also used for home page)
+//   site/index.html, site/<page>/index.html   the pages written by hand (js/pages.js lists them): only their share tags,
+//                                  between <!-- og:start --> and <!-- og:end -->, and their links to each other, between
+//                                  <!-- nav:start --> and <!-- nav:end -->
+//   site/map/index.html            the Brand map: brands/index.html with its own words, share tags and order (the map first)
+//   site/watch/<id>/index.html     a page for each 3D watch: a copy of site/index.html, which opens on that watch
+//   site/brand/<slug>/index.html   a page for every brand: a copy of brands/index.html with the map over the list
+//   site/og/<page>.webp            1200x630 card for each page (map.webp is the map itself)
 //   site/og/watch/<id>.webp        1200x630 3D watch render at PREVIEW_CAM (from tools/watch3d-shots.sh)
 //   site/og/brand/<slug>.webp      1200x630 brand card (only for brands without a 3D watch; 3D-watch brands reuse watch image)
 //   site/og/manifest.json          input hashes and SHA-256 checksums so --check runs fast in CI without Chromium
@@ -27,7 +27,8 @@ import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { withPage, run, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
+import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
+import { PAGES } from '../site/js/pages.js';   // the site's own list
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
@@ -179,6 +180,20 @@ function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type 
   ].join('\n');
 }
 
+// The row of links between the pages, the same on every page. The floating bar (js/nav.js) takes its place on a wide window
+// and, with scripts, on a phone; this is what a page has before that, and without scripts.
+const navBlock = (current, up) => '<!-- nav:start -->\n<nav class="jump" aria-label="Pages">'
+  + PAGES.map((p) => `<a href="${up + p.path || './'}"${p.id === current ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`).join('')
+  + '</nav>\n<!-- nav:end -->';
+function between(html, name, block, where) {
+  const re = new RegExp(`<!-- ${name}:start -->[\\s\\S]*?<!-- ${name}:end -->`);
+  if (!re.test(html)) throw new Error(`${where} has no <!-- ${name}:start --> ... <!-- ${name}:end -->`);
+  return html.replace(re, () => block);
+}
+const titled = (html, title, description) => html
+  .replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)} — ${esc(SITE_NAME)}</title>`)
+  .replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${esc(description)}">`);
+
 // Builds each share page as the full app shell (copied from site/index.html) with its own <title>, description,
 // OG/Twitter/theme-color tags, data-root prefix, and root-anchored local script/stylesheet/icon URLs. No forwarding.
 function sharePageHtml(shellHtml, { pageTitle, description, url, imageRel, imageAlt, themeColor, backUp }) {
@@ -193,60 +208,81 @@ function sharePageHtml(shellHtml, { pageTitle, description, url, imageRel, image
   return out;
 }
 
+// A page one level down as one two levels down: brands/ as brand/<slug>/.
+const deeper = (html) => html.replace(/data-root="\.\.\/"/, 'data-root="../../"').replace(/(\b(?:src|href)=")\.\.\//g, '$1../../');
+
+// What each page says about itself in a link's preview, and its card. No counts that a new watch or run would change: the
+// words are part of the card's fingerprint, and a card out of date fails every pull request.
+const CARD_LINES = {
+  home: { title: SITE_NAME, big: 'watches to turn over', alt: 'A 3D model of a Tudor Black Bay Chrono with a turquoise dial',
+    line: 'Real watches in 3D, and a plain-English guide to buying a good one without getting burned.' },
+  guide: { title: 'How to buy a watch', big: 'how to buy a watch', alt: 'The safest places to buy a watch, in order: the brand or its dealers, discount sites, then second hand',
+    line: 'What makes a good one, where to buy it, safest first, and the words you will see.' },
+  picks: { title: 'Standout picks', big: 'standout picks', alt: 'Photos of four of the picks: a Formex, a Farer, a Tissot and a Stowa',
+    line: 'Well-made mechanical watches: what is inside, what they cost and where to buy each one.' },
+  lab: { title: 'Try them out', big: 'try them out', alt: 'A working model of a slide-rule bezel',
+    line: 'Working models of a slide rule, a tachymeter, a flyback and more. Turn the rings and press the buttons.' },
+  brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
+    line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
+};
+const pageCard = (id) => `og/${(PAGES.find((p) => p.id === id).path || 'home/').slice(0, -1)}.webp`;
+const HOME_WATCH = 'black-bay-chrono', PICK_PHOTOS = ['formex', 'farer', 'tissot', 'stowa'];
+const BRAND_NAMES = ['Seiko', 'Tudor', 'Sinn', 'Nomos', 'Oris', 'Hamilton', 'Omega', 'Baltic', 'Longines'];
+
 // The Benchmarks page's preview: the same whichever runs are recorded, so adding one leaves it current.
 const BENCH_LINE = 'AI models each build the same Rolex in 3D from the same brief. Turn the results round and compare them.';
 const BENCH_WATCH = 'oyster-perpetual-124300';
 
 function buildPages(data) {
-  const { watches, brands, picks } = data;
+  const { watches, brands } = data;
   const files = new Map(); // relative to SITE -> html string
 
-  const homeDesc = `A plain-English watch buying guide: how to buy without getting burned, ${picks.length} standout picks, and ${brands.length} rated brands plotted on a map of cost against desirability.`;
-  const homeTags = ogTags({
-    title: SITE_NAME,
-    description: homeDesc,
-    url: SITE_URL,
-    imageRel: 'og/map.webp',
-    imageAlt: `Watch Brand Map scatter plot comparing cost and desirability across ${brands.length} watch brands`,
-    themeColor: '#24408e',
-  });
 
-  // Update index.html between <!-- og:start --> and <!-- og:end -->
-  const indexPath = path.join(SITE, 'index.html');
-  const indexCur = readFileSync(indexPath, 'utf8');
-  const block = `<!-- og:start -->\n${homeTags}\n<!-- og:end -->`;
-  let indexNext;
-  if (/<!-- og:start -->[\s\S]*?<!-- og:end -->/.test(indexCur)) {
-    indexNext = indexCur.replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, block);
-  } else {
-    indexNext = indexCur.replace(/(\n<link rel="icon" )/, `\n${block}$1`);
-    if (indexNext === indexCur) throw new Error('Could not find insertion point for OG tags in site/index.html');
-  }
-  files.set('index.html', indexNext);
+  // The pages written by hand: their share tags and their links to each other
+  const own = (id) => {
+    const { path: rel } = PAGES.find((p) => p.id === id), file = `${rel}index.html`, up = rel ? '../' : '', c = CARD_LINES[id];
+    const tags = id === 'benchmarks' ? {
+      title: 'Watch-building benchmark for AI models',
+      description: BENCH_LINE,
+      imageAlt: 'A 3D model of the green Rolex Oyster Perpetual 41 that every AI model in the benchmark builds',
+    } : { title: c.title, description: c.line, imageAlt: c.alt };
+    let html = readFileSync(path.join(SITE, file), 'utf8');
+    html = between(html, 'og', `<!-- og:start -->\n${ogTags({ ...tags, url: SITE_URL + rel, imageRel: `og/${rel ? rel.slice(0, -1) : 'home'}.webp`, themeColor: '#24408e' })}\n<!-- og:end -->`, file);
+    html = between(html, 'nav', navBlock(id, up), file);
+    files.set(file, html);
+    return html;
+  };
+  const indexNext = own('home'), brandsPage = own('brands');
+  for (const id of ['guide', 'picks', 'lab', 'benchmarks']) own(id);
 
-  // Map share page (full app shell with map OG tags)
+  // The Brand map and each brand's page are brands/index.html again, with the notes on the ratings after the list, so the map
+  // comes first. js/sections.js draws the map alone, the list alone or both, by data-page.
+  const [notes] = /  <!-- key:start -->[\s\S]*?<!-- key:end -->\n/.exec(brandsPage) || [];
+  if (!notes || !brandsPage.includes('</section>')) throw new Error('site/brands/index.html has no <!-- key:start --> ... <!-- key:end --> in its section');
+  const mapFirst = brandsPage.replace(notes, '').replace('</section>', () => notes + '</section>');
   const mapTitle = 'Brand Map — Cost vs Desirability';
   const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`;
-  files.set('map/index.html', sharePageHtml(indexNext, {
-    pageTitle: mapTitle,
+  const [, mapWords] = /<div class="sub-head"><h2>Brand map<\/h2><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
+  if (!mapWords) throw new Error('site/brands/index.html has no heading over the map');
+  // On its own page the map's heading is the page's, and its filters have no list to speak of.
+  const words = mapWords.replace('the ones the list is showing', 'the ones the filters keep').replace(' The filters above work on the map as well as the list.', '');
+  let mapPage = titled(mapFirst, mapTitle, mapDesc)
+    .replace('data-page="brands"', 'data-page="map"')
+    .replace(/<div class="sec-head page-head">[\s\S]*?<\/div>/, () => `<div class="sec-head page-head"><h1>Brand map</h1><p>${words}</p></div>`)
+    .replace(/ *<div class="sub-head"><h2>Brand map<\/h2>[\s\S]*?<\/div>\n/, '')
+    .replace('The brands the list is showing are in full colour, and the list under the map holds the same information as a table.', 'The brands the filters keep are in full colour, and the Every brand page holds the same information as a list.')
+    .replace(/ *<div class="rows" id="rows"><\/div>\n *<nav class="pager" id="rowPager"[^>]*><\/nav>\n/, '')
+    .replace(/<a class="other-view"[^>]*>[^<]*<\/a>/, '<a class="other-view" id="otherView" href="../brands/">See these as a list</a>');
+  mapPage = between(mapPage, 'nav', navBlock('map', '../'), 'the map page');
+  files.set('map/index.html', between(mapPage, 'og', `<!-- og:start -->\n${ogTags({
+    title: mapTitle,
     description: mapDesc,
     url: `${SITE_URL}map/`,
     imageRel: 'og/map.webp',
     imageAlt: `Brand map plotting ${brands.length} watch brands by cost, desirability, and value`,
     themeColor: '#24408e',
-    backUp: '../',
-  }));
-
-  // The Benchmarks page: only its share tags are made here
-  const bench = readFileSync(path.join(SITE, 'benchmarks', 'index.html'), 'utf8');
-  files.set('benchmarks/index.html', bench.replace(/<!-- og:start -->[\s\S]*?<!-- og:end -->/, `<!-- og:start -->\n${ogTags({
-    title: 'Watch-building benchmark for AI models',
-    description: BENCH_LINE,
-    url: `${SITE_URL}benchmarks/`,
-    imageRel: 'og/benchmarks.webp',
-    imageAlt: 'A 3D model of the green Rolex Oyster Perpetual 41 that every AI model in the benchmark builds',
-    themeColor: '#24408e',
-  })}\n<!-- og:end -->`));
+  })}\n<!-- og:end -->`, 'the map page'));
+  const brandShell = deeper(mapFirst).replace('data-page="brands"', 'data-page="brand"');
 
   // 3D watch share pages (full app shell with watch OG tags)
   for (const w of watches) {
@@ -266,7 +302,7 @@ function buildPages(data) {
     }));
   }
 
-  // Brand share pages (full app shell with brand OG tags)
+  // Brand pages (the map and the list, with the brand's share tags)
   for (const b of brands) {
     const ratingStr = `Known ${b.known}/5 · Value ${b.value}/5 · Cred ${b.cred}/5 · Cool ${b.cool}/5`;
     const parts = [b.country, b.priceText, ratingStr];
@@ -281,17 +317,21 @@ function buildPages(data) {
       : b.previewKind === 'pick'
         ? `${b.name} — featured pick ${b.previewPick.model}`
         : `${b.name} — ratings and position on the Watch Brand Map`;
-    files.set(`brand/${b.slug}/index.html`, sharePageHtml(indexNext, {
-      pageTitle: b.name,
+    files.set(`brand/${b.slug}/index.html`, between(titled(brandShell, b.name, desc), 'og', `<!-- og:start -->\n${ogTags({
+      title: b.name,
       description: desc,
       url: `${SITE_URL}brand/${b.slug}/`,
       imageRel: b.imageRel,
       imageAlt,
       themeColor: b.picks.length || b.worth ? '#f0b90b' : '#24408e',
-      backUp: '../../',
-    }));
+    })}\n<!-- og:end -->`, `brand/${b.slug}`));
   }
 
+  // A field that has gone missing would be written into every page, and --check would agree with it, as it makes the pages the same way.
+  for (const [file, html] of files) {
+    const bad = html.slice(0, html.indexOf('</head>')).split('\n').find((l) => /\b(?:undefined|NaN|null)\b/.test(l));
+    if (bad) throw new Error(`site/${file} would say: ${bad}`);
+  }
   return files;
 }
 
@@ -305,6 +345,8 @@ function inputHashes(data) {
   const out = {
     map: sha(JSON.stringify(mapPayload)),
     benchmarks: sha(JSON.stringify({ v: CARD_VERSION, line: BENCH_LINE, watch: BENCH_WATCH })),
+    pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, big: c.big, line: c.line,
+      ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
@@ -349,7 +391,7 @@ function startStaticServer() {
     const srv = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
       if (urlPath === '/__blank__') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('<!doctype html><html><body></body></html>'); return; }
-      let filePath = path.join(SITE, urlPath === '/' ? 'index.html' : urlPath);
+      let filePath = path.join(SITE, urlPath.endsWith('/') ? urlPath + 'index.html' : urlPath);
       if (!filePath.startsWith(SITE)) { res.writeHead(403); res.end(); return; }
       try {
         if (existsSync(filePath)) {
@@ -754,6 +796,7 @@ run(async () => {
       };
       checkImg('og/map.webp', wantInputs.map, manifest.map);
       checkImg('og/benchmarks.webp', wantInputs.benchmarks, manifest.benchmarks);
+      for (const id of Object.keys(CARD_LINES)) checkImg(pageCard(id), wantInputs.pages[id], (manifest.pages || {})[id]);
       for (const w of watches) checkImg(`og/watch/${w.id}.webp`, wantInputs.watches[w.id], manifest.watches && manifest.watches[w.id]);
       for (const b of brands) {
         if (b.previewKind === 'watch') continue;
@@ -784,7 +827,7 @@ run(async () => {
     mkdirSync(path.dirname(p), { recursive: true });
     writeFileSync(p, html);
   }
-  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, map, benchmarks, index)`);
+  console.log(`wrote ${pages.size} HTML pages (${counts.watches} watch, ${counts.brands} brand, and the site's own pages)`);
   if (pagesOnly) return 0;
 
   // Ensure OG directories
@@ -890,6 +933,49 @@ run(async () => {
         pngToWebp(Buffer.from(benchShot.data, 'base64'), benchOut, 88);
         manifest.benchmarks = { input: wantInputs.benchmarks, sha: sha(readFileSync(benchOut)) };
         console.log(`wrote og/benchmarks.webp (${Math.round(readFileSync(benchOut).length / 1024)} KB)`);
+      }
+
+      // The other pages' cards, each when it is missing or its words change: the words on the left, a picture on the right
+      manifest.pages = manifest.pages || {};
+      const photosOf = (names) => names.map((n) => `<i style="background-image:url('${baseUrl}img/${n}.webp')"></i>`).join('');
+      const links = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8')).links;
+      const PICTURE = {
+        home: () => `<img src="${baseUrl}og/watch/${HOME_WATCH}.webp">`,
+        guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Second hand'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
+        picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
+        brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
+        // The working model as its page draws it
+        lab: async () => {
+          await page.goto(`${baseUrl}try-them-out/`);
+          const box = await page.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('#labStage svg'); i++) await new Promise(r => setTimeout(r, 50));
+            await document.fonts.ready; await new Promise(r => setTimeout(r, 3000));   // the ring turns to its first sum
+            const s = document.querySelector('#labStage svg'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
+          const shot = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
+          await page.goto(baseUrl + '__blank__');
+          return `<img class="lab" src="data:image/png;base64,${shot.data}">`;
+        },
+      };
+      for (const [id, c] of Object.entries(CARD_LINES)) {
+        const out = path.join(SITE, pageCard(id));
+        if (existsSync(out) && (manifest.pages[id] || {}).input === wantInputs.pages[id]) continue;
+        const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+          @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${baseUrl}fonts/Jost-latin.woff2') format('woff2')}
+          html,body{margin:0;width:${CARD_W}px;height:${CARD_H}px;overflow:hidden;background:#e7e7e2;font-family:Jost;color:#18181a}
+          img{position:absolute;right:-190px;top:0;height:${CARD_H}px} img.lab{right:40px;top:45px;height:540px}
+          section{position:absolute;right:0;top:0;width:${CARD_H}px;height:${CARD_H}px;display:grid;gap:2px;background:#18181a;border-left:2px solid #18181a;box-sizing:border-box}
+          section i{background:#fff center/contain no-repeat}
+          ol{position:absolute;right:0;top:0;width:560px;height:${CARD_H}px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;background:#fcfdf9;border-left:2px solid #18181a;box-sizing:border-box}
+          li{flex:1;display:flex;align-items:center;gap:30px;padding:0 40px;font-size:38px;line-height:1.15} li+li{border-top:2px solid #18181a} li b{font-weight:300;font-size:150px;line-height:1;color:#24408e;width:90px}
+          div{position:absolute;left:64px;top:64px;bottom:64px;width:470px;display:flex;flex-direction:column;border-top:6px solid #18181a;padding-top:22px;box-sizing:border-box}
+          div b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:100px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
+          p{font-size:29px;line-height:1.3;margin:0}
+        </style></head><body>${await PICTURE[id]()}<div><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
+        await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
+        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
+        const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+        pngToWebp(Buffer.from(shot.data, 'base64'), out, 86);
+        manifest.pages[id] = { input: wantInputs.pages[id], sha: sha(readFileSync(out)) };
+        console.log(`wrote ${pageCard(id)} (${Math.round(readFileSync(out).length / 1024)} KB)`);
       }
 
       // 3. Brand cards (only cases 2 & 3; case 1 reuses og/watch/<id>.webp)
