@@ -292,9 +292,8 @@ function engraving() {
   x.fillStyle = x.strokeStyle = '#fff';
   const h = 2.5, y = 2.5, a = 0.38 * h, t = 0.2, top = y + h / 2;
   x.save();
-  x.beginPath(); crest(h, 24).forEach((p, i) => (i ? x.lineTo(p[0], y + p[1]) : x.moveTo(p[0], y + p[1]))); x.closePath();
-  x.moveTo(-a, top + 0.1); x.lineTo(a, top + 0.1); x.lineTo(a, top); x.quadraticCurveTo(a / 2, top - 0.36, 0, top); x.quadraticCurveTo(-a / 2, top - 0.36, -a, top); x.closePath();
-  x.clip('evenodd');
+  x.beginPath(); crest(h, 24).forEach((p, i) => (i ? x.lineTo(p[0], y + p[1]) : x.moveTo(p[0], y + p[1]))); x.closePath(); x.clip();
+  x.beginPath(); x.moveTo(a, top); x.quadraticCurveTo(a / 2, top - 0.36, 0, top); x.quadraticCurveTo(-a / 2, top - 0.36, -a, top); x.lineTo(-a, top - 2 * h); x.lineTo(a, top - 2 * h); x.closePath(); x.clip();
   x.lineWidth = 2 * t; x.lineJoin = 'round';
   x.beginPath(); crest(h, 24).forEach((p, i) => (i ? x.lineTo(p[0], y + p[1]) : x.moveTo(p[0], y + p[1]))); x.closePath(); x.stroke();
   x.beginPath(); x.moveTo(a, top); x.quadraticCurveTo(a / 2, top - 0.36, 0, top); x.quadraticCurveTo(-a / 2, top - 0.36, -a, top); x.stroke();
@@ -454,12 +453,15 @@ export async function buildClasp({ M, report }) {
   // side, since the room's plain panels would leave them one flat tone.
   const sheen = M.polishedAO.clone(); sheen.name = 'clasp, curved polish'; sheen.roughness = 0.26; sheen.envMapIntensity = 1.35 * M.polishedAO.envMapIntensity;
 
+  // the blades are flat, so a full mirror shows the studio picture's own pixels as steps: a touch softer
+  const bladePolish = M.polishedAO.clone(); bladePolish.name = 'clasp, blade polish'; bladePolish.roughness = 0.13;
+
   // --- place it all, count it, check it ---
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO, dark: M.dark, blast, sheen }, sum = {};
+  const mats = { brushed: M.brushedAO, polished: M.polishedAO, dark: M.dark, blast, sheen, bladePolish }, sum = {};
   let tris = 0, casting = 0;
   const box3 = new THREE.Box3();
   for (const [key, geos] of Object.entries(bins)) {
-    const [where, finish, c] = key.split('|');
+    const [where, asked, c] = key.split('|'), finish = where === 'blade' && asked === 'polished' ? 'bladePolish' : asked;
     for (const g of geos) {
       if (!g.attributes.uv || !g.attributes.color || !g.index) warn(`a ${finish} piece lacks surface coordinates, grey or an index`);
       (sum[`${finish}|${c}`] ||= []).push(lay(g, at[where]));

@@ -4,9 +4,9 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
-  gilt: 0xe2b083,        // hands, applied markers' rings: a pink-leaning gold (maker #f6cda5 lit, close-up #bb835e in shade)
-  giltPrint: '#d3a273',  // the same gold printed flat: dial text, minute track
-  bezelPrint: '#cf9c6c', // numerals, dots and triangle on the insert
+  gilt: 0xe2be97,        // hands, applied markers' rings: a pale rose gold (blue 0.6 of red, as in the maker's pictures)
+  giltPrint: '#d3b084',  // the same gold printed flat: dial text, minute track
+  bezelPrint: '#cfa87c', // numerals, dots and triangle on the insert
   dial: '#0c0e12',       // charcoal black
   bezelBlack: '#0e0f12', // insert from 18 through 24 to 6
   burgundy: '#670f1f',   // insert from 6 through 12 to 18: set beside the maker's front picture

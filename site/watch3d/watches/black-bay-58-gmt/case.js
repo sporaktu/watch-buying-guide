@@ -265,7 +265,9 @@ function crown(M) {
 
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(knurl, M.polishedAO, 'crown flutes'), part(disc, M.polished, 'crown end'), part(tube, M.gasket, 'crown gap'),
+  // softer and lifted, so that from the front the flutes alternate bright and grey as on the maker's picture
+  const flutePolish = M.polishedAO.clone(); flutePolish.name = 'crown flutes'; flutePolish.roughness = 0.17; flutePolish.envMapIntensity = 1.5 * M.polishedAO.envMapIntensity;
+  g.add(part(knurl, flutePolish, 'crown flutes'), part(disc, M.polished, 'crown end'), part(tube, M.gasket, 'crown gap'),
     part(merge(relief), M.polished, 'crown rose', { cast: false }), part(star, M.polished, 'crown rose thorns', { cast: false }));
   g.rotation.y = Math.PI / 2;
   g.position.set(0, 0, D.crownZ);
