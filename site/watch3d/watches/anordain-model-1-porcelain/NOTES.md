@@ -37,3 +37,48 @@ None. No picture or text of the maker's names any, so the watch goes dark at nig
 
 - **The dial's glass** is one drawn surface. Its shader bends the line of sight into the glaze, follows it to the body underneath and
   shades that, less what the glaze swallows on the way there and back. The print is a height map on top, not separate solids.
+- **The glass over the dial** mirrors little on purpose: a dome gathers every lamp into it, and the real one has three anti-reflective
+  layers. Two faint grey-blue shells give its edge a body, since the kit's glass only adds reflections.
+- **No polished face goes black:** the darkest reflections of the polished parts are lifted to a grey (`lifted()` in `finish.js`). A real
+  mirror-polished face can look black.
+- **The seconds hand** moves in eight steps a second, the movement's 4 Hz [M].
+
+## How it was built
+
+- A lead (Claude Opus 5.6) read the sources, wrote the sizes, the dial, the hands, the finishes and the assembly, and judged the
+  pictures. Three builders (Claude Opus 5.6) wrote the case, crown and bezel; the back, strap and buckle; and the movement. Two
+  runners (Claude Haiku) fetched pages and pictures.
+- The maker's own line drawing (front and side at one scale) gave the case. The dial's print was drawn as outlines of its own over a
+  straightened press picture, then laid over the maker's front picture to check it.
+
+## What is modelled
+
+- **Case:** satin flank with the grain along it, four lugs with a polished top, bevel and the small facet at each inner corner, the two
+  pointed shoulders the crown sits between, spring bars, a crown with 40 teeth and the raised emblem, a domed polished bezel with the
+  dark seam and the thin bright line that runs in it, the pale ring round the dial, the seal, a domed sapphire.
+- **Dial:** a white body under a layer of clear glaze, the raised cobalt print, the lip round the centre hole, the rounded rim.
+- **Hands:** three, blued, with rolled edges and stacked hubs, and the pinion's end with its small hole.
+- **Backs:** the closed steel back (G101) and the glass one (A1), with the A1's bridges, rotor, reversing wheel and balance behind it.
+- **Strap:** both leathers with their lining, stitches, holes and two keepers, quick-release pins, the pin buckle with its emblem.
+
+## Behaviour
+
+- The hands follow the reader's clock; there is no date. Options swaps the closed back for the A1 and its glass one, and `?ref=A1`
+  opens on it. Behind the glass the balance beats and the rotor swings as the watch is turned. The wrist view uses the strap's own
+  loop. Nothing on the watch is pressed.
+
+## Light
+
+`about.light` is left alone. The enamel's shader takes the page's room, its lamps and its shadows from three.js as any other surface
+does, so the ordinary light, the display case and night need nothing special.
+
+## Estimates
+
+- Depth of the glaze (0.24 mm, and 0.2 more at the rim), the height of the print, the emblem's relief (0.12), the low corner of the facet at
+  each lug's root, the ends of the spring bars, how strongly each layer of glass mirrors. None is published.
+- Where the drawing and a photograph disagreed by more than 0.1 mm the part says which it follows (`NOT IN DIMS` in the code).
+
+## Known faults
+
+- Reflections break up at the outer corner of each lug's tip.
+- The thin bright line along the lower edge of the facet at the lugs' roots is missing.
