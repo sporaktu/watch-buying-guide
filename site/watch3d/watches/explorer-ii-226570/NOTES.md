@@ -116,9 +116,10 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
   halo of a hand passing under it stays at the hand's real place, not its enlarged one.
 - The blacks of the hands are a little darker than in the maker's picture.
 - The crown guards may stand 0.15 to 0.2 mm too close to the case: the maker's picture has perspective in it.
-- Without 3D (the drawn dial for old browsers) the orange hand shows UTC and the bezel has dots at the odd hours: that drawing code is shared by every
-  watch and was not changed.
-
+- The dial drawn by the site's shared code, seen only until the still has loaded, turns the orange hand by UTC and has dots at the odd hours. That code
+  serves every watch and was not changed.
+- With 3D off (`&gl=0`) the still stays, and its date is the one it was baked with, 26, whatever the day. That is how the site's stills work for
+  every watch with a date.
 - The flat dial's still: `tools/flat-stills.mjs` takes every hand that turns once a day for a UTC hand. This one shows local time, so its entry in
   `site/watch3d/stills/data.js` has `utc: 0`, set by a private copy of the tool. Baking all stills again with the tool sets it back to 1 and
   the still then shows the wrong hour, for the moment until the model replaces it, to readers whose clock is not at UTC. The tool needs a fix.
