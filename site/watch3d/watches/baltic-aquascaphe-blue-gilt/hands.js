@@ -1,7 +1,7 @@
 // Hands: flat white polished steel with a fine bevel all round, wide channels of grained cream lume set a little below the steel,
 // and three round hubs that step up to the seconds hand's pinion. Each is drawn pointing at 12 and turned about Z in tick().
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, TAU, insetPoly, lathe, merge, polyArea, roundPoly } from '../../kit/geo.js';
+import { DEG, insetPoly, lathe, merge, polyArea, roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { grained } from './dial.js';
 import { alike, buffer, circle, part } from './shapes.js';

@@ -173,7 +173,7 @@ function edgeLink(S, j, side, pinned) {
   S.polished.push(rod([x - side * 0.4, P, 0], [x - side * 0.17, P, 0], 0.4, 0.6), disc(x - side * 0.17, side, P, 0, 0.4, 0.85));
   S.core.push(slab(...[x - side * 0.2, x - side * 0.15].sort((a, b) => a - b), P - 0.36, P + 0.36, -0.06, 0.06, 0.2));
 }
-/** The arrow cut into the wrist side of a removable link, at (cx, cy), pointing along x toward the pin's hole. */
+/** The arrow cut into the wrist side of a removable link, at (cx, cy), pointing inward along x, the way the pin is pushed. */
 function arrow(S, cx, cy, dir) {
   const shape = (g) => [[-1.15 - 1.5 * g, 0], [-0.42 + g, 0.5 + 1.6 * g], [-0.5 + g, 0.19 + g], [1.15 + g, 0.19 + g], [1.15 + g, -0.19 - g], [-0.5 + g, -0.19 - g], [-0.42 + g, -0.5 - 1.6 * g]];
   const lay = (g, off, dx, grey) => {
@@ -191,15 +191,15 @@ function place(L, j, S, into) {
   const n = L.pins.length - 1, a = j < n ? L.heading[j] : -Math.PI, c = Math.cos(a), s = Math.sin(a), p = L.pins[j], m = new THREE.Matrix4().set(1, 0, 0, 0, 0, c, -s, p[0], 0, s, c, p[1], 0, 0, 0, 1);
   for (const k of Object.keys(into)) into[k].push(...S[k].map(g => g.applyMatrix4(m)));
 }
-/** pin: the side of this half (in its own frame) on which the pins show. */
-function halfBand(L, name, pin) {
+/** near: the side of this half (in its own frame) that carries the arrows. The pins run right through and show on both sides. */
+function halfBand(L, name, near) {
   const S = empty(), n = L.pins.length - 1, rows = pieces(n), last = rows.filter(r => r.row === 'A').map(r => r.j).slice(-HOLES[name]);
   for (const { j, row } of rows) {
     const H = empty(), x = edgeX((j + 0.5) * P) - 0.9, cols = row === 'A' ? [1, 3] : [0, 2, 4];
     if (row === 'A') for (const side of [-1, 1]) {
       const own = last.includes(j);
-      edgeLink(H, j, side, own && side === pin);
-      if (own && side !== pin) arrow(H, side * (IN + edgeX((j + 0.5) * P)) / 2, 2.25, pin);
+      edgeLink(H, j, side, own);
+      if (own && side === near) arrow(H, side * (IN + edgeX((j + 0.5) * P)) / 2, 2.25, -near);
     }
     for (const k of cols) bead(H, k);
     // steel deep between the pieces, so that nobody sees through: a plate in each row and a barrel about each joint
@@ -270,7 +270,8 @@ export function buildBracelet({ F = {}, renderer, report }) {
   const group = new THREE.Group(), S = solveBand(); group.name = 'bracelet';
   report.bracelet = bandReport(S);
   const own = steels(F, renderer), finish = { brushed: own.satin, polished: own.bead, core: F.core, gap: F.gap };
-  // the pins show on the 9 o'clock side of both halves (bor-2, bor-3), the arrows on the 3 o'clock side
+  // the pins show on both sides; the arrows are on the 9 o'clock side of both halves and point inward (bor-3, bor-4; the three-quarter
+  // picture shows the same with the bracelet fitted the other way round)
   for (const [name, L] of Object.entries(S.halves)) {
     const half = new THREE.Group(), Q = halfBand(L, name, name === '6' ? 1 : -1), E = endLink(L);
     half.name = `half ${name}`; if (name === '6') half.rotation.z = Math.PI;

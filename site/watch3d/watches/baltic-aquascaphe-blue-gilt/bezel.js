@@ -5,12 +5,11 @@
 // colour is deep and only slides from a lighter blue, where it faces the light above, to a navy that is nearly black. Lit as
 // plain paint it went one flat grey-blue in the studio. The mirror on top of it is the real one.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, TAU, lathe, merge } from '../../kit/geo.js';
-import { polar } from '../../kit/type.js';
+import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D, glassZ } from './dims.js';
 import { lit } from './finish.js';
 import { bezelFigures } from './glyphs.js';
-import { drawnLight, glsl, grainUV, grained, raised, traced } from './dial.js';
+import { drawnLight, glsl, grained, raised, traced } from './dial.js';
 import { alike, buffer, circle, part } from './shapes.js';
 
 // NOT IN DIMS: the ring's section, read off the clear edge of side.png (16.65 px/mm, z = 0 at y 1038). It stands at 19.5 from

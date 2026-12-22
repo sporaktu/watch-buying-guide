@@ -26,7 +26,7 @@ const TWELVE_Y = 10.23;
 const RAYS = 44000;
 // Paint, sRGB. The studio lights matt paint about half as bright again as it is painted, so these are darker than what they
 // must look like beside Baltic's picture: gilt (205,175,120), its rims (190,165,115), pads (207,183,138), the 12 (216,191,148).
-const PAINT = { gilt: [189, 167, 123], rim: '#af9e75', pad: '#b5a380', twelve: '#beaa89', edge: '#d9c9a6' };
+const PAINT = { gilt: [189, 167, 123], track: [157, 141, 108], rim: '#af9e75', pad: '#b5a380', twelve: '#beaa89', edge: '#d9c9a6' };
 
 // ---------------------------------------------------------------- helpers, also for bezel.js and hands.js
 /** A canvas in millimetres, +Y up, kept in memory: a large one on the graphics card can come out blank without a word. */
@@ -146,7 +146,8 @@ export const glsl = (hex, k = 1) => { const c = new THREE.Color(hex); return vec
 // ---------------------------------------------------------------- the plate
 // Each lamp: the slope a ray's own facets need to send it to an eye straight in front, how far that slope moves as the eye
 // goes up, strength. The first stands over the front and gives the fans at 3 and 9; the second, below, fills their lower sides.
-// Fitted to 250 points of front-beads-of-rice.png: the blues come out within about 8 of 255 there.
+// Fitted to front-beads-of-rice.png: at 95 points of it the blue comes out 6 of 255 off in the middle case and 14 at nine in ten; the
+// most, 26, under the glare that Baltic's picture has above the 12.
 const LAMPS = [[0.268, 0.2, 0.8], [-0.205, 0.12, 0.21]];
 const FAN = { along: 0.078, wide: 0.185, skirt: 0.128 };                       // how far the brushing spreads the light, as slopes
 // [R] in front, and turned away as on three-quarter-beads-of-rice.png, where the fans read (15,50,82) to (25,79,130); `still` is always there
@@ -177,15 +178,16 @@ function sparkling(x, k, [a, b, c], r) {
   const p = x.createPattern(t, 'repeat'); p.setTransform(new DOMMatrix([1 / k, 0, 0, 1 / k, 0, 0]));
   return p;
 }
-/** Everything printed in gilt, in the current colour. */
-function print(x) {
-  x.lineCap = 'butt';
-  x.lineWidth = TRACK.r1 - TRACK.r0; x.beginPath(); x.arc(0, 0, (TRACK.r0 + TRACK.r1) / 2, 0, TAU); x.stroke();
+/** Everything printed in gilt. `ring` colours the minute ring and its ticks: [R] duller than the words, (170,152,117) on average. */
+function print(x, ring, gilt) {
+  x.lineCap = 'butt'; x.fillStyle = x.strokeStyle = ring;
+  x.lineWidth = TRACK.r1 - TRACK.r0 - 0.03; x.beginPath(); x.arc(0, 0, (TRACK.r0 + TRACK.r1) / 2, 0, TAU); x.stroke();
   for (let m = 0; m < 60; m++) {
     const h = m % 5 === 0, w = h ? TRACK.hour : TRACK.tick, r = h ? TRACK.hourR : TRACK.tickR;
     x.save(); x.rotate(-m * 6 * DEG); x.fillRect(-w / 2, r + w / 2, w, TRACK.r0 + 0.05 - r - w / 2);
     x.beginPath(); x.arc(0, r + w / 2, w / 2, 0, TAU); x.fill(); x.restore();      // the ticks' ends are round
   }
+  x.fillStyle = x.strokeStyle = gilt;
   for (const h of DOTS.hours) { const [a, b] = polar(DOTS.r, h * 30); x.beginPath(); x.arc(a, b, DOTS.rim, 0, TAU); x.fill(); }
   const at = (y, draw) => { x.save(); x.translate(0, y); draw(); x.restore(); };
   at(5.04, () => baltic(x, 1.01, 5.88, 0.097));
@@ -210,8 +212,8 @@ function paint(size, surface) {
     x.beginPath(); x.moveTo(r0 * s, r0 * q); x.lineTo(r1 * s, r1 * q); x.stroke();
   }
   x.globalAlpha = 1;
-  x.fillStyle = x.strokeStyle = surface ? 'rgb(128,120,102)' : sparkling(x, k, PAINT.gilt, r);
-  print(x);
+  const ink = (tone) => (surface ? 'rgb(128,120,102)' : sparkling(x, k, tone, r));
+  print(x, ink(PAINT.track), ink(PAINT.gilt));
   return c;
 }
 
