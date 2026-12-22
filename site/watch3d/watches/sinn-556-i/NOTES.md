@@ -43,6 +43,8 @@ Built by Claude Opus 5.6 on branch `sporaktu/sinn-556`. Research, every source a
 
 - Dial: Sinn (script), AUTOMATIK, Made in, Germany. Crown: S. Rotor: Sinn (script).
 - Back: Sinn (script), EDELSTAHL, WASSERDICHT, 20 BAR, AUTOMATIK, 556.25000 (the number on Sinn's own picture).
+  Sinn's side picture shows a back engraved in another order (20 BAR stands next to the crown, on the 6 o'clock side). The
+  model follows the back picture, the only one that shows the whole ring.
 - Movement, beside the balance: SW200-1 and, in gold, DM18.2/166. The balance hides the tops of that line's last two
   figures on the only picture, so either could be an 8.
 - **Clasp cover: left plain.** Every picture found shows this clasp open. An older Sinn clasp says "Sinn" there.
