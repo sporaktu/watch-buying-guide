@@ -240,12 +240,33 @@
     }
     reds.forEach(v => arrow(v, red));
   }
+  // Words round a circle, centred on d, letter by letter with their tops outwards. EM: how wide Jost's capitals are at
+  // weight 600, in ems, for the words set so far. gap is the space between letters, in ems.
+  const EM = { A: .711, D: .716, E: .586, I: .296, M: .866, N: .788, O: .811, P: .599, R: .62, S: .601, T: .531, ' ': .3 };
+  function arcText(t, r, d, size, gap, o, part) {
+    const w = [...t].map(ch => EM[ch] + gap), k = size / r * 180 / Math.PI;
+    let x = -(w.reduce((a, b) => a + b) - gap) / 2;
+    [...t].forEach((ch, i) => { if (ch !== ' ') num(ch, r, d + (x + EM[ch] / 2) * k, size, {}, o, part); x += w[i]; });
+  }
   function bezel(c) {
     const b = c.bz; if (!b) return;
     const Ro = b.ro || 195, Ri = c.Rd + 1, R = (Ro + Ri) / 2, w = Ro - Ri, cc = {}, M = 'bezelMark';
     if (b.t === 'gmt') {
       put('bezel', { k: 'path', d: `M${-R},0 A${R},${R} 0 0 1 ${R},0`, stroke: b.a, sw: w }); put('bezel', { k: 'path', d: `M${R},0 A${R},${R} 0 0 1 ${-R},0`, stroke: b.b, sw: w });
       for (let i = 0; i < 24; i++) { if (!i) tri(R, 9, b.fg, M); else if (i % 2) dot(R, i * 15, 2.6, b.fg, cc, M); else num(i, R, i * 15, 19, cc, { col: b.fg, radial: 1, wt: 600 }, M); }
+      return;
+    }
+    if (b.t === 'ampm') {   // two twelve-hour halves, a from b.arc[0] clockwise to b.arc[1] and b the rest, each printed in its own ink
+      const [p, q] = b.arc, at = d => pos(R, d, cc).join(), ink = d => d > p || d < q ? b.fga : b.fgb;
+      const half = (d, e, col) => put('bezel', { k: 'path', d: `M${at(d)} A${R},${R} 0 ${(e - d + 360) % 360 > 180 ? 1 : 0} 1 ${at(e)}`, stroke: col, sw: w });
+      half(p, q, b.a); half(q, p, b.b);
+      for (let i = 0; i < 24; i++) {
+        const d = i * 15, col = ink(d), k = i % 12;
+        if (!k) dot(Ri + 12.5, d, 4.1, col, cc, M);
+        else if (i % 2) { const end = k === 1 || k === 11; ln(Ri + (end ? 7 : 10), Ri + (end ? 18.5 : 33), d, 2, col, cc, M); }   // short beside the words
+        else num(k, R, d, 30, cc, { col, radial: 1, wt: 600 }, M);
+      }
+      b.words.forEach((t, i) => arcText(t, Ro - 13, i * 180, 12.5, .15, { col: ink(i * 180), radial: 1, wt: 600 }, M));
       return;
     }
     put('bezel', { k: 'circle', cx: 0, cy: 0, r: R, stroke: b.f, sw: w });
@@ -276,7 +297,7 @@
   // ---- the dials, newest first: a new design goes at the top of D ----
   // (A visitor's pinned and seen dials are remembered by name, so adding one at the top disturbs nothing.)
   // case: cs shape, cf fill. Rd dial radius. face, mc marker colour, lume. tk track. mk markers.
-  // bz bezel: t 'dive', 'gmt', 'tachy' or 'rule' (a slide rule's turning ring; the fixed scale is the 'rule' entry in x).
+  // bz bezel: t 'dive', 'gmt' (24 hours), 'ampm' (two times 12), 'tachy' or 'rule' (a slide rule's turning ring; the fixed scale is the 'rule' entry in x).
   // hd hands [style, fill, hourLen, minLen, hourW, minW, opts]. sc seconds [style, colour, len] or sub-seconds {at,r,..}.
   // mk.ap: the markers are applied metal. mk.lu: they are luminous (with ap, lume set in a metal surround). Neither: printed.
   // fin: how the parts are finished and shaped when lit, { part: finish } or { part: { mat, edge, ew, prof, h, w, z, on, col, c } }.
@@ -288,7 +309,7 @@
   //   over w units from its edge. z is its height, col a colour used only when lit. Anything left out, a whole
   //   part or one field of it, keeps the default for the part's tag, which dial3d.js lists with the finishes.
   const D = [
-    { n: 'Brown enamel, sand and brown bezel', fin: { case: { mat: 'brush 0', edge: 'polish', ew: 3 }, bezel: 'ceramic', dial: 'gloss', handBody: 'lacquer', cap: 'lacquer' }, a: 'after the Serica Travel Chronometer', Rd: 150, bz: { t: 'gmt', a: '#4a2817', b: '#dad7d3', fg: '#a07647' }, face: '#2c180d', mc: '#e6dac2', lume: '#e6dac2', mst: '#cf9f5e', tk: 'ticks', tc: '#f1efe9', tkAll: 1, mk: { t: 'baton', w: 16, len: 50, r: 131, stub: [1, 2, 4, 5, 7, 8, 10, 11], sr: 110, ap: 1, lu: 1 }, hd: ['arrow', '#f0efeb', 96, 163, 24, 13, { tail: 16 }], sc: ['thin', '#f0efeb', 172], gmt: '#9a5a2a', pin: '#f0efeb' },
+    { n: 'Brown enamel, sand and brown bezel', fin: { case: { mat: 'brush 0', edge: 'polish', ew: 3 }, bezel: 'ceramic', dial: 'gloss', handBody: 'lacquer', cap: 'lacquer' }, a: 'after the Serica Travel Chronometer', Rd: 150, bz: { t: 'ampm', a: '#4a2817', b: '#dad7d3', fga: '#f1efe9', fgb: '#4a2817', arc: [277.4, 83.3], words: ['ANTE MERIDIEM', 'POST MERIDIEM'] }, face: '#2c180d', mc: '#e6dac2', lume: '#e6dac2', mst: '#cf9f5e', tk: 'ticks', tc: '#f1efe9', tkAll: 1, mk: { t: 'baton', w: 16, len: 50, r: 131, stub: [1, 2, 4, 5, 7, 8, 10, 11], sr: 110, ap: 1, lu: 1 }, hd: ['arrow', '#f0efeb', 96, 163, 24, 13, { tail: 16 }], sc: ['thin', '#f0efeb', 172], gmt: '#9a5a2a', pin: '#f0efeb' },
     { n: 'Turquoise diver, broad minute hand', fin: { case: 'brush circular', bezel: 'polish', dial: 'matte', handBody: 'matte', cap: 'matte' }, a: 'after the Doxa Sub 300 Aquamarine', cs: 'cushion', Rd: 142, bz: { t: 'dive', f: '#d5d7da', fg: INK }, face: '#12cbd0', mc: INK, tk: 'ticks', tc: INK, tkAll: 1, date: 3, mk: { t: 'baton', w: 14, len: 24, r: 150 }, hd: ['block', INK, 92, 140, 12, 24, { lume: WHITE }], sc: ['lolli', INK, 150, { lume: WHITE }], x: [['date', 3, 122, WHITE, INK]], pin: INK },
     { n: 'Octagon, smoked gold tapisserie', a: 'after the Audemars Piguet Royal Oak in yellow gold', cs: 'oct', Rd: 146, bz: { f: '#dcbb72', screws: 1 }, face: '#b88f42', pat: ['grid', '#7d5c22', '#d2aa58'], mc: '#f4f1e6', mst: '#d9b566', tk: 'ticks', tc: '#17120a', date: 3, mk: { t: 'baton', w: 9, len: 38, dbl: 1, r: 158, ap: 1, lu: 1 }, hd: ['baton', '#f1e3bc', 100, 156, 12, 10, { st: '#a8823a', tail: 12 }], sc: null, pin: '#e2c072', x: [['date', 3, 150, '#a5844a', '#14100a']],
       fin: { case: { mat: 'brush 0', edge: 'polish', ew: 2 }, bezel: { mat: 'brush 0', edge: 'polish', ew: 5, prof: 'chamfer', h: 2.2, w: 5 }, screw: 'polish', dial: 'metallic', print: 'matte', applied: 'polish', handBody: 'polish', cap: 'polish' } },
