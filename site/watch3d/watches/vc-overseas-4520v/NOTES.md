@@ -86,6 +86,9 @@ and clasp, are one set (`WORN` in `index.js`): the new set is built before the o
   `bezel.js`).
 - **The date ring has no teeth**, and nothing drives the hands, wheels or rotor but the page's clock and the camera.
 - **Dark fillers** stand behind the bracelet's joints and in the lug slots.
+- **The rubber's light and shade are baked.** The maker's picture is lit hard from one side and the studio is not, so each
+  facet of the rubber's relief carries its own tone (`TONE` in `strap.js`). Both straps also give off a trace of light, so that
+  they stay navy, not black, under the wrist.
 
 ## Lume
 
@@ -112,6 +115,8 @@ What a reader could see, with how far off each might be:
   cross. The lug tips' lower corner may sit up to 0.4 mm lower on the real watch.
 - The bezel's slight dome and its 0.07 mm chamfer, judged by how its reflections bend.
 - The bracelet's thickness between the links and the wrist's shape. Worn, a real one closes to the wearer's size.
+- The straps' thickness, padding and depth of relief, their clasp's blades and the height of its cover, and the hole in use
+  (fifth on the rubber, third on the calfskin). The widths, lengths, holes and keepers were read off the maker's pictures.
 - Everything under the rotor and in the movement's gaps that no picture shows: plain dark steel stands there.
 
 ## The front beside the maker's picture
@@ -137,3 +142,12 @@ crown fall on top of the maker's.
 - The clasp and the levers do not open, and the crown does not pull out or turn.
 - The extra half link that one dealer's watch has beside its clasp is not there; the maker's pictures do not show it.
 - The other dials, the gold versions and the smaller sizes of the Overseas.
+
+## Known faults
+
+- The studio lights steel more softly than the maker's photographer, so the brushed lugs and bracelet look a shade darker and
+  bluer than in the maker's front picture.
+- Tipped by 25 degrees or more, the movement's bridges go nearly white and their stripes lose contrast.
+- The Geneva hallmark on the back and on the movement is a simplified drawing: a shield, an eagle's half and a key.
+- The maker's rotor hub has a darker centre than any jewel here, and the seconds hand covers the C of CONSTANTIN in the frozen
+  pictures, because their clock is fixed at 10:08:30.
