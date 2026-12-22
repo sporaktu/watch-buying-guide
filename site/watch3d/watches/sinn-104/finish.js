@@ -9,7 +9,7 @@ export const COL = {
   ink: 0x17161a,        // dial print, day and date
   insert: 0x12100f,     // 17, 14, 11
   numeral: 0xc6c9ce,    // the insert's silver-grey print
-  lume: 0xe6ebdf,       // by day 232, 235, 230 on the dial, a shade greener in the hands
+  lume: 0xd8e2d8,       // by day it shows as 232, 235, 226: on the maker's picture 232, 235, 230 on the dial, greener in the hands
   black: 0x131214,      // the hands
 };
 export const css = c => '#' + c.toString(16).padStart(6, '0');
@@ -67,7 +67,7 @@ export function makeFinish(M, renderer) {
   F.pad = steel(M.polishedAO, 'pad');         // polished centre links, and every small polished edge of bracelet and clasp
   F.pad.roughness = 0.05;
   F.insert = new THREE.MeshPhysicalMaterial({ color: COL.insert, metalness: 0.25, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.25 });
-  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.6, specularIntensity: 0.4, clearcoat: 0.45, clearcoatRoughness: 0.04, envMapIntensity: 0.62 });
+  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xf8fbff, metalness: 0, roughness: 0.6, specularIntensity: 0.4, clearcoat: 0.28, clearcoatRoughness: 0.04, envMapIntensity: 0.62 });
   F.wheel = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.75, envMapIntensity: 0.62 });   // day and date discs
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.lume = M.lume.clone();

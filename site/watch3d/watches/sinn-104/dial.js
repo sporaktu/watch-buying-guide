@@ -18,9 +18,9 @@ const TRACK = {
 const INDEX = { r: [10.7, 13.28], wide: 1.04, line: 0.245 };
 const THREE_OCLOCK = { x: [12.22, 13.2], wide: 0.96, line: 0.24 };   // the short index beside the date
 const FRAME = { x: [3.31, 11.84], y: 1.365, line: 0.13, divider: 8.53 };
-const OPENING = { day: [3.76, 8.28], date: [8.97, 11.5], y: 0.97, r: 0.24, slope: 0.2 };   // slope: the bevel round each
+const OPENING = { day: [3.76, 8.24], date: [8.97, 11.5], y: 0.97, r: 0.24, slope: 0.19 };   // slope: the bevel round each
 const DISC = { z: D.dialZ - 0.5, day: 6.02, date: 10.24, tall: 1.2, line: 0.145 };         // tall: between stroke middles
-const FOOT = { base: 11.54, cap: 0.48, line: 0.068, words: [['Made in', 19.06, 6.82], ['Germany', -7.21, -22.35]] };   // degrees from 6, + to the left
+const FOOT = { base: 11.54, cap: 0.48, line: 0.078, words: [['Made in', 19.06, 6.82], ['Germany', -7.21, -22.35]] };   // degrees from 6, + to the left
 const WALL = { r: 15.08, z1: 9.22 };
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
@@ -103,7 +103,7 @@ const FOOT_TYPE = {
     x.moveTo(0.1, 0); x.lineTo(0.1, X);
     for (const a of [0.1, 0.416]) { x.moveTo(a, 0.34); x.bezierCurveTo(a + 0.03, 0.45, a + 0.1, 0.49, a + 0.17, 0.49); x.bezierCurveTo(a + 0.28, 0.49, a + 0.316, 0.43, a + 0.316, 0.34); x.lineTo(a + 0.316, 0); }
   }],
-  i: [0.222, (x) => { x.moveTo(0.11, 0); x.lineTo(0.11, X); x.moveTo(0.11, EM - 0.03); x.lineTo(0.11, EM - 0.02); }],
+  i: [0.222, (x) => { x.moveTo(0.11, 0); x.lineTo(0.11, X); x.moveTo(0.11, EM - 0.1); x.lineTo(0.11, EM); }],
   y: [0.5, (x) => { x.moveTo(0.04, X); x.lineTo(0.26, 0.03); x.moveTo(0.46, X); x.lineTo(0.25, -0.06); x.bezierCurveTo(0.21, -0.16, 0.16, -0.19, 0.06, -0.17); }],
   ' ': [0.278, () => {}],
 };
@@ -304,7 +304,8 @@ export async function buildDial({ M, F, renderer, report }) {
   group.add(mesh(plane, wheel, 'day and date'));
   group.add(mesh(lathe([[[WALL.r, WALL.z1], [WALL.r, D.dialZ - 0.05]]], { segs: 180 }), wallMaterial(map), 'dial wall'));
 
-  if (report && FRAME.x[0] + FRAME.line > day[0] - slope + 0.03) report.warnings.push('dial: the bevel of the day opening cuts its printed frame');
+  const h = FRAME.line / 2, free = [day[0] - slope - FRAME.x[0] - FRAME.line, FRAME.divider - h - day[1] - slope, date[0] - slope - FRAME.divider - h, FRAME.x[1] - FRAME.line - date[1] - slope];
+  if (report && Math.min(...free) < 0) report.warnings.push(`dial: the bevel of an opening cuts its printed frame (${free.map(v => v.toFixed(3)).join(', ')})`);
   return {
     group,
     tick: (now) => {

@@ -52,6 +52,18 @@ export function script(name, width = 0) {
 /** Fill a script on a canvas whose units are millimetres with +Y up (kit/type.js, mmCanvas). */
 export function fillScript(x, name, width = 0) {
   x.beginPath();
-  for (const { pts } of script(name, width)) { pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]))); x.closePath(); }
+  for (const { pts } of script(name, width)) {
+    // The tracing is a chain of short straights: where two meet at a shallow angle the corner is rounded off, where they
+    // meet sharply (the ends of the strokes) it is kept.
+    const n = pts.length, at = i => pts[(i + n) % n], mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const start = mid(at(-1), at(0));
+    x.moveTo(start[0], start[1]);
+    for (let i = 0; i < n; i++) {
+      const a = at(i - 1), b = at(i), c = at(i + 1), m = mid(b, c);
+      const turn = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])));
+      if (turn < 0.9) x.quadraticCurveTo(b[0], b[1], m[0], m[1]); else { x.lineTo(b[0], b[1]); x.lineTo(m[0], m[1]); }
+    }
+    x.closePath();
+  }
   x.fill('evenodd');
 }
