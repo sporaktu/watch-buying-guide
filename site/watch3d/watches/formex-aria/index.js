@@ -51,7 +51,7 @@ function partsAsked() {
     // the page tidies its address before the watch is loaded, so the address it was opened with is asked too
     const first = (performance.getEntriesByType('navigation')[0] || {}).name || location.href;
     const v = new URLSearchParams(location.search).get('parts') || new URL(first).searchParams.get('parts');
-    return v ? v.split(',').map(s => s.trim()).filter(Boolean) : null;
+    return v ? v.split(/[,-]/).map(s => s.trim()).filter(Boolean) : null;
   } catch (e) { return null; }
 }
 

@@ -19,7 +19,7 @@ export const BAND = {
   heading0: -44 * DEG,    // [R] the first link on the side-on picture of the watch on its stand
   maxTurn: 24 * DEG,
   up: 1.33, down: 1.32,   // [R] pins to the outer face at the edge of the brushed top, and to the wrist face: 2.65 thick
-  gap: 0.1,            // [R] hairline between two links at the outer face
+  gap: 0.14,           // [R] between two links at the outer face
   chamfer: 1.0, chamferDrop: 0.5,   // [R] the polished chamfer along each side, seen from above; and its fall
   lipUnder: 0.35, lipTop: 0.1,      // [R] corner radii in side view: wrist face, outer face
   tongue: 0.85,        // [R] the tongue lies this far under the outer face

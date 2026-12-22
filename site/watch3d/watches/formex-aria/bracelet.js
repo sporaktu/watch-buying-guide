@@ -8,16 +8,17 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge, roundPoly, xform, BRUSH_TILE } from '../../kit/geo.js';
 import { BAND, linkSide, solveBand } from './band.js';
 import { D, flankLow } from './dims.js';
-import { makeLink, placer, tongue, NOTCH_DEPTH, padHalf } from './link.js';
+import { makeLink, placer, tongue, PAD_IN, PAD_OUT } from './link.js';
 
 export const BRACELET = BAND;
 
 // This file's own figures, mm. [R] read off a photograph, [E] estimate.
 const TAB_HALF = 9.55;       // [R] half the end tab's width; the recess between the lugs is 9.85
-const TAB_IN = 19.3;         // [R] |y| of its inner edge, by the back plate
+const TAB_GAP = 0.25;        // [R] dark line between its hollow inner edge and the back plate
+const TAB_OUT = 21.15;       // [E] |y| of its outer edge, where link 0's own pad takes over: draped, the two meet at an angle
 const TAB_LOW = 0.06;        // [E] its face lies this far inside the line of the lugs' undersides
 const TAB_THICK = 1.1;       // [E]
-const PIN_X = 7.85, PIN_Y = 20.2, PIN_R = 0.62, PIN_PROUD = 0.7;   // [R] the two quick-release pins on it
+const PIN_X = 7.85, PIN_Y = 20.0, PIN_R = 0.8, PIN_NECK = 0.46, PIN_PROUD = 1.05;   // [R] the two quick-release pins on it
 const SCREW_R = 0.75, SCREW_IN = 0.95, SCREW_SLOT = 0.13;          // [R] side screws: radius, distance from the link's far end
 const SCREW_PROUD = 0.03;
 
@@ -44,36 +45,38 @@ const ri2 = (r, edge) => r - edge;
 /** The end tab of the 12 half, in the watch's frame: { ti, pol, gap }. */
 function endTab(L) {
   const out = { ti: [], pol: [], gap: [] }, at = placer(L, 0), v = linkSide(L, 0);
-  // the line of the lugs' undersides between the recess's two ends
-  const y0 = TAB_IN, y1 = D.lugLowY - 0.15, low = (y) => flankLow(y) + TAB_LOW, slope = Math.atan2(low(y1) - low(y0), y1 - y0), n = [-Math.sin(slope), Math.cos(slope)];
-  const len = Math.hypot(y1 - y0, low(y1) - low(y0)), dir = [Math.cos(slope), Math.sin(slope)];
-  const place = (x, s, h, t) => { t[0] = x; t[1] = y0 + s * dir[0] + h * n[0]; t[2] = low(y0) + s * dir[1] + h * n[1]; return t; };
-  const poly = roundPoly([[-TAB_HALF, 0], [TAB_HALF, 0], [TAB_HALF, len], [-TAB_HALF, len]], 1.0, 6), b = 0.12;
-  const inner = roundPoly([[-TAB_HALF + b, b], [TAB_HALF - b, b], [TAB_HALF - b, len - b], [-TAB_HALF + b, len - b]], 0.9, 6), N = poly.length;
-  const wall = (list, A, a, B, c, flip) => list.push(gridGeo(N, 2, (i, j, t) => { const p = j ? B[i] : A[i]; place(p[0], p[1], j ? c : a, t); }, (i, j, t) => { t[0] = (j ? c : a) / BRUSH_TILE; t[1] = i / N; }, { closedI: true, flip }));
+  const low = (y) => flankLow(y) + TAB_LOW, y0 = 18, y1 = TAB_OUT, slope = Math.atan2(low(20.5) - low(19), 1.5), n = [-Math.sin(slope), Math.cos(slope)], dir = [Math.cos(slope), Math.sin(slope)];
+  const place = (x, s, h, t) => { t[0] = x; t[1] = y0 + s * dir[0] + h * n[0]; t[2] = low(20.5) + (y0 - 20.5) * dir[1] / dir[0] + s * dir[1] + h * n[1]; return t; }, S = (y) => (y - y0) / dir[0];
+  // its outline: round corners outside, the inner edge hollowed to follow the cushion of the case back
+  const pow = Math.log(2) / Math.log((D.backX + D.backY) / 2 / D.backCorner), edge = (x) => D.backY * (1 - Math.abs(x / D.backX) ** pow) ** (1 / pow) + TAB_GAP;
+  const inside = Array.from({ length: 15 }, (_, i) => { const x = -TAB_HALF + 2 * TAB_HALF * i / 14; return [x, S(edge(x)), i % 14 ? 0 : 0.6]; });
+  const outline = (d) => roundPoly([...inside.map(([x, s, r]) => [x * (1 - d / TAB_HALF), s + d, r]), [TAB_HALF - d, S(y1) - d, 1.6 - d], [-TAB_HALF + d, S(y1) - d, 1.6 - d]], 0, 8);
+  const poly = outline(0), inner = outline(0.1), b = 0.1, N = poly.length;
+  const wall = (list, A, a, B, c) => list.push(gridGeo(N, 2, (i, j, t) => { const p = j ? B[i] : A[i]; place(p[0], p[1], j ? c : a, t); }, (i, j, t) => { t[0] = (j ? c : a) / BRUSH_TILE; t[1] = i / N; }, { closedI: true }));
   wall(out.ti, inner, 0, poly, b); wall(out.ti, poly, b, poly, TAB_THICK);
-  const cap = (h, up) => {
-    const g = new THREE.ShapeGeometry(new THREE.Shape(inner.map(p => new THREE.Vector2(p[0], p[1])))), P = g.attributes.position, U = g.attributes.uv, K = g.attributes.normal, t = [], f = up ? 1 : -1;
+  const cap = (h, up, from) => {
+    const g = new THREE.ShapeGeometry(new THREE.Shape(from.map(p => new THREE.Vector2(p[0], p[1])))), P = g.attributes.position, U = g.attributes.uv, K = g.attributes.normal, t = [], f = up ? 1 : -1;
     for (let i = 0; i < P.count; i++) { const x = P.getX(i), s = P.getY(i); place(x, s, h, t); P.setXYZ(i, ...t); U.setXY(i, s / BRUSH_TILE, x / BRUSH_TILE); K.setXYZ(i, 0, f * n[0], f * n[1]); }
     if (!up) { const I = g.index.array; for (let i = 0; i < I.length; i += 3) { const q = I[i]; I[i] = I[i + 1]; I[i + 1] = q; } }
     return g;
   };
-  out.ti.push(cap(0, false), cap(TAB_THICK, true));
-  // the two pins on its face, each in a slot running across, slotted heads
+  out.ti.push(cap(0, false, inner), cap(TAB_THICK, true, poly));
+  // the two pins on its face, each on a neck in a slot that runs across: the 3 o'clock one has a slotted head, the other a plain one [R]
   const face = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, -dir[0], -dir[1]), new THREE.Vector3(0, -n[0], -n[1]));
-  const s = (PIN_Y - y0) / dir[0];
   for (const m of [1, -1]) {
-    const c = place(m * PIN_X, s, 0, []), M = face.clone().setPosition(...c), run = new THREE.Matrix4().makeRotationZ(Math.PI / 2);
-    const h = slottedHead(PIN_R, { slot: 0.1, deep: 0.25, edge: 0.1, low: -PIN_PROUD - 0.1 });
-    const up = M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, PIN_PROUD)).multiply(run);
-    for (const g of [...h.top, ...h.side]) out.pol.push(g.applyMatrix4(up));
-    for (const g of h.dark) out.gap.push(g.applyMatrix4(up));
-    const slot = roundPoly([[-1.45, -0.8], [1.0, -0.8], [1.0, 0.8], [-1.45, 0.8]], 0.79, 8);   // its inner end is the longer one
+    const M = face.clone().setPosition(...place(m * PIN_X, S(PIN_Y), 0, [])), top = M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, PIN_PROUD)), thick = 0.6;
+    if (m > 0) {
+      const h = slottedHead(PIN_R, { slot: 0.13, deep: 0.3, edge: 0.11, low: -thick }), up = top.clone().multiply(new THREE.Matrix4().makeRotationZ(1.9));
+      for (const g of [...h.top, ...h.side]) out.pol.push(g.applyMatrix4(up));
+      for (const g of h.dark) out.gap.push(g.applyMatrix4(up));
+    } else out.pol.push(turned([[[PIN_R, -thick], [PIN_R, -0.11]], [[PIN_R, -0.11], [PIN_R - 0.11, 0]], [[PIN_R - 0.11, 0], [0.001, 0]]]).applyMatrix4(top));
+    out.pol.push(turned([[[PIN_NECK, -thick - PIN_PROUD], [PIN_NECK, -thick + 0.02]], [[PIN_NECK, -thick], [PIN_R, -thick]]]).applyMatrix4(top));
+    const slot = roundPoly([[-1.95, -0.42], [1.05, -0.42], [1.05, 0.42], [-1.95, 0.42]], 0.05, 2);   // its inner end is the longer one
     const g = new THREE.ShapeGeometry(new THREE.Shape((m > 0 ? slot : slot.map(p => [-p[0], p[1]]).reverse()).map(p => new THREE.Vector2(...p))));
     g.translate(0, 0, 0.015); g.applyMatrix4(M); out.gap.push(g);
   }
   // the tongue that carries the tab through the case's notch into link 0, bent at joint 0
-  out.ti.push(...tongue(L, 0, { from: v.start(0) - 1.15, to: v.end(-BAND.down) - (NOTCH_DEPTH - 0.8) - 0.22, half: padHalf(0) }));
+  out.ti.push(...tongue(L, 0, { from: v.start(0) - PAD_IN, to: PAD_OUT, low: -0.4 }), ...tongue(L, 0, { from: 0.7, to: PAD_OUT, top: -0.3, round: 0.5 }));
   return out;
 }
 

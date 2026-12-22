@@ -12,6 +12,7 @@ import { BAND, linkSide } from './band.js';
 import { engraved, lines } from './engrave.js';
 
 export const NOTCH_DEPTH = 2.05;       // [R]
+export const PAD_IN = 1.15, PAD_OUT = 2.75;   // [R] the pad on the wrist side, from the joint: this far back, this far on
 const CORE_LOW = 0.3;                  // depth of the grooves on the wrist side
 /** The groove across a clasp link, distances from the seam: its middle stretch and its two arms. [R] clasp picture, 45 px/mm. */
 export const GROOVE = { mid: 5.1, arm: 3.77, inX: 4.65, outX: 6.6, half: 0.58, deep: 0.6, round: 0.7 };
@@ -60,7 +61,7 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   const lerp = (a, b, t) => a + (b - a) * t, NJ = 9;
 
   // --- the far edge of the brushed top: straight with the notch in it, or the near rim of the groove -------------------------
-  const e = 0.07;                                   // fine bright edge at the ends that carry no notch
+  const e = 0.1;                                    // fine bright edge at the ends that carry no notch
   const nt = notch(h1, NOTCH_DEPTH), g = GROOVE, gs = (d) => len - d;
   const line = seam
     ? across([[g.inX, gs(g.mid)], [g.outX, gs(g.arm)], [tw(gs(g.arm)), gs(g.arm)]], g.round, tw(gs(g.arm)))
@@ -76,7 +77,7 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   const ND = seam ? 15 : NJ, ease = (t) => (seam ? 1 - Math.cos(Math.PI / 2 * t) : t);      // closer together at the rounded end
   patch(out.ti, ni, ND, (i, j) => { const t = ease(j / (ND - 1)), s = lerp(nearS, farS(i), t), x = u(i) * twE(s) + (farX(i) - u(i) * twE(farS(i))) * t * t; return [x, s, top(x, s)]; });
   // its fine near edge
-  patch(out.pol, ni, 2, (i, j) => { const x = u(i) * twE(nearS); return j ? [x, nearS, top(x, nearS)] : [x, v.start(o.up - e), top(x, nearS) - e]; });
+  patch(out.pol, ni, 2, (i, j) => { const x = u(i) * twE(nearS); const n = top(x, nearS); return j ? [x, nearS, n] : [x, v.start(n - e), n - e]; });
 
   // --- polished chamfers and brushed sides -------------------------------------------------------------------------------------
   const drop = o.chamferDrop, r = o.lipUnder;
@@ -138,7 +139,16 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
     patch(out.ti, 4, NJ, (i, j) => { const s = lerp(v.start(-o.down), v.end(-o.down), j / (NJ - 1)); return [m * lerp(earIn, hw(s) - r, i / 3), s, -o.down]; }, { flip: m > 0 });
     patch(out.gap, 2, 2, (i, j) => { const s = j ? v.end(-o.down) : v.start(-o.down); return [m * earIn, s, -o.down + (i ? CORE_LOW : 0)]; }, { flip: m < 0 });
   }
-  if (!tab) out.ti.push(...tongue(L, k, { from: v.start(0) - (NOTCH_DEPTH - 0.8 - 0.1), to: seam ? v.end(-o.down) - 0.5 : v.end(-o.down) - (NOTCH_DEPTH - 0.8) - 0.22, o }));
+  // the pad (with the tongue it is one plate), then the web between the ears: level with them, a dark line each side of it
+  if (!tab) out.ti.push(...tongue(L, k, { from: v.start(0) - PAD_IN, to: PAD_OUT, o }));
+  const w0 = PAD_OUT + 0.14, w1 = seam ? v.end(-o.down) : len - PAD_IN - 0.12;
+  patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, j ? w1 : w0, -o.down], { flip: true });
+  if (tab) {                                        // link 0 has a second web between the end tab and its own pad
+    const t1 = 0.56;
+    patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, j ? t1 : v.start(-o.down), -o.down], { flip: true });
+    patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, t1, -o.down + (j ? CORE_LOW : 0)], { flip: true });
+  }
+  for (const [s, f] of [[w0, false], [w1, true]]) patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, s, -o.down + (j ? CORE_LOW : 0)], { flip: f });
 
   // --- the dark core: a closed body just inside the skin, so a hairline or a groove never shows daylight or a back face -------
   // It runs to half a gap past both joints; where it lies under the notch it stays below the tongue that shows there.
@@ -158,9 +168,9 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
 export const padHalf = (k, o = BAND) => o.half[k] - 3.0;
 
 /** The tongue and the pad it is part of: one plate with round corners, from s = from to s = to in link k's frame. */
-export function tongue(L, k, { from, to, o = BAND, half = padHalf(k, o), top = o.up - o.tongue, low = -o.down }) {
-  const at = placer(L, k), poly = roundPoly([[-half, from], [half, from], [half, to], [-half, to]], 0.9, 6), n = poly.length, out = [], b = 0.09;
-  const inner = roundPoly([[-half + b, from + b], [half - b, from + b], [half - b, to - b], [-half + b, to - b]], 0.82, 6);
+export function tongue(L, k, { from, to, o = BAND, half = padHalf(k, o), top = o.up - o.tongue, low = -o.down, round = 0.9 }) {
+  const at = placer(L, k), poly = roundPoly([[-half, from], [half, from], [half, to], [-half, to]], round, 6), n = poly.length, out = [], b = 0.09;
+  const inner = roundPoly([[-half + b, from + b], [half - b, from + b], [half - b, to - b], [-half + b, to - b]], round - 0.08, 6);
   const wall = (A, zA, B, zB) => out.push(gridGeo(n, 2, (i, j, t) => { const p = j ? B[i] : A[i]; at(p[0], p[1], j ? zB : zA, t); }, (i, j, t) => { t[0] = (j ? zB : zA) / BRUSH_TILE; t[1] = i / n; }, { closedI: true }));
   wall(poly, low + b, poly, top - b); wall(poly, top - b, inner, top); wall(inner, low, poly, low + b);
   const shape = new THREE.ShapeGeometry(new THREE.Shape(inner.map(p => new THREE.Vector2(p[0], p[1]))));
