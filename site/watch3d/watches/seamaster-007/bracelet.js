@@ -4,8 +4,9 @@
 // How it is woven, and kept affordable. A Milanese mesh is a row of flattened spirals, each screwed into the last, then
 // ground flat on both faces: the ovals one sees are the cuts. Here a coil is that spiral as a tube, cut by the two grinding
 // planes exactly where they meet it, so the ovals, their lean and their half-step offset come out of the weave instead of
-// being drawn. All coils are one shape, drawn once per coil by instancing (narrowed across as the band tapers, turned half
-// a turn for every other coil). Only the part of the wire that can be seen is made: the side facing into the weave is left
+// being drawn. All coils are one shape set down 134 times (narrowed across as the band tapers, turned half a turn for every
+// other coil), and joined into one mesh: the wrist view bends a mesh corner by corner, but moves instanced copies whole, and
+// under the wrist, where it draws the band out, the coils came apart. Only the part of the wire that can be seen is made: the side facing into the weave is left
 // open over a black core, which also stops daylight. The coils cast no shadow of their own: the core casts it for them.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, extrude, merge, lathe, roundPoly, rng, BRUSH_TILE, TAU } from '../../kit/geo.js';
@@ -201,20 +202,19 @@ export function buildBracelet({ M, F, report }) {
   reportLoop(report, 'bracelet', S.failures);
 
   // the coils: two shapes for nearly all, one for each kind of end, and more with the wire left out round an eyelet's tube
-  const jitter = rng(3), put = (geo, list, name) => {
-    const m = new THREE.InstancedMesh(geo, F.mesh, list.length);
-    list.forEach((c, i) => m.setMatrixAt(i, placeCoil(c, (jitter() - 0.5) * 0.03)));
-    m.name = name; m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false;
-    group.add(m); return m;
-  };
-  const HOOK = (c) => c.odd, made = [];                                 // see cell(): which edge gets which end follows from the weave
-  for (const hook of [false, true]) made.push(put(coilGeo(hook), [...coils.filter(c => c.eyelet === null && HOOK(c) === hook), ...stubs(coils).filter(c => HOOK(c) === hook)], `mesh coils, ${hook ? 'hooked' : 'closed'} ends`));
+  const jitter = rng(3), wires = [];
+  const put = (geo, list) => { for (const c of list) wires.push(geo.clone().applyMatrix4(placeCoil(c, (jitter() - 0.5) * 0.03))); };
+  const HOOK = (c) => c.odd;                                            // see cell(): which edge gets which end follows from the weave
+  for (const hook of [false, true]) put(coilGeo(hook), [...coils.filter(c => c.eyelet === null && HOOK(c) === hook), ...stubs(coils).filter(c => HOOK(c) === hook)]);
   for (const d of [-1, 0, 1]) for (const hook of [false, true]) {
     const list = coils.filter(c => c.eyelet === d && HOOK(c) === hook);
     if (!list.length) continue;
     const s = list[0].odd ? -1 : 1, off = d * BAND.pitch;                // the coil's own frame may be turned half a turn
-    made.push(put(coilGeo(hook, (x, y) => Math.hypot(x, s * y + off) < EYELETS.hole + WEAVE.wire + 0.1), list, `mesh coils at the eyelets ${d}`));
+    put(coilGeo(hook, (x, y) => Math.hypot(x, s * y + off) < EYELETS.hole + WEAVE.wire + 0.1), list);
   }
+  const weave = new THREE.Mesh(merge(wires), F.mesh);
+  weave.name = 'mesh coils'; weave.receiveShadow = true; weave.castShadow = false;
+  group.add(weave);
   // plain black, reflecting nothing: rubber seen edge-on between the wires mirrored the lamps as white specks
   const core = new THREE.Mesh(coreGeo(coils), new THREE.MeshBasicMaterial({ color: 0x040404, side: THREE.DoubleSide }));
   core.castShadow = true; core.receiveShadow = false; core.name = 'mesh core';
@@ -238,5 +238,5 @@ export function buildBracelet({ M, F, report }) {
     if (s < 0) holder.rotation.z = Math.PI;
     group.add(holder);
   }
-  return { group, dispose: () => { for (const m of made) m.dispose(); rings.dispose(); } };
+  return { group, dispose: () => rings.dispose() };
 }
