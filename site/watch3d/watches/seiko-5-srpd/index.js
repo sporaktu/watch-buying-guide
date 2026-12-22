@@ -59,7 +59,7 @@ export async function build({ M, renderer, frozen = false, model = null }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  const F = makeFinish(M), look = modelOf(model && model.ref);
+  const look = modelOf(model && model.ref), F = makeFinish(M, look);
 
   const only = partsAsked();
   if (only) report.warnings.push(`only these parts were asked for: ${only.join(', ')}`);

@@ -4,20 +4,19 @@
 // Where each colour was sampled: research/watch3d/seiko-5-srpd.md, "Colours".
 import * as THREE from '../../vendor/three.module.js';
 
+// What changes from version to version (dial, print, metals, insert) is in models.js; these are the same on all of them.
 export const COL = {
-  print: 0xe9ebec,        // dial print, minute marks, the insert's scale: white, the insert's a little silvery
-  scale: 0xdfe2e4,
   lumeDay: 0xf1f1e8,      // LumiBrite by day: white, barely cream
   lumeNight: '#5cf08a',   // its glow: green
   wheel: 0xf0f1f0,        // day and date wheels
   ink: 0x15171a,
   sunday: 0xc92f3c,       // the day wheel's SUN / DOM
   saturday: 0x2456a8,     // and its SAT / SAB
-  seconds: 0xf2f3f2,      // the seconds hand's front half: white
   tail: 0x0b0c0f,         // its hub and tail: black
 };
 
-export function makeFinish(M) {
+/** look: the colours of the version being built, one entry of models.js. */
+export function makeFinish(M, look) {
   const F = {};
   // Dial: blue sunray under little lacquer (a strong clear coat mirrors the lamps and turns the dial grey).
   F.dial = new THREE.MeshPhysicalMaterial({
@@ -26,16 +25,18 @@ export function makeFinish(M) {
   });
   F.chapter = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.35, roughness: 0.5, specularIntensity: 0.2 });
   F.wall = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.9, roughness: 0.18 });
-  F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.55 });
+  F.print = new THREE.MeshStandardMaterial({ color: look.print, metalness: 0, roughness: 0.55 });
   F.wheel = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.6, specularIntensity: 0.15 });
   // Applied markers, SEIKO, the 5 and the hands: polished, softened so that small bevels do not go black or blow out.
-  F.applied = M.rhodium.clone(); F.applied.roughness = 0.2;
-  F.hand = M.rhodium.clone(); F.hand.roughness = 0.17;
+  const metal = (hex, roughness) => { const m = M.rhodium.clone(); m.color.setHex(hex); m.roughness = roughness; return m; };
+  F.applied = metal(look.rim, 0.2);
+  F.logo = metal(look.logo, 0.2);
+  F.hand = metal(look.hand, 0.17);
   // Everything that glows shares this: the eleven plots, the hour and minute hands and the disc on the seconds hand's
   // tail. The bezel's triangle does NOT glow (reviewers miss it), so the insert's scale is plain print.
   F.lume = M.lume.clone(); F.lume.color.setHex(COL.lumeDay);
   F.lume.userData.lume = { color: COL.lumeNight, strength: 0.75 };
-  F.seconds = new THREE.MeshPhysicalMaterial({ color: COL.seconds, metalness: 0.1, roughness: 0.35 });
+  F.seconds = new THREE.MeshPhysicalMaterial({ color: look.seconds, metalness: 0.1, roughness: 0.35 });
   F.tail = new THREE.MeshPhysicalMaterial({ color: COL.tail, metalness: 0.2, roughness: 0.35, specularIntensity: 0.6 });
   // Insert: anodised aluminium, satin with a fine metallic grain; no clear coat (its image of a lamp stays white at night).
   F.insert = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.45, roughness: 0.42, specularIntensity: 0.4, envMapIntensity: 0.9 });

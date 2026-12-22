@@ -7,7 +7,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, roundPoly, merge, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { COL } from './finish.js';
 
 // NOT IN DIMS: read with tools/handgrid.py on the maker's front picture; its readings are 0.6 % large.
 const K = 0.994;
@@ -203,7 +202,7 @@ export async function buildBezel({ M, F, report, look }) {
     const span = (to - from) * DEG, whole = to - from >= 360;
     ring.add(part(lathe(profile, { segs: Math.max(24, Math.round(300 * (to - from) / 360)), phi0: whole ? 0 : Math.PI / 2 - to * DEG, phiLen: whole ? TAU : span, tile: 3 }), m, `bezel insert ${i + 1}`));
   });
-  const print = F.print.clone(); print.color.setHex(COL.scale); print.map = speck; print.metalness = 0.15; made.push(print);
+  const print = F.print.clone(); print.color.setHex(look.scale); print.map = speck; print.metalness = 0.15; made.push(print);
   ring.add(part(scale(), print, 'bezel scale', { cast: false }));
   // Fixed: the black line between insert and glass, and the polished seat seen through the glass's edge.
   const wall = F.wall.clone(); wall.color.setHex(look.wall); made.push(wall);
