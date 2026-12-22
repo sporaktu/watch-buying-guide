@@ -3,14 +3,17 @@
 //
 // Hour and minute hand are cut to a ridge: two polished halves, one bright and one dark as the light falls. Trick,
 // stated: the metal is only 0.18 thick, and its true slope (about 8 degrees) would mirror one wall of the studio on both
-// halves and read as flat grey. The halves keep their true shape and height but are shaded as if cut at LEAN degrees.
+// halves and read as flat grey. The halves keep their true shape and height but are shaded as if cut at LEAN degrees, and
+// the half turned away from the light above is dimmed to SHADE (dial.js, brightSteel).
 import * as THREE from '../../vendor/three.module.js';
 import { merge, polyArea, polyNormals, roundPoly, BRUSH_TILE } from '../../kit/geo.js';
 import { D, DEG } from './dims.js';
 import { satinLight } from './finish.js';
+import { brightSteel } from './dial.js';
 
 const BEAT = 7;               // L888.5: 25,200 beats an hour, seven steps of the seconds hand a second
 const LEAN = 15;              // tried from 8 to 30 against the studio: the fewest poses with both halves alike or both dark
+const SHADE = 0.55;
 const DROP = 0.11;            // from the ridge to a hand's edge
 const EDGE = 0.018;           // the bright line round every edge
 
@@ -79,7 +82,7 @@ function ringOf(m, rows, y = 0, n = 48) {
 }
 /** Lume filling an outline: a shallow dome, greyer where it meets the steel. */
 function lumeIn(outline, zOf, rise = 0.02) {
-  const m = mesher(true), n = outline.length, nor = polyNormals(outline), ring = [[0, 0, 0.45, 0.5], [0.05, 0.6, 0.28, 0.84], [0.13, 1, 0.08, 1]];
+  const m = mesher(true), n = outline.length, nor = polyNormals(outline), ring = [[-0.015, 0, 0.45, 0.5], [0.05, 0.6, 0.28, 0.84], [0.13, 1, 0.08, 1]];
   const at = (k, i) => { const p = outline[i], d = ring[k][0], q = [p[0] - nor[i][0] * d, p[1] - nor[i][1] * d]; return [...q, zOf(q) + rise * ring[k][1]]; };
   const no = (k, i) => [nor[i][0] * ring[k][2], nor[i][1] * ring[k][2], 1];
   for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) {
@@ -181,13 +184,13 @@ export async function buildHands({ M, F, report }) {
     group.add(g);
     return g;
   };
-  // The seconds hand's steel mirrors the room with the pale cards, as the case's flanks do; its tail is an even satin.
-  const bright = M.rhodium.clone(), satin = satinLight(M.satin.clone());
-  bright.envMap = F.flank.envMap;
-  satin.map = null; satin.normalScale.set(0.05, 0.05); satin.color.multiplyScalar(0.88);
+  // The seconds hand's tail is an even satin; a slightly soft mirror keeps the steps of the room's map out of the facets.
+  const facets = brightSteel(M, F, SHADE), bright = brightSteel(M, F), satin = satinLight(M.satin.clone());
+  facets.roughness = 0.11; facets.envMapIntensity *= 1.35; bright.envMapIntensity *= 1.2;
+  satin.map = null; satin.normalScale.set(0.05, 0.05); satin.color.multiplyScalar(1.08); satin.envMapIntensity *= 1.7;
   const h = hourHand(), m = minuteHand(), s = secondsHand();
-  const hour = hand('hour hand', [['steel', h.steel, M.rhodium], ['lume', h.lume, green], ['pipe', h.pipe, M.rehaut]]);
-  const minute = hand('minute hand', [['steel', m.steel, M.rhodium], ['lume', m.lume, blue], ['pipe', m.pipe, M.rehaut]]);
+  const hour = hand('hour hand', [['steel', h.steel, facets], ['lume', h.lume, green], ['pipe', h.pipe, M.rehaut]]);
+  const minute = hand('minute hand', [['steel', m.steel, facets], ['lume', m.lume, blue], ['pipe', m.pipe, M.rehaut]]);
   const seconds = hand('seconds hand', [['steel', s.steel, bright], ['satin', s.satin, satin], ['lume', s.lume, green], ['pin', s.dark, M.ink]]);
 
   // the hands must pass each other, the markers and the glass

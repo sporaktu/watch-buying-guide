@@ -7,7 +7,8 @@
 import * as THREE from '../../vendor/three.module.js';
 import { merge, BRUSH_TILE } from '../../kit/geo.js';
 import { D, DEG, insertZ } from './dims.js';
-import { COL, CRYSTAL, capGlare, holdSheen, satinLight } from './finish.js';
+import { COL, CRYSTAL, capGlare, satinLight } from './finish.js';
+import { blueCoat } from './dial.js';
 import { square } from './lettering.js';
 
 // NOT IN DIMS: read off Longines's straight-on front picture (21.74 px a mm), averaged over opposite sides because the
@@ -39,7 +40,9 @@ const WAIST = 0.065;         // the watch's 2 bends this much lower than the fon
 
 const GLOSS = 0.04;          // most the ceramic's clear coat adds: less than finish.js's SHEEN, whose grey showed over the blue
 const EDGE = 0.05;           // round between the toothed wall and the rim's top
-const FOOT = 0.07;           // and at the wall's lower edge
+// NOT IN DIMS: each land's foot is cut back in a flat facet, turned down and in. On ref/crown-zoom.jpg it takes 0.30 of the
+// tooth's whole height, and is 1.85 wide at its foot against the land's 1.4, which its depth gives.
+const FACET_H = 0.45, FACET_D = 0.4;
 const RIM_IN = INSERT_R1 + 0.035;   // the rim's inner wall: a dark hairline stands between it and the insert
 
 /** A sheet of ni by nj points. at(i, j) gives [x, y, z, nx, ny, nz, u, v]; faces turn to agree with the normals. */
@@ -88,8 +91,8 @@ const RISE = (D.rimZ - D.toothZ1) / (D.bezelR - D.rimR);
 const slopeZ = (r) => D.toothZ1 + (D.bezelR - r) * RISE;   // the rim's polished slope
 
 // Trick, stated: the slope is 16 degrees and would mirror the dim wall in front of the watch; it is shaded as if it fell at
-// 28, where it catches the lamps round the studio and shows the bright rim of the photographs.
-const LEAN = 28 * DEG;
+// 34, where it catches the lamps round the studio and shows the bright rim of the photographs.
+const LEAN = 34 * DEG;
 
 /** One tooth's outline from above, in the frame of its scoop (x along the tangent, y outward): runs of points
  *  [x, y, nx, ny, length], n pointing out of the metal: the scoop, its two shoulders, the flat land after it. */
@@ -100,9 +103,12 @@ function toothOutline() {
   const k = b * b - (ox * ox + oy * oy - (SCOOP_R + SHOULDER) ** 2), s = -b - Math.sqrt(k), s2 = -b + Math.sqrt(k);
   const cand = [s, s2].map(v => [n[0] * h + t[0] * v, n[1] * h + t[1] * v]).filter(p => p[0] > 0).sort((p, q) => p[0] - q[0]);
   const q = cand[0], end = Math.atan2(q[0] - c[0], c[1] - q[1]);   // the scoop's half angle, from straight down
-  const scoop = [], NS = 14;
-  for (let i = 0; i <= NS; i++) {
-    const a = -end + 2 * end * i / NS;
+  // the scoop's points, with one exactly where the facet's foot meets it
+  const cross = Math.acos((c[1] * Math.cos(half) - (D.bezelR - FACET_D)) / SCOOP_R) - half, arc = [], scoop = [];
+  for (let i = 0; i <= 5; i++) arc.push(-end + (end - cross) * i / 5);
+  for (let i = 1; i <= 8; i++) arc.push(-cross + 2 * cross * i / 8);
+  for (let i = 1; i <= 5; i++) arc.push(cross + (end - cross) * i / 5);
+  for (const a of arc) {
     scoop.push([SCOOP_R * Math.sin(a), c[1] - SCOOP_R * Math.cos(a), -Math.sin(a), Math.cos(a), SCOOP_R * a]);
   }
   const from = Math.atan2(c[1] - q[1], c[0] - q[0]), to = Math.atan2(n[1], n[0]), right = [], NR = 4;
@@ -118,18 +124,23 @@ function toothOutline() {
 
 function toothedRim() {
   const runs = toothOutline(), flank = [], satin = [], bright = [];
-  const zLow = D.bezelZ0 + FOOT;
+  const half = 180 / D.bezelTeeth * DEG, cut = D.bezelR - FACET_D, fl = Math.hypot(FACET_H, FACET_D);
+  /** Where a point of the outline meets the facet of the land beside it: its height there, and the facet's foot below it. */
+  const footOf = (p) => {
+    const s = p[0] < 0 ? -1 : 1, n = [s * Math.sin(half), Math.cos(half)], u = p[0] * n[0] + p[1] * n[1], over = Math.max(0, u - cut);
+    return { z: D.bezelZ0 + FACET_H * over / FACET_D, at: [p[0] - n[0] * over, p[1] - n[1] * over], n, over };
+  };
   for (let k = 0; k < D.bezelTeeth; k++) {
     const at = (SCOOP_AT + 360 / D.bezelTeeth * k) * DEG, s = Math.sin(at), c = Math.cos(at);
     const place = (p) => [p[0] * c + p[1] * s, -p[0] * s + p[1] * c, p[2] * c + p[3] * s, -p[2] * s + p[3] * c];
     for (const [name, run] of Object.entries(runs)) {
-      const P = run.map(place), n = P.length, high = P.map(p => slopeZ(Math.hypot(p[0], p[1])) - EDGE);
+      const P = run.map(place), n = P.length, foot = run.map(footOf), high = P.map(p => slopeZ(Math.hypot(p[0], p[1])) - EDGE);
       // the wall: grain runs up and down it
       (name === 'scoop' ? satin : flank).push(sheet(2, n, (i, j) => {
-        const p = P[j], z = i ? high[j] : zLow;
+        const p = P[j], z = i ? high[j] : foot[j].z;
         return [p[0], p[1], z, p[2], p[3], 0, (z + k * 1.7) / BRUSH_TILE, (run[j][4] + k * 3.1) / BRUSH_TILE];
       }));
-      // the round at its top and the small one at its foot, then the slope and band in to the insert
+      // the round at its top and the facet at its foot, then the slope and band in to the insert
       const nz = Math.cos(LEAN), nr = Math.sin(LEAN);
       const rows = [];
       for (let i = 0; i <= 3; i++) rows.push([Math.PI / 2 * i / 3 * 0.9]);
@@ -138,9 +149,10 @@ function toothedRim() {
         const top = i === 3;
         return [p[0] - p[2] * d, p[1] - p[3] * d, high[j] + EDGE * up, top ? nr * p[0] / r + p[2] * 0.05 : p[2] * out, top ? nr * p[1] / r + p[3] * 0.05 : p[3] * out, top ? nz : up];
       }));
-      bright.push(sheet(3, n, (i, j) => {
-        const p = P[j], a = Math.PI / 2 * i / 2, d = FOOT * (1 - Math.cos(a));
-        return [p[0] - p[2] * d, p[1] - p[3] * d, zLow - FOOT * Math.sin(a), p[2] * Math.cos(a), p[3] * Math.cos(a), -Math.sin(a)];
+      const low = foot.map(f => place([...f.at, ...f.n]));      // the facet's foot, and the way its land faces
+      if (foot.some(f => f.over > 1e-6)) bright.push(sheet(2, n, (i, j) => {
+        const p = i ? P[j] : low[j], f = low[j];
+        return [p[0], p[1], i ? foot[j].z : D.bezelZ0, f[2] * FACET_H / fl, f[3] * FACET_H / fl, -FACET_D / fl];
       }));
       const inner = [[20.36, slopeZ(20.36), nr, nz], [20.29, slopeZ(20.36) + 0.008, 0.05, 1], [20.16, slopeZ(20.36) + 0.012, 0.01, 1],
         ...round(RIM_IN + 0.05, slopeZ(20.36) - 0.039, 0.05, 90, 180, 3), [RIM_IN, 7.2, -1, 0]];
@@ -151,8 +163,8 @@ function toothedRim() {
         return [ux * R, uy * R, z, ux * a, uy * a, b];
       }));
       bright.push(sheet(2, n, (i, j) => {          // the underside, over the case's flat top
-        const p = P[j], r = Math.hypot(p[0], p[1]);
-        return i ? [p[0] / r * 19.3, p[1] / r * 19.3, D.bezelZ0, 0, 0, -1] : [p[0] - p[2] * FOOT, p[1] - p[3] * FOOT, D.bezelZ0, 0, 0, -1];
+        const p = low[j], r = Math.hypot(p[0], p[1]);
+        return i ? [p[0] / r * 19.3, p[1] / r * 19.3, D.bezelZ0, 0, 0, -1] : [p[0], p[1], D.bezelZ0, 0, 0, -1];
       }));
     }
   }
@@ -196,6 +208,8 @@ function printed() {
   return out;
 }
 
+const PRINT = [1, 3, 5].map(i => parseInt(COL.print.slice(i, i + 2), 16));
+
 function insertCanvas(surface) {
   const f = surface ? 0.5 : 1, canvas = document.createElement('canvas');
   canvas.width = Math.round(STRIP_W * f); canvas.height = Math.round(STRIP_H * 4 * f);
@@ -218,10 +232,13 @@ function insertCanvas(surface) {
       if (i === poly.length - 1) c.closePath();
     });
     c.fillStyle = c.strokeStyle = surface ? 'rgb(70,235,0)' : COL.print;
-    c.fill('evenodd');
-    if (bold) { c.lineWidth = bold * 2 * K; c.stroke(); }
-    if (surface) continue;
     // sunk a little into the ceramic: a soft shade along the inside of every edge
+    if (bold) for (const [part, tone] of surface ? [[1, 1]] : [[1, 0.8], [0.7, 0.88], [0.4, 0.95], [0.1, 1]]) {
+      if (!surface) c.strokeStyle = `rgb(${PRINT.map(v => Math.round(v * tone))})`;
+      c.lineWidth = bold * 2 * K * part; c.stroke();
+    }
+    c.fill('evenodd');
+    if (surface || bold) continue;
     c.save(); c.clip('evenodd');
     c.strokeStyle = 'rgba(84,92,102,0.12)';
     for (const w of [4, 8, 13, 19]) { c.lineWidth = w; c.stroke(); }
@@ -257,7 +274,7 @@ function capsule() {
   return [ring, dome].map((p, part) => {
     const g = sweep(p, { segs: 64 }), P = g.attributes.position, C = [];
     if (part) {        // greyer where the lume meets the steel
-      for (let i = 0; i < P.count; i++) { const t = Math.min(1, (r0 - Math.hypot(P.getX(i), P.getY(i))) / 0.13), v = 0.6 + 0.4 * Math.sqrt(t); C.push(v, v, v); }
+      for (let i = 0; i < P.count; i++) { const t = Math.min(1, Math.max(0, r0 - Math.hypot(P.getX(i), P.getY(i))) / 0.13), v = 0.6 + 0.4 * Math.sqrt(t); C.push(v, v, v); }
       g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
     }
     return g.rotateX(-s).translate(0, D.pipR, insertZ(D.pipR));
@@ -273,6 +290,7 @@ function crystal(M) {
   const under = sweep([[R - 0.05, D.glassUnder, 0, -1], [8, D.glassUnder, 0, -1], [0, D.glassUnder, 0, -1]], { segs: 96 });
   const outer = M.crystal.clone(), inner = M.crystalInner.clone();
   outer.specularIntensity = CRYSTAL.outer; inner.specularIntensity = CRYSTAL.inner;
+  outer.roughness = inner.roughness = 0.13;      // a mirror here would show the steps of the room's map over the dial
   capGlare(outer, CRYSTAL.glare); capGlare(inner, CRYSTAL.glare);
   const a = new THREE.Mesh(merge([wall, bevel, top]), outer), b = new THREE.Mesh(under, inner);
   a.name = 'crystal'; b.name = 'crystal underside';
@@ -305,10 +323,10 @@ export async function buildBezel({ M, F, report }) {
   const colour = new THREE.CanvasTexture(insertCanvas(false)), surface = new THREE.CanvasTexture(insertCanvas(true));
   colour.colorSpace = THREE.SRGBColorSpace;
   for (const t of [colour, surface]) t.anisotropy = M.maxAniso || 8;
-  const ceramic = holdSheen(F.ceramic.clone(), GLOSS);
+  const ceramic = blueCoat(F.ceramic.clone(), GLOSS);
   ceramic.map = colour; ceramic.clearcoatMap = ceramic.roughnessMap = surface;
   ceramic.roughness = F.ceramic.roughness * 255 / 150;
-  ceramic.clearcoatRoughness = 0.09;      // softer than F.ceramic's: the reflections' edges showed the steps of the room's map
+  ceramic.clearcoatRoughness = 0.13;      // softer than F.ceramic's: the reflections' edges showed the steps of the room's map
   add(ring, 'insert', insertBody(), ceramic);
 
   for (const mesh of crystal(M)) group.add(mesh);

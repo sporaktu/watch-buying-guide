@@ -14,12 +14,45 @@ import { PLATE, PLATE_LINES, drawArc, drawLine, fillPolys, longines, plain, squa
 const HALF = 15.3;            // the canvases cover this much each side of the centre; the rehaut hides the rest
 const LOGO_TOP = 5.93, LOGO_RISE = 0.17;
 const GLOSS = 0.04;           // most the lacquer's clear coat adds: less than finish.js's SHEEN, whose grey showed over the blue
-const PEN = 0.015;            // the watch's small print is this much bolder than the font, all round
+const PEN = 0.003;            // the watch's small print is hardly bolder than the font
 
 // NOT IN DIMS: measured on Longines's front picture enlarged (87 to 130 px a mm).
 const CORNER = 0.17;          // outer corners of the batons
 const TRI = { half: 1.857, tip: 9.135, corner: 0.22 };   // the triangle before its corners are rounded: rounded, it fills dims' sizes
-const FIGURE = { h: 1.46, pitch: 1.13, stroke: 0.17, squeeze: 1.02 };   // the date: "23" is 2.1 to 2.2 wide, 1.46 high
+const FRAME = 0.15;           // polished width of the markers' frames (dims 0.13)
+const DATE_LINE = 0.13;       // the printed line round the date (dims 0.14)
+const FIGURE = { h: 1.46, pitch: 1.13, stroke: 0.19, squeeze: 1.02 };   // the date: "23" is 2.1 to 2.2 wide, 1.46 high
+
+/** Lacquer or ceramic under a clear coat held under `gloss`, its reflections tinted: where Longines's picture mirrors a
+ *  lamp the dial turns a lighter blue (49 79 105), never grey. For a clone of F.lacquer or F.ceramic. */
+export function blueCoat(material, gloss) {
+  holdSheen(material, gloss);
+  const hold = material.onBeforeCompile, key = material.customProgramCacheKey();
+  material.onBeforeCompile = (shader, renderer) => {
+    hold(shader, renderer);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      clearcoatSpecularDirect *= vec3( 0.5, 0.88, 1.15 ); clearcoatSpecularIndirect *= vec3( 0.5, 0.88, 1.15 );`);
+  };
+  material.customProgramCacheKey = () => `${key} blue`;
+  return material;
+}
+
+/** Polished steel of the applied parts and hands: it mirrors the room with the pale cards, as the case's flanks do, with
+ *  the room's blue tint mostly taken out. Trick, stated: with `split`, a face turned away from the light above is dimmed
+ *  to that share, so the two halves of a faceted hand never come out alike. */
+export function brightSteel(M, F, split = 1) {
+  const material = M.rhodium.clone();
+  material.envMap = F.flank.envMap;
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { float grey = dot( reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) );
+        vec3 above = normalize( ( viewMatrix * vec4( - 0.35, 0.94, 0.0, 0.0 ) ).xyz );
+        reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, vec3( grey ), 0.75 )
+          * mix( ${split.toFixed(3)}, 1.0, smoothstep( - 0.14, 0.14, dot( normal, above ) ) ); }`);
+  };
+  material.customProgramCacheKey = () => `hydroconquest-bright ${split.toFixed(3)}`;
+  return material;
+}
 
 /** Sweep a closed outline (anticlockwise [x, y]) through rows of [inset, z, out, up, grey?]: each row is the outline moved
  *  in by `inset`, its normal `out` parts outward and `up` parts up. `place` moves the finished points on the dial. */
@@ -54,13 +87,14 @@ function markers() {
 }
 
 function frameAndLume(deg, outline) {
-  const top = D.dialZ + D.markerRise, w = D.markerFrame, k = 0.055, rows = [[0, D.dialZ - 0.05, 1, 0], [0, top - k, 1, 0.02]];
-  for (let i = 1; i <= 4; i++) { const a = Math.PI / 2 * i / 4; rows.push([k * (1 - Math.cos(a)), top - k + k * Math.sin(a), Math.cos(a), Math.sin(a)]); }
-  rows.push([w - 0.03, top, -0.1, 1], [w - 0.022, top - 0.005, -0.6, 0.8], [w, top - 0.04, -0.8, 0.6], [w + 0.004, top - 0.12, -1, 0.1]);
+  // three even bands, a bevel, a flat and a bevel, whose shading runs on from one to the next: finer rows than these are
+  // thinner than a pixel at arm's length and broke the frame into steps
+  const top = D.dialZ + D.markerRise, w = FRAME, rows = [[0, D.dialZ - 0.05, 1, 0], [0, top - 0.045, 1, 0.12], [0, top - 0.045, 0.5, 0.87],
+    [0.05, top, 0.1, 1], [0.095, top, -0.06, 1], [w, top - 0.045, -0.36, 0.93], [w + 0.003, top - 0.12, -0.75, 0.66]];
   const frame = sweep(outline, rows, { place: turned(deg) });
   // the lume: a shallow dome just under the rim, greyer in the corner where it meets the steel
-  const mid = outline.reduce((s, p) => [s[0] + p[0] / outline.length, s[1] + p[1] / outline.length], [0, 0]), z = top - 0.075;
-  const lume = sweep(outline, [[w - 0.01, z, 0.5, 1, 0.55, 0], [w - 0.01, z + 0.012, 0.3, 1, 0.86, 0.05], [w - 0.01, z + 0.022, 0.12, 1, 1, 0.16],
+  const mid = outline.reduce((s, p) => [s[0] + p[0] / outline.length, s[1] + p[1] / outline.length], [0, 0]), z = top - 0.095;
+  const lume = sweep(outline, [[w - 0.01, z, 0.4, 1, 0.5, 0], [w - 0.01, z + 0.01, 0.28, 1, 0.76, 0.07], [w - 0.01, z + 0.02, 0.14, 1, 0.92, 0.17], [w - 0.01, z + 0.026, 0.08, 1, 1, 0.3],
     [w - 0.01, z + 0.03, 0.04, 1, 1, 0.5], [w - 0.01, z + 0.032, 0, 1, 1, 1]], { place: turned(deg), tint: true, to: [mid] });
   return [frame, lume];
 }
@@ -92,15 +126,15 @@ function paint(size, surface) {
     const w = m % 5 ? D.tickW : D.hourW;
     fillPolys(c, [[[-w / 2, D.tickR0], [w / 2, D.tickR0], [w / 2, D.tickR1], [-w / 2, D.tickR1]].map(turned(m * 6))]);
   }
-  drawLine(c, longines(8.57, 0.91), 0, 6.38, 0.012);
+  drawLine(c, longines(8.57, 0.91), 0, 6.38, 0);
   drawLine(c, square('HYDROCONQUEST', 0.55, { width: 8.96 }), 0, -5.53, PEN);
   drawLine(c, square('AUTOMATIC', 0.51, { width: 5.66 }), 0, -6.37, PEN);
   drawLine(c, square('30bar (300meter)', 0.51, { width: 8.17 }), 0, -7.26, PEN);
   // 13.15 is the middle of the letters, so their feet stand half a letter further out
   drawArc(c, 'SWISS', 0.48, 13.39, 180 + 11.6, { inward: true, bold: 0.008, squeeze: 0.71 });
   drawArc(c, 'MADE', 0.48, 13.39, 180 - 11.6, { inward: true, bold: 0.008, squeeze: 0.71 });
-  c.lineWidth = D.dateFrameLine; c.lineJoin = 'miter';
-  c.strokeRect(D.dateX - (D.dateFrameW - D.dateFrameLine) / 2, -(D.dateFrameH - D.dateFrameLine) / 2, D.dateFrameW - D.dateFrameLine, D.dateFrameH - D.dateFrameLine);
+  c.lineWidth = DATE_LINE; c.lineJoin = 'miter';
+  c.strokeRect(D.dateX - (D.dateFrameW - DATE_LINE) / 2, -(D.dateFrameH - DATE_LINE) / 2, D.dateFrameW - DATE_LINE, D.dateFrameH - DATE_LINE);
   return canvas;
 }
 
@@ -207,12 +241,12 @@ export async function buildDial({ M, F, report }) {
   const colour = new THREE.CanvasTexture(paint(4096, false)), surface = new THREE.CanvasTexture(paint(2048, true));
   colour.colorSpace = THREE.SRGBColorSpace;
   for (const t of [colour, surface]) t.anisotropy = M.maxAniso || 8;
-  const lacquer = holdSheen(F.lacquer.clone(), GLOSS);
+  const lacquer = blueCoat(F.lacquer.clone(), GLOSS);
   lacquer.map = colour; lacquer.clearcoatMap = lacquer.roughnessMap = surface;
   lacquer.roughness = Math.min(1, F.lacquer.roughness * 255 / 150);
-  lacquer.clearcoatRoughness = 0.11;      // softer than F.lacquer's: the reflections' edges showed the steps of the room's map
-  const bright = M.rhodium.clone();       // frames and emblem mirror the room with the pale cards, as the case's flanks do
-  bright.envMap = F.flank.envMap;
+  lacquer.clearcoatRoughness = 0.17;      // softer than F.lacquer's: the reflections' edges showed the steps of the room's map
+  const bright = brightSteel(M, F), plated = brightSteel(M, F);
+  bright.roughness = 0.19; bright.envMapIntensity *= 1.2; plated.envMapIntensity *= 1.3;
   add('plate', plate(), lacquer);
 
   const frames = [], lumes = [];
@@ -224,11 +258,10 @@ export async function buildDial({ M, F, report }) {
 
   const slits = new THREE.CanvasTexture(logoCanvas());
   slits.colorSpace = THREE.SRGBColorSpace; slits.anisotropy = M.maxAniso || 8;
-  const plated = bright.clone();
   plated.map = slits; plated.roughness = 0.12;
   add('winged hourglass', logo(), plated);
   const shaded = satinLight(M.satin.clone());   // satin steel in the shade of its own well
-  shaded.normalScale.set(0.13, 0.13); shaded.color.multiplyScalar(0.72);
+  shaded.normalScale.set(0.13, 0.13); shaded.color.multiplyScalar(0.58);
   add('rehaut', rehaut(), shaded);
   const date = dateDisc(M);
   date.mesh.name = 'date'; date.mesh.receiveShadow = true;
