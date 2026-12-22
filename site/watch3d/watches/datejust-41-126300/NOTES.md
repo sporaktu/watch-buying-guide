@@ -139,6 +139,10 @@ clasp's blades and hinges, the underside of the end links.
 - The prongs of the coronet at 12 show small steps at their edges from closer than about 25 mm.
 - The words between the lugs are set in the site's own type, not the engraver's.
 - The clasp's blades, hinges and the inside of its cover are estimates: no picture of an open one of this size was found.
+- Now and then one frame comes out wrong soon after a change of version. Seven frames after 185 changes differed from the rest in 195
+  to 1,122 pixels, each a single frame, at most 22 frames after its change; the largest lacked the hour hand's metal, what the other six
+  lacked is not known. A second run of 89 changes had none, and neither had 11,800 frames of a watch nobody changed. The cause is not
+  found. It is not this watch's alone: just after opening, other watches have lost a part the same way (pull request 86).
 
 ## Not done
 
