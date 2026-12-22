@@ -8,7 +8,7 @@ export const COL = {
   sun: 0x00469a,        // the sunburst where the light catches it; it falls to 0x003168 and near black away from it
   sunDeep: 0x002c62,
   track: 0x003a78,      // the sunken circular-satin minutes track
-  velvet: 0x1560a6,     // the matte flange that carries the seconds
+  velvet: 0x0f5799,     // the matte flange that carries the seconds
   print: 0xe9eef4,      // white print, a little cool
   date: 0xf1f1ee,       // the date disc
   ink: 0x16171a,        // the date's figures

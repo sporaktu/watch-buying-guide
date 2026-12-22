@@ -84,7 +84,7 @@ function grooves(size = 2048) {
     let lean, tone;
     if (R < D.trackIn) {
       const near = Math.min(1, R / 3.2);
-      lean = 0.6 * pick(mid, 1800, u, w, rows) + 0.5 * pick(broad, 420, u, w, 4);
+      lean = 0.6 * pick(mid, 1800, u, w, rows) + 0.2 * pick(broad, 420, u, w, 4);
       tone = near * (0.62 * pick(fine, T, u, w, rows) + 0.5 * pick(mid, 1800, u, w, rows)) + 0.25 * pick(broad, 420, u, w, 4);
     } else { lean = 0.5 * pick(rings, 3000, w, u, 40); tone = 1.1 * pick(rings, 3000, w, u, 40); }
     data[o] = 127.5 + 120 * Math.max(-1, Math.min(1, lean)); data[o + 1] = 127.5 + 120 * Math.max(-1, Math.min(1, tone)); data[o + 3] = 255;
@@ -100,8 +100,8 @@ const SUM = 'vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRa
 const lin = (hex) => new THREE.Color(hex);
 // [shade, blue, blue in full light]; from/to: brightness at which each takes over; grain: how strongly single lines show
 const LACQUER = {
-  sun: { tones: [0x00286a, 0x0050ae, 0x1a78e0], mid: [0.08, 0.75], high: [0.7, 2.2], grain: 0.42, fan: 0.62, round: 0 },
-  track: { tones: [0x00245a, 0x004a9c, 0x1870d0], mid: [0.08, 0.8], high: [0.8, 2.4], grain: 0.4, fan: 0.55, round: 1 },
+  sun: { tones: [0x00245a, 0x004496, 0x005cc2], mid: [0.08, 0.75], high: [0.7, 2.2], grain: 0.42, fan: 0.62, round: 0 },
+  track: { tones: [0x001f4e, 0x003f88, 0x0058b6], mid: [0.08, 0.8], high: [0.8, 2.4], grain: 0.4, fan: 0.55, round: 1 },
 };
 
 /** Any of the dial's materials with the print over it and the date's window cut through it. L: the brushed lacquer, if it is one. */
