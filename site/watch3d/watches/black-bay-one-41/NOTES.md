@@ -84,6 +84,9 @@ Nothing else glows. No lume picture of a 79680 was found, so the colour is infer
 - **The case back is flat but lit as if very slightly domed** (6 degrees at its edge), so that light rolls across the brushing.
 - **Unseen solids cast the shadows** of the links and the clasp. Those under the links are tied together in pairs, which is what lets
   the wrist view find a whole link: the visible rows are laid like bricks, half a link apart.
+- **The lower flank mirrors a wall that is not in the room.** The studio's side walls stop just under the crown, so the lower half of the
+  flank read 40 of 255. For the flanks alone `case.js` draws the wall on downwards with a slim strip light in it. It moves with the mirror
+  line, is weak in the display case and at night, and is off on the wrist.
 
 ## Light
 
@@ -108,8 +111,7 @@ What a reader could see, with how far off it might be. The rest is marked [E] in
 
 1. When a lamp is met head on (seen from about 30 degrees right and 32 below, in the display case) the flat hub and the root of the
    hour hand flash plain white, and a little of the glow reaches GENEVE.
-2. In the studio light the lower half of the polished flank is dark grey in the Side view, as the studio has a dark wall there. It is
-   bright in the display case, which is what readers see. The GMT-Master II's flank does the same.
+2. In the display case the lower half of the polished flank stays dark between its streaks of light, as that room is dark there.
 3. The upright walls of the round markers show short light and dark blocks when the watch is tipped steeply.
 4. The lugs' undersides go pale and nearly even when tipped in the studio light.
 5. The marks mirrored in the rehaut stretch into long lines at the top and bottom of the dial when the watch is tipped, and a white
@@ -148,7 +150,7 @@ time. The last merge after it only added two other watches.
 | Six views in the display case's light, strict | exit 0, no warnings |
 | Six views at night, strict | exit 0, no warnings; only the lume glows |
 | Ten close-ups, strict | exit 0, no warnings |
-| Wrist view: four cameras at 193 mm, the side at 160 and 215 mm | pass; whole links, no gaps |
+| Wrist view: four cameras at 193 mm, the side at 130, 160, 185 and 215 mm | no warnings; by eye every link whole and no gaps |
 | Wrist refit in node, ten sizes from 130 to 230 mm | every row even |
 | `checkDims()` and the bracelet loop | hold; both also seen to fail on a broken copy (thickness 12.6; loop that cannot close) |
 | Behaviour | on screen after 2.8 s; hands on the clock, seconds hand in eighths and never back; drag and six views work |

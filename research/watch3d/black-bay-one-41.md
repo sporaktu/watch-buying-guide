@@ -25,7 +25,9 @@ bracelet with the T-fit folding clasp.** Watches of Switzerland: "41mm, Steel, B
 "Stone Set: No". Dickson: "Blue"; "Stainless steel bracelet, polished and satin finish, with TUDOR "T-fit" folding clasp and
 safety catch". The 1916 Company and Oracle of Time agree on the size and the colour.
 
-- Launched in spring 2023 as the Black Bay 31/36/39/41 (Monochrome); now sold as the Black Bay One.
+- **The name.** Launched in spring 2023 as the Black Bay 31/36/39/41 (Monochrome), and the press pages we opened call the 79680 the Black Bay
+  41. "Black Bay One" is the task's name. We saw it with this reference only in titles of search results, among them the dealer Brinkers'
+  "TUDOR Black Bay One 41 - M79680-0002", whose page refused us; so it is likely right but not confirmed on a page we read.
 - **Ruled out:** M79680-0001 (grey; The 1916 Company, opened), -0003 ("Light champagne-color dial"; Precision Watches, opened; also in
   the task) and -0005 ("Blue Dial with 8 Diamonds"; Alan Furman, opened), the only other blue 41 mm found. One publication, Your
   Watch Hub, gives -0001, -0002 and -0003 diamonds as well; the dealers' pages and Tudor's launch pictures contradict it, so it was
