@@ -167,10 +167,12 @@ front camera the outer parts look up to 7% narrower, which is perspective.
 
 ## Checks run on the finished watch
 
-On commit b799c5ea, 2026-12-22, with NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3.2), window 1440 x 900 at two pixels to one, clock 10:08:30.
+On commit 1395e8b3, 2026-12-22, with NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3.2), window 1440 x 900 at two pixels to one,
+clock 10:08:30, in the studio's light (`light=classic`), as the repo's tools shoot it. Seven of the views were also taken in the
+display-case light.
 
 - Strict six views (`tools/watch3d-shots.sh`) on the bracelet, on the cordovan strap and at night: exit 0, no warnings. The same
-  run on a copy with the bezel 41.8 mm across: exit 1, "dims: the bezel is not 41.0 across".
+  run on an earlier copy with the bezel 41.8 mm across: exit 1, "dims: the bezel is not 41.0 across".
 - `checkDims()` empty. Loop check passes (largest turn at a joint 10.7 degrees); with 5 of the 15 segments a half it fails.
 - The bracelet's own checks (room between links 0.42 mm, smoothness of the tops 0.02 of the thickness, clasp to last links 0.42 mm)
   pass, and each was seen to fail. The check that its pieces merge was never seen to fail.
@@ -179,7 +181,8 @@ On commit b799c5ea, 2026-12-22, with NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3
   running, reset when stopped, column wheel turning, bezel held on both sides, movement moving, straps changed four times each with
   the counts coming back the same.
 - The stopwatch by numbers in node: 17 checks.
-- Showing 2.3 to 2.4 s after the page is asked for. 60 frames a second while dragging, on both straps (the screen's own rate).
+- Showing 2.2 to 2.3 s after the page is asked for. 60 frames a second while dragging, on both straps, in the display-case light
+  (the screen's own rate).
 - Flat still made by the software renderer. `?dial=sinn-903-ti-ii-jubilaeum` and `&gl=0` both load with a clean console.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
 
