@@ -45,12 +45,13 @@ const LIGHTS = {
   case: `${GLSL}
   float light( vec3 d ) {
     float phi = atan( d.y, d.x ), z = d.z + 0.1 * sin( 3.0 * phi + 0.9 ) + 0.05 * sin( 7.0 * phi + 2.0 );
-    float v = 0.86 + 0.14 * easeIn( - 0.2, 0.9, d.y );                                             // the tent
-    v *= 1.0 - 0.74 * band( z, 0.12, 0.05, 0.08 );                                                 // its gap at the table
-    v *= 1.0 - 0.76 * easeIn( 0.3, 0.5, - z ) * ( 1.0 - 0.85 * easeIn( 0.62, 0.8, - z ) );         // the shade behind the watch,
+    float v = 0.7 + 0.3 * easeIn( - 0.5, 0.7, d.y + 0.5 * d.z );                                   // the tent, falling off downward
+    v *= 1.0 - 0.86 * band( z, 0.1, 0.09, 0.1 );                                                   // its gap at the table
+    v *= 1.0 - 0.8 * easeIn( 0.3, 0.46, - z ) * ( 1.0 - 0.85 * easeIn( 0.64, 0.8, - z ) );         // the shade behind the watch,
     v *= 1.0 - 0.5 * easeIn( 0.86, 1.0, - z );                                                     // the table's light under it, and its fall
-    v *= 1.0 - 0.5 * band( abs( d.y ), 0.46, 0.05, 0.12 ) * easeIn( 0.2, 0.45, d.z );
-    return v * ( 1.0 - 0.45 * band( abs( d.x ), 0.62, 0.06, 0.1 ) * easeIn( 0.2, 0.45, d.z ) );
+    v *= 1.0 - 0.6 * easeIn( 0.3, 0.75, d.x ) * ( 1.0 - easeIn( 0.25, 0.6, z ) );                  // the side away from the lamp
+    v *= 1.0 - 0.55 * band( abs( d.y ), 0.46, 0.06, 0.12 ) * easeIn( 0.2, 0.45, d.z );
+    return max( 0.07, v * ( 1.0 - 0.5 * band( abs( d.x ), 0.62, 0.07, 0.1 ) * easeIn( 0.2, 0.45, d.z ) ) );
   }`,
   band: `${GLSL}
   float light( vec3 d ) {

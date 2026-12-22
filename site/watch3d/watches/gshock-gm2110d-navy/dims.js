@@ -12,9 +12,9 @@ export const D = {
   faceZ: 10.6,          // [M] the bezel's top: backZ + thickness
 
   // --- the octagon ring on top (bezel.js): hairline face, mirror flanks. Quarter outline as corners; octagon() gives it whole
-  faceCorners: [[10.3, 19.9], [20.05, 8.4]],    // [R] the face's edge: the corner between 12 and 1:30, and between 1:30 and 3
-  ringCorners: [[10.75, 20.4], [20.6, 8.7]],    // [R] the ring's foot, 0.5 further out
-  bow: 0.4,             // [R] how far each side bulges between its corners
+  faceCorners: [[10.2, 19.4], [20.0, 8.5]],    // [R] the face's edge: the corner between 12 and 1:30, and between 1:30 and 3
+  ringCorners: [[10.4, 20.15], [20.35, 8.65]],  // [R] the ring's foot, 0.75 further out at 12 and 6, 0.2 to 0.35 elsewhere
+  bow: [0.1, 0.62, 0.1, 0.15],   // [R] how far a side bulges between its corners: slanted, at 12 or 6, slanted, at 3 or 9
   cornerR: 1.0,         // [E] the corners' rounding, in plan
   ringZ: 8.0,           // [R] the ring's foot, where the skirt begins (WEBC side: 2.6 below the face)
   openR: 17.05,         // [R] the opening's edge on the face
@@ -86,7 +86,7 @@ export function octagon([a, b], { bow = D.bow, r = D.cornerR, grow = 0, n = 24, 
   const P = [...base, ...base.map(([x, y]) => [-x, -y])].map(([x, y]) => { const l = Math.hypot(x, y); return [x + x / l * grow, y + y / l * grow]; });
   const N = P.length, sides = P.map((p, i) => {                                             // each side as an arc through its two corners
     const e = P[(i + 1) % N], L = Math.hypot(e[0] - p[0], e[1] - p[1]), nx = (e[1] - p[1]) / L, ny = -(e[0] - p[0]) / L;
-    return (t) => { const h = 4 * bow * t * (1 - t); return [p[0] + (e[0] - p[0]) * t + nx * h, p[1] + (e[1] - p[1]) * t + ny * h, L]; };
+    return (t) => { const h = 4 * (bow.length ? bow[i % 4] : bow) * t * (1 - t); return [p[0] + (e[0] - p[0]) * t + nx * h, p[1] + (e[1] - p[1]) * t + ny * h, L]; };
   });
   const out = [];
   for (let i = 0; i < N; i++) {

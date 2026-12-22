@@ -122,11 +122,11 @@ const fallEnd = d => 0.577 * d + 1.3 * (2 * (roll(d) ** 3 - roll(d) ** 4 / 2) + 
 // The three sides of the foot as circles through their corners. The distance is a soft maximum of theirs, softer further out, so that
 // the slope at 12 turns into the diagonal's in one broad sweep, as on FRONT.
 const SIDES = (() => {
-  const [a, b] = D.ringCorners, arc = (p, q) => {
-    const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l], R = (l * l / 4 + D.bow ** 2) / (2 * D.bow), m = mix(p, q, 0.5);
-    return { c: [m[0] - n[0] * (R - D.bow), m[1] - n[1] * (R - D.bow)], R };
+  const [a, b] = D.ringCorners, arc = (p, q, bow) => {
+    const l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [-(q[1] - p[1]) / l, (q[0] - p[0]) / l], R = (l * l / 4 + bow ** 2) / (2 * bow), m = mix(p, q, 0.5);
+    return { c: [m[0] - n[0] * (R - bow), m[1] - n[1] * (R - bow)], R };
   };
-  return [arc([-a[0], a[1]], a), arc(a, b), arc(b, [b[0], -b[1]])];
+  return [arc([-a[0], a[1]], a, D.bow[1]), arc(a, b, D.bow[0]), arc(b, [b[0], -b[1]], D.bow[3])];
 })();
 function S([x, y]) {
   const d = SIDES.map(({ c, R }) => Math.hypot(x - c[0], y - c[1]) - R), most = Math.max(...d);

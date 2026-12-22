@@ -57,7 +57,7 @@ export async function buildBezel({ M, F }) {
   const rim = octagon(D.faceCorners, { grow: -CHAMFER }), bore = circle(D.openR + 0.1, 220), text = lettering();
   const face = flats([{ outer: rim, holes: [bore, ...text.map(l => l.outer)] }, ...text.flatMap(l => l.holes.map(h => ({ outer: h, holes: [] })))], D.faceZ);
   // brushed in circles about the dial's middle [M] "circular hairline finish"
-  const hairline = finishMaterial('grain', { color: 0xc6cbcd, roughness: 0.27, anisotropy: 0.8, measures: [0.07, 0, 0, 0], relief: 0.075, tone: 0.2, glare: 0.5 });
+  const hairline = finishMaterial('grain', { color: 0xabb1b3, roughness: 0.3, anisotropy: 0.74, measures: [0.07, 0, 0, 0], relief: 0.07, tone: 0.2, glare: 0.4 });
   add(face, hairline, 'face');
 
   // The engraving: leaning polished walls down to a pale, matt floor.
@@ -73,12 +73,13 @@ export async function buildBezel({ M, F }) {
   const N = 10;
   add(ring(N + 1, (i, j) => { const t = i / N, s = t ** 1.7, z = D.faceZ - CHAMFER - t * (D.faceZ - CHAMFER - D.ringZ + under); return [top[j][0] + (foot[j][0] - top[j][0]) * s, top[j][1] + (foot[j][1] - top[j][1]) * s, z]; }), F.steel, 'flank');
 
+  // (A lathe's profile faces up when it runs inward.)
   // The opening: a polished lip, the black ring, and the pale slope seen through the glass's edge down to the flange.
   const lip = 0.1, z = D.faceZ, r = D.openR;
-  add(lathe([[[r, z - lip], [r + lip, z]], [[r, z - 1.5], [r, z - lip]]], { segs: 220 }), F.steel, 'lip');
+  add(lathe([[[r + lip, z], [r, z - lip]], [[r, z - lip], [r, z - 1.5]]], { segs: 220 }), F.steel, 'lip');
   add(lathe([[[r + 0.02, D.glassTop - 0.12], [D.glassR - 0.02, D.glassTop - 0.12]], [[D.glassR - 0.02, D.glassTop - 0.12], [D.glassR - 0.02, D.glassUnder]]], { segs: 160 }), M.gasket, 'gasket');
-  const slope = new THREE.MeshPhysicalMaterial({ color: 0xaeb9c1, metalness: 0.9, roughness: 0.32 });
-  add(lathe([[[D.flangeTopR - 0.05, D.flangeTopZ - 0.03], [D.flangeTopR, D.flangeTopZ]], [[D.flangeTopR, D.flangeTopZ], [D.glassR, D.glassTop - 0.75]]], { segs: 160 }), slope, 'glass seat');
+  const slope = new THREE.MeshPhysicalMaterial({ color: 0x9fabb2, metalness: 0.25, roughness: 0.45 });   // stands for the glass's bright cut edge, so it is pale and not a mirror
+  add(lathe([[[D.glassR, D.glassTop - 0.75], [D.flangeTopR - 0.02, D.flangeTopZ + 0.02]]], { segs: 220 }), slope, 'glass seat');
 
   // The glass: flat, with a cut edge; it only adds its reflections.
   const b = D.glassBevel, g1 = D.glassTop;
