@@ -144,7 +144,7 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   }
   // --- near end face: seen above the tongue through the notch before it ---------------------------------------------------------
   patch(out.ao, 25, 5, (i, j) => { const w = (i / 12 - 1) * hw(v.s0), n = lerp(Math.abs(w) > tw(v.s0) ? side(v.s0) - drop * (Math.abs(w) - tw(v.s0)) / o.chamfer - 0.02 : top(w, v.s0) - e - 0.02, -o.down + r * 0.3, j / 4); return [w, v.start(n), n]; },
-    { flip: true, uv: (p) => [(p[2] + seed) / BRUSH_TILE, (p[0] + seed) / BRUSH_TILE], color: (p, i, j) => [0.14, 0.08, 0.05, 0.04, 0.04][j] });   // deep between two links: it leans back and would mirror the lamps above
+    { flip: true, uv: (p) => [(p[2] + seed) / BRUSH_TILE, (p[0] + seed) / BRUSH_TILE], color: (p, i, j) => [0.5, 0.34, 0.2, 0.08, 0.04][j] });   // lit at its upper edge, dark at its foot, as on the maker's front picture
 
   // --- the part of the tongue that shows in the notch before it: it runs on under the bevel, and darkens in the last bit before
   // it. The page's own shadow is grainy in so narrow a slot, so this list takes none (bracelet.js).
