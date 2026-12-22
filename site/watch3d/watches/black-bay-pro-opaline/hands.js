@@ -31,15 +31,15 @@ const SECONDS = {
   edge: [[0.255, -D.secondsTail, 0.03], [0.255, -0.6], [0.147, -0.4], [0.147, 7.977, 0.04], [1.19, 9.02, 0.04], [0.147, 10.063, 0.04], [0.147, D.secondsLen, 0.03]],
   lume: [[0, 8.135, 0.02], [0.885, 9.02, 0.03], [0, 9.905, 0.02]],
 };
-// NOT IN DIMS: top of the seconds hand (D.secondsZ is 8.76). In the maker's close-up its bar runs level into the centre cap, so it
-// lies just under D.capZ. It keeps 0.2 from the crystal.
-const SECONDS_Z = 8.92;
+// NOT IN DIMS: tops of the seconds hand and of the cap (D.secondsZ is 8.76, D.capZ 8.98). In the maker's close-up the hand's bar runs
+// level into the cap, so it lies 0.02 under it, as high as 0.2 of air under the crystal allows.
+const SECONDS_Z = 8.93, CAP_Z = 8.95;
 // The turned hubs, [E] between the hands' heights in dims.js: each a little thicker than its hand, 0.1 of air between them.
 const HUB = {
   collar: { r: D.hubGmtR, z0: 7.28, z1: 7.62 },                                       // under the yellow bar, black in the steep view
   hour: { r: D.hubHourR, z0: 7.83, z1: D.hourZ + 0.02 },
   minute: { r: D.hubMinuteR, z0: 8.19, z1: D.minuteZ + 0.02 },
-  cap: { r: D.capR, z0: 8.56, z1: D.capZ },
+  cap: { r: D.capR, z0: 8.56, z1: CAP_Z },
 };
 const POST_R = 0.86;               // [E] the still post inside them
 const PIN = { r: 0.1, hole: 0.22, deep: 0.07 };      // [R] the bright pin in the cap and the dimple round it
@@ -53,7 +53,10 @@ function mirrored(right) {
 
 const uvGeo = (P, N) => {
   const g = new THREE.BufferGeometry(), U = [];
-  for (let i = 0; i < P.length; i += 3) U.push(P[i], P[i + 1]);        // uv in mm: the grain's scale
+  for (let i = 0; i < P.length; i += 3) {                              // uv in mm, the grain's scale: along and up the walls, x and y on the faces
+    const l = Math.hypot(N[i], N[i + 1]);
+    if (l > 0.8) U.push((P[i + 1] * N[i] - P[i] * N[i + 1]) / l, P[i + 2]); else U.push(P[i], P[i + 1]);
+  }
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
@@ -117,10 +120,16 @@ function plate({ edge, lume }, z0, z1, faults) {
 function disc({ r, z0, z1 }, { rim = 0.045, r0 = 0, inner = POST_R - 0.1 } = {}) {
   return lathe([[[inner, z0], [r - 0.02, z0]], [[r - 0.02, z0], [r, z0 + 0.02]], [[r, z0 + 0.02], ...arc(r - rim, z1 - rim, rim, 0, Math.PI / 2, 5)], [[r - rim, z1], [r0, z1]]], { segs: 96 });
 }
-/** Turned pieces carry their own uv; the grain wants mm. */
+/** Turned pieces carry their own uv; the grain wants mm: round and up their walls, x and y on their flat faces. */
 function inMm(g) {
-  const flat = g.toNonIndexed(), p = flat.attributes.position, U = [];
-  for (let i = 0; i < p.count; i++) U.push(p.getX(i), p.getY(i));
+  const flat = g.toNonIndexed(), p = flat.attributes.position, n = flat.attributes.normal, U = [];
+  for (let i = 0; i < p.count; i += 3) {
+    const wall = Math.abs(n.getZ(i) + n.getZ(i + 1) + n.getZ(i + 2)) < 1.8, a0 = Math.atan2(p.getY(i), p.getX(i));
+    for (let k = i; k < i + 3; k++) {
+      const x = p.getX(k), y = p.getY(k), a = Math.atan2(y, x), turn = Math.round((a0 - a) / (2 * Math.PI)) * 2 * Math.PI;
+      if (wall) U.push((a + turn) * Math.hypot(x, y), p.getZ(k)); else U.push(x, y);
+    }
+  }
   flat.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   for (const k of Object.keys(flat.attributes)) if (!['position', 'normal', 'uv'].includes(k)) flat.deleteAttribute(k);
   return flat;
@@ -172,7 +181,7 @@ export function buildHands({ M, F, renderer, report }) {
   const hour = hand('hour', [['frame', merge([hourPlate.frame, inMm(disc(HUB.hour))]), black], ['lume', hourPlate.lume, F.lume, false]]);
   const minute = hand('minute', [['frame', merge([minutePlate.frame, inMm(disc(HUB.minute))]), black], ['lume', minutePlate.lume, F.lume, false]]);
   // The cap is flat with a rounded rim; in its middle a dimple, and in that the bright end of the pin.
-  const top = D.capZ, low = top - PIN.deep, dimple = lathe([[[PIN.hole + 0.02, top], [PIN.hole, top - 0.02]], [[PIN.hole, top - 0.02], [PIN.hole, low]], [[PIN.hole, low], [0, low]]], { segs: 40 });
+  const top = CAP_Z, low = top - PIN.deep, dimple = lathe([[[PIN.hole + 0.02, top], [PIN.hole, top - 0.02]], [[PIN.hole, top - 0.02], [PIN.hole, low]], [[PIN.hole, low], [0, low]]], { segs: 40 });
   const pin = lathe([[[PIN.r, low - 0.01], [PIN.r, top - 0.03]], [[PIN.r, top - 0.03], [PIN.r * 0.75, top - 0.012], [PIN.r * 0.4, top - 0.003], [0, top]]], { segs: 32 });
   const seconds = hand('seconds', [['frame', merge([secondsPlate.frame, inMm(disc(HUB.cap, { rim: 0.06, r0: PIN.hole + 0.02 })), inMm(dimple)]), black],
     ['lume', secondsPlate.lume, F.lume, false], ['pin', pin, F.steel, false]]);

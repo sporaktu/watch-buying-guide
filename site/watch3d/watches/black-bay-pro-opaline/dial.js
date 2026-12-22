@@ -468,9 +468,9 @@ function rehautMesh(F, aniso) {
   x.fillStyle = 'rgba(40,44,52,0.26)'; x.fillRect(0, up(D.trackR) - 2.5, wide, 5);
   for (let i = 0; i < 60; i++) {
     const w = (i % 5 ? D.tickW + 0.05 : D.hourW + 0.03) * kx, y0 = up(D.trackR), y1 = Math.max(4, up(i % 15 ? D.tickR0 : D.shortBlockR0));
-    for (const [grow, a] of [[0, 0.13], [3, 0.08], [7, 0.05]]) {       // three widths, for a soft edge
-      x.fillStyle = `rgba(40,44,52,${a})`;
-      for (const v of [ux(i * 6), ux(i * 6) - wide]) x.fillRect(v - w / 2 - grow, y1, w + 2 * grow, y0 - y1);
+    for (let k = 0; k < 9; k++) {        // nine sizes laid over each other, for a soft edge
+      x.fillStyle = `rgba(40,44,52,${0.042 - 0.003 * k})`;
+      for (const v of [ux(i * 6), ux(i * 6) - wide]) x.fillRect(v - w / 2 - k, Math.max(2, y1 - 2 * k + 6), w + 2 * k, y0 - Math.max(2, y1 - 2 * k + 6));
     }
   }
   x.fillStyle = x.strokeStyle = 'rgba(40,44,52,0.042)';       // SWISS MADE; sixteen overlapping strokes make each letter
