@@ -21,7 +21,10 @@ const WHITE = 2.4, FLOOR = 1.1, CARD = 0.015, BEHIND = 0.07;
 // Two black cards, traced from the crescents on the maker's front picture of the bezel: for each clock angle psi,
 // the range of theta the card covers. Rows of [psi, from, to], degrees.
 const RIGHT_CARD = [[58, 118, 118], [70, 78, 134], [84, 36, 122], [100, 28, 104], [116, 20, 62], [130, 18, 34], [142, 22, 22]];
-const LOW_CARD = [[168, 12, 12], [184, 8, 28], [202, 8, 56], [218, 10, 94], [228, 14, 106], [240, 14, 84], [256, 13, 50], [272, 14, 28], [288, 18, 18]];
+// The lower-left card starts well off the axis (seen face on: the outer half of the dome, where the maker's front has
+// its crescent). Where it reached in to the axis, the three-quarter view mirrored it in the crest of the dome and drew
+// one black ring between the bezel and the rehaut.
+const LOW_CARD = [[168, 70, 70], [184, 62, 86], [202, 54, 108], [218, 50, 122], [228, 50, 126], [240, 54, 114], [256, 56, 92], [272, 52, 68], [288, 46, 46]];
 
 /** How much of the card `rows` covers the direction (theta, psi), 0..1. */
 function card(rows, theta, psi, soft = 3.5) {
@@ -101,8 +104,11 @@ function bake(renderer, level) {
  * rest is pale.
  */
 function flankLight(theta) {
-  let v = mix(0.9, 1.3, smooth(86, 100, theta));
-  v = mix(v, 0.62, smooth(132, 170, theta));
+  // below the dark band: a bright line, then a steady fall to grey, so the curve of the flank reads from any side
+  let v = mix(0.9, 1.5, smooth(68, 82, theta));
+  v = mix(v, 1.0, smooth(88, 104, theta));
+  v = mix(v, 0.56, smooth(108, 134, theta));
+  v = mix(v, 0.34, smooth(136, 165, theta));
   return mix(v, 0.07, band(theta, 59, 9, 7));
 }
 

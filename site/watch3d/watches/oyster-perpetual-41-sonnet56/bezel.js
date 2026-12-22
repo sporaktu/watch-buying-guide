@@ -240,8 +240,8 @@ function crystal(M) {
   // NOT IN DIMS: the three reflection strengths, the edge's tint and opacity
   // low reflection on the flat faces so the dial stays crisp; the chamfer's is lower still, or it lays a bright
   // green arc on the dial at the edge of the glass (0.05 still showed one in the front three-quarter view)
-  M.crystal.specularIntensity = 0.04;
-  M.crystalInner.specularIntensity = 0.025;
+  M.crystal.specularIntensity = 0.012;       // higher, and its reflection pales the whole dial from the 6 o'clock side
+  M.crystalInner.specularIntensity = 0.008;
   const glint = M.crystal.clone();
   glint.specularIntensity = 0.008;
   g.add(part(lathe([[[R, U], [R, T - c]], [[R - c, T], [0, T]]], { segs: 180 }), M.crystal, 'crystalTop', { order: 20 }));

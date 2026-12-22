@@ -97,9 +97,13 @@ export function lugUnder(y) {
   return D.caseBottom + (D.lugTipUnder - D.caseBottom) * t ** 1.5;
 }
 
-/** Half width of the case outline (crown side) at distance |y|: a fit to the straight-on photo. */
+/**
+ * Half width of the case outline (crown side) at distance |y|: a fit to the straight-on photo. The narrowing towards
+ * the lug tips splits the difference between the maker's upper and lower lugs (its lower tips sit about 0.7 mm low),
+ * so the width across both pairs is within 3% of the maker's front.
+ */
 export function flankX(y) {
-  return D.caseR - 0.448 * (Math.hypot(y, 8) - 8);
+  return D.caseR - 0.422 * (Math.hypot(y, 8) - 8);
 }
 
 /** The list of dimension rules that do not hold. Empty means the numbers are consistent. */
