@@ -160,7 +160,7 @@ export function buildCase({ F, report }) {
   const rings = lathe([[[rim, D.bandTop], [D.casingR, D.bandTop]], [[D.casingR, 0], [rim, 0]]], { segs: 180 });
   add(merge([q, mirrored(q, -1, 1), mirrored(q, 1, -1), mirrored(q, -1, -1), rings]), F.steel, 'band and lugs');
   // the wall round the movement, from under the dial to the back
-  add(lathe([[[D.casingR, D.bandTop + 0.02], [D.casingR, -0.05]]], { segs: 128 }), F.dark, 'casing wall');
+  add(lathe([[[D.casingR, D.bandTop + 0.02], [D.casingR, -0.05]]], { segs: 128 }), F.casing, 'casing wall');
   for (const s of [1, -1]) {
     const bar = new THREE.CylinderGeometry(D.barR, D.barR, 2 * D.lugIn + 0.5, 20, 1); bar.rotateZ(Math.PI / 2); bar.translate(0, s * D.barY, D.barZ);
     add(bar, F.steel, 'spring bar');

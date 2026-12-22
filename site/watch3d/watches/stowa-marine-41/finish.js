@@ -43,6 +43,7 @@ export function makeFinish(M) {
   F.satin = M.brushed;                                               // the kit's satin steel, as it is
   mat('blast', metal(0xb4b6b9, 0.5));                                // engraved grounds, floors of slots
   mat('dark', new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
+  mat('casing', new THREE.MeshStandardMaterial({ color: 0x85878b, metalness: 0.7, roughness: 0.55 }));   // the case's inside wall beside the movement: turned steel in shade
   mat('gasket', M.gasket.clone());
   // --- the mesh: polished round wire, darkened by vertex colour where it dives under its neighbours
   mat('wire', lifted(metal(COL.steel, 0.16), 0.085, 0.07)).vertexColors = true;

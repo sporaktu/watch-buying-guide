@@ -84,12 +84,15 @@ block at 6; small seconds `60 10 20 30 40 50`. Hour numerals 1 to 12 without 6. 
 
 Back ring, seen from the back, clockwise from just right of 12, one between each pair of notches: `No 001`, `5 ATM WATERPROOF`,
 `STAINLESS STEEL`, `HANDWINDING`, `SAPPHIRE CRYSTAL`, `STOWA. SINCE 1927`, `MADE IN GERMANY`, `MARINE ORIGINAL`. The number is each
-watch's own; 001 is the one in the maker's picture. [R]
+watch's own; 001 is the one in the maker's picture. [R] The maker's rendering spells `HANDWINIDING`, a slip; the real watch in
+Monochrome's photograph (review-6) has `HANDWINDING`. [P]
 
 Movement: the script Stowa engraved and filled with gold; `SEVENTEEN` over `17 JEWELS`; `SWISS`. [R], [P]
 
 Clasp: the pictures show no engraving on the bracelet's clasp. It is left plain. Crown: its face is a plain disc in the maker's
 picture; left plain.
+
+Leather strap: the script Stowa engraved on the folding clasp's frame, and pressed large into the lining of the long piece. [R]
 
 ## Behaviour
 
