@@ -316,10 +316,12 @@ function body(o, put, piece, rows, cols, fade, skip) {
   put.skin.grid(G.under, (i, j) => skip('under', rows[i].s, rows[i + 1].s, xs[j], xs[j + 1]));
   for (const k of [0, 2]) { put.skin.grid(G.sides[k]); put.skin.grid(G.flank[k]); }
 
-  // the full-width part's end face, against the shoulders
+  // the full-width part's end face, against the shoulders: it has the strap's own outline, so no daylight shows past its edge
   if (piece.shear) {
-    const r = rows[0], w = piece.width(0) / 2 - 0.1, b = piece.band(0) / 2, T = r.hT - r.hB, n = [0, -T, -SHEAR];
-    for (const sg of [-1, 1]) put.skin.grid([[at(r, sg * b, r.hB, n, 0.5), at(r, sg * w, r.hB, n, 0.5)], [at(r, sg * b, r.hT + strip(o, 1, 1) - r.dip, n, 0.1), at(r, sg * w, r.hT + strip(o, 1, 1) - r.dip, n, 0.1)]]);
+    const r = rows[0], w = piece.width(0) / 2, b = piece.band(0) / 2, T = r.hT - r.hB, n = [0, -T, -SHEAR], top = r.hT + strip(o, 1, 1) - r.dip, line = [];
+    for (let i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; line.push([w - EDGE + EDGE * Math.sin(a), top - EDGE + EDGE * Math.cos(a)]); }
+    for (let i = 0; i <= 4; i++) { const a = i / 4 * Math.PI / 2; line.push([w - EDGE_IN + EDGE_IN * Math.cos(a), r.hB + EDGE_IN - EDGE_IN * Math.sin(a)]); }
+    for (const sg of [-1, 1]) put.skin.grid(line.map(([x, h]) => [b, x].map(v => at(r, sg * v, h, n, mix(0.5, 0.1, (h - r.hB) / (top - r.hB))))));
   }
 }
 
