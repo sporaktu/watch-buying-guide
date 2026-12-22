@@ -117,7 +117,7 @@ All on 22 December 2026, on an NVIDIA GeForce RTX 5090, clock 10:08:30.
 | Check | Result |
 |---|---|
 | Six views, strict, studio light and display-case light (tools/watch3d-shots.sh) | exit 0, 367,382 triangles, 94 draw calls, 0 warnings |
-| Night view, strict | exit 0; only lume glows |
+| Night view, strict; the Steel Dial by night as well | exit 0; only lume glows, and the Steel Dial's black dots do not |
 | Sixteen close-ups, strict | exit 0 |
 | Polished faces going black, both lights | none |
 | Hands, running seconds, both pushers, reset while running, W key, with real pointer events | 13 of 13, and the W key |
