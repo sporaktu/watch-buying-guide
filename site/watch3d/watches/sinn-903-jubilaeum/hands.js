@@ -8,9 +8,7 @@ import { TAU, lathe, polyArea, insetPoly, bevelPlate, merge, xform } from '../..
 import { D } from './dims.js';
 import { BEAT } from './chrono.js';
 
-// NOT IN DIMS: the hour hand's tip is 8.1 from its hub, not 7.95: 8.10 on Sinn's picture and 8.12 on the studio photograph
-// (gp-903-ti-ii-card.jpg), each at its own ruler.
-const HOUR_LEN = 8.1;
+const HOUR_LEN = D.hourLen;
 
 // How thick each hand is; the top faces are in dims.js.
 const THICK = { hour: 0.22, minute: 0.22, chrono: 0.15, sub: 0.18 };

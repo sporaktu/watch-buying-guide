@@ -21,17 +21,12 @@ import { checkBand } from '../../kit/knuckle.js';
 import { BAND, bandWidth, rowsAt, rowsOf, solveBand, spanOf } from './band.js';
 import { D, lugTop, lugUnder } from './dims.js';
 
-// NOT IN DIMS: height of pin 0. band.js has D.barZ, 0.1, which lays the end link 1.6 to 2.2 mm lower than Sinn's side
-// render. Outline of s3.png against white, z at y 22, 23, 24, 25 and 26: 3.9, 3.0, 2.0, 1.35 and 0.6 (mean of both ends,
-// raised 0.15 so that the picture's lug line falls on dims.js's lugTop); with the pin at 1.5 the tops are at 3.2, 2.55, 1.9,
-// 1.15 and 0.4, and band.js's limit on how far the band stands over the lugs still holds.
-const PIN0_Z = 1.5;
 
-/** band.js's figures with this file's pin 0. The loop check in node changes one of these to see a check fail. */
-export const BRACELET = { ...BAND, pin0: [D.barY, PIN0_Z] };
+/** The band this file and clasp.js build. The loop check in node changes one of these to see a check fail. */
+export const BRACELET = { ...BAND };
 
 // --- sizes only this file uses, mm
-// NOT IN DIMS: the seams lean. On the back render a seam lies 0.17 mm nearer the case for each mm further out from the
+// The seams lean. On the back render a seam lies 0.17 mm nearer the case for each mm further out from the
 // middle, in rows 0, 1, 3 and 4 (gaps between links traced at 23.47 px/mm: y 36.3 in the middle row, 36.0 to 35.3 across the
 // outer one; 30.65 to 30.1 across the satin one), and is square in row 2. The front render and the flat-laid sister
 // bracelet show the same lean.

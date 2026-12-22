@@ -16,9 +16,7 @@ import { script } from './emblem.js';
 
 const HALF = D.dialR;            // the canvases cover this much each way
 const COLOUR_PX = 4096, SURFACE_PX = 2048, BRUSH_PX = 2048;
-// NOT IN DIMS: the white circle is at r 14.19, not 14.27 (14.18 fitted on Sinn's picture and 14.17 on the studio photograph
-// gp-903-ti-ii-card.jpg, each about the circle's own centre; read upwards from the bezel's centre it comes out as 14.27).
-const RING_R = 14.19;
+const RING_R = D.ringR;
 const SUBS = [['nine', -D.subX, 0], ['three', D.subX, 0], ['six', 0, D.subY]];
 const GROOVE = { r: 3.25, pitch: 0.15 };                 // [R] the turned middle of a sub-dial, and its rings' distance
 
@@ -38,7 +36,7 @@ const SLIDE_SET = { 10: [0.17], 11: [0.08], 12: [0.14, 0.98], 13: [0.06, 0.98], 
 const HOUR_SET = { '1:10': [0, 1.03], '1:20': [0.14, 1.015], '1:30': [0.16, 1.03], '1:40': [0.13, 1.01], '1:50': [0.03, 1.065], '2:00': [0.07], '3:30': [-0.1, 1.01], '4:00': [-0.12],
   '4:30': [-0.03], '5:00': [0.04, 1.015], '6:00': [-0.03, 0.99], '7:00': [-0.09, 0.99], '8:00': [-0.15, 0.985], '9:00': [-0.04, 1.01] };
 
-// Figures drawn here and not by figures.js, whose 4 comes to a point and whose 7, 6 and 9 lean too far: on the dial and on
+// Figures drawn here as well as in figures.js, so that each can be set to its own printed width: on the dial and on
 // the slide-rule ring alike the 4 has a flat top and the 7 stands steeper (enlarged from Sinn's picture). Each is 1 tall
 // and w wide, runs of [x, y, corner radius]; o marks a closed one, which starts half way along a side.
 const loop = (w, y0, y1, r) => ({ o: 1, p: [[w / 2, y0], [w, y0, r], [w, y1, r], [0, y1, r], [0, y0, r], [w / 2, y0]] });

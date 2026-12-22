@@ -26,7 +26,7 @@ export const D = {
   bezelTop: 8.6,       // [R] its top edge: the wall is 3.55 tall (3.35 on the photograph, 3.7 on the render)
   bezelR: 20.5,         // [M] 41.0 across the flutes' tips
   flutes: 60,           // [R] counted on both front pictures: tips 6.0 degrees apart
-  fluteDepth: 0.44,     // [R] front render, at the top edge; each flute runs out to nothing at fluteZ0
+  fluteDepth: 0.465,    // [R] circles fitted to the tips and the hollows of the front render; each flute runs out at fluteZ0
   fluteZ0: 5.5,        // [R] the flutes' pointed lower ends
   bezelInnerR: 19.65,    // [R] front render: the polished top slopes in to here, a dark line, then the crystal
   bezelLipZ: 8.8,      // [E] height of the polished top at its inner edge
@@ -42,18 +42,18 @@ export const D = {
   flangeZ1: 7.3,       // [E] ...this high: a slope of 24 degrees
   // --- crown (case.js) on the 3 o'clock axis; screw-down [P] ---
   crownZ: 2.2,         // [R] side render: a little under the middle of the flank
-  crownR: 2.85,          // [R] 5.7 across the teeth
+  crownR: 2.97,          // [R] 5.94 across the teeth on the front, back and side renders
   crownX0: 20.5,        // [R] the toothed body from here...
   crownX1: 23.4,        // [R] ...to here, then a polished dome with a raised S
   crownCapX: 24.6,      // [R] front render: top of the dome
-  crownTeeth: 30,       // [E] the case's builder counts them on the side render
+  crownTeeth: 24,       // [R] counted on the unrolled side render
   // --- pushers (case.js) on radial axes 30 degrees above and below 3 o'clock ---
-  pusherDeg: 30.4,      // [R]
+  pusherDeg: 30.0,      // [R] front and back renders, about the bezel's fitted centre
   pusherZ: 2.2,        // [R] side render
-  pusherStemR: 1.3,     // [R]
+  pusherStemR: 1.45,    // [R] 1.42 on the front render, 1.48 on the back
   pusherCapR: 2.0,     // [R] 2.09 on the side render, 1.95 on the photograph
-  pusherCap0: 21.7,     // [R] the cap's underside, from the watch's axis...
-  pusherCap1: 24.5,     // [R] ...and its flat end
+  pusherCap0: 21.9,     // [R] the cap's underside, from the watch's axis...
+  pusherCap1: 24.7,     // [R] ...and its flat end: 24.77, 24.67 and 24.6 on the front, back and side renders
   pusherTravel: 0.6,    // [E]
   // --- case back (back.js): everything below underZ ---
   backR: 19.15,         // [R] 38.2 to 38.6 across on the two back pictures
@@ -72,7 +72,7 @@ export const D = {
   dialZ: 5.9,           // [E] the dial's flat face
   dialR: 16.7,          // [E] its rim, under the slide-rule ring
   dialSeenR: 16.3,      // [R] front render
-  ringR: 14.27,         // [R] front render: the fine white circle between the slide-rule scale and the hour scale
+  ringR: 14.19,         // [R] 14.18 fitted on the front render, 14.17 on the studio photograph: the fine white circle inside the slide rule
   subX: 8.3,            // [R] centres of the sub-dials at 9 (-x) and 3 (+x)
   subY: -8.07,           // [R] centre of the sub-dial at 6
   subR: 4.34,           // [R]
@@ -85,7 +85,7 @@ export const D = {
   minuteZ: 7.55,        // [E]
   chronoZ: 7.9,         // [E]
   capZ: 8.15,           // [E] top of the centre pin
-  hourLen: 7.95,        // [R] 152 px at 18.87
+  hourLen: 8.1,         // [R] 8.10 and 8.12 on the same two pictures
   minuteLen: 12.15,     // [R] 227 px
   chronoLen: 12.65,      // [R] 239 px, to the point of the red arrow
   chronoTail: 4.0,      // [R]
@@ -164,7 +164,7 @@ export function checkDims() {
   need(glassInner(0) - D.capZ >= 0.3, `only ${(glassInner(0) - D.capZ).toFixed(2)} mm between the hands and the crystal`);
   need(glassInner(D.chronoLen) - D.chronoZ >= 0.2, 'the chronograph hand touches the crystal');
   need(D.subHandLen < D.subR, 'a sub-dial hand is longer than its sub-dial');
-  need(D.crownZ + D.crownR < D.bezelZ0 + 0.1, 'the crown is taller than the flank');
+  need(D.crownX0 - 0.3 > D.bezelR - 0.17 * (8.26 - D.crownZ - D.crownR), 'the crown touches the bezel');   // the bezel's wall leans in towards its foot
   need(D.crownX0 > D.bandR && D.pusherCap0 - D.pusherTravel > D.bandR + 0.3, 'a pusher or the crown is inside the case');
   const a = D.pusherDeg * Math.PI / 180, capY = D.pusherCap0 * Math.sin(a) - D.pusherCapR * Math.cos(a);
   need(capY - D.crownR >= 1.0, `only ${(capY - D.crownR).toFixed(2)} mm between a pusher and the crown`);

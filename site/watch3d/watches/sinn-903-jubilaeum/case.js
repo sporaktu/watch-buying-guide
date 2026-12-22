@@ -12,27 +12,24 @@ import { crownS } from './emblem.js';
 
 const T = 1 / BRUSH_TILE, INNER = D.lugGap / 2, ROOT = 7.8;   // the lug's outer edge leaves the flank's circle at |y| ROOT, by a tangent
 
-// NOT IN DIMS: the lug's top is not level across. It leans outward by some 20 degrees and ends in a second, steeper
+// The lug's top is not level across. It leans outward by some 20 degrees and ends in a second, steeper
 // polished facet before the satin begins (s3.png shows both as bands; front.png shows the facet as the dark strip along
 // the lug). dims.lugTop runs between the two edges. Heights by |y|:
 const TOP_IN = [[10.6, 4.9], [15.6, 4.9], [16.6, 4.78], [17.85, 4.34], [18.63, 4.0], [19.6, 3.52], [20.6, 2.98], [21.58, 2.44], [22.56, 1.8], [23.54, 1.08], [24.25, 0.52]];   // at x = 11
 const TOP_OUT = [[10.6, 4.9], [12.6, 4.78], [13.6, 4.62], [14.6, 4.42], [15.57, 4.1], [16.57, 3.68], [17.57, 3.27], [18.54, 2.85], [19.52, 2.4], [20.5, 1.93], [21.47, 1.42], [22.45, 0.88], [23.2, 0.5]];
 const SATIN = [[10.6, 4.9], [11.7, 4.74], [12.9, 4.46], [13.6, 4.22], [14.6, 3.84], [15.57, 3.45], [16.57, 3.07], [17.54, 2.65], [18.5, 2.2], [19.5, 1.74], [20.5, 1.2], [21.45, 0.57], [22.4, -0.1], [22.8, -0.38]];
-// NOT IN DIMS: the underside lies up to 0.8 below dims.lugUnder in the middle of the lug, and runs level by the tip.
+// The underside lies up to 0.8 below dims.lugUnder in the middle of the lug, and runs level by the tip.
 const UNDER = [[10.6, 0], [11.7, -0.01], [12.6, -0.12], [13.6, -0.36], [14.6, -0.63], [15.6, -0.92], [16.6, -1.26], [17.5, -1.65], [18.5, -2.07], [19.5, -2.47], [20.47, -2.88], [21.44, -3.28], [22.1, -3.47], [22.8, -3.5]];
 const TIP_UNDER = -3.5;
-// NOT IN DIMS: the lug from above, x by |y|: the edge between its two polished faces, and the satin's. Read on all four
+// The lug from above, x by |y|: the edge between its two polished faces, and the satin's. Read on all four
 // lugs of front.png (and the satin's on rs.png too), each picture scaled by its own lug tips, 48.5 apart. Against
 // dims.lugOuterX the satin edge is up to 0.35 further out by the bezel and 0.1 further in at the tip.
 const EDGE_TOP = [[ROOT, 18.25], [9.2, 17.6], [10.6, 16.93], [12, 16.25], [13, 15.78], [14.2, 15.29], [15.4, 14.85], [16.6, 14.51], [17.8, 14.21], [19, 13.98], [20.2, 13.78], [21.4, 13.6], [22.6, 13.42], [24.25, 13.2]];
 const EDGE_OUT = [[ROOT, 18.25], [9.2, 17.66], [10.6, 17.08], [12.5, 16.35], [14.4, 15.74], [15.2, 15.47], [16, 15.23], [16.8, 15.02], [17.6, 14.85], [18.4, 14.67], [19.2, 14.53], [20, 14.42], [20.8, 14.3], [21.6, 14.21], [22.4, 14.14], [24.25, 14.02]];
 
-const CROWN_R = 2.97;        // NOT IN DIMS: 5.94 across the teeth on the front, back and side renders (dims has 2.85)
-const TEETH = 24;            // NOT IN DIMS: counted, 24 (dims has 30)
+const CROWN_R = D.crownR, TEETH = D.crownTeeth;
 const TOOTH = 0.3;           // depth of a tooth, side render
-const PUSHER_DEG = 30.0;     // NOT IN DIMS: both axes, front and back renders about the bezel's fitted centre (dims 30.4)
-const CAP0 = 21.9, CAP1 = 24.7;   // NOT IN DIMS: the caps' flat ends read 24.77 on the front render, 24.67 on the back, 24.6 on the side (dims 21.7, 24.5)
-const STEM_R = 1.45;         // NOT IN DIMS: 1.42 on the front render, 1.48 on the back (dims has 1.3)
+const PUSHER_DEG = D.pusherDeg, CAP0 = D.pusherCap0, CAP1 = D.pusherCap1, STEM_R = D.pusherStemR;
 const EDGE = 0.06;           // the bright broken edge round a lug's end face
 const BACK_R = 19.3;         // the lugs reach in to here below the flank; the case back's edge stands at 19.15
 
@@ -211,7 +208,7 @@ function body(F, solid) {
 function crown(F, solid) {
   const g = new THREE.Group(), pos = [], nor = [], tex = [], col = [], idx = [];
   g.name = 'crown';
-  const R = CROWN_R, V = R - TOOTH, step = TAU / TEETH, land = 0.045 / R, zEnd = D.crownX1, zBack = 20.28;   // NOT IN DIMS: the teeth's back ends, 45 degree cuts from here
+  const R = CROWN_R, V = R - TOOTH, step = TAU / TEETH, land = 0.045 / R, zEnd = D.crownX1, zBack = 20.28;   // [R] zBack: the teeth's back ends, 45 degree cuts from here
   const quad = (p, shade, out) => {
     const e = [0, 1, 2].map(k => p[1][k] - p[0][k]), f = [0, 1, 2].map(k => p[2][k] - p[0][k]), o = pos.length / 3;
     let v = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
