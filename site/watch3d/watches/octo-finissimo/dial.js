@@ -151,7 +151,7 @@ function printed() {
  * the lacquer turns to grey granite at a slant. What shows of the grain in a close-up is a light and dark side given to each
  * bump in the black itself, even on average, so it cannot wash the dial out; it fades where a bump is smaller than a pixel.
  */
-const TOOTH = { bump: 0.085, depth: 0.25, sheen: 0.16, size: 0.11, shade: 1.0, black: 0x242526 };   // mm, lean, specular, mm [R], strength [E], colour
+const TOOTH = { bump: 0.085, depth: 0.25, sheen: 0.16, size: 0.11, shade: 1.1, black: 0x232526 };   // mm, lean, specular, mm [R], strength [E], colour
 function lacquerOf(F) {
   const m = F.dial.clone(), base = m.onBeforeCompile;
   m.vertexColors = true; m.specularIntensity = TOOTH.sheen;
@@ -161,7 +161,7 @@ function lacquerOf(F) {
     base.call(this, s, renderer);
     s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
 {
-  vec3 q = vTooth / ${TOOTH.size.toFixed(3)} + 300.0, w = fwidth( q ), t = tooth( q ) + 0.5 * tooth( q * 2.1 + 17.0 );
+  vec3 q = vTooth / ${TOOTH.size.toFixed(3)} + 300.0, w = fwidth( q ), t = tooth( q );
   diffuseColor.rgb *= max( 0.25, 1.0 + ${TOOTH.shade.toFixed(2)} * ( 1.0 - smoothstep( 0.3, 0.9, max( w.x, w.y ) ) ) * ( t.y - t.x ) );
 }`);
   };

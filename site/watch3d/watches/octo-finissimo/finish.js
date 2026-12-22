@@ -105,15 +105,20 @@ class Grained extends THREE.MeshPhysicalMaterial {
 varying vec3 vTooth;
 uniform vec2 grain;
 vec3 toothAt( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ) - 0.5; }
-vec3 tooth( vec3 p ) {
+vec3 toothOn( vec3 p ) {
   vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
   return mix( mix( mix( toothAt( i ), toothAt( i + vec3( 1, 0, 0 ) ), f.x ), mix( toothAt( i + vec3( 0, 1, 0 ) ), toothAt( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
     mix( mix( toothAt( i + vec3( 0, 0, 1 ) ), toothAt( i + vec3( 1, 0, 1 ) ), f.x ), mix( toothAt( i + vec3( 0, 1, 1 ) ), toothAt( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+}
+// three sizes of bump, each on a lattice turned away from the others, so no rows show
+vec3 tooth( vec3 p ) {
+  const mat3 A = mat3( 0.36, 0.48, - 0.8, - 0.8, 0.6, 0.0, 0.48, 0.64, 0.6 ), B = mat3( 0.6, - 0.64, 0.48, 0.0, 0.6, 0.8, - 0.8, - 0.48, 0.36 );
+  return 0.6 * toothOn( A * p ) + 0.6 * toothOn( B * p * 1.37 + 11.0 ) + 0.45 * toothOn( A * B * p * 2.1 + 29.0 );
 }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   vec3 q = vTooth / grain.x + 700.0, w = fwidth( vTooth / grain.x );
   float seen = 1.0 - smoothstep( 0.45, 1.5, max( w.x, max( w.y, w.z ) ) );
-  normal = normalize( normal + grain.y * seen * ( tooth( q ) + 0.5 * tooth( q * 2.3 + 40.0 ) ) );
+  normal = normalize( normal + grain.y * seen * tooth( q ) );
 }`);
   }
   customProgramCacheKey() { return 'octo-finissimo-grained'; }

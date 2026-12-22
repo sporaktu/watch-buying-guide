@@ -17,7 +17,7 @@ function topOutline() {
 }
 
 /** One corner, built at +x +y. P polished faces, B brushed ones. */
-function corner(P, B) {
+function corner(P, B, G) {
   const { flankX: X, lugX: L, lugInX: I, tabX, tabY, s0, s1, s2, s3, topZ, chamferLowZ: cz, lowTopZ: tz, facetLowZ: fz, footZ } = D;
   const at = (s, x, z) => [x, s - x, z], n45 = [R2, R2, 0], along = [-1, 1, 0], up = [0, 0, 1], w = D.edge;
   // polished bevel from the brushed top, and the riser under it
@@ -47,9 +47,12 @@ function corner(P, B) {
   P.edges([at(s1, L, tz), at(s2, L, tz), at(s3, L, fz), at(s3, L, footZ)], [1, 0, 0], i => [up, facet, n45][i], w);
   P.edges(S.map(s => at(s, L, underAt(s))), [1, 0, 0], i => { const k = slope(Math.min(S[i] + 0.04, D.u1 - 2e-3)); return [k, k, -1]; }, w);
   P.edges([at(s2, I, tz), at(s3, I, fz), at(s3, I, footZ)], [-1, 0, 0], i => [facet, n45][i], w * 0.7);
-  // walls of the tab's notch, open downwards and outwards
-  P.face([[tabX, tabY, topZ], [xT, tabY, topZ], [xL, tabY, cz], [xL, tabY, tz], [I, tabY, tz], [I, tabY, 0], [tabX, tabY, 0]], [0, 1, 0], [1, 0, 0]);
-  P.face([[tabX, tabY, topZ], [tabX, D.hoodY, topZ], [tabX, D.hoodEndY, D.hoodEndZ], [tabX, D.hoodEndY, HOOD_LOW], [tabX, HOOD_IN, HOOD_LOW], [tabX, HOOD_IN, 0], [tabX, tabY, 0]], [1, 0, 0], [0, 1, 0]);
+  // walls of the tab's notch, open downwards and outwards: polished where they stand over the tab, in the gap's shade beside it
+  P.face([[tabX, tabY, topZ], [xT, tabY, topZ], [xL, tabY, cz], [xL, tabY, tz], [tabX, tabY, tz]], [0, 1, 0], [1, 0, 0]);
+  G.face([[tabX, tabY, tz], [I, tabY, tz], [I, tabY, 0], [tabX, tabY, 0]], [0, 1, 0], [1, 0, 0]);
+  const fall = D.hoodY + (topZ - tz) * (D.hoodEndY - D.hoodY) / (topZ - D.hoodEndZ);   // where the hood's slope passes the tab's top
+  P.face([[tabX, tabY, topZ], [tabX, D.hoodY, topZ], [tabX, Math.min(fall, D.hoodEndY), Math.max(tz, D.hoodEndZ)], ...(tz < D.hoodEndZ ? [[tabX, D.hoodEndY, tz]] : []), [tabX, tabY, tz]], [1, 0, 0], [0, 1, 0]);
+  G.face([[tabX, tabY, tz], ...(tz < D.hoodEndZ ? [] : [[tabX, fall, tz], [tabX, D.hoodEndY, D.hoodEndZ]]), ...(tz < D.hoodEndZ ? [[tabX, D.hoodEndY, tz]] : []), [tabX, D.hoodEndY, HOOD_LOW], [tabX, HOOD_IN, HOOD_LOW], [tabX, HOOD_IN, 0], [tabX, tabY, 0]], [1, 0, 0], [0, 1, 0]);
   P.edge([tabX, tabY, topZ], [xT, tabY, topZ], up, [0, 1, 0], w * 0.7);
   P.edge([tabX, tabY, topZ], [tabX, D.hoodY, topZ], up, [1, 0, 0], w * 0.7);
 }
@@ -104,9 +107,9 @@ function crown(P, K, G) {
 
 export function buildCase({ F }) {
   const g = new THREE.Group(), P = new Faces(), B = new Faces(), K = new Faces(), G = new Faces();
-  for (const [sx, sy] of CORNERS) { const m = mirror(sx, sy); P.place(m); B.place(m); corner(P, B); }
+  for (const [sx, sy] of CORNERS) { const m = mirror(sx, sy); P.place(m); B.place(m); G.place(m); corner(P, B, G); }
   for (const sy of [1, -1]) { P.place(mirror(1, sy)); hood(P); }
-  P.place(null); B.place(null);
+  P.place(null); B.place(null); G.place(null);
   flank(P, B, 1); flank(P, B, -1);
   B.plate(D.topZ, false, WALL_R, topOutline());
   G.turned([[WALL_R, 0, -1, 0], [WALL_R, D.topZ, -1, 0]], 96);   // the plain wall round the movement
