@@ -48,7 +48,7 @@ export function urlOf(page, params){
 // before). The page links make a step (main.js). On a brand's page a change to the filters makes it the list's address.
 export function setAddress(page, params){
   const to = urlOf(page, params);
-  if (to === location.pathname + location.search && !location.hash) return;
+  if (to === location.pathname + location.search) return;
   try { history.replaceState(history.state, '', to); } catch (e) {}
 }
 // Which page's address the brand list's filters write.

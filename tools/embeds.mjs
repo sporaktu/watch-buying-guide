@@ -386,7 +386,7 @@ function startStaticServer() {
     const srv = http.createServer((req, res) => {
       const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
       if (urlPath === '/__blank__') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('<!doctype html><html><body></body></html>'); return; }
-      let filePath = path.join(SITE, urlPath === '/' ? 'index.html' : urlPath);
+      let filePath = path.join(SITE, urlPath.endsWith('/') ? urlPath + 'index.html' : urlPath);
       if (!filePath.startsWith(SITE)) { res.writeHead(403); res.end(); return; }
       try {
         if (existsSync(filePath)) {

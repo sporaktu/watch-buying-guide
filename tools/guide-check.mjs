@@ -62,7 +62,8 @@ const OLD = [
   ['benchmarks/#picks', 'picks/', seen(el('h1'))],
   ['?dial=1&gl=0#picks?f=travel', 'picks/?f=travel', `${pressed('#pfilter')} === 'travel'`],
   // What stays where it is
-  ['?dial=1&gl=0', '?dial=1&gl=0', `!!${el('#dial svg')}`, { exact: true }],
+  // a number has always been turned into the dial's name
+  ['?dial=1&gl=0', '?dial=slide-rule-chronograph&gl=0', `!!${el('#dial svg')}`, { exact: true }],
   ['?dial=black-bay-chrono&gl=0', '', `/Black Bay/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['?dial=explorer&view=back&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
   ['?dial=explorer&full=1&gl=0', '', `/Explorer/.test(${el('#dialName')}.textContent)`, { home: true }],
@@ -245,7 +246,7 @@ const PARTS = {
     await t.open('brands/', `document.querySelector('#rows .row[data-b]')`);
     await t.page.evaluate(`(document.getElementById('rows').scrollIntoView(), true)`);
     if (t.phone) await t.page.evaluate(`(document.querySelector('.dock-secs').click(), true)`);
-    await t.until(`document.querySelector('.rail-fld select')`);
+    await t.until(`document.querySelector('.rail-fld option[value="all"]')`);
     const set = (label, value) => `const s = [...document.querySelectorAll('.rail-fld')].find(f => f.firstChild.textContent === ${J(label)}).querySelector('select'); s.value = ${value}; s.dispatchEvent(new Event('change', { bubbles: true }))`;
     await t.expect('the bar: all brands', set('Show', J('all')), 'brands/?show=all', `document.querySelectorAll('#rows .row[data-b]').length === 24`);
     await t.expect('the bar: a price', set('Price', `document.querySelectorAll('#tabs button')[2].dataset.t`), /^brands\/\?(?=.*show=all)(?=.*tier=)/, `document.querySelectorAll('#rows .row[data-b]').length > 0`);

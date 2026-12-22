@@ -30,7 +30,7 @@ const PART = ORDER[0];
 // before, not a new one. paged: the reader followed a page link.
 async function follow({y = null, back = y != null, paged} = {}){
   if (PART) await ensure(PART);
-  const q = new URLSearchParams(location.search), at = parseSharePath();
+  const q = new URLSearchParams(location.search), at = parseSharePath(), part = location.hash.slice(1);
   // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a new
   // one, a bare address keeps the filter the reader last used, and the address is made to say it.
   const said = [...q.keys()].some(k => !['pick', 'model'].includes(k));
@@ -59,7 +59,7 @@ async function follow({y = null, back = y != null, paged} = {}){
     } else to = said ? $('rows') : null;
   }
   if (back) { if (y != null) scrollTo(0, y); return; }
-  if (location.hash.length > 1 && PART !== 'lab') to = document.getElementById(location.hash.slice(1)) || to;   // lab.js follows #lab-<model>
+  if (part && PART !== 'lab') to = document.getElementById(part) || to;   // lab.js follows #lab-<model>
   if (to) to.scrollIntoView({block: 'start'});
   // After a page link the keyboard moves to the first card or row of the page, as after "Show more".
   if (paged) { const f = document.querySelector(PART === 'picks' ? '#picks .card' : '#rows .row:not(.head)'); if (f) quietFocus(f); }
