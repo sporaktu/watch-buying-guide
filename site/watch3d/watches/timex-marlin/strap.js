@@ -337,7 +337,7 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
   { const h = S.holeS[o.inUse]; place('long', h + 0.5, 0, 1.7, 1.3, 0, 0.06, 0.25); }
 
   // ---------------------------------------------------------------- the loops: the first sewn into the short piece, the second free on it
-  const loopY = [0, 6.3];
+  const loopY = [0, 6.3], rims = [];
   o.loops.forEach((back, nth) => {
     const u = S.uP - back, q = S.loop(u), s = 2 * S.half - u, fl = frame('long', s), h = Math.max(fl.h, half.short(u)), air = 0.06, X = h + air, hi = S.lift(s) + top('long', s) + air, R = fl.r + 0.35, w = o.loopW / 2, bev = 0.34, fixed = nth === 0;
     const low = fixed ? -0.1 : -(under('short', u) + (back < BACK_IN + w ? STEP : 0)) - air, thinner = fixed ? 0.6 : 0.8, path = [], put = (x, y, nx, ny) => path.push([x, y, nx, ny]);
@@ -350,8 +350,8 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
     const up = [0, q.N[0], q.N[1]], T = o.loopT, cols = [...range(90, 0, 4).map((a) => [-(w - bev) - bev * Math.sin(a * DEG), T - bev + bev * Math.cos(a * DEG), -(w - bev) - bev * a * DEG]), ...range(-(w - bev), w - bev, 6).slice(1, -1).map((a) => [a, T, a]), ...range(0, 90, 4).map((a) => [w - bev + bev * Math.sin(a * DEG), T - bev + bev * Math.cos(a * DEG), w - bev + bev * a * DEG])];
     const mid = run[n - 1] / 2, mw = MAPS.loops.w, mh = MAPS.loops.h;
     leather.loops.push(sheet(n, cols.length, (i, j, out) => pos(i, cols[j][0], cols[j][1], out), (i, j, t) => { t[0] = (mw / 2 + run[i] - mid) / mw; t[1] = (loopY[nth] + 3.15 + cols[j][2]) / mh; }, up));
-    edge.push(sheet(n, 2, (i, j, out) => pos(i, (w - 0.1) * (2 * j - 1), 0, out), null, up.map((v) => -v)));
-    for (const k of [1, -1]) edge.push(sheet(n, 4, (i, j, out) => { const [a, t] = [[w - 0.1, 0], [w, 0.1], [w - 0.015, (T - bev) * 0.55], [w, T - bev + 0.01]][j]; pos(i, k * a, t, out); }, null, [0, q.T[0] * k, q.T[1] * k]));
+    rims.push(sheet(n, 2, (i, j, out) => pos(i, (w - 0.1) * (2 * j - 1), 0, out), null, up.map((v) => -v)));
+    for (const k of [1, -1]) rims.push(sheet(n, 4, (i, j, out) => { const [a, t] = [[w - 0.1, 0], [w, 0.1], [w - 0.015, (T - bev) * 0.55], [w, T - bev + 0.01]][j]; pos(i, k * a, t, out); }, null, [0, q.T[0] * k, q.T[1] * k]));
   });
 
   // ---------------------------------------------------------------- the quick-release bar's knob, standing in a small slot on the inside of each piece
@@ -404,7 +404,8 @@ export async function buildStrap({ M, F, D, S, renderer, report }) {
   const inRoom = (m, studio, box, key) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `marlin ${key}`; return keep(m); };
   add(leather.long, hide(maps.long), 'strap-long'); add(leather.short, hide(maps.short), 'strap-short'); add(leather.loops, hide(maps.loops), 'strap-loops');
   add(lining, inRoom(new THREE.MeshPhysicalMaterial({ color: TAN, ...napMaps, metalness: 0, roughness: 0.8, specularIntensity: 0.4 }), 0.16, 0.18, 'lining'), 'strap-lining');
-  add(edge, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.strapEdge, metalness: 0, roughness: 0.62, specularIntensity: 0.32 }), 0.3, 0.36, 'edge'), 'strap-edges');
+  const cut = add(edge, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.strapEdge, metalness: 0, roughness: 0.62, specularIntensity: 0.32 }), 0.3, 0.36, 'edge'), 'strap-edges');
+  add(rims, cut.material, 'strap-loops, edges');       // named after the loops: the wrist view slides the strap through them by these names
   add(dark, keep(new THREE.MeshStandardMaterial({ color: 0x0b0a0a, metalness: 0, roughness: 0.85, side: THREE.DoubleSide })), 'strap-holes', false);
   add(thread, inRoom(new THREE.MeshPhysicalMaterial({ vertexColors: true, ...twistMaps, metalness: 0, roughness: 0.65, specularIntensity: 0.6 }), 0.3, 0.36, 'thread'), 'strap-stitches', false);
   const word = add(stamp, inRoom(new THREE.MeshStandardMaterial({ color: STAMP, map: keep(raw(sc, cw, ch, M.maxAniso, { srgb: true })), normalMap: keep(raw(sn, cw, ch, M.maxAniso)), metalness: 0, roughness: 0.75, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), 0.16, 0.18, 'stamp'), 'strap-stamp', false); word.renderOrder = 2;

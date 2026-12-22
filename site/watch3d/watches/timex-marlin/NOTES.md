@@ -61,6 +61,15 @@ the loops, the tip, and that the strap stays within 0.25 mm of the rigid buckle.
 The loop is as long as a 193 mm wrist needs, so the strap closes on its seventh hole. Seven holes can be counted in a picture; the last two and
 the strap's length are worked out from the maker's range of wrists, 150 to 205 mm.
 
+Figures kept in the parts, marked `NOT IN DIMS` there. `strap.js`: the black leather's turned end 6.9 from the bar, its end over the bar 15.9 from the
+watch's middle, 0.25 clear of the case, TIMEX on the lining 14.5 by 3.0 and GENUINE LEATHER 18.9 by 1.68. `buckle.js`: arms 1.25 wide, their
+ends 1.35 behind the pivot, corners 2.2 outside and 1.1 inside, tang 1.84, TIMEX 10.7 by 1.55; the bar's thickness, 1.85, is an estimate.
+
+The word before GENUINE LEATHER on the lining ends in ED and is in no picture whole, so it is left out.
+
+The mesh names matter: the wrist view slides the long half through the buckle to suit the wrist, and sorts small pieces by the first word of their
+name. The loops' cut edges are therefore `strap-loops, edges`. As part of `strap-edges` they slid away and left the loops hollow.
+
 ## Tricks, stated
 
 - **Polished steel** mirrors a mostly empty room here, and faces turned from every lamp would go black. Their darkest reflections are lifted to a

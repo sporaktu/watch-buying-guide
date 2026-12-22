@@ -21,7 +21,7 @@ export const COL = {
  *   studio, box   the room's middle brightness in the studio and in the display case
  * Night leaves next to no room at all, and there the lift goes with it.
  */
-export function lifted(m, studio = 0.16, box = 0.1) {
+export function lifted(m, studio = 0.16, box = 0.17) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
