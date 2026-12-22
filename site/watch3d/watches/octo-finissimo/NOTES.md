@@ -11,8 +11,9 @@ Bulgari's own straight-on back, true side and flattened front pictures.
 
 - The reference, 40 mm, 6.40 mm, the matte black dial and the BVL 138 are right. The launch reports' 5.25 mm is wrong: the
   maker's page says 6.40, and Monochrome's author confirms the correction.
-- **The links are flat, not rounded.** They are satin blocks with sharp edges, round only at the ends of their flanks. The
-  standard for "one smooth band" is Bulgari's side picture, where the flat links stand at small angles to each other.
+- **The links are flatter than the brief's "slim and rounded".** On the real watch they are satin blocks with fairly sharp edges, round at the
+  ends of their flanks. The model keeps that shape but rounds the ends more than the maker's side picture (0.7 and 0.6 mm, against about
+  0.4) and crowns the tops by about 0.2 mm, so that the draped band passes the kit's own limits for one smooth band.
 - **No lume.** The watch has none, so nothing glows in the night view.
 - **No strap switch.** Steel comes on the bracelet only.
 
@@ -61,6 +62,64 @@ None on the watch, none in the model.
   the lamps; without it the flat faces go black there. On the wrist that share is off.
 - The big facets are flat in outline and bowed in their normals by 2 to 3 degrees at the edges, so that a reflection slides across
   them. Every sharp edge carries a hair-thin polished line, 0.05 mm wide.
+- The bezel's three bright sectors (at 12, half past 4 and half past 7, as on Bulgari's front picture) come from two soft lamps worked out in its
+  own material (`Swept` in `finish.js`), as a share of the light already there. They turn with the view.
 - The front glass reflects less than the kit's, or it greys the black dial at a slant.
 - The black dial and the blasted ring get their tooth from their normals only.
+- The back glass's reflection is capped, or a white patch hides the rotor's name in the display case.
 - The case's inner wall, the gaps and the engravings' floors are dark or grey surfaces, not computed shadows.
+
+## Light
+
+`about.light` is unchanged. The watch brings its own room for polished steel (above); the satin, the dial and the movement use the kit's.
+
+## Estimates
+
+- Heights inside the head: dial face 3.42, applied parts' tops 3.56, flange 3.86, glass underside 4.27 mm; each could be 0.2 off.
+- The movement: the plates' heights inside the maker's 2.23 mm, the wheels' tooth counts, the balance's swing (4.6 rad each way), and the
+  hairspring's turns (14) and colour (steel grey). No picture shows the last two.
+- The clasp's inside: the blades' thickness (0.62) and their wave, the groove's depth (0.42), the engraving's depth (0.06). Its layout was
+  read off the blue sister, 103431.
+- The drape: the loop is 63 by 45 mm outside, a wrist of about 17 cm. Nine links a half, as on Bulgari's own pictures; full-size bracelets in
+  press photographs show about thirteen.
+- The small seconds' height above the dial, the screws' depth, the hands' slope (7 degrees).
+
+## Known faults
+
+1. The bezel's sweep from light to dark is about 1.9 to 1; Bulgari's press picture, lit to be dramatic, shows 3.4 to 1.
+2. The bridges' stripes roll from light to dark about half as strongly as in Bulgari's picture (44 grey levels against 95).
+3. In the studio light the movement is a little blue (16 levels); in the display case it is neutral.
+4. The far corner of each link is rounder than on the real one (`ROUND.far` in `links.js`), the price of the smooth band.
+5. In the Side view from afar the wrist-side edge of a link or two breaks into fine teeth.
+6. The end link stands slightly proud of the first link, because its face runs flush with the lug.
+
+## Not done
+
+The clasp does not open, the crown does not turn or pull, and links cannot be added. No other bracelet or strap: the steel watch has none.
+
+## Measures
+
+2,426 lines in 14 JavaScript files; 238,755 triangles, 100 draw calls, 7 textures by day. By part (triangles, draw calls): case 19,184, 8;
+bezel 20,128, 7; dial 13,588, 6; hands 4,512, 8; back 16,511, 8; movement 105,054, 44; bracelet 41,988, 7; clasp 17,790, 12. The page shows the
+watch after 1.5 s here.
+
+## Checks run on the finished watch
+
+Headless Chromium on ANGLE, NVIDIA GeForce RTX 5090, 1440 x 900, clock at 10:08:30, 22 December 2026:
+
+- strict six views, by day and with `night=1`: exit 0, 0 warnings; the strict run fails, exit 1, when a dimension is broken on purpose;
+- loop check: PASS at the kit's own limits (ripple 0.062, step 0.042); it fails with `segments=3`; `checkDims()` holds;
+- no polished face near black, in the six views, in the display case and in the studio light;
+- behaviour: the hands at four pinned times, the pinned rotor still, six steps a second, a press on the back turns the rotor and it runs down;
+- the wrist view from its four stops, and the W key;
+- the flat dial with and without WebGL (software renderer), the page's console by day and at night: no messages;
+- the GMT-Master II unchanged (736,705 triangles, 253 draw calls); nothing under `kit/` or `tools/` touched;
+- `node tools/data.mjs --check`, `node tools/embeds.mjs --check`.
+
+Close-up cameras (azimuth, elevation, distance, target): dial 0,14,42,0,0,3.5; small seconds 0,20,34,-3,-4,3.5; corner 30,-28,42,13,15,2; lug
+48,35,46,14,-16,2; crown 68,12,46,18,0,2; bezel -28,30,44,-12,-12,3; clasp 180,30,60,0,0,-30; side 90,4,130,0,0,-18; and with the bracelet off:
+movement 180,0,75,0,0,0; rotor 172,-8,44,-9,8,0; balance 188,10,44,9,-9,0; engraving 172,8,46,15,0,0.
+
+## Not checked
+
+Frame rate, Firefox, Safari, a real phone. Whether 103297 was still sold in December 2026.
