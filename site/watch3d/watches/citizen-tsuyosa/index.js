@@ -74,16 +74,18 @@ export async function build({ M, renderer, frozen = false, model }) {
   }
   const release = (face) => {
     for (const p of Object.values(face.parts)) if (p.dispose) p.dispose();
-    face.group.removeFromParent();
     const gone = new Set(), drop = (x) => { if (x && !shared.has(x) && !gone.has(x)) { gone.add(x); x.dispose(); } };
-    face.group.traverse((o) => {
-      drop(o.geometry);
-      for (const m of [].concat(o.material || [])) {
-        if (shared.has(m) || gone.has(m)) continue;
-        for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture) drop(t);   // not the room it mirrors
-        drop(m);
-      }
-    });
+    for (const { group: g } of Object.values(face.parts)) {
+      g.removeFromParent();
+      g.traverse((o) => {
+        drop(o.geometry);
+        for (const m of [].concat(o.material || [])) {
+          if (shared.has(m) || gone.has(m)) continue;
+          for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture) drop(t);   // not the room it mirrors
+          drop(m);
+        }
+      });
+    }
   };
 
   const make = async (parts, into, own, model) => {
@@ -134,7 +136,9 @@ export async function build({ M, renderer, frozen = false, model }) {
       const next = await makeFace(m);
       if (ticket !== asked || disposed) { release(next); return false; }
       if (face) release(face);
-      face = next; group.add(face.group);
+      face = next;
+      // Each part stands in the watch by itself: flat.js takes the hands' pictures by hiding every group but the one that holds them.
+      for (const p of Object.values(face.parts)) group.add(p.group);
     }
     wears = m;
     account();
