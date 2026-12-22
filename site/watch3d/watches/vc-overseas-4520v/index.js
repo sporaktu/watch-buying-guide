@@ -45,6 +45,7 @@ export async function build({ M, renderer, frozen = false }) {
   // Night: the blue-green of the maker's lume in the markers, the hour hand and the minute hand, sampled on a dealer's
   // picture in the dark. Set before any part clones M.lume.
   M.lume.userData.lume = { color: '#20d0c8', strength: 1 };
+  M.lume.color.set(0xf3f5f4);   // by day the inlays are plain white, not the kit's cream
   const F = makeFinish(M), built = {};
   for (const [name, load, fn] of [...HEAD, ...WORN]) {
     try {
