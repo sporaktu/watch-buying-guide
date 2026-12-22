@@ -37,12 +37,11 @@ Built by Claude Opus 5.6 on 2026-12-21, branch `sporaktu/tudor-ranger-39`. Picke
 
 ## What is modelled
 
-- Case with diagonal satin on the lug tops, lengthwise satin on the flanks, satin
-  bevels; screw-down crown with flat lands and the Tudor rose in relief; no crown guards.
+- Case with diagonal satin on the lug tops, lengthwise satin on the flanks, satin bevels; screw-down crown with flat lands and the Tudor rose in relief; no crown guards.
 - Satin bezel with a polished edge; tall box crystal with a domed top; the pale ring and dark ring seen through its foot.
 - Domed matt dial with raised black numerals and bars and domed hour dots; brushed rehaut.
 - Three hands and their stacked hubs; a red needle on the seconds hand.
-- Solid case back with 150 flat teeth and its engraved text.
+- Solid case back with 150 flat teeth and its engraved text (solid on the real watch too, so there is no movement to show).
 - Three-link bracelet of single bars, each with a round about its screw, screw heads on the 6 o'clock side of the links.
 - T-fit clasp: cover, catch plate, folding blades, cross plate, the sliding block with its coil spring.
 
@@ -60,7 +59,20 @@ Built by Claude Opus 5.6 on 2026-12-21, branch `sporaktu/tudor-ranger-39`. Picke
 
 ## Straps
 
-STRAPS_HERE
+Two, chosen from the viewer's Strap list or with `&strap=<id>`:
+
+- **`steel` (default):** the three-link satin bracelet with the T-fit clasp, as on M79950-0008. `bracelet.js`, `clasp.js`,
+  figures in `band.js`.
+- **`fabric`:** the green fabric strap with the sand stripe and red edges, as on M79950-0011. One length of cloth that runs
+  behind the case, a satin frame buckle with a shield-like edge, a tongue, two bar keepers. `strap.js`, `buckle.js`, figures in
+  `strapband.js`.
+
+`index.js` builds the head once. `setStrap(id)` builds the new strap whole, swaps it in and only then frees the old one's
+own things, so a strap that fails to build leaves the old one on.
+
+On the fabric strap these are read off Tudor's pictures: the widths, the stripe, the holes, the outlines of the buckle and
+the keepers. These are **estimated**: the cloth's thickness (1.2 mm), every height and side view, the spring bars and the
+tongue. No marking is visible on the buckle in Tudor's pictures, so it is plain.
 
 ## Behaviour
 
@@ -122,7 +134,8 @@ Unchanged: `about.light` is not used.
 
 ## Not done
 
-NOTDONE_HERE
+- The black dial (M79950-0001) and the 36 mm.
+- The T-fit clasp does not slide or open, and the crown does not unscrew.
 
 ## Measures
 

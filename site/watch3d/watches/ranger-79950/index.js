@@ -13,6 +13,8 @@
 //   back.js      back       case back below z = 0 inside backR: coin edge, engraved ring, plain centre
 //   bracelet.js  bracelet   both end links, links 0 to 4 of both halves, screws, dark fillers. Fills report.bracelet
 //   clasp.js     clasp      everything between the two pins N: hinge pieces, catch plate, cover, T-fit block, blades
+//   strap.js     strap      the fabric strap worn instead of the bracelet, one length that runs behind the case
+//   buckle.js    buckle     its frame buckle, tongue and two bar keepers, placed on strap.js's path (strapband.js)
 // WHERE TWO PARTS MEET, one of them sinks 0.2 mm or more into the other, hidden from every side. Whose job it is:
 //   case / bezel      bezel.js: a skirt at bezelNeckR - 0.3 goes down to caseTop - 0.25 inside the case. The 0.04 line
 //                     between caseTop and bezelZ0 stays visible outside it. The case's top is closed from bezelNeckR - 1 out
@@ -35,6 +37,8 @@ export const about = {
   label: '3D model of a satin steel field watch with a warm beige dial, black 3, 6, 9 and 12 numerals, arrow-shaped hands and a three-row steel bracelet. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Tudor Ranger 39 mm, ref. 79950, "Dune white" dial.',
+  // What Tudor sells this dial on, its own first: the steel bracelet (M79950-0008) and the fabric strap (M79950-0011).
+  straps: [{ id: 'steel', name: 'Steel bracelet' }, { id: 'fabric', name: 'Green fabric strap' }],
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -44,38 +48,91 @@ const PARTS = [
   ['dial', () => import('./dial.js'), 'buildDial'],
   ['hands', () => import('./hands.js'), 'buildHands'],
   ['back', () => import('./back.js'), 'buildBack'],
-  ['bracelet', () => import('./bracelet.js'), 'buildBracelet'],
-  ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
+// Each strap with its own clasp or buckle, built after the head and swapped by setStrap without touching it.
+const STRAPS = {
+  steel: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
+  fabric: [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']],
+};
 
-/** frozen: the time is pinned for a screenshot; nothing may then move by dt (nothing here does). */
-export async function build({ M, renderer, frozen = false }) {
+/** frozen: the time is pinned for a screenshot; nothing may then move by dt (nothing here does).
+ *  strap: which of about.straps to wear (the first by default). */
+export async function build({ M, renderer, frozen = false, strap = about.straps[0].id }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  applySteel(M);
+  const freeSteel = applySteel(M);
   applyLume(M);
 
-  const built = {};
-  for (const [name, load, fn] of PARTS) {
-    // A part that fails is left out and named, so one bad file never blanks the watch. The checks fail on the warning.
-    try {
-      const mod = await load();
-      const part = await mod[fn]({ M, renderer, frozen, report });
-      if (!part || !part.group) throw new Error('it built nothing');
-      group.add(part.group);
-      built[name] = part;
-    } catch (err) {
-      report.warnings.push(`${name}: left out (${err.message})`);
+  /** Builds a list of parts into `into`. A part that fails is left out and named, so one bad file never blanks the
+   *  watch; the checks fail on the warning. */
+  const make = async (list, into, own) => {
+    const parts = {};
+    for (const [name, load, fn] of list) {
+      try {
+        const part = await (await load())[fn]({ M, renderer, frozen, report: own });
+        if (!part || !part.group) throw new Error('it built nothing');
+        into.add(part.group);
+        parts[name] = part;
+      } catch (err) {
+        own.warnings.push(`${name}: left out (${err.message})`);
+      }
     }
-  }
-
-  const tick = (date, dt, camera) => {
-    for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
+    return parts;
   };
-  // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
-  const dispose = () => { for (const part of Object.values(built)) if (part.dispose) part.dispose(); };
+  const head = await make(PARTS, group, report);
+  const headWarnings = report.warnings.slice();
 
-  report.parts = Object.keys(built);
-  return { group, tick, press: [], dispose, report };
+  // What the strap owns is freed when it comes off; the kit's materials (M) and their textures stay, the head uses them.
+  const kit = new Set(Object.values(M).filter(v => v && (v.isMaterial || v.isTexture)));
+  for (const m of [...kit]) if (m.isMaterial) for (const t of Object.values(m)) if (t && t.isTexture) kit.add(t);
+  const release = (worn) => {
+    worn.group.removeFromParent();
+    for (const part of Object.values(worn.parts)) if (part.dispose) part.dispose();
+    const gone = new Set(kit), drop = (x) => { if (!gone.has(x)) { gone.add(x); x.dispose(); } };
+    worn.group.traverse((o) => {
+      if (o.geometry) drop(o.geometry);
+      for (const m of [].concat(o.material || [])) {
+        if (gone.has(m)) continue;
+        for (const t of Object.values(m)) if (t && t.isTexture) drop(t);
+        drop(m);
+      }
+    });
+  };
+  const wear = async (id) => {
+    const own = { warnings: [] }, g = new THREE.Group();
+    g.name = `worn: ${id}`;
+    return { id, group: g, own, parts: await make(STRAPS[id], g, own) };
+  };
+  // The strap's entries in the report replace the last one's; the head's stay.
+  const account = (worn) => {
+    for (const key of ['bracelet', 'strap', 'clasp', 'buckle']) delete report[key];
+    const { warnings, ...entries } = worn.own;
+    Object.assign(report, entries, { warnings: [...headWarnings, ...warnings], strapWorn: worn.id });
+    report.parts = [...Object.keys(head), ...Object.keys(worn.parts)];
+  };
+  let worn = await wear(STRAPS[strap] ? strap : about.straps[0].id);
+  group.add(worn.group);
+  account(worn);
+  let asked = 0, disposed = false;
+  /** Builds the other strap whole, then swaps it in. A later request, or the watch being freed, drops this one. */
+  const setStrap = async (id) => {
+    if (!STRAPS[id]) return false;
+    const ticket = ++asked;
+    if (worn.id === id) return true;
+    const next = await wear(id);
+    if (ticket !== asked || disposed) { release(next); return false; }
+    release(worn);
+    worn = next;
+    group.add(worn.group);
+    account(worn);
+    return true;
+  };
+
+  const parts = () => [...Object.values(head), ...Object.values(worn.parts)];
+  const tick = (date, dt, camera) => { for (const part of parts()) if (part.tick) part.tick(date, dt, camera); };
+  // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
+  const dispose = () => { disposed = true; for (const part of parts()) if (part.dispose) part.dispose(); freeSteel(); };
+
+  return { group, tick, press: [], dispose, report, get strap() { return worn.id; }, setStrap };
 }
