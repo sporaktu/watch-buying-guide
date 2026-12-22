@@ -25,22 +25,22 @@ export const D = {
   glassIn: 7.0,         // [E] underside of the crystal at the middle
   rehautR: 16.4, rehautFootR: 15.0,   // [R]
   // --- dial (radii from picture A, about the print's own centre) ---
-  dialZ: 4.6, dialThick: 0.4,         // [E]
+  dialZ: 4.6, dialThick: 0.35,        // [E] thin enough for the date disc to turn between it and the movement
   dialR: 15.3,          // [E] runs under the rehaut
-  barIn: 8.74, barOut: 13.07, barW: 0.41,       // [R] the long hour bars, full width
-  blockIn: 13.4, blockOut: 14.64, blockW: 0.36, // [R] the lume blocks outside them
-  tickIn: 13.27, tickOut: 14.45, tickW: 0.1,    // [R]
+  barIn: 8.77, barOut: 13.12, barW: 0.42,       // [R] the long hour bars, full width
+  blockIn: 13.4, blockOut: 14.67, blockW: 0.3, // [R] the lume blocks outside them
+  tickIn: 13.43, tickOut: 14.62, tickW: 0.11, tickShort: 13.87,   // [R] short: where the two beside SWISS and MADE end
   twelveX: 0.36,        // [R] each of the two bars at 12 stands this far from the middle
-  sixIn: 8.9, sixOut: 10.66,          // [R] the short bar at 6
-  sixDotIn: 14.55, sixDotOut: 14.8,   // [R]
-  dateY: -12.6, dateW: 2.2, dateH: 2.8, dateFrame: 0.2,   // [R] the window, and the bevel round it
-  logoY: 5.7, logoW: 5.15, logoCap: 1.35,       // [R] ORIS
-  line1Y: -6.0, line2Y: -7.0, lineCap: 0.7,     // [R] PROPILOT X, 5 DAYS
+  sixIn: 8.8, sixOut: 10.57,          // [R] the short bar at 6
+  sixDotIn: 14.44, sixDotOut: 14.71,  // [R]
+  dateY: -12.52, dateW: 2.35, dateH: 3.05, dateFrame: 0.21,   // [R] the window, and the bevel round it
+  logoY: 5.82, logoW: 5.15, logoCap: 1.35,       // [R] ORIS
+  line1Y: -5.86, line2Y: -6.85, lineCap: 0.59,     // [R] PROPILOT X, 5 DAYS
   // --- hands (lengths from the axis) ---
   handT: 0.2,           // [E]
   hourZ: 5.05, minuteZ: 5.4, secondZ: 5.75,     // [E] undersides
-  hourLen: 8.7, minuteLen: 13.5, secondLen: 13.9, secondTail: 2.7,   // [R]
-  hourW: 1.9, minuteW: 1.5,           // [R] greatest widths
+  hourLen: 8.7, minuteLen: 13.5, secondLen: 13.9, secondTail: 3.1,   // [R]
+  hourW: 1.7, minuteW: 1.56,           // [R] greatest widths
   capTop: 6.1,          // [E]
   // --- crown ---
   crownZ: 2.4,          // [R] height of its axis
