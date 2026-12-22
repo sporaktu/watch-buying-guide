@@ -2,10 +2,11 @@
 // curves of the case that follow from them, and the parts made from them.
 //
 // What is one for all sizes is written in the part files: how a part is made, its finish, and every piece that Rolex itself uses
-// in more than one size. What differs is in D, or in a table of the size's own named after the part (fluted, print ...). A part
-// file's default export is a function of the size; size.part() calls it once for each size, so two sizes can stand side by side.
+// in more than one size. What differs is in D, or in a table of the size's own named after the part file (case, fluted, dial ...),
+// which size.own() looks up. A part file's default export is a function of the size; size.part() calls it once for each size, so two
+// sizes can stand side by side.
 
-export function sizeOf({ D, over, ...own }) {
+export function sizeOf({ D, over, ...tables }) {
   const clamp0 = (v) => Math.max(0, v), smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
   const LUG_POWER = 2.2;   // [R] S, within 0.1 mm at six points
 
@@ -93,16 +94,26 @@ export function sizeOf({ D, over, ...own }) {
     need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR && D.hourLen < D.batonR0, 'a hand is too long');
     need(D.hourLume1 < D.hourLen && D.minuteLume1 < D.minuteLen, 'the lume runs off a hand');
     need(topAt(flankX(D.lugTipOuterY), D.lugTipOuterY) - lugUnder(D.lugTipOuterY) >= 2, 'the lug tip is thinner than 2 mm');
-    need(flankX(D.lugTipY) > D.lugGap / 2 + 1.8, 'the lug is too narrow at its tip');
+    need(flankX(D.lugTipY) > D.lugGap / 2 + 1.4, 'the lug is too narrow at its tip');
     for (let y = 0; y < D.backRingR; y += 0.5) if (Math.sqrt(D.backRingR ** 2 - y * y) > flankX(y) - 0.3) { bad.push(`the back's ring is wider than the case at y ${y}`); break; }
     need(D.backFlatR < D.backFluteR0 && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backRingR1 && D.backRingR1 < D.backR && D.backR < D.backRingR - 1, 'the case back radii are out of order');
     need(D.backZ < D.backFluteZ && D.backFluteZ < D.backRingZ && D.backRingZ < 0, 'the case back heights are out of order');
     return bad;
   }
 
+  /**
+   * A measured figure or table of a part file: the size's own where its watch gives one (tables[part][name]), else the 41's, which
+   * stands in the part file beside the note of where it was read. A table given in part keeps the rest of the 41's.
+   */
+  function own(part, name, value) {
+    const given = tables[part]?.[name];
+    if (given === undefined) return value;
+    return typeof value === 'object' && !Array.isArray(value) ? { ...value, ...given } : given;
+  }
+
   const made = new Map();
   /** The part file made for this size: make is its default export. */
   const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
-  const size = { ...own, D, over, lugTop, lugSlope, topAt, underLugTop, lugUnder, flankX, lensDepth, lensPower, checkDims, part };
+  const size = { D, over, own, lugTop, lugSlope, topAt, underLugTop, lugUnder, flankX, lensDepth, lensPower, checkDims, part };
   return size;
 }

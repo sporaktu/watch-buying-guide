@@ -16,19 +16,19 @@ export default (size) => {
 
   // NOT IN DIMS: the seat's wall. The flank leans in 0.2 at its top, which leaves no rim outside seatR (19.72); the bezel's
   // skirt is only 19.47 wide at the case top, so the wall can stand here.
-  const SEAT_R = 19.56;
-  const HOLE_R = 16;              // the hole in the seat's floor
+  const SEAT_R = size.own('case', 'SEAT_R', 19.56);
+  const HOLE_R = size.own('case', 'HOLE_R', 16);              // the hole in the seat's floor
   // NOT IN DIMS: the nose. The top keeps to lugTop() and topAt(), then rolls down to the facet's crease, where it is 63 to 67 degrees
   // steep [R, side view]: over the last 2.8 mm at the outer edge and 3 at the inner corner.
   const NOSE_OUT = 2.8, NOSE_IN = 3, NOSE_POWER = 2.2;
   // The crease's height across the lug: 0 at the inner corner, 0.28 past the middle, 0.15 at the flank, so the facet is a lens [E].
   const creaseZ = (u) => 0.94 * u - 0.79 * u * u;
   // NOT IN DIMS: the facet at the tip: 73 degrees steep on the side view, from the crease down to z -0.6, then a round of about 0.45.
-  const FACET_Z = -0.6, FACET_COT = 0.3, FACET_E = 23.695, ROUND_E = 23.22;
+  const FACET_Z = -0.6, FACET_COT = 0.3, FACET_E = D.lugTipY - 0.005, ROUND_E = D.lugTipOuterY - 0.2;
   // NOT IN DIMS: how far the flank's top and foot lie inside its widest line. The front view shows 0.1 to 0.15 of flank outside the
   // bright edge [R]; how the bow is spread over the height is estimated.
   const BARREL_TOP = 0.2, BARREL_FOOT = 0.07, BARREL_POWER = 2.5, BELLY = 0.45;
-  const RIM_R = 17.93, RIM_Z = 0.03, RIM_RISE = 0.65;   // [E] the underside comes down to the case back's ring in a cone
+  const RIM_R = size.own('case', 'RIM_R', 17.93), RIM_Z = 0.03, RIM_RISE = 0.65;   // [E] the underside comes down to the case back's ring in a cone
   const EDGE = 0.05;              // the broken edge round the tip, underneath and inside the lugs
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -238,7 +238,7 @@ export default (size) => {
 
   // --- the wall between the lugs ----------------------------------------------------------------------------------------
   // Read off the dealer's photograph g at about 88 pixels a mm: the slot 13.3 long, the figures 1.33 apart, the words 9.9 long.
-  const SLOT = { x: 6.65, z0: 1.4, z1: 2.52, deep: 0.4 };
+  const SLOT = size.own('case', 'SLOT', { x: 6.65, z0: 1.4, z1: 2.52, deep: 0.4 });
   const footZ = (x) => { const r = Math.hypot(x, Y1); return r < RIM_R ? RIM_Z : Math.min(lugUnder(Y1), RIM_Z + (r - RIM_R) * RIM_RISE); };
 
   /** The wall at y = Y1 as grids of rows; `slot` cuts the milled slot into it. */

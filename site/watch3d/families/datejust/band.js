@@ -16,7 +16,7 @@ export default (size) => {
   const { D, lugSlope, underLugTop } = size;
 
   /** Written figures, mm. S is the maker's side view, F its front, K two dealer photographs of one 126300 (research file). */
-  const BAND = {
+  const BAND = size.own('band', 'BAND', {
     pitch: 10.0,         // [R] S: screw to screw, 9.9 to 10.0: one link
     segments: 6,         // [R] K: links on the 12 o'clock half, pin 0 to pin 6, counted
     segmentsLower: 5,    // [R] K: and on the 6 o'clock half
@@ -40,7 +40,7 @@ export default (size) => {
     endGap: 0.16,        // [E] between a bar's crisp end and the next link's round (0.016 of the pitch)
     topGap: 0.10,        // [E] the end link's top sits this far below the lug tops
     pinBaseY: 25.45,     // [R] S: where along the lug-top line the first screw is hung (the line runs on past the tip)
-  };
+  });
 
   /** The three rows across the bracelet at width w: [{ index, outer, x0, x1 }], left to right, each inset by half the row gap. */
   function rowsAt(w, o = BAND) {

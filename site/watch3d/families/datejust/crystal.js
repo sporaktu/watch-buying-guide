@@ -14,7 +14,7 @@ export default (size) => {
 
   // Its section on S: flat to glassFlatR, a quarter of an ellipse to glassEdgeR, upright, then a foot that spreads to glassR beside
   // the bezel. On F the foot's top is the opaque ring at r 16.36 to 16.55 with a dark hairline inside it; the round is clear.
-  const RIM_R = 16.35, RIM_Z = 8.06, HAIR = 0.035, LINE_R = 15.98;
+  const RIM_R = size.own('crystal', 'RIM_R', 16.35), RIM_Z = size.own('crystal', 'RIM_Z', 8.06), HAIR = 0.035, LINE_R = size.own('crystal', 'LINE_R', 15.98);
   const dome = (n) => Array.from({ length: n + 1 }, (_, i) => {
     const t = Math.PI / 2 * i / n, a = D.glassEdgeR - D.glassFlatR, b = D.glassTop - D.glassEdgeZ;
     return [D.glassFlatR + a * Math.cos(t), D.glassEdgeZ + b * Math.sin(t)];

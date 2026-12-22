@@ -12,7 +12,7 @@ export default (size) => {
   const { D } = size;
 
   // NOT IN DIMS: the number of gutters. S shows them over 124 degrees; turned into angles, their spacing beats at 143 to 144.
-  const GUTTERS = 144;
+  const GUTTERS = size.own('back', 'GUTTERS', 144);
   const DEEP = 0.17;            // [E] a gutter's depth, square to the cone
   const LAND = 0.2;             // [E] the ridge left between two, as a share of the spacing
   const GRAIN = 37 * DEG;       // [R] K: the disc's grain lies this far off the bracelet's line, corrected for the slanting view

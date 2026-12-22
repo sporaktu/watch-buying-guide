@@ -35,7 +35,7 @@ export default (size) => {
   const CENTRE_GAP = 0.5, PIN_R = 0.18, PINS = [[1.78, 0.5], [1.87, -0.5]];
   // NOT IN DIMS: the links' width off F, the picture's depth taken out: 20.0 at 3.4 mm along the band from pin 0, 18.4 at 13.4,
   // 16.8 at 23.4; eased into the clasp's width.
-  const LINK_W0 = 20.55, LINK_TAPER = 0.165, TAPER_TO = 27;
+  const LINK_W0 = size.own('bracelet', 'LINK_W0', 20.55), LINK_TAPER = size.own('bracelet', 'LINK_TAPER', 0.165), TAPER_TO = size.own('bracelet', 'TAPER_TO', 27);
   const EDGE = 0.09;             // NOT IN DIMS: the thin bright edge between an outer bar's top and its polished side, F and E
   const HAIR = 0.10, HAIR_CENTRE = 0.12;       // edges beside the hairlines between the rows, F
   const CROWN_OUTER = 0.03, CROWN_CENTRE = 0.02;   // [E] fall of a top across its row: all but flat
@@ -45,7 +45,7 @@ export default (size) => {
 
   // The three joints nearest the clasp come apart: a slotted head on one side, the pin's plain end on the other (E, K). The
   // third of them is the clasp's. In a half's own frame the heads face -X: 9 o'clock above and, turned with it, 3 o'clock below.
-  const FIRST_SCREW = [4, 3], HEAD_SIDE = -1;
+  const FIRST_SCREW = size.own('bracelet', 'FIRST_SCREW', [4, 3]), HEAD_SIDE = -1;
   // NOT IN DIMS: E, against the round end of the bar (1.55): head 0.64 to 0.72 of it, plain end 0.42 to 0.45, slot 0.4 wide.
   const HEAD_R = 1.02, PIN_END_R = 0.68, SLOT_HALF = 0.19, HEAD_RIM = 0.05, HEAD_TOP = 0.055, HEAD_FLOOR = 0.022;
 
@@ -55,7 +55,7 @@ export default (size) => {
   const TAB_BLEND = 4.3;         // [E] the tab's underside starts to drop to a link's full depth this far before pin 0
   const SHOULDER_ROWS = R + GAP; // the shoulders stop here, a gap short of the first link's round
   // NOT IN DIMS: the two release slots of the spring bar on K: 1.25 by 2.4, open to the lug, 3.1 in from the shoulder's end.
-  const SLOT = { x: 8.1, y0: 19.35, y1: 20.6, deep: 0.8, barR: 0.36, collarR: 0.52 };
+  const SLOT = size.own('bracelet', 'SLOT', { x: 8.1, y0: 19.35, y1: 20.6, deep: 0.8, barR: 0.36, collarR: 0.52 });
 
   function linkWidth(s) {
     if (s <= TAPER_TO) return LINK_W0 - LINK_TAPER * s;

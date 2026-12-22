@@ -74,7 +74,7 @@ export default (size) => {
     x.restore();
   }
   // NOT IN DIMS: the four plain lines: left and right edge of each letter, mm, measured on N.
-  const LINES = [
+  const LINES = size.own('dial', 'LINES', [
     { text: 'OYSTERPERPETUAL', y: [5.24, 5.856], pv: 0.104, ph: 0.08, at: [-5.048, -4.504, -4.44, -3.884, -3.748, -3.212, -3.072, -2.564, -2.412, -1.932, -1.768, -1.208, -0.772, -0.192, -0.096, 0.38,
       0.548, 1.112, 1.24, 1.82, 1.908, 2.392, 2.52, 3.024, 3.148, 3.704, 3.824, 4.468, 4.612, 5.044] },
     { text: 'DATeJUST', y: [4.244, 4.902], pv: 0.104, ph: 0.089, at: [-3.28, -2.556, -2.44, -1.608, -1.604, -0.928, -0.768, -0.108, 0.044, 0.68, 0.884, 1.604, 1.776, 2.48, 2.604, 3.292] },
@@ -82,15 +82,15 @@ export default (size) => {
       -1.224, -1.16, -1.072, -0.732, -0.64, -0.372, -0.072, 0.224, 0.328, 0.656, 0.76, 1.056, 1.144, 1.444, 1.568, 1.888, 1.984, 2.296, 2.404, 2.768, 2.876, 3.156, 3.236, 3.52, 3.616, 3.888, 4.016, 4.316] },
     { text: 'OFFICIALLYCERTIFIED', y: [-6.84, -6.324], pv: 0.064, ph: 0.068, at: [-3.308, -3.0, -2.892, -2.628, -2.508, -2.244, -2.12, -2.056, -1.956, -1.66, -1.552, -1.484, -1.392, -1.036, -0.936, -0.7, -0.6, -0.352,
       -0.292, 0.02, 0.3, 0.596, 0.7, 0.976, 1.104, 1.4, 1.472, 1.764, 1.852, 1.916, 2.04, 2.3, 2.42, 2.492, 2.604, 2.872, 3.0, 3.316] },
-  ];
+  ]);
   // NOT IN DIMS: SWISS and MADE stand on the circle r 14.36 with their feet outward: edges along r 14.2, positive toward 3 o'clock [R, N].
-  const EDGE = { text: 'SWISSMADE', r: 14.2, foot: 14.362, cap: 0.312, pv: 0.068, ph: 0.058,
-    at: [-2.59, -2.224, -2.19, -1.692, -1.634, -1.562, -1.49, -1.124, -1.07, -0.696, 0.69, 1.16, 1.224, 1.672, 1.748, 2.16, 2.232, 2.58] };
-  const EDGE_CORONET = { x: -0.008, y: -14.207, h: 0.64, wide: 1.12 };   // [R] N: 0.64 tall and 0.67 across, a little fuller than the applied one
+  const EDGE = size.own('dial', 'EDGE', { text: 'SWISSMADE', r: 14.2, foot: 14.362, cap: 0.312, pv: 0.068, ph: 0.058,
+    at: [-2.59, -2.224, -2.19, -1.692, -1.634, -1.562, -1.49, -1.124, -1.07, -0.696, 0.69, 1.16, 1.224, 1.672, 1.748, 2.16, 2.232, 2.58] });
+  const EDGE_CORONET = size.own('dial', 'EDGE_CORONET', { x: -0.008, y: -14.207, h: 0.64, wide: 1.12 });   // [R] N: 0.64 tall and 0.67 across, a little fuller than the applied one
 
   // The figures of the minute track: pen lines in mm from the middle of the figure, 0 at the foot. Third number: corner radius.
-  const FIG_PEN = 0.083, FIG_R = 13.8;      // NOT IN DIMS: [R] N: line width, and the radius the figures stand on
-  const FIGURE = {
+  const FIG_PEN = 0.083, FIG_R = size.own('dial', 'FIG_R', 13.8);      // NOT IN DIMS: [R] N: line width, and the radius the figures stand on
+  const FIGURE = size.own('dial', 'FIGURE', {
     0: { closed: 1, p: [[-0.387, 0.042, 0.21], [0.387, 0.042, 0.21], [0.387, 0.722, 0.21], [-0.387, 0.722, 0.21]] },
     1: { p: [[-0.165, 0.49], [0.075, 0.715, 0.03], [0.165, 0.722, 0.01], [0.165, 0.042]] },
     2: { p: [[-0.41, 0.535], [-0.4, 0.735, 0.17], [0.375, 0.735, 0.17], [0.365, 0.4, 0.16], [-0.39, 0.265, 0.17], [-0.4, 0.045, 0.01], [0.41, 0.045]] },
@@ -98,7 +98,7 @@ export default (size) => {
     4: { p: [[0.21, 0.042], [0.21, 0.715, 0.01], [-0.04, 0.715, 0.03], [-0.41, 0.37, 0.05], [-0.41, 0.215, 0.01], [0.41, 0.225]] },
     5: { p: [[0.36, 0.725], [-0.36, 0.725, 0.01], [-0.36, 0.405, 0.01], [-0.23, 0.42, 0.1], [-0.17, 0.45, 0.08], [0.37, 0.45, 0.19], [0.37, 0.042, 0.19], [-0.33, 0.042, 0.13], [-0.375, 0.17]] },
     6: { p: [[0.355, 0.6], [0.29, 0.715, 0.1], [-0.37, 0.715, 0.16], [-0.37, 0.042, 0.18], [0.37, 0.042, 0.17], [0.37, 0.39, 0.13], [-0.37, 0.39]] },
-  };
+  });
   /** One figure, its foot on y = 0, the middle of its width at x = 0. */
   function figure(x, ch) {
     const g = FIGURE[ch];
@@ -120,8 +120,8 @@ export default (size) => {
   }
   // Which figure stands where: [minute, then each figure and the middle of its width], the mean of N and F (they differ by
   // up to 0.08). There is no 30: SWISS, a coronet and MADE stand between the marks 28 and 32, and the marks 29 and 31 are left out.
-  const TRACK = [[5, '5', 0.02], [10, '1', -0.562, '0', 0.282], [15, '1', -0.578, '5', 0.238], [20, '2', -0.514, '0', 0.457], [25, '2', -0.5, '5', 0.474],
-    [35, '3', -0.496, '5', 0.515], [40, '4', -0.464, '0', 0.494], [45, '4', -0.512, '5', 0.455], [50, '5', -0.49, '0', 0.526], [55, '5', -0.474, '5', 0.53], [60, '6', -0.504, '0', 0.53]];
+  const TRACK = size.own('dial', 'TRACK', [[5, '5', 0.02], [10, '1', -0.562, '0', 0.282], [15, '1', -0.578, '5', 0.238], [20, '2', -0.514, '0', 0.457], [25, '2', -0.5, '5', 0.474],
+    [35, '3', -0.496, '5', 0.515], [40, '4', -0.464, '0', 0.494], [45, '4', -0.512, '5', 0.455], [50, '5', -0.49, '0', 0.526], [55, '5', -0.474, '5', 0.53], [60, '6', -0.504, '0', 0.53]]);
   const MARKS = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && i !== 29 && i !== 31);
   const MARK_W = 0.082;                     // NOT IN DIMS: the minute marks' width, [R] N 0.080 and F 0.085
 

@@ -23,7 +23,7 @@ export default (size) => {
   const ROWS = rowsAt(halfWidth(pinsOf(1) * JUB.pitch));
 
   /** The cover, mm. Its plan is clasp.js's, measured there; its heights are over the pins, which lie lower in a Jubilee's links. */
-  const COVER = {
+  const COVER = size.own('jubilee-clasp', 'COVER', {
     half: 8.87,          // half its width: 17.75 across. It is wider than the links (15.6)
     strip: 4.4,          // half the raised centre strip: as wide as the three inner rows [C]
     top: 2.6,            // [E] the outer bands' tops, 0.6 over the beads'
@@ -37,13 +37,13 @@ export default (size) => {
     splitLong: -8.35, splitShort: -8.76,   // the two edges at the split, on the outer bands
     bowLong: 0.46, bowShort: 0.6,          // how far the strip's middle swings toward 6 there
     swingLong: 1.22, swingShort: 1.12, swingDeep: 2.2,   // and how far the flanks' edges do, over this depth below the top
-  };
+  });
   const TOP = COVER.top + COVER.step, W = COVER.half, G = COVER.strip;
-  const CORONET = { h: 4.75, at: -3.6, up: 0.4, ball: 1.32 };   // as on the Oyster's
+  const CORONET = size.own('jubilee-clasp', 'CORONET', { h: 4.75, at: -3.6, up: 0.4, ball: 1.32 });   // as on the Oyster's
   /** [R] C: how far the hinge stands out. [E] the rest, after the Oyster's; close under the links, which are flat there. */
-  const BLADE = { half: 6.2, rail: 0.66, u0: -13.5, u1: 26.1, high: -1.1, low: -2.3, hinge: 0.8 };
+  const BLADE = size.own('jubilee-clasp', 'BLADE', { half: 6.2, rail: 0.66, u0: -13.5, u1: 26.1, high: -1.1, low: -2.3, hinge: 0.8 });
   /** The lugs that hold the last pins. [R] C: a round of 1.25 to 1.35 that reaches 1.4 past the pin; [E] how high its middle lies. */
-  const LUG = { r: 1.3, at: [0.06, 1.3 - UP], back: 3.4, corner: 0.3 };
+  const LUG = size.own('jubilee-clasp', 'LUG', { r: 1.3, at: [0.06, 1.3 - UP], back: 3.4, corner: 0.3 });
   const INK = 0.06;
 
   const clamp01 = (t) => Math.min(1, Math.max(0, t)), lerp = (a, b, t) => a + (b - a) * t;

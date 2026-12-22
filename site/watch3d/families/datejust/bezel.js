@@ -17,15 +17,15 @@ export default (size) => {
 
   const SEGS = 320;
   // NOT IN DIMS: the crest's radius. F has the line between slope and bevel at 16.80 to 16.90 on seven radii (dims: 17.0).
-  const CREST_R = 16.88;
+  const CREST_R = size.own('bezel', 'CREST_R', 16.88);
   const BOW = 0.04;            // [R] S: how far the slope stands out over a straight line, in its middle
   // NOT IN DIMS: the inner bevel's foot. On F the bevel runs in to r 16.55 and leaves only a hairline beside the crystal, so it
   // ends in a small lip that stands a little inside the wall at bezelInnerR (16.6).
-  const LIP_R = 16.56;
-  const BEVEL_Z = 7.8;         // [E] the lip's height
-  const SLIT_R = 19.2;         // [E] the wall under the foot
-  const FOOT_Z = 5.56;         // [E] the inner wall ends here, over the seat's floor and well below the ledge
-  const ROUND = { edge: 0.15, turn: 0.05, crest: 0.045, foot: 0.05 };   // [R] S, edge; [E] the others: they read as lines on F
+  const LIP_R = size.own('bezel', 'LIP_R', 16.56);
+  const BEVEL_Z = size.own('bezel', 'BEVEL_Z', 7.8);         // [E] the lip's height
+  const SLIT_R = size.own('bezel', 'SLIT_R', 19.2);         // [E] the wall under the foot
+  const FOOT_Z = size.own('bezel', 'FOOT_Z', 5.56);         // [E] the inner wall ends here, over the seat's floor and well below the ledge
+  const ROUND = size.own('bezel', 'ROUND', { edge: 0.15, turn: 0.05, crest: 0.045, foot: 0.05 });   // [R] S, edge; [E] the others: they read as lines on F
 
   // Tones of the narrow faces on F, 0 to 255, every ten degrees from 3 o'clock toward 12.
   const BAND = [50, 53, 140, 109, 101, 108, 112, 141, 142, 142, 171, 197, 197, 184, 178, 199, 229, 248, 208, 141, 142, 141, 141, 142, 143, 139, 90, 69,

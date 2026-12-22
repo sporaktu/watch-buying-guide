@@ -18,18 +18,18 @@ export default (size) => {
 
   // NOT IN DIMS: full widths at the tail's end and at the tip, straight between: hour 1.44 to 0.96, minute 1.31 to 0.82
   // (hourW and minuteW say 1.2 all along). The minute tip is at 13.05, not minuteLen 13.35.
-  const HOUR = {
+  const HOUR = size.own('hands', 'HOUR', {
     z: D.hourZ, thick: 0.2, tail: D.hourTail, tip: D.hourLen, ends: [1.44, 0.96], hub: 1.0,
     lume: [D.hourLume0, D.hourLume1, 0.58],
-  };
-  const MINUTE = {
+  });
+  const MINUTE = size.own('hands', 'MINUTE', {
     z: D.minuteZ, thick: 0.18, tail: D.minuteTail, tip: 13.05, ends: [1.31, 0.82], hub: 0.85,
     lume: [D.minuteLume0, D.minuteLume1, 0.48],
-  };
+  });
   // NOT IN DIMS: seconds needle 0.48 wide at the pivot to 0.17 at its tip at 13.8 (secondsLen 14.25); tail bar 0.50 at the
   // pivot to 0.62 at its end at 4.25 (secondsTail 4.35).
-  const SECONDS = { z: D.secondsZ, thick: 0.12, hub: 0.66 };
-  const NEEDLE = [[-4.25, 0.62], [0, 0.5], [13.8, 0.17]];
+  const SECONDS = size.own('hands', 'SECONDS', { z: D.secondsZ, thick: 0.12, hub: 0.66 });
+  const NEEDLE = size.own('hands', 'NEEDLE', [[-4.25, 0.62], [0, 0.5], [13.8, 0.17]]);
 
   function geometry(P) {
     const g = new THREE.BufferGeometry();

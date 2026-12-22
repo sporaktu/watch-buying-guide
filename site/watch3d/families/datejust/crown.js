@@ -17,9 +17,11 @@ export default (size) => {
   const VALLEY = 2.72;
   const LAND = 0.045;             // [E] the worn line along a crest
   // NOT IN DIMS: the turned ends, [radius, x], off the outline on the front view.
-  const BACK = [[2.2, 19.95], [2.42, 19.95], [2.58, 19.97], [2.7, 20.02], [2.83, 20.09], [R, 20.19]];
-  const FRONT = [[R, 21.42], [2.84, 21.5], [2.72, 21.6], [2.6, 21.71], [2.5, 21.83], [2.42, 21.97], [2.375, 22.08], [2.33, 22.15], [2.26, 22.19], [2.17, 22.205]];
-  const FACE_R = 2.17, FACE_X = 22.205, DOME = 0.05;
+  // They are the 41's; another size has the same crown nearer the middle.
+  const OUT = D.crownX1 - 22.45, moved = (rows) => rows.map(([r, x]) => [r, x + OUT]);
+  const BACK = moved([[2.2, 19.95], [2.42, 19.95], [2.58, 19.97], [2.7, 20.02], [2.83, 20.09], [R, 20.19]]);
+  const FRONT = moved([[R, 21.42], [2.84, 21.5], [2.72, 21.6], [2.6, 21.71], [2.5, 21.83], [2.42, 21.97], [2.375, 22.08], [2.33, 22.15], [2.26, 22.19], [2.17, 22.205]]);
+  const FACE_R = 2.17, FACE_X = 22.205 + OUT, DOME = 0.05;
   // NOT IN DIMS: the coronet and the bar, off the side view: 25.5 degrees clockwise, its middle 0.4 up its own axis.
   const LEAN = 25.5 * Math.PI / 180, CREST_H = 3.0, CREST_UP = 0.4, BALL_R = 0.235, BAR = { up: -1.75, half: 0.62, r: 0.135 };
   // Under the coronet: one bar on a steel crown, two dots on a gold one [R, the side view of 126333-0010].

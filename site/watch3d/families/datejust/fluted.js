@@ -11,13 +11,13 @@ import { DEG, TAU } from '../../kit/geo.js';
 export default (size) => {
   const { D } = size;
 
-  const FLUTES = 74;                                        // [M] counted by fitting even spacing to 126334-0001: next best fits 4 times worse
-  const RIDGE = [[17.06, 8.3], [19.26, 7.1]];                      // [R] r, z at the inner and the outer end; a ridge stands at 12
-  const VALLEY = [[16.8, 7.97], [19.4, 6.84]];                     // [R]
+  const FLUTES = size.own('fluted', 'FLUTES', 74);                                        // [M] counted by fitting even spacing to 126334-0001: next best fits 4 times worse
+  const RIDGE = size.own('fluted', 'RIDGE', [[17.06, 8.3], [19.26, 7.1]]);                      // [R] r, z at the inner and the outer end; a ridge stands at 12
+  const VALLEY = size.own('fluted', 'VALLEY', [[16.8, 7.97], [19.4, 6.84]]);                     // [R]
   const LAND = 0.022;                                              // [E] half the width of the polished line along a ridge
-  const LIP = [16.57, 7.68], FOOT_Z = 5.56, SLIT_R = 19.2;         // [E] foot of the inner cone, inner wall and slit as the smooth bezel's
+  const LIP = size.own('fluted', 'LIP', [16.57, 7.68]), FOOT_Z = size.own('fluted', 'FOOT_Z', 5.56), SLIT_R = size.own('fluted', 'SLIT_R', 19.2);         // [E] foot of the inner cone, inner wall and slit as the smooth bezel's
   // the skirt from under the valley's foot to the bezel's underside, r and z, on the side view [R]
-  const SKIRT = [[19.5, 6.6], [19.57, 6.35], [19.6, 6.1], [19.57, 5.9], [19.47, 5.72], [19.32, D.bezelZ0]];
+  const SKIRT = size.own('fluted', 'SKIRT', [[19.5, 6.6], [19.57, 6.35], [19.6, 6.1], [19.57, 5.9], [19.47, 5.72], [19.32, D.bezelZ0]]);
 
   /**
    * The ring as triangles, with flat faces on the flutes and turned normals elsewhere: 'flutes' gives only the flat faces, marked

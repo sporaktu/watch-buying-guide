@@ -22,7 +22,7 @@ export default (size) => {
   const DEG = Math.PI / 180;
 
   /** The Jubilee's own figures, mm. */
-  const JUB = {
+  const JUB = size.own('jubilee', 'JUB', {
     pitch: 2.85,           // [R] S: pin to pin; a link is two of them, 5.7
     links: [11, 8],        // outer links between the end link and the clasp, 12 and 6 o'clock halves. [R] R has 12 and 8; OUR CHOICE is one less above, taken out for the wrist
     radius: 2.77,          // [R] S: the half round (six outlines, 2.68 to 2.81)
@@ -41,14 +41,14 @@ export default (size) => {
     half1: 7.76,           // [R] F, C: half the width at the clasp, reached after some 30 mm
     inner: 8.83,           // [R] F: the three inner rows together, the same all the way
     rowGap: 0.05,          // [E] clearance between rows
-  };
+  });
   const P = JUB.pitch, R = JUB.radius, UP = JUB.pinUp, MID = JUB.rise - UP;     // MID: height of the round's centre over the pin line
   const EDGE = 0.10, HAIR = 0.06, DOME = 0.01;      // [R] S: the bright edge of a polished side; [E] edges beside a hairline; fall of a side's light
   const RIM = 0.25, BURY = 0.3, INK = 0.06;    // the fillers stop this far inside the bracelet's sides, run this far into steel; their grey
   const FOOT = 0.42 - UP;                      // where two pieces of a row come nearest: the dark lies there, not higher, or it shows as a bar
   const ROWS_OF = [[1, 3], [0, 2, 4]];
   // Slotted heads on one side of the links that come apart, the pins' plain ends on the other [C]: the last five above and four below.
-  const LOOSE = [5, 4], HEAD_SIDE = -1, HEAD_R = 0.70, PIN_END_R = 0.57;
+  const LOOSE = size.own('jubilee', 'LOOSE', [5, 4]), HEAD_SIDE = -1, HEAD_R = 0.70, PIN_END_R = 0.57;
 
   const pinsOf = (h) => 2 * JUB.links[h] + 1;
 
@@ -179,8 +179,8 @@ export default (size) => {
   const END_IN = D.wallY - 0.2, END_TOP = D.bezelZ0 - 0.1;       // it runs in to here, inside the case, and stays under the bezel
   // NOT IN DIMS: the end link's other rounds, their centres. The outer rows' second one from its limb on F and the bit that stands over the
   // lug on S; that of rows 2 and 4 from its outline on S.
-  const SECOND = [16.55, 3.0], BETWEEN = [18.73, 2.62];
-  const SLOT = { x: 8.1, y0: 19.35, y1: 20.6, deep: 0.8, barR: 0.36, collarR: 0.52 };   // the spring bar's release slots, as bracelet.js has them [C]
+  const SECOND = size.own('jubilee', 'SECOND', [16.55, 3.0]), BETWEEN = size.own('jubilee', 'BETWEEN', [18.73, 2.62]);
+  const SLOT = size.own('jubilee', 'SLOT', { x: 8.1, y0: 19.35, y1: 20.6, deep: 0.8, barR: 0.36, collarR: 0.52 });   // the spring bar's release slots, as bracelet.js has them [C]
 
   /** The end link's side profiles in the watch's own [y, z]: rows 1, 3 and 5, rows 2 and 4, and the dark core inside all five. */
   function endProfiles() {
@@ -399,10 +399,10 @@ export default (size) => {
   // lies flatter than ours, which turns through all of the room, so the bands come round again: each round has its white, black and grey
   // wherever it lies. The halves are lit from different angles on F, so each has its own. [from, to, brightness, softness], in degrees from
   // straight ahead, + toward the clasp; between them it is black.
-  const BANDS = {
+  const BANDS = size.own('jubilee', 'BANDS', {
     12: [[-150, -118, 1.3, 3], [-80, -52, 1.3, 3], [-34, -8, 0.38, 2], [12, 90, 1.45, 3], [114, 148, 1.35, 3]],
     6: [[-150, -118, 1.3, 3], [-80, 27, 1.45, 3], [58, 80, 0.36, 2], [80, 108, 1.4, 3], [129, 138, 1.2, 2]],
-  };
+  });
   const f1 = (v) => (v < 0 ? `( - ${(-v).toFixed(2)} )` : v.toFixed(2));
   const INNER = (half) => `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }

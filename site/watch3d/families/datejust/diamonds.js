@@ -10,7 +10,7 @@ export default (size) => {
   const { D } = size;
 
   // ---------------------------------------------------------------------------------------------------------------- the track
-  const RING = { inner: 13.9, outer: 14.58, line: 0.085, bar: 0.08, open: true };      // [R] the outer circle runs on under SWISS MADE
+  const RING = size.own('diamonds', 'RING', { inner: 13.9, outer: 14.58, line: 0.085, bar: 0.08, open: true });      // [R] the outer circle runs on under SWISS MADE
   const FIGURES = { 0: 'XII', 5: 'I', 10: 'II', 15: 'III', 20: 'IIII', 25: 'V', 35: 'VII', 40: 'VIII', 45: 'IX', 50: 'X', 55: 'XI' };
   const STEP = { II: 0.29, IX: 0.62, XI: 0.62, VI: 0.52 }, HALF_X = 0.2, HALF_V = 0.19, FIGURE_PEN = 0.09;    // [R] from middle to middle of two letters; pen
   function track(x, { railroad }) {
@@ -31,11 +31,11 @@ export default (size) => {
   // ------------------------------------------------------------------------------------------------------------- the settings
   const HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
   // [R] mm; `r` is the mean of 12.06 at 11 and at 1 and 11.92 at 6: Rolex's camera stands a little low. `cut`: how much of a side its corners take, as a share of half the setting's width. Heights are over the dial [E].
-  const SET = { r: 11.99, half: 1.205, cut: 0.28, stone: 0.735 };
+  const SET = size.own('diamonds', 'SET', { r: 11.99, half: 1.205, cut: 0.28, stone: 0.735 });
   // From the foot of the outer wall in to the wall round the stone: [half width, share cut off at the corners, height]. The frame inside the
   // broad bevel has more of its corners cut off, so a black gap shows at each corner and nowhere else.
-  const STEPS = [[1.205, 0.28, -0.02], [1.205, 0.28, 0.14], [0.99, 0.3, 0.36], [0.975, 0.3, 0.36], [0.965, 0.3, 0.06], [0.955, 0.55, 0.3], [0.945, 0.56, 0.33]];
-  const PRONG = { from: 0.88, to: 0.6, wide: 0.27, high: 0.42 };
+  const STEPS = size.own('diamonds', 'STEPS', [[1.205, 0.28, -0.02], [1.205, 0.28, 0.14], [0.99, 0.3, 0.36], [0.975, 0.3, 0.36], [0.965, 0.3, 0.06], [0.955, 0.55, 0.3], [0.945, 0.56, 0.33]]);
+  const PRONG = size.own('diamonds', 'PRONG', { from: 0.88, to: 0.6, wide: 0.27, high: 0.42 });
   /** The edge of a square with its corners cut off, at an angle: how far from the middle. */
   const edgeAt = (half, cut, a) => { const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return half / Math.max(c, s, (c + s) / (2 - cut)); };
 
@@ -65,7 +65,7 @@ export default (size) => {
    * One stone, cut as a brilliant: eight star facets, eight kites and sixteen girdle facets round the table. What is seen through the table are
    * the facets of the stone's underside: here the table itself is split into their star, each piece mirroring its own way.
    */
-  const STONE = { table: 0.56, star: 0.78, low: 0.2, rise: 0.17 };                        // shares of its radius; heights over the dial, mm
+  const STONE = size.own('diamonds', 'STONE', { table: 0.56, star: 0.78, low: 0.2, rise: 0.17 });                        // shares of its radius; heights over the dial, mm
   const UNDER = [[21, 0], [9, 14], [30, -9], [13, 6], [24, 11], [6, -16], [17, 3], [34, 9]];     // [E] lean and twist of those pieces, degrees, repeated
   function stone() {
     const P = [], N = [], R = SET.stone, z0 = D.dialZ + STONE.low, z1 = z0 + STONE.rise;

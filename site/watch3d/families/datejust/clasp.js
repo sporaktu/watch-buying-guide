@@ -26,7 +26,7 @@ export default (size) => {
   const PIN = BAND.head, R = BAND.thicknessUp, Q = Math.PI / 2, ROWS = rowsAt(BAND.widthClasp);
 
   /** The cover, mm. NOT IN DIMS: all of it, read off K through the fitted camera unless marked. */
-  const COVER = {
+  const COVER = size.own('clasp', 'COVER', {
     half: 8.87,          // half its width: 17.75 across, by plain ratio to the links on K and on C. It is wider than the links (15.6)
     strip: 4.4,          // half the raised centre strip: as wide as the centre row, within 0.1
     top: 2.3,            // [R] 2.38: the outer bands' tops, 0.75 over the links'
@@ -40,11 +40,11 @@ export default (size) => {
     splitLong: -8.35, splitShort: -8.76,   // the two edges at the split, on the outer bands
     bowLong: 0.46, bowShort: 0.6,          // how far the strip's middle swings toward 6 there
     swingLong: 1.22, swingShort: 1.12, swingDeep: 2.2,   // and how far the flanks' edges do, over this depth below the top
-  };
+  });
   const TOP = COVER.top + COVER.step, W = COVER.half, G = COVER.strip;
-  const CORONET = { h: 4.75, at: -3.6, up: 0.4, ball: 1.32 };   // NOT IN DIMS: K, 4.85 by 4.45; its balls are bolder than the dial's
+  const CORONET = size.own('clasp', 'CORONET', { h: 4.75, at: -3.6, up: 0.4, ball: 1.32 });   // NOT IN DIMS: K, 4.85 by 4.45; its balls are bolder than the dial's
   /** [E] the blades: heights by K (-1.9 to -2.9 beyond the cover) if they are 12.4 wide, the rest after E. */
-  const BLADE = { half: 6.2, rail: 0.66, u0: -13.5, u1: 26.1, h: -2.45, high: -1.8, low: -3.0, hinge: 0.8 };
+  const BLADE = size.own('clasp', 'BLADE', { half: 6.2, rail: 0.66, u0: -13.5, u1: 26.1, h: -2.45, high: -1.8, low: -3.0, hinge: 0.8 });
 
   // The stub links: the figures of bracelet.js, which stops at the last screw.
   const LIP_TOP = 1.3, LIP_UNDER = 1.45, CENTRE_GAP = 0.5, EDGE = 0.09, HAIR = 0.10, HAIR_CENTRE = 0.12, BURY = 0.3, INK = 0.06;
