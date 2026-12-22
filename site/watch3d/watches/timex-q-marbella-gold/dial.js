@@ -95,18 +95,22 @@ const MARKERS = Array.from({ length: 12 }, (_, h) => (h ? [[h, 0, D.markerW, D.m
   : [[0, -D.marker12X, D.marker12W, D.marker12LumeW], [0, D.marker12X, D.marker12W, D.marker12LumeW]])).flat();
 
 function paintDial(x, pal) {
-  x.fillStyle = pal.ring; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-  x.fillStyle = pal.dial; x.beginPath(); x.arc(0, 0, D.ringR0, 0, TAU); x.fill();
+  x.fillStyle = pal.dial; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   if (pal.shade) {
     const r = rng(41);
-    // [R] the satin: fine upright hairlines, light and dark, hardly there
-    x.save(); x.beginPath(); x.arc(0, 0, D.ringR0, 0, TAU); x.clip();
+    // [R] the satin: fine upright hairlines, light and dark, hardly there. Plain rectangles, and the ring is painted over their
+    // ends: stroked one by one through a round clip they took 7 seconds.
     for (let i = 0; i < 15000; i++) {
       const cx = (r() * 2 - 1) * 11.5, cy = (r() * 2 - 1) * 11.5, l = 0.5 + 3 * r() * r();
-      x.strokeStyle = i & 1 ? '#fff3cf' : '#8a6a2c'; x.globalAlpha = 0.012 + 0.022 * r(); x.lineWidth = 0.01 + 0.012 * r();
-      x.beginPath(); x.moveTo(cx, cy - l); x.lineTo(cx, cy + l); x.stroke();
+      x.fillStyle = i & 1 ? '#fff3cf' : '#8a6a2c'; x.globalAlpha = 0.012 + 0.022 * r();
+      const w = 0.01 + 0.012 * r();
+      x.fillRect(cx - w / 2, cy - l, w, 2 * l);
     }
     x.globalAlpha = 1;
+  }
+  x.fillStyle = pal.ring; x.beginPath(); x.rect(-HALF, -HALF, 2 * HALF, 2 * HALF); x.arc(0, 0, D.ringR0, 0, TAU); x.fill('evenodd');
+  if (pal.shade) {
+    x.save(); x.beginPath(); x.arc(0, 0, D.ringR0, 0, TAU); x.clip();
     // [R] the plate darkens a little in the corner under the ring's inner edge
     const g = x.createRadialGradient(0, 0, D.ringR0 - 0.55, 0, 0, D.ringR0);
     g.addColorStop(0, 'rgba(96,66,18,0)'); g.addColorStop(0.7, 'rgba(96,66,18,0.1)'); g.addColorStop(1, 'rgba(96,66,18,0.34)');
