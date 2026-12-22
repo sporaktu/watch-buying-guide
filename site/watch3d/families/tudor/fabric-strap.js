@@ -1,6 +1,6 @@
-// The green fabric strap: one length of cloth from its fold inside the buckle, over the 12 o'clock bar, behind the case
-// back, over the 6 o'clock bar and on to the bound tip of the tail. Where it runs, and its checks, are strapband.js's.
-// The buckle and its keepers are buckle.js's.
+// Tudor's fabric strap: one length of cloth from its fold inside the buckle, over the 12 o'clock bar, behind the case
+// back, over the 6 o'clock bar and on to the bound tip of the tail. Where it runs, its checks and what it needs of a watch are in
+// fabric-line.js. The buckle and its keepers are fabric-buckle.js's. CLOTHS holds the colours it is woven in.
 //
 //   cloth    one closed skin round the whole length, square holes cut through both faces, with their cut walls
 //   binding  the whipped cord round the tail's rounded end
@@ -14,7 +14,7 @@
 // Marks: [R] measured on 0011-cover-gallery-bracelet-c.png (12.75 px a mm), [E] estimated.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
-import strapband from './strapband.js';
+import strapband from './fabric-line.js';
 
 export default (size) => {
   const { D } = size;
@@ -30,7 +30,22 @@ export default (size) => {
 
   // sRGB, 0 to 255: the yarn lit straight on. The pictures' own green is 120 119 85 at its brightest tenth, 75 74 47 in the
   // middle and 31 30 14 in the hollows; set by eye so the page shows those.
-  const GREEN = [101, 100, 67], SAND = [188, 148, 97], RED = [188, 17, 24], BIND = [104, 103, 71];
+  // ground: the plain cloth's yarn; bind: the cord round the tail's end; bare: half the width in the middle that the ground
+  // leaves to the stripe; seed: of the small unevennesses. stripe: one repeat as read off the picture, each stitch its middle x,
+  // middle y, half length, lean, threads, height, colour; a `thick` yarn is thicker and smoother; edge: how far out the
+  // ground's own ends show beside the stripe.
+  const SAND = [188, 148, 97], RED = [188, 17, 24];
+  const CLOTHS = {
+    green: { ground: [101, 100, 67], bind: [104, 103, 71], bare: 1.5, edge: 1.55, seed: 79950, thick: [RED], stripe: ((s, d) => [ // [R]
+      [-0.47, 0.35, 0.68, 0.20, 4, 0.09, s], [-0.06, 1.07, 0.64, 0.22, 4, 0.11, s], [0.48, 2.22, 0.70, 0.18, 4, 0.10, s],
+      [-0.46, 2.29, 0.20, 0.60, 2, 0.05, s], [-0.24, 2.66, 0.22, 0.75, 2, 0.06, s], [0.09, 3.11, 0.22, 0.45, 2, 0.04, s],
+      [0.66, 3.12, 0.28, 0.22, 2, 0.02, s], [0.52, 0.55, 0.20, 0.80, 2, 0.06, s], [0.66, 0.98, 0.22, 0.75, 2, 0.07, s],
+      [0.33, 0.17, 0.20, 0.55, 2, 0.04, s], [-0.70, 1.81, 0.27, 0.18, 2, 0.02, s],
+      [-1.00, 2.84, 0.66, 0.10, 3, 0.09, d], [-1.31, 0.87, 0.21, 0.85, 2, 0.07, d], [-0.93, 1.29, 0.26, 0.25, 2, 0.08, d],
+      [-1.27, 1.78, 0.36, -0.24, 2, 0.04, d], [1.30, 0.61, 0.60, 0.08, 3, 0.08, d], [1.09, 1.36, 0.25, 0.25, 2, 0.08, d],
+      [1.38, 1.90, 0.30, 0.25, 2, 0.06, d], [1.05, 2.92, 0.70, 0.18, 3, 0.09, d],
+    ])(SAND, RED) },
+  };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const smooth = (t) => { const c = clamp(t, 0, 1); return c * c * (3 - 2 * c); };
@@ -112,8 +127,9 @@ export default (size) => {
   }
 
   /** The strap's cloth. x from the middle of the strap, y along it (towards the tail), the outer face as the reader sees it. */
-  function paintCloth() {
-    const S = sheet(PX_W, PX_L, TILE_W, TILE_L, GREEN.map(v => v * 0.2)), R = rng(79950), X0 = TILE_W / 2;
+  function paintCloth(cloth) {
+    const { ground: GREEN, stripe, bare, edge, thick } = cloth;
+    const S = sheet(PX_W, PX_L, TILE_W, TILE_L, GREEN.map(v => v * 0.2)), R = rng(cloth.seed), X0 = TILE_W / 2;
     const j = (a) => (R() - 0.5) * 2 * a;
     // a yarn by its middle, its half length and its lean from straight along the strap, leaning like "/"
     const put = (x, y, half, lean, o) => {
@@ -135,7 +151,7 @@ export default (size) => {
     for (let c = -11; c <= 11; c++) {
       for (let r = 0; r < 4; r++) {
         const x = c * COL + 0.18 + j(0.03), y = c * RISE + r * REPEAT + j(0.04);
-        const inside = (dx) => Math.abs(x + dx) > 1.5 && Math.abs(x + dx) < HW + 0.1;
+        const inside = (dx) => Math.abs(x + dx) > bare && Math.abs(x + dx) < HW + 0.1;
         // the main stitch of the rib, four threads, then the thinner one beside it, three
         if (inside(0)) stitch(x, y, 0.58, 0.30 + j(0.05), 4, 0.122, { r: 0.068, z: 0.07, bow: 0.03, col: GREEN, tone: 1 + j(0.1) });
         if (inside(0.5)) stitch(x + 0.50, y + 0.88, 0.56, 0.36 + j(0.05), 3, 0.122, { r: 0.066, z: 0.05, bow: -0.03, col: GREEN, tone: 0.94 + j(0.1) });
@@ -151,30 +167,21 @@ export default (size) => {
       const y = k * pitch + j(0.03);
       S.yarn({ x0: X0 + side * (HW - 0.1 + j(0.10)), y0: y + 0.10 * side, x1: X0 + side * (HW + 0.55), y1: y - 0.10 * side, r: 0.095, z: 0.02, dip: 0.08, col: GREEN, tone: 0.95 + j(0.14), fibres: 1.4, lay: 0.6, phase: R() });
     }
-    // --- the stripe, one repeat as read off the picture: middle x, middle y, half length, lean, half width, height, colour
-    const s = SAND, d = RED, stripe = [ // [R]
-      [-0.47, 0.35, 0.68, 0.20, 4, 0.09, s], [-0.06, 1.07, 0.64, 0.22, 4, 0.11, s], [0.48, 2.22, 0.70, 0.18, 4, 0.10, s],
-      [-0.46, 2.29, 0.20, 0.60, 2, 0.05, s], [-0.24, 2.66, 0.22, 0.75, 2, 0.06, s], [0.09, 3.11, 0.22, 0.45, 2, 0.04, s],
-      [0.66, 3.12, 0.28, 0.22, 2, 0.02, s], [0.52, 0.55, 0.20, 0.80, 2, 0.06, s], [0.66, 0.98, 0.22, 0.75, 2, 0.07, s],
-      [0.33, 0.17, 0.20, 0.55, 2, 0.04, s], [-0.70, 1.81, 0.27, 0.18, 2, 0.02, s],
-      [-1.00, 2.84, 0.66, 0.10, 3, 0.09, d], [-1.31, 0.87, 0.21, 0.85, 2, 0.07, d], [-0.93, 1.29, 0.26, 0.25, 2, 0.08, d],
-      [-1.27, 1.78, 0.36, -0.24, 2, 0.04, d], [1.30, 0.61, 0.60, 0.08, 3, 0.08, d], [1.09, 1.36, 0.25, 0.25, 2, 0.08, d],
-      [1.38, 1.90, 0.30, 0.25, 2, 0.06, d], [1.05, 2.92, 0.70, 0.18, 3, 0.09, d],
-    ];
+    // --- the stripe
     for (let r = 0; r < 4; r++) {
       for (const [x, y, half, lean, n, z, col] of stripe) {
-        const red = col === d;                           // the red yarn is thicker and smoother
+        const red = thick.includes(col);
         stitch(x + j(0.03), y + r * REPEAT + j(0.03), half, lean + j(0.05), n, red ? 0.135 : 0.14, { r: red ? 0.082 : 0.077, z, col, dip: 0.12 });
       }
       // the green yarns showing between them, lying across
-      for (let q = 0; q < 12; q++) put(j(1.35), (r + q / 12) * REPEAT, 0.34, 1.35 + j(0.12), { r: 0.075, z: -0.05, dip: 0.08, col: GREEN, tone: 0.7, fibres: 1 });
-      for (const side of [-1, 1]) for (let q = 0; q < 14; q++) put(side * 1.55 + j(0.1), (r + (q + 0.5) / 14) * REPEAT, 0.2, 1.1 + j(0.2), { r: 0.07, z: 0.0, dip: 0.1, col: GREEN, tone: 0.95 + j(0.15), fibres: 1 });
+      for (let q = 0; q < 12; q++) put(j(edge - 0.2), (r + q / 12) * REPEAT, 0.34, 1.35 + j(0.12), { r: 0.075, z: -0.05, dip: 0.08, col: GREEN, tone: 0.7, fibres: 1 });
+      for (const side of [-1, 1]) for (let q = 0; q < 14; q++) put(side * edge + j(0.1), (r + (q + 0.5) / 14) * REPEAT, 0.2, 1.1 + j(0.2), { r: 0.07, z: 0.0, dip: 0.1, col: GREEN, tone: 0.95 + j(0.15), fibres: 1 });
     }
     return S.maps(0.0, RELIEF);
   }
 
   /** The whipped cord of the bound end: stitches side by side round it, 2.4 mm of it, across = once round. */
-  function paintBinding() {
+  function paintBinding(BIND) {
     const w = 256, h = 256, mmW = 3.6, mmL = 2.4, S = sheet(w, h, mmW, mmL, BIND.map(v => v * 0.4)), R = rng(11), n = 11;
     for (let k = 0; k < n; k++) for (const part of [-0.1, 1.7]) {
       const y = (k + (R() - 0.5) * 0.3) * mmL / n;
@@ -323,10 +330,10 @@ export default (size) => {
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   }
 
-  async function buildStrap({ M, report }) {
+  async function buildStrap({ M, report, model }) {
     const L = solveStrap(), group = new THREE.Group();
     group.name = 'strap';
-    const t0 = performance.now(), cloth = paintCloth(), bound = paintBinding(), paintMs = Math.round(performance.now() - t0);
+    const t0 = performance.now(), worn = CLOTHS[model && model.cloth] || CLOTHS.green, cloth = paintCloth(worn), bound = paintBinding(worn.bind), paintMs = Math.round(performance.now() - t0);
 
     const fabric = (maps, name) => {
       const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0, vertexColors: true });

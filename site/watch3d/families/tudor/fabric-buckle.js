@@ -1,4 +1,4 @@
-// The fabric strap's buckle and its two keepers, on the path strapband.js solves (strap.js builds the cloth from the same).
+// The fabric strap's buckle and its two keepers, on the path fabric-line.js solves (fabric-strap.js builds the cloth from the same).
 //
 //   frame    satin plate with the shield-shaped top bar and two side arms, a narrow polished bevel outside
 //   bars     the bottom bar under the tail, the round middle bar the tongue turns on, the thin bar in the cloth's fold
@@ -7,10 +7,10 @@
 // No engraving is readable on any of them in Tudor's pictures, so all are plain.
 //
 // Local axes of each piece: x across the strap, a along it (towards the shield edge), o outward from the wrist, all mm;
-// o = 0 is the middle of the cloth. Marks as in strapband.js: [R] measured on Tudor's pictures, [E] estimated.
+// o = 0 is the middle of the cloth. Marks as in fabric-line.js: [R] measured on Tudor's pictures, [E] estimated.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, insetPoly, merge, roundPoly } from '../../kit/geo.js';
-import strapband from './strapband.js';
+import strapband from './fabric-line.js';
 
 export default (size) => {
   const { STRAP, solveStrap } = size.part(strapband);

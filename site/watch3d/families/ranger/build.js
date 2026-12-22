@@ -15,8 +15,8 @@
 //   back.js      back       case back below z = 0 inside backR: coin edge, engraved ring, plain centre
 //   bracelet.js  bracelet   both end links, links 0 to 4 of both halves, screws, dark fillers. Fills report.bracelet
 //   clasp.js     clasp      everything between the two pins N: hinge pieces, catch plate, cover, T-fit block, blades
-//   strap.js     strap      the fabric strap worn instead of the bracelet, one length that runs behind the case
-//   buckle.js    buckle     its frame buckle, tongue and two bar keepers, placed on strap.js's path (strapband.js)
+//   ../tudor/fabric-strap.js   strap   the fabric strap worn instead of the bracelet, one length that runs behind the case
+//   ../tudor/fabric-buckle.js  buckle  its frame buckle, tongue and two bar keepers, placed on the strap's path (../tudor/fabric-line.js)
 // WHERE TWO PARTS MEET, one of them sinks 0.2 mm or more into the other, hidden from every side. Whose job it is:
 //   case / bezel      bezel.js: a skirt at bezelNeckR - 0.3 goes down to caseTop - 0.25 inside the case. The 0.04 line
 //                     between caseTop and bezelZ0 stays visible outside it. The case's top is closed from bezelNeckR - 1 out
@@ -42,7 +42,7 @@ const HEAD = [
 const BACK = [['back', () => import('./back.js'), 'buildBack']];
 const BAND = {
   steel: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
-  fabric: [['strap', () => import('./strap.js'), 'buildStrap'], ['buckle', () => import('./buckle.js'), 'buildBuckle']],
+  fabric: [['strap', () => import('../tudor/fabric-strap.js'), 'buildStrap'], ['buckle', () => import('../tudor/fabric-buckle.js'), 'buildBuckle']],
 };
 // What a version is made of beyond the parts built once: two units, each built again only when its own key changes.
 const UNITS = {

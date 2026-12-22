@@ -4,6 +4,7 @@
 // What is one for all sizes is written in the part files. What differs is in D, or in a table of the size's own named after the
 // part file (case ...), which size.own() looks up. A part file's default export is a function of the size; size.part() calls it
 // once for each size, so two sizes can stand side by side.
+import band from './band.js';
 
 export function sizeOf({ D, over, ...tables }) {
   const clamp0 = (v) => Math.max(0, v);
@@ -94,6 +95,11 @@ export function sizeOf({ D, over, ...tables }) {
     if (!made.has(make)) made.set(make, make(size));
     return made.get(make);
   };
-  const size = { D, over, own, lugTop, lugSlope, lugUnder, flankX, dialAt, checkDims, part };
+  /** How deep and how wide the bracelet leaves the wrist, inside its links: what a strap for the same wrist is held to. */
+  const wrist = () => {
+    const { BAND, solveBand } = part(band), { seam, widest } = solveBand().summary;
+    return { inside: seam[1] + BAND.thicknessDown, widest: widest - BAND.thicknessDown };
+  };
+  const size = { D, over, own, lugTop, lugSlope, lugUnder, flankX, dialAt, checkDims, part, wrist };
   return size;
 }

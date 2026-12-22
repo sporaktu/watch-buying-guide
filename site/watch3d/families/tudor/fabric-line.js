@@ -1,6 +1,14 @@
-// The green fabric strap (ref. M79950-0011) as numbers: the one line the cloth follows from its fold inside the buckle to
-// the tip of its tail, and where the buckle, the keepers and the holes sit on it. Pure maths (no three.js, no canvas), so
-// it loads in node and is checked before anything is modelled. strap.js and buckle.js both build from solveStrap().
+// Tudor's fabric strap (the Ranger's green one, ref. M79950-0011, was measured) as numbers: the one line the cloth follows
+// from its fold inside the buckle to the tip of its tail, and where the buckle, the keepers and the holes sit on it. Pure
+// maths (no three.js, no canvas), so it loads in node and is checked before anything is modelled. fabric-strap.js and
+// fabric-buckle.js both build from solveStrap().
+//
+// Shared by the watches Tudor sells it on. A watch hands over a `size`, which needs only this (families/ranger/size.js has it all):
+//   D            caseUnderR, caseTop, backR, backEdgeR, backZ, bezelR, lugGap (mm, as in the Ranger's dims.js)
+//   lugTop(y), lugUnder(y)      the lug's height above the middle plane and below it, y mm from the watch's middle
+//   wrist()      { inside, widest }: how deep and how wide the watch's bracelet leaves the wrist, so both fit the same one
+//   own('strapband', 'STRAP', {...})  the figures below, with the watch's own laid over them: width, barY and the ring's
+//   part(make)   makes a part file once
 //
 // ONE length of cloth, s mm from its folded end:
 //   fold     a short end lies on the wrist side, turns round a hidden bar inside the buckle and comes back on top
@@ -19,11 +27,9 @@
 // px a mm from the strap's 20 mm; open = 0011-feature-bracelet.jpg, the open buckle; front = 0011-front-fabric-beige.png,
 // 27.35 px a mm), [E] estimated. Nothing published gives a thickness or a side view, so every height is [E].
 import { DEG, solveLoop } from '../../kit/loop.js';
-import band from './band.js';
 
 export default (size) => {
   const { D, lugTop, lugUnder, own } = size;
-  const { solveBand } = size.part(band);
 
   const STRAP = own('strapband', 'STRAP', {
     width: 19.8,          // [R] 20.0 +-0.1 on the front picture, edge to edge of the lugs; 0.1 of air a side is [E]
@@ -35,7 +41,7 @@ export default (size) => {
     turnR: 1.6,           // [E] centre line's radius where the cloth turns round the case's lower edge...
     easeR: 4,             // [E] ...and where it then meets the flat of the case back
     // the ring round the wrist, by kit/loop.js at a 1 mm pitch: found by a search for the depth and width of the bracelet's
-    // wrist (band.js, six links a half); if the bracelet is re-sized the check fails and these four are searched again
+    // wrist; if the bracelet is re-sized the check fails and these four are searched again
     heading0: -35 * DEG,  // [E] steepness where it leaves the bar
     segments: 65, head: 18, pitch: 1, peak: 0.2, spread: 0.4, base: 0.3, second: 0,
     shift: 2,             // [E] the buckle sits this far to the 6 o'clock side of the middle, which keeps the tail low
@@ -194,13 +200,13 @@ export default (size) => {
     // --- the check: on the cloth's two faces, not its centre line --------------------------------------------------------
     const failures = [], need = (ok, text) => { if (!ok) failures.push(text); };
     const f3 = (v) => v.toFixed(3);
-    const bottom = loop(half), wrist = solveBand().summary, step = 0.1, F = [];
+    const bottom = loop(half), wrist = size.wrist(), step = 0.1, F = [];
     for (let s = 0; s <= length; s += step) F.push({ s, ...frame(s) });
     need(Math.abs(bottom.y) < 1e-6 && Math.abs(ring.miss) < 0.6, `the ring misses the middle by ${f3(bottom.y)} (${f3(ring.miss)} given back)`);
     const inner = bottom.z + T / 2, widest = Math.max(...F.map(f => f.y));
-    // The same wrist as the bracelet's: its links are 1.55 either side of their line, the cloth 0.6.
-    need(Math.abs((bottom.z + T / 2) - (wrist.seam[1] + 1.55)) < 1.5, `the wrist is ${f3(inner)} deep, the bracelet's ${f3(wrist.seam[1] + 1.55)}`);
-    need(Math.abs((widest - T / 2) - (wrist.widest - 1.55)) < 2.5, `the strap's inside is ${f3(widest - T / 2)} wide at the side, the bracelet's ${f3(wrist.widest - 1.55)}`);
+    // the same wrist as the bracelet's
+    need(Math.abs(inner - wrist.inside) < 1.5, `the wrist is ${f3(inner)} deep, the bracelet's ${f3(wrist.inside)}`);
+    need(Math.abs((widest - T / 2) - wrist.widest) < 2.5, `the strap's inside is ${f3(widest - T / 2)} wide at the side, the bracelet's ${f3(wrist.widest)}`);
     // no kink: no bend, either way, tighter than its inner face can take; only round the hidden bar may it be that tight
     let tight = Infinity, tightAt = 0;
     for (let i = 1; i < F.length; i++) {
@@ -228,7 +234,7 @@ export default (size) => {
       if (d < self) { self = d; selfAt = [F[i].s, F[j].s]; }
     }
     need(self >= T - 0.005, `the cloth passes through itself: centre lines ${f3(self)} apart at s ${selfAt.map(v => v.toFixed(1)).join(' and ')}`);
-    // the cloth clears the buckle's three bars (as built by buckle.js) and lies on them
+    // the cloth clears the buckle's three bars (as built by fabric-buckle.js) and lies on them
     const local = (y, z) => { const p = loop(half); return [(y - p.y) * p.ty + (z - p.z) * p.tz + half - uB, (y - p.y) * p.ny + (z - p.z) * p.nz]; };
     const slab = (a, h, a0, a1, h0, h1) => { const da = Math.max(a0 - a, a - a1), dh = Math.max(h0 - h, h - h1); return da > 0 && dh > 0 ? Math.hypot(da, dh) : Math.max(da, dh); };
     const barAir = { top: Infinity, middle: Infinity, bottom: Infinity };
