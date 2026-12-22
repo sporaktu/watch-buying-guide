@@ -111,3 +111,29 @@ does, so the ordinary light, the display case and night need nothing special.
 ## Not done
 
 - The maker's other leathers, custom engraving, the A1 stamped words that no picture shows whole.
+
+## Measures
+
+| | Closed back (G101) | Glass back (A1) |
+| --- | --- | --- |
+| Triangles | 521,662 | 641,446 |
+| Draw calls | 81 | 134 |
+| Geometries | 44 | 83 |
+
+One dial canvas of 4096. The page shows the watch 2.3 s after loading (2.8 s with the A1) on an RTX 5090. Of the triangles, the strap has
+107,548, the A1 99,125, the bezel with its glass 54,800.
+
+## Checks run
+
+On 2026-12-22, on the graphics card, window 1440 by 900, clock 10:08:30.
+
+- The six views, strict: no messages or warnings. The same run with the hour hand set 0.45 mm too high failed, as it should.
+- The page's console, for both versions: no messages.
+- Versions switched back and forth three times: what is on the graphics card goes back to the same numbers. An unknown version is refused.
+- The wrist view on and off, at 175 and 193 mm. Close-ups in the display-case light and the original one.
+- `checkDims()`, `tools/data.mjs --check`, `tools/embeds.mjs --check`; the flat dial with and without WebGL.
+
+## Not checked
+
+- Frame rate, a phone, Firefox and Safari.
+- Colours against a real watch: all of them come from pictures.
