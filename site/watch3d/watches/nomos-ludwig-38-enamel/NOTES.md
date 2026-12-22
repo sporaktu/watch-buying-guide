@@ -37,3 +37,8 @@ stamp shows only in part in one picture and cannot be read, so the lining is pla
 ## Lume
 
 None. Nothing on the watch glows, so the night view shows only its outline.
+
+## Known faults
+
+- The plain drawn dial, which shows only where neither the 3D model nor its still picture can, says IV at 4 where the watch has IIII, and has a
+  line at 6 where the watch has none. Both come from drawing code all the site's dials share, which a watch's pull request may not change.
