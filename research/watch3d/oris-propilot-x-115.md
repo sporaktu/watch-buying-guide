@@ -56,7 +56,7 @@ rest error is 1 to 3 pixels, about 0.05 mm in front and 0.1 mm behind. The numbe
 | Minute strokes, middle | r 15.65 |
 | Bezel: lower edge, top of the flutes, inner edge | r 22.0, 20.6, 18.97 |
 | Flutes on the bezel, ribs on the flange | 120, 60 |
-| Small seconds, power reserve: centres | (-6.19, -5.61), (7.55, -0.04) |
+| Small seconds, power reserve: centres | (-6.07, -5.51), (7.51, 0.02), fitted to the strokes and the white arc on five pictures |
 | Dial to the calibre's upper bridges, to its middle plate, to the barrel bridge | 0.46, 1.2, 1.9 |
 | Dial to the bridges' face behind | 7.5 |
 | Crown: barrel, end face | r 3.87, 2.9; from x 22.5 to 26.1 |

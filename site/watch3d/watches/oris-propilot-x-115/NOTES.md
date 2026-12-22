@@ -92,5 +92,41 @@ Unchanged: no `about.light`. The pictures in the tools' original light come out 
 ## Estimates
 
 Everything marked [E] in `dims.js`: the thickness of the dial plate (0.45) and how far it runs under the flange, the inside of
-the front crystal, and the heights of the hour and minute hands (their lengths are read off pictures). Thickness, 12.5, is the
+the front crystal, and the heights of the hour and minute hands (their lengths are read off pictures), the depth of the grooves in the small seconds, the size of the blasted grain and the
+pipes under the two long hands. Thickness, 12.5, is the
 press's figure. Lug to lug is 51.6 here: the press says 50 and 51.6, and the pictures gave 52.0.
+
+The outer links' screws are placed on the first link and the last four, where pictures show slots; the others' sides are plain.
+The clasp's blade is seen on two pictures only, half open: its length and curve are fitted to the bracelet's loop.
+
+## Known faults
+
+- In the display-case light the titanium is one even grey from straight in front; the photographs, lit from big white panels,
+  show stronger steps from facet to facet.
+- The flat dial looks straight down, so the page shows through between the coils of the spring. On the real watch, and in the
+  3D view, they are seen a little from the side and read grey.
+- Lug to lug and thickness rest on the press; no picture taken square from the side was found.
+
+## Not done
+
+- The leather strap (Set5): no picture shows its clasp or its inside.
+- The case back's serial number is left out: on the maker's picture it cannot be read, and any number would be invented.
+- The clasp does not open.
+
+## Measures
+
+MEASURES
+
+## Checks run on the finished watch
+
+CHECKS
+
+Close-up cameras (name=az,el,distance,x,y,z), for `tools/watch3d-shots.sh`: dial=0,0,40,0,0,7.7 oris=0,-12,32,0,9,7.7
+reserve=12,-14,34,8,1,7.7 seconds=-14,-18,32,-6,-5,7.7 words=0,-22,32,0,-11,7.7 barrel=-8,22,34,0,6,6
+bezel=35,-20,36,14,-14,8 ledge=0,0,45,0,21,6 crown=62,8,36,20,0,4 links=20,-75,60,0,-32,-15 clasp=180,8,58,0,2,-58
+lift=200,-30,50,0,-14,-60 tip=60,20,40,4,2,7.7 low=0,-55,60,0,-20,2. Behind (the bracelet stands in the way unless it is
+hidden): rear=180,0,62,0,0,0 balance=172,-20,34,-1,-10,0 ratchet=186,14,36,2,6,0 ring=170,-40,60,0,-14,1.
+
+## Not checked
+
+Firefox, Safari, a phone, and the frame rate on another machine.
