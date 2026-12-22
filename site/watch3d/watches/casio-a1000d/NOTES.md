@@ -133,6 +133,8 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 - In the front view the mother-of-pearl is a little bluer than Casio's picture, by 8 to 11 of 255 in blue below and left of the window; the
   other channels are within 10. In the display-case light it is greyer and stays neutral, while the lower wall under the glass goes cream.
 - Seen from below in the studio light, a lamp's reflection whitens the dial's left edge.
+- Seen dead from the side at about 34 mm, the dark filler in the gap between two outer links covers a sliver of the link's round end.
+- The square hole that takes the clasp's stud is only a dark patch between the closed blades.
 - The satin on the guards is a little coarser than in the photographs.
 - A pressed button's head sinks 0.05 to 0.15 mm into the floor of its notch, and the round recess milled about each button is left out.
 - The drawn dial in `site/dials.js`, which readers see only if the still cannot load or takes longer than 0.4 seconds, shows the
