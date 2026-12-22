@@ -108,7 +108,6 @@ No `about.light`. `about.views` moves the Side view 2 mm lower.
   even thickness pass, so this is the taper and not a step.
 - **The first link stands 0.03 mm from the lug's end.** The two do not touch.
 - **Parts hidden under the bridges are left out,** so 33 jewels cannot be counted.
-- **At 193 mm the wrist view draws out the links under the wrist,** as it does on every watch here.
 
 ## Not done
 - The clasp does not open and the crown does not pull out.
@@ -150,7 +149,8 @@ On the graphics card (GeForce RTX 5090) in the original light, unless it says ot
 | Six views, strict | exit 0, no warnings; no polished face is black |
 | The same at night | exit 0, no warnings; only hands and batons glow |
 | Close-ups (cameras below) | exit 0, no warnings |
-| Display-case light: front, three-quarter, lug | looked at; bevels flash, no polished face is black |
+| Display-case light, the light readers see: six views, strict | exit 0, no warnings; bevels flash, no polished face is black |
+| On the wrist: the four camera stops, a 160 mm wrist, and dusk | looked at; no messages; the links in sight keep their length, and only hands and batons glow |
 | GMT-Master II, six views | unchanged: 736,705 triangles, 253 draw calls |
 | `checkDims()` | no failures, and seen to fail: 37 of the 109 figures trip a check when moved 0.6 mm |
 | `tools/watch3d-loopcheck.mjs` | PASS; with three links a half it fails, as it should |
