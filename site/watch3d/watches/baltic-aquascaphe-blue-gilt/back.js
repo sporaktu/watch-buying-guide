@@ -79,7 +79,7 @@ function flat(r, z, segs = 128) {
 export function buildBack({ M, F }) {
   const group = new THREE.Group(); group.name = 'back'; group.rotation.y = Math.PI;
   // the text ring is brushed round: cut fine, or every piece shows as a wedge
-  const cut = (a, b) => { const n = a > ROLL.r ? 6 : 1; return Array.from({ length: n + 1 }, (_, i) => { const r = a + (b - a) * i / n; return [r, rollZ(r)]; }); };
+  const cut = (a, b) => { const n = Math.max(a, b) > ROLL.r ? 6 : 1; return Array.from({ length: n + 1 }, (_, i) => { const r = a + (b - a) * i / n; return [r, rollZ(r)]; }); };
   const face = lathe([[D.backFlatR, T.rings[1]], [T.rings[1], ROLL.r], [ROLL.r, T.rings[0]]].map(([a, b]) => cut(a, b)), { segs: 480 });
   const middle = flat(T.rings[0], TOP);
   // the polished edge: whole inside the slots' ends, then six pieces between straight-sided slots
@@ -111,8 +111,8 @@ export function buildBack({ M, F }) {
   const round = lit(F.satin.clone(), F.broad, 0.9, 0.8), fine = scratches(M);
   const field = lit(new THREE.MeshPhysicalMaterial({ color: '#d3d5d8', metalness: 1, roughness: 0.36, map: fine }), F.broad, 0.95, 0.95, 'soft');
   // the engraving lies on the steel as a clear sheet of the same steel, tinted: it lightens and darkens with the face round it
-  const [c, a] = engraving(), map = canvasTexture(c, M), where = canvasTexture(a, M, { srgb: false }), sheet = flat(T.rings[1] + 0.3, TOP + 0.02);
-  { const p = sheet.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, rollZ(Math.hypot(p.getX(i), p.getY(i))) + 0.02); }
+  const [c, a] = engraving(), map = canvasTexture(c, M), where = canvasTexture(a, M, { srgb: false }), sheet = lathe([[[T.rings[1] + 0.3, 0], ...cut(ROLL.r, T.rings[1] + 0.3).reverse().slice(1)], [[ROLL.r, 0], [0.02, 0]]], { segs: 180 });
+  { const { position: p, uv: u } = sheet.attributes; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, rollZ(Math.hypot(x, y)) + 0.012); u.setXY(i, 0.5 + x / (2 * HALF), 0.5 + y / (2 * HALF)); } }
   const cutSteel = field.clone();
   Object.assign(cutSteel, { map, alphaMap: where, roughness: 0.42, transparent: true, depthWrite: false });
   cutSteel.color.set('#ffffff');

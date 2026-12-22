@@ -20,7 +20,7 @@ const B = BAND, P = B.pitch, mid = P / 2, HALF = B.beadLen / 2, MIDS = [-2, -1, 
 const BEAD_W = B.bead / 2 - 0.035, IN = B.beadsX + 0.03;       // half a bead's own width; the edge links' inner face
 const HOLES = { 12: 2, 6: 5 };                                  // NOT IN DIMS: edge links with a pin hole, counted from the clasp (bor-2, bor-3)
 const HOLE_R = 0.55;                                            // NOT IN DIMS: 28 px at 25 px/mm on bor-3
-const EDGE_LEN = 6.09;                                          // NOT IN DIMS: BAND.edgeLen is 5.88; the links meet in a hairline (front picture), 0.1 mm apart
+const EDGE_LEN = 6.06;                                          // NOT IN DIMS: BAND.edgeLen is 5.88; the links meet in a hairline (front picture), 0.1 mm apart
 const STUB_Y = 20.1;                                            // NOT IN DIMS: END.stubY is 19.2, under the bezel; the front picture shows 20.2 to 20.5
 const FRONT_R = 1.66;                                           // the end link's front face: an arc about joint 1, in which the first links turn
 
@@ -133,7 +133,7 @@ const BEAD = (() => {
 })();
 /** An edge link from the side. NOT IN DIMS: an oval, as on bor-3 and aBlogtoWatch's link sides, where PROFILE.edge has a flat top and
  *  underside: two superellipses that meet at the ends a little above the pins. */
-const OVAL = { over: 0.2, under: 0.1, up: 2, down: 2.3 };
+const OVAL = { over: 0.2, under: 0, up: 2, down: 2.5 };
 const under = (y) => OVAL.under - (B.down + OVAL.under) * Math.max(0, 1 - Math.abs((y - mid) * 2 / EDGE_LEN) ** OVAL.down) ** (1 / OVAL.down);
 const EDGE = (() => {
   const q = [], n = 13, c = (t, p) => Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** (2 / p), s = (t, p) => Math.abs(Math.sin(t)) ** (2 / p);

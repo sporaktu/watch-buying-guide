@@ -14,6 +14,9 @@ const LOW = 0.3;                                   // the flank's lower edge sta
 const RING = { r: 18.72, z: 4.33, wall: 18.98, seat: 3.35 };   // the lower, wider step seen between the lugs; its seat is hidden by the end link
 const TURN = { r0: 17.75, r1: 18.7, z: -0.1 };     // the turned ring under the case, round the screwed back (maker/back.png)
 const B = { h: 2.95, narrow: 0.83, right: 0.2 };   // the crown's B: 1.85 wide for 3.0 high, a little to the right of the middle
+// the crown's outer end on maker/front.png (26 px/mm), counted back from its tip: the teeth stand full to 1.04 short of it, slope down to
+// radius 2.92 at 0.58 short, and from there the end is a shallow dome with the grained disc in it
+const END = { tooth: 1.04, foot: 0.58, r: 2.92, disc: 0.28 };
 const IN = 18.3, DRILL = 19, SLOT_IN = Math.sqrt(IN ** 2 - D.slotX ** 2), TIP = 23.5, HAIR = 0.08, SLOT_HAIR = 0.06, RIM = 0.07;
 
 const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -138,26 +141,26 @@ function facing([a, b, c]) {
 
 /** The crown along +Z, its axis at the origin: bodies of revolution, the pointed teeth, and the raised B. */
 function crown() {
-  const root = D.crownRoot, R = D.crownR, x0 = D.coneX, x3 = D.knurlX1 + (D.knurlX0 - D.coneX), disc = D.crownX1 - 0.12;
+  const root = D.crownRoot, R = D.crownR, x0 = D.coneX, X = D.crownX1, tooth = X - END.tooth, foot = X - END.foot, rim = X - END.disc;
   const body = lathe([
-    [[D.tubeR, 18.4], [D.tubeR, 19.45]],
-    [[2.52, D.crownX0], [2.9, D.crownX0 + 0.42], [root + 0.01, x0 + 0.02]],
-    [[root, x0], [root, x3]],
-    [[root + 0.01, x3 - 0.02], [3.06, x3 + 0.13], [D.crownFaceR, x3 + 0.32]],
-    [[D.crownFaceR, x3 + 0.32], [2.83, D.crownX1 - 0.09], [2.74, D.crownX1 - 0.025], [D.crownDiscR + 0.06, D.crownX1]],
-    [[D.crownDiscR + 0.06, D.crownX1], [D.crownDiscR, D.crownX1 - 0.03], [D.crownDiscR, disc - 0.03]],
+    [[D.tubeR, D.crownX0 - 0.15], [D.tubeR, x0]],
+    [[2.52, D.crownX0], [2.9, D.crownX0 + 0.42], [root - 0.06, x0], [root + 0.01, x0 + 0.09]],      // held under the bezel's teeth, which pass just above
+    [[root, x0 + 0.07], [root, tooth + 0.04]],
+    [[root, tooth + 0.04], [END.r, foot]],
+    [[END.r, foot], [2.86, foot + 0.08], [2.75, foot + 0.17], [2.64, foot + 0.27], [D.crownDiscR + 0.04, rim + 0.03]],
+    [[D.crownDiscR + 0.04, rim + 0.03], [D.crownDiscR, rim + 0.01], [D.crownDiscR, rim - 0.05]],
   ], { segs: 96 });
   const dark = lathe([[[1.8, D.crownX0 + 0.01], [2.53, D.crownX0 + 0.01]]], { segs: 48 });
   // teeth: two flat faces each, running to a point at both ends; dark at the root
-  const lev = [[x0, 0], [D.knurlX0, 1], [D.knurlX1, 1], [x3, 0]], P = [], U = [], C = [], T = D.crownTeeth;
-  const at = (k, [z, h], v) => { const a = (k + 0.25) / T * TAU, r = root - 0.01 + (R - root + 0.01) * (v ? h : 0); return [r * Math.cos(a), r * Math.sin(a), z, v ? 1 : 0.4]; };
+  const lev = [[x0 + 0.07, root, root], [D.knurlX0, R, root], [tooth, R, root], [foot, END.r, END.r]], P = [], U = [], C = [], T = D.crownTeeth;
+  const at = (k, [z, crest, valley], v) => { const a = (k + 0.25) / T * TAU, r = v ? crest : valley - 0.01; return [r * Math.cos(a), r * Math.sin(a), z, v ? 1 : 0.4]; };
   const tri = (...t) => { for (const v of t) { P.push(v[0], v[1], v[2]); U.push(v[2] / BRUSH_TILE, v[1] / BRUSH_TILE); C.push(v[3], v[3], v[3]); } };
   for (let k = 0; k < T; k++) for (const [p, q, a, b] of [[k - 0.5, k - 0.03, 0, 1], [k - 0.03, k + 0.03, 1, 1], [k + 0.03, k + 0.5, 1, 0]]) for (let i = 0; i < 3; i++) {
     const A = at(p, lev[i], a), B2 = at(q, lev[i], b), E = at(q, lev[i + 1], b), G = at(p, lev[i + 1], a);
     tri(A, B2, E); tri(A, E, G);
   }
-  const letter = plate(crownB(B.h)[0].map(shift), { holes: crownB(B.h).slice(1).map(h => h.map(shift)), z0: disc - 0.05, z1: disc + 0.14, bevel: 0.05 });
-  const face = gridGeo(8, 64, (i, j, o) => { const r = (D.crownDiscR + 0.02) * i / 7, a = TAU * j / 64; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = disc + 0.03 * (1 - (i / 7) ** 2); },
+  const letter = plate(crownB(B.h)[0].map(shift), { holes: crownB(B.h).slice(1).map(h => h.map(shift)), z0: rim, z1: X - 0.02, bevel: 0.05 });
+  const face = gridGeo(8, 64, (i, j, o) => { const r = (D.crownDiscR + 0.02) * i / 7, a = TAU * j / 64; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = rim + 0.13 * (1 - (i / 7) ** 2); },
     (i, j, o) => { const r = i / 14, a = TAU * j / 64; o[0] = 0.5 + r * Math.cos(a); o[1] = 0.5 + r * Math.sin(a); }, { closedJ: true });
   return { body, dark, teeth: buffer(P, null, U, C), letter: [domed(letter.top, [0, 0], 1.5, 0.22), letter.edge], face };
 }
