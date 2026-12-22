@@ -89,7 +89,7 @@ export function buildBuckle({ M, F, S, report }) {
   const spine = [];
   keys.slice(0, -1).forEach((_, i) => { const P = [-1, 0, 1, 2].map((d) => keys[Math.min(keys.length - 1, Math.max(0, i + d))]); for (let k = 0; k < 9; k++) { const t = k / 9; spine.push([0, 1].map((c) => 0.5 * (2 * P[1][c] + (P[2][c] - P[0][c]) * t + (2 * P[0][c] - 5 * P[1][c] + 4 * P[2][c] - P[3][c]) * t * t + (3 * P[1][c] - P[0][c] - 3 * P[2][c] + P[3][c]) * t ** 3))); } });
   spine.push(keys[keys.length - 1]);
-  for (let n = 0; n < 9; n++) { const was = spine.map((p) => p.slice()); for (let i = 1; i < spine.length - 1; i++) for (const c of [0, 1]) spine[i][c] = (was[i - 1][c] + 2 * was[i][c] + was[i + 1][c]) / 4; }      // no bend tighter than the steel is thick
+  for (let n = 0; n < 28; n++) { const was = spine.map((p) => p.slice()); for (let i = 1; i < spine.length - 1; i++) for (const c of [0, 1]) spine[i][c] = (was[i - 1][c] + 2 * was[i][c] + was[i + 1][c]) / 4; }      // no bend tighter than the steel is thick
   const slope = spine.map((_, i) => { const b = spine[Math.min(spine.length - 1, i + 1)], c = spine[Math.max(0, i - 1)], l = Math.hypot(b[0] - c[0], b[1] - c[1]); return [(b[0] - c[0]) / l, (b[1] - c[1]) / l]; });
   // checks: through the hole it stays inside it, and past it it clears the leather
   for (const [i, [a, h]] of spine.entries()) if (a > out[0] + 0.6 && a < A1 && h - th * slope[i][0] < lie(a) - 0.01) { report.warnings.push(`buckle: the tang cuts the leather at ${a.toFixed(1)}`); break; }

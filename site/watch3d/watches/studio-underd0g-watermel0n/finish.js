@@ -18,7 +18,7 @@ export const COL = {
   lume: '#c9c4bf',            // the hands' lume by day: (173,165,161) to (181,162,158) in the shade of the photo, near white in the light
   glow: '#8dffa8',            // C3 at night: yellow-green [M for the grade; its hue is inferred]
   leather: '#202022', leatherLit: '#2f2f34', thread: '#151516', lining: '#1d1c1c',
-  gilt: 0xe6ca92, blued: 0x4a80a8, jewel: 0x94407f, blackPlate: 0x17181a,
+  gilt: 0xe6ca92, blued: 0x4c79a8, jewel: 0x94407f, blackPlate: 0x17181a,
 };
 
 /**

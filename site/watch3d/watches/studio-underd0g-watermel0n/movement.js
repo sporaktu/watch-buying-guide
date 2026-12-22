@@ -72,11 +72,11 @@ export function buildMovement({ F, frozen, report }) {
   // NOT IN DIMS: the black of the bridges is lighter here than F.plate, which showed no grain and read as a hole; F.plate keeps the walls and the rim.
   const deckMat = mat(after(finishMaterial('brushed', { color: 0x424243, roughness: 0.46, anisotropy: 0.5, measures: [0.022, -14 * DEG, 0, 0], relief: 0.03, tone: 0.035, envMapIntensity: 1.2 }), 'deck', 0.03), 'movement black bridge');
   const spotMat = mat(after(finishMaterial('perlage', { color: 0x424243, roughness: 0.48, anisotropy: 0.5, measures: [1.5, 1.5, 0.12, 0.5], relief: 0.08, tone: 0.24, envMapIntensity: 1.2 }), 'spot', 0.03), 'movement black spotted plate');
-  const stripeMat = mat(after(finishMaterial('stripes', { color: 0xd8dadd, roughness: 0.25, anisotropy: 0.5, centre: [-6, 9.3], measures: [STRIPE.width, STRIPE.angle * DEG, 0.05, 0.62], relief: 0.62, tone: 0.42, glare: 0.6 }), 'stripes', 0.12, CUT), 'movement striped steel');
+  const stripeMat = mat(after(finishMaterial('stripes', { color: 0xf0f1f2, envMapIntensity: 1.3, roughness: 0.25, anisotropy: 0.5, centre: [-6, 9.3], measures: [STRIPE.width, STRIPE.angle * DEG, 0.05, 0.62], relief: 0.62, tone: 0.42, glare: 0.6 }), 'stripes', 0.12, CUT), 'movement striped steel');
   const grainMat = mat(after(finishMaterial('grain', { color: F.gilt.color, roughness: 0.27, anisotropy: 0.55, relief: 0.05, tone: 0.12, glare: 0.7 }), 'grain', 0.08), 'movement gilt wheel');
   const rayMat = mat(after(finishMaterial('sunburst', { color: 0xc4c6c8, roughness: 0.28, centre: S.RATCHET.at, measures: [420, 0, 0, 0], relief: 0.1, tone: 0.24 }), 'rays', 0.1), 'movement ratchet wheel');
-  // NOT IN DIMS: the levers' flat faces, F.lever a shade darker and rougher with a fine grain, so that they stand off their polished edges from straight behind too
-  const faceMat = mat(after(finishMaterial('brushed', { color: F.lever.color.clone().multiplyScalar(0.8), roughness: 0.33, anisotropy: 0.45, measures: [0.028, 62 * DEG, 0, 0], relief: 0.05, tone: 0.12, glare: 0.7 }), 'lever', 0.1), 'movement satin lever');
+  // NOT IN DIMS: the levers' flat faces: a fine grain, rougher than their polished edges, and bright, since on the photographs they stand nearly white over the black plate
+  const faceMat = mat(after(finishMaterial('brushed', { color: 0xe4e5e6, envMapIntensity: 1.3, roughness: 0.33, anisotropy: 0.45, measures: [0.028, 62 * DEG, 0, 0], relief: 0.05, tone: 0.12, glare: 0.7 }), 'lever', 0.1), 'movement satin lever');
   const slotMat = mat(new THREE.MeshPhysicalMaterial({ color: F.blued.color.clone().multiplyScalar(0.35), metalness: 0.85, roughness: 0.42 }), 'movement screw slot');   // the slot's rough floor, darker than the blued head
   const mats = { slot: slotMat, deck: deckMat, spot: spotMat, black: F.plate, dark: F.dark, stripe: stripeMat, lever: faceMat, edge: F.leverEdge, gilt: F.gilt, grain: grainMat, ray: rayMat, blued: F.blued, jewel: F.jewel, post: F.post };
 
