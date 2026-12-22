@@ -9,6 +9,7 @@ import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { rng } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { BAND, bandWidth, bandThick, bandBevel, studWidth, studApart, solveBand } from './band.js';
+import { engraving } from './engraving.js';
 import { Pieces, bare, darkBox, laid, lerp, meshes, plate, plateProfile, rod, stud } from './links.js';
 
 export const BRACELET = BAND;
@@ -22,6 +23,20 @@ export const LINK = {
   pinIn: 1.25, pinR: 0.45,   // [R] a slotted pin: from the link's end, and its radius
   pinned: 3,           // links with slotted pins, counted from the clasp
   rod: 0.5, floor: 0.2, // [E] the dark rod in a slit, and half the thickness of the dark floor in a notch
+};
+/**
+ * "1240", cut in the wrist face of the first link of the 6 o'clock half, tops towards the lug. [R] half, place, size and
+ * strokes: press/gold-back-monochrome-1.jpg, 22.4 pixels to the mm from the studs' spacing. [E] that the steel watch has
+ * the same: it is read on the gold one only. w the tool's width, x off the band's middle, in from the wrist face's edge.
+ */
+const NUMBER = {
+  w: 0.12, x: 0.16, in: 0.66,
+  paths: [
+    [[-1.65, 0.29], [-1.36, 0.49], [-1.34, -0.45]],
+    [[-0.91, 0.25], [-0.86, 0.39], [-0.71, 0.45], [-0.51, 0.46], [-0.35, 0.39], [-0.29, 0.21], [-0.38, 0.02], [-0.88, -0.49], [-0.26, -0.46]],
+    [[0.51, 0.47], [0.1, -0.26], [0.77, -0.21]], [[0.54, -0.03], [0.56, -0.49]],
+    [[1.19, 0.43], [1.38, 0.46], [1.57, 0.39], [1.63, 0.26], [1.65, -0.35], [1.53, -0.47], [1.31, -0.47], [1.12, -0.4], [1.08, -0.26], [1.07, 0.31], [1.19, 0.43]],
+  ],
 };
 const FOLLOW = 1, BOW = 0.8; // how far a stud bows towards its links (0 stiff, 1 flush), and how softly (mm)
 
@@ -108,6 +123,16 @@ function checkLinks(L, profs) {
   return { failures, gap, lug, studGap, band };
 }
 
+/** The number on its link: the engraving looks along +Z, so it is turned over about X to face the wrist, then laid. */
+function numberOn(L, group, gold) {
+  const e = engraving(NUMBER, gold ? 0x5a4322 : 0x3b3c3f), link = new THREE.Group(), half = new THREE.Group();
+  const y = BAND.slit / 2 + LINK.roundIn + NUMBER.in, h = lerp(bandThick(0), bandThick(BAND.pitch), y / BAND.pitch) / 2;
+  e.mesh.rotation.x = Math.PI; e.mesh.position.set(NUMBER.x, y, -h - 0.012); e.mesh.name = 'band6-number';
+  link.rotation.x = L.heading[0]; link.position.set(0, ...L.pins[0]); link.add(e.mesh);
+  half.rotation.z = Math.PI; half.add(link); group.add(half);
+  return e;
+}
+
 export function buildBracelet({ M = {}, F, report } = {}) {
   F = F || {};
   const { L, failures, summary } = solveBand(), N = BAND.segments, group = new THREE.Group(), profs = [];
@@ -136,6 +161,7 @@ export function buildBracelet({ M = {}, F, report } = {}) {
     }
     meshes(group, K, mats, half > 0 ? 'band12' : 'band6');
   }
+  const number = F.brushed ? numberOn(L, group, F.metal === 'gold') : null; // node's checks have no materials
   const own = checkLinks(L, profs);
   failures.push(...own.failures);
   if (report) {
@@ -143,5 +169,5 @@ export function buildBracelet({ M = {}, F, report } = {}) {
     if (!Array.isArray(report.warnings)) report.warnings = [];
     report.warnings.push(...failures.map(f => `bracelet: ${f}`));
   }
-  return { group };
+  return { group, dispose() { if (number) number.dispose(); } };
 }
