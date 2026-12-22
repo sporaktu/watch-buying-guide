@@ -104,7 +104,7 @@ maker's own picture and on two press samples. Movement: HORAGE / CALIBRE K2 / TW
 the H of blocks. Clasp blade: HORAGE.
 
 ## Behaviour
-The hour hand jumps in whole hours on the real watch; seconds run at seven beats a second; big date from one disc behind the window.
+The hour hand runs as usual and is set in whole-hour jumps ("Jump Set Hour Hand", for travel) [M]; seconds run at seven beats a second; big date from one disc behind the window.
 
 ## Not found
 Reference number, weight, crystal height, the date disc's exact white, the inside of the crown.

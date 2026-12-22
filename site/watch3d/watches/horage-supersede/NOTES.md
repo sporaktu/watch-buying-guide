@@ -35,8 +35,8 @@ blocks over a grid. The maker's own drawing says TWENTY-THREE (23); every photog
 The steel bracelet only. The maker also sells rubber straps and brushed centre links; not built.
 
 ## Behaviour
-Time, date and a seconds hand at seven steps a second (3.5 Hz). The real watch's hour hand jumps in whole hours; ours creeps, so that the page
-reads true. A press on the back swings the rotor. Under gravity the rotor hangs as the watch is turned. The bezel turns one way: a press on its
+Time, date and a seconds hand at seven steps a second (3.5 Hz). The hour hand runs as the real one does; its setting
+in whole-hour jumps ("Jump Set Hour Hand") is not modelled, as nothing on the page sets the time. A press on the back swings the rotor. Under gravity the rotor hangs as the watch is turned. The bezel turns one way: a press on its
 teeth moves it one minute anticlockwise, a drag along them takes it round minute by minute, and dragging clockwise does nothing (`ring.js`). The
 page says nothing of the click, so one minute a click is [E].
 
