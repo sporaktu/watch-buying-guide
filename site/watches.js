@@ -14,7 +14,7 @@
 // of this out, so no other file names a model or a build.
 //
 // WBMFamilies: watches that are one model in several sizes. The lists show a family as one line, under its own name, and
-// the Options panel has the size as its first choice (watch3d/kit/family.js). Each size is a watch of its own below, with
+// the Configure panel has the size as its first choice (watch3d/kit/family.js). Each size is a watch of its own below, with
 // its own folder, address, share page and name. The first size is the one the line opens and the one a random choice may
 // land on. To add a size, add its row to WBMWatches and its id here; its about.options must have the same axes as the
 // others', and a choice two sizes share must have the same id and name in both.

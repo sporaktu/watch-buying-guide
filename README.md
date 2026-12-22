@@ -68,7 +68,7 @@ A watch sold in many versions gives its choices in `about.options` (see the comm
 
 ### Families: one model in several sizes
 
-A model made in several sizes is one watch in the lists, with Size as the first choice in its Options panel. Each size stays a watch of its own underneath, with its own folder, build, measurements, address (`/watch/datejust-36-126233/`), share page and prices. The family is declared once, in `window.WBMFamilies` in `site/watches.js`:
+A model made in several sizes is one watch in the lists, with Size as the first choice in its Configure panel. Each size stays a watch of its own underneath, with its own folder, build, measurements, address (`/watch/datejust-36-126233/`), share page and prices. The family is declared once, in `window.WBMFamilies` in `site/watches.js`:
 
 ```js
 { id: 'datejust', name: 'Rolex Datejust', sizes: [
