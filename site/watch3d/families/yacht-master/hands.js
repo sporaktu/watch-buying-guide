@@ -4,7 +4,7 @@
 // The time comes from the Date passed to tick(); nothing here moves by dt.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, bevelPlate, arc, merge, xform } from '../../kit/geo.js';
-import { FACES } from './faces.js';
+import { faceOf } from './faces.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
@@ -146,7 +146,7 @@ export default (size) => {
 
     const gold = F.applied;   // white gold, or the gold of the case
     // The seconds hand: gloss lacquer in the dial's colour for it (light blue on the slate dial, where it reads about #45aee0), or bare metal.
-    const colour = FACES[model.dial].seconds;
+    const colour = faceOf(model).seconds;
     const lacquer = colour ? new THREE.MeshPhysicalMaterial({ color: colour, metalness: 0, roughness: 0.4, clearcoat: 1, clearcoatRoughness: 0.06 }) : gold;
     if (colour) lacquer.name = 'seconds hand lacquer';
     // Near white lume, as dial.js makes it for the markers (the kit's is cream).

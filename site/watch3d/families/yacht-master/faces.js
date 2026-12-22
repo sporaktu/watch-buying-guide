@@ -15,3 +15,6 @@ export const FACES = {
   chocolate: { sunray: '#6f4f40', rayLight: '#ab8470', rayDark: '#26170f', accent: RED, frame: 0xa27a64 },
   black: { lacquer: '#18181a', accent: RED, frame: 0x4a4a4c },
 };
+
+/** The dial of a version. name (models.js): the colour YACHT-MASTER is printed in, where a size prints it otherwise than the others do. */
+export const faceOf = (model) => (model.name ? { ...FACES[model.dial], accent: model.name } : FACES[model.dial]);

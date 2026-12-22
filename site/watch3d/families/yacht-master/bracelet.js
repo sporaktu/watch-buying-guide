@@ -24,8 +24,8 @@ import band from './band.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { BAND, RHO, ROW_FINISH, rowsAt, bandWidth, solveBand } = size.part(band);
-  const { own, lugSlope, lugTop, lugUnder, underLugTop } = size;
+  const { BAND, RHO, ROW_FINISH, rowsAt, bandWidth, topLine, solveBand } = size.part(band);
+  const { D, own, lugSlope, lugTop, lugUnder, underLugTop } = size;
 
   const BRACELET = BAND;
 
@@ -54,6 +54,7 @@ export default (size) => {
   // The end link (estimates of this file):
   const WALL_R = own('bracelet', 'WALL_R', 19.35);       // LEAD: the round case wall between the lugs, as case.js has it (the brief said about 19.45)
   const END_IN_T = own('bracelet', 'END_IN_T', 17.6), END_IN_S = own('bracelet', 'END_IN_S', 15.9);   // the tongue and the shoulders run in to these y, inside that wall
+  const LUG_FACE_Y0 = own('case', 'LUG_FACE_Y0', 16.2);   // where the lugs' inner faces start, as case.js has it
   const END_FLOOR = 0.14;     // the end link's underside sits this far above the lugs' undersides
   const KNUCKLE = 1.1;        // steel under the first screw (a link has R there): keeps the end link's hang small
   const R_SHOULDER = SZ.lipTop, R_HEEL = 0.4;     // round corners of a shoulder's outer face: at its top (as a link's crisp end), at its foot
@@ -189,8 +190,9 @@ export default (size) => {
     // touches the round about the screw, at `touch`: the tongue's top runs into its round without a corner.
     const ys = [], zs = [];
     for (let yb = 12; yb <= 27; yb += 0.02) { const q = underLugTop(yb, B.topGap); ys.push(q[0]); zs.push(q[1]); }
-    const zLug = (y) => interp(ys, zs, y);
-    const touch = underLugTop(B.pinBaseY, B.topGap), aTouch = Math.atan2(touch[1] - p0[1], touch[0] - p0[0]);
+    const { leave, touch, slope } = topLine();
+    const zLug = (y) => B.pinAt && y > leave[0] ? leave[1] + (y - leave[0]) * slope : interp(ys, zs, y);
+    const aTouch = Math.atan2(touch[1] - p0[1], touch[0] - p0[0]);
     const floor = (y) => lugUnder(y) + END_FLOOR;
     const solve = (f, lo, hi) => { for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (f(mid) * f(lo) <= 0) hi = mid; else lo = mid; } return (lo + hi) / 2; };
 
@@ -219,7 +221,7 @@ export default (size) => {
 
     return {
       tongue, shoulder, W, us, down: [-nn[0], -nn[1]],   // down as the first link has it: the tongue's end faces it
-      turn0: h0 - Math.atan(lugSlope(B.pinBaseY)),       // the turn at screw 0, from the line of the lug tops to link 0
+      turn0: h0 - Math.atan(slope),       // the turn at screw 0, from the line of the lug tops to link 0
       tongueRef: [touch[0], touch[1], 0], shoulderRef: [Tp[0], Tp[1], us],
       tongueShade: tongue.map(p => occl(2 * (RHO - uOf(p)) + GAP)),
       shoulderShade: shoulder.map(p => occl(2 * (us - uOf(p)) + GAP)),
@@ -252,8 +254,8 @@ export default (size) => {
     const hair = (rows[1].x1 + rows[2].x0) / 2;
     const gap = [E.W(E.us - BAR_IN, -BAR_V), E.W(-R + BAR_IN, -BAR_V), E.W(-R + BAR_IN, BAR_V), E.W(E.us - BAR_IN, BAR_V)];
     const lugFace = [];
-    for (let y = 16.4; y <= 23.01; y += 0.3) lugFace.push([y, lugUnder(y) + 0.35]);
-    for (let y = 23.0; y >= 16.39; y -= 0.3) lugFace.push([y, lugTop(y) - 0.55]);
+    for (let y = LUG_FACE_Y0 + 0.2; y <= D.lugTipY - 0.54; y += 0.3) lugFace.push([y, lugUnder(y) + 0.35]);
+    for (let y = D.lugTipY - 0.55; y >= LUG_FACE_Y0 + 0.19; y -= 0.3) lugFace.push([y, lugTop(y) - 0.55]);
     const um = E.us + GAP / 2, patch = [E.W(um - PATCH_U, PATCH_V0), E.W(um + PATCH_U, PATCH_V0), E.W(um + PATCH_U, PATCH_V1), E.W(um - PATCH_U, PATCH_V1)];
     for (const side of [-1, 1]) {
       out.dark.push(prism(insetPoly(E.shoulder, PLATE_IN), side * hair - PLATE_T / 2, side * hair + PLATE_T / 2));

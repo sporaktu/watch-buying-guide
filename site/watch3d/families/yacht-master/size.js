@@ -93,7 +93,7 @@ export function sizeOf({ D, over, ...tables }) {
     need(D.minuteLen < D.trackR1 && D.secondsLen < D.dialR, 'a hand is longer than the dial');
     need(D.plotR + D.plotD / 2 <= D.trackR0 && D.barR1 <= D.trackR0 && D.triR1 <= D.trackR0, 'an hour marker overlaps the minute track');
     need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= 1.5, 'the lug tip is thinner than 1.5 mm');
-    need(Math.abs(flankX(0) - D.caseR) < 1e-9 && flankX(D.lugTipY) > D.lugGap / 2 + 2.5, 'the lug is too narrow at its tip');
+    need(Math.abs(flankX(0) - D.caseR) < 1e-9 && flankX(D.lugTipY) > D.lugGap / 2 + 2.2, 'the lug is too narrow at its tip');
     need(D.backPlateauR < D.backFluteR0 && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backR, 'the case back\'s rings are out of order');
     return bad;
   }

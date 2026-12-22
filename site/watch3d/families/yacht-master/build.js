@@ -3,7 +3,7 @@
 // (dims.js) and its versions (models.js). The bezel turns (turn.js).
 // The crystal's head is four units, each built again only when a new version needs another one, and loaded only then:
 //   body   case, crown, back    by the case's metal
-//   ring   bezel                by its scale
+//   ring   bezel                by its scale and the metal of its grip
 //   face   dial, hands          by the dial, the metal of its markers and the case's (the rehaut)
 //   band   bracelet and clasp   by the bracelet and the metals of its rows
 //
@@ -26,8 +26,8 @@ const BAND = {
 };
 const UNITS = {
   body: { key: (m) => WORN[m.metal].case, parts: () => [['case', () => import('./case.js'), 'buildCase'], ['crown', () => import('./case.js'), 'buildCrown'], ['back', () => import('./back.js'), 'buildBack']] },
-  ring: { key: (m) => WORN[m.metal].bezel, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel']] },
-  face: { key: (m) => `${m.dial} ${WORN[m.metal].case} ${WORN[m.metal].applied}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
+  ring: { key: (m) => `${WORN[m.metal].bezel} ${WORN[m.metal].grip}`, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel']] },
+  face: { key: (m) => `${m.dial} ${m.name ?? ''} ${WORN[m.metal].case} ${WORN[m.metal].applied}`, parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
   band: { key: (m) => `${m.bracelet} ${WORN[m.metal].case} ${WORN[m.metal].centre}`, parts: (m) => BAND[m.bracelet] },
 };
 

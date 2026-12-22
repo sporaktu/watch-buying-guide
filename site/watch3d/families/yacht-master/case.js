@@ -26,6 +26,9 @@ export default (size) => {
   const ROLL = 0.12;             // the top falls by this towards the flank...
   const ROLL_W = own('case', 'ROLL_W', 2.6);            // ...over this width, so the shoulder beside the bezel is never flat
   const CROWN_GROW = 0.25;       // the lug's crown grows with the lug's fall (none under the bezel): 1 - exp(-fall / this)
+  // A brushed case (titanium) has a flat polished chamfer where a polished one has the soft radius: narrow under the bezel, wide at the lug's tip
+  // [R, Rolex's front and side view of the 226627].
+  const CHAMFER = own('case', 'CHAMFER', { by: 0.2, tip: 0.62, from: 11, guard: 0.16 });
   const LIFT_IN = 0.3;           // the guards' tops begin to fall this far inside the plain flank's outline
   const STEP = 0.12;             // spacing of the outline's points, mm (even, so the flank's normals are true)
   const TIP_R = own('case', 'TIP_R', 1.3);             // radius of the lug tip's outer corner
@@ -160,7 +163,7 @@ export default (size) => {
    * One side of the case. s is +1 for the crown side, -1 for the other. Returns its geometries by finish, the outline
    * rows (for the crown's clearance check) and its own checks.
    */
-  function rail(s, guard) {
+  function rail(s, guard, bevel = false) {
     const O = sideOutline(guard), N = O.length;
     const lift = guard ? guardLift : () => 0;
     const zT = (x, y) => topField(x, y) - GUARD_DROP * lift(x, y);
@@ -187,7 +190,8 @@ export default (size) => {
       // guard's end finishes with, so its edges run straight in beside the crown and never double back.
       const held = guard && Math.abs(p[1]) <= D.guardInnerY + 1e-6;
       const sc = held ? scHeld : scAt(p[0], p[1]);
-      const bt = BULGE_TOP * sc, bb = BULGE_BOT * sc, et = EDGE_T * sc;
+      const wide = CHAMFER.by + (CHAMFER.tip - CHAMFER.by) * Math.min(1, Math.max(0, (Math.abs(p[1]) - CHAMFER.from) / (D.lugTipY - 1.5 - CHAMFER.from)));
+      const bt = BULGE_TOP * sc, bb = BULGE_BOT * sc, et = !bevel ? EDGE_T * sc : held ? CHAMFER.guard : wide;
       const cx = p[0] - nx * bt, cy = p[1] - ny * bt, ex = p[0] - nx * (bt + et), ey = p[1] - ny * (bt + et);
       const bx = p[0] - nx * bb, by = p[1] - ny * bb;
       return { x: p[0], y: p[1], nx, ny, bt, bb, et, cx, cy, zc: zT(cx, cy), ex, ey, ze: zT(ex, ey), bx, by, zu: zU(bx, by) };
@@ -206,14 +210,22 @@ export default (size) => {
       };
       if (j < V) { const p = at(va * j / (V - 1)); return [s * p[0], p[1], p[2]]; }
       if (j === cols - 1) return [s * r.ex, r.ey, r.ze];
-      const A = at(va), t = (j - (V - 1)) / NF, k0 = (1 - t) * (1 - t), k1 = 2 * t * (1 - t), k2 = t * t;
+      const A = at(va), t = (j - (V - 1)) / NF;
+      if (bevel) return [s * (A[0] + (r.ex - A[0]) * t), A[1] + (r.ey - A[1]) * t, A[2] + (r.ze - A[2]) * t];
+      const k0 = (1 - t) * (1 - t), k1 = 2 * t * (1 - t), k2 = t * t;
       return [s * (k0 * A[0] + k1 * r.cx + k2 * r.ex), k0 * A[1] + k1 * r.cy + k2 * r.ey, k0 * A[2] + k1 * r.zc + k2 * r.ze];
     };
     const flankRows = rows.map((r, i) => Array.from({ length: cols }, (_, j) => flankPt(i, j)));
-    const flank = gridGeo(N, cols, (i, j, out) => { const p = flankRows[i][j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
+    const sheet = (j0, j1) => { // brushed: the grain runs along the case
+      let run = 0; const along = rows.map((r, i) => { if (i) run += Math.hypot(r.x - rows[i - 1].x, r.y - rows[i - 1].y); return run; });
+      return gridGeo(N, j1 - j0 + 1, (i, j, out) => { const p = flankRows[i][j0 + j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
+        (i, j, out) => { out[0] = along[i] / BRUSH_TILE; out[1] = flankRows[i][j0 + j][2] / BRUSH_TILE; }, { flip: s > 0 });
+    };
+    const chamfer = bevel ? sheet(V - 1, cols - 1) : null;
+    const flank = bevel ? sheet(0, V - 1) : gridGeo(N, cols, (i, j, out) => { const p = flankRows[i][j]; out[0] = p[0]; out[1] = p[1]; out[2] = p[2]; },
       (i, j, out) => { out[0] = i / N; out[1] = j / (cols - 1); }, { flip: s > 0 });
     // Its last row is the top's own edge: give it the top's normal there, so the two meet as one surface.
-    { const P = flank.attributes.position, Nn = flank.attributes.normal, n = [0, 0, 0];
+    if (!bevel) { const P = flank.attributes.position, Nn = flank.attributes.normal, n = [0, 0, 0];
       for (let i = 0; i < N; i++) { const k = i * cols + cols - 1; topNormal(P.getX(k), P.getY(k), n); Nn.setXYZ(k, n[0], n[1], n[2]); } }
 
     // The top and the underside: from the inner edge (a circle under the bezel or over the case back, then the lug's
@@ -265,7 +277,7 @@ export default (size) => {
       const a = rows[i - 1], b = rows[i], d = (b.ex - a.ex) * (b.x - a.x) + (b.ey - a.ey) * (b.y - a.y);
       if (d < 0) folds++;
     }
-    return { flank, top, under, faces: merge(faces), rows, underBezel, folds };
+    return { flank, chamfer, top, under, faces: merge(faces), rows, underBezel, folds };
   }
 
   /** The round wall that closes the body between the lugs, its top under the bezel, and the underside there. */
@@ -293,7 +305,7 @@ export default (size) => {
   }
 
   function body(m, report, notes) {
-    const right = rail(1, true), left = rail(-1, false), mid = between();
+    const bevel = !!m.brushedCase, right = rail(1, true, bevel), left = rail(-1, false, bevel), mid = between();
     // Air round the crown, from this outline: the nearest any part of a guard comes to the crown's flutes.
     let air = Infinity;
     for (const r of right.rows) if (r.x > D.crownX0 - 0.05 && Math.abs(r.y) < D.guardY) air = Math.min(air, Math.abs(r.y) - D.crownR);
@@ -305,7 +317,8 @@ export default (size) => {
     if (!(notes.topUnderBezel >= 0.02)) report.warnings.push(`case: the top comes within ${notes.topUnderBezel} mm of the bezel's underside`);
     if (right.folds + left.folds > 0) report.warnings.push(`case: the top's edge doubles back at ${right.folds + left.folds} places`);
     return [
-      part(merge([right.flank, left.flank, right.top, left.top]), m.polished, 'case flanks and tops'),
+      part(merge([right.flank, left.flank, right.top, left.top]), bevel ? m.brushed : m.polished, 'case flanks and tops'),
+      ...(bevel ? [part(merge([right.chamfer, left.chamfer]), m.polished, 'case chamfer')] : []),
       part(merge([right.under, left.under, mid.floor]), m.brushed, 'case underside'),
       part(merge([right.faces, left.faces]), m.satin, 'lug inner faces'),
       // Polished like the rest: a band of it shows between the bezel and the end link, from above.

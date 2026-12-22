@@ -133,14 +133,16 @@ export function checkOysterflex(S, { lugTop, backR, bezel } = {}) {
   need(S.half(S.shoulder) >= o.row / 2 + 1, 'the shoulders are hardly wider than the rib at the clasp');
   need(S.hollow[1] + 1.7 < pin - o.name.back, 'the cushions run into the name');
   const top = (s, h) => S.at(s, h, S.half(s));
-  let step = 0;
-  if (lugTop) for (let s = 0; s <= 3; s += 0.5) { const p = top(s, S.up(s)); step = Math.max(step, Math.abs(p[1] - lugTop(p[0]))); }
-  need(step < 0.45, `beside the case the shoulders stand ${step.toFixed(2)} off the lugs`);
+  // Level with the lugs where it leaves the case, and never sunk between them; further out the lug tops curve down and the strap stands above them
+  // (Rolex's own side view shows it).
+  let step = 0, proud = 0;
+  if (lugTop) for (let s = 0; s <= 3; s += 0.5) { const p = top(s, S.up(s)), d = p[1] - lugTop(p[0]); proud = Math.max(proud, d); step = Math.max(step, s <= 1 ? Math.abs(d) : -d); }
+  need(step < 0.45 && proud < 1.3, `beside the case the shoulders stand ${step.toFixed(2)} off the lugs, ${proud.toFixed(2)} above them further out`);
   if (backR) { const p = S.at(0, -S.down(0), 0); need(p[1] > 0 || p[0] > backR + 0.2, 'the end runs into the case back'); }
   { const deep = Math.min(...Array.from({ length: 12 }, (_, k) => S.at(k / 4, -S.down(k / 4) - S.foot(k / 4), 4)[0])); need(!backR || deep > backR + 0.5, `the body comes within ${(deep - backR).toFixed(2)} of the case back`); }
   if (bezel) for (let s = 0; s < 6; s += 0.25) { const p = S.at(s, S.up(s) + o.rise + o.crown, 0); if (p[0] < bezel.r && p[1] > bezel.z - 0.15) { bad.push(`the rib touches the bezel at y ${p[0].toFixed(1)}`); break; } }
   const n = (v) => +v.toFixed(2);
-  return { failures: bad, summary: { failures: bad, piece: n(pin), loop: n(2 * L.length), tightest: n(bend), lugStep: n(step), width: [n(2 * S.half(0)), n(2 * S.half(S.shoulder))], thick: [n(S.up(0) + S.down(0) + o.rise), n(S.up(pin) + S.down(pin) + o.rise)], through: n(S.up(10) + S.down(10) + S.foot(10) + o.rise + o.crown) } };
+  return { failures: bad, summary: { failures: bad, piece: n(pin), loop: n(2 * L.length), tightest: n(bend), lugStep: n(step), lugProud: n(proud), width: [n(2 * S.half(0)), n(2 * S.half(S.shoulder))], thick: [n(S.up(0) + S.down(0) + o.rise), n(S.up(pin) + S.down(pin) + o.rise)], through: n(S.up(10) + S.down(10) + S.foot(10) + o.rise + o.crown) } };
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------

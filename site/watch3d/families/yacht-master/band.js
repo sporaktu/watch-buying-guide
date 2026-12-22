@@ -30,6 +30,7 @@ export default (size) => {
     endGap: 0.15,        // between a bar's crisp end and the next link's round (kit/link.js, OYSTER.gap: 0.016 of the pitch)
     topGap: 0.15,        // the end link's top sits this far below the lug tops
     pinBaseY: 23.5,      // where along the lug-top curve the first pin is hung, just inside the lug tips
+    pinAt: null,         // or, on a size measured on Rolex's side view, where the first pin is: the end link's top then leaves the lugs in a straight line for its round
     endLinkY: 24.05,     // how far the end link's centre tongue reaches, RHO past screw 0: 48.1 across the two
   });
 
@@ -80,7 +81,22 @@ export default (size) => {
 
   /** The first pin, hung under the lug-top curve so the end link's top follows the lugs. Returns [y, z]. */
   function firstPin(o = BAND) {
-    return underLugTop(o.pinBaseY, o.topGap + o.thicknessUp);
+    return o.pinAt ?? underLugTop(o.pinBaseY, o.topGap + o.thicknessUp);
+  }
+
+  /**
+   * The line the end link's tops follow: topGap under the lug tops as far as `leave`, where that curve points straight at the round about
+   * the first pin, and then straight to the round. Returns { leave, touch, slope }: both points as [y, z]. A pin hung from the
+   * curve itself is met at once, so there leave and touch are one point.
+   */
+  function topLine(o = BAND) {
+    if (!o.pinAt) { const q = underLugTop(o.pinBaseY, o.topGap); return { leave: q, touch: q, slope: lugSlope(o.pinBaseY) }; }
+    const off = (y) => { const q = underLugTop(y, o.topGap), s = lugSlope(y), l = Math.hypot(1, s); return ((q[0] - o.pinAt[0]) * -s + (q[1] - o.pinAt[1])) / l - RHO; };
+    let lo = D.lugRootY, hi = D.lugTipY;
+    if (off(lo) < 0 || off(hi) > 0) throw new Error('end link: no line from the lug tops touches the round about the first pin');
+    for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (off(mid) > 0) lo = mid; else hi = mid; }
+    const s = lugSlope(lo), l = Math.hypot(1, s);
+    return { leave: underLugTop(lo, o.topGap), touch: [o.pinAt[0] - RHO * s / l, o.pinAt[1] + RHO / l], slope: s };
   }
 
   /**
@@ -96,9 +112,10 @@ export default (size) => {
     // The end link fits between the lugs.
     const rows = rowsAt(widthAt(0, o), o);
     if (rows[0].x0 < -D.lugGap / 2 || rows[2].x1 > D.lugGap / 2) failures.push('the end link is wider than the gap between the lugs');
-    // The first segment leaves no steeper than the lug top allows, and no pin sits inside the head.
-    const slope = Math.atan(lugSlope(o.pinBaseY));
-    if (o.heading0 > slope + 1e-9) failures.push('the first segment leaves above the line of the lug top');
+    // The first segment leaves no higher than the lug top's line allows (a measured first pin: Rolex's first link does leave flatter than the end
+    // link's top, which falls steeply to its round), and no pin sits inside the head.
+    const slope = Math.atan(topLine(o).slope);
+    if (!o.pinAt && o.heading0 > slope + 1e-9) failures.push('the first segment leaves above the line of the lug top');
     const half = o.thicknessUp;
     L.pins.forEach((p, k) => {
       if (p[1] > D.backZ - half && Math.abs(p[0]) < D.backR + half) failures.push(`pin ${k} sits inside the case back`);
@@ -123,5 +140,5 @@ export default (size) => {
     return { L, failures, summary };
   }
 
-  return { BAND, BRACELET, RHO, ROW_FINISH, rowsAt, barsOf, bandWidth, firstPin, solveBand };
+  return { BAND, BRACELET, RHO, ROW_FINISH, rowsAt, barsOf, bandWidth, firstPin, topLine, solveBand };
 };

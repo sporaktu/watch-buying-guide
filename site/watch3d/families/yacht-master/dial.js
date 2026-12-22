@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, lathe, gridGeo, bevelPlate, roundPoly, insetPoly, merge, xform, rng } from '../../kit/geo.js';
 import { DEG, polar, letters, arcLetters, onCircle } from '../../kit/type.js';
 import { coronetShapes, drawCoronet } from './coronet.js';
-import { FACES } from './faces.js';
+import { faceOf } from './faces.js';
 import { WORN } from './finish.js';
 import { twin } from '../datejust/finish.js';
 
@@ -21,7 +21,8 @@ export default (size) => {
 
   // The date as it is SEEN through the lens (the kit's glass does not bend light): a stated trick. Sizes read from the
   // square-on picture: the white of the disc, and round it the window's sloping frame, wider above and below.
-  const DATE = own('dial', 'DATE', { x: D.dateX, w: 4.75, h: 3.1, frameX: 0.42, frameY: 0.6, rim: 0.07, numeral: 2.15, stretch: 0.9, slope: 0.2, drop: 0.3, round: 0.1 });
+  const DATE = own('dial', 'DATE', { x: D.dateX, w: 4.75, h: 3.1, frameX: 0.42, frameY: 0.6, rim: 0.07, numeral: 2.15, stretch: 0.9, slope: 0.2, drop: 0.3, round: 0.1,
+    onTrack: false });   // true: the window's frame reaches into the minute track, which then has no mark at 3 (the 37)
   // Near white, as the markers are in daylight; the kit's lume is cream. hands.js uses the same.
   const LUME = 0xd4d6d2;
 
@@ -182,6 +183,7 @@ export default (size) => {
     // minute track: 60 marks, a little bolder at the hours
     x.strokeStyle = pal.print;
     for (let i = 0; i < 60; i++) {
+      if (i === 15 && DATE.onTrack) continue;
       if (i === 30) continue;
       const short = Math.abs(i - 30) <= 2;
       tick(x, i * 6, D.trackR0, short ? SWISS_R - SWISS_CAP / 2 - 0.07 : D.trackR1, i % 5 === 0 ? 0.15 : 0.085);
@@ -446,7 +448,7 @@ export default (size) => {
   // ---------------------------------------------------------------------------------------------
 
   function buildDial({ M, F, renderer, report, model }) {
-    const face = FACES[model.dial], everose = WORN[model.metal].applied === 'everose';
+    const face = faceOf(model), everose = WORN[model.metal].applied === 'everose';
     const group = new THREE.Group();
     group.name = 'dial';
     const size = Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -560,7 +562,7 @@ export default (size) => {
       if (!(order[i][1] - order[i - 1][1] >= 0.02)) report.warnings.push(`dial: ${order[i][0]} does not stand clear above ${order[i - 1][0]}`);
     }
     if (!(D.rehautZ < D.gasketZ)) report.warnings.push('dial: the rehaut reaches the gasket');
-    if (!(DATE.x + fw / 2 < D.trackR0 - 0.3)) report.warnings.push('dial: the date window reaches the minute track');
+    if (!(DATE.x + fw / 2 < (DATE.onTrack ? D.trackR1 : D.trackR0 - 0.3))) report.warnings.push('dial: the date window reaches the minute track');
     if (!(Math.abs(DATE.x - D.lensX) + fw / 2 < D.lensHalfX && fh / 2 < D.lensHalfY)) report.warnings.push('dial: the date window is not wholly under the lens');
 
     const pxPerMm = size / (2 * HALF);
