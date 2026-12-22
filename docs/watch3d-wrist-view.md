@@ -32,7 +32,7 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | File | What is in it |
 |---|---|
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
-| `wrist-arm.js` | The shape of the arm and hand, and the skin's maps: veins, tendons, creases, pores. freckles, and where the fine hairs grow. Numbers only |
+| `wrist-arm.js` | The shape of the arm and hand, and the skin's maps: veins, tendons, creases, pores, freckles, and where the fine hairs grow. Numbers only |
 | `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin and hair, the shadow, the blur, the light, the panel |
 
