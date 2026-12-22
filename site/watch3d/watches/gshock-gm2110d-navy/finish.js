@@ -13,6 +13,14 @@ export const COL = {
   lcdInk: 0x23242c,
   resin: 0x17181a,      // the glass-fibre resin case under the steel
 };
+/**
+ * The colour a material needs so that hex is what is seen: the stage's tone mapping (three.js's Neutral) takes the greyness out of dark
+ * colours, and navy came out a pure blue. This is its inverse, for a face as bright as the dial is in the front view (1.2 of its colour).
+ */
+export const seen = (hex, bright = 1.2) => {
+  const c = new THREE.Color(hex), least = Math.min(c.r, c.g, c.b), x = least > 0.04 ? least + 0.04 : Math.sqrt(least / 6.25), lift = x - least;
+  return c.setRGB((c.r + lift) / bright, (c.g + lift) / bright, (c.b + lift) / bright);
+};
 export const css = c => '#' + c.toString(16).padStart(6, '0');
 
 /** Night: Casio's Neobrite, a green-white. No picture of this watch glowing was found; which parts carry it is inferred. */

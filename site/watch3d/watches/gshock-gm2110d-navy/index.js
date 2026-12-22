@@ -18,9 +18,9 @@
 //   subdial.js   the day dial at 9: snailed disc, black day ring with its letters, collar, the black hand turned by state.day.
 //   lcd.js       the display: ground, segments drawn from state.view, its frame's shadow, its light.
 //   hands.js     group 'hands', two children 'hour' and 'minute', each turned only by rotation.z.
-//   back.js      the steel back with its engraving and four screws, and the resin round it.
-//   bracelet.js  end links and links. Exports BRACELET and fills report.bracelet from solveBand().
-//   clasp.js     the clasp links, the cover, its pushers and blades.
+//   back.js      the steel back with its engraving and four screws.
+//   bracelet.js  end links, links and clasp links. Exports BRACELET and fills report.bracelet from solveBand().
+//   clasp.js     the cover, its pushers and blades.
 // A part that fails to load or build is left out and named in report.warnings, so that the others can still be looked at.
 //
 // The still dial (watch3d/flat.js) is one baked picture under turning hands, and is baked again only when the day changes. Its camera
@@ -35,7 +35,7 @@ export const about = {
   id: 'gshock-gm2110d-navy',
   label: '3D model of an octagonal steel G-Shock with a navy dial, two hands, a day dial, a small live digital display and a brushed steel bracelet. Drag to turn.',
   hint: 'Drag to turn. The four buttons work: light at 2, mode at 8, start at 4, adjust at 10.',
-  caption: 'After the Casio G-Shock GM-2110D-2B, ref. GM-2110D-2B.',
+  caption: 'After the Casio G-Shock, ref. GM-2110D-2B.',
 };
 
 const PARTS = [
