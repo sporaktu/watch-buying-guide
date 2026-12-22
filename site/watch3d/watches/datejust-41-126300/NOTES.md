@@ -1,3 +1,89 @@
-# Rolex Datejust 41, white dial (126300-0005): notes on the 3D model
+# Rolex Datejust 41, 126300-0005: notes on the 3D model
 
-PAUSED 2026-12-21 20:53 (machine overheating). Done: case, crown, dial, bracelet, date lens, finishes; nearly done, builder's last look and report outstanding: clasp, hands; still placeholders: bezel.js and back.js. Next: build the bezel, crystal and back, finish clasp and hands, look rounds against the maker's pictures, then main merged in, still, share page, release note, counts, these notes, the pull request; then the second pull request with every configuration.
+A tribute model for a site that makes no money. Every shape is drawn in code; no picture, font file or outline of the maker's
+is in it. Sizes and their sources: `dims.js`, `band.js` and `research/watch3d/datejust-41-126300.md`.
+
+## Which watch
+
+Reference 126300, model code m126300-0005: Oystersteel, smooth bezel, white dial, Oyster bracelet, calibre 3235, 100 m. The
+maker's own page was read on 2026-12-21, and its front picture is the main source.
+
+## What differs from the task
+
+- The task's facts hold: 126300, all steel, smooth bezel, white dial, batons with Chromalight, date at 3, calibre 3235, Oyster.
+- "41 mm" is the maker's nominal size. The case measures 39.8 mm across at 9 to 3 on the maker's pictures, and is built so.
+- The dial also prints figures at every five minutes (5, 10, 15 ... 60), and at 6 it says SWISS, a small coronet, MADE. Earlier
+  126300 dials carry a 30 there instead; the current page does not.
+- The case back is solid, so there is no movement to show. None is modelled.
+- The Jubilee bracelet is not in this version. The bracelet and clasp are a pair that `setStrap` can swap, ready for it.
+
+## How it was built
+
+The lead measured, wrote `dims.js`, `band.js`, the finishes, the rooms and the date lens, and judged every picture. Subagents
+built the case and crown, the dial, the bracelet, the clasp, the hands, and the bezel, crystal and back.
+
+- `index.js` puts the parts together and swaps bracelets. Its header is the contract between the parts.
+- `finish.js` holds this watch's materials, `rooms.js` what its polished steel mirrors.
+- `coronet.js` draws the coronet for the dial, crown, clasp and the small printed mark.
+- `band.js` solves the bracelet's loop without drawing anything, so it can be checked in node.
+
+## What is modelled
+
+- **Case:** mid-case with four lugs, polished on top and at the sides, brushed underneath; slotted lug holes inside; the reference
+  and ORIG. ROLEX DESIGN engraved between the lugs, as on the watch, where the end links hide them.
+- **Crown:** 22 teeth (counted by fitting the front picture), domed end, coronet over one bar for the Twinlock seal.
+- **Bezel and crystal:** one smooth turned ring; flat sapphire with a wide rounded edge, 0.95 mm proud; the Cyclops on top.
+- **Dial:** white lacquer, minute track and figures, four blocks of text, ten applied batons with sunk lume, applied coronet, bevelled
+  date window with a printed disc, engraved rehaut.
+- **Hands:** hour and minute batons, each a roof with a pale and a dark face and a lume strip; plain seconds needle with a bar tail.
+- **Bracelet:** Oyster, 6 links above and 5 below, brushed outside rows, polished centre row, polished sides, screws at the last three
+  joints of the lower half and pins at the last three of the upper.
+- **Clasp:** Oysterclasp, closed: cover in two pieces parted by the curved split, raised polished centre strip, coronet, folding
+  blades and hinges inside.
+- **Back:** screwed, solid, plain: a brushed ring, the ring of tool flutes, a polished cone and a flat brushed disc.
+
+## Wording on the watch
+
+- Dial: ROLEX / OYSTER PERPETUAL / DATEJUST; SUPERLATIVE CHRONOMETER / OFFICIALLY CERTIFIED; SWISS (coronet) MADE.
+- Rehaut: ROLEX repeated, with a coronet at 12.
+- Between the lugs: 126300 at 12 and ORIG. ROLEX DESIGN (read off a dealer's photograph of this reference).
+- Case back: plain, as photographed. The clasp's inside is left plain: no photograph of its engravings on this reference was
+  found, and nothing was invented. The serial number on the rehaut at 6 is left out for the same reason.
+
+## Straps
+
+One: the Oyster. `STRAPS` in `index.js` takes more; only the one worn is loaded.
+
+## Behaviour
+
+Hours, minutes, a seconds hand that beats eight times a second, and the date, which changes at midnight. The Cyclops enlarges
+what lies under it, hands included, as they pass.
+
+## Lume
+
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| Ten batons | `F.lume` | #009ea7 | 1 | the maker's night picture, one flat colour |
+| Hour and minute hand strips | `F.lume` | #009ea7 | 1 | the same |
+
+Nothing else glows: not the seconds hand, the coronet, the date or the print.
+
+## Tricks, stated
+
+- **The lens is worked out, not refracted.** Each mesh of the dial and hands is drawn twice, outside the lens and, enlarged, inside it.
+- **The lens's edge** is a thin veil of black: its own clear skins can only add light, which a white dial does not show.
+- **Polished steel mirrors small painted rooms** (`rooms.js`), one for each kind of surface, not the studio. They put the black
+  bands where the maker's front and side pictures have them, and they stand still as the watch turns.
+- **The hands' two faces** are kept one pale and one dark whatever the hour, as in the maker's picture.
+- **The bezel's thin inner bevel and the crystal's rim** carry a grey that goes round the dial, read off the front picture.
+
+## Light
+
+White lacquer on a pale page needs its edges: the grey rehaut, the black lines inside the bezel and the markers' dark faces carry
+the picture. The dial reads 247 to 248 of 255 from three angles; the maker's picture has 252.
+
+## Estimates
+
+Marked [E] in `dims.js`, `band.js` and the part files. The larger ones: height of the dial's parts under the crystal, the lens's focal
+length (from how much it enlarges), the shape of the date figures other than 2 and 8, lume depth, tooth depth of the crown, the
+clasp's blades and hinges, the underside of the end links.

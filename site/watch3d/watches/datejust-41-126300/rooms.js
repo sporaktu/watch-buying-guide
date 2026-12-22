@@ -17,13 +17,26 @@ float room( vec3 d ) {
   float ay = abs( d.y ), ax = abs( d.x );
   float v = mix( 0.75, 1.55, smoothstep( - 0.2, 0.8, d.z ) ) * ( 0.96 + 0.1 * d.y );
   float t = atan( d.y, d.z );
-  v = mix( v, 0.02, ( bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.67, 0.02 ) ) * ( 1.0 - smoothstep( 0.28, 0.36, ax ) ) );
-  v = mix( v, mix( 0.02, 0.16, smoothstep( - 0.05, - 0.22, d.y ) ), bar( d.y, - 0.22, 0.12, 0.03 ) * smoothstep( 0.8, 0.9, d.z ) * smoothstep( 0.1, 0.2, ax ) );
+  v = mix( v, 0.02, ( bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.55, 0.02 ) ) * ( 1.0 - smoothstep( 0.28, 0.36, ax ) ) );
+  v = mix( v, mix( 0.02, 0.3, 1.0 - smoothstep( - 0.42, - 0.16, d.y ) ), bar( d.y, - 0.44, - 0.055, 0.015 ) * smoothstep( 0.72, 0.82, d.z ) );
   float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - 0.22 * smoothstep( 0.8, 0.97, ax ) );
   wall = mix( wall, 0.05, bar( d.z, 0.22, 0.52, 0.03 ) );
   wall *= 1.0 - 0.22 * bar( ay, 0.62, 0.74, 0.05 );
   v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );
   return v * mix( 0.5, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );
+}`;
+
+// The winding crown, whose axis lies along X: hard strips across the teeth, so each tooth has a bright side and a black one, and a
+// dark ring round the shoulder with one bright line in it [R, front picture]; its end face stays pale [R, side view].
+const CROWN = `
+float room( vec3 d ) {
+  float ax = abs( d.x ), t = atan( d.y, d.z ), at = abs( t );
+  float v = 1.15 * ( 1.0 + 0.12 * d.y );
+  float black = bar( t, 0.42, 0.8, 0.04 ) + bar( t, 1.35, 1.75, 0.05 ) + bar( t, 2.3, 2.6, 0.05 ) + bar( t, - 0.62, - 0.2, 0.04 ) + bar( t, - 1.75, - 1.15, 0.05 ) + bar( t, - 2.7, - 2.25, 0.05 );
+  v = mix( v, 0.03, black * ( 1.0 - smoothstep( 0.3, 0.45, ax ) ) );
+  float shoulder = mix( 0.06, 1.3, bar( ax, 0.6, 0.7, 0.03 ) );
+  v = mix( v, shoulder, smoothstep( 0.32, 0.42, ax ) * smoothstep( - 0.2, 0.1, d.z ) * ( 1.0 - smoothstep( 0.9, 0.96, ax ) ) );
+  return mix( v, 0.86 + 0.14 * d.y, smoothstep( 0.9, 0.98, ax ) );
 }`;
 
 // The bezel's sloped ring: seen from the front it mirrors one ring of directions, 64 degrees off the view, so what it shows
@@ -56,7 +69,7 @@ float room( vec3 d ) {
 // own light made the lower half dark and blue.
 const BRUSH = `
 float room( vec3 d ) {
-  float v = mix( 0.42, 1.12, smoothstep( - 0.35, 0.92, d.z ) );
+  float v = mix( 0.46, 1.3, smoothstep( - 0.35, 0.92, d.z ) );
   v += 0.22 * smoothstep( 0.1, 0.8, - d.z );
   v *= 1.0 - 0.2 * bar( abs( d.y ), 0.5, 0.75, 0.12 );
   return v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );
@@ -101,7 +114,7 @@ function paint(pmrem, glsl) {
 /** The rooms as environment maps. Call dispose() when the watch is freed: the stage does not own them. */
 export function makeRooms(renderer) {
   const pmrem = new THREE.PMREMGenerator(renderer), made = {};
-  for (const [name, glsl] of Object.entries({ case: CASE, bezel: BEZEL, band: BAND, brush: BRUSH, side: SIDE, clasp: CLASP })) made[name] = paint(pmrem, glsl);
+  for (const [name, glsl] of Object.entries({ case: CASE, crown: CROWN, bezel: BEZEL, band: BAND, brush: BRUSH, side: SIDE, clasp: CLASP })) made[name] = paint(pmrem, glsl);
   pmrem.dispose();
   const maps = Object.fromEntries(Object.entries(made).map(([k, t]) => [k, t.texture]));
   return { ...maps, dispose() { for (const t of Object.values(made)) t.dispose(); } };

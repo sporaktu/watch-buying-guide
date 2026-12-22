@@ -130,7 +130,7 @@ export async function buildCrown({ M, F, report }) {
   const face = lathe([Array.from({ length: 13 }, (_, i) => { const r = FACE_R * (1 - i / 12); return [r, FACE_X + DOME * (1 - (r / FACE_R) ** 2)]; })], { segs: 120 });
   const tube = lathe([[[2.3, 19.3], [2.3, 20]]], { segs: 72 });
   // the teeth start from a crest on the build's +X, so a quarter turn puts one toward the dial
-  const parts = [[body().rotateZ(TAU / 4), F.caseAO, 'crown, teeth and shoulder'], [face, F.case, 'crown, end face'], [emblem(), F.caseAO, 'crown, coronet and bar'], [tube, M.dark, 'crown tube']];
+  const parts = [[body().rotateZ(TAU / 4), F.crownAO, 'crown, teeth and shoulder'], [face, F.crown, 'crown, end face'], [emblem(), F.crownAO, 'crown, coronet and bar'], [tube, M.dark, 'crown tube']];
   let triangles = 0;
   for (const [g, material, name] of parts) {
     const m = new THREE.Mesh(place(g), material);

@@ -76,12 +76,24 @@ export function makeFinish(M, rooms) {
   const tint = (m, hex) => { m.color.set(hex); return m; };
   // The kit's brushed steel, lit by this watch's own soft room. M is this build's own copy, so it is changed in place, here and
   // before any part has used it.
+  // Its strokes are laid closer than the kit's: on F they are finer than a tenth of a millimetre.
+  const fine = {};
+  for (const m of [M.brushed, M.brushedAO]) {
+    for (const key of ['map', 'normalMap']) {
+      const t = m[key];
+      if (t) { m[key] = fine[t.uuid] ??= Object.assign(t.clone(), { needsUpdate: true }); m[key].repeat.set(1, 2.4); }
+    }
+    m.normalScale.multiplyScalar(0.75);
+  }
+  F.own = Object.values(fine);     // textures made here: index.js frees them
   for (const m of [M.brushed, M.brushedAO, M.satin]) calm(Object.assign(tint(m, 0xd6d7d8), { envMap: rooms.brush, envMapIntensity: 1 }), 0.55);
   // --- case and crown: polished lug tops and flanks, both in the case's room ---
   F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
   F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading
+  F.crown = tint(steel(M.polished, rooms.crown), 0xe9eaeb);
+  F.crownAO = tint(steel(M.polishedAO, rooms.crown), 0xe9eaeb);
   // --- the bezel's smooth ring ---
-  F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 0.6);
+  F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 0.88);
   // --- the bracelet: polished centre row (tops), polished sides of the outer rows ---
   F.linkTop = calm(tint(steel(M.polishedAO, rooms.band, { roughness: 0.05 }), 0xeff0f1), 0.7);
   F.linkSide = tint(steel(M.polishedAO, rooms.side), 0xf0f1f2);

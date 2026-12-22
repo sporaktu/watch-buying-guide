@@ -17,6 +17,7 @@ const SEGS = 320;
 const CREST_R = 16.88;
 const BOW = 0.04;            // [R] S: how far the slope stands out over a straight line, in its middle
 const BEVEL_Z = 7.8;         // [E] foot of the inner bevel, at bezelInnerR
+const SLIT_R = 19.2;         // [E] the wall under the foot
 const FOOT_Z = 5.56;         // [E] the inner wall ends here, over the seat's floor and well below the ledge
 const ROUND = { edge: 0.15, turn: 0.05, crest: 0.045, foot: 0.05 };   // [R] S, edge; [E] the others: they read as lines on F
 
@@ -61,8 +62,10 @@ function section() {
   const swing = 2 * Math.atan(2 * BOW / length) / DEG, big = length / 2 / Math.sin(swing * DEG), bevel = facing(...crest, ...low);
   const mid = [(turn[0] + crest[0]) / 2, (turn[1] + crest[1]) / 2], back = big * Math.cos(swing * DEG);
   const c = [mid[0] - back * Math.sin(chord * DEG), mid[1] - back * Math.cos(chord * DEG)];
-  const slope = Array.from({ length: 11 }, (_, i) => { const a = chord + swing * (0.985 - 1.97 * i / 10); return [c[0] + big * Math.sin(a * DEG), c[1] + big * Math.cos(a * DEG), a]; });
+  const slope = Array.from({ length: 9 }, (_, i) => { const a = chord + swing * (0.985 - 1.95 * i / 8); return [c[0] + big * Math.sin(a * DEG), c[1] + big * Math.cos(a * DEG), a]; });
   return {
+    // under the foot a wall goes down past the seat's floor, so nothing shows through the slit there
+    under: [[SLIT_R, D.seatZ - 0.08, 90], [SLIT_R, D.bezelZ0, 90], [SLIT_R, D.bezelZ0, 180]],
     skirt: [...round(base, 180, skirt, ROUND.foot, 3), ...round(edge, skirt, band, ROUND.edge, 8)],
     band: round(edge, skirt, band, ROUND.edge, 8).slice(-1),
     turn: round(turn, band, chord + swing, ROUND.turn, 4),
@@ -81,7 +84,7 @@ function turned(rows, segs = SEGS) {
       const t = TAU * (j % segs) / segs, c = Math.cos(t), s = Math.sin(t), g = light ? light(360 * j / segs) : 1;
       P.push(r * c, r * s, z); N.push(Math.sin(a * DEG) * c, Math.sin(a * DEG) * s, Math.cos(a * DEG));
       C.push(g, g, g); U.push(j / segs, i / rows.length);
-      if (i && j) { const q = i * w + j; idx.push(q - 1 - w, q - w, q, q - 1 - w, q, q - 1); }
+      if (i && j && (r !== rows[i - 1][0] || z !== rows[i - 1][1])) {   // two rows in one place are only a change of grey const q = i * w + j; idx.push(q - 1 - w, q - w, q, q - 1 - w, q, q - 1); }
     }
   });
   const g = new THREE.BufferGeometry();
@@ -104,7 +107,7 @@ function bezelGeometry() {
   // what the room gives straight down there is 0.6 of white, and the band must also be dark from the side [R, S: black]
   const band = (deg) => Math.min(1, 1.35 * toneAt(BAND, deg)), bevel = (deg) => 0.9 * toneAt(BEVEL, deg);
   return turned([
-    ...lit(s.skirt, () => 0.32), ...lit(s.band, band), ...lit(s.turn.slice(0, 1), band), ...lit(s.turn.slice(1)), ...lit(s.slope), ...lit(s.crest.slice(0, -1)),
+    ...lit(s.under, () => 0.05), ...lit(s.skirt, () => 0.32), ...lit(s.band, band), ...lit(s.turn.slice(0, 1), band), ...lit(s.turn.slice(1)), ...lit(s.slope), ...lit(s.crest.slice(0, -1)),
     ...lit(s.crest.slice(-1), bevel), ...lit(s.bevel, bevel), ...lit(s.wall, () => 0.05),
   ]);
 }
@@ -190,7 +193,7 @@ export async function buildBezel({ M, F, report }) {
     if (o.geometry.attributes.position.array.some(v => !Number.isFinite(v))) (report.warnings ||= []).push(`bezel: ${o.name} has a position that is not a number`);
   });
   const { max, min } = new THREE.Box3().setFromObject(ring);
-  if (Math.abs(max.x - D.bezelR) > 0.02 || Math.abs(max.z - D.bezelTop) > 0.03 || min.z < D.seatZ + 0.02) (report.warnings ||= []).push('bezel: the ring is not the size of dims.js');
+  if (Math.abs(max.x - D.bezelR) > 0.02 || Math.abs(max.z - D.bezelTop) > 0.03 || min.z > D.bezelZ0) (report.warnings ||= []).push('bezel: the ring is not the size of dims.js');
   report.bezel = { across: +(2 * max.x).toFixed(3), top: +max.z.toFixed(3), triangles };
   return { group };
 }

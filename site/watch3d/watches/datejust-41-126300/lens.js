@@ -176,7 +176,7 @@ export function buildLens({ M, watch, see }) {
   const dome = (x, y) => z0 + D.lensRise - (x * x + y * y) / (2 * RD);
   const skin = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; group.add(m); return m; };
   const top = M.crystal.clone();
-  top.specularIntensity = 0.32;
+  top.specularIntensity = 0.32; top.specularColor.setRGB(0.95, 0.98, 1);
   // Its ground edge shows as a pale line all round [R]: a bevel that sends back more of the room than a clear face does.
   const edge = M.crystal.clone();
   edge.color.set(0x3c4c66); edge.specularIntensity = 0.6; edge.roughness = 0.4; edge.specularColor.setRGB(1, 1, 1);
@@ -185,6 +185,18 @@ export function buildLens({ M, watch, see }) {
   const between = (i, v) => [lip[i][0] + (wall[i][0] - lip[i][0]) * v, lip[i][1] + (wall[i][1] - lip[i][1]) * v];
   skin(gridGeo(N, 15, (i, j, o) => { const x = lip[i][0] * j / 14, y = lip[i][1] * j / 14; put(o, x, y, dome(x, y)); }, none, { closedI: true, flip: true }), top, 'crystal lens, top');
   skin(gridGeo(N, 3, (i, j, o) => { const [x, y] = between(i, j / 2); put(o, x, y, dome(...lip[i]) - 0.05 * j); }, none, { closedI: true, flip: true }), edge, 'crystal lens, ground edge');
+  // What the lens takes away. Its skins can only add light, and on a white dial that shows nothing: on F it is drawn by a thin grey
+  // line at its edge and a faint grey over its upper half. A veil of black, thicker there, does that. A stated trick.
+  const veil = [[0, 0.34], [0.05, 0.3], [0.13, 0.1], [0.3, 0.045], [0.9, 0.012], [1.8, 0], [2.7, 0]], vp = [], vc = [], vi = [];
+  veil.forEach(([inset, a], k) => outline(inset, N).forEach(([x, y]) => {
+    vp.push(D.lensX + x, y, (k ? dome(x, y) : dome(...lip[0]) - 0.1) - 0.02);
+    const up = Math.min(1, Math.max(0, (y / D.lensHalfY + 0.15) / 0.8));
+    vc.push(0, 0, 0, a + 0.075 * up * up * (3 - 2 * up));
+  }));
+  for (let k = 0; k + 1 < veil.length; k++) for (let i = 0; i < N; i++) { const p = k * N + i, q = k * N + (i + 1) % N; vi.push(p, q, p + N, q, q + N, p + N); }
+  const vg = new THREE.BufferGeometry();
+  vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); vg.setAttribute('color', new THREE.Float32BufferAttribute(vc, 4)); vg.setIndex(vi);
+  skin(vg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: false }), 'crystal lens, veil');
   skin(gridGeo(N, 2, (i, j, o) => { put(o, ...wall[i], j ? z0 : dome(...lip[i]) - 0.1); }, none, { closedI: true, flip: true }), M.crystal, 'crystal lens, side');
   group.traverse((o) => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; o.renderOrder = 5; } });
 

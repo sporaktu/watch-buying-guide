@@ -143,7 +143,7 @@ export async function build({ M, renderer, frozen = false, strap = 'oyster' }) {
   const dispose = () => {
     disposed = true; asked++;
     for (const p of [...Object.values(built), ...Object.values(worn.parts)]) if (p.dispose) p.dispose();
-    rooms.dispose();
+    rooms.dispose(); for (const t of F.own) t.dispose();
   };
   return { group, tick, press: [], report, dispose, setStrap, get strap() { return worn.id; } };
 }
