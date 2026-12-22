@@ -7,6 +7,8 @@
 //   a photographer sets an exposure, so the plate never burns out (neutral).
 // - STATED TRICK. The steep ring round the dial mirrors the dial, which a room map does not hold: its shader works out where the
 //   mirrored ray meets the dial and shows that tone, drawn out along the circle as the ring's fine turning does (mirrorsDial).
+// - STATED TRICK. The date frame's four walls carry a baked tone (WALLS), and the disc below them a baked shade that stays with the
+//   window: the soft lights of both rooms reach every wall alike, and the frame would vanish from the front.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, merge, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
@@ -23,6 +25,9 @@ const SUB = { floor: 5.9, step: 6.17, circle: 5.77, line: 0.12, long: 4.145, sho
 const NUM = { feet: 4.135, top: 5.015, line: 0.108 };                       // small seconds' figures, radii
 const RES = { r0: 4.257, r1: 5.735, line: 0.1, gap: 30, corner: 0.13, feet: 4.6, top: 5.37, num: 0.105 };
 const FRAME = { r0: 12.33, r1: 16.84, half0: 1.59, half1: 2.07, wall: 0.3, corner: 0.1 };   // on IW501701's picture, where the frame is clean
+// Tone of the frame's walls from the outer edge to the opening, then down to the disc: the light comes from the upper left, so the
+// upper and left walls lie in shade.
+const WALLS = { left: [0.66, 0.6, 0.46, 0.34, 0.3], low: [1.06, 1.08, 1.08, 0.95, 0.7], right: [1.1, 1.14, 1.14, 0.95, 0.6], top: [0.9, 0.86, 0.76, 0.5, 0.35] };
 const DATE = { r: 14.715, h: 2.385, w: 1.085, one: 0.6, gap: 0.195, line: 0.268, flat: 0.05, squeeze: 0.8 };
 const RING = { foot: 18.24, groove: 18.5, grooveZ: 6.74 };                  // the plate shows out to 18.24 at 12, 2, 5 and 9, not to D.dialR; a dark groove stands at 18.5
 const CELL = { w: 3.4, h: 4.4, cols: 7, rows: 5 };                          // one day's field on the date canvas, mm
@@ -273,7 +278,9 @@ const shaded = (turn) => ({
   fragment: [['common', AXES + ' uniform float turn;'], ['map_fragment', `{
     vec2 at = mat2( cos( turn ), sin( turn ), - sin( turn ), cos( turn ) ) * vAt.xy; float r = length( at );
     float side = mix( ${D.dateHalf0.toFixed(3)}, ${D.dateHalf1.toFixed(3)}, ( r - ${(-D.dateY0).toFixed(3)} ) / ${(D.dateY0 - D.dateY1).toFixed(3)} ) - abs( at.x );
-    diffuseColor.rgb *= 1.0 - 0.3 * exp( - max( r - ${(-D.dateY0).toFixed(3)}, 0.0 ) / 0.3 ) - 0.14 * exp( - max( side, 0.0 ) / 0.13 ) - 0.06 * exp( - max( ${(-D.dateY1).toFixed(3)} - r, 0.0 ) / 0.12 ); }`]],
+    float over = max( r - ${(-D.dateY0).toFixed(3)}, 0.0 ), under = max( ${(-D.dateY1).toFixed(3)} - r, 0.0 ); side = max( side, 0.0 );
+    float flank = at.x < 0.0 ? 0.26 * exp( - side / 0.16 ) + 0.16 * exp( - side / 0.03 ) : 0.3 * exp( - side / 0.06 );
+    diffuseColor.rgb *= ( 1.0 - 0.45 * exp( - over / 0.42 ) - 0.13 * exp( - over / 0.04 ) ) * ( 1.0 - flank ) * ( 1.0 - 0.06 * exp( - under / 0.06 ) ); }`]],
 });
 
 /** The ring's shader: where the mirrored ray runs down to the dial it shows the dial's tone and light, smeared along the circle. */
@@ -285,7 +292,10 @@ function mirrorsDial(m, albedo) {
         vec3 ray = vec3( dot( R, vDx ), dot( R, vDy ), dot( R, up ) );
         float down = smoothstep( 0.1, -0.2, ray.z );
         float far = length( vAt.xy + ray.xy * ( vAt.z - ${D.dialZ.toFixed(3)} ) / max( - ray.z, 0.05 ) );
-        float light = dot( getIBLIrradiance( up ), ${LUM} );
+        float light = 0.0;
+        #ifdef USE_ENVMAP
+          light += dot( getIBLIrradiance( up ), ${LUM} );
+        #endif
         #if NUM_DIR_LIGHTS > 0
           for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) light += dot( directionalLights[ i ].color, ${LUM} ) * max( dot( directionalLights[ i ].direction, up ), 0. );
         #endif
@@ -319,16 +329,16 @@ function windowLoops() {
 }
 /** A geometry from a grid of points with their normals: rows of [x, y, z, nx, ny, nz]. */
 function sheetOf(rows) {
-  const g = new THREE.BufferGeometry(), P = [], N = [], U = [], I = [], w = rows[0].length;
-  rows.forEach((row, j) => row.forEach((p, i) => { P.push(p[0], p[1], p[2]); N.push(p[3], p[4], p[5]); U.push(0.5 + p[0] / (2 * HALF), 0.5 + p[1] / (2 * HALF)); if (i && j) { const a = (j - 1) * w + i - 1, b = a + 1, c = a + w, d = c + 1; I.push(a, b, c, b, d, c); } }));
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+  const g = new THREE.BufferGeometry(), P = [], N = [], U = [], C = [], I = [], w = rows[0].length;
+  rows.forEach((row, j) => row.forEach((p, i) => { P.push(p[0], p[1], p[2]); N.push(p[3], p[4], p[5]); C.push(p[6], p[6], p[6]); U.push(0.5 + p[0] / (2 * HALF), 0.5 + p[1] / (2 * HALF)); if (i && j) { const a = (j - 1) * w + i - 1, b = a + 1, c = a + w, d = c + 1; I.push(a, b, c, b, d, c); } }));
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I);
   return g;
 }
 /** The frame: four slopes that meet in mitres, a rolled edge where they leave the plate, and the wall down to the disc. */
 function dateFrame() {
   const { outer, inner } = windowLoops(), out = [], n = 20, low = D.dialZ - FRAME.wall, c = FRAME.corner;
   for (let s = 0; s < 4; s++) {
-    const rows = [[], [], [], []], wall = [[], []];
+    const rows = [[], [], [], []], wall = [[], []], tone = [WALLS.left, WALLS.low, WALLS.right, WALLS.top][s];
     for (let i = 0; i <= n; i++) {
       const t = i / n, e = 0.001, o = outer[s](t), p = inner[s](t), a = inner[s](Math.max(0, t - e)), b = inner[s](Math.min(1, t + e));
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l;    // into the opening
@@ -337,11 +347,11 @@ function dateFrame() {
       const q = [p[0] + nx * cut * 0.55, p[1] + ny * cut * 0.55];
       const run = Math.max(0.05, (q[0] - o[0]) * nx + (q[1] - o[1]) * ny), k = Math.hypot(FRAME.wall, run), sx = nx * FRAME.wall / k, sy = ny * FRAME.wall / k, sz = run / k;
       const f = 0.14, at = (u) => [o[0] + (q[0] - o[0]) * u, o[1] + (q[1] - o[1]) * u];
-      rows[0].push([...at(0), D.dialZ + 0.001, sx * 0.1, sy * 0.1, 1]);
-      rows[1].push([...at(f), D.dialZ - FRAME.wall * f * 0.8, sx, sy, sz]);
-      rows[2].push([...at(0.93), low + FRAME.wall * 0.07, sx, sy, sz]);
-      rows[3].push([...q, low - 0.012, nx * 0.9, ny * 0.9, 0.45]);
-      wall[0].push([...q, low - 0.012, nx, ny, 0]); wall[1].push([...q, D.dateDiscZ + 0.02, nx, ny, 0]);
+      rows[0].push([...at(0), D.dialZ + 0.001, sx * 0.1, sy * 0.1, 1, tone[0]]);
+      rows[1].push([...at(f), D.dialZ - FRAME.wall * f * 0.8, sx, sy, sz, tone[1]]);
+      rows[2].push([...at(0.93), low + FRAME.wall * 0.07, sx, sy, sz, tone[2]]);
+      rows[3].push([...q, low - 0.012, nx * 0.9, ny * 0.9, 0.45, tone[3]]);
+      wall[0].push([...q, low - 0.012, nx, ny, 0, tone[3]]); wall[1].push([...q, D.dateDiscZ + 0.02, nx, ny, 0, tone[4]]);
     }
     out.push(sheetOf(rows), sheetOf(wall));
   }
@@ -404,7 +414,7 @@ export async function buildDial({ M, F, renderer, report }) {
   const group = new THREE.Group(), aniso = Math.max(8, M.maxAniso || 8), max = renderer?.capabilities?.maxTextureSize ?? 4096;
   const add = (g, mat, name, z = 0, cast = false) => { const o = new THREE.Mesh(g, mat); o.name = name; o.position.z = z; o.castShadow = cast; o.receiveShadow = true; group.add(o); return o; };
 
-  // the print, on white: each material brings its own ground
+  // the print, on pale specks: each material brings its own colour
   const size = Math.min(4096, max), { c, x } = sheet(size), k = size / (2 * HALF);
   const grey = noise(512), spot = sheet(512), im = spot.x.createImageData(512, 512);    // the blasted grain: paler and darker specks
   for (let i = 0; i < grey.length; i++) { const v = Math.max(0, Math.min(255, GRAIN_MID + (grey[i] - 0.5) * GRAIN)); im.data[4 * i] = im.data[4 * i + 1] = im.data[4 * i + 2] = v; im.data[4 * i + 3] = 255; }
@@ -443,7 +453,7 @@ export async function buildDial({ M, F, renderer, report }) {
 
   add(merge([step(-D.subX), step(D.subX)]), neutral(new THREE.MeshPhysicalMaterial({ color: 0xf1f1f1, metalness: 0.6, roughness: 0.27 })), 'steps');
   // the date's frame is blasted like the plate, and brighter
-  add(merge(dateFrame()), neutral(new THREE.MeshPhysicalMaterial({ color: 0xf6f6f6, metalness: 0.35, roughness: 0.42, normalMap: relief, normalScale: new THREE.Vector2(0.22, 0.22) }), { key: 'frame' }), 'date frame');
+  add(merge(dateFrame()), neutral(new THREE.MeshPhysicalMaterial({ color: 0xf6f6f6, vertexColors: true, metalness: 0.35, roughness: 0.42, normalMap: relief, normalScale: new THREE.Vector2(0.22, 0.22) }), { key: 'frame' }), 'date frame');
 
   // the date
   const W = Math.min(2048, max), days = sheet(W);
