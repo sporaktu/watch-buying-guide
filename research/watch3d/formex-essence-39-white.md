@@ -87,7 +87,7 @@ the half with FORMEX from the 12 o'clock side, and FORMEX has its feet towards 1
 | SWISS MADE | minute ring at 6 | maker's macro 1 |
 | Mark, matt in a polished face | crown | Fratello 7 |
 | STAINLESS STEEL, ESSENCE, SAPPHIRE CRYSTAL, water waves and 100M, and the mark | ring of the back | maker's back picture, Monochrome 6, Fratello 12 |
-| 0339.1.6613 | back plate by the crown | Fratello 10 and 12 |
+| 0339.1.6613 | back plate by the crown | Fratello 10, the white watch: 0339.1.661 and a faint last digit; Fratello 12 shows 0339.1.66. Monochrome 6 is the blue watch and reads 0339.1.6631 |
 | SWISS MADE, the mark, BIEL / BIENNE, in blue | rotor | maker's back picture, Monochrome 6 |
 | Mark, engraved | clasp, 6 o'clock half | Fratello 9 and 10 |
 | FORMEX, engraved | clasp, 12 o'clock half | Fratello 10, aBlogtoWatch 15 |

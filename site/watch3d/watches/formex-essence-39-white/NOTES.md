@@ -54,6 +54,7 @@ A Claude Opus 5.6 build on branch `sporaktu/formex-essence-39-white`, started 20
 - Dial: the mark (applied), FORMEX, ESSENCE, CHRONOMETER, SWISS MADE; the date.
 - Crown: the mark. Clasp: FORMEX on the half towards 12, its feet towards 12; the mark on the half towards 6.
 - Back ring: STAINLESS STEEL, ESSENCE, SAPPHIRE CRYSTAL, three waves and 100M, the mark. On the plate by the crown: 0339.1.6613.
+  Fratello's white watch reads 0339.1.661 there and a faint last digit. Monochrome's back picture is of the blue watch, 0339.1.6631.
 - Rotor: SWISS MADE, the mark, BIEL / BIENNE.
 - **Left plain:** the place opposite the crown where each watch has its own number (4894 on the press watch); the blades and the
   slide of the clasp, whose lettering, if any, no picture shows.
@@ -117,6 +118,8 @@ One: the steel bracelet. No `about.straps`.
 - The blued screws of the movement are a little brighter than in Monochrome's picture, and the reversing wheels paler.
 - The crown wheel's corner of the movement is simplified.
 - Enlarged five times, very faint dots show along the lower lips of some grooves.
+- In the page's original light the bezel's polished slope is, seen square on, nearly the grey of its brushed top. In the
+  display-case light, which readers get, it shows bright lamps.
 - The dark line between the bezel and the end link's middle piece is thinner than in the maker's picture.
 
 ## Not done
@@ -141,7 +144,9 @@ the case is 39 across in both.
 | Top of the mark above the middle | 7.27 | 7.19 |
 | Crystal's rim | 14.89 | 15.05 |
 
-With the camera of the maker's smaller picture fitted as well, the outline is 0.06 mm off on average.
+With the camera of the maker's smaller picture fitted as well, the outline is 0.06 mm off on average up to 19 mm from the middle.
+The lugs' ends are less sure: 20 to 21 mm from the middle ours are 0.1 to 0.2 narrower a side at the top and 0.4 to 0.5 at the
+bottom in WatchTime's copy, while Monochrome's back picture makes them 0.1 wider. They were left between the two.
 
 ## Measures
 
@@ -169,8 +174,8 @@ ES 3.2).
 - `node tools/watch3d-loopcheck.mjs . formex-essence-39-white`: PASS; seen to fail with `segments=6`.
 - `tools/watch3d-shots.sh --scale 2`, strict, in the display-case light, the original light and at night: exit 0 each, no
   console message, no failed request, no warning.
-- No polished part goes black in the six views, in the display-case light: no block of 10 by 10 pixels under 60 of 255. With
-  the dim soft room (see Tricks) switched off the same count is 36 to 277 a view; with a part missing the check fails.
+- No polished part goes black in the six views, in the display-case light and the original one: no block of 10 by 10 pixels under 60 of 255. With
+  the dim soft room (see Tricks) switched off, 36 to 277 blocks a view are darker (display case); with a part missing the check fails.
 - On the wrist (wearer, above, side, and at dusk) at 193 mm: the bracelet follows the arm, no warning.
 - The page under a real pointer: dragging, zoom, reset, night and day and the six views all do what they should; reset gives
   the same picture back to within 0.02%. The same script fails when it presses nothing.
