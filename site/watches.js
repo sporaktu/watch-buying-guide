@@ -81,6 +81,8 @@ window.WBMWatches = [
   { face: 'Black dial, raised 3-6-9, day and date', id: 'damasko-dk36-2', name: 'Damasko DK36/2', builtBy: 'Claude Opus 5.6' },
   { face: 'Matte black eight-sided dial', id: 'octo-finissimo', name: 'Bulgari Octo Finissimo Automatic', builtBy: 'Claude Opus 5.6' },
   { face: 'White enamel, Roman numerals and lines', id: 'nomos-ludwig-38-enamel', name: 'NOMOS Glashütte Ludwig 38 Enamel White', builtBy: 'Claude Opus 5.6' },
+  { face: 'Navy octagon, small digital display', id: 'gshock-gm2110d-navy', name: 'Casio G-Shock GM-2110D', builtBy: 'Claude Opus 5.6' },
+  { face: 'Ribbed white dial, blue batons', id: 'formex-essence-39-white', name: 'Formex Essence 39 Alpine White', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray, lightning seconds hand', id: 'horage-decaflux', name: 'Horage DecaFlux', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
