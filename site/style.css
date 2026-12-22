@@ -417,7 +417,7 @@ section{margin-top:88px}
 .flag.no{color:var(--red)}
 
 .sub-head{margin:64px 0 24px;border-top:1px solid var(--ink);padding-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 48px;align-items:end}
-.sub-head h3{font-size:32px;font-weight:300;letter-spacing:-.02em;text-transform:lowercase}
+.sub-head h2{font-size:32px;font-weight:300;letter-spacing:-.02em;text-transform:lowercase}
 .sub-head p{color:var(--muted);font-size:16px;max-width:52ch}
 .empty{color:var(--muted);padding:24px 0}
 .more{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;padding:24px 0;border-top:2px solid var(--ink)}
@@ -488,6 +488,8 @@ section{margin-top:88px}
   linear-gradient(90deg,var(--ink) calc(var(--f)*12px),var(--rule) 0)}
 .pips.v1{--f:1}.pips.v2{--f:2}.pips.v3{--f:3}.pips.v4{--f:4}.pips.v5{--f:5}
 .key{display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;margin:0 0 24px;font-size:15.5px;line-height:1.45;max-width:1100px}
+/* Until the filters are drawn there is nothing in them to use, and they would push the page down as they fill */
+.controls:has(#tabs:empty),.controls:has(#tabs:empty) ~ .controls2{visibility:hidden}
 .controls2{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}
 .controls2 .tabs{margin-right:4px}
 .fld{display:flex;align-items:center;gap:8px;font-size:15px;margin-bottom:24px}

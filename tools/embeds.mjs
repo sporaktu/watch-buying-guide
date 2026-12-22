@@ -262,14 +262,14 @@ function buildPages(data) {
   const mapFirst = brandsPage.replace(notes, '').replace('</section>', () => notes + '</section>');
   const mapTitle = 'Brand Map — Cost vs Desirability';
   const mapDesc = `${brands.length} watch brands plotted by typical new price against enthusiast desirability, coloured by value for money.`;
-  const [, mapWords] = /<div class="sub-head"><h3>Brand map<\/h3><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
+  const [, mapWords] = /<div class="sub-head"><h2>Brand map<\/h2><p>([\s\S]*?)<\/p><\/div>/.exec(brandsPage) || [];
   if (!mapWords) throw new Error('site/brands/index.html has no heading over the map');
   // On its own page the map's heading is the page's, and its filters have no list to speak of.
   const words = mapWords.replace('the ones the list is showing', 'the ones the filters keep').replace(' The filters above work on the map as well as the list.', '');
   let mapPage = titled(mapFirst, mapTitle, mapDesc)
     .replace('data-page="brands"', 'data-page="map"')
     .replace(/<div class="sec-head page-head">[\s\S]*?<\/div>/, () => `<div class="sec-head page-head"><h1>Brand map</h1><p>${words}</p></div>`)
-    .replace(/ *<div class="sub-head"><h3>Brand map<\/h3>[\s\S]*?<\/div>\n/, '')
+    .replace(/ *<div class="sub-head"><h2>Brand map<\/h2>[\s\S]*?<\/div>\n/, '')
     .replace('The brands the list is showing are in full colour, and the list under the map holds the same information as a table.', 'The brands the filters keep are in full colour, and the Every brand page holds the same information as a list.')
     .replace(/ *<div class="rows" id="rows"><\/div>\n *<nav class="pager" id="rowPager"[^>]*><\/nav>\n/, '')
     .replace(/<a class="other-view"[^>]*>[^<]*<\/a>/, '<a class="other-view" id="otherView" href="../brands/">See these as a list</a>');
