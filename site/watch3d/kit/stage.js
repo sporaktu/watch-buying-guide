@@ -1275,13 +1275,13 @@ export async function mount(container, options = {}) {
     // the dial over a movement, the bracelet over the back or the arm under it stops the press. What is clear does not
     // (a crystal, an unseen press zone).
     const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), met = [];
-    const local = new THREE.Ray(), back = new THREE.Matrix4(), at = new THREE.Vector3();
+    const local = new THREE.Ray(), inverse = new THREE.Matrix4(), at = new THREE.Vector3();
     const solid = (m) => !!m && m.visible && m.depthWrite && !m.transparent;
     /** Whether a mesh's box begins nearer than ray.far. A mesh tests its every triangle, too slow for each move of the mouse. */
     const begins = (o) => {
       const own = o.isInstancedMesh ? o : o.geometry;
       if (!own.boundingBox) own.computeBoundingBox();
-      local.copy(ray.ray).applyMatrix4(back.copy(o.matrixWorld).invert());
+      local.copy(ray.ray).applyMatrix4(inverse.copy(o.matrixWorld).invert());
       if (own.boundingBox.containsPoint(local.origin)) return true;
       return !!local.intersectBox(own.boundingBox, at) && at.applyMatrix4(o.matrixWorld).distanceTo(ray.ray.origin) < ray.far;
     };
