@@ -24,7 +24,8 @@ looks like its broken and the fingers are one stuck together mass", which is why
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are remembered the same way, as `wbm-wrist-skin` and
-`wbm-wrist-ring`. The band's word is `ring`, not `band`: `?band=black` already gives the flat dial a black strap (`site/band.js`).
+`wbm-wrist-ring`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
+strap, which is gone; it is ignored.
 
 The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
 are a group in the row of controls under it, there only while the watch is worn, each with its name and the present choice in
