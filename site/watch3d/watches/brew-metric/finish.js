@@ -6,12 +6,12 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
-  dial: 0x1c1b1f,       // matt black: (36,36,36) and (40,39,45) in even light
-  teal: 0x3fb7b0,       // the seconds ring: (7,209,200) in full light, (112,202,195), (60,139,136) in shade
-  yellow: 0xf2d92c,     // the 25 to 35 s arc and the five-second ticks: (253,229,31), (231,181,30), (198,174,45)
+  dial: 0x1d1e1e,       // matt black: (36,36,36) in even light; the shop's render has it bluer
+  teal: 0x35a8a1,       // the seconds ring: (7,209,200) in full light, (112,202,195), (60,139,136) in shade
+  yellow: 0xe9c81c,     // the 25 to 35 s arc and the five-second ticks: (253,229,31), (231,181,30), (198,174,45)
   fluo: 0xdcea3a,       // the hour and minute hands' outer halves: greener than the arc
-  orange: 0xf77a10,     // the centre seconds and the counter's segments: (253,141,2), (251,130,14), (248,104,18)
-  silver: 0xd4d4d6,     // the counters
+  orange: 0xf0690a,     // the centre seconds and the counter's segments: (253,141,2), (251,130,14), (248,104,18)
+  silver: 0xbcbdc0,     // the counters
   ink: 0x141416,        // print on silver, the counters' hands
   white: 0xf0f0ee,      // the date's figures
   lume: 0xe9ead2,       // by day (239,240,208)
@@ -96,6 +96,7 @@ export function makeFinish(M, renderer) {
   F.yellow = new THREE.MeshPhysicalMaterial({ color: COL.fluo, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.ink, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
+  F.slot = F.black.clone();                 // the slot and the tip of the hour and minute hands: black on every version (F.black is the counters' hands)
   F.date = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7 });                           // the date disc's own map goes on it
   F.lume = M.lume.clone();
   F.lume.color.set(COL.lume);
