@@ -94,6 +94,13 @@ Read from the maker's night picture. Super-LumiNova C3, `#50ee87`.
   ring's ears, the lugs' undersides and the clasp's cheeks went black between two glints, where every photograph shows grey. In
   the case this steel also mirrors a dim, soft room. It is off in the classic light and on the wrist.
 - **The engraving** on the back is a normal map with darker floors on a thin skin over the lid, not cut geometry.
+- **Leaning normals.** On the lugs' facet, end and underside and on the crown's dome, the surface direction leans a little more
+  than the shape does, so that these small faces catch a light.
+- **The dial's enamel** has its under-layer's shine turned off (`dial.js`); with it on, the lamps spread into a grey haze over the
+  black. The clear skin on top does all the mirroring.
+- **The hands' tops** are the kit's satin steel in its rhodium colour with almost no grain (`hands.js`), as in the maker's film.
+- **The lume's colours** are set a little cooler than the maker's picture, because the display case's lamps are warm: from the
+  front the numerals then come out at (230, 225, 209), against the maker's (228, 223, 207).
 - **The case under the dial** is empty: nothing there can be seen.
 
 ## Light
@@ -103,11 +110,21 @@ The kit's own, unchanged. The watch was judged in the display-case light, the on
 ## Estimates
 
 - The dial's height, the lume's and the hands' heights above it, and the crystal's underside.
+- Print 0.025 high, the hands' bevels 0.05, their lume 0.03 below the steel, and the tubes they sit on.
+- The minute hand's last 1.5 mm, which a minute mark hides in the maker's picture: taken from two sister watches.
+- The back lid's outer zone, leaning from z -2.10 to -1.70 (give or take 0.1), the key slots' floor at z -1.2, the round
+  shape of the rim under the case, the hollow at the lugs' roots, and the finish on the lugs' inner faces.
 - The first rung beside each lug, and the inside of the clasp: how the hook plate meets the cover is not visible in any picture.
 - How far the bracelet stands off a wrist, since it is drawn closed in the air.
 
 ## Known faults
 
+- The dial is not quite as black as in the maker's picture: 15 to 20 of 255 from the front against 0 to 7, about 31 tilted and
+  50 to 60 at very low angles. The crystal's reflection and the enamel's could not be told apart.
+- The crown's dome and the lugs' undersides show several separate lamp dots, where the maker's pictures show one soft gradient.
+- The recess round the crown's tube, seen from the back, is only a small collar.
+- The letters on the back fit the maker's within 0.2 degrees round the ring, but an H and two of the S's are about 0.6 out.
+- In a tilted night view the enamel mirrors the kit's night lamp and the hands' steel reads mid grey. Only the lume glows.
 - The clasp's inside is partly a guess, as above.
 - The maker's side picture shows the watch on a thinner, chain-like band, so the bracelet's thickness comes from the
   bracelet's own pictures.

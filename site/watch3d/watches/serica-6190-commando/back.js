@@ -1,4 +1,4 @@
-// The 6190's solid case back: the last of the polished under-rim, and the screwed lid with its six key slots. The lid is
+// The 6190's solid case back: the last of the polished under-rim, and the lid with its six key slots. The lid is
 // brushed in circles in two zones, a level middle and an outer ring that leans away to the edge, with a fine turned line
 // between them, so the two never take the light alike. It is built facing +Z, as a dial is, in a group turned half a turn
 // about Y: 12 o'clock stays up, 3 o'clock comes to lie on the left, and the words read the right way round from behind.
