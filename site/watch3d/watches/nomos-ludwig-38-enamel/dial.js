@@ -63,6 +63,10 @@ export function buildDial({ D, F, renderer, frozen, report }) {
     bumpMap: map, bumpScale: -0.6,          // black is high: the print stands on the lacquer
   });
 
+  // seen from low down a real lacquer turns into a mirror; here that hid the print, which the maker's low pictures (detail_3, detail_4) still show
+  lacquer.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.clearcoatF90 = 0.22; material.specularF90 = 0.15;'); };
+  lacquer.customProgramCacheKey = () => 'ludwig lacquer';
+
   const outer = D.dialR - 0.06, rim = D.subR + STEP, z = D.dialTop;
   const planar = (g) => { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { uv[2 * i] = 0.5 + p.getX(i) / (2 * REACH); uv[2 * i + 1] = 0.5 + p.getY(i) / (2 * REACH); } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g; };
   // the flat, with the hole the seconds dial's step begins in

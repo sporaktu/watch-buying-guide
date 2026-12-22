@@ -41,7 +41,7 @@ export async function buildBack({ M, F, D, model, report }) {
     add(lathe([[[W, h1 - 0.05], [W, top - 0.09], [W - 0.12, top - 0.004], [W - 0.15, top]], [[W - 0.15, top], [0, top]]], { segs: SEGS }), shell(M.crystal, 0.05), 'crystal back', 20);
     const under = lathe([[[W - 0.02, low], [0, low]]], { segs: 160 }); add(under, shell(M.crystalInner, 0.02), 'crystal back inner', 19);
   }
-  add(merge(steel), F.steel, 'back polished'); if (shade.length) add(merge(shade), F.steelAO, 'back wall');
+  add(merge(steel), F.steelBack, 'back polished'); if (shade.length) add(merge(shade), F.steelAO, 'back wall');
 
   // --- the engraving, all of it cut 0.13 wide. NOT IN DIMS: [R] every figure below off the two pictures, at 23.87 and 23.77 px a mm
   const cuts = glass

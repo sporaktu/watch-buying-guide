@@ -17,7 +17,7 @@ export const COL = {
  *   studio, box   the least light of the face in the studio and in the display case
  * Night leaves next to no room at all, and there the lift goes with it.
  */
-export function lifted(m, studio = 0.12, box = 0.12) {
+export function lifted(m, studio = 0.16, box = 0.12) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
@@ -38,6 +38,7 @@ export function makeFinish(M) {
   // --- the case, bezel, lugs, crown, back and buckle are all polished steel: the watch has no satin face
   mat('steel', lifted(M.polished.clone()));
   mat('steelAO', M.polished.clone()).vertexColors = true; lifted(F.steelAO);          // darkened by vertex colours in its corners
+  mat('steelBack', lifted(M.polished.clone(), 0.4, 0.2));                             // a nearly flat mirror shows one spot of the room; both backs' pictures have it bright
   mat('engraved', metal(0x8b8d90, 0.42));                                             // the floor of an engraved letter
   mat('seat', new THREE.MeshPhysicalMaterial({ color: 0x9b9d9f, metalness: 0.55, roughness: 0.6 }));   // the crystal's speckled seat
   mat('dark', new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));    // seams, holes, the inside
