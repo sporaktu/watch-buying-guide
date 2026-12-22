@@ -78,7 +78,20 @@ and every date numeral except 1 and 0, which are the only two on the pictures.
 
 ## Known faults
 
-To fill.
+- The movement is simpler than the real one below its bridges: one winding wheel shows where the maker's picture shows
+  several, and the regulator has no engraved plus and minus scale.
+- The lug tips are 47 mm apart, as two reviews say. The maker's front picture suggests about 45.
+- In the original light the dial is brighter than on the maker's pictures; in the display case it matches them.
+- Two lamp spots can show in the crystal from low angles.
+- Seen exactly side on, a thin gap shows between the clasp's cover and its blade near LIFT.
+- The clasp does not open.
+
+## Close-up cameras
+
+Kept from round to round, as `name=azimuth,elevation,distance,x,y,z`: front 0,0,130,0,0,0; dial 0,0,60,0,0,5;
+datewin 0,-12,31,0,-11,5; logo 0,10,30,0,5,5; hands 30,25,45,0,3,5; tip -55,20,70,0,0,5; bezel -40,30,55,-12,12,6;
+crown 62,12,48,20,0,3; crownend 90,0,40,22,0,2.4; lugs 35,25,70,8,18,2; endlink 20,-45,62,0,-21,2; flank 90,2,110,0,0,-2;
+band 0,-60,80,0,-30,-10; movement 180,0,72; back pair 205,25,90,0,0,-3; clasp cover 205,-28,62,0,-6,-44.
 
 ## Not done
 
