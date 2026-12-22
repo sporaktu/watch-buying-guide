@@ -74,7 +74,7 @@ function endLink() {
       pts.push([y, zk - tan * (y - yk) * 0.9 - down * (1 - Math.sin(t))]);
     }
     const m = Math.ceil((yk - y0) / 0.6);
-    for (let k = 1; k <= m; k++) { const y = yk - (yk - y0) * k / m; pts.push([y, top(y) - (k === m ? 0.06 : 0)]); }
+    for (let k = 1; k <= m; k++) { const y = yk - (yk - y0) * k / m; if (k === m) pts.push([y0 + 0.4, top(y0 + 0.4)], [y0 + 0.2, top(y0 + 0.2)], [y0 + 0.07, top(y0 + 0.07)]); pts.push([y, top(y) - (k === m ? 0.06 : 0)]); }
     const long = [];                                       // cut the long flat runs
     pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), c = Math.ceil(l / 0.8); for (let k = 0; k < c; k++) long.push([p[0] + (q[0] - p[0]) * k / c, p[1] + (q[1] - p[1]) * k / c]); });
     return long;

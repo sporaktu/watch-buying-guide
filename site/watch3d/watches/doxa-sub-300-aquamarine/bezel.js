@@ -1,7 +1,7 @@
 // The turning bezel with Doxa's no-decompression scale (depth outside in the dial's colour, minutes inside in black), and
 // the tall domed crystal. The bezel turns as one piece: `ring` is the group that does.
 //
-// The edge is thirty raised pads, each cut by three fine grooves, with a deep notch between every two. The figures are
+// The edge is thirty raised pads, each cut into four scoops, with a deep notch between every two. The figures are
 // printed on a clear sheet a hair above the steel, each with a darker rim, so they read as engraved and filled.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, arc, gridGeo, lathe, merge, planarUV } from '../../kit/geo.js';
@@ -16,11 +16,13 @@ const FIG = { outR: 17.75, outH: 1.40, outPen: 0.23, inR: 15.12, inH: 1.40, inPe
 const deck = (r) => D.bezelZ1 - 0.05 * (r - D.grooveR1);                         // the outer ring: all but flat
 const minutes = (r) => D.bezelZ1 - 0.02 - 0.03 * (D.grooveR0 - r);              // the minutes ring
 
-/** How far the edge stands out at an angle: 1 on a pad, less in its grooves, 0 at the floor of a notch. */
+/** How far the edge stands out at an angle: 1 on a pad, less in its scoops, 0 at the floor of a notch. */
 const EDGE = (() => {
-  const G = 360 / D.groups, half = 4.05, slope = 0.55, gw = 0.3;    // degrees [R]
+  const G = 360 / D.groups, half = 4.05, slope = 0.55, w = half / 2;    // degrees [R]
   const pts = [[-half - slope, 0], [-half, 1]];
-  for (const g of [-2.02, 0, 2.02]) pts.push([g - gw - 0.12, 1], [g - gw + 0.1, 0.62], [g + gw - 0.1, 0.62], [g + gw + 0.12, 1]);
+  for (let c = -1.5; c <= 1.5; c++) {                                  // four scoops with a thin rib between every two
+    for (const [t, v] of [[-0.86, 1], [-0.58, 0.68], [-0.25, 0.54], [0.25, 0.54], [0.58, 0.68], [0.86, 1]]) pts.push([(c + t / 2) * w, v]);
+  }
   pts.push([half, 1], [half + slope, 0], [G / 2, -0.12]);
   const out = [];
   for (let k = 0; k < D.groups; k++) for (const [a, v] of pts) out.push([(k * G + D.groupPhase + a) * DEG, v]);
