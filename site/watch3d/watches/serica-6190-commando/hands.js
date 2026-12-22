@@ -112,14 +112,14 @@ export function buildHands({ M, F, report }) {
     [[hole, z1 - 0.03], [hole, z1 - 0.14]],
   ], { segs: 64 }).toNonIndexed();
   const flat = lathe([[[r - e, z1], [ring, z1]], [[ring - 0.03, z1 - 0.03], [hole, z1 - 0.03]]], { segs: 64 }).toNonIndexed();
-  const pin = lathe([[[hole + 0.02, z1 - 0.12], [0.01, z1 - 0.12]]], { segs: 24 });
+  const pin = lathe([[[hole + 0.02, z1 - 0.09], [0.01, z1 - 0.09]]], { segs: 24 });     // clear of the bar's top
   const bar = blade(both(SECONDS.blade), null, D.secondsZ);
   const seconds = hand('seconds', [
     [merge([bar.top, flat]), matt], [merge([bar.edge, side]), F.steel], [pin, M.ink, false],
   ]);
 
   const gap = glassZ(SECONDS_LEN, true) - D.secondsZ[1];
-  if (gap < 0.15) report.warnings.push(`hands: the seconds hand's tip is ${gap.toFixed(2)} under the crystal`);
+  if (gap < 0.2) report.warnings.push(`hands: the seconds hand's tip is ${gap.toFixed(2)} under the crystal`);
 
   const turn = (g, degrees) => { g.rotation.z = -degrees * DEG; };
   function tick(date) {

@@ -44,7 +44,7 @@ closes, and it is built that way:
 
 - **Case** (`case.js`): 38 mm, lyre lugs with a brushed top and flank and a polished facet between them that widens to the whole
   lug at its tip, a slanting polished cut at each lug's end, polished undersides, the brushed step round the bezel's foot, the
-  crown with its 25 teeth and plain polished dome.
+  crown with its 24 teeth and plain polished dome.
 - **Bezel and crystal** (`bezel.js`): brushed upright band, polished bevel, flat top brushed from 12 to 6, a domed crystal with an
   inside face.
 - **Back** (`back.js`): a flat steel lid, circular brushed, six key slots, a fine turned line and the engraving.

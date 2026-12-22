@@ -64,7 +64,7 @@ Front picture (6190-commando-3h-packshot-01.jpg, 1500 x 2100): 15.16 px/mm from 
 - Between the flank and the lug's brushed top runs a polished facet: as wide as the whole lug at its tip (it ends on the
   lug's inner corner), narrowing to about 0.5 at 3 and 9 o'clock. The top is brushed along the lug. The lug's end is a flat
   polished cut; the underside of the lug is polished [R].
-- Crown: axis z 1.42; head 3.1 long, 7.7 across, from x 19.6 to 22.75; tube 4.2 across; about 25 large flat-bottomed teeth
+- Crown: axis z 1.42; head 3.1 long, 7.7 across, from x 19.6 to 22.75; tube 4.2 across; 24 teeth, 15 degrees apart
   with faceted ends; the end is a smooth polished dome, 5.4 across, with nothing on it in the side picture, the film or
   aBlogtoWatch's close-up [R].
 - Back: flat lid, r 17.2, circular brushed, six rectangular key slots every 60 degrees from 3 o'clock, r 15.2 to 17.2, 2.2

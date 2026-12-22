@@ -9,7 +9,7 @@ import { strokes } from './words.js';
 const UNDER_WALL = 0.2;      // the disc runs this far under the bezel's wall, so that no light shows round it
 const SINK = 0.02;           // the lume's foot goes this far into the enamel
 const PRINT = 0.025;         // height of the print over the enamel [E]
-const FLARE = 0.012;         // the print's edge slopes out by this much [E]
+const FLARE = 0.012;         // width of the print's sloping edge, half of it outside the stroke's own width [E]
 const ROUND = 0.15;          // how far in from its edge a numeral goes on rising [R: film, frames-2/f-008.jpg]...
 const RISE = 0.13;           // ...and by how much, over an upright side
 const STEPS = 6;             // strips across that rounding
@@ -78,10 +78,10 @@ function block(loops, x0, y0, round = ROUND, rise = RISE) {
 function ribbon(m, left, right) {
   const n = left.length, first = count(m);
   for (let i = 0; i < n; i++) {
-    const l = left[i], r = right[i], k = FLARE / Math.hypot(l[0] - r[0], l[1] - r[1]);
+    const l = left[i], r = right[i], k = FLARE / 2 / Math.hypot(l[0] - r[0], l[1] - r[1]);
     const a = (l[0] - r[0]) * k, b = (l[1] - r[1]) * k;
-    put(m, l[0], l[1], D.dialZ + PRINT);
-    put(m, r[0], r[1], D.dialZ + PRINT);
+    put(m, l[0] - a, l[1] - b, D.dialZ + PRINT);
+    put(m, r[0] + a, r[1] + b, D.dialZ + PRINT);
     put(m, l[0] + a, l[1] + b, D.dialZ - 0.01);
     put(m, r[0] - a, r[1] - b, D.dialZ - 0.01);
   }

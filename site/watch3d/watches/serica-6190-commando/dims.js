@@ -14,15 +14,15 @@ export const D = {
   stepR: 19.0,          // [R] the brushed ring of the case that shows outside the bezel between the lugs
   lugGap: 20.2,         // [M] 20 between the lugs' inner faces, and a hair
   lugTipY: 23.25,       // [M] 46.5 tip to tip, at the lug's inner corner
-  lugCutX: 12.8,        // [R] outer corner of the slanting cut that ends a lug...
-  lugCutY: 21.9,        // [R] ...at this y; the inner corner is at (lugGap / 2, lugTipY)
+  lugCutX: 12.69,       // [R] outer corner of the slanting cut that ends a lug...
+  lugCutY: 22.4,        // [R] ...at this y; the inner corner is at (lugGap / 2, lugTipY)
   crownZ: 1.42,         // [R] crown axis height; it points along +X
   crownR: 3.9,          // [M] 8 mm; 7.7 over the teeth on two pictures
   crownX0: 19.65,       // [R] head from here...
   crownX1: 22.35,       // [R] ...end of the toothed part...
   crownX2: 22.78,       // [R] ...to the middle of the plain polished dome
   crownDomeR: 2.75,     // [R]
-  crownTeeth: 25,       // [R] counted on the side picture
+  crownTeeth: 24,       // [R] unrolled from the maker's side picture and a press one: 15 degrees apart
   crownTubeR: 2.1,      // [R]
   // --- case back (back.js): everything below the flank's underside inside backR ---
   backR: 17.9,          // [R] the case's polished under-rim, outside
