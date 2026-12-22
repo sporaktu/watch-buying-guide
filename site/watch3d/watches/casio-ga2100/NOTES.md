@@ -93,7 +93,8 @@ width, read by eye off both pictures at one scale, good to about half a per cent
 | minute hand, cap to tip | 0.260 | 0.263 | +1.1% |
 | hour hand, cap to tip | 0.168 | 0.170 | +1.2% |
 
-PROTECTION is just over the 3% aimed at. The lean explains at least part of it: it makes the lower word larger in Casio's picture and the upper one smaller.
+PROTECTION is just over the 3% aimed at, and that is the lean: it makes the lower word larger in Casio's picture and the upper one smaller. On Casio's line
+drawing, which has the bezel's words, both lie on the drawn ones.
 
 ## Known faults
 
