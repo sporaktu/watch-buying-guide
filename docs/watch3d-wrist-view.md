@@ -19,7 +19,7 @@ make the wrist look seem like it's in real life and looking down at a watch with
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
 localStorage under `wbm-wrist-mm`. The panel at the top right of the stage has the three stops and the size, in inches and
-centimetres; its buttons go in steps of 5 mm. The slow turn waits while the watch is worn, and dragging, zoom, night, full
+centimetres; its buttons go in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and dragging, zoom, night, full
 screen, another strap and another watch all work. Choosing one of the watch's own views takes it off.
 
 ## The files

@@ -358,10 +358,15 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     keys.wearer = key(at, 'Wearer', 'Looking down at your own wrist', () => ask.stop('wearer'), true);
     keys.above = key(at, 'Above', 'From straight above', () => ask.stop('above'), true);
     keys.side = key(at, 'Side', 'From the side, to see how high it sits', () => ask.stop('side'), true);
-    key(of, '−', 'Smaller wrist', () => ask.size(mm - (mm % 5 || 5)));
+    key(of, '−', 'Smaller wrist', () => ask.size(step(-1)));
     note.setAttribute('role', 'status'); note.style.cssText = css + 'display:inline-flex;align-items:center;justify-content:center;padding:0 8px;box-sizing:border-box;min-width:128px;font-variant-numeric:tabular-nums'; of.append(note);
-    key(of, '+', 'Larger wrist', () => ask.size(mm + (5 - mm % 5)));
+    key(of, '+', 'Larger wrist', () => ask.size(step(1)));
     container.append(panel);
+  }
+  /** The next size up or down: every 5 mm, and the wrist this was made for, so that one can always be come back to. */
+  function step(by) {
+    const next = by < 0 ? mm - (mm % 5 || 5) : mm + (5 - mm % 5);
+    return (GIRTH - mm) * by > 0 && (next - GIRTH) * by > 0 ? GIRTH : next;
   }
   function tell() {
     note.textContent = `${(mm / 25.4).toFixed(1)} in · ${(mm / 10).toFixed(1)} cm`;
