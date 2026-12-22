@@ -32,7 +32,7 @@ export function makeFinish(M) {
   F.white = new THREE.MeshStandardMaterial({ color: 0xf3f3ef, metalness: 0, roughness: 0.6 });
   F.gap = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, metalness: 0.2, roughness: 0.7 });
   F.lume = M.lume.clone(); F.lume.color.set(COL.lume);
-  F.lume.userData.lume = { color: GLOW, strength: 1 };
+  F.lume.userData.lume = { color: GLOW, strength: 0.5 };
   F.dot = F.enamel.clone(); F.dot.color.set(COL.figure);
   F.dot.userData.lume = { color: GLOW_DOT, strength: 0.45 };
   return F;
