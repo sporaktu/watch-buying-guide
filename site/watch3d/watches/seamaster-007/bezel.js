@@ -20,7 +20,7 @@ const RING = {
 };
 const INSERT = { edge: 19.93, ease: 0.07 };              // NOT IN DIMS: [R] the aluminium stops 0.02 short, a thin dark line
 const INLAY = { proud: 0.03, ease: 0.014 };              // NOT IN DIMS: [E] the lume's height over the aluminium
-const GRAIN = 6;                                         // NOT IN DIMS: [E] mm, one tile of the aluminium's grain
+const GRAIN = 4;                                         // NOT IN DIMS: [E] mm, one tile of the aluminium's grain
 const CLICK = TAU / 120;                                 // [P] 120 clicks
 
 // ---------------------------------------------------------------------------------------------
@@ -138,7 +138,7 @@ function insert() {
   return g;
 }
 
-/** The grain of the matt aluminium: soft pimples about 0.06 mm across, seen only from close by. A tile is GRAIN mm. */
+/** The grain of the matt aluminium: soft pimples about 0.04 mm across, seen only from close by. A tile is GRAIN mm. */
 function grainMap(M) {
   const size = 512, r = rng(7), raw = Float32Array.from({ length: size * size }, () => r() - 0.5), h = new Float32Array(size * size);
   const at = (a, x, y) => a[((y + size) % size) * size + ((x + size) % size)];
@@ -341,7 +341,7 @@ export function buildBezel({ M, F, renderer, frozen, report }) {
   const moving = new THREE.Group(); moving.name = 'bezel, the part that turns';
   const part = (g, m, name, cast = false) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; return o; };
   const metal = ring(), marks = scale(), matt = F.insert.clone();
-  matt.name = 'bezel aluminium'; matt.normalMap = grainMap(M); matt.normalScale = new THREE.Vector2(0.09, 0.09);
+  matt.name = 'bezel aluminium'; matt.normalMap = grainMap(M); matt.normalScale = new THREE.Vector2(0.045, 0.045);
   moving.add(
     part(metal.geo, F.tiAO, 'bezel ring', true),
     part(insert(), matt, 'bezel insert', true),

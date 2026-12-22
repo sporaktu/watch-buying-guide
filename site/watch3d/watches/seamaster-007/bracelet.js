@@ -5,8 +5,7 @@
 // ground flat on both faces: the ovals one sees are the cuts. Here a coil is that spiral as a tube, cut by the two grinding
 // planes exactly where they meet it, so the ovals, their lean and their half-step offset come out of the weave instead of
 // being drawn. All coils are one shape set down 134 times (narrowed across as the band tapers, turned half a turn for every
-// other coil), and joined into one mesh: the wrist view bends a mesh corner by corner, but moves instanced copies whole, and
-// under the wrist, where it draws the band out, the coils came apart. Only the part of the wire that can be seen is made: the side facing into the weave is left
+// other coil), and joined into two meshes, one for each half of the bracelet: see tied(). Only the part of the wire that can be seen is made: the side facing into the weave is left
 // open over a black core, which also stops daylight. The coils cast no shadow of their own: the core casts it for them.
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, extrude, merge, lathe, roundPoly, rng, BRUSH_TILE, TAU } from '../../kit/geo.js';
@@ -32,13 +31,14 @@ function pen() {
     return P.length / 3 - 1;
   };
   const quad = (a, b, c, d) => I.push(a, b, c, a, c, d);
+  const tie = (a) => I.push(0, a, a);                                    // see tied()
   const geo = () => {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
     g.setIndex(I); return g;
   };
-  return { v, quad, tri: (a, b, c) => I.push(a, b, c), geo };
+  return { v, quad, tie, tri: (a, b, c) => I.push(a, b, c), geo };
 }
 
 /** How dark a point of the wire is: open to the light at the ground faces, black down in the weave. */
@@ -81,6 +81,7 @@ function coilGeo(hook, skip = null) {
     const flat = (f) => { const p = point(f), dx = p[0] - (x0 + px * nth * Math.PI), dy = p[1]; return pen1.v([p[0], p[1], K.flat ? K.side * HALF : p[2]], [lean[0] + dx * 0.10, lean[1] + dy * 0.055, K.side], 1); };
     const f = K.flat ? [flat(K.f0), flat(K.f1)] : null;
     const now = { ring, f, side: K.side, K };
+    if (!prev) pen1.tie(ring[0]);
     if (prev) {
       for (let j = 0; j < M; j++) {
         pen1.quad(prev.ring[j], prev.ring[j + 1], now.ring[j + 1], now.ring[j]);   // round the wire, then along it: outward
@@ -106,11 +107,13 @@ function cell(g, hook) {
   const ring = (pts, x, tilt, k) => pts.map(([y, z], i) => g.v([x, y, z], [-tilt, side[i][0] * (1 - tilt), side[i][1] * (1 - tilt)], k === 1 ? 1 : k * shade[i]));
   const face = ring(inn, X, 0.9, 1), bev = ring(inn, X, 0.75, 1), r1 = ring(out, X + B, 0.1, 1.0 - 1e-9), r2 = ring(out, X + 0.72, 0, 1.0 - 1e-9), r3 = ring(inn.map(([y, z]) => [y * 0.8, z * 0.8]), X + 1.02, -0.5, 0.35);
   const mid = g.v([X, 0, 0], [-1, 0, 0], 1);
+  for (const q of [mid, bev[0]]) g.tie(q);
   // seen from outside (-x), the outline runs clockwise, so it is taken backwards
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.tri(mid, face[j], face[i]); for (const [p, q] of [[bev, r1], [r1, r2], [r2, r3]]) g.quad(p[i], p[j], q[j], q[i]); }
   const line = (pts, w, tone) => {                                       // a dark line lying on the ground face
     const L = pts.map((p, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, ww = w(i / (pts.length - 1)); return [[p[0] + nx * ww, p[1] + ny * ww], [p[0] - nx * ww, p[1] - ny * ww]]; });
     const V = L.map(([p, q]) => [g.v([X - 0.014, p[0], p[1]], [-1, 0, 0], tone), g.v([X - 0.014, q[0], q[1]], [-1, 0, 0], tone)]);
+    g.tie(V[0][0]);
     for (let i = 0; i + 1 < V.length; i++) g.quad(V[i][0], V[i + 1][0], V[i + 1][1], V[i][1]);
   };
   const curve = (P, k) => { const o = []; for (let i = 0; i + 1 < P.length; i++) for (let q = 0; q < k; q++) { const t = q / k, [a, b, c, d] = [P[Math.max(0, i - 1)], P[i], P[i + 1], P[Math.min(P.length - 1, i + 2)]]; o.push([0, 1].map(m => 0.5 * (2 * b[m] + (c[m] - a[m]) * t + (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m]) * t * t + (3 * b[m] - a[m] - 3 * c[m] + d[m]) * t * t * t))); } o.push(P[P.length - 1]); return o; };
@@ -134,23 +137,36 @@ function placeCoil(c, extra = 0) {
 /** The coil before the first of each half, mostly inside the end bar, so that the ovals run in under its edge. */
 const stubs = (coils) => ['12', '6'].map(name => { const c = coils.find(q => q.half === name); return { ...c, y: c.y - BAND.pitch * Math.cos(c.heading), z: c.z - BAND.pitch * Math.sin(c.heading), odd: !c.odd, s: 0 }; });
 
-/** The black core: a thin ribbon through the middle of the weave, cut away round the eyelets. */
+/** Several shapes as one piece, joined by triangles without area, which are never drawn. The wrist view tells the parts of a
+ *  bracelet by what its triangles hold together. This one is sized as a strap is: the 6 o'clock half, with its eyelets and
+ *  its free end, slides through the clasp, which stays on the 12 o'clock half. So each half is one piece, in a mesh of its
+ *  own, and what lies on a half carries the half's name before a comma. In loose coils, or with the free end apart, the view
+ *  slid it the wrong way and drew the mesh out to twice its length. */
+const tied = (list) => {
+  const g = merge(list), at = [0]; for (const q of list) at.push(at[at.length - 1] + q.attributes.position.count);
+  g.setIndex([...g.index.array, ...at.slice(1, -1).flatMap(k => [0, k, k])]); return g;
+};
+const HALVES = { 12: 'mesh at 12', 6: 'mesh at 6' }, halfOf = (c) => (c.half === '12' ? '12' : '6');
+
+/** The black core of one half: a thin ribbon through the middle of the weave, cut away round the eyelets. */
 function coreGeo(coils) {
   const parts = [];
-  for (const name of ['12', '6', 'tail']) {
+  for (const name of new Set(coils.map(c => c.half))) {
     const list = coils.filter(c => c.half === name);
     for (const [side0, side1] of [[-1, 0], [0, 1]]) {
       const pos = [];
       const row = (c, d) => { const x1 = c.width / 2 - 0.3, gap = c.eyelet === null ? 0 : 0.8; pos.push([[side0 ? -x1 : gap, side1 ? x1 : -gap], c, d]); };
       if (name !== 'tail') row(list[0], -BAND.pitch * 1.5);              // on into the end bar, behind the coil that runs in there
       for (const c of list) { row(c, -BAND.pitch / 2); row(c, BAND.pitch / 2); }
+      // the 12 o'clock half ends where its clasp does: unseen, on under the cover, which is how far the other half can slide
+      if (name === '12') { const c = list[list.length - 1]; row(c, c.y - (CLASP.peakY + 2.2)); }
       for (const v of [0.45, -0.45]) parts.push(gridGeo(pos.length, 2, (i, j, out) => {
         const [xs, c, d] = pos[i], inner = name !== '12', n = inner ? [Math.sin(c.heading), -Math.cos(c.heading)] : [-Math.sin(c.heading), Math.cos(c.heading)];
         out[0] = xs[j]; out[1] = c.y + d * Math.cos(c.heading) + v * n[0]; out[2] = c.z + d * Math.sin(c.heading) + v * n[1];
       }, (i, j, out) => { out[0] = i; out[1] = j; }));
     }
   }
-  return merge(parts);
+  return tied(parts);
 }
 
 /** End bar at the lugs, in its own frame: u along the band from the spring bar's axis, v outward. The profile is round
@@ -202,8 +218,8 @@ export function buildBracelet({ M, F, report }) {
   reportLoop(report, 'bracelet', S.failures);
 
   // the coils: two shapes for nearly all, one for each kind of end, and more with the wire left out round an eyelet's tube
-  const jitter = rng(3), wires = [];
-  const put = (geo, list) => { for (const c of list) wires.push(geo.clone().applyMatrix4(placeCoil(c, (jitter() - 0.5) * 0.03))); };
+  const jitter = rng(3), wires = { 12: [], 6: [] };
+  const put = (geo, list) => { for (const c of list) wires[halfOf(c)].push(geo.clone().applyMatrix4(placeCoil(c, (jitter() - 0.5) * 0.03))); };
   const HOOK = (c) => c.odd;                                            // see cell(): which edge gets which end follows from the weave
   for (const hook of [false, true]) put(coilGeo(hook), [...coils.filter(c => c.eyelet === null && HOOK(c) === hook), ...stubs(coils).filter(c => HOOK(c) === hook)]);
   for (const d of [-1, 0, 1]) for (const hook of [false, true]) {
@@ -212,23 +228,24 @@ export function buildBracelet({ M, F, report }) {
     const s = list[0].odd ? -1 : 1, off = d * BAND.pitch;                // the coil's own frame may be turned half a turn
     put(coilGeo(hook, (x, y) => Math.hypot(x, s * y + off) < EYELETS.hole + WEAVE.wire + 0.1), list);
   }
-  const weave = new THREE.Mesh(merge(wires), F.mesh);
-  weave.name = 'mesh coils'; weave.receiveShadow = true; weave.castShadow = false;
-  group.add(weave);
   // plain black, reflecting nothing: rubber seen edge-on between the wires mirrored the lamps as white specks
-  const core = new THREE.Mesh(coreGeo(coils), new THREE.MeshBasicMaterial({ color: 0x040404, side: THREE.DoubleSide }));
-  core.castShadow = true; core.receiveShadow = false; core.name = 'mesh core';
-  group.add(core);
+  const black = new THREE.MeshBasicMaterial({ color: 0x040404, side: THREE.DoubleSide });
+  for (const half of ['12', '6']) {
+    const weave = new THREE.Mesh(tied(wires[half]), F.mesh), core = new THREE.Mesh(coreGeo(coils.filter(c => halfOf(c) === half)), black);
+    weave.name = HALVES[half]; weave.receiveShadow = true; weave.castShadow = false;
+    core.name = `${HALVES[half]}, core`; core.castShadow = true; core.receiveShadow = false;
+    group.add(weave, core);
+  }
 
   const eyes = coils.filter(c => c.eyelet === 0), rings = new THREE.InstancedMesh(eyeletGeo(), F.ti, eyes.length);
   eyes.forEach((c, i) => { const m = placeCoil({ ...c, width: W0, odd: false }); rings.setMatrixAt(i, m); });
-  rings.name = 'eyelets'; rings.receiveShadow = true; rings.frustumCulled = false;
+  rings.name = `${HALVES[6]}, eyelets`; rings.receiveShadow = true; rings.frustumCulled = false;
   group.add(rings);
 
   // the strip that closes the free end
   const last = coils[coils.length - 1], tip = new THREE.Mesh(solid(roundPoly([[-0.4, HALF], [1.0, HALF], [1.0, -HALF], [-0.4, -HALF]], 0.45, 5), last.width, { edge: 0.15 }), F.ti);
   tip.applyMatrix4(placeCoil({ ...last, width: W0, odd: false, y: last.y + Math.cos(last.heading) * 0.9, z: last.z + Math.sin(last.heading) * 0.9 }));
-  tip.name = 'free end'; group.add(tip);
+  tip.name = `${HALVES[6]}, free end`; group.add(tip);
 
   for (const s of [1, -1]) {
     const e = endBar(F), h = BAND.heading0;

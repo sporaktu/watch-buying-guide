@@ -46,8 +46,9 @@ const mesh = (geo, mat, name, cast = true) => {
   return m;
 };
 const cosL = Math.cos(LEAN), sinL = Math.sin(LEAN);
-// On an upright wall the grain runs straight along it; carried over from the top it crossed the wall aslant, as dots.
-const brushed = (x, y, z, nz) => [(y * cosL + x * sinL) / BRUSH_TILE, (Math.abs(nz) < 0.5 ? z : x * cosL - y * sinL + z) * FINE / BRUSH_TILE];
+// On an upright wall and on the eased edge above it the grain runs straight along; carried over from the top it crossed them
+// aslant, as dots.
+const brushed = (x, y, z, nz) => [(y * cosL + x * sinL) / BRUSH_TILE, (Math.abs(nz) < 0.95 ? z : x * cosL - y * sinL + z) * FINE / BRUSH_TILE];
 const grit = (x, y) => [x / LUME_TILE, y / LUME_TILE];
 const tagged = (loop, tag) => loop.map(p => [p[0], p[1], tag]);
 
