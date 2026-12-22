@@ -96,6 +96,9 @@ round the dial.
 - **The wall round the dial looks up the print in its mirror line** by arithmetic; it is not a real reflection.
 - **The lens is a thin lens by calculation**, not refracting glass. Seen steeply from the side, a real dome holds the date a little longer.
 - **Polished steel has its own small room to reflect** (`finish.js`), so no broad face turns black against the page.
+- **The hands and the bars mirror one bright window more than the room has**, high on the left, as on the maker's pictures. It is off on the wrist.
+- **The flat ends of the links and the clasp's walls mirror the same room with its dark window bars faint.** A flat face shows only a few
+  degrees of the room, so one bar filled a whole end and turned it black. The real ends are pale all over.
 - **Both sapphires are thin additive shells** whose own reflection is turned down, as a coated crystal's is.
 - **Dark strips close the gaps behind the links**, so no daylight shows through the band.
 
