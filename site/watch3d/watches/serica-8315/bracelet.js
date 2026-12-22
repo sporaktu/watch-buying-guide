@@ -369,7 +369,7 @@ const HIDDEN_FROM = 19;
 const SHADE = `float wireShade = mix( 1.0, mix( 0.05, 1.0, smoothstep( -0.2, -0.02, vDeep ) ), wireNear() );
   reflectedLight.directSpecular *= wireShade; reflectedLight.indirectSpecular *= wireShade;`;
 
-export function buildBracelet({ M, F, report }) {
+export function buildBracelet({ M, F = {}, report }) {
   const group = new THREE.Group(), L = solveBand();
   reportBand(report, L);
   const dark = variant(M.dark, m => { m.color.set(0x141518); m.metalness = 0.75; m.roughness = 0.45; m.envMapIntensity = 0.45; });
