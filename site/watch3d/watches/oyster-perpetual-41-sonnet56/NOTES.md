@@ -76,6 +76,11 @@ The seconds hand and the coronets do not glow.
   own painted rooms (`tent.js`), not the site's studio: a studio tent of pale and dark bands, which is what gives the
   dealer's polished steel its look. The studio's walls are too dim for it. `brightSteel` (`finish.js`) still scales
   the studio's reflection on the crown face (2.1) and the rehaut (1.55).
+- The bezel's lower-left black card is kept well off the dial's axis. Where it reached the axis, the three-quarter
+  view mirrored it in the crest of the dome and drew a black ring between the bezel and the rehaut. The price: seen
+  face on, the lower-left crescent is narrower and nearer the rim than on the maker's front.
+- The case flanks' painted room fades from a bright line below the dark band to mid grey, so that the flank shades
+  across its curve instead of reading as a white strip.
 - The rehaut lettering is a canvas texture in frosted grey on polished steel, not cut geometry. The dial printing
   is a canvas texture.
 - Each bracelet link's top is made for its own two joints, so the run reads as one curve.
@@ -83,8 +88,10 @@ The seconds hand and the coronets do not glow.
   it read as a green arc over the dial).
 - The outer bracelet links are drawn as capsules with both ends rounded, a small notch between them, and their sides
   reflect a soft room, so that the side view reads pale and even as the dealer's does.
-- The dial lacquer reflects at a fifth of the physical strength (`specularIntensity: 0.2`). At full strength the
-  softbox turned the whole dial pale mint from one three-quarter angle.
+- The dial lacquer reflects at a twenty-fifth of the physical strength (`specularIntensity: 0.04`, roughness raised
+  2.5 times) and the crystal's flat faces at 0.012 and 0.008. Stronger, the studio's softbox turned the dial pale
+  from the 6 o'clock side. At 21 headings along the slow turn the middle dial pixel stays between (0, 106, 56) and
+  (9, 109, 61) of 255.
 - The rehaut's lettering canvases are kept in main memory (`willReadFrequently`). Without that, about one first
   frame in three showed no rehaut in headless Chrome, which left a hole in the share preview. The cause was not
   found; 16 first frames in 16 had the rehaut after the change.
@@ -113,12 +120,13 @@ The seconds hand and the coronets do not glow.
 Our front, shot from 500 mm, against the dealer's front picture (an 800 px wide render), matched on the green dial's
 diameter, edges found by the same rule on both:
 
-- width across the crown: 0.6% under;
-- bracelet above the case: level; below the case: 1.5% under;
+- width across the crown: 0.9% under;
+- bracelet above the case: 0.5% under; below the case: 2.1% under;
 - lug to lug over case width: 1.2 to 1.8% under (which edge threshold is used moves it);
-- width across the lugs near their tips, at the same height from the dial's centre: 1.4% under above, 4.5% under
+- width across the lugs near their tips, at the same height from the dial's centre: 0.7% over above, 2.5% under
   below. The dealer's picture has its two pairs of lug tips about 6 px (0.7 mm) low of the dial's centre, which ours
-  does not, so the lower row crosses our lug nearer its tip.
+  does not, so the lower row crosses our lug nearer its tip. The lugs are drawn about 0.4 mm a side wider near the
+  tips than the fit to the press photo, to split that difference.
 - Bezel ring over visible dial diameter as it reads in pictures: dealer 0.138, ours 0.141. `checkDims()` holds the
   drawn ratio to 0.136 ±0.004.
 
@@ -130,8 +138,11 @@ The first build's notes said "across the lug tips within 1.6%". With this edge r
   side, show blobs and hard black that a photograph would not.
 - One side of the seconds hand reads near black from some close angles.
 - The clasp coronet reads darker than the real one.
-- At the three-quarter angle the dial reads a paler green than from the front, and the rehaut reads plain white
-  with its lettering lost.
+- Seen from the 6 o'clock side below (the benchmark's three-quarter view), the rehaut reads plain white with its
+  lettering faint.
+- The share preview does not bake the same every time: 2 of 6 bakes in fix round 2 drew the watch with parts
+  missing (the rehaut once, parts of two hands once). The committed one was checked by eye. The preview committed
+  in the first build and round 1 had the two hands broken.
 - The inside of the clasp, seen through the bracelet in three-quarter views, reads as a pale cream ladder of flat
   bars with hard dark gaps, not as machined parts.
 - The case back was built without a picture of the real one.
@@ -144,7 +155,7 @@ The rehaut serial at 6 o'clock (not shown in any reference, so not invented). Th
 
 ## Measures
 
-- 2,686 lines of code in 13 files.
+- 2,697 lines of code in 13 files.
 - Over one budget: the rehaut's three lettering canvases are 8192 × 160, wider than the playbook's 4096. A device
   capped at 4096 would have three.js shrink them. 4096 was not tried.
 - 298,512 triangles, 94 draw calls, 56 geometries, 14 textures by day (57 and 23 at night).
@@ -161,7 +172,7 @@ Renderer: ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2), 1440 × 900 window at 
   bezel edge, crystal edge, crown, lug root, profile, end link, clasp inside and front, case back, underside):
   no warnings.
 - The benchmark's ten op41 views (`tools/benchmark.mjs`): no messages, loaded after 1.5 s in fix round 1 with other
-  builds running on the machine (0.7 s in the first build).
+  builds running on the machine (0.7 s in the first build, 1.3 s in fix round 2).
 - `tools/watch3d-console.mjs`: pass with and without `&gl=0`, no messages, watch showing after about 1.6 s.
 - Live clock against the machine clock: hands match.
 - Under real mouse events: a drag turns the watch, and reset, both zoom buttons and night view respond, with no
