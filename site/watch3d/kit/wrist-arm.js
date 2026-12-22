@@ -5,7 +5,7 @@ import { WIDE, DEEP, SQUARE } from './wrist-fit.js';
 import { digits, sweep, RING } from './wrist-hand.js';
 export { RING };
 
-const D = Math.PI / 180, { min, max, abs, hypot, exp, sin, cos, floor, PI } = Math;
+const D = Math.PI / 180, { min, max, abs, hypot, sqrt, exp, sin, cos, floor, PI } = Math;
 const clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const bell = (v, s) => exp(-0.5 * (v / s) ** 2);
 
@@ -68,15 +68,38 @@ function cone(a, b, ra, rb) {
   };
 }
 const ball = (c, r) => (x, y, z) => { const u = (x - c[0]) / r[0], v = (y - c[1]) / r[1], w = (z - c[2]) / r[2], l = hypot(u, v, w); return (l - 1) * min(r[0], r[1], r[2]); };
+/** A sheet of skin with something in it: the triangle a, b, c, its thickness either side of that running from one corner's to the next's. */
+function sheetOf(a, b, c, ra, rb, rc) {
+  const sub = (p, q) => p.map((v, j) => v - q[j]), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], u = sub(b, a), v = sub(c, a), uu = dot(u, u), uv = dot(u, v), vv = dot(v, v), den = uu * vv - uv * uv, sides = [cone(a, b, ra, rb), cone(b, c, rb, rc), cone(c, a, rc, ra)];
+  return (x, y, z) => {
+    const px = x - a[0], py = y - a[1], pz = z - a[2], pu = px * u[0] + py * u[1] + pz * u[2], pv = px * v[0] + py * v[1] + pz * v[2], s = (vv * pu - uv * pv) / den, t = (uu * pv - uv * pu) / den;
+    if (s < 0 || t < 0 || s + t > 1) return min(sides[0](x, y, z), sides[1](x, y, z), sides[2](x, y, z));
+    return hypot(px - u[0] * s - v[0] * t, py - u[1] * s - v[1] * t, pz - u[2] * s - v[2] * t) - (ra + (rb - ra) * s + (rc - ra) * t);
+  };
+}
 const melt = (a, b, k) => { if (k < 0.01) return min(a, b); const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; };
 
 // What stands on that form: the bones of the back of the hand and the knuckles, the pads of the palm, the ball of the thumb.
-const KNUCKLES = digits.slice(0, 4).map(f => f.joints[0]), [T0, T1, T2] = digits[4].joints;
+const KNUCKLES = digits.slice(0, 4).map(f => f.joints[0]);
 const metacarpals = KNUCKLES.map((k, i) => cone([40, [-13, -4.5, 5, 14][i], 7], [k[0] - 3, k[1], k[2] - 0.3], 11, 10 * digits[i].fat));
 const heads = KNUCKLES.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15, 10.2 * digits[i].fat, 10.6 * digits[i].fat]));
 const pads = KNUCKLES.map((k, i) => ball([k[0] - 4, k[1], k[2] - 9], [15, 11, 10]));
-const ballOfThumb = cone([34, -17.5, -6], [T1[0] - 1, T1[1] + 2, T1[2] + 0.6], 11.6, 9.8), heel = ball([74, 25, -6.5], [38, 12.5, 13.5]);
-const between = cone([50, -20, -4], [86, -27, 0], 11.5, 9.5), web1 = cone([T1[0] + 6, T1[1] + 1, T1[2] + 6], [91, -29, -1], 7.5, 7);   // the muscle and the fold between thumb and forefinger
+const heel = ball([74, 25, -6.5], [38, 12.5, 13.5]), between = cone([50, -20, -4], [86, -27, 0], 11.5, 9.5);
+// The thumb's first bone runs along the edge of the hand from the corner of the wrist, deep in the pad that moves it: one mass with
+// the palm, thickest half way. It goes on past the thumb's knuckle, thinning inside the thumb itself, so that no neck shows there.
+const T = digits[4], KNUCKLE = T.knots[1], PAST = KNUCKLE + 21, PAD = Array.from({ length: 67 }, (_, i) => {
+  const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 21, 13); return [c[0], c[1] + 2.2 * fat, c[2] - 4.4 * fat, 9.6 + 4.6 * fat + 0.5 * bell(s - KNUCKLE, 6) - 3.4 * ease(KNUCKLE, PAST, s)];
+});
+function thenar(x, y, z) {
+  let b = 0, best = 1e9; const n = PAD.length - 1, far = (i) => { const p = PAD[i]; return (x - p[0]) ** 2 + (y - p[1]) ** 2 + (z - p[2]) ** 2; };
+  for (let i = 0; i <= n; i += 6) { const q = far(i); if (q < best) { best = q; b = i; } }
+  for (let i = max(0, b - 5), e = min(n, b + 5); i <= e; i++) { const q = far(i); if (q < best) { best = q; b = i; } }
+  // between the points too, or their steps would show in the skin
+  let t = 0; if (b > 0 && b < n) { const u = far(b - 1), v = far(b + 1); t = clamp((u - v) / (2 * (u + v - 2 * best)), -0.5, 0.5); best -= (u - v) * t / 4; }
+  const c = PAD[b], d = PAD[t < 0 ? b - 1 : min(n, b + 1)]; return sqrt(max(0, best)) - (c[3] + (d[3] - c[3]) * abs(t));
+}
+// and the skin between it and the forefinger: from the wrist out to a little past both knuckles
+const web = sheetOf([60, -24, -6], T.at(KNUCKLE + 7, T.C), [101, -27, 0], 8, 4.5, 6);
 // the folds between the fingers: a little way out from the knuckles, lower on the palm's side than on the back
 const webs = [0, 1, 2].map(i => { const a = digits[i], b = digits[i + 1], p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 2.5); }; return cone(p(a, 0.3), p(b, 0.3), 6.2, 6.2); });
 // where the form ends, across the hand: at the knuckles
@@ -107,11 +130,11 @@ export function skinAt(x, y, z) {
   let bones = 1e3; for (const m of metacarpals) bones = melt(bones, m(x, y, z), 9);
   d = melt(d, bones + late, 8 * slow);
   d = melt(d, heel(x, y, z) + late, 10 * slow);
-  d = melt(d, ballOfThumb(x, y, z) + 5 * (1 - ease(24, 60, x)), 7 + 13 * ease(26, 66, x));
-  d = melt(d, between(x, y, z) + late, 20 * slow);
+  d = melt(d, thenar(x, y, z) + 6 * (1 - ease(24, 62, x)), 12);
+  d = melt(d, between(x, y, z) + late, 16 * slow);
   if (x > 44) {      // these too come in by degrees: switched on at one place they would leave a crease there
     const soon = 15 * (1 - ease(44, 70, x));
-    d = melt(d, web1(x, y, z) + soon, 14);
+    d = melt(d, web(x, y, z) + soon, 8);
     for (const p of pads) d = melt(d, p(x, y, z) + soon, 8);
     for (const h of heads) d = melt(d, h(x, y, z) + soon, 9);
     for (const w of webs) d = melt(d, w(x, y, z) + soon, 6);
