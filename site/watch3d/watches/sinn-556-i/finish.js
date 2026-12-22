@@ -10,7 +10,7 @@ export const COL = {
   dial: '#050506',      // the gloss black lacquer
   print: '#eef1f1',     // white print: the script, the minute marks, the lines of text
   lume: 0xf0f4f2,       // the hour markers and hands by day: white, a breath of green in it
-  glow: '#1fd896',      // their glow: read on the press picture of the lit dial (26, 215, 149 on average)
+  glow: '#1fd88f',      // their glow: green, (7, 208, 139) on the press picture of the lit dial, (50, 158, 120) on Sinn's own
   black: 0x0c0c0d,      // the hands' middles: matt black
 };
 
@@ -51,7 +51,8 @@ export function makeFinish(M) {
   // spot: at 0.14 its glare spread over the whole dial seen from below. All the gloss is the coat's.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7, specularIntensity: 0, clearcoat: 0.5, clearcoatRoughness: 0.05, envMapIntensity: 0.12 });
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lume, metalness: 0, roughness: 0.62 });
-  F.lume.userData.lume = { color: COL.glow, strength: 1 };
+  // Full strength drives green and blue both to the top of the screen's range, and the green turns cyan.
+  F.lume.userData.lume = { color: COL.glow, strength: 0.42 };
   F.white = new THREE.MeshStandardMaterial({ color: 0xe9ecec, metalness: 0, roughness: 0.55 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.62, specularIntensity: 0.5 });
   F.pin = new THREE.MeshPhysicalMaterial({ color: 0x3a3b3d, metalness: 1, roughness: 0.3 });

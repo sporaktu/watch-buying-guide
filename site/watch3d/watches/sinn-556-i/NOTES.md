@@ -63,10 +63,11 @@ link bracelet (BMT356.001.002) and 37 straps; none of those is built.
 
 | Part | Material | Colour | Strength | Source |
 | --- | --- | --- | --- | --- |
-| Hour markers | F.lume | green, `#1fd896` | 1 | Sinn's night picture, Teddy Baldassarre's |
-| Hour and minute hands | F.lume | the same | 1 | the same |
+| Hour markers | F.lume | green, `#1fd88f` | 0.42 | Sinn's night picture, Teddy Baldassarre's |
+| Hour and minute hands | F.lume | the same | 0.42 | the same |
 
-Minute marks, lettering, date and seconds hand do not glow.
+Minute marks, lettering, date and seconds hand do not glow. The strength is under a half because at 1 the glow and its halo
+clip on the screen and the green turns cyan.
 
 ## Tricks, stated
 
@@ -75,11 +76,13 @@ Minute marks, lettering, date and seconds hand do not glow.
 - Dark sheets inside the bracelet's joints stop daylight showing between links.
 - The case back's engraving is a thin skin over the ring whose surface is tilted to look cut; the ring itself is smooth.
 - The half of the movement under the rotor is plain plate.
-- Satin steel is this watch's own (`F.steel` in `finish.js`), finer and softer than the kit's brushed steel.
+- Satin steel (`F.steel` in `finish.js`) is the kit's `BrushedMaterial` with this watch's own finer lines and a slightly
+  warmer grey. The kit's own grain looked too coarse beside photographs of the real watch.
+- The gaps round the centre pieces are darkened by hand: the lamps do not know that they are a quarter of a millimetre wide.
 
 ## Light
 
-Unchanged.
+Unchanged. No sparkle tag: in the display-case light the default choice (sharp room for the smooth parts) looks right.
 
 ## Estimates
 
@@ -102,7 +105,8 @@ Other 556 versions, other straps, an opening clasp, the setting positions of the
 
 ## Measures
 
-BRACELET_LINE
+- Bracelet: 193 mm round, five links and six centre pieces a half, two joints a pitch (3.0 and 6.9 mm apart), largest turn
+  12.7 degrees, clasp level under the wrist.
 MEASURE_LINE
 
 ## Checks run
