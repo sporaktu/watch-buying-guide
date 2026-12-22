@@ -36,7 +36,7 @@ and the movement. Cheaper helpers (Haiku) did the searches.
 - **Calibre 7121:** plate, striped bridge, jewels, winding wheels, barrel under its pink gold skeleton bridge, balance with
   hairspring and weights under its full bridge, and the openwork rotor. The dial side of the movement is not built.
 - **Bracelet:** eight links on each half, counted on a side photograph, tapering from 25.5 to 15.6 mm, two studs at every
-  joint, screws in the last three links' flanks, 1240 cut inside the first link.
+  joint, screws in the flanks of the last two links at 12 and the last one at 6, 1240 cut inside the first link.
 - **Clasp:** two blocks meeting at a seam, the AP badge, two pushers, the frame and folded blades inside.
 
 ## Wording on the watch

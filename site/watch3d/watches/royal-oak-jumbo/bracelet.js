@@ -21,7 +21,7 @@ export const LINK = {
   studEase: 0.05,      // [E]
   lugTop: 3.55, lugMid: 3.57, // [R] reach of the first stud into the lug, from the pin: 3.14 past the lug's upper edge, 0.25 short of its notch
   pinIn: 1.25, pinR: 0.45,   // [R] a slotted pin: from the link's end, and its radius
-  pinned: 3,           // links with slotted pins, counted from the clasp
+  pinned: [2, 1],      // [R] links with slotted pins, counted from the clasp: on the 12 o'clock half, on the other
   rod: 0.5, floor: 0.2, // [E] the dark rod in a slit, and half the thickness of the dark floor in a notch
 };
 /**
@@ -77,7 +77,7 @@ function linkAt(k, half) {
   return {
     yA: BAND.slit / 2, yB: p - BAND.slit / 2, h, rA: LINK.roundLug, rB: LINK.roundFar, ri: LINK.roundIn,
     half: (y) => lerp(wA, wB, y / p), bevel: bandBevel(s + p / 2), drop: BAND.bevelDrop, length: p, s,
-    notchA: notchesAt(k), notchB: notchesAt(k + 1), pins: k >= BAND.segments - LINK.pinned ? [pin] : [],
+    notchA: notchesAt(k), notchB: notchesAt(k + 1), pins: k >= BAND.segments - LINK.pinned[half > 0 ? 0 : 1] ? [pin] : [],
     warp: (x, y, z) => z * lerp(tA, tB, y / p) / h,
   };
 }

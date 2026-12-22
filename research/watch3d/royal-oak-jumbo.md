@@ -42,7 +42,8 @@ Paths are under the picture folder `ref/`.
   Ends are arcs of 3.6 radius seen from above; tops brushed, end faces polished and rounded about their pins. Each link has a
   notch 2.35 deep for them, the lug 3.4, with 1.35 of web between a link's two notches; about 0.9 of dark gap behind a stud's end.
 - From inside: notches and studs show the same way; round slotted screws hold every second link on the later links.
-- Slotted pins show in the flanks of the last three links on each side and at both ends of the clasp blocks.
+- Slotted pins show in the flanks of the last two links on the 12 o'clock half and the last one on the 6 o'clock half; the
+  clasp blocks have one near the seam on the 12 o'clock side and two on the 6 o'clock side.
 
 ## Clasp
 - Badge 8.0 along by 8.9 across, raised, polished bevel, in a recess with a dark line round it, centred on the seam: AP cut
