@@ -73,6 +73,21 @@ Unchanged. `about.views` moves the hero and back cameras back so the long bracel
   be read.
 - Ten full links and one half link on each half [R], counted from the maker's flat, angled and underside pictures laid
   together, since no single picture shows a whole half end to end.
-- The date numerals other than the 8 [E], drawn to match the 8 in the maker's picture.
+- The date numerals other than the 8 [E], drawn to match the 8 in the maker's picture; two-figure dates set narrower.
+- The slope of the minute ring, the depth of the markers, the hands' sections [E].
 - Thickness of the glass over the bezel, depth of the date window, heights of hands and markers [E], within about 0.2 mm.
 - Lume colour [E]: no night photo of the blue dial was found.
+
+## Known faults
+
+- The clasp's inside is plain: see Estimates.
+- The bezel's bevel is more even than on the maker's front, where its inner edge goes white at 2 and 10 o'clock (about 166 here).
+- The blue wedge at 3 and 9 fades a little faster than the maker's towards 4 and 8 o'clock.
+- The light green dial's straight brushing is a little weaker than the maker's (contrast 5.8 against 6.9).
+- The long streaks of the case's brushing are fainter than on the maker's front: any stronger, and the steel read as wood grain.
+
+## Not done
+
+The clasp does not open, the crown does not pull out, the bracelet's quick releases do not move. Nothing of the movement is built:
+the back is closed.
+

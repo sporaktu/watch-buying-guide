@@ -13,6 +13,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { reportLoop } from '../../kit/loop.js';
 import { BAND, bandWidth, solveBand } from './band.js';
+import { satinSteel } from './case.js';
 import { D, SLOPE, caseEdgeX, caseTopAt } from './dims.js';
 import { shade } from './finish.js';
 
@@ -187,8 +188,11 @@ function paleSteel(F, renderer) {
   }`, { head: 'uniform float shop;', uniforms: { shop } });
   return { steel, dispose() { steel.dispose(); room.dispose(); } };
 }
-/** What each kind of face is made of. dispose() frees the one material and room made here. */
-export function materials(M, F, renderer) { const own = paleSteel(F, renderer); return { brushed: M?.brushedAO, mirror: own.steel, dark: F?.gap, cut: F?.cut, dispose: own.dispose }; }
+/** What each kind of face is made of: brushed as the case is, so lug and link are one steel. dispose() frees what is made here. */
+export function materials(M, F, renderer) {
+  const own = paleSteel(F, renderer), satin = M?.brushedAO?.clone && satinSteel(M);
+  return { brushed: satin ? satin.shaded : M?.brushedAO, mirror: own.steel, dark: F?.gap, cut: F?.cut, dispose() { own.dispose(); if (satin) satin.dispose(); } };
+}
 
 /** A profile from corners { p: [y, z], r, n, arc, next }: each corner rounded by r with the tag `arc`, the stretch after it tagged `next` and cut at `ys`. */
 export function outline(corners) {
@@ -315,7 +319,7 @@ function endLink(K, place, level) {
   // (the thin sheets lie on the case's own walls, which nothing in the scene would keep dark)
   const across = (p, a, b) => { for (const s of [-1, 1]) K.bar('filler', p, Math.min(s * a, s * b), Math.max(s * a, s * b), end2); };
   K.bar('filler', box(D.slotY - 0.25, 20.45, 0.9, 2.1), -(D.slotX - 0.1), D.slotX - 0.1, end2); K.bar('filler', box(D.slotY - 0.25, D.slotY + 0.03, 1, caseTopAt(D.slotY) - 0.12), -(D.slotX - 0.3), D.slotX - 0.3, end2);
-  across(box(20.3, 21.9, 0.4, 1.05), D.slotX - 0.3, D.slotX + 0.2); across([[21.1, -0.85], [21.55, -0.85], [22.15, 0.4], [22.15, 1.3], [21.75, 1.3], [21.75, 0.4]].map(p => [...p, 'dark']), D.slotX + 0.1, 12.75);
+  across(box(20.3, 21.9, 0.4, 1.05), D.slotX - 0.3, D.slotX + 0.2); across([[21.1, -0.85], [21.55, -0.85], [22.15, 0.4], [22.15, 1.3], [21.75, 1.3], [21.75, 0.4]].map(p => [...p, 'dark']), D.slotX + 0.1, 13.1); across(box(D.lugTipY + 0.03, SHOULDER.y - 0.02, 0.5, 1.15), D.slotX + 0.1, x2 - 0.06);
 }
 
 /** Where a piece lies: at pin k, turned to a heading, on the 12 (0) or the 6 o'clock (1) half. */

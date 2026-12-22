@@ -21,7 +21,9 @@ const CH_Z = D.caseTop - D.chamferDown, CH_Y = D.bendY - D.chamferDown / SLOPE; 
 /** The underside of the flank: one smooth curve through dims.js's readings (0.09 off at most), whose straight pieces would show as facets. */
 const under = (y) => { const a = Math.abs(y) - 9; return a <= 0 ? 0 : D.lugFootZ * (a / (D.lugFootY - 9)) ** 2.14; };
 const SN = unit([0, -SLOPE, 1]);
-const edgeN = (y) => unit([1, -(caseEdgeX(y + 0.02) - caseEdgeX(Math.max(0, y - 0.02))) / (y < 0.02 ? y + 0.02 : 0.04), 0]);
+/** The flank's normal at y >= 0. The outline is kept, but its direction is taken over 2 mm either way: dims.js's readings are joined by straight
+ *  pieces, and the last bend, at 19.3, drew a line across a flank that PROFILE shows even. */
+const edgeN = (y) => { const a = y - 2, b = Math.min(y + 2, D.lugTipY); return unit([1, -(caseEdgeX(b) - caseEdgeX(a)) / (b - a), 0]); };
 
 /** The side outline from the chamfer's end round the lug and back along the underside: { y, z, n (outward), ef, es }: ef and es are the
  *  bevels at the flank and at the slot, finest along the slope, broader where the pictures show the edge eased. */
@@ -199,7 +201,7 @@ const daylight = (m, scene, home = null) => Math.min(1, (m.envMap && m.envMap !=
  * flanks went from grey to near black towards the lugs where PROFILE stays a light satin (158 to 200); in front its panels are so bright
  * that the slopes went white and lost their grain, where FRONT has them at 190 to 215. So the light on it is held between two soft bounds.
  */
-export function satinSteel(M, { least = 0.3 } = {}) {
+export function satinSteel(M, { least = 0.38 } = {}) {
   const day = { value: 1 }, make = (base) => {
     const m = base.clone();
     m.color.set(0xf2f4f6);
@@ -216,14 +218,14 @@ export function satinSteel(M, { least = 0.3 } = {}) {
 
 /**
  * A faint second grain for the level top and the lug slopes, as a picture 36 mm across the brushing and 27 along it, so it hardly repeats on the
- * case: streaks 0.12 to 0.25 mm wide and 3 to 8 mm long. The kit's scratches are a hundredth of a millimetre and melt into plain satin from
- * 150 mm, where FRONT still shows long soft streaks. Each line is weighed against its neighbours, or they bunch up and steel looks like wood.
+ * case: streaks 0.05 to 0.12 mm wide and 1.5 to 5 mm long, as measured on FRONT, and nothing broader than 0.25. The kit's scratches are a hundredth of a millimetre and melt into plain satin from
+ * 150 mm, where FRONT still shows grain. Each line is weighed against its neighbours, or they bunch up and steel looks like wood.
  */
 function longGrain(anisotropy, across = 1024, along = 256) {
-  const r = rng(40), h = new Float32Array(across * along), d = new Uint8Array(across * along), low = 24;
-  for (let k = 0; k < across * 9; k++) {
-    const y = (r() * across) | 0, x = (r() * along) | 0, len = 28 + ((r() * 48) | 0), a = r() - 0.5, w = 1.45 + 1.5 * r();
-    for (let j = -8; j <= 8; j++) { const g = a * Math.exp(-j * j / (2 * w * w)), row = ((y + j + across) % across) * along; for (let i = 0; i < len; i++) h[row + (x + i) % along] += g * Math.sin(PI * i / len); }
+  const r = rng(40), h = new Float32Array(across * along), d = new Uint8Array(across * along), low = 5;
+  for (let k = 0; k < across * 24; k++) {
+    const y = (r() * across) | 0, x = (r() * along) | 0, len = 14 + ((r() * 34) | 0), a = r() - 0.5, w = 0.6 + 0.6 * r();
+    for (let j = -4; j <= 4; j++) { const g = a * Math.exp(-j * j / (2 * w * w)), row = ((y + j + across) % across) * along; for (let i = 0; i < len; i++) h[row + (x + i) % along] += g * Math.sin(PI * i / len); }
   }
   const q = h.slice(); let v = 0;
   for (let x = 0; x < along; x++) { let sum = 0; for (let j = -low; j <= low; j++) sum += h[((j + across) % across) * along + x]; for (let y = 0; y < across; y++) { q[y * along + x] -= sum / (2 * low + 1); v += q[y * along + x] ** 2; sum += h[((y + low + 1) % across) * along + x] - h[((y - low + across) % across) * along + x]; } }
@@ -233,7 +235,7 @@ function longGrain(anisotropy, across = 1024, along = 256) {
   Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: anisotropy || 1, needsUpdate: true });
   return t;
 }
-const LONG = 0.13;                                             // how far it takes the light up or down at most: about 6 levels in 100 on the screen
+const LONG = 0.08;                                             // how far it takes the light up or down at most; between too plain and wood, too plain
 /** The same steel with that grain laid over it. The kit lays its own map twice to a tile across the grain, hence the 8. */
 function longGrained(steel, M) {
   const map = longGrain(M.maxAniso), m = steel.top();
@@ -246,17 +248,18 @@ function longGrained(steel, M) {
  * dark cards hung where FRONT and PROFILE say they were. On FRONT the chamfer runs from 20 of 255 at the lug's bend through 110 to 215 from
  * |y| 9 on. Seen from in front it mirrors a spot 17 degrees behind the dial's plane, 19 to 23 degrees round from 3 o'clock as one
  * goes from |y| 7 to 19: so there the card begins. The teeth are white on one side and black on the other: a card in front, light behind.
+ * That card ends at z 0.8, because PROFILE shows the chamfer pale (237 to 249), and from the side it mirrors what stands straight in front.
  * The same cards, as shader text, light these edges in the display case, whose own room is dark but for its lamps.
  */
 const CARD = [0.32, 0.41, 0.62, 0.95];                         // radians round from 3 or 9 o'clock: pale until, black from, to, pale again
 const cards = (x, y, z) => {
   const round = Math.atan2(Math.abs(y), Math.abs(x)), side = (soft(CARD[0], CARD[1], round) - soft(CARD[2], CARD[3], round)) * soft(-0.85, -0.6, z) * (1 - soft(-0.12, 0.02, z));
-  const front = (1 - soft(0.3, 0.5, Math.abs(x))) * soft(0.12, 0.3, z) * (1 - soft(0.93, 0.99, z));
+  const front = (1 - soft(0.3, 0.5, Math.abs(x))) * soft(0.12, 0.3, z) * (1 - soft(0.8, 0.9, z));
   return 1 - 0.97 * Math.max(side, 0.94 * front);
 };
 const CARDS = `float cards(vec3 d) {
   float round = atan(abs(d.y), abs(d.x)), side = (smoothstep(${CARD[0]}, ${CARD[1]}, round) - smoothstep(${CARD[2]}, ${CARD[3]}, round)) * smoothstep(-0.85, -0.6, d.z) * (1.0 - smoothstep(-0.12, 0.02, d.z));
-  float front = (1.0 - smoothstep(0.3, 0.5, abs(d.x))) * smoothstep(0.12, 0.3, d.z) * (1.0 - smoothstep(0.93, 0.99, d.z));
+  float front = (1.0 - smoothstep(0.3, 0.5, abs(d.x))) * smoothstep(0.12, 0.3, d.z) * (1.0 - smoothstep(0.8, 0.9, d.z));
   return 1.0 - 0.97 * max(side, 0.94 * front);
 }`;
 function edgeSteel(M, renderer) {

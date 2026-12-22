@@ -45,7 +45,9 @@ const BEVEL = `{
     vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
     float round = abs(atan(to.x, to.y) + 2.36);
     float card = (1.0 - smoothstep(0.08, 0.34, round)) * smoothstep(0.08, 0.125, to.z) * (1.0 - smoothstep(0.42, 0.56, to.z));
-    outgoingLight *= mix((mix(1.7, 2.7, smoothstep(-0.14, 0.14, to.z)) + 0.7 * smoothstep(0.1, 0.42, to.z)) * (1.0 - 0.8 * card), 1.0, shop);
+    float up = mix(1.7, 2.7, smoothstep(-0.14, 0.14, to.z)) + 0.7 * smoothstep(0.1, 0.42, to.z);
+    up = mix(up, 2.0, smoothstep(0.5, 0.88, to.z));   // seen from the side it mirrors what stands straight in front: 190 to 210 on PROFILE, not white
+    outgoingLight *= mix(up * (1.0 - 0.8 * card), 1.0, shop);
   }`;
 
 /** The flat ring faces the reader, and a mirror that does so shows the dark behind the camera: charcoal on FRONT, black on Time+Tide's
