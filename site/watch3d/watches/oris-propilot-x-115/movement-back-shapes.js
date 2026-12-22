@@ -21,15 +21,8 @@ export function round(pts) {
   return out;
 }
 
-/** Blur a picture of one number a pixel (w wide, h high) by `px` pixels, in place: three running means each way, close to a true blur. */
-export function soften(a, w, h, px) {
-  const R = Math.max(1, Math.round(px * 0.98)), line = new Float32Array(Math.max(w, h));
-  const pass = (n, from, step) => { let sum = 0; const at = i => a[from + Math.min(n - 1, Math.max(0, i)) * step]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < n; i++) { line[i] = sum / (2 * R + 1); sum += at(i + R + 1) - at(i - R); } for (let i = 0; i < n; i++) a[from + i * step] = line[i]; };
-  for (let k = 0; k < 3; k++) { for (let y = 0; y < h; y++) pass(w, y * w, 1); for (let x = 0; x < w; x++) pass(h, x, w); }
-  return a;
-}
-
 // --- axes, [R3]: solved on the four back pictures ---
+// NOT IN DIMS: barrel, balance and crown wheel lie up to 0.07 from AT and BACK_AT there; these fit all four pictures.
 export const AX = {
   barrel: [0.94, 6.09],            // ratchet wheel
   crown: [-10.19, 7.92], crownPinion: [-12.15, 5.2],

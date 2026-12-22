@@ -4,7 +4,7 @@
 // Drawn as you look at the back: x to the right, y up (12), z toward you, z = 0 the bridges' face. The group is turned over as a
 // whole, so the watch's z is 0.2 minus the z here. The barrel drum itself (z under -0.8) is movement-front.js's.
 import * as THREE from '../../vendor/three.module.js';
-import { lathe, merge, BRUSH_TILE, DEG, TAU } from '../../kit/geo.js';
+import { lathe, merge, rng, BRUSH_TILE, DEG, TAU } from '../../kit/geo.js';
 import { plate as faceAndEdge, jewel, screw, crossings, hairspring, gearOutline, beat } from '../../kit/finishes.js';
 import { D, BACK_AT } from './dims.js';
 import * as S from './movement-back-shapes.js';
@@ -24,10 +24,11 @@ const move = (g, at, turn = 0) => { if (turn) g.rotateZ(turn); return g.translat
 
 /** The kit's plate with an underside as well: from the dial's side one looks through the watch at the backs of these parts. */
 function plate(outline, o) {
-  const p = faceAndEdge(outline, o), a = p.top.attributes, n = a.position.count, g = new THREE.BufferGeometry(), foot = new THREE.BufferGeometry();
+  // the underside reaches the full outline: only the upper edge is bevelled
+  const p = faceAndEdge(outline, o), under = faceAndEdge(outline, { ...o, bevel: 0, holeBevel: 0 }).top, a = p.top.attributes, f = under.attributes, n = a.position.count, m = f.position.count, g = new THREE.BufferGeometry(), foot = new THREE.BufferGeometry();
   for (const k of ['position', 'normal', 'uv']) {
-    const s = a[k].itemSize, v = new Float32Array(2 * n * s); v.set(a[k].array);
-    for (let i = 0; i < n; i++) { const j = i - (i % 3) + [0, 2, 1][i % 3]; for (let c = 0; c < s; c++) v[(n + i) * s + c] = c < 2 ? a[k].array[j * s + c] : k === 'position' ? o.z0 : -1; }
+    const s = a[k].itemSize, v = new Float32Array((n + m) * s); v.set(a[k].array);
+    for (let i = 0; i < m; i++) { const j = i - (i % 3) + [0, 2, 1][i % 3]; for (let c = 0; c < s; c++) v[(n + i) * s + c] = c < 2 ? f[k].array[j * s + c] : k === 'position' ? o.z0 : -1; }
     g.setAttribute(k, new THREE.BufferAttribute(v, s)); foot.setAttribute(k, new THREE.BufferAttribute(v.slice(n * s), s));
   }
   return { top: g, edge: p.edge, foot };
@@ -54,6 +55,8 @@ function teeth(r, root, n, phase = 0) {
   for (let i = 0; i < n; i++) { const a = phase * DEG + i * p; for (const [h, w] of form) out.push([(root + d * h) * Math.cos(a - p * w), (root + d * h) * Math.sin(a - p * w)]); for (const [h, w] of [...form].reverse()) out.push([(root + d * h) * Math.cos(a + p * w), (root + d * h) * Math.sin(a + p * w)]); }
   return out;
 }
+/** A wheel's face with its uv about its own axis, for the rings of its finish. */
+const spun = (g, r) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, 0.5 + p.getX(i) / (2 * r), 0.5 + p.getY(i) / (2 * r)); return g; };
 /** Where a tooth of the second wheel must stand for its teeth to lie in the gaps of the first, degrees. */
 function meshed(at1, n1, phase1, at2, n2) {
   const line = Math.atan2(at2[1] - at1[1], at2[0] - at1[0]) / DEG, u = (line - phase1) * n1 / 360;
@@ -68,22 +71,39 @@ const gear = (o, { thick = 0.14, bevel = 0.018, at = o.at0 ?? 0, phase = 0 } = {
   holes: [...(o.spokes ? openings(o.rimIn, o.hub, o.spokes, o.spokeW, at) : []), ...(o.bore ? [circle(0, 0, o.bore + 0.03, 24)] : [])], z0: o.z - thick, z1: o.z, bevel });
 /** The kit's screw heads are domed; these are flat, with only a trace of it. */
 const flat = g => { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getZ(i) > 0.93) { const x = n.getX(i) * 0.3, y = n.getY(i) * 0.3, l = Math.hypot(x, y, 1); n.setXYZ(i, x / l, y / l, 1 / l); } return g; };
-const disc = (r, z, at = [0, 0], n = 40) => plate(circle(at[0], at[1], r, n), { z0: z - 0.05, z1: z, bevel: 0 }).top;
+const disc = (r, z, at = [0, 0], n = 40) => plate(circle(at[0], at[1], r, n), { z0: z - 0.01, z1: z, bevel: 0 }).top;
 /** The same facing the dial only: the foot of a screw or a stone. */
 const sole = (r, z, at = [0, 0], n = 32) => plate(circle(at[0], at[1], r, n), { z0: z, z1: z + 0.01, bevel: 0 }).foot;
 /** Turned parts: a profile of [r, z] walked from the outside in, so that its faces look up and out. */
 const turned = (runs, at = [0, 0], segs = 40) => { const g = lathe(runs, { segs }); g.translate(at[0], at[1], 0); return g; };
 
-/** The materials this half adds to F: clones, so nothing another part uses is changed. */
+/** A small tiling picture made of numbers: at(u, v) gives red, green and blue, 0 to 1. */
+function picture(size, at) {
+  const d = new Uint8Array(size * size * 4);
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) { const c = at((i + 0.5) / size, (j + 0.5) / size), k = 4 * (j * size + i); for (let n = 0; n < 3; n++) d[k + n] = Math.round(255 * Math.min(1, Math.max(0, c[n]))); d[k + 3] = 255; }
+  const t = new THREE.DataTexture(d, size, size); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+const lean = (x, y) => { const l = Math.hypot(x, y, 1); return [x / l / 2 + 0.5, y / l / 2 + 0.5, 1 / l / 2 + 0.5]; };
+
+/** The materials this half adds to F: clones that take maps of their own and keep F's colours, so nothing another part uses is changed. */
 function makeOwn(F) {
-  const o = {};
-  // the ratchet wheel's face: finer and lighter than the bridges
-  o.ratchet = F.bridge.clone(); o.ratchet.color.set(0xc9cacb); o.ratchet.roughness = 0.4; o.ratchet.normalScale = new THREE.Vector2(0.14, 0.14);
+  const o = {}, R = rng(115), G = 192, grit = Float32Array.from({ length: G * G }, () => R());
+  // Blasted metal close by: most of the little pits lie in their own shade, some faces flash. Red dims (aoMap), green is the roughness.
+  o.grit = picture(G, (u, v) => { const g = grit[Math.floor(v * G) * G + Math.floor(u * G)]; return g > 0.93 ? [1, 0.62, 0] : [0.7 + 0.2 * g, 1, 0]; });
+  o.bridge = F.bridge.clone(); o.bridge.aoMap = o.bridge.roughnessMap = o.grit;
+  // the ratchet and crown wheels: satin steel, finer than the bridges
+  o.ratchet = F.steel.clone(); o.ratchet.roughness = 0.4; o.ratchet.normalMap = F.tooth; o.ratchet.normalScale = new THREE.Vector2(0.14, 0.14); o.ratchet.aoMap = o.grit; o.ratchet.aoMapIntensity = 0.65;
+  // Wheels are finished turning: fine rings about the axis, and light and dark that change as one goes round. uv: see spun().
+  o.rings = picture(256, (u, v) => { const x = u - 0.5, y = v - 0.5, a = Math.atan2(y, x), q = Math.hypot(x, y), t = 0.15 * Math.sin(2 * a + 0.7) + 0.1 * Math.sin(9 * a + 1.9), n = 0.01 * Math.sin(q * 230) + 0.12 * Math.sin(3 * a); return lean(n * Math.cos(a) - t * Math.sin(a), n * Math.sin(a) + t * Math.cos(a)); });
+  o.gilt = F.gilt.clone(); o.gilt.normalMap = o.rings; o.gilt.roughness = 0.2;
+  // the index and the stud's arm: polished steel, never quite level, so light runs along them
+  o.waves = picture(64, (u, v) => lean(0.035 * Math.sin(TAU * (u + v)) + 0.02 * Math.sin(TAU * (2 * u - v)), 0.035 * Math.cos(TAU * (u - v)) + 0.02 * Math.sin(TAU * 2 * v)));
+  o.polish = F.steel.clone(); o.polish.normalMap = o.waves; o.polish.roughness = 0.15;
   // the train's rubies are a purple; the balance's is a clear red
   const gem = (name, color, glow, much) => Object.assign(new THREE.MeshPhysicalMaterial({ color, emissive: glow, emissiveIntensity: much, metalness: 0, roughness: 0.1, ior: 1.77, clearcoat: 0.35, clearcoatRoughness: 0.05, specularIntensity: 0.6 }), { name });
   o.ruby = gem('ruby', 0x5a0f3c, 0x3a0a2a, 0.34); o.red = gem('ruby red', 0x9c0a33, 0x7a0a2a, 0.36);
   // the bevels: cut smooth, close to a mirror
-  o.polish = F.steel.clone(); o.polish.roughness = 0.06;                  // the index and the stud's arm are black polished: dark or bright with the angle
   o.bevel = Object.assign(new THREE.MeshPhysicalMaterial({ color: 0xd4d3cf, metalness: 1, roughness: 0.2 }), { name: 'edge' });
   return o;
 }
@@ -132,7 +152,7 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   const group = new THREE.Group(); group.name = 'calibre back';
   group.rotation.y = Math.PI; group.position.z = D.bridgeZ;
   const own = makeOwn(F), b = new Bin();
-  const mats = { bridge: F.bridge, wall: F.bridgeWall, bevel: own.bevel, steel: F.steel, polish: own.polish, dark: F.steelDark, gilt: F.gilt, giltEdge: F.giltEdge, ruby: own.ruby, red: own.red, ratchet: own.ratchet, gap: F.gap };
+  const mats = { bridge: own.bridge, wall: F.bridgeWall, bevel: own.bevel, steel: F.steel, polish: own.polish, dark: F.steelDark, gilt: own.gilt, giltEdge: F.giltEdge, ruby: own.ruby, red: own.red, ratchet: own.ratchet, gap: F.gap };
 
   // --- bridges: a face with its bevel, then the depth below it wherever nothing turns underneath ---
   const rubyHole = (p, r = 0.57) => circle(p[0], p[1], r, 28), sinkHole = i => circle(BACK_AT.screws[i][0], BACK_AT.screws[i][1], SCREW_SINK[i], 44);
@@ -180,7 +200,7 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   b.add('gap', disc(0.36, -0.7, [-13.22, 7.42], 20), disc(0.5, -0.88, [-14.42, -1.68], 20), disc(0.6, -0.88, [-14.12, -3.56], 20), disc(0.14, -0.26, [-10.15, -8.84], 12), disc(1.7, -0.88, [-12.4, -2.58], 32));
 
   // dark under the slits between the bridges, where nothing is seen
-  b.add('gap', ...[[[-16.6, 3.2], [-16.6, 1.6], [-14, 0.4], [-13.4, -1.2], [-12.4, -1.2], [-13.2, 1.8], [-14.6, 3.2]], [[-9.6, 1.2], [-9.6, -0.4], [-8.6, 0.0], [-7.0, 0.5], [-7.0, 1.2]], [[10.9, -1.6], [16.3, -3.6], [16.2, -4.3], [10.8, -2.4]]].map(o => plate(o, { z0: -1.3, z1: -1.2, bevel: 0 }).top));
+  b.add('gap', ...[[[-16.6, 3.2], [-16.6, 1.6], [-14, 0.4], [-13.4, -1.2], [-12.4, -1.2], [-13.2, 1.8], [-14.6, 3.2]], [[-9.6, 1.2], [-9.6, -0.4], [-8.6, 0.0], [-7.0, 0.5], [-7.0, 1.2]], [[10.9, -1.6], [16.3, -3.6], [16.2, -4.3], [10.8, -2.4]]].flatMap(o => { const p = plate(o, { z0: -1.3, z1: -1.2, bevel: 0 }); return [p.top, p.edge]; }));
 
   // --- rubies, sunk a little, with the pivot in the middle ---
   const stone = (p, r, z, o = {}) => { const j = jewel(p, r, z, { segs: 28, ...o }); b.add('ruby', j.stone); if (j.pivot) b.add('steel', j.pivot); b.add('gap', disc(r * 0.3, z - r * 0.45, p, 14)); b.add('ruby', sole(r, z - r * 0.52, p, 28)); };
@@ -197,12 +217,12 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   const steelPlate = (outline, holes, z0, z1, bevel = 0.02, k = 'steel') => { const p = plate(outline, { holes, z0, z1, bevel }); b.add(k, p.top, p.edge); };
   for (const [at, turn, phase] of [[AX.giltL, S.GILT.atL, 0], [AX.giltR, S.GILT.atR, meshed(AX.giltL, S.GILT.teeth, 0, AX.giltR, S.GILT.teeth)]]) {
     const o = S.GILT, p = gear(o, { thick: 0.16, at: turn, phase });
-    b.add('gilt', move(p.top, at)); b.add('giltEdge', move(p.edge, at), turned([[[1.22, o.z - 0.01], [1.17, o.z + 0.035], [1.05, o.z + 0.035]]], at));
+    b.add('gilt', move(spun(p.top, o.r), at)); b.add('giltEdge', move(p.edge, at), turned([[[1.22, o.z - 0.01], [1.17, o.z + 0.035], [1.05, o.z + 0.035]]], at));
     b.add('steel', turned([[[1.05, o.z + 0.02], [1.02, o.z + 0.045], [o.bore, o.z + 0.045]], [[o.bore, o.z + 0.045], [o.bore, o.z - 0.3]]], at)); b.add('gap', disc(o.bore, o.z - 0.28, at, 20));
   }
-  for (const [o, at] of [[S.SECOND, AX.second], [S.LOW, AX.low], [S.THIRD, S.THIRD.at]]) { const p = gear(o, { at: o.at?.length ? 25 : o.at }); b.add('gilt', move(p.top, at)); b.add('giltEdge', move(p.edge, at)); }
+  for (const [o, at] of [[S.SECOND, AX.second], [S.LOW, AX.low], [S.THIRD, S.THIRD.at]]) { const p = gear(o, { at: o.at?.length ? 25 : o.at }); b.add('gilt', move(spun(p.top, o.r), at)); b.add('giltEdge', move(p.edge, at)); }
   steelPlate(teeth(S.DARK_WHEEL.r, S.DARK_WHEEL.root, S.DARK_WHEEL.teeth).map(p => [p[0] + S.DARK_WHEEL.at[0], p[1] + S.DARK_WHEEL.at[1]]), [], S.DARK_WHEEL.z - 0.13, S.DARK_WHEEL.z, 0.02, 'dark');
-  const own2 = (o, at, thick, k, k2 = k) => { const p = plate(teeth(o.r, o.root, o.teeth), { z0: o.z - thick, z1: o.z, bevel: 0.02 }); b.add(k, move(p.top, at)); b.add(k2, move(p.edge, at)); };
+  const own2 = (o, at, thick, k, k2 = k) => { const p = plate(teeth(o.r, o.root, o.teeth), { z0: o.z - thick, z1: o.z, bevel: 0.02 }); b.add(k, move(spun(p.top, o.r), at)); b.add(k2, move(p.edge, at)); };
   const C = S.CARRIER, P = C.planet, pAt = [C.at[0] + P.orbit * Math.cos(P.deg * DEG), C.at[1] + P.orbit * Math.sin(P.deg * DEG)];
   own2(C, C.at, 0.14, 'gilt', 'giltEdge'); own2(C.sun, C.at, 0.14, 'gilt', 'giltEdge'); own2(P, pAt, 0.12, 'gilt', 'giltEdge');
   { const p = plate(teeth(P.pinion, 0.44, P.leaves), { z0: P.z, z1: P.pz, bevel: 0.03 }); b.add('steel', move(p.top, pAt), move(p.edge, pAt), turned([[[0.34, P.pz], [0.32, P.pz + 0.06], [0.2, P.pz + 0.06]], [[0.2, P.pz + 0.06], [0.16, P.pz - 0.1]]], pAt, 24)); b.add('gap', disc(0.17, P.pz + 0.01, pAt, 14)); }
@@ -231,7 +251,7 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   { const p = plate(rimL, { holes: [lyre], z0: bz - 0.2, z1: bz + 0.02, bevel: 0.04 }); b.add('giltEdge', move(p.top, bal), move(p.edge, bal)); }
   b.add('red', turned([[[0.76, bz - 0.2], [0.7, bz - 0.12], [0.55, bz - 0.06], [0.35, bz - 0.02], [0.001, bz]]], bal, 36));
   steelPlate(S.STUD_ARM.outline, [...S.STUD_ARM.holes, S.STUD_ARM.ring], -1.08, S.STUD_ARM.z + 0.06, 0.025, 'polish');
-  steelPlate(S.INDEX.outline, [S.INDEX.hole], S.INDEX.z - 0.09, S.INDEX.z, 0.025, 'polish');
+  { const p = plate(S.INDEX.outline, { holes: [S.INDEX.hole], z0: S.INDEX.z - 0.09, z1: S.INDEX.z, bevel: 0.03 }); b.slab(p, { z1: S.INDEX.z, bevel: 0.03 }, 'polish', 'bevel', 'polish'); }
   { const p = plate(S.STUD.outline, { z0: -1.35, z1: S.STUD.z + 0.05, bevel: 0.05 }); b.add('gilt', p.top); b.add('giltEdge', p.edge, turned([[[0.16, S.STUD.z + 0.05], [0.12, S.STUD.z + 0.09], [0.06, S.STUD.z + 0.06]]], S.STUD.at, 16)); }
   steelPlate(S.PIN_BLOCK.outline, [], -1.35, S.PIN_BLOCK.z + 0.04, 0.05, 'polish');
   { const o = S.REG_WHEEL, at = AX.regulator, p = plate(teeth(o.r, o.root, o.teeth, 3), { z0: o.z - 0.1, z1: o.z, bevel: 0.02 }); b.add('steel', move(p.top, at), move(p.edge, at), turned([[[0.72, o.z], [0.7, o.z + 0.05], [0.62, o.z + 0.05]]], at)); const s = screw(at, o.screw, o.z, o.z + 0.12, -55, { slot: 0.17 }); b.add('steel', flat(s.head)); b.add('wall', s.slot); }
@@ -242,6 +262,7 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   for (const [k, list] of Object.entries(b.of)) {
     const g = join(list);
     if (k === 'bridge') { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * PITS, u.getY(i) * PITS); }
+    if (k === 'polish') { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) / 5, u.getY(i) / 5); }
     const o = new THREE.Mesh(g, mats[k]); o.name = `calibre ${k}`; o.receiveShadow = true; o.castShadow = k === 'bridge' || k === 'wall'; group.add(o);
   }
   const text = buildText(renderer ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4); group.add(text);
@@ -277,7 +298,7 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   const Q = S.BALANCE, arms = plate(circle(0, 0, Q.rimIn + 0.06, 96), { holes: openings(Q.rimIn - 0.02, Q.hub, Q.spokes, 0.52, Q.at, 0.5), z0: Q.armZ - 0.2, z1: Q.armZ, bevel: 0.03 });
   const rim = turned([[[Q.r, Q.z - Q.thick], [Q.r, Q.z - 0.09]], [[Q.r, Q.z - 0.09], [Q.r - 0.09, Q.z]], [[Q.r - 0.09, Q.z], [Q.rimIn + 0.05, Q.z]], [[Q.rimIn + 0.05, Q.z], [Q.rimIn, Q.z - 0.05]], [[Q.rimIn, Q.z - 0.05], [Q.rimIn, Q.z - Q.thick]], [[Q.rimIn, Q.z - Q.thick], [Q.r, Q.z - Q.thick]]], [0, 0], 128);
   const staff = turned([[[0.2, -2.16], [0.75, -2.16], [0.75, -1.9], [0.7, -1.86], [0.34, -1.86]], [[0.34, -1.86], [0.34, -1.24], [0.12, -1.2]], [[0.001, -4.95], [0.12, -4.95], [0.2, -4.9], [0.2, -2.9]], [[0.2, -2.9], [0.8, -2.9]], [[0.8, -2.9], [0.8, -2.65], [0.2, -2.65]], [[0.2, -2.65], [0.2, -2.16]]], [0, 0], 36);
-  const balance = turning('balance', bal, { giltEdge: [rim, arms.edge], gilt: [arms.top], steel: [staff] }, true);
+  const balance = turning('balance', bal, { giltEdge: [rim, arms.edge], gilt: [spun(arms.top, Q.r)], steel: [staff] }, true);
   // the balance spring, from the staff to the stud; it winds and unwinds as the balance swings
   const spring = hairspring({ r0: 0.42, r1: Q.spring, turns: 13, width: 0.024, height: 0.12, z: Q.springZ, segs: 44 });
   spring.position.set(bal[0], bal[1], 0); spring.rotation.z = Math.atan2(S.STUD.at[1] - bal[1], S.STUD.at[0] - bal[0]); group.add(spring);
@@ -293,7 +314,7 @@ export function buildRear({ M, F, renderer, frozen, report, state }) {
   const escape = turning('escape wheel', esc.at, { steel: [ew.top, ew.edge, turned([[[0.001, esc.z - 0.6], [0.22, esc.z - 0.6], [0.22, esc.z + 0.08], [0.07, esc.z + 0.1], [0.07, esc.z + 0.3], [0.001, esc.z + 0.3]]], [0, 0], 16)] });
   // the wheel on the small seconds' axis, once round in a minute
   const fo = S.FOURTH, fw = gear({ ...fo, at: null }, { thick: 0.16, at: 10 });
-  const fourth = turning('fourth wheel', fo.at, { gilt: [fw.top, fw.edge, turned([[[0.3, fo.z], [0.3, fo.z + 0.2], [0.001, fo.z + 0.22]]], [0, 0], 16)] });
+  const fourth = turning('fourth wheel', fo.at, { gilt: [spun(fw.top, fo.r), fw.edge, turned([[[0.3, fo.z], [0.3, fo.z + 0.2], [0.001, fo.z + 0.22]]], [0, 0], 16)] });
 
   // --- checks and counts ---
   let tris = 0, calls = 0, top = -9, foot = 9, bad = 0;

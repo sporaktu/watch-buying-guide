@@ -4,7 +4,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge, BRUSH_TILE, DEG, TAU } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { soften } from './movement-back-shapes.js';
 import { swiss } from './swiss.js';
 
 const RIM = -D.backRimZ;            // height of the ring beside the glass
@@ -59,6 +58,10 @@ function buildRing() {
   // the level brushed part, whole round, and its broken edge toward the glass
   ti.push(lathe([[[SLOT_R0 - BEV, rimZ(SLOT_R0)], [D.backRimR + BEV, RIM]]], { segs: 240 }));
   edge.push(lathe([[[D.backRimR + BEV, RIM], [D.backRimR, RIM - BEV]]], { segs: 200 }));
+  // under the seam of the level part and the panels between the slots, whose edges are cut into different lengths
+  ti.push(lathe([[[SLOT_R0 - BEV + 0.02, rimZ(SLOT_R0) - 0.03], [SLOT_R0 - BEV - 0.06, rimZ(SLOT_R0) - 0.006]]], { segs: 240 }));
+  // the black line where the fluted ring begins
+  dark.push(lathe([[[FLUTE_R0 + 0.06, FLUTE_Z0 + 0.012], [FLUTE_R0 - 0.02, FLUTE_Z0 + 0.012]]], { segs: 240 }));
   // the dark wall under the glass, and the shadowed gap round the calibre, whose bridges end at r 16.62
   dark.push(lathe([[[D.backRimR, RIM - BEV], [D.windowR, RIM - 0.22], [D.windowR, 0.4], [D.windowR + 0.02, -0.45]], [[17.6, -0.5], [16.64, -0.5]]], { segs: 160 }));
   for (let k = 0; k < 6; k++) {
@@ -115,6 +118,14 @@ function buildRing() {
   return { ti: join(ti), edge: join(edge), blast: join(blast), dark: join(dark) };
 }
 
+/** Blur a picture of one number a pixel (w wide, h high) by `px` pixels, in place: three running means each way, close to a true blur. */
+function soften(a, w, h, px) {
+  const R = Math.max(1, Math.round(px * 0.98)), line = new Float32Array(Math.max(w, h));
+  const pass = (n, from, step) => { let sum = 0; const at = i => a[from + Math.min(n - 1, Math.max(0, i)) * step]; for (let i = -R; i <= R; i++) sum += at(i); for (let i = 0; i < n; i++) { line[i] = sum / (2 * R + 1); sum += at(i + R + 1) - at(i - R); } for (let i = 0; i < n; i++) a[from + i * step] = line[i]; };
+  for (let k = 0; k < 3; k++) { for (let y = 0; y < h; y++) pass(w, y * w, 1); for (let x = 0; x < w; x++) pass(h, x, w); }
+  return a;
+}
+
 /** The engraving, sunk: a normal map worked out from the blurred letters, laid just over the cone as thin patches. */
 function buildText(F, aniso) {
   const W = 2048, H = 1024, K = 108, ROW = H / TEXTS.length;      // K: pixels a millimetre
@@ -168,12 +179,12 @@ export function buildBack({ M, F, renderer, report }) {
   const dome = (r1, edge, mid) => { const run = []; for (let i = 0; i <= 8; i++) { const r = r1 * (1 - i / 8); run.push([Math.max(r, 0.001), mid - (mid - edge) * (r / r1) ** 2]); } return run; };
   const outer = M.crystal.clone(); outer.specularIntensity = 0.045;
   const inner = M.crystal.clone(); inner.specularIntensity = 0.018; inner.side = THREE.BackSide;
-  const rim = M.crystal.clone(); rim.specularIntensity = 0.32; rim.roughness = 0.3;
+  const rim = M.crystal.clone(); rim.specularIntensity = 0.32; rim.roughness = 0.4; rim.color.set(0x8ea3ad);       // ground, so it scatters the light
   own.push(outer, inner, rim);
   const pane = (name, runs, m, order) => { const o = new THREE.Mesh(lathe(runs, { segs: 128 }), m); o.name = name; o.renderOrder = order; group.add(o); };
   pane('crystal back inner', [dome(D.windowR, 0.55, 0.75)], inner, 19);
   pane('crystal back outer', [dome(16.35, RIM - 0.08, -D.backZ)], outer, 21);
-  pane('crystal back edge', [[[D.backRimR - 0.02, RIM - 0.3], [16.35, RIM - 0.08]]], rim, 20);       // its ground edge, the pale blue line round the window
+  pane('crystal back edge', [[[D.backRimR - 0.02, RIM - 0.3], [16.6, RIM - 0.17]]], rim, 20);       // its ground edge, the pale blue line round the window
 
   let tris = 0; group.traverse(o => { if (o.isMesh) { const q = o.geometry; tris += (q.index ? q.index.count : q.attributes.position.count) / 3; } });
   if (report) {
