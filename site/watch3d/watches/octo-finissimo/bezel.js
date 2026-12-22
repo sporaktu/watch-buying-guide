@@ -7,7 +7,7 @@ import { Faces } from './solid.js';
 const SEGS = 256;
 const BAND_BEVEL = 0.09;          // [R] the bright line round the bezel's outer edge
 const LIP = [[16.9, 4.44], [16.62, 4.36], [16.62, 3.8]];   // [R] polished lip and wall inside the brushed cone, down behind the glass's edge
-const GLASS = { top: 0.045, edge: 0.14, inner: 0.02 };     // strength of the glass's mirror image: a flat pane this wide would veil the dial
+const GLASS = { top: 0.026, edge: 0.14, inner: 0.01 };     // strength of the glass's mirror image: a flat pane this wide would veil the dial
 
 function octagonStep(P) {
   const pts = octagon(D.octApo), n = pts.length, Z0 = D.octZ0 - 0.02, up = [0, 0, 1];

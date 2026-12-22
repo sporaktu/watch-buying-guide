@@ -45,6 +45,18 @@ export class Faces {
     for (const t of THREE.ShapeUtils.triangulateShape(flat(loop), holes.map(flat))) this.tri(id[t[0]], id[t[1]], id[t[2]]);
     return this;
   }
+  /**
+   * A four-cornered mirror facet, barely crowned as a hand-polished one is: flat in shape, but its normals lean outwards by
+   * `roll` degrees towards the edges, so a reflection slides across it instead of switching on and off.
+   */
+  soft([a, b, c, d], n, roll = 2, N = 8) {
+    n = unit(n);
+    const at = (u, v) => mix3(mix3(a, b, u), mix3(d, c, u), v), t = Math.tan(roll * Math.PI / 180), eu = unit(sub(at(1, 0.5), at(0, 0.5))), ev = unit(sub(at(0.5, 1), at(0.5, 0)));
+    return this.grid(Array.from({ length: N + 1 }, (_, i) => Array.from({ length: N + 1 }, (_, j) => {
+      const u = i / N, v = j / N, q = (x) => t * (0.6 * x + 0.4 * x * x * x);
+      return { p: at(u, v), n: add(add(n, eu, q(2 * u - 1)), ev, q(2 * v - 1)), uv: [u, v] };
+    })));
+  }
   /** A curved face: rows of { p, n, uv?, g? }; neighbours share their vertices, so it is smooth all over. */
   grid(rows) {
     const id = rows.map(r => r.map(q => this.vert(q.p, q.n, q.uv, q.g)));

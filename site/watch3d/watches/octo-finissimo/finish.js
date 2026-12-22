@@ -10,7 +10,7 @@ import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
   steel: 0xd2d3d5,      // [R] a shade whiter than the kit's steel
-  dial: 0x141516,       // [R] the matt black lacquer: the maker's front picture reads #101113 to #1b1c1e
+  dial: 0x101215,       // [R] the matt black lacquer: the maker's front picture reads #101113 to #1b1c1e
   print: 0xe9eaeb,      // [R] small-seconds marks, SWISS MADE
   rhodium: 0xe2e3e5,    // [R] applied numerals, batons, name, hands
   flange: 0xb9babb,     // [R] the blasted ring round the dial
@@ -119,7 +119,7 @@ vec3 tooth( vec3 p ) {
   customProgramCacheKey() { return 'octo-finissimo-grained'; }
 }
 
-const GRAIN_FINE = 2.6, GRAIN_DEPTH = 0.17;   // [R] the brushing's lines this many times closer than the kit's, and their depth (the kit's is 0.42)
+const GRAIN_FINE = 3.0, GRAIN_DEPTH = 0.16, CALM = 0.6;   // [R] the brushing's lines this many times closer than the kit's, and their depth (the kit's is 0.42)
 
 export function makeFinish(M, renderer) {
   const baked = renderer ? bake(renderer, ROOM) : null, room = baked && baked.texture, own = [];
@@ -130,7 +130,13 @@ export function makeFinish(M, renderer) {
     return m;
   };
   const fine = (t) => { const c = t.clone(); c.repeat.set(1, GRAIN_FINE); c.needsUpdate = true; own.push(c); return c; };
-  const lines = M.brushC && fine(M.brushC), scratches = M.brushN && fine(M.brushN);
+  // the kit's streaks at half their contrast: on wide flat faces they would read as scratches
+  const calm = (t) => {
+    const from = t.image, c = new THREE.DataTexture(Uint8Array.from(from.data, (v, i) => (i % 4 === 3 ? v : Math.min(255, 223 + (v - 223) * CALM))), from.width, from.height);
+    for (const k of ['wrapS', 'wrapT', 'minFilter', 'magFilter', 'anisotropy', 'generateMipmaps', 'colorSpace']) c[k] = t[k];
+    c.repeat.set(1, GRAIN_FINE); c.needsUpdate = true; own.push(c); return c;
+  };
+  const lines = M.brushC && calm(M.brushC), scratches = M.brushN && fine(M.brushN);
   const satin = (from, gain) => {
     const m = lit(from.clone());
     m.color.setHex(COL.steel).multiplyScalar(gain); m.map = lines; m.normalMap = scratches; m.normalScale.setScalar(GRAIN_DEPTH);
@@ -140,13 +146,13 @@ export function makeFinish(M, renderer) {
     // case, bezel, bracelet, clasp: the two finishes of the watch
     polished: mirrorOf(COL.steel, 0.07),              // every mirror face
     polishedAO: mirrorOf(COL.steel, 0.07, true),      // the same with grey vertex colours (needs them: black without)
-    brushed: satin(M.brushed, 1.12),                  // satin; UVs in mm / BRUSH_TILE with U along the grain
-    brushedAO: satin(M.brushedAO, 1.12),
-    fine: satin(M.satin, 1.05),                       // the clasp's blades
+    brushed: satin(M.brushed, 0.94),                  // satin; UVs in mm / BRUSH_TILE with U along the grain
+    brushedAO: satin(M.brushedAO, 0.94),
+    fine: satin(M.satin, 0.92),                       // the clasp's blades
     // dial furniture and hands: rhodium plated, polished
     rhodium: mirrorOf(COL.rhodium, 0.1),
     print: new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.6 }),
-    dial: new Grained({ color: COL.dial, metalness: 0, roughness: 0.62, specularIntensity: 0.55, envMapIntensity: 0.6 }, 0.085, 0.42),
+    dial: new Grained({ color: COL.dial, metalness: 0, roughness: 0.66, specularIntensity: 0.32, envMapIntensity: 0.35 }, 0.085, 0.42),
     blasted: lit(new Grained({ color: COL.flange, metalness: 1, roughness: 0.5 }, 0.05, 0.7)),
     ceramic: new THREE.MeshPhysicalMaterial({ color: COL.ceramic, metalness: 0, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }),
     engrave: new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.7, roughness: 0.62 }),

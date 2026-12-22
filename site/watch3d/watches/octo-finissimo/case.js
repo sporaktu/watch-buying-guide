@@ -7,7 +7,6 @@ import { Faces, CORNERS, mirror, circle } from './solid.js';
 
 const R2 = Math.SQRT1_2, WALL_R = 18.6;
 const HOOD_LOW = 0.95, HOOD_IN = 19.2;   // [R] under its bevel the hood ends at hoodEndY only down to here; below, the case steps back to this |y|
-const SEAT = 0.012;                      // hairlines are laid this much inside the faces' ends
 const BLOCKS = 8, BLOCK_HALF = 0.262, BLOCK_LEN = [[20.42, 21.02], [21.14, 21.74]];   // [R] the crown's raised blocks: half their angle, and the two rows
 
 /** The outline of the brushed top, clockwise corners of the first quadrant mirrored round. */
@@ -23,17 +22,17 @@ function corner(P, B) {
   const at = (s, x, z) => [x, s - x, z], n45 = [R2, R2, 0], along = [-1, 1, 0], up = [0, 0, 1], w = D.edge;
   // polished bevel from the brushed top, and the riser under it
   const bevel = [topZ - cz, topZ - cz, s1 - s0], xT = s0 - tabY, xL = s1 - tabY;
-  P.face([[X, D.flankTopY, topZ], [xT, tabY, topZ], [xL, tabY, cz], [X, D.flankLowY, cz]], bevel, along);
+  P.soft([[X, D.flankTopY, topZ], [xT, tabY, topZ], [xL, tabY, cz], [X, D.flankLowY, cz]], bevel, 2.5);
   P.face([at(s1, X, cz), at(s1, L, cz), at(s1, L, 0), at(s1, X, 0)], n45, along);
-  P.face([at(s1, L, cz), at(s1, xL, cz), at(s1, xL, tz), at(s1, L, tz)], n45, along);
+  P.soft([at(s1, L, cz), at(s1, xL, cz), at(s1, xL, tz), at(s1, L, tz)], n45);
   P.edge([X, D.flankTopY, topZ], [xT, tabY, topZ], up, bevel, w);
   P.edge(at(s1, X, cz), at(s1, xL, cz), bevel, n45, w * 0.7);
   // the lower brushed step
   B.face([at(s1, L, tz), at(s2, L, tz), at(s2, I, tz), [I, tabY, tz], [xL, tabY, tz]], up, along);
   // the big mirror facet of the lug, and the upright face under it
   const facet = [tz - fz, tz - fz, s3 - s2];
-  P.face([at(s2, L, tz), at(s2, I, tz), at(s3, I, fz), at(s3, L, fz)], facet, along);
-  P.face([at(s3, L, fz), at(s3, I, fz), at(s3, I, footZ), at(s3, L, footZ)], n45, along);
+  P.soft([at(s2, L, tz), at(s2, I, tz), at(s3, I, fz), at(s3, L, fz)], facet, 3);
+  P.soft([at(s3, L, fz), at(s3, I, fz), at(s3, I, footZ), at(s3, L, footZ)], n45);
   P.edge(at(s2, L, tz), at(s2, I, tz), up, facet, w);
   P.edge(at(s3, L, fz), at(s3, I, fz), facet, n45, w);
   // underside of the lug: the S, smooth, then the foot
@@ -57,7 +56,7 @@ function corner(P, B) {
 
 /** The hood's outer end at 12 (and mirrored, at 6). */
 function hood(P) {
-  const x = D.tabX, out = [0, 1, 0], b = [0, D.topZ - D.hoodEndZ, D.hoodEndY - D.hoodY], bar = (y0, z0, y1, z1, n) => P.face([[-x, y0, z0], [x, y0, z0], [x, y1, z1], [-x, y1, z1]], n, [1, 0, 0]);
+  const x = D.tabX, out = [0, 1, 0], b = [0, D.topZ - D.hoodEndZ, D.hoodEndY - D.hoodY], bar = (y0, z0, y1, z1, n) => P.soft([[-x, y0, z0], [x, y0, z0], [x, y1, z1], [-x, y1, z1]], n);
   bar(D.hoodY, D.topZ, D.hoodEndY, D.hoodEndZ, b);
   bar(D.hoodEndY, D.hoodEndZ, D.hoodEndY, HOOD_LOW, out);
   bar(D.hoodEndY, HOOD_LOW, HOOD_IN, HOOD_LOW, [0, 0, -1]);
@@ -75,7 +74,7 @@ function flank(P, B, sx) {
   P.edge([X, -b, 0], [X, b, 0], [0, 0, -1], n, D.edge);
   for (const s of [1, -1]) {
     P.edge([X, s * a, D.topZ], [X, s * b, D.chamferLowZ], n, [sx * 0.6, s * 0.6, 0.6], D.edge);
-    P.edge([X, s * b, D.chamferLowZ], [X, s * b, 0], n, [sx * R2, s * R2, 0], D.edge);
+    P.edge([X, s * b, D.chamferLowZ], [X, s * b, 0], n, [sx * R2, s * R2, 0], 0.13);
   }
 }
 
