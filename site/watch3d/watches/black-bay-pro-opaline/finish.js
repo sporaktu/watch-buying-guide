@@ -27,7 +27,8 @@ const GLSL = `
  * dark to left and right, which turns this watch's tall flat flanks black, where every photograph has them pale with soft dark
  * bands. This room is a light tent, darker behind the watch and low down, nowhere black.
  *   flank: one soft dark window beside the crown and beside 9, off-centre, with a paler edge: the slab reads as a mirror.
- *   link:  slanting light and dark bands round the watch, so each link's side shows a pale part and a dark part.
+ *   link:  rings round the sideways direction, where the links' flat sides look: an even quiet tone on the side, a light rim round
+ *          it, and a dark ring that passes over it as the watch turns. Bands that met there drew a fan of wedges.
  *   dome:  one soft light above and in front, for the rivet heads: a dome mirrors a whole room at once, and showed the link
  *          room's bands as a pinwheel.
  */
@@ -43,8 +44,8 @@ const LIGHTS = {
   }`,
   link: `${GLSL}
   float light( vec3 d ) {
-    float u = fract( atan( d.z, d.y ) / 1.04719755 + 0.62 * d.x + 6.3 );
-    return 0.2 + 0.75 * easeIn( 0.02, 0.12, u ) * ( 1.0 - 0.35 * easeIn( 0.12, 0.6, u ) ) * ( 1.0 - easeIn( 0.62, 0.84, u ) );
+    float a = acos( min( abs( d.x ), 1.0 ) );
+    return ( 0.42 + 0.5 * easeIn( 0.2, 0.52, a ) - 0.5 * band( a, 0.94, 0.07, 0.17 ) ) * ( 1.0 + 0.22 * d.z );
   }`,
   dome: `${GLSL}
   float light( vec3 d ) {
@@ -71,30 +72,30 @@ function makeRoom(renderer, light) {
 /**
  * Polished steel that no light turns black. The display case, the light readers see, takes a watch's own room away and brings
  * one that is nearly black between its lamps, where a tall flat flank goes dead. In the case this steel keeps a dim copy of its
- * own room under the lamps: LEAST where that room is darkest, up to LEAST + SHAPE where it is brightest, times the painted
+ * own room under the lamps: `least` where that room is darkest, up to least + shape where it is brightest, times the painted
  * shade, so that seams stay dark. The lamps still flash far over it. Off in the classic light and at full night, and on the
  * wrist, which is lit all round (its arm is a child of the scene named 'wrist'). As night falls it fades with the case:
- * envMapIntensity is CASE_DAY there by day. A class, not an onBeforeCompile, because clones must keep it. A clone made rough
+ * envMapIntensity is the sparkle's strength / GAIN there by day. A class, not an onBeforeCompile, because clones must keep it. A clone made rough
  * is matt, and goes without. (The method is the Sinn 104's.)
  */
-const LEAST = 0.15, SHAPE = 0.16, SPARKLE = 1.6, CASE_DAY = SPARKLE / 8;   // 8: GAIN in kit/display.js
+const SPARKLE = 1.6, GAIN = 8;   // GAIN: as in kit/display.js
 class LitSteel extends THREE.MeshPhysicalMaterial {
-  constructor() { super(); this.light = ''; this.own = null; this.fill = { value: 0 }; }
+  constructor() { super(); this.light = ''; this.own = null; this.least = 0.15; this.shape = 0.16; this.fill = { value: new THREE.Vector2() }; }
   copy(from) {
     super.copy(from);
-    if (from.light) { this.light = from.light; this.own = from.own; }
+    if (from.light) { this.light = from.light; this.own = from.own; this.least = from.least; this.shape = from.shape; }
     return this;
   }
   onBeforeRender(renderer, scene) {
     const off = this.envMap === this.own || this.roughness >= 0.2 || scene.children.some(o => o.name === 'wrist');
-    this.fill.value = off ? 0 : Math.min(1, this.envMapIntensity / CASE_DAY);
+    this.fill.value.set(this.least, this.shape).multiplyScalar(off ? 0 : Math.min(1, this.envMapIntensity * GAIN / this.userData.sparkle.strength));
   }
   onBeforeCompile(shader) {
     shader.uniforms.caseFill = this.fill;
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float caseFill;${this.light}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      uniform vec2 caseFill;${this.light}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-        vec3 least = caseFill * ( ${LEAST.toFixed(3)} + ${SHAPE.toFixed(3)} * pow2( light( ray ) ) ) * diffuseColor.rgb;
+        vec3 least = ( caseFill.x + caseFill.y * pow2( light( ray ) ) ) * diffuseColor.rgb;
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least ); }`);
   }
   customProgramCacheKey() { return 'black-bay-pro steel' + this.light; }
@@ -123,7 +124,8 @@ export function makeFinish(M, renderer) {
   // Rivet heads: polished, but the display case's forty lamps in a dome this small read as glitter, where every photograph has
   // one soft highlight. So they mirror the case's blurred room (needs a color attribute).
   F.rivet = steel(M.polishedAO, 'dome', 0.15);
-  F.rivet.userData.sparkle = { room: 'soft', strength: 1.5 };
+  F.rivet.userData.sparkle = { room: 'soft', strength: 0.35 };   // little of it: at full strength they were white pearls
+  Object.assign(F.rivet, { least: 0.13, shape: 0.55 });          // and more of their own room: a grey dome with one highlight
   // The opaline dial: matt silver-white with the finest sparkle of grain. room 'soft', strength 1: the display case gives matt
   // parts only 0.56 of its room, and a pale dial goes tan there.
   F.opaline = new THREE.MeshPhysicalMaterial({ name: 'opaline', color: 0xffffff, metalness: 0, roughness: 0.62, specularIntensity: 0.45 });
