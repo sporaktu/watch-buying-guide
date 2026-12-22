@@ -26,12 +26,13 @@ import { checkDims } from './dims.js';
 import { checkDrape } from './band.js';
 import { makeFinish } from './finish.js';
 import { makeRoom } from './room.js';
+import { bezelTurn } from './ring.js';
 
 export const about = {
   id: 'horage-supersede',
   name: 'Horage Supersede Date',
   label: '3D model of a Horage Supersede Date in steel on its integrated bracelet: a sunray blue dial with an orange seconds hand and a large date at 3, a rotating bezel with two rows of polished teeth, and hands showing the current time',
-  hint: 'Drag to turn the watch. Turn it over to see the movement, and press the back to swing its rotor.',
+  hint: 'Drag to turn the watch. Press the bezel\'s teeth to turn it a minute. Turn the watch over and press the back to swing the rotor.',
   caption: 'Horage Supersede Date, in 3D',
 };
 
@@ -83,15 +84,18 @@ export async function build({ M, renderer, frozen = false }) {
   }
   report.parts = Object.keys(built);
 
-  const tick = (date, dt, camera) => { for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera); };
+  const tick = (date, dt, camera) => { for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera); if (turn) turn.tick(dt, camera); };
+  const turn = built.bezel && renderer ? bezelTurn({ root: group, ring: built.bezel.group, canvas: renderer.domElement, frozen }) : null;
+  if (turn) group.add(turn.zone);
   // The stage frees the group; a part frees what it keeps outside it, and this watch's own materials are freed here.
   const dispose = () => {
+    if (turn) turn.dispose();
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
     for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
     room.dispose();
   };
   // A press on the case back or the movement behind it gives the rotor a push, one way and then the other.
-  const press = [];
+  const press = turn ? [turn.press] : [];
   let way = 1;
   if (built.movement && built.movement.spin) {
     for (const name of ['back', 'movement']) if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(PUSH * way); } });

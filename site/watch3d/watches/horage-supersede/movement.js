@@ -40,10 +40,10 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   const metal = (color, roughness, o = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...o });
   const mat = {
     ribs: ribbed({ color: 0x7e7975, x0: P.STRIPE.x, w: P.STRIPE.w }),
-    grid: K.brushed({ color: 0x7b7373, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
-    cock: K.brushed({ color: 0x746d6b, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
-    pocket: blast({ color: 0x918788, grain: 0.032, depth: 0.09, tone: 0.05 }),
-    well: K.grain({ color: 0x7d7676, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
+    grid: K.brushed({ color: 0xa6a4a4, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
+    cock: K.brushed({ color: 0x767373, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
+    pocket: blast({ color: 0x6b6a6c, grain: 0.018, depth: 0.07, tone: 0.04 }),
+    well: K.grain({ color: 0x7a7676, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
     bevel: own(F.polished, 0xc4bfbc, 0.1),
     wall: metal(0x6b6563, 0.32),
     soft: own(F.polished, 0x9c9592, 0.24),                  // the small edges round the squares
@@ -54,7 +54,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     print: metal(0xecc48a, 0.4, { envMapIntensity: 1.35, vertexColors: true }),
     silicon: metal(0x39424f, 0.25),
     jewel: K.ruby.clone(),
-    floor: metal(0x2b2929, 0.6), plate: blast({ color: 0x6a6462, roughness: 0.46, grain: 0.032, depth: 0.05, tone: 0.03 }),
+    floor: metal(0x2b2929, 0.6), plate: blast({ color: 0x656261, roughness: 0.46, grain: 0.018, depth: 0.05, tone: 0.03 }),
     shadow: F.shadow,
   };
   mat.jewel.color.setHex(0x6c2257); mat.jewel.emissive.setHex(COL.jewel); mat.jewel.emissiveIntensity = 0.13; mat.jewel.envMapIntensity = 0.9; mat.jewel.specularIntensity = 1;
@@ -151,10 +151,10 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     const zc = zg + 0.1, holes = [circle([3.0, -11.42], 0.13, 16), circle([3.5, -11.25], 0.13, 16)], c = plate(P.CARRIER, { holes, z0: zg - 0.1, z1: zc, bevel: 0.05 });
     add('screw', c.top); add('bevel', c.edge);
     const cap = plate(circle(B, 1.62, 72), { holes: [circle(B, 0.86, 48)], z0: zc - 0.05, z1: zc + 0.13, bevel: 0.06 }); add('cap', cap.top, cap.edge);
-    add('cap', turned(B, [[0.72, zc + 0.04], [0.88, zc + 0.05]], 48)); add('cap', turned(B, [[0, zc + 0.012], [0.62, zc + 0.012], [0.74, zc + 0.035]], 40));
+    add('cap', turned(B, [[0.72, zc + 0.04], [0.88, zc + 0.05]], 48)); add('wall', turned(B, [[0, zc + 0.012], [0.62, zc + 0.012], [0.74, zc + 0.035]], 40));
     const lyre = []; for (let i = 0; i < 72; i++) { const a = TAU * i / 72, r = 0.47 + 0.2 * Math.max(0, Math.cos(3 * a + 0.5)) ** 2; lyre.push([B[0] + r * Math.cos(a), B[1] + r * Math.sin(a)]); }
     const l = plate(lyre, { holes: [lyre.map(([x, y]) => [B[0] + (x - B[0]) * 0.74, B[1] + (y - B[1]) * 0.74])], z0: zc + 0.02, z1: zc + 0.09, bevel: 0.02 }); add('cap', l.top, l.edge);
-    add('jewel', turned(B, [[0, zc + 0.1], [0.2, zc + 0.085], [0.32, zc + 0.05], [0.38, zc + 0.015]], 28));
+    add('jewel', turned(B, [[0, zc + 0.075], [0.2, zc + 0.068], [0.36, zc + 0.045], [0.44, zc + 0.015]], 28));
   }
 
   { const s = P.BALANCE.stud, r = P.BALANCE.spring[1]; add('screw', turned([B[0] + (r + 0.02) * Math.cos(s), B[1] + (r + 0.02) * Math.sin(s)], [[0, zg - 0.08], [0.13, zg - 0.08], [0.13, Z.spring - 0.05]], 20)); }   // the stud
