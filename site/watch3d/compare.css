@@ -12,6 +12,7 @@
 .cmp:focus{outline:0}
 .cmp :focus-visible{outline:2px solid var(--red,#c8201c);outline-offset:2px}
 .cmp .cmp-lb{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;white-space:nowrap;padding:0 11px;font-size:14px}
+html.comparing{overflow:hidden!important}
 .cmp-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .cmp-bar,.cmp-foot{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 12px;min-width:0}
 .cmp-bar{border-bottom:1px solid var(--ink)}

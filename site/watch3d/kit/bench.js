@@ -269,11 +269,13 @@ export async function makeBench(canvas, options) {
   function moved(seat) { if (both(seat).length > 1) copyPose(seat); dirty = true; }
   /** Stops what moves by itself. A flight cut short leaves the watch where it had got to. */
   function hold(seat) {
-    if (seat.flight) {
-      const p = seat.pose, d = to.set(0, 0, 1).applyQuaternion(seat.flight.q);
-      if (p.up === 'z') { p.el = Math.asin(d.z) / D2R; p.az = Math.atan2(d.x, -d.y) / D2R; } else { p.el = Math.asin(d.y) / D2R; p.az = Math.atan2(d.x, d.z) / D2R; }
+    for (const s of both(seat)) {
+      if (s.flight) {
+        const p = s.pose, d = to.set(0, 0, 1).applyQuaternion(s.flight.q);
+        if (p.up === 'z') { p.el = Math.asin(d.z) / D2R; p.az = Math.atan2(d.x, -d.y) / D2R; } else { p.el = Math.asin(d.y) / D2R; p.az = Math.atan2(d.x, d.z) / D2R; }
+      }
+      s.flight = null; s.glide = null;
     }
-    for (const s of both(seat)) { s.flight = null; s.glide = null; }
   }
   /** Turns by degrees; a glide after it (degrees a second) dies away. */
   function turnBy(seat, az, el, glide) {
@@ -315,7 +317,11 @@ export async function makeBench(canvas, options) {
     seat.pose = seat.flight ? { ...end, zoom: seat.pose.zoom, at: [...seat.pose.at] } : { ...end, at: [...end.at] };
     moved(seat);
   }
-  function setTurning(seat, on) { for (const s of both(seat)) { s.turning = on; } if (on) hold(seat); dirty = true; }
+  function setTurning(seat, on) {
+    if (on && seat.flight) { hold(seat); moved(seat); }
+    for (const s of both(seat)) { s.turning = on; if (on) s.glide = null; }
+    dirty = true;
+  }
   /** One step of time for the seats that move by themselves. Linked ones are moved by the first and copied. */
   function move(dt) {
     const movers = linked || mode === 'overlay' ? seats.slice(0, 1) : seats;
@@ -409,6 +415,7 @@ export async function makeBench(canvas, options) {
   // A device that cannot keep 30 frames a second is given a coarser picture, in steps, once the glare has gone (display.pace).
   const slow = { n: 0, t: 0 };
   function pace(dt) {
+    if (seats.some(s => !s.group)) return;   // a watch is being built, which holds the page up: that says nothing of the device
     display.pace(dt);
     if (display.on && display.glareOn && options.glare !== false) return;
     slow.n++; slow.t += dt;
@@ -464,7 +471,10 @@ export async function makeBench(canvas, options) {
       if (on === bands) return;
       const was = bands ? HOME.whole : HOME.head;
       bands = on;
-      for (const s of seats) { s.due = true; s.pose.at[2] += (on ? HOME.whole : HOME.head) - was; s.flight = null; }
+      for (const s of seats) {
+        if (s.flight) hold(s);
+        s.due = true; s.pose.at[2] += (on ? HOME.whole : HOME.head) - was;
+      }
       dirty = true;
     },
     get align() { return align; },

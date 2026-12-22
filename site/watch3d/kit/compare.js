@@ -41,6 +41,12 @@ function button(cls, label, act, ...kids) {
   return b;
 }
 const press = (b, on) => b.setAttribute('aria-pressed', on ? 'true' : 'false');
+/** A Turn button's mark and word. Only on a change: a press focuses the tile first, and new contents under the pointer would lose the click. */
+function turnFace(b, going) {
+  if (b.dataset.going === String(going)) return;
+  b.dataset.going = going;
+  b.replaceChildren(icon(going ? PAUSE : PLAY, SOLID), el('span', '', going ? 'Stop' : 'Turn')); press(b, going);
+}
 /** A row of buttons of which one is on. */
 function choice(label, list, act) {
   const box = el('div', 'cmp-seg'), all = list.map(([id, name]) => button('', name, () => act(id)));
@@ -77,7 +83,7 @@ export async function openCompare(page) {
   const canvas = el('canvas', 'cmp-canvas'), tiles = el('div', 'cmp-tiles'), stage = el('div', 'cmp-stage', canvas, tiles);
   const live = el('p', 'cmp-live'); live.setAttribute('role', 'status');
   const say = (text) => { live.textContent = text; };
-  let bench = null, closed = false, view = ask.view || 'hero', openPicker = null;
+  let bench = null, closed = false, begun = false, openPicker = null, first = ask.items[0]?.id;
   const ui = new Map();   // seat -> its tile, its row in the overlay's panel, and their parts
 
   // ---- The bars ------------------------------------------------------------------------------------------------------
@@ -96,7 +102,7 @@ export async function openCompare(page) {
 
   const views = choice('View', Object.entries(VIEW_NAMES), (n) => setView(n)); views.el.classList.add('cmp-views');
   const turnBtn = button('cmp-lb', 'Turn slowly (space)', () => turn(!bench.touched?.turning), icon(PLAY, SOLID), 'Turn');
-  const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', () => setView(view || 'hero'), '↺', 'Reset'), turnBtn);
+  const zoomers = el('div', 'cmp-seg', button('cmp-lb', 'Zoom out (−)', () => zoom(1 / STEP), '−', 'Zoom out'), button('cmp-lb', 'Zoom in (+)', () => zoom(STEP), '+', 'Zoom in'), button('cmp-lb', 'Reset the view (0)', () => setView(viewNow() || 'hero'), '↺', 'Reset'), turnBtn);
   const match = button('cmp-match', 'Zoomed differently. Match', matchZoom);
   const foot = el('div', 'cmp-foot', views.el, zoomers, match);
 
@@ -106,7 +112,7 @@ export async function openCompare(page) {
 
   // The list to add from.
   const find = el('input'); find.type = 'search'; find.placeholder = 'Find a watch'; find.setAttribute('aria-label', 'Find a watch');
-  const found = el('div', 'cmp-found'), list = el('div', 'cmp-list', el('div', 'cmp-list-h', el('p', '', 'Add a watch'), button('cmp-lb', 'Close the list', () => openList(false), 'Close')), find, found);
+  const found = el('div', 'cmp-found'), list = el('div', 'cmp-list', el('div', 'cmp-list-h', el('p', '', 'Add a watch'), button('cmp-lb', 'Close the list', () => { openList(false); refocus(add); }, 'Close')), find, found);
   list.hidden = true; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Add a watch');
   const rows = page.watches.map((w) => {
     const b = button('', w.name, () => addWatch(w.id), el('span', '', w.name));
@@ -123,27 +129,29 @@ export async function openCompare(page) {
   const root = el('div', 'cmp', bar, stage, side, foot, list, live);
   root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Compare watches');
   // Over the whole page, which is out of reach meanwhile.
-  const behind = [...document.body.children].filter(e => !e.inert), scroll = document.documentElement.style.overflow;
+  const behind = [...document.body.children].filter(e => !e.inert);
   const styles = el('link'); styles.rel = 'stylesheet'; styles.href = new URL('../compare.css', import.meta.url).href;
   const styled = new Promise((done) => { styles.onload = styles.onerror = done; });
   document.head.append(styles);
   await styled;
   for (const e of behind) e.inert = true;
-  document.documentElement.style.overflow = 'hidden';
+  document.documentElement.classList.add('comparing');
   document.body.append(root);
 
   function close() {
     if (closed) return;
     closed = true;
-    watcher.disconnect();
+    watcher.disconnect(); document.removeEventListener('keydown', onKey);
     document.removeEventListener('visibilitychange', run); document.removeEventListener('fullscreenchange', syncFull);
     if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
     bench?.dispose();
     root.remove(); styles.remove();
     for (const e of behind) e.inert = false;
-    document.documentElement.style.overflow = scroll;
+    document.documentElement.classList.remove('comparing');
   }
-  function leave() { close(); page.onLeave(); }
+  function leave() { const s = bench?.seats[0]; const was = s && { id: s.id, ref: s.sold ? s.ref : null, strap: s.straps ? s.strap : null }; close(); page.onLeave(was); }
+  /** Where the keys go on when what had them has gone: to `to`, or to the view as a whole. */
+  const refocus = (to) => (to && !to.disabled && to.offsetWidth ? to : root).focus({ preventScroll: true });
 
   // ---- The watches ---------------------------------------------------------------------------------------------------
   /** Buttons for the choices a watch has: the picker for its options, or the list of its straps. */
@@ -153,7 +161,11 @@ export async function openCompare(page) {
     const s = el('select', 'cmp-opt'); s.setAttribute('aria-label', `Strap of the ${page.nameOf(seat.id)}`);
     for (const t of seat.straps) { const o = el('option', '', t.name); o.value = t.id; s.append(o); }
     s.value = seat.strap;
-    s.addEventListener('change', () => bench.change(seat, { strap: s.value }).then(() => { dressed(seat); sync(); }));
+    s.addEventListener('change', () => bench.change(seat, { strap: s.value }).then(() => {
+      const had = document.activeElement === s, mine = s.parentElement;
+      dressed(seat); sync();
+      if (had && !closed) refocus(mine?.querySelector('select'));
+    }));
     return s;
   }
   function makeParts(seat) {
@@ -192,13 +204,13 @@ export async function openCompare(page) {
     const seat = bench.addSeat({ id, ref: choiceAsked, strap: choiceAsked });
     seat.asked = choiceAsked || null;
     seat.tint = TINTS.find(c => !bench.seats.some(s => s !== seat && s.tint === c));
-    seat.style = 'clear'; seat.opacity = 0.5;
+    seat.style = 'clear'; seat.opacity = 0.5; seat.view = bench.seats[0].view ?? (begun ? 'hero' : ask.view || 'hero');
     const p = makeParts(seat);
     p.dot.style.background = seat.tint; p.dot.title = TINT_NAMES[TINTS.indexOf(seat.tint)];
     ui.set(seat, p);
     tiles.append(p.tile); legend.append(p.row);
     openList(false);
-    layout(); sync();
+    layout(); sync(); refocus(add);
     say(`Building the ${page.nameOf(id)}`);
     // After the frame that shows the empty tile: a build can hold the page up for a second.
     const ready = new Promise(r => setTimeout(r, 60)).then(() => { p.wait.textContent = 'Building the watch'; return bench.build(seat); });
@@ -216,6 +228,7 @@ export async function openCompare(page) {
     const p = ui.get(seat);
     if (!p) return;
     if (openPicker && openPicker.seat === seat) openOptions(null);
+    if (held === seat) { held = null; down.clear(); }
     p.tile.remove(); p.row.remove(); p.picker?.el.remove();
     ui.delete(seat);
     layout(); sync();
@@ -223,7 +236,7 @@ export async function openCompare(page) {
   function removeWatch(seat) {
     bench.remove(seat); gone(seat);
     say(`${page.nameOf(seat.id)} removed.`);
-    if (!bench.seats.length) openList(true); else add.focus({ preventScroll: true });
+    if (!bench.seats.length) openList(true); else refocus(add);
   }
   function openOptions(seat) {
     if (openPicker) { openPicker.p.picker.el.hidden = true; openPicker = null; }
@@ -232,7 +245,7 @@ export async function openCompare(page) {
     openList(false);
     p.picker ||= makePicker({
       onPick: (ref, words) => bench.change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
-      worn: () => seat.ref, onClose: () => { openOptions(null); p.tile.focus({ preventScroll: true }); },
+      worn: () => seat.ref, onClose: () => { openOptions(null); refocus((bench.mode === 'side' ? p.t : p.r).wear.firstElementChild); },
     });
     root.append(p.picker.el);
     p.picker.show(seat.sold, seat.ref);
@@ -252,14 +265,17 @@ export async function openCompare(page) {
 
   // ---- Settings ------------------------------------------------------------------------------------------------------
   function touch(seat) { bench.touch(seat); if (!bench.linked) sync(); }
-  function setMode(m) { if (m === bench.mode) return; bench.mode = m; openOptions(null); layout(); sync(); say(m === 'overlay' ? 'Overlay' : 'Side by side'); }
-  function setLinked(on) { bench.link(on); sync(); say(on ? 'Linked: they turn together.' : 'Free: each turns by itself.'); }
+  function setMode(m) { if (m === bench.mode) return; bench.mode = m; openOptions(null); layout(); sync(); if (!document.activeElement?.offsetWidth || document.activeElement === document.body) refocus(); say(m === 'overlay' ? 'Overlay' : 'Side by side'); }
+  const moving = () => (bench.linked || bench.mode === 'overlay' ? bench.seats : [bench.touched]).filter(Boolean);
+  const viewed = (name) => { for (const s of moving()) s.view = name; };
+  const viewNow = () => bench.touched?.view ?? 'hero';
+  function setLinked(on) { const v = viewNow(); bench.link(on); if (on) viewed(v); sync(); say(on ? 'Linked: they turn together.' : 'Free: each turns by itself.'); }
   function setNight(on) { bench.setNight(on); sync(); }
-  function setView(name, instant) { view = name; if (bench.touched) bench.fly(bench.touched, name, instant); sync(); }
-  function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on) view = ''; sync(); }
+  function setView(name) { const s = bench.touched; if (s) { viewed(name); bench.setTurning(s, false); bench.fly(s, name); } sync(); }
+  function turn(on) { if (bench.touched) bench.setTurning(bench.touched, on); if (on) viewed(''); sync(); }
   function zoom(f, seat = bench.touched, x, y) { if (seat) bench.zoomBy(seat, f, x, y); }
   function matchZoom() { const z = bench.touched.pose.zoom; for (const s of bench.seats) s.pose.zoom = z; bench.poke(); sync(); }
-  function byHand() { if (view) { view = ''; sync(); } }
+  function byHand() { if (viewNow()) { viewed(''); sync(); } }
   function toggleFull() { if (document.fullscreenElement === root) document.exitFullscreen(); else root.requestFullscreen().catch(() => {}); }
   function syncFull() { press(fullBtn, document.fullscreenElement === root); }
 
@@ -303,19 +319,19 @@ export async function openCompare(page) {
   function sync() {
     if (closed) return;
     const m = bench.mode, over = m === 'overlay', free = !over && !bench.linked, n = bench.seats.length;
-    modes.set(m); aligns.set(bench.align); views.set(view);
+    modes.set(m); aligns.set(bench.align); views.set(viewNow());
     root.classList.toggle('free', free); root.classList.toggle('lit', page.classic && !bench.night);
     side.hidden = !over; link.el.hidden = over; link.set(bench.linked ? 'on' : 'off');
     bandBtn.textContent = bench.bands ? 'Hide bracelets' : 'Show bracelets';
     press(nightBtn, bench.night);
     add.disabled = n >= most; add.title = n >= most ? `This screen holds ${most} watches` : '';
     const going = !!bench.touched?.turning;
-    turnBtn.replaceChildren(icon(going ? PAUSE : PLAY, SOLID), el('span', '', going ? 'Stop' : 'Turn')); press(turnBtn, going);
+    turnFace(turnBtn, going);
     for (const s of bench.seats) {
       const p = ui.get(s);
       if (!p) continue;
       p.tile.classList.toggle('on', free && s === bench.touched);
-      p.turnOne.hidden = !free; p.turnOne.replaceChildren(icon(s.turning ? PAUSE : PLAY, SOLID), el('span', '', s.turning ? 'Stop' : 'Turn')); press(p.turnOne, s.turning);
+      p.turnOne.hidden = !free; turnFace(p.turnOne, !!s.turning);
       p.eye.textContent = s.shown ? 'Hide' : 'Show'; p.eye.setAttribute('aria-label', `${s.shown ? 'Hide' : 'Show'} the ${page.nameOf(s.id)}`); p.eye.title = ''; p.row.classList.toggle('off', !s.shown);
       p.style.set(s.style); p.range.value = Math.round(s.opacity * 100); p.pct.textContent = `${p.range.value}%`;
     }
@@ -329,11 +345,13 @@ export async function openCompare(page) {
     return s.id + (worn ? `~${encodeURIComponent(worn)}` : '');
   }
   function address() {
-    if (!bench.seats.length) return;
+    if (!bench.seats.length) { if (first) page.onAddress(first, ''); return; }
+    first = bench.seats[0].id;
     const over = bench.mode === 'overlay', q = [`compare=${bench.seats.map(itemOf).join(',')}`];
     if (over) q.push('mode=overlay');
     if (!bench.linked) q.push('turn=free');
-    if (view && view !== 'hero') q.push(`view=${view}`);
+    const v = viewNow();
+    if (v && v !== 'hero' && bench.seats.every(s => s.view === v)) q.push(`view=${v}`);
     if (bench.align === 'middle') q.push('align=middle');
     if (!bench.bands) q.push('bracelets=off');
     if (bench.night) q.push('night=1');
@@ -397,7 +415,7 @@ export async function openCompare(page) {
   tiles.addEventListener('dblclick', (ev) => { if (!ev.target.closest('button,select')) { touch(seatOf(ev.target)); setView('hero'); } });
   tiles.addEventListener('focusin', (ev) => { const s = seatOf(ev.target); if (s && s !== bench.touched) touch(s); });
 
-  root.addEventListener('keydown', (ev) => {
+  const onKey = (ev) => {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return;
@@ -414,12 +432,13 @@ export async function openCompare(page) {
     else if (k === 'l' && bench.mode === 'side') setLinked(!bench.linked);
     else if (k === '+' || k === '=') zoom(STEP);
     else if (k === '-' || k === '_') zoom(1 / STEP);
-    else if (k === '0') setView(view || 'hero');
+    else if (k === '0') setView(viewNow() || 'hero');
     else if (k === ' ' && onTile) turn(!s?.turning);
     else if (arrow && onTile && s) { bench.turnBy(s, ...arrow); byHand(); }
     else return;
     ev.preventDefault();
-  });
+  };
+  document.addEventListener('keydown', onKey);
 
   // ---- Begin ---------------------------------------------------------------------------------------------------------
   const run = () => { if (!closed && !document.hidden) bench.start(); else bench.stop(); };
@@ -439,7 +458,8 @@ export async function openCompare(page) {
   syncFull(); run();
   for (const x of ask.items.slice(0, most)) addWatch(x.id, x.choice);
   if (ask.items.length > most) note(`This screen holds ${most} watches: the first ${most} are shown.`);
-  for (const x of bench.seats) bench.fly(x, view, true);   // each, as they may be free
+  begun = true;
+  for (const x of bench.seats) bench.fly(x, x.view, true);   // each, as they may be free
   if (page.adding) openList(true); else root.focus({ preventScroll: true });
-  return { close, report: () => bench.report(), el: root };
+  return { close, report: () => bench.report(), say, el: root };
 }
