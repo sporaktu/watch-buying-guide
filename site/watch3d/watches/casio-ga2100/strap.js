@@ -23,8 +23,8 @@ const SHORT_HOLES = 7, SHORT_PANEL_END = 3.2;   // [E] how many are left between
 // NOT IN DIMS: the sunk panel on the wrist side, seen on Directness's picture of the slide pin; its depth is an estimate.
 const UNDER_DEEP = 0.25;
 const EDGE_OUT = 0.6, EDGE_IN = 0.45;            // [D] rounding of the long edges, outside and on the wrist side
-const R_OUT = [0.62, 0.9, 0.75, 0.8, 0.6, 1.0, 1.35, 0.75, 0.72, 0.6, 1.0, 1.35];    // [D] the zigzag's corners, one for each point of
-const R_IN = [0.5, 0.5, 0.6, 0.7, 1.2, 0.8, 0.45, 0.65, 0.7, 1.2, 0.8, 0.45];    // STRAP.outer and STRAP.inner
+const R_OUT = [0.62, 0.9, 0.8, 0.8, 0.6, 1.0, 1.35, 0.8, 0.72, 0.6, 1.0, 1.35];   // [D; R: Feldmar's side view] the zigzag's corners, one for each
+const R_IN = [0.5, 0.5, 0.9, 1.0, 1.3, 0.8, 0.45, 0.9, 1.0, 1.3, 0.8, 0.45];      // point of STRAP.outer and STRAP.inner
 const INTO_CASE = 0.25;                           // the end is pushed this far into the case's slanting face
 const MEET = 22;                                 // from here on the two tracks' stations lie straight across from each other
 const ROW = 0.8;                                 // the most between two rows
