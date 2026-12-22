@@ -155,18 +155,23 @@ from the watch:
    moves as one, with the links whose middle lies under its lid (where it has no lid, or a short one: beside anything in
    the group named `clasp`), and keeps its length to within a tenth: it bends to the wrist.
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
-   drawn out.
+   drawn out. The climb over the buckle belongs to the buckle, not to the leather (`layers`): each bit of the long half takes the
+   height of the place it slides to, and past its own end that of the short half under it. Whatever is named clasp or buckle,
+   by its group or its mesh, stays with the short half and is never drawn out.
 7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
    Links drawn as copies of one shape (`InstancedMesh`, such as the rows of a woven mesh) cannot be moved corner by corner: one
    that would lie deeper than 0.28 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
+   A flat face with corners at its ends only, such as a blade of a folding clasp, can lie deeper in its middle: everything along
+   it is then lifted together.
 
-At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 11%.
+At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 12%.
 The sides that the cameras see keep their true length.
 
 **What it cannot do.** A strap made of one piece with no buckle (the Ranger's fabric strap) can only be drawn out or pushed
 together: it is right at 193 mm and 1.5 times too long in its weave at 220. At 220 mm the leather and rubber straps run out
-of holes and are drawn out by 15 to 36%. Links are copies of the plain ones, so a bracelet that tapers all the way round
-keeps the width it has under the wrist.
+of holes and are drawn out, by up to 45%. A buckle's pin goes through the leather where the strap stops, which need
+not be at a hole. Links are copies of the plain ones, so a bracelet that tapers all the way round keeps the width it has
+under the wrist.
 
 The head never moves. The watch's own geometry is kept, and put back when the view closes.
 
@@ -182,6 +187,7 @@ wrist needs beyond what was built; `how`, whether that was made up by `links`, b
   must go lower than that, or lie wholly beyond the lugs. An end link belongs to the head if it reaches in under the bezel.
 - Links as pieces of their own (no corners shared between one row and the next), so that whole ones can be told apart and
   copied. A bracelet drawn as one skin is taken for a strap.
+- A clasp or buckle that is named so, by its group or its meshes: it is told by that name.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Nothing that moves a bracelet's corners in `tick`.
 

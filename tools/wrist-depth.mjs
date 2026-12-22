@@ -68,7 +68,9 @@ async function inPage() {
         m.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(c, one); m.multiply(one); }
         const P = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P.push([v.x, v.y, v.z]); }
         for (let t = 0; t + 2 < n; t += 3) {
-          const q = [0, 1, 2].map(j => P[ix ? ix.getX(t + j) : t + j]), side = (i, j) => Math.hypot(q[i][1] - q[j][1], q[i][2] - q[j][2]), long = Math.max(side(0, 1), side(1, 2), side(2, 0));
+          const at = [0, 1, 2].map(j => (ix ? ix.getX(t + j) : t + j));
+          if (at[0] === at[1] || at[1] === at[2] || at[2] === at[0]) continue;   // it has no area and is never drawn: it ties two parts of a shape together
+          const q = at.map(i => P[i]), side = (i, j) => Math.hypot(q[i][1] - q[j][1], q[i][2] - q[j][2]), long = Math.max(side(0, 1), side(1, 2), side(2, 0));
           e.triangles++;
           const a = q.map(turn), lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 36) for (let i = Math.floor(lo); i <= hi; i++) round[i % 72] = 1;
           // No point of a face is further from its nearest corner than the longest side: a face that much clearer is not walked.
