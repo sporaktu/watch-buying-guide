@@ -58,11 +58,11 @@ const facetX = (y) => flank(y) - facetW(y);                                     
 const topZ = (x, y) => facetTop(y) + topSlope(y) * (facetX(y) - x);                    // the lug's brushed top
 // Broad polished faces are crowned a hair across, so that some part of their width finds a light in a dark room. How far
 // their normals lean is set apart from the shape (`lean` times the crown), or the crown would show in the outline.
-const LEAN = { facet: 2, end: 2, under: 2 };
+const LEAN = { facet: 2, end: 0.4, under: 2 }, TILT = 0.12;   // TILT turns the facet's normals towards the dial's side
 /** The facet: u from the flank to its inner edge. */
 const facetAt = (u, y, lean = 1) => {
   const w = facetW(y), h = facetTop(y) - flankTop(y), l = hypot(w, h), c = lean * 0.03 * w * 4 * u * (1 - u);
-  return [flank(y) - w * u + c * h / l, y, flankTop(y) + h * u + c * w / l];
+  return [flank(y) - w * u + c * h / l, y, flankTop(y) + h * u + c * w / l + (lean > 1 ? TILT * w * (1 - u) : 0)];
 };
 /** The underside of case and lug. */
 const underZ = (x, y, lean = 1) => {
@@ -215,7 +215,7 @@ function body() {
   const inside = 18.2, sides = evenly(60).map(t => lerp(-y0, y0, t));
   brushed.push(...mirrored(false, 2, sides.length, (i, j) => {
     const y = sides[j], x = facetX(y) - e, r = hypot(x, y); return [lerp(x, x * inside / r, i), lerp(y, y * inside / r, i), D.caseTop];
-  }, p => [p[1] / T, p[0] / T], true));
+  }, p => [Math.atan2(p[1], p[0]) * D.stepR / T, (D.caseTop - hypot(p[0], p[1])) / T], true));
   const a0 = Math.asin(y0 / D.stepR), arcs = [[a0, Math.PI - a0], [Math.PI + a0, TAU - a0]], S = 120;
   for (const [f0, f1] of arcs) {
     const round = (pts, m) => m.push(gridGeo(pts.length, S + 1, (i, j, o) => {
@@ -284,20 +284,20 @@ function crown() {
   // [R] the dome, rounder towards its rim. As on the lugs its normals lean more than its shape, or seen end-on it is black.
   const dome = (lean) => Array.from({ length: 25 }, (_, i) => { const r = rim * (1 - i / 24); return [D.crownX2 - lean * rise * (r / rim) ** 2.3, r]; });
   revolve([[x1 - 0.12, rim + 0.001], [foot - 0.02, rim + 0.001], [foot, rim]], 72);
-  revolve(dome(1)); revolve(dome(1.5));
+  revolve(dome(1)); revolve(dome(1.2));
   const lean = out.pop(); out[out.length - 1].setAttribute('normal', lean.attributes.normal);
   // the tube it is screwed on
   revolve([[18.3, D.crownTubeR + 0.35], [18.95, D.crownTubeR + 0.35], [19.06, D.crownTubeR + 0.05], [19.14, D.crownTubeR], [D.crownX0 + 0.1, D.crownTubeR]], 72);
   return merge(out);
 }
 
-export function buildCase({ M }) {
+export function buildCase({ M, F }) {
   const group = new THREE.Group();
   group.name = 'case';
   const add = (name, g, m) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = true; group.add(o); };
   const { brushed, polished } = body();
   add('case brushed', brushed, M.brushed);
-  add('case polished', polished, M.polished);
-  add('crown', crown(), M.polished);
+  add('case polished', polished, F.steel);
+  add('crown', crown(), F.steel);
   return { group };
 }

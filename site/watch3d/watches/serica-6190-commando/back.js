@@ -30,44 +30,61 @@ const RING = [
 ];
 // By the rim at lower left. At upper right the real lid also carries its own number (05242/0643 on the maker's picture):
 // that is one watch's number, so it is left off here.
-const MODEL = [['6', 235.5, 0.78], ['1', 239.1, 0], ['9', 243, 0.78], ['0', 246.8, 0.82]];
-const TEXT = { ringR: 11.64, ringCap: 1.12, modelR: 15.2, modelCap: 1.14 };   // [R] middle of the letters, height of a capital
+const MODEL = [['6', 235.5, 0.78], ['1', 239.1, 0.38], ['9', 243, 0.78], ['0', 246.8, 0.82]];
+const TEXT = { ringR: 11.64, ringCap: 1.13, ringPen: 0.17, modelR: 15.2, modelCap: 1.14, modelPen: 0.14 };   // [R] middle of the letters, height, pen
 const ART = { w: 4096, row: 256, start: 181.6 };       // the ring unrolled in two halves, cut between two letters, and the model number
 
-/** One letter, its middle on the origin, +Y up, mm. Jost, drawn out to the width of the real letter; the cutter was round. */
-function cut(x, ch, cap, width) {
-  const px = 100, slant = ch === 'm' || ch === 'f' || ch === 't';
-  x.save();
-  x.lineJoin = x.lineCap = 'round';
-  if (ch === '-' || ch === '/' || ch === '.') {
-    x.lineWidth = 0.17; x.beginPath();
-    if (ch === '-') { x.moveTo(-width / 2 + 0.08, 0); x.lineTo(width / 2 - 0.08, 0); }
-    if (ch === '/') { x.moveTo(-width / 2 + 0.04, -0.6); x.lineTo(width / 2 - 0.04, 0.6); }
-    if (ch === '.') { x.moveTo(0, -cap / 2 + 0.1); x.lineTo(0.001, -cap / 2 + 0.1); }
-    x.stroke(); x.restore(); return;
+// The letters as the path of the round cutter that made them, in a box 1 wide and 1 high: [x, y] starts a stroke or runs
+// straight on, six numbers are a curve. Jost has another M, R, 6 and 9 and thick square ends, so they are drawn.
+const oval = (a0, a1) => {
+  const n = Math.ceil(abs(a1 - a0) / 60), d = (a1 - a0) / n * DEG, k = 4 / 3 * Math.tan(d / 4), at = (a) => [0.5 + 0.5 * cos(a), 0.5 + 0.5 * sin(a)], out = [at(a0 * DEG)];
+  for (let i = 0; i < n; i++) {
+    const a = a0 * DEG + d * i, b = a + d, [x, y] = at(a), [u, v] = at(b);
+    out.push([x - k * 0.5 * sin(a), y + k * 0.5 * cos(a), u + k * 0.5 * sin(b), v - k * 0.5 * cos(b), u, v]);
   }
-  x.font = `${slant ? 400 : 500} ${cap / 0.7 * px}px Jost`;
-  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
-  const m = x.measureText(ch), ink = (m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / px || 1;
-  const sx = width ? min(1.6, max(0.7, (width - 0.04) / ink)) : 1;
-  if (slant) x.transform(1, 0, 0.32, 1, 0, 0);         // m and ft are a slanted script; the f goes below the line
-  x.translate(0, -cap / 2 - (ch === 'f' ? 0.42 : 0));
-  x.scale(sx / px, -(ch === 'f' ? 1.35 : ch === 'm' ? 1.12 : 1) / px);
-  const left = m.actualBoundingBoxLeft - ink * px / 2;
-  x.fillText(ch, left, 0);
-  x.lineWidth = 0.035 * px; x.strokeText(ch, left, 0);
-  x.restore();
+  return out;
+};
+const E = [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.52], [0.9, 0.52]]], O = [oval(90, 450)];
+const SIX = [[[0.9, 0.84], [0.82, 0.95, 0.7, 1, 0.53, 1], [0.2, 1, 0, 0.8, 0, 0.42], [0, 0.15, 0.2, 0, 0.5, 0], [0.8, 0, 1, 0.12, 1, 0.31], [1, 0.5, 0.8, 0.62, 0.52, 0.62], [0.25, 0.62, 0.05, 0.5, 0.01, 0.36]]];
+const STROKES = {
+  C: [oval(40, 320)], O, 0: O, E, 6: SIX, 9: SIX.map(l => l.map(p => p.map(v => 1 - v))),
+  H: [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 0.5], [1, 0.5]]],
+  R: [[[0, 0], [0, 1], [0.6, 1], [0.85, 1, 0.97, 0.9, 0.97, 0.75], [0.97, 0.6, 0.85, 0.5, 0.6, 0.5], [0, 0.5]], [[0.58, 0.5], [1, 0]]],
+  N: [[[0, 0], [0, 1], [1, 0], [1, 1]]], M: [[[0, 0], [0, 1], [0.5, 0], [1, 1], [1, 0]]],
+  'È': [...E, [[0.3, 1.36], [0.58, 1.2]]], T: [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]], I: [[[0, 0], [0, 1]]],
+  S: [[[0.95, 0.77], [0.93, 0.92, 0.76, 1, 0.5, 1], [0.22, 1, 0.04, 0.9, 0.04, 0.74], [0.04, 0.58, 0.25, 0.55, 0.5, 0.5], [0.78, 0.44, 1, 0.42, 1, 0.26], [1, 0.08, 0.78, 0, 0.5, 0], [0.2, 0, 0.02, 0.09, 0, 0.25]]],
+  A: [[[0, 0], [0.5, 1], [1, 0]], [[0.17, 0.34], [0.83, 0.34]]], F: [[[1, 1], [0, 1], [0, 0]], [[0, 0.5], [0.88, 0.5]]],
+  B: [[[0, 0.53], [0, 1], [0.6, 1], [0.8, 1, 0.92, 0.91, 0.92, 0.765], [0.92, 0.62, 0.8, 0.53, 0.6, 0.53], [0, 0.53], [0, 0], [0.62, 0], [0.86, 0, 1, 0.1, 1, 0.265], [1, 0.43, 0.86, 0.53, 0.6, 0.53]]],
+  U: [[[0, 1], [0, 0.37], [0, 0.13, 0.18, 0, 0.5, 0], [0.82, 0, 1, 0.13, 1, 0.37], [1, 1]]],
+  1: [[[0, 0.76], [0.5, 0.82, 0.9, 0.9, 1, 1], [1, 0]]],
+  2: [[[0.03, 0.74], [0.05, 0.9, 0.22, 1, 0.5, 1], [0.78, 1, 0.96, 0.9, 0.96, 0.73], [0.96, 0.45, 0.2, 0.38, 0, 0], [1, 0]]],
+  m: [[[0.04, 0.55], [0.16, 0.74], [0.02, 0]], [[0.1, 0.42], [0.24, 0.68, 0.36, 0.78, 0.46, 0.72], [0.54, 0.66, 0.42, 0.3, 0.38, 0]],
+    [[0.44, 0.4], [0.58, 0.68, 0.72, 0.78, 0.83, 0.72], [0.96, 0.62, 0.68, 0.14, 0.8, 0.02], [0.86, -0.02, 0.94, 0.04, 1, 0.14]]],
+  f: [[[1.05, 1.0], [0.96, 1.16, 0.7, 1.12, 0.62, 0.8], [0.3, -0.2], [0.24, -0.42, 0.08, -0.46, -0.08, -0.32]], [[0.2, 0.64], [0.95, 0.64]]],
+  t: [[[0.75, 0.98], [0.36, 0.16], [0.28, -0.02, 0.6, -0.04, 0.88, 0.16]], [[0.16, 0.64], [1, 0.64]]],
+  '-': [[[0, 0.5], [1, 0.5]]], '/': [[[0, -0.05], [1, 1.05]]], '.': [[[0, 0.02], [0.001, 0.02]]],
+};
+
+/** One letter, its middle on the origin, +Y up, mm: `cap` high and `width` wide over all, cut with a pen this thick. */
+function cut(x, ch, cap, width, pen) {
+  const w = max(0, width - pen), h = cap - pen, X = (v) => (v - 0.5) * w, Y = (v) => (v - 0.5) * h;
+  x.lineWidth = pen; x.lineJoin = x.lineCap = 'round';
+  for (const [first, ...rest] of STROKES[ch]) {
+    x.beginPath(); x.moveTo(X(first[0]), Y(first[1]));
+    for (const p of rest) { const q = p.map((v, i) => (i % 2 ? Y(v) : X(v))); if (q.length === 2) x.lineTo(...q); else x.bezierCurveTo(...q); }
+    x.stroke();
+  }
 }
 
 /** The engraving as a thin skin over the lid: the lean of the cut's walls (a normal map) and its darker floor, clear elsewhere. */
-function engraving(M) {
+function engraving(M, F) {
   const { w, row, start } = ART, h = row * 3, k = w / (Math.PI * TEXT.ringR), c = document.createElement('canvas');
   c.width = w; c.height = h;
   const x = c.getContext('2d', { willReadFrequently: true });
-  x.fillStyle = x.strokeStyle = '#fff';
-  const put = (ch, cap, width, along, line) => { x.setTransform(k, 0, 0, -k, along * k, (line + 0.5) * row); cut(x, ch, cap, width); };
-  for (const [ch, deg, width] of RING) { const a = (deg - start + 360) % 360; put(ch, TEXT.ringCap, width, a % 180 * DEG * TEXT.ringR, a < 180 ? 0 : 1); }
-  for (const [ch, deg, width] of MODEL) put(ch, TEXT.modelCap, width, (deg - 230) * DEG * TEXT.modelR, 2);
+  x.strokeStyle = '#fff';
+  const put = (ch, cap, width, pen, along, line) => { x.setTransform(k, 0, 0, -k, along * k, (line + 0.5) * row); cut(x, ch, cap, width, pen); };
+  for (const [ch, deg, width] of RING) { const a = (deg - start + 360) % 360; put(ch, TEXT.ringCap, width, TEXT.ringPen, a % 180 * DEG * TEXT.ringR, a < 180 ? 0 : 1); }
+  for (const [ch, deg, width] of MODEL) put(ch, TEXT.modelCap, width, TEXT.modelPen, (deg - 230) * DEG * TEXT.modelR, 2);
   const src = x.getImageData(0, 0, w, h).data, soft = new Float32Array(w * h), pass = new Float32Array(w * h), reach = 3;
   const blur = (from, to, step, at) => {               // a box blur along one direction
     for (let i = 0; i < w * h; i++) { let s = 0; for (let q = -reach; q <= reach; q++) s += at(from, min(w * h - 1, max(0, i + q * step))); to[i] = s / (2 * reach + 1); }
@@ -79,14 +96,14 @@ function engraving(M) {
     const o = j * w + i, q = ((h - 1 - j) * w + i) * 4, s = soft[o];      // a texture's first row is its bottom
     const gx = i && i < w - 1 ? (soft[o + 1] - soft[o - 1]) * 3.2 : 0, gy = j && j < h - 1 ? (soft[o - w] - soft[o + w]) * 3.2 : 0, l = hypot(gx, gy, 1);
     nrm[q] = 127.5 + 127.5 * gx / l; nrm[q + 1] = 127.5 + 127.5 * gy / l; nrm[q + 2] = 127.5 + 127.5 / l; nrm[q + 3] = 255;
-    col[q] = col[q + 1] = col[q + 2] = 255 * (1 - 0.42 * s) * (1 - 0.5 * 4 * s * (1 - s)); col[q + 3] = min(255, s * 420);
+    col[q] = col[q + 1] = col[q + 2] = 255 * (1 - 0.3 * s) * (1 - 0.6 * 4 * s * (1 - s)); col[q + 3] = min(255, s * 420);
   }
   const tex = (data, srgb) => {
     const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
     t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
     t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
   };
-  const steel = M.polished.clone();
+  const steel = F.steel.clone();
   steel.roughness = 0.32; steel.map = tex(col, true); steel.normalMap = tex(nrm, false);
   Object.assign(steel, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   // the strips lie on the lid, u clockwise and v outward
@@ -135,7 +152,7 @@ function lid() {
   return { brushed: merge(brushed), polished: merge(polished), floors: merge(floors) };
 }
 
-export function buildBack({ M }) {
+export function buildBack({ M, F }) {
   const group = new THREE.Group();
   group.name = 'back';
   group.rotation.y = Math.PI;
@@ -145,11 +162,11 @@ export function buildBack({ M }) {
   const rim = [], r1 = D.backR + 0.05, wall = RIM.r0 - 0.01;
   for (let i = 0; i <= 8; i++) { const r = lerp(r1, RIM.r0 + 0.08, i / 8); rim.push([r, -underRim(r)]); }
   rim.push([RIM.r0 + 0.03, STEP - 0.02], [wall, STEP - 0.07], [wall, 0.9]);
-  add('back rim', new THREE.Mesh(merge([lathe([rim], { segs: 256 }), polished]), M.polished));
+  add('back rim', new THREE.Mesh(merge([lathe([rim], { segs: 256 }), polished]), F.steel));
   add('back lid', new THREE.Mesh(brushed, M.brushed));
-  add('back slots', new THREE.Mesh(floors, M.satin));
+  add('back slots', new THREE.Mesh(floors, F.blast));
   add('back gap', new THREE.Mesh(lathe([[[wall + 0.05, 0.95], [D.lidR - 0.05, 0.95]]], { segs: 96 }), M.gasket), false);
-  const words = engraving(M);
+  const words = engraving(M, F);
   words.renderOrder = 1;                               // the lid is drawn first
   add('back engraving', words, false);
   return { group, dispose() { words.material.map.dispose(); words.material.normalMap.dispose(); } };
