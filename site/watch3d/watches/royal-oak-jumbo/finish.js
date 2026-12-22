@@ -1,0 +1,79 @@
+// The Royal Oak's own materials, for either metal, and the light room its polished faces mirror.
+// Brushed and satin steel are the kit's (kit/brushed.js); gold is the same metal tinted.
+// makeFinish(M, renderer, metal) -> F, one set shared by every part; F.dispose() frees the room.
+import * as THREE from '../../vendor/three.module.js';
+
+// The polished bevels are the point of this watch. In the maker's front picture the facets of the bezel facing 12, 3, 6
+// and 9 are white and the four between them run from grey to near black; as the watch turns they change over [R]. A
+// bevel seen from the front mirrors the room's horizon on its own side, so the room is written that way: bright walls
+// towards 12, 3, 6 and 9, soft dark corners between them that never reach black, a light ceiling and a grey floor.
+// Directions are in the watch's axes (+Z out of the dial, +Y to 12). The room stands still while the camera goes round.
+const ROOM = `
+float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
+vec3 room( vec3 d ) {
+  float r = max( length( d.xy ), 1e-4 ), four = ( pow( d.x, 4.0 ) + pow( d.y, 4.0 ) ) / pow( r, 4.0 ); // 1 on an axis, 0.5 between
+  float wall = mix( 0.13, 1.35, smoothstep( 0.56, 0.86, four ) );
+  wall *= 1.0 - 0.3 * smoothstep( 0.0, 0.9, - d.y / r );                       // a little lighter towards 12
+  wall += 0.35 * bar( four, 0.5, 0.515, 0.01 );                                // a thin light down the middle of each corner
+  wall = mix( wall, 0.3, 0.75 * bar( d.z, 0.42, 0.52, 0.04 ) );                // a dark line under the ceiling
+  float ceiling = 0.62 + 0.5 * smoothstep( - 0.5, 0.6, d.y + 0.4 * d.x );
+  float v = mix( wall, ceiling, smoothstep( 0.5, 0.75, d.z ) );
+  v = mix( v, 0.42 + 0.35 * smoothstep( - 0.4, 0.6, d.y ), smoothstep( - 0.35, - 0.75, d.z ) );
+  v += 2.4 * bar( d.x, - 0.62, - 0.4, 0.03 ) * bar( d.y, 0.28, 0.6, 0.03 ) * step( 0.0, d.z ); // two lamps for the flashes
+  v += 1.8 * bar( d.x, 0.3, 0.55, 0.03 ) * bar( d.y, - 0.5, - 0.2, 0.03 ) * step( d.z, 0.0 );
+  return v * vec3( 1.0, 0.996, 0.99 );
+}`;
+
+function makeRoom(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene();
+  const geo = new THREE.SphereGeometry(50, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, toneMapped: false, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir; ${ROOM}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
+  geo.dispose(); mat.dispose(); pmrem.dispose();
+  return target;
+}
+
+export const YELLOW = 0xe2c072;      // [R] 18 ct yellow gold, the maker's middle tone
+export const PINK = 0xe2a67e;        // [R] the pink gold bridges and rotor
+export const LUME_DAY = '#f2f3ee';   // [R] white by day
+export const LUME_NIGHT = '#8dffa8'; // [E] Super-LumiNova [P]; no picture of it glowing was found, green assumed
+
+/** metal: 'steel' or 'gold', the metal of case, bezel and bracelet. */
+export function makeFinish(M, renderer, metal = 'steel') {
+  const room = renderer ? makeRoom(renderer) : null, gold = metal === 'gold';
+  const copy = (from, color, more = {}) => {
+    const m = from.clone();
+    if (color !== null) m.color.set(color);
+    return Object.assign(m, more);
+  };
+  const bright = { roughness: 0.07, envMap: room && room.texture };
+  const body = gold ? YELLOW : null;
+  const pinkSatin = copy(M.brushed, PINK);
+  const lume = M.lume.clone();
+  lume.color.set(LUME_DAY);
+  lume.userData.lume = { color: LUME_NIGHT, strength: 0.8 };
+  const F = {
+    metal,
+    // case, bezel, bracelet
+    polished: copy(M.polished, body, bright),        // every mirror-polished bevel
+    polishedAO: copy(M.polishedAO, body, bright),    // the same with grey vertex colours (black without them)
+    brushed: gold ? copy(M.brushed, body) : M.brushed,       // grain along U, UVs in mm / BRUSH_TILE
+    brushedAO: gold ? copy(M.brushedAO, body) : M.brushedAO, // the same with grey vertex colours
+    blasted: new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x8d9094, metalness: 1, roughness: 0.62 }), // the underside
+    // white gold: bezel screws on both watches; markers, hands and monogram on the steel one
+    white: copy(M.polished, 0xdcdcdb, bright),
+    marker: copy(M.polished, gold ? YELLOW : 0xe4e5e6, bright),
+    // the movement's pink gold: bridges, balance, rotor
+    pink: copy(M.polished, PINK, bright),
+    pinkBrushed: pinkSatin,
+    lume,
+    room: room && room.texture,
+    dispose() { if (room) room.dispose(); },
+  };
+  return F;
+}
