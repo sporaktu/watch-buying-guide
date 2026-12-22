@@ -25,10 +25,6 @@ export const D = {
   crownFluteDepth: 0.34, // [R]
   guardX: 22.98,         // [R] flat outer face of the crown guards
   guardY0: 4.05,         // [R] inner corner of that face, each side of the crown's axis
-  guardY1: 6.45,         // [R] outer corner of that face
-  guardShoulderX: 20.5,  // [R] where the guard's hollow outer slope has come down to, at guardShoulderY
-  guardShoulderY: 7.9,   // [R]
-  guardFootY: 11.6,      // [R] the guard has run out into the lug's own flank
   // ---- back.js ----------------------------------------------------------------------------------------------------
   backRingR: 18.9,       // [R] wide circular-brushed ring
   backR: 16.6,           // [E] the opening in the mid-case that the back closes
@@ -53,7 +49,6 @@ export const D = {
   numeralR0: 17.82,      // [R] the 24-hour figures stand between these radii, read at 3 and 9 o'clock, where the maker's
   numeralR1: 19.94,      // [R] picture, tilted 6.7 degrees, does not change a radius
   numeralH: 2.12,        // [R] figure height
-  numeralStroke: 0.55,   // [R]
   triangleR0: 17.56,     // [R] point of the odd-hour triangles, toward the centre
   triangleR1: 18.27,     // [R] their base
   triangleW: 1.33,       // [R]
@@ -93,25 +88,12 @@ export const D = {
   minuteZ: 7.4,
   secondsZ: 7.6,
   capZ: 7.85,            // top of the seconds hand's boss
-  handThick: 0.1,       // [E]
+  // The hands' outlines are in hands.js, where they were measured; here only what the checks and other parts need.
+  handThick: 0.1,        // [E]
   hourTip: 8.89,         // [R]
-  hourRingR: 5.195,       // [R] middle of the Mercedes ring
-  hourRing: 1.9,         // [R] its outer radius
   minuteTip: 13.76,      // [R]
-  minuteW: 2.066,         // [R]
-  minuteLumeR0: 2.189,    // [R]
-  minuteLumeR1: 10.802,    // [R]
-  minuteLumeW: 1.093,     // [R]
   secondsTip: 14.28,      // [R]
-  secondsDiscR: 8.034,     // [R] middle of the lumed disc
-  secondsDisc: 1.13,     // [R] its radius
-  secondsTailR: 5.09,     // [R] middle of the counterweight
-  secondsTail: 0.65,     // [R] its radius
   gmtTip: 14.16,         // [R]
-  gmtArrowR0: 7.83,      // [R] base of the arrow
-  gmtArrowW: 3.286,        // [R]
-  gmtArrowR1: 11.83,     // [R] the arrow has closed to a thin stem that runs on to the tip
-  gmtStemW: 0.92,         // [R] at the hub, 0.58 at the arrow
 };
 
 const clamp0 = (v) => Math.max(0, v);

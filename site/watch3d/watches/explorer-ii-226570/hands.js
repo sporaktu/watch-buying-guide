@@ -13,7 +13,7 @@ import { D } from './dims.js';
 import { grain } from './finish.js';
 
 const BEAT = 8;           // calibre 3285, 28,800 beats an hour: eight steps of the seconds hand a second
-const THICK = 0.1;        // NOT IN DIMS: 0.12 there leaves 0.08 of air between two hands; 0.1 leaves 0.1 (estimate)
+const THICK = D.handThick;   // (estimate) 0.12 would leave only 0.08 of air between two hands
 const SUNK = 0.035;       // the lume's top below the frame's
 const AIR = 0.1, GLASS_AIR = 0.2;
 const LEAN = 0.16;
