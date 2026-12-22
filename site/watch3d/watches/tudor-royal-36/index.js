@@ -7,7 +7,7 @@ import { axes, models } from './models.js';
 
 export const about = {
   id: 'tudor-royal-36',
-  label: '3D model of a watch in steel with the date at 3, a notched bezel and an integrated five-row bracelet. The line under it says which version it shows. Drag to turn.',
+  label: '3D model of a watch in steel, or in steel and yellow gold, with the date at 3, a notched or diamond-set bezel and an integrated five-row bracelet. The line under it says which version it shows. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Tudor Royal 36 mm, ref. M2836C1A0-0104.',
   // The clasp hangs 7.6 mm towards 6, so these two views look a little lower than the stage's own, as the 40's do.
