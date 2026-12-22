@@ -192,10 +192,10 @@ function crownFlankX(y) {
 /** The parts of one quarter of the case band, for x > 0, y > 0. `crown`: the side with the guards. */
 function quarter(crown) {
   const X = crown ? crownFlankX : flankX, faces = [];
-  // the outline is a curve through measured points: its slope is taken over 1.2 mm, or every point would show as a band
+  // the outline is a curve through measured points: its slope is taken over 1.2 mm (less near an end), or each point shows as a band
   const y0 = crown ? D.guardY1 : 0, wallN = (y) => {
-    let s = 0, w = 0;
-    for (let k = -6; k <= 6; k++) { const v = clamp(y + k * 0.1, y0 + 0.01, TIP - 0.01), g = 1 - Math.abs(k) / 7; s += g * (X(v + 0.01) - X(v - 0.01)) / 0.02; w += g; }
+    const reach = clamp(Math.min(crown ? y - y0 : 1, TIP - y), 0.02, 0.6); let s = 0, w = 0;
+    for (let k = -6; k <= 6; k++) { const v = clamp(y + k * reach / 6, y0 + 0.01, TIP - 0.01), g = 1 - Math.abs(k) / 7; s += g * (X(v + 0.01) - X(v - 0.01)) / 0.02; w += g; }
     return unit([1, crown ? -s / w : -s / w * Math.min(1, y / 0.6), 0]);
   };
   const rCut = (y) => Math.hypot(X(y), y);
@@ -265,7 +265,7 @@ function quarter(crown) {
   const turn = Math.atan2(NOTCH[1], NOTCH[0]) - Math.PI;
   const corner = span(0, turn, 14).map(a => {
     const x = NOTCH[0] + NOTCH_R * Math.cos(a), y = NOTCH[1] + NOTCH_R * Math.sin(a), n = [-Math.cos(a), -Math.sin(a), 0], z1 = upperZ(x, y);
-    return [z1, 0.4 * z1, underZ(x, y)].map((z, i) => ({ p: [x, y, z], n: n.slice(), uv: [z, a * NOTCH_R], c: [0.8, 0.6, 0.6][i] }));
+    return [z1, 0.4 * z1, underZ(x, y)].map((z, i) => ({ p: [x, y, z], n: n.slice(), uv: [z, a * NOTCH_R], c: 0.62 }));
   });
   // the faces above and below follow that corner only row by row: a patch just under each closes what is left open
   const patch = (z, nz) => span(0, turn, 14).map(a => [NOTCH_R, NOTCH_R + 0.35].map(d => { let x = NOTCH[0] + d * Math.cos(a), y = NOTCH[1] + d * Math.sin(a); const k = Math.max(1, (WALL_R - 0.01) / Math.hypot(x, y)); x *= k; y *= k; const h = z(NOTCH[0] + NOTCH_R * Math.cos(a), NOTCH[1] + NOTCH_R * Math.sin(a)); return { p: [x, y, h - nz * (d > NOTCH_R ? 0.03 : 0.004)], n: nz > 0 ? upperN(x, y) : [0, 0, -1], uv: [a * 0.5, d] }; }));
@@ -359,7 +359,7 @@ function round() {
  * so each catches the light by itself. `from` and `to` are the shades of the lands and of the grooves' bottoms; `cone` is
  * the outward and the axial part of the normal where the piece is a turned end instead.
  */
-function fluted(stations, count, land, from = 1, to = 0.45, cone = null) {
+function fluted(stations, count, land, from = 1, to = 0.32, cone = null) {
   const faces = [], pitch = TAU / count, a = land * DEG;
   for (let f = 0; f < count; f++) {
     const c = f * pitch, mid = c + pitch / 2, next = c + pitch;
@@ -376,7 +376,7 @@ function fluted(stations, count, land, from = 1, to = 0.45, cone = null) {
     });
     faces.push(L, V, W);
   }
-  if (cone) for (const rows of faces) for (const r of rows) for (const c of r) { const a = Math.atan2(c.p[1], c.p[0]); c.n = unit([cone[0] * Math.cos(a), cone[0] * Math.sin(a), cone[1]]); }
+  if (cone) for (const rows of faces) for (const r of rows) for (const c of r) { const a = Math.atan2(c.p[1], c.p[0]); c.n = unit([cone[0] * Math.cos(a), cone[0] * Math.sin(a), cone[1]]); c.uv = [a * 3, Math.hypot(c.p[0], c.p[1])]; }
   return solid(faces);
 }
 
@@ -405,8 +405,11 @@ function crownGeo() {
   ], { segs: 96, shade: (r, z) => (z <= x0 ? 0.25 : 1) });
   const back = lathe([[[0, x0], [end, x0]]], { segs: 48, shade: () => 0.3 });
   const dome = planar(lathe([[[c - 0.1, x1 + 0.7], [1.6, face - 0.07], [0.9, face - 0.02], [0, face]]], { segs: 96, shade: plain }));
-  const sign = dressed(bevelPlate(omegaOutline(2.2, 4), face - 0.1, D.crownX3, 0.05)), p = sign.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) ** 2 + p.getY(i) ** 2) / 2.56);   // its top follows the dome
+  const sign = dressed(bevelPlate(omegaOutline(2.2, 10), face - 0.1, D.crownX3, 0.05)), p = sign.attributes.position, tone = sign.attributes.color;
+  for (let i = 0; i < p.count; i++) {
+    if (p.getZ(i) < D.crownX3 - 0.1) tone.setXYZ(i, 0.35, 0.35, 0.35);                                   // darker at its foot
+    p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) ** 2 + p.getY(i) ** 2) / 2.56);                             // its top follows the dome
+  }
   return merge([...body, cap, back, dome, sign]);
 }
 
@@ -435,19 +438,21 @@ function setOut(g, out) {
 
 // ---------------------------------------------------------------- engravings
 
+const CUT = 0.36, GROUND = 0.62;   // light left in an engraved line and on the floor of a broad one, against the brushed face round it
 /** Strokes laid on a face as ribbons. A stroke: { p: [[a, b, half width?]...], w: half width, closed }; put(a, b) gives the
- *  point and the normal there. */
+ *  point, the normal and the grain coordinate there. A broad stroke gets a lighter floor between two cut edges. */
 function ribbons(strokes, put) {
   const faces = [];
   for (const { p, w, closed = false } of strokes) {
-    const n = p.length, rows = [];
-    for (let i = 0; i < n; i++) {
-      const a = p[closed && i === 0 ? n - 2 : Math.max(i - 1, 0)], b = p[closed && i === n - 1 ? 1 : Math.min(i + 1, n - 1)];
-      const t = unit([b[0] - a[0], b[1] - a[1]]), h = p[i][2] == null ? w : p[i][2];
-      const e = closed ? 0 : i === 0 ? -h * 0.7 : i === n - 1 ? h * 0.7 : 0;
-      rows.push([-1, 1].map(s => { const c = put(p[i][0] + t[0] * e - t[1] * h * s, p[i][1] + t[1] * e + t[0] * h * s); return { ...c, uv: [p[i][0], p[i][1]] }; }));
-    }
-    faces.push(rows);
+    const n = p.length, half = p.map(q => (q[2] == null ? w : q[2])), broad = Math.max(...half) > 0.055 && !closed && p[0][2] != null;
+    const at = p.map((_, i) => { const a = p[closed && i === 0 ? n - 2 : Math.max(i - 1, 0)], b = p[closed && i === n - 1 ? 1 : Math.min(i + 1, n - 1)]; return unit([b[0] - a[0], b[1] - a[1]]); });
+    const band = (from, to, c) => faces.push(p.map((q, i) => {
+      const t = at[i], h = half[i], e = closed ? 0 : i === 0 ? -h * 0.7 : i === n - 1 ? h * 0.7 : 0;
+      return [from(h), to(h)].map(s => { const o = put(q[0] + t[0] * e - t[1] * s, q[1] + t[1] * e + t[0] * s), up = c === CUT ? 0.008 : 0; return { ...o, p: o.p.map((v, k) => v + up * o.n[k]), c }; });   // lines lie over floors
+    }));
+    if (!broad) { band(h => -h, h => h, CUT); continue; }
+    const rim = 0.02, inner = (h) => Math.max(h - rim, h * 0.3);
+    band(h => -h, h => -inner(h), CUT); band(h => -inner(h), inner, GROUND); band(inner, h => h, CUT);
   }
   return solid(faces);
 }
@@ -502,11 +507,11 @@ const HE = [
 
 /** The two engravings on the backs of the lugs on the crown's side, laid on the falling underside. */
 function lugEngravings() {
-  const put = (bx, y) => { const x = -bx, n = underN(x, Math.abs(y)); return { p: [x, y, underZ(x, y) - 0.014], n: [n[0], y < 0 ? -n[1] : n[1], n[2]] }; };
+  const put = (bx, y) => { const x = -bx, n = underN(x, Math.abs(y)); return { p: [x, y, underZ(x, y) - 0.02], n: [n[0], y < 0 ? -n[1] : n[1], n[2]], uv: [Math.atan2(y, x) * 22.5, Math.hypot(x, y)] }; };
   const E = { x: -12.03, y: 19.52, R: 1.49 };                            // NOT IN DIMS: seen from behind, x to the right
   const T = { x: -13.745, y: -17.63, dir: [0.397, -0.918] };             // NOT IN DIMS: where the word starts and which way it runs
   return [
-    ribbons(EMBLEM.map(s => ({ ...s, w: 0.88 * (s.w || 0.03), p: s.p.map(q => (q[2] ? [q[0], q[1], q[2] * 0.92] : q)) })), (a, b) => put(E.x + E.R * a, E.y + E.R * b)),
+    ribbons(EMBLEM.map(s => ({ ...s, w: 0.78 * (s.w || 0.03), p: s.p.map(q => (q[2] ? [q[0], q[1], q[2] * 0.92] : q)) })), (a, b) => put(E.x + E.R * a, E.y + E.R * b)),
     ribbons(TITANIUM, (a, b) => put(T.x + T.dir[0] * a - T.dir[1] * b, T.y + T.dir[1] * a + T.dir[0] * b)),
   ];
 }
@@ -522,11 +527,9 @@ export function buildCase({ F, report }) {
   const v = [-Math.cos(D.valveDeg * DEG), Math.sin(D.valveDeg * DEG), 0];
   add(setOut(valveGeo(), v), F.tiAO, 'helium valve');
 
-  // engraved lines: the blasted ground, darker. One mesh for the lugs' backs and the valve.
-  const cut = F.blast.clone();
-  cut.color.set(0x4a4642); cut.polygonOffset = true; cut.polygonOffsetFactor = -2; cut.polygonOffsetUnits = -2;
-  const he = setOut(ribbons(HE, (a, b) => ({ p: [a, b, D.valveD2 + 0.012], n: [0, 0, 1] })), v);
-  add(merge([...lugEngravings(), he]), cut, 'case engravings', false);
+  // engraved lines: the same brushed metal, darkened, so they keep their strength in any light. One mesh for all three.
+  const he = setOut(ribbons(HE, (a, b) => ({ p: [a, b, D.valveD2 + 0.02], n: [0, 0, 1], uv: [a, b] })), v);
+  add(merge([...lugEngravings(), he]), F.tiAO, 'case engravings', false);
 
   // self-checks: the seams with other parts, and the outermost points
   const need = (ok, text) => { if (!ok && report && report.warnings) report.warnings.push(`case: ${text}`); };
@@ -536,5 +539,5 @@ export function buildCase({ F, report }) {
   need(Math.abs(crown.max.x - D.crownX3) < 0.05, `the crown ends at ${crown.max.x.toFixed(2)}, not ${D.crownX3}`);
   need(COLLAR.r0 > D.backR + 0.05, 'the collar touches the screwed back');
   for (const o of group.children) { const p = o.geometry.attributes; for (const k of ['position', 'normal', 'uv']) need(p[k] && !p[k].array.some(n => !Number.isFinite(n)), `${o.name} has bad numbers in ${k}`); }
-  return { group, dispose: () => cut.dispose() };
+  return { group };
 }
