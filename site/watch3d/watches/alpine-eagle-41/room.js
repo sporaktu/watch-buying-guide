@@ -15,6 +15,10 @@ vec3 room( vec3 d ) {
   float v = ( 1.02 + 0.62 * bar( away, 0.95, 1.85, 0.3 ) - 0.42 * smoothstep( 1.9, 2.6, away ) ) * ( 0.98 + 0.13 * d.y + 0.05 * d.x );
   // Under the watch, towards 6: the dark floor the bevel shows there [R, a-chopard-01.jpg: 72 of 255].
   v = mix( v, 0.1, bar( away, 0.98, 1.44, 0.04 ) * smoothstep( 0.5, 0.66, - d.y ) * ( 1.0 - smoothstep( 0.4, 0.56, abs( d.x ) ) ) );
+  // Straight down, between that floor and the horizon line below: light for the lower lugs' fall, which looks there. And the
+  // four diagonals, where the maker's bevel is nearly white.
+  v += 1.9 * bar( away, 1.5, 1.74, 0.06 ) * smoothstep( 0.8, 0.95, - d.y );
+  v *= 1.0 + 0.55 * smoothstep( 0.14, 0.38, abs( d.x * d.y ) ) * bar( away, 0.98, 1.32, 0.09 );
   // Black cards: a slanting one to the left, a thin one above, a line round the horizon. They give the flat polished
   // faces something to flash against as the watch turns.
   v = mix( v, 0.05, bar( d.x + 0.45 * d.y, 0.40, 0.56, 0.035 ) * smoothstep( 0.5, 0.6, d.z ) );

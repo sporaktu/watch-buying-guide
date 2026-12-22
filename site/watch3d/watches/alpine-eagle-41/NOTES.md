@@ -85,13 +85,14 @@ Mean brightness (0 to 255) at the same places in our Front view from 118 mm and 
 
 | Place | Ours | Chopard |
 |---|---|---|
-| Bezel's brushed face at 12, 3, 6, 9 | 199, 191, 175, 188 | 205, 199, 182, 176 |
-| Bezel's brushed face at 45 and 225 degrees | 206, 183 | 211, 185 |
-| Bezel's polished bevel at 12 and 6 | 243, 49 | 219, 72 |
-| Bevel at 45, 135, 225, 315 degrees | 200, 187, 214, 232 | 252, 254, 250, 241 |
-| Lug, top right and bottom left | 205, 159 | 205, 204 |
+| Bezel's brushed face at 12, 3, 6, 9 | 200, 192, 176, 189 | 205, 199, 182, 176 |
+| Bezel's brushed face at 45 and 225 degrees | 206, 184 | 211, 185 |
+| Bezel's polished bevel at 12 and 6 | 244, 53 | 219, 72 |
+| Bevel at 45, 135, 225, 315 degrees | 210, 200, 224, 238 | 252, 254, 250, 241 |
+| Lug, top right and bottom left | 207, 173 | 205, 204 |
 
-So the brushed bezel is within 12, the bevel is up to 67 too dark on its diagonals, and the lower left lug is 45 too dark.
+So the brushed bezel is within 13, the bevel is up to 54 too dark on its diagonals, and the lower left lug is 31 too dark.
+From below left (-30,-28) the brushed bezel comes close to white.
 
 ## Estimates
 
