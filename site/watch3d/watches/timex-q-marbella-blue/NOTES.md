@@ -101,3 +101,70 @@ green-glowing lume, so green is built.
 - The clasp's parts under its cover, and everything on the 9 o'clock side of the bracelet, which is copied from the other.
 - The colour of the lume at night, and that the seconds hand steps once a second.
 
+## Known faults
+
+- The links are flat blocks with bevelled ends, so the worn bracelet shows a small angle at each link. Timex's own side picture shows the same.
+- Brushed steel in the studio light is cooler and darker than in Timex's pictures. That is the page's own light, the same for every watch.
+- The back's mirror is shaded to three quarters, so that the etched wording reads from every side; Timex's sweeps from black to white and loses some words.
+- The end of the crown is mid-grey where Timex's picture has it white, and its Q shows only as fine lines.
+- Up to 5 or so in a hundred spots of the back's wording are faint at some angles in the display-case light.
+- The hinge's pin fills more of the open curl than on Timex's side picture, and a few tiny dark specks show at link corners from the side.
+- Small readings kept as they were: the crease where the top breaks reads 20.5 to 20.6 (built 20.7), and each flank is about 0.1 wider at y 18.9.
+
+## Not done
+
+- No reference or serial number on the back: none can be read in any picture.
+- The clasp does not open and the crown does not pull out.
+- The movement (Timex M684, by a shop's page) is behind a closed back and is not built.
+
+## Front proportions
+
+Timex's front picture at 14.39 pixels a millimetre against the model from 520 mm away, both scales fixed (not fitted). Millimetres.
+
+| Measure | Timex | Model | Off |
+|---|---|---|---|
+| Markers at 3, 6 and 9, inner end | 9.96 | 9.92 | -0.4% |
+| Markers at 3, 6 and 9, outer end | 14.09 | 14.07 | -0.1% |
+| Blue ends, dark ring begins | 15.18 | 15.20 | +0.1% |
+| Minute ticks, inner end | 13.55 | 13.62 | +0.5% |
+| Bolts from the middle | 17.63 | 17.63 | 0.0% |
+| Half width at the middle, 9 o'clock side | 20.25 | 20.27 | +0.1% |
+| Half width 8 above / below | 18.65 / 18.65 | 18.72 / 18.60 | +0.4 / -0.3% |
+| Half width 16 above / below | 15.73 / 15.73 | 15.72 / 15.72 | -0.1% |
+| Half width 20 above / below | 14.27 / 14.27 | 14.28 / 14.16 | 0.0 / -0.8% |
+| Half width 24 above / below | 12.60 / 12.67 | 12.81 / 12.69 | +1.6 / +0.1% |
+| Crown reaches | 23.39 | 23.50 | +0.4% |
+
+Colour of the dial: Timex's blue is 1.96 to 2.23 times its red over four pictures; the model's is 2.11 in the display case and 2.04 in the studio.
+
+## Measures
+
+1,943 lines in 18 files. The page counts 326,895 triangles (shadows included), 72 draw calls, 47 to 48 shapes and 8 to 17 textures (two are this watch's, both on the back).
+By part: clasp 105,950; bracelet 74,042; bezel, bolts and crystal 36,300; case and crown 18,553; back 13,932; dial 7,721; hands 2,556. On screen 1.2 to 1.7 s after opening.
+
+## Checks run on the finished watch
+
+All on the graphics card (ANGLE, NVIDIA GeForce RTX 5090), 22 December 2026.
+
+| Check | Result |
+|---|---|
+| Six views, strict, studio light, display case and night | exit 0 each, no warnings |
+| `checkDims()` | nothing; made to fail once with a wrong thickness (exit 1) |
+| Loop check | pass, 149 mm round, links 8 and 7; made to fail once with a wrong pitch (exit 1) |
+| Polished faces gone black, both lights, six views | none; darkest patch 75 of 255 |
+| Back's wording against its ground, five angles in each light | reads; see Known faults |
+| Wrist at 160, 193 and 215 mm | deepest 0.25 mm (limit 0.29) |
+| Hands against the machine's clock; seconds rest on whole seconds | pass |
+| Dragging, the six view buttons, day and night with a real pointer | pass |
+| Flat dial from its still, at 23:59:58 and live, without 3D | clean |
+| Console on opening, by either name | clean |
+| `data.mjs --check`, `embeds.mjs --check` | pass |
+| GMT-Master II, before and after | the same 736,705 triangles and 253 draw calls |
+
+Close-up cameras: dial=0,0,45,0,0,5 numerals=0,-20,34,0,-6,5 hands=-25,-20,36,0,0,6 bezel=25,25,48,12,12,7 glass=60,10,60,8,0,7 crown=62,18,46,21,0,3
+crownface=90,5,42,21,0,3 lug=35,35,52,12,-19,3 flank=90,8,95,12,0,1 firstlink=12,40,60,0,26,2 side=90,2,120,8,20,-14 threelinks=90,3,60,10,-37,-20
+claspout=180,0,75,0,-8,-52 claspin=20,-62,95,0,-6,-46 button=100,-6,55,9,-8,-50 hinge=70,-20,60,6,10,-46 backtilt=150,18,95,0,0,-2 under=180,28,95,0,20,-8 q=90,0,31,23,0,3
+
+## Not checked
+
+Frame rate (the card was shared by about ten builds), Firefox, Safari, a real phone.
