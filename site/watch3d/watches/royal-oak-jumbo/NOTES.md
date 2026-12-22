@@ -94,5 +94,32 @@ No `about.light`. `about.views` moves the Side view 2 mm lower.
 - **1240 inside the first link:** read on a photograph of the gold watch only.
 - **The night colour,** as above.
 
+## Known faults
+- **The steel's grain is coarse from very near** (about 30 mm from the camera): the kit's brushed pattern is stretched over
+  9 mm.
+- **On the tapered links the band's outer line has a ripple of 0.15 mm** (`checkBand` allows 0.10). The same links at one
+  even thickness pass, so this is the taper and not a step.
+- **The first link stands 0.03 mm from the lug's end.** The two do not touch.
+- **Parts hidden under the bridges are left out,** so 33 jewels cannot be counted.
+- **At 193 mm the wrist view draws out the links under the wrist,** as it does on every watch here.
+
 ## Not done
 - The clasp does not open and the crown does not pull out.
+
+## Front proportions
+Half widths of the outline, mm from the middle, read off the maker's front picture (`steel-front-ap-2.jpg`, 18.65 pixels
+per mm) and off this model's Front view (21.28). "Up" is towards 12.
+
+| Height | Maker, left and right | Model, left and right | Widest difference |
+|---|---|---|---|
+| 0 (right: end of the crown) | 19.56, 23.06 | 19.55, 22.79 | 1.2% |
+| 9 up | 18.06, 18.08 | 17.86, 17.81 | 1.5% |
+| 15 up | 15.70, 15.66 | 15.65, 15.60 | 0.4% |
+| 22 up (lugs) | 13.40, 13.31 | 13.30, 13.25 | 0.7% |
+| 9 down | 18.22, 18.24 | 17.95, 17.90 | 1.9% |
+| 15 down | 15.86, 15.88 | 15.70, 15.70 | 1.1% |
+| 22 down (lugs) | 13.77, 13.79 | 13.39, 13.35 | 3.2% |
+
+The maker's watch is wider at the bottom than at the top, by up to 0.4 mm: its camera stood a little below the middle.
+Against the mean of the two ends the model is within 2% everywhere. The model is the same at both ends.
+Brushed bezel, middle tone: maker 205, model 207 in the display-case light and 166 in the classic studio.
