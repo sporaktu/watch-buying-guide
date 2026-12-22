@@ -67,13 +67,13 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
 
   const count = make('span');
   const close = button('wo-x', '×');
-  close.setAttribute('aria-label', 'Close the options');
+  close.setAttribute('aria-label', 'Close Configure');
   close.addEventListener('click', () => onClose());
   const body = make('div', 'wo-body');
   const ref = make('p', 'wo-ref'), name = make('p', 'wo-name'), moved = make('p', 'wo-moved');
-  const el = make('div', 'watch-opts', make('div', 'wo-head', make('p', '', 'Options', count), close), body, make('div', 'wo-foot', ref, name, moved));
+  const el = make('div', 'watch-opts', make('div', 'wo-head', make('p', '', 'Configure', count), close), body, make('div', 'wo-foot', ref, name, moved));
   el.setAttribute('role', 'group');
-  el.setAttribute('aria-label', 'Options of the watch');
+  el.setAttribute('aria-label', 'Configure the watch');
   el.hidden = true;
 
   let options = null, rows = [];

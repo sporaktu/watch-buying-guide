@@ -61,10 +61,10 @@
   const say = text => { if (comparing && comparing.say) comparing.say(text); else sayEl.textContent = text; };
   // The strap list, for a watch that offers more than one strap (its about.straps); hidden for the others.
   const strapSel = $('dialStrap');
-  // The Options button, for a watch sold in many versions (its about.options), and the picker it opens beside the watch
+  // The Configure button, for a watch sold in many versions (its about.options), and the picker it opens beside the watch
   // (watch3d/kit/picker.js; under the watch on a phone). Made here, not in the page, as only such a watch needs them.
   const optBtn = document.createElement('button');
-  optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Options'; optBtn.hidden = true;
+  optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Configure'; optBtn.hidden = true;
   optBtn.setAttribute('aria-expanded', 'false');
   // Each list of the 3D watch has its name over the value it shows (.w3-field in style.css, which hides it with its list).
   const named = (name, list) => {
@@ -73,13 +73,16 @@
     list.replaceWith(f); f.append(n, list);
     return f;
   };
-  named('Watch', picker); if (strapSel) named('Strap', strapSel);
+  // How many watches and versions there are, at the other end of the Watch list's name; empty until the prices are here.
+  const tally = document.createElement('span'); tally.id = 'dialCount'; tally.className = 'w3-count';
+  const countWords = () => (prices() ? prices().count(window.WBMWatches || []) : '');
+  named('Watch', picker).append(tally); if (strapSel) named('Strap', strapSel);
   named('View', view).after(optBtn);
   // The prices (js/watch-prices.js, which main.js starts once the page has loaded): none until the wbm-prices event.
   const prices = () => window.WBMPrices || null;
   const listNameOf = id => { const f = faceOf(id), name = f ? WATCHES[f].listName : id; return prices() ? prices().listName(id, name) : name; };
   // What the watch costs, under its caption: the list price of what it wears, then what it trades for. Made here, not in
-  // the page, like the Options button. Links are to where each figure was read.
+  // the page, like the Configure button. Links are to where each figure was read.
   const cost = document.createElement('div');
   cost.id = 'dialPrice'; cost.className = 'dial-price'; cost.hidden = true;
   cap.after(cost);
@@ -105,7 +108,7 @@
     ] : []));
   }
   document.addEventListener('wbm-prices', () => {
-    fillPicker(); priced();
+    fillPicker(); priced(); tally.textContent = countWords();
     if (optPicker) optPicker.priced();
   });
   let kit = null, optPicker = null;   // the stage's module, once it has loaded, and the picker, once it was needed
@@ -251,7 +254,7 @@
     if (offered.length) strapSel.value = handle.strap;
     strapSel.hidden = offered.length < 2;
   }
-  // The Options button and its picker follow the watch showing and the model it wears.
+  // The Configure button and its picker follow the watch showing and the model it wears.
   function opts() {
     const sold = on && handle && !pending && handle.options || null;
     optBtn.hidden = !sold;
@@ -652,6 +655,7 @@
       watchList: {
         items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)),
         words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
+        count: countWords,
       },
       priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
       // Full screen has its own Share / Copy link button on the watch row.
