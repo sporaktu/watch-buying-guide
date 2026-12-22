@@ -33,7 +33,8 @@ signed pin buckle. The strap comes in three lengths (Standard, Small, Large); a 
 | Lume | C3 Super-LumiNova | [M]; where it lies: the hour and minute hands [R] |
 | Water | 5 ATM | [M] |
 | Assembled | in Great Britain | [M] |
-| Price | 600.00 in the shop's own currency, pounds | [M] feed and the archived page (`og:price:currency` GBP) |
+| Price, USA | $850 (all three strap lengths) | [M] the shop's own open product feed asked for US dollars (`/products.json?country=US&currency=USD`), 2026-12-22. A set price, not a conversion: the shop's dollar to pound ratio runs from 1.26 to 1.47 between products |
+| Price, UK | £600 | [M] the same feed without the currency, and the archived page of 2026-12-20 (`og:price:currency` GBP); it was £550 until at least 2025-07-06 |
 
 ## Measured on the pictures
 
@@ -63,7 +64,6 @@ Small seconds at 9, 30-minute counter at 3, chronograph seconds in the middle. T
 
 ## Not found
 
-- A price in dollars on the maker's own page (see the price list's note).
 - Lume picture; the colour of C3 is the grade's own.
 - The strap's underside, so it carries no text.
 - The mark or number on the movement, if any.
