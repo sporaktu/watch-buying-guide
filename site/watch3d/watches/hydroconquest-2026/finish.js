@@ -111,8 +111,9 @@ function flankRoom(renderer) {
  */
 export function makeFinish(M, renderer) {
   for (const m of [M.brushed, M.brushedAO, M.satin, M.polished, M.polishedAO]) m.color.set(COL.steel);
-  for (const m of [M.brushed, M.brushedAO]) { m.normalScale.set(0.4, 0.4); m.roughness = 0.34; satinLight(m); }
-  M.satin.normalScale.set(0.24, 0.24); satinLight(M.satin);
+  for (const m of [M.brushed, M.brushedAO, M.satin]) satinLight(m);   // the blur is the kit's own (kit/brushed.js)
+  // Longines's satin is very fine: the kit's scratches, half as wide. M's textures are this build's own, not shared.
+  for (const t of [M.brushN, M.brushC]) t.repeat.set(1, 2);
   M.lume.color.set(COL.lume);
   lumeTag(M.lume, COL.glowGreen, 1);
 

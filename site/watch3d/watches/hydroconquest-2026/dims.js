@@ -15,28 +15,52 @@ export const D = {
   lugTipX: 13.6,        // [R] outer edge of a lug at its tip
   lugTipZ: -2.35,       // [R] the lug's top curve and its underside meet here
   flankLowZ: -0.15,     // [R] lower edge of the brushed flank between the lugs
-  guardY0: 9.2,         // [R] a scooped corner leaves the flank here...
-  guardX0: 19.0,
-  guardY1: 6.9,         // [R] ...and reaches the crown guard's outer corner here...
-  guardX1: 22.5,
-  guardY2: 3.3,        // [R] ...whose flat outer face runs on to this corner beside the crown
+  // The guards and the crown were read through cameras fitted to three pictures: the maker's back and dial views (2 and
+  // 9 px) and aBlogtoWatch's side view of the 42 mm (2 px).
+  guardY0: 9.9,         // [R] a scooped corner leaves the flank here...
+  guardX0: 18.74,
+  guardCX: 19.34,       // [R] ...hollow side outward, bending about this point...
+  guardCY: 8.29,
+  guardY1: 6.92,        // [R] ...and reaches the crown guard's outer corner here...
+  guardX1: 22.6,
+  guardY2: 3.4,         // [R] ...whose flat outer face runs on to this corner beside the crown
   guardX2: 23.3,
-  crownZ: 2.9,          // [R] crown axis: the crown is as tall as the mid-case
+  guardRound: 1.4,      // [E] the outer face rolls into the lower chamfer with this radius: no line shows there
+  guardBoreR: 3.4,      // [R] the round recess the crown sits in, about the crown's axis...
+  guardBoreDeep: 2.93,  // [R] ...ends this far in from the outer face
+  lugTipSlant: 0.5,     // [R] the lug's outer corner ends this much short of its inner one
+  hollowR: 20.3,        // [R] under the flank the case hollows in from here...
+  hollowZ: -0.93,       // [R] ...down to the screwed back, whose rim stands a little lower
+  crownZ: 2.6,          // [R] crown axis, 2.3 to 2.67 on the side view: the crown hangs a little below the flank
   crownR: 3.23,         // [R] over the flutes
   crownX0: 21.15,       // [R] the fluted body starts just outside the bezel's teeth...
-  crownX1: 24.3,        // [R] ...and ends here, with a dark groove before the cap
+  crownX1: 24.22,       // [R] ...and ends here, with a dark groove before the cap
+  crownFlutes: 16,      // [R] from the angle between them, 21.5 to 25 degrees on three pictures: one more or less
   crownCapR: 2.93,      // [R] polished cap with the name, rays and winged hourglass in relief
-  crownCapX: 24.5,      // [R] foot of the cap
-  crownX2: 25.5,        // [R] top of its dome
+  crownCapX: 24.42,     // [R] foot of the cap
+  crownX2: 25.36,       // [R] top of its dome
   // --- case back (back.js): everything below z = 0 ---
-  backR: 19.3,          // [R] outer edge of the screwed back, a thin polished step round it
-  backEdgeZ: -0.55,     // [E] the brushed cone starts here...
-  backConeR: 13.2,      // [R] ...and runs up to the engraved ring's outer edge
+  // Read through a camera fitted to the maker's own picture of this reference (2 px). The pictures at an angle that gave
+  // the first figures show the 39 mm, and so does ref/z-back42.jpg: its ring reads L3.779.4.
+  backR: 19.9,          // [R] outer edge of the thin polished rim; the side view of the 42 mm gives 20.0 to 20.5
+  backEdgeZ: -1.17,     // [R] the rim's flat face
+  backConeR1: 19.45,    // [R] the brushed cone starts here, inside the rim...
+  backConeZ: -1.43,     // [R]
+  backConeR: 14.7,      // [R] ...and runs up to the engraved ring's outer edge
   backZ: -2.75,         // [P] 11.7 thick with the crystal at 8.95
-  backRingR: 9.75,      // [R] inner edge of the engraved ring: two raised rims lie inside it
-  backFieldR: 9.0,      // [R] the grey field with the planisphere
-  backField: 0.12,      // [E] the field lies this much deeper than the ring
-  backNotches: 6,       // [R] key notches in the cone
+  backRingR: 11.75,     // [R] inner edge of the engraved ring, with a narrow blasted groove inside it
+  backGroove: 0.14,     // [E] the groove's depth
+  backBandR: 11.25,     // [R] outer edge of the one raised rim round the field
+  backFieldR: 10.75,    // [R] the blasted field with the planisphere
+  backField: 0.17,      // [E] the field lies this much deeper than the ring, from the letters' shadows
+  backNotches: 6,       // [R] key notches in the cone, one at 12
+  notchR0: 15.15,       // [R] they start here, with rounded corners...
+  notchR1: 18.75,       // [R] ...and end short of the cone's edge
+  notchW0: 1.03,        // [R] half their width inside...
+  notchW1: 1.55,        // [R] ...and outside
+  notchRound: 0.45,     // [R]
+  notchZ0: -1.36,       // [R] their floors are nearly level: the cone rises away from them
+  notchZ1: -1.62,       // [R]
   // --- bezel (bezel.js): everything from bezelZ0 up, between glass and edge. It turns anticlockwise only ---
   bezelZ0: 5.65,        // [R] its underside
   bezelR: 21,           // [M] 42 over the teeth
@@ -163,7 +187,7 @@ const under = monotone([0, 19.5, 21.7, 23.6, 24.9, D.lugTipY], [D.flankLowZ, D.f
 export function lugUnder(y) { return under(Math.abs(y))[0]; }
 
 const side = monotone([0, 3.5, 7, 9.2, 11.05, 13.95, 16.7, 19.55, 22.3, 24.35, D.lugTipY],
-  [D.caseR, 20.12, 19.62, D.guardX0, 18.3, 17.2, 16.3, 15.35, 14.45, 13.9, D.lugTipX]);                                      // [R]
+  [D.caseR, 20.12, 19.62, 19.0, 18.3, 17.2, 16.3, 15.35, 14.45, 13.9, D.lugTipX]);                                      // [R]
 /** Outer edge of the case seen from above, as a positive x at |y|: the plain flank, as on the 9 o'clock side. The 3
  *  o'clock side is the same down to guardY0, where the crown guard steps out of it (guardOutline). */
 export function flankX(y) { return side(Math.abs(y))[0]; }
@@ -172,13 +196,33 @@ export function flankX(y) { return side(Math.abs(y))[0]; }
  *  then the flat outer face. Points [x, y]. The guard below the crown is its mirror image. */
 export function guardOutline(steps = 10) {
   const a = [D.guardX0, D.guardY0], b = [D.guardX1, D.guardY1], out = [];
-  const cx = a[0] + 0.55, cy = b[1] + 0.45;                       // control point: hollow side outward
   for (let i = 0; i <= steps; i++) {
     const t = i / steps, u = 1 - t;
-    out.push([u * u * a[0] + 2 * u * t * cx + t * t * b[0], u * u * a[1] + 2 * u * t * cy + t * t * b[1]]);
+    out.push([u * u * a[0] + 2 * u * t * D.guardCX + t * t * b[0], u * u * a[1] + 2 * u * t * D.guardCY + t * t * b[1]]);
   }
   out.push([D.guardX2, D.guardY2]);
   return out;
+}
+
+// The guard's section, square to its outer face: how far its top lies under lugTop and its chamfer over lugUnder, `d` in
+// from the face's plane. [R] through the same cameras as guardY0. The chamfer's readings are those of a sharp edge; the
+// round of guardRound is laid into it.
+const GUARD_DROP = [[0, 2.5], [0.29, 2.14], [0.56, 1.76], [1.07, 1.2], [1.63, 0.8], [2.28, 0.45], [2.8, 0.17], [3.22, 0]];
+const GUARD_RISE = [[0, 1.5], [0.43, 1.0], [1.07, 0.62], [1.9, 0.33], [2.6, 0.13], [3.22, 0]];
+const levelling = (table) => { const f = monotone([...table.map(p => p[0]), 99], [...table.map(p => p[1]), 0]); return (d) => f(d); };
+const dropAt = levelling(GUARD_DROP), riseAt = levelling(GUARD_RISE);
+/** The guard's top at `d`: [how far under lugTop, slope]. */
+export function guardDrop(d) { return dropAt(d); }
+
+const roundTurn = (d) => Math.acos(Math.max(-1, 1 - d / D.guardRound));       // how far the round has turned at d
+const roundEnd = (() => { let a = 1e-4, b = 1.3; for (let i = 0; i < 50; i++) { const m = (a + b) / 2; if (-riseAt(m)[1] < 1 / Math.tan(roundTurn(m))) a = m; else b = m; } return a; })();
+const roundTop = riseAt(roundEnd)[0] + D.guardRound * Math.sin(roundTurn(roundEnd));
+/** The guard's lower side at `d`: [how far over lugUnder, the angle its normal has turned from straight outward (0) to
+ *  straight down (90 degrees)]. At d = 0 it is upright and runs on into the outer face without an edge. */
+export function guardRise(d) {
+  if (d < roundEnd) { const t = roundTurn(d); return [roundTop - D.guardRound * Math.sin(t), t]; }
+  const [z, slope] = riseAt(d);
+  return [z, Math.atan2(1, -slope)];
 }
 
 /** Height of the insert's sloped face at radius r. */
@@ -204,8 +248,10 @@ export function checkDims() {
   need(D.lugTipX - D.lugGap / 2 > 2, 'the lug tip is thinner than 2');
   need(near(flankX(D.guardY0), D.guardX0, 0.02), 'the crown guard does not leave the flank where it should');
   need(D.crownX0 > D.bezelR && D.crownX0 < D.guardX2, 'the crown touches the bezel or stands clear of its guards');
-  need(D.crownZ + D.crownR < D.toothZ1 && D.crownZ - D.crownR > -0.5, 'the crown is higher than the bezel or hangs under the case');
-  need(Math.abs(D.guardY2 - D.crownR) < 0.15, 'the guards do not hug the crown');
+  need(D.crownZ + D.crownR < D.toothZ1 && D.crownZ - D.crownR > D.hollowZ, 'the crown is higher than the bezel or hangs under the case');
+  need(D.guardBoreR > D.crownR && Math.abs(D.guardY2 - D.crownR) < 0.2, 'the guards do not hug the crown');
+  need(guardDrop(0)[0] + guardRise(0)[0] < lugTop(D.guardY1) - lugUnder(D.guardY1) - 0.5, 'the guard has no outer face left');
+  need(near(guardRise(roundEnd - 1e-4)[1], guardRise(roundEnd + 1e-4)[1], 0.02), 'the guard\'s round does not run into its chamfer');
   need(D.crownX1 < D.crownCapX && D.crownCapX < D.crownX2 && D.crownCapR < D.crownR, 'crown out of order');
   need(D.bezelZ0 - D.caseTop >= 0.02 && D.bezelZ0 - D.caseTop < 0.2, 'the bezel is not seated on the case');
   need(D.scoopR < D.bezelR && D.rimR <= D.scoopR + 0.1 && D.insertR1 < D.rimR && D.insertR0 < D.insertR1, 'bezel radii out of order');
@@ -223,8 +269,11 @@ export function checkDims() {
   need(D.secondsLen <= D.tickR1 + 0.01 && D.minuteLen < D.tickR1 && D.hourLen < D.batonR0 + 0.05, 'a hand is too long');
   need(D.dateX + D.dateFrameW / 2 < D.tickR0 - 0.5 && D.dateX - D.dateFrameW / 2 > D.hourHandW, 'the date window is out of place');
   need(D.triBase < D.tickR0 && D.batonR1 < D.tickR0 && D.dotR + D.dotOuter < D.tickR0, 'a marker crosses the minute track');
-  need(D.backFieldR < D.backRingR && D.backRingR < D.backConeR && D.backConeR < D.backR && D.backZ < D.backEdgeZ && D.backEdgeZ < 0, 'case back out of order');
-  need(D.backR < flankX(0), 'the back is wider than the case');
+  need(D.backFieldR < D.backBandR && D.backBandR < D.backRingR && D.backRingR < D.backConeR && D.backConeR < D.backConeR1 && D.backConeR1 < D.backR, 'case back radii out of order');
+  need(D.backZ < D.backConeZ && D.backConeZ < D.backEdgeZ && D.backEdgeZ < D.hollowZ && D.hollowZ < D.flankLowZ, 'case back heights out of order');
+  need(D.backConeR < D.notchR0 && D.notchR1 < D.backConeR1 && D.notchZ1 <= D.notchZ0, 'the key notches run off the cone');
+  need(D.backR + 0.1 < D.hollowR && D.hollowR < D.caseR, 'the back is wider than the case');
+  for (let y = 0; y < D.guardY0; y += 0.5) need(Math.hypot(flankX(y), y) - D.backR > 0.4, `the back reaches the flank at y ${y}`);
   need(D.endLinkY <= D.lugTipY && D.endLinkCentre < D.lugGap, 'the end link does not fit the lugs');
   return bad;
 }

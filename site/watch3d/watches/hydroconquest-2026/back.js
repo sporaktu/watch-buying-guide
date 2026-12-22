@@ -12,24 +12,9 @@ import { D } from './dims.js';
 import { satinLight } from './finish.js';
 import { square, longinesLetters, wings, fillPolys, plain } from './lettering.js';
 
-// NOT IN DIMS: the back's own figures, true millimetres. A camera was fitted to the picture (2 px over the rim, the ring
-// and the lugs' inner faces, 21 mm apart) and every circle, angle and height read through it. The rim came out at r 19.9
-// against D.backR 19.3, which leaves the case its underside, so every radius here is multiplied by K: correct D.backR and
-// the whole back follows. dims.js has backEdgeZ -0.55, backConeR 13.2, backRingR 9.75 and backFieldR 9.0, read off the
-// 39 mm back at an angle; the 42 mm's own picture gives 1.17 and 1.43 deep, 14.7, 11.75 and 10.75 below.
-const TRUE_R = 19.9, K = D.backR / TRUE_R;
+// The back's radii and heights are in dims.js, read through a camera fitted to that picture; here is only what is raised
+// from or cut into it. [R] read off the same picture, [E] estimate.
 const BACK = {
-  rimH: 1.17,            // [R] the polished rim's face, this far under the mid-case
-  coneR1: 19.45, coneH1: 1.43,   // [R] the cone's low outer edge...
-  coneR0: 14.7,          // [R] ...and where it meets the ring
-  ringR0: 11.75,         // [R] the ring's inner edge
-  bandR0: 10.75, bandR1: 11.25,  // [R] the raised rim, with a blasted groove outside it
-  grooveDeep: 0.14,      // [E]
-  fieldDeep: 0.17,       // [E] from the width of the letters' shadows; dims has 0.12, also an estimate
-  notchR0: 15.15, notchR1: 18.75,   // [R] the key notches stop short of the cone's edge...
-  notchW0: 1.03, notchW1: 1.55,     // [R] ...half as wide as this, at their two ends (3.1 wide outside, 2.05 inside)
-  notchRound: 0.45,      // [R] their inner corners
-  floorH0: 1.36, floorH1: 1.62,     // [R] their floors, z-side04.jpg and the gallery picture
   globeR: 5.05,          // [R]
   parallels: [3.68, 1.57], meridians: [1.57, 3.55], cut: 0.1,   // [R] middles of the cuts at the equator; half a cut's width
   foot: 6.0, cap: 3.3,   // [R] LONGINES: feet at this radius, height of its capitals
@@ -50,14 +35,14 @@ const LINES = [
 const CUT_DEEP = 0.055;        // [E] depth of the engraving
 const T = BRUSH_TILE, TOP = -D.backZ;
 const unit = (v) => { const l = Math.hypot(...v) || 1; return v.map(c => c / l); };
-const SLOPE = (TOP - BACK.coneH1) / (BACK.coneR1 - BACK.coneR0);
-const coneH = (r) => TOP - (r - BACK.coneR0) * SLOPE;             // r in true millimetres
+const SLOPE = (TOP + D.backConeZ) / (D.backConeR1 - D.backConeR);
+const coneH = (r) => TOP - (r - D.backConeR) * SLOPE;
 
 // ------------------------------------------------------------------------------------------------ the engraved ring's maps
 /** Colour and normal maps for the flat ring, rolled out: U once round (12 o'clock in the middle, clockwise to the right),
  *  V from its inner edge out. The engraving is cut with sloping walls into the kit's own brushing, which runs round. */
 function ringMaps(M, renderer) {
-  const W = Math.min(8192, renderer.capabilities.maxTextureSize), r0 = BACK.ringR0, r1 = BACK.coneR0, rm = 13.1;
+  const W = Math.min(8192, renderer.capabilities.maxTextureSize), r0 = D.backRingR, r1 = D.backConeR, rm = 13.1;
   const k = W / (TAU * rm), Hh = Math.round((r1 - r0) * k), n = W * Hh;        // pixels a (true) millimetre at the letters
   const c = document.createElement('canvas');
   c.width = W; c.height = Hh;
@@ -99,7 +84,7 @@ function ringMaps(M, renderer) {
   for (let pass = 0; pass < 2 * R; pass++) { soften(a, b, Hh, W, W, 1, true); soften(b, a, W, Hh, 1, W, false); }
 
   const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, strength = M.brushed.normalScale.x;
-  const tiles = Math.round(TAU * rm * K / T), su = bs * tiles / W, sv = bs * K / (T * k);   // the grain closes on itself
+  const tiles = Math.round(TAU * rm / T), su = bs * tiles / W, sv = bs / (T * k);   // the grain closes on itself
   const nrm = new Uint8Array(n * 4), col = new Uint8Array(n * 4), cut = CUT_DEEP * k / 2;
   for (let j = 0; j < Hh; j++) {
     const ty = j * sv, j0 = (ty | 0) % bs, j1 = (j0 + 1) % bs, fy = ty % 1, up = Math.min(Hh - 1, j + 1) * W, dn = Math.max(0, j - 1) * W;
@@ -121,7 +106,7 @@ function ringMaps(M, renderer) {
     t.anisotropy = M.maxAniso; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true;
     return t;
   };
-  return { map: tex(col, true), normalMap: tex(nrm, false), k: k / K, size: [W, Hh], inked: inked / n };
+  return { map: tex(col, true), normalMap: tex(nrm, false), k, size: [W, Hh], inked: inked / n };
 }
 
 /** The even pits of bead blasting: a small tileable normal map, 1.4 mm a tile. */
@@ -137,12 +122,41 @@ function pits(M) {
   return t;
 }
 const PIT = 1.4;
-const FIELD = 0x7f8082;        // [R] the blasted field is clearly darker than the brushed letters: 130 against 215 on the picture
+
+/** The shade at the feet of everything raised in the field: white, darkened round the given outlines, blurred. One texel
+ *  square covers the field; places outside it read the white edge. Uses the second set of texture coordinates. */
+function footShade(shapes, half) {
+  const n = 1024, k = n / (2 * half), c = document.createElement('canvas');
+  c.width = c.height = n;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = x.strokeStyle = '#fff';
+  x.setTransform(k, 0, 0, k, n / 2, n / 2);                        // row 0 of the data is the foot of the picture
+  for (const s of shapes) fillPolys(x, s, 0.05);
+  x.lineWidth = 0.16; x.beginPath(); x.arc(0, 0, D.backFieldR, 0, TAU); x.stroke();
+  const px = x.getImageData(0, 0, n, n).data, w = Math.max(1, Math.round(FOOT.soft * k / 2)), data = new Uint8Array(n * n * 4);
+  let a = Float32Array.from({ length: n * n }, (_, i) => px[i * 4 + 3] / 255), b = new Float32Array(n * n);
+  for (let pass = 0; pass < 2; pass++) for (const [step, line] of [[1, n], [n, 1]]) {
+    for (let l = 0; l < n; l++) {
+      let sum = 0;
+      const o = l * line;
+      for (let i = -w; i <= w; i++) sum += a[o + Math.max(0, i) * step];
+      for (let i = 0; i < n; i++) { b[o + i * step] = sum / (2 * w + 1); sum += a[o + Math.min(n - 1, i + w + 1) * step] - a[o + Math.max(0, i - w) * step]; }
+    }
+    [a, b] = [b, a];
+  }
+  for (let i = 0; i < n * n; i++) { const e = i % n === 0 || i % n === n - 1 || i < n || i >= n * n - n; data.fill(e ? 255 : 255 * (1 - (1 - FOOT.tone) * Math.min(1, a[i] * 1.6)), i * 4, i * 4 + 3); data[i * 4 + 3] = 255; }
+  const t = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
+  t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.channel = 1; t.needsUpdate = true;
+  return t;
+}
+const FIELD = 0xb2b0ac, FIELD_ROUGH = 0.72;   // [R] a light warm grey, a little darker than the brushed letters: about 160 against 200 on the picture
+const FOOT = { tone: 0.42, soft: 0.13 };      // [R] the shade round the feet of the letters: how light it is there, and how far it reaches, mm
+const NOTCH = 0.52;                           // the notches' floors are the same metal in shade
 const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
 
 // ------------------------------------------------------------------------------------------------ surfaces
-// Points are given as [clock angle in radians, true radius, h]; everything is scaled by K here and nowhere else.
-const at = ([a, r, h]) => [r * K * Math.sin(a), r * K * Math.cos(a), h];
+// Points are given as [clock angle in radians, radius, h].
+const at = ([a, r, h]) => [r * Math.sin(a), r * Math.cos(a), h];
 function patch(rows, uv, normal, light = null) {
   const pts = rows.map(row => row.map(at)), make = (flip) => gridGeo(rows.length, rows[0].length, (i, j, o) => { const p = pts[i][j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; },
     (i, j, o) => { const t = uv(rows[i][j], pts[i][j], i, j); o[0] = t[0]; o[1] = t[1]; }, { flip });
@@ -158,7 +172,7 @@ function patch(rows, uv, normal, light = null) {
   }
   return g;
 }
-const ROUND = Math.round(TAU * 17 * K / T);                        // brush tiles once round the cone
+const ROUND = Math.round(TAU * 17 / T);                        // brush tiles once round the cone
 /** Tangents that run round the back, clockwise: without them three.js works them out from the texture coordinates, and
  *  where those are stretched (the ring's long map, the globe near its middle) it flattens the grain. */
 function turned(g) {
@@ -167,18 +181,18 @@ function turned(g) {
   g.setAttribute('tangent', new THREE.BufferAttribute(t, 4));
   return g;
 }
-const uvRound = ([a, r]) => [a / TAU * ROUND, r * K / T];
+const uvRound = ([a, r]) => [a / TAU * ROUND, r / T];
 const uvFlat = (_, p) => [p[0] / PIT, p[1] / PIT];
 
 /** Half the notch's angle at radius r, its inner corners rounded. */
 function notchHalf(r) {
-  const { notchR0, notchR1, notchW0, notchW1, notchRound: q } = BACK, w = notchW0 + (notchW1 - notchW0) * (r - notchR0) / (notchR1 - notchR0), e = r - notchR0;
+  const { notchR0, notchR1, notchW0, notchW1, notchRound: q } = D, w = notchW0 + (notchW1 - notchW0) * (r - notchR0) / (notchR1 - notchR0), e = r - notchR0;
   return Math.asin((e < q ? w - q + Math.sqrt(Math.max(0, q * q - (q - e) * (q - e))) : w) / r);
 }
-const floorH = (r) => BACK.floorH0 + (BACK.floorH1 - BACK.floorH0) * (r - BACK.notchR0) / (BACK.notchR1 - BACK.notchR0);
+const floorH = (r) => -D.notchZ0 - (D.notchZ1 - D.notchZ0) * (r - D.notchR0) / (D.notchR1 - D.notchR0);
 
 function cone(steel, floors) {
-  const { coneR0, coneR1, notchR0, notchR1 } = BACK, STEP = TAU / D.backNotches, nor = (i, j, p) => [SLOPE / K * Math.sin(p[0]), SLOPE / K * Math.cos(p[0]), 1];
+  const { backConeR: coneR0, backConeR1: coneR1, notchR0, notchR1 } = D, STEP = TAU / D.backNotches, nor = (i, j, p) => [SLOPE * Math.sin(p[0]), SLOPE * Math.cos(p[0]), 1];
   const ring = (ra, rb) => patch([0, 0.5, 1].map(f => Array.from({ length: 241 }, (_, j) => { const r = ra + (rb - ra) * f; return [TAU * j / 240, r, coneH(r)]; })), uvRound, nor);
   steel.push(ring(coneR0, notchR0), ring(notchR1, coneR1 - 0.05));
   const rs = [0, 0.02, 0.06, 0.12, 0.2, 0.3, 0.45].map(e => notchR0 + e);
@@ -186,28 +200,28 @@ function cone(steel, floors) {
   for (let s = 0; s < D.backNotches; s++) {
     const a = s * STEP;
     steel.push(patch(rs.map(r => { const w = notchHalf(r); return Array.from({ length: 37 }, (_, j) => [a + w + (STEP - 2 * w) * j / 36, r, coneH(r)]); }), uvRound, nor));
-    floors.push(patch(rs.map(r => { const w = notchHalf(r); return [-1, -0.5, 0, 0.5, 1].map(f => [a + w * f, r, floorH(r)]); }), uvFlat, () => [0, 0, 1], ([, r], j) => 0.3 + (j === 0 || j === 4 ? 0.7 : 1.35) * smooth((r - notchR0) / 3.2)));
+    floors.push(patch(rs.map(r => { const w = notchHalf(r); return [-1, -0.5, 0, 0.5, 1].map(f => [a + w * f, r, floorH(r)]); }), uvFlat, () => [0, 0, 1], ([, r], j) => NOTCH * (0.3 + (j === 0 || j === 4 ? 0.7 : 1.35) * smooth((r - notchR0) / 3.2))));
     for (const side of [-1, 1]) {
       const slope = (r) => (notchHalf(Math.min(notchR1, r + 0.01)) - notchHalf(Math.max(notchR0, r - 0.01))) / (Math.min(notchR1, r + 0.01) - Math.max(notchR0, r - 0.01)) * r;
       // the wall faces across the notch, and outward where its corner turns into the end wall
       floors.push(patch(rs.map(r => { const w = a + side * notchHalf(r); return [0, 0.5, 1].map(f => [w, r, floorH(r) + (coneH(r) - floorH(r)) * f]); }), (p, q) => [p[1] / PIT, q[2] / PIT],
-        (i, j, p) => { const t = [Math.cos(p[0]), -Math.sin(p[0])], o = [Math.sin(p[0]), Math.cos(p[0])], m = Math.min(40, slope(p[1])); return [-side * t[0] + o[0] * m, -side * t[1] + o[1] * m, 0.02]; }, ([, r], j) => 0.22 + 0.2 * j + 0.3 * smooth((r - notchR0) / 3.2)));
+        (i, j, p) => { const t = [Math.cos(p[0]), -Math.sin(p[0])], o = [Math.sin(p[0]), Math.cos(p[0])], m = Math.min(40, slope(p[1])); return [-side * t[0] + o[0] * m, -side * t[1] + o[1] * m, 0.02]; }, ([, r], j) => NOTCH * (0.22 + 0.2 * j + 0.3 * smooth((r - notchR0) / 3.2))));
     }
     const w = notchHalf(notchR0);
-    floors.push(patch([0, 0.5, 1].map(f => [-1, 0, 1].map(u => [a + w * u, notchR0, floorH(notchR0) + (coneH(notchR0) - floorH(notchR0)) * f])), (p, q) => [p[0] * 15 / PIT, q[2] / PIT], (i, j, p) => [Math.sin(p[0]), Math.cos(p[0]), 0.02], ([, , h]) => 0.2 + 0.4 * (h - floorH(notchR0)) / (coneH(notchR0) - floorH(notchR0))));
+    floors.push(patch([0, 0.5, 1].map(f => [-1, 0, 1].map(u => [a + w * u, notchR0, floorH(notchR0) + (coneH(notchR0) - floorH(notchR0)) * f])), (p, q) => [p[0] * 15 / PIT, q[2] / PIT], (i, j, p) => [Math.sin(p[0]), Math.cos(p[0]), 0.02], ([, , h]) => NOTCH * (0.2 + 0.4 * (h - floorH(notchR0)) / (coneH(notchR0) - floorH(notchR0)))));
   }
 }
 
 // ------------------------------------------------------------------------------------------------ relief
 /** Loose triangles with circular brushing about the back's centre: tops are cut fine enough for the grain to bend. */
 function relief() {
-  const top = { P: [], N: [], U: [] }, edge = { P: [], N: [], U: [] };
-  const tiles = Math.round(TAU * 7 * K / T) || 1;
+  const top = { P: [], N: [], U: [] }, edge = { P: [], N: [], U: [], C: [] };
+  const tiles = Math.round(TAU * 7 / T) || 1;
   const put = (set, tri, n) => {
     const mid = Math.atan2(tri[0][0] + tri[1][0] + tri[2][0], tri[0][1] + tri[1][1] + tri[2][1]);
     for (const p of tri) {
       const d = Math.atan2(p[0], p[1]) - mid;
-      set.P.push(p[0] * K, p[1] * K, p[2]); set.N.push(...n); set.U.push((mid + Math.atan2(Math.sin(d), Math.cos(d))) / TAU * tiles, Math.hypot(p[0], p[1]) * K / T);
+      set.P.push(p[0], p[1], p[2]); set.N.push(...n); set.U.push((mid + Math.atan2(Math.sin(d), Math.cos(d))) / TAU * tiles, Math.hypot(p[0], p[1]) / T);
     }
   };
   const face = (a, b, c, depth = 0) => {
@@ -219,7 +233,7 @@ function relief() {
     }
     put(top, [a, b, c], [0, 0, 1]);
   };
-  /** One raised piece: polys (outline, then holes) in true millimetres, its top at h1 and its foot in the field. */
+  /** One raised piece: polys (outline, then holes) in millimetres, its top at h1 and its foot in the field. */
   const raise = (polys, h1, h0, bevel = 0.05) => {
     const tops = polys.map((p, i) => ((polyArea(p) > 0) !== (i === 0) ? [...p].reverse() : p)), feet = tops.map(p => insetPoly(p, -bevel));
     const V = tops.map(p => p.map(q => new THREE.Vector2(q[0], q[1]))), flat = tops.flat();
@@ -231,9 +245,10 @@ function relief() {
       const j = (i + 1) % p.length, b = p[j], c = feet[m][i], d = feet[m][j], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, n = unit([(b[1] - a[1]) / l, -(b[0] - a[0]) / l, 0.35]);
       const A = [a[0], a[1], h1], B = [b[0], b[1], h1], C = [c[0], c[1], h0], E = [d[0], d[1], h0];
       put(edge, [A, C, E], n); put(edge, [A, E, B], n);
+      for (const v of [1, 0.3, 0.3, 1, 0.3, 1]) edge.C.push(v, v, v);     // lit along the top, dark at the foot
     }));
   };
-  const geo = (s) => { const g = new THREE.BufferGeometry(); for (const [name, list, size] of [['position', s.P, 3], ['normal', s.N, 3], ['uv', s.U, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size)); return g; };
+  const geo = (s) => { const g = new THREE.BufferGeometry(); for (const [name, list, size] of [['position', s.P, 3], ['normal', s.N, 3], ['uv', s.U, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size)); if (s.C) g.setAttribute('color', new THREE.Float32BufferAttribute(s.C, 3)); return g; };
   return { raise, top: () => turned(geo(top)), edge: () => geo(edge) };
 }
 
@@ -261,41 +276,46 @@ export async function buildBack({ M, F, renderer, report }) {
   face.name = 'case back, facing the wrist';
   face.rotation.y = Math.PI;
   group.add(face);
-  const B = BACK, field = TOP - B.fieldDeep, steel = [], floors = [];
+  const B = BACK, field = TOP - D.backField, steel = [], floors = [];
 
   cone(steel, floors);
   const maps = ringMaps(M, renderer), SEG = 360, ringMat = satinLight(M.brushed.clone());
   ringMat.name = 'case back ring'; ringMat.map = maps.map; ringMat.normalMap = maps.normalMap; ringMat.normalScale = new THREE.Vector2(1, 1);   // the strength is baked in
-  const ring = turned(patch([B.ringR0, (B.ringR0 + B.coneR0) / 2, B.coneR0].map(r => Array.from({ length: SEG + 1 }, (_, j) => [-Math.PI + TAU * j / SEG, r, TOP])),
-    ([a, r]) => [0.5 + a / TAU, (r - B.ringR0) / (B.coneR0 - B.ringR0)], () => [0, 0, 1]));
+  const ring = turned(patch([D.backRingR, (D.backRingR + D.backConeR) / 2, D.backConeR].map(r => Array.from({ length: SEG + 1 }, (_, j) => [-Math.PI + TAU * j / SEG, r, TOP])),
+    ([a, r]) => [0.5 + a / TAU, (r - D.backRingR) / (D.backConeR - D.backRingR)], () => [0, 0, 1]));
 
   // turned profiles, [r, h] from the edge inward, so that they face out and down, towards the wrist
-  const k = (list) => list.map(([r, h]) => [r * K, h]), rim = TRUE_R, low = B.rimH, c1 = B.coneR1;
+  const rim = D.backR, low = -D.backEdgeZ, c1 = D.backConeR1;
   const bright = lathe([
-    k([[rim, -0.3], [rim, low - 0.16], [rim - 0.05, low - 0.05], [rim - 0.16, low], [c1 + 0.06, low + 0.02]]),
-    k([[c1 + 0.06, low + 0.02], [c1 + 0.03, B.coneH1 - 0.07], [c1 - 0.01, B.coneH1 - 0.01], [c1 - 0.05, coneH(c1 - 0.05) + 0.001]]),
-    k([[B.ringR0 + 0.05, TOP + 0.001], [B.ringR0, TOP - 0.04], [B.ringR0, TOP - B.grooveDeep]]),
-    k([[B.bandR1 + 0.02, TOP - B.grooveDeep], [B.bandR1, TOP - 0.06], [B.bandR1 - 0.06, TOP - 0.02]]),
-    k([[B.bandR0 + 0.06, TOP - 0.02], [B.bandR0, TOP - 0.06], [B.bandR0 - 0.02, field]]),
+    [[rim, -0.3], [rim, low - 0.16], [rim - 0.05, low - 0.05], [rim - 0.16, low], [c1 + 0.06, low + 0.02]],
+    [[c1 + 0.06, low + 0.02], [c1 + 0.03, -D.backConeZ - 0.07], [c1 - 0.01, -D.backConeZ - 0.01], [c1 - 0.05, coneH(c1 - 0.05) + 0.001]],
+    [[D.backRingR + 0.05, TOP + 0.001], [D.backRingR, TOP - 0.04], [D.backRingR, TOP - D.backGroove]],
+    [[D.backBandR + 0.02, TOP - D.backGroove], [D.backBandR, TOP - 0.06], [D.backBandR - 0.06, TOP - 0.02]],
+    [[D.backFieldR + 0.06, TOP - 0.02], [D.backFieldR, TOP - 0.06], [D.backFieldR - 0.02, field]],
   ], { segs: 320 });
-  steel.push(lathe([k([[B.bandR1 - 0.06, TOP - 0.02], [B.bandR0 + 0.06, TOP - 0.02]])], { segs: 240 }));
-  floors.push(...[[B.ringR0, B.bandR1, TOP - B.grooveDeep, 1], [B.bandR0, 0.001, field, 8]].map(([ra, rb, h, n]) =>
+  steel.push(lathe([[[D.backBandR - 0.06, TOP - 0.02], [D.backFieldR + 0.06, TOP - 0.02]]], { segs: 240 }));
+  floors.push(...[[D.backRingR, D.backBandR, TOP - D.backGroove, 1], [D.backFieldR, 0.001, field, 8]].map(([ra, rb, h, n]) =>
     patch(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: 193 }, (_, j) => [TAU * j / 192, ra + (rb - ra) * i / n, h])), uvFlat, () => [0, 0, 1], () => (n === 1 ? 0.7 : 1))));
 
-  const R = relief(), high = TOP - 0.02;
+  const R = relief(), high = TOP - 0.02, raised = [];
+  const raise = (polys, bevel) => { R.raise(polys, high, field, bevel); raised.push(polys); };
   longinesLetters(B.cap, 'medium').forEach((g, i) => {
     const a = LETTERS[i][0] * DEG, c = Math.cos(a), s = Math.sin(a), wide = LETTERS[i][1];
-    R.raise(g.polys.map(p => p.map(([x, y]) => { const X = x * wide, Y = B.foot + y; return [X * c + Y * s, -X * s + Y * c]; })), high, field);
+    raise(g.polys.map(p => p.map(([x, y]) => { const X = x * wide, Y = B.foot + y; return [X * c + Y * s, -X * s + Y * c]; })));
   });
-  for (const piece of globe()) R.raise(piece, high, field, 0.035);
+  for (const piece of globe()) raise(piece, 0.035);
   const w = wings(B.wingsW).map(p => p.map(([x, y]) => [x, y + B.wingsTop]));
-  R.raise(w, high, field, 0.035);
+  raise(w, 0.035);
 
   const blasted = F.blasted.clone();
-  blasted.name = 'case back, blasted'; blasted.color.set(FIELD); blasted.vertexColors = true; satinLight(blasted); blasted.normalMap = pits(M); blasted.normalScale = new THREE.Vector2(0.3, 0.3);
+  blasted.name = 'case back, blasted'; blasted.color.set(FIELD); blasted.roughness = FIELD_ROUGH; blasted.vertexColors = true; satinLight(blasted); blasted.normalMap = pits(M); blasted.normalScale = new THREE.Vector2(0.3, 0.3);
+  const half = D.backFieldR + 0.35, floor = merge(floors), FP = floor.attributes.position, uv1 = new Float32Array(FP.count * 2);
+  for (let i = 0; i < FP.count; i++) { uv1[i * 2] = FP.getX(i) / (2 * half) + 0.5; uv1[i * 2 + 1] = FP.getY(i) / (2 * half) + 0.5; }
+  floor.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
+  blasted.map = footShade(raised, half);
   let triangles = 0;
   for (const [name, geo, mat] of [['rims', bright, M.polished], ['brushed cone', merge(steel), M.brushed], ['engraved ring', ring, ringMat],
-    ['blasted floors', merge(floors), blasted], ['relief', R.top(), M.brushed], ['relief edges', R.edge(), M.polished]]) {
+    ['blasted floors', floor, blasted], ['relief', R.top(), M.brushed], ['relief edges', R.edge(), M.polishedAO]]) {
     const m = new THREE.Mesh(geo, mat);
     m.name = `case back, ${name}`;
     m.receiveShadow = true;                                        // it throws no shadow that can be seen, so it casts none
@@ -308,8 +328,7 @@ export async function buildBack({ M, F, renderer, report }) {
   need(maps.k >= 90, `the engraving has only ${maps.k.toFixed(0)} pixels a millimetre`);
   need(maps.inked > 0.02 && maps.inked < 0.2, `the engraving covers ${(maps.inked * 100).toFixed(1)} % of its map, so it was not drawn as planned`);
   need(LINES.every((l, i) => !i || l.from > LINES[i - 1].to + 3) && LINES[LINES.length - 1].to < LINES[0].from + 360, 'the lines of the ring run into each other');
-  need(B.foot + B.cap * 1.05 < B.bandR0 && B.foot > B.globeR + 0.5, 'LONGINES does not fit between the globe and the rim');
-  need(floorH(B.notchR1) <= coneH(B.notchR1) + 0.02 && floorH(B.notchR0) < coneH(B.notchR0) - 0.8, 'the key notches have no depth');
-  need(-B.rimH < D.backEdgeZ && B.coneH1 < TOP, 'the steps are out of order');
+  need(B.foot + B.cap * 1.05 < D.backFieldR && B.foot > B.globeR + 0.5, 'LONGINES does not fit between the globe and the rim');
+  need(floorH(D.notchR1) <= coneH(D.notchR1) + 0.02 && floorH(D.notchR0) < coneH(D.notchR0) - 0.8, 'the key notches have no depth');
   return { group };
 }
