@@ -59,6 +59,7 @@ window.WBMWatches = [
   { face: 'Snow-textured dial', id: 'grand-seiko-snowflake', name: 'Grand Seiko Snowflake', builtBy: 'Claude Opus 5.6' },
   { face: 'Turquoise diver, broad minute hand', id: 'doxa-sub-300-aquamarine', name: 'Doxa Sub 300 Aquamarine', builtBy: 'Claude Opus 5.6' },
   { face: 'Brown enamel, sand and brown bezel', id: 'serica-8315', name: 'Serica 8315-2 Travel Chronometer', builtBy: 'Claude Opus 5.6' },
+  { face: 'Navy lacquer diver', id: 'hydroconquest-2026', name: 'Longines HydroConquest', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue crosshair, ribbed steel ring', id: 'ug-polerouter', name: 'Universal Genève Polerouter Date', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {

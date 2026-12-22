@@ -1,12 +1,12 @@
 {
  "map": {
-  "input": "28c45b2e92725b5d",
-  "sha": "54d17913a8a287fa"
+  "input": "717f488a028dda98",
+  "sha": "2c06bf5c692d612b"
  },
  "watches": {
   "navitimer": {
    "input": "90f6cb592a7ec31f",
-   "sha": "c0386e4371517844"
+   "sha": "3e42fc89c17a8c0a"
   },
   "gmt-master-ii": {
    "input": "6f7a90db9d276d04",
@@ -131,6 +131,10 @@
   "serica-8315": {
    "input": "f5c74bff281b822f",
    "sha": "e20a820799a14262"
+  },
+  "hydroconquest-2026": {
+   "input": "dfafca09e559975e",
+   "sha": "5162611146370f56"
   },
   "ug-polerouter": {
    "input": "8f43ddd650da193d",
