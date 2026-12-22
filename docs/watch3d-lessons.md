@@ -271,6 +271,21 @@ Two rules apply to every part. The figures in them are the margins I worked to, 
 - **Rotation.** `turn` sets `rotation.z = -degrees`, because clockwise seen from +Z is negative. The hour angle includes the minutes. Seconds advance in steps of one eighth of a second (`BEAT = 8`), matching a movement at 28,800 beats an hour.
 - **Polished hands need something bright in front of the watch** or they go dark face-on. The studio's front wall is there for this.
 
+### A digital display (LCD)
+
+Nothing turns, so the group `hands` works another way. Each segment that comes and goes is a child of `hands` of its own, in its
+place for good, that `tick` switches with `visible` from the date it is given (also when `frozen`).
+
+- It carries `userData.shown = { of, on }`: `of` is the field of the clock it follows (`second`, `minute`, `hour`, `day` or
+  `date`) and `on` a string with a `'1'` at each value of that field at which it is lit, `'0'` elsewhere. A date's string has 32
+  places, the first unused. The flat dial and its still (`flat.js`, `stills/still.js`, `tools/flat-stills.mjs`) read that rule. A
+  child without one always shows, so ordinary hands are as before.
+- Work out `visible` and `on` from one table, as `casio-a1000d/segments.js` does, and read every value of the clock back from it.
+- Segments that no time of day lights (a stopwatch's, `24H`) go outside the group, or the bake photographs them.
+- Check the flat dial with and without `gl=0` at a time other than 10:08:30. That is the bake's own time, when a still that ignores
+  the rule passes too.
+- Tag the reflector behind the digits as lume, not the digits. Digits must be opaque, or the glow washes over them.
+
 ### Case back
 
 - **What worked.** The back is built facing +Z, as if it were a dial, inside a group turned half a turn about Y (`buildBack` in `site/watch3d/watches/navitimer/back.js`). Text drawn the normal way then reads correctly from behind. The engraving is painted once and used for both colour and bump.
