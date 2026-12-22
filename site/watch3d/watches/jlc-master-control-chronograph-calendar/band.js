@@ -23,14 +23,15 @@ export const BAND = {
   bar: 2.05,              // [R] the polished bar's length along the bracelet
   barDrop: 0.12,          // [R] its top lies this far under the capsules'
   gap: 0.18,              // [R] between a bar and a centre piece
-  centreR: 0.68,          // [R] the centre piece's rounded polished ends
+  centreR: 0.32,          // [R] the centre piece's polished ends: a small round at the outer face (front picture)...
+  centreLow: 0.95,        // [R] ...and a big one at the wrist side (back picture), which is what lets the joint bend
   inner: 5.5,             // [R] half width at which the capsules begin: the middle does not taper
   centreHalf: 5.25,       // [R] half the centre piece's width
   widthLug: 20.0,         // [M] at the end link
   widthClasp: 17.7,       // [R] at the clasp (the clasp itself is 18)
-  pin1: [23.0, -3.0],     // [R] (y, z) of link 1's pin A: between the front picture's drape and the side picture's
-  heading0: -38 * DEG,    // [R] link 1's direction (38 on the side picture, 25 on the front one)
-  headingEnd: -28 * DEG,  // [E] the end link's outer end
+  pin1: [23.5, -3.2],     // [R] (y, z) of link 1's pin A: the end link's wings then end 22.7 out and its centre 25.2, as from the front
+  heading0: -40 * DEG,    // [R] link 1's direction (39 on the side picture)
+  headingEnd: -38 * DEG,  // [R] the end link's outer end: it carries on the lug's top line
   // the clasp
   claspWidth: 18.0,       // [M] "Buckle width: 18mm"
   claspHalf: 16.0,        // [R] one plate, seam to edge, along the curve (31 to 34 long in all)
@@ -75,8 +76,8 @@ export function capsuleProfile(o = BAND, steps = 10) {
 }
 /** A centre piece's, in its frame: `from` at (0, 0), `to` at (linkB, 0). It reaches `reach` past each pin. */
 export function centreProfile(o = BAND, steps = 5) {
-  const T = o.thick / 2, reach = (o.linkA - o.bar) / 2 - o.gap, r = o.centreR, y0 = -reach, y1 = o.linkB + reach, out = [];
-  for (const [cy, cz, a0] of [[y1 - r, -T + r, -90], [y1 - r, T - r, 0], [y0 + r, T - r, 90], [y0 + r, -T + r, 180]])
+  const T = o.thick / 2, reach = (o.linkA - o.bar) / 2 - o.gap, u = o.centreR, l = o.centreLow, y0 = -reach, y1 = o.linkB + reach, out = [];
+  for (const [cy, cz, a0, r] of [[y1 - l, -T + l, -90, l], [y1 - u, T - u, 0, u], [y0 + u, T - u, 90, u], [y0 + l, -T + l, 180, l]])
     for (let i = 0; i <= steps; i++) { const t = (a0 + 90 * i / steps) * DEG; out.push([cy + r * Math.cos(t), cz + r * Math.sin(t)]); }
   return out;
 }

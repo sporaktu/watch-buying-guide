@@ -104,8 +104,11 @@ chamfer to -2.92, the back's wall to -4.25, lettered cone -4.45 to -4.95, back c
 - The middle does not taper (11.0 wide with its gaps); the capsules narrow from 4.5 to about 3.4. Widths 20.0 to 17.7. [R]
 - Links a half: 6, counted on both halves of the maker's laid-out picture, then half a link under the clasp's edge. One half has a
   longer extension link there, which folds away when worn and is not modelled. [R]
-- Fall of the first links on the side picture: 38, 47 and about 68 degrees. With six links the loop closes round a 159 mm wrist only if
-  the turn is spread more evenly, so ours turn 25, 24, 21, 19, 17, 16. The real one sits looser. [E]
+- Fall of the first links on the side picture: 39, 47 and about 68 degrees. With six links the loop closes round a 160 mm wrist only if
+  the turn is spread more evenly, so ours falls 40 at link 1 and then turns 24, 23, 21, 19, 17, 16. The real one sits looser. [E]
+- The end links' wings end about 22.8 to 23.2 from the centre and their brushed middle 25.3 to 25.8 (front picture). Centre pieces have a
+  small round at the outer face and a large one on the wrist side; the wrist side is brushed flat with polished rolled ends (back
+  picture). A slotted quick-release knob stands 9.15 either side of the middle, 20.4 from the centre. [R]
 - Clasp: two curved brushed plates, together about 32 long and 18 wide, meeting at a seam; a polished tile 11.0 by 13.2 with a grained JL
   sits across it; two round push-buttons in each flank, polished flanks with a screw each. [R]
 
