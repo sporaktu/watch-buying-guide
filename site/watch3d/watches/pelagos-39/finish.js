@@ -35,7 +35,7 @@ export function makeFinish(M) {
   F.red = new THREE.MeshPhysicalMaterial({ color: COL.red, metalness: 0, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12 });
   F.white = new THREE.MeshStandardMaterial({ color: COL.white, metalness: 0, roughness: 0.6 });
   F.frame = new THREE.MeshPhysicalMaterial({ color: COL.frame, metalness: 0.15, roughness: 0.42 });
-  F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0.3, roughness: 0.4 });
+  F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.5, specularIntensity: 0.4 });   // stays black when tipped
   F.lume = M.lume.clone();
   F.lume.color.set(COL.lume);
   F.lume.userData.lume = { color: GLOW, strength: 1 };

@@ -57,8 +57,8 @@ export const D = {
   flangeZ: 7.85,        // [M] a 45 degree cone: it rises as much as it widens
   markerTop: 6.95,      // [E] the ceramic lume blocks stand 0.35 off the dial
   // --- hands (hands.js): [underside, top face] of each, in the order they are stacked ---
-  hourZ: [7.10, 7.36],
-  minuteZ: [7.48, 7.72],
+  hourZ: [7.12, 7.36],
+  minuteZ: [7.49, 7.72],
   secondsZ: [7.84, 7.97],
   capZ: 8.1,            // top of the ringed centre pin
   hourLen: 8.45,        // [R]
