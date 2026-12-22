@@ -9,7 +9,7 @@ export const COL = {
   ink: '#16181c',        // dial print: a blue-black
   // Paints are darker than they look: both lights are strong, and these come out on screen as the pictures have them (PAPER).
   black: 0x35373b,       // hands and the markers' surrounds, matt and finely grained: 44 49 53 on the close-up
-  yellow: 0xbf930b,      // the 24-hour hand: 218 175 38 on the maker's front picture, 238 184 22 on its close-up
+  yellow: 0xb59512,      // the 24-hour hand: 210 to 223, 166 to 188, 1 to 41 on the maker's three pictures, 203 167 28 on Worn & Wound's
   lume: 0xb6bcbf,        // by day: white, a shade under the dial. 226 226 226 on the front picture
   dateDisc: '#f1f1ef',
   dateInk: '#101114',
