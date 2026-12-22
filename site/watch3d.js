@@ -81,7 +81,13 @@
   // How many watches and versions there are, at the other end of the Watch list's name; empty until the prices are here.
   const tally = document.createElement('span'); tally.id = 'dialCount'; tally.className = 'w3-count';
   const countWords = () => (prices() ? prices().count(window.WBMWatches || []) : '');
-  named('Watch', picker).append(tally); if (strapSel) named('Strap', strapSel);
+  named('Watch', picker).append(tally);
+  // The list proper (js/watch-list.js), which stands in for the menu once it has loaded, here and in full screen.
+  let listFace = { sync() {}, close() {} };
+  const listKit = import('./js/watch-list.js'), rowOf = id => window.WBMRow(id);
+  listKit.then(m => { listFace = m.dressSelect(picker, { row: f => rowOf(WATCHES[f].id), count: countWords, beside: () => stage }); })
+    .catch(err => console.warn('The watch list stays a plain menu.', err));
+  if (strapSel) named('Strap', strapSel);
   named('View', view).after(optBtn);
   // The prices (js/watch-prices.js, which main.js starts once the page has loaded): none until the wbm-prices event.
   const prices = () => window.WBMPrices || null;
@@ -681,6 +687,7 @@
         items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, also: sizesOf(f).map(s => s.watch) })), onPick: id => pickFace(faceOf(id)),
         words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
         count: countWords,
+        dress: (select, o) => listKit.then(m => m.dressSelect(select, { row: rowOf, count: countWords, ...o })),
       },
       priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
       // Full screen has its own Share / Copy link button on the watch row.
@@ -742,7 +749,8 @@
       if (wasFull && handle && !document.fullscreenElement) handle.setFullscreen(false);   // only maximized: out of it first
       let entered = !!asked, pushed = false, last = '';
       const view = await kitOf.openCompare({
-        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), families: FAMILIES, nameOf, prices, ask, adding: !asked || ask.items.length < 2,
+        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), families: FAMILIES, row: rowOf, count: countWords,
+        nameOf, prices, ask, adding: !asked || ask.items.length < 2,
         classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
@@ -799,6 +807,7 @@
     }
     faces.forEach((f, i) => { const words = listNameOf(WATCHES[f].id), o = picker.options[i]; if (o.textContent !== words) o.textContent = words; });
     if (WATCHES[now]) picker.value = lineOf(now);
+    listFace.sync();
   }
   fillPicker();
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(undefined, true); flat.focus(); } });
@@ -820,7 +829,7 @@
     syncCopyBtn(); priced();
     if (!on) return;
     const id = idOf(dials.current());
-    if (id) { lastFace = dials.current(); picker.value = lineOf(lastFace); }
+    if (id) { lastFace = dials.current(); picker.value = lineOf(lastFace); listFace.sync(); }
     if (!id) leave(true);   // a face with no 3D watch ends the mode, even while one is building
     else if (id !== want) { want = id; refAsked = null; open(); }   // a face with another watch: show that one
     else if (full() && !pending && handle && handle.about && handle.about.id === id) caption();   // the same dial was shown again (Pin), which wrote its plain caption
