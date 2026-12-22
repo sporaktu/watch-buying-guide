@@ -252,7 +252,6 @@ function build(M, band) {
         bar(prof.plate, nose, -xc, xc, { uRef: ref }), bar(prof.tab, tabEnds, -xc, xc, { uRef: ref }),
       ]) { set.brushed.push(...g.skin); set.polished.push(...g.polished); }
       // shadow in the hairlines beside the lugs and between the rows
-      // (between the rows only where both have steel, so that the blocks' inner walls stay bare in the hollow)
       const web = insetPoly(prof.block.filter(([y]) => y > 18.6), 0.1);
       const cross = [[-0.5, 1.2], [0.5, 1.2], [0.5, 0.15], [-0.5, 0.15]].map(([d, depth]) => underLugTop(CREASE_Y + d, depth));   // over the crease
       const webs = [[web, xo - 0.06, D.lugGap / 2 + 0.05], ...[insetPoly(prof.plate, 0.1), insetPoly(prof.tab, 0.1), cross].map(b => [b.filter(q => inside(q, web)), xc - 0.05, xi + 0.05])];
@@ -260,6 +259,8 @@ function build(M, band) {
         if (poly.length < 3) warn.push(`${half} end link: a hairline between the rows is not filled`);
         else set.dark.push(filler(poly, Math.min(s * a, s * b), Math.max(s * a, s * b)));
       }
+      // the blocks' inner walls are lined dark, as the recess behind the centre row looks from the wrist side
+      for (const s of [-1, 1]) set.dark.push(filler(web, Math.min(s * (xi - 0.02), s * (xi + 0.05)), Math.max(s * (xi - 0.02), s * (xi + 0.05))));
       slit(meet(prof.plate, prof.tab, `${half} end link crease`), WIDTHS[0], 1, set);
       slit(meet(prof.block, here[0].outer, `${half} end link block to link 1`), WIDTHS[0], 0, set);
       slit(meet(prof.tab, here[0].centre, `${half} end link centre to link 1`), WIDTHS[0], 1, set);

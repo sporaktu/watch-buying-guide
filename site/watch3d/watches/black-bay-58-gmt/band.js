@@ -41,7 +41,7 @@ export const BAND = {
 /** Figures of the links and end links that only bracelet.js needs, mm. */
 export const LINK = {
   BEVEL: 0.36,      // [R] polished rounded edge between brushed top and mirror flank
-  DOME: 0.03,       // [E] the flank is very slightly domed, so its reflection moves
+  DOME: 0.09,       // [E] the flank is slightly domed, so its reflection runs from light to dark
   HAIR: 0.09,       // [E] eased edge along the gaps between the rows
   CUP_R: 1.08,      // [R] bright ring round a rivet, 2.2 across
   HEAD_R: 0.76,     // [R] the domed head, 1.5 across...
