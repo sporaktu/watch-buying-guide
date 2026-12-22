@@ -97,7 +97,10 @@ None. The maker lists none and no picture shows any, so the night view leaves th
 - The mesh is one row of wire drawn 70 times (instances), every other one turned half a turn. The outer spirals end in cut faces.
 - A dark ribbon runs inside the mesh, so that no daylight sparkles through it. The real one lets a little through.
 - The dial's print is read from a slightly sharper copy of its picture, so that the thin black track does not turn grey from afar, and the
-  lacquer is tinted cool to come out white under the stage's warm lamps.
+  lacquer is tinted cool to come out white under the stage's warm lamps. The light its gloss may add is capped, so that the numerals stay
+  readable when the dial mirrors a lamp at a slant; the same goes for the two crystals (a veil of a quarter of white at the most).
+- The wall between dial and crystal mirrors the minute track, as on the maker's picture: that image is real geometry behind a grey wall
+  one can see into (`bezel.js`, which repeats the track's sizes from `dial.js`). It does not show the hands.
 - Polished steel has its darkest reflections lifted to a grey (`lifted()` in `finish.js`), and some flat polished faces have normals that
   bulge a little more than their shape, so that no face mirrors a single dark or blurred spot of the room.
 - The engraving round the back is ribbons just over the metal with a groove's normals.
@@ -112,3 +115,24 @@ None. The maker lists none and no picture shows any, so the night view leaves th
 - All heights in the movement, the balance's swing (137 degrees either way) and the tooth counts of the wheels that are mostly hidden. On
   the photograph the ratchet wheel's teeth count 57 and the crown wheel's 36, which may be one out.
 - The length of both bands: they are laid round the wrist the stage uses.
+
+## Figures that are not in dims.js
+
+Each is marked `NOT IN DIMS` where it stands: the ring and lettering of the back (read off Monochrome's nearly straight photograph, where
+the maker's slanted picture misleads), the movement's layout (the same photograph), the lug tips' rounds, the depth of the crown's cuts,
+and the wire's own thickness (1.10; the 1.25 of `band.js` is the width of a leaning oval).
+
+## Known faults
+
+- At 30 mm the mesh's ovals show their corners, and beside their tips lie small kinks. Neighbouring wires run up to 0.07 mm into each other.
+- The mirror images on the mesh clasp's blades and on the flat case band have slightly stepped edges close up.
+- Seen straight on, the bridges are greyer and the step from stripe to stripe weaker than on the photograph, and the spiral on the
+  winding wheels shows about two bright arms a band where the photograph has four. Tipped, they show five or six.
+- The blued screws are bluer than the photograph's near black.
+- In the studio light the bridges go dark slate when the back is tipped far down.
+
+## Not done
+
+- The black croco strap with its pin buckle.
+- The butterfly clasps do not open.
+- The small mark on the main plate that could not be read.

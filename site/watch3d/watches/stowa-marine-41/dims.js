@@ -55,11 +55,9 @@ export const D = {
   lugFoot: [[10, 0], [12.5, 0], [14.5, -0.4], [17, -0.8], [19, -1.05], [21, -1.3], [23, -1.55], [25.1, -1.72]],   // [R] to y 19, [E] beyond
   barY: 22.3, barZ: 0.15, barR: 0.75,      // [E] half way through the lug where its tip begins to round
 
-  // --- the crown: an onion of deep V flutes with a plain flat disc on its face, and a fluted collar at the case
+  // --- the crown: an onion of deep V flutes with a plain flat disc on its face
   crownZ: 2.93,          // [E] half way up the band (the two pictures give 2.1 to 3.3)
-  crownLine: [[20.75, 2.0], [20.75, 2.75], [21.0, 3.03], [21.4, 3.19], [21.8, 3.28], [22.2, 3.31], [22.6, 3.3], [23.0, 3.22], [23.4, 3.08], [23.8, 2.86], [24.05, 2.55], [24.25, 1.98], [24.35, 1.25]],   // [R] maker-front.png, [x, radius] over the flutes' ridges
-  crownDisc: 1.25,       // [R] maker-gallery-2.png: the plain disc on its face
-  crownCollar: { x0: 20.0, x1: 20.4, r: 3.3 },   // [R] the same: a short fluted ring against the case, then a dark gap
+  crownLine: [[20.75, 2.0], [20.75, 2.75], [21.0, 3.03], [21.4, 3.19], [21.8, 3.28], [22.2, 3.31], [22.6, 3.3], [23.0, 3.22], [23.4, 3.08], [23.8, 2.86], [24.05, 2.55], [24.25, 1.98], [24.35, 1.25]],   // [R] maker-front.png, [x, radius] over the flutes' ridges; it ends at the plain disc, 1.25 in radius
   crownFlutes: 36,       // [R] counted on maker-gallery-2.png, half of them seen
 
   // --- the dial and what stands on it
@@ -82,9 +80,7 @@ export const D = {
   casingR: 18.35,        // [E] the hole in the mid-case it sits in
   backR: 20.0,           // [R] press-monochrome-review-6.jpg: the screwed back's edge
   backZ: -1.85,          // [E] its lowest face. The bridges stand 3.3 under it on maker-gallery-3.png, 3.25 here
-  backLine: [[20.0, -0.1], [20.0, -0.5], [19.75, -1.0], [19.3, -1.5], [18.8, -1.8], [18.4, -1.85], [17.75, -1.85], [17.55, -1.7]],   // [R] radii, [E] heights: a ring rounded down on its outside
   notches: 8, notchR: 18.35, notchHalf: 1.05,      // [R] eight key notches from the ring's edge in to this radius, at 0, 45, 90... degrees
-  engraveR: 18.7,        // [R] the middle of the engraved letters, about 1.0 tall
   backGlassR: 17.55,     // [R]
   backGlassZ: -1.6, backGlassT: 1.3,       // [E]
 };

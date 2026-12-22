@@ -1,5 +1,5 @@
 // This watch's finishes beside the kit's (M). index.js makes them once and hands them to every part as F.
-// A part that needs a map of its own clones a material here and adds the map. Materials with a grain (satin, satinAO, wire) need
+// A part that needs a map of its own clones a material here and adds the map. Materials with a grain (satin) need
 // surface coordinates: uv = mm / BRUSH_TILE, u along the grain (kit/geo.js), or the part comes out flat black.
 import * as THREE from '../../vendor/three.module.js';
 
@@ -10,9 +10,6 @@ export const COL = {
   lacquer: 0xf3f3f2,                       // [R] the dial, 243 to 245 grey
   ink: 0x222222,                           // [R] numerals and track
   logo: 0x565656,                          // [R] the emblem and STOWA are printed in grey
-  gilt: 0xd3ab57, script: 0xc79a3c,        // balance and wheels; the gold filling of the engraved Stowa
-  jewel: 0xa3164f,
-  screwBlue: 0x17457c,
 };
 
 /**
@@ -42,22 +39,17 @@ export function makeFinish(M) {
   // --- the case, bezel, lugs, crown and clasp blades are polished; the turned back ring and the clasp bars satin
   mat('steel', lifted(M.polished.clone()));
   mat('steelAO', M.polished.clone()).vertexColors = true; lifted(F.steelAO);
-  F.satin = M.brushed; F.satinAO = M.brushedAO;                      // the kit's satin steel, as it is
+  F.satin = M.brushed;                                               // the kit's satin steel, as it is
   mat('blast', metal(0xb4b6b9, 0.5));                                // engraved grounds, floors of slots
   mat('dark', new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));   // seams, holes, the inside
   mat('gasket', M.gasket.clone());
   // --- the mesh: polished round wire, darkened by vertex colour where it dives under its neighbours
-  mat('wire', lifted(metal(COL.steel, 0.16), 0.05, 0.05)).vertexColors = true;
+  mat('wire', lifted(metal(COL.steel, 0.16), 0.085, 0.07)).vertexColors = true;
   // --- hands
   mat('hand', lifted(metal(COL.hand, 0.16), 0.03, 0.03));
   mat('handEdge', lifted(metal(COL.handEdge, 0.12), 0.04, 0.04));
   mat('post', lifted(metal(0xd2d3d4, 0.12)));                        // the pinions' ends
-  // --- movement
-  mat('fine', lifted(metal(0xc6c8ca, 0.2)));                         // plain polished steel parts of the movement
-  mat('gilt', lifted(metal(COL.gilt, 0.2), 0.08, 0.08));
-  mat('script', lifted(metal(COL.script, 0.3), 0.08, 0.08));
-  mat('screwBlue', lifted(metal(COL.screwBlue, 0.12), 0.04, 0.04));
-  mat('jewel', new THREE.MeshPhysicalMaterial({ color: COL.jewel, metalness: 0, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 }));
+  // the movement's own finishes are in movement-finish.js
   F.dispose = () => { for (const m of own) m.dispose(); };
   return F;
 }

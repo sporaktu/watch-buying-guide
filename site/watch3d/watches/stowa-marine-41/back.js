@@ -9,10 +9,10 @@ import { lifted } from './finish.js';
 import { glassShine, glassVeil } from './bezel.js';
 import { sheet, smoothRows } from './case.js';
 
-// NOT IN DIMS: the ring's section, [P] press-monochrome-review-6.jpg: its inner edge is at 18.0 (dims: 17.55), it is all but flat out
+// NOT IN DIMS: the ring's section, [P] press-monochrome-review-6.jpg: its inner edge is at 18.0, it is all but flat out
 // to 19.5 and bends down there, where every reflection breaks. Heights [E], D.backZ and the outer edge as in dims.
 const RING = [[20, 0.1], [20, 0.5], [19.87, 1.02], [19.56, 1.5], [19.1, 1.73], [18.5, 1.84], [18.12, 1.85], [17.98, 1.78]];
-const TEXT_R = 19.0;                     // NOT IN DIMS: [P] the same picture: letters from 18.55 to 19.5 (dims: 18.7)
+const TEXT_R = 19.0;                     // NOT IN DIMS: [P] the same picture: letters from 18.55 to 19.5
 const TEXT_H = 0.92, STROKE = 0.11;      // [P] the same
 const FLOOR = 0.56;                      // NOT IN DIMS: [E] height of a slot's floor, which runs out at the ring's outer edge
 const LIP = 0.07;                        // NOT IN DIMS: [P] the bright round along a slot's edge

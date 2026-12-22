@@ -17,6 +17,8 @@ const LINE = 0.045, MINUTE = 0.092, HOUR = 0.45, LONG = [16.08, 17.47, 0.46];   
 const WEDGE = { half: 0.78, top: 17.4, tip: 16.05 };                                  // the triangle at 12
 const SUB = { line: 0.034, tick: 0.036, block: 0.14, bar: 0.14, barIn: 4.31 };
 
+const GLOSS = '0.14';                                     // the most light the lacquer's mirror adds to the print
+
 const css = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
 /** A traced outline: short pieces that turn gently belong to a curve and are drawn as one; a sharp turn stays a corner. */
@@ -88,7 +90,11 @@ export function buildDial({ F, renderer, report }) {
     const m = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.97, 1.008, 1.065), roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.05 });
     // from afar a thin black line is averaged with the white beside it and comes out pale: a sharper reading of the map keeps it black
     m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= pow( texture2D( map, vMapUv, - 0.7 ).rgb, vec3( 1.25 ) );');
+      s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= pow( texture2D( map, vMapUv, - 0.7 ).rgb, vec3( 1.25 ) );')
+        // seen at a slant the clear coat mirrors a whole lamp and would bury the numerals: what it adds is bent off towards GLOSS
+        .replace('#include <opaque_fragment>', `{ vec3 gloss = max( outgoingLight - totalDiffuse, 0.0 );
+          outgoingLight = min( outgoingLight, totalDiffuse ) + gloss * ${GLOSS} / ( ${GLOSS} + max( gloss.r, max( gloss.g, gloss.b ) ) ); }
+          #include <opaque_fragment>`);
     };
     m.customProgramCacheKey = () => 'marine lacquer';
     own.push(m);

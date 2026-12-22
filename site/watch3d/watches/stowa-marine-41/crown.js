@@ -1,6 +1,6 @@
 // The onion crown: 36 deep V cuts along the whole barrel, with flat mirror sides that meet in crisp ridges, a plain sunk disc on its
 // face, and a dark neck in the gap to the band. No logo.
-// D.crownCollar is not built. The "collar" in maker-gallery-2.png is the crown's own mirror image in the polished band: the bezel's
+// There is no collar at the case. What looks like one in maker-gallery-2.png is the crown's own mirror image in the polished band: the bezel's
 // seam runs across it and it goes on up the bezel's slope. Photographs 5, 6, 7 and 9 show the crown straight against a dark gap.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, lathe } from '../../kit/geo.js';
