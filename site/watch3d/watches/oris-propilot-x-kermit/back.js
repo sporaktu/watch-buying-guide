@@ -100,7 +100,7 @@ function engraving(M) {
       const at = (deg + turn - row * 180) * DEG * TEXT_R, gap = (long - textWidth(str, CAP, 0, SQ)) / CAP / ([...str].length - 1);
       if (at < -8 || at > half + 8) continue;
       x.setTransform(k, 0, 0, -k, at * k, row * RH + RH / 2);
-      textLine(x, str, CAP, { gap, squeeze: SQ });
+      textLine(x, str, CAP, { gap, squeeze: SQ, weight: 0.155 });   // [R] bolder than the movement's lettering
     }
     x.restore();
   }
@@ -116,7 +116,8 @@ function engraving(M) {
     const q = ((HH - 1 - j) * W + i) * 4;          // the first row of a texture is its bottom
     const gx = (get(soft, i + 1, j) - get(soft, i - 1, j)) * 1.8, gy = (get(soft, i, j - 1) - get(soft, i, j + 1)) * 1.8, l = Math.hypot(gx, gy, 1);
     nrm[q] = (gx / l * 0.5 + 0.5) * 255; nrm[q + 1] = (gy / l * 0.5 + 0.5) * 255; nrm[q + 2] = (0.5 / l + 0.5) * 255; nrm[q + 3] = 255;
-    col[q] = col[q + 1] = col[q + 2] = 255; col[q + 3] = Math.min(255, soft[j * W + i] * 290);
+    const v = 255 * (1 - 0.45 * Math.min(1, Math.hypot(gx, gy) * 1.6));   // the cut's walls, darker than its floor
+    col[q] = col[q + 1] = col[q + 2] = v; col[q + 3] = Math.min(255, soft[j * W + i] * 290);
   }
   const tex = (data, srgb) => {
     const t = new THREE.DataTexture(data, W, HH, THREE.RGBAFormat);
@@ -147,7 +148,7 @@ export async function buildBack({ M, F, report }) {
   mesh(lathe([[[D.windowR, 1.9], [D.windowR, H - 0.05]]].map(run => run.slice().reverse()), { segs: 200 }), F.ti, 'back window wall');
 
   const art = engraving(M), cut = F.blast.clone();
-  cut.name = 'back engraving'; cut.color.multiplyScalar(0.86); cut.roughness = 0.5; cut.map = art.map; cut.normalMap = art.normalMap; cut.transparent = true; cut.depthWrite = false;
+  cut.name = 'back engraving'; cut.color.multiplyScalar(0.66); cut.roughness = 0.5; cut.map = art.map; cut.normalMap = art.normalMap; cut.transparent = true; cut.depthWrite = false;
   mesh(merge(art.rows), cut, 'back engraving', false);
 
   const pane = M.crystal.clone(); pane.specularIntensity = M.crystal.specularIntensity * 0.35;   // the movement must read through it
