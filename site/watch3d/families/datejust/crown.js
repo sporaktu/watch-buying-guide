@@ -139,7 +139,7 @@ export default (size) => {
     group.name = 'crown';
     const gold = !!model && (model.material === 'yellow' || model.material === 'everose');     // white Rolesor wears the steel crown
     const face = lathe([Array.from({ length: 13 }, (_, i) => { const r = FACE_R * (1 - i / 12); return [r, FACE_X + DOME * (1 - (r / FACE_R) ** 2)]; })], { segs: 120 });
-    const tube = lathe([[[2.3, 19.3], [2.3, 20]]], { segs: 72 });
+    const tube = lathe([moved([[2.3, 19.3], [2.3, 20]])], { segs: 72 });
     // the teeth start from a crest on the build's +X, so a quarter turn puts one toward the dial
     const parts = [[body().rotateZ(TAU / 4), F.crownAO, 'crown, teeth and shoulder'], [face, F.crown, 'crown, end face'], [emblem(gold), F.crownAO, gold ? 'crown, coronet and dots' : 'crown, coronet and bar'], [tube, M.dark, 'crown tube']];
     let triangles = 0;

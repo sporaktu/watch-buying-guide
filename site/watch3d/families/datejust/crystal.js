@@ -59,7 +59,7 @@ export default (size) => {
     ], { segs: 240 });
     const floor = lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.03, D.glassUnder]]], { segs: 160 });
     const rim = (deg) => toneAt(RIM, deg), pale = 0.62;
-    // Under the round, toward 12, F shows a black line at r 15.96 with grey inside it: the top of the engraved ring, seen bent.
+    // Under the round, toward 12, F shows a black line at LINE_R with grey inside it: the top of the engraved ring, seen bent.
     // It is there from 60 to 120 degrees and faint elsewhere.
     const top = (deg) => 1 - THREE.MathUtils.smoothstep(Math.abs(deg - 90), 24, 40), line = (deg) => 0.15 + 0.75 * top(deg), inside = (deg) => 0.5 * top(deg);
     const edgeAt = (r, light, cover) => [r - under, domeZ(r) - under, light, cover];
@@ -69,8 +69,8 @@ export default (size) => {
       toned([[RIM_R, RIM_Z + 0.03 - under, 0.03, 0.6], [RIM_R - HAIR, RIM_Z + 0.045 - under, 0.03, 0.6]]),
       toned([[RIM_R - HAIR, RIM_Z + 0.045 - under, pale, 0.25], [E + 0.03, RIM_Z + 0.1, pale, 0.3], [E - under, RIM_Z + 0.2, pale, 0.3], edgeAt(E - 0.03, pale, 0.28), edgeAt(LINE_R, pale, 0.26)]),
       toned([edgeAt(LINE_R, 0, line), edgeAt(LINE_R - 0.045, 0, line)]),
-      toned([edgeAt(LINE_R - 0.045, 0.17, inside), edgeAt(15.72, 0.17, inside), edgeAt(15.62, 0.17, 0)]),
-      toned([edgeAt(LINE_R - 0.045, pale, 0.2), edgeAt(15.7, pale, 0.12), edgeAt(15.4, pale, 0.04), edgeAt(D.glassFlatR + 0.02, pale, 0)]),
+      toned([edgeAt(LINE_R - 0.045, 0.17, inside), edgeAt(LINE_R - 0.26, 0.17, inside), edgeAt(LINE_R - 0.36, 0.17, 0)]),
+      toned([edgeAt(LINE_R - 0.045, pale, 0.2), edgeAt(LINE_R - 0.28, pale, 0.12), edgeAt(LINE_R - 0.58, pale, 0.04), edgeAt(D.glassFlatR + 0.02, pale, 0)]),
     ]);
     const g = new THREE.Group();
     g.name = 'crystal';

@@ -1,5 +1,7 @@
 // The Rolex Datejust in every version Rolex sells of one size: the build that assembles its parts, for the index.js of each size's
-// watch. Nothing on it is pressed or turned by the reader: the crown is screwed down. Case, back and crystal are built once; the face
+// watch. Nothing on it is pressed or turned by the reader: the crown is screwed down. The part files are shared by the sizes, and what
+// differs between two sizes stands in each watch's own folder: its measures (dims.js and the tables beside it) and its versions (models.js).
+// Case, back and crystal are built once; the face
 // (dial, hands, lens), the ring (bezel, crown) and the band (bracelet, clasp) are three units, each built again only when a new
 // version needs another one, and loaded only then.
 //
@@ -27,8 +29,10 @@
 //                           disc under it, the engraved rehaut D.dialR -> D.rehautR (its mesh is named 'rehaut') and the ledge out
 //                           to D.ledgeR. The date disc belongs to 'dial', never to 'hands'.
 //   crystal.js  'crystal'   the sapphire and its gasket (meshes named 'crystal...').
-//   fluted.js   'bezel'     the fluted ring of 74 flutes, in the smooth one's place.
-//   faces.js, roman.js, diamonds.js   the 22 dials: a row of data for each, and the layouts the bars do not cover.
+//   fluted.js   'bezel'     the fluted ring in the smooth one's place: 74 flutes on the 41, 76 on the 36.
+//   gem-bezel.js 'bezel'    the ring set with brilliants, for the sizes that have one; same place.
+//   relief.js   the painted light on small raised metal and on stones, for the parts that carry them.
+//   faces.js, roman.js, diamonds.js   the dials of every size: a row of data for each, and the layouts the bars do not cover.
 //   jubilee.js, jubilee-clasp.js      the five-row bracelet and its clasp, in the Oyster's place, with the same names and duties.
 //   hands.js    'hands'     exactly one child per hand ('hour', 'minute', 'seconds') plus 'cap'; each turned only by rotation.z.
 //   lens.js     'lens'      the lead's: the Cyclops (meshes named 'crystal...') and the enlarged view through it.

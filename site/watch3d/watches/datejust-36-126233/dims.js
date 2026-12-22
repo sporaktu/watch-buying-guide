@@ -111,6 +111,7 @@ const D = {
 /** This size, for the part files. over: what it measures over all, which the heights and radii above must add up to. Then each part file's own figures that differ from the 41's. */
 export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 11.8, lugToLug: 43.48, across: 35.84, date: 1.67 },
   case: { OUT: 11.6, SEAT_R: 17.61, HOLE_R: 14.95, RIM_R: 16.48 },
+  back: { DRUM: 14.4 },
   bezel: { CREST_R: 15.9, LIP_R: 15.51, BEVEL_Z: 8.1, SLIT_R: 17.25, FOOT_Z: 5.75 },
   crystal: { RIM_R: 15.2, RIM_Z: 8.41, LINE_R: 14.83 },
   fluted: { FLUTES: 76, RIDGE: [[15.95, 8.6], [17.31, 7.4]], VALLEY: [[15.7, 8.27], [17.45, 7.14]], LIP: [15.52, 7.98], FOOT_Z: 5.75, SLIT_R: 17.25,
