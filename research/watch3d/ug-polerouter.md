@@ -77,6 +77,9 @@ Bracelet, `timeandwatches/ugpo002_003_bracelet.jpg` turned 18 degrees, and the m
 - The clasp opens as two wings of two hinged frames each, from a centre block with a push tab on each side.
 - At the closing end the two middle bricks give way to a black plate with the U emblem in steel.
 
+Balance: four arms, about a quarter turn apart (71, -22, -105 and 172 degrees on the press picture); the fourth is half hidden under
+the cock.
+
 Orientation of the movement: on the maker's animation the crown lies at about 219 degrees clockwise from the top, the balance
 at 164 and the emblem at 249. The press picture has the balance at 224 and the emblem at 292, about 50 degrees further on, so
 the crown is near 270 there: that picture already stands with 12 at the top, crown on the left, as the back is seen.

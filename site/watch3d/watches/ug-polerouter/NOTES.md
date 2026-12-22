@@ -38,6 +38,11 @@ lume photograph was found.
   and no lettering.
 - The rotor's radius. It measures 11.6 on the maker's picture, but it stands nearer the camera there and could not turn at that size.
   It is 10.85, inside the 11.05 opening cut round it in the bridges, and `checkDims()` fails if it is made too large to turn.
+- The movement's heights: the maker shows it straight on only. One hard fact holds them: the rotor turns the whole way round, so
+  nothing inside its sweep may stand in its way. The lower half of the second barrel and of the grey bridge is hidden by the rotor on
+  every picture and is a guess, as is how far the balance swings. The two casing tabs are left out and their screws kept.
+- The hands stand about 1 mm higher over the dial at the hub than a fit to three tilted pictures suggests. The minute hand has to
+  pass over the date frame, whose own height is an estimate.
 - The bracelet's thickness (2.4 mm), the seam between two rows, and the joints and undersides of the plates at the wrist.
 - The colour the lume glows.
 - The closed clasp. The maker shows it only open, so the lengths of the arms, frames and centre block are read off that picture, good
@@ -57,7 +62,9 @@ lume photograph was found.
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
 - Ribbed ring: at the size visitors see it (about 5 px/mm) 300 ribs fall under a pixel each and beat against the pixels. The shader now
   averages over one whole rib from a fixed start once ribs are that small. It does not show in 2x pictures, so judge the ring at 1x.
-- Clasp, real part: 34,096 triangles in 6 meshes. Measured against the bracelet's real mesh, the folded frames keep at least 0.09 mm of
+- Movement, real part: 63,053 triangles in 23 meshes. Swept through a whole turn in node, the rotor keeps at least 0.12 mm of air to
+  every other part; the check's self-test covers parts below, beside, above and in the way.
+- Clasp, real part: 36,272 triangles in 6 meshes. Measured against the bracelet's real mesh, the folded frames keep at least 0.09 mm of
   air on both halves; pushed 0.4 mm toward the links on purpose, the same check fails.
 - Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
   between crown and case.
