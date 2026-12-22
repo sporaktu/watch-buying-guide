@@ -95,7 +95,16 @@ were chosen from slanted press pictures. The cream is warmer than the real silve
 
 ## Measures
 
-MEASURES
+| | Before | After |
+|---|---|---|
+| Triangles, as the page reports them (shadow passes counted) | 422,565 | 627,453 |
+| Draw calls | 339 | 136 |
+| Geometries, textures | 160, 20 | 97, 20 |
+| Build and first compile on this PC's graphics card | 1.6 s | 1.9 s |
+| Bracelet meshes | 98 | 5 |
+
+The bracelet and clasp are 192,368 of the triangles, counted once; the head, hands and applied parts 107,364. The code
+is ten files and about 2,430 lines, 613 of them the untouched back and movement.
 
 ## Checks run on the finished watch
 
@@ -103,7 +112,9 @@ CHECKS
 
 ## Not checked
 
-NOTCHECKED
+- **Other machines.** Phones, touch, slow graphics cards, and browsers other than Chromium.
+- **The heights against a real watch.** Everything under Estimates was judged from pictures.
+- **The left flank of the bracelet and the inside of the clasp** against a photograph: none shows them clearly.
 
 # The movement behind the back (2026-12-10)
 
