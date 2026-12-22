@@ -80,6 +80,8 @@ function wornNeutral(m) {
 export function makeFinish(M, room) {
   const F = {}, lit = (m, k = 1) => { if (room) { m.envMap = room.steel; m.envMapIntensity = k; } return m; };
   for (const k of ['brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); wornNeutral(F[k]); }
+  // The bracelet's flat centre pieces: the same satin in the room with the dark cards. In the white one each was a single tone, and looked matt.
+  F.brushedFlat = M.brushed.clone(); F.brushedFlat.color.setHex(COL.steel); lit(F.brushedFlat); if (room) F.brushedFlat.envMap = room.pale; wornNeutral(F.brushedFlat);
   // Sloping and round polish catches the case's lamps by itself: a weaker floor, so that no arc of it goes black.
   for (const k of ['polished', 'polishedAO']) F[k] = brightSteel(M[k], room, { home: room && room.steel, keep: 0.4, least: 0.27, wrist: 0.35 });
   F.bright = brightSteel(M.polished, room);

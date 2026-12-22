@@ -111,3 +111,39 @@ Nothing else glows. Neither the chronograph hands nor the small hands carry lume
 
 - The calfskin strap from the box. The serial number under the balance (the maker's picture shows one; it differs on every watch).
 - Setting: the crown does not pull out, and the correctors do nothing.
+
+## Measures
+
+551,555 triangles, 213 draw calls, 126 geometries, 29 textures, no warnings (NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at 2 device
+pixels). On screen 1.7 s after opening. Bracelet: 12 full links and the two half links under the clasp, 160 mm round the wrist, 20.0 mm
+wide at the case and 17.7 at the clasp.
+
+Outline widths on our front view and on the maker's front picture, both in mm at the height of the crown's axis. The maker's lower
+half stands nearer its camera than the upper, so the two halves are averaged:
+
+| Measured | Ours, mm | Maker, mm | Difference |
+|---|---|---|---|
+| Outline 19 mm from the middle | 26.13 | 26.01 (25.63 above, 26.39 below) | +0.5% |
+| Outline 21 mm from the middle | 25.09 | 25.07 (24.56 above, 25.58 below) | +0.1% |
+| Outline 25 mm from the middle | 19.54 | 19.89 (19.52 above, 20.27 below) | -1.8% |
+| Outline 26.5 mm from the middle | 19.26 | 19.66 (19.16 above, 20.17 below) | -2.0% |
+| Middle to the crown's end | 22.73 | 22.89 | -0.7% |
+
+## Checks run on the finished watch
+
+On 2026-12-22, headless Chromium, clock 10:08:30 on 26 November 2026:
+
+- Strict six views in the classic light, in the display case and at night: exit 0, no warnings. 34 close-ups in both lights.
+- No polished part goes black in the six views in the display case (each part found by its own colour, blocks of 10 pixels).
+- Live clock, 9 checks with real pointer presses: the stopwatch starts, stops and resets, the reset does nothing while it runs, the
+  minute hand counts, day, month and date over year's end and a leap day, the rotor swings, and a pinned clock stands still.
+- On the wrist: all four camera stops and dusk, no warnings. Flat dial with and without WebGL: clean console.
+- `checkDims()` and the loop check pass; both were seen to fail on wrong numbers. Hands, dial, markers and crystal clear each other by
+  0.14 mm or more.
+- The GMT-Master II still draws 736,705 triangles in 253 calls; before main's new brushed steel came in, its six views were the same pixel for
+  pixel (within 1 of 255) as before this watch was added.
+- `tools/data.mjs --check` and `tools/embeds.mjs --check` pass.
+
+## Not checked
+
+Frame rate, Firefox, Safari, a phone. The date changing at midnight while the page is open.

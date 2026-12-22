@@ -6,6 +6,7 @@ import { arcRun, lineRun, push, placeRuns } from './solids.js';
 const T = BAND.thick / 2, r = BAND.endR, STEPS = 14;
 export const EDGE = 0.13;                 // [R] the capsules' long edges, just broken: a bright line on the side picture
 const PLAN = 0.34;                        // [R] the capsules' inner corners seen from above
+export const SATIN_BOW = 3.5;            // the same for a brushed flat: enough for a soft sweep from light to dark, as on the maker's picture
 const BOW = 2.4;                          // degrees a flat's normals lean out at its ends, so light slides over it
 export const bandInner = BAND.inner, centreHalf = BAND.centreHalf;
 
@@ -30,7 +31,7 @@ export function centreRuns() {
   const reach = (BAND.linkA - BAND.bar) / 2 - BAND.gap, u = BAND.centreR, l = BAND.centreLow, a = -reach, b = BAND.linkB + reach;
   return [
     arcRun('polished', b - l, -T + l, l, l, -90, 0, 9), lineRun('polished', [b, -T + l], [b, T - u]), arcRun('polished', b - u, T - u, u, u, 0, 90, 6),
-    lineRun('brushed', [b - u, T], [a + u, T], { edgeMat: 'polished' }), arcRun('polished', a + u, T - u, u, u, 90, 180, 6),
+    lineRun('brushedFlat', [b - u, T], [a + u, T], { edgeMat: 'polished', bow: SATIN_BOW }), arcRun('polished', a + u, T - u, u, u, 90, 180, 6),
     lineRun('polished', [a, T - u], [a, -T + l]), arcRun('polished', a + l, -T + l, l, l, 180, 270, 9), lineRun('brushed', [a + l, -T], [b - l, -T], { edgeMat: 'polished' }),
   ];
 }

@@ -38,9 +38,9 @@ export function buildEndlinks({ F, report }) {
   const reach = (BAND.linkA - BAND.bar) / 2 - BAND.gap, u = BAND.centreR, l = BAND.centreLow, b = BAND.linkB + reach, y0 = 18.6;
   const tongue = placeRuns([
     arcRun('polished', b - l, -T + l, l, l, -90, 0, 9), lineRun('polished', [b, -T + l], [b, T - u]), arcRun('polished', b - u, T - u, u, u, 0, 90, 6),
-    lineRun('brushed', [b - u, T], [0, T], { edgeMat: 'polished' }),
+    lineRun('brushedFlat', [b - u, T], [0, T], { edgeMat: 'polished' }),
   ], c.from, c.heading);
-  tongue.push(curveRun('brushed', line(top.end[0], y0, 14), { edgeMat: 'polished' }), lineRun('shadow', [y0, top.z(y0)], [y0, low[1]]), lineRun('brushed', [y0, low[1]], low));
+  tongue.push(curveRun('brushedFlat', line(top.end[0], y0, 14), { edgeMat: 'polished' }), lineRun('shadow', [y0, top.z(y0)], [y0, low[1]]), lineRun('brushed', [y0, low[1]], low));
   tongue.push(...placeRuns([lineRun('brushed', [0, -T], [b - l, -T])], c.from, c.heading));
   bin.add(push(tongue, -centreHalf, centreHalf, { edge: 0.2, cap: 'polished', bow: 2, jitter: 0.13 }));
 
