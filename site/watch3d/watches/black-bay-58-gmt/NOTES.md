@@ -64,3 +64,13 @@ stamps inside the clasp.
 | Bezel, dial print, date | gilt, black on cream | dark |
 
 The night colour (#2be494) is sampled from a press photograph of the watch glowing in the dark.
+
+## Estimates
+
+No source gives these; they were chosen to look right against the pictures. In the code they carry the mark [E].
+
+- Heights inside the watch: the dial (7.2 above the case's underside line), its dome (0.25), the rehaut's top, the rise
+  of the markers (0.36), the depth of the date (0.42), the hands' heights and thickness (0.13), the crystal's thickness.
+- The case: the slope of the polished bevel, the thin polished edge under the flank, the round on the crystal's shoulder.
+- The bracelet: the angle at which it leaves the case (30 degrees down), the share of the clasp on each side of the
+  centre (chosen so the two unequal halves meet level), the gaps between links and rows.
