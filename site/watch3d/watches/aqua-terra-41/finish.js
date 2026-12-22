@@ -88,14 +88,15 @@ function sideLight(x, y, z) {
 /**
  * What the polished centre links mirror. A STATED TRICK, as above: bright all round, with a dark strip every 42 degrees
  * along the band. The links turn by about half that from one to the next, so each shows what it shows on Omega's pictures:
- * a bright top with one dark line near a seam. In the kit's studio every other link went slate grey from end to end.
+ * a bright top with one dark line near a seam. In the kit's studio every other link went slate grey from end to end. The
+ * clasp's two blades mirror it too.
  */
 function centreLight(x, y, z) {
   const a = Math.atan2(z, y) / (42 * Math.PI / 180), f = Math.abs(a - Math.round(a));
   return (0.94 - 0.16 * soft(0, 0.7, -z) - 0.1 * soft(0.5, 1, Math.abs(x))) * (1 - 0.72 * (1 - soft(0.05, 0.17, f)) - 0.16 * soft(0.2, 0.5, f));
 }
 
-/** What the clasp's blades mirror: steel grey square on, lighter toward the outside of the loop, one lamp strip. */
+/** What the clasp's buttons and edges mirror: steel grey square on, lighter toward the outside of the loop, one lamp strip. */
 function claspLight(x, y, z) {
   let v = 0.16 + 0.5 * soft(-0.1, 0.45, -z) * (1 - 0.5 * soft(0.55, 0.8, -z)) + 0.3 * soft(0.45, 0.95, z);
   v += 0.55 * soft(0.45, 0.85, Math.abs(y)) + 0.6 * soft(0.16, 0.26, -z) * (1 - soft(0.36, 0.5, -z));
@@ -132,8 +133,8 @@ export function makeFinish(M, renderer) {
   // and never burn out. Made twice, not copied: a copy of a material does not keep its shader's changes.
   const [claspBlade, claspEngraved] = ['blade', 'engraved'].map((name) => {
     const m = keep(M.polished.clone());
-    Object.assign(m, { envMap: shop.texture, envMapIntensity: 1.4, roughness: 0.1 });
-    m.userData.sparkle = { room: 'sharp', strength: 0.5 };
+    Object.assign(m, { envMap: hall.texture, envMapIntensity: 1, roughness: 0.1 });
+    m.userData.sparkle = { room: 'sharp', strength: 0.7 };
     return calm(eased(m, 0.55, 1, name), 0.12, name);
   });
   claspBlade.vertexColors = true;
