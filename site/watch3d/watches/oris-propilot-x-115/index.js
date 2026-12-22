@@ -73,7 +73,7 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const F = makeFinish(M);
-  const state = { days: 6.35, winding: false, turn: 0 };   // 6.35 days is where the hand stands on the maker's picture
+  const state = { days: 6.25, winding: false, turn: 0 };   // 6.25 days is where the hand stands on the maker's picture
   const only = partsAsked();
   if (only) report.warnings.push(`only these parts were asked for: ${only.join(', ')}`);
   const built = {};

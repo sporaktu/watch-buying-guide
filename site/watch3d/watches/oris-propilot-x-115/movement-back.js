@@ -6,9 +6,9 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, BRUSH_TILE, DEG, TAU } from '../../kit/geo.js';
 import { plate as faceAndEdge, jewel, screw, crossings, hairspring, gearOutline, beat } from '../../kit/finishes.js';
-import { letters, arcLetters } from '../../kit/type.js';
 import { D, BACK_AT } from './dims.js';
 import * as S from './movement-back-shapes.js';
+import { arcSwiss } from './swiss.js';
 
 const { AX, circle } = S;
 const BEVEL = 0.055;                 // [R] the bright line along every edge of the bridges, 0.05 to 0.07 on the close pictures
@@ -96,28 +96,19 @@ function buildText(aniso) {
   const ink = (draw) => { x.save(); x.setTransform(K, 0, 0, -K, size / 2, size / 2); x.fillStyle = x.strokeStyle = '#1b1b1d'; draw(); x.restore(); };
   const quads = [];
   const patch = (pts, z) => { for (let i = 0; i + 1 < pts.length; i++) quads.push([pts[i][0], pts[i + 1][0], pts[i + 1][1], pts[i][1], z]); };
-  // The letters are a narrow grotesque. Jost is wider, so it is set at its natural spacing and drawn in to the measured length.
-  const NAT = { weight: 400, tracking: 0.1 };
-  const put = (ch, cap) => { if (ch !== 'J') { letters(x, ch, cap, NAT); return; } x.lineWidth = cap * 0.115; x.lineCap = 'butt'; x.beginPath(); x.moveTo(cap * 0.14, cap / 2); x.lineTo(cap * 0.14, -cap * 0.24); x.arc(-cap * 0.045, -cap * 0.255, cap * 0.185, 0, -Math.PI * 0.94, true); x.stroke(); };       // Jost's J hardly turns at its foot, the engraved one does
-  const natural = (t, cap) => { if (t === 'J') return cap * 0.5; x.save(); x.globalAlpha = 0; const w = letters(x, t, cap, NAT); x.restore(); return w; };
+  // Thin cut lines, dark inside, with a faint bright line where the lower edge catches the light. A bent line is a wide arc.
+  const cut = (line) => { x.save(); x.translate(0.006, -0.026); x.fillStyle = 'rgba(226,225,220,0.5)'; line(); x.restore(); x.fillStyle = '#26262a'; line(); };
   for (const o of S.TEXT) ink(() => {
-    const [cap, h] = [o.cap, o.cap / 2 + 0.14];
-    if (o.c) {
-      const len = (o.a1 - o.a0) * DEG * o.r, sq = len / natural(o.t, cap);
-      // squeeze round the arc: each letter is narrowed in place
-      const chars = [...o.t], w = chars.map(ch => natural(ch, cap) * sq), gap = (len - w.reduce((a, b) => a + b, 0)) / (chars.length - 1);
-      let s = 0;
-      chars.forEach((ch, i) => { const a = o.a0 + (s + w[i] / 2) / o.r / DEG; x.save(); x.translate(o.c[0] + o.r * Math.sin(a * DEG), o.c[1] + o.r * Math.cos(a * DEG)); x.rotate(-a * DEG); x.scale(sq, 1); put(ch, cap); x.restore(); s += w[i] + gap; });
-      const n = 14, pts = []; for (let i = 0; i <= n; i++) { const a = (o.a0 - 1.5 + (o.a1 - o.a0 + 3) * i / n) * DEG, q = d => [o.c[0] + (o.r + d) * Math.sin(a), o.c[1] + (o.r + d) * Math.cos(a)]; pts.push([q(-h), q(h)]); }
-      patch(pts, 0.008);
-    } else {
-      const [a, b] = o.line, L = Math.hypot(b[0] - a[0], b[1] - a[1]), t = Math.atan2(b[1] - a[1], b[0] - a[0]), sq = L / natural(o.t, cap), chars = [...o.t];
-      const w = chars.map(ch => natural(ch, cap) * sq), gap = (L - w.reduce((p, q) => p + q, 0)) / (chars.length - 1), at = s => { const f = s / L; return [a[0] + (b[0] - a[0]) * f - Math.sin(t) * o.bend * 4 * f * (1 - f), a[1] + (b[1] - a[1]) * f + Math.cos(t) * o.bend * 4 * f * (1 - f)]; };
-      let s = 0;
-      chars.forEach((ch, i) => { const m = s + w[i] / 2, p = at(m), lean = Math.atan(o.bend * 4 * (1 - 2 * m / L) / L); x.save(); x.translate(p[0], p[1]); x.rotate(t + lean); x.scale(sq, 1); put(ch, cap); x.restore(); s += w[i] + gap; });
-      const pts = []; for (let i = 0; i <= 6; i++) { const p = at(-0.15 + (L + 0.3) * i / 6); pts.push([[p[0] + Math.sin(t) * h, p[1] - Math.cos(t) * h], [p[0] - Math.sin(t) * h, p[1] + Math.cos(t) * h]]); }
-      patch(pts, 0.008);
+    const cap = o.cap, h = cap / 2 + 0.14; let c = o.c, r = o.r, a0 = o.a0, a1 = o.a1, inward = false;
+    if (!c) {
+      const [a, b] = o.line, L = Math.hypot(b[0] - a[0], b[1] - a[1]), up = Math.sign(o.bend), n = [-(b[1] - a[1]) / L * up, (b[0] - a[0]) / L * up], sag = Math.abs(o.bend);
+      r = L * L / (8 * sag) + sag / 2; c = [(a[0] + b[0]) / 2 + n[0] * (sag - r), (a[1] + b[1]) / 2 + n[1] * (sag - r)]; inward = up < 0;
+      const mid = Math.atan2(n[0], n[1]) / DEG, half = Math.asin(L / 2 / r) / DEG; a0 = mid - half; a1 = mid + half;
     }
+    cut(() => { x.save(); x.translate(c[0], c[1]); arcSwiss(x, o.t, r, (a0 + a1) / 2, cap, { weight: 0.095, fit: (a1 - a0) * DEG * r, inward }); x.restore(); });
+    const n = 14, more = 0.15 / r / DEG, pts = [], side = inward ? -1 : 1;
+    for (let i = 0; i <= n; i++) { const f = i / n, a = (inward ? a1 + more - (a1 - a0 + 2 * more) * f : a0 - more + (a1 - a0 + 2 * more) * f) * DEG, q = d => [c[0] + (r + d * side) * Math.sin(a), c[1] + (r + d * side) * Math.cos(a)]; pts.push([q(-h), q(h)]); }
+    patch(pts, 0.008);
   });
   // plus, minus and five dots on the balance cock, cut with a round tool; turned with the index
   ink(() => {
@@ -137,8 +128,7 @@ function buildText(aniso) {
   return mesh;
 }
 
-export async function buildRear({ M, F, renderer, frozen, report, state }) {
-  await document.fonts.load('400 40px Jost').catch(() => null);
+export function buildRear({ M, F, renderer, frozen, report, state }) {
   const group = new THREE.Group(); group.name = 'calibre back';
   group.rotation.y = Math.PI; group.position.z = D.bridgeZ;
   const own = makeOwn(F), b = new Bin();

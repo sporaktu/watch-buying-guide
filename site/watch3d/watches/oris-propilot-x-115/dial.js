@@ -4,10 +4,11 @@
 import * as THREE from '../../vendor/three.module.js';
 import { merge, lathe } from '../../kit/geo.js';
 import { plate } from '../../kit/finishes.js';
-import { letters, arcLetters, polar as polarAt } from '../../kit/type.js';
+import { polar as polarAt } from '../../kit/type.js';
 import { D } from './dims.js';
 import { tile, COL } from './finish.js';
-import { PLATE, SEC_PLATE, BAND, SEC, PWR, MINUTES, SECONDS, RESERVE, HOURS, ORIS, LINES, CURVED, FIGURES, FIGURE_CAP } from './dial-shapes.js';
+import { swiss, arcSwiss } from './swiss.js';
+import { PLATE, SEC_PLATE, BAND, SEC, PWR, MINUTES, SECONDS, RESERVE, HOURS, ORIS, LINES, CURVED, FIGURES, FIGURE } from './dial-shapes.js';
 import { reserveHand, reserveDeg } from './hands.js';
 
 const Z = D.dialZ, BEVEL = 0.04;      // [M] the light line along every edge is 0.03 to 0.05 wide on the close pictures
@@ -86,19 +87,19 @@ function groovesOn(material, renderer) {
 /** All words and figures on one texture, each on its own small sheet: [width, height, middle, turn (radians), z, draw]. */
 function print(renderer) {
   const white = '#' + COL.print.toString(16).padStart(6, '0'), ink = '#' + COL.ink.toString(16).padStart(6, '0'), list = [];
-  for (const l of LINES) list.push([l.fit + 0.4, l.cap + 0.3, l.at, 0, Z + INK, x => { x.fillStyle = white; letters(x, l.text, l.cap, { fit: l.fit, weight: 500 }); }]);
+  for (const l of LINES) list.push([l.fit + 0.4, l.cap + 0.3, l.at, 0, Z + INK, x => { x.fillStyle = white; swiss(x, l.text, l.cap, { fit: l.fit, weight: l.weight }); }]);
   for (const w of CURVED) {
     const at = polarAt(w.r, w.deg);
-    list.push([w.fit + 0.5, w.cap + 0.7, at, 0, Z + INK, x => { x.fillStyle = white; x.translate(-at[0], -at[1]); arcLetters(x, w.text, w.r, w.deg, w.cap, { fit: w.fit, weight: 500, inward: true }); }]);
+    list.push([w.fit + 0.5, w.cap + 0.7, at, 0, Z + INK, x => { x.fillStyle = white; x.translate(-at[0], -at[1]); arcSwiss(x, w.text, w.r, w.deg, w.cap, { fit: w.fit, weight: w.weight, inward: true }); }]);
   }
   for (const [t, r, deg, black, flip] of FIGURES) {
     const p = polarAt(r, deg);
-    // the figures on the watch are narrow: Jost's are drawn in to 0.74 of their width
     // the black ones bring a piece of the white under them along: on clear ground they went pale from a little way off
-    const size = black ? [t.length > 1 ? 0.92 : 0.62, 0.98] : [1.3, 1.2];
+    const size = black ? [t.length > 1 ? 1.02 : 0.62, 0.98] : [1.3, 1.2];
     list.push([...size, [PWR[0] + p[0], PWR[1] + p[1]], -deg * Math.PI / 180 + (flip ? Math.PI : 0), Z + INK * (black ? 2 : 1), x => {
       if (black) { x.fillStyle = white; x.fillRect(-1, -1, 2, 2); }
-      x.fillStyle = black ? ink : white; x.scale(0.74, 1); letters(x, t, FIGURE_CAP, { tracking: 0.02, weight: black ? 600 : 500 });
+      x.fillStyle = black ? ink : white;
+      swiss(x, t, FIGURE.cap, { width: FIGURE.width, weight: black ? FIGURE.black : FIGURE.weight, ...(t.length > 1 ? { fit: FIGURE.ten } : {}) });
     }]);
   }
   const S = 2048, k = 300, c = document.createElement('canvas'), x = c.getContext('2d'), quads = [];

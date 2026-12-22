@@ -23,7 +23,9 @@ export function round(p, steps = 5) {
   }
   return out;
 }
-const O = [0, 0], BAR = [-0.92, 6.02], BAL = [-1.02, -11.84];
+// BAR and BAL are AT.barrel and AT.balance of dims.js, repeated so that this file stands alone.
+// NOT IN DIMS: plate faces at z 5.8 (main plate), 6.5 (bridge over the train), 4.1 and 4.75 (ledges), 4.9 (ground plate at 5).
+const O = [0, 0], BAR = [-0.92, 6.02], BAL = [-1.02, -11.82];
 
 /** z 5.8: the main plate's face. It is one piece: the rim, the barrel bridge with its A, the arms and the plate at 8 to 9. */
 export const MAIN = {
@@ -91,7 +93,7 @@ export const WHEELS = {
   reserveA: { at: [3.22, -2.16], r: 2.98, z: 6.92, teeth: 54 }, reserveB: { at: [3.72, -6.46], r: 4.4, z: 6.08, teeth: 70 }, reserveC: { at: [7.5, -7.4], r: 2.3, z: 5.3, teeth: 40 },
   seconds: { at: [-6.19, -5.61], r: 2.45, z: 5.15, teeth: 84 }, pinion: { at: [9.62, 0.22], r: 0.86, z: 4.75, teeth: 14 },
 };
-/** The barrel: heights and radii fitted on four pictures. Its cover has five arms, one at 148 degrees when the clock stands as pictured. */
+/** NOT IN DIMS: the barrel's radii and heights, fitted on four pictures. Its cover has five arms, one at 148 degrees when the clock stands as pictured. */
 export const BARREL = { at: BAR, ringIn: 8.85, ringOut: 10.22, tip: 10.7, teeth: 104, face: 4.5, gearZ: 3.85, back: 1.0, arms: 5, armW: 0.85, armAt: 148 };
 /** z 5.5: the setting parts at 4 to 5. Their ends under the dial's scale are joined up [E]. */
 export const LEVERS = {
@@ -110,11 +112,13 @@ export const GROUND = {
   plate: { outline: round([[5.0, -12.3], [5.9, -11.5], [6.35, -10.75, 0.3], [7.3, -10.0], [8.6, -8.9, 0.3], [9.3, -8.2, 0.3], [11.0, -7.4], [13.6, -6.0], ...arc(O, 16.1, -23, -72, 24)]),
     holes: [round([[7.1, -10.95, 0.3], [7.7, -10.4, 0.3], [8.3, -10.5, 0.2], [8.75, -11.4, 0.2], [8.45, -12.15, 0.3], [7.7, -12.35, 0.3], [7.05, -11.8, 0.3]]), ring([6.45, -13.0], 0.35, 20)] },
 };
-/** A bearing seen dimly under the reserve scale's edge on 10019 alone; its height is an estimate [E]. */
-export const DEEP_RUBY = { at: [9.27, -5.25], r: 0.55, R: 0.92, z: 4.9 };
+/** z 4.9: a bearing seen dimly under the reserve scale's edge on 10019 alone; its height is an estimate [E]. */
+export const DEEP_RUBY = { stone: { at: [9.46, -5.25], r: 0.4 }, boss: { at: [9.46, -5.25], r: 0.68 } };
 /** Places at the left where ww_HighRes_10019.jpg shows its white ground straight through the calibre, drawn at z 4.5.
  *  That picture looks in at a slant: a point of the same line of sight lies 0.187 further left and 0.149 higher for each mm deeper. */
+// Their barrel side runs just outside the tips of its teeth, as seen on that line of sight.
+const TIPS = [[BAR[0] + 0.17, BAR[1] - 0.134], 10.81];
 export const THROUGH = {
-  ten: { outline: round([[-10.95, 8.45], [-11.75, 9.1, 0.3], [-11.65, 9.5], [-10.1, 10.95], [-10.4, 9.9]]) },
-  nine: { outline: round([[-11.3, 4.95], [-12.85, 5.9, 0.25], [-13.2, 5.75, 0.2], [-13.75, 4.35, 0.2], [-13.7, 3.95], [-12.15, 2.95, 0.2], [-12.0, 2.5], [-12.15, 1.05], [-10.45, 2.05], [-10.95, 3.4]]) },
+  ten: { outline: round([[-11.75, 9.1, 0.3], [-11.65, 9.5], ...arc(...TIPS, 151, 166, 10)]) },
+  nine: { outline: round([...arc(...TIPS, 201, 185, 10), [-12.85, 5.9, 0.25], [-13.2, 5.75, 0.2], [-13.75, 4.35, 0.2], [-13.7, 3.95], [-12.15, 2.95, 0.2], [-12.0, 2.5], [-12.15, 1.05]]) },
 };

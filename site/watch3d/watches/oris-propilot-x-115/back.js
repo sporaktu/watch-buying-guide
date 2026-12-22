@@ -3,9 +3,9 @@
 // as a whole. Angles are degrees clockwise from 12 as seen from the back, read off the maker's back picture (g11371).
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge, BRUSH_TILE, DEG, TAU } from '../../kit/geo.js';
-import { letters } from '../../kit/type.js';
 import { D } from './dims.js';
 import { soften } from './movement-back-shapes.js';
+import { swiss } from './swiss.js';
 
 const RIM = -D.backRimZ;            // height of the ring beside the glass
 // NOT IN DIMS: the ridge's height. dims.js has its radius only; the ridge line runs straight on all four back pictures at this height.
@@ -75,6 +75,11 @@ function buildRing() {
       if (side > 0) { wall.reverse(); bev.reverse(); }
       blast.push(facets([wall])); edge.push(facets([bev]));
     }
+    // the small mitre where the two broken edges meet at each inner corner
+    for (const side of [1, -1]) {
+      const zt = rimZ(SLOT_R0), q = (s, r, z) => p(side * s, yOf(r, s), z), m = [q(h, SLOT_R0, zt - BEV), q(h, SLOT_R0 - BEV, zt), q(h + BEV, SLOT_R0 - BEV, zt), q(h + BEV, SLOT_R0, zt)];
+      edge.push(facets([side > 0 ? m : m.reverse()]));
+    }
     // inner wall and floor
     const inner = [], lip = [], floor = [];
     for (let i = 0; i < 6; i++) {
@@ -121,7 +126,7 @@ function buildText(F, aniso) {
     const len = deg * DEG * TEXT_R, halfW = len / 2 + 0.12, halfH = CAP / 2 + 0.12;
     x.save(); x.translate(W / 2, (i + 0.5) * ROW); x.scale(K, -K); x.fillStyle = '#fff'; x.strokeStyle = '#fff';
     if (text === '-') x.fillRect(-0.15, -0.06, 0.3, 0.12);        // the point between ORIS and SWISS is a short dash
-    else { x.lineWidth = 0.02; letters(x, text, CAP, { weight: 400, fit: len }); }
+    else swiss(x, text, CAP, { weight: 0.13, width: 1, fit: len });        // letters of full width, set wide apart
     x.restore();
     const n = Math.max(2, Math.ceil(deg / 2)), k = (coneZ(TEXT_R + 0.5) - coneZ(TEXT_R - 0.5)), run = 1 / Math.hypot(1, k);
     geos.push(gridGeo(2, n + 1, (a, j, o) => {
@@ -149,8 +154,7 @@ function buildText(F, aniso) {
   return new THREE.Mesh(join(geos), m);
 }
 
-export async function buildBack({ M, F, renderer, report }) {
-  await document.fonts.load('400 40px Jost').catch(() => null);
+export function buildBack({ M, F, renderer, report }) {
   const group = new THREE.Group();
   group.rotation.y = Math.PI;
   const own = [], g = buildRing(), blast = F.tiBlast.clone();        // slots and grooves are blasted: the same metal with its pits

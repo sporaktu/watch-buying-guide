@@ -10,12 +10,9 @@ import { D } from './dims.js';
 
 const RAD = Math.PI / 180;
 
-// NOT IN DIMS: the centres of the two small dials. dims.js has (-6.19, -5.61) and (7.55, -0.04), read before the plane was
-// set by the strokes. Fitted to the seconds strokes on five pictures and to the reserve's white arc on five pictures.
-export const SEC = [-6.07, -5.51];
-export const PWR = [7.51, 0.02];
-// NOT IN DIMS: lengths of three hands on the same plane (dims.js: 15.55, 4.0, 6.3). [M] within 0.08
-export const MINUTE_LEN = 15.78, SEC_LEN = 3.88, PWR_LEN = 6.22;
+// The centres of the two small dials, fitted to the seconds strokes and to the reserve's white arc on five pictures.
+export const SEC = [D.secX, D.secY];
+export const PWR = [D.pwrX, D.pwrY];
 
 /** Clock angle of the reserve's mark for each number of days left, 0 to 10. [M] read on both pictures, within 0.3. */
 export const PWR_DEG = [212, 166, 128, 96.2, 70.2, 50.1, 32.1, 15.2, -0.7, -15.7, -29.6];
@@ -171,12 +168,13 @@ export const RESERVE = [
   // line and sector in one piece, joined at the 0
   [...arc(PWR, P_OUT, 130.9, 212.5), ...arc(PWR, P_SEC[0], 212.5, 165.9), ...arc(PWR, P_SEC[1], 165.9, 205.2), ...arc(PWR, P_IN, 205.2, 130.9)].map(p => [p[0], p[1]]),
 ];
-/** The figures: text, middle (radius, clock angle), black or white, tops to the middle or away. [M] */
+/** The figures: text, middle (radius, clock angle), black or white, tops to the middle or away. [M] on four pictures. */
 export const FIGURES = [
-  ['10', 6.97, -29.7, true, false], ['9', 6.97, -15.7, false, false], ['8', 6.97, -0.7, false, false], ['7', 6.97, 15.3, false, false], ['6', 6.97, 32.2, false, false],
-  ['5', 6.97, 50.0, false, false], ['4', 6.97, 70.3, false, false], ['3', 6.97, 96.2, false, true], ['2', 6.97, 127.9, false, true], ['1', 6.97, 162.6, false, true], ['0', 6.98, 208.8, true, true],
+  ['10', 6.95, -29.96, true, false], ['9', 6.945, -15.8, false, false], ['8', 6.955, -0.77, false, false], ['7', 6.96, 15.33, false, false], ['6', 6.94, 32.28, false, false],
+  ['5', 6.95, 50.28, false, false], ['4', 6.935, 70.23, false, false], ['3', 6.94, 96.46, false, true], ['2', 6.955, 128.2, false, true], ['1', 6.985, 162.94, false, true], ['0', 7.0, 208.95, true, true],
 ];
-export const FIGURE_CAP = 0.9;       // [M]
+/** Their lettering for swiss.js: narrow, 0.46 wide and 0.9 high; the 10 is 0.97 long. [M] */
+export const FIGURE = { cap: 0.9, width: 0.687, weight: 0.13, black: 0.15, ten: 0.97 };
 
 /** Hour blocks of lume. [M] 0.44 wide, 14.9 to 16.14; 3 is short, 12 is double with slanted feet. */
 export const HOURS = [];
@@ -205,12 +203,12 @@ export const ORIS = [
 
 /** Print set in type: text, middle, height of its capitals, length. [M] */
 export const LINES = [
-  { text: 'BIG CROWN', at: [0, -9.3], cap: 0.6, fit: 4.84 },
-  { text: 'PROPILOT X', at: [0.01, -10.3], cap: 0.61, fit: 4.92 },
-  { text: '10 DAYS', at: [10.86, -1.04], cap: 0.78, fit: 4.2 },
+  { text: 'BIG CROWN', at: [0, -9.28], cap: 0.64, fit: 4.85, weight: 0.115 },
+  { text: 'PROPILOT X', at: [0, -10.3], cap: 0.64, fit: 4.92, weight: 0.115 },
+  { text: '10 DAYS', at: [10.86, -1.06], cap: 0.82, fit: 4.13, weight: 0.115 },
 ];
 /** The same along the edge: middle by clock angle, tops to the middle. [M] */
-export const CURVED = [{ text: 'SWISS', deg: 186.05, r: 15.07, cap: 0.5, fit: 2.18 }, { text: 'MADE', deg: 173.95, r: 15.07, cap: 0.5, fit: 2.02 }];
+export const CURVED = [{ text: 'SWISS', deg: 186.05, r: 15.07, cap: 0.5, fit: 2.18, weight: 0.125 }, { text: 'MADE', deg: 173.95, r: 15.07, cap: 0.5, fit: 2.02, weight: 0.125 }];
 
 // --------------------------------------------------------------------------------------------------------- the hands
 
@@ -224,15 +222,15 @@ function blade({ tail, tailEnd, hubR, neck, neckAt, shoulder, wide, wideAt, tip,
   return rounded(both(right));
 }
 const HOUR = { tail: 0.765, tailEnd: -1.62, hubR: 1.24, neck: 0.79, neckAt: 1.02, shoulder: 1.76, wide: 1.2, wideAt: 2.22, tip: 0.765, tipAt: 9.4, len: D.hourLen };
-const MINUTE = { tail: 0.665, tailEnd: -1.48, hubR: 1.06, neck: 0.665, neckAt: 0.92, shoulder: 1.75, wide: 1.075, wideAt: 2.2, tip: 0.575, tipAt: 15.2, len: MINUTE_LEN };
+const MINUTE = { tail: 0.665, tailEnd: -1.48, hubR: 1.06, neck: 0.665, neckAt: 0.92, shoulder: 1.75, wide: 1.075, wideAt: 2.2, tip: 0.575, tipAt: 15.2, len: D.minuteLen };
 // `window` is the long opening in the frame, `core` the body under it that shows white there.
 export const HANDS = {
   // [M] the hour hand is 2.4 wide at its shoulder, the minute hand 2.15
   hour: { outline: blade(HOUR), core: blade(HOUR, 0.12), window: rounded(both([[0.54, 2.02, 0.12], [0.815, 2.34, 0.12], [0.395, 9.22, 0.1], [0, 9.68, 0.06]])) },
   minute: { outline: blade(MINUTE), core: blade(MINUTE, 0.12), window: rounded(both([[0.29, 1.88, 0.1], [0.69, 2.26, 0.12], [0.225, 14.98, 0.1], [0, 15.3, 0.06]])) },
   // [M] the front part of both small hands is white from `white` to the tip
-  seconds: { outline: blade({ tail: 0.33, tailEnd: -1.72, hubR: 0.72, neck: 0.31, neckAt: 0.67, shoulder: 1.1, wide: 0.345, wideAt: 1.12, tip: 0.36, tipAt: 3.3, len: SEC_LEN }), white: 1.1 },
-  reserve: { outline: blade({ tail: 0.33, tailEnd: -2.02, hubR: 0.83, neck: 0.335, neckAt: 0.78, shoulder: 0.98, wide: 0.345, wideAt: 1.0, tip: 0.345, tipAt: 5.75, len: PWR_LEN }), white: 1.0 },
+  seconds: { outline: blade({ tail: 0.33, tailEnd: -1.72, hubR: 0.72, neck: 0.31, neckAt: 0.67, shoulder: 1.1, wide: 0.345, wideAt: 1.12, tip: 0.36, tipAt: 3.3, len: D.secHand }), white: 1.1 },
+  reserve: { outline: blade({ tail: 0.33, tailEnd: -2.02, hubR: 0.83, neck: 0.335, neckAt: 0.78, shoulder: 0.98, wide: 0.345, wideAt: 1.0, tip: 0.345, tipAt: 5.75, len: D.pwrHand }), white: 1.0 },
 };
 export const CAP_R = 0.44;           // [M] the polished cap over the axis
 export const CAP_HOLE = circle(O, 0.485, 40);   // [M] the hole it stands in: a dark line shows round it

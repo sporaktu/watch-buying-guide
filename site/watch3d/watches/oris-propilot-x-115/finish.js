@@ -10,7 +10,7 @@ import { BRUSH_TILE } from '../../kit/geo.js';
 /** Colours read off the pictures, sRGB: medians of evenly lit areas (research/watch3d/oris-propilot-x-115.md). */
 export const COL = {
   ti: 0xa3a19e,         // brushed titanium of case and bracelet: (146,143,139) to (208,208,208) on the maker's pictures
-  dial: 0x515153,       // the blasted, dark grey dial plate: (86..123) on every picture, a trace of violet in warm light
+  dial: 0x5a5a5d,       // the blasted, dark grey dial plate: (86..123) on every picture, a trace of violet in warm light
   flange: 0x646466,     // the sloped ring round it, the same finish a little lighter
   bridge: 0xb3b2ae,     // blasted bridges of the calibre: (172,170,165) to (197,197,197)
   steel: 0xc2c3c5,      // screws, steel wheels, springs

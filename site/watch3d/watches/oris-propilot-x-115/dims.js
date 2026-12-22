@@ -30,15 +30,15 @@ export const D = {
   // --- dial ---
   dialR: 17.0,          // [E] the plate runs under the flange
   tickR: 15.65,         // [R] middle of the minute strokes; the scale of every front measurement
-  secX: -6.19, secY: -5.61,         // [R3] small seconds, at half past seven [M]
-  secRingIn: 3.1, secRingOut: 4.5,  // [R] its ring
-  pwrX: 7.55, pwrY: -0.04,          // [R3] power reserve, at 3 [M]
+  secX: -6.07, secY: -5.51,         // [R3] small seconds, at half past seven [M]
+  secRingIn: 2.98, secRingOut: 4.53,  // [R] its ring
+  pwrX: 7.51, pwrY: 0.02,          // [R3] power reserve, at 3 [M]
   // --- hands: lengths from their own axes, and heights of their undersides and tops ---
-  secHand: 4.0, secHandZ: 7.92, secHandTop: 8.05,     // [R], [R3]
-  pwrHand: 6.3, pwrHandZ: 7.92, pwrHandTop: 8.05,     // [R], [R3]
+  secHand: 3.88, secHandZ: 7.92, secHandTop: 8.05,     // [R], [R3]
+  pwrHand: 6.22, pwrHandZ: 7.92, pwrHandTop: 8.05,     // [R], [R3]
   smallHubTop: 8.13,    // [R3] tops of the two small hands' hubs
   hourLen: 10.25, hourZ: 8.24, hourTop: 8.42,         // [R], [E]
-  minuteLen: 15.55, minuteZ: 8.53, minuteTop: 8.7,    // [R], [E]
+  minuteLen: 15.78, minuteZ: 8.53, minuteTop: 8.7,    // [R], [E]
   capTop: 8.85,         // [R3] the polished cap over the hands' axis
   // --- mid-case, lugs, end link: corners in the +x, +y quarter; the other three are mirrored ---
   lugGap: 11.05,        // [M] 22 between the lugs, and a hairline

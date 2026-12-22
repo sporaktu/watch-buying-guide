@@ -215,7 +215,10 @@ export function buildFront({ F, frozen, state }) {
   slab(T.strip.outline, [S.ring(T.screwPoint.at, 0.68, 40)], 6.72, 7.05, { bevel: 0.05 }); sunk(T.screwPoint.at, 0.68, 0.5, 7.05, -75);
 
   // a bearing deep in the shade between the levers and the reserve's wheels: a dark boss with its stone
-  { const b = S.DEEP_RUBY; turned('dark', b.at, [[[0.001, 3.4], [b.R, 3.4]], [[b.R, 3.4], [b.R, b.z - 0.05]], [[b.R, b.z - 0.05], [b.R - 0.06, b.z]], [[b.R - 0.06, b.z], [b.r + 0.06, b.z - 0.02]]], 40); stone(b.at, b.r, b.z, 0.16); }
+  {
+    const { at, r } = S.DEEP_RUBY.stone, R = S.DEEP_RUBY.boss.r, z = 4.9;
+    turned('dark', at, [[[0.001, 3.4], [R, 3.4]], [[R, 3.4], [R, z - 0.05]], [[R, z - 0.05], [R - 0.06, z]], [[R - 0.06, z], [r + 0.06, z - 0.02]]], 40); stone(at, r, z, 0.12);
+  }
 
   // --- the setting parts at 5: polished steel over a ground plate ---
   slab(S.GROUND.plate.outline, S.GROUND.plate.holes, 4.45, 4.9);
@@ -299,7 +302,7 @@ export function buildFront({ F, frozen, state }) {
     drum.rotation.z = TAU * ((h / 15) % 1);                                      // about sixteen turns in ten days
     // the reserve's train follows the spring: its second wheel makes three quarters of a turn over the ten days [E]
     const a = -0.75 * TAU * (state.days - 6.35) / 10;
-    wheels.reserveB.rotation.z = a; wheels.reserveA.rotation.z = -a * W.reserveB.teeth / W.reserveA.teeth; wheels.reserveC.rotation.z = -a * W.reserveB.teeth / 10;
+    wheels.reserveB.rotation.z = a; wheels.reserveA.rotation.z = -a * W.reserveB.teeth / W.reserveA.teeth; wheels.reserveC.rotation.z = -a * W.reserveB.teeth / 10;   // geared up through a pinion taken as ten leaves, which no picture shows [E]
     slide.rotation.z = state.turn; wheels.pinion.rotation.z = state.turn * 22 / W.pinion.teeth; arbor.rotation.z = -state.turn / 6;
     if (Math.abs(state.days - shown) >= 0.02) { coil.set(state.days); shown = state.days; }
   };
