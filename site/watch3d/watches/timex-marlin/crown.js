@@ -6,8 +6,8 @@ import { sheet, geometry, rounded, turned, span, mix } from './case.js';
 const TEETH = 30;                        // NOT IN DIMS: [R] slenderwrist-4 unrolled: 30 crests round; quillandpad-1: 0.50 mm from tooth to tooth in the middle, which makes 31
 const DEEP = 0.12;                       // NOT IN DIMS: [R] the same two pictures: a valley lies 0.09 to 0.13 under the crests
 const CREST = 0.66;                      // NOT IN DIMS: [R] quillandpad-1: the flat of a crest takes two thirds of the pitch
-const RIM = 17.9, SLANT = 0.11;          // [R] dims: the teeth end here; NOT IN DIMS: [R] quillandpad-1: both ends of each tooth are cut back by about 0.1
-const DOME = 0.24;                       // NOT IN DIMS: [R] maker 0002: the cap's upright wall is about 0.28 high and its dome 0.2
+const RIM = 17.75, SLANT = 0.11;         // NOT IN DIMS: [R] maker front 17.7, quillandpad-1 17.62, slenderwrist-4 17.9: the teeth end here; [R] quillandpad-1: both ends of each tooth are cut back by about 0.1
+const DOME = 0.34;                       // NOT IN DIMS: [R] maker 0002, maker front: the cap stands 0.6 out of the teeth, its dome a third of that
 
 export async function buildCrown({ F, D, report }) {
   const group = new THREE.Group(), R = D.crownR, V = R - DEEP, pitch = 2 * Math.PI / TEETH, h = pitch * CREST / 2; group.name = 'crown';
@@ -26,9 +26,9 @@ export async function buildCrown({ F, D, report }) {
   // --- the cap: a groove, a short upright wall, a small round and the dome
   const C = D.crownCapR, top = D.crownX1, ball = ((C - 0.1) ** 2 + DOME ** 2) / (2 * DOME), wall = top - DOME;
   const dome = span(C - 0.1, 0, 22).map((r) => [r, top - ball + Math.sqrt(ball * ball - r * r), r / ball, Math.sqrt(1 - (r / ball) ** 2)]);
-  const cap = turned([...rounded([[C, x1 - 0.06], [C, wall - 0.02, 0.09], [C - 0.1, wall]], 5).slice(0, -1), ...dome], 96);
+  const cap = turned([...rounded([[C, x1 - 0.06], [C, wall - 0.03, 0.12], [C - 0.1, wall]], 5).slice(0, -1), ...dome], 96);
   // --- the neck down to the pocket's floor
-  const neck = turned([[1.9, 15.6, 1, 0], [1.9, x0 + 0.1, 1, 0]], 48);
+  const neck = turned([[1.25, 15.6, 1, 0], [1.25, x0 + 0.1, 1, 0]], 48);
 
   const mesh = new THREE.Mesh(geometry([teeth, slant(x0, -1), slant(x1, 1), face, under, cap]), F.steelAO), dark = new THREE.Mesh(geometry(neck), F.dark);
   mesh.name = 'crown steel'; dark.name = 'crown neck';

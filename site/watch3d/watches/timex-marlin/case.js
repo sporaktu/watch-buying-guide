@@ -92,8 +92,11 @@ const DIP = 0.155;                       // NOT IN DIMS: [E] the notch's bottom 
 const KNEE = 13.1, ROOT_Y = 12.6, ROOT_Z = 1.5;      // NOT IN DIMS: [R] side: under the lug's root the lower edge turns down at y 13.1 and ends at (12.6, 1.5)
 const FACET = 46.6;                      // NOT IN DIMS: [R] side: the small bright facet at the root starts 46.6 degrees from 3 o'clock, from the crease to the foot
 const FILLET = 0.35;                     // NOT IN DIMS: [R] quillandpad-1: the rounded corner between the lug's inner face and the case
-// NOT IN DIMS: the crown's pocket, [R] side, every point put on the case's own surface: floor at x 15.74, and half its outline as [y, height over the crown's middle]
-const FLOOR = 15.74, POCKET = [[1.4, 2.16], [2.4, 1.26], [3.0, 0], [2.4, -1.3], [1.24, -2.32]];
+// NOT IN DIMS: the crown's pocket. [R] side: half its outline as [y, height over the crown's middle]. [R] maker front, quillandpad-1, maker 0002: seen
+// from above it is a shallow round cradle that hugs the teeth. Its edge on the slope lies at x 15.9 to 16.1 in the middle and falls back 0.18 at y 1.9,
+// and only 0.2 to 0.3 is dark before the teeth. [E] the lean of its floor, which turns a polished face up to the light there
+const FLOOR = 15.9, DISH = 16.38, bed = (y, h) => { const at = 15.98 + 0.045 * y * y; return Math.max(at, Math.min(DISH, at + 2.02 + 0.13 * y * y - Math.hypot(y, h))); };
+const POCKET = [[1.4, 2.16], [2.4, 1.26], [3.0, 0], [2.4, -1.3], [1.24, -2.32]];
 
 // ------------------------------------------------------------------------------------------ one lug, at +x +y
 
@@ -166,7 +169,7 @@ export async function buildCase({ F, D, report }) {
   const slopeR = (z) => D.girdleR + (z - D.girdleZ) * (D.lipR - D.girdleR) / (D.lipZ - D.girdleZ), r2 = (p) => Math.hypot(p[0], p[1]);
   // --- the body, turned in one piece, and the crown's pocket cut into it
   const line = rounded([[D.backR + 0.07, 0.3], [D.backR + 0.07, D.footZ, 0.03], [D.footR, D.footZ, 0.05], [D.creaseR, D.creaseZ, 0.55], [D.girdleR, D.girdleZ, 0.06], ...span(0, 1, 5).slice(1, -1).map((t) => [mix(D.girdleR, D.lipR, t), mix(D.girdleZ, D.lipZ, t)]), [D.lipR, D.lipZ, 0.04], [D.lipR - 0.01, D.lipZ - 0.45]]);
-  const inPocket = [(p) => FLOOR - p[0]];      // all of them negative inside the pocket
+  const inPocket = [(p) => bed(p[1], p[2] - D.crownZ) - p[0]];      // all of them negative inside the pocket
   POCKET.slice(0, -1).forEach(([y0, h0], i) => { const [y1, h1] = POCKET[i + 1], n = unit([h0 - h1, y1 - y0]); for (const s of [1, -1]) inPocket.push((p) => (s * p[1] - y0) * n[0] + (p[2] - D.crownZ - h0) * n[1]); });
   const body = turned(line, 320), beside = (p) => p[0] - 14;
   { const [right, left] = split(body, beside); steel.push(left, cut(right, ...inPocket)); }
@@ -176,7 +179,8 @@ export async function buildCase({ F, D, report }) {
     const [y1, h1] = POCKET[i + 1], n = unit([h0 - h1, y1 - y0]), a = i ? 0 : -0.4;
     shaded.push(keep(sheet(span(FLOOR, D.girdleR + 0.1, 5).map((x) => span(a, 1, 8).map((t) => [[x, s * mix(y0, y1, t), D.crownZ + mix(h0, h1, t)], [0.06, -s * n[0], -n[1]], mix(0.42, 0.95, (x - FLOOR) / 1.3)]))), ...inBody));
   });
-  shaded.push(keep(sheet(span(-3.05, 3.05, 30).map((y) => span(-2.6, 2.7, 26).map((h) => [[FLOOR, y, D.crownZ + h], [1, 0.05 * y, 0.05 * h], mix(0.3, 0.75, smooth((Math.hypot(y, h) - 1.7) / 0.9))]))), ...inPocket.slice(1).map((f) => (p) => -f(p)), ...inBody));
+  const lean = (y, h, e = 0.03) => unit([1, (bed(y - e, h) - bed(y + e, h)) / (2 * e), (bed(y, h - e) - bed(y, h + e)) / (2 * e)]);
+  shaded.push(keep(sheet(span(-3.05, 3.05, 72).map((y) => span(-2.6, 2.7, 64).map((h) => [[bed(y, h), y, D.crownZ + h], lean(y, h), mix(0.3, 1, smooth((Math.hypot(y, h) - 1.45) / 0.6))]))), ...inPocket.slice(1).map((f) => (p) => -f(p)), ...inBody));
 
   // --- the four lugs
   const lug = makeLug(D);

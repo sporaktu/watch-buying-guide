@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "28c45b2e92725b5d",
-  "sha": "54d17913a8a287fa"
+  "sha": "72aceacf0cf99f19"
  },
  "watches": {
   "navitimer": {
@@ -239,6 +239,10 @@
   "stowa-marine-41": {
    "input": "01a34c4e4072fad9",
    "sha": "5bd4a084c5d26eb3"
+  },
+  "timex-marlin": {
+   "input": "452d8d3716ea512b",
+   "sha": "061ff0ec44674439"
   }
  },
  "brands": {
