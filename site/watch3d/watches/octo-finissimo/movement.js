@@ -27,37 +27,39 @@ const RHODIUM = 0xe6e2dc;            // the studio's light from behind is a litt
 const SWING = 4.6;                   // radians either way [E]
 const MIN = 60000;
 
-/** Straight stripes as this maker cuts them: slanting, nearly straight tool marks, steep on the left of a band; each band leans, so it
+/** Straight stripes as this maker cuts them: fine, close, nearly straight tool marks, 64 degrees down to the right at the left of a band
+ *  and 56 at its right [R]; each band leans, so it
  *  is bright along one side and in shade along the other, and changes sides as the watch is turned. */
 function stripesOf(K) {
-  const m = K.stripes({ width: len(P.STRIPE.pitch), angle: -90 * DEG, centre: px([P.STRIPE.x, P.AXIS[1]]), dish: 0.09, arc: 4, roughness: 0.3, tone: 0.3, relief: 0.065, color: RHODIUM });
+  const m = K.stripes({ width: len(P.STRIPE.pitch), angle: -90 * DEG, centre: px([P.STRIPE.x, P.AXIS[1]]), dish: 0.09, arc: 14, roughness: 0.3, tone: 0.26, relief: 0.06, color: RHODIUM });
   const base = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeCompile = (s, r) => {
     base(s, r);
-    s.fragmentShader = s.fragmentShader.replace('float sn = clamp( f * w / rho, -0.96, 0.96 )', 'float sn = - clamp( ( 3.15 - f ) * w / rho, 0.0, 0.97 )')
-      .replace('a.x * f1 * 0.6 + b.x * f2 * 0.8 + c.x * f3', 'a.x * f1 * 1.3 + b.x * f2 * 0.4 + c.x * f3 * 0.1')   // fine, close lines, not broad ones
+    s.fragmentShader = s.fragmentShader.replace('float sn = clamp( f * w / rho, -0.96, 0.96 )', 'float sn = - clamp( ( 12.1 - f ) * w / rho, 0.0, 0.97 )').replaceAll('w / 26.0', 'w / 44.0')
+      .replace('a.x * f1 * 0.6 + b.x * f2 * 0.8 + c.x * f3', 'a.x * f1 * 1.3 + b.x * f2 * 0.12').replace('b.y * f2 * 0.7 + c.y * f3 * 0.5', 'b.y * f2 * 0.12')   // fine, close lines, not broad ones
       .replace('diffuseColor.rgb *= finTone;', `
   float side = fract( ( vFinP.x - uFinC.x ) / uFinP.x );
   float lean = clamp( 0.85 + 2.4 * dot( normalize( vViewPosition ), normalize( vFinX ) ), -1.0, 1.0 );
   float open = 0.5 + ( 0.5 - smoothstep( 0.08, 1.0, side ) ) * lean;
-  finTone *= mix( 0.4, 1.24, open );
+  finTone *= mix( 0.28, 1.28, open );
   diffuseColor.rgb *= finTone;`);
   };
   m.customProgramCacheKey = () => `${key}-bvl138`;
   return m;
 }
-/** A clear stone: dark where the light goes in, lit from within on the side it leaves by, which moves round as the watch is turned. */
+/** A clear stone: nearly black, with one lit crescent on the side the light leaves by, which moves round as the watch is turned.
+ *  Its uv is the place in the stone, -1 to 1 from its middle. */
 function stoneOf(K, color, glow) {
   const m = K.ruby.clone();
-  m.color.setHex(color); m.emissive.setHex(glow); m.emissiveIntensity = 1; m.envMapIntensity = 0.8; m.clearcoat = 0.6;
+  m.color.setHex(color); m.emissive.setHex(glow); m.emissiveIntensity = 1; m.envMapIntensity = 0.55; m.clearcoat = 0.5;
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 finCentre; varying vec2 vIn; varying vec3 vSx; varying vec3 vSy;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn = position.xy - finCentre; vSx = normalize( normalMatrix * vec3( 1.0, 0.0, 0.0 ) ); vSy = normalize( normalMatrix * vec3( 0.0, 1.0, 0.0 ) );');
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vIn; varying vec3 vSx; varying vec3 vSy;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvIn = uv; vSx = normalize( normalMatrix * vec3( 1.0, 0.0, 0.0 ) ); vSy = normalize( normalMatrix * vec3( 0.0, 1.0, 0.0 ) );');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vIn; varying vec3 vSx; varying vec3 vSy;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   vec3 eye = normalize( vViewPosition );
-  vec2 out_ = normalize( vec2( 0.75, -0.4 ) - 2.2 * vec2( dot( eye, normalize( vSx ) ), dot( eye, normalize( vSy ) ) ) + 1e-4 );
-  totalEmissiveRadiance *= 0.06 + 1.5 * smoothstep( -0.25, 0.62, dot( vIn, out_ ) );`);
+  vec2 out_ = normalize( vec2( 0.6, -0.55 ) - 2.2 * vec2( dot( eye, normalize( vSx ) ), dot( eye, normalize( vSy ) ) ) + 1e-4 );
+  totalEmissiveRadiance *= 0.05 + 1.25 * smoothstep( -0.08, 0.5, length( vIn + 0.55 * out_ ) - 0.98 );`);
   };
   m.customProgramCacheKey = () => 'bvl138-stone';
   return m;
@@ -105,6 +107,18 @@ function ringedPerlage(K, o) {
   return m;
 }
 
+/** Quiet perlage for the recesses: the spots lie a little out of line and out of true, with faint marks and hardly an edge. */
+function softPerlage(K, color) {
+  const m = K.perlage({ pitch: 0.58, spot: 0.78, dish: 0.09, color, tone: 0.11, relief: 0.03, roughness: 0.42, anisotropy: 0.5 }), base = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = (s, r) => {
+    base(s, r);
+    s.fragmentShader = s.fragmentShader.replace('mod( ij.y, 2.0 ), 0.5 ) ) * s;', 'mod( ij.y, 2.0 ), 0.5 ) + 0.3 * ( vec2( finHash( ij.x * 17.0 + ij.y * 131.0 ), finHash( ij.x * 71.0 - ij.y * 29.0 ) ) - 0.5 ) ) * s;')
+      .replace('1.0 - 0.12 * far * smoothstep', '1.0 - 0.04 * far * smoothstep');
+  };
+  m.customProgramCacheKey = () => `${key}-soft`;
+  return m;
+}
+
 export function buildMovement({ M, F, frozen = false, report }) {
   const group = new THREE.Group(), mv = new THREE.Group(), K = makeFinishes(M);
   mv.name = 'calibre BVL 138'; mv.rotation.y = Math.PI; mv.position.z = D.moveZ0; group.add(mv);
@@ -113,18 +127,27 @@ export function buildMovement({ M, F, frozen = false, report }) {
   const mat = {
     bridge: calm(stripesOf(K)),
     floor: calm(ringedPerlage(K, { pitch: 0.74, spot: 0.68, dish: 0.2, centre: px(P.ROTOR.at), color: 0xdad7d2, tone: 0.24 })),
-    perlage: K.perlage({ pitch: 0.58, dish: 0.2, color: 0xb9b6b1, tone: 0.24 }), pit: K.perlage({ pitch: 0.58, dish: 0.2, color: 0x8b8883, tone: 0.24 }),
+    perlage: softPerlage(K, 0x8c8985), pit: softPerlage(K, 0x5a5855),
     edge: F.polished, wall: metal(0x3c3d41, 0.32),
     slate: K.brushed({ angle: 5 * DEG, color: 0x94918d, tone: 0.26 }), satin: K.brushed({ angle: 5 * DEG, color: 0xcbc8c3, tone: 0.24 }),
     steel: K.grain({ ownCentre: true, color: 0xd6d3ce, anisotropy: 0.7 }),
     gilt: K.grain({ ownCentre: true, color: 0xffdf8e, roughness: 0.3 }),
-    gold: F.polished.clone(), letters: calm(metal(0xdba94f, 0.36, onTop), 0.42, 0.16, '1.0'), shade: calm(metal(0x5d4320, 0.5, onTop), 0.1, 0.05, '1.0'),
-    stone: stoneOf(K, 0x2a0a1e, 0x712a62), violet: stoneOf(K, 0x1a0c22, 0x67348a), dark: stoneOf(K, 0x14080e, 0x3c1420), slot: metal(0x8d8b87, 0.42), shadow: F.shadow,
+    gold: F.polished.clone(), amber: F.polished.clone(), letters: calm(metal(0xdba94f, 0.36, onTop), 0.42, 0.16, '1.0'), shade: calm(metal(0x5d4320, 0.5, onTop), 0.1, 0.05, '1.0'),
+    stone: stoneOf(K, 0x12060f, 0x6b3a66), violet: stoneOf(K, 0x0c0711, 0x5a3a7c), dark: stoneOf(K, 0x0a0508, 0x3a1c2c), slot: metal(0x8d8b87, 0.42), shadow: F.shadow,
     dim: F.polished.clone(), under: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
   };
+  mat.amber.color.setHex(0x94600a); mat.amber.roughness = 0.2;
   mat.dim.color.multiplyScalar(0.4); mat.gold.color.setHex(0xffdd8c); mat.gold.roughness = 0.13; mat.gold.envMapIntensity *= 1.3;
   const bag = {}, middle = (g) => { g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()); return centred(g, [c.x, c.y]); };
-  const own = (key, g) => { const o = loose(g); return /gilt|steel|stone|violet|dark/.test(key) ? (o.attributes.finCentre ? o : middle(o)) : o; };
+  const own = (key, g) => {
+    const o = loose(g);
+    if (/stone|violet|dark/.test(key)) {
+      o.computeBoundingBox(); const c = o.boundingBox.getCenter(new THREE.Vector3()), r = o.boundingBox.max.x - c.x, p = o.attributes.position, u = o.attributes.uv;
+      for (let i = 0; i < p.count; i++) u.setXY(i, (p.getX(i) - c.x) / r, (p.getY(i) - c.y) / r);
+      return o;
+    }
+    return /gilt|steel/.test(key) && !o.attributes.finCentre ? middle(o) : o;
+  };
   const add = (key, ...gs) => { for (const g of gs) if (g) (bag[key] ||= []).push(own(key, g)); };
   const shades = [];                 // soft shade in the corners under the plates
   /** A screw's head is polished dead flat: the kit's domes a little too much for it. */
@@ -245,12 +268,16 @@ export function buildMovement({ M, F, frozen = false, report }) {
   const balance = new THREE.Group(); balance.name = 'balance'; balance.position.set(bal[0], bal[1], 0); mv.add(balance);
   {
     const R = len(P.BAL.r), n = 128, w = plate(ring(R - 0.02, n), { holes: P.spokeGaps(4, 24, P.BAL.r - 11, 14, 17, 20), z0: BALANCE - 0.1, z1: BALANCE, bevel: 0.02, holeBevel: 0.03 });
-    const lip = plate(ring(R, n), { holes: [ring(R - 0.2, n)], z0: BALANCE - 0.36, z1: BALANCE + 0.045, bevel: 0.05, holeBevel: 0.04 }), heavy = plate(ring(R - 0.05, n), { holes: [ring(R - 0.42, n)], z0: BALANCE - 0.36, z1: BALANCE - 0.09, bevel: 0.03 });
-    balance.add(mesh([centred(loose(w.top), [0, 0]), centred(loose(heavy.top), [0, 0])], mat.gilt, 'balance wheel face'));
-    balance.add(mesh([w.edge, lip.top, lip.edge, heavy.edge, turned([0, 0], [[0, BALANCE + 0.1], [0.3, BALANCE + 0.1], [0.3, BALANCE - 0.6]], 24)].map(loose), mat.gold, 'balance wheel'));
+    // the rim stands over the arms and hangs deep below them: a narrow bright top, and sides of darker gold that lean out a little
+    const T = BALANCE + 0.04, B = BALANCE - 0.42, q = len(P.BAL.r - 11), o = [0, 0];
+    balance.add(mesh([centred(loose(w.top), o)], mat.gilt, 'balance wheel face'));
+    balance.add(mesh([w.edge, turned(o, [[R - 0.27, T - 0.015], [R - 0.25, T], [R - 0.09, T], [R - 0.06, T - 0.02]], n), turned(o, [[0, BALANCE + 0.05], [0.3, BALANCE + 0.05], [0.3, BALANCE - 0.6]], 24)].map(loose), mat.gold, 'balance wheel'));
+    balance.add(mesh([turned(o, [[R - 0.06, T - 0.02], [R, B]], n), turned(o, [[R - 0.3, BALANCE], [R - 0.27, T - 0.015]], n), turned(o, [[q - 0.07, B], [q, BALANCE - 0.09]], n)].map(loose), mat.amber, 'balance rim'));
   }
-  const spring = hairspring({ r0: 0.42, r1: 2.15, turns: 11, width: 0.03, height: 0.1, z: BALANCE - 0.32, color: 0x9ea3ad, segs: 30 });
-  spring.position.set(bal[0], bal[1], 0); mv.add(spring);
+  // the hairspring: its inner end turns with the balance, its outer end is held by a pin under the stud. No picture shows its colour: steel grey [E]
+  const SP = { r: 2.74, turns: 14, at: 75 * DEG }, spring = hairspring({ r0: 0.42, r1: SP.r, turns: SP.turns, width: 0.036, height: 0.1, z: BALANCE - 0.3, color: 0xb4b8be, segs: 72 });
+  spring.position.set(bal[0], bal[1], 0); spring.rotation.z = SP.at - TAU * SP.turns; mv.add(spring);
+  add('edge', turned([bal[0] + SP.r * Math.cos(SP.at), bal[1] + SP.r * Math.sin(SP.at)], [[0, COCK - 0.31], [0.08, COCK - 0.31], [0.08, BALANCE - 0.32]], 16));
   const feet = P.COCKSCREWS.map(s => setScrew(s, COCK, 0.02));
   shades.push(shade(P.COCK, BALANCE + 0.07, 0.22, 0.5));
   addCut('bridge', cut(P.COCK, { holes: [...feet, { loop: ring(len(P.REG.gold + 1), 56, bal), b: 0 }], z0: COCK - 0.3, z1: COCK, b: 0.12 }));
@@ -277,7 +304,7 @@ export function buildMovement({ M, F, frozen = false, report }) {
 
   // ---- the rotor, the still middle of its bearing, and the wheel it drives
   const rotor = buildRotor({ z: Z, mats: {
-    under: mat.under, sun: calm(K.sunburst({ color: 0xdddad5, rays: 700, tone: 0.24, relief: 0.08, roughness: 0.3 }), 0.55, 0.22), turned: K.grain({ color: 0xd3d0cb, tone: 0.24 }), edge: F.polished, dim: mat.dim, mark: calm(metal(0x6f7074, 0.4, onTop), 0.16, 0.08, '1.0'), wall: mat.wall, gilt: mat.letters, shade: mat.shade,
+    under: mat.under, sun: calm(K.sunburst({ color: 0xdddad5, rays: 1300, tone: 0.2, relief: 0.055, roughness: 0.3 }), 0.55, 0.22), turned: K.grain({ color: 0xd3d0cb, tone: 0.24 }), edge: F.polished, gap: F.shadow, mark: calm(metal(0x6f7074, 0.4, onTop), 0.16, 0.08, '1.0'), wall: mat.wall, gilt: mat.letters, shade: mat.shade,
   } });
   mv.add(rotor);
   {

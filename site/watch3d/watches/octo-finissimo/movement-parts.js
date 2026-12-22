@@ -104,7 +104,7 @@ export const PALLET = { bridge: trace(arc(651, 1031, 19, -60, 130), [622, 1035, 
 
 // ---- the rotor
 export const WEIGHT = trace(arc(...ROTOR.at, 151, 186.5, 356.5), [1165, 752], [1130, 745, 2], arc(...ROTOR.at, 72, -2, -178), [980, 745, 2], [968, 750, 60], [940, 759, 60]);
-export const HUB = { teeth: 75, n: 80, cone: 71, disc: 62, race: 42, race0: 37, inner: 33, inner0: 24, screw: 22, deg: 28 };
+export const HUB = { teeth: 75, n: 80, gap: 73, disc: 62, ear: 76, earDeg: 22, race: 42, race0: 37, inner: 33, inner0: 24, screw: 22, deg: 28 };
 export const WINDER = { at: [985, 645], r: 56, teeth: 60, ring: 26, stud: 21 };
 
 // ---- the words [R]: middle, cap height and width in pixels; slope: degrees at the two ends of a line that bends

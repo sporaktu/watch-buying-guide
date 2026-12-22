@@ -59,6 +59,10 @@ export function buildBack({ F, M }) {
   const cut = new THREE.Mesh(sheet(all, -CUT, true), F.engrave); cut.name = 'back engraving'; cut.receiveShadow = true; g.add(cut);
   // the sapphire
   const glass = M.crystal.clone(); glass.specularIntensity = 0.05;
+  // a lamp mirrored in it stays a pale flash that the movement's gilt letters can be read through. The ceiling is low because the
+  // glass is added to the finished picture, after the tone curve: 0.05 here comes out as about a tenth to a sixth of the screen's range
+  glass.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight *= 0.05 / ( 0.05 + max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ) );\n#include <opaque_fragment>'); };
+  glass.customProgramCacheKey = () => 'octo-back-glass';
   const T = new Faces(), r = D.backGlassR, z = D.backGlassZ0;
   T.turned([[r, z + 0.12, 0.7, -0.7], [r - 0.12, z, 0.4, -0.9]], 128); T.turned([[r - 0.12, z, 0, -1], [0, z, 0, -1]], 128);
   const c = T.mesh(glass, 'crystal back', { cast: false, receive: false }); c.renderOrder = 20; g.add(c);

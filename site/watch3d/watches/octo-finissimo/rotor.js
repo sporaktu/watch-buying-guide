@@ -90,23 +90,27 @@ export const ring = (r, n = 64, at = [0, 0]) => Array.from({ length: n }, (_, i)
 /** Letters laid on a face at z: the gilt sheet and a darker one a hair under it and up to the left, the shaded wall of the cut. */
 export const inlay = (contours, z, d = 0.022) => ({ gilt: sheet(contours, z + 0.022), shade: sheet(place(contours, { x: -d, y: d }), z + 0.011) });
 
-/** The rotor, its middle at the origin. mats: sun, turned, edge, wall, gilt, shade. z: { hub, weight, under, pinion } heights. */
+/** The rotor, its middle at the origin. mats: sun, turned, edge, wall, gap, gilt, shade, mark, under. z: { hub, weight, under, pinion } heights. */
 export function buildRotor({ mats, z }) {
   const group = new THREE.Group(), [cx, cy] = px(P.ROTOR.at), H = P.HUB, R = (k) => len(H[k]), o = [0, 0], bag = {};
   const add = (k, ...g) => { for (const q of g) if (q) (bag[k] ||= []).push(loose(q)); };
   // the half-moon: heavy, flat on top, its rim bevelled, with the wordmark in gilt
-  const w = cut(P.WEIGHT.map(([x, y]) => [x - cx, y - cy]), { z0: z.under, z1: z.weight, b: 0.13 });
+  const w = cut(P.WEIGHT.map(([x, y]) => [x - cx, y - cy]), { z0: z.under, z1: z.weight, b: 0.08 });
   add('sun', w.top); add('edge', w.bevel); add('wall', w.wall);
   const at = (p) => { const [x, y] = px(p); return { x: x - cx, y: y - cy }; }, W = P.WORDS;
   const name = inlay(place(wordmark(len(W.name.cap), { width: len(W.name.width) }), at(W.name.at)), z.weight, 0.028);
   add('gilt', name.gilt); add('shade', name.shade);
   const t = letters('Pt 950', len(W.metal.cap), { w: 0.15, gap: 0.24, space: 0.34 }), k = len(W.metal.width) / t.width, m = at(W.metal.at);
   add('mark', sheet(t.list.flatMap(l => place(l.contours, { x: m.x + l.x * k, y: m.y })), z.weight + 0.012));
-  // the hub: a turned disc, a polished cone falling from it to the weight, the winding teeth under it
-  add('turned', turned(o, [[R('race'), z.hub - 0.02], [R('disc') - 0.05, z.hub - 0.02]], 120));
-  add('edge', turned(o, [[R('disc') - 0.05, z.hub - 0.02], [R('disc'), z.hub - 0.06]], 120));
-  add('dim', sector([[R('disc'), z.hub - 0.06], [R('disc') + 0.09, z.hub - 0.16], [R('cone') + 0.06, z.weight - 0.04]], 178, 362));
-  add('wall', turned(o, [[R('disc') - 0.01, z.hub - 0.06], [R('disc') - 0.01, z.pinion - 0.05]], 90), turned(o, [[R('disc') - 0.05, z.pinion + 0.012], [R('disc') + 0.07, z.pinion + 0.012]], 90));
+  // the hub: a turned plate with a pointed ear on each side where it lies on the weight, and a dark gap between the two below it
+  const plateOf = Array.from({ length: 360 }, (_, i) => {
+    const q = i + 0.5, off = Math.min(Math.abs(q - 1.5), Math.abs(q - 361.5), Math.abs(q - 178.5)) / H.earDeg, r = len(H.disc + (H.ear - H.disc) * Math.max(0, 1 - off) ** 1.5);
+    return [r * Math.cos(q * TAU / 360), r * Math.sin(q * TAU / 360)];
+  });
+  const hub = cut(plateOf, { holes: [{ loop: ring(R('race'), 96), b: 0 }], z0: z.weight + 0.004, z1: z.hub - 0.02, b: 0.045 });
+  add('turned', hub.top); add('edge', hub.bevel); add('wall', hub.wall);
+  add('gap', sector([[R('disc') - 0.1, z.pinion + 0.015], [R('gap'), z.pinion + 0.015]], 180, 360));
+  add('wall', turned(o, [[R('disc') - 0.01, z.weight + 0.004], [R('disc') - 0.01, z.pinion - 0.05]], 90), turned(o, [[R('disc') - 0.05, z.pinion + 0.012], [R('disc') + 0.07, z.pinion + 0.012]], 90));
   const gear = cut(gearOutline(R('teeth'), H.n, 0.2), { z0: z.pinion - 0.18, z1: z.pinion, b: 0 });
   add('turned', gear.top); add('wall', gear.wall);
   // the bearing's outer ring turns with it: a bright round lip
