@@ -127,7 +127,8 @@ export const GUARD_LOW = [[20.05, -12.95], [20.2, -13.3], [19.95, -13.85], [19.3
 
 // Heights along a lug [R, the dealer's side view]: the ridge of its top beside the end link, and the edge where the
 // brushed top meets the polished flank. Both dive at the tip, which is a rounded nose about z = -0.4.
-const TOP = curve([[0, 6.1], [13, 6.1], [16, 5.9], [18.2, 5.35], [19.5, 4.4], [20.9, 3.05], [22, 1.6], [22.7, 0.4], [23, -0.5]]);
+// TOP was read again on both lugs of the dealer's side view at 28.2 px a mm (work/case/ov2.png): the first reading lay 0.7 inside.
+const TOP = curve([[0, 6.1], [16, 6.1], [17, 5.87], [18, 5.44], [18.6, 5.19], [19.5, 4.78], [20.3, 4.34], [21, 3.85], [21.6, 3.35], [22.1, 2.75], [22.5, 2.05], [22.8, 1.25], [23, -0.5]]);
 const EDGE = curve([[0, 4.9], [7, 5.05], [11.5, 5.05], [15, 4.55], [17.2, 3.65], [19.5, 2.2], [20.8, 1.2], [22, -0.2], [22.6, -1.1]]);
 export function lugTop(y) { return TOP(Math.abs(y)); }
 export function flankEdge(y) { return EDGE(Math.abs(y)); }

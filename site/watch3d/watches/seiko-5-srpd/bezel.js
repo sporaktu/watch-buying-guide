@@ -1,17 +1,14 @@
-// The SRPD's turning bezel (smooth skirt, sixty rounded ribs with one groove cut round them, polished rim, aluminium
-// insert with its printed scale) and the fixed flat Hardlex crystal.
+// The SRPD's turning bezel (smooth skirt, an edge with sixty scoops cut into it that leave sixty ribs, polished rim,
+// aluminium insert with its printed scale) and the fixed flat Hardlex crystal.
 //
-// The ribs are one surface: a round wall whose distance from the middle swells sixty times round. The groove is cut
-// through the ribs to a ring that stands a little proud of the hollows, so it also shows between them as a bright bar, as
-// on the maker's tilted picture. The scale is thin geometry on the insert, so it stays sharp at any distance.
+// The edge is one surface that goes to and fro between two sections, a rib's and a scoop's (EDGE). The scale is thin geometry on the insert, so it stays sharp at any distance.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, roundPoly, merge, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
 
 // NOT IN DIMS: read with tools/handgrid.py on the maker's front picture; its readings are 0.6 % large.
 const K = 0.994;
-const GROOVE_R = 20.02;        // the ring in the groove [R, the maker's tilted picture: under half a rib's height]
-const RIB_W = 0.335;           // half a rib's width, as a share of the space from rib to rib [R]
+const RIB_TOP = 0.2, SCOOP_FLOOR = 0.36;   // where a rib's top ends and a scoop's floor begins, as shares of the space from rib to rib, from the rib's middle [R]
 const DOT_R = 16.55, DOT = 0.33;
 const DOTS = [1, 2, 3, 4, 6, 7, 8, 12, 13, 14, 16, 17, 18];     // none beside the numerals, none after the 20
 const BARS = [5, 15, 25, 35, 45, 55];
@@ -23,34 +20,39 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 }
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
-/** How far out of the hollow a rib stands at u (-0.5 to 0.5 across one rib space): round on top, with a soft foot. */
-function ribAt(u) {
-  const a = Math.abs(u) / RIB_W, P = 2.3, dome = (q) => (1 - q ** P) ** (1 / P);
-  if (a <= 0.88) return dome(a);
-  const top = dome(0.88), t = clamp01((a - 0.88) / 0.36);
-  return top * (1 - t) * (1 - t);
+/** How much of the scoop is cut at u (-0.5 to 0.5 across one rib space, a rib at 0): 0 on the rib, 1 on the scoop's floor.
+ *  open (0 to 1) is how far the scoop has opened: it starts at the bevel as a round-ended U and is full width at the ribs' crest. */
+function scoopAt(u, open) {
+  const w = 0.35 + 0.65 * Math.sqrt(1 - (1 - open) ** 2), a = 0.5 - (0.5 - RIB_TOP) * w, b = 0.5 - (0.5 - SCOOP_FLOOR) * w;
+  const t = clamp01((Math.abs(u) - a) / (b - a)); return t * t * (3 - 2 * t);
 }
 
-/** The ribbed wall: { polished } with grey vertex colours that darken the hollows. */
+// The two sections the edge goes to and fro between, front to back, as [r, z] point by point: down over a rib, and down the
+// floor of a scoop, which starts at the bevel and leans outward, so it shows from the front; half way it carries a narrow bar, and
+// at the foot it runs out into a plain ring. [R, the maker's front and tilted pictures; heights from the dealer's side view]
+const EDGE_R = 19.72, EDGE_Z = 9.58;      // where the bevel ends and the ribs begin
+const EDGE = (() => {
+  const L = [[[EDGE_R, EDGE_Z], [EDGE_R, EDGE_Z]]], floor = [[19.8, 9.54], [19.86, 9.47], [19.91, 9.38], [19.95, 9.28], [20.0, 9.15], [20.05, 9.02], [20.1, 8.89], [20.14, 8.77]];
+  floor.forEach((f, i) => { const t = (i + 1) / 8 * Math.PI / 2; L.push([[EDGE_R + (D.ribR - EDGE_R) * Math.sin(t) ** 0.92, 8.92 + (EDGE_Z - 8.92) * Math.cos(t)], f]); });
+  const R = D.ribR;
+  L.push([[R, 8.74], [20.17, 8.67]], [[R - 0.03, 8.63], [20.29, 8.62]], [[R - 0.06, D.grooveZ], [20.31, D.grooveZ]], [[R - 0.03, 8.37], [20.29, 8.38]],
+    [[R, 8.26], [20.05, 8.34]], [[R, 8.0], [20.0, 8.1]], [[R, 7.72], [20.06, 7.8]], [[R, 7.5], [20.27, 7.56]], [[R, 7.32], [20.46, 7.4]],
+    [[R - 0.03, 7.2], [20.47, 7.2]], [[R - 0.12, D.ribZ0], [R - 0.12, D.ribZ0]], [[19.9, D.ribZ0], [19.9, D.ribZ0]]);
+  return L;
+})();
+
+/** The scooped edge, one surface, with grey vertex colours that darken the scoops. */
 function ribs() {
-  const n = D.ribs, us = [];
-  // more columns on the rib than in the hollow
-  for (const a of [0, 0.06, 0.12, 0.18, 0.225, 0.26, 0.285, 0.302, 0.325, 0.35, 0.38, 0.42]) us.push(...(a ? [-a, a] : [0]));
-  us.push(-0.5); us.sort((a, b) => a - b);
+  const n = D.ribs, us = [0];
+  for (const a of [0.08, 0.14, 0.19, 0.215, 0.24, 0.265, 0.29, 0.315, 0.34, 0.37, 0.4, 0.43, 0.465]) us.push(-a, a);
+  us.push(-0.5); us.sort((x, y) => x - y);
   const cols = [];
-  for (let k = 0; k < n; k++) for (const u of us) cols.push([(k + u) / n * TAU, ribAt(u)]);
-  const H = D.ribR - D.ribRootR, g0 = D.grooveZ - D.grooveW / 2, g1 = D.grooveZ + D.grooveW / 2;
-  const wall = (rows, flip = true) => gridGeo(rows.length, cols.length, (i, j, o) => {
-    const [z, e, R] = rows[i], [a, h] = cols[j], r = R != null ? R : D.ribRootR + H * h * e;
-    o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = z;
-  }, (i, j, o) => { o[0] = j / us.length; o[1] = i / rows.length; }, { closedJ: true, flip, color: (i, j, o) => { o[0] = o[1] = o[2] = rows[i][2] != null ? 0.8 : 0.42 + 0.58 * clamp01(cols[j][1] * rows[i][1] * 1.5); } });
-  // [z, share of the rib's height]; both ends of a rib are rounded over
-  const round = (z0, z1, dir) => { const L = []; for (let i = 0; i <= 5; i++) { const t = i / 5; L.push([z0 + (z1 - z0) * t, dir > 0 ? Math.sin(t * Math.PI / 2) : Math.cos(t * Math.PI / 2)]); } return L; };
-  const lower = [...round(D.ribZ0, D.ribZ0 + 0.35, 1), [7.9, 1], [g0 - 0.06, 1], [g0, 0.93]];
-  const upper = [[g1, 0.93], [g1 + 0.06, 1], [9.0, 1], ...round(9.08, D.ribZ1 + 0.02, -1)];
-  const lip = (z, up) => wall(up ? [[z, 0.93], [z, 0, GROOVE_R]] : [[z, 0, GROOVE_R], [z, 0.93]], true);
-  const ring = lathe([[[GROOVE_R, g0], [GROOVE_R + 0.03, D.grooveZ], [GROOVE_R, g1]]], { segs: 240, shade: () => 0.85 });
-  return merge([wall(lower), wall(upper), lip(g0, true), lip(g1, false), ring]);
+  for (let k = 0; k < n; k++) for (const u of us) cols.push([(k + u) / n * TAU, EDGE.map((_, i) => scoopAt(u, Math.min(1, i / 8))), 0.05 * Math.min(1, (u / RIB_TOP) ** 2)]);
+  return gridGeo(EDGE.length, cols.length, (i, j, o) => {
+    const [rib, floor] = EDGE[i], [a, cut, round] = cols[j], h = cut[i], in1 = i > 1 && i < EDGE.length - 4 ? round : 0;
+    const r = (rib[0] - in1) * (1 - h) + floor[0] * h;
+    o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = rib[1] * (1 - h) + floor[1] * h;
+  }, (i, j, o) => { o[0] = j / us.length; o[1] = i / EDGE.length; }, { closedJ: true, color: (i, j, o) => { o[0] = o[1] = o[2] = 1 - cols[j][1][i] * (i < 3 || i > EDGE.length - 4 ? 0 : i > 9 && i < 13 ? 0.12 : 0.4); } });
 }
 
 /** The smooth steel round the ribs: the skirt under them, the rim over them and its inner wall beside the insert. */
@@ -61,11 +63,10 @@ function smooth() {
     [[R - 0.12, z0], ...arc(R - 0.1, z0 + 0.1, 0.1, -Math.PI / 2, 0, 5), [R + 0.015, (z0 + z1) / 2], [R, z1 - 0.12], ...arc(R - 0.12, z1 - 0.12, 0.12, 0, Math.PI / 2, 5)],
     [[R - 0.12, z1], [D.ribRootR - 0.15, z1 + 0.02]],
   ];
-  // the rim: from the hollows' top over a rounded shoulder, a slightly domed bevel, a thin flat ring, down to the insert
-  const b0 = [D.ribRootR + 0.02, D.ribZ1 - 0.14], b1 = [D.rimR + 0.03, D.rimZ];
-  const bevel = []; for (let i = 0; i <= 10; i++) { const t = i / 10; bevel.push([b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t + 0.1 * Math.sin(Math.PI * t) * (1 - 0.35 * t)]); }
+  // the rim: a bevel up from the ribs, a thin flat ring, down to the insert
+  const b0 = [EDGE_R, EDGE_Z], b1 = [D.rimR + 0.03, D.rimZ];
+  const bevel = []; for (let i = 0; i <= 10; i++) { const t = i / 10; bevel.push([b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t + 0.02 * Math.sin(Math.PI * t)]); }
   const rim = [
-    [[D.ribRootR - 0.02, D.ribZ0], [D.ribRootR - 0.02, D.ribZ1 - 0.14]],
     bevel,
     [b1, [D.rimR - 0.06, D.rimZ + 0.015], [D.insertR1 + 0.04, D.rimZ]],
     [[D.insertR1 + 0.04, D.rimZ], [D.insertR1, D.rimZ - 0.04], [D.insertR1, D.insertZ - 0.3]],
@@ -214,7 +215,7 @@ export async function buildBezel({ M, F, report, look }) {
   const figures = { ribs: D.ribs, across: 2 * D.ribR, glassProud: +(D.glassTop - D.insertZ).toFixed(2), triangles: triangles(group) };
   if (report) report.bezel = figures;
   const warn = (ok, text) => { if (!ok && report) report.warnings.push(`bezel: ${text}`); };
-  warn(GROOVE_R > D.ribRootR + 0.1 && GROOVE_R < D.ribR - 0.2, 'the groove is not between the hollows and the ribs');
+  warn(EDGE_R > D.rimR + 0.3 && EDGE.every(([rib, floor], i) => rib[0] >= floor[0] - 1e-6 && (!i || rib[1] <= EDGE[i - 1][0][1] + 1e-6)), 'the scoops do not lie inside the ribs');
   warn(D.insertZ + 0.02 < D.rimZ, 'the scale stands over the rim');
   return { group, ring, dispose() { grain.dispose(); speck.dispose(); for (const m of made) m.dispose(); } };
 }
