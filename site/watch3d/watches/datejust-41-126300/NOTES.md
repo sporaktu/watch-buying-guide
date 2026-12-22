@@ -1,12 +1,13 @@
-# Rolex Datejust 41, 126300-0005: notes on the 3D model
+# Rolex Datejust 41, all versions: notes on the 3D model
 
 A tribute model for a site that makes no money. Every shape is drawn in code; no picture, font file or outline of the maker's
 is in it. Sizes and their sources: `dims.js`, `band.js` and `research/watch3d/datejust-41-126300.md`.
 
 ## Which watch
 
-Reference 126300, model code m126300-0005: Oystersteel, smooth bezel, white dial, Oyster bracelet, calibre 3235, 100 m. The
-maker's own page was read on 2026-12-21, and its front picture is the main source.
+Every Datejust 41 on rolex.com on 2026-12-21: 114 references of the 126300, 126334, 126303, 126333, 126301 and 126331, listed in
+`models.js`. It opens as 126300-0005: Oystersteel, smooth bezel, white dial, Oyster bracelet, calibre 3235, 100 m. The maker's own
+pages were read, and its front pictures are the main source.
 
 ## What differs from the task
 
@@ -15,14 +16,32 @@ maker's own page was read on 2026-12-21, and its front picture is the main sourc
 - The dial also prints figures at every five minutes (5, 10, 15 ... 60), and at 6 it says SWISS, a small coronet, MADE. Earlier
   126300 dials carry a 30 there instead; the current page does not.
 - The case back is solid, so there is no movement to show. None is modelled.
-- The Jubilee bracelet is not in this version. The bracelet and clasp are a pair that `setStrap` can swap, ready for it.
+
+## How a version is put together
+
+`about.options` (site/watch3d/kit/options.js) holds the four axes and the references; `?ref=126334-0009` opens one. Case, back and
+crystal are built once. The rest is three units, and a change builds only the units it touches and frees the old ones:
+
+| Unit | Parts | Changes with |
+|---|---|---|
+| face | dial, hands, date lens | dial, gold colour |
+| ring | bezel, crown | bezel, metal |
+| band | bracelet, clasp | bracelet, gold colour |
+
+- `faces.js` has a row of data for each of the 22 dials; `dial.js` draws the bars, `roman.js` the two Roman layouts, `diamonds.js` the
+  set ones. A file is fetched only when a version needs it.
+- Gold is the steel's own reflections taken through two colours, one for the shadows and one for the lights (`golden` in
+  `finish.js`), fitted to Rolex's pictures of the same bezel in all three metals.
+- The fluted bezel mirrors a room of its own: 144 stripes read off Rolex's front picture, one for each direction its flanks look.
+- The number between the lugs is that of the version.
+- White gold is on the bezel only, as Rolex makes it: the crown and bracelet of that watch are steel.
 
 ## How it was built
 
 The lead measured, wrote `dims.js`, `band.js`, the finishes, the rooms and the date lens, and judged every picture. Subagents
-built the case and crown, the dial, the bracelet, the clasp, the hands, and the bezel, crystal and back.
+built the case and crown, the dial, the bracelet, the clasp, the hands, and the bezel, crystal and back; for the other versions the 22 dials and the Jubilee.
 
-- `index.js` puts the parts together and swaps bracelets. Its header is the contract between the parts.
+- `index.js` puts the parts together and changes versions. Its header is the contract between the parts.
 - `finish.js` holds this watch's materials, `rooms.js` what its polished steel mirrors.
 - `coronet.js` draws the coronet for the dial, crown, clasp and the small printed mark.
 - `band.js` solves the bracelet's loop without drawing anything, so it can be checked in node.
@@ -46,13 +65,13 @@ built the case and crown, the dial, the bracelet, the clasp, the hands, and the 
 
 - Dial: ROLEX / OYSTER PERPETUAL / DATEJUST; SUPERLATIVE CHRONOMETER / OFFICIALLY CERTIFIED; SWISS (coronet) MADE.
 - Rehaut: ROLEX repeated, with a coronet at 12.
-- Between the lugs: 126300 at 12 and ORIG. ROLEX DESIGN (read off a dealer's photograph of this reference).
+- Between the lugs: the reference at 12 and ORIG. ROLEX DESIGN (read off a dealer's photograph of a 126300).
 - Case back: plain, as photographed. The clasp's inside is left plain: no photograph of its engravings on this reference was
   found, and nothing was invented. The serial number on the rehaut at 6 is left out for the same reason.
 
 ## Straps
 
-One: the Oyster. `STRAPS` in `index.js` takes more; only the one worn is loaded.
+None apart from the options: the Oyster and the Jubilee are one of their axes.
 
 ## Behaviour
 
@@ -63,10 +82,11 @@ what lies under it, hands included, as they pass.
 
 | Part | Material | Colour | Strength | Source |
 |---|---|---|---|---|
-| Ten batons | `F.lume` | #009ea7 | 0.5 | the maker's night picture, one flat colour |
-| Hour and minute hand strips | `F.lume` | #009ea7 | 0.5 | the same |
+| The ten bars, and the bar at 9 of the green numerals | `F.lume` | #009ea7 | 0.5 | the maker's night picture, one flat colour |
+| Hour and minute hand strips of those dials | `F.lume` | #009ea7 | 0.5 | the same |
 
-Nothing else glows: not the seconds hand, the coronet, the date or the print. Half strength, because the kit adds a halo to the glow
+Nothing else glows: not the seconds hand, the coronet, the date or the print, and nothing at all on the Roman and the diamond dials, whose
+hands carry no lume on Rolex's pictures. Half strength, because the kit adds a halo to the glow
 and at full strength the two clip to plain cyan.
 
 ## Tricks, stated
@@ -101,7 +121,7 @@ clasp's blades and hinges, the underside of the end links.
 
 ## Not done
 
-The Jubilee bracelet (126300-0006) and the other metals, bezels and dials: a second pull request.
+No gem-set bezel: Rolex lists none for the 41. The clasp is shown closed.
 
 ## Measures
 
