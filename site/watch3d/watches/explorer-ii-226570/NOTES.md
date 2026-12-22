@@ -109,6 +109,8 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 ## Known faults
 
 - Near their tips the lug tops stay pale where the maker's front picture turns dark grey.
+- In the studio light the polished flank and crown guards are a soft grey; the maker's picture has hard black and white reflections there. The
+  display-case light shows them much closer to that.
 - The brushed steel is lit by a painted room, so it does not change with the display-case light as strongly as the polished steel does.
 - Under the Cyclops: the real lens bends the picture toward its rim and shows a dark crescent at some angles; ours does neither. At night the soft
   halo of a hand passing under it stays at the hand's real place, not its enlarged one.
