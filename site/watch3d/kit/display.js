@@ -169,7 +169,7 @@ export function makeDisplay({ renderer, scene }) {
   let on = false, rooms = null, glow = null, glints = null;
   let stones = [];                 // the glints laid over the watch's gems
   let glareOn = true;              // false once it has proved too much for the device (see pace)
-  let slow = 0, seen = 0;
+  let slow = 0, seen = 0, since = 0;   // of the frames now being judged: the slow ones, all of them, their seconds
   let worn = null;                 // Map(material -> what it had) of the watch in the case
   let around = 0;                  // where the lamps are on their circle, radians
   const turn = new THREE.Euler(), turnMat = new THREE.Matrix3(), m4 = new THREE.Matrix4();
@@ -299,10 +299,10 @@ export function makeDisplay({ renderer, scene }) {
     /** Told each frame's length: a device that stays under about 36 frames a second in the case goes without the glare. */
     pace(dt) {
       if (!on || !glareOn) return;
-      seen++; if (dt > 0.028) slow++;
-      if (seen < 60) return;
-      if (slow > 45) glareOn = false;
-      seen = slow = 0;
+      seen++; since += dt; if (dt > 0.028) slow++;
+      if (seen < 60 && since < 2) return;
+      if (slow > seen * 0.75) glareOn = false;
+      seen = slow = since = 0;
     },
     wear, bare, glare,
     drift(dt) {
