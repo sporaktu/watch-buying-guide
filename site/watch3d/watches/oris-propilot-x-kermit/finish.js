@@ -7,7 +7,7 @@ import { makeTitanium } from '../../kit/materials.js';
 
 /** Colours sampled off the maker's straight-on picture, sRGB. */
 export const COL = {
-  dial: 0xa8ba4a,       // (168, 186, 74), median round the middle of the dial
+  dial: 0xa2ba4e,       // (168, 186, 74), median round the middle of the dial
   rehaut: 0x6a963f,     // (106, 150, 63)
   rehautFoot: 0x527f29, // (82, 127, 41), in its own shadow
   print: 0xf2f3ee,
