@@ -5,8 +5,10 @@ Marks: **[M]** the maker's words or its own picture's plain content, **[P]** pre
 
 ## Access
 
-- The shop's product page (https://underd0g.com/products/01wmb) answered 429 "local_rate_limited" to every polite request with curl's own
-  name. Used instead: the shop's public product feed (https://underd0g.com/products.json), its home page, and the Internet Archive's copy of
+- The shop's product page (https://underd0g.com/products/01wmb) answered 429 "local_rate_limited" to every request: first a burst of three
+  at once, then single ones spaced out. The first round of requests, to the shop, the magazines and the movement sites, called itself
+  "Mozilla/5.0", a browser's name, which it should not have; the US price and the archive copies were read under curl's own name.
+  Used instead: the shop's public product feed (https://underd0g.com/products.json), its home page, and the Internet Archive's copy of
   the product page of 2026-12-20. Pictures came from the shop's picture server.
 - Trap: `01WMB-A_FRONT.png` on the shop's home page is another edition (Eastern Arabic numerals, "Mechanical Hand-Winding"). Not used.
 - Worn & Wound's 2021 set shows the first generation (old dial text, Saffiano strap, 13.6 mm, smaller crown and window). Used only for the
