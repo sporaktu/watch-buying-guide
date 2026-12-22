@@ -294,11 +294,14 @@ const HOOK = /vec3 iblRadiance = getIBLAnisotropyRadiance\([^;]*;/;
  * Datejust's dial). Printed spots are not metal, so nothing of this reaches them.
  *   fan      how far the fan opens (the tangent of the half angle); grain: how much single rays differ in brightness
  *   finish   last words on the metal's light, GLSL that changes `metalLight`
+ *   crisp    how many mip levels sharper than usual the print is read, for small print seen from the page's distance
  */
-function brushed(m, { fan, grain, finish = '', key }) {
+function brushed(m, { fan, grain, finish = '', crisp = 0, key }) {
   m.onBeforeCompile = (s) => {
+    const sharp = (chunk, read) => THREE.ShaderChunk[chunk].replace(`texture2D( ${read} )`, `texture2D( ${read}, -${crisp.toFixed(2)} )`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
+      .replace('#include <map_fragment>', sharp('map_fragment', 'map, vMapUv'))
+      .replace('#include <metalnessmap_fragment>', `${sharp('metalnessmap_fragment', 'metalnessMap, vMetalnessMapUv')}
         vec4 ray = texture2D( anisotropyMap, vAnisotropyMapUv );
         float metalShare = smoothstep( 0.2, 0.8, metalnessFactor );
         diffuseColor.rgb *= 1.0 + metalShare * ${grain.toFixed(3)} * ( ray.a - 0.5 );`)
@@ -335,12 +338,16 @@ const BLUE_FINISH = `
   if ( b > 0.16 ) b = 0.16 + ( b - 0.16 ) * ( 1.0 - 0.6 * smoothstep( 0.0, 0.7, normal.y ) );
   metalLight = b * vec3( 0.44 - 0.14 * smoothstep( 0.14, 0.34, b ), 0.6 - 0.075 * smoothstep( 0.15, 0.28, b ), 1.0 );`;
 // The silver's sectors run from (125,123,121) to (245,238,232) there: darker darks, no burnt-out lights, and less of the lamps' yellow.
-const SILVER_FINISH = `
+// `bare` is the share of silver that the print leaves in a pixel: set aside first, so that the lift for dark sectors does not
+// lift the edges of the black print with them, which from the page's distance is most of a figure.
+const silverFinish = (full) => `
+  float bare = clamp( max( diffuseColor.r, diffuseColor.g ) / ${full.toFixed(4)} * metalnessFactor, 0.02, 1.2 );
+  metalLight /= bare;
   float l = max( max( metalLight.r, metalLight.g ), max( metalLight.b, 1e-5 ) );
   float low = 0.2 * smoothstep( 0.004, 0.04, l ), up = pow( pow( l, 4.0 ) + pow( low, 4.0 ), 0.25 );   // tipped, it stays silver behind its black print
   metalLight *= up / l; l = up;
   metalLight *= l < 0.6 ? max( 0.8, sqrt( l / 0.6 ) ) : ( 0.6 + 0.5 * ( 1.0 - exp( ( 0.6 - l ) / 0.5 ) ) ) / l;
-  metalLight = mix( vec3( max( metalLight.r, max( metalLight.g, metalLight.b ) ) ) * vec3( 1.0, 0.965, 0.93 ), metalLight, 0.45 );`;
+  metalLight = mix( vec3( max( metalLight.r, max( metalLight.g, metalLight.b ) ) ) * vec3( 1.0, 0.965, 0.93 ), metalLight, 0.45 ) * bare;`;
 
 // ------------------------------------------------------------------------------------------------ shapes
 
@@ -430,11 +437,11 @@ export function buildDial({ M, F, report }) {
   const printed = (m) => { const c = m.clone(); c.color.set(0xffffff); c.roughness = c.metalness = 1; c.map = map; c.roughnessMap = c.metalnessMap = surf; own.push(c); return c; };
   const blue = printed(F.dial);
   blue.anisotropy = 0.8; blue.anisotropyMap = brush;
-  brushed(blue, { fan: 0.7, grain: 0.35, finish: BLUE_FINISH, key: 'blue' });
+  brushed(blue, { fan: 0.7, grain: 0.35, finish: BLUE_FINISH, crisp: 0.5, key: 'blue' });
   const silver = printed(F.sub);
   silver.specularIntensity = 0.3;          // the black print's own shine: at full strength the lamps turned it grey
   silver.anisotropy = 0.6; silver.anisotropyMap = turned; silver.normalMap = grooves; silver.normalScale = new THREE.Vector2(1, 1);
-  brushed(silver, { fan: 0.6, grain: 0.35, finish: SILVER_FINISH, key: 'silver' });
+  brushed(silver, { fan: 0.6, grain: 0.35, finish: silverFinish(F.sub.color.r), crisp: 0.8, key: 'silver' });
   if (!HOOK.test(THREE.ShaderChunk.lights_fragment_maps)) warnings.push('dial: three.js no longer takes the brushed reflection where the sunray looks for it');
 
   let triangles = 0;
