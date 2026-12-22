@@ -91,7 +91,8 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
   is treated the same way.
 - On the wrist (W key) the room is far dimmer than the studio, and the snow, whose own colour is a mid grey, came out grey
   beside the other white dials. There its light is raised 1.7 times (`WRIST` in
-  `dial.js`), by day and at dusk: at 1.5 it was still a little grey, and by 2.3 the snow washed out.
+  `dial.js`), by day and at dusk. Pictures at 1.5 and 1.9 both read white with the snow still
+  showing; by 2.3 the snow washed out.
 - Titanium and rhodium: the lamps' tint is taken off, and titanium is given its own, a little warmer than steel. In the case, whose room is
   nearly black between the lamps, a polished flat stops at dark grey.
 
