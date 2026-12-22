@@ -26,7 +26,7 @@ export function buildBracelet({ F = {}, report }) {
     // The first connector comes out of the case's end: it runs 23 degrees down there [R].
     const h0 = -23 * DEG, b0 = 1.5, p0 = BRACELET.pin0;
     K.set(placer([p0[0] - b0 * Math.cos(h0), p0[1] - b0 * Math.sin(h0)], h0, side), [r(), r()]);
-    addConnector(K, b0, bandWidth(0) / 2);
+    addConnector(K, b0, bandWidth(0) / 2, true);
     for (const l of L.links) {
       K.set(placer(l.A, l.heading, side), [r(), r()]);
       addBlock(K, l);

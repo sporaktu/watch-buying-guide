@@ -82,11 +82,12 @@ export function addCap(K, y0, y1, { top = true } = {}) {
 /** The flat of a cap as [x0, y0, x1, y1], for lettering, at height CAP_TOP. */
 export const capFlat = (y0, y1) => [-(CAP_X - 0.13), y0 + CEND[0][0], CAP_X - 0.13, y1 - CEND[0][0]];
 
-/** The connector: two pins the full width of the bracelet joined by a thin web, in the frame of its first pin. */
-export function addConnector(K, b, halfWidth) {
+/** The connector: two pins the full width of the bracelet joined by a thin web, in the frame of its first pin.
+ *  stub: only the web and the second pin, for the joint at the case, whose other end is hidden in the lug. */
+export function addConnector(K, b, halfWidth, stub = false) {
   const hi = 0.12, lo = -0.3, deg = 180 / Math.PI, h = Math.asin(hi / PIN) * deg, k = Math.asin(-lo / PIN) * deg, w = halfWidth - 0.008;
-  const line = [...arc(0, h, 360 - k, PIN, 24), ...arc(b, 180 + k, 540 - h, PIN, 24)];
+  const line = [...(stub ? [[0, hi], [0, lo]] : arc(0, h, 360 - k, PIN, 24)), ...arc(b, 180 + k, 540 - h, PIN, 24)];
   for (const s of [1, -1]) K.poly('brushedAO', line.map(([y, z]) => [s * w, y, z, 1]), [s, 0, 0], 2);
   const dark = ([y, z]) => (Math.abs(y - b / 2) < b / 2 - 0.6 ? 0.55 : 0.15), P = [...line, line[0]].map(([y, z]) => [y, z, dark([y, z])]);
-  K.strip('brushedAO', P.map(p => [-w, ...p]), P.map(p => [w, ...p]), (m) => (m[1] < 0.6 ? [0, m[1], m[2]] : m[1] > b - 0.6 ? [0, m[1] - b, m[2]] : [0, 0, m[2] + 0.09]), { along: false });
+  K.strip('brushedAO', P.map(p => [-w, ...p]), P.map(p => [w, ...p]), (m) => (stub && m[1] < 0.01 ? [0, -1, 0] : !stub && m[1] < 0.6 ? [0, m[1], m[2]] : m[1] > b - 0.6 ? [0, m[1] - b, m[2]] : [0, 0, m[2] + 0.09]), { along: false });
 }
