@@ -40,9 +40,9 @@ function rim(Z, steps = 72) {
   return g;
 }
 
-/** Returns lists of geometry by finish: brushed, polished (gold), steel, gaps, walls (of the engraving). grainUV lays brushing along an angle. */
+/** Returns lists of geometry by finish: brushed, polished (gold), steel, gaps, walls and letters (of the engraving). grainUV lays brushing along an angle. */
 export function rotorParts(Z, grainUV) {
-  const brushed = [], polished = [], steel = [], gaps = [], walls = [];
+  const brushed = [], polished = [], steel = [], gaps = [], walls = [], letters = [];
   const body = plate(ROTOR.outline, { holes: [ROTOR.opening, ...ROTOR.windows, S.ring(ROTOR.bore, [0, 0], 96)], z0: Z.rotorFoot, z1: Z.rotor, bevel: 0.13, holeBevel: 0.13, steps: 2 });
   brushed.push(grainUV(body.top, 90)); polished.push(body.edge, rim(Z));
   const [outer, ...holes] = S.monogram(MONOGRAM[0]);
@@ -50,12 +50,14 @@ export function rotorParts(Z, grainUV) {
   polished.push(domed(ap.top, [-0.6, -6.7], 3.6, 0.2), ap.edge);   // very slightly cushioned: a flat face would mirror one tone
   // the name, cut into the brushed gold
   const name = engraved(wordmark(onLine(ROTOR.word)), Z.rotor);
-  polished.push(...name.floor.map(g => domed(g, [ROTOR.word.x, -10.5], 5, 0.16))); walls.push(...name.wall);
+  // light letters; under each, a hair lower down, the same shape in the dark: the edge of the cut that lies in shadow
+  walls.push(...name.wall.map(g => g.translate(0, 0, 0.006)), ...name.floor.map(g => g.clone().translate(0.022, -0.045, -0.002)));
+  letters.push(...name.floor.map(g => domed(g.translate(0, 0, 0.005), [ROTOR.word.x, -10.5], 5, 0.16)));
   // the dished countersink, and the steel race the rotor turns on
   polished.push(lathe([[[ROTOR.bore + 0.02, Z.rotor - 0.1], [ROTOR.bore - 0.1, Z.rotor - 0.14], [ROTOR.bearing + 0.12, Z.rotor - 0.25]], [[ROTOR.bearing + 0.12, Z.rotor - 0.25], [ROTOR.bearing - 0.02, Z.rotor - 0.27]]], { segs: 96 }));
   const b = ROTOR.bearing, z = Z.rotor - 0.24;
   steel.push(lathe([[[b, z - 0.1], [b, z - 0.02], [b - 0.04, z]], [[b - 0.04, z], [b - 0.13, z - 0.01]], [[b - 0.13, z - 0.01], [b - 0.17, z - 0.06]], [[b - 0.17, z - 0.06], [b - 0.27, z - 0.05], [b - 0.31, z - 0.09]], [[b - 0.31, z - 0.09], [b - 0.4, z - 0.12]]], { segs: 96 }));
   for (let i = 0; i < 9; i++) gaps.push(plate(S.ccw([...S.arcPts(b - 0.02, 40 * i, 40 * i + 17), ...S.arcPts(b - 0.09, 40 * i + 17, 40 * i)]), { z0: z, z1: z + 0.006, bevel: 0 }).top);
   gaps.push(plate(S.ring(b - 0.38, [0, 0], 72), { holes: [S.ring(S.BEARING.r - 0.03, [0, 0], 72)], z0: z - 0.2, z1: z - 0.14, bevel: 0 }).top);
-  return { brushed, polished, steel, gaps, walls };
+  return { brushed, polished, steel, gaps, walls, letters };
 }

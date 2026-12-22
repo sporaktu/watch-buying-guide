@@ -65,19 +65,20 @@ function filmUV(g, t) {
 export async function buildMovement({ M, F, V = {}, frozen = false, report = { warnings: [] } }) {
   const group = new THREE.Group(), calibre = new THREE.Group(); calibre.name = 'calibre 7121'; calibre.rotation.y = Math.PI; group.add(calibre);
   const K = makeFinishes(M), own = [K.gold, K.rose, K.blued, K.ruby, K.shadow], keep = (m) => { own.push(m); return m; };
-  const tinted = (m, color) => { const c = keep(m.clone()); c.color.set(color); return c; };
+  const tinted = (m, [color, k = 1]) => { const c = keep(m.clone()); c.color.set(color).multiplyScalar(k); return c; };   // k: the room's light made up for
   // Seen from behind a flat face mirrors the floor of the room, about half as bright as the walls: gold given the tone it
   // has in the pictures would come out brown. So the movement has lighter copies of its own, and a calmer grain.
-  const glare = 0.2, steel = 0xdedbd3, GOLD = { pink: 0xf3c19c, yellow: 0xf1d592 }, yellow = V.rotor === 'yellow';
+  // The numbers are solved from the pictures: the maker's middle tone, over the room as a render measured it (0.51).
+  const glare = 0.2, steel = 0xdedbd3, GOLD = { pink: [0xffc69e, 1.58], yellow: [0xffd08b, 1.26] }, LETTER = { pink: [0xffd9b8, 1.95], yellow: [0xffe6b4, 1.7] }, EDGE = { pink: [0x6e3f20], yellow: [0x66491c] }, yellow = V.rotor === 'yellow';
   const calm = (m, color, k) => { const c = tinted(m, color); c.normalScale = new THREE.Vector2(k, k); return c; };
-  const mirror = (m, color) => Object.assign(tinted(m, color), { envMapIntensity: 1.25 });
+  const mirror = (m, color) => Object.assign(tinted(m, color), { vertexColors: true });   // with walled() below
   const mats = {
     stripes: keep(K.stripes({ width: S.STRIPE.width, angle: S.STRIPE.deg * DEG, centre: S.STRIPE.edge, dish: 0.24, arc: 0.9, color: steel, roughness: 0.27, relief: 0.055, tone: 0.15, glare })),
     perlage: keep(K.perlage({ pitch: 0.74, spot: 0.64, color: 0xd6d3cc, glare })),
     grain: keep(K.grain({ color: steel, ownCentre: true, glare })),
     rays: keep(K.sunburst({ rays: 420, color: 0xccc9c2, ownCentre: true, glare, tone: 0.2 })),
-    satin: calm(M.brushed, 0xd8d6d0, 0.2), dark: calm(M.satin, 0x92918e, 0.16), steel: F.white, ruby: K.ruby, shadow: K.shadow,
-    pink: mirror(F.pink, GOLD.pink), pinkSatin: calm(F.pinkBrushed, GOLD.pink, 0.2), wheels: keep(K.grain({ color: 0xecb48c, ownCentre: true, glare })),
+    satin: calm(M.brushed, [0xd8d6d0], 0.2), dark: calm(M.satin, [0x92918e], 0.16), steel: F.white, ruby: K.ruby, shadow: K.shadow,
+    pink: mirror(F.pink, GOLD.pink), pinkSatin: calm(F.pinkBrushed, GOLD.pink, 0.2), wheels: keep(K.grain({ color: new THREE.Color(0xffc69e).multiplyScalar(1.2), ownCentre: true, glare })),
     gilt: keep(new THREE.MeshPhysicalMaterial({ color: 0xf6c09a, metalness: 1, roughness: 0.42, envMap: F.pink.envMap || null, envMapIntensity: 1.3 })),
     giltWall: keep(new THREE.MeshPhysicalMaterial({ color: 0x8a5732, metalness: 1, roughness: 0.32 })),
     cut: keep(new THREE.MeshPhysicalMaterial({ color: 0x4b4d52, metalness: 1, roughness: 0.35 })),
@@ -86,6 +87,12 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   const lists = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const add = (g, mat, name, to = calibre) => { const m = new THREE.Mesh(g, mat); m.name = name; to.add(m); return m; };
   const join = (l) => merge(l.map(loose));
+  /** The deep tone of polished gold's upright walls, which see only the parts beside them: by the lean of the face. */
+  const walled = (g) => {
+    const n = g.attributes.normal, c = new Float32Array(n.count * 3);
+    for (let i = 0; i < n.count; i++) c.fill(0.3 + 0.7 * Math.min(1, Math.max(0, (n.getZ(i) - 0.05) / 0.35)), i * 3, i * 3 + 3);
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3)); return g;
+  };
   // --- small helpers that put a part into the lists
   const put = (p, top, { edge = 'steel', grain = null, centre = null } = {}) => {
     if (grain !== null) grainUV(p.top, grain); if (centre) centred(p.top, centre);
@@ -193,14 +200,14 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
 
   // ---- one mesh for each finish
   const fixed = new THREE.Group(); fixed.name = 'plates and bridges'; calibre.add(fixed);
-  for (const [k, l] of Object.entries(lists)) if (l.length) add(join(l), mats[k], `movement ${k}`, fixed);
+  for (const [k, l] of Object.entries(lists)) if (l.length) add(k === 'pink' ? walled(join(l)) : join(l), mats[k], `movement ${k}`, fixed);
 
   // ---- what moves: balance and spring, escape wheel
   const turning = (at, name) => { const g = new THREE.Group(); g.position.set(at[0], at[1], 0); g.name = name; calibre.add(g); return g; };
   const balance = turning(AT.balance, 'balance');
   { const w = plate(ring(R.balance, [0, 0], 128), { holes: S.BALANCE_HOLES, z0: Z.balance - 0.28, z1: Z.balance, bevel: 0.05 }), shine = [w.edge], gaps = [];
     S.WEIGHTS.forEach((at, i) => { const s = screw(at, 0.36, Z.balance - 0.1, Z.balance + 0.02, 60 * i + 75, { slot: 0.13, bevel: 0.03 }); shine.push(s.head); gaps.push(s.slot, washer(0.42, 0.35, Z.balance + 0.005, at, 28), disc(0.09, Z.balance + 0.024, at, 12)); });
-    add(centred(loose(w.top), [0, 0]), mats.wheels, 'balance', balance); add(join(shine), mats.pink, 'balance edges and weights', balance); add(join(gaps), K.shadow, 'balance gaps', balance); }
+    add(centred(loose(w.top), [0, 0]), mats.wheels, 'balance', balance); add(walled(join(shine)), mats.pink, 'balance edges and weights', balance); add(join(gaps), K.shadow, 'balance gaps', balance); }
   const spring = hairspring({ r0: 0.55, r1: 2.85, turns: 14, width: 0.03, height: 0.12, z: Z.balance + 0.05, color: 0x5a6068 }); own.push(spring.material);
   spring.position.set(...AT.balance, 0); spring.rotation.z = 95 * DEG; calibre.add(spring);
   const TEETH = 20, escape = turning(AT.escape, 'escape wheel');
@@ -209,7 +216,10 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   // ---- the rotor
   const rotor = new THREE.Group(); rotor.name = 'rotor'; calibre.add(rotor);
   { const p = rotorParts(Z, grainUV);
-    add(join(p.brushed), yellow ? calm(F.pinkBrushed, GOLD.yellow, 0.2) : mats.pinkSatin, 'rotor brushed', rotor); add(join(p.polished), yellow ? mirror(F.pink, GOLD.yellow) : mats.pink, 'rotor polished', rotor); add(join(p.walls), yellow ? tinted(mats.giltWall, 0x7d5f2a) : mats.giltWall, 'rotor engraving', rotor);
+    const tone = yellow ? 'yellow' : 'pink';
+    add(join(p.brushed), yellow ? calm(F.pinkBrushed, GOLD.yellow, 0.2) : mats.pinkSatin, 'rotor brushed', rotor);
+    add(walled(join(p.polished)), yellow ? mirror(F.pink, GOLD.yellow) : mats.pink, 'rotor polished', rotor);
+    add(join(p.letters), tinted(mats.gilt, LETTER[tone]), 'rotor letters', rotor); add(join(p.walls), tinted(mats.giltWall, EDGE[tone]), 'rotor engraving', rotor);
     add(join(p.steel), F.white, 'rotor race', rotor); add(join(p.gaps), K.shadow, 'rotor gaps', rotor); }
 
   // ---- shade: films a hair above the faces they darken
