@@ -17,7 +17,7 @@ A Claude Opus 5.6 build on branch `sporaktu/timex-q-falcon-eye`, started 2026-12
 
 ## What differs from the task
 
-- The task guessed the Falcon Eye, 38 mm, $199. It is brown and no longer in the US shop.
+- The task guessed the Falcon Eye, 38 mm, $199. Timex calls its dial "chocolate brown", and the US shop does not list it.
 - **No battery hatch**: the back is one engraved plate, a globe under lettering, and that is what is built.
 - 40.5 mm, no day and no date.
 - **The links are flat blocks with bevelled ends,** as on the real watch. The owner's standing note asks for links "slim and rounded on

@@ -22,7 +22,7 @@ grows out of the case. Ruled out:
 
 | Model | Why not |
 |---|---|
-| Q Timex Falcon Eye 38 mm, TW2W62400 (the task's guess) | brown dial, woven bracelet (timex.co.uk); not in the US shop |
+| Q Timex Falcon Eye 38 mm, TW2W62400 (the task's guess) | "chocolate brown" dial, "woven" bracelet (timex.co.uk's own text); the US shop does not list it. A review names an older blue one, TW2T80800; no Timex shop searched lists it |
 | Q Timex Falcon Eye Chronograph 40 mm, TW2W33700 | blue, but a chronograph with a three-link bracelet and no bolts (timex.co.uk, timex.eu) |
 | Q Timex Marbella 40.5 mm, TW2Y81500 | black dial, gold-tone bezel, two-tone bracelet, $239 |
 | Q Timex Marbella 34 mm, TW2Y81800, 81900, 82000 | another size, with round studs; no blue dial |
