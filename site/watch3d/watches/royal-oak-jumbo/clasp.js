@@ -28,6 +28,7 @@ export const CLASP = {
   plateY: 3.65, plateZ0: 1.17, plateZ1: 4.4, // [R] the centre plate
   slotL: 5.5, slotW: 1.5,        // [R]
   pushY: 3.6, pushZ0: 0.65, pushZ1: 2.95, pushX0: 7.92, pushX1: 9.4, // [R]
+  sand: 2.2,                     // [R] grain of the sunk letters 0.04, that many times finer than the case's
   nameW: 9.6, nameY: 9.55,       // [R] AUDEMARS PIGUET on the blade: length, and where its middle is
 };
 const C = CLASP;
@@ -85,7 +86,7 @@ function badge(K, seamZ, h) {
   }
   // dark under the line round it and in the seam
   darkBox(K, -x - 0.35, x + 0.35, -y - 0.35, y + 0.35, -0.35, 0.1);
-  for (const d of [-1, 1]) darkBox(K, ...[d * (x - 0.2), d * (BAND.widthClasp / 2 - 0.75)].sort((a, b) => a - b), -0.6, 0.6, -0.45, 0.2);
+  for (const d of [-1, 1]) darkBox(K, ...[d * (x - 0.2), d * (BAND.widthClasp / 2 - 0.25)].sort((a, b) => a - b), -0.6, 0.6, -0.45, 0.2);
 }
 
 function frame(K, seamZ) {
@@ -175,6 +176,9 @@ export function buildClasp({ M = {}, F, report } = {}) {
   pushers(K, seamZ);
   engraving(K, seamZ);
   meshes(group, K, { brushed: F.brushed, polished: F.polishedAO, dark: M.dark, blasted: F.blasted }, 'clasp');
+  // F.blasted draws its sand in the mesh's own millimetres, 0.09 a grain: made for the case, coarse in letters this fine.
+  const sunk = group.children.find(m => m.name === 'clasp-blasted');
+  sunk.geometry.scale(C.sand, C.sand, C.sand); sunk.scale.setScalar(1 / C.sand);
   const c = check(L, seamZ);
   if (report) {
     report.clasp = { air: c.air, under: c.under, top: c.top };
