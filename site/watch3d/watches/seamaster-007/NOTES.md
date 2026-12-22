@@ -138,6 +138,7 @@ taken down where the vertex colour says the wire lies deep, or every coil ended 
 
 - At 30 mm the grain of the bezel insert still shows slightly where the light rakes it. From the front it is even.
 - At low angles a few pale specks run along the outer edge of the insert: bevels thinner than a pixel, not gaps.
+- At 30 mm one inner edge of the hour hand looks slightly jagged.
 - Seen square-on, the disc of the case back is darker than in Omega's picture of it.
 - From behind, a white glint breaks up along the flank above the crown: a lamp met at a glancing angle on a face seen almost
   edge-on, scattered by the brushing. Its shape is right, its sparkle is harsher than metal's.

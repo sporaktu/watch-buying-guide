@@ -516,13 +516,25 @@ function lugEngravings() {
   ];
 }
 
+/** Whatever of the mid-case lies under the bezel ring is in the shade of the gap (lit, its edge showed as white dashes).
+ *  Only faces that look upward: the flank itself stays in the open. */
+function underRing(g) {
+  const { position: p, normal: n, color: c } = g.attributes;
+  for (let i = 0; i < p.count; i++) {
+    const r = Math.hypot(p.getX(i), p.getY(i)), open = Math.min(1, Math.max(0, (r - 21.05) / 0.25));
+    if (p.getZ(i) < TOP - 0.25 || n.getZ(i) < 0.75 || open === 1) continue;
+    const v = Math.min(c.getX(i), mix(0.2, 1, open)); c.setXYZ(i, v, v, v);
+  }
+  return g;
+}
+
 export function buildCase({ F, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   const add = (g, m, name, cast = true) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; group.add(o); return o; };
 
   const crownSide = solid(quarter(true)), plainSide = solid(quarter(false));
-  add(merge([crownSide, mirrored(crownSide, 1, -1), mirrored(plainSide, -1, 1), mirrored(plainSide, -1, -1), ...round()]), F.tiAO, 'case body');
+  add(underRing(merge([crownSide, mirrored(crownSide, 1, -1), mirrored(plainSide, -1, 1), mirrored(plainSide, -1, -1), ...round()])), F.tiAO, 'case body');
   add(setOut(crownGeo(), [1, 0, 0]), F.tiAO, 'crown');
   const v = [-Math.cos(D.valveDeg * DEG), Math.sin(D.valveDeg * DEG), 0];
   add(setOut(valveGeo(), v), F.tiAO, 'helium valve');
