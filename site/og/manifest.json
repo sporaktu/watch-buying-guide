@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "28c45b2e92725b5d",
-  "sha": "54d17913a8a287fa"
+  "input": "717f488a028dda98",
+  "sha": "2c06bf5c692d612b"
  },
  "watches": {
   "navitimer": {
@@ -139,6 +139,10 @@
   "hydroconquest-2026": {
    "input": "dfafca09e559975e",
    "sha": "5162611146370f56"
+  },
+  "sinn-104": {
+   "input": "0d229817c99111b4",
+   "sha": "afc4d8ff0b389bf8"
   },
   "ug-polerouter": {
    "input": "8f43ddd650da193d",
