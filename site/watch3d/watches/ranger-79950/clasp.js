@@ -8,6 +8,7 @@
 // Drawn in the clasp's own frame: x across, y along (12 o'clock +y), `o` outward from the pin line. The outside faces
 // -Z, so the whole is turned half a turn about Y at the end. That flips x: clasp +x is the watch's 9 o'clock side.
 import * as THREE from '../../vendor/three.module.js';
+import { satinLight } from './finish.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, insetPoly } from '../../kit/geo.js';
 import { plate, screw } from '../../kit/finishes.js';
@@ -165,7 +166,7 @@ function engraved(M, x0, x1, y0, y1) {
   const bn = M.brushN.image, bc = M.brushC.image, col = new Uint8Array(W * H * 4), nrm = new Uint8Array(W * H * 4), depth = 0.11;
   const wrap = (v2, n) => ((Math.floor(v2 * n) % n) + n) % n;
   for (let i = 0; i < H; i++) for (let j = 0; j < W; j++) {
-    const k = i * W + j, q = (wrap((x0 + i * kx) / T, bn.height) * bn.width + wrap((y0 + j * ky) / T, bn.width)) * 4;
+    const k = i * W + j, q = (wrap((x0 + i * kx) / T * M.brushN.repeat.y, bn.height) * bn.width + wrap((y0 + j * ky) / T, bn.width)) * 4;
     const gy = -(a[i * W + Math.min(W - 1, j + 1)] - a[i * W + Math.max(0, j - 1)]) * depth / (2 * ky);
     const gx = -(a[Math.min(H - 1, i + 1) * W + j] - a[Math.max(0, i - 1) * W + j]) * depth / (2 * kx);
     const s = M.brushed.normalScale.x, nx = (bn.data[q] / 127.5 - 1) * s - gy, ny = (bn.data[q + 1] / 127.5 - 1) * s - gx, l = Math.hypot(nx, ny, 1);
@@ -178,7 +179,7 @@ function engraved(M, x0, x1, y0, y1) {
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
-  const mat = M.brushed.clone();
+  const mat = satinLight(M.brushed.clone());
   mat.map = tex(col, true); mat.normalMap = tex(nrm, false); mat.normalScale = new THREE.Vector2(1, 1);
   return mat;
 }
@@ -318,7 +319,7 @@ export async function buildClasp({ M, report }) {
 
   // ---- meshes ----
   const group = new THREE.Group(); group.name = 'clasp';
-  const cut = engraved(M, -half, half, ty0, C.plateY1), groove = M.satin.clone(), mats = { ...M, letters: cut, groove };
+  const cut = engraved(M, -half, half, ty0, C.plateY1), groove = satinLight(M.satin.clone()), mats = { ...M, letters: cut, groove };
   groove.color.multiplyScalar(0.4);   // the grooves read a mid-dark grey on Tudor's picture, not black
   let triangles = 0;
   for (const [k, list] of Object.entries(bin)) {

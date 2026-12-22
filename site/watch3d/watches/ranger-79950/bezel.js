@@ -3,7 +3,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { CRYSTAL } from './finish.js';
+import { CRYSTAL, satinLight } from './finish.js';
 
 // NOT IN DIMS: where the polished edge breaks into its three facets, [r, z]. Read off Tudor's side picture
 // (side-black-abtw-1, 25.36 px a mm): the tone steps 0.15 above and 0.25 below the widest line, and the outline there
@@ -52,7 +52,7 @@ function steel(M) {
     [[D.bezelNeckR, D.bezelZ0], neck],
     [[D.bezelInnerR, D.bezelTop], [D.bezelInnerR, D.gasketZ - 0.2]],
   ];
-  const satin = M.brushed.clone();
+  const satin = satinLight(M.brushed.clone());
   satin.name = 'bezelSatin'; satin.roughness = CONE.roughness; satin.anisotropy = CONE.anisotropy;
   return [
     part(cone, satin, 'bezel cone'),

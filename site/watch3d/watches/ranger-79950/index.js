@@ -28,7 +28,7 @@
 // Nothing here is pressed or turned by the reader: no date, a fixed bezel, a screwed-down crown.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
-import { applyLume } from './finish.js';
+import { applyLume, applySteel } from './finish.js';
 
 export const about = {
   id: 'ranger-79950',
@@ -53,6 +53,7 @@ export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
+  applySteel(M);
   applyLume(M);
 
   const built = {};

@@ -13,6 +13,7 @@ export const RANGER_COLORS = {
   hand: '#121011',            // [R] the hands' black paint, satin, not glossy
   handLume: '#f7e7d0',        // [R] 247 231 208: a touch lighter than the dial
   dotLume: '#e2d2ba',         // [R] 224 208 185: the twelve dots are a little darker than the dial round them
+  steel: '#cdccca',           // set by eye against Tudor's beauty shot under the kit's lamps: neutral, not blue
   red: '#e80008',             // [R] the seconds hand's tip: 232 0 8
   night: '#4cf0b0',           // [R] mint green on Tudor's own lume picture; hands, seconds lozenge and the hour dots
 };
@@ -34,4 +35,30 @@ export function lumeTag(material, strength = 1) {
 export function applyLume(M) {
   M.lume.color.set(RANGER_COLORS.handLume);
   lumeTag(M.lume);
+}
+
+/**
+ * The kit's shared steel, set to Tudor's satin for this watch only (M is built fresh for each watch). In Tudor's pictures the
+ * steel is neutral (blue minus red -2 to 0) with a fine, even grain and soft gradients; the kit's is bluer and more streaked.
+ */
+export function applySteel(M) {
+  for (const m of [M.brushed, M.brushedAO, M.satin, M.polished, M.polishedAO]) m.color.set(RANGER_COLORS.steel);
+  for (const m of [M.brushed, M.brushedAO]) { m.normalScale.set(0.32, 0.32); m.roughness = 0.4; }
+  M.satin.normalScale.set(0.22, 0.22);
+  for (const t of [M.brushN, M.brushC]) t.repeat.set(1, 2);   // twice as fine across the grain, the same along it
+  for (const m of [M.brushed, M.brushedAO, M.satin]) satinLight(m);
+}
+
+/**
+ * Turns down what the three lamps mirror straight into a satin face, and takes the key lamp's warm tint out of it: they are
+ * points of light, so at full strength a face turned to one goes cream and blank where Tudor's stays an even mid-grey. The
+ * studio round it is left alone. (kit/finishes.js does the same for its own plates.) A clone() loses this: call it again.
+ */
+export function satinLight(m) {
+  m.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
+      '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( 0.48, 0.50, 0.53 );');
+  };
+  m.customProgramCacheKey = () => 'ranger-satin';
+  return m;
 }
