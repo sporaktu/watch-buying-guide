@@ -38,6 +38,8 @@ lume photograph was found.
   It is 10.85, inside the 11.05 opening cut round it in the bridges, and `checkDims()` fails if it is made too large to turn.
 - The bracelet's thickness (2.4 mm), the seam between two rows, and the joints and undersides of the plates at the wrist.
 - The colour the lume glows.
+- The closed clasp. The maker shows it only open, so the lengths of the arms, frames and centre block are read off that picture, good
+  to about 15 %, and how deep they fold is an estimate. Folded, the frames run on under the last links to about 17 mm from the middle.
 - The case from the side and from below: no picture shows either. The lugs' inner faces, the roll of their edges and the hollow
   behind the crown are estimates; the outline from the front agrees with the picture to 0.1 to 0.2 mm.
 - The crown has 15 flutes. No picture shows it whole, so the count comes from the spacing of the 6 or 7 ribs each one shows (15.4,
@@ -51,6 +53,8 @@ lume photograph was found.
 - Loop check: pass as written; fails with 3 segments a half.
 - Bracelet, real part: 110,226 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
+- Clasp, real part: 34,096 triangles in 6 meshes. Measured against the bracelet's real mesh, the folded frames keep at least 0.09 mm of
+  air on both halves; pushed 0.4 mm toward the links on purpose, the same check fails.
 - Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
   between crown and case.
 - From the front, median brightness of 255, maker against model: links 200 against 192 at 12 and 193 against 192 at 6; lug tops 206
