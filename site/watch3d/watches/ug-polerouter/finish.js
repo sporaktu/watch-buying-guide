@@ -39,28 +39,17 @@ function calm(m, keep) {
   return m;
 }
 
-/** Makes the watch's materials from the kit's. Call once per build. index.js frees F.own. */
+/** Makes the watch's materials from the kit's. Call once per build. */
 export function makeFinish(M, rooms) {
-  const F = { own: [] };
+  const F = {};
   const make = (base, room, color, more = {}, keep = 0.5) => {
     const m = Object.assign(base.clone(), { envMap: room, envMapIntensity: 1, ...more });
     m.color.set(color);
     return calm(m, keep);
   };
-  // Brushed steel: the kit's own, with its soft reflection drawn out across the grain (kit/brushed.js), in this watch's room and
-  // with finer strokes. Roughness stays the kit's unless a part says otherwise. Textures are cloned, the kit shares them.
-  const fine = new Map();
-  const brushed = (base, room, color, roughness = base.roughness) => {
-    const m = make(base, room, color, { roughness }, 0.2);
-    for (const key of ['map', 'normalMap']) {
-      const t = m[key];
-      if (!t) continue;
-      if (!fine.has(t)) { const c = t.clone(); c.repeat.set(1, 2.2); c.needsUpdate = true; fine.set(t, c); F.own.push(c); }
-      m[key] = fine.get(t);
-    }
-    if (m.normalScale) m.normalScale = m.normalScale.clone().multiplyScalar(0.7);
-    return m;
-  };
+  // Brushed steel: the kit's own, with its soft reflection drawn out across the grain (kit/brushed.js), in this watch's room.
+  // Roughness stays the kit's unless a part says otherwise.
+  const brushed = (base, room, color, roughness = base.roughness) => make(base, room, color, { roughness }, 0.2);
   // case.js
   F.caseAO = make(M.polishedAO, rooms.case, 0xeff0f1, { roughness: 0.04 });
   F.flankAO = brushed(M.brushedAO, rooms.brush, 0xd4d5d6);
