@@ -4,13 +4,14 @@ Built: **16202BA.OO.1240BA.02** (18 ct yellow gold, "Smoked yellow gold-toned" d
 clasp are the steel watch's: `research/watch3d/royal-oak-jumbo.md`. This file has only what differs. Marks as there.
 
 ## Sources
-- [M] https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202BA.OO.1240BA.02: 18 ct yellow gold case, glareproofed
-  sapphire crystal and case back; "Smoked yellow gold-toned dial with Petite Tapisserie", yellow gold applied hour-markers and
+- [M] https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202BA.OO.1240BA.02: "18-carat yellow gold case, glareproofed
+  sapphire crystal and caseback"; "Smoked yellow gold-toned dial", Petite Tapisserie, yellow gold applied hour-markers and
   Royal Oak hands with luminescent coating; 18 ct yellow gold bracelet with AP folding clasp; 39 by 8.1 mm; calibre 7121.
 - The page is live and in the maker's list of pages (December 2026). Price and stock are loaded by script and could not be read,
   so "current" rests on that.
 - [P] Monochrome on the 16202BC: every 16202 made since January 2023 has the gold-coloured rotor with the AP monogram.
   No photograph of a 16202BA back with that rotor was found: photographs of the gold back show the 2022 "50 years" rotor.
+- [P] SJX: the rotor's colour matches the case, yellow gold on yellow gold (written of the 2022 rotor).
 - Ruled out: 16202BA.OO.1240BA.01, the 2022 anniversary version; 15510BA (41 mm), not in the maker's list; 15550BA (37 mm),
   current, but another case, dial and movement, and not needed as the Jumbo is there.
 
@@ -38,7 +39,8 @@ applied, gold, with a frosted bar; date numerals black on a dull gold disc in a 
 rims, white lume.
 
 ## Metal [R]
-Brushed faces from (222,178,106) to (245,214,150), bevels from near white to near black by facet. The bezel's eight screws and
+Brushed faces on `gold-threequarter-front-ap-1.jpg`: lug (221,180,114) in the middle, (209,168,102) to (243,204,142); bezel
+(228,189,124) on the left, (239,204,144) on the right. Bevels run from near white to near black by facet. The bezel's eight screws and
 the back's eight are white gold; everything else is yellow gold.
 
 ## Marks on the back [R]

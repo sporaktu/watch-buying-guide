@@ -15,7 +15,8 @@ that folder's `NOTES.md` first; only the differences stand here. Sources: `resea
 
 ## Estimates and what is left plain
 - **The rotor's colour.** The maker's pictures of this watch show the 2022 "50 years" rotor, in yellow gold. Its successor with
-  the AP monogram was photographed only on other metals, in pink gold. Yellow is assumed here.
+  the AP monogram was photographed only on other metals, in pink gold. SJX wrote of the 2022 rotor that its colour matches the
+  case; yellow is assumed to have stayed.
 - **The two stamps are outlines.** Their figures cannot be read in any picture found.
 - No serial number, as on the steel watch.
 
