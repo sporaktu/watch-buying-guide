@@ -7,12 +7,13 @@ import * as THREE from '../../vendor/three.module.js';
 const BAR = 'float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }';
 
 const ROOMS = {
-  // Lug tops and the case's shoulder: pale from the front, one dark band where a lug rolls over toward its tip.
+  // Lug tops and the case's shoulder. Read along the polished top on the front picture [R]: 240 beside the bezel, 193 at y 19.5 and
+  // 84 at the tip, the lower lugs a little darker. ay grows along the lug (0.6 beside the bezel, 0.8 at the tip). Never black.
   case: `
     float ay = abs( d.y ), ax = abs( d.x );
-    float v = mix( 0.42, 1.0, smoothstep( - 0.25, 0.9, d.z ) ) * ( 1.0 + 0.14 * d.y );
-    v *= 1.0 - 0.16 * smoothstep( 0.35, 0.8, ay );
-    v = mix( v, 0.42, bar( ay, 0.78, 0.96, 0.1 ) * smoothstep( 0.0, 0.4, d.z ) * ( 1.0 - smoothstep( 0.3, 0.7, ax ) ) );
+    float v = mix( 0.42, 1.0, smoothstep( - 0.25, 0.9, d.z ) ) * ( 1.0 + 0.08 * d.y );
+    v *= mix( 1.0, 1.48, smoothstep( 0.35, 0.56, ay ) * smoothstep( 0.2, 0.55, d.z ) );
+    v = mix( v, 0.22, smoothstep( 0.68, 0.82, ay ) * smoothstep( 0.0, 0.4, d.z ) * ( 1.0 - smoothstep( 0.4, 0.75, ax ) ) );
     v = mix( v, 0.62, smoothstep( 0.6, 0.85, ax ) );
     return v * mix( 0.6, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );`,
   // The bezel's polished slope looks at one ring of directions, so the room is written round the clock, c in degrees from 12.
