@@ -1,6 +1,5 @@
 {
  "shell": [
-  "band.js",
   "benchmarks.css",
   "benchmarks/index.html",
   "brands/index.html",
