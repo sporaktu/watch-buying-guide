@@ -99,7 +99,8 @@ One: the steel bracelet. The shop offers no other for this watch. The bracelet i
   the dial. On the real watch the numerals and BIEL BIENNE seen in that ring at a tilt are the same reflection, not a second print.
 - **Polished faces have their own small room to reflect** (`finish.js`), pale with a few dark bands, so that none turns black against the page.
   In the display case they keep a floor of that room.
-- **The back's glass returns a third of what the kit's sapphire does**, so that the studio's lamp panel does not veil the movement.
+- **The back's glass returns a fifth of what the kit's sapphire does**, so that the studio's lamp panel does not veil the movement, and
+  in both glasses the lamps' own glint is turned down to an eighth.
 - **The crystal is two thin additive shells**, not refracting glass. Its reflection is a little softened, or the edges of the studio's
   lamp panels show in steps on the glass from close by.
 - **Every link's top is shaped for its own two joints**, so the band is exactly smooth. Real links are all alike.

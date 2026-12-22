@@ -130,10 +130,10 @@ export function makeFinish(M, renderer) {
   crystal.specularColor.setRGB(0.3, 0.5, 1); crystal.specularIntensity = 0.24;
   crystalInner.specularColor.setRGB(0.25, 0.42, 1); crystalInner.specularIntensity = 0.12;
   crystal.roughness = crystalInner.roughness = 0.17;   // the room's panels in the glass: sharper than this their edges show the steps of the reflection map
-  // The back's sapphire returns a third of that: the shop's photographs look clean through it, and the room's panel veiled the
+  // The back's sapphire is not blue and returns a fifth of that: the shop's photographs look clean through it, and the room's panel veiled the
   // whole movement. In both glasses the lamps' own glint is turned down, for softened as they are it spreads into a white patch.
   const backGlass = keep(crystal.clone()), backGlassInner = keep(crystalInner.clone());
-  backGlass.specularIntensity = 0.07; backGlassInner.specularIntensity = 0.03;
+  for (const [m, keep] of [[backGlass, 0.04], [backGlassInner, 0.018]]) { m.specularColor.copy(M.crystal.specularColor); m.specularIntensity = keep; }
   for (const m of [crystal, crystalInner, backGlass, backGlassInner]) calm(m, 0.12, 'glass');
   // Cut letters and the grounds of engravings in steel: a dull grey with vertex shade.
   const cut = keep(new THREE.MeshStandardMaterial({ color: 0x54565a, metalness: 0.75, roughness: 0.6 }));
