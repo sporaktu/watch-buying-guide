@@ -42,7 +42,7 @@ export const AT = {
   crownWheels: [[0, -6.4], [0, -10.78]],             // the two jewels on the bar between the windows
   ceramic: [-7.9, 1.4], ceramicR: 3.2,
   carrierPivot: [-3.65, 7.6],    // the polished round post the pawl carrier rocks on
-  seal: [-10.1, 6.7], sealR: 1.68,                   // PROBUS / IWC / SCAFUSIA in gold on the left bridge
+  seal: [-10.14, 6.56], sealR: 1.68,                   // PROBUS / IWC / SCAFUSIA in gold on the left bridge
   textR: 13.6,                   // [R] middle of the ring of gold lettering; measure it again on atlas-sjx.jpg
 };
 

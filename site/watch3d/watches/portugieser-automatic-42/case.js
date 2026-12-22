@@ -8,22 +8,14 @@
 // that runs all the way round each wall. The profile is walked by angle, not by y, because it ends upright at the tip.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, gridGeo, merge } from '../../kit/geo.js';
-import { D, tipY, glassOuter, glassInner } from './dims.js';
+import { D, LUG, tipY, glassOuter, glassInner } from './dims.js';
 
-// NOT IN DIMS: the lug's side profile. A camera fitted to SJX's gold profile (band edges, all four lugs, crown; 1.5 px, 0.09 mm) gives the flank's
-// top and bottom lines. The top falls earlier than lugTop() (0.45 lower at |y| 16 to 18) and meets the underside in a point at
-// (25.1, -2.3); the underside is an S, 0.7 deeper than lugUnder() at |y| 23 and level again at the tip.
-const LUG_Y0 = 11;              // the flank leaves the band's circle, and its top line the band's height, here
-const TOP_END = -2.18;          // where the top has turned upright, just over the tip's rounded lower edge
-const TOP_A = 2.25, TOP_B = 0.57;  // z falls as (1 - t^A)^B
-const UNDER_Y0 = 14, UNDER_Y1 = 24.6, UNDER_END = -2.36, UNDER_POW = 1.75;   // the underside: one S between these
-// NOT IN DIMS: y along the lug's inner edge. The same height lies further out there: the lines of equal height run round the bezel at the
+const { y0: LUG_Y0, topEnd: TOP_END, topA: TOP_A, topB: TOP_B, underY0: UNDER_Y0, underY1: UNDER_Y1, underEnd: UNDER_END, underPow: UNDER_POW } = LUG;
+// y along the lug's inner edge. The same height lies further out there: the lines of equal height run round the bezel at the
 // root and slant like the tip at the end. Fitted to the lug's outline against the sky, 0.1 mm.
 const inTop = (t) => 16.5 + 9 * t - 3 * t * t + 3.5 * t ** 3;
 const UNDER_IN_Y0 = 17.2;       // the underside stays out of the movement's room (r 20.4)
-// NOT IN DIMS: the bezel's crease. On the maker's front it is at r 20.71 (px 2305 of 8000), not 20.4, and on the side pictures the lower step
-// is the lower of the two: 0.9 against 0.95.
-const CREASE_R = 20.72, CREASE_Z = 7.78;
+const CREASE_R = D.bezelStepR, CREASE_Z = D.bezelStepZ;
 const EDGE = 0.09;              // [R] the polished edge between brushed flank and polished top
 const EDGE_IN = 0.13;           // [R] and between the top and the inner wall: a clear bright line on the maker's front
 const CROWNING = 0.17;          // [E] the lug's top is this much proud in the middle of its width

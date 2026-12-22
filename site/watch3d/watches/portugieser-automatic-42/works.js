@@ -204,7 +204,7 @@ function ringText(str, r, a0, a1, cap, c, up, draw) {
 // for the lower half and on the maker's picture for both ends.
 const TEXT_R = 13.5, STROKE = 0.14, TEXT_CAP = 0.93 - STROKE;   // the glyphs are drawn along the middle of their strokes
 const WORDS = [['INTERNATIONAL WATCH CO.', 263.9, 201.2], ['THIRTY-ONE (31) JEWELS', 197.2, 142], ['ADJ. TO FIVE (5) POS.', 137.2, 88.6], ['SWISS MADE', 79.7, 49.7]];
-const SEAL = [-10.14, 6.56], SEAL_R = 1.68;   // NOT IN DIMS: AT.seal is (-10.1, 6.7); the ring's four sides on the maker's picture give this
+const SEAL = AT.seal, SEAL_R = 1.68;
 
 const HALF = 17;                    // the engraving's sheet reaches this far each way
 function canvas(size) {

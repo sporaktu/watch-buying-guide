@@ -13,20 +13,15 @@ export const D = {
   bandR: 21.2,          // [M] 42.4 across: the brushed case band, a plain cylinder from z = 0 to bandTop
   bandTop: 6.7,         // [R] 6.6 to 7.0 on two side pictures, scaled to the maker's 13.0
   lugX: 11.0,           // [R] the lugs' inner faces, x = +-11: a 22 mm strap
-  lugRootY: 12.5,       // [R] the lug's top leaves the band's top edge here and falls to the tip: lugTop()
-  lugTopY: 25.6,        // [R] ...its top corner at the tip,
-  lugTopZ: -1.3,        // [E] at this height
   lugTipY: 26.0,        // [R] 52.0 tip to tip (51.3 on the maker's front, 52.4 on its back; in perspective both mean 52.0 to 52.3)
-  lugTipZ: -2.3,        // [E] the tip's lowest point: 1.9 to 3.3 on two side pictures
-  lugUnderY: 16.5,      // [E] the underside is level to here, then falls: lugUnder()
   barY: 23.0,           // [E] spring bar axis
   barZ: -0.35,          // [E]
   barR: 0.9,            // [E]
   // --- bezel (case.js): a polished ring in two steps ---
   bezelZ0: 6.85,        // [R] a hairline gap over the band, then the wide lower step...
   bezelR: 21.0,         // [R] ...which bulges to this at about z 7.4 and rolls in to
-  bezelStepR: 20.4,     // [R] here, z bezelStepZ, where the narrower upper step rises
-  bezelStepZ: 8.05,     // [E]
+  bezelStepR: 20.72,    // [R] here, z bezelStepZ: the crease from which the second, slightly taller step rises (r 20.71 on the maker's front)
+  bezelStepZ: 7.78,     // [R] the lower step is the lower of the two on the side pictures: 0.9 against 0.95
   bezelTop: 8.75,       // [R] top edge of the upper step
   bezelInnerR: 19.95,   // [R] its inner edge, where the glass comes out
   // --- crystal: a box of sapphire with a rounded shoulder (case.js) ---
@@ -90,15 +85,23 @@ export const D = {
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
-/** Height of the lug's polished top at a distance |y| from the centre: level with the band's top to lugRootY, down to the tip. */
+// The lug's side profile [P]: a camera fitted to SJX's picture of the gold case (band edges, all four lugs, crown; 1.5 px, 0.09 mm).
+export const LUG = {
+  y0: 11,               // the flank leaves the band's circle, and its top line the band's height, here
+  tipOut: 25.09,        // the tip's outer corner
+  topEnd: -2.18,        // where the top has turned upright, just over the tip's rounded lower edge
+  topA: 2.25, topB: 0.57,        // z falls as (1 - t^A)^B
+  underY0: 14, underY1: 24.6, underEnd: -2.36, underPow: 1.75,   // the underside: one S between these
+};
+/** Height of the lug's polished top along its outer edge, at a distance |y| from the centre. */
 export function lugTop(y) {
-  const t = clamp01((Math.abs(y) - D.lugRootY) / (D.lugTopY - D.lugRootY));
-  return D.bandTop - (D.bandTop - D.lugTopZ) * Math.pow(t, 2.9);
+  const t = clamp01((Math.abs(y) - LUG.y0) / (LUG.tipOut - LUG.y0));
+  return LUG.topEnd + (D.bandTop - LUG.topEnd) * Math.pow(Math.max(0, 1 - t ** LUG.topA), LUG.topB);
 }
-/** Underside of the lug: level with the band's underside to lugUnderY, then down to the tip. */
+/** Underside of the lug along the same edge: level with the band's underside, then an S down to the tip. */
 export function lugUnder(y) {
-  const t = clamp01((Math.abs(y) - D.lugUnderY) / (D.lugTipY - D.lugUnderY));
-  return D.lugTipZ * Math.pow(t, 1.5);
+  const t = clamp01((Math.abs(y) - LUG.underY0) / (LUG.underY1 - LUG.underY0)) ** LUG.underPow;
+  return LUG.underEnd * t * t * (3 - 2 * t);
 }
 // The lug's outer edge from above, [|y|, |x|]: the mean of the maker's front and back pictures (left side, clear of the shadow).
 // It leaves the band's circle near |y| 11.
