@@ -7,7 +7,7 @@
 // are true curves. The mesh's rows and columns are laid along the crease, the bevel's line and the slanted end.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, merge, bevelPlate, arc } from '../../kit/geo.js';
-import { D, flankX, lugUnder, endTop } from './dims.js';
+import { D, flankX, ridgeZ, lugUnder, endTop } from './dims.js';
 import { OMEGA, OMEGA_SIZE, scaled, fillShapes } from './emblem.js';
 import { makeRoom, soft } from './finish.js';
 
@@ -16,13 +16,10 @@ const EDGE = 0.09, EDGE_IN = 0.04;   // [E] bright round along the flank's edges
 const COLLAR_R = 20.0;               // [E] the round step under the bezel that the inner facets run into
 const COLLAR_IN = 0.24, COLLAR_OUT = 0.05;   // [E] the step's hollow foot reaches this far out, its top edge this far in
 const UNDER_R = D.backR - 0.2;       // the underside runs in 0.2 over the back's edge
-const WALL_TOP = 4.5;                // [E] the wall beside the lugs ends here, inside the end link
+const WALL_TOP = 4.1;                // [E] the wall beside the lugs ends here, inside the end link
 
-// NOT IN DIMS: the lug's outer tip corner lies at y 22.8, not 22.5: 370 by 122 px from the inner corner on f-lug.png
-// (140 px/mm), and flankX(22.8) is 12.66, the 12.65 that dims gives for its x.
-const TIP_OUT_Y = 22.8;
-const END_SLOPE = (D.lugTipY - TIP_OUT_Y) / (D.lugTipOuterX - IN_X);
-// NOT IN DIMS: the end's bevel falls 2.9 per mm to z -0.9 at the end face (flank's upper edge on side-frat.png and
+const END_SLOPE = (D.lugTipY - D.lugTipOuterY) / (D.lugTipOuterX - IN_X);
+// [R] the end's bevel falls 2.9 per mm to z -0.9 at the end face (flank's upper edge on side-frat.png and
 // side-mono.png: z 2.0 at y 21.5, 0.5 at 22.3, -1 at 22.6). It then starts at y 21.7 outside, not 21.5.
 const BEVEL_SLOPE = 2.9, BEVEL_Z = -0.9;
 const SOFT = 0.07;                          // [E] softness of the line where the bevel cuts the facets
@@ -35,20 +32,16 @@ const norm = (n) => { const l = Math.hypot(n[0], n[1], n[2]) || 1; return [n[0] 
 
 // ---- the guide curves, all of a = |y| ----
 
-// NOT IN DIMS: the crease stands higher than ridgeZ(): 5.3 at y 18.6, 5.0 at 19.9, 4.55 at 20.6, 3.55 at 21.8, 2.1 at 22.8
-// (outline of the lug on side-frat.png and side-mono.png, over the flank's lower edge, corrected for a camera about
-// 12 degrees below). ridgeZ() gives 4.8, 4.0, 3.5, 2.6, 1.6, level with the end link, which would leave no inner facet.
-const creaseZ = (a) => D.caseTop - 4.6 * Math.pow(clamp((a - 13) / 10.4, 0, 1.1), 4.4);
-/** NOT IN DIMS: how far the crease lies inside the outline: 1.3 at y 14.8, 1.55 at 18.2, 1.8 at 20.5, 2.3 at 23.4 (f-lug.png). */
+/** [R] How far the crease lies inside the outline: 1.3 at y 14.8, 1.55 at 18.2, 1.8 at 20.5, 2.3 at 23.4 (f-lug.png). */
 const creaseIn = (a) => 0.45 + 0.07 * (Math.hypot(a, 4) - 4) + 0.45 * Math.pow(a / 23.4, 8);
-/** NOT IN DIMS: the flank's upper edge: 5.2 at y 12, 4.8 at 15.3, 4.4 at 17.3, 3.5 at 19.6, 2.1 at 21.5 (the two side views). */
+/** [R] The flank's upper edge: 5.2 at y 12, 4.8 at 15.3, 4.4 at 17.3, 3.5 at 19.6, 2.1 at 21.5 (the two side views). */
 const flankTop = (a) => 5.4 - 3.2 * Math.pow(a / 21.5, 5.4);
 const creaseX = (a) => flankX(a) - creaseIn(a);
 /** Slope of the inner facet: it meets the end link's top at the lug's inner face, a little under it beside the bezel. */
 function innerSlope(a) {
   const b = 17 + Math.log(1 + Math.exp((a - 17) * 2)) / 2;   // level inward of y 17, where there is no end link
   const zi = endTop(b) + 0.03 - 0.25 * (1 - smooth01((b - 17) / 3));
-  return clamp((creaseZ(b) - zi) / Math.max(0.4, creaseX(b) - IN_X), 0.1, 0.8);
+  return clamp((ridgeZ(b) - zi) / Math.max(0.4, creaseX(b) - IN_X), 0.1, 0.8);
 }
 // what the round of the inner corner takes off the tip is put back, so that the lugs still measure 47.91
 const ROUND_LOSS = CORNER_IN * (END_SLOPE + Math.hypot(END_SLOPE, 1) - 1);
@@ -56,9 +49,9 @@ const endY = (x) => D.lugTipY + ROUND_LOSS - END_SLOPE * (x - IN_X);
 
 /** Height of the polished top at x > 0. */
 function topZ(x, y) {
-  const a = Math.abs(y), d = x - creaseX(a), so = (creaseZ(a) - flankTop(a)) / creaseIn(a), si = innerSlope(a);
-  const w = 0.16 - 0.11 * smooth01((a - 12) / 8);   // the crease is soft near the bezel and crisp at the tip
-  const facets = creaseZ(a) - (so - si) / 2 * d - (so + si) / 2 * (Math.hypot(d, w) - w / 2);
+  const a = Math.abs(y), d = x - creaseX(a), so = (ridgeZ(a) - flankTop(a)) / creaseIn(a), si = innerSlope(a);
+  const w = 0.4 - 0.31 * smooth01((a - 8) / 13);   // [E] the crease is a soft turn near the bezel and crisper at the tip
+  const facets = ridgeZ(a) - (so - si) / 2 * d - (so + si) / 2 * (Math.hypot(d, w) - w / 2);
   const bevel = BEVEL_Z + BEVEL_SLOPE * (endY(x) - a), k = SOFT;
   return (facets + bevel - Math.hypot(facets - bevel, k)) / 2;
 }
@@ -88,9 +81,10 @@ function lugLight(x, y, z) {
   let v = 1.12 - 0.56 * soft(0.42, 0.72, ax) + 0.2 * soft(0.85, 0.97, ax);
   v *= 1 - 0.14 * soft(0.1, 0.55, -z + 0.3) * (1 - soft(0.6, 0.9, ax));
   v *= 1 - 0.93 * soft(0.72, 0.8, ay) * (1 - soft(0.9, 0.96, ay)) * soft(0.45, 0.3, z);
-  v *= 1 - 0.94 * soft(0.16, 0.2, ay) * (1 - soft(0.29, 0.35, ay)) * soft(0.86, 0.92, z);   // the undersides' black band
   return 0.03 + v * (1 - 0.96 * soft(0.3, 0.42, -z) * (1 - soft(0.7, 0.85, ax)));
 }
+/** The undersides' own: white below the watch, with the one black band toward 12 and 6 that back-head.png shows. */
+const underLight = (x, y, z) => lugLight(x, y, -z) * (1 - 0.94 * soft(0.16, 0.2, Math.abs(y)) * (1 - soft(0.29, 0.35, Math.abs(y))) * soft(0.86, 0.92, -z));
 
 // ---- meshes ----
 
@@ -246,13 +240,13 @@ function skirts({ top, under }, rows, cornerY) {
 /** The round step under the bezel: up from the inner facet's edge in a hollow foot and over a soft edge to the shelf. */
 function collar(top, rows, cornerY) {
   const r0 = COLLAR_R + COLLAR_IN, r1 = COLLAR_R - COLLAR_OUT, N = 16;
+  // leaves the facet along the facet's own slope, so that no line shows where the two meet
+  const stepZ = (x, y) => lerp(topZ(x, y), D.caseTop, smooth01((r0 - Math.hypot(x, y)) / (r0 - r1)));
   const strip = top.filter((_, i) => rows[i].yi <= cornerY + 1e-6).map((row) => {
     const I = row[row.length - 1], phi = Math.atan2(I.y, I.x), c = Math.cos(phi), s = Math.sin(phi);
-    const foot = topZ(r0 * c, r0 * s), rise = Math.max(0, D.caseTop - foot);
-    const at = (r) => foot + rise * smooth01((r0 - r) / (r0 - r1));
     const line = Array.from({ length: N + 1 }, (_, j) => {
-      const r = lerp(r0, r1, j / N), h = 1e-3, d = (at(r + h) - at(r - h)) / (2 * h);
-      return { p: [r * c, r * s, at(r)], n: norm([-d * c, -d * s, 1]) };
+      const x = lerp(r0, r1, j / N) * c, y = lerp(r0, r1, j / N) * s;
+      return { p: [x, y, stepZ(x, y)], n: slopeN(stepZ, x, y, 1) };
     });
     line.push({ p: [18.9 * c, 18.9 * s, D.caseTop], n: [0, 0, 1] });
     return line;
@@ -265,7 +259,7 @@ function collar(top, rows, cornerY) {
 
 /** What closes the case between the lugs at 12 and 6, all of it under the bezel or inside the end link (y > 0, x both ways). */
 function between() {
-  const R = 19.7, step = Math.sqrt(R * R - D.wallY ** 2), half = IN_X + 0.25, out = { walls: [], tops: [], floors: [] };
+  const R = 19.7, step = Math.sqrt(R * R - D.wallY ** 2), half = IN_X + 0.15, out = { walls: [], tops: [], floors: [] };
   const span = (x0, x1, n, f) => Array.from({ length: n + 1 }, (_, i) => f(lerp(x0, x1, i / n)));
   const up = [0, 1, 0], wall = (x, z) => ({ p: [x, D.wallY, z], n: up, uv: [x / BRUSH_TILE, z / BRUSH_TILE] });
   const flat = (x, y, z) => ({ p: [x, y, z], n: [0, 0, 1] });
@@ -300,12 +294,14 @@ function crownBody() {
   // a round cutter's path: the hollow's radius grows away from its middle until it passes the lobe's own round
   const cut = (r, z, phi) => {
     const pitch = TAU / n, d = Math.abs(((phi - Math.PI / 2) / pitch + 100) % 1 - 0.5) * pitch;   // 0 in a hollow; a lobe at 12 o'clock
-    const c = HOLLOW.r + (r1 - HOLLOW.r) * (d / HOLLOW.half) ** 2, k = 0.035;
+    const c = HOLLOW.r + (r1 - HOLLOW.r) * (d / HOLLOW.half) ** 2, k = 0.06;
     return [(r + c - Math.hypot(r - c, k)) / 2, z];
   };
-  const cone = Array.from({ length: 9 }, (_, i) => [lerp(r0, r1, i / 8), lerp(a + 0.1, DISC_X - 0.5, i / 8)]);
-  const nose = [...arc(r1 - 0.1, DISC_X - 0.5, 0.1, 0, 0.75, 4, true), [2.9, DISC_X - 0.2], [2.75, DISC_X - 0.09], [rf + 0.04, DISC_X - 0.02], [rf, DISC_X]];
-  const side = lathe([[[r0 - 0.12, a], ...cone, ...nose]], { segs: 360, mod: cut });
+  const cone = Array.from({ length: 4 }, (_, i) => [lerp(r0, r1, i / 3), lerp(a + 0.1, DISC_X - 0.5, i / 3)]);
+  // rows close together, so that the scallops the hollows cut in the chamfer come out clean
+  const fine = (l) => l.flatMap((p, i) => (i ? [1, 2, 3, 4].map(k => [lerp(l[i - 1][0], p[0], k / 4), lerp(l[i - 1][1], p[1], k / 4)]) : [p]));
+  const nose = fine([...arc(r1 - 0.1, DISC_X - 0.5, 0.1, 0, 0.75, 4, true), [2.9, DISC_X - 0.2], [2.75, DISC_X - 0.09], [rf + 0.04, DISC_X - 0.02], [rf, DISC_X]]);
+  const side = lathe([[[r0 - 0.12, a], ...cone, ...nose]], { segs: 240, mod: cut });
   const rest = lathe([
     [[TUBE_R - 0.2, a], [r0 - 0.14, a]],
     // the tube with its flange, sunk 0.3 in the flank
@@ -320,9 +316,9 @@ function crown(M, room) {
   matt.name = 'crown end disc';
   // [R] fine-blasted, without a grain
   matt.map = null; matt.normalMap = null; matt.anisotropy = 0; matt.roughness = 0.42; matt.envMap = room.texture; matt.envMapIntensity = 0.8;
-  matt.envMapRotation.set(0, -Math.PI / 2, 0);   // it looks into the lugs' room with the ceiling straight out from the crown
+  matt.envMapRotation.set(0, Math.PI / 2, 0);   // it looks into the lugs' room with the ceiling straight out from the crown
   const disc = lathe([[[D.crownFaceR + 0.01, DISC_X], [1.3, DISC_X], [0, DISC_X]]], { segs: 160 });
-  // NOT IN DIMS: 3.35 wide over its feet and standing 0.2 proud: 390 of the disc's 590 px on crown-mono.png
+  // [R] 3.35 wide over its feet and standing 0.2 proud: 390 of the disc's 590 px on crown-mono.png
   const k = 3.35 / OMEGA_SIZE.width, omega = bevelPlate(scaled(OMEGA, k, 0, -OMEGA_SIZE.height * k / 2).outline, DISC_X - 0.03, DISC_X + 0.2, 0.1, { drop: 0.13 });
   g.add(part(crownBody(), M.polished, 'crown body'), part(disc, matt, 'crown end disc'), part(omega, M.polished, 'crown omega'));
   g.name = 'crown';
@@ -348,8 +344,8 @@ function drawWords(x) {
   x.font = `500 ${cap / 0.7 * px}px Jost`; x.textAlign = 'left'; x.textBaseline = 'alphabetic';
   const w = text.map(ch => x.measureText(ch).width), gap = (length * px - w.reduce((a, b) => a + b, 0)) / (text.length - 1);
   let at = -length * px / 2;
-  x.lineWidth = 0.05 * px;
-  text.forEach((ch, i) => { x.fillStyle = LIGHT; x.fillText(ch, at, cap / 2 * px); x.strokeStyle = DARK; x.strokeText(ch, at, cap / 2 * px); at += w[i] + gap; });
+  x.lineWidth = 0.09 * px;
+  text.forEach((ch, i) => { x.strokeStyle = DARK; x.strokeText(ch, at, cap / 2 * px); x.fillStyle = LIGHT; x.fillText(ch, at, cap / 2 * px); at += w[i] + gap; });
   x.restore();
 }
 
@@ -406,10 +402,9 @@ function marks(M) {
 }
 
 export function buildCase({ M, renderer, report }) {
-  const room = makeRoom(renderer, lugLight), lug = M.polished.clone(), under = M.polished.clone();
+  const room = makeRoom(renderer, lugLight), floor = makeRoom(renderer, underLight), lug = M.polished.clone(), under = M.polished.clone();
   lug.name = 'lug facets'; under.name = 'lug undersides';
-  for (const m of [lug, under]) { m.envMap = room.texture; m.envMapIntensity = 1; m.color.set(0xe6e8ea); m.roughness = 0.04; }
-  under.envMapRotation.set(Math.PI, 0, 0);   // the undersides look into the same room upside down
+  for (const m of [lug, under]) { m.envMap = (m === lug ? room : floor).texture; m.envMapIntensity = 1; m.color.set(0xe6e8ea); m.roughness = 0.04; }
   const group = new THREE.Group();
   group.name = 'case';
   const q = quarter(), skins = build(q), hang = skirts(skins, q.rows, q.cornerY), step = collar(skins.top, q.rows, q.cornerY), mid = between();
@@ -431,5 +426,5 @@ export function buildCase({ M, renderer, report }) {
   warn(Math.abs(report.case.across - 2 * D.caseR) < 0.03, `it is ${report.case.across} across`);
   warn(Math.abs(report.case.tipToTip - 2 * D.lugTipY) < 0.01, `the lugs are ${report.case.tipToTip} tip to tip`);
   warn(triangles <= 90000 && draws <= 12, `${triangles} triangles in ${draws} draws`);
-  return { group, dispose: () => room.dispose() };
+  return { group, dispose: () => { room.dispose(); floor.dispose(); } };
 }
