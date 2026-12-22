@@ -105,8 +105,8 @@ export async function buildBack({ M, F, report }) {
   const groove = new THREE.MeshStandardMaterial({ color: 0xe6e8ea, metalness: 0.3, roughness: 0.5, vertexColors: true });
   add(engraving(), groove, 'back engraving', false);
   // the glass: its outer face with a fine edge, and its inner face
-  const glass = add(lathe([[[GLASS_R, -D.backGlassZ - 0.03], [GLASS_R - 0.08, -D.backGlassZ], [8, -D.backGlassZ], [0, -D.backGlassZ]]], { segs: 160 }), M.crystal, 'crystal back', false);
-  const under = add(lathe([[[GLASS_R, -D.backGlassIn], [8, -D.backGlassIn], [0, -D.backGlassIn]]], { segs: 160 }), M.crystalInner, 'crystal back, inner face', false);
+  const glass = add(lathe([[[GLASS_R, -D.backGlassZ - 0.03], [GLASS_R - 0.08, -D.backGlassZ], [8, -D.backGlassZ], [0, -D.backGlassZ]]], { segs: 160 }), F.backGlass, 'crystal back', false);
+  const under = add(lathe([[[GLASS_R, -D.backGlassIn], [8, -D.backGlassIn], [0, -D.backGlassIn]]], { segs: 160 }), F.backGlassInner, 'crystal back, inner face', false);
   glass.renderOrder = 21; under.renderOrder = 20;
 
   report.back = { triangles: inner.children.reduce((s, m) => s + m.geometry.index.count / 3, 0), draws: inner.children.length };

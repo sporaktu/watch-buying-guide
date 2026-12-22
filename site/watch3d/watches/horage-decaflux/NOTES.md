@@ -99,6 +99,7 @@ One: the steel bracelet. The shop offers no other for this watch. The bracelet i
   the dial. On the real watch the numerals and BIEL BIENNE seen in that ring at a tilt are the same reflection, not a second print.
 - **Polished faces have their own small room to reflect** (`finish.js`), pale with a few dark bands, so that none turns black against the page.
   In the display case they keep a floor of that room.
+- **The back's glass returns a third of what the kit's sapphire does**, so that the studio's lamp panel does not veil the movement.
 - **The crystal is two thin additive shells**, not refracting glass. Its reflection is a little softened, or the edges of the studio's
   lamp panels show in steps on the glass from close by.
 - **Every link's top is shaped for its own two joints**, so the band is exactly smooth. Real links are all alike.
@@ -126,5 +127,40 @@ Unchanged: the kit's lamps, exposure and room.
 - The shock spring over the balance is simplified to three tongues.
 - The cover's H is read off a picture that is out of focus: its height (6.0) and its place are good to about half a millimetre.
 - The photographed bracelet lies flatter than ours, so from straight in front ours looks narrower beyond the third link.
-MEASURES
-CHECKS
+
+## Not done
+
+- No second strap: none is sold for this watch.
+- The clasp does not open, and the crown does not pull out.
+
+## Measures
+
+| What | Figure |
+|---|---|
+| Triangles | 502,243 |
+| Draw calls | 76 |
+| On screen after | 2.1 s |
+| Frame rate while turned | 60 a second (the screen's own limit in this browser) |
+| Case | 40.0 x 9.98 mm, 46.0 lug to lug, by `checkDims()` |
+| Outline against the shop's front photograph | within 2% from 10 to 20 mm above and below the middle, 4 to 5% (half a millimetre a side) at the lugs' rounded corners. The viewer cannot stand as far away as the shop's camera did, so this is worked out from the sizes for a camera 400 to 800 mm away (`farfront.mjs`, own script); the same sums for 150 mm agree with a measured shot from there to 0.5% |
+| Bracelet | 23 links, 185.9 mm round with the head, 21.9 to 15.8 mm wide, largest turn at a joint 20.1 degrees |
+
+## Checks run
+
+NVIDIA RTX 5090 through ANGLE, headless Chromium, 1440 x 900 at scale 2, clock 10:08:30.
+
+- Six views in the studio light, in the display-case light and at night, and fourteen close-ups: strict runs, exit 0, no warnings.
+- `checkDims()` is empty, and was seen to fail on a copy with the crystal raised. The loop check passes, and was seen to fail with six
+  segments.
+- `tools/behave.mjs` (own script): the hands show the machine's time, the seconds hand steps in sevenths, a press on the back glass
+  spins the rotor. The W key puts the watch on the wrist and takes it off again.
+- Wrist view from four places, flat dial from the still at 10:08:30 and at 23:59:58 on the 1st of a month, and running: clean console.
+- Polished faces in the six views (`darkfaces.mjs`, own script): one part is flagged, the ring round the dial, which mirrors the near-black
+  dial (51 of 255 at its darkest) as it does on the photograph. All others pass.
+- The GMT-Master II draws 736,705 triangles in 253 draw calls before and after. No kit file was touched.
+
+## Not checked
+
+- Phones and tablets, Safari and Firefox.
+- The side view against a real side-on photograph: none was found. It was laid beside a side view worked out from the shop's
+  three-quarter photograph.
