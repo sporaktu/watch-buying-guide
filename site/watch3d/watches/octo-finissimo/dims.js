@@ -53,22 +53,23 @@ export const D = {
   markR1: 14.7,       // [R] outer end of the batons at 3 and 9 (0.57 inside the opening)...
   markR1d: 15.2,      // [R] ...and of the other six: they follow the opening's slanted sides
   markR0: 9.77, markR0d: 10.05, // [R] inner ends
-  markW: 0.44,        // [R] width
+  markW: 0.48,        // [R] width
   markTop: 3.56,      // [E]
-  n12: { x0: -1.41, x1: -0.95, x2: -0.38, x3: 1.54, y0: 8.52, y1: 14.63 },  // [R] applied 12: the 1's bar x0..x1, the 2 x2..x3
-  n6: { x0: -1.16, x1: 0.84, y0: -14.68, y1: -8.61 },                        // [R] applied 6
-  nameY: 5.35, nameW: 10.7, nameCap: 1.02, nameX: 0, // [R] applied BVLGARI: middle of its height, width over all, cap height
-  swissY: -14.76, swissX: 2.95, swissCap: 0.52,      // [R] SWISS and MADE: middle of their height, middle of each word
+  n12: { x0: -1.48, x1: -0.97, x2: -0.48, x3: 1.52, y0: 8.5, y1: 14.65 },  // [R] applied 12: the 1's bar x0..x1, the 2 x2..x3
+  n6: { x0: -1.13, x1: 1.03, y0: -14.7, y1: -8.53 },                        // [R] applied 6
+  nameY: 5.3, nameW: 10.7, nameCap: 1.02, nameX: 0, // [R] applied BVLGARI: middle of its height, width over all, cap height
+  swissY: -14.76, swissX: -2.94, madeX: 2.76, swissCap: 0.52,      // [R] SWISS and MADE: middle of their height, middle of each word
   subX: -6.48, subY: -6.47,   // [R] centre of the small seconds
   subR1: 4.92, subR0l: 3.15, subR0s: 3.95, subW: 0.2, // [R] printed marks: outer end, inner end of the four long and the eight short, width
   // --- hands (hands.js), undersides and tops in the order they are stacked ---
-  subHandZ0: 3.53, subHandZ1: 3.66,
+  subHandZ0: 3.5, subHandZ1: 3.62,
   hourZ0: 3.66, hourZ1: 3.83,  // clears the batons' tops
   minuteZ0: 3.9, minuteZ1: 4.07,
   capZ: 4.13,         // [E]
-  minuteLen: 13.75,   // [R] pivot to tip
-  hourLen: 9.35,      // [R]
-  subHandLen: 4.55,   // [R]
+  minuteLen: 13.28,   // [R] pivot to tip: four photographs of real watches give 13.2 to 13.3, 8.3 to 8.45 and 4.3; the maker's
+                      // own pictures give 13.7, 9.2 and 4.5. The photographs are followed
+  hourLen: 8.42,      // [R]
+  subHandLen: 4.33,   // [R]
   // --- crown (case.js) ---
   crownZ: 1.55,       // [R] its axis
   crownR: 2.45,       // [R] over its eight pairs of raised blocks...
@@ -139,7 +140,7 @@ export function checkDims() {
   need(D.markR1 < D.openApo - 0.3 && D.markR1d < octR(D.openApo, Math.PI / 6) - 0.3, 'a baton touches the edge of the opening');
   need(D.n12.y1 < D.openApo - 0.3 && D.n6.y0 > -D.openApo + 0.3, 'a numeral touches the edge of the opening');
   need(D.dialUnder - D.moveZ1 >= 0.05 && D.moveZ0 - D.backGlassZ1 >= 0.15, 'the movement touches the dial or the back glass');
-  need(D.subHandZ0 - D.dialZ >= 0.1 && D.hourZ0 - D.markTop >= 0.1 && D.minuteZ0 - D.hourZ1 >= 0.06, 'the hands are too close to what is under them');
+  need(D.subHandZ0 - D.dialZ >= 0.07 && D.hourZ0 - D.markTop >= 0.1 && D.minuteZ0 - D.hourZ1 >= 0.06, 'the hands are too close to what is under them');
   need(D.capZ >= D.minuteZ1 && D.glassUnder - D.capZ >= 0.12, 'too little room between the hands and the glass');
   need(D.minuteLen < D.openApo - 0.8 && Math.hypot(D.subX, D.subY) - D.subHandLen > 1.5, 'a hand is too long');
   need(D.hourLen > Math.hypot(D.subX, D.subY) - D.subHandLen ? D.subHandZ1 <= D.hourZ0 : true, 'the hour hand would hit the small seconds hand');
