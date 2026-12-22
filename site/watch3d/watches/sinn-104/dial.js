@@ -144,6 +144,31 @@ function texture(c, aniso) {
   t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
   return t;
 }
+/**
+ * The picture's smaller copies, made here and not on the graphics card: the card averages in linear light, where a hair of
+ * ink on bright white all but goes, and at the page's size the track, the scripts and the date turned grey. These average the
+ * stored values, and `deepen` then darkens what is part ink (a power over the ground's own value; the ground stays as it is).
+ * Fills t.mipmaps; called again after a repaint it uses the same canvases.
+ */
+function smaller(t, ground, deepen = 2.2) {
+  const own = t.userData.levels || (t.userData.levels = []), g = parseInt(ground.slice(1, 3), 16);
+  const curve = Uint8ClampedArray.from({ length: 256 }, (_, v) => v < g ? g * (v / g) ** deepen : v);
+  t.generateMipmaps = false;
+  t.mipmaps = [t.image];
+  for (let last = t.image, i = 0; last.width > 1 || last.height > 1; i++) {
+    const w = Math.max(1, last.width >> 1), h = Math.max(1, last.height >> 1);
+    const [plain, inked] = own[i] || (own[i] = [0, 1].map(() => Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true })));
+    plain.drawImage(last, 0, 0, w, h);
+    if (i > 0) {
+      const d = plain.getImageData(0, 0, w, h);
+      for (let k = 0; k < d.data.length; k++) if (k % 4 < 3) d.data[k] = curve[d.data[k]];
+      inked.putImageData(d, 0, 0);
+    }
+    t.mipmaps.push(i > 0 ? inked.canvas : plain.canvas);
+    last = plain.canvas;
+  }
+  return t;
+}
 const box = (x, x0, y0, x1, y1) => x.fillRect(x0, y0, x1 - x0, y1 - y0);
 /** A rectangular ring `line` wide inside the outer edges, its inner corners a little round, as the print has them. */
 function frame(x, x0, y0, x1, y1, line, r = 0.05) {
@@ -172,7 +197,7 @@ function paintDial(aniso) {
   frame(x, f.divider - f.line / 2, -f.y, f.x[1], f.y, f.line);
   fillScript(x, 'sinn'); fillScript(x, 'automatik');
   footLine(x);
-  return texture(c, aniso);
+  return smaller(texture(c, aniso), css(COL.dial));
 }
 
 /**
@@ -197,6 +222,7 @@ function makeDiscs(aniso) {
         x.fillStyle = g; box(x, a - 0.2, -y, b + 0.2, y);
       }
     }
+    smaller(t, '#eceef0');
     t.needsUpdate = true;
   };
   return { t, paint, x0, x1, y };

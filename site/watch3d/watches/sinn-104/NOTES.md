@@ -97,6 +97,9 @@ Tuned in the classic light, then looked at in the display-case light, which is w
 carry the sparkle tag at strength 1.6 in the sharp room: at 1 a lower lug and two pads fell to 30 of 255 in the front view. This
 is a stated trick, and it does nothing in the classic light. Pads still go dark at some angles, as polished steel does.
 
+The dial and the day and date discs carry their own smaller copies (`smaller` in `dial.js`): left to the graphics card, thin
+black print on bright white turned grey at the page's size.
+
 ## Estimates
 
 - **How the bracelet hangs.** Link and pad sizes, widths and counts were read off photographs. The shape of the closed loop is
