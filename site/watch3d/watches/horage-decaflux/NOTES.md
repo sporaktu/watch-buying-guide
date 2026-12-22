@@ -138,7 +138,7 @@ Unchanged: the kit's lamps, exposure and room.
 
 | What | Figure |
 |---|---|
-| Triangles | 502,243 |
+| Triangles | 502,627 |
 | Draw calls | 76 |
 | On screen after | 2.0 s |
 | Frame rate while turned | 60 a second (the screen's own limit in this browser) |
@@ -161,7 +161,7 @@ NVIDIA RTX 5090 through ANGLE, headless Chromium, 1440 x 900 at scale 2, clock 1
 - Wrist view from four places, flat dial from the still at 10:08:30 and at 23:59:58 on the 1st of a month, and running: clean console.
 - Polished faces in the six views (`darkfaces.mjs`, own script), in the studio light and in the display case: only the ring round the dial is
   over the limit, because it mirrors the near-black dial (44 of 255 at its darkest), as on the photograph. A few spots, six blocks at most in
-  a view, lie in and beside the shaded grooves between the crown's teeth.
+  a view, lie in and beside the shaded grooves between the crown's teeth, and two on the dark slope of each lumed hand.
 - The GMT-Master II draws 736,705 triangles in 253 draw calls before and after. No kit file was touched.
 
 ## Not checked
