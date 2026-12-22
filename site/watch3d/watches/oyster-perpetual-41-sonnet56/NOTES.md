@@ -130,8 +130,10 @@ The first build's notes said "across the lug tips within 1.6%". With this edge r
   side, show blobs and hard black that a photograph would not.
 - One side of the seconds hand reads near black from some close angles.
 - The clasp coronet reads darker than the real one.
-- Seen through the bracelet in a three-quarter view from below, the inside of the clasp reads as a pale cream
-  ladder of bars.
+- At the three-quarter angle the dial reads a paler green than from the front, and the rehaut reads plain white
+  with its lettering lost.
+- The inside of the clasp, seen through the bracelet in three-quarter views, reads as a pale cream ladder of flat
+  bars with hard dark gaps, not as machined parts.
 - The case back was built without a picture of the real one.
 
 ## Not done
@@ -156,8 +158,9 @@ Renderer: ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2), 1440 × 900 window at 
 - Six views by day and at night, and sixteen close-ups (dial, both wording blocks, coronet at 12, rehaut, hands,
   bezel edge, crystal edge, crown, lug root, profile, end link, clasp inside and front, case back, underside):
   no warnings.
-- The benchmark's ten op41 views (`tools/benchmark.mjs`): no messages, loaded after 0.7 s.
-- `tools/watch3d-console.mjs`: pass, no messages, watch showing after about 1.1 s.
+- The benchmark's ten op41 views (`tools/benchmark.mjs`): no messages, loaded after 1.5 s in fix round 1 with other
+  builds running on the machine (0.7 s in the first build).
+- `tools/watch3d-console.mjs`: pass with and without `&gl=0`, no messages, watch showing after about 1.6 s.
 - Live clock against the machine clock: hands match.
 - Under real mouse events: a drag turns the watch, and reset, both zoom buttons and night view respond, with no
   console messages. All six entries of the view list change the picture.
