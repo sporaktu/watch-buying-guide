@@ -11,6 +11,7 @@ export const COL = {
   rehaut: 0x6a963f,     // (106, 150, 63)
   rehautFoot: 0x527f29, // (82, 127, 41), in its own shadow
   print: 0xf2f3ee,
+  titanium: 0xbebcb8, titaniumMatt: 0xb0aeaa,
   dateDisc: 0x7f9a32,   // [E] the disc behind the window is a shade darker than the dial on the maker's macro
 };
 
@@ -20,6 +21,8 @@ export const GLOW = '#3df08a';
 export function makeFinish(M) {
   const F = {};
   const { satin, satinAO, blasted, tooth } = makeTitanium(M);
+  // [R] The maker's pictures show this titanium lighter and more neutral than the kit's: only its colour is lifted.
+  satin.color.set(COL.titanium); satinAO.color.set(COL.titanium); blasted.color.set(COL.titaniumMatt);
   F.ti = satin;                    // brushed titanium: case, bezel ring, links, clasp, back
   F.tiAO = satinAO;                // the same with darkened corners in the vertex colours
   F.blast = blasted;               // matt grounds: engravings, slots between the bezel's teeth
