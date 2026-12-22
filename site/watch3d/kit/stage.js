@@ -481,7 +481,11 @@ export async function mount(container, options = {}) {
     container.append(canvas);
     // 'default', not 'high-performance': the built watch is kept for the rest of the visit, and a context that asked for
     // the discrete GPU of a laptop with two would keep that GPU awake all that time.
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
+    let said = '';
+    listen(canvas, 'webglcontextcreationerror', (ev) => { said = ev.statusMessage || ''; });
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
+    } catch (err) { throw Object.assign(err, { code3d: 'W1', detail3d: { refused: said } }); }
     renderer.setPixelRatio(pixelRatioFor(container.clientWidth, container.clientHeight));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.NeutralToneMapping;
@@ -1298,8 +1302,14 @@ export async function mount(container, options = {}) {
       if (current) current.tick(clock(), 0, camera);
       draw();
     }
+    /** The error, marked with the code if the context is gone: that is then why (three.js fails in ways of its own). */
+    function gone(err, code) {
+      if (err && !err.code3d && !disposed && renderer.getContext().isContextLost()) err.code3d = code;
+      return err;
+    }
     // A watch that throws once it is showing is stopped and freed, and the error reported once, not every frame.
     function broken(err) {
+      gone(err, 'W4');
       stop();
       unload();
       if (typeof options.onError === 'function') options.onError(err);
@@ -1755,16 +1765,24 @@ export async function mount(container, options = {}) {
         throw err;
       }
       current.report = account(built.report, id);
-      if (renderer.getContext().isContextLost()) {
+      const gl = renderer.getContext();
+      if (gl.isContextLost()) {
         unload();
-        throw new Error('The WebGL context was lost while the watch was being built');
+        throw Object.assign(new Error('The WebGL context was lost while the watch was being built'), { code3d: 'W2' });
+      }
+      // Out of memory without losing the context: textures would be missing from the picture.
+      let wrong, short = false;
+      for (let i = 0; i < 8 && (wrong = gl.getError()) !== gl.NO_ERROR; i++) short = short || wrong === gl.OUT_OF_MEMORY;
+      if (short) {
+        unload();
+        throw Object.assign(new Error('The graphics card ran out of memory while the watch was being built'), { code3d: 'W3' });
       }
       stoppedAt = performance.now();
     }
     function show(id, { strap, model } = {}) {
       if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) return Promise.reject(new Error(`Not a watch id: ${id}`));
       const ticket = ++latest;
-      const job = queue.then(() => load(id, ticket, strap, model));
+      const job = queue.then(() => load(id, ticket, strap, model)).catch((err) => { throw gone(err, 'W2'); });
       queue = job.catch(() => {});
       return job;
     }
@@ -1897,6 +1915,9 @@ export async function mount(container, options = {}) {
       dispose,
     };
   } catch (err) {
+    // Whatever threw, a context that is gone is why (three.js then fails in ways of its own). The page says what each code means.
+    if (renderer && err && !err.code3d && renderer.getContext().isContextLost()) err.code3d = 'W2';
+    if (renderer && err) err.detail3d = { ...err.detail3d, textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries, canvas: `${canvas.width}x${canvas.height}` };
     dispose();
     throw err;
   }
