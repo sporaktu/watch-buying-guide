@@ -6,15 +6,15 @@
 // It makes three copies of site/, stamped as versions check-1, check-2 and check-3 with tools/stamp.mjs, each with a
 // line added to js/main.js, js/picks.js and js/brands.js that writes the version into the page. It serves them in turn
 // from one address with the caching Pages uses (max-age=600), and stops the server to go offline. The steps:
-//   1. check-1, a first visit: the worker installs and takes the page; the picks and a search; the manifest and icons;
-//      Chrome finds nothing stopping an install.
-//   2. Offline: the page loads from the cache, with the picks, the search and a photo seen in step 1.
-//   3. Back online, a check-1 page is opened at the top, where no section is drawn yet. check-2 is deployed while it is
-//      open, and the worker updates. Then the page goes to the brand list, which draws the picks, the working models,
-//      the brands and the map for the first time: all still check-1. A page open across a deploy keeps its version.
-//   4. A reload: the page and every script are check-2, never the old page.
+//   1. check-1, a first visit to the home page: the worker installs and takes the page; the manifest and icons; Chrome
+//      finds nothing stopping an install. Then the picks and a search.
+//   2. Offline: every page of the site opens from the cache and draws what it is for, those never opened before too, and
+//      a watch's and a brand's page; the search, and a photo seen in step 1.
+//   3. Back online, a check-1 brand page is opened. check-2 is deployed while it is open, and the worker updates. Then the
+//      page draws the search for the first time: still all check-1. A page open across a deploy keeps its version.
+//   4. The next page opened: it and every script are check-2, never the old ones.
 //   5. Offline again: check-2 from the cache, and check-1's cache is gone.
-//   6. check-3 is deployed and the page reloaded at once, before the browser has the new worker: still all check-3.
+//   6. check-3 is deployed and a page opened at once, before the browser has the new worker: still all check-3.
 // Steps 1, 3, 4 and 6 must also leave nothing in the console. Prints each step, then "ok" or FAIL with the reasons.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, appendFileSync, readdirSync, rmSync, symlinkSync, utimesSync } from 'node:fs';
@@ -67,7 +67,12 @@ async function main() {
       s.kill(); await gone;
     };
 
-    const url = `http://127.0.0.1:${port}/?dial=1&gl=0`;
+    const base = `http://127.0.0.1:${port}/`, url = `${base}?dial=1&gl=0`;
+    // Each page, and what is on it once it has drawn.
+    const DRAWN = {
+      '?dial=1&gl=0': '#dial svg', 'how-to-buy/': '#guide h3', 'picks/': '#picks .card', 'try-them-out/': '#labStage svg', 'brands/': '#rows .row[data-b]', 'map/': '#mapPlot svg',
+      'benchmarks/': 'main h2', 'watch/explorer/?dial=1&gl=0': '#dial svg', 'brand/tudor/': '#rows .row[data-b]',
+    };
     await withPage({ width: 1440, height: 900, scale: 1 }, async (page) => {
       const until = async (expr, what, ms = 20000) => {
         const end = Date.now() + ms;
@@ -79,9 +84,9 @@ async function main() {
         }
       };
       const versions = () => page.evaluate(`(() => { const h = document.documentElement.dataset; return { page: document.querySelector('meta[name="version"]').content, main: h.checkMain || '', picks: h.checkPicks || '', brands: h.checkBrands || '', lab: h.checkLab || '', map: h.checkMap || '' }; })()`);
-      const show = async (hash, sel, what) => {
-        await page.evaluate(`(() => { location.hash = ${JSON.stringify(hash)}; return true; })()`);
-        return until(`document.querySelectorAll(${JSON.stringify(sel)}).length`, what);
+      const show = async (path, what) => {
+        await page.goto(base + path);
+        return until(`document.querySelectorAll(${JSON.stringify(DRAWN[path])}).length`, what || `/${path}`);
       };
       const search = async (q) => {
         await page.evaluate(`(() => { const i = document.getElementById('railQ'); i.focus(); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
@@ -106,7 +111,7 @@ async function main() {
       await page.goto(url);
       await until('!!navigator.serviceWorker.controller', 'the worker to take the page');
       await until(`caches.has('wbm-shell-check-1')`, 'the check-1 cache');
-      const cards = await show('#picks', '#picks .card', 'the picks');
+      const cards = await show('picks/');
       const found = await search('seiko');
       const img = await page.evaluate(`(async () => { const i = document.querySelector('#picks .card img'); i.scrollIntoView(); for (let n = 0; n < 50 && !(i.complete && i.naturalWidth); n++) await new Promise(r => setTimeout(r, 100)); return i.currentSrc.split('/').pop(); })()`);
       await sleep(1000); // the photo reaches the cache behind the page
@@ -130,48 +135,50 @@ async function main() {
 
       // 2. Offline.
       await stop();
-      await page.goto(url);
+      const opened = [];
+      for (const p of Object.keys(DRAWN)) {
+        await show(p, `/${p} offline`);
+        const v = await versions();
+        expect(`2 offline /${p}`, v, { page: 'check-1', ...(p === 'benchmarks/' ? {} : { main: 'check-1' }) });
+        opened.push('/' + p);
+      }
+      const cards2 = await show('picks/', 'the picks offline');
       const v2 = await versions();
-      const cards2 = await show('#picks', '#picks .card', 'the picks offline');
       const found2 = await search('seiko');
       const img2 = await page.evaluate(`(async () => { const i = document.querySelector('#picks .card img'); i.scrollIntoView(); for (let n = 0; n < 50 && !(i.complete && i.naturalWidth); n++) await new Promise(r => setTimeout(r, 100)); return i.complete && i.naturalWidth > 0; })()`);
       Object.assign(v2, await versions());
       expect('2 offline', v2, { page: 'check-1', main: 'check-1', picks: 'check-1' });
       if (!img2) bad.push('2 offline: the first pick\'s photo did not load from the cache');
-      log('2 offline', `${JSON.stringify(v2)}, ${cards2} cards, ${found2} result groups, photo ${img2 ? 'shown' : 'MISSING'}`);
+      log('2 offline', `opened ${opened.join(' ')}`);
+      log('  the picks', `${JSON.stringify(v2)}, ${cards2} cards, ${found2} result groups, photo ${img2 ? 'shown' : 'MISSING'}`);
       skip();
 
-      // 3. A deploy while a page is open, with none of its sections drawn yet.
+      // 3. A deploy while a page is open.
       await serve('check-1');
-      await page.goto(url);
-      await sleep(1000);
-      const early = await page.evaluate(`document.querySelectorAll('#picks .card, #rows .row').length`);
-      if (early) bad.push(`3: ${early} cards and rows drawn at the top of the page; the step needs none`);
+      const rows = await show('brand/tudor/');
+      await until(`document.documentElement.dataset.checkMap`, 'the map');
       skip();
       await serve('check-2');
       await page.evaluate(`navigator.serviceWorker.getRegistration().then(r => r.update()).then(() => true)`);
       await until(`caches.has('wbm-shell-check-2')`, 'the check-2 cache');
       await until(`navigator.serviceWorker.getRegistration().then(r => !!r.active && !r.installing && !r.waiting)`, 'the check-2 worker to take over');
-      const rows = await show('#index', '#rows .row:not(.head)', 'the brand list in the old page');
-      await until(`document.documentElement.dataset.checkMap`, 'the map in the old page');
+      const found3 = await search('seiko');
       const v3 = await versions();
-      expect('3 deploy, old page', v3, { page: 'check-1', main: 'check-1', picks: 'check-1', brands: 'check-1', lab: 'check-1', map: 'check-1' });
-      log('3 deploy, old page', `${JSON.stringify(v3)}, ${rows} rows, caches ${JSON.stringify(await caches())}`);
+      expect('3 deploy, old page', v3, { page: 'check-1', main: 'check-1', picks: 'check-1', brands: 'check-1', map: 'check-1' });
+      log('3 deploy, old page', `${JSON.stringify(v3)}, ${rows} rows, ${found3} result groups, caches ${JSON.stringify(await caches())}`);
       quiet('3 deploy, old page');
 
       // 4. A reload after the deploy.
-      await page.goto(url);
-      await show('#picks', '#picks .card', 'the picks after the deploy');
-      await show('#index', '#rows .row:not(.head)', 'the brand list after the deploy');
+      await show('brand/tudor/', 'a brand after the deploy');
+      await until(`document.documentElement.dataset.checkMap`, 'the map after the deploy');
       const v4 = await versions();
-      expect('4 reload', v4, { page: 'check-2', main: 'check-2', picks: 'check-2', brands: 'check-2' });
+      expect('4 reload', v4, { page: 'check-2', main: 'check-2', picks: 'check-2', brands: 'check-2', map: 'check-2' });
       log('4 reload', JSON.stringify(v4));
       quiet('4 reload');
 
       // 5. Offline again.
       await stop();
-      await page.goto(url);
-      const cards5 = await show('#picks', '#picks .card', 'the picks offline after the deploy');
+      const cards5 = await show('picks/', 'the picks offline after the deploy');
       const v5 = await versions();
       await sleep(500);
       const keys5 = await caches();
@@ -182,8 +189,7 @@ async function main() {
 
       // 6. A deploy, and a reload before the new worker is in.
       await serve('check-3');
-      await page.goto(url);
-      await show('#picks', '#picks .card', 'the picks after the second deploy');
+      await show('picks/', 'the picks after the second deploy');
       const v6 = await versions();
       expect('6 deploy and reload', v6, { page: 'check-3', main: 'check-3', picks: 'check-3' });
       log('6 deploy and reload', JSON.stringify(v6));

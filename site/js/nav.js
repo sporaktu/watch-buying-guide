@@ -106,7 +106,7 @@ export function start(){
         out.push(item(list, p.brand + ' ' + p.model, () => P.cardOf(p), '', show));
       }
     }
-    if (HERE === 'lab') LAB.forEach(([key, name]) => out.push(item(list, name, () => $('lab'), '', () => draw('lab').then(() => { const b = labTab(key); if (b) b.click(); }))));
+    if (HERE === 'lab') LAB.forEach(([key, name]) => out.push(item(list, name, () => { const b = labTab(key); return b && b.getAttribute('aria-pressed') === 'true' ? $('lab') : null; }, '', () => draw('lab').then(() => { const b = labTab(key); if (b) b.click(); }))));
     const B = mod.brands && mod.brands.BRAND_INDEX;
     if (LIST && B && drawn('index')) {
       out.push(item(list, 'Search and filters', () => document.querySelector('#index .controls'), 'sub'));
@@ -150,6 +150,8 @@ export function start(){
     // The places are in page order, so a halving search finds the last one above the line.
     let a = 0, b = p.live.length - 1, hit = -1;
     while (a <= b) { const m = (a + b) >> 1; if (p.live[m].target.getBoundingClientRect().top <= line) { hit = m; a = m + 1; } else b = m - 1; }
+    // Of places side by side (the guide's columns, a row of cards), the first.
+    while (hit > 0 && Math.abs(p.live[hit - 1].target.getBoundingClientRect().top - p.live[hit].target.getBoundingClientRect().top) < 1) hit--;
     const it = hit < 0 ? null : p.live[hit];
     if (it !== here) {
       if (here) here.a.classList.remove('here');
@@ -474,6 +476,8 @@ export function start(){
   let again = 0;
   const rebuild = () => { clearTimeout(again); again = setTimeout(() => { syncTools(); build(); }, 60); };
   for (const ev of ['wbm-index', 'wbm-picks', 'wbm-section', 'wbm-lab']) document.addEventListener(ev, rebuild);
+  // Another working model chosen: the marker moves to it.
+  if ($('labTabs')) $('labTabs').addEventListener('click', () => { if (!part) return; part.items.forEach(i => { i.target = i.node(); }); part.live = part.items.filter(i => i.target); showHere(); });
   const watch = new MutationObserver(rebuild);
   for (const id of ['map']) if ($(id)) watch.observe($(id), {attributes: true, attributeFilter: ['hidden']});
   addEventListener('scroll', track, {passive: true});

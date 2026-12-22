@@ -225,8 +225,9 @@ const CARD_LINES = {
   brands: { title: 'Every brand', big: 'every brand', alt: 'Watches from nine of the brands in the list',
     line: 'More than 400 watch brands, rated for fame, value, credibility and character.' },
 };
+const pageCard = (id) => `og/${(PAGES.find((p) => p.id === id).path || 'home/').slice(0, -1)}.webp`;
 const HOME_WATCH = 'black-bay-chrono', PICK_PHOTOS = ['formex', 'farer', 'tissot', 'stowa'];
-const BRAND_NAMES = ['Seiko', 'Tudor', 'Sinn', 'NOMOS', 'Oris', 'Hamilton', 'Omega', 'Baltic', 'Longines'];
+const BRAND_NAMES = ['Seiko', 'Tudor', 'Sinn', 'Nomos', 'Oris', 'Hamilton', 'Omega', 'Baltic', 'Longines'];
 
 // The Benchmarks page's preview: the same whichever runs are recorded, so adding one leaves it current.
 const BENCH_LINE = 'AI models each build the same Rolex in 3D from the same brief. Turn the results round and compare them.';
@@ -339,6 +340,8 @@ function inputHashes(data) {
   const out = {
     map: sha(JSON.stringify(mapPayload)),
     benchmarks: sha(JSON.stringify({ v: CARD_VERSION, line: BENCH_LINE, watch: BENCH_WATCH })),
+    pages: Object.fromEntries(Object.entries(CARD_LINES).map(([id, c]) => [id, sha(JSON.stringify({ v: CARD_VERSION, big: c.big, line: c.line,
+      ...({ home: { watch: HOME_WATCH }, picks: { photos: PICK_PHOTOS }, brands: { names: BRAND_NAMES } }[id] || {}) }))])),
     watches: {},
     brands: {},
   };
@@ -788,6 +791,7 @@ run(async () => {
       };
       checkImg('og/map.webp', wantInputs.map, manifest.map);
       checkImg('og/benchmarks.webp', wantInputs.benchmarks, manifest.benchmarks);
+      for (const id of Object.keys(CARD_LINES)) checkImg(pageCard(id), wantInputs.pages[id], (manifest.pages || {})[id]);
       for (const w of watches) checkImg(`og/watch/${w.id}.webp`, wantInputs.watches[w.id], manifest.watches && manifest.watches[w.id]);
       for (const b of brands) {
         if (b.previewKind === 'watch') continue;
@@ -924,6 +928,48 @@ run(async () => {
         pngToWebp(Buffer.from(benchShot.data, 'base64'), benchOut, 88);
         manifest.benchmarks = { input: wantInputs.benchmarks, sha: sha(readFileSync(benchOut)) };
         console.log(`wrote og/benchmarks.webp (${Math.round(readFileSync(benchOut).length / 1024)} KB)`);
+      }
+
+      // The other pages' cards, each when it is missing or its words change: the words on the left, a picture on the right
+      manifest.pages = manifest.pages || {};
+      const photosOf = (names) => names.map((n) => `<i style="background-image:url('${baseUrl}img/${n}.webp')"></i>`).join('');
+      const links = JSON.parse(readFileSync(path.join(SITE, 'data', 'brands.json'), 'utf8')).links;
+      const PICTURE = {
+        home: () => `<img src="${baseUrl}og/watch/${HOME_WATCH}.webp">`,
+        guide: () => `<ol>${['The brand, or its dealers', 'Discount sites', 'Second hand'].map((t, i) => `<li><b>${i + 1}</b>${t}</li>`).join('')}</ol>`,
+        picks: () => `<section style="grid-template-columns:1fr 1fr">${photosOf(PICK_PHOTOS)}</section>`,
+        brands: () => `<section style="grid-template-columns:1fr 1fr 1fr">${photosOf(BRAND_NAMES.map((n) => links[n].img))}</section>`,
+        // The working model as its page draws it
+        lab: async () => {
+          await page.goto(`${baseUrl}try-them-out/`);
+          const box = await page.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('#labStage svg'); i++) await new Promise(r => setTimeout(r, 50));
+            await document.fonts.ready; const s = document.querySelector('#labStage svg'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
+          const shot = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
+          await page.goto(baseUrl + '__blank__');
+          return `<img class="lab" src="data:image/png;base64,${shot.data}">`;
+        },
+      };
+      for (const [id, c] of Object.entries(CARD_LINES)) {
+        const out = path.join(SITE, pageCard(id));
+        if (existsSync(out) && (manifest.pages[id] || {}).input === wantInputs.pages[id]) continue;
+        const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+          @font-face{font-family:'Jost';font-style:normal;font-weight:300 700;src:url('${baseUrl}fonts/Jost-latin.woff2') format('woff2')}
+          html,body{margin:0;width:${CARD_W}px;height:${CARD_H}px;overflow:hidden;background:#e7e7e2;font-family:Jost;color:#18181a}
+          img{position:absolute;right:-190px;top:0;height:${CARD_H}px} img.lab{right:40px;top:45px;height:540px}
+          section{position:absolute;right:0;top:0;width:${CARD_H}px;height:${CARD_H}px;display:grid;gap:2px;background:#18181a;border-left:2px solid #18181a;box-sizing:border-box}
+          section i{background:#fff center/contain no-repeat}
+          ol{position:absolute;right:0;top:0;width:560px;height:${CARD_H}px;margin:0;padding:0;list-style:none;display:flex;flex-direction:column;background:#fcfdf9;border-left:2px solid #18181a;box-sizing:border-box}
+          li{flex:1;display:flex;align-items:center;gap:30px;padding:0 40px;font-size:38px;line-height:1.15} li+li{border-top:2px solid #18181a} li b{font-weight:300;font-size:150px;line-height:1;color:#24408e;width:90px}
+          div{position:absolute;left:64px;top:64px;bottom:64px;width:470px;display:flex;flex-direction:column;border-top:6px solid #18181a;padding-top:22px;box-sizing:border-box}
+          div b{font-weight:500;font-size:26px;color:#24408e} h1{font-weight:300;font-size:100px;line-height:.9;letter-spacing:-.045em;margin:auto 0 24px -5px}
+          p{font-size:29px;line-height:1.3;margin:0}
+        </style></head><body>${await PICTURE[id]()}<div><b>${esc(SITE_NAME)}</b><h1>${esc(c.big)}</h1><p>${esc(c.line)}</p></div></body></html>`;
+        await page.send('Page.setDocumentContent', { frameId: (await page.send('Page.getFrameTree')).frameTree.frame.id, html });
+        await page.evaluate(`Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode()), ...[...document.querySelectorAll('section i')].map(n => { const i = new Image(); i.src = n.style.backgroundImage.slice(5, -2); return i.decode(); })]).then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))`);
+        const shot = await page.send('Page.captureScreenshot', { format: 'png' });
+        pngToWebp(Buffer.from(shot.data, 'base64'), out, 86);
+        manifest.pages[id] = { input: wantInputs.pages[id], sha: sha(readFileSync(out)) };
+        console.log(`wrote ${pageCard(id)} (${Math.round(readFileSync(out).length / 1024)} KB)`);
       }
 
       // 3. Brand cards (only cases 2 & 3; case 1 reuses og/watch/<id>.webp)
