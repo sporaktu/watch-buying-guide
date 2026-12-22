@@ -1,6 +1,6 @@
 # Chopard Alpine Eagle 41, reference 298600-3001: how this model was made
 
-**In progress, 2026-12-21 22:15.** Built, main (af23bcaa) merged, close-ups looked at; next: the live clock and press test, tones after softening the light room, main's new default light, the strict six views again, the flat still, the share pages, the GMT-Master II comparison, the @@ gaps in this file, then pull request 85 ready.
+**In progress, 2026-12-21 23:00 (no rendering for now: the PC is too hot).** Built; main (af23bcaa) merged; the live clock and press test passed; next, once rendering is allowed: the clasp cap in the display case, the close-ups again, main's new default light when it lands, the strict six views again, the flat still, the share picture, the GMT-Master II comparison, the @@ gaps in this file, then pull request 85 ready.
 
 ## Which watch
 
@@ -80,7 +80,18 @@ The seconds hand has none.
 `about.light` is unchanged. The steel has its own light room because in the kit's studio the brushed bezel read 25 to 40
 levels (of 255) darker than in Chopard's front picture and its polished bevel was dark on the diagonals, where the maker's
 is nearly white. Hands and numerals keep the kit's studio: in the bright room they lost their facets.
-@@TONES@@
+
+Mean brightness (0 to 255) at the same places in our Front view from 118 mm and in Chopard's front picture:
+
+| Place | Ours | Chopard |
+|---|---|---|
+| Bezel's brushed face at 12, 3, 6, 9 | 199, 191, 175, 188 | 205, 199, 182, 176 |
+| Bezel's brushed face at 45 and 225 degrees | 206, 183 | 211, 185 |
+| Bezel's polished bevel at 12 and 6 | 243, 49 | 219, 72 |
+| Bevel at 45, 135, 225, 315 degrees | 200, 187, 214, 232 | 252, 254, 250, 241 |
+| Lug, top right and bottom left | 205, 159 | 205, 204 |
+
+So the brushed bezel is within 12, the bevel is up to 67 too dark on its diagonals, and the lower left lug is 45 too dark.
 
 ## Estimates
 
@@ -110,7 +121,10 @@ No picture shows these, so they are judged by eye (`[E]` in the code). Heights c
 
 ## Measures
 
-@@MEASURES@@
+212,597 triangles, 96 draw calls, 80 geometries, 11 textures, no warnings (NVIDIA RTX 5090 through ANGLE, window 1440 x 900 at
+2 device pixels). Case 11,968 triangles, bezel 13,574, movement 63,382. The dial's two canvases take about 0.53 s to paint.
+Bracelet: 24 links on 46 pins, 161.9 mm round, 23.9 mm wide at the case and 20.9 at the clasp; no joint turns more than
+7.3 degrees; the clasp's arms clear the links by 0.59 mm.
 
 ## Checks run on the finished watch
 
