@@ -6,7 +6,7 @@ import { TAU, DEG, lathe, flatRing, gridGeo, merge, BRUSH_TILE } from '../../kit
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { lionEmblem } from './emblem.js';
-import { arcSans, sans } from './lettering.js';
+import { arcSans, sans, sansWidth } from './lettering.js';
 import { blastedSteel } from './movement.js';
 
 const FACE = -D.backZ, R = D.backR, WIN = D.backWinR;
@@ -83,8 +83,10 @@ export async function buildBack({ M, F, report }) {
   x.strokeStyle = x.fillStyle = '#ffffff';
   const type = { weight: 0.17 }, cap = 0.9, tall = 1.06, inward = { ...type, inward: true };
   arcSans(x, 'WATER RESISTANT', TEXT_R, -55.3, cap, { ...type, fit: 10.55 });
-  arcSans(x, '10', TEXT_R + 0.05, -29.7, 1.12, { weight: 0.15 });
-  arcSans(x, 'BAR', TEXT_R, -20.8, cap, type);
+  // "10BAR" is one word: the figures stand on the same line as BAR, 1.36 times as tall, and all but touch it
+  const ten = { weight: 0.14 }, tenCap = 1.22, bar = -21.6, deg = (mm) => mm / TEXT_R / DEG;
+  arcSans(x, 'BAR', TEXT_R, bar, cap, type);
+  arcSans(x, '10', TEXT_R + (tenCap - cap) / 2, bar - deg(sansWidth('BAR', cap, type) / 2 + 0.13 + sansWidth('10', tenCap, ten) / 2), tenCap, ten);
   arcSans(x, 'STAINLESS STEEL', TEXT_R, 42.6, cap, { ...type, fit: 11.05 });
   arcSans(x, 'MADE IN JAPAN', TEXT_R, 124.7, cap, { ...inward, fit: 9.3 });
   arcSans(x, 'J', TEXT_R, 101, cap, inward);

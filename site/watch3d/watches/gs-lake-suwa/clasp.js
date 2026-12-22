@@ -91,7 +91,7 @@ export function buildClasp({ M, F = {} }) {
   add(b.edge, new THREE.CylinderGeometry(0.75, 0.9, 0.24, 48).rotateX(-Math.PI / 2).translate(0, 4.5, zs - 0.06));   // foot of the stud, riveted through
   out.brushed.push(...b.brushed); out.edge.push(...b.edge);
 
-  group.add(mesh(merge(out.brushed), M.brushedAO, 'clasp'), mesh(merge(out.edge), F.edge, 'clasp, polished', false), mesh(merge(out.dark), M.gasket, 'clasp seams'), mesh(merge(satin), M.satin, 'clasp plaque floor'));
+  group.add(mesh(merge(out.brushed), M.brushedAO, 'clasp'), mesh(merge(out.edge), F.flank, 'clasp, polished', false), mesh(merge(out.dark), M.gasket, 'clasp seams'), mesh(merge(satin), M.satin, 'clasp plaque floor'));
   for (const m of group.children) m.geometry.rotateY(Math.PI).translate(0, 0, L.seam[1]);
   // the floor's grain runs along the band like the cover's
   const p = group.children[3].geometry, u = p.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, p.attributes.position.getY(i) / BRUSH_TILE, p.attributes.position.getX(i) / BRUSH_TILE);

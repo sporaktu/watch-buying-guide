@@ -57,7 +57,8 @@ function withPaleRoom(kit, name, k) {
 export function makeFinish(M) {
   const F = {};
   F.zaratsu = withPaleRoom(M.polished, 'zaratsu', 1);           // the broad mirrors: lug facets, bezel slope, collar, crown rim
-  F.edge = withPaleRoom(M.polished, 'polished edges', 0.6);     // narrow polished edges: links' flanks, clasp sides, bridge bevels
+  F.edge = withPaleRoom(M.polished, 'polished edges', 0.6);     // narrow polished edges: crown teeth, bridge bevels
+  F.flank = withPaleRoom(M.polished, 'polished flanks', 1.4);   // links' flanks and clasp sides: light steel on every photograph
   F.silver = withPaleRoom(M.rhodium || M.polished, 'polished rhodium', 0.8);   // markers, hands, applied GS
   F.blued = new THREE.MeshPhysicalMaterial({ name: 'blued steel', color: COL.blued, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.1 });
   F.gilt = new THREE.MeshPhysicalMaterial({ name: 'gilt', color: COL.gilt, metalness: 1, roughness: 0.28 });

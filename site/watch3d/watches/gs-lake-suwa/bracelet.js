@@ -284,7 +284,7 @@ export function buildBracelet({ M, F = {}, report }) {
   // The end links' tops lie almost along the main lamp's rays at 6 o'clock, where a shadow map breaks into bands: they take
   // none, and the shade under the bezel is painted (endLink).
   const group = new THREE.Group();
-  group.add(mesh(merge(all.brushed), M.brushedAO, 'links'), mesh(merge(all.ends), M.brushedAO, 'end links', false), mesh(merge(all.edge), F.edge, 'polished flanks', false), mesh(merge(all.dark), M.gasket, 'seams'), mesh(merge(all.stamp), M.dark, 'end link number'));
+  group.add(mesh(merge(all.brushed), M.brushedAO, 'links'), mesh(merge(all.ends), M.brushedAO, 'end links', false), mesh(merge(all.edge), F.flank, 'polished flanks', false), mesh(merge(all.dark), M.gasket, 'seams'), mesh(merge(all.stamp), M.dark, 'end link number'));
   return { group };
 }
 
