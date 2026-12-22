@@ -26,7 +26,7 @@ export const EDGE = 0.06;                   // [R] the crisp edge between a brus
 const HAIR = 0.09;                   // [E] edges beside the hairline between two rows
 const ARCH = 5 * DEG;                // [R] extra bend at each joint: the tops are arched a little more than the loop is (6 fails checkBand)
 const FALL = [0.045, 0.15];             // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
-const PLAIN = 4;                     // [R] the first links from the case have no screws: 4 or 5 on the photograph
+const PLAIN = 4;                     // [E] the first links from the case have no screws: 4 or 5 on Fratello's photograph of the smaller size
 const HOLE = CAPSULE.screwR, HEAD = 0.8, SLOT = 0.15, SINK = 0.13, DEEP = 0.34;   // [R] hole and head; depths [E]
 const END_IN = 16.95;                // the end link runs in to here, under the bezel
 const END_FLOOR = 0.14;              // its underside lies this far above the lugs'

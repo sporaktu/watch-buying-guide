@@ -109,9 +109,13 @@ they might be:
 - How the 13.26 mm of thickness is shared between back, mid-case, bezel and crystal: read off two near side-on photographs
   of the older watch, within about 0.3 mm. The crystal's edge stands 0.3 proud of the bezel; its dome is a guess.
 - The slope of the lugs' ends: 50 degrees, within about 5.
-- **Links on each half: seven.** An unworn bracelet has 11 to 13 a half; seven and seven is what closes round a wrist of about
-  17.5 cm with the clasp level. The four nearest the case have no screws, as counted on Fratello's photograph.
-- The links' thickness, 3.5 mm: from its share of a link's length on a slanted photograph, within about 0.3.
+- **Links on each half: seven.** This is a bracelet sized to a wrist of about 17.5 cm, not one as sold: seven and seven
+  closes the loop with the clasp level. No picture shows a whole half of the 41 mm bracelet. Omega's open-clasp picture
+  shows six links with screws beyond the clasp's end piece before it is cut off, so a new one is longer. That the four
+  nearest the case have no screws is taken from Fratello's photograph of the smaller size, whose links are shorter (its
+  rotor reads 8800), so its count of 11 to 13 a half does not carry over.
+- The links' thickness, 3.5 mm: worked out on Omega's open-clasp picture from the directions of a link's three edges (3.5 to 3.8),
+  so perhaps 0.3 too thin.
 - The clasp under its cover: both blades' lengths, heights and hinges when folded. No picture shows a closed clasp from the
   wrist side.
 - The depth of the dial's grooves (0.065), the date disc (0.5 below the dial) and the applied logo's height (0.3).

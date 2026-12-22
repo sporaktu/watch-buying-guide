@@ -18,9 +18,9 @@ import { DEG, widthAt } from '../../kit/loop.js';
 import { knuckleBars } from '../../kit/knuckle.js';
 import { D, endSlope, underEndTop } from './dims.js';
 
-/** This link's shape, as ratios measured on Omega's and Fratello's pictures of the bracelet (the research file). */
+/** This link's shape, as ratios measured on Omega's pictures of this bracelet (the research file). */
 export const CAPSULE = {
-  thickness: 0.42,   // x pitch [R]: 3.5 on 8.4
+  thickness: 0.42,   // x pitch [R]: 3.5 on 8.4; 3.5 to 3.8 worked out on Omega's open-clasp picture
   gap: 0.02,         // x pitch [R]: between two round ends of a row
   lipTop: 0.80,      // x half thickness [R]: corner radius of a bar's far end on the outer face: all but a full round
   lipUnder: 0.62,    // x half thickness [R]: and on the wrist face, a little tighter
@@ -31,7 +31,7 @@ export const CAPSULE = {
 export const BAND = {
   pitch: 8.4,          // [R] screw to screw: 220 px at 26.2 px/mm on Omega's straight-on clasp picture
   segments: 7,         // links on the 12 o'clock half, pin 0 to pin 7
-  segmentsLower: 7,    // and on the 6 o'clock half. An unworn one has 11 to 13 a half [R]; this is sized to a 17.5 cm wrist [E]
+  segmentsLower: 7,    // and on the 6 o'clock half. [E] sized to a 17.5 cm wrist; as sold it is longer: Omega's picture shows six screwed links and more
   head: 14.5,          // [R] rigid half of the clasp, from its screw to its middle: 29 from pin to pin
   pin0: [23.89, -2.043],  // (y, z) of the first screw; solveBand() derives it from the end link's top, this is its value
   heading0: -51 * DEG, // [R] the first link leaves the upper end link pointing down by this much

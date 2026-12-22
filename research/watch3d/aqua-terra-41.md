@@ -29,7 +29,7 @@ dial); the Summer Blue 220.10.41.21.03.005 keeps the older bracelet and a closed
 The bracelet: Gear Patrol (2026-11-20), Joe's Daily (2026-11-23) and The Gadgeteer (2026-11-20) report that Omega gave the
 teak dials a new bracelet without announcing it: rounder links, a 2 mm taper from end link to clasp, a clasp with 2 mm of
 travel. Omega's own clasp pictures on this reference's page show it, so it is what is built. Fratello photographed the same
-bracelet on the 2024 black dials.
+design of bracelet on the 2024 black dials, but on the smaller watch: its rotor reads 8800, and its links are shorter.
 
 ## Figures
 
@@ -91,17 +91,23 @@ long; push buttons 6.8 long, standing 1.6 to 1.9 out. [R]
 
 **Side views** (Fratello 2017, Monochrome 2018; near, so corrected for the lens): flank 5.2 to 5.8 high at the crown, bezel
 2.6 to 2.8 above it, the back's ring 2.2 to 2.7 below it, lug tip 1.5 to 2.1 below it. The crown has 10 lobes. Fratello 2024
-(black dial): links 0.42 to 0.45 as thick as they are long, flat on the wrist side, both ends round.
+(black dial, calibre 8800, so the smaller size): links flat on the wrist side, both ends round. Shape only.
 
-**Fratello 2024, clasp open**: an unworn bracelet has 11 to 13 links a half. The 7 or 8 nearest the clasp have slotted screws,
-the 4 or 5 nearest the case have none. The model has 7 and 7, the count that closes the loop on a wrist of about 17.5 cm
-with a level clasp. [E]
+**Omega, clasp open** (portrait 3, 3000 x 3750), the third link from the clasp on the near half. Pitch vector (162, 338) px,
+width vector (545, -225) px. With the pitch at 8.4 and the width at 18, the rule that three edges at right angles obey in a
+parallel view gives the third edge, the thickness, 30.5 px/mm toward (26.6, -14.9); the link's crest stands 3.5 to 3.8 mm
+over its flat side. Six links with slotted screws follow the clasp's end piece before the picture is cut off. [R]
+
+**Links on a half.** No picture found shows a whole half of the 41 mm bracelet. Fratello's open-clasp photograph of the
+smaller size has 11 to 13, the 7 or 8 nearest the clasp with screws, the 4 or 5 nearest the case without. At this bracelet's
+8.4 mm that number would go round a wrist of about 26 cm, so it does not carry over. The model has 7 and 7, sized to a wrist
+of about 17.5 cm with a level clasp, the first four plain. [E]
 
 ## Link ratios (this bracelet, beside the kit's OYSTER table)
 
 | What | Ratio | On the 8.4 mm pitch | Mark |
 |---|---|---|---|
-| Thickness | 0.42 p | 3.5 | [R] on a slanted photograph, within about 0.3 mm |
+| Thickness | 0.42 p | 3.5 | [R] on Omega's open-clasp picture, 3.5 to 3.8 |
 | Bar ends | both round; the far end a little squarer than a half circle, tighter on the wrist side | radii 1.4 and 1.1 | [R] |
 | Gap between two round ends | 0.02 p | 0.17 | [R] |
 | Stagger of the rows' seams | 0.47 p read, 0.44 p built (thickness plus gap) | 3.9, 3.67 | [R], and the built one [E] |
