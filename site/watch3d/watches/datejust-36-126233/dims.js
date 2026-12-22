@@ -51,9 +51,9 @@ const D = {
   bezelR: 17.71,        // [R] F and S: widest, at bezelEdgeZ: 35.4 across
   bezelEdgeZ: 6.3,      // [R] S: from here it turns over in a tight round...
   bezelTurnR: 17.47,    // [R] F: ...into the broad slope, which starts at this radius...
-  bezelTurnZ: 6.86,     // [R] S: ...and this height, and rises almost straight...
-  bezelCrestR: 15.95,   // [R] F: ...to its crest here
-  bezelTop: 8.4,        // [R] S
+  bezelTurnZ: 6.7,      // [R] S: ...and this height, and rises in an arc, 58 degrees steep here and 25 at the crest...
+  bezelCrestR: 15.62,   // [R] F: ...to its crest here
+  bezelTop: 8.35,       // [R] S
   bezelInnerR: 15.55,   // [R] F: inner wall, beside the crystal, below a narrow inward bevel that reads black
   // --- crystal (bezel.js) ---
   glassR: 15.37,        // [R] F
@@ -112,8 +112,12 @@ const D = {
 export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 11.8, lugToLug: 43.48, across: 35.84, date: 1.67 },
   case: { OUT: 11.6, SEAT_R: 17.61, HOLE_R: 14.95, RIM_R: 16.48 },
   back: { DRUM: 14.4 },
-  bezel: { CREST_R: 15.9, LIP_R: 15.51, BEVEL_Z: 8.1, SLIT_R: 17.25, FOOT_Z: 5.75 },
-  crystal: { RIM_R: 15.2, RIM_Z: 8.41, LINE_R: 14.83 },
+  bezel: { DOMED: true, BOW: 0.175, CREST_R: 15.64, LIP_R: 15.53, BEVEL_Z: 8.13, LEDGE: 15.385, SLIT_R: 17.25, FOOT_Z: 5.75 },
+  // the edge's tones on F every ten degrees from 3 o'clock toward 12, at r 15.22 on 126234-0015 and at r 15.05, where all three bezels agree
+  crystal: {
+    RIM: [190, 190, 186, 189, 174, 187, 196, 215, 207, 205, 222, 253, 255, 250, 199, 196, 194, 183, 180, 179, 177, 180, 185, 186, 187, 187, 188, 189, 189, 188, 187, 187, 186, 188, 188, 189],
+    WALL: [188, 186, 185, 185, 187, 192, 195, 199, 205, 215, 229, 243, 243, 242, 232, 208, 193, 186, 182, 180, 179, 180, 183, 185, 185, 187, 189, 189, 189, 189, 188, 186, 190, 192, 190, 189],
+    RIM_R: 15.2, RIM_Z: 8.41, LINE_R: 14.83 },
   fluted: { FLUTES: 76, RIDGE: [[15.95, 8.6], [17.31, 7.4]], VALLEY: [[15.7, 8.27], [17.45, 7.14]], LIP: [15.52, 7.98], FOOT_Z: 5.75, SLIT_R: 17.25,
     SKIRT: [[17.55, 6.9], [17.62, 6.65], [17.65, 6.4], [17.62, 6.2], [17.52, 6.02], [17.37, 5.73]] },
   ...dial, ...oyster, ...jubilee,

@@ -9,8 +9,10 @@ export default (size) => {
   const { BEVEL_Z, toneAt } = size.part(bezel);
 
   // The crystal's rim on F, 0 to 255, every ten degrees from 3 o'clock toward 12.
-  const RIM = [254, 199, 106, 104, 103, 103, 104, 104, 103, 100, 103, 104, 104, 103, 120, 254, 255, 255, 250, 140, 60, 24, 118, 193, 228, 248, 224, 205,
-    211, 237, 225, 192, 165, 166, 201, 246];
+  const RIM = size.own('crystal', 'RIM', [254, 199, 106, 104, 103, 103, 104, 104, 103, 100, 103, 104, 104, 103, 120, 254, 255, 255, 250, 140, 60, 24, 118, 193, 228, 248, 224, 205,
+    211, 237, 225, 192, 165, 166, 201, 246]);
+  // The clear wall inside it. On the 41 it is a faint veil with a black line toward 12; a size may give the wall's own tones instead, and has no line then.
+  const WALL = size.own('crystal', 'WALL', null);
 
   // Its section on S: flat to glassFlatR, a quarter of an ellipse to glassEdgeR, upright, then a foot that spreads to glassR beside
   // the bezel. On F the foot's top is the opaque ring at r 16.36 to 16.55 with a dark hairline inside it; the round is clear.
@@ -58,19 +60,19 @@ export default (size) => {
       [[D.glassFlatR, D.glassTop], [0.2, D.glassTop], [0, D.glassTop]],
     ], { segs: 240 });
     const floor = lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.03, D.glassUnder]]], { segs: 160 });
-    const rim = (deg) => toneAt(RIM, deg), pale = 0.62;
+    const rim = (deg) => toneAt(RIM, deg), pale = WALL ? (deg) => toneAt(WALL, deg) : 0.62, veil = (thin, wall) => (WALL ? wall : thin);
     // Under the round, toward 12, F shows a black line at LINE_R with grey inside it: the top of the engraved ring, seen bent.
     // It is there from 60 to 120 degrees and faint elsewhere.
-    const top = (deg) => 1 - THREE.MathUtils.smoothstep(Math.abs(deg - 90), 24, 40), line = (deg) => 0.15 + 0.75 * top(deg), inside = (deg) => 0.5 * top(deg);
+    const top = (deg) => WALL ? 0 : 1 - THREE.MathUtils.smoothstep(Math.abs(deg - 90), 24, 40), line = (deg) => WALL ? 0 : 0.15 + 0.75 * top(deg), inside = (deg) => 0.5 * top(deg);
     const edgeAt = (r, light, cover) => [r - under, domeZ(r) - under, light, cover];
     const edge = merge([
       toned([[R - under, D.glassUnder + 0.05, 0.3, 0.3], [R - under, RIM_Z - under, 0.3, 0.3]]),
       toned([[R - under, RIM_Z - under, rim, 0.92], [RIM_R, RIM_Z + 0.03 - under, rim, 0.92]]),
       toned([[RIM_R, RIM_Z + 0.03 - under, 0.03, 0.6], [RIM_R - HAIR, RIM_Z + 0.045 - under, 0.03, 0.6]]),
-      toned([[RIM_R - HAIR, RIM_Z + 0.045 - under, pale, 0.25], [E + 0.03, RIM_Z + 0.1, pale, 0.3], [E - under, RIM_Z + 0.2, pale, 0.3], edgeAt(E - 0.03, pale, 0.28), edgeAt(LINE_R, pale, 0.26)]),
+      toned([[RIM_R - HAIR, RIM_Z + 0.045 - under, pale, veil(0.25, 0.8)], [E + 0.03, RIM_Z + 0.1, pale, veil(0.3, 0.75)], [E - under, RIM_Z + 0.2, pale, veil(0.3, 0.7)], edgeAt(E - 0.03, pale, veil(0.28, 0.7)), edgeAt(LINE_R, pale, veil(0.26, 0.65))]),
       toned([edgeAt(LINE_R, 0, line), edgeAt(LINE_R - 0.045, 0, line)]),
       toned([edgeAt(LINE_R - 0.045, 0.17, inside), edgeAt(LINE_R - 0.26, 0.17, inside), edgeAt(LINE_R - 0.36, 0.17, 0)]),
-      toned([edgeAt(LINE_R - 0.045, pale, 0.2), edgeAt(LINE_R - 0.28, pale, 0.12), edgeAt(LINE_R - 0.58, pale, 0.04), edgeAt(D.glassFlatR + 0.02, pale, 0)]),
+      toned([...(WALL ? [edgeAt(LINE_R, pale, 0.65)] : []), edgeAt(LINE_R - 0.045, pale, veil(0.2, 0.65)), edgeAt(LINE_R - 0.28, pale, veil(0.12, 0.5)), edgeAt(LINE_R - 0.58, pale, veil(0.04, 0.08)), edgeAt(D.glassFlatR + 0.02, pale, 0)]),
     ]);
     const g = new THREE.Group();
     g.name = 'crystal';
