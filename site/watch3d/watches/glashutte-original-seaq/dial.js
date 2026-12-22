@@ -22,7 +22,7 @@ const HALF = PLATE_R + 0.05;     // the canvas covers the dial from -HALF to +HA
 const EDGE = 240;                // points round the plate
 
 // The sunray: `lean` scatters the brushing's direction a little from ray to ray, so the wedges have a grain.
-const SUNRAY = { anisotropy: 0.7, rays: 42000, bump: 0.03, lean: [[1440, 3], [2880, 5]] };   // lean: [rays round the dial, degrees]
+const SUNRAY = { anisotropy: 0.88, rays: 42000, bump: 0.03, lean: [[1440, 3], [2880, 5]] };   // lean: [rays round the dial, degrees]
 const TONE = [[0, COL.dialCentre], [0.25, 0x1b426b], [0.62, COL.dialMid], [0.86, 0x0f2b4a], [1, COL.dialEdge]];
 // The page's studio is bright and lifts a blue that is painted as it should look; it is painted this much darker (in
 // linear light) and a touch less saturated, so that the dial comes out as deep as on the maker's picture.
