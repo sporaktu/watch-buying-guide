@@ -30,6 +30,10 @@ export const D = {
   moveR: 16.0,          // [M] 32 mm
   moveZ0: -1.2,         // [E] its lowest part, the rotor
   moveZ1: 2.6,          // [M] 3.8 mm high
+  rotorX: 3.46,         // [P] the rotor's axis, x to the right and y to 12 as the back is seen
+  rotorY: 3.39,         // [P]
+  rotorR: 10.85,        // [E] reads 11.6 on the picture, but stands nearer the camera: it has to turn inside the opening below
+  rotorHole: 11.05,     // [P] the arc cut round it in the bridges reads 11.02, centred on the same axis
   // --- bezel (bezel.js) ---
   bezelZ0: 4.4,         // [E]
   bezelR: 18.95,        // [R] outer edge
@@ -112,6 +116,8 @@ export function checkDims() {
   need(Math.abs(2 * D.lugTipY - 47.6) < 0.02, `lug to lug is ${(2 * D.lugTipY).toFixed(2)}, not 47.60`);
   need(Math.abs(2 * flankX(0) - 39) < 0.02, `the case is ${(2 * flankX(0)).toFixed(2)} across, not 39.00`);
   need(Math.abs(D.moveZ1 - D.moveZ0 - 3.8) < 0.01, 'the movement is not 3.8 high');
+  need(D.rotorR < D.rotorHole - 0.1, 'the rotor does not fit the opening in the bridges');
+  need(Math.hypot(D.rotorX, D.rotorY) + D.rotorHole <= D.moveR + 0.05, 'the rotor sweeps past the edge of the movement');
   rising([D.backZ, D.backGlassZ, D.moveZ0, D.moveZ1, D.dateDiscZ, D.dialZ - D.dialDrop, D.dialZ, D.ringZ1], 'back, movement and dial heights');
   rising([D.seatZ, D.bezelZ0, D.bezelTop, D.glassEdgeZ, D.glassTop], 'bezel and crystal heights');
   rising([D.dialStepR, D.trackR, D.dialR, D.markerR0, D.markerR1, D.ringR1, D.glassR, D.bezelInnerR, D.bezelFaceR0, D.bezelFaceR1, D.bezelR, D.caseR], 'radii from dial to case');
