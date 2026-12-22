@@ -54,7 +54,11 @@ export function steel() {
         b.P.push(position.getX(i), position.getY(i), position.getZ(i)); b.N.push(normal.getX(i), normal.getY(i), normal.getZ(i));
         b.U.push(uv ? uv.getX(i) : 0, uv ? uv.getY(i) : 0);
       }
-      for (let i = 0, n = g.index ? g.index.count : position.count; i < n; i++) b.I.push(base + (g.index ? g.index.getX(i) : i));
+      const at = (i) => base + (g.index ? g.index.getX(i) : i), v = (i) => new THREE.Vector3().fromArray(b.P, 3 * i);
+      for (let i = 0, n = g.index ? g.index.count : position.count; i < n; i += 3) {
+        const [p, q, r] = [at(i), at(i + 1), at(i + 2)], o = v(p);
+        if (v(q).sub(o).cross(v(r).sub(o)).length() > 1e-6) b.I.push(p, q, r);   // not the empty ones at a lathe's pole
+      }
       g.dispose();
       return api;
     },
@@ -150,8 +154,8 @@ export function linkProfile(p, n = N) {
 export function addLink(S, p, H, down, { narrow = 0 } = {}) {
   const o = BRACELET, m = frameOf(p, down), n = N, prof = linkProfile(p, n), row = p.row, isMid = row === 'mid';
   const k = p.bend / (p.y1 - p.y0), ym = (p.y0 + p.y1) / 2, sag = (y) => -k * (y - ym) ** 2 / 2 + k * (o.pitch / 2) ** 2 / 2;
-  // the line a side face closes on, in N even steps, so that its upper and lower halves share the same corners
-  const mid = (i) => { const a = p.y0 + 1, b = p.y1 - 1, y = a + (b - a) * Math.round(n * Math.min(1, Math.max(0, (prof[i][0] - a) / (b - a)))) / n; return [y, sag(y)]; };
+  // the line a side face closes on, in even steps (fewer on the short pieces), so that its upper and lower halves share the same corners
+  const steps = p.rigid ? 3 : n, mid = (i) => { const a = p.y0 + 1, b = p.y1 - 1, y = a + (b - a) * Math.round(steps * Math.min(1, Math.max(0, (prof[i][0] - a) / (b - a)))) / steps; return [y, sag(y)]; };
   const at = (y) => widthsAt(p.s + y, H.length, o), i0 = n + n / 2, i1 = 5 * n + 2 + n / 2;
   // which rows: pieceProfile's six runs, in order: wrist face, corner, end, outer face, end, corner
   const skins = [[isMid ? 'mid polished' : 'outer brushed', i0, i1], [`${row} satin`, i1, prof.length + i0]];
@@ -213,8 +217,11 @@ export function buildBracelet({ F, report }) {
       if (p.rigid) continue;
       // Behind the gaps: the other row's gap lies over the middle of this piece, and the hairlines run along both its sides.
       const w = widthsAt(p.s + P / 2, H.length, o), m = frameOf(p, down), x = w.mid / 2, g = P / 2 - over + 0.45;
-      if (p.row === 'mid') for (const s of [-1, 1]) { const u = s * (x - 0.3), v = s * (w.band / 2 - 0.45); dark(S, Math.min(u, v), Math.max(u, v), P / 2 - g, P / 2 + g, -0.25, 0.1, m); }
-      else dark(S, -x - 0.3, x + 0.3, P / 2 - g, P / 2 + g, -0.25, 0.1, m);
+      if (p.row === 'mid') for (const s of [-1, 1]) { // thin near the flank, where a deep block would cut across the round ends seen from the side
+        const u = s * (x - 0.3), v = s * (w.band / 2 - 0.45), d = s * (w.band / 2 - 1.3);
+        dark(S, Math.min(u, v), Math.max(u, v), P / 2 - g, P / 2 + g, -0.05, 0.03, m); dark(S, Math.min(u, d), Math.max(u, d), P / 2 - g, P / 2 + g, -0.5, 0.02, m);
+      }
+      else dark(S, -x - 0.3, x + 0.3, P / 2 - g, P / 2 + g, -0.5, 0.04, m);
       for (const s of [-1, 1]) dark(S, s * (x + 0.05) - 0.2, s * (x + 0.05) + 0.2, -0.1, P + 0.1, -0.45, 0.4, m);
     }
     addEndBar(S, down);
