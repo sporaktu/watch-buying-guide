@@ -44,6 +44,8 @@ export function makeFinish(M) {
   F.steel = M.brushed.clone();
   F.steel.map = color; F.steel.normalMap = normal; F.steel.normalScale.set(0.42, 0.42); F.steel.color.set(0xc2bfb9);
   F.steelAO = F.steel.clone(); F.steelAO.vertexColors = true;
+  // the crown's domed end and its letter: a small ball gathers the whole room, so a rougher satin keeps it from looking polished
+  F.crown = F.steel.clone(); F.crown.roughness = 0.36; F.crown.anisotropy = 0.3;
   // the same steel where it lies deep and sees little of the room: floors of slots, ends of pins
   F.shade = F.steel.clone(); F.shade.color.set(0x6e6a65); F.shade.roughness = 0.36;
   // Black lacquer under a polished coat. The studio is white all round, so the coat's mirror is turned down: enough to

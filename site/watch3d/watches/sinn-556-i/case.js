@@ -125,7 +125,7 @@ function letterS() {
   }, (i, j, o) => { o[0] = i * 0.07 / BRUSH_TILE; o[1] = j * 0.1 / BRUSH_TILE; });
 }
 
-function crown(M, F) {
+function crown(F) {
   const g = new THREE.Group();
   g.name = 'crown';
   const r = D.crownR, x0 = D.crownIn, x1 = D.crownFlute, deep = 0.3;
@@ -151,7 +151,7 @@ function crown(M, F) {
   const s = letterS().toNonIndexed(); s.computeVertexNormals();
   const turn = (geo) => { geo.rotateZ(Math.PI / 2); geo.rotateY(Math.PI / 2); geo.translate(0, 0, D.crownZ); return geo; };
   // lathe's axis +Z becomes +X; the letter's top (+Y of its outline) comes to face the dial (+Z)
-  g.add(mesh(turn(flutes), F.steel, 'crown teeth'), mesh(turn(ends), F.steel, 'crown end'), mesh(turn(s), M.satin, 'crown S'));
+  g.add(mesh(turn(flutes), F.steel, 'crown teeth'), mesh(turn(ends), F.crown, 'crown end'), mesh(turn(s), F.crown, 'crown S'));
   return g;
 }
 
@@ -191,7 +191,7 @@ export async function buildCase({ M, F, report }) {
     bars.push(pin);
   }
   group.add(mesh(merge(dark.map(g => (g.index ? g.toNonIndexed() : g))), M.gasket, 'case gaps'), mesh(merge(bars), F.shade, 'spring bar ends'));
-  group.add(crown(M, F));
+  group.add(crown(F));
   let triangles = 0; group.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   report.case = { triangles, teeth: TEETH };
   return { group };
