@@ -90,7 +90,7 @@ function caseLight(x, y, z) {
   v *= 1 - 0.78 * soft(0.06, 0.16, z) * (1 - soft(0.3, 0.46, z)) * (1 - 0.35 * soft(0.5, 0.9, Math.abs(x)));
   v *= 1 - 0.7 * soft(0.34, 0.58, Math.abs(y)) * (1 - soft(0.7, 0.92, Math.abs(y))) * soft(0, 0.3, z);   // the grey the lug tops run into along their slope
   v += 0.3 * soft(0.55, 0.75, -z) * (1 - soft(0.8, 0.95, -z));
-  return v * (1 - 0.25 * soft(0.3, 0.9, -y));
+  return Math.max(v, 0.18) * (1 - 0.25 * soft(0.3, 0.9, -y));   // the least: no flat tooth of the crown may go black
 }
 
 export function makeFinish(M, renderer) {
@@ -129,6 +129,7 @@ export function makeFinish(M, renderer) {
   const crystal = keep(M.crystal.clone()), crystalInner = keep(M.crystalInner.clone());
   crystal.specularColor.setRGB(0.3, 0.5, 1); crystal.specularIntensity = 0.24;
   crystalInner.specularColor.setRGB(0.25, 0.42, 1); crystalInner.specularIntensity = 0.12;
+  crystal.roughness = crystalInner.roughness = 0.17;   // the room's panels in the glass: sharper than this their edges show the steps of the reflection map
   // Cut letters and the grounds of engravings in steel: a dull grey with vertex shade.
   const cut = keep(new THREE.MeshStandardMaterial({ color: 0x54565a, metalness: 0.75, roughness: 0.6 }));
   return { linkTop, mirror, mirrorAO, rhodium, lume, blue, hub, gasket, chamfer, crystal, crystalInner, cut, dispose: () => { own.forEach(m => m.dispose()); rooms.forEach(t => t.dispose()); } };
