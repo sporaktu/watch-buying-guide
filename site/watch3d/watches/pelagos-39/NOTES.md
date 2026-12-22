@@ -97,6 +97,10 @@ paler, with a faint tooth) and the grounds of the engravings. Measured on the pi
 The studio lights a watch from above, so from the front the links at 6 are much darker (77,76,75) than those at 12. The
 steel watches do the same. Tudor's picture is lit evenly at both ends.
 
+In the display-case light the links at 12 are (115,109,100), against (131,130,129) on the steel Explorer: as dark as in
+the darker photographs, but browner (red to blue 1.35, against 1.12), mostly because its lamps are warm. A more neutral
+base colour (`0x928f8a`) was tried: the clasp then turned plain grey in the studio light.
+
 A thin edge seen almost along its surface can still turn pale, as any metal does. The bezel ring's lower chamfer, 0.1
 high, did so in a hard white line; it is lit as part of the wall above it (`bezel.js`, `plain`).
 
@@ -195,7 +199,7 @@ Along the band itself, link by link against Tudor's flat picture, the six links'
 
 13 files, 4,289 lines. On the bracelet 456,871 triangles, 129 draw calls, 60 geometries and 17 textures; on
 the rubber strap 234,517, 78, 47 and 16. By night on the bracelet 456,871, 129, 61 and 26.
-The dial's picture paints in 98 ms and the watch shows within about two seconds of opening the page.
+The dial's picture paints in 81 ms and the watch shows within about two seconds of opening the page.
 
 | Part | Triangles | Allowed |
 |---|---|---|
