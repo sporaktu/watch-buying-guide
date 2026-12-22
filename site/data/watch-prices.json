@@ -467,7 +467,13 @@
   ]
  },
  "tissot-prx-40-quartz": {
-  "amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101104100.html", "date": "2026-12-22",
+  "versions": {
+   "T137.410.11.041.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101104100.html", "date": "2026-12-22"},
+   "T137.410.11.051.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101105100.html", "date": "2026-12-22"},
+   "T137.410.11.091.01": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101109101.html", "date": "2026-12-22"},
+   "T137.410.11.401.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101140100.html", "date": "2026-12-22"},
+   "T137.410.11.421.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101142100.html", "date": "2026-12-22"}
+  },
   "market": [
    {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey listing opened; WatchCharts refused (403)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing opened; WatchCharts refused (403)."}}
   ]
