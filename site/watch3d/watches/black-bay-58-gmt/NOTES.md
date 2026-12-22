@@ -23,6 +23,7 @@ Nothing in the reference: every detail the task gave was right.
 
 Lead: Claude Opus 5.6 (research, dimensions, the bracelet's loop, finishes, emblems, assembly, all fixes). Part files:
 Claude Opus 5.6 builders, no more than three at a time. Searches and downloads: Claude Haiku runners.
+About an hour and three quarters from start to the final checks, on 21 December 2026.
 
 ## Straps
 
@@ -48,6 +49,9 @@ One: the riveted steel bracelet it is sold on. The rubber strap and the five-row
 - **Bezel.** 120 teeth with brushed lands and polished scoops, a polished rim, a matt two-colour insert.
 - **Bracelet.** Three rows, thirteen links that step from 19.2 to 16 mm wide, polished sides with rivet heads, flat pin
   ends and slotted screws, and three-row end links between the lugs.
+- **Clasp.** Closed and rigid: brushed cover with its grooved centre panel, the safety catch with the shield, polished
+  sides, and inside it the wide blade with its arched window, the narrow blade and the "T-fit" block.
+- **Back.** Solid, as on the real watch: brushed outer ring, a ring of 144 fine teeth, the engraved ring, a brushed centre.
 
 Proportions checked by laying our front, taken from 300 mm away, over the maker's front picture at the same scale:
 bezel, bezel numerals and dots, colour split, hour markers, minute track, all dial print, date window, hands, crown,
@@ -88,6 +92,8 @@ The night colour (#2be494) is sampled from a press photograph of the watch glowi
 - Each link's top is shaped for the two joints it sits between, so that the draped bracelet reads as one band. Real links
   are all alike.
 - Dark fillers behind the gaps between links stop daylight from showing through.
+- The recess behind the end links' centre row is lined dark, because the lit bezel shone through it from the wrist side.
+- The catch's lip and slope carry some painted shading, because the room's reflections cut them into hard bands.
 - The hands' gilt is a little brighter than the markers', so that it stays gold when the watch is tipped. On the real
   watch the thin hands go nearly black at some angles.
 
@@ -104,3 +110,68 @@ No source gives these; they were chosen to look right against the pictures. In t
 - The case: the slope of the polished bevel, the thin polished edge under the flank, the round on the crystal's shoulder.
 - The bracelet: the angle at which it leaves the case (30 degrees down), the share of the clasp on each side of the
   centre (chosen so the two unequal halves meet level), the gaps between links and rows.
+- The shapes of the date figures other than 2, 7 and 8, which are the ones the pictures show.
+
+## Known faults
+
+- The inside of the clasp follows a photograph of the rubber-strap version, the only clear one found. The steel
+  bracelet's clasp may differ inside.
+- The folded blades show for about 7 mm past the end of the clasp cover, under the last link.
+- Seen straight on, the sunk fields of the shield on the catch look a little lighter than the plate round them; on the
+  maker's picture they are darker. A dark strip about 0.6 mm wide beside the catch is left out.
+- The engraving on the back and on the inner blade grows faint where a lamp is mirrored in the steel.
+- The dial turns slightly blue when tipped, and the inner ring has more contrast than the maker's.
+- "7939G1A0" under the lug is in a rounder letter than the real, narrower one.
+- The polished flanks are a little softer than a true mirror.
+
+## Not done
+
+- The clasp does not open, and the crown does not pull out or set the hands.
+- The rubber strap and the five-row bracelet.
+
+## Measures
+
+3,211 lines of code in 12 files. 623,570 triangles counting the shadow pass, 154 draw calls, 18 textures.
+
+| Part | Triangles | Draw calls |
+|---|---|---|
+| Case, crown, crystal | 140,070 | 27 |
+| Bezel | 91,616 | 15 |
+| Dial | 56,824 | 8 |
+| Hands | 16,924 | 23 |
+| Back | 6,336 | 5 |
+| Bracelet | 221,364 | 64 |
+| Clasp | 90,436 | 12 |
+
+Each part was counted with only that part shown; the rows add up to the whole. The page is ready about 2.5 s after it
+is opened (three fresh pages: 2.4, 2.5 and 2.7 s).
+
+## Checks run on the finished watch
+
+All on one machine: headless Chromium, NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3.2), window 1440 x 900, clock held at
+10:08:30 on 26 November 2026, Asia/Tokyo, unless the row says otherwise.
+
+| Check | Result |
+|---|---|
+| Six views by day, strict | exit 0, no warning, no console message |
+| Six views at night, strict | exit 0; only the markers, the hands and the seconds disc glow |
+| Dimensions (`checkDims`) | no failure; a crystal set 0.3 too high was reported, then put back |
+| Bracelet loop (`tools/watch3d-loopcheck.mjs`) | pass: 13 links, seam level, largest joint 29.6 degrees; the trials `head12=11` and `head6=20` fail |
+| Bezel with real pointer events | one click on from 3 o'clock, one click back from 9, a drag of 45 degrees turns it 45, a drag on the insert turns the whole watch |
+| Live clock, no held time | hour, minute and 24-hour hand and the date agree with the machine's clock |
+| Flat dial, with and without `gl=0` | clean console, hands at 10:08:30 |
+| GMT-Master II | exit 0, 736,705 triangles and 253 draw calls, as before this build |
+| `node tools/data.mjs --check`, `node tools/embeds.mjs --check` | exit 0 |
+
+Close-up cameras besides the page's six views, as azimuth, elevation, distance, then the point looked at (x, y, z):
+dial 0,0,40,0,0,7 · print 0,0,30,0,5.4,7.4 · date 0,0,30,10,0,7.4 · hand stack 40,62,30,0,0,8 · numerals
+0,0,30,13,11,8.7 · bezel edge 60,18,30,14,-12,8 · crystal 90,6,42,0,0,9 · crown 90,10,30,20,0,3.5 · lug 28,38,34,9,19,4 ·
+flank 90,0,62,0,0,2 · end link 0,48,34,0,24,2 · links 90,0,58,0,30,-16 · clasp from outside 200,-12,70,0,-8,-48 · clasp
+from the side 90,0,58,0,-8,-46 · back engraving 180,0,34,0,10,-2 (back and case only) · underside 0,-88,140,0,0,-20 ·
+three-quarter -35,42,75,0,0,4. The page does not let the camera nearer than 30 mm.
+
+## Not checked
+
+- Firefox, Safari, a phone, and the frame rate.
+- The inside of the steel bracelet's clasp, against a picture of that clasp.
+- The number of bezel clicks and of bezel teeth, against the maker.
