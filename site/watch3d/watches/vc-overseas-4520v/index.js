@@ -51,11 +51,12 @@ export async function build({ M, renderer, frozen = false, strap = 'steel' }) {
   M.lume.userData.lume = { color: '#20d0c8', strength: 0.8 };
   M.lume.color.set(0xf3f5f4);   // by day the inlays are plain white, not the kit's cream
   const F = makeFinish(M);
+  const steels = { ...M, polished: F.polished, polishedAO: F.polishedAO };   // this watch's mirror steel in place of the kit's
   const assemble = async (list, into, report, look) => {
     const parts = {};
     for (const [name, load, fn] of list) {
       try {
-        const part = await (await load())[fn]({ M, F, renderer, frozen, report, look });
+        const part = await (await load())[fn]({ M: steels, F, renderer, frozen, report, look });
         if (!part || !part.group) throw new Error('built nothing');
         part.group.name = name;
         into.add(part.group);

@@ -6,6 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, arc, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { mirrorSteel } from './finish.js';
 
 const CH = 0.07;            // the chamfer that catches the light on every edge [E]
 const SAG = 0.07;           // how far the face domes out of a true cone at its middle [E]
@@ -158,17 +159,15 @@ function crystal(M) {
  * bezel therefore reflects a blurred room; everywhere else it is the kit's mirror.
  */
 function mirror(M) {
-  const m = M.polished.clone();
-  m.name = 'bezel polish';
-  m.onBeforeCompile = (s) => {
+  const m = mirrorSteel(M.polished.clone(), 'bezel', (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_maps>', `
       #ifdef USE_ENVMAP
         vec3 seen = envMapRotation * transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
         material.roughness = mix( material.roughness, 0.42, smoothstep( 0.915, 0.968, dot( normalize( seen ), vec3( 0.314, 0.768, 0.558 ) ) ) );
       #endif
       #include <lights_fragment_maps>`);
-  };
-  m.customProgramCacheKey = () => 'overseas-bezel';
+  });
+  m.name = 'bezel polish';
   return m;
 }
 

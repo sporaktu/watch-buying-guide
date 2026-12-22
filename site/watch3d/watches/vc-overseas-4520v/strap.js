@@ -494,12 +494,15 @@ export function buildStrap({ F, report, look = 'rubber' }) {
     leatherPiece(S, long, body, underL, thread, underL);
     const { normal, map } = calfMaps(), emissive = new THREE.Color(...GLOW);
     const skin = make(new THREE.MeshPhysicalMaterial({ name: 'calfskin', color: new THREE.Color(CALF).multiplyScalar(3), map, emissive, metalness: 0, roughness: 0.58, specularIntensity: 0.4, sheen: 0.1, sheenColor: 0x5d6f8c, sheenRoughness: 0.55, normalMap: normal, normalScale: new THREE.Vector2(0.75, 0.75) }));
+    skin.userData.sparkle = { strength: 1.05 };   // the display case gives matt parts about half its room; this dark skin sank into the ground there
+    const sewn = make(new THREE.MeshStandardMaterial({ name: 'thread', color: THREAD_COL, metalness: 0, roughness: 0.85 }));
+    sewn.userData.sparkle = { strength: 1.6 };
     const lining = { color: COL.lining, metalness: 0, roughness: 0.95 };
     S.keepers.forEach(k => keeper(S, k, body, true));
     // the sewn keeper's joint is inside: two pale stitches side by side
     const k = S.keepers[0], flat = { map: (x, s, h) => { const p = S.at(k.u + s, h); return [x, p[0], p[1]]; } };
     for (const x of [-2.75, 0.15]) stitch(thread, flat, (d) => [d, 0], x, 2.6, () => k.h0 - k.t * 1.03, -1, 15, 9);
-    meshes.push(body.mesh(skin, 'strap-leather'), thread.mesh(make(new THREE.MeshStandardMaterial({ name: 'thread', color: THREAD_COL, metalness: 0, roughness: 0.85 })), 'strap-thread'),
+    meshes.push(body.mesh(skin, 'strap-leather'), thread.mesh(sewn, 'strap-thread'),
       underS.mesh(make(new THREE.MeshStandardMaterial({ name: 'lining pressed dark', ...lining, ...marks })), 'strap-lining-short'), underL.mesh(make(new THREE.MeshStandardMaterial({ name: 'lining dark', ...lining })), 'strap-lining-long'));
   } else {
     rubberPiece(S, short, body, underS);
