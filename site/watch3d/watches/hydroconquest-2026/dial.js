@@ -259,7 +259,7 @@ export async function buildDial({ M, F, report }) {
   const slits = new THREE.CanvasTexture(logoCanvas());
   slits.colorSpace = THREE.SRGBColorSpace; slits.anisotropy = M.maxAniso || 8;
   plated.map = slits; plated.roughness = 0.12;
-  add('winged hourglass', logo(), plated);
+  add('winged emblem', logo(), plated);     // no "glass" in the name: flat.js takes such parts for the crystal and hides them
   const shaded = satinLight(M.satin.clone());   // satin steel in the shade of its own well
   shaded.normalScale.set(0.13, 0.13); shaded.color.multiplyScalar(0.58);
   add('rehaut', rehaut(), shaded);
