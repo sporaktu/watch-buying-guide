@@ -7,6 +7,9 @@
 import { SITE_BASE, still } from './util.js';
 import { data } from './data.js';
 import { keepOffline } from './offline.js';
+import { start } from './nav.js';
+
+start();   // the floating bar, as on every page
 
 const REPO = 'https://github.com/sporaktu/watch-buying-guide/';
 const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };

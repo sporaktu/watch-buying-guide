@@ -86,6 +86,9 @@ The word before GENUINE LEATHER on the lining ends in ED and is in no picture wh
 
 The mesh names matter: the wrist view slides the long half through the buckle to suit the wrist, and sorts small pieces by the first word of their
 name. The loops' cut edges are therefore `strap-loops, edges`. As part of `strap-edges` they slid away and left the loops hollow.
+The words stamped in the lining are `strap-long, stamp` and `strap-short, stamp` for the same reason: as one `strap-stamp`, TIMEX stayed behind
+when its half slid.
+On the wrist the strap lies at most 0.03 mm in the skin at 160 mm and 0.25 mm at 193 and 215 mm (the quick-release knob); the back 0.25 mm at 160.
 
 ## Tricks, stated
 
