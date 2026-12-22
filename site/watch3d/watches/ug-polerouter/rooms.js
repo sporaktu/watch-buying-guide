@@ -44,7 +44,10 @@ const ROOMS = {
     return 0.45 + 1.1 * ( 0.5 + 0.5 * cos( 3.0 * t ) ) * smoothstep( - 0.6, 0.4, d.z ) + 0.3 * smoothstep( 0.2, 0.9, - d.z );`,
   // The folding clasp, seen from below and from the sides.
   clasp: `
-    float v = 0.35 + 0.75 * smoothstep( - 0.1, 0.6, - d.z ) + 0.3 * smoothstep( 0.4, 0.95, d.z );
+    float v = 0.35 + 0.75 * smoothstep( - 0.1, 0.6, - d.z ) + 0.3 * smoothstep( 0.4, 0.95, d.z ), w = d.y + 0.25 * d.x;
+    // the wrist's side: a pale sky toward 12, falling to grey, with one soft dark band, so the folded parts do not read as card
+    float sky = 0.5 + 0.8 * smoothstep( - 0.2, 0.32, w ) - 0.36 * bar( w, - 0.42, - 0.18, 0.1 );
+    v = mix( v, sky, smoothstep( 0.05, 0.45, d.z ) );
     v = mix( v, 1.45, bar( d.y + 0.2 * d.x, - 0.2, 0.12, 0.05 ) * smoothstep( 0.2, 0.5, - d.z ) );
     return mix( v, 0.09, bar( d.y + 0.2 * d.x, 0.18, 0.34, 0.03 ) * smoothstep( 0.1, 0.4, - d.z ) );`,
   // The crystal: one broad light, high on the left, with no edges. In the kit's studio a flat glass mirrors the square key lamp,
