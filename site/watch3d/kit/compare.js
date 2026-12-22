@@ -8,6 +8,7 @@
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { fullName, makePicker } from './picker.js';
 import { SIZES } from '../sizes.js';
+import { pickQuality, stepDown } from './quality.js';
 
 const TINTS = ['#ffa62b', '#4fb4ff', '#43dd8f', '#ee7fd0'];
 const TINT_NAMES = ['orange', 'blue', 'green', 'pink'];
@@ -508,7 +509,7 @@ export async function openCompare(page) {
       classic: page.classic, glare: page.glare, night: ask.night, time: page.time, date: page.date, reducedMotion: page.reducedMotion,
       families: page.families, onSizing: sizing,
       onError: (seat, err) => { console.error('A watch stopped: its code threw.', err); gone(seat); note(`The ${page.nameOf(seat.id)} stopped.`); },
-      onLost: () => { note('The graphics card was lost. Leave the comparison and open it again.'); },
+      onLost: () => { stepDown(pickQuality().id); note('The device took the 3D graphics away, most likely for lack of memory (W4). Leave the comparison and open it again.'); },
       onFrame: measures,
     });
   } catch (err) { close(); throw err; }

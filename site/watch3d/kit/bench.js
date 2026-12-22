@@ -18,7 +18,8 @@ import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { makeOverlay } from './overlay.js';
-import { makeLamps, makeClock, clearGlass, freeGroup, optionsOf, soldAs, pixelRatioFor, texturesOf } from './stage.js';
+import { BAND, makeLamps, makeClock, clearGlass, freeGroup, optionsOf, soldAs, pixelRatioFor, texturesOf } from './stage.js';
+import { pickQuality, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
 
 export const FAR = 1200;                      // mm from the camera to the point looked at
 const DEPTH = 220;                            // mm drawn in front of that point and behind it
@@ -32,8 +33,7 @@ const TURN_S = 40;                            // seconds for one turn of the slo
 const FLIGHT_S = 0.8;
 const D2R = Math.PI / 180;
 
-/** The parts of a watch that go round the wrist, among its group's children. */
-export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
+export { BAND };
 
 export const VIEWS = {
   hero: { up: 'y', az: 24.6, el: 24.2 },
@@ -65,6 +65,8 @@ export async function makeBench(canvas, options) {
   await document.fonts.load('600 40px Jost');
   const reduced = !!options.reducedMotion, frozen = !!options.time, clock = makeClock(options.time, options.date);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
+  const quality = pickQuality(), endWatch = watchOver();   // full on a desktop; lighter on a phone or a tablet
+  holdTo(renderer, quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -76,12 +78,12 @@ export async function makeBench(canvas, options) {
   const deaf = Object.create(renderer, { domElement: { value: document.createElement('canvas') } });
 
   const scene = new THREE.Scene(), root = new THREE.Group();
-  const dayRoom = scene.environment = makeEnvironment(renderer, 512);
+  const dayRoom = scene.environment = makeEnvironment(renderer, quality.room);
   scene.add(root);
   const camera = new THREE.PerspectiveCamera(4, 1, FAR - DEPTH, FAR + DEPTH);
-  const { lamps, kitLight } = makeLamps(scene, 2048);
-  const night = makeNight({ renderer, scene, camera, lamps }), display = makeDisplay({ renderer, scene });
-  display.allowGlare(options.glare !== false);
+  const { lamps, kitLight } = makeLamps(scene, Math.min(2048, quality.shadow || 2048));
+  const night = makeNight({ renderer, scene, camera, lamps }), display = makeDisplay({ renderer, scene, room: quality.room });
+  display.allowGlare(options.glare !== false && quality.glare);
   const M = makeMaterials(renderer);
   clearGlass(M);
   const shared = new Set([dayRoom]);
@@ -189,11 +191,12 @@ export async function makeBench(canvas, options) {
   function refit(seat) {
     seat.ref = seat.sold ? seat.built.model : null;
     seat.strap = seat.straps ? seat.built.strap : null;
+    shrinkData(seat.group, quality, shared, texturesOf);
     seat.group.visible = true;
     seat.group.updateMatrixWorld(true);
     measure(seat);
     overlay.glassOf(seat);
-    seat.due = true;
+    seat.due = seat.painted = true;
     dress();
   }
   /** Another model or strap for a watch already built. A model of another size of its family is another watch: it is built
@@ -375,6 +378,9 @@ export async function makeBench(canvas, options) {
     renderer.shadowMap.needsUpdate = seat.due || !seat.shadow;
     renderer.render(scene, camera);
     seat.shadow = lamps.key.shadow.map; seat.due = false;
+    // Its pictures are on the graphics card now: on a phone or a tablet the painted canvases are let go, as in the stage.
+    if (seat.painted && !quality.keep && !seat.sold) forgetPictures(renderer, seat.group, shared, texturesOf, seat.straps ? BAND : null);
+    seat.painted = false;
     drawn.triangles += renderer.info.render.triangles; drawn.calls += renderer.info.render.calls;
   }
   /** The part of a picture w by h that the seat's tile covers, from its lower left corner. */
@@ -460,7 +466,7 @@ export async function makeBench(canvas, options) {
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   function resize(w, h, anew) {
     if (!w || !h || (!anew && w === size.w && h === size.h && size.dpr === window.devicePixelRatio)) return;
-    Object.assign(size, { w, h, dpr: window.devicePixelRatio, ratio: pixelRatioFor(w, h) * size.cut });
+    Object.assign(size, { w, h, dpr: window.devicePixelRatio, ratio: pixelRatioFor(w, h, quality) * size.cut });
     renderer.setPixelRatio(size.ratio);
     renderer.setSize(w, h, false);
     dirty = true;
@@ -519,6 +525,7 @@ export async function makeBench(canvas, options) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      endWatch();
       stop();
       night.adopt(null); display.bare();
       for (const s of seats.splice(0)) { s.gone = true; if (s.free && s.group) s.free(); }

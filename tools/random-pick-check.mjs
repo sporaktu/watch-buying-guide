@@ -8,6 +8,7 @@
 //   4. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
 //   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does,
 //      or under its family's line, which is always there.
+//   6. goes home after each of those: the home page must not have kept it as the reader's choice.
 // It also fails when every watch may be picked, so the test cannot pass by having nothing to catch.
 //
 //   node tools/random-pick-check.mjs http://127.0.0.1:8000/site/
@@ -26,6 +27,7 @@ await lib.run(async () => {
     await lib.sleep(1500);
     const info = JSON.parse(await page.evaluate(`JSON.stringify({
       all: window.WBMWatches.map(w => w.face),
+      ids: window.WBMWatches.map(w => w.id),
       listed: window.WBMWatches.filter(w => w.listed).map(w => w.face),
       random: window.WBMWatches.filter(w => w.random).map(w => w.face),
       benchmarks: window.WBMWatches.filter(w => w.benchmark && !w.family).map(w => [w.benchmark, w.id, w.listed]),
@@ -46,7 +48,9 @@ await lib.run(async () => {
 
     // The lists: exactly the listed watches, each once. With the flat view open both hold the same faces.
     // A list's entry is the watch's name with, once they are in, its price and what can be changed (js/watch-prices.js).
-    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${w}.id, ${w}.listName) : ${w}.listName)`;
+    // A family's line speaks for all its sizes.
+    const sizes = (w) => `(${w}.family ? window.WBMFamilies.find(f => f.id === ${w}.family).sizes.map(s => s.watch) : ${w}.id)`;
+    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${sizes(w)}, ${w}.listName) : ${w}.listName)`;
     for (let i = 0; i < 50 && !(await page.evaluate(`!!window.WBMPrices`)); i++) await lib.sleep(100);
     const lists = async () => JSON.parse(await page.evaluate(`JSON.stringify(['dialPick', 'dialWatch'].map(id =>
       [id, Array.from((document.getElementById(id) || { options: [] }).options, o => o.textContent.trim())]))`));
@@ -91,6 +95,20 @@ await lib.run(async () => {
     }
     await page.evaluate(`window.WBMDials.choose(${JSON.stringify(info.random[0])})`);
     for (const [id, shown] of await lists()) if (shown.length !== info.listed.length) reasons.push(`${id} kept a watch that isn't listed`);
+    // A build that isn't listed, opened by its own address, is not kept for the visit: the home page, flat, must not show it.
+    for (const id of info.all.map((f, i) => [f, info.ids[i]]).filter(([f]) => unlisted.includes(f)).map(([, i]) => i)) {
+      await page.evaluate('localStorage.clear(); sessionStorage.clear()');
+      await page.goto(`${url}?gl=0&dial=${id}`);
+      await lib.sleep(300);
+      const there = await page.evaluate('window.WBMDials.current()');
+      await page.evaluate(`window.WBMDials.choose(${JSON.stringify(there)})`);   // as watch3d.js does when it opens one
+      await page.goto(base);
+      await lib.sleep(300);
+      const home = await page.evaluate('window.WBMDials.current()');
+      console.log(`home after ${id}: ${home}`);
+      if (!unlisted.includes(there)) reasons.push(`${id} did not open by its address`);
+      if (unlisted.includes(home)) reasons.push(`the home page shows ${home}, a build that isn't listed, after a visit to it`);
+    }
     return lib.finish(reasons);
   });
 });

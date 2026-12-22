@@ -126,3 +126,30 @@ html.comparing{overflow:hidden!important}
   .cmp-side{width:290px}
   .cmp-list,.cmp>.watch-opts{top:4px;max-height:calc(100% - 8px)}
 }
+/* Fingers: 44 px, and 16 px in what is typed or chosen, or Safari zooms the page. */
+@media (pointer:coarse){
+  .cmp{touch-action:manipulation}
+  :where(.cmp) button,:where(.cmp) select,.cmp-ctl button,.cmp-ctl select,.cmp-side .cmp-seg button{min-height:44px}
+  /* Safari draws a list its own way, pale on the dark tile: here it is drawn as the buttons are, with an arrow. */
+  .cmp select{font-size:16px;-webkit-appearance:none;appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:5px 5px;background-position:right 14px center,right 9px center;background-repeat:no-repeat}
+  .cmp .cmp-tile select:hover{background-color:transparent}
+  .cmp-range input{height:44px}
+}
+/* A phone lying down: each bar is one line, so that the height is the watches'. */
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .cmp-bar,.cmp-foot{flex-wrap:nowrap;gap:6px;padding:3px 8px}
+  .cmp-bar h2,.cmp-bar button[aria-label^="Full"],.cmp-bar .cmp-lb svg,.cmp-tile .cmp-what{display:none!important}
+  .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 7px;font-size:14px;white-space:nowrap}
+  .cmp-gap{flex:1 1 0}
+  .cmp-bar .cmp-seg button{min-width:44px}
+  .cmp-bar .cmp-band{min-width:108px}
+  .cmp-bar .cmp-add:disabled{display:none}   /* full: there is no room for one more */
+  .cmp-foot>*{flex:none}
+  .cmp-foot>.cmp-views{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none}
+  .cmp-foot button{padding:0 8px;font-size:14px;flex:none}
+  .cmp-tile .cmp-label{padding:4px 4px 0 10px}
+  .cmp-tile .cmp-words b{font-size:15px}
+  .cmp-tile .cmp-size,.cmp-tile .cmp-price{font-size:12.5px}
+  .cmp-tile select{max-width:112px}
+  .cmp-side{width:270px}
+}
