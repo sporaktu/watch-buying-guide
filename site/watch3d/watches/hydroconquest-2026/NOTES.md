@@ -116,3 +116,23 @@ picture, [E] an estimate. The estimates a reader could see:
 ## Not done
 
 The crown does not unscrew or pull out, and the clasp does not open. The bracelet hangs in one fixed loop.
+
+## Measures
+
+- 3,184 lines in 12 `.js` files, 252 KB as written (47 KB of it the letters' outlines).
+- 436,796 triangles and 56 draw calls in the three-quarter view, shadows included. By part, as modelled: case and crown
+  89,220, bracelet 84,764, bezel and crystal 51,104, back 32,952, clasp 16,304, dial 13,580, hands 2,959.
+- 24 textures at most, 47 geometries. Dial canvas 4096 for colour and 2048 for the surface; the bezel's print 2861 by 1724;
+  the back's engraved ring one strip of 8192 by 294.
+
+## Checks run on the finished watch
+
+Front view against Longines's own front picture (black 42 mm, the same head), after taking out the 1.3 % its perspective
+adds to everything above the dial: LONGINES +0.8 %, HYDROCONQUEST 0.0, 30bar line +0.5, date frame -2.4, triangle -0.7,
+marker at 9 +1.9, lug to lug +0.3, head with crown +0.1. All inside 3 %.
+
+@@RUNS@@
+
+## Not checked
+
+Firefox, Safari, a phone, the frame rate, and how the watch loads on a slow connection.
