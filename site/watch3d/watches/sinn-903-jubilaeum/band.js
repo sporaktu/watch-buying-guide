@@ -10,7 +10,7 @@
 //   even segments (0, 2 .. 14)  carry the satin rows 1 and 3
 //   odd segments  (1, 3 .. 13)  carry the polished rows 0, 2 and 4
 //   a piece runs half a pitch past each of its pins, less half the gap to the next piece of its row
-// Pin 0 is the spring bar: the end link's three polished fingers hold it and the first satin pieces turn on it, their case
+// Pin 0 stands a little outside the spring bar: the end link's three polished fingers end at it and the first satin pieces turn on it, their case
 // end cut short (the end link's own satin tabs stand there). Pin N is the clasp's, held the same way by its fingers.
 import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
 import { D, lugTop, lugUnder } from './dims.js';

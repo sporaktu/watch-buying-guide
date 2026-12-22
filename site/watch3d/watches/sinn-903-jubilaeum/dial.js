@@ -16,7 +16,6 @@ import { script } from './emblem.js';
 
 const HALF = D.dialR;            // the canvases cover this much each way
 const COLOUR_PX = 4096, SURFACE_PX = 2048, BRUSH_PX = 2048;
-const RING_R = D.ringR;
 const SUBS = [['nine', -D.subX, 0], ['three', D.subX, 0], ['six', 0, D.subY]];
 const GROOVE = { r: 3.25, pitch: 0.15 };                 // [R] the turned middle of a sub-dial, and its rings' distance
 
@@ -36,20 +35,10 @@ const SLIDE_SET = { 10: [0.17], 11: [0.08], 12: [0.14, 0.98], 13: [0.06, 0.98], 
 const HOUR_SET = { '1:10': [0, 1.03], '1:20': [0.14, 1.015], '1:30': [0.16, 1.03], '1:40': [0.13, 1.01], '1:50': [0.03, 1.065], '2:00': [0.07], '3:30': [-0.1, 1.01], '4:00': [-0.12],
   '4:30': [-0.03], '5:00': [0.04, 1.015], '6:00': [-0.03, 0.99], '7:00': [-0.09, 0.99], '8:00': [-0.15, 0.985], '9:00': [-0.04, 1.01] };
 
-// Figures drawn here as well as in figures.js, so that each can be set to its own printed width: on the dial and on
-// the slide-rule ring alike the 4 has a flat top and the 7 stands steeper (enlarged from Sinn's picture). Each is 1 tall
-// and w wide, runs of [x, y, corner radius]; o marks a closed one, which starts half way along a side.
-const loop = (w, y0, y1, r) => ({ o: 1, p: [[w / 2, y0], [w, y0, r], [w, y1, r], [0, y1, r], [0, y0, r], [w / 2, y0]] });
-const LOCAL = {
-  4: { w: 0.94, s: [{ p: [[0.79, 0], [0.79, 1, 0.03], [0.37, 1, 0.08], [0, 0.26, 0.03], [0.94, 0.26]] }] },
-  7: { w: 0.8, s: [{ p: [[0, 0.84], [0, 1, 0.02], [0.8, 1, 0.03], [0.48, 0]] }] },
-  6: { w: 0.88, s: [loop(0.88, 0, 0.58, 0.29), { p: [[0.09, 0.47], [0.5, 1]] }] },
-  9: { w: 0.88, s: [loop(0.88, 0.42, 1, 0.29), { p: [[0.79, 0.53], [0.38, 0]] }] },
-};
-// The sub-dials' 6 and 9 are different again: their tails run square round the corner.
+// The sub-dials' 6 and 9 are not the scales': their tails run square round the corner.
 const SQUARE_6 = [[0.9, 1], [0, 1, 0.26], [0, 0, 0.27], [0.98, 0, 0.27], [0.98, 0.56, 0.25], [0, 0.56]];
-const SQUARE = { ...LOCAL, 6: { w: 0.98, s: [{ p: SQUARE_6 }] }, 9: { w: 0.98, s: [{ p: SQUARE_6.map(([a, b, r]) => [0.98 - a, 1 - b, r]) }] } };
-const CLOSED = '08AS';            // figures.js draws these; a square stroke end would stick out of them
+const SQUARE = { 6: SQUARE_6, 9: SQUARE_6.map(([a, b, r]) => [0.98 - a, 1 - b, r]) }, SQUARE_W = 0.98;
+const CLOSED = '0689AS';          // a square stroke end would stick out of these
 
 function pen(x, p) {
   x.beginPath(); x.moveTo(p[0][0], p[0][1]);
@@ -62,8 +51,8 @@ function pen(x, p) {
  * bend: the radius of the circle it stands on, about (0, -bend); each figure is turned with it, as printed.
  */
 function label(x, str, h, { weight = 0.235, wide = WIDE, gap = gapOf, all = 1, square = false, cap = 'square', bend = 0, set: [dx = 0, spread = 1] = [] } = {}) {
-  const own = square ? SQUARE : LOCAL;
-  const chars = [...str], w = chars.map(c => (own[c] ? own[c].w : WIDTH[c]) * (wide[c] || all) * spread);
+  const own = (c) => square && SQUARE[c];
+  const chars = [...str], w = chars.map(c => (own(c) ? SQUARE_W : WIDTH[c] * (wide[c] || all)) * spread);
   const gaps = chars.map((c, i) => (i ? (typeof gap === 'number' ? gap : gap(chars[i - 1], c)) * spread + weight : 0));
   const total = w.reduce((s, v, i) => s + v + gaps[i], 0);
   let at = -total / 2;
@@ -72,13 +61,9 @@ function label(x, str, h, { weight = 0.235, wide = WIDE, gap = gapOf, all = 1, s
     const off = dx + (at + w[i] / 2) * h;
     x.save();
     if (bend) { x.translate(0, -bend); x.rotate(-off / bend); x.translate(0, bend); } else x.translate(off, 0);
-    if (own[c]) {
-      const k = w[i] / own[c].w;
-      x.lineWidth = weight * h; x.lineJoin = 'round';
-      for (const { o, p } of own[c].s) {
-        x.lineCap = o ? 'round' : cap;
-        pen(x, p.map(([a, b, q]) => [(a * k - w[i] / 2) * h, (b - 0.5) * h, (q || 0) * h]));
-      }
+    if (own(c)) {
+      x.lineWidth = weight * h; x.lineJoin = 'round'; x.lineCap = 'butt';
+      pen(x, own(c).map(([a, b, q]) => [(a - w[i] / 2) * h, (b - 0.5) * h, (q || 0) * h]));
     } else paint(x, c, h, { weight: c === ':' ? weight * 0.85 : weight, squeeze: w[i] / (WIDTH[c] || 1) || 1, cap: CLOSED.includes(c) ? 'round' : cap });
     x.restore();
     at += w[i];
@@ -146,7 +131,7 @@ export function paintDial(x, ink) {
   for (const v of DIAL_RED) triangle(x, 16.1, ruleAngle(v), 0.71, 0.685);
 
   use(ink.white);
-  x.lineWidth = 0.15; x.beginPath(); x.arc(0, 0, RING_R, 0, TAU); x.stroke();
+  x.lineWidth = 0.15; x.beginPath(); x.arc(0, 0, D.ringR, 0, TAU); x.stroke();
   for (const v of HOUR_THIN) mark(x, ruleAngle(v), 14.19, 13.92, 0.145, 'round');
   for (const v of HOUR_THICK) mark(x, ruleAngle(v), 14.19, 13.71, 0.245);
   for (const [v, str] of HOURS) {
@@ -241,7 +226,7 @@ export function brushMap(size) {
   const N = 1 << 15, M = N - 1, rand = rng(903), a = new Float32Array(N), b = new Float32Array(N);
   for (let i = 0; i < N; i++) { a[i] = rand() + rand() - 1; b[i] = rand() + rand() - 1; }
   const data = new Uint8Array(size * size * 4), step = 2 * HALF / size, end = HALF * HALF;
-  const LAYER = [[0.03, 0.55, 1 / 3], [0.17, 0.3, 1 / 7]].map(([w, s, per]) => [Math.log2(TAU / w), s, per]);
+  const LAYER = [[0.03, 0.55, 1 / 3], [0.17, 0.2, 1 / 7]].map(([w, s, per]) => [Math.log2(TAU / w), s, per]);
   for (let j = 0, o = 0; j < size; j++) for (let i = 0; i < size; i++, o += 4) {
     const x = (i + 0.5) * step - HALF, y = (j + 0.5) * step - HALF, rr = x * x + y * y;
     if (rr > end) { data[o] = data[o + 1] = data[o + 3] = 128; data[o + 2] = 255; continue; }
@@ -257,7 +242,7 @@ export function brushMap(size) {
         tone += s0 * (b[h0 & M] * e + b[h1 & M] * g) + s * (b[h0 + 7919 & M] * e + b[h1 + 7919 & M] * g);
       }
     }
-    const g = lean * 0.2, tx = -y / r, ty = x / r, grain = a[(i * 131 + j * 7177) & M];
+    const g = lean * 0.15, tx = -y / r, ty = x / r, grain = a[(i * 131 + j * 7177) & M];
     data[o] = 127.5 + 125 * (tx - ty * g);
     data[o + 1] = 127.5 + 125 * (tx * g + ty);
     data[o + 2] = r < 1 ? 255 * r : 255;
@@ -332,14 +317,23 @@ function brushed(m, { fan, grain, finish = '', key }) {
   return m;
 }
 
-// The plating keeps its blue in any light: its sheen levels off a little above the bright sample on Sinn's picture
-// (93,133,176), and the sectors that mirror the studio's dark walls are lifted towards the dark one (50,68,100). The lift
-// fades with the light itself, so at night the dial is dark.
+// The room decides how bright each ray is; how blue it looks at that brightness is read off Sinn's picture (before the
+// stage's tone curve, which takes most from the weakest colour): (47,64,94) and (52,69,100) in the dark sectors, (61,85,126)
+// between them, (80,115,162) to (93,133,176) in the bow tie. The sheen levels off there, so no tilt washes it out, and the
+// sectors that mirror the studio's dark walls are lifted a little; the lift fades with the light, so at night it is dark.
+// Seen from below (the plate leans back in the picture: normal.y over 0) it mirrors the lamps overhead all over at once, and
+// without any dark sector beside them the blue would look pale: there the sheen above the dark sectors' level is cut.
 const BLUE_FINISH = `
   float b = max( metalLight.b, 1e-5 );
-  metalLight *= 1.0 + 1.1 * ( 1.0 - smoothstep( 0.03, 0.2, b ) ) * smoothstep( 0.004, 0.02, b );
-  b = max( metalLight.b, 1e-5 );
-  if ( b > 0.3 ) metalLight *= ( 0.3 + 0.25 * ( 1.0 - exp( ( 0.3 - b ) / 0.25 ) ) ) / b;`;
+  b *= 1.25 * ( 1.0 + 1.4 * ( 1.0 - smoothstep( 0.02, 0.13, b ) ) * smoothstep( 0.004, 0.02, b ) );
+  if ( b > 0.36 ) b = 0.36 + 0.13 * ( 1.0 - exp( ( 0.36 - b ) / 0.13 ) );
+  if ( b > 0.16 ) b = 0.16 + ( b - 0.16 ) * ( 1.0 - 0.6 * smoothstep( 0.0, 0.7, normal.y ) );
+  metalLight = b * vec3( 0.44 - 0.14 * smoothstep( 0.14, 0.34, b ), 0.6 - 0.075 * smoothstep( 0.15, 0.28, b ), 1.0 );`;
+// The silver's sectors run from (125,123,121) to (245,238,232) there: darker darks, no burnt-out lights, and less of the lamps' yellow.
+const SILVER_FINISH = `
+  float l = max( max( metalLight.r, metalLight.g ), max( metalLight.b, 1e-5 ) );
+  metalLight *= l < 0.6 ? max( 0.65, sqrt( l / 0.6 ) ) : ( 0.6 + 0.5 * ( 1.0 - exp( ( 0.6 - l ) / 0.5 ) ) ) / l;
+  metalLight = mix( vec3( max( metalLight.r, max( metalLight.g, metalLight.b ) ) ) * vec3( 1.0, 0.965, 0.93 ), metalLight, 0.45 );`;
 
 // ------------------------------------------------------------------------------------------------ shapes
 
@@ -387,7 +381,7 @@ function block(x0, y0, x1, y1, r = 0.05) {
 
 const two = () => TWO.flatMap(run => (run.length > 3 ? smooth(run, 4) : run)).map(([a, b]) => [a / 200 - 2, 16.4 - b / 200]);
 const BAR = { r0: 9.42, r1: 12.68, w: 0.72 };          // [R] the mean of the eight on the picture
-const SCRIPT = { width: 6.33, x: -0.17, y: 5.94, high: 0.2, bevel: 0.022 };   // [R] from -3.33 to 3.0
+const SCRIPT = { width: 6.33, x: -0.165, y: 5.95, high: 0.2, bevel: 0.022 };   // [R] from -3.33 to 3.0
 
 function lumeGeometry() {
   const z0 = D.dialZ - 0.02, z1 = D.markerTop, e = 0.05;
@@ -429,10 +423,10 @@ export function buildDial({ M, F, report }) {
   const printed = (m) => { const c = m.clone(); c.color.set(0xffffff); c.roughness = c.metalness = 1; c.map = map; c.roughnessMap = c.metalnessMap = surf; own.push(c); return c; };
   const blue = printed(F.dial);
   blue.anisotropy = 0.8; blue.anisotropyMap = brush;
-  brushed(blue, { fan: 0.7, grain: 0.5, finish: BLUE_FINISH, key: 'blue' });
+  brushed(blue, { fan: 0.7, grain: 0.35, finish: BLUE_FINISH, key: 'blue' });
   const silver = printed(F.sub);
-  silver.anisotropy = 0.6; silver.anisotropyMap = turned; silver.normalMap = grooves; silver.normalScale = new THREE.Vector2(0.7, 0.7);
-  brushed(silver, { fan: 0.6, grain: 0.35, key: 'silver' });
+  silver.anisotropy = 0.6; silver.anisotropyMap = turned; silver.normalMap = grooves; silver.normalScale = new THREE.Vector2(1, 1);
+  brushed(silver, { fan: 0.6, grain: 0.35, finish: SILVER_FINISH, key: 'silver' });
   if (!HOOK.test(THREE.ShaderChunk.lights_fragment_maps)) warnings.push('dial: three.js no longer takes the brushed reflection where the sunray looks for it');
 
   let triangles = 0;
@@ -456,7 +450,7 @@ export function buildDial({ M, F, report }) {
     return [d[0], d[1], d[2]];
   };
   const near = (c, m) => { const h = m.color.getHex(THREE.SRGBColorSpace); return Math.abs(c[0] - (h >> 16)) + Math.abs(c[1] - (h >> 8 & 255)) + Math.abs(c[2] - (h & 255)) < 40; };
-  for (const [what, r, deg, m] of [['the pointer', 13.5, 0, F.white], ['the red triangle at 10', 15.6, ruleAngle(10), F.red], ['the white circle', RING_R, 40, F.white],
+  for (const [what, r, deg, m] of [['the pointer', 13.5, 0, F.white], ['the red triangle at 10', 15.6, ruleAngle(10), F.red], ['the white circle', D.ringR, 40, F.white],
     ['the second mark at 1', 12.2, 6 * 2, F.white], ['bare blue under Sinn', 5.0, 10, F.dial]]) {
     if (!near(at(r, deg), m)) warnings.push(`dial: ${what} is not where it should be (${at(r, deg)})`);
   }

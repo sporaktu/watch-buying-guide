@@ -19,7 +19,7 @@ export const COL = {
   sub: 0xd6d3cc,          // (150,147,140) to (225,221,212)
   red: 0xc3162a,          // the scales' red and the arrow
   black: 0x0c0d0f,        // the ring's print, the sub-dial hands
-  lume: 0xeeeee8,         // the ceramic by day, (202,204,199) in even light
+  lume: 0xe6ecec,         // the ceramic by day: (232,241,242) in full light, (202,204,199) in even light
   blued: 0x113768,        // blued screws and the column wheel: (12,54,92) in even light
   gold: 0xd9b56a,         // balance and wheels
   jewel: 0xb0174a,

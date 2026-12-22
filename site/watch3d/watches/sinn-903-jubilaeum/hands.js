@@ -8,13 +8,11 @@ import { TAU, lathe, polyArea, insetPoly, bevelPlate, merge, xform } from '../..
 import { D } from './dims.js';
 import { BEAT } from './chrono.js';
 
-const HOUR_LEN = D.hourLen;
-
 // How thick each hand is; the top faces are in dims.js.
 const THICK = { hour: 0.22, minute: 0.22, chrono: 0.15, sub: 0.18 };
 
 // Right-hand edges, [x, y] with the hand pointing up, from the hub to the tip. boss: the round of the hub.
-const HOUR = { boss: 1.38, edge: [[0.26, 1.5], [0.54, 2.02], [0.535, 7.36], [0, HOUR_LEN]], slot: [0.3, 2.39, 7.05] };
+const HOUR = { boss: 1.38, edge: [[0.26, 1.5], [0.54, 2.02], [0.535, 7.36], [0, D.hourLen]], slot: [0.3, 2.39, 7.05] };
 const MINUTE = { boss: 1.07, edge: [[0.24, 1.62], [0.575, 2.06], [0.56, 11.42], [0, D.minuteLen]], slot: [0.3, 2.38, 11.02] };
 const NEEDLE = { boss: 0.73, edge: [[0.135, 0.95], [0.115, 10.6]] };
 const TAIL = [[0.125, -0.95], [0.12, -2.85], [0.18, -3.02], [0.275, -3.25], [0.32, -3.48], [0.305, -3.66], [0.2, -3.86], [0.06, -3.98], [0, -D.chronoTail]];
@@ -74,6 +72,24 @@ function plate(poly, z0, z1, bevel, slot = null, deep = 0.09) {
 /** The lume in a slot: a flat bar let in 0.02 under the hand's top, its sides hidden under the frame. */
 const inlay = ([w, y0, y1], z) => bevelPlate([[-w - 0.02, y0 - 0.02], [w + 0.02, y0 - 0.02], [w + 0.02, y1 + 0.02], [-w - 0.02, y1 + 0.02]], z - 0.08, z - 0.02);
 
+/** The triangles of a flat-shaded plate that look straight up (top), or all the others. */
+function part(g, top) {
+  const p = g.attributes.position.array, out = {}, keep = [];
+  for (let i = 0; i < p.length; i += 9) {
+    const ax = p[i + 3] - p[i], ay = p[i + 4] - p[i + 1], az = p[i + 5] - p[i + 2], bx = p[i + 6] - p[i], by = p[i + 7] - p[i + 1], bz = p[i + 8] - p[i + 2];
+    const nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+    if ((nz > 0.999 * Math.hypot(nx, ny, nz)) === top) keep.push(i / 9);
+  }
+  for (const [name, a] of Object.entries(g.attributes)) {
+    const k = a.itemSize * 3, q = new Float32Array(keep.length * k);
+    keep.forEach((t, j) => q.set(a.array.subarray(t * k, t * k + k), j * k));
+    out[name] = new THREE.BufferAttribute(q, a.itemSize);
+  }
+  const r = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(out)) r.setAttribute(name, a);
+  return r;
+}
+
 const mirrored = (right) => [...right, ...right.slice().reverse().filter(p => p[0] > 1e-6).map(([x, y]) => [-x, y])];
 const turned = (runs, segs = 56) => lathe(runs, { segs });
 
@@ -89,14 +105,17 @@ export function buildHands({ F, chrono, frozen, report }) {
     into.add(m);
   };
 
+  // The hands' faces are the same pale satin from every side on the photographs, their cut edges polished.
+  const metal = (into, name, g) => { mesh(into, `${name}, face`, part(g, true), F.sub); mesh(into, `${name}, edges`, part(g, false), F.rhodium); };
+
   const hour = child('hour');
-  mesh(hour, 'hour hand', plate(outline(HOUR), D.hourZ - THICK.hour, D.hourZ, 0.05, HOUR.slot), F.rhodium);
+  metal(hour, 'hour hand', plate(outline(HOUR), D.hourZ - THICK.hour, D.hourZ, 0.05, HOUR.slot));
   mesh(hour, 'hour lume', inlay(HOUR.slot, D.hourZ), F.lume);
   const minute = child('minute');
-  mesh(minute, 'minute hand', plate(outline(MINUTE), D.minuteZ - THICK.minute, D.minuteZ, 0.05, MINUTE.slot), F.rhodium);
+  metal(minute, 'minute hand', plate(outline(MINUTE), D.minuteZ - THICK.minute, D.minuteZ, 0.05, MINUTE.slot));
   mesh(minute, 'minute lume', inlay(MINUTE.slot, D.minuteZ), F.lume);
   const sweep = child('chronograph seconds');
-  mesh(sweep, 'chronograph needle', plate(outline(NEEDLE, TAIL), D.chronoZ - THICK.chrono, D.chronoZ, 0.03), F.rhodium);
+  metal(sweep, 'chronograph needle', plate(outline(NEEDLE, TAIL), D.chronoZ - THICK.chrono, D.chronoZ, 0.03));
   mesh(sweep, 'red arrow', plate(mirrored(ARROW), D.chronoZ - THICK.chrono - 0.03, D.chronoZ + 0.07, 0.06), F.red);
 
   // --- the three small hands: black, on a black hub with a rounded cap whose middle is drilled for a bright pin

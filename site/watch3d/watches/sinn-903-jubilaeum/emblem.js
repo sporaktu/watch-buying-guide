@@ -1,22 +1,35 @@
-// Sinn's script wordmark, and the S its crown carries, as outlines: drawn by eye as pen strokes (a centre line with a
-// width at each point) from the rotor and dial pictures, not traced from a logo file. One place, because the watch
+// Sinn's script wordmark, and the S its crown carries, as outlines, drawn by eye over the rotor and dial pictures and not
+// traced from a logo file: the S and the joins as pen strokes (a centre line with a width at each point), the small letters by
+// their corners. One place, because the watch
 // carries it in several places: applied on the dial, printed on the rotor, engraved on the case back and on the strap's
 // buckle, with the S alone on the crown. Pure maths, so node loads it.
 //
 // The word is 1 wide and stands on y = 0 at x from 0 to 1 (its tallest point is about 0.335); ask script() for a size.
 
-// centre line points: [x, y, half width], in units of the picture they were drawn over (1125 px to the word)
+// Units: those of the picture they were drawn over, 1125 px to the word.
 const K = 1 / 1125, X0 = 60, Y0 = 468;
-const S = [[594, 120, 14], [560, 112, 19], [500, 108, 22], [440, 124, 28], [406, 166, 31], [416, 218, 31], [448, 270, 31], [480, 324, 33], [484, 372, 34],
-  [452, 414, 33], [392, 438, 31], [318, 441, 29], [240, 426, 28], [168, 396, 27], [112, 362, 25], [78, 340, 23]];
-const I = [[626, 294, 17], [604, 322, 24], [576, 374, 25], [553, 424, 22], [560, 448, 17], [598, 436, 15], [636, 406, 11], [654, 388, 6]];
-const N_STEM = [[752, 294, 17], [735, 320, 24], [708, 380, 25], [680, 452, 21]];
-const N_ARCH = [[704, 420, 8], [744, 362, 14], [796, 320, 18], [850, 302, 22], [888, 318, 25], [880, 360, 26], [850, 402, 26], [824, 434, 24], [834, 450, 17], [872, 438, 14], [902, 412, 9], [914, 398, 5]];
-const DOT = [648, 246, 29];
-const FILL = [[588, 442, 13], [856, 442, 13]];   // closes the pinhole inside a hook's tight turn
-const N2 = 268;   // the second n stands this far along
-// the hairlines that join the letters where the word is one piece of metal (dial, buckle)
-const JOINS = [[[470, 420, 10], [520, 432, 11], [566, 402, 11], [596, 366, 8]], [[600, 440, 11], [650, 424, 11], [700, 392, 9]], [[840, 442, 12], [905, 424, 11], [968, 392, 9]]];
+// centre line points: [x, y, half width]
+const S = [[586, 124, 13], [556, 114, 18], [500, 108, 22], [442, 124, 28], [408, 166, 31], [418, 218, 31], [450, 270, 31], [482, 324, 33], [486, 372, 34],
+  [454, 414, 33], [394, 438, 31], [320, 441, 29], [242, 426, 28], [172, 396, 27], [116, 362, 25], [80, 339, 21]];
+// corners: [x, y, how far from the corner its round begins]
+const I = [[597, 291, 4], [652, 291, 14], [600, 407, 5], [648, 388, 9], [661, 398, 9], [650, 414, 10], [592, 449, 24], [548, 460, 26], [521, 448, 22], [533, 419, 12]];
+const N = [[738, 291, 4], [789, 291, 12], [766, 345, 3], [830, 303, 30], [890, 283, 28], [924, 308, 26], [902, 350, 14], [863, 408, 5], [907, 388, 9], [924, 396, 9], [914, 413, 10], [856, 445, 26],
+  [814, 463, 26], [784, 446, 22], [800, 410, 18], [838, 350, 5], [786, 372, 30], [735, 421, 24], [702, 457, 8], [652, 457, 9]];
+const DOT = [647, 243, 28];
+const N2 = 262;   // the second n stands this far along
+// what joins the letters where the word is one piece of metal (dial): nearly as heavy as the letters
+const JOINS = [[[480, 414, 18], [522, 395, 19], [566, 374, 19], [590, 358, 12]], [[590, 428, 18], [640, 404, 19], [690, 380, 19], [712, 368, 12]], [[850, 428, 18], [902, 404, 19], [952, 380, 19], [974, 368, 12]]];
+
+/** Corners as a closed outline, each turned through a curve that leaves the sides its third figure before the corner. */
+function soft(pts, dx = 0, n = 5) {
+  const out = [], m = pts.length;
+  for (let i = 0; i < m; i++) {
+    const c = pts[i], to = (q) => { const l = Math.hypot(q[0] - c[0], q[1] - c[1]), d = Math.min(c[2], l * 0.49) / l; return [c[0] + (q[0] - c[0]) * d, c[1] + (q[1] - c[1]) * d]; };
+    const a = to(pts[(i + m - 1) % m]), b = to(pts[(i + 1) % m]);
+    for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t; out.push([dx + u * u * a[0] + 2 * u * t * c[0] + t * t * b[0], u * u * a[1] + 2 * u * t * c[1] + t * t * b[1]]); }
+  }
+  return out;
+}
 
 /** A smooth run through the points: position and half width, Catmull-Rom, `n` steps between neighbours. */
 function run(pts, n) {
@@ -59,15 +72,11 @@ const ring = (c, r, n = 22) => Array.from({ length: n }, (_, i) => [c[0] + r * M
 /**
  * The word as closed anticlockwise polygons [[x, y]...], `width` mm wide, centred on its own box, +Y up. The polygons may
  * overlap (fill them all, or stand each up as its own plate at one height).
- *   joined  true: the hairlines that make the applied word one piece
- *   bold    grows every stroke by this share of the width (the rotor's print is a little heavier than the dial's)
+ *   joined  true: with the joins that make the applied word one piece
  */
-export function script(width, { joined = false, bold = 0, n = 6 } = {}) {
-  const fat = (pts, dx = 0) => pts.map(([x, y, w]) => [x + dx, y, w + bold / K]);
-  const s = [stroke(fat(S), { n, start: 'round', end: 'cut', slant: 0.42 }), stroke(fat(I), { n }), ring(DOT, DOT[2] + bold / K)];
-  for (const dx of [0, N2]) s.push(stroke(fat(N_STEM, dx), { n }), stroke(fat(N_ARCH, dx), { n }), ring([FILL[1][0] + dx, FILL[1][1]], FILL[1][2], 12));
-  s.push(ring(FILL[0], FILL[0][2], 12));
-  if (joined) for (const j of JOINS) s.push(stroke(fat(j), { n }));
+export function script(width, { joined = false, n = 6 } = {}) {
+  const s = [stroke(S, { n, start: 'round', end: 'cut', slant: -0.5 }), soft(I), soft(N), soft(N, N2), ring(DOT, DOT[2])];
+  if (joined) for (const j of JOINS) s.push(stroke(j, { n }));
   return s.map(p => flip(p, width, 0.5, 0.168));
 }
 
