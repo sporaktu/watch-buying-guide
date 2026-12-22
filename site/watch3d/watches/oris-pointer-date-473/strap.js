@@ -34,7 +34,7 @@ function hide(c, b, len, wide, seed, fine = 1) {
   const r = rng(seed), n = (d) => Math.round(len * wide * d), ink = (rgb, a) => `rgba(${rgb},${a})`;
   for (let i = 0; i < n(0.35); i++) {
     const x = r() * len, y = r() * wide, R = 1 + 3.5 * r(), dark = r() < 0.5, g = c.createRadialGradient(x, y, 0, x, y, R);
-    g.addColorStop(0, ink(dark ? '58,36,26' : '176,124,84', 0.16)); g.addColorStop(1, ink(dark ? '58,36,26' : '176,124,84', 0));
+    g.addColorStop(0, ink(dark ? '58,36,26' : '176,134,102', 0.09)); g.addColorStop(1, ink(dark ? '58,36,26' : '176,124,84', 0));
     c.fillStyle = g; c.fillRect(x - R, y - R, 2 * R, 2 * R);
   }
   c.lineCap = b.lineCap = 'round'; c.lineJoin = b.lineJoin = 'round';
@@ -42,26 +42,22 @@ function hide(c, b, len, wide, seed, fine = 1) {
   const p1 = 6 * r(), p2 = 6 * r(), flow = (x, y) => Math.PI / 2 + 0.5 * Math.sin(0.31 * x + 1.3 * Math.sin(0.22 * y + p1)) + 0.32 * Math.sin(0.53 * y - 0.2 * x + p2) + 0.24 * Math.sin(1.1 * x + 0.7 * y + p1);
   const follow = (x, y, steps, d, loose) => { const P = [[x, y]]; let off = (r() - 0.5) * loose; for (let j = 0; j < steps; j++) { off += (r() - 0.5) * loose * 0.8; const a = flow(x, y) + off; x += Math.cos(a) * d; y += Math.sin(a) * d; P.push([x, y]); } return P; };
   const draw = (k, P, dx) => { k.beginPath(); P.forEach(([px, py], j) => (j ? k.lineTo(px + dx, py) : k.moveTo(px + dx, py))); k.stroke(); };
-  // the pores, in short rows with a dark smudge behind each
-  for (let i = 0; i < n(1.75 * fine); i++) {
-    const P = follow(r() * len, r() * wide, 1 + Math.floor(r() * 4), 0.27 + 0.1 * r(), 0.7);
-    c.strokeStyle = ink('50,31,24', 0.1 + 0.18 * r()); c.lineWidth = 0.24 + 0.2 * r(); draw(c, P, -0.05);
-    for (const [px, py] of P) {
-      if (r() < 0.25) continue;
-      const R = 0.03 + 0.03 * r();
-      c.fillStyle = ink('27,16,13', 0.5 + 0.4 * r()); c.beginPath(); c.ellipse(px, py, R * 1.3, R, 0, 0, 7); c.fill();
-      b.fillStyle = ink('0,0,0', 0.7); b.beginPath(); b.arc(px, py, R * 1.4, 0, 7); b.fill();
+  // hollows between the creases, a little darker and cooler; most hold a pore or two
+  for (let i = 0; i < n(3.4 * fine); i++) {
+    const [x, y] = [r() * len, r() * wide], R = 0.13 + 0.24 * r() * r() + 0.06 * r(), a = flow(x, y);
+    c.fillStyle = ink('62,44,46', 0.1 + 0.2 * r()); c.beginPath(); c.ellipse(x, y, R * (1.1 + 0.6 * r()), R * 0.8, a, 0, 7); c.fill();
+    b.fillStyle = ink('70,70,70', 0.22); b.beginPath(); b.ellipse(x, y, R, R * 0.7, a, 0, 7); b.fill();
+    for (let k = Math.floor(r() * 3.2); k > 0; k--) {
+      const px = x + (r() - 0.5) * R * 1.5, py = y + (r() - 0.5) * R * 1.5, q = 0.02 + 0.026 * r() * r() + 0.006 * r();
+      c.fillStyle = ink('29,18,16', 0.4 + 0.45 * r()); c.beginPath(); c.ellipse(px, py, q * 1.3, q, a, 0, 7); c.fill();
+      b.fillStyle = ink('0,0,0', 0.6); b.beginPath(); b.arc(px, py, q * 1.4, 0, 7); b.fill();
     }
   }
-  // the creases between the rows: fine, paler, hardly raised; some fork
-  for (let i = 0; i < n(1.5 * fine); i++) {
-    const P = follow(r() * len, r() * wide, 4 + Math.floor(r() * 9), 0.36, 0.95), al = 0.14 + 0.34 * r() * r() + 0.08 * r(), w = 0.035 + 0.07 * r();
-    const one = (Q) => {
-      c.lineWidth = w; c.strokeStyle = ink('56,34,24', al * 0.6); draw(c, Q, 0.07); c.strokeStyle = ink('201,148,98', al); draw(c, Q, 0);
-      b.lineWidth = w * 2; b.strokeStyle = ink('165,165,165', al * 0.8); draw(b, Q, 0); b.strokeStyle = ink('90,90,90', al * 0.6); draw(b, Q, 0.11);
-    };
-    one(P);
-    if (r() < 0.4) { const [x, y] = P[Math.floor(P.length / 2)]; one(follow(x, y, 3 + Math.floor(r() * 3), 0.33, 1.7)); }
+  // the net of fine creases round them: short, kinked, paler, hardly raised, rather across the strap than along it
+  for (let i = 0; i < n(7.5 * fine); i++) {
+    const P = follow(r() * len, r() * wide, 2 + Math.floor(r() * 5), 0.13 + 0.09 * r(), 2.1), al = 0.12 + 0.36 * r() * r() + 0.1 * r(), w = 0.025 + 0.045 * r();
+    c.lineWidth = w; c.strokeStyle = ink('56,34,24', al * 0.7); draw(c, P, 0.045); c.strokeStyle = ink('212,168,122', al); draw(c, P, 0);
+    b.lineWidth = w * 1.8; b.strokeStyle = ink('170,170,170', al * 0.8); draw(b, P, 0); b.strokeStyle = ink('88,88,88', al * 0.6); draw(b, P, 0.07);
   }
 }
 
@@ -110,7 +106,7 @@ function maker(k) {
 function paint(S) {
   const make = (w, h, k) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.scale(k, k); return { c, x }; };
   const C = make(W, H, PX), R = make(W / 2, H / 2, BPX), c = C.x, b = R.x;
-  c.fillStyle = '#80583f'; c.fillRect(0, 0, W, H); b.fillStyle = '#808080'; b.fillRect(0, 0, W, H);
+  c.fillStyle = '#856454'; c.fillRect(0, 0, W, H); b.fillStyle = '#808080'; b.fillRect(0, 0, W, H);
   Object.entries(AREA).forEach(([name, a], i) => {
     const wide = 2 * (a.half || HALF), long = name.startsWith('long'), loop = !!a.half;
     for (const k of [c, b]) { k.save(); k.beginPath(); k.rect(a.x, a.y, a.len, wide); k.clip(); k.translate(a.x, a.y); }
