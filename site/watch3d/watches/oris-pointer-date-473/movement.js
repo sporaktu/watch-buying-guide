@@ -24,7 +24,7 @@ const ARM = BR - 1.15;            // the sunk arm of the balance cock [R: about 
 const MID = 1.9;                  // [E] the main plate's upper deck, under the barrels
 const FLOOR = 0.45;               // [E] the bottom of the balance's well
 const EDGE = D.mvtR - 0.1;        // the bridges' rim, out of sight under the ring
-const BEVEL = 0.2, GAP = 0.03;    // [R] the polished edges; half the slit between two bridges
+const BEVEL = 0.15, GAP = 0.08;   // [R] the polished edges; half the slit between two bridges, which shows as a dark line on every picture
 const PRINT = 0.02;
 
 // ---- places, mm
@@ -40,7 +40,7 @@ const PALLET = [-3.85, -4.9];
 const CLICK = [-12.2, 4.0];
 const ADJUST = [[-4.85, -9.62], [-2.25, -9.65]];
 const WINDOW_R = 3.95;                         // the crescent windows round the hub
-const RESERVE = 0;                // hours: the hand stands as on the maker's picture. It does not run down.
+const RESERVE = 60;               // hours: half wound, as on Monochrome's picture, since the watch is running. It does not run down.
 const hourAt = (h) => 146.3 - 2 * h;           // [R] degrees clockwise from 12: 2 degrees an hour, 240 for the five days
 
 // ------------------------------------------------------------------------------------------ small tools
