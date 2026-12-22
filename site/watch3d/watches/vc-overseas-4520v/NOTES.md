@@ -27,7 +27,7 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
   cross and lettering (`emblem.js`, `engrave.js`), the finishes, and the bezel, dial, hands, back ring and steel clasp.
 - Three builders (Claude Opus 5.6) made the case and crown, the movement, and the bracelet; the last then made the two straps.
 - Runners (Claude Haiku and Sonnet) found the pictures and facts. No model but Claude was used.
-- The work was stopped once for about fifty minutes because the computer was overheating.
+- The work was stopped twice, for about fifty minutes and for a few minutes, because the computer was overheating.
 
 ## Wording on the watch
 
@@ -151,3 +151,11 @@ crown fall on top of the maker's.
 - The Geneva hallmark on the back and on the movement is a simplified drawing: a shield, an eagle's half and a key.
 - The maker's rotor hub has a darker centre than any jewel here, and the seconds hand covers the C of CONSTANTIN in the frozen
   pictures, because their clock is fixed at 10:08:30.
+
+## Measures
+
+- 18 script files, about 3,800 lines.
+- On the steel bracelet: 308,135 triangles, 124 draw calls, 20 textures. Rubber strap: 267,549 triangles, 101 draw calls.
+  Calfskin strap: 366,415 triangles, 103 draw calls. The budget is 850,000 triangles and 300 draw calls.
+- Triangles by part (steel): case and crown 34,502, bezel and crystal 25,200, dial 9,006, hands 2,343, back and movement 76,017,
+  bracelet 43,230, clasp 9,092. The page draws some of them twice for shadows, so its total is higher than their sum.
