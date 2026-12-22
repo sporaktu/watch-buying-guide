@@ -56,13 +56,14 @@ lume photograph was found.
   16.8 and 14.1); 16 cannot be ruled out. The depth of the flutes and the height of the domed end are estimates.
 - One slotted screw head, on the first free link of the 6 o'clock half, is all a picture shows. The other bars are left plain.
 
-## Checks so far
+## Checks
 
 - Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0 (NVIDIA RTX 5090).
 - Front view against the maker's front picture, each outline divided by its own blue disc: width 6 mm above and below the middle
   +1.7% and +0.7%, at the lugs +0.9% and +1.0%, at the lug tips +2.9% and +0.1%, crown end -1.2%, crown height +0.6%. The dial's
   rings, markers, lettering and hands line up with it at one scale.
-- Stand-in parts, strict six views: exit 0, 0 warnings. The same with the thickness broken on purpose: exit 1.
+- Finished watch, strict six views: exit 0, 618,336 triangles, 127 draw calls, 87 geometries, 21 textures, 0 warnings (NVIDIA RTX
+  5090). The count takes in the shadow pass. With the thickness broken on purpose, on the stand-in parts: exit 1.
 - Loop check: pass as written; fails with 3 segments a half.
 - Bracelet, real part: 110,226 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
@@ -74,5 +75,11 @@ lume photograph was found.
   air on both halves; pushed 0.4 mm toward the links on purpose, the same check fails.
 - Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
   between crown and case.
-- From the front, median brightness of 255, maker against model: links 200 against 192 at 12 and 193 against 192 at 6; lug tops 206
-  against 168 (upper right) and 167 against 160 (lower left). The final figures belong here once the last set is shot.
+- Movement in node: at four tilts of the watch the rotor's heavy side settles within 0.2 degrees of straight down, the balance swings
+  back and forth 4 times a second, and a frozen build stands still.
+- From the front, median brightness of 255, maker against model: links 200 against 192 at 12 and 193 against 192 at 6; lug tops 231
+  against 245 and 219 against 241; lug tips 106 against 132; bezel 245 against 239 at 12. The bezel's dark sweeps stay too pale: 56
+  against 106 at 4, 10 against 91 at 9.
+- Blue, red/green/blue at 9.5 to 11.3 mm, maker against model: upper right 0/75/113 and 0/75/118, lower right 0/81/120 and
+  0/69/109, lower left 0/39/61 and 0/44/72, upper left 0/84/125 and 0/98/152. Nearer the middle the upper right is lighter than
+  the maker's: 0/35/56 against 0/73/116.
