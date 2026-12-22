@@ -112,6 +112,10 @@
    "input": "6993ae252e340724",
    "sha": "745295867a217d73"
   },
+  "vc-overseas-4520v": {
+   "input": "1db99c31de62721e",
+   "sha": "b1abb4b3d075eff6"
+  },
   "royal-oak-jumbo": {
    "input": "452e2d99053cce64",
    "sha": "8d196355d270377b"
@@ -1481,10 +1485,6 @@
   "audemars-piguet": {
    "input": "0f75f7252c22bd3e",
    "sha": "4ff80c937ae4bc92"
-  },
-  "vacheron-constantin": {
-   "input": "aa7c39547a8a0850",
-   "sha": "c7ad42f747b7361c"
   },
   "breguet": {
    "input": "7e220c829c0edaea",
