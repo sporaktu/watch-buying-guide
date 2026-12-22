@@ -33,9 +33,10 @@ function limb(x, y, z) {
   const f = q ** (1 / n), g = f / q;                       // |grad f| = f^(1-n) (u^(n-1)/a, v^(n-1)/b)
   let d = (f - 1) / hypot(g * un / a, g * vn / b);
   if (x < -30 && d < 30) {
-    // the muscles, all of them soft: the long one down the thumb's side, the straighteners on the back, the flexors inside
+    // the muscles, all of them soft: the long one down the thumb's side, the straighteners on the back, the flexors inside (these reach
+    // past straight down, where t goes from 180 to -180)
     const t = Math.atan2(y, z) / D, on = ease(-34, -110, x), up = ease(-90, -230, x);
-    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t - 128, 32) - 0.6 * bell(t + 22, 18));
+    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t < -52 ? t + 232 : t - 128, 32) - 0.6 * bell(t + 22, 18));
   }
   return d;
 }
