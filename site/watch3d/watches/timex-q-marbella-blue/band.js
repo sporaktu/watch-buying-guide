@@ -18,6 +18,7 @@ export const BAND = {
   up: 2.24, down: 1.16,    // [R] outer and wrist face from the pins: 3.4 thick (picture 03)
   linkPast: 1.95,          // [R] an H link's legs run this far past its pins: 8.1 long, 0.3 between two
   platePast: 0.95,         // [R] and a centre plate this far: 6.1 long
+  firstEnd: 1.53,          // [R] plate 0 runs this far past the lug's pin instead, and has no bevel there: its face meets the case in a hairline (pictures 01, 05)
   firstPast: 2.5,          // [R] pin 0 lies this far beyond the lug's end, along its face (picture 03: y 25.2, z -2.8)
   bridge: 1.8,             // [R] the bar between an H link's two notches
   bevel: 0.78,             // [R] a 45 degree polished-looking bevel across both ends of every outer face
@@ -28,10 +29,15 @@ export const BAND = {
   plate: [[-4.2, 7.42], [6.3, 6.45], [14.7, 5.72], [23.1, 5.2], [31.5, 5.1], [90, 5.1]],
   // the clasp: from the last pin to the clasp's own pin in the short link, then across under the cover to the other
   stub: 4.85, clasp: 13.35,   // [R] pictures 03 and 04
-  cover: 10.35, coverHalf: 9.25,   // [R] length along the band, half width
+  stubTilt: 9,             // [R] degrees the short link's faces lean from the line of its two pins, its clasp end inwards: 10 on both sides of picture 03
+  stubPast: 1.43,          // [R] it runs this far past the clasp's pin (picture 03)
+  stubCut: 1.87, tongue: 8.25,   // [R] its corner cut-outs start this far before the clasp's pin; half its width between them (picture 04)
+  cover: 10.2, coverHalf: 9.25,   // [R] length along the band (10.1 in picture 03), half width (picture 04)
   removable: 3,            // [R] links next to the clasp with a pin end in the flank after sizing on the 12 half (5 as sold), 1 on the other (3)
-  // the drape [E]: how much more it bends at the sides of the wrist than elsewhere, over how much of its length, and how flat it lies underneath
-  bend: 2, spread: 0.12, flat: 0.6,
+  // the drape [E]: how much more it bends at the sides of the wrist than elsewhere, and over how much of its length. `uneven`: so much less on the
+  // 12 side and more on the other. The clasp sits half a link off the middle, and an even loop would lean it: this has it level to about a degree
+  // while the short links' pin lines still rise from it by some 10 and 13 degrees (11.8 and 21 in picture 03, the full-length bracelet).
+  bend: 2, spread: 0.16, uneven: -0.1,
   maxTurn: 20 * DEG,
   widthLug: 24.4, widthClasp: 18.0, taperLength: 48,
 };
@@ -48,20 +54,25 @@ export function firstPin(o = BAND) {
   return [foot[0] + along[0] * past - n[0] * o.up, foot[1] + along[1] * past - n[1] * o.up];
 }
 
-/** The guide curve: heading by arc length, even about its middle under the wrist: tightest round the two sides of the wrist, flatter under
- *  it. How far down the sides that lies (`peak`) is solved so that it ends in the other lug. Returns its points, `length` long. */
-function curve(length, o, p0) {
-  const n = 1600, turn = 2 * Math.PI + 2 * lugHeading;
-  const run = (peak) => {
-    const w = Array.from({ length: n }, (_, i) => { const u = (i + 0.5) / n, v = Math.min(u, 1 - u); return 1 + o.bend * Math.exp(-(((v - peak) / o.spread) ** 2)) - o.flat * Math.exp(-(((v - 0.5) / 0.1) ** 2)); });
-    const sum = w.reduce((a, b) => a + b, 0), P = [[...p0]], ds = length / n; let th = lugHeading, [y, z] = p0;
+/** The guide curve: heading by arc length: tightest round the two sides of the wrist, even in between. The clasp is not in the
+ *  middle, so the two sides differ (`uneven`): how far down each its bend lies (`peak`, from its own lug) is solved so that the curve ends in the
+ *  other lug at the same height. Returns its points, `length` long. */
+function curve(length, o, p0, near = [0.23, 0.23]) {
+  const n = 800, turn = 2 * Math.PI + 2 * lugHeading, hump = (d, w) => Math.exp(-((d / w) ** 2));
+  const run = ([a, b]) => {
+    const w = Array.from({ length: n }, (_, i) => { const v = (i + 0.5) / n; return 1 + (o.bend + o.uneven) * hump(v - a, o.spread) + (o.bend - o.uneven) * hump(1 - v - b, o.spread); });
+    const sum = w.reduce((p, q) => p + q, 0), P = [[...p0]], ds = length / n; let th = lugHeading, [y, z] = p0;
     for (const v of w) { const d = -turn * v / sum; th += d / 2; y += ds * Math.cos(th); z += ds * Math.sin(th); th += d / 2; P.push([y, z]); }
     return P;
   };
-  const miss = (k) => run(k)[n][0] + p0[0];
-  let lo = 0.02, hi = 0.4; const m0 = miss(lo); if (m0 * miss(hi) > 0) return { P: run(0.2), miss: miss(0.2), peak: null };
-  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (miss(m) * m0 <= 0) hi = m; else lo = m; }
-  return { P: run((lo + hi) / 2), miss: miss((lo + hi) / 2), peak: (lo + hi) / 2 };
+  const miss = (P) => [P[n][0] + p0[0], P[n][1] - p0[1]];
+  let k = near, P = run(k), m = miss(P);
+  for (let i = 0; i < 25 && Math.hypot(...m) > 1e-6; i++) {      // Newton, by differences
+    const h = 1e-4, A = miss(run([k[0] + h, k[1]])).map((v, j) => (v - m[j]) / h), B = miss(run([k[0], k[1] + h])).map((v, j) => (v - m[j]) / h), det = A[0] * B[1] - A[1] * B[0];
+    const step = [(m[0] * B[1] - m[1] * B[0]) / det, (A[0] * m[1] - A[1] * m[0]) / det].map(v => Math.max(-0.05, Math.min(0.05, v)));
+    k = k.map((v, j) => Math.min(0.45, Math.max(0.02, v - step[j]))); P = run(k); m = miss(P);
+  }
+  return { P, miss: Math.hypot(...m), peak: k };
 }
 /** Walk along the curve from its start in straight steps of the given lengths: every pin lies on it. */
 function walk(P, steps) {
@@ -92,44 +103,47 @@ export const place = (poly, [y, z], h) => { const c = Math.cos(h), s = Math.sin(
  * (y, z) plane with y counted away from the middle on its own side (turn `down` half a turn about Z to place it).
  * pieces: { kind: 'link' | 'plate', k, at (its first pin), heading, y0, y1 (its ends from that pin), s (that pin's distance from pin 0), pinEnd }.
  * Link k lies on pins 2k and 2k + 1, plate k on pins 2k - 1 and 2k; plate 0 on the lug's pin and pin 0, held on the lug's line.
+ * stub: { at (the last pin), heading (of its faces), y0, y1, pinAt: the clasp's pin in that frame, s }.
  * clasp: { at, heading, length }: the straight line between the two clasp pins, from the 12 half's to the 6 half's, on the 12 half's side.
  */
 export function solveBand(o = BAND) {
   const p0 = firstPin(o), failures = [], need = (ok, t) => { if (!ok) failures.push(t); };
   const n12 = o.segments, n6 = o.links6 * 2, P = o.pitch;
   const steps = (n) => [...Array(n).fill(P), o.stub], chords = (n12 + n6) * P + 2 * o.stub + o.clasp;
+  let near;
   const at = (length) => {
-    const c = curve(length, o, p0), a = walk(c.P, steps(n12)), b = walk(c.P.map(([y, z]) => [-y, z]).reverse(), steps(n6));
+    const c = curve(length, o, p0, near), a = walk((near = c.peak, c.P), steps(n12)), b = walk(c.P.map(([y, z]) => [-y, z]).reverse(), steps(n6));
     return a && b ? { c, a, b, gap: Math.hypot(a.at(-1)[0] + b.at(-1)[0], a.at(-1)[1] - b.at(-1)[1]) - o.clasp } : { c, gap: -99 };
   };
   let lo = chords - 2, hi = chords + 12, S = at(hi);
   if (!(S.gap > 0)) failures.push('bracelet loop cannot close: the links do not reach round it');
-  for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; S = at(m); if (S.gap > 0) hi = m; else lo = m; }
+  for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; S = at(m); if (S.gap > 0) hi = m; else lo = m; }
   S = at(hi);
   if (!S.a) { failures.push('bracelet loop cannot close'); return { failures, summary: { failures, pins: 0, links: [0, 0] } }; }
-  need(S.c.peak !== null && Math.abs(S.c.miss) < 0.01, `the loop misses the other lug by ${S.c.miss.toFixed(3)} mm`);
+  need(Math.abs(S.c.miss) < 0.01, `the loop misses the other lug by ${S.c.miss.toFixed(3)} mm`);
   const half = (pins, n, name) => {
     const heading = pins.slice(1).map((q, i) => Math.atan2(q[1] - pins[i][1], q[0] - pins[i][0])).map(h => (h > 0 ? h - 2 * Math.PI : h));
     const turns = heading.map((h, i) => h - (i ? heading[i - 1] : lugHeading));
-    turns.forEach((t, k) => { need(t < 1e-9, `joint ${k} of the ${name} half bends backwards`); need(Math.abs(t) <= o.maxTurn, `joint ${k} of the ${name} half bends ${(Math.abs(t) / DEG).toFixed(1)} deg, more than a link allows`); });
+    turns.map((t, k) => (k === n ? t - o.stubTilt * DEG : t)).forEach((t, k) => { need(t < 1e-9, `joint ${k} of the ${name} half bends backwards`); need(Math.abs(t) <= o.maxTurn, `joint ${k} of the ${name} half bends ${(Math.abs(t) / DEG).toFixed(1)} deg, more than a link allows`); });
     for (let k = 0; k < n; k++) need(Math.abs(Math.hypot(pins[k + 1][0] - pins[k][0], pins[k + 1][1] - pins[k][1]) - P) < 1e-3, `pins ${k} and ${k + 1} of the ${name} half are not a pitch apart`);
     const back = [Math.cos(lugHeading), Math.sin(lugHeading)], lugPin = [pins[0][0] - P * back[0], pins[0][1] - P * back[1]];
-    const pieces = [{ kind: 'plate', k: 0, at: lugPin, heading: lugHeading, y0: -o.platePast, y1: P + o.platePast, s: -P }];
+    const pinAt = [o.stub * Math.cos(o.stubTilt * DEG), o.stub * Math.sin(o.stubTilt * DEG)];   // the clasp's pin in the short link's own frame
+    const pieces = [{ kind: 'plate', k: 0, at: lugPin, heading: lugHeading, y0: -o.firstEnd, y1: P + o.platePast, s: -P }];
     for (let j = 0; j < n; j++) {
       const link = j % 2 === 0, past = link ? o.linkPast : o.platePast, k = link ? j / 2 : (j + 1) / 2;
       pieces.push({ kind: link ? 'link' : 'plate', k, at: pins[j], heading: heading[j], y0: -past, y1: P + past, s: j * P, pinEnd: link && (k === 0 || k >= n / 2 - (name === '12' ? o.removable : 1)) });
     }
-    return { pins: pins.slice(0, n + 1), lugPin, heading: heading.slice(0, n), turns, pieces, n, stub: { at: pins[n], heading: heading[n], y0: -o.linkPast, length: o.stub, s: n * P }, claspPin: pins[n + 1] };
+    return { pins: pins.slice(0, n + 1), lugPin, heading: heading.slice(0, n), turns, pieces, n, stub: { at: pins[n], heading: heading[n] - o.stubTilt * DEG, y0: -o.linkPast, y1: pinAt[0] + o.stubPast, pinAt, s: n * P }, claspPin: pins[n + 1] };
   };
   const up = half(S.a, n12, '12'), down = half(S.b, n6, '6'), A = up.claspPin, B = [-down.claspPin[0], down.claspPin[1]];
   const clasp = { at: A, heading: Math.atan2(B[1] - A[1], B[0] - A[0]), length: Math.hypot(B[0] - A[0], B[1] - A[1]) };
   const lean = Math.abs(Math.abs(clasp.heading) - Math.PI);
-  need(lean < 4 * DEG, `the clasp leans ${(lean / DEG).toFixed(1)} deg`);
+  need(lean <= 2.5 * DEG, `the clasp leans ${(lean / DEG).toFixed(1)} deg`);
   // two links must not touch at the loop's own angles, and neighbouring outer faces must not step at the pin they share
   let clear = 9, step = 0;
   for (const H of [up, down]) for (const kind of ['link', 'plate']) {
     const Q = H.pieces.filter(p => p.kind === kind).map(p => place(pieceProfile(p.y0, p.y1, o), p.at, p.heading));
-    if (kind === 'link') Q.push(place(pieceProfile(H.stub.y0, H.stub.length, o), H.stub.at, H.stub.heading));
+    if (kind === 'link') Q.push(place(pieceProfile(H.stub.y0, H.stub.y1, o), H.stub.at, H.stub.heading));
     for (let i = 1; i < Q.length; i++) for (const p of Q[i - 1]) for (let j = 0; j < Q[i].length; j++) {
       const a = Q[i][j], b = Q[i][(j + 1) % Q[i].length], d = [b[0] - a[0], b[1] - a[1]], t = Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / (d[0] ** 2 + d[1] ** 2 || 1)));
       clear = Math.min(clear, Math.hypot(p[0] - a[0] - d[0] * t, p[1] - a[1] - d[1] * t));
@@ -143,7 +157,7 @@ export function solveBand(o = BAND) {
   need(n12 === o.links12 * 2, `${n12 / 2} links on the 12 o'clock half, not ${o.links12}`);
   for (const H of [up, down]) H.pins.forEach((p, k) => need(!(k > 1 && p[1] + o.up > D.backZ && p[0] < D.lugTipY), `pin ${k} sits under the head`));
   const r = (v, d = 2) => +v.toFixed(d);
-  const summary = { failures, links: [n12 / 2, n6 / 2], pins: n12 + n6 + 4, pin0: p0.map(v => r(v, 3)), seam: [r((A[0] + B[0]) / 2), r((A[1] + B[1]) / 2)], length: r(chords, 1), peak: r(S.c.peak || 0, 3), claspLeanDeg: r(lean / DEG, 1),
+  const summary = { failures, links: [n12 / 2, n6 / 2], pins: n12 + n6 + 4, pin0: p0.map(v => r(v, 3)), seam: [r((A[0] + B[0]) / 2), r((A[1] + B[1]) / 2)], length: r(chords, 1), peak: S.c.peak.map(v => r(v, 3)), claspLeanDeg: r(lean / DEG, 1),
     turnsDeg: [up, down].map(H => H.turns.map(t => r(-t / DEG, 1))), widest: widest.map(v => r(v, 1)), lowest: r(lowest, 1), band: { clear: r(clear, 3), step: r(step, 3) } };
   return { up, down, clasp, failures, summary };
 }

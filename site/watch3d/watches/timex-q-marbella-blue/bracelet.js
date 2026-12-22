@@ -3,11 +3,11 @@
 import * as THREE from '../../vendor/three.module.js';
 import { reportLoop } from '../../kit/loop.js';
 import { D } from './dims.js';
-import { solveBand } from './band.js';
-import { BRACELET, drawLink, drawPlate } from './links.js';
+import { BAND, solveBand } from './band.js';
+import { drawLink, drawPlate } from './links.js';
 import { Sheets } from './solids.js';
 
-export { BRACELET };
+export const BRACELET = BAND;
 
 /** How far the flat of any outer face strays from the smooth line that runs `up` outside the pins (a spline through them), mm. */
 function ripple(H, o) {

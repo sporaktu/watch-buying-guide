@@ -83,7 +83,7 @@ with a sloping flat cut into the case behind its lower half. Back: slope from 17
   by the clasp) and on the first link of each half.
 
 **Back views, 04, 05, 06.** The band is 24.4 wide at the lugs and about 18.0 at the clasp [R, 14.3 px/mm by the links' own length]; centre plates 14.9 wide at the case, 12.9, 11.4, then 10.2; 6.1 long; the bar
-between an H link's notches 1.8. Cover 10.35 long, 18.5 wide, TIMEX 12.4 long and 2.4 high; push buttons 5.2 long, standing 1.1 out. The first
+between an H link's notches 1.8. Cover 10.2 long (10.1 on picture 03, 10.35 on 04), 18.5 wide, TIMEX 12.4 long and 2.4 high; push buttons 5.2 long, standing 1.1 out. The first
 centre plate has two square cut-outs with a ball-ended pull on each: a quick-release spring bar. Globe on the back 12.6 in radius on a disc of 15.9.
 
 **Macro, 08.** The lugs are drilled: a round blind hole in each flank by the lug's end.

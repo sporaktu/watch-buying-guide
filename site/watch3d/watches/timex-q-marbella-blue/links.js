@@ -6,10 +6,6 @@
 import { BAND, bandHalf, plateHalf } from './band.js';
 import { mix, unit, smooth } from './solids.js';
 
-// NOT IN DIMS: `flat` 0.1, not band.js's 0.6. With 0.6 the band lies so flat beside the clasp that the short links would lean outwards
-// from it; picture 03 has them level with the cover, the line of their pins rising 11.8 and 21 degrees from the clasp's.
-export const BRACELET = { ...BAND, flat: 0.1 };
-
 export const LINK = {
   edge: 0.12,          // [R] rolled long edges on the flanks (picture 07 shows them soft)
   notchEdge: 0.08,     // [R] and round the notches
@@ -17,11 +13,6 @@ export const LINK = {
   fillet: 0.3,         // [R] corners of the notches, pictures 04 and 07
   archAlong: 0.05, archAcross: 0.05,   // [E] how far the outer face falls to its ends and to its sides
   ringR: 0.62, pinR: 0.51,             // [R] picture 03: dark ring 1.25 across, pin 1.02
-  firstEnd: -1.53,     // NOT IN DIMS: [R] the first plate runs this far past the lug's pin, not 0.95, and has no bevel there: its face meets the case in a
-                       // hairline (pictures 01, 05); 0.12 short of the notch's floor
-  stubTilt: 9,         // NOT IN DIMS: [R] degrees the short link's faces lean from the line of its two pins: 10 (picture 03, both sides)
-  stubPast: 1.43,      // NOT IN DIMS: [R] how far it runs past the clasp's pin
-  stubCut: 1.87, tongue: 8.25,   // NOT IN DIMS: [R] corner cut-outs start this far before the clasp's pin; half width between them
 };
 
 /** A piece's place: from its own frame to the watch's. `turn` -1 is the half towards 6, turned half a turn about Z. */
@@ -52,7 +43,7 @@ export function profile(corners, ys = [], most = 1.4) {
   return full;
 }
 /** The profile of a link or a plate: 45 degree bevels outside, rounds on the wrist side (band.js pieceProfile), with rolled corners. */
-export const bandCorners = (y0, y1, o = BRACELET) => [[y0, -o.down, o.under], [y1, -o.down, o.under], [y1, o.up - o.bevel, LINK.corner], [y1 - o.bevel, o.up, LINK.corner], [y0 + o.bevel, o.up, LINK.corner], [y0, o.up - o.bevel, LINK.corner]];
+export const bandCorners = (y0, y1, o = BAND) => [[y0, -o.down, o.under], [y1, -o.down, o.under], [y1, o.up - o.bevel, LINK.corner], [y1 - o.bevel, o.up, LINK.corner], [y0 + o.bevel, o.up, LINK.corner], [y0, o.up - o.bevel, LINK.corner]];
 
 /** Turn a closed ring of rows so that it starts at row i, then keep those the test allows, in order. */
 const from = (ring, i) => [...ring.slice(i), ...ring.slice(0, i)];
@@ -60,7 +51,7 @@ const part = (ring, ok) => { const n = ring.length; let i = 0; while (i < n && !
 
 /** Draws one piece into `sheets` under `key`. `arch(x, y)`: how far the outer face falls there (nothing at the pins, all of it outside). */
 export class Piece {
-  constructor(sheets, key, place, { seed = 0, arch = null, up = BRACELET.up } = {}) { Object.assign(this, { sheets, key, place, arch, up }); this.du = (seed * 3.77) % 9; this.dv = (seed * 5.31) % 9; }
+  constructor(sheets, key, place, { seed = 0, arch = null, up = BAND.up } = {}) { Object.assign(this, { sheets, key, place, arch, up }); this.du = (seed * 3.77) % 9; this.dv = (seed * 5.31) % 9; }
   v(p, n, uv, g = 1) {
     let [x, y, z] = p, [a, b, c] = n;
     if (this.arch && z > 0) {
@@ -104,9 +95,9 @@ export class Piece {
     this.sheets.grid(this.key, run.length, N + 1, (i, j) => { const [rr, d, a, b] = run[i]; return this.v(at(j, rr, d), [way * b, a * c(j), a * s(j)], [rr * c(j), rr * s(j)]); });
   }
   /** A dark block behind a seam, a piece of its own that lies inside the steel on both sides of the seam. */
-  block(key, [x0, x1], [y0, y1], [z0, z1]) {
+  block(key, [x0, x1], [y0, y1], [z0, z1], g = () => 1) {
     const P = [[x0, x1], [y0, y1], [z0, z1]];
-    for (let a = 0; a < 3; a++) for (const w of [0, 1]) { const b = (a + 1) % 3, c = (a + 2) % 3, n = [0, 0, 0]; n[a] = w ? 1 : -1; this.sheets.grid(key, 2, 2, (i, j) => { const p = [0, 0, 0]; p[a] = P[a][w]; p[b] = P[b][i]; p[c] = P[c][j]; return { p: this.place.p(p), n: this.place.n(n), uv: [0, 0] }; }); }
+    for (let a = 0; a < 3; a++) for (const w of [0, 1]) { const b = (a + 1) % 3, c = (a + 2) % 3, n = [0, 0, 0]; n[a] = w ? 1 : -1; this.sheets.grid(key, 2, 2, (i, j) => { const p = [0, 0, 0]; p[a] = P[a][w]; p[b] = P[b][i]; p[c] = P[c][j]; return { p: this.place.p(p), n: this.place.n(n), uv: [p[1] + this.du, (a === 0 ? p[2] : p[0]) + this.dv], g: g(n) }; }); }
   }
 }
 
@@ -117,7 +108,9 @@ function dark(P, hp, beside, half, o, { slit = [-0.5, o.pitch + 0.5] } = {}) {
   for (const w of [1, -1]) {
     const x = (a, b) => (w > 0 ? [a, b] : [-b, -a]);
     P.block('gap', x(hp - 0.1, beside + 0.1), slit, [-0.3, 0.7]);
-    P.block('gap', x(beside - 0.04, half - 0.6), [m - 0.55, m + 0.55], [-0.15, 0.9]);
+    P.block('gap', x(beside - 0.04, half - 1), [m - 0.55, m + 0.55], [-0.15, 0.9]);
+    // what the side view sees between two links is shaded steel; the black stays behind it for the seam seen from above
+    P.block('steel', x(half - 0.98, half - 0.6), [m - 0.56, m + 0.56], [-0.17, 0.92], (n) => (n[2] > 0.5 ? 0.18 : 0.4));
   }
 }
 
@@ -140,7 +133,7 @@ function cutNotch(P, rows, k, cols) {
 }
 
 /** An H link: legs the full length, a bar between two notches. */
-export function drawLink(sheets, piece, turn, seed, o = BRACELET) {
+export function drawLink(sheets, piece, turn, seed, o = BAND) {
   const { y0, y1, s } = piece, half = (y) => bandHalf(s + y, { band: [[s + y0, bandHalf(s + y0, o)], [s + y1, bandHalf(s + y1, o)]] }), m = (y0 + y1) / 2, e = LINK.edge;
   const P = new Piece(sheets, 'steel', frame(piece.at, piece.heading, turn), { seed, arch: archOf(m, y1 - y0, half(m)) });
   const A = notch(-1, o.pitch / 2 - o.bridge / 2, plateHalf(s - o.pitch / 2, o) + o.rowGap), B = notch(1, o.pitch / 2 + o.bridge / 2, plateHalf(s + 1.5 * o.pitch, o) + o.rowGap);
@@ -165,8 +158,8 @@ export function flanks(P, rows, half, e, pins = [], g = 1) {
 }
 
 /** A centre plate. */
-export function drawPlate(sheets, piece, turn, seed, o = BRACELET, beside = null) {
-  const { y1, s } = piece, y0 = piece.k ? piece.y0 : LINK.firstEnd, hp = plateHalf(s + o.pitch / 2, o), half = bandHalf(s + o.pitch / 2, o), m = (y0 + y1) / 2, e = LINK.notchEdge;
+export function drawPlate(sheets, piece, turn, seed, o = BAND, beside = null) {
+  const { y0, y1, s } = piece, hp = plateHalf(s + o.pitch / 2, o), half = bandHalf(s + o.pitch / 2, o), m = (y0 + y1) / 2, e = LINK.notchEdge;
   const P = new Piece(sheets, 'steel', frame(piece.at, piece.heading, turn), { seed, arch: archOf(o.pitch / 2, o.pitch + 2 * o.linkPast, half) });
   if (piece.k > 0) {
     const rows = profile(bandCorners(y0, y1, o));
@@ -197,9 +190,9 @@ export function drawPlate(sheets, piece, turn, seed, o = BRACELET, beside = null
 
 /** The short link at the clasp: a notch for the last plate at its first end, a tongue between two corner cut-outs at its other. The clasp's
  *  pin lies at (0, pinAt[0], pinAt[1]) in the frame returned with it. */
-export function drawStub(sheets, stub, turn, seed, o = BRACELET) {
-  const t = LINK.stubTilt * Math.PI / 180, F = frame(stub.at, stub.heading - t, turn), pinAt = [stub.length * Math.cos(t), stub.length * Math.sin(t)], y0 = stub.y0, y1 = pinAt[0] + LINK.stubPast, yc = pinAt[0] - LINK.stubCut;
-  const hb = bandHalf(stub.s, o), m = (y0 + y1) / 2, P = new Piece(sheets, 'steel', F, { seed, arch: (x, y) => LINK.archAlong * ((y - m) / ((y1 - y0) / 2)) ** 2 }), e = LINK.edge, hT = LINK.tongue;
+export function drawStub(sheets, stub, turn, seed, o = BAND) {
+  const { y0, y1, pinAt } = stub, F = frame(stub.at, stub.heading, turn), yc = pinAt[0] - o.stubCut;
+  const hb = bandHalf(stub.s, o), m = (y0 + y1) / 2, P = new Piece(sheets, 'steel', F, { seed, arch: (x, y) => LINK.archAlong * ((y - m) / ((y1 - y0) / 2)) ** 2 }), e = LINK.edge, hT = o.tongue;
   const A = notch(-1, o.pitch / 2 - o.bridge / 2, plateHalf(stub.s - o.pitch / 2, o) + o.rowGap), q = [0, 1, 2, 3, 4].map(k => k * Math.PI / 8), rc = 0.2, rf = 0.2;
   const outer = q.map(a => yc - rc + (rc - e) * Math.sin(a)), hollow = q.map(a => yc + rf - (rf + e) * Math.cos(a)), brk = yc - e;
   const C = bandCorners(y0, y1, o), rows = profile([C[0], [y1, -o.down, 0.6], [y1, o.up, 0.5], C[4], C[5]], [...A.ys, ...outer, ...hollow]);
