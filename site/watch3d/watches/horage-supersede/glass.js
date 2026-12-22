@@ -22,6 +22,7 @@ export async function buildGlass({ M, F, report }) {
   ring.setAttribute('color', new THREE.BufferAttribute(tint, 3));
   add(ring, F.rehaut, 'rehaut');
   add(lathe([[[R + 0.16, D.rehautZ1], [D.rehautR1 - 0.02, D.rehautZ1]]], { segs: 160 }), F.frost, 'glass seat');
+  add(lathe([[[D.insertR0 + 0.02, D.insertZ0 - 0.02], [D.insertR0 + 0.02, D.rehautZ1 - 0.02]]], { segs }), F.bright, 'glass wall');   // the bore the glass sits in: without it a low look goes right through
   add(lathe([[[R + 0.16, D.glassEdgeZ - 0.32], [R - 0.01, D.glassEdgeZ - 0.32]]], { segs: 160 }), F.engrave, 'glass gasket');
 
   // Outside: a bevelled edge standing just over the bezel, then the dome. Inside: a flatter dome.

@@ -130,7 +130,6 @@ function lacquer(base, U) {
         blue *= smoothstep( ${RAMP.dusk[0].toFixed(3)}, ${RAMP.dusk[1].toFixed(3)}, power ) * plan.g;       // no light, no blue: the night view falls to black
         vec3 outgoingLight = mix( blue, totalDiffuse + totalSpecular, plan.r );`);
   };
-  if (globalThis.HORAGE_RAW) { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('vec3 outgoingLight = mix( blue', 'raw = vec4( lit / 5.0, share / 5.0, plan.r, 1.0 );\n vec3 outgoingLight = mix( blue').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor = raw;').replace('void main() {', 'vec4 raw;\nvoid main() {'); }; }
   m.customProgramCacheKey = () => 'horage supersede dial';
   return m;
 }
