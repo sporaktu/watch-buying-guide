@@ -64,7 +64,12 @@ The seconds hand has none.
 
 ## Tricks, stated
 
-- The steel mirrors a room drawn for this watch (`room.js`), not the site's studio.
+- The steel mirrors two rooms drawn for this watch (`room.js`), not the site's studio: a fitted one for the bezel, the
+  brushed steel and the crown, and a pale one for the broad polished faces (caps, wrist side of the links, flank blocks,
+  clasp). In the display case the pale faces keep 42% of their room under the lamps, or they go black there.
+- Those broad faces are flat in outline and bowed only in their normals, by 1.6 to 5 degrees at the edges.
+- The dial never mirrors more light than it sees from straight in front: above that, its reflections are turned down together
+  (`steady()` in `dial.js`), so the blue stays deep where the studio's lamps would wash it out.
 - The crystals' flat faces reflect less than the kit's: about a tenth on the front, about a sixth on the back. At the
   kit's strength the front whited out the dial from low angles and the back veiled half the movement.
 - The dial's relief is in its normals, not its outline: seen almost edge on, the furrows do not cut the surface.
@@ -75,9 +80,15 @@ The seconds hand has none.
 
 ## Light
 
-`about.light` is unchanged. The steel has its own light room because in the kit's studio the brushed bezel read 25 to 40
-levels (of 255) darker than in Chopard's front picture and its polished bevel was dark on the diagonals, where the maker's
-is nearly white. Hands and numerals keep the kit's studio: in the bright room they lost their facets.
+`about.light` is unchanged. What the kit's steel got wrong on this watch: its studio is a dark room with a few lamps, and
+this watch is mostly wide flat steel facing the reader. The brushed bezel, one flat ring, mirrors the dim part of that room
+from the front and read 25 to 40 levels (of 255) darker than in Chopard's front picture. The polished bevel went dark on its
+diagonals, where the maker's is nearly white. So the steel is the kit's, copied, with only the room it mirrors changed.
+Hands and numerals keep the kit's studio: in the bright room they lost their facets.
+
+The broad polished faces have a second, pale room. A flat cap mirrors a patch of only a few degrees, so in the fitted room
+any cap that met one of its dark cards became a black slab. Read off the pictures of the six views, 17 of these faces were
+darker than mid-grey (128) before, the darkest 42.
 
 Mean brightness (0 to 255) at the same places in our Front view from 118 mm and in Chopard's front picture:
 
@@ -109,11 +120,9 @@ No picture shows these, so they are judged by eye (`[E]` in the code). Heights c
 ## Known faults
 
 - The furrows are a little smoother and wavier than Chopard's, with less beading, and their lightest tones fall short.
-- From low angles the dial turns a lighter blue than the real one, which goes nearly navy.
 - The minute ring is one even tone; Chopard's runs from dark at the top to lighter at the bottom.
 - The balance is a flat pink, and from some angles the bridges, and the bezel seen from below left, come close to white.
 - The small foot and cut-outs round the crown are simplified to a plain collar.
-- From straight in front, the polished cap between the lower lugs mirrors something dark; on Chopard's picture it is bright.
 - In a browser without WebGL the flat dial always shows the 26th, the day its still was made for.
 
 ## Not done

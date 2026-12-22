@@ -22,8 +22,9 @@ const RING = { color: 0x2a3548, metalness: 0.55, roughness: 0.5, grain: 0.16 };
 // The most light the dial's metal may mirror, as an unstamped dial would see it: what it sees from in front. The studio's
 // lamps stand where a tipped dial mirrors them (from 58 degrees below 3 times this much light, from lower right 8 times),
 // and the blue went pale there, where the maker's stays as deep or turns darker. Over HOLD everything the metal mirrors is
-// turned down together, so the furrows keep their contrast. EDGE: how white the metal turns at a grazing look.
-const HOLD = 1.15, EDGE = 0.25;
+// turned down together, so the furrows keep their contrast. The limit falls to TIP of that toward a grazing look, where the
+// maker's goes nearly navy and the crystal adds its own pale veil. EDGE: how white the metal turns at a grazing look.
+const HOLD = 1.15, TIP = 0.2, EDGE = 0.25;
 function steady(m) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
@@ -42,7 +43,8 @@ function steady(m) {
               seen += step( 0.0, dot( nonPerturbedNormal, l ) ) * dot( directionalLights[ i ].color, EYE ) * a2 / ( PI * q * q ) / ( 4.0 * max( 0.2, dot( nonPerturbedNormal, geometryViewDir ) ) );
             }
           #endif
-          float held = min( 1.0, ${HOLD.toFixed(3)} / max( seen, 1e-4 ) );
+          float most = ${HOLD.toFixed(3)} * mix( ${TIP.toFixed(2)}, 1.0, saturate( dot( nonPerturbedNormal, geometryViewDir ) ) );
+          float held = min( 1.0, most / max( seen, 1e-4 ) );
           reflectedLight.indirectSpecular *= held; reflectedLight.directSpecular *= held;
         }`);
   };
