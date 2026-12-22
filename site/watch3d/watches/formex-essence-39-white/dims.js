@@ -64,8 +64,11 @@ export const D = {
   backScrew: 11.05, backPin: 13.0,      // [R] four slotted screws and four pins at (+-, +-)
   backGlassR: 11.45,    // [R] what shows of the movement
   backRingR: 14.1,      // [R] the lettered ring lies between the glass and this
-  backPlateX: 17.1, backPlateY: 17.65,  // [R] the plate's reach at 9 and 3, and at 12 and 6
-  backPlateZ: -0.85, backRingZ: -0.7, backGlassZ: -1.2, backGlassIn: 0.0,   // [E]
+  backPlateR: 17.76, backPlateTurn: 19, backPlateRound: 1.0, backPlateCut: 17.05,   // [R] the plate's outline: backOutline()
+  backSeam: 0.12,       // [R] the dark line round it: the plate ends half of it inside the outline, the case half outside
+  backPlateZ: -0.15,    // [R] nearly flush with the flank's lower edge; the case's underside round it lies the same
+  backRingZ: [-0.6, -1.15], backRingIn: 12.05,   // [R] the lettered ring is a cone from backRingR in to here
+  backGlassZ: -1.2, backGlassIn: 0.0,   // [E]
   movementZ: [0.55, 5.0],               // [E] rotor to dial side: SW200-2 is 4.6 thick [P]
 };
 
@@ -101,6 +104,23 @@ export const bezelZ = (r) => r <= D.bezelFlat ? D.bezelTopZ : D.bezelTopZ + (D.b
 /** Height of the minute ring at radius r. */
 export const ringZ = (r) => D.ringStepZ + (D.ringOutZ - D.ringStepZ) * (r - D.ringIn) / (D.ringOut - D.ringIn);
 
+/**
+ * The outline of the back plate, the middle of its dark seam moved out by d: [x, y] points, anticlockwise about +Z. A circle
+ * that eight straight lines touch, 19 degrees either side of each axis; they meet in four rounded corners; at 3 o'clock, by
+ * the crown, it is cut off straight.
+ */
+export function backOutline(d = 0, n = 12) {
+  const R = D.backPlateR, t = D.backPlateTurn, q = D.backPlateRound, cut = D.backPlateCut + d, c = (R - q) / Math.cos((45 - t) * DEG), pts = [];
+  for (let k = 0; k < 4; k++) {
+    for (let i = 0; i <= n; i++) { const a = (90 * k - t + 2 * t * i / n) * DEG; pts.push([(R + d) * Math.cos(a), (R + d) * Math.sin(a)]); }
+    for (let i = 0; i <= n; i++) { const a = (90 * k + t + (90 - 2 * t) * i / n) * DEG, m = (90 * k + 45) * DEG; pts.push([c * Math.cos(m) + (q + d) * Math.cos(a), c * Math.sin(m) + (q + d) * Math.sin(a)]); }
+  }
+  const y = Math.sqrt((R + d) ** 2 - cut ** 2), kept = pts.filter(p => p[0] < cut - 1e-6);
+  const at = kept.findIndex((p, i) => p[1] > 0 && p[0] > R / 2 && kept[(i + kept.length - 1) % kept.length][1] < 0 || (i === 0 && p[1] > 0));
+  kept.splice(at, 0, [cut, -y], [cut, y]);
+  return kept;
+}
+
 /** Returns a list of failures, empty when every check holds. */
 export function checkDims(d = D) {
   const bad = [], need = (ok, text) => { if (!ok) bad.push(text); };
@@ -122,7 +142,7 @@ export function checkDims(d = D) {
   need(d.markOut < d.ringIn && d.markIn > 4, 'the markers do not fit the grooved dial');
   need(d.dialZ > d.movementZ[1] + 0.4 && d.dateDiscZ > d.movementZ[1] && d.dateDiscZ < d.dialZ - d.grooveD, 'dial, date disc and movement overlap');
   need(d.crownZ - d.crownR > 0 && d.crownIn > d.caseHalf, 'the crown is off the flank');
-  need(d.backGlassR < d.backRingR && d.backRingR < d.backPlateX, 'the back\'s radii are out of order');
+  need(d.backGlassR < d.backRingR && d.backRingR < d.backPlateCut, 'the back\'s radii are out of order');
   need(d.backGlassIn < d.movementZ[0] - 0.2, 'the rotor touches the back glass');
   need(Math.hypot(d.backScrew, d.backScrew) - 1 > d.backRingR, 'the back\'s screws stand in its lettering');
   return bad;

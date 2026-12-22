@@ -51,7 +51,7 @@ white grooved dial, blued hands and markers, on the solid-link steel bracelet wi
 | Hands | hour 7.95, minute 12.1, seconds 13.2 with a tail of 3.85 | [R] |
 | Heights over the dial | ring's ticks 0.95, markers 0.45, seconds hand 1.3 | [R] |
 | Crown | 5.95 across ten teeth, 5.2 across its face, end 22.05 from the centre, middle 3.1 up | [R] |
-| Back | plate 34.2 by 35.3 with angled sides; screws 11.05 out and up, pins 13.0; window 11.45 radius, lettered ring to 14.1 | [R] |
+| Back | plate: a circle of 17.76 radius that eight straight edges touch 19 degrees either side of 3, 6, 9 and 12, with corners at 19.76; cut straight at 17.05 by the crown; seam 0.12. Screws 11.05 out and up, pins 13.0; window 11.45 radius, lettered ring to 14.1 | [R] |
 | Links | 6.65 screw to screw, 2.6 thick, rows half a link apart; centre row 8.1 wide throughout | [R] |
 | Link count | 9 on the half that carries the logo, counted on Monochrome's picture of the flat bracelet; the other half is cut off there and is taken alike | [R] [E] |
 | Clasp | each half 10.4 long outside; a push button either side of the seam | [R] |
@@ -66,6 +66,8 @@ white grooved dial, blued hands and markers, on the solid-link steel bracelet wi
 - **Side.** Fratello 7, the 2026 watch from 3 o'clock, and a level picture of the older 39 (Fratello, 30 px/mm) for the heights.
   The older one was used only where the new one shows the same line.
 - **Back and movement.** Monochrome 6, flattened on the four screws, the four pins and two circles; 36.9 px/mm with the case at 39.
+  The plate's outline and the ring's slope come from fitting the camera of three pictures (this one, the maker's, Fratello 12) to the
+  screws and pins; they agree to 0.05.
 - **Bracelet.** Monochrome 1 (flat, 16.4 px/mm), Fratello 7 (links from the side), Fratello 8, 9 and 10 (clasp).
 
 ## Orientation of the back and the clasp
