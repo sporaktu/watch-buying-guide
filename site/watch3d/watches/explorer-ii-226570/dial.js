@@ -5,15 +5,16 @@
 // - The coronet at 12 is PRINTED: in every photograph it is flat black, without a wall, a glint or a shadow. The relief in
 //   the maker's picture is drawn on, as it is on the letters.
 // - Markers are swept black frames, half round on top, round lume that lies a little below them.
-// - STATED TRICKS. The date is drawn at the size it appears through the Cyclops, because the kit's sapphire does not
-//   refract; so it is that large from the side too. The rehaut has its true shape, but its shading normals lean towards the
-//   viewer and it mirrors a small room of its own (steelLight): so steep a mirror would show only the studio's dark back.
-//   The minute ticks it reflects are faint streaks painted into it.
+// - The date is given as the Cyclops shows it (DATE) and built at its real size, about 0.56 of that: lens.js enlarges it.
+// - STATED TRICK. The rehaut has its true shape, but its shading normals lean towards the viewer and it mirrors a small room
+//   of its own (steelLight): so steep a mirror would show only the studio's dark back. The minute ticks it reflects are
+//   faint streaks painted into it.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, arc, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { grain, makeRoom, WHITE } from './finish.js';
 import { drawCoronet } from './coronet.js';
+import { behind } from './lens.js';
 
 const HALF = D.dialR + 0.2;    // half the painted canvas, mm: the plate runs on under the rehaut
 // The stage lights a white dial to the top of its tone curve, where a colour pales. So these are painted darker than they
@@ -297,8 +298,10 @@ function marker(black, lume, { ring, frame, put }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------- date
-const DATE = { w: 4.97, h: 3.24, r: 0.19, lip: 0.035, drop: 0.26, pad: 0.12, cap: 2.18, stroke: 0.32, gap: 0.19 };   // as seen through the lens
-const windowAt = (grow) => cornered([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * (DATE.w / 2 + grow), b * (DATE.h / 2 + grow)]), DATE.r + grow, 6)(0);
+const DATE = { w: 4.97, h: 3.24, r: 0.19, lip: 0.035, drop: 0.26, pad: 0.2, cap: 2.18, stroke: 0.32, gap: 0.19 };   // as seen through the lens from the front
+/** The opening's outline, `grow` wider than its foot, where it really is at the height z: [x, y, nx, ny]. */
+const windowAt = (grow, z) => cornered([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => [a * (DATE.w / 2 + grow), b * (DATE.h / 2 + grow)]), DATE.r + grow, 6)(0)
+  .map(([x, y, nx, ny]) => [...behind(x + D.dateX, y, z), nx, ny]);
 
 function dateDisc(aniso) {
   const w = DATE.w + 2 * DATE.pad, h = DATE.h + 2 * DATE.pad, { c, x } = sheet(w, h, 220), map = texture(c, aniso);
@@ -324,9 +327,9 @@ function dateDisc(aniso) {
 }
 /** The opening's small bevel and its walls down to the disc, facing into the opening. */
 function dateWalls() {
-  const m = mesher(), a = windowAt(DATE.lip), b = windowAt(0), n = a.length;
-  const row = (list, z, up, tone) => { m.tone(tone); return list.map(([x, y, nx, ny]) => m.v([x + D.dateX, y, z], [-nx * Math.cos(up), -ny * Math.cos(up), Math.sin(up)])); };
-  const rows = [row(a, D.dialZ, 60 * DEG, 0.6), row(b, D.dialZ - DATE.lip, 40 * DEG, 0.4), row(b, D.dialZ - DATE.lip, 0, 0.5), row(b, D.dialZ - DATE.drop - 0.02, 0, 0.3)];
+  const m = mesher();
+  const row = (grow, z, up, tone) => { m.tone(tone); return windowAt(grow, z).map(([x, y, nx, ny]) => m.v([x, y, z], [-nx * Math.cos(up), -ny * Math.cos(up), Math.sin(up)])); };
+  const rows = [row(DATE.lip, D.dialZ, 60 * DEG, 0.6), row(0, D.dialZ - DATE.lip, 40 * DEG, 0.4), row(0, D.dialZ - DATE.lip, 0, 0.5), row(0, D.dialZ - DATE.drop - 0.02, 0, 0.3)], n = rows[0].length;
   for (const i of [1, 3]) for (let j = 0; j < n; j++) m.quad(rows[i - 1][j], rows[i - 1][(j + 1) % n], rows[i][(j + 1) % n], rows[i][j]);
   return m.geometry();
 }
@@ -437,20 +440,21 @@ export async function buildDial({ M, F, renderer, report }) {
   };
   const shape = new THREE.Shape(), path = (pts) => new THREE.Path(pts.map(p => new THREE.Vector2(p[0], p[1])));
   shape.absarc(0, 0, D.dialR + 0.15, 0, TAU, false);
-  shape.holes.push(path(windowAt(DATE.lip).map(([a, b]) => [a + D.dateX, b])), path(round(HOLE, 48)(0)));
+  shape.holes.push(path(windowAt(DATE.lip, D.dialZ)), path(round(HOLE, 48)(0)));
   const disc = new THREE.ShapeGeometry(shape, 180), p = disc.attributes.position, uv = disc.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
   add(disc, lacquer, 'plate').position.z = D.dialZ;
 
   const plug = add(new THREE.CircleGeometry(HOLE + 0.1, 48), F.pvd, 'centre hole');   // dark, so that nothing below shines through
-  plug.position.z = D.dialZ - 0.12;
+  plug.position.z = D.dialZ - 0.12; plug.userData.lens = 'none';
 
   // date
   const walls = neutral(F.lacquer.clone()), white = neutral(F.lacquer.clone()), date = dateDisc(aniso);
   walls.vertexColors = true; walls.clearcoat = 0;
   white.map = date.map; white.clearcoat = 0;
   add(dateWalls(), walls, 'date window');
-  add(new THREE.PlaneGeometry(date.w, date.h), white, 'date disc').position.set(D.dateX, 0, D.dialZ - DATE.drop);
+  const low = D.dialZ - DATE.drop, [x0, y0] = behind(D.dateX - date.w / 2, -date.h / 2, low), [x1, y1] = behind(D.dateX + date.w / 2, date.h / 2, low);
+  add(new THREE.PlaneGeometry(x1 - x0, y1 - y0), white, 'date disc').position.set((x0 + x1) / 2, 0, low);
 
   // markers
   const black = mesher(), glow = mesher();
@@ -473,7 +477,7 @@ export async function buildDial({ M, F, renderer, report }) {
   Object.assign(steel, engraving(aniso), { roughness: 0.3 });
   steel.color.set(0xffffff);
   add(rehautGeometry(), steel, 'rehaut');
-  add(ledgeGeometry(), lip, 'ledge');
+  add(ledgeGeometry(), lip, 'ledge').userData.lens = 'beside';   // too high and too far out to be seen through it
 
   let triangles = 0;
   group.traverse(o => { const g = o.geometry; if (g) triangles += (g.index ? g.index.count : g.attributes.position.count) / 3; });

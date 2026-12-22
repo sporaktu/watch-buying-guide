@@ -20,9 +20,12 @@
 //                                          above (the last one half length), 0..4 below, and both end links, which reach
 //                                          |y| = D.wallY - 0.2. Stops at pin N: the clasp's knuckles hold it.
 //   clasp.js    buildClasp     'clasp'     everything between pin N of one half and pin N of the other.
+//   lens.js     buildLens                  no group: draws the dial and the hands a second time, enlarged, where they are
+//                                          seen through the Cyclops. Runs last, when both are built.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
+import { buildLens } from './lens.js';
 
 export const about = {
   id: 'explorer-ii-226570',
@@ -66,7 +69,10 @@ export async function build({ M, renderer, frozen = false }) {
     }
   }
 
-  const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, dt, camera); };
+  // The enlarged view through the Cyclops. It has copied the materials of the dial and the hands: none may be swapped later.
+  const lens = built.bezel && buildLens({ watch: group, dial: built.dial && built.dial.group, hands: built.hands && built.hands.group, report });
+
+  const tick = (date, dt, camera) => { for (const p of Object.values(built)) if (p.tick) p.tick(date, dt, camera); if (lens) lens.tick(camera); };
   // A part that keeps anything on the graphics card outside its group frees it in its own dispose().
   const dispose = () => { for (const p of Object.values(built)) if (p.dispose) p.dispose(); F.dispose(); };
   report.parts = Object.keys(built);

@@ -35,6 +35,24 @@ const STRAIGHT = 2.2;    // half the straight side
 const BEVEL = 0.16;      // the ground edge, seen from the front
 const FALL = 0.36, DROP = 0.11;   // how far the dome falls from its middle to the far ends, and the ground edge below that
 const SAG = D.lensHalfX - STRAIGHT, BOW = (D.lensHalfY ** 2 + SAG ** 2) / (2 * SAG), BOWX = D.lensHalfX - BOW;
+const RD = D.lensHalfX ** 2 / (2 * FALL), dome = (x, y) => D.glassTop + D.lensRise - (x * x + y * y) / (2 * RD);
+/** The height of the dome's rim, where it meets the ground edge: halfway between its lowest and highest points. */
+export const RIM_Z = (dome(D.lensHalfX - BEVEL, 0) + dome(0, D.lensHalfY - BEVEL)) / 2;
+/**
+ * For a shader: does the line from the eye e to the point p, both in the watch's own axes, pass through the dome? The ground
+ * edge does not count: there the eye looks past the lens. `more` widens the outline a little.
+ */
+export const IN_LENS = `
+float lensOutside(vec2 q) {
+  vec2 d = vec2(length(vec2(abs(q.x) - ${BOWX.toFixed(5)}, q.y)) - ${BOW.toFixed(5)}, abs(q.y) - ${D.lensHalfY.toFixed(5)}) + ${CORNER.toFixed(5)};
+  return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - ${CORNER.toFixed(5)};
+}
+bool inLens(vec3 p, vec3 e, float more) {
+  if (e.z < ${(RIM_Z + 0.01).toFixed(5)}) return false;
+  vec3 q = e + (p - e) * (e.z - ${RIM_Z.toFixed(5)}) / max(e.z - p.z, 0.001);
+  return lensOutside(q.xy - vec2(${D.lensX.toFixed(5)}, 0.0)) < more - ${BEVEL.toFixed(5)};
+}
+`;
 
 /** How far (x, y), from the middle of the lens, lies outside its outline; negative inside. */
 function outside(x, y) {
@@ -88,8 +106,6 @@ export function buildCrystal({ M, neutral }) {
 
   // ---- the Cyclops: a slice of a dome with a ground bevel and an upright wall, standing on the sapphire
   const N = 192, wall = outline(0, N), rim = outline(BEVEL, N), line = outline(BEVEL + 0.035, N);
-  const RD = D.lensHalfX ** 2 / (2 * FALL);
-  const dome = (x, y) => Z + D.lensRise - (x * x + y * y) / (2 * RD);
   const put = (o, x, y, z) => { o[0] = D.lensX + x; o[1] = y; o[2] = z; };
   const uv = (i, j, o) => { o[0] = i / N; o[1] = j; };
   const opt = { closedI: true, flip: true };
@@ -113,24 +129,28 @@ export function buildCrystal({ M, neutral }) {
   skin(side, body(0.17, 0.34), 'crystal lens, wall body', 21);
   skin(hair, body(0.5, 0.2, 0x505357), 'crystal lens, rim lines', 23);
 
-  // ---- the soft grey the thick lens throws on the white dial round it, never on the date inside its outline
+  // ---- the soft grey the thick lens throws on the white dial round it, never inside its outline
+  // nor where the dial is seen through it (lens.js)
+  const at = new THREE.Vector3(D.lensX - 0.2, -0.2, D.dialZ + 0.03);
   const shade = new THREE.ShaderMaterial({
     name: 'crystal lens shade', transparent: true, depthWrite: false, toneMapped: false,
-    uniforms: { shape: { value: new THREE.Vector4(BOWX, BOW, D.lensHalfY, CORNER) } },
-    vertexShader: 'varying vec2 p; void main() { p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform vec4 shape; varying vec2 p;
-      float outside(vec2 q) {
-        vec2 d = vec2(length(vec2(abs(q.x) - shape.x, q.y)) - shape.y, abs(q.y) - shape.z) + shape.w;
-        return min(max(d.x, d.y), 0.0) + length(max(d, 0.0)) - shape.w;
-      }
+    uniforms: { at: { value: at } },
+    vertexShader: `uniform vec3 at; varying vec2 p; varying vec3 onDial; varying vec3 eye;
       void main() {
-        float away = outside(p + vec2(0.0, 0.35)), k = 1.0 - smoothstep(0.0, 1.1, max(away, 0.0));
-        gl_FragColor = vec4(vec3(0.0), 0.05 * k * k * smoothstep(-0.55, 0.45, outside(p)));
+        p = position.xy; onDial = position + at; eye = (inverse(modelMatrix) * vec4(cameraPosition, 1.0)).xyz + at;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }`,
+    fragmentShader: `varying vec2 p; varying vec3 onDial; varying vec3 eye;
+      ${IN_LENS}
+      void main() {
+        if (inLens(onDial, eye, 0.0)) discard;
+        float away = lensOutside(p + vec2(0.0, 0.35)), k = 1.0 - smoothstep(0.0, 1.1, max(away, 0.0));
+        gl_FragColor = vec4(vec3(0.0), 0.05 * k * k * smoothstep(-0.55, 0.45, lensOutside(p)));
         #include <colorspace_fragment>
       }`,
   });
   const patch = new THREE.PlaneGeometry(2 * D.lensHalfX + 2.6, 2 * D.lensHalfY + 3.4);
   skin(patch, shade, 'crystal lens shade', 1);
-  group.children[group.children.length - 1].position.set(D.lensX - 0.2, -0.2, D.dialZ + 0.03);
+  group.children[group.children.length - 1].position.copy(at);
   return { group };
 }
