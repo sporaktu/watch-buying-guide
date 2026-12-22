@@ -77,7 +77,7 @@ export const CASE = {
   kneeY: 19.4,                                   // [R] its lower edge breaks 0.8 nearer the middle than its upper
   tipDrop: 0.3,                                  // [E] its depth at the lug's tip
   fallBow: 0.2,                                  // [R] the falling top is bowed up by this much, not straight
-  bridgeStep: 0.1, bridgeRoll: 1.55, bridgeFrom: 18.6, // [R] between two lugs: lower than they are, rolling down to the slot
+  bridgeStep: 0.1, bridgeRoll: 1.55, bridgeFrom: 18.6, // [E] between two lugs: lower than they are, rolling down to the slot; judged by eye
   slotFloor: [[21.62, 3.45], [20.75, 3.0], [20.1, 2.2], [19.8, 1.1]],   // [E] |y|, z
   holeR: 0.8,                                    // [R] the screw hole, in the two lugs on the 9 o'clock side only
 };

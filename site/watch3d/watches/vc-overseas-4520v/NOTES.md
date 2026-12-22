@@ -86,6 +86,8 @@ What a reader could see, with how far off each might be:
 - Heights inside the head: the dial's surface, the flange's slope, the hands' levels, the markers' 0.62 mm. No picture shows
   a section; they were fitted into the known 10.69 mm. Within about 0.3 mm.
 - The depth of the seven key pockets (0.62 mm) and the height of the clasp's push-buttons. Within about 0.3 mm.
+- The case's edges: the depth of the lug slots, the step between a pair of lugs, the crown's flutes and the height of its
+  cross. The lug tips' lower corner may sit up to 0.4 mm lower on the real watch.
 - The bezel's slight dome and its 0.07 mm chamfer, judged by how its reflections bend.
 - The bracelet's thickness between the links and the wrist's shape. Worn, a real one closes to the wearer's size.
 - Everything under the rotor and in the movement's gaps that no picture shows: plain dark steel stands there.
