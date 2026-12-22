@@ -51,6 +51,8 @@ window.WBMWatches = [
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
   { face: 'Champagne sunray day and date', id: 'tudor-royal-gold', name: 'Tudor Royal 40 mm, steel and gold', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunburst slide rule, silver sub-dials', id: 'sinn-903-jubilaeum', name: 'Sinn 903 Ti II Jubilaeum', builtBy: 'Claude Opus 5.6' },
+  { face: 'Pleated slate dial, copper batons', id: 'formex-aria', name: 'Formex Aria', builtBy: 'Claude Opus 5.6' },
+  { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon and tapisserie', id: 'royal-oak-jumbo', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon, smoked gold tapisserie', id: 'royal-oak-jumbo-gold', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin, yellow gold', builtBy: 'Claude Opus 5.6' },
 ];
