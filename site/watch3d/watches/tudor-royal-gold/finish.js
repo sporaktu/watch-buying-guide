@@ -1,0 +1,71 @@
+// This watch's own materials: yellow gold for the bezel, crown, hands, sticks, the two slim bracelet rows and the shield
+// on the clasp; the champagne of the dial; the cream lume. Steel stays the kit's. Colours read off the maker's own
+// picture (research file): the gold's lit faces run from (255,240,194) through (220,185,116) to (185,152,85), a light
+// yellow whose blue is well under its green: not orange, not brass.
+export const GOLD = 0xe2c376;      // [R] yellow gold. Two degrees yellower than the maker's middle tone, because the page's tone curve pulls bright gold towards orange
+export const GOLD_PALE = 0xf3dc9c;  // [R] the lit cut faces: hands, sticks and bezel flats stand out paler than the dial
+export const GOLD_FLOOR = 0x4a3108; // [R] a little under the maker's darkest gold
+export const CHAMPAGNE = '#cda55c'; // [R] the dial's middle tone; its sunray runs from about (173,131,52) to (243,205,131)
+export const PRINT = '#17130c';    // [R] all print on the dial is black
+export const LUME_DAY = '#f3ead2'; // [R] the lume by day, a pale cream
+export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
+export const LUME_STRENGTH = 0.8;  // [E] as the kit's other Super-LumiNova watches
+
+/** One set per part is enough: call once and share. Two things keep it yellow gold in the kit's mostly dark studio: it
+ *  returns more of the light than plain metal would, and it has a faint warm floor, because a facet that mirrors the
+ *  black room turned olive where the maker's darkest gold is a deep warm (96,67,7). facet: cut faces with a softer sheen,
+ *  for parts so small that a true mirror shows either a lamp or the dark. (The stage puts the floor out at night.)
+ *  The gain is on the colour: three.js ignores a material's envMapIntensity while the light comes from the scene. */
+export function makeGold(M) {
+  const tint = (m, k, floor) => {
+    const c = m.clone();
+    c.color.set(GOLD).multiplyScalar(k);
+    c.emissive.set(GOLD_FLOOR); c.emissiveIntensity = floor;
+    return c;
+  };
+  const facet = tint(M.polished, 1, 1.7);
+  facet.color.set(GOLD_PALE); facet.roughness = 0.36;
+  return { polished: tint(M.polished, 1.2, 1), brushed: tint(M.brushed, 1.1, 0.6), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet };
+}
+
+/** Tag a cream lume material for the night view (kit/stage.js). */
+export function makeLume(M) {
+  const m = M.lume.clone();
+  m.color.set(LUME_DAY);
+  m.userData.lume = { color: LUME_NIGHT, strength: LUME_STRENGTH };
+  return m;
+}
+
+/**
+ * Polished steel in this watch's own light room (rooms.js). A flat mirror magnifies its picture so far that a straight
+ * edge shows as a row of steps; a touch more roughness reads a softer copy of it.
+ */
+const EVEN = 0.45;               // [E] how much of the display case's soft lamps the flat polished sides return: at 1 they look white, at 0.3 dull
+export function brightSteel(from, rooms, even = false) {   // M.polished, or M.polishedAO for a part that carries grey vertex colours (without them it draws black)
+  const m = from.clone();
+  m.roughness = 0.1;
+  if (rooms) m.envMap = rooms.steel;
+  if (even) m.userData = { ...m.userData, sparkle: { room: 'soft', strength: EVEN } };
+  return m;
+}
+
+export const STEEL_FLOOR = 0.085; // [R] light the satin steel keeps on its unlit side, tuned to the maker's front picture...
+export const LINK_FLOOR = 0.14;   // [R] ...and more on the links, clasp and end facets, which slope further from the lamps
+
+/**
+ * The kit's satin steel with a floor under its dark side. The studio is dark below, so everything that slopes towards 6
+ * came out at half the brightness of the same metal at 12; in the maker's picture both ends are the same light grey. The
+ * floor is a faint even light of its own (put out at night by the stage), so the grain and the highlights stay the kit's.
+ */
+export function litSteel(from, floor = STEEL_FLOOR) {
+  if (!from) return from;                // tools/watch3d-loopcheck.mjs builds the bracelet without materials
+  const m = from.clone();
+  m.emissive.set(0xffffff); m.emissiveIntensity = floor; m.emissiveMap = m.map;   // the floor carries the grain...
+  m.onBeforeCompile = (shader) => {      // ...and the painted shade in the joints, or they would fill with grey
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#if defined( USE_COLOR )
+  totalEmissiveRadiance *= vColor.rgb;
+#endif`);
+  };
+  return m;
+}
