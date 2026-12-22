@@ -4,7 +4,7 @@
   "brands": "9c2bd98b1f",
   "models": "b2e433bde5",
   "photos": "59fda1c3e5",
-  "releases": "5b059290e9",
+  "releases": "78263562c9",
   "benchmarks": "61f8db0819",
   "search": "d796f8c156"
  },
@@ -14,5 +14,5 @@
   "models": 384,
   "photos": 722
  },
- "latest": 100
+ "latest": 107
 }
