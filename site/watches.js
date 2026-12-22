@@ -48,6 +48,9 @@ window.WBMFamilies = [
     { watch: 'datejust-36-126233', name: '36 mm' },
   ] },
 ];
+// The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
+// watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
+window.WBMBrands = ['Audemars Piguet', 'Glashütte Original', 'Grand Seiko', 'Universal Genève', 'Vacheron Constantin'];
 window.WBMWatches = [
   { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
   { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },
@@ -110,6 +113,7 @@ window.WBMWatches = [
   { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
+  w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
   w.written = w.name;   // the name as the row has it, which older links may still use
   const plain = w.name.replace(/ \([^()]* build\)$/, ''), byOwn = !w.builtBy || /\b(fable|opus)\b/i.test(w.builtBy);
   const family = window.WBMFamilies.find(f => f.sizes.some(s => s.watch === w.id)) || null;
@@ -134,3 +138,15 @@ for (const w of window.WBMWatches) {
   w.shareName = w.compared ? `${plain}, built by ${w.builtBy}` : w.name;
   w.pageName = w.compared ? w.shareName : w.fullName;             // the title of its page, and of the tab while it shows (WBMTitle)
 }
+// A watch as an entry of the watch lists (js/watch-list.js): its brand, its name without it, and, once the prices are here
+// (js/watch-prices.js), what it costs and what can be changed. One entry may stand for several watches: those whose line is its.
+window.WBMRow = id => {
+  const all = window.WBMWatches, w = all.find(x => x.id === id), P = window.WBMPrices;
+  if (!w) return { brand: '', name: id };
+  const ids = all.filter(x => (x.line || x.id) === (w.line || w.id)).map(x => x.id);
+  const [, name, note] = /^(.*?)(?: \(([^()]*(?:build|render)[^()]*)\))?$/.exec(w.listName);
+  return {
+    brand: w.brand, name: name.startsWith(w.brand + ' ') ? name.slice(w.brand.length + 1) : name,
+    note: note ? note.charAt(0).toUpperCase() + note.slice(1) : '', price: P ? P.price(ids) : '', choices: P ? P.choices(ids) : '',
+  };
+};
