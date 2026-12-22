@@ -433,7 +433,7 @@ function rehautMesh(M, aniso) {
   const c = document.createElement('canvas'); c.width = 4096; c.height = 64;
   const x = c.getContext('2d', { willReadFrequently: true });
   const g = x.createLinearGradient(0, 64, 0, 0);        // the canvas's lower edge is the ring's foot
-  g.addColorStop(0, '#15171a'); g.addColorStop(0.2, '#24272b'); g.addColorStop(0.32, '#9b9fa4'); g.addColorStop(0.75, '#c6c9cd'); g.addColorStop(1, '#e6e8ea');
+  g.addColorStop(0, '#17181a'); g.addColorStop(0.16, '#2b2c2e'); g.addColorStop(0.3, '#a6a7a8'); g.addColorStop(0.75, '#bfc0c1'); g.addColorStop(1, '#d2d3d4');
   x.fillStyle = g; x.fillRect(0, 0, 4096, 64);
   for (let i = 0; i < 60; i++) {
     const u = (((90 - i * 6) / 360 + 1) % 1) * 4096, w = (i % 5 ? 0.15 : 0.55) / (TAU * 14.9) * 4096;
@@ -447,7 +447,7 @@ function rehautMesh(M, aniso) {
     o[0] = r(i) * Math.cos(a); o[1] = r(i) * Math.sin(a); o[2] = dialTop(D.dialR) + (r(i) - D.dialR) * slope;
   }, (i, j, o) => { o[0] = j / 240; o[1] = i / (rows - 1); }, { closedJ: true });
   const mat = M.rehaut.clone();
-  mat.color.set(0xffffff); mat.map = canvasTexture(c, aniso); mat.roughness = 0.16; mat.envMapIntensity = 1;
+  mat.color.set(0xfff7ec); mat.map = canvasTexture(c, aniso); mat.roughness = 0.22;   // a warm tint against the studio's cool light mat.envMapIntensity = 1;
   const mesh = new THREE.Mesh(ring, mat);
   mesh.name = 'rehaut'; mesh.receiveShadow = true;
   return mesh;
