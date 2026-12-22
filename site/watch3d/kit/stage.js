@@ -1087,7 +1087,7 @@ export async function mount(container, options = {}) {
           const was = list.value;
           if (!was) return;
           blank.textContent = labelOf(was);
-        } else blank.textContent = 'Turned by hand';
+        } else blank.textContent = worn ? 'On the wrist' : 'Turned by hand';
         list.value = name;
       };
       syncFull = () => {
