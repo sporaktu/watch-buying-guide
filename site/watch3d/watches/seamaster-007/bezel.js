@@ -20,6 +20,7 @@ const RING = {
 };
 const INSERT = { edge: 19.93, ease: 0.07 };              // NOT IN DIMS: [R] the aluminium stops 0.02 short, a thin dark line
 const INLAY = { proud: 0.03, ease: 0.014 };              // NOT IN DIMS: [E] the lume's height over the aluminium
+const GRAIN = 6;                                         // NOT IN DIMS: [E] mm, one tile of the aluminium's grain
 const CLICK = TAU / 120;                                 // [P] 120 clicks
 
 // ---------------------------------------------------------------------------------------------
@@ -124,26 +125,26 @@ function ring() {
   return { geo: f.geo(true), cut };
 }
 
-/** The aluminium ring: a shallow cone with softened edges. Surface coordinates in mm / 12, for its grain. */
+/** The aluminium ring: a shallow cone with a softened inner edge. Its outer edge is in dark(): lit, it broke up into pale
+ *  dashes thinner than a pixel, and on the press macro the joint is a plain black line. Surface coordinates in mm / GRAIN. */
 function insert() {
   const a = INSERT.edge, b = D.insertR0, e = INSERT.ease, cone = r => [r, insertZ(r)];
   const g = lathe([
-    [[a, D.bezelPeakZ - 0.4], [a, insertZ(a) - e], [a - e * 0.3, insertZ(a) - e * 0.3], cone(a - e)],
-    [cone(a - e), cone((a + b) / 2), cone(b + e)],
+    [cone(a - e / 2), cone((a + b) / 2), cone(b + e)],
     [cone(b + e), [b + e * 0.3, insertZ(b) - e * 0.25], [b, insertZ(b) - e], [b, D.glassUnderEdge - 0.2]],
   ], { segs: 288 });
   const p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 12, p.getY(i) / 12);
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / GRAIN, p.getY(i) / GRAIN);
   return g;
 }
 
-/** The grain of the matt aluminium: soft pimples about 0.1 mm across, seen from close by. A tile is 12 mm. */
+/** The grain of the matt aluminium: soft pimples about 0.06 mm across, seen only from close by. A tile is GRAIN mm. */
 function grainMap(M) {
   const size = 512, r = rng(7), raw = Float32Array.from({ length: size * size }, () => r() - 0.5), h = new Float32Array(size * size);
   const at = (a, x, y) => a[((y + size) % size) * size + ((x + size) % size)];
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     let s = 0;
-    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) s += at(raw, x + i, y + j) * Math.exp(-(i * i + j * j) / 1.4);
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) s += at(raw, x + i, y + j) * Math.exp(-(i * i + j * j) / 2.4);
     h[y * size + x] = s;
   }
   const d = new Uint8Array(size * size * 4);
@@ -257,14 +258,15 @@ function crystal(M) {
 }
 
 /** What is black and stands still: the seal between glass and aluminium with its ledge over the dial's wall, and the
- *  floor of the hairline between aluminium and titanium. */
+ *  floor of the hairline between aluminium and titanium with the aluminium's outer edge. */
 function dark() {
   const R = D.glassR;
   return lathe([
     [[D.insertR0 + 0.05, D.insertZ0 - 0.1], [R + 0.05, D.insertZ0 - 0.07], [R + 0.005, D.insertZ0 - 0.12], [R + 0.005, D.rehautZ + 0.03]],
     [[R + 0.005, D.rehautZ + 0.03], [D.rehautR - 0.12, D.rehautZ + 0.03]], [[D.rehautR - 0.12, D.rehautZ + 0.03], [D.rehautR - 0.12, D.rehautZ - 0.02]],
-    [[RING.inner + 0.05, 7.7], [INSERT.edge - 0.05, 7.7]],
-  ], { segs: 200 });
+    [[RING.inner + 0.05, 7.7], [INSERT.edge, 7.7]],
+    [[INSERT.edge, 7.7], [INSERT.edge, insertZ(INSERT.edge) - INSERT.ease / 2], [INSERT.edge - INSERT.ease / 2, insertZ(INSERT.edge - INSERT.ease / 2)]],
+  ], { segs: 288 });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -338,7 +340,7 @@ export function buildBezel({ M, F, renderer, frozen, report }) {
   const moving = new THREE.Group(); moving.name = 'bezel, the part that turns';
   const part = (g, m, name, cast = false) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; return o; };
   const metal = ring(), marks = scale(), matt = F.insert.clone();
-  matt.name = 'bezel aluminium'; matt.normalMap = grainMap(M); matt.normalScale = new THREE.Vector2(0.11, 0.11);
+  matt.name = 'bezel aluminium'; matt.normalMap = grainMap(M); matt.normalScale = new THREE.Vector2(0.09, 0.09);
   moving.add(
     part(metal.geo, F.tiAO, 'bezel ring', true),
     part(insert(), matt, 'bezel insert', true),
