@@ -101,7 +101,7 @@ side; beads 1, 3 and 5 stand half a link further on.
 | Width | 19.0 at the first link, 17.6 from the fourth on | flat picture |
 | End fall of a link | the last third of each end rolls down in a quarter oval | clasp picture |
 
-**Clasp.** 31.5 x 19.75 mm; a brushed middle 14.5 wide between polished bevels; a rounded tongue 1.9 long at the 12 o'clock end; BALTIC
+**Clasp.** 31.5 x 19.75 mm; a brushed middle 14.5 wide between polished bevels; a rounded tongue 1.9 long at the shorter half's end; BALTIC
 11.2 wide, 1.8 high, 5.2 from that end; push-buttons 5.65 long standing out 1.4 at 12.1 from that end; six holes 2.2 apart on each side, 4.8 high at the sides.
 
 ## Wording

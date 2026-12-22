@@ -99,6 +99,7 @@ The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on th
 ## Known faults
 
 - Baltic's pictures have a broad white glare on the crystal above the 12. Here it is a faint grey arc.
+- In the display case the beads on the 6 o'clock half are darker from the front than on Baltic's picture: its middle brightness is 96 of 255 against 234 there (173 against 209 on the 12 o'clock half).
 - The dark ends of the beads are a little heavier than on Baltic's pictures when seen from low down.
 - The clasp's polished bevels look nearly satin in the original light. In the display case they are bright.
 - In the display case faint streaks from the lamps cross the dial near 3 and 9.
@@ -120,7 +121,23 @@ Against Baltic's own pictures, each brought to one scale:
 | Crystal's outline below its top, 8 to 14 mm out (0.10 to 1.11 mm on the picture) | within 0.12 mm |
 | Dial blue at 95 points, front, original light | 6 of 255 off in the middle case, 14 at nine in ten, 26 at most |
 | Insert blue, the same way | 2, 8 and 9 of 255 |
-| Night glow inside the shapes: Baltic's picture (129,224,115) | GLOWGLOW |
+| Night glow inside the shapes: Baltic's picture (129,224,115) | (129,223,116) |
 | Counts: links on each half, bezel teeth, crown teeth | 10 and 8, 90, 31: the same |
 
 The bracelet is 146.2 mm round. No joint bends more than 12.8 degrees.
+
+## Checks run on the finished watch
+
+On an NVIDIA RTX 5090 in Chromium without a window, 1440 by 900, the clock at 10:08:30, after merging `main`:
+
+- The six views in the original light, in the display case and at night, strict: 666,320 triangles, 83 draw calls, no warnings.
+- The GMT-Master II's six views: the same 736,705 triangles and 253 draw calls as before this watch.
+- `checkDims()` and `tools/watch3d-loopcheck.mjs`: nothing fails. Both were seen to fail with a wrong figure.
+- The bezel by real pointer events: seven of seven. The page's console and the flat dial's: clean.
+- The wrist view from its stops and at dusk, and the W key.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`.
+
+## Not checked
+
+- Frame rate, Firefox, Safari, a phone, and any other graphics card.
+- The watch itself. Everything here comes from pictures.
