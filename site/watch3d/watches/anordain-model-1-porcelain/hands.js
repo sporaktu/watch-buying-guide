@@ -17,14 +17,18 @@ function slot(y0, y1, w) {
   return out;
 }
 
+/** An opening of any width: [y, half width] from its lower end to its upper one, clockwise. */
+const open = (rows) => [...rows.map(([y, w]) => [-w, y, w]), ...rows.slice().reverse().filter(([, w]) => w > 0).map(([y, w]) => [w, y, w])];
+const between = (rows, y) => { for (let i = 1; i < rows.length; i++) if (y >= rows[i - 1][0] && y <= rows[i][0]) return rows[i - 1][1] + (rows[i][1] - rows[i - 1][1]) * (y - rows[i - 1][0]) / (rows[i][0] - rows[i - 1][0] || 1); return 0; };
+
 /** The hand's flat body from z0 to z1: { top, edge }. Contours are [x, y, room]: how much metal there is for the edge to roll over. */
 function plate({ half, holes, round }, z0, z1) {
   const right = half.filter(([, w]) => w > 0), tip = half[half.length - 1];
   const outer = [...right.map(([y, w]) => [w, y, w]), [0, tip[0], 0.02], ...right.slice().reverse().map(([y, w]) => [-w, y, w])];
   // rolled edges use at most this share of the metal beside them, so that a needle keeps a flat of some width
-  const wall = (y) => { let w = 0; for (let i = 1; i < half.length; i++) if (y >= half[i - 1][0] && y <= half[i][0]) { const t = (y - half[i - 1][0]) / (half[i][0] - half[i - 1][0] || 1); w = half[i - 1][1] + (half[i][1] - half[i - 1][1]) * t; } return w; };
-  const bored = holes.map((h) => (h.circle ? circle(...h.circle) : slot(...h.slot)));
-  const inner = (y) => { for (const h of holes) { if (h.circle && Math.abs(y - h.circle[0]) < h.circle[1]) return Math.sqrt(h.circle[1] ** 2 - (y - h.circle[0]) ** 2); if (h.slot && y > h.slot[0] && y < h.slot[1]) return h.slot[2]; } return 0; };
+  const wall = (y) => between(half, y);
+  const bored = holes.map((h) => (h.circle ? circle(...h.circle) : h.open ? open(h.open) : slot(...h.slot)));
+  const inner = (y) => { for (const h of holes) { if (h.open && y > h.open[0][0] && y < h.open[h.open.length - 1][0]) return between(h.open, y); if (h.circle && Math.abs(y - h.circle[0]) < h.circle[1]) return Math.sqrt(h.circle[1] ** 2 - (y - h.circle[0]) ** 2); if (h.slot && y > h.slot[0] && y < h.slot[1]) return h.slot[2]; } return 0; };
   const contours = [outer, ...bored].map((c) => c.map(([x, y]) => [x, y, Math.max(0.02, Math.min(round, 0.42 * (wall(y) - inner(y))))]));
   const P = [], N = [], U = [], idx = [], rims = [];
   for (const c of contours) {

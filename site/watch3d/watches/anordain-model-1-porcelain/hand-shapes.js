@@ -2,7 +2,7 @@
 // line drawing (34.01 px a mm) and its straight front picture agree to 0.03. hands.js makes solid hands of any such set, so another
 // Model 1 with other hands gives its own.
 //   half    [y, half width] from the tail to the tip; the outline is the same on both sides
-//   holes   openings: { circle: [y, r] } or { slot: [y0, y1, half width] } with round ends
+//   holes   openings: { circle: [y, r] }, { slot: [y0, y1, half width] } with round ends, or { open: [[y, half width]...] } of any shape
 //   hub     the round boss on the hand's own height, its radius
 //   round   how far the top edge is rolled over (the loose hands in porcelain-dsc08589.jpg have no sharp edge anywhere)
 const eye = (y0, r) => (y) => Math.sqrt(Math.max(0, r * r - (y - y0) ** 2));
