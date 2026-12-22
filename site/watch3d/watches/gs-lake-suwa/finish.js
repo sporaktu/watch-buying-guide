@@ -4,10 +4,12 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
-  dial: '#1d2a4d',        // [R] deep blue: mean #27324d, shadows #171e33, lit crests #2f426c
-  dialCrest: '#30446f',
-  dialDeep: '#141b30',
-  flange: '#1b2440',      // [R] matt blue flange ring, a little greyer than the dial
+  // [R] The dial on seven photographs averages about #1c2742, shadows #0f1628, lit crests #2f4164. The page's tone curve
+  // takes the grey out of dark colours, so the paint is greyer than what it has to look like (worked back through it).
+  dial: '#2a3043',
+  dialFleck: '#2f5494',
+  dialDeep: '#161821',
+  flange: '#1e2536',      // [R] matt blue flange ring, a little darker than the dial
   print: '#d9dade',       // [R] silver-white print
   dateDisc: '#eeeeec',    // [R]
   ink: '#15161a',         // [R] the date's figures

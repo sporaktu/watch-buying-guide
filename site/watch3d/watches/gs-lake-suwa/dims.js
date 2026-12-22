@@ -76,13 +76,13 @@ export const DIAL = {
   tickR: [15.05, 15.65], tick: 0.12, tick5: 0.34,        // [R] silver minute ticks on the flange; every fifth a block
   marker: { r0: 10.05, r1: 14.4, foot: 10.5, w1: 1.78, w0: 1.37, h: 0.55 },   // [R] faceted bar, tapering inwards; h [E]
   marker12: { r0: 9.95, r1: 14.2, w1: 4.3, w0: 3.27, h: 0.55 },               // [R] double width, two grooves
-  marker6: { r1: 13.2 },                                 // [R] see the picture: the 6 stops short of the print
-  date: { x0: 9.68, x1: 14.0, y0: -1.65, y1: 1.73, ox0: 10.3, ox1: 13.5, oy: 1.12 },   // [R] frame, and its opening
+  date: { x0: 9.68, x1: 14.0, y: 1.69, ox0: 10.3, ox1: 13.5, oy: 1.12 },   // [R] frame, and its opening
   gs: { y: 7.97, h: 2.2, w: 2.77, up: 0.28 },            // [R] applied; up [E]
   word: { y: 5.8, w: 8.5, cap: 1.05 },                   // [R] "Grand Seiko" printed in blackletter
   drive: { y: -6.76, w: 5.55, cap: 0.71 },               // [R] "SPRING DRIVE"
   days: { y: -7.86, w: 2.97, cap: 0.71 },                // [R] "5 DAYS"
-  foot: { r: 14.2, cap: 0.42 },                          // [R] "JAPAN 9RA2" and "-0AA0 T 1", on the circle either side of 6
+  // [R] the small print either side of the 6, tops to the middle: [text, clock angle of its middle, width along the arc, cap height]
+  foot: { r: 14.25, lines: [['JAPAN', 197.5, 2.15, 0.45], ['9RA2', 187.9, 1.45, 0.32], ['-0AA0', 170.3, 1.75, 0.31], ['T', 164.6, 0, 0.31], ['1', 161.9, 0, 0.31]] },
 };
 
 /** The hands, from the same picture. Lengths from the centre. */
