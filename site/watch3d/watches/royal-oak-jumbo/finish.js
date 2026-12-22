@@ -40,7 +40,8 @@ export function bakeRoom(renderer, source) {
   return target;
 }
 
-export const YELLOW = 0xe2c072;      // [R] 18 ct yellow gold, the maker's middle tone
+export const YELLOW = 0xe2bc7c;      // [R] 18 ct yellow gold: the maker's middle tone (220,181,114) is warmer than it looks beside the dial
+const GOLD_FLOOR = 0x3a2408;          // [R] the maker's darkest gold is a warm brown (132,98,43); without a floor it turned olive
 export const PINK = 0xe2a67e;        // [R] the pink gold bridges and rotor
 export const LUME_DAY = '#f2f3ee';   // [R] white by day
 export const LUME_NIGHT = '#8dffa8'; // [E] Super-LumiNova [P]; no picture of it glowing was found, green assumed
@@ -110,7 +111,7 @@ export function makeFinish(M, renderer, metal = 'steel') {
   const body = gold ? YELLOW : null;
   // Brushed faces are the light ones in the maker's pictures, near white beside the dark bevels; the kit's steel came out
   // mid grey there. The gain is on the colour.
-  const satin = (from) => { const m = copy(from, body); m.color.multiplyScalar(gold ? 1.15 : 1.35); return m; };
+  const satin = (from) => { const m = copy(from, body); m.color.multiplyScalar(gold ? 1.3 : 1.35); if (gold) { m.emissive.set(GOLD_FLOOR); m.emissiveIntensity = 0.8; } return m; };
   const pinkSatin = copy(M.brushed, PINK);
   const lume = M.lume.clone();
   lume.color.set(LUME_DAY);
