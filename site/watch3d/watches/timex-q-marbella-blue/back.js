@@ -72,16 +72,17 @@ function disc() {
   return g;
 }
 
-export async function buildBack({ M, report }) {
+export async function buildBack({ M, report, renderer }) {
   const group = new THREE.Group(); group.name = 'back';
   const turned = new THREE.Group(); turned.rotation.y = Math.PI; group.add(turned);
 
   // One texture for the surface: green is the roughness, blue the share of metal (three.js reads them there); one for its shade
-  const t0 = performance.now(), { c, x } = mmCanvas(3072, DISC_R), tone = (rough, metal) => `rgb(0,${Math.round(rough * 255)},${Math.round(metal * 255)})`;
+  const most = renderer ? renderer.capabilities.maxTextureSize : 4096;   // the kit lowers this on phones
+  const t0 = performance.now(), { c, x } = mmCanvas(Math.min(3072, most), DISC_R), tone = (rough, metal) => `rgb(0,${Math.round(rough * 255)},${Math.round(metal * 255)})`;
   const ground = tone(MIRROR, 1); x.fillStyle = ground; x.fillRect(-DISC_R, -DISC_R, 2 * DISC_R, 2 * DISC_R);
   paintEtching(x, tone(MATT, MATT_METAL), ground);
   const etched = new THREE.CanvasTexture(c); etched.anisotropy = M.maxAniso || 8;
-  const { c: c2, x: x2 } = mmCanvas(2048, DISC_R), grey = Math.round(255 * GROUND), shade = `rgb(${grey},${grey},${grey})`;
+  const { c: c2, x: x2 } = mmCanvas(Math.min(2048, most), DISC_R), grey = Math.round(255 * GROUND), shade = `rgb(${grey},${grey},${grey})`;
   x2.fillStyle = shade; x2.fillRect(-DISC_R, -DISC_R, 2 * DISC_R, 2 * DISC_R); paintEtching(x2, '#fff', shade);
   const tint = new THREE.CanvasTexture(c2); tint.colorSpace = THREE.SRGBColorSpace; tint.anisotropy = etched.anisotropy;
   const ms = performance.now() - t0; if (ms > 1000 && report) report.warnings.push(`back: painting took ${Math.round(ms)} ms`);
