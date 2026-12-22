@@ -115,7 +115,6 @@ they might be:
 
 - The brushed outer links go slate blue in the lower half of the Front view, where Omega's picture shows them pale. It is how
   the kit's brushed steel mirrors the studio there, and it was not tuned around.
-- Beside the collar Omega's front picture has a large black reflection on the lugs; ours is pale there.
 - The case flank's brushing is a little coarser than Omega's.
 - The shaded edges of the dial's grooves and the sides of the markers are darker and bluer than in Omega's picture.
 - The movement: the waves have less contrast seen straight on, the jewels are flatter and pinker, the escape wheel shows more

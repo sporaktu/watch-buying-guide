@@ -74,17 +74,29 @@ function bevelY(x) {
 /**
  * What the lugs' facets mirror. A STATED TRICK, as on the band's sides: the kit's studio has dark walls, which turn the
  * steep facets near-black from the front, where every picture shows them pale with a black bevel at the end. Here a
- * white ceiling greys toward the sides, and all is black below the watch and in a band low toward 12 and 6.
+ * white ceiling greys toward the sides, and three things are black: all that lies well below the watch (the bevel from
+ * the front), a band low toward 12 and 6 (the bevel from three-quarter views), and the place beside the viewer, where a
+ * camera would stand. The last is Omega's dark reflection beside the collar: sharp toward 6, soft toward 12.
  */
 function lugLight(x, y, z) {
+  const ax = Math.abs(x), ay = Math.abs(y);
+  let v = 1.12 - 0.56 * soft(0.42, 0.72, ax) + 0.2 * soft(0.85, 0.97, ax);
+  v *= 1 - 0.14 * soft(0.1, 0.55, -z + 0.3) * (1 - soft(0.6, 0.9, ax));
+  v *= 1 - 0.93 * soft(0.84, 0.9, ay) * (1 - soft(0.955, 0.975, ay)) * soft(0.1, -0.06, z);
+  v *= 1 - 0.98 * soft(0.76, 0.86, z) * soft(0.16, 0.24, ax) * (y < 0 ? 1 - soft(0.17, 0.25, -y) : 1 - soft(0, 0.26, y - 2.2 * (0.4 - ax)));
+  return 0.015 + v * (1 - 0.98 * soft(0.56, 0.66, -z) * (1 - soft(0.7, 0.85, ax)));
+}
+/** The light the undersides mirror: a pale floor, dark only toward the ends. */
+function bellyLight(x, y, z) {
   const ax = Math.abs(x), ay = Math.abs(y);
   let v = 1.12 - 0.56 * soft(0.42, 0.72, ax) + 0.2 * soft(0.85, 0.97, ax);
   v *= 1 - 0.14 * soft(0.1, 0.55, -z + 0.3) * (1 - soft(0.6, 0.9, ax));
   v *= 1 - 0.93 * soft(0.72, 0.8, ay) * (1 - soft(0.9, 0.96, ay)) * soft(0.45, 0.3, z);
   return 0.03 + v * (1 - 0.96 * soft(0.3, 0.42, -z) * (1 - soft(0.7, 0.85, ax)));
 }
+
 /** The undersides' own: white below the watch, with the one black band toward 12 and 6 that back-head.png shows. */
-const underLight = (x, y, z) => lugLight(x, y, -z) * (1 - 0.94 * soft(0.16, 0.2, Math.abs(y)) * (1 - soft(0.29, 0.35, Math.abs(y))) * soft(0.86, 0.92, -z));
+const underLight = (x, y, z) => bellyLight(x, y, -z) * (1 - 0.94 * soft(0.16, 0.2, Math.abs(y)) * (1 - soft(0.29, 0.35, Math.abs(y))) * soft(0.86, 0.92, -z));
 
 // ---- meshes ----
 
