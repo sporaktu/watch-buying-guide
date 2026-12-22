@@ -124,8 +124,8 @@ towards 6, and from the stage's own cameras the bottom of the bracelet sat behin
 
 ## Measures
 - Started 18:25 EST on 2026-12-21, first submitted at about 20:08 EST; review round 1 the same evening.
-- 2,481 lines of JavaScript in 13 files. Nothing added to or changed in `site/watch3d/kit/` or `tools/`.
-- Drawn each frame, shadow pass included: 500,105 triangles in 75 draw calls, 15 textures. The GMT-Master II in the same
+- 2,483 lines of JavaScript in 13 files. Nothing added to or changed in `site/watch3d/kit/` or `tools/`.
+- Drawn each frame, shadow pass included: 500,105 triangles in 76 draw calls, 15 textures. The GMT-Master II in the same
   run: 736,705 and 253, as before this watch.
 - Triangles by part, without the shadow pass: bracelet 139,498; bezel, ring and crystal 57,360; case and crown 32,698;
   clasp about 21,000; back 6,356; dial 5,707; hands 1,772.
