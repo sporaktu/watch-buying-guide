@@ -85,7 +85,7 @@ export async function buildDial({ M, F, report }) {
   const paintDate = (n) => {
     dx.setTransform(1, 0, 0, 1, 0, 0); dx.fillStyle = '#f6f6f2'; dx.fillRect(0, 0, 384, 320);
     dx.setTransform(160, 0, 0, -160, 192, 160); dx.fillStyle = dx.strokeStyle = '#111213';
-    dx.save(); dx.translate(0, -0.72); digits(dx, String(n), 1.44, { weight: 0.15, gap: 0.16, squeeze: 0.86 }); dx.restore();
+    dx.save(); digits(dx, String(n), 1.44, { weight: 0.15, gap: 0.16, squeeze: 0.86 }); dx.restore();
     dt.needsUpdate = true; shown = n; report.date = n;
   };
   const disc = new THREE.PlaneGeometry(dw, dh); disc.translate(cx, 0, z - 0.17);

@@ -11,8 +11,8 @@ const sym = (half) => [...half.map(p => [-p[0], p[1]]), ...half.slice().reverse(
 const box = (w, a, b) => [[-w, a], [w, a], [w, b], [-w, b]];
 
 // [R] aquamarine-479111, mm from the middle: right-hand halves of the outlines, from tail to tip
-const HOUR = { body: [[0.5, 0], [0.5, 1.2], [0.6, 7.9], [0.46, 8.3], [0.17, 8.5]], lume: [[0.35, 1.85], [0.41, 5.45]], boss: 1.15 };
-const MINUTE = { body: [[0.6, -1.2], [0.62, 0.9], [1.04, 5.0], [1.04, 10.75], [0.12, 11.5]], lume: [[0.725, 5.35], [0.725, 8.85], [0.02, 9.45]] };
+const HOUR = { body: [[0.6, 0], [0.6, 5.5], [0.66, 8.0], [0.56, 8.22], [0.14, 8.47]], lume: [[0.35, 1.85], [0.41, 5.45]], boss: 1.15 };
+const MINUTE = { body: [[1.02, -1.15], [1.02, 10.6], [0.1, 11.48]], lume: [[0.725, 5.35], [0.725, 8.85], [0.02, 9.45]] };
 const SECONDS = { tail: [0.275, -2.25], stem: [0.14, 7.8], square: [0.975, 7.7, 9.65], lume: [0.76, 8.1, 9.15], tip: [0.21, 11.55] };
 
 const plate = (out, z0, z1, bevel = 0.045) => bevelPlate(out, z0, z1, bevel, { drop: 0.035, under: true });

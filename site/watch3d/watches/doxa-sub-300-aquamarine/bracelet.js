@@ -12,13 +12,11 @@ import { BAND, D, END, edgeX, endTop, pieces, solveBand } from './dims.js';
 import { part } from './shapes.js';
 
 const B = BAND, HAIR = 0.02, MIDS = [-2, -1, 0, 1, 2].map(k => k * B.bead);
-const LIP = 0.42;        // [R] the low lip at the far end of each edge link
 const mid = B.pitch / 2;
 
 /** Side profiles in a piece's own frame: y along the band from its first joint, z away from the wrist. */
 export const PROFILE = {
-  edge: linkProfile({ y0: mid - B.edgeLen / 2, y1: mid + B.edgeLen / 2 - LIP, up: B.up, down: B.down, crown: 0.16, endAlong: 0.8, endDown: 0.75, sq: 2, underR: 1.1, nEnd: 7, nUnder: 6, step: 0.8 }),
-  lip: linkProfile({ y0: mid + B.edgeLen / 2 - 1.1, y1: mid + B.edgeLen / 2, up: B.up - 0.72, down: B.down - 0.1, crown: 0, endAlong: 0.3, endDown: 0.3, sq: 2, underR: 0.7, nEnd: 4, nUnder: 4, step: 0.5 }),
+  edge: linkProfile({ y0: mid - B.edgeLen / 2, y1: mid + B.edgeLen / 2, up: B.up, down: B.down, crown: 0.16, endAlong: 0.95, endDown: 1.0, sq: 2.2, underR: 1.0, nEnd: 8, nUnder: 6, step: 0.8 }),
   bead: linkProfile({ y0: mid - B.beadLen / 2, y1: mid + B.beadLen / 2, up: B.beadUp, down: B.beadDown, crown: 0.2, endAlong: 1.75, endDown: 1.3, sq: 2, underR: 1.1, nEnd: 10, nUnder: 5, step: 0.7 }),
 };
 
@@ -45,7 +43,6 @@ function halfBand(L) {
   const S = { brushed: [], polished: [], core: [] };
   const beadSide = { ...sideHair(0.78), n: 6, rings: 1 }, xIn = B.beadsX + HAIR;
   const bead = (k) => { const m = MIDS[k], w = B.bead / 2 - HAIR; return piece(PROFILE.bead, shade(PROFILE.bead, B.beadUp, -B.beadDown), () => m - w, () => m + w, { a: beadSide, b: beadSide, crown: 0.16, nTop: 4, hairGrey: 0.4 }).skin; };
-  const polishedAll = (q) => [...q.skin, ...q.under, ...q.polished];
   for (const { j, row } of pieces()) {
     const here = { brushed: [], polished: [], core: [] }, s0 = j * B.pitch;
     if (row === 'A') {
@@ -55,7 +52,6 @@ function halfBand(L) {
         const xa = side > 0 ? () => xIn : (y) => -xo(y), xb = side > 0 ? (y) => xo(y) : () => -xIn;
         const e = piece(PROFILE.edge, shade(PROFILE.edge, B.up, -B.down), xa, xb, { ...opts, nTop: 3, uRef: [mid, B.up, s0 + mid] });
         here.brushed.push(...e.skin, ...e.under); here.polished.push(...e.polished);
-        here.polished.push(...polishedAll(piece(PROFILE.lip, PROFILE.lip.map(p => (p[1] > 0.5 ? 0.8 : 0.5)), xa, xb, { ...opts, nTop: 2 })));
       }
       here.polished.push(...bead(1), ...bead(3));
     } else here.polished.push(...bead(0), ...bead(2), ...bead(4));
@@ -100,6 +96,14 @@ function endLink() {
   return S;
 }
 
+/** The holes of the pins that hold the five links nearest the clasp, on the crown's side of each half [R]. */
+function pinHoles(L, side) {
+  return pieces().filter(p => p.row === 'A').slice(-5).map(({ j }) => {
+    const g = new THREE.CircleGeometry(0.36, 20).rotateY(side * Math.PI / 2).translate(side * (edgeX(j * B.pitch) + 0.015), 0, 0);
+    return place(L, j, [g])[0];
+  });
+}
+
 export async function buildBracelet({ F, report }) {
   const group = new THREE.Group(); group.name = 'bracelet';
   const { L, failures } = solveBand();
@@ -117,6 +121,7 @@ export async function buildBracelet({ F, report }) {
   for (const [name, turn] of [['12', 0], ['6', Math.PI]]) {
     const half = new THREE.Group(); half.name = `half ${name}`; half.rotation.z = turn;
     for (const [k, [g, m]] of Object.entries(geos)) half.add(part(g, m, `bracelet ${k}`));
+    half.add(part(merge(pinHoles(L, turn ? -1 : 1)), F.gap, 'bracelet pin holes', { cast: false }));
     group.add(half);
   }
   return { group, dispose() { core.dispose(); } };

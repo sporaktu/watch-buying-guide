@@ -76,7 +76,7 @@ heights read through it (left over: 3 to 8 px). z = 0 is the underside of the mi
 - **Minute figures.** Centre r 15.15, 1.4 high; ticks r 14.3 to 15.83 at every minute but the fives.
 - **Dial.** Seen to r 12.25, and seen 1.2 mm higher than it can really lie, because the thick sapphire bends the light.
   Hour blocks out to r 11.8, in to 9.95 (12, 6 and 9 to 9.4), a white bar between two black ones.
-- **Hands.** Hour hand 8.5 long and 1.0 to 1.2 wide. Minute hand 11.5 long and 2.08 wide. Seconds hand with a white-filled
+- **Hands.** Hour hand 8.5 long, 1.2 wide and 1.3 near its tip. Minute hand 11.5 long, 2.04 wide from hub to point. Seconds hand with a white-filled
   box at r 7.7 to 9.65.
 - **Bracelet.** Seven columns: brushed edge, five polished beads, brushed edge. Nine edge links a half, 7.5 mm apart (7.2 to
   8.0 by four ways of reading). Beads 2.45 wide and 7.1 long; beads 1, 3 and 5 run half a link ahead of 2 and 4. Over the

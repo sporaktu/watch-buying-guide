@@ -58,10 +58,10 @@ function medal() {
     const [bx, by] = at([603, 650]); k.save(); k.translate(bx, by); k.rotate(0.14); k.beginPath(); k.ellipse(0, 0, 0.78, 0.44, 0, 0, 7); k.fill(); k.restore();
   });
   set(...STEEL); each((k) => { const [bx, by] = at([603, 650]); k.save(); k.translate(bx, by); k.rotate(0.14); k.fillRect(-0.8, -0.06, 1.6, 0.12); k.fillRect(-0.09, -0.5, 0.18, 1.0); k.restore(); });
-  each(k => plainArc(k, 'DOXA', 5.98, 154, 1.1, 0.27, { inward: true, gap: 0.34 }));
+  each(k => plainArc(k, 'DOXA', 6.05, 153, 1.2, 0.27, { inward: true, gap: 0.52 }));
   set(...CUT);
-  const cap = 0.95, base = 8.42, gap = (TAU * base / cap - WORDS.length * 0 - [...WORDS].reduce((s, ch) => s + plainWidth(ch, 1, 0), 0)) / WORDS.length;
-  each(k => plainArc(k, WORDS, base, -53 + 180, cap, 0.145, { gap }));
+  const cap = 0.95, base = 8.42, narrow = 0.84, gap = (TAU * base / cap - narrow * [...WORDS].reduce((s, ch) => s + plainWidth(ch, 1, 0), 0)) / WORDS.length;
+  each(k => plainArc(k, WORDS, base, -53 + 180, cap, 0.15, { gap, narrow }));
   return [c, h.c, r.c];
 }
 

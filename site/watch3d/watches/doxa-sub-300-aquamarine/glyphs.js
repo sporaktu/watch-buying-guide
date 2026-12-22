@@ -177,15 +177,16 @@ export function plain(x, str, cap, pen, gap = GAP) {
   }
   x.restore();
 }
-/** A line of plain capitals round a circle, centred at `deg` clockwise from 12. inward: their tops point at the centre. */
-export function plainArc(x, str, r, deg, cap, pen, { inward = false, gap = GAP } = {}) {
-  const total = plainWidth(str, cap, gap), s = inward ? -1 : 1;
+/** A line of plain capitals round a circle, centred at `deg` clockwise from 12. inward: their tops point at the centre;
+ *  narrow squeezes the letters. */
+export function plainArc(x, str, r, deg, cap, pen, { inward = false, gap = GAP, narrow = 1 } = {}) {
+  const total = [...str].reduce((t, ch) => t + PLAIN[ch][0] * narrow + gap, -gap) * cap, s = inward ? -1 : 1;
   let at = -total / 2;
   for (const ch of str) {
-    const w = PLAIN[ch][0] * cap, a = (deg + s * (at + w / 2) / r * 180 / Math.PI) * Math.PI / 180;
+    const w = PLAIN[ch][0] * narrow * cap, a = (deg + s * (at + w / 2) / r * 180 / Math.PI) * Math.PI / 180;
     x.save(); x.translate(r * Math.sin(a), r * Math.cos(a)); x.rotate(-a + (inward ? Math.PI : 0));
     x.lineWidth = pen; x.lineCap = 'butt'; x.lineJoin = 'miter'; x.miterLimit = 3;
-    x.beginPath(); trace(x, mapped(PLAIN[ch][1], p => [-w / 2 + p[0] * cap, p[1] * cap])); x.stroke(); x.restore();
+    x.beginPath(); trace(x, mapped(PLAIN[ch][1], p => [-w / 2 + p[0] * narrow * cap, p[1] * cap])); x.stroke(); x.restore();
     at += w + gap * cap;
   }
 }
