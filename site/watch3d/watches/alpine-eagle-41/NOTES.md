@@ -87,21 +87,26 @@ from the front and read 25 to 40 levels (of 255) darker than in Chopard's front 
 diagonals, where the maker's is nearly white. So the steel is the kit's, copied, with only the room it mirrors changed.
 Hands and numerals keep the kit's studio: in the bright room they lost their facets.
 
+Tried again on 22 December 2026 with the kit's new brushed steel, which mirrors its surroundings. In the display case the two
+look alike, the kit's about 8 levels darker, because the case swaps every steel's room for its own. In the classic light the
+kit's bezel is 37 to 58 levels darker than Chopard's and nearly black from the side. Share pictures are made in that light, so
+the room stays.
+
 The broad polished faces have a second, pale room. A flat cap mirrors a patch of only a few degrees, so in the fitted room
 any cap that met one of its dark cards became a black slab. Read off the pictures of the six views, 17 of these faces were
 darker than mid-grey (128) before, the darkest 42.
 
-Mean brightness (0 to 255) at the same places in our Front view from 118 mm and in Chopard's front picture:
+Mean brightness (0 to 255) at the same places in our Front view from 118 mm, classic light, and in Chopard's front picture:
 
 | Place | Ours | Chopard |
 |---|---|---|
-| Bezel's brushed face at 12, 3, 6, 9 | 200, 192, 176, 189 | 205, 199, 182, 176 |
-| Bezel's brushed face at 45 and 225 degrees | 206, 184 | 211, 185 |
+| Bezel's brushed face at 12, 3, 6, 9 | 189, 185, 174, 181 | 205, 199, 182, 176 |
+| Bezel's brushed face at 45 and 225 degrees | 196, 180 | 211, 185 |
 | Bezel's polished bevel at 12 and 6 | 244, 53 | 219, 72 |
 | Bevel at 45, 135, 225, 315 degrees | 210, 200, 224, 238 | 252, 254, 250, 241 |
-| Lug, top right and bottom left | 207, 173 | 205, 204 |
+| Lug, top right and bottom left | 196, 167 | 205, 204 |
 
-So the brushed bezel is within 13, the bevel is up to 54 too dark on its diagonals, and the lower left lug is 31 too dark.
+So the brushed bezel is within 16, the bevel is up to 54 too dark on its diagonals, and the lower left lug is 37 too dark.
 From below left (-30,-28) the brushed bezel comes close to white.
 
 ## Estimates
