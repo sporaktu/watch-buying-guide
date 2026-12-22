@@ -363,8 +363,8 @@ const KEY_SHADOW = /* glsl */`
 
 /** One of the disc's two finishes. The kit works out which way the grooves run; the fan across them is added here. */
 function blue(kind, base, { measures, haze }) {
-  const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 0.94, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone: 0.15, glare: 0 });
-  m.envMap = base.envMap; m.specularIntensity = 0.3;      // the steel's room serves only the little that is not mirrored
+  const m = finishMaterial(kind, { color: DISC_BLUE, metalness: 1, roughness: 0.3, anisotropy: 0.85, measures, relief: 0.022, tone: 0.15, glare: 0 });
+  m.envMap = base.envMap;      // three.js wants one here; what the disc mirrors is worked out below
   return addShader(m, `disc ${haze}`, (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       {
@@ -375,6 +375,7 @@ function blue(kind, base, { measures, haze }) {
           all += w;
         }
         float seen = mix( fan / all, discHaze( mirrored( geometryNormal, geometryViewDir ) ), ${haze.toFixed(3)} );
+        iblIrradiance = irradiance = vec3( 0.0 );        // light from all round would lift every quarter alike and hide the brushing
         radiance = vec3( 0.95 * ( 1.0 - exp( - seen / 0.72 ) ) * envMapIntensity );     // a film's shoulder: facing a lamp the blue stays blue
         ${KEY_SHADOW.replace('SHADED', '0.4')}
       }`);
@@ -401,6 +402,7 @@ function ribbed(base) {
           float open = 1.0 - 0.502 * smoothstep( 0.6, 1.0, abs( f ) );                               // little light reaches the groove
           got += ringRoom( mirrored( normalize( geometryNormal + way * ( vRib * 1.352 * f * abs( f ) ) ), geometryViewDir ) ) * mix( 1.0, open, vRib );
         }
+        iblIrradiance = irradiance = vec3( 0.0 );
         radiance = vec3( got / 8.0 * envMapIntensity );
         reflectedLight.directSpecular = vec3( 0.0 );       // the lamps are in the room already; their own glint takes the ring for smooth and bleaches it
         // the narrow shade along the feet of the markers and the date frame
