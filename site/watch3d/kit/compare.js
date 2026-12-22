@@ -5,6 +5,7 @@
 // The address (the page writes it; docs/watch3d-compare-view.md has the whole table):
 //   ?compare=<watch>,<watch>...   a watch is its id, or id~choice: the reference or the strap it wears, when not its first
 //   &mode=overlay  &turn=free  &view=<name>  &align=middle  &bracelets=off  &night=1
+import { makeList } from '../../js/watch-list.js';
 import { makeBench, VIEWS, ZOOM } from './bench.js';
 import { fullName, makePicker } from './picker.js';
 import { SIZES } from '../sizes.js';
@@ -76,7 +77,9 @@ function sizeWords(id) {
  *           nameOf(id): string, prices(): object | null, ask: object, adding?: boolean, classic: boolean,
  *           glare: boolean, time?: string, date?: string, reducedMotion: boolean,
  *           onAddress(first: string, query: string): void, onLeave(): void, share(button, host): void }} page
- *        watches: the ones the list offers, a family (families, as the stage's) once, with its sizes; ask: as readCompare gives it; adding: open the list at once
+ *        watches: the ones the list offers, a family (families, as the stage's) once, with its sizes; row(id): one as an entry of
+ *                it (js/watch-list.js); count(): how many there are, in words
+ *        ask: as readCompare gives it; adding: open the list at once
  *        prices: the words of js/watch-prices.js, or null until they are there (the document then gets a wbm-prices event)
  *        onAddress: something the address holds has changed; onLeave: the reader has left (the view is gone by then)
  * @returns {Promise<{ close(): void, report(): object }>}
@@ -93,7 +96,7 @@ export async function openCompare(page) {
   const modes = choice('How the watches are shown', [['side', 'Side by side'], ['overlay', 'Overlay']], setMode);
   const link = choice('How they turn', [['on', 'Linked'], ['off', 'Free']], (l) => setLinked(l === 'on'));
   link.el.title = 'Linked: turning or zooming one moves them all. Free: each by itself (L)';
-  const add = button('cmp-add', 'Add a watch', () => openList(list.hidden));
+  const add = button('cmp-add', 'Add a watch', () => openList(!list.shown));
   const bandBtn = button('cmp-band', 'Hide bracelets', () => { bench.bands = !bench.bands; sync(); });
   const nightBtn = button('cmp-lb', 'Night view (N)', () => setNight(!bench.night), icon(MOON, SOLID), 'Night');
   const fullBtn = button('cmp-lb', 'Full screen (F)', toggleFull, icon('M1 4V1h3M8 1h3v3M11 8v3H8M4 11H1V8'), 'Full screen');
@@ -113,41 +116,19 @@ export async function openCompare(page) {
   const aligns = choice('Line the watches up by', [['back', 'Case backs'], ['middle', 'Case middles']], (a) => { bench.align = a; sync(); });
   const legend = el('div', 'cmp-legend'), side = el('div', 'cmp-side', el('div', 'cmp-all', el('p', 'cmp-h', 'Line them up by'), aligns.el), legend);
 
-  // The list to add from.
-  const find = el('input'); find.type = 'search'; find.placeholder = 'Find a watch'; find.setAttribute('aria-label', 'Find a watch');
-  const found = el('div', 'cmp-found'), list = el('div', 'cmp-list', el('div', 'cmp-list-h', el('p', '', 'Add a watch'), button('cmp-lb', 'Close the list', () => { openList(false); refocus(add); }, 'Close')), find, found);
-  list.hidden = true; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Add a watch');
-  // A family is one line with a button for each size; any other watch is one button.
-  const plain = (text) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(), lines = [], rows = [];
-  for (const w of page.watches) {
-    const sizes = w.sizes && w.sizes.length > 1 ? w.sizes : null, line = sizes && el('div', 'cmp-fam', el('span', '', w.name));
-    for (const s of sizes || [{ watch: w.id, name: w.name }]) {
-      const b = button('', `${w.name}, ${s.name}`, () => addWatch(s.watch), el('span', '', s.name));
-      const cost = el('small', 'cmp-cost');
-      b.append(cost, el('small', '', sizes ? sizeWords(s.watch).replace(/^[\d.]+ mm · /, '') : sizeWords(s.watch))); b.removeAttribute('title');
-      if (sizes) line.append(b); else b.removeAttribute('aria-label');
-      rows.push({ b, line, id: s.watch, cost, text: plain(sizes ? `${w.name} ${s.name}` : w.name) });
-    }
-    lines.push(line || rows[rows.length - 1].b);
-  }
-  found.append(...lines);
-  /** What each watch in the list costs, and whether it can be changed. */
-  function priceList() {
-    const P = page.prices();
-    if (P) for (const r of rows) r.cost.textContent = [P.price(r.id), P.choices(r.id) && `Customizable: ${P.choices(r.id)}`].filter(Boolean).join(' · ');
-  }
-  priceList();
-  const onPrices = () => { priceList(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
+  // The list to add from: the page's own (js/watch-list.js), with a field to search in and each watch's size. A family is one
+  // entry, which adds its first size; the others are the first choice in Configure.
+  const list = makeList({
+    anchor: add, host: () => root, title: 'Add a watch', find: true, count: page.count,
+    rows: () => page.watches.map((w) => ({ ...page.row(w.id), value: w.id, more: w.sizes && w.sizes.length > 1 ? `${w.sizes.map((s) => s.name).join(' or ')}, in Configure` : sizeWords(w.id) })),
+    onPick: (id) => addWatch(id),
+    hold: () => !bench.seats.length,   // with nothing to compare yet there is nothing else to do
+    onClose: (why) => { if (why === 'escape' && !bench.seats.length) leave(); },
+  });
+  const onPrices = () => { list.refresh(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
   document.addEventListener('wbm-prices', onPrices);
-  const filter = () => {
-    const words = plain(find.value).split(/\s+/);
-    for (const r of rows) r.b.hidden = !words.every(x => r.text.includes(x));
-    for (const r of rows) if (r.line) r.line.hidden = rows.every(x => x.line !== r.line || x.b.hidden);
-  };
-  find.addEventListener('input', filter);
-  find.addEventListener('keydown', (ev) => { const first = rows.find(r => !r.b.hidden); if (ev.key === 'Enter' && first) first.b.click(); });
 
-  const root = el('div', 'cmp', bar, stage, side, foot, list, live);
+  const root = el('div', 'cmp', bar, stage, side, foot, live);
   root.tabIndex = -1; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', 'Compare watches');
   // Over the whole page, which is out of reach meanwhile.
   const behind = [...document.body.children].filter(e => !e.inert);
@@ -165,7 +146,7 @@ export async function openCompare(page) {
     watcher.disconnect(); document.removeEventListener('keydown', onKey); document.removeEventListener('wbm-prices', onPrices);
     document.removeEventListener('visibilitychange', run); document.removeEventListener('fullscreenchange', syncFull);
     if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
-    bench?.dispose();
+    bench?.dispose(); list.dispose();
     root.remove(); styles.remove();
     for (const e of behind) e.inert = false;
     document.documentElement.classList.remove('comparing');
@@ -317,8 +298,7 @@ export async function openCompare(page) {
   function openList(open) {
     if (open && bench.seats.length >= most) return;
     if (open) openOptions(null);
-    list.hidden = !open; add.setAttribute('aria-expanded', open ? 'true' : 'false');
-    if (open) { find.value = ''; filter(); find.focus({ preventScroll: true }); }
+    if (open) list.open(); else list.close();
   }
   let noted = 0;
   const noteEl = el('p', 'cmp-note'); noteEl.hidden = true; stage.append(noteEl);
@@ -480,7 +460,7 @@ export async function openCompare(page) {
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     if (ev.key === 'Escape') {
       if (ev.defaultPrevented) return;
-      if (!list.hidden && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else leave();
+      if (list.shown && bench.seats.length) { openList(false); add.focus(); } else if (openPicker) openOptions(null); else leave();
       ev.preventDefault(); return;
     }
     if (ev.target.closest('input,select,.watch-opts,.share-pop')) return;
