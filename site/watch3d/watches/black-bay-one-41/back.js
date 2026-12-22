@@ -45,6 +45,8 @@ function coinGeo() {
   return g;
 }
 
+const DOME_R = 130;            // [E] how the flat's light leans: 6 degrees at its edge; the shape itself is flat
+
 export function buildBack({ M, report }) {
   const group = new THREE.Group();
   group.name = 'back';
@@ -52,7 +54,13 @@ export function buildBack({ M, report }) {
   // The flat faces -Z. Grain along U, U along 12 to 6.
   const flat = flatRing(0, FLAT_R, D.backZ, { segs: 240, rings: 8, down: true });
   const p = flat.attributes.position, uv = flat.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getY(i) / BRUSH_TILE, p.getX(i) / BRUSH_TILE);
+  // Its light leans outwards as on a cover worked very slightly domed: dead flat it mirrors one patch of the room and reads as grey paint.
+  const turn = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    uv.setXY(i, p.getY(i) / BRUSH_TILE, p.getX(i) / BRUSH_TILE);
+    turn.set(p.getX(i) / DOME_R, p.getY(i) / DOME_R, -1).normalize();
+    flat.attributes.normal.setXYZ(i, turn.x, turn.y, turn.z);
+  }
   flat.computeTangents();
 
   const rise = BEVEL_Z - D.backZ, run = D.backEdgeR - FLAT_R, bevel = [], sag = 0.03;
@@ -67,10 +75,10 @@ export function buildBack({ M, report }) {
     [[D.backR - 0.2, TOOTH_TOP], [D.backR - 0.17, TOOTH_TOP + 0.03], [D.backR - 0.06, (TOOTH_TOP + RING_Z) / 2], [D.backR - 0.015, RING_Z - 0.1], [D.backR, RING_Z], [D.backR, 0.3]],
   ], { segs: 300, shade: (r, z) => (z > TOOTH_TOP - 0.01 && z < TOOTH_TOP + 0.01 && r < TOOTH_R - 0.1 ? 0.2 : 1) });
 
-  // One flat face mirrors one patch of the room; a slightly rougher satin, a tenth darker, keeps its grain when that patch is a lamp.
+  // A slightly rougher satin, a tenth darker, keeps its grain when a lamp stands behind the reader.
   const satin = M.brushed.clone();
   satin.name = 'case back satin';
-  satin.color.multiplyScalar(0.9); satin.roughness = 0.3; satin.normalScale = new THREE.Vector2(0.55, 0.55);
+  satin.color.multiplyScalar(0.9); satin.roughness = 0.3; satin.normalScale = new THREE.Vector2(1, 1);
   for (const [name, geo, mat] of [['case back flat', flat, satin], ['case back coin edge and bevel', merge([turned.toNonIndexed(), coinGeo()]), M.polishedAO]]) {
     const m = new THREE.Mesh(geo, mat);
     m.name = name;
