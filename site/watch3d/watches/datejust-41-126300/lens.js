@@ -22,6 +22,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { gridGeo } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { calm } from './finish.js';
 
 const GLASS = D.glassTop - D.glassUnder, INDEX = D.glassIndex;   // as lensDepth() in dims.js
 const LIFT = GLASS - GLASS / INDEX;   // the rehaut's foot is lifted with the dial, its top edge, at the crystal, not at all
@@ -111,7 +112,7 @@ function through(m, inside, shared, wall) {
  * meshes that lie wholly on the watch's left are only lifted, and a mesh with userData.plainBeside (a colour) loses its
  * picture beside the lens and keeps it inside.
  */
-export function buildLens({ M, watch, see }) {
+export function buildLens({ M, F, watch, see }) {
   const group = new THREE.Group();
   group.name = 'cyclops';
   const shared = { uLensToWatch: { value: new THREE.Matrix4() }, uLensFromWatch: { value: new THREE.Matrix4() }, uLensOff: { value: 0 } };
@@ -176,7 +177,9 @@ export function buildLens({ M, watch, see }) {
   const dome = (x, y) => z0 + D.lensRise - (x * x + y * y) / (2 * RD);
   const skin = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; group.add(m); return m; };
   const top = M.crystal.clone();
-  top.specularIntensity = 0.32; top.specularColor.setRGB(0.95, 0.98, 1);
+  top.specularIntensity = 0.32; top.specularColor.setRGB(1, 1, 1);
+  top.envMap = F.lensRoom; top.envMapIntensity = 1;
+  calm(top, 1, ' lens');
   // Its ground edge shows as a pale line all round [R]: a bevel that sends back more of the room than a clear face does.
   const edge = M.crystal.clone();
   edge.color.set(0x3c4c66); edge.specularIntensity = 0.6; edge.roughness = 0.4; edge.specularColor.setRGB(1, 1, 1);
@@ -191,7 +194,7 @@ export function buildLens({ M, watch, see }) {
   veil.forEach(([inset, a], k) => outline(inset, N).forEach(([x, y]) => {
     vp.push(D.lensX + x, y, (k ? dome(x, y) : dome(...lip[0]) - 0.1) - 0.02);
     const up = Math.min(1, Math.max(0, (y / D.lensHalfY + 0.15) / 0.8));
-    vc.push(0, 0, 0, a + 0.075 * up * up * (3 - 2 * up));
+    vc.push(0, 0, 0, a + 0.055 * up * up * (3 - 2 * up));
   }));
   for (let k = 0; k + 1 < veil.length; k++) for (let i = 0; i < N; i++) { const p = k * N + i, q = k * N + (i + 1) % N; vi.push(p, q, p + N, q, q + N, p + N); }
   const vg = new THREE.BufferGeometry();

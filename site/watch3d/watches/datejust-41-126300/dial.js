@@ -338,7 +338,7 @@ const DATE = {
   9: [0.92, S6],
 };
 const DATE_PV = 0.2, DATE_PH = 0.176, DATE_GAP = 0.105;   // NOT IN DIMS: [R] F through the lens, 0.34, 0.30 and 0.18, over 1.7
-const DISC = { w: 3.3, h: 2.2, ground: '#e6e6e4' };   // NOT IN DIMS: the ground, [R] F: 236 beside a dial of 252
+const DISC = { w: 3.3, h: 2.2, ground: '#e3e6ea' };   // NOT IN DIMS: the ground, [R] F: 236 beside a dial of 252; a touch cool, as the studio's light is warm here
 function paintDate(c, day) {
   const x = c.getContext('2d'), k = c.width / DISC.w, H = D.dateH;
   x.setTransform(1, 0, 0, 1, 0, 0);

@@ -90,10 +90,11 @@ export function makeFinish(M, rooms) {
   // --- case and crown: polished lug tops and flanks, both in the case's room ---
   F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
   F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading
+  F.lensRoom = rooms.lens;
   F.crown = tint(steel(M.polished, rooms.crown), 0xe9eaeb);
   F.crownAO = tint(steel(M.polishedAO, rooms.crown), 0xe9eaeb);
   // --- the bezel's smooth ring ---
-  F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 0.88);
+  F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 1);
   // --- the bracelet: polished centre row (tops), polished sides of the outer rows ---
   F.linkTop = calm(tint(steel(M.polishedAO, rooms.band, { roughness: 0.05 }), 0xeff0f1), 0.7);
   F.linkSide = tint(steel(M.polishedAO, rooms.side), 0xf0f1f2);

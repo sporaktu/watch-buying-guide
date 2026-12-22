@@ -16,7 +16,10 @@ const SEGS = 320;
 // NOT IN DIMS: the crest's radius. F has the line between slope and bevel at 16.80 to 16.90 on seven radii (dims: 17.0).
 const CREST_R = 16.88;
 const BOW = 0.04;            // [R] S: how far the slope stands out over a straight line, in its middle
-const BEVEL_Z = 7.8;         // [E] foot of the inner bevel, at bezelInnerR
+// NOT IN DIMS: the inner bevel's foot. On F the bevel runs in to r 16.55 and leaves only a hairline beside the crystal, so it
+// ends in a small lip that stands a little inside the wall at bezelInnerR (16.6).
+const LIP_R = 16.56;
+const BEVEL_Z = 7.8;         // [E] the lip's height
 const SLIT_R = 19.2;         // [E] the wall under the foot
 const FOOT_Z = 5.56;         // [E] the inner wall ends here, over the seat's floor and well below the ledge
 const ROUND = { edge: 0.15, turn: 0.05, crest: 0.045, foot: 0.05 };   // [R] S, edge; [E] the others: they read as lines on F
@@ -50,7 +53,7 @@ function round([r, z], a0, a1, rad, n) {
 
 /** The bezel's section from its foot over the crest to the foot of the inner wall, in runs that share a tone. */
 function section() {
-  const base = [D.bezelBaseR, D.bezelZ0], turn = [D.bezelTurnR, D.bezelTurnZ], crest = [CREST_R, D.bezelTop], low = [D.bezelInnerR, BEVEL_Z];
+  const base = [D.bezelBaseR, D.bezelZ0], turn = [D.bezelTurnR, D.bezelTurnZ], crest = [CREST_R, D.bezelTop], low = [LIP_R, BEVEL_Z];
   // the widest point's corner stands out a little, so that its round reaches bezelR
   let edge = [D.bezelR, D.bezelEdgeZ], skirt, band;
   for (let i = 0; i < 6; i++) {
@@ -72,7 +75,7 @@ function section() {
     slope,
     crest: round(crest, chord - swing, bevel, ROUND.crest, 4),
     bevel: [...round(low, bevel, -90, ROUND.foot, 3)],
-    wall: [[D.bezelInnerR, BEVEL_Z - 0.2, -90], [D.bezelInnerR, FOOT_Z, -90]],
+    wall: [[D.bezelInnerR, BEVEL_Z - 0.12, -90], [D.bezelInnerR, FOOT_Z, -90]],
   };
 }
 
@@ -84,7 +87,8 @@ function turned(rows, segs = SEGS) {
       const t = TAU * (j % segs) / segs, c = Math.cos(t), s = Math.sin(t), g = light ? light(360 * j / segs) : 1;
       P.push(r * c, r * s, z); N.push(Math.sin(a * DEG) * c, Math.sin(a * DEG) * s, Math.cos(a * DEG));
       C.push(g, g, g); U.push(j / segs, i / rows.length);
-      if (i && j && (r !== rows[i - 1][0] || z !== rows[i - 1][1])) {   // two rows in one place are only a change of grey const q = i * w + j; idx.push(q - 1 - w, q - w, q, q - 1 - w, q, q - 1); }
+      // two rows in one place are only a change of grey, with no face between them
+      if (i && j && (r !== rows[i - 1][0] || z !== rows[i - 1][1])) { const q = i * w + j; idx.push(q - 1 - w, q - w, q, q - 1 - w, q, q - 1); }
     }
   });
   const g = new THREE.BufferGeometry();
@@ -107,7 +111,7 @@ function bezelGeometry() {
   // what the room gives straight down there is 0.6 of white, and the band must also be dark from the side [R, S: black]
   const band = (deg) => Math.min(1, 1.35 * toneAt(BAND, deg)), bevel = (deg) => 0.9 * toneAt(BEVEL, deg);
   return turned([
-    ...lit(s.under, () => 0.05), ...lit(s.skirt, () => 0.32), ...lit(s.band, band), ...lit(s.turn.slice(0, 1), band), ...lit(s.turn.slice(1)), ...lit(s.slope), ...lit(s.crest.slice(0, -1)),
+    ...lit(s.under, () => 0.05), ...lit(s.skirt, () => 0.14), ...lit(s.band, band), ...lit(s.turn.slice(0, 1), band), ...lit(s.turn.slice(1)), ...lit(s.slope), ...lit(s.crest.slice(0, -1)),
     ...lit(s.crest.slice(-1), bevel), ...lit(s.bevel, bevel), ...lit(s.wall, () => 0.05),
   ]);
 }
@@ -115,11 +119,13 @@ function bezelGeometry() {
 // --- the crystal ------------------------------------------------------------------------------------------------------
 // Its section on S: flat to glassFlatR, a quarter of an ellipse to glassEdgeR, upright, then a foot that spreads to glassR beside
 // the bezel. On F the foot's top is the opaque ring at r 16.36 to 16.55 with a dark hairline inside it; the round is clear.
-const RIM_R = 16.35, RIM_Z = 8.06, HAIR = 0.035;
+const RIM_R = 16.35, RIM_Z = 8.06, HAIR = 0.035, LINE_R = 15.98;
 const dome = (n) => Array.from({ length: n + 1 }, (_, i) => {
   const t = Math.PI / 2 * i / n, a = D.glassEdgeR - D.glassFlatR, b = D.glassTop - D.glassEdgeZ;
   return [D.glassFlatR + a * Math.cos(t), D.glassEdgeZ + b * Math.sin(t)];
 });
+
+const domeZ = (r) => D.glassEdgeZ + (D.glassTop - D.glassEdgeZ) * Math.sqrt(Math.max(0, 1 - ((r - D.glassFlatR) / (D.glassEdgeR - D.glassFlatR)) ** 2));
 
 /** The edge as a tint laid over what is behind it: each corner carries its light and how much it covers. */
 function edgeMaterial() {
@@ -139,10 +145,11 @@ function edgeMaterial() {
   });
 }
 
-/** rows of [r, z, light or light(deg), cover] turned as one smooth face. */
+/** rows of [r, z, light, cover], the last two a number or a function of the angle in degrees, turned as one smooth face. */
 function toned(rows, segs = 240) {
   const g = lathe([rows.map(([r, z]) => [r, z])], { segs }), t = [];
-  for (const [, , light, cover] of rows) for (let j = 0; j <= segs; j++) t.push(typeof light === 'function' ? light(360 * j / segs) : light, cover);
+  const at = (v, j) => typeof v === 'function' ? v(360 * j / segs) : v;
+  for (const [, , light, cover] of rows) for (let j = 0; j <= segs; j++) t.push(at(light, j), at(cover, j));
   g.setAttribute('tone', new THREE.Float32BufferAttribute(t, 2));
   return g;
 }
@@ -157,12 +164,18 @@ function crystal(M) {
   ], { segs: 240 });
   const floor = lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.03, D.glassUnder]]], { segs: 160 });
   const rim = (deg) => toneAt(RIM, deg), pale = 0.62;
+  // Under the round, toward 12, F shows a black line at r 15.96 with grey inside it: the top of the engraved ring, seen bent.
+  // It is there from 60 to 120 degrees and faint elsewhere.
+  const top = (deg) => 1 - THREE.MathUtils.smoothstep(Math.abs(deg - 90), 24, 40), line = (deg) => 0.15 + 0.75 * top(deg), inside = (deg) => 0.5 * top(deg);
+  const edgeAt = (r, light, cover) => [r - under, domeZ(r) - under, light, cover];
   const edge = merge([
     toned([[R - under, D.glassUnder + 0.05, 0.3, 0.3], [R - under, RIM_Z - under, 0.3, 0.3]]),
     toned([[R - under, RIM_Z - under, rim, 0.92], [RIM_R, RIM_Z + 0.03 - under, rim, 0.92]]),
     toned([[RIM_R, RIM_Z + 0.03 - under, 0.03, 0.6], [RIM_R - HAIR, RIM_Z + 0.045 - under, 0.03, 0.6]]),
-    toned([[RIM_R - HAIR, RIM_Z + 0.045 - under, pale, 0.25], [E + 0.03, RIM_Z + 0.1, pale, 0.3], [E - under, RIM_Z + 0.2, pale, 0.3],
-      ...dome(10).map(([r, z], i) => [r - under, z - under, pale, 0.28 * (1 - i / 10) ** 1.5])]),
+    toned([[RIM_R - HAIR, RIM_Z + 0.045 - under, pale, 0.25], [E + 0.03, RIM_Z + 0.1, pale, 0.3], [E - under, RIM_Z + 0.2, pale, 0.3], edgeAt(E - 0.03, pale, 0.28), edgeAt(LINE_R, pale, 0.26)]),
+    toned([edgeAt(LINE_R, 0, line), edgeAt(LINE_R - 0.045, 0, line)]),
+    toned([edgeAt(LINE_R - 0.045, 0.17, inside), edgeAt(15.72, 0.17, inside), edgeAt(15.62, 0.17, 0)]),
+    toned([edgeAt(LINE_R - 0.045, pale, 0.2), edgeAt(15.7, pale, 0.12), edgeAt(15.4, pale, 0.04), edgeAt(D.glassFlatR + 0.02, pale, 0)]),
   ]);
   const g = new THREE.Group();
   g.name = 'crystal';
