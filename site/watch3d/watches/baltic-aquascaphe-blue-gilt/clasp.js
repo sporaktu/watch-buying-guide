@@ -87,7 +87,7 @@ function inside(S) {
   S.satin.push(slab(-INX - 0.1, INX + 0.1, BTN.y - 1.3, BTN.y + 1.3, h - 0.45, h + 0.8, 0.5), slab(-2.2, 2.2, BTN.y - 0.2, BTN.y + 1.5, h - 1.95, h - 0.4, 0.8));
   S.satin.push(rod([-INX - 0.1, HOLE.y0, 0], [INX + 0.1, HOLE.y0, 0], 0.5, 0.6, 14));
   // the cover's open ends are closed with dark steel round the band's last beads
-  for (const y of [-13.5, 13.5]) S.core.push(slab(-INX - 0.1, INX + 0.1, y - 0.7, y + 0.7, bow(y) - 1.35, bow(y) + 1.6, 1));
+  for (const y of [-13.5, 13.5]) S.core.push(slab(-7, 7, y - 0.7, y + 0.7, bow(y) - 1.35, bow(y) + 1.3, 1), slab(-INX - 0.1, INX + 0.1, y - 0.65, y + 0.65, bow(y) - 1.3, bow(y) + 0.8, 1));
 }
 
 export function buildClasp({ M, F, renderer, report }) {
@@ -95,9 +95,9 @@ export function buildClasp({ M, F, renderer, report }) {
   group.rotation.y = Math.PI; group.position.set(0, K.y, K.z);
 
   // the cover: middle, bevels, inner skin, the two ends
-  const wide = (n, a, b) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), mid = [[-MID, UP - 0.22], [-MID + 0.015, UP - 0.09], [-MID + 0.07, UP - 0.035], ...wide(28, -MID + 0.15, MID - 0.15).map(x => [x, outZ(x)]), [MID - 0.07, UP - 0.035], [MID - 0.015, UP - 0.09], [MID, UP - 0.22]];
+  const wide = (n, a, b) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), mid = [[-MID, UP - 0.36], [-MID + 0.015, UP - 0.09], [-MID + 0.07, UP - 0.035], ...wide(28, -MID + 0.15, MID - 0.15).map(x => [x, outZ(x)]), [MID - 0.07, UP - 0.035], [MID - 0.015, UP - 0.09], [MID, UP - 0.36]];
   S.satin.push(lid(mid, endY, { ny: 34, grey: (p, i) => (i < 1 || i > mid.length - 2 ? 0.35 : 1) }));
-  const fall = [[MID - 0.04, UP - 0.3], [MID + 0.01, UP - 0.2], ...wide(9, MID + 0.04, X - 0.17).map(x => [x, outZ(x)]), ...[1, 2, 3, 4].map(i => { const a = Math.PI / 2 * i / 4, z = outZ(X - 0.17); return [X - 0.17 + 0.17 * Math.sin(a), z - (z - WALL) * (1 - Math.cos(a))]; })];
+  const fall = [[MID - 0.06, UP - 0.2], [MID + 0.01, UP - 0.185], ...wide(9, MID + 0.04, X - 0.17).map(x => [x, outZ(x)]), ...[1, 2, 3, 4].map(i => { const a = Math.PI / 2 * i / 4, z = outZ(X - 0.17); return [X - 0.17 + 0.17 * Math.sin(a), z - (z - WALL) * (1 - Math.cos(a))]; })];
   for (const s of [-1, 1]) S.bevel.push(lid(s > 0 ? fall : fall.map(([x, z]) => [-x, z]).reverse(), () => E, { ny: 26, near: -E }));
   S.satin.push(lid(wide(24, -INX, INX).map(x => [x, inZ(x)]), (x) => (Math.abs(x) < MID ? endY(x) : E) - 0.01, { ny: 20, flip: true, grey: () => 0.4 }));
   const ends = [...wide(6, -X, -MID - 0.02), ...wide(28, -MID + 0.02, MID - 0.02), ...wide(6, MID + 0.02, X)].map(x => { const a = Math.abs(x); return [x, a > X - 0.17 ? WALL + 0.05 : outZ(x), a >= INX ? WALL - 0.01 : inZ(x)]; });

@@ -32,7 +32,7 @@ const around = (y, z) => Math.atan2(y, z) * 180 / Math.PI, post = (a, to, w) => 
  *  soft slope of light and not one white; a dark belt high and low behind, with a thin bright strip past it. */
 export const beadRoom = (x, y, z) => {
   const a = around(y, z), c = Math.abs(Math.cos(a * Math.PI / 180));
-  let v = (0.98 + 0.68 * c ** 1.3) * (1 - 0.44 * smooth((Math.abs(x) - 0.15) / 0.8));
+  let v = 1.12 * (0.98 + 0.68 * c ** 1.3) * (1 - 0.44 * smooth((Math.abs(x) - 0.15) / 0.8));
   for (const to of [126, -126]) v += (0.045 - v) * post(a, to, 10);
   for (const to of [147, -147]) v += (1.5 - v) * 0.8 * post(a, to, 5);
   return v;
@@ -232,7 +232,7 @@ const low = (y) => Math.max(underZ(y), END.underZ);             // NOT IN DIMS: 
 const arcs = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(Math.PI / 2 * i / n));
 
 function endLink(L) {
-  const S = empty(), J = L.pins[1], zb = END.underZ, foot = (yi, y1) => [0, 1, 2, 3].map(k => { const y = yi + (y1 - yi) * k / 3; return k < 3 ? [y, low(y)] : [y, low(y), true]; }), front = (z) => J[0] - Math.sqrt(FRONT_R ** 2 - (z - J[1]) ** 2);
+  const S = { ...empty(), gap: [] }, J = L.pins[1], zb = END.underZ, foot = (yi, y1) => [0, 1, 2, 3].map(k => { const y = yi + (y1 - yi) * k / 3; return k < 3 ? [y, low(y)] : [y, low(y), true]; }), front = (z) => J[0] - Math.sqrt(FRONT_R ** 2 - (z - J[1]) ** 2);
   const top = (y, yi, d) => { const a = endTop(yi) - d, m = 8, r = []; for (let k = 1; k < m; k++) { const q = y + (yi + 0.12 - y) * k / m; r.push([q, endTop(q) - d]); } r.push([yi + 0.12, endTop(yi + 0.12) - d], [yi + 0.03, a - 0.03], [yi, a - 0.12, true]); return r; };
   // the far end: from the nose (yn, zn) round to the top at yk; then along the top to the case
   const roll = (yn, zn, yk, p, d, pull) => arcs(9, (t) => { const c = Math.cos(t) ** (2 / p), y = yk + (yn - yk) * c; return [y - d * pull * c, zn + (endTop(y) - d - zn) * Math.sin(t) ** (2 / p)]; });
@@ -253,6 +253,12 @@ function endLink(L) {
   const tongue = (x, d, a) => { const yi = inner(x), q = 1.1 * (1 - Math.max(0, 1 - Math.abs(a) ** 2.3) ** (1 / 2.3)), yk = 21.7 - 0.45 * q; return [...foot(yi, front(zb) - q), ...face4(zb + 0.05, 0.85).map(([y, z]) => [y - q, z]), ...roll(23.1 - q, 0.85, yk, 2.2, d, 0.1), ...top(yk, yi, d)]; };
   const stub = (x, d) => { const yi = inner(x), z = endTop(STUB_Y) - d; return [...foot(yi, 20.65), [20.65, 0.05, true], [STUB_Y, 0.12, true], [STUB_Y, z - 0.12], [STUB_Y - 0.03, z - 0.03], ...top(STUB_Y - 0.12, yi, d)]; };
   MIDS.forEach((m, k) => { const q = body(tube(m), k % 2 ? tongue : stub, k % 2 ? () => 1 : (y, z) => (y > STUB_Y - 0.01 && z > low(y) + 0.05 ? 0.12 : 1), { tone: rolled, cap: 0.3 }); S.polished.push(q.skin); S.brushed.push(...q.ends); });
+  // the notch each first bead lies in: shadow on the stub's end and on its floor, just over the spring bar. Not dark steel: at a
+  // flat angle that mirrors too, and went light from the front
+  for (const m of [MIDS[0], MIDS[2], MIDS[4]]) {
+    const xs = tube(m), y = STUB_Y + 0.025;
+    S.gap.push(sheet(grid(xs.length, 2, (i, j) => [xs[i][0], y, j ? 1.2 : endTop(STUB_Y) - xs[i][1] - 0.1])), sheet(grid(2, 2, (i, j) => [m + (i ? 1 : -1) * (B.bead / 2 + 0.03), j ? 22.2 : STUB_Y, 1.32])));
+  }
   // dark steel behind the hairlines between them
   S.core.push(body([[-5.7, 0], [-3, 0], [0, 0], [3, 0], [5.7, 0]], (x) => { const yi = inner(x) + 0.04; return [[yi, low(yi) + 0.08], [20.0, low(20) + 0.08], [20.0, 1.7], [yi, 1.7]]; }, () => 0.4).skin);
   S.core.push(slab(-B.beadsX - 0.1, B.beadsX + 0.1, 20.6, 22.7, -0.75, 0.0, 0.4));
@@ -263,7 +269,7 @@ export function buildBracelet({ F = {}, renderer, report }) {
   report.warnings = report.warnings || [];
   const group = new THREE.Group(), S = solveBand(); group.name = 'bracelet';
   report.bracelet = bandReport(S);
-  const own = steels(F, renderer), finish = { brushed: own.satin, polished: own.bead, core: F.core };
+  const own = steels(F, renderer), finish = { brushed: own.satin, polished: own.bead, core: F.core, gap: F.gap };
   // the pins show on the 9 o'clock side of both halves (bor-2, bor-3), the arrows on the 3 o'clock side
   for (const [name, L] of Object.entries(S.halves)) {
     const half = new THREE.Group(), Q = halfBand(L, name, name === '6' ? 1 : -1), E = endLink(L);
@@ -276,7 +282,7 @@ export function buildBracelet({ F = {}, renderer, report }) {
     if (room < 0.06) say(`two edge links are only ${room.toFixed(2)} mm apart`);
     if (reach > FRONT_R - 0.05) say('the first link touches the end link');
     for (const t of checkBand(L, { outer: edges, centre: [...put('A', PROFILE.bead), ...put('B', PROFILE.bead)], thickness: B.up + B.down, from: 1.2 }).failures) say(t);
-    for (const k of Object.keys(finish)) half.add(part(merge([...Q[k], ...E[k]]), finish[k], `bracelet ${k}`));
+    for (const k of Object.keys(finish)) half.add(part(merge([...(Q[k] || []), ...E[k]]), finish[k], `bracelet ${k}`, { cast: k !== 'gap' }));
     group.add(half);
   }
   return { group, dispose: own.dispose };

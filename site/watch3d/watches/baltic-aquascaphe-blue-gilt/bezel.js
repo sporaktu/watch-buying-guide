@@ -83,7 +83,7 @@ export async function buildBezel({ M, F, report }) {
   };
   const shade = (r) => { const q = Math.min((r - FACE.r0) / 0.24, (FACE.r1 - r) / 0.16); return 0.42 + 0.58 * Math.min(1, Math.max(0, q)); };   // [R] darker just inside each edge
   const rows = []; for (const r of [18.4, 18.32, 18.24, 17.8, 17.2, 16.6, 16.22, 16.1, 15.98]) rows.push([r, faceZ(r)]);
-  ring.add(part(lathe([rows], { segs: SEG, shade }), glass('face', '#000928', '#001535', '#08395b'), 'bezel insert', { cast: false }));
+  ring.add(part(lathe([rows], { segs: SEG, shade }), glass('face', '#000928', '#001535', '#073352'), 'bezel insert', { cast: false }));
   const outer = [[18.53, 8.42], [FACE.r1, FACE.z1]], inner = [[FACE.r0, FACE.z0], [15.74, 8.78]];
   ring.add(part(lathe([outer, inner], { segs: SEG, shade: () => 1 }), glass('edge', '#00182f', '#062a44', '#123f5c'), 'bezel insert edges', { cast: false }));
 
