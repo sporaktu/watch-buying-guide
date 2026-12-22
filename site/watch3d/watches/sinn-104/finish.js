@@ -17,39 +17,45 @@ export const css = c => '#' + c.toString(16).padStart(6, '0');
 /** Night: every lume field glows the same green (the maker's night picture and a photograph): indices, hands, triangle. */
 export const GLOW = { color: '#26e08a', strength: 0.3 };
 
-const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
-const band = (v, at, half, ease) => soft(at - half - ease, at - half, v) * (1 - soft(at + half, at + half + ease, v));
+const GLSL = `
+  float easeIn( float a, float b, float v ) { float t = clamp( ( v - a ) / ( b - a ), 0.0, 1.0 ); return t * t * ( 3.0 - 2.0 * t ); }
+  float band( float v, float at, float halfWidth, float ease ) { return easeIn( at - halfWidth - ease, at - halfWidth, v ) * ( 1.0 - easeIn( at + halfWidth, at + halfWidth + ease, v ) ); }`;
 
 /**
- * What the polished case mirrors. A STATED TRICK: the kit's studio is dark to left and right, which turns this watch's broad
- * flat lug sides and its flank black, where every photograph has them pale with soft dark bands. This room is a light grey
- * tent: darker behind the watch, so that a lug's side stands off from its top; a grey patch straight out to each side, which
- * draws the dark band down the middle of the flank and the dark flat of the crown guards; a dark line low down toward the
- * viewer; and dark poles. It is nowhere black.
+ * What the polished steel mirrors: light(d) for a direction d in the watch's axes, as GLSL.
+ *
+ * case: a STATED TRICK. The kit's studio is dark to left and right, which turns this watch's broad flat lug sides and its
+ * flank black, where every photograph has them pale with soft dark bands. This room is a light grey tent: darker behind the
+ * watch, so that a lug's side stands off from its top; a grey patch straight out to each side, which draws the dark band down
+ * the middle of the flank and the dark flat of the crown guards; a dark line low down toward the viewer; and dark poles. It
+ * is nowhere black.
+ *
+ * pad: slanting light and dark bands round the watch, 60 degrees from one to the next, so that every pad of the bracelet
+ * shows a pale part and a dark part with an edge between them, as in the photographs.
  */
-function caseLight(x, y, z) {
-  let v = 0.9 - 0.48 * soft(0.25, 0.85, -z) + 0.08 * soft(0.2, 0.8, y);
-  v *= 1 - 0.76 * soft(0.75, 0.95, Math.abs(x)) * band(y, 0, 0.12, 0.28);
-  v *= 1 - 0.66 * band(z, 0.3, 0.035, 0.05);
-  v *= 1 - 0.55 * band(Math.abs(y), 0.72, 0.05, 0.06);
-  return v;
-}
+const LIGHTS = {
+  case: `${GLSL}
+  float light( vec3 d ) {
+    float v = 0.9 - 0.48 * easeIn( 0.25, 0.85, - d.z ) + 0.08 * easeIn( 0.2, 0.8, d.y );
+    v *= 1.0 - 0.76 * easeIn( 0.75, 0.95, abs( d.x ) ) * band( d.y, 0.0, 0.12, 0.28 );
+    v *= 1.0 - 0.66 * band( d.z, 0.3, 0.035, 0.05 );
+    return v * ( 1.0 - 0.55 * band( abs( d.y ), 0.72, 0.05, 0.06 ) );
+  }`,
+  pad: `${GLSL}
+  float light( vec3 d ) {
+    float u = fract( atan( d.z, d.y ) / 1.04719755 + 0.62 * d.x + 6.3 );
+    return 0.17 + 0.78 * easeIn( 0.02, 0.12, u ) * ( 1.0 - 0.35 * easeIn( 0.12, 0.6, u ) ) * ( 1.0 - easeIn( 0.62, 0.84, u ) );
+  }`,
+};
 
-/**
- * What the bracelet's polished pads mirror: slanting light and dark bands round the watch, 60 degrees from one to the next,
- * so that every pad shows a pale part and a dark part with an edge between them, as in the photographs.
- */
-function padLight(x, y, z) {
-  const u = (Math.atan2(z, y) / (Math.PI / 3) + 0.62 * x + 6.3) % 1;
-  return 0.17 + 0.78 * soft(0.02, 0.12, u) * (1 - 0.35 * soft(0.12, 0.6, u)) * (1 - soft(0.62, 0.84, u));
-}
-
-/** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
+/** A small room painted by one of LIGHTS, as a map to mirror. The caller disposes of it. */
 function makeRoom(renderer, light) {
-  const ball = new THREE.SphereGeometry(10, 384, 192), p = ball.attributes.position, c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) c.fill(light(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10), i * 3, i * 3 + 3);
-  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
+  const ball = new THREE.SphereGeometry(10, 64, 32), paint = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, toneMapped: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir;${light}
+      void main() { gl_FragColor = vec4( vec3( light( normalize( vDir ) ) ), 1.0 ); }`,
+  });
   const scene = new THREE.Scene();
   scene.add(new THREE.Mesh(ball, paint));
   const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
@@ -57,14 +63,47 @@ function makeRoom(renderer, light) {
   return target;
 }
 
+/**
+ * Polished steel that no light turns black. The display case, the light readers see, takes a watch's own room away and
+ * brings one that is nearly black between its lamps: whole pads and lug tops went black there. In the case this steel keeps
+ * a dim copy of its own room under the lamps: LEAST where that room is darkest, up to LEAST + SHAPE where it is brightest,
+ * times the painted shade, so that seams stay dark. The lamps still flash far over it.
+ * Off in the classic light and at full night, where the steel has its own room, and on the wrist, which is lit all round (its
+ * arm is a child of the scene named 'wrist'). As night falls it fades with the case: envMapIntensity is CASE_DAY there by day.
+ * A class, not an onBeforeCompile, because clones must keep it (case.js turns the room for each lug). A clone made rough is
+ * matt, and goes without.
+ */
+const LEAST = 0.165, SHAPE = 0.13, SPARKLE = 1.6, CASE_DAY = SPARKLE / 8;   // 8: GAIN in kit/display.js
+class CaseSteel extends THREE.MeshPhysicalMaterial {
+  constructor() { super(); this.light = ''; this.own = null; this.fill = { value: 0 }; }
+  copy(from) {
+    super.copy(from);
+    if (from.light) { this.light = from.light; this.own = from.own; }
+    return this;
+  }
+  onBeforeRender(renderer, scene) {
+    const off = this.envMap === this.own || this.roughness >= 0.2 || scene.children.some(o => o.name === 'wrist');
+    this.fill.value = off ? 0 : Math.min(1, this.envMapIntensity / CASE_DAY);
+  }
+  onBeforeCompile(shader) {
+    shader.uniforms.caseFill = this.fill;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float caseFill;${this.light}`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+        vec3 least = caseFill * ( ${LEAST.toFixed(3)} + ${SHAPE.toFixed(3)} * pow2( light( ray ) ) ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least ); }`);
+  }
+  customProgramCacheKey() { return 'sinn-104 case steel' + this.light; }
+}
+
 /** The materials. renderer may be missing (node): then the polished steels mirror the studio like the kit's. */
 export function makeFinish(M, renderer) {
-  const F = {}, rooms = renderer ? { case: makeRoom(renderer, caseLight), pad: makeRoom(renderer, padLight) } : {};
+  const F = {}, rooms = renderer ? { case: makeRoom(renderer, LIGHTS.case), pad: makeRoom(renderer, LIGHTS.pad) } : {};
   const steel = (base, room) => {
-    const m = base.clone();
-    if (rooms[room]) { m.envMap = rooms[room].texture; m.envMapIntensity = 1; }
+    const m = rooms[room] ? new CaseSteel().copy(base) : base.clone();
+    if (rooms[room]) { m.light = LIGHTS[room]; m.envMap = m.own = rooms[room].texture; m.envMapIntensity = 1; }
     m.color.set(0xeeeff0); m.roughness = 0.04;
-    m.userData.sparkle = { room: 'sharp', strength: 1.6 };   // in the display case: enough of its dim room that no lug goes black
+    m.userData.sparkle = { room: 'sharp', strength: SPARKLE };
     return m;
   };
   F.steel = steel(M.polished, 'case');        // polished: mid-case, lugs, guards, crown, the bezel ring, the crystal's ring

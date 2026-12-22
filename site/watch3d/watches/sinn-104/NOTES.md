@@ -80,7 +80,7 @@ One: the H-link bracelet of the listing. The maker also sells the watch on leath
 
 ## Tricks, stated
 
-- **The case, the bezel's steel and the pads mirror rooms painted for them** (`caseLight` and `padLight` in `finish.js`). In the
+- **The case, the bezel's steel and the pads mirror rooms painted for them** (`LIGHTS` in `finish.js`). In the
   kit's studio, dark to left and right, this watch's broad flat lug sides and its flank went black, where every photograph
   has them pale with soft dark bands. For the lug tops and the steep facets round them the room is turned again
   (`case.js`). The display-case light puts its own room in place of these.
@@ -93,9 +93,14 @@ One: the H-link bracelet of the listing. The maker also sells the watch on leath
 
 ## Light
 
-Tuned in the classic light, then looked at in the display-case light, which is what readers see. The polished steels
-carry the sparkle tag at strength 1.6 in the sharp room: at 1 a lower lug and two pads fell to 30 of 255 in the front view. This
-is a stated trick, and it does nothing in the classic light. Pads still go dark at some angles, as polished steel does.
+Tuned in the classic light, then looked at in the display-case light, which is what readers see.
+
+STATED TRICK: no polished face goes black in the display case. The case takes a watch's own reflection room away and brings one
+that is nearly black between its lamps, and there whole pads and the lower lug tops fell to about 50 of 255 on a page of 14. The
+polished steels (`CaseSteel` in `finish.js`) keep a dim copy of their own room under the lamps, which still flash far over it. It
+is off in the classic light, at full night and on the wrist, fades with the case as night falls, and is multiplied by the painted
+shade, so seams stay dark. It is a class so that the lugs' own copies of the steel keep it. The rooms are written once, as shader
+text, for the baked map and for this. The steels also carry the sparkle tag at strength 1.6 in the sharp room.
 
 The dial and the day and date discs carry their own smaller copies (`smaller` in `dial.js`): left to the graphics card, thin
 black print on bright white turned grey at the page's size.
@@ -119,8 +124,7 @@ black print on bright white turned grey at the page's size.
 - **The clasp does not open and the quick adjustment does not slide.** The parts are there, closed and at the short end.
 - **The crystal does not bend light,** so the dial's edge does not swell or double at a slant as on the real domed sapphire.
 - **The dealer's own page says nothing of the rotor's colour.** If a rhodium one is ever delivered, the maker's render was right.
-- **In the display-case light the lower lug tops are dark grey from the front.** In the classic light the lugs and the bezel's
-  teeth come close to the pale page behind them.
+- **In the classic light the lugs and the bezel's teeth come close to the pale page behind them.**
 - **Small glints on the lip of the crown's recess,** seen only from very near.
 - **The bezel's block at 45 is centred;** on the maker's picture it sits about 0.1 mm to one side.
 - **The first joint may sit up to 0.7 mm too near the case.** One photograph suggests y 24.2 against the 23.45 built.

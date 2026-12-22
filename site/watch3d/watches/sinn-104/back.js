@@ -246,7 +246,7 @@ function engrave(ring, cut, loops, h, near, half) {
   for (const l of loops) if (polyArea(l) < 0) ring.flat(l.slice().reverse(), [], h, 1, near);
 }
 
-export function buildBack({ M, report }) {
+export function buildBack({ M, F = {}, report }) {
   const warn = line => report.warnings.push(`back: ${line}`);
   const group = new THREE.Group(), seen = new THREE.Group();
   seen.name = 'back, as seen from behind';
@@ -343,8 +343,8 @@ export function buildBack({ M, report }) {
   // ---- the window's seat, polished: a flat under the glass's edge and a wall down past the rotor
   const under = GLASS_H - GLASS_THICK;
   mesh(lathe([[[inside + 0.1, under], [SEAT[0] + 0.05, under]], [[SEAT[0] + 0.05, under], [SEAT[0], under - 0.05]], [[SEAT[0], under - 0.05], [SEAT[1], -1.9]]], {
-    segs: 240, shade: (r, z) => (z < under - 0.1 ? 0.3 : 0.8),
-  }), M.polishedAO, 'back seat');
+    segs: 240, shade: (r, z) => (z < under - 0.1 ? 0.6 : 0.9),
+  }), F.steelAO || M.polishedAO, 'back seat');
 
   // ---- the window: flat, with a ground bevel round it that shows as a pale ring in every picture
   const pane = M.crystal.clone();
