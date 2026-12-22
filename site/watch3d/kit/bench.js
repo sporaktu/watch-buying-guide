@@ -19,6 +19,7 @@ import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { makeOverlay } from './overlay.js';
 import { makeLamps, makeClock, clearGlass, freeGroup, optionsOf, pixelRatioFor, texturesOf } from './stage.js';
+import { pickQuality, watchOver, holdTo, forgetPictures } from './quality.js';
 
 export const FAR = 1200;                      // mm from the camera to the point looked at
 const DEPTH = 220;                            // mm drawn in front of that point and behind it
@@ -64,6 +65,8 @@ export async function makeBench(canvas, options) {
   await document.fonts.load('600 40px Jost');
   const reduced = !!options.reducedMotion, frozen = !!options.time, clock = makeClock(options.time, options.date);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
+  const quality = pickQuality(), endWatch = watchOver();   // full on a desktop; lighter on a phone or a tablet
+  holdTo(renderer, quality);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -75,12 +78,12 @@ export async function makeBench(canvas, options) {
   const deaf = Object.create(renderer, { domElement: { value: document.createElement('canvas') } });
 
   const scene = new THREE.Scene(), root = new THREE.Group();
-  const dayRoom = scene.environment = makeEnvironment(renderer, 512);
+  const dayRoom = scene.environment = makeEnvironment(renderer, quality.room);
   scene.add(root);
   const camera = new THREE.PerspectiveCamera(4, 1, FAR - DEPTH, FAR + DEPTH);
-  const { lamps, kitLight } = makeLamps(scene, 2048);
-  const night = makeNight({ renderer, scene, camera, lamps }), display = makeDisplay({ renderer, scene });
-  display.allowGlare(options.glare !== false);
+  const { lamps, kitLight } = makeLamps(scene, Math.min(2048, quality.shadow || 2048));
+  const night = makeNight({ renderer, scene, camera, lamps }), display = makeDisplay({ renderer, scene, room: quality.room });
+  display.allowGlare(options.glare !== false && quality.glare);
   const M = makeMaterials(renderer);
   clearGlass(M);
   const shared = new Set([dayRoom]);
@@ -440,7 +443,7 @@ export async function makeBench(canvas, options) {
   function stop() { cancelAnimationFrame(raf); raf = 0; }
   function resize(w, h, anew) {
     if (!w || !h || (!anew && w === size.w && h === size.h && size.dpr === window.devicePixelRatio)) return;
-    Object.assign(size, { w, h, dpr: window.devicePixelRatio, ratio: pixelRatioFor(w, h) * size.cut });
+    Object.assign(size, { w, h, dpr: window.devicePixelRatio, ratio: pixelRatioFor(w, h, quality) * size.cut });
     renderer.setPixelRatio(size.ratio);
     renderer.setSize(w, h, false);
     dirty = true;
@@ -499,6 +502,7 @@ export async function makeBench(canvas, options) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      endWatch();
       stop();
       night.adopt(null); display.bare();
       for (const s of seats.splice(0)) { s.gone = true; if (s.free && s.group) s.free(); }
