@@ -120,3 +120,25 @@ export function makeFinish(M, rooms) {
   F.lume.userData.lume = { ...LUME };
   return F;
 }
+
+// The gold of a two-metal watch. On Rolex's pictures the four metals mirror one and the same scene: black stays black, and the
+// brightest places are nearly white with a tint. So gold is this watch's steel with its colour changed, and nothing else.
+const GOLD = { white: '#f3efe9', yellow: '#f3d08c', everose: '#f2bfa6' };   // [E] fitted to the front pictures
+// What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
+const WORN = {
+  white: ['bezel'],
+  yellow: ['bezel', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
+  everose: ['bezel', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
+};
+/** The finishes for a watch in this metal: F itself for steel, otherwise F with its gold parts' materials in the metal's colour. */
+export function inMetal(F, metal) {
+  if (!WORN[metal]) return F;
+  const G = Object.create(F);
+  G.made = WORN[metal].map((key) => {
+    const from = F[key], m = from.clone();      // clone() leaves out what was written into the shader
+    m.onBeforeCompile = from.onBeforeCompile; m.customProgramCacheKey = from.customProgramCacheKey;
+    m.color.set(GOLD[metal]);
+    return (G[key] = m);
+  });
+  return G;
+}
