@@ -27,7 +27,7 @@ export const DIGITS = [
   { name: 'middle', start: [108, -7.5, 10.6], bones: [48, 30, 26], bend: [31, 80, 107], lean: 14, draw: 0, fat: 1.03, nail: [6.7, 6] },
   { name: 'ring', start: [101.5, 13.5, 9.2], bones: [44, 28, 26], bend: [35, 90, 119], lean: 17.5, draw: -0.04, fat: 0.97, nail: [6.4, 5.7] },
   { name: 'little', start: [92, 31.5, 5.2], bones: [35.5, 21, 23], bend: [35, 88, 117], lean: 25, draw: -0.1, fat: 0.85, nail: [5.2, 4.6] },
-  { name: 'thumb', thumb: true, line: [[27, -14, -8], [66, -29, -16.5], [96, -34.5, -26], [122, -32, -36]], up: [0.25, -0.8, 0.55], fat: 1, nail: [7.4, 7.3] },
+  { name: 'thumb', thumb: true, line: [[27, -14, -7], [68, -26, -14.5], [98, -32, -24.5], [124, -30.5, -35]], up: [0.25, -0.8, 0.55], fat: 1, nail: [7.4, 7.3] },
 ];
 const BAND = 0.66;       // where on its finger's first bone the wedding band sits
 

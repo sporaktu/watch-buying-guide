@@ -17,7 +17,7 @@ const bell = (v, s) => exp(-0.5 * (v / s) ** 2);
 // hand, and the back of it goes on into the back of the hand without a step.
 const ALONG = [
   [-330, 50.5, 44, 2.05, 0, -9], [-215, 46, 40, 2.1, 0, -8], [-130, 39.5, 33.2, 2.25, 0, -5.6], [-76, 34.4, 28.6, 2.5, 0, -3], [-52, 32.2, 26.6, 2.85, 0, -1.2], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
-  [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [46, 31.3, 24.2, 2.95, 0.3, 0.6], [64, 33.8, 20.8, 2.65, 1.8, 1.6], [81, 36.8, 17.6, 2.5, 2.8, 2], [98, 39, 15, 2.5, 3.2, 2], [130, 39, 14, 2.5, 3.2, 2],
+  [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [46, 32.4, 25.2, 2.9, 0, 0.2], [64, 34.6, 22.8, 2.6, 0.6, 1], [81, 36.8, 18.4, 2.5, 2.2, 1.8], [98, 39, 15, 2.5, 3.2, 2], [130, 39, 14, 2.5, 3.2, 2],
 ];
 function section(x) {
   let i = 0; while (i < ALONG.length - 2 && x > ALONG[i + 1][0]) i++;
@@ -55,7 +55,7 @@ const KNUCKLES = digits.slice(0, 4).map(f => f.joints[0]), [T0, T1, T2] = digits
 const metacarpals = KNUCKLES.map((k, i) => cone([40, [-13, -4.5, 5, 14][i], 7], [k[0] - 3, k[1], k[2] - 0.3], 11, 10 * digits[i].fat));
 const heads = KNUCKLES.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15, 10.2 * digits[i].fat, 10.6 * digits[i].fat]));
 const pads = KNUCKLES.map((k, i) => ball([k[0] - 4, k[1], k[2] - 9], [15, 11, 10]));
-const ballOfThumb = cone([36, -16, -7], [T1[0] - 1, T1[1] + 1.2, T1[2]], 13.5, 11.6), heel = ball([70, 25.5, -7], [34, 12.5, 14.5]);
+const ballOfThumb = cone([36, -16, -7], [T1[0] - 1, T1[1] + 1.2, T1[2]], 12.5, 11.2), heel = ball([74, 25, -6.5], [38, 12.5, 13.5]);
 const between = cone([50, -20, -4], [86, -27, 0], 11.5, 9.5), web1 = cone([T1[0] + 6, T1[1] + 1, T1[2] + 6], [91, -29, -1], 7.5, 7);   // the muscle and the fold between thumb and forefinger
 // the folds between the fingers: a little way out from the knuckles, lower on the palm's side than on the back
 const webs = [0, 1, 2].map(i => { const a = digits[i], b = digits[i + 1], p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 2.5); }; return cone(p(a, 0.3), p(b, 0.3), 6.2, 6.2); });
