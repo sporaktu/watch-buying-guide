@@ -49,3 +49,38 @@ no date, and nothing on the watch can be pressed.
 ## Lume
 
 None. Nothing on the watch glows, so the night view shows only its outline.
+
+## Strap
+
+Glossy black leather, 18 mm at the lugs and 16.4 at the buckle, in two thick padded pieces, embossed with long wavering rows of small scales
+(eight rows between the stitch lines, each scale 0.7 to 0.95 mm long, larger beside the lugs). A pale tan lining, a row of black thread along
+each edge, nine punched holes, two loops, the small steel knobs of the quick-release bars on the inside, and a polished pin buckle with a broad
+bowed front bar. Where the strap runs, how thick it is and where everything sits is `band.js`, which checks itself: the case, the hole in use,
+the loops, the tip, and that the strap stays within 0.25 mm of the rigid buckle.
+
+The loop is as long as a 193 mm wrist needs, so the strap closes on its seventh hole. Seven holes can be counted in a picture; the last two and
+the strap's length are worked out from the maker's range of wrists, 150 to 205 mm.
+
+## Tricks, stated
+
+- **Polished steel** mirrors a mostly empty room here, and faces turned from every lamp would go black. Their darkest reflections are lifted to a
+  room of white cloth, bright to the sides and darker towards the viewer, as in the maker's pictures (`lifted()` in `finish.js`). Brighter
+  reflections are untouched, and at night the lift goes out.
+- **The dial's sunray** is worked out in the shader between tones measured on the pictures, following the page's lamps and the eye, so it neither
+  bleaches nor goes flat. The two fans therefore stand about 30 degrees from where the maker's lamps put them.
+- **The grey ends of the 12, the 6 and the bars beside them**, where the real ones mirror the bright rim, are painted, so they do not move with the view.
+- **The crystal** is two clear shells and a thin grey body, not a refracting block: the dial does not swell under it as it does on the real watch.
+- **The strap** gets some scattered light of its own (`scattered()` in `finish.js`), without which the page's lamps leave its lower half nearly black.
+- **The stamped letters** on the back are relief in the surface's light and shade, not cut into its outline.
+
+## Light
+
+Unchanged: no `about.light`. The dial keeps its silver in the studio light and in the display case. `about.views` moves the three-quarter, back and
+clasp cameras out a little, because the strap is as long as a 193 mm wrist needs and the kit's own views cut it off.
+
+## Estimates
+
+Not measurable in any picture: the dial's height in the case, how far its rim rolls down (0.42 mm) and how high the numerals stand (0.09), the
+hands' heights, the back's depth (0.85, which makes the maker's 10 mm), the crystal's thickness (1.15), the strap's length, and its thickness at
+the buckle. The outline of the 2 is fitted: the minute hand covers half of it in both pictures. The case's heights are read from a side
+picture of a sister watch with the same case, and are good to about 0.15.
