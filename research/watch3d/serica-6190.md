@@ -88,17 +88,36 @@ Front picture (6190-commando-3h-packshot-01.jpg, 1500 x 2100): 15.16 px/mm from 
 
 ### Bracelet and clasp
 
-- A ladder. Each rung is a brushed plate, 17.2 wide and 2.65 along, its edges rolled over; under it two hooks 1.6 apart hold
-  the polished wire loops that join it to the next rung. The loops stick out 1.0 each side: 19.2 over all. No taper [R].
-- Rung to rung 3.85 when pulled straight (side picture, both halves), 3.61 lying slack (back picture). Worn, it is pulled:
-  3.85 is used [R]. The rung is 1.45 to 1.6 thick [R].
+The maker's own page for it (https://serica-watches.com/en/products/bonklip-bracelet) gives: end links 20 mm, "polished rings"
+19 mm, brushed centre links 17 mm, "a clasp that simply inserts between two links, anywhere along the length", a step of 1.8 mm,
+at most 24 cm round for the Standard [M]. How it closes was worked out from that page's film and still pictures:
+
+- Two ladders. The short one hangs from the 12 o'clock lugs, 8 rungs, and ends in a **ring**: two upright polished ears, 20.5
+  over all, joined by a thin bar. The long one, 41 rungs, comes from the 6 o'clock lugs, goes round under the wrist, up through
+  the ring from inside, folds back over its bar and runs down again outside itself. The clasp at its end hooks into any of its
+  own rungs. So between the ring and the clasp the bracelet is double, and where the clasp hooks sets the size. 41 rungs laid
+  out at their longest make 235 mm, against the maker's 24 cm [R].
+- The long ladder's last 15 rungs or so are fitted the other way up, so they show their brushed faces once folded; behind them
+  the inner row lies hooks outward [R].
+- Rung: a crowned brushed plate, 17.2 wide and 2.65 along, 0.3 sheet, its long edges rolled down; under it two J hooks 1.6
+  apart that go down side by side and curl outward under the wires. From the hook side it reads as two brushed tubes with a dark
+  groove between. Its face is 0.92 over the wires' middle, its hooks 0.53 under it [R].
+- Loop: a flat pressed, polished wire in a rounded rectangle, 0.62 thick, 19.2 over all; its rounded ends stick out 1.0 each
+  side [R]. No taper anywhere.
+- Rung to rung 3.85 pulled straight (side picture, both halves), 3.61 lying slack (back picture); the maker's step of 1.8 is half
+  of that. Worn, it is pulled: 3.85 [R].
 - At each lug a bar 19.9 long and 3.0 across with a narrow strip and one hook on it, which takes the first loop [R].
-- The clasp of the maker's two latest pictures (one of them this very watch): a plate at the end of the 12 o'clock ladder; a
-  cover hinged on it by two slotted pins, 20 wide and 11.2 long, with a pressed groove 2.1 wide 4.6 from the hinge, polished
-  cheeks, and a raised six-sided badge 8.9 by 5.2 over its free edge; under it a plate that turns back on itself and hooks
-  the other ladder. The spare rungs lie inside, against the wrist [R].
-- How many rungs lie between a lug and the clasp depends on the wearer, since the hook takes any rung: 9 on the maker's
-  picture of this watch, 9 and about 4 on two wrists in the maker's film, 3 on aBlogtoWatch's wrist, 10 on its loose watch.
+- The outer row's wires lie 1.75 further out than the inner row's (1.67 measured on one picture) [R].
+- Clasp, the new kind of 2026, from bonklip-nature-morte-05 (38.3 px/mm) and new-bonklip_nature-morte_01, mm from the edge of its
+  neck: a neck 17.2 wide and 1.5 long takes the last loop; then a cover 20 wide [M], crowned either side of a groove pressed
+  across it (middle 5.4, 1.8 wide), to its free edge at 11.2. Polished cheeks each side, 1.7 deep at the hinge, a slotted pin at
+  3.1 (head 1.15 across), rising to a notch at about 7 and ending in a rounded lobe 1.4 deep. A six-sided badge, 9.0 across by
+  5.2, middle at 9.8, overhangs the free edge. Under the cover a brushed hook plate shows from 11.2 to 14.8, then turns back under
+  itself in a J that takes a rung [R].
+- Press pictures and the maker's older packshot show an earlier clasp, shorter, with a step and no groove. This watch's own newest
+  picture shows the new one, so that is built.
+- How many rungs lie in front, between ring and clasp, is the wearer's choice: 8 on the maker's packshot, 4 to 9 in its film. 10
+  is built: it fits a 193 mm wrist and brings the clasp level under it (0.75 degrees), a little off-centre.
 
 ## Wording
 
@@ -109,7 +128,7 @@ Front picture (6190-commando-3h-packshot-01.jpg, 1500 x 2100): 15.16 px/mm from 
 | Back, ring | CHRONOMÈTRE - 200m / 660ft - MONTRES SERICA - FAB. SUISSE - | back picture (Monochrome's older back has no stop after FAB) |
 | Back, by the rim | 6190 | back picture |
 | Back, by the rim | 05242/0643 | back picture: a number of its own on each watch |
-| Clasp | the badge: a six-sided figure, a plain roof above and stripes below; no words | clasp picture |
+| Clasp | the badge, Serica's emblem: a six-sided plate with a plain outlined roof on one side of a slot and stripes on the other; no words | clasp pictures |
 
 No SERICA name stands under the 12: the dial's only name is the small one at its foot.
 
