@@ -112,7 +112,7 @@ At night the fill of all three hands and the twelve dots glow mint green, about 
 
 ## Not found
 
-- Number of links in a half: no page says. We count four each side of the head from the front and three to four each side of the clasp from behind, on watches whose bracelets have not been shortened. The model has five a half, which closes round a 17.5 cm wrist [E].
+- Number of links in a half: no page says. We count four each side of the head from the front and three to four each side of the clasp from behind, on watches whose bracelets have not been shortened. An unshortened bracelet therefore has six to seven a half. The model has six, which closes round a wrist of about 19.5 cm [E].
 - Crown diameter, clasp size, width of the bracelet at the clasp and weight in anyone's words.
 - A picture of the 39 mm's back square on, of the inside of its clasp, or of the beige dial in the dark. The 36 mm's back and clasp, and the black dial's night picture, stand in.
 - The serial and reference numbers on the 39's lugs, and the small codes inside its end links: left plain.

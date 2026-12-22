@@ -86,7 +86,12 @@ STRAPS_HERE
   Tudor's pictures show it.
 - The rehaut's warm tone, its blurred reflected marks and the darkening at the dial's edge are painted.
 - The steel's lamp highlights are turned down to 0.48 to 0.53 of the kit's and its grain drawn twice as fine
-  (`satinLight` and `applySteel` in `finish.js`), to match Tudor's even grey.
+  (`satinLight` and `applySteel` in `finish.js`), to match Tudor's even grey. The room's blue and pink are taken 0.7 of the
+  way to grey, and the bezel's slope mirrors 1.36 times as much of the room as the rest. So this watch's steel is a little
+  lighter and more neutral than on the site's other watches. The materials are this watch's own copies; the brush textures
+  in them belong to every watch, so `applySteel` copies those before it changes the grain.
+- The ring under the crystal is dark grey, not the kit's near-black gasket, as Tudor's front picture shows it.
+- The hands have undersides that nobody sees: without them only their outlines cast a shadow.
 
 ## Light
 
@@ -99,14 +104,15 @@ Unchanged: `about.light` is not used.
 - The clasp's height (cover face 1.95 mm above the band's middle), its walls and tray. Its inside comes from a
   photograph of the **36 mm** Ranger's clasp, scaled.
 - The case back's lettering comes from the same 36 mm stand-in.
-- **Five links a half.** The unsized press watch shows six to seven a half. Five closes round a wrist of about 17.5 cm;
-  six closes too (`segments` in `band.js`).
+- **Six links a half.** The unshortened press watch shows six to seven a half; I could not count them all in one picture.
+  Six closes round a wrist of about 19.5 cm. Five, the first try, closed round 17.5 cm but bent each joint 27 degrees.
 
 ## Known faults
 
 - Black numerals and hands show a fainter highlight along one edge than Tudor's retouched pictures.
-- The steel is still a little cooler than Tudor's in some lights, and the case back's teeth are darker from the side.
-- The joints of the band bend more near the case (up to 27 degrees) than in Tudor's side view of a longer bracelet.
+- The case back's teeth are darker from the side than in the photograph.
+- The band is closed as if worn, so it curls under a little sooner than on Tudor's side view, where it hangs open. Each
+  joint bends about 24 degrees.
 - The rose's inner star is a little smoother than on the real crown.
 - Close to, the crystal's wall has softer bright lines than the photographs.
 - From the front the 12 o'clock lugs measure 3 to 12 percent wider than in Tudor's picture near their tips, while the 6
