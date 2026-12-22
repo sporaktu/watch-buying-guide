@@ -164,9 +164,15 @@ export async function buildMovement({ F, frozen, report }) {
   const K = makeFinishes({ polished: F.steel });
   // the kit's finishes in this watch's metal and room
   const metal = (m, k = 0.8) => { if (F.room) m.envMap = F.room; m.envMapIntensity = k; return m; };
+  /** finish.js takes the lamps' warm tint off its metals in a shader hook. A clone or a kit finish has to be given it again. */
+  const toneAs = (m, from) => {
+    const first = m.onBeforeCompile, key = m.customProgramCacheKey, kit = !!m.userData.finish;
+    m.onBeforeCompile = (s, renderer) => { if (kit) first.call(m, s, renderer); from.onBeforeCompile(s, renderer); };
+    m.customProgramCacheKey = () => (kit ? key.call(m) + ' ' : '') + from.customProgramCacheKey(); return m;
+  };
   const striped = ([deg, width, at]) => metal(K.stripes({ width, angle: deg * DEG, dish: 0.27, color: COL.plate, roughness: 0.22, relief: 0.05, tone: 0.1, centre: [-Math.sin(deg * DEG) * at, Math.cos(deg * DEG) * at] }));
   // the cut edges: a trace of plain reflection under the mirror, so that one turned to a dark corner is grey and not black
-  const facet = F.steel.clone(); facet.metalness = 0.82;
+  const facet = toneAs(F.steel.clone(), F.steel); facet.metalness = 0.82;
   // sampled on the pictures: the two stones in gold settings are a darker, bluer red than F.jewel
   const ruby = F.jewel.clone(); ruby.color.set(0x8a2c50); ruby.vertexColors = true;
   // a softer gloss: in the display case every lamp drew its own white speck on the stones
@@ -329,7 +335,7 @@ export async function buildMovement({ F, frozen, report }) {
       for (let q = 0; q < 8; q++) { far = insetPoly(far, -out * w / 8); far = far.map((p, i) => { const e = far[(i + n - 1) % n], f = far[(i + 1) % n]; return [(e[0] + 2 * p[0] + f[0]) / 4, (e[1] + 2 * p[1] + f[1]) / 4]; }); }
       for (let i = 0; i < n; i++) { P.push(c[i][0], c[i][1], z, far[i][0], far[i][1], z); C.push(1, 1, 1, a0, 1, 1, 1, 0); const a = k + 2 * i, b = k + 2 * ((i + 1) % n); if (out > 0) I.push(a, a + 1, b + 1, a, b + 1, b); else I.push(a, b + 1, a + 1, a, b, b + 1); }
     }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setAttribute('normal', new THREE.Float32BufferAttribute(P.map((v, i) => +(i % 3 === 2)), 3)); g.setIndex(I);
     const m = new THREE.Mesh(g, dusk); m.renderOrder = 2; return m;
   };
   works.add(Object.assign(fringe([[insetPoly(bridge.loops[0], -0.34), 1], ...wells.map((w) => [w, -1])], Z.under - 0.03, 0.55, 0.7), { name: 'movement dusk' }));
@@ -376,8 +382,9 @@ export async function buildMovement({ F, frozen, report }) {
   const flat = [], cutEdge = []; for (const g of rot.steel) { const [f, e] = parted(g); flat.push(f); cutEdge.push(e); }
   rot.flats = flat; rot.steel = cutEdge;
   const rotMats = { flats: mats.flats, stripes: striped(STRIPE.rotor), steel: facet, rim: metal(K.grain({ color: 0x96989a, roughness: 0.36, fine: 0.05 }), 0.7), hub: metal(K.grain({ color: COL.plate, roughness: 0.2, relief: 0.1 })), dark: F.dark, ink };
+  for (const x of new Set([...Object.values(mats), ...Object.values(rotMats)])) if (x.userData.finish) toneAs(x, F.plate);
   for (const [name, list] of Object.entries(rot)) { const m = new THREE.Mesh(merge(list.map(loose)), rotMats[name]); m.name = `rotor ${name}`; rotor.add(m); }
-  rotor.add(fringe([[outline, 1], [finR, -1], [finL, -1]], Z.rotorUnder - 0.04, 0.4, 0.45));
+  rotor.add(Object.assign(fringe([[outline, 1], [finR, -1], [finL, -1]], Z.rotorUnder - 0.04, 0.4, 0.45), { name: 'rotor dusk' }));
   rotor.rotation.z = REST;
 
   if (!(Z.rotorUnder - Z.arc >= 0.15)) report.warnings.push('movement: the rotor touches the arc bridge');
@@ -386,7 +393,7 @@ export async function buildMovement({ F, frozen, report }) {
   const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5 });
   return {
     group,
-    spin(v) { if (!frozen) hang.kick(v); },   // index.js calls this when the back is pressed
+    spin(v) { if (!frozen) hang.kick(v); },   // index.js calls this when the back is pressed; keep it
     tick(date, dt, camera) {
       if (frozen) return;
       rotor.rotation.z = hang.step(dt, camera, works, frozen);

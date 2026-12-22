@@ -95,3 +95,13 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
 
 - The clasp does not open and the crown does not pull out. Only the rotor can be pressed.
 - The serial number (see Wording).
+
+## Proportions checked on the maker's front picture
+
+The maker's head picture (1050 x 936, tilted 14.5 degrees about the 3-9 axis, case 613 px wide) with this model's sizes from
+`dims.js` projected onto it at the same tilt. Every point fell on its part. The largest miss was 5 px, 0.8% of the case's
+width, at the upper lug tip; the projection leaves out the picture's perspective.
+
+- Case at 3 and 9, bezel at 3, 6, 9 and 12, end of the crown, lug tips up and down.
+- Markers at 12, 6 and 9, outer and inner ends; date frame, left and right.
+- GS, both ends of Grand Seiko and of SPRING DRIVE, the pivot of the power-reserve hand.

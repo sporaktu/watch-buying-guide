@@ -18,7 +18,7 @@ const B = BAND, R = B.r, PIN = B.head - B.shortPitch;      // u of the end piece
 const C0 = -(PIN - B.endPiece12), C1 = PIN - B.endPiece6;  // the cover's two ends: -7.7 and 8.8
 const MID = (C0 + C1) / 2;
 
-// NOT IN DIMS. Scaled on two pictures by the cover's 16.5 mm and the 9.9 mm centre block: Monochrome 9 (M) and the
+// NOT IN DIMS: all of C. Scaled on two pictures by the cover's 16.5 mm and the 9.9 mm centre block: Monochrome 9 (M) and the
 // loose bracelet of Worn & Wound 30 (W).
 const C = {
   half: 9.1,            // half the cover's width: W 0.4 wider than the links beside it
@@ -27,7 +27,7 @@ const C = {
   corner: 0.45, edge: 0.18, footEdge: 0.1,     // corners in plan, the polished line round the face, the lower edge
   frame: [8.8, 6.35],   // the sunk frame, across and along: M 9.0 x 6.7, W 8.6 x 6.1
   frameR: 1.15, frameOff: 0.2,                 // its corners; its middle lies this far towards 6
-  rim: 0.62, rimUp: 0.13, floor: -0.09,        // width of its raised rim, the rim's height over the face, the floor under it
+  rim: 0.76, rimUp: 0.13, floor: -0.09,        // width of its raised rim, the rim's height over the face, the floor under it
   gs: 4.9, gsUp: 0.1,   // the GS: M 5.0 wide and 4.0 tall, W 4.8 wide. Its ends are cut blunt, as on the dial
   button: [4.8, 1.6, 1.15, 0.3],               // length (W 4.2, M 5.8), height, how far it stands out (W), its middle's o
   slot: 0.35,           // room between the short link's centre block and the end piece
@@ -230,14 +230,24 @@ function cover(parts) {
   const slab = (u0, u1, o0, o1, half) => {
     const poly = densify(roundCorners([[u0, o0, 0.14, 4], [u1, o0, 0.14, 4], [u1, o1, 0.14, 4], [u0, o1, 0.14, 4]]), 1.2, 0.05, 0.4);
     const g = piece(poly, poly.map(() => 0.95), () => -half, () => half, { a: sideHair(0.1), b: sideHair(0.1), nTop: 3, hairGrey: 0.8 });
-    parts.satin.push(...g.skin); parts.mirror.push(...g.polished);
+    parts.satin.push(...g.skin);
+    // its side faces as a strip of upright pieces, which stays true when it is laid on the arc
+    const n = 16, at = (x, i, o) => [x, u0 + 0.1 + (u1 - u0 - 0.2) * i / n, o];
+    for (const sd of [-1, 1]) {
+      const t = [], x = sd * half;
+      for (let i = 0; i < n; i++) {
+        const a = at(x, i, o0 + 0.1), b = at(x, i + 1, o0 + 0.1), c = at(x, i + 1, o1 - 0.1), d = at(x, i, o1 - 0.1);
+        t.push(...(sd > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]));
+      }
+      parts.satin.push(tris(t, 0.8));
+    }
   };
   slab(C0 + 0.5, C1 - 0.5, -1.08, C.foot + 0.02, 7.7);
   slab(C0 + 1.6, C1 - 1.4, -1.5, -1.06, 5.7);
   for (const [u, half] of [[C0 + 1.0, 7.7], [C1 - 0.9, 7.7]]) {
     const barrel = Array.from({ length: 20 }, (_, i) => [u + 0.45 * Math.cos(Math.PI * i / 10), -1.0 + 0.45 * Math.sin(Math.PI * i / 10)]);
     const g = piece(barrel, barrel.map(() => 1), () => -half, () => half, { a: sideHair(0.1), b: sideHair(0.1), nTop: 1, hairGrey: 0.8 });
-    parts.mirror.push(...g.skin, ...g.polished);
+    parts.satin.push(...g.skin, ...g.polished);
   }
 }
 
