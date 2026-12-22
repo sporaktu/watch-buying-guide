@@ -53,7 +53,7 @@ A Claude Opus 5.6 build on branch `sporaktu/omega-nttd`, started 2026-12-21 20:3
   as the band tapers, with every other coil turned half a turn. Six more shapes of the same coil leave room for the eyelets.
   Only the visible part of the wire is made, about 1,740 triangles a coil. A black core in the middle of the weave stops
   daylight and casts the shadow for all of them, so the wire is not drawn a second time for the shadow. The whole bracelet
-  is 244,728 triangles, against some 1.3 million for round wire with its shadow.
+  is 244,728 triangles, against some 1.3 million for whole round wire of twelve sides, drawn again for its shadow.
 - The two halves are solved one by one, because the long 6 o'clock half runs in under the clasp's cover nearer the wrist.
   Its free end lies against the wrist inside the folding blade, as in the photographs.
 
@@ -107,6 +107,8 @@ The print, the minute ticks, the broad arrow and the red tip do not glow, though
 - Heights inside the watch (dial, markers, hands, underside of the crystal, step under the bezel) are not published.
 - Eight eyelets. The pictures show the first one and the step between them, never the last.
 - Mesh 2.74 thick and 17 wide at the clasp: a reviewer's figures (3 and 17) checked against photographs.
+- Easing of the case's edges, depth of the crown's and the valve's flutes, how dark the engravings are. On the real watch the Ω of
+  the crown and the `He` of the valve stand at any angle; here both have their tops to the dial.
 - The height of the crown's axis and the valve's; depths of the engravings (0.09 to 0.13); the marker ticks beside `SWISS MADE`.
 - The length round the wrist, 127 on the inside, is the one the kit's stand asks for.
 
@@ -132,6 +134,8 @@ taken down where the vertex colour says the wire lies deep, or every coil ended 
 - At 30 mm the grain of the bezel insert still shows slightly where the light rakes it. From the front it is even.
 - At low angles a few pale specks run along the outer edge of the insert: bevels thinner than a pixel, not gaps.
 - Seen square-on, the disc of the case back is darker than in Omega's picture of it.
+- The lugs may be about 0.4 mm long: the square picture of the back suggests less than the 24.8 used here, which keeps Omega's
+  own 49.60 from tip to tip.
 
 ## Not done
 
