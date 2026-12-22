@@ -4,12 +4,15 @@
 //
 // A choice may carry, besides its id and name:
 //   swatch: '#rrggbb'   a dot of that colour. An axis with more than DOTS choices that all have one is a grid of dots,
-//                       with the name of the one pointed at, or else the chosen one, on the line below.
+//                       with the name of the one pointed at, or else the chosen one, above them.
+//   group: string       in such a grid, a line of its own under this label for the choices next to each other that share
+//                       it ("Roman numerals"): dots of one colour that differ in something else. The name still says it.
 //   phrase: string      the choice as a sentence says it ("Jubilee bracelet"). Left out, it is made from the name and the
 //                       axis's: "Mint green" of "Dial" is "mint green dial", "White, Roman numerals" is "white dial with
 //                       Roman numerals". A name that keeps its capital, or that the axis's name does not suit, needs one.
 
 const DOTS = 4;
+const SHORT = 20;   // letters: names no longer than this stand two to a line in a list
 
 const and = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`);
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
@@ -31,6 +34,12 @@ export function movedWords(options, from, to, axis) {
   const moved = options.moved(from, to, axis);
   if (!moved.length) return '';
   return `This also changed the ${and(moved.map((a) => a.name.toLowerCase()))}: now ${and(moved.map((a) => phrase(a, choiceOf(a, to))))}.`;
+}
+
+/** The same in short, for the panel, where the full name stands above it: "Also changed the metal." */
+function movedShort(options, from, to, axis) {
+  const moved = options.moved(from, to, axis);
+  return moved.length ? `Also changed the ${and(moved.map((a) => a.name.toLowerCase()))}.` : '';
 }
 
 /** What a screen reader is told once the watch wears the model: "Fluted bezel shown. This also ... Reference 126334-0009." */
@@ -69,7 +78,9 @@ export function makePicker({ onPick, worn, onClose }) {
   // The model last asked for, not the one worn: a second press before the first change is done builds on the first.
   let at = null, asks = 0;
 
-  const also = (c) => (c.also.length ? `also changes the ${and(c.also.map((x) => options.axes.find((a) => a.id === x).name.toLowerCase()))}` : '');
+  /** The other axes a choice would move, by name, and the same as a note. */
+  const others = (c) => and(c.also.map((x) => options.axes.find((a) => a.id === x).name.toLowerCase()));
+  const also = (c) => (c.also.length ? `also changes the ${others(c)}` : '');
   /** The buttons of a row: only one is a tab stop, the chosen one unless the arrow keys have gone to another. */
   const stop = (row, on) => { for (const b of row.buttons) b.tabIndex = b === on ? 0 : -1; };
   const chosen = (row) => row.buttons.find((b) => b.getAttribute('aria-checked') === 'true');
@@ -77,14 +88,17 @@ export function makePicker({ onPick, worn, onClose }) {
   function build() {
     rows = options.axes.map((axis, n) => {
       const dots = axis.choices.length > DOTS && axis.choices.every((c) => c.swatch);
-      const title = make('p', 'wo-axis', axis.name), set = make('div', dots ? 'wo-set wo-dots' : 'wo-set');
+      // Three names or more stand in columns, one or two: as wide as their words they would wrap differently each time a
+      // note comes or goes, and move everything below them from under the pointer.
+      const list = !dots && axis.choices.length > 2, two = list && axis.choices.every((c) => c.name.length <= SHORT);
+      const title = make('p', 'wo-axis', axis.name), set = make('div', `wo-set${dots ? ' wo-lines' : ''}${list ? ' wo-list' : ''}${two ? ' wo-two' : ''}`);
       title.id = `${id}-${n}`;
       set.setAttribute('role', 'radiogroup');
       set.setAttribute('aria-labelledby', title.id);
-      const row = { axis, el: make('div', 'wo-row', title, set), buttons: null, under: null, key: null };
+      const row = { axis, el: make('div', 'wo-row', title, set), buttons: null, choices: [], named: null, key: null };
       if (dots) {
-        row.under = make('p', 'wo-under'); row.key = make('p', 'wo-key', 'Paler dots change other parts too.');
-        row.el.append(row.under, row.key);
+        row.named = make('p', 'wo-named'); row.key = make('p', 'wo-key');
+        set.before(make('div', 'wo-top', title, row.named), row.key);
       }
       row.buttons = axis.choices.map((c) => {
         const b = button('');
@@ -94,28 +108,47 @@ export function makePicker({ onPick, worn, onClose }) {
         b.addEventListener('click', () => press(axis.id, c.id));
         return b;
       });
-      set.append(...row.buttons);
-      const point = (ev) => { const b = ev.target.closest('button'); if (b) under(row, b); };
+      if (!dots) set.append(...row.buttons);
+      else axis.choices.forEach((c, i) => {
+        if (!i || c.group !== axis.choices[i - 1].group) {
+          if (c.group) set.append(make('p', 'wo-group', c.group));
+          set.append(make('div', 'wo-dots'));
+        }
+        set.lastChild.append(row.buttons[i]);
+      });
+      const point = (ev) => { const b = ev.target.closest('button'); if (b) tell(row, b); };
       set.addEventListener('pointerover', point);
-      set.addEventListener('pointerleave', () => under(row));
+      set.addEventListener('pointerleave', () => tell(row));
       set.addEventListener('focusin', (ev) => { stop(row, ev.target); point(ev); });
-      set.addEventListener('focusout', (ev) => { if (!set.contains(ev.relatedTarget)) { stop(row, chosen(row)); under(row); } });
+      set.addEventListener('focusout', (ev) => { if (!set.contains(ev.relatedTarget)) { stop(row, chosen(row)); tell(row); } });
       set.addEventListener('keydown', (ev) => arrows(row, ev));
       return row;
     });
     body.replaceChildren(...rows.map((r) => r.el));
-    count.textContent = `${options.models.length} versions`;
     body.scrollTop = 0;
+    below();
   }
 
-  /** The line below a grid of dots: the name of the one pointed at, or of the chosen one. */
-  function under(row, b = chosen(row)) {
-    if (row.under && b) row.under.textContent = b.title;
+  /** Above a grid of dots: the name of the one pointed at, or of the chosen one, and what else it would change. */
+  function tell(row, b = chosen(row)) {
+    if (!row.named || !b) return;
+    const c = row.choices[row.buttons.indexOf(b)], more = also(c);
+    row.named.textContent = c.name;
+    row.key.textContent = more ? `${capital(more)}.` : row.choices.some((x) => x.also.length) ? 'Small dots change other parts too.' : '';
   }
+
+  /** Beside the title: how many versions there are, or, where the panel is too low for all the rows, which are further down. */
+  function below() {
+    if (!options) return;
+    const end = body.getBoundingClientRect().bottom - 30, out = body.clientHeight ? rows.filter((r) => r.el.getBoundingClientRect().top > end) : [];
+    count.textContent = out.length ? `Scroll for ${and(out.map((r) => r.axis.name.toLowerCase()))}` : `${options.models.length} versions`;
+  }
+  body.addEventListener('scroll', below, { passive: true });
+  new ResizeObserver(below).observe(body);
 
   function paint() {
     for (const row of rows) {
-      const choices = options.row(at, row.axis.id);
+      const choices = row.choices = options.row(at, row.axis.id);
       choices.forEach((c, n) => {
         const b = row.buttons[n], more = also(c);
         b.setAttribute('aria-checked', c.on ? 'true' : 'false');
@@ -123,12 +156,11 @@ export function makePicker({ onPick, worn, onClose }) {
         b.title = more ? `${c.name}: ${more}` : c.name;
         b.classList.toggle('far', !!more);
         const small = b.querySelector('small');
-        if (small) small.textContent = more;
+        if (small) small.textContent = c.also.length > 1 ? `changes ${others(c)}` : more;   // short, for half a line
       });
-      if (row.key) row.key.hidden = !choices.some((c) => c.also.length);
       const here = row.buttons.find((b) => b === document.activeElement);
       stop(row, here || chosen(row));
-      under(row, here);
+      tell(row, here);
     }
     ref.textContent = `Reference ${at.ref}`;
     name.textContent = capital(fullName(options, at));
@@ -138,7 +170,7 @@ export function makePicker({ onPick, worn, onClose }) {
     const from = at, to = options.choose(from, axis, value);
     if (to === from) return;
     at = to;
-    moved.textContent = movedWords(options, from, to, axis);
+    moved.textContent = movedShort(options, from, to, axis);
     paint();
     const mine = ++asks, sold = options;
     el.setAttribute('aria-busy', 'true');
