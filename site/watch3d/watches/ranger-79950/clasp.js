@@ -53,14 +53,16 @@ function geo(P, N, U) {
  *   hole { a, b, r, depth }: a round sunk hole in the c1 face.   front: return the c1 face apart (for lettering).
  * Grain runs along y on the faces and along the outline on the edges.
  */
-function solid(as, lo, hi, c0, c1, { plane = 'yo', bevel = G, nb = 1, hole = null, arch = false, front = false } = {}) {
+function solid(as, lo, hi, c0, c1, { plane = 'yo', bevel = G, nb = 1, hole = null, arch = false, front = false, end = 0 } = {}) {
   const f = (v) => (typeof v === 'function' ? v : () => v), L = f(lo), H = f(hi), n = as.length - 1;
   const ring = [];
   for (let i = 0; i <= n; i++) ring.push([as[i], L(as[i], i)]);
   for (let j = 1; j < nb; j++) ring.push([as[n], L(as[n], n) + (H(as[n], n) - L(as[n], n)) * j / nb]);
   for (let i = n; i >= 0; i--) ring.push([as[i], H(as[i], i)]);
   for (let j = nb - 1; j > 0; j--) ring.push([as[0], L(as[0], 0) + (H(as[0], 0) - L(as[0], 0)) * j / nb]);
-  const m = ring.length, ins = insetPoly(ring, bevel);
+  const m = ring.length, bv = ring.map(p => (typeof bevel === 'function' ? bevel(p[0]) : bevel)), unit = insetPoly(ring, 1);
+  const ins = ring.map((p, i) => [p[0] + (unit[i][0] - p[0]) * bv[i], p[1] + (unit[i][1] - p[1]) * bv[i]]);
+  if (end) ins[n][0] = ins[n + 1][0] = as[n] - end;   // a smaller break at the far end than along the length
   const map = plane === 'xy' ? (a, b, c) => [a, b, c] : (a, b, c) => [c, a, b];
   const P = [], N = [], U = [], FP = [], FN = [], FU = [];
   const faceUV = plane === 'xy' ? (a, b) => [b / T, a / T] : (a, b) => [a / T, b / T];
@@ -88,9 +90,10 @@ function solid(as, lo, hi, c0, c1, { plane = 'yo', bevel = G, nb = 1, hole = nul
     }
     circ.forEach((q, i) => {
       const r = circ[(i + 1) % nh], nq = [(hole.a - q[0]) / hole.r, (hole.b - q[1]) / hole.r], nr = [(hole.a - r[0]) / hole.r, (hole.b - r[1]) / hole.r];
-      const put = (v, w, c) => { P.push(...map(v[0], v[1], c)); N.push(...map(w[0], w[1], 0)); U.push(i / nh, c / T); };
-      put(r, nr, c1 - hole.depth); put(q, nq, c1 - hole.depth); put(q, nq, c1);
-      put(r, nr, c1 - hole.depth); put(q, nq, c1); put(r, nr, c1);
+      const arc = 2 * Math.PI * hole.r / nh / T;
+      const put = (v, w, c, k) => { P.push(...map(v[0], v[1], c)); N.push(...map(w[0], w[1], 0)); U.push(k * arc, c / T); };
+      put(r, nr, c1 - hole.depth, i + 1); put(q, nq, c1 - hole.depth, i); put(q, nq, c1, i);
+      put(r, nr, c1 - hole.depth, i + 1); put(q, nq, c1, i); put(r, nr, c1, i + 1);
     });
   } else if (front) face(c1, 1, FP, FN, FU);
   else face(c1, 1);
@@ -99,14 +102,15 @@ function solid(as, lo, hi, c0, c1, { plane = 'yo', bevel = G, nb = 1, hole = nul
   const len = [0]; ring.forEach((p, i) => { const q = ring[(i + 1) % m]; len.push(len[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); });
   const real = (i, d) => { let k = (i + m) % m; while (len[k + 1] - len[k] < 1e-6) k = (k + d + m) % m; return nor[k]; };
   const share = (a, b) => { const d = a[0] * b[0] + a[1] * b[1]; if (d < 0.8) return a; const l = Math.hypot(a[0] + b[0], a[1] + b[1]); return [(a[0] + b[0]) / l, (a[1] + b[1]) / l]; };
-  const bands = [[ins, c0, -0.92, 0.38, ring, c0 + bevel, -0.38, 0.92], [ring, c0 + bevel, 0, 1, ring, c1 - bevel, 0, 1], [ring, c1 - bevel, 0.38, 0.92, ins, c1, 0.92, 0.38]];
+  const lo0 = () => c0, lo1 = (i) => c0 + bv[i], hi0 = (i) => c1 - bv[i], hi1 = () => c1;
+  const bands = [[ins, lo0, -0.92, 0.38, ring, lo1, -0.38, 0.92], [ring, lo1, 0, 1, ring, hi0, 0, 1], [ring, hi0, 0.38, 0.92, ins, hi1, 0.92, 0.38]];
   for (let i = 0; i < m; i++) {
     if (len[i + 1] - len[i] < 1e-6) continue;
     const k = (i + 1) % m, na = share(nor[i], real(i - 1, -1)), nb2 = share(nor[i], real(i + 1, 1));
     for (const [A, ca, za, ra, B, cb, zb, rb] of bands) {
       const put = (q, w, c, z, r, s) => { P.push(...map(q[0], q[1], c)); N.push(...map(w[0] * r, w[1] * r, z)); U.push(s / T, c / T); };
-      put(A[i], na, ca, za, ra, len[i]); put(A[k], nb2, ca, za, ra, len[i + 1]); put(B[k], nb2, cb, zb, rb, len[i + 1]);
-      put(A[i], na, ca, za, ra, len[i]); put(B[k], nb2, cb, zb, rb, len[i + 1]); put(B[i], na, cb, zb, rb, len[i]);
+      put(A[i], na, ca(i), za, ra, len[i]); put(A[k], nb2, ca(k), za, ra, len[i + 1]); put(B[k], nb2, cb(k), zb, rb, len[i + 1]);
+      put(A[i], na, ca(i), za, ra, len[i]); put(B[k], nb2, cb(k), zb, rb, len[i + 1]); put(B[i], na, cb(i), zb, rb, len[i]);
     }
   }
   const out = [geo(P, N, U)];
@@ -237,11 +241,15 @@ export async function buildClasp({ M, report }) {
     const [a, b] = s > 0 ? [XI, HW] : [-HW, -XI];
     const wy = [...lin(C.plateY0, C.plateY1 - 0.002, 6), C.plateY1, C.coverY0, ...lin(C.coverY0 + 0.002, C.y1, 30)];
     bin.brushed.push(solid(wy, -0.6, (y) => (y > C.plateY1 - 0.001 && y < C.coverY0 + 0.001 ? skin + 0.02 : top - 0.015), a, b, { arch: true }));
-    bin.brushed.push(solid(lin(C.plateY0, C.y1, 36), K.lip, 0, a, b, { bevel: 0.25, arch: true }));
     const er = 0.7;
-    const ear = [...nose(C.y0, er, 8), ...lin(C.y0 + er, C.plateY0 + 0.4, 6).slice(1)];
-    // cut on a slant toward the wrist, as in the 36 mm picture
-    const slant = (y) => Math.max(K.lip, K.earTop - er - 0.02 - (y - C.y0) * 0.76);
+    // the ears' ends are cut on a slant toward the wrist, as in the 36 mm picture
+    const cutAt = (y) => Math.max(K.lip, K.earTop - er - 0.02 - (y - C.y0) * 0.76);
+    // The rolled wrist edge is one piece from the slant to the far end, its rounding growing from the ear's 0.1 to 0.25.
+    // Ear and wall stop short of it, so neither stands out of the rounding.
+    const ry = C.y0 + 1.6, slant = (y) => (y > ry ? Math.max(cutAt(y), cutAt(ry)) + 0.26 : cutAt(y));
+    const roll = (y) => 0.1 + 0.15 * Math.min(1, Math.max(0, (y - ry) / 1.5));
+    bin.brushed.push(solid([...lin(ry - 0.25, C.y0 + 3.6, 24), ...lin(C.y0 + 3.6, C.y1, 34).slice(1)], cutAt, (y) => (y < C.plateY0 ? 0.6 : 0), a, b, { bevel: roll, end: G, arch: true }));
+    const ear = [...nose(C.y0, er, 8), ...lin(C.y0 + er, ry, 6).slice(1), ry + 0.002, ...lin(ry + 0.1, C.plateY0 + 0.4, 6)];
     const crest = (y) => K.earTop - er + (y < C.y0 + er ? circle(C.y0 + er - y, er) : er);
     bin.brushed.push(solid(ear, slant, crest, a, b, { bevel: 0.1, arch: true }));
     // the small pin through the wall near the hinge end
@@ -295,7 +303,14 @@ export async function buildClasp({ M, report }) {
   const slab = plate([...rightSide, ...mirror, [-xin, sy1 + 0.12], [xin, sy1 + 0.12]], { z0: 0.4, z1: 1.4, bevel: 0.05 });
   for (const part of [slab.top, slab.edge]) {
     const g = plain(part).rotateY(Math.PI), p = g.attributes.position, u = g.attributes.uv;   // its face to the wrist
-    for (let i = 0; i < p.count; i++) u.setXY(i, p.getY(i) / T, (p.getX(i) + p.getZ(i)) / T);
+    // mapped wall by wall: with one mapping for all, U stands still on a wall that faces along y and the grain turns to noise
+    const v = [0, 1, 2].map(() => new THREE.Vector3()), n = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 3) {
+      v.forEach((q, k) => q.fromBufferAttribute(p, i + k));
+      n.crossVectors(v[1].clone().sub(v[0]), v[2].clone().sub(v[0])).normalize();
+      const ax = Math.abs(n.x), ay = Math.abs(n.y), flat = Math.abs(n.z) > 0.6;
+      v.forEach((q, k) => u.setXY(i + k, (flat || ax >= ay ? q.y : q.z) / T, (flat || ay > ax ? q.x : q.z) / T));
+    }
     bin.satin.push(g);
   }
   for (const s of [-1, 1]) for (const y of slots) bin.polished.push(rod(0.22, Math.min(s * (bx - notch - 0.1), s * bx), Math.max(s * (bx - notch - 0.1), s * bx), y, -1.0));
@@ -314,7 +329,10 @@ export async function buildClasp({ M, report }) {
   const strip = (y0, y1, o0, o1, w) => bin.satin.push(solid(lin(y0, y1, 24), (y) => o0 + bend(y), (y) => o1 + bend(y), -w / 2, w / 2, { bevel: 0.1 }));
   strip(e0, e1, -1.85, -1.2, K.blade);
   strip(e0, K.cross[0] + 0.5, -0.95, -0.35, K.blade - 0.8);
-  bin.satin.push(solid([e0 - 0.3, e0 + 2.6], -1.55, 0.35, -K.blade / 2 - 1, -K.blade / 2 + 0.05, { bevel: 0.15 }), solid([e0 - 0.3, e0 + 2.6], -1.55, 0.35, K.blade / 2 - 0.05, K.blade / 2 + 1, { bevel: 0.15 }));
+// its two lugs stand a little proud of the blade with rounded ends: sunk and square, the blade cut their lit ends to slivers
+  const lr = 1.1, l1 = e0 + 2.6, lugY = [...nose(e0, lr, 10), ...nose(-l1, lr, 10).map(y => -y).reverse()];
+  const lugLo = (y) => -1.97 + lr - circle(Math.max(0, e0 + lr - y, y - (l1 - lr)), lr);
+  for (const x of [-K.blade / 2 - 1, K.blade / 2 - 0.05]) bin.satin.push(solid(lugY, lugLo, 0.35, x, x + 1.05, { bevel: 0.12 }));
   bin.polished.push(rod(0.3, -K.blade / 2 - 1.02, K.blade / 2 + 1.02, e0 + 1.2, -0.6));
 
   // ---- meshes ----

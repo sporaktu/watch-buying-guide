@@ -1,0 +1,131 @@
+# Tudor Ranger 39 mm, "Dune white" dial, ref. M79950-0008: notes on the 3D model
+
+Built by Claude Opus 5.6 on 2026-12-21, branch `sporaktu/tudor-ranger-39`. Picker name "Tudor Ranger 39", address
+`?dial=tudor-ranger-39&full=1`. Every source and figure is in `research/watch3d/ranger-79950.md`; every figure in
+`dims.js` and `band.js` carries its mark: [M] Tudor, [P] the press, [R] read off a picture, [E] estimated.
+
+## Which watch
+
+- **Tudor Ranger 39 mm, M79950-0008**: matt "Dune white" dial, satin steel case, smooth satin bezel, steel bracelet
+  with the T-fit clasp, calibre MT5402. Named on Tudor's own page. The same dial on the green fabric strap is
+  M79950-0011.
+- Tudor's pages refuse plain requests (HTTP 403) and were read in a browser.
+- **Could not be fetched:** hodinkee.com and Gear Patrol refused; the WatchTime page came back empty.
+- **Not found:** a labelled press photograph of the beige 39 mm (the press shots of the beige dial are of the 36 mm, or
+  unlabelled); a Tudor picture of this watch from the side, the back or with the clasp open; the clasp's size; the link
+  count in words; the crown's diameter; the lume's colour in words.
+
+## What differs from the task
+
+- **No polished bevels.** The task expected a satin case with polished bevels. Tudor calls the case "satin finish" and
+  the bracelet "entirely satin-brushed", and its pictures show satin bevels on the lugs. The one polished surface is
+  the narrow rounded edge under the bezel's satin slope.
+- **The numerals and hour bars do not glow.** Tudor calls them painted. The hands, the lozenge on the seconds hand and
+  the twelve small dots at the edge do.
+- The reference, the size, the dial's name, the calibre and the clasp were as the task believed.
+
+## How it was built
+
+- **The lead (Claude Opus 5.6, extra-high effort)** named the watch, measured the pictures, wrote `dims.js`, `band.js`,
+  `finish.js`, `emblem.js` and `index.js`, judged every round's pictures and made every commit.
+- **Eight builder subagents:** Opus 5.6 for the case, bezel and crystal, dial, bracelet, clasp, and the fabric strap with
+  its buckle; Sonnet 5.6 for the hands and the case back. Haiku runners did the searches and downloads.
+- **Rounds of looking:** after the parts met, the steel was retuned (ours was bluer, streakier and darker than Tudor's),
+  the crystal's glare was capped, the case back was kept from blanking out, the lug tips, the underside and the inside
+  of the clasp were cleaned, the ring under the crystal went from black to dark grey, and the hands got undersides so
+  that they cast whole shadows.
+
+## What is modelled
+
+- Case with diagonal satin on the lug tops, lengthwise satin on the flanks, satin
+  bevels; screw-down crown with flat lands and the Tudor rose in relief; no crown guards.
+- Satin bezel with a polished edge; tall box crystal with a domed top; the pale ring and dark ring seen through its foot.
+- Domed matt dial with raised black numerals and bars and domed hour dots; brushed rehaut.
+- Three hands and their stacked hubs; a red needle on the seconds hand.
+- Solid case back with 150 flat teeth and its engraved text.
+- Three-link bracelet of single bars, each with a round about its screw, screw heads on the 6 o'clock side of the links.
+- T-fit clasp: cover, catch plate, folding blades, cross plate, the sliding block with its coil spring.
+
+## Wording on the watch
+
+| Where | What | Seen on |
+| --- | --- | --- |
+| Dial | shield, TUDOR, GENEVE, RANGER, SWISS MADE | Tudor's front picture |
+| Crown | the rose in relief | aBlogtoWatch's crown close-up of the 39 mm |
+| Case back | shield TUDOR GENEVE shield CALIBRE MANUFACTURE, twice round | the 36 mm (Fratello); part of the same text on the 39 mm (Worn & Wound) |
+| Clasp catch plate | TUDOR | Tudor's clasp picture |
+
+- **Left plain because I could not read it:** the serial and reference numbers under the lugs, and anything on the
+  inside of the clasp. The clasp cover really is plain: there is no shield on it.
+
+## Straps
+
+STRAPS_HERE
+
+## Behaviour
+
+- The hands follow the reader's clock. The seconds hand moves in eighths of a second (the MT5402 beats 28,800 times an
+  hour); the hour and minute hands creep. Nothing else on this watch moves or can be pressed.
+
+## Lume
+
+| Part | Material | Colour | Strength | Source |
+| --- | --- | --- | --- | --- |
+| Hour and minute hand fills, seconds lozenge | `M.lume`, tagged in `finish.js` | `#4cf0b0` | 1 | Tudor's lume picture of the Ranger dial |
+| Twelve dots at the hours | the dial's own dot paint, tagged with `lumeTag` | `#4cf0b0` | see `finish.js` | the same picture |
+| Numerals and hour bars | black paint | does not glow | 0 | the same picture |
+
+## Tricks, stated
+
+- **The bracelet's links all share the turn of the loop** (`linkBends` with `FOLLOW = 1`): each bar is bent to the curve
+  it lies on, so the band reads as one smooth line. Real links are rigid.
+- **The crystal is two see-through layers added over the picture**, not real refraction. The minute marks repeated in its
+  foot are painted. Its glare is capped (`CRYSTAL.glare` in `finish.js`, `capGlare` in `bezel.js`): without the cap the
+  key lamp wiped the dial and RANGER out to white at one three-quarter angle.
+- **The dial's paint is not the colour you would sample.** It is set from rendered pixels, so that the dial comes out as
+  Tudor's pictures show it.
+- The rehaut's warm tone, its blurred reflected marks and the darkening at the dial's edge are painted.
+- The steel's lamp highlights are turned down to 0.48 to 0.53 of the kit's and its grain drawn twice as fine
+  (`satinLight` and `applySteel` in `finish.js`), to match Tudor's even grey.
+
+## Light
+
+Unchanged: `about.light` is not used.
+
+## Estimates
+
+- Thickness of the hands (0.13 mm), the relief of the dots (0.17 mm), the depth of every engraving.
+- The crystal's underside, the case's underside between the lugs, the spring-bar place.
+- The clasp's height (cover face 1.95 mm above the band's middle), its walls and tray. Its inside comes from a
+  photograph of the **36 mm** Ranger's clasp, scaled.
+- The case back's lettering comes from the same 36 mm stand-in.
+- **Five links a half.** The unsized press watch shows six to seven a half. Five closes round a wrist of about 17.5 cm;
+  six closes too (`segments` in `band.js`).
+
+## Known faults
+
+- Black numerals and hands show a fainter highlight along one edge than Tudor's retouched pictures.
+- The steel is still a little cooler than Tudor's in some lights, and the case back's teeth are darker from the side.
+- The joints of the band bend more near the case (up to 27 degrees) than in Tudor's side view of a longer bracelet.
+- The rose's inner star is a little smoother than on the real crown.
+- Close to, the crystal's wall has softer bright lines than the photographs.
+- From the front the 12 o'clock lugs measure 3 to 12 percent wider than in Tudor's picture near their tips, while the 6
+  o'clock lugs are within half a percent. Tudor's picture is not square on (its own two halves differ by up to 2.8 mm
+  in width), so I kept both ends alike.
+
+## Not done
+
+NOTDONE_HERE
+
+## Measures
+
+MEASURES_HERE
+
+## Checks run on the finished watch
+
+CHECKS_HERE
+
+## Not checked
+
+- Phones and tablets, Safari and Firefox. Only Chromium on this machine was used.
+- The real watch: everything comes from photographs.
