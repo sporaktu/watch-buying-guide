@@ -100,6 +100,7 @@ window.WBMWatches = [
   { face: 'Turquoise sunray, date under a lens', id: 'citizen-tsuyosa', name: 'Citizen Tsuyosa Automatic', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray, big round plots', id: 'seiko-5-srpd', name: 'Seiko 5 Sports SRPD', builtBy: 'Claude Opus 5.6' },
   { face: 'Watermelon chronograph', id: 'studio-underd0g-watermel0n', name: 'Studio Underd0g 01Series Watermel0n', builtBy: 'Claude Opus 5.6' },
+  { face: 'Black octagon, day pointer and display', id: 'casio-ga2100', name: 'Casio G-Shock GA-2100-1A1', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
