@@ -140,6 +140,14 @@ The contract `index.js` must meet (the stage throws if it does not):
 - The group named `hands` holds one child per hand, and each child either stands still or turns at a steady rate
   (once a minute, hour, 12 hours or 24 hours). Anything that moves otherwise (a pointer date, chronograph hands)
   goes outside that group.
+- **A digital display (LCD).** Nothing turns, so each segment that comes and goes is a child of `hands` of its own, in its
+  place for good, that `tick` switches with `visible` from the date it is given (also when `frozen`). It carries
+  `userData.shown = { of, on }`: `of` is the field of the clock it follows (`second`, `minute`, `hour`, `day` or `date`)
+  and `on` a string with a `'1'` at each value of that field at which it is lit (`'0'` elsewhere; a date's string has 32
+  places, the first unused). The flat dial and its still (`flat.js`, `stills/still.js`, `tools/flat-stills.mjs`) read that rule;
+  without one a child always shows. Work out `visible` and `on` from one table, as `casio-a1000d/segments.js` does.
+  Segments no time of day lights (a stopwatch's, `24H`) go outside the group, or the bake photographs them. Check the flat
+  dial with and without `gl=0` at a time other than 10:08:30, the bake's own time, when a still that ignores the rule also passes.
 - `press` lists pressable parts: `[{ object, down(), up?() }]` (pushers, a turning bezel); `[]` when there are none.
 - A watch with more than one strap gives `about.straps = [{ id, name }, ...]` (two or more, its own first), is handed
   `strap`, and returns `strap` and `setStrap(id)` (build the other strap and its buckle, swap, free the old one,
