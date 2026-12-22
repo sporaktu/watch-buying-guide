@@ -61,6 +61,11 @@ All in the model's millimetres; `dims.js` and `band.js` carry the rest line by l
 - **Bezel's slope**: the maker's steep view, solved for the camera from 16 ends of hour strokes: the face rises 0.63 over 2.32 mm (15 degrees).
   The same solve cannot give the dial's depth, because the crystal bends the light: `dialZ` is an estimate held between the movement
   below it and the hands above it, both checked in `checkDims()`.
+- **Round markers**, on two photographs, each flattened by a homography: Monochrome's opaline picture 7 gives a black frame 1.14 to 1.17 in radius and
+  luminous ceramic 1.00 to 1.04; the maker's dial close-up gives 1.11 to 1.14 for the frame's top and 0.99 to 1.03. Modelled 1.12 and 1.00. The maker's
+  front picture shows a smaller disc (0.82) in a thicker ring (to 1.02): it is sharpened hard, so it was not followed.
+- **Lugs near their tips**: half widths of 14.6, 13.8, 13.0 and 12.5 apparent at 16, 18, 20 and 21 from the middle on the maker's front; the Worn &
+  Wound picture also puts the edge 0.15 to 0.2 further in than the first model had it, so the tip went from 12.27 to 12.1.
 - **Monochrome 2022 picture 10** (closed bracelet from the side): **7 links on the 12 o'clock half, 6 on the other**, counted; seen from 9 o'clock
   the left is 12, and the clasp's catch end is on the right. From the case, links 1 to 3 show two rivet domes; the next ones show a slotted
   screw (12 half) or a flat pin (6 half) at the end nearer the case and a dome at the other: these are the removable ones. A link is 3.0 to
@@ -71,7 +76,8 @@ All in the model's millimetres; `dims.js` and `band.js` carry the rest line by l
 
 ## Colours
 
-Dial 228 228 226 on the maker's front, 223 224 226 on its close-up. Yellow hand 218 175 38 and 238 184 22. Print and hands blue-black,
+Dial 228 228 226 on the maker's front, 223 224 226 on its close-up. Yellow hand, medians: 216 173 33, 210 166 1 and 223 188 41 on the maker's
+three pictures, 203 167 28 on Worn & Wound's, 208 173 57 and 198 160 51 on Monochrome's (hue 44 to 48). Print and hands blue-black,
 about 24 26 30. Lume by day a little lighter and greener than the dial (232 236 228).
 
 ## Wording
