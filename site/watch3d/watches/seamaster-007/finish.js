@@ -25,11 +25,25 @@ export const COL = {
  *  read the one against the other. [P] three reviews; the photograph in the dark shows the two colours. */
 export const GLOW = { blue: '#5fc4ff', green: '#6dffa4' };
 
-/** Down in a groove or in the weave, metal cannot see the lamps at a glancing angle, so it gets no white glint from them
- *  there: the glancing reflection fades with the darkening in the vertex colours. Without it, edges thinner than a pixel
- *  (the ends of the ovals, the bevel under the bezel) broke up into white dashes. */
-const shaded = (sh) => {
-  sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.specularF90 *= vColor.g * vColor.g;');
+/** Two additions to the kit's satin titanium, after its material is set up in the shader.
+ *  1. Down in a groove or in the weave, metal cannot see the lamps at a glancing angle, so the glancing reflection fades with
+ *     the darkening in the vertex colours.
+ *  2. The brushing's highlight is drawn out along the grain, whose direction comes from the surface coordinates. On a small
+ *     face where they do not change in one direction (an end, a bevel) that direction is lost and the highlight ran away to
+ *     pure white, whatever the shade: white dashes under the bezel, white ends on the clasp. There it is plain satin. */
+const satinFix = (sh) => {
+  sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+	#ifdef USE_COLOR
+		material.specularF90 *= vColor.g * vColor.g;
+	#endif
+	#ifdef USE_ANISOTROPY
+		if ( length( cross( material.anisotropyT, material.anisotropyB ) ) < 0.15 ) {
+			material.anisotropyT = normalize( cross( normal, abs( normal.z ) < 0.9 ? vec3( 0.0, 0.0, 1.0 ) : vec3( 1.0, 0.0, 0.0 ) ) );
+			material.anisotropyB = cross( normal, material.anisotropyT );
+			material.anisotropy = 0.0;
+			material.alphaT = pow2( material.roughness );
+		}
+	#endif`);
 };
 
 export function makeFinish(M) {
@@ -41,7 +55,7 @@ export function makeFinish(M) {
   F.blastTooth = blasted.clone(); F.blastTooth.normalMap = tooth; F.blastTooth.normalScale.setScalar(0.35);
   F.mesh = satinAO.clone();                               // the wire: darker where the coils sink into one another
   F.mesh.roughness = 0.42;                                // ground a little smoother than the case, so the ovals flash as it turns
-  for (const m of [F.tiAO, F.mesh]) m.onBeforeCompile = shaded;
+  for (const m of [F.ti, F.tiAO, F.mesh]) m.onBeforeCompile = satinFix;   // a further clone() must be given it again
   F.dial = new THREE.MeshStandardMaterial({ color: COL.dial, metalness: 0.25, roughness: 0.62 });       // matt, fine grain
   F.insert = new THREE.MeshStandardMaterial({ color: COL.insert, metalness: 0.35, roughness: 0.5 });    // matt aluminium
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.65 });

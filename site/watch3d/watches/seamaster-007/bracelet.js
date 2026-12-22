@@ -141,6 +141,7 @@ function coreGeo(coils) {
     for (const [side0, side1] of [[-1, 0], [0, 1]]) {
       const pos = [];
       const row = (c, d) => { const x1 = c.width / 2 - 0.3, gap = c.eyelet === null ? 0 : 0.8; pos.push([[side0 ? -x1 : gap, side1 ? x1 : -gap], c, d]); };
+      if (name !== 'tail') row(list[0], -BAND.pitch * 1.5);              // on into the end bar, behind the coil that runs in there
       for (const c of list) { row(c, -BAND.pitch / 2); row(c, BAND.pitch / 2); }
       for (const v of [0.45, -0.45]) parts.push(gridGeo(pos.length, 2, (i, j, out) => {
         const [xs, c, d] = pos[i], inner = name !== '12', n = inner ? [Math.sin(c.heading), -Math.cos(c.heading)] : [-Math.sin(c.heading), Math.cos(c.heading)];

@@ -63,7 +63,7 @@ function coverGeo() {
     }
     parts.push(gridGeo(cols.length, 2, (i, j, out) => { const [p, low] = cols[i]; out[0] = p[0]; out[1] = p[1]; out[2] = j ? Math.min(low, wallTop(p[1])) : wallTop(p[1]); }, (i, j, out) => { const [p, low] = cols[i]; out[0] = p[1] / BRUSH_TILE; out[1] = (j ? low : 0) / BRUSH_TILE + p[0] * (which === 1 ? 1 / BRUSH_TILE : 0); }));
   });
-  // inner faces of the arms and the edge of the plate over the slot: down in the slot, so dark (see shaded() in finish.js)
+  // inner faces of the arms and the edge of the plate over the slot: down in the slot, so dark (see satinFix() in finish.js)
   const open = parts.length;
   for (const s of [-1, 1]) {
     face(2, 22, (u, v) => { const y = C.slotY + (C.armY - C.slotY) * Math.sin(v * Math.PI / 2), t = topN(y); return [s * (C.armIn + 0.12 * (1 - u)), y, u ? t - 0.1 : t]; }, s > 0);
@@ -71,7 +71,7 @@ function coverGeo() {
   }
   face(2, 2, (u, v) => [C.armIn - 2 * C.armIn * u, C.slotY + 0.06 * v, topN(0) - 0.08 * v], false);
   face(2, 2, (u, v) => [C.armIn - 2 * C.armIn * u, C.slotY + 0.06, topN(0) - 0.08 - 1.1 * v], false);
-  parts.forEach((g, i) => tone(g, () => (i < open ? 1 : 0.07)));
+  parts.forEach((g, i) => tone(g, () => (i < open ? 1 : 0.3)));
   return merge(parts);
 }
 
@@ -81,7 +81,7 @@ export function buildClasp({ M, F, frozen }) {
   const g = new THREE.Group(); g.position.z = zA; g.rotation.y = Math.PI; group.add(g);
   const add = (geo, m, name, to = g) => { const o = new THREE.Mesh(geo, m); o.name = name; o.castShadow = o.receiveShadow = true; to.add(o); return o; };
   const two = F.ti.clone(), cover = F.tiAO.clone(); two.side = cover.side = THREE.DoubleSide;
-  cover.onBeforeCompile = F.tiAO.onBeforeCompile;        // clone() does not copy it
+  two.onBeforeCompile = cover.onBeforeCompile = F.tiAO.onBeforeCompile;   // clone() does not copy it
   add(coverGeo(), cover, 'clasp cover');
 
   // the bar that ends the 12 o'clock mesh, and the base: two shaped sides and the floor that lies on the wrist
@@ -93,14 +93,14 @@ export function buildClasp({ M, F, frozen }) {
     ...[-1, 1].map(s => along(solid(side, 0.95, { edge: 0.1, center: s * (W - 0.6) }))),
     along(solid(roundPoly([[-6.7, -4.3], [-1.9, -4.3], [-1.9, -4.95], [-6.7, -4.95]], 0.2, 3), 2 * W - 0.6, { edge: 0.05 })),
   ]), F.ti, 'clasp base');
-  // the black inside of the cover, seen past the push-pieces and through the slot: plain black, for rubber seen edge-on mirrored a lamp
+  // the black inside of the cover, seen past the push-pieces and through the slot: plain black, as rubber seen edge-on would mirror a lamp
   const hole = new THREE.MeshBasicMaterial({ color: 0x040404 });
   add(solid([[-5.4, 1.2], [-0.35, 1.2], [-0.35, -0.42], [-5.4, -0.42]], 2 * C.armIn + 1.9, { edge: 0.05 }), hole, 'clasp inside');
   for (const s of [-1, 1]) add(solid([[GAP0 - 0.4, 1.1], [GAP1 + 0.4, 1.1], [GAP1 + 0.4, -1.6], [GAP0 - 0.4, -1.6]], 0.7, { edge: 0.03, center: s * (W - 0.75) }), hole, 'clasp inside');
 
   // push-pieces: rounded blocks that stand out of the opening
   const pushes = [-1, 1].map(s => {
-    const p = add(tone(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), (y, ny) => 1 - 0.88 * ny * ny), F.tiAO, 'push-piece');
+    const p = add(tone(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), (y, ny) => 1 - 0.4 * ny * ny), F.tiAO, 'push-piece');
     p.userData.side = s; return p;
   });
   for (const s of [-1, 1]) { const pin = lathe([[[0.3, -0.1], [0.24, 0.12]], [[0.24, 0.12], [0, 0.16]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); add(pin, F.ti, 'clasp pivot'); }
