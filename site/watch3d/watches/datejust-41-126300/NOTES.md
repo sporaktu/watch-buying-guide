@@ -105,7 +105,10 @@ The Jubilee bracelet (126300-0006) and the other metals, bezels and dials: a sec
 
 ## Measures
 
-@@MEASURES@@
+727,164 triangles, 113 draw calls, 57 geometries, 20 textures, no warnings. Dial canvas 4096 for colour, 2048 for its surface.
+
+Against Rolex's front picture (square on, from 440 mm, scale fitted): widths within 0.5% from the lower lugs to 17 mm above the middle,
+crown reach within 0.5%, tip to tip of the lugs 46.5 mm against 47.0. The case back is shaped after one dealer's photograph.
 
 ## Checks run on the finished watch
 
