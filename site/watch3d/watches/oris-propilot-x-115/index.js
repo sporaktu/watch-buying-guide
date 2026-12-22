@@ -5,7 +5,10 @@
 // research/watch3d/oris-propilot-x-115.md.
 //
 // The part contract. Each part is a module in this folder exporting
-//   build<Part>({ M, F, renderer, frozen, report }) -> { group, tick?(date, dt, camera), dispose?(), press? }
+//   build<Part>({ M, F, renderer, frozen, report, state }) -> { group, tick?(date, dt, camera), dispose?(), press? }
+// state: { days, winding, turn }, the spring. days is what is left in it, 0 to 10; winding is true while the crown is held
+// down (case.js sets it from its press entry); turn is how far the crown has been turned in all, in radians. index.js moves
+// days and turn on each tick, before the parts' own ticks; a part only reads them.
 // M: the kit's materials. F: this watch's own (finish.js); use F for all the watch's metal. report: plain data the part may
 // add to; a check of its own that fails goes to report.warnings as a line starting with the part's name. frozen: the
 // clock is pinned for a picture, so nothing may move by dt. Sizes come from dims.js (the head) and band.js (the
@@ -69,13 +72,14 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const F = makeFinish(M);
+  const state = { days: 6.35, winding: false, turn: 0 };   // 6.35 days is where the hand stands on the maker's picture
   const only = partsAsked();
   if (only) report.warnings.push(`only these parts were asked for: ${only.join(', ')}`);
   const built = {};
   for (const [name, load, fn] of PARTS) {
     if (only && !only.includes(name)) continue;
     try {
-      const part = await (await load())[fn]({ M, F, renderer, frozen, report });
+      const part = await (await load())[fn]({ M, F, renderer, frozen, report, state });
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = name;
       group.add(part.group);
@@ -87,7 +91,13 @@ export async function build({ M, renderer, frozen = false }) {
   }
   report.parts = Object.keys(built);
   const parts = Object.values(built);
-  const tick = (date, dt, camera) => { for (const p of parts) if (p.tick) p.tick(date, dt, camera); };
+  const tick = (date, dt, camera) => {
+    if (!frozen && dt > 0) {
+      state.days = Math.max(0, state.days - dt / 86400);
+      if (state.winding && state.days < 10) { state.turn += 5 * dt; state.days = Math.min(10, state.days + 0.9 * dt); }   // a full wind takes many turns; here a few seconds
+    }
+    for (const p of parts) if (p.tick) p.tick(date, dt, camera);
+  };
   const dispose = () => {
     for (const p of parts) { try { if (p.dispose) p.dispose(); } catch (e) { /* free the rest */ } }
     dropFinish(F);
