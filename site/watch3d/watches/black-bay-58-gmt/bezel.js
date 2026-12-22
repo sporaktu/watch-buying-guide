@@ -272,7 +272,7 @@ function insert(M, report) {
   grain.anisotropy = M.maxAniso;
   const ms = Math.round(performance.now() - t0);
   if (ms > 2000) report?.warnings.push(`bezel: painting the insert took ${ms} ms, over 2,000`);
-  const mat = new THREE.MeshPhysicalMaterial({ name: 'insert', map, normalMap: grain, normalScale: new THREE.Vector2(0.09, 0.09), metalness: 0.5, roughness: 0.46 });
+  const mat = new THREE.MeshPhysicalMaterial({ name: 'insert', map, normalMap: grain, normalScale: new THREE.Vector2(0.09, 0.09), metalness: 0.3, roughness: 0.62, specularIntensity: 0.55 });
   return { mesh: part(planarUV(lathe([run], { segs: 256 }), HALF), mat, 'bezel insert', { cast: false }), ms };
 }
 
