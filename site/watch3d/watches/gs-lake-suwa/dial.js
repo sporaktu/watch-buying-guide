@@ -232,5 +232,5 @@ export async function buildDial({ M, F, report }) {
 
   const date = dateFace(aniso), disc = new THREE.PlaneGeometry(...date.size).translate(f.cx, 0, Z - 0.3);
   add(disc, lacquer(new THREE.MeshPhysicalMaterial({ name: 'date disc', map: date.map, roughness: 0.6, specularIntensity: 0.4 }), 0.05, 0.1, 'date'), 'date disc').castShadow = false;
-  return { group, tick(now) { date.show(now.getDate()); } };
+  return { group, tick(now) { date.show(report.date = now.getDate()); } };
 }
