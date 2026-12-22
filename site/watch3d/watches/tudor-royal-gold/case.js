@@ -12,7 +12,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, flankX, coneZ, underZ } from './dims.js';
-import { makeGold, flatMirror } from './finish.js';
+import { LINK_FLOOR, flatMirror, litSteel, makeGold } from './finish.js';
 import { shield, windows, DIAL_HALF } from './emblem.js';
 
 const SLOT_LIT = 0.4, SLOT_DARK = 0.08, SLOT_FADE = 1.6;   // [E] brightness of the slots' steel at the top edge, and at this depth and below
@@ -321,11 +321,12 @@ export async function buildCase({ M, report }) {
   const warn = (text) => { if (report) (report.warnings ??= []).push(`case: ${text}`); };
   const group = new THREE.Group();
   group.name = 'case';
+  const satin = litSteel(M.satin);
   group.add(
     part(flanks(), flatMirror(M.polished), 'case flanks', true),
-    part(coneTop(), M.satin, 'case top', true),
-    part(ends(), M.satin, 'case ends', true),
-    part(underside(), M.satin, 'case underside'),
+    part(coneTop(), satin, 'case top', true),
+    part(ends(), litSteel(M.satin, LINK_FLOOR), 'case ends', true),
+    part(underside(), satin, 'case underside'),
     part(slots(), M.brushedAO, 'case slots'),
     crown(M),
   );

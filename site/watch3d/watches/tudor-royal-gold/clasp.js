@@ -20,7 +20,7 @@ import { BRUSH_TILE, bevelPlate, gridGeo, insetPoly, lathe, merge, roundPoly } f
 import { piece, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { BAND, solveBand } from './band.js';
 import { CLASP_HALF, shield, windows } from './emblem.js';
-import { flatMirror, makeGold } from './finish.js';
+import { LINK_FLOOR, flatMirror, litSteel, makeGold } from './finish.js';
 
 /** mm. s-lengths were read from the closed clasp's 6 o'clock end, which lies at y0. */
 export const CLASP = {
@@ -223,7 +223,7 @@ export async function buildClasp({ M, report }) {
 
   const groove = gold.polished.clone();
   groove.color.multiplyScalar(0.42);
-  const mats = { brushed: M.brushedAO, polished: flatMirror(M.polishedAO), bright: M.polished, gold: gold.satin, groove, dark: M.dark };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: flatMirror(M.polishedAO), bright: M.polished, gold: gold.satin, groove, dark: M.dark };
   const names = { brushed: 'satin steel', polished: 'polished steel', bright: 'safety catch', gold: 'gold shield', groove: 'engraved lines of the shield', dark: 'gaps' };
   const inner = new THREE.Group();
   let total = 0;

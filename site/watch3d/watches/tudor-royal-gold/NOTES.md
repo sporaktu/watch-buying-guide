@@ -66,6 +66,10 @@ Nothing else glows: not the seconds hand, the sticks, the windows or the bezel.
 ## Tricks, stated
 - **The gold returns more light than metal would and has a faint warm floor** (`finish.js`). In the kit's mostly dark
   studio a plain gold mirror goes olive where the maker's darkest gold is a deep warm brown. The floor is put out at night.
+- **The satin steel has a floor under its dark side** (`litSteel` in `finish.js`), a faint light of its own that carries the
+  grain and is put out at night. The kit's studio is dark below, so the case and links towards 6 came out at half the
+  brightness they have in the maker's picture, where both ends are the same light grey. This departs from the playbook's
+  rule to leave the kit's steel alone: the kit is untouched, but this watch's satin is a little lighter than its neighbours'.
 - **The bezel's flats, the hands and the sticks use a softer, paler gold** than the polished parts, so each facet shows as a
   lit face and not as a lamp or a black room. The ribs carry painted shade in their grooves.
 - **The crystal reflects much less than real sapphire** (3.5 per cent of the kit's), so the dial does not wash out when tipped.
@@ -93,6 +97,8 @@ Unchanged: no `about.light` and no `about.views`.
 - Front-on, the dial's bright fans point to 2 and 8 o'clock; in the maker's picture they stand nearly upright. They follow
   the studio's lamps. The dark quarters are lighter than the maker's, about (173,140,68) against (145,109,39).
 - The light and dark sides of the date's frame are swapped against the maker's picture, for the same reason.
+- The satin steel is lighter than the maker's above the dial (about 220 against 170 on the case) and, on the links below
+  it, darker: the studio's lamps stand above 12.
 - The bezel's flats are a little darker than the maker's in some places, and the ribbed sections vary more round the ring.
 - The polished steel ring inside the bezel goes near black at some tilts, and so do the flanks seen square from the side:
   both mirror the dark half of the studio.

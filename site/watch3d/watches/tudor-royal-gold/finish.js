@@ -45,3 +45,23 @@ export function flatMirror(from) {   // M.polished, or M.polishedAO for a part t
   m.roughness = 0.1;
   return m;
 }
+
+export const STEEL_FLOOR = 0.085; // [R] light the satin steel keeps on its unlit side, tuned to the maker's front picture...
+export const LINK_FLOOR = 0.14;   // [R] ...and more on the links, clasp and end facets, which slope further from the lamps
+
+/**
+ * The kit's satin steel with a floor under its dark side. The studio is dark below, so everything that slopes towards 6
+ * came out at half the brightness of the same metal at 12; in the maker's picture both ends are the same light grey. The
+ * floor is a faint even light of its own (put out at night by the stage), so the grain and the highlights stay the kit's.
+ */
+export function litSteel(from, floor = STEEL_FLOOR) {
+  const m = from.clone();
+  m.emissive.set(0xffffff); m.emissiveIntensity = floor; m.emissiveMap = m.map;   // the floor carries the grain...
+  m.onBeforeCompile = (shader) => {      // ...and the painted shade in the joints, or they would fill with grey
+    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+#if defined( USE_COLOR )
+  totalEmissiveRadiance *= vColor.rgb;
+#endif`);
+  };
+  return m;
+}

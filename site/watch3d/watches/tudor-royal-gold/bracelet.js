@@ -19,7 +19,7 @@ import { occl, smooth, densify, polyGap, piece, domeAt, sideHair, sideBright } f
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { BAND, bandWidth, metalOf, rowsAt, solveBand } from './band.js';
 import { D, topZ } from './dims.js';
-import { flatMirror, makeGold } from './finish.js';
+import { LINK_FLOOR, flatMirror, litSteel, makeGold } from './finish.js';
 
 export const BRACELET = BAND;
 
@@ -168,7 +168,7 @@ export function buildBracelet({ M, report }) {
   const group = new THREE.Group();
   group.name = 'bracelet';
   const gold = M.polishedAO ? makeGold(M) : {};      // the loop check runs without materials
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO ? flatMirror(M.polishedAO) : null, gold: gold.polishedAO, dark: M.dark };
+  const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: M.polishedAO ? flatMirror(M.polishedAO) : null, gold: gold.polishedAO, dark: M.dark };
   const rand = rng(284013), count = {}, bands = [];
   let clearance = Infinity;
 
