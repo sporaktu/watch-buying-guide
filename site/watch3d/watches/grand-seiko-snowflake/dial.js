@@ -8,12 +8,12 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, roundPoly, bevelPlate, merge, xform } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
 import { D, smoothRun } from './dims.js';
-import { GS_DIAL, NAME, NAME_RATIO, markShapes, plainText, plainArc } from './letters.js';
+import { GS_DIAL, NAME, markShapes, plainText, plainArc, plainWidth } from './letters.js';
 import { facets, plain } from './facet.js';
 import { snowHeights, soften } from './snow.js';
 
 const RAD = Math.PI / 180, HALF = D.dialR + 0.2, N = 2048;
-const FAN_DEPTH = 0.28;             // NOT IN DIMS (there 0.16) [R]: the wall is as wide as a marker's bevel in the macro
+const FAN_DEPTH = D.prDrop;
 const FLOOR = D.dialZ - FAN_DEPTH;
 const SNOW_SLOPE = 1.35;            // [E] slopes a little steeper than measured: a screen shows less contrast than an eye sees
 const WHITE = '#eceeef';
@@ -25,15 +25,17 @@ function fanOutline(grow = 0) {
   const R = D.prR + grow, s = D.prSide + grow, h = D.prHub + grow, a0 = D.prEmpty * RAD, a1 = D.prFull * RAD, rc = 0.28 + grow, pts = [];
   const side = (a, r, off) => [D.prX + r * Math.cos(a) + off * Math.sin(a), D.prY + r * Math.sin(a) - off * Math.cos(a)];
   const e = Math.asin(s / R);
+  const foot = Math.sqrt(h * h - s * s);                    // where a side runs into the round end
   // right side upwards, then the arc from the empty mark round to the full one, then back to the round end
-  const p0 = side(a0, 0, s), p1 = side(a0, R * Math.cos(e), s), p2 = side(a1, R * Math.cos(e), -s), p3 = side(a1, 0, -s);
+  const p0 = side(a0, foot, s), p1 = side(a0, R * Math.cos(e), s), p2 = side(a1, R * Math.cos(e), -s), p3 = side(a1, foot, -s);
   const arcPts = [];
   for (let i = 1; i < 60; i++) { const a = a0 - e + (a1 - a0 + 2 * e) * i / 60; arcPts.push([D.prX + R * Math.cos(a), D.prY + R * Math.sin(a), 0]); }
   pts.push(...roundPoly([[...p0, 0], [...p1, rc], ...arcPts, [...p2, rc], [...p3, 0]], 0, 6));
-  // round end, from the full side's foot round under the pivot to the right side's foot
-  const q = Math.asin(Math.min(1, s / h)), b0 = a1 + Math.PI - q + Math.PI, from = Math.atan2(p3[1] - D.prY, p3[0] - D.prX);
-  let to = Math.atan2(p0[1] - D.prY, p0[0] - D.prX); while (to < from) to += 2 * Math.PI; void b0;
-  for (let i = 0; i <= 24; i++) { const a = from + (to - from) * i / 24, w = Math.sin(Math.PI * i / 24) ** 0.5, r = s + (h - s) * Math.min(1, w * 1.6); pts.push([D.prX + r * Math.cos(a), D.prY + r * Math.sin(a)]); }
+  // round end: a plain circle about the pivot, from the full side's foot under it to the right side's foot
+  const from = Math.atan2(p3[1] - D.prY, p3[0] - D.prX);
+  let to = Math.atan2(p0[1] - D.prY, p0[0] - D.prX);
+  while (to < from) to += 2 * Math.PI;
+  for (let i = 1; i < 40; i++) { const a = from + (to - from) * i / 40; pts.push([D.prX + h * Math.cos(a), D.prY + h * Math.sin(a)]); }
   return pts;
 }
 /** Signed distance to a closed outline (negative inside) and the nearest point on it. */
@@ -116,12 +118,14 @@ function printCanvas() {
     x.restore();
   }
   x.strokeStyle = '#1b2350'; x.lineCap = 'butt';
-  plainText(x, 'SPRING DRIVE', 0, D.driveY, D.driveCap, { weight: 0.155, fit: D.driveW });
+  plainText(x, 'SPRING DRIVE', 0, D.driveY, D.driveCap, { weight: 0.195, fit: D.driveW });
   x.strokeStyle = '#2a2a2e';
-  // JAPAN is larger than the code after it; both stand on one circle just outside the minute track
-  plainArc(x, 'JAPAN', 15.38, 270 - 12.4, 0.36, { weight: 0.15, track: 0.14, inward: true });
-  plainArc(x, '9R65-0BL0', 15.38, 270 - 1.2, 0.26, { weight: 0.16, track: 0.3, inward: true });
-  plainArc(x, 'T 2', 15.38, 270 + 9.2, 0.26, { weight: 0.16, track: 0.6, inward: true });
+  // JAPAN is larger than the code after it; all of it stands on one circle just outside the minute track.
+  // [str, degrees from 6 o'clock towards 3, cap, width over all]
+  for (const [str, deg, cap, w] of [['JAPAN', -8.6, 0.42, 2.15], ['9R65-0BL0', 3.2, 0.34, 3.05], ['T', 10.9, 0.33, 0], ['2', 13.6, 0.33, 0]]) {
+    const track = w ? (w - plainWidth(str, cap, 0)) / cap / (str.length - 1) : 0;
+    plainArc(x, str, 15.38, 270 + deg, cap, { weight: 0.18, track, inward: true });
+  }
   return c;
 }
 
@@ -246,7 +250,6 @@ export function buildDial({ F, renderer, report }) {
   // the name is printed thick enough to stand up from the snow
   const name = markShapes(NAME, D.nameW / 100, 0, D.nameY);
   add(merge(name.map((s) => plain(new THREE.ExtrudeGeometry(s, { depth: 0.075, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelOffset: -0.006, bevelSegments: 1, curveSegments: 1 })).translate(0, 0, D.dialZ - 0.03))), F.black, 'Grand Seiko', { cast: true });
-  void NAME_RATIO;
 
   const ring = dateRing(F, WHITE);
   group.add(ring.mesh);

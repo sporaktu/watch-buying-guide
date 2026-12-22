@@ -84,14 +84,14 @@ export const D = {
   prRib: 3.3,           // [R] ribs from here out; concentric grooves inside
   prSide: 0.7,          // [R] each straight side lies this far outside the line through the pivot
   prHub: 0.95,          // [R] round end of the fan behind the pivot
-  prDrop: 0.16,         // [E]
+  prDrop: 0.28,         // [R] its wall is about as wide as a marker's bevel on the macro
   prEmpty: 90, prFull: 189.7,      // [R] degrees from +X, anticlockwise, of the two applied blocks
   prHand: 4.45,         // [R]
   prHubTop: 6.6,        // [E]
   // print
   gsY: 8.15,            // [R] centre of the applied GS, 2.8 wide, 2.28 tall
   nameY: 6.06, nameW: 8.65,        // [R] centre and width of Grand Seiko
-  driveY: -8.15, driveW: 5.55, driveCap: 0.56,   // [R] SPRING DRIVE
+  driveY: -8.21, driveW: 5.56, driveCap: 0.61,   // [R] SPRING DRIVE
   // --- hands (hands.js): height of each hand's top face ---
   hourZ: 6.95, minuteZ: 7.35, secondsZ: 7.65, capZ: 7.85,   // [R] parallax of the hub: 1.7 to 1.9 over the dial
   handThick: 0.25,      // [E]
