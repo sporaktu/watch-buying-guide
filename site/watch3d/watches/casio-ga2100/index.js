@@ -21,7 +21,7 @@
 //              blocks and the grey plates behind them, the day dial, the display's surround and the words on it. It leaves a hole
 //              at D.lcd: the display itself is lcd.js
 //   lcd.js     the display: its ground, its digits and marks, its light
-//   hands.js   the group 'hands' (hour, minute, cap, and the flat dial's digits from lcd.js), and outside it the day hand, which jumps
+//   hands.js   the group 'hands' (hour, minute, cap, and for the flat dial lcd.js's digits and seven still day hands), and outside it the day hand, which jumps
 //   back.js    the steel back plate, its screws and engraving
 //   strap.js   both pieces of the strap with their tongues under the case, the slide pins, the resin loop
 //   buckle.js  the steel buckle, its bar and its tang, on band.js solveStrap().buckle

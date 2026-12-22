@@ -54,17 +54,20 @@ function dayPointer(F) {
 export async function buildHands({ F, lcd }) {
   const group = new THREE.Group(); group.name = 'hands';
   const hour = pointer(D.hour, PANEL.hour, F, 'hour hand'), minute = pointer(D.minute, PANEL.minute, F, 'minute hand');
-  group.add(...((lcd && lcd.pieces) || []), hour, minute);
 
   // the cap: a plain satin disc with a small pin standing in a ring [R]
   const metal = new THREE.MeshPhysicalMaterial({ color: '#a9b0b3', metalness: 1, roughness: 0.34 }); metal.name = 'ga2100 cap';
   const c = D.capR, z = D.capTop, cap = mesh(lathe([[[c, D.hour.z], [c, z - 0.26]], [[c, z - 0.26], [c - 0.1, z - 0.17]], [[c - 0.1, z - 0.17], [0.5, z - 0.17]], [[0.5, z - 0.17], [0.42, z - 0.22], [0.31, z - 0.2]], [[0.31, z - 0.2], [0.29, z - 0.06]], [[0.29, z - 0.06], [0.2, z - 0.01], [0, z]]], { segs: 64 }), metal, 'hands cap');
   const day = dayPointer(F);
+  // The day hand jumps, and the flat dial can only turn a hand steadily: there it is seven still ones, each switched on for its own day.
+  const days = D.dayAngles.map((a, i) => { const o = day.clone(); o.rotation.z = -a * DEG; o.name = `day hand ${'SMTWTFS'[i]}${i}`; o.visible = false; o.userData.shown = { of: 'day', on: '0000000'.slice(0, i) + '1' + '0000000'.slice(i + 1) }; return o; });
+  group.add(...((lcd && lcd.pieces) || []), ...days, hour, minute);
 
   const tick = (date, dt, camera, state) => {
     const s = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000, t = state && state.flat ? s : Math.floor(s / STEP) * STEP;
     hour.rotation.z = -(t / 43200 % 1) * TAU; minute.rotation.z = -(t / 3600 % 1) * TAU;
-    day.rotation.z = -D.dayAngles[date.getDay()] * DEG;
+    const n = date.getDay(), isFlat = !!(state && state.flat);
+    day.rotation.z = -D.dayAngles[n] * DEG; day.visible = !isFlat; days.forEach((o, i) => { o.visible = isFlat && i === n; });
   };
   return { group, also: [cap, day], tick };
 }
