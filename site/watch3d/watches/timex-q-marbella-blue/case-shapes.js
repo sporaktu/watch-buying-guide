@@ -7,20 +7,20 @@ import { depthOf, markQ } from './letters.js';
 
 const TAU = 2 * Math.PI;
 // --- read off the pictures here ---
-// NOT IN DIMS: the broad bevel is one flat plane through three measured points: where the crease meets it, where it starts in the
+// [R] The broad bevel is one flat plane through three measured points: where the crease meets it, where it starts in the
 // flank's top edge, and its inner corner at the lug's end (picture 01, both lugs at 12: 13.40 and 13.57; 19.78 and 19.91; 11.78 and 11.95).
 export const BEVEL = [[13.48, D.creaseY, D.caseTopZ], [flankX(19.87), 19.87, D.caseTopZ], [11.88, D.lugTipY, D.lugEndZ]];
-// NOT IN DIMS: the flat behind the crown, x = at + run z; its arc in the flank passes (1.88, 0.93) and (3.3, 0.13) (y, z), picture 03
+// [R] The flat behind the crown, x = at + run z; its arc in the flank passes (1.88, 0.93) and (3.3, 0.13) (y, z), picture 03
 export const RELIEF = { at: 19.955, run: 0.229 };
-// NOT IN DIMS: the corner where the lug's end and its underside would meet if it were sharp, and its round (picture 03, projected)
-export const FOOT = { y: 23.1, z: -2.6, r: 0.65 };
+// The corner where the lug's end and its underside would meet if it were sharp, and its round (picture 03, projected)
+export const FOOT = { y: D.lugFootY, z: D.lugFootZ, r: D.lugFootR };
 const FLOOR_R = 0.8;           // [R] round corners of the notch on the underside, sharp on the face
 const IN_R = 19.3;             // the level top runs in under the bezel to here
 const HOLE_R = D.backR + 0.05, HOLE_DEEP = 1.5;
 const E = { top: 0.085, crease: 0.03, bevel: 0.05, end: 0.07, low: 0.06, notch: 0.04, relief: 0.03, valley: 0.05 };
-// NOT IN DIMS: the crown. z: its axis, 3.17 from the disc's rings and 3.07 from the hexagon's points (picture 03; dims.js has 3.0)
+// [R] The crown, pictures 01 and 03
 export const CROWN = {
-  z: 3.1, face: 2.93,      // the end faces stop at this circle; from it a cone turns the corners down
+  z: D.crownZ, face: 2.93,      // the end faces stop at this circle; from it a cone turns the corners down
   edge: [0.13, 0.2],      // the rounded edge between end and flat, in and back
   ring: 2.24, neck: 2.06, rim: 2.02, dome: 0.07,   // a rounded ring, a fine groove, the domed end disc
   q: [2.55, 2.25, 0.29], qAt: [-0.2, 0], tail: [[0.49, -0.23], [1.47, -0.92]], deep: 0.05, wall: 0.045,

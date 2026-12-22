@@ -17,10 +17,10 @@ export const D = {
   caseTopZ: 5.3,        // the level brushed top round the bezel
   creaseY: 20.7,        // where it breaks into the lug's face
   lugEndZ: 0.55,        // the lug's face ends here, at lugTipY
-  lugFootY: 23.4, lugFootZ: -2.4, lugFootR: 0.75,     // the lug's end leans back and down to this rounded corner
+  lugFootY: 23.1, lugFootZ: -2.6, lugFootR: 0.65,     // the lug's end leans back and down to this corner, sharp here, rounded so
   lugUnderY: 20.4,      // from here the underside falls beside the lug's face
   edge: 0.12,           // [R] the fine polished line where top and flank meet
-  lugBevel: 0.72,       // [R] the broad polished bevel along the lug's face, measured across the face; the same down the flank
+  lugBevel: 0.48,       // [R] the broad polished bevel along the lug's face, its width in x; one flat plane (BEVEL in case-shapes.js)
   notchHalf: 7.6,       // [R] the notch between the lugs that takes the first centre plate: 15.2 wide, back pictures
   notchY: 22.75,        // [R] its floor on the lug's face, y (2.8 along the face from the lug's end)
   notchUnderY: 19.55,   // [R] and on the underside
@@ -58,7 +58,7 @@ export const D = {
   hourZ: [5.72, 5.92], minuteZ: [6.08, 6.26], secZ: [6.38, 6.44], pinTopZ: 6.58,
 
   // --- crown [R] front and side pictures ---
-  crownZ: 3.0,          // its axis
+  crownZ: 3.1,          // its axis: 3.17 from the end disc's rings, 3.07 from the hexagon's points
   crownFlat: 2.87,      // a hexagon, half across its flats (they face 12 and 6); its points are up and down
   crownIn: 20.55, crownHexOut: 22.85, crownOut: 23.4,   // where it starts, where the hexagon ends, the end disc's face
   crownDiscR: 2.25, stemR: 1.35,
