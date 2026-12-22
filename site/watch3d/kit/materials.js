@@ -1,9 +1,10 @@
 // Finishes. Steel comes in two kinds that must read as different at a glance:
 //   polished - a near-mirror that shows the studio lamps with hard edges
-//   brushed  - a satin with a visible grain, whose highlight smears across the grain
+//   brushed  - a satin with a visible grain that still mirrors the room, softly and drawn out across the grain (brushed.js)
 // Brushed parts carry UVs in mm / BRUSH_TILE with U running along the grain.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
+import { BrushedMaterial } from './brushed.js';
 
 // Only the colours of the shared materials below; a watch's own colours (its dial, its print) live in its folder.
 export const COLORS = {
@@ -69,20 +70,22 @@ export function makeMaterials(renderer) {
   M.polished = new THREE.MeshPhysicalMaterial({ color: COLORS.steel, metalness: 1, roughness: 0.055 });
 
   // Grain runs along U; the highlight is stretched across it, hence the quarter-turn.
-  M.brushed = new THREE.MeshPhysicalMaterial({
-    color: COLORS.steel, metalness: 1, roughness: 0.36,
-    anisotropy: 0.8, anisotropyRotation: Math.PI / 2,
-    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.6, 0.6),
+  M.brushed = new BrushedMaterial({
+    color: COLORS.steel, metalness: 1, roughness: 0.24,
+    anisotropy: 0.5, anisotropyRotation: Math.PI / 2,
+    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.42, 0.42),
+    userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
   // Same finish with vertex-colour shading, for parts that fake occlusion in their grooves.
   M.polishedAO = M.polished.clone(); M.polishedAO.vertexColors = true;
   M.brushedAO = M.brushed.clone(); M.brushedAO.vertexColors = true;
 
   // Finer satin for the clasp blades and small hardware.
-  M.satin = new THREE.MeshPhysicalMaterial({
-    color: COLORS.steel, metalness: 1, roughness: 0.27,
-    anisotropy: 0.6, anisotropyRotation: Math.PI / 2,
-    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.32, 0.32),
+  M.satin = new BrushedMaterial({
+    color: COLORS.steel, metalness: 1, roughness: 0.2,
+    anisotropy: 0.44, anisotropyRotation: Math.PI / 2,
+    map: brushC, normalMap: brushN, normalScale: new THREE.Vector2(0.24, 0.24),
+    userData: { sparkle: { room: 'sharp', strength: 0.8 } },
   });
 
   // Rhodium-plated dial furniture and hands: whiter and cleaner than the case steel.
