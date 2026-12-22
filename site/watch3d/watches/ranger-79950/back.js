@@ -234,14 +234,14 @@ export async function buildBack({ M, renderer, report }) {
   ring.normalMap = maps.normalMap;
   ring.normalScale = new THREE.Vector2(1, 1);
   ring.anisotropy = 0;
-  ring.roughness = 0.5; ring.envMapIntensity = 0.7;   // flat like the centre: at full strength it blanks out at some angles
+  ring.roughness = 0.5;   // flat like the centre: at full strength it blanks out at some angles
   ring.color = M.satin.color.clone().multiplyScalar(0.9);
 
   // The centre is dead flat, so at some angles all of it mirrors one bright panel of the studio and goes blank white. A
   // rougher satin that takes less of the studio keeps its grain and a mid-grey there, as in the photographs.
   const plain = satinLight(M.brushed.clone());
   plain.name = 'case back centre satin';
-  plain.roughness = 0.56; plain.envMapIntensity = 0.62; plain.normalScale = new THREE.Vector2(0.5, 0.5);
+  plain.roughness = 0.56; plain.normalScale = new THREE.Vector2(0.5, 0.5);
 
   for (const [name, geo, mat] of [
     ['case back lip', lipGeo, M.brushedAO],

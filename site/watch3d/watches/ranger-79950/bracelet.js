@@ -303,7 +303,6 @@ export function buildBracelet({ M, report }) {
     }
   }
   const shadow = new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0, roughness: 0.95, vertexColors: true, side: THREE.DoubleSide });
-  shadow.envMapIntensity = 0.25;
 
   const group = new THREE.Group();
   group.name = 'bracelet';

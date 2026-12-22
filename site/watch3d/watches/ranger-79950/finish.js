@@ -53,12 +53,15 @@ export function applySteel(M) {
  * Turns down what the three lamps mirror straight into a satin face, and takes the key lamp's warm tint out of it: they are
  * points of light, so at full strength a face turned to one goes cream and blank where Tudor's stays an even mid-grey. The
  * studio round it is left alone. (kit/finishes.js does the same for its own plates.) A clone() loses this: call it again.
+ * room: how much of the studio the face mirrors, 1 as the kit has it. (A material's own envMapIntensity does nothing
+ * here: three.js reads it only for a material with an envMap of its own, and the kit's studio is the scene's.)
  */
-export function satinLight(m) {
+export function satinLight(m, room = 1) {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
-      '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( 0.48, 0.50, 0.53 );');
+      '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( 0.48, 0.50, 0.53 );'
+      + (room === 1 ? '' : `\nreflectedLight.indirectSpecular *= ${room.toFixed(3)};`));
   };
-  m.customProgramCacheKey = () => 'ranger-satin';
+  m.customProgramCacheKey = () => `ranger-satin ${room}`;
   return m;
 }
