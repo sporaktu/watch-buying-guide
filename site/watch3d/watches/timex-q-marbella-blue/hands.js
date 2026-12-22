@@ -1,6 +1,7 @@
 // The three hands: hour and minute are bars with a blunt point and a channel of lume, on a neck and a boss; the seconds hand is a
 // needle whose tail is a small paddle with lume of its own. Shapes and lengths off the maker's front picture and its macro.
 import * as THREE from '../../vendor/three.module.js';
+import { lathe } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { Sheets } from './solids.js';
 import { piece, stadium } from './applied.js';
@@ -39,10 +40,12 @@ export async function buildHands({ F }) {
     group.add(hand); made[name] = hand;
   }
   // the seconds hand's tube and the pin turn with it: a stepped cap with a small dimple
-  const cap = (run) => { const g = new THREE.LatheGeometry(run.map(([r, z]) => new THREE.Vector2(r, z)), 40); g.rotateX(Math.PI / 2); return g; };
-  const pin = new THREE.Mesh(cap([[0.62, D.secZ[1] - 0.02], [0.62, D.secZ[1] + 0.02], [0.58, D.secZ[1] + 0.05], [0.24, D.secZ[1] + 0.05], [0.22, D.pinTopZ - 0.03], [0.18, D.pinTopZ], [0.09, D.pinTopZ], [0.05, D.pinTopZ - 0.05], [0, D.pinTopZ - 0.05]]), metal);
+  // runs with their own normals, so the faces stay flat and catch the light one by one
+  const top = D.secZ[1], cap = (runs) => lathe(runs, { segs: 48 });
+  const pin = new THREE.Mesh(cap([[[0.62, top - 0.02], [0.62, top + 0.03]], [[0.62, top + 0.03], [0.59, top + 0.05]], [[0.59, top + 0.05], [0.24, top + 0.05]], [[0.24, top + 0.05], [0.22, top + 0.03], [0.2, top + 0.05]],
+    [[0.2, top + 0.05], [0.2, D.pinTopZ - 0.03]], [[0.2, D.pinTopZ - 0.03], [0.17, D.pinTopZ]], [[0.17, D.pinTopZ], [0.06, D.pinTopZ]], [[0.06, D.pinTopZ], [0.04, D.pinTopZ - 0.05], [0, D.pinTopZ - 0.06]]]), F.pin);
   pin.name = 'pin'; pin.castShadow = true; made.seconds.add(pin);
-  const tube = new THREE.Mesh(cap([[0.95, D.dialZ], [0.95, D.hourZ[0]], [0.72, D.hourZ[0]], [0.72, D.minuteZ[0]], [0.5, D.minuteZ[0]], [0.5, D.secZ[0]]]), metal);
+  const tube = new THREE.Mesh(cap([[[0.95, D.dialZ], [0.95, D.hourZ[0]]], [[0.95, D.hourZ[0]], [0.72, D.hourZ[0]]], [[0.72, D.hourZ[0]], [0.72, D.minuteZ[0]]], [[0.72, D.minuteZ[0]], [0.5, D.minuteZ[0]]], [[0.5, D.minuteZ[0]], [0.5, D.secZ[0]]]]), metal);
   tube.name = 'tube'; made.hour.add(tube);
   const turn = (hand, deg) => { hand.rotation.z = -deg * Math.PI / 180; };
   return {

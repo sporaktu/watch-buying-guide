@@ -31,10 +31,10 @@ export function piece(S, { outline, z0, z1, cut = 0.08, drop = cut, slot = null,
   const s = slot && (polyArea(slot) < 0 ? [...slot].reverse() : slot), flat = (z, g = 1) => ([a, b]) => at({ p: [a, b, z], n: [0, 0, 1], uv: [b, a], g });
   S.face(metal, top, s ? [s] : [], flat(z1));
   if (!s) return;
-  wall(S, metal, s, s, z1 - sunk, z1, 0, -1, at, 0.3, 0.5);
+  wall(S, metal, s, s, z1 - sunk, z1, 0, -1, at, 0.25, 0.45);
   // the lume lies in shade along the channel's edge: the olive line round it in the macro
   const mid = insetPoly(s, 0.05);
-  for (const e of edges(s)) S.grid(lume, 2, 2, (u, v) => { const k = u ? e.j : e.i, p = v ? mid[k] : s[k]; return flat(z1 - sunk, v ? 1 : 0.5)(p); });
+  for (const e of edges(s)) S.grid(lume, 2, 2, (u, v) => { const k = u ? e.j : e.i, p = v ? mid[k] : s[k]; return flat(z1 - sunk, v ? 1 : 0.32)(p); });
   S.face(lume, mid, [], flat(z1 - sunk));
 }
 

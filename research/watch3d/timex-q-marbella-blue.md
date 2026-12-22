@@ -73,8 +73,9 @@ edge (mean miss 0.4 px).
 - Crown: hexagon from x 20.5 to 22.85, 5.73 across flats; end disc to 23.4.
 
 **Side, 03.** Camera fitted from the bezel's near and far edges: 715 mm away, 11.75 px/mm in the middle plane. Heights over the case's flat underside: top of the case
-5.3; bezel's foot 5.4, band to 6.45, top 8.25; back -1.25. Lug face from y 20.7 falls 47.8 degrees to y 25.0, z 0.55; the lug's end leans back to y 23.4, z -2.4;
-the underside leaves the flat at y 20.4. Crown's axis at z 3.0; its hexagon stands on a point. Back: slope from 17.7 to 15.9.
+5.3; bezel's foot 5.4, band to 6.45, top 8.25; back -1.25. Lug face from y 20.7 falls 47.8 degrees to y 25.0, z 0.55; the lug's end leans back to y 23.1, z -2.6 (a rounded corner);
+the underside leaves the flat at y 20.4. Crown's axis at z 3.1 (3.17 from the rings of its end disc, 3.07 from the hexagon's points); its hexagon stands on a point,
+with a sloping flat cut into the case behind its lower half. Back: slope from 17.7 to 15.9.
 
 - Bracelet: three neighbouring links stand 302, 301 and 300 px apart at three times size: 8.41 mm. Links 8.1 long and 3.4 thick; a 0.78 bevel across both ends outside, a round
   of 1.0 on the wrist side. Pins 1.16 from the wrist face; those that show lie 1.95 from the end nearer the case.

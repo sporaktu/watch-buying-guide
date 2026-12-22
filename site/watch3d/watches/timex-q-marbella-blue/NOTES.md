@@ -24,6 +24,41 @@ A Claude Opus 5.6 build on branch `sporaktu/timex-q-falcon-eye`, started 2026-12
   the outside, not squared-off blocks", and says to compare with a real side-on photo: Timex's own side picture shows flat outer
   faces with a 45 degree bevel 0.78 wide at each end. The bevels and the short pin steps keep the draped band smooth.
 
+## How it was built
+
+The lead (Claude Opus 5.6, high effort for design, medium for execution) read the pictures, wrote the research, `dims.js`, `band.js`,
+`letters.js`, `solids.js`, `finish.js`, the bezel, dial and hands. Three builders (Claude Opus 5.6, medium) wrote the case and crown, the
+bracelet and clasp, and the back. Two runners (Claude Haiku) searched and saved pictures. No mesh, photo or font file was added.
+
+## What is modelled
+
+- **Case**: a circle at 3 and 9 with straight flanks leaning 20.2 degrees, a level brushed top that breaks into the lugs' sloping face, one
+  broad polished bevel along each lug, drilled lugs, the notch between them, and a flat cut into the flank behind the crown.
+- **Bezel**: a brushed flat, a polished slope cut by four slanted planes either side of 12 and 6 and a fifth for the crown, a brushed
+  upright band. Four hexagonal bolts in round holes, all turned alike, as on the maker's picture.
+- **Crown**: a polished six-sided nut standing on a point, with a domed end and an outlined Q cut into it.
+- **Dial**: a plate with twelve cut grooves, uneven as they are on the watch, four of them stopping short beside the print; a flat ring with ticks; print as
+  thin solid shapes; thirteen applied markers with cut corners and a bar of lume.
+- **Hands**: hour and minute batons with lume, a needle with a lumed paddle for a tail.
+- **Back**: a mirror-polished disc with the globe and all the lettering matt on it, inside a broad polished slope.
+- **Bracelet**: H-shaped links joined by separate centre plates, two pins to a link; the first plate with its two square pockets and
+  ball-ended pulls (a quick release). **Clasp**: arched cover with TIMEX, two push buttons, bracket, two curved blades and a hinge.
+
+## Wording on the watch
+
+| Where | Words |
+|---|---|
+| Dial | the Q, TIMEX, QUARTZ, SINCE 1972 |
+| Crown | the Q, in outline |
+| Back, over the top | WATCHMAKERS EST. 1854 |
+| Back, right side | STAINLESS STEEL |
+| Back, left side | WR 50M, the CE and UKCA marks |
+| Back, across the globe | DESIGNED & / ENGINEERED by, TIMEX |
+| Clasp cover, and the wrist side of the blade | TIMEX |
+
+TIMEX, the Q and QUARTZ are outlines drawn for this watch (`letters.js`); the small lines use the site's own Jost, whose figures and
+letters differ a little from Timex's. No reference or serial number can be read in any picture, so none is built.
+
 ## Straps
 
 One: the steel bracelet, the only one this reference is sold on. No `about.straps`.
@@ -46,3 +81,23 @@ green-glowing lume, so green is built.
 ## Light
 
 `about.light` is not set: the kit's lamps, exposure and room are used as they are.
+
+## Tricks, stated
+
+- **The polished steel also mirrors a dim, soft room** (`RoomSteel` in `finish.js`). The page's rooms are nearly black between the lamps, and a flat
+  facet that mirrored only that read as a hole. The added light follows the lamps' strength and is gone at night and on the wrist.
+- **The floor of a groove is painted a shade darker** than the plate, and the lip that faces 12 a shade lighter: the page's own shadow is too coarse for a
+  slot 0.26 wide.
+- **Steel in recesses is greyed by hand** (the bolts' holes, the ring round the lume, the seams between links).
+- **Dark sheets and blocks fill every gap in the bracelet**, so a seam shows dark metal and never the page behind.
+- **The bracelet is worn, not as sold**: eight and seven links a half, not ten and nine, two taken out of each as a jeweller would.
+- **The crystal is two thin shells** with no real thickness or bending of light.
+
+## Estimates
+
+- 9.5 mm thick and 50 mm from lug to lug are press figures. Timex publishes neither where it could be read; its side picture gives 9.57 and 50.0.
+- Heights inside the crystal: the dial's level, the markers' height, the stack of the hands. No picture shows them.
+- Depths no picture shows: grooves (0.08), the Q on the crown (0.05), TIMEX on the clasp (0.10), the lugs' drilled holes.
+- The clasp's parts under its cover, and everything on the 9 o'clock side of the bracelet, which is copied from the other.
+- The colour of the lume at night, and that the seconds hand steps once a second.
+
