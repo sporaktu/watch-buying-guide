@@ -105,7 +105,9 @@ function setLine([text, mid, span]) {
   return chars.flatMap((c, i) => { const m = x + w[i] / 2; x += w[i] + gap; return c === ' ' ? [] : [{ c, w: w[i], a: mid * DEG + m / AT }]; });
 }
 
-const ROW = { w: 3072, h: 320, from: 15 * DEG, span: 94 * DEG, r0: R0 - 0.2, r1: R1 + 0.2 };   // each row: 90 degrees and 2 to spare at each end
+// each row: 90 degrees and 4 to spare at each end, so that the whole ring is 11264 pixels round: the kit's grain, 512 to a
+// tile, then goes round it 11 times at exactly two pixels to one. At any odd scale the two sets of pixels beat into a grid.
+const ROUND = 11264, ROW = { w: 3072, h: 320, from: 15 * DEG, span: 3072 / ROUND * 360 * DEG, r0: R0 - 0.2, r1: R1 + 0.2 };
 ROW.lead = (ROW.span - 90 * DEG) / 2;
 
 /** Draw every word on the four rows in the current style. */
@@ -161,15 +163,15 @@ function ringMaps(M) {
   const mx = W / (ROW.span * AT), my = H / 4 / (ROW.r1 - ROW.r0);   // pixels to a millimetre
   soften(3, 2); soften(2, 1);
   const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width;
-  // the grain between its own pixels: taken whole, they show as little bricks when the ring is seen from close by
-  const cols = Array.from({ length: W }, (_, i) => { const f = i / mx / BRUSH_TILE * S, n = Math.floor(f); return [(n % S) * 4, ((n + 1) % S) * 4, f - n]; });
+  const lead = ROUND * ROW.lead / (2 * Math.PI);
   const [cn, xn] = canvas(), [cc, xc] = canvas(), nrm = xn.createImageData(W, H), col = xc.createImageData(W, H), DEEP = 0.085;
   for (let y = 0; y < H; y++) {
-    const f = y / my / BRUSH_TILE * S, n = Math.floor(f), fy = f - n, v0 = (n % S) * S * 4, v1 = ((n + 1) % S) * S * 4;
+    // a row carries on where the last one stopped, so the grain passes from one quarter to the next without a step
+    const v = (y % ROW.h % S) * S * 4, start = Math.floor(y / ROW.h) * ROUND / 4 - lead + ROUND;
     const up = y ? -W : 0, down = y < H - 1 ? W : 0;
     for (let i = 0; i < W; i++) {
-      const k = y * W + i, [c0, c1, fx] = cols[i];
-      const grain = (d, o) => (d[v0 + c0 + o] * (1 - fx) + d[v0 + c1 + o] * fx) * (1 - fy) + (d[v1 + c0 + o] * (1 - fx) + d[v1 + c1 + o] * fx) * fy;
+      const k = y * W + i, at = Math.round(start + i), g0 = v + (at >> 1) % S * 4, g1 = at & 1 ? v + ((at >> 1) + 1) % S * 4 : g0;
+      const grain = (d, o) => (d[g0 + o] + d[g1 + o]) / 2;
       const l = i ? -1 : 0, r = i < W - 1 ? 1 : 0;
       const sx = -DEEP * (depth[k + r] - depth[k + l]) / 2 * mx, sy = -DEEP * (depth[k + up] - depth[k + down]) / 2 * my;   // slopes, x along and y outward
       const cut = depth[k], floor = 1 - 0.4 * cut;

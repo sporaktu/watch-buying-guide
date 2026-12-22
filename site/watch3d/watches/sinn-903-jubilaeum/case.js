@@ -8,7 +8,6 @@
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, DEG, TAU, insetPoly, lathe, merge, polyArea } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { crownS } from './emblem.js';
 
 const T = 1 / BRUSH_TILE, INNER = D.lugGap / 2, ROOT = 7.8;   // the lug's outer edge leaves the flank's circle at |y| ROOT, by a tangent
 
@@ -28,7 +27,7 @@ const EDGE_TOP = [[ROOT, 18.25], [9.2, 17.6], [10.6, 16.93], [12, 16.25], [13, 1
 const EDGE_OUT = [[ROOT, 18.25], [9.2, 17.66], [10.6, 17.08], [12.5, 16.35], [14.4, 15.74], [15.2, 15.47], [16, 15.23], [16.8, 15.02], [17.6, 14.85], [18.4, 14.67], [19.2, 14.53], [20, 14.42], [20.8, 14.3], [21.6, 14.21], [22.4, 14.14], [24.25, 14.02]];
 
 const CROWN_R = D.crownR, TEETH = D.crownTeeth;
-const TOOTH = 0.3;           // depth of a tooth, side render
+const TOOTH = 0.2;           // depth of a tooth, side render
 const PUSHER_DEG = D.pusherDeg, CAP0 = D.pusherCap0, CAP1 = D.pusherCap1, STEM_R = D.pusherStemR;
 const EDGE = 0.06;           // the bright broken edge round a lug's end face
 const BACK_R = 19.3;         // the lugs reach in to here below the flank; the case back's edge stands at 19.15
@@ -49,7 +48,8 @@ function line(P) {
   };
 }
 const topIn = line(TOP_IN), topOut = line(TOP_OUT), satinTop = line(SATIN), under = line(UNDER);
-const topX = line(EDGE_TOP), footX = line(EDGE_OUT);
+const flankX = (y) => Math.sqrt(Math.max(0, D.bandR * D.bandR - y * y)), from = (f) => (y) => (y < ROOT ? flankX(y) : f(y));
+const topX = from(line(EDGE_TOP)), footX = from(line(EDGE_OUT));
 
 // ---------------------------------------------------------------- surfaces
 
@@ -203,55 +203,68 @@ function body(F, solid) {
   return [solid(merge(all.satin), F.tiSatinAO, 'case satin'), solid(merge(all.polished), F.tiPolishedAO, 'case polished'), solid(merge(all.dark), F.dark, 'case inside')];
 }
 
+// NOT IN DIMS: the crown's S, drawn over s3.png in mm about its middle, u away from the bezel and v towards 12 (emblem.js
+// has the wordmark's pen stroke; this one is a drawn letter: its free ends widen inwards by a step and reach as far as its
+// rounds). It is the same turned by half a turn. Returned as [towards 12, towards the crystal], the crown's own axes.
+// Its two sides carry the same number of points, so that point i faces point n - 1 - i across the stroke.
+function letterS() {
+  const arc = (u, v, r, a, b) => span(a, b, 12).map(d => [u + r * Math.cos(d * DEG), v + r * Math.sin(d * DEG)]);
+  const cut = (a, b, n) => span(0, 1, n).slice(1, -1).map(t => [mix(a[0], b[0], t), mix(a[1], b[1], t)]);
+  const C = [0.78, -0.29], E = [0.485, -0.65], end = [0.485, -1.475], a0 = [-1.06, 1.475], a1 = [-1.085, -0.835], a2 = [0.115, -0.835], a3 = [0.19, 0.325], a4 = [0.78, 0.325];
+  const side = [a0, ...cut(a0, a1, 8), ...arc(-0.485, -0.835, 0.6, 180, 360), ...cut(a2, a3, 8), ...arc(0.485, 0.325, 0.295, 180, 0), ...cut(a4, C, 3), C, ...cut(C, E, 2), E, ...cut(E, end, 3), end];
+  return [...side, ...side.map(([u, v]) => [-u, -v])].map(([u, v]) => [v, -u]);
+}
+
 // ---------------------------------------------------------------- crown (built along +Z, z being the distance from the axis)
 
 function crown(F, solid) {
   const g = new THREE.Group(), pos = [], nor = [], tex = [], col = [], idx = [];
   g.name = 'crown';
-  const R = CROWN_R, V = R - TOOTH, step = TAU / TEETH, land = 0.045 / R, zEnd = D.crownX1, zBack = 20.28;   // [R] zBack: the teeth's back ends, 45 degree cuts from here
-  const quad = (p, shade, out) => {
+  const R = CROWN_R, V = R - TOOTH, step = TAU / TEETH, zEnd = D.crownX1, zBack = 20.28;   // [R] zBack: the teeth's back ends, 45 degree cuts from here
+  const quad = (p, shade, out, ns = null) => {      // flat, unless its corners bring normals of their own
     const e = [0, 1, 2].map(k => p[1][k] - p[0][k]), f = [0, 1, 2].map(k => p[2][k] - p[0][k]), o = pos.length / 3;
     let v = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
     const l = Math.hypot(...v), way = v[0] * out[0] + v[1] * out[1] + v[2] * out[2] < 0 ? -1 : 1;
     v = v.map(x => x / l * way);
-    p.forEach((q, i) => { pos.push(...q); nor.push(...v); tex.push(q[2] * T, q[0] * T); col.push(shade[i], shade[i], shade[i]); });
+    p.forEach((q, i) => { pos.push(...q); nor.push(...(ns ? ns[i] : v)); tex.push(q[2] * T, q[0] * T); col.push(shade[i], shade[i], shade[i]); });
     if (way > 0) idx.push(o, o + 1, o + 2, o, o + 2, o + 3); else idx.push(o, o + 2, o + 1, o, o + 3, o + 2);
   };
-  // the teeth's outline: a narrow flat on every tip, a plain V between; a V stands towards the dial's side
-  const outline = [];
-  for (let i = 0; i < TEETH; i++) { const m = Math.PI / 2 + (i + 0.5) * step; outline.push([m - land, R], [m + land, R], [m + step / 2, V]); }
-  const P = ([a, r], z) => [r * Math.cos(a), r * Math.sin(a), z], back = (r) => zBack + r - V, dim = (r) => (r < R - 0.01 ? 0.5 : 1);
-  const lip = insetPoly(outline.map(p => P(p, 0)), 0.055), n = outline.length;
+  // the teeth's outline: low, straight flanked, with a round crest and a sharp valley; a valley stands towards the dial's side
+  const outline = [], ROUND = 1.25, PER = 6, wave = (k) => { const t = 2 * k / PER - 1; return [t, V + TOOTH * (1 - Math.abs(t) ** ROUND)]; };
+  for (let i = 0; i < TEETH; i++) for (let k = 0; k < PER; k++) { const [t, r] = wave(k); outline.push([Math.PI / 2 + (i + 0.5 + t / 2) * step, r]); }
+  // the surface's direction at a sample, and leaning towards the crown's end by `up`
+  const lean = (a, k, up) => { const [t, r] = wave(k), g = TOOTH * ROUND * Math.abs(t) ** (ROUND - 1) * Math.sign(t) * 2 / step / r, x = Math.cos(a) - Math.sin(a) * g, y = Math.sin(a) + Math.cos(a) * g, l = Math.hypot(x, y, up); return [x / l, y / l, up / l]; };
+  const P = ([a, r], z) => [r * Math.cos(a), r * Math.sin(a), z], back = (r) => zBack + r - V, dim = (r) => mix(0.5, 1, (r - V) / TOOTH);
+  const lip = insetPoly(outline.map(p => P(p, 0)), 0.09), n = outline.length;
   outline.forEach((p, i) => {
-    const j = (i + 1) % n, q = outline[j], a = (p[0] + q[0]) / 2 + (j ? 0 : Math.PI), out = [Math.cos(a), Math.sin(a), 0], s = [dim(p[1]), dim(q[1])];
-    quad([P(p, back(p[1])), P(q, back(q[1])), P(q, zEnd - 0.07), P(p, zEnd - 0.07)], [s[0], s[1], s[1], s[0]], out);
-    quad([P(p, zEnd - 0.07), P(q, zEnd - 0.07), [...lip[j].slice(0, 2), zEnd], [...lip[i].slice(0, 2), zEnd]], [1, 1, 1, 1], [out[0], out[1], 1]);
-    const c = (k) => { const h = Math.hypot(lip[k][0], lip[k][1]); return [lip[k][0] / h * 2.55, lip[k][1] / h * 2.55, zEnd - 0.14]; };
+    const j = (i + 1) % n, q = outline[j], a = (p[0] + q[0]) / 2 + (j ? 0 : Math.PI), out = [Math.cos(a), Math.sin(a), 0], s = [dim(p[1]), dim(q[1])], k = i % PER, A = q[0] + (j ? 0 : TAU), n0 = lean(p[0], k, 0), n1 = lean(A, k + 1, 0), m0 = lean(p[0], k, 1), m1 = lean(A, k + 1, 1);
+    quad([P(p, back(p[1])), P(q, back(q[1])), P(q, zEnd - 0.09), P(p, zEnd - 0.09)], [s[0], s[1], s[1], s[0]], out, [n0, n1, n1, n0]);
+    quad([P(p, zEnd - 0.09), P(q, zEnd - 0.09), [...lip[j].slice(0, 2), zEnd], [...lip[i].slice(0, 2), zEnd]], [1, 1, 1, 1], [out[0], out[1], 1], [m0, m1, m1, m0]);
+    const c = (e) => { const h = Math.hypot(lip[e][0], lip[e][1]); return [lip[e][0] / h * 2.55, lip[e][1] / h * 2.55, zEnd - 0.14]; };
     quad([[...lip[i].slice(0, 2), zEnd], [...lip[j].slice(0, 2), zEnd], c(j), c(i)], [0.16, 0.16, 0.05, 0.05], [0, 0, 1]);
     const inn = (o) => [2.3 * Math.cos(o[0]), 2.3 * Math.sin(o[0]), zBack - 0.02];
     quad([P(p, back(p[1])), P(q, back(q[1])), inn(q), inn(p)], [0.8, 0.8, 0.4, 0.4], [0, 0, -1]);
   });
   const teeth = geo(pos, nor, tex, col, idx);
 
-  // the cap: a dome over a short upright edge; crownCapX is the top of the S, which stands 0.15 over it
-  const top = D.crownCapX - 0.15, r1 = 2.55, z1 = zEnd + 0.03, sag = top - z1, ball = (r1 * r1 + sag * sag) / (2 * sag);
+  // the cap: a dome over a short upright edge; crownCapX is the top of the S, which stands 0.09 over it in the middle and 0.22 at its ends
+  const top = D.crownCapX - 0.09, r1 = 2.55, z1 = zEnd + 0.03, sag = top - z1, ball = (r1 * r1 + sag * sag) / (2 * sag);
   const dome = (r) => top - ball + Math.sqrt(ball * ball - r * r);
-  const poly = crownS(1.07)[0], half = poly.length / 2, mids = Array.from({ length: half }, (_, i) => { const a = poly[i], b = poly[poly.length - 1 - i]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; });
-  const wide = Math.hypot(poly[0][0] - poly[poly.length - 1][0], poly[0][1] - poly[poly.length - 1][1]) / 2;
-  const clear = (x, y) => { let d = 9; for (const m of mids) d = Math.min(d, Math.hypot(x - m[0], y - m[1])); return d - wide; };
-  const cap = lathe([[[2.575, zEnd - 0.2], [2.575, zEnd - 0.02]], [[2.575, zEnd - 0.02], [r1, z1]], span(r1, 0, 30).map(r => [r, dome(r)])],
-    { segs: 96, shade: (r, z, phi) => mix(0.45, 1, clamp(clear(r * Math.cos(phi), r * Math.sin(phi)) / 0.16, 0, 1)) });
-  // the S: a ribbon laid over the dome, its long edges softened
-  const lift = [[0, -0.03, 0.4], [0, 0.1, 0.8], [0.1, 0.15, 1], [0.3, 0.155, 1], [0.5, 0.157, 1], [0.7, 0.155, 1], [0.9, 0.15, 1], [1, 0.1, 0.8], [1, -0.03, 0.4]];
-  const rows = Array.from({ length: half }, (_, i) => { const a = poly[i], b = poly[poly.length - 1 - i]; return lift.map(([f, h]) => { const x = mix(a[0], b[0], f), y = mix(a[1], b[1], f); return [x, y, dome(Math.hypot(x, y)) + h]; }); });
-  const strip = (j0, j1) => { const near = new Map(); rows.forEach(r => r.forEach((p, j) => near.set(p, j)));
-    return patch(rows.map(r => r.slice(j0, j1 + 1)), (p) => { const j = near.get(p), i = rows.findIndex(r => r[j] === p), o = rows[i][j < 4 ? 8 : 0]; return j0 === 1 && j1 === 7 ? [0, 0, 1] : [p[0] - o[0], p[1] - o[1], 0.2]; }, { shade: (p) => lift[near.get(p)][2] }); };
-  const ends = [[rows[0], rows[1]], [rows[half - 1], rows[half - 2]]].map(([e, f]) => {
-    const n0 = [e[4][0] - f[4][0], e[4][1] - f[4][1]], l = Math.hypot(...n0);
-    return flat([e[0], e[1], e[2], e[4], e[6], e[7], e[8]], [n0[0] / l, n0[1] / l, 0], (p) => [p[0], p[1]], 0.75);
+  const poly = letterS(), seg = (x, y, a, b) => { const ux = b[0] - a[0], uy = b[1] - a[1], t = clamp(((x - a[0]) * ux + (y - a[1]) * uy) / (ux * ux + uy * uy || 1), 0, 1); return Math.hypot(x - a[0] - t * ux, y - a[1] - t * uy); };
+  const clear = (x, y) => poly.reduce((d, p, i) => Math.min(d, seg(x, y, p, poly[(i + 1) % poly.length])), 9);
+  const cap = lathe([[[2.575, zEnd - 0.2], [2.575, zEnd - 0.02]], [[2.575, zEnd - 0.02], [r1, z1]], span(r1, 0, 34).map(r => [r, dome(r)])],
+    { segs: 120, shade: (r, z, phi) => mix(0.3, 1, clamp(clear(r * Math.cos(phi), r * Math.sin(phi)) / 0.2, 0, 1)) });
+  // the S: nearly flat on top and satin, so that it stands off the mirror under it; a broad polished bevel and a wall
+  const big = 8, crest = (x, y) => D.crownCapX - big + Math.sqrt(big * big - x * x - y * y);
+  const lay = (p, h) => [p[0], p[1], dome(Math.hypot(p[0], p[1])) + h], face = insetPoly(poly, 0.12), S = [], on = (p, down) => [p[0], p[1], crest(p[0], p[1]) - down];
+  const sTop = patch(face.slice(0, face.length / 2).map((p, i) => { const q = face[face.length - 1 - i]; return [0, 0.5, 1].map(f => on([mix(p[0], q[0], f), mix(p[1], q[1], f)], 0)); }), () => [0, 0, 1],
+    { normal: (p) => [p[0], p[1], Math.sqrt(big * big - p[0] * p[0] - p[1] * p[1])], uv: (p) => [p[0], p[1]] });
+  poly.forEach((p, i) => {
+    const j = (i + 1) % poly.length, q = poly[j], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = [(q[1] - p[1]) / l, (p[0] - q[0]) / l], uv = (v) => [v[0], v[1]];
+    S.push(flat([lay(p, -0.03), lay(q, -0.03), on(q, 0.08), on(p, 0.08)], [n[0], n[1], 0], uv, 0.4), flat([on(p, 0.08), on(q, 0.08), on(face[j], 0), on(face[i], 0)], [n[0] * 0.555, n[1] * 0.555, 0.832], uv));
   });
   const neck = turned([[[2.0, 19.5], [2.0, zBack]]], () => 0.45, 48);
-  g.add(solid(merge([teeth, cap, strip(0, 1), strip(1, 7), strip(7, 8), ...ends, neck]), F.tiPolishedAO, 'crown'));
+  g.add(solid(merge([teeth, cap, ...S, neck]), F.tiPolishedAO, 'crown'), solid(sTop, F.tiSatinAO, 'crown S'));
   // local +Z points along the watch's +X and local +Y to the crystal, so the S is upright with the dial up, as in s3.png
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   g.position.set(0, 0, D.crownZ);
@@ -267,8 +280,8 @@ function pusher(F, solid, sign) {
   cap.add(solid(turned([
     [[STEM_R, 19.0], [STEM_R, z0 - 0.9], [STEM_R, z0 + 0.12]],
     [[STEM_R, z0 + 0.12], [R - 0.14, z0]], [[R - 0.14, z0], [R, z0 + 0.14]], [[R, z0 + 0.14], [R, z1 - c]],
-    [[R, z1 - c], [R - c, z1]], [[R - c, z1], [R * 0.6, z1 + 0.012], [R * 0.3, z1 + 0.02], [0, z1 + 0.022]],
-  ], (r, z) => (r > STEM_R + 0.01 ? (z < z0 + 0.13 ? 0.55 : 1) : mix(0.45, 0.95, clamp((z0 - z) / 0.6, 0, 1)))), F.tiPolishedAO, cap.name));
+    [[R, z1 - c], [R - c, z1]], span(R - c, 0, 12).map(r => [r, z1 + 0.014 * (1 - (r / (R - c)) ** 2)]),
+  ], (r, z) => (z > z0 + 0.13 || r > STEM_R + 0.01 ? (z < z0 + 0.13 ? 0.55 : 1) : mix(0.45, 0.95, clamp((z0 - z) / 0.6, 0, 1)))), F.tiPolishedAO, cap.name));
   // the small rim it slides in
   frame.add(cap, solid(turned([[[1.8, 19.2], [1.8, 20.24]], [[1.8, 20.24], [1.72, 20.32]], [[1.72, 20.32], [STEM_R + 0.05, 20.32]], [[STEM_R + 0.05, 20.32], [STEM_R + 0.05, 19.9]]],
     (r) => (r > 1.75 ? 0.8 : 0.45)), F.tiPolishedAO, `${frame.name} rim`));

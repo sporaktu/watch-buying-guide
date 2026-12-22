@@ -75,14 +75,17 @@ function faces() {
 function fluted() {
   const polished = faces(), satin = faces(), laps = Math.round(TAU * D.bezelR * T);
   const spin = (a, r, z, out, side, up) => { const c = Math.cos(a), s = Math.sin(a); return { p: [r * c, r * s, z], n: [out * c - side * s, out * s + side * c, up] }; };
-  const levels = span(0, 1, 11).map(t => FOOT + (WALL_TOP - FOOT) * t * t);      // close together at the flute's round point
+  const levels = span(0, 1, 16).map(t => FOOT + (WALL_TOP - FOOT) * t * t * (3 - 2 * t));   // close together at both ends, where the width changes fastest
   const widths = levels.map(z => halfWidth(wallR(z)));
-  const cols = span(-1, 1, 14).map(u => Math.sin(u * Math.PI / 2) * 0.35 + u * 0.65);   // closer at the tips, which are round
+  // the columns stand at even turns of the section, 5 to the hollow's half and 5 to the tip's; lower down, where the flute
+  // is narrower, they are cut off at its edge, so that every column runs straight up the cut as the cutter did
+  const turn = SLOPE / 5, half = [...span(0, 5, 5).map(i => HOLLOW * Math.sin(i * turn)), ...span(4, 0, 4).map(i => HALF - TIP_R * Math.sin(i * turn))];
+  const cols = [...half.slice(1).reverse().map(y => -y / HALF), ...half.map(y => y / HALF)];
   const wall = (a, z, s) => ({ ...spin(a, wallR(z), z, 1, 0, -LEAN), uv: [a / TAU * laps, z * T], s });
   for (let i = 0; i < D.flutes; i++) {
     const mid = (i + 0.5) * PITCH;                      // tips stand at 3 o'clock and every 6 degrees from there
     const cut = (y, z) => { const [r, k] = section(y); return { ...spin(mid + y / D.bezelR, r, z, 1, -k, 0), s: 0.8 + 0.2 * Math.min(1, (r - FLOOR) / DEPTH) }; };
-    const rows = levels.map((z, k) => cols.map(u => cut(u * widths[k], z)));
+    const rows = levels.map((z, k) => cols.map(u => cut(Math.max(-widths[k], Math.min(widths[k], u * HALF)), z)));
     rows.push(cols.map(u => cut(u * HALF, noseFoot(section(u * HALF)[0]))));
     polished.sheet(rows);
     // over the edge, and in across the top
@@ -127,7 +130,7 @@ const MAP = 19.3, EDGE_R = 18.95;            // half the canvas, mm; where the t
 // Read off the ring unrolled from front.png: marks [inner r, outer r, width].
 const MARK = { long: [16.6, 17.5, 0.235], mid: [16.6, 17.18, 0.11], short: [16.6, 17.0, 0.11] };
 // The figures are wider and heavier than the dial's: 65 is 1.69 wide and 0.74 tall over its strokes.
-const FIGURE = { r: 17.87, h: 0.61, opts: { weight: 0.205, gap: 0.2, squeeze: 1.25 } };
+const FIGURE = { r: 17.87, h: 0.585, opts: { weight: 0.265, gap: 0.2, squeeze: 1.25 } };
 const POINT = { half: 0.255, base: 17.45, tip: 16.65 };
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
@@ -151,7 +154,7 @@ function print(x, black, red) {
 function ringMaterial(F, M) {
   const m = F.tiSatin.clone();                            // its grain runs round the ring on the first set of coordinates
   m.name = 'slide-rule ring';
-  m.color.set(0xffffff); m.roughness = 1; m.metalness = 1; m.normalScale = new THREE.Vector2(0.35, 0.35);
+  m.color.set(0xffffff); m.roughness = 1; m.metalness = 1; m.normalScale = new THREE.Vector2(0.22, 0.22);
   if (typeof document === 'undefined') return m;          // in node, for checking the shapes
   const a = mmCanvas(4096, MAP), b = mmCanvas(2048, MAP);
   a.x.fillStyle = hex(COL.ring); a.x.fillRect(-MAP, -MAP, 2 * MAP, 2 * MAP);
@@ -160,11 +163,11 @@ function ringMaterial(F, M) {
   a.x.lineWidth = 0.012;
   for (let i = 0; i < 2600; i++) {                        // the grain's own light and dark, faint
     const r = 16.25 + rnd() * 3, t = rnd() * TAU;
-    a.x.strokeStyle = rnd() < 0.5 ? 'rgba(255,252,246,0.16)' : 'rgba(40,38,34,0.13)';
+    a.x.strokeStyle = rnd() < 0.5 ? 'rgba(255,252,246,0.09)' : 'rgba(40,38,34,0.07)';
     a.x.beginPath(); a.x.arc(0, 0, r, t, t + 0.15 + rnd() * 0.9); a.x.stroke();
   }
   for (const [r, w, c] of [[EDGE_R - 0.025, 0.035, 'rgba(30,28,25,0.55)'], [EDGE_R + 0.01, 0.03, 'rgba(255,255,255,0.75)']]) { a.x.strokeStyle = c; a.x.lineWidth = w; a.x.beginPath(); a.x.arc(0, 0, r, 0, TAU); a.x.stroke(); }
-  print(a.x, hex(COL.black), hex(COL.red));
+  print(a.x, hex(COL.black), '#a81126');               // a little under finish.js's red: the crystal's reflection lightens it
   b.x.fillStyle = `rgb(0,${Math.round(0.4 * 255)},255)`; b.x.fillRect(-MAP, -MAP, 2 * MAP, 2 * MAP);
   print(b.x, 'rgb(0,128,0)', 'rgb(0,128,0)');
   const tex = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.channel = 1; t.anisotropy = M.maxAniso || 1; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -190,16 +193,16 @@ function slideRing(F, M, part) {
 
 // The kit's glass only adds reflections, so the crystal's bare edge and chamfer would not be seen against the page or
 // over the ring. This gives them a faint body, a grey-blue tint laid normally, stronger where the surface turns away.
-function glassBody(floor, gain) {
+function glassBody(floor, gain, power = 2) {
   return new THREE.ShaderMaterial({
     name: 'glassBody',
-    uniforms: { tint: { value: new THREE.Color(0x93a3ad) }, floor: { value: floor }, gain: { value: gain } },
+    uniforms: { tint: { value: new THREE.Color(0xbcc8d0) }, floor: { value: floor }, gain: { value: gain }, power: { value: power } },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 tint; uniform float floor; uniform float gain; varying vec3 vN; varying vec3 vV;
+    fragmentShader: `uniform vec3 tint; uniform float floor; uniform float gain; uniform float power; varying vec3 vN; varying vec3 vV;
       void main() {
         float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
-        gl_FragColor = vec4(tint, floor + gain * f * f);
+        gl_FragColor = vec4(tint, floor + gain * pow(f, power));
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
@@ -212,13 +215,16 @@ function crystal(M, part) {
   const glass = (from, name, s) => { const m = from.clone(); m.name = name; m.specularIntensity = s; return m; };
   const dome = lathe([rs.map(r => [r, glassOuter(r)])], { segs: 200 });
   const under = lathe([rs.map(r => [r, glassInner(r)])], { segs: 160 });
-  const sides = [[[R, foot], [R, D.glassEdgeZ]], [[R, D.glassEdgeZ], [r1, glassOuter(r1)]]];
+  const R1 = R - 0.04;                                    // a hair of taper, or the edge breaks into dots seen from the front
+  const sides = [[[R, foot], [R1, D.glassEdgeZ]], [[R1, D.glassEdgeZ], [r1, glassOuter(r1)]]];
   const inside = sides.map(run => run.map(([r, z]) => [r - k, z - k]));
   const g = new THREE.Group(), none = { cast: false, receive: false };
   g.name = 'crystal';
   g.add(
     part(under, glass(M.crystalInner, 'crystal inside', GLASS.inner), 'crystal underside', { ...none, order: 19 }),
     part(lathe(inside, { segs: 200 }), glassBody(0.3, 0.35), 'crystal edge body', { ...none, order: 18 }),
+    // the dome itself: nothing from the front, a pale body when it is seen from the side
+    part(lathe([span(r1, 0, 14).map(r => [r, glassOuter(r) - k])], { segs: 120 }), glassBody(0, 0.6, 4), 'crystal dome body', { ...none, order: 18 }),
     part(dome, glass(M.crystal, 'crystal face', GLASS.face), 'crystal', { ...none, order: 20 }),
     part(lathe(sides, { segs: 200 }), glass(M.crystal, 'crystal edge', GLASS.edge), 'crystal edge', { ...none, order: 21 }),
   );
@@ -237,9 +243,10 @@ export function buildBezel({ M, F, frozen, report }) {
   const { polished, satin } = fluted(), z0 = D.bezelZ0, r0 = wallR(z0 + 0.06);
   const plain = lathe([
     [[17.4, z0], [r0 - 0.06, z0]], [[r0 - 0.06, z0], [r0, z0 + 0.06]],                                 // underside and its broken edge
-    [[D.bezelInnerR, D.bezelLipZ], [D.bezelInnerR, D.flangeZ1]],                                       // the wall round the crystal
-  ], { segs: 240, shade: (r, z) => (r > 19.8 ? 0.8 : z < 8.5 && z > z0 + 0.01 ? 0.12 : 0.35) });
-  turning.add(part(polished, F.tiPolishedAO, 'bezel flutes'), part(satin, F.tiSatinAO, 'bezel wall'), part(plain, F.tiPolishedAO, 'bezel underside'), screws(F, part), slideRing(F, M, part));
+  ], { segs: 240, shade: (r) => (r > 19.8 ? 0.8 : 0.35) });
+  // the wall round the crystal's edge, satin: it is seen through the glass from low down
+  const inner = lathe([[[D.bezelInnerR, D.bezelLipZ], [D.bezelInnerR, D.flangeZ1]]], { segs: 240, shade: (r, z) => (z > 8 ? 0.8 : 0.55) });
+  turning.add(part(polished, F.tiPolishedAO, 'bezel flutes'), part(satin, F.tiSatinAO, 'bezel wall'), part(plain, F.tiPolishedAO, 'bezel underside'), part(inner, F.tiSatinAO, 'bezel inner wall', { cast: false }), screws(F, part), slideRing(F, M, part));
 
   // the seal, seen as a thin black line between the crystal and the rim
   const seal = lathe([[[D.bezelInnerR + 0.03, D.bezelLipZ - 0.1], [D.glassR - 0.02, D.bezelLipZ - 0.1]]], { segs: 200 });
