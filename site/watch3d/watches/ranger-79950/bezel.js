@@ -15,7 +15,7 @@ const FACET_SAG = 0.02;     // the upper and lower facets are very slightly full
 const FOOT_R = 16.72;
 // NOT IN DIMS: refracted ends of the minute marks in that band, on the same picture: four between each two hours.
 const GHOST = { r0: 16.22, r1: 16.48, w: 0.13, tone: 0.8 };
-// NOT IN DIMS: a little rougher than M.brushed (0.36), so the two fans are broad and the steel between them is not dark.
+// NOT IN DIMS: rougher than M.brushed, so the two fans are broad and the steel between them is not dark.
 // `room` lifts it toward Tudor's front picture, whose median on the slope is 206 of 255: 174 without, 194 with it; more
 // than this and the slope looks like white ceramic from three-quarter.
 const CONE = { roughness: 0.5, anisotropy: 0.8, room: 1.36 };
