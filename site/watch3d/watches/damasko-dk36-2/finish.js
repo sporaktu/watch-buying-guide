@@ -40,8 +40,9 @@ function frostMap(seed, lines, size = 512) {
 export function makeFinish(M) {
   const F = {}, frost = frostMap(362, 0), lined = frostMap(36, 1);
   frost.anisotropy = lined.anisotropy = M.maxAniso;
+  frost.repeat.set(2, 2); lined.repeat.set(2, 2);      // pits of about 0.03 mm: at 30 mm the steel is an even frost, not leather
   // Blasted steel. blastAO: the same with vertex-colour shading, for links and anything that lies in a groove.
-  F.blast = new THREE.MeshPhysicalMaterial({ name: 'blasted steel', color: COL.steel, metalness: 1, roughness: 0.42, normalMap: frost, normalScale: new THREE.Vector2(0.5, 0.5) });
+  F.blast = new THREE.MeshPhysicalMaterial({ name: 'blasted steel', color: COL.steel, metalness: 1, roughness: 0.5, normalMap: frost, normalScale: new THREE.Vector2(0.42, 0.42) });
   F.blastAO = F.blast.clone(); F.blastAO.vertexColors = true;
   F.flank = F.blast.clone(); F.flank.name = 'blasted steel, lined'; F.flank.normalMap = lined;
   // a surface without coordinates of its own, or too small for the pits to show
