@@ -42,6 +42,7 @@ window.WBMWatches = [
   { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium', benchmark: 'op41' },
   { face: 'Champagne sunray, ten diamonds', id: 'datejust-36-126233', name: 'Rolex Datejust 36', builtBy: 'Claude Opus 5.6', benchmark: 'other' },
   { face: 'Green lacquer, paired batons, Opus 5.6', id: 'oyster-perpetual-41-opus56', name: 'Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)', builtBy: 'Claude Opus 5.6', benchmark: 'op41' },
+  { face: 'Blue eagle-iris dial, eight-screw bezel', id: 'alpine-eagle-41', name: 'Chopard Alpine Eagle 41', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use

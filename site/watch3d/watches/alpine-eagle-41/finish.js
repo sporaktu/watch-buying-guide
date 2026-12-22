@@ -1,0 +1,48 @@
+// The Alpine Eagle 41's own finishes, beside the kit's steels (M). One place, so parts built separately match. A part
+// that needs a map of its own clones the material here and adds the map; it does not change the colour, metalness or
+// roughness. If a finish reads wrong in a part, say so; do not retune it there. The one exception is the dial's blue:
+// dial.js owns it and matches it against Chopard's picture.
+//
+// Lucent Steel A223: Chopard's own alloy, a little whiter than the usual 316L (aBlogtoWatch: "has a whiter color"), so
+// every steel part here is a copy of the kit's steel in a slightly whiter tone. Use F's steels, not M's.
+import * as THREE from '../../vendor/three.module.js';
+
+// Colours as sRGB hex; where each was sampled is in research/watch3d/alpine-eagle-41.md.
+export const COL = {
+  steel: 0xd3d4d5,       // Lucent Steel (the kit's steel is #c9cbce)
+  // The dial, "Aletsch Blue": what Chopard's front picture SHOWS, for dial.js to match on screen, not to paint.
+  dialSeen: 0x34486b,    // the median, the same from the centre to the edge
+  dialSeenLight: 0x6881a6, dialSeenDark: 0x152135,   // the crests and the furrows
+  dialSeenPress: 0x242b3b,                           // Deployant's darker studio picture
+  ringSeen: 0x2c3a54,    // the plain minute ring, #202b3c to #3a4e6d round the circle
+  print: 0xe6e8ea,       // the wordmark and the ring's strokes: silver-white
+  lumeDay: 0xdfe0e8,     // Super-LumiNova Grade X1 by day: white, very slightly violet
+  lumeNight: '#62e0cf',  // its glow: blue-green (d-horobox-02.jpg, the brightest pixels #98e1e1, the body #6cb3b5)
+  engrave: 0x4b4749,     // the dark, matt floor of the back ring's lettering
+  plate: 0xdcdcda,       // rhodium-plated bridges and mainplate
+  gilt: 0xd9a441,        // the train's wheels
+  balance: 0xe0a27c,     // the balance: rose-gold coloured
+  jewel: 0x9a2f78,       // the jewels read violet-red in Chopard's back picture, rose-red in the press picture
+};
+
+export function makeFinish(M) {
+  const F = {};
+  for (const k of ['polished', 'brushed', 'polishedAO', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); }
+  // Sand-blasted steel, no direction to it: the crown's field behind the rose, the clasp's blades' flanks.
+  F.blasted = new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.55 });
+  // Applied numerals, batons and hands: rhodium. Polished is the kit's M.rhodium; this is the matt top of a marker.
+  F.rhodium = M.rhodium;
+  F.rhodiumSatin = new THREE.MeshPhysicalMaterial({ color: 0xdcdedf, metalness: 1, roughness: 0.32 });
+  // The dial's metal. dial.js clones it, paints the blue and gives it the relief's normal map.
+  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.7, roughness: 0.42, clearcoat: 0, envMapIntensity: 1 });
+  F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.15, roughness: 0.5 });
+  F.dateDisc = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.62 });
+  F.lume = new THREE.MeshStandardMaterial({ color: COL.lumeDay, metalness: 0, roughness: 0.6 });
+  F.lume.userData.lume = { color: COL.lumeNight, strength: 1 };          // numerals, batons, hands
+  F.lumeRing = F.lume.clone();
+  F.lumeRing.userData.lume = { color: COL.lumeNight, strength: 0.85 };   // the twelve squares of the minute ring
+  F.engrave = new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.35, roughness: 0.75 });
+  // Gaps that must read as depth: screw slots, the joint under the bezel, between two links.
+  F.shadow = new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.7 });
+  return F;
+}
