@@ -110,11 +110,11 @@ export function makeFinish(M, renderer) {
   const glassEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xdfe7ea, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.42, depthWrite: false }));
   // Polished sides of the links (side) and the clasp's own steel.
   const tent = makeRoom(renderer, sideLight), shop = makeRoom(renderer, claspLight), hall = makeRoom(renderer, centreLight);
-  const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), centreAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone()), claspBlade = keep(M.satin.clone());
+  const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), centreAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone()), claspBlade = keep(M.polished.clone());
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xeceef0); m.roughness = 0.04; }
   Object.assign(centreAO, { envMap: hall.texture, envMapIntensity: 1.6, roughness: 0.05 });
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
-  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.4 });
+  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.4, roughness: 0.17 });   // polished on Omega's open clasp, softened so the engraving reads
   calm(claspBlade, 0.12, 'blade');
   return { black, blackBrushed, orange, lume, mirror, glassEdge, side, sideAO, centreAO, claspEdge, claspBlade, rooms: { tent, shop, hall }, dispose: () => { own.forEach(m => m.dispose()); tent.dispose(); shop.dispose(); hall.dispose(); } };
 }

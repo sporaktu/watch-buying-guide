@@ -304,8 +304,8 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
     soot: keep(new THREE.MeshPhysicalMaterial({ color: 0x1c1a18, metalness: 0.2, roughness: 0.55, envMapIntensity: 0.7 })),   // the balance's black
   };
   mats.black.color.set(0x45433f); mats.black.roughness = 0.2;
-  // the stones are nearer purple than the kit's ruby [R]: 190,80,175 under the maker's lamp
-  mats.ruby.color.set(0x7d2c66); mats.ruby.emissive.set(0x763468); mats.ruby.emissiveIntensity = 0.42;
+  // the stones are nearer purple than the kit's ruby [R]: 175,105,160 in the middle tone on the maker's back picture
+  mats.ruby.color.set(0x7d2c66); mats.ruby.emissive.set(0xad75a0); mats.ruby.emissiveIntensity = 0.42;
 
   const still = {};
   const put = (key, ...g) => { (still[key] ||= []).push(...g); };
