@@ -79,6 +79,8 @@ clip on the screen and the green turns cyan.
 - Satin steel (`F.steel` in `finish.js`) is the kit's `BrushedMaterial` with this watch's own finer lines and a slightly
   warmer grey. The kit's own grain looked too coarse beside photographs of the real watch.
 - The gaps round the centre pieces are darkened by hand: the lamps do not know that they are a quarter of a millimetre wide.
+- The crystal's reflection is held down by hand (`coated` in `finish.js`), front and back, so the dial stays black as the
+  watch turns.
 
 ## Light
 
@@ -107,7 +109,17 @@ Other 556 versions, other straps, an opening clasp, the setting positions of the
 
 - Bracelet: 193 mm round, five links and six centre pieces a half, two joints a pitch (3.0 and 6.9 mm apart), largest turn
   12.7 degrees, clasp level under the wrist.
-MEASURE_LINE
+- Front view against Sinn's own front picture, each length as a share of the 12-to-6 marker span:
+
+| What | Off by |
+| --- | --- |
+| Hour markers at 12, 1 and 10: length | 0.2 to 1.6% |
+| Hour markers at 1, 3 and 10: inner end | 0.3 to 0.6% |
+| Minute mark: length, inner end | 1.4%, 0.6% |
+| Sinn script: width, height, foot | 0.1%, 2.3%, 0.1% |
+| AUTOMATIK: width, distance from the centre | 1.2%, 1.0% |
+| AUTOMATIK: letter height | 4.8%, under one pixel of Sinn's picture |
+| Case and lugs, half width at 12 heights from 6 to 20 mm off centre | 0.1 to 1.2% |
 
 ## Checks run
 

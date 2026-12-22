@@ -126,8 +126,8 @@ export async function buildBack({ M, F }) {
   seen.add(mesh(lathe([[[D.backR + 0.26, -D.ringZ + 0.01], [D.backR - 0.05, -D.ringZ + 0.01]]], { segs: 120 }), M.gasket, 'back joint'));
   // sapphire: reflections only
   const zf = -D.backGlassZ, r = D.windowR;
-  const out = mesh(lathe([[[r, zf - 0.02], [r - 0.1, zf], [0, zf]]], { segs: 96 }), M.crystal, 'back crystal');
-  const ins = mesh(lathe([[[r, zf - 1.5], [0, zf - 1.5]]], { segs: 72 }), M.crystalInner, 'back crystal inside');
+  const out = mesh(lathe([[[r, zf - 0.02], [r - 0.1, zf], [0, zf]]], { segs: 96 }), F.glass, 'back crystal');
+  const ins = mesh(lathe([[[r, zf - 1.5], [0, zf - 1.5]]], { segs: 72 }), F.glassInner, 'back crystal inside');
   for (const g of [out, ins]) { g.castShadow = g.receiveShadow = false; }
   out.renderOrder = 11; ins.renderOrder = 10;
   seen.add(out, ins);

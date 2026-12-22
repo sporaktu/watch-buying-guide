@@ -37,6 +37,23 @@ function satinMaps(size = 512, seed = 556) {
   return { normal: tex(nrm, false), color: tex(col, true) };
 }
 
+/**
+ * Coated sapphire. The kit's glass mirrors the studio's softbox sharply and at full strength, so a tipped dial went grey
+ * behind a panel with a jagged edge. Sinn coats this crystal on both sides: the room is blurred a little here and never
+ * adds more than `most` (as light, 1 is white), and the lamps' own glint is left to the dial's lacquer.
+ */
+function coated(kit, name, most) {
+  const m = kit.clone();
+  m.name = name; m.roughness = 0.16;
+  m.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      reflectedLight.indirectSpecular /= 1.0 + dot(reflectedLight.indirectSpecular, vec3(0.2126, 0.7152, 0.0722)) / ${most.toFixed(4)};
+      reflectedLight.directSpecular *= 0.02;`);
+  };
+  m.customProgramCacheKey = () => `sinn-556-i-glass-${most}`;
+  return m;
+}
+
 export function makeFinish(M) {
   const F = {};
   const { normal, color } = satinMaps(); normal.anisotropy = color.anisotropy = M.maxAniso;
@@ -52,6 +69,7 @@ export function makeFinish(M) {
   // see the lamps in it, not enough to grey the black. The coat is smooth, so that the main lamp shows as a small bright
   // spot: at 0.14 its glare spread over the whole dial seen from below. All the gloss is the coat's.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7, specularIntensity: 0, clearcoat: 0.5, clearcoatRoughness: 0.05, envMapIntensity: 0.12 });
+  F.glass = coated(M.crystal, 'coated sapphire', 0.022); F.glassInner = coated(M.crystalInner, 'coated sapphire, inside', 0.01);
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lume, metalness: 0, roughness: 0.62 });
   // Full strength drives green and blue both to the top of the screen's range, and the green turns cyan.
   F.lume.userData.lume = { color: COL.glow, strength: 0.42 };

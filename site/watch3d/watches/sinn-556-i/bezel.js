@@ -63,7 +63,7 @@ export async function buildBezel({ M, F }) {
   const r = D.glassR, c = 0.12;
   const outer = lathe([[[r, t - 0.5], [r, t - c]], [[r, t - c], [r - c, t]], [[r - c, t], [0, t]]], { segs: 120 });
   const inner = lathe([[[D.rehautR, t - D.glassThick], [0, t - D.glassThick]]], { segs: 96 });
-  const o1 = mesh(outer, M.crystal, 'crystal', false), o2 = mesh(inner, M.crystalInner, 'crystal inside', false);
+  const o1 = mesh(outer, F.glass, 'crystal', false), o2 = mesh(inner, F.glassInner, 'crystal inside', false);
   o1.renderOrder = 11; o2.renderOrder = 10;
   group.add(o1, o2);
   return { group };
