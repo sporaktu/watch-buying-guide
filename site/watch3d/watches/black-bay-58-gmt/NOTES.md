@@ -136,6 +136,9 @@ No source gives these; they were chosen to look right against the pictures. In t
   picture's own pixels as steps.
 - The crown's teeth are greyer from the front than on the maker's studio picture.
 - With `gl=0` (no 3D at all) the flat dial always shows the date it was baked with, the 26th.
+- The share picture still shows the wrist side of the closed clasp beside the case. `tools/watch3d-shots.sh` takes it from one
+  camera for every watch (`PREVIEW_CAM`, 28 degrees round), and the clasp is hidden only up to about 13; `about.views` does
+  not reach it.
 
 ## Not done
 
