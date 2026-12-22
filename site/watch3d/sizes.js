@@ -12,6 +12,7 @@ export const SIZES = {
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
+  'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
   'damasko-dk36-2': { diameter: 40, thickness: 12.3, lugToLug: 48.6 },   // M M M
   'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P
   'datejust-36-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // M P P
@@ -51,6 +52,7 @@ export const SIZES = {
   'royal-oak-jumbo': { diameter: 39, thickness: 8.1 },   // M M
   'royal-oak-jumbo-gold': { diameter: 39, thickness: 8.1 },   // M M
   'seamaster-007': { diameter: 42, thickness: 13.48, lugToLug: 49.6 },   // M M M
+  'seiko-5-srpd': { diameter: 42.5, thickness: 13.4, lugToLug: 46 },   // M M M
   'serica-6190-commando': { diameter: 38, thickness: 10.4, lugToLug: 46.5 },   // M M M
   'serica-8315': { diameter: 39, thickness: 12.3, lugToLug: 46.5 },   // M M M
   'sinn-104': { diameter: 41, thickness: 11.9, lugToLug: 46.5 },   // M M M
