@@ -55,6 +55,8 @@ window.WBMWatches = [
   { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue eagle-iris dial, eight-screw bezel', id: 'alpine-eagle-41', name: 'Chopard Alpine Eagle 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunburst, notched bezel', id: 'vc-overseas-4520v', name: 'Vacheron Constantin Overseas', builtBy: 'Claude Opus 5.6' },
+  { face: 'Octagon and tapisserie', id: 'royal-oak-jumbo', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin', builtBy: 'Claude Opus 5.6' },
+  { face: 'Octagon, smoked gold tapisserie', id: 'royal-oak-jumbo-gold', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin, yellow gold', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
