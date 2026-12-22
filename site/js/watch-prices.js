@@ -98,14 +98,15 @@ export function makePrices(list) {
     },
     /** The price of what it wears by itself: "$8,950". */
     short: (id, worn) => { const e = entry(id, worn); return e ? shortWords(e) : ''; },
-    /** The details: { price, about, source, url, more }, or null. about ends where the source's name follows. */
-    details(id, worn) {
+    /** The details: { price, about, source, url, more }, or null. about ends where the source's name follows. ids: a family's
+     *  watches, as for price: what can be changed is then counted over all of them. */
+    details(id, worn, ids = id) {
       const e = entry(id, worn);
       if (!e) return null;
       const how = e.by && `${BY[e.by][0]} ${month(e.date)}`;
       const about = !e.state ? `${COIN[e.currency] ? `List price in ${COIN[e.currency]}, with no dollar price found;` : 'US list price,'} ${how}`
         : e.state === 'unknown' ? `Looked for in ${month(e.date)}` : e.state === 'request' ? `The maker shows no price, ${how}` : e.amount ? `Last US list price, ${how}` : `No longer made, ${how}`;
-      const can = choices(id), from = can && price(id);
+      const can = choices(ids), from = can && price(ids);
       return { price: shortWords(e), about, source: e.source || '', url: e.url || '', note: e.note || '', more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '' };
     },
     /** The market prices, for the details only: { for, lines }, or null for a watch with none in the data. for names the versions they cover. */
