@@ -42,22 +42,42 @@ function hide(c, b, len, wide, seed, fine = 1) {
   const p1 = 6 * r(), p2 = 6 * r(), flow = (x, y) => Math.PI / 2 + 0.5 * Math.sin(0.31 * x + 1.3 * Math.sin(0.22 * y + p1)) + 0.32 * Math.sin(0.53 * y - 0.2 * x + p2) + 0.24 * Math.sin(1.1 * x + 0.7 * y + p1);
   const follow = (x, y, steps, d, loose) => { const P = [[x, y]]; let off = (r() - 0.5) * loose; for (let j = 0; j < steps; j++) { off += (r() - 0.5) * loose * 0.8; const a = flow(x, y) + off; x += Math.cos(a) * d; y += Math.sin(a) * d; P.push([x, y]); } return P; };
   const draw = (k, P, dx) => { k.beginPath(); P.forEach(([px, py], j) => (j ? k.lineTo(px + dx, py) : k.moveTo(px + dx, py))); k.stroke(); };
-  // hollows between the creases, a little darker and cooler; most hold a pore or two
-  for (let i = 0; i < n(3.4 * fine); i++) {
-    const [x, y] = [r() * len, r() * wide], R = 0.13 + 0.24 * r() * r() + 0.06 * r(), a = flow(x, y);
-    c.fillStyle = ink('62,44,46', 0.1 + 0.2 * r()); c.beginPath(); c.ellipse(x, y, R * (1.1 + 0.6 * r()), R * 0.8, a, 0, 7); c.fill();
-    b.fillStyle = ink('70,70,70', 0.22); b.beginPath(); b.ellipse(x, y, R, R * 0.7, a, 0, 7); b.fill();
-    for (let k = Math.floor(r() * 3.2); k > 0; k--) {
-      const px = x + (r() - 0.5) * R * 1.5, py = y + (r() - 0.5) * R * 1.5, q = 0.02 + 0.026 * r() * r() + 0.006 * r();
-      c.fillStyle = ink('29,18,16', 0.4 + 0.45 * r()); c.beginPath(); c.ellipse(px, py, q * 1.3, q, a, 0, 7); c.fill();
-      b.fillStyle = ink('0,0,0', 0.6); b.beginPath(); b.arc(px, py, q * 1.4, 0, 7); b.fill();
+  // [R] deer hair grows in short rows across the strap, 2 to 3 mm wide and about 1.4 apart, each overlapping the next like
+  // scales: a dark smudge, the pores standing in it as small slits along the strap, and a pale fold along its upper edge
+  const rowsX = 1.45 / fine, rowsY = 2.5 / fine;
+  const pore = (x, y, q, a) => {
+    c.fillStyle = ink('27,18,17', 0.45 + 0.45 * r()); c.beginPath(); c.ellipse(x, y, q * 2, q, a, 0, 7); c.fill();
+    b.fillStyle = ink('0,0,0', 0.7); b.beginPath(); b.ellipse(x, y, q * 2.2, q * 1.3, a, 0, 7); b.fill();
+  };
+  for (let u = -1; u * rowsX < len + 2; u++) for (let v = -1; v * rowsY < wide + 2; v++) {
+    const x = (u + 0.8 * r()) * rowsX, y = (v + (u % 2 ? 0.5 : 0) + 0.7 * (r() - 0.5)) * rowsY, a = 0.5 * (flow(x, y) - Math.PI / 2) + 0.3 * (r() - 0.5), half = (0.6 + 0.9 * r()) / fine, bow = (0.05 + 0.35 * r()) / fine;
+    const on = (t, up) => { const q = t * half, h = up + bow * (1 - t * t); return [x + h * Math.cos(a) - q * Math.sin(a), y + h * Math.sin(a) + q * Math.cos(a)]; };
+    // the smudge: a run of soft spots, darkest along the row
+    for (let k = 0; k < 16; k++) {
+      const [px, py] = on(2.2 * r() - 1.1, 0.7 * (r() - 0.65) / fine), R = (0.12 + 0.42 * r()) / fine, g = c.createRadialGradient(px, py, 0, px, py, R), d = 0.1 + 0.17 * r();
+      g.addColorStop(0, ink('46,30,28', d)); g.addColorStop(0.6, ink('46,30,28', d * 0.7)); g.addColorStop(1, ink('46,30,28', 0)); c.fillStyle = g; c.fillRect(px - R, py - R, 2 * R, 2 * R);
+      b.fillStyle = ink('80,80,80', 0.12); b.beginPath(); b.arc(px, py, R * 0.8, 0, 7); b.fill();
+    }
+    for (let k = 9 + Math.floor(12 * r()); k > 0; k--) pore(...on(2 * r() - 1, (r() - 0.5) * 0.42 / fine), (0.02 + 0.026 * r()) / Math.sqrt(fine), a + (r() - 0.5) * 0.5);
+    // the fold over it, several strokes that part and meet
+    for (let k = 0; k < 8; k++) {
+      const t0 = -1.3 + 2 * r(), P = [], up = (0.32 + 0.42 * r()) / fine, al = 0.1 + 0.3 * r() * r() + 0.08 * r(), w = 0.025 + 0.06 * r() * r();
+      for (let m = 0; m < 6; m++) { const [px, py] = on(t0 + m * 0.15, up + (r() - 0.5) * 0.24 / fine); P.push([px, py]); }
+      c.lineWidth = w; c.strokeStyle = ink('198,128,84', al); draw(c, P, 0); b.lineWidth = w * 1.5; b.strokeStyle = ink('186,186,186', al); draw(b, P, 0);
     }
   }
-  // the net of fine creases round them: short, kinked, paler, hardly raised, rather across the strap than along it
-  for (let i = 0; i < n(7.5 * fine); i++) {
-    const P = follow(r() * len, r() * wide, 2 + Math.floor(r() * 5), 0.13 + 0.09 * r(), 2.1), al = 0.12 + 0.36 * r() * r() + 0.1 * r(), w = 0.025 + 0.045 * r();
-    c.lineWidth = w; c.strokeStyle = ink('56,34,24', al * 0.7); draw(c, P, 0.045); c.strokeStyle = ink('212,168,122', al); draw(c, P, 0);
-    b.lineWidth = w * 1.8; b.strokeStyle = ink('170,170,170', al * 0.8); draw(b, P, 0); b.strokeStyle = ink('88,88,88', al * 0.6); draw(b, P, 0.07);
+  // a mottle finer than all that
+  for (let i = 0; i < n(26); i++) { const x = r() * len, y = r() * wide, d = r() < 0.55; c.fillStyle = ink(d ? '48,30,26' : '190,132,94', 0.05 + 0.13 * r()); c.beginPath(); c.ellipse(x, y, 0.05 + 0.12 * r(), 0.03 + 0.05 * r(), 6 * r(), 0, 7); c.fill(); b.fillStyle = ink(d ? '70,70,70' : '180,180,180', 0.12); b.beginPath(); b.arc(x, y, 0.05 + 0.06 * r(), 0, 7); b.fill(); }
+  // loose pores, some of them large
+  for (let i = 0; i < n(1.6 * fine); i++) { const x = r() * len, y = r() * wide; pore(x, y, (0.022 + 0.05 * r() * r()) / Math.sqrt(fine), flow(x, y) - Math.PI / 2 + (r() - 0.5) * 0.7); }
+  // the net of finer creases: kinked, pale with a dark side; half run along the strap, longer and finer
+  for (let i = 0; i < n(6.5 * fine); i++) {
+    const along = r() < 0.55, x0 = r() * len, y0 = r() * wide, al = 0.1 + 0.28 * r() * r() + 0.06 * r(), w = 0.02 + 0.035 * r();
+    let P = follow(x0, y0, along ? 4 + Math.floor(r() * 9) : 2 + Math.floor(r() * 5), 0.13 + 0.09 * r(), along ? 1.1 : 1.9);
+    if (along) P = P.map(([x, y]) => [x0 + (y - y0), y0 - (x - x0)]);
+    const [dx, dy] = along ? [0, 0.04] : [0.045, 0], shift = (Q) => Q.map(([x, y]) => [x + dx, y + dy]);
+    c.lineWidth = w; c.strokeStyle = ink('44,28,24', al * 0.8); draw(c, shift(P), 0); c.strokeStyle = ink('206,146,104', al); draw(c, P, 0);
+    b.lineWidth = w * 1.8; b.strokeStyle = ink('172,172,172', al); draw(b, P, 0); b.strokeStyle = ink('80,80,80', al * 0.8); draw(b, shift(P), 0);
   }
 }
 

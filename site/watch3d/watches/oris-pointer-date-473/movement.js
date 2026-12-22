@@ -24,7 +24,7 @@ const ARM = BR - 1.15;            // the sunk arm of the balance cock [R: about 
 const MID = 1.9;                  // [E] the main plate's upper deck, under the barrels
 const FLOOR = 0.45;               // [E] the bottom of the balance's well
 const EDGE = D.mvtR - 0.1;        // the bridges' rim, out of sight under the ring
-const BEVEL = 0.15, GAP = 0.08;   // [R] the polished edges; half the slit between two bridges, which shows as a dark line on every picture
+const BEVEL = 0.18, GAP = 0.1, GAP2 = 0.03;   // [R] the polished edges; half the slit between two bridges, a dark line on every picture; the short seam's
 const PRINT = 0.02;
 
 // ---- places, mm
@@ -167,7 +167,7 @@ function trainBridge() {
   const i = top.findIndex((p) => !out(p)), j = top.length - 1 - top.slice().reverse().findIndex((p) => !out(p));
   const a = at(HUB, WINDOW_R, head(HUB, top[i - 1])), b = at(HUB, WINDOW_R, head(HUB, top[j + 1]));
   const c0 = meet(HUB, WINDOW_R, CENTRE, CENTRE[2], [1.5, 1]), c1 = meet(HUB, WINDOW_R, CENTRE, CENTRE[2], [-1, 1]);
-  const seam2 = beside(SEAM2, GAP), last = seam2[seam2.length - 1], first = seam2[0];
+  const seam2 = beside(SEAM2, GAP2), last = seam2[seam2.length - 1], first = seam2[0];
   const start = at(WELL, WELL_R, head(WELL, first)), e0 = meet(WELL, WELL_R, ESCAPE, ESCAPE[2], [-4, -2]), e1 = meet(WELL, WELL_R, ESCAPE, ESCAPE[2], [-1, -3]);
   // the strip between the well and the rim runs out to nothing under the ring; it is cut off square before that
   const stop = 225, neck = clock(stop, 14.435);
@@ -180,7 +180,7 @@ const CLICK_WINDOW = smoothClosed([[-10.95, 6.95], [-11.8, 6.77], [-12.6, 6.55],
   [-11.4, 2.6], [-10.6, 2.72], [-9.95, 2.78], [-9.5, 3.3], [-9.6, 4.0], [-9.98, 4.95], [-10.15, 6.0], [-10.4, 6.75]], 5);
 /** The balance's own bridge at the bottom: full height below, cut away in steps for the regulator's two adjusters. */
 function balanceBridge() {
-  const [one, two] = ADJUST, seam2 = beside(SEAM2, -GAP).reverse();
+  const [one, two] = ADJUST, seam2 = beside(SEAM2, -GAP2).reverse();
   return tidy([...seam2, ...sweep([-1.06, -10.4], 0.27, 25, 150, 25), ...sweep(two, 1.08, -32, -148, 8), [-3.3, -10.42], [-3.75, -10.72],
     ...sweep(one, 1.24, -70, -108, 8), ...smooth([[-5.2, -11.02], [-5.0, -11.5], [-4.97, -12.0], [-5.1, -12.5], [-5.4, -13.1], [-5.8, -13.72]], 4),
     ...rim(202.9, 197.6).slice(1), ...smooth([[-4.42, -13.9], [-4.05, -13.15], [-3.35, -12.8], [-2.65, -12.93], [-1.9, -13.15], [-0.9, -13.2], [-0.2, -13.28], [0.35, -13.65], [0.62, -14.2]], 5),
