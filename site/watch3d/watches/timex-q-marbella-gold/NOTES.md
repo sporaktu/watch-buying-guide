@@ -118,11 +118,20 @@ My front view against Timex's front render, each at its own scale (17.07 px/mm a
 | SINCE line, width | 3.49 | 3.50 | +0.4% |
 
 The four rows from the case to the link have perspective taken out: those parts lie 5 to 6 mm deeper than the bezel, and Timex's
-camera (about 225 mm away by its two scales) stands farther off than ours. In the raw pictures they differ by 2.5 to 5%.
+camera (about 225 mm away by its two scales) stands farther off than ours. In the raw pictures they differ by 2.3 to 5.6%.
 Lettering, grooves, markers and hands lie on Timex's in an overlay, to about 0.05 mm.
 
 ## Checks
-TO FILL
+- Strict six views, by day and with `night=1`: exit 0, 0 warnings, 251,226 triangles, 59 draw calls (budget 850,000 and 300), NVIDIA GeForce RTX 5090.
+- `checkDims()` and the bracelet loop check: empty, largest turn at one joint 16.4 degrees. Both were made to fail on purpose first.
+- Wrist view at 160, 193 and 215 mm: deepest point 0.25, 0.25 and 0.269 mm in the skin, limit 0.29.
+- No polished face goes black in the six views, in the original light or the display case; one 10-pixel spot on the back ring is dark in the display case.
+- The watch shows 1.5 s after the page opens (budget 6 s); before the dial's painting was sped up it took 8.9 s.
+- Phone mode (`quality=light`, 2048 px textures): all six views load; SINCE 1972 stays readable.
+- Flat dial, with the baked picture and with `gl=0`: clean console. Full page: clean console.
+- The GMT-Master II is unchanged: exit 0, 736,705 triangles, 253 draw calls, as before the build. Kit and tools are untouched.
+- Run again after the last change to the watch: six views (equal to the earlier ones within one level of brightness), console and flat dial. The other pictures were taken just before it.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check` exit 0.
 
 ## Not checked
 - The watch in the hand: no owner's photograph of the 34 mm gold was found, only Timex's own pictures.
