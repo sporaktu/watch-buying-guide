@@ -105,6 +105,6 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 
 ## Measures
 
-- 14 files, 2,090 lines, 168 KB.
+- 14 files, 2,092 lines, 168 KB.
 - @TRI@ triangles and 94 draw calls in the page, shadows included; 57 geometries; 17 textures in the display-case light.
-- Triangles by part, without shadows: case 52,106, bezel 36,096, clasp 34,893, bracelet 30,350, back 23,362, dial 21,322, hands 7,224.
+- Triangles by part, without shadows: case 52,106, bezel 36,096, clasp 34,893, bracelet 34,574, back 23,362, dial 21,322, hands 7,224.

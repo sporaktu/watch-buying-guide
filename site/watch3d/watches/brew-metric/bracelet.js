@@ -96,19 +96,21 @@ function link(out, k, o) {
   let crown = 0; for (let i = 0; i <= 60; i++) crown = Math.max(crown, archAt(a + (b - a) * i / 60, o));
   const [fin, down] = o.facet, foot = crown - down, meet = foot + 0.05;   // meet: where the end's upright edge turns into the facet
   // only the first plate's upper end reaches out: below, it must clear the lug's round foot
-  const raw = plateProfile(o, { n, nTop }).map(([y, z]) => (first && y < 0 ? [y + REACH * Math.max(0, Math.min(1, (0.7 - z) / 1.3)), z] : [y, z])), low = 2 * n + 2;                      // its first `low` points are the wrist side with its two rounds
-  const O = outline([...raw.slice(0, low), [b, foot], [b, meet], ...raw.slice(low), [a, meet], [a, foot]], low + 2), last = O.n - 1;
-  const mid = outline(plateProfile(o, { low: roof, rNear: 0.1, rFar: 0.1, n, nTop }), low), under = run(0, low - 1), over = first ? run(low - 1, last) : [...run(low - 1, last), O.n];
+  const raw = plateProfile(o, { n, nTop }).map(([y, z]) => (first && y < 0 ? [y + REACH * Math.max(0, Math.min(1, (0.7 - z) / 1.3)), z] : [y, z])), low = 2 * n + 2, foots = 12;                      // its first `low` points are the wrist side with its two rounds
+  // Along the straight wrist side a row of corners, on that line: on the wrist the side face then bends in upright strips, not in long fans.
+  const lowO = low + foots; raw.splice(n + 1, 0, ...Array.from({ length: foots }, (_, i) => [0, 1].map(c => raw[n][c] + (raw[n + 1][c] - raw[n][c]) * (i + 1) / (foots + 1))));
+  const O = outline([...raw.slice(0, lowO), [b, foot], [b, meet], ...raw.slice(lowO), [a, meet], [a, foot]], lowO + 2), last = O.n - 1;
+  const mid = outline(plateProfile(o, { low: roof, rNear: 0.1, rFar: 0.1, n, nTop }), low), under = run(0, lowO - 1), over = first ? run(lowO - 1, last) : [...run(lowO - 1, last), O.n];
   const inset = (p) => Math.max(EDGE, fin * (p[1] - foot) / down);
   for (const side of [-1, 1]) {
     const xo = (p) => side * (half(p[0]) - inset(p)), xi = (p) => side * (p[1] < roof ? C + LINE : C), flank = (y) => side * half(y);
     out.satin.push(skin(O, under, xi, xo, s));
     out.brushed.push(skin(O, over, xi, xo, s));
     // the side face and the broken edge round it, satin: a polished line this thin breaks up into dots from afar
-    const rim = [last, ...run(O.n, O.n + low)].map(i => i % O.n === last ? last : i % O.n), E = edge(O, rim, xo, flank, EDGE, side, s);
+    const rim = [last, ...run(O.n, O.n + lowO)].map(i => i % O.n === last ? last : i % O.n), E = edge(O, rim, xo, flank, EDGE, side, s);
     out.satin.push(E.g);
     // The facet: flat across; along it the normal leans a little with the arch, as a buffed face does.
-    const top = run(low, last), A = top.map(i => [xo(O.P[i]), ...O.P[i]]), F = top.map(i => { const y = Math.min(b - EDGE, Math.max(a + EDGE, O.P[i][0])); return [flank(y), y, foot]; });
+    const top = run(lowO, last), A = top.map(i => [xo(O.P[i]), ...O.P[i]]), F = top.map(i => { const y = Math.min(b - EDGE, Math.max(a + EDGE, O.P[i][0])); return [flank(y), y, foot]; });
     const N = F.map(([, y]) => { const slope = (archAt(y + 0.05, o) - archAt(y - 0.05, o)) / 0.1, v = [side * down, -0.6 * slope, fin], l = Math.hypot(...v); return v.map(c => c / l); }), U = (Q) => Q.map(q => [q[1] / BRUSH_TILE, q[2] / BRUSH_TILE]);
     out.polished.push(strip(A, F, N, N, U(A), U(F)));
     // the side face, with a corner wherever the facet has one: on the wrist every corner is bent by itself, and a straight edge would part from it
@@ -128,7 +130,7 @@ function link(out, k, o) {
       out.shaded.push(shade(strip(L.map(v => [x0, ...v]), L.map(v => [x1, ...v]), N, N, U(x0), U(x1)), (x, y, z) => NIGH[1] + (NIGH[0] - NIGH[1]) * Math.max(0, Math.min(1, z / 0.7))));
     }
   }
-  out.dark.push(skin(mid, under, () => -C, () => C, s));
+  out.dark.push(skin(mid, run(0, low - 1), () => -C, () => C, s));
   tongue(out, outline(tongueProfile(o, n)), o.tongue / 2, s);
   if (k >= LOOSE) arrow(out, (C + half(1.8)) / 2, 1.8, -o.thicknessDown);
 }
