@@ -39,7 +39,7 @@ vec3 room( vec3 d ) {
 // The second room, for the broad flat mirrors: the bracelet's caps and wrist-side faces, the clasp, and the case's own caps
 // and flank blocks. Each of them shows a patch of a few degrees, so in the bezel's room above any that met a dark card
 // turned into a black slab, where Chopard's front picture has every cap between 230 and 255. This one is pale all round:
-// slow waves of light, never under 0.45, so that neighbours differ in tone and none is darker than mid-grey.
+// slow waves of light with six soft greys between them, never under 0.38, which is mid-grey on screen.
 // (It is written so that the text also runs as JavaScript, for the check in NOTES.md that adds up what each face mirrors.)
 export const PALE = `
 float dip( float a, float at, float wide ) { float t = abs( mod( a - at + 3.14159, 6.28318 ) - 3.14159 ) / wide; return exp( - t * t ); }
