@@ -3,66 +3,72 @@
 // Every hand is drawn pointing at 12 (+Y) and turned about Z. The group holds one child a hand and nothing else that moves.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, DEG, arc, insetPoly, lathe, merge, polyArea } from '../../kit/geo.js';
-import { D, HANDS, glassZ } from './dims.js';
+import { D, glassZ } from './dims.js';
 
 const BEAT = 8;              // 28,800 beats an hour: eight steps of the seconds hand a second
-const LUME_DOWN = 0.03;      // the lume's face lies this far under the steel round it
+const LUME_DOWN = 0.03;      // the lume's face lies this far under the steel round it [E]
+const LUME_LAP = 0.02;       // and reaches this far into the steel, so that no gap shows
 const BEVEL = 0.05;          // the polished edge round every blade [E]
 const SECONDS_LEN = 13.45;   // [R] front picture, from the hands' pivot (dims.js has 13.1)
 
-// Right-hand halves, [x, y] from tail to tip, [R] off the front picture turned upright at each hand's own angle. Both
-// blades end behind the hub in a point: the film shows it too (frames-2/f-008.jpg, f-009.jpg).
+// Right-hand halves, [x, y] from tail to tip, [R] off the front picture turned upright at each hand's own angle; the minute
+// hand's last 1.5 mm off the white and "tuxedo" sister watches, where no tick lies under them. The hour and minute hands
+// end behind the hub in a point: the film shows it too (frames-2/f-008.jpg, f-009.jpg).
 const HOUR = {
-  blade: [[0, -1.7], [1.36, -0.15], [0.42, 3.72], [2.2, 3.4], [0, D.hourLen]],
-  lume: [[0, 4.28], [1.5, 4.0], [0, 6.45]],
+  blade: [[0, -1.7], [1.34, -0.2], [0.42, 3.72], [2.25, 3.4], [0, D.hourLen]],
+  lume: [[0, 4.28], [1.5, 4], [0, 6.45]],
 };
 const MINUTE = {
-  blade: [[0, -1.78], [0.97, 0.2], [0.745, 5], [0.525, 9], [0.385, 11.4], [0.17, 12.5], [0.03, D.minuteLen]],
+  blade: [[0, -1.78], [0.98, 0.2], [0.745, 5], [0.525, 9], [0.385, 11.4], [0.31, 11.75], [0.22, 12.2], [0.115, 12.6],
+    [0.015, D.minuteLen]],
   lume: [[0.58, 2.83], [0.27, 9.25], [0, 9.95]],
 };
-const SECONDS = {
-  blade: [[0.45, -4.43], [0.22, -0.7], [0.21, 2], [0.145, SECONDS_LEN]],
-  hub: 0.68, ring: 0.24, hole: 0.135,
-};
+const SECONDS = { blade: [[0.45, -4.43], [0.22, -0.7], [0.21, 2], [0.145, SECONDS_LEN]] };
+const HUB = { r: 0.69, ring: 0.27, hole: 0.135, edge: 0.05 };      // [R] the same picture
+const PIPE = 0.55;           // radius of the tubes the two broad hands sit on [E]
 
-const both = (half) => {
-  const out = half.map(p => [p[0], p[1]]);
-  for (let i = half.length - 1; i >= 0; i--) if (half[i][0] > 1e-6) out.push([-half[i][0], half[i][1]]);
-  return polyArea(out) < 0 ? out.reverse() : out;
-};
-const lift = (p, z) => [p[0], p[1], z];
-const bank = () => ({ P: [], tri(a, b, c) { for (const v of [a, b, c]) this.P.push(...v); }, quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); } });
+/** A right-hand half with its mirror image: the whole outline, anticlockwise. */
+const both = (half) => [...half, ...half.filter(p => p[0] > 0).reverse().map(([x, y]) => [-x, y])];
 
-/** Flat-shaded faces; the grain runs along the hand. */
-function skin({ P }) {
-  const g = new THREE.BufferGeometry(), U = [];
-  for (let i = 0; i < P.length; i += 3) U.push(P[i + 1] / BRUSH_TILE, P[i] / BRUSH_TILE);
-  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
-  g.computeVertexNormals();
-  return g;
+/** Flat faces, one bank for each finish; the grain runs along the hand. */
+function bank() {
+  const P = [];
+  return {
+    tri(...v) { P.push(...v.flat()); },
+    quad(a, b, c, d) { P.push(...a, ...b, ...c, ...a, ...c, ...d); },
+    geometry() {
+      const g = new THREE.BufferGeometry(), uv = [];
+      for (let i = 0; i < P.length; i += 3) uv.push(P[i + 1] / BRUSH_TILE, P[i] / BRUSH_TILE);
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.computeVertexNormals();
+      return g;
+    },
+  };
 }
-
-function cap(to, rim, holes, z, up) {
-  const all = [rim, ...holes].flat(), v = (l) => l.map(p => new THREE.Vector2(p[0], p[1]));
-  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(v(rim), holes.map(v))) {
-    const [A, B, C] = [all[a], all[b], all[c]], ccw = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]) > 0;
-    if (ccw === up) to.tri(lift(A, z), lift(B, z), lift(C, z)); else to.tri(lift(A, z), lift(C, z), lift(B, z));
+/** The area inside `rim` and outside `holes` at height z, facing up or down. */
+function face(to, rim, holes, z, up = true) {
+  const all = [rim, ...holes].flat(), flat = (l) => l.map(p => new THREE.Vector2(...p));
+  for (const t of THREE.ShapeUtils.triangulateShape(flat(rim), holes.map(flat))) {
+    const [a, b, c] = t.map(i => [...all[i], z]);
+    if ((polyArea([a, b, c]) > 0) === up) to.tri(a, b, c); else to.tri(a, c, b);
   }
 }
-
-/** A blade from z0 to z1 with a bevelled edge and, if asked, a window for the lume: { top, edge } for two finishes. */
-function blade(outline, window, z0, z1) {
-  const top = bank(), edge = bank(), drop = Math.min(0.05, (z1 - z0) * 0.5), rim = insetPoly(outline, BEVEL);
+/** A flat blade from z0 to z1 with bevelled edges and, if asked, a window for the lume. */
+function blade(outline, window, [z0, z1]) {
+  const top = bank(), edge = bank(), rim = insetPoly(outline, BEVEL), z = z1 - Math.min(BEVEL, (z1 - z0) / 2);
   outline.forEach((p, i) => {
     const j = (i + 1) % outline.length, q = outline[j];
-    edge.quad(lift(p, z0), lift(q, z0), lift(q, z1 - drop), lift(p, z1 - drop));
-    edge.quad(lift(p, z1 - drop), lift(q, z1 - drop), lift(rim[j], z1), lift(rim[i], z1));
+    edge.quad([...p, z0], [...q, z0], [...q, z], [...p, z]);
+    edge.quad([...p, z], [...q, z], [...rim[j], z1], [...rim[i], z1]);
   });
-  if (window) window.forEach((p, i) => { const q = window[(i + 1) % window.length]; edge.quad(lift(q, z0), lift(p, z0), lift(p, z1), lift(q, z1)); });
-  cap(top, rim, window ? [window] : [], z1, true);
-  cap(edge, outline, [], z0, false);
-  return { top: skin(top), edge: skin(edge) };
+  (window || []).forEach((p, i) => {
+    const q = window[(i + 1) % window.length];
+    edge.quad([...q, z0], [...p, z0], [...p, z1], [...q, z1]);
+  });
+  face(top, rim, window ? [window] : [], z1);
+  face(edge, outline, [], z0, false);
+  return { top: top.geometry(), edge: edge.geometry() };
 }
 
 export function buildHands({ M, F, report }) {
@@ -71,42 +77,49 @@ export function buildHands({ M, F, report }) {
   const hand = (name, parts) => {
     const g = new THREE.Group();
     g.name = `${name} hand`;
-    for (const [geo, mat, cast = true] of parts) { const o = new THREE.Mesh(geo, mat); o.castShadow = cast; o.receiveShadow = true; g.add(o); }
+    for (const [geometry, material, cast = true] of parts) {
+      const o = new THREE.Mesh(geometry, material);
+      o.castShadow = cast; o.receiveShadow = true;
+      g.add(o);
+    }
     group.add(g);
     return g;
   };
-  const lit = (name, shape, [z0, z1], pipe) => {
-    const window = both(shape.lume), b = blade(both(shape.blade), window, z0, z1), fill = bank();
-    cap(fill, insetPoly(window, -0.02), [], z1 - LUME_DOWN, true);
-    const tube = lathe([[[0.55, pipe], [0.55, z0 + 0.02]]], { segs: 32 });
-    return hand(name, [[b.top, M.satin], [merge([b.edge.index ? b.edge.toNonIndexed() : b.edge, tube.toNonIndexed()]), M.polished], [skin(fill), F.lumeHand, false]]);
+  /** A broad hand: steel, its tube down to `foot`, and the lume in its window. */
+  const broad = (name, shape, level, foot) => {
+    const window = both(shape.lume), { top, edge } = blade(both(shape.blade), window, level), lume = bank();
+    face(lume, insetPoly(window, -LUME_LAP), [], level[1] - LUME_DOWN);
+    const tube = lathe([[[PIPE, foot], [PIPE, level[0] + 0.02]]], { segs: 32 }).toNonIndexed();
+    return hand(name, [[top, M.satin], [merge([edge, tube]), M.polished], [lume.geometry(), F.lumeHand, false]]);
   };
-  const hour = lit('hour', HOUR, D.hourZ, D.dialZ - 0.1);
-  const minute = lit('minute', MINUTE, D.minuteZ, D.hourZ[1] - 0.05);
+  const hour = broad('hour', HOUR, D.hourZ, D.dialZ - 0.1);
+  const minute = broad('minute', MINUTE, D.minuteZ, D.hourZ[1] - 0.05);
 
-  const [z0, z1] = D.secondsZ, s = SECONDS, b = blade(both(s.blade), null, z0, z1), e = 0.05;
-  const hub = lathe([
-    [[0.3, D.minuteZ[1] - 0.05], [0.3, z0]], [[0.3, z0 - 0.01], [s.hub - 0.02, z0 - 0.01], [s.hub, z0 + 0.01], [s.hub, D.capZ - e], ...arc(s.hub - e, D.capZ - e, e, 0, Math.PI / 2, 5, true)],
-  ], { segs: 64 });
-  const face = lathe([[[s.hub - e, D.capZ], [s.ring + 0.03, D.capZ]], [[s.ring, D.capZ - 0.03], [s.hole, D.capZ - 0.03]]], { segs: 64 });
-  const ring = lathe([[[s.ring + 0.03, D.capZ], [s.ring, D.capZ - 0.03]], [[s.hole, D.capZ - 0.03], [s.hole, D.capZ - 0.14]]], { segs: 48 });
+  // The seconds hand's hub: a disc on a thinner tube, with a shallow dish round the hole that shows the dark pin.
+  const { r, ring, hole, edge: e } = HUB, z0 = D.secondsZ[0] - 0.01, z1 = D.capZ;
+  const side = lathe([
+    [[0.3, D.minuteZ[1] - 0.05], [0.3, z0]],
+    [[0.3, z0], [r - 0.02, z0]],
+    [[r - 0.02, z0], [r, z0 + 0.02], [r, z1 - e], ...arc(r - e, z1 - e, e, 0, Math.PI / 2, 5, true)],
+    [[ring, z1], [ring - 0.03, z1 - 0.03]],
+    [[hole, z1 - 0.03], [hole, z1 - 0.14]],
+  ], { segs: 64 }).toNonIndexed();
+  const flat = lathe([[[r - e, z1], [ring, z1]], [[ring - 0.03, z1 - 0.03], [hole, z1 - 0.03]]], { segs: 64 }).toNonIndexed();
+  const pin = lathe([[[hole + 0.02, z1 - 0.12], [0.01, z1 - 0.12]]], { segs: 24 });
+  const bar = blade(both(SECONDS.blade), null, D.secondsZ);
   const seconds = hand('seconds', [
-    [merge([b.top, face.toNonIndexed()]), M.satin],
-    [merge([b.edge, hub.toNonIndexed(), ring.toNonIndexed()]), M.polished],
-    [lathe([[[s.hole + 0.02, D.capZ - 0.12], [0, D.capZ - 0.12]]], { segs: 24 }), M.ink, false],
+    [merge([bar.top, flat]), M.satin], [merge([bar.edge, side]), M.polished], [pin, M.ink, false],
   ]);
 
-  const gap = glassZ(SECONDS_LEN, true) - z1;
+  const gap = glassZ(SECONDS_LEN, true) - D.secondsZ[1];
   if (gap < 0.15) report.warnings.push(`hands: the seconds hand's tip is ${gap.toFixed(2)} under the crystal`);
-  void HANDS;
 
   const turn = (g, degrees) => { g.rotation.z = -degrees * DEG; };
   function tick(date) {
-    const sec = date.getSeconds() + date.getMilliseconds() / 1000, min = date.getMinutes() + sec / 60;
-    turn(hour, (date.getHours() % 12 + min / 60) * 30);
-    turn(minute, min * 6);
-    turn(seconds, Math.floor(sec * BEAT + 1e-6) / BEAT * 6);
+    const s = date.getSeconds() + date.getMilliseconds() / 1000, m = date.getMinutes() + s / 60;
+    turn(hour, (date.getHours() % 12 + m / 60) * 30);
+    turn(minute, m * 6);
+    turn(seconds, Math.floor(s * BEAT + 1e-6) / BEAT * 6);
   }
-  tick(new Date(2026, 10, 26, 10, 8, 30));
   return { group, tick };
 }

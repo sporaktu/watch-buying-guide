@@ -1,11 +1,156 @@
-// Placeholder: a plain lid, until the real part lands.
+// The 6190's solid case back: the last of the polished under-rim, and the screwed lid with its six key slots. The lid is
+// brushed in circles in two zones, a level middle and an outer ring that leans away to the edge, with a fine turned line
+// between them, so the two never take the light alike. It is built facing +Z, as a dial is, in a group turned half a turn
+// about Y: 12 o'clock stays up, 3 o'clock comes to lie on the left, and the words read the right way round from behind.
+// Heights here are therefore -z.
 import * as THREE from '../../vendor/three.module.js';
-import { lathe } from '../../kit/geo.js';
+import { BRUSH_TILE, DEG, TAU, arc, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { RIM, underRim } from './case.js';
+
+const { hypot, max, min, sin, cos, asin, abs } = Math;
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const FACE = -D.backZ, STEP = -D.backRimZ, HALF = D.slotW / 2;
+// NOT IN DIMS: the outer zone leans. The maker's side picture shows the lid's edge at z -1.7, not -2.15, and in Fratello's
+// low picture and Monochrome's the ring outside r 14.1 is dark while the middle is light. [R] edge height, within 0.1
+const EDGE = 1.7, LINE = { w: 0.05, deep: 0.05 };
+const SLOT = 1.38;                                     // [R] height of the slots' floors, from Fratello's low picture
+const SOFT = 0.05;
+/** Height of the lid's face at a radius r. The middle is crowned by a few hundredths. */
+const face = (r) => (r < D.zoneR ? FACE - 0.04 * (r / D.zoneR) ** 2 : lerp(FACE - 0.05, EDGE, (r - D.zoneR) / (D.lidR - D.zoneR)));
+
+// --- what is engraved, off the maker's back picture: [letter, angle clockwise from 12 seen from behind, width in mm] ---
+// The ring reads clockwise all the way round with the letters' feet to the middle. [R] each angle is good to about 0.7 deg.
+const RING = [
+  ['C', 296, 1.18], ['H', 303.7, 1.1], ['R', 311.3, 1.05], ['O', 319, 1.24], ['N', 326.9, 1.07], ['O', 334.7, 1.24], ['M', 343.4, 1.36], ['È', 351.3, 0.93], ['T', 357.8, 0.97], ['R', 5.1, 1.02], ['E', 11.9, 0.95],
+  ['-', 21.3, 0.55], ['2', 31.1, 1.0], ['0', 37.5, 1.1], ['0', 44.2, 1.1], ['m', 51.1, 1.2], ['/', 60.6, 0.62], ['6', 70, 0.98], ['6', 76.2, 1.0], ['0', 82.5, 1.05], ['f', 87, 0.72], ['t', 89.9, 0.48],
+  ['-', 98.8, 0.55], ['M', 109.1, 1.33], ['O', 117.6, 1.2], ['N', 125.3, 1.07], ['T', 132.6, 0.92], ['R', 139.3, 1.0], ['E', 146.3, 0.9], ['S', 153.1, 0.98], ['S', 164.2, 1.0], ['E', 171.2, 0.9], ['R', 178.4, 1.04], ['I', 183.9, 0], ['C', 189.6, 1.1], ['A', 197.6, 1.15],
+  ['-', 207, 0.55], ['F', 216, 0.85], ['A', 223.1, 1.15], ['B', 230.3, 1.0], ['.', 235.8, 0], ['S', 244.8, 1.02], ['U', 252, 1.08], ['I', 257.7, 0], ['S', 263.2, 1.02], ['S', 270.1, 1.02], ['E', 276.9, 0.9], ['-', 286.1, 0.55],
+];
+// By the rim at lower left. At upper right the real lid also carries its own number (05242/0643 on the maker's picture):
+// that is one watch's number, so it is left off here.
+const MODEL = [['6', 235.5, 0.78], ['1', 239.1, 0], ['9', 243, 0.78], ['0', 246.8, 0.82]];
+const TEXT = { ringR: 11.64, ringCap: 1.12, modelR: 15.2, modelCap: 1.14 };   // [R] middle of the letters, height of a capital
+const ART = { w: 4096, row: 256, start: 181.6 };       // the ring unrolled in two halves, cut between two letters, and the model number
+
+/** One letter, its middle on the origin, +Y up, mm. Jost, drawn out to the width of the real letter; the cutter was round. */
+function cut(x, ch, cap, width) {
+  const px = 100, slant = ch === 'm' || ch === 'f' || ch === 't';
+  x.save();
+  x.lineJoin = x.lineCap = 'round';
+  if (ch === '-' || ch === '/' || ch === '.') {
+    x.lineWidth = 0.17; x.beginPath();
+    if (ch === '-') { x.moveTo(-width / 2 + 0.08, 0); x.lineTo(width / 2 - 0.08, 0); }
+    if (ch === '/') { x.moveTo(-width / 2 + 0.04, -0.6); x.lineTo(width / 2 - 0.04, 0.6); }
+    if (ch === '.') { x.moveTo(0, -cap / 2 + 0.1); x.lineTo(0.001, -cap / 2 + 0.1); }
+    x.stroke(); x.restore(); return;
+  }
+  x.font = `${slant ? 400 : 500} ${cap / 0.7 * px}px Jost`;
+  x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+  const m = x.measureText(ch), ink = (m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / px || 1;
+  const sx = width ? min(1.6, max(0.7, (width - 0.04) / ink)) : 1;
+  if (slant) x.transform(1, 0, 0.32, 1, 0, 0);         // m and ft are a slanted script; the f goes below the line
+  x.translate(0, -cap / 2 - (ch === 'f' ? 0.42 : 0));
+  x.scale(sx / px, -(ch === 'f' ? 1.35 : ch === 'm' ? 1.12 : 1) / px);
+  const left = m.actualBoundingBoxLeft - ink * px / 2;
+  x.fillText(ch, left, 0);
+  x.lineWidth = 0.035 * px; x.strokeText(ch, left, 0);
+  x.restore();
+}
+
+/** The engraving as a thin skin over the lid: the lean of the cut's walls (a normal map) and its darker floor, clear elsewhere. */
+function engraving(M) {
+  const { w, row, start } = ART, h = row * 3, k = w / (Math.PI * TEXT.ringR), c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.fillStyle = x.strokeStyle = '#fff';
+  const put = (ch, cap, width, along, line) => { x.setTransform(k, 0, 0, -k, along * k, (line + 0.5) * row); cut(x, ch, cap, width); };
+  for (const [ch, deg, width] of RING) { const a = (deg - start + 360) % 360; put(ch, TEXT.ringCap, width, a % 180 * DEG * TEXT.ringR, a < 180 ? 0 : 1); }
+  for (const [ch, deg, width] of MODEL) put(ch, TEXT.modelCap, width, (deg - 230) * DEG * TEXT.modelR, 2);
+  const src = x.getImageData(0, 0, w, h).data, soft = new Float32Array(w * h), pass = new Float32Array(w * h), reach = 3;
+  const blur = (from, to, step, at) => {               // a box blur along one direction
+    for (let i = 0; i < w * h; i++) { let s = 0; for (let q = -reach; q <= reach; q++) s += at(from, min(w * h - 1, max(0, i + q * step))); to[i] = s / (2 * reach + 1); }
+  };
+  blur(src, pass, 1, (a, i) => a[i * 4 + 3] / 255);
+  blur(pass, soft, w, (a, i) => a[i]);
+  const nrm = new Uint8Array(w * h * 4), col = new Uint8Array(w * h * 4);
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const o = j * w + i, q = ((h - 1 - j) * w + i) * 4, s = soft[o];      // a texture's first row is its bottom
+    const gx = i && i < w - 1 ? (soft[o + 1] - soft[o - 1]) * 3.2 : 0, gy = j && j < h - 1 ? (soft[o - w] - soft[o + w]) * 3.2 : 0, l = hypot(gx, gy, 1);
+    nrm[q] = 127.5 + 127.5 * gx / l; nrm[q + 1] = 127.5 + 127.5 * gy / l; nrm[q + 2] = 127.5 + 127.5 / l; nrm[q + 3] = 255;
+    col[q] = col[q + 1] = col[q + 2] = 255 * (1 - 0.42 * s) * (1 - 0.5 * 4 * s * (1 - s)); col[q + 3] = min(255, s * 420);
+  }
+  const tex = (data, srgb) => {
+    const t = new THREE.DataTexture(data, w, h, THREE.RGBAFormat);
+    t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
+    t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+  };
+  const steel = M.polished.clone();
+  steel.roughness = 0.32; steel.map = tex(col, true); steel.normalMap = tex(nrm, false);
+  Object.assign(steel, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  // the strips lie on the lid, u clockwise and v outward
+  const strip = (r, from, to, line) => {
+    const n = Math.ceil((to - from) / 2), tall = row / k;
+    return gridGeo(4, n + 1, (i, j, o) => { const q = r + (i / 3 - 0.5) * tall, a = lerp(from, to, j / n) * DEG; o[0] = q * sin(a); o[1] = q * cos(a); o[2] = face(q) + 0.01; },
+      (i, j, o) => { o[0] = j / n * (to - from) * DEG * r * k / w; o[1] = 1 - (line + 1 - i / 3) / 3; }, { flip: true });
+  };
+  return new THREE.Mesh(merge([strip(TEXT.ringR, start, start + 180, 0), strip(TEXT.ringR, start + 180, start + 360, 1), strip(TEXT.modelR, 230, 252, 2)]), steel);
+}
+
+/** The lid, with real slots cut from its edge inward. */
+function lid() {
+  const brushed = [], polished = [], floors = [], R = D.lidR, R0 = D.slotR0, reps = Math.round(TAU * R / BRUSH_TILE), segs = 288;
+  const ring = (pts) => lathe([pts], { segs, rRef: R });
+  const zone = [], n = 6, inner = D.zoneR - LINE.w, outer = D.zoneR + LINE.w;
+  for (let i = 0; i <= n; i++) { const r = lerp(R0 - SOFT, outer, i / n); zone.push([r, face(r)]); }
+  const middle = Array.from({ length: 21 }, (_, i) => { const r = inner * (1 - i / 20); return [r, face(r)]; });
+  brushed.push(ring(zone), ring(middle));
+  polished.push(ring([[outer, face(outer)], [D.zoneR, face(outer) - LINE.deep], [inner, face(inner)]]));
+  // the lid's side, whole up to the slots' floors
+  polished.push(lathe([[[R, 0.9], [R, SLOT]]], { segs }));
+  const step = TAU / D.slots, S = 40;
+  for (let q = 0; q < D.slots; q++) {
+    const mid = q * step;                              // the first slot stands at 3 o'clock; angles run anticlockwise here
+    // from this slot's edge to the next one's, at radius r and `off` beyond the slot's side
+    const at = (r, off, t) => lerp(mid + asin((HALF + off) / r), mid + step - asin((HALF + off) / r), t);
+    const land = (pts, nj, out) => out.push(gridGeo(pts.length, nj + 1, (i, j, o) => {
+      const [r, z, off = SOFT] = pts[i], a = at(r, off, j / nj); o[0] = r * cos(a); o[1] = r * sin(a); o[2] = z;
+    }, (i, j, o) => { o[0] = at(pts[i][0], SOFT, j / nj) / TAU * reps; o[1] = -pts[i][0] / BRUSH_TILE; }, { flip: true }));
+    land([0, 1, 2, 3, 4].map(i => { const r = lerp(R - SOFT, R0 - SOFT, i / 4); return [r, face(r)]; }), S, brushed);
+    land([[R, SLOT, 0], [R, EDGE - SOFT, 0], ...arc(R - SOFT, EDGE - SOFT, SOFT, 0, Math.PI / 2 - 0.13, 3, true).map((p, i) => [...p, SOFT * (i + 1) / 4]),
+      [R - SOFT, face(R - SOFT)]], S, polished);
+    // the slot itself: floor, two sides and the end, each with its softened upper edge
+    const c = cos(mid), s = sin(mid), place = (o, e, t, z) => { o[0] = e * c - t * s; o[1] = e * s + t * c; o[2] = z; };
+    const reachOut = (t) => Math.sqrt(R * R - t * t);
+    floors.push(gridGeo(3, 5, (i, j, o) => { const t = lerp(-HALF, HALF, j / 4); place(o, lerp(R0 - 0.02, reachOut(t), i / 2), t, SLOT); },
+      (i, j, o) => { o[0] = j / 4 * D.slotW / BRUSH_TILE; o[1] = i / 2 * 2 / BRUSH_TILE; }));
+    for (const g of [-1, 1]) polished.push(gridGeo(3, 7, (i, j, o) => {
+      const t = g * (i === 0 ? HALF + SOFT : HALF), e = lerp(R0 - SOFT, reachOut(t), j / 6); place(o, e, t, i === 2 ? SLOT - 0.02 : face(min(R, hypot(e, t))) - (i ? SOFT : 0));
+    }, (i, j, o) => { o[0] = i / 9; o[1] = j / 9; }, { flip: g < 0 }));
+    polished.push(gridGeo(3, 7, (i, j, o) => {
+      const t = lerp(-HALF - SOFT, HALF + SOFT, j / 6), r = i ? R0 : R0 - SOFT; place(o, Math.sqrt(r * r - t * t), t, i === 2 ? SLOT - 0.02 : face(r) - (i ? SOFT : 0));
+    }, (i, j, o) => { o[0] = i / 9; o[1] = j / 9; }));
+  }
+  return { brushed: merge(brushed), polished: merge(polished), floors: merge(floors) };
+}
 
 export function buildBack({ M }) {
   const group = new THREE.Group();
   group.name = 'back';
-  group.add(new THREE.Mesh(lathe([[[0, D.backZ], [D.lidR, D.backZ], [D.backR, 0.2]]]), M.brushed));
-  return { group };
+  group.rotation.y = Math.PI;
+  const add = (name, o, cast = true) => { o.name = name; o.castShadow = cast; o.receiveShadow = true; group.add(o); };
+  const { brushed, polished, floors } = lid();
+  // the under-rim from inside backR to where the lid's side steps in, then down the gap beside the lid
+  const rim = [], r1 = D.backR + 0.05, wall = RIM.r0 - 0.01;
+  for (let i = 0; i <= 8; i++) { const r = lerp(r1, RIM.r0 + 0.08, i / 8); rim.push([r, -underRim(r)]); }
+  rim.push([RIM.r0 + 0.03, STEP - 0.02], [wall, STEP - 0.07], [wall, 0.9]);
+  add('back rim', new THREE.Mesh(merge([lathe([rim], { segs: 256 }), polished]), M.polished));
+  add('back lid', new THREE.Mesh(brushed, M.brushed));
+  add('back slots', new THREE.Mesh(floors, M.satin));
+  add('back gap', new THREE.Mesh(lathe([[[wall + 0.05, 0.95], [D.lidR - 0.05, 0.95]]], { segs: 96 }), M.gasket), false);
+  const words = engraving(M);
+  words.renderOrder = 1;                               // the lid is drawn first
+  add('back engraving', words, false);
+  return { group, dispose() { words.material.map.dispose(); words.material.normalMap.dispose(); } };
 }
