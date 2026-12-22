@@ -65,6 +65,7 @@ Depths in section (hands, markers, bezel cuts, dial layers), the crystal's dome 
 Bracelet's droop angle at the lugs (40 degrees on the wrist).
 
 ## Known faults
+- In the original studio light the brushed steel is paler than the GMT-Master II's. The two were not compared in the display-case light.
 - The end link's fixed centre bar stands 0.28 mm under the slope of the lugs at y 21.2: the band leaves at 40 degrees, the lugs fall at 43.
 - The escape wheel looks dark blue and flat; the lever and the balance's shock spring are simple shapes.
 - The hub of the wheel beside the rotor goes nearly black at some angles in the display-case light.
@@ -74,8 +75,15 @@ Bracelet's droop angle at the lugs (40 degrees on the wrist).
 The date jumping at midnight in one step; the adjusting clasp's movement; the rubber straps.
 
 ## Measures
+244,927 triangles, 97 draw calls, 82 geometries, 11 textures, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Movement 83,574 triangles, bracelet
+and clasp 70,189, back 30,418, bezel 12,556, case and crown 11,142, hands 2,006.
 
 ## Checks run
+- Six views in both lights and at night, and the wrist view (193 mm from all four places and at night; 160 mm from the wearer's): consoles clean.
+- `tools/watch3d-loopcheck.mjs`: PASS. `checkDims()`: nothing. `tools/data.mjs --check` and `tools/embeds.mjs --check`: ok.
+- Real pointer events on the running watch: three presses on the teeth turn the bezel three minutes; a 60 degree drag anticlockwise turns it ten; dragged
+  clockwise it stays; a press on the dial leaves it alone; a press on the back swings the rotor. Hour and minute hands right at 23:59:59, 00:00:01 and 09:30.
+- The flat still, and the flat dial with and without WebGL: no console messages.
 
 ## Not checked
 On a phone; frame rate on a weak machine. The movement's number is on one press photograph; its gilt colour is not confirmed. No photograph shows the closed
