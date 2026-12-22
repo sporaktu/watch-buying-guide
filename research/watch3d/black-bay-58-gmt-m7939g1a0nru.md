@@ -151,6 +151,11 @@ a plain centre brushed in straight lines.
 
 What glows: the hour markers, the hour, minute and GMT hands' tips and the seconds dot. The bezel, print and date do not.
 
+Print, the bright middle of the strokes in the maker's front picture [M], as red, green, blue: shield 247 221 172, TUDOR
+249 216 163, GENEVE 241 198 145, GMT 243 208 155, MASTER CHRONOMETER 236 199 149, SWISS MADE 232 189 144, minute track 244
+209 160, hour blocks 241 196 146, the bezel's triangle 241 187 139 and numerals 245 198 144. So the lettering is a warm
+cream and the bezel, hour blocks and hands are gilt. In close-up press photographs the lettering looks more coppery.
+
 ## Behaviour
 
 The seconds hand steps 8 times a second. The bezel turns both ways. The GMT hand goes round once in 24 hours.

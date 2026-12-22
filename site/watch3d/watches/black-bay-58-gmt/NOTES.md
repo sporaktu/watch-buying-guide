@@ -42,8 +42,8 @@ One: the riveted steel bracelet it is sold on. The rubber strap and the five-row
 
 - **Head.** 39 mm case, 47.8 mm from lug to lug and 12.8 mm thick over the crystal: mirror flanks, brushed lug tops
   with a widening polished bevel, screw-down crown with 22 teeth and the rose, box crystal, grey inner ring.
-- **Dial.** Domed, black, radially brushed; gilt print (cream lettering, gilt track), raised gilt frames round cream lume, sloped date window. All 31
-  dates are drawn and fit.
+- **Dial.** Domed, black, radially brushed; gilt print (cream lettering, gilt track), raised gilt frames round cream lume,
+  sloped date window. All 31 dates are drawn and fit.
 - **Hands.** Snowflake hour, minute, 24-hour and seconds hands: gilt frames with bevels and thickness, lume lying below
   the face of the frame, and the hubs stacked on a post.
 - **Bezel.** 120 teeth with brushed lands and polished scoops, a polished rim, a matt two-colour insert.
@@ -168,7 +168,7 @@ All on one machine: headless Chromium, NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES
 | Six views at night, strict | exit 0; only the markers, the hands and the seconds disc glow |
 | Dimensions (`checkDims`) | no failure; a crystal set 0.3 too high was reported, then put back |
 | Six views in the display case (`display=1`), strict | exit 0; the dial stays readable, and no part needed a sparkle tag |
-| Bracelet loop (`tools/watch3d-loopcheck.mjs`) | pass: 13 links, seam level, largest joint 29.6 degrees; the trials `head12=11` and `head6=20` fail |
+| Bracelet loop (`tools/watch3d-loopcheck.mjs`) | pass: 13 links, seam level, largest joint 36.3 degrees; the trials `head12=11` and `head6=20` fail |
 | Bezel with real pointer events | one click on from 3 o'clock, one click back from 9, a drag of 45 degrees turns it 45, a drag on the insert turns the whole watch |
 | Live clock, no held time | hour, minute and 24-hour hand and the date agree with the machine's clock |
 | Flat dial, with and without `gl=0` | clean console, hands at 10:08:30 |
