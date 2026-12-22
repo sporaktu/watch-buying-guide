@@ -24,6 +24,9 @@ front only; side, back and clasp were measured on the retailer Helveti's photogr
 | Bracelet; clasp | `bracelet.js`, `clasp.js` | a Claude Opus 5.6 builder |
 | Searches, pictures, the baseline run | none | Claude Haiku runners |
 
+One run on 22 December 2026, from 11:12 to about 12:55: research and the shared sizes 35 minutes, the parts 45 minutes with three builders at
+once, the rest looking, correcting and checking.
+
 ## What is modelled
 
 - **Case:** a steel body cut from flat faces, each edge a 0.1 mm polished round: the sloping brushed front above and below the
@@ -104,7 +107,8 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 - The wall under the glass, the window's walls and CASIO's letters are steel with a colour and roughness of their own, matched to Casio's
   front picture, and do not get the pale room above. The glass's narrow polished edge reflects more than the kit's glass (0.6), so that it
   shows as a line.
-- The display's reflector has a second colour for the display-case light, which is warm and dim (`COL.groundCase`).
+- The display's reflector and the wall under the glass have a second colour for the display-case light, whose lamps are warm (`COL.groundCase`;
+  `shown` in `bezel.js`, with a broader reflection). Without it they came out tan and cream there.
 - The digits' change to blue follows the angle between the dial and the camera; it is not worked out from polarised light.
 - Dark fillers lie behind the gaps between links.
 - Links are drawn for their own two joints, so that the band is one smooth curve; real links are all alike.
@@ -132,7 +136,8 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 - On the front view the right-hand guards show grey with a white line, where Casio's picture has them nearly white: the kit's studio has
   no light there.
 - In the front view the mother-of-pearl is a little bluer than Casio's picture, by 8 to 11 of 255 in blue below and left of the window; the
-  other channels are within 10. In the display-case light it is greyer and stays neutral, while the lower wall under the glass goes cream.
+  other channels are within 10. In the display-case light it is greyer and stays neutral.
+- In the display-case light the wall under the glass is lighter below (170, Casio's 132) and darker above (102, Casio's 139) than on Casio's picture.
 - Seen from below in the studio light, a lamp's reflection whitens the dial's left edge.
 - Seen dead from the side at about 34 mm, the dark filler in the gap between two outer links covers a sliver of the link's round end.
 - The square hole that takes the clasp's stud is only a dark patch between the closed blades.
@@ -151,7 +156,7 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 
 ## Measures
 
-2,045 lines in 16 script files. 190,179 triangles and 181 draw calls in the hero view, shadow pass included; 8 textures in the studio light,
+2,049 lines in 16 script files. 190,179 triangles and 181 draw calls in the hero view, shadow pass included; 8 textures in the studio light,
 15 in the display case. By part: bracelet and clasp 151,864 triangles in 19 draw calls, bezel and dial about 15,300 in 20, case 11,656 in 7,
 back about 10,600; most of the remaining draw calls are the display, where each segment is a part of its own. On the screen 1.8 seconds after the page opens
 (NVIDIA RTX 5090).

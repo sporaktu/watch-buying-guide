@@ -136,6 +136,10 @@ export async function buildBezel({ M, F, report }) {
   const rehaut = F.polished.clone();
   rehaut.color.set(0xb9b8b4); rehaut.roughness = 0.16; rehaut.metalness = 0.72;   // a dark mirror from the side, a mid grey from the front, as in Casio's picture
   rehaut.vertexColors = true;
+  // The display case has warm lamps close by, and there the wall came out cream where Casio's is a cool grey: a second colour for that light
+  // (the case gives every material a room of its own), and a broader reflection, so that no side of it burns.
+  const day = rehaut.color.clone(), shown = day.clone().multiply(new THREE.Color().setRGB(0.47, 0.53, 0.58));
+  rehaut.onBeforeRender = () => { const c = !!rehaut.envMap; rehaut.color.copy(c ? shown : day); rehaut.roughness = c ? 0.44 : 0.16; };
   group.add(
     part(steel.polished, F.polished, 'bezel polished'), part(steel.edge, F.edge, 'bezel edges', { cast: false }), part(steel.brushed, F.brushed, 'bezel ring'), part(steel.groove, F.dark, 'bezel lines', { cast: false }),
     part(merge([frame.rehaut, frame.lip]), rehaut, 'rehaut', { cast: false }),
