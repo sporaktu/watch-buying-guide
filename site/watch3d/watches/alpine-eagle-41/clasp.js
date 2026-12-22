@@ -4,7 +4,7 @@
 // line at the seam); the pushers' plan off f-chopard-06.jpg (49.5 px a mm). No picture shows the inside face on, so the
 // widths of the arms, bow and housing are [E] and they carry no engraving.
 import * as THREE from '../../vendor/three.module.js';
-import { merge } from '../../kit/geo.js';
+import { merge, insetPoly } from '../../kit/geo.js';
 import { BAND, solveBand, blockProfile, place, bandWidth } from './band.js';
 import { mesher, flat, walls } from './solids.js';
 import { addBlock, addCap, capFlat, ends, CAP_TOP } from './links.js';
@@ -21,7 +21,7 @@ const PIVOT = [17.08, 6.6], PIVOT_R = 0.72;
 const HOUSING = [3.95, 3.25, 4.55], COVER = [4.12, 4.5, 4.97];                    // half length, bottom, top [R]
 const PUSH = { half: 4.45, flat: 2.95, out: 1.28, z0: 1.45 - LIFT, z1: 3.15 };    // [R] 06 and 05
 const W = { arm: 4.9, bow: 4.3, housing: 5.2 };                                   // half widths [E]
-const CAP_H = 1.27, TEXT_AT = 0.2, CUT = 0.07;                                    // [R] CHOPARD: letter height, its middle towards 12, depth [E]
+const CAP_H = 1.27, TEXT_AT = 0.2, CUT = 0.07, LINE = 0.045;   // [R] CHOPARD: letter height, its middle towards 12; depth and the dark outline's width [E]
 
 /** A smooth line through points, n steps a span. */
 const curve = (p, n = 6) => {
@@ -75,9 +75,14 @@ export async function buildClasp({ F, report }) {
   const mark = wordmark(CAP_H).map(c => ({ outer: turned(c.outer), holes: c.holes.map(turned) }));
   const [fx0, fy0, fx1, fy1] = capFlat(y0, y1), H = CAP_TOP;
   const top = merge([flat([[fx0, fy0], [fx1, fy0], [fx1, fy1], [fx0, fy1]], mark.map(c => c.outer), H), ...mark.flatMap(c => c.holes.map(h => flat(h.slice().reverse(), [], H)))]);
-  const cut = merge([...mark.map(c => flat(c.outer, c.holes, H - CUT)), walls(mark.map(c => c.outer), H - CUT, H, true), walls(mark.flatMap(c => c.holes), H - CUT, H, false)]);
+  // The floor is grey and grained, with a dark line where it meets the walls, as Chopard's picture shows.
+  const ccw = (r) => (r.reduce((a, p, i) => { const q = r[(i + 1) % r.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? r : r.slice().reverse());
+  const inner = mark.map(c => ({ outer: insetPoly(ccw(c.outer), LINE), holes: c.holes.map(h => insetPoly(ccw(h), -LINE)) }));
+  const floor = merge(inner.map(c => flat(c.outer, c.holes, H - CUT)));
+  const cut = merge([...mark.map((c, i) => flat(ccw(c.outer), [inner[i].outer], H - CUT)), ...mark.flatMap((c, i) => c.holes.map((h, j) => flat(inner[i].holes[j], [h], H - CUT))), walls(mark.map(c => c.outer), H - CUT, H, true), walls(mark.flatMap(c => c.holes), H - CUT, H, false)]);
   add(top.applyMatrix4(M), F.polished, 'clasp cap top');
-  add(cut.applyMatrix4(M), F.engrave, 'clasp engraving');
+  add(floor.applyMatrix4(M), F.engraveFloor, 'clasp engraving');
+  add(cut.applyMatrix4(M), F.engrave, 'clasp engraving line');
 
   // --- the folded clasp ---
   const X = (a, b, h) => [h, a, Z + b];                                              // side outlines: (y, height) with the thickness across

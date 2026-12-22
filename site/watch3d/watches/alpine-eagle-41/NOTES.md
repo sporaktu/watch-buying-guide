@@ -103,7 +103,6 @@ No picture shows these, so they are judged by eye (`[E]` in the code). Heights c
 - The minute ring is one even tone; Chopard's runs from dark at the top to lighter at the bottom.
 - The balance is a flat pink, and the bridges come close to white from some angles.
 - The small foot and cut-outs round the crown are simplified to a plain collar.
-- The clasp cap's CHOPARD is hard to read when the cap mirrors something dark, because it is dark on dark then.
 
 ## Not done
 

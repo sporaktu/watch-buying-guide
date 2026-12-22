@@ -20,6 +20,7 @@ export const COL = {
   lumeDay: 0xdfe0e8,     // Super-LumiNova Grade X1 by day: white, very slightly violet
   lumeNight: '#62e0cf',  // its glow: blue-green (d-horobox-02.jpg, the brightest pixels #98e1e1, the body #6cb3b5)
   engrave: 0x4b4749,     // the dark, matt floor of the back ring's lettering
+  engraveFloor: 0x909091, // the grained floor of the clasp's
   plate: 0xdcdcda,       // rhodium-plated bridges and mainplate
   gilt: 0xd9a441,        // the train's wheels
   balance: 0xe0a27c,     // the balance: rose-gold coloured
@@ -45,6 +46,9 @@ export function makeFinish(M, room) {
   F.lumeRing = F.lume.clone();
   F.lumeRing.userData.lume = { color: COL.lumeNight, strength: 0.85 };   // the twelve squares of the minute ring
   F.engrave = new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.35, roughness: 0.75 });
+  // The clasp's CHOPARD: a grained mid-grey floor, 148 of 255 on a cap of 249 [R, f-chopard-06.jpg]. Ours is a shade under
+  // that ratio's middle, so that it reads both on a cap mirroring light and on one mirroring the dark.
+  F.engraveFloor = new THREE.MeshStandardMaterial({ color: COL.engraveFloor, metalness: 0.35, roughness: 0.75 });
   // Gaps that must read as depth: screw slots, the joint under the bezel, between two links.
   F.shadow = new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.7 });
   return F;
