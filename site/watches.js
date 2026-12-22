@@ -97,6 +97,7 @@ window.WBMWatches = [
   { face: 'Ribbed white dial, blue batons', id: 'formex-essence-39-white', name: 'Formex Essence 39 Alpine White', builtBy: 'Claude Opus 5.6' },
   { face: 'Openworked grey dial, ten-day reserve', id: 'oris-propilot-x-115', name: 'Oris Big Crown ProPilot X Calibre 115', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray, lightning seconds hand', id: 'horage-decaflux', name: 'Horage DecaFlux', builtBy: 'Claude Opus 5.6' },
+  { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
