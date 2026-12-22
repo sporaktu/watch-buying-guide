@@ -2,6 +2,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, arc, merge, flatRing } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { leastLight } from './finish.js';
 
 const mesh = (g, m, name, shadow = true) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = o.receiveShadow = shadow; return o; };
 /** A cross-section [r, z] anticlockwise as separate smooth runs, each corner of it rounded by its third number. */
@@ -24,7 +25,7 @@ export async function buildBezel({ M, F }) {
   group.add(mesh(steel, F.blast, 'bezel ring'));
   // the steel ring round the dial, leaning out as it rises, turned rather than blasted
   const ring = lathe([[[D.rehautR, D.rehautZ], [D.dialR + 0.02, D.scaleZ - 0.05]].map(p => p)], { segs: 240 });
-  const rehaut = new THREE.MeshPhysicalMaterial({ name: 'dial ring', color: 0x8b8c90, metalness: 1, roughness: 0.42 });
+  const rehaut = leastLight(new THREE.MeshPhysicalMaterial({ name: 'dial ring', color: 0x8b8c90, metalness: 1, roughness: 0.42 }), 0.9);
   group.add(mesh(ring, rehaut, 'dial ring', false));
   group.add(mesh(merge([lathe([[[D.bezelIn + 0.02, t - 0.16], [D.bezelIn + 0.02, D.rehautZ - 0.1]]], { segs: 160 }), flatRing(D.rehautR - 0.02, D.bezelIn + 0.03, D.rehautZ, { segs: 160 })]), dark, 'crystal seal', false));
   // the sapphire: a small polished chamfer round its edge, flat faces, only its reflections drawn

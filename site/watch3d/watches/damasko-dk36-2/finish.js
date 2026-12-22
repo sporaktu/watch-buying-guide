@@ -37,6 +37,17 @@ function frostMap(seed, lines, size = 512) {
   return t;
 }
 
+/** A smooth face that mirrors a dark corner still picks up the room around it: at least `share` of the light that reaches it
+ *  from all sides. It follows the room, so it fades with it at night. */
+export function leastLight(m, share) {
+  m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      #if defined( USE_ENVMAP ) && defined( RE_IndirectDiffuse )
+        { vec3 least = ${share.toFixed(3)} * RECIPROCAL_PI * iblIrradiance * diffuseColor.rgb; reflectedLight.indirectSpecular = sqrt(reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least); }
+      #endif`); };
+  m.customProgramCacheKey = () => `dk36-2-least-${share}`;
+  return m;
+}
+
 export function makeFinish(M) {
   const F = {}, frost = frostMap(362, 0), lined = frostMap(36, 1);
   frost.anisotropy = lined.anisotropy = M.maxAniso;
@@ -55,13 +66,7 @@ export function makeFinish(M) {
   F.seam = new THREE.MeshStandardMaterial({ name: 'seam', color: 0x131314, metalness: 0.3, roughness: 0.7 });
   // hands: "polished silver"
   F.hand = new THREE.MeshPhysicalMaterial({ name: 'polished hands', color: 0xdcdde0, metalness: 1, roughness: 0.1 });
-  // A flat polished face that mirrors a dark corner still picks up the room around it: at least 0.2 of the light that
-  // reaches the face from all sides. It follows the room, so it fades with it at night.
-  F.hand.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-      #if defined( USE_ENVMAP ) && defined( RE_IndirectDiffuse )
-        { vec3 least = 0.2 * RECIPROCAL_PI * iblIrradiance * diffuseColor.rgb; reflectedLight.indirectSpecular = sqrt(reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least); }
-      #endif`); };
-  F.hand.customProgramCacheKey = () => 'dk36-2-hand';
+  leastLight(F.hand, 0.2);
   F.lume = new THREE.MeshStandardMaterial({ name: 'lume', color: COL.lume, metalness: 0, roughness: 0.6 });
   F.lume.userData.lume = { color: COL.glow, strength: 0.27 };   // at 0.5 the middle of a block clips to cyan
   F.print = new THREE.MeshStandardMaterial({ name: 'print', color: COL.print, metalness: 0, roughness: 0.6 });

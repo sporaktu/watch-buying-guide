@@ -62,7 +62,8 @@ them. Minute scale, print, seconds hand, day and date stay dark.
 
 - The dial's paint is lifted 1.7 to 2.1 times over the sampled colour, because the stage shows dark paint too black.
 - The crystal's reflections are capped, so that neither the room nor a lamp washes out the dial.
-- Polished hands never fall below a fifth of the room's light, so that no face turns black.
+- The polished hands and the dial ring never fall below a share of the room's light (0.2 and 0.9), so that they do not turn
+  black at some angles.
 - The blasted grain is coarser than real blasting, or it would vanish at 30 mm.
 
 ## Light
@@ -85,6 +86,10 @@ Unchanged.
 - The maker's back is turned about 4 degrees in its case; here the key slots stand at 12, 2, 4, 6, 8 and 10.
 - From behind, a dark strip about 0.35 mm wide shows between each end link and the first outer bars.
 - The emblem's D on the back is evenly dark; the picture shows a light floor with dark walls.
+- In the classic light the dial is a little blue, (22, 23, 28) where the maker's is a neutral (22, 22, 22) to (28, 28, 28).
+- Closer than about 30 mm the blasted grain starts to look like leather.
+- The hour hand's neck shows a faint crease at 30 mm.
+- The clasp is tilted 3 degrees under the wrist; level, the first joint behind it would bend the wrong way.
 
 ## Not done
 
@@ -96,7 +101,7 @@ The other bracelets and the strap; an opening clasp; the setting of the crown.
 - By part, shadows included: case and back about 150,000, bracelet and clasp 157,000, dial and hands 46,000, bezel and glass 56,000.
 - 2,057 lines in 12 files.
 - Front proportions against Damasko's front picture, both measured by the same script and set equal at the dial's edge: hour
-  bars, wedge, cross and minute strokes, ten lengths, all within 0.8 %.
+  bars, wedge, cross and minute strokes, the case's edge and the crown's end, 13 lengths, all within 0.8 %.
 
 ## Checks run
 
