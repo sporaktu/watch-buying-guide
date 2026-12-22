@@ -191,8 +191,8 @@ All on the graphics card (ANGLE, NVIDIA RTX 5090) unless a line says otherwise, 
   `clasp-side=90,-15,70,0,0,-45` `links=-35,45,60,0,30,-8` `inside=143,12,50,0,-28,-28` `back-tip=155,14,42,0,0,0`
   `back-low=205,-18,42,0,0,0`
 - On the wrist, one page load for each strap: all four stops at 193 mm, and the steel bracelet at 160 mm too. No messages.
-- On the real page it was ready in 5.2 seconds and drew 60 frames a second at 900 by 900 and a scale of 2, measured once on a
-  card that other builds were using too. The straps stay dark in the night view.
+- On the real page it was ready in 5.2 seconds in one run and 6.2 in another, and drew 60 frames a second at 900 by 900 and a
+  scale of 2 (longest frame 17 ms), on a computer that other builds were using too. The straps stay dark in the night view.
 - Console: no messages. The flat dial: no messages, with and without WebGL.
 - In a real page with the clock running: the time and date are the reader's own, the watch turns when dragged, the night view
   goes on and off, and each strap was put on three times with the same counts every time, so nothing is left behind.
