@@ -14,7 +14,8 @@ picture of this watch, **[S]** measured on a picture of its sibling (below), **[
 - Opened: Watches of Switzerland (product page and five pictures; later HTTP 429), Dickson Watch, The 1916 Company (product
   page and video page), Oracle of Time's model guide, Monochrome's 2023 launch article with Tudor's eleven launch pictures, The
   Calibrated Wrist (79680), Beans & Bezels and aBlogtoWatch (sibling 7941A1A0).
-- Refused: Teddy Baldassarre, Exquisite Timepieces, Michael Spiers, Brinkers (429); Hodinkee could not be searched.
+- Refused, not asked again: Teddy Baldassarre, Exquisite Timepieces, Michael Spiers, Brinkers, Meridian, Fink's, Razny, Zadok, Long's
+  (429); Chrono24, WatchBase (403); Hodinkee could not be searched.
 - The pictures are kept outside the repo. Nothing here was traced from them.
 
 ## Which watch
@@ -25,9 +26,10 @@ bracelet with the T-fit folding clasp.** Watches of Switzerland: "41mm, Steel, B
 safety catch". The 1916 Company and Oracle of Time agree on the size and the colour.
 
 - Launched in spring 2023 as the Black Bay 31/36/39/41 (Monochrome); now sold as the Black Bay One.
-- **Ruled out:** M79680-0001 (anthracite), -0003 (light champagne, from the task) and -0005 (blue with diamonds). Only search-result
-  titles name these, no page of theirs was opened. Tudor's launch pictures do show the anthracite, champagne and diamond dials. The older 41 mm
-  blue, ref. 79540, has a three-row bracelet and no "Chronometer" line.
+- **Ruled out:** M79680-0001 (grey; The 1916 Company, opened), -0003 ("Light champagne-color dial"; Precision Watches, opened; also in
+  the task) and -0005 ("Blue Dial with 8 Diamonds"; Alan Furman, opened), the only other blue 41 mm found. One publication, Your
+  Watch Hub, gives -0001, -0002 and -0003 diamonds as well; the dealers' pages and Tudor's launch pictures contradict it, so it was
+  set aside. The older 41 mm blue, ref. 79540, has a three-row bracelet and no "Chronometer" line.
 - **The sibling [S]:** Black Bay 41 Monochrome, ref. 7941A1A0NU-0003, on the same style of five-row bracelet with the T-fit clasp. It has a
   turning dive bezel and a thicker case. It is used only for what no picture of the 79680 shows: the side outline of case and
   lugs, a link from the side, the clasp, the glow.
