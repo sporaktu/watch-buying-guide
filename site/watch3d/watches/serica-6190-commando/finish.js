@@ -21,36 +21,36 @@ export const GLOW = '#50ee87';
 /**
  * STATED TRICK: polished steel that no light turns black. The display case, the light readers see, is nearly black between
  * its lamps, so a broad polished face (the ring's ears, the lugs' undersides, the clasp's cheeks) went black between two
- * glints, where every photograph shows it grey. In the case this steel also mirrors a dim, soft room: pale overhead, grey
- * round about, darker below. The lamps still flash far over it.
- * Off in the classic light, where the steel mirrors the studio (it then has no map of its own), and on the wrist, which is
- * lit all round (its arm is a child of the scene named 'wrist'). As night falls it fades with the case.
+ * glints, where every photograph shows it grey; in the classic light the bezel's bevel and the lugs' edges did the same. So
+ * this steel also mirrors a dim, soft room: pale overhead, grey round about, darker below. The lamps still flash far over it.
+ * It follows the strength of the light it stands in, so it goes out at night. Off on the wrist, which is lit all round (its
+ * arm is a child of the scene named 'wrist').
  */
 const CASE_DAY = 1 / 8;                 // what kit/display.js sets envMapIntensity to by day: 1 / its GAIN
-class CaseSteel extends THREE.MeshPhysicalMaterial {
+class SoftSteel extends THREE.MeshPhysicalMaterial {
   constructor() { super(); this.fill = { value: 0 }; }     // each clone gets its own
   onBeforeRender(renderer, scene) {
-    const off = !this.envMap || scene.children.some(o => o.name === 'wrist');
-    this.fill.value = off ? 0 : Math.min(1, this.envMapIntensity / CASE_DAY);
+    const day = this.envMap ? this.envMapIntensity / CASE_DAY : scene.environmentIntensity;   // only the case gives it a map of its own
+    this.fill.value = scene.children.some(o => o.name === 'wrist') ? 0 : Math.min(1, day);
   }
   onBeforeCompile(shader) {
-    shader.uniforms.caseFill = this.fill;
+    shader.uniforms.softFill = this.fill;
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
-      uniform float caseFill;
+      uniform float softFill;
       float softRoom( vec3 d ) {
         float up = smoothstep( -0.75, 0.95, d.y ), side = smoothstep( 0.35, 0.95, abs( d.x ) );
         return ( 0.2 + 0.22 * up ) * ( 1.0 - 0.18 * side );
       }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-        vec3 least = caseFill * softRoom( ray ) * diffuseColor.rgb;
+        vec3 least = softFill * softRoom( ray ) * diffuseColor.rgb;
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least ); }`);
   }
-  customProgramCacheKey() { return 'serica-6190 case steel'; }
+  customProgramCacheKey() { return 'serica-6190 soft steel'; }
 }
 
 export function makeFinish(M) {
   const F = {};
-  F.steel = new CaseSteel().copy(M.polished);     // every polished face of the watch
+  F.steel = new SoftSteel().copy(M.polished);     // every polished face of the watch
   // enamel: black, with a clear glassy skin that takes the reflections
   F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0, roughness: 0.32, specularIntensity: 0.5, clearcoat: 1, clearcoatRoughness: 0.06 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.55 });

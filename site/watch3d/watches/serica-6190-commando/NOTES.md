@@ -93,8 +93,9 @@ Read from the maker's night picture. Super-LumiNova C3, `#50ee87`.
 ## Tricks, stated
 
 - **Polished steel never goes black** (`F.steel` in `finish.js`). The display case is nearly black between its lamps, so the
-  ring's ears, the lugs' undersides and the clasp's cheeks went black between two glints, where every photograph shows grey. In
-  the case this steel also mirrors a dim, soft room. It is off in the classic light and on the wrist.
+  ring's ears, the lugs' undersides and the clasp's cheeks went black between two glints, where every photograph shows grey; in
+  the classic light parts of the bezel's bevel and the lugs' edges did the same. So this steel also mirrors a dim, soft room.
+  It goes out with the light at night, and is off on the wrist.
 - **The engraving** on the back is a normal map with darker floors on a thin skin over the lid, not cut geometry.
 - **Leaning normals.** On the lugs' facet, end and underside and on the crown's dome, the surface direction leans a little more
   than the shape does, so that these small faces catch a light.
@@ -165,7 +166,7 @@ Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES
 | --- | --- |
 | Six views, strict: classic light, display-case light and night | exit 0, no warnings |
 | Fifteen close-ups in both lights (cameras below), and the back without the bracelet in the way | exit 0 |
-| Polished steel in the display case: blocks of 10 x 10 px darker than 60 of 255 | none in any of the six views; with the soft room (`F.steel`) off, all six fail |
+| Polished steel in the display case and in the classic light: blocks of 10 x 10 px darker than 60 of 255 | none in any of the six views; with the soft room (`F.steel`) off, all six fail |
 | Dimensions (`checkDims`), and with the hub raised to 6.6 mm | hold; the raised hub fails |
 | Bracelet (`tools/watch3d-loopcheck.mjs`), and with the fold pressed to 1.2 mm | pass; the pressed one fails |
 | Behaviour: this PC's clock, 8 steps a second, a pinned time stands still, on the wrist and off twice | pass |
