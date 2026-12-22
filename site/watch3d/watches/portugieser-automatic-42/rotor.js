@@ -11,8 +11,7 @@ import { mmCanvas, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { H, AT, ROTOR } from './calibre.js';
 
-// NOT IN DIMS: [R] the medallion's centre is 13.48 from the axis once the drawn offset is out (ROTOR.medallion has 13.87).
-const MEDAL_Y = -13.48;
+const MEDAL_Y = -ROTOR.medallion;
 // NOT IN DIMS: [R] outside the weight's bevel a lower ledge runs on to here; on the real watch it is 0.90 of the case's radius.
 const LEDGE_R = 18.88;
 const LEDGE_TOP = -0.03;     // [E] under h 0, where the case back's own parts begin

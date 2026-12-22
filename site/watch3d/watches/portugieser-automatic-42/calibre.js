@@ -49,7 +49,7 @@ export const AT = {
 export const ROTOR = {
   R: 18.0,               // outside of the weight
   axis: 160.2,           // clock angle of its middle (the gold medallion) on the maker's picture: where it rests
-  medallion: 13.87,      // the medallion's centre from the axis
+  medallion: 13.48,      // the medallion's centre from the axis
   medallionR: 3.45,
   hubR: 3.25,
 };
