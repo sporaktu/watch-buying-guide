@@ -14,6 +14,7 @@ import { extrude, insetPoly, lathe, merge, roundPoly } from '../../kit/geo.js';
 import { piece, sideBright, sideHair } from '../../kit/link.js';
 import { placeLink } from '../../kit/knuckle.js';
 import { reportLoop } from '../../kit/loop.js';
+import { pinHead } from '../../families/tudor/heads.js';
 import { BAND, LINK, WIDTHS, headsOf, rivetsAt, rowsAt, solveBand } from './band.js';
 import { D, lugTop, lugUnder, underLugTop } from './dims.js';
 
@@ -22,7 +23,7 @@ export const BRACELET = BAND;
 const R = BAND.thickness / 2, P = BAND.pitch, GAP = BAND.endGap;
 
 const {
-  BEVEL, DOME, HAIR, CUP_R, HEAD_R, HEAD_H, FLAT_R, CREASE_Y, CREASE_GAP, TOP_DEPTH,
+  BEVEL, DOME, HAIR, CREASE_Y, CREASE_GAP, TOP_DEPTH,
   BLOCK_IN, PLATE_IN, PLATE_T, RING_R, FLOOR, CLEAR, PIECE_BULGE, THIN, THIN_STEP, CLEAR_MIN,
 } = LINK;
 
@@ -164,35 +165,6 @@ function bar(full, ends, x0, x1, { open = 0, uRef, sideGrey = 0.8 }) {
     { a: open < 0 ? bright : hair, b: open > 0 ? bright : hair, crown: 0.02, nTop: 3, hairGrey: sideGrey, uRef });
 }
 
-/** What shows at a rivet, facing +X from x = 0: { steel, dark }. */
-function head(kind, turn) {
-  const opts = (shade) => ({ segs: 24, shade }), steel = [], dark = [];
-  const cup = (r, r1) => steel.push(lathe([[[r, -0.03], [r - 0.05, 0.05], [r - 0.12, 0.062]], [[r - 0.12, 0.062], [r1, 0.012]]], opts((q) => (q < r1 + 0.02 ? 0.5 : 1))));
-  if (kind === 'dome') {
-    cup(CUP_R, HEAD_R - 0.02);
-    const run = [];
-    for (let i = 0; i <= 7; i++) { const a = Math.PI / 2 * i / 7; run.push([HEAD_R * Math.cos(a), HEAD_H * Math.sin(a)]); }
-    run[7][0] = 1e-4;
-    steel.push(lathe([run], opts((r, z) => 0.45 + 0.55 * smooth(z / 0.16))));
-  } else {
-    cup(FLAT_R, 0.58);
-    if (kind === 'pin') {   // flat end with a small dimple
-      steel.push(lathe([[[0.56, 0], [0.54, 0.045], [0.5, 0.055]], [[0.5, 0.055], [0.26, 0.055]], [[0.26, 0.055], [0.1, 0.02], [1e-4, 0.015]]], opts((r) => (r < 0.27 ? 0.5 : 0.9))));
-    } else {                // slotted screw: two half-moons over a dark floor
-      const w = 0.1, r = 0.56, a0 = Math.asin(w / r);
-      for (const s of [0, Math.PI]) {
-        const moon = [];
-        for (let i = 0; i <= 16; i++) { const a = a0 + (Math.PI - 2 * a0) * i / 16 + s; moon.push([r * Math.cos(a), r * Math.sin(a)]); }
-        const e = extrude(moon, 0.06, { center: 0.03 });
-        steel.push(paint(merge([e.skin, e.capA, e.capB]), 0.95).rotateY(-Math.PI / 2).rotateZ(-Math.PI / 2));
-      }
-      dark.push(paint(lathe([[[0.6, 0.02], [1e-4, 0.02]]], { segs: 24 }), 0.06));
-    }
-  }
-  const lay = (g) => g.rotateZ(turn).rotateY(Math.PI / 2);
-  return { steel: steel.map((g) => lay(g)), dark: dark.map(lay) };
-}
-
 function build(M, F, band) {
   const warn = [], group = new THREE.Group(), clearances = [], prof = endProfiles();
   group.name = 'bracelet';
@@ -292,7 +264,7 @@ function build(M, F, band) {
         if (!outer) continue;
         const s = index - 1, crown = half === 12 ? s : -s, kinds = headsOf(half, k, crown);
         rivetsAt().forEach((y, i) => {
-          const h = head(i ? kinds.far : kinds.near, 0.6 + 1.9 * k), mid = i ? (p.top(y) + p.under(y)) / 2 : 0;
+          const h = pinHead(i ? kinds.far : kinds.near, 0.6 + 1.9 * k), mid = i ? (p.top(y) + p.under(y)) / 2 : 0;
           const x = (s < 0 ? x0 : x1) + s * g.faceAt(s, y, mid);
           for (const [list, from] of [[set.heads, h.steel], [set.dark, h.dark]]) for (const m of from) { if (s < 0) m.rotateZ(Math.PI); list.push(m.translate(x, y, mid)); }
         });
