@@ -62,10 +62,10 @@ on this watch is brushed or polished but the hands.
   foot. Numerals 3, 6, 9: 3.25 tall, 2.55 wide. The raised middle of the dial ends at r 14.2.
 - Scale ring: minute strokes r 14.51 to 15.53, 0.22 wide; blocks 0.76 wide, r 14.51 to 15.44, at 12, 3, 6 and 9; at the
   other five-minute places a figure (5 to 55) instead of a stroke, 1.03 tall, its top outward or, in the lower half, inward.
-- Fine cross on the middle: 0.2 wide, x ±2.0 to ±9.15 and y ±2.0 to ±4.15.
-- Weekday window x 2.85 to 8.3, date window x 8.45 to 11.05, both y -3.05 to -0.95 at the outer edge of a bevel about 0.15
+- Fine cross on the middle: 0.2 wide, x ±2.0 to ±9.19 and y ±2.0 to ±4.19.
+- Weekday window x 2.85 to 8.3, date window x 8.44 to 11.42, both y -3.05 to -0.95 at the outer edge of a bevel about 0.15
   wide; capitals 1.29 tall, white on black. M at 3.28 to 4.58, O 5.02 to 6.25, N 6.69 to 7.73; the 1 at 9.50 to 10.13.
-- Hour hand points to 294.8 degrees (r 11.36 at its needle), minute hand to 51.0 (r 14.54), seconds to 214.
+- Hour hand r 11.36 at its needle, minute hand r 14.54, seconds hand r 14.65; the counterweight reaches 4.8.
 
 **Side** (Damasko's side picture of the DA37, the same case with another dial): 26.85 px/mm, camera 8.9 degrees above the
 dial. Heights are relative to the flank's lower edge and were scaled to the DK36/2's 12.30. The front picture alone gives a

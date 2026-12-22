@@ -12,7 +12,7 @@ export const COL = {
   scale: '#1b1b1c',     // the sunken scale ring, a touch lighter there
   print: '#e9ebec',     // white print
   lume: 0xeff2f0,       // the raised blocks and numerals by day: white
-  glow: '#62ffc4',      // their glow: blue-green, (86, 194, 155) on the brochure's night photograph, brought to full value
+  glow: '#35e29c',      // their glow: blue-green, (86, 194, 155) on the brochure's night photograph; stronger here, as the halo pales it
   disc: '#1a1a1b',      // day and date discs
 };
 
@@ -56,7 +56,7 @@ export function makeFinish(M) {
   // hands: "polished silver"
   F.hand = new THREE.MeshPhysicalMaterial({ name: 'polished hands', color: 0xdcdde0, metalness: 1, roughness: 0.1 });
   F.lume = new THREE.MeshStandardMaterial({ name: 'lume', color: COL.lume, metalness: 0, roughness: 0.6 });
-  F.lume.userData.lume = { color: COL.glow, strength: 0.5 };
+  F.lume.userData.lume = { color: COL.glow, strength: 0.27 };   // at 0.5 the middle of a block clips to cyan
   F.print = new THREE.MeshStandardMaterial({ name: 'print', color: COL.print, metalness: 0, roughness: 0.6 });
   // Sapphire coated on both sides: the room is blurred a little and never adds more than `most` (1 is white).
   const coated = (kit, name, most) => {
