@@ -1,7 +1,5 @@
 # Tudor Royal 40 mm, steel and yellow gold, champagne dial, ref. M2840D1A3-0002
 
-**Paused 2026-12-21 20:54 (review round 1, computer overheating):** points 1 to 5 are built and main (985531e) is merged; strict day, night, close-up and display-case runs pass; next: give the Side view a lower or farther camera so the loop clears the buttons, find out why the flat-dial check ended with exit 13, run the GMT-Master II comparison (cut off by the pause), renew Measures below, write the round's report. Delete this line then.
-
 ## Which watch
 The 2026 Royal in its 40 mm size: steel case and five-row bracelet, solid yellow gold bezel, champagne sunray dial with
 applied gold sticks, day at 12, date at 3, calibre MT5633. Sources, figures and their marks are in
@@ -90,7 +88,8 @@ Nothing else glows: not the seconds hand, the sticks, the windows or the bezel.
 - **Polished clasp pieces are satin inside**, which the real one may not be everywhere.
 
 ## Light
-Unchanged: no `about.light` and no `about.views`.
+No `about.light`. `about.views` moves two views, Side and Clasp, 3 and 5 mm lower and a little farther off: the clasp hangs
+towards 6, and from the stage's own cameras the bottom of the bracelet sat behind the buttons.
 
 ## Estimates
 - **All heights but the total.** The thickness (11.4 [P]) is held; the split between back, case, bezel and crystal is read
@@ -122,9 +121,9 @@ Unchanged: no `about.light` and no `about.views`.
 - The movement is not modelled: the back is closed.
 
 ## Measures
-- Started 18:25 EST on 2026-12-21, ready at about 20:08 EST.
-- 2,348 lines of JavaScript in 12 files. Nothing added to or changed in `site/watch3d/kit/` or `tools/`.
-- Drawn each frame, shadow pass included: 498,023 triangles in 75 draw calls, 14 textures. The GMT-Master II in the same
+- Started 18:25 EST on 2026-12-21, first submitted at about 20:08 EST; review round 1 the same evening.
+- 2,481 lines of JavaScript in 13 files. Nothing added to or changed in `site/watch3d/kit/` or `tools/`.
+- Drawn each frame, shadow pass included: 500,105 triangles in 75 draw calls, 15 textures. The GMT-Master II in the same
   run: 736,705 and 253, as before this watch.
 - Triangles by part, without the shadow pass: bracelet 139,498; bezel, ring and crystal 57,360; case and crown 32,698;
   clasp about 21,000; back 6,356; dial 5,707; hands 1,772.

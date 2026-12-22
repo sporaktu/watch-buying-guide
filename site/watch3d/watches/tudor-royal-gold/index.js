@@ -24,6 +24,12 @@ export const about = {
   label: '3D model of a two-tone steel and yellow gold watch with a champagne sunray dial, gold stick hour markers, the day at 12, the date at 3, a notched gold bezel and an integrated five-row bracelet. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Tudor Royal 40 mm in steel and yellow gold, ref. M2840D1A3-0002.',
+  // The clasp hangs 7.5 mm towards 6, so these two views look a little lower than the stage's own; otherwise the bottom of
+  // the bracelet sits behind the buttons.
+  views: {
+    side: { dir: [1, 0.06, 0.03], dist: 188, target: [0, -3, -19] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 172, target: [0, -5, -30] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
