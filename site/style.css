@@ -5,7 +5,7 @@
   color-scheme:light;
   --ground:#e7e7e2; --paper:#fbfbf8; --ink:#18181a; --muted:#5d5d59; --rule:#c6c6bf;
   --blue:#24408e; --red:#d3311f; --yellow:#f0b90b;
-  --font:"Jost","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
+  --font:"Jost","Jost stand-in","Futura","Century Gothic","Avenir Next",system-ui,sans-serif;
   --gutter:max(20px,env(safe-area-inset-left,0px));
 }
 @media (prefers-color-scheme:dark){:root{
