@@ -164,7 +164,7 @@ function lugBar(out, o) {
   return new THREE.Matrix4().makeTranslation(0, o.pin0[0], o.pin0[1]).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(sn, c)));
 }
 
-export { strip, face, facing, shade, filler, PIN };      // clasp.js draws with them too
+export { strip, face, facing, shade, filler, pin };    // clasp.js draws with them too
 
 export function buildBracelet({ F, report }) {
   const o = BRACELET, group = new THREE.Group(), f = F || {};

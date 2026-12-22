@@ -7,6 +7,7 @@ import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, TAU } from '../../kit/geo.js';
 import { D, DEG, cushion, grow, flankX, flankN, deck, deckSlope, flankFoot, underWidth } from './dims.js';
 import { beanHalves } from './emblem.js';
+import { lifted } from './finish.js';
 
 // 15 slots, not 18. Their edges on retro-01 against R sin(angle): off by 4 px (R 559) for 15, by 41 px for 18.
 const SLOTS = D.crownSlots, SLOT_W = D.crownSlotW, SLOT_X = D.crownSlotX, SLOT_AT = -6.6 * DEG;
@@ -242,7 +243,7 @@ export async function buildCase({ F, chrono, frozen = false, report }) {
     sheet(floor.length + 1, 2, (i, j) => (j ? [0, 0, FLOOR_Z] : [ring(floor)[i].x, ring(floor)[i].y, FLOOR_Z]), () => [0, 0, 1]),
     sheet(floor.length + 1, 2, (i, j) => { const p = ring(floor)[i]; return [p.x, p.y, j ? deck(p.y) - 0.01 : FLOOR_Z]; }, (p, i) => { const q = ring(floor)[i]; return [-q.nx, -q.ny, 0]; })], F.dark, 'case dark');
   // On the photographs the bean is lighter than the end round it, which mirrors something dark, and the slots are darker than both.
-  const pale = F.blasted.clone(), dull = F.blasted.clone(); pale.color.set(0xe2e3e4); pale.roughness = 0.7; dull.color.set(0x4c4d50);
+  const pale = lifted(F.blasted.clone(), 0.5, 0.3), dull = F.blasted.clone(); pale.color.set(0xe2e3e4); pale.roughness = 0.7; dull.color.set(0x4c4d50);
   add(knob.polished, F.polished, 'crown'); add(knob.end, F.crownEnd, 'crown end'); add(knob.bean, pale, 'crown bean'); add(knob.slots, dull, 'crown slots');
 
   // The pushers slide along their own axis: in while held, out again by a spring.

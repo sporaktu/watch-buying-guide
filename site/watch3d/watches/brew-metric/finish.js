@@ -93,7 +93,7 @@ export function makeFinish(M, renderer) {
   F.silver = new THREE.MeshPhysicalMaterial({ color: COL.silver, metalness: 0.9, roughness: 0.34 });                    // dial.js adds print and grooves
   F.plate = F.polished.clone(); lifted(F.plate, 0.12, 0.05);                                                           // the frame round the ring: a dark mirror on the photographs
   if (room) F.plate.envMapIntensity = 0.55;
-  F.crownEnd = F.polished.clone(); F.crownEnd.color.set(0xb4b6ba); lifted(F.crownEnd, 0.24, 0.12);                      // polished as well, but flat: it must show grey where there is nothing to mirror, and let the pale bean stand out
+  F.crownEnd = F.polished.clone(); F.crownEnd.color.set(0x8f9196); lifted(F.crownEnd, 0.1, 0.06);                        // polished as well, but flat: Time+Tide's side photograph shows it as a dark mirror round a pale bean; dark grey here, never black
   F.yellow = new THREE.MeshPhysicalMaterial({ color: COL.fluo, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.ink, metalness: 0, roughness: 0.42, specularIntensity: 0.22 });   // no lacquer: with it the slots and counter hands went grey-brown from below
