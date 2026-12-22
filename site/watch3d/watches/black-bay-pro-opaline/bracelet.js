@@ -28,8 +28,8 @@ const {
   BLOCK_IN, PLATE_IN, PLATE_T, RING_R, FLOOR, CLEAR, PIECE_BULGE, THIN, THIN_STEP, CLEAR_MIN,
 } = LINK;
 
-// NOT IN DIMS: the cheek's section, off the press close-up (press_wornandwound_05), the side-on photographs and the maker's flat
-// bracelet picture. LINK.BEVEL (0.4) is one figure for a rim that is steeper than 45 degrees.
+// The cheek's section, off the press close-up (press_wornandwound_05), the side-on photographs and the maker's flat
+// bracelet picture: its rim is steeper than 45 degrees.
 const CHEEK = {
   bevel: 0.28,     // [R] the rim, seen from above...
   drop: 0.42,      // [R] ...and from the side, all round
@@ -37,13 +37,12 @@ const CHEEK = {
   body: 0.46,      // [R] where the brushed top starts, past the line
   line: 0.09,      // [E] depth of the line
 };
-// NOT IN DIMS: the domes, off the press close-up. LINK has 0.88 and 0.48 in a ring of 1.06: there they are wider and flatter, in a
-// thinner line.
+// The domes, off the press close-up: wide and flat, in a thin line.
 const RIVET = { r: 0.92, h: 0.38, cup: 1.0, recess: 0.07 };   // [R] [R] [R] [E]
-const TILT = { across: 0.035, along: 0.01 };   // NOT IN DIMS: [E] slope of the side face's normals at its long edges and at its ends
-const SEAM = 0.3;         // NOT IN DIMS: [E] grey of the brushed sides of the bars, which only show inside the seams
-const NOTCH = { y: 21.6, half: 0.62, long: 2.2 };   // NOT IN DIMS: [R] the spring bars' slots under the end link (press picture of the back)
-// NOT IN DIMS: the end link's wrist side, off the press picture of the back at 80 px/mm. LINK.PLATE_T (1.6, open behind) is only
+const TILT = { across: 0.035, along: 0.01 };   // [E] slope of the side face's normals at its long edges and at its ends
+const SEAM = 0.3;         // [E] grey of the brushed sides of the bars, which only show inside the seams
+const NOTCH = { y: 21.6, half: 0.62, long: 2.2 };   // [R] the spring bars' slots under the end link (press picture of the back)
+// The end link's wrist side, off the press picture of the back at 80 px/mm. LINK.PLATE_T (1.6, open behind) is only
 // the plate's own thickness here: a pad under it closes the space.
 const REAR = {
   heelY: 21.25, heelR: 0.4,  // [R] where the centre piece's underside ends, and the round there
@@ -55,7 +54,7 @@ const REAR = {
   wall: 0.55,                // [E] grey of the blocks' inner walls, steel in shade
   bite: [19.9, 21.7, 0.8],   // [R] square notch in one block's inner edge: from, to, depth
 };
-// NOT IN DIMS: the number inside the first link of the 12 o'clock half, crown side, read off the press picture of the back
+// The number inside the first link of the 12 o'clock half, crown side, read off the press picture of the back
 // at 56 px/mm: digits 0.73 high, 2.65 across, midway along the link and 1.7 from the centre row, tops towards the crown.
 const NUMBER = { text: '72540', h: 0.73, w: 2.65, fromRow: 1.7, lift: 0.02 };
 
@@ -129,7 +128,7 @@ function endProfiles() {
 }
 
 /**
- * Side profiles of one half's links, each in its own frame. NOT IN DIMS: band.js cuts the centre bar's near end crisp (radius
+ * Side profiles of one half's links, each in its own frame. band.js cuts the centre bar's near end crisp (radius
  * 0.3), but on the maker's flat picture the light falls off alike at all four ends of centre and outer bars (the same grey
  * steps over the last 0.6 mm), so both are capsules here.
  */

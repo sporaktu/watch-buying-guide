@@ -10,7 +10,7 @@ import { BRUSH_TILE, DEG, TAU, lathe } from '../../kit/geo.js';
 import { D, bezelFace } from './dims.js';
 import { area, numeral } from './numerals.js';
 
-// NOT IN DIMS (this part's own figures)
+// This part's own figures
 const SEGS = 360;                   // the face is laid out in whole degrees, and every cut sits in a patch of whole degrees
 const PATCH0 = 16.5, PATCH1 = 19.08;   // the patches' inner and outer edge, a little past the numerals
 const EASE = 0.028;                 // [E] the cuts' upper edge is broken by this much: a hair of bright steel

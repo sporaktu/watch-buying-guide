@@ -13,7 +13,7 @@ import { TAU, DEG, BRUSH_TILE, lathe } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { shield } from './emblem.js';
 
-// NOT IN DIMS: the back's own figures, read off mono25_8.jpg after unrolling it along its fine circle (r 11.7). Angles are
+// The back's own figures, read off mono25_8.jpg after unrolling it along its fine circle (r 11.7). Angles are
 // degrees clockwise from 12 o'clock, seen from behind. A screwed back stops where it stops: these are the press watch's.
 export const BACK = {
   teeth: 144,          // [R] best fit to the ring's beat over the clear three quarters of it; 142 to 146 fit nearly as well

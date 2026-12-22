@@ -33,19 +33,12 @@ export const BAND = {
   widthClasp: 16.05,    // [R] links nearest the clasp
   taperLength: 30, taperOffset: 0,
   claspWidth: 18.3,     // [R]
-  claspR: 80,           // [E] radius of the clasp's curve along the pins
-  claspOut: 2.4,        // [R] its outer face stands this far outside the line of the pins...
-  claspIn: 2.2,         // [E] ...and its inner side this far inside
+  claspR: 60,           // [R] radius of the clasp's curve along the pins, from the cover's two long edges (63 and 50)
 };
 
 /** Figures of the links and end links that only bracelet.js needs, mm. */
 export const LINK = {
-  BEVEL: 0.4,       // [R] polished rounded edge between brushed top and mirror flank
-  DOME: 0.13,       // [E] the flank is domed, so its reflection runs from light to dark round the edge
   HAIR: 0.09,       // [E] eased edge along the gaps between the rows
-  CUP_R: 1.06,      // [R] bright ring round a rivet, 2.1 across
-  HEAD_R: 0.88,     // [R] the domed head...
-  HEAD_H: 0.48,     // [R] ...and how far it stands out
   FLAT_R: 0.8,      // [R] ring of a flat pin end or a screw
   CREASE_Y: 21.9,   // [R] where the end link's plate stops and its short centre piece starts
   CREASE_GAP: 0.11, // [R]

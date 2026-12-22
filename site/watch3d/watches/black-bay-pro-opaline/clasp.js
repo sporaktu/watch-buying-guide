@@ -17,12 +17,11 @@ import { densify, piece, polyGap, roundCorners, sideBright, sideHair } from '../
 import { placeLink } from '../../kit/knuckle.js';
 import { BAND, claspArc, rowsAt, solveBand } from './band.js';
 
-// NOT IN DIMS: band.js gives the clasp's envelope only, so the figures of its parts are here. [R] read off a picture of this model:
+// band.js gives the clasp's envelope only, so the figures of its parts are here. [R] read off a picture of this model:
 // lengths and widths off the maker's flat picture (27.5 px/mm), heights and the blades off the side-on photograph of the closed
 // bracelet (41.6 px/mm, pin to pin 35.6), the inside off the two photographs of the open clasp. [E] chosen.
 export const CLASP = {
-  r: 60,               // [R] radius of the pin line, from the cover's two long edges (63 and 50). band.js has 80 [E]
-  top: 2.6,            // [R] outer face of the rails (band.js: 2.4); the flanks are 4.85 deep
+  top: 2.6,            // [R] outer face of the rails; the flanks are 4.85 deep
   lip: -2.25,          // [R] their lower edge
   plate: 0.95,         // [R] thickness of the flanks: the side strips of the end piece
   edge: 0.28,          // [R] polished round between flank and top
@@ -57,7 +56,7 @@ export const CLASP = {
   hingeS: 10.2,        // [R] the narrow blade's hinge, at the block's 6 o'clock end
   slimO: [-2.6, -1.93], wideO: [-3.36, -2.66],         // [R] 0.7 thick each, [E] their levels
   neckHalf: 1.95, slimHalf: 2.75,           // [R]
-  wideHalf: 5.15, forkHalf: 6.7, forkS: 15.9, windowEnd: [6.9, 2.5], windowHalf: 2.9,   // [E] no picture shows its face: as on the same clasp of the Black Bay 58 GMT
+  wideHalf: 5.15, forkHalf: 6.7, forkS: 15.9, windowEnd: [6.9, 2.5], windowHalf: 2.9,   // [E] no picture of this model shows its face: figures of the Black Bay 58 GMT's T-fit clasp
   fold: 10, barrel: 0.85,                   // [R] the fold lies this far past the 12 o'clock pin
   innerS: [0.5, 6.4], innerO: -3.55, innerPin: [1.9, -2.9],                              // [R] the end piece's inner block, side view
 };
@@ -284,7 +283,7 @@ class Coil extends THREE.Curve {      // the spring's wire: turns about X, half 
 
 export function buildClasp({ M, F, report }) {
   const group = new THREE.Group(), band = solveBand(), L12 = band.halves[12].L, L6 = band.halves[6].L;
-  const at = placer(claspArc(L12, L6, { ...BAND, claspR: C.r })), S = at.span;
+  const at = placer(claspArc(L12, L6, BAND)), S = at.span;
   group.name = 'clasp';
   const warn = (t) => report.warnings.push(`clasp: ${t}`);
   // buckets: [where, finish, casts] -> geometries
