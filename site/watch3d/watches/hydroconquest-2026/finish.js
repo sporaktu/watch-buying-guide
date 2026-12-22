@@ -17,7 +17,7 @@ export const COL = {
   glowBlue: '#16e4f4',  // [R] minute hand and bezel capsule in the dark: 8 to 36, 200 to 248, 201 to 250
 };
 
-// How strongely the crystal's two shells reflect, and the most either may add on screen (share of full white): the real
+// How strongly the crystal's two shells reflect, and the most either may add on screen (share of full white): the real
 // one is coated on both sides [M], and the blue must stay blue as the watch turns. `wall` is the same for its side.
 export const CRYSTAL = { outer: 0.12, inner: 0.05, glare: 0.05, wall: 0.32 };
 // Most the lacquer's clear coat may add, in linear light (soft limit): it glints but never turns the dial grey.
@@ -72,21 +72,36 @@ export function satinLight(material) {
   return material;
 }
 
+const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
+/** The card's light toward (x, y, z), a unit vector: x to the side, y to 12, z out of the dial. CARD is the same in the shader. */
+function card(x, y, z, stripes) {
+  const deg = Math.acos(Math.min(1, Math.abs(x))) * 180 / Math.PI;
+  const v = 0.9 - 0.5 * smooth((deg - 16) / 14) + (0.3 + 0.25 * y) * smooth((deg - 34) / 10) - (0.2 + 0.15 * y) * smooth((deg - 48) / 26);
+  return v * (1 - stripes * (0.5 - 0.5 * Math.sin(2 * Math.PI * (0.55 * y + 0.85 * z) / 0.5 + 0.6)) * (1 - smooth((deg - 40) / 20)));
+}
+const CARD = `float flankCard( vec3 r, float stripes ) {
+  float deg = degrees( acos( min( 1.0, abs( r.x ) ) ) );
+  float v = 0.9 - 0.5 * smoothstep( 16.0, 30.0, deg ) + ( 0.3 + 0.25 * r.y ) * smoothstep( 34.0, 44.0, deg ) - ( 0.2 + 0.15 * r.y ) * smoothstep( 48.0, 74.0, deg );
+  return v * ( 1.0 - stripes * ( 0.5 - 0.5 * sin( 6.2831853 * ( 0.55 * r.y + 0.85 * r.z ) / 0.5 + 0.6 ) ) * ( 1.0 - smoothstep( 40.0, 60.0, deg ) ) );
+}`;
+
 /**
  * What the polished flanks of links, lugs, clasp and crown mirror: the kit's studio with a pale card at each side, bright
  * in the middle and falling off, as a photographer sets one. Without it a flat flank mirrors the dark beside the kit's
- * walls and goes black. The display-case light puts its own room in place of this one.
+ * walls and goes black. The display-case light puts its own room in place of this one: see flankSteel.
+ * stripes: soft light and dark bands across the card's middle. A link's side is so nearly flat that it mirrors only some
+ * 18 degrees of the room: one even tone there, near the page's own, reads as frosted glass. A band gives each link a fall
+ * from light to dark, as the photographs show.
  */
-function flankRoom(renderer) {
+function flankRoom(renderer, stripes = 0) {
   const studio = buildStudio(), R = 34, RINGS = 30, SEGS = 48, FAR = 80 * Math.PI / 180;
-  const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
   for (const sx of [1, -1]) {
     const pos = [], col = [], idx = [];
     for (let i = 0; i <= RINGS; i++) for (let j = 0; j <= SEGS; j++) {
-      const off = FAR * i / RINGS, deg = off * 180 / Math.PI, a = 2 * Math.PI * j / SEGS, up = Math.sin(off) * Math.sin(a);
-      pos.push(sx * R * Math.cos(off), R * up, R * Math.sin(off) * Math.cos(a));
-      const v = 0.9 - 0.5 * smooth((deg - 16) / 14) + (0.3 + 0.25 * up) * smooth((deg - 34) / 10) - (0.2 + 0.15 * up) * smooth((deg - 48) / 26);
-      col.push(v, v, v * 0.995);
+      const off = FAR * i / RINGS, a = 2 * Math.PI * j / SEGS, up = Math.sin(off) * Math.sin(a), out = Math.sin(off) * Math.cos(a);
+      pos.push(sx * R * Math.cos(off), R * up, R * out);
+      const t = card(Math.cos(off), up, out, stripes);
+      col.push(t, t, t * 0.995);
       if (i < RINGS && j < SEGS) { const q = i * (SEGS + 1) + j; idx.push(q, q + 1, q + SEGS + 1, q + 1, q + SEGS + 2, q + SEGS + 1); }
     }
     const g = new THREE.BufferGeometry();
@@ -97,6 +112,33 @@ function flankRoom(renderer) {
   pmrem.dispose();
   studio.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
   return room;
+}
+
+// The display case, the light readers see, swaps every room for one that is nearly black between its lamps, and a flat flank
+// there went black. `fill` is how much of the card a flank keeps under those lamps; they still flash far over it. Night dims
+// a metal in the case through envMapIntensity alone, so the fill follows that: CASE_DAY is what the case gives polished steel
+// by day (kit/display.js, GAIN). On the wrist (kit/wrist.js puts an arm named 'wrist' in the scene) the room is light all
+// round, and with the fill the flanks would shine by themselves at dusk.
+const CASE_DAY = 1 / 8;
+const STRIPES = 0.62;   // how deep the bands are on links and clasp
+
+/** Makes m polished steel for flanks: it mirrors `room`, and keeps `fill` of its card in the display case. A clone() loses this. */
+function flankSteel(m, room, stripes, fill) {
+  const share = { value: 0 };
+  m.name = 'flankMirror'; m.envMap = room.texture; m.envMapIntensity = 1; m.roughness = 0.1;
+  m.onBeforeRender = (_, scene) => {
+    share.value = m.envMap === room.texture || scene.children.some(o => o.name === 'wrist') ? 0 : fill * Math.min(1, m.envMapIntensity / CASE_DAY);
+  };
+  m.onBeforeCompile = (s) => {
+    s.uniforms.cardShare = share;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float cardShare;\n${CARD}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+          vec3 least = cardShare * flankCard( ray, ${stripes.toFixed(3)} ) * diffuseColor.rgb;
+          reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least ); }`);
+  };
+  m.customProgramCacheKey = () => `hydroconquest-flank ${stripes.toFixed(3)}`;
+  return m;
 }
 
 /**
@@ -125,9 +167,9 @@ export function makeFinish(M, renderer) {
   F.ceramic = new THREE.MeshPhysicalMaterial({ name: 'ceramic', color: 0xffffff, metalness: 0, roughness: 0.4, specularIntensity: 0.35,
     clearcoat: 0.8, clearcoatRoughness: 0.03, envMapIntensity: 0.6 });
   F.blasted = new THREE.MeshStandardMaterial({ name: 'blasted', color: 0xa9abad, metalness: 0.85, roughness: 0.6 });
-  const room = flankRoom(renderer);
-  F.flank = M.polished.clone(); F.flankAO = M.polishedAO.clone();
-  for (const m of [F.flank, F.flankAO]) { m.name = 'flankMirror'; m.envMap = room.texture; m.envMapIntensity = 1; m.roughness = 0.1; }
-  F.dispose = () => room.dispose();
+  const room = flankRoom(renderer), banded = flankRoom(renderer, STRIPES);
+  F.flank = flankSteel(M.polished.clone(), room, 0, 0.35);                    // small facets: the lamps do most of the work
+  F.flankAO = flankSteel(M.polishedAO.clone(), banded, STRIPES, 0.62);      // links and clasp: broad and nearly flat
+  F.dispose = () => { room.dispose(); banded.dispose(); };
   return F;
 }
