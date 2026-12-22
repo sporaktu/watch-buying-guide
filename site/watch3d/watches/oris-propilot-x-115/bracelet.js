@@ -6,6 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { merge, DEG } from '../../kit/geo.js';
 import { reportLoop } from '../../kit/loop.js';
 import { linkBends } from '../../kit/knuckle.js';
+import { polyGap } from '../../kit/link.js';
 import { BAND, solveBand, linkSides, bandWidth, rowsAt } from './band.js';
 import { D } from './dims.js';
 import { solid, planeOf, plane } from './solid.js';
@@ -28,7 +29,7 @@ function endLink(F) {
   }
   const s = solid(planes, { bevel: 0.09, cuts });
   // the two slots in its underside for the spring bar, dark in the maker's picture of the back
-  const slope = Math.atan2(0.75 + 1.2, 21.8 - lo[1] + 0.25), g = [];
+  const slope = Math.atan2(lo[2] - 0.95, lo[1] - 0.25 - 21.8), g = [];
   for (const x of [7.9, -7.9]) { const h = new THREE.Shape(); h.moveTo(-0.85, -1.9); h.lineTo(0.85, -1.9); h.lineTo(0.85, 0.9); h.absarc(0, 0.9, 0.85, 0, Math.PI, false); const q = new THREE.ShapeGeometry(h, 8); q.rotateX(Math.PI); q.rotateX(slope); const y = 22.6; q.translate(x, y, 0.75 + (y - 21.8) * (lo[2] - 0.95) / (lo[1] - 0.25 - 21.8) - 0.015); g.push(q); }
   return [new THREE.Mesh(s.face, F.ti), new THREE.Mesh(s.edge, F.edge), new THREE.Mesh(merge(g), F.gap)];
 }
@@ -38,6 +39,7 @@ export function buildBracelet({ F = {}, report }) {
   if (report) report.bracelet = summary;
   reportLoop(report, 'bracelet', failures);
   const o = BAND, r = o.thicknessUp, bends = linkBends(L), all = lists(), e = o.endGap;
+  const sides = { outer: [], middle: [] }, flat = (k, prof) => { const f = frame(L.pins[k], L.heading[k]); return prof.map(q => f(0, q.p[0], q.p[1]).slice(1)); };
   for (let k = 0; k < o.segments; k++) {
     const v = linkSides(L, k), put = frame(L.pins[k], L.heading[k]), row = (i, end) => (s) => rowsAt(bandWidth(k * o.pitch + s))[i][end], first = k === 0;
     const out = side(v, r, bends[k], o.pitch, 'round', o.pitch - r - e, { bright: 'a', bevel: o.bevel });
@@ -46,6 +48,7 @@ export function buildBracelet({ F = {}, report }) {
     bar(all, put, out, row(0, 'x0'), (s) => -xin(s), { fall: o.fall, outer: -1, edge: [0.1, first ? 0 : 0.06], at: k * 2 + 6 });
     const g = first ? o.rowGap : 0;                               // inside the U there is only a hairline
     const mid = side(v, r, bends[k], o.pitch, first ? r + 0.12 + 0.1 : r + e, 'round', { bright: first ? '' : 'a', bevel: o.bevel });
+    sides.outer.push(flat(k, out)); sides.middle.push(flat(k, mid));
     bar(all, put, mid, (s) => row(1, 'x0')(s) + g, (s) => row(1, 'x1')(s) - g, { edge: [0.06, 0.06], at: k * 3 + 2 });
     if (first) bar(all, put, side(v, r, bends[k], o.pitch, 'round', r + 0.1, { bright: 'a', bevel: o.bevel }), row(1, 'x0'), row(1, 'x1'), { edge: [0, 0], at: 4, caps: [false, false] });
     // screws: on the maker's picture the U and the four links nearest the clasp have them
@@ -53,9 +56,11 @@ export function buildBracelet({ F = {}, report }) {
   }
   // what is dark behind the seams: a thin core along the pins
   for (let k = 0; k < o.segments; k++) {
-    const put = frame(L.pins[k], L.heading[k]), w = bandWidth(k * o.pitch) / 2 - 0.8, w1 = bandWidth((k + 1) * o.pitch) / 2 - 0.8, h = 0.75;
+    const put = frame(L.pins[k], L.heading[k]), w = bandWidth(k * o.pitch) / 2 - 0.8, w1 = bandWidth((k + 1) * o.pitch) / 2 - 0.8, h = 0.25;
     for (const z of [h, -h]) { const q = [[-w, 0], [w, 0], [w1, o.pitch], [-w1, o.pitch]], n = put(0, 0, Math.sign(z)).map((c, i) => c - put(0, 0, 0)[i]); for (const i of z > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { all.dark.P.push(...put(q[i][0], q[i][1], z)); all.dark.N.push(...n); all.dark.U.push(0, 0); } }
   }
+  // no bar may run into the next one of its row
+  for (const [row, list] of Object.entries(sides)) for (let k = 0; k + 1 < list.length; k++) { const g = polyGap(list[k], list[k + 1]); if (g < 0.05) report?.warnings.push(`bracelet: ${row} bars ${k} and ${k + 1} are ${g.toFixed(2)} mm apart`); }
   const group = new THREE.Group(), twelve = new THREE.Group(), six = new THREE.Group();
   twelve.name = 'links 12'; six.name = 'links 6'; six.rotation.z = Math.PI;
   for (const m of [...meshes(all, F, 'links'), ...endLink(F)]) { m.receiveShadow = true; m.castShadow = m.material === F.ti; twelve.add(m); six.add(m.clone()); }

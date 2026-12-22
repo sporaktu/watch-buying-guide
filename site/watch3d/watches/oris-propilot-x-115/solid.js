@@ -58,8 +58,8 @@ export function solid(planes, { bevel = 0.1, cuts = [[]] } = {}) {
       if (j <= i || a.hide || planes[j].hide || a.sharp || planes[j].sharp) continue;
       const b = planes[j], c = dot(a.n, b.n); if (c > 0.996) continue;
       const m = unit([0, 1, 2].map(k => a.n[k] + b.n[k])), half = Math.sqrt((1 + c) / 2);   // cos of half the turn
-      const s = 1 / (1 + c), edge = [0, 1, 2].map(k => (a.n[k] * (a.d - c * b.d) + b.n[k] * (b.d - c * a.d)) / (1 - c * c));   // a point on the edge
-      void s; all.push({ n: m, d: dot(m, edge) - bevel / 2 * Math.sqrt(1 - half * half) / half, between: [i, j] });
+      const edge = [0, 1, 2].map(k => (a.n[k] * (a.d - c * b.d) + b.n[k] * (b.d - c * a.d)) / (1 - c * c));   // a point on the edge
+      all.push({ n: m, d: dot(m, edge) - bevel / 2 * Math.sqrt(1 - half * half) / half, between: [i, j] });
     }
   });
   for (const cut of cuts) {
