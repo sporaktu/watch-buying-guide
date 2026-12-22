@@ -426,8 +426,8 @@ export function buildCase({ M, renderer, report }) {
   const four = (grids) => grids.flatMap(g => mirrored(g, FOUR)), two = (grids) => grids.flatMap(g => mirrored(g, TWO));
   group.add(
     part(merge(four(hang.flank)), M.brushed, 'case flank'),
-    part(merge([...four([skins.top, step.strip, step.cap, ...hang.polished]), ...two(mid.tops)]), lug, 'case facets and bevels'),
-    part(merge([...four([skins.under]), ...two(mid.floors)]), under, 'case undersides'),
+    part(merge([...four([skins.top, step.strip, step.cap, ...hang.polished])]), lug, 'case facets and bevels'),
+    part(merge([...four([skins.under]), ...two(mid.floors), ...two(mid.tops)]), under, 'case undersides'),   // the step over the end links mirrors their pale steel, not the dark
     part(merge([...four(hang.inner), ...two(mid.walls)]), M.satin, 'lug inner faces and walls'),
     crown(M, room), marks(M),
   );
