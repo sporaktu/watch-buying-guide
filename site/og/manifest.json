@@ -90,7 +90,7 @@
   },
   "datejust-41-126300": {
    "input": "e4f3d7ca21d953ee",
-   "sha": "b48a4c8df4bb335b"
+   "sha": "29287dae71e7106f"
   },
   "explorer-ii-226570": {
    "input": "faa3523b6244f4d8",
@@ -107,6 +107,10 @@
   "sinn-556-i": {
    "input": "18f01d2236afe706",
    "sha": "d48f0cace9d8ac91"
+  },
+  "alpine-eagle-41": {
+   "input": "6993ae252e340724",
+   "sha": "745295867a217d73"
   },
   "ug-polerouter": {
    "input": "8f43ddd650da193d",
