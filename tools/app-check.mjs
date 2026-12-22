@@ -70,8 +70,8 @@ async function main() {
     const base = `http://127.0.0.1:${port}/`, url = `${base}?dial=1&gl=0`;
     // Each page, and what is on it once it has drawn.
     const DRAWN = {
-      '?dial=1&gl=0': '#dial svg', 'how-to-buy/': '#guide h3', 'picks/': '#picks .card', 'try-them-out/': '#labStage svg', 'brands/': '#rows .row[data-b]', 'map/': '#mapPlot svg',
-      'benchmarks/': 'main h2', 'watch/explorer/?dial=1&gl=0': '#dial svg', 'brand/tudor/': '#rows .row[data-b]',
+      '?dial=1&gl=0': '#dial canvas', 'how-to-buy/': '#guide h3', 'picks/': '#picks .card', 'try-them-out/': '#labStage svg', 'brands/': '#rows .row[data-b]', 'map/': '#mapPlot svg',
+      'benchmarks/': 'main h2', 'watch/explorer/?dial=1&gl=0': '#dial canvas', 'brand/tudor/': '#rows .row[data-b]',
     };
     await withPage({ width: 1440, height: 900, scale: 1 }, async (page) => {
       const until = async (expr, what, ms = 20000) => {

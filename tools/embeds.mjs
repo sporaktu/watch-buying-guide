@@ -943,7 +943,8 @@ run(async () => {
         lab: async () => {
           await page.goto(`${baseUrl}try-them-out/`);
           const box = await page.evaluate(`(async () => { for (let i = 0; i < 100 && !document.querySelector('#labStage svg'); i++) await new Promise(r => setTimeout(r, 50));
-            await document.fonts.ready; const s = document.querySelector('#labStage svg'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
+            await document.fonts.ready; await new Promise(r => setTimeout(r, 3000));   // the ring turns to its first sum
+            const s = document.querySelector('#labStage svg'); s.scrollIntoView(); const r = s.getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
           const shot = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { ...box, scale: 1 } });
           await page.goto(baseUrl + '__blank__');
           return `<img class="lab" src="data:image/png;base64,${shot.data}">`;
