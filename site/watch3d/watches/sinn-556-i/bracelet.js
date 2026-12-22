@@ -69,6 +69,9 @@ function endLink(o) {
 function joint(o, W) {
   const s = o.spanC / 2, L = [];
   const sheet = new THREE.BoxGeometry(W - 0.5, o.spanC + 0.6, 0.7).toNonIndexed(); L.push(sheet);
+  // and a tongue under the centre piece, its ends sunk in the H links' bridges: the cut-outs are longer than the pins are apart
+  const reach = 2 * ((o.spanH - o.bridge) / 2 + o.spanC / 2) + 0.7;
+  L.push(new THREE.BoxGeometry(o.cut + 0.5, reach, 0.5).toNonIndexed());
   for (const y of [-s, s]) { const g = new THREE.CylinderGeometry(0.55, 0.55, W - 0.5, 14).toNonIndexed(); g.rotateZ(Math.PI / 2); g.translate(0, y, 0); L.push(g); }
   return L;
 }

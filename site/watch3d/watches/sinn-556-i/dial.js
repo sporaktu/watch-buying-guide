@@ -45,7 +45,7 @@ export async function buildDial({ M, F }) {
   const { c, x } = mmCanvas(4096, HALF);
   paint(x);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = aniso;
-  const face = F.dial.clone(); face.map = map;
+  const face = F.dial; face.map = map;
 
   // the plate, with its window
   const disc = new THREE.Shape(); disc.absarc(0, 0, D.dialR + 0.05, 0, Math.PI * 2, false);

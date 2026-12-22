@@ -68,8 +68,12 @@ export function makeFinish(M) {
   // Black lacquer under a polished coat. The studio is white all round, so the coat's mirror is turned down: enough to
   // see the lamps in it, not enough to grey the black. The coat is smooth, so that the main lamp shows as a small bright
   // spot: at 0.14 its glare spread over the whole dial seen from below. All the gloss is the coat's.
-  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7, specularIntensity: 0, clearcoat: 0.5, clearcoatRoughness: 0.05, envMapIntensity: 0.12 });
-  F.glass = coated(M.crystal, 'coated sapphire', 0.022); F.glassInner = coated(M.crystalInner, 'coated sapphire, inside', 0.01);
+  F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.7, specularIntensity: 0, clearcoat: 0.5, clearcoatRoughness: 0.05 });
+  // The room in the coat is turned down in the shader: envMapIntensity does nothing while the room is the scene's own, and
+  // at full strength a softbox lay over the tipped dial as a grey panel. (clone() drops this, so dial.js uses F.dial itself.)
+  F.dial.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  clearcoatSpecularIndirect *= 0.08;'); };
+  F.dial.customProgramCacheKey = () => 'sinn-556-i-lacquer';
+  F.glass = coated(M.crystal, 'coated sapphire', 0.014); F.glassInner = coated(M.crystalInner, 'coated sapphire, inside', 0.006);
   F.lume = new THREE.MeshStandardMaterial({ color: COL.lume, metalness: 0, roughness: 0.62 });
   // Full strength drives green and blue both to the top of the screen's range, and the green turns cyan.
   F.lume.userData.lume = { color: COL.glow, strength: 0.42 };
