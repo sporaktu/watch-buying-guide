@@ -107,11 +107,12 @@ function engrave(M, D, L, sheet) {
     if (L.arc) for (const deg of ARCS) put(deg, L.arc.r * R, () => { const l = L.arc.half * DEG * L.arc.r * R; x.lineWidth = L.arc.line * R; x.beginPath(); x.moveTo(-l, 0); x.lineTo(l, 0); x.stroke(); });
   }), W, H, [3, 2]);
   const DEEP = 0.0085 * R, CUT = 0.0045 * R;                  // [E] 0.16 and 0.085 mm: the name is cut about twice as deep
-  const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width, soft = 0.42;     // the grain as strong as F.satin's
+  const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width;
+  const soft = M.brushed.normalScale.x, laid = M.brushN.repeat.y;       // the grain as strong as F.satin's, and laid as often to a BRUSH_TILE across it
   const [cn, xn] = canvas(), [cc, xc] = canvas(), [cr, xr] = canvas(), nrm = xn.createImageData(W, H), col = xc.createImageData(W, H), rough = xr.createImageData(W, H);
   const height = (k) => bold[k] * DEEP + thin[k] * CUT;
   for (let y = 0; y < H; y++) {
-    const q = Math.floor(y / rows), v = (((sheet.top - Math.floor((y % rows) / FINE) - 1) % S) + S) % S * S;
+    const q = Math.floor(y / rows), v = (((sheet.top * laid - Math.floor((y % rows) * laid / FINE) - 1) % S) + S) % S * S;
     const start = Math.round(sheet.begin(q) / TAU * round) - LEAD + 4 * round, up = y ? -W : 0, down = y < H - 1 ? W : 0;
     for (let i = 0; i < W; i++) {
       const k = y * W + i, g = (v + Math.floor((start + i) / FINE) % S) * 4, l = i ? -1 : 0, r = i < W - 1 ? 1 : 0;
