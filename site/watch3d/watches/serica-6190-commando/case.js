@@ -329,7 +329,7 @@ function crown() {
     return [foot + rise * sqrt(1 - u ** 4.5) - lean * u * u, rim * u]; });
   revolve(dome(0)); revolve(dome(0.28));
   const lean = out.pop(); out[out.length - 1].setAttribute('normal', lean.attributes.normal);
-  // the tube it is screwed on
+  // the tube it turns on
   revolve([[18.3, D.crownTubeR + 0.35], [18.95, D.crownTubeR + 0.35], [19.06, D.crownTubeR + 0.05], [19.14, D.crownTubeR],
     [D.crownX0 + 0.1, D.crownTubeR]], 72);
   return merge(out);
