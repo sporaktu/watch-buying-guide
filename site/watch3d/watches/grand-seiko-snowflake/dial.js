@@ -236,7 +236,7 @@ function reserveHand() {
  * is a child of the scene named 'wrist') is far dimmer, and there the dial came out grey beside other white dials: so on the
  * wrist its light is raised by WRIST, by day and at dusk, and the case's shading is left out.
  */
-const WRIST = 1.8;
+const WRIST = 1.7;
 const onWrist = (scene) => scene.children.some((o) => o.name === 'wrist');
 function white(m, uSnow, uCase) {
   const uWrist = m.userData.uWrist = { value: 0, lift: WRIST };   // 0: not on the wrist

@@ -90,7 +90,8 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
   taken off. In the display case the shading is also drawn out about its usual brightness. The floor of the power reserve
   is treated the same way.
 - On the wrist (W key) the room is far dimmer than the studio, and the snow, whose own colour is a mid grey, came out grey
-  beside the other white dials. There its light is raised by `WRIST` in `dial.js`, by day and at dusk.
+  beside the other white dials. There its light is raised 1.7 times (`WRIST` in
+  `dial.js`), by day and at dusk: at 1.5 it was still a little grey, and by 2.3 the snow washed out.
 - Titanium and rhodium: the lamps' tint is taken off, and titanium is given its own, a little warmer than steel. In the case, whose room is
   nearly black between the lamps, a polished flat stops at dark grey.
 
@@ -143,7 +144,7 @@ width, at the upper lug tip; the projection leaves out the picture's perspective
 
 ## Measures
 
-- 2,794 lines in 15 files. 845,486 triangles (budget 850,000), 113 draw calls, 70 geometries, 11 textures.
+- 2,813 lines in 15 files. 845,486 triangles (budget 850,000), 113 draw calls, 70 geometries, 11 textures.
 - Triangles by part: bracelet 153,592, case 62,122 (crown 11,050 of it), bezel and crystal 29,760. The snow plate, the
   movement and the clasp hold most of the rest.
 - Bracelet band (`checkBand`, in thicknesses of the link): wander 0.015 (limit 0.10), step 0.010 (0.05), rows apart 0.008 (0.04).
