@@ -3,6 +3,7 @@
 // it does not change the colour, metalness or roughness. If a finish reads wrong in a part, say so; do not retune it
 // in the part. Where each colour was sampled: research/watch3d/glashutte-original-seaq.md, "Colours".
 import * as THREE from '../../vendor/three.module.js';
+import { paleRoom } from './room.js';
 
 // Colours as sRGB hex.
 export const COL = {
@@ -20,8 +21,11 @@ export const COL = {
 };
 const GLOW = { color: COL.lumeNight, strength: 0.8 };
 
-export function makeFinish(M) {
+export function makeFinish(M, renderer) {
   const F = {};
+  // The bracelet's polished steel: the kit's, mirroring a pale room of its own (room.js says why).
+  F.bright = M.polishedAO.clone();
+  F.bright.envMap = paleRoom(renderer); F.bright.envMapIntensity = 1; F.bright.roughness = 0.12;
   // Dial base; dial.js clones it, paints the colour and print and adds the sunray's anisotropy.
   // Hardly any clear lacquer: it mirrors the lamps white, and turned the dial grey where it faced the main one.
   F.dial = new THREE.MeshPhysicalMaterial({

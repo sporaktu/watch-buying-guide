@@ -163,7 +163,10 @@ function ringGeo() {
     return gridGeo(2, edge.length, (i, j, o) => { const [a, r] = edge[j]; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = i ? Math.max(zAt(r), floorZ) : floorZ - 0.02; },
       (i, j, o) => { o[0] = j / 8; o[1] = i / 8; });
   });
-  const floors = A.map(({ c }) => gridGeo(2, 9, (i, j, o) => { const a = c + (half + 0.012) * (j / 4 - 1), r = i ? D.backR : D.notchR - 0.1; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = floorZ; },
+  // The floor is flat until the ring's slope has come down to it, then follows the slope to the edge. Left flat it stood
+  // clear of the edge, and seen from the side the page showed through under it.
+  const rows = [D.notchR - 0.1, D.backCrestR + (floorZ + D.backZ) * (D.backR - D.backCrestR) / (D.backZ - D.bandZ), D.backR];
+  const floors = A.map(({ c }) => gridGeo(3, 9, (i, j, o) => { const a = c + (half + 0.012) * (j / 4 - 1), r = rows[i]; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = i === 2 ? zAt(r) : floorZ; },
     (i, j, o) => { o[0] = j / 8; o[1] = i / 4; }));
   return { flat: band(D.medalR, D.backCrestR, 3), slope: band(D.backCrestR, D.backR, 8), walls: merge(walls), floors: merge(floors) };
 }
@@ -184,7 +187,14 @@ export async function buildBack({ M, F, report }) {
   add(lathe([[[D.medalR - 0.54, z(D.medalFloorZ)], [0, z(D.medalFloorZ)]]], { segs: 128 }), F.medalFloor, 'medallion floor');
   add(lathe([[[D.backR, z(D.bandZ) - 0.4], [D.backR, z(D.bandZ)]]], { segs: 256 }), M.polished, 'case back edge');
 
-  // the relief
+  // the relief. Its upright sides stand in narrow trenches and get little light; as bright as the tops, they made a
+  // glaring wavy pattern when the back was seen almost edge-on.
+  const low = F.relief.clone(); low.vertexColors = true;
+  const sunk = (geo) => {
+    const n = geo.attributes.normal, c = new Float32Array(n.count * 3);
+    for (let i = 0; i < n.count; i++) c.fill(0.22 + 0.78 * Math.min(1, Math.max(0, n.getZ(i) / 0.6)), i * 3, i * 3 + 3);
+    return geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  };
   const z0 = z(D.medalFloorZ) - 0.02, z1 = z(D.medalReliefZ), b = BACK.bevel;
   const words = [
     ringWord('GLASHÜTTE', -62.6, 0.4, false, 0.3), ringWord('ORIGINAL', 8.6, 62.9, false, 0.36),
@@ -199,9 +209,9 @@ export async function buildBack({ M, F, report }) {
     plate(trident(), { z0, z1, bevel: b }), ...waves().map(w => plate(w, { z0, z1: z1 - 0.004, bevel: b })), plate(arcLine(), { z0, z1: z1 - 0.008, bevel: b }),
   ];
   add(merge(parts.map(p => p.top)), F.relief, 'relief faces');
-  add(merge(parts.map(p => p.edge)), F.relief, 'relief edges');
+  add(sunk(merge(parts.map(p => p.edge))), low, 'relief edges');
   const r1 = D.medalRingR, r0 = r1 - 0.47;
-  add(lathe([[[r0, z0], [r0, z1 - b], [r0 + b * 0.4, z1 - b * 0.4], [r0 + b, z1], [r1 - b, z1], [r1 - b * 0.4, z1 - b * 0.4], [r1, z1 - b], [r1, z0]].reverse()], { segs: 256 }), F.relief, 'medallion ring');
+  add(sunk(lathe([[[r0, z0], [r0, z1 - b], [r0 + b * 0.4, z1 - b * 0.4], [r0 + b, z1], [r1 - b, z1], [r1 - b * 0.4, z1 - b * 0.4], [r1, z1 - b], [r1, z0]].reverse()], { segs: 256 })), low, 'medallion ring');
 
   if (report) {
     let triangles = 0;

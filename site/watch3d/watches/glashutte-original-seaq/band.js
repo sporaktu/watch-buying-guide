@@ -15,14 +15,15 @@ const RAD = Math.PI / 180, DEG = 180 / Math.PI;
 export const BAND = {
   segments: [7, 7],     // outer links between the end link and the clasp: [12 o'clock half, 6 o'clock half]
   pin0: [20.9, -0.6],   // the spring bar
-  heading0: -25,        // deg; the first link leaves the lugs along their own slope
+  heading0: -28,        // deg; the first link leaves the lugs along their own slope
   firstPin: 6.05,       // spring bar to the first link's only screw
   pinA: 1.75,           // an outer link's two pins, from its lug-side end
   pinB: 5.25,
   outerLen: 9.86,
   pitch: 10.0,          // outer link to outer link, laid flat
   thickness: 3.4,       // both rows; the link ends are full rounds about it
-  archR: 45,            // the links are bowed along the band to this radius
+  archR: 40,            // the links are bowed along the band to this radius: their middle line and wrist side...
+  archTop: 28,          // ...and their outer face, which bows more [R, press-tbws-seaq-02: the wrist side is nearly straight]
   claspLen: 25,         // the clasp's cover: 24.7 to 25.2 on press-abtw-blue-crystal-J, straightened by its 18 mm width
   claspR: 150,          // the clasp is bowed too, much less
   claspIn: 1.65,        // the 12 o'clock half's last pin lies this far under the cover's edge
@@ -32,8 +33,10 @@ export const BAND = {
   taperLength: 58, taperOffset: 0,
   rowGap: 0.08,
   maxPivot: 24,         // deg at one pin
-  maxKink: 24,          // deg between the ends of neighbouring outer links where they meet
-  peak: 0.2, spread: 0.3, base: 0.55, peak2: 0.85, spread2: 0.16, second: 0.25,
+  maxKink: 7,           // deg between the outer faces of neighbouring links, and of the last link and the clasp, where they meet
+  // How the turn is shared out: evenly, but less at the joints next to the clasp, which is nearly straight. So the band
+  // runs into it without a corner.
+  peak: 0.3, spread: 0.45, base: 0.55, peak2: 1, spread2: 0.18, second: -0.25,
 };
 
 const add = (p, h, u, v = 0) => [p[0] + u * Math.cos(h) - v * Math.sin(h), p[1] + u * Math.sin(h) + v * Math.cos(h)];
@@ -43,12 +46,15 @@ export function outerBow(u, o = BAND) {
   const m = (o.pinA + o.pinB) / 2, e = (o.pinB - o.pinA) / 2;
   return (e * e - (u - m) * (u - m)) / (2 * o.archR);
 }
-const outerBowSlope = (u, o) => -(u - (o.pinA + o.pinB) / 2) / o.archR;
+/** Slope of its outer face there: the middle line's, and the crown's, which is centred on the link and not on its pins. */
+const outerTopSlope = (u, o) => -(u - (o.pinA + o.pinB) / 2) / o.archR - (u - o.outerLen / 2) * (1 / o.archTop - 1 / o.archR);
 /** Bow of a centre link, at u from its first pin; `span` is the distance between its pins. */
 export function centreBow(u, o = BAND) {
   const span = o.pitch - (o.pinB - o.pinA);
   return u * (span - u) / (2 * o.archR);
 }
+/** How much further the outer face bows out than the middle line, `x` from the link's middle; nothing at `half`. */
+export const crown = (x, half, o = BAND) => (half * half - x * x) / 2 * (1 / o.archTop - 1 / o.archR);
 
 const joints = (o, side) => (Array.isArray(o.segments) ? o.segments[side] : o.segments);
 const headOf = (o, side) => o.claspLen / 2 + (side === 0 ? -o.claspIn : o.claspOut);
@@ -68,7 +74,7 @@ function joint(o, b, h, T, last) {
   let lo = -20 * RAD, hi = T + 20 * RAD;     // miss falls as t grows
   for (let i = 0; i < 60; i++) { const t = (lo + hi) / 2; if (at(t).miss > 0) lo = t; else hi = t; }
   const t = (lo + hi) / 2, r = at(t);
-  const kink = T + Math.atan(outerBowSlope(uE, o)) - (last ? 0 : Math.atan(outerBowSlope(-half, o)));
+  const kink = T + Math.atan(outerTopSlope(uE, o)) - (last ? 0 : Math.atan(outerTopSlope(-half, o)));
   return { ...r, first: t, second: T - t, kink };
 }
 

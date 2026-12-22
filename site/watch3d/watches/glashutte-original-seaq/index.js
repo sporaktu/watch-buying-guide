@@ -24,6 +24,9 @@ export const about = {
   label: '3D model of a Glashütte Original SeaQ dive watch in steel: a blue sunray dial with large luminous numerals and a date at 3, a blue ceramic bezel and a three-row steel bracelet, showing the current time. Drag to turn.',
   hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
   caption: 'After the Glashütte Original SeaQ, ref. 1-39-11-09-81-70.',
+  // The kit's side view stands level with the middle of the bracelet, 13 mm behind the head, and so looks a little into
+  // the case back. This one stands level with the case.
+  views: { side: { dir: [1, 0.06, 0.1], dist: 182, target: [0, 0, -19] } },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -54,7 +57,7 @@ export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  const F = makeFinish(M);
+  const F = makeFinish(M, renderer);
 
   const only = partsAsked();
   if (only) report.warnings.push(`only these parts were asked for: ${only.join(', ')}`);

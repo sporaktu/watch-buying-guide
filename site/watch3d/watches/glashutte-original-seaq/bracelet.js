@@ -6,7 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, roundPoly, polyArea, rng } from '../../kit/geo.js';
 import { normals2, occl, placed, polyGap } from '../../kit/link.js';
-import { BAND, solveBand, widthsAt, outerStart, outerBow, centreBow } from './band.js';
+import { BAND, solveBand, widthsAt, outerStart, outerBow, centreBow, crown } from './band.js';
 import { D, lugTop, underLugTop } from './dims.js';
 
 export const BRACELET = BAND;
@@ -211,15 +211,18 @@ export function meshes(name, list) {
 
 // ---------------------------------------------------------------- the links
 
-/** Side profile of a link: a bowed bar of radius r about its own centreline, with full round ends at uA and uB. */
-function capsule(bow, uA, uB, r, nb, nr, gap) {
-  const lean = (u) => Math.atan((bow(u + 1e-3) - bow(u - 1e-3)) / 2e-3), prof = [], part = [], tip = [], exact = [];
-  const push = (u, a, kind, t) => { exact.push([Math.cos(a), Math.sin(a)]); prof.push([u + r * Math.cos(a), bow(u) + r * Math.sin(a)]); part.push(kind); tip.push(t); };
-  const H = Math.PI / 2;
+/**
+ * Side profile of a link: a bowed bar of radius r about its own centreline, with full round ends at uA and uB. `over`
+ * is the line its outer face follows: the centreline's, bowed a little more, and the same at both ends.
+ */
+function capsule(bow, over, uA, uB, r, nb, nr, gap) {
+  const lean = (u, f = bow) => Math.atan((f(u + 1e-3) - f(u - 1e-3)) / 2e-3), prof = [], part = [], tip = [], exact = [];
+  const push = (u, a, kind, t, f = bow) => { exact.push([Math.cos(a), Math.sin(a)]); prof.push([u + r * Math.cos(a), f(u) + r * Math.sin(a)]); part.push(kind); tip.push(t); };
+  const H = Math.PI / 2, dB = lean(uB, over) - lean(uB), dA = lean(uA, over) - lean(uA);      // the rounds end where each face begins
   for (let i = 0; i < nb; i++) { const u = uA + (uB - uA) * i / nb; push(u, lean(u) - H, 'under', H); }
-  for (let i = 0; i < nr; i++) { const t = -H + Math.PI * i / nr; push(uB, lean(uB) + t, 'far', t); }
-  for (let i = 0; i < nb; i++) { const u = uB + (uA - uB) * i / nb; push(u, lean(u) + H, 'top', H); }
-  for (let i = 0; i < nr; i++) { const t = -H + Math.PI * i / nr; push(uA, lean(uA) + Math.PI + t, 'near', -t); }
+  for (let i = 0; i < nr; i++) { const t = -H + Math.PI * i / nr; push(uB, lean(uB) + t + dB * i / nr, 'far', t); }
+  for (let i = 0; i < nb; i++) { const u = uB + (uA - uB) * i / nb; push(u, lean(u, over) + H, 'top', H, over); }
+  for (let i = 0; i < nr; i++) { const t = -H + Math.PI * i / nr; push(uA, lean(uA) + Math.PI + t + dA * (1 - i / nr), 'near', -t); }
   // light reaches down between two round ends less and less toward the place where they all but touch
   return { prof, part, exact, nb, nr, grey: tip.map(t => occl(gap + 2 * r * (1 - Math.cos(t)))) };
 }
@@ -257,9 +260,11 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
 
   const S = { brushed: new Soup(), polished: new Soup(), shadow: new Soup() };
   const t = o.thickness / 2, span = o.pitch - (o.pinB - o.pinA), rnd = rng(39);
-  const outer = capsule(u => outerBow(u, o), t, o.outerLen - t, t, 6, 18, o.pitch - o.outerLen);
-  const centre = capsule(u => centreBow(u, o), 0, span, t, 8, 26, o.pinB - o.pinA - 2 * t);
-  const first = firstLink(outer, u => outerBow(u, o), t);
+  const outerTop = (u) => outerBow(u, o) + crown(u - o.outerLen / 2, o.outerLen / 2 - t, o);
+  const centreTop = (u) => centreBow(u, o) + crown(u - span / 2, span / 2, o);
+  const outer = capsule(u => outerBow(u, o), outerTop, t, o.outerLen - t, t, 10, 18, o.pitch - o.outerLen);
+  const centre = capsule(u => centreBow(u, o), centreTop, 0, span, t, 12, 26, o.pinB - o.pinA - 2 * t);
+  const first = firstLink(outer, outerTop, t);
   const dark = { skin: () => S.shadow, end0: S.shadow, end1: S.shadow };
 
   /** Places a link's frame: y from `from` along the band. The 6 o'clock half is the same half turned round z. */
@@ -398,7 +403,7 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
     }
   }
 
-  const made = meshes('bracelet', [['brushed', S.brushed, M.brushedAO], ['polished', S.polished, M.polishedAO], ['shadow', S.shadow, F.shadow]]);
+  const made = meshes('bracelet', [['brushed', S.brushed, M.brushedAO], ['polished', S.polished, F.bright || M.polishedAO], ['shadow', S.shadow, F.shadow]]);
   group.add(...made);
   summary.triangles = Object.values(S).reduce((a, s) => a + s.triangles, 0);
   summary.drawCalls = made.length;
