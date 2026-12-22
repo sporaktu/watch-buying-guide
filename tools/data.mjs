@@ -60,6 +60,10 @@ function shellFiles(PAGES, bad) {
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),
   ].sort();
   for (const f of files) if (!existsSync(path.join(site, f))) bad(`shell: ${f} is missing`);
+  for (const p of PAGES) {
+    const title = (/<title>([^<]*)<\/title>/.exec(readFileSync(path.join(site, p.path, 'index.html'), 'utf8')) || [])[1] || '';
+    if (p.title && !title.startsWith(p.title + ' — ')) bad(`${p.path}index.html: its title is "${title}", and js/pages.js says "${p.title}"`);
+  }
   // The worker is an ordinary script and can't read js/pages.js, so its own list is checked against it here.
   const [, own] = /^const OWN = \[([^\]]*)\];/m.exec(readFileSync(path.join(site, 'sw.js'), 'utf8')) || [];
   const want = PAGES.map((p) => `'${p.path}'`).join(', ');

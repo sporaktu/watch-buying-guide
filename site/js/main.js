@@ -30,6 +30,7 @@ const PART = ORDER[0];
 // before, not a new one. paged: the reader followed a page link.
 async function follow({y = null, back = y != null, paged} = {}){
   if (PART) await ensure(PART);
+  window.WBMTitle();   // Back and Forward change the path too
   const q = new URLSearchParams(location.search), at = parseSharePath(), part = location.hash.slice(1);
   // On a step taken before, the address is the whole of what the list showed (left out means as the page opens). On a new
   // one, a bare address keeps the filter the reader last used, and the address is made to say it.

@@ -14,6 +14,18 @@
     if (h && !/^(?:https?:|\/\/|\/)/.test(h)) el.setAttribute('href', new URL(h, location.href).pathname);
   }
 
+  // The tab's title says what a fresh load of the address would: a watch's name at its address, whichever size or watch the
+  // reader has gone to since; the title the page came with at its own address; what the page's own script says of the address
+  // (WBMTitleOf, brands.js); the site's name elsewhere. Every script that changes the path calls this right after.
+  const came = { path: location.pathname, title: document.title }, site = (document.querySelector('meta[property="og:site_name"]') || {}).content || document.title;
+  window.WBMTitle = () => {
+    const at = location.pathname, rel = at.startsWith(BASE) ? at.slice(BASE.length) : '';
+    const w = (window.WBMWatches || []).find(w => rel.replace(/\/$/, '') === 'watch/' + w.id);
+    const name = w ? w.pageName : window.WBMTitleOf && window.WBMTitleOf(rel);
+    const title = at === came.path && !w ? came.title : name ? `${name} — ${site}` : site;
+    if (document.title !== title) document.title = title;
+  };
+
   // The parts of the old page, by the page they are on now.
   const PARTS = {
     'how-to-buy/': ['guide'],

@@ -7,6 +7,7 @@ import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
 import { setAddress, urlOf, listPage } from './sections.js';
+import { PAGES } from './pages.js';
 import { data } from './data.js';
 
 // data/brands.json: the price tiers and their rows ([name, country, what it's known for, typical new price, standout
@@ -110,6 +111,11 @@ function write(later){
   clearTimeout(writeT);
   if (later) writeT = setTimeout(() => setAddress(listPage(), params()), 400); else setAddress(listPage(), params());
 }
+// The tab's title at an address the list, the map and a brand's page change to without a reload (WBMTitle, go.js).
+window.WBMTitleOf = rel => {
+  const m = /^brand\/([^/]+)\/$/.exec(rel), x = m && BRAND_INDEX.bySlug(decodeURIComponent(m[1]));
+  return x ? x.r[0] : (PAGES.find(p => p.path === rel) || {}).title;
+};
 const brandUrl = slug => `${SITE_BASE}brand/${encodeURIComponent(slug)}/`;
 function pushBrandPath(slug, push){
   clearTimeout(writeT);
@@ -119,6 +125,7 @@ function pushBrandPath(slug, push){
     if (push) history.pushState({ wbmBrand: slug || '' }, '', target);
     else history.replaceState(history.state, '', target);
   } catch (e) {}
+  window.WBMTitle();
 }
 addEventListener('popstate', () => clearTimeout(writeT));
 // A change to the filters starts the list again at its first page.

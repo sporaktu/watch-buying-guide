@@ -50,6 +50,7 @@ export function setAddress(page, params){
   const to = urlOf(page, params);
   if (to === location.pathname + location.search) return;
   try { history.replaceState(history.state, '', to); } catch (e) {}
+  window.WBMTitle();
 }
 // Which page's address the brand list's filters write.
 export const listPage = () => PAGE === 'map' || PAGE === 'brand' && parseSharePath().kind === 'map' ? 'map' : 'brands';
