@@ -79,6 +79,7 @@ window.WBMWatches = [
   { face: 'Silver Portugieser, seven days', id: 'portugieser-automatic-42', name: 'IWC Portugieser Automatic 42', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue gilt diver', id: 'baltic-aquascaphe-blue-gilt', name: 'Baltic Aquascaphe Classic Blue Gilt', builtBy: 'Claude Opus 5.6' },
   { face: 'Black dial, raised 3-6-9, day and date', id: 'damasko-dk36-2', name: 'Damasko DK36/2', builtBy: 'Claude Opus 5.6' },
+  { face: 'Matte black eight-sided dial', id: 'octo-finissimo', name: 'Bulgari Octo Finissimo Automatic', builtBy: 'Claude Opus 5.6' },
   { face: 'Ribbed white dial, blue batons', id: 'formex-essence-39-white', name: 'Formex Essence 39 Alpine White', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
