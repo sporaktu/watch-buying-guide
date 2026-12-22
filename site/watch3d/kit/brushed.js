@@ -13,6 +13,7 @@
 // Close up, the light on one scratch is a line far thinner than a pixel. Read at one point a pixel it is caught in one row
 // and missed in the next, and the grain breaks up into rows of dots. So GRAIN takes the scratches' slope over the whole
 // pixel, and WIDEN gives the slopes it averaged away back as a wider streak: the line stays whole, and as bright in all.
+// SHEEN does the same for the grey map, which holds the same scratches.
 //
 // It is a class and not an onBeforeCompile, because watches copy the kit's steel and put an onBeforeCompile of their own
 // on the copy; a copy of this one stays brushed. The shader's own text is changed once, behind BRUSHED_ROOM, so every
@@ -20,7 +21,11 @@
 // the console says so, which fails tools/watch3d-shots.sh.
 import * as THREE from '../vendor/three.module.js';
 
+const chunk = THREE.ShaderChunk;
 const TAPS = 13;
+// The room is never read sharper than this roughness. The display case's lamps are 70 times as bright as a wall: read
+// sharper, the edge of one showed as a faint weave on the scratches from 45 mm and nearer.
+const SOFTEST = 0.28;
 const KNEE = 1, TOP = 2.1;   // the light coming off the face, where 1 is a white wall; steel sends back about half
 
 /** The readings: x, how far the scratch's slope is from the face's, over the spread; y, the gap to the next one.
@@ -30,20 +35,35 @@ const taps = Array.from({ length: TAPS }, (_, i) => {
   return [at((i + 0.5) / TAPS), at(Math.min((i + 1) / TAPS, 0.97)) - at(Math.max(i / TAPS, 0.03))];
 });
 
-// The slope runs across the grain, so it is read along the one direction on the screen in which the grain changes fastest:
-// five points, half a pixel apart, the middle one counting most.
-const GRAIN = `
-#if defined( BRUSHED_ROOM ) && defined( USE_NORMALMAP_TANGENTSPACE )
-	{
-		vec2 px = dFdx( vNormalMapUv ), py = dFdy( vNormalMapUv ), rise = vec2( px.y, py.y );
+// A scratch runs along the grain, so a map is read along the one direction on the screen in which it changes fastest: seven
+// points, half a pixel apart, weighted by a bell of 0.8 pixel. Narrower, a slanting scratch goes from pixel to pixel in steps.
+const across = uv => `
+		vec2 px = dFdx( ${uv} ), py = dFdy( ${uv} ), rise = vec2( px.y, py.y );
 		vec2 pixel = ( px * rise.x + py * rise.y ) / max( length( rise ), 1e-9 );
 		vec4 sum = vec4( 0.0 );
-		for ( int i = - 2; i <= 2; i ++ ) {
-			vec3 grain = texture2D( normalMap, vNormalMapUv + pixel * 0.5 * float( i ) ).xyz * 2.0 - 1.0;
-			vec2 slope = grain.xy / max( grain.z, 0.05 ) * normalScale;
-			sum += vec4( slope, slope.y * slope.y, 1.0 ) * ( 3.0 - abs( float( i ) ) );
+		float all = 0.0;
+		for ( int i = - 3; i <= 3; i ++ ) {
+			float w = exp( - 0.195 * float( i * i ) );
+			vec2 at = ${uv} + pixel * 0.5 * float( i );
+			all += w;`;
+const SHEEN = `#if defined( BRUSHED_ROOM ) && defined( USE_MAP )
+	{${across('vMapUv')}
+			sum += texture2D( map, at ) * w;
 		}
-		sum /= sum.w;
+		diffuseColor *= sum / all;
+	}
+#else
+${chunk.map_fragment}
+#endif
+`;
+const GRAIN = `
+#if defined( BRUSHED_ROOM ) && defined( USE_NORMALMAP_TANGENTSPACE )
+	{${across('vNormalMapUv')}
+			vec3 grain = texture2D( normalMap, at ).xyz * 2.0 - 1.0;
+			vec2 slope = grain.xy / max( grain.z, 0.05 ) * normalScale;
+			sum += vec4( slope, slope.y * slope.y, 0.0 ) * w;
+		}
+		sum /= all;
 		normal = normalize( tbn * vec3( sum.xy, 1.0 ) );
 		brushedSpread = max( sum.z - sum.y * sum.y, 0.0 );
 	}
@@ -63,7 +83,7 @@ const PARS = `
 	const vec2 BRUSHED_TAPS[ ${TAPS} ] = vec2[ ${TAPS} ]( ${taps.map(t => `vec2( ${t[0].toFixed(5)}, ${t[1].toFixed(5)} )`).join(', ')} );
 	vec3 getBrushedRadiance( const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial m ) {
 		vec3 across = normalize( m.anisotropyT - normal * dot( m.anisotropyT, normal ) );
-		float along = pow2( m.roughness );
+		float along = max( pow2( m.roughness ), ${(SOFTEST ** 2).toFixed(4)} );
 		vec4 sum = vec4( 0.0 );
 		for ( int i = 0; i < ${TAPS}; i ++ ) {
 			vec3 n = normalize( normal + across * ( BRUSHED_TAPS[ i ].x * m.alphaT ) );
@@ -94,7 +114,6 @@ const HOLD = `
 
 const CALL = 'vec3 iblRadiance = getIBLAnisotropyRadiance( geometryViewDir, geometryNormal, material.roughness, material.anisotropyB, material.anisotropy );';
 
-const chunk = THREE.ShaderChunk;
 if (chunk.lights_fragment_maps.includes(CALL)) {
   chunk.lights_fragment_maps = chunk.lights_fragment_maps.replace(CALL, `#ifdef BRUSHED_ROOM
 			vec3 iblRadiance = getBrushedRadiance( geometryViewDir, geometryNormal, material );
@@ -102,6 +121,7 @@ if (chunk.lights_fragment_maps.includes(CALL)) {
 			${CALL}
 		#endif`);
   chunk.lights_physical_pars_fragment += PARS;
+  chunk.map_fragment = SHEEN;
   chunk.normal_fragment_maps += GRAIN;
   chunk.lights_physical_fragment += WIDEN;
   chunk.lights_fragment_end += HOLD;
