@@ -71,6 +71,21 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing opened with a US-dollar price; eBay (403), where used listings would be; Chrono24 and WatchCharts 403."}}
   ]
  },
+ "citizen-tsuyosa": {
+  "versions": {
+   "NJ0151-53M": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0151-53M.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56Z": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56Z.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56X": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56X.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56L": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56L.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56E": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56E.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56A": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56A.html", "date": "2026-12-22", "note": "Citizen was offering it at $396 that day."},
+   "NJ0150-56W": {"amount": 495, "by": "maker", "source": "Citizen", "url": "https://www.citizenwatch.com/us/en/product/NJ0150-56W.html", "date": "2026-12-22", "note": "Sold out on that day."}
+  },
+  "market": [
+   {"for": "the green and the black dial", "match": {"dial": ["green", "black"]}, "grey": {"low": 346.5, "high": 346.5, "basis": "asking", "count": 2, "source": "Jomashop", "url": "https://www.jomashop.com/citizen-tsuyosa-automatic-black-dial-mens-watch-nj0150-56e.html", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "eBay and Chrono24 refused (403) and Bezel had no page (404); no used listing could be opened."}},
+   {"for": "the other five dials", "match": {"dial": ["turquoise", "yellow", "blue", "white", "burgundy"]}, "grey": {"state": "unread", "date": "2026-12-22", "note": "No page of a dealer outside Citizen's network was opened for these."}, "used": {"state": "unread", "date": "2026-12-22", "note": "eBay and Chrono24 refused (403) and Bezel had no page (404); no used listing could be opened."}}
+  ]
+ },
  "damasko-dk36-2": {
   "amount": 3022, "by": "dealer", "source": "WatchMann", "url": "https://www.watchmann.com/proddetail.php?prod=DK362B", "date": "2026-12-22",
   "market": [
