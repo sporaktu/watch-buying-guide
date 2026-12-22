@@ -1268,11 +1268,13 @@ export async function mount(container, options = {}) {
         ui.classList.toggle('side', !!side);
         ui.style.left = side ? `${side.left}px` : '';
         ui.style.width = side ? `${side.panel}px` : '';
+        ui.classList.remove('tall');
         more.hidden = !full.on;
         if (watchRow) watchRow.hidden = !full.on;
         if (!full.on) closeWatches();
         syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
+        if (side && !choosing) ui.classList.toggle('tall', ui.offsetHeight > height - 16);
         leaveRoom();
         if (reframe() && ready && !raf && !disposed) redraw();
       };
