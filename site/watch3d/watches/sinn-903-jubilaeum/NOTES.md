@@ -127,7 +127,7 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 
 ## Measures
 
-3,717 lines of code in 18 files. On the bracelet the stage counts 696,810 triangles with the shadow pass, 146 draw calls and
+3,717 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 146 draw calls and
 16 textures; on the cordovan strap 473,450, 144 and 20.
 
 | Part | Triangles, without the shadow pass | Meshes |
@@ -147,3 +147,35 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 photograph, both scaled by the bezel's 41.0 mm: bezel to crown -0.1%, crown's edge +0.2%, pushers -0.1 and -0.6%, case at
 16 mm from the centre +1.8%, lugs +1.1 to +1.7%, bracelet at 27 mm -0.5 and -2.3%, at 32 mm -2.0%. From the page's nearer
 front camera the outer parts look up to 7% narrower, which is perspective.
+
+## Checks run on the finished watch
+
+On commit b799c5ea, 2026-12-22, with NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3.2), window 1440 x 900 at two pixels to one, clock 10:08:30.
+
+- Strict six views (`tools/watch3d-shots.sh`) on the bracelet, on the cordovan strap and at night: exit 0, no warnings. The same
+  run on a copy with the bezel 41.8 mm across: exit 1, "dims: the bezel is not 41.0 across".
+- `checkDims()` empty. Loop check passes (largest turn at a joint 10.7 degrees); with a link taken away it fails.
+- The bracelet's own checks (room between links 0.42 mm, smoothness of the tops 0.02 of the thickness, clasp to last links 0.42 mm)
+  pass, and each was seen to fail. The check that its pieces merge was never seen to fail.
+- GMT-Master II: 736,705 triangles and 253 draw calls, as before this watch.
+- Behaviour, by real pointer presses: live hands, small seconds on eighths of a second, start, stop, start again, no reset while
+  running, reset when stopped, column wheel turning, bezel held on both sides, movement moving, straps changed four times each with
+  the counts coming back the same.
+- The stopwatch by numbers in node: 17 checks.
+- Showing 2.3 to 2.4 s after the page is asked for. 60 frames a second while dragging, on both straps (the screen's own rate).
+- Flat still made by the software renderer. `?dial=sinn-903-ti-ii-jubilaeum` and `&gl=0` both load with a clean console.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
+
+Close-up cameras besides the page's six views, as azimuth, elevation, distance, then the point looked at (x, y, z):
+dial 0,0,78,0,0,6 · the 12 0,0,30,0,11,6 · script 20,20,30,0,5.5,6 · hands' centre -25,-30,30,0,1,6 · small seconds
+0,0,30,-8.3,0,6 · 12-hour counter 0,0,30,0,-8.07,6 · slide-rule ring 0,0,40,0,17,6 · flutes 90,5,40,20,6,7 · crown
+90,0,40,20,0,3 · pusher 75,25,45,19,8,3 · lug 60,20,60,13,18,3 · end link 30,50,50,0,22,2 · links from the side
+90,0,60,0,32,-12 · drape 90,0,150,0,0,-25 · clasp from outside 180,0,45,0,0,-55 · clasp from inside 0,0,45,0,0,-52
+(`?parts=bracelet,clasp`) · strap from the side 90,0,150,0,0,-25 · strap's top 20,30,70,0,32,-8 · pin buckle 180,0,60,0,4,-45. With only the head built
+(`?parts=case,bezel,dial,movement,back`): calibre 180,0,62,0,0,-4 · engraving 180,15,40,-12,14,-3 · column wheel
+180,5,30,7,6,-3 · balance 180,5,30,-7,6,-3 · rotor 180,0,34,0,-7,-3.
+
+## Not checked
+
+Firefox, Safari and a phone. How it looks once the brushed-steel change (pull request 92) is on main. The colours were set for the
+display-case light too, which pull request 88 makes the default, but the final six views are in today's default light.
