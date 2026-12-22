@@ -32,5 +32,3 @@ export function beanHalves(h, { n = 40, mirror = false } = {}) {
   const out = [half(1, -1), half(2, 1)].map(p => p.map(([x, y]) => [x * k, y * k]));
   return mirror ? out.map(p => p.map(([x, y]) => [-x, y]).reverse()).reverse() : out;
 }
-/** The whole bean's oval, half width and half height for a bean `h` high. */
-export const beanOval = (h) => [A * h / (2 * B), h / 2];

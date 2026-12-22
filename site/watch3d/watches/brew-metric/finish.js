@@ -16,7 +16,6 @@ export const COL = {
   white: 0xf0f0ee,      // the date's figures
   lume: 0xe9ead2,       // by day (239,240,208)
 };
-export const css = c => '#' + c.toString(16).padStart(6, '0');
 /** Night: no picture of it glowing was found, so the colour is an estimate from its cream-green daylight look. */
 export const GLOW = { color: '#5fe08a', strength: 0.7 };
 

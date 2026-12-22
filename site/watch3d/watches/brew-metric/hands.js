@@ -5,7 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, merge, insetPoly } from '../../kit/geo.js';
 import { D, DEG, polar } from './dims.js';
-import { Soup, UP } from './dial.js';
+import { Soup } from './dial.js';
 
 const SWEEP = { length: D.sweepL, tip: D.sweepW[1] };     // read at its own height of z 7.54
 const HAND = { edge: 0.045, soft: 0.02, floor: 0.06, lume: 0.115, end: 0.045, paint: 0.012 };   // [E] heights over the hand's underside; paint: the yellow's thickness

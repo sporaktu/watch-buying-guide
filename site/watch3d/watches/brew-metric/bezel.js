@@ -8,8 +8,8 @@ import { D, cushion, grow, deck } from './dims.js';
 import { lifted } from './finish.js';
 
 const EDGE = 0.07;                  // [E] the crisp polished line on every edge of the brushed steel
-const SEAT = [-0.62, 8.2];          // NOT IN DIMS: a bright line 0.2 wide just inside the crystal's bevel, retro-01 at 1:30 and retro-02; its height [E]
-// NOT IN DIMS: the wall's foot follows the deck down at 12 and 6 (retro-04, site-05), a black seam a tenth above it (site-19).
+const SEAT = [-0.62, 8.2];          // a bright line 0.2 wide just inside the crystal's bevel, retro-01 at 1:30 and retro-02; its height [E]
+// The wall's foot follows the deck down at 12 and 6 (retro-04, site-05), a black seam a tenth above it (site-19).
 const foot = (y) => deck(y) + 0.11;
 const GLASS = { top: 0.13, inner: 0.07 };                   // [E] reflection of the two faces; the photographs show the dial clear
 const STEPS = [36, 30], up = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
