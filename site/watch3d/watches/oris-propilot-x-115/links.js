@@ -47,21 +47,22 @@ export function bar(L, put, prof, x0, x1, { r = 1.5, fall = 0, outer = 1, edge =
   const n = prof.length, P = prof.map(q => q.p), d2 = P.map((p, i) => unit([P[(i + 1) % n][0] - p[0], P[(i + 1) % n][1] - p[1]])), out2 = d2.map(d => [d[1], -d[0]]);
   const vn = P.map((_, i) => { const a = (i + n - 1) % n, m = out2[a][0] * out2[i][0] + out2[a][1] * out2[i][1]; return m > 0.9 && prof[a].k === prof[i].k ? unit([out2[a][0] + out2[i][0], out2[a][1] + out2[i][1]]) : null; });
   const inset = (i) => { const a = (i + n - 1) % n, m = 1 + out2[a][0] * out2[i][0] + out2[a][1] * out2[i][1], k = 1 / Math.max(0.35, m); return [-(out2[a][0] + out2[i][0]) * k, -(out2[a][1] + out2[i][1]) * k]; };
-  const ins = P.map((_, i) => inset(i));
+  const ins = P.map((_, i) => inset(i)), run = [0]; P.forEach((p, i) => { const q = P[(i + 1) % n]; run.push(run[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); });   // the brushing follows the outline
   const drop = (z, f) => { const w = Math.min(1.1, Math.max(0, (z + r) / (2 * r))); return z - fall * f * w; };
   // columns: [share of the way across, inset of the profile]
   const col = [], w0 = x1(0) - x0(0); if (edge[0]) col.push([0, edge[0]]); col.push([edge[0] / w0, 0], [1 - edge[1] / w0, 0]); if (edge[1]) col.push([1, edge[1]]);
   const pt = (i, c) => { const s = P[i][0] + ins[i][0] * c[1], z0 = P[i][1] + ins[i][1] * c[1], a = x0(P[i][0]), b = x1(P[i][0]), x = a + (b - a) * c[0]; return { x, s, z: drop(z0, outer > 0 ? c[0] : 1 - c[0]) }; };
   const o3 = put(0, 0, 0), ex = put(1, 0, 0).map((v, k) => v - o3[k]), es = put(0, 1, 0).map((v, k) => v - o3[k]), ez = put(0, 0, 1).map((v, k) => v - o3[k]);
   const turn = (v) => [0, 1, 2].map(k => ex[k] * v[0] + es[k] * v[1] + ez[k] * v[2]);
-  const push = (O, q, nn) => { O.P.push(...put(q.x, q.s, q.z)); O.N.push(...turn(nn)); O.U.push((q.s + at * 3.7) / BRUSH_TILE, (q.x + q.z * 0.7 + at * 2.3) / BRUSH_TILE); };
+  const push = (O, q, nn, l) => { O.P.push(...put(q.x, q.s, q.z)); O.N.push(...turn(nn)); O.U.push((l + at * 3.7) / BRUSH_TILE, (q.x + at * 2.3) / BRUSH_TILE); };
   for (let c = 0; c + 1 < col.length; c++) {
     const side = (c === 0 && edge[0]) ? -1 : (c === col.length - 2 && edge[1]) ? 1 : 0, lean = side * 0.7;
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, O = side || prof[i].k === 'edge' ? L.edge : L.ti, a = pt(i, col[c]), b = pt(i, col[c + 1]), e = pt(j, col[c + 1]), f = pt(j, col[c]);
       const slope = side ? 0 : (b.z - a.z) / (b.x - a.x || 1);
       const nr = (v) => { const m = v || out2[i]; return unit(side ? [lean, m[0] * 0.71, m[1] * 0.71] : [-slope * m[1], m[0], m[1]]); }, na = nr(vn[i]), nb = nr(vn[j]);
-      push(O, a, na); push(O, e, nb); push(O, b, na); push(O, a, na); push(O, f, nb); push(O, e, nb);
+      const l0 = run[i], l1 = run[i + 1];
+      push(O, a, na, l0); push(O, e, nb, l1); push(O, b, na, l0); push(O, a, na, l0); push(O, f, nb, l1); push(O, e, nb, l1);
     }
   }
   for (const [k, c, s] of [[0, col[0], -1], [1, col.at(-1), 1]]) {

@@ -41,7 +41,8 @@ export function makeFinish(M) {
   F.gilt = new THREE.MeshPhysicalMaterial({ color: COL.gilt, metalness: 1, roughness: 0.26 });            // wheels' faces
   F.giltEdge = new THREE.MeshPhysicalMaterial({ color: 0xe8c77c, metalness: 1, roughness: 0.14 });        // teeth, balance rim
   F.fin = makeFinishes(M);                                              // the kit's movement finishes: F.fin.ruby, F.fin.grain() ...
-  F.laser = new THREE.MeshPhysicalMaterial({ color: 0x4c4a48, metalness: 0.6, roughness: 0.55 });         // LIFT, burnt grey into the clasp's cover
+  F.laser = new THREE.MeshPhysicalMaterial({ color: 0x67656a, metalness: 0.6, roughness: 0.55 });         // LIFT, burnt grey into the clasp's cover
+  F.laserEdge = new THREE.MeshPhysicalMaterial({ color: 0x37353a, metalness: 0.5, roughness: 0.6 });      // and its darker outline
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.55 });
   F.ink = new THREE.MeshStandardMaterial({ color: COL.ink, metalness: 0.2, roughness: 0.7 });
   F.lume = M.lume.clone();

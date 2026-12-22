@@ -57,7 +57,7 @@ export function buildClasp({ F, report }) {
 
   // --- the frame between the rails, dark under the cover, seen from the wrist's side
   const deck = (u0, u1, h0, h1, w) => solid([plane([0, 0, -1], -(z0 - h1), { grain: along }), low(h0), plane([0, 1, 0], u1), plane([0, -1, 0], -u0), plane([1, 0, 0], w), plane([-1, 0, 0], w)], { bevel: 0.08 });
-  put(deck(-6.5, 8.6, -1.2, -0.3, 6.9));
+  put(deck(-6.5, 10.6, -1.2, -0.3, 6.3));
 
   // --- the cross piece (12) and the arch (6): bars like a link's, held level
   const all = lists(), bends = { bendA: linkBends(L)[N - 1].bendB, bendB: 0 }, v = linkSides(L, N - 1), flat = { ...v, top: v.top, under: v.under };
@@ -73,12 +73,12 @@ export function buildClasp({ F, report }) {
   bar(all, place[0], arm, k(-xout), k(-xin), { fall: BAND.fall, outer: -1, edge: [0.1, 0], at: 25 });
   bar(all, place[0], cross, k(-xin), k(xin), { edge: [0, 0], at: 23, caps: [false, false] });
   // 6: the arch's arms, each with a second facet that runs down under the rails
-  const armSix = side(flat, r, bends, 9, 'round', 2.2, { bright: 'a', bevel: 0.5 });
+  const armSix = side(flat, r, bends, 9, 'round', 1.98, { bright: 'a', bevel: 0.5 });
   bar(all, place[1], armSix, k(xin + BAND.rowGap), k(xout), { fall: BAND.fall, outer: 1, edge: [0.06, 0], at: 31, caps: [true, true] });
   bar(all, place[1], armSix, k(-xout), k(-xin - BAND.rowGap), { fall: BAND.fall, outer: -1, edge: [0, 0.06], at: 35, caps: [true, true] });
   for (const s of [1, -1]) {
-    const q = (x, u, h) => W(s * x, -head + u, h), inside = q((xin + xout) / 2, 3.2, 0), a = 2.15;
-    put(solid([planeOf(q(xin, a, r), q(xout, a, r - BAND.fall), q(xout, 5.4, -0.9), inside, { grain: along }), planeOf(q(xin, a, r), q(xin, 5.2, 0.9), q(xout, 5.4, -0.9), inside, { grain: along }),
+    const q = (x, u, h) => W(s * x, -head + u, h), inside = q((xin + xout) / 2, 3.2, 0), a = 1.75, t = flat.top(a);
+    put(solid([planeOf(q(xin, a, t), q(xout, a, t - BAND.fall * 0.98), q(xout, 5.4, -0.9), inside, { grain: along }), planeOf(q(xin, a, t), q(xin, 5.2, 0.9), q(xout, 5.4, -0.9), inside, { grain: along }),
       plane([s, 0, 0], xout, { grain: along }), plane([-s, 0, 0], -(xin + BAND.rowGap), { grain: along }), plane([0, -1, 0], head - a + 0.02, { hide: true }), plane([0, 1, 0], -head + 5.6, { grain: [1, 0, 0] }), low(-r, {})], { bevel: 0.09 }));
     sideScrew(all, place[0], s * xout, 0.1, -0.35, s, { deg: 62 }); sideScrew(all, place[1], s * xout, 0.1, -0.35, s, { plain: true });
   }
@@ -113,23 +113,25 @@ export function buildClasp({ F, report }) {
   const far = path[n - 1], roll = new THREE.CylinderGeometry(0.85, 0.85, 2 * C.bladeW, 28, 1); roll.rotateZ(Math.PI / 2); roll.translate(...W(0, far[0] + 0.3, far[1] - 0.45)); blade.push(roll.toNonIndexed());
   const flatten = (g) => { const q = g.index ? g.toNonIndexed() : g; for (const a of Object.keys(q.attributes)) if (!['position', 'normal', 'uv'].includes(a)) q.deleteAttribute(a); return q; };
 
-  // --- LIFT, on the facet between the cover's two breaks; reads with 12 up, seen from outside
-  const cap = 2.35, total = WIDE.reduce((a, b) => a + b, 0) + 3 * SPACE, sw = 0.34, pen = [], tilt = [C.crease - C.fold, C.hTop - C.hFold], tl = Math.hypot(...tilt), uc = (C.crease + C.fold) / 2, hc = (C.hTop + C.hFold) / 2;
-  const spot = (a, b) => W(-a, uc + b * tilt[0] / tl - 0.014 * tilt[1] / tl, hc + b * tilt[1] / tl + 0.014 * tilt[0] / tl);
-  let x = -total / 2;
-  LIFT.forEach((strokes, i) => {
-    for (const line of strokes) for (let j = 0; j + 1 < line.length; j++) {
-      const a = [(line[j][0] + x) * cap * 0.98, (line[j][1] - 0.5) * (cap - sw)], b = [(line[j + 1][0] + x) * cap * 0.98, (line[j + 1][1] - 0.5) * (cap - sw)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l * sw / 2, (b[1] - a[1]) / l * sw / 2];
-      const q = [[a[0] - d[0] + d[1], a[1] - d[1] - d[0]], [b[0] + d[0] + d[1], b[1] + d[1] - d[0]], [b[0] + d[0] - d[1], b[1] + d[1] + d[0]], [a[0] - d[0] - d[1], a[1] - d[1] + d[0]]].map(p => spot(...p));
-      for (const m of [0, 1, 2, 0, 2, 3]) pen.push(...q[m]);
-    }
-    x += WIDE[i] + SPACE;
-  });
-  const text = new THREE.BufferGeometry(); text.setAttribute('position', new THREE.Float32BufferAttribute(pen, 3)); text.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pen.length / 3 * 2), 2)); text.computeVertexNormals();
+  // --- LIFT, on the facet between the cover's two breaks; reads with 12 up, seen from outside. Mid grey with a darker outline
+  const cap = 2.3, total = WIDE.reduce((a, b) => a + b, 0) + 3 * SPACE, tilt = [C.crease - C.fold, C.hTop - C.hFold], tl = Math.hypot(...tilt), uc = (C.crease + C.fold) / 2, hc = (C.hTop + C.hFold) / 2;
+  const word = (sw, lift, m) => {
+    const pen = [], spot = (a, b) => W(-a, uc + b * tilt[0] / tl - lift * tilt[1] / tl, hc + b * tilt[1] / tl + lift * tilt[0] / tl); let x = -total / 2;
+    LIFT.forEach((strokes, i) => {
+      for (const line of strokes) for (let j = 0; j + 1 < line.length; j++) {
+        const a = [(line[j][0] + x) * cap, (line[j][1] - 0.5) * (cap - 0.36)], b = [(line[j + 1][0] + x) * cap, (line[j + 1][1] - 0.5) * (cap - 0.36)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), h = sw / 2, c = h * 0.55, d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
+        const at = (p, u, v) => spot(p[0] + d[0] * u - d[1] * v, p[1] + d[1] * u + d[0] * v), q = [at(a, -h, -h + c), at(a, -h + c, -h), at(b, h - c, -h), at(b, h, -h + c), at(b, h, h - c), at(b, h - c, h), at(a, -h + c, h), at(a, -h, h - c)];
+        for (let k = 1; k < 7; k++) for (const o of [0, k, k + 1]) pen.push(...q[o]);
+      }
+      x += WIDE[i] + SPACE;
+    });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pen, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pen.length / 3 * 2), 2)); g.computeVertexNormals();
+    const o = new THREE.Mesh(g, m); o.receiveShadow = true; group.add(o);
+  };
+  word(0.43, 0.014, F.laserEdge); word(0.31, 0.028, F.laser);
 
   const add = (list, m, cast = true) => { const o = new THREE.Mesh(merge(list.map(flatten)), m); o.castShadow = cast; o.receiveShadow = true; group.add(o); };
   add([...faces, ...blade], F.ti); add(edges, F.edge, false); add(dark, F.gap, false);
-  const mark = new THREE.Mesh(text, F.laser || F.ink); mark.receiveShadow = true; group.add(mark);
   for (const m of meshes(all, F, 'clasp')) group.add(m);
   if (report) {
     const gap = 2 * head - (head + C.free) * 1 - (head - C.railEnd);

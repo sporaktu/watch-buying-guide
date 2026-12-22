@@ -58,7 +58,7 @@ export function buildCase({ F, frozen, state }) {
   add(merge([...faces, lathe([[[BODY_R, BODY_LOW + 0.08], [BODY_R, D.bezelLowZ - 0.1]]], { segs: 200 }).toNonIndexed()]), F.ti);
   add(merge([...edges, lathe([[[BODY_R - 0.08, BODY_LOW], [BODY_R, BODY_LOW + 0.08]]], { segs: 200 }).toNonIndexed()]), F.edge);
   add(lathe([[[20.3, BODY_LOW], [BODY_R - 0.08, BODY_LOW]], [[BODY_R, D.bezelLowZ - 0.1], [BODY_R - 0.3, D.bezelLowZ - 0.02], [18, D.bezelLowZ - 0.02]]], { segs: 160 }), F.tiBlast);
-  add(lathe([[[17.15, D.flangeTopZ], [17.15, 1.2]].map(([r, z]) => [r, z])], { segs: 120 }), F.gap, group, false);
+  add(lathe([[[17.15, D.flangeTopZ], [17.15, 0.2]]], { segs: 120 }), F.gap, group, false);
 
   // --- crown: 20 flats and grooves, a chamfer the grooves run out on, a sunk face with the raised name. Built about +z.
   const crown = new THREE.Group(), spin = new THREE.Group(), L = D.crownX1 - D.crownX0, T = D.crownFaceX - D.crownX0, R = D.crownR, r = D.crownFaceR;
