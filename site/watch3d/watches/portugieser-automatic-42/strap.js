@@ -466,7 +466,7 @@ function paint(strip, tiles, maps, tone) {
       const kd = min(1, max(dark[d] * v, g) + 0.1 * f + 0.22 * fold + 0.25 * line[b] * s * fd[x]);
       for (let c = 0; c < 3; c++) maps.colour[o + c] = srgb[(Q * clamp(mix(top[c] * m, deep[c], kd), 0, 1)) | 0];
       maps.colour[o + 3] = 255;
-      maps.surface[o] = 255 * min(1 - shut[d] * v, 1 - 0.6 * g) * (1 - 0.25 * fold); maps.surface[o + 1] = 255 * min(1, 0.36 + max((rough[e] - 0.36) * fd[x], 0.3 * dark[d] * v) + 0.06 * f + 0.1 * fold + 0.25 * g); maps.surface[o + 2] = 0; maps.surface[o + 3] = 255;
+      maps.surface[o] = 255 * min(1 - shut[d] * v, 1 - 0.6 * g) * (1 - 0.25 * fold); maps.surface[o + 1] = 255 * min(1, 0.27 + max((rough[e] - 0.36) * fd[x], 0.3 * dark[d] * v) + 0.06 * f + 0.1 * fold + 0.25 * g); maps.surface[o + 2] = 0; maps.surface[o + 3] = 255;
     }
   }
   // the holes themselves: nothing is drawn inside the rim
@@ -675,13 +675,13 @@ export async function buildStrap({ M, report, model }) {
   const srgb = Uint8Array.from({ length: 4096 }, (_, i) => { const v = i / 4095; return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
   // NOT IN DIMS: finish.js's colours come out a shade too bright and too blue under both lights, so they are taken down and greyed here
   const grey = ([a, b, c], k) => { const m = 0.3 * a + 0.55 * b + 0.15 * c; return [mix(a, m, k), mix(b, m, k), mix(c, m, k)]; };
-  const blue = look.top !== LOOK.gold.strap.top, tone = { top: grey(lin(look.top, blue ? 0.66 : 0.8), 0.2), deep: lin(look.deep, 0.5), srgb }, tiles = skinTiles();
+  const blue = look.top !== LOOK.gold.strap.top, tone = { top: grey(lin(look.top, blue ? 0.46 : 0.6), 0.2), deep: lin(look.deep, 0.5), srgb }, tiles = skinTiles();
   for (const st of strips) { paint(st, tiles, maps, tone); await new Promise(done => setTimeout(done, 0)); }   // let the page breathe between strips
   const inStrip = (st) => (p, x, out) => { out[0] = (p - st.p0) / (st.p1 - st.p0); out[1] = (st.row + (x + st.X) / (2 * st.X) * st.rows) / AH; };
   const [stA, stB, stS, stK] = strips;
 
   const colourMap = dataMap(maps.colour, AW / 2, AH / 2, aniso, { srgb: true }), normalMap = dataMap(maps.normal, AW, AH, aniso), surfaceMap = dataMap(maps.surface, AW / 2, AH / 2, aniso);
-  const leather = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: colourMap, normalMap, roughnessMap: surfaceMap, aoMap: surfaceMap, roughness: 1, metalness: 0, ior: 1.58, alphaTest: 0.5 });
+  const leather = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: colourMap, normalMap, roughnessMap: surfaceMap, aoMap: surfaceMap, roughness: 1, metalness: 0, ior: 1.75, specularColor: blue ? new THREE.Color(0.74, 0.84, 1) : new THREE.Color(0.8, 0.85, 0.95), alphaTest: 0.5 });   // what it mirrors is tinted: on IWC's picture the leather's highlights are (149, 160, 180), blue-grey, under white lamps
   leather.name = 'strap leather'; leather.userData.sparkle = { room: 'sharp', strength: 0.8 };
   const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.edge), roughness: 0.46, metalness: 0 }); edge.name = 'strap edge';
   const liningOf = (name, maps, more) => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, ...maps, roughness: 0.62, metalness: 0, ...more }); m.name = name; return m; };
