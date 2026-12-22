@@ -15,6 +15,8 @@ How far to trust each part of this document:
 
 Conventions the kit assumes: units are millimetres, the dial faces +Z, 12 o'clock is +Y, 3 o'clock is +X, and z = 0 is the underside of the mid-case.
 
+The button and panel for a watch sold in several versions are called **Configure** on the site since 22 December 2026. Older notes, and the playbook, call it the Options button or the options panel. The code keeps its names (`about.options`, `kit/options.js`).
+
 ## Start here: the four faults to prevent
 
 An earlier attempt at this brief without the kit produced a convincing head and four faults. Each has one cause.
