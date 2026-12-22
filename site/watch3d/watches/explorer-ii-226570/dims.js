@@ -138,9 +138,10 @@ export function underLugTop(y, depth) {
   return [y + (s / l) * depth, lugTop(y) - (1 / l) * depth];
 }
 
-/** Underside of the lugs: flat under the case, then curving down to the tip. */
+/** Underside of the lugs: flat under the case, bending down over 7 mm from y 12, then straight to the tip. */
 export function lugUnder(y) {
-  return D.lugTipUnder * clamp0((Math.abs(y) - 13) / (D.lugTipY - 13)) ** 1.2;
+  const bend = (t) => (t < 7 ? t * t / 14 : t - 3.5);
+  return D.lugTipUnder * bend(clamp0(Math.abs(y) - 12)) / bend(D.lugTipY - 12);
 }
 
 /** Half width of the case at y without the crown guards: one curve fitted to the maker's outline within 0.04. */

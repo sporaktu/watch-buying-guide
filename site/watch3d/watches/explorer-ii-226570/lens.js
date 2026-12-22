@@ -31,6 +31,7 @@ const FOCUS = 9.15;
 const DEEP = 1.14;
 // Estimate: further off, the shift grows less, as light bends more on entering the sapphire. No untouched picture shows it.
 const EASE = 0.35;
+const SEEN = 8;        // up to 60 degrees off, and from any distance, the lens never shows what lies further than this from its middle
 const FRONT = 168;     // the eye's height in the stage's front view, where the date must stand as the maker's picture has it
 
 const zoom = (z) => 1 / (1 - (RIM_Z - z) / FOCUS);
@@ -87,26 +88,53 @@ function through(m, inside, uniforms) {
 }
 
 /**
+ * A mesh's geometry without the triangles the lens can never show, on the same corners; null if none is left. `turns`: it is
+ * a hand's, so only what lies near the hand's axis is sure never to come under the lens. A small still mesh is kept whole:
+ * the plate must fill the lens from the flattest angles too. boundingBox is that of what is left.
+ */
+function within(o, turns) {
+  const g = o.geometry, p = g.attributes.position, index = g.index, n = index ? index.count : p.count;
+  const kept = [], box = new THREE.Box3(), one = new THREE.Box3(), v = new THREE.Vector3();
+  for (let i = 0; i < n; i += 3) {
+    const at = [i, i + 1, i + 2].map(k => index ? index.getX(k) : k);
+    let far = 0;
+    one.makeEmpty();
+    for (const k of at) { v.fromBufferAttribute(p, k); far = Math.max(far, Math.hypot(v.x, v.y)); one.expandByPoint(v); }
+    const x = o.position.x - D.lensX, aside = Math.hypot(Math.max(one.min.x + x, 0, -one.max.x - x), Math.max(one.min.y, 0, -one.max.y));
+    if (turns ? far > D.lensX - SEEN : n < 3000 || aside < SEEN) { kept.push(...at); box.union(one); }
+  }
+  if (!kept.length) return null;
+  const cut = new THREE.BufferGeometry();
+  for (const [name, a] of Object.entries(g.attributes)) cut.setAttribute(name, a);
+  cut.setIndex(kept);
+  cut.boundingBox = box;
+  return cut;
+}
+
+/**
  * Splits the meshes of the dial and the hands into what is seen beside the lens and what is seen through it. `watch` is the
  * group all parts are in. Call it when both are built: neither may change a mesh's material afterwards (moving, turning and
- * hiding a mesh are fine). userData.lens on a mesh: 'none' leaves it alone, 'beside' gives it no copy inside.
+ * hiding a mesh are fine). userData.lens on a mesh: 'none' leaves it alone, 'beside' gives it no copy inside. The copies cast
+ * no shadow: a hand's shadow on the dial is the one the hand itself throws.
  * tick(camera) runs every frame, after the hands have moved. A hand's copy is drawn only while the hand can be seen inside.
  */
 export function buildLens({ watch, dial, hands, report }) {
   const uToWatch = { value: new THREE.Matrix4() }, uFromWatch = { value: new THREE.Matrix4() }, whole = { value: 0 };
   const place = () => { uFromWatch.value.copy(watch.matrixWorld); uToWatch.value.copy(watch.matrixWorld).invert(); };
-  const copies = [];     // [copy, the mesh's own box, its middle height] of every hand
+  const copies = [];     // [copy, the box of what it draws, in the hand's own axes]
+  let triangles = 0;
   for (const part of [dial, hands]) {
     if (!part) continue;
     const uniforms = { uToWatch, uFromWatch, uWhole: part === hands ? whole : { value: 0 } }, made = new Map(), list = [];
     const split = (m) => { if (!made.has(m)) made.set(m, [through(m, false, uniforms), through(m, true, uniforms)]); return made.get(m); };
     part.traverse(o => { if (o.isMesh && o.userData.lens !== 'none') list.push(o); });
     for (const o of list) {
-      const [beside, inside] = split(o.material);
+      const [beside, inside] = split(o.material), seen = o.userData.lens !== 'beside' && within(o, part === hands);
       o.material = beside;
       o.onBeforeRender = place;   // the watch may have been turned since the tick
-      if (o.userData.lens === 'beside') { inside.dispose(); continue; }
-      const copy = new THREE.Mesh(o.geometry, inside);
+      if (!seen) continue;
+      const copy = new THREE.Mesh(seen, inside);
+      copy.castShadow = false;
       copy.name = `${o.name}, enlarged`;
       copy.receiveShadow = o.receiveShadow;
       copy.renderOrder = o.renderOrder;
@@ -114,7 +142,8 @@ export function buildLens({ watch, dial, hands, report }) {
       copy.raycast = () => {};        // and is not there to be touched
       copy.onBeforeRender = place;
       o.add(copy);
-      if (part === hands) { o.geometry.computeBoundingBox(); copies.push([copy, o.geometry.boundingBox]); }
+      triangles += seen.index.count / 3;
+      if (part === hands) copies.push([copy, seen.boundingBox]);
     }
   }
 
@@ -141,6 +170,6 @@ export function buildLens({ watch, dial, hands, report }) {
   };
   let onDial = 0;
   if (dial) dial.traverse(o => { if (/, enlarged$/.test(o.name)) onDial++; });
-  report.lens = { date: +zoom(D.dialZ - 0.26).toFixed(3), dialFace: +zoom(D.dialZ).toFixed(3), dial: onDial, hands: copies.length, drawn: onDial };
+  report.lens = { date: +zoom(D.dialZ - 0.26).toFixed(3), dialFace: +zoom(D.dialZ).toFixed(3), dial: onDial, hands: copies.length, triangles, drawn: onDial };
   return { tick };
 }

@@ -205,7 +205,7 @@ function buildShells() {
   // the cover's face stops at the rim of the thumb hollow, whose floor is a surface of its own, so the rim is a clean edge
   brushed.push(lidTop(() => true, q => (inBowl(q.x) ? Math.max(bowlRim(q.x, 0.06), a0 + j) : a0 + j + q.d), q => a1 - r - q.d, 22, foot));
   // from dark at the joint, under the coronet's foot, to light at the rim, with a fine polished line round the rim
-  const shade = (x, s) => 0.2 + 0.85 * smooth(-0.15, 1, (Math.hypot(x, s - BOWL.at) - (BOWL.line - BOWL.at) * 0.96) / (BOWL.r - (BOWL.line - BOWL.at)));
+  const shade = (x, s) => 0.14 + 0.88 * smooth(-0.1, 1.15, (Math.hypot(x, s - BOWL.at) - (BOWL.line - BOWL.at) * 0.96) / (BOWL.r - (BOWL.line - BOWL.at)));
   const bowl = COLS.filter(q => inBowl(q.x)), beside = COLS.filter(q => !inBowl(q.x) && Math.abs(q.x) < BOWL.half + 0.21);
   gleam.push(surface([...bowl, ...beside].sort((p, q) => p.x - q.x).map((q) => {
     const on = inBowl(q.x), s0 = on ? Math.max(BOWL.line, bowlRim(q.x, -0.05)) : a0 + j, s1 = on ? Math.max(BOWL.line, bowlRim(q.x, 0.06)) : a0 + j;
@@ -231,7 +231,7 @@ function buildShells() {
   }
   edges.push(wallAlong(endPath(-1, a0, j, x => topAt(x) - bowlDepth(x, a0 + j)), C.under, joint, 0.4, 1), wallAlong(endPath(1, b1, j), C.under, joint, 0.4, 1));
   // the cover's cut end: open over the link's centre bar, whose round runs in under it, and closed behind its two outer bars
-  const open = rowsAt(BAND.widthClasp)[1].x1 + 0.09, col = COLS.map(q => q.x).filter(x => x > open)[0], cut12 = (k) => 0.55 + 0.45 * smooth(0.3, 0.8, k);
+  const open = rowsAt(BAND.widthClasp)[1].x1 + 0.09, col = COLS.map(q => q.x).filter(x => x > open)[0], cut12 = (k) => 0.3 + 0.7 * smooth(0.45, 0.85, k);
   edges.push(wallAlong(endPath(1, a1, r, topAt, x => Math.abs(x) <= col + 1e-9), C.under, () => 0.95, 0.5, 2));
   for (const sg of [-1, 1]) {
     edges.push(wallAlong(endPath(1, a1, r, topAt, x => sg * x >= col - 1e-9), END_LOW, (q, k) => cut12(k), 0.5, 5));
@@ -289,13 +289,13 @@ function buildCoronet() {
 }
 
 /**
- * A STATED TRICK, as on the crown: the coronet mirrors a small room of its own. Pale straight out (-z), so its flat top reads as
- * polished steel; then a dark ring; and round the sides bright toward 12 and 9 and dark toward 6 and 3, which draws its edges.
+ * A STATED TRICK, as on the crown: the coronet mirrors a small room of its own. Pale straight out (-z) and as far
+ * as 55 degrees off that, so its flat top stays the lightest thing on the catch as the watch turns; then a dark ring; and round the sides bright toward 12 and 9 and dark toward 6 and 3, which draws its edges.
  */
 function coronetLight(x, y, z) {
-  const off = Math.acos(clamp01(-z)) * 180 / Math.PI, side = 0.1 + 0.95 * smooth(-0.35, 0.5, 0.75 * y - 0.55 * x);
-  const v = 0.9 - 0.72 * smooth(32, 40, off);
-  return v + (side - v) * smooth(52, 64, off);
+  const off = Math.acos(clamp01(-z)) * 180 / Math.PI, side = 0.3 + 0.75 * smooth(-0.35, 0.5, 0.75 * y - 0.55 * x);
+  const v = 0.92 - 0.12 * smooth(20, 55, off) - 0.55 * smooth(58, 66, off);
+  return v + (side - v) * smooth(76, 88, off);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -388,7 +388,7 @@ export async function buildClasp({ M, F, renderer, report }) {
 
   // --- the wrist side: the second blade inside the first, and the hinges
   { const b = box([-B.inner[0] + 0.12, B.inner[0] - 0.12], [-2, B.end - 0.1], [B.sheet + 0.06, B.rail - 0.02], 0.1, { rim: true }); satin.push(b.top, b.floor); polished.push(b.sides); }
-  dark.push(face(2, 1, (u, v) => [(2 * v - 1) * (B.inner[0] - 0.02), B.end - 0.2 + (B.fold - B.end) * u, B.sheet + 0.2], [0, 0, -1]));   // what the slot at the fold looks into
+  inside.push(face(2, 1, (u, v) => [(2 * v - 1) * (B.inner[0] - 0.02), B.end - 0.2 + (B.fold - B.end) * u, B.sheet + 0.2], [0, 0, -1], (u) => 0.12 + 0.2 * u));   // what the slot at the fold looks into
   polished.push(barrel(B.hinge, B.wrist + 0.85, 0.72, B.inner[1] - 0.02), barrel(B.fold, B.wrist + 0.625, 0.56, B.inner[0] - 0.02), barrel(-2.5, -1.62, 0.6, XI - 0.1), barrel(8, 0, 0.8, XI - 0.1));
 
   // In node there is no renderer and no room: the checks then run on the shapes alone.

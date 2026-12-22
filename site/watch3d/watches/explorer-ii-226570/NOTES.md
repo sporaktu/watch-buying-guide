@@ -20,7 +20,18 @@ OPEN: who did what, how long.
 
 ## What is modelled
 
-OPEN: filled in when the parts are back.
+- `case.js`, `crown.js`: monobloc case with brushed lug tops, one tall polished flank, crown guards with their hollow, spring-bar slots; the
+  crown with 24 sharp flutes, a polished end disc and a raised coronet with a bar under it.
+- `bezel.js`: the fixed bezel, brushed outward from the centre, a polished ring inside and a polished wall outside; figures and triangles are
+  cut 0.14 mm into the steel and filled black.
+- `crystal.js`, `lens.js`: the sapphire with its edge and the Cyclops, which enlarges what is seen through it.
+- `dial.js`, `coronet.js`: white dial with printed track and text, twelve o'clock triangle, rounds and batons standing in black frames, the
+  sunk date window, and the engraved inner ring.
+- `hands.js`: hour hand with the three-part disc, orange 24-hour hand, minute and seconds hands, each a separate solid with its lume.
+- `bracelet.js`, `end-link.js`: three-row Oyster, six full links and a short one on the 12 side, five on the 6 side, solid end links, slotted
+  screws in the removable links and plain pins in the others.
+- `clasp.js`: the closed Oysterlock: main cover, safety catch with its inset block, raised coronet over a scooped hollow, the blade behind.
+- `back.js`: the plain screwed back: brushed ring, 154 fine flutes, polished bevel, brushed flat centre.
 
 ## Wording on the watch
 
