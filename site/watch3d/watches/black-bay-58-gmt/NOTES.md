@@ -90,7 +90,8 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 - The inner ring round the dial is a real cone, but the marks it mirrors are painted on it.
 - The polished sides (case flanks, link sides, clasp sides) mirror the kit's studio with a round pale card added at each
   side of the watch (`flankRoom` in `finish.js`). The studio's own walls end just below the crown, which left the half of
-  the flank towards 6 o'clock black. The display-case light puts its own room in place of it.
+  the flank towards 6 o'clock black. In that room the studio's strong strip behind the watch is turned down to 14%, because
+  from three-quarters it filled the whole flat flank and burned it white. The display-case light puts its own room in place.
 - The fine dial lettering is painted paler than the large, and both paler than they look, because a thin stroke loses
   light to the black round it. Each was set by comparing it with the maker's front picture.
 - The opening view is this watch's own (13 degrees round, 14 up). The kit's looks through the loop at the wrist side of the
@@ -142,7 +143,7 @@ No source gives these; they were chosen to look right against the pictures. In t
 
 ## Measures
 
-3,221 lines of code in 12 files. 629,330 triangles counting the shadow pass, 155 draw calls, 18 textures.
+3,271 lines of code in 12 files. 627,322 triangles counting the shadow pass, 155 draw calls, 19 textures.
 
 | Part | Triangles | Draw calls |
 |---|---|---|
@@ -151,8 +152,8 @@ No source gives these; they were chosen to look right against the pictures. In t
 | Dial | 56,824 | 8 |
 | Hands | 16,924 | 23 |
 | Back | 6,336 | 5 |
-| Bracelet | 221,364 | 64 |
-| Clasp | 90,436 | 13 |
+| Bracelet | 219,540 | 64 |
+| Clasp | 90,252 | 13 |
 
 Each part was counted with only that part shown; the rows add up to the whole. The page is ready about 3 s after it
 is opened (three fresh pages: 2.9, 3.0 and 3.1 s, on a busy machine).
@@ -181,6 +182,10 @@ dial 0,0,40,0,0,7 · print 0,0,30,0,5.4,7.4 · date 0,0,30,10,0,7.4 · hand stac
 flank 90,0,62,0,0,2 · end link 0,48,34,0,24,2 · links 90,0,58,0,30,-16 · clasp from outside 200,-12,70,0,-8,-48 · clasp
 from the side 90,0,58,0,-8,-46 · back engraving 180,0,34,0,10,-2 (back and case only) · underside 0,-88,140,0,0,-20 ·
 three-quarter -35,42,75,0,0,4. The page does not let the camera nearer than 30 mm.
+
+The print's colours were measured in a head-on picture (camera 0,0,150) against the same strokes in the maker's front
+picture: the shield and every line of lettering are within about 0.04 of the maker's green-to-red and blue-to-red
+ratios, and 5 to 16 levels (of 255) darker in red.
 
 ## Not checked
 
