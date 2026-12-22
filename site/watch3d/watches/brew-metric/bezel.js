@@ -69,8 +69,8 @@ export async function buildBezel({ M, F }) {
     band(turn([SEAT[0] + EDGE, SEAT[1]], [SEAT[0], SEAT[1] - EDGE], [-0.12, 1], [-1, 0.3])),
   ], F.polished, 'bezel polished');
 
-  // On retro-02 the frame is nearly as dark as the dial (16 to 100 of 255), darker than F.plate draws it here.
-  const mirror = lifted(F.plate.clone(), 0.09, 0.05); mirror.color.multiplyScalar(0.4); mirror.vertexColors = true;
+  // A mirror: 16 to 100 of 255 on retro-02, 20 to 130 on site-16, light grey on the Steel Dial's wrist picture. So dark, never black.
+  const mirror = lifted(F.plate.clone(), 0.17, 0.09); mirror.color.multiplyScalar(0.6); mirror.vertexColors = true;
   // The frame: from under the seat, level with it all round, falling a little to the circle where the ring begins.
   const o = line(SEAT[0] - 0.02), zo = D.flangeOutZ - 0.03, lip = 0.05, circle = (i, r, z) => { const a = Math.atan2(o[i].y, o[i].x); return [r * Math.cos(a), r * Math.sin(a), z]; };
   const plate = build(o.length, 9, (i, j) => { const c = circle(i, D.flangeInR + lip, D.flangeInZ), t = (j / 8) ** 2; return [o[i].x + (c[0] - o[i].x) * t, o[i].y + (c[1] - o[i].y) * t, zo + (D.flangeInZ - zo) * t]; },
