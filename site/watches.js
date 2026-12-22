@@ -12,6 +12,12 @@
 // A watch whose builtBy is not a Fable or Opus model is a lower-quality render, labelled so where it appears and never
 // chosen at random; the featured build of a benchmark is the exception, whatever built it. The loop at the end works all
 // of this out, so no other file names a model or a build.
+//
+// WBMFamilies: watches that are one model in several sizes. The lists show a family as one line, under its own name, and
+// the Configure panel has the size as its first choice (watch3d/kit/family.js). Each size is a watch of its own below, with
+// its own folder, address, share page and name. The first size is the one the line opens and the one a random choice may
+// land on. To add a size, add its row to WBMWatches and its id here; its about.options must have the same axes as the
+// others', and a choice two sizes share must have the same id and name in both.
 
 // Captured once before any script calls history.pushState/replaceState, so root-relative fetches work from /watch/, /brand/, /map/.
 if (typeof document !== 'undefined' && typeof location !== 'undefined') {
@@ -26,6 +32,12 @@ if (typeof document !== 'undefined' && typeof location !== 'undefined') {
 }
 // The one build of each benchmark that the watch lists show.
 window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56', other: 'datejust-36-126233' };
+window.WBMFamilies = [
+  { id: 'datejust', name: 'Rolex Datejust', sizes: [
+    { watch: 'datejust-41-126300', name: '41 mm' },
+    { watch: 'datejust-36-126233', name: '36 mm' },
+  ] },
+];
 // The brands whose name is more than one word; any other watch's brand is the first word of its name. The watch lists put each
 // watch under its brand. tools/data.mjs checks every one against data/brands.json, and says so when a name is missing here.
 window.WBMBrands = ['Audemars Piguet', 'Glashütte Original', 'Grand Seiko', 'Universal Genève', 'Vacheron Constantin'];
@@ -94,19 +106,26 @@ for (const w of window.WBMWatches) {
   w.brand = window.WBMBrands.find(b => w.name.startsWith(b + ' ')) || w.name.split(' ')[0];
   w.written = w.name;   // the name as the row has it, which older links may still use
   const plain = w.name.replace(/ \([^()]* build\)$/, ''), byOwn = !w.builtBy || /\b(fable|opus)\b/i.test(w.builtBy);
+  const family = window.WBMFamilies.find(f => f.sizes.some(s => s.watch === w.id)) || null;
+  w.family = family && family.id;
   w.featured = !!w.benchmark && window.WBMFeatured[w.benchmark] === w.id;
-  w.listed = !w.benchmark || w.featured;                          // in the watch lists
+  const offered = !w.benchmark || w.featured || !!family;         // a watch of the site, not only one of the Benchmarks page
+  w.line = family ? family.sizes[0].watch : w.id;                 // the watch whose line in the lists stands for this one
+  w.listed = offered && w.line === w.id;                          // has a line in the watch lists
   w.lowQuality = !byOwn && !w.featured;
   w.random = w.listed && !w.lowQuality;                           // may be chosen on arrival and by Randomize
-  w.name = w.listed ? plain : `${plain} (${w.builtBy} build)`;
-  w.listName = !w.lowQuality ? w.name : w.listed ? `${plain} (lower-quality render)` : `${plain} (${w.builtBy} build, lower-quality render)`;
+  w.name = offered ? plain : `${plain} (${w.builtBy} build)`;
+  w.fullName = !w.lowQuality ? w.name : offered ? `${plain} (lower-quality render)` : `${plain} (${w.builtBy} build, lower-quality render)`;
+  w.listName = family ? family.name : w.fullName;                 // what its line says; fullName is the watch's own, with its size
   // The sentence after the name, in both captions and in what the Share button sends.
   w.note = w.lowQuality ? `Lower-quality render, built by ${w.builtBy} as a model comparison.`
+    : family ? ''
     : w.featured ? `3D model built by ${w.builtBy}.`
     : w.benchmark ? `Built by ${w.builtBy} as a model comparison.` : '';
   // For the watch's share page (tools/embeds.mjs), which is a file: the same whether or not the build is featured, so
   // changing WBMFeatured leaves it right.
-  w.shareName = w.benchmark ? `${plain}, built by ${w.builtBy}` : w.name;
+  w.compared = !!w.benchmark && !family;                          // shared as a build of a comparison, not as a watch of the site
+  w.shareName = w.compared ? `${plain}, built by ${w.builtBy}` : w.name;
 }
 // A watch as an entry of the watch lists (js/watch-list.js): its brand, its name without it, and, once the prices are here
 // (js/watch-prices.js), what it costs and what can be changed. One entry may stand for several watches: those whose line is its.

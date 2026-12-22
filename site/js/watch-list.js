@@ -72,7 +72,7 @@ export function makeList(owner) {
       o.id = `${id}-${items.length}`;
       o.setAttribute('role', 'option'); o.setAttribute('aria-selected', String(row.value === at));
       o.setAttribute('aria-label', [fullName(row), row.price, row.choices, row.more, row.note].filter(Boolean).join(', '));
-      const item = { row, el: o, text: plain(`${fullName(row)} ${row.note || ''}`), short: plain(row.name) };
+      const item = { row, el: o, text: plain(`${fullName(row)} ${row.more || ''} ${row.note || ''}`), short: plain(row.name) };
       items.push(item); g.items.push(item); g.el.append(o);
     }
     list.replaceChildren(...groups.map((g) => g.el));

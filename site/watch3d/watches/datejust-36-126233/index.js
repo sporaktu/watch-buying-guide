@@ -27,12 +27,14 @@ import { checkDims } from './dims.js';
 import { brightSteel, makeFinish } from './finish.js';
 import { makeRooms } from './rooms.js';
 import { buildLens } from './lens.js';
+import { axes, models } from './models.js';
 
 export const about = {
   id: 'datejust-36-126233',
   label: '3D model of a steel and yellow gold watch with a fluted bezel, a champagne dial set with ten diamonds and a five-row bracelet. Drag to turn.',
   hint: 'Drag to turn. Scroll or pinch to come closer.',
   caption: 'After the Rolex Datejust 36, ref. 126233.',
+  options: { axes, models },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
@@ -77,5 +79,6 @@ export async function build({ M, renderer, frozen = false }) {
   };
   report.parts = [...Object.keys(built), 'cyclops'];
   report.throughLens = lens.split;
-  return { group, tick, press: [], dispose: rooms.dispose, report };
+  const [{ ref }] = models;
+  return { group, tick, press: [], dispose: rooms.dispose, report, model: ref, setModel: async (m) => m.ref === ref };
 }

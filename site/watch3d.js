@@ -20,9 +20,12 @@
 // would; it is a few hundred bytes. It is removed when the stage is thrown away after a failure.
 (() => {
   'use strict';
-  // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/, and name, the real watch's,
-  // as the watch list shows it. The list itself is in watches.js, which dials.js reads too.
-  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', lowQuality: !!w.lowQuality, random: w.random !== false, listed: w.listed !== false }]));
+  // Face name (as dials.js has it) to its watch: id, its folder under site/watch3d/watches/; name, the real watch's, and
+  // fullName, the same with what a lower-quality render is marked with; listName, what its line in the lists says; and
+  // line, the id of the watch that line belongs to: another one for a size of a family, which the lists have once. The
+  // list itself is in watches.js, which dials.js reads too.
+  const WATCHES = Object.fromEntries((window.WBMWatches || []).map(w => [w.face, { id: w.id, name: w.name, fullName: w.fullName || w.name, listName: w.listName || w.name, line: w.line || w.id, family: w.family || null, note: w.note || '', lowQuality: !!w.lowQuality, random: w.random !== false, listed: w.listed !== false }]));
+  const FAMILIES = window.WBMFamilies || [];
   const idOf = face => WATCHES[face] ? WATCHES[face].id : undefined;
   const faceOf = id => Object.keys(WATCHES).find(f => WATCHES[f].id === id);
   const nameOf = id => { const f = faceOf(id); return f ? WATCHES[f].name : '3D watch'; };
@@ -30,7 +33,9 @@
   // The faces the watch lists have. The rest are builds kept for the Benchmarks page (watches.js): they open from their own
   // addresses, and a list has one only while it is the watch showing.
   const LISTED = FACES.some(f => WATCHES[f].listed) ? FACES.filter(f => WATCHES[f].listed) : FACES;
-  const listedWith = face => WATCHES[face] && !LISTED.includes(face) ? [...LISTED, face] : LISTED;
+  const lineOf = face => WATCHES[face] && faceOf(WATCHES[face].line) || face;   // the face whose line in the lists stands for it
+  const listedWith = face => WATCHES[face] && !LISTED.includes(lineOf(face)) ? [...LISTED, face] : LISTED;
+  const sizesOf = face => (FAMILIES.find(f => f.id === WATCHES[face].family) || { sizes: [] }).sizes;
   // For dials.js, which shows these faces' flat dials from the watches' own models (watch3d/flat.js).
   window.WBMWatchIds = Object.fromEntries(FACES.map(f => [f, WATCHES[f].id]));
   // The random choice leaves out lower-quality renders (random: false in watches.js); they open only when chosen by name.
@@ -86,7 +91,8 @@
   named('View', view).after(optBtn);
   // The prices (js/watch-prices.js, which main.js starts once the page has loaded): none until the wbm-prices event.
   const prices = () => window.WBMPrices || null;
-  const listNameOf = id => { const f = faceOf(id), name = f ? WATCHES[f].listName : id; return prices() ? prices().listName(id, name) : name; };
+  const allOf = id => { const f = faceOf(id), ids = f ? sizesOf(f).map(s => s.watch) : []; return ids.length ? ids : [id]; };   // the watches a line stands for: a family's sizes
+  const listNameOf = id => { const f = faceOf(id), name = f ? WATCHES[f].listName : id; return prices() ? prices().listName(allOf(id), name) : name; };
   // What the watch costs, under its caption: the list price of what it wears, then what it trades for. Made here, not in
   // the page, like the Configure button. Links are to where each figure was read.
   const cost = document.createElement('div');
@@ -103,7 +109,7 @@
   const wornBy = id => (on && handle && !pending && handle.about && handle.about.id === id ? { ref: handle.options && handle.model, strap: handle.about.straps && handle.strap, ...(wanted && wanted.id === id ? wanted : null) } : {});
   // Called whenever the watch, its model or its strap changes, and when the prices arrive.
   function priced() {
-    const id = idOf(dials.current()), P = prices(), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn);
+    const id = idOf(dials.current()), P = prices(), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn, allOf(id));
     cost.hidden = !d;
     if (!d) return;
     const main = bit('p', bit('b', d.price), ' ' + d.about, d.source && ', ', d.source && from(d.source, d.url), '.', d.note && ` ${d.note}`, d.more && ` ${d.more}`);
@@ -130,6 +136,7 @@
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
   let refAsked = null;    // { id, ref }: the address's ?ref= on arrival, Back or Forward, and its watch, until that shows
+  const readRef = q => q && (q.get('ref') || q.get('model'));   // model: a second name for it, read but never written
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
@@ -181,9 +188,11 @@
   const caption = () => { base = cap.textContent; describe(); };
   // A watch with options is named with the reference it wears and what that is.
   const describe = () => {
-    const about = handle.about, sold = handle.options, model = sold && sold.model(wornBy(about.id).ref || handle.model);
+    const about = handle.about;
+    if (!about) return;   // another size is being built: onModel follows
+    const sold = handle.options, model = sold && sold.model(wornBy(about.id).ref || handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
-    const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model)}` : about.caption || base;
+    const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model, 'size')}` : about.caption || base;
     cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
     cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
     priced();
@@ -244,7 +253,7 @@
   // The address names a model only when it is not the watch's first. While the watch is not up yet, it is the one asked for.
   function refOf(id) {
     if (handle && !pending && handle.about && handle.about.id === id) {
-      return handle.options && handle.model !== handle.options.first.ref ? handle.model : null;
+      return handle.options && handle.model !== handle.first ? handle.model : null;
     }
     return refAsked && refAsked.id === id ? refAsked.ref : null;
   }
@@ -270,7 +279,10 @@
         onPick: (ref, words) => toModel(ref, words),
         worn: () => handle && handle.model,
         onClose: () => { openOpts(false); optBtn.focus({ preventScroll: true }); },
-        priceOf: ref => (prices() && handle && handle.about ? prices().short(handle.about.id, { ref }) : ''),
+        priceOf: ref => {   // of the size the reference is one of
+          const m = handle && handle.options && handle.options.model(ref);
+          return m && prices() ? prices().short(m.watch || idOf(dials.current()), { ref }) : '';
+        },
       });
       optPicker.el.id = 'dialOptsPanel';
       optBtn.setAttribute('aria-controls', 'dialOptsPanel');
@@ -296,8 +308,17 @@
   function modelled(ref, words) {
     if (!on || pending) return;   // the reader has left meanwhile, or gone to another watch: show() catches up
     act();
-    opts(); writeReport(); describe(); mark();
+    sized(want);
+    opts(); writeReport(); describe(); mark(); run();
     if (words) say(`${words} ${sayPrice()}`.trim());
+  }
+  // The stage may hold another size than the one asked for (asked, its id), as the reader chose it or the address had a
+  // reference of that size: the page's face, its lists and its address go with it. A later wish for another watch stands.
+  function sized(asked) {
+    const id = handle && handle.about && handle.about.id;
+    if (!id || id === want || want !== asked) return;
+    want = id; lastFace = faceOf(id); refAsked = null;
+    if (quiet) dials.arrive(lastFace); else dials.choose(lastFace);
   }
   /** The price of what the watch showing wears, as a sentence for a screen reader, or ''. */
   const sayPrice = () => { const id = handle && handle.about && handle.about.id, w = id && prices() ? prices().label(id, wornBy(id)) : ''; return w && w + '.'; };
@@ -312,7 +333,7 @@
   };
   const shareDataOf = id => {
     const f = faceOf(id), w = f ? WATCHES[f] : null;
-    const title = w ? w.listName : '3D watch';
+    const title = w ? w.fullName : '3D watch';
     const text = w
       ? (w.lowQuality
         ? 'Interactive 3D ' + w.name + '. ' + w.note
@@ -441,9 +462,9 @@
     if (!quiet) say(was && handle.fullscreen ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
     run();
     // Back or Forward asked for another model while this one was being built.
-    const late = refAsked && refAsked.id === handle.about.id && handle.options ? handle.options.model(refAsked.ref) || handle.options.first : null;
+    const late = refAsked && refAsked.id === handle.about.id && handle.options ? (handle.options.model(refAsked.ref) || { ref: handle.first }).ref : null;
     refAsked = null;
-    if (late && late.ref !== handle.model) toModel(late.ref);
+    if (late && late !== handle.model) toModel(late);
   }
 
   // A report that cannot be written as JSON is replaced by one that says so, never dropped: a missing report would
@@ -597,6 +618,7 @@
     handle.show(id, { model: refOf(id) }).then(() => {
       if (mine !== ticket) return;   // overtaken by a later switch, or a failure
       pending = null;
+      sized(id);
       // Switched in full screen: leaving it goes to this watch's three-quarter view (the stage's doing), so the list
       // and the address go there too, not back to the view the last watch had.
       if (wasListed) wasListed = { value: 'hero', turnedFrom: '', label: byHand };
@@ -622,8 +644,11 @@
   }
 
   function make() {
+    const first = want;
     const options = {
       watch: want,
+      families: FAMILIES,
+      onSizing: on => { wait.textContent = on ? 'Building the watch' : ''; },
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
       onWant: what => { wanted = what; if (on && handle && !pending) describe(); },   // the caption and the price follow the choice at once
@@ -659,7 +684,7 @@
       viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
       watchList: {
-        items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)),
+        items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, also: sizesOf(f).map(s => s.watch) })), onPick: id => pickFace(faceOf(id)),
         words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
         count: countWords,
         dress: (select, o) => listKit.then(m => m.dressSelect(select, { row: rowOf, count: countWords, ...o })),
@@ -690,6 +715,7 @@
       if (camAsked && h.setCamera(camAsked, true)) view.value = ''; else if (!h.wrist) h.setView(view.value, true);
       if (h.wrist) { wristAsked = h.wrist.mm; wristLook = { skin: h.wrist.skin, ring: h.wrist.ring }; unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
+      sized(first);
       if (on) mark();
       open();   // otherwise the reader left while it was loading: keep it for the next press
     }).catch(err => { building = null; camAsked = null; fail(err); });   // the address's cam= was for that first build only
@@ -723,7 +749,8 @@
       if (wasFull && handle && !document.fullscreenElement) handle.setFullscreen(false);   // only maximized: out of it first
       let entered = !!asked, pushed = false, last = '';
       const view = await kitOf.openCompare({
-        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), row: rowOf, count: countWords, nameOf, prices, ask, adding: !asked || ask.items.length < 2,
+        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName, sizes: sizesOf(f) })), families: FAMILIES, row: rowOf, count: countWords,
+        nameOf, prices, ask, adding: !asked || ask.items.length < 2,
         classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
@@ -779,7 +806,7 @@
       picker.replaceChildren(...faces.map(f => { const o = document.createElement('option'); o.value = f; return o; }));
     }
     faces.forEach((f, i) => { const words = listNameOf(WATCHES[f].id), o = picker.options[i]; if (o.textContent !== words) o.textContent = words; });
-    if (WATCHES[now]) picker.value = now;
+    if (WATCHES[now]) picker.value = lineOf(now);
     listFace.sync();
   }
   fillPicker();
@@ -802,7 +829,7 @@
     syncCopyBtn(); priced();
     if (!on) return;
     const id = idOf(dials.current());
-    if (id) { lastFace = dials.current(); picker.value = lastFace; listFace.sync(); }
+    if (id) { lastFace = dials.current(); picker.value = lineOf(lastFace); listFace.sync(); }
     if (!id) leave(true);   // a face with no 3D watch ends the mode, even while one is building
     else if (id !== want) { want = id; refAsked = null; open(); }   // a face with another watch: show that one
     else if (full() && !pending && handle && handle.about && handle.about.id === id) caption();   // the same dial was shown again (Pin), which wrote its plain caption
@@ -827,7 +854,7 @@
       const targetView = v && [...view.options].some(o => o.value === v) ? v : 'hero';
       view.value = targetView; unturn();
       strapAsked = qs.get('strap');
-      refAsked = { id: pw, ref: qs.get('ref') };
+      refAsked = { id: pw, ref: readRef(qs) };
       const n = qs.get('night');
       nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
       readWrist(qs); const worn = [wristAsked, wristStop || 'wearer', true];   // kept: choosing a view below takes it off the wrist
@@ -836,7 +863,7 @@
       else if (handle && !pending) {
         refAsked = null;
         if (handle.options) {
-          const to = (handle.options.model(qs.get('ref')) || handle.options.first).ref;
+          const to = (handle.options.model(readRef(qs)) || { ref: handle.first }).ref;
           toModel(to, to === handle.model ? '' : 'Reference ' + to + ' shown.');
         }
         if (handle.setView) handle.setView(targetView, true);
@@ -858,7 +885,7 @@
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
     camAsked = asked && asked.get('cam');
     strapAsked = asked && asked.get('strap');
-    refAsked = { id: initialWatchId || idOf(dials.current()), ref: asked && asked.get('ref') };
+    refAsked = { id: initialWatchId || idOf(dials.current()), ref: readRef(asked) };
     const n = asked && asked.get('night');
     nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
     readWrist(asked);
