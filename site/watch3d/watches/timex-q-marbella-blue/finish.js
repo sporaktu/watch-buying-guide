@@ -4,10 +4,10 @@ import * as THREE from '../../vendor/three.module.js';
 
 /** Colours read off the maker's pictures, sRGB; every sample is in research/watch3d/timex-q-marbella-blue.md. */
 export const COL = {
-  dial: 0x25427f,      // blue: (32,41,69) on the flat front picture, (54,69,115) on the wrist, (58,82,124) in the sun, (48,67,94) in the macro
-  ring: 0x223a70,      // the ring round it, a shade greyer
+  dial: 0x31426c,      // blue: (32,41,69) on the flat front picture, (54,69,115) on the wrist, (58,82,124) in the sun, (48,67,94) in the macro
+  ring: 0x2d3a5e,      // the ring round it, a shade greyer
   print: 0xd9d7d0,     // the print: a warm silver white
-  lume: 0xe4e2bd,      // the lume by day, pale yellow green: (199,197,166) flat, (218,216,190) on the wrist
+  lume: 0xdbd9ba,      // the lume by day, pale yellow green: (199,197,166) flat, (218,216,190) on the wrist
 };
 /** The lume by night. [E] No picture shows it glowing: Timex calls it Luminant, and its watches with it glow green. */
 export const GLOW = '#6dffa0';
@@ -43,9 +43,12 @@ export function makeFinish(M) {
   // every part's M.polished, M.polishedAO and M.rehaut (the bezel's inner step), this build's own copies, become that steel
   for (const k of ['polished', 'polishedAO', 'rehaut']) M[k] = new RoomSteel().copy(M[k]);
   // the blue: lacquer over metal, a soft satin that turns from navy to a clear blue as it catches light
-  F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0.55, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.3, vertexColors: true });
-  F.ring = new THREE.MeshPhysicalMaterial({ color: COL.ring, metalness: 0.45, roughness: 0.46, clearcoat: 0.3, clearcoatRoughness: 0.3 });
+  F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0.4, roughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.35, vertexColors: true });
+  F.ring = new THREE.MeshPhysicalMaterial({ color: COL.ring, metalness: 0.35, roughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.35 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.15, roughness: 0.5 });
+  // The dial's furniture: flats of a fine light satin, their bevels bright
+  F.flat = M.satin.clone(); F.flat.color.set(0xe2e3e4); F.flat.roughness = 0.3;
+  F.bevel = M.polished.clone(); F.bevel.color.set(0xdcdddf); F.bevel.roughness = 0.12;
   F.lume = M.lume.clone(); F.lume.color.set(COL.lume);
   F.lume.userData.lume = { color: GLOW, strength: 0.7 };
   F.gap = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, metalness: 0, roughness: 0.9 });   // what lies dark behind seams
