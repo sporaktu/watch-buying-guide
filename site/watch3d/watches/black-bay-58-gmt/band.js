@@ -17,11 +17,11 @@ export const BAND = {
   links12: 7,           // [R] counted on two pictures
   links6: 6,            // [R]
   claspSpan: 35.5,      // [R] the clasp, pin to pin
-  head12: 9.8,          // [E] the clasp's share on the 12 o'clock side of y = 0, found so both halves meet...
-  head6: 25.7,          // [E] ...and the rest: the clasp's middle sits 7.8 towards 6 o'clock
+  head12: 8,          // [E] the clasp's share on the 12 o'clock side of y = 0, found so both halves meet...
+  head6: 27.5,          // [E] ...and the rest: the clasp's middle sits 7.8 towards 6 o'clock
   pin0: [25.4, -1.55],  // [R] (y, z) of the first pin, just past the lug tips
-  heading0: -30 * DEG,  // [E] the first link leaves the case pointing down by this much
-  maxTurn: 32 * DEG,    // [E] 13 long links carry the whole turn, so the joints open wider than the kit's 24
+  heading0: -40 * DEG,  // [E] the first link leaves the case pointing down by this much
+  maxTurn: 45 * DEG,    // [R] in the side-on picture joints of the free bracelet bend further than this
   thickness: 2.9,       // [R]
   endGap: 0.2,          // [E] between a bar's end and the next link's round; puts the rivets 7.2 apart (read: 7.0)
   rowGap: 0.08,         // [E] between the rows
@@ -34,7 +34,7 @@ export const BAND = {
   taperLength: 30, taperOffset: 0,
   claspWidth: 18.1,     // [R]
   claspR: 80,           // [R] radius of the clasp's curve along the pins
-  claspOut: 2.66,       // [R] its outer face stands this far outside the line of the pins...
+  claspOut: 2.35,       // [R] its outer face stands this far outside the line of the pins...
   claspIn: 2.2,         // [R] ...and its inner side this far inside
 };
 
@@ -67,8 +67,8 @@ export const WIDTHS = [19.2, 17.6, 16.25, 16.0, 16.0, 16.0, 16.0];
 
 /** Wrist shape of each half for kit/loop.js. The 6 o'clock half has fewer links to go round with, so it turns later. */
 export const SHAPE = {
-  12: { peak: 0.3, spread: 0.5, second: 0.3, peak2: 1, spread2: 0.15, base: 0.3 },
-  6: { peak: 0.6, spread: 0.35, second: 0, base: 0.3 },
+  12: { peak: 0.79, spread: 0.19, second: 0.08, peak2: 0.9, spread2: 0.85, base: 0.3 },
+  6: { peak: -0.21, spread: 0.59, second: 0.27, peak2: 1.009, spread2: 0.11, base: 0.3 },
 };
 
 /** The three rows of a link w wide: [{ index, outer, x0, x1 }], left to right, inset by half the row gap. */
@@ -114,8 +114,8 @@ export function profiles(L, turn0, o = BAND) {
   });
 }
 
-/** Turn at the first pin: the end link's top runs down the lugs steeper than the first link leaves. */
-export const TURN0 = 0;
+/** Turn at the first pin, for the first link's shape only: like all the others it is arched to its near end too. [R] */
+export const TURN0 = -14 * DEG;
 
 /**
  * Solve both halves and check them. Returns { halves: { 12: { L, links }, 6: { L, links } }, clasp, failures, summary }.
