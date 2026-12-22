@@ -231,15 +231,24 @@ function reserveHand() {
  * with it: so light over uSnow.x climbs slowly instead of being cut off, and as much of the relief as that squeezes out is
  * put back from the angle between each grain and the key lamp. The display case lights the dial from all round, and warmly:
  * there the shading is drawn out about its usual brightness. Most of the lamps' tint is taken off.
+ *
+ * The snow's own colour is a mid grey, set for the studio's strong lamps. The room of the wrist view (kit/wrist.js, whose arm
+ * is a child of the scene named 'wrist') is far dimmer, and there the dial came out grey beside other white dials: so on the
+ * wrist its light is raised by WRIST, by day and at dusk, and the case's shading is left out.
  */
+const WRIST = 1.8;
+const onWrist = (scene) => scene.children.some((o) => o.name === 'wrist');
 function white(m, uSnow, uCase) {
+  const uWrist = m.userData.uWrist = { value: 0, lift: WRIST };   // 0: not on the wrist
+  m.onBeforeRender = (_, scene) => { uWrist.value = onWrist(scene) ? uWrist.lift : 0; };
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uSnow, uCase });
-    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uSnow; uniform vec2 uCase;\nvoid main() {').replace('#include <opaque_fragment>', `
+    Object.assign(s.uniforms, { uSnow, uCase, uWrist });
+    s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform vec4 uSnow; uniform vec2 uCase; uniform float uWrist;\nvoid main() {').replace('#include <opaque_fragment>', `
       {
         float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 ), shown = light;
+        if ( uWrist > 0.0 ) shown = light * uWrist;
         #ifdef USE_ENVMAP
-        if ( envMapIntensity < 0.6 && diffuseColor.g > 0.4 ) shown = uCase.y * pow( light / 0.91, light < 0.91 ? uCase.x : 2.2 );
+        else if ( envMapIntensity < 0.6 && diffuseColor.g > 0.4 ) shown = uCase.y * pow( light / 0.91, light < 0.91 ? uCase.x : 2.2 );
         #endif
         if ( shown > uSnow.x ) {
           float full = shown;

@@ -25,7 +25,7 @@
 //   clasp.js     from the last pins on: the short links, the end pieces, the cover with its GS, buttons and inner blades
 // A part that fails to load or build is left out and named in report.warnings, so the others can still be looked at.
 import * as THREE from '../../vendor/three.module.js';
-import { checkDims } from './dims.js';
+import { D, checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
 
 export const about = {
@@ -73,10 +73,20 @@ export async function build({ M, renderer, frozen = false }) {
   const all = Object.values(built);
   const press = all.flatMap((p) => p.press || []);
   let way = -1;
-  // the back's glass lies over the movement, so either may be what the pointer meets
   if (built.movement && !built.movement.spin) report.warnings.push('movement: has no spin(), so the rotor cannot be pressed');
-  if (built.movement && built.movement.spin) for (const name of ['back', 'movement']) {
-    if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(20 * way); } });
+  if (built.movement && built.movement.spin) {
+    // What is pressed is an unseen disc over the back. The stage asks only the pressable parts whether the pointer meets
+    // them, not what lies in front, so with the movement itself a drag begun on the dial spun the rotor. The disc has one
+    // side, so it is met from behind only, and it lets go of a ray that meets the bracelet or the clasp first.
+    const zone = new THREE.Mesh(new THREE.CircleGeometry(D.backR, 64).rotateY(Math.PI).translate(0, 0, D.backZ - 0.02), new THREE.MeshBasicMaterial({ visible: false }));
+    const over = ['clasp', 'bracelet'].filter((n) => built[n]).map((n) => built[n].group);
+    zone.name = 'back, pressed';
+    zone.raycast = (ray, hits) => {
+      const mine = []; THREE.Mesh.prototype.raycast.call(zone, ray, mine);
+      if (mine.length && !ray.intersectObjects(over, true).some((h) => h.distance < mine[0].distance)) hits.push(mine[0]);
+    };
+    group.add(zone);
+    press.push({ object: zone, down() { way = -way; built.movement.spin(20 * way); } });
   }
   return {
     group, report,
