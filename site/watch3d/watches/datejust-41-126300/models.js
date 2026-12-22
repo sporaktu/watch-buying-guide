@@ -2,18 +2,18 @@
 // A swatch is the mean colour of the dial on Rolex's own picture.
 export const axes = [
   { id: 'material', name: 'Metal', choices: [
-    {id: 'steel', name: 'Oystersteel'},
-    {id: 'white', name: 'Oystersteel and white gold'},
-    {id: 'yellow', name: 'Oystersteel and yellow gold'},
-    {id: 'everose', name: 'Oystersteel and Everose gold'},
+    {id: 'steel', name: 'Oystersteel', phrase: 'Oystersteel'},
+    {id: 'white', name: 'Oystersteel and white gold', phrase: 'Oystersteel and white gold'},
+    {id: 'yellow', name: 'Oystersteel and yellow gold', phrase: 'Oystersteel and yellow gold'},
+    {id: 'everose', name: 'Oystersteel and Everose gold', phrase: 'Oystersteel and Everose gold'},
   ] },
   { id: 'bezel', name: 'Bezel', choices: [
     {id: 'smooth', name: 'Smooth'},
     {id: 'fluted', name: 'Fluted'},
   ] },
   { id: 'bracelet', name: 'Bracelet', choices: [
-    {id: 'oyster', name: 'Oyster'},
-    {id: 'jubilee', name: 'Jubilee'},
+    {id: 'oyster', name: 'Oyster', phrase: 'Oyster bracelet'},
+    {id: 'jubilee', name: 'Jubilee', phrase: 'Jubilee bracelet'},
   ] },
   { id: 'dial', name: 'Dial', choices: [
     {id: 'white', name: 'White', swatch: '#ffffff'},
