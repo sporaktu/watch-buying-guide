@@ -49,11 +49,13 @@ A Claude Opus 5.6 build on branch `sporaktu/omega-nttd`, started 2026-12-21 20:3
 - The two cut edges are not alike, as on the real strip. Along one the wire closes on itself: round cells with a slanted
   slit. Along the other each end hooks into the next, and the seam runs on as a chain of S's.
 - `band.js` hangs 134 coils, each a rigid row 1.22 long, on the drape. The kit's loop check sees every coil as a link.
-- What keeps it affordable: nearly all coils are two shapes (one for each kind of end), drawn by instancing, narrowed across
+- What keeps it affordable: nearly all coils are two shapes (one for each kind of end), set down again and again, narrowed across
   as the band tapers, with every other coil turned half a turn. Six more shapes of the same coil leave room for the eyelets.
   Only the visible part of the wire is made, about 1,740 triangles a coil. A black core in the middle of the weave stops
   daylight and casts the shadow for all of them, so the wire is not drawn a second time for the shadow. The whole bracelet
-  is 244,728 triangles, against some 1.3 million for whole round wire of twelve sides, drawn again for its shadow.
+  is 244,744 triangles, against some 1.3 million for whole round wire of twelve sides, drawn again for its shadow.
+- The coils are joined into one mesh and not drawn as instanced copies, which would have saved some memory. The wrist view
+  draws a bracelet out under the wrist: it bends a mesh corner by corner, but it moves copies whole, and the coils parted.
 - The two halves are solved one by one, because the long 6 o'clock half runs in under the clasp's cover nearer the wrist.
   Its free end lies against the wrist inside the folding blade, as in the photographs.
 
@@ -97,6 +99,9 @@ The print, the minute ticks, the broad arrow and the red tip do not glow, though
 
 - The coils cast no shadow of their own: the black core casts it. The wire facing into the weave is left out.
 - The shoulders of the wire are darkened in the vertex colours, standing in for the light the neighbours take away.
+- The kit's brushed titanium draws its highlight out along the grain, whose direction comes from the surface coordinates. On
+  small end faces and bevels that direction is lost and the highlight clipped to white dashes. `satinFix` in `finish.js`
+  makes such places plain satin, and lets the glancing reflection fade where the vertex colours are dark.
 - The dial print is there twice, raised and painted under itself, so that it still reads from far away.
 - The dial's own reflection is held down so that the brown does not wash out as the watch turns.
 - The dial lies a little higher than the real one, which the real crystal's refraction does for the eye.
