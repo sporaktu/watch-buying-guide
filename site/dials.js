@@ -693,13 +693,19 @@
   const relight = () => {
     const my = token;
     if (model && model.token === my && model.ok) return;   // the watch's own dial is showing
+    // Its still is showing or on its way: lighting a drawing that would never be seen takes a fifth of a second on a fast
+    // computer, just as the 3D watch is loading. still3d() comes back here if the picture cannot be loaded.
+    if (pictured === my || (window.WBMStillData && window.WBMStillData[scene.name] && stillLost !== scene.name)) { el.dataset.r3d = R.mode; return; }
+    if (!lit) makeLit();
     const taken = lit && lit.show(scene, ok => { if (my !== token) return; if (ok === false) lit = null; else if (pictured !== my) { mount(lit); frame(true); } el.dataset.r3d = R.mode; });
     if (!taken) el.dataset.r3d = R.mode;
   };
   const toFlat = () => { if (R === plain || !scene) return; mount(plain); plain.resize(); frame(true); el.dataset.r3d = R.mode; };
-  try {
+  // Made when a drawing is first lit: it holds a WebGL context of its own, which a page showing only stills has no use for.
+  let litTried = false;
+  const makeLit = () => { if (litTried) return; litTried = true; try {
     if (!flatOnly && window.WBMDial3D) lit = window.WBMDial3D.create(el, { light, still, debug: dbg, redraw: () => { if (inView && !paused) frame(); }, lost: toFlat, restored: () => { if (scene) relight(); } }) || null;
-  } catch (e) { lit = null; }
+  } catch (e) { lit = null; } };
   // Smooth sweep; with reduced motion the seconds hand is hidden and the hands step every 15 seconds. Nothing is
   // drawn while the dial is scrolled out of view, or while it is paused. wake() is the return to view.
   const loop = () => { raf = 0; if (!inView || paused) return; frame(); raf = requestAnimationFrame(loop); };
@@ -731,10 +737,11 @@
   }
   // A face with a 3D watch shows a still of that watch's dial (watch3d/stills) as soon as its picture is there, in
   // place of the drawing and of the lit drawing, until its own baked model below replaces it with the same picture.
+  let stillLost = '';   // the face whose still could not be loaded
   let pictured = 0, held3d = 0;   // the token of the scene a still is showing for; of the scene waiting for its still
   const HOLD = 400;
   function still3d(my) {
-    const f = window.WBMStill && window.WBMStill(scene.name, () => { if (my === token) { still3d(my); } });
+    const f = window.WBMStill && window.WBMStill(scene.name, ok => { if (my !== token) return; if (ok) still3d(my); else { stillLost = scene.name; frame(true); relight(); } });
     if (!f || my !== token || (model && model.token === my && model.ok)) return;
     if (plain.model(f)) { pictured = my; mount(plain); frame(true); }
   }
