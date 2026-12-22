@@ -10,7 +10,7 @@ export const COL = {
   teal: 0x35a8a1,       // the seconds ring: (7,209,200) in full light, (112,202,195), (60,139,136) in shade
   yellow: 0xe9c81c,     // the 25 to 35 s arc and the five-second ticks: (253,229,31), (231,181,30), (198,174,45)
   fluo: 0xf0cf1a,       // the hour and minute hands' outer halves: (238,195,25), (192,169,44), (228,192,36) in five photographs, hue 48; the shop's render is greener
-  orange: 0xf0690a,     // the centre seconds and the counter's segments: (253,141,2), (251,130,14), (248,104,18)
+  orange: 0xf1760a,     // the centre seconds and the counter's segments: (253,141,2), (251,130,14), (248,104,18)
   silver: 0xbcbdc0,     // the counters
   ink: 0x141416,        // print on silver, the counters' hands
   white: 0xf0f0ee,      // the date's figures
@@ -93,6 +93,7 @@ export function makeFinish(M, renderer) {
   F.silver = new THREE.MeshPhysicalMaterial({ color: COL.silver, metalness: 0.9, roughness: 0.34 });                    // dial.js adds print and grooves
   F.plate = F.polished.clone(); lifted(F.plate, 0.12, 0.05);                                                           // the frame round the ring: a dark mirror on the photographs
   if (room) F.plate.envMapIntensity = 0.55;
+  F.crownEnd = F.polished.clone(); F.crownEnd.color.set(0xb4b6ba); lifted(F.crownEnd, 0.24, 0.12);                      // polished as well, but flat: it must show grey where there is nothing to mirror, and let the pale bean stand out
   F.yellow = new THREE.MeshPhysicalMaterial({ color: COL.fluo, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.orange = new THREE.MeshPhysicalMaterial({ color: COL.orange, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.ink, metalness: 0, roughness: 0.42, specularIntensity: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.3 });

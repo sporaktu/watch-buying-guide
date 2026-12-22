@@ -243,7 +243,7 @@ export async function buildCase({ F, chrono, frozen = false, report }) {
     sheet(floor.length + 1, 2, (i, j) => { const p = ring(floor)[i]; return [p.x, p.y, j ? deck(p.y) - 0.01 : FLOOR_Z]; }, (p, i) => { const q = ring(floor)[i]; return [-q.nx, -q.ny, 0]; })], F.dark, 'case dark');
   // On the photographs the bean is lighter than the end round it, which mirrors something dark, and the slots are darker than both.
   const pale = F.blasted.clone(), dull = F.blasted.clone(); pale.color.set(0xe2e3e4); pale.roughness = 0.7; dull.color.set(0x4c4d50);
-  add(knob.polished, F.polished, 'crown'); add(knob.end, F.plate, 'crown end'); add(knob.bean, pale, 'crown bean'); add(knob.slots, dull, 'crown slots');
+  add(knob.polished, F.polished, 'crown'); add(knob.end, F.crownEnd, 'crown end'); add(knob.bean, pale, 'crown bean'); add(knob.slots, dull, 'crown slots');
 
   // The pushers slide along their own axis: in while held, out again by a spring.
   const geo = pusherGeo(), rest = [1, -1].map(k => new THREE.Vector3(D.pusherEnd[0], k * D.pusherEnd[1], AZ)), state = [1, -1].map((k, i) => {
