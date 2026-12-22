@@ -24,7 +24,8 @@ const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 *
  *  sharp or as soft as they say. */
 function pen() {
   const P = [], N = [], C = [], U = [], I = [];
-  const v = (p, n, c) => { P.push(...p); const l = Math.hypot(...n) || 1; N.push(n[0] / l, n[1] / l, n[2] / l); C.push(c, c, c); U.push(p[1] / BRUSH_TILE, p[0] / BRUSH_TILE); return P.length / 3 - 1; };
+  const v = (p, n, c) => { P.push(...p); const l = Math.hypot(...n) || 1; N.push(n[0] / l, n[1] / l, n[2] / l); C.push(c, c, c); U.push(p[1] / BRUSH_TILE, (p[0] + p[2]) / BRUSH_TILE);   // z too, or the cut edge would have no direction for its grain
+     return P.length / 3 - 1; };
   const quad = (a, b, c, d) => I.push(a, b, c, a, c, d);
   const geo = () => {
     const g = new THREE.BufferGeometry();

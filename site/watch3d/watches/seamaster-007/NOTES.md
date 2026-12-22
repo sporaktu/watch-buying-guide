@@ -109,3 +109,32 @@ The print, the minute ticks, the broad arrow and the red tip do not glow, though
 - The height of the crown's axis and the valve's; depths of the engravings (0.09 to 0.13); the marker ticks beside `SWISS MADE`.
 - The length round the wrist, 127 on the inside, is the one the kit's stand asks for.
 
+## Light and colour
+
+Tuned in the page's original studio light (`?light=classic`, which the repo's tools ask for) and looked at in the display case,
+which is what readers see. No part carries a sparkle tag: the watch has no polished steel and no stones.
+
+The colours lean on Time+Tide's macro and three wrist photographs, which agree with one another, and not on Omega's own front
+picture, a studio composite with a much more orange lume. As sRGB:
+
+| Where | Time+Tide's macro | Omega's front picture | Before the change |
+|---|---|---|---|
+| Lume of the round markers | (193,168,145) | (200,141,92) | (240,185,142) |
+| Middle of the dial | (68,59,53) | (48,45,45) | (60,49,43) |
+
+The titanium is `makeTitanium(M)` from `kit/materials.js`. The hands and the marker frames are the kit's brushed steel with
+their own darker colour. The wire of the mesh is the kit's satin titanium with one addition: its mirror at grazing angles is
+taken down where the vertex colour says the wire lies deep, or every coil ended in a white spark.
+
+## Known faults
+
+- At 30 mm the grain of the bezel insert still shows slightly where the light rakes it. From the front it is even.
+- At low angles a few pale specks run along the outer edge of the insert: bevels thinner than a pixel, not gaps.
+- Seen square-on, the disc of the case back is darker than in Omega's picture of it.
+
+## Not done
+
+- The inside of the clasp is plain. No photograph of it open was found, so nothing is engraved there and it does not open.
+- The crown does not unscrew and the helium valve does not turn.
+- No NATO strap. It belongs to reference 210.92.42.20.01.001.
+- No movement: the back is closed titanium.
