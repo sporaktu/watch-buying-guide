@@ -64,6 +64,7 @@ function lens(y0, y1, up, { crown, lip, foot }) {
 const BAR = lens(-OVER.h, BAND.hPins + OVER.h, UP, LINK);
 const centreLens = (over1) => lens(-OVER.centre, BAND.cPins + over1, UP + LINK.rise, { crown: LINK.crownC, lip: LINK.lipC, foot: LINK.footC });
 const CENTRE = centreLens(OVER.centre), LAST = centreLens(LINK.lastOver);
+/** The side profiles, for checking other parts against them in node. */
 export const SHAPES = { BAR, CENTRE, LAST };
 const CROSS0 = (BAND.hPins - BAND.crossbar) / 2, CROSS1 = CROSS0 + BAND.crossbar;
 const CROSS_TOP = UP + LINK.rise - BAND.crossbarSink;

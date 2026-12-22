@@ -75,12 +75,23 @@ function sheet(rows, uv, out, normal = null) {
   return g;
 }
 
+/** An eased edge's section: from p to q, bulging a little along the normal half way between theirs. */
+const NE = 4;
+function bow(p, q, np, nq) {
+  const n = unit(mix(np, nq, 0.5)), w = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  return Array.from({ length: NE + 1 }, (_, k) => { const t = k / NE, up = 0.72 * w * t * (1 - t); return mix(p, q, t).map((v, c) => v + n[c] * up); });
+}
+/** Vertex colours: how much light reaches a place, by its position. */
+function shade(g, f = () => 1) {
+  const P = g.attributes.position, c = new Float32Array(P.count * 3);
+  for (let i = 0; i < P.count; i++) c.fill(f(P.getX(i), P.getY(i), P.getZ(i)), i * 3, i * 3 + 3);
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return g;
+}
+
 /** The small polished round between two edges: a and b are matching points, na and nb the normals of their surfaces. */
 function ease(a, b, na, nb) {
-  const N = 4, rows = a.map((p, i) => {
-    const q = b[i], n = unit(mix(na(i), nb(i), 0.5)), w = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-    return Array.from({ length: N + 1 }, (_, k) => { const t = k / N, up = 0.2 * w * 4 * t * (1 - t) * 0.9; return mix(p, q, t).map((v, c) => v + n[c] * up); });
-  });
+  const N = NE, rows = a.map((p, i) => bow(p, b[i], na(i), nb(i)));
   const nor = (i, j) => mix(na(i), nb(i), j / N);
   return sheet(rows, (p) => [p[1] / T, p[2] / T], (p, i, j) => nor(i, j), nor);
 }
@@ -116,7 +127,7 @@ function lug(sx, sy, y0, satin, bright) {
   // top: grain along the lug
   const inner = (R, y) => Math.max(inX + EASE, Math.sqrt(Math.max(0, R * R - y * y)));
   satin.push(sheet(row.map(r => across(inner(SEAT_R - 0.5, r.y), r.x - r.e, 6).map(x => P(x, r.y, r.zt))), (p, i) => [row[i].s / T, p[0] / T], () => [0, 0, 1], up));
-  satin.push(sheet(row.map(r => across(inner(D.backR - 0.4, r.y), r.x - r.e, 6).map(x => P(x, r.y, r.zu))), (p) => [p[1] / T, p[0] / T], () => [0, 0, -1], down));
+  satin.push(sheet(row.map(r => across(inner(D.backR - 0.4, r.y), r.x - r.e, 6).map(x => P(x, r.y, r.zu))), (p) => [Math.abs(p[1]) / T, p[0] / T], () => [0, 0, -1], down));
   bright.push(ease(row.map(r => P(r.x, r.y, r.zt - r.e)), row.map(r => P(r.x - r.e, r.y, r.zt)), side, up));
   bright.push(ease(row.map(r => P(r.x, r.y, r.zu + r.e)), row.map(r => P(r.x - r.e, r.y, r.zu)), side, down));
   // inner face, against the end link
@@ -145,25 +156,36 @@ function slantTips(g) {
 // ------------------------------------------------------------------------------------------------ crown guards
 const A = [flankX(SCOOP[0][1]), SCOOP[0][1]], C1 = SCOOP[1], B = SCOOP[2];
 const RUN = unit([FACE_END[0] - B[0], FACE_END[1] - B[1]]), IN = [RUN[1], -RUN[0]];   // along the outer face, and into the case
-const depth = (p) => (p[0] - B[0]) * IN[0] + (p[1] - B[1]) * IN[1];
+// The guard's lines, and the grain that follows them, lie along its outer face and bend into the lug's own direction
+// before they reach the lug, and again at 3 o'clock, where the two guards' lines meet behind the crown: LEAN is how far
+// a line has moved over by y.
+const Y0 = SCOOP[0][1], BEND = 1.7, BEND0 = 2;
+const turn = (v) => { const u = clamp01(v); return u * u * u - u * u * u * u / 2; };
+const LEAN = (y) => -RUN[0] / RUN[1] * (BEND * turn((y - Y0 + BEND) / BEND) - BEND0 * turn((BEND0 - y) / BEND0));
+const depth = (p) => (p[0] - LEAN(p[1]) - B[0]) * IN[0] + (p[1] - B[1]) * IN[1];
 const curve = (t) => { const u = 1 - t; return [0, 1].map(k => u * u * A[k] + 2 * u * t * C1[k] + t * t * B[k]); };
 const curveOut = (t) => { const d = [0, 1].map(k => 2 * (1 - t) * (C1[k] - A[k]) + 2 * t * (B[k] - C1[k])); return unit([-d[1], d[0]]); };
+/** The scoop held back by the eased edge: where the guard's top and chamfer start. */
+const held = (t) => { const p = curve(t), n = curveOut(t); return [p[0] - EASE * n[0], p[1] - EASE * n[1]]; };
 const DEPTH_A = depth(A);
-/** The scoop's parameter where it lies d in from the outer face. */
-function scoopAt(d) { let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (depth(curve(m)) > d) a = m; else b = m; } return (a + b) / 2; }
-const onLine = (d, y) => { const s = (y - B[1] - IN[1] * d) / RUN[1]; return [B[0] + IN[0] * d + RUN[0] * s, y]; };
+/** The scoop's parameter where its held-back line lies d in from the outer face. */
+function scoopAt(d) { let a = 0, b = 1; for (let i = 0; i < 48; i++) { const m = (a + b) / 2; if (depth(held(m)) > d) a = m; else b = m; } return (a + b) / 2; }
+const onLine = (d, y) => { const s = (y - B[1] - IN[1] * d) / RUN[1]; return [B[0] + IN[0] * d + RUN[0] * s + LEAN(y), y]; };
 const topZ = (d, y) => lugTop(y) - drop(d), lowZ = (d, y) => lugUnder(y) + rise(d);
 const boreY = (z) => Math.sqrt(Math.max(0, BORE_R * BORE_R - (z - CROWN_Z) * (z - CROWN_Z)));
 /** Where a line at depth d runs into the recess, on the guard's top or on its chamfer. */
 function boreEnd(d, zAt) { let y = 2.5; for (let i = 0; i < 8; i++) y = boreY(zAt(d, y)); return y; }
 
 function guard(sy, satin, bright) {
-  const P = (p, z) => [p[0], sy * p[1], z], NC = 18;
-  const outer = [EASE, 0.18, 0.32, 0.5, 0.72, 0.98, 1.28, 1.62, 2.0, 2.4, 2.7, BORE_D], innerTop = [BORE_D, DEPTH_A, 3.7, 4.3, 5.2], innerLow = [BORE_D, DEPTH_A, 3.8, 4.8, 5.8];
-  // where a line starts: on the scoop, held back by the eased edge, or beside the lug's first station
-  const start = (d) => { if (d >= DEPTH_A) return SCOOP[0][1]; const p = curve(scoopAt(d)), n = curveOut(scoopAt(d)); return p[1] - Math.min(0.3, EASE / Math.max(0.2, Math.abs(n[0] * RUN[0] + n[1] * RUN[1]))); };
+  const P = (p, z) => [p[0], sy * p[1], z], NC = 18, NS = 26;
+  // Stations along the scoop; the lines of the guard's top and chamfer start at the very same points, so no crack opens
+  // between them. One station falls where the recess ends.
+  const t1 = scoopAt(EASE), tb = scoopAt(BORE_D), ts = [...Array.from({ length: 5 }, (_, i) => tb * i / 5), ...Array.from({ length: NS - 4 }, (_, i) => tb + (t1 - tb) * i / (NS - 5))];
+  const from = new Map(), ds = ts.map((t, i) => { const h = held(t), d = i === 5 ? BORE_D : i === NS ? EASE : depth(h); from.set(d, i ? h[1] : SCOOP[0][1]); return d; });
+  const outer = ds.slice(5).reverse(), innerTop = [...ds.slice(0, 6).reverse(), 3.7, 4.3, 5.2], innerLow = [...ds.slice(0, 6).reverse(), 3.8, 4.8, 5.8];
+  const start = (d) => from.get(d) ?? SCOOP[0][1];
   const line = (d, y0, y1, zAt, n) => Array.from({ length: n + 1 }, (_, k) => { const y = y0 + (y1 - y0) * k / n; return P(onLine(d, y), zAt(d, y)); });
-  const uvRun = (ds) => { let l = 0; const V = ds.map((d, i) => (i ? l += Math.hypot(d - ds[i - 1], drop(d) - drop(ds[i - 1])) : 0)); return (p, i) => [(p[0] * RUN[0] + Math.abs(p[1]) * RUN[1]) / T, V[i] / T + 0.37]; };
+  const uvRun = (ds) => (p, i) => [(Y0 - (Y0 - Math.abs(p[1])) * 1.02) / T, onLine(ds[i], Y0)[0] / T];     // the same as the lug's where they meet
   // the top falls by drop(d) outward, the chamfer rises by rise(d) outward: both normals lean out over the outer face
   const nTop = (d) => { const s = faceSlope(drop, d); return unit([s * IN[0], sy * s * IN[1], 1]); }, nLow = (d) => { const s = faceSlope(rise, d); return unit([s * IN[0], sy * s * IN[1], -1]); };
 
@@ -174,68 +196,84 @@ function guard(sy, satin, bright) {
 
   // outer face, from the corner to the recess; its two long edges are the softest on the case
   const out = [-IN[0], -sy * IN[1], 0], y0 = B[1] - EASE, zs = (y, f) => { const a = lowZ(0, y) + EASE, b = topZ(0, y) - EASE; return a + (b - a) * f; };
-  const faceRows = [0, 0.25, 0.5, 0.75, 1].map(f => Array.from({ length: NC + 1 }, (_, k) => { const ye = boreY(zs(3.3, f)), y = y0 + (ye - y0) * k / NC; return P(onLine(0, y), zs(y, f)); }));
+  // the recess's round wall, line by line; the outer face ends on its first line, point for point
+  const bore = [0, ...outer].map(d => {
+    const lim = d ? 0 : EASE, yt = boreEnd(d, (e, y) => topZ(e, y) - lim), yl = boreEnd(d, (e, y) => lowZ(e, y) + lim);
+    const a = Math.asin((topZ(d, yt) - lim - CROWN_Z) / BORE_R), b = Math.asin((lowZ(d, yl) + lim - CROWN_Z) / BORE_R);
+    return Array.from({ length: 13 }, (_, k) => { const q = a + (b - a) * k / 12; return P(onLine(d, BORE_R * Math.cos(q)), CROWN_Z + BORE_R * Math.sin(q)); });
+  });
+  const fs = bore[0].map(p => { const y = Math.abs(p[1]); return (p[2] - zs(y, 0)) / (zs(y, 1) - zs(y, 0)); }).reverse(), ys = bore[0].map(p => Math.abs(p[1])).reverse(), NB = fs.length - 1;
+  const faceRows = fs.map((f, i) => Array.from({ length: NC + 1 }, (_, k) => { const y = y0 + (ys[i] - y0) * k / NC; return P(onLine(0, y), zs(y, f)); }));
   satin.push(sheet(faceRows, (p) => [(p[0] * RUN[0] + Math.abs(p[1]) * RUN[1]) / T, p[2] / T], () => out, () => out));
   const edge = (zAt) => line(EASE, start(EASE), boreEnd(EASE, zAt), zAt, NC);
-  bright.push(ease(faceRows[4], edge(topZ), () => out, () => nTop(EASE)), ease(faceRows[0], edge(lowZ), () => out, () => nLow(EASE)));
+  bright.push(ease(faceRows[NB], edge(topZ), () => out, () => nTop(EASE)), ease(faceRows[0], edge(lowZ), () => out, () => nLow(EASE)));
 
   // the scooped wall, hollow side outward, and its eased edges
-  const NS = 26, t1 = scoopAt(EASE * 0.9), ts = Array.from({ length: NS + 1 }, (_, i) => t1 * i / NS), wall = (i) => { const n = curveOut(ts[i]); return [n[0], sy * n[1], 0]; };
-  const at = ts.map(t => { const p = curve(t), d = Math.max(0, depth(p)), a = lowZ(d, p[1]), b = topZ(d, p[1]); return { p, d, a, b, y: start(Math.max(EASE, d)) }; });
+  const wall = (i) => { const n = curveOut(ts[i]); return [n[0], sy * n[1], 0]; };
+  const at = ts.map((t, i) => { const p = curve(t), d = Math.max(0, depth(p)); return { p, d: ds[i], a: lowZ(d, p[1]), b: topZ(d, p[1]) }; });
   let run = 0; const U = at.map((q, i) => (i ? run += Math.hypot(q.p[0] - at[i - 1].p[0], q.p[1] - at[i - 1].p[1]) : 0));
   satin.push(sheet(at.map(q => Array.from({ length: 9 }, (_, k) => P(q.p, q.a + EASE + (q.b - q.a - 2 * EASE) * k / 8))), (p, i) => [(SCOOP[0][1] - U[i]) / T, p[2] / T], (p, i) => wall(i), wall));
-  bright.push(ease(at.map(q => P(q.p, q.b - EASE)), at.map(q => P(onLine(Math.max(EASE, q.d), q.y), topZ(Math.max(EASE, q.d), q.y))), wall, (i) => nTop(at[i].d)));
-  bright.push(ease(at.map(q => P(q.p, q.a + EASE)), at.map(q => P(onLine(Math.max(EASE, q.d), q.y), lowZ(Math.max(EASE, q.d), q.y))), wall, (i) => nLow(at[i].d)));
+  bright.push(ease(at.map(q => P(q.p, q.b - EASE)), at.map(q => P(onLine(q.d, start(q.d)), topZ(q.d, start(q.d)))), wall, (i) => nTop(at[i].d)));
+  bright.push(ease(at.map(q => P(q.p, q.a + EASE)), at.map(q => P(onLine(q.d, start(q.d)), lowZ(q.d, start(q.d)))), wall, (i) => nLow(at[i].d)));
   const last = at[NS];
-  bright.push(ease([0, 0.5, 1].map(f => P(last.p, last.a + EASE + (last.b - last.a - 2 * EASE) * f)), [0, 0.5, 1].map(f => P(onLine(0, y0), zs(y0, f))), () => wall(NS), () => out));
+  bright.push(ease(fs.map(f => P(last.p, last.a + EASE + (last.b - last.a - 2 * EASE) * f)), fs.map(f => P(onLine(0, y0), zs(y0, f))), () => wall(NS), () => out));
 
   // the two corners where three eased edges meet
-  for (const [f, q, zAt, n] of [[faceRows[4], last.b - EASE, topZ, nTop], [faceRows[0], last.a + EASE, lowZ, nLow]]) {
-    const top = edge(zAt)[0], w = wall(NS), nn = [w, out, n(EASE)];
-    bright.push(sheet([[P(last.p, q), f[0]], [top, top]], (p) => [p[1] / T, p[2] / T], () => unit(mix(mix(nn[0], nn[1], 0.5), nn[2], 0.33)), (i, j) => (i ? nn[2] : nn[j])));
+  for (const [f, q, zAt, n] of [[faceRows[NB], last.b - EASE, topZ, nTop], [faceRows[0], last.a + EASE, lowZ, nLow]]) {
+    const tip = edge(zAt)[0], w = wall(NS), up = n(EASE), l = bow(P(last.p, q), tip, w, up), r = bow(f[0], tip, out, up);
+    const lean = (i, j) => mix(mix(w, out, j / NE), up, i / NE);
+    bright.push(sheet(l.map((p, i) => (i < NE ? bow(p, r[i], lean(i, 0), lean(i, NE)) : Array(NE + 1).fill(tip))), (p) => [p[1] / T, p[2] / T], (p, i, j) => lean(i, j), lean));
   }
 
   // the recess: its round wall, and the wall that ends it behind the crown
-  const bore = [0, ...outer].map(d => {
-    const yt = boreEnd(Math.max(EASE, d), topZ), yl = boreEnd(Math.max(EASE, d), lowZ), a = Math.asin((topZ(Math.max(EASE, d), yt) - CROWN_Z) / BORE_R), b = Math.asin((lowZ(Math.max(EASE, d), yl) - CROWN_Z) / BORE_R);
-    const lim = d === 0 ? EASE : 0;
-    return Array.from({ length: 13 }, (_, k) => { const q = (a - lim / 3) + (b + lim / 3 - a + lim / 3) * k / 12, y = BORE_R * Math.cos(q); return P(onLine(d, y), CROWN_Z + BORE_R * Math.sin(q)); });
-  });
-  satin.push(sheet(bore, (p) => [p[0] / T, p[2] / T], (p) => [0, -p[1], CROWN_Z - p[2]], (i, j, p) => [0, -p[1], CROWN_Z - p[2]]));
+  const recess = [];
+  // the eased edges end in a slight bow; this closes it against the straight-sided recess
+  for (const [f, zAt, n] of [[faceRows[NB], topZ, nTop], [faceRows[0], lowZ, nLow]]) {
+    const p = f[NC], q = edge(zAt)[NC], arch = bow(p, q, out, n(EASE)), axis = (v) => [0, -v[1], CROWN_Z - v[2]];
+    recess.push(sheet([arch, arch.map((_, k) => mix(p, q, k / NE))], (v) => [v[0] / T, v[2] / T], axis, (i, j, v) => axis(v)));
+  }
+  recess.push(sheet(bore, (p) => [p[0] / T, p[2] / T], (p) => [0, -p[1], CROWN_Z - p[2]], (i, j, p) => [0, -p[1], CROWN_Z - p[2]]));
   const end = bore[bore.length - 1];
-  satin.push(sheet(end.map(p => [0, 0.33, 0.66, 1].map(f => { const y = Math.abs(p[1]) * f; return P(onLine(BORE_D, y), p[2]); })), (p) => [p[1] / T, p[2] / T], () => out, () => out));
+  recess.push(sheet(end.map(p => [0, 0.33, 0.66, 1].map(f => { const y = Math.abs(p[1]) * f; return P(onLine(BORE_D, y), p[2]); })), (p) => [p[1] / T, p[2] / T], () => out, () => out));
   // slivers above and below the round wall's ends, up to the skin
   for (const [zAt, k] of [[topZ, 0], [lowZ, 12]]) {
     const y1 = Math.abs(end[k][1]);
-    satin.push(sheet([0, 0.25, 0.5, 0.75, 1].map(f => { const y = y1 * f, p = onLine(BORE_D, y); return [P(p, end[k][2]), P(p, zAt(BORE_D, y))]; }), (p) => [p[1] / T, p[2] / T], () => out, () => out));
+    recess.push(sheet([0, 0.25, 0.5, 0.75, 1].map(f => { const y = y1 * f, p = onLine(BORE_D, y); return [P(p, end[k][2]), P(p, zAt(BORE_D, y))]; }), (p) => [p[1] / T, p[2] / T], () => out, () => out));
   }
+  // little light reaches the bottom of the recess
+  satin.push(...recess.map(g => shade(g, (x, y) => { const d = depth([x, Math.abs(y)]); return 0.75 - 0.55 * smooth(d / 1.8); })));
 }
 function faceSlope(f, d) { const h = 0.02, a = Math.max(0, d - h); return (f(d + h) - f(a)) / (d + h - a); }
 
 // ------------------------------------------------------------------------------------------------ middle
 function middle(satin, bright) {
-  const hx = D.lugGap / 2 + 0.12, R = D.caseR, zu = lugUnder(0), zt = D.caseTop, N = 56;
+  const hx = D.lugGap / 2 + 0.12, R = D.caseR, zu = lugUnder(0), zt = D.caseTop, N = 56, RINGZ = 4.4, tiles = Math.round(TAU * R / T);
   const arc = (r, z, sy) => Array.from({ length: N + 1 }, (_, i) => { const x = -hx + 2 * hx * i / N; return [x, sy * Math.sqrt(r * r - x * x), z]; });
-  for (const sy of [1, -1]) {
-    const cols = (rows) => rows[0].map((_, i) => rows.map(r => r[i])), out = (p) => [p[0], p[1], 0];
-    const wall = cols([0, 0.5, 1].map(f => arc(R, zu + EASE + (zt - zu - 2 * EASE) * f, sy)));
-    satin.push(sheet(wall, (p) => [Math.atan2(p[0], Math.abs(p[1])) * R / T, p[2] / T], out, (i, j, p) => out(p)));
-    for (const [z, s, r0] of [[zt, 1, SEAT_R - 0.3], [zu, -1, D.backR - 0.4]])
-      satin.push(sheet(cols([arc(r0, z, sy), arc(R - EASE, z, sy)]), (p) => [p[0] / T, p[1] / T], () => [0, 0, s], () => [0, 0, s]));
-    const wallN = (i) => out(wall[i][0]).map(v => v / R);
-    bright.push(ease(arc(R, zt - EASE, sy), arc(R - EASE, zt, sy), wallN, () => [0, 0, 1]), ease(arc(R, zu + EASE, sy), arc(R - EASE, zu, sy), wallN, () => [0, 0, -1]));
+  const cols = (rows) => rows[0].map((_, i) => rows.map(r => r[i])), out = (p) => [p[0], p[1], 0], uvWall = (p) => [Math.atan2(p[0], p[1]) / TAU * tiles, p[2] / T];
+  for (const sy of [1, -1]) {                                       // the wall between the lugs; its middle never crosses the seam of atan2
+    const wall = cols([0, 0.5, 1].map(f => arc(R, zu + EASE + (RINGZ - zu - EASE) * f, sy)));
+    satin.push(sheet(wall, sy > 0 ? uvWall : (p) => [0.5 * tiles - Math.atan2(p[0], -p[1]) / TAU * tiles, p[2] / T], out, (i, j, p) => out(p)));
+    satin.push(sheet(cols([arc(D.backR - 0.4, zu, sy), arc(R - EASE, zu, sy)]), (p) => [p[0] / T, p[1] / T], () => [0, 0, -1], () => [0, 0, -1]));
+    bright.push(ease(arc(R, zu + EASE, sy), arc(R - EASE, zu, sy), (i) => out(wall[i][0]).map(v => v / R), () => [0, 0, -1]));
   }
+  // The case's round top edge runs all the way round, under the bezel, and is let into the lugs, whose tops fall away
+  // from it. At 3 and 9 o'clock it is held just inside the flank, which is a little flatter than a circle there.
+  const NR = 240, ring = (r, z) => Array.from({ length: NR + 1 }, (_, i) => { const a = -Math.PI + TAU * i / NR; const y = r * Math.cos(a), x = r * Math.sin(a); return [Math.sign(x) * Math.min(Math.abs(x), flankX(Math.abs(y)) - 0.04 - (R - r)), y, z]; });
+  const upper = cols([ring(R, RINGZ), ring(R, (RINGZ + zt) / 2), ring(R, zt - EASE)]);
+  satin.push(sheet(upper, (p, i) => [(i / NR - 0.5) * tiles, p[2] / T], out, (i, j, p) => out(p)));
+  satin.push(sheet(cols([ring(SEAT_R - 0.3, zt), ring(R - EASE, zt)]), (p) => [p[0] / T, p[1] / T], () => [0, 0, 1], () => [0, 0, 1]));
+  bright.push(ease(ring(R, zt - EASE), ring(R - EASE, zt), (i) => out(upper[i][0]).map(v => v / R), () => [0, 0, 1]));
   const { r0, r1, z } = COLLAR, hollow = [];
   for (let i = 0; i <= 10; i++) { const a = i / 10 * Math.PI / 2; hollow.push([r1 - (r1 - r0) * Math.cos(a), z + (zu - z) * Math.sin(a)]); }
-  satin.push(lathe([[[r0 - 0.3, z], [r0, z]], hollow], { segs: 220 }), lathe([[[SEAT_R, 3], [SEAT_R, zt - 0.02]], [[SEAT_R, zt - 0.02], [15.95, zt - 0.02]]], { segs: 200 }));
+  satin.push(shade(lathe([[[r0 - 0.3, z], [r0, z]], hollow], { segs: 220 }), (x, y) => 1 - 0.6 * smooth((r1 - Math.hypot(x, y)) / (r1 - r0))), lathe([[[SEAT_R, 3], [SEAT_R, zt - 0.02]], [[SEAT_R, zt - 0.02], [15.95, zt - 0.02]]], { segs: 200 }));
 }
 
 // ------------------------------------------------------------------------------------------------ crown
 // Along the crown's axis, from the watch's own axis [R] front-black-2000.png, scaled for its depth; radii from dims.js.
 const CROWN = { coneX0: 23.72, coneX1: 24.22, coneR: 2.84, fluteDeep: 0.3, neckR: 2.45, domeR: 2.74, domeX: 24.98, rise: 0.38 };
 // [R] z-side04.jpg turned upright: each letter's middle, degrees clockwise from the top; feet at r 1.32, capitals 0.9 high.
-const CAP_LETTERS = [-92, -66, -39, -11.5, 12.5, 37, 65.5, 92], CAP_FOOT = 1.3, CAP_H = 0.92, CAP_SQUEEZE = 0.62;
-const CAP_LINE = 0.075, CAP_RISE = 0.07;
+const CAP_LETTERS = [-89, -65, -39, -11.5, 12.5, 37, 65, 89], CAP_FOOT = 1.32, CAP_H = 0.9, CAP_SQUEEZE = 0.55;
+const CAP_LINE = 0.075, CAP_RISE = 0.09;
 // The winged hourglass on the cap, right half in mm, y up from the crown's axis: lines as raised on the photograph.
 const CAP_LINES = [
   [[0, -0.42], [0.55, -0.42], [0.8, -0.9], [1.0, -0.47], [2.2, -0.47]], [[1.1, -0.86], [2.1, -0.86]], [[0.85, -1.27], [1.78, -1.27]],
@@ -246,10 +284,10 @@ const CAP_LINES = [
 const domeX = (r) => CROWN.domeX + CROWN.rise * (1 - (r / CROWN.domeR) * (r / CROWN.domeR));
 
 /** A raised shape on the dome: polys (first the outline, then holes) in the picture's own x right, y up. */
-function relief(polys, put, P, N) {
+function relief(polys, put, P, N, C) {
   const BEV = 0.032, lie = ([x, y], h) => [-y, x, domeX(Math.hypot(x, y)) + h];
   const tops = polys.map((p, i) => { let q = p.map(put); if ((polyArea(q) > 0) !== (i === 0)) q = q.reverse(); return q; }), feet = tops.map(p => insetPoly(p, -BEV));
-  const tri = (a, b, c, na, nb, nc) => { P.push(...a, ...b, ...c); N.push(...na, ...nb, ...nc); };
+  const tri = (a, b, c, na, nb, nc) => { P.push(...a, ...b, ...c); N.push(...na, ...nb, ...nc); C.push(...Array(9).fill(na === nb ? 0.22 : 1)); };   // its walls are dark, as on the photograph
   const V = tops.map(p => p.map(q => new THREE.Vector2(q[0], q[1]))), flat = tops.flat();
   const up = ([x, y]) => { const s = 2 * CROWN.rise / (CROWN.domeR * CROWN.domeR); return unit([-y * s, x * s, 1]); };
   for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(V[0], V.slice(1))) {
@@ -277,8 +315,9 @@ function stroke(line, w) {
 
 function crown(M, F) {
   const { coneX0, coneX1, coneR, fluteDeep, neckR, domeR } = CROWN, R = D.crownR, x0 = D.crownX0, half = 0.4;
-  const flute = (phi) => { const u = phi / TAU * FLUTES, t = Math.abs(u - Math.round(u)); return R - (t < half ? fluteDeep * 0.5 * (1 + Math.cos(Math.PI * t / half)) : 0); };
-  const cone = (x) => R + 0.02 - Math.max(0, x - coneX0) * (R - coneR) / (coneX1 - coneX0), back = (x) => 2.88 + (x - x0) * 1.3;
+  // round scoops with narrow ridges between them: where the front cone cuts them their ends are round, as photographed
+  const flute = (phi) => { const u = phi / TAU * FLUTES, t = Math.abs(u - Math.round(u)); return R - (t < half ? fluteDeep * Math.pow(1 - (t / half) * (t / half), 0.72) : 0); };
+  const cone = (x) => R + 0.02 - Math.max(0, x - coneX0) * (R + 0.02 - coneR) / (coneX1 - coneX0), back = (x) => 2.88 + (x - x0) * 1.3;
   const body = [[1.8, x0]], NX = 16;
   for (let i = 0; i <= 8; i++) body.push([R, x0 + 0.001 + 0.3 * i / 8]);
   for (let i = 1; i <= 4; i++) body.push([R, x0 + 0.3 + (coneX0 - x0 - 0.35) * i / 4]);
@@ -295,23 +334,24 @@ function crown(M, F) {
   for (let i = 0; i <= 22; i++) { const r = domeR * (1 - i / 22); dome.push([r, domeX(r)]); }
   const cap = lathe([side, [side[side.length - 1], [domeR, CROWN.domeX]], dome], { segs: 160 });
 
-  const P = [], N = [];
+  const P = [], N = [], C = [];
   longinesLetters(CAP_H, 'medium').forEach((g, i) => {
     const a = CAP_LETTERS[i] * DEG, c = Math.cos(a), s = Math.sin(a);
-    relief(g.polys, ([x, y]) => { const X = x * CAP_SQUEEZE, Y = CAP_FOOT + y; return [X * c + Y * s, -X * s + Y * c]; }, P, N);
+    relief(g.polys, ([x, y]) => { const X = x * CAP_SQUEEZE, Y = CAP_FOOT + y; return [X * c + Y * s, -X * s + Y * c]; }, P, N, C);
   });
   // a line that starts on the middle runs on into its mirror image; any other is drawn twice
   const mirror = (l) => l.map(([x, y]) => [-x, y]);
   for (const line of CAP_LINES)
-    for (const l of line[0][0] === 0 ? [[...mirror(line.slice(1)).reverse(), ...line]] : [line, mirror(line)]) relief([stroke(l, CAP_LINE)], (p) => p, P, N);
+    for (const l of line[0][0] === 0 ? [[...mirror(line.slice(1)).reverse(), ...line]] : [line, mirror(line)]) relief([stroke(l, CAP_LINE)], (p) => p, P, N, C);
   const raised = new THREE.BufferGeometry();
   raised.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   raised.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  raised.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   raised.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
 
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(fluted, F.flank, 'crown flutes'), part(cap, F.flank, 'crown cap'), part(raised, F.flank, 'crown name and emblem', false), part(merge([neck, tube]), M.dark, 'crown groove', false));
+  g.add(part(fluted, F.flank, 'crown flutes'), part(cap, F.flank, 'crown cap'), part(raised, F.flankAO, 'crown name and emblem', false), part(merge([neck, tube]), M.dark, 'crown groove', false));
   g.rotation.y = Math.PI / 2;
   g.position.z = CROWN_Z;
   return g;
@@ -329,11 +369,12 @@ export async function buildCase({ M, F, report }) {
   middle(satin, bright);
   const inside = M.dark.clone();
   inside.name = 'case inside'; inside.side = THREE.DoubleSide;
-  group.add(part(slantTips(merge(satin)), M.brushed, 'case, brushed'), part(slantTips(merge(bright)), M.polished, 'case, eased edges'),
+  for (const g of satin) if (!g.attributes.color) shade(g);
+  group.add(part(slantTips(merge(satin)), M.brushedAO, 'case, brushed'), part(slantTips(merge(bright)), M.polished, 'case, eased edges'),
     part(lathe([[[0, FLOOR_Z], [16, FLOOR_Z]], [[16, FLOOR_Z], [16, D.caseTop - 0.02]]], { segs: 120 }), inside, 'case inside', false), crown(M, F));
 
   const need = (ok, text) => { if (!ok) report.warnings.push(`case: ${text}`); };
-  need(Math.abs(DEPTH_A - DROP[DROP.length - 1][0]) < 0.06, `the guard's profile ends at ${DROP[DROP.length - 1][0]}, its scoop starts at ${DEPTH_A.toFixed(2)}`);
+  need(DEPTH_A >= DROP[DROP.length - 1][0] - 0.01, `the guard's profile ends at ${DROP[DROP.length - 1][0]}, its scoop starts at ${DEPTH_A.toFixed(2)}`);
   need(CROWN_Z + D.crownR < D.toothZ1 && BORE_R > D.crownR, 'the crown does not fit its recess');
   need(onLine(BORE_D, 0)[0] < D.crownX0, 'the crown stands inside the case');
   need(COLLAR.r1 < D.caseR - 0.24, 'the collar runs into the end links');

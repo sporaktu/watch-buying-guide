@@ -60,10 +60,13 @@ function paint(g, grey) {
   return g;
 }
 
-/** UVs with the grain along the clasp. */
+/** UVs with the grain along the clasp, and across it on the faces that look along it. */
 function grain(g) {
-  const p = g.attributes.position, uv = g.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getY(i) / BRUSH_TILE, (p.getX(i) + p.getZ(i)) / BRUSH_TILE);
+  const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) {
+    if (Math.abs(n.getY(i)) > 0.6) uv.setXY(i, p.getX(i) / BRUSH_TILE, p.getZ(i) / BRUSH_TILE);
+    else uv.setXY(i, p.getY(i) / BRUSH_TILE, (p.getX(i) + p.getZ(i)) / BRUSH_TILE);
+  }
   return g;
 }
 

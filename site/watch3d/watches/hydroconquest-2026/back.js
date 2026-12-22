@@ -137,11 +137,13 @@ function pits(M) {
   return t;
 }
 const PIT = 1.4;
+const FIELD = 0x7f8082;        // [R] the blasted field is clearly darker than the brushed letters: 130 against 215 on the picture
+const smooth = (v) => { const u = Math.min(1, Math.max(0, v)); return u * u * (3 - 2 * u); };
 
 // ------------------------------------------------------------------------------------------------ surfaces
 // Points are given as [clock angle in radians, true radius, h]; everything is scaled by K here and nowhere else.
 const at = ([a, r, h]) => [r * K * Math.sin(a), r * K * Math.cos(a), h];
-function patch(rows, uv, normal) {
+function patch(rows, uv, normal, light = null) {
   const pts = rows.map(row => row.map(at)), make = (flip) => gridGeo(rows.length, rows[0].length, (i, j, o) => { const p = pts[i][j]; o[0] = p[0]; o[1] = p[1]; o[2] = p[2]; },
     (i, j, o) => { const t = uv(rows[i][j], pts[i][j], i, j); o[0] = t[0]; o[1] = t[1]; }, { flip });
   let g = make(false), sum = 0;
@@ -149,9 +151,22 @@ function patch(rows, uv, normal) {
   for (let k = 0; k < N.count; k++) { const d = want(k); sum += d[0] * N.getX(k) + d[1] * N.getY(k) + d[2] * N.getZ(k); }
   if (sum < 0) { g.dispose(); g = make(true); }
   for (let k = 0; k < N.count; k++) g.attributes.normal.setXYZ(k, ...want(k));
+  if (light) {                                                     // vertex colours: how much light reaches the place
+    const c = new Float32Array(N.count * 3);
+    for (let k = 0; k < N.count; k++) c.fill(light(rows[(k / w) | 0][k % w], k % w), k * 3, k * 3 + 3);
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  }
   return g;
 }
 const ROUND = Math.round(TAU * 17 * K / T);                        // brush tiles once round the cone
+/** Tangents that run round the back, clockwise: without them three.js works them out from the texture coordinates, and
+ *  where those are stretched (the ring's long map, the globe near its middle) it flattens the grain. */
+function turned(g) {
+  const P = g.attributes.position, t = new Float32Array(P.count * 4);
+  for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y) || 1; t.set([y / r, -x / r, 0, 1], i * 4); }
+  g.setAttribute('tangent', new THREE.BufferAttribute(t, 4));
+  return g;
+}
 const uvRound = ([a, r]) => [a / TAU * ROUND, r * K / T];
 const uvFlat = (_, p) => [p[0] / PIT, p[1] / PIT];
 
@@ -165,21 +180,21 @@ const floorH = (r) => BACK.floorH0 + (BACK.floorH1 - BACK.floorH0) * (r - BACK.n
 function cone(steel, floors) {
   const { coneR0, coneR1, notchR0, notchR1 } = BACK, STEP = TAU / D.backNotches, nor = (i, j, p) => [SLOPE / K * Math.sin(p[0]), SLOPE / K * Math.cos(p[0]), 1];
   const ring = (ra, rb) => patch([0, 0.5, 1].map(f => Array.from({ length: 241 }, (_, j) => { const r = ra + (rb - ra) * f; return [TAU * j / 240, r, coneH(r)]; })), uvRound, nor);
-  steel.push(ring(coneR0, notchR0), ring(notchR1, coneR1));
+  steel.push(ring(coneR0, notchR0), ring(notchR1, coneR1 - 0.05));
   const rs = [0, 0.02, 0.06, 0.12, 0.2, 0.3, 0.45].map(e => notchR0 + e);
   for (let i = 1; i <= 8; i++) rs.push(notchR0 + 0.45 + (notchR1 - notchR0 - 0.45) * i / 8);
   for (let s = 0; s < D.backNotches; s++) {
     const a = s * STEP;
     steel.push(patch(rs.map(r => { const w = notchHalf(r); return Array.from({ length: 37 }, (_, j) => [a + w + (STEP - 2 * w) * j / 36, r, coneH(r)]); }), uvRound, nor));
-    floors.push(patch(rs.map(r => { const w = notchHalf(r); return [-1, -0.5, 0, 0.5, 1].map(f => [a + w * f, r, floorH(r)]); }), uvFlat, () => [0, 0, 1]));
+    floors.push(patch(rs.map(r => { const w = notchHalf(r); return [-1, -0.5, 0, 0.5, 1].map(f => [a + w * f, r, floorH(r)]); }), uvFlat, () => [0, 0, 1], ([, r], j) => 0.3 + (j === 0 || j === 4 ? 0.7 : 1.35) * smooth((r - notchR0) / 3.2)));
     for (const side of [-1, 1]) {
       const slope = (r) => (notchHalf(Math.min(notchR1, r + 0.01)) - notchHalf(Math.max(notchR0, r - 0.01))) / (Math.min(notchR1, r + 0.01) - Math.max(notchR0, r - 0.01)) * r;
       // the wall faces across the notch, and outward where its corner turns into the end wall
       floors.push(patch(rs.map(r => { const w = a + side * notchHalf(r); return [0, 0.5, 1].map(f => [w, r, floorH(r) + (coneH(r) - floorH(r)) * f]); }), (p, q) => [p[1] / PIT, q[2] / PIT],
-        (i, j, p) => { const t = [Math.cos(p[0]), -Math.sin(p[0])], o = [Math.sin(p[0]), Math.cos(p[0])], m = Math.min(40, slope(p[1])); return [-side * t[0] + o[0] * m, -side * t[1] + o[1] * m, 0.02]; }));
+        (i, j, p) => { const t = [Math.cos(p[0]), -Math.sin(p[0])], o = [Math.sin(p[0]), Math.cos(p[0])], m = Math.min(40, slope(p[1])); return [-side * t[0] + o[0] * m, -side * t[1] + o[1] * m, 0.02]; }, ([, r], j) => 0.22 + 0.2 * j + 0.3 * smooth((r - notchR0) / 3.2)));
     }
     const w = notchHalf(notchR0);
-    floors.push(patch([0, 0.5, 1].map(f => [-1, 0, 1].map(u => [a + w * u, notchR0, floorH(notchR0) + (coneH(notchR0) - floorH(notchR0)) * f])), (p, q) => [p[0] * 15 / PIT, q[2] / PIT], (i, j, p) => [Math.sin(p[0]), Math.cos(p[0]), 0.02]));
+    floors.push(patch([0, 0.5, 1].map(f => [-1, 0, 1].map(u => [a + w * u, notchR0, floorH(notchR0) + (coneH(notchR0) - floorH(notchR0)) * f])), (p, q) => [p[0] * 15 / PIT, q[2] / PIT], (i, j, p) => [Math.sin(p[0]), Math.cos(p[0]), 0.02], ([, , h]) => 0.2 + 0.4 * (h - floorH(notchR0)) / (coneH(notchR0) - floorH(notchR0))));
   }
 }
 
@@ -197,7 +212,7 @@ function relief() {
   };
   const face = (a, b, c, depth = 0) => {
     const l = [[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])), m = Math.max(...l);
-    if (m > 0.6 && depth < 9) {
+    if (m > Math.min(0.6, 0.12 + 0.25 * Math.hypot((a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3)) && depth < 12) {   // finer towards the middle
       const i = l.indexOf(m), [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][i], h = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
       face(p, h, r, depth + 1); face(h, q, r, depth + 1);
       return;
@@ -219,7 +234,7 @@ function relief() {
     }));
   };
   const geo = (s) => { const g = new THREE.BufferGeometry(); for (const [name, list, size] of [['position', s.P, 3], ['normal', s.N, 3], ['uv', s.U, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size)); return g; };
-  return { raise, top: () => geo(top), edge: () => geo(edge) };
+  return { raise, top: () => turned(geo(top)), edge: () => geo(edge) };
 }
 
 /** The globe's pieces: a disc cut by four straight parallels and four meridians that close in towards the poles. */
@@ -251,8 +266,8 @@ export async function buildBack({ M, F, renderer, report }) {
   cone(steel, floors);
   const maps = ringMaps(M, renderer), SEG = 360, ringMat = satinLight(M.brushed.clone());
   ringMat.name = 'case back ring'; ringMat.map = maps.map; ringMat.normalMap = maps.normalMap; ringMat.normalScale = new THREE.Vector2(1, 1);   // the strength is baked in
-  const ring = patch([B.ringR0, (B.ringR0 + B.coneR0) / 2, B.coneR0].map(r => Array.from({ length: SEG + 1 }, (_, j) => [-Math.PI + TAU * j / SEG, r, TOP])),
-    ([a, r]) => [0.5 + a / TAU, (r - B.ringR0) / (B.coneR0 - B.ringR0)], () => [0, 0, 1]);
+  const ring = turned(patch([B.ringR0, (B.ringR0 + B.coneR0) / 2, B.coneR0].map(r => Array.from({ length: SEG + 1 }, (_, j) => [-Math.PI + TAU * j / SEG, r, TOP])),
+    ([a, r]) => [0.5 + a / TAU, (r - B.ringR0) / (B.coneR0 - B.ringR0)], () => [0, 0, 1]));
 
   // turned profiles, [r, h] from the edge inward, so that they face out and down, towards the wrist
   const k = (list) => list.map(([r, h]) => [r * K, h]), rim = TRUE_R, low = B.rimH, c1 = B.coneR1;
@@ -265,7 +280,7 @@ export async function buildBack({ M, F, renderer, report }) {
   ], { segs: 320 });
   steel.push(lathe([k([[B.bandR1 - 0.06, TOP - 0.02], [B.bandR0 + 0.06, TOP - 0.02]])], { segs: 240 }));
   floors.push(...[[B.ringR0, B.bandR1, TOP - B.grooveDeep, 1], [B.bandR0, 0.001, field, 8]].map(([ra, rb, h, n]) =>
-    patch(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: 193 }, (_, j) => [TAU * j / 192, ra + (rb - ra) * i / n, h])), uvFlat, () => [0, 0, 1])));
+    patch(Array.from({ length: n + 1 }, (_, i) => Array.from({ length: 193 }, (_, j) => [TAU * j / 192, ra + (rb - ra) * i / n, h])), uvFlat, () => [0, 0, 1], () => (n === 1 ? 0.7 : 1))));
 
   const R = relief(), high = TOP - 0.02;
   longinesLetters(B.cap, 'medium').forEach((g, i) => {
@@ -277,7 +292,7 @@ export async function buildBack({ M, F, renderer, report }) {
   R.raise(w, high, field, 0.035);
 
   const blasted = F.blasted.clone();
-  blasted.name = 'case back, blasted'; blasted.normalMap = pits(M); blasted.normalScale = new THREE.Vector2(0.3, 0.3);
+  blasted.name = 'case back, blasted'; blasted.color.set(FIELD); blasted.vertexColors = true; satinLight(blasted); blasted.normalMap = pits(M); blasted.normalScale = new THREE.Vector2(0.3, 0.3);
   let triangles = 0;
   for (const [name, geo, mat] of [['rims', bright, M.polished], ['brushed cone', merge(steel), M.brushed], ['engraved ring', ring, ringMat],
     ['blasted floors', merge(floors), blasted], ['relief', R.top(), M.brushed], ['relief edges', R.edge(), M.polished]]) {
