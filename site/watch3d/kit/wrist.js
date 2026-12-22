@@ -76,13 +76,13 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
    *  reach, and the inside line of its bracelet on each side. */
   function measure(group) {
     group.updateMatrixWorld(true);
-    const meshes = []; let back = 0;
+    const meshes = []; let back = 0, rim = 0;
     group.traverse((o) => {
       if (!shown(o)) return;
       const b = { o, x: 0, y0: Infinity, y1: 0, z0: Infinity, z1: -Infinity };
       corners(o, (x, y, z) => {
         const u = Math.abs(y); b.x = Math.max(b.x, Math.abs(x)); b.y0 = Math.min(b.y0, u); b.y1 = Math.max(b.y1, u); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z);
-        if (u < 14 && Math.abs(x) < 14 && z > -6) back = Math.min(back, z);
+        if (u < 14 && z > -6) { if (Math.abs(x) < 14) back = Math.min(back, z); else if (Math.abs(x) < 26) rim = Math.min(rim, z); }
       });
       b.head = b.z0 > -9 && b.y0 < 12;   // it is over the middle and never goes down the wrist
       meshes.push(b);
@@ -107,6 +107,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
         for (let k = 1; k < steps; k++) mark(a[0] + (c[0] - a[0]) * k / steps, a[1] + (c[1] - a[1]) * k / steps, a[2] + (c[2] - a[2]) * k / steps);
       }
     }
+    back = Math.min(back, rim + 0.04);      // a crown or a case's edge that hangs lower than the back carries the watch too
     return { meshes, back, lug, lines: near.map(n => innerLine(n, mid)) };
   }
   /** Which piece each corner of a shape belongs to: pieces are what its triangles hold together (one link's top, one screw). */
