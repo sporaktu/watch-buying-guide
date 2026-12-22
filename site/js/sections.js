@@ -88,6 +88,7 @@ export function setHash(id, params){
   if (sp.kind === 'brand' || sp.kind === 'map') {
     if (id === 'index' && params && params.brand) return;
     try { history.replaceState(history.state, '', SITE_BASE + (h === '#index' ? '' : h)); } catch (e) {}
+    window.WBMTitle();
     return;
   }
   if (h === location.hash) return;
