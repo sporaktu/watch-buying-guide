@@ -5,7 +5,7 @@
 // Print was measured on N, the maker's bare dial, and checked on F, its front picture. Both are tilted a few degrees, so
 // each picture's own scale was first fitted to its 46 minute marks (N: 30.26 px a mm across, 30.05 up; F: 45.84, 45.58).
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, lathe, arc, roundPoly, xform } from '../../kit/geo.js';
+import { TAU, DEG, lathe, arc, roundPoly, xform, bevelPlate, merge } from '../../kit/geo.js';
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { coronetSolid, drawCoronet } from './coronet.js';
 import { faceOf } from './faces.js';
@@ -123,27 +123,43 @@ export default (size) => {
   const TRACK = size.own('dial', 'TRACK', [[5, '5', 0.02], [10, '1', -0.562, '0', 0.282], [15, '1', -0.578, '5', 0.238], [20, '2', -0.514, '0', 0.457], [25, '2', -0.5, '5', 0.474],
     [35, '3', -0.496, '5', 0.515], [40, '4', -0.464, '0', 0.494], [45, '4', -0.512, '5', 0.455], [50, '5', -0.49, '0', 0.526], [55, '5', -0.474, '5', 0.53], [60, '6', -0.504, '0', 0.53]]);
   const MARKS = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && i !== 29 && i !== 31);
-  const MARK_W = 0.082;                     // NOT IN DIMS: the minute marks' width, [R] N 0.080 and F 0.085
+  const MARK_W = size.own('dial', 'MARK_W', 0.082);     // NOT IN DIMS: the minute marks' width, [R] N 0.080 and F 0.085
+  // A size whose baton dials have a broad bar at each five in place of the figures: { w, round } (the 36). The 41 has none.
+  const FIVE = size.own('dial', 'FIVE', null);
+  // ROLEX is drawn as the 41's letters; another size's print stretches them: across, up, and where the foot stands.
+  const ROLEX_FIT = size.own('dial', 'ROLEX_FIT', { sx: 1, sy: 1, foot: ROLEX_FOOT });
 
   const HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
+  const CREST_HOLE = size.own('dial', 'CREST_HOLE', [9.8, 0.5, 0.21]);     // the coronet's opening on the white dial: height, half axes
   const BATON_L = D.batonR1 - D.batonR0, BATON_R = (D.batonR0 + D.batonR1) / 2;
   const BATONS = { hours: HOURS, r0: D.batonR0, r1: D.batonR1, w: D.batonW, lume0: D.lumeR0, lume1: D.lumeR1, lumeW: D.lumeW };
   // A layout: `bars`, the lumed batons; `crest`, the coronet's foot and top; `raise`, how far ROLEX to DATEJUST stand above their place on
   // the baton dials; `track(x, tools)`, what is printed at the edge; `outlines`, the plan of its own markers, polygons in mm; `make`, their meshes.
   const LAYOUT = {
-    baton: async () => ({ bars: BATONS, crest: [D.crestY0, D.crestY1], raise: 0, track: minuteTrack }),
+    baton: async () => ({ bars: BATONS, crest: [D.crestY0, D.crestY1], raise: 0, track: FIVE ? fiveTrack : minuteTrack }),
     roman: async () => size.part((await import('./roman.js')).default).roman,
     'green-roman': async () => size.part((await import('./roman.js')).default).greenRoman,
+    'roman-set': async () => size.part((await import('./roman.js')).default).romanSet,
     diamonds: async () => size.part((await import('./diamonds.js')).default).diamonds,
   };
 
-  /** The baton dials' track: a mark for each minute and a figure at the fives. */
-  function minuteTrack(x) {
+  /** The minute marks and, at the fives, a broad bar each: SWISS MADE stands where the one at 30 would be. */
+  function fiveTrack(x) {
+    minuteMarks(x);
+    for (let m = 0; m < 60; m += 5) if (m !== 30) onCircle(x, 0, m * 6, () => {
+      x.beginPath(); x.roundRect(-FIVE.w / 2, D.trackR0, FIVE.w, D.trackR1 - D.trackR0, FIVE.round); x.fill();
+    });
+  }
+  function minuteMarks(x) {
     x.lineCap = 'round'; x.lineWidth = MARK_W;
     for (const i of MARKS) {
       const s = Math.sin(i * 6 * DEG), q = Math.cos(i * 6 * DEG), a = D.trackR0 + MARK_W / 2, b = D.trackR1 - MARK_W / 2;
       x.beginPath(); x.moveTo(a * s, a * q); x.lineTo(b * s, b * q); x.stroke();
     }
+  }
+  /** The baton dials' track: a mark for each minute and a figure at the fives. */
+  function minuteTrack(x) {
+    minuteMarks(x);
     for (const [minute, ...set] of TRACK) onCircle(x, FIG_R, minute * 6, () => {
       for (let i = 0; i < set.length; i += 2) { x.save(); x.translate(set[i + 1], 0); figure(x, set[i]); x.restore(); }
     });
@@ -165,11 +181,12 @@ export default (size) => {
   function paintPrint(x, lay) {
     (lay.track || minuteTrack)(x, { railroad });
     x.save(); x.translate(0, lay.raise);
+    x.translate(0, ROLEX_FIT.foot); x.scale(ROLEX_FIT.sx, ROLEX_FIT.sy); x.translate(0, -ROLEX_FOOT);
     for (const { d } of Object.values(ROLEX)) x.fill(new Path2D(d), 'evenodd');
     x.restore();
     for (const L of LINES) {
       const up = L.y[0] > 0 ? lay.raise : 0;
-      [...L.text].forEach((ch, i) => pen(x, SANS[ch], L.at[2 * i], L.at[2 * i + 1], L.y[0] + up, L.y[1] + up, L.pv, L.ph));
+      [...L.text].forEach((ch, i) => pen(x, SANS[ch], L.at[2 * i], L.at[2 * i + 1], L.y[0] + up, L.y[1] + up, L.pv * (lay.thin || 1), L.ph * (lay.thin || 1)));
     }
     [...EDGE.text].forEach((ch, i) => {
       const mid = (EDGE.at[2 * i] + EDGE.at[2 * i + 1]) / 2, half = (EDGE.at[2 * i + 1] - EDGE.at[2 * i]) / 2;
@@ -211,7 +228,7 @@ export default (size) => {
       x.fillStyle = WHITE; x.fillRect(-D.lumeW / 2, D.lumeR0 - BATON_R, D.lumeW, D.lumeR1 - D.lumeR0);
     });
     x.fillStyle = WHITE;                    // the ground shows through the coronet's opening
-    x.beginPath(); x.ellipse(0, 9.8, 0.5, 0.21, 0, 0, TAU); x.fill();
+    x.beginPath(); x.ellipse(0, ...CREST_HOLE, 0, 0, TAU); x.fill();
 
     // the sides of the date window: the upper one turns from the light, the left one a little, the lower two stay white [R, F]
     const wx = D.dateHalfX, wy = D.dateHalfY, ix = D.dateInX, iy = D.dateInY;
@@ -548,8 +565,8 @@ export default (size) => {
     [...CELLS].forEach((ch, i) => {
       if (ch === ' ') return;
       x.setTransform(w / CELL_MM, 0, 0, -h / WALL, (i + 0.5) * w, h * 0.5);
-      if (ch === '*') { x.scale(0.95, 1); drawCoronet(x, 0, 0.02, 0.98); return; }   // [R] F: 0.84 wide, 0.98 up the wall
-      const L = ROLEX[ch], s = 0.8 / ROLEX_CAP;                                      // [R] F: 0.8 up the wall
+      if (ch === '*') { x.scale(0.95, 1); drawCoronet(x, 0, 0.02, 0.98 * size.own('dial', 'RING_LETTER', 0.8) / 0.8); return; }   // [R] F: 0.84 wide, 0.98 up the wall
+      const L = ROLEX[ch], s = size.own('dial', 'RING_LETTER', 0.8) / ROLEX_CAP;     // [R] F: 0.8 up the wall on the 41
       x.scale(s, s); x.translate(-(L.x[0] + L.x[1]) / 2, -ROLEX_FOOT - ROLEX_CAP / 2);
       x.fill(new Path2D(L.d), 'evenodd');
     });
@@ -621,10 +638,10 @@ export default (size) => {
   // The bezel's edge throws a shadow on the dial, a sickle from 10 to 1 on Rolex's fronts: `r` the edge, `high` over the dial, `key` the way to the
   // light [R, off nine fronts: the shadow's edge is a circle of 17.55 set 4.05 off the middle]. In it a brushed dial keeps 0.2 of its light, a
   // lacquered one 0.62 and the print 0.45. The approved white dial was made without it and stays so.
-  const RIM = { r: 17.55, high: 3, key: 'vec3( -0.3135, 0.740, 0.595 )', brushed: 0.2, lacquer: 0.62, ink: 0.45 };
+  const RIM = size.own('dial', 'RIM', { r: 17.55, high: 3, key: 'vec3( -0.3135, 0.740, 0.595 )', brushed: 0.2, lacquer: 0.62, ink: 0.45 });
   const STROKE = { lean: 0.04, tone: 0.32 }; // [E] how much one stroke of the brushing turns from the next, and differs in tone
-  const OMBRE = [4.5, 8.6, 13.8];           // [R] the green is even out to the first radius, half way at the second, black from the third
-  const OMBRE_LOW = 0.33;                   // [R] its middle lies this much under the dial's, mm
+  const OMBRE = size.own('dial', 'OMBRE', [4.5, 8.6, 13.8]);           // [R] the green is even out to the first radius, half way at the second, black from the third
+  const OMBRE_LOW = size.own('dial', 'OMBRE_LOW', 0.33);                   // [R] its middle lies this much under the dial's, mm
 
   /** The light that has to leave a surface for the screen to show a linear colour: three's Neutral tone curve turned back. White is out of reach, it stops at 247 of 255. */
   const SENT = `vec3 sent( vec3 c ) {
@@ -670,7 +687,42 @@ export default (size) => {
     }`,
     lacquer: `uniform vec3 uGround;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) { return uGround; }`,
+    // Mother-of-pearl: pearlMap()'s clouds, each lighting up and dying down on its own as the light and the eye move over it.
+    pearl: `uniform vec3 uGround; uniform sampler2D uPearl;
+    vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
+      vec3 p = texture2D( uPearl, at / ${(2 * HALF).toFixed(4)} + 0.5 ).rgb;
+      vec2 lean = normalize( eye + lamp ).xy;
+      float shine = sin( 31.0 * p.r + 19.0 * p.g + 11.0 * lean.x + 7.0 * lean.y );
+      return uGround * ( 2.0 * p ) * ( 1.0 + 0.09 * shine );
+    }`,
   };
+
+  /**
+   * Mother-of-pearl as data, drawn once with a fixed seed: soft clouds of white with faint grey, pink and green, flat along the shell's growth.
+   * Half grey is the ground's own colour; the shares are read by eye off 126234-0019 [E].
+   */
+  let pearl = null;
+  function pearlMap() {
+    if (pearl) return pearl;
+    const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d');
+    let seed = 126234;
+    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    x.fillStyle = 'rgb(128,128,128)'; x.fillRect(0, 0, S, S);
+    const TINTS = [[150, 150, 150], [145, 146, 148], [108, 111, 114], [140, 122, 126], [113, 133, 123], [134, 134, 126]];
+    for (const [count, size_, alpha] of [[70, 200, 0.5], [260, 85, 0.26], [350, 40, 0.1]]) for (let i = 0; i < count; i++) {
+      const [r, g, b] = TINTS[Math.floor(next() * TINTS.length)], w = size_ * (0.5 + next());
+      x.save(); x.translate(next() * S, next() * S); x.rotate(-0.35 + 0.5 * (next() - 0.5)); x.scale(1, 0.45);
+      // a scallop: thickest at its upper edge, which stays crisp, and fading below
+      const fade = x.createRadialGradient(0, w * 0.45, w * 0.1, 0, w * 0.2, w);
+      fade.addColorStop(0, `rgba(${r},${g},${b},0)`); fade.addColorStop(0.68, `rgba(${r},${g},${b},${alpha})`); fade.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = fade; x.beginPath(); x.arc(0, w * 0.2, w, 0, TAU); x.fill();
+      x.restore();
+    }
+    pearl = new THREE.CanvasTexture(c);
+    pearl.colorSpace = THREE.NoColorSpace;
+    return pearl;
+  }
   // The strokes of the brushing, three sizes of them: as wide at the edge as in the middle (their number doubles outward, one count fading into
   // the next) and a mm or two long, each starting where it likes. Strokes finer than a screen dot fade out.
   const BRUSHED = `
@@ -693,7 +745,9 @@ export default (size) => {
     const uniforms = { uInk: { value: sent(face.print) } };
     for (const [name, key] of [['uDark', 'dark'], ['uPale', 'pale'], ['uGround', 'ground'], ['uHalf', 'half'], ['uEdge', 'edge'], ['uWithin', 'within']]) if (face[key]) uniforms[name] = { value: new THREE.Color(face[key]) };
     if (face.fan) uniforms.uFan = { value: face.fan };
-    return { name: `${face.finish} ${face.within ? 'within' : ''}`, uniforms, glsl: `uniform vec3 uInk;\n${SENT}\n${GROUND[face.finish]}\n` };
+    if (face.finish === 'pearl') uniforms.uPearl = { value: pearlMap() };
+    if (face.finish === 'pearl') uniforms.uFrame = { value: new THREE.Color(face.metal) };
+    return { name: `${face.finish} ${face.within ? 'within' : ''}`, uniforms, glsl: `uniform vec3 uInk;\n${face.finish === 'pearl' ? 'uniform vec3 uFrame;\n' : ''}${SENT}\n${GROUND[face.finish]}\n` };
   }
 
   /** The plate of any dial but the white one: `plan` is paintPlan()'s. It has no gloss of its own: that washed a tipped dial out, and the crystal has some. */
@@ -723,11 +777,12 @@ export default (size) => {
         // its frame: the upper and the lower side are pale, the lower more, the left and the right one dark [R]
         tone = mix( tone, mix( uDark, uPale, facing.z < 0.2 ? 0.1 : 0.12 + 0.9 * abs( facing.y ) + 0.25 * facing.y ), cut );` : `
         vec3 tone = groundAt( at, ray, eye, lamp );
-        ${face.within ? 'tone = mix( tone, uWithin * ( 0.75 - 0.35 * facing.y ), cut * abs( facing.y ) );' : ''}`}
+        ${face.within ? 'tone = mix( tone, uWithin * ( 0.75 - 0.35 * facing.y ), cut * abs( facing.y ) );' : ''}
+        ${face.finish === 'pearl' ? 'tone = mix( tone, uFrame * ( facing.z < 0.2 ? 0.2 : 0.35 + 0.8 * abs( facing.y ) + 0.2 * facing.y ), cut );     // the window has a frame of the metal' : ''}`}
           vec3 key = ${RIM.key};
           key = vec3( dot( key, vDialX ), dot( key, vDialY ), dot( key, dialZ ) );
           float rim = smoothstep( -0.16, 0.16, length( at + key.xy / max( key.z, 0.25 ) * ${RIM.high.toFixed(1)} ) - ${RIM.r.toFixed(2)} );
-          tone *= 1.0 - ${(1 - (face.finish === 'lacquer' ? RIM.lacquer : RIM.brushed)).toFixed(3)} * rim;
+          tone *= 1.0 - ${(1 - (face.finish === 'sunray' || face.finish === 'ombre' ? RIM.brushed : RIM.lacquer)).toFixed(3)} * rim;
           // The light on a matt white dial, which has the hands' shadows and the night in it, over that of the day.
           float lit = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) / ${DAY};
           // The ink lies over the brushing. A thin dark line, averaged in light with the ground beside it, would come out pale.
@@ -740,7 +795,8 @@ export default (size) => {
   }
 
   async function buildDial({ M, F, renderer, report, model }) {
-    const face = faceOf(model), lay = await LAYOUT[face.layout](), first = !model || model.dial === 'white';
+    const face = faceOf(model), made = await LAYOUT[face.set ? 'roman-set' : face.layout](), first = !model || model.dial === 'white';
+    const lay = face.finish === 'pearl' ? { ...made, track: () => {}, thin: 0.85 } : made;    // mother-of-pearl: no track, and a finer print [R] 126234-0019
     const group = new THREE.Group(), began = performance.now();
     const add = (g, mat, name, cast = false) => {
       const o = new THREE.Mesh(g, mat);
@@ -770,10 +826,27 @@ export default (size) => {
     }
     // paint(hex): the colour a matt part needs to be seen as `hex`
     const paint = (hex) => sent(hex).multiplyScalar(1 / Number(DAY));
-    for (const [geo, mat, name] of lay.make ? lay.make({ M, F, relief, paint, face }) : []) add(geo, mat, name, true).receiveShadow = false;
+    // a fourth entry: where each copy of the geometry stands (set stones, drawn as instances)
+    for (const [geo, mat, name, at] of lay.make ? lay.make({ M, F, relief, paint, face }) : []) {
+      const o = add(geo, mat, name, true);
+      o.receiveShadow = false;
+      if (!at) continue;
+      const many = new THREE.InstancedMesh(geo, mat, at.length);
+      at.forEach((m, i) => many.setMatrixAt(i, m));
+      many.name = name; many.castShadow = true;
+      group.remove(o); group.add(many);
+    }
     // coronetSolid's balls stand up to 0.083 over its flat top, so its top is set lower by that.
     const [y0, y1] = lay.crest, crest = coronetSolid({ h: y1 - y0, z0: D.dialZ - 0.02, z1: D.markerTop - 0.085 });
     add(xform(crest, { t: [0, (y0 + y1) / 2, 0] }), first ? F.gold : relief(F.gold, { room: CREST_ROOM, share: 0.75, name: 'coronet' }), 'coronet', true).receiveShadow = false;
+
+    if (face.finish === 'pearl') {
+      // [R] 126234-0019: on mother-of-pearl the window stands in a low frame of the case's metal
+      const box = (hx, hy) => [[D.dateX - hx, -hy], [D.dateX + hx, -hy], [D.dateX + hx, hy], [D.dateX - hx, hy]];
+      const a = box(D.dateInX + 0.1, D.dateInY + 0.1), b = box(D.dateHalfX + 0.08, D.dateHalfY + 0.08);
+      const sides = [0, 1, 2, 3].map((i) => bevelPlate([b[i], b[(i + 1) % 4], a[(i + 1) % 4], a[i]], D.dialZ - 0.02, D.dialZ + 0.13, 0.07));
+      add(merge(sides), F.gold, 'date frame', true).receiveShadow = false;
+    }
 
     const page = document.createElement('canvas');
     page.width = 1056; page.height = 704;

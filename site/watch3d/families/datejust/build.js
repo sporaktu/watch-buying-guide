@@ -49,6 +49,7 @@ const PARTS = [
 ];
 const BEZEL = {
   smooth: ['bezel', () => import('./bezel.js'), 'buildBezel'],
+  diamonds: ['bezel', () => import('./gem-bezel.js'), 'buildGemBezel'],
   fluted: ['bezel', () => import('./fluted.js'), 'buildFluted'],
 };
 const BAND = {

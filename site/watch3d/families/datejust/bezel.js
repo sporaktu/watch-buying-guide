@@ -138,5 +138,5 @@ export default (size) => {
     return { group };
   }
 
-  return { BEVEL_Z, linear, toneAt, buildBezel };
+  return { BEVEL_Z, linear, toneAt, turned, greyed, buildBezel };
 };

@@ -248,7 +248,7 @@ export default (size) => {
     }
     // What the split shows: a dark sheet inside the lid and the walls themselves, so that no light comes through it from any side [K];
     // toward the wrist that is lined with steel.
-    const sill = [[0, 1.95], [8.7, 1.95, 0.12], [8.7, -1.5]], lined = sill.map(([x, h, r]) => [x ? x - 0.08 : 0, h - 0.08 * (h > 0 ? 1 : 0), r]);
+    const sill = [[0, 1.95], [W - 0.17, 1.95, 0.12], [W - 0.17, -1.5]], lined = sill.map(([x, h, r]) => [x ? x - 0.08 : 0, h - 0.08 * (h > 0 ? 1 : 0), r]);
     for (const sg of [1, -1]) for (const [bin, pts, face, grey] of [['dark', sill, 1, INK], ['inside', lined, -1, 0.5]]) {
       const run = route(pts);
       S.sheet(bin, run.length, 5, (i, j) => { const p = run[i], low = smooth((1.6 - p.h) / 1.2); return [sg * p.x, lerp(-10.5, lerp(-7.6, -8.6, low), j / 4), p.h, sg * face * p.nx, 0, face * p.nh, grey]; });

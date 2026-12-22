@@ -14,6 +14,7 @@ export default (size) => {
   const FIGURES = { 0: 'XII', 5: 'I', 10: 'II', 15: 'III', 20: 'IIII', 25: 'V', 35: 'VII', 40: 'VIII', 45: 'IX', 50: 'X', 55: 'XI' };
   const STEP = { II: 0.29, IX: 0.62, XI: 0.62, VI: 0.52 }, HALF_X = 0.2, HALF_V = 0.19, FIGURE_PEN = 0.09;    // [R] from middle to middle of two letters; pen
   function track(x, { railroad }) {
+    if (RING.figures === false) { railroad(x, { ...RING }); return; }     // the 36's track is whole, with no figures
     railroad(x, { ...RING, skip: Object.keys(FIGURES).map(Number) });
     x.lineCap = 'butt'; x.lineWidth = FIGURE_PEN;
     const h = RING.outer - RING.inner, line = (a, b) => { x.beginPath(); x.moveTo(a, 0); x.lineTo(b, h); x.stroke(); };
@@ -104,14 +105,21 @@ export default (size) => {
   const STONE_ROOM = `float a = sin( 9.0 * d.x + 2.0 * d.y + 0.4 ) + sin( 8.0 * d.y - 3.0 * d.x + 1.3 );
   return mix( 0.1, 1.3, smoothstep( - 1.5, 0.35, a ) );`;
 
+  function stoneMaterial(M, relief) {
+    const white = M.rhodium.clone();
+    white.color.set(0xffffff); white.roughness = 0.04;
+    white.userData = { ...white.userData, sparkle: { gem: true, strength: 4 } };     // in the display case the kit adds its glints and fire; the stones' own light is kept up
+    return relief(white, { room: STONE_ROOM, share: 0.75, name: 'stone' });
+  }
+
   const diamonds = {
-    bars: null, crest: [9.68, 13.33], raise: 0, track, outlines,        // [R] the coronet of the baton dials, a third of a mm higher
+    bars: null, crest: size.own('diamonds', 'CREST', [9.68, 13.33]), raise: 0, track, outlines,        // [R] the coronet of the baton dials, a third of a mm higher
+    // one stone of a given radius, its girdle at z = 0, for the set numerals
+    roundStone: (r) => stone().translate(0, 0, -(D.dialZ + STONE.low)).scale(r / SET.stone, r / SET.stone, 0.8),
+    stoneMaterial,
     make: ({ M, F, relief }) => {
-      const white = M.rhodium.clone();
-      white.color.set(0xffffff); white.roughness = 0.04;
-      white.userData = { ...white.userData, sparkle: { gem: true, strength: 4 } };     // in the display case the kit adds its glints and fire; the stones' own light is kept up
       const each = (make) => merge(HOURS.map((h) => placed(make(), h)));
-      return [[each(setting), relief(F.gold, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'], [each(stone), relief(white, { room: STONE_ROOM, share: 0.75, name: 'stone' }), 'marker stones']];
+      return [[each(setting), relief(F.gold, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'], [each(stone), stoneMaterial(M, relief), 'marker stones']];
     },
   };
 

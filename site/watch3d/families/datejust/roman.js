@@ -2,12 +2,14 @@
 // the baton dials' minute figures and one lumed baton, at 9. Read off Rolex's bare dials 126303-0023, 126300-0027 and 126301-0015 at
 // 30.1 px a mm, each numeral turned upright and enlarged. There is no XII (the coronet) and no III (the date); four is IIII.
 // A numeral is drawn along the circle: `t` mm clockwise from its hour, `r` from the dial's centre, tops outward.
+import diamondsOf from './diamonds.js';
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, bevelPlate, insetPoly, merge, polyArea } from '../../kit/geo.js';
 import { calm } from './finish.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
+  const { diamonds } = size.part(diamondsOf);
   const { D } = size;
 
   /** A polygon of one hour, in the dial's own mm, anticlockwise. */
@@ -49,14 +51,66 @@ export default (size) => {
   // On the white dial a bright edge would be lost on the ground: there the ones toward 11 are a grey line, 125 to 145 of 255 against 66 to 80 [R].
   const NUMERAL_ON_WHITE = 'float side = dot( d.xy, vec2( - 0.34, 0.94 ) ); return mix( mix( 0.05, 0.24, smoothstep( - 0.25, 0.35, side ) ), 1.02 + 0.1 * side, smoothstep( 0.72, 0.8, d.z ) );';
 
+  // The coronet, how far ROLEX to DATEJUST stand higher than on the baton dials, and the track round the numerals.
+  const AROUND = size.own('roman', 'AROUND', { crest: [10.2, 13.5], raise: 1.0, track: { inner: 14.13, outer: 14.6, line: 0.075, bar: 0.08, five: 0.125 } });     // [R] the 41
+  const numeralRoom = (face) => (face.finish === 'lacquer' ? { room: NUMERAL_ON_WHITE, share: 0.95, name: 'numeral on white' } : { room: NUMERAL_ROOM, share: 0.9, name: 'numeral' });
   const roman = {
-    bars: null, crest: [10.2, 13.5], raise: 1.0,              // [R] a smaller coronet, higher up, and ROLEX to DATEJUST with it
-    track: (x, { railroad }) => railroad(x, { inner: 14.13, outer: 14.6, line: 0.075, bar: 0.08, five: 0.125 }),     // [R]
+    bars: null, crest: AROUND.crest, raise: AROUND.raise,     // [R] on the 41 a smaller coronet, higher up, and ROLEX to DATEJUST with it
+    track: (x, { railroad }) => railroad(x, { ...AROUND.track }),
     outlines: plainSets,
     make: ({ F, relief, face }) => [[
       merge(plainSets.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, D.dialZ + PLAIN.high, PLAIN.bevel))),
-      relief(F.gold, face.finish === 'lacquer' ? { room: NUMERAL_ON_WHITE, share: 0.95, name: 'numeral on white' } : { room: NUMERAL_ROOM, share: 0.9, name: 'numeral' }), 'marker numerals',
+      relief(F.gold, numeralRoom(face)), 'marker numerals',
     ]],
+  };
+
+  // ------------------------------------------------------------------------------------------------- the numerals set with diamonds
+  // [R] VI and IX on the set dials of the 36 (126234-0071 and 0065): frames of the case's white or coloured gold, broader and a little taller
+  // than the plain numerals, each a run of round stones held by beads. 11 stones in VI and 13 in IX: the 24 Rolex names.
+  // `frames`: polygons of [t, r]; `runs`: stones at [t, r]. The 41 has no such dial.
+  const SETS = size.own('roman', 'SETS', {
+    stone: 0.29, high: 0.26, bead: 0.085,
+    6: {
+      frames: [
+        [[-2.36, 12.3], [-1.58, 12.3], [-0.6, 10.62], [0.2, 12.3], [0.97, 12.3], [-0.24, 9.12], [-0.92, 9.12]],
+        [[0.93, 9.12], [1.81, 9.12], [1.81, 12.3], [0.93, 12.3]],
+      ],
+      stones: [[-0.58, 9.55], [-0.98, 10.27], [-1.38, 11.0], [-1.79, 11.8], [-0.21, 10.27], [0.16, 11.0], [0.55, 11.8], [1.37, 9.55], [1.37, 10.32], [1.37, 11.1], [1.37, 11.87]],
+    },
+    9: {
+      frames: [
+        [[-1.84, 9.23], [-0.92, 9.23], [-0.92, 12.5], [-1.84, 12.5]],
+        leg(-0.42, 1.9, 1.04, 1.04, 9.23, 12.5), leg(1.7, -0.45, 1.04, 1.04, 9.23, 12.5),
+      ],
+      stones: [[-1.38, 9.66], [-1.38, 10.47], [-1.38, 11.28], [-1.38, 12.08],
+        [1.45, 9.7], [1.08, 10.28], [0.63, 10.9], [0.13, 11.55], [-0.27, 12.08],
+        [-0.12, 9.66], [0.27, 10.25], [1.15, 11.48], [1.57, 12.06]],
+    },
+  });
+  const setHours = [6, 9];
+  const framed = setHours.map((h) => SETS[h].frames.map((p) => placed(p, h)));
+  const setOutlines = [...plainSets.filter((_, i) => !setHours.includes(Number(Object.keys(PLAIN.at)[i]))), ...framed];
+  const romanSet = {
+    ...roman, outlines: setOutlines,
+    make: ({ M, F, relief, face }) => {
+      const plain = setOutlines.slice(0, -framed.length), top = D.dialZ + SETS.high;
+      // beads at the four corners of each stone
+      const bead = new THREE.SphereGeometry(SETS.bead, 10, 6).scale(1, 1, 0.8), beads = [], stones = [];
+      for (const h of setHours) for (const [t, r] of SETS[h].stones) {
+        const [[x, y]] = placed([[t, r]], h);
+        stones.push(new THREE.Matrix4().makeTranslation(x, y, top - 0.01).multiply(new THREE.Matrix4().makeRotationZ(-h * 30 * DEG)));
+        for (let q = 0; q < 4; q++) {
+          const [[a, b]] = placed([[t + SETS.stone * 0.98 * (q < 2 ? -1 : 1) * 0.72, r + SETS.stone * 0.98 * (q % 2 ? -1 : 1) * 0.72]], h);
+          beads.push(bead.clone().translate(a, b, top + 0.02));
+        }
+      }
+      return [
+        [merge(plain.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, D.dialZ + PLAIN.high, PLAIN.bevel))), relief(F.gold, numeralRoom(face)), 'marker numerals'],
+        [merge(framed.flat().map((p) => bevelPlate(p, D.dialZ - 0.02, top, 0.045))), relief(F.gold, { room: NUMERAL_ROOM, share: 0.7, name: 'numeral' }), 'marker settings'],
+        [merge(beads), F.gold, 'marker beads'],
+        [diamonds.roundStone(SETS.stone), diamonds.stoneMaterial(M, relief), 'marker stones', stones],
+      ];
+    },
   };
 
   // -------------------------------------------------------------------------------------------------- the green-rimmed numerals
@@ -79,9 +133,9 @@ export default (size) => {
     const R = RIMMED, up = (x, in_) => Math.sqrt(R.r1 ** 2 - x * x) - in_, down = (x, in_) => Math.sqrt(R.r0 ** 2 - x * x) + in_;
     // a slanted stroke ends lower inside its serif, or the corner of its rim would stick out over it
     const slab = (foot, top, w, in_ = R.serif * (foot === top ? 0.5 : 0.9)) => leg(t + foot, t + top, w, w, down(t + foot, in_), up(t + top, in_));
-    const head = (x, half) => bow(t + x - half, t + x + half, R.r1, R.r1 - R.serif, R.r1), sole = (x, half) => bow(t + x - half, t + x + half, R.r0, R.r0, R.r0 + R.serif);
+    const head = (x, half) => bow(t + x - half, t + x + half, R.r1, R.r1 - R.serif, R.r1), sole = (x, half) => bow(t + x - half, t + x + half, R.r0, R.r0, R.r0 + R.serif), k = R.reach / 0.6;    // the V's serifs go with the I's
     if (letter === 'I') return [slab(0, 0, R.stem), head(0, R.reach), sole(0, R.reach)];
-    if (letter === 'V') return [slab(R.footV, -R.topV, R.slant), slab(-R.footV, R.topV, R.slant), head(-R.serifV, 0.55), head(R.serifV, 0.57), sole(0, 0.56)];
+    if (letter === 'V') return [slab(R.footV, -R.topV, R.slant), slab(-R.footV, R.topV, R.slant), head(-R.serifV, 0.55 * k), head(R.serifV, 0.57 * k), sole(0, 0.56 * k)];
     return [slab(R.topX, -R.topX, R.slant), slab(-R.topX, R.topX, R.slant), ...[-1, 1].flatMap((e) => [head(e * R.serifX, R.reachX), sole(e * R.serifX, R.reachX + 0.05)])];
   }
   const rimmedSets = Object.entries(RIMMED.at).map(([hour, letters]) => letters.flatMap(([letter, t]) => rimmed(letter, t).map((p) => placed(p, Number(hour)))));
@@ -90,9 +144,10 @@ export default (size) => {
   // The black is glossy: its flat top mirrors the dark, its edges the light, the ones toward 11 most [R]. Shares of the grey `gloss`.
   const GLOSS_ROOM = 'float side = dot( d.xy, vec2( - 0.34, 0.94 ) ); return mix( mix( 0.12, 1.3, smoothstep( - 0.2, 0.8, side ) ), 0.02, smoothstep( 0.8, 0.95, d.z ) );';
 
+  const GREEN = size.own('roman', 'GREEN', { crest: [D.crestY0, D.crestY1], bar: { r0: 8.74, r1: 12.95, w: 1.62, lume0: 9.02, lume1: 12.67, lumeW: 1.14 } });   // [R] the 41
   const greenRoman = {
-    bars: { hours: [9], r0: 8.74, r1: 12.95, w: 1.62, lume0: 9.02, lume1: 12.67, lumeW: 1.14 },    // [R] shorter of the edge and broader than the other dials'
-    crest: [D.crestY0, D.crestY1], raise: 0, track: null, outlines: grown,
+    bars: { hours: [9], ...GREEN.bar },                       // [R] shorter of the edge and broader than the other dials'
+    crest: GREEN.crest, raise: 0, track: null, outlines: grown,
     make: ({ relief, paint }) => {
       const matt = (hex, roughness) => calm(new THREE.MeshPhysicalMaterial({ color: paint(hex), metalness: 0, roughness, specularIntensity: 0.6, envMapIntensity: 1 }), 0.7, ' numeral');
       const plates = (sets, low, high, bevel) => merge(sets.flat().map((p) => bevelPlate(p, D.dialZ + low, D.dialZ + high, bevel)));
@@ -101,5 +156,5 @@ export default (size) => {
     },
   };
 
-  return { roman, greenRoman };
+  return { roman, romanSet, greenRoman };
 };

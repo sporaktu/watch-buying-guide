@@ -24,6 +24,7 @@ export default (size) => {
   // The crease's height across the lug: 0 at the inner corner, 0.28 past the middle, 0.15 at the flank, so the facet is a lens [E].
   const creaseZ = (u) => 0.94 * u - 0.79 * u * u;
   // NOT IN DIMS: the facet at the tip: 73 degrees steep on the side view, from the crease down to z -0.6, then a round of about 0.45.
+  const OUT = size.own('case', 'OUT', 13);      // a line x near the lugs' outer edge at the tip, from which that edge is sought
   const FACET_Z = -0.6, FACET_COT = 0.3, FACET_E = D.lugTipY - 0.005, ROUND_E = D.lugTipOuterY - 0.2;
   // NOT IN DIMS: how far the flank's top and foot lie inside its widest line. The front view shows 0.1 to 0.15 of flank outside the
   // bright edge [R]; how the bow is spread over the height is estimated.
@@ -70,7 +71,7 @@ export default (size) => {
 
   /** The y at which the top meets the tip's facet, on the line x. */
   function creaseY(x) {
-    let a = 21.5, b = 23.9;
+    let a = D.lugTipY - 2.2, b = D.lugTipY + 0.2;
     for (let i = 0; i < 40; i++) {
       const y = (a + b) / 2;
       if (along(x, y) < FACET_E - FACET_COT * (topZ(x, y) - FACET_Z)) a = y; else b = y;
@@ -124,13 +125,13 @@ export default (size) => {
 
   /** Where a row runs into the flank: { a, b }, the two sides of the narrow bevel there: a on the flank, b on the row's own face. */
   function outerEdge(at, wide) {
-    let x = 13;
+    let x = OUT;
     for (let i = 0; i < 24; i++) { const { p } = at(x); x = flankAt(p[1], p[2]); }
     const { p, n } = at(x), l = Math.hypot(n[1], n[2]), y = Math.max(0, p[1] - wide * n[1] / l), z = p[2] - wide * n[2] / l;
     return { a: { p: [flankAt(y, z), y, z], n: flankN(y, z) }, b: at(x - wide) };
   }
   /** The bright edge along the top: 0.05 beside the bezel at 3 o'clock, 0.2 down the lug, narrow again at the tip [R, front view: 0.13 to 0.27]. */
-  const bevelW = (y) => EDGE + 0.15 * smooth(1, 9, y) * (1 - smooth(20, 23.2, y));
+  const bevelW = (y) => EDGE + 0.15 * smooth(1, 9, y) * (1 - smooth(D.lugTipY - 3.7, D.lugTipY - 0.5, y));
 
   // --- meshes from rows of points with their normals --------------------------------------------------------------------
   /** Rows of { p, n } to a mesh, mirrored to the quarter (sx, sy) and wound to agree with the normals. grain: the axis brushing runs along. */
@@ -181,7 +182,7 @@ export default (size) => {
     const { top, tip, under, turn } = halves(), polished = [], brushed = [];
     const innerX = (y) => Math.max(IN + EDGE, seatX(y));
     const E = {
-      top: top.map((at) => outerEdge(at, bevelW(at(13).p[1]))), tip: tip.map((at) => outerEdge(at, EDGE)),
+      top: top.map((at) => outerEdge(at, bevelW(at(OUT).p[1]))), tip: tip.map((at) => outerEdge(at, EDGE)),
       under: under.map((at) => outerEdge(at, EDGE)), turn: turn.map((at) => outerEdge(at, EDGE)),
     };
     const across = (rows, edges, from, nx) => rows.map((at, i) => {
@@ -265,6 +266,7 @@ export default (size) => {
     3: (x) => { x.moveTo(0.05, 1); x.lineTo(0.57, 1); x.lineTo(0.29, 0.62); x.bezierCurveTo(0.72, 0.62, 0.72, 0, 0.31, 0); x.bezierCurveTo(0.14, 0, 0.04, 0.09, 0.01, 0.22); },
     4: (x) => { x.moveTo(0.46, 0); x.lineTo(0.46, 1); x.lineTo(0, 0.28); x.lineTo(0.62, 0.28); },
     6: (x) => { x.moveTo(0.55, 0.88); x.bezierCurveTo(0.4, 1.08, 0.02, 1.05, 0.02, 0.42); x.bezierCurveTo(0.02, -0.14, 0.6, -0.14, 0.6, 0.31); x.bezierCurveTo(0.6, 0.7, 0.08, 0.7, 0.03, 0.33); },
+    8: (x) => { x.ellipse(0.31, 0.75, 0.24, 0.25, 0, 0, 2 * Math.PI); x.moveTo(0.6, 0.25); x.ellipse(0.31, 0.25, 0.29, 0.25, 0, 0, 2 * Math.PI); },
     0: (x) => { x.ellipse(0.31, 0.5, 0.29, 0.5, 0, 0, 2 * Math.PI); },
   };
 

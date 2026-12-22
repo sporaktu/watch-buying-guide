@@ -1,4 +1,4 @@
-// The 22 dials of the Datejust 41, one row for each: everything that tells one from another. The ids are those of models.js.
+// The dials of the Datejust (the 41's 22 and the nine only the 36 has), one row for each: everything that tells one from another. The ids are those of models.js.
 // Colours are read off Rolex's own pictures [R]: the full fronts. A sunray dial's three figures are the
 // best fit of dial.js's own fan to 300 to 580 spots of its ground, clear of hands, print and markers; it comes within 2 to 6 of 255 of them on average.
 //   finish   'lacquer': one flat gloss colour, `ground`.
@@ -36,14 +36,27 @@ export const FACES = {
   'chocolate-diamonds': { finish: 'sunray', dark: '#412921', pale: '#a97d69', fan: 1.2, layout: 'diamonds', print: '#fed6c0' },
   sundust: { finish: 'sunray', dark: '#bfafaa', pale: '#f2e8e7', fan: 1.2, layout: 'baton', print: '#060606' },
   'sundust-diamonds': { finish: 'sunray', dark: '#bfaeaa', pale: '#f1e7e6', fan: 1.1, layout: 'diamonds', print: '#060606' },
+  // The nine that only the 36 has, read the same way off its own fronts (126203-0057, 126234-0019, 126203-0051, 126201-0047, 126234-0071,
+  // 126234-0063, 126234-0065, 126201-0049, 126203-0049); the sunray fits come within 3 to 5 of 255 [R].
+  olive: { finish: 'sunray', dark: '#375035', pale: '#93b58b', fan: 3.4, layout: 'baton', print: '#ffffff' },
+  'pearl-diamonds': { finish: 'pearl', ground: '#dfe2e5', layout: 'diamonds', print: '#1c1c1c' },
+  'silver-roman-set': { finish: 'sunray', dark: '#b5b0ab', pale: '#f5f1ec', fan: 1.6, layout: 'roman', set: true, print: '#060606' },
+  'slate-roman-set': { finish: 'sunray', dark: '#373838', pale: '#979797', fan: 1.0, layout: 'roman', set: true, print: '#ffffff' },
+  'grey-roman-set': { finish: 'sunray', dark: '#433228', pale: '#b7a5a0', fan: 3.2, layout: 'roman', set: true, print: '#ffffff' },
+  'aubergine-roman-set': { finish: 'sunray', dark: '#413059', pale: '#a695be', fan: 2.8, layout: 'roman', set: true, print: '#ffffff' },
+  'pink-roman-set': { finish: 'sunray', dark: '#ddb1b5', pale: '#f7d9da', fan: 1.4, layout: 'roman', set: true, print: '#060606' },
+  'rose-roman-set': { finish: 'sunray', dark: '#d0a996', pale: '#fee5d8', fan: 2.0, layout: 'roman', set: true, print: '#060606' },
+  'olive-roman-set': { finish: 'sunray', dark: '#22411f', pale: '#819972', fan: 1.6, layout: 'roman', set: true, print: '#ffffff' },
 };
 
 // The hands of the baton dials and of the slate dial with green numerals carry a strip of lume; those of the Roman and the diamond dials
 // are plain metal roofs with none, so nothing on these glows [R: the 3840 pixel fronts of 126303-0023 and 126333-0011].
 const LUMED = ['baton', 'green-roman'];
+// mother-of-pearl's date window has a frame of the case's metal: pale white gold, or the yellow or Everose gold of a two-tone watch [E]
+const METAL = { steel: '#c4c8cc', white: '#c4c8cc', yellow: '#d2ac62', everose: '#d39c82' };
 
 /** The row of a model's dial, with the print's colour settled for its metal. `lume`: whether its hands glow; `frame`: see above. */
 export function faceOf(model) {
   const f = FACES[(model && model.dial) || 'white'], print = f.print;
-  return { ...f, frame: f.finish === 'sunray' ? 'bevel' : 'soft', lume: LUMED.includes(f.layout), print: typeof print === 'string' ? print : print[(model && model.material) || 'steel'] };
+  return { ...f, frame: f.finish === 'sunray' || f.finish === 'pearl' ? 'bevel' : 'soft', metal: METAL[(model && model.material) || 'steel'], lume: LUMED.includes(f.layout), print: typeof print === 'string' ? print : print[(model && model.material) || 'steel'] };
 }
