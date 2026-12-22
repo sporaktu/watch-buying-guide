@@ -335,6 +335,9 @@ export async function buildDial({ M, renderer, report }) {
   const paint = new THREE.MeshPhysicalMaterial({
     map, roughnessMap: surf, roughness: 1, bumpMap: surf, bumpScale: 0.35, metalness: 0, specularIntensity: 0,
   });
+  // The display case gives a matt part 0.56 of its room, which left this dial a tan 213 193 166. All of it gives 241 220 191,
+  // Tudor's beige within 5% a channel, and level with the hands' fill as on the real watch. The studio's light is untouched.
+  paint.userData.sparkle = { room: 'soft', strength: 1 };
   const rings = [];
   for (let i = 0; i <= 24; i++) { const r = (D.dialR + SINK) * (1 - i / 24); rings.push([r, dialAt(r)]); }
   add('dial plate', planarUV(lathe([rings], { segs: 192 }), HALF), paint);
@@ -345,6 +348,7 @@ export async function buildDial({ M, renderer, report }) {
   raised.castShadow = true;
 
   const lume = lumeTag(new THREE.MeshPhysicalMaterial({ color: DOT, roughness: 0.75, metalness: 0, specularIntensity: 0.4 }));
+  lume.userData.sparkle = { room: 'soft', strength: 1 };
   add('dial hour dots', dots(), lume).castShadow = true;
 
   const band = texture(rehautCanvas(), aniso, true);
