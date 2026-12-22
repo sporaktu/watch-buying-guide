@@ -27,7 +27,10 @@ export const BAND = {
   midLug: 8.8, midClasp: 8.3,   // [R] the middle row
   thicknessUp: 1.05,    // [R] 2.1 thick over all, the pins in the middle
   thicknessDown: 1.05,
-  endR: 0.8,            // [R] the rolled ends' radius at the outer face: well rounded, short of a full half round
+  // [R] the ends are nearly full half rounds, with a longer roll on the outer face (78122 and 78123 enlarged)
+  endR: 1.0,            // how far down an end comes from the outer face before it stands upright
+  endRoll: 1.45,        // how far along the link that roll begins
+  endLow: 1.0,          // the round at the wrist face
   maxTurn: 18 * DEG,    // [E] a pin turns less than this
 };
 /** How far a piece runs past its two pins. */
@@ -48,13 +51,13 @@ export function widthsAt(s, length, o = BAND) {
  */
 export function pieceProfile(y0, y1, bend, o = BAND, n = 10) {
   const L = y1 - y0, k = bend / L, mid = (y0 + y1) / 2, sagAt = (y) => -k * (y - mid) * (y - mid) / 2 + k * (o.pitch / 2) ** 2 / 2;
-  const T = o.thicknessUp, U = o.thicknessDown, r = o.endR, q = Math.min(r, 0.75), pts = [];
+  const T = o.thicknessUp, U = o.thicknessDown, r = o.endR, e = o.endRoll, q = o.endLow, pts = [];
   const top = (y) => T + sagAt(y), low = (y) => -U + sagAt(y);
   for (let i = 0; i <= n; i++) { const y = y0 + q + (L - 2 * q) * i / n; pts.push([y, low(y)]); }                       // wrist face
   for (let i = 1; i <= n; i++) { const a = -Math.PI / 2 + Math.PI / 2 * i / n; pts.push([y1 - q + q * Math.cos(a), low(y1 - q) + q + q * Math.sin(a)]); }
-  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 * i / n; pts.push([y1 - r + r * Math.cos(a), top(y1 - r) - r + r * Math.sin(a)]); }
-  for (let i = 1; i <= n; i++) { const y = y1 - r - (L - 2 * r) * i / n; pts.push([y, top(y)]); }                        // outer face
-  for (let i = 1; i <= n; i++) { const a = Math.PI / 2 + Math.PI / 2 * i / n; pts.push([y0 + r + r * Math.cos(a), top(y0 + r) - r + r * Math.sin(a)]); }
+  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 * i / n; pts.push([y1 - e + e * Math.cos(a), top(y1 - e + e * Math.cos(a)) - r + r * Math.sin(a)]); }
+  for (let i = 1; i <= n; i++) { const y = y1 - e - (L - 2 * e) * i / n; pts.push([y, top(y)]); }                        // outer face
+  for (let i = 1; i <= n; i++) { const a = Math.PI / 2 + Math.PI / 2 * i / n; pts.push([y0 + e + e * Math.cos(a), top(y0 + e + e * Math.cos(a)) - r + r * Math.sin(a)]); }
   for (let i = 0; i < n; i++) { const a = Math.PI + Math.PI / 2 * i / n; pts.push([y0 + q + q * Math.cos(a), low(y0 + q) + q + q * Math.sin(a)]); }
   return pts;
 }
@@ -115,7 +118,7 @@ export function solveBand(o = BAND) {
     // the steps between the rows: two neighbouring pieces lie side by side from one's end to the other's, either side of the
     // pin they share. How far their outer faces stand off each other there, short of the rolled ends.
     let step = 0;
-    const all = H.pieces.filter(p => !p.rigid), over = overhang(o) - o.endR;
+    const all = H.pieces.filter(p => !p.rigid), over = overhang(o) - o.endRoll;
     const face = (p, y) => { const k = p.bend / (p.y1 - p.y0), m = (p.y0 + p.y1) / 2; return place([[y, o.thicknessUp - k * (y - m) ** 2 / 2 + k * (o.pitch / 2) ** 2 / 2]], p.at, p.heading)[0]; };
     for (let i = 1; i < all.length; i++) {
       const A = all[i - 1], B = all[i], h = (A.heading + B.heading) / 2;

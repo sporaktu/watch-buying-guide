@@ -14,6 +14,32 @@ front only; side, back and clasp were measured on the retailer Helveti's photogr
 - Ruled out: A1000DN-7 (hairline steel dial and links, a cloth band in the box), A1000A-7 (hairline, multi-row band),
   A1000ACD-7 (the A.P.C. version), A1000MA-7 and A1000M-1B (mesh bands), A1000G-9 (gold-coloured), A1100D-1 (another case).
 
+## How it was built
+
+| Part | File | Who |
+|---|---|---|
+| Sizes, bracelet loop, finishes, wordmark, segments and display, assembly, back and its engraving, the flat-dial rule | `dims.js`, `band.js`, `finish.js`, `solids.js`, `logo.js`, `segments.js`, `display.js`, `index.js`, `back.js`, `engrave.js` | the lead, Claude Opus 5.6 |
+| Case, lugs, guards, buttons | `case.js` | a Claude Opus 5.6 builder |
+| Bezel and glass; mother-of-pearl, window, print | `bezel.js`, `dial.js`, `print.js` | a Claude Opus 5.6 builder |
+| Bracelet; clasp | `bracelet.js`, `clasp.js` | a Claude Opus 5.6 builder |
+| Searches, pictures, the baseline run | none | Claude Haiku runners |
+
+## What is modelled
+
+- **Case:** a steel body cut from flat faces, each edge a 0.1 mm polished round: the sloping brushed front above and below the
+  bezel with its 18 mm notch, mirror flanks, three guards a side (polished bevel, satin face, under-bevel), four notches and three
+  buttons that slide in. The underside is brushed and arches down under the lugs.
+- **Bezel:** two polished tiers with the fine line between them, the ring brushed from 12 to 6, a flat glass, the polished wall
+  under it.
+- **Dial:** mother-of-pearl whose layers lighten, darken and turn a little pink or green as the watch moves; CASIO as raised metal
+  letters; the window's polished frame, its walls and the shadow they throw.
+- **Display:** every segment is its own small plate 0.2 mm in front of the reflector, with its faint shadow behind it. The digits
+  are black from the front and blue from the side, as in Helveti's macro.
+- **Back:** the polished frame, four cross-head screws, the raised plate with its engraving cut in.
+- **Bracelet and clasp:** three rows, 10 links on the 12 o'clock half and 9 on the other, end bars, the folded edge showing as an
+  oval line on each flank, the butt joint on the wrist side; the clasp's cover with CASIO stamped in, two push tabs, two folded blades,
+  hinge, stud and square hole.
+
 ## Wording on the watch
 
 | Where | Words | Read off |
@@ -54,7 +80,28 @@ None on the real watch.
 
 | Part | Material | Colour | Strength | Source |
 |---|---|---|---|---|
-| The display's reflector | `F.ground` | #e4edff | 0.62 | "LED: White" (Casio); how cool a white is an estimate |
+| The display's reflector | `F.ground` | #e4edff | 0.4 | "LED: White" (Casio); how cool a white is an estimate |
 
 The night view shows the display as with LIGHT held down. The one photograph of the light in the dark shows blue, but on the
 dark-display version of the watch.
+
+## Straps
+
+One: the steel bracelet it is sold on. Casio sells no other for it.
+
+## Tricks, stated
+
+- **Mirrors.** This watch's polished steel is nearly all flat, and a flat mirror shows one small patch of the kit's room, often a black
+  one. `mirror()` in `finish.js` adds a pale room of its own under the kit's: folds of light grey with two dark cards. The kit's lamps
+  and flashes are unchanged and lie on top of it. On the wrist, where there is a real room all round, it is off.
+- The polished flat faces (guards, middle links) are drawn with normals that lean a few degrees, so that a gradient runs across them.
+  Their shape stays flat.
+- The mother-of-pearl holds back the brightest light and takes only a third of a lamp's colour, so that it does not burn out or go tan.
+- The display's reflector has a second colour for the display-case light, which is warm and dim (`COL.groundCase`).
+- The digits' change to blue follows the angle between the dial and the camera; it is not worked out from polarised light.
+- Dark fillers lie behind the gaps between links.
+- Links are drawn for their own two joints, so that the band is one smooth curve; real links are all alike.
+
+## Light
+
+`about.light` is unchanged.
