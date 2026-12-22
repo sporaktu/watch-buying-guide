@@ -7,6 +7,9 @@
 // Every part file reads its sizes from here, so that parts built separately meet. Each group below names the file
 // that owns it; where two parts meet, the figure on the seam is here and neither part invents its own.
 
+// Where a builder measured a figure again on a better picture, the part's own file has it, marked NOT IN DIMS, with the
+// picture named; the figure here is then the first reading, still good enough for the checks below.
+
 export const D = {
   // --- mid-case, lugs, crown (case.js) ---
   caseR: 18.6,          // flank at 3 and 9 o'clock; the plan outline is flankX() below
@@ -24,9 +27,9 @@ export const D = {
   barZ: -0.6,
   crownZ: 1.65,         // crown axis height; the crown points along +X. No crown guards
   crownR: 2.8,          // 5.6 across the flutes
-  crownX0: 18.55,       // fluted body from here, screwed down against the flank...
-  crownX1: 22.0,        // ...to its end face, which carries the raised double-G
-  crownFlutes: 24,
+  crownX0: 19.7,        // fluted body from here; a short stem joins it to the flank...
+  crownX1: 23.3,        // ...to its end face, which carries the raised double-G
+  crownFlutes: 15,
   // --- case back (back.js): everything below bandZ, and inside backR ---
   backR: 18.1,          // outer edge of the brushed ring, at bandZ
   backCrestR: 15.5,     // the ring slopes down to here, then is flat
@@ -143,7 +146,7 @@ export function checkDims() {
   // the tightest seam: the crown's flutes under the overhanging teeth, and under the step ring where it passes it
   need(D.toothZ0 - (D.crownZ + D.crownR) >= 0.2, `the crown is ${(D.toothZ0 - D.crownZ - D.crownR).toFixed(2)} under the bezel's teeth, needs 0.2`);
   need(D.stepZ0 >= D.crownZ + D.crownR + 0.05 || D.stepR < D.crownX0, 'the crown reaches the step ring');
-  need(D.crownX0 < D.caseR && D.crownX0 > D.caseR - 0.3, 'the crown does not sit against the flank');
+  need(D.crownX0 > D.caseR && D.crownX0 < D.caseR + 1.5, 'the crown stands in the flank, or too far off it for its stem');
   need(D.flankTop < D.caseTop && D.caseTop < D.stepZ0 && D.stepZ0 < D.toothZ0 && D.toothZ0 < D.toothZ1, 'case and bezel heights are out of order');
   need(D.insertZ1 <= D.toothZ1 + 0.05 && D.insertZ1 < D.insertZ0, 'the insert does not rise inward from the teeth');
   need(D.glassR < D.insertR0 && D.insertR0 < D.insertR1 && D.insertR1 < D.toothRootR && D.toothRootR < D.toothR, 'the bezel radii are out of order');

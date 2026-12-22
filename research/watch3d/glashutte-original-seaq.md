@@ -64,26 +64,33 @@ bracelet. Lengths use the 39.5 across the teeth as the ruler in each picture; he
 
 - **Case.** Half width of the flank at 3 o'clock 18.6 to 19, so the bezel overhangs it; between the lugs 20.0 to 20.2;
   the lugs' outer sides lean in 23 degrees and are 12.15 from the middle at the tip; each lug is about 2.2 wide there
-  with an upright end face about 2.5 tall. No drilled lugs, no crown guards. Crown 3.5 long, 5.6 across. [R]
-- **Heights.** Case back -2.9, flank 0 to 3.3, case top 4.55, teeth to 6.4, insert 6.4 rising to 7.4 inside, crystal to
-  9.25. [R] The dial at 4.6 and the hands between 5.6 and 6.75 are [E].
-- **Bezel.** 120 teeth [R], tips at r 19.75. That it also has 120 clicks is [E]. Insert r 16.25 to 19.2, crystal r 16.1.
+  with an upright end face about 2.5 tall, its outer corner a little further back (y 23.2) than its inner one (23.75).
+  The lug tops are turned: their height follows the distance from the watch's centre. No drilled lugs, no crown
+  guards. Crown 5.6 across, 15 scalloped flutes (a fit through 12 of them on the maker's back picture; the side
+  picture gives 15 too), its fluted part 3.6 long. [R]
+- **Heights.** Case back -2.9, polished band under the flank to -1.35, flank 0 to 3.3, case top 4.05, teeth to 6.4,
+  insert 6.65 rising to 7.4 inside, crystal to 9.25, its upright wall ending at 8.3. [R], from a camera fitted to the
+  side picture, good to about 0.15. The dial at 4.6 and the hands between 5.6 and 6.75 are [E].
+- **Bezel.** 120 round hollows with narrow polished ridges between them [R], ridge tips at r 19.75, floors at r 19.51.
+  That it also has 120 clicks is [E]. Insert r 16.25 to 19.2, crystal r 16.1.
   Triangle at 60: base r 18.8, tip r 16.75, 2.35 wide. Bars at 5, 15, 25, 35, 45, 55: r 16.65 to 18.95, 0.52 wide.
-  Dots at the other minutes: r 16.9, 0.45 across; under each numeral a 0.65 square at the same radius. Numerals 10 to
+  Dots at the other minutes: r 16.9, 0.50 across; under each numeral a mark 0.65 by 0.49 at the same radius. Numerals 10 to
   50: r 17.4 to 18.95, tops outward. [R]
 - **Dial.** Blue to r 15.2, then a tall satin grey ring to r 15.9. Minute marks and luminous five-minute rectangles
   r 13.7 to 14.6. Bars at 1, 5, 7, 9, 11: r 9.55 to 13.15, 1.0 wide with 0.62 of filling. Numerals 12, 2, 4, 6, 8, 10
   upright, 3.7 tall. Date window centred 10.4 out at 3, its white line 3.6 by 3.15. The dial is taken as flat [E]: the
   bent bright edge seen in pictures is the box crystal's.
-- **Hands**, lengths from the centre: hour 8.0; minute 13.6, with a separate triangular head 3.4 wide; seconds 14.6,
-  luminous disc 1.6 across at 7.3, leaf-shaped counterweight to 4.7. [R]
+- **Hands**, lengths from the centre: hour 8.0; minute 13.6, with a separate triangular head 3.84 wide; seconds 14.6,
+  luminous disc 1.54 across at 7.3, leaf-shaped counterweight to 5.05. [R]
 - **Case back**, 12 up: six half-round notches in a brushed ring, a sunk medallion of r 14.3, a thin raised ring at
   r 11.2, inside it the trident. [R]
 - **Bracelet.** Outer link to outer link 10.0 (plus or minus 0.3), 3.4 thick, outer links about 9.9 long and 3.85 wide,
   centre row 12.0 wide at the lugs. An outer link's two screws are 3.5 apart, so the pins stand 3.5 and 6.5 apart in
   turn. The first outer link has one screw, the others two. 7 outer links on the 6 o'clock half. [R] 7 on the
   12 o'clock half is [E]: no picture shows the whole half, at least 6 can be counted, and with 7 the clasp hangs level.
-- **Clasp.** Cover 18 wide [R], 30 long [E], plaque 10.6 by 7.4 with two mirrored Gs 4.26 tall. [R]
+- **Clasp.** Cover 18 wide and 25 long (24.7 to 25.2, straightened by its width), plaque 10.6 by 7.4 with two mirrored
+  Gs 4.26 tall. [R] What lies inside the closed clasp is read off one picture of it open; how the leaves lie when it is
+  shut is [E].
 
 ## Colours
 
@@ -109,7 +116,7 @@ triangle glow sky blue; the insert's numerals, bars and dots stay dark. [R], on 
 
 ## Not found
 
-- The number of links on the 12 o'clock half; the length of the clasp; the number of bezel clicks.
+- The number of links on the 12 o'clock half; the clasp's length in anyone's words; the number of bezel clicks.
 - What "81" and "61" stand for in the maker's own words.
 - A straight-on picture from the maker; a sharp picture of the small text inside the clasp's folding blade and of the
   text under the end links ("W00505..." and more). Both are left plain on the model.
