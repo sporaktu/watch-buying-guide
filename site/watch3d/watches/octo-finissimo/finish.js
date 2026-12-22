@@ -1,0 +1,155 @@
+// The Octo Finissimo's own materials, and the light room its polished steel mirrors.
+// makeFinish(M, renderer) -> F, one set shared by every part; F.dispose() frees the room. Without a renderer (node) the
+// steels mirror whatever the scene has.
+//
+// Why a room of its own. This watch is flat mirrors: a flat face shows one small patch of its surroundings, all at once. In
+// the kit's dim studio most of them went dark together, and in the display case a face between two lamps is black. In the
+// maker's pictures they run from white to mid-grey and turn over as the watch moves. So polished steel mirrors ROOM, and in
+// the display case it keeps a share of it under the lamps (FILL), which still flash far over it.
+import * as THREE from '../../vendor/three.module.js';
+
+export const COL = {
+  steel: 0xd2d3d5,      // [R] a shade whiter than the kit's steel
+  dial: 0x141516,       // [R] the matt black lacquer: the maker's front picture reads #101113 to #1b1c1e
+  print: 0xe9eaeb,      // [R] small-seconds marks, SWISS MADE
+  rhodium: 0xe2e3e5,    // [R] applied numerals, batons, name, hands
+  flange: 0xb9babb,     // [R] the blasted ring round the dial
+  engrave: 0x3c3d40,    // [R] the dark floor of the case back's letters
+  ceramic: 0x0a0b0d,    // [R] the crown's insert
+  gilt: 0xd2a24a,       // [R] gilt letters, balance and wheels of the movement
+};
+
+// Brightness for every direction d in the watch's axes (+Z out of the dial, +Y to 12, +X to 3); 1 is a white wall.
+// A corner facet of the lugs, seen from the front, looks along its own diagonal just under the horizon; the slim bevel above
+// it looks along the horizon; the octagon round the bezel and the bracelet's tongues look nearly straight out to the front.
+// Never under 0.2, so that no facet is a hole; every border is at least 3 degrees soft.
+const ROOM = `
+float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
+vec3 room( vec3 d ) {
+  float flat_ = length( d.xy ), a = atan( d.y, d.x );
+  // walls: bright towards the upper corners, falling to a soft grey below, with slow folds so two neighbours never match
+  float wall = 0.86 + 0.34 * d.y + 0.10 * d.x + 0.26 * sin( 2.0 * a + 0.5 ) * sin( a - 0.9 );
+  wall *= 1.0 - 0.42 * bar( d.z + 0.10 * sin( 3.0 * a ), - 0.40, - 0.24, 0.05 );                    // a dark skirting under the horizon
+  // ahead: a pale screen with three slanting dark cards, for the octagon and the tongues to flash against
+  float ahead = 0.92 + 0.22 * d.y - 0.12 * d.x;
+  ahead = mix( ahead, 0.24, bar( d.x + 0.42 * d.y, 0.17, 0.31, 0.03 ) );
+  ahead = mix( ahead, 0.30, bar( d.x - 0.55 * d.y, - 0.44, - 0.30, 0.03 ) );
+  ahead = mix( ahead, 0.34, bar( d.y - 0.25 * d.x, - 0.42, - 0.24, 0.04 ) );
+  float v = mix( ahead, wall, smoothstep( 0.42, 0.72, flat_ ) );
+  // behind, for the underside and the bracelet's inside
+  float back = 0.62 + 0.26 * sin( 4.0 * d.y + 2.0 * d.x + 0.6 );
+  v = mix( v, back, smoothstep( - 0.35, - 0.7, d.z ) );
+  // lamps
+  v += 2.3 * bar( d.x, - 0.66, - 0.44, 0.03 ) * bar( d.y, 0.40, 0.70, 0.03 ) * smoothstep( - 0.05, 0.05, d.z );
+  v += 1.7 * bar( d.x, 0.52, 0.64, 0.03 ) * bar( d.y, - 0.30, 0.55, 0.04 ) * smoothstep( - 0.05, 0.05, d.z );
+  v += 1.3 * bar( d.y, 0.86, 0.96, 0.03 );
+  return max( v, 0.2 ) * vec3( 0.992, 0.997, 1.0 );
+}`;
+
+/** Bake a room given as GLSL `vec3 room( vec3 d )` into an environment map. The caller disposes of the target. */
+function bake(renderer, source) {
+  const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, toneMapped: false, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir; ${source}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
+  geo.dispose(); mat.dispose(); pmrem.dispose();
+  return target;
+}
+
+const FILL = 0.5;            // [E] share of the room kept under the display case's lamps
+const CASE_DAY = 1 / 8;      // what the case gives polished metal by day (kit/display.js, GAIN); night dims it from there
+const onWrist = (scene) => !!scene && !!scene.children && scene.children.some(o => o.name === 'wrist');
+
+/**
+ * Polished steel with a room of its own. In the classic light its envMap is that room. In the display case the stage swaps
+ * the envMap; then FILL of the room is laid under the lamps, dimmed as the case is dimmed when night falls. On the wrist the
+ * real room is light all round, so nothing is added. A class, because parts make copies and a copy must keep all this.
+ */
+class Mirror extends THREE.MeshPhysicalMaterial {
+  constructor(p) { super(p); this.own = null; this.fill = { value: 0 }; }
+  copy(src) { super.copy(src); this.own = src.own || null; this.fill = { value: 0 }; return this; }
+  onBeforeRender(renderer, scene) {
+    this.fill.value = !this.own || this.envMap === this.own || onWrist(scene) ? 0 : FILL * Math.min(1, this.envMapIntensity / CASE_DAY);
+  }
+  onBeforeCompile(s) {
+    s.uniforms.ownRoom = { value: this.own }; s.uniforms.ownFill = this.fill;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform samplerCube ownRoom;\nuniform float ownFill;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#ifdef ENVMAP_TYPE_PMREM
+  if ( ownFill > 0.0 ) {
+    vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+    vec3 least = ownFill * diffuseColor.rgb * textureLod( ownRoom, ray, roughnessToMip( material.roughness ) ).rgb;
+    reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least );
+  }
+#endif`);
+  }
+  customProgramCacheKey() { return 'octo-finissimo-mirror'; }
+}
+
+/** A fine tooth without direction (blasted steel, the dial's grained lacquer): bumps `size` mm across that lean the
+ *  normal by `depth`, fixed to the part and faded out where they are smaller than a pixel. A class, for the same reason. */
+class Grained extends THREE.MeshPhysicalMaterial {
+  constructor(p, size = 0.05, depth = 0.4) { super(p); this.grain = { value: new THREE.Vector2(size, depth) }; }
+  copy(src) { super.copy(src); this.grain = { value: src.grain ? src.grain.value.clone() : new THREE.Vector2(0.05, 0.4) }; return this; }
+  onBeforeCompile(s) {
+    s.uniforms.grain = this.grain;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTooth;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTooth = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vTooth;
+uniform vec2 grain;
+vec3 toothAt( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ) - 0.5; }
+vec3 tooth( vec3 p ) {
+  vec3 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+  return mix( mix( mix( toothAt( i ), toothAt( i + vec3( 1, 0, 0 ) ), f.x ), mix( toothAt( i + vec3( 0, 1, 0 ) ), toothAt( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+    mix( mix( toothAt( i + vec3( 0, 0, 1 ) ), toothAt( i + vec3( 1, 0, 1 ) ), f.x ), mix( toothAt( i + vec3( 0, 1, 1 ) ), toothAt( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+}`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec3 q = vTooth / grain.x + 700.0, w = fwidth( vTooth / grain.x );
+  float seen = 1.0 - smoothstep( 0.45, 1.5, max( w.x, max( w.y, w.z ) ) );
+  normal = normalize( normal + grain.y * seen * ( tooth( q ) + 0.5 * tooth( q * 2.3 + 40.0 ) ) );
+}`);
+  }
+  customProgramCacheKey() { return 'octo-finissimo-grained'; }
+}
+
+const GRAIN_FINE = 1.6, GRAIN_DEPTH = 0.22;   // [R] the brushing's lines this many times closer than the kit's, and their depth (the kit's is 0.42)
+
+export function makeFinish(M, renderer) {
+  const baked = renderer ? bake(renderer, ROOM) : null, room = baked && baked.texture, own = [];
+  const lit = (m) => { if (room) { m.envMap = room; m.envMapIntensity = 1; } return m; };
+  const mirrorOf = (color, roughness, ao = false) => {
+    const m = lit(new Mirror({ color, metalness: 1, roughness }));
+    m.vertexColors = ao; m.own = room;
+    return m;
+  };
+  const fine = (t) => { const c = t.clone(); c.repeat.set(1, GRAIN_FINE); c.needsUpdate = true; own.push(c); return c; };
+  const lines = M.brushC && fine(M.brushC), scratches = M.brushN && fine(M.brushN);
+  const satin = (from, gain) => {
+    const m = lit(from.clone());
+    m.color.setHex(COL.steel).multiplyScalar(gain); m.map = lines; m.normalMap = scratches; m.normalScale.setScalar(GRAIN_DEPTH);
+    return m;
+  };
+  const F = {
+    // case, bezel, bracelet, clasp: the two finishes of the watch
+    polished: mirrorOf(COL.steel, 0.07),              // every mirror face
+    polishedAO: mirrorOf(COL.steel, 0.07, true),      // the same with grey vertex colours (needs them: black without)
+    brushed: satin(M.brushed, 1.12),                  // satin; UVs in mm / BRUSH_TILE with U along the grain
+    brushedAO: satin(M.brushedAO, 1.12),
+    fine: satin(M.satin, 1.05),                       // the clasp's blades
+    // dial furniture and hands: rhodium plated, polished
+    rhodium: mirrorOf(COL.rhodium, 0.1),
+    print: new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.6 }),
+    dial: new Grained({ color: COL.dial, metalness: 0, roughness: 0.62, specularIntensity: 0.55, envMapIntensity: 0.6 }, 0.085, 0.42),
+    blasted: lit(new Grained({ color: COL.flange, metalness: 1, roughness: 0.5 }, 0.05, 0.7)),
+    ceramic: new THREE.MeshPhysicalMaterial({ color: COL.ceramic, metalness: 0, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05 }),
+    engrave: new THREE.MeshStandardMaterial({ color: COL.engrave, metalness: 0.5, roughness: 0.7 }),
+    shadow: new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.75 }),   // the floor of a gap
+    room,
+    dispose() { if (baked) baked.dispose(); own.forEach(t => t.dispose()); },
+  };
+  return F;
+}
