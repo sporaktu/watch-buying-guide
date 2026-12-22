@@ -10,6 +10,9 @@
 //     slides along a facet; the metal itself, held to 0.16 thick, can only lean about 5 degrees;
 //   - the hands mirror a small light tent of their own (handsLight(), bright ahead with a dark ring round it), not the kit's
 //     studio, which has nothing bright where the facets look.
+// That is the first reference's. On a pale dial such hands are lost, and Rolex's pictures show one facet white and the other dark. The hands of
+// the current bodies (SHINE.split in their size tables) lean a little more, mirror a plain bright tent and have the facet away from the lamp
+// shaded (shaded()): in the display case too, which takes a material's own room away.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, bevelPlate } from '../../kit/geo.js';
 import { grain } from './finish.js';
@@ -19,8 +22,10 @@ import { FACES } from './faces.js';
 export default (size) => {
   const { D } = size;
   const BEAT = 8;            // 28,800 an hour
-  const LEAN = 12 * DEG;     // from square in front a facet then looks 24 degrees off the front, well inside the bright
-  const FAN = 4 * DEG;       // the normals lean this much outward at the tip, and as much the other way at the same distance back
+  // lean, fan: see LEAN and FAN. split: one facet light and the other dark, see shaded().
+  const SHINE = size.own('hands', 'SHINE', { lean: 12, fan: 4, split: false });
+  const LEAN = SHINE.lean * DEG;
+  const FAN = SHINE.fan * DEG;       // the normals lean this much outward at the tip, and as much the other way at the same distance back
   const MIN_AIR = 0.095;     // between two things that pass each other
   const MIN_GLASS = 0.2;
 
@@ -136,6 +141,41 @@ export default (size) => {
     return v * (1 - 0.6 * dark);
   }
 
+  /** The tent of the two-toned hands: bright all over, a little more so toward 12, paler round the horizon, for the chamfers. */
+  function plainLight(x, y, z) {
+    const off = Math.acos(Math.max(-1, Math.min(1, z))) / DEG, step = THREE.MathUtils.smoothstep, v = 1.14 + 0.1 * y;
+    return v + (0.8 - v) * step(off, 72, 80);
+  }
+
+  /**
+   * Makes m, a metal of the hands, dark on the facet that leans away from a lamp LAMP degrees to the left of 12. SHADE: what that facet keeps of
+   * its light, by metal, in bright light and in dim (the display case): about half as the eye counts, in gold a deeper gold [R: which facet; E: how
+   * dark, Rolex's are near black]. SWING: how far the line between light and dark runs with the reflection as the watch is tipped. At 0 a facet would keep its tone
+   * from every side; at 1 the opening view would find both facets of some hands on one side of the line.
+   */
+  const LAMP = 24 * DEG, SWING = 0.6, SHADE = {
+    white: ['0.175, 0.175, 0.177', '0.4, 0.4, 0.405'], yellow: ['0.24, 0.156, 0.055', '0.42, 0.38, 0.1'],
+  };
+  function shaded(m, metal) {
+    const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+    m.onBeforeCompile = (sh, r) => {
+      before.call(m, sh, r);
+      sh.vertexShader = `varying vec3 vHandUp;\n${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vHandUp = ( modelViewMatrix * vec4( 0.0, 0.0, 1.0, 0.0 ) ).xyz;`)}`;
+      sh.fragmentShader = `varying vec3 vHandUp;\n${sh.fragmentShader.replace('#include <opaque_fragment>', `{
+        vec3 up = normalize( vHandUp ), lamp = ( viewMatrix * vec4( ${(-Math.sin(LAMP)).toFixed(4)}, ${Math.cos(LAMP).toFixed(4)}, 0.0, 0.0 ) ).xyz;
+        float square_ = dot( geometryNormal, up ), facet = smoothstep( 0.9, 0.94, square_ ) * ( 1.0 - smoothstep( 0.98, 0.99, square_ ) );   // neither chamfers nor flat tops
+        float toward = 2.0 * dot( geometryNormal - up, lamp ) + ${SWING.toFixed(2)} * dot( reflect( - geometryViewDir, up ), lamp );
+        vec3 low = min( outgoingLight, vec3( 0.04 ) );      // the page's tone curve takes this much off everything
+        vec3 keep = mix( vec3( ${SHADE[metal][1]} ), vec3( ${SHADE[metal][0]} ), smoothstep( 0.2, 0.9, dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ) );
+        outgoingLight = mix( outgoingLight, low + ( outgoingLight - low ) * keep, facet * ( 1.0 - smoothstep( -0.04, 0.04, toward ) ) );
+      }
+      #include <opaque_fragment>`)}`;
+    };
+    m.customProgramCacheKey = () => `${key}|op hand ${metal}`;
+    return m;
+  }
+
   /**
    * What the cap mirrors: bright above a line tilted 24 degrees to the left of 12 and dark below it, the line so low that
    * the cap stays bright out to 35 degrees from the front on every side; pale all round the horizon. The direction is
@@ -152,8 +192,9 @@ export default (size) => {
     const { metal: named } = size.own('faces', model.dial, FACES[model.dial]), gold = F.goldOf ? F.goldOf(named) : F.gold;
     const group = new THREE.Group();
     group.name = 'hands';
-    const rooms = [F.room('hands', handsLight), F.room('cap', capLight, 192, 96)];
+    const rooms = [SHINE.split ? F.room('hands plain', plainLight) : F.room('hands', handsLight), F.room('cap', capLight, 192, 96)];
     const [metal, capMetal] = rooms.map((room) => { const m = gold.clone(); m.envMap = room.texture; return m; });
+    if (SHINE.split) shaded(metal, named);
 
     const lume = grain(F.lume.clone());
     lume.color.set(0xeef2f7);   // the same cool daytime white as the markers' pads in dial.js; the night glow is F.lume's

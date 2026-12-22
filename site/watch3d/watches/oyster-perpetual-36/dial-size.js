@@ -52,6 +52,7 @@ export const tables = {
     slate: { dark: '#373838', pale: '#a8a8a8', fan: 0.8 },
   },
   hands: {
+    SHINE: { lean: 15, fan: 1.5, split: true },     // [R] one facet near white, the other dark
     HOUR: { half: 0.62, taper: 0.023, hub: 1.15, lume: [3.98, 7.02, 0.26] },
     MINUTE: { half: 0.54, taper: 0.0133, hub: 1.0, lume: [4.03, 11.3, 0.225] },
     SECONDS: { half: 0.245, taper: 0.0125, hub: 0.8 },

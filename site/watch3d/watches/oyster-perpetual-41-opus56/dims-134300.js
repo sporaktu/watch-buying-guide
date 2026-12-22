@@ -36,11 +36,11 @@ const D = {
   bezelZ0: 6.14,
   bezelBaseR: 19.41,
   bezelR: 19.5,         // [R] F: 0.16 inside the 124300's, and held inside the flank's top edge
-  bezelEdgeZ: 6.35,
-  bezelCrestR: 17.83,   // [R] F
-  bezelTop: 8.1,        // [R] S
-  bezelInnerR: 17.32,   // [R] F: the opening and the crystal are the 124300's
-  glassR: 17.25,
+  bezelEdgeZ: 6.19,     // [R] S: the rim is a thin edge
+  bezelCrestR: 17.36,   // [R] F, S: a slope up to the crystal's seat
+  bezelTop: 8.02,       // [R] S
+  bezelInnerR: 17.28,   // [R] F
+  glassR: 16.78,        // [R] S 16.6 to 16.7, F 16.88: narrower than the opening, with a white seat between
   glassTop: 9.2,        // [P] 11.6 thick in all
   glassUnder: 7.72,
   glassChamfer: 0.28,
@@ -48,7 +48,7 @@ const D = {
   dialZ: 6.0,
   rehautR: 15.85,       // [R] F
   rehautZ: 7.2,
-  ledgeR: 17.28,
+  ledgeR: 17.25,
   ledgeZ: 7.62,
   markerTop: 6.37,
   // --- hands (hands.js) ---
@@ -65,7 +65,7 @@ export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 11.6, lugToL
       shoulder: [[2.6, 19.72], [2.8, 19.73], [2.95, 19.76], [3.035, 19.83]] },
   },
   back: { BACK: { fluteZ0: -1.6, fluteZ1: -0.6, ringRise: 0.45, rollPower: 1 } },   // [R] S
-  bezel: { SKIRT_R: 19.0, GASKET_Z: 7.96 },
+  bezel: { SKIRT_R: 19.0, GASKET_Z: 7.9, SLOPE: { lean: 54, bow: 4.6, rim: 0.08, rimZ: 6.436, seat: [16.84, 8.16] }, EDGE_TONE: 0.35 },   // [R] S
   // [R] S: the first link leaves the lugs 43 degrees down, a little flatter than the lug's top runs at its tip, so its round stands proud there
   band: { BAND: { pinBaseY: 25.2, pin0: [24.101, -0.11], heading0: -43 * Math.PI / 180, leave: 3.5 * Math.PI / 180, seamInside: [0.3, 0.8] } },
   bracelet: { UNDER_NOSE: true, LINK_W0: 20.7, LINK_TAPER: 0.17,   // [R] F

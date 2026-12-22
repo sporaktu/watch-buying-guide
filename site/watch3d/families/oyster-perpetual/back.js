@@ -92,7 +92,7 @@ export default (size) => {
       mesh(centre, satin, 'case back centre'),
       mesh(merge([step, edges, backing]), F.side, 'case back step and edges'),
       mesh(ring, M.brushed, 'case back ring'),
-      mesh(flutes, M.polishedAO, 'case back flutes'),
+      mesh(flutes, F.backFluted, 'case back flutes'),
     );
     return { group };
   }

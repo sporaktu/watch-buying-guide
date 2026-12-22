@@ -16,8 +16,11 @@ const ROWS = [
   '... Xkg Rnr Oyv Lcp Eov Xcp Rov Okg Lrn Evy ...',
   '... ... Oyv Lpc Egk Xpn Rkp Otr Lnp Eor ... ...',
 ];
-/** [R] the medians of each colour on the two fronts, which differ by a few of 255, but for the 41's paler blue (its size table). */
-const INKS = { k: '#0c0d0e', n: '#0c3573', c: '#109fc8', t: '#139a88', g: '#7e9035', y: '#fed01c', o: '#f19239', p: '#de5157', r: '#9e230f', v: '#9463a7' };
+/**
+ * [R] the medians of each colour on the two fronts, which differ by a few of 255, but for the 41's paler blue (its size table). The yellow is
+ * #fed01c there: the page's tone curve pales so bright a yellow, and this is the nearest it can show.
+ */
+const INKS = { k: '#0c0d0e', n: '#0c3573', c: '#109fc8', t: '#139a88', g: '#7e9035', y: '#f0c91c', o: '#f19239', p: '#de5157', r: '#9e230f', v: '#9463a7' };
 
 // The letters in a square 1 by 1, x to the right and y down from its upper left corner [R]. Each is filled in the letter's colour (true) or
 // cut out of it again in the ground's (false).

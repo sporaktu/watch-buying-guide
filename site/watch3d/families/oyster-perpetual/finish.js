@@ -87,6 +87,48 @@ export function makeRoom(renderer, light, w = 128, h = 64) {
   return target;
 }
 
+/**
+ * Polished metal that the display case does not turn black. The case, the light readers see, takes a material's own room away and hangs its
+ * dark one there, and a face turned from every lamp went black from edge to edge: the flank under the crown 32 of 255, the sides of the links.
+ * In the case, and only there, it keeps at least `least` of white, written in GLSL of `to`, the way it mirrors: a dim copy of the room it has in
+ * the classic light. What a lamp makes brighter stays. Fades with the case at nightfall; the wrist (its arm is a child of the scene) is lit all round.
+ * A class, because clones must keep it. One that gives a clone an onBeforeCompile of its own calls the clone's first, and adds to its key.
+ */
+const SHOP = { value: 0 }, DAY = 1 / 8;   // how far it is on, set by each material just before it is drawn; the room's strength by day in the case (GAIN in kit/display.js)
+class Polished extends THREE.MeshPhysicalMaterial {
+  constructor() { super(); this.least = '0.1'; }
+  copy(from) { super.copy(from); if (from.least) this.least = from.least; return this; }
+  onBeforeRender(renderer, scene) {
+    const shown = this.envMap && this.envMap === scene.environment && !scene.children.some(o => o.name === 'wrist');
+    SHOP.value = shown ? Math.min(1, scene.environmentIntensity / DAY) : 0;
+  }
+  onBeforeCompile(sh) {
+    sh.uniforms.shop = SHOP;
+    sh.fragmentShader = `uniform float shop;\n${sh.fragmentShader}`.replace('#include <opaque_fragment>', `if (shop > 0.0) {
+      vec3 to = transformDirectionByInverseViewMatrix(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+      float least = shop * (${this.least}), lit = max(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+      outgoingLight += diffuseColor.rgb * (pow(lit * lit * lit + least * least * least, 1.0 / 3.0) - lit);
+    }
+    #include <opaque_fragment>`);
+  }
+  customProgramCacheKey() { return `op-polished ${this.least}`; }
+}
+const polished = (from, least) => Object.assign(new Polished().copy(from), { least });
+const LEAST = {
+  // sideLight's tent: lighter toward 12, a dark band toward the viewer, two darker poles. All set by eye [E].
+  side: `0.085 + 0.13 * (0.35 + 0.65 * smoothstep(-0.4, 0.4, to.y)) * (1.0 - 0.8 * smoothstep(0.24, 0.36, to.z) * (1.0 - smoothstep(0.44, 0.66, to.z)))
+        * (1.0 - 0.6 * smoothstep(0.56, 0.68, abs(to.y)) * (1.0 - smoothstep(0.78, 0.92, abs(to.y))))`,
+  // the dome: light from the upper left, dark to the lower right, where Rolex's black flag is
+  bezel: '0.065 + 0.12 * smoothstep(-0.3, 0.8, dot(to, vec3(-0.47, 0.57, 0.67)))',
+  // the links' sides are all but flat, each a mirror of one spot: a room of soft strips gives every link its own shade and a run of light along it
+  links: '0.078 + 0.05 * smoothstep(-0.3, 0.3, to.y) + 0.075 * (0.5 + 0.5 * sin(17.0 * to.y + 7.0 * to.z + 1.0))',
+  // flutes of the crown, and of the back (more, their painted shade is deeper): a step between neighbours, or they melt together
+  flutes: '0.135 + 0.15 * smoothstep(-0.1, 0.5, to.y) + 0.05 * smoothstep(0.3, 0.8, to.z)',
+  backFlutes: '0.17 + 0.15 * smoothstep(-0.1, 0.5, to.y) + 0.05 * smoothstep(0.3, 0.8, to.z)',
+  // hands and markers, bright ahead: of a hand's two facets one is lighter
+  gold: '0.2 + 0.2 * smoothstep(-0.5, 0.5, dot(to.xy, vec2(-0.41, 0.91)))',
+};
+
 // How steel turns into this watch's gold, each a row like those of GOLD in the Datejust's finish.js. [R] Rolex's fronts of one watch in two metals,
 // the same pixel in both: bezel 134303-0001, 126003-0001 and 124208-0001 against their steel twins; crown (deeper: gold mirrors gold between its
 // flutes) 124208-0001, within 4 of the 134303's; applied, the hands and markers of 126000-0001 against the white gold of 126000-0014.
@@ -102,13 +144,13 @@ const WORN = { 'steel-yellow': { bezel: 'yellow', crown: 'yellow' } };
 
 export function makeFinish(M, renderer) {
   // The bezel's dome: a wide mirror. Brighter than the kit's steel, because a dome shows mostly the dark floor of the room.
-  const bezel = M.polished.clone();
+  const bezel = polished(M.polished, LEAST.bezel);
   bezel.color.set(0xe6e8ea); bezel.roughness = 0.04; bezel.envMapIntensity = 1.15;
   // The rehaut and the ledge above it: bright polished steel, never tinted by the dial. Not the kit's grey M.rehaut.
   const rehaut = M.polished.clone();
   rehaut.color.set(0xe2e4e6); rehaut.roughness = 0.16; rehaut.envMapIntensity = 1.1;
   // 18 ct white gold: the coronet, the marker frames and the hands.
-  const gold = M.rhodium.clone();
+  const gold = polished(M.rhodium, LEAST.gold);
   gold.color.set(0xeceded); gold.roughness = 0.05;
   // Gloss lacquer: a coloured body under a thin clear mirror. dial.js puts its painted canvas on it as the map.
   const lacquer = new THREE.MeshPhysicalMaterial({
@@ -120,14 +162,16 @@ export function makeFinish(M, renderer) {
   lume.color.set(0xf3f4ef);
   lume.userData.lume = { ...LUME };
   // The polished sides of the case (side) and of the links and the clasp (sideAO, the kit's twin with shaded corners).
-  const tent = makeRoom(renderer, sideLight), side = M.polished.clone(), sideAO = M.polishedAO.clone();
+  const tent = makeRoom(renderer, sideLight), side = polished(M.polished, LEAST.side), sideAO = polished(M.polishedAO, LEAST.links);
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xf1f2f3); m.roughness = 0.035; }
+  // The crown and the flutes of the back: the kit's steel, which mirrors the shared studio.
+  const fluted = polished(M.polishedAO, LEAST.flutes), backFluted = polished(M.polishedAO, LEAST.backFlutes);
   // The clasp's own steel: polished for its edges and flanks, satin for the faces of the blades.
-  const shop = makeRoom(renderer, claspLight), claspEdge = M.polishedAO.clone(), claspBlade = M.satin.clone();
+  const shop = makeRoom(renderer, claspLight), claspEdge = polished(M.polishedAO, LEAST.side), claspBlade = M.satin.clone();
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
   Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.5 });
   // The cover's own: its rolled edges in polished steel, its hollow inside in brushed steel.
-  const cover = makeRoom(renderer, coverLight), coverEdge = M.polishedAO.clone(), coverInside = M.brushedAO.clone();
+  const cover = makeRoom(renderer, coverLight), coverEdge = polished(M.polishedAO, LEAST.side), coverInside = M.brushedAO.clone();
   Object.assign(coverEdge, { envMap: cover.texture, envMapIntensity: 1, roughness: 0.06 });
   Object.assign(coverInside, { envMap: cover.texture, envMapIntensity: 1 });
   // The key lamp mirrored straight off a flat blade burnt it white, paler than the page: by day the lamps' glint is cut.
@@ -170,5 +214,5 @@ export function makeFinish(M, renderer) {
     // The stage frees what the meshes wear at the end, not the metal they have taken off.
     for (const [steel, made] of golds) for (const m of [steel, ...made.values()]) m.dispose();
   };
-  return { bezel, rehaut, gold, goldOf, wearer, steelOf, forget, lacquer, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, room, dispose };
+  return { bezel, rehaut, gold, goldOf, wearer, steelOf, forget, lacquer, lume, side, sideAO, fluted, backFluted, claspEdge, claspBlade, coverEdge, coverInside, room, dispose };
 }

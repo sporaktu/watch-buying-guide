@@ -16,6 +16,11 @@ export default (size) => {
   const ROLL = 0.5;            // how far the inner roll falls from the crest to the wall
   const SKIRT_R = size.own('bezel', 'SKIRT_R', 19.2);   // under the bezel, a wall down into the case top closes the 0.04 slit
   const GASKET_Z = size.own('bezel', 'GASKET_Z', 7.86);   // top of the gasket, 0.14 below the crest
+  // The references of today have no dome but a slope, slightly bowed: { lean: how far its normal leans out at the foot, in degrees; bow: its
+  // radius; rim, rimZ: how far in and how high the rounding of the outer edge begins; seat: [r, z] of the inner edge of the crystal's white
+  // seat, which lies between bezel and crystal }. null: the dome of the first reference.
+  const SLOPE = size.own('bezel', 'SLOPE', null);
+  const EDGE_TONE = size.own('bezel', 'EDGE_TONE', 0.93);   // how much the crystal's chamfer covers what is behind it
 
   // The black flag in the bezel's room, read off the maker's front picture: where the dome is black there, the normal at
   // that radius gives the direction it mirrors. Each row: [angle round the dial from 3 o'clock toward 12, from, to], the
@@ -23,11 +28,18 @@ export default (size) => {
   const FLAG = [[-180, 0, 0], [-165, 3, 26], [-150, 4, 76], [-135, 5, 100], [-120, 4, 64], [-105, 3, 18], [-90, 0, 0], [-45, 0, 0],
     [-30, 4, 24], [-15, 7, 62], [0, 4, 135], [18, 6, 150], [27, 34, 150], [35, 95, 150], [47, 128, 145], [60, 140, 140], [180, 0, 0]];
 
+  // The same flag for the slope, read off the maker's front pictures of 134300 and 126000 as places on it: [angle, from, to], 0 at the inner
+  // edge and 1 at the rim.
+  const BAND = [[-180, 0, 0.11], [-165, 0, 0.37], [-150, 0, 0.7], [-135, 0, 0.86], [-120, 0, 0.7], [-105, 0, 0.41], [-90, 0, 0.18], [-75, 0, 0],
+    [-45, 0, 0], [-30, 0, 0.42], [-15, 0, 0.64], [0, 0, 0.93], [14, 0, 1], [22, 0.3, 1], [30, 0.76, 1], [45, 0.86, 1], [60, 0.87, 1], [90, 0.89, 1],
+    [110, 1, 1], [130, 0, 0], [165, 0, 0.03], [180, 0, 0.11]];
+  const VIEW = [0, -Math.sin(6.2 * DEG), Math.cos(6.2 * DEG)];   // where the maker's camera stands
+
   const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-  /** Column c of FLAG at an angle, on a curve through the rows that never overshoots them. */
-  function flagAt(deg, c) {
-    const n = FLAG.length;
+  /** Column c of FLAG (or BAND) at an angle, on a curve through the rows that never overshoots them. */
+  function flagAt(deg, c, FLAG_ = FLAG) {
+    const FLAG = FLAG_, n = FLAG.length;
     let i = 0;
     while (i < n - 2 && FLAG[i + 1][0] <= deg) i++;
     const slope = (k) => (k < 0 || k > n - 2 ? 0 : (FLAG[k + 1][c] - FLAG[k][c]) / (FLAG[k + 1][0] - FLAG[k][0]));
@@ -44,6 +56,7 @@ export default (size) => {
     let v = 0.95 + 0.4 * smooth(-0.8, 0.8, toKey);
     // the light falls off round the sides, so the dome shades from its crest to its outer edge
     v *= 1 - 0.3 * smooth(10, 135, away);
+    if (SLOPE) return v * slopeLight(x, y, z);
     // behind the watch the tent is open: that is the thin black line at the dome's outer edge
     v *= 1 - 0.97 * smooth(0.62, 0.76, -z);
     const from = flagAt(round, 1), to = flagAt(round, 2), half = (to - from) / 2;
@@ -52,6 +65,24 @@ export default (size) => {
     const soft = 1.2 + 14 * smooth(0, -30, round) * smooth(-60, -40, round);
     const off = Math.abs(away - (from + to) / 2) - half;
     return v * (1 - (1 - 0.012) * (1 - smooth(-soft, soft, off)) * smooth(0.3, 2, half));
+  }
+
+  // The slope's section: from the rim's rounding (lean) up to the crest, a circle's arc. Everything else follows from its foot.
+  const SL = SLOPE && (() => {
+    const s1 = Math.sin(SLOPE.lean * DEG), c1 = Math.cos(SLOPE.lean * DEG), r1 = D.bezelR - SLOPE.rim, s0 = s1 - (r1 - D.bezelCrestR) / SLOPE.bow;
+    const round = SLOPE.rim / (1 - s1);
+    return { s1, s0, r1, cr: r1 - SLOPE.bow * s1, cz: SLOPE.rimZ - SLOPE.bow * c1, round, rz: SLOPE.rimZ - round * c1, top: SLOPE.rimZ + SLOPE.bow * (Math.sqrt(1 - s0 * s0) - c1) };
+  })();
+
+  /** What share of the room's light comes from a direction, for the slope: the place that mirrors it to the maker's camera says if it is black there. */
+  function slopeLight(x, y, z) {
+    const n = [x + VIEW[0], y + VIEW[1], z + VIEW[2]], l = Math.hypot(...n) || 1, s = Math.hypot(n[0], n[1]) / l, deg = Math.atan2(n[1], n[0]) / DEG;
+    const at = n[2] < 0 ? 1.2 : (s - SL.s0) / (SL.s1 - SL.s0), dark = 1 - 0.97 * smooth(1.02, 1.08, at);   // past the foot: the black line round the rim
+    const from = flagAt(deg, 1, BAND), to = flagAt(deg, 2, BAND), wide = to - from;
+    if (wide < 0.01) return dark;
+    const soft = 0.012 + 0.1 * smooth(-10, -28, deg) * smooth(-60, -40, deg);   // softer at its lower right end, as in the picture
+    const inside = (from <= 0.001 ? 1 : smooth(from - soft, from + soft, at)) * (to >= 0.999 ? 1 : 1 - smooth(to - soft, to + soft, at));
+    return dark * (1 - 0.988 * inside * smooth(0.01, 0.06, wide));
   }
 
   function whiteRoom(renderer) {
@@ -103,7 +134,7 @@ export default (size) => {
       for (let j = 0; j <= SEGS; j++) {
         const phi = TAU * j / SEGS;
         const lean = Math.atan2(nr, nz) / DEG, deg = 360 * j / SEGS;
-        const t = (lean + Math.max(0, TIP - lean) * tipAt(deg > 180 ? deg - 360 : deg)) * DEG;
+        const t = (lean + (SLOPE ? 0 : 1) * Math.max(0, TIP - lean) * tipAt(deg > 180 ? deg - 360 : deg)) * DEG;
         N.setXYZ(i * (SEGS + 1) + j, Math.sin(t) * Math.cos(phi), Math.sin(t) * Math.sin(phi), Math.cos(t));
       }
     });
@@ -113,10 +144,14 @@ export default (size) => {
   function bezelGeometry() {
     const footA = D.bezelR - D.bezelBaseR, footB = D.bezelEdgeZ - D.bezelZ0;
     const foot = curve(D.bezelR - footA, D.bezelEdgeZ, footA, footB, 180, 90, 8);
-    const dome = curve(D.bezelCrestR, D.bezelEdgeZ, D.bezelR - D.bezelCrestR, D.bezelTop - D.bezelEdgeZ, 90, 0, 32);
-    const roll = curve(D.bezelCrestR, D.bezelTop - ROLL, D.bezelCrestR - D.bezelInnerR, ROLL, 0, -90, 14);
+    const t0 = SL ? Math.asin(SL.s0) / DEG : 0;
+    const dome = SL ? [[D.bezelR, D.bezelEdgeZ, 1, 0], ...curve(D.bezelR - SL.round, SL.rz, SL.round, SL.round, 90, SLOPE.lean, 10), ...curve(SL.cr, SL.cz, SLOPE.bow, SLOPE.bow, SLOPE.lean, t0, 30).slice(1)]
+      : curve(D.bezelCrestR, D.bezelEdgeZ, D.bezelR - D.bezelCrestR, D.bezelTop - D.bezelEdgeZ, 90, 0, 32);
+    // the inner edge: from the crest over and down to the wall
+    const roll = SL ? curve(D.bezelInnerR + (D.bezelCrestR - D.bezelInnerR) / (1 + SL.s0), SL.top - (D.bezelCrestR - D.bezelInnerR) / (1 + SL.s0) * Math.cos(t0 * DEG), (D.bezelCrestR - D.bezelInnerR) / (1 + SL.s0), (D.bezelCrestR - D.bezelInnerR) / (1 + SL.s0), t0, -90, 8)
+      : curve(D.bezelCrestR, D.bezelTop - ROLL, D.bezelCrestR - D.bezelInnerR, ROLL, 0, -90, 14);
     const shut = lathe([
-      [[D.bezelInnerR, D.bezelTop - ROLL], [D.bezelInnerR, D.bezelZ0]],
+      [[D.bezelInnerR, roll[roll.length - 1][1]], [D.bezelInnerR, D.bezelZ0]],
       [[D.bezelInnerR, D.bezelZ0], [D.bezelR - footA, D.bezelZ0]],
       [[SKIRT_R, D.caseTop - 0.25], [SKIRT_R, D.bezelZ0 + 0.02]],
     ], { segs: 160 });
@@ -161,7 +196,7 @@ export default (size) => {
     const under = lathe([[[0, U], [0.2, U], [R - 0.25, U], [R - 0.05, U]]], { segs: 160 });
     const edge = merge([
       toned([[R - in_, D.bezelTop - 0.3], [R - in_, T - c]], [0.30, 0.36, 0.39, 0.34]),
-      toned([[R - in_, T - c], [R - c, T - in_]], [0.86, 0.88, 0.89, 0.93]),                    // the white ring
+      toned([[R - in_, T - c], [R - c, T - in_]], [0.86, 0.88, 0.89, EDGE_TONE]),               // the white ring
       toned([[R - c, T - in_], [R - c - 0.045, T - in_]], [0.03, 0.04, 0.04, 0.6]),             // the dark line inside it
     ]);
     const g = new THREE.Group();
@@ -179,11 +214,13 @@ export default (size) => {
     const steel = F.bezel.clone();
     steel.name = 'bezel'; steel.envMap = room.texture; steel.envMapIntensity = 1;
     // By day the lamps' own glints would break the black band; at night, when envMapIntensity falls, the moon's return.
+    const lit = steel.onBeforeCompile, key = steel.customProgramCacheKey();
     steel.onBeforeCompile = (sh) => {
+      lit.call(steel, sh);
       sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>',
         '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.95 * min(1.0, envMapIntensity);');
     };
-    steel.customProgramCacheKey = () => 'op41-opus56-bezel';
+    steel.customProgramCacheKey = () => `op41-opus56-bezel ${key}`;
     const ring = new THREE.Mesh(bezelGeometry(), steel);
     ring.name = 'bezel';
     ring.castShadow = ring.receiveShadow = true;
@@ -195,12 +232,19 @@ export default (size) => {
     gasket.name = 'gasket';
 
     group.add(ring, gasket, crystal(M));
+    let white = null;
+    if (SLOPE) {
+      // the crystal's white seat: one even pale ring between the bezel and the crystal, whatever stands round the watch
+      white = M.gasket.clone(); white.name = 'gasket, white'; white.color = new THREE.Color(0xe6eaeb); white.roughness = 0.5;
+      const [r, z] = SLOPE.seat, seat = new THREE.Mesh(lathe([[[D.bezelInnerR - 0.03, SL.top - 0.04], [r, z]], [[r, z], [r, D.ledgeZ - 0.1]]], { segs: 240 }), white);
+      seat.name = 'gasket, white'; seat.receiveShadow = true; group.add(seat);
+    }
     if (report) {
       let n = 0;
       group.traverse((o) => { if (o.isMesh) n += o.geometry.index.count / 3; });
       report.bezelTriangles = n;
     }
-    return { group, wear: F.wearer([[ring, 'bezel']]), dispose: () => room.dispose() };
+    return { group, wear: F.wearer([[ring, 'bezel']]), dispose: () => { room.dispose(); if (white) white.dispose(); } };
   }
 
   return { buildBezel };

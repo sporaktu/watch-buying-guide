@@ -74,7 +74,7 @@ export function sizeOf({ D, over, ...tables }) {
     need(Math.abs(q.dome - over.dome) < 0.004, `the bezel's dome is ${q.dome.toFixed(4)} of the dial's diameter, not ${over.dome}`);
     need(D.bezelZ0 >= D.caseTop + 0.02, 'the bezel does not clear the case top');
     need(D.crownX0 >= D.bezelR + 0.2, 'the crown reaches the bezel');
-    need(D.crownZ - D.crownR > -0.2 && D.crownZ + D.crownR < D.bezelEdgeZ + 0.5, 'the crown is not centred on the mid-case');
+    need(D.crownZ - D.crownR > -0.2 && D.crownZ + D.crownR < Math.max(D.bezelEdgeZ, D.bezelZ0 + 0.21) + 0.5, 'the crown is not centred on the mid-case');
     for (let y = 0; y <= D.lugRootY; y += 0.2) {
       if (Math.hypot(flankX(y), y) < D.bezelR - 0.05) { bad.push(`the bezel overhangs the flank at y ${y.toFixed(1)}`); break; }
     }

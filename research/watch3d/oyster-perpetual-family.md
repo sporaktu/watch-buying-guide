@@ -46,6 +46,7 @@ higher", "a slimmer Oysterclasp". Rolex's own fronts of the two, taken by one ca
 | Crown across the teeth | 5.9 | 6.9 |
 | Dial | 31.0 | 30.4 |
 | Thickness [P] | 11.7 | 11.6 |
+| Crystal | 34.5 (first build) | 33.6, in a white seat 0.4 wide |
 
 So the 41 has two bodies (`dims.js` and `dims-134300.js`), and a version names the one it wears (`body` in `models.js`).
 

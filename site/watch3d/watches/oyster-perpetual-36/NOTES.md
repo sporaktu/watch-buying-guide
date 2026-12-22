@@ -22,6 +22,10 @@ The part files are in `site/watch3d/families/oyster-perpetual/`; the 41's NOTES.
   mitred ends where the 41's end square.
 - **Only on the 36:** the turquoise blue dial.
 
+## The bezel
+
+A slope, not a dome, with a white seat round a narrower crystal, as on the current 41: see that watch's notes.
+
 ## The bracelet's first link
 
 On Rolex's side view the first link leaves the lugs about 11 degrees flatter than the lug's top runs at its tip, so its rounded end

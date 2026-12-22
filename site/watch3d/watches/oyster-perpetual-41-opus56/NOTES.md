@@ -25,6 +25,20 @@ ten current versions. A row of `models.js` names its body.
 The watch opens as the green 124300-0005, marked discontinued with its last price (`gone: true`: a choice never moves to it by itself
 while one still sold fits as well).
 
+## The bezel
+
+The first build's bezel is a quarter of an ellipse. On a retailer's side view of the current 41 it is a slope of about 54 degrees at the
+foot, slightly bowed, over a thin rim, and the 36's is the same at 50 degrees (`SLOPE` in the two size tables). The crystal is narrower
+than the opening, with a white seat round it: that is the even pale ring on Rolex's front pictures. The black reflection is placed where
+those pictures have it (`BAND` in `bezel.js`), so it is right from the front and drifts as any reflection would when the watch turns.
+The first build keeps its dome, because it is a benchmark build: a retailer's side view of the 124300 shows a slope there too, so this is a
+known fault of the green one.
+
+## In the display case
+
+The display case takes a material's own light room away, and polished steel turned from its lamps went black there. The family's polished
+metals keep a floor of light in the case, and only there (`Polished` and `LEAST` in `finish.js`). This holds for the green one too.
+
 ## Estimates in the current body
 
 - Heights inside the case (dial, hands, rehaut), and all of the clasp: no picture shows them. The press calls the new clasp slimmer

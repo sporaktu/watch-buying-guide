@@ -43,6 +43,7 @@ export const tables = {
     INKS: { c: '#32a0cc' },     // the mosaic's pale blue
   },
   hands: {
+    SHINE: { lean: 15, fan: 1.5, split: true },     // [R] one facet near white, the other dark
     HOUR: { half: 0.7, taper: 0.0236, lume: [4.86, 8.15, 0.31] },
     MINUTE: { half: 0.665, taper: 0.0166, lume: [4.9, 13.14, 0.255] },
     SECONDS: { half: 0.31, taper: 0.0158 },

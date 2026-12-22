@@ -447,7 +447,7 @@ export default (size) => {
       part(merge([right.top, left.top, ...mid.tops]), M.brushed, 'case and lug tops'),
       part(merge([right.under, left.under, ...mid.floors]), M.brushed, 'case underside'),
       part(merge([...right.faces, ...left.faces, ...mid.walls]), M.satin, 'lug inner faces and wall'),
-      crown(M, room),
+      crown({ ...M, polishedAO: F.fluted }, room),
       part(mid.wall12, wall.steel, 'case wall at 12, engraved'),
     );
 

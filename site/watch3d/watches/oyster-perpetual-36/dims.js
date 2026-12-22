@@ -36,11 +36,11 @@ const D = {
   bezelZ0: 5.98,
   bezelBaseR: 17.5,
   bezelR: 17.62,        // [R] F
-  bezelEdgeZ: 6.25,
-  bezelCrestR: 16.02,   // [R] F
-  bezelTop: 8.2,        // [R] S
-  bezelInnerR: 15.62,   // [R] F
-  glassR: 15.55,        // [R] F
+  bezelEdgeZ: 6.1,      // [R] S: an upright rim, 0.14 tall
+  bezelCrestR: 15.72,   // [R] F, S: a slope up to the crystal's seat
+  bezelTop: 7.92,       // [R] S
+  bezelInnerR: 15.64,   // [R] F
+  glassR: 15.22,        // [R] S 15.0 to 15.2, F 15.3: narrower than the opening, with a white seat between
   glassTop: 9.3,        // [P] 11.7 thick in all; [R] S: 0.1 higher than the Datejust's
   glassUnder: 7.72,
   glassChamfer: 0.24,
@@ -60,7 +60,7 @@ export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 11.7, lugToL
   case: { NOSE: 2.2, NOSE_UNDER: 0.8, NOSE_Z: -0.9, OPEN_R: 15.1,   // [R] S
     CROWN_MOVED: -2.07, CROWN: { backX: 20.03, shoulder: [[2.3, 20.03], [2.44, 20.035], [2.55, 20.05], [2.605, 20.1]] } },
   back: { BACK: { fluteZ0: -1.25, fluteZ1: -0.15, ringRise: 0.15, rollPower: 1 } },   // [R] S, DJ
-  bezel: { SKIRT_R: 17.2, GASKET_Z: 8.06 },
+  bezel: { SKIRT_R: 17.2, GASKET_Z: 7.8, SLOPE: { lean: 50, bow: 6, rim: 0.08, rimZ: 6.46, seat: [15.28, 8.1] }, EDGE_TONE: 0.35 },   // [R] S
   // [R] S: the first link leaves the lugs about 40 degrees down, where the lug's top runs 50 down at its tip: its round stands proud there, as on the
   // maker's side view. 42 and 44 are the flattest that close the loop with no joint past its limit.
   band: { BAND: { widthLug: 19.94, pinBaseY: 22.95, pin0: [21.733, -0.608], heading0: -42 * Math.PI / 180, heading0Lower: -44 * Math.PI / 180, minTurn: 6 * Math.PI / 180, leave: 11 * Math.PI / 180, seamInside: [1.1, 1.6] } },
