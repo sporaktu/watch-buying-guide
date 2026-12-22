@@ -55,6 +55,7 @@ export async function buildBack({ M, F, V }) {
   for (let k = 0; k < 8; k++) {
     const a = (22.5 + 45 * k) * DEG, x = D.screwR * Math.cos(a), y = D.screwR * Math.sin(a);
     const s = screw([0, 0], D.backScrewR, 0, 0.34, SLOTS[k], { slot: 0.155, bevel: 0.05 });
+    s.slot.translate(0, 0, 0.118);   // the ring's face has no holes: the slot's dark floor must lie outside it, or the ring covers it
     const ring = new THREE.RingGeometry(D.backScrewR - 0.04, D.backScrewR + 0.07, 40).toNonIndexed().translate(0, 0, 0.315);
     for (const [list, g] of [[heads, s.head], [dark, s.slot], [dark, ring]]) list.push(g.rotateY(Math.PI).translate(x, y, D.backZ + 0.31));
   }
