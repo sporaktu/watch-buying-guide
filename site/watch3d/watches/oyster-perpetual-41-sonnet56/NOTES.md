@@ -136,6 +136,8 @@ The first build's notes said "across the lug tips within 1.6%". With this edge r
 
 - The reflections on the bezel and flanks come from painted rooms, so they are smoother and, seen close up from the
   side, show blobs and hard black that a photograph would not.
+- At some headings of the slow turn the bezel still mirrors its black card as a broad black patch, with a dark line
+  on the rehaut side. The page's three-quarter view does not show it.
 - One side of the seconds hand reads near black from some close angles.
 - The clasp coronet reads darker than the real one.
 - Seen from the 6 o'clock side below (the benchmark's three-quarter view), the rehaut reads plain white with its
