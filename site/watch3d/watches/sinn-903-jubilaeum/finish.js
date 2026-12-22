@@ -88,18 +88,19 @@ function neutral(m) {
  * In the display case a polished face turned away from every lamp mirrors a nearly black room. Sinn's polished titanium is
  * never darker than mid-grey, so there its darkest reflections are lifted to that; what is brighter keeps its own. Only
  * there: the case gives a material a room about 0.2 strong, the studio 1, and night next to none.
+ *   studio   the least light in the studio, for parts that mirror the kit's own dark room there
  */
-function lifted(m) {
+function lifted(m, studio = 0) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
-        float least = 0.15 * smoothstep( 0.08, 0.2, envMapIntensity ) * ( 1.0 - step( 0.6, envMapIntensity ) ) * smoothstep( 0.002, 0.02, light );
+        float least = mix( 0.15, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.08, 0.2, envMapIntensity ) * smoothstep( 0.002, 0.02, light );
         outgoingLight *= pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 ) / light; }
       #endif
       #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'sinn-903 lifted';
+  m.customProgramCacheKey = () => `sinn-903 lifted ${studio}`;
   return m;
 }
 
@@ -125,6 +126,10 @@ export function makeFinish(M, renderer) {
   }
   neutral(F.tiSatin); neutral(F.tiSatinAO); F.neutral = neutral;
   for (const m of [F.tiPolished, F.tiPolishedAO]) lifted(m).userData.sparkle = { room: 'sharp', strength: 1.8 };
+  // Two polished parts that the pale room made look like plaster beside Sinn's picture. Crown and pushers are small and round and
+  // show strong dark bands there: they mirror the kit's studio, but never black. The scalloped rim is a step under the lugs.
+  F.tiTurned = lifted(F.tiPolishedAO.clone(), 0.15); F.tiTurned.envMap = null;
+  F.tiRim = lifted(F.tiPolishedAO.clone(), 0.15); F.tiRim.envMapIntensity = 0.62; F.tiRim.userData.sparkle = { room: 'sharp', strength: 2.9 };
   F.dispose = () => { if (room) room.dispose(); };
   F.tiBlast = T.blasted;                                                                                // grounds of engravings
   F.dark = new THREE.MeshStandardMaterial({ color: 0x12110f, metalness: 0.4, roughness: 0.7 });         // behind seams and in holes

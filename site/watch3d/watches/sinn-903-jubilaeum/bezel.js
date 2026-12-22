@@ -246,7 +246,7 @@ export function buildBezel({ M, F, frozen, report }) {
   ], { segs: 240, shade: (r) => (r > 19.8 ? 0.8 : 0.35) });
   // the wall round the crystal's edge, satin: it is seen through the glass from low down
   const inner = lathe([[[D.bezelInnerR, D.bezelLipZ], [D.bezelInnerR, D.flangeZ1]]], { segs: 240, shade: (r, z) => (z > 8 ? 0.8 : 0.55) });
-  turning.add(part(polished, F.tiPolishedAO, 'bezel flutes'), part(satin, F.tiSatinAO, 'bezel wall'), part(plain, F.tiPolishedAO, 'bezel underside'), part(inner, F.tiSatinAO, 'bezel inner wall', { cast: false }), screws(F, part), slideRing(F, M, part));
+  turning.add(part(polished, F.tiRim, 'bezel flutes'), part(satin, F.tiSatinAO, 'bezel wall'), part(plain, F.tiPolishedAO, 'bezel underside'), part(inner, F.tiSatinAO, 'bezel inner wall', { cast: false }), screws(F, part), slideRing(F, M, part));
 
   // the seal, seen as a thin black line between the crystal and the rim
   const seal = lathe([[[D.bezelInnerR + 0.03, D.bezelLipZ - 0.1], [D.glassR - 0.02, D.bezelLipZ - 0.1]]], { segs: 200 });

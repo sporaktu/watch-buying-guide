@@ -21,7 +21,8 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-903-jubilaeum`, started 2026-12
   draws it with the kit's `BrushedMaterial`, which mirrors the room softly across the grain. Each version was rendered beside
   the one before in both lights. The kit has no polished titanium, so that finish is this watch's own.
   All of the titanium mirrors a pale, colourless room of its own in the studio light (`tent` in `finish.js`), as Sinn photographs
-  it: in the kit's studio, dark between its lamps, the polished lugs went black.
+  it: in the kit's studio, dark between its lamps, the polished lugs went black. The crown and pushers are the exception. Sinn's
+  picture shows strong dark bands on them, so they mirror the kit's studio, held at mid-grey or lighter.
 
 ## Wording on the watch
 
@@ -109,8 +110,8 @@ light: the steel reads bluer than grey, the titanium warmer.
 
 In the studio light the titanium takes its reflections from `tent`, not from the kit's room, and `neutral` takes most of the key
 lamp's warm tint off the satin parts. Medians in front view, ours against Sinn's studio picture: lugs towards 12 (214, 210, 205)
-and (243, 240, 235), lugs towards 6 (205, 201, 195) and (227, 224, 219), satin links (186, 182, 174) and (153, 145, 135), scale
-ring at 5 o'clock (249, 244, 235) and (242, 235, 227). The display-case light puts its own room in place of the tent. There the
+and (243, 240, 235), lugs towards 6 (205, 201, 195) and (227, 224, 219), satin links (177, 174, 166) and (153, 145, 135), scale
+ring at 5 o'clock (235, 230, 220) and (242, 235, 227). The display-case light puts its own room in place of the tent. There the
 polished titanium carries a `sparkle` strength of 1.8 and the satin one of 0.8, and `lifted` keeps a polished face that is turned
 away from every lamp at mid-grey instead of black.
 
@@ -143,7 +144,7 @@ away from every lamp at mid-grey instead of black.
 
 ## Measures
 
-3,826 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
+3,831 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
 17 textures; on the cordovan strap 473,450, 150 and 21.
 
 | Part | Triangles, without the shadow pass | Meshes |

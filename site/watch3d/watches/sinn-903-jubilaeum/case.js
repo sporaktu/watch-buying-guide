@@ -249,7 +249,7 @@ function crown(F, solid) {
     S.push(flat([lay(p, -0.03), lay(q, -0.03), on(q, 0.08), on(p, 0.08)], [n[0], n[1], 0], uv, 0.4), flat([on(p, 0.08), on(q, 0.08), on(face[j], 0), on(face[i], 0)], [n[0] * 0.555, n[1] * 0.555, 0.832], uv));
   });
   const neck = turned([[[2.0, 19.5], [2.0, zBack]]], () => 0.45, 48);
-  g.add(solid(merge([teeth, cap, ...S, neck]), F.tiPolishedAO, 'crown'), solid(sTop, F.tiSatinAO, 'crown S'));
+  g.add(solid(merge([teeth, cap, ...S, neck]), F.tiTurned, 'crown'), solid(sTop, F.tiSatinAO, 'crown S'));
   // local +Z points along the watch's +X and local +Y to the crystal, so the S is upright with the dial up, as in Sinn's side render
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   g.position.set(0, 0, D.crownZ);
@@ -266,10 +266,10 @@ function pusher(F, solid, sign) {
     [[STEM_R, 19.0], [STEM_R, z0 - 0.9], [STEM_R, z0 + 0.12]],
     [[STEM_R, z0 + 0.12], [R - 0.14, z0]], [[R - 0.14, z0], [R, z0 + 0.14]], [[R, z0 + 0.14], [R, z1 - c]],
     [[R, z1 - c], [R - c, z1]], span(R - c, 0, 12).map(r => [r, z1 + 0.014 * (1 - (r / (R - c)) ** 2)]),
-  ], (r, z) => (z > z0 + 0.13 || r > STEM_R + 0.01 ? (z < z0 + 0.13 ? 0.55 : 1) : mix(0.45, 0.95, clamp((z0 - z) / 0.6, 0, 1)))), F.tiPolishedAO, cap.name));
+  ], (r, z) => (z > z0 + 0.13 || r > STEM_R + 0.01 ? (z < z0 + 0.13 ? 0.55 : 1) : mix(0.45, 0.95, clamp((z0 - z) / 0.6, 0, 1)))), F.tiTurned, cap.name));
   // the small rim it slides in
   frame.add(cap, solid(turned([[[1.8, 19.2], [1.8, 20.24]], [[1.8, 20.24], [1.72, 20.32]], [[1.72, 20.32], [STEM_R + 0.05, 20.32]], [[STEM_R + 0.05, 20.32], [STEM_R + 0.05, 19.9]]],
-    (r) => (r > 1.75 ? 0.8 : 0.45)), F.tiPolishedAO, `${frame.name} rim`));
+    (r) => (r > 1.75 ? 0.8 : 0.45)), F.tiTurned, `${frame.name} rim`));
   frame.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(-Math.sin(a), Math.cos(a), 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(Math.cos(a), Math.sin(a), 0)));
   frame.position.set(0, 0, D.pusherZ);
   return { frame, cap, at: 0, to: 0 };
