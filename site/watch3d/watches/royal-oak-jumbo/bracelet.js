@@ -1,20 +1,147 @@
+// The bracelet: eight flat links on each half and the pairs of studs that join them, from the studs in the lugs to those
+// in the clasp's blocks. Figures: band.js. Shapes: links.js. Runs in node (tools/watch3d-loopcheck.mjs).
+//
+// A trick, stated: a stud is stiff on the real watch and stands a little proud where the band bends (0.25 mm at these
+// bends). Here it bows to lie flush with the two links it joins, so that the draped band reads as one smooth sheet.
 import * as THREE from '../../vendor/three.module.js';
-import { BAND, bandWidth, solveBand } from './band.js';
+import { polyGap } from '../../kit/link.js';
+import { checkBand, placeLink } from '../../kit/knuckle.js';
+import { rng } from '../../kit/geo.js';
+import { D } from './dims.js';
+import { BAND, bandWidth, bandThick, bandBevel, studWidth, studApart, solveBand } from './band.js';
+import { Pieces, bare, darkBox, laid, lerp, meshes, plate, plateProfile, rod, stud } from './links.js';
+
 export const BRACELET = BAND;
-export function buildBracelet({ F, report } = {}) {
-  const { L, failures, summary } = solveBand();
+
+// What band.js does not hold. [R] press/steel-bracelet-side-monochrome-1.jpg unless another picture is named.
+export const LINK = {
+  roundLug: 0.55, roundFar: 0.35, roundIn: 0.6, // [R] radii of a link's cross edges
+  side: 0.05,          // [R] air each side of a stud, ap/steel-front-ap-hires-2.jpg
+  studEase: 0.05,      // [E]
+  lugTop: 3.55, lugMid: 3.57, // [R] reach of the first stud into the lug, from the pin: 3.14 past the lug's upper edge, 0.25 short of its notch
+  pinIn: 1.25, pinR: 0.45,   // [R] a slotted pin: from the link's end, and its radius
+  pinned: 3,           // links with slotted pins, counted from the clasp
+  rod: 0.5, floor: 0.2, // [E] the dark rod in a slit, and half the thickness of the dark floor in a notch
+};
+const FOLLOW = 1, BOW = 0.8; // how far a stud bows towards its links (0 stiff, 1 flush), and how softly (mm)
+
+/** The notches for the pair of studs at pin k, as plate() wants them. */
+export const notchesAt = (k) => {
+  const s = k * BAND.pitch, w = studWidth(s) + 2 * LINK.side;
+  return [-1, 1].map(e => ({ x: e * studApart(s) / 2, w, depth: BAND.notch + BAND.slit / 2, arc: BAND.studArc }));
+};
+
+/** Dark floors for a plate's notches, low inside, so that no light comes through behind a stud's end. */
+export function notchFloors(K, notches, from, dir) {
+  for (const n of notches) {
+    const y = [from, from + dir * (n.depth + 0.15)].sort((a, b) => a - b);
+    darkBox(K, n.x - n.w / 2 - 0.1, n.x + n.w / 2 + 0.1, y[0], y[1], -LINK.floor, LINK.floor);
+  }
+}
+
+/** Everything about the stud pair at pin k that both the drawing and the checks use. */
+function studAt(L, k, thick = bandThick(k * BAND.pitch)) {
+  const N = BAND.segments, before = k ? L.heading[k - 1] : -D.lugAngle, after = k < N ? L.heading[k] : L.headHeading;
+  // the first stud sits in the lug and lies along it: at the mean its far end would stand 0.4 out of the lug
+  const heading = k ? (before + after) / 2 : before, turn = FOLLOW * (after - before) / (k ? 2 : 1), m = Math.tan(turn);
+  const bend = (y) => {
+    if (!k && y < 0) return [0, 0];
+    const q = Math.hypot(y, BOW);
+    return [m * (q - BOW), m * y / q];
+  };
+  const end = [BAND.studHalfTop, BAND.studHalfMid];
+  return { heading, bend, h: thick / 2, endA: k ? end : [LINK.lugTop, LINK.lugMid], endB: end };
+}
+
+/** Link k's plate, for the 12 o'clock half (1) or the other (-1). */
+function linkAt(k, half) {
+  const p = BAND.pitch, s = k * p, wA = bandWidth(s) / 2, wB = bandWidth(s + p) / 2;
+  const tA = bandThick(s) / 2, tB = bandThick(s + p) / 2, h = (tA + tB) / 2;
+  // On the photograph a pin sits at the clasp end of a link on the 12 o'clock half and at the lug end on the other.
+  const pin = { y: half > 0 ? p - BAND.slit / 2 - LINK.pinIn : BAND.slit / 2 + LINK.pinIn, r: LINK.pinR, slot: 0.5 + 1.9 * k };
+  return {
+    yA: BAND.slit / 2, yB: p - BAND.slit / 2, h, rA: LINK.roundLug, rB: LINK.roundFar, ri: LINK.roundIn,
+    half: (y) => lerp(wA, wB, y / p), bevel: bandBevel(s + p / 2), drop: BAND.bevelDrop, length: p, s,
+    notchA: notchesAt(k), notchB: notchesAt(k + 1), pins: k >= BAND.segments - LINK.pinned ? [pin] : [],
+    warp: (x, y, z) => z * lerp(tA, tB, y / p) / h,
+  };
+}
+
+/** The checks of the bracelet's own shapes, on the placed side profiles. Returns { failures, gap, studGap, band }. */
+function checkLinks(L, profs) {
+  const failures = [], polys = profs.map((p, k) => placeLink(L, k, bare(p).map(([y, z]) => [y, linkAt(k, 1).warp(0, y, z)])));
+  let gap = Infinity, studGap = Infinity;
+  for (let k = 1; k < polys.length; k++) {
+    const g = polyGap(polys[k - 1], polys[k]);
+    gap = Math.min(gap, g);
+    if (g < 0.05) failures.push(`links ${k} and ${k + 1} are ${g.toFixed(3)} apart`);
+  }
+  // the first link against the lug's end, a straight line from its upper to its lower edge
+  const e = [D.lugHeelY - D.lugEndY, D.lugHeelZ - D.lugEndZ], l = Math.hypot(...e);
+  const lug = Math.min(...polys[0].map(([y, z]) => (-(y - D.lugEndY) * e[1] + (z - D.lugEndZ) * e[0]) / l));
+  if (lug < 0.01) failures.push(`the first link is ${lug.toFixed(3)} from the lug`);
+  // every stud's ends against the ends of the notches they stand in
+  for (let k = 0; k <= BAND.segments; k++) {
+    const S = studAt(L, k), sides = [];
+    if (k) sides.push([L.heading[k - 1], -1, S.endA]);
+    if (k < BAND.segments) sides.push([L.heading[k], 1, S.endB]); else sides.push([L.headHeading, 1, S.endB]);
+    for (const [heading, d, end] of sides) {
+      for (let i = -10; i <= 10; i++) {
+        const z0 = S.h * i / 10, y = d * lerp(end[1], end[0], (i / 10) ** 2), z = z0 + S.bend(y)[0], t = S.heading - heading;
+        const g = BAND.notch + BAND.slit / 2 - d * (y * Math.cos(t) - z * Math.sin(t));
+        studGap = Math.min(studGap, g);
+        if (g < 0.1) { failures.push(`the stud at pin ${k} is ${g.toFixed(3)} from its notch's end`); break; }
+      }
+    }
+  }
+  // How smooth the whole is: links and studs together, against the smooth line through the pins. The band thins from 2.5
+  // to 2.05 on purpose, and the check would count that as waviness, so it is run at one thickness all along.
+  const even = BAND.thickLug, flat = profs.map((p, k) => placeLink(L, k, bare(plateProfile({ ...linkAt(k, 1), h: even / 2 }))));
+  const studs = Array.from({ length: BAND.segments + 1 }, (_, k) => {
+    const S = studAt(L, k, even), n = 12, run = d => Array.from({ length: n + 1 }, (_, i) => { const y = d * lerp(-S.endA[0], S.endB[0], i / n); return [d > 0 ? y : lerp(S.endB[0], -S.endA[0], i / n), d]; });
+    const pts = [...run(-1), ...run(1)].map(([y, d]) => [y, d * S.h + S.bend(y)[0]]);
+    const c = Math.cos(S.heading), s = Math.sin(S.heading), o = L.pins[k];
+    return pts.map(([y, z]) => [o[0] + y * c - z * s, o[1] + y * s + z * c]);
+  });
+  const band = checkBand(L, { outer: flat, centre: [...flat, ...studs], thickness: even, turn0: L.heading[0] + D.lugAngle });
+  failures.push(...band.failures);
+  return { failures, gap, lug, studGap, band };
+}
+
+export function buildBracelet({ M = {}, F, report } = {}) {
+  F = F || {};
+  const { L, failures, summary } = solveBand(), N = BAND.segments, group = new THREE.Group(), profs = [];
+  const mats = { brushed: F.brushed, polished: F.polishedAO, dark: M.dark };
+  for (const half of [1, -1]) {
+    const K = new Pieces(), r = rng(half > 0 ? 16202 : 7121);
+    for (let k = 0; k < N; k++) {
+      const o = linkAt(k, half);
+      K.at = laid(L.heading[k], L.pins[k], half);
+      K.warp = o.warp;
+      const prof = plate(K, { ...o, off: 9 * r() });
+      if (half > 0) profs.push(prof);
+      K.warp = null;
+      notchFloors(K, o.notchA, 0, 1);
+      notchFloors(K, o.notchB, BAND.pitch, -1);
+    }
+    for (let k = 0; k <= N; k++) {
+      const s = k * BAND.pitch, S = studAt(L, k), x = bandWidth(s) / 2 - 0.25;
+      K.at = laid(S.heading, L.pins[k], half);
+      rod(K, 'dark', -x, x, 0, 0, LINK.rod);
+      if (!k) for (const e of [-1, 1]) { // and the floor of the lug's notches
+        const c = e * studApart(s) / 2, w = studWidth(s) / 2 + 0.05;
+        darkBox(K, c - w, c + w, -3.78, 0, -LINK.floor, LINK.floor);
+      }
+      for (const e of [-1, 1]) stud(K, { ...S, x: e * studApart(s) / 2, w: studWidth(s), arc: BAND.studArc, s, off: 9 * r(), ease: LINK.studEase });
+    }
+    meshes(group, K, mats, half > 0 ? 'band12' : 'band6');
+  }
+  const own = checkLinks(L, profs);
+  failures.push(...own.failures);
   if (report) {
-    report.bracelet = summary;
+    report.bracelet = { ...summary, gap: own.gap, lugGap: own.lug, studGap: own.studGap, band: own.band };
     if (!Array.isArray(report.warnings)) report.warnings = [];
     report.warnings.push(...failures.map(f => `bracelet: ${f}`));
   }
-  const group = new THREE.Group();
-  L.heading.forEach((h, k) => {
-    for (const side of [1, -1]) {
-      const m = new THREE.Mesh(new THREE.BoxGeometry(bandWidth((k + 0.5) * BAND.pitch), BAND.pitch - 0.35, 2.3), F && F.polished);
-      const a = L.pins[k], b = L.pins[k + 1];
-      m.position.set(0, side * (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); m.rotation.x = side * h; group.add(m);
-    }
-  });
   return { group };
 }
