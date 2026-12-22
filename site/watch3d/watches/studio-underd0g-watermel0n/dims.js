@@ -12,8 +12,8 @@ export const D = {
   // --- mid-case (case.js) ---
   bandR: 19.0,          // [R] the brushed band, a little inside the bezel (side picture)
   bandTop: 4.25,        // [R] 5.09 on the first generation's side picture, less the 0.7 the third lost [P], fitted to the 10.1 below
-  lugX: 10.15,          // [R] inner faces of the lugs, x = +-10.15: a 20 mm strap [P]
-  lugTipY: 22.25,       // [P] 44.5 lug to lug
+  lugX: 10.15,          // [R] inner faces of the lugs, x = +-10.15: a 20 mm strap [M]
+  lugTipY: 22.25,       // [M] 44.5 lug to lug
   barY: 20.4,           // [E] spring bar's axis...
   barZ: 0.75,           // [E]
   barR: 0.75,           // [E]

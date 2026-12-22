@@ -130,7 +130,20 @@ Unchanged.
 
 ## Checks run on the finished watch
 
-TO WRITE
+All on the graphics card (RTX 5090), after main was merged at 951bfb78. The scripts lie beside the proof sheets, in `tools/`.
+
+- **Six views, strict:** in the studio light, in the display case and at night: each exits 0 with no warning, no console message and no failed request; 618,542 triangles, 193 draw calls. The whole watch is inside every picture.
+- **Close-ups:** 14 cameras, strict: exit 0.
+- **Sizes and strap:** `checkDims()` and the strap's own check are empty. Both were seen to fail: a crystal 0.8 mm too high stops the strict run with "the thickness is 13.70, not 12.9"; a strap piece too short, or 21 mm wide, is named.
+- **Behaviour:** 15 of 15 with a real pointer: the time, six steps a second, the balance, start, stop, start again, reset, no reset while running, the column wheel's step, the clutch, the runner.
+- **Proportions:** seven against the maker's straight front picture, all within 3%.
+- **Dark faces:** no polished face goes black in the six views, in the studio light or the display case: 0 dark blocks of 1,122 (Hero), 890 (Front), 871 (Side), 345 (Back), 213 (Clasp) and 1,356 (Bracelet).
+- **On the wrist:** 160, 193 and 215 mm: deepest 0.25 mm in the skin (limit 0.29).
+- **Flat dial:** with 3D and with `gl=0`: clean console.
+- **List and random pick:** `tools/random-pick-check.mjs` passes; 300 picks land on all 55 listed watches.
+- **Data and share pages:** `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
+- **The GMT-Master II:** unchanged: 736,705 triangles, 253 draw calls, exit 0. No kit file, tool or other watch is touched.
+- **Light phone mode:** `?quality=light`: no warning, the print reads (looked at on a PC).
 
 ## Not checked
 
