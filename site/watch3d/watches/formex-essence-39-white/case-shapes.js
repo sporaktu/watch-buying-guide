@@ -3,7 +3,7 @@
 // underside are then ruled between those edges and the dial's own circles. case.js mirrors the quarter and gives the metal.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, DEG, TAU, insetPoly, lathe, roundPoly } from '../../kit/geo.js';
-import { D, backOutline, flankX, caseTopZ } from './dims.js';
+import { D, backOutline, flankX, caseTopZ, creaseDist, creaseY, shoulderTopZ } from './dims.js';
 import { MARK } from './logo.js';
 
 // --- read off the pictures here ---
@@ -57,8 +57,8 @@ function sheet(rows, normal, { uv = planar, shade = null } = {}) {
   }));
   return solid(P, N, U, tris, shade && P.map(shade));
 }
-/** Straight lines from A[i] to B[i] at the fractions ts, or ts(a, b), each point set to its height z(r). */
-const ruled = (A, B, ts, z) => A.map((a, i) => (typeof ts === 'function' ? ts(a, B[i]) : ts).map(t => { const x = mix(a[0], B[i][0], t), y = mix(a[1], B[i][1], t); return [x, y, z(Math.hypot(x, y))]; }));
+/** Straight lines from A[i] to B[i] at the fractions ts, or ts(a, b), each point set to its height z(r, x, y). */
+const ruled = (A, B, ts, z) => A.map((a, i) => (typeof ts === 'function' ? ts(a, B[i]) : ts).map(t => { const x = mix(a[0], B[i][0], t), y = mix(a[1], B[i][1], t); return [x, y, z(Math.hypot(x, y), x, y)]; }));
 /** A polished edge between the lines T and S, bulged a little so that some of it always finds a light. out(i): its side. */
 function edge(T, S, out, { k = 0.2, n = 3, ends = null } = {}) {
   const last = T.length - 1, flat = T.map((_, i) => {
@@ -91,7 +91,7 @@ export function underZ(r) {
   if (r <= FALL[1]) return mix(RIM_Z, bend, (r - FALL[0]) / (FALL[1] - FALL[0]));
   return mix(bend, D.lugLowZ, (r - FALL[1]) / (FALL[2] - FALL[1]));
 }
-const topAt = (r) => caseTopZ(r, 0);
+const topAt = (p) => caseTopZ(p[0], p[1]);
 /** Normal of a surface of revolution with this slope at p, facing up (1) or down (-1). */
 const turned = (slope, up) => (p) => { const r = Math.hypot(p[0], p[1]) || 1; return [-slope * p[0] / r * up, -slope * p[1] / r * up, up]; };
 /** The shoulder runs in to here under the bezel, and further in under the four screws, where it is the pockets' floor. */
@@ -105,9 +105,9 @@ function walls(recess) {
   const side = (y) => (y < D.flankTanY ? unit([flankX(y) - cx, y]) : unit([1, m])), c = [D.lugCornerX, D.lugCornerY], tip = [D.lugGap, D.lugTipY];
   const along = unit([-m, 1]), across = unit([tip[0] - c[0], tip[1] - c[1]]), list = [];
   const yEnd = c[1] - CORNER * along[1], e0 = [c[0] + across[0] * CORNER, c[1] + across[1] * CORNER], e1 = [tip[0] - across[0] * TIP, tip[1] - across[1] * TIP], c0 = [tip[0], tip[1] - TIP];
-  const reach = (r, inset) => root((y) => { const n = side(y); return Math.hypot(flankX(y) - n[0] * inset, y - n[1] * inset) - r; }, 9, yEnd);
+  const reach = (r, inset, dist = Math.hypot) => root((y) => { const n = side(y); return dist(flankX(y) - n[0] * inset, y - n[1] * inset) - r; }, 9, yEnd);
   const facing = (deg) => root((y) => { const n = side(y); return Math.atan2(y - n[1] * EDGE.top[0], flankX(y) - n[0] * EDGE.top[0]) - deg * DEG; }, 1, yEnd);
-  const marks = { crease: reach(D.creaseR, EDGE.top[0]), wallCrease: reach(D.creaseR, 0), low1: reach(FALL[0], EDGE.low[0]), low2: reach(FALL[1], EDGE.low[0]) };
+  const marks = { crease: reach(D.creaseR, EDGE.top[0], creaseDist), wallCrease: reach(D.creaseR, 0, creaseDist), low1: reach(FALL[0], EDGE.low[0]), low2: reach(FALL[1], EDGE.low[0]) };
   const flat = (from, to, k) => { const d = unit([to[0] - from[0], to[1] - from[1]]); return { pts: span(0, 1, k).map(t => lerp(from, to, t)), n: Array(k + 1).fill([d[1], -d[0]]) }; };
   const y0 = recess ? RECESS.half : 0;
   if (recess) {
@@ -123,7 +123,7 @@ function walls(recess) {
   // the cheek, its round corner and the round wall are one smooth line
   const o = [D.lugGap - FILLET, Math.sqrt((D.gapWallR + FILLET) ** 2 - (D.lugGap - FILLET) ** 2)], turn = Math.atan2(o[1], o[0]);
   const yk = (r) => Math.sqrt(r * r - (D.lugGap + EDGE.fine[0]) ** 2);
-  const cheek = sorted(span(o[1], c0[1], 10), [D.creaseR, FALL[0], FALL[1]].map(yk)).reverse();
+  const cheek = sorted(span(o[1], c0[1], 10), [creaseY(D.lugGap + EDGE.fine[0]), yk(FALL[0]), yk(FALL[1])]).reverse();
   const gap = { name: 'gap', pts: cheek.map(y => [D.lugGap, y]), n: cheek.map(() => [-1, 0]), top: EDGE.fine, low: EDGE.fineLow, corner: cheek.length - 1 };
   for (const a of span(0, Math.PI - turn, 7).slice(1)) { const d = [Math.cos(a), -Math.sin(a)]; gap.pts.push([o[0] + FILLET * d[0], o[1] + FILLET * d[1]]); gap.n.push([-d[0], -d[1]]); }
   for (const a of span(turn, Math.PI / 2, 24).slice(1)) { gap.pts.push(on(D.gapWallR, a)); gap.n.push(on(1, a)); }
@@ -143,14 +143,14 @@ function edges(list, marks) {
   const depth = (which, i, j) => { const w = list[i], o = j === 0 ? list[i - 1] : j === w.pts.length - 1 ? list[i + 1] : null; return Math.max(w[which][1], o ? o[which][1] : 0); };
   const top = cut('top'), low = cut('low');
   list.forEach((w, i) => {
-    w.T = top[i].map(p => [...p, topAt(Math.hypot(...p))]);
+    w.T = top[i].map(p => [...p, topAt(p)]);
     w.U = low[i].map(p => [...p, underZ(Math.hypot(...p))]);
-    w.S = w.pts.map((p, j) => [...p, topAt(Math.hypot(...p)) - depth('top', i, j)]);
+    w.S = w.pts.map((p, j) => [...p, topAt(p) - depth('top', i, j)]);
     w.L = w.pts.map((p, j) => [...p, underZ(Math.hypot(...p)) + depth('low', i, j)]);
   });
   // The flank's top bevel widens towards the crease and on along the lug's face, where it must stay steeper than that face.
   const k = list.findIndex(w => w.name === 'flank'), flank = list[k], c = marks.crease;
-  const inside = (p, n) => topAt(Math.hypot(p[0] - n[0] * EDGE.top[0], p[1] - n[1] * EDGE.top[0]));      // the top's height straight in from a point of the wall
+  const inside = (p, n) => topAt([p[0] - n[0] * EDGE.top[0], p[1] - n[1] * EDGE.top[0]]);      // the top's height straight in from a point of the wall
   flank.S = flank.pts.map((p, j) => (j ? [...p, inside(p, flank.n[j]) - (p[1] < c ? mix(EDGE.top[1], 0.45, clamp((p[1] - c + 7) / 7, 0, 1) ** 2) : mix(0.45, 0.58, smooth(c, c + 3, p[1])))] : flank.S[0]));
   list[k + 1].S[0] = flank.S[flank.S.length - 1];
 }
@@ -195,21 +195,22 @@ export function quarter(recess) {
   }
 
   // 2. the top. P: the crease comes out at the flank; K: at the cheek
-  const iP = flank.pts.findIndex(p => Math.abs(p[1] - marks.crease) < 1e-6), P = flank.T[iP], aP = Math.atan2(P[1], P[0]), xk = D.lugGap + EDGE.fine[0], aK = Math.acos(xk / D.creaseR);
-  const aI = Math.acos(xk / (D.shoulderR - 0.4)), level = turned((D.creaseZ - D.shoulderZ) / (D.creaseR - D.shoulderR), 1), cone = turned(-D.lugFall, 1);
+  const iP = flank.pts.findIndex(p => Math.abs(p[1] - marks.crease) < 1e-6), P = flank.T[iP], aP = Math.atan2(P[1], P[0]), xk = D.lugGap + EDGE.fine[0], cP = Math.atan2(P[1] + D.creaseC, P[0]), cK = Math.acos(xk / D.creaseR);
+  const aI = Math.acos(xk / (D.shoulderR - 0.4)), level = turned((D.creaseZ - D.shoulderZ) / (Math.hypot(P[0], P[1]) - D.shoulderR), 1), lean = turned(-D.lugFall, 1), cone = (p) => lean([p[0], p[1] + D.creaseC]);
+  const crease = (t) => { const q = on(D.creaseR, mix(cP, cK, t)); return [q[0], q[1] - D.creaseC]; };      // from the flank to the cheek
   // the shoulder is level as far as shoulderR, under the bezel, and then falls a little: a row of points stands on that line
-  const shoulderN = (p, i, j) => (j < 3 ? up : level(p)), topZ = (r) => topAt(Math.min(r, D.creaseR));
+  const shoulderN = (p, i, j) => (j < 3 ? up : level(p)), topZ = (r, x, y) => shoulderTopZ(x, y);
   const ts = (a, b) => { const t = root((v) => Math.hypot(...lerp(a, b, v)) - D.shoulderR, 0, 1); return [0, t / 2, t * 0.97, t, mix(t, 1, 0.33), mix(t, 1, 0.67), 1]; };
   const inner = (a) => on(shoulderIn(a), a), before = list.slice(0, list.indexOf(flank)), after = list.slice(list.indexOf(flank) + 1, -1), foot = gap.corner;
   const rimA = [...before.flatMap(w => w.T.slice(0, -1)), ...flank.T.slice(0, iP + 1)];
   out.brushed.push(sheet(ruled(rimA.map(p => inner(Math.atan2(p[1], p[0]))), rimA, ts, topZ), shoulderN));
   const tb = sorted(span(0, 1, 28), [50.6, 51.4].map(d => (d * DEG - aP) / (aI - aP)));
-  out.brushed.push(sheet(ruled(tb.map(t => inner(mix(aP, aI, t))), tb.map(t => on(D.creaseR, mix(aP, aK, t))), ts, topZ), shoulderN));
+  out.brushed.push(sheet(ruled(tb.map(t => inner(mix(aP, aI, t))), tb.map(crease), ts, topZ), shoulderN));
   const lengthOf = (line) => { let l = 0; const s = line.map((p, i) => (l += i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0)); return s.map(v => v / l); };
   const wallT = gap.T.slice(foot);
   out.brushed.push(sheet(ruled(lengthOf(wallT).map(t => inner(mix(aI, Math.PI / 2, t))), wallT, ts, topZ), shoulderN));
   const faceT = [...flank.T.slice(iP), ...after.flatMap(w => w.T.slice(1))];
-  out.brushed.push(sheet(ruled(lengthOf(faceT).map(t => on(D.creaseR, mix(aP, aK, t))), faceT, span(0, 1, 10), (r) => D.creaseZ - D.lugFall * (r - D.creaseR)), cone));
+  out.brushed.push(sheet(ruled(lengthOf(faceT).map(crease), faceT, span(0, 1, 10), (r, x, y) => D.creaseZ - D.lugFall * (creaseDist(x, y) - D.creaseR)), cone));
 
   // 3. the underside: a level rim round the plate, the cone and the foot of the lug, brushed across the lug
   const round = { uv: (p) => { const r = Math.hypot(p[0], p[1]); return [D.gapWallR * Math.atan2(p[1], p[0]), r]; } }, hole = opening(recess ? 1 : -1);

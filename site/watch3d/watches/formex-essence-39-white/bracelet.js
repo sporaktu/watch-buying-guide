@@ -9,7 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, insetPoly, polyArea, polyNormals } from '../../kit/geo.js';
 import { reportLoop } from '../../kit/loop.js';
 import { BAND, barsOf, solveBand, widthOf } from './band.js';
-import { D, backOutline, caseTopZ } from './dims.js';
+import { D, backOutline, caseTopZ, creaseY } from './dims.js';
 import { EASE, LIP, Sheets, bar, bend, block, lipOf, outline, slotted, smooth, valley } from './link.js';
 
 export const BRACELET = BAND;
@@ -21,7 +21,7 @@ const SCREW_AT_LUG = true;     // [R] the first link has the same hole at screw 
 const END = {
   half: D.lugGap - 0.06,
   wall: D.gapWallR + 0.1, midWall: D.gapWallR + 0.25,   // [R] look29.png: a thin dark line beside the shoulders, 0.25 to 0.3 at the centre piece
-  creaseY: Math.sqrt(D.creaseR ** 2 - D.lugGap ** 2) - 0.02,   // [R] look24.png, look29.png: the shoulder's crease runs on from the lug's own
+  creaseY: creaseY(D.lugGap) - 0.02,   // [R] look24.png, look29.png: the shoulder's crease runs on from the lug's own
   under: 0.06,                 // the shoulders lie this far under the lug faces beside them
   roll: { r: 0.32, crease: 8 * Math.PI / 180 },   // [E] their end's roll
   midY: 20.83, midZ: 4.15, midRise: 0.55,   // [R] the centre piece's crease and the rise of its first face: level side view, 30 px/mm; 1.2 deep on look29.png

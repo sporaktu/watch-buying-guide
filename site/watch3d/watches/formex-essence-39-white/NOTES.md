@@ -32,7 +32,8 @@ A Claude Opus 5.6 build on branch `sporaktu/formex-essence-39-white`, started 20
 ## What is modelled
 
 - **Case:** brushed steel, 39 across, 45.5 from lug to lug, 10 thick with the glass. A level brushed shoulder runs round the
-  bezel to a crease; outside it the lugs fall away as part of a cone. Polished bevels along the flanks.
+  bezel to a curved crease, flatter than the bezel's own circle; outside it the lugs fall away as part of a cone. Polished bevels
+  along the flanks.
 - **Bezel:** brushed straight from 12 to 6, not in circles; a broad polished slope with four round pockets cut in it, and a
   socket screw standing in each, every hexagon turned as in the maker's front picture.
 - **Crown:** ten broad teeth and a slightly domed polished end, the mark sunk in it with a matt floor.

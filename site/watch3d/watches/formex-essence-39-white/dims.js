@@ -19,8 +19,9 @@ export const D = {
 
   // --- lower case, heights ---
   shoulderZ: 5.85, shoulderR: 19.0,     // [R] the brushed shoulder round the bezel (it runs on under the bezel) ...
-  creaseR: 21.2, creaseZ: 5.7,          // [R] ... to a crease concentric with the dial
-  lugFall: 1.503,       // [R] outside the crease the lug faces fall this much a millimetre further out (a cone)
+  creaseR: 23.26, creaseC: 3, creaseZ: 5.7,   // [R] ... to a crease: an arc about a point this far beyond the middle. It leaves the lug at
+                        // y = 18.0 by the bracelet (maker's front) and at 13.6 on the flank (Fratello 7); no arc about the dial's middle does both
+  lugFall: 1.259,       // [R] outside the crease the lug faces fall this much a millimetre further out (a cone about the same point)
   topBevel: 0.28,       // [R] polished bevel between flank and top; 0.5 along the lug faces
   lowFlatY: 12.0,       // [R] the flank's lower edge is level to here, ...
   lowBendY: 18.9, lowBendZ: -1.5,       // [R] ... falls straight to here, ...
@@ -85,9 +86,17 @@ const flankAt = (a) => D.caseHalf - D.flankR + Math.sqrt(D.flankR ** 2 - a * a);
 
 /** Height of the lower case's top at (x, y): the brushed shoulder, then the lug face. The end links' shoulders follow it. */
 export function caseTopZ(x, y) {
-  const r = Math.hypot(x, y);
-  if (r <= D.creaseR) return D.shoulderZ + (D.creaseZ - D.shoulderZ) * Math.max(0, r - D.shoulderR) / (D.creaseR - D.shoulderR);
-  return D.creaseZ - D.lugFall * (r - D.creaseR);
+  const past = creaseDist(x, y) - D.creaseR;
+  return past > 0 ? D.creaseZ - D.lugFall * past : shoulderTopZ(x, y);
+}
+/** Distance from the point the lugs' crease is drawn about: creaseR on the crease. */
+export const creaseDist = (x, y) => Math.hypot(x, Math.abs(y) + D.creaseC);
+/** The crease's y at x, on the 12 o'clock side. */
+export const creaseY = (x) => Math.sqrt(D.creaseR ** 2 - x * x) - D.creaseC;
+/** Height of the shoulder inside the crease: level to shoulderR, then a little down to the crease. */
+export function shoulderTopZ(x, y) {
+  const r = Math.hypot(x, y) || 1, s = Math.abs(y) / r, out = Math.sqrt(D.creaseR ** 2 - (D.creaseC * x / r) ** 2) - D.creaseC * s;   // the crease's distance from the middle, this way
+  return D.shoulderZ + (D.creaseZ - D.shoulderZ) * Math.min(1, Math.max(0, r - D.shoulderR) / (out - D.shoulderR));
 }
 
 /** Height of the flank's lower edge at y. */
