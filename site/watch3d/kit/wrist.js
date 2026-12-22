@@ -614,7 +614,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       if (!arm) {
         const m = armMesh(), g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('finger', new THREE.BufferAttribute(m.finger, 4)); g.setAttribute('open', new THREE.BufferAttribute(m.open, 1)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
-        arm = new THREE.Mesh(g, skin()); arm.receiveShadow = true; arm.raycast = () => {}; arm.name = 'wrist'; makeHair(); makeRing();
+        arm = new THREE.Mesh(g, skin()); arm.receiveShadow = true; arm.name = 'wrist'; makeHair(); makeRing();
       }
       if (!room) { room = makeRoom(); makeBackdrop(); }
       on = true; scene.add(arm, behind); panel.style.display = 'flex';
