@@ -251,16 +251,16 @@ function buildPages(data) {
   // 3D watch share pages (full app shell with watch OG tags)
   for (const w of watches) {
     // A build made to compare models names its builder, in words that hold whether or not the site features it.
-    const desc = w.benchmark
+    const desc = w.compared
       ? `Interactive 3D ${w.shareName} as part of a comparison of AI models. Turn it, look at the dial, case, crown and bracelet, or switch to night.`
       : w.lowQuality ? `Interactive 3D ${w.name}. ${w.note}`
       : `Interactive 3D ${w.name} — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.`;
     files.set(`watch/${w.id}/index.html`, sharePageHtml(indexNext, {
-      pageTitle: w.benchmark ? w.shareName : w.listName,
+      pageTitle: w.compared ? w.shareName : w.fullName,
       description: desc,
       url: `${SITE_URL}watch/${w.id}/`,
       imageRel: `og/watch/${w.id}.webp`,
-      imageAlt: `3D render of the ${w.shareName}${w.benchmark ? ',' : ''} at a slight three-quarter angle showing the dial, bezel, crown, and case profile`,
+      imageAlt: `3D render of the ${w.shareName}${w.compared ? ',' : ''} at a slight three-quarter angle showing the dial, bezel, crown, and case profile`,
       themeColor: '#24408e',
       backUp: '../../',
     }));
