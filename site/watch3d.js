@@ -237,6 +237,7 @@
       if (push && !sameWatch) history.pushState({ wbmWatch: id }, '', target);
       else history.replaceState(history.state, '', target);
     } catch (e) {}
+    window.WBMTitle();
   };
   function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
@@ -492,6 +493,7 @@
     controls(false);
     if (!quiet && !inPop && pathWatchId()) {
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
+      window.WBMTitle();
     } else if (!quiet && !inPop) {
       dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null });
     }
@@ -751,6 +753,7 @@
           if (target === last) return;
           last = target;
           try { if (entered) history.replaceState(history.state, '', target); else { history.pushState({ wbmCompare: 1 }, '', target); pushed = true; } } catch (e) {}
+          window.WBMTitle();
           entered = true;
         },
         onLeave: (first) => {
@@ -803,7 +806,7 @@
   fillPicker();
   btn.addEventListener('click', () => { act(); if (on) leave(false); else { enter(undefined, true); flat.focus(); } });
   // Flat dials: the face of the watch showing stays, now as the reader's choice for the visit; address returns to home.
-  flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); try { history.replaceState(history.state, '', BASE); } catch (e) {} btn.focus(); });
+  flat.addEventListener('click', () => { act(); leave(false); dials.choose(dials.current()); try { history.replaceState(history.state, '', BASE); } catch (e) {} window.WBMTitle(); btn.focus(); });
   function pickFace(face) { act(); if (WATCHES[face] && dials.choose(face)) mark(false); }
   picker.addEventListener('change', () => pickFace(picker.value));
   if (strapSel) {
@@ -833,6 +836,7 @@
   addEventListener('popstate', () => {
     const left = !!comparing || returning;
     returning = false;
+    window.WBMTitle();
     if (comparing) comparing.close();
     if (comparePath(location.search)) { compare(location.search); return; }
     const pw = pathWatchId();
