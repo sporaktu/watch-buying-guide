@@ -5,15 +5,23 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
-  dial: '#efefec',       // opaline: a neutral silver-white, 228 228 226 on the maker's front picture, 223 224 226 on its close-up
+  dial: '#efefec',       // opaline, a neutral silver-white. Drawn with this, then darkened by PAPER
   ink: '#16181c',        // dial print: a blue-black
-  black: 0x1b1e23,       // hands and the markers' surrounds: matt, finely grained
-  yellow: 0xe9b413,      // the 24-hour hand: 218 175 38 on the front picture, 238 184 22 on the close-up
-  lume: 0xeff2ea,        // by day: white with a breath of green, a touch lighter than the dial
+  // Paints are darker than they look: both lights are strong, and these come out on screen as the pictures have them (PAPER).
+  black: 0x35373b,       // hands and the markers' surrounds, matt and finely grained: 44 49 53 on the close-up
+  yellow: 0xbf930b,      // the 24-hour hand: 218 175 38 on the maker's front picture, 238 184 22 on its close-up
+  lume: 0xb6bcbf,        // by day: white, a shade under the dial. 226 226 226 on the front picture
   dateDisc: '#f1f1ef',
   dateInk: '#101114',
   engraved: 0x0b0b0d,    // the bezel's cut numerals, filled matt black
 };
+
+/**
+ * What the dial's and the date disc's white is multiplied by (linear). White paint came out at 247 243 236 in the display case, so
+ * near white that the opaline's grain, the shadows and the lamps' soft gleam were all lost. This gives 232 230 228 there and
+ * 232 231 230 in the classic light, against 228 to 230 on the maker's front picture; the breath of blue takes out the lamps' warmth.
+ */
+const PAPER = [0.60, 0.617, 0.64];
 
 /** Night: read off a press picture of the same markers and hands glowing on the black-dial version. */
 export const GLOW = { color: '#3fe585', strength: 0.3 };
@@ -129,8 +137,10 @@ export function makeFinish(M, renderer) {
   // The opaline dial: matt silver-white with the finest sparkle of grain. room 'soft', strength 1: the display case gives matt
   // parts only 0.56 of its room, and a pale dial goes tan there.
   F.opaline = new THREE.MeshPhysicalMaterial({ name: 'opaline', color: 0xffffff, metalness: 0, roughness: 0.62, specularIntensity: 0.45 });
+  F.opaline.color.setRGB(...PAPER);
   F.opaline.userData.sparkle = { room: 'soft', strength: 1 };
   F.dateDisc = new THREE.MeshStandardMaterial({ name: 'dateDisc', color: 0xffffff, metalness: 0, roughness: 0.7 });
+  F.dateDisc.color.setRGB(...PAPER);
   F.dateDisc.userData.sparkle = { room: 'soft', strength: 1 };
   F.black = new THREE.MeshPhysicalMaterial({ name: 'blackHand', color: COL.black, metalness: 0, roughness: 0.55, specularIntensity: 0.6 });
   F.yellow = new THREE.MeshPhysicalMaterial({ name: 'yellowHand', color: COL.yellow, metalness: 0, roughness: 0.5, specularIntensity: 0.5 });
