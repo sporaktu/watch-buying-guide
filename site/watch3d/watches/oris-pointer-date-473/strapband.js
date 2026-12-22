@@ -19,7 +19,7 @@ export const STRAP = {
   tipLen: 11, tipCorner: 1.2,            // [R] the long piece's end is a pointed arch
   lenLong: 111,                          // [E]
   down: 1.5,                             // the inside face under the line: 0.75 of bar and as much of leather
-  thickBar: 3.2, thickLug: 3.9, thickEnd: 2.2,     // [R] padded behind the lugs...
+  thickBar: 3.2, thickLug: 3.9, thickEnd: 2.5,     // [R] padded behind the lugs...
   padRise: 5, padFlat: 12, padEnd: 44,             // [E] ...then thinning towards the clasp
   lapGap: 0.12,                          // air between the short piece and the long one lying on it
   coverAt: 2.2, coverLen: 8.0,           // [R] the clasp's cover: its middle this far past the bottom, towards 6 o'clock

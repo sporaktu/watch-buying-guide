@@ -15,7 +15,7 @@ import { clamp, mix, span, deep, surf, face, darkBox, outline, greys, skin, flan
 
 export const BRACELET = BAND;
 const B = BAND, W = B.openW / 2, PW = B.plateW / 2;
-export const lists = () => ({ brushed: [], polished: [], dark: [] });
+export const lists = () => ({ brushed: [], polished: [], small: [], dark: [] });
 /** The dark steel buried in the links across a joint, in the plate's frame: no light comes through the gaps beside a plate. */
 export const filler = (out, half, from = -B.plateLen / 2 - 0.55, to = B.plateLen / 2 + 0.55) => {
   out.dark.push(darkBox(-W - 0.2, W + 0.2, from, to, -0.42, -0.12), darkBox(-half + 0.45, -W, -0.85, 0.85, -0.5, 0.3), darkBox(W, half - 0.45, -0.85, 0.85, -0.5, 0.3));
@@ -178,7 +178,7 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
   put(turnedHalf, f.at, f.heading, (out) => { jointPlate(out, { u0: N * B.pitch }); filler(out, B.widthClasp / 2); });
   for (const k of Object.keys(all)) for (const g of turnedHalf[k]) all[k].push(g.applyMatrix4(turned));
 
-  for (const [k, mat] of [['brushed', M.brushedAO], ['polished', M.polishedAO], ['dark', F.dark]]) {
+  for (const [k, mat] of [['brushed', M.brushedAO], ['polished', M.polishedAO], ['small', F.small], ['dark', F.dark]]) {
     const m = new THREE.Mesh(merge(all[k]), mat); m.name = `bracelet-${k}`; m.castShadow = m.receiveShadow = k !== 'dark'; group.add(m);
   }
   if (typeof document !== 'undefined' && F.engrave) {

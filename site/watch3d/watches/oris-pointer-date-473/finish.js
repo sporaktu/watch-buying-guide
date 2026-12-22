@@ -63,6 +63,8 @@ export function makeFinish(M) {
     // movement and back
     engrave: matte(COL.engrave, 0.7, { metalness: 0.4 }),
     scale: matte(COL.scale, 0.5),
+    // pin ends and other parts a millimetre across: a mirror that small breaks up into sparks, so they are a fine satin
+    small: new THREE.MeshPhysicalMaterial({ color: 0xc9cbce, metalness: 1, roughness: 0.3, vertexColors: true }),
     // what shows down a gap between links or inside a slot: steel in shadow
     dark: new THREE.MeshStandardMaterial({ color: 0x24262a, metalness: 0.6, roughness: 0.6, envMapIntensity: 0.25 }),
     // the strap; strap.js adds the grain and colour maps to clones of these

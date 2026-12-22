@@ -48,6 +48,8 @@ export async function build({ M, renderer, frozen = false, strap = 'steel' }) {
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const F = makeFinish(M);
+  // every engraving and print that is lettering of this kind uses the site's own Jost; it must be in before a canvas is drawn
+  if (document.fonts) await Promise.all([400, 500, 600].map(w => document.fonts.load(`${w} 40px Jost`)));
   const steels = { ...M, polished: F.polished, polishedAO: F.polishedAO };
   const assemble = async (list, into, rep) => {
     const parts = {};

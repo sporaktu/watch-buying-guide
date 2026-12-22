@@ -107,10 +107,11 @@ export function skin(O, xa, xb, { ea = 0, eb = 0, g = null, u0 = 0, m = 3 }) {
     return [x, yy, z - nz * d, s * Math.sin(t), ny * c, nz * c, u0 + O.arc[i], x, G[i % n]];
   });
 }
-/** The flat side of a piece at x = X(y) (straight in y), inset by the edge's round, with bored holes [y, z, r]. s: which way it looks. */
-export function flank(O, X, s, e, { u0 = 0, holes = [], grey = 1 } = {}) {
+/** The flat side of a piece at x = X(y) (straight in y), inset by the edge's round, with bored holes [y, z, r] and openings of
+ * any outline (cuts). s: which way it looks. */
+export function flank(O, X, s, e, { u0 = 0, holes = [], cuts = [], grey = 1 } = {}) {
   const P = O.P.map(([y, z], i) => [y - O.N[i][0] * e, z - O.N[i][1] * e]), k = (X(O.b) - X(O.a)) / (O.b - O.a), l = Math.hypot(1, k);
-  const H = holes.map(([y, z, r]) => Array.from({ length: 28 }, (_, i) => [y + r * Math.cos(-2 * Math.PI * i / 28), z + r * Math.sin(-2 * Math.PI * i / 28)]));
+  const H = [...cuts, ...holes.map(([y, z, r]) => Array.from({ length: 28 }, (_, i) => [y + r * Math.cos(-2 * Math.PI * i / 28), z + r * Math.sin(-2 * Math.PI * i / 28)]))];
   return face(P, H, ([y, z]) => [s * X(y), y, z], [s / l, -k / l, 0], ([y, z]) => [u0 + y, z + 40], grey);
 }
 /** What stands in a bore in a flank: its dark wall and floor, and the pin's end sunk in it, with a screw's slot if asked. */
@@ -118,7 +119,7 @@ export function pin(X, s, [y0, z0, r], out, { sink = 0.14, slot = false, turn = 
   const x = X(y0), n = 28, c = (i) => Math.cos(2 * Math.PI * i / n), q = (i) => Math.sin(2 * Math.PI * i / n), at = (R, d, i) => [s * (x - d), y0 + R * c(i), z0 + R * q(i)];
   out.dark.push(surf(2, n + 1, (k, i) => [...at(r, k ? 0.34 : -0.004, i), 0, -c(i), -q(i), 0, 0, 1]), surf(2, n + 1, (k, i) => [...at(k ? r : 0.01, 0.34, i), s, 0, 0, 0, 0, 1]));
   const R = r - 0.07, rows = [[R, 0.34, 1, 0], [R, sink + 0.05, 1, 0], [R - 0.05, sink, 0.5, 1], [0.01, sink - 0.03, 0, 1]];
-  out.polished.push(surf(rows.length, n + 1, (k, i) => { const [a, d, side, up] = rows[k]; return [...at(a, d, i), s * up, c(i) * side, q(i) * side, 0, 0, k < 2 ? 0.25 : 0.75]; }));
+  (out.small || out.polished).push(surf(rows.length, n + 1, (k, i) => { const [a, d, side, up] = rows[k]; return [...at(a, d, i), s * up, c(i) * side, q(i) * side, 0, 0, k < 2 ? 0.25 : 0.75]; }));
   if (slot) {
     const w = 0.07, L = R - 0.06, cs = Math.cos(turn), sn = Math.sin(turn);
     out.dark.push(surf(2, 2, (i, j) => { const u = (i ? 1 : -1) * L, v = (j ? 1 : -1) * w; return [s * (x - sink + 0.035), y0 + u * cs - v * sn, z0 + u * sn + v * cs, s, 0, 0, 0, 0, 1]; }));
@@ -134,11 +135,11 @@ export function innerWall(top, X, s, y0, y1, u0, { depth = 1.7, from = 0.5 } = {
  * An H-link: two arms from outline O, joined by a crossbar over y = bar[0]..bar[1], with openings at one or both ends.
  * half(y): half the link's width. open: half the openings' width. holes: sunk pins in both flanks, [y, z, r, slot].
  */
-export function hLink({ O, half, open, bar, holes = [], u0 = 0, edge = 0.1, out, g, wallFrom = 0.5, nearWall = true, farWall = true, sides = [1, -1] }) {
+export function hLink({ O, half, open, bar, holes = [], cuts = [], u0 = 0, edge = 0.1, out, g, wallFrom = 0.5, nearWall = true, farWall = true, sides = [1, -1] }) {
   const { top } = O;
   for (const s of sides) {
     const sk = s > 0 ? skin(O, open, half, { eb: edge, g, u0 }) : skin(O, (y) => -half(y), -open, { ea: edge, g, u0 });
-    out.brushed.push(sk, flank(O, half, s, edge, { u0, holes }));
+    out.brushed.push(sk, flank(O, half, s, edge, { u0, holes, cuts }));
     for (const h of holes) pin(half, s, h, out, { slot: !!h[3], turn: 0.6 + h[0] * 2.1 + s });
     if (nearWall && bar[0] > O.a + 0.3) out.brushed.push(innerWall((y) => top(y) - (y - O.a < 0.25 ? 0.25 - (y - O.a) : 0), s * open, -s, O.a + 0.02, bar[0], u0, { from: wallFrom }));
     if (farWall && bar[1] < O.b - 0.3) out.brushed.push(innerWall((y) => top(y) - (O.b - y < 0.25 ? 0.25 - (O.b - y) : 0), s * open, -s, bar[1], O.b - 0.02, u0, { from: wallFrom }));
