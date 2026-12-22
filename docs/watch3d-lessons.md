@@ -160,6 +160,14 @@ A picture is evidence only if you know what drew it.
   - Compare two sets only if the same renderer drew both. A baseline shot on the GPU before the update will not match a software shot after it, whatever the code did.
   - A frame rate measured on the software renderer says nothing about a real GPU.
 
+### A photograph can lack a part
+
+On the graphics card the browser can show a frame the card has not finished, and then one part is missing from the picture
+at random: a date, the hands' gold, a case side. Waiting longer changes nothing; only a new frame does. In my runs the first
+frame lacked a part in 6 of 6 pages, and in none of 6 once the page called `gl.finish()` straight after drawing.
+`tools/embeds.mjs` now does that and also asks for three frames in a row that come out the same. A tool that photographs a
+stopped stage needs both; `tools/watch3d-shots.sh` has neither, so look twice when one picture alone shows a hole.
+
 ### The six views and what each is for
 
 The views are `VIEWS` in `site/watch3d/kit/stage.js`.
@@ -394,7 +402,7 @@ The kit design allows a watch to change the lamps' strength and direction, the e
 
 ### The display case: making facets flash
 
-`site/watch3d/kit/display.js`, added on 21 December 2026. The studio's broad panels are why facets look calm in the ordinary light: a facet reflects some panel at nearly every angle. The case reverses that. The findings, each seen in pictures one to three degrees apart:
+`site/watch3d/kit/display.js`, added on 21 December 2026 and the light of every 3D watch since the same day; the studio's, called the ordinary light here, is at `?light=classic`, which the picture tools ask for (`docs/watch3d-display-case.md`). The studio's broad panels are why facets look calm in the ordinary light: a facet reflects some panel at nearly every angle. The case reverses that. The findings, each seen in pictures one to three degrees apart:
 
 - **Dark room, few small lamps.** 46 spots 1.8 to 3.8 degrees across and 30 upright bars 1.2 degrees wide, 46 to 72 times white. 118 spots lit so many facets at once that the gold bezel looked evenly bright again.
 - **Bars do most of the flashing.** The watch turns about an upright, so an upright bar catches every facet that passes at its height; a spot is missed by most.

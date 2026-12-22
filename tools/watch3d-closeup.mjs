@@ -14,6 +14,8 @@
 //                             Two shots 10 degrees apart tell a real gap (the page behind shows) from a dark reflection.
 //   cam:x,y,z:tx,ty,tz[:name] camera position and target in millimetres. Needs window[HANDLE].setCamera.
 //   asis[:name]               the page as loaded.
+// The watch is lit by the studio (light=classic is added to the address) unless the address has a light= or display= of
+// its own: light=case is the display case, which readers see.
 // Settings: W, H (window, default 1400 by 900), SCALE (device scale, default 1; 2 doubles the pixels), CLIP
 // (x,y,w,h in CSS pixels, or "canvas"), HIDE (CSS selectors of page furniture to hide), WAIT (ms after each move,
 // default 250), ROTATE_SPEED (the page's orbit rotate speed, default 0.8), SETTLE (frames to let a drag's damping
@@ -44,8 +46,9 @@ function parseShot(text, index) {
 }
 
 await lib.run(async () => {
-  const [url, outDir, ...texts] = process.argv.slice(2);
-  if (!url || !outDir || !texts.length) throw new lib.UsageError(USAGE);
+  const [given, outDir, ...texts] = process.argv.slice(2);
+  if (!given || !outDir || !texts.length) throw new lib.UsageError(USAGE);
+  const url = lib.classicLight(given);
   const shots = texts.map(parseShot);
   const out = path.resolve(outDir);
   mkdirSync(out, { recursive: true });
