@@ -15,18 +15,23 @@ export const COL = {
 };
 
 /**
- * A polished face turned away from every lamp mirrors a nearly black room. The owner's rule is that none may go black, so the darkest
- * reflections are lifted to a grey while brighter ones keep their own value.
- *   studio, box   the least light of the face in the studio and in the display case
+ * A polished face turned away from every lamp mirrors a nearly black room. The owner's rule is that none may go black, and in the maker's pictures the
+ * watch stands in a tent of white cloth: its steel is bright where it mirrors the sides, darker where it mirrors the camera. So the darkest
+ * reflections are lifted to such a room, in neutral greys, while brighter ones keep their own value.
+ *   studio, box   the room's middle brightness in the studio and in the display case
  * Night leaves next to no room at all, and there the lift goes with it.
  */
-export function lifted(m, studio = 0.16, box = 0.12) {
+export function lifted(m, studio = 0.16, box = 0.1) {
   m.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
       { float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-5 );
-        float least = mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
-        outgoingLight *= pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 ) / light; }
+        vec3 to = inverseTransformDirection( reflect( - normalize( vViewPosition ), normal ), viewMatrix );
+        float round = atan( to.y, to.x ), sides = 1.0 - smoothstep( 0.15, 0.95, abs( to.z ) );
+        float room = 0.62 + sides * ( 1.35 + 0.75 * sin( 2.0 * round + 0.9 ) + 0.4 * sin( 5.0 * round + 2.0 ) );
+        float least = room * mix( ${box.toFixed(3)}, ${studio.toFixed(3)}, step( 0.6, envMapIntensity ) ) * smoothstep( 0.05, 0.1, envMapIntensity );
+        float lit = pow( pow( light, 4.0 ) + pow( least, 4.0 ), 0.25 );
+        outgoingLight = mix( vec3( 1.0, 0.992, 0.978 ) * lit, outgoingLight * lit / light, light / lit ); }
       #endif
       #include <opaque_fragment>`);
   };
