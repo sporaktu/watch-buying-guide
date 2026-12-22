@@ -9,7 +9,7 @@
 //
 // One canvas, in millimetres, carries every print: red is ink, green the soft shade under each applied part.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, lathe, merge, insetPoly, rng } from '../../kit/geo.js';
+import { DEG, lathe, insetPoly, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
 import { crossOutline } from './emblem.js';
@@ -102,7 +102,9 @@ const lin = (hex) => new THREE.Color(hex);
 const LACQUER = {
   sun: { tones: [0x001c3e, 0x003f88, 0x0051b2], mid: [0.15, 1.15], high: [1.1, 2.8], grain: 0.42, fan: 0.62, round: 0 },
   track: { tones: [0x002249, 0x003c7c, 0x0064b4], mid: [0.15, 1.1], high: [1.2, 2.8], grain: 0.4, fan: 0.55, round: 1 },
+  lip: { tones: [0x00387e, 0x0060c0, 0x3a90ea], mid: [0.1, 0.8], high: [0.8, 2.4], grain: 0.15, fan: 0.4, round: 1 },   // the rounded edges of the sunken track
 };
+const LIP = 0.14;
 
 /** Any of the dial's materials with the print over it and the date's window cut through it. L: the brushed lacquer, if it is one. */
 function printed(base, name, U, L) {
@@ -211,10 +213,11 @@ function cross() {
 /** The window's frame: a flat polished rim, a deep bevel inside it, and upright walls down to the disc. */
 function frame() {
   const h = D.dateH / 2, wh = D.winH / 2, top = Z + 0.36;
-  return loops([
-    [rect(D.dateX0, D.dateX1, h), SINK], [rect(D.dateX0, D.dateX1, h), top - 0.05], [rect(D.dateX0 + 0.05, D.dateX1 - 0.05, h - 0.05), top],
-    [rect(D.dateX0 + 0.27, D.dateX1 - 0.25, h - 0.27), top], [rect(D.winX0, D.winX1, wh), Z + 0.05], [rect(D.winX0, D.winX1, wh), DISC.z + 0.02],
-  ]);
+  const lip = [rect(D.dateX0 + 0.25, D.dateX1 - 0.23, h - 0.27), top];
+  return {
+    rim: loops([[rect(D.dateX0, D.dateX1, h), SINK], [rect(D.dateX0, D.dateX1, h), top - 0.05], [rect(D.dateX0 + 0.05, D.dateX1 - 0.05, h - 0.05), top], lip]),
+    bevel: loops([lip, [rect(D.winX0, D.winX1, wh), Z + 0.05], [rect(D.winX0, D.winX1, wh), DISC.z + 0.02]]),
+  };
 }
 const spin = (polys, deg) => { const c = Math.cos(-deg * DEG), s = Math.sin(-deg * DEG); return polys.map(p => p.map(([x, y, z]) => [x * c - y * s, x * s + y * c, z])); };
 
@@ -265,11 +268,12 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   const { c, ticks } = paint(size), print = texture(c, false, aniso), grain = grooves();
   grain.anisotropy = aniso;
   const U = { uPrint: { value: print }, uGrain: { value: grain }, uInk: { value: lin(COL.print) }, uHole: { value: new THREE.Vector3(...HOLE) }, uHalf: { value: HALF } };
-  const sun = printed(F.sun, 'sunburst', U, LACQUER.sun), track = printed(F.track, 'minutes track', U, LACQUER.track), velvet = printed(F.velvet, 'flange', U);
+  const sun = printed(F.sun, 'sunburst', U, LACQUER.sun), track = printed(F.track, 'minutes track', U, LACQUER.track), lip = printed(F.track, 'track lips', U, LACQUER.lip), velvet = printed(F.velvet, 'flange', U);
   const seg = { segs: 288 }, hole = 0.4;
-  add(lathe([[[D.trackIn, LOW], [D.trackIn - 0.06, Z]], [[D.trackIn - 0.06, Z], [6, Z], [hole, Z]]], seg), sun, 'dial sunburst');
+  add(lathe([[[D.trackIn - LIP, Z], [6, Z], [hole, Z]]], seg), sun, 'dial sunburst');
+  add(lathe([[[D.trackIn, LOW], [D.trackIn - LIP * 0.45, Z - 0.02], [D.trackIn - LIP, Z]], [[D.trackOut + LIP, Z], [D.trackOut + LIP * 0.45, Z - 0.02], [D.trackOut, LOW]]], seg), lip, 'dial track lips');
   add(lathe([
-    [[14.32, Z + 0.07], [D.trackOut + 0.06, Z]], [[D.trackOut + 0.06, Z], [D.trackOut, LOW]], [[D.trackOut, LOW], [D.trackIn, LOW]],
+    [[14.32, Z + 0.07], [D.trackOut + LIP, Z]], [[D.trackOut, LOW], [D.trackIn, LOW]],
   ], seg), track, 'dial minutes track');
   add(lathe([[[16.6, 7.6], [D.flangeR, D.flangeZ]], [[D.flangeR, D.flangeZ], [15.4, 6.84], [D.flangeInR, D.flangeInZ]]], seg), velvet, 'dial flange');
   add(lathe([   // the flange's polished foot
@@ -279,8 +283,10 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
 
   const metal = [], glow = [];
   for (let h = 1; h <= 12; h++) if (h !== 3) { const p = isWedge(h) ? wedge(h) : baton(); metal.push(...spin(p.metal, h * 30)); glow.push(...spin(p.lume, h * 30)); }
-  metal.push(...cross(), ...frame());
+  const F3 = frame();
+  metal.push(...cross(), ...F3.rim);
   add(facets(metal), F.whiteGold, 'dial markers, cross and date frame', true);
+  add(facets(F3.bevel), M.rehaut, 'dial date bevel');
   add(facets(glow), M.lume, 'dial marker lume');
   const ring = dateRing(F, aniso);
   ring.name = 'date ring'; ring.receiveShadow = true;
@@ -295,13 +301,13 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
     HOOK.lastIndex = 0;
   }
   let shown = null;
-  void frozen; void merge;
+  void frozen;
   return {
     group,
     tick(date) {
       const t = dateTurn(date);
       if (t !== shown) { shown = t; ring.rotation.z = t * DEG; if (report) report.date = date.getDate(); }
     },
-    dispose() { for (const t of [print, grain, ring.material.map]) t.dispose(); for (const m of [sun, track, velvet, ring.material]) m.dispose(); },
+    dispose() { for (const t of [print, grain, ring.material.map]) t.dispose(); for (const m of [sun, track, lip, velvet, ring.material]) m.dispose(); },
   };
 }

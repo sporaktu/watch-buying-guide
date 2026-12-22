@@ -207,7 +207,7 @@ function middle(out) {
 const FL = { in: { half: 0.19, deep: 0.2 }, out: { half: 0.345, deep: 0.43 }, floor: 0.03 };   // [E] off the pictures: they widen outwards
 const CROWN_L = D.crownX1 - D.crownX0, SHOULDER = 1.98, SHOULDER_R = 2.5;
 const FACE_R = 2.2, EDGE_R = 2.14, DOME = 0.05;
-const CROSS = 3.4, RELIEF = 0.16, ARM_DIP = 0.045;      // [R] the cross 3.4 to 3.5 over its arms on the side picture; heights [E]
+const CROSS = 3.4, RELIEF = 0.16;      // [R] the cross 3.4 to 3.5 over its arms on the side picture; heights [E]
 const LINE_OUT = 0.11, LINE_IN = 0.07;                  // [E] the raised line's foot outside and inside the cross's outline
 
 /** Largest radius the crown's turned blank has at z. */
@@ -283,21 +283,22 @@ function capFace(rim) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(pts.flat(), 2)); g.setIndex(idx);
     list.push(g);
   };
-  // across the raised line: up a rounded wall to its crest, then a little way down to the arm's own face
-  const up = 0.75, height = (w) => {
-    const u = w < up ? w / up : (w - up) / (1 - up), k = u * u * (3 - 2 * u);
-    return w < up ? RELIEF * k : mix(RELIEF, RELIEF - ARM_DIP, k);
-  };
-  const ws = range(0, 1, 16), loops = ws.map(w => offset(P, mix(LINE_OUT, -LINE_IN, w)));
+  // Across the raised line, w 0 to 1: a flat wall up, a rounded crest, a flat gentler way down to the arm's own face. The
+  // table is its steepness; flat walls each hold one tone, where a wave would show as a bundle of hairlines.
+  const T = [[0, 0], [0.06, 1], [0.5, 1], [0.64, -0.42], [0.94, -0.42], [1, 0]];
+  const steep = (w) => { for (let i = 1; i < T.length; i++) if (w <= T[i][0]) return mix(T[i - 1][1], T[i][1], (w - T[i - 1][0]) / (T[i][0] - T[i - 1][0])); return 0; };
+  const ws = [0, 0.03, 0.06, 0.2, 0.35, 0.5, 0.535, 0.57, 0.605, 0.64, 0.8, 0.94, 0.97, 1], hs = [0];
+  for (let i = 1; i < ws.length; i++) hs.push(hs[i - 1] + (ws[i] - ws[i - 1]) * (steep(ws[i]) + steep(ws[i - 1])) / 2);
+  const tall = RELIEF / Math.max(...hs), loops = ws.map(w => offset(P, mix(LINE_OUT, -LINE_IN, w)));
   for (let e = 0; e < P.length; e++) {
     const a = P[e], b = P[(e + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L];
     const g = gridGeo(ws.length, 2, (i, j, o) => {
       const p = loops[i][e], q = loops[i][(e + 1) % P.length];
-      o[0] = mix(p[0], q[0], j); o[1] = mix(p[1], q[1], j); o[2] = dome(o[0], o[1]) + height(ws[i]);
+      o[0] = mix(p[0], q[0], j); o[1] = mix(p[1], q[1], j); o[2] = dome(o[0], o[1]) + hs[i] * tall;
     }, (i, j, o) => { o[0] = i; o[1] = j; }, { flip: true });
     const X = g.attributes.position, N = g.attributes.normal;
     for (let i = 0; i < ws.length; i++) {
-      const h = 1e-3, w0 = Math.max(0, ws[i] - h), w1 = Math.min(1, ws[i] + h), slope = (height(w1) - height(w0)) / ((w1 - w0) * (LINE_OUT + LINE_IN));
+      const slope = steep(ws[i]) * tall / (LINE_OUT + LINE_IN);
       for (let j = 0; j < 2; j++) {
         const k = i * 2 + j, t = tilt(X.getX(k), X.getY(k)), nx = t[0] + out[0] * slope, ny = t[1] + out[1] * slope, l = Math.hypot(nx, ny, 1);
         N.setXYZ(k, nx / l, ny / l, 1 / l);
@@ -306,7 +307,7 @@ function capFace(rim) {
     list.push(g);
   }
   flat(range(0, TAU, 160).slice(0, -1).map(a => [EDGE_R * Math.cos(a), EDGE_R * Math.sin(a)]), [loops[0]], 0);
-  flat(loops[loops.length - 1], [], RELIEF - ARM_DIP);
+  flat(loops[loops.length - 1], [], hs[hs.length - 1] * tall);
   return merge(list);
 }
 function crown(M) {

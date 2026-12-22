@@ -40,16 +40,16 @@ const mix = (a, b, t) => a + (b - a) * t;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const crossP = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
-const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
-const join = (...lists) => lists.reduce((o, l) => { for (const v of l) if (!o.length || v - o[o.length - 1] > 1e-6) o.push(v); return o; }, []);
+export const unit = (a) => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); };
+export const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => mix(a, b, i / n));
+export const join = (...lists) => lists.reduce((o, l) => { for (const v of l) if (!o.length || v - o[o.length - 1] > 1e-6) o.push(v); return o; }, []);
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Two ways to make a face. `out` is a direction the face looks towards; it settles the winding, so a face can be mirrored.
 // ---------------------------------------------------------------------------------------------------------------------
 
 /** A smooth sheet from rows and columns. at(i, j) -> [x, y, z]; grey(p) -> 0..1; normal(i, j) replaces the computed one. */
-function sheet(ni, nj, at, out, u0, { grey = 1, normal = null } = {}) {
+export function sheet(ni, nj, at, out, u0, { grey = 1, normal = null } = {}) {
   const i1 = Math.min(ni - 1, (ni >> 1) + 1), j1 = Math.min(nj - 1, (nj >> 1) + 1);
   const p = at(i1 - 1, j1 - 1), n = crossP(sub(at(i1, j1 - 1), p), sub(at(i1 - 1, j1), p));
   const run = [at(0, 0)[1]], dir = Math.sign(at(ni - 1, 0)[1] - run[0]) || 1;    // the grain follows the face over its rounded ends
@@ -62,7 +62,7 @@ function sheet(ni, nj, at, out, u0, { grey = 1, normal = null } = {}) {
 }
 
 /** A flat polygon with holes, one exact normal over all of it. */
-function plate(pts, out, u0, { grey = 1, holes = [], alongZ = false } = {}) {
+export function plate(pts, out, u0, { grey = 1, holes = [], alongZ = false } = {}) {
   const all = [...pts, ...holes.flat()];
   let n = [0, 0, 0];
   pts.forEach((p, i) => { const c = crossP(sub(p, pts[0]), sub(pts[(i + 1) % pts.length], pts[0])); n = n.map((v, k) => v + c[k]); });
@@ -89,7 +89,7 @@ function plate(pts, out, u0, { grey = 1, holes = [], alongZ = false } = {}) {
 }
 
 /** A closed bar of dark steel: a convex outline of [y, z] from xa to xb. */
-function darkBar(poly, xa, xb, list) {
+export function darkBar(poly, xa, xb, list) {
   const cy = poly.reduce((s, p) => s + p[0], 0) / poly.length, cz = poly.reduce((s, p) => s + p[1], 0) / poly.length;
   poly.forEach((p, i) => {
     const q = poly[(i + 1) % poly.length];
@@ -132,13 +132,13 @@ const ROWS_ARM = join([Y0, Y0 + 0.02, Y0 + 0.06, Y0 + CORNER], span(Y0 + CORNER,
   [0.3, 0.55, 0.75, 0.88, 0.96, 1].map(t => Y1 - END_R + END_R * t));
 const ROWS_UNDER = join([0, 0.02, 0.08, 0.17, 0.3, 0.5, 0.75, 1].map(t => Y0 + FOOT * t), [P], [8, 15, 22, 30, 45, 58, 68, 76, 82, 87, 90].map(a => P + B.far * Math.sin(a * Math.PI / 180)));
 const STRIP = [14, 24, 34, 45, 56].map(a => a * Math.PI / 180);             // the strip leaves the top with a crease and rounds over to the flank
-const strip = STRIP.map(a => [(Math.sin(a) - Math.sin(STRIP[0])) / (Math.sin(STRIP[4]) - Math.sin(STRIP[0])), (Math.cos(STRIP[0]) - Math.cos(a)) / (Math.cos(STRIP[0]) - Math.cos(STRIP[4]))]);
-const ROUND = span(0, Math.PI / 2, 6);
+export const strip = STRIP.map(a => [(Math.sin(a) - Math.sin(STRIP[0])) / (Math.sin(STRIP[4]) - Math.sin(STRIP[0])), (Math.cos(STRIP[0]) - Math.cos(a)) / (Math.cos(STRIP[0]) - Math.cos(STRIP[4]))]);
+export const ROUND = span(0, Math.PI / 2, 6);
 const CIRCLE = 40;
 const LAP = 0.04;            // sheets whose rows differ run this far over each other, so no pinhole opens along their seam
 
 /** Grey of a face down a joint: steel at the mouth, near black a millimetre or so down. */
-const deep = (zTop, from = 0.62, to = 0.07, run = 1.5) => (p) => mix(from, to, clamp((zTop - p[2]) / run));
+export const deep = (zTop, from = 0.62, to = 0.07, run = 1.5) => (p) => mix(from, to, clamp((zTop - p[2]) / run));
 
 function linkGeometry(S, out) {
   const { top, bridge, body, under, X, face, slope } = S, u0 = S.k * P;
