@@ -492,6 +492,9 @@ const CELLS = ' *ROLEX', CELL = [288, 288];
 // How much of the dial's light the wall and its letters send back, judged against F: there the wall is darkest at 11 (80 to 94 of
 // 255) and palest at 5 (190 to 208), 125 to 145 between, and the letters are near 130 all round.
 const MIRROR = [0.6, 0.36], FROST = 0.47;
+// On F the wall is the same neutral grey round every dial, white, black or blue: 135 to 153 of 255 on average, and alike from hour to hour [R, ten
+// fronts]. So round a coloured dial it mirrors a pale ground too, with a trace of the dial's own tone and of its print.
+const NEUTRAL = 0.9, OWN = { dial: 0.1, print: 0.25 };
 const WALL = Math.hypot(D.rehautR - D.dialR, D.rehautZ - D.dialZ), CELL_MM = TAU * (D.dialR + D.rehautR) / 2 / 60;
 // Seen from above, the polished wall mirrors the dial at its foot, minute marks and all: that is why it is grey on F and not
 // black. The studio knows nothing of the dial, so the wall follows its own reflection down to the painted plan. The letters are
@@ -513,7 +516,8 @@ function mirrorsDial(m, plan, ground = null) {
           vec3 above = normalize( ( viewMatrix * vec4( 0.0, 0.0, 1.0, 0.0 ) ).xyz ), daylight = getIBLIrradiance( above ) * RECIPROCAL_PI;
           // what lies farther than the dial's edge is the wall across it, a middle grey
           ${ground ? `vec4 there = texture2D( uPlan, 0.5 + hit / ${across}, 3.4 );
-          vec3 dialThere = mix( mix( sent( groundAt( hit, normalize( hit + 1e-4 ), - ray, vWallLamp ) ), vec3( ${DAY} ), 0.85 * ( 1.0 - there.b ) ) * there.g, uInk, 1.0 - there.r ) / ${DAY};` : ''}
+          vec3 dialThere = mix( sent( groundAt( hit, normalize( hit + 1e-4 ), - ray, vWallLamp ) ), vec3( ${DAY} ), 0.85 * ( 1.0 - there.b ) ) * there.g / ${DAY};
+          dialThere = mix( mix( vec3( ${NEUTRAL.toFixed(3)} ), dialThere, ${OWN.dial.toFixed(3)} ), uInk / ${DAY}, ${OWN.print.toFixed(3)} * ( 1.0 - there.r ) );` : ''}
           vec3 seen = mix( ${ground ? 'dialThere' : white}, vec3( 0.42 ), smoothstep( ${(D.dialR - 0.15).toFixed(3)}, ${(D.dialR + 0.35).toFixed(3)}, length( hit ) ) );
           float cut = 1.0 - smoothstep( 0.5, 0.95, texture2D( bumpMap, vBumpMapUv ).r );
           float shut = 0.62 + 0.38 * smoothstep( 0.0, 0.5, vWall.z - ${D.dialZ.toFixed(3)} );       // the corner at the foot
@@ -601,8 +605,11 @@ function crispPrint(m) {
 // The other dials. Their colours are Rolex's own, read off its pictures, so the shader is told what must be seen and works back from it:
 // through the stage's tone curve (three's Neutral) and through the light that falls on a matt white dial by day, DAY.
 const DAY = '1.630';                      // [R] that light, from the white dial with numerals and the middle of the ombré one, which agree within 1%
-const LAMP = 'vec3( 0.0, 0.866, 0.5 )';   // the lamp the brushed dials mirror: high over 12, so the pale fans lie at 3 and at 9 [R]
-const EDGE_LIFT = 0.1;                    // [R] the dark fans grow a little paler outward, by the square of the way
+// The lamp the brushed dials mirror stands at the upper left, so the pale fans run to 1:30 and to 7:30 as on Rolex's fronts, which are seen from 6.2
+// degrees under square on. It stands near: that bends both fans toward it (`bend`) and leaves its own side of the dial lighter (`side`), both at the
+// dial's edge. One set of figures for all 19 brushed dials, fitted to about 8,500 spots on the fronts [R].
+const LAMP = 'vec3( -0.5236, 0.6896, 0.5 )';
+const NEAR = { bend: 0.3, side: 0.2 };
 const STROKE = { lean: 0.045, tone: 0.5 }; // [E] how much one stroke of the brushing turns from the next, and differs in tone
 const OMBRE = [4.5, 8.6, 13.8];           // [R] the green is even out to the first radius, half way at the second, black from the third
 const OMBRE_LOW = 0.33;                   // [R] its middle lies this much under the dial's, mm
@@ -633,13 +640,13 @@ function sent(hex) {
 // the dial's axes. Sunray: the dial is brushed in rays, and a groove mirrors a lamp when it lies square to the way half between lamp and
 // eye. So there are two pale fans, across that way, and they swing round as the watch turns. Their width does not grow as the lamp
 // comes to stand in the mirror, where a real dial would flash white all over. The eye is taken from the dial's centre: Rolex's pictures are shot
-// from afar, and from close by the way to it would bend both fans upward.
+// from afar, and from close by the way to it would bend both fans once more.
 const GROUND = {
   sunray: `uniform vec3 uDark; uniform vec3 uPale; uniform float uFan;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
       vec2 lean = normalize( eye + lamp ).xy;
-      float across = dot( lean, ray ) / max( length( lean ), 0.12 ), fan = pow( max( 1e-5, 1.0 - across * across ), uFan );
-      return mix( uDark, uPale, mix( ${EDGE_LIFT.toFixed(3)} * min( dot( at, at ) / ${(D.dialR ** 2).toFixed(1)}, 1.0 ), 1.0, fan ) );
+      float out_ = min( length( at ) / ${D.dialR.toFixed(2)}, 1.0 ), toward = dot( lean, ray ) / max( length( lean ), 0.12 ), across = toward - ${NEAR.bend.toFixed(3)} * out_;
+      return mix( uDark, uPale, pow( max( 1e-5, 1.0 - across * across ), uFan ) ) * ( 1.0 + ${NEAR.side.toFixed(3)} * out_ * toward );
     }`,
   ombre: `uniform vec3 uGround; uniform vec3 uHalf; uniform vec3 uEdge;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {

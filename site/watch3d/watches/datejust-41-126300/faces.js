@@ -1,10 +1,10 @@
 // The 22 dials of the Datejust 41, one row for each: everything that tells one from another. The ids are those of models.js.
-// Colours are read off Rolex's own bare dials (1500 pixels, 2026-12-21) [R]: a sunray dial's three figures are the best fit of dial.js's own
-// fan to about 1,000 spots of its ground, between r 2.6 and 14; it comes within 2 to 8 of 255 of them on average.
+// Colours are read off Rolex's own pictures [R]: the lacquered dials off the bare ones, a sunray dial's three figures off the full fronts, as the
+// best fit of dial.js's own fan to 300 to 580 spots of its ground, clear of hands, print and markers; it comes within 3 to 8 of 255 of them on average.
 //   finish   'lacquer': one flat gloss colour, `ground`.
-//            'sunray': a brushed ground whose shine runs in two fans, left and right as Rolex shows it. `dark` is the ground square to
+//            'sunray': a brushed ground whose shine runs in two fans, to 1:30 and to 7:30 on Rolex's fronts. `dark` is the ground square to
 //                      the light, `pale` the middle of a fan. The fans turn with the light, never painted.
-//                      `fan` says how fast a fan fades to its sides (1 a broad one, 3 a narrow one).
+//                      `fan` says how fast a fan fades to its sides (2 a broad one, 5 a narrow one).
 //            'ombre': lacquer going from `ground` in the middle through `half` at r 8.6 to `edge` at the rehaut.
 //   layout   'baton'       ten lumed bars, minute figures (dial.js)
 //            'roman'       applied numerals without XII and III, railroad track (roman.js)
@@ -16,26 +16,26 @@
 export const FACES = {
   white: { finish: 'lacquer', ground: '#f8f8f6', layout: 'baton', print: '#141414' },     // the approved dial of the 126300-0005
   'white-roman': { finish: 'lacquer', ground: '#f0f1f1', layout: 'roman', print: '#060606' },
-  silver: { finish: 'sunray', dark: '#b2b0a9', pale: '#e3e1db', fan: 0.8, layout: 'baton', print: '#060606' },
-  blue: { finish: 'sunray', dark: '#022a44', pale: '#3b6b9d', fan: 3.1, layout: 'baton', print: '#ffffff' },
-  'blue-roman': { finish: 'sunray', dark: '#103350', pale: '#1d5c93', fan: 2.1, layout: 'roman', print: '#ffffff' },
-  'blue-diamonds': { finish: 'sunray', dark: '#0a2841', pale: '#346ea5', fan: 2.4, layout: 'diamonds', print: '#ffffff' },
-  slate: { finish: 'sunray', dark: '#3d3d3d', pale: '#9b9b9b', fan: 1.9, layout: 'baton', print: '#ffffff' },
-  'slate-roman': { finish: 'sunray', dark: '#353535', pale: '#a6a6a6', fan: 1.9, layout: 'green-roman', print: '#ffffff' },
-  'slate-diamonds': { finish: 'sunray', dark: '#353535', pale: '#8d8d8d', fan: 2.1, layout: 'diamonds', print: '#ffffff' },
-  black: { finish: 'sunray', dark: '#181a1f', pale: '#4c4d4f', fan: 3.1, layout: 'baton', print: '#ffffff' },
-  'black-roman': { finish: 'sunray', dark: '#070809', pale: '#3b3c3c', fan: 2.5, layout: 'roman', print: '#ffffff' },
-  'black-diamonds': { finish: 'sunray', dark: '#151515', pale: '#414141', fan: 3.8, layout: 'diamonds', print: { steel: '#f1f2f1', white: '#f1f2f1', yellow: '#fff5be', everose: '#f1f2f1' } },
-  mint: { finish: 'sunray', dark: '#254934', pale: '#729f8f', fan: 2.8, layout: 'baton', print: '#ffffff' },
-  'mint-roman': { finish: 'sunray', dark: '#204b3a', pale: '#689381', fan: 2.7, layout: 'roman', print: '#ffffff' },
+  silver: { finish: 'sunray', dark: '#b7b2ad', pale: '#efebe6', fan: 2.2, layout: 'baton', print: '#060606' },
+  blue: { finish: 'sunray', dark: '#002e50', pale: '#4678a4', fan: 2.5, layout: 'baton', print: '#ffffff' },
+  'blue-roman': { finish: 'sunray', dark: '#002e52', pale: '#5789b8', fan: 3.5, layout: 'roman', print: '#ffffff' },
+  'blue-diamonds': { finish: 'sunray', dark: '#002f52', pale: '#5381ae', fan: 2.8, layout: 'diamonds', print: '#ffffff' },
+  slate: { finish: 'sunray', dark: '#3d3d3d', pale: '#929191', fan: 1.7, layout: 'baton', print: '#ffffff' },
+  'slate-roman': { finish: 'sunray', dark: '#3d3d3d', pale: '#929292', fan: 1.8, layout: 'green-roman', print: '#ffffff' },
+  'slate-diamonds': { finish: 'sunray', dark: '#3d3d3d', pale: '#929292', fan: 1.8, layout: 'diamonds', print: '#ffffff' },
+  black: { finish: 'sunray', dark: '#040506', pale: '#323332', fan: 3.4, layout: 'baton', print: '#ffffff' },
+  'black-roman': { finish: 'sunray', dark: '#000101', pale: '#363636', fan: 5.2, layout: 'roman', print: '#ffffff' },
+  'black-diamonds': { finish: 'sunray', dark: '#030506', pale: '#333333', fan: 3.5, layout: 'diamonds', print: { steel: '#f1f2f1', white: '#f1f2f1', yellow: '#fff5be', everose: '#f1f2f1' } },
+  mint: { finish: 'sunray', dark: '#184633', pale: '#608675', fan: 2.6, layout: 'baton', print: '#ffffff' },
+  'mint-roman': { finish: 'sunray', dark: '#124431', pale: '#628978', fan: 3.1, layout: 'roman', print: '#ffffff' },
   ombre: { finish: 'ombre', ground: '#05603c', half: '#03462f', edge: '#001113', within: '#0b7a58', layout: 'baton', print: '#ffffff' },
-  'olive-roman': { finish: 'sunray', dark: '#424f29', pale: '#8ca57d', fan: 2.3, layout: 'roman', print: '#ffffff' },
-  champagne: { finish: 'sunray', dark: '#ba965a', pale: '#f4d7a2', fan: 1.5, layout: 'baton', print: '#060606' },
-  'champagne-diamonds': { finish: 'sunray', dark: '#bd995f', pale: '#f8dca7', fan: 1.6, layout: 'diamonds', print: '#060606' },
-  chocolate: { finish: 'sunray', dark: '#493026', pale: '#b78d75', fan: 2.5, layout: 'baton', print: '#fee3cb' },
-  'chocolate-diamonds': { finish: 'sunray', dark: '#362621', pale: '#987464', fan: 2.3, layout: 'diamonds', print: '#fed6c0' },
-  sundust: { finish: 'sunray', dark: '#ad9a97', pale: '#f9edeb', fan: 1.3, layout: 'baton', print: '#060606' },
-  'sundust-diamonds': { finish: 'sunray', dark: '#b3a19d', pale: '#f4e8e6', fan: 1.5, layout: 'diamonds', print: '#060606' },
+  'olive-roman': { finish: 'sunray', dark: '#244120', pale: '#768f69', fan: 2.2, layout: 'roman', print: '#ffffff' },
+  champagne: { finish: 'sunray', dark: '#d1ac6f', pale: '#faddaa', fan: 2.0, layout: 'baton', print: '#060606' },
+  'champagne-diamonds': { finish: 'sunray', dark: '#d0ac6f', pale: '#faddaa', fan: 2.0, layout: 'diamonds', print: '#060606' },
+  chocolate: { finish: 'sunray', dark: '#412a21', pale: '#9e7462', fan: 1.8, layout: 'baton', print: '#fee3cb' },
+  'chocolate-diamonds': { finish: 'sunray', dark: '#422a22', pale: '#a17764', fan: 1.9, layout: 'diamonds', print: '#fed6c0' },
+  sundust: { finish: 'sunray', dark: '#c0b0ac', pale: '#f0e6e5', fan: 2.4, layout: 'baton', print: '#060606' },
+  'sundust-diamonds': { finish: 'sunray', dark: '#c0b0ac', pale: '#f0e6e5', fan: 2.4, layout: 'diamonds', print: '#060606' },
 };
 
 // The hands of the baton dials and of the slate dial with green numerals carry a strip of lume; those of the Roman and the diamond dials

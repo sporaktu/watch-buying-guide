@@ -32,7 +32,8 @@ crystal are built once. The rest is three units, and a change builds only the un
   set ones. A file is fetched only when a version needs it.
 - Gold is the steel's own reflections taken through two colours, one for the shadows and one for the lights (`golden` in
   `finish.js`), fitted to Rolex's pictures of the same bezel in all three metals.
-- The fluted bezel mirrors a room of its own: 144 stripes read off Rolex's front picture, one for each direction its flanks look.
+- The fluted bezel draws its own stripes: two tables of 144 tones, for the faces on either side of a ridge, read off Rolex's front
+  picture. A face takes the tone of the direction it mirrors, so the stripes run through the flutes as the watch turns.
 - The number between the lugs is that of the version.
 - White gold is on the bezel only, as Rolex makes it: the crown and bracelet of that watch are steel.
 
@@ -50,14 +51,21 @@ built the case and crown, the dial, the bracelet, the clasp, the hands, and the 
 
 - **Case:** mid-case with four lugs, polished on top and at the sides, brushed underneath; slotted lug holes inside; the reference
   and ORIG. ROLEX DESIGN engraved between the lugs, as on the watch, where the end links hide them.
-- **Crown:** 22 teeth (counted by fitting the front picture), domed end, coronet over one bar for the Twinlock seal.
-- **Bezel and crystal:** one smooth turned ring; flat sapphire with a wide rounded edge, 0.95 mm proud; the Cyclops on top.
-- **Dial:** white lacquer, minute track and figures, four blocks of text, ten applied batons with sunk lume, applied coronet, bevelled
-  date window with a printed disc, engraved rehaut.
-- **Hands:** hour and minute batons, each a roof with a pale and a dark face and a lume strip; plain seconds needle with a bar tail.
-- **Bracelet:** Oyster, 6 links above and 5 below, brushed outside rows, polished centre row, polished sides, screws at the last three
+- **Crown:** 22 teeth (counted by fitting the front picture), domed end, coronet over one bar for the Twinlock seal, over two dots on
+  the gold crowns.
+- **Bezels:** one smooth turned ring, or the fluted one: 74 flutes (counted on Rolex's front picture) with straight ridges and flat
+  faces, a plain ring inside them and a plain skirt under them.
+- **Crystal:** flat sapphire with a wide rounded edge, 0.95 mm proud; the Cyclops on top.
+- **Dials:** 22, in four layouts. All have the four blocks of text, the applied coronet, a bevelled date window with a printed disc and the
+  engraved rehaut. Bars: ten applied batons with sunk lume, minute track and figures. Roman: applied metal numerals inside a railroad
+  track. Green Roman: black numerals with a green rim, minute figures and one lumed bar at 9. Diamonds: ten round
+  stones, each in an eight-sided gold setting, inside a track with small Roman figures. Grounds: lacquer, sunray, and the green one that runs to black at the edge.
+- **Hands:** hour and minute batons, each a roof with a pale and a dark face, with a lume strip on the dials that glow; plain seconds needle with a bar tail.
+- **Oyster:** 6 links above and 5 below, brushed outside rows, polished centre row, polished sides, screws at the last three
   joints of the lower half and pins at the last three of the upper.
-- **Clasp:** Oysterclasp, closed: cover in two pieces parted by the curved split, raised polished centre strip, coronet, folding
+- **Jubilee:** 11 links above and 8 below, each five pieces in two sets that sit half a link apart, every piece the same half round
+  seen from the side; brushed outside rows, three polished rows between them, screws and pins at the last links before the clasp.
+- **Clasp:** Oysterclasp, closed, on both bracelets: cover in two pieces parted by the curved split, raised polished centre strip, coronet, folding
   blades and hinges inside.
 - **Back:** screwed, solid, plain: a brushed ring, the ring of tool flutes, a polished cone and a flat brushed disc.
 
@@ -111,6 +119,9 @@ clasp's blades and hinges, the underside of the end links.
 
 ## Known faults
 
+- Jubilee: the used watch it was counted on has 12 links above the case; one is left out here, so that the band lies as close as the
+  Oyster. The light and dark bands on its polished rows are a little busier than on Rolex's pictures, its outside rows a little too even.
+- The fluted bezel's stripes are fitted from the front. From other sides they are what that table gives, not checked against a picture.
 - The rehaut's lettering is a little stronger along the bottom than on Rolex's picture, where it almost fades out.
 - Seen from far to one side the date slides out of its lens. A real lens does this too; how far out it does is worked out, not checked.
 - The links bow a little less across the wrist than on the maker's side view: more bow fails the kit's band check. The first link
@@ -121,7 +132,8 @@ clasp's blades and hinges, the underside of the end links.
 
 ## Not done
 
-No gem-set bezel: Rolex lists none for the 41. The clasp is shown closed.
+No gem-set bezel: Rolex lists none for the 41. No fluted-motif or palm dials either: they are not in its list for this size today. The
+clasp is shown closed.
 
 ## Measures
 
