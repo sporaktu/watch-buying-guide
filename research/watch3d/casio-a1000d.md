@@ -91,15 +91,20 @@ Display and print, from the dial's centre (the 4x cut of the same picture, 78.1 
 brushed face 1.6, under-bevel 0.8. The lug's top falls about 42 degrees; its tip is 5.8 below the bezel's foot. Heights read this way are
 good to about 0.2 mm. The rest of the 7.3 is the back, which stands proud below the case.
 
-**Back**: `press/helveti_caseback_engraving_78122.jpg`, 23.7 px/mm (lug tip to lug tip 940 px), 12 o'clock to the right, centre (777.5, 474).
-Turned so that 12 is up and seen from behind (x to the right is the 9 o'clock side):
+**Back**: `press/helveti_caseback_engraving_78122.jpg`, 23.7 px/mm (lug tip to lug tip 940 px), 12 o'clock to the right. The watch
+is turned 27.5 degrees about its 12-6 line: the engraved CASIO measures 4.7 to 1 where the dial's is 5.3 to 1, and guard to button is
+33.5 mm for 37.5. Widths are therefore divided by 0.887; the plate then comes out as a true circle and each button's word is centred on
+its button, which confirms it. Turned so that 12 is up and seen from behind (x to the right is the 9 o'clock side), from the centre:
 
 | Item | Reading |
 |---|---|
-| Polished frame | 28.5 across, 30.9 up, corners cut, an ear at each corner for a screw |
-| Screws | four, cross-head, 2.0 across, at x 8.8, y 14.2 either side |
-| Raised brushed plate | 24.9 across, 26.7 up, round with straight cuts at 12 and 6; grain runs 12 to 6 in the photo's left-right |
-| Text | see Wording; START/STOP lies on a circle of 10.85, MODE and LIGHT of about 11.4 |
+| Polished frame | half 16.05 across, 15.2 up, corners cut, an ear of 1.4 round each screw |
+| Screws | four, cross-head, 2.2 across, at x 9.8, y 14.2 either side |
+| Raised brushed plate | a circle of 13.9 with straight cuts at y 13.05 (to x 5.6) and a short facet beside each; grain 12 to 6; a polished band 0.75 wide round it down to the frame |
+| CASIO | 9.9 wide, 1.9 tall, centre y 4.8 |
+| 3479 in its box / A1000 | box 3.6 x 1.55 at x -2.15, figures 0.97 tall / 3.7 wide, 1.05 tall at x 2.5; centre y 1.3 |
+| STAINLESS STEEL / WATER RESISTANT / MADE IN CHINA / DW | 12.7 / 11.25 / 9.6 / 1.7 wide, about 1.0 tall, centre y -2.0 / -4.0 / -5.95 / -7.75 |
+| LIGHT / MODE / START/STOP | 1.0 tall on a circle of 12.2, from 27 to 11 degrees above level at the right (tops outwards) / 13 to 29 below it (tops inwards) / from 179 to 218 degrees at the left (tops inwards) |
 
 **Bracelet** (front picture, and `helveti_threequarter_bracelet_78118.jpg` at 19.8 px/mm, `helveti_back_angle_clasp_closed_CASIO_78120.jpg`):
 

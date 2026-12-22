@@ -62,8 +62,9 @@ export const D = {
   // the display, from the dial's centre
   window: { w: 19.15, h: 9.4, r: 0.7, y: -0.60 },   // [R] inside the frame
   frame: { w: 20.2, h: 10.55, r: 1.3, y: -0.54 },   // [R] outside it
-  // the back, seen from behind with 12 up
-  back: { frameW: 28.5, frameH: 30.9, screwX: 8.8, screwY: 14.2, screwR: 1.0, plateW: 24.9, plateH: 26.7 },   // [R]
+  // the back, seen from behind with 12 up. The photograph is turned 27.5 degrees (its CASIO is 4.7 to 1, the dial's 5.3), so
+  // widths read on it are divided by 0.887
+  back: { frameX: 16.05, frameY: 15.2, screwX: 9.8, screwY: 14.2, screwR: 1.1, ear: 1.4, plateR: 13.9, plateY: 13.05, band: 0.75, textR: 12.2 },   // [R]
 };
 
 /** The front face of a lug: its height at y, from the ledge to the tip (the line the first link carries on). */
