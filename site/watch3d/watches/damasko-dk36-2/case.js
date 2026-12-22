@@ -8,19 +8,19 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, merge, arc } from '../../kit/geo.js';
 import { D, outline, guardSide, lugTop, lugInner, lugLow } from './dims.js';
 
-// NOT IN DIMS: the ring under the flank. On the maker's back picture (camera fitted to the lug holes and the 40 mm flank)
-// it is a hollow running from the flank's edge in to r 19.0, and the back in it is 18.7, not 17.4 (see back.js).
-const RING_R = 19.0, RING_Z = -1.13;
-// NOT IN DIMS: where the guards' roof meets their outer face. D.guardTop says 3.95; on the side picture of the DA37, laid at
-// the same scale beside a render from the same direction, the bend is 0.5 higher.
-const GUARD_TOP = 4.45;
-// NOT IN DIMS: the crown's pocket [R], front and side pictures: a flat floor in the flank up to the sloping roof, and a round
+// The ring under the flank. On the maker's back picture (camera fitted to the lug holes and the 40 mm flank)
+// it is a hollow running from the flank's edge in to r 19.0, and the back in it is 18.7.
+const RING_R = D.ringR, RING_Z = D.ringZ;
+// Where the guards' roof meets their outer face: on the side picture of the DA37, laid at
+// the same scale beside a render from the same direction, the bend is at 4.45.
+const GUARD_TOP = D.guardTop;
+// The crown's pocket [R], front and side pictures: a flat floor in the flank up to the sloping roof, and a round
 // bore for the crown that is wider than the slot.
 const POCKET_X = 19.82, BORE = 3.5;
-// NOT IN DIMS: the crown [R], side pictures of the DA37 and DK47: teeth counted by their pitch of 16.4 degrees, depth of
-// the valleys, where the teeth begin (front picture: 19.9, D.crownIn says 20.1), where the rounding at the outer end begins and where the end is flat.
-const TEETH = 22, CROWN_IN = 19.92, VALLEY = 2.83, ROUND_X = 23.7, FLAT_R = 2.25, FLAT_X = 24.48;
-const D_TALL = 2.75;    // NOT IN DIMS: height of the raised D on the same pictures, without its sloping edge
+// The crown [R], side pictures of the DA37 and DK47: teeth counted by their pitch of 16.4 degrees, depth of
+// the valleys, where the teeth begin (front picture: 19.9), where the rounding at the outer end begins and where the end is flat.
+const TEETH = 22, CROWN_IN = D.crownIn, VALLEY = 2.83, ROUND_X = 23.7, FLAT_R = 2.25, FLAT_X = 24.48;
+const D_TALL = 2.75;    // height of the raised D on the same pictures, without its sloping edge
 const LOW_EDGE = 0.1, LOW_GUARD = 0.45;   // [E] the small corner under the flank; [R] the rounder one under the guards
 
 const mesh = (g, m, name, cast = true) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = cast; o.receiveShadow = true; return o; };

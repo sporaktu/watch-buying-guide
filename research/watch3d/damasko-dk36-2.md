@@ -73,7 +73,10 @@ lug to lug near 47, because its camera is close; the side picture bears out the 
 
 **Back** (`DK36-Weiss Rueckseite 1.png`): straightened by its six key slots. Three lines of text on circles of 12.7, 10.75
 and 8.78 (baselines), capitals 1.33; the number on a straight line, baseline 12.2 below the middle, 11.3 wide; the emblem
-4.0 square, its middle 7.65 below.
+4.0 square, its middle 7.65 below. That picture was scaled for a back of radius 17.4. A camera fitted to the lug holes and
+the 40 mm flank gives 1.08 times as much, so the model uses 18.7 for the back and 1.08 times these sizes. The key slots are
+2.1 wide and end at r 16.75; the hollow under the flank runs in to r 19.0. BAR/100M sits about 0.5 further in on the picture
+than its circle; the model keeps it on the circle.
 
 **Colour.** Dial (22, 22, 22) to (28, 28, 28), scale ring (35, 35, 35), white (239, 239, 239), bezel (182) to (233), lugs
 (197, 197, 199): neutral greys throughout.

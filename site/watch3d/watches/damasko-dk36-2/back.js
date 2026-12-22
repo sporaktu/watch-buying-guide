@@ -7,16 +7,15 @@ import { sansPath, sansWidth, onArc } from './glyphs.js';
 import { letterD } from './case.js';
 import { D } from './dims.js';
 
-// NOT IN DIMS: how much larger the back is than D.backR and the figures read off back-flat.png say. The scale of that picture
-// was set by D.backR 17.4, which the side picture cannot show (the lugs hide the back's widest place). Measured against the
-// case on the maker's back picture: 20 mm between the lugs is 18.35 there, and the camera fitted to the lug holes and the
+// The figures of the engraving were read off back-flat.png, whose scale took the back's radius for 17.4. Measured against
+// the case on the maker's back picture: 20 mm between the lugs is 18.35 there, and the camera fitted to the lug holes and the
 // 40 mm flank gives 1.08.
 const K = 1.08;
 // Heights are toward the wrist from the flank's lower edge, z = 0.
-const FACE = -D.backZ, BACK_R = 18.7;
-const RIM_Z = 1.25, WALL_Z = 1.84;      // NOT IN DIMS: the upright rim, side picture of the DA37 with BACK_R 18.7: 0.6 high
-const FLAT_R = 15.5;                    // NOT IN DIMS: the flat face ends just outside the text, then slopes off [R]
-const HALF = 1.05, SLOT_R = 16.75, FLOOR = 1.59;   // NOT IN DIMS: key slots 2.1 wide, their inner end, their floor [R]
+const FACE = -D.backZ, BACK_R = D.backR;
+const RIM_Z = -D.backRimZ, WALL_Z = 1.84;      // [R] the upright rim, side picture of the DA37 with BACK_R 18.7: 0.6 high
+const FLAT_R = D.backFlatR;             // the flat face ends just outside the text, then slopes off [R]
+const HALF = 1.05, SLOT_R = 16.75, FLOOR = 1.59;   // [R] key slots 2.1 wide, their inner end, their floor [R]
 const SLOT_C = SLOT_R + HALF, LIP = 0.035, NS = 12, NA = 22, NR = 9;
 
 // The engraving [R], back-flat.png: each word's first and last angle, clockwise from 12 as seen from behind, fitted word by

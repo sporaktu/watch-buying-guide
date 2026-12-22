@@ -17,13 +17,13 @@ export const D = {
   // mid-case
   flankTop: 6.47,     // [R] side
   flankR: 20.0,       // [M] 40 mm
-  ringR: 18.6,        // [E] the stepped-in ring between the flank and the screwed back (dark on the side picture)
-  ringZ: -1.3,        // [E]
+  ringR: 19.0,        // [R] back picture: the hollow between the flank and the screwed back runs in to here
+  ringZ: -1.13,       // [R]
   // solid screwed back
-  backRimZ: -1.48,    // [R] side: upper edge of the back's rim
-  backR: 17.4,        // [R] side
+  backRimZ: -1.25,    // [R] side picture of the DA37: upper edge of the back's rim
+  backR: 18.7,        // [R] back picture, camera fitted to the lug holes and the 40 mm flank (the lugs hide it from the side)
   backZ: -2.78,       // [M] 12.30 mm thick over all
-  backFlatR: 16.6,    // [R] side: where the rim's lower edge ends
+  backFlatR: 15.5,    // [R] the flat face ends just outside the text, then slopes off
   notches: 6,         // [R] maker's back picture: key slots, one at each of 12, 2, 4, 6, 8 and 10 o'clock (see back.js)
   // dial side
   dialZ: 6.2,         // [E] the raised middle of the dial
@@ -42,10 +42,10 @@ export const D = {
   // screwed crown between its guards
   crownZ: 2.8,        // [R] side
   crownR: 3.25,       // [R] front 6.37 and side 6.7 across the teeth
-  crownIn: 20.1, crownFlute: 24.4, crownOut: 24.6,   // [R] front: along its axis, x
+  crownIn: 19.92, crownFlute: 24.4, crownOut: 24.6,   // [R] front: along its axis, x
   guardX: 22.04,      // [R] front: the guards' flat outer face
   guardIn: 2.62, guardOut: 4.9, guardFoot: 7.8,      // [R] front: |y| of the crown's pocket, the outer corner, the blend into the flank
-  guardTop: 3.95,     // [R] side: height of the guard's outer face; above it the top slopes in to the bezel
+  guardTop: 4.45,     // [R] side: height of the guard's outer face; above it the top slopes in to the bezel
 };
 
 // The case and lugs seen from the front: half the width at a distance y from the middle [R], front picture, mean of
