@@ -151,6 +151,9 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
 /* On a phone the lists and Options fill a row, and the two quieter buttons go under them. */
 @media (max-width:480px){.dial-wear:has(#dialOpts:not([hidden]),#dialStrap:not([hidden])){row-gap:0}.dial-wear:has(#dialOpts:not([hidden]),#dialStrap:not([hidden])) .w3-field{flex-basis:45%}.dial-ctl #dialOpts{flex:1 0 40%}}
 .dial-name{margin-top:8px;font-size:15px;line-height:1.35;color:var(--muted)}
+.dial-fail{justify-content:center;margin-top:8px}
+.dial-ctl[hidden]{display:none}
+.dial-fail button{min-height:44px;margin:0}
 /* What the watch costs (watch3d.js): its list price first, then what it trades for. */
 .dial-price{margin-top:10px;padding-top:9px;border-top:1px solid var(--rule);font-size:15px;line-height:1.35;color:var(--muted);font-variant-numeric:lining-nums tabular-nums}
 .dial-price p+p{margin-top:3px}
@@ -440,7 +443,7 @@ section{margin-top:88px}
   .gbox + .gbox{border-top:1px solid var(--ink)}
 }
 @media (max-width:820px){
-  .mast{grid-template-columns:1fr;padding-top:52px}
+  .mast{grid-template-columns:minmax(0,1fr);padding-top:52px}   /* not 1fr: a long name in the list would widen it past the screen */
   .dial-wrap{justify-self:center;max-width:560px;order:-1}
   .dial-name,.dial-price{text-align:center}
   .sec-head,.sub-head{grid-template-columns:1fr}
