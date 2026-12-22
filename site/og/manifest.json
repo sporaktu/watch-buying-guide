@@ -70,11 +70,15 @@
   },
   "pelagos-39": {
    "input": "7b12fe7b4fdfd1cb",
-   "sha": "f790edae32bec24a"
+   "sha": "c33a57c9cb03fa21"
   },
   "ranger-79950": {
    "input": "39b9e5a70588340d",
    "sha": "09955d752ff711c7"
+  },
+  "black-bay-58-gmt": {
+   "input": "a409667f2b2bd7e1",
+   "sha": "c818d96096b32718"
   },
   "vc-overseas-4520v": {
    "input": "1db99c31de62721e",
@@ -1425,10 +1429,6 @@
   "audemars-piguet": {
    "input": "0f75f7252c22bd3e",
    "sha": "4ff80c937ae4bc92"
-  },
-  "vacheron-constantin": {
-   "input": "aa7c39547a8a0850",
-   "sha": "c7ad42f747b7361c"
   },
   "breguet": {
    "input": "7e220c829c0edaea",

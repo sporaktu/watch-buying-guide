@@ -82,9 +82,31 @@ The change frees the old strap's shapes and pictures each time.
 Nothing else glows: not the ring in the bezel's triangle, the minute track, the print, the hubs or the rest of the
 seconds hand.
 
+## Titanium
+
+The metal is `makeTitanium(M)` from `kit/materials.js`: darker, warmer and matter than the kit's steel, with a fine short
+grain. `satin` is on the links, end links, clasp, buckle, case, bezel ring and case back; `blasted` on the crown (a shade
+paler, with a faint tooth) and the grounds of the engravings. Measured on the picture, as sRGB, against the photographs:
+
+| Where | Tudor's front pictures | Titanium | The first build | The site's steel Explorer |
+|---|---|---|---|---|
+| Links at 12, from the front, middle tone | (167,164,159), (168,165,160) | (170,164,156) | (195,190,183) | (241,242,246) |
+| The same, brightest half per cent | 209, 210 | 192 | 238 | 247 |
+| Three links close up, brightest half per cent | - | 203 | 241 | 247 |
+
+The studio lights a watch from above, so from the front the links at 6 are much darker (77,76,75) than those at 12. The
+steel watches do the same. Tudor's picture is lit evenly at both ends.
+
+In the display-case light the links at 12 are (115,109,100), against (131,130,129) on the steel Explorer: as dark as in
+the darker photographs, but browner (red to blue 1.35, against 1.12), mostly because its lamps are warm. A more neutral
+base colour (`0x928f8a`) was tried: the clasp then turned plain grey in the studio light.
+
+A thin edge seen almost along its surface can still turn pale, as any metal does. The bezel ring's lower chamfer, 0.1
+high, did so in a hard white line; it is lit as part of the wall above it (`bezel.js`, `plain`).
+
 ## Light
 
-`about.light` is unchanged. In the display-case light (`?display=1`) the dial stays readable and no material needs a
+`about.light` is unchanged. In the display-case light the dial stays readable and no material needs a
 `sparkle` tag: everything on this watch is satin, blasted or matt, so little of it flashes, as on the real one.
 
 ## Behaviour
@@ -175,8 +197,8 @@ Along the band itself, link by link against Tudor's flat picture, the six links'
 
 ## Measures
 
-13 files, 4,291 lines. On the bracelet 456,871 triangles, 129 draw calls, 60 geometries and 14 textures; on
-the rubber strap 234,517, 78, 47 and 13. By night on the bracelet 456,871, 129, 61 and 23.
+13 files, 4,289 lines. On the bracelet 456,871 triangles, 129 draw calls, 60 geometries and 17 textures; on
+the rubber strap 234,517, 78, 47 and 16. By night on the bracelet 456,871, 129, 61 and 26.
 The dial's picture paints in 81 ms and the watch shows within about two seconds of opening the page.
 
 | Part | Triangles | Allowed |
@@ -202,14 +224,15 @@ ES 3.2).
 - `checkDims()`: nothing wrong; seen to fail with one size changed.
 - `node tools/watch3d-loopcheck.mjs . pelagos-39`: PASS; seen to fail with `segments=3`.
 - `tools/watch3d-shots.sh --scale 2`, strict: exit 0 on the bracelet and on the rubber strap, by day and by night,
-  and on the bracelet in the display-case light. No console message, no failed request, no warning.
+  and on both in the display-case light. No console message, no failed request, no warning.
 - The page under a real pointer: dragging, both zoom buttons, reset, night and day, and the six views all do what they
   should, and the watch returns to the same picture. The same script fails when it presses beside the buttons.
 - The live clock: hands within a second of the computer's time. Bracelet and rubber strap swapped six times, with no growth
   in what the graphics card holds.
 - The flat dial, with the software renderer (SwiftShader): clean console with and without WebGL.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: exit 0.
-- The GMT-Master II before and after: 736,705 triangles and 253 draw calls both times.
+- The kit's own finishes against main's: all 18 entries of `makeMaterials` identical, textures byte for byte; the same
+  comparison fails when one seed is changed. The GMT-Master II before and after: 736,705 triangles, 253 draw calls.
 
 Close-up cameras (azimuth, elevation, distance, then the point looked at), for the next person to repeat:
 `links=0,35,70,0,27,-4` `lug=40,35,55,14,-18,3` `crown=75,25,45,20,0,3` `caseback=150,20,75,0,0,0`
