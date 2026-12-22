@@ -38,6 +38,30 @@ export const BAND = {
   claspIn: 2.2,         // [R] ...and its inner side this far inside
 };
 
+/** Figures of the links and end links that only bracelet.js needs, mm. */
+export const LINK = {
+  BEVEL: 0.36,      // [R] polished rounded edge between brushed top and mirror flank
+  DOME: 0.03,       // [E] the flank is very slightly domed, so its reflection moves
+  HAIR: 0.09,       // [E] eased edge along the gaps between the rows
+  CUP_R: 1.08,      // [R] bright ring round a rivet, 2.2 across
+  HEAD_R: 0.76,     // [R] the domed head, 1.5 across...
+  HEAD_H: 0.46,     // [R] ...and how far it stands out
+  FLAT_R: 0.8,      // [R] ring of a flat pin end or a screw
+  CREASE_Y: 22.4,   // [R] where the end link's plate stops and its short centre piece starts (two views compared)
+  CREASE_GAP: 0.11, // [R]
+  TOP_DEPTH: 0.04,  // [E] the end link lies this far under the lugs' top line
+  BLOCK_IN: 15.9,   // [E] the outer blocks run in to here, under the bezel and inside the case wall
+  PLATE_IN: 18.0,   // [E] the centre plate likewise
+  PLATE_T: 1.5,     // [E] its thickness; the space behind it is open to the wrist, as on the watch
+  RING_R: 18.4,     // [E] the blocks' inner ends follow the case back's edge (backR 18.3)
+  FLOOR: 0.1,       // [E] the blocks' undersides sit this far above the lugs' undersides
+  CLEAR: 1.6,       // [E] the blocks stay this far from the first pin: 0.15 off link 0's rounds
+  PIECE_BULGE: 0.1, // [E] the short centre piece's top is a little convex
+  THIN: 0.003,      // [E] triangles saved: how far a dropped profile point may lie off the outline, longest step
+  THIN_STEP: 0.8,
+  CLEAR_MIN: 0.08,  // [E] two bars that meet end to end must keep this much between them
+};
+
 /** Width of each link from the case on: real steps, "stepping up from the clasp", not a smooth taper. [R] */
 export const WIDTHS = [19.2, 17.6, 16.25, 16.0, 16.0, 16.0, 16.0];
 
