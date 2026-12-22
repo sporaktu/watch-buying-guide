@@ -30,7 +30,7 @@ const GRAIN_TILE = 12;                            // mm to one repeat of the cal
 // the rubber, 44 56 73 for the calfskin). The rubber's is multiplied by a tiling map of mean one half; the calfskin's map
 // is dark (0.15) so that its glints can stand well above it, and its colour is tripled to match. GLOW is a trace
 // of light of their own: what the room would throw into the shade under the wrist, which the studio leaves black.
-const RUBBER = 0x3a4557, CALF = 0x223245, THREAD_COL = 0x434955, GLOW = [0.01, 0.0065, 0.0075];
+const RUBBER = 0x3a4557, CALF = 0x223245, THREAD_COL = 0x434955, GLOW = [0.0085, 0.0082, 0.0085];
 const PRESSED = 0x202a38;                         // the rubber where the pressed map, not the speckle, lies over it
 // BAKED: the maker's picture is lit hard from one side, the studio is not, so each facet of the rubber's field carries its
 // own tone in the vertex colours, the same way round on both pieces as in that picture. The darks are the bluer ones.
