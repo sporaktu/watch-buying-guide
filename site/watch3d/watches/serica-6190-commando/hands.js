@@ -1,4 +1,4 @@
-// The 6190's three hands: an arrow for the hours, a long lance for the minutes, both of satin steel with lume let into
+// The 6190's three hands: an arrow for the hours, a long lance for the minutes, both of matt steel with lume let into
 // them, and a thin flat bar with a widening tail for the seconds.
 // Every hand is drawn pointing at 12 (+Y) and turned about Z. The group holds one child a hand and nothing else that moves.
 import * as THREE from '../../vendor/three.module.js';
@@ -74,6 +74,13 @@ function blade(outline, window, [z0, z1]) {
 export function buildHands({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
+  // The film shows the tops smooth and matt, with no grain to be seen, and paler than the bezel beside them.
+  const matt = M.satin.clone();
+  matt.color.copy(M.rhodium.color);
+  matt.map = null;
+  matt.normalScale.setScalar(0.05);
+  matt.roughness = 0.36;
+  matt.anisotropy = 0.25;
   const hand = (name, parts) => {
     const g = new THREE.Group();
     g.name = `${name} hand`;
@@ -90,7 +97,7 @@ export function buildHands({ M, F, report }) {
     const window = both(shape.lume), { top, edge } = blade(both(shape.blade), window, level), lume = bank();
     face(lume, insetPoly(window, -LUME_LAP), [], level[1] - LUME_DOWN);
     const tube = lathe([[[PIPE, foot], [PIPE, level[0] + 0.02]]], { segs: 32 }).toNonIndexed();
-    return hand(name, [[top, M.satin], [merge([edge, tube]), M.polished], [lume.geometry(), F.lumeHand, false]]);
+    return hand(name, [[top, matt], [merge([edge, tube]), F.steel], [lume.geometry(), F.lumeHand, false]]);
   };
   const hour = broad('hour', HOUR, D.hourZ, D.dialZ - 0.1);
   const minute = broad('minute', MINUTE, D.minuteZ, D.hourZ[1] - 0.05);
@@ -108,7 +115,7 @@ export function buildHands({ M, F, report }) {
   const pin = lathe([[[hole + 0.02, z1 - 0.12], [0.01, z1 - 0.12]]], { segs: 24 });
   const bar = blade(both(SECONDS.blade), null, D.secondsZ);
   const seconds = hand('seconds', [
-    [merge([bar.top, flat]), M.satin], [merge([bar.edge, side]), M.polished], [pin, M.ink, false],
+    [merge([bar.top, flat]), matt], [merge([bar.edge, side]), F.steel], [pin, M.ink, false],
   ]);
 
   const gap = glassZ(SECONDS_LEN, true) - D.secondsZ[1];

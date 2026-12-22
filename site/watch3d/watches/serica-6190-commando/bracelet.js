@@ -219,12 +219,12 @@ export function braceletPieces(band) {
   return pieces;
 }
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, F, report }) {
   const band = solveBand();
   report.bracelet = band.summary;
   (report.warnings ??= []).push(...band.failures.map(f => `bracelet: ${f}`));
   const group = new THREE.Group();
   group.name = 'bracelet';
-  meshes(braceletPieces(band), { brushed: M.brushed, polished: M.polished }, group);
+  meshes(braceletPieces(band), { brushed: M.brushed, polished: F ? F.steel : M.polished }, group);
   return { group };
 }

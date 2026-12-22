@@ -122,10 +122,10 @@ function words(m) {
   }
 }
 
-/** The minute track: 48 short ticks and 8 long ones (the bars and dots take the other four places). */
+/** The minute track: 46 short ticks and 8 long ones. The bars stand in the other four places, the dots at 59 and 1. */
 function track(m) {
   for (let i = 0; i < 60; i++) {
-    if (i % 15 === 0) continue;
+    if (i % 15 === 0 || i === 1 || i === 59) continue;
     const { r0, r1, width } = i % 5 ? DIAL.minutes : DIAL.fives, s = Math.sin(i / 60 * TAU), c = Math.cos(i / 60 * TAU);
     const at = (x, y) => [x * c + y * s, y * c - x * s];
     ribbon(m, [at(-width / 2, r0), at(-width / 2, r1)], [at(width / 2, r0), at(width / 2, r1)]);
@@ -140,9 +140,12 @@ export function buildDial({ F, report }) {
     o.name = name; o.castShadow = cast; o.receiveShadow = true;
     group.add(o);
   };
+  // Only the enamel's clear skin mirrors the lamps. A shine of the black under it would spread each lamp into a grey haze.
+  const enamel = F.dial.clone();
+  enamel.specularIntensity = 0;
   const R = D.dialR + UNDER_WALL, z = D.dialZ, r1 = D.dialR * 0.66, r2 = D.dialR * 0.33;
   const disc = [[[1, z - 0.4], [R, z - 0.4]], [[R, z - 0.4], [R, z]], [[R, z], [r1, z], [r2, z], [0.02, z]]];
-  add(lathe(disc, { segs: 128 }), F.dial, 'enamel', true);
+  add(lathe(disc, { segs: 128 }), enamel, 'enamel', true);
   const print = start();
   track(print);
   words(print);

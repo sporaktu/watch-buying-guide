@@ -1,5 +1,5 @@
 // The Serica 6190's own finishes, beside the kit's (M): the black enamel dial, its print and lume, the hands' two lumes,
-// and the matt grounds of what is pressed or engraved. All the steel is the kit's (M.brushed, M.polished, M.satin).
+// the matt grounds of what is pressed or engraved, and polished steel that never turns black. The brushed steel is the kit's.
 // index.js makes these once and hands them to every part as F, so parts built separately match. A part that needs a map
 // of its own clones a material and adds the map; it does not change the colour or the roughness.
 // Every material cloned from M.brushed needs surface coordinates: uv = mm / BRUSH_TILE, u along the grain.
@@ -18,8 +18,39 @@ export const COL = {
 /** Super-LumiNova C3 in the dark, off the maker's night picture (80, 238, 135). */
 export const GLOW = '#50ee87';
 
+/**
+ * STATED TRICK: polished steel that no light turns black. The display case, the light readers see, is nearly black between
+ * its lamps, so a broad polished face (the ring's ears, the lugs' undersides, the clasp's cheeks) went black between two
+ * glints, where every photograph shows it grey. In the case this steel also mirrors a dim, soft room: pale overhead, grey
+ * round about, darker below. The lamps still flash far over it.
+ * Off in the classic light, where the steel mirrors the studio (it then has no map of its own), and on the wrist, which is
+ * lit all round (its arm is a child of the scene named 'wrist'). As night falls it fades with the case.
+ */
+const CASE_DAY = 1 / 8;                 // what kit/display.js sets envMapIntensity to by day: 1 / its GAIN
+class CaseSteel extends THREE.MeshPhysicalMaterial {
+  constructor() { super(); this.fill = { value: 0 }; }     // each clone gets its own
+  onBeforeRender(renderer, scene) {
+    const off = !this.envMap || scene.children.some(o => o.name === 'wrist');
+    this.fill.value = off ? 0 : Math.min(1, this.envMapIntensity / CASE_DAY);
+  }
+  onBeforeCompile(shader) {
+    shader.uniforms.caseFill = this.fill;
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float caseFill;
+      float softRoom( vec3 d ) {
+        float up = smoothstep( -0.75, 0.95, d.y ), side = smoothstep( 0.35, 0.95, abs( d.x ) );
+        return ( 0.155 + 0.2 * up ) * ( 1.0 - 0.3 * side );
+      }`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 ray = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+        vec3 least = caseFill * softRoom( ray ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + least * least ); }`);
+  }
+  customProgramCacheKey() { return 'serica-6190 case steel'; }
+}
+
 export function makeFinish(M) {
   const F = {};
+  F.steel = new CaseSteel().copy(M.polished);     // every polished face of the watch
   // enamel: black, with a clear glassy skin that takes the reflections
   F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0, roughness: 0.32, specularIntensity: 0.5, clearcoat: 1, clearcoatRoughness: 0.06 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.55 });

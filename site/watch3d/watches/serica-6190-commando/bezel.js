@@ -27,7 +27,7 @@ function straightRing(r0, r1, z) {
   }, { closedJ: true });
 }
 
-export function buildBezel({ M }) {
+export function buildBezel({ M, F }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   const add = (g, m, { cast = true } = {}) => { const o = new THREE.Mesh(g, m); o.castShadow = cast; o.receiveShadow = true; group.add(o); return o; };
@@ -41,7 +41,7 @@ export function buildBezel({ M }) {
     [[D.bezelR, D.bezelBand - e], ...arc(D.bezelR - e, D.bezelBand - e, e, 0, slope - Math.PI / 2, 4, true),
       ...arc(D.bezelTopR - 0.02, D.bezelTop - e, e, slope - Math.PI / 2, Math.PI / 2, 4)],
     [[D.bezelR0 + 0.16, D.bezelTop], [D.bezelR0 + 0.05, D.bezelTop - 0.03], [D.bezelR0, D.bezelTop - 0.12], [D.bezelR0, D.dialZ - 0.3]],
-  ], { segs: SEGS }), M.polished);
+  ], { segs: SEGS }), F.steel);
   add(straightRing(D.bezelR0 + 0.16, D.bezelTopR - 0.02, D.bezelTop), M.brushed);
 
   // crystal: the outer dome with its rounded edge and side, then the inner face

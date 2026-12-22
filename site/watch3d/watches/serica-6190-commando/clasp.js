@@ -130,7 +130,7 @@ export function claspPieces(band) {
   const bulge = (e, d) => CHEEK.bow[0] * ((d - coverTop(e0) + 1) / 1.2) ** 2 + CHEEK.bow[1] * ((e - (e0 + e1) / 2) / 4.7) ** 2;
   const pin = [CLASP.pin, coverTop(CLASP.pin) - 1.12];
   for (const sg of [1, -1]) {
-    pieces.push({ name: `cheek ${sg}`, satin: [upright(outline, target, sg * CHEEK.x, sg * (CHEEK.x - CHEEK.thick), { r: CHEEK.r, bulge, place, flip: sg < 0 })] });
+    pieces.push({ name: `cheek ${sg}`, polished: [upright(outline, target, sg * CHEEK.x, sg * (CHEEK.x - CHEEK.thick), { r: CHEEK.r, bulge, place, flip: sg < 0 })] });
     const disc = (radius, x, z = 0.05) => gridGeo(5, 32, (i, j, o) => {
       const w = Math.PI * 2 * j / 32, q = [radius, radius, radius * 0.86, radius * 0.45, 0][i];
       place(sg * (x + [-0.12, z * 0.2, z * 0.75, z, z][i]), pin[0] + q * Math.cos(w), pin[1] + q * Math.sin(w), o);
@@ -168,6 +168,6 @@ export function buildClasp({ M, F }) {
   const pieces = claspPieces(solveBand());
   // pieces drawn without an index beside ones that have it: all are given one, so that they merge
   for (const p of pieces) for (const list of Object.values(p)) if (Array.isArray(list)) for (const g of list) if (!g.index) g.setIndex(Array.from({ length: g.attributes.position.count }, (_, i) => i));
-  meshes(pieces, { brushed: M.brushed, polished: M.polished, satin: M.satin, blast: F.blast, dark: M.dark }, group);
+  meshes(pieces, { brushed: M.brushed, polished: F.steel, satin: M.satin, blast: F.blast, dark: M.dark }, group);
   return { group };
 }
