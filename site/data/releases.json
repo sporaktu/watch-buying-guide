@@ -10,6 +10,14 @@
   ]
  },
  {
+  "id": 166,
+  "date": "2026-12-22",
+  "title": "The tab names the watch you are looking at",
+  "notes": [
+   "The browser tab and your bookmarks now follow the watch and its size. Before, they kept the name of the watch the page was opened on."
+  ]
+ },
+ {
   "id": 163,
   "date": "2026-12-22",
   "title": "A tidier Watch list, with letters to jump by",
