@@ -223,10 +223,10 @@ export function skinOut(x, deg) {
 const veins = () => [
   // the back of the hand: from between the knuckles into a slanting arch, and on to either side of the wrist
   [0.8, 1.35, [back(110, -17), back(99, -17), back(88, -19.5), back(76, -24), back(66, -25)]],
-  [1, 1.55, [back(113, 2.4), back(101, 1), back(92, 3), back(83, -3), back(74, -9), back(64, -14)]],
+  [1, 1.55, [back(113, 2.4), back(101, 2.6), back(90, 0.5), back(78, -5.5), back(64, -14)]],
   [0.95, 1.5, [back(106, 20), back(95, 19), back(85, 15.5), back(76, 15), back(64, 12.5)]],
-  [0.75, 1.15, [back(92, 3), back(87, 8), back(85, 15.5)]],
-  [0.7, 1.2, [back(66, -25), back(65, -20), back(64, -14)]],
+  [0.7, 1.15, [back(98, 2.3), back(87, 7), back(76, 15)]],
+  [0.65, 1.2, [back(80, -22.5), back(71, -19), back(62, -13.5)]],
   // the thumb's side and up the forearm; the little finger's side round to the inside
   [0.95, 1.7, [back(66, -25), back(55, -24), back(46, -24), [36, -58], [20, -63], [-4, -69], [-30, -66], [-58, -62], [-96, -51], [-150, -43], [-215, -38], [-300, -36]]],
   [0.7, 1.4, [back(64, -14), back(54, -10), back(44, -8), [30, -22], [14, -34], [-8, -40], [-30, -66]]],
@@ -272,9 +272,9 @@ export function skinMaps(rand) {
   const run = (s, r, pts, ends, deep) => {
     const sway = wander(17), kink = wander(6), depth = wander(34), swell = wander(9), far = [];
     spline(pts, (x, deg, u, l) => {
-      const e = deg + 5.5 * (sway(l) - 0.5) + 2 * (kink(l) - 0.5), show = 0.42 + 0.7 * ease(0.1, 0.8, depth(l)), hand = ease(20, 60, x), edge = ends ? ease(0, 0.1, u) * (1 - ease(0.35, 1, u)) : 1;
+      const hand = ease(20, 60, x), e = deg + (5.5 - 2.5 * hand) * (sway(l) - 0.5) + (2 - 1.4 * hand) * (kink(l) - 0.5), show = 0.42 + 0.7 * ease(0.1, 0.8, depth(l)), edge = ends ? ease(0, 0.1, u) * (1 - ease(0.35, 1, u)) : 1;
       const q = s * show * edge * (0.5 + 0.5 * hand) * (deep || 1), rr = r * (0.8 + 0.5 * swell(l)) * (ends ? 1 - 0.5 * u : 1);
-      dab(vein, x, e, rr * (1.45 - 0.35 * show), min(1, q)); dab(high, x, e, rr * 0.95, 0.5 * q * q * (0.35 + 0.65 * hand));
+      dab(vein, x, e, rr * (1.7 - 0.4 * show), min(1, q)); dab(high, x, e, rr * 0.95, 0.5 * q * q * (0.35 + 0.65 * hand));
       far.push([x, e, l, show]);
     });
     return far;
@@ -284,8 +284,8 @@ export function skinMaps(rand) {
     // branches: at a slant to it, thinner, fading out as they go down
     for (let l = 10 + rand() * 20; l < length - 8; l += 22 + rand() * 46) {
       const i = min(line.length - 2, line.findIndex(q => q[2] >= l)), [x, e] = line[i], [x2, e2] = line[min(line.length - 1, i + 6)], hand = x > 40, seen = line[i][3]; if (seen < 0.6) continue;
-      let way = Math.atan2((e2 - e) * 0.5, x2 - x) + (rand() < 0.5 ? -1 : 1) * (0.4 + rand() * 0.4); const long = (hand ? 13 : 26) + rand() * (hand ? 14 : 44), at_ = [[x, e]];
-      for (let k = 1; k <= 4; k++) { way += (rand() - 0.5) * 0.6; const p = at_[k - 1]; at_.push([p[0] + cos(way) * long / 4, p[1] + sin(way) * long / 4 * 2]); }
+      let way = Math.atan2((e2 - e) * 0.5, x2 - x) + (rand() < 0.5 ? -1 : 1) * (0.4 + rand() * 0.4) * (hand ? 0.6 : 1); const long = (hand ? 13 : 26) + rand() * (hand ? 14 : 44), at_ = [[x, e]];
+      for (let k = 1; k <= 4; k++) { way += (rand() - 0.5) * (hand ? 0.35 : 0.6); const p = at_[k - 1]; at_.push([p[0] + cos(way) * long / 4, p[1] + sin(way) * long / 4 * 2]); }
       if (at_[4][0] < 106) run(s * 0.8 * seen, r * 0.7, at_, true);
     }
   }

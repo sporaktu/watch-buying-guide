@@ -29,7 +29,7 @@ export const NAMES = Object.keys(STOPS);
 // The sun through the roof, the sky in the door ahead, and what the floor sends back, in the room's axes; and how strong
 // beside the stage's own three lamps.
 const LIGHT = {
-  key: { dir: SUN.toArray(), share: 1.0, color: 0xfff0dc },
+  key: { dir: SUN.toArray(), share: 0.92, color: 0xfff0dc },
   rim: { dir: [-0.42, 0.86, 0.3], share: 0.7, color: 0xdce9ff },
   back: { dir: [0.6, 0.1, -0.3], share: 0.2, color: 0xffe6c8 },
 };
@@ -307,9 +307,12 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 finger; varying vec4 vFinger; varying vec3 vArm; varying vec3 vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArm = position; vOut = normal; vFinger = finger;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
         varying vec4 vFinger; varying vec3 vArm; varying vec3 vOut; uniform sampler2D under, tone, grain, press; uniform float girth;
-        float nail; float shut; float fold;
-        // the folds over a finger's two joints, as a height: q is how far past the joint, y how far to its side
-        float folds( float q, float y, float n ) { float c = 0.5 + 0.5 * cos( 6.2832 * ( q / 1.75 + 0.2 * sin( y * 0.8 + n ) + 0.12 * sin( y * 2.1 + 2.0 * n ) ) ); return - c * c * c * exp( - q * q / 13.0 - y * y / 42.0 ); }`)
+        float nail; float shut; vec3 fold;
+        // the folds over a finger's two joints: their height, and how it changes with q, how far past the joint, and y, how far to its side
+        vec3 folds( float q, float y, float n ) {
+          float a = 6.2832 * ( q / 1.75 + 0.2 * sin( y * 0.8 + n ) + 0.12 * sin( y * 2.1 + 2.0 * n ) ), c = 0.5 + 0.5 * cos( a ), e = exp( - q * q / 13.0 - y * y / 42.0 ), s = 1.5 * c * c * sin( a ) * 6.2832 * e, h = - c * c * c * e;
+          return vec3( h, s / 1.75 - h * q / 6.5, s * ( 0.16 * cos( y * 0.8 + n ) + 0.252 * cos( y * 2.1 + 2.0 * n ) ) - h * y / 21.0 );
+        }`)
         .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
           #if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF )
             // a window is a wide lamp: the watch's shadow on the skin has an edge some millimetres soft
@@ -331,15 +334,17 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec4 broad = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 73.0 );
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
           float at1 = vFinger.x - 40.0, at2 = vFinger.x - 80.0, top_ = smoothstep( 0.0, 4.0, vFinger.z ) * digit;
+          // not where a triangle spans two joints and the count runs from one to the next, nor where the folds are finer than the picture
+          vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ); top_ *= ( 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ) ) * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           fold = ( folds( at1, vFinger.y, 1.0 ) + 0.8 * folds( at2, vFinger.y, 3.0 ) ) * top_;
           float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.62 + digit * ( 0.30 * exp( - at1 * at1 / 40.0 ) + 0.26 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.05 );
           vec3 pale = vec3( 0.895, 0.775, 0.715 ) * ( 0.96 + 0.08 * broad.a );
           pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.755, 0.72 ), clamp( pink, -0.35, 1.0 ) );                      // pinker over the knuckles, blotched elsewhere
           pale *= mix( vec3( 1.0 ), vec3( 1.035, 1.03, 0.93 ), hue.g );                                         // pale over cord and bone
           vec3 blood = mix( vec3( 0.66, 0.845, 0.86 ), vec3( 0.56, 0.755, 0.93 ), smoothstep( -30.0, 60.0, vArm.x ) );   // the veins: greener up the arm, bluer on the hand
-          pale *= mix( vec3( 1.0 ), blood, deep.r * 0.72 );
+          pale *= mix( vec3( 1.0 ), blood, deep.r * 0.66 );
           pale *= mix( vec3( 1.0 ), vec3( 0.70, 0.52, 0.38 ), hue.r );                                          // freckles
-          pale *= 1.0 - 0.085 * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold;
+          pale *= 1.0 - 0.085 * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
           vec2 nq = vec2( vFinger.x - 113.6, vFinger.y ); float rim_ = pow( pow( abs( nq.x / 6.6 ), 3.0 ) + pow( abs( nq.y / 5.6 ), 3.0 ), 1.0 / 3.0 );
           nail = smoothstep( 1.03, 0.98, rim_ ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
           pale *= 1.0 - 0.16 * smoothstep( 1.2, 1.03, rim_ ) * ( 1.0 - nail ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
@@ -355,8 +360,8 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
           // the folds on the fingers, from how their height changes across the picture
-          vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx ), h = 0.32 * fold + 0.12 * nail;
-          vec3 grad = sign( det ) * ( dFdx( h ) * rx + dFdy( h ) * ry ); if ( digit > 0.02 ) normal = normalize( abs( det ) * normal + grad );
+          vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx ), h = 0.07 * nail; vec2 lean = 0.2 * fold.yz;
+          vec3 grad = sign( det ) * ( ( dFdx( h ) + dot( lean, dFdx( vFinger.xy ) ) ) * rx + ( dFdy( h ) + dot( lean, dFdy( vFinger.xy ) ) ) * ry ); if ( digit > 0.02 ) normal = normalize( abs( det ) * normal + grad );
         }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           {
@@ -428,7 +433,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     soften = new THREE.ShaderMaterial({ uniforms: { map: { value: null }, aspect: { value: 1 }, focus: { value: 0.35 } }, vertexShader, depthTest: false, depthWrite: false, toneMapped: false,
       fragmentShader: `uniform sampler2D map; uniform float aspect, focus; varying vec2 vUv;
         void main() {
-          float d = texture2D( map, vUv ).a, r = 0.0135 * clamp( 1.0 - focus / max( d, focus ), 0.12, 1.0 ); vec4 s = vec4( 0.0 );
+          float d = texture2D( map, vUv ).a, r = 0.0165 * clamp( 1.0 - focus / max( d, focus ), 0.12, 1.0 ); vec4 s = vec4( 0.0 );
           for ( int i = 0; i < 40; i ++ ) {
             float f = ( float( i ) + 0.5 ) / 40.0, a = float( i ) * 2.3999632;
             vec4 c = texture2D( map, vUv + r * sqrt( f ) * vec2( cos( a ) / aspect, sin( a ) ) );

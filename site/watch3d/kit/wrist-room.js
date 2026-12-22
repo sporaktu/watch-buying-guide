@@ -195,8 +195,8 @@ function roomMaterial(state) {
           h -= ${f(HORIZON)};
           vec3 sky = mix( mix( vec3( 0.98, 1.22, 1.42 ), vec3( 0.26, 0.68, 1.45 ), smoothstep( 0.0, 0.42, h ) ), mix( vec3( 0.75, 0.33, 0.15 ), vec3( 0.07, 0.09, 0.2 ), smoothstep( 0.0, 0.32, h ) ), dusk );
           float az = d.x / d.y;
-          float glint = smoothstep( 0.45, 0.0, abs( az + 0.35 ) ) * step( 0.55, noise( vec2( az * 60.0, h * 900.0 ) ) );
-          vec3 sea = mix( mix( vec3( 0.16, 0.60, 0.66 ), vec3( 0.03, 0.24, 0.47 ), smoothstep( -0.17, -0.03, h ) ) + glint * vec3( 0.9, 0.9, 0.85 ), vec3( 0.07, 0.085, 0.15 ) + glint * vec3( 0.25, 0.12, 0.06 ), dusk );
+          float glint = mix( 0.45, 1.0, dusk ) * smoothstep( 0.45, 0.0, abs( az + 0.35 ) ) * step( 0.55, noise( vec2( az * 60.0, h * 900.0 ) ) );
+          vec3 sea = mix( mix( vec3( 0.40, 0.70, 0.74 ), vec3( 0.17, 0.38, 0.54 ), smoothstep( -0.17, -0.03, h ) ) + glint * vec3( 0.9, 0.9, 0.85 ), vec3( 0.07, 0.085, 0.15 ) + glint * vec3( 0.25, 0.12, 0.06 ), dusk );
           vec3 sand = mix( vec3( 1.18, 0.98, 0.70 ), vec3( 0.12, 0.09, 0.08 ), dusk ) * ( 0.92 + 0.16 * noise( vec2( az * 30.0, h * 90.0 ) ) );
           float shore = - 0.17 + 0.008 * sin( az * 7.0 );
           c = mix( sky, sea, smoothstep( 0.002, - 0.002, h ) );

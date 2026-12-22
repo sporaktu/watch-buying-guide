@@ -63,7 +63,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       const glows = list.map((m) => {
         if (!materials.has(m)) {
           const s = { emissive: m.emissive ? m.emissive.clone() : null, emissiveIntensity: m.emissiveIntensity,
-            color: m.isMeshBasicMaterial && m.color ? m.color.clone() : null, uniforms: null, lume: lumeOf(m),
+            color: m.isMeshBasicMaterial && m.color ? m.color.clone() : null, uniforms: null, lume: lumeOf(m), stone: /^diamonds?$/i.test(o.name),
             // A map of its own to mirror (a stated trick of some watches) is not the studio's, so night dims it here.
             envMap: m.envMap && m.envMapIntensity !== undefined ? m.envMapIntensity : null };
           if (m.isShaderMaterial && m.uniforms) {
@@ -144,7 +144,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       // Anything else that lights itself goes dark with the room.
       if (s.emissive) m.emissiveIntensity = s.emissiveIntensity * (1 - n);
       if (s.color) m.color.copy(s.color).multiplyScalar(1 - 0.92 * n);
-      if (s.uniforms) for (const [k, c] of s.uniforms) m.uniforms[k].value.copy(c).multiplyScalar(1 - 0.9 * n);
+      if (s.uniforms) for (const [k, c] of s.uniforms) m.uniforms[k].value.copy(c).multiplyScalar(1 - (mood && s.stone ? 0.65 : 0.9) * n);   // a stone multiplies two of them, and keeps the light of a lamp-lit room
     }
     for (const [m, g] of lumeGlow) {
       const s = watch.materials.get(m);
