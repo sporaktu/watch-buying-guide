@@ -27,9 +27,9 @@ const LAYER = -1.87;        // [E] middle of the folded wing: 0.12 under the lin
 const HINGE_V = -0.75;      // [E] the arms rise into the end piece's recess, over the tabs' necks, to a hinge at this level
 const RISE = [2.4, 4.7];    // [E] between these distances from the middle
 const FRAME = { x: 4.72, rail: 1.05, near: 1.4, far: 0.9, r: 0.5, arch: 1.6 };   // [R] 9.4 wide, arched inside its ends. [E] the cross-pieces
-const BLOCK = { x: 4.85, y: 3.95, out: -1.42, low: -2.6, bow: 0.14 };            // [R] 9.7 by 9.0 with its hinges; [E] its depth
+const BLOCK = { x: 4.85, y: 3.95, out: -1.42, low: -2.34, bow: 0.40 };           // [R] 9.7 by 9.0 with its hinges, and that its wrist side is curved along the band (light at one end, dark at the other); [E] its depth and how much it is curved
 const ROLL = { y: 4.55, v: -1.95, r: 0.5, x: 3.75 };                             // [E] the block's hinges to the narrow frames
-const TAB = { neck: 2.2, head: 3.5, x0: 8.15, x1: 10.3, bow: 0.35, out: -1.42, low: -2.55 };   // [R] neck 4.4 and head 7 along the band, 2.3 clear of its side, 0.9 to 1.2 thick
+const TAB = { neck: 2.2, head: 3.5, x0: 8.15, x1: 10.3, bow: 0.35, out: -1.58, low: -2.6, arch: 0.36 };   // [R] neck 4.4 and head 7 along the band, 2.3 clear of its side, 0.9 to 1.2 thick; [E] arch: its ends stand this much nearer the links, the block's curve carried on
 const SEAT = { x: 6.25, y: 4.9, out: -0.35, low: -BAND.thicknessDown + 0.01 };   // [R] the recess in an end piece, about 12.5 by 4.5; [E] its depth
 const DEEPEST = BAND.thicknessDown + 1.6;   // nothing may reach further in than this under the pin line
 // The plate, off the flat-lay picture (press/timeandwatches/ugpo002_003_bracelet.jpg turned 18 degrees): 7.14 px/mm across from the
@@ -87,10 +87,12 @@ class Skin {
 /**
  * An outline [p, q] pushed from w = a to w = b with its edges rounded by e. `to` places it: 'plan' (p, q, w) = (x, s, v),
  * 'side' = (s, v, x). grey(w) shades the wall. The two flat ends take U along the band; the wall takes U along the outline.
+ * A point may carry its own normal, [p, q, np, nq]. rows: the flat ends are cut into strips at every q of the outline, so that
+ * `put` can bend them along q; for outlines that any line of constant q crosses twice.
  */
-function solid(put, line, a, b, e, to, { grey = () => 1, ends = [1, 1], steps = 3 } = {}) {
+function solid(put, line, a, b, e, to, { grey = () => 1, ends = [1, 1], steps = 3, rows = false } = {}) {
   const k = new Skin(put), xyz = to === 'plan' ? (p, q, w) => [p, q, w] : (p, q, w) => [w, p, q];
-  const poly = polyArea(line) < 0 ? [...line].reverse() : line, nor = normals2(poly), n = poly.length;
+  const poly = polyArea(line) < 0 ? [...line].reverse() : line, nor = normals2(poly).map((m, i) => poly[i].length > 2 ? poly[i].slice(2) : m), n = poly.length;
   const rings = [];
   for (let i = 0; i <= steps; i++) { const f = i / steps * Math.PI / 2; rings.push([e * (1 - Math.sin(f)), a + e * (1 - Math.cos(f)), Math.sin(f), -Math.cos(f)]); }
   for (let i = steps; i >= 0; i--) { const f = i / steps * Math.PI / 2; rings.push([e * (1 - Math.sin(f)), b - e * (1 - Math.cos(f)), Math.sin(f), Math.cos(f)]); }
@@ -99,7 +101,16 @@ function solid(put, line, a, b, e, to, { grey = () => 1, ends = [1, 1], steps = 
   for (let i = 1; i <= n; i++) len.push(len[i - 1] + Math.hypot(poly[i % n][0] - poly[i - 1][0], poly[i % n][1] - poly[i - 1][1]));
   for (let i = 0; i <= n; i++) id.push(rings.map(([d, w, out, along]) => { const j = i % n, q = at(j, d); return k.add(xyz(...q, w), xyz(nor[j][0] * out, nor[j][1] * out, along), len[i], w, grey(w)); }));
   for (let i = 0; i < n; i++) for (let j = 0; j + 1 < rings.length; j++) k.quad(id[i][j], id[i + 1][j], id[i + 1][j + 1], id[i][j + 1]);
-  const flat = poly.map((_, i) => at(i, e)), faces = THREE.ShapeUtils.triangulateShape(flat.map(q => new THREE.Vector2(...q)), []);
+  let flat = poly.map((_, i) => at(i, e)), faces;
+  if (rows) {
+    const levels = flat.map(f => f[1]).sort((x, y) => x - y).filter((q, i, l) => !i || q - l[i - 1] > 1e-5), rim = flat;
+    const reach = (q) => { const x = rim.flatMap((f, i) => { const g = rim[(i + 1) % n]; return (f[1] - q) * (g[1] - q) < 0 ? [lerp(f[0], g[0], (q - f[1]) / (g[1] - f[1]))] : []; }); return [Math.min(...x), Math.max(...x)]; };
+    flat = []; faces = [];
+    for (let i = 1; i < levels.length; i++) {
+      const [q0, q1] = [levels[i - 1], levels[i]], [a0, b0] = reach(q0 + 1e-6), [a1, b1] = reach(q1 - 1e-6), k0 = flat.length;
+      flat.push([a0, q0], [b0, q0], [b1, q1], [a1, q1]); faces.push([k0, k0 + 1, k0 + 2], [k0, k0 + 2, k0 + 3]);
+    }
+  } else faces = THREE.ShapeUtils.triangulateShape(flat.map(q => new THREE.Vector2(...q)), []);
   for (const [w, way, g] of [[a, -1, ends[0]], [b, 1, ends[1]]]) {
     const c = flat.map(q => k.add(xyz(...q, w), xyz(0, 0, way), to === 'plan' ? q[1] : q[0], to === 'plan' ? q[0] : q[1], g));
     for (const f of faces) k.tri(c[f[0]], c[f[1]], c[f[2]]);
@@ -242,16 +253,21 @@ function wing(put, into, S, END) {
 
 /** The centre block and its two push tabs. No picture shows a mark on them, so they are plain. put here takes (x, y, v). */
 function block(put, into) {
-  const B = BLOCK, low = range(-B.y + 0.35, B.y - 0.35, 12).map(y => [y, B.low - B.bow * (1 - (y / B.y) ** 2)]);
-  const side = roundCorners([[B.y, B.low, 0.3, 5], [B.y, B.out, 0.15, 3], [-B.y, B.out, 0.15, 3], [-B.y, B.low, 0.3, 5]]);
-  // its wrist side is bowed a little along the band: the wide soft shade across it in the picture
-  const line = [...low, ...side].sort((p, q) => Math.atan2(p[1] + 2.05, p[0]) - Math.atan2(q[1] + 2.05, q[0]));
+  // Its wrist side is an arc along the band, so the light runs from one end to the other. Each point carries its exact normal.
+  const B = BLOCK, R = (B.y ** 2 + B.bow ** 2) / (2 * B.bow), cv = B.low - B.bow + R, r = 0.3, a = Math.asin((B.y - r) / (R - r)), q = 0.25;
+  const arc = (y, v, rad, t0, t1, n) => range(t0, t1, n).map(t => [y + rad * Math.cos(t), v + rad * Math.sin(t), Math.cos(t), Math.sin(t)]);
+  const half = Math.PI / 2, foot = cv - (R - r) * Math.cos(a);
+  const line = [...arc(0, cv, R, -half - a, -half + a, 28), ...arc(B.y - r, foot, r, a - half, 0, 6).slice(1), ...arc(B.y - q, B.out - q, q, 0, half, 5), ...arc(q - B.y, B.out - q, q, half, 2 * half, 5), ...arc(r - B.y, foot, r, 2 * half, 3 * half - a, 6).slice(0, -1)];
   into.polished.push(solid(put, line, -B.x, B.x, 0.2, 'side'));
   into.polished.push(solid(put, roundCorners([[-ROLL.y, -2.15, 0], [ROLL.y, -2.15, 0], [ROLL.y, -1.75, 0], [-ROLL.y, -1.75, 0]]), -ROLL.x + 0.1, ROLL.x - 0.1, 0.02, 'side', { grey: () => 0.3, ends: [0.3, 0.3], steps: 1 }));   // it holds the two rolls
+  const t = TAB, bent = ([x, y, v], [nx, ny, nv]) => {   // the arch, with the normals that go with it
+    const f = t.arch / t.head ** 2, my = ny - 2 * f * y * nv, l = Math.hypot(nx, my, nv);
+    return put([x, y, v + f * y * y], [nx / l, my / l, nv / l]);
+  };
   for (const sd of [-1, 1]) {
-    const t = TAB, nose = range(-1, 1, 14).slice(1, -1).map(u => [sd * (t.x1 - t.bow * u * u), u * t.head, 0]);
-    const pts = [[sd * (B.x - 0.25), -t.neck, 0], [sd * t.x0, -t.neck, 0.35, 4], [sd * t.x0, -t.head, 0.3, 4], [sd * (t.x1 - t.bow), -t.head, 0.5, 6], ...nose, [sd * (t.x1 - t.bow), t.head, 0.5, 6], [sd * t.x0, t.head, 0.3, 4], [sd * t.x0, t.neck, 0.35, 4], [sd * (B.x - 0.25), t.neck, 0]];
-    into.polished.push(solid(put, densify(roundCorners(pts), 1.5, 0.05, 0.6), t.low, t.out, 0.2, 'plan', { ends: [1, 1] }));
+    const nose = range(-1, 1, 24).slice(1, -1).map(u => [sd * (t.x1 - t.bow * u * u), u * t.head, 0]);
+    const pts = [[sd * (B.x - 0.25), -t.neck, 0], [sd * t.x0, -t.neck, 0.35, 4], [sd * t.x0, -t.head, 0.35, 4], [sd * (t.x1 - t.bow), -t.head, 0.5, 6], ...nose, [sd * (t.x1 - t.bow), t.head, 0.5, 6], [sd * t.x0, t.head, 0.35, 4], [sd * t.x0, t.neck, 0.35, 4], [sd * (B.x - 0.25), t.neck, 0]];
+    into.polished.push(solid(bent, densify(roundCorners(pts), 1.5, 0.05, 0.4), t.low, t.out, 0.3, 'plan', { rows: true, steps: 5 }));
   }
 }
 
