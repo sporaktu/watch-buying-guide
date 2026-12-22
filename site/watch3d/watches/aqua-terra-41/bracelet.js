@@ -132,18 +132,21 @@ function flank(ring, edge, s, screw, out, wells = []) {
  * half a millimetre, so in the centre links' striped room it showed three or four dark lines like ribs; it mirrors the
  * flanks' room instead, and shows one.
  */
-function parted(g) {
-  const nor = g.attributes.normal, ix = g.index.array, top = [], lips = [];
-  for (let i = 0; i < ix.length; i += 3) ((nor.getZ(ix[i]) + nor.getZ(ix[i + 1]) + nor.getZ(ix[i + 2])) / 3 > 0.88 ? top : lips).push(ix[i], ix[i + 1], ix[i + 2]);
-  const of = (list) => { const q = g.clone(); q.setIndex(list); return q; };
-  return [of(top), lips.length ? of(lips) : null];
+function parted(g, test = (z) => z > 0.88) {
+  const nor = g.attributes.normal, ix = g.index.array, w = ix[1] - ix[0], per = 6 * (w - 1), top = [], rest = [];   // whole rows of the kit's strip
+  for (let i = 0; i < ix.length; i += per) {
+    const r = ix[i] + (w >> 1);   // the middle of the row: its sides turn away into the seams
+    (test((nor.getZ(r) + nor.getZ(r + w)) / 2) ? top : rest).push(...ix.slice(i, i + per));
+  }
+  const of = (list) => { if (!list.length) return null; const q = g.clone(); q.setIndex(list); return q; };
+  return [of(top), of(rest)];
 }
 
-export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [], crown = 0.015 } = {}) {
+export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [], crown = kind === 'centre' ? 0 : 0.015, keep = null } = {}) {
   const bright = sideBright(EDGE, 0, { n: 4, rings: 1 }), centre = kind === 'centre';
   const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : sideHair(hair[0]), b: open > 0 ? bright : sideHair(hair[1]), crown, nTop: centre ? 5 : 3, hairGrey: 0.5, uRef, satinUnder: centre ? [0, -1] : null });
-  if (!centre) out.brushed.push(...g.skin);
-  else for (const q of g.skin) { const [top, lips] = parted(q); out.centre.push(top); if (lips) out.side.push(lips); }
+  if (!centre) out.brushed.push(...(keep ? g.skin.map(q => parted(q, keep)[0]).filter(Boolean) : g.skin));
+  else for (const q of g.skin) { const [top, lips] = parted(q); if (top) out.centre.push(top); if (lips) out.side.push(lips); }
   out.brushed.push(...g.under);
   g.polished.forEach((cap, i) => { if (open !== (i ? 1 : -1)) out.hidden.push(cap); });
   if (!open) return;

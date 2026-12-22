@@ -20,6 +20,20 @@ export function calm(material, keep, key) {
   return material;
 }
 
+/**
+ * Fine print seen from a distance: the texture is read from a sharper level than the card would choose, or lines a tenth of a
+ * millimetre wide fade into the silver and the orange turns salmon. Close up nothing changes. Call it after calm().
+ */
+export function crisp(material, bias = -1) {
+  const before = material.onBeforeCompile, key = material.customProgramCacheKey;
+  material.onBeforeCompile = (sh, r) => {
+    if (before) before.call(material, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `#ifdef USE_MAP\n  diffuseColor *= texture2D(map, vMapUv, ${bias.toFixed(2)});\n#endif`);
+  };
+  material.customProgramCacheKey = () => `${key.call(material)}-crisp${bias}`;
+  return material;
+}
+
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
 export function makeRoom(renderer, light) {
   const ball = new THREE.SphereGeometry(10, 384, 192), p = ball.attributes.position, c = new Float32Array(p.count * 3);
@@ -69,7 +83,7 @@ export function makeFinish(M, renderer) {
   // Blackened metal (hands, markers, logo): a dark coating over steel, brushed on the tops and polished on the bevels.
   const black = keep(new THREE.MeshPhysicalMaterial({ color: 0x55555a, metalness: 1, roughness: 0.16 }));
   const blackBrushed = keep(M.brushed.clone());
-  blackBrushed.color.set(0x66666a); blackBrushed.roughness = 0.38;
+  blackBrushed.color.set(0x56565a); blackBrushed.roughness = 0.38;
   // The seconds hand: orange lacquer.
   const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xd3680e, metalness: 0, roughness: 0.4, specularIntensity: 0.35, clearcoat: 0.1, clearcoatRoughness: 0.2 }));
   // White Super-LumiNova by day, blue at night: the only lume on the watch.

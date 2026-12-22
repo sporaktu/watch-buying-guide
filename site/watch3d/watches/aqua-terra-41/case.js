@@ -16,6 +16,7 @@ const EDGE = 0.09, EDGE_IN = 0.04;   // [E] bright round along the flank's edges
 const COLLAR_R = 20.0;               // [E] the round step under the bezel that the inner facets run into
 const COLLAR_IN = 0.24, COLLAR_OUT = 0.05;   // [E] the step's hollow foot reaches this far out, its top edge this far in
 const UNDER_R = D.backR - 0.2;       // the underside runs in 0.2 over the back's edge
+const COLLAR_SOFT = 0.12, STEP_FOOT = 3.4;   // [E] the step's edge over the end link, and its foot inside it
 const WALL_TOP = 4.1;                // [E] the wall beside the lugs ends here, inside the end link
 
 const END_SLOPE = (D.lugTipY - D.lugTipOuterY) / (D.lugTipOuterX - IN_X);
@@ -269,20 +270,23 @@ function collar(top, rows, cornerY) {
   return { strip, cap };
 }
 
-/** What closes the case between the lugs at 12 and 6, all of it under the bezel or inside the end link (y > 0, x both ways). */
+/**
+ * What closes the case between the lugs at 12 and 6 (y > 0, x both ways): the polished step under the bezel runs on over
+ * the end link, as sib-lug.png shows, and below it everything is inside the end link.
+ */
 function between() {
-  const R = 19.7, step = Math.sqrt(R * R - D.wallY ** 2), half = IN_X + 0.15, out = { walls: [], tops: [], floors: [] };
+  const R = COLLAR_R, step = Math.sqrt(R * R - D.wallY ** 2), half = IN_X + 0.15, out = { walls: [], tops: [], floors: [] };
   const span = (x0, x1, n, f) => Array.from({ length: n + 1 }, (_, i) => f(lerp(x0, x1, i / n)));
   const up = [0, 1, 0], wall = (x, z) => ({ p: [x, D.wallY, z], n: up, uv: [x / BRUSH_TILE, z / BRUSH_TILE] });
   const flat = (x, y, z) => ({ p: [x, y, z], n: [0, 0, 1] });
   out.walls.push(span(-half, half, 24, x => [lugUnder(D.wallY), 2, WALL_TOP].map(z => wall(x, z))));
-  out.walls.push(span(-step, step, 12, x => [WALL_TOP, D.caseTop].map(z => wall(x, z))));
-  out.tops.push(span(-step, step, 24, x => [flat(x, Math.sqrt(18.4 ** 2 - x * x), D.caseTop), flat(x, D.wallY, D.caseTop)]));
+  const line = [[18.4, D.caseTop, 0]];   // [r, z, how far the normal has turned outward]
+  for (let i = 0; i <= 6; i++) { const a = Math.PI / 2 * i / 6; line.push([R - COLLAR_SOFT * (1 - Math.sin(a)), D.caseTop - COLLAR_SOFT * (1 - Math.cos(a)), a]); }
+  line.push([R, STEP_FOOT, Math.PI / 2]);
+  const reach = Math.asin(half / R);
+  out.tops.push(span(-reach, reach, 64, a => line.map(([r, z, t]) => ({ p: [r * Math.sin(a), r * Math.cos(a), z], n: [Math.sin(t) * Math.sin(a), Math.sin(t) * Math.cos(a), Math.cos(t)] }))));
   for (const s of [1, -1]) {
-    const ring = (x) => Math.sqrt(R * R - x * x);
-    out.walls.push(span(step, half, 10, x => [WALL_TOP, D.caseTop].map(z => ({ p: [s * x, ring(x), z], n: [s * x / R, ring(x) / R, 0], uv: [x / BRUSH_TILE, z / BRUSH_TILE] }))));
-    out.tops.push(span(step, half, 10, x => [flat(s * x, Math.sqrt(18.4 ** 2 - x * x), D.caseTop), flat(s * x, ring(x), D.caseTop)]));
-    out.tops.push(span(step, half, 10, x => [flat(s * x, ring(x), WALL_TOP), flat(s * x, D.wallY, WALL_TOP)]));
+    out.tops.push(span(step, half, 10, x => [flat(s * x, Math.sqrt(R * R - x * x), WALL_TOP), flat(s * x, D.wallY, WALL_TOP)]));
     const x0 = Math.sqrt(UNDER_R ** 2 - D.wallY ** 2);
     out.floors.push(span(x0, half, 10, (x) => { const y0 = Math.sqrt(UNDER_R ** 2 - x * x); return [0, 0.5, 1].map((t) => { const y = lerp(y0, D.wallY, t); return { p: [s * x, y, lugUnder(y)], n: slopeN(underZ, x, y, -1) }; }); }));
   }

@@ -118,10 +118,13 @@ export function buildBack({ M, F }) {
   group.add(inner);
   const add = (geo, mat, name) => { const m = geo.isMesh ? geo : new THREE.Mesh(geo, mat); m.name = name; m.castShadow = m.receiveShadow = !mat || !mat.transparent; inner.add(m); return m; };
   const { polished, matt } = skin();
-  // with the edge: the ledge behind the scallops, the wall that runs into the case, and the fine line round the glass
+  // with the edge: the ledge behind the scallops, the wall that runs into the case, the fine line round the glass and the
+  // wall under it, down to the seat. A lathe's run faces the side on its left: outward to inward for one that faces +Z
+  const line = RING - 0.12, floor = -D.backGlassUnder - 0.05;
   const ledge = lathe([
-    [[D.backR - 0.45, FOOT], [D.backR, FOOT]], [[D.backR, FOOT], [D.backR, -0.35]],
-    [[D.backGlassR + 0.01, RING - 0.12], [D.backGlassR + 0.02, RING - 0.05], [RING_IN - 0.03, RING + 0.012], [RING_IN, RING]],
+    [[D.backR, FOOT], [D.backR - 0.45, FOOT]], [[D.backR, -0.35], [D.backR, FOOT]],
+    [[RING_IN, RING], [RING_IN - 0.03, RING + 0.012], [D.backGlassR + 0.02, RING - 0.05], [D.backGlassR + 0.01, line]],
+    [[D.backGlassR + 0.01, line], [D.backGlassR, floor]],
   ], { segs: 224 });
   add(merge([polished, ledge]), F.mirror, 'back edge');
   const dull = new THREE.MeshStandardMaterial({ color: 0xa4a6a9, metalness: 0.85, roughness: 0.58 });   // blasted, no grain

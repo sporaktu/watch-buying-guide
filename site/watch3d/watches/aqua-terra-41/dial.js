@@ -11,7 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, lathe, insetPoly, polyArea, rng } from '../../kit/geo.js';
 import { mmCanvas, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
-import { INK, ORANGE, calm, makeRoom, soft } from './finish.js';
+import { INK, ORANGE, calm, crisp, makeRoom, soft } from './finish.js';
 import { OMEGA, WORDMARK_JOINED, strokeScript } from './emblem.js';
 
 const HALF = 16.4;            // half the painted canvas, mm: the ring runs on 0.2 under the rehaut
@@ -285,7 +285,7 @@ function buildDate(M, own) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N3, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
   const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = M.maxAniso;
-  const mat = calm(new THREE.MeshPhysicalMaterial({ map, roughness: 0.6 }), 0.2, 'date');
+  const mat = crisp(calm(new THREE.MeshPhysicalMaterial({ map, roughness: 0.6 }), 0.2, 'date'));
   own.push(map, mat);
   const mesh = new THREE.Mesh(g, mat);
   mesh.name = 'date disc'; mesh.position.z = DISC_Z; mesh.receiveShadow = true;
@@ -360,7 +360,7 @@ export async function buildDial({ M, F, renderer, report }) {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
   { vec3 g = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular *= ${GLINT} / (${GLINT} + max(g.r, max(g.g, g.b))); }`);
   };
-  calm(silver, 0.15, 'silver-held'); own.push(silver);
+  crisp(calm(silver, 0.15, 'silver-held')); own.push(silver);
   const plate = buildPlate();
   add(plate.geometry(), silver, 'plate');
 

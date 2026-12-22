@@ -92,9 +92,11 @@ function endPiece(turn, out, roofMid) {
   const yI = R + GAP, zI = 1.05, insert = roundPoly([[yI, -0.6, 0.2], [cut, -0.6, 0.05], [cut, zI, 0], [E, zI, 0.05], [E, top(E), 0.12], ...run(top, E, yI + lipT, 8).slice(1), [yI, top(yI), lipT * 0.92]], 0, 8);
   const rows = rowsAt(2 * W), xc = 7.4, ends = [{ e: [-R, 0], d: [-1, 0] }], uRef = [E, top(E), 0], tight = 1e-5, crown = 0;   // the two bars meet as one face: no rounded edge and no fall between them
   for (const s of [-1, 1]) {
-    const lo = Math.min(s * W, s * xc), hi = Math.max(s * W, s * xc), i0 = Math.min(s * xc, s * rows[2].x0), i1 = Math.max(s * xc, s * rows[2].x0);
-    bar(cheek, shades(cheek, ends), () => lo, () => hi, uRef, 'outer', s, out, 0.9 + s, { crown, hair: [tight, tight], wells: [{ y: E - 1.05, z: 0.75, r: 0.46 }] });
-    bar(notched, shades(notched, ends), () => i0, () => i1, uRef, 'outer', 0, out, null, { crown, hair: s < 0 ? [tight, 0.09] : [0.09, tight] });
+    // the face is one sheet from the flank to the insert; under it a full cheek outside and, inside, the room for the blade
+    const span = (a, b) => [() => Math.min(s * a, s * b), () => Math.max(s * a, s * b)], i0 = rows[2].x0;
+    bar(cheek, shades(cheek, ends), ...span(W, i0), uRef, 'outer', s, out, 0.9 + s, { crown, wells: [{ y: E - 1.05, z: 0.75, r: 0.46 }], keep: (z) => z > 0.35 });
+    bar(cheek, shades(cheek, ends), ...span(W - 0.4, xc), uRef, 'outer', 0, out, null, { crown, hair: [tight, tight], keep: (z) => z <= 0.35 });
+    bar(notched, shades(notched, ends), ...span(xc, i0), uRef, 'outer', 0, out, null, { crown, hair: s < 0 ? [tight, 0.09] : [0.09, tight], keep: (z) => z <= 0.35 });
   }
   bar(insert, shades(insert, [{ e: [yI, 0.9], d: [-1, 0] }]), () => rows[1].x0, () => rows[1].x1, uRef, 'centre', 0, out);
   // steel under the insert, a dark web behind the two fine lines beside it, and a tongue into the last link's round
