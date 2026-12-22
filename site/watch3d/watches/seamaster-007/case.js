@@ -392,6 +392,26 @@ function dressed(g) {
 const planar = (g) => { const p = g.attributes.position, u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) * TILE, p.getY(i) * TILE); return g; };
 const plain = () => 1;
 
+/** The line of shade round the foot of a raised sign: a band `w` wide outside its outline, dark at the sign and fading into
+ *  the ground (shade 0.8). Without it sign and ground have one tone, and only the walls that face a lamp show. */
+function footShadow(line, w, zAt) {
+  const pts = line.filter((q, i) => { const o = line[(i + 1) % line.length]; return Math.hypot(q[0] - o[0], q[1] - o[1]) > 1e-4; }), n = pts.length;
+  let area = 0; pts.forEach((q, i) => { const o = pts[(i + 1) % n]; area += q[0] * o[1] - o[0] * q[1]; });
+  if (area < 0) pts.reverse();
+  const out = pts.map((q, i) => {                                       // the outward normal, longer at a corner, within reason
+    const a = pts[(i + n - 1) % n], b = pts[(i + 1) % n], u = unit([q[1] - a[1], a[0] - q[0], 0]), v = unit([b[1] - q[1], q[0] - b[0], 0]), m = unit([u[0] + v[0], u[1] + v[1], 0]);
+    const k = 1 / Math.max(0.6, m[0] * u[0] + m[1] * u[1]); return [m[0] * k, m[1] * k];
+  });
+  const P = [], C = [], U = [], N = [], I = [];
+  for (const [d, c] of [[-0.03, 0.1], [w * 0.35, 0.22], [w, 0.8]]) pts.forEach((q, i) => {
+    const x = q[0] + out[i][0] * d, y = q[1] + out[i][1] * d; P.push(x, y, zAt(x * x + y * y)); C.push(c, c, c); U.push(x * TILE, y * TILE); N.push(0, 0, 1);
+  });
+  for (let r = 0; r < 2; r++) for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = r * n + i, b = r * n + j, c = a + n, d = b + n; I.push(a, c, d, a, d, b); }
+  const g = new THREE.BufferGeometry();
+  for (const [k, v, z] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, z));
+  g.setIndex(I); return g;
+}
+
 /** The crown about its own axis, +Z outwards, +Y the top of the sign. */
 function crownGeo() {
   const x0 = D.crownX0, x1 = D.crownX1, R = D.crownR, d = 0.3, end = R - d;
@@ -404,13 +424,13 @@ function crownGeo() {
     [[c, x1 + 0.62], [c - 0.03, x1 + 0.67], [c - 0.1, x1 + 0.7]],
   ], { segs: 96, shade: (r, z) => (z <= x0 ? 0.25 : 1) });
   const back = lathe([[[0, x0], [end, x0]]], { segs: 48, shade: () => 0.3 });
-  const dome = planar(lathe([[[c - 0.1, x1 + 0.7], [1.6, face - 0.07], [0.9, face - 0.02], [0, face]]], { segs: 96, shade: plain }));
+  const dome = planar(lathe([[[c - 0.1, x1 + 0.7], [1.6, face - 0.07], [0.9, face - 0.02], [0, face]]], { segs: 96, shade: () => 0.8 }));
   const sign = dressed(bevelPlate(omegaOutline(2.2, 10), face - 0.1, D.crownX3, 0.05)), p = sign.attributes.position, tone = sign.attributes.color;
   for (let i = 0; i < p.count; i++) {
-    if (p.getZ(i) < D.crownX3 - 0.1) tone.setXYZ(i, 0.35, 0.35, 0.35);                                   // darker at its foot
+    if (p.getZ(i) < D.crownX3 - 0.1) tone.setXYZ(i, 0.12, 0.12, 0.12);                                   // dark at its foot
     p.setZ(i, p.getZ(i) - 0.07 * (p.getX(i) ** 2 + p.getY(i) ** 2) / 2.56);                             // its top follows the dome
   }
-  return merge([...body, cap, back, dome, sign]);
+  return merge([...body, cap, back, dome, footShadow(omegaOutline(2.2, 5), 0.1, (r2) => face - 0.07 * r2 / 2.56 + 0.006), sign]);
 }
 
 /** The helium valve about its own axis, +Z outwards. The cone starts clear of the bezel; a narrower neck goes in. */
