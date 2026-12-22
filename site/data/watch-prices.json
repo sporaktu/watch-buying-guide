@@ -5,6 +5,12 @@
    {"grey": {"low": 10880, "high": 13940, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.prestigetime.com/Chopard-Alpine-Eagle-41mm-298600-3001.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "timex-q-marbella-gold": {
+  "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No grey dealer listing was opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing was opened."}}
+  ]
+ },
  "anordain-model-1-plum-fume": {
   "versions": {
    "SW210": {"amount": 2995, "currency": "GBP", "by": "archive", "source": "anOrdain", "url": "https://web.archive.org/web/20261207181228/https://anordain.com/products/model-1-plum-fume", "date": "2026-12-07", "note": "Before tax."},
@@ -63,6 +69,12 @@
   "state": "unknown", "note": "Casio does not list this reference in the US, and no authorized dealer or press price was found.", "date": "2026-12-22",
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "No used listing opened with a US-dollar price; eBay (403), where used listings would be; Chrono24 and WatchCharts 403."}}
+  ]
+ },
+ "casio-ga2100": {
+  "amount": 110, "by": "archive", "source": "Casio", "url": "https://web.archive.org/web/20260401021703/https://www.casio.com/us/watches/gshock/product.GA-2100-1A1/", "date": "2026-04-01",
+  "market": [
+   {"grey": {"low": 112.26, "high": 112.26, "basis": "asking", "count": 1, "source": "NY Watch Store", "url": "https://www.nywatchstore.com/casio-g-shock-watch-ga2100-1a1.html", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "StockX and Chrono24 refused (403); no used listing opened."}}
   ]
  },
  "citizen-tsuyosa": {
@@ -718,6 +730,15 @@
  },
  "timex-q-marbella-blue": {
   "amount": 219, "by": "maker", "source": "Timex", "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400", "date": "2026-12-22"
+ },
+ "tissot-prx-40-quartz": {
+  "versions": {
+   "T137.410.11.041.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101104100.html", "date": "2026-12-22"},
+   "T137.410.11.051.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101105100.html", "date": "2026-12-22"},
+   "T137.410.11.091.01": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101109101.html", "date": "2026-12-22"},
+   "T137.410.11.401.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101140100.html", "date": "2026-12-22"},
+   "T137.410.11.421.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101142100.html", "date": "2026-12-22"}
+  }
  },
  "tudor-royal-30": {
   "versions": {

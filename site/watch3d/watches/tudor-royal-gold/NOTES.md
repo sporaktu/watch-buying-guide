@@ -7,7 +7,7 @@ watch with the champagne dial, and hold for all six unless the table below says 
 ## The versions
 
 Tudor sells the 40 mm in six versions, and all six are here (`research/watch3d/tudor-royal.md`). It opens as M2840D1A3-0002, which draws as it
-did before the others were added: the same fifteen views before and after differ in at most 0.001 per cent of their pixels.
+did before the others were added: the same thirteen views before and after differ in at most 0.001 per cent of their pixels.
 
 | Unit | Parts | Changes with |
 |---|---|---|
