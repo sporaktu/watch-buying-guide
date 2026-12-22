@@ -123,6 +123,8 @@ The kit's own, unchanged. The watch was judged in the display-case light, the on
 
 - The dial is not quite as black as in the maker's picture: 15 to 20 of 255 from the front against 0 to 7, about 31 tilted and
   50 to 60 at very low angles. The crystal's reflection and the enamel's could not be told apart.
+- The brushing on the bezel's flat top is fainter than in the maker's front picture: it is the kit's steel, whose grain became
+  finer while this watch was being built.
 - The crown's dome and the lugs' undersides show several separate lamp dots, where the maker's pictures show one soft gradient.
 - The recess round the crown's tube, seen from the back, is only a small collar.
 - The letters on the back fit the maker's within 0.2 degrees round the ring, but an H and two of the S's are about 0.6 out.
@@ -138,7 +140,7 @@ The kit's own, unchanged. The watch was judged in the display-case light, the on
 ## Measures
 
 - 652,811 triangles with the shadow pass (338,601 without), 55 draw calls, 8 textures in the classic light, 15 in the
-  display case and 17 at night. The watch shows after 1.4 s on this PC.
+  display case and 17 at night. The watch shows after 1.3 s on this PC.
 - Bracelet: made for a wrist of 193 mm; 8 rungs in the short ladder, 41 in the long one, 12 of those held in the double part;
   largest turn between two rungs 12.7 degrees; the two rows of the double part stay 1.0 to 1.4 mm apart; clasp 0.75 degrees off
   level under the wrist.
@@ -146,12 +148,12 @@ The kit's own, unchanged. The watch was judged in the display-case light, the on
 
 | Span | Off by |
 | --- | --- |
-| Width over the lugs at 20 mm, width of the case at 12 mm (against the width at 17 mm) | -0.5%, +0.2% |
+| Width over the lugs at 20 mm, width of the case at 12 mm (against the width at 17 mm) | -0.4%, +0.2% |
 | Lug to lug | -1.3% |
-| Left edge at 9 to the crown's end; the crown's height | +0.2%, +1.4% |
+| Left edge at 9 to the crown's end; the crown's height | +0.2%, +1.1% |
 | The dial's opening (against the distance between the bars at 3 and 9) | +1.6% |
 | Five-minute marks across the dial, outer and inner ends | -0.1 to +1.3% |
-| Numerals: 9 to 3, 8 to 4, 12 to 6, 11 to 5 | +0.2%, +2.2%, -0.1%, +0.1% |
+| Numerals: 9 to 3, 8 to 4, 12 to 6, 11 to 5 | +0.3%, +2.2%, -0.1%, +0.3% |
 | The dial against the outline | +0.6% |
 
 ## Checks run
