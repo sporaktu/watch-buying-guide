@@ -82,11 +82,11 @@ function toothed(r, n, depth) {
 const SHADE = { spring: 0.3, wheel: 0.45, drum: 0.5, steel: 0.2, gold: 0.5, ruby: 0.5, dish: 0.4 };
 
 // The spring. q is (length / 2 pi) of the ribbon in mm squared, so that a zone from r0 to r1 with n turns a mm holds n (r1^2 - r0^2) / 2 of it.
-const COIL = { in: 1.72, out: 8.8, z0: 1.35, z1: 4.32, thick: 0.12, pack: 0.135, q: 118, steps: 1700 };
+const COIL = { in: 1.72, out: 8.8, z0: 1.35, z1: 4.32, thick: 0.12, pack: 0.135, q: 140, steps: 1700 };
 /** Turns counted inward from the wall, against radius, with `days` left: packed at the wall when run down, round the arbor when wound,
- *  evenly spread at 6.35 days, as on the maker's picture (spaces of 0.35). */
+ *  evenly spread at 6.25 days. There g10034.jpg shows 22 coils from r 2.7 to 8.8, 0.30 apart inside and 0.25 outside; here they are 0.29. */
 function coilZones(days) {
-  const f = Math.min(1, Math.max(0, days / 10)), k = COIL, lo = Math.min(1, f / 0.635), hi = Math.max(0, (f - 0.635) / 0.365);
+  const f = Math.min(1, Math.max(0, days / 10)), k = COIL, lo = Math.min(1, f / 0.625), hi = Math.max(0, (f - 0.625) / 0.375);
   const wall = 0.93 - 0.78 * lo - 0.12 * hi, core = 0.82 * hi, dense = 1 / k.pack;
   const b = Math.sqrt(k.out ** 2 - 2 * wall * k.q / dense), a = Math.sqrt(k.in ** 2 + 2 * core * k.q / dense), mid = (1 - wall - core) * k.q * 2 / (b * b - a * a);
   return [[k.out, b, dense], [b, a, mid], [a, k.in, dense]];
@@ -130,7 +130,7 @@ export function buildFront({ F, frozen, state }) {
   ruby.name = 'ruby'; dish.name = 'ruby dish';
   const mats = {
     top: F.bridge, bevel: F.edge, wall: F.bridgeWall, steel: F.steel, dark: F.steelDark, gold: F.giltEdge, ruby, dish,
-    slot: keep(new THREE.MeshStandardMaterial({ color: 0x2b2b2d, metalness: 0.6, roughness: 0.6 })),
+    slot: keep(new THREE.MeshStandardMaterial({ color: 0x6e6e71, metalness: 0.8, roughness: 0.5 })),   // cut steel: a middle grey on the maker's picture, not a black line
   };
   const wheelFace = { gilt: keep(graved(F.fin.grain({ color: 0xe8bf68, roughness: 0.3, glare: 0.6, envMapIntensity: 1.25 }))), steel: keep(graved(F.fin.grain({ color: 0xe4e4e4, roughness: 0.3, glare: 0.8, envMapIntensity: 1.35 }))), drum: keep(graved(F.fin.grain({ color: 0x9b9893, roughness: 0.38 }))) };
   wheelFace.gilt.name = 'gold grain'; wheelFace.steel.name = 'steel grain'; wheelFace.drum.name = 'drum grain';
@@ -301,7 +301,7 @@ export function buildFront({ F, frozen, state }) {
     wheels.seconds.rotation.z = -TAU * Math.floor(sec * 6 + 1e-6) / 360;         // six steps a second
     drum.rotation.z = TAU * ((h / 15) % 1);                                      // about sixteen turns in ten days
     // the reserve's train follows the spring: its second wheel makes three quarters of a turn over the ten days [E]
-    const a = -0.75 * TAU * (state.days - 6.35) / 10;
+    const a = -0.75 * TAU * (state.days - 6.25) / 10;
     wheels.reserveB.rotation.z = a; wheels.reserveA.rotation.z = -a * W.reserveB.teeth / W.reserveA.teeth; wheels.reserveC.rotation.z = -a * W.reserveB.teeth / 10;   // geared up through a pinion taken as ten leaves, which no picture shows [E]
     slide.rotation.z = state.turn; wheels.pinion.rotation.z = state.turn * 22 / W.pinion.teeth; arbor.rotation.z = -state.turn / 6;
     if (Math.abs(state.days - shown) >= 0.02) { coil.set(state.days); shown = state.days; }
