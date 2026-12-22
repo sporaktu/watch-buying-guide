@@ -7,7 +7,7 @@ bezel, crown at 4 o'clock, date under a lens on the flat sapphire, Citizen's cal
 bracelet with a fold-over clasp. $495 on Citizen's US site on 22 December 2026. Facts, pages, scales and colour samples are in
 `research/watch3d/citizen-tsuyosa.md`.
 
-The options panel changes the dial. All seven are Citizen's own references on this case and bracelet, each at $495:
+The Configure panel changes the dial. All seven are Citizen's own references on this case and bracelet, each at $495:
 
 | Dial | Reference | Print |
 |---|---|---|
@@ -48,7 +48,7 @@ the clasp's blades closely enough to read, so they are plain.
 | Dial in seven colours, date disc, hands, date lens | `dial.js`, `faces.js`, `hands.js`, `lens.js` | a Claude Opus 5.6 builder |
 | Bracelet, end links, clasp | `bracelet.js`, `links.js`, `endlink.js`, `clasp.js` | a Claude Opus 5.6 builder |
 | Calibre 8210 | `movement.js`, `movement-parts.js` | a Claude Opus 5.6 builder |
-| Searches and picture downloads | none | two Claude Haiku runners |
+| Searches, prices and picture downloads | none | Claude Haiku runners, three starts |
 
 Started 15:42 on 22 December 2026.
 
@@ -76,7 +76,7 @@ One: the steel bracelet, with all its links as sold. The wrist view takes links 
 - The hands follow the reader's clock. The 8210 makes 21,600 beats an hour, so the seconds hand steps six times a second.
 - The date disc turns at midnight. The date is read through the lens.
 - The balance swings and the rotor hangs, turning as the watch is turned. A press on the back glass spins the rotor.
-- The options panel changes dial, hands and lens; case, bracelet and movement stay as they are.
+- The Configure panel changes dial, hands and lens; case, bracelet and movement stay as they are.
 - With the clock pinned (`&time=`) nothing moves, and the rotor is held to the lower left so that the balance shows.
 
 ## Lume
@@ -109,3 +109,18 @@ The watch keeps the site's light and sets none of its own. The checks were run i
 - The heights of the movement's smaller parts. The rotor, the train bridge and the main plate are Miyota's drawing of the 8215, a sister calibre.
 - The width of the clasp's upper blade, and the shape of the opening over the barrel where the rotor hides it.
 - Pins on the side of the bracelet away from the crown: no picture shows it, so it is plain.
+
+## Known faults
+
+- In the wrist view the clasp's cover ripples a little along its edge. The kit bends every corner to the bracelet's inside line, and on
+  this watch the folded blades' hinge stands further in than the links beside it, as on the real clasp. A clasp moved as one stiff piece
+  would cure it; that is a change to the kit, so it is not made here.
+- No photograph shows the movement under the heavy side of the rotor, from about 11 to 1 o'clock seen from behind. Bridge and plate run on
+  plainly there, and that ground shows when the rotor hangs.
+- The tiny square code on the balance bridge cannot be read on any picture and is left out.
+- The two numbers on the back are those of the maker's own picture; every watch sold has its own.
+
+## Not done
+
+- The clasp does not open and the crown does not pull out.
+- The 37 mm Tsuyosa and the two-tone versions are other cases and are not among the options.

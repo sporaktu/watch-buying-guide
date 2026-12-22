@@ -131,11 +131,11 @@ function quarter(mx, my, scoop, out) {
   const low = [flankX(footY1), ...steps(xF, notchHalf, 6)].map(x => [x, endY(x), underAt(x, endY(x))]), tip = [[notchHalf, lugY, D.tipZ], [flankX(lugY), lugY, D.tipZ]];
   out.turned.push(wall(turn([...low, ...tip].map(p => v3(p[0] * mx, p[1] * my, p[2])))));
 
-  // The notch: its side wall, and half of its inner end.
+  // The notch: its side wall, and half of its inner end. Both face into the notch: seen when the bracelet is hidden.
   const n = [[notchY, topAt(notchY)], [notchY, D.flankZ], [at(D.footRiseR, notchHalf), D.flankZ], [bend[1], underAt(...bend)], [lugY, D.tipZ]].map(([y, z]) => v3(notchHalf * mx, y * my, z));
-  out.turned.push(wall(turn(n).slice(), 0.5));
+  out.turned.push(wall(turn(n.reverse()), 0.5));
   const e = [[0, topAt(notchY)], [0, D.flankZ], [notchHalf, D.flankZ], [notchHalf, topAt(notchY)]].map(([x, z]) => v3(x * mx, notchY * my, z));
-  out.turned.push(wall(turn(e), 0.4));
+  out.turned.push(wall(turn(e.reverse()), 0.4));
 }
 
 /** The scoop for the crown, on the straight side below 3 o'clock, all in the quarter's own mirrored frame (y counted towards the lug). */
