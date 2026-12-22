@@ -24,8 +24,9 @@ const PROFILE = [15.9, 16.4, 17, 18, 18.6, 19.5, 20.3, 21, 21.6, 22.1, 22.5, 22.
 const [END_R, END_Z] = PROFILE[PROFILE.length - 1];      // where it ends, upright; the small slope under the tip starts here
 const SLOPE = 0.67;                     // NOT IN DIMS: that slope, mm inward for each mm down (work/side-top.png, side-bot.png)
 // NOT IN DIMS: height of the crisp edge between brushed top and flank along a lug, [y, z], both lugs averaged on the dealer's
-// side view (28.2 px a mm, y 23 at rows 585 and 605, z 6.1 at column 170). dims.js flankEdge() lies 0.5 to 1.1 mm lower. The
+// side view (28.2 px a mm, y 23 at rows 585 and 605, z 6.1 at column 170). dims.js flankEdge() lies 0.5 to 1.2 mm lower. The
 // edge here comes from the turned top and the outline (inset1); this is what it is checked against.
+// Nothing was read inside y 12.9: the first point only holds there.
 const EDGE = curve([[12.9, 5.15], [14.9, 5.0], [16.35, 4.7], [17.5, 4.28], [18.6, 3.85], [19.6, 3.3], [20.4, 2.7], [21.1, 1.9], [21.7, 1.0], [22, 0]]);
 // NOT IN DIMS: the lugs hang a little lower than the case's underside: z -1.4 at y 15, -1.75 at y 20 (same pictures).
 const DROP = 0.15;
@@ -241,7 +242,8 @@ function cutAtSlope(row, nor = null) {
 
 // ------------------------------------------------------------------------------------------- the outlines
 
-/** Half the case's width at y, with the lug's outer corner eased as in the maker's front (dims.js: LUG_CORNER). */
+/** Half the case's width at y. NOT IN DIMS: past y 20.4 the lug's outer corner is eased by up to 0.13 mm, by eye on the maker's
+ *  front (work/case/gr_tr.png); dims.js has a sharp LUG_CORNER there. */
 const outerX = (y) => { const a = Math.abs(y), k = Math.max(0, a - 20.4); return (a <= 21.4 ? flankX(a) : flankX(21.4) - 0.48 * (a - 21.4)) - 0.13 * k * k; };
 const MARKS = [21.9, 21.4, 21, 20.5, 20, 19, 18, 16, 14, 12, 10, 8, 6, 4, 2, 0];
 const outer = (y) => [outerX(y), y];
@@ -249,7 +251,7 @@ const wallDir = [-Math.cos(AX), -Math.sin(AX)];      // along the slot's walls, 
 /** A point given along the crown's axis (u) and square to it (v, toward 12). */
 const inSlot = (u, v, z) => z === undefined ? [u * Math.cos(AX) - v * Math.sin(AX), u * Math.sin(AX) + v * Math.cos(AX)] : [...inSlot(u, v), z];
 const uOf = (p) => p[0] * Math.cos(AX) + p[1] * Math.sin(AX), vOf = (p) => -p[0] * Math.sin(AX) + p[1] * Math.cos(AX);
-/** The last point of a guard's outline, moved onto the slot's wall. */
+/** The last point of a guard's outline, moved onto the slot's wall. NOT IN DIMS: GUARD_TOP and GUARD_LOW end a little beside it. */
 const onWall = (p, side) => inSlot(uOf(p), side * D.recessHalf);
 
 // NOT IN DIMS: how far inside the outline the brushed top's edge runs, [y, mm]: maker's front, work/case/gr_tr.png and gr_nine.png.
