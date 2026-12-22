@@ -1,6 +1,6 @@
-// What's new: the tab on the top left edge of the dial's frame (a bell and its name), and the notes it opens in a modal (data/releases.json, one entry per
-// merge to main, newest first). The bell shows a dot until the reader has opened the newest entry. Only the newest
-// entry's id is needed for the dot, and data/index.json carries it; the notes themselves load the first time the bell is
+// What's new: the small link at the foot of the 3D section, and the notes it opens in a modal (data/releases.json, one entry per
+// merge to main, newest first). The link shows a dot until the reader has opened the newest entry. Only the newest
+// entry's id is needed for the dot, and data/index.json carries it; the notes themselves load the first time the link is
 // pressed, or as soon as the pointer or the keyboard reaches it.
 import { data, versions } from './data.js';
 
@@ -59,7 +59,7 @@ export function start(){
   close.addEventListener('click', () => set(false));
   // A click on the dimmed backdrop lands on the dialog element itself; clicks on its content land on children.
   box.addEventListener('click', e => { if (e.target === box) set(false); });
-  // Fires for the close button, the backdrop and Escape alike; the browser returns focus to the bell.
+  // Fires for the close button, the backdrop and Escape alike; the browser returns focus to the link.
   box.addEventListener('close', () => btn.setAttribute('aria-expanded', 'false'));
   return () => set(true);
 }
