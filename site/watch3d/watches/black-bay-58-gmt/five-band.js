@@ -15,7 +15,7 @@ export const FIVE = {
   segments: 17,         // [R] per half: eight outer links on each side, counted on two pictures (one shows nine at 12)
   head: 21,             // [R] half the clasp, pin to pin: 41.1 over all on the flat picture, whose cover ends 2.8 short of the pin
   heading0: -56 * DEG,  // [E] the first segment goes on down the line of the end link
-  pin0: [22.135, 0.055],  // (y, z) of the end link's pin; solveFive() derives it, this is its value
+  pin0: [22.241, 0.264],  // (y, z) of the end link's pin; solveFive() derives it, this is its value
   pinBaseY: 23.6,       // [E] where along the lugs' line the first pin is hung: the first link then starts at the lug's tip
   topGap: 0.04,         // [E] the end link's top lies this far under the lugs' line
   widthLug: 19.85,      // [R] 20.3 on the picture, where the link stands clear of the lugs; kept inside their 20 here
@@ -28,7 +28,7 @@ export const FIVE = {
   rowGap: 0.07,         // [E]
   endGap: 0.13,         // [R] a hair more than on the Chrono's shorter links
   maxTurn: 30 * DEG,    // [E] links this round at both ends turn much further before they touch
-  base: 0.32, peak: 0.24, spread: 0.2, second: 0.25, peak2: 0.8, spread2: 0.16,    // [E] the wrist's shape
+  base: 0.3, peak: 0.7, spread: 0.2, second: 0.15, peak2: 0.8, spread2: 0.14,    // [E] the wrist's shape
   claspWidth: 19.7,     // [R] 557 px
   claspR: 80,           // as the three-link bracelet's
   claspOut: 2.35,

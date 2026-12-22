@@ -42,9 +42,13 @@
   ]
  },
  "black-bay-58-gmt": {
-  "amount": 5525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11",
+  "versions": {
+   "M7939G1A0NRU-0001": {"amount": 5525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11"},
+   "M7939G1A0NRU-0002": {"amount": 5275, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11"},
+   "M7939G1A0NRU-0003": {"amount": 5650, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11"}
+  },
   "market": [
-   {"grey": {"low": 4690, "high": 5060, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}, "used": {"low": 4595, "high": 5095, "basis": "asking", "count": 5, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}}
+   {"for": "the three-link bracelet", "match": {"band": "rivet"}, "grey": {"low": 4690, "high": 5060, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}, "used": {"low": 4595, "high": 5095, "basis": "asking", "count": 5, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}}
   ]
  },
  "black-bay-chrono": {

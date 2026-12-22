@@ -41,7 +41,7 @@ function paint(g, grey) {
 }
 
 /** A filler, dark unless told otherwise: the polygon pushed from xa to xb. */
-function filler(poly, xa, xb, grey = 0.06) {
+export function filler(poly, xa, xb, grey = 0.06) {
   const e = extrude(poly, xb - xa, { center: (xa + xb) / 2 });
   return paint(merge([e.skin, e.capA, e.capB]), grey);
 }
@@ -49,7 +49,7 @@ function filler(poly, xa, xb, grey = 0.06) {
 // --- side profiles of the end link, in the watch's own (y, z) ----------------------------------------------------------
 
 /** Points on the line TOP_DEPTH under the lug top from y0 to y1, evenly spaced along the curve, not along y. */
-function topLine(y0, y1, step = 0.3) {
+export function topLine(y0, y1, step = 0.3) {
   const fine = [];
   for (let i = 0; i <= 600; i++) fine.push(underLugTop(y0 + (y1 - y0) * i / 600, TOP_DEPTH));
   const out = [fine[0]];
@@ -62,7 +62,7 @@ function topLine(y0, y1, step = 0.3) {
   return out;
 }
 
-function endProfiles() {
+export function endProfiles() {
   const pin = BAND.pin0, floor = (y) => lugUnder(y) + FLOOR;
   const clear = ([y, z]) => {
     const dy = y - pin[0], dz = z - pin[1], d = Math.hypot(dy, dz);
@@ -157,7 +157,7 @@ function thin(poly, ends) {
 }
 
 /** One bar. open: the side (-1, +1) that is the bracelet's own polished flank, 0 for none. */
-function bar(full, ends, x0, x1, { open = 0, uRef, sideGrey = 0.8 }) {
+export function bar(full, ends, x0, x1, { open = 0, uRef, sideGrey = 0.8 }) {
   const poly = thin(full, ends);
   const bright = sideBright(BEVEL, DOME, { n: 6, rings: 3 }), hair = sideHair(HAIR);
   const fn = (x) => (typeof x === 'function' ? x : () => x);
