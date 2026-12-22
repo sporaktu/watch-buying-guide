@@ -179,13 +179,13 @@ while ours cuts it. Its height is 6.3 in both.
 
 ## Measures
 
-14 files, 2,871 lines. On the page: 523,156 triangles and 81 draw calls with the shadow pass, 57 geometries, 17 textures, 0 warnings.
+14 files, 2,910 lines. On the page: 524,740 triangles and 77 draw calls with the shadow pass, 53 geometries, 17 textures, 0 warnings.
 
 | Part | Triangles | Allowed |
 |---|---|---|
-| Mesh, end bars, eyelets | 244,728 | none set |
+| Mesh, end bars, eyelets | 244,744 | none set |
 | Bezel and crystal | 60,326 | 90,000 |
-| Case, crown, valve | 45,020 | 90,000 |
+| Case, crown, valve | 45,796 | 90,000 |
 | Dial | 39,480 | 60,000 |
 | Case back | 29,937 | 60,000 |
 | Hands | 4,220 | 25,000 |
@@ -201,11 +201,13 @@ RTX 5090, OpenGL ES 3.2).
 - `checkDims()`: nothing wrong; seen to fail with the minute hand 0.1 mm too close to the hour hand.
 - `node tools/watch3d-loopcheck.mjs . seamaster-007`: PASS; seen to fail with `segments=3`.
 - Every shape of the mesh and the clasp in node: no bad numbers, no triangle wound against its normal.
-- The bezel under a real pointer: 60° anticlockwise turns it 60°; 70° clockwise moves nothing; 11.5° anticlockwise settles on
+- The bezel under a real pointer, before the last change, which only shaded the ground round the crown's sign: 60° anticlockwise turns it 60°; 70° clockwise moves nothing; 11.5° anticlockwise settles on
   three clicks (9°); a plain press gives one click (3°); the same drag on the numerals turns the watch and not the ring.
 - The live clock: hands right against the time of the computer in two pictures four seconds apart.
 - Six strict views at twice the size in the studio light, in the display-case light and by night: exit 0 each, no warnings.
 - Eleven named close-ups in the studio light and in the display-case light: exit 0.
+- The wrist view from its three cameras and at dusk, with a 193 mm wrist: exit 0, and the weave holds together. Its fit was
+  also run in node for wrists of 130, 160 and 230 mm.
 - `tools/watch3d-console.mjs`: no console message, no failed request.
 - Ready 2.1 s after the page is asked for, and 60 frames a second while it is turned in the display-case light, the most the
   display gives, on the same card with other builds at work.
