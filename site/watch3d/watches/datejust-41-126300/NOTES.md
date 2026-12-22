@@ -112,7 +112,13 @@ crown reach within 0.5%, tip to tip of the lugs 46.5 mm against 47.0. The case b
 
 ## Checks run on the finished watch
 
-@@CHECKS@@
+- Six views, strict, at double scale: no message in the console, no warning, no failed request. The same at night.
+- `checkDims()` finds nothing and has been seen to fail; the bracelet check passes (33 degrees at the steepest joint) and has been seen to
+  fail with three links.
+- The GMT-Master II draws the same 736,705 triangles in 253 calls as before.
+- On the page: opens from its address in 2.3 s, all six views, a drag, the night button, 60 frames a second (RTX 5090); the flat dial and
+  `&gl=0` load with a clean console.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
 
 ## Not checked
 
