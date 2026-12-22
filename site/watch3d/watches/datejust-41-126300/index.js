@@ -101,7 +101,8 @@ export async function build({ M, renderer, frozen = false, model }) {
       if (o.geometry && !gone.has(o.geometry)) drop(o.geometry);
       for (const m of [].concat(o.material || [])) {
         if (shared.has(m) || gone.has(m)) continue;
-        for (const t of Object.values(m)) if (t && t.isTexture && !gone.has(t)) drop(t);
+        // not a room it mirrors (a render target): that is the display case's, or goes with the part that made it
+        for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture && !gone.has(t)) drop(t);
         drop(m);
       }
     });
