@@ -23,6 +23,8 @@ export const D = {
   cutEndX: 9.65,        // [R] ...and at the end
   cutFlankY: 16.3,      // [R] its edge on the flank starts here at the top...
   cutFlankDrop: 0.8,    // [R] ...and is this much lower than the slope at the end
+  notchHalf: 6.06,      // [R] the notch in each slope for the first centre piece: half its width...
+  notchDeep: 2.51,      // [R] ...and how far it reaches in from the end face, along the slope; it goes right through
   openR: 15.15,         // [R] round opening in the underside for the back
   boreR: 13.3,          // [E] hole for dial and movement, from the back up to the top
   // --- crown (case.js) ---
@@ -118,6 +120,7 @@ export function checkDims() {
   need(D.cutTopX < flankX(D.creaseY) - 0.3 && D.cutEndX < flankX(D.endY) - 0.3, 'the cut corner is not inside the flank');
   need(flankX(D.endY) > 10.1, 'the case is narrower at its end than the bracelet');
   need(lowZ < -0.3 && lowZ > D.backZ && lowY > D.openR + 2, `the end face ends at y ${lowY.toFixed(2)}, z ${lowZ.toFixed(2)}`);
+  need(D.endY - D.notchDeep * COS > D.creaseY + 1 && D.notchHalf < D.cutEndX - 2, 'the notch leaves the slope');
   need(D.openR < flankX(0) - 1 && D.backR < D.openR && D.backFieldR < D.backR && D.boreR < D.openR, 'the back and its opening are out of order');
   need(D.bezelZ0 > D.caseTop + 0.02 && D.bezelZ0 < D.bezelSkirtZ && D.bezelSkirtZ < D.bezelTop, 'the bezel heights are out of order');
   need(D.bezelR0 < D.bezelTopR && D.bezelTopR < D.facetApexR && D.facetApexR < D.bezelR, 'the bezel radii are out of order');

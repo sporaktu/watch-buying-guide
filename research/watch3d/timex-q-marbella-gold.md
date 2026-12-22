@@ -68,9 +68,11 @@ Side, `ref/maker/w3.png` (camera at 3 o'clock, so 12 is on the right): 13.56 px 
   one. 6 o'clock half: 9 and a half one. The clasp's pins are 13.3 apart, its middle about 3.4 towards 6.
 
 Bracelet, `ref/maker/w1.png`, `w4.png` (17.2 px to the mm at the clasp), `w6.png`: width 20.2 at the case, 15.5 at the clasp, narrowing
-evenly over about eight links. Centre pieces 12.0 wide at the case, 9.75 at the clasp, 4.7 long: across each joint, 1.9 towards
-the case and 2.8 towards the clasp, with a cut slope 0.8 long at the end nearer the case and an open slot of 0.7 at the other. A bar
-1.7 long joins the two legs of each link (so the link is an H). All brushed lengthwise.
+evenly over about eight links. Centre pieces 12.0 wide at the case, 9.75 at the clasp, 5.0 long, each in a window across
+its joint that reaches 2.7 towards the case and 2.8 towards the clasp (measured along the slope of the links, not straight across the
+picture). Both ends are cut to a slope 0.8 long; the end that faces the camera shows it lit, the other shows as a dark slot, and these swap
+over between `w1.png` and `w6.png`. The first piece fits close in a notch in the case, 1.9 deep seen from the front. A bar 1.6 long joins the
+two legs of each link (so the link is an H). All brushed lengthwise.
 
 Clasp, `w4.png`, `w3.png`, `w6.png`: cover 10 long, 15.8 wide, 3.75 deep, engraved TIMEX (11.8 wide, 2.15 high); a curved button 5.5 long
 standing out 1.6 on each side; the wide end pieces beside it have a notch at each side where an arm of the blade holds a pin.

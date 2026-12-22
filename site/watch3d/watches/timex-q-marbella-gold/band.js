@@ -2,8 +2,9 @@
 // loop. Pure maths (no three.js, no canvas), so node checks it before a link is drawn.
 //
 // How the real one is laid out [R]: every link is an H, two legs a full pitch long and a cross bar between them. A separate
-// centre piece bridges each joint, reaching into the H on either side. It fits close at its end nearer the case, where its top
-// is cut to a slope, and leaves an open slot at its end nearer the clasp. Pin k here is joint k, in the middle of the
+// centre piece bridges each joint, lying in the window between the bars of the two H's. Both its ends are cut to a slope, so
+// where the band is seen at an angle the end facing the reader shows its slope, lit, and the other a dark slot; in the maker's
+// pictures those two swap over between the front and the back view. Pin k here is joint k, in the middle of the
 // legs' thickness; segment k is the H from joint k to joint k + 1; centre piece k lies across joint k. Joint 0 is where the
 // first legs meet the end of the case, and centre piece 0 sits in the notch there. The last segment of each half is the
 // solid end piece the clasp's arms hold (clasp.js), so the last pin is the clasp's own.
@@ -38,10 +39,13 @@ export const BAND = {
   half: 1.4,             // [R] half the thickness
   gap: GAP,
   centreLug: 12.0, centreClasp: 9.75,   // [R] width of the centre pieces, at the case and at the clasp
-  back: 1.9,             // [R] a centre piece reaches this far past its joint towards the case...
-  fore: 2.8,             // [R] ...and this far towards the clasp
-  slot: 0.7,             // [R] the open slot at that end, before the cross bar
-  cut: 0.8,              // [R] length of the sloping cut at the end nearer the case
+  windowBack: 2.7,       // [R] the window round a joint reaches this far towards the case, along the band...
+  windowFore: 2.8,       // [R] ...and this far towards the clasp; what is left of the pitch, 1.6, is the cross bar
+  back: 2.45,            // [R] a centre piece reaches this far past its joint towards the case (the first one 2.6)...
+  back0: 2.6,            // [R] ...because the first fits close in the notch of the case, and is not cut to a slope there
+  fore: 2.55,            // [R] ...and this far towards the clasp
+  cut: 0.8,              // [R] length of the sloping cut at each end...
+  cutDeep: 0.55,         // [E] ...and how far it goes down
   rowGap: 0.06,          // [E] between a leg and a centre piece
 };
 
@@ -135,7 +139,8 @@ export function solveBand(o = BAND) {
   }
   const dz = L12.seam[1] - L6.seam[1];
   if (Math.abs(dz) > 0.05) failures.push(`the clasp is not level: one half hangs ${dz.toFixed(3)} lower`);
-  if (o.back + o.fore + o.slot > o.pitch - 1.2) failures.push('no room for the cross bar between two centre pieces');
+  if (o.windowBack + o.windowFore > o.pitch - 1.2) failures.push('no room for the cross bar between two windows');
+  if (o.back > o.windowBack - 0.1 || o.fore > o.windowFore - 0.1) failures.push('a centre piece does not fit its window');
   const top = Math.max(...L12.turns.map(Math.abs), ...L6.turns.map(Math.abs));
   const summary = {
     failures,
