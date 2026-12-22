@@ -148,6 +148,9 @@ Unchanged: `about.light` is not used.
 - **Speed:** shows in 2 to 3 s; 60 frames a second at 2880 x 1800 while turning, slowest frame 16.8 ms (RTX 5090).
 - **Dial colour as rendered**, against [241 224 201] in Tudor's three-quarter picture: front [241 224 199], tipped 40 degrees
   and turned 40 degrees [241 221 194], at the key lamp's mirror angle [255 236 208]. All within 6 percent a channel.
+  That is the classic light. In the display case, which readers see, it is [241 220 192] at seven angles, within 5 percent.
+- **The `sparkle` tag on the dial and the hour dots:** `{ room: 'soft', strength: 1 }`. The case gives a matt part 0.56 of its
+  room, which left the dial [213 193 166], a tan 12 to 17 percent too dark, beside hands of [241 221 195].
 - **Front outline** against Tudor's picture: widths within 2.2 percent from the 6 o'clock lug tips up to y 13, then as told
   under Known faults. Dial print and markers within 0.11 mm.
 - **Bracelet:** largest joint turn 23.8 degrees, 160 mm round the pins, width 19.9 to 16.0 mm.
@@ -156,8 +159,7 @@ Unchanged: `about.light` is not used.
 
 In Chromium at 1440 x 900, scale 2, on an NVIDIA RTX 5090 through ANGLE, clock at 10:08:30 unless told otherwise.
 
-- Six views by day, by night and in the display-case light on both straps, strict: exit 0, 0 warnings (the case light needed
-  no `sparkle` tag: the dial stays readable, the satin calm, and the polished edge, crown and buckle flash). 15 close-ups on steel and 9 on fabric: 0 warnings.
+- Six views by day, by night and in the display-case light on both straps, strict: exit 0, 0 warnings. 15 close-ups on steel and 9 on fabric: 0 warnings.
 - `checkDims`, the bracelet loop and the strap's own check pass, and each was seen to fail with a spoiled figure.
 - The strap list switched steel, fabric, steel, three times round: every count returns to what it was and equals a fresh
   load. The same with the night view or the display case on, where the picture matches a fresh page to within 2 levels.
@@ -169,6 +171,8 @@ In Chromium at 1440 x 900, scale 2, on an NVIDIA RTX 5090 through ANGLE, clock a
 - GMT-Master II and Black Bay Chrono six views match their pictures from before this branch to within 1 level
   (compared before main brought the display-case button; since then, the same counts).
 - `tools/random-pick-check.mjs`, `tools/data.mjs --check`, `tools/embeds.mjs --check`.
+- Again on 22 December 2026, after the kit's new brushed steel, the display case as the default light and the wrist view:
+  six views and close-ups in both lights, the fabric strap in the case, both straps on the wrist: 0 warnings, same counts.
 
 Close-up cameras (`az,el,dist[,x,y,z]`): face 0,0,75; face-tip 0,40,75; face-turn 40,15,75; glare 30,-35,75; crown
 70,15,45,20,0,3; lug-top 25,40,55,12,20,3; lug-side 80,8,60,14,18,2; drape 90,0,190; drape-left -90,0,190; links-top
