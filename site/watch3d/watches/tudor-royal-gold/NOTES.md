@@ -1,5 +1,7 @@
 # Tudor Royal 40 mm, steel and yellow gold, champagne dial, ref. M2840D1A3-0002
 
+**Paused 2026-12-21 20:54 (review round 1, computer overheating):** points 1 to 5 are built and main (985531e) is merged; strict day, night, close-up and display-case runs pass; next: give the Side view a lower or farther camera so the loop clears the buttons, find out why the flat-dial check ended with exit 13, run the GMT-Master II comparison (cut off by the pause), renew Measures below, write the round's report. Delete this line then.
+
 ## Which watch
 The 2026 Royal in its 40 mm size: steel case and five-row bracelet, solid yellow gold bezel, champagne sunray dial with
 applied gold sticks, day at 12, date at 3, calibre MT5633. Sources, figures and their marks are in
