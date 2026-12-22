@@ -202,7 +202,7 @@ function innerFace(q, put) {
   return { face: g, lip, bore: merge(bore) };
 }
 
-function body(M, report, checks) {
+function body(M, F, report, checks) {
   const q = quarter(), flanks = [], tops = [], polished = [], faces = [], bores = [];
   const along = [0]; for (let i = 1; i < q.facet.length; i++) { const a = q.facet[i - 1][0], b = q.facet[i][0]; along.push(along[i - 1] + Math.hypot(b[1] - a[1], b[2] - a[2])); }
   // A little contact shade on the flank beside the crown's collar: the studio's reflections cannot show the crown there.
@@ -277,7 +277,7 @@ function body(M, report, checks) {
   checks.lugTip = g.map(n => +n.toFixed(2));
   if (Math.abs(checks.lugLength - 2 * D.lugTipY) > 0.05) report.warnings.push(`case: the lugs are ${checks.lugLength} tip to tip, not ${2 * D.lugTipY}`);
   return [
-    part(merge(flanks), M.brushedAO, 'case flanks'), part(merge(tops), M.brushed, 'lug tops'), part(merge([...polished, ...rim]), M.polished, 'case polish'),
+    part(merge(flanks), M.brushedAO, 'case flanks'), part(merge(tops), M.brushed, 'lug tops'), part(merge([...polished, ...rim]), F.pale, 'case polish'),
     part(merge(faces), M.satin, 'lug inner faces'), part(merge(wall), M.satin, 'case wall between the lugs'), part(merge(plate), M.satin, 'case top', { cast: false }),
     part(merge(bores), M.gasket, 'spring-bar holes', { cast: false }), part(inside, dark, 'case inside', { cast: false }),
   ];
@@ -287,7 +287,7 @@ function body(M, report, checks) {
 
 /** The crown, built along +Z with z the distance from the watch's middle, then laid along +X. Each flute is a V of 86
  *  degrees with a rounded floor; a cone cuts the teeth off at each end, so their ends show as points. */
-function crown(M) {
+function crown(M, F) {
   const R = D.crownR, n = D.crownTeeth, pitch = TAU / n, land = 0.035, soft = 0.17;
   const front = (r) => D.crownX1 - (r - D.crownDomeR) / (R - D.crownDomeR) * 0.3, back = (r) => D.crownX0 + (r - D.crownNeckR) / (R - D.crownNeckR) * 0.55;
   // half a flute from its floor to its crest: tangential t, radial r and the slope there
@@ -326,7 +326,7 @@ function crown(M) {
   const gap = lathe([[[D.crownNeckR - 0.2, D.crownX0 - 0.2], [D.crownNeckR - 0.2, D.crownX0 + 0.1]]], { segs: 64 });
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(teeth, M.polishedAO, 'crown teeth'), part(dome, M.polished, 'crown dome', { cast: false }), part(collar, M.satin, 'crown collar'), part(gap, M.gasket, 'crown gap', { cast: false }));
+  g.add(part(teeth, M.polishedAO, 'crown teeth'), part(dome, F.pale, 'crown dome', { cast: false }), part(collar, M.satin, 'crown collar'), part(gap, M.gasket, 'crown gap', { cast: false }));
   g.rotation.y = Math.PI / 2;
   g.position.z = D.crownZ;
   return g;
@@ -376,10 +376,10 @@ function crystal(M, checks) {
   return g;
 }
 
-export function buildCase({ M, report }) {
+export function buildCase({ M, F, report }) {
   const group = new THREE.Group(), checks = {};
   group.name = 'head';
-  group.add(...body(M, report, checks), crown(M), crystal(M, checks));
+  group.add(...body(M, F, report, checks), crown(M, F), crystal(M, checks));
   report.case = checks;
   return { group };
 }

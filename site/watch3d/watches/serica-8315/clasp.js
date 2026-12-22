@@ -73,7 +73,7 @@ function pits(aniso) {
   return t;
 }
 
-export function buildClasp({ M }) {
+export function buildClasp({ M, F }) {
   const group = new THREE.Group(), L = solveBand();
   const P = frameOf(L.plate, 1), K = frameOf(L.carriage, -1), S = frameOf(L.sleeve, -1);
   const polished = [], dark = [], blasted = [];
@@ -154,6 +154,6 @@ export function buildClasp({ M }) {
   const ground = new THREE.MeshPhysicalMaterial({ name: 'blasted', color: 0xb2b0ab, metalness: 1, roughness: 0.46, normalMap: pits(M.maxAniso || 1), normalScale: new THREE.Vector2(0.55, 0.55) });
   const dim = ground.clone(); dim.name = 'blasted, in shade'; dim.color.set(0x5c5a56);
   const deep = variant(M.dark, m => { m.color.set(0x0d0e10); });
-  group.add(mesh(merge(polished), M.polished, 'clasp', true, false), mesh(merge(blasted), ground, 'emblem ground'), mesh(shade, dim, 'emblem slots', false), mesh(lines, M.polished, 'emblem', false, false), mesh(merge(dark), deep, 'clasp gaps', false));
+  group.add(mesh(merge(polished), F.pale, 'clasp', true, false), mesh(merge(blasted), ground, 'emblem ground'), mesh(shade, dim, 'emblem slots', false), mesh(lines, F.pale, 'emblem', false, false), mesh(merge(dark), deep, 'clasp gaps', false));
   return { group };
 }

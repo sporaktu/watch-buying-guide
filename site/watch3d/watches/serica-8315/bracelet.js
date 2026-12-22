@@ -369,7 +369,7 @@ const HIDDEN_FROM = 19;
 const SHADE = `float wireShade = mix( 1.0, mix( 0.05, 1.0, smoothstep( -0.2, -0.02, vDeep ) ), wireNear() );
   reflectedLight.directSpecular *= wireShade; reflectedLight.indirectSpecular *= wireShade;`;
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, F, report }) {
   const group = new THREE.Group(), L = solveBand();
   reportBand(report, L);
   const dark = variant(M.dark, m => { m.color.set(0x141518); m.metalness = 0.75; m.roughness = 0.45; m.envMapIntensity = 0.45; });
@@ -381,14 +381,14 @@ export function buildBracelet({ M, report }) {
 
   for (const [name, side, next, turn] of [['A', 1, L.plate, 0], ['C', -1, L.sleeve, Math.PI]]) {
     const part = L[name], way = wayOf(part, side, next), hour = name === 'A' ? 12 : 6;
-    const link = mesh(endLink(), M.polished, `end link, ${hour}`, true, false), bar = mesh(barGeo(), M.brushed, `bar, ${hour}`);
+    const link = mesh(endLink(), F.pale, `end link, ${hour}`, true, false), bar = mesh(barGeo(), M.brushed, `bar, ${hour}`);
     const small = barDetail(), pins = mesh(small.steel, M.polished, `spring bar, ${hour}`, false, false), gaps = mesh(small.dark, dark, `end link gaps, ${hour}`, false);
     for (const m of [link, bar, pins, gaps]) { m.rotation.z = turn; group.add(m); }
     const block = blockGeo(part.block, side);
-    group.add(mesh(block.polished, M.polished, `block, ${hour}`, true, false), mesh(block.brushed, M.brushed, `block plate, ${hour}`, false), mesh(block.dark, dark, `block gaps, ${hour}`, false));
+    group.add(mesh(block.polished, F.clip, `block, ${hour}`, true, false), mesh(block.brushed, M.brushed, `block plate, ${hour}`, false), mesh(block.dark, dark, `block gaps, ${hour}`, false));
 
     const clips = part.clips.map((_, i) => lay(clipGeo(way.ends[i].map(a => -a * side), LEAN), way, i, 0.35));
-    group.add(mesh(merge(clips), M.polished, `clips, ${hour}`, false, false));
+    group.add(mesh(merge(clips), F.clip, `clips, ${hour}`, false, false));
     group.add(mesh(core(way, -0.4, way.length + 0.3), below, `mesh ground, ${hour}`));
 
     const out = [], far = [], inside = [];
