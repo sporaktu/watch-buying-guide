@@ -63,10 +63,11 @@ export const D = {
   crownIn: 20.55, crownHexOut: 22.85, crownOut: 23.4,   // where it starts, where the hexagon ends, the end disc's face
   crownDiscR: 2.25, stemR: 1.35,
 
-  // --- back [R] side and back pictures ---
-  backR: 17.7,          // the back's outer edge, in the case's underside
-  backFlatR: 15.9,      // the engraved disc; between them a broad polished slope
-  backSlopeZ: -0.15,    // the slope starts here
+  // --- back [R] side picture 03 and back picture 05, its camera fitted ---
+  backR: 17.7,          // [E] the opening in the case's underside; the lid's lip covers it
+  backRimR: 17.95,      // the lid's upright wall
+  backFlatR: 16.5,      // the engraved disc; between them a broad polished slope
+  backSlopeZ: -0.57, backFlatZ: -1.19,    // the slope starts and ends here; the disc's dome reaches backZ
 };
 
 /** Half the case's width at y, at the flank (the front's outline). Beyond the lugs' ends it runs on. */
@@ -103,9 +104,10 @@ export function checkDims() {
   need(Math.abs(D.topZ - D.backZ - D.thickness) < 0.02, `thickness is ${(D.topZ - D.backZ).toFixed(2)}, not ${D.thickness}`);
   need(Math.abs(2 * D.lugTipY - 50) < 0.01, `lug to lug is ${2 * D.lugTipY}, not 50`);
   const up = (names) => { for (let i = 1; i < names.length; i++) need(D[names[i]] > D[names[i - 1]], `${names[i]} is not above ${names[i - 1]}`); };
-  up(['backZ', 'backSlopeZ', 'ringZ', 'dialZ', 'caseTopZ', 'bezelFootZ', 'bezelBandZ', 'glassLowZ', 'glassTopZ', 'topZ']);
+  up(['backZ', 'backFlatZ', 'backSlopeZ', 'ringZ', 'dialZ', 'caseTopZ', 'bezelFootZ', 'bezelBandZ', 'glassLowZ', 'glassTopZ', 'topZ']);
   up(['markIn', 'dialR', 'tickIn', 'squareIn', 'tickOut', 'ringOut', 'glassR', 'bezelLipR', 'bezelIn', 'boltR', 'bezelFlatR', 'bezelR', 'caseR']);
   need(D.boltR + D.boltHole < D.bezelFlatR - 0.2 && D.boltR - D.boltHole > D.bezelIn + 0.2, 'a bolt runs over the edge of the bezel\'s flat');
+  need(D.backFlatR < D.backR && D.backR < D.backRimR && D.backRimR < D.caseR - 1, 'the back does not cover its opening, or runs out of the case');
   need(D.hourZ[0] - D.markTopZ >= 0.1, 'the hour hand has no air over the markers');
   need(D.minuteZ[0] - D.hourZ[1] >= 0.1, 'the minute hand has no air over the hour hand');
   need(D.secZ[0] - D.minuteZ[1] >= 0.1, 'the seconds hand has no air over the minute hand');
