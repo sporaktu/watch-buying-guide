@@ -93,6 +93,8 @@ The night colour was taken from Sinn's own night pictures.
   engraving are relief in the surface, not cut geometry.
 - The dial's sunburst is a direction map that spreads the room's reflection across the brushing. It is not painted on.
 - The crystal is two thin shells that only add light. Real sapphire would also bend the view a little at its edge.
+- The dark slot beside each lug on the end link's back is laid on, not cut in: a dark sheet 0.02 mm off the metal with the
+  spring bar's lit side as a strip on it. It stands 0.7 mm nearer the case than on Sinn's picture.
 - The bezel and pushers answer to unseen shapes slightly larger than they are, so that a finger can find them.
 
 ## Light
@@ -115,7 +117,6 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 
 ## Known faults
 
-- From behind, Sinn's end link has a dark slot beside each lug, for the quick-release bar; ours is plain there.
 - The crown's dome mirrors the stage's separate lamps where Sinn's picture shows one soft gradient.
 - In the studio light the satin flank seen from 3 o'clock is mid-grey; Sinn's side picture is lit nearly white.
 
@@ -126,7 +127,7 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 
 ## Measures
 
-3,690 lines of code in 18 files. On the bracelet the stage counts 696,362 triangles with the shadow pass, 146 draw calls and
+3,717 lines of code in 18 files. On the bracelet the stage counts 696,810 triangles with the shadow pass, 146 draw calls and
 16 textures; on the cordovan strap 473,450, 144 and 20.
 
 | Part | Triangles, without the shadow pass | Meshes |
@@ -137,7 +138,7 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 | Hands | 5,561 | 20 |
 | Movement | 51,246 | 30 |
 | Case back | 21,032 | 6 |
-| Bracelet | 175,304 | 6 |
+| Bracelet | 175,592 | 6 |
 | Clasp | 46,516 | 3 |
 | Cordovan strap | 64,756 | 5 |
 | Pin buckle | 32,824 | 2 |

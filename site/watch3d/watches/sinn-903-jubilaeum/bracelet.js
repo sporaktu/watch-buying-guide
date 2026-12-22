@@ -47,6 +47,7 @@ const FLOOR_UP = 0.08;      // [E] its underside lies this far above the lugs' u
 const TAB_FLOOR = 0.35;     // [E] the satin tabs are shallow: a dark recess under them, as on the back render
 const TAB_R = 0.4;          // [E]
 const BLOCK_Y = 21.95, BLOCK_R = 1.1;   // [E] foot of the block's outer end
+const SLOT_Y = [19.2, 20.8];   // [R] back render: 19.9 to 21.5, kept clear of the block's rounded foot
 
 /** How far row i's seams are shifted along the band at x (minus: towards the case). */
 export function leanAt(i, x) {
@@ -314,15 +315,40 @@ function endLay(B, i) {
   };
 }
 
-/** The two hooked tabs that hold the end link under the lugs, seen on the back render at x 11.0 to 12.3, y 17.0 to 18.7. */
+/**
+ * The two hooked tabs that hold the end link under the lugs, seen on the back render at x 11.0 to 12.3, y 17.0 to 18.7: flat
+ * plates that follow the lugs' sloping undersides, 0.06 proud of them.
+ */
 function hooks() {
-  const out = [], z0 = -lugUnder(18.7) + 0.06, r = 0.45;
+  const out = [], y0 = 17.05, y1 = 18.7, r = 0.45, tilt = (lugUnder(y1) - lugUnder(y0)) / (y1 - y0);
   for (const side of [-1, 1]) {
-    // drawn facing +Z and turned half a turn about Y, so that it faces the wrist
-    const c = [[10.0, 17.05, 0.05], [12.2, 17.05, r], [12.2, 18.7, r], [10.0, 18.7, 0.05]].map(([x, y, q]) => [-side * x, y, q, 5]);
-    const g = bevelPlate(roundCorners(side > 0 ? c.reverse() : c), z0 - 0.75, z0, 0.1, { under: true });
+    // drawn facing +Z and turned half a turn about Y, so that it faces the wrist; then leaned to the lug's slope
+    const c = [[10.0, y0, 0.05], [12.2, y0, r], [12.2, y1, r], [10.0, y1, 0.05]].map(([x, y, q]) => [-side * x, y, q, 5]);
+    const g = bevelPlate(roundCorners(side > 0 ? c.reverse() : c), -0.7, 0, 0.1, { under: true }).rotateY(Math.PI);
+    g.applyMatrix4(new THREE.Matrix4().set(1, 0, 0, 0, 0, 1, 0, 0, 0, tilt, 1, lugUnder(y0) - 0.06 - tilt * y0, 0, 0, 0, 1));
     g.deleteAttribute('uv');
-    out.push(fit(g.rotateY(Math.PI), 0.9));
+    out.push(fit(g, 0.9));
+  }
+  return out;
+}
+
+/**
+ * The dark slot at the outer edge of each outer finger, where the spring bar's end shows, seen on the back render 2.5 long
+ * and 1.6 wide. Laid on, not cut in: a dark sheet 0.02 off the underside with the bar's lit side as a strip on it.
+ */
+function slots() {
+  const sheet = (xa, xb, ya, yb, off) => {
+    const n = 8, pos = [], idx = [];
+    for (let i = 0; i <= n; i++) { const y = ya + (yb - ya) * i / n, z = lugUnder(y) + FLOOR_UP - off; pos.push(xa, y, z, xb, y, z); }
+    for (let i = 0; i < n; i++) { const a = 2 * i; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }   // facing the wrist
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    return g;
+  };
+  const out = { dark: [], satin: [] };
+  for (const [xa, xb] of [[-10.85, -8.4], [8.4, 10.85]]) {
+    out.dark.push(fit(sheet(xa, xb, SLOT_Y[0], SLOT_Y[1], 0.02)));
+    out.satin.push(fit(sheet(xa, xb, SLOT_Y[0] + 0.75, SLOT_Y[1] - 0.3, 0.04), 0.4));
   }
   return out;
 }
@@ -361,6 +387,7 @@ export function buildBracelet({ F, report } = {}) {
     drawn.push({ i, k: tab ? -2 : -1, s0: E.sIn, s1, prof, lay: endLay(B, i) });
   }
   add({ satin: hooks() });
+  add(slots());
 
   // --- behind the seams: pins in the gaps, dark sheets in the hairlines
   const hair = [-5.775, -1.925, 1.925, 5.775];

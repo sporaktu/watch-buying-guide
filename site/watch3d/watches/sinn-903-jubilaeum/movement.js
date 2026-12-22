@@ -37,8 +37,8 @@ export function buildMovement({ M, F, chrono, frozen, report }) {
   // --- the finishes. Palladium-plated bridges: a warm grey. The tones are set by the pictures they give, not by the metal's
   // own colour: the room behind the watch is bluer than Sinn's studio, and a neutral grey comes out blue in it.
   const PLATED = 0xd8d4cc;
-  const perlage = K.perlage({ pitch: 1.02, spot: 0.98, color: PLATED, dish: 0.15, relief: 0.05, tone: 0.12 });
-  const deck = K.stripes({ width: STRIPE, angle: 90 * DEG, dish: 0.07, color: PLATED, centre: [1, 0], relief: 0.06, tone: 0.14 });
+  const perlage = K.perlage({ pitch: 1.02, spot: 0.98, color: PLATED, dish: 0.09, roughness: 0.36, relief: 0.05, tone: 0.12 });
+  const deck = K.stripes({ width: STRIPE, angle: 90 * DEG, dish: 0.035, color: PLATED, roughness: 0.32, centre: [1, 0], relief: 0.06, tone: 0.14 });
   const satinA = K.brushed({ angle: 62 * DEG, color: 0xd4d0c8 }), satinB = K.brushed({ angle: 38 * DEG, color: 0xd4d0c8 });
   const grain = K.grain({ color: 0xaca8a1, ownCentre: true, relief: 0.03, tone: 0.06 });
   const matt = new THREE.MeshStandardMaterial({ color: 0x918e88, metalness: 1, roughness: 0.5 });        // sandblasted steel levers
@@ -229,7 +229,7 @@ export function buildMovement({ M, F, chrono, frozen, report }) {
     for (const [cx, cy] of [[-6.95, -2.24], [6.97, -2.42]]) { five(cx - 1.12, cy); nought(cx, cy); nought(cx + 1.12, cy); }     // [R]
     for (const poly of script(7.76, {})) { x.beginPath(); poly.forEach(([px, py], i) => x[i ? 'lineTo' : 'moveTo'](px - 0.48, py - 6.92)); x.closePath(); x.fill(); }
     const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = M.maxAniso;
-    const printed = K.stripes({ width: STRIPE, angle: 90 * DEG, dish: 0.07, color: PLATED, centre: [1, 0], relief: 0.06, tone: 0.14, map, engrave: 0.012 });
+    const printed = K.stripes({ width: STRIPE, angle: 90 * DEG, dish: 0.035, color: PLATED, roughness: 0.32, centre: [1, 0], relief: 0.06, tone: 0.14, map, engrave: 0.012 });
     rotor.add(mesh(planarUV(blade.top, H), printed, 'rotor blade'));
     // the heavy rim, sprung from the blade by a sloping step: its broad face grained outward, a darker bevel outside
     const S = { segs: 120, phi0: Math.PI, phiLen: Math.PI };
