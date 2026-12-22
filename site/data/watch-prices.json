@@ -686,7 +686,9 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
- "timex-marlin": {"amount": 259, "by": "maker", "source": "Timex", "url": "https://timex.com/products/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900", "date": "2026-12-22"},
+ "timex-marlin": {"amount": 259, "by": "maker", "source": "Timex", "url": "https://timex.com/products/marlin-1965-reissue-hand-wound-34mm-leather-strap-watch-tw2r47900", "date": "2026-12-22", "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No listing could be read with a price and stock: Jomashop's page is out of stock and shows no price; Rubicon's shows $330 but no stock. Ashford and WatchNation refused (429)."}, "used": {"state": "unread", "date": "2026-12-22", "note": "WatchCharts, eBay and Chrono24 refused (403). Bob's Watches lists none."}}
+  ]},
  "tudor-royal-gold": {
   "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
   "market": [
