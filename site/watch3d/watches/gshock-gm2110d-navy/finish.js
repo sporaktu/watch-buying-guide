@@ -28,17 +28,21 @@ const GLSL = `
  * What the polished steel mirrors: light(d) for a direction d in the watch's axes, as GLSL. A STATED TRICK: the kit's studio is
  * dark on both sides, and this watch's cover is nearly all mirror that faces outwards.
  *
- * case: a photographer's white tent, as on Casio's own picture: bright above and all round, a narrow dark gap low down, where the
- * tent meets the table, so that every rolled edge gets a dark line, and a soft grey fall toward 6 o'clock. Nowhere black.
+ * case: a photographer's white tent, as on Casio's own picture: bright in front, a dark gap where the tent meets the table, so that
+ * every rolled edge gets a dark line, and behind the watch, which is what its upright flanks mirror from in front, a shade between
+ * two lights. The borders wave round the watch, so that a flat flank shows an edge crossing it. Nowhere black.
  * band: broad pale and grey bars across the bracelet, so that a tab or a chamfer always shows an edge between two tones.
  */
 const LIGHTS = {
   case: `${GLSL}
   float light( vec3 d ) {
-    float v = 0.8 + 0.2 * easeIn( - 0.2, 0.9, d.y ) - 0.4 * easeIn( 0.15, 0.8, - d.z );
-    v *= 1.0 - 0.7 * band( d.z, 0.1, 0.05, 0.09 );
-    v *= 1.0 - 0.5 * band( abs( d.y ), 0.46, 0.05, 0.12 ) * easeIn( 0.1, 0.4, d.z );
-    return v * ( 1.0 - 0.45 * band( abs( d.x ), 0.62, 0.06, 0.1 ) * easeIn( 0.0, 0.3, d.z ) );
+    float phi = atan( d.y, d.x ), z = d.z + 0.1 * sin( 3.0 * phi + 0.9 ) + 0.05 * sin( 7.0 * phi + 2.0 );
+    float v = 0.86 + 0.14 * easeIn( - 0.2, 0.9, d.y );                                             // the tent
+    v *= 1.0 - 0.74 * band( z, 0.12, 0.05, 0.08 );                                                 // its gap at the table
+    v *= 1.0 - 0.76 * easeIn( 0.3, 0.5, - z ) * ( 1.0 - 0.85 * easeIn( 0.62, 0.8, - z ) );         // the shade behind the watch,
+    v *= 1.0 - 0.5 * easeIn( 0.86, 1.0, - z );                                                     // the table's light under it, and its fall
+    v *= 1.0 - 0.5 * band( abs( d.y ), 0.46, 0.05, 0.12 ) * easeIn( 0.2, 0.45, d.z );
+    return v * ( 1.0 - 0.45 * band( abs( d.x ), 0.62, 0.06, 0.1 ) * easeIn( 0.2, 0.45, d.z ) );
   }`,
   band: `${GLSL}
   float light( vec3 d ) {
