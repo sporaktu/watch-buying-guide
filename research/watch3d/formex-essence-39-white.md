@@ -39,8 +39,8 @@ white grooved dial, blued hands and markers, on the solid-link steel bracelet wi
 | Bracelet | tapers to 18; clasp opens by 0, 3 or 6 without unlocking | [M] |
 | Bezel | brushed flat 15.0 to 17.5 radius, polished slope to 19.3 and 2.2 down, brushed upright band 0.5 | [R] |
 | Case screws | 13.3 out and 13.3 up from the centre; heads 2.5 across, socket 1.5 across flats | [R] |
-| Case outline | flank an arc of 26.6 radius to 8.8 from the middle, then straight to (13.8, 20.8), then to (10, 22.75) | [R] |
-| Case top | brushed shoulder at 5.85 to 5.7; the lugs' crease is an arc, y 18.0 beside the bracelet (maker's front) and about 13.6 on the flank (Fratello 7), so it is not concentric with the dial: radius 23.26 about a point 3 beyond the middle; lug faces fall 1.26 a millimetre outside it | [R] |
+| Case outline | flank an arc of 19.0 radius to 6.5 from the middle, then straight to (13.2, 20.8), then to (10, 22.75); measured on the maker's front (WatchTime's copy) and on Monochrome 6, which agree to about 0.1 as far out as 17 from the middle | [R] |
+| Case top | brushed shoulder at 5.85 to 5.7; the lugs' crease is an arc, y 18.0 beside the bracelet (maker's front) and about 13.4 on the flank as built (Fratello 7 reads 13.6 to 14), so it is not concentric with the dial: radius 21.21 about a point 0.7 beyond the middle; lug faces fall 1.30 a millimetre outside it | [R] |
 | Minute ring | from 13.05; ticks' middle on 13.9, bold ones from 13.65 to 14.45 and 0.27 wide, fine ones to 14.15 and 0.16 wide | [R] |
 | Grooves | 19, 1.366 apart, one through the centre, 0.36 wide with round ends | [R] |
 | Grooves cut short | the 4th and 5th above the middle 2.12 either side of it, the 3rd above 4.06, the 4th below 4.74, the 7th below 2.37, the 8th below 2.54 | [R] |

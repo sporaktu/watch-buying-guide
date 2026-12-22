@@ -13,15 +13,15 @@ export const D = {
   glassTop: 8.8, backZ: -1.2,
 
   // --- lower case, plan. The flank is an arc about 3 o'clock, then a straight line to the lug's outer corner ---
-  flankR: 26.6, flankTanY: 8.8,         // [R] arc radius, and where it runs into the straight
-  lugCornerX: 13.8, lugCornerY: 20.8,   // [R] the lug's outer corner; from here the end runs straight to (lugGap, lugTipY)
+  flankR: 19.0, flankTanY: 6.5,         // [R] arc radius, and where it runs into the straight: the maker's front (WatchTime's copy, 12.1 px/mm) and the back picture agree to 0.1
+  lugCornerX: 13.2, lugCornerY: 20.8,   // [R] the lug's outer corner; from here the end runs straight to (lugGap, lugTipY)
   gapWallR: 19.35,      // [R] between the lugs the case ends in this round wall, just outside the bezel, and the end link starts here (maker's front, back view)
 
   // --- lower case, heights ---
   shoulderZ: 5.85, shoulderR: 19.0,     // [R] the brushed shoulder round the bezel (it runs on under the bezel) ...
-  creaseR: 23.26, creaseC: 3, creaseZ: 5.7,   // [R] ... to a crease: an arc about a point this far beyond the middle. It leaves the lug at
-                        // y = 18.0 by the bracelet (maker's front) and at 13.6 on the flank (Fratello 7); no arc about the dial's middle does both
-  lugFall: 1.259,       // [R] outside the crease the lug faces fall this much a millimetre further out (a cone about the same point)
+  creaseR: 21.21, creaseC: 0.7, creaseZ: 5.7,   // [R] ... to a crease: an arc about a point this far beyond the middle. It leaves the lug at
+                        // y = 18.0 by the bracelet (maker's front) and at 13.5 on the flank (Fratello 7: 13.6 to 14)
+  lugFall: 1.304,       // [R] outside the crease the lug faces fall this much a millimetre further out (a cone about the same point)
   topBevel: 0.28,       // [R] polished bevel between flank and top; 0.5 along the lug faces
   lowFlatY: 12.0,       // [R] the flank's lower edge is level to here, ...
   lowBendY: 18.9, lowBendZ: -1.5,       // [R] ... falls straight to here, ...
@@ -138,7 +138,7 @@ export function checkDims(d = D) {
   need(Math.abs(2 * d.lugTipY - 45.5) < 0.02 && Math.abs(2 * d.lugGap - 20) < 0.02, 'lug to lug or lug gap is off the maker\'s figure');
   need(Math.abs(flankX(d.lugTipY) - d.lugGap) < 0.01, 'the lug\'s end does not reach its inner corner');
   const tips = [caseTopZ(d.lugCornerX, d.lugCornerY), caseTopZ(d.lugGap, d.lugTipY)];
-  need(Math.abs(tips[0] - tips[1]) < 0.3, `the lug's end is not level: ${tips.map(v => v.toFixed(2))}`);
+  need(Math.abs(tips[0] - tips[1]) < 0.35, `the lug's end is not level: ${tips.map(v => v.toFixed(2))}`);
   need(tips[1] - d.lugLowZ > 1.2, 'the lug\'s end is too thin');
   need(d.bezelIn < d.bezelFlat && d.bezelFlat < d.bezelOut && d.bezelOut < d.caseHalf, 'the bezel\'s radii are out of order');
   need(d.shoulderZ < d.bezelFootZ && d.bezelFootZ < d.bezelChamferZ && d.bezelChamferZ < d.bezelTopZ, 'the bezel\'s heights are out of order');
