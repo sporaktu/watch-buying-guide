@@ -77,9 +77,10 @@ The numerals, print, date and logo do not glow.
   so that the balance and its bridge show.
 - **The links are all a little different**: each is made for the turns of its own two joints, so the band is smooth. A real
   bracelet's links are alike.
-- **Polished steel parts mirror small painted rooms** (`finish.js`): the case's and links' flanks a pale tent, the centre links a
-  bright room with a dark line, the clasp's blades a darker shop, the lugs a white ceiling with a dark place beside the viewer
-  (the black reflection by the collar on Omega's front picture). In the kit's studio alone they went slate grey or black.
+- **Polished steel parts mirror small painted rooms** (`finish.js`): the case's and links' flanks a pale tent, the centre
+  links a bright room with a dark line, the clasp's polished blades and buttons a darker shop, the lugs a white ceiling with
+  a dark place beside the viewer (the black reflection by the collar on Omega's front picture). In the kit's studio alone
+  they went slate grey or black.
 - **The dial's lamps are held down** (`calm` in `finish.js`), so it keeps its silver as the watch turns.
 - **The blackened hands and markers cannot mirror a lamp's box at full strength** (`ceiling` in `finish.js`): without that, the slope
   facing the lamp went white against the silver dial and the minute hand looked half as wide. They are also only about half
@@ -126,11 +127,12 @@ they might be:
 
 ## Known faults
 
-- The brushed outer links go slate blue in the lower half of the Front view, where Omega's picture shows them pale. It is how
-  the kit's brushed steel mirrors the studio there, and it was not tuned around.
+- In the studio light (`?light=classic`) the brushed outer links below the case go slate grey in the Front view, where Omega's
+  picture shows them pale. It is how the kit's brushed steel mirrors the studio there, and it was not tuned around. In the
+  display case, which is what readers see, they are pale.
 - The case flank's brushing is a little coarser than Omega's.
 - The shaded edges of the dial's grooves and the sides of the markers are darker and bluer than in Omega's picture.
-- The movement: the waves have less contrast seen straight on, the jewels are flatter and pinker, the escape wheel shows more
+- The movement: the waves have less contrast seen straight on, the jewels are flatter, the escape wheel shows more
   gold and the shock spring is thinner than on the real one. The rim lettering is Jost squeezed to width.
 - In the frozen pictures the seconds hand stands over the date, so the 26 is half hidden.
 - The dial's colour was matched to one picture of this reference; its changes with angle follow photographs of the watch in
