@@ -1,7 +1,10 @@
-// The head without its dial: mid-case, lugs, beaded bezel, crystal, crown and pushers.
+// The head without its dial: mid-case, lugs, scalloped bezel, crystal, crown and pushers.
+// Shapes after Breitling's front, three-quarter and rolled pictures of the AB0139241C1A1, and the case macros in
+// aBlogtoWatch and Fratello (NOTES.md has the addresses).
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, lathe, extrude, roundPoly, planarUV, merge, xform } from '../../kit/geo.js';
+import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugUnder } from './dims.js';
+import { facets } from './applied.js';
 
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
   const m = new THREE.Mesh(geo, mat);
@@ -27,144 +30,231 @@ function midCase(M) {
   return [part(band, M.brushed, 'case band'), part(edges, M.polished, 'case chamfers'), part(flats, M.brushed, 'case flats')];
 }
 
-/** Side profile of a lug, [y, z], for y > 0. */
-export function lugProfile() {
-  const pts = [];
-  const tip = D.lugTipY;
-  for (let y = 11.5; y < tip - 0.55; y += 0.4) pts.push([y, lugTop(y), 0]);
-  pts.push([tip + 0.02, lugTop(tip) - 0.05, 1.0]);
-  pts.push([tip - 0.42, lugUnder(tip) - 0.02, 1.2]);
-  for (let y = tip - 1.3; y > 11.5; y -= 0.5) pts.push([y, lugUnder(y), 0]);
-  pts.push([11.5, lugUnder(11.5), 0]);
-  return roundPoly(pts, 0, 8);
-}
+// ---------------------------------------------------------------------------------------------
+// lugs
 
-/** Four lugs: polished tops and undersides with a chamfer, brushed flanks. */
-function lugs(M) {
-  const prof = lugProfile();
-  const inner = D.lugGap / 2, outer = D.lugOuter;
-  // The outer flank eases in toward the tip, as the lug leaves the round of the case.
-  const out = (y) => outer - 0.35 * Math.pow(Math.max(0, (y - 15) / 8.3), 1.4);
-  const skins = [], flanks = [];
-  for (const side of [1, -1]) {
-    const e = side > 0
-      ? extrude(prof, outer - inner, { edge: 0.3, x0: () => inner, x1: out, nx: 2 })
-      : extrude(prof, outer - inner, { edge: 0.3, x0: (y) => -out(y), x1: () => -inner, nx: 2 });
-    for (const turn of [0, Math.PI]) {
-      skins.push(xform(e.skin.clone(), { rz: turn }));
-      flanks.push(xform(e.capA.clone(), { rz: turn }), xform(e.capB.clone(), { rz: turn }));
-    }
-  }
-  return [part(merge(skins), M.polished, 'lug tops'), part(merge(flanks), M.brushed, 'lug flanks')];
+/** Value at t along a table of [t, value], smooth between the entries. */
+function along(table, t) {
+  let i = 0;
+  while (i < table.length - 2 && t > table[i + 1][0]) i++;
+  const p = (k) => table[Math.min(table.length - 1, Math.max(0, k))];
+  const [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)], w = c[0] - b[0], u = Math.min(1.2, (t - b[0]) / w);
+  const m0 = c === a ? 0 : (c[1] - a[1]) / (c[0] - a[0]) * w, m1 = d === b ? 0 : (d[1] - b[1]) / (d[0] - b[0]) * w;
+  const u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * m0 + (-2 * u3 + 3 * u2) * c[1] + (u3 - u2) * m1;
 }
+// The lug from the front, [y, x]: the ridge where the flat top meets the bevel, and the outer edge, which runs out of the
+// round of the case at y = 10 [R, to about 0.1 mm]. Then [y, drop]: how far the bevel falls [E, from the side macros].
+const RIDGE = [[9, 16.9], [10, 16.45], [12, 15.35], [14, 14.6], [17, 13.75], [19.6, 13.0], [22.5, 12.3], [23.1, 12.15]];
+const OUTER = [[9, 17.5], [10, 17.03], [12, 15.95], [14, 15.2], [17, 14.3], [19.6, 13.55], [21, 13.25], [22, 13.1], [23.1, 12.95]];
+const DROP = [[9, 0.3], [12, 0.45], [15, 0.7], [18, 0.95], [21, 1.1], [23.1, 1.15]];
+const LUG_FROM = 9.2, STATIONS = 48, SLANT = 1.1 / 2.1;
 
-/** Bezel: a ring of 56 rounded beads below a narrow polished rim, with the inner wall under the crystal. */
-function bezel(M) {
-  const n = D.beads, z0 = D.beadZ0, z1 = D.beadZ1;
-  const rows = 15, base = [];
-  for (let i = 0; i < rows; i++) base.push([19.45, z0 + (z1 - z0) * (i / (rows - 1))]);
-  const bead = (phi) => Math.pow(0.5 + 0.5 * Math.cos(n * phi), 0.5);
-  const swell = (t) => Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, t))), 0.45);
-  const beads = lathe([base], {
-    segs: n * 18,
-    mod: (r, z, phi, t) => {
-      const s = swell(t);
-      return [r + (D.beadValley - 19.45) * s + (D.beadTop - D.beadValley) * s * bead(phi), z];
-    },
-    shade: (r, z, phi, t) => 0.3 + 0.7 * Math.min(1, bead(phi) * 1.25) * (0.7 + 0.3 * swell(t)),
+/** One lug, for x > 0 and y > 0, then mirrored: polished top, bevel, end and underside, a flank brushed along the lug. */
+function lug(sx, sy) {
+  const inner = D.lugGap / 2;
+  // stations run square to the lug at the case and turn to lie along its slanted end at the tip
+  const y0 = (i) => LUG_FROM + (D.lugTipY - LUG_FROM) * (i / (STATIONS - 1));
+  const slant = (y) => SLANT * Math.pow(Math.min(1, Math.max(0, (y - 16) / (D.lugTipY - 16))), 1.5);
+  const on = (table, i) => {        // the point of an edge that lies on station i, as [x, y]
+    let y = y0(i), x = inner;
+    for (let k = 0; k < 12; k++) { x = along(table, y); y = y0(i) - slant(y0(i)) * (x - inner); }
+    return [x, y];
+  };
+  const edges = Array.from({ length: STATIONS }, (_, i) => {
+    const r = on(RIDGE, i), o = on(OUTER, i), drop = along(DROP, y0(i));
+    const hi = lugTop(o[1]) - drop, lo = lugUnder(o[1]);
+    return {
+      a: [inner, y0(i), lugTop(y0(i))], r: [...r, lugTop(r[1])], o: [...o, hi],
+      m: [o[0] - 0.02, o[1], (hi + lo) / 2], f: [o[0] - 0.09, o[1], lo + 0.45],
+      g: [o[0] - 0.18, o[1], lo + 0.17], h: [o[0] - 0.42, o[1], lo], b: [inner, y0(i), lugUnder(y0(i))],
+    };
   });
-  const rim = lathe([
-    [[18.4, D.bezelZ0], [19.45, D.bezelZ0], [19.45, z0]],
-    [[19.45, z1], [D.rimR, z1 + 0.03], [19.46, z1 + 0.2], [19.3, z1 + 0.42], [19.08, z1 + 0.6], [D.glassR, D.bezelZ1]],
-  ], { segs: 240 });
-  const wall = lathe([[[D.glassR, D.bezelZ1], [D.glassR, D.dialZ - 0.2]]], { segs: 200 });
+  const run = [0];
+  for (let i = 1; i < STATIONS; i++) run.push(run[i - 1] + Math.hypot(...[0, 1, 2].map(k => edges[i].o[k] - edges[i - 1].o[k])));
+  // a strip between rows of edge points, facing `out`; the normals are taken from the surface itself
+  const strip = (keys, out) => {
+    const build = (flip) => gridGeo(STATIONS, keys.length, (i, j, v) => {
+      const p = edges[i][keys[j]]; v[0] = sx * p[0]; v[1] = sy * p[1]; v[2] = p[2];
+    }, (i, j, v) => {
+      const p = edges[i][keys[j]], q = edges[i][keys[0]];
+      v[0] = run[i] / BRUSH_TILE; v[1] = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) / BRUSH_TILE;
+    }, { flip });
+    const g = build(false), n = g.attributes.normal, k = (STATIONS >> 1) * keys.length;
+    return n.getX(k) * sx * out[0] + n.getY(k) * sy * out[1] + n.getZ(k) * out[2] > 0 ? g : build(true);
+  };
+  const tip = edges[STATIONS - 1];
+  const end = ['a', 'r', 'o', 'f', 'g', 'h', 'b'].map(k => [sx * tip[k][0], sy * tip[k][1], tip[k][2]]);
+  const plain = (g) => g.toNonIndexed();
+  return {
+    polished: [
+      plain(strip(['a', 'r'], [0, 0, 1])), plain(strip(['r', 'o'], [1, 0, 0.6])),
+      plain(strip(['f', 'g', 'h'], [1, 0, -1])), plain(strip(['h', 'b'], [0, 0, -1])),
+      facets([sx * sy > 0 ? end.reverse() : end]),
+    ],
+    brushed: [strip(['o', 'm', 'f'], [1, 0, 0]), strip(['b', 'a'], [-1, 0, 0])],
+  };
+}
+
+function lugs(M) {
+  const all = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, y]) => lug(x, y));
+  return [
+    part(merge(all.flatMap(l => l.polished)), M.polished, 'lug tops and bevels'),
+    part(merge(all.flatMap(l => l.brushed)), M.brushed, 'lug flanks'),
+  ];
+}
+
+// ---------------------------------------------------------------------------------------------
+// bezel
+
+/** Height of the bezel's top at radius r: nearly flat, then rolling over to the outside. */
+function bezelTop(r) {
+  const u = Math.max(0, (r - D.bezelInR) / (D.beadTop - D.bezelInR));
+  return D.bezelZ1 + 0.03 - 0.05 * (1 - u) * (1 - u) - 0.55 * Math.pow(u, 3.2);
+}
+
+/** Bezel: a polished ring with 56 rounded grooves cut down its edge, satin inside, and the grey wall under the glass. */
+function bezel(M) {
+  const n = D.beads, step = TAU / n, R = D.beadTop, half = D.scallopHalf / R, low = 5.55;
+  // the outline of one groove and of the land after it, as [angle, radius] from the groove's middle
+  const groove = [], land = [];
+  for (let i = 0; i <= 14; i++) { const a = Math.PI * (i / 14); groove.push([-half * Math.cos(a), R - D.scallopDepth * Math.sin(a)]); }
+  for (let i = 0; i <= 5; i++) land.push([half + (step - 2 * half) * (i / 5), R]);
+  const lands = [], grooves = [], tops = [];
+  const wall = (line, at, rows, shade) => gridGeo(rows.length, line.length, (i, j, v) => {
+    const [a, r] = line[j], z = rows[i](r), rr = r - (z < low ? (low - z) * 0.8 : 0);
+    v[0] = rr * Math.cos(at + a); v[1] = rr * Math.sin(at + a); v[2] = z;
+  }, (i, j, v) => { v[0] = rows[i](line[j][1]) / BRUSH_TILE; v[1] = (at + line[j][0]) * R / BRUSH_TILE; },
+  { flip: false, color: (i, j, v) => { v[0] = v[1] = v[2] = shade(i, line[j][1]); } });
+  const rows = [() => D.bezelZ0 + 0.1, () => low, () => (low + D.bezelZ1) / 2, bezelTop];
+  const top = (line, at) => gridGeo(9, line.length, (i, j, v) => {
+    const [a, r] = line[j], q = D.bezelInR + (r - D.bezelInR) * (i / 8);
+    v[0] = q * Math.cos(at + a); v[1] = q * Math.sin(at + a); v[2] = bezelTop(q);
+  }, (i, j, v) => { v[0] = v[1] = 0; }, { color: (i, j, v) => { v[0] = v[1] = v[2] = 1; } });
+  for (let k = 0; k < n; k++) {
+    const at = k * step;                 // a groove is centred on 3 o'clock and on 12, as on the watch [R]
+    lands.push(wall(land, at, rows, (i) => (i === 0 ? 0.55 : 1)));
+    grooves.push(wall(groove, at, rows, (i, r) => (i === 0 ? 0.35 : 1 - 0.5 * (R - r) / D.scallopDepth)));
+    tops.push(top([...groove, ...land.slice(1)], at));
+  }
+  const fix = (g, out) => {              // turn the faces outward whichever way the grid came out
+    const p = g.attributes.position, m = g.attributes.normal;
+    if (out(p, m) > 0) return g;
+    for (let i = 0; i < m.count; i++) m.setXYZ(i, -m.getX(i), -m.getY(i), -m.getZ(i));
+    const x = g.index.array;
+    for (let i = 0; i < x.length; i += 3) { const t = x[i]; x[i] = x[i + 1]; x[i + 1] = t; }
+    return g;
+  };
+  const outward = (p, m) => p.getX(8) * m.getX(8) + p.getY(8) * m.getY(8), upward = (p, m) => m.getZ(8);
+  const satin = M.satin.clone();
+  satin.vertexColors = true;
+
+  const inside = lathe([[[D.glassR, D.bezelZ1 - 0.02], [D.bezelInR, bezelTop(D.bezelInR)]]], { segs: 200 });
+  const seat = lathe([[[19.3, D.bezelZ1 - 0.02], [19.24, D.bezelZ1 - 0.14]]], { segs: 200 });
+  const neck = lathe([[[19.4, D.caseTop - 0.05], [19.4, D.bezelZ0 + 0.12]], [[19.3, D.bezelZ0 + 0.1], [20.2, D.bezelZ0 + 0.1]]], { segs: 160 });
+  const rehaut = lathe([[[19.26, D.bezelZ1 - 0.12], [D.ringR1 + 0.06, D.ringZ1 + 0.02]], [[D.ringR1 + 0.06, D.ringZ1 + 0.02], [D.ringR1 - 0.02, D.ringZ1 - 0.12]]], { segs: 240 });
+  neck.computeVertexNormals();
   const g = new THREE.Group();
   g.name = 'bezel';
-  g.add(part(beads, M.polishedAO, 'bezel beads'), part(rim, M.polished, 'bezel rim'), part(wall, M.rehaut, 'bezel inner wall', { cast: false }));
+  const dark = M.dark.clone();
+  dark.side = THREE.DoubleSide;
+  g.add(
+    part(fix(merge(lands.concat(tops.map(t => fix(t, upward)))), outward), M.polishedAO, 'bezel ring'),
+    part(fix(merge(grooves), outward), satin, 'bezel grooves'),
+    part(merge([inside, seat, neck]), dark, 'bezel joints', { cast: false }),
+    part(rehaut, M.rehaut, 'bezel inner wall', { cast: false }),
+  );
   return g;
 }
 
-/** Crystal: a double-domed sapphire, drawn as two reflecting shells over the dial. */
+// ---------------------------------------------------------------------------------------------
+// crystal
+
+/** Crystal: a domed sapphire with an upright edge and a rounded shoulder, drawn as two reflecting shells. */
 function crystal(M) {
-  const R = D.glassR - 0.08, edge = 18.5, rise = D.glassApex - (D.glassWall + 0.05);
+  const R = D.glassR - 0.03, edge = R - 0.42, rise = D.glassApex - D.glassWall;
   const S = (edge * edge + rise * rise) / (2 * rise);
   const dome = (r) => D.glassApex - S + Math.sqrt(S * S - r * r);
-  const outer = [[R, D.bezelZ1 - 0.05], [R, D.glassWall - 0.2], [R - 0.06, D.glassWall - 0.06], [R - 0.2, D.glassWall + 0.02]];
-  for (let i = 0; i <= 30; i++) { const u = i / 30; outer.push([edge * (1 - u * u * 0.4 - u * 0.6), 0]); }
-  for (let i = 4; i < outer.length; i++) outer[i][1] = dome(outer[i][0]);
-  outer[outer.length - 1][0] = 0;
-  const inner = [];
-  for (let i = 0; i <= 26; i++) { const r = (R - 0.5) * (1 - i / 26); inner.push([r, dome(Math.min(r, edge)) - 1.15 + 0.35 * (r / R) * (r / R)]); }
+  const lean = Math.asin(edge / S);      // the shoulder ends on the dome's own slope
+  const outer = [[R, D.bezelZ1 - 0.1], [R, D.glassWall - 0.42]];
+  const span = Math.PI / 2 - lean, rx = R - edge, k = rx / (1 - Math.sin(lean));
+  for (let i = 1; i <= 8; i++) { const a = span * i / 8; outer.push([R - k * (1 - Math.cos(a)), D.glassWall - 0.42 + 0.42 * Math.sin(a) / Math.sin(span)]); }
+  outer[outer.length - 1] = [edge, dome(edge)];
+  for (let i = 1; i <= 30; i++) { const r = edge * (1 - i / 30); outer.push([r, dome(r)]); }
+  const inner = [], thick = 1.5;
+  for (let i = 0; i <= 26; i++) { const r = (R - 0.7) * (1 - i / 26); inner.push([r, dome(r) - thick + 0.3 * (r / R) ** 2]); }
   const g = new THREE.Group();
   g.name = 'crystal';
-  const a = part(lathe([outer], { segs: 160 }), M.crystal, 'crystal', { cast: false, receive: false });
+  const a = part(lathe([outer], { segs: 200 }), M.crystal, 'crystal', { cast: false, receive: false });
   const b = part(lathe([inner], { segs: 120 }), M.crystalInner, 'crystal underside', { cast: false, receive: false });
   a.renderOrder = 20; b.renderOrder = 19;
   g.add(a, b);
   return g;
 }
 
-/** Crown at 3 o'clock: fluted, with a flat polished end. Built along +Z, then laid along +X. */
-/** Satin crown end with an engraved initial. */
-function crownCapMaterial() {
-  const size = 256, c = document.createElement('canvas');
-  c.width = c.height = size;
-  const x = c.getContext('2d');
-  x.fillStyle = '#ffffff'; x.fillRect(0, 0, size, size);
-  x.strokeStyle = '#8a8a8a'; x.lineWidth = 5;
-  x.beginPath(); x.arc(size / 2, size / 2, size * 0.36, 0, TAU); x.stroke();
-  x.fillStyle = '#000000';
-  x.font = `700 ${size * 0.46}px Jost`;
-  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.fillText('B', size / 2, size * 0.665);
-  const bump = new THREE.CanvasTexture(c);
-  bump.anisotropy = 8;
-  return new THREE.MeshPhysicalMaterial({ color: 0xc9cbce, metalness: 1, roughness: 0.3, bumpMap: bump, bumpScale: 1.2 });
-}
+// ---------------------------------------------------------------------------------------------
+// crown and pushers, built along +Z and then turned to point outward
 
+const script = (pts) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], 0)));
+/** Breitling's script B, read off the side macro (43 mm watch): a tall leaning loop, then the two bowls with their curl. */
+const SCRIPT_B = [
+  [[-0.35, 1.6], [-0.08, 1.3], [0.02, 0.7], [-0.25, -0.4], [-0.6, -1.5], [-0.98, -1.95], [-1.3, -1.75], [-1.27, -0.8], [-0.8, 0.4], [-0.15, 1.25], [0.3, 1.55]],
+  [[0.0, 1.05], [0.6, 1.35], [1.25, 1.15], [1.45, 0.6], [1.1, 0.12], [0.6, 0.0], [0.4, 0.17], [0.62, 0.3], [1.0, 0.08], [1.4, -0.45], [1.3, -1.2], [0.8, -1.7], [0.2, -1.8]],
+];
+
+/** Crown at 3 o'clock: 24 sharp teeth cut off in points at both ends, and a raised polished cap with the script B. */
 function crown(M) {
-  const R = D.crownR, flutes = 24;
-  const body = [[R - 0.42, 0], [R - 0.12, 0.12], [R, 0.42]];
-  for (let i = 1; i <= 8; i++) body.push([R, 0.42 + 2.1 * (i / 8)]);
-  body.push([R - 0.12, 2.82], [R - 0.45, 3.0]);
-  const groove = (phi) => Math.pow(0.5 - 0.5 * Math.cos(flutes * phi), 1.5);
-  const fade = (t) => Math.min(1, Math.max(0, Math.min(t - 0.06, 0.94 - t) / 0.1));
-  const fluted = lathe([body], {
-    segs: flutes * 14,
-    mod: (r, z, phi, t) => [r - 0.3 * groove(phi) * fade(t), z],
-    shade: (r, z, phi, t) => 1 - 0.6 * groove(phi) * fade(t),
-  });
-  const ends = lathe([
-    [[1.6, -0.02], [R - 0.42, 0]],
-    [[R - 0.45, 3.0], [R - 0.62, 3.05]],
+  const R = D.crownR, root = R - 0.44, teeth = 24, z0 = 0, z1 = 2.52, cut = 0.42;
+  const at = (r, a, z) => [r * Math.cos(a), r * Math.sin(a), z], faces = [];
+  for (let k = 0; k < teeth; k++) {
+    const a = k * TAU / teeth, h = Math.PI / teeth, e = h * 0.12;      // a narrow worn land along each tooth
+    faces.push(
+      [at(root, a - h, z0), at(R, a - e, z0 + cut), at(R, a - e, z1 - cut), at(root, a - h, z1)],
+      [at(R, a - e, z0 + cut), at(R, a + e, z0 + cut), at(R, a + e, z1 - cut), at(R, a - e, z1 - cut)],
+      [at(R, a + e, z0 + cut), at(root, a + h, z0), at(root, a + h, z1), at(R, a + e, z1 - cut)],
+      [at(root, a - h, z1), at(R, a - e, z1 - cut), at(R, a + e, z1 - cut), at(root, a + h, z1)],
+      [at(root, a + h, z0), at(R, a + e, z0 + cut), at(R, a - e, z0 + cut), at(root, a - h, z0)],
+    );
+  }
+  const cap = lathe([
+    [[root + 0.02, z1], [2.86, z1 + 0.02]], [[2.86, z1 + 0.02], [2.86, z1 + 0.3]],
+    [[2.86, z1 + 0.3], [2.82, z1 + 0.4], [2.7, z1 + 0.46]], [[2.7, z1 + 0.46], [1.8, z1 + 0.56], [0.9, z1 + 0.61], [0, z1 + 0.63]],
+    [[0, z0], [root + 0.02, z0]],
   ], { segs: 96 });
-  const cap = planarUV(lathe([[[R - 0.62, 3.05], [1.4, 3.11], [0, 3.14]]], { segs: 72 }), R);
-  const stem = lathe([[[1.95, -1.2], [1.95, 0.02]]], { segs: 48 });
+  const stem = lathe([[[2.0, -0.6], [2.0, 0.02]]], { segs: 48 });
+  const letter = SCRIPT_B.map(p => {
+    const t = new THREE.TubeGeometry(script(p), 90, 0.1, 8, false);
+    t.scale(1.12, 1.12, 0.9); t.translate(0, 0, z1 + 0.58);
+    return t.toNonIndexed();
+  });
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(fluted, M.polishedAO, 'crown flutes'), part(ends, M.polished, 'crown ends'), part(stem, M.polished, 'crown tube'));
-  g.add(part(cap, crownCapMaterial(), 'crown emblem'));
-  g.rotation.y = Math.PI / 2;
-  g.position.set(D.caseR + 0.42, 0, D.sideZ);
+  g.add(
+    part(merge([facets(faces), cap.toNonIndexed(), ...letter]), M.polished, 'crown'),
+    part(stem, M.dark, 'crown tube'),
+  );
+  g.rotation.set(Math.PI / 2, Math.PI / 2, 0);        // +Z to +X, the letter's top toward 12
+  g.position.set(D.caseR + 0.35, 0, D.sideZ);
   return g;
 }
 
-/** A pump pusher: a collar on the case, a narrow stem and a wider cap with a polished end. */
+/** A pump pusher: a sleeve on the case, a narrow stem and a brushed cap with a polished end. */
 function pusher(M, angleDeg, name) {
   const g = new THREE.Group();
   g.name = name;
-  const collar = lathe([[[1.62, -0.9], [1.62, 0.28], [1.5, 0.4], [1.2, 0.42]]], { segs: 40 });
-  const stem = lathe([[[1.12, 0], [1.12, 1.6]]], { segs: 32 });
-  const capSide = lathe([[[1.72, 0.2], [1.72, 3.0]]], { segs: 48, rRef: 1.72, tile: 3 });
+  const R = D.pusherR, from = 21.4 - D.caseR + 0.1, len = 2.3;
+  const collar = lathe([[[1.4, -0.9], [1.4, 0.3]], [[1.4, 0.3], [1.3, 0.4], [1.0, 0.41]]], { segs: 48 });
+  const stem = lathe([[[1.0, -0.4], [1.0, from + 0.1]]], { segs: 40 });
+  const capSide = lathe([[[R, 0.12], [R, len - 0.2]]], { segs: 64, rRef: R, tile: 3 });
   const capEnds = lathe([
-    [[0.9, 0], [1.5, 0], [1.72, 0.2]],
-    [[1.72, 3.0], [1.52, 3.2], [0.8, 3.26], [0, 3.28]],
-  ], { segs: 48 });
+    [[0.9, 0], [R - 0.12, 0]], [[R - 0.12, 0], [R, 0.12]],
+    [[R, len - 0.2], [R - 0.05, len - 0.08], [R - 0.18, len]], [[R - 0.18, len], [1.0, len + 0.05], [0, len + 0.07]],
+  ], { segs: 64 });
   const moving = new THREE.Group();
   moving.name = name + ' cap';
   const capGroup = new THREE.Group();
   capGroup.add(part(capSide, M.satin, name + ' cap side'), part(capEnds, M.polished, name + ' cap ends'));
-  capGroup.position.z = 1.3;
+  capGroup.position.z = from;
   moving.add(part(stem, M.polished, name + ' stem'), capGroup);
   g.add(part(collar, M.polished, name + ' collar'), moving);
   const a = angleDeg * DEG;
@@ -186,6 +276,5 @@ export function buildCase(M) {
   const start = pusher(M, D.pusherAngle, 'start pusher');
   const reset = pusher(M, -D.pusherAngle, 'reset pusher');
   g.add(bz, glass, cr, start, reset);
-  void TAU;
   return { group: g, bezel: bz, crystal: glass, crown: cr, pushers: { start, reset } };
 }
