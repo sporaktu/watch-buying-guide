@@ -148,10 +148,11 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   // the pad (with the tongue it is one plate), then the web between the ears: level with them, a dark line each side of it
   if (!tab) out.ti.push(...tongue(L, k, { from: v.start(0) - PAD_IN, to: PAD_OUT, o }));
   const w0 = PAD_OUT + 0.14, w1 = seam ? v.end(-o.down) : len - PAD_IN - 0.12;
-  patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, j ? w1 : w0, -o.down], { flip: true });
+  const flat = { flip: true, color: () => 0.72 };       // its light is painted too: the page's shadow is grainy on so narrow a strip
+  patch(out.ao, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, j ? w1 : w0, -o.down], flat);
   if (tab) {                                        // link 0 has a second web between the end tab and its own pad
     const t1 = 0.56;
-    patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, j ? t1 : v.start(-o.down), -o.down], { flip: true });
+    patch(out.ao, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, j ? t1 : v.start(-o.down), -o.down], flat);
     patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, t1, -o.down + (j ? CORE_LOW : 0)], { flip: true });
   }
   for (const [s, f] of [[w0, false], [w1, true]]) patch(out.ti, 2, 2, (i, j) => [(i ? 1 : -1) * earIn, s, -o.down + (j ? CORE_LOW : 0)], { flip: f });
