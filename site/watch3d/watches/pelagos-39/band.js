@@ -16,7 +16,7 @@ import { D, CLASP } from './dims.js';
 export const BAND = {
   pitch: 9.13,         // [R] over six links
   segments: 6,         // [R] links on each half, as sold: six outer rows each side of the head
-  head: 22.9,          // [R] rigid half of the clasp, pin N to the seam: 45.8 pin to pin with the T-fit at its shortest, as
+  head: 22.4,          // [R] rigid half of the clasp, pin N to the seam: 44.8 pin to pin with the T-fit at its shortest, as
                        // in the closed photograph. The flat press picture has it drawn out by two 2 mm steps: 49.6
   pin0: [24.1, -2.9],  // [R] (y, z) of the first pin, from four joints in the side views and the flat picture
   heading0: -55 * DEG, // [E] the first link's heading; photographs show 44 to 85 degrees below level
