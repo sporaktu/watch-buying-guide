@@ -30,7 +30,7 @@ import { makeFinish } from './finish.js';
 
 export const about = {
   id: 'timex-q-marbella-blue',
-  name: 'Q Timex Marbella Blue',
+  name: 'Timex Q Marbella Blue',
   label: '3D model of a Q Timex Marbella in steel: a blue dial with horizontal grooves, a round brushed bezel with four hexagonal bolts, a six-sided crown and a bracelet of H-shaped links that grows out of the case. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Q Timex Marbella 40.5 mm, ref. TW2Y81400.',

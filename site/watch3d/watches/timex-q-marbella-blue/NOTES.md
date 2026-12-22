@@ -2,7 +2,7 @@
 
 A Claude Opus 5.6 build on branch `sporaktu/timex-q-falcon-eye`, started 2026-12-22 15:40 EST. Research and every source:
 `research/watch3d/timex-q-marbella-blue.md`. Its flat dial is "Blue grooved dial, four-bolt bezel"
-(`?dial=q-timex-marbella-blue&full=1`).
+(`?dial=timex-q-marbella-blue&full=1`).
 
 ## Which watch
 
