@@ -19,8 +19,8 @@ import { D } from './dims.js';
 
 export const STRAP = {
   pitch: 1,              // step of the solved curve
-  segments: 54,          // 54 steps of curve, then
-  head: 16,              // 16 of straight run under the wrist: HALF = 70 [E]
+  segments: 66,          // 66 steps of curve, then
+  head: 16,              // 16 of straight run under the wrist: HALF = 82 [E]: a wrist of 193 mm, the site's own, so the wrist view need not slide it
   heading0: -50 * DEG,   // the strap leaves the spring bar pointing down by this much [E]
   widthLug: 21.8,        // [R] 0.1 of air each side between the lugs
   widthClasp: 18,        // [R] 18.3 across at the end of the maker's front picture, still narrowing
@@ -31,8 +31,8 @@ export const STRAP = {
   padRise: 7,
   padFlat: 14,
   padEnd: 46,
-  lenShort: 57,          // [E] short piece, spring bar to the clasp's hinge bar P
-  lenLong: 112,          // [E] long piece, spring bar to tip
+  lenShort: 69,          // [E] short piece, spring bar to the clasp's hinge bar P
+  lenLong: 124,          // [E] long piece, spring bar to tip
   barR: D.barR,
   claspLen: 24,          // [R] P to the cover's curved end, on Watch Advice's picture of the clasp at 18.3 px/mm
   coverLen: 16.8,        // [R] the cover plate: from its straight edge (nearer P) to its curved end
@@ -40,7 +40,7 @@ export const STRAP = {
   bladeTop: 0.8,         // [E] the folded blades' outer face, this far outside the loop's centre line...
   bladeThick: 1.7,       // [E] ...and the two of them together this thick
   coverThick: 1.3,       // [E]
-  pinAt: 15.5,           // [E] the clasp's pin, this far on from P, under the cover
+  pinAt: 17.7,           // [R] the clasp's pin, this far on from P: under the medallion's centre, where Watch Advice's picture puts a hole
   rise: 14,              // [E] the long piece climbs onto the blades over this length, in one easy curve
   lapGap: 0.2,           // [E] air between the short piece and the long piece lying on it
   holes: 7,
