@@ -60,9 +60,9 @@ export const D = {
   backR: 18.95,         // [R] outer edge of the ring
   backZ: -1.75,         // [R] its flat brushed face
   backNotches: 6,       // [R] square key notches, 60 degrees apart
-  backNotchR: 18.3,     // [R] middle of a notch; the notch is open to the ring's edge
+  backNotchR: 18.0,     // [R] middle of a notch; the notch is open to the ring's edge
   backWinR: 14.0,       // [R] the window
-  backTextR: 16.4,      // [R] middle of the ring of engraving
+  backTextR: 15.4,      // [R] middle of the ring of engraving, averaged round Time+Tide's picture of the back
   backGlassZ: -2.1,     // [M] outermost point of the back crystal: 11.8 over all
   backGlassIn: -0.45,   // [E] its inner face
   // --- movement (movement.js), calibre 9RA2: 34 across and 5.0 high [M] ---

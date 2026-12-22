@@ -11,7 +11,7 @@ import { blastedSteel } from './movement.js';
 
 const FACE = -D.backZ, R = D.backR, WIN = D.backWinR;
 // Read off Time+Tide's back picture with the back's edge (18.95) as the scale, along the picture's long axis.
-const TEXT_R = 15.4;       // NOT IN DIMS: backTextR says 16.4, which is where the polished slope already runs
+const TEXT_R = D.backTextR;
 const FLAT = [14.4, 16.35]; // NOT IN DIMS: the flat brushed ring
 const NOTCH_IN = 17.0;     // NOT IN DIMS: inner wall of a notch
 const NOTCH_W = 2.3;       // NOT IN DIMS: width of a notch
