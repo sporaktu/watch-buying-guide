@@ -125,6 +125,7 @@ Lettering, grooves, markers and hands lie on Timex's in an overlay, to about 0.0
 - Strict six views, by day and with `night=1`: exit 0, 0 warnings, 251,226 triangles, 59 draw calls (budget 850,000 and 300), NVIDIA GeForce RTX 5090.
 - `checkDims()` and the bracelet loop check: empty, largest turn at one joint 16.4 degrees. Both were made to fail on purpose first.
 - Wrist view at 160, 193 and 215 mm: deepest point 0.25, 0.25 and 0.269 mm in the skin, limit 0.29.
+  The band by itself: bracelet 0.052, 0.059 and 0.269 mm, clasp just clear of the skin at all three (every drawn triangle, both halves).
 - No polished face goes black in the six views, in the original light or the display case; one 10-pixel spot on the back ring is dark in the display case.
 - The watch shows 1.5 s after the page opens (budget 6 s); before the dial's painting was sped up it took 8.9 s.
 - Phone mode (`quality=light`, 2048 px textures): all six views load; SINCE 1972 stays readable.
