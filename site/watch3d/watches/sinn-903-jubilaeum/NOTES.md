@@ -154,7 +154,7 @@ On commit b799c5ea, 2026-12-22, with NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES 3
 
 - Strict six views (`tools/watch3d-shots.sh`) on the bracelet, on the cordovan strap and at night: exit 0, no warnings. The same
   run on a copy with the bezel 41.8 mm across: exit 1, "dims: the bezel is not 41.0 across".
-- `checkDims()` empty. Loop check passes (largest turn at a joint 10.7 degrees); with a link taken away it fails.
+- `checkDims()` empty. Loop check passes (largest turn at a joint 10.7 degrees); with 5 of the 15 segments a half it fails.
 - The bracelet's own checks (room between links 0.42 mm, smoothness of the tops 0.02 of the thickness, clasp to last links 0.42 mm)
   pass, and each was seen to fail. The check that its pieces merge was never seen to fail.
 - GMT-Master II: 736,705 triangles and 253 draw calls, as before this watch.
