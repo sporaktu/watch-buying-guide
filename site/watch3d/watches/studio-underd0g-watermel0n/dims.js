@@ -66,8 +66,8 @@ export const D = {
   backFlatR: 13.95,     // [R] ...then the flat ring with the engraving, in to here...
   backGlassR: 13.5,     // [R] ...and a bright bevel down to the glass
   backZ: -2.75,         // [P] 10.1 with bezelTop: the flat ring, the lowest point of the watch
-  backGlassZ: -2.7,     // [E] the flat sapphire's outer face
-  backGlassThick: 1.2,  // [E]
+  backGlassZ: -2.6,     // [E] the flat sapphire's outer face, a hair inside the chamfer round it
+  backGlassThick: 1.1,  // [E]
   backTextR: 15.05,     // [R] middle of the letters
   backTextCap: 1.06,    // [R]
   backTurn: 26,         // [R] the first of the six key slots, degrees clockwise from 12 as seen from behind; the back screws on, so another watch's sits otherwise

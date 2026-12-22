@@ -8,6 +8,7 @@
 //   writeArc(x, str, r, deg, opts)    round a circle, the baseline at r, centred on clock angle deg, tops outward; inward: true turns them to the centre
 //   writeSpoke(x, str, r, deg, opts)  along a radius, its middle at r, read from the centre outwards
 //   widthOf(str, opts)       mm
+//   outlines(str, opts, place)        the letters as polygons, to cut into steel (engrave.js)
 const CAP = 729;   // height of a flat capital
 const FACE = {
   regular: {
@@ -141,3 +142,46 @@ export function writeSpoke(x, str, r, deg, opts = {}) {
   const a = deg * Math.PI / 180, cap = opts.cap || 1;
   x.save(); x.translate(r * Math.sin(a), r * Math.cos(a)); x.rotate(Math.PI / 2 - a); write(x, str, { ...opts, at: [0, -cap / 2], align: 'center' }); x.restore();
 }
+
+// --- the same letters as polygons, for cutting into steel -------------------------------------------------------------------------------
+const flatPaths = new Map();
+/** One path's loops as [x, y] points, curves flattened to `n` steps. */
+function flatten(d, n) {
+  const loops = [], t = d.match(/[A-Z]|-?[\d.]+/g); let i = 0, c = '', x = 0, y = 0, now = null;
+  const num = () => +t[i++], go = (px, py) => { x = px; y = py; now.push([x, y]); };
+  while (i < t.length) {
+    if (/[A-Z]/.test(t[i])) c = t[i++];
+    if (c === 'M') { now = []; loops.push(now); go(num(), num()); c = 'L'; } else if (c === 'L') go(num(), num()); else if (c === 'H') go(num(), y); else if (c === 'V') go(x, num());
+    else if (c === 'C' || c === 'Q') {
+      const p = [x, y]; for (let k = 0; k < (c === 'C' ? 6 : 4); k++) p.push(num());
+      for (let k = 1; k <= n; k++) { const u = k / n, v = 1 - u, b = c === 'C' ? [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u] : [v * v, 2 * v * u, u * u]; now.push([0, 1].map((q) => b.reduce((s, w, j) => s + w * p[2 * j + q], 0))); }
+      [x, y] = p.slice(-2);
+    } else if (c !== 'Z') throw new Error(`lettering: path command ${c}`);
+  }
+  return loops.map((l) => (Math.hypot(l[0][0] - l[l.length - 1][0], l[0][1] - l[l.length - 1][1]) < 1e-6 ? l.slice(0, -1) : l));
+}
+const area = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) / 2;
+/** The part of a convex loop on one side of a level line. */
+const cut = (l, y, up) => l.flatMap((p, i) => { const q = l[(i + 1) % l.length], a = up ? p[1] - y : y - p[1], b = up ? q[1] - y : y - q[1], out = a >= 0 ? [p] : []; if (a * b < 0) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, y]); } return out; });
+function loopsOf(face, ch, n) {
+  const key = face + ch + n;
+  if (!flatPaths.has(key)) {
+    let all;
+    if (ch === '\u03b8') { const [outer, inner] = flatten(FACE[face].glyphs['0'][1], n).sort((a, b) => Math.abs(area(b)) - Math.abs(area(a))), [, , y0, y1] = BAR[face]; all = [outer, cut(inner, y1, true), cut(inner, y0, false)]; } else all = FACE[face].glyphs[ch].slice(1).filter(Boolean).flatMap((d) => flatten(d, n));
+    const way = Math.sign(area(all.reduce((a, b) => (Math.abs(area(b)) > Math.abs(area(a)) ? b : a), all[0] || [[0, 0]])));
+    flatPaths.set(key, { body: all.filter((l) => Math.sign(area(l)) === way), counters: ch === '\u03b8' ? all.slice(1) : all.filter((l) => Math.sign(area(l)) === -way) });
+    if (ch === '\u03b8') flatPaths.get(key).body = [all[0]];
+  }
+  return flatPaths.get(key);
+}
+/**
+ * The letters of a line as polygons: { body: [loop, ...], counters: [loop, ...] }, the counters being the islands left standing inside a cut letter.
+ * place(x, y) carries a point of the flat line (mm, the baseline at y = 0, the line starting at x = 0) to where it stands; arcOf() below is one.
+ */
+export function outlines(str, opts = {}, place = (x, y) => [x, y]) {
+  const { face, k, list, width } = layout(str, opts), body = [], counters = [];
+  for (const q of list) { const g = loopsOf(face, q.ch, opts.steps || 5), to = (l) => l.map(([x, y]) => place(q.x + x * k, y * k, q, width)); body.push(...g.body.map(to)); counters.push(...g.counters.map(to)); }
+  return { body, counters, width };
+}
+/** A place() that stands each letter upright on a circle, the baseline at r, the line centred on clock angle deg, tops outward. */
+export const arcOf = (r, deg) => (x, y, q, width) => { const m = q.x + q.w / 2, a = deg * Math.PI / 180 + (m - width / 2) / r, u = x - m, v = r + y; return [v * Math.sin(a) + u * Math.cos(a), v * Math.cos(a) - u * Math.sin(a)]; };
