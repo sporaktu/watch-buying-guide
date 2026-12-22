@@ -169,9 +169,13 @@ Outline of the model seen from 300 mm, almost without perspective, against Omega
 | 15 above | 31.25 | 31.27 | 0.1 % |
 | lugs at 12, 18 above | 28.94 | 28.87 | -0.3 % |
 
+The row 3 above the centre is not a fault of the crown. Omega's camera looks slightly from below, so the crown, which lies
+deeper than the dial, appears 0.32 lower: its top edge stands 2.83 above the centre there and the line at 3 passes over it,
+while ours cuts it. Its height is 6.3 in both.
+
 ## Measures
 
-14 files, 2,851 lines. On the page: 523,156 triangles and 81 draw calls with the shadow pass, 57 geometries, 17 textures, 0 warnings.
+14 files, 2,871 lines. On the page: 523,156 triangles and 81 draw calls with the shadow pass, 57 geometries, 17 textures, 0 warnings.
 
 | Part | Triangles | Allowed |
 |---|---|---|
@@ -184,3 +188,29 @@ Outline of the model seen from 300 mm, almost without perspective, against Omega
 | Clasp and folding blade | 3,972 | none set |
 
 The table counts each part once. The page's count adds the shadow pass, where the black core stands in for the mesh.
+
+## Checks run on the finished watch
+
+Renderer for every picture and page check but the flat still and the share pictures: the graphics card (ANGLE, NVIDIA GeForce
+RTX 5090, OpenGL ES 3.2).
+
+- `checkDims()`: nothing wrong; seen to fail with the minute hand 0.1 mm too close to the hour hand.
+- `node tools/watch3d-loopcheck.mjs . seamaster-007`: PASS; seen to fail with `segments=3`.
+- Every shape of the mesh and the clasp in node: no bad numbers, no triangle wound against its normal.
+- The bezel under a real pointer: 60° anticlockwise turns it 60°; 70° clockwise moves nothing; 11.5° anticlockwise settles on
+  three clicks (9°); a plain press gives one click (3°); the same drag on the numerals turns the watch and not the ring.
+- The live clock: hands right against the time of the computer in two pictures four seconds apart.
+- Six strict views at twice the size in the studio light, in the display-case light and by night: exit 0 each, no warnings.
+- Eleven named close-ups in the studio light and in the display-case light: exit 0.
+- `tools/watch3d-console.mjs`: no console message, no failed request.
+- Ready 2.1 s after the page is asked for, and 60 frames a second while it is turned in the display-case light, the most the
+  display gives, on the same card with other builds at work.
+- The flat dial with WebGL and without it: shows, no messages.
+- The GMT-Master II beside it: 736,705 triangles and 253 draw calls, as before this watch.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: pass. Nothing changed in the kit, the tools or the page.
+
+## Not checked
+
+- Firefox, Safari, a phone, a touch screen. Every picture is from headless Chromium.
+- The real watch: everything here was read from photographs and from Omega's own page.
+- The clasp open, the number of eyelets, and what stands on the clasp's inside: no photograph found.
