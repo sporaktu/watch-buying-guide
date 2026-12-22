@@ -6,6 +6,7 @@ import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugUnder } from './dims.js';
 import { facets } from './applied.js';
 
+// receive: false on the broad polished faces: a mirror shows no cast shadow, and the shadow map's steps showed on them.
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
   const m = new THREE.Mesh(geo, mat);
   m.name = name;
@@ -111,7 +112,7 @@ function lug(sx, sy) {
 function lugs(M) {
   const all = [[1, 1], [-1, 1], [1, -1], [-1, -1]].map(([x, y]) => lug(x, y));
   return [
-    part(merge(all.flatMap(l => l.polished)), M.polished, 'lug tops and bevels'),
+    part(merge(all.flatMap(l => l.polished)), M.polished, 'lug tops and bevels', { receive: false }),
     part(merge(all.flatMap(l => l.brushed)), M.brushed, 'lug flanks'),
   ];
 }
@@ -139,10 +140,19 @@ function bezel(M) {
   }, (i, j, v) => { v[0] = rows[i](line[j][1]) / BRUSH_TILE; v[1] = (at + line[j][0]) * R / BRUSH_TILE; },
   { flip: false, color: (i, j, v) => { v[0] = v[1] = v[2] = shade(i, line[j][1]); } });
   const rows = [() => D.bezelZ0 + 0.1, () => low, () => (low + D.bezelZ1) / 2, bezelTop];
-  const top = (line, at) => gridGeo(9, line.length, (i, j, v) => {
-    const [a, r] = line[j], q = D.bezelInR + (r - D.bezelInR) * (i / 8);
-    v[0] = q * Math.cos(at + a); v[1] = q * Math.sin(at + a); v[2] = bezelTop(q);
-  }, (i, j, v) => { v[0] = v[1] = 0; }, { color: (i, j, v) => { v[0] = v[1] = v[2] = 1; } });
+  // The top is one turned face, so its normals come from the profile: worked out piece by piece they left 56 fine seams.
+  const top = (line, at) => {
+    const g = gridGeo(15, line.length, (i, j, v) => {
+      const [a, r] = line[j], q = D.bezelInR + (r - D.bezelInR) * (i / 14);
+      v[0] = q * Math.cos(at + a); v[1] = q * Math.sin(at + a); v[2] = bezelTop(q);
+    }, (i, j, v) => { v[0] = v[1] = 0; }, { color: (i, j, v) => { v[0] = v[1] = v[2] = 1; } });
+    const p = g.attributes.position, m = g.attributes.normal, up = m.getZ(8) > 0 ? 1 : -1;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), q = Math.hypot(x, y), fall = (bezelTop(q - 0.005) - bezelTop(q + 0.005)) / 0.01, l = up / Math.hypot(1, fall);
+      m.setXYZ(i, fall * x / q * l, fall * y / q * l, l);
+    }
+    return g;
+  };
   for (let k = 0; k < n; k++) {
     const at = k * step;                 // a groove is centred on 3 o'clock and on 12, as on the watch [R]
     lands.push(wall(land, at, rows, (i) => (i === 0 ? 0.55 : 1)));
@@ -171,7 +181,7 @@ function bezel(M) {
   const dark = M.dark.clone();
   dark.side = THREE.DoubleSide;
   g.add(
-    part(merge([fix(merge(lands), outward), fix(merge(tops), upward)]), M.polishedAO, 'bezel ring'),
+    part(merge([fix(merge(lands), outward), fix(merge(tops), upward)]), M.polishedAO, 'bezel ring', { receive: false }),
     part(fix(merge(grooves), outward), satin, 'bezel grooves'),
     part(merge([inside, seat, neck]), dark, 'bezel joints', { cast: false }),
     part(rehaut, M.rehaut, 'bezel inner wall', { cast: false }),

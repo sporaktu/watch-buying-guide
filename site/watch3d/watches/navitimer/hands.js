@@ -61,10 +61,10 @@ function roofHand(out, cut, z0, z1, fall) {
   return { metal: facets([...right, ...right.map(flip)]), lume: facets([...lume, ...lume.map(flip)]) };
 }
 
-function mainHand(M, steel, name, { out, cut, z, hub }) {
+function mainHand(M, steel, name, { out, cut, z, hub, fall }) {
   const g = new THREE.Group();
   g.name = name;
-  const made = roofHand(out, cut, z[0], z[1], 0.2);
+  const made = roofHand(out, cut, z[0], z[1], fall);
   g.add(mesh(merge([made.metal, boss(hub, z[0] - 0.1, z[1] + 0.02).toNonIndexed()]), steel, `${name} blade`));
   const l = mesh(made.lume, M.lume, `${name} lume`);
   l.castShadow = false;
@@ -112,13 +112,14 @@ export function buildHands({ M, frozen = false, report }) {
   group.name = 'hands';
   const steel = dialSteel(M);
 
-  // Edges read off Breitling's front picture, to 0.05 mm.
+  // Edges read off Breitling's front picture, to 0.05 mm. The faces fall by 13 degrees: at 22 the minute hand's left
+  // face threw the main lamp straight at the front view at ten past ten, and the whole hand went white.
   const hour = mainHand(M, steel, 'hour hand', {
-    z: Z.hour, hub: 1.38,
+    z: Z.hour, hub: 1.38, fall: 0.15,
     out: [[0, 0.9], [0.36, 1.2], [0.64, 2.4], [0.64, 7.8], [0, 9.0]], cut: [[0, 2.2], [0.33, 2.6], [0.33, 7.25], [0, 7.8]],
   });
   const minute = mainHand(M, steel, 'minute hand', {
-    z: Z.minute, hub: 1.1,
+    z: Z.minute, hub: 1.1, fall: 0.12,
     out: [[0, 0.7], [0.24, 1.0], [0.5, 2.0], [0.5, 12.2], [0, 13.05]], cut: [[0, 2.5], [0.27, 2.9], [0.25, 11.7], [0, 12.1]],
   });
   const chronoSeconds = chronoHand(M, steel);

@@ -75,9 +75,9 @@ const rowsOn = (s) => rowsAt(widthAt(s, B));
 /** Lean of the joint `j` pitches from pin 0: the first joint and the clasp cover's edge run straight across. */
 const slantAt = (j) => (j < 0 || j > B.segments ? 0 : SLANT);
 
-function mesh(geo, mat, name) {
+function mesh(geo, mat, name, receive = true) {
   const m = new THREE.Mesh(geo, mat);
-  m.name = name; m.castShadow = true; m.receiveShadow = true;
+  m.name = name; m.castShadow = true; m.receiveShadow = receive;
   return m;
 }
 
@@ -464,7 +464,7 @@ export function buildBracelet({ M, report }) {
   }
   group.add(
     mesh(merge(band.brushed), M.brushedAO, 'brushed rows'),
-    mesh(merge(band.polished), M.polishedAO, 'polished rows'),
+    mesh(merge(band.polished), M.polishedAO, 'polished rows', false),   // a mirror shows no cast shadow
     mesh(merge(band.dark), M.dark, 'joint fillers'),
     clasp,
   );

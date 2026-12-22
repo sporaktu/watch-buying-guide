@@ -446,7 +446,7 @@ export function buildDial({ M, renderer, report }) {
   up(merge([furniture.metal, logo.sides]), dialSteel(M), 'markers and wings');
   const face = M.rhodium.clone();
   face.roughness = 0.24;           // the wings' faces are satin, their edges polished
-  face.userData = { ...face.userData, sparkle: { room: 'soft', strength: 1.5 } };
+  face.userData = { ...face.userData, sparkle: { room: 'soft', strength: 1 } };
   up(logo.face, face, 'wings\' faces');
   up(furniture.lume, M.lume, 'marker lume');
   group.add(applied);
