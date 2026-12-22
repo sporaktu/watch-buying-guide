@@ -1,4 +1,31 @@
-# Tudor Royal 40 mm, steel and yellow gold, champagne dial, ref. M2840D1A3-0002
+# Tudor Royal 40 mm, all six versions, by default ref. M2840D1A3-0002
+
+The part files are shared by the sizes of the Royal and stand in `site/watch3d/families/tudor-royal/`; this folder holds what is the 40's own:
+its measurements (`dims.js`) and its versions (`models.js`). The notes from "Which watch" on were written for the first build, the steel and gold
+watch with the champagne dial, and hold for all six unless the table below says otherwise.
+
+## The versions
+
+Tudor sells the 40 mm in six versions, and all six are here (`research/watch3d/tudor-royal.md`). It opens as M2840D1A3-0002, which draws as it
+did before the others were added: the same fifteen views before and after differ in at most 0.001 per cent of their pixels.
+
+| Unit | Parts | Changes with |
+|---|---|---|
+| once | case, back, crystal | never |
+| face | dial, hands | dial |
+| ring | bezel, crown | metal |
+| band | bracelet, clasp | metal |
+
+- A change builds only the units it touches and frees the old ones (`site/watch3d/kit/versions.js`): 1.2 to 1.4 s for a new dial, since the
+  dial's canvas is 4096 pixels a side.
+- `faces.js` has a row of data for each dial, `roman.js` the numerals and their track, `finish.js` the two metals.
+- The steel bezel, crown, slim rows and clasp mirror the light room the steel ring already had. The bezel's flats have a grey floor of their own,
+  or two in three would show the studio's dark side.
+- Pale print is drawn finer than black, as Tudor prints it.
+- The clasp's shield and the crown follow the metal: gold on the gold watch, steel on the steel one.
+
+What is not exact: the darkest quarters of every dial are lighter than in the maker's picture, and the steel bezel's flats run from 192 to 253
+where the maker's run from 208 to 237.
 
 ## Which watch
 The 2026 Royal in its 40 mm size: steel case and five-row bracelet, solid yellow gold bezel, champagne sunray dial with
@@ -7,8 +34,7 @@ applied gold sticks, day at 12, date at 3, calibre MT5633. Sources, figures and 
 gave the thickness, the lug to lug and the side, crown and case-back photographs. Marks used here: [M] the maker's page,
 [P] press, [R] read off a photograph, [E] estimated.
 
-Ruled out: M2840D1A3-0001 (the same watch with a chocolate dial and Roman numerals), M2840D1A0-0001 to -0004 (40 mm, all
-steel), M2836C1A3-0001 and -0002 (36 mm), M2830A1A3-0003 (30 mm, champagne) and the 2020 41 mm M28603 it replaced.
+Ruled out as the first build: the 40 mm's other five versions (built since), the 36 and 30 mm, and the 2020 41 mm M28603 it replaced.
 
 Not found: a straight-on photograph of the 2026 case back, any back of the 40 mm two-tone, the lume glowing.
 

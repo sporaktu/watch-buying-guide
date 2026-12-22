@@ -720,7 +720,14 @@
   "amount": 219, "by": "maker", "source": "Timex", "url": "https://timex.com/products/q-timex-marbella-40-5mm-stainless-steel-bracelet-watch-tw2y81400", "date": "2026-12-22"
  },
  "tudor-royal-gold": {
-  "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
+  "versions": {
+   "M2840D1A3-0002": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31"},
+   "M2840D1A3-0001": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519071725/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0001", "date": "2026-05-19"},
+   "M2840D1A0-0001": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16"},
+   "M2840D1A0-0002": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2840D1A0-0001."},
+   "M2840D1A0-0003": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173202/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0003", "date": "2026-05-16"},
+   "M2840D1A0-0004": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2840D1A0-0001."}
+  },
   "market": [
    {"grey": {"low": 5500, "high": 6325, "basis": "asking", "count": 2, "source": "Jomashop and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]

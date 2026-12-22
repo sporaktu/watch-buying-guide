@@ -4,9 +4,6 @@ export const axes = [
     { id: 'gold', name: 'Steel and yellow gold', phrase: 'steel and yellow gold' },
     { id: 'steel', name: 'Steel', phrase: 'steel' },
   ] },
-  { id: 'bezel', name: 'Bezel', choices: [
-    { id: 'notched', name: 'Notched' },
-  ] },
   { id: 'dial', name: 'Dial', choices: [
     { id: 'champagne-sticks', name: 'Champagne', group: 'Bars', swatch: '#c1994f', phrase: 'champagne dial with bars' },
     { id: 'black-sticks', name: 'Black', group: 'Bars', swatch: '#1c1b1a', phrase: 'black dial with bars' },
@@ -18,10 +15,10 @@ export const axes = [
 ];
 
 export const models = [
-  { ref: 'M2840D1A3-0002', metal: 'gold', bezel: 'notched', dial: 'champagne-sticks' },
-  { ref: 'M2840D1A3-0001', metal: 'gold', bezel: 'notched', dial: 'brown-roman' },
-  { ref: 'M2840D1A0-0001', metal: 'steel', bezel: 'notched', dial: 'black-sticks' },
-  { ref: 'M2840D1A0-0002', metal: 'steel', bezel: 'notched', dial: 'blue-roman' },
-  { ref: 'M2840D1A0-0003', metal: 'steel', bezel: 'notched', dial: 'green-roman' },
-  { ref: 'M2840D1A0-0004', metal: 'steel', bezel: 'notched', dial: 'silver-sticks' },
+  { ref: 'M2840D1A3-0002', metal: 'gold', dial: 'champagne-sticks' },
+  { ref: 'M2840D1A3-0001', metal: 'gold', dial: 'brown-roman' },
+  { ref: 'M2840D1A0-0001', metal: 'steel', dial: 'black-sticks' },
+  { ref: 'M2840D1A0-0002', metal: 'steel', dial: 'blue-roman' },
+  { ref: 'M2840D1A0-0003', metal: 'steel', dial: 'green-roman' },
+  { ref: 'M2840D1A0-0004', metal: 'steel', dial: 'silver-sticks' },
 ];
