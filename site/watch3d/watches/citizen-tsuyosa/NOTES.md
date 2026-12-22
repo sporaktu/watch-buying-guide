@@ -151,7 +151,7 @@ crown is seen from a slightly different angle. From nearer the lugs look narrowe
 **The seven dials**, mean colour round the dial against Citizen's catalogue pictures: typically 5 to 12 levels of 255 apart, burgundy the
 most, because it is kept a little lighter than Citizen's nearly black lower rim.
 
-**Size:** 294,798 triangles, 94 draw calls, 15 textures, on screen after 1.7 seconds.
+**Size:** 297,442 triangles, 94 draw calls, 15 textures, on screen after 1.7 seconds.
 
 ## Checks run
 
