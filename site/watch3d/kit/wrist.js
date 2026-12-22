@@ -364,19 +364,19 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec2 run = fwidth( vFinger.xy ); float px = length( fwidth( vViewPosition ) ), whole = 1.0 - smoothstep( 1.5, 2.2, max( run.x, run.y ) / px ); top_ *= whole * ( 1.0 - smoothstep( 0.45, 0.9, run.x ) );
           fold = 0.45 * ( folds( at1, vFinger.y, 1.0 ) + 0.8 * folds( at2, vFinger.y, 3.0 ) ) * top_;
           float fleck = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 41.0 ).b * hand;      // the blood under it lies in a faint net
-          float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.8 + 0.1 * ( fleck - 0.3 ) + digit * ( 0.30 * exp( - at1 * at1 / 60.0 ) + 0.2 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.10 );
-          vec3 pale = vec3( 0.90, 0.545, 0.455 ) * ( 0.98 + 0.04 * broad.a );
-          pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.755, 0.72 ), clamp( pink, -0.35, 1.0 ) );                      // pinker over the knuckles, blotched elsewhere
+          float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 1.1 + 0.09 * ( fleck - 0.3 ) + digit * ( 0.30 * exp( - at1 * at1 / 60.0 ) + 0.2 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.10 );
+          vec3 pale = vec3( 0.92, 0.605, 0.465 ) * ( 0.98 + 0.04 * broad.a );
+          pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.73, 0.735 ), clamp( pink, -0.35, 1.0 ) );                      // pinker over the knuckles, blotched elsewhere
           pale *= mix( vec3( 1.0 ), vec3( 1.02, 1.03, 0.97 ), hue.g );                                         // pale over cord and bone
           pale *= mix( vec3( 1.0 ), vec3( 0.80, 0.82, 0.87 ), deep.r * 0.8 );                                   // a vein: a faint cool shadow
           pale *= mix( vec3( 1.0 ), vec3( 0.62, 0.45, 0.36 ), hue.r );                                          // freckles
-          pale *= 1.0 - vec3( 0.05, 0.08, 0.08 ) * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
+          pale *= 1.0 - vec3( 0.04, 0.06, 0.06 ) * fine.b; pale *= 1.0 - 0.018 * fleck; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold.x;
           vec2 nq = vec2( vFinger.x - 113.6, vFinger.y ); float rim_ = pow( pow( abs( nq.x / 6.6 ), 3.0 ) + pow( abs( nq.y / 5.6 ), 3.0 ), 1.0 / 3.0 );
           nail = smoothstep( 1.03, 0.98, rim_ ) * whole * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
           pale *= 1.0 - 0.16 * smoothstep( 1.2, 1.03, rim_ ) * ( 1.0 - nail ) * whole * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
           vec3 bed = mix( vec3( 0.87, 0.67, 0.61 ), vec3( 0.90, 0.80, 0.755 ), smoothstep( -3.4, -5.0, nq.x + nq.y * nq.y * 0.06 ) );   // its half moon, and the free edge
           pale = mix( pale, mix( bed, vec3( 0.90, 0.86, 0.80 ), smoothstep( 4.9, 5.6, nq.x + nq.y * nq.y * 0.05 ) ), nail );
-          diffuseColor.rgb = pale;`)
+          diffuseColor.rgb = mix( vec3( 0.36, 0.10, 0.055 ), pale, smoothstep( 0.0, 0.3, vOpen ) );   // where two fingers close on each other, red and dark`)
         .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( roughness + 0.12 * fine.b - 0.05 * broad.a - 0.05 * hue.g, 0.27, nail );')
         .replace('#include <normal_fragment_maps>', `{
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
@@ -394,7 +394,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
             // Light goes in, scatters and comes out a few millimetres on, the red of it furthest: past the edge of the light
             // the skin glows warm instead of going grey, and so do thin edges against it.
             float hold = dot( vArm - ${vec(RING.at)}, ${vec(RING.way)} ), near = 1.0 - smoothstep( 11.0, 15.0, distance( vArm, ${vec(RING.at)} ) );   // the ring's edge
-            vec3 open = pow( vec3( ( 1.0 - 0.94 * shut ) * vOpen * ( 1.0 - 0.55 * near * exp( - pow( max( abs( hold ) - 2.0, 0.0 ) / 1.1, 2.0 ) ) ) ), vec3( 0.7, 1.0, 1.12 ) );
+            vec3 open = pow( vec3( ( 1.0 - 0.94 * shut ) * vOpen * ( 1.0 - 0.55 * near * exp( - pow( max( abs( hold ) - 2.4, 0.0 ) / 1.1, 2.0 ) ) ) ), vec3( 0.7, 1.0, 1.12 ) );
             #if NUM_DIR_LIGHTS > 0
               vec3 lamp = directionalLights[ 0 ].direction; float nl = dot( geometryNormal, lamp ), w = saturate( ( nl + 0.42 ) / 1.42 );
               reflectedLight.directDiffuse += material.diffuseColor * RECIPROCAL_PI * directionalLights[ 0 ].color * vec3( 0.62, 0.2, 0.12 ) * max( w * w - max( nl, 0.0 ), 0.0 ) * 1.6;
@@ -404,7 +404,9 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
             #if NUM_DIR_LIGHTS > 1
               reflectedLight.directSpecular += edge * 0.05 * directionalLights[ 1 ].color * saturate( dot( geometryNormal, directionalLights[ 1 ].direction ) + 0.35 );
             #endif
-            reflectedLight.indirectDiffuse *= vec3( 0.95, 0.86, 0.82 ) * open * ( 1.0 + edge * vec3( 0.30, 0.10, 0.05 ) );
+            // whoever wears it stands on the thumb's side, and takes that side's light from the room
+            float body = 1.0 - 0.42 * smoothstep( 0.05, 1.0, dot( normalize( vOut ), vec3( 0.0, -0.88, -0.47 ) ) );
+            reflectedLight.indirectDiffuse *= vec3( 0.95, 0.86, 0.82 ) * open * pow( vec3( body ), vec3( 0.8, 1.1, 1.2 ) ) * ( 1.0 + edge * vec3( 0.30, 0.10, 0.05 ) );
             reflectedLight.directDiffuse *= mix( vec3( 1.0 ), open, 0.6 );
             reflectedLight.indirectSpecular *= open; reflectedLight.directSpecular *= open.g;
           }`);
@@ -447,13 +449,13 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     hair = new THREE.Mesh(g, m); hair.name = 'wrist hair'; hair.raycast = () => {}; hair.renderOrder = 2; arm.add(hair);
   }
 
-  // The wedding band: plain yellow gold, 4 mm wide, a little domed.
+  // The wedding band: plain yellow gold, 4.8 mm wide, a little domed.
   let ring = null;
   function makeRing() {
     const at = [], n = 14, r = RING.r - 0.2;
-    at.push([r, -2]); for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * Math.PI; at.push([r + 0.75 + 0.75 * Math.cos(a) ** 0.7, 2 * Math.sin(a)]); } at.push([r, 2]);
+    at.push([r, -2.4]); for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * Math.PI; at.push([r + 0.75 + 0.75 * Math.cos(a) ** 0.7, 2.4 * Math.sin(a)]); } at.push([r, 2.4]);
     const g = new THREE.LatheGeometry(at.map(([x, y]) => new THREE.Vector2(x, y)), 96);
-    ring = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xffcd6b, metalness: 1, roughness: 0.16 }));
+    ring = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: 0xf8cf8a, metalness: 1, roughness: 0.14 }));
     ring.position.set(...RING.at); ring.quaternion.setFromUnitVectors(Y, v.set(...RING.way)); ring.receiveShadow = true; ring.raycast = () => {}; ring.name = 'wrist ring'; arm.add(ring);
   }
 

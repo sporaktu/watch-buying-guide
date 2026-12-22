@@ -137,7 +137,7 @@ export function skinAt(x, y, z, on) {
     let all = 1e3, s0 = 0;
     for (let i = 0; i < 4; i++) {
       fingers[i](x, y, z, F1);
-      const s = F1[1], k = 7 - 5.4 * ease(0.15, 0.6, max(s, s0)), t = F1[0];
+      const s = F1[1], k = 7 - 4.4 * ease(0.15, 0.6, max(s, s0)), t = F1[0];
       if (on && t < all && t < hand + 1.5) { on[0] = fingers[i].place(x, y, z, s); on[1] = F1[2]; on[2] = F1[3]; on[3] = ease(0.25, 0.6, s); }
       if (t < all) s0 = s;
       all = melt(all, t, k);
@@ -227,7 +227,7 @@ export function skinOut(x, deg) {
 /** Veins: [how strongly it shows, thickness in mm, points]. Its owner's hardly show: a faint cool shadow or two on the back
  *  of the hand, nothing on the forearm, and a little on the inside of the wrist. */
 const veins = () => [
-  [0.72, 1.9, [back(52, 7), back(62, 0.7), back(69, -11.5), back(76.5, -21), back(83, -25)]],
+  [1, 1.9, [back(52, 7), back(62, 0.7), back(69, -11.5), back(76.5, -21), back(83, -25)]],
   [0.36, 1.9, [back(58, 12), back(70, 11), back(82, 9), back(93, 5)]],
   [0.3, 1.7, [back(64, 20), back(76, 21), back(88, 21)]],
   [0.4, 1.6, [[44, -116], [26, -110], [6, -113], [-18, -107], [-60, -110], [-112, -103]]],
