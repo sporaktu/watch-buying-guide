@@ -42,7 +42,7 @@ One: the riveted steel bracelet it is sold on. The rubber strap and the five-row
 
 - **Head.** 39 mm case, 47.8 mm from lug to lug and 12.8 mm thick over the crystal: mirror flanks, brushed lug tops
   with a widening polished bevel, screw-down crown with 22 teeth and the rose, box crystal, grey inner ring.
-- **Dial.** Domed, black, radially brushed; gilt print, raised gilt frames round cream lume, sloped date window. All 31
+- **Dial.** Domed, black, radially brushed; gilt print (cream lettering, gilt track), raised gilt frames round cream lume, sloped date window. All 31
   dates are drawn and fit.
 - **Hands.** Snowflake hour, minute, 24-hour and seconds hands: gilt frames with bevels and thickness, lume lying below
   the face of the frame, and the hubs stacked on a post.
@@ -88,6 +88,13 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 ## Tricks, stated
 
 - The inner ring round the dial is a real cone, but the marks it mirrors are painted on it.
+- The polished sides (case flanks, link sides, clasp sides) mirror the kit's studio with a round pale card added at each
+  side of the watch (`flankRoom` in `finish.js`). The studio's own walls end just below the crown, which left the half of
+  the flank towards 6 o'clock black. The display-case light puts its own room in place of it.
+- The fine dial lettering is painted paler than the large, and both paler than they look, because a thin stroke loses
+  light to the black round it. Each was set by comparing it with the maker's front picture.
+- The opening view is this watch's own (13 degrees round, 14 up). The kit's looks through the loop at the wrist side of the
+  clasp, which is closed.
 - The mirror flank cannot reflect the crown, so a soft shade is painted on the case round it.
 - Each link's top is shaped for the two joints it sits between, so that the draped bracelet reads as one band. Real links
   are all alike.
@@ -109,7 +116,7 @@ No source gives these; they were chosen to look right against the pictures. In t
 - Heights inside the watch: the dial (7.2 above the case's underside line), its dome (0.25), the rehaut's top, the rise
   of the markers (0.36), the depth of the date (0.42), the hands' heights and thickness (0.13), the crystal's thickness.
 - The case: the slope of the polished bevel, the thin polished edge under the flank, the round on the crystal's shoulder.
-- The bracelet: the angle at which it leaves the case (30 degrees down), the share of the clasp on each side of the
+- The bracelet: the angle at which it leaves the case (40 degrees down), the share of the clasp on each side of the
   centre (chosen so the two unequal halves meet level), the gaps between links and rows.
 - The shapes of the date figures other than 2, 7 and 8, which are the ones the pictures show.
 
@@ -180,7 +187,3 @@ three-quarter -35,42,75,0,0,4. The page does not let the camera nearer than 30 m
 - Firefox, Safari, a phone, and the frame rate.
 - The inside of the steel bracelet's clasp, against a picture of that clasp.
 - The number of bezel clicks and of bezel teeth, against the maker.
-
-## Review round 1, paused 21 December 2026, 20:55 (the PC was overheating)
-
-Nothing in the watch is changed yet, only measured: next are the paler dial print (maker's TUDOR is green/red 0.87 and blue/red 0.65, ours 0.82 and 0.62), light on the case flank (`case.js`, `flankMirror`), a rounder loop with the clasp less proud (`band.js`: now 43.6 mm at its widest and 46.9 deep; the photo has the clasp about 0.9 proud of the links, ours is 1.2), and a hero view in which the clasp's inside does not show; then all checks again.
