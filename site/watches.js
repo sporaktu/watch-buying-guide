@@ -62,6 +62,7 @@ window.WBMWatches = [
   { face: 'Brown enamel, sand and brown bezel', id: 'serica-8315', name: 'Serica 8315-2 Travel Chronometer', builtBy: 'Claude Opus 5.6' },
   { face: 'Navy lacquer diver', id: 'hydroconquest-2026', name: 'Longines HydroConquest', builtBy: 'Claude Opus 5.6' },
   { face: 'White pilot, countdown bezel', id: 'sinn-104', name: 'Sinn 104', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver teak dial, orange seconds', id: 'aqua-terra-41', name: 'Omega Seamaster Aqua Terra', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue crosshair, ribbed steel ring', id: 'ug-polerouter', name: 'Universal Genève Polerouter Date', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
