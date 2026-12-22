@@ -135,6 +135,8 @@ The first build's notes said "across the lug tips within 1.6%". With this edge r
 - The inside of the clasp, seen through the bracelet in three-quarter views, reads as a pale cream ladder of flat
   bars with hard dark gaps, not as machined parts.
 - The case back was built without a picture of the real one.
+- Side on, scaled to the same lug to lug, the case back shows more below the case and the bezel reads lower than on
+  the dealer's side photo (some of this may be our camera's perspective).
 
 ## Not done
 
