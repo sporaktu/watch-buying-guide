@@ -9,7 +9,7 @@ export const COL = {
   bezelPrint: '#cf9c6c', // numerals, dots and triangle on the insert
   dial: '#0c0e12',       // charcoal black
   bezelBlack: '#0e0f12', // insert from 18 through 24 to 6
-  burgundy: '#700e25',   // insert from 6 through 12 to 18: set beside the maker's front picture
+  burgundy: '#670f1f',   // insert from 6 through 12 to 18: set beside the maker's front picture
   lume: 0xefedd0,        // cream
   dateDisc: '#f1f0cc',
   dateInk: '#050506',
