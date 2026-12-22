@@ -20,7 +20,7 @@ export const BAND = {
   pitch: 5.15,         // [R] pin to pin, half a visible link: links 10.3 on centres (10.1 to 10.9 on the flat lay)
   segments: 15,        // [R] pins 0 to 15 in each half: 7 polished links and 8 satin ones, as on Sinn's flat fine link bracelet
   head: 7.4,           // [R] half the clasp, from pin 15 to the seam: its polished ends are 10.0 long
-  pin0: [D.barY, 1.5], // [R] over the spring bar, not on it: with it here the end link's top meets the outline of Sinn's side render (3.2, 2.55, 1.9, 1.15 and 0.4 at y 22 to 26)
+  pin0: [22.9, 0.58],  // [R] outside the spring bar and level with the lugs' tips: the joints then stand where Sinn's front picture has them (24.2 to 25.4 out)
   heading0: -36 * DEG, // [R] the first satin piece carries on down the end link's slope (38 degrees on the side render)
   turn0: 3 * DEG,      // [E] the end link's own line is this much flatter
   widthLug: 21.9,      // [M] 22 between the lugs

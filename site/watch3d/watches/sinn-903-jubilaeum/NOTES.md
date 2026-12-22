@@ -112,3 +112,14 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 - **The half of the movement under the rotor** follows La Joux-Perret's drawing of the bare calibre.
 - **The strap's** lengths, thicknesses and hole spacing.
 - **The third bezel screw** (two are in the pictures), and that the 30-minute counter jumps instead of creeping.
+
+## Known faults
+
+- From behind, Sinn's end link has a dark slot beside each lug, for the quick-release bar; ours is plain there.
+- The crown's dome mirrors the stage's separate lamps where Sinn's picture shows one soft gradient.
+- In the studio light the satin flank seen from 3 o'clock is mid-grey; Sinn's side picture is lit nearly white.
+
+## Not done
+
+- The bracelet clasp does not open, and the strap's buckle does not undo. The crown does not pull or screw.
+- The quick-release bars are drawn as plain spring bars.
