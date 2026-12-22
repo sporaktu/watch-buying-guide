@@ -1,47 +1,112 @@
-// The GMT-Master II: what the stage needs to know about it, and the build that assembles its parts and drives them.
+// The GMT-Master II in every version (models.js): what the stage needs to know about it, and the build that assembles its parts,
+// changes them when another version is chosen, and drives them.
 // Each part is its own file and takes its sizes from dims.js (band.js for the bracelet), so the parts meet.
 import * as THREE from '../../vendor/three.module.js';
 import { lathe } from '../../kit/geo.js';
 import { D, checkDims } from './dims.js';
+import { makeMetals } from './metals.js';
+import { METALS, axes, crownSide, models } from './models.js';
 
 export const about = {
   id: 'gmt-master-ii',
-  label: '3D model of a steel watch with a red and blue 24-hour bezel on a five-row steel bracelet. Drag to turn.',
+  label: '3D model of a watch with a 24-hour bezel in two colours, a magnified date and a metal bracelet. The line under it says which version it shows. Drag to turn.',
   hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a click, or drag the edge round.',
   caption: 'After the Rolex GMT-Master II, ref. 126710BLRO.',
+  options: { axes, models },
 };
 
-// name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
+// name, loader, the function the file exports, and what of a version the part depends on: it is built again only when that changes.
+// Loaders are spelled out so the browser resolves each address itself.
+const JUBILEE = { bracelet: [() => import('./bracelet.js'), 'buildBracelet'], clasp: [() => import('./clasp.js'), 'buildClasp'] };
+const OYSTER = { bracelet: [() => import('./oyster.js'), 'buildBracelet'], clasp: [() => import('./oyster-clasp.js'), 'buildClasp'] };
+const band = (m) => `${m.bracelet} ${m.material}`;
 const PARTS = [
-  ['case', () => import('./case.js'), 'buildCase'],
-  ['bezel', () => import('./bezel.js'), 'buildBezel'],
-  ['dial', () => import('./dial.js'), 'buildDial'],
-  ['hands', () => import('./hands.js'), 'buildHands'],
-  ['back', () => import('./back.js'), 'buildBack'],
-  ['bracelet', () => import('./bracelet.js'), 'buildBracelet'],
-  ['clasp', () => import('./clasp.js'), 'buildClasp'],
+  ['case', () => [() => import('./case.js'), 'buildCase'], (m) => `${crownSide(m)} ${m.material}`],
+  ['bezel', () => [() => import('./bezel.js'), 'buildBezel'], (m) => `${m.bezel} ${METALS[m.material].gold}`],
+  ['dial', () => [() => import('./dial.js'), 'buildDial'], (m) => `${m.dial} ${m.bezel} ${m.material}`],
+  ['hands', () => [() => import('./hands.js'), 'buildHands'], (m) => `${m.bezel} ${METALS[m.material].gold}`],
+  ['back', () => [() => import('./back.js'), 'buildBack'], (m) => METALS[m.material].body],
+  ['bracelet', (m) => (m.bracelet === 'oyster' ? OYSTER : JUBILEE).bracelet, band],
+  ['clasp', (m) => (m.bracelet === 'oyster' ? OYSTER : JUBILEE).clasp, band],
 ];
 
 const CLICK = (2 * Math.PI) / D.bezelClicks;
 
-/** frozen: the time is pinned for a screenshot; nothing then moves by dt (the bezel jumps to where it was turned). */
-export async function build({ M, renderer, frozen = false }) {
+/** frozen: the time is pinned for a screenshot; nothing then moves by dt (the bezel jumps to where it was turned). model: the version
+ *  to wear, one of models (models.js); the first when none is given. */
+export async function build({ M, renderer, frozen = false, model }) {
   const group = new THREE.Group();
   group.name = 'watch';
-  const report = { warnings: [] };
-  report.warnings.push(...checkDims().map(f => `dims: ${f}`));
+  const report = { warnings: [] }, base = checkDims().map(f => `dims: ${f}`);
   // Night (kit/stage.js, Lume): Chromalight, Rolex's blue, in the markers and the hour, minute, seconds and 24-hour
   // hands; not the bezel (NOTES.md, Lume). dial.js and hands.js clone M.lume for these, and the clones keep the tag.
   M.lume.userData.lume = { color: '#3a8cff', strength: 1 };
+  const metals = makeMetals(M, renderer);
 
-  const built = {};
-  for (const [name, load, fn] of PARTS) {
-    const mod = await load();
-    const part = await mod[fn]({ M, renderer, frozen, report });
-    if (!part || !part.group) throw new Error(`gmt-master-ii: ${name} built nothing`);
-    group.add(part.group);
-    built[name] = part;
+  // What a part made is freed when it is taken off. The kit's materials and the metals stay: other parts wear them.
+  const kept = new Set();
+  for (const v of Object.values(M)) {
+    if (v && v.isTexture) kept.add(v);
+    if (v && v.isMaterial) { kept.add(v); for (const t of Object.values(v)) if (t && t.isTexture) kept.add(t); }
   }
+  const release = (slot) => {
+    if (slot.part.dispose) slot.part.dispose();
+    slot.part.group.removeFromParent();
+    const gone = new Set(), drop = (x) => { if (!gone.has(x)) { gone.add(x); x.dispose(); } };
+    slot.part.group.traverse((o) => {
+      if (o.geometry) drop(o.geometry);
+      for (const m of [].concat(o.material || [])) {
+        if (kept.has(m) || metals.shared.has(m) || gone.has(m)) continue;
+        // not a room it mirrors (a render target): that is the display case's or the metals', or goes with the part that made it
+        for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture && !kept.has(t)) drop(t);
+        drop(m);
+      }
+    });
+  };
+
+  const make = async ([name, from, keyOf], m) => {
+    const [load, fn] = from(m), own = { warnings: [] };
+    const mod = await load();
+    const part = await mod[fn]({ ...metals.of(m), renderer, frozen, report: own, model: m });
+    if (!part || !part.group) throw new Error(`gmt-master-ii: ${name} built nothing`);
+    return { name, key: keyOf(m), part, own };
+  };
+  const slots = [];          // one for each of PARTS, in that order, which is also the order they stand in the group
+  let wears = null, asked = 0, disposed = false;
+  const account = () => {
+    for (const key of Object.keys(report)) delete report[key];
+    Object.assign(report, ...slots.map(s => s.own));
+    report.warnings = [...base, ...slots.flatMap(s => s.own.warnings)];
+    report.model = wears.ref;
+    report.parts = slots.map(s => s.name);
+  };
+  const find = (ref) => models.find(m => m.ref === (ref && ref.ref ? ref.ref : ref));
+  /** Puts the watch in another version. False when it is not one of models, or when a later wish has overtaken this one. */
+  const setModel = async (ref) => {
+    const m = find(ref);
+    if (!m) return false;
+    const ticket = ++asked, next = [];
+    try {
+      for (const [i, spec] of PARTS.entries()) {
+        if (slots[i] && slots[i].key === spec[2](m)) continue;
+        next.push([i, await make(spec, m)]);
+        if (ticket !== asked || disposed) break;
+      }
+    } catch (err) { for (const [, slot] of next) release(slot); throw err; }
+    if (ticket !== asked || disposed) { for (const [, slot] of next) release(slot); return false; }
+    for (const [i, slot] of next) {
+      const old = slots[i], at = old ? group.children.indexOf(old.part.group) : i;
+      if (old) release(old);
+      group.add(slot.part.group);
+      group.children.splice(at, 0, group.children.pop());
+      slots[i] = slot;
+    }
+    wears = m;
+    account();
+    return true;
+  };
+  await setModel(find(model) || models[0]);
+  const part = (name) => slots[PARTS.findIndex(p => p[0] === name)].part;
 
   // The bezel turns both ways in 24 clicks, an hour on its scale each, and only its toothed edge is taken hold of,
   // so a drag that starts on the insert or the dial still turns the watch.
@@ -50,15 +115,14 @@ export async function build({ M, renderer, frozen = false }) {
   // The parts pressed are two unseen half-rings over the edge that stay put while the bezel turns under them. The
   // stage tells a watch only that a part was pressed and let go, not where the pointer is, so the watch listens for
   // the pointer itself while the edge is held, and stops when it is freed (dispose).
-  const bezel = built.bezel;
   const canvas = renderer.domElement;
   let clicks = 0, shown = 0, cam = null, grab = null;
   const tick = (date, dt, camera) => {
     if (camera) cam = camera;
-    for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
+    for (const s of slots) if (s.part.tick) s.part.tick(date, dt, camera);
     const target = clicks * CLICK;
     shown = frozen ? target : shown + (target - shown) * Math.min(1, dt * 16);
-    bezel.ring.rotation.z = shown;
+    part('bezel').ring.rotation.z = shown;
   };
 
   // The angle about the watch's axis of the point of the bezel under the pointer: where the pointer's ray meets the
@@ -105,8 +169,11 @@ export async function build({ M, renderer, frozen = false }) {
   canvas.addEventListener('pointerdown', onDown, true);
   window.addEventListener('pointermove', onMove);
   const dispose = () => {
+    disposed = true; asked++;
     canvas.removeEventListener('pointerdown', onDown, true);
     window.removeEventListener('pointermove', onMove);
+    for (const s of slots) if (s.part.dispose) s.part.dispose();
+    metals.dispose();
   };
 
   const press = [];
@@ -124,6 +191,5 @@ export async function build({ M, renderer, frozen = false }) {
     });
   }
 
-  report.parts = Object.keys(built);
-  return { group, tick, press, dispose, report };
+  return { group, tick, press, dispose, report, setModel, get model() { return wears.ref; } };
 }

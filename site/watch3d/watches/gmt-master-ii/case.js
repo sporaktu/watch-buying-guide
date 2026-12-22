@@ -9,6 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, bevelPlate, merge } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
 import { coronetShapes } from './coronet.js';
+import { crownSide } from './models.js';
 
 // Shapes this file chooses (estimates, by eye from P2 and P5; none is in dims.js).
 // The flank's section is widest below mid-height and leans in towards the bezel, as the light upper band and dark
@@ -251,11 +252,13 @@ function between() {
   return { wall: merge(walls), floor: merge(floors) };
 }
 
-function body(M, report) {
-  const right = rail(1, true), left = rail(-1, false), mid = between();
+/** side: +1 the crown at 3 o'clock, -1 at 9. The case is the same above and below the 3-9 line, so the left-crown case is this one
+ *  turned half round: the guards change rails, and nothing is mirrored. */
+function body(M, report, side) {
+  const right = rail(1, side > 0), left = rail(-1, side < 0), mid = between();
   // Air round the crown, from this outline: the nearest any part of a guard comes to the crown's flutes.
   let air = Infinity;
-  for (const r of right.rows) if (r.x > D.crownX0 - 0.05 && Math.abs(r.y) < D.guardY) air = Math.min(air, Math.abs(r.y) - D.crownR);
+  for (const r of (side > 0 ? right : left).rows) if (r.x > D.crownX0 - 0.05 && Math.abs(r.y) < D.guardY) air = Math.min(air, Math.abs(r.y) - D.crownR);
   report.caseAir = { crownToGuard: +air.toFixed(3), crownToTeeth: +(D.crownX0 - D.toothR).toFixed(3) };
   if (!(air >= 0.15)) report.warnings.push(`case: only ${air.toFixed(2)} mm of air between the crown and its guards`);
   if (D.crownZ + D.crownR > D.toothZ0 && D.crownX0 - D.toothR < 0.15) report.warnings.push('case: the crown reaches the bezel\'s teeth');
@@ -268,8 +271,8 @@ function body(M, report) {
   ];
 }
 
-/** Crown: built along +Z from its inner face, then laid along +X. */
-function crown(M) {
+/** Crown: built along +Z from its inner face, then laid along +X, or along -X (turned, so its emblem is never reversed). */
+function crown(M, side) {
   const R = D.crownR, L = D.crownX1 - D.crownX0, n = D.crownFlutes, depth = 0.36;
   const run = [[R - 0.5, 0], [R - 0.16, 0.12], [R, 0.42]];
   const zEnd = L - 0.98;
@@ -299,8 +302,8 @@ function crown(M) {
   g.name = 'crown';
   g.add(part(fluted, M.polishedAO, 'crown flutes'), part(ends, M.polished, 'crown tube'), part(cap, M.satin, 'crown end'),
     part(relief, M.polished, 'crown coronet'));
-  g.rotation.y = Math.PI / 2;
-  g.position.set(D.crownX0, 0, D.crownZ);
+  g.rotation.y = side * Math.PI / 2;
+  g.position.set(side * D.crownX0, 0, D.crownZ);
   return g;
 }
 
@@ -325,7 +328,7 @@ function glassBody(floor, gain) {
 }
 
 /** Flat sapphire with a chamfered edge, as reflecting shells, and the body of its exposed edge. */
-function crystal(M) {
+function crystal(M, side) {
   const R = D.glassR, c = D.glassChamfer, T = D.glassTop;
   const shell = lathe([
     [[R, D.glassUnder], [R, T - c]],
@@ -343,7 +346,7 @@ function crystal(M) {
   const b = part(under, M.crystalInner, 'crystal underside', { cast: false, receive: false });
   const e = part(edge, glassBody(0.2, 0.3), 'crystal edge body', { cast: false, receive: false });
   a.renderOrder = 20; b.renderOrder = 19; e.renderOrder = 18;
-  g.add(a, b, e, ...lens(M));
+  g.add(a, b, e, ...lens(M, side));
   return g;
 }
 
@@ -361,8 +364,8 @@ function lensRho(th) {
  * The date lens: a short wall, a rounded shoulder and a dome, as a reflecting shell and its glass body. The
  * shoulder is what draws the lens's outline from the front; the dome's body is nothing seen face on.
  */
-function lens(M) {
-  const T = D.glassTop, cx = D.lensX, wall = LENS_WALL, rs = LENS_ROUND, phi1 = 70 * DEG, nt = 144, ns = 6, nj = 12;
+function lens(M, hand) {
+  const T = D.glassTop, cx = hand * D.lensX, wall = LENS_WALL, rs = LENS_ROUND, phi1 = 70 * DEG, nt = 144, ns = 6, nj = 12;
   const d1 = rs * (1 - Math.cos(phi1)), h1 = rs * Math.sin(phi1), dome = D.lensRise - wall - h1;
   const side = gridGeo(nt, 2, (i, j, out) => {
     const th = TAU * i / nt, r = lensRho(th);
@@ -427,13 +430,15 @@ function tuneGlass(M) {
   }
 }
 
-export function buildCase({ M, renderer, frozen, report }) {
+/** G: the crown's metal. model.bezel says the side of the crown (models.js, crownSide). */
+export function buildCase({ M, G = M, renderer, frozen, report, model }) {
   const group = new THREE.Group();
   group.name = 'head';
   tuneGlass(M);
-  const cr = crown(M);
-  const glass = crystal(M);
-  group.add(...body(M, report), cr, glass, ...seat(M));
+  const side = crownSide(model);
+  const cr = crown(G, side);
+  const glass = crystal(M, side);
+  group.add(...body(M, report, side), cr, glass, ...seat(M));
   void renderer; void frozen;
   return { group, crown: cr, crystal: glass };
 }

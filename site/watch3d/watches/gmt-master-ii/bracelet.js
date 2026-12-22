@@ -18,7 +18,8 @@ const END = {
 };
 const SCREW_LINKS = 4;   // links by the clasp that come out: each shows a slotted screw head on the 9 o'clock side
 
-export function buildBracelet({ M, report }) {
+/** G: the metal of the three centre rows. */
+export function buildBracelet({ M, G, report }) {
   const { L, failures, summary } = solveBand();
   if (report) {
     report.bracelet = summary;
@@ -26,10 +27,11 @@ export function buildBracelet({ M, report }) {
     report.warnings.push(...failures.map(f => `bracelet: ${f}`));
   }
   M = M || {};
+  G = G || M;
   const out = buildJubilee({
     band: BAND, rowsAt, rowsOf, bandWidth, loop: L, dims: { underLugTop, lugUnder, lugSlope }, end: END, screwLinks: SCREW_LINKS,
     // the wrist side of a polished centre piece is satin, as the outer rows' is; the joint shadow rides with it
-    materials: { outerTop: M.brushedAO, outerEdge: M.polishedAO, centreTop: M.polishedAO, centreUnder: M.brushedAO },
+    materials: { outerTop: M.brushedAO, outerEdge: M.polishedAO, centreTop: G.polishedAO, centreUnder: G.brushedAO },
   });
   if (report) {
     Object.assign(report.bracelet, out.checks, { warnings: undefined });

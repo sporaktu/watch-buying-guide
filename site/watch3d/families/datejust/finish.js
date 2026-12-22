@@ -167,7 +167,8 @@ const GOLD = {
   everose: { dark: [1.06, 0.96, 0.9], low: [1.85, 0.92, 0.55], high: [1.05, 0.97, 0.93], from: [0.2, 0.2, 0.1] },
 };
 const vec3 = (a) => `vec3(${a.map((v) => v.toFixed(3)).join(', ')})`;
-function golden(m, metal, bright) {
+/** Turns a steel material into one of these golds, in place. The GMT-Master II uses it too (watches/gmt-master-ii/metals.js). */
+export function golden(m, metal, bright) {
   const { dark, low, from } = GOLD[metal], high = bright || GOLD[metal].high, before = m.onBeforeCompile, k = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r);

@@ -1,5 +1,5 @@
-// The turning bezel: a polished steel ring with 60 teeth round its edge, and in its top a one-piece ceramic insert,
-// blue over red, whose 24-hour scale is sunk into the ceramic and coated with platinum.
+// The turning bezel: a polished ring with 60 teeth round its edge, in steel or gold, and in its top a one-piece ceramic insert in
+// two colours, blue over red or black over another, whose 24-hour scale is sunk into the ceramic and coated with platinum or gold.
 // Everything is inside `ring`, which the watch turns about Z a click at a time; `grip` is the toothed band.
 // Sizes are from dims.js. Estimated here (the pictures give no figure): the numerals' proportions, the triangle,
 // the depth of the sunk figures, the section of the toothed edge (its lean and where its bevel starts) and the
@@ -8,6 +8,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, lathe, planarUV, rng } from '../../kit/geo.js';
 import { onCircle, polar } from '../../kit/type.js';
 import { D } from './dims.js';
+import { METALS } from './models.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -195,8 +196,16 @@ const SUNK = 0.2;                 // depth of the sunk figures, mm
 const WALL = 2;                   // radius of the blur that makes the figures' walls, pixels (3 passes)
 
 // The picture's medians are red (121, 14, 27) and blue (24, 47, 91); the paint is darker, since reflections lift it.
-const PAINT = { blue: [10, 31, 71], red: [106, 30, 36] };
-const PLATINUM = [178, 178, 174];
+// The black ones: set so that the render comes near the medians of Rolex's front pictures (research file, The insert's colours).
+const PAINT = {
+  blro: { top: [10, 31, 71], low: [106, 30, 36] },
+  blnr: { top: [5, 6, 7], low: [16, 54, 101] },
+  grnr: { top: [5, 6, 7], low: [89, 90, 91] },
+  chnr: { top: [5, 6, 7], low: [90, 45, 34] },
+  vtnr: { top: [5, 6, 7], low: [2, 66, 31] },
+};
+// What the figures are coated with: platinum on steel and white gold, pink or yellow gold on the others.
+const COAT = { steel: [178, 178, 174], everose: [218, 188, 172], yellow: [213, 192, 147] };
 const FINISH = { ceramic: { rough: 0.07, metal: 0 }, figure: { rough: 0.66, metal: 0.3 } };
 
 // The bezel's own numerals: wider than the kit's, as wide as they are tall, square with rounded corners.
@@ -301,7 +310,7 @@ function boxBlur(a, tmp, size, rad, passes) {
  *   normal  - from a height field: flat ceramic, the figures sunk, with walls a few pixels wide inside their outline;
  *   surface - roughness in green and metalness in blue: gloss ceramic, matt platinum.
  */
-function insertMaps(maxAniso) {
+function insertMaps(maxAniso, paint, coat) {
   const n = TEX * TEX, pxmm = TEX / (2 * HALF);
   // the scale as a mask
   const { x: mx } = readCanvas(TEX, HALF);
@@ -325,8 +334,8 @@ function insertMaps(maxAniso) {
 
   // the two paints, meeting on the 3-to-9 line, darkened into the crack under the rim's lip
   const { c: cc, x: cx } = readCanvas(TEX, HALF);
-  cx.fillStyle = `rgb(${PAINT.blue})`; cx.fillRect(-HALF, 0, 2 * HALF, HALF);
-  cx.fillStyle = `rgb(${PAINT.red})`; cx.fillRect(-HALF, -HALF, 2 * HALF, HALF);
+  cx.fillStyle = `rgb(${paint.top})`; cx.fillRect(-HALF, 0, 2 * HALF, HALF);
+  cx.fillStyle = `rgb(${paint.low})`; cx.fillRect(-HALF, -HALF, 2 * HALF, HALF);
   const edge = cx.createRadialGradient(0, 0, D.insertR1 - 0.22, 0, 0, D.insertR1);
   edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,0.6)');
   cx.strokeStyle = edge; cx.lineWidth = 0.6;
@@ -354,7 +363,7 @@ function insertMaps(maxAniso) {
       nd[j + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
       const wall = 1 + H[i] / SUNK;                      // 1 at the lip of the recess, 0 on its floor
       const tone = (1 - 0.16 * clamp01(wall)) * (1 + 0.22 * grain[i]);
-      for (let c = 0; c < 3; c++) cd[j + c] = Math.round(mix(cd[j + c], Math.min(255, PLATINUM[c] * tone), m));
+      for (let c = 0; c < 3; c++) cd[j + c] = Math.round(mix(cd[j + c], Math.min(255, coat[c] * tone), m));
     }
   }
   cx.putImageData(img, 0, 0); nx.putImageData(nimg, 0, 0); sx.putImageData(simg, 0, 0);
@@ -379,17 +388,18 @@ function ceramicMaterial(maps) {
 }
 
 /** The insert: a shallow cone, its outer edge under the rim's lip and its inner edge rounded over beside the crystal. */
-function insert(M) {
+function insert(M, model) {
   const r0 = D.insertR0, r1 = D.insertR1;
   const coneZ = (r) => D.insertZ1 + (r1 - r) * (D.insertZ0 - D.insertZ1) / (r1 - r0);
   const run = [];
   for (const r of [r1 + 0.14, r1 - 0.05, mix(r1, r0, 0.33), mix(r1, r0, 0.67), r0 + 0.12, r0 + 0.07, r0 + 0.025]) run.push([r, coneZ(r)]);
   run.push([r0 + 0.002, coneZ(r0) - 0.012], [r0, D.insertZ0 - 0.05], [r0, D.insertZ0 - 0.1]);
   const geo = planarUV(lathe([run], { segs: 240 }), HALF);
-  return part(geo, ceramicMaterial(insertMaps(M.maxAniso)), 'bezel insert');
+  return part(geo, ceramicMaterial(insertMaps(M.maxAniso, PAINT[model.bezel], COAT[METALS[model.material].gold] || COAT.steel)), 'bezel insert');
 }
 
-export function buildBezel({ M, renderer, frozen, report }) {
+/** The ring is in the second metal, G: gold on a two-tone watch. */
+export function buildBezel({ G: M, renderer, frozen, report, model }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   const ring = new THREE.Group();
@@ -397,7 +407,7 @@ export function buildBezel({ M, renderer, frozen, report }) {
   group.add(ring);
 
   const grip = toothBand(M);
-  ring.add(grip, body(M), insert(M));
+  ring.add(grip, body(M), insert(M, model));
 
   let triangles = 0;
   ring.traverse(o => { if (o.geometry) triangles += o.geometry.index.count / 3; });
