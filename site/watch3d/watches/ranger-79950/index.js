@@ -34,7 +34,7 @@ import { applyLume, applySteel } from './finish.js';
 
 export const about = {
   id: 'ranger-79950',
-  label: '3D model of a satin steel field watch with a warm beige dial, black 3, 6, 9 and 12 numerals, arrow-shaped hands and a three-row steel bracelet. Drag to turn.',
+  label: '3D model of a satin steel field watch with a warm beige dial, black 3, 6, 9 and 12 numerals, arrow-shaped hands, on a three-row steel bracelet or a green fabric strap. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Tudor Ranger 39 mm, ref. 79950, "Dune white" dial.',
   // What Tudor sells this dial on, its own first: the steel bracelet (M79950-0008) and the fabric strap (M79950-0011).

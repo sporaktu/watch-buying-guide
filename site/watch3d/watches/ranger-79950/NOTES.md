@@ -132,6 +132,10 @@ Unchanged: `about.light` is not used.
   o'clock lugs are within half a percent. Tudor's picture is not square on (its own two halves differ by up to 2.8 mm
   in width), so I kept both ends alike.
 
+- **Fabric strap:** the cloth on the 6 o'clock side is darker than Tudor's from the front (median [42 41 19] against
+  [78 75 51]); at 40 mm the stitches look too regular; the buckle is a little greyer than Tudor's, and its bar fills one hole
+  where Tudor's leaves a slit.
+
 ## Not done
 
 - The black dial (M79950-0001) and the 36 mm.
@@ -139,11 +143,34 @@ Unchanged: `about.light` is not used.
 
 ## Measures
 
-MEASURES_HERE
+- **Size:** 619,636 triangles in 86 draw calls on steel, 472,908 in 78 to 80 on the fabric strap; 14 and 16 textures; about
+  3,800 lines in 15 files.
+- **Speed:** shows in 2.0 to 2.7 s; 60 frames a second at 2880 x 1800 while turning, slowest frame 16.8 ms (RTX 5090).
+- **Dial colour as rendered**, against [241 224 201] in Tudor's three-quarter picture: front [241 224 199], tipped 40 degrees
+  and turned 40 degrees [241 221 194], at the key lamp's mirror angle [255 236 208]. All within 6 percent a channel.
+- **Front outline** against Tudor's picture: widths within 2.2 percent from the 6 o'clock lug tips up to y 13, then as told
+  under Known faults. Dial print and markers within 0.11 mm.
+- **Bracelet:** largest joint turn 23.8 degrees, 160 mm round the pins, width 19.9 to 16.0 mm.
 
 ## Checks run on the finished watch
 
-CHECKS_HERE
+In Chromium at 1440 x 900, scale 2, on an NVIDIA RTX 5090 through ANGLE, clock at 10:08:30 unless told otherwise.
+
+- Six views by day and by night on both straps, strict: exit 0, 0 warnings. 15 close-ups on steel and 9 on fabric: 0 warnings.
+- `checkDims`, the bracelet loop and the strap's own check pass, and each was seen to fail with a spoiled figure.
+- The strap list switched steel, fabric, steel, three times round: every count returns to what it was.
+- The live clock on three loads: hands drawn less than half a second before the reading.
+- Console clean on both straps; flat dial clean with and without WebGL.
+- **Nothing leaks into other watches:** the GMT-Master II and the Black Bay Chrono, chosen from the list after this watch,
+  match a fresh page to within 1 level of 255 with the same counts. The first version did leak (it changed the shared brush
+  textures), and the same test caught it.
+- GMT-Master II and Black Bay Chrono six views match their pictures from before this branch to within 1 level.
+- `tools/random-pick-check.mjs`, `tools/data.mjs --check`, `tools/embeds.mjs --check`.
+
+Close-up cameras (`az,el,dist[,x,y,z]`): face 0,0,75; face-tip 0,40,75; face-turn 40,15,75; glare 30,-35,75; crown
+70,15,45,20,0,3; lug-top 25,40,55,12,20,3; lug-side 80,8,60,14,18,2; drape 90,0,190; drape-left -90,0,190; links-top
+0,50,70,0,34,-8; links-six 15,-45,75,0,-34,-8; catch 180,-20,60,0,-14,-46; clasp-in 40,12,60,0,0,-44; back-text
+215,5,75,0,0,-2; back-teeth 235,-12,60,0,0,-1.
 
 ## Not checked
 
