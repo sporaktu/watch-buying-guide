@@ -119,7 +119,7 @@ Alarm sound; setting the time; hands-shift; the oval hole and the small pale win
 
 ## Measures
 
-305,983 triangles, 77 draw calls, 67 geometries, 12 textures (19 in the display-case light), 2,720 lines in 16 files.
+305,983 triangles, 77 draw calls, 67 geometries, 12 textures (19 in the display-case light), 2,720 lines in 15 files.
 
 Front, from the watch's axis to its left edge, against Casio's picture from the same 14.3 degrees (the right edge has the far half of the
 bracelet behind it): guards -0.4%, buttons +1.5% and +1.5%, ribs +1.9% and +1.0%, lugs +1.6% and +1.0%, end link -2.4% at 12 and
