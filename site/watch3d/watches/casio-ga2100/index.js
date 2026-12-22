@@ -3,7 +3,7 @@
 //
 // The contract between this file and a part:
 //   export async function build<Part>({ M, F, renderer, frozen, report })
-//     M  the kit's materials (kit/materials.js), used unchanged for all steel; F this watch's own (finish.js): resin, paint, lume
+//     M  the kit's materials (kit/materials.js), used unchanged for all steel but the polished, which is F.steel; F this watch's own (finish.js): resin, paint, lume
 //     frozen  the page pinned the time for a screenshot: nothing may then move by dt
 //     report  { warnings: [] }: a part pushes a line for any check of its own that fails, and may add report.<part> = { figures }
 //   returns { group, tick?(date, dt, camera, state), dispose?() } and what is named below
@@ -64,9 +64,10 @@ export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) }, F = makeFinish(M), built = {};
+  const steels = Object.assign(Object.create(M), { polished: F.steel });     // the kit's, but for the polished one (finish.js)
   for (const [name, load, fn] of PARTS) {
     try {
-      const part = await (await load())[fn]({ M, F, renderer, frozen, report, lcd: built.lcd });
+      const part = await (await load())[fn]({ M: steels, F, renderer, frozen, report, lcd: built.lcd });
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = part.group.name || name;
       group.add(part.group);

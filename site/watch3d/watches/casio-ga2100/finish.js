@@ -46,6 +46,33 @@ function grainMap(size = 512, seed = 21) {
   return t;
 }
 
+// The buttons' faces are nearly flat mirrors, and a flat mirror shows one small patch of the room: between the kit's lamps that patch is
+// all but black. So this watch's polished steel also sees a pale wall round it, lighter overhead, with soft shadows across it, for each
+// direction d of the reflected ray. The kit's lamps come on top. By night it dims with the room; on the wrist, where the room is real, it is off.
+const WALL = `
+float paleWall( vec3 d ) {
+  float up = smoothstep( -1.0, 0.8, d.y ), wave = 0.5 + 0.5 * sin( 8.5 * d.y + 3.2 * d.x - 2.2 * d.z + 1.1 );
+  return mix( 0.40, 0.72, up ) * ( 0.62 + 0.38 * smoothstep( 0.1, 0.9, wave ) );
+}`;
+const WALL_STUDIO = 0.75, WALL_CASE = 0.52;   // [E] its strength by day in the studio and in the display case
+const CASE_DAY = 1 / 8;                        // the envMapIntensity the case gives a mirror by day (kit/display.js)
+function steel(kit) {
+  const m = kit.clone(), wall = { value: 0 };
+  m.onBeforeRender = (_, scene) => {
+    const worn = scene.children.some(o => o.name === 'wrist');
+    wall.value = worn ? 0 : m.envMap ? WALL_CASE * Math.min(1, m.envMapIntensity / CASE_DAY) : WALL_STUDIO * Math.min(1, scene.environmentIntensity);
+  };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.wall = wall;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float wall;\n${WALL}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        vec3 seen = wall * paleWall( transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix ) ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + seen * seen );`);
+  };
+  m.customProgramCacheKey = () => 'casio ga2100 steel';
+  return m;
+}
+
 /** F: the watch's materials, made once a build. The moulded ones (resin, core, dial, block...) carry the grain: give their meshes
  *  uv = mm / GRAIN_TILE. Clone one before giving it a map of its own. */
 export function makeFinish(M) {
@@ -53,7 +80,7 @@ export function makeFinish(M) {
   const moulded = (color, roughness, depth, more = {}) => new THREE.MeshPhysicalMaterial({ color, roughness, metalness: 0, normalMap: grain, normalScale: new THREE.Vector2(depth, depth), specularIntensity: 0.9, ...more });
   const paint = (color, roughness = 0.6) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0 });
   const F = {
-    grain,
+    grain, steel: steel(M.polished),      // index.js hands it to every part as M.polished
     resin: moulded(COL.resin, 0.56, 0.5),
     resinSmooth: moulded(COL.resin, 0.42, 0.2),        // the smoother edges, the strap's loop
     core: moulded(COL.core, 0.62, 0.7),

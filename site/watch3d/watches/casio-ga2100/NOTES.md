@@ -60,6 +60,24 @@ Nothing else glows. The display's light is a lamp, on only while LIGHT is presse
 ## Tricks, stated
 
 - The light on the dial is a picture laid over it, not a real lamp: bright on the panel between 4 and 5, next to nothing elsewhere, after Casio's picture.
+- Polished steel (buttons, buckle edges, pin knobs) sees a pale wall that is not in the kit's room, or the nearly flat button faces would go black
+  between the lamps. It dims with the night view and is off on the wrist.
 - The back's lettering is thin sloped strips a hundredth of a millimetre over the steel, not cut into it.
 - On the flat dial the day hand is seven still hands, one switched on each day, and the display's running digits are pieces switched by the clock. World time and
   the other modes are only on the 3D watch.
+
+## Estimates a reader could see
+
+- Heights inside the dial (blocks 7.15 to 8.04 mm, ring wall 6.8, light panel 7.0 to 7.2): Casio's drawing gives no section. One tilted photograph hints that the
+  blocks sit up to a millimetre lower.
+- Size and place of the dial's print: from Casio's front picture, which is not quite square on; the drawing shows no words.
+- The buttons' faces: a dish 0.09 mm deep, so that they catch the light as in the pictures.
+- The strap's wrist side: only the panel at the slide pin was seen; the rest is plain.
+- How bright and how green the hands glow at night.
+
+## Known faults
+
+- From low on the left in the studio light a lamp shows in the flat glass as a white flare near 5 o'clock. Real glass does this too; the flare here is harder.
+- The hour hand covers part of the day ring about 10 o'clock, and the hands cover the display twice an hour, as on the real watch. The real one can move its hands
+  aside; this one cannot.
+- Cut words on the bezel are darkened to read as deep; on the real watch it is only shadow.
