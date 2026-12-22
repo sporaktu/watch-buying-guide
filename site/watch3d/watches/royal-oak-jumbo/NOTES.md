@@ -138,3 +138,26 @@ Triangles by part, before the shadow pass:
 | movement and rotor | 76,642 | clasp | 9,310 |
 | bracelet | 50,498 | back | 5,266 |
 | case and crown | 12,694 | hands | 2,600 |
+
+## Checks run on the finished watch
+On the graphics card (GeForce RTX 5090) in the original light, unless it says otherwise.
+
+| Check | Result |
+|---|---|
+| Six views, strict | exit 0, no warnings; no polished face is black |
+| The same at night | exit 0, no warnings; only hands and batons glow |
+| Close-ups (cameras below) | exit 0, no warnings |
+| Display-case light: front, three-quarter, lug | looked at; bevels flash, no polished face is black |
+| GMT-Master II, six views | unchanged: 736,705 triangles, 253 draw calls |
+| `checkDims()` | no failures, and seen to fail: 37 of the 109 figures trip a check when moved 0.6 mm |
+| `tools/watch3d-loopcheck.mjs` | PASS; with three links a half it fails, as it should |
+| `tools/data.mjs --check`, `tools/embeds.mjs --check` | both pass |
+| Flat still | baked on the software renderer, this watch only |
+
+Close-up cameras (`az,el,dist,x,y,z`): dial `0,0,45,0,3,4`; bezel `28,25,55,11,11,6`; crown `70,8,50,20,0,3`; lug
+`35,35,55,12,-20,2`; links `15,-50,62,0,-27,-8`; tilted `35,-35,55,3,-3,4`; movement `208,18,62,0,0,0`; rotor
+`205,-20,52,2,-6,0`; badge `180,-8,48,0,0,-38`.
+
+## Not checked
+- Frame rate, a phone, and any browser but Chromium.
+- The real watch: everything here is from pictures.
