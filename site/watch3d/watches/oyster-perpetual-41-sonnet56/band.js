@@ -9,7 +9,7 @@ export const BAND = {
   pitch: 9.8,            // one link, screw to screw [M side view]
   segments: 5,           // links in each half between the case and the clasp
   head: 16.0,            // half the Oysterclasp cover [E]
-  pin0: [21.38, 1.594], // first screw, under the lug top (firstPin() below)
+  pin0: [21.457, 1.905], // first screw, under the lug top (firstPin() below)
   heading0: -48 * DEG,
   maxTurn: 40 * DEG,
 

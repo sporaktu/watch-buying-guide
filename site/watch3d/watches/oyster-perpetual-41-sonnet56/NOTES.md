@@ -29,6 +29,9 @@ checks itself instead of handing each to a runner.
 - Outside help: the lead consulted a stronger reviewer model once, before the build (15:12 EST), and followed its
   measurement plan and its order for the first gates. The playbook does not mention it.
 - Time: started 2026-12-21 15:09 EST. Parts committed about 16:04; pictures and checks after that.
+- Fix round 1 (same day, from about 18:05 EST): the lead alone, no subagents, no outside review. Six review items:
+  polished domed bezel, finer rehaut engraving, slimmer capsule links, white-gold hands, continuous polished flanks
+  and lugs, the green arc in the crystal. Also lengthened the lugs (see Proportions checked).
 
 ## What is modelled
 
@@ -38,7 +41,7 @@ checks itself instead of handing each to a runner.
 - Rehaut: polished steel with ROLEX repeated and the coronet at 12.
 - Dial: gloss green lacquer, applied white-gold batons (doubled at 3, 6 and 9), applied coronet, printed minute track
   and wording.
-- Hands: two white-gold batons with lume inserts and a needle seconds hand.
+- Hands: two polished white-gold batons with lume inserts and a needle seconds hand.
 - Case back: plain brushed centre, fluted edge.
 - Bracelet: Oyster three-row, ten links between the case and the clasp, curved tops, screws on the three removable
   links by the clasp, tapering from 21 to 16 mm.
@@ -69,13 +72,17 @@ The seconds hand and the coronets do not glow.
 
 ## Tricks, stated
 
-- `brightSteel` (`finish.js`) scales the studio's reflection on some steel, because faces turned to the dim studio
-  walls read near-black: case flanks, bevels and crown face 2.1, bracelet flanks and screws 1.9, bezel 1.6, rehaut
-  1.55.
+- Mirror-polished steel (bezel, hands, case flanks, bracelet flanks and screws, clasp knuckles) reflects the watch's
+  own painted rooms (`tent.js`), not the site's studio: a studio tent of pale and dark bands, which is what gives the
+  dealer's polished steel its look. The studio's walls are too dim for it. `brightSteel` (`finish.js`) still scales
+  the studio's reflection on the crown face (2.1) and the rehaut (1.55).
 - The rehaut lettering is a canvas texture in frosted grey on polished steel, not cut geometry. The dial printing
   is a canvas texture.
 - Each bracelet link's top is made for its own two joints, so the run reads as one curve.
-- The crystal has a faint glint on its chamfer to suggest the edge.
+- The crystal has a very faint glint on its chamfer to suggest the edge (`specularIntensity` 0.008; at higher values
+  it read as a green arc over the dial).
+- The outer bracelet links are drawn as capsules with both ends rounded, a small notch between them, and their sides
+  reflect a soft room, so that the side view reads pale and even as the dealer's does.
 - The dial lacquer reflects at a fifth of the physical strength (`specularIntensity: 0.2`). At full strength the
   softbox turned the whole dial pale mint from one three-quarter angle.
 - The rehaut's lettering canvases are kept in main memory (`willReadFrequently`). Without that, about one first
@@ -95,22 +102,33 @@ The seconds hand and the coronets do not glow.
 
 - Case heights (back −2.8, mid-case −0.2 to 5.5, bezel 5.75 to 7.8, crystal top 8.9 mm): read off a perspective side
   picture, about ±0.5 mm. Total thickness is the published 11.7 mm.
-- Lug-to-lug 47.9 mm is derived from a picture; not published. About ±0.5 mm.
+- Lug-to-lug 48.8 mm is derived from pictures; not published. About ±0.5 mm (the dealer front gives 48.7, the press
+  photo 48.3; the first build had 47.9).
+- Bracelet link thickness 2.8 mm, from the dealer's side picture.
 - Bracelet taper to 16 mm, centre row width, clasp size 16.4 × 32.7 mm: estimated from pictures, about ±1 mm.
 - Hand widths, crown size, screw head size: from pictures, about ±0.2 mm.
 
 ## Proportions checked
 
-Our front, shot from 500 mm, against the dealer's front picture, matched on the green dial's diameter: width across
-the crown within 0.5%, across the lug tips within 1.6%, bracelet above and below the case within 3.6% (some of that
-is perspective, as the bracelet falls away from the camera). `checkDims()` holds the bezel ring ratio to 0.136 ±0.004.
+Our front, shot from 500 mm, against the dealer's front picture (an 800 px wide render), matched on the green dial's
+diameter, edges found by the same rule on both:
+
+- width across the crown: 0.6% under;
+- bracelet above the case: level; below the case: 1.5% under;
+- lug to lug over case width: 1.2 to 1.8% under (which edge threshold is used moves it);
+- width across the lugs near their tips, at the same height from the dial's centre: 1.4% under above, 4.5% under
+  below. The dealer's picture has its two pairs of lug tips about 6 px (0.7 mm) low of the dial's centre, which ours
+  does not, so the lower row crosses our lug nearer its tip.
+- Bezel ring over visible dial diameter as it reads in pictures: dealer 0.138, ours 0.141. `checkDims()` holds the
+  drawn ratio to 0.136 ±0.004.
+
+The first build's notes said "across the lug tips within 1.6%". With this edge rule its lug to lug was about 3% under.
 
 ## Known faults
 
-- The case flanks read as a flatter grey than the pale and dark bands of the real polished flank.
-- The rehaut lettering shows more strongly from the front than on the real watch, where it is barely visible.
-- The bezel's dark reflection band is weaker than in the dealer pictures, and the line between bezel and case is faint.
-- A faint teal arc shows in the crystal in the three-quarter view.
+- The reflections on the bezel and flanks come from painted rooms, so they are smoother and, seen close up from the
+  side, show blobs and hard black that a photograph would not.
+- One side of the seconds hand reads near black from some close angles.
 - The clasp coronet reads darker than the real one.
 - Seen through the bracelet in a three-quarter view from below, the inside of the clasp reads as a pale cream
   ladder of bars.
@@ -122,11 +140,11 @@ The rehaut serial at 6 o'clock (not shown in any reference, so not invented). Th
 
 ## Measures
 
-- 2,521 lines of code in 12 files.
+- 2,686 lines of code in 13 files.
 - Over one budget: the rehaut's three lettering canvases are 8192 × 160, wider than the playbook's 4096. A device
   capped at 4096 would have three.js shrink them. 4096 was not tried.
-- 297,936 triangles, 92 draw calls, 55 geometries, 11 textures by day (56 and 20 at night).
-- By part: bracelet 67,268, clasp 21,856, case 18,348; bezel, dial, hands and back together 190,464 (they do not
+- 298,512 triangles, 94 draw calls, 56 geometries, 14 textures by day (57 and 23 at night).
+- By part: bracelet 67,324, clasp 21,856, case 18,580; bezel, dial, hands and back together 190,752 (they do not
   report their own counts).
 
 ## Checks run

@@ -36,7 +36,7 @@ Marks: **[M]** measured on the reference pictures, **[P]** published by a source
 | Case diameter | 41.0 mm | P | Gassan, Monochrome. Scaled on the straight-on press photo as the case outline at 9 and 3 o'clock |
 | Thickness, back to crystal | 11.7 mm | P | Monochrome 2025 (the article also states 11.6) |
 | Lug width | 21 mm | P | Monochrome 2025. The gap between the lugs on the press photo reads 21.6 mm; 21 is used |
-| Lug to lug | 47.9 mm | R | Press photo, 1755 px at 36.68 px/mm. Not published |
+| Lug to lug | 48.8 mm | R | Not published. Dealer front: lug to lug over case width 1.187 = 48.7 mm; press photo re-read at 2100 px: 882 of 748 px = 48.3 mm; drawn 48.8, since the lowered tips read about 1% short from the front. The first reading (1755 px at 36.68 px/mm = 47.9) was low |
 | Bezel outer diameter | 40.4 mm | M | Press photo, circle fit R 741.75 px |
 | Bezel polished dome inner diameter | 35.1 mm | M | Press photo, R 643 px |
 | Crystal edge ring | 16.3 to 17.2 mm radius | M | Press photo, R 597 to 632 px |
@@ -45,9 +45,9 @@ Marks: **[M]** measured on the reference pictures, **[P]** published by a source
 | Rehaut visible | 15.9 to 16.5 mm radius | M | Press photo, R 575 to 605 px |
 | Crown | about 6 mm across, to 22.9 mm from centre | M | Press photo |
 | Crown teeth | 22 | M | Counted on the side view picture |
-| Heights, back to crystal top | back -2.8, mid-case -0.2 to 5.5, bezel 6.4 to 7.7, crystal top 8.9 mm | E | Side picture, about 34.6 px/mm from its 405 px crystal-to-back height; in perspective, split made to add up to 11.7 |
+| Heights, back to crystal top | back -2.8, mid-case -0.2 to 5.5, bezel 5.75 to 7.8, crystal top 8.9 mm | E | Side picture, about 34.6 px/mm from its 405 px crystal-to-back height; in perspective, split made to add up to 11.7 |
 | Bracelet pitch | 9.8 mm | M | Side view picture, centre to centre of neighbouring links, about 335 px at 34.6 px/mm |
-| Bracelet link thickness | 3.0 mm | M | Side view picture |
+| Bracelet link thickness | 2.8 mm | M | Side view picture |
 | Bracelet taper | 21 mm at the lugs to about 16 mm at the clasp | E | Green front picture, widths across the bracelet |
 | Centre link width | 0.415 of lug width | E | Front pictures |
 | Hand lengths, centre to tip | hour 9.6, minute 14.6, seconds 14.9 mm | M | Straight-on press photo (its hands are gold, shape and size only) |

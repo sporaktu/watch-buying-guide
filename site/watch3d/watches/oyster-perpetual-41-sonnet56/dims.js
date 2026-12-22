@@ -9,7 +9,7 @@ export const D = {
   caseTop: 5.5,         // top of the mid-case under the bezel seat
   caseBottom: -0.2,     // lower edge of the mid-case flank
   lugGap: 21.0,         // lug width [P]
-  lugTipY: 23.95,       // half of lug to lug, 47.9 [M]
+  lugTipY: 24.4,        // half of lug to lug, 48.8 [M]: the dealer front gives 48.7 on a 41 mm case
   lugRootY: 13.0,       // where the lug tops start to drop
   lugDrop: 4.8,         // how far the lug tip top sits below caseTop [E]
   lugTipUnder: -0.9,    // under side of the lug tip [M]
