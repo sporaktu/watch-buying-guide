@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "28c45b2e92725b5d",
-  "sha": "54d17913a8a287fa"
+  "input": "717f488a028dda98",
+  "sha": "2c06bf5c692d612b"
  },
  "watches": {
   "navitimer": {
@@ -127,6 +127,10 @@
   "doxa-sub-300-aquamarine": {
    "input": "844edbf6b300edee",
    "sha": "da0b2a3220aedd62"
+  },
+  "serica-8315": {
+   "input": "f5c74bff281b822f",
+   "sha": "e20a820799a14262"
   },
   "ug-polerouter": {
    "input": "8f43ddd650da193d",
