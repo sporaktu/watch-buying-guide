@@ -125,7 +125,7 @@ function cover(out) {
   }
   // at 6 the last plate stops 0.5 short of the cover: a lip of the hinge's own steel, level with the plate, leaves a thin line there
   const lip = slab([[[-7.5, -16.84], [7.5, -16.84], [7.5, -16.2], [-7.5, -16.2]]], () => 0.45, () => 0.98, 0.07);
-  out.satin.push(lip.walls, lip.under, lip.over);
+  out.satin.push(lip.over); for (const g of [lip.walls, lip.under]) out.shaded.push(shade(g, (x, s, o) => (o > 0.95 ? 0.8 : 0.08)));
   // --- inside: the bar the last link hangs on, the bar the narrow blade hangs on, and the box of the catch between the walls
   out.satin.push(rod(-W + 0.7, W - 0.7, PINS[0][0], 0, 0.5), rod(-W + 0.7, W - 0.7, ...BLADE.pin, 0.45));
   const box = slab([[[-W + 0.8, -6.2], [W - 0.8, -6.2], [W - 0.8, -1.6], [-W + 0.8, -1.6]]], () => -0.2, () => UP - SHEET + 0.05, 0.15);
