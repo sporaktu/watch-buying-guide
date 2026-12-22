@@ -1,10 +1,11 @@
 // Dial: a blue sunray plate printed in gilt, eight round gilt prints each with a pad of lume, a 12 in lume, and three triangles
 // cut right through the plate at 3, 6 and 9, with the lume on a second plate below them.
 //
-// The blue is a STATED TRICK. A brushed plate is lit only where its rays lie square to a lamp, which gives two fans that swing
-// round as the watch turns. The kit's rooms hold many lamps, and between them they turned a dark blue plate grey, so the plate
-// is lit by four lamps of its own, reckoned in the shader for every ray (drawnLight, below). They stand still in the room, they
-// keep the hands' shadows, they go down with the room at night, and they cannot take the blue past the colours given here.
+// The blue is a STATED TRICK. A brushed plate is lit only where its rays lie square to a lamp, which gives two bright fans that
+// swing round as the watch turns, and near black between them. The kit's rooms hold many lamps, and between them they turned a
+// dark blue plate grey, so the plate is lit by two soft lamps of its own, reckoned in the shader for every ray (PLATE, below).
+// The fans swing as fast as they would under a real lamp; what is not real is that they never merge or go out when the eye
+// meets the lamp's mirror image. They keep the hands' shadows, go down with the room at night, and cannot pass the colours here.
 //
 // Lume is always real geometry, never a picture with clear parts: at night the stage draws a lume mesh whole for its halo. The
 // 12 and the bezel's figures are therefore traced: painted small by glyphs.js, and their edges followed (traced, below).
@@ -142,27 +143,28 @@ const vec = (a) => `vec3( ${a.map(v => v.toFixed(5)).join(', ')} )`;
 export const glsl = (hex, k = 1) => { const c = new THREE.Color(hex); return vec([c.r * k, c.g * k, c.b * k]); };
 
 // ---------------------------------------------------------------- the plate
-// The dial's own lamps: [towards it (x right, y up, z to the viewer), strength, 0 the clear blue or 1 the violet one,
-// how far it reaches across the rays]. Fitted to 250 points of front-beads-of-rice.png. The first
-// stands over the front and gives the two bright fans at 3 and 9; the second, below it, fills their lower sides; the last two
-// stand beside the watch and take over when it is turned.
-export const LAMPS = [[[-0.02, 0.446, 0.895], 1.01, 0, 0.52], [[0.01, -0.393, 0.92], 0.24, 1, 0.52], [[0.905, 0.27, 0.33], 0.75, 0, 0.36], [[-0.905, 0.27, 0.33], 0.75, 0, 0.36]];
-export const FAN = { along: 0.078, wide: 0.185, skirt: 0.128 };      // how far the brushing spreads the light, as slopes
-export const BLUE = { clear: '#0b466b', violet: '#000c50', still: '#00050b' };   // the brightest each lamp gives, and what is always there
+// Each lamp: the slope a ray's own facets need to send it to an eye straight in front, how far that slope moves as the eye
+// goes up, strength. The first stands over the front and gives the fans at 3 and 9; the second, below, fills their lower sides.
+// Fitted to 250 points of front-beads-of-rice.png: the blues come out within about 8 of 255 there.
+const LAMPS = [[0.268, 0.2, 0.8], [-0.205, 0.12, 0.21]];
+const FAN = { along: 0.078, wide: 0.185, skirt: 0.128 };                       // how far the brushing spreads the light, as slopes
+// [R] in front, and turned away as on three-quarter-beads-of-rice.png, where the fans read (15,50,82) to (25,79,130); `still` is always there
+const BLUE = { front: '#0b466b', turned: '#124c80', lowFront: '#000c50', lowTurned: '#04204a', still: '#00050b' };
 const PLATE = `
   float plate = smoothstep( 0.7, 0.95, metalnessFactor );
   vec2 ray = normalize( vMapUv - 0.5 + 1e-5 );
-  float lean = ( texture2D( roughnessMap, vRoughnessMapUv ).r - 0.5 ) * 0.3;
+  float lean = ( texture2D( roughnessMap, vRoughnessMapUv ).r - 0.5 ) * 0.36;
   ray = vec2( ray.x - ray.y * lean, ray.y + ray.x * lean );
-  vec3 T = normalize( vDialX * ray.x + vDialY * ray.y ), B = normalize( cross( geometryNormal, T ) );
+  vec2 eye = vec2( dot( geometryViewDir, normalize( vDialX ) ), dot( geometryViewDir, normalize( vDialY ) ) );
+  float away = smoothstep( 0.02, 0.27, 1.0 - abs( dot( geometryViewDir, geometryNormal ) ) ), wide = 1.0 + 0.35 * away;
   vec2 fan = vec2( 0.0 );
-  ${LAMPS.map(([d, s, c, w]) => `{
-    vec3 H = normalize( normalize( ( viewMatrix * vec4( ${vec(d)}, 0.0 ) ).xyz ) + geometryViewDir );
-    float up = max( dot( geometryNormal, H ), 0.05 ), x = dot( T, H ) / up, y = dot( B, H ) / up;
-    fan.${'xy'[c]} += ${s.toFixed(3)} * exp( - y * y / ${(w ** 2).toFixed(4)} ) * ( ${(1 - FAN.skirt).toFixed(3)} * exp( - x * x / ${(FAN.along ** 2).toFixed(5)} ) + ${FAN.skirt.toFixed(3)} * exp( - x * x / ${(FAN.wide ** 2).toFixed(4)} ) );
+  ${LAMPS.map(([y, k, s], i) => `{
+    vec2 q = vec2( 0.5 * eye.x, ${y.toFixed(3)} + ${k.toFixed(3)} * eye.y ); float m = length( q );
+    float x = dot( ray, q ) / m * clamp( m, 0.2, 0.33 ) / wide;
+    fan.${'xy'[i]} = ${s.toFixed(3)} * ( ${(1 - FAN.skirt).toFixed(3)} * exp( - x * x / ${(FAN.along ** 2).toFixed(5)} ) + ${FAN.skirt.toFixed(3)} * exp( - x * x / ${(FAN.wide ** 2).toFixed(4)} ) );
   }`).join('\n  ')}
-  fan = fan / pow( 1.0 + fan * fan * fan * fan, vec2( 0.25 ) );      // never past the colour given
-  drawn = diffuseColor.rgb * ( ${glsl(BLUE.still)} + ( fan.x * ${glsl(BLUE.clear)} + fan.y * ${glsl(BLUE.violet)} ) * mix( 0.3, 1.0, keyShadow ) ) * plate;
+  vec3 lit = fan.x * ( 1.0 + 0.3 * away ) * mix( ${glsl(BLUE.front)}, ${glsl(BLUE.turned)}, away ) + fan.y * mix( ${glsl(BLUE.lowFront)}, ${glsl(BLUE.lowTurned)}, away );
+  drawn = diffuseColor.rgb * ( ${glsl(BLUE.still)} + lit * mix( 0.3, 1.0, keyShadow ) ) * plate;
   roomShare = 1.0 - plate;      // the room's own light only on the print
 `;
 
@@ -170,7 +172,7 @@ const PLATE = `
 function sparkling(x, k, [a, b, c], r) {
   const n = 192, t = document.createElement('canvas'), y = t.getContext('2d'); t.width = t.height = n;
   y.fillStyle = `rgb(${a},${b},${c})`; y.fillRect(0, 0, n, n);
-  for (let i = 0; i < 5200; i++) { const w = 2 + r() * 4; y.fillStyle = r() < 0.45 ? `rgba(255,236,190,${0.3 * r()})` : `rgba(70,52,28,${0.22 * r()})`; y.fillRect(r() * n, r() * n, w, w); }
+  for (let i = 0; i < 5200; i++) { const w = 2 + r() * 4; y.fillStyle = r() < 0.45 ? `rgba(255,236,190,${0.2 * r()})` : `rgba(70,52,28,${0.14 * r()})`; y.fillRect(r() * n, r() * n, w, w); }
   const p = x.createPattern(t, 'repeat'); p.setTransform(new DOMMatrix([1 / k, 0, 0, 1 / k, 0, 0]));
   return p;
 }
@@ -203,7 +205,7 @@ function paint(size, surface) {
   for (let i = 0; i < RAYS; i++) {
     const a = r() * TAU, r0 = Math.sqrt(r()) * D.dialR, r1 = Math.min(PLATE_R, r0 + 0.25 + r() * r() * 2.6), s = Math.sin(a), q = Math.cos(a);
     x.strokeStyle = surface ? ((i & 1) ? 'rgb(255,140,255)' : 'rgb(0,140,255)') : ((i & 1) ? '#fff' : '#000');
-    x.globalAlpha = (0.03 + 0.08 * r()) * (surface ? 2.4 : 0.8); x.lineWidth = 0.006 + 0.008 * r();
+    x.globalAlpha = (0.03 + 0.08 * r()) * (surface ? 2.6 : 1.05); x.lineWidth = 0.006 + 0.008 * r();
     x.beginPath(); x.moveTo(r0 * s, r0 * q); x.lineTo(r1 * s, r1 * q); x.stroke();
   }
   x.globalAlpha = 1;
@@ -245,12 +247,16 @@ export async function buildDial({ M, F, report }) {
   holes.forEach((h, i) => {
     const out = hole(CUT.hours[i], 0.12), mid = hole(CUT.hours[i], -0.05), inn = hole(CUT.hours[i], -0.2), c = [h.reduce((s, p) => s + p[0], 0) / h.length, h.reduce((s, p) => s + p[1], 0) / h.length];
     band(h, z, 1, h, D.plateZ - 0.02, 0.35, wall, tone);
-    band(out, D.plateZ, 0.4, mid, D.plateZ, 0.62, below, shade); band(mid, D.plateZ, 0.62, inn, D.plateZ, 1, below, shade);
+    band(out, D.plateZ, 0.25, mid, D.plateZ, 0.5, below, shade); band(mid, D.plateZ, 0.5, inn, D.plateZ, 1, below, shade);
     band(inn, D.plateZ, 1, inn.map(() => c), D.plateZ, 1, below, shade);
   });
+  // the plate again a little lower, out of sight: turned both ways, it throws the plate's shadow on the lume, which the lit side of
+  // a plain sheet does not
+  const card = raised([{ outer: circle(PLATE_R - 0.2, 60), holes: holes.map(h => h.slice().reverse()) }], 0, 0).attributes.position.array;
+  for (let i = 0; i < card.length; i += 3) { wall.push(card[i], card[i + 1], z - 0.07); tone.push(0.1, 0.1, 0.1); }
   const uv = (P) => { const U = []; for (let i = 0; i < P.length; i += 3) U.push(P[i] / 2, P[i + 1] / 2); return U; };
   const edge = new THREE.MeshStandardMaterial({ color: '#0d2438', metalness: 0.4, roughness: 0.5, vertexColors: true, side: THREE.DoubleSide }); own.push(edge);
-  group.add(part(buffer(wall, null, uv(wall), tone), edge, 'dial cut edges', { cast: false }));
+  group.add(part(buffer(wall, null, uv(wall), tone), edge, 'dial cut edges'));
   const lume = grained(F.lume, M, PAINT.pad), deep = lume.clone(); deep.vertexColors = true; own.push(lume, deep);
   group.add(part(buffer(below, null, uv(below), shade), deep, 'lume plate', { cast: false }));
 
