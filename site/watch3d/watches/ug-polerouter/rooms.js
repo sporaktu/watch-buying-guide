@@ -47,10 +47,14 @@ const ROOMS = {
   clasp: `
     float v = 0.35 + 0.75 * smoothstep( - 0.1, 0.6, - d.z ) + 0.3 * smoothstep( 0.4, 0.95, d.z ), w = d.y + 0.25 * d.x;
     // the wrist's side: a pale sky toward 12, falling to grey, with one soft dark band, so the folded parts do not read as card
-    float sky = 0.5 + 0.8 * smoothstep( - 0.2, 0.32, w ) - 0.36 * bar( w, - 0.42, - 0.18, 0.1 );
+    float sky = 0.42 + 0.5 * smoothstep( - 0.25, 0.95, w ) - 0.3 * bar( w, - 0.42, - 0.18, 0.1 );
     v = mix( v, sky, smoothstep( 0.05, 0.45, d.z ) );
     v = mix( v, 1.45, bar( d.y + 0.2 * d.x, - 0.2, 0.12, 0.05 ) * smoothstep( 0.2, 0.5, - d.z ) );
     return mix( v, 0.09, bar( d.y + 0.2 * d.x, 0.18, 0.34, 0.03 ) * smoothstep( 0.1, 0.4, - d.z ) );`,
+  // The movement: pale and nearly even, brighter toward 12 and the crown, as in the maker's picture. In the studio its bridges read
+  // 115 where the picture has 170, and the stripes on them turned black and white.
+  movement: `
+    return 0.52 + 0.3 * dot( d, vec3( 0.45, 0.65, - 0.2 ) ) + 0.22 * smoothstep( 0.2, 0.9, sin( 2.6 * d.x + 3.4 * d.y + 0.5 ) );`,
   // The crystal: one broad light, high on the left, with no edges. In the kit's studio a flat glass mirrors the square key lamp,
   // whose straight edge then lies across the dial and the hands from below. Kept weak: glass mirrors far more at a low angle, and at
   // 2.2 it washed the dial out in the bracelet view.

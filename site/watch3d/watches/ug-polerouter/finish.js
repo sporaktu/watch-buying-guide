@@ -61,6 +61,7 @@ export function makeFinish(M, rooms) {
   F.applied = make(M.rhodium, rooms.case, 0xf0f1f2, { roughness: 0.06 });
   F.hand = make(M.polished, rooms.case, 0xf1f1f2, { roughness: 0.06 });
   F.lume = M.lume.clone();
+  F.movementRoom = rooms.movement;     // movement.js puts it on its own materials
   // Sapphire, both faces: the kit's, mirroring a room without edges (rooms.js, glass).
   F.glass = M.crystal.clone(); F.glass.envMap = rooms.glass;
   F.glassInner = M.crystalInner.clone(); F.glassInner.envMap = rooms.glass;
