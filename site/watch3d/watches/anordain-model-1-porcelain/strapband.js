@@ -12,7 +12,7 @@ import { DEG, solveLoop, checkLoop } from '../../kit/loop.js';
 
 const STRAP = {
   pitch: 1, segments: 56, head: 14,
-  heading0: -50 * DEG,
+  heading0: -38 * DEG,      // [E] flatter than the strap hangs by itself: steeper, and it bends back over the wrist's edge in the wrist view
   peak: 0.22, spread: 0.2, second: 0.25, base: 0.35, maxTurn: 6.5 * DEG,
   width: 18, end: 16,       // [M] the width the page gives, and [E] at the buckle; index.js says them again for its size
   air: 0.3,                 // [R] each side between the lugs: the leather measures 17.4 of the 18

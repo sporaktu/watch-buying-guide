@@ -18,7 +18,7 @@ const FOLD = 8, STEP = 0.24;              // NOT IN DIMS: [R] the leather comes 
 const ROW_END = 20.5, ROW_BAR = 4.9;      // NOT IN DIMS: [R] the two rows across, this far short of the buckle's bar, wornwound-hand-bag.jpg at its stitches' 20.4 px a mm
 const THREAD = 0.27;                      // NOT IN DIMS: [R] half a thread's width: 0.55 on the front picture
 const LEVER = { in: 2.3, at: 1.3, r: 0.85, slot: 3.4 };   // NOT IN DIMS: [R] mainspring-caseback.jpg: from the side, from the bar; the knob; its slot's length
-const STAMP = { x: 3, from: 11 };         // NOT IN DIMS: [R] the stamped word's x-height, look/back-solid.jpg; where it begins [E]
+const STAMP = { x: 3.9, from: 11 };       // NOT IN DIMS: [R] the stamped word's x-height, look/back-solid.jpg; where it begins [E]
 const TILE = 16, SIDE = 12;               // mm to a tile of the leather's grain; steps along one side of the square round a hole
 
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -297,7 +297,7 @@ export async function buildStrap({ M, F, S, look, report }) {
   };
   calf.customProgramCacheKey = () => 'model-1 calf';
 
-  // the lining: a short nap, and the maker's name stamped into the long piece without ink
+  // the lining: a short nap, and the maker's name stamped into the short piece without ink
   const Q = 512, nap = new Float32Array(Q * Q), tone = new Float32Array(Q * Q), LT = 8, coarse = noise(Q, 14), mid = noise(Q, 60);
   for (let k = 0; k < Q * 26; k++) { const cx = r() * Q, cy = r() * Q, a = r() * TAU, l = 3 + r() * 9, v = (r() - 0.45) * 0.012; for (let t = 0; t < l; t++) nap[((Math.floor(cy + Math.sin(a) * t) + Q) % Q) * Q + (Math.floor(cx + Math.cos(a) * t) + Q) % Q] += v; }
   for (let i = 0; i < nap.length; i++) { nap[i] += mid[i] * 0.006; tone[i] = 0.92 + coarse[i] * 0.02 + mid[i] * 0.03 + nap[i] * 3; }
@@ -317,7 +317,7 @@ export async function buildStrap({ M, F, S, look, report }) {
   const pic = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   // the stamp lies on the lining as a skin of shade and slopes; [R] it reads towards the bar, look/back-solid.jpg
   const s0 = STAMP.from, nI = Math.ceil(sw), stampMat = new THREE.MeshStandardMaterial({ color: look.lining, map: pic(sc, true), normalMap: pic(nc), roughness: 0.94, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  stamped.push(sheet(nI + 1, 9, (i, j, out) => at('long', s0 + sw * i / nI, sh * (j / 8 - 0.5), -under('long', s0 + sw * i / nI) - 0.012, out), (i, j, t) => { t[0] = 1 - i / nI; t[1] = j / 8; }, facing('long', s0 + sw / 2, -1)));
+  stamped.push(sheet(nI + 1, 9, (i, j, out) => at('short', s0 + sw * i / nI, sh * (j / 8 - 0.5), -under('short', s0 + sw * i / nI) - 0.012, out), (i, j, t) => { t[0] = 1 - i / nI; t[1] = 1 - j / 8; }, facing('short', s0 + sw / 2, -1)));
 
   add(leather, calf, 'strap-leather');
   add(lining.map(rescale), new THREE.MeshStandardMaterial({ ...suede, ...napMaps }), 'strap-lining');

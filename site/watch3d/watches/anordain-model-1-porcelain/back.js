@@ -196,8 +196,9 @@ export async function buildBack({ M, F, D, model, report }) {
     dark.push(flatRing(D.backGlassR, D.moveR + 0.25, low - 0.15, { segs: 128, down: true }));
     dark.push(lathe([[[D.moveR + 0.2, low], [D.moveR + 0.2, -D.moveTop]]], { segs: 160 }));
     const pane = [[[g, low], [g, top - 0.12]], [[g, top - 0.12], [g - 0.12, top]], [[g - 0.12, top], [0, top]]];
-    add(lathe(pane, { segs: 192 }), M.crystal, 'crystal back', false).renderOrder = 20;
-    add(flatRing(0, g, low, { segs: 128, down: true }), M.crystalInner, 'crystal back inner', false).renderOrder = 19;
+    const glass = (m, k) => { const c = m.clone(); c.specularIntensity = k; return c; };      // as quiet as the front one (bezel.js), or a lamp in it hides the movement
+    add(lathe(pane, { segs: 192 }), glass(M.crystal, 0.05), 'crystal back', false).renderOrder = 20;
+    add(flatRing(0, g, low, { segs: 128, down: true }), glass(M.crystalInner, 0.02), 'crystal back inner', false).renderOrder = 19;
   } else {
     const line = LINE * R, dot = 0.2;
     // the thin line is a real groove; the turning is cut in rings, each with as many tiles round as suit its own radius
