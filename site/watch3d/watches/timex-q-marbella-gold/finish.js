@@ -3,8 +3,8 @@
 // light champagne gold, a good deal paler and less yellow than solid 18 ct.
 import { DEG } from '../../kit/geo.js';
 
-export const GOLD = 0xe3c78c;        // [R] the metal itself
-export const GOLD_PALE = 0xf1deb0;   // [R] small cut faces that catch the light: hands and markers
+export const GOLD = 0xe3cc9d;        // [R] the metal itself, as it must be here for the lit and shaded bezel to match those medians
+export const GOLD_PALE = 0xf1e2bd;   // [R] small cut faces that catch the light: hands and markers
 export const GOLD_FLOOR = 0x4a3712;  // [R] the light its darkest faces keep, a warm brown
 export const DIAL = '#dcc48f';       // [R] the dial's middle tone; its photographs run (207,186,135) to (229,215,180)
 export const RING = '#d3ba83';       // [R] the sloping ring round it, a little darker

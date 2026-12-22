@@ -45,7 +45,7 @@ export const D = {
   facetApexR: 16.28,    // [R] ...and one near its top; mirrored to all four quarters
   boltR: 14.45,         // [R] centres of the four bolts, at 30, 150, 210 and 330 degrees
   boltHoleR: 1.09,      // [R] round recess
-  boltHeadR: 0.76,      // [R] round stud
+  boltHeadR: 0.9,       // [R] round stud, over its cut edge; its flat face is 0.77
   glassR: 13.1,         // [R]
   glassTop: 7.7,        // [R] flat crystal, 0.65 above the bezel; 9.0 above the back
   glassUnder: 6.6,      // [E]
