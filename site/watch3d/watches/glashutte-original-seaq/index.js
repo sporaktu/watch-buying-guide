@@ -1,4 +1,4 @@
-// Glashütte Original SeaQ, ref. 1-39-11-09-81-70: 39.5 mm steel, blue sunray dial, blue ceramic dive bezel, closed
+// Glashütte Original SeaQ, ref. 1-39-11-09-61-70: 39.5 mm steel, blue sunray dial, blue ceramic dive bezel, closed
 // engraved case back, three-row steel bracelet. The watch for the shared stage (../../kit/stage.js).
 // What is measured and what is estimated: NOTES.md here and research/watch3d/glashutte-original-seaq.md.
 //
@@ -23,7 +23,7 @@ export const about = {
   name: 'Glashütte Original SeaQ',
   label: '3D model of a Glashütte Original SeaQ dive watch in steel: a blue sunray dial with large luminous numerals and a date at 3, a blue ceramic bezel and a three-row steel bracelet, showing the current time. Drag to turn.',
   hint: 'Drag to turn. Press the bezel\'s toothed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
-  caption: 'After the Glashütte Original SeaQ, ref. 1-39-11-09-81-70.',
+  caption: 'After the Glashütte Original SeaQ, ref. 1-39-11-09-61-70.',
   // The kit's side view stands level with the middle of the bracelet, 13 mm behind the head, and so looks a little into
   // the case back. This one stands level with the case.
   views: { side: { dir: [1, 0.06, 0.1], dist: 182, target: [0, 0, -19] } },
@@ -35,7 +35,7 @@ const PARTS = [
   ['bezel', () => import('./bezel.js'), 'buildBezel'],          // turning bezel, insert, box crystal, gasket
   ['dial', () => import('./dial.js'), 'buildDial'],             // dial, print, rehaut, applied markers, date
   ['hands', () => import('./hands.js'), 'buildHands'],
-  ['back', () => import('./back.js'), 'buildBack'],             // engraved case back
+  ['back', () => import('./glass-back.js'), 'buildBack'],       // sapphire case back over calibre 39-11 (the closed one is in back.js)
   ['bracelet', () => import('./bracelet.js'), 'buildBracelet'], // end links and both halves
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];

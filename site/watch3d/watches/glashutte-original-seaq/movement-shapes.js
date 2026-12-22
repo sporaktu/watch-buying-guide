@@ -141,6 +141,12 @@ const RIMSIDE = [[7.48, 5.14], [7.68, 5.36, 0.1], [7.92, 5.36, 0.15], [8.12, 5.0
 const MIDDLE = both([[3.02, 0.02], [3.12, 0.34], [3.38, 0.6, 0.05], [3.63, 0.84], [6.77, 0.84], [7.05, 0.72, 0.1], [7.45, 0.52, 0.1], [8.05, 0.22, 0.12]]);
 export const OPENINGS = [OVER, HUBSIDE, RIMSIDE].flatMap(l => [rounded(l), rounded(DOWN(l))]).concat([rounded(MIDDLE)]);
 
+/** The polished flats between a letter's four corners and the plate: outline, and which way each leans. */
+export const CHAMFERS = [
+  [[[2.92, 5.1], [3.9, 6.02], [3.5, 6.28], [2.62, 5.44]], [-0.3, 0.32]], [[[6.78, 6.05], [7.48, 5.24], [7.7, 5.42], [6.98, 6.2]], [0.32, 0.3]],
+  [[[2.93, 1.78], [2.66, 1.42], [3.38, 0.6], [3.63, 0.84]], [-0.32, -0.3]], [[[6.77, 0.84], [7.05, 0.7], [7.86, 1.5], [7.5, 1.78]], [0.32, -0.3]],
+];
+
 // --- the engraving on the plate --------------------------------------------------------------------------------------------
 // A line of letters: along a straight line from `at` at `deg`, or round a circle about `c` of radius r from clock angle a0 to a1.
 export const WORDS = {

@@ -41,6 +41,15 @@ export const D = {
   notchR: 15.6,         // inner end of the six half-round key notches, 60 deg apart...
   notchW: 2.6,          // ...this wide...
   notchA0: 7.5,         // ...the first one this many degrees clockwise from 12, as seen from the back
+
+  // --- glass case back (glass-back.js), between the same bandZ, backR and backZ [R, three straightened press pictures] ---
+  glassRingR: 14.6,     // the steel ring slopes from here, at backZ, straight down to backR at bandZ
+  glassR: 14.05,        // the sapphire; a gasket fills the gap to the ring
+  glassZ: 2.78,         // height of its face, measured from the watch's middle toward the back
+  glassNotchR: 15.3,    // six key notches as on the closed back, but at other angles and narrower
+  glassNotchW: 1.95,
+  glassNotchA0: 30,
+  glassNotchZ: 1.75,    // height of their floor [E]
   // --- bezel, crystal and gasket (bezel.js): everything above the case top ---
   stepR: 18.9,          // thin polished step ring under the teeth
   stepZ0: 4.58,
@@ -166,6 +175,8 @@ export function checkDims() {
   need(lugTop(D.barY) > D.barZ + 1 && lugUnder(D.barY) < D.barZ - 0.5, 'the spring bar is not inside the lug');
   need(D.bandR1 <= D.bandR0 && D.bandR0 <= D.caseR && D.backR <= D.bandR1, 'the case steps outward toward the back');
   need(D.medalRingR < D.medalR && D.medalR < D.backCrestR && D.backCrestR <= D.notchR && D.notchR < D.backR, 'the case back radii are out of order');
+  need(D.glassR < D.glassRingR && D.glassRingR < D.glassNotchR && D.glassNotchR + D.glassNotchW < D.backR, 'the glass back radii are out of order');
+  need(-D.bandZ < D.glassNotchZ && D.glassNotchZ < D.glassZ && D.glassZ < -D.backZ, 'the glass back heights are out of order');
   need(D.backZ < D.medalReliefZ && D.medalReliefZ < D.medalFloorZ && D.medalFloorZ < D.bandZ, 'the case back heights are out of order');
   return bad;
 }
