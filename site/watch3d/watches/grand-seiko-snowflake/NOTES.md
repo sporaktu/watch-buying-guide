@@ -21,7 +21,9 @@ Built by Claude Opus 5.6 on branch `sporaktu/gs-snowflake`. Research, every sour
 
 - Lead: Claude Opus 5.6, extra-high effort (figures, snow, dial, hands, finishes, lettering, checks, commits). Builders:
   three Claude Opus 5.6 agents (case, bezel and crystal; movement and back; bracelet and clasp). Research runners: Claude
-  Haiku 5.5.
+  Haiku 5.5. The first lead stopped at a usage limit; a second Claude Opus 5.6 run finished it from the files.
+- The flat face is `Snow-textured dial` in `site/dials.js`, drawn after this watch long before the model. Its still is baked
+  from the model.
 - `dims.js` and `band.js` were written first and every part reads its sizes from them. Where a builder needed a size they do
   not hold, it is marked NOT IN DIMS in that file with its source.
 
@@ -51,7 +53,9 @@ light would turn it grey.
 ## Wording on the watch
 
 - Dial: GS (applied), Grand Seiko (raised print), SPRING DRIVE (navy), and along the lower edge JAPAN 9R65-0BL0 T 2.
-- Crown: GS. Clasp: GS, raised in a sunk panel.
+- Crown: GS, upright with the dial up. Clasp: GS, raised in a sunk panel, its tops towards 6. So it stands on its head in the
+  Back and Clasp views, where 12 is up. That is how the real one lies: Monochrome's picture of the clasp shows the movement
+  behind it, with the gold settings on the 12 o'clock side, and the letters' tops point the other way.
 - Back ring: WATER RESIST.10BAR, TITANIUM, 9R65-0AE0, A4 in a box, the horseshoe mark for magnetic resistance, MADE IN
   JAPAN J.
 - **The serial number is left off.** The pictures show single owners' watches, and a made-up number would be invented text.
@@ -64,7 +68,9 @@ light would turn it grey.
 - Local time, and the day of the month in the window.
 - The seconds hand glides. Its angle follows the time to the millisecond, so there is no beat to see: one picture frame
   turns it about a tenth of a degree.
-- The rotor hangs: turn the watch over and its heavy side swings down. Press the back to spin it.
+- The rotor hangs: turn the watch over and its heavy side swings down. Press the back to spin it. What is pressed is an unseen
+  disc over the back, met from behind only: the stage asks only the pressable parts whether the pointer meets them, so with
+  the movement itself a drag begun on the dial spun the rotor. A press on the clasp or the bracelet in front of it does nothing.
 
 ## Lume
 
@@ -83,6 +89,8 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
   angle between each grain and the key lamp. So the dial keeps its relief as the watch turns. Most of the lamps' warm tint is
   taken off. In the display case the shading is also drawn out about its usual brightness. The floor of the power reserve
   is treated the same way.
+- On the wrist (W key) the room is far dimmer than the studio, and the snow, whose own colour is a mid grey, came out grey
+  beside the other white dials. There its light is raised by `WRIST` in `dial.js`, by day and at dusk.
 - Titanium and rhodium: the lamps' tint is taken off, and titanium is given its own, a little warmer than steel. In the case, whose room is
   nearly black between the lamps, a polished flat stops at dark grey.
 
@@ -132,3 +140,23 @@ width, at the upper lug tip; the projection leaves out the picture's perspective
 - Case at 3 and 9, bezel at 3, 6, 9 and 12, end of the crown, lug tips up and down.
 - Markers at 12, 6 and 9, outer and inner ends; date frame, left and right.
 - GS, both ends of Grand Seiko and of SPRING DRIVE, the pivot of the power-reserve hand.
+
+## Measures
+
+- 2,794 lines in 15 files. 845,486 triangles (budget 850,000), 113 draw calls, 70 geometries, 11 textures.
+- Triangles by part: bracelet 153,592, case 62,122 (crown 11,050 of it), bezel and crystal 29,760. The snow plate, the
+  movement and the clasp hold most of the rest.
+- Bracelet band (`checkBand`, in thicknesses of the link): wander 0.015 (limit 0.10), step 0.010 (0.05), rows apart 0.008 (0.04).
+
+## Checks run on the finished watch
+
+@@RUN@@
+
+Close-up cameras (`az,el,dist,x,y,z`): dialfront 0,0,62,0,0,4; snow -30,30,31,-6,3,4; tip 20,-50,34,4,3,5; lug
+30,-20,40,12,-20,2; crown 70,15,45,22,0,3.3; links 60,20,60,8,30,-8; threelinks 90,0,45,8,30,-12. With
+`parts=case,bezel,dial,movement,back`, so that the clasp is out of the way: back 180,0,75,0,0,0; rotor 180,0,36,0,-8,-1.3; tilt
+205,25,75,0,0,0.
+
+## Not checked
+
+- Firefox, Safari, a phone, and the frame rate on a slow graphics card.
