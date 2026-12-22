@@ -22,6 +22,40 @@ export function cloneOf(from) {
   return m;
 }
 
+/**
+ * Polished links that the display case does not turn black. The case takes their own room away and brings one that is nearly black
+ * between its lamps, where a broad flat link goes dead. There they keep at least this much light, more toward 12 and the front, times
+ * the painted shade, so that seams stay dark; the lamps flash far over it. Nothing changes in the classic light, at night or on the
+ * wrist. (The method is the Aqua Terra 41's, watches/aqua-terra-41/finish.js, cased.) Call it before golden(), which then colours it.
+ */
+const LEAST = '0.085 + 0.12 * smoothstep(-0.7, 0.8, 0.8 * to.y + 0.5 * to.z)', LIT = 1.1;   // by eye against Rolex's fronts, where these links are pale
+function litInCase(m) {
+  const home = m.envMap, shop = { value: 0 }, before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.userData.sparkle = { room: 'sharp', strength: LIT };
+  // Only the case hangs the scene's room on a material and keeps the material's own strength on top (LIT, so over 1). The scene's
+  // is an eighth by day in the case, and less as night falls.
+  m.onBeforeRender = (_, scene) => {
+    const s = scene.environmentIntensity;
+    shop.value = m.envMap && m.envMap !== home && m.envMap === scene.environment && m.envMapIntensity > 1.05 * s ? Math.min(1, 8 * s) : 0;
+  };
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r);
+    sh.uniforms.shop = shop;
+    sh.fragmentShader = 'uniform float shop;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `if (shop > 0.0) {
+      vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+      float least = shop * (${LEAST});
+      #ifdef USE_COLOR
+        least *= vColor.g;
+      #endif
+      float lit = max(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 1e-4);
+      outgoingLight += pow(pow(lit, 3.0) + pow(least, 3.0), 1.0 / 3.0) - lit;
+    }
+    #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `${key}|gmt lit in the case`;
+  return m;
+}
+
 export function makeMetals(M, renderer) {
   const sets = new Map([['steel', M]]), oyster = new Map(), shared = new Set();
   let rooms = null;
@@ -42,6 +76,7 @@ export function makeMetals(M, renderer) {
         const m = Object.assign(cloneOf(base), { envMap: rooms[room], envMapIntensity: 1, roughness });
         m.color.set(color);
         if (cut) calm(m, cut);
+        litInCase(m);
         shared.add(m);
         return metal === 'steel' ? m : golden(m, metal);
       };
