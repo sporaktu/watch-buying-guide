@@ -31,7 +31,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'grand-seiko-snowflake',
   label: '3D model of a titanium wristwatch with a white dial textured like wind-blown snow, faceted markers, a power reserve display and a blue seconds hand that glides without ticking, on a titanium bracelet. Drag to turn.',
-  hint: 'Drag to turn.',
+  hint: 'Drag to turn. Press the glass back to spin the rotor.',
   caption: 'After the Grand Seiko Snowflake, ref. SBGA211.',
 };
 
@@ -71,9 +71,15 @@ export async function build({ M, renderer, frozen = false }) {
   }
   report.parts = Object.keys(built);
   const all = Object.values(built);
+  const press = all.flatMap((p) => p.press || []);
+  let way = -1;
+  // the back's glass lies over the movement, so either may be what the pointer meets
+  if (built.movement && built.movement.spin) for (const name of ['back', 'movement']) {
+    if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(20 * way); } });
+  }
   return {
     group, report,
-    press: all.flatMap((p) => p.press || []),
+    press,
     tick(date, dt, camera) { for (const p of all) if (p.tick) p.tick(date, dt, camera); },
     // a part that keeps anything on the graphics card outside its group frees it in its own dispose()
     dispose() { for (const p of all) if (p.dispose) p.dispose(); F.dispose(); },

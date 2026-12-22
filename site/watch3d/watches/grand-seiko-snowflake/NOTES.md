@@ -61,6 +61,7 @@ used as a texture.
 - Local time, and the day of the month in the window.
 - The seconds hand glides. Its angle follows the time to the millisecond, so there is no beat to see: one picture frame
   turns it about a tenth of a degree.
+- The rotor hangs: turn the watch over and its heavy side swings down. Press the back to spin it.
 
 ## Lume
 
@@ -89,5 +90,5 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
 
 ## Not done
 
-- The clasp does not open and the crown does not pull out.
+- The clasp does not open and the crown does not pull out. Only the rotor can be pressed.
 - The serial number (see Wording).

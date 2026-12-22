@@ -374,6 +374,7 @@ export async function buildMovement({ F, frozen, report }) {
   const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5 });
   return {
     group,
+    spin(v) { if (!frozen) hang.kick(v); },
     tick(date, dt, camera) {
       if (frozen) return;
       rotor.rotation.z = hang.step(dt, camera, works, frozen);
