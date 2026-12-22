@@ -78,6 +78,9 @@ Nothing else glows: not the print, the monogram, the date or the minute marks.
   glareproofed [M]; at the kit's figure this flat glass mirrored a whole lamp over the dial at that same angle.
 - **The brushing is drawn 1.7 times closer than the kit's, and half as deep** (`finish.js`). At the kit's size it showed hard
   black and white lines from near, where the maker's is a close, soft satin.
+- **The batons and the AP throw a painted shadow** on the dial, falling towards half past four, and the AP's flat face is
+  shaded as if slightly crowned (`appliedShade` in `dial.js`). Without both, the gold watch's AP could not be told from the
+  gold behind it. The shadow does not move with the light.
 - **The ghost of the minute marks in the ring round the dial is drawn**, not reflected.
 - **The studs bend.** On the real watch they are stiff and stand about 0.25 mm proud where the band curves. Here they follow
   the two links they join, so the band reads as one smooth sheet.
@@ -152,7 +155,7 @@ On the graphics card (GeForce RTX 5090) in the original light, unless it says ot
 | `checkDims()` | no failures, and seen to fail: 37 of the 109 figures trip a check when moved 0.6 mm |
 | `tools/watch3d-loopcheck.mjs` | PASS; with three links a half it fails, as it should |
 | `tools/data.mjs --check`, `tools/embeds.mjs --check` | both pass |
-| Live page | opens in 1.4 s; clock and date right (3:58, the 22nd); wrist view works; no console messages |
+| Live page, worked with real pointer events in the display-case light | opens in 1.4 s; clock and date right; the six views, a drag, zoom, night and the wrist view all answer; no console messages |
 | Flat still | baked on the software renderer, this watch only |
 
 Close-up cameras (`az,el,dist,x,y,z`): dial `0,0,45,0,3,4`; bezel `28,25,55,11,11,6`; crown `70,8,50,20,0,3`; lug

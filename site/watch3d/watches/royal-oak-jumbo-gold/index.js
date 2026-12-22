@@ -34,7 +34,7 @@ export const build = makeRoyalOak({
   metal: 'gold',
   // The dial's colours by radius: read off ref/ap/gold-threequarter-front-ap-1.jpg, straightened [R].
   dial: {
-    base: '#8a7350', light: '#e2c07c', groove: '#d9a864', frame: '#7d6130', dark: '#130c03', print: '#0d0a05', marks: '#f0ece0', ring: '#c9a45a', date: '#a5844a', dateInk: '#14100a',
+    base: '#8a7350', light: '#e2c07c', groove: '#d9a864', frame: '#7d6130', dark: '#130c03', print: '#0d0a05', marks: '#f0ece0', ring: '#c9a45a', ringFoot: 0.05, date: '#a5844a', dateInk: '#14100a',
     gain: [1.9, 2.8],
     smoke: [[5, 1], [7, 0.88], [8, 0.8], [9, 0.66], [10, 0.52], [11, 0.22], [12, 0.03], [13, 0.005]],
   },

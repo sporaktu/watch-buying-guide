@@ -220,14 +220,16 @@ export async function buildDial({ M, F, V, renderer }) {
     if (day !== shown) { shown = day; drawDate(ctx, V, day, half); face.needsUpdate = true; }
   };
 
-  // --- the inner ring: a mirror, so it shows the dial from the front and light from the side ---
-  const mirror = own(new THREE.MeshPhysicalMaterial({ color: V.dial.ring, metalness: 1, roughness: 0.1 }));
+  // --- the inner ring: a mirror, so it shows the dial from the front and light from the side. Its foot mirrors the dial's
+  // edge: where that is nearly black (V.dial.ringFoot, the light left there) the ring runs from dark up to its own colour [R].
+  const foot = V.dial.ringFoot ?? 1, high = D.rehautZ - D.grooveZ, smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  const mirror = own(new THREE.MeshPhysicalMaterial({ color: V.dial.ring, metalness: 1, roughness: 0.1, vertexColors: true }));
   mirror.userData = { sparkle: { room: 'soft', strength: 0.5 } };
   add(lathe([
     [[D.glassR + 0.06, D.glassUnder - 0.04], [D.rehautR + 0.12, D.glassUnder - 0.04]],
     [[D.rehautR + 0.12, D.glassUnder - 0.04], [D.rehautR, D.rehautZ]],
-    [[D.rehautR, D.rehautZ], [D.dialR, D.grooveZ - 0.03]],
-  ], { segs: 200 }), mirror, 'inner ring');
+    Array.from({ length: 9 }, (_, i) => i / 8).map(t => [D.rehautR + (D.dialR - D.rehautR) * t, D.rehautZ + (D.grooveZ - 0.03 - D.rehautZ) * t]),
+  ], { segs: 200, shade: (r, z) => foot + (1 - foot) * smooth(((z - D.grooveZ) / high - 0.2) / 0.75) }), mirror, 'inner ring');
   // the minute marks' faint reflections in it [R]
   const ghost = ink(V.dial.marks).clone(), tris = [], z0 = D.grooveZ + 0.35, z1 = D.grooveZ + 0.9, rAt = (z) => D.dialR + (D.rehautR - D.dialR) * (z - D.grooveZ) / (D.rehautZ - D.grooveZ) - 0.02;
   ghost.transparent = true; ghost.opacity = 0.16; ghost.depthWrite = false; free.push(ghost);
