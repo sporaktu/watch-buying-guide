@@ -36,6 +36,12 @@ export function buildFoldingClasp({ F, M, report }) {
     const n = p(i + 1, j).sub(a).cross(p(i, j + 1).sub(a));
     return gridGeo(ni, nj, pos, uv, { flip: n.dot(new THREE.Vector3(...toward).sub(a)) < 0, ...more });
   };
+  /** A dead flat mirror shows one small spot of the room blown up to a blur, so a face's normals bulge more than its shape: the
+   *  normal at (x, a, o), leaning kx across and ka along. */
+  const swell = (x, a, o, dir, place, kx, ka) => {
+    const O = new THREE.Vector3(...place(x, a, o)), to = (q) => new THREE.Vector3(...q).sub(O).normalize();
+    return to(place(x, a, o + dir * 0.01)).addScaledVector(to(place(x + 0.01, a, o)), kx).addScaledVector(to(place(x, a + 0.01, o)), ka).normalize();
+  };
   /** A plate with a rounded edge e and a face that bulges by `crown`: outline in (x, a), its back at o0, its face at o1. */
   const pillow = (outline, o0, o1, e, crown, place, middle = [0, 0]) => {
     const dir = Math.sign(o1 - o0), n = outline.length, rows = [], see = place(...middle, o1 + dir * 50);
@@ -47,7 +53,12 @@ export function buildFoldingClasp({ F, M, report }) {
     const top = gridGeo(rows.length, n, at, uv, { closedJ: true, flip: false }), wall = (flip) => gridGeo(2, n, (r, i, out) => { const p = outline[i % n]; [out[0], out[1], out[2]] = place(p[0], p[1], r ? rows[0][1] : o0); }, uv, { closedJ: true, flip });
     // which way the grid came out: compare the middle's normal with where the face looks
     const N = top.attributes.normal, P = top.attributes.position, k = N.count - 2, look = new THREE.Vector3(...see).sub(new THREE.Vector3().fromBufferAttribute(P, k)), wrong = new THREE.Vector3().fromBufferAttribute(N, k).dot(look) < 0;
-    return [wrong ? gridGeo(rows.length, n, at, uv, { closedJ: true, flip: true }) : top, wall(wrong)];
+    const g = wrong ? gridGeo(rows.length, n, at, uv, { closedJ: true, flip: true }) : top, R = Math.max(...rim.map((p) => Math.hypot(p[0] - middle[0], p[1] - middle[1])));
+    if (crown) for (let r = 5; r < rows.length; r++) for (let i = 0; i <= n; i++) {
+      const p = rows[r][0][i % n];
+      swell(p[0], p[1], rows[r][1], dir, place, 0.15 * (p[0] - middle[0]) / R, 0.15 * (p[1] - middle[1]) / R).toArray(g.attributes.normal.array, (r * (n + 1) + i) * 3);
+    }
+    return [g, wall(wrong)];
   };
   const flats = (quads, place) => {                                   // plain flat faces, each [x, a, o] times four
     const g = new THREE.BufferGeometry(), v = [];
@@ -66,7 +77,10 @@ export function buildFoldingClasp({ F, M, report }) {
   const f = flat(S.o.frame), half = FRAME.half, L = S.o.frameL / 2, o0 = S.faces(S.sFrame).top + 0.1, o1 = o0 + FRAME.t, X = half - FRAME.side, A = L - FRAME.end, low = o1 - FRAME.drop;
   const bulge = (x, a) => o1 - 0.05 * (x / X) ** 2 - 0.05 * (a / A) ** 2;
   const front = face(17, 9, (i, j, p) => { const x = X * (i / 8 - 1), a = A * (j / 4 - 1); [p[0], p[1], p[2]] = f(x, a, bulge(x, a)); }, f(0, 0, 60));
-  { const t = front.attributes.uv; for (let i = 0; i < 17; i++) for (let j = 0; j < 9; j++) t.setXY(i * 9 + j, i / 16, j / 8); }
+  { const t = front.attributes.uv; for (let i = 0; i < 17; i++) for (let j = 0; j < 9; j++) {
+    t.setXY(i * 9 + j, i / 16, j / 8);
+    const x = X * (i / 8 - 1), a = A * (j / 4 - 1); swell(x, a, bulge(x, a), 1, f, 0.2 * x / X, 0.12 * a / A).toArray(front.attributes.normal.array, (i * 9 + j) * 3);
+  } }
   const e = bulge(X, A);
   steel.push(flats([
     [[-X, A, e], [X, A, e], [half, L, low], [-half, L, low]].reverse(), [[-X, -A, e], [X, -A, e], [half, -L, low], [-half, -L, low]],
@@ -101,7 +115,8 @@ export function buildFoldingClasp({ F, M, report }) {
     dark.push(ring.rotateX(Math.PI).applyMatrix4(turn(c)).translate(...P));                       // a fine line round each rivet's end
     const arcTab = []; for (let k = 0; k <= 16; k++) { const t = k / 8 - 1; arcTab.push([s * (TAB.end + (TAB.to - TAB.end) * (1 - t * t)), t * (TAB.len - 0.25)]); }
     const plan = roundPoly([[s * TAB.from, TAB.len, 0.3], [s * TAB.from, -TAB.len, 0.3], [s * (TAB.end - 0.3), -TAB.len, 0.3], ...arcTab.map((p) => [...p, 0]), [s * (TAB.end - 0.3), TAB.len, 0.3]], 0.3, 4);
-    steel.push(...pillow(s > 0 ? plan : plan.slice().reverse(), TAB.out, TAB.in, 0.35, 0.12, c, [s * (TAB.from + TAB.to) / 2, 0]));
+    // a face towards the wrist and one away from it: the tab stands out past the frame, so both are seen
+    for (const [to, e, crown] of [[TAB.in, 0.35, 0.12], [TAB.out, 0.2, 0.05]]) steel.push(...pillow(s > 0 ? plan : plan.slice().reverse(), (TAB.in + TAB.out) / 2, to, e, crown, c, [s * (TAB.from + TAB.to) / 2, 0]));
   }
   // what is folded up between the plate and the leather: seen only as dark steel in the gaps
   dark.push(...box(-7.3, 7.3, -3.7, 3.7, under - 0.1, PLATE.in + PLATE.t - 0.02, c), ...box(-9.6, 9.6, -2.6, 2.6, under - 0.4, TAB.in + 0.6, c));
@@ -153,6 +168,7 @@ export function buildFoldingClasp({ F, M, report }) {
   const engraved = lifted(F.steel.clone()); own.push(engraved);
   engraved.map = tex(art('#ffffff', '#70747a', 0), true); engraved.bumpMap = tex(art('#ffffff', '#000000', 1.5), false); engraved.bumpScale = 1.2;
   engraved.roughnessMap = tex(art('#004000', '#00ff00', 0), false); engraved.roughness = Math.min(1, F.steel.roughness * 4);
+  engraved.userData = { ...engraved.userData, sparkle: { room: 'sharp', strength: 1 } };      // its map makes it a mirror: the display case would take it for satin
 
   // merge() needs the same attributes everywhere
   const plain = (g) => { const o = g.index ? g.toNonIndexed() : g; for (const k of Object.keys(o.attributes)) if (!['position', 'normal', 'uv'].includes(k)) o.deleteAttribute(k); return o; };

@@ -31,3 +31,84 @@ off a named picture with a scale, [E] an estimate.
 - Three builders (Opus 5.6) wrote `case.js`, `crown.js`, `bezel.js` and `back.js`; `movement.js`; `bracelet.js` and `clasp.js`.
   Runners (Haiku) fetched the pictures and pages.
 - Nothing in `site/watch3d/kit/` or `tools/` was changed.
+- The leather strap with its folding clasp (`leather.js`, `leather-band.js`, `folding-clasp.js`) is the lead's too.
+
+## What is modelled
+
+- **Case** (`case.js`): the polished band with four long curved lugs in one piece with it. A lug's top and underside are turned faces
+  about the middle of the watch and its tip is part of a cylinder about the same middle, as the maker's pictures show; every edge is a
+  real round. Inside, a dark wall keeps light from passing behind the dial.
+- **Crown** (`crown.js`): the onion crown with 36 deep V cuts, flat mirror sides and crisp ridges, and a plain sunk disc on its face.
+- **Bezel and crystal** (`bezel.js`): one long convex slope, a small flat land, and a low domed sapphire whose mirror image grows as you
+  look along it, as real glass does. The minute track shows faintly mirrored in the wall round the dial.
+- **Dial** (`dial.js`): the flat glossy plate with the railroad track, numerals, emblem and STOWA. The small seconds is really sunk,
+  0.18 deep behind a rounded step, with a canvas of its own (176 pixels to a millimetre; the dial has 112).
+- **Hands** (`hands.js`): pear and leaf shapes with a thin rolled edge and an almost flat top, stacked hubs and steel pins. Dark blued
+  steel, as in the photographs; the maker's renderings show a lighter blue.
+- **Back** (`back.js`): the screwed ring with eight round-ended key slots, its wording cut round it, and the glass.
+- **Movement** (`movement.js`, `movement-parts.js`, `movement-finish.js`): the Unitas 6498-1 in its "top" finish: striped bridges, the
+  ratchet and crown wheels with their spiral brushing, blued screws, jewels in polished settings, swan neck regulator, screw balance
+  with its hairspring, and under the gaps the centre, third and fourth wheels, escape wheel and pallet fork.
+- **Mesh bracelet** (`bracelet.js`, `band.js`): 35 rows of round wire a side. Each row is a real spiral across the band, hooked into its
+  neighbours and ground flat on both faces, which leaves the leaning ovals. A tube at each end holds the spring bar.
+- **Mesh clasp** (`clasp.js`): eight solid bars with a small screw in each side, and inside them the butterfly: a centre box with a tab
+  at each end and two polished blades.
+- **Leather strap and folding clasp**: padded black calf with a black cord sunk along each side, seven holes, two keepers and a pale
+  lining. The clasp has a polished frame and an end link outside, and a centre plate, two tabs and two blades inside.
+
+## Wording on the watch
+
+Every letter follows a picture; nothing is invented.
+
+- Dial: the emblem with `STOWA` in dark grey, `1` to `12` without 6, `60 10 20 30 40 50` round the small seconds, `MADE IN GERMANY`.
+  All are outlines traced from the maker's straight front picture.
+- Back ring, clockwise: `No 001`, `5 ATM WATERPROOF`, `STAINLESS STEEL`, `HANDWINDING`, `SAPPHIRE CRYSTAL`, `STOWA. SINCE 1927`,
+  `MADE IN GERMANY`, `MARINE ORIGINAL`. The number is each watch's own; 001 is the one in the maker's picture. The maker's rendering
+  spells HANDWINDING wrong (HANDWINIDING); Monochrome's photograph of the real watch has it right, and so has the model.
+- Movement: `SEVENTEEN` / `17 JEWELS`, `SWISS`, and the old script `Stowa` in gold.
+- The script `Stowa` again on the folding clasp's frame and pressed large into the leather's lining.
+- Left plain: the crown's face (plain in every picture) and the mesh clasp (no picture shows any engraving). One small mark on the main
+  plate beside the balance is left out because it could not be read.
+
+## Straps
+
+| Id | Name | Shape | Sources |
+|---|---|---|---|
+| `mesh` | Steel mesh | 22 at the lugs, 20.9 wide, 3.3 thick, no taper; 35 rows of wire a side, eight clasp bars | [R] the maker's pictures of the Milanaise alone and on a 40 mm Flieger; lengths [E] |
+| `leather` | Black leather | 22 at the lugs, 20 at the clasp; black cord, two keepers, folding clasp with the script | [R] the maker's three-quarter picture of this watch and the strap's own page |
+
+- `?strap=leather` opens the watch on leather; the viewer's list changes it while it runs.
+- The maker also sells it on black croco with a pin buckle: not built.
+- The clasp sits level under the wrist on both bands.
+
+## Behaviour
+
+- The hands follow the visitor's clock. 18,000 beats an hour [P]: the small seconds takes five steps a second, the balance swings two and
+  a half times a second, and the escape wheel, pallet fork and train follow the same clock.
+- There is no date, nothing to press, and no rotor: the watch is wound by hand.
+- With `prefers-reduced-motion` or a frozen time everything stands where the date puts it.
+
+## Lume
+
+None. The maker lists none and no picture shows any, so the night view leaves this watch dark but for its reflections.
+
+## Tricks, stated
+
+- The mesh is one row of wire drawn 70 times (instances), every other one turned half a turn. The outer spirals end in cut faces.
+- A dark ribbon runs inside the mesh, so that no daylight sparkles through it. The real one lets a little through.
+- The dial's print is read from a slightly sharper copy of its picture, so that the thin black track does not turn grey from afar, and the
+  lacquer is tinted cool to come out white under the stage's warm lamps.
+- Polished steel has its darkest reflections lifted to a grey (`lifted()` in `finish.js`), and some flat polished faces have normals that
+  bulge a little more than their shape, so that no face mirrors a single dark or blurred spot of the room.
+- The engraving round the back is ribbons just over the metal with a groove's normals.
+- The stripes and the spiral brushing change text inside the kit's brushed shader; if the kit's text changes they fall back to the kit's
+  own brushing and say so on the console.
+
+## Estimates
+
+- Heights inside the case: dial, hands, crystal, movement and back glass. The outside adds up to the maker's 12.1.
+- The lug's underside beyond y 19, the spring bars' place, the crown's height on the band (the two pictures give 2.1 to 3.3; half way up is
+  built).
+- All heights in the movement, the balance's swing (137 degrees either way) and the tooth counts of the wheels that are mostly hidden. On
+  the photograph the ratchet wheel's teeth count 57 and the crown wheel's 36, which may be one out.
+- The length of both bands: they are laid round the wrist the stage uses.

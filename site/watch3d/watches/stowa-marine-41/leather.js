@@ -17,7 +17,7 @@ const DASH = { step: 2.1, len: 1.7, r: 0.22, slant: 0.12 };         // [R] insid
 const FOLD = 5;                                 // [R] the black leather comes round the bar and 5 mm up the inside
 const PRESS = { cap: 5.3, s: 18, x: 1.2 };      // [R] the script in the lining: capitals 5.3 tall, its middle's place
 const ROWS = { side: 54.2, tack: 60.3, tip: 98.5 };                 // [R] where the side stitches end, and the cord round the short piece's end
-const COLOR = { calf: 0x19191b, edge: 0x161617, lining: 0x8b7f75, thread: 0x1d1d1e };     // [R]
+const COLOR = { calf: 0x15161a, edge: 0x131417, lining: 0x8b7f75, thread: 0x191a1d };     // [R]
 
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
