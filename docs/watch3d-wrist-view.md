@@ -74,6 +74,14 @@ the whole hand, on a grid too coarse for the gaps. A digit's first rings lie on 
 the triangles that end up inside are dropped. The dark between the fingers is worked out from all of them together
 (`bodyAt`).
 
+**The thumb belongs to the edge of the hand, not to the palm.** Its line (`line` in `DIGITS`) starts at the thumb-side corner of
+the wrist, and its first bone runs along the hand's edge. The hand's own form follows that bone (`thenar` in `wrist-arm.js`):
+one sweep from the wrist, thickest half way and towards the palm, tapering past the thumb's knuckle until it is thinner than
+the thumb, which comes out through it there. Unlike a finger, the thumb is not drawn onto the hand's skin, because its rays only
+graze the palm and leave a ragged edge; only the way the skin faces is blended over the line. A sheet of skin (`web`) runs from
+it to the forefinger. If you move the thumb, both follow. Move its knuckle under the palm and it looks as if it grew out of
+the palm again.
+
 The hand hangs loosely half closed, each finger curled more than the one before it, from the forefinger out. To change the
 pose, change `bend`, `lean` and `draw` in `DIGITS`; the ring follows its finger.
 
