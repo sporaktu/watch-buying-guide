@@ -120,10 +120,10 @@ The seconds hand and the coronets do not glow.
 Our front, shot from 500 mm, against the dealer's front picture (an 800 px wide render), matched on the green dial's
 diameter, edges found by the same rule on both:
 
-- width across the crown: 0.9% under;
-- bracelet above the case: 0.5% under; below the case: 2.1% under;
+- width across the crown: 0.6% under;
+- bracelet above the case: level; below the case: 1.5% under;
 - lug to lug over case width: 1.2 to 1.8% under (which edge threshold is used moves it);
-- width across the lugs near their tips, at the same height from the dial's centre: 0.7% over above, 2.5% under
+- width across the lugs near their tips, at the same height from the dial's centre: 1.0% over above, 2.1% under
   below. The dealer's picture has its two pairs of lug tips about 6 px (0.7 mm) low of the dial's centre, which ours
   does not, so the lower row crosses our lug nearer its tip. The lugs are drawn about 0.4 mm a side wider near the
   tips than the fit to the press photo, to split that difference.
