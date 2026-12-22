@@ -8,7 +8,7 @@ import { TAU, DEG, gridGeo, lathe, roundPoly } from '../../kit/geo.js';
 import { mmCanvas, onCircle, polar } from '../../kit/type.js';
 import { finishMaterial } from '../../kit/finishes.js';
 import { D } from './dims.js';
-import { PRINT, inCase, lampFlash } from './finish.js';
+import { PRINT, inCase, lampFlash, roomLevel } from './finish.js';
 
 // NOT IN DIMS: the blue of the metal itself [R]. On F the lit quarters read 0, 100, 148 and the shaded ones 0, 22, 37: one hue,
 // green to blue 0.42 in light. P leans a little less to green (0.37). This is between them.
@@ -505,7 +505,13 @@ export function buildDial({ M, F, renderer, report }) {
 
   const satin = keep(facing(F.applied, 'date frame', 'frameRoom( d )'));
   satin.roughness = 0.24;                 // P: the frame is finely frosted, not a mirror
-  add(dateFrame(), satin, 'date frame', { cast: true, receive: false });
+  // One slope of it faces the night view's moon and shone white by itself, brighter than anything but the lume.
+  const moon = { value: 1 };
+  addShader(satin, 'moon', (s) => {
+    s.uniforms.moon = moon;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float moon;').replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= moon;');
+  });
+  add(dateFrame(), satin, 'date frame', { cast: true, receive: false }).onBeforeRender = (renderer, scene) => { moon.value = roomLevel(scene); };
   const page = document.createElement('canvas');
   page.width = 1216; page.height = 928;
   const dates = keep(new THREE.CanvasTexture(page));

@@ -18,11 +18,14 @@ function fillInCase(m, amount) {
     before.call(m, s, renderer);
     s.uniforms.caseFill = on;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float caseFill;').replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-      { vec3 d = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz; radiance += caseFill * envMapIntensity * ( 0.75 + 0.35 * d.z - 0.25 * d.x ); }`);
+      { vec3 d = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).xyz; radiance += caseFill * envMapIntensity * ( 0.75 + 0.35 * abs( d.z ) - 0.25 * d.x ); }`);
   };
   m.customProgramCacheKey = () => `${key} fill`;
   return () => { on.value = m.envMap !== own && m.envMapIntensity < 0.3 ? amount : 0; };   // the case is the one place with a map of its own this weak
 }
+/** 1 wherever there is light to see by (studio, display case, dusk on the wrist) and nearly 0 in the dark, where the kit leaves the room
+ *  0.006 of its light. For an onBeforeRender: takes down what the night view leaves too bright on this watch. */
+export const roomLevel = (scene) => Math.min(1, scene.environmentIntensity / 0.05) ** 2;
 export const PRINT = '#eef1f4';   // the print on the disc
 export const LUME = { color: '#8fd6ff', strength: 0.5 };   // [E] the maker does not say which colour it glows
 
@@ -60,7 +63,6 @@ export function makeFinish(M, rooms) {
   };
   // case.js
   F.caseAO = make(M.polishedAO, rooms.case, 0xeff0f1, { roughness: 0.04 });
-  F.caseFill = fillInCase(F.caseAO, 0.85);
   F.flankAO = brushed(M.brushedAO, rooms.brush, 0xd4d5d6);
   F.flankAO.envMapIntensity *= 1.25;      // the brushed face inside a lug reads 215 on the front picture [R]
   F.crownAO = make(M.polishedAO, rooms.crown, 0xe6e7e8, { roughness: 0.06 });
@@ -68,6 +70,7 @@ export function makeFinish(M, rooms) {
   F.bezel = make(M.polished, rooms.bezel, 0xeff0f1, { roughness: 0.035 }, 0.3);
   // back.js
   F.backAO = make(M.polishedAO, rooms.back, 0xeceded, { roughness: 0.06 });
+  F.fills = new Map([F.caseAO, F.backAO].map(m => [m, fillInCase(m, 0.85)]));     // index.js hangs these on the meshes
   // bracelet.js: satin brick tops, polished end bevels, brushed side bars
   F.brick = brushed(M.brushedAO, rooms.brush, 0xd8d9da);
   F.bevel = make(M.polishedAO, rooms.bevel, 0xeff0f1, { roughness: 0.07 });

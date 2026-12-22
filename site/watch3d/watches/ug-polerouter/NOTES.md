@@ -94,9 +94,14 @@ and this watch's broad polish read as black slabs in it.
 In the display case, the light readers see, the kit replaces those rooms with its own, black between small lamps. Two finishes needed
 help there. Both changes are off in the studio, at night and on the wrist:
 
-- The lug tops mirrored the black: in the three-quarter view the lower lug read 32 of 255 near its tip, a hole on the page. `fillInCase` in finish.js lays a soft light under the lamps on them.
+- The lug tops and the back's polished ring mirrored the black: in the three-quarter view the lower lug read 32 of 255 near its tip, a
+  hole on the page, and the ring 37. `fillInCase` in finish.js lays a soft light under the lamps on both.
 - The clasp's flat polished faces were all white from the bracelet view or all black from the clasp view, at any strength of the sharp
   lamps. They take the case's soft lamps, at 0.055 of their studio light.
+
+At night the kit leaves a tint drawn by a shader a tenth of its light, and the room 0.006 of its own, so the crystal's edge shone as a
+grey ring round the dark dial. One slope of the date frame faced the night view's moon and read 130 of 255. Both now go down with the
+room (`roomLevel` in finish.js); in every other light they are as they were.
 
 ## Estimates
 
@@ -135,16 +140,40 @@ help there. Both changes are off in the studio, at night and on the wrist:
 - The clasp does not open, and nothing on the case back's ring is engraved: no picture shows either well enough.
 - The squared lug at the clasp's closing end, about 3 mm, is left out.
 
+## Measures
+
+13 files, about 3,180 lines. The page counts 618,368 triangles and 127 draw calls, 87 geometries, 21 textures (NVIDIA RTX 5090 through
+ANGLE). That takes in the shadow pass. The parts alone come to about 377,000:
+
+| Part | Triangles | Meshes |
+|---|---|---|
+| Bracelet | 110,242 | 8 |
+| Movement | 83,214 | 25 |
+| Case and crown | 59,320 | 5 |
+| Dial | 36,720 | 25 |
+| Bezel and crystal | 36,568 | |
+| Clasp | 36,272 | 6 |
+| Back | 13,152 | |
+| Hands | 1,564 | |
+
 ## Checks run on the finished watch
 
 - Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0 (NVIDIA RTX 5090).
 - Front view against the maker's front picture, each outline divided by its own blue disc: width 6 mm above and below the middle
   +1.7% and +0.7%, at the lugs +0.9% and +1.0%, at the lug tips +2.9% and +0.1%, crown end -1.2%, crown height +0.6%. The dial's
   rings, markers, lettering and hands line up with it at one scale.
-- Finished watch, strict six views: exit 0, 618,336 triangles, 127 draw calls, 87 geometries, 21 textures, 0 warnings (NVIDIA RTX
-  5090). The count takes in the shadow pass. With the thickness broken on purpose, on the stand-in parts: exit 1.
+- Finished watch, strict six views in the classic light, in the display case and at night, and nine close-ups from 30 to 120 mm: exit
+  0, no warnings (window 1440 x 900 at 2 device pixels, clock 10:08:30). With the thickness broken on purpose, on the stand-in parts:
+  exit 1.
+- Behaviour, with a real pointer and real keys: a drag turns the watch, every view in the list moves the camera, night goes on and comes
+  back to the same picture, W puts the watch on the wrist and takes it off, live hands and date follow the clock, and a page with a
+  pinned clock stands still.
+- On the wrist the kit finds the bracelet's links by itself: at 193 mm it adds 7 links 3.73 mm apart and stretches the rest by 2%; at 160
+  mm none, at 220 mm 14. Before the dark tube inside the links was cut into one length a link, the kit took the bracelet for a strap
+  and stretched it by 78%.
+- Flat dial with and without WebGL: the still shows, clean console.
 - Loop check: pass as written; fails with 3 segments a half.
-- Bracelet, real part: 110,226 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
+- Bracelet, real part: 110,242 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
 - Ribbed ring: at the size visitors see it (about 5 px/mm) 300 ribs fall under a pixel each and beat against the pixels. The shader now
   averages over one whole rib from a fixed start once ribs are that small. It does not show in 2x pictures, so judge the ring at 1x.
@@ -164,3 +193,8 @@ help there. Both changes are off in the studio, at night and on the wrist:
   the maker's: 0/35/56 against 0/73/116.
 - Seen from below, the dial looks straight into the upper lamp and all four quarters went one bright blue: median 213, where the maker's
   brightest hundredth is 196. dial.js caps the light by tilt, so the front view keeps its fitted figures.
+
+## Not checked
+
+Firefox, Safari, a phone. The date changing at midnight while the page is open. The side view, the closed clasp, the case back's ring and
+the lume's colour, against the real watch: no picture shows them.

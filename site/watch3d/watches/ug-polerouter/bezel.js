@@ -10,6 +10,7 @@
 // sloped edge shows the ribbed ring and the hour markers a second time. That second ring is drawn faint, over the upper half only,
 // and fades out when the watch is tipped.
 import * as THREE from '../../vendor/three.module.js';
+import { roomLevel } from './finish.js';
 import { DEG, TAU, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
@@ -105,10 +106,10 @@ export const crystalUnder = (r) => D.glassUnder - IN_R + Math.sqrt(IN_R ** 2 - r
 /** The edge's tint, laid over what is behind it, and a silhouette that shows only where the dome is seen nearly edge-on. */
 function tintMaterial() {
   return new THREE.ShaderMaterial({
-    name: 'crystal edge', uniforms: { lamp: { value: new THREE.Color(1, 1, 1) } },     // the night view turns this down
+    name: 'crystal edge', uniforms: { lamp: { value: new THREE.Color(1, 1, 1) }, room: { value: 1 } },     // the night view turns lamp down
     vertexShader: `attribute vec3 tone; varying vec3 vTone; varying vec3 vN; varying vec3 vEye; varying vec2 vAt;
       void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vTone = tone; vAt = position.xy; vN = normalMatrix * normal; vEye = - p.xyz; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform vec3 lamp; varying vec3 vTone; varying vec3 vN; varying vec3 vEye; varying vec2 vAt;
+    fragmentShader: `uniform vec3 lamp; uniform float room; varying vec3 vTone; varying vec3 vN; varying vec3 vEye; varying vec2 vAt;
       void main() {
         vec3 eye = normalize( vEye );
         float edge = pow( 1.0 - abs( dot( normalize( vN ), eye ) ), 10.0 ), light = vTone.x;
@@ -120,7 +121,7 @@ function tintMaterial() {
         off = abs( deg ) < 15.0 ? abs( off - 3.6 ) : abs( deg - 90.0 ) < 15.0 ? 9.0 : off;      // a pair at 12, none at 3
         light = mix( light, max( light, 0.42 ), 0.75 * second * ( 1.0 - smoothstep( 1.5, 3.1, off ) ) );
         float cover = vTone.y * ( gl_FrontFacing ? 1.0 : 0.4 ) * mix( 1.0, mix( 0.3, 1.0, square ), step( 1e-3, vTone.z ) );
-        gl_FragColor = vec4( light * lamp, mix( cover, 1.0, 0.4 * edge ) );
+        gl_FragColor = vec4( light * lamp * room, mix( cover, 1.0, 0.4 * edge ) );
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
@@ -180,11 +181,12 @@ function crystal(F, own) {
   own.push(mark);
   const g = new THREE.Group();
   g.name = 'crystal';
-  const add = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; g.add(m); };
+  const add = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; g.add(m); return m; };
   add(emblem(), mark, 'crystal emblem', 0);
   const film = tintMaterial();
   own.push(film);
-  add(rim, film, 'crystal edge', 18);
+  // Night leaves a tint a tenth of its light, so the edge shone as a grey ring round the dark dial.
+  add(rim, film, 'crystal edge', 18).onBeforeRender = (renderer, scene) => { film.uniforms.room.value = roomLevel(scene); };
   add(inner, F.glassInner, 'crystal underside', 19);
   add(outer, F.glass, 'crystal', 20);
   return g;
