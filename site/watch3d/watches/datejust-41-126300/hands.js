@@ -113,7 +113,7 @@ export async function buildHands({ F, report, model }) {
   // bright and its chamfer partly black, as on Rolex's picture [R]; in the studio they were dull grey.
   const hubs = F.hub.clone();
   hubs.onBeforeCompile = F.hub.onBeforeCompile; hubs.customProgramCacheKey = F.hub.customProgramCacheKey;   // clone() leaves out the gold
-  hubs.envMap = F.bezel.envMap;
+  hubs.envMap = F.bezelRoom;
 
   for (const [g, s] of [[hour, HOUR], [minute, MINUTE]]) {
     const pts = [[-s.tail, s.ends[0]], [s.tip, s.ends[1]]];

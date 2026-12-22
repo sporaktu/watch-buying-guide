@@ -300,6 +300,8 @@ function makeClock(time, date) {
  *   and resolves true once they are in place, or false when overtaken by a later call or by dispose(), having freed what
  *   it built. Asked for the model it wears, it drops a change still on its way and resolves true. The entries of report
  *   that depend on the model, warnings included, must be the new model's by then, in the same report object.
+ *   Both builds run while the watch is showing, its materials dressed for the display case or the night. m.clone() gives a
+ *   copy of the material itself all the same; envMap, envMapIntensity, emissive or colour read off m directly are the dressing's.
  *   Lume: a material whose userData.lume is { color: '#rrggbb' (or a number), strength: 0 to 1 } glows that colour at
  *   night, strength being its share of the brightest lume (1: a fresh Rolex Chromalight or Super-LumiNova C3 dial; thin
  *   or sparing lume less). Tag every material that is lume on the real watch and nothing else; clones carry the tag
