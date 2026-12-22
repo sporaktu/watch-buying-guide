@@ -759,7 +759,7 @@
     if (!held || held.id !== id) {
       if (held) held.face.then(f => f.dispose(), () => {});
       const base = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
-      held = { id, face: import(base + 'watch3d/flat.js').then(m => m.open(id)) };
+      held = { id, face: import(base + 'watch3d/kit/load.js').then(l => l.fresh(['../flat.js', `../watches/${id}/index.js`])).then(m => m.open(id)) };
     }
     held.face.then(face => {
       if (my !== token) return;

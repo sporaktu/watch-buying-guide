@@ -7,6 +7,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
+import { bring } from './load.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
@@ -130,7 +131,7 @@ export async function soldAs(about, known) {
   try {
     const given = {};
     await Promise.all(family.sizes.map(async ({ watch }) => {
-      given[watch] = watch === about.id ? about.options : (await import(`../watches/${watch}/index.js`)).about.options;
+      given[watch] = watch === about.id ? about.options : (await bring(`../watches/${watch}/index.js`)).about.options;
     }));
     families.set(family.id, joinSizes(family, given));
     return { sold: families.get(family.id), fault: '' };
@@ -1765,7 +1766,7 @@ export async function mount(container, options = {}) {
       if (ticket !== latest) return;
       stop();
       unload();
-      const mod = await import(`../watches/${id}/index.js`);
+      const mod = await bring(`../watches/${id}/index.js`);
       if (disposed || ticket !== latest) return;
       if (!mod.about || mod.about.id !== id || typeof mod.build !== 'function') throw new Error(`watches/${id}/index.js does not export about and build`);
       const a = mod.about;
@@ -1972,7 +1973,7 @@ export async function mount(container, options = {}) {
     async function setWrist(to, stop, instant, silent) {
       const mine = ++wristAsked;
       if (to !== false && !wrist) {
-        const kit = await import('./wrist.js');
+        const kit = await bring('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
           wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, ask: {

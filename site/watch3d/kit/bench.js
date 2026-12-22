@@ -12,6 +12,7 @@
 //   { up: 'y' | 'z', az, el, zoom, at: [x, y, z] }
 // up 'y': the watch stands with 12 up, and az turns it about that axis (0 the front, 90 the crown's side), el looks down
 // from 12. up 'z': the watch lies on its back, dial up, so thickness is height; az 0 looks from 6, 90 from 3.
+import { bring } from './load.js';
 import * as THREE from '../vendor/three.module.js';
 import { makeEnvironment } from './env.js';
 import { makeMaterials } from './materials.js';
@@ -153,7 +154,7 @@ export async function makeBench(canvas, options) {
     const job = queue.then(async () => {
       if (over()) return false;
       const open = async () => {
-        const mod = await import(`../watches/${seat.id}/index.js`), a = mod.about;
+        const mod = await bring(`../watches/${seat.id}/index.js`), a = mod.about;
         if (!a || a.id !== seat.id || typeof mod.build !== 'function') throw new Error(`watches/${seat.id}/index.js does not export about and build`);
         return { mod, a, own: optionsOf(a), ...(await soldAs(a, options.families)) };
       };
