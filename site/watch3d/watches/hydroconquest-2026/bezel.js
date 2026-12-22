@@ -38,7 +38,7 @@ const PAIRS = [
 const ONE = [[-1.275, 16.55], [-0.84, 16.57], [-1.0, 19.04], [-1.44, 19.02], [-2.29, 18.11], [-2.0, 17.88], [-1.36, 18.47]];
 const WAIST = 0.065;         // the watch's 2 bends this much lower than the font's
 
-const GLOSS = 0.04;          // most the ceramic's clear coat adds: less than finish.js's SHEEN, whose grey showed over the blue
+const GLOSS = 0.10;          // most the ceramic's clear coat adds: at 0.04 the insert looked matt, at 0.2 it went grey-green at the top
 const EDGE = 0.05;           // round between the toothed wall and the rim's top
 // NOT IN DIMS: each land's foot is cut back in a flat facet, turned down and in. On ref/crown-zoom.jpg it takes 0.30 of the
 // tooth's whole height, and is 1.85 wide at its foot against the land's 1.4, which its depth gives.
