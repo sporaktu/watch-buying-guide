@@ -38,6 +38,11 @@ export function buildClasp({ F, report }) {
   bin.put('shadow', sheet(12, 2, (u, v) => at(mix(-W + 1, W - 1, v), mix(0, L - 0.2, u), TOP - 0.5), [0, 0, 1]));          // the plate's inside, and the tile's bed seen in its gap
   bin.put('shadow', sheet(8, 2, (u, v) => at(mix(-xt - 0.3, xt + 0.3, v), mix(-0.2, ac + 0.3, u), TOP - 0.3), [0, 0, -1]));
   for (const s of [1, -1]) for (const [x0, x1, h] of [[xt, W - 1.05, TOP - 0.5], [W - 1.05, W - 0.1, LOW + 0.1]]) bin.put('shadow', sheet(2, 2, (u, v) => at(s * mix(x0, x1, u), -0.01, mix(TOP - 0.1, h, v)), [0, 1, 0]));   // in the seam, no deeper than the plate and its flanks
+  // Behind the seam, from the face and from the flanks: without these the buttons and blades show through its 0.06 mm.
+  for (const s of [1, -1]) {
+    bin.put('shadow', sheet(2, 2, (u, v) => at(s * mix(xt, xf + ROUND * 0.7, v), mix(-0.02, 0.3, u), TOP - 0.3), [0, 0, -1]));
+    bin.put('shadow', sheet(2, 2, (u, v) => at(s * (W - 0.12), mix(-0.02, 0.3, u), mix(TOP - 0.3, LOW + 0.05, v)), [s, 0, 0]));
+  }
 
   // A push-button and a screw in each flank.
   const turned = (mat, x0, x1, r0, r1, a, h, n = 32) => {
