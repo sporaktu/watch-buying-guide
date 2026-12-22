@@ -45,7 +45,7 @@ of reference 81-70, with the raised trident; its code is kept in `back.js` and `
   its index, scale, fine-adjustment screw and stud; the balance with its smooth rim, hairspring and shock-setting jewel;
   the barrel, ratchet wheel, gilt fourth wheel, escape wheel and pallet bridge seen past the plates; the winding wheel in its
   gold chaton; jewels, pins and slotted screws; the plates round the rim with their fine rings; the skeletonised rotor with
-  the two gilt Gs, its four screws, its heavy rim and its ball bearing.
+  the two gilt Gs, its four slotted screws, its heavy rim and its ball bearing.
 - **Bracelet and clasp** (`band.js`, `bracelet.js`, `clasp.js`): end links, seven outer links a half with two slotted
   screws each underneath (the first has one), polished centre links that are satin on the wrist side; folding clasp with
   the double-G plaque, a pusher on each side, and inside it blade, latch, eight-step rack and screwed corner plates.
@@ -72,7 +72,6 @@ One: the steel bracelet. No strap menu.
 - Hands and date from the visitor's clock; the seconds hand makes 8 steps a second (28,800 A/h).
 - A press on the bezel's toothed edge turns it one minute (two clicks) anticlockwise; a drag on the edge takes it along
   click by click, anticlockwise only. A drag that starts anywhere else turns the watch.
-
 - The balance beats at 4 Hz with its hairspring and escape wheel. The rotor hangs heavy side down and swings when the watch is
   turned or tilted, and the winding wheel turns with it. With the clock pinned for a picture they stand still.
 
@@ -96,7 +95,7 @@ by day; the maker does not name the lume.
 ## Tricks, stated
 
 - The kit's bracelet solver takes links of one length with a seam at y = 0. This bracelet has two pins to a link, 3.5 and
-  6.5 apart in turn, and its clasp sits 3.5 toward 12, so `band.js` has its own solver and its own checks of length,
+  6.5 apart in turn, and its clasp sits 3.1 toward 12, so `band.js` has its own solver and its own checks of length,
   joint angles and the seam. The page's `BRACELET` is that chain.
 - The dial has almost no clear lacquer, and the ceramic insert mirrors the lamps at well under a real ceramic's
   strength. At full strength the dial went grey and part of the insert white where they faced the main lamp.
@@ -109,7 +108,8 @@ by day; the maker does not name the lume.
   on as thin see-through films.
 - The gilt lettering is flat geometry just above the plate whose edges are lit as if it were sunk.
 - The polished centre links have a pale reflection room of their own (`room.js`): a broad mirror that faces back or down
-  finds only the dark walls of the kit's studio, and the links looked like black ceramic. The movement's screw heads use it too.
+  finds only the dark walls of the kit's studio, and the links looked like black ceramic. The movement's screw heads and the
+  floor under its balance use it too.
 - `about.views` replaces the kit's side view, which stands 13 mm behind the head and looked into the case back.
 
 ## Light
@@ -151,7 +151,7 @@ by day; the maker does not name the lume.
 
 3,115 lines in 14 files, notes not counted. 471,432 triangles, 78 draw calls, 12 textures by day (21 by night). By part,
 without the shadow pass: case and crown 47,794; bezel and crystal about 96,000; dial 22,824; hands 16,362; back 34,040;
-bracelet 75,616; clasp 12,100. Bracelet loop 213.6 mm round, largest turn at a pin 27 degrees, 20 wide at the lugs and 18
+bracelet 75,616; clasp 12,100. Bracelet loop 213.6 mm round, largest turn at a pin 23 degrees, 20 wide at the lugs and 18
 at the clasp.
 
 ## Checks run on the finished watch
