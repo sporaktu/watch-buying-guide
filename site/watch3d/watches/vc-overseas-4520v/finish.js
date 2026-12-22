@@ -26,7 +26,7 @@ export const COL = {
 // it: the links' flanks, the case's sides and the crown's cap went black. On dealers' pictures they run from light to mid
 // grey. So in the case the mirror steel never falls under a soft panel's light, brighter above than below, LEAST its two
 // ends; the lamps still flash far over it.
-const LEAST = { flat: [0.13, 0.5], bezel: [0.07, 0.3] };   // the bezel's cone keeps more of its dark: that is what shows its notches
+const LEAST = { flat: [0.13, 0.5], bezel: [0.13, 0.32] };   // the bezel's cone keeps more of its dark: that is what shows its notches
 // Night falls in the case and dims a metal through envMapIntensity alone, so the panel is scaled by it: CASE_DAY is what
 // the case gives this steel by day (kit/display.js, GAIN).
 const CASE_DAY = 1 / 8;
