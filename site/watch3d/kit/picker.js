@@ -10,6 +10,10 @@
 //   phrase: string      the choice as a sentence says it ("Jubilee bracelet"). Left out, it is made from the name and the
 //                       axis's: "Mint green" of "Dial" is "mint green dial", "White, Roman numerals" is "white dial with
 //                       Roman numerals". A name that keeps its capital, or that the axis's name does not suit, needs one.
+//
+// A choice the options mark hidden (kit/family.js: the size showing is not sold with it) is not shown, nor a group of dots
+// that has no other.
+import { SIZE } from './family.js';
 
 const DOTS = 4;
 const SHORT = 20;   // letters: names no longer than this stand two to a line in a list
@@ -24,9 +28,10 @@ function phrase(axis, choice) {
   return `${name.charAt(0).toLowerCase()}${name.slice(1)} ${axis.name.toLowerCase()}${more.length ? ` with ${more.join(', ')}` : ''}`;
 }
 
-/** The model in words, axis by axis: "white Rolesor, fluted bezel, Jubilee bracelet, mint green dial". */
-export function fullName(options, model) {
-  return options.axes.map((a) => phrase(a, choiceOf(a, model))).join(', ');
+/** The model in words, axis by axis: "white Rolesor, fluted bezel, Jubilee bracelet, mint green dial". without: an axis to
+ *  leave out, for a sentence that has already said it (the watch's name says its size). */
+export function fullName(options, model, without) {
+  return options.axes.filter((a) => a.id !== without).map((a) => phrase(a, choiceOf(a, model))).join(', ');
 }
 
 /** What else a choice moved, or '': "This also changed the metal: now white Rolesor." */
@@ -36,9 +41,13 @@ export function movedWords(options, from, to, axis) {
   return `This also changed the ${and(moved.map((a) => a.name.toLowerCase()))}: now ${and(moved.map((a) => phrase(a, choiceOf(a, to))))}.`;
 }
 
-/** The same in short, for the panel, where the full name stands above it: "Also changed the metal." */
+/** The same in short, for the panel, where the full name stands above it: "Also changed the metal." After a change of size
+ *  it says why as well: "Not sold that way in 36 mm. Nearest: silver dial." */
 function movedShort(options, from, to, axis) {
   const moved = options.moved(from, to, axis);
+  if (axis === SIZE && moved.length) {
+    return `Not sold that way in ${choiceOf(options.axes.find((a) => a.id === SIZE), to).name}. Nearest: ${moved.map((a) => phrase(a, choiceOf(a, to))).join(', ')}.`;
+  }
   return moved.length ? `Also changed the ${and(moved.map((a) => a.name.toLowerCase()))}.` : '';
 }
 
@@ -83,6 +92,8 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   /** The other axes a choice would move, by name, and the same as a note. */
   const others = (c) => and(c.also.map((x) => options.axes.find((a) => a.id === x).name.toLowerCase()));
   const also = (c) => (c.also.length ? `also changes the ${others(c)}` : '');
+  /** The buttons that can be pressed now. */
+  const open = (row) => row.buttons.filter((b) => !b.hidden);
   /** The buttons of a row: only one is a tab stop, the chosen one unless the arrow keys have gone to another. */
   const stop = (row, on) => { for (const b of row.buttons) b.tabIndex = b === on ? 0 : -1; };
   const chosen = (row) => row.buttons.find((b) => b.getAttribute('aria-checked') === 'true');
@@ -153,6 +164,7 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
       const choices = row.choices = options.row(at, row.axis.id);
       choices.forEach((c, n) => {
         const b = row.buttons[n], more = also(c);
+        b.hidden = !!c.hidden;
         b.setAttribute('aria-checked', c.on ? 'true' : 'false');
         b.setAttribute('aria-label', more ? `${c.name}, ${more}` : c.name);
         b.title = more ? `${c.name}: ${more}` : c.name;
@@ -160,12 +172,18 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
         const small = b.querySelector('small');
         if (small) small.textContent = c.also.length > 1 ? `changes ${others(c)}` : more;   // short, for half a line
       });
-      const here = row.buttons.find((b) => b === document.activeElement);
+      if (row.named) for (const set of row.el.querySelectorAll('.wo-dots')) {
+        set.hidden = ![...set.children].some((b) => !b.hidden);
+        const label = set.previousElementSibling;
+        if (label && label.className === 'wo-group') label.hidden = set.hidden;
+      }
+      const here = open(row).find((b) => b === document.activeElement);
       stop(row, here || chosen(row));
       tell(row, here);
     }
     priced();
     name.textContent = capital(fullName(options, at));
+    below();
   }
 
   function priced() {
@@ -194,12 +212,12 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   // The arrow keys go from choice to choice and Space or Enter picks one: picking on the way past, as radio buttons do in
   // a form, would build every version passed, and a paler one would change the other rows for good.
   function arrows(row, ev) {
-    const n = row.buttons.indexOf(ev.target), last = row.buttons.length - 1;
+    const shown = open(row), n = shown.indexOf(ev.target), last = shown.length - 1;
     if (n < 0 || ev.ctrlKey || ev.metaKey || ev.altKey) return;
     const to = { ArrowRight: n === last ? 0 : n + 1, ArrowDown: n === last ? 0 : n + 1, ArrowLeft: n ? n - 1 : last, ArrowUp: n ? n - 1 : last, Home: 0, End: last }[ev.key];
     if (to === undefined) return;
     ev.preventDefault();
-    row.buttons[to].focus();
+    shown[to].focus();
   }
   // Nothing typed in the picker reaches the stage or the page: there the arrows change the watch and Escape leaves full screen.
   el.addEventListener('keydown', (ev) => {
