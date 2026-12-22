@@ -86,7 +86,8 @@ Nothing else glows. The LED is not lume: it lights only when LIGHT is pressed.
   room once, straight ahead, and gave the flat ring one tone. The fans follow the eye.
 - In the classic light the brushed parts mirror four soft bars painted round the bracelet, for the same reason.
 - The two facets of a hand are lit as if 2.4 times steeper: there is 0.3 mm of height for a hand, and lit truly both came out as one tone.
-- A lamp's glint on the hands' steel is held to a share of that lamp (`GLINT` in `hands.js`), so that a tail does not shine among the lume at night.
+- A lamp's glint on the hands' steel is held to a share of that lamp (`GLINT` in `hands.js`), so that a tail does not shine among
+  the lume at night: the hour hand's tail falls from 184 to 95 of 255 there, the lume is at 230.
 - The brushed lines on the bracelet are twice the kit's strength, after press close-ups.
 - A press is taken on an unseen ball round each button's face, larger than the button.
 - The LED's light on the dial is painted light, not a lamp.
@@ -103,7 +104,8 @@ throughout; the button's travel 0.4. Read off pictures and good to about 0.3 mm:
 
 ## Known faults
 
-- The end link at 6 is 0.6 mm too narrow on each side where it leaves the case.
+- The end link at 6 is 5% (0.6 mm a side) narrower than on Casio's picture where it leaves the case, over the playbook's 3%. The picture itself
+  shows the two end links 0.3 mm apart, so part of that is how the watch hangs in it.
 - The dial's print sits about 0.4 mm left of Casio's when seen from 14 degrees: the dial may lie deeper than built.
 - In the classic light the ring's face at 9 is 14% darker than on Casio's picture; elsewhere, and in the display-case light, it is within 10%.
 - In the classic light the lume and the hands' inlays are about 20% too pale. In the display-case light, the default, they are within 10%.
@@ -111,6 +113,9 @@ throughout; the button's travel 0.4. Read off pictures and good to about 0.3 mm:
 - The back's outer ring of words is faint from some angles in the display-case light.
 - The triangle under RESIST is plain. On Webchronos's picture it is duller than the plate, perhaps hatched.
 - Without WebGL the flat dial's still shows 26 November, the day it was baked, as on the site's other watches with a date.
+- At night some steel facets (markers near 1, 2 and 8, the hands' tails) still catch the moonlight dimly, up to 95 of 255.
+- On the wrist the end link above 12 mirrors the sky and reads as a flat pale blue patch.
+- The Side, Back and Bracelet buttons cut the loop off at the frame's edge.
 - The black resin is hard to tell from the dark ground of the display-case light.
 
 ## Not done
@@ -136,7 +141,7 @@ Graphics card (ANGLE, NVIDIA GeForce RTX 5090), window 1440 x 900 at 2, clock 10
   gave ten failures and exit 1. Bracelet 225.3 mm round, largest turn at a joint 21.8 degrees.
 - Module's logic, 25 checks in node. The four buttons under a real pointer, 17 checks: date, seconds, hour and minute, light on and off, home
   city, the five modes, stopwatch run, stop and clear, alarm on and off.
-- Flat dial, baked and without WebGL, and the full view: clean console; the clock moves. Wrist view from four sides and at night: clean.
+- Flat dial, baked and without WebGL, and the full view: clean console; the display's seconds run in both. Wrist view from four sides and at night: clean.
 - GMT-Master II before and after: 736,705 triangles, 253 draw calls, exit 0 both times.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: exit 0. No file of the kit, the tools or another watch is changed.
 - The still was baked with a copy of `tools/flat-stills.mjs` that leaves every other watch's alone: the whole bake was stopped by the
