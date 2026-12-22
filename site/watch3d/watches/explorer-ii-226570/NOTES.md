@@ -1,5 +1,7 @@
 # Rolex Explorer II, white dial (226570): build notes
 
+PAUSED 2026-12-21 20:53 (the PC was overheating): every part is written; bracelet, hands, dial, bezel, crystal, case and crown are approved. Next: look at `back.js` (just written, flutes lightened, not yet seen), finish `clasp.js` (edits of 20:39 not yet seen) and `lens.js` (tilts, display case and night not yet shot), get from 874,000 triangles under 850,000 (trim the lens's copies, no shadows from the links' polished sides), then look rounds, still, share pages, release note, pull request.
+
 ## Which watch
 
 Rolex Explorer II, reference 226570, catalogue code M226570-0001: white dial ("Polar"), 42 mm Oystersteel, calibre 3285, on its only

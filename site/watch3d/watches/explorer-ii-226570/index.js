@@ -54,7 +54,7 @@ export async function build({ M, renderer, frozen = false }) {
   // The builders know only the kit's names, so the steel they ask for is swapped here for this watch's own: brushed and satin
   // without the stage's tint, and polished sides that mirror a room of their own.
   const G = { ...M, brushed: F.brushed, brushedAO: F.brushedAO, satin: F.satin };
-  const steel = { case: { ...G, polished: F.side }, back: G, bracelet: { ...G, polishedAO: F.sideAO }, clasp: { ...G, polishedAO: F.sideAO } };
+  const steel = { case: { ...G, polished: F.side }, back: { ...G, polished: F.side, polishedAO: F.sideAO }, bracelet: { ...G, polishedAO: F.sideAO }, clasp: { ...G, polishedAO: F.sideAO } };
 
   const built = {};
   for (const [name, load, fn] of PARTS) {

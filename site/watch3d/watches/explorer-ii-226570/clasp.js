@@ -41,18 +41,19 @@ export const CLASP = {
   step: 0.17,          // [E] width of its rounded, polished edge and the wall under it
   fall: 0.24,          // [E] the strips slope away from it by this much, to the sides
   roll: 0.33,          // [R] radius of the polished edge along the sides...
-  rollEnd: 0.29,       // [E] ...and at the ends
+  rollEnd: 0.29,       // [E] ...at the two far ends...
+  rollJoint: 0.14,     // [E] ...and at the joint, which reads as one dark line
   corner: 0.3,         // [E] plan corners, inside the roll
   bulge: 0.05,         // [E] the walls stand out this much in their middle...
   lean: [0.2, 0.1],    // ...and are shaded as if by this much more, up and down and along: truly flat, a wall is one flat tone
   cover: [-4.6, 17.98],
-  catch: [-14.9, -4.82],
+  catch: [-14.9, -4.85],
   window: -10.0,       // [R] the catch's window starts here: 5.2 of it carry the coronet
   windowGap: 0.13,
   blockOut: -15.65,    // [R] the block's middle stands out 0.75 past the rails
   blockRaise: 0.18,    // [R] and this much above the catch's raised section
   scoop: { half: 3.85, long: 2.4, deep: 1.0 },   // [R] half its width at the joint, its length; [E] depth
-  coronet: { h: 4.9, w: 4.6, base: -4.2, relief: 0.6, ball: 0.42, prong: 0.58, slit: [0.27, 0.55, 0.05], foot: [0.98, 0.62], eye: [0.66, 0.27, 0.5] },   // [R]; base: its foot, 0.6 past the joint
+  coronet: { h: 4.9, w: 4.6, base: -4.2, relief: 0.6, ball: 0.42, prong: 0.6, slit: [0.45, 0.63, 0.045], foot: [0.98, 0.62], eye: [0.66, 0.27, 0.5] },   // [R]; base: its foot, 0.6 past the joint
   blade: { wrist: -3.2, sheet: -2.62, rail: -1.95, railWide: -1.5, edge: 0.3, half: [6.45, 7.25], inner: [4.45, 5.25], end: 24.3, fold: 26.2, hinge: -13.9 },   // [R] lengths and widths, [E] heights
 };
 const C = CLASP, R = BAND.thicknessUp, PIN = BAND.head, Q = Math.PI / 2, XI = C.half - C.wall;
@@ -83,7 +84,6 @@ function join(geos) {
     return g;
   }), false);
 }
-const tint = (g, grey) => g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(grey), 3));
 
 /** A point of a surface whose grain runs along the bracelet, or across it on a face that looks along it. */
 const point = (x, s, h, n, c = 1) => ({ p: [x, s, h], n, c, uv: (Math.abs(n[1]) > 0.7 ? [x, h] : [s, x + h]).map(v => v / BRUSH_TILE) });
@@ -115,7 +115,7 @@ function bandEdge(sg, lo, hi, rows) {
 
 // The thumb hollow: a shallow bowl whose rim is a circle in the raised section, cut off by the joint.
 const S = C.scoop, BOWL = (() => {
-  const r = (S.half ** 2 + S.long ** 2) / (2 * S.long), at = C.cover[0] + S.long - r, ball = (r * r + S.deep ** 2) / (2 * S.deep), line = C.cover[0] + C.rollEnd;
+  const r = (S.half ** 2 + S.long ** 2) / (2 * S.long), at = C.cover[0] + S.long - r, ball = (r * r + S.deep ** 2) / (2 * S.deep), line = C.cover[0] + C.rollJoint;
   return { r, at, ball, line, half: Math.sqrt(r * r - (line - at) ** 2) };
 })();
 const bowlRim = (x, more = 0) => BOWL.at + Math.sqrt(Math.max(0, (BOWL.r + more) ** 2 - x * x));
@@ -127,7 +127,7 @@ const COLS = (() => {
   const xs = new Set([-XC, -XI, XI, XC, 0]);
   for (const sg of [-1, 1]) {
     range(4, t => xs.add(sg * (C.bandHalf + EDGE_R * Math.sin(Q * t))));
-    range(5, t => xs.add(sg * (FOOT + (XI - FOOT) * t)));
+    range(3, t => xs.add(sg * (FOOT + 0.35 + (XI - FOOT - 0.35) * t))); xs.add(sg * FOOT);
     range(14, t => xs.add(sg * BOWL.half * Math.sin(Q * t)));
     xs.add(sg * (BOWL.half + 0.2));
   }
@@ -140,28 +140,28 @@ const COLS = (() => {
  * The rolled edge of a lid and the wall under it, along `path`, points { x, s, n: outward [nx, ns], top } on the line where the
  * flat turns into the roll. low: the wall's lower edge. grey(q, k): shade, k from 0 at the lower edge to 1 on the flat.
  */
-function wallAlong(path, low, grey = () => 1, inner = C.wall) {
+function wallAlong(path, low, grey = () => 1, inner = C.wall, tall = 6) {
   return surface(path.map((q) => {
-    const r = C.rollEnd + (C.roll - C.rollEnd) * q.n[0] ** 2, out = [], e = 0.12, top = q.top;
+    const r = q.r + (C.roll - q.r) * q.n[0] ** 2, out = [], e = 0.12, top = q.top;
     const put = (d, h, nd, nh, k) => out.push(point(q.x + q.n[0] * d, q.s + q.n[1] * d, h, unit([q.n[0] * nd, q.n[1] * nd, nh]), grey(q, k)));
     put(r - inner, low, 0, -1, 0); put(r - e - 0.02, low, 0, -1, 0);
-    range(4, t => put(r - e + e * Math.sin(Q * t), low + e - e * Math.cos(Q * t), Math.sin(Q * t), -Math.cos(Q * t), 0.02 * t));
+    range(3, t => put(r - e + e * Math.sin(Q * t), low + e - e * Math.cos(Q * t), Math.sin(Q * t), -Math.cos(Q * t), 0.02 * t));
     const h0 = low + e, h1 = top - r, b = C.bulge * Math.abs(q.n[0]) ** 3;
-    range(8, t => { const u = 2 * t - 1; out.push(point(q.x + q.n[0] * (r + b * (1 - u * u)), q.s + q.n[1] * r, h0 + (h1 - h0) * t, unit([q.n[0], q.n[1] + C.lean[1] * (q.along || 0), C.lean[0] * u * (1 + 1.2 * Math.abs(q.n[1]))]), grey(q, 0.05 + 0.75 * t))); });
-    range(7, t => put(r * Math.cos(Q * t), h1 + r * Math.sin(Q * t), Math.cos(Q * t), Math.sin(Q * t), 0.8 + 0.2 * t));
+    range(tall, t => { const u = 2 * t - 1; out.push(point(q.x + q.n[0] * (r + b * (1 - u * u)), q.s + q.n[1] * r, h0 + (h1 - h0) * t, unit([q.n[0], q.n[1] + C.lean[1] * (q.along || 0), C.lean[0] * u * (1 + 1.2 * Math.abs(q.n[1]))]), grey(q, 0.05 + 0.75 * t))); });
+    range(6, t => put(r * Math.cos(Q * t), h1 + r * Math.sin(Q * t), Math.cos(Q * t), Math.sin(Q * t), 0.8 + 0.2 * t));
     return out;
   }));
 }
 
-/** The line round one side of a lid, from x = XI at its lower end to x = XI at its upper end. sg: which side. */
-function sidePath(sg, s0, s1) {
-  const near = COLS.filter(q => q.x >= XI - 1e-9), r = C.rollEnd;
-  const end = (dir, at) => near.map(q => ({ x: sg * q.x, s: at - dir * (r + q.d), n: [sg * q.n[0], dir * q.n[1]], top: topAt(q.x) }));
-  const a = end(-1, s0), b = end(1, s1).reverse(), lo = a[a.length - 1].s, hi = b[0].s, m = rowsFor(lo, hi);
-  return [...a, ...range(m, t => ({ x: sg * X, s: lo + (hi - lo) * t, n: [sg, 0], top: topAt(X), along: 2 * t - 1 })).slice(1, -1), ...b];
+/** The line round one side of a lid, from x = XI at its lower end to x = XI at its upper end. sg: which side; r0, r1: the ends' roll. */
+function sidePath(sg, s0, s1, r0, r1) {
+  const near = COLS.filter(q => q.x >= XI - 1e-9);
+  const end = (dir, at, r) => near.map(q => ({ x: sg * q.x, s: at - dir * (r + q.d), n: [sg * q.n[0], dir * q.n[1]], top: topAt(q.x), r }));
+  const a = end(-1, s0, r0), b = end(1, s1, r1).reverse(), lo = a[a.length - 1].s, hi = b[0].s, m = rowsFor(lo, hi);
+  return [...a, ...range(m, t => ({ x: sg * X, s: lo + (hi - lo) * t, n: [sg, 0], top: topAt(X), r: r0, along: 2 * t - 1 })).slice(1, -1), ...b];
 }
 /** The line across an end of a lid between its walls. dir: which way it faces. */
-const endPath = (dir, at, top = topAt) => COLS.filter(q => Math.abs(q.x) <= XI + 1e-9).map(q => ({ x: q.x, s: at - dir * C.rollEnd, n: [0, dir], top: top(q.x) }));
+const endPath = (dir, at, r, top = topAt, keep = () => true) => COLS.filter(q => Math.abs(q.x) <= XI + 1e-9 && keep(q.x)).map(q => ({ x: q.x, s: at - dir * r, n: [0, dir], top: top(q.x), r }));
 
 /** The brushed face of a lid over the columns `keep` picks, from lo(q) to hi(q): the raised section and the two strips. */
 function lidTop(keep, lo, hi, rows, grey = () => 1) {
@@ -195,38 +195,48 @@ function box([x0, x1], [s0, s1], [h0, h1], r, { floor = false, grey = 1, rim = f
   return { top: cap(h1, 1), sides, floor: floor || rim ? cap(h0, -1) : null };
 }
 
-/** The cover, the catch and the block: lists of flat geometries by finish. */
+const END_LOW = -1.3;   // [E] how far the cover's end wall comes down behind the last link's outer bars
+/** The cover, the catch and the block: lists of flat geometries by finish. gleam: the fine bright edges in the outer face. */
 function buildShells() {
-  const [a0, a1] = C.cover, [b0, b1] = C.catch, r = C.rollEnd, inBowl = (x) => Math.abs(x) < BOWL.half + 1e-9;
-  const brushed = [], edges = [], inside = [], dark = [];
+  const [a0, a1] = C.cover, [b0, b1] = C.catch, r = C.rollEnd, j = C.rollJoint, inBowl = (x) => Math.abs(x) < BOWL.half + 1e-9;
+  const brushed = [], edges = [], gleam = [], inside = [], dark = [];
+  // a soft shadow on the strips along the foot of the raised section, which draws its step from either side
+  const foot = (x) => 1 - 0.38 * (1 - smooth(0, 0.35, Math.abs(x) - FOOT)) * (Math.abs(x) > FOOT - 1e-9 ? 1 : 0);
   // the cover's face stops at the rim of the thumb hollow, whose floor is a surface of its own, so the rim is a clean edge
-  brushed.push(lidTop(() => true, q => (inBowl(q.x) ? Math.max(bowlRim(q.x, 0.05), a0 + r) : a0 + r + q.d), q => a1 - r - q.d, 22));
+  brushed.push(lidTop(() => true, q => (inBowl(q.x) ? Math.max(bowlRim(q.x, 0.06), a0 + j) : a0 + j + q.d), q => a1 - r - q.d, 22, foot));
   // from dark at the joint, under the coronet's foot, to light at the rim, with a fine polished line round the rim
   const shade = (x, s) => 0.2 + 0.85 * smooth(-0.15, 1, (Math.hypot(x, s - BOWL.at) - (BOWL.line - BOWL.at) * 0.96) / (BOWL.r - (BOWL.line - BOWL.at)));
   const bowl = COLS.filter(q => inBowl(q.x)), beside = COLS.filter(q => !inBowl(q.x) && Math.abs(q.x) < BOWL.half + 0.21);
-  edges.push(surface([...bowl, ...beside].sort((p, q) => p.x - q.x).map((q) => {
-    const on = inBowl(q.x), s0 = on ? Math.max(BOWL.line, bowlRim(q.x, -0.04)) : a0 + r, s1 = on ? Math.max(BOWL.line, bowlRim(q.x, 0.05)) : a0 + r;
-    return range(3, (t) => { const s = s0 + (s1 - s0) * t, k = 0.75 * (1 - t) + 0.12; return point(q.x, s, topAt(q.x) - bowlDepth(q.x, s0) * (1 - t) ** 1.5, unit([-k * q.x / BOWL.r, -k * (s - BOWL.at) / BOWL.r, 1])); });
+  gleam.push(surface([...bowl, ...beside].sort((p, q) => p.x - q.x).map((q) => {
+    const on = inBowl(q.x), s0 = on ? Math.max(BOWL.line, bowlRim(q.x, -0.05)) : a0 + j, s1 = on ? Math.max(BOWL.line, bowlRim(q.x, 0.06)) : a0 + j;
+    return range(3, (t) => { const s = s0 + (s1 - s0) * t, k = 0.45 * (1 - t) + 0.05; return point(q.x, s, topAt(q.x) - bowlDepth(q.x, s0) * (1 - t) ** 1.5, unit([-k * q.x / BOWL.r, -k * (s - BOWL.at) / BOWL.r, 1])); });
   })));
   brushed.push(surface(COLS.filter(q => inBowl(q.x)).map((q) => {
-    const s1 = Math.max(bowlRim(q.x, -0.04), BOWL.line);
+    const s1 = Math.max(bowlRim(q.x, -0.05), BOWL.line);
     return range(10, (t) => {
       const s = BOWL.line + (s1 - BOWL.line) * t, k = Math.sqrt(BOWL.ball ** 2 - q.x ** 2 - (s - BOWL.at) ** 2);
       return { ...point(q.x, s, topAt(q.x) - bowlDepth(q.x, s), unit([-q.x, -(s - BOWL.at), k]), shade(q.x, s)), uv: [s / BRUSH_TILE, q.x / BRUSH_TILE] };
     });
   })));
   // the catch: a lid as far as the window, then the two rails
-  brushed.push(lidTop(q => Math.abs(q.x) <= XI + 1e-9, () => C.window, () => b1 - r, 6));
-  for (const sg of [-1, 1]) edges.push(bandEdge(sg, a0 + r, a1 - r, 22), bandEdge(sg, C.window, b1 - r, 6));
-  for (const sg of [-1, 1]) brushed.push(lidTop(q => sg * q.x >= XI - 1e-9, q => b0 + r + q.d, q => b1 - r - q.d, 12));
+  brushed.push(lidTop(q => Math.abs(q.x) <= XI + 1e-9, () => C.window, () => b1 - j, 6, foot));
+  for (const sg of [-1, 1]) gleam.push(bandEdge(sg, a0 + j, a1 - r, 22), bandEdge(sg, C.window, b1 - j, 6));
+  for (const sg of [-1, 1]) brushed.push(lidTop(q => sg * q.x >= XI - 1e-9, q => b0 + r + q.d, q => b1 - j - q.d, 10));
 
   // the two faces at the joint look at each other: only their rolled edges take light
   const joint = (q, k) => 0.12 + 0.88 * smooth(0.72, 0.95, k), full = (q, k) => (Math.abs(q.n[1]) > 0.7 && q.joint ? joint(q, k) : 1);
   for (const sg of [-1, 1]) {
-    edges.push(wallAlong(sidePath(sg, a0, a1).map(q => ({ ...q, joint: q.s < 0 })), C.low, full));
-    edges.push(wallAlong(sidePath(sg, b0, b1).map(q => ({ ...q, joint: q.s > b0 + 3 })), C.low, full));
+    edges.push(wallAlong(sidePath(sg, a0, a1, j, r).map(q => ({ ...q, joint: q.s < 0 })), C.low, full));
+    edges.push(wallAlong(sidePath(sg, b0, b1, r, j).map(q => ({ ...q, joint: q.s > b0 + 3 })), C.low, full));
   }
-  edges.push(wallAlong(endPath(-1, a0, x => topAt(x) - bowlDepth(x, a0 + r)), C.under, joint, 0.5), wallAlong(endPath(1, a1), C.under, () => 0.9, 0.5), wallAlong(endPath(1, b1), C.under, joint, 0.5));
+  edges.push(wallAlong(endPath(-1, a0, j, x => topAt(x) - bowlDepth(x, a0 + j)), C.under, joint, 0.4, 1), wallAlong(endPath(1, b1, j), C.under, joint, 0.4, 1));
+  // the cover's cut end: open over the link's centre bar, whose round runs in under it, and closed behind its two outer bars
+  const open = rowsAt(BAND.widthClasp)[1].x1 + 0.09, col = COLS.map(q => q.x).filter(x => x > open)[0], cut12 = (k) => 0.55 + 0.45 * smooth(0.3, 0.8, k);
+  edges.push(wallAlong(endPath(1, a1, r, topAt, x => Math.abs(x) <= col + 1e-9), C.under, () => 0.95, 0.5, 2));
+  for (const sg of [-1, 1]) {
+    edges.push(wallAlong(endPath(1, a1, r, topAt, x => sg * x >= col - 1e-9), END_LOW, (q, k) => cut12(k), 0.5, 5));
+    dark.push(face(1, 1, (u, v) => [sg * col, a1 - 0.5 + 0.5 * u, END_LOW + (C.under - END_LOW) * v], [-sg, 0, 0]));
+  }
 
   inside.push(...hollow(a0 + 0.1, a1 - 0.1), lidUnder(a0 + 0.1, a1 - 0.1), ...hollow(C.window, b1 - 0.1), lidUnder(C.window, b1 - 0.1), ...hollow(b0 + 0.1, C.window));
   // the window's own walls, seen only as the dark line round the block
@@ -243,7 +253,7 @@ function buildShells() {
   for (const b of [slope(box([-w, -side], [b0 - 0.05, s1], [1.55, C.strip], 0.09)), slope(box([side, w], [b0 - 0.05, s1], [1.55, C.strip], 0.09)), box([-C.bandHalf, C.bandHalf], [C.blockOut, s1], [1.6, mid], 0.13, { floor: true })]) {
     brushed.push(b.top); edges.push(b.sides); if (b.floor) inside.push(b.floor);
   }
-  return { brushed, edges, inside, dark };
+  return { brushed, edges, gleam, inside, dark };
 }
 
 /**
@@ -296,7 +306,7 @@ function coronetLight(x, y, z) {
 function barrel(s, h, r, half, x = 0) {
   const e = Math.min(0.12, r / 3), v = (a, b) => new THREE.Vector2(a, b);
   const run = [[v(0, -half), v(r - e, -half)], range(4, t => v(r - e + e * Math.sin(Q * t), -half + e - e * Math.cos(Q * t))), [v(r, e - half), v(r, half - e)], range(4, t => v(r - e + e * Math.cos(Q * t), half - e + e * Math.sin(Q * t))), [v(r - e, half), v(0, half)]];
-  return run.map(q => new THREE.LatheGeometry(q, 28).rotateZ(-Q).translate(x, s, h));
+  return run.map(q => new THREE.LatheGeometry(q, 20).rotateZ(-Q).translate(x, s, h));
 }
 
 /** A screw's end facing +z at the origin: a slotted head, or the plain end of the shank. Sizes as the bracelet's screws. */
@@ -319,13 +329,13 @@ function barProfile(s0, s1, h0, h1, roundAt) {
 /** The long blade: one sheet with a rail along each side, swept along s, and the rounded ends of its rails. */
 function buildLongBlade() {
   const B = C.blade, wide = (s) => 1 - smooth(-10, -6.2, s), mix = ([a, b], s) => a + (b - a) * wide(s), rail = (s) => B.rail + (B.railWide - B.rail) * (1 - smooth(-9.5, -5, s));
-  const s0 = B.hinge + 0.5, rows = range(46, t => s0 + (B.end - s0) * t), e = B.edge;
+  const s0 = B.hinge + 0.5, rows = range(34, t => s0 + (B.end - s0) * t), e = B.edge;
   // half of the section, from the edge of the flat wrist face round the rail to its inner corner: [x, h, nx, nh]
   const flank = (s) => {
     const w = mix(B.half, s), top = rail(s), arcs = (cx, ch, t0) => range(6, t => [cx + e * Math.cos(t0 + Q * t), ch + e * Math.sin(t0 + Q * t), Math.cos(t0 + Q * t), Math.sin(t0 + Q * t)]);
     return [...arcs(w - e, B.wrist + e, -Q), ...arcs(w - e, top - e, 0), [mix(B.inner, s), top, 0, 1]];
   };
-  const sweepOf = (at, uvOn) => surface(rows.map((s) => {
+  const sweepOf = (at) => surface(rows.map((s) => {
     const a = at(s - 0.05), b = at(s + 0.05);
     return at(s).map(([x, h, nx, nh], i) => { const k = -(nx * (b[i][0] - a[i][0]) + nh * (b[i][1] - a[i][1])) / 0.1; return point(x, s, h, unit([nx, k, nh])); });
   }));
@@ -377,7 +387,8 @@ export async function buildClasp({ M, F, renderer, report }) {
   }
 
   // --- the wrist side: the second blade inside the first, and the hinges
-  { const b = box([-B.inner[0] + 0.12, B.inner[0] - 0.12], [-2, B.end + 0.4], [B.sheet + 0.06, B.rail - 0.02], 0.1, { rim: true }); satin.push(b.top, b.floor); polished.push(b.sides); }
+  { const b = box([-B.inner[0] + 0.12, B.inner[0] - 0.12], [-2, B.end - 0.1], [B.sheet + 0.06, B.rail - 0.02], 0.1, { rim: true }); satin.push(b.top, b.floor); polished.push(b.sides); }
+  dark.push(face(2, 1, (u, v) => [(2 * v - 1) * (B.inner[0] - 0.02), B.end - 0.2 + (B.fold - B.end) * u, B.sheet + 0.2], [0, 0, -1]));   // what the slot at the fold looks into
   polished.push(barrel(B.hinge, B.wrist + 0.85, 0.72, B.inner[1] - 0.02), barrel(B.fold, B.wrist + 0.625, 0.56, B.inner[0] - 0.02), barrel(-2.5, -1.62, 0.6, XI - 0.1), barrel(8, 0, 0.8, XI - 0.1));
 
   // In node there is no renderer and no room: the checks then run on the shapes alone.
@@ -386,13 +397,15 @@ export async function buildClasp({ M, F, renderer, report }) {
 
   // The blade against the wrist: pale, neutral, lengthwise-brushed steel, as photographed through the loop.
   const sheet = M.satin && grey(M.satin.clone(), 0.35);
-  if (sheet) Object.assign(sheet, { name: 'clasp blades', envMapIntensity: 1.25 });
+  if (sheet) Object.assign(sheet, { name: 'clasp blades', envMapIntensity: 1.3 });
+  // Polished steel as on the links' sides, without the lamps' cream and blue.
+  const mirror = F.sideAO && grey(F.sideAO.clone(), 0.4);
 
   // --- into the watch, with the checks: no point but the screws may lie where the last two links of either half go
   const parts = [
-    ['clasp cover and catch', M.brushedAO, shell.brushed, true], ['clasp cover and catch, edges', F.sideAO, shell.edges, true], ['clasp coronet', emblem, buildCoronet()],
+    ['clasp cover and catch', M.brushedAO, shell.brushed, true], ['clasp cover and catch, edges', mirror, shell.edges, true], ['clasp coronet and fine edges', emblem, [buildCoronet(), shell.gleam]],
     ['clasp inside', F.coverInside, inside], ['clasp knuckles', M.brushedAO, brushed], ['clasp knuckles, sides', M.polishedAO, sides],
-    ['clasp blades', sheet, satin], ['clasp blades, edges and hinges', F.sideAO, polished], ['clasp dark', M.gasket, dark],
+    ['clasp blades', sheet, satin], ['clasp blades, edges and hinges', mirror, polished], ['clasp dark', M.gasket, dark],
   ];
   const exempt = new Set(held), at = L.seam, c = Math.cos(tilt), s = Math.sin(tilt), m = 0.04, hits = {};
   let triangles = 0, nan = 0, out = -Infinity, wrist = Infinity;
@@ -431,5 +444,5 @@ export async function buildClasp({ M, F, renderer, report }) {
     for (const [name, n] of Object.entries(hits)) warn(`${n} points of "${name}" sit where a link goes`);
     if (triangles > 70000) warn(`${triangles} triangles, more than 70000`);
   }
-  return { group, dispose: () => { if (room) { room.dispose(); emblem.dispose(); } if (sheet) sheet.dispose(); } };
+  return { group, dispose: () => { if (room) { room.dispose(); emblem.dispose(); } if (sheet) sheet.dispose(); if (mirror) mirror.dispose(); } };
 }
