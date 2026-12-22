@@ -130,7 +130,7 @@ Unchanged.
 
 ## Checks run on the finished watch
 
-All on the graphics card (RTX 5090), on commit 33ef406d, with main merged at 40945e62 (the close-ups and dark faces were run one merge earlier, on c1cd62d5, and the proportions just before that; the watch itself has not changed since). The scripts lie beside the proof sheets, in `tools/`.
+All on the graphics card (RTX 5090), while main kept moving, so not all on one commit. On f2594d8a (main at 4af12355): the six views in the studio light, the GMT-Master II, behaviour, flat dial, console, watch list and random pick. On 33ef406d: the display case, night and the wrist. On c1cd62d5: close-ups and dark faces; proportions and the light phone mode just before that. The watch's own code has not changed since c1cd62d5. The scripts lie beside the proof sheets, in `tools/`.
 
 - **Six views, strict:** in the studio light, in the display case and at night: each exits 0 with no warning, no console message and no failed request; 618,542 triangles, 193 draw calls. The whole watch is inside every picture.
 - **Close-ups:** 14 cameras, strict: exit 0.
@@ -140,7 +140,7 @@ All on the graphics card (RTX 5090), on commit 33ef406d, with main merged at 409
 - **Dark faces:** no polished face goes black in the six views, in the studio light or the display case: 0 dark blocks of 1,122 (Hero), 890 (Front), 871 (Side), 345 (Back), 213 (Clasp) and 1,356 (Bracelet).
 - **On the wrist:** 160, 193 and 215 mm: deepest 0.25 mm in the skin (limit 0.29).
 - **Flat dial:** with 3D and with `gl=0`: clean console.
-- **List and random pick:** `tools/random-pick-check.mjs` passes; 300 picks land on all 55 listed watches.
+- **List and random pick:** `tools/random-pick-check.mjs` passes; 300 picks land on all 54 listed watches.
 - **Data and share pages:** `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
 - **The GMT-Master II:** unchanged: 736,705 triangles, 253 draw calls, exit 0. No kit file, tool or other watch is touched.
 - **Light phone mode:** `?quality=light`: no warning, the print reads (looked at on a PC).
