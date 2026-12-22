@@ -23,13 +23,13 @@ signed pin buckle. The strap comes in three lengths (Standard, Small, Large); a 
 |---|---|---|
 | Diameter | 38.5 mm, 316L steel | [M] feed |
 | Thickness | 12.9 mm; 10.1 without the crystal | [M]; [P] Monochrome |
-| Lug to lug | 44.5 mm | [P] Worn & Wound, Monochrome (aBlogtoWatch prints 45.5) |
-| Strap | 20 mm at the lugs, 16 at the buckle | [P] |
+| Lug to lug | 44.5 mm | [M] archived page; [P] Worn & Wound, Monochrome (aBlogtoWatch prints 45.5) |
+| Strap | "20 mm to 16 mm tapered Italian Epsom leather strap", signed 316L buckle | [M] archived page |
 | Crystals | sapphire: double-domed front, flat back | [M] sapphire; [P] the shapes |
 | Movement | Seagull ST-1901B, "bespoke, exclusive to Studio Underd0g", hand-wound, column wheel, horizontal clutch, swan-neck regulator, black main plate | [M], [P] Monochrome, Fratello |
 | Movement size | 31.3 mm across, 5.85 high (Ranfft) or 6.25 (Caliber Corner) | [P] |
-| Beat | 21,600 an hour, 3 Hz, six steps a second | [P] |
-| Reserve | 50 h, 45 h with the chronograph running | [P] |
+| Beat | 21,600 an hour, 3 Hz, six steps a second | [M] archived page |
+| Reserve | 50 h, 45 h with the chronograph running; -10/+15 s a day | [M] archived page |
 | Lume | C3 Super-LumiNova | [M]; where it lies: the hour and minute hands [R] |
 | Water | 5 ATM | [M] |
 | Assembled | in Great Britain | [M] |

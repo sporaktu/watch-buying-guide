@@ -466,6 +466,9 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "studio-underd0g-watermel0n": {
+  "amount": 600, "currency": "GBP", "by": "archive", "source": "Studio Underd0g", "url": "https://web.archive.org/web/20261220151413/https://underd0g.com/products/01wmb", "date": "2026-12-20", "note": "The maker's US price could not be read; it was reported as $675 at launch in November 2024."
+ },
  "tudor-royal-gold": {
   "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
   "market": [
