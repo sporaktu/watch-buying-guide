@@ -14,7 +14,7 @@ import { Skin, greyed, slotted } from './case.js';
 const STEPS = 28;                 // points along one side of the octagon
 const SEGS = 256;                 // round the opening and the crystal
 const LIP = 0.09;                 // [E] the small polished chamfer at the opening
-const SEAT_R = 14.5, SEAT_Z = 5.7; // [E] the ledge the crystal stands on: 0.05 under it, its inner edge over the dial's ring
+const SEAT_R = 14.8, SEAT_Z = 5.6; // [E] a ledge under the crystal's edge; the flat rim of the dial's inner ring (r 14.67 to 15.14, z 5.71) covers it
 const AIR = 0.045;                // [R] steel-dial-macro-monochrome-1: the dark hairline between a screw and its pocket
 const HEAD_BEVEL = 0.05;          // [R] the same picture
 const SLOT_DEEP = 0.25, POCKET = 0.45;   // [E]
@@ -61,8 +61,8 @@ function buildRing(satin, mirror) {
   const R = D.bezelOpenR;
   mirror.turned([[R + LIP, D.bezelTop, -1, 1], [R, D.bezelTop - LIP, -1, 1]], SEGS, at, out);
   mirror.turned([[R, D.bezelTop - LIP, -1, 0, 0.3], [R, D.bezelTop - 0.4, -1, 0, 0.05], [R, SEAT_Z, -1, 0, 0.05]], SEGS, at, out);
-  mirror.turned([[R, SEAT_Z, 0, 1, 0.2], [D.glassR - D.glassChamfer, SEAT_Z, 0, 1, 0.45], [SEAT_R, SEAT_Z, 0, 1, 0.45]], SEGS, at, out);
-  mirror.turned([[SEAT_R, SEAT_Z, -1, 0, 0.4], [SEAT_R, SEAT_Z - 0.12, -1, 0, 0.3]], SEGS, at, out);
+  mirror.turned([[R, SEAT_Z, 0, 1, 0.05], [SEAT_R, SEAT_Z, 0, 1, 0.3]], SEGS, at, out);
+  mirror.turned([[SEAT_R, SEAT_Z, -1, 0, 0.2], [SEAT_R, SEAT_Z - 0.12, -1, 0, 0.1]], SEGS, at, out);
   mirror.turned([[SEAT_R, SEAT_Z - 0.12, 0, -1, 0.05], [R - 0.02, SEAT_Z - 0.12, 0, -1, 0.05]], SEGS, at, out);
   mirror.turned([[R - 0.02, SEAT_Z - 0.12, -1, 0, 0.05], [R - 0.02, D.gasketZ0 - 0.3, -1, 0, 0.05]], SEGS, at, out);
   // the underside that overhangs the gasket
@@ -112,6 +112,7 @@ function buildCrystal(M, F) {
   if (bright && bright.clone) {
     bright = bright.clone();
     bright.name = 'crystal edge'; bright.transparent = true; bright.opacity = 0.55; bright.depthWrite = false;   // [E]
+    bright.roughness = 0.3;   // [E] light from all round, so the ring stays light whichever way the watch is turned
   }
   const add = (g, m, name, order) => { const o = new THREE.Mesh(g, m); o.name = name; o.renderOrder = order; return o; };
   return { meshes: [add(under, M.crystalInner, 'crystal underside', 18), add(edge, bright, 'crystal edge', 19), add(top, M.crystal, 'crystal', 20)], bright };
