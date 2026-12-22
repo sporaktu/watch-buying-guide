@@ -6,7 +6,7 @@ Read on 22 December 2026. Marks: **[M]** the maker's figure, **[P]** press, **[R
 
 - Timex's US shop feed (`timex.com/collections/all/products.json`) gave the name, reference, price, text and nine pictures.
 - Timex's product pages (US, UK, EU, Canada) refused every request with "too many requests", so its table of figures (height, lug
-  width, crystal, movement) could not be read. The thickness, lug to lug, crystal and water resistance below are press figures.
+  width, crystal, movement) could not be read. The thickness, lug to lug, crystal and movement below come from press and two retailers.
 - No other source showed the clasp, the back or the side: those come from Timex's own pictures alone.
 
 ## Which watch
@@ -38,11 +38,15 @@ The bracelet is the only one this reference is sold on.
 | Diameter | 40.5 mm | [M] |
 | Thickness | 9.5 mm | [P] Two Broke Watch Snobs; the side picture reads 9.57 [R] |
 | Lug to lug | 50 mm | [P] the same; the side picture reads 50.0 [R] |
+| Between the lugs | 15 mm (Holland Watch Group); the back picture reads 15.2 | [P], [R] |
+| Bracelet at the clasp | 18 mm (Holland Watch Group) | [P] |
 | Water resistance | 50 m | [M] "WR 50M" on the back; [P] |
-| Crystal | mineral glass | [P] Two Broke Watch Snobs |
-| Movement | quartz; calibre not found | [M] |
+| Crystal | flat mineral glass | [P] Two Broke Watch Snobs; Ocarat |
+| Movement | quartz [M]; Timex M684, battery SR626SW (Holland Watch Group) | [P] |
 | Lume | "Luminant" on hands and markers; colour not found | [M] |
 | Price | $219 | [M] feed, 22 December 2026 |
+
+Ocarat also gives 9.5 and 50 mm. Holland Watch Group gives 41 and 10 mm, which look rounded; the maker's 40.5 and the pictures decide.
 
 ## Measured on the pictures
 
@@ -101,4 +105,4 @@ Quartz: the seconds hand steps once a second [E, the usual for the kind; no sour
 
 ## Not found
 
-The maker's own thickness, lug to lug, lug width and crystal; the calibre and battery; the lume's colour at night; any picture of the clasp open or of the inner blades flat.
+The maker's own thickness, lug to lug, lug width and crystal; the lume's colour at night; any picture of the clasp open or of the inner blades flat.
