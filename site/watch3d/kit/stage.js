@@ -149,6 +149,9 @@ function makeClock(time, date) {
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
+ *        wrist: true, or the wrist's size in mm (130 to 230), to open on the wrist (see On the wrist, below); wristStop: the
+ *                stop to open at, 'wearer', 'above' or 'side'
+ *        onWrist: called with { on, mm, stop } when the reader goes in or out of that view, or changes its size or stop
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
  *
@@ -167,6 +170,10 @@ function makeClock(time, date) {
  * drifting, so polished facets snap from dark to brilliant as they pass one, with a little glare on the hottest pixels,
  * while brushed parts and the dial stay calm. Night is the studio gone dark, so the lamps' glints do not show in it: the
  * case fades out and the rooms change over once it is dark. kit/display.js has the details, and the sparkle tag.
+ *
+ * On the wrist: a button and the W key put the watch at its true size on an arm in a room, with camera stops of its own
+ * and a control for the size of the wrist. kit/wrist.js does it, and is fetched when it is first asked for. The room is then
+ * the light, by day and at dusk, and the slow turn waits. setView leaves it; another watch or strap stays on the wrist.
  *
  * Full screen (fullscreen: false leaves it out): a button after the zoom buttons, and the F key with the watch or its
  * buttons focused, make the container fill the screen through the Fullscreen API; Esc, F or the button again leave.
@@ -224,6 +231,9 @@ function makeClock(time, date) {
  *                                      day (false), night (true) or a level between (a number 0 to 1, for screenshots
  *                                      of the fade). Fades over a second while the loop runs; at once (and drawn) with
  *                                      instant, while the loop is stopped, when the time is frozen or under reduced motion
+ *   wrist: object | null               { on, mm, stop, ... } while on the wrist
+ *   setWrist(on: boolean | number, stop?: string, instant?: boolean): Promise<boolean>
+ *                                      on the wrist (a number is its size in mm), or off it
  *   light: string                      'case', or 'classic' when it was asked for: the light by day
  *                                      (see options.light and Display case, above)
  *   glare: boolean                     false once the glare was left out (glare: false, or a slow device)
@@ -424,6 +434,7 @@ export async function mount(container, options = {}) {
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic';
     const display = makeDisplay({ renderer, scene });
+    let wrist = null, worn = false, wristAsked = 0;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
     const dayRoom = scene.environment;
@@ -444,6 +455,7 @@ export async function mount(container, options = {}) {
       }
       renderer.toneMappingExposure = 1.0 * ((a && a.exposure) ?? 1);
       studio = scene.environmentIntensity = 1.0 * ((a && a.environment) ?? 1) * (shop ? shop.environment / display.gain : 1);
+      if (worn) wrist.light(lamps);
       night.lampsSet();   // these are the day's; night dims them from here
     }
 
@@ -513,6 +525,7 @@ export async function mount(container, options = {}) {
         camera.fov = k.fov; camera.near = k.near; camera.far = k.far; camera.zoom = k.zoom; camera.updateProjectionMatrix();
       }
       if (display.on) showcase();
+      if (worn) { camera.fov = wrist.fov; camera.updateProjectionMatrix(); wrist.enter(); }
       night.clearSet();
     }
     // The display case's room and ground, over the kit's own settings just put back.
@@ -522,19 +535,29 @@ export async function mount(container, options = {}) {
     }
     // Puts the watch in the room its light calls for: the display case, unless the light is the classic one or it is full
     // night, which is the studio's. Morning (night on its way out) is the case's from its first frame.
-    function relight() {
-      const on = !classic && !(night.on && night.level === 1);
-      if (on === display.on) return;
+    function relight(anew) {
+      const on = !worn && !classic && !(night.on && night.level === 1);
+      if (on === display.on && !anew) return;
       night.adopt(null);   // night's notes of the materials are taken again below, in the new light
+      if (wrist) wrist.bare();
+      night.mood = worn ? wrist.mood : null;
       display.set(on);
       if (on) showcase();
       else {
         scene.environment = dayRoom; scene.environmentRotation.copy(kitSettings.environmentRotation);
         renderer.setClearColor(kitSettings.clearColor, kitSettings.clearAlpha);
       }
+      camera.fov = worn ? wrist.fov : kitSettings.fov; camera.updateProjectionMatrix();
+      if (worn) wrist.enter();
       night.clearSet();
       light(current ? current.about.light : null);
-      if (current) { display.wear(current.group, studio); night.adopt(current.group); }
+      if (current) dress(current.group);
+    }
+    /** The light of the place on the watch's materials. */
+    function dress(group) {
+      display.wear(group, studio);
+      if (worn) wrist.wear(group, studio);
+      night.adopt(group);
     }
     const clock = makeClock(options.time, options.date);
     const frozen = !!options.time;
@@ -554,28 +577,39 @@ export async function mount(container, options = {}) {
     // goes back to it (to the named view, or the three-quarter one after a cam).
     const home = { name: 'hero', target: new THREE.Vector3(), dist: 0 };
     function place(name, instant) {
-      if (!placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant)) return false;
-      home.name = name;
-      syncList(name);
+      if (!placeAt(Object.prototype.hasOwnProperty.call(views, name) ? views[name] : null, instant, name)) return false;
+      syncList(worn ? '' : name);
       return true;
     }
-    function placeAt(v, instant) {
+    function placeAt(v, instant, name) {
       if (!v || disposed) return false;
       const dir = new THREE.Vector3(...v.dir).normalize();
       const target = new THREE.Vector3(...v.target);
       const pos = target.clone().addScaledVector(dir, v.dist * fit);
-      home.name = 'hero'; home.target.copy(target); home.dist = v.dist * fit;
+      home.name = name || (worn ? wrist.stop : 'hero');
+      const u = v.up ? new THREE.Vector3(...v.up) : worn ? camera.up.clone() : new THREE.Vector3(0, 1, 0);
+      home.target.copy(target); home.dist = v.dist * fit;
       syncList('');   // a cam; place() names the view when it is one
       zoomLeft = 0;
       if (instant) settle(); else hold();   // instant: the page placing it (on load, from the address); else the reader
       if (instant || reducedMotion) {
+        upright(u); if (worn) { wrist.pose(home.name, 1); relit(); }
         camera.position.copy(pos); controls.target.copy(target); controls.update(); flight = null;
       } else {
-        flight = { t: 0, p0: camera.position.clone(), p1: pos, q0: controls.target.clone(), q1: target };
+        flight = { t: 0, p0: camera.position.clone(), p1: pos, q0: controls.target.clone(), q1: target, u0: camera.up.clone(), u1: u };
+        if (worn) wrist.pose(home.name, 0);
       }
       return true;
     }
+    /** Which way is up for the camera and for a drag: 12 o'clock, but the room's own up at some stops on the wrist. */
+    function upright(u) {
+      camera.up.copy(u).normalize();
+      controls._quat.setFromUnitVectors(camera.up, new THREE.Vector3(0, 1, 0)); controls._quatInverse.copy(controls._quat).invert();
+    }
+    /** The lamps again, for the way the arm is held now. */
+    function relit() { if (current) light(current.about.light); }
     function setView(name, instant = false) {
+      if (worn && Object.prototype.hasOwnProperty.call(VIEWS, name)) setWrist(false, null, true, true);   // the watch's own view: off the wrist
       if (!place(name, instant)) return false;
       if ((instant || reducedMotion) && ready && !raf) redraw();   // the loop is stopped, so show the new view now
       return true;
@@ -633,7 +667,7 @@ export async function mount(container, options = {}) {
       };
     }
     function turnStep(dt) {
-      if (!turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
+      if (worn || !turn.on || !current || flight || zoomLeft || turn.dragging || held) return;
       if (performance.now() - turn.quietFrom < turn.wait) return;
       const off = turnOff.copy(camera.position).sub(controls.target);
       const len = off.length();
@@ -701,6 +735,7 @@ export async function mount(container, options = {}) {
     function told() {
       if (typeof options.onNight === 'function') { try { options.onNight(night.on); } catch (err) { console.error(err); } }
     }
+    let syncWrist = () => {};
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
@@ -720,7 +755,7 @@ export async function mount(container, options = {}) {
     function zoomBy(factor, x, y) {
       const off = camera.position.clone().sub(controls.target);
       const d = off.length();
-      const d2 = Math.max(NEAREST, Math.min(FARTHEST, d * factor));
+      const d2 = Math.max(NEAREST, Math.min(controls.maxDistance, d * factor));
       if (!(Math.abs(d2 - d) > 1e-6)) return false;
       if (d2 < d && x != null) {
         // Along the ray through the pointer, so what is under it stays there; the camera does not turn.
@@ -795,6 +830,7 @@ export async function mount(container, options = {}) {
       if (!keepOut.isEmpty()) keepOut.expandByScalar(CLEAR);
     }
     function guard() {
+      if (worn) wrist.guard();
       if (!measured) {
         if (!current || camera.position.distanceTo(controls.target) > 120) return;
         measured = true;
@@ -832,6 +868,7 @@ export async function mount(container, options = {}) {
     function reset() {
       if (!current || disposed) return;
       const name = Object.prototype.hasOwnProperty.call(views, home.name) ? home.name : 'hero';
+      if (worn) { place(name); if ((reducedMotion || !raf) && ready) redraw(); return; }
       setView(name);
       if (typeof options.onView === 'function') options.onView(name);
     }
@@ -903,6 +940,14 @@ export async function mount(container, options = {}) {
         nb.title = on ? 'Back to day (N)' : 'Night view: the lume in the dark (N)';
       };
       syncNight();
+    }
+    {
+      // On the wrist: a watch head on a band across an arm.
+      const wb = button('', 'On the wrist (W)', () => setWrist(!worn));
+      wb.innerHTML = '<svg viewBox="0 0 12 12" width="15" height="15" aria-hidden="true" style="display:block;margin:auto" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 3.2h2.6M9.4 3.2H12M0 8.8h2.6M9.4 8.8H12M4.3 2.9V.4h3.4v2.5M4.3 9.1v2.5h3.4V9.1"/><circle cx="6" cy="6" r="3.3"/></svg>';
+      wb.setAttribute('aria-label', 'On the wrist');
+      syncWrist = () => { wb.setAttribute('aria-pressed', worn ? 'true' : 'false'); wb.title = worn ? 'Off the wrist (W)' : 'On the wrist, at its true size (W)'; };
+      syncWrist();
     }
     if (full.able) {
       const fb = button('', 'Full screen', () => setFull(!full.on));
@@ -1052,6 +1097,10 @@ export async function mount(container, options = {}) {
         // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
         const size = full.on ? '44px' : '34px';
         for (const b of ui.querySelectorAll('button')) { if (b.closest('.share-pop')) continue; b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
+        if (full.on) {   // the row of buttons fits a phone's width, or the side panel's
+          const row = [...ui.children].filter(b => b.tagName === 'BUTTON'), beside = sideLayout(), room = beside ? beside.panel : width - 24;
+          for (const b of row) b.style.width = Math.min(44, Math.floor((room - 1) / row.length) + 1) + 'px';
+        }
         ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
         for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
         list.style.display = full.on ? 'block' : 'none';
@@ -1106,7 +1155,7 @@ export async function mount(container, options = {}) {
     // Keys, while the watch or its buttons have the focus: + and - zoom, 0 resets. With Ctrl or Cmd they are the
     // browser's own page zoom, and are left to it.
     canvas.tabIndex = 0;
-    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N'].filter(Boolean).join(' '));
+    canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N', 'W'].filter(Boolean).join(' '));
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (ev.target.closest && ev.target.closest('.share-pop')) return;   // the link to copy, opened over the side panel
@@ -1117,6 +1166,7 @@ export async function mount(container, options = {}) {
       else if (ev.key === ' ' && ev.target === canvas && turn.able) setTurn(!turn.on);   // on a button, space presses it
       else if ((ev.key === 'f' || ev.key === 'F') && full.able && ev.target.tagName !== 'SELECT') setFull(!full.on);   // in the list, F picks Front
       else if ((ev.key === 'n' || ev.key === 'N') && ev.target.tagName !== 'SELECT') { setNight(!night.on); told(); }
+      else if ((ev.key === 'w' || ev.key === 'W') && ev.target.tagName !== 'SELECT') setWrist(!worn);
       else return;
       ev.preventDefault();
     };
@@ -1166,10 +1216,11 @@ export async function mount(container, options = {}) {
     // the scene's alone.
     const drawn = { triangles: 0, calls: 0 };
     function draw() {
+      if (worn) { wrist.evening(night.level); wrist.backdrop(); }
       renderer.render(scene, camera);
       drawn.triangles = renderer.info.render.triangles; drawn.calls = renderer.info.render.calls;
       if (display.on) display.glare();   // also while it fades to night: what is no longer hot has none
-      if (night.level > 0) night.halo();
+      if (night.level > 0) { if (worn) wrist.mute(true); night.halo(); if (worn) wrist.mute(false); }
     }
     function renderOnce() {
       controls.update();
@@ -1221,7 +1272,7 @@ export async function mount(container, options = {}) {
     // would sit over the watch, which is framed for the full height (on a phone they took over a quarter of it). So
     // the controls go in a panel at the bottom of the left side (see syncFull), and the views are framed in the rest
     // of the screen, to its right: the frame. Width is what a wide screen has to spare, and the watch keeps the whole
-    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (the seven buttons
+    // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (the buttons
     // in one row) and PANEL_MAX. Null while not in full screen and on a screen not wider than tall (a phone held
     // upright), where the controls stay in their rows along the bottom, under the watch.
     const PANEL_MIN = 303, PANEL_MAX = 320, PANEL_GAP = 12;
@@ -1368,6 +1419,7 @@ export async function mount(container, options = {}) {
         controls.enableDamping = false; controls.update(); controls.enableDamping = true;
         // As it was; scaled only if the window itself changed shape meanwhile, as resize() would have.
         const k = fit / s.fit;
+        if (worn) placeAt(views[s.home.name], true, s.home.name);   // the arm as it was held, too
         home.name = s.home.name; home.target.copy(s.home.target); home.dist = s.home.dist * k;
         controls.target.copy(s.target);
         camera.position.copy(s.pos).sub(s.target).multiplyScalar(k).add(s.target);
@@ -1445,6 +1497,8 @@ export async function mount(container, options = {}) {
         const tgt = flight.q0.clone().lerp(flight.q1, k);
         camera.position.copy(tgt).addScaledVector(dirNow, la + (lb - la) * k);
         controls.target.copy(tgt);
+        upright(flight.u0.clone().lerp(flight.u1, k));
+        if (worn) { wrist.pose(home.name, k); relit(); }
         if (flight.t >= 1) flight = null;
       }
       zoomStep(dt);
@@ -1509,8 +1563,8 @@ export async function mount(container, options = {}) {
       if (held) { held = null; controls.enabled = true; }
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); display.bare(); free(was.group, was.dispose); dropCopies(was.copies); }
-      views = VIEWS;
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } free(was.group, was.dispose); dropCopies(was.copies); }
+      views = worn ? wrist.views : VIEWS;
       keepOut.makeEmpty(); measured = false;
       restoreSettings();
       light(null);
@@ -1599,9 +1653,9 @@ export async function mount(container, options = {}) {
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
       scene.add(built.group);
+      if (worn) wrist.fit(built.group);
       light(mod.about.light);
-      display.wear(built.group, studio);
-      night.adopt(built.group);   // its lume glows (and the rest goes dark) from the first frame when it is night
+      dress(built.group);   // its lume glows (and the rest goes dark) from the first frame when it is night
       current = {
         about: mod.about, group: built.group, tick: built.tick,
         press, idle: built.idle, dispose: own, report: null,
@@ -1610,15 +1664,13 @@ export async function mount(container, options = {}) {
       };
       releaseWatch = own;
       // A watch's views replace the kit's by name. Only the kit's six names are taken: the page offers only those.
-      views = { ...VIEWS };
-      const mine = mod.about.views || {};
-      for (const name of Object.keys(VIEWS)) if (Object.prototype.hasOwnProperty.call(mine, name)) views[name] = mine[name];
+      if (!worn) views = viewsOf(mod.about);
       canvas.setAttribute('aria-label', mod.about.label);
       syncWatch(id);
       syncStraps();
       if (full.on) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
-        place('hero', true);
+        place(worn ? wrist.stop : 'hero', true);
         // Shown in full screen: leaving full screen puts back this watch's own three-quarter view, not the camera
         // the watch before it had on entering.
         if (full.on && full.saved) {
@@ -1654,16 +1706,61 @@ export async function mount(container, options = {}) {
       const done = await was.setStrap(id);
       if (!done || was !== current || disposed) return false;
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
-      night.adopt(null); display.wear(was.group, studio);
-      night.adopt(was.group);   // the new strap's materials, by day, then shaded for the level
+      night.adopt(null); if (worn) wrist.fit(was.group);
+      dress(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
       return true;
     }
 
+    /** A watch's six views: the kit's, or its own in their place. */
+    function viewsOf(about) {
+      const all = { ...VIEWS }, mine = about.views || {};
+      for (const name of Object.keys(VIEWS)) if (Object.prototype.hasOwnProperty.call(mine, name)) all[name] = mine[name];
+      return all;
+    }
+
+    // On the wrist (kit/wrist.js), or off it again. to: true, false, or the wrist's size in mm. Resolves true once it is so.
+    // silent: another view is about to be put, so no camera of its own.
+    async function setWrist(to, stop, instant, silent) {
+      const mine = ++wristAsked;
+      if (to !== false && !wrist) {
+        const kit = await import('./wrist.js');
+        if (disposed) return false;
+        if (!wrist) {
+          wrist = kit.makeWrist({ renderer, scene, camera, container, ask: {
+            stop: (name) => { place(name); if (ready && !raf) redraw(); toldWrist(); },
+            size: (mm) => { if (wrist.resize(mm)) { keepOut.makeEmpty(); measured = false; if (!raf) redraw(); toldWrist(); } },
+          } });
+          undo.push(() => { worn = false; night.adopt(null); wrist.dispose(); });
+        }
+      }
+      if (mine !== wristAsked || disposed) return false;
+      if (typeof to === 'number') wrist.resize(to);
+      const on = to !== false, was = worn;
+      if (on !== was) {
+        if (full.saved) full.saved.watch = null;   // leaving full screen then has no camera to go back to
+        flight = null; night.adopt(null); display.bare();
+        worn = on;
+        if (on) wrist.open(current && current.group); else wrist.close();
+        controls.maxDistance = on ? wrist.far : FARTHEST;
+        views = on ? wrist.views : current ? viewsOf(current.about) : VIEWS;
+        keepOut.makeEmpty(); measured = false;
+        relight(true);
+      }
+      if (silent || !(on || was)) { if (on !== was) upright(new THREE.Vector3(0, 1, 0)); }
+      else place(on ? (Object.prototype.hasOwnProperty.call(wrist.views, stop) ? stop : on === was ? home.name : 'wearer') : 'hero', on !== was || instant);
+      syncWrist();
+      if (ready && current && !raf) redraw();
+      if (ready) toldWrist();
+      return true;
+    }
+    function toldWrist() { if (typeof options.onWrist === 'function') options.onWrist({ on: worn, mm: wrist ? wrist.mm : 0, stop: worn ? home.name : '' }); }
+
     await show(options.watch, { strap: options.strap });
     if (!current) throw new Error('The watch was not shown');
+    if (options.wrist) await setWrist(options.wrist, options.wristStop, true).catch(err => console.error('The wrist view could not be opened.', err));
     ready = true;
     follow();
 
@@ -1682,6 +1779,8 @@ export async function mount(container, options = {}) {
       setFullscreen: setFull,
       get night() { return night.on; },
       setNight,
+      get wrist() { return worn ? { on: true, mm: wrist.mm, stop: home.name, ...wrist.report } : null; },
+      setWrist,
       get light() { return classic ? 'classic' : 'case'; },
       get glare() { return display.glareOn; },
       get strap() { return current && current.strap ? current.strap() : null; },
