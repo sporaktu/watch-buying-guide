@@ -42,7 +42,7 @@ export function buildBezel({ M, F }) {
     lathe([[face[face.length - 1], [D.bezelIn + 0.03, D.bezelTopZ + 0.005], [D.bezelIn, D.bezelTopZ - 0.03], [D.bezelIn, D.bezelTopZ - 0.5]]], { segs: SEGS }),
   ]), F.mirror, 'bezel polished');
   // the coloured ring that seals the crystal: a part of its own on the maker's exploded view
-  add(lathe([[[D.bezelIn + 0.02, D.bezelTopZ - 0.16], [D.gasketR1, D.bezelTopZ - 0.05], [D.gasketR0 + 0.14, D.bezelTopZ - 0.05], [D.gasketR0 + 0.06, D.bezelTopZ - 0.12], [D.gasketR0 + 0.06, D.glassIn - 0.05]]], { segs: SEGS }), F.gasket, 'crystal seal');
+  add(lathe([[[D.bezelIn + 0.02, D.bezelTopZ - 0.16], [D.gasketR1, D.bezelTopZ - 0.05], [D.gasketR0 + 0.14, D.bezelTopZ - 0.05], [D.gasketR0 + 0.06, D.bezelTopZ - 0.12], [D.gasketR0 + 0.06, D.glassIn - 0.05]]], { segs: SEGS }), F.gasket, 'blue gasket');
   group.add(crystal(F));
   return { group };
 }
