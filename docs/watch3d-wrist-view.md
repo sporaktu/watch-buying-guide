@@ -149,6 +149,8 @@ from the watch:
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
    drawn out.
 7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
+   Links drawn as copies of one shape (`InstancedMesh`, such as the rows of a woven mesh) cannot be moved corner by corner: one
+   that would lie deeper than 0.28 mm is lifted out whole, with everything else drawn at its place, so a row keeps together.
 
 At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 11%.
 The sides that the cameras see keep their true length.
