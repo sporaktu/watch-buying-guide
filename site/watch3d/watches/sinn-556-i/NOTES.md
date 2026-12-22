@@ -125,7 +125,40 @@ Other 556 versions, other straps, an opening clasp, the setting positions of the
 
 ## Checks run
 
-CHECKS
+Renderer ANGLE (NVIDIA Corporation, NVIDIA GeForce RTX 5090/PCIe/SSE2, OpenGL ES 3.2); window 1440 x 900 at scale 2; clock 10:08:30 on 26 November 2026. 402,940 triangles, 102 draw calls, 15 textures.
+
+| Check | Result |
+| --- | --- |
+| Six views, strict: classic light, display-case light and night | exit 0, no warnings |
+| Fifteen close-ups (cameras in the list below) | exit 0 |
+| Dimensions (`checkDims`), and a deliberately broken copy | hold; the broken copy fails all six views |
+| Bracelet loop (`tools/watch3d-loopcheck.mjs`), and with a wrong link length | pass; the wrong one fails |
+| Behaviour: clock, date, press on the back, 8 beats a second | pass, in a browser and in node |
+| Page console, day and night | clean |
+| Flat dial, with and without WebGL | clean |
+| Flat still | baked for this watch alone with a one-watch copy of `tools/flat-stills.mjs`; the full bake was stopped twice by the heat guard, and in it six other watches' stills came out slightly different, most likely because the kit's steel changed after they were baked; those were left alone |
+| GMT-Master II unchanged | 736,705 triangles, 253 draw calls, the figures in its own notes |
+| `tools/data.mjs --check`, `tools/embeds.mjs --check` | pass |
+| On the wrist, all three stops | the bracelet follows the arm |
+| Main merged twice after the first full round (Sinn 903, then the wrist view, which changes the stage) | six views, night, behaviour, page console by day, flat dial without WebGL and the checks without a browser were run again afterwards; the display-case views, close-ups, night console, flat dial with WebGL and the GMT-Master II are from before the wrist view |
+| Kit, tools and other watches | no change against main |
+
+Close-up cameras (azimuth, elevation, distance, x, y, z):
+`dial=0,0,45,0,0,4`
+`dial-tilt=25,-45,60,0,0,4`
+`date=8,8,32,10,0,4`
+`crown=90,5,40,20,0,2`
+`crown-front=20,15,45,18,0,2`
+`lug=35,35,50,14,-17,2`
+`link=0,0,50,0,-28,-3`
+`link-low=30,-25,60,0,-28,-3`
+`end-on=90,0,120,0,0,-20`
+`clasp-side=70,-20,80,0,0,-47`
+`clasp-cover=180,0,75,0,0,-50`
+`back-ring=200,15,55,0,4,-3`
+`movement=200,13,42,0,1,-3`
+`movement-low=205,-20,45,0,0,-3`
+`inside=160,40,110,0,0,-20`
 
 ## Not checked
 
