@@ -131,8 +131,8 @@ function paint(size, surface) {
   drawLine(c, square('AUTOMATIC', 0.51, { width: 5.66 }), 0, -6.37, PEN);
   drawLine(c, square('30bar (300meter)', 0.51, { width: 8.17 }), 0, -7.26, PEN);
   // 13.15 is the middle of the letters, so their feet stand half a letter further out
-  drawArc(c, 'SWISS', 0.48, 13.39, 180 + 11.6, { inward: true, bold: 0.008, squeeze: 0.71 });
-  drawArc(c, 'MADE', 0.48, 13.39, 180 - 11.6, { inward: true, bold: 0.008, squeeze: 0.71 });
+  drawArc(c, 'SWISS', 0.48, 13.39, 180 + 11.6, { inward: true, bold: 0.003, squeeze: 0.71 });
+  drawArc(c, 'MADE', 0.48, 13.39, 180 - 11.6, { inward: true, bold: 0.003, squeeze: 0.71 });
   c.lineWidth = DATE_LINE; c.lineJoin = 'miter';
   c.strokeRect(D.dateX - (D.dateFrameW - DATE_LINE) / 2, -(D.dateFrameH - DATE_LINE) / 2, D.dateFrameW - DATE_LINE, D.dateFrameH - DATE_LINE);
   return canvas;

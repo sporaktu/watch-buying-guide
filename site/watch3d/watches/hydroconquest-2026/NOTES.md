@@ -89,3 +89,30 @@ Nothing else glows: the bezel's print does not on that photograph.
 ## Light
 
 Unchanged. The watch sets no `about.light`.
+
+## Estimates
+
+Every figure in `dims.js` and `band.js` is marked: [M] Longines states it, [P] the press states it, [R] read off a
+picture, [E] an estimate. The estimates a reader could see:
+
+- **Number of links**: seven Hs above the clasp and six below. No photograph shows a whole half laid out; the count is the
+  one that closes round an ordinary wrist at the measured link length. It could be one more or one less on each side.
+- **Removable links**: four above and three below carry a screw. Photographs show the screws, not how many.
+- **Bracelet taper**: 20.9 mm at the lugs (measured) to 17.4 mm at the clasp (scaled from one photograph taken at an angle).
+- **Clasp**: 19.2 mm wide and about 36 mm long, scaled the same way. The bevel at its ends, 0.45 mm.
+- **Heights inside the head**: rehaut, applied markers, hands and their thickness, date disc. Within about 0.2 mm.
+- **The case's lower edges**: the round under the crown guards, 1.4 mm; the engraving's depth on the back, 0.055 mm.
+
+## Known faults
+
+- The links' tops are a little flatter than the real ones. The kit's check on the band's outer line (`checkBand`, ripple
+  under 0.10 mm) stops at a crown of 0.5 mm; the photographs suggest 0.55 to 0.85.
+- `checkBand`'s limit for two neighbours that do not line up is raised from 0.04 to 0.16 for this bracelet, because its
+  centre pieces really do stand above the bars they bridge.
+- The fork, blade and slide under the clasp's cover are simplified. The clasp does not open.
+- Seen from the lower right in the classic light, the seconds hand's flat tail goes mid-grey.
+- Seen from low down, the dial lightens behind the crystal, about as much as in Longines's own low picture.
+
+## Not done
+
+The crown does not unscrew or pull out, and the clasp does not open. The bracelet hangs in one fixed loop.
