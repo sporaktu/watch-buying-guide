@@ -11,7 +11,7 @@ import { D } from './dims.js';
 import { PRINT, inCase, lampFlash } from './finish.js';
 
 // NOT IN DIMS: the blue of the metal itself [R]. On F the lit quarters read 0, 100, 148 and the shaded ones 0, 22, 37: one hue,
-// green to blue 0.42 in light. P leans a little less to green (0.37). This is between them; finish.js has a bluer first guess.
+// green to blue 0.42 in light. P leans a little less to green (0.37). This is between them.
 const DISC_BLUE = '#127cbc';
 // Which quarters are brushed in circles (the others are sunray), counted clockwise from 12. The two straight fronts show arcs
 // from 12 to 3 and from 6 to 9; the press and cloth photographs show them in the other two. Built to the front: [1, 3] swaps.
@@ -261,9 +261,8 @@ function markers() {
 
 // --------------------------------------------------------------------------------------------------------------- the date
 // The frame as four-cornered loops: inner edge x and half height, outer edge x and half height, how far the outer edge swells
-// (it follows the ring), corner radius. NOT IN DIMS: read off C through its centre line. Its sides lie 8.4 degrees off 3 there,
-// not 8.7: 8.84 and 8.53 above, 8.05 and 7.95 below, for the camera stood a little low.
-const D_FRAME_DEG = 8.4, tanF = Math.tan(D_FRAME_DEG * DEG), FRAME_R1 = 14.77, FRAME_X1 = FRAME_R1 * Math.cos(D_FRAME_DEG * DEG);
+// (it follows the ring), corner radius. Read off C through its centre line.
+const D_FRAME_DEG = D.dateHalfDeg, tanF = Math.tan(D_FRAME_DEG * DEG), FRAME_R1 = D.dateR1, FRAME_X1 = FRAME_R1 * Math.cos(D_FRAME_DEG * DEG);
 const FRAME = {
   out: [D.dateR0, D.dateR0 * tanF, FRAME_X1, FRAME_X1 * tanF, FRAME_R1 - FRAME_X1, 0.12],
   rim: [D.dateR0 + 0.05, D.dateR0 * tanF - 0.045, FRAME_X1 - 0.05, FRAME_X1 * tanF - 0.055, FRAME_R1 - FRAME_X1, 0.1],

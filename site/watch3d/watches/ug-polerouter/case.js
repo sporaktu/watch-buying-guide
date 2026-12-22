@@ -48,7 +48,7 @@ const CROWN = {
   depth: 0.28,
   backR: 2.37, backX: 19.97,    // the slope at the back, from backR at crownX0 out to the ribs
   frontX: 21.68, endX: 21.98, endR: 2.66,   // the slope at the front, down to the flat end
-  discR: 2.5, domeR: 2.3, domeX: 22.2, top: 22.54,   // the domed disc that stands on the end, its side rounded
+  discR: 2.5, domeR: 2.3, domeX: 22.2, top: D.crownX1,   // the domed disc that stands on the end, its side rounded
   tubeR: 1.3,
 };
 // The U, 2.8 wide and 3.1 high: two raised strokes, one inside the other, open toward the dial.

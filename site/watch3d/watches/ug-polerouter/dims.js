@@ -20,7 +20,7 @@ export const D = {
   crownZ: 2.3,          // [E] the crown's axis; it points along +X, no guards
   crownR: 3.1,          // [R] 6.2 across the flutes
   crownX0: 19.65,       // [R]
-  crownX1: 22.7,        // [R] top of the domed end
+  crownX1: 22.54,       // [R] top of the domed end
   // --- case back (back.js): everything below z = 0 inside backRingR ---
   backRingR: 17.6,      // [E]
   backGlassR: 14.9,     // [E] the sapphire; the maker's animation shows nearly the whole 32 mm movement
@@ -61,13 +61,12 @@ export const D = {
   markerR1: 15.6,       // [R]
   markerTop: 5.25,      // [E]
   dateR0: 10.35,        // [R] date frame, inner end...
-  dateR1: 14.9,         // [R] ...and outer end
-  dateHalfDeg: 8.7,     // [R] its radial sides lie this far either side of 3
+  dateR1: 14.77,        // [R] ...and outer end
+  dateHalfDeg: 8.4,     // [R] its radial sides lie this far either side of 3: 8.84 and 8.53 above, 8.05 and 7.95 below
   dateOpen0: 10.8,      // [R] its opening
   dateOpen1: 13.9,      // [R]
   dateTop: 4.75,        // [E] top of the frame
   dateDiscZ: 3.55,      // [E]
-  dateH: 1.61,          // [R] height of its figures
   // --- hands (hands.js): height of each hand's ridge, and its length ---
   hourZ: 5.1, minuteZ: 5.45, secondsZ: 5.75, capZ: 6.05,   // [E]
   hourLen: 8.0,         // [R]

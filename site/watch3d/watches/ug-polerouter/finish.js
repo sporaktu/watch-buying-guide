@@ -45,12 +45,9 @@ export function makeFinish(M, rooms) {
     return m;
   };
   // case.js
-  F.case = make(M.polished, rooms.case, 0xeff0f1, { roughness: 0.04 });
   F.caseAO = make(M.polishedAO, rooms.case, 0xeff0f1, { roughness: 0.04 });
-  F.flank = brushed(M.brushed, rooms.brush, 0xd4d5d6);
   F.flankAO = brushed(M.brushedAO, rooms.brush, 0xd4d5d6);
-  for (const m of [F.flank, F.flankAO]) m.envMapIntensity *= 1.25;      // the brushed face inside a lug reads 215 on the front picture [R]
-  F.crown = make(M.polished, rooms.crown, 0xe6e7e8, { roughness: 0.06 });
+  F.flankAO.envMapIntensity *= 1.25;      // the brushed face inside a lug reads 215 on the front picture [R]
   F.crownAO = make(M.polishedAO, rooms.crown, 0xe6e7e8, { roughness: 0.06 });
   // bezel.js
   F.bezel = make(M.polished, rooms.bezel, 0xeff0f1, { roughness: 0.035 }, 0.3);
