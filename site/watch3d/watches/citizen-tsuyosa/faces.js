@@ -7,6 +7,7 @@
 //   dark, pale   the ground between the fans, and in the middle of one
 //   fan          how fast a fan fades to its sides: under 1 a broad one
 //   side         how much more light the half toward the lamp has than the other, at the dial's edge
+//   edge         how much light the ground loses toward the rim: only burgundy, which falls to #200d10 there on Citizen's front
 //   grain        how strongly the brushing's strokes differ in tone
 //   print        names and minute strokes
 //   lume         the lume by day where it is not the white of the others; `framed`: its printed squares have a dark frame
@@ -18,7 +19,7 @@ export const FACES = {
   black: { dark: '#1c1c1c', pale: '#3c3c3c', fan: 1.0, side: 0.1, grain: 0.36, print: '#f2f2f2' },
   // Citizen's front of the white dial shows no fan at all: a pale silver white, even from edge to edge, so its two tones are nearly one.
   white: { dark: '#ebecee', pale: '#f0f0f2', fan: 1.0, side: 0, grain: 0.03, print: '#0c0e10', lume: '#d3dddd', framed: true },
-  burgundy: { dark: '#47111a', pale: '#8a1a30', fan: 1.0, side: 0.45, grain: 0.36, print: '#f4f1f1' },
+  burgundy: { dark: '#451118', pale: '#7c1b2f', fan: 0.5, side: 0.65, edge: 0.5, grain: 0.36, print: '#f4f1f1' },
 };
 /** The row of a model of models.js; turquoise for none. */
 export const faceOf = (model) => FACES[(model && model.dial) || 'turquoise'] || FACES.turquoise;

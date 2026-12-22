@@ -24,8 +24,8 @@ export const JEWELS = [
   { at: [-2.22, 6.79], R: 0.75, r: 0.39, deep: 0.34 }, { at: [0.31, 5.88], R: 0.75, r: 0.39, deep: 0.34 },
   { at: [0.5, 2.92], R: 0.51, r: 0.4, deep: 0.16 }, { at: [-2.84, -2.38], R: 0.51, r: 0.43, deep: 0.14 }, { at: [-0.79, -5.96], R: 0.5, r: 0.42, deep: 0.14 },
 ];
-export const SCREWS = { top: { at: [2.51, 9.63], R: 1.06, r: 0.66, deg: 2 }, low: { at: [-6.45, -8.52], R: 1.0, r: 0.66, deg: -18 }, cock: { at: [-10.11, -2.52], R: 1.04, r: 0.65, deg: -74 } };
-export const GEARHOLE = { at: [-4.89, -4.42], R: 0.88 }, BIGHOLE = { at: [3.67, 7.67], R: 1.16 };
+export const SCREWS = { top: { at: [2.51, 9.63], R: 1.02, r: 0.66, deg: 2 }, low: { at: [-6.45, -8.52], R: 1.0, r: 0.66, deg: -18 }, cock: { at: [-10.11, -2.52], R: 1.04, r: 0.65, deg: -74 } };
+export const GEARHOLE = { at: [-4.89, -4.42], R: 0.88 }, BIGHOLE = { at: [3.67, 7.67], R: 1.14 };
 export const POSTS = { steel: { at: [0, 9.47], R: 0.58, r: 0.31 }, tip: { at: [7.87, 5.6], R: 0.47, r: 0.35 }, brass: { at: [3.73, 5.93], R: 0.47, r: 0.4 }, brassTop: { at: [5.79, 8.6], R: 0.55, r: 0.4 } };
 
 // ---- the balance bridge: a foot on the plate, a step across it, a round head round the balance's middle
@@ -72,9 +72,9 @@ export const WELL = [[-2.3, 9.62], [-2.98, 9.95], [-3.4, 9.95], [-3.85, 9.71], [
   [9.2, -1], [9, 3], [7.3, 5], [5.1, 7.3], [4.95, 8.4], [4, 9], [2.6, 8.6], [0, 8.8], [-1.9, 8.6]];
 export const CRESCENT = [[-2.24, 9.76], [-2.45, 9.92], [-2.88, 10.03], [-3.36, 9.97], [-3.83, 9.73], [-4.26, 9.26], [-4.4, 9.24], [-4.29, 8.75], [-3.88, 9.02], [-3.45, 9.31], [-2.98, 9.52], [-2.4, 9.61]];
 export const LEVER = [[-4.13, 8.17], [-3.88, 8.31], [-3.36, 8.64], [-2.69, 9.05], [-2.33, 9.45], [-2.1, 9.9], [-1.64, 10.24], [-1.17, 10.52], [-1.02, 10.4], [-1.5, 9.95], [-1.79, 9.38], [-2.21, 8.81], [-2.6, 8.48], [-3.17, 8.33], [-3.64, 8.05], [-4, 7.83]];
-export const HOLES = [{ at: [-8.61, -6.81], r: 1.34 }, { at: [3.13, 11.7], r: 1.05 }, { at: [-12.05, 1.35], r: 0.62 }, { at: [-10.5, 5.94], r: 0.27, floor: true }, { at: [-0.05, 11.75], r: 0.5 }];
+export const HOLES = [{ at: [-8.61, -6.81], r: 1.34 }, { at: [3.13, 11.7], r: 1.05 }, { at: [-12.05, 1.35], r: 0.6 }, { at: [-10.5, 5.94], r: 0.27, floor: true }, { at: [-0.05, 11.75], r: 0.5 }];
 export const SLOT = [[-5.1, 10.66], [-4.0, 11.25], 0.31];
-export const CASING = [{ at: [-2.1, 11.4], R: 1.22, r: 0.66, deg: -8 }, { at: [-5.26, -10.7], R: 1.2, r: 0.64, deg: -20 }];   // the two casing screws; the drawing has them within 0.2 mm
+export const CASING = [{ at: [-2.1, 11.4], R: 1.15, r: 0.66, deg: -8 }, { at: [-5.26, -10.7], R: 1.2, r: 0.64, deg: -20 }];   // the two casing screws; the drawing has them within 0.2 mm
 export const BUSH = { at: [7.97, 8.23], R: 0.5, r: 0.24 }, KNOB = { at: [-7.76, -5.46], r: 0.4 };
 
 // ---- the wheels: middles are their jewels', radii read at the teeth that show; tooth counts from the pitch seen (0.36, 0.29, 0.52)
@@ -83,11 +83,11 @@ export const WHEELS = [{ at: [-2.84, -2.38], r: 2.72, teeth: 47, depth: 0.3 }, {
 // ---- the rotor, in its own frame. Face radius read (11.65 on the 8215 [M]); drop and rim from Miyota's drawing [M]
 export const ROTOR = {
   face: 11.35, rim: 12.65, drop: 0.47, chord: -0.05, hub: 2.53, bite: { x: 5.85, y: -0.1, r: 3.08 }, corner: 9.1,
-  screw: { r: 1.27, deg: 128 }, circle: 1.63,
+  screw: { r: 1.27, deg: 124 }, circle: 1.63,
   lines: [{ text: 'JAPAN', y: -7.02, cap: 0.97, w: 4.27, t: 0.2 }, { text: 'WATCH CO.', y: -10.43, cap: 0.97, w: 6.93, t: 0.19 }],
   name: { y: -9.02, cap: 1.31 },
   // along the rim, feet outward: the middle radius of the letters, the angle of the first and the last (degrees anticlockwise from +x)
-  arcs: [{ text: '8210', r: 10.24, a0: 228.7, a1: 239.1, cap: 0.72, t: 0.18 }, { text: 'TWENTY-ONE', r: 10.15, a0: -62.6, a1: -33.6, cap: 0.74, t: 0.17 }, { text: '21', r: 10.15, a0: -29, a1: -24.8, cap: 0.74, t: 0.17 },
+  arcs: [{ text: '8210', r: 10.24, a0: 228.7, a1: 239.1, cap: 0.72, t: 0.18 }, { text: 'TWENTY-ONE', r: 10.15, a0: -62.6, a1: -33.6, cap: 0.74, t: 0.17 }, { text: '21', r: 10.15, a0: -28.6, a1: -25.4, cap: 0.74, t: 0.17 },
     { text: 'JEWELS', r: 10.15, a0: -20.2, a1: -4, cap: 0.74, t: 0.17 }],
   arrow: [[-10.26, -0.58], [-9.8, -0.56], [-9.73, -1.5], [-9.5, -2.4], [-9.13, -3.33], [-8.6, -4.42], [-7.93, -5.47], [-7.22, -6.42], [-8.3, -5.98], [-9.25, -5.42], [-8.72, -5.42], [-9.13, -4.5], [-9.62, -3.5], [-10.02, -2.43], [-10.2, -1.43]],
 };

@@ -20,7 +20,7 @@ export async function buildBezel({ M, F }) {
   ], { segs: 260 }), F.polished, 'bezel');
   add(lathe([[[r1, zt - 0.2], [D.glassR - 0.02, zt - 0.2]]], { segs: 160 }), M.gasket, 'bezel gasket');
   // What shows through the crystal's bevel: the ledge it stands on, and light caught in the glass, so a pale ring (tbz_8).
-  const pale = F.rehaut.clone(); pale.color.set(0xdfe6e8); pale.roughness = 0.42;
+  const pale = F.steelClone(F.rehaut, { color: new THREE.Color(0xdfe6e8), roughness: 0.42 });
   add(lathe([[[r1, D.rehautZ + 0.01], [D.rehautR - 0.06, D.rehautZ + 0.01]]], { segs: 160 }), pale, 'bezel ledge');
   return { group };
 }

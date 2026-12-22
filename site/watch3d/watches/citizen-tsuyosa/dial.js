@@ -236,14 +236,14 @@ const LEDGE_R = 17.4;                      // [E] it laps under the bezel's inne
 
 // -------------------------------------------------------------------------------------------------------------- shaders
 // The light a matt white face lying as the dial does sends back by day, as the shader counts it, in the two lights the page has.
-const DAY = { studio: 1.6, showcase: 1.0 };
+const DAY = { studio: 1.6, showcase: 1.06 };
 // The lamp the brushing mirrors, in the room's axes. Citizen's front is shot from 8.4 degrees below square on, and there the dark ground
 // lies along 40 degrees; the way half between that camera and this lamp points there [R]. How far off the dial's axis it stands is [E].
 const LAMP = 'vec3( 0.431, 0.659, 0.617 )';
 const BEND = 0.04;                         // [R] the lamp is near: both fans bend toward it, by this much at the edge
 
 const GLSL = `
-  uniform vec3 uInk; uniform vec3 uDark; uniform vec3 uPale; uniform float uFan; uniform float uSide;
+  uniform vec3 uInk; uniform vec3 uDark; uniform vec3 uPale; uniform float uFan; uniform float uSide; uniform float uEdge;
   // The light that has to leave a surface for the screen to show the linear colour c: three's Neutral tone curve turned back.
   vec3 sent( vec3 c ) {
     float top = max( c.r, max( c.g, c.b ) );
@@ -259,7 +259,7 @@ const GLSL = `
   vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
     vec2 lean = normalize( eye + lamp ).xy;
     float far = min( length( at ) / ${D.dialR.toFixed(2)}, 1.0 ), toward = dot( lean, ray ) / max( length( lean ), 0.14 ), across = toward - ${BEND.toFixed(3)} * far;
-    return mix( uDark, uPale, pow( max( 1e-5, 1.0 - across * across ), uFan ) ) * ( 1.0 + uSide * far * toward );
+    return mix( uDark, uPale, pow( max( 1e-5, 1.0 - across * across ), uFan ) ) * ( 1.0 + uSide * far * toward ) * ( 1.0 - uEdge * far * sqrt( far ) );
   }`;
 // The strokes of the brushing: about as wide at the edge as in the middle (their number doubles outward, one count fading into the next), each
 // starting where it likes. Strokes finer than a screen dot fade out.
@@ -280,7 +280,7 @@ const BRUSH = `
 const linear = (hex) => new THREE.Color(hex);
 
 /** The uniforms every shader of one face shares. */
-const toneOf = (face) => ({ uInk: { value: linear(face.print) }, uDark: { value: linear(face.dark) }, uPale: { value: linear(face.pale) }, uFan: { value: face.fan }, uSide: { value: face.side },
+const toneOf = (face) => ({ uInk: { value: linear(face.print) }, uDark: { value: linear(face.dark) }, uPale: { value: linear(face.pale) }, uFan: { value: face.fan }, uSide: { value: face.side }, uEdge: { value: face.edge || 0 },
   uGrain: { value: face.grain }, uLight: { value: DAY.studio }, uDay: { value: 1 }, uWindow: { value: 1 }, uGlow: { value: new THREE.Color(0, 0, 0) } });
 
 /** The plate. It has no gloss of its own: that washed a tipped dial out on the Datejust, and the crystal has some. */
@@ -341,7 +341,7 @@ function wallMaterial(F, plan, tone) {
         c = mix( c, ( 0.09 + 0.86 * grey ) * vec3( 0.96, 1.0, 1.06 ), 0.16 + 0.5 * foot );
         c = mix( c, vec3( 0.62 ), 0.85 * ( 1.0 - there.b ) );
         c = mix( uInk, c, mix( 0.25, 1.0, there.r ) );
-        c = mix( vec3( 0.2 ), c, on ) * ( 0.56 + 0.42 * foot ) * ( 0.7 + 0.3 * smoothstep( 0.0, 0.45, vWall.z - ${D.dialZ.toFixed(3)} ) );
+        c = mix( vec3( 0.2 ), c, on ) * ( 0.7 + 0.3 * foot ) * ( 0.75 + 0.25 * smoothstep( 0.0, 0.45, vWall.z - ${D.dialZ.toFixed(3)} ) );
         reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, sent( c ) * uDay, 0.92 * down );
         reflectedLight.directSpecular *= 1.0 - 0.8 * down;
         wallGlow = uGlow * 0.4 * down * on * smoothstep( 0.45, 0.95, 1.0 - there.b );
@@ -363,7 +363,7 @@ function wallMaterial(F, plan, tone) {
  * off on the wrist, where the arm's own room is. `tone` holds uWindow, the strength of the daylight, set by keepRooms().
  */
 const WINDOW = 'vec3( - 0.45, 0.885, 0.12 )', PALE = 0.86, DIM = 0.15, SHARE = 0.72;    // [R] front: facets of 225 to 235 and of 90 to 110 of 255
-export function windowed(F, steel, tone) {
+export function windowed(F, steel, tone, pale = PALE) {
   const m = F.steelClone(steel), before = m.onBeforeCompile, key = m.customProgramCacheKey();
   m.onBeforeCompile = (s, renderer) => {
     before.call(m, s, renderer);
@@ -371,13 +371,13 @@ export function windowed(F, steel, tone) {
     s.fragmentShader = `uniform float uWindow;\n${s.fragmentShader.replace('#include <aomap_fragment>', `
       if ( uWindow > 0.0 ) {
         float toward = dot( transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, normal ), viewMatrix ), ${WINDOW} );
-        vec3 day = uWindow * diffuseColor.rgb * mix( ${DIM.toFixed(3)}, ${PALE.toFixed(3)}, smoothstep( - 0.55, 0.6, toward ) ) / 0.72;
+        vec3 day = uWindow * diffuseColor.rgb * mix( ${DIM.toFixed(3)}, ${pale.toFixed(3)}, smoothstep( - 0.55, 0.6, toward ) ) / 0.72;
         reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, day, ${SHARE.toFixed(3)} );
-        reflectedLight.directSpecular = min( 0.5 * reflectedLight.directSpecular, vec3( 0.35 ) );      // a whole face flared up and lost its shape
+        reflectedLight.directSpecular = min( 0.5 * reflectedLight.directSpecular, vec3( 0.35 * uWindow ) );      // a whole face flared up and lost its shape
       }
       #include <aomap_fragment>`)}`;
   };
-  m.customProgramCacheKey = () => `${key}|tsuyosa window`;
+  m.customProgramCacheKey = () => `${key}|tsuyosa window ${pale}`;
   return m;
 }
 
@@ -445,7 +445,7 @@ export async function buildDial({ M, F, renderer, report, model }) {
 
   add(plateGeometry(), plateMaterial(plan, tone, linear(face.print).g < 0.2), 'dial plate');
   const { metal, lume } = barsGeometry();
-  const bright = windowed(F, F.rhodium, tone), frames = add(metal, bright, 'marker frames', true, false);
+  const bright = windowed(F, F.rhodium, tone, 0.68), frames = add(metal, bright, 'marker frames', true, false);
   const glow = add(lume, own(F.lume), 'marker lume', false, false);
   add(squaresGeometry(face), own(F.lumePrint), 'lume squares').material.color.multiplyScalar(0.9);      // [R] front: a shade under the bars' lume
   const disc = add(ringGeometry(), discMaterial(F, dates, turn), 'date disc');

@@ -39,3 +39,73 @@ The options panel changes the dial. All seven are Citizen's own references on th
 
 `123456789` stands on the maker's own picture where a sold watch has its serial number, so it stands here. No picture shows the inside of
 the clasp's blades closely enough to read, so they are plain.
+
+## How it was built
+
+| Part | File | Who |
+|---|---|---|
+| Sizes, bracelet loop, finishes, options, assembly, case, crown, bezel, crystal, back | `dims.js`, `band.js`, `finish.js`, `models.js`, `index.js`, `case.js`, `crown.js`, `bezel.js`, `crystal.js`, `back.js` | the lead, Claude Opus 5.6 |
+| Dial in seven colours, date disc, hands, date lens | `dial.js`, `faces.js`, `hands.js`, `lens.js` | a Claude Opus 5.6 builder |
+| Bracelet, end links, clasp | `bracelet.js`, `links.js`, `endlink.js`, `clasp.js` | a Claude Opus 5.6 builder |
+| Calibre 8210 | `movement.js`, `movement-parts.js` | a Claude Opus 5.6 builder |
+| Searches and picture downloads | none | two Claude Haiku runners |
+
+Started 15:42 on 22 December 2026.
+
+## What is modelled
+
+- **Dial:** a sunray plate, fourteen applied bars with white lume, twelve printed lume squares, 48 minute strokes, the bevelled date window
+  with the disc under it, and the steel wall round the dial that mirrors the print.
+- **Hands:** roofed hour and minute hands with a lume slot let into the ridge, a needle for the seconds, each on its own hub and pipe.
+- **Crystal:** a flat sapphire with a bevelled edge and the date lens standing on it. The lens magnifies: what lies under it is drawn again,
+  larger, and shifts as the watch turns.
+- **Case:** brushed top and lug slopes, polished flanks and bezel, a scoop for the crown, the turned underside of the lugs, a brushed drum.
+- **Back:** the engraved polished ring with six slots, the sapphire with its pale edge.
+- **Bracelet:** half-moon links in three rows, brushed outer rows and polished centres, 9 links on the 12 o'clock half and 8 on the other,
+  end links with their spring bars, pins and slotted screws in the flank where the maker's side picture shows them.
+- **Clasp:** the arched cover with three spring-bar holes, two push buttons, the two folded blades with their rolled hinge, the box at their end.
+- **Movement:** main plate, train bridge on three levels, balance bridge with its regulator, shock setting, wheels, jewels, screws, the
+  swinging balance with its spring, the rotor with its sunk lettering.
+
+## Straps
+
+One: the steel bracelet, with all its links as sold. The wrist view takes links out to suit the wrist.
+
+## Behaviour
+
+- The hands follow the reader's clock. The 8210 makes 21,600 beats an hour, so the seconds hand steps six times a second.
+- The date disc turns at midnight. The date is read through the lens.
+- The balance swings and the rotor hangs, turning as the watch is turned. A press on the back glass spins the rotor.
+- The options panel changes dial, hands and lens; case, bracelet and movement stay as they are.
+- With the clock pinned (`&time=`) nothing moves, and the rotor is held to the lower left so that the balance shows.
+
+## Lume
+
+| Part | Material | Source |
+|---|---|---|
+| Fourteen bars, hour and minute hands | `F.lume`, `F.lumeHand` | 12&60's picture in the dark: green with a little blue |
+| Twelve printed squares | `F.lumePrint`, three quarters as strong | the same |
+
+The seconds hand, the minute strokes and the names do not glow. The faint green outside the squares is their reflection in the wall
+round the dial.
+
+## Tricks, stated
+
+- **The sunray is worked out in the shader** from the eye and the lamp, in the colours sampled off the maker's pictures, so the dial keeps its
+  colour as the watch turns instead of washing out.
+- **The wall round the dial looks up the print in its mirror line** by arithmetic; it is not a real reflection.
+- **The lens is a thin lens by calculation**, not refracting glass. Seen steeply from the side, a real dome holds the date a little longer.
+- **Polished steel has its own small room to reflect** (`finish.js`), so no broad face turns black against the page.
+- **Both sapphires are thin additive shells** whose own reflection is turned down, as a coated crystal's is.
+- **Dark strips close the gaps behind the links**, so no daylight shows through the band.
+
+## Light
+
+The watch keeps the site's light and sets none of its own. The checks were run in the shot tools' original light and in the display case.
+
+## Estimates
+
+- The thickness of both sapphires, of the dial plate and of the hands; the depth of the date disc under the dial.
+- The heights of the movement's smaller parts. The rotor, the train bridge and the main plate are Miyota's drawing of the 8215, a sister calibre.
+- The width of the clasp's upper blade, and the shape of the opening over the barrel where the rotor hides it.
+- Pins on the side of the bracelet away from the crown: no picture shows it, so it is plain.

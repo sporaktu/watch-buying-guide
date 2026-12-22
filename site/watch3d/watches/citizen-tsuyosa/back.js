@@ -8,7 +8,7 @@ import { onCircle, mmCanvas } from '../../kit/type.js';
 import { D, DEG } from './dims.js';
 import { drawName } from './logo.js';
 
-const R0 = D.backGlassR, R1 = D.backRingR, R2 = D.backR, H0 = -D.backZ, H1 = -D.backRimZ, FOOT = 0.12;    // FOOT: where the slope meets its wall [R]
+const RIM = D.backGlassR - 0.68, R0 = D.backGlassR, R1 = D.backRingR, R2 = D.backR, H0 = -D.backZ, H1 = -D.backRimZ, FOOT = 0.12;    // FOOT: where the slope meets its wall [R]
 const SLOT_R = 16.75, SLOT_H = 0.72;          // [R] a slot's inner end, and its floor's height
 const TEXT_R = 15.55, SMALL = 0.96, NUMBER = 1.16, NAME_CAP = 1.32;   // [R] middle of the lettering; capitals; stamped figures; the name
 // [R] middles, degrees clockwise from 12 seen from behind. 123456789 is what the maker's picture carries where a sold watch has its serial number.
@@ -83,7 +83,10 @@ export async function buildBack({ M, F, report }) {
   const ink = F.engrave.clone(); Object.assign(ink, { alphaMap: lettering(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); ink.color.setHex(0x4c4d51);
   add(planarUV(lathe(turnIn([[[R0 + 0.36, hAt(R0 + 0.36) + 0.01], [15, hAt(15) + 0.01], [SLOT_R - 0.05, hAt(SLOT_R - 0.05) + 0.01]]]), { segs: 160 }), HALF), ink, 'back lettering', 1);
 
-  add(lathe(turnIn([[[R0 - 0.14, H0 - 0.03], [R0 + 0.02, H0 - 0.03]]]), { segs: 120 }), M.gasket, 'back gasket');
+  add(lathe(turnIn([[[R0 - 0.07, H0 - 0.03], [R0 + 0.02, H0 - 0.03]]]), { segs: 120 }), M.gasket, 'back gasket');
+  // Light caught in the glass's thick edge: a pale ring 0.65 mm wide between the engraved ring and the rotor (abtw_8, 1260_1) [R].
+  const pale = F.steelClone(F.rehaut, { color: new THREE.Color(0xd3dadc), roughness: 0.45 });
+  add(lathe(turnIn([[[RIM, H0 - 0.16], [RIM + 0.3, H0 - 0.1]], [[RIM + 0.3, H0 - 0.1], [RIM + 0.36, H0 - 0.13]], [[RIM + 0.36, H0 - 0.13], [R0 - 0.05, H0 - 0.05]]]), { segs: 160 }), pale, 'back gasket rim');
   // The seat behind the glass's rim: the steel wall down to the movement.
   add(lathe(turnIn([[[R0 - 0.02, -1.2], [R0 - 0.02, -D.backGlassUnder]]]).map(r => r.slice().reverse()), { segs: 120 }), F.rehaut, 'back wall');
   const quiet = (m, v) => { const c = m.clone(); c.specularIntensity = v; return c; };
