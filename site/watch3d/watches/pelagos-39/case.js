@@ -506,10 +506,7 @@ function crown(F) {
     [[rimR, lip - 0.02], [rimR, rimTop - 0.05], [rimR - 0.04, rimTop - 0.01], [rimR - 0.08, rimTop], [rimR - 0.13, rimTop - 0.01], [rimR - 0.17, rimTop - 0.05]],
     [[rimR - 0.17, rimTop - 0.05], [2.78, rimTop - 0.12], [2.72, rimTop - 0.1]], fine], { segs: 128, shade })]);
 
-  // the whole crown is bead-blasted, paler than the grounds of the engravings; darker in the flutes and at the shield's foot
-  const blast = F.blast.clone();
-  blast.color.set(0xb9b5ae); blast.roughness = 0.52; blast.vertexColors = true;
-  g.add(solid(merge([flutes, shieldGeo(zEnd, ground), matt]), blast, 'crown-body'));
+  g.add(solid(merge([flutes, shieldGeo(zEnd, ground), matt]), F.crown, 'crown-body'));
   g.add(solid(lathe([[[2.3, -0.7], [2.3, 0.05]], [[0, -0.01], [0.01, 0.0], [low - 0.1, 0]].reverse()], { segs: 48 }), F.black, 'crown-neck'));
   // local +Z points out along the watch's +X, local +Y up along its +Z, so the shield stands upright seen from the side
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));

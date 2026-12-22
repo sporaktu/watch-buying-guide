@@ -3,11 +3,10 @@
 // needs a map of its own clones a material here and adds the map; it does not change the colour or the roughness.
 // Every material cloned from M.brushed needs surface coordinates: uv = mm / BRUSH_TILE, u along the grain.
 import * as THREE from '../../vendor/three.module.js';
+import { makeTitanium } from '../../kit/materials.js';
 
-/** Colours sampled off Tudor's square-on press picture (medians of lit areas), sRGB. */
+/** Colours sampled off Tudor's square-on press picture (medians of lit areas), sRGB. The titanium is the kit's. */
 export const COL = {
-  titanium: 0xb5b1ab,   // links (183,180,175) and (180,177,172); warmer and darker than the kit's steel
-  titaniumLug: 0xbbb7b1,
   ceramic: 0x1d1d1e,    // insert (37,37,37) in even light
   dial: 0x0b0b0c,       // sunray disc (6,6,6) in even light
   flange: 0x141415,     // bead-blasted cone, matt
@@ -23,11 +22,13 @@ export const GLOW = '#6fe9f0';
 
 export function makeFinish(M) {
   const F = {};
-  const ti = (color, more) => { const m = M.brushed.clone(); m.color.set(color); Object.assign(m, more); return m; };
-  F.ti = ti(COL.titanium, { roughness: 0.4 });            // satin titanium: links, clasp, back
-  F.tiCase = ti(COL.titaniumLug, { roughness: 0.38 });    // flank, lugs, bezel, crown
-  F.tiAO = F.ti.clone(); F.tiAO.vertexColors = true;      // the same with darkened corners in the vertex colours
-  F.blast = new THREE.MeshStandardMaterial({ color: 0x8b8883, metalness: 1, roughness: 0.68 });   // matt grounds of engravings
+  const { satin, satinAO, blasted, tooth } = makeTitanium(M);
+  F.ti = F.tiCase = satin;                                // satin titanium: links, clasp, back, flank, lugs, bezel
+  F.tiAO = satinAO;                                       // the same with darkened corners in the vertex colours
+  F.blast = blasted;                                      // matt grounds of engravings
+  F.crown = blasted.clone(); F.crown.normalMap = tooth;   // the crown: blasted all over, with a faint tooth, and
+  F.crown.normalScale.setScalar(0.32); F.crown.color.set(0x9e9a94);   // a shade paler than the case, as in the macro photograph
+  F.crown.vertexColors = true;                            // darker in the flutes and at the shield's foot
   F.ceramic = M.brushed.clone();                          // sunray satin ceramic: u runs along the radius
   F.ceramic.color.set(COL.ceramic); F.ceramic.metalness = 0.55; F.ceramic.roughness = 0.4;
   F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0.6, roughness: 0.42 });
