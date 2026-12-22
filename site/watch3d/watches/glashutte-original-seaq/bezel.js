@@ -16,7 +16,7 @@ const STEP_Z = 4.18;
 const ROOT_R = 19.51, HOLLOW_R = 0.5;    // this depth and radius leave ridges about 0.18 wide, as on press-abtw-blue-bezel-H
 const RIM_R = 19.28, RIM_Z = 6.34, RIM_OUT_Z = 6.06;   // the polished shoulder, from beside the insert down to the ridges
 const FOOT = 0.12;                       // the ridges' lower ends are cut back by this much
-const INSERT_R = 19.25, LIP_R = 18.88, LIP_DROP = 0.24;
+const INSERT_R = 19.25, LIP_R = 18.88, LIP_DROP = 0.36;
 const SCALE_K = 0.994;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -28,8 +28,10 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
   return m;
 }
 
+// NOT IN DIMS: the lip stands 0.3 above the steel on the side picture, so the face starts higher (6.65 at r 18.88) and rises
+// a little less steeply than from dims insertZ1.
 /** Height of the insert's face: a cone rising inward, very slightly domed. */
-const LIP_Z = 6.53, TOP_R = 16.42;
+const LIP_Z = 6.65, TOP_R = 16.42;
 const insertZ = (r) => { const t = (LIP_R - r) / (LIP_R - TOP_R); return LIP_Z + (D.insertZ0 - LIP_Z) * t + 0.05 * t * (1 - t); };
 const insertSlope = (r) => (insertZ(r + 0.01) - insertZ(r - 0.01)) / 0.02;
 

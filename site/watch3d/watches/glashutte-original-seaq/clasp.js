@@ -151,11 +151,12 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
     wall(Tx, S.brushed, eye, [[{ d: 0, z: X - 0.6, a: 0 }, { d: 0, z: X, a: 0 }]], { hole: true, grey: () => 0.3 });
     sheet(Tx, S.shadow, circle(lastS, 0, 0.64, 20), [], X - 0.5, {});
     plate(Tx, { face: S.polished }, circle(lastS, 0, 0.5, 20), [], X - 0.5, X - 0.14, { r: 0.1, n: 2 });
-    // dark behind the seams: arm to nose, arm to cover, arm to the last outer link
-    bar(Ts, box(lastS + 0.4, c0 + 0.4, -0.5, 0.5), xc - 0.3, xc + 0.4, dark);
+    // dark behind the seams: arm to nose, arm to cover, cover to the 12 o'clock links, arm to the 6 o'clock ones
+    bar(Ts, box(lastS - 1.3, c0 + 0.4, -0.42, 0.42), xc - 0.3, xc + 0.4, dark);
     bar(Ts, box(c0 - 0.5, c0 + 0.6, -1.1, 1.15), xc + 0.3, wide - 0.3, dark);
-    bar(Ts, box(tip - t - 0.75, tip - t + 0.7, -0.42, 0.42), xc + 0.4, X - 0.35, dark);
+    bar(Ts, box(tip - t - 1.2, tip - t + 1.1, -0.42, 0.42), xc - 0.25, X - 0.35, dark);
   }
+  bar(T, [[E - 0.4, -0.55], [E + 0.65, -0.55], [E + 0.65, 0.2], [E + 0.12, 0.8], [E + 0.12, 1.5], [E - 0.4, 1.5]], -X + 0.35, X - 0.35, dark);
   bar(T, box(noseC - noseR - 0.8, noseC - noseR + 0.7, -0.42, 0.42), -xc + 0.1, xc - 0.1, dark);
 
   // -------------------------------------------------------------- the folding blade, over all that, level with the links

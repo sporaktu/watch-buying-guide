@@ -22,7 +22,7 @@ const HOUR = {
 };
 const MINUTE = {
   z: D.minuteZ, thick: 0.2, hub: 0.97, neck: [0.55, 0.8], half: 0.82, from: 1.6, tip: D.minuteLen,
-  // NOT IN DIMS: the triangle is 3.84 wide where it is broadest (the brief says 3.4); three pictures agree
+  // NOT IN DIMS: the triangle is 3.84 wide where it is broadest, the same on three pictures
   head: { from: 10.1, half: 1.92 },
   fill: { half: 0.48, from: 2.0, shoulder: 8.75, tip: 9.5 },
   headFill: { from: 10.4, half: 1.45, tip: 12.95 },

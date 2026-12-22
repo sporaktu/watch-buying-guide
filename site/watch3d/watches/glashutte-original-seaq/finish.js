@@ -23,12 +23,13 @@ const GLOW = { color: COL.lumeNight, strength: 0.8 };
 export function makeFinish(M) {
   const F = {};
   // Dial base; dial.js clones it, paints the colour and print and adds the sunray's anisotropy.
+  // Hardly any clear lacquer: it mirrors the lamps white, and turned the dial grey where it faced the main one.
   F.dial = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0.62, roughness: 0.42, clearcoat: 0.25, clearcoatRoughness: 0.2,
-    specularIntensity: 0.44, envMapIntensity: 1.0,
+    color: 0xffffff, metalness: 0.7, roughness: 0.42, clearcoat: 0.04, clearcoatRoughness: 0.3,
+    specularIntensity: 0.12, envMapIntensity: 1.0,
   });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.55 });
-  F.dateDisc = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 0, roughness: 0.6 });
+  F.dateDisc = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.6, specularIntensity: 0.15 });
   // Applied numerals, bars and hands: polished rhodium, softened so that small bevels do not go black or blow out.
   F.applied = M.rhodium.clone(); F.applied.roughness = 0.2;
   F.hand = M.rhodium.clone(); F.hand.roughness = 0.16;
@@ -46,8 +47,8 @@ export function makeFinish(M) {
   // Grain without a direction: the hollows of the bezel's teeth, the crown's end face, the floor of the clasp's plaque.
   F.grain = new THREE.MeshPhysicalMaterial({ color: 0xb9bcc0, metalness: 1, roughness: 0.5 });
   // The matt floor of the case-back medallion, darker than the bright satin relief that stands on it.
-  F.medalFloor = new THREE.MeshPhysicalMaterial({ color: 0x74746f, metalness: 1, roughness: 0.75 });
-  F.relief = M.satin.clone(); F.relief.roughness = 0.42; F.relief.color.set(0xf4f3ef);
+  F.medalFloor = new THREE.MeshPhysicalMaterial({ color: 0x828387, metalness: 1, roughness: 0.72 });
+  F.relief = M.satin.clone(); F.relief.roughness = 0.4; F.relief.color.set(0xe2e3e4);
   // Black for gaps that must read as depth: screw slots, the space between links, the bottom of a hole.
   F.shadow = new THREE.MeshStandardMaterial({ color: 0x08090b, metalness: 0.3, roughness: 0.7 });
   return F;

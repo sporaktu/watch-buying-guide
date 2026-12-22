@@ -175,7 +175,7 @@ export async function buildBack({ M, F, report }) {
 
   const ring = ringGeo();
   add(merge([ring.flat, ring.slope]), M.brushed, 'case back ring');
-  const matt = F.medalFloor.clone(); matt.side = THREE.DoubleSide;
+  const matt = F.grain.clone(); matt.color.set(0x94979b); matt.side = THREE.DoubleSide;   // the notches: bare steel, as grey as the ring
   add(merge([ring.walls, ring.floors]), matt, 'case back notches');
 
   // sunk medallion: a polished slope down to the matt floor, and the edge that runs up into the case

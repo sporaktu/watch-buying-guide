@@ -224,14 +224,18 @@ function capsule(bow, uA, uB, r, nb, nr, gap) {
   return { prof, part, exact, nb, nr, grey: tip.map(t => occl(gap + 2 * r * (1 - Math.cos(t)))) };
 }
 
-/** The first outer link: its top runs on over the spring bar to the end link's lip, where it dips with a small round. */
+/**
+ * The first outer link: its top runs on over the spring bar to the end link's lip, where it dips with a small round. It
+ * rises toward the lip, so that the lug, the lip and the link read as one line.
+ */
 function firstLink(C, bow, r) {
-  const u0 = -0.68, c = 0.42, keep = C.part.indexOf('near'), prof = C.prof.slice(0, keep), part = C.part.slice(0, keep), grey = C.grey.slice(0, keep);
+  const u0 = -0.6, c = 0.42, from = 3.3, near = C.part.indexOf('near'), keep = C.part.findIndex((k, i) => k === 'top' && C.prof[i][0] < from), prof = C.prof.slice(0, keep), part = C.part.slice(0, keep), grey = C.grey.slice(0, keep);
   const add = (u, z, g) => { prof.push([u, z]); part.push('near'); grey.push(g); };
-  for (let i = 0; i <= 3; i++) { const u = r + (u0 + c - r) * i / 3; add(u, bow(u) + r, 1); }
-  for (let i = 1; i <= 7; i++) { const a = Math.PI / 2 * i / 7; add(u0 + c - c * Math.sin(a), bow(u0 + c) + r - c + c * Math.cos(a), 1 - 0.7 * i / 7); }
+  const top = (u) => { const k = Math.min(1, Math.max(0, (from - u) / (from - u0))); return bow(u) + r + 0.46 * k * k * (3 - 2 * k); };
+  for (let i = 0; i <= 10; i++) { const u = from + (u0 + c - from) * i / 10; add(u, top(u), 1); }
+  for (let i = 1; i <= 7; i++) { const a = Math.PI / 2 * i / 7; add(u0 + c - c * Math.sin(a), top(u0 + c) - c + c * Math.cos(a), 1 - 0.7 * i / 7); }
   add(u0, 0.75, 0.2); add(0.12, 0.62, 0.2);
-  C.prof.forEach((p, i) => { if (i > keep && p[1] < 0.1) add(p[0], p[1], C.grey[i]); });
+  C.prof.forEach((p, i) => { if (i > near && p[1] < 0.1) add(p[0], p[1], C.grey[i]); });
   return { ...C, prof, part, grey, exact: C.exact.slice(0, keep) };
 }
 
@@ -305,15 +309,15 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
         const x = (a, b) => (s < 0 ? [-b, -a] : [a, b]), [x0, x1] = x(xi, xo);
         const screws = (q.k === 1 ? [o.outerLen - SCREWS[0]] : SCREWS).map(u => [s * (xi + xo) / 2, u]);
         link(T, q.k === 1 ? first : outer, u => outerBow(u, o), x0, x1, { top: S.brushed, side0: s < 0, side1: s > 0, screws });
+        const next = H.outer[i + 1];
         // no daylight between the rows: a dark strip inside both of them, along the pins
         const [g0, g1] = x(xi - 0.35, xi + 0.35);
-        bar(T, box(0.9, o.outerLen - 0.9, -0.42, 0.42), g0, g1, dark);
+        bar(T, box(q.k === 1 ? 0.5 : 0.9, o.outerLen - (next ? 0.9 : 0.4), -0.42, 0.42), g0, g1, dark);
         // nor between this link and the next: a bar inside both round ends, set back from the side face
-        const next = H.outer[i + 1];
         if (next) {
           const e = placed([[o.outerLen - t - o.pinB, 0]], q.b, q.h)[0], b = placed([[t - o.pinB, 0]], next.b, next.h)[0];
           const Tj = frame(H, [(e[0] + b[0]) / 2, (e[1] + b[1]) / 2], Math.atan2(b[1] - e[1], b[0] - e[0]), 0), [j0, j1] = x(xi - 0.3, xo - 0.35);
-          bar(Tj, box(-0.7, 0.7, -0.42, 0.42), j0, j1, dark);
+          bar(Tj, box(-1.25, 1.25, -0.42, 0.42), j0, j1, dark);
         }
       }
       // between two centre links, whose round ends stand on this link's two pins
