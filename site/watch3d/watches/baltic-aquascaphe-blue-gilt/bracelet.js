@@ -11,6 +11,7 @@ import { BRUSH_TILE as T, TAU, merge } from '../../kit/geo.js';
 import { piece, polyGap, sideBright, sideHair, smooth, strip } from '../../kit/link.js';
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { BAND, END, PROFILE, bandReport, edgeX, endTop, pieces, solveBand, underZ } from './dims.js';
+import { drawnLight } from './dial.js';
 import { lit as inRoom } from './finish.js';
 import { drawnRoom } from './room.js';
 import { part } from './shapes.js';
@@ -39,6 +40,13 @@ export const beadRoom = (x, y, z) => {
 };
 /** For the brushed steel: an even light with four soft bands, which the grain draws out across a link. */
 export const satinRoom = (x, y, z) => { const a = around(y, z); let v = 1.5 + 0.08 * y; for (const [to, w] of [[36, 9], [-52, 9], [118, 12], [-118, 12]]) v += (0.95 - v) * post(a, to, w); return v; };
+/** STATED TRICK. The display case is a dark room with small lamps: a bead's round top mirrors mostly the dark between them and came out
+ *  mid grey (68 of 255 in the middle, where Baltic's picture has 234). There the beads also get beadRoom's broad light from in front. */
+const TENT = `
+  vec3 way = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
+  float front = way.z / max( 1e-4, length( way.yz ) );
+  float top = smoothstep( -0.1, 0.75, front ) * ( 1.0 - 0.5 * smoothstep( 0.15, 0.95, abs( way.x ) ) );
+  drawn = material.specularColorBlended * top;`;
 const made = new WeakMap();
 /** The bracelet's and the clasp's own steels, made once for both. */
 export function steels(F, renderer) {
@@ -46,7 +54,7 @@ export function steels(F, renderer) {
   const K = { satin: F.satinAO, bead: F.bead, dispose() {} };
   if (renderer && F.bead && F.satinAO) {
     const a = drawnRoom(renderer, beadRoom), b = drawnRoom(renderer, satinRoom);
-    K.bead = inRoom(F.bead.clone(), a, 1, 1.4, 'sharp'); K.satin = inRoom(F.satinAO.clone(), b, 1, 0.8, 'sharp');
+    K.bead = drawnLight(inRoom(F.bead.clone(), a, 1, 1.4, 'sharp'), 'bead', TENT, { studio: 0, shop: 0.75, wrist: 0 }); K.satin = inRoom(F.satinAO.clone(), b, 1, 0.8, 'sharp');
     K.dispose = () => { for (const t of [a, b, K.bead, K.satin]) t.dispose(); made.delete(F); };
   }
   made.set(F, K);
@@ -119,7 +127,7 @@ const belly = (y, half) => 0.1 * ((y - mid) / half) ** 2;       // NOT IN DIMS: 
 /** Polished steel between its neighbours: light on top, a broad dark line where it rolls over, light again on its upright sides. */
 const rolled = ([, , nz]) => { const u = smooth((-nz - 0.2) / 0.4); return 0.045 + 0.955 * Math.max(smooth((nz - 0.48) / 0.32), u) + 0.5 * smooth((0.12 - nz) / 0.15) * (1 - u); };
 /** The dark crescent at a bead's ends, d mm from the end nearer the case and e from the other: wide there, narrow here, the very tip bright [R]. */
-const crescent = (d, e) => Math.max(0.05, Math.min(smooth((d - 0.3) / 0.36), smooth((e - 0.1) / 0.28))) + 0.8 * (1 - smooth((Math.min(d, e) - 0.01) / 0.08));
+const crescent = (d, e) => Math.max(0.05, Math.min(smooth((d - 0.16) / 0.3), smooth((e - 0.1) / 0.28))) + 0.8 * (1 - smooth((Math.min(d, e) - 0.01) / 0.08));
 /** The same on an edge link: a dark band before the joint at its far end, at the near end a dark edge and a thin second band [R]. */
 const bands = (d, e) => { const t = (d - 0.72) / 0.15; return Math.min(0.2 + 0.8 * smooth((e - 0.2) / 0.62), (0.22 + 0.78 * smooth((d - 0.06) / 0.4)) * (1 - 0.5 * Math.exp(-t * t))); };
 

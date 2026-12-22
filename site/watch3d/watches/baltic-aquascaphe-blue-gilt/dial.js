@@ -110,13 +110,13 @@ export const grainUV = (g) => planarUV(g, 1);
  * Gives a material light of its own, written in GLSL and added after the room's: `body` sets `vec3 drawn` and may use
  * geometryNormal, geometryViewDir, viewMatrix, keyShadow (0 in the hands' shadow) and roomShare, by which the room's and the
  * lamps' own light is scaled. The stage changes a material's room for the display case and the wrist and dims it at night;
- * `uDrawn` follows it: 1 in the studio, `shop` in the case, `wrist` on a wrist, and near 0 in the dark.
+ * `uDrawn` follows it: `studio` in the studio, `shop` in the case, `wrist` on a wrist, and near 0 in the dark.
  */
-export function drawnLight(m, key, body, { shop = 1, wrist = 1, pars = '', vertexPars = '', vertex = '' } = {}) {
+export function drawnLight(m, key, body, { studio = 1, shop = 1, wrist = 1, pars = '', vertexPars = '', vertex = '' } = {}) {
   const home = m.envMap, day = m.envMapIntensity, u = { value: 1 };
   const cased = day * ((m.userData.sparkle || {}).strength ?? 1);       // what the case makes of this material's strength (kit/display.js)
   m.onBeforeRender = (r, scene) => {
-    if (m.envMap === home || !scene || !scene.isScene) { u.value = m.envMapIntensity / day; return; }
+    if (m.envMap === home || !scene || !scene.isScene) { u.value = studio * m.envMapIntensity / day; return; }
     // Both the case and the wrist hang a room of theirs on the material. The case holds its rooms eight times too bright and the
     // strengths at an eighth, and keeps the material's own share; the wrist does neither. Both sink by one share as night falls
     const s = scene.environmentIntensity, inCase = m.envMap !== scene.environment || Math.abs(m.envMapIntensity / s - cased) < 1e-3;

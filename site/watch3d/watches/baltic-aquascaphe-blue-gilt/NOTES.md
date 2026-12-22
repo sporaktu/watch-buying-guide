@@ -80,9 +80,31 @@ The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on th
 - The gilt reflections in the insert's edges are drawn shapes. The real insert really mirrors them.
 - The bezel is pressed and dragged on an unseen ring over its teeth.
 
+- **Beads in the display case**: that room is dark with small lamps, and a bead's round top mirrored mostly the dark between them. There
+  only, the beads get a broad soft light from in front, written into their material (`TENT` in `bracelet.js`).
+
 ## Light
 
-`about.light`: unchanged.
+`about.light`: unchanged. Seen in both of the site's lights and in the wrist view: the dial and the insert keep their blue in all three.
+
+## Estimates
+
+- **Depths under the crystal**: the lume plate 0.38 mm under the dial's face, the height of the hands, the crystal's inner face.
+- **Bracelet**: the heights of the beads, the shallow curve of their wrist side, and how each half drapes. From the front the 12 o'clock
+  half reaches about 2 mm further out than on Baltic's picture.
+- **Clasp**: its bow, the walls' thickness, and all of the inside (blades, barrel, catch). No picture shows it open.
+- **Case**: the edge breaks' widths, and the seat behind the end links.
+- **Which way round the bracelet goes**: here the 8-link half and the clasp's BALTIC end are at 12, as on aBlogtoWatch's photograph of a
+  real watch. On Baltic's own three-quarter picture it is fitted the other way round. It has quick-release bars and fits both ways.
+
+## Known faults
+
+- Baltic's pictures have a broad white glare on the crystal above the 12. Here it is a faint grey arc.
+- The dark ends of the beads are a little heavier than on Baltic's pictures when seen from low down.
+- The clasp's polished bevels look nearly satin in the original light. In the display case they are bright.
+- In the display case faint streaks from the lamps cross the dial near 3 and 9.
+- The upper edges of the dial's two bright fans are up to 18 of 255 darker than Baltic's.
+- From closer than about 30 mm the ends of the beads show straight facets, and one key slot of the back has a small bright patch.
 
 ## Not done
 
