@@ -7,7 +7,7 @@
 // Nothing of a watch is scaled, and a watch needs to do nothing for it.
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
-import { GIRTH, LEAST, MOST, sectionOf, radiusOf, innerLine, path, topOf } from './wrist-fit.js';
+import { GIRTH, LEAST, MOST, sectionOf, radiusOf, innerLine, pitchOf, wrap, topOf } from './wrist-fit.js';
 import { MAP, THUMB, armMesh, skinMaps } from './wrist-arm.js';
 import { makeRoom, DUSK } from './wrist-room.js';
 
@@ -89,50 +89,163 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     });
     return { meshes, back, lug, lines: near.map(n => innerLine(n, mid)) };
   }
+  /** Which piece each corner of a shape belongs to: pieces are what its triangles hold together (one link's top, one screw). */
+  function piecesOf(g) {
+    const p = g.getAttribute('position'), n = p.count, up = new Int32Array(n), seen = new Map(), used = new Uint8Array(n), ix = g.index, t = ix ? ix.count : n;
+    const root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+    for (let i = 0; i < n; i++) {
+      const k = `${Math.round(p.getX(i) * 500)},${Math.round(p.getY(i) * 500)},${Math.round(p.getZ(i) * 500)}`, w = seen.get(k);
+      if (w === undefined) { seen.set(k, i); up[i] = i; } else up[i] = w;
+    }
+    for (let i = 0; i < t; i += 3) {
+      const a = ix ? ix.getX(i) : i, b = ix ? ix.getX(i + 1) : i + 1, c = ix ? ix.getX(i + 2) : i + 2; used[a] = used[b] = used[c] = 1;
+      up[root(a)] = root(b); up[root(c)] = root(b);
+    }
+    const of = new Int32Array(n).fill(-1), number = new Map();
+    for (let i = 0; i < n; i++) { if (!used[i]) continue; const r = root(i); if (!number.has(r)) number.set(r, number.size); of[i] = number.get(r); }
+    return { of, count: number.size };
+  }
+  /** What is put on, taken off and slid along so that the bracelet is as long as this wrist is round. Each piece gets `off`, how
+   *  far it slides, and `more`, the slides of its copies; off null: it is taken out. Returns what was done. */
+  function lengthen(parts, W, lines, section, top, lug) {
+    const all = parts.flatMap(b => b.pieces), { has, sides } = W, short = W.needs - has;
+    for (const q of all) { q.u = (q.u0 + q.u1) / 2; q.long = q.u1 - q.u0; q.size = q.x1 - q.x0 + 0.3; q.off = 0; q.more = []; }
+    // A strap of two halves: the half from the lugs at 6 slides through the buckle, as it does from one hole to another.
+    const body = all.filter(q => q.long > 25), six = body.filter(q => q.u1 > has - 10), twelve = body.filter(q => q.u0 < 10 && !six.includes(q));
+    if (six.length && twelve.length) {
+      const cell = 1.2, grid = new Map(), key = (y, z) => Math.round(y / cell) * 4096 + Math.round(z / cell);
+      for (const q of [...twelve, ...six]) q.part.each(q, (x, y, z) => { const k = key(y, z), g = grid.get(k); const m = six.includes(q) ? 2 : 1; grid.set(k, (g || 0) | m); });
+      // It slides as far as leaves its end in the buckle and clear of the lugs; what is then missing is spread over the strap.
+      const tail = Math.min(...six.map(q => q.u0)), buckle = Math.max(...twelve.map(q => q.u1)), slide = Math.max(4 - tail, Math.min(buckle - 10 - tail, short));
+      const first = (q) => q.part.o.name.split(',')[0], named = (list, q) => q.part.o.name && list.some(s => first(s) === first(q));
+      for (const q of all) {
+        if (six.includes(q) || q.u0 > has - 9) { q.off = slide; continue; }
+        if (twelve.includes(q)) continue;
+        // small things on it (stitches, holes, edges) go with the half they lie on
+        const same = named(six, q), other = named(twelve, q);
+        if (same !== other) { if (same) q.off = slide; continue; }
+        let on6 = 0, on12 = 0; q.part.each(q, (x, y, z) => { const g = grid.get(key(y, z)) || 0; if (g & 2) on6++; if (g & 1) on12++; });
+        if (q.long < 8 && (same || q.size < 6) && on6 > on12) q.off = slide;
+      }
+      return { W, how: 'strap', links: 0, pitch: 0, slid: slide, loose: 0, drawn: W.ease([[3, buckle - 14], [buckle + 8, has + slide - 3]], slide) };
+    }
+    const flip = all.map(q => ({ ...q, u: has - q.u })), end = has * 0.5 + 4;
+    const right = pitchOf(all, 2, end), left = pitchOf(flip, 2, end);
+    if (right && left && Math.abs(right.pitch / left.pitch - 1) < 0.1) {
+      // Links. As many whole ones as bring it nearest; a link more and a little slack where it would else be drawn out too far.
+      const pitch = (right.pitch + left.pitch) / 2, e12 = right.last + pitch / 2, e6 = left.last + pitch / 2, GIVE = 0.08;
+      const room = (n) => Math.max(14, e12 - Math.min(sides[1], e12 - 8) + e6 - Math.min(sides[0], e6 - 8) + n * pitch);
+      let n = Math.round(short / pitch), loose = 0;
+      if (short - n * pitch > GIVE * room(n)) n++;
+      if (short - n * pitch < -GIVE * room(n)) loose = n * pitch - short - GIVE * room(n);
+      const n12 = right.last / pitch > left.last / pitch ? Math.floor(n / 2) : Math.ceil(n / 2), n6 = n - n12, sum = n * pitch;
+      // The link that is copied is the last but one before the clasp; those taken out are the ones from there up.
+      const cut = (e, k) => { const to_ = Math.max(e - pitch, pitch); return k >= 0 ? [to_ - pitch, to_] : [to_ + k * pitch, to_]; };
+      const [a0, a1] = cut(e12, n12), [b0, b1] = cut(e6, n6);
+      for (const q of all) {
+        const v = has - q.u;
+        if (q.u < has / 2) {
+          q.off = q.u >= a1 ? n12 * pitch : 0;
+          if (q.long < pitch * 1.7 && q.u >= a0 && q.u < a1) { if (n12 < 0) q.off = null; else for (let i = 1; i <= n12; i++) q.more.push(i * pitch); }
+        } else {
+          q.off = v >= b1 ? sum - n6 * pitch : sum;
+          if (q.long < pitch * 1.7 && v >= b0 && v < b1) { if (n6 < 0) q.off = null; else for (let i = 1; i <= n6; i++) q.more.push(sum - i * pitch); }
+        }
+      }
+      const w = loose > 0 ? wrap(lines, section, top, lug, loose) : W, z12 = e12 + n12 * pitch, z6 = e6 + n6 * pitch;
+      const drawn = w.ease([[Math.min(w.sides[1], z12 - 8), z12], [has + sum - z6, has + sum - Math.min(w.sides[0], z6 - 8)]], sum);
+      return { W: w, how: 'links', links: n, pitch, drawn, loose };
+    }
+    // Neither: what is under the wrist is drawn out or pushed together.
+    const clasp = Math.min(18, (has / 2 - sides[1]) * 0.3);
+    return { W, how: 'drawn', links: 0, pitch: 0, loose: 0, drawn: W.ease([[Math.min(sides[1], has * 0.36), has / 2 - clasp], [has / 2 + clasp, has - Math.min(sides[0], has * 0.36)]], 0) };
+  }
+  /** A shape with its pieces slid, copied and taken out: the corners to make, [corner, slide], and the triangles over them. */
+  function relaid(g, part) {
+    const n = part.of.length, ix = g.index, from_ = [], off = [], first = part.pieces.map(() => []);
+    for (let i = 0; i < n; i++) { from_.push(i); off.push(part.of[i] < 0 ? 0 : part.pieces[part.of[i]].off || 0); }
+    part.pieces.forEach((q, k) => { if (!q.more.length) return; const mine = []; for (let i = 0; i < n; i++) if (part.of[i] === k) mine.push(i);
+      for (const m of q.more) { const at = new Map(); for (const i of mine) { at.set(i, from_.length); from_.push(i); off.push(m); } first[k].push(at); } });
+    const plain = from_.length === n && part.pieces.every(q => q.off !== null);
+    if (plain) return { now: g.clone(), from: from_, off };
+    const now = new THREE.BufferGeometry(), index = [], groups = g.groups.length ? g.groups : [{ start: 0, count: ix ? ix.count : n, materialIndex: 0 }];
+    for (const [name, a] of Object.entries(g.attributes)) {
+      const s = a.itemSize, src = a.isInterleavedBufferAttribute ? a.clone() : a, d = new src.array.constructor(from_.length * s);
+      for (let i = 0; i < from_.length; i++) for (let k = 0; k < s; k++) d[i * s + k] = src.array[from_[i] * s + k];
+      now.setAttribute(name, new THREE.BufferAttribute(d, s, a.normalized));
+    }
+    for (const r of groups) {
+      const start = index.length, stop_ = Math.min(r.start + r.count, ix ? ix.count : n);
+      for (let i = r.start; i < stop_; i += 3) {
+        const t = [0, 1, 2].map(j => (ix ? ix.getX(i + j) : i + j)), k = part.of[t[0]];
+        if (part.pieces[k].off === null) continue;
+        index.push(...t); for (const at of first[k]) index.push(...t.map(j => at.get(j)));
+      }
+      if (g.groups.length) now.addGroup(start, index.length - start, r.materialIndex);
+    }
+    now.setIndex(index);
+    return { now, from: from_, off };
+  }
   function fit(group) {
     unfit();
     worn = group;
-    const { meshes, back, lug, lines } = measure(group), section = sectionOf(mm), top = topOf(section, back, lines, lug);
-    const ways = lines.map(l => path(l, section, top, lug));
+    const { meshes, back, lug, lines } = measure(group), section = sectionOf(mm), top = topOf(section, back, lines, lug), mid = top - section.b;
+    let W = wrap(lines, section, top, lug);
+    const parts = [];
     for (const b of meshes) {
       if (b.head || (b.y1 < lug && b.z0 > back - 3)) continue;
-      const o = b.o;
+      const o = b.o, many = o.isInstancedMesh, { of, count } = many ? { of: null, count: o.count } : piecesOf(o.geometry);
+      const part = { o, of, us: many ? null : new Float32Array(of.length), pieces: Array.from({ length: count }, () => ({ part: null, n: 0, u0: Infinity, u1: -Infinity, x0: Infinity, x1: -Infinity })) };
+      corners(o, (x, y, z, i, c) => { const k = many ? c : of[i]; if (k < 0) return; const u = W.locate(y, z), q = part.pieces[k]; if (!many) part.us[i] = u; q.n++; q.u0 = Math.min(q.u0, u); q.u1 = Math.max(q.u1, u); q.x0 = Math.min(q.x0, x); q.x1 = Math.max(q.x1, x); });
+      part.each = (q, fn) => { const k = part.pieces.indexOf(q); corners(o, (x, y, z, i, c) => { if ((many ? c : of[i]) === k) fn(x, y, z); }); };
+      part.pieces.forEach((q) => { q.part = part; q.kind = `${[].concat(o.material)[0].uuid}|${q.n}|${Math.sign(Math.round((q.x0 + q.x1) / 4))}`; });
+      parts.push(part);
+    }
+    const did = lengthen(parts, W, lines, section, top, lug); W = did.W;
+    // Nothing goes deeper into the skin than it gives.
+    const lie = (y, z) => { const r = Math.hypot(y, z - mid), need = radiusOf(section, y, z - mid) - 0.25; return r < need ? need / (r || 1) : 1; };
+    for (const part of parts) {
+      const o = part.o;
       if (o.isInstancedMesh) {
         // links drawn from one shape: each is turned and set down whole
-        const was = o.instanceMatrix, now = was.clone(), c = new THREE.Vector3(); o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c);
-        const world = o.matrixWorld, back_ = world.clone().invert();
-        for (let i = 0; i < o.count; i++) {
+        const was = o.instanceMatrix, count = o.count, tint = o.instanceColor, c = new THREE.Vector3(), list = []; o.geometry.computeBoundingBox(); o.geometry.boundingBox.getCenter(c);
+        part.pieces.forEach((q, i) => { if (q.off !== null) for (const off of [q.off, ...q.more]) list.push([i, off]); });
+        const now = new THREE.InstancedBufferAttribute(new Float32Array(16 * list.length), 16), world = o.matrixWorld, back_ = world.clone().invert();
+        list.forEach(([i, off], k) => {
           o.getMatrixAt(i, one); M.multiplyMatrices(world, one); v.copy(c).applyMatrix4(M);
-          const s = v.y < 0 ? -1 : 1, [y, z, a] = ways[s < 0 ? 0 : 1].carry(Math.abs(v.y), v.z);
-          const move = new THREE.Matrix4().makeTranslation(0, s * y, z).multiply(new THREE.Matrix4().makeRotationX(-s * a)).multiply(new THREE.Matrix4().makeTranslation(0, -v.y, -v.z));
-          now.array.set(one.premultiply(world).premultiply(move).premultiply(back_).elements, 16 * i);
-        }
-        o.instanceMatrix = now; o.boundingSphere = null; o.boundingBox = null; now.needsUpdate = true;
-        fitted.push({ o, matrices: was });
+          const [y, z, a] = W.carry(v.y, v.z, off);
+          const move = new THREE.Matrix4().makeTranslation(0, y, z).multiply(new THREE.Matrix4().makeRotationX(a)).multiply(new THREE.Matrix4().makeTranslation(0, -v.y, -v.z));
+          now.array.set(one.premultiply(world).premultiply(move).premultiply(back_).elements, 16 * k);
+        });
+        if (tint) { const t = new THREE.InstancedBufferAttribute(new Float32Array(3 * list.length), 3); list.forEach(([i], k) => { for (let j = 0; j < 3; j++) t.array[3 * k + j] = tint.array[3 * i + j]; }); o.instanceColor = t; }
+        o.instanceMatrix = now; o.count = list.length; o.boundingSphere = null; o.boundingBox = null;
+        fitted.push({ o, matrices: was, count, tint });
         continue;
       }
-      const was = o.geometry, now = was.clone(), p = now.getAttribute('position'), n = now.getAttribute('normal'), inv = o.matrixWorld.clone().invert(), i3 = new THREE.Matrix3().setFromMatrix4(inv), w3 = new THREE.Matrix3().setFromMatrix4(o.matrixWorld);
-      corners(o, (x, y, z, i) => {
-        const s = y < 0 ? -1 : 1, [y1, z1, a] = ways[s < 0 ? 0 : 1].carry(Math.abs(y), z);
-        if (a === 0 && y1 === Math.abs(y) && z1 === z) return;
-        v.set(x, s * y1, z1).applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z);
-        if (!n) return;
+      const was = o.geometry, { now, from: src, off } = relaid(was, part), p = now.getAttribute('position'), n = now.getAttribute('normal'), inv = o.matrixWorld.clone().invert(), i3 = new THREE.Matrix3().setFromMatrix4(inv), w3 = new THREE.Matrix3().setFromMatrix4(o.matrixWorld);
+      for (let i = 0; i < p.count; i++) {
+        if (part.of[src[i]] < 0) continue;
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        const [y, z, a] = W.carry(v.y, v.z, off[i], part.us[src[i]]), k = lie(y, z);
+        if (a === 0 && k === 1 && y === v.y && z === v.z) continue;
+        v.set(v.x, y * k, mid + (z - mid) * k).applyMatrix4(inv); p.setXYZ(i, v.x, v.y, v.z);
+        if (!n) continue;
         v.fromBufferAttribute(n, i).applyMatrix3(w3);
-        const c = Math.cos(a), t = Math.sin(a), ny = s * v.y, nz = v.z;
-        v.y = s * (ny * c + nz * t); v.z = nz * c - ny * t; v.applyMatrix3(i3).normalize(); n.setXYZ(i, v.x, v.y, v.z);
-      });
+        const c = Math.cos(a), s = Math.sin(a), ny = v.y, nz = v.z;
+        v.y = ny * c - nz * s; v.z = ny * s + nz * c; v.applyMatrix3(i3).normalize(); n.setXYZ(i, v.x, v.y, v.z);
+      }
       now.boundingSphere = null; now.boundingBox = null; o.geometry = now;
       fitted.push({ o, was });
     }
-    arm.scale.setScalar(mm / GIRTH); arm.position.set(0, 0, top - section.b); arm.updateMatrixWorld(true);
-    held = { top, section, back, lug, short: ways.reduce((s, w) => s + w.short, 0), drawn: ways.map(w => w.scale) };
-    shade(meshes, section, top - section.b);
+    arm.scale.setScalar(mm / GIRTH); arm.position.set(0, 0, mid); arm.updateMatrixWorld(true);
+    held = { top, section, back, lug, short: W.needs - did.loose - W.has, how: did.how, links: did.links, pitch: did.pitch, drawn: did.drawn, loose: did.loose, slid: did.slid || 0 };
+    shade(meshes, section, mid);
   }
   /** The watch as it was built: its own geometry again. A strap taken off meanwhile only has what it left here freed. */
   function unfit() {
-    for (const { o, was, matrices } of fitted) {
+    for (const { o, was, matrices, count, tint } of fitted) {
       let p = o; while (p && p !== worn) p = p.parent;
-      if (matrices) { o.instanceMatrix = matrices; o.boundingSphere = null; o.boundingBox = null; matrices.needsUpdate = true; continue; }
+      if (matrices) { o.instanceMatrix = matrices; o.count = count; o.instanceColor = tint; o.boundingSphere = null; o.boundingBox = null; matrices.needsUpdate = true; continue; }
       o.geometry.dispose(); o.geometry = was;
       if (!p) was.dispose();
     }
@@ -422,7 +535,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       if (Math.abs(p.x) < 300 && r < need) { const s = need / (r || 1); p.y *= s; p.z = arm.position.z + z * s; }
     },
     get report() {
-      return { mm, top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), drawn: held && held.drawn.map(x => +x.toFixed(2)),
+      return { mm, top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
         triangles: room ? arm.geometry.index.count / 3 + room.triangles + 2 : 0, passes: drawn.calls + 3 };
     },
     dispose() {
