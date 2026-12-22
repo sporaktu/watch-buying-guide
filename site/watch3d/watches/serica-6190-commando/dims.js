@@ -54,7 +54,7 @@ export const D = {
   capZ: 5.74,           // top of the seconds hand's hub
   hourLen: 7.05,        // [R]
   minuteLen: 12.95,     // [R]
-  secondsLen: 13.1,     // [R]
+  secondsLen: 13.45,    // [R] the outlines of all three are in hands.js
 };
 
 /** The dial's markers and print, mm from the dial's centre, [R] all. */
@@ -63,17 +63,7 @@ export const DIAL = {
   fives: { r0: 11.27, r1: 13.61, width: 0.35 },              // at 5, 10, 20, 25, 35, 40, 50, 55 minutes
   bars: { r0: 11.27, r1: 14.45, r1Six: 15.1, width: 1.07 },   // lume at 12, 3, 6, 9
   dots: { x: 1.28, y: 12.25, r: 0.475 },                      // lume, either side of the 12 bar
-  numerals: { r: 9.17, cap: 2.2, stroke: 0.5 },               // upright, their middles on this circle
-  // text, width, cap height, baseline y
-  lines: [['CHRONOMÈTRE', 8.05, 0.68, -3.95], ['200m=660ft', 5.9, 0.68, -4.98]],
-  foot: { r0: 13.55, r1: 14.15, words: ['L SERICA', 'SWISS L'] },
-};
-
-/** The hands' outlines, mm from the pivot, [R] all; half widths are named `half`. */
-export const HANDS = {
-  hour: { tip: 7.05, barb: 3.65, barbHalf: 2.02, notch: 4.1, neckHalf: 0.45, hubHalf: 1.15, tail: -1.4, frame: 0.33 },
-  minute: { half: [[-1.5, 0.95], [1, 0.93], [3.2, 0.82], [5.3, 0.71], [9.2, 0.5], [11.2, 0.38], [12.5, 0.17], [12.95, 0.02]], lume: [3.2, 9.4], frame: 0.27 },
-  seconds: { half0: 0.205, half1: 0.13, tip: 13.1, tail: -4.6, tailHalf: 0.46, hub: 1.0, pin: 0.2 },
+  foot: { r0: 13.2, r1: 13.8 },                               // the words at 6; every word is in words.js, every numeral in numerals.js
 };
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

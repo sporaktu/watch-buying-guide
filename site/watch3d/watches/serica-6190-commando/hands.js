@@ -9,7 +9,6 @@ const BEAT = 8;              // 28,800 beats an hour: eight steps of the seconds
 const LUME_DOWN = 0.03;      // the lume's face lies this far under the steel round it [E]
 const LUME_LAP = 0.02;       // and reaches this far into the steel, so that no gap shows
 const BEVEL = 0.05;          // the polished edge round every blade [E]
-const SECONDS_LEN = 13.45;   // [R] front picture, from the hands' pivot (dims.js has 13.1)
 
 // Right-hand halves, [x, y] from tail to tip, [R] off the front picture turned upright at each hand's own angle; the minute
 // hand's last 1.5 mm off the white and "tuxedo" sister watches, where no tick lies under them. The hour and minute hands
@@ -23,7 +22,7 @@ const MINUTE = {
     [0.015, D.minuteLen]],
   lume: [[0.58, 2.83], [0.27, 9.25], [0, 9.95]],
 };
-const SECONDS = { blade: [[0.45, -4.43], [0.22, -0.7], [0.21, 2], [0.145, SECONDS_LEN]] };
+const SECONDS = { blade: [[0.45, -4.43], [0.22, -0.7], [0.21, 2], [0.145, D.secondsLen]] };
 const HUB = { r: 0.69, ring: 0.27, hole: 0.135, edge: 0.05 };      // [R] the same picture
 const PIPE = 0.55;           // radius of the tubes the two broad hands sit on [E]
 
@@ -118,7 +117,7 @@ export function buildHands({ M, F, report }) {
     [merge([bar.top, flat]), matt], [merge([bar.edge, side]), F.steel], [pin, M.ink, false],
   ]);
 
-  const gap = glassZ(SECONDS_LEN, true) - D.secondsZ[1];
+  const gap = glassZ(D.secondsLen, true) - D.secondsZ[1];
   if (gap < 0.2) report.warnings.push(`hands: the seconds hand's tip is ${gap.toFixed(2)} under the crystal`);
 
   const turn = (g, degrees) => { g.rotation.z = -degrees * DEG; };

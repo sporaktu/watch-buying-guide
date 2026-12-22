@@ -76,12 +76,12 @@ Front picture (6190-commando-3h-packshot-01.jpg, 1500 x 2100): 15.16 px/mm from 
 - Lume bars at 12, 3, 9: r 11.27 to 14.45, 1.07 wide; at 6: r 11.27 to 15.1. Two lume dots either side of the 12 bar, 0.95
   across, at (±1.28, 12.25).
 - Numerals 1 to 12, all upright, cap height 2.2, stroke 0.5, centred on r 9.17; pale cream lume standing on the dial.
-- Text, white: CHRONOMÈTRE, 8.05 wide, cap 0.68, baseline y -3.95; 200m=660ft, 5.9 wide, cap 0.68, baseline y -4.98, with m
-  and ft in a slanted roman. At the foot, curved, L SERICA to the left and SWISS L to the right of the 6 bar, r 13.6 to 14.2.
+- Text, white: CHRONOMÈTRE, 8.05 wide, cap 0.68, baseline y -4.10; 200m=660ft, 5.9 wide, cap 0.68, baseline y -5.11, with m
+  and ft in a slanted roman. At the foot, curved, L SERICA to the left and SWISS L to the right of the 6 bar, r 13.2 to 13.8.
 - Hour hand: arrow head. Tip r 7.05; barbs at r 3.65, 2.02 each side; notch at r 4.1 on the axis side; stem 0.45 half width at
   r 3.4 widening to 1.15 at the hub and on to a squared tail at r -1.4. White-steel frame 0.33, lume inside.
-- Minute hand: 1.85 wide at r 1, 1.42 at r 5.3, 1.0 at r 9.2, 0.33 at r 12.5, tip r 12.95; lume from r 3.2 to 9.4.
-- Seconds hand: 0.41 wide at the hub to 0.26 at the tip, tip r 13.1; tail to r -4.6, widening to 0.92; hub 1.0 in radius with
+- Minute hand: 1.85 wide at r 1, 1.42 at r 5.3, 1.0 at r 9.2, 0.33 at r 12.5, tip r 12.95; lume from r 2.83 to 9.95.
+- Seconds hand: 0.41 wide at the hub to 0.26 at the tip, tip r 13.45; tail to r -4.43, widening to 0.90; hub 0.69 in radius with
   a dark pin 0.2.
 - Colours by day: lume on the dial (228, 223, 207); lume in the hands (230, 213, 188), a shade warmer; ticks (205, 211, 215);
   dial (3, 3, 3) with a high gloss.
