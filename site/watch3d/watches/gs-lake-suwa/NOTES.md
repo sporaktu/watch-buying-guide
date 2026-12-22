@@ -102,11 +102,32 @@ no page says "no lume" in so many words.
 
 ## Measures
 
-@@MEASURES@@
+- 2,477 lines in 16 files. 492,444 triangles in the hero view, shadow pass counted; 98 draw calls; 20 textures by day.
+- Triangles by part, without shadows: bracelet 104,520; movement 64,160; clasp 32,768; back 19,192.
+- On screen 2.2 s after the page opened, on an RTX 5090 that other builds were using at the same time.
+- Front proportions, taken from 520 mm away and set beside the maker's cutout and its square-on picture on the scale of the dial
+  opening: 16 figures, all within 3%; the furthest off is the crown's reach, 2.6% long.
+- Dial blue in the classic light: mean 30, 43, 72 and saturation 0.58, against 30, 40, 67 and 0.56 on Monochrome's front picture
+  and 34, 40, 62 and 0.45 on Time+Tide's. In the display case: 20, 30, 52 and 0.61.
+- Bracelet: 14 links, 21.3 mm wide at the lugs and 20 at the clasp, 141.4 mm round, largest turn between two links 26 degrees,
+  at least 0.138 mm between neighbouring links.
 
 ## Checks run on the finished watch
 
-@@CHECKS@@
+On an RTX 5090, window 1440 x 900 at scale 2, clock 10:08:30, zone Asia/Tokyo:
+
+- Strict six views in the classic light, the display case and at night: exit 0, no warnings, no console messages.
+- `checkDims()` empty, and seen to fail with a crystal 0.2 mm too high. `tools/watch3d-loopcheck.mjs`: PASS, and seen to fail
+  with a clasp too short to reach.
+- No polished face goes black: every 10 x 10 px block that lies wholly on polished steel, in all six views and both lights. The
+  darkest are a few blocks in the valleys of the crown's teeth, at 54 of 255.
+- Hands right at 23:59:59, 00:00:01, 06:15:45, 09:30:00 and 10:08:30; the date right over midnight and month ends; the seconds hand
+  moved in each of 59 frames, by 0.12 degrees at most (a tick is 6).
+- A real pointer: a press on the rotor from the Back view swings it a full turn; a drag on the dial turns the watch.
+- Wrist view: wearer, above, side and dusk, no warnings; the W key turns it on and off.
+- Flat dial with its still, and the page without 3D: clean console, this watch showing.
+- `tools/data.mjs --check` and `tools/embeds.mjs --check` pass. No change in the kit, the tools or another watch. The
+  GMT-Master II's strict run is the same as before this work: 736,705 triangles, 253 draw calls, no warnings.
 
 ## Not checked
 
