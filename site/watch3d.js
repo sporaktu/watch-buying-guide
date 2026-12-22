@@ -146,7 +146,8 @@
   if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   let quiet = false;      // opened by the page on arrival, not by the reader: see the top of this file
   let lastFace = null;    // the face of the watch last asked for, for the 3D watch button on a face with none
-  const act = () => { quiet = false; };   // the reader did something: from now on the address follows the mode
+  let acted = false;
+  const act = () => { quiet = false; acted = true; };   // the reader did something: from now on the address follows the mode
 
   const full = () => stage.classList.contains('full');
   // Whether the browser can make a WebGL 2 context at all (the kit needs one), asked before any of the kit is fetched.
@@ -444,7 +445,7 @@
     if (typeof report !== 'string' || report === 'null') {
       report = JSON.stringify({ watch: handle.about ? handle.about.id : null, warnings: ['report is not plain data: ' + why] });
     }
-    stage.dataset.watch3dReport = report;
+    stage.dataset.watch3dReport = report; stage.dataset.watch3dQuality = handle.quality;
   }
   // A strap chosen here or in full screen's own list: the stage has put it on and drawn a frame.
   function strapped(id) {
@@ -461,7 +462,8 @@
     if (asked && !quiet) say('Flat watch face shown.');
     wait.textContent = '';
     stage.classList.remove('loading', 'full');
-    if (handle) { handle.stop(); handle.canvas.hidden = true; }
+    // On a phone or a tablet the watch is let go, for its memory, and built again when it is asked for.
+    if (handle && handle.quality !== 'full') letGo(); else if (handle) { handle.stop(); handle.canvas.hidden = true; }
     dials.pause(false);
     controls(false);
     if (!quiet && !inPop && pathWatchId()) {
@@ -480,9 +482,11 @@
   // Under the caption after a failure: a button that tries again. Gone when another dial is shown or a watch is asked for.
   const failRow = document.createElement('div'), againBtn = document.createElement('button');
   failRow.className = 'dial-ctl dial-fail'; failRow.hidden = true;
-  againBtn.type = 'button'; againBtn.textContent = 'Try again';
-  failRow.append(againBtn); cap.after(failRow);
+  const lightBtn = document.createElement('button');
+  againBtn.type = lightBtn.type = 'button'; againBtn.textContent = 'Try again'; lightBtn.textContent = 'Try a lighter version';
+  failRow.append(againBtn, lightBtn); cap.after(failRow);
   let failedCode = '';
+  lightBtn.addEventListener('click', () => { act(); kit.goLightest(); enter(undefined, true); });
   againBtn.addEventListener('click', () => {
     act();
     // A browser keeps the files a page has loaded for as long as it is open, faulty or not, so a second try is a new page.
@@ -500,9 +504,10 @@
     failedCode = code;
     const words = `${FAILED}: ${WHY[code]} (${code}).`;
     cap.textContent = words; failRow.hidden = false;   // both stay until the dial next changes
+    lightBtn.hidden = !(kit && ['W2', 'W3', 'W4'].includes(code) && kit.pickQuality().id !== 'lightest');
     againBtn.textContent = code === 'W8' ? 'Reload the page' : 'Try again';
     const detail = {
-      code, watch: want, error: err ? String(err.message || err) : '', refused, version: (document.querySelector('meta[name="version"]') || {}).content,
+      code, watch: want, quality: kit ? kit.pickQuality().id : null, error: err ? String(err.message || err) : '', refused, version: (document.querySelector('meta[name="version"]') || {}).content,
       window: `${innerWidth}x${innerHeight} at ${devicePixelRatio}`, stage: `${stage.clientWidth}x${stage.clientHeight}`,
       memory: navigator.deviceMemory || null, worker: !!(navigator.serviceWorker && navigator.serviceWorker.controller), agent: navigator.userAgent, ...(err && err.detail3d),
     };
@@ -519,12 +524,41 @@
       if (now && now[1] !== mine && !on && !failRow.hidden) say(explain('W8', err));
     }).catch(() => {});
   }
+  /** Frees the watch, keeping how it was worn: built again, it is the same. */
+  let freed = null;   // the watch that strapAsked is of
+  function letGo() {
+    if (!handle) return;
+    if (handle.about && !pending) {
+      freed = handle.about.id;
+      if (handle.options) refAsked = { id: freed, ref: handle.model };
+      strapAsked = strapOf();
+    }
+    handle.dispose(); handle = null;
+    delete stage.dataset.watch3dReport;
+  }
+  // The graphics taken away (a phone short of memory, or one that had the page in the background) are asked for again, at
+  // most twice in a minute, and a step lighter unless the page was out of sight; only then is the reader told.
+  let restarts = [], seenAt = 0;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) seenAt = performance.now(); });
+  function restart(code, err) {
+    const now = performance.now(), away = document.hidden || seenAt && now - seenAt < 3000;
+    restarts = restarts.filter(t => now - t < 60000);
+    if (!on || comparing || !kit || !['W1', 'W2', 'W3', 'W4'].includes(code) || restarts.length >= 2) return false;
+    restarts.push(now);
+    const level = kit.pickQuality().id;
+    if (!away && code !== 'W1') kit.stepDown(level);
+    console.warn(`The 3D graphics stopped (${code}) at ${level} quality; starting again at ${kit.pickQuality().id}.`, err);
+    letGo();
+    stage.classList.remove('full'); stage.classList.add('loading'); wait.textContent = 'Starting the 3D graphics again';
+    const again = () => { if (on && !handle && !building && !comparing) open(); };
+    if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else setTimeout(again, 500);
+    return true;
+  }
   function fail(err) {
     const code = reasonOf(err);
     ticket++; pending = null;   // a switch still building is forgotten
-    if (handle && handle.about && handle.options) refAsked = { id: handle.about.id, ref: handle.model };   // built again, it is the same model
-    if (handle) { handle.dispose(); handle = null; }   // a lost context: the next press builds afresh
-    delete stage.dataset.watch3dReport;
+    if (restart(code, err)) return;
+    letGo();
     if (comparing) { console.warn('The 3D watch could not be shown.', err); return; }   // behind the compare view: it is built again on leaving that
     const was = on, unasked = quiet;
     leave(false);
@@ -600,6 +634,7 @@
         act(); if (on) mark();
       },
       onCompare: () => compare(),
+      onNews: () => { const link = $('newsBtn'); if (link) link.click(); },   // the page's own link, out of reach in full screen
       onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -668,7 +703,7 @@
       act();
       dials.pause(true);
       const { time, date } = clockAsked(), wasFull = handle && handle.fullscreen;
-      if (handle && kitOf.mostWatches() < 4) {
+      if (handle && (kitOf.mostWatches() < 4 || handle.quality !== 'full')) {   // no room for a second canvas
         if (handle.options) refAsked = { id: handle.about.id, ref: handle.model };
         strapAsked = strapOf(); nightAsked = handle.night;
         if (wasFull) handle.setFullscreen(false);
@@ -717,6 +752,8 @@
   function enter(face, push) {
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
     on = true; want = idOf(face); lastFace = face;
+    if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
+    freed = null;
     if (push) mark(true);
     if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null }); return; }
     controls(true);
@@ -817,7 +854,10 @@
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0')) {
     const pin = dials.pinned();
     if (pin !== null && !WATCHES[pin]) { /* a pinned face with no watch stays */ }
-    else if (webgl2()) { quiet = true; enter(pin || anyFace(), false); }
-    else explain('W1');
+    else {
+      const arrive = () => { quiet = true; enter(pin || anyFace(), false); };
+      // Refused, it is asked for once more: a phone whose graphics have just been restarted says no for a moment.
+      if (webgl2()) arrive(); else setTimeout(() => { if (on || acted || comparing) return; if (webgl2()) arrive(); else explain('W1'); }, 1200);
+    }
   }
 })();
