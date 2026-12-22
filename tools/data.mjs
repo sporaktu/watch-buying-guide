@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the guide's data in site/data/ and writes the four files made from it:
 //
-//   site/data/search.json  what the floating bar's search looks through: every pick, working model, brand and main model
+//   site/data/search.json  what the floating bar's search looks through: the guide's headings, every pick, working model, brand and main model
 //                          line, with the words each is found by. Small, so the search can open without the picks' and
 //                          brands' full data.
 //   site/data/watch-list.json  what each 3D watch costs and what can be changed on it, for the watch lists: the prices of
@@ -10,7 +10,7 @@
 //   site/data/index.json   a short fingerprint of each data file, which the page adds to the file's address so a page
 //                          never pairs a new file with an old one, the counts, and the newest release's id (the bell's dot).
 //   site/data/shell.json   the files the service worker (site/sw.js) keeps for each deploy, so the guide opens offline:
-//                          the page, its styles, fonts and icons, and every script it starts with or loads for a section.
+//                          the pages, their styles, fonts and icons, and every script they start with or load.
 //                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
 // The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json and watch-prices.json;
@@ -47,20 +47,25 @@ const record = (o) => '{\n' + Object.entries(o).map(([k, v]) => JSON.stringify(k
 
 // ---- The files the service worker keeps for each deploy (see site/sw.js). Photos, the 3D watches and the stills are
 // left out: they are kept as they are used.
-function shellFiles(bad) {
+function shellFiles(PAGES, bad) {
   const site = path.join(repo, 'site');
   const under = (d, test) => readdirSync(path.join(site, d), { recursive: true, withFileTypes: true })
     .filter((e) => e.isFile() && test(e.name))
     .map((e) => path.relative(site, path.join(e.parentPath, e.name)).split(path.sep).join('/'));
+  const pages = PAGES.map((p) => p.path + 'index.html');
   const files = [
-    'index.html', 'benchmarks/index.html', 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'benchmarks.css',
+    ...pages, 'manifest.webmanifest', 'favicon.ico', 'favicon.svg', 'style.css', 'benchmarks.css',
     'watch3d/flat.js', 'watch3d/stills/data.js', 'watch3d/stills/still.js',
     ...under('fonts', () => true), ...under('icons', () => true), ...under('js', (n) => n.endsWith('.js')),
     ...readdirSync(site).filter((n) => n.endsWith('.js') && n !== 'sw.js'),
   ].sort();
   for (const f of files) if (!existsSync(path.join(site, f))) bad(`shell: ${f} is missing`);
-  // Everything the two pages themselves ask for must be in the list, or a page would open offline without it.
-  for (const page of ['index.html', 'benchmarks/index.html']) {
+  // The worker is an ordinary script and can't read js/pages.js, so its own list is checked against it here.
+  const [, own] = /^const OWN = \[([^\]]*)\];/m.exec(readFileSync(path.join(site, 'sw.js'), 'utf8')) || [];
+  const want = PAGES.map((p) => `'${p.path}'`).join(', ');
+  if (own !== want) bad(`sw.js: OWN should be [${want}], the pages of js/pages.js`);
+  // Everything the pages themselves ask for must be in the list, or a page would open offline without it.
+  for (const page of pages) {
     const html = readFileSync(path.join(site, page), 'utf8');
     for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"/g)) {
       if (!files.includes(path.posix.join(path.posix.dirname(page), url))) bad(`shell: ${page} loads ${url}, which shell.json doesn't list`);
@@ -199,7 +204,7 @@ export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
   const mod = (f) => import(pathToFileURL(path.join(repo, 'site', 'js', ...f.split('/'))).href);
-  const [{ LAB }, { tagPick }] = await Promise.all([mod('data/labs.js'), mod('tags.js')]);
+  const [{ LAB }, { tagPick }, { PAGES, pathOf }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js')]);
   const problems = [];
   const bad = (msg) => problems.push(msg);
 
@@ -255,7 +260,7 @@ export async function build({ check = false } = {}) {
   checkBenchmarks(D.benchmarks, bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
-  const shell = shellFiles(bad);
+  const shell = shellFiles(PAGES, bad);
 
   if (problems.length) {
     for (const p of problems) console.error(p);
@@ -263,12 +268,19 @@ export async function build({ check = false } = {}) {
   }
 
   // ---- search.json. The words each entry is found by are the ones the page shows beside it (nav.js reads these).
+  // guide:  [heading, its id] on the How to buy page
   // picks:  [name, the chips and the names of the filters it belongs to, key]
   // lab:    {id: other names the cards use for what that working model shows}
   // brands: [name, country and standout watch, how many of those always show]
   // models: [name, the brand's place in brands, the line's place under its brand]
   const label = Object.fromEntries(P.filters);
+  const plain = (h) => h.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&');
+  const guide = [...readFileSync(path.join(repo, 'site', pathOf('guide'), 'index.html'), 'utf8').matchAll(/<h3(?: id="([^"]+)")?>([\s\S]*?)<\/h3>/g)].map(([, id, h]) => {
+    if (!id) throw new Error(`site/${pathOf('guide')}index.html: the heading "${plain(h)}" needs an id, for the search to go to`);
+    return [plain(h), id];
+  });
   const search = {
+    guide,
     picks: tagged.map((p) => [p.brand + ' ' + p.model, uniq([...(p.chips || []), ...(p.tags || []).map((t) => label[t])]).join(SEP), p.key]),
     lab: Object.fromEntries(LAB.map(([id, name]) => [id, uniq([name, ...Object.values(P.functions).filter((h) => h.demo && h.demo.split('-')[0] === id).map((h) => h.n)]).slice(1)])),
     brands: rows.map((r) => [r[0], [r[1], r[4]].filter(Boolean).join(SEP), r[1] ? 1 : 0]),

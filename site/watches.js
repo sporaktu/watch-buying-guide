@@ -13,16 +13,10 @@
 // chosen at random; the featured build of a benchmark is the exception, whatever built it. The loop at the end works all
 // of this out, so no other file names a model or a build.
 
-// Captured once before any script calls history.pushState/replaceState, so root-relative fetches work from /watch/, /brand/, /map/.
+// The site's root is worked out by go.js, before anything changes the address. The 3D watch changes it to one at another depth
+// (/watch/<id>/), so the page's links to the other pages are made whole first.
 if (typeof document !== 'undefined' && typeof location !== 'undefined') {
-  window.WBM_BASE = new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
-  // Anchor manifest/icon links to WBM_BASE so late fetches still resolve after history.replaceState/pushState.
-  for (const el of document.querySelectorAll('link[rel="manifest"],link[rel="icon"],link[rel="apple-touch-icon"]')) {
-    const h = el.getAttribute('href');
-    if (h && !/^(?:https?:|\/\/|\/)/.test(h)) el.setAttribute('href', new URL(h, location.href).pathname);
-  }
-  // The same for the link to the Benchmarks page, the one link in the page to another page of the site.
-  for (const el of document.querySelectorAll('.jump a[href$="benchmarks/"]')) el.setAttribute('href', window.WBM_BASE + 'benchmarks/');
+  for (const el of document.querySelectorAll('.jump a')) el.setAttribute('href', new URL(el.getAttribute('href'), location.href).pathname);
 }
 // The one build of each benchmark that the watch lists show.
 window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56', other: 'datejust-36-126233' };

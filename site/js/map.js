@@ -1,9 +1,10 @@
 // Brand map: every brand plotted by cost, desirability and value. Reads the brand data that brands.js prepares.
 import { BRAND_INDEX as IX } from './brands.js';
 import { PICKS } from './picks.js';
-import { shareBase, SHARE_ICON, shareMeta, shareLink } from './util.js';
+import { PAGE, SITE_BASE, shareBase, SHARE_ICON, shareMeta, shareLink } from './util.js';
+import { pathOf } from './pages.js';
 
-// Drawn with the brand list, when that section first comes near the screen (main.js).
+// Drawn on its own page, and over the list on a brand's page (sections.js).
 export function init() {
   const $ = id => document.getElementById(id);
   const root = $('map'), plot = $('mapPlot'), legend = $('mapLegend'), viewEl = $('mapView'), toggle = $('mapToggle'),
@@ -440,7 +441,7 @@ export function init() {
     fact('Typical new').textContent = r[3] + (x.lines ? `, about ${x.lines} model line${x.lines === 1 ? '' : 's'}` : '');
     a(fact('Standout watch'), r[7], r[4], true);
     if (x.steel) fact('Steel').textContent = x.steel.line;
-    if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'Our picks' : 'Our pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, '#picks', p.model); H('span', '', li, ', ' + p.price); }); }
+    if (x.picks.length) { const dd = fact(x.picks.length > 1 ? 'Our picks' : 'Our pick'); x.picks.forEach(p => { const li = H('span', 'md-pick', dd); a(li, `${SITE_BASE}${pathOf('picks')}?pick=${encodeURIComponent(p.key)}`, p.model); H('span', '', li, ', ' + p.price); }); }
     const acts = H('div', 'md-acts', box), go = H('button', '', acts, 'Show in the list'), sm = shareMeta(r[0]), copyB = H('button', 'copy-link share-btn', acts, ''), clr = H('button', '', acts, 'Clear');
     go.type = copyB.type = clr.type = 'button';
     copyB.innerHTML = `${SHARE_ICON}<span class="share-lbl">${sm.label}</span>`;
@@ -539,7 +540,8 @@ export function init() {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   viewEl.addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== view) { view = b.dataset.v; draw(true); } });
   let hidden = false;
-  try { hidden = localStorage.getItem('wbm-map') === 'hide'; } catch (e) {}
+  // Hiding it is for a brand's page, where the list is under it; on its own page there is nothing else to show.
+  try { hidden = PAGE !== 'map' && localStorage.getItem('wbm-map') === 'hide'; } catch (e) {}
   function setHidden(h) {
     hidden = h; body.hidden = h; viewEl.hidden = h;
     root.classList.toggle('shut', h);                             // hidden, the map is one line: its heading and the button
@@ -567,9 +569,9 @@ export function init() {
     const d = x ? dots.find(q => q.x === x) : null;
     select(d || null, true);
   });
-  // The map's place on the page, and its link at the top, stay hidden until here: if anything above failed,
-  // or the first drawing does, the page shows no empty frame and the list carries on without the map.
-  const link = document.querySelector('.jump a[href="#map"]'), reveal = on => { root.hidden = !on; if (link) link.hidden = !on; };
+  // The map's place on the page stays hidden until here: if anything above failed, or the first drawing does, the page
+  // shows no empty frame and the list carries on without the map.
+  const reveal = on => { root.hidden = !on; };
   reveal(true);
   try { fill(); setHidden(hidden); } catch (e) { reveal(false); throw e; }
   document.addEventListener('wbm-index', () => filter(false));    // the list's filters changed

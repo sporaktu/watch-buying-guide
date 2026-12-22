@@ -1,12 +1,12 @@
-// The brand list ("Every brand"): its filters, its rows and their pages, and the data the brand map (map.js) and the
-// floating bar's search read. The data is worked out when this file loads; the list is drawn by init(), when the section
-// first comes near the screen (sections.js). The filters' controls can be drawn sooner, by controls(), for the bar.
+// The brand list ("Every brand"): its filters, its rows and their pages, and the data the brand map (map.js) reads. The data
+// is worked out when this file loads. init() draws the list, on its page and on a brand's own page; the Brand map's page has
+// the filters without the list, drawn by controls().
 import { PICKS } from './picks.js';
-import { $, esc, still, brandSlug, shareBase, SHARE_ICON, shareMeta, shareLink, SITE_BASE, parseSharePath } from './util.js';
+import { $, esc, still, brandSlug, shareBase, SHARE_ICON, shareMeta, shareLink, SITE_BASE } from './util.js';
 import { photoAttrs } from './photo.js';
 import { openShot, openLens, windows } from './windows.js';
 import { pager, readPage, pageText, clampPages } from './pager.js';
-import { setHash, hashOf } from './sections.js';
+import { setAddress, urlOf, listPage } from './sections.js';
 import { data } from './data.js';
 
 // data/brands.json: the price tiers and their rows ([name, country, what it's known for, typical new price, standout
@@ -92,7 +92,7 @@ const SHOWS = [["rec","Recommended"],["desirable","Desirable"],["micro","Microbr
 const SHOW0 = 'rec';   // the list and the map open on the recommended brands; All brands is one click away
 const countries = [...new Set(all.map(x=>x.r[1]))].sort();
 const SIZE = 24;       // brands to a page
-let tier = 'all', sort = 'tier', show = SHOW0, pages = {a: 1, b: 1}, activeBrand = '';
+let tier = 'all', sort = 'tier', show = SHOW0, pages = {a: 1, b: 1};
 try { tier = localStorage.getItem('wbm-tier') || 'all'; } catch(e) {}
 if (!TIERS.some(t => t.id === tier)) tier = 'all';
 const saveTier = () => { try { localStorage.setItem('wbm-tier', tier); } catch(e) {} };
@@ -101,26 +101,28 @@ let tabs, showEl, sortEl, minEl, maxEl, qEl, sel, made = false, listed = false;
 // What the list shows, as the address says it (sections.js). Anything as the page opens is left out.
 const num = s => /^\d+$/.test(s || '') ? s : '';
 export const params = () => ({show: show === SHOW0 ? '' : show, tier: tier === 'all' ? '' : tier, sort: sort === 'tier' ? '' : sort,
-  country: sel.value, min: num(minEl.value), max: num(maxEl.value), q: qEl.value.trim(), page: pageText(pages), brand: activeBrand});
+  country: sel.value, min: num(minEl.value), max: num(maxEl.value), q: qEl.value.trim(), page: listed ? pageText(pages) : ''});
 // A page link always names its page, so the link to page 1 shows page 1 rather than keeping the pages shown now.
-const href = page => hashOf('index', {...params(), page});
+const href = page => urlOf('brands', {...params(), page});
 // Typing in the search box puts it in the address once the reader pauses.
 let writeT = 0;
 function write(later){
   clearTimeout(writeT);
-  if (later) writeT = setTimeout(() => setHash('index', params()), 400); else setHash('index', params());
+  if (later) writeT = setTimeout(() => setAddress(listPage(), params()), 400); else setAddress(listPage(), params());
 }
+const brandUrl = slug => `${SITE_BASE}brand/${encodeURIComponent(slug)}/`;
 function pushBrandPath(slug, push){
-  const target = slug ? `${SITE_BASE}brand/${encodeURIComponent(slug)}/` : `${SITE_BASE}map/`;
-  if (location.pathname === target && !location.hash) return;
+  clearTimeout(writeT);
+  const target = slug ? brandUrl(slug) : urlOf('map', {...params(), page: ''});
+  if (location.pathname + location.search === target && !location.hash) return;
   try {
     if (push) history.pushState({ wbmBrand: slug || '' }, '', target);
     else history.replaceState(history.state, '', target);
   } catch (e) {}
 }
-addEventListener('hashchange', () => clearTimeout(writeT));
+addEventListener('popstate', () => clearTimeout(writeT));
 // A change to the filters starts the list again at its first page.
-function changed(later){ activeBrand = ''; pages = {a: 1, b: 1}; render(); write(later); }
+function changed(later){ pages = {a: 1, b: 1}; render(); write(later); }
 
 // The filters' controls. The floating bar copies them, so they can be drawn before the list itself is.
 export function controls(){
@@ -195,6 +197,9 @@ function render(grow){
   BRAND_INDEX.band = hasMin || hasMax ? [mn, mx] : tier === 'all' ? null : TIERS.find(t => t.id === tier).band;
   BRAND_INDEX.order = order;
   BRAND_INDEX.named = !cmp && tier === 'all';
+  // The way to the same brands on the other page: the list from the map, and the map from the list.
+  const other = $('otherView');
+  if (other) other.href = urlOf(listPage() === 'map' ? 'brands' : 'map', {...params(), page: ''});
   if (listed) rows(order, wide.length - list.length, SHOWS.find(s => s[0] === shown)[1].toLowerCase(), grow);
   document.dispatchEvent(new Event('wbm-index'));
 }
@@ -235,7 +240,6 @@ export const BRAND_INDEX = {
   bySlug(sl){ return all.find(x => brandSlug(x.r[0]) === sl) || null; },
   setBrandParam(x, opts = {}){
     const slug = x ? brandSlug(x.r[0]) : '';
-    activeBrand = slug;
     if (opts.url !== false) pushBrandPath(slug, !!opts.push);
   },
   // Show the page of the list that has a brand the filters keep. Returns its row.
@@ -249,12 +253,12 @@ export const BRAND_INDEX = {
   // Show one brand's row: clear the filters if they hide it (the sort stays), show its page, then scroll to it, focus it
   // and mark it for a moment. Keeps the address bar at /brand/<slug>/.
   reveal(x, quiet, opts = {}){
+    if (!listed) { location.href = brandUrl(brandSlug(x.r[0])); return; }   // the map's page has no list: the brand's own page has both
     if (!this.shown.has(x)) {
       tier = 'all'; show = 'all'; minEl.value = maxEl.value = ''; qEl.value = ''; sel.value = '';
       saveTier(); pages = {a: 1, b: 1}; render();
     }
     const sl = brandSlug(x.r[0]);
-    activeBrand = sl;
     if (opts.url !== false) pushBrandPath(sl, !!opts.push);
     const row = this.page(x);
     if (!row) return;
@@ -268,7 +272,6 @@ export const BRAND_INDEX = {
   revealBySlug(sl, opts = {}){
     const bx = sl ? this.bySlug(sl) : null;
     if (!bx) return false;
-    activeBrand = brandSlug(bx.r[0]);
     document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: bx}));
     this.reveal(bx, opts.quiet, opts);
     return true;
@@ -316,7 +319,7 @@ export function init(){
   });
   render();
 }
-// Show what an address says (#index?show=all&sort=az&page=3). Anything it leaves out is as the page first opens, so a
+// Show what an address says (/brands/?show=all&sort=az&page=3). Anything it leaves out is as the page first opens, so a
 // link shows the same list to everyone who follows it.
 export function apply(q){
   controls();
@@ -328,14 +331,5 @@ export function apply(q){
   minEl.value = num(q.get('min')); maxEl.value = num(q.get('max'));
   qEl.value = q.get('q') || '';
   pages = readPage(q.get('page'));
-  const br = q.get('brand') || '';
-  const bx = br ? BRAND_INDEX.bySlug(br) : null;
-  activeBrand = bx ? brandSlug(bx.r[0]) : '';
   render();
-  if (bx) {
-    setTimeout(() => {
-      document.dispatchEvent(new CustomEvent('wbm-brand-select', {detail: bx}));
-      BRAND_INDEX.reveal(bx, false, { push: false });
-    }, 0);
-  }
 }
