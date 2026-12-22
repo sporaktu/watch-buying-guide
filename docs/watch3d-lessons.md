@@ -164,7 +164,7 @@ A picture is evidence only if you know what drew it.
 
 On the graphics card the browser can show a frame the card has not finished, and then one part is missing from the picture
 at random: a date, the hands' gold, a case side. Waiting longer changes nothing; only a new frame does. In my runs the first
-frame lacked a part in 6 of 6 pages, and in none of 12 once the page called `gl.finish()` straight after drawing.
+frame lacked a part in 6 of 6 pages, and in none of 6 once the page called `gl.finish()` straight after drawing.
 `tools/embeds.mjs` now does that and also asks for three frames in a row that come out the same. A tool that photographs a
 stopped stage needs both; `tools/watch3d-shots.sh` has neither, so look twice when one picture alone shows a hole.
 
