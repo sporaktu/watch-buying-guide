@@ -129,6 +129,10 @@ export function makeFinish(M, renderer) {
   F.steel = steel(M.polished, 'flank', 0.05);       // polished: crown, bezel's wall and chamfers, small bright edges of the head
   F.steelAO = steel(M.polishedAO, 'flank', 0.06);   // the same with vertex colours as shading (needs a color attribute): flanks, bevels
   F.link = steel(M.polishedAO, 'link', 0.06);       // polished sides and rivets of bracelet and clasp (needs a color attribute)
+  // Rivet heads: polished, but the display case's forty lamps in a dome this small read as glitter, where every photograph has
+  // one soft highlight. So they mirror the case's blurred room (needs a color attribute).
+  F.rivet = steel(M.polishedAO, 'link', 0.15);
+  F.rivet.userData.sparkle = { room: 'soft', strength: 1.5 };
   // The opaline dial: matt silver-white with the finest sparkle of grain. room 'soft', strength 1: the display case gives matt
   // parts only 0.56 of its room, and a pale dial goes tan there.
   F.opaline = new THREE.MeshPhysicalMaterial({ name: 'opaline', color: 0xffffff, metalness: 0, roughness: 0.62, specularIntensity: 0.45 });
