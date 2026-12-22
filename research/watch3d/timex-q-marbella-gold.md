@@ -67,6 +67,10 @@ Side, `ref/maker/w3.png` (camera at 3 o'clock, so 12 is on the right): 13.56 px 
 - Links 7.1 apart, 2.8 thick, blocks with rounded corners and a dark V between them. 12 o'clock half: 10 full links and a half
   one. 6 o'clock half: 9 and a half one. The clasp's pins are 13.3 apart, its middle about 3.4 towards 6.
 
+Heights in the dial, `ref/maker/w8.png`: a pinhole camera was fitted to the four bolts (bezel top at 7.05) and the hour squares, and to
+the bolts and the print (two fits, 5 and 6 px off on average, so good to about 0.3 mm). They put the dial at 4.7 to 5.1, the markers' tops at 5.2
+to 5.7, the squares at 5.7 and the cap of the hands at 6.1 to 6.3. The front render's two scales (17.07 and 16.9) put the dial 2.4 below the bezel.
+
 Bracelet, `ref/maker/w1.png`, `w4.png` (17.2 px to the mm at the clasp), `w6.png`: width 20.2 at the case, 15.5 at the clasp, narrowing
 evenly over about eight links. Centre pieces 12.0 wide at the case, 9.75 at the clasp, 5.0 long, each in a window across
 its joint that reaches 2.7 towards the case and 2.8 towards the clasp (measured along the slope of the links, not straight across the

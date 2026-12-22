@@ -48,24 +48,24 @@ export const D = {
   boltHeadR: 0.76,      // [R] round stud
   glassR: 13.1,         // [R]
   glassTop: 7.7,        // [R] flat crystal, 0.65 above the bezel; 9.0 above the back
-  glassUnder: 6.3,      // [E]
+  glassUnder: 6.6,      // [E]
   // --- dial and ring (dial.js) ---
-  dialZ: 3.75,          // [E]
+  dialZ: 4.8,           // [R] 2.25 below the bezel: a camera fitted to the angled photograph gives 4.7 to 5.1, the front render's scales 4.65
   dialR: 11.5,          // [R] the grooved field; the ring's inner edge lies over it at 11.45
-  ringR0: 11.45, ringZ0: 4.0,      // [R] [E] the sloping ring round the dial, inner edge...
-  ringR1: 13.12, ringZ1: 4.75,     // [R] [E] ...and outer edge, under the bezel
+  ringR0: 11.45, ringZ0: 4.92,     // [R] [R] the sloping ring round the dial, inner edge...
+  ringR1: 13.12, ringZ1: 6.08,     // [R] [R] ...and outer edge, under the bezel
   tickR0: 11.65, tickR1: 12.85, tickW: 0.165,     // [R] minute strokes
   tickShortR0: 12.25, tickShortR1: 12.75,         // [R] the two beside 12
   squareR: 12.57, squareS: 0.45,   // [R] a square at every hour
   markerR0: 8.7, markerR1: 12.1, markerW: 1.07,   // [R]
   markerLumeR0: 9.0, markerLumeR1: 11.75, markerLumeW: 0.46, // [R]
   marker12X: 0.68, marker12W: 1.1, marker12LumeW: 0.39,      // [R] the double one: centre lines, width, lume
-  markerTop: 4.4,       // [E] level with the ring where they meet it
+  markerTop: 5.4,       // [R] level with the ring where they meet it
   grooveP: 1.753,       // [R] pitch of the grooves
   grooveY0: 0.65,       // [R] one lies this far below the centre
   grooveW: 0.41,        // [R] the slope under each sharp line
   // --- hands (hands.js): height of each hand's top ---
-  hourZ: 4.85, minuteZ: 5.25, secondsZ: 5.6, capZ: 5.8,      // [E]
+  hourZ: 5.45, minuteZ: 5.8, secondsZ: 6.12, capZ: 6.32,     // [E] but the cap's: 6.1 to 6.3 [R]; each about 0.18 thick
   hourLen: 7.63, hourW: 0.68, hourLume0: 1.5, hourLume1: 7.15,             // [R]
   minuteLen: 11.33, minuteW: 0.7, minuteLume0: 1.75, minuteLume1: 11.0,    // [R]
   secondsLen: 11.1, secondsW: 0.12,                                        // [R] the plain needle
@@ -134,7 +134,7 @@ export function checkDims() {
   need(D.markerLumeR0 > D.markerR0 && D.markerLumeR1 < D.markerR1 && D.markerLumeW < D.markerW, 'the lume leaves its marker');
   need(D.marker12X * 2 > D.marker12W + 0.1, 'the two markers at 12 touch');
   need(D.hourLen < D.markerR0 && D.minuteLen < D.ringR0 + 0.1 && D.secondsLen < D.ringR0, 'a hand is longer than it may be');
-  need(D.markerTop <= D.hourZ - 0.35, 'the hour hand does not clear the markers');
+  need(D.markerTop <= D.minuteZ - 0.35, 'the minute hand does not clear the markers');
   const z = [D.hourZ, D.minuteZ, D.secondsZ, D.capZ];
   for (let i = 1; i < z.length; i++) need(z[i] - z[i - 1] >= 0.19, 'two hands are closer than 0.2 mm');
   need(D.glassUnder - D.capZ >= 0.2, 'under 0.2 mm between the hands and the crystal');
