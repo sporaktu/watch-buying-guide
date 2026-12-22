@@ -81,9 +81,12 @@ The numerals, print, date and logo do not glow.
   bright room with a dark line, the clasp's blades a darker shop, the lugs a white ceiling with a dark place beside the viewer
   (the black reflection by the collar on Omega's front picture). In the kit's studio alone they went slate grey or black.
 - **The dial's lamps are held down** (`calm` in `finish.js`), so it keeps its silver as the watch turns.
+- **The blackened hands and markers cannot mirror a lamp's box at full strength** (`ceiling` in `finish.js`): without that, the slope
+  facing the lamp went white against the silver dial and the minute hand looked half as wide.
+- **The fine print is read one step sharper than the graphics card would choose** (`crisp`): from the Front view the script had
+  gone salmon and the black lines grey.
 - Crystal: two thin additive shells, no refraction.
 - The rehaut's light is partly painted: darker at the dial and under 12, lighter at its top edge, as on Omega's front picture.
-- The two halves of a clasp end piece's brushed bar meet without the usual hairline, because they are one piece on the watch.
 - The crystal throws back about a sixth of what the kit's does, for its two-sided coating: at the kit's strength it veiled the
   pale dial when tipped.
 - The minute track, print, brushing and the movement's waves are painted textures; grooves, markers, logo, bridges, screws and

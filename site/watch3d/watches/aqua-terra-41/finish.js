@@ -20,6 +20,18 @@ export function calm(material, keep, key) {
   return material;
 }
 
+/** A ceiling on what a material mirrors: dim reflections stay as they are, a lamp's box can never burn past `top`. */
+export function ceiling(material, top, key) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => {
+    if (before) before.call(material, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  { vec3 g = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular *= ${top.toFixed(3)} / (${top.toFixed(3)} + max(g.r, max(g.g, g.b))); }`);
+  };
+  material.customProgramCacheKey = () => `aqua-terra-ceiling-${key}-${top}`;
+  return material;
+}
+
 /**
  * Fine print seen from a distance: the texture is read from a sharper level than the card would choose, or lines a tenth of a
  * millimetre wide fade into the silver and the orange turns salmon. Close up nothing changes. Call it after calm().
@@ -84,6 +96,8 @@ export function makeFinish(M, renderer) {
   const black = keep(new THREE.MeshPhysicalMaterial({ color: 0x55555a, metalness: 1, roughness: 0.16 }));
   const blackBrushed = keep(M.brushed.clone());
   blackBrushed.color.set(0x56565a); blackBrushed.roughness = 0.38;
+  // Without a ceiling the slope that faces a soft box goes white against the silver dial and the hand looks half as wide.
+  calm(ceiling(black, 0.12, 'black'), 0.2, 'black'); calm(ceiling(blackBrushed, 0.2, 'black-brushed'), 0.4, 'black-brushed');
   // The seconds hand: orange lacquer.
   const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xd3680e, metalness: 0, roughness: 0.4, specularIntensity: 0.35, clearcoat: 0.1, clearcoatRoughness: 0.2 }));
   // White Super-LumiNova by day, blue at night: the only lume on the watch.
