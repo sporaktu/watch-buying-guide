@@ -61,7 +61,7 @@ export async function buildHands({ F, lcd }) {
   const day = dayPointer(F);
   // The day hand jumps, and the flat dial can only turn a hand steadily: there it is seven still ones, each switched on for its own day.
   const days = D.dayAngles.map((a, i) => { const o = day.clone(); o.rotation.z = -a * DEG; o.name = `day hand ${'SMTWTFS'[i]}${i}`; o.visible = false; o.userData.shown = { of: 'day', on: '0000000'.slice(0, i) + '1' + '0000000'.slice(i + 1) }; return o; });
-  group.add(...((lcd && lcd.pieces) || []), ...days, hour, minute);
+  group.add(...((lcd && lcd.pieces) || []), ...days, hour, minute, cap);      // the flat dial lays them on each other in this order: the cap last
 
   const tick = (date, dt, camera, state) => {
     const s = date.getHours() * 3600 + date.getMinutes() * 60 + date.getSeconds() + date.getMilliseconds() / 1000, t = state && state.flat ? s : Math.floor(s / STEP) * STEP;
@@ -69,5 +69,5 @@ export async function buildHands({ F, lcd }) {
     const n = date.getDay(), isFlat = !!(state && state.flat);
     day.rotation.z = -D.dayAngles[n] * DEG; day.visible = !isFlat; days.forEach((o, i) => { o.visible = isFlat && i === n; });
   };
-  return { group, also: [cap, day], tick };
+  return { group, also: [day], tick };
 }
