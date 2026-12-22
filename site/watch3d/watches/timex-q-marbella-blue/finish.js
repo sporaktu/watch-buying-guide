@@ -10,7 +10,7 @@ export const COL = {
   lume: 0xdbd9ba,      // the lume by day, pale yellow green: (199,197,166) flat, (218,216,190) on the wrist
 };
 /** The lume by night. [E] No picture shows it glowing: Timex calls it Luminant, and its watches with it glow green. */
-export const GLOW = '#6dffa0';
+export const GLOW = '#58f07e';
 
 /**
  * STATED TRICK: polished steel that never goes black. The page's rooms are nearly black between the lamps, and a flat facet that
