@@ -72,8 +72,27 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   const glare = 0.2, steel = 0xdedbd3, GOLD = { pink: [0xffc69e, 1.58], yellow: [0xffd08b, 1.26] }, LETTER = { pink: [0xffd9b8, 1.95], yellow: [0xffe6b4, 1.7] }, EDGE = { pink: [0x6e3f20], yellow: [0x66491c] }, yellow = V.rotor === 'yellow';
   const calm = (m, color, k) => { const c = tinted(m, color); c.normalScale = new THREE.Vector2(k, k); return c; };
   const mirror = (m, color) => Object.assign(tinted(m, color), { vertexColors: true });   // with walled() below
+  /**
+   * The maker's stripes climb across each band and drop sheer at its edge: 115 to 230 of 255 in the picture. The kit's
+   * hollow gives about half of that and moves with the light; the rest is laid into the metal here.
+   */
+  const sawtooth = (m, { width, deg, edge }) => {
+    const kit = m.onBeforeCompile, key = m.customProgramCacheKey(), n = [-Math.sin(deg * DEG), Math.cos(deg * DEG)].map(x => (x / width).toFixed(6));
+    m.onBeforeCompile = (shader, renderer) => {
+      kit.call(m, shader, renderer);
+      shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaw;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSaw = position.xy;');
+      shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSaw;').replace('#include <color_fragment>', `#include <color_fragment>
+{
+  float u = dot( vSaw - vec2( ${edge.map(x => x.toFixed(4)).join(', ')} ), vec2( ${n.join(', ')} ) ), px = max( fwidth( u ), 1e-5 ), f = fract( u );
+  float ramp = mix( 1.0 - f, f / px, 1.0 - smoothstep( 0.0, px, f ) );   // the drop, one pixel wide
+  diffuseColor.rgb *= mix( mix( 0.56, 1.1, clamp( ramp, 0.0, 1.0 ) ), 0.83, smoothstep( 0.2, 0.6, px ) );
+}`);
+    };
+    m.customProgramCacheKey = () => `${key}-sawtooth`;
+    return m;
+  };
   const mats = {
-    stripes: keep(K.stripes({ width: S.STRIPE.width, angle: S.STRIPE.deg * DEG, centre: S.STRIPE.edge, dish: 0.24, arc: 0.9, color: steel, roughness: 0.27, relief: 0.055, tone: 0.15, glare })),
+    stripes: sawtooth(keep(K.stripes({ width: S.STRIPE.width, angle: S.STRIPE.deg * DEG, centre: S.STRIPE.edge, dish: -0.26, arc: 0.9, color: steel, roughness: 0.27, relief: 0.07, tone: 0.2, glare })), S.STRIPE),
     perlage: keep(K.perlage({ pitch: 0.74, spot: 0.64, color: 0xd6d3cc, glare })),
     grain: keep(K.grain({ color: steel, ownCentre: true, glare })),
     rays: keep(K.sunburst({ rays: 420, color: 0xccc9c2, ownCentre: true, glare, tone: 0.2 })),
@@ -83,7 +102,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
     giltWall: keep(new THREE.MeshPhysicalMaterial({ color: 0x8a5732, metalness: 1, roughness: 0.32 })),
     cut: keep(new THREE.MeshPhysicalMaterial({ color: 0x4b4d52, metalness: 1, roughness: 0.35 })),
   };
-  mats.ruby.color.set(0xa40d58); mats.ruby.emissive.set(0x3c0320);
+  Object.assign(mats.ruby, { envMapIntensity: 0.9, specularIntensity: 1, clearcoat: 0.6 }); mats.ruby.color.set(0xa8407a); mats.ruby.emissive.set(0x3a0a26);   // purple rather than red, as pictured
   const lists = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const add = (g, mat, name, to = calibre) => { const m = new THREE.Mesh(g, mat); m.name = name; to.add(m); return m; };
   const join = (l) => merge(l.map(loose));
@@ -142,7 +161,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   // ---- the striped bridge: jewels in their countersinks, the brand's name
   const fourthWell = ring(1.5, AT.fourth, 40);
   put(plate(S.BRIDGE, { holes: [...S.JEWELS.map(([at, , r]) => ring(r, at, 40)), fourthWell], z0: Z.bridgeFoot, z1: Z.bridge, bevel: 0.1, holeBevel: 0.12 }), 'stripes');
-  for (const [at, r, sunk, pivot] of S.JEWELS) { lists.steel.push(washer(sunk + 0.02, r - 0.03, Z.bridge - 0.2, at, 32)); stone(at, r, Z.bridge - 0.06, pivot); }
+  for (const [at, r, sunk, pivot] of S.JEWELS) { lists.steel.push(washer(sunk + 0.02, r - 0.03, Z.bridge - 0.2, at, 32)); gap(washer(r + 0.06, r - 0.02, Z.bridge - 0.192, at, 32)); stone(at, r, Z.bridge - 0.06, pivot); }
   for (const [at, r] of S.PINS) { gap(disc(r + 0.05, Z.bridge + 0.005, at, 24)); const p = plate(ring(r, at, 24), { z0: Z.bridge - 0.02, z1: Z.bridge + 0.06, bevel: 0.04 }); lists.steel.push(p.top, p.edge); }
   { const w = engraved(wordmark(onArc(S.WORDS.bridge)), Z.bridge); lists.gilt.push(...w.floor); lists.giltWall.push(...w.wall); }
 
