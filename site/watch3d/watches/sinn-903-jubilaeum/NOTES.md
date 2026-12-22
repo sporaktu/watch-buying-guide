@@ -144,7 +144,7 @@ away from every lamp at mid-grey instead of black.
 
 ## Measures
 
-3,831 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
+3,832 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
 17 textures; on the cordovan strap 473,450, 150 and 21.
 
 | Part | Triangles, without the shadow pass | Meshes |
