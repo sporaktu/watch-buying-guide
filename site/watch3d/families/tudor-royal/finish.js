@@ -27,10 +27,11 @@ function makeGold(M) {
   const flat = facet.clone(), rib = facet.clone();
   flat.roughness = 0.40; flat.color.multiplyScalar(1.5); flat.emissiveIntensity = 4.8;   // [E] tuned to the front picture: flats (255,220,149) to (255,240,194) [R]
   rib.roughness = 0.27; rib.color.set(GOLD).multiplyScalar(1.6); rib.emissiveIntensity = 0.8; rib.vertexColors = true;   // [E] so too: ribs (180,154,98) on average, dark lines (96,67,7) [R]
-  return { polished: tint(M.polished, 1.2, 1), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet, flat, rib };
+  return { polished: tint(M.polished, 1.2, 1), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet, flat, rib, numeral: facet };
 }
 
-/** The same places in steel: the polish mirrors this watch's own light room, the cut faces keep the kit's lamps and a grey floor. */
+/** The same places in steel: the polish mirrors this watch's own light room, the cut faces keep the kit's lamps and a grey floor.
+ *  numeral: the applied numerals' flat faces, greyer than the hands [R]. */
 function makeSteel(M, rooms) {
   const cut = (hex, rough, floor) => {
     const c = M.polished.clone();
@@ -38,9 +39,10 @@ function makeSteel(M, rooms) {
     c.emissive.set(0xffffff); c.emissiveIntensity = floor;
     return c;
   };
+  const flat = cut(0xe4e2de, 0.40, 0.36);     // [R] the bezel's flats, neutral grey from 208 to 237 all round, never burnt out
   const rib = cut(0xe4e6e8, 0.27, 0.03);
   rib.vertexColors = true;
-  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: brightSteel(M.polishedAO, rooms), facet: cut(0xf4f5f6, 0.36, 0.12), flat: cut(0xffffff, 0.40, 0.42), rib };
+  return { polished: brightSteel(M.polished, rooms), satin: litSteel(M.satin, LINK_FLOOR), polishedAO: brightSteel(M.polishedAO, rooms), facet: cut(0xf4f5f6, 0.36, 0.12), flat, rib, numeral: cut(0xc8c8c8, 0.36, 0.08) };
 }
 
 /** One set of each metal, shared by the parts: a part that wants another shade clones first. */

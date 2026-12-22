@@ -468,7 +468,7 @@ export default (size) => {
     add('dial underside', new THREE.CircleGeometry(D.dialR + 0.05, 64).translate(0, 0, D.discZ - 0.1), M.gasket);
 
     // --- the applied markers: numerals, or sticks with a lume dot at every hour
-    if (roman) add('numerals', numerals(), metal.facet, true);
+    if (roman) add('numerals', numerals(), metal.numeral, true);
     else {
       const z0 = D.dialZ - 0.05, wall = D.dialZ + STICK_WALL;
       // cut facets in the soft-sheened metal: a true mirror this small shows only a lamp or the black room
