@@ -18,9 +18,68 @@
  },
  "benchmarks": [
   {"id": "op41", "name": "Rolex Oyster Perpetual 41", "ref": "green dial, ref. 124300-0005", "version": "v1", "intro": "Every model gets the same brief, the same reference photos and the same method, and builds the same watch. A reviewer photographs each build from the same ten angles, compares it with the photos of the real watch and sends back up to four rounds of fixes. The scores are that reviewer’s judgement; the times and counts are measured."},
-  {"id": "other", "name": "Other model builds", "intro": "Two more watches built by other models, each from its own brief. They aren’t the same task, so they aren’t scored or ranked against anything."}
+  {"id": "other", "name": "Other model builds", "intro": "Three more watches, each built from its own brief. They aren’t the same task, so they aren’t scored or ranked against anything."}
  ],
  "runs": [
+  {
+   "id": "datejust-claude-opus-56",
+   "benchmark": "other",
+   "watch": "datejust-36-126233",
+   "model": "Claude Opus 5.6",
+   "agent": "claude",
+   "effort": "extra high",
+   "brief": null,
+   "date": "2026-12-21",
+   "pr": 78,
+   "commits": {
+    "first": "3926df90e",
+    "final": "ed0a266af"
+   },
+   "firstPrMinutes": 90,
+   "fixRounds": 1,
+   "totalMinutes": 138,
+   "triangles": 747772,
+   "drawCalls": 89,
+   "warnings": 0,
+   "loadSeconds": 1.4,
+   "stalls": 0,
+   "restarts": 0,
+   "notes": "Claude Opus 5.6 led and wrote the shared files; eight helpers, six on Opus 5.6 and two on Sonnet 5.6, each built one file. The first pull request was opened as a draft; one correction to the weight of the dial’s print followed it. The fix round, done by the lead alone, brightened the steel and the gold links and refitted the bracelet’s curve.",
+   "faults": [
+    "The bracelet still curls down a little sooner than in the maker’s picture",
+    "The dark line across each lug sits further from the tip than in the maker’s picture",
+    "The sunray’s bright and dark sectors are not quite where the maker’s picture has them",
+    "The clasp’s side walls are lower than a photograph suggests"
+   ]
+  },
+  {
+   "id": "op41-claude-opus-56",
+   "benchmark": "op41",
+   "watch": "oyster-perpetual-41-opus56",
+   "model": "Claude Opus 5.6",
+   "agent": "claude",
+   "effort": "extra high",
+   "brief": "v0.1",
+   "date": "2026-12-21",
+   "pr": 75,
+   "commits": {"first": "b424bf7cc", "final": "14ad62895"},
+   "firstPrMinutes": 55,
+   "fixRounds": 3,
+   "totalMinutes": 205,
+   "triangles": 825822,
+   "drawCalls": 141,
+   "warnings": 0,
+   "loadSeconds": 2.1,
+   "stalls": 0,
+   "restarts": 0,
+   "scores": {
+    "first": {},
+    "final": {}
+   },
+   "scoredBy": null,
+   "notes": "Started at 15:09 and opened its pull request, still a draft, at 16:04 US Eastern time. One lead planned the watch and checked the pictures, and seven helper agents each built one part. The lead made the fixes from all three reviews alone. The scores are left out until the review is done.",
+   "faults": ["The serial number inside the dial ring and any engraving inside the clasp are missing", "The inside of the clasp was built without a photo of a real one", "The bracelet bends harder at a few joints than the rest, up to 33 degrees by an estimated limit, to keep the clasp level between seven links and five", "The dial is one even green, where Rolex’s picture darkens toward 6", "The upper lugs and first links are paler and flatter than in Rolex’s picture"]
+  },
   {
    "id": "op41-gemini-helium",
    "benchmark": "op41",
