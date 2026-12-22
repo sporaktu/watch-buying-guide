@@ -8,6 +8,7 @@
 // the grain (kit/geo.js), or the part comes out flat black.
 import * as THREE from '../../vendor/three.module.js';
 import { makeTitanium } from '../../kit/materials.js';
+import { BrushedMaterial } from '../../kit/brushed.js';
 
 /** Colours sampled off Sinn's own pictures (medians of lit areas), sRGB; research/watch3d/sinn-903-jubilaeum.md. */
 export const COL = {
@@ -106,18 +107,21 @@ function lifted(m) {
 export function makeFinish(M, renderer) {
   const F = {};
   // --- titanium. The brushed and the blasted parts are the kit's (makeTitanium). Its colour and sheen are set for matt
-  // grade 2; this case is grade 5, whose satin is paler and catches more light, so those two are set to Sinn's pictures.
+  // grade 2; this case is grade 5, whose satin is paler and catches more light, so the satin is set to Sinn's pictures.
   // The kit has no polished titanium: that one is this watch's own.
   const T = makeTitanium(M);
   F.tiPolished = new THREE.MeshPhysicalMaterial({ color: COL.tiPolished, metalness: 1, roughness: 0.075 });
   F.tiPolishedAO = F.tiPolished.clone(); F.tiPolishedAO.vertexColors = true;
-  F.tiSatin = T.satin; F.tiSatinAO = T.satinAO;
-  for (const m of [F.tiSatin, F.tiSatinAO]) { m.color.set(COL.tiSatin); m.metalness = 1; m.roughness = 0.36; }
+  // Drawn by the kit's brushed class, which mirrors the room softly and drawn out across the grain: satin, not matt.
+  F.tiSatin = new BrushedMaterial().copy(T.satin);
+  F.tiSatin.color.set(COL.tiSatin); F.tiSatin.metalness = 1; F.tiSatin.roughness = 0.27; F.tiSatin.anisotropy = 0.5;
+  F.tiSatin.normalScale.set(0.2, 0.2);              // that class shows the scratches more: at the kit's 0.4 they looked like wood
+  F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
   const room = renderer ? tent(renderer) : null;                                                        // none in node
   if (room) for (const m of [F.tiPolished, F.tiPolishedAO, F.tiSatin, F.tiSatinAO]) m.envMap = room.texture;
   for (const m of [F.tiSatin, F.tiSatinAO]) {
     m.envMapIntensity = 0.72;                       // satin stands a step below the polished parts...
-    m.userData.sparkle = { strength: 0.8 };         // ...and the display-case light, which has its own balance, is given that back
+    m.userData.sparkle = { room: 'sharp', strength: 0.8 };   // ...and the display-case light, which has its own balance, is given that back
   }
   neutral(F.tiSatin); neutral(F.tiSatinAO); F.neutral = neutral;
   for (const m of [F.tiPolished, F.tiPolishedAO]) lifted(m).userData.sparkle = { room: 'sharp', strength: 1.8 };

@@ -17,8 +17,9 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-903-jubilaeum`, started 2026-12
 - The task asked whether the back is glass. It is, so the movement is built as parts.
 - The slide-rule ring has no crown of its own: the scalloped bezel carries it round.
 - The brushed and blasted titanium are the kit's `makeTitanium(M)`. Its colour and sheen are set for matt grade 2. This watch
-  is grade 5, whose satin is paler and brighter in Sinn's pictures, so `finish.js` sets those two on what the kit returns.
-  Both versions were rendered side by side in both lights. The kit has no polished titanium, so that finish is this watch's own.
+  is grade 5, whose satin is paler and brighter in Sinn's pictures, so `finish.js` sets those two on what the kit returns, and
+  draws it with the kit's `BrushedMaterial`, which mirrors the room softly across the grain. Each version was rendered beside
+  the one before in both lights. The kit has no polished titanium, so that finish is this watch's own.
   All of the titanium mirrors a pale, colourless room of its own in the studio light (`tent` in `finish.js`), as Sinn photographs
   it: in the kit's studio, dark between its lamps, the polished lugs went black.
 
@@ -128,7 +129,8 @@ away from every lamp at mid-grey instead of black.
 
 ## Known faults
 
-- In the display-case light the lugs' faces towards 6 are dark grey seen straight on: no lamp stands where they look.
+- In the display-case light the lugs' faces towards 6 are mid-grey seen straight on, (96, 93, 89), where Sinn's studio picture has
+  them pale: no lamp stands where they look.
 - The sub-dials' darkest sectors are lighter than Sinn's, (130, 129, 127) against (109, 105, 102). The crystal's edge is slightly bluer,
   and the red slightly brighter in the studio light.
 - The crown's dome mirrors the stage's separate lamps where Sinn's picture shows one soft gradient.
@@ -141,7 +143,7 @@ away from every lamp at mid-grey instead of black.
 
 ## Measures
 
-3,798 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
+3,826 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
 17 textures; on the cordovan strap 473,450, 150 and 21.
 
 | Part | Triangles, without the shadow pass | Meshes |
@@ -191,5 +193,4 @@ dial 0,0,78,0,0,6 · the 12 0,0,30,0,11,6 · script 20,20,30,0,5.5,6 · hands' c
 
 ## Not checked
 
-Firefox, Safari and a phone. How it looks once the brushed-steel change (pull request 92) is on main. The colours were set for the
-display-case light too, which pull request 88 makes the default, but the final six views are in today's default light.
+Firefox, Safari and a phone.
