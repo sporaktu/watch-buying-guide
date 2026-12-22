@@ -236,11 +236,18 @@ export function freeGroup(group, shared, own) {
  *                watch's options are then those of all its sizes, with the size as the first choice (kit/family.js)
  *        onSizing: called with true when another size starts to be built in place of the one showing, and with false when
  *                that has ended, whatever came of it. onModel follows, as for any other choice
+ *        onWant: called with { id, strap } or { id, ref } as soon as another strap or model is asked for, whoever asked, and
+ *                with null once it is on the watch or came to nothing: what is said about the watch can follow the choice
+ *                at once, before the new parts are built
  *        watchList: { items: [{ id, name, also? }], onPick(id) }, the watches the reader can switch to in full screen: a list
  *                of their names with previous and next buttons, on a row above the buttons, and the left and right
  *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
  *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none. also:
  *                the ids of other watches the same line stands for (a family's other sizes).
+ *                words(id), if given, is a watch's entry in that list in place of its name, and label(id, worn) a few words
+ *                about what the watch showing wears (worn: { ref, strap }), put after the list's own name: its price. Both are
+ *                asked again when the document gets a wbm-prices event.
+ *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen options picker
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
@@ -851,6 +858,7 @@ export async function mount(container, options = {}) {
     }
     let syncList = () => {};   // (name, turning): the full-screen view list names this view, or '' turned by hand
     let syncWatch = () => {};  // (id): the full-screen watch list names this watch
+    let syncPrice = () => {};  // the price over that list follows the watch showing and what it wears
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
     let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
     let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
@@ -1111,6 +1119,10 @@ export async function mount(container, options = {}) {
         }, (err) => { broken(err); return false; }),
         worn: () => (current && current.model ? current.model() : null),
         onClose: () => choose(false),
+        priceOf: (ref) => {   // of the size the reference is one of
+          const m = current && current.options && current.options.model(ref);
+          return m && typeof options.priceOf === 'function' ? options.priceOf(m.watch || current.about.id, { ref }) : '';
+        },
       });
       const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Options', title: 'Options of the watch', name: 'Options of the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
@@ -1166,12 +1178,22 @@ export async function mount(container, options = {}) {
         };
         const prev = tile(row, { act: () => stepWatch(-1), hint: '←', icon: 'previous', label: 'Previous', title: 'Previous watch', name: 'Previous watch' });
         prev.setAttribute('aria-keyshortcuts', 'ArrowLeft');
-        row.append(field('Watch', pick));
+        const pickField = field('Watch', pick);
+        row.append(pickField);
         const next = tile(row, { act: () => stepWatch(1), hint: '→', icon: 'next', label: 'Next', title: 'Next watch', name: 'Next watch' });
         next.setAttribute('aria-keyshortcuts', 'ArrowRight');
         listen(pick, 'change', () => ask(pick.value));
         ui.prepend(row);
         syncWatch = (id) => { const w = wl.find(x => x.id === id || (x.also && x.also.includes(id))); if (w) pick.value = w.id; };
+        // What the watch showing costs as it is worn, after the list's name; and the entries' own words.
+        const { words, label } = options.watchList, said = (f, ...a) => (typeof f === 'function' && f(...a)) || '';
+        syncPrice = () => {
+          const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
+          pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
+        };
+        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); };
+        rename();
+        listen(document, 'wbm-prices', rename);
         watchRow = row;
       }
       // Share, or Copy link where the browser cannot share. The page's act() writes "Link copied" in the label for a moment.
@@ -1209,7 +1231,7 @@ export async function mount(container, options = {}) {
         ui.style.width = side ? `${side.panel}px` : '';
         more.hidden = !full.on;
         if (watchRow) watchRow.hidden = !full.on;
-        syncKeys(); syncStraps(); nameShare();
+        syncKeys(); syncStraps(); syncPrice(); nameShare();
         syncOptions(true);
         leaveRoom();
         if (reframe() && ready && !raf && !disposed) redraw();
@@ -1778,6 +1800,7 @@ export async function mount(container, options = {}) {
       canvas.setAttribute('aria-label', mod.about.label);
       syncWatch(id);
       syncStraps();
+      syncPrice();
       syncOptions(true);
       if (full.on) reframe();   // the picker, if open, has closed for a watch with no options
       if (full.on && !keep) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
@@ -1811,13 +1834,24 @@ export async function mount(container, options = {}) {
       return job;
     }
 
+    // The strap or model on its way to the watch showing, or null: its price shows from the moment it is asked for.
+    let wanted = null;
+    function want(what) {
+      wanted = what;
+      syncPrice();
+      if (typeof options.onWant === 'function') options.onWant(what);
+      return what;
+    }
+
     // Another strap for the watch showing: the watch swaps it; the stage draws a frame and brings the report up to date.
     // A strap swap that throws stops and frees the watch, as an error in its tick does.
     async function setStrap(id) {
       const was = current;
       if (!was || !was.setStrap || !was.straps.some(t => t.id === id)) return false;
       if (was.strap() === id) { syncStraps(); return true; }
-      const done = await was.setStrap(id);
+      const mine = want({ id: was.about.id, strap: id });
+      let done;
+      try { done = await was.setStrap(id); } finally { if (wanted === mine) want(null); }
       if (!done || was !== current || disposed) return false;
       refit(was);
       return true;
@@ -1830,6 +1864,7 @@ export async function mount(container, options = {}) {
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
+      syncPrice();
       syncOptions();
     }
 
@@ -1844,12 +1879,13 @@ export async function mount(container, options = {}) {
       const ticket = ++modelTicket;
       if (!was.changing && was.model() === to.ref) { syncOptions(); return true; }
       const late = () => ticket !== modelTicket || was !== current || disposed;
+      const mine = want({ id: was.about.id, ref: to.ref });
       let done;
       was.changing++;
       try { done = await was.setModel(to); } catch (err) {
         if (!late()) throw err;
         console.warn(`The 3D watch could not be made a ${ref}, which was no longer wanted.`, err);
-      } finally { was.changing--; }
+      } finally { was.changing--; if (wanted === mine) want(null); }
       if (!done || late()) return false;
       refit(was);
       return true;

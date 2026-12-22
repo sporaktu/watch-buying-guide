@@ -27,7 +27,7 @@ The first benchmark is `op41`: the Rolex Oyster Perpetual 41, green dial, ref. 1
 - **The cameras.** Ten views set by number. The playbook's own six named views aren't used for scoring, because a build
   may move them.
 
-**Versions.** The current version is v1. A change to the brief, `set.json` or the playbook makes a new version, and
+**Versions.** The current version is v2 (v1 had no run). A change to the brief, `set.json` or the playbook makes a new version, and
 results are only compared within one. `node tools/data.mjs --check` fails when one of the three changes without it:
 
 ```sh

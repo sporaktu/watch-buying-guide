@@ -72,10 +72,11 @@ function sizeWords(id) {
 /**
  * Opens the view over the page.
  * @param {{ watches: { id: string, name: string, sizes?: { watch: string, name: string }[] }[], families: object[],
- *           nameOf(id): string, ask: object, adding?: boolean, classic: boolean,
+ *           nameOf(id): string, prices(): object | null, ask: object, adding?: boolean, classic: boolean,
  *           glare: boolean, time?: string, date?: string, reducedMotion: boolean,
  *           onAddress(first: string, query: string): void, onLeave(): void, share(button, host): void }} page
  *        watches: the ones the list offers, a family (families, as the stage's) once, with its sizes; ask: as readCompare gives it; adding: open the list at once
+ *        prices: the words of js/watch-prices.js, or null until they are there (the document then gets a wbm-prices event)
  *        onAddress: something the address holds has changed; onLeave: the reader has left (the view is gone by then)
  * @returns {Promise<{ close(): void, report(): object }>}
  */
@@ -121,13 +122,22 @@ export async function openCompare(page) {
     const sizes = w.sizes && w.sizes.length > 1 ? w.sizes : null, line = sizes && el('div', 'cmp-fam', el('span', '', w.name));
     for (const s of sizes || [{ watch: w.id, name: w.name }]) {
       const b = button('', `${w.name}, ${s.name}`, () => addWatch(s.watch), el('span', '', s.name));
-      b.append(el('small', '', sizes ? sizeWords(s.watch).replace(/^[\d.]+ mm · /, '') : sizeWords(s.watch))); b.removeAttribute('title');
+      const cost = el('small', 'cmp-cost');
+      b.append(cost, el('small', '', sizes ? sizeWords(s.watch).replace(/^[\d.]+ mm · /, '') : sizeWords(s.watch))); b.removeAttribute('title');
       if (sizes) line.append(b); else b.removeAttribute('aria-label');
-      rows.push({ b, line, text: plain(sizes ? `${w.name} ${s.name}` : w.name) });
+      rows.push({ b, line, id: s.watch, cost, text: plain(sizes ? `${w.name} ${s.name}` : w.name) });
     }
     lines.push(line || rows[rows.length - 1].b);
   }
   found.append(...lines);
+  /** What each watch in the list costs, and whether it can be changed. */
+  function priceList() {
+    const P = page.prices();
+    if (P) for (const r of rows) r.cost.textContent = [P.price(r.id), P.choices(r.id) && `Customizable: ${P.choices(r.id)}`].filter(Boolean).join(' · ');
+  }
+  priceList();
+  const onPrices = () => { priceList(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
+  document.addEventListener('wbm-prices', onPrices);
   const filter = () => {
     const words = plain(find.value).split(/\s+/);
     for (const r of rows) r.b.hidden = !words.every(x => r.text.includes(x));
@@ -151,7 +161,7 @@ export async function openCompare(page) {
   function close() {
     if (closed) return;
     closed = true;
-    watcher.disconnect(); document.removeEventListener('keydown', onKey);
+    watcher.disconnect(); document.removeEventListener('keydown', onKey); document.removeEventListener('wbm-prices', onPrices);
     document.removeEventListener('visibilitychange', run); document.removeEventListener('fullscreenchange', syncFull);
     if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
     bench?.dispose();
@@ -171,7 +181,7 @@ export async function openCompare(page) {
     const s = el('select', 'cmp-opt'); s.setAttribute('aria-label', `Strap of the ${page.nameOf(seat.id)}`);
     for (const t of seat.straps) { const o = el('option', '', t.name); o.value = t.id; s.append(o); }
     s.value = seat.strap;
-    s.addEventListener('change', () => bench.change(seat, { strap: s.value }).then(() => {
+    s.addEventListener('change', () => change(seat, { strap: s.value }).then(() => {
       const had = document.activeElement === s, mine = s.parentElement;
       dressed(seat); sync();
       if (had && !closed) refocus(mine?.querySelector('select'));
@@ -180,11 +190,11 @@ export async function openCompare(page) {
   }
   function makeParts(seat) {
     const drop = () => removeWatch(seat), dropT = button('cmp-lb', 'Remove', drop, 'Remove'), dropR = button('cmp-lb', 'Remove', drop, 'Remove');
-    const head = () => ({ title: el('b'), what: el('span', 'cmp-what'), size: el('span', 'cmp-size'), wear: el('span', 'cmp-wear') });
+    const head = () => ({ title: el('b'), what: el('span', 'cmp-what'), cost: el('span', 'cmp-price'), size: el('span', 'cmp-size'), wear: el('span', 'cmp-wear') });
     const t = head(), r = head();
     const turnOne = button('cmp-lb', 'Turn slowly', () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
     const ring = el('div', 'cmp-ring'), wait = el('p', 'cmp-wait', 'Waiting'), bar = el('div', 'cmp-mm', el('span'));
-    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.size), t.wear, turnOne, dropT), ring, wait, bar);
+    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), t.wear, turnOne, dropT), ring, wait, bar);
     tile.tabIndex = 0; tile.setAttribute('role', 'group');
     const eye = button('cmp-eye', 'Show', () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
     const style = choice('How it is drawn', STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
@@ -192,7 +202,7 @@ export async function openCompare(page) {
     const pct = el('output');
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
     const dot = el('i', 'cmp-dot');
-    const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.size)),
+    const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.cost, r.size)),
       el('div', 'cmp-ctl', eye, r.wear, dropR), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
     return { tile, row, t, r, turnOne, drops: [dropT, dropR], ring, wait, bar, eye, style, range, pct, dot, picker: null };
   }
@@ -206,14 +216,30 @@ export async function openCompare(page) {
     for (const d of p.drops) label(d, `Remove the ${name}`);
     label(p.style.el, `How the ${name} is drawn`); label(p.range, `Opacity of the ${name}`);
   }
-  /** The label's lines: what the watch wears. */
+  /** The label's lines and its choices, for what the watch wears. */
   function wears(seat, p) {
-    called(seat);
-    const model = seat.sold && seat.sold.model(seat.ref), strap = seat.straps && seat.straps.find(s => s.id === seat.strap);
-    for (const h of [p.t, p.r]) {
-      h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
-      h.wear.replaceChildren(wear(seat));
-    }
+    called(seat); told(seat);
+    for (const h of [p.t, p.r]) h.wear.replaceChildren(wear(seat));
+  }
+  /** The watch a reference is one of: the seat's own, or another size of its family. */
+  const soldBy = (seat, ref) => { const m = seat.sold && seat.sold.model(ref); return (m && m.watch) || seat.id; };
+  /** What the watch costs as it is worn, under its name. Before it is built, as it was asked for. */
+  function cost(seat) {
+    const p = ui.get(seat), P = page.prices(), worn = seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap, ...seat.want } : { ref: seat.asked, ...seat.want };
+    const text = P ? P.label(soldBy(seat, worn.ref), worn, most < 3) : '';   // fewer words on a phone
+    for (const h of [p.t, p.r]) h.cost.textContent = text;
+  }
+  /** Under the name: the reference or strap the watch wears, or is about to, and its price. */
+  function told(seat) {
+    const p = ui.get(seat), worn = { ref: seat.ref, strap: seat.strap, ...seat.want };
+    const model = seat.sold && seat.sold.model(worn.ref), strap = seat.straps && seat.straps.find(s => s.id === worn.strap);
+    for (const h of [p.t, p.r]) h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model, 'size')}` : strap ? strap.name : '';
+    cost(seat);
+  }
+  /** Another model or strap for a watch: its label follows at once, before the new parts are built. */
+  function change(seat, worn) {
+    seat.want = worn; told(seat);
+    return bench.change(seat, worn).finally(() => { if (seat.want === worn) { seat.want = null; if (ui.has(seat)) told(seat); } });
   }
   /** The watch has been built, or wears something else: its label says what. */
   function dressed(seat) {
@@ -234,6 +260,7 @@ export async function openCompare(page) {
     p.dot.style.background = seat.tint; p.dot.title = TINT_NAMES[TINTS.indexOf(seat.tint)];
     ui.set(seat, p); called(seat);
     tiles.append(p.tile); legend.append(p.row);
+    cost(seat);
     openList(false);
     layout(); sync(); refocus(add);
     say(`Building the ${page.nameOf(id)}`);
@@ -276,7 +303,8 @@ export async function openCompare(page) {
     if (!p) return;
     openList(false);
     p.picker ||= makePicker({
-      onPick: (ref, words) => bench.change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
+      onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
+      priceOf: (ref) => (page.prices() ? page.prices().short(soldBy(seat, ref), { ref }) : ''),
       worn: () => seat.ref, onClose: () => { openOptions(null); refocus((bench.mode === 'side' ? p.t : p.r).wear.firstElementChild); },
     });
     root.append(p.picker.el);

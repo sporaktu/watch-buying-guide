@@ -60,14 +60,16 @@ export function shownWords(options, from, to, axis) {
 let made = 0;   // for ids no other picker on the page has
 
 /**
- * @param {{ onPick(ref: string, words: string): Promise<boolean>, worn(): string | null, onClose(): void }} owner
+ * @param {{ onPick(ref: string, words: string): Promise<boolean>, worn(): string | null, onClose(): void, priceOf?(ref: string): string }} owner
  *        onPick: the reader chose this model; put it on the watch, and resolve as the stage's setModel does. words is what
  *                to tell a screen reader once it is on
  *        worn: the reference the watch wears now, to go back to when a change came to nothing
  *        onClose: the reader pressed the close button or Escape
- * @returns {{ el: HTMLElement, show(options, ref): void, focus(): void }}  show draws the options with ref chosen
+ *        priceOf: what a reference costs, in a few words ('' while that is not known), to stand after it
+ * @returns {{ el: HTMLElement, show(options, ref): void, focus(): void, priced(): void }}  show draws the options with ref
+ *        chosen; priced asks for the price again, once prices are there
  */
-export function makePicker({ onPick, worn, onClose }) {
+export function makePicker({ onPick, worn, onClose, priceOf }) {
   const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
   const button = (cls, ...kids) => { const b = make('button', cls, ...kids); b.type = 'button'; return b; };
   const id = `watch-opts-${++made}`;
@@ -179,9 +181,16 @@ export function makePicker({ onPick, worn, onClose }) {
       stop(row, here || chosen(row));
       tell(row, here);
     }
-    ref.textContent = `Reference ${at.ref}`;
+    priced();
     name.textContent = capital(fullName(options, at));
     below();
+  }
+
+  function priced() {
+    if (!at) return;
+    const cost = priceOf ? priceOf(at.ref) : '';
+    ref.textContent = `Reference ${at.ref}`;
+    if (cost) ref.append(make('span', 'wo-price', cost));
   }
 
   function press(axis, value) {
@@ -226,5 +235,5 @@ export function makePicker({ onPick, worn, onClose }) {
     paint();
   }
 
-  return { el, show, focus: () => { const b = rows.length && chosen(rows[0]); if (b) b.focus({ preventScroll: true }); } };
+  return { el, show, priced, focus: () => { const b = rows.length && chosen(rows[0]); if (b) b.focus({ preventScroll: true }); } };
 }
