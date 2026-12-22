@@ -28,9 +28,17 @@ export const about = {
   hint: 'Drag to turn. Press the bezel\'s ribbed edge to turn it a minute, or drag it round: it only turns anticlockwise.',
   caption: 'After the Seiko 5 Sports SRPD, 42.5 mm.',
   options: { axes: AXES, models: MODELS },
-  // The kit's side view stands level with the middle of the bracelet and so looks a little into the case back. This one
-  // stands level with the case.
-  views: { side: { dir: [1, 0.06, 0.1], dist: 190, target: [0, 0, -20] } },
+  // The kit's own views cut the bracelet and the clasp off at the picture's edge. These keep its directions and hold the whole watch,
+  // with a fortieth of the picture to spare (worked out from the bracelet's and the clasp's own corners). The side view also stands
+  // level with the case: the kit's stands level with the middle of the bracelet and so looks a little into the case back.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 181, target: [-3.2, 6.4, -10.7] },
+    front: { dir: [0, 0, 1], dist: 170, target: [1.2, 0, 2] },
+    side: { dir: [1, 0.06, 0.1], dist: 203, target: [0, 0, -23.1] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 214, target: [-4.9, -1.2, -11.8] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 191, target: [3.4, -1.4, -29.1] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 165, target: [-0.5, -6.4, -19.4] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
