@@ -152,11 +152,10 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
       const pitch = (right.pitch + left.pitch) / 2, GIVE = 0.08;
       // The clasp moves as one: a link whose middle lies under its lid is part of it, and is neither copied nor taken out.
       const lids = all.filter(q => q.long > pitch * 2.2 && q.long < has * 0.6 && q.size > 6 && q.u0 < has / 2 && q.u1 > has / 2);
-      if (!lids.length) {   // a hidden clasp has no lid: then it is what the watch calls its clasp
-        const inClasp = (o) => { for (; o; o = o.parent) if (o.name === 'clasp') return true; return false; };
-        const own = all.filter(q => inClasp(q.part.o)), u0 = Math.min(...own.map(q => q.u0)), u1 = Math.max(...own.map(q => q.u1));
-        if (u0 < has / 2 && u1 > has / 2 && u1 - u0 < has * 0.6) lids.push({ u0, u1 });
-      }
+      // A hidden clasp has no lid, or a short one: what the watch calls its clasp goes with it too.
+      const inClasp = (o) => { for (; o; o = o.parent) if (o.name === 'clasp') return true; return false; };
+      const own = all.filter(q => inClasp(q.part.o)), u0 = Math.min(...own.map(q => q.u0)), u1 = Math.max(...own.map(q => q.u1));
+      if (u0 < has / 2 && u1 > has / 2 && u1 - u0 < has * 0.6 && !lids.some(q => q.long > (u1 - u0) / 2)) lids.push({ u0, u1 });
       const before = (last, lid) => { while (last > lid && last > pitch * 3) last -= pitch; return last; };
       right.last = before(right.last, Math.min(...lids.map(q => q.u0))); left.last = before(left.last, Math.min(...lids.map(q => has - q.u1)));
       const e12 = right.last + pitch / 2, e6 = left.last + pitch / 2;
