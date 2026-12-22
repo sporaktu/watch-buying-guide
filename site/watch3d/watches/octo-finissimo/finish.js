@@ -22,7 +22,7 @@ export const COL = {
 // Brightness for every direction d in the watch's axes (+Z out of the dial, +Y to 12, +X to 3); 1 is a white wall.
 // A corner facet of the lugs, seen from the front, looks along its own diagonal just under the horizon; the slim bevel above
 // it looks along the horizon; the octagon round the bezel and the bracelet's tongues look nearly straight out to the front.
-// Never under 0.2, so that no facet is a hole; every border is at least 3 degrees soft.
+// Never under 0.28, so that no facet is a hole; every border is at least 3 degrees soft.
 const ROOM = `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
 float panel( float a, float c, float h ) { float q = abs( mod( degrees( a ) - c + 540.0, 360.0 ) - 180.0 ); return 1.0 - smoothstep( h - 3.5, h + 3.5, q ); }
@@ -30,14 +30,14 @@ vec3 room( vec3 d ) {
   float flat_ = length( d.xy ), a = atan( d.y, d.x );
   // walls: white panels of unequal width with dark ones between, so that a facet goes from white to dark within a few
   // degrees of turning and two neighbours seldom match; in the front view the upper lugs are white and the lower ones dark
-  float wall = 0.30 + 1.35 * ( panel( a, 50.0, 17.0 ) + panel( a, 124.0, 17.0 ) + panel( a, 190.0, 12.0 ) + 0.85 * panel( a, 250.0, 11.0 ) + 0.8 * panel( a, 304.0, 7.0 ) + 0.9 * panel( a, 6.0, 9.0 ) );
+  float wall = 0.42 + 1.23 * ( panel( a, 50.0, 17.0 ) + panel( a, 124.0, 17.0 ) + panel( a, 190.0, 12.0 ) + 0.85 * panel( a, 250.0, 11.0 ) + 0.8 * panel( a, 304.0, 7.0 ) + 0.9 * panel( a, 6.0, 9.0 ) );
   wall *= 0.92 + 0.18 * d.y + 0.25 * d.z;
   wall *= 1.0 - 0.35 * bar( d.z + 0.10 * sin( 3.0 * a ), - 0.44, - 0.26, 0.05 );                    // a dark skirting under the horizon
   // ahead: a pale screen with three slanting dark cards, for the octagon and the tongues to flash against
   float ahead = 0.92 + 0.22 * d.y - 0.12 * d.x;
-  ahead = mix( ahead, 0.24, bar( d.x + 0.42 * d.y, 0.17, 0.31, 0.03 ) );
-  ahead = mix( ahead, 0.30, bar( d.x - 0.55 * d.y, - 0.44, - 0.30, 0.03 ) );
-  ahead = mix( ahead, 0.34, bar( d.y - 0.25 * d.x, - 0.42, - 0.24, 0.04 ) );
+  ahead = mix( ahead, 0.36, bar( d.x + 0.42 * d.y, 0.17, 0.31, 0.03 ) );
+  ahead = mix( ahead, 0.40, bar( d.x - 0.55 * d.y, - 0.44, - 0.30, 0.03 ) );
+  ahead = mix( ahead, 0.42, bar( d.y - 0.25 * d.x, - 0.42, - 0.24, 0.04 ) );
   float v = mix( ahead, wall, smoothstep( 0.42, 0.72, flat_ ) );
   // behind, for the underside and the bracelet's inside
   float back = 0.62 + 0.26 * sin( 4.0 * d.y + 2.0 * d.x + 0.6 );
@@ -46,7 +46,7 @@ vec3 room( vec3 d ) {
   v += 2.3 * bar( d.x, - 0.66, - 0.44, 0.03 ) * bar( d.y, 0.40, 0.70, 0.03 ) * smoothstep( - 0.05, 0.05, d.z );
   v += 1.7 * bar( d.x, 0.52, 0.64, 0.03 ) * bar( d.y, - 0.30, 0.55, 0.04 ) * smoothstep( - 0.05, 0.05, d.z );
   v += 1.3 * bar( d.y, 0.86, 0.96, 0.03 );
-  return max( v, 0.2 ) * vec3( 0.992, 0.997, 1.0 );
+  return max( v, 0.28 ) * vec3( 0.992, 0.997, 1.0 );
 }`;
 
 /** Bake a room given as GLSL `vec3 room( vec3 d )` into an environment map. The caller disposes of the target. */

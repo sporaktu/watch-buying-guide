@@ -165,7 +165,7 @@ export function addLink(K, w, { clasp = null, pins = [] } = {}) {
   const tip = P + R - EAR_LOW, lowEnd = end - low, inner = Y_NOTCH + NOTCH_LOW;
   S.face(Z(-R, both([[xn, inner], [xn, yU], [rim(yU), yU], [rim(lowEnd), lowEnd], ...(clasp ? [] : [[xt, lowEnd], [xt, tip]])])), down);
   // --- the notch's wall ---
-  wall(B, Y_NOTCH, NOTCH_LOW - R, T[iN].z, -xn, xn, -1, 0.05, 0.24);   // it stands in the dark behind the tongue: a thin black line in every photograph
+  wall(K.dark, Y_NOTCH, NOTCH_LOW - R, T[iN].z, -xn, xn, -1, 0.05, 0.24);   // it stands in the dark behind the tongue: a thin black line in every photograph
   const under = arc(inner, NOTCH_LOW - R, NOTCH_LOW, 180, 270, 7);
   across(S, under, -xn, xn, (q, t) => 0.12 + 0.88 * t);
   for (const s of [1, -1]) {
