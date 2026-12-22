@@ -5,6 +5,8 @@ import { buildBracelet } from './bracelet.js';
 import { buildDial } from './dial.js';
 import { buildHands } from './hands.js';
 import { buildBack } from './back.js';
+import { checkDims } from './dims.js';
+import { finishSteel } from './finish.js';
 
 export const about = {
   id: 'navitimer',
@@ -16,11 +18,13 @@ export const about = {
 export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
   group.name = 'watch';
-  const report = { warnings: [] };   // the parts add their own entries, and a line to warnings for a check that fails
+  const report = { warnings: checkDims() };   // the parts add their own entries, and a line to warnings for a check that fails
   const parts = {};
-  // Night (kit/stage.js, Lume): the hour and minute hands' strips and the dots at the hour indexes glow a pale mint
-  // green, Breitling's Super-LumiNova, used sparingly on this dial (NOTES.md, Lume). They are M.lume and nothing else is.
+  // Night (kit/stage.js, Lume): the strips in the hour and minute hands and the blocks at the hour marks glow a pale
+  // mint green, Breitling's Super-LumiNova, used sparingly on this dial (NOTES.md, Lume). They are M.lume and nothing else is.
   M.lume.userData.lume = { color: '#a8f5b0', strength: 0.6 };
+
+  finishSteel(M);
 
   const head = buildCase(M);
   group.add(head.group);
