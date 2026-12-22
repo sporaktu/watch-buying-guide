@@ -14,14 +14,19 @@ export const D = {
   // --- bezel, crystal, flange ---
   bezelR: 22.0,         // [M] 44 across: the bezel's lower, widest edge
   bezelLowZ: 7.0,       // [R3]
-  fluteR: 20.6, fluteZ: 9.1,        // [R3] upper edge of the fluted cone, where the smooth face begins
-  flutes: 120,          // [R] counted by period on three pictures; they lean, clockwise going down
-  faceInR: 18.97, faceInZ: 9.75,    // [R3] inner edge of the smooth brushed face
-  glassR: 18.92, glassEdgeZ: 9.75,  // [R3] the crystal is domed on both sides [M]
+  fluteLowR: 21.9, fluteLowZ: 7.45, // [R3] lower edge of the fluted cone
+  fluteR: 20.5, fluteZ: 9.2,        // [R3] upper edge of the fluted cone, just under the smooth face
+  flutes: 120,          // [R] counted by period on three pictures
+  fluteLean: 2.5,       // [R] degrees they turn, anticlockwise seen from the front, from the cone's top to its foot
+  faceOutR: 20.48, faceOutZ: 9.26,  // [R3] outer edge of the smooth brushed face
+  faceBreakR: 20.16, faceBreakZ: 9.68,  // [R3] a break in it: a narrow steep rim outside, the wide face inside
+  faceInR: 18.97, faceInZ: 9.84,    // [R3] its inner edge
+  glassR: 18.92, glassEdgeZ: 9.84,  // [R3] the crystal is domed on both sides [M]
   glassInEdge: 9.3, glassInTop: 9.6,            // [E] its underside at the edge and in the middle
-  flangeTopR: 18.8, flangeTopZ: 9.25,           // [R] the sloped ring between crystal and dial
-  flangeLowR: 16.65, flangeLowZ: 7.76,          // [R]
-  flangeRibs: 60,       // [R] one at every minute
+  flangeTopR: 18.8, flangeTopZ: 9.1,            // [R3] the sloped ring between crystal and dial
+  flangeBreakR: 17.25, flangeBreakZ: 8.2,       // [R3] outside this it is cut by slots, inside it is plain and steeper
+  flangeLowR: 16.68, flangeLowZ: 7.74,          // [R3]
+  flangeRibs: 60,       // [R] slots: their inner ends stand at the minutes, their outer ends 1.8 degrees clockwise of them
   // --- dial ---
   dialR: 17.0,          // [E] the plate runs under the flange
   tickR: 15.65,         // [R] middle of the minute strokes; the scale of every front measurement
@@ -93,8 +98,8 @@ export function checkDims() {
   need(Math.abs(2 * d.moveR - 34) < 0.05, 'the calibre is not 34 across');
   need(Math.abs(2 * d.lugTipIn[1] - 51.6) < 0.1, `lug to lug is ${(2 * d.lugTipIn[1]).toFixed(1)}, not 51.6`);
   need(d.lugGap >= 11 && d.lugGap < 11.2 && d.endHalf < d.lugGap - 0.05 && d.endHalf > d.lugGap - 0.3, 'the end link does not fill the 22 between the lugs');
-  need(d.bezelLowZ < d.fluteZ && d.fluteZ < d.faceInZ && d.faceInZ <= d.glassEdgeZ && d.glassEdgeZ < d.glassTop, 'bezel heights are out of order');
-  need(d.faceInR < d.fluteR && d.fluteR < d.bezelR && d.glassR < d.faceInR, 'bezel radii are out of order');
+  need(d.bezelLowZ < d.fluteZ && d.fluteZ < d.faceOutZ && d.faceOutZ < d.faceBreakZ && d.faceBreakZ < d.faceInZ && d.faceInZ <= d.glassEdgeZ && d.glassEdgeZ < d.glassTop, 'bezel heights are out of order');
+  need(d.faceInR < d.faceBreakR && d.faceBreakR < d.faceOutR && d.faceOutR < d.fluteR && d.fluteR < d.fluteLowR && d.fluteLowR < d.bezelR && d.glassR < d.faceInR, 'bezel radii are out of order');
   need(d.flangeLowR < d.flangeTopR && d.flangeTopR < d.glassR && d.dialR > d.flangeLowR + 0.2, 'the flange does not close the gap between dial and crystal');
   need(d.flangeTopZ < d.glassInEdge && d.flangeLowZ > d.dialZ, 'the flange cuts the crystal or the dial');
   need(d.moveTop <= d.dialZ - d.dialThick + 1e-9, 'the calibre stands into the dial');

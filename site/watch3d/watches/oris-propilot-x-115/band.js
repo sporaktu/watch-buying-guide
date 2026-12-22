@@ -8,7 +8,8 @@
 // r is half a link's thickness. On the maker's pictures the middle row stands 3.3 to 3.7 further along than the outer row,
 // which is r + r + gap, so the real bracelet is made this way too.
 // Link 0 is different: its two outer bars are joined by a bridge beside the end link, a U that holds the middle bar.
-// The clasp holds pin N at each end: the blade's two arms at the 12 half, the hinged cross piece at the 6 half.
+// The clasp holds pin N at each end: the blade's two arms at the 6 half, the hinged cross piece behind the LIFT cover at the
+// 12 half (on the maker's picture of the back the balance, which sits at 6, is on the blade's side).
 import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
 import { knuckleBars, knuckleLink, linkBends, checkBand, placeLink } from '../../kit/knuckle.js';
 import { D } from './dims.js';
@@ -17,15 +18,15 @@ import { D } from './dims.js';
 export const BAND = {
   pitch: 7.5,           // [R3] middle row 7.51, outer row 7.15 and 7.48
   segments: 9,          // [R] outer pairs on each half, the U counted, on the maker's picture of the whole bracelet
-  head: 17.6,           // [R] rigid half of the clasp, pin N to the seam
+  head: 17.2,           // [R] rigid half of the clasp, pin N to the seam: 16.5 to 17.6 on two pictures
   pin0: [27.28, -3.15], // [R3] (y, z): the U begins at the end link's lower edge, r above this pin
   heading0: -64 * DEG,  // [R3] the end link's lower facet falls at 66 degrees, the first link hangs at 62
   maxTurn: 21 * DEG,    // [E]
   widthLug: 21.4,       // [R3] over the outer bars' side faces
-  widthClasp: 18.0,     // [R] the outer rows keep their share: 1.6 times the middle row, at both ends
+  widthClasp: 17.8,     // [R] 1.6 to 1.75 times the middle row
   taperLength: 52, taperOffset: 0, taperLinear: 0.9,   // [R]
   thicknessUp: 1.5, thicknessDown: 1.5,                // [R] half of the 3.0, from the rows' stagger
-  middle: 0.62,         // [R3] the middle row's share of the width
+  middle: 0.62, middleClasp: 0.59,     // [R3], [R] the middle row's share of the width at the lugs and at the clasp
   rowGap: 0.12,         // [R] dark line between the rows
   endGap: 0.35,         // [R3] between one bar's end and the next one's round: middle bars 6.6 to 6.7 long with their bevels
   fall: 1.0,            // [R3] an outer bar's top slopes down this far from the middle row to its outer edge, 17 degrees
@@ -35,7 +36,7 @@ export const BAND = {
 
 /** The three rows across at width w: [{ outer, x0, x1 }], left to right. */
 export function rowsAt(w, o = BAND) {
-  const c = w * o.middle / 2, g = o.rowGap / 2;
+  const t = (o.widthLug - w) / (o.widthLug - o.widthClasp), c = w * (o.middle + (o.middleClasp - o.middle) * t) / 2, g = o.rowGap / 2;
   return [{ outer: true, x0: -w / 2, x1: -c - g }, { outer: false, x0: -c + g, x1: c - g }, { outer: true, x0: c + g, x1: w / 2 }];
 }
 /** Where the bars of link k lie along the chain from pin 0: { outer: [s0, s1], centre: [s0, s1] }. */
