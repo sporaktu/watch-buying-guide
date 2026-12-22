@@ -15,7 +15,7 @@ export const COL = {
   seconds: '#de7376', secondsDark: '#d05255',   // the small seconds' floor, and its deeper parts
   ink: '#0d0e0e',             // every line of print, the seeds, the hands
   tip: '#e3e2e9',             // the white ends of the chronograph's two hands
-  lume: '#d6d2cc',            // the hands' lume by day: (173,165,161) to (181,162,158) in the shade of the photo, near white in the light
+  lume: '#c9c4bf',            // the hands' lume by day: (173,165,161) to (181,162,158) in the shade of the photo, near white in the light
   glow: '#8dffa8',            // C3 at night: yellow-green [M for the grade; its hue is inferred]
   leather: '#202022', leatherLit: '#2f2f34', thread: '#151516', lining: '#1d1c1c',
   gilt: 0xd8b065, blued: 0x1c56a8, jewel: 0xa3164f, blackPlate: 0x17181a,

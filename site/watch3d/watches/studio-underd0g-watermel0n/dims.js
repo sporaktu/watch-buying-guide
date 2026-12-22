@@ -57,9 +57,9 @@ export const D = {
   // --- hands (hands.js): height of each hand's highest flat, and how far it reaches from its axis ---
   smallHandZ: 5.8,      // [E] both sub-dials' hands
   hourZ: 6.3, minuteZ: 6.7, chronoZ: 7.1, capZ: 7.35,   // [E] the shadows on the maker's photo say the stack is tall
-  hourLen: 9.95, minuteLen: 15.0, chronoLen: 15.2, chronoTail: 4.3,   // [R]
-  secondsLen: 3.3, counterLen: 5.2,                     // [R]
-  hubR: 1.28,           // [R] the hour hand's round foot
+  hourLen: 10.0, minuteLen: 15.05, chronoLen: 15.2, chronoTail: 4.3,   // [R]
+  secondsLen: 3.4, counterLen: 5.1,                     // [R]
+  hubR: 1.24,           // [R] the hour hand's round foot
   // --- case back (back.js), z below 0 ---
   backR: 18.0,          // [R] outer edge of the screwed back
   backDishR: 16.05,     // [R] its outer slope is hollow, from backR in to here...
