@@ -13,7 +13,7 @@ const MAX_TRIANGLES = 35000;
 
 // Right-hand edges [x, y, corner radius], tail to tip; `lume` is the opening in the frame. How far out things lie: the maker's
 // front picture x 1.005, with the lengths of dims.js.
-// NOT IN DIMS: the half-widths, 5 to 12 percent over that picture's, because it is a drawing with slimmer hands. They are read [R] off
+// The half-widths are here, not in dims.js: 5 to 12 percent over that picture's, because it is a drawing with slimmer hands. They are read [R] off
 // Monochrome's 2025 press photographs 3 and 7, laid flat on the minute ring. Widths hardly change with a hand's height.
 const HOUR = {
   edge: [[0.66, 1.1], [0.66, 5.55, 0.05], [2.04, 6.92, 0.05], [0.66, 8.22, 0.05], [0.66, D.hourLen, 0.05]],
@@ -31,9 +31,9 @@ const SECONDS = {
   edge: [[0.255, -D.secondsTail, 0.03], [0.255, -0.6], [0.147, -0.4], [0.147, 7.977, 0.04], [1.19, 9.02, 0.04], [0.147, 10.063, 0.04], [0.147, D.secondsLen, 0.03]],
   lume: [[0, 8.135, 0.02], [0.885, 9.02, 0.03], [0, 9.905, 0.02]],
 };
-// NOT IN DIMS: tops of the seconds hand and of the cap (D.secondsZ is 8.76, D.capZ 8.98). In the maker's close-up the hand's bar runs
-// level into the cap, so it lies 0.02 under it, as high as 0.2 of air under the crystal allows.
-const SECONDS_Z = 8.93, CAP_Z = 8.95;
+// In the maker's close-up the seconds hand's bar runs level into the cap, so it lies 0.02 under it, as high as 0.2 of air under
+// the crystal allows.
+const SECONDS_Z = D.secondsZ, CAP_Z = D.capZ;
 // The turned hubs, [E] between the hands' heights in dims.js: each a little thicker than its hand, 0.1 of air between them.
 const HUB = {
   collar: { r: D.hubGmtR, z0: 7.28, z1: 7.62 },                                       // under the yellow bar, black in the steep view

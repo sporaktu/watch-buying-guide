@@ -14,15 +14,15 @@ const HALF = 14.6;                 // half-extent of the dial canvases, mm
 const SIZE = 4096, SURF_SIZE = 2048;
 const MAX_TRIANGLES = 60000, MAX_PAINT_MS = 2000;
 
-// NOT IN DIMS: the markers. The maker's front picture is a drawing with heavier surrounds and smaller lume than the watch: it
-// gives dims.js its 0.99 / 0.8 for the round ones. Two press photographs (Monochrome 2025, pictures 3 and 7) and the
-// maker's own close-up agree with each other to 0.02 and give these. To go back to the drawing, put D's figures here.
+// The markers. The maker's front picture is a drawing with heavier surrounds and smaller lume than the watch: it would give 1.06 and
+// 0.83 for the round ones. Two press photographs (Monochrome 2025, pictures 3 and 7) and the maker's own close-up agree with
+// each other to 0.03, and dims.js has theirs.
 const MARK = {
-  dotOuter: 1.12, dotLume: 1.0,                        // [R] round markers (D.dotOuter, D.dotLume)
-  frame: 0.11,                                         // [R] the surround seen from above (D.triFrame, D.batonFrame)
-  triBase: 13.16, triApex: 9.16, triHalf: 1.65,        // [R] triangle with sharp corners; rounded, its point ends at 9.42
+  dotOuter: D.dotOuter, dotLume: D.dotLume,
+  frame: D.triFrame,                                   // the surround seen from above
+  triBase: D.triBase, triApex: D.triTip - 0.26, triHalf: D.triHalf,   // drawn with sharp corners; rounded, its point ends at D.triTip
   triTipR: 0.16, triBaseR: 0.12,                       // [R] its corner radii
-  batonR0: 9.21, batonR1: 13.13, batonW: 1.53, batonCorner: 0.1,      // [R]
+  batonR0: D.batonR0, batonR1: D.batonR1, batonW: D.batonW, batonCorner: 0.1,      // [R]
 };
 const DATE_LIP = 0.13;             // [E] upright edge between the foot of the window's slopes and the disc
 

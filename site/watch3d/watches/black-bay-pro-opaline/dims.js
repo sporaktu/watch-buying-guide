@@ -79,16 +79,16 @@ export const D = {
   rehautFoot: 0.2,      // [E] the rehaut starts this far inside the dial's edge, below it, so no gap shows
   markerRise: 0.36,     // [R] applied markers stand this far above the dial under them
   dotR: 11.03,          // [R] centres of the eight round markers
-  dotOuter: 0.99,       // [R] their radius over the black surround
-  dotLume: 0.8,         // [R]
-  triBase: 13.23,       // [R] triangle at 12: its flat edge...
-  triTip: 9.65,         // [R] ...and its point
-  triHalf: 1.47,        // [R] half its width at the flat edge
-  triFrame: 0.2,        // [R]
-  batonR0: 9.45,        // [R] batons at 6 and 9: inner end...
-  batonR1: 13.22,       // [R] ...outer end
-  batonW: 1.34,         // [R]
-  batonFrame: 0.23,     // [R] black edge
+  dotOuter: 1.12,       // [R] their radius over the black surround: 1.15 on the straight-on photograph, 1.06 on the maker's front, which draws the markers small
+  dotLume: 1.0,         // [R]
+  triBase: 13.16,       // [R] triangle at 12: its flat edge...
+  triTip: 9.42,         // [R] ...and its point
+  triHalf: 1.65,        // [R] half its width at the flat edge
+  triFrame: 0.11,       // [R]
+  batonR0: 9.21,        // [R] batons at 6 and 9: inner end...
+  batonR1: 13.13,       // [R] ...outer end
+  batonW: 1.53,         // [R]
+  batonFrame: 0.11,     // [R] black edge
   dateX: 11.24,         // [R] centre of the date window at 3
   dateFrameW: 3.55,     // [R] outer edge of the opaline sloped frame...
   dateFrameH: 2.95,     // [R]
@@ -108,8 +108,8 @@ export const D = {
   gmtZ: 7.72,           // [R] the stack is tall: its cap stands about 1.7 over the markers in the maker's steep view
   hourZ: 8.06,
   minuteZ: 8.42,
-  secondsZ: 8.76,
-  capZ: 8.98,           // [E] top of the centre cap
+  secondsZ: 8.93,
+  capZ: 8.95,           // [E] top of the centre cap
   handThick: 0.17,      // [E]
   secondsThick: 0.13,   // [E]
   lumeSunk: 0.05,       // [E] the lume lies this far below the frame's face
