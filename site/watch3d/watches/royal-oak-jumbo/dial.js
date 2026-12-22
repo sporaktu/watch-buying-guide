@@ -89,7 +89,14 @@ export async function buildDial({ M, F, V, renderer }) {
     emissive: V.dial.dark, emissiveIntensity: 0.6,
   });
   grooves.userData = { sparkle: { room: 'soft', strength: 0.5 } };
-  const smoke = (r) => 1 - V.dial.smoke * Math.min(1, Math.max(0, (r - 3) / 11)) ** 1.7;
+  // how much of its colour the dial keeps at radius r: V.dial.smoke is a list of [radius, share], straight in between
+  const curve = V.dial.smoke || [[0, 1]];
+  const smoke = (r) => {
+    const k = curve.findIndex(p => p[0] > r);
+    if (k <= 0) return k ? curve[curve.length - 1][1] : curve[0][1];
+    const [a, b] = [curve[k - 1], curve[k]];
+    return a[1] + (b[1] - a[1]) * (r - a[0]) / (b[0] - a[0]);
+  };
   const relief = tapisserieGeometry(smoke);
   add(relief.squares, own(squares), 'tapisserie');
   add(relief.floor, own(grooves), 'tapisserie grooves');

@@ -13,7 +13,7 @@ export const about = {
 export const build = makeRoyalOak({
   id: about.id,
   metal: 'steel',
-  dial: { base: '#26333d', light: '#788b99', groove: '#586166', frame: '#3d4e5c', dark: '#0b1721', print: '#eef1f2', marks: '#eef1f2', ring: '#d6d8da', date: '#101b26', dateInk: '#eef1f2', smoke: 0 },
+  dial: { base: '#26333d', light: '#788b99', groove: '#586166', frame: '#3d4e5c', dark: '#0b1721', print: '#eef1f2', marks: '#eef1f2', ring: '#d6d8da', date: '#101b26', dateInk: '#eef1f2', smoke: null },
   back: { serial: null, marks: null },
   rotor: 'pink',
 });
