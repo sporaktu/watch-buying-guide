@@ -98,7 +98,6 @@ export function smallWord(x, word, x0, y0, width, thick = 1) {
   });
   x.restore();
 }
-export const wordHeight = (word, width) => width / WORDS[word][1];
 
 // ---- "SUB 300", the heavy wide capitals: centre lines, 1 tall with the pen included.
 export const HEAVY = 0.31;
@@ -229,7 +228,6 @@ export const FISH = {
   // the line-drawn fish of the clasp is the same figure, its outlines cut as grooves
   lines: () => [FISH.body, FISH.eye, FISH.head],
 };
-export const FISH_LENGTH = 0.774 + 0.707;
 /** The solid fish, on a canvas whose origin is the crown's middle; k is the crown's end radius in mm. */
 export function fish(x, k) {
   const put = (l) => mapped(l, p => [p[0] * k, p[1] * k]);

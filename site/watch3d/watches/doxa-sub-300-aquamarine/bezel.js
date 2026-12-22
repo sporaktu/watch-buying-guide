@@ -2,7 +2,7 @@
 // the tall domed crystal. The bezel turns as one piece: `ring` is the group that does.
 //
 // The edge is thirty raised pads, each cut into four scoops, with a deep notch between every two. The figures are
-// printed on a clear sheet a hair above the steel, each with a darker rim, so they read as engraved and filled.
+// painted on a clear sheet a hair above the steel, each with a darker rim, so they read as engraved and filled.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, arc, gridGeo, lathe, merge, planarUV } from '../../kit/geo.js';
 import { mmCanvas, polar } from '../../kit/type.js';
@@ -58,7 +58,7 @@ function face() {
 
 function paint() {
   const { c, x } = mmCanvas(4096, HALF);
-  // Every mark is drawn three times: a dark rim where the engraving's wall falls, the colour, and a lit lower lip.
+  // Every figure is drawn twice: a darker rim where the engraving's wall falls, then the colour.
   const twice = (colour, rim, pen, draw) => {
     x.strokeStyle = x.fillStyle = rim; draw(pen + 0.07); x.strokeStyle = x.fillStyle = colour; draw(pen);
   };
@@ -107,7 +107,7 @@ export async function buildBezel({ M, F }) {
   ring.add(sheetMesh);
   ring.add(...dot(FIG.dotR, 0, FIG.dot, deck(FIG.dotR), F.dot, F, 'bezel dot'), ...dot(FIG.blackR, 0, FIG.black, minutes(FIG.blackR), F.black, F, 'zero dot'));
 
-  // The crystal: an upright wall, a round shoulder, a shallow dome [R]. Two additive shells and a thin bright foot.
+  // The crystal: an upright wall, a round shoulder, a shallow dome [R]. Two additive shells and a faint grey wall.
   const R = D.glassR, sr = R - D.shoulderR, wallZ = D.shoulderZ - 0.95, dome = (r) => D.apexZ - (D.apexZ - D.shoulderZ) * (r / D.shoulderR) ** 2;
   const outer = [[R, D.glassZ0], [R, wallZ]], shoulder = [], top = [];
   for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) ]); }
