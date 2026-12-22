@@ -669,7 +669,7 @@ section{margin-top:88px}
     .w3-size .w3-swatches{border-top:1px solid var(--ink)}
     .w3-size .w3-swatches button:first-child{border-left:0}
   }
-  @container (max-width:334px){.w3-keys>.w3-tile{flex-basis:30%;min-width:30%}}
+  @container (max-width:310px){.w3-keys>.w3-tile{flex-basis:30%;min-width:30%}}
 }
 /* A tablet has the room of neither a phone nor a desktop. Upright, one column with the watch as large as leaves its controls
    in sight; lying down, the desktop's two columns with a taller watch. */
@@ -678,7 +678,14 @@ section{margin-top:88px}
   .dial-wrap{order:-1;justify-self:center;max-width:var(--view)}
   .dial-wrap>.watch-opts{position:static;width:auto;margin-top:-1px;max-height:min(420px,42vh)}
 }
-@media (pointer:coarse) and (min-width:821px) and (orientation:landscape){.mast{--view:max(min(50vw,66vh),400px)}.dial-wear>#dialBand{flex:1 0 100%;margin-right:0}.dial-wear>#dialBand:not([hidden])~button{margin-top:-1px}}
+/* A phone lying down: the whole watch between the top of the screen and the bar along its bottom. */
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+  .mast{--view:max(200px,100vh - var(--dock) - 12px);--view:max(200px,100dvh - var(--dock) - 12px)}
+  .dial-stage.full,.dial-stage.loading{aspect-ratio:auto;height:var(--view)}
+  .dial-stage:not(.full,.loading){width:var(--view);margin:0 auto}
+  .dial-stage:is(.full,.loading) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - var(--view)/2);top:0;width:var(--view);height:var(--view)}
+}
+@media (pointer:coarse) and (min-width:821px) and (min-height:500.02px) and (orientation:landscape){.mast{--view:max(min(50vw,66vh),400px)}.dial-wear>#dialBand{flex:1 0 100%;margin-right:0}.dial-wear>#dialBand:not([hidden])~button{margin-top:-1px}}
 /* A phone lying down, with one column: the watch moves over to leave the picker room beside it. */
 @media (max-width:820px) and (max-height:500px) and (orientation:landscape){
   .dial-wrap:has(>.watch-opts:not([hidden])){justify-self:end;max-width:46vw}
