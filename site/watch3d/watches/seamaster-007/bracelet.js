@@ -171,7 +171,10 @@ function endBar(F) {
   g.add(pin);
   if (typeof document !== 'undefined') {                                 // TIZ015660 HIA 59 on the wrist side
     const { c, x } = mmCanvas(1024, 5);
-    x.fillStyle = '#000'; letters(x, 'TIZ015660 HIA 59', 0.86, { weight: 300, width: 8.7 });
+    // 8.7 wide and 0.75 tall on Omega's picture of the back, in letters narrower than the kit's: measured unseen, then squeezed
+    const line = () => letters(x, 'TIZ015660 HIA 59', 0.75, { weight: 400 });
+    x.fillStyle = 'rgba(0, 0, 0, 0)'; const wide = line();
+    x.fillStyle = '#000'; x.scale(8.7 / wide, 1); line();
     const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
     const text = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     text.rotation.x = Math.PI; text.position.set(0, 1.0, -RO - 0.012);

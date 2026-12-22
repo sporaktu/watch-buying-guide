@@ -95,7 +95,7 @@ Read off Omega's own pictures. This list is the only source for a part's text.
   gun logo at the bottom. Centre disc: a broad arrow, `0552 / 923`, `7697`, `A / 007 / 62`, in outlined digits.
 - **Backs of the lugs**, seen from behind: a round emblem, Ω inside crossing orbits, on the upper left lug; `Titanium` on
   the lower left lug, reading down.
-- **Undersides of both end bars**: `TIZ015660 HIA 59`. **Clasp cover**: Ω, engraved in outline, its top towards the 6
+- **Undersides of both end bars**: `TIZ015660 HIA 59`, 8.7 wide and 0.75 tall [R]. **Clasp cover**: Ω, engraved in outline, its top towards the 6
   o'clock half.
 
 0552 is the military stores code for naval personnel [P]; what the other digits stand for is in the reviews listed above.
