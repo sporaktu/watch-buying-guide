@@ -79,19 +79,22 @@ function quarter(mx, my, scoop, out) {
   const { lugY, fallY, notchY, notchHalf, footY1 } = D, yRise = flankAt(D.footRiseR), yFoot = flankAt(D.footR), notchEnd = endY(notchHalf), turn = (l) => (flip ? l.slice().reverse() : l);
 
   // Top, from the shaded ring out to the chamfer; then the lug's facet.
-  const ys = steps(0, fallY, 26), dark = (x, y) => { const r = Math.hypot(x, y); return r < SHADE_R + 0.01 ? 0.97 : 1; };
-  const outer = ys.map(y => [inner(y), y]);
+  // Its outer edge has the same points as the chamfer's rows below.
+  const sF = sOf(fallY), sL = sOf(lugY), sU = sOf(yRise), sA = sOf(yFoot), sB = sOf(footY1), rows = (...runs) => runs.flatMap(([a, b, n], i) => steps(a, b, n).slice(i ? 1 : 0));
+  const flat = scoop ? [[0, SCOOP.mid - SCOOP.half - 0.5, 26], [SCOOP.mid - SCOOP.half - 0.5, SCOOP.mid + SCOOP.half + 0.5, 14], [SCOOP.mid + SCOOP.half + 0.5, sU, 8]] : [[0, sU, 44]], slope = [[sF, sA, 8], [sA, sB, 6], [sB, sL, 6]];
+  const brink = (s) => { const y = side(s)[1]; return [inner(y), y]; }, dark = (x, y) => { const r = Math.hypot(x, y); return r < SHADE_R + 0.01 ? 0.97 : 1; };
+  const outer = rows(...flat, [sU, sF, 6]).map(brink);
   out.brushed.push(plane(turn([...outer, [0, fallY], ...arcXY(SHADE_R, Math.PI / 2, 0, 40)].map(m)), top, true, LONG, dark));
-  out.brushed.push(plane(turn([[0, fallY], [inner(fallY), fallY], [inner(lugY), lugY], [notchHalf, lugY], [notchHalf, notchY], [0, notchY]].map(m)), top, true, LONG));
+  out.brushed.push(plane(turn([[0, fallY], ...rows(...slope).map(brink), [notchHalf, lugY], [notchHalf, notchY], [0, notchY]].map(m)), top, true, LONG));
 
   // The side: chamfer, eased edge and flank in one section, from 3 o'clock to the lug's tip; a crease where the lug's facet begins.
   const section = (s, k) => {          // k: 0..1 chamfer, 1..2 the eased edge, 2..3 flank; returns point
-    const [x, y, nx, ny] = side(s), c = chamferAt(y), t = topAt(y), e = Math.min(EASE, c.w * 0.4), z1 = t - c.h, z0 = Math.min(underAt(x, y), z1);
+    const [x, y] = side(s), c = chamferAt(y), t = topAt(y), e = Math.min(EASE, c.w * 0.4), z1 = t - c.h, z0 = Math.min(underAt(x, y), z1);
     let d, z;
     if (k <= 1) { const f = k * (1 - e / Math.max(c.w, 1e-6)); d = c.w * (1 - f); z = t - c.h * f; }
     else if (k <= 2) { const f = k - 1; d = e * (1 - f) ** 2; z = t - c.h * (1 - e / Math.max(c.w, 1e-6)) * (1 - f) - (c.h + e) * f; if (c.w < 1e-6) { d = 0; z = z1; } }
     else { d = 0; const a = Math.min(z1, Math.max(z0, z1 - e)); z = a + (z0 - a) * (k - 2); }
-    return [x - nx * d, y - ny * d, z];
+    return [x - d, y, z];              // set in straight across, as the top's edge is, so that the two meet all along
   };
   const ks = [0, 0.5, 0.96, 1, 1.5, 2, 2.03, 2.5, 3], sG = m([0, 1])[1];
   const run = (s0, s1, n, k0, k1) => {
@@ -99,12 +102,11 @@ function quarter(mx, my, scoop, out) {
     out.polished.push(gridGeo(ss.length, cols.length, (i, j, o) => { const p = section(ss[i], cols[j]); o[0] = p[0] * mx; o[1] = p[1] * sG; o[2] = p[2]; },
       (i, j, o) => { o[0] = ss[i] / BRUSH_TILE; o[1] = cols[j] / BRUSH_TILE; }, { flip: !flip, color: (i, j, o) => { o[0] = o[1] = o[2] = 1; } }));
   };
-  const sF = sOf(fallY), sL = sOf(lugY), sU = sOf(yRise), sA = sOf(yFoot), sB = sOf(footY1);
-  if (!scoop) run(0, sU, 44, 0, 3);
+  if (!scoop) run(...flat[0], 0, 3);
   else {
     // Round the scoop the flank is one polygon in (s, z), cut by the arch; its chamfer runs on unbroken above.
     const { mid, half, arch } = SCOOP, a = mid - half - 0.5, b = mid + half + 0.5, zt = D.topZ - D.chamferH - EASE;
-    run(0, a, 26, 0, 3); run(b, sU, 8, 0, 3); run(a, b, 14, 0, 2.03);
+    run(...flat[0], 0, 3); run(...flat[2], 0, 3); run(...flat[1], 0, 2.03);
     const poly = [...steps(a, b, 14).map(s => [s, zt - 0.03 * (zt - D.flankZ)]).reverse(), [a, D.flankZ], ...arch, [b, D.flankZ]];
     const tri = THREE.ShapeUtils.triangulateShape(poly.map(p => new THREE.Vector2(p[0], p[1])), []), P = [], U = [], C = [], N = [], idx = [];
     for (const [s, z] of poly) { const [x, y, nx, ny] = side(s); P.push(x * mx, y * sG, z); N.push(nx * mx, ny * sG, 0); U.push(s / BRUSH_TILE, z / BRUSH_TILE); C.push(1, 1, 1); }
@@ -114,7 +116,7 @@ function quarter(mx, my, scoop, out) {
     }
     const g = made(P, U, C, idx); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); out.polished.push(g);
   }
-  run(sU, sF, 6, 0, 3); run(sF, sA, 8, 0, 3); run(sA, sB, 6, 0, 3); run(sB, sL, 6, 0, 3);
+  run(sU, sF, 6, 0, 3); for (const part of slope) run(...part, 0, 3);
 
   // The underside, all turned: a flat ring from the drum out, a cone, the lug's flat foot; then the leaning end face.
   const r = D.lowerR1 - 0.1, grey = (x, y) => (Math.hypot(x, y) < r + 0.3 ? 0.75 : 1), at = (ra, x) => Math.sqrt(ra * ra - x * x), ang = (p) => Math.atan2(p[1], p[0]);
