@@ -1,5 +1,15 @@
 [
  {
+  "id": 148,
+  "date": "2026-12-22",
+  "title": "On a phone: the controls fit, and a 3D watch that fails says why",
+  "notes": [
+   "When a 3D watch cannot be shown, the line under it now gives the reason and a short code you can pass on, with a button to try again.",
+   "The controls under the flat dials no longer run off the right edge of a phone's screen.",
+   "The home page no longer goes back to a lower-quality comparison build after you have looked at one."
+  ]
+ },
+ {
   "id": 146,
   "date": "2026-12-22",
   "title": "The thumb in the wrist view stands out to the side",

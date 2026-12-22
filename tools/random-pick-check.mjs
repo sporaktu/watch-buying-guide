@@ -6,7 +6,8 @@
 //   2. clicks Randomize COUNT times (default 300), reading the face each time,
 //   3. calls the 3D arrival's random choice (window.WBMRandomFace) COUNT times,
 //   4. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
-//   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does.
+//   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does,
+//   6. goes home after each of those: the home page must not have kept it as the reader's choice.
 // It also fails when every watch may be picked, so the test cannot pass by having nothing to catch.
 //
 //   node tools/random-pick-check.mjs http://127.0.0.1:8000/site/
@@ -25,6 +26,7 @@ await lib.run(async () => {
     await lib.sleep(1500);
     const info = JSON.parse(await page.evaluate(`JSON.stringify({
       all: window.WBMWatches.map(w => w.face),
+      ids: window.WBMWatches.map(w => w.id),
       listed: window.WBMWatches.filter(w => w.listed).map(w => w.face),
       random: window.WBMWatches.filter(w => w.random).map(w => w.face),
       benchmarks: window.WBMWatches.filter(w => w.benchmark).map(w => [w.benchmark, w.id, w.listed]),
@@ -84,6 +86,20 @@ await lib.run(async () => {
     }
     await page.evaluate(`window.WBMDials.choose(${JSON.stringify(info.random[0])})`);
     for (const [id, shown] of await lists()) if (shown.length !== info.listed.length) reasons.push(`${id} kept a watch that isn't listed`);
+    // A build that isn't listed, opened by its own address, is not kept for the visit: the home page, flat, must not show it.
+    for (const id of info.all.map((f, i) => [f, info.ids[i]]).filter(([f]) => unlisted.includes(f)).map(([, i]) => i)) {
+      await page.evaluate('localStorage.clear(); sessionStorage.clear()');
+      await page.goto(`${url}?gl=0&dial=${id}`);
+      await lib.sleep(300);
+      const there = await page.evaluate('window.WBMDials.current()');
+      await page.evaluate(`window.WBMDials.choose(${JSON.stringify(there)})`);   // as watch3d.js does when it opens one
+      await page.goto(base);
+      await lib.sleep(300);
+      const home = await page.evaluate('window.WBMDials.current()');
+      console.log(`home after ${id}: ${home}`);
+      if (!unlisted.includes(there)) reasons.push(`${id} did not open by its address`);
+      if (unlisted.includes(home)) reasons.push(`the home page shows ${home}, a build that isn't listed, after a visit to it`);
+    }
     return lib.finish(reasons);
   });
 });
