@@ -67,3 +67,35 @@ One: the steel bracelet the watch is sold on.
 | Dot on the seconds hand | the same | the same | 1 | the same |
 
 Nothing else glows. No lume picture of a 79680 was found, so the colour is inferred.
+
+## Tricks, stated
+
+- **The sunray is worked out, not lit.** The dial's shader places the bright wedges from the real directions of the eye and the
+  main lamp, and paints them between three blues read off the launch photographs (shade 37 43 77, wedge 92 118 169, flare 150 180
+  208, as seen on screen). A plain metal would wash out or go black as the watch turns.
+- **The rehaut mirrors the dial by sums.** Each point of the polished ring follows its mirror line down to the dial and shows the
+  print it meets, so the minute marks slide as on the real ring. It does not mirror the hands or the markers.
+- **The crystal's glare has a soft ceiling**, so that a lamp met head on glints in the glass without hiding the dial.
+- **The shade** in corners, under the hands' hubs and between links is baked into the parts; real shadows fall on the dial and between
+  the larger parts.
+- **The polished sides take no cast shadows**, because a mirror shows its surroundings and not a shadow.
+- The T-fit clasp is drawn closed and in one of its five positions. It does not open.
+
+## Light
+
+`about.light` is unchanged. The dial asks for the whole of the display case's room (`sparkle`, soft, strength 1), as matt parts get
+only half of it and the blue would be darker there than in daylight. No kit material was changed: the watch clones those it adjusts.
+
+## Estimates
+
+What a reader could see, with how far off it might be. The rest is marked [E] in the code.
+
+| What | Value | Could be off by |
+| --- | --- | --- |
+| Heights inside the head: dial, rehaut, crystal, hands | dial 6.2, glass 8.05 to 9.5 mm above the case's underside | 0.3 mm |
+| Bezel slope | rises 1.6 mm over 2.7 mm of width | 3 degrees |
+| Height of the markers | 0.35 mm | 0.1 mm |
+| Links a side | 13 half links, a wrist of about 18 cm | the dealer's pictures do not show the whole loop |
+| Bracelet's width at the clasp | 17.0 mm | 0.7 mm |
+| Inside of the clasp | after the sibling's picture | 0.5 mm; the hidden parts more |
+| Glow colour | `#55edb0` | a shade |
