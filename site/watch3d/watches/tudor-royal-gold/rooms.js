@@ -18,7 +18,7 @@ vec3 room( vec3 d ) {
   v = mix( v, 0.12, ( 1.0 - side ) * bar( d.y, 0.4, 0.62, 0.05 ) * smoothstep( 0.2, 0.5, - d.z ) );
   // the side walls, for the flanks: white towards 12, one soft dark reflection from the crown on, light again towards 6 [R]
   float wall = 0.5 + 1.05 * smoothstep( 0.0, 0.8, up );
-  wall = mix( wall, 0.13, bar( up, - 0.62, - 0.3, 0.13 ) );
+  wall = mix( wall, 0.24, bar( up, - 0.6, - 0.32, 0.12 ) );
   wall += 0.75 * ( 1.0 - smoothstep( - 0.85, - 0.6, up ) );
   // two grey lines that cross them as the watch turns
   wall = mix( wall, 0.4, 0.8 * bar( d.z + 0.2 * d.y, - 0.72, - 0.58, 0.07 ) );

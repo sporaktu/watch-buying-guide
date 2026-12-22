@@ -74,7 +74,16 @@ Nothing else glows: not the seconds hand, the sticks, the windows or the bezel.
   lit face and not as a lamp or a black room. The ribs carry painted shade in their grooves.
 - **The crystal reflects much less than real sapphire** (3.5 per cent of the kit's), so the dial does not wash out when tipped.
 - **The rehaut's reflection of the strokes and SWISS MADE is painted**, not a real mirror.
-- **Long flat polished sides are a touch rough** (`flatMirror`): a true mirror showed a lamp's edge as a row of steps.
+- **The polished steel mirrors a light room of its own** (`rooms.js`, handed out by `brightSteel` in `finish.js`): the case
+  flanks, the clasp's middle and walls, the links' sides and the ring inside the bezel. In the kit's studio, which is mostly
+  dark, they turned near black at many headings, where photographs show light steel with one soft dark reflection. The
+  room's shades are set by eye against those photographs. It is a touch rough, because a true mirror showed a lamp's edge
+  as a row of steps. Gold and satin steel keep the kit's studio; night dims the room, and the display-case light replaces it.
+- **The steel ring's dark edges are painted**, light in the middle, with a thin dark joint against the gold, after the
+  brightness across it in the maker's front picture.
+- **The dial's brushing is drawn 102 degrees off the true radius** (`SUNRAY.turn` in `dial.js`). A real sunray lights up
+  where the lamps say, and the studio's lamps would put the bright fans at 2 and 8 o'clock. Turned, they stand at 11 and
+  5, as in the maker's picture. They still sweep round as the watch turns.
 - **Dark fillers** shut the gaps between the bracelet's rows and under the slots.
 - **Polished clasp pieces are satin inside**, which the real one may not be everywhere.
 
@@ -89,19 +98,18 @@ Unchanged: no `about.light` and no `about.views`.
 - **The clasp's arc, wall height, cover thickness and blades.** Length, width, plate positions and shield were measured.
 - **The day names other than MONDAY** are drawn in the same hand; only MONDAY was seen.
 - **The slots' depth, the flanks' slight bow, the nose of the case, the crown's relief** (0.13).
-- **How the bracelet hangs:** the largest turn at one joint is 19.8 degrees.
+- **How the bracelet hangs:** the largest turn at one joint is 17.9 degrees. The clasp sits 7.5 mm towards 6 from the middle,
+  level, and curved by about 16 degrees at each end (read off angled photographs). With eight links above, six below and two
+  long rigid parts, no rounder loop closes.
 - **The night colour,** as above.
 
 ## Known faults
 - The engraved ring on the back has a blank stretch before each MANUFACTURE, where a word could not be confirmed.
-- Front-on, the dial's bright fans point to 2 and 8 o'clock; in the maker's picture they stand nearly upright. They follow
-  the studio's lamps. The dark quarters are lighter than the maker's, about (173,140,68) against (145,109,39).
-- The light and dark sides of the date's frame are swapped against the maker's picture, for the same reason.
+- The dial's darkest quarters are lighter than the maker's: about 150 in brightness against 115 to 130.
+- The light and dark sides of the date's frame are swapped against the maker's picture, because of where the studio's lamps are.
 - The satin steel is lighter than the maker's above the dial (about 220 against 170 on the case) and, on the links below
   it, darker: the studio's lamps stand above 12.
 - The bezel's flats are a little darker than the maker's in some places, and the ribbed sections vary more round the ring.
-- The polished steel ring inside the bezel goes near black at some tilts, and so do the flanks seen square from the side:
-  both mirror the dark half of the studio.
 - The rehaut is about a quarter too light between 4 and 5 o'clock.
 - Seen from low down the inner wall of the slots catches light where photographs show a darker line.
 - The shield on the crown has small kinks in its reflections at the closest zoom.
@@ -127,9 +135,8 @@ On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock
 - `checkDims()` empty and the loop check passes; both seen to fail when broken on purpose.
 - All seven day names and the dates 1, 2, 10, 18, 26, 27 and 28 looked at in their windows.
 - The flat dial, with and without WebGL (software renderer): clean console, right hands.
-- The share picture was made with `WATCH3D_RENDERER=software`. On the graphics card `tools/embeds.mjs` photographs the first
-  frames, when one part at random is not drawn yet (the day, the gold links or the crown's end), and its check still passes:
-  look at the picture after making it.
+- The share picture was made on the graphics card with the corrected `tools/embeds.mjs` (pull request 86), which waits for
+  the whole watch to be drawn, and was looked at.
 - Front view against the maker's front picture, both set to a bezel of 40.0 mm: half width of the case at 15.4, 18 and 20.3
   above and below the centre (within 1.1 per cent, 3.1 at the far end above, where the case lies lower and so looks
   smaller), reach of the crown (1.2), widths of the shield (1.9), TUDOR (1.3), GENEVE (0.3), CHRONOMETER (0.7), OFFICIALLY

@@ -422,7 +422,7 @@ export async function buildDial({ M, renderer, frozen, report }) {
   };
   const col = paint(size, COLOUR), srf = paint(Math.min(SURF_SIZE, size), SURFACE);
   if (col.stem[0] > 60 || col.mark[0] > 60 || col.plain[0] < 150) warn('the print or the champagne did not reach the colour canvas');
-  if (srf.stem[2] < 240 || srf.plain[2] > 200) warn('the print did not reach the surface canvas');
+  if (srf.stem[2] < 240 || srf.plain[2] > BLUE + 12) warn('the print did not reach the surface canvas');
   if (Math.max(col.ms, srf.ms) > 2000) warn(`painting took ${col.ms} and ${srf.ms} ms, over 2 s`);
   const map = keep(canvasTexture(col.c, aniso)), surf = keep(canvasTexture(srf.c, aniso, false));
 
