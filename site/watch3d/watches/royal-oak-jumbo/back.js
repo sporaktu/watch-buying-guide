@@ -58,7 +58,7 @@ export async function buildBack({ M, F, V }) {
     const ring = new THREE.RingGeometry(D.backScrewR - 0.04, D.backScrewR + 0.07, 40).toNonIndexed().translate(0, 0, 0.315);
     for (const [list, g] of [[heads, s.head], [dark, s.slot], [dark, ring]]) list.push(g.rotateY(Math.PI).translate(x, y, D.backZ + 0.31));
   }
-  add(merge(heads), F.steelPolished || F.polished, 'back screws');
+  add(merge(heads), F.metal === 'gold' ? F.white : F.polished, 'back screws');
   add(merge(dark), M.dark, 'back screw slots', false);
 
   // --- what is cut into it: the reader looks from behind, 12 up ---

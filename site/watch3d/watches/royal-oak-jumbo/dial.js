@@ -75,10 +75,18 @@ export async function buildDial({ M, F, V, renderer }) {
   const room = renderer ? bakeRoom(renderer, dialRoom(V)) : null, maps = tapisserieMaps();
   free.push(maps, ...(room ? [room] : []));
   const own = (m) => { if (room) m.envMap = room.texture; free.push(m); return m; };
+  // The stage's lamps are small and strong: at the one angle where the dial throws a lamp at the camera the whole of it went
+  // white, print and date too. The dial is lit by its own room, so it keeps only a share of the lamps' glare.
+  const calm = (m) => {
+    m.onBeforeCompile = (shader) => { shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directSpecular *= 0.3;'); };
+    m.customProgramCacheKey = () => 'royal-oak-calm';
+    return m;
+  };
 
   // --- the tapisserie ---
   const squares = M.brushed.clone();
-  squares.color.set(V.dial.light);
+  const gain = V.dial.gain || [1, 1];
+  squares.color.set(V.dial.light).multiplyScalar(gain[0]);
   squares.map = maps.lines.color; squares.normalMap = maps.lines.normal; squares.normalScale.set(0.8, 0.8);
   squares.roughness = 0.3; squares.anisotropy = 0.72; squares.vertexColors = true;
   squares.emissive.set(V.dial.dark); squares.emissiveIntensity = 0.5;
@@ -97,12 +105,13 @@ export async function buildDial({ M, F, V, renderer }) {
     const [a, b] = [curve[k - 1], curve[k]];
     return a[1] + (b[1] - a[1]) * (r - a[0]) / (b[0] - a[0]);
   };
+  grooves.color.multiplyScalar(gain[1]);
   const relief = tapisserieGeometry(smoke);
-  add(relief.squares, own(squares), 'tapisserie');
-  add(relief.floor, own(grooves), 'tapisserie grooves');
+  add(relief.squares, calm(own(squares)), 'tapisserie');
+  add(relief.floor, calm(own(grooves)), 'tapisserie grooves');
 
   // --- print: outlines, not a drawn texture, so it stays sharp close up ---
-  const ink = (color) => { const m = new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.55 }); free.push(m); return m; };
+  const ink = (color) => { const m = new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.55 }); free.push(m); return calm(m); };
   const print = [], marks = [], k = D.nameW / WORDMARK_W;
   print.push(flatShapes(WORDMARK, (x, y) => [x * k, D.nameBase + y * k]));
   print.push(line(SERIF, 'AUTOMATIC', D.autoCap, D.autoW, (x, y) => [x, D.autoBase + y]));
@@ -163,7 +172,7 @@ export async function buildDial({ M, F, V, renderer }) {
   canvas.width = canvas.height = 768;
   const ctx = canvas.getContext('2d'), face = new THREE.CanvasTexture(canvas);
   face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = M.maxAniso || 1;
-  const disc = new THREE.MeshStandardMaterial({ map: face, metalness: 0, roughness: 0.5 });
+  const disc = calm(new THREE.MeshStandardMaterial({ map: face, metalness: 0, roughness: 0.5 }));
   free.push(face, disc);
   add(new THREE.PlaneGeometry(2 * half, 2 * half).translate(cx, 0, D.dateZ), disc, 'date');
   let shown = 0;
