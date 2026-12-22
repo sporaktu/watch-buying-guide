@@ -12,7 +12,7 @@ import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, underLugTop, flankX } from './dims.js';
 import { rose } from './emblem.js';
 
-// NOT IN DIMS: read off the maker's front (lugs.png, readings x 1.033 at the tips) and the side view (side_l, side_r).
+// Read off the maker's front (lugs.png, readings x 1.033 at the tips) and the side view (side_l, side_r).
 const SLANT = 0.24;                 // [R] the lug's end falls back this much for each mm outwards...
 const SLANT_Y0 = 11, SLANT_Y1 = 20.5; // [R] ...growing from nothing at this |y| to all of it at this one
 // The polished bevel, from three pictures: seen from above on the maker's front (tips), from 9 o'clock on Worn & Wound's close
@@ -38,21 +38,17 @@ const BULGE = 0.035;                // [E] the flank is very slightly curved fro
 const STEP = 0.2;                   // spacing along the lug-top curve
 const INNER_X = D.lugGap / 2;
 
-// NOT IN DIMS: the crown. Along the crown's axis x is the distance from the watch's axis, r the radius.
+// The rest of the crown. Along the crown's axis x is the distance from the watch's axis, r the radius.
 const CROWN = {
-  flutes: 24,        // [R] best fit of equal steps to 16 ridges and 14 valleys on the maker's close-up (feature-bezel)
-  backX: 19.95,      // [R] the ridges start here (crown_front.png reads 19.65 at the bezel's scale; the crown lies 5 deeper)
-  valleyR: 3.32,     // [R] foot of the flutes: circles fitted to valleys and ridges on the close-up are 0.922 to 1
+  flutes: D.crownFlutes, backX: D.crownBackX, valleyR: D.crownValleyR, discR: D.crownDiscR, roseD: D.roseD,
   backK: 0.8,        // [R] steepness of the cone cut at the back: mm of radius for each mm along the axis...
   frontK: 1.35,      // [R] ...and of the one in front: valleys end 0.21 further out than ridges on both maker's pictures
   coneR: 3.08,       // [R] in front the straight cone ends here and sweeps up in a hollow curve to the disc
-  discR: 2.8,        // [R] an ellipse through 14 points of its edge is 0.80 of the ridges' ellipse on the close-up
   collarR: 3.24,     // [R] smooth collar behind the flutes
   collarX: 19.42,    // [R] it ends here; then a dark gap
   gapR: 3.05,        // [E]
   land: 0.05,        // [E] width of the bright edge on each ridge
   discEdgeX: 22.47,  // [R] top of the raised disc's upright edge
-  roseD: 4.5,        // [R] over the thorns, which reach 0.81 of the way to the disc's edge
   line: 0.072,       // [R] the rose's lines, as a share of its width: 0.32 mm
   dotR: 0.31,        // [R] the dot in its middle
   rise: 0.14,        // [E] how far they stand out
@@ -98,7 +94,7 @@ function sheet(rows, uv, out, { normal = null, color = null, closedI = false } =
 const slantAt = (y) => SLANT * smooth((y - SLANT_Y0) / (SLANT_Y1 - SLANT_Y0));
 /** Where a point of the straight-ended lug really lies once its end is slanted. */
 const slant = (x, y) => y - (x - INNER_X) * slantAt(y);
-/** Slope of the flank's plan outline. It stays straight to the lug's end: there is no round corner of lugCornerR. */
+/** Slope of the flank's plan outline. It stays straight to the lug's end. */
 const planSlope = (y) => { const h = 1e-3; return y < h ? 0 : (flankX(y + h) - flankX(y - h)) / (2 * h); };
 /** x where the slanted line y meets a curve x = f(true y). */
 const meet = (f, y) => { let x = f(y); for (let k = 0; k < 30; k++) x = f(slant(x, y)); return x; };

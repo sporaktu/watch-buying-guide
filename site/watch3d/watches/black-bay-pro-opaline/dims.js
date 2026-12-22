@@ -13,28 +13,23 @@ export const D = {
   caseTop: 7.05,        // [R] top of the flank at the middle: a tall, slab-sided case
   lugGap: 20,           // [M] between the lugs' inner faces, x = +-10
   lugTipY: 23.5,        // [P] 47 lug tip to lug tip
-  lugTipX: 12.27,       // [R] outer edge of a lug at its tip before the corner is rounded
+  lugTipX: 12.27,       // [R] outer edge of a lug at its tip
   lugSplay: 0.35,       // [R] the lug's straight outer edge moves out by this much for each mm back from the tip
   flankA: 5,            // [R] the outline is a circle to this |y|...
   flankB: 9,            // [R] ...and the lug's straight edge from this one, with one smooth curve between
-  lugCornerR: 1.8,      // [R] plan radius of the lug's outer corner at the tip
   lugTipZ: -2.25,       // [R] the lug's top curve and its underside meet here, so in side view the tip is a point
-  bevelTip: 0.42,       // [R] polished bevel between the brushed top and the mirror flank: its width seen from above along the lug
-  bevelRoot: 0.16,      // [R] ...and where the case runs under the bezel at 3 and 9
-  bevelDrop: 0.7,       // [R] how far down the flank the bevel reaches along the lugs' long middle (about 60 degrees steep)...
-  bevelDropRoot: 0.24,  // [R] ...and at 3 and 9
-  bevelY0: 3,           // [R] it widens from this |y|...
-  bevelY1: 10,          // [R] ...to its full size at this one
+  // (the polished bevel along the lugs changes width all the way: its tables are in case.js)
   crownZ: 3.5,          // [R] crown axis height. No crown guards
   crownR: 3.6,          // [R] over the flutes: it spans the whole height of the flank
   crownX0: 19.3,        // [R] the crown sits flush against the flank, no tube showing...
   crownX1: 22.7,        // [R] ...and ends here
-  crownValleyR: 3.1,    // [R] foot of the deep V flutes (one row, a cone cut at each end)
-  crownBackX: 19.75,    // [R] full radius from here...
+  crownFlutes: 24,      // [R] 16 ridges and 14 valleys on the maker's close-up allow 24 to 26, its front picture 23 or 24
+  crownValleyR: 3.32,   // [R] foot of the deep V flutes (one row, a cone cut at each end): 0.922 of the ridges' circle on the close-up
+  crownBackX: 19.95,    // [R] full radius from here (the front reads 19.65 at the bezel's scale; the crown lies 5 deeper)...
   crownFrontX: 21.75,   // [R] ...to here
-  crownDiscR: 2.6,      // [R] the polished raised end disc...
+  crownDiscR: 2.8,      // [R] the polished raised end disc (0.80 of the ridges' ellipse on the close-up)...
   crownDiscX: 22.35,    // [R] ...and its foot
-  roseD: 3.9,           // [R] the Tudor rose in relief on it, over its thorns
+  roseD: 4.5,           // [R] the Tudor rose in relief on it, over its thorns, which reach 0.81 of the way to the disc's edge
   // --- case back (back.js): everything below z = 0 inside backR. Solid steel, screwed ---
   backR: 18.2,          // [R] plain outer ring, polished
   backStepZ: -0.6,      // [R] that ring's upper, outer edge; above it the mid-case's own chamfered underside...
@@ -163,7 +158,7 @@ export function lugUnder(y) {
   return D.lugTipZ * Math.pow(Math.max(0, Math.min(D.lugTipY, Math.abs(y)) - 14) / (D.lugTipY - 14), 1.35);
 }
 
-/** Outer edge of the case seen from above, as a positive x at y, before the lug tip's corner is rounded (lugCornerR). */
+/** Outer edge of the case seen from above, as a positive x at y,. */
 export function flankX(y) {
   const a = Math.abs(y), A = D.flankA, B = D.flankB;
   if (a <= A) return Math.sqrt(D.caseR * D.caseR - a * a);
