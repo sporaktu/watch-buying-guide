@@ -99,6 +99,8 @@ vec3 sand( vec3 p ) {
   return m;
 }
 
+const GRAIN_FINE = 1.7, GRAIN_DEPTH = 0.2;   // [R] the brushing's lines, this many times closer than the kit's, and their depth (the kit's is 0.42)
+
 /** metal: 'steel' or 'gold', the metal of case, bezel and bracelet. */
 export function makeFinish(M, renderer, metal = 'steel') {
   const room = renderer ? bakeRoom(renderer, ROOM) : null, gold = metal === 'gold';
@@ -111,7 +113,11 @@ export function makeFinish(M, renderer, metal = 'steel') {
   const body = gold ? YELLOW : null;
   // Brushed faces are the light ones in the maker's pictures, near white beside the dark bevels; the kit's steel came out
   // mid grey there. The gain is on the colour.
-  const satin = (from) => { const m = copy(from, body); m.color.multiplyScalar(gold ? 1.3 : 1.35); if (gold) { m.emissive.set(GOLD_FLOOR); m.emissiveIntensity = 0.8; } return m; };
+  // The kit's grain is drawn finer and shallower here: at its own size and depth it showed as hard black and white lines from
+  // near, where the maker's brushing is a close, soft satin [R] steel-front-ap-hires-2.
+  const fine = (t) => { const c = t.clone(); c.repeat.set(1, GRAIN_FINE); c.needsUpdate = true; own.push(c); return c; };
+  const own = [], lines = fine(M.brushC), scratches = fine(M.brushN);
+  const satin = (from) => { const m = copy(from, body); m.map = lines; m.normalMap = scratches; m.normalScale.setScalar(GRAIN_DEPTH); m.color.multiplyScalar(gold ? 1.3 : 1.35); if (gold) { m.emissive.set(GOLD_FLOOR); m.emissiveIntensity = 0.8; } return m; };
   const pinkSatin = copy(M.brushed, PINK);
   const lume = M.lume.clone();
   lume.color.set(LUME_DAY);
@@ -132,7 +138,7 @@ export function makeFinish(M, renderer, metal = 'steel') {
     pinkBrushed: pinkSatin,
     lume,
     room: room && room.texture,
-    dispose() { if (room) room.dispose(); },
+    dispose() { if (room) room.dispose(); own.forEach(t => t.dispose()); },
   };
   return F;
 }
