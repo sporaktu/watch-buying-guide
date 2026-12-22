@@ -59,6 +59,9 @@ lume photograph was found.
 ## Checks so far
 
 - Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0 (NVIDIA RTX 5090).
+- Front view against the maker's front picture, each outline divided by its own blue disc: width 6 mm above and below the middle
+  +1.7% and +0.7%, at the lugs +0.9% and +1.0%, at the lug tips +2.9% and +0.1%, crown end -1.2%, crown height +0.6%. The dial's
+  rings, markers, lettering and hands line up with it at one scale.
 - Stand-in parts, strict six views: exit 0, 0 warnings. The same with the thickness broken on purpose: exit 1.
 - Loop check: pass as written; fails with 3 segments a half.
 - Bracelet, real part: 110,226 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
