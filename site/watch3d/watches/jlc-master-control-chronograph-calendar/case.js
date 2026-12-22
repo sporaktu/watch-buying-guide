@@ -295,7 +295,7 @@ export function buildCase({ F, report }) {
   for (const [key, s] of [['start', 1], ['reset', -1]]) {
     const object = new THREE.Group(), a = s * D.pusher.deg * DEG;
     object.name = `pusher ${key}`; object.rotation.z = a; group.add(object);
-    mesh(block.satin, F.brushed, `${object.name} sides`, object); mesh(block.bright, F.polished, `${object.name} face`, object);
+    mesh(block.satin, F.brushed, `${object.name} sides`, object); mesh(block.bright, F.bright, `${object.name} face`, object);
     pushers[key] = { object, set(v) { const d = -Math.min(1, Math.max(0, v)) * D.pusher.travel; object.position.set(d * Math.cos(a), d * Math.sin(a), 0); } };
   }
   let tris = 0; group.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });

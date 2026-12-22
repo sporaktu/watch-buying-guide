@@ -27,7 +27,7 @@ export const COL = {
 
 // The display case, the light readers see, swaps every room for one nearly black between its lamps, where a broad flat mirror
 // goes black. CASE_FILL is how much of the pale room such a face keeps under it, never less than CASE_LEAST.
-const CASE_FILL = 0.6, CASE_LEAST = 0.6;
+const CASE_FILL = 0.6, CASE_LEAST = 0.32;
 const CASE_DAY = 1 / 8;       // envMapIntensity the case gives this steel by day (kit/display.js, GAIN): night fades the fill with it
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');   // real daylight all round there: no fill
 
@@ -60,7 +60,7 @@ export function makeFinish(M, room) {
   // Applied markers, the 12, the emblem, the windows' frame, the polished half of the dauphine hands and the date hand: rhodium, a
   // shade darker than the silver dial in the pale room, whose grey bars cross the facets as they turn. They sparkle in the case,
   // over a weaker fill than the case steel gets, so that light and dark facets still trade places. Never clone (see brightSteel).
-  F.rhodium = brightSteel(M.rhodium, room, { color: 0xd9dbde, day: 0.86, keep: 0.42, least: 0.4 });
+  F.rhodium = brightSteel(M.rhodium, room, { color: 0xd9dbde, day: 0.6, keep: 0.42, least: 0.34 });
   F.rhodium.userData.sparkle = { room: 'sharp', strength: 1, gem: false };
   F.rhodiumBrushed = new THREE.MeshPhysicalMaterial({ color: 0xe0e1e2, metalness: 1, roughness: 0.34, envMapIntensity: 1.1 });   // the hands' other half
 

@@ -6,7 +6,7 @@ import { arcRun, lineRun, push, placeRuns } from './solids.js';
 const T = BAND.thick / 2, r = BAND.endR, STEPS = 14;
 export const EDGE = 0.13;                 // [R] the capsules' long edges, just broken: a bright line on the side picture
 const PLAN = 0.34;                        // [R] the capsules' inner corners seen from above
-const BOW = 1.6;                          // degrees a flat's normals lean out at its ends, so light slides over it
+const BOW = 2.4;                          // degrees a flat's normals lean out at its ends, so light slides over it
 export const bandInner = BAND.inner, centreHalf = BAND.centreHalf;
 
 /** One capsule from pin 0 to pin `len`: round ends, flat polished face, brushed wrist side. */

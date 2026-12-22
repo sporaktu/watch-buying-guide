@@ -30,15 +30,17 @@ vec3 room( vec3 d ) {
   return v * vec3( 0.995, 0.998, 1.0 );
 }`;
 
-// (Written so that the text also runs in finish.js's shader for the display case.) Never under 0.36, a middle grey on screen.
+// (Written so that the text also runs in finish.js's shader for the display case.) White, crossed by narrow dark cards about 27
+// degrees apart, each with one sharp edge and one that fades: a link's flat sees about ten degrees of it, so it shows a sweep from
+// white to dark and never turns dark as a whole. Never under 0.18 (a dark grey on screen, 117 of 255).
 export const PALE = `
-float dent( float a, float at, float wide ) { float t = abs( mod( a - at + 3.14159, 6.28318 ) - 3.14159 ) / wide; return exp( - t * t ); }
+float card( float a, float at, float wide, float fade ) { float t = mod( a - at + 3.14159, 6.28318 ) - 3.14159; return smoothstep( - 0.03, 0.03, t ) * ( 1.0 - smoothstep( wide, wide + fade, t ) ); }
 float pale( float x, float y, float z ) {
-  float a = atan( y, z ) + 0.38 * x;                                                 // round the 3 to 9 axis, the way the bracelet runs
-  float grey = dent( a, 0.42, 0.13 ) + dent( a, 1.28, 0.1 ) + dent( a, 2.2, 0.14 ) + dent( a, 3.3, 0.12 ) + dent( a, 4.15, 0.1 ) + dent( a, 5.1, 0.14 ) + dent( a, 5.85, 0.1 );
-  float round_ = 1.0 + 0.3 * cos( 4.0 * a + 0.25 ) + 0.06 * sin( 9.0 * a ) - 0.5 * grey;       // light and shade by turns, so links flash one after another
-  float wall = 0.86 + 0.26 * sin( 6.2 * y + 4.4 * z + 0.6 );                          // towards 3 and 9, where that angle closes up
-  return max( 0.36, mix( round_, wall, smoothstep( 0.76, 0.95, abs( x ) ) ) );
+  float a = atan( y, z ) + 0.3 * x;                                                  // round the 3 to 9 axis, the way the bracelet runs
+  float dark = card( a, 0.30, 0.08, 0.16 ) + card( a, 0.80, 0.06, 0.20 ) + card( a, 1.24, 0.10, 0.14 ) + card( a, 1.77, 0.07, 0.20 ) + card( a, 2.22, 0.10, 0.16 ) + card( a, 2.74, 0.08, 0.18 ) + card( a, 3.22, 0.12, 0.12 ) + card( a, 3.66, 0.06, 0.20 ) + card( a, 4.14, 0.10, 0.16 ) + card( a, 4.62, 0.07, 0.18 ) + card( a, 5.10, 0.10, 0.18 ) + card( a, 5.52, 0.06, 0.16 ) + card( a, 5.90, 0.09, 0.10 );
+  float round_ = 1.12 + 0.12 * sin( 2.0 * a + 0.9 ) - 0.92 * dark;
+  float wall = 0.8 + 0.42 * sin( 8.0 * y + 5.0 * z + 0.6 );                           // towards 3 and 9, where that angle closes up
+  return max( 0.18, mix( round_, wall, smoothstep( 0.76, 0.95, abs( x ) ) ) );
 }`;
 
 /** The two rooms as environment maps: { steel, pale, dispose() }. The stage does not own them, so the watch frees them. */
