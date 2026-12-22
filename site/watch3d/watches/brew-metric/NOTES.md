@@ -40,6 +40,10 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 - **Crown and clasp cover:** the bean.
 - **Left plain:** the clasp's folding blades. The maker's pictures show no engraving on them.
 
+## Straps
+
+- The steel bracelet only: both versions are sold on it. The maker's leather, suede and rubber straps are separate products.
+
 ## Behaviour
 
 - **Upper pusher** starts, stops and starts the stopwatch again. **Lower pusher** sets it to zero, also while it runs, as Seiko's VK68 manual
@@ -72,3 +76,13 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 
 - The lume's colour at night. The heights inside the crystal and between the hands. The depth of the wells, slots and engraving.
 - The back's depth: its picture could only be solved to one or two pixels. It closes with the published 10.75 mm.
+- Marker and hand sections, the date window's sill, the counters' groove profile and the pressed bean's depth.
+
+## Light
+
+- `about.light` is unchanged. `about.views` keeps the kit's six directions, with distances and middles worked out so that the whole
+  watch stands in each picture.
+
+## Not done
+
+- The dial's other colours: gold cases, Bloom, Star, Taxi, Teal & Yellow. The clasp does not open. The crown does not pull out.
