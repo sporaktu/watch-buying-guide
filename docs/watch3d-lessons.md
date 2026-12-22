@@ -119,6 +119,10 @@ So use the kit's shot tool for the six views and their console output. Use the s
   - The written figure is my own leftover. My lab source has the same default and the same override.
   - So export the builder itself, as above, and not only the written figures.
 
+### How deep the watch lies in the wrist
+
+Before you open the pull request, run `/home/gray/.local/bin/watch3d-render 170 node tools/wrist-depth.mjs <watch>` from your checkout. `watch3d-render` waits for a free place on the graphics card, so start it in the background and read its log; the tool serves the site itself, so no preview server is needed. It puts the watch on wrists of 160, 193 and 215 mm, prints how deep each part lies in the skin (below 0 is clear of it), and ends `PASS` or `FAIL` with the reasons. It fails when a part is deeper than 0.29 mm, when the bracelet or strap, or the clasp or buckle, was not found or does not go all the way round, and when it does not notice those parts pushed in on purpose. A strap or version other than the first is `<watch>=<its id>`, one run for each strap you built. The groups must be named `bracelet` or `strap`, and `clasp` or `buckle`, as in every watch here. `--shots <folder>` saves a picture from beneath each wrist: look at them once, since a number does not show a link out of line. Put the three lines in your report. Why the kit lays the bracelet where it does is in `docs/watch3d-wrist-view.md`.
+
 ### Close-ups
 
 Three ways, in order of effort.
