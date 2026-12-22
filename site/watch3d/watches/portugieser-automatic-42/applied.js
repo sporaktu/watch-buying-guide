@@ -206,7 +206,7 @@ function numeralRows(t) {
   return out;
 }
 
-// NOT IN DIMS: a block's bevels are 0.165 wide on the maker's blue picture and 0.125 on the gold one (377 px a mm on an enlarged crop of the
+// A block's bevels are 0.165 wide on the maker's blue picture and 0.125 on the gold one (377 px a mm on an enlarged crop of the
 // 12 o'clock block); the mean is built.
 const BEVEL = 0.148, DROP = 0.12, CORNER = 0.02;
 /** A block lying at 12 o'clock: a low wall, four broad bevels with hairline radii between them, and one flat top. */

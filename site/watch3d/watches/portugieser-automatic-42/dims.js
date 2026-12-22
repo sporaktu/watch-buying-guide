@@ -70,11 +70,12 @@ export const D = {
   minuteLen: 17.65,     // [R]
   hubR: 1.74,           // [R] the hour hand's round foot
   // --- case back (back.js), z below 0 ---
-  backR: 20.9,          // [R] the sloped polished ring that carries the engraving, from here at z = 0
-  backTextR: 20.25,     // [R] middle of the lettering
-  backRimR: 19.35,      // [R] the ring's inner edge, where the glass's bezel begins
-  backOpenR: 18.3,      // [R] what shows of the movement
-  backGlassR: 18.9,     // [R]
+  backR: 21.02,         // [R] the sloped polished ring that carries the engraving, from here at z = 0
+  backTextR: 20.57,     // [R] middle of the lettering, on two photographs of steel watches
+  backRimR: 19.62,      // [R] the ring's inner edge, just outside the glass
+  backGlassR: 19.55,    // [R] the glass's edge
+  backOpenR: 19.03,     // [R] what shows of the movement
+  backDomeR: 18.9,      // [E] the glass is domed out to here, then falls to its edge
   backRimZ: -1.75,      // [E]
   backZ: -2.4,          // [M] with glassTop: the back's sapphire is domed, its middle the lowest point of the head
   backGlassThick: 1.0,  // [E]
@@ -129,8 +130,8 @@ export function glassOuter(r) {
 }
 /** Its underside, to r 18.4. */
 export function glassInner(r) { return glassOuter(Math.min(Math.abs(r), 18.4) * 0.985) - D.glassThick; }
-/** Outside of the back's sapphire: world z at radius r (negative), domed, to backGlassR. */
-export function backGlass(r) { const t = Math.min(1, Math.abs(r) / D.backGlassR); return D.backZ + 0.45 * t * t; }
+/** Outside of the back's sapphire: world z at radius r (negative), domed, to backDomeR. */
+export function backGlass(r) { const t = Math.min(1, Math.abs(r) / D.backDomeR); return D.backZ + 0.45 * t * t; }
 
 /** Returns a list of failures, empty when every check holds. */
 export function checkDims() {

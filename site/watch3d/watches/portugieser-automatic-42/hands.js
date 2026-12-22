@@ -18,7 +18,7 @@ const HOUR = [[1.2, 0.225], [1.75, 0.235], [2, 0.25], [2.5, 0.31], [3, 0.36], [3
   [7.5, 0.455], [8, 0.4275], [8.5, 0.395], [9, 0.36], [9.5, 0.33], [10, 0.302], [10.5, 0.272], [11, 0.235], [11.5, 0.1875], [12, 0.1375], [12.3, 0.105], [12.5, 0.085], [12.65, 0.068]];
 const MINUTE = [[1.05, 0.275], [1.75, 0.29], [2.5, 0.32], [3.5, 0.358], [4.5, 0.392], [5.5, 0.415], [6.5, 0.425], [7.5, 0.42], [8.5, 0.4125], [9.5, 0.3925], [10.5, 0.365], [11.5, 0.33],
   [12.5, 0.295], [13.5, 0.26], [14.5, 0.225], [15.5, 0.19], [16, 0.17], [16.5, 0.145], [17, 0.1175], [17.5, 0.095]];
-// NOT IN DIMS: the small hands, read the same way: the needle ends 5.68 from its axis (seconds) and 5.64 (power reserve), the tail 2.27.
+// The small hands, read the same way: the needle ends 5.68 from its axis (seconds) and 5.64 (power reserve), the tail 2.27.
 const SMALL = {
   needle: [[0.4, 0.187], [1.1, 0.178], [1.9, 0.16], [2.7, 0.14], [3.5, 0.118], [4.3, 0.096], [4.9, 0.08], [5.5, 0.063]],
   tail: [[0.4, 0.215], [0.9, 0.22], [1.5, 0.231], [2.1, 0.243], [2.2, 0.244]],
@@ -26,10 +26,10 @@ const SMALL = {
   bossR: 0.6,              // the round boss is 1.2 across
   pinR: 0.225,             // and its pin 0.45, with a dimple 0.16 across
 };
-// NOT IN DIMS: the power reserve hand of a full watch. On both of the maker's fronts it lies 29.25 degrees right of 12 (its own axis fitted
-// through 200 widths), just off the end of the scale's seventh field, not 26.5.
+// The power reserve hand of a full watch. On both of the maker's fronts it lies 29.25 degrees right of 12 (its own axis fitted
+// through 200 widths), just off the end of the scale's seventh field.
 const FULL = 29.25;
-// NOT IN DIMS: the hub's rings, read along eight radii of the maker's picture.
+// The hub's rings, read along eight radii of the maker's picture.
 const HUB = {
   capR: 1.08, pinR: 0.445,   // the cap over the stack, and the steel pin in it
   minuteR: 1.27,             // the ledge the minute hand springs from

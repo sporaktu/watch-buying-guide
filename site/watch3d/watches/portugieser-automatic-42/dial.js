@@ -19,7 +19,7 @@ const FLOOR_Z = D.dialZ - D.subDrop;
 const INK = '#0d0d0d';          // darker than COL.ink, which is the tone the finished print shows under its lacquer
 const BOLD = 0.02;              // added to every printed line: on screen the bright ground eats that much of it
 
-// NOT IN DIMS: all of these are measured on iwc-501702-front-orig.jpg (81.75 px/mm) unless said otherwise.
+// All of these are measured on iwc-501702-front-orig.jpg (81.75 px/mm) unless said otherwise.
 const RAIL = { line: 0.073, bar: 0.22, open: [168.3, 192.4] };              // the track is open at 6, between these two bars (degrees)
 const SUB = { floor: 5.9, step: 6.17, circle: 5.77, line: 0.12, long: 4.145, short: 5.33, stroke: 0.105, pitch: 0.154 };
 const NUM = { feet: 4.135, top: 5.015, line: 0.108 };                       // small seconds' figures, radii

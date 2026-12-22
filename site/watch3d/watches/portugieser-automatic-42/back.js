@@ -18,30 +18,29 @@ import { neverBlack } from './case.js';
 const RAD = Math.PI / 180;
 // Heights of the ring. [E] all: no picture gives one; the slopes are fitted to how much the lettering is foreshortened (40 degrees).
 const LAND = 0.38;              // the ears' face; the lug's underside reaches 0.26 under an ear, so it clears that by 0.12
-const RIM_R = 21.02;            // NOT IN DIMS: [R] the back's outer edge, px 1718 of 1731 at the band (dims has 20.9)
-const HOLLOW_R = 21.2, HOLLOW_BEND = 1.13;   // NOT IN DIMS: [R] the hollow leaves the land here; [E] the radius it is hollowed with
-const TOP_R = 20.24;            // NOT IN DIMS: [R] the slope's upper end, px 1652; the hairline lies just inside it
+const RIM_R = D.backR;
+const HOLLOW_R = 21.2, HOLLOW_BEND = 1.13;   // [R] the hollow leaves the land here; [E] the radius it is hollowed with
+const TOP_R = 20.24;            // [R] the slope's upper end, px 1652; the hairline lies just inside it
 const CONE_R = 20.98, CONE_H = 0.30;
 const hollow = (r) => (r >= HOLLOW_R ? LAND : LAND + HOLLOW_BEND - Math.sqrt(HOLLOW_BEND ** 2 - (HOLLOW_R - r) ** 2));
 const TOP_H = hollow(TOP_R), CONE_K = (TOP_H - CONE_H) / (CONE_R - TOP_R);
 const cone = (r) => CONE_H + (CONE_R - r) * CONE_K;
-// NOT IN DIMS: [R] where cone and hollow meet, degrees from 3 and 9 o'clock: the line slants, 38.0 at the edge and 36.8 at the top.
+// [R] where cone and hollow meet, degrees from 3 and 9 o'clock: the line slants, 38.0 at the edge and 36.8 at the top.
 const conePhi = (r) => 38.0 - 1.2 * (CONE_R - r) / (CONE_R - TOP_R);
 
-// NOT IN DIMS: [R] circles fitted to the maker's back (81.75 px a mm) and to WA's straight back, set by its four screws. What shows of the movement
-// ends at r 19.03 (18.99 and 19.05), not 18.3. The glass reaches r 19.55 and the ring's lip begins just outside it (the dark line between them
-// is at 19.64 on both), not 18.9 and 19.35: SJX's gold profile shows glass following the ring at once.
-const GLASS_R = 19.55, LIP_R = 19.62, OPEN_R = 19.03;
+// [R] circles fitted to the maker's back (81.75 px a mm) and to WA's straight back, set by its four screws: the opening read 18.99 and 19.05,
+// the dark line between glass and ring 19.64 on both. SJX's gold profile shows glass following the ring at once.
+const GLASS_R = D.backGlassR, LIP_R = D.backRimR, OPEN_R = D.backOpenR;
 const LIP_H = 1.29, SEAT_H = 0.93;
 
-// NOT IN DIMS: [R] the sink's edge; the screw's head is D.backScrewR within 0.02.
+// [R] the sink's edge; the screw's head is D.backScrewR within 0.02.
 const SINK_R = 0.96, SINK_IN = 0.9, SINK_H = 0.19, HEAD_H = 0.35, SLOT = 0.085;
 const SLOTS = [[1, 1, -14], [-1, 1, -22], [-1, -1, 4], [1, -1, -29.5]];   // [R] each slot's angle on the maker's picture
 
-// NOT IN DIMS: [R] the lettering, on two photographs of steel watches set straight by their four screws: middle r 20.57 (dims has 20.25), 0.78 tall
+// [R] the lettering, on two photographs of steel watches set straight by their four screws: 0.78 tall
 // along the slope (0.60 seen from straight behind).
-const TEXT_R = 20.57, CAP = 0.78;
-// NOT IN DIMS: [R] each letter from its left edge to its right, clock degrees seen from behind. The maker's own picture is a drawing with smaller
+const TEXT_R = D.backTextR, CAP = 0.78;
+// [R] each letter from its left edge to its right, clock degrees seen from behind. The maker's own picture is a drawing with smaller
 // letters and no PORTUGIESER: its letters' places are used, spread 1.355 times about the first to fit the real watch.
 const spread = (list) => list.map(([ch, a, b]) => [ch, 56.64 + (a - 73.587) * 1.355, 56.64 + (b - 73.587) * 1.355]);
 const FAR_SIDE = [
@@ -198,7 +197,7 @@ function slope() {
 // ---------------------------------------------------------------------------------------------------------------
 // The ears.
 
-// NOT IN DIMS: [R] an ear's outline in the quarter at x > 0, y > 0, mean of the four on the maker's back, 0.05 mm: corners and their radii. It
+// [R] an ear's outline in the quarter at x > 0, y > 0, mean of the four on the maker's back, 0.05 mm: corners and their radii. It
 // ends inside the ring's rim at both sides.
 const EAR = (() => {
   const ends = [[16.54, 12.95], [10.5, 18.11]], back = [];
@@ -376,7 +375,7 @@ const FLOOR = 0.1;   // the darkest a polished face of this file may mirror
 // ---------------------------------------------------------------------------------------------------------------
 // The sapphire, and the holder round the movement.
 function glass(M) {
-  const dome = [[GLASS_R, 1.15], [GLASS_R, 1.45]], under = [], R = D.backGlassR, edge = -backGlass(R);
+  const dome = [[GLASS_R, 1.15], [GLASS_R, 1.45]], under = [], R = D.backDomeR, edge = -backGlass(R);
   for (let k = 1; k <= 7; k++) { const a = Math.PI / 2 * (1 - k / 7); dome.push([R + (GLASS_R - R) * Math.sin(a), 1.45 + (edge - 1.45) * Math.cos(a)]); }
   const shoulder = dome.map((p) => [p[0] - 0.012, p[1] - 0.012]);
   for (let k = 1; k <= 8; k++) { const r = R * (1 - k / 8); dome.push([r, -backGlass(r)]); }
