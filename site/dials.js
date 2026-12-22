@@ -309,6 +309,7 @@
   //   over w units from its edge. z is its height, col a colour used only when lit. Anything left out, a whole
   //   part or one field of it, keeps the default for the part's tag, which dial3d.js lists with the finishes.
   const D = [
+    { n: 'Blue sunray, lightning seconds hand', fin: { case: { mat: 'brush 0', edge: 'polish', ew: 2 }, bezel: 'brush circular', dial: 'sunray', applied: 'polish', handBody: 'polish', cap: 'matte' }, a: 'after the Horage DecaFlux PR', Rd: 158, bz: { f: '#b4b6b8' }, face: '#06283a', pat: ['sun', '#0f8ea8', '#020d16'], mc: '#eef1f0', lume: '#eef0ec', mst: '#e2e4e6', tk: 'ticks', tc: '#eef1f0', tkAll: 1, mk: { t: 'baton', w: 14, len: 46, r: 144, ap: 1, lu: 1 }, hd: ['pencil', '#e2e4e6', 90, 146, 15, 13, { lume: '#eef0ec', tail: 0 }], sc: ['needle', '#6fbed4', 146], pin: '#24282c' },
     { n: 'Mother-of-pearl digital, cut corners', a: 'after the Casio Vintage A1000D-7', cs: 'oct', ds: 'oct', Rd: 148, bz: { f: '#c9ccd0' }, face: '#d3dbdc', mc: INK, tk: null, mk: { t: 'none' }, hd: ['none', 'transparent', 0, 0, 0, 0], sc: null, pin: 'transparent',
       x: [['date', 12, .1, '#a7a898', '#a7a898', '#7d8186', [276, 138, 10]], ['date', 2.1, 104, '#a7a898', '#14161b', null, [52, 40, 38]]],   // the display, with only the date: the drawing has no digits that tell the time
       fin: { case: 'polish', bezel: 'brush 0', dial: 'lacquer' } },
