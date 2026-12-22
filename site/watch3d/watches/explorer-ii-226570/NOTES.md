@@ -162,4 +162,7 @@ OPEN
 
 ## Not checked
 
-OPEN
+- Firefox, Safari and a phone.
+- Frame rate.
+- The lens past 24 degrees of tilt against a photograph: none was found that shows it untouched.
+- The height of anything against a true side-on photograph of this watch: none was found.
