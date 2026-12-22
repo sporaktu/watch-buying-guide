@@ -22,13 +22,15 @@ lume photograph was found.
 - The lamps' glints on this watch's steel are cut by day (`finish.js`).
 - The crystal mirrors a soft light of its own too. With the kit's glass, the studio's square key lamp left a straight, jagged
   line across the dial and the minute hand from low angles. It looked like a fault in the dial and was not.
+- On the real watch the ribbed ring shows a second time, faintly, in the edge of the crystal, hour markers included. It looks like
+  an outer track on the dial and is not one: it has the same 300 ribs and is missing from the tipped pictures.
 - The bricks are stepped on purpose, as the real ones are: each has a bevel at one end and a pale slope down each long side, with
   0.10 mm of dark between. The smooth outline the site asks for is judged on the side bars and the curve of the whole band.
 
 ## Estimates
 
 - How the 9.5 mm of height is split between back, case, bezel and crystal.
-- The bracelet's thickness (2.4 mm) and the seam between two rows.
+- The bracelet's thickness (2.4 mm), the seam between two rows, and the joints and undersides of the plates at the wrist.
 - The colour the lume glows.
 - The case from the side and from below: no picture shows either. The lugs' inner faces, the roll of their edges and the hollow
   behind the crown are estimates; the outline from the front agrees with the picture to 0.1 to 0.2 mm.
@@ -41,7 +43,8 @@ lume photograph was found.
 - Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0 (NVIDIA RTX 5090).
 - Stand-in parts, strict six views: exit 0, 0 warnings. The same with the thickness broken on purpose: exit 1.
 - Loop check: pass as written; fails with 3 segments a half.
-- Bracelet, real part: 110,226 triangles in 8 meshes, no light through the seams, no black faces, 0 warnings.
+- Bracelet, real part: 110,226 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
+  of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
 - Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
   between crown and case.
 - From the front, median brightness of 255, maker against model: links 200 against 192 at 12 and 193 against 192 at 6; lug tops 206
