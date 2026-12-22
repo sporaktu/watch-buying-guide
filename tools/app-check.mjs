@@ -118,9 +118,9 @@ async function main() {
       const v1 = await versions();
       expect('1 first visit', v1, { page: 'check-1', main: 'check-1', picks: 'check-1' });
       const app = await page.evaluate(`(async () => {
-        const m = await (await fetch('manifest.webmanifest')).json();
+        const at = document.querySelector('link[rel="manifest"]').href, m = await (await fetch(at)).json();   // the page is in a folder of its own
         const icons = [];
-        for (const i of m.icons) { const r = await fetch(i.src); const b = r.ok && i.type === 'image/png' ? await createImageBitmap(await r.blob()) : null; icons.push({ src: i.src, ok: r.ok, size: b ? b.width + 'x' + b.height : i.sizes, sizes: i.sizes, purpose: i.purpose }); }
+        for (const i of m.icons) { const r = await fetch(new URL(i.src, at)); const b = r.ok && i.type === 'image/png' ? await createImageBitmap(await r.blob()) : null; icons.push({ src: i.src, ok: r.ok, size: b ? b.width + 'x' + b.height : i.sizes, sizes: i.sizes, purpose: i.purpose }); }
         return { name: m.name, start: m.start_url, display: m.display, icons, link: !!document.querySelector('link[rel="manifest"]') };
       })()`);
       for (const i of app.icons) if (!i.ok || (i.sizes !== 'any' && i.size !== i.sizes)) bad.push(`1 manifest icon ${i.src}: ${JSON.stringify(i)}`);
