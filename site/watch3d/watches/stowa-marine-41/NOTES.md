@@ -130,9 +130,49 @@ and the wire's own thickness (1.10; the 1.25 of `band.js` is the width of a lean
   winding wheels shows about two bright arms a band where the photograph has four. Tipped, they show five or six.
 - The blued screws are bluer than the photograph's near black.
 - In the studio light the bridges go dark slate when the back is tipped far down.
+- In the studio light the bridges are almost white in the Back view, and the stripes faint. The display case, the site's own light, shows them.
+- The dial is tinted against warm lamps, so it is neutral in the display case (237, 236, 236) but a touch blue in the studio light
+  (246, 248, 251 straight on; 227, 227, 237 in the three-quarter view).
+- On a 160 mm wrist the wrist view stretches one of the clasp's bars from 5.6 to about 6.1 mm.
 
 ## Not done
 
 - The black croco strap with its pin buckle.
 - The butterfly clasps do not open.
 - The small mark on the main plate that could not be read.
+
+## Measures
+
+- Files: 20 JavaScript files, about 2,770 lines.
+- On the mesh: 398,249 triangles as the stage counts them (shadows included), 104 draw calls. On the leather: 431,187 and 107. Limits:
+  850,000 and 300.
+- By part, plain triangles: movement 93,843; mesh 108,738 and its clasp 15,920; case 22,552; back 21,268; crown 17,664; bezel and
+  crystal 13,720; leather strap 83,104.
+- Textures: the dial 4096 square (112 px to a mm), the small seconds 2048 of its own (176 px to a mm); 16 textures on the mesh, 23 on
+  the leather.
+- Ready in 1.1 to 1.3 s and 60 frames a second on an RTX 5090.
+- Against the maker's straight front picture, both scaled to the bezel's 41.0: the crown's end at 24.0 against 24.3, the lugs' tips at 23.1
+  against 23.4, the track's circles at 16.33 and 17.27 against 16.36 and 17.31. All within 1.5 %. The two cameras stand at different
+  distances, which moves the parts that lie lower.
+
+## Checks run on the finished watch
+
+All on 22 December 2026, on the last code with main merged in, Chromium without a window on an RTX 5090 (ANGLE, OpenGL ES 3.2).
+
+- `tools/watch3d-shots.sh` strict, six views: exit 0 on the mesh and on the leather, each in the studio light, in the display case and at
+  night. No warning, no console message. Close-ups from 34 mm up: exit 0.
+- `checkDims()` empty; with the case set to 41.3 the strict run failed. `tools/watch3d-loopcheck.mjs` passes; with 40 segments it fails.
+- A finish that a part asks for and nobody made now stops the movement and fails the strict run. This happened during the build: the
+  gold script was drawn white for a while. Seen to fail on purpose since.
+- Behaviour: hands right at 10:08:30, 0:00:00, 18:59:59 and 15:30:15; five steps a second; balance, escape wheel and pallet fork move; a pinned
+  clock stands still; the strap changed three times each way leaves the same counts behind.
+- Dark faces: in the six views, both bands, both lights, no patch of polished steel is black.
+- Wrist view on both bands, and the mesh on a 160 mm wrist: clasp under the arm, weave unbroken. Compare view: true size, and Hide bracelets
+  takes both bands off.
+- Flat dial: live, from the still, and without WebGL at 23:59:58: clean, hands about their own centres.
+- The GMT-Master II: 736,705 triangles, 253 draw calls, as before the build. Nothing in `site/watch3d/kit/` or `tools/` is changed.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: exit 0.
+
+## Not checked
+
+Firefox, Safari, a phone, a slower graphics card.
