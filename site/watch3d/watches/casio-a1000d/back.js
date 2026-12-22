@@ -97,7 +97,7 @@ export async function buildBack({ F, report }) {
     const s = screw(FRAME + 0.24), m = new THREE.Matrix4().makeRotationZ(TURNS[i] * DEG).setPosition(x * B.screwX, y * B.screwY, 0);
     for (const [list, parts] of [[heads, s.head], [crosses, s.cross], [rings, s.ring]]) for (const g of parts) list.push(g.applyMatrix4(m));
   });
-  put('screws', heads, F.polished); put('screw slots', crosses, own(F.satin, 0.45)); put('screw seats', rings, F.dark);
+  put('screws', heads, F.polished); put('screw slots', crosses, own(F.satin, 0.2)); put('screw seats', rings, F.dark);
 
   // the engraving: the words of the watch photographed, nothing added
   const Z = PLATE + 0.012, line = (text, cap, width, x, y) => moved(word(text, cap, width), x, y - cap / 2);

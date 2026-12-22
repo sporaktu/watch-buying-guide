@@ -78,11 +78,14 @@ export function grooves(strokes, z, { width = 0.15, tilt = 0.75 } = {}) {
       const m = [-(prev[1] + next[1]), prev[0] + next[0]], l = Math.hypot(...m) || 1, u = [m[0] / l, m[1] / l], c = Math.max(0.42, u[0] * -next[1] + u[1] * next[0]);
       return [u[0] * h / c, u[1] * h / c];
     });
+    // the line's direction where piece i meets piece j: shared on a curve, its own at a corner (over 40 degrees)
+    const turn = (i, j) => { const a = way(i), b = way(j); return a[0] * b[0] + a[1] * b[1] > 0.766 ? [a[0] + b[0], a[1] + b[1]] : a; };
     const at = (i, f) => [pts[i][0] + side[i][0] * f, pts[i][1] + side[i][1] * f, Z];
     for (let i = 0; i < n - 1; i++) {
-      const d = way(i), L = lean(d[1], -d[0], tilt), R = lean(-d[1], d[0], tilt);     // the left wall faces right, and the right wall left
-      S.tri(at(i, 0), at(i + 1, 0), at(i + 1, 1), L); S.tri(at(i, 0), at(i + 1, 1), at(i, 1), L);
-      S.tri(at(i, -1), at(i + 1, -1), at(i + 1, 0), R); S.tri(at(i, -1), at(i + 1, 0), at(i, 0), R);
+      const [d, e] = [turn(i, i ? i - 1 : closed ? n - 2 : i), turn(i, i < n - 2 ? i + 1 : closed ? 0 : i)];
+      const L = lean(d[1], -d[0], tilt), R = lean(-d[1], d[0], tilt), L2 = lean(e[1], -e[0], tilt), R2 = lean(-e[1], e[0], tilt);     // the left wall faces right, and the right wall left
+      S.tri(at(i, 0), at(i + 1, 0), at(i + 1, 1), L, L2, L2); S.tri(at(i, 0), at(i + 1, 1), at(i, 1), L, L2, L);
+      S.tri(at(i, -1), at(i + 1, -1), at(i + 1, 0), R, R2, R2); S.tri(at(i, -1), at(i + 1, 0), at(i, 0), R, R2, R);
     }
     if (!closed) for (const [i, s] of [[0, -1], [n - 1, 1]]) {                          // round ends, as a turning cutter leaves them
       const d = way(i ? n - 2 : 0), a0 = Math.atan2(d[1] * s, d[0] * s) - Math.PI / 2, p = pts[i];
@@ -103,9 +106,15 @@ export function sunk(letters, z, { wall = 0.09, tilt = 0.8, dx = 0, dy = 0 } = {
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, ex = p[j][0] - p[i][0], ey = p[j][1] - p[i][1];
       if (Math.hypot(ex, ey) < 1e-6) continue;
-      const N = lean(-ey * into, ex * into, tilt), a = [...p[i], z], b = [...p[j], z], c = [...q[j], z], d = [...q[i], z];
+      const l = Math.hypot(ex, ey), near = (k, m) => {      // the edge's own direction at this end, or shared with the next where the outline is a curve
+        const fx = p[m][0] - p[k][0], fy = p[m][1] - p[k][1], f = Math.hypot(fx, fy);
+        const [x, y] = f > 1e-6 && (ex * fx + ey * fy) / (l * f) > 0.766 ? [ex / l + fx / f, ey / l + fy / f] : [ex, ey];
+        return lean(-y * into, x * into, tilt);
+      };
+      const N = near((i + n - 1) % n, i), N2 = near(j, (j + 1) % n), a = [...p[i], z], b = [...p[j], z], c = [...q[j], z], d = [...q[i], z];
       // where a corner is rounder than the wall is wide the wall folds over itself: its neighbours cover that sliver, so it is left out
-      const put = (u, v, w) => { if ((v[0] - u[0]) * (w[1] - u[1]) - (w[0] - u[0]) * (v[1] - u[1]) > 0) W.tri(u, v, w, N); };
+      const at = new Map([[a, N], [d, N], [b, N2], [c, N2]]);
+      const put = (u, v, w) => { if ((v[0] - u[0]) * (w[1] - u[1]) - (w[0] - u[0]) * (v[1] - u[1]) > 0) W.tri(u, v, w, at.get(u), at.get(v), at.get(w)); };
       if (into > 0) { put(a, b, c); put(a, c, d); } else { put(a, c, b); put(a, d, c); }
     }
     return q;
