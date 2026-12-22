@@ -43,7 +43,7 @@ export const CLASP = {
   lipS0: 2.1, lipS1: 5.05, lipOut: 3.5, lipIn: 2.95,   // [R] the catch's lip: ends, and the height of its back at both
   catchS0: 5.6, catchS1: 9.3, catchTop: 2.72,          // [R] its plate
   cut: 0.62,           // [R] from the plate's outline to the recess's floor
-  engrave: 0.17,       // [R] width of the engraved line round the shield
+  engrave: 0.15,       // [R] width of the line round the shield, dark edges included (wrist photograph; 0.17 on the maker's picture)
   // the T-fit
   blockS: [9.75, 15.7], blockO: -1.82,      // [R] the crossways block: 5.8 long
   slideS: [18.1, 28.3], slideO: -1.85,      // [R] the slide, pushed in (10.2 long)
@@ -144,7 +144,7 @@ function ribbon(A, B, st, want, g = 1, m = 2) {
 }
 
 /** A small flat plate drawn in plan with sunk fields: { face, rim, floors, edges (a darker border round each floor) }. Too short along s to need bending inside. */
-function badge(outer, fields, o0, o1, bevel, sink) {
+function badge(outer, fields, o0, o1, bevel, sink, border = 0.045) {
   const out = { face: [], rim: [], floors: [], edges: [] }, ccw = (p) => (polyArea(p) < 0 ? p.slice().reverse() : p);
   const raw = (P, N, idx) => {
     const g = new THREE.BufferGeometry(), U = [];
@@ -182,7 +182,7 @@ function badge(outer, fields, o0, o1, bevel, sink) {
   const poly = ccw(outer), top = insetPoly(poly, bevel), hs = fields.map(ccw);
   out.rim.push(wall(poly, o0, poly, o1 - bevel, 0, false), wall(poly, o1 - bevel, top, o1, Math.SQRT1_2, false));
   out.face.push(cap(top, hs, o1));
-  for (const h of hs) { out.rim.push(grey(wall(h, o1 - sink, h, o1, 0, true), 0.15)); out.edges.push(cap(h, [], o1 - sink)); out.floors.push(cap(insetPoly(h, 0.045), [], o1 - sink + 0.02)); }
+  for (const h of hs) { out.rim.push(grey(wall(h, o1 - sink, h, o1, 0, true), 0.15)); out.edges.push(cap(h, [], o1 - sink)); out.floors.push(cap(insetPoly(h, border), [], o1 - sink + 0.02)); }
   return out;
 }
 
@@ -197,7 +197,7 @@ function wristward(g) {
 // The catch's shield, traced on the maker's flat picture [R]: [x, distance past the plate's straight edge], one half of each
 // line. The plate's outline runs out into the shield's tip. The end piece slopes 12.7 degrees there, hence TALL.
 const TALL = 1.026;
-const POINT = [[1.75, 0], [1.62, 0.03], [1.5, 0.18], [1.3, 0.48], [1.1, 0.78], [0.9, 1.0], [0.7, 1.2], [0.5, 1.4], [0.3, 1.58], [0.12, 1.69], [0, 1.71]];
+const POINT = [[1.75, 0], [1.63, 0.05], [1.5, 0.28], [1.33, 0.6], [1.16, 0.87], [1.0, 1.07], [0.8, 1.27], [0.6, 1.42], [0.4, 1.55], [0.2, 1.66], [0, 1.71]];
 const FOOT = [[1.29, -0.79], [1.35, -0.74], [1.35, -0.6], [1.28, -0.27], [1.15, 0.13], [1.0, 0.48], [0.8, 0.78], [0.6, 1.0], [0.4, 1.18], [0.2, 1.3], [0, 1.36]];
 
 /** A smooth line through a list of points (Catmull-Rom), n steps between two of them. */
@@ -320,7 +320,7 @@ export function buildClasp({ M, F, report }) {
   { const p = recess.attributes.position, n = recess.attributes.normal, c = recess.attributes.color; for (let i = 0; i < p.count; i++) { const s = p.getY(i), d = (fall(s + 0.01) - fall(s - 0.01)) / 0.02, l = Math.hypot(1, d), g = (0.6 + 0.4 * smooth((s - C.catchS1 - 0.5) / 1.1)) * (1 - 0.45 * smooth((s - f1 + 0.3) / 0.3)); n.setXYZ(i, 0, -d / l, 1 / l); c.setXYZ(i, g, g, g); } }
   const cutEdge = grey(gridGeo(across.length, 2, (i, j, q) => { const s = plan.cutAt(across[i]); q[0] = across[i]; q[1] = s; q[2] = j ? fall(s) : 1.1; }, (i, j, q) => { q[0] = across[i]; q[1] = j; }), 0.12);
   const step = gridGeo(2, 5, (i, j, q) => { q[0] = i ? CX + 0.03 : -CX - 0.03; q[1] = f1 + (f2 - f1) * j / 4; q[2] = o1 + (o2 - o1) * j / 4; }, (i, j, q) => { q[0] = i; q[1] = j / 4; }, { color: (i, j, q) => { q[0] = q[1] = q[2] = 0.35 + 0.35 * (j / 4) ** 2; } });
-  put('end', 'soft', false, recess, step); put('end', 'polished', false, cutEdge);
+  put('end', 'polished', false, recess, step); put('end', 'polished', false, cutEdge);
   dark('end', C.catchS1 - 0.3, f1 + 0.2, 0.95, 1.2, -CX - 0.1, CX + 0.1);
   solid('arc', false, bar(box(C.coverS0, C.panelS0 + 0.4, 0.5, 0.92, 0.05), -XP - 0.1, XP + 0.1, { nTop: 2, low: 9, dim: 0.5 }), 'polished');
   // shadow behind the seam to the end piece
@@ -341,14 +341,15 @@ export function buildClasp({ M, F, report }) {
   const xc = 4.43, back = [];      // the lip's back is one gentle curve from end to end, highest near its 6 o'clock end
   for (let i = 0; i <= 18; i++) { const u = i / 18, s = C.lipS1 - (C.lipS1 - C.lipS0) * u; back.push([s, C.lipIn + (C.lipOut - C.lipIn) * (1.7 * u - 0.7 * u * u), i === 0 ? 0.12 : i === 18 ? 0.16 : 0]); }
   const lip = bar([[C.lipS0 + 0.05, C.lipOut - 0.42, 0.14], [3.7, 1.75, 0.2], [3.7, 1.35, 0], [C.lipS1, 1.35, 0], ...back], -xc, xc, { a: sideHair(0.14), b: sideHair(0.14), nTop: 8, crown: 0.03, sideGrey: 0.8, max: 0.6 });
-  put('end', 'soft', true, lip.skin); put('end', 'polished', true, lip.sides);
+  put('end', 'polished', true, lip.skin); put('end', 'polished', true, lip.sides);
   solid('end', true, bar(box(C.catchS0 + 0.03, C.catchS1 - 0.03, 1.3, C.catchTop - 0.5, 0.05), -xc + 0.03, xc - 0.03), 'polished');
-  const plate = badge(plan.outline, [plan.line, ...plan.fields], C.catchTop - 0.5, C.catchTop, 0.04, 0.12);
+  const plate = badge(plan.outline, [plan.line, ...plan.fields], C.catchTop - 0.5, C.catchTop, 0.04, 0.07, 0.025);
   put('end', 'brushed', true, plate.face); put('end', 'polished', true, plate.rim);
-  put('end', 'blast', false, plate.floors.map((g, i) => grey(g, i ? 1 : 0.35)), grey(plate.edges[0], 0.3), plate.edges.slice(1).map(g => grey(g, 0.5)));
+  // light grey fields, two thirds as bright as the plate, and a paler line: both with a thin dark edge [R]
+  put('end', 'blast', false, plate.floors.map((g, i) => grey(g, i ? 0.8 : 1)), plate.edges.map(g => grey(g, 0.2)));
   // the polished bevel under the plate's front edge
   const n = plan.front.length, drop = [[0, 0.03], [0.5, 0.2], [1, 0.55]];
-  put('end', 'soft', true, gridGeo(n, 3, (i, j, q) => { const a = plan.front[i], b = plan.foot[i], [t, d] = drop[j]; q[0] = a[0] + (b[0] - a[0]) * t; q[1] = a[1] + (b[1] - a[1]) * t; q[2] = C.catchTop - d; }, (i, j, q) => { q[0] = i / n; q[1] = j / 2; }, { flip: true, color: (i, j, q) => { q[0] = q[1] = q[2] = 1 - 0.2 * j; } }));
+  put('end', 'polished', true, gridGeo(n, 3, (i, j, q) => { const a = plan.front[i], b = plan.foot[i], [t, d] = drop[j]; q[0] = a[0] + (b[0] - a[0]) * t; q[1] = a[1] + (b[1] - a[1]) * t; q[2] = C.catchTop - d; }, (i, j, q) => { q[0] = i / n; q[1] = j / 2; }, { flip: true, color: (i, j, q) => { q[0] = q[1] = q[2] = 1 - 0.2 * j; } }));
 
   // --- the T-fit: slots in the cover, slide, spring, carriage ---
   const pill = (s, x, along, wide) => { const r = Math.min(along, wide) / 2, p = []; for (const [cx, cs, a0] of along < wide ? [[wide / 2 - r, 0, -Math.PI / 2], [r - wide / 2, 0, Math.PI / 2]] : [[0, along / 2 - r, 0], [0, r - along / 2, Math.PI]]) for (let i = 0; i <= 10; i++) { const a = a0 + Math.PI * i / 10; p.push([x + cx + r * Math.cos(a), s + cs + r * Math.sin(a)]); } return p; };
@@ -359,14 +360,14 @@ export function buildClasp({ M, F, report }) {
   inward('slide', slide, [pill(v0 + 1.1, 0, 1.1, 1.1)], C.slideO, 3.2, 0.06, 0.5, 0.06);
   for (const s of C.pinsS) {
     darks('slide', s - 0.7, s + 0.7, -0.7, -0.4, xs - 2, xs - 0.02);
-    for (const k of [1, -1]) put('slide', 'soft', false, rod(s, -1.2, 0.26, Math.min(k * (xs - 1.7), k * xs), Math.max(k * (xs - 1.7), k * xs), 0.95, 14), rod(s, -1.2, 0.42, Math.min(k * (xs - 1.05), k * (xs - 0.75)), Math.max(k * (xs - 1.05), k * (xs - 0.75)), 0.9, 14));
+    for (const k of [1, -1]) put('slide', 'rivet', false, rod(s, -1.2, 0.26, Math.min(k * (xs - 1.7), k * xs), Math.max(k * (xs - 1.7), k * xs), 0.95, 14), rod(s, -1.2, 0.42, Math.min(k * (xs - 1.05), k * (xs - 0.75)), Math.max(k * (xs - 1.05), k * (xs - 0.75)), 0.9, 14));
   }
   dark('slide', t0 - 0.9, v1 + 1.2, 0.2, 0.5, -XP, XP);       // behind the cut-out and the gap to the carriage
   const coilS = S - 8.6, half = C.arms[0] - 0.2, coil = new THREE.TubeGeometry(new Coil(coilS, -0.42, C.coil - C.wire, half - C.wire, C.turns), C.turns * 22, C.wire, 7);
-  put('tail', 'soft', false, grey(coil, 0.95));
+  put('tail', 'rivet', false, grey(coil, 0.95));
   // the spring's two ends: one in the carriage's notch, one in the slide's
   const leg = (x, s0, s1) => grey(new THREE.CylinderGeometry(C.wire, C.wire, s1 - s0, 8).translate(x, (s0 + s1) / 2, -1.52), 0.9);
-  put('tail', 'soft', false, leg(half - C.wire, coilS - 2.2, coilS), leg(-half + C.wire, coilS, coilS + 1.6));
+  put('tail', 'rivet', false, leg(half - C.wire, coilS - 2.2, coilS), leg(-half + C.wire, coilS, coilS + 1.6));
   const rows = rowsAt(BAND.widthClasp), b0 = S + C.bodyS[0], b1 = S + C.bodyS[1], kn = [];
   for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + Math.PI * i / 24; kn.push([S + PIN_R * Math.cos(a), PIN_R * Math.sin(a), 0]); }
   kn.push([b0, PIN_R, 0.1], [b0, -PIN_R, 0.25]);
@@ -385,7 +386,7 @@ export function buildClasp({ M, F, report }) {
   if (tongue('tail', S, 12, 1) < 0.8 || tongue('end', 0, 6, -1) > -0.8) warn('a last link does not lead away from the clasp');
   // pins: through both last links, and the ends that show in the flanks
   for (const [where, s] of [['tail', S], ['end', 0]]) put(where, 'dark', false, rod(s, 0, 0.42, 0.15 - rows[2].x1, rows[2].x1 - 0.15, 0.4, 16));
-  for (const [where, s, o, r, x] of [['end', 0, 0, 0.42, HW + C.dome], ['arc', ...C.coverPin, 0.42, HW + C.dome], ['tail', S, 0, 0.5, rows[2].x1], ['end', ...C.innerPin, 0.3, XP - 0.12]]) { const p = pinEnds(s, o, r, x); put(where, 'soft', false, p.steel); put(where, 'dark', false, p.dark); }
+  for (const [where, s, o, r, x] of [['end', 0, 0, 0.42, HW + C.dome], ['arc', ...C.coverPin, 0.42, HW + C.dome], ['tail', S, 0, 0.5, rows[2].x1], ['end', ...C.innerPin, 0.3, XP - 0.12]]) { const p = pinEnds(s, o, r, x); put(where, 'rivet', false, p.steel); put(where, 'dark', false, p.dark); }
 
   // --- the crossways block and the end piece's inner block ---
   const [k0, k1] = C.blockS;
@@ -401,9 +402,9 @@ export function buildClasp({ M, F, report }) {
   const sw = (s) => C.neckHalf + (C.slimHalf - C.neckHalf) * smooth((s - C.blockS[1]) / 2.2);
   const slim = bar(slimPts, s => -sw(s), sw, { a: sideHair(0.1), b: sideHair(0.1), sideGrey: 0.8, nTop: 2 });
   put('arc', 'blade', true, slim.skin); put('arc', 'polished', true, slim.sides);
-  put('arc', 'soft', false, rod(C.hingeS, -2.2, 0.42, -C.neckHalf, C.neckHalf), rod(C.hingeS, -2.2, 0.3, -C.neckHalf - 0.7, C.neckHalf + 0.7, 0.8));
+  put('arc', 'rivet', false, rod(C.hingeS, -2.2, 0.42, -C.neckHalf, C.neckHalf), rod(C.hingeS, -2.2, 0.3, -C.neckHalf - 0.7, C.neckHalf + 0.7, 0.8));
 
-  // --- the wide blade: mirror face to the wrist, forked towards its block, a window before the fold ---
+  // --- the wide blade: satin face to the wrist, polished edges, forked towards its block, a window before the fold ---
   const sB0 = i1 - 0.4, w0 = sFold - C.windowEnd[0], w1 = sFold - C.windowEnd[1], bev = 0.12, [oF, oB] = C.wideO, rr = 0.8;
   const outer = (s) => C.wideHalf + (C.forkHalf - C.wideHalf) * (1 - smooth((s - sB0) / 10));
   const fork = (s) => 4.4 * Math.pow(Math.max(0, 1 - (s - sB0) / (C.forkS - sB0)), 0.6);
@@ -427,14 +428,12 @@ export function buildClasp({ M, F, report }) {
   for (const [s, dir, h] of [[w0, 1, C.windowHalf - rr], [w1, -1, C.windowHalf - rr]]) put('arc', 'polished', false, grey(gridGeo(2, 2, (i, j, q) => { q[0] = h * (2 * i - 1); q[1] = s; q[2] = j ? oB : oF; }, (i, j, q) => { q[0] = i; q[1] = j; }, { flip: dir > 0 }), 0.8));
   // the fold: three knuckles on one pin, whose round ends show at the sides [R]
   const ob = -bow, sb = sFold + C.barrel * 0.5, w = C.wideHalf;
-  put('arc', 'soft', true, rod(sb, ob, C.barrel, -2.7, 2.7), rod(sb, ob, C.barrel, 2.78, w), rod(sb, ob, C.barrel, -w, -2.78), rod(sb, ob, 0.4, -w + 0.1, w - 0.1, 0.4, 12));
-  for (const k of [1, -1]) { const dome = lathe([[...run(0, 1, 0.12)].map(t => [Math.max(1e-4, 0.52 * Math.cos(t * Math.PI / 2)), 0.3 * Math.sin(t * Math.PI / 2)])], { segs: 24 }); put('arc', 'soft', false, grey(dome, 1).rotateY(k * Math.PI / 2).translate(k * w, sb, ob)); }
+  put('arc', 'polished', true, rod(sb, ob, C.barrel, -2.7, 2.7), rod(sb, ob, C.barrel, 2.78, w), rod(sb, ob, C.barrel, -w, -2.78), rod(sb, ob, 0.4, -w + 0.1, w - 0.1, 0.4, 12));
+  for (const k of [1, -1]) { const dome = lathe([[...run(0, 1, 0.12)].map(t => [Math.max(1e-4, 0.52 * Math.cos(t * Math.PI / 2)), 0.3 * Math.sin(t * Math.PI / 2)])], { segs: 24 }); put('arc', 'rivet', false, grey(dome, 1).rotateY(k * Math.PI / 2).translate(k * w, sb, ob)); }
 
   // --- place it all, count it, check it ---
-  const grain = blasted(), blast = new THREE.MeshStandardMaterial({ name: 'clasp, blackened steel', color: 0x74777a, metalness: 0.25, roughness: 0.85, map: grain, vertexColors: true });
-  // the blades are flat across: a touch softer than the flanks, or the mirror shows the room's own pixels
-  const blade = F.link.clone(); blade.name = 'clasp, blades'; blade.roughness = 0.13;
-  const mats = { brushed: M.brushedAO, polished: F.link, soft: F.rivet, dark: M.dark, blast, blade }, sum = {}, box3 = new THREE.Box3();
+  const grain = blasted(), blast = new THREE.MeshStandardMaterial({ name: 'clasp, etched steel', color: 0xc4c6c8, metalness: 0.85, roughness: 0.5, map: grain, vertexColors: true });
+  const mats = { brushed: M.brushedAO, polished: F.link, rivet: F.rivet, dark: M.dark, blast, blade: M.satin }, sum = {}, box3 = new THREE.Box3();
   let tris = 0;
   for (const [key, geos] of Object.entries(bins)) {
     const [where, finish, c] = key.split('|');
@@ -466,5 +465,5 @@ export function buildClasp({ M, F, report }) {
   if (Math.abs(width - BAND.claspWidth) > 0.25) warn(`it is ${width.toFixed(2)} wide, not ${BAND.claspWidth}`);
   if (tris > 110000) warn(`${tris} triangles, over 110,000`);
   report.clasp = { triangles: tris, drawCalls: group.children.length, width: +width.toFixed(2), roomAtLinks: +room.toFixed(3), roomUnderLinks: +under.toFixed(3), y: [+box3.min.y.toFixed(2), +box3.max.y.toFixed(2)], z: [+box3.min.z.toFixed(2), +box3.max.z.toFixed(2)] };
-  return { group, dispose() { for (const d of [grain, blast, blade]) d.dispose(); } };
+  return { group, dispose() { for (const d of [grain, blast]) d.dispose(); } };
 }

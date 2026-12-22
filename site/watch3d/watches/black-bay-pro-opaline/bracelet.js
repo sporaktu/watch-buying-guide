@@ -3,12 +3,14 @@
 //
 // A link is one rigid piece of three bars (kit/knuckle.js): two outer bars and a centre bar set 3.2 further along, each a
 // curved capsule. Its frame has +Y along the link away from the case and +Z out from the wrist, its own pin at the origin.
-// An outer bar is a brushed body and, on the bracelet's own side, a polished cheek: from the flat side face a rolled edge,
-// one fine dark line, then the brushed top. The rivets sit in shallow recesses in that face.
+// An outer bar is a brushed body and, on the bracelet's own side, a cheek: a flat polished side face, a polished rim all round
+// it with a sharp border, on the top side a fine dark line with a hair-thin ridge in it, then the brushed top. The rivets sit in
+// shallow recesses in the side face.
 // TRICKS, stated: each link's top is made for its own two joints (band.js, follow = 1), real links are all alike; the side
-// faces are flat but carry the normals of a dome across their height, so that a light band runs along each of them.
-// The end link is two pieces: a body between the lugs (two outer blocks and a thinner centre plate, hollow behind) whose
-// top is the lugs' own top line, and a short centre piece that starts at a crease and runs out to the round about pin 0.
+// faces are flat but carry the normals of a dome 0.02 high.
+// The end link is two pieces: a body between the lugs (two outer blocks and a centre plate) whose
+// top is the lugs' own top line, and a short centre piece that starts at a crease and runs out to the round about pin 0. From
+// the wrist side the centre piece is level with the blocks; between it and the case back is a slot with a round bar across it.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, extrude, gridGeo, insetPoly, lathe, merge, roundPoly } from '../../kit/geo.js';
 import { insetPoly2, piece, sideHair } from '../../kit/link.js';
@@ -26,21 +28,33 @@ const {
   BLOCK_IN, PLATE_IN, PLATE_T, RING_R, FLOOR, CLEAR, PIECE_BULGE, THIN, THIN_STEP, CLEAR_MIN,
 } = LINK;
 
-// NOT IN DIMS: the cheek's section, off the maker's flat bracelet picture (27.5 px/mm) and the press close-up. LINK.BEVEL (0.4)
-// is not used: the rolled edge is 0.5 wide. The flat picture has a second, fainter line 0.3 further in; it is left out, since
-// two lines so close read as stripes.
+// NOT IN DIMS: the cheek's section, off the press close-up (press_wornandwound_05), the side-on photographs and the maker's flat
+// bracelet picture. LINK.BEVEL (0.4) is one figure for a rim that is steeper than 45 degrees.
 const CHEEK = {
-  roll: 0.5,       // [R] the rolled edge, seen from above...
-  drop: 0.42,      // [R] ...and how far down the side it reaches
-  body: 0.61,      // [R] where the brushed top starts, past the line
+  bevel: 0.28,     // [R] the rim, seen from above...
+  drop: 0.42,      // [R] ...and from the side, all round
+  crown: 0.16,     // [E] slope of its normals at its two borders: nearly flat, so light runs over it in one place
+  body: 0.46,      // [R] where the brushed top starts, past the line
   line: 0.09,      // [E] depth of the line
 };
 // NOT IN DIMS: the domes, off the press close-up. LINK has 0.88 and 0.48 in a ring of 1.06: there they are wider and flatter, in a
 // thinner line.
 const RIVET = { r: 0.92, h: 0.38, cup: 1.0, recess: 0.07 };   // [R] [R] [R] [E]
-const TILT = { across: 0.34, along: 0.07 };   // NOT IN DIMS: [E] slope of the side face's normals at its long edges and at its ends
+const TILT = { across: 0.035, along: 0.01 };   // NOT IN DIMS: [E] slope of the side face's normals at its long edges and at its ends
 const SEAM = 0.3;         // NOT IN DIMS: [E] grey of the brushed sides of the bars, which only show inside the seams
 const NOTCH = { y: 21.6, half: 0.62, long: 2.2 };   // NOT IN DIMS: [R] the spring bars' slots under the end link (press picture of the back)
+// NOT IN DIMS: the end link's wrist side, off the press picture of the back at 80 px/mm. LINK.PLATE_T (1.6, open behind) is only
+// the plate's own thickness here: a pad under it closes the space.
+const REAR = {
+  heelY: 21.25, heelR: 0.4,  // [R] where the centre piece's underside ends, and the round there
+  sink: 0.15,                // [R] it lies this far above the blocks' undersides: no wall shows beside it
+  barY: 20.45, barR: 0.58,   // [R] the round bar across the slot
+  barSink: 0.5,              // [E] its lowest line above the blocks' undersides
+  padZ: 0.15,                // [E] underside of the steel between bar and case wall
+  padIn: 18.5,               // [E] it runs into the case's round wall (radius 18.7)
+  wall: 0.55,                // [E] grey of the blocks' inner walls, steel in shade
+  bite: [19.9, 21.7, 0.8],   // [R] square notch in one block's inner edge: from, to, depth
+};
 // NOT IN DIMS: the number inside the first link of the 12 o'clock half, crown side, read off the press picture of the back
 // at 56 px/mm: digits 0.73 high, 2.65 across, midway along the link and 1.7 from the centre row, tops towards the crown.
 const NUMBER = { text: '72540', h: 0.73, w: 2.65, fromRow: 1.7, lift: 0.02 };
@@ -92,11 +106,13 @@ function endProfiles() {
   const len = Math.sqrt(dist * dist - R * R), ang = Math.atan2(dz, dy) + Math.asin(R / dist);   // from the pin inwards
   const u = [Math.cos(ang), Math.sin(ang)], n = [u[1], -u[0]];                                   // n: outwards from the wrist
   const at = (s, v, r = 0) => [pin[0] + u[0] * s + n[0] * v, pin[1] + u[1] * s + n[1] * v, r];
-  const raw = [];
-  for (let i = 10; i > 0; i--) raw.push(at(len * 0.8 * i / 10, -R));
-  for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + Math.PI * i / 24; raw.push(at(-R * Math.cos(a), R * Math.sin(a))); }
+  // its underside runs level with the blocks' from the heel to the round, touching it
+  const raw = [], heel = [REAR.heelY, floor(REAR.heelY) + REAR.sink], hy = heel[0] - pin[0], hz = heel[1] - pin[1];
+  const a0 = Math.atan2(hz, hy) + Math.acos(R / Math.hypot(hy, hz)) - 2 * Math.PI, a1 = Math.atan2(n[1], n[0]), T = [pin[0] + R * Math.cos(a0), pin[1] + R * Math.sin(a0)];
+  for (let i = 3; i < 10; i++) raw.push([heel[0] + (T[0] - heel[0]) * i / 10, heel[1] + (T[1] - heel[1]) * i / 10, 0]);
+  for (let i = 0; i <= 28; i++) { const a = a0 + (a1 - a0) * i / 28; raw.push([pin[0] + R * Math.cos(a), pin[1] + R * Math.sin(a), 0]); }
   for (let i = 1; i <= 14; i++) { const t = i / 14 * 0.88; raw.push(at(len * t, R + PIECE_BULGE * Math.sin(Math.PI * t) ** 2)); }
-  raw.push(at(len, R, 0.18), at(len, -R, 0.7));
+  raw.push(at(len, R, 0.18), [...heel, REAR.heelR]);
   const tab = roundPoly(raw, 0, 7);
 
   // centre plate: from under the bezel to the crease, a gap short of the short piece
@@ -105,7 +121,11 @@ function endProfiles() {
   const s = 1e-3, q = underLugTop(e - s, TOP_DEPTH), l = Math.hypot(end[0] - q[0], end[1] - q[1]), t = [(end[0] - q[0]) / l, (end[1] - q[1]) / l];
   const inner = cut.map((p, i) => { const g = cut[Math.min(i + 1, cut.length - 1)], h = cut[Math.max(i - 1, 0)], m = Math.hypot(g[0] - h[0], g[1] - h[1]); return [p[0] + (g[1] - h[1]) / m * PLATE_T, p[1] - (g[0] - h[0]) / m * PLATE_T, 0]; });
   const plate = roundPoly([...inner, [end[0] + t[1] * PLATE_T, end[1] - t[0] * PLATE_T, 0.25], [end[0], end[1], 0.15], ...cut.reverse().map(p => [...p, 0])], 0, 6);
-  return { block, tab, plate, floor };
+  // the pad under the plate: up into the plate, and out into the centre piece
+  const lid = outer.map((p, i) => { const g = outer[Math.min(i + 1, outer.length - 1)], h = outer[Math.max(i - 1, 0)], m = Math.hypot(g[0] - h[0], g[1] - h[1]), t = PLATE_T - 0.35; return [p[0] + (g[1] - h[1]) / m * t, p[1] - (g[0] - h[0]) / m * t, 0]; })
+    .filter(p => p[0] > REAR.padIn && p[0] < 20.3);
+  const pad = roundPoly([[REAR.padIn, REAR.padZ, 0], [21.75, REAR.padZ, 0], [21.75, 2.2, 0], ...lid.reverse(), [REAR.padIn, lid[lid.length - 1][1], 0]], 0, 4);
+  return { block, tab, plate, pad, floor };
 }
 
 /**
@@ -115,7 +135,7 @@ function endProfiles() {
  */
 function capsules(L) {
   return linkBends(L, TURN0, { follow: 1 }).map(({ bendA, bendB }) =>
-    knuckleLink({ pitch: P, r: R, gap: GAP, bendA, bendB, lipTop: BAND.capsuleTop, lipUnder: BAND.capsuleUnder }));
+    knuckleLink({ pitch: P, r: R, gap: GAP, bendA, bendB, lipTop: BAND.capsuleTop, lipUnder: BAND.capsuleUnder, nArc: 28, nLip: 12 }));
 }
 
 // --- two bars that meet end to end --------------------------------------------------------------------------------------
@@ -186,83 +206,58 @@ function bar(full, ends, x0, x1, { uRef, sideGrey = 0.8, b = sideHair(HAIR), a =
   return piece(poly, poly.map(p => valley(p, ends)), fn(x0), fn(x1), { a, b, crown: 0.02, nTop: 3, hairGrey: sideGrey, uRef });
 }
 
-/** The cheek's section as two runs of [u, depth, grey], from the side face inwards: the rolled edge, the line's floor. */
-function cheekRuns() {
-  const C = CHEEK, roll = [];
-  for (let i = 0; i <= 8; i++) { const a = Math.PI / 2 * i / 8; roll.push([C.roll * (1 - Math.cos(a)), C.drop * (1 - Math.sin(a)), 1]); }
-  roll.push([C.roll + 0.015, 0.015, 0.7], [C.roll + 0.03, C.line, 0.3]);
-  return [roll, [[C.roll + 0.02, C.line, 0.12], [C.body + 0.06, C.line, 0.12]]];
-}
-const RUNS = cheekRuns();
+/** The line's section past the bevel's edge: flat pieces of [u, depth, grey], a line, a hair-thin ridge, a line. */
+const LINE = [
+  [[0, 0, 0.5], [0.015, 1, 0.12]], [[0.015, 1, 0.1], [0.06, 1, 0.1]], [[0.06, 1, 0.15], [0.07, 0.15, 0.8]], [[0.07, 0.15, 1], [0.1, 0.15, 1]],
+  [[0.1, 0.15, 0.8], [0.11, 1, 0.15]], [[0.11, 1, 0.1], [0.15, 1, 0.1]], [[0.15, 1, 0.15], [0.165, 0, 0.8]],
+];
 
 /** Outward normals of a closed polygon, the nearer neighbour counting more (kit/link.js's own rule, by its inset). */
 const normals = (poly) => insetPoly2(poly, 1).map((q, i) => [poly[i][0] - q[0], poly[i][1] - q[1]]);
 
 /**
- * The polished cheek on the side s of an outer bar whose side face lies at x = s * xf. holes: [{ y, z, r }], the recesses.
- * The section is carried round the profile on its own normals, so the rolled edge has true curved ones.
- * Returns { roll, line, face }.
+ * The cheek on the side s of an outer bar whose side face lies at x = s * xf. holes: [{ y, z, r }], the recesses. Its section is
+ * carried round the profile on its own normals. top: 1 along the top edge, falling round the ends to 0 along the underside; the line
+ * fades with it into a plain brushed land. Returns { rim, line, face }, the line brushed.
  */
 function cheek(full, ends, s, xf, holes) {
-  const poly = thin(full, ends), n = poly.length, nor = normals(poly), out = [];
-  for (const run of RUNS) {
-    const m = run.length, nn = run.map((_, j) => {
-      const a = run[Math.max(0, j - 1)], b = run[Math.min(m - 1, j + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      return [(a[1] - b[1]) / l, (b[0] - a[0]) / l];       // towards the side, away from the bar's middle
-    });
-    if (run === RUNS[0]) nn[0] = [1, 0];                    // it leaves the flat face without a corner
+  const poly = thin(full, ends), n = poly.length, sharp = normals(poly), C = CHEEK, line = [];
+  // eased over the neighbours: where a round meets the long edges the outline turns back a few degrees, which a mirror shows as a spot
+  const nor = sharp.map((q, i) => { const a = sharp[(i + n - 1) % n], b = sharp[(i + 1) % n], y = a[0] + 2 * q[0] + b[0], z = a[1] + 2 * q[1] + b[1], l = Math.hypot(y, z); return [y / l, z / l]; });
+  const top = nor.map(q => smooth((q[1] + 0.35) / 1.15)), run = [0];
+  for (let i = 1; i <= n; i++) run.push(run[i - 1] + Math.hypot(poly[i % n][0] - poly[i - 1][0], poly[i % n][1] - poly[i - 1][1]));
+  /** A strip round the profile between two edges, each at(i) = [u, depth, grey]; lean turns its normals towards the side at the first. */
+  const strip = (from, to, lean = [0, 0]) => {
     const pos = [], no = [], uv = [], col = [], idx = [];
-    for (let i = 0; i <= n; i++) for (let j = 0; j < m; j++) {
-      const p = poly[i % n], q = nor[i % n], [u, d, g] = run[j], [a, b] = nn[j];
-      pos.push(s * (xf - u), p[0] - q[0] * d, p[1] - q[1] * d); no.push(s * a, q[0] * b, q[1] * b);
-      uv.push(i / n, u); const v = g * valley(p, ends); col.push(v, v, v);
-      if (i < n && j < m - 1) { const k = i * m + j, l = k + m; idx.push(...(s > 0 ? [k, k + 1, l, l, k + 1, l + 1] : [k, l, k + 1, l, l + 1, k + 1])); }
+    for (let k = 0; k <= n; k++) for (let j = 0; j < 2; j++) {
+      const i = k % n, p = poly[i], q = nor[i], a = from(i), b = to(i), [u, d, g] = j ? b : a, l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, x0 = (a[1] - b[1]) / l, o0 = (b[0] - a[0]) / l, e = lean[j], h = Math.hypot(1, e), x = (x0 + o0 * e) / h, o = (o0 - x0 * e) / h;
+      pos.push(s * (xf - u), p[0] - q[0] * d, p[1] - q[1] * d); no.push(s * x, q[0] * o, q[1] * o);
+      uv.push(run[k] / BRUSH_TILE, u / BRUSH_TILE); const v = g * valley(p, ends); col.push(v, v, v);
+      if (k < n && j === 0) { const a0 = k * 2, l0 = a0 + 2; idx.push(...(s > 0 ? [a0, a0 + 1, l0, l0, a0 + 1, l0 + 1] : [a0, l0, a0 + 1, l0, l0 + 1, a0 + 1])); }
     }
-    out.push(raw(pos, no, uv, col, idx));
-  }
+    return raw(pos, no, uv, col, idx);
+  };
+  const rim = strip(() => [0, C.drop, 1], () => [C.bevel, 0, 1], [C.crown, -C.crown]);
+  const at = ([u, d, g]) => (i) => [C.bevel + u, d * C.line * top[i], 1 + (g - 1) * top[i]];
+  for (const [a, b] of LINE) line.push(strip(at(a), at(b)));
+  line.push(strip(at([0.165, 0, 1]), i => [C.body + 0.03, 0.006, 1]));      // the land, its edge just under the brushed body's
   // the side face, with its recesses cut out. Its normals are linear in y and z, so no triangle's edge shows in the mirror.
-  const edge = poly.map((p, i) => [p[0] - nor[i][0] * CHEEK.drop, p[1] - nor[i][1] * CHEEK.drop]);
+  const edge = poly.map((p, i) => [p[0] - nor[i][0] * C.drop, p[1] - nor[i][1] * C.drop]);
   const round = (h) => Array.from({ length: SEGS }, (_, i) => { const a = -2 * Math.PI * i / SEGS; return [h.y + h.r * Math.cos(a), h.z + h.r * Math.sin(a)]; });
   const rings = holes.map(round), all = edge.concat(...rings), v2 = (l) => l.map(p => new THREE.Vector2(p[0], p[1]));
   const ys = edge.map(p => p[0]), zs = edge.map(p => p[1]), mid = (l) => (Math.min(...l) + Math.max(...l)) / 2, half = (l) => (Math.max(...l) - Math.min(...l)) / 2;
   const [yc, zc, hy, hz] = [mid(ys), mid(zs), half(ys), half(zs)], pos = [], no = [], uv = [], col = [], idx = [];
-  const tris = refine(all, THREE.ShapeUtils.triangulateShape(v2(edge), rings.map(v2)), 0.7);
   for (const [y, z] of all) {
     const a = TILT.along * (y - yc) / hy, b = TILT.across * (z - zc) / hz, l = Math.hypot(1, a, b);
     pos.push(s * xf, y, z); no.push(s / l, a / l, b / l); uv.push(y, z); col.push(0.96, 0.96, 0.96);
   }
-  for (const [a, b, c] of tris) {
+  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(v2(edge), rings.map(v2))) {
     const [A, B, C] = [all[a], all[b], all[c]], up = (B[0] - A[0]) * (C[1] - A[1]) - (C[0] - A[0]) * (B[1] - A[1]) > 0;
     idx.push(...(up === s > 0 ? [a, b, c] : [a, c, b]));
   }
-  return { roll: out[0], line: out[1], face: raw(pos, no, uv, col, idx) };
+  return { rim, line, face: raw(pos, no, uv, col, idx) };
 }
 
-/** Halve every edge longer than max until none is left; neighbours share the new points, so there are no cracks. Adds to pts. */
-function refine(pts, tris, max) {
-  for (let round = 0; round < 7; round++) {
-    const cut = new Map(), next = [];
-    const mid = (a, b) => {
-      if (Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1]) <= max) return -1;
-      const k = a < b ? `${a},${b}` : `${b},${a}`;
-      if (!cut.has(k)) { cut.set(k, pts.length); pts.push([(pts[a][0] + pts[b][0]) / 2, (pts[a][1] + pts[b][1]) / 2]); }
-      return cut.get(k);
-    };
-    for (const t of tris) {
-      const m = [mid(t[0], t[1]), mid(t[1], t[2]), mid(t[2], t[0])], n = m.filter(v => v >= 0).length;
-      if (n === 0) next.push(t);
-      else if (n === 3) next.push([t[0], m[0], m[2]], [m[0], t[1], m[1]], [m[2], m[1], t[2]], m);
-      else {
-        const i = n === 1 ? m.findIndex(v => v >= 0) : (m.findIndex(v => v < 0) + 1) % 3, [a, b, c] = [t[i], t[(i + 1) % 3], t[(i + 2) % 3]], p = m[i];
-        if (n === 1) next.push([a, p, c], [p, b, c]);
-        else { const q = m[(i + 1) % 3]; next.push([p, b, q], [a, p, q], [a, q, c]); }     // the edges a-b and b-c are cut
-      }
-    }
-    tris = next;
-    if (!cut.size) break;
-  }
-  return tris;
-}
 const SEGS = 32;
 
 function raw(pos, nor, uv, col, idx) {
@@ -395,21 +390,24 @@ function build(M, F, band) {
       const ref = [21, underLugTop(21, TOP_DEPTH)[1], 0];
       const tip = [{ e: [D.lugTipY - 0.1, -1.5], d: [1, 0] }], down = Math.atan2(-1, 1.2), nose = [{ e: underLugTop(CREASE_Y - 0.1, 0.9), d: [Math.cos(down), Math.sin(down)] }];
       const tabEnds = [{ e: underLugTop(CREASE_Y + 0.1, 1.2), d: [-Math.cos(down), -Math.sin(down)] }];
-      for (const g of [
-        bar(prof.block, tip, ring, xo, { uRef: ref }), bar(prof.block, tip, -xo, (y) => -ring(y), { uRef: ref }),
-        bar(prof.plate, nose, -xc, xc, { uRef: ref }), bar(prof.tab, tabEnds, -xc, xc, { uRef: ref }),
-      ]) seam(g, set);
+      for (const g of [bar(prof.block, tip, ring, xo, { uRef: ref }), bar(prof.block, tip, -xo, (y) => -ring(y), { uRef: ref })]) seam(g, set, REAR.wall);
+      for (const g of [bar(prof.plate, nose, -xc, xc, { uRef: ref }), bar(prof.tab, tabEnds, -xc, xc, { uRef: ref }), bar(prof.pad, [], -xc, xc, { uRef: ref })]) seam(g, set);
+      // the round bar across the slot
+      const barZ = prof.floor(REAR.barY) + REAR.barSink + REAR.barR;
+      set.brushed.push(lathe([[[REAR.barR, -xi - 0.05], [REAR.barR, xi + 0.05]]], { segs: 24, shade: () => 0.8 }).rotateY(Math.PI / 2).translate(0, REAR.barY, barZ));
+      for (const [name, poly] of [['centre piece', prof.tab], ['pad', prof.pad]]) if (poly.some(([y, z]) => y < D.backR + 0.2 && z < 0)) warn.push(`${half} end link: the ${name} is inside the case back`);
+      if (REAR.barY - REAR.barR < D.backR + 0.2) warn.push(`${half} end link: the round bar is inside the case back`);
       // shadow in the hairlines beside the lugs and between the rows
       const web = insetPoly(prof.block.filter(([y]) => y > 18.4), 0.1);
       const cross = [[-0.5, 1.2], [0.5, 1.2], [0.5, 0.3], [-0.5, 0.3]].map(([d, depth]) => underLugTop(CREASE_Y + d, depth));   // over the crease
-      const webs = [[web, xo - 0.06, D.lugGap / 2 + 0.05], ...[insetPoly(prof.plate, 0.1), insetPoly(prof.tab, 0.1), cross].map(b => [b.filter(q => inside(q, web)), xc - 0.05, xi + 0.05])];
+      const webs = [[web, xo - 0.06, D.lugGap / 2 + 0.05], ...[insetPoly(prof.plate, 0.1), insetPoly(prof.tab, 0.1), insetPoly(prof.pad, 0.1), cross].map(b => [b.filter(q => inside(q, web)), xc - 0.05, xi + 0.05])];
       for (const s of [-1, 1]) for (const [poly, a, b] of webs) {
         if (poly.length < 3) warn.push(`${half} end link: a hairline between the rows is not filled`);
         else set.dark.push(filler(poly, Math.min(s * a, s * b), Math.max(s * a, s * b)));
       }
-      // the blocks' inner walls are lined dark, as the recess behind the centre row looks from the wrist side
-      for (const s of [-1, 1]) set.dark.push(filler(web, Math.min(s * (xi - 0.02), s * (xi + 0.05)), Math.max(s * (xi - 0.02), s * (xi + 0.05))));
-      slit(meet(prof.plate, prof.tab, `${half} end link crease`), WIDTHS[0], 1, set);
+      // the crease: checked for room, and shut a little below the surface, where it reads as a thin dark line
+      meet(prof.plate, prof.tab, `${half} end link crease`);
+      set.dark.push(filler(cross, q[1].x0 - 0.06, q[1].x1 + 0.06));
       slit(meet(prof.block, here[0].outer, `${half} end link block to link 1`), WIDTHS[0], 0, set);
       slit(meet(prof.tab, here[0].centre, `${half} end link centre to link 1`), WIDTHS[0], 1, set);
       // the spring bar's slot in each block's underside, open towards the lug, the bar's end in it
@@ -424,6 +422,15 @@ function build(M, F, band) {
         set.dark.push(move(paint(merge([e.skin, e.capA, e.capB]), 0.06).applyMatrix4(lie)));
         const pin = lathe([[[0.36, -0.9], [0.36, 0.5]], [[0.36, 0.5], [0.24, 0.6]], [[0.24, 0.6], [0.24, 0.95], [0.12, 1.05], [1e-4, 1.07]]], { segs: 16, shade: (r, v) => (r > 0.3 ? 0.75 : 0.9) * (1 - 0.3 * smooth(-v)) });
         set.polished.push(move(pin.rotateY(-s * Math.PI / 2).translate(-s * 0.95, 0, 0.24)));
+      }
+      // the square notch in the inner edge of one block: the crown side's at 12 o'clock, the other one's at 6
+      {
+        const [y0, y1, deep] = REAR.bite, y = (y0 + y1) / 2, slope = Math.atan((prof.floor(y1) - prof.floor(y0)) / (y1 - y0));
+        // a dark edge and, a little inside it, the notch's floor: steel in deep shade
+        const lie = new THREE.Matrix4().set(0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1);
+        const patch = (x1, a, b, thick) => { const e = extrude([[xi - 0.03, a - y], [x1, a - y], [x1, b - y], [xi - 0.03, b - y]], thick, { center: 0, edge: 0.01 }); return merge([e.skin, e.capA, e.capB]).applyMatrix4(lie).rotateX(slope).translate(0, y, prof.floor(y)); };
+        set.dark.push(paint(patch(xi + deep, y0, y1, 0.05), 0.12));
+        set.brushed.push(paint(patch(xi + deep - 0.12, y0 + 0.3, y1 - 0.08, 0.1), 0.32));
       }
       put(set);
     }
@@ -442,9 +449,8 @@ function build(M, F, band) {
           holes.push({ y, z: mid, r: HOLE[kind] });
           for (const [list, from] of [[set.rivet, h.steel], [set.dark, h.dark]]) for (const m of from) { if (s < 0) m.rotateZ(Math.PI); list.push(m.translate(s * w / 2, y, mid)); }
         });
-        // the rolled edge mirrors the blurred room like the domes: one bright line, not a row of lamps
         const c = cheek(p.outer, endsO, s, w / 2, holes);
-        set.rivet.push(c.roll); set.polished.push(c.face); set.dark.push(c.line);
+        set.polished.push(c.face, c.rim); set.brushed.push(...c.line);
         // the hairline to the centre row, filled from inside this bar
         // (in two parts: behind the last centre bar's round and behind this link's own, not in the valley between them)
         const a = s < 0 ? x1 - 0.05 : rows[1].x1 - 0.05, round = [];
