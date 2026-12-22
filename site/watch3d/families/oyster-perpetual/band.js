@@ -16,7 +16,7 @@ import { knuckleBars } from '../../kit/knuckle.js';
 export default (size) => {
   const { D, lugSlope, underLugTop } = size;
   /** Written figures, mm. Estimates are marked in the research file. */
-  const BAND = {
+  const BAND = size.own('band', 'BAND', {
     pitch: 10.2,         // screw to screw: one link
     segments: 7,         // links on the 12 o'clock half, pin 0 to pin 7
     segmentsLower: 5,    // and on the 6 o'clock half: counted on photographs of an unworn watch (research file)
@@ -39,8 +39,10 @@ export default (size) => {
     rowGap: 0.08,        // clearance between neighbouring rows
     endGap: 0.16,        // between a bar's crisp end and the next link's round (0.016 of the pitch)
     topGap: 0.10,        // the end link's top sits this far below the lug tops
+    seamInside: [0.4, 1.2],  // how far inside the lug's tip the first seam may show [R]
+    leave: 0,            // the first link may leave this much flatter than the lug top runs there
     pinBaseY: 25.3,      // where along the lug-top curve the first screw is hung (the curve runs on past the tip)
-  };
+  });
 
   /** Finish of the three rows, left to right: the top faces are all brushed along the bracelet, the flanks polished. */
   const ROW_FINISH = ['brushed', 'brushed', 'brushed'];
@@ -171,10 +173,10 @@ export default (size) => {
     if (Math.hypot(p0[0] - o.pin0[0], p0[1] - o.pin0[1]) > 0.002) failures.push(`the written pin0 ${o.pin0} is not the pin hung from the lug top, [${p0.map(v => v.toFixed(3))}]`);
     const rows = rowsAt(widthAt(0, o), o);
     if (rows[0].x0 < -D.lugGap / 2 || rows[2].x1 > D.lugGap / 2) failures.push('the end link is wider than the gap between the lugs');
-    if (Math.max(o.heading0, o.heading0Lower) > Math.atan(lugSlope(o.pinBaseY)) + 1e-9) failures.push('the first link leaves above the line of the lug top');
-    // The seam between the end link and the first link shows 0.4 to 1.2 inside the lug tip, as measured on the front picture.
+    if (Math.max(o.heading0, o.heading0Lower) > Math.atan(lugSlope(o.pinBaseY)) + o.leave + 1e-9) failures.push('the first link leaves above the line of the lug top');
+    // The seam between the end link and the first link shows a little inside the lug tip, as measured on the front picture.
     const inside = D.lugTipY - (p0[0] - r - o.endGap / 2);
-    if (inside < 0.4 || inside > 1.2) failures.push(`the first seam is ${inside.toFixed(2)} inside the lug tip, not 0.4 to 1.2`);
+    if (inside < o.seamInside[0] || inside > o.seamInside[1]) failures.push(`the first seam is ${inside.toFixed(2)} inside the lug tip, not ${o.seamInside.join(' to ')}`);
     // No part of a link sits inside the head. Each link is checked at its pins and at the ends of its bars.
     halves.forEach((L, h) => L.pins.forEach((p, k) => {
       const N = L.pins.length - 1, where = h ? ', 6 o\'clock half' : ', 12 o\'clock half';

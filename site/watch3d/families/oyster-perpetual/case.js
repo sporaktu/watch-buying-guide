@@ -13,20 +13,20 @@ import { sans, cutNormals } from './print.js';
 
 /** The part file for one size of the Oyster Perpetual (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
-  const { D, lugTop, lugSlope, lugUnder, flankX } = size;
+  const { D, lugTop, lugSlope, lugUnder, topAt, underAt, flankX } = size;
   const IN_X = D.lugGap / 2;
   // Estimates, from the three-quarter photographs.
   const EDGE = 0.11;            // radius of the polished round between flank and top, and flank and underside
   const EDGE_IN = 0.06;         // and at the lug's inner face
-  const NOSE = 1.6;             // the top rolls over the lug's end within this length...
-  const NOSE_UNDER = 0.9;       // ...and the underside rolls up to meet it within this
+  const NOSE = size.own('case', 'NOSE', 1.6);   // the top rolls over the lug's end within this length...
+  const NOSE_UNDER = size.own('case', 'NOSE_UNDER', 0.9);   // ...and the underside rolls up to meet it within this
   const NOSE_POWER = 2.3;       // 2 is an ellipse, more is squarer
-  const NOSE_Z = -0.35;         // height at which the two rolls meet
+  const NOSE_Z = size.own('case', 'NOSE_Z', -0.35);   // height at which the two rolls meet
   const FLANK_IN_UNDER = 0.45;  // the flank's lower edge lies this far inside its widest line
-  const NOSE_ROWS = 26, STEP = 0.25, FLANK_POINTS = 21, TOP_POINTS = 9, EDGE_POINTS = 5;
+  const NOSE_ROWS = 26, STEP = 0.25, FLANK_POINTS = 21, TOP_POINTS = 9, UNDER_POINTS = D.flankLow ? 25 : TOP_POINTS, EDGE_POINTS = 5;
   const TOP_IN_R = D.bezelBaseR - 1.1;   // the case top runs in to here, under the bezel
   const UNDER_IN_R = D.backR - 0.2;
-  const OPEN_R = 17.1, SHELF_Z = 5.45;     // the middle is open above this height inside this radius
+  const OPEN_R = size.own('case', 'OPEN_R', 17.1), SHELF_Z = 5.45;     // the middle is open above this height inside this radius
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const smooth01 = (v) => { const u = clamp01(v); return u * u * (3 - 2 * u); };
@@ -74,13 +74,14 @@ export default (size) => {
   /** Height and outward normal of the top (dir 1) or the underside (dir -1) at x > 0 and any y. */
   function skin(x, y, dir) {
     const a = Math.abs(y), sy = y < 0 ? -1 : 1, up = dir > 0, len = up ? NOSE : NOSE_UNDER, h = 1e-3;
-    const base = up ? lugTop(a) : lugUnder(a);
-    const slope = up ? lugSlope(a) : (lugUnder(a + h) - lugUnder(a - h)) / (2 * h);
+    const at = up ? topAt : underAt, base = at(x, a), lean = up ? D.lugLean : D.flankLow;
+    const slope = up && !lean ? lugSlope(a) : (at(x, a + h) - at(x, a - h)) / (2 * h);
+    const across = lean ? (at(x + h, a) - at(x - h, a)) / (2 * h) : 0;
     const w = Math.min(1, (a - endAt(x) + len) / len);
-    if (w <= 0) return { z: base, n: norm([0, -slope * dir * sy, dir]) };
+    if (w <= 0) return { z: base, n: norm([-across * dir, -slope * dir * sy, dir]) };
     const p = NOSE_POWER, H = Math.abs(base - NOSE_Z), u = Math.pow(Math.max(0, 1 - Math.pow(w, p)), 1 / p);
     const gw = Math.pow(w, p - 1) / len, gu = Math.pow(u, p - 1) / H;
-    return { z: NOSE_Z + dir * H * u, n: norm([gw * END_SLOPE, sy * (gw - gu * u * slope * dir), dir * gu]) };
+    return { z: NOSE_Z + dir * H * u, n: norm([gw * END_SLOPE - gu * u * across * dir, sy * (gw - gu * u * slope * dir), dir * gu]) };
   }
 
   /** The y of the rows, from one tip's outer corner to the other's; close together round the noses. */
@@ -104,7 +105,7 @@ export default (size) => {
   function rail(s, marks) {
     const mirror = (p) => [s * p[0], p[1], p[2]];
     const v = (p, n, uv) => ({ p: mirror(p), n: mirror(n), uv });
-    const y0 = D.lugTipOuterY - NOSE;
+    const y0 = D.lugTipOuterY - NOSE, leanY = D.lugTipOuterY - 5.25;   // from leanY out the rows turn to lie along the slanted end
 
     // Each row's edges. The rounded edge is an arc about c from the flank's normal nf to the skin's normal n; the flank's
     // end of it lies on the flank at outline position yb, the skin's end is the point t.
@@ -118,7 +119,7 @@ export default (size) => {
         for (let k = 0; k < 14; k++) {
           const o = outline(yb), nf = norm([o.nx, o.ny, dir * tilt]);
           const tx0 = e ? e.t[0] : o.x - o.nx * (inset + EDGE);
-          const ty = sy * (a + (endAt(tx0) - D.lugTipOuterY) * clamp01((a - 18) / (y0 - 18)));
+          const ty = sy * (a + (endAt(tx0) - D.lugTipOuterY) * clamp01((a - leanY) / (y0 - leanY)));
           const sk = skin(tx0, ty, dir);
           const tx = o.x - o.nx * inset - EDGE * nf[0] + EDGE * sk.n[0];
           yb = ty - EDGE * sk.n[1] + EDGE * nf[1] + o.ny * inset;
@@ -153,13 +154,14 @@ export default (size) => {
       const grid = rows.map((r) => {
         const e = r[key], sy = r.m < 0 ? -1 : 1, a = Math.abs(e.t[1]);
         // Across the lug each row lies parallel to the slanted end; nearer the middle of the case it runs square.
-        const lean = clamp01((Math.abs(r.m) - 18) / (y0 - 18));
+        const lean = clamp01((Math.abs(r.m) - leanY) / (y0 - leanY));
         const xi = Math.max(IN_X + EDGE_IN, Math.sqrt(Math.max(0, R * R - a * a)));
         if (last) along += Math.hypot(e.t[1] - last[1], e.t[2] - last[2]);
         last = e.t;
-        return Array.from({ length: TOP_POINTS }, (_, j) => {
-          const q = j / (TOP_POINTS - 1), uv = (x) => [along / BRUSH_TILE, x / BRUSH_TILE];
-          if (j === TOP_POINTS - 1) return { ...v(e.t, e.n, uv(e.t[0])), raw: e };
+        const across = dir > 0 ? TOP_POINTS : UNDER_POINTS;
+        return Array.from({ length: across }, (_, j) => {
+          const q = j / (across - 1), uv = (x) => [along / BRUSH_TILE, x / BRUSH_TILE];
+          if (j === across - 1) return { ...v(e.t, e.n, uv(e.t[0])), raw: e };
           const x = xi + (e.t[0] - xi) * q, y = sy * (a + (endAt(x) - endAt(e.t[0])) * lean), k = skin(x, y, dir);
           return { ...v([x, y, k.z], k.n, uv(x)), raw: { t: [x, y, k.z], n: k.n } };
         });
@@ -197,7 +199,7 @@ export default (size) => {
       // Inside OPEN_R nothing may stand above SHELF_Z, where the dial and the bezel's inner parts are: the wall ends there
       // in a shelf. Only the two corners beside the lugs rise nearly to the case top.
       const ground = (y) => lugTop(y) - 0.15;   // sunk, so that the end link's top covers it
-      const zu = lugUnder(D.wallY), flat = (p) => [p[0] / BRUSH_TILE, p[2] / BRUSH_TILE];
+      const zu = underAt(0, D.wallY), flat = (p) => [p[0] / BRUSH_TILE, p[2] / BRUSH_TILE];
       // the wall at 12 carries the engraving, so it is a piece of its own, mapped from corner to corner as read from outside
       if (sy > 0) wall12 = grid([0, 0.5, 1], (x, t) => [x, D.wallY, zu + (SHELF_Z - zu) * t], [0, 1, 0], (p) => [(half - p[0]) / (2 * half), (p[2] - zu) / (SHELF_Z - zu)]);
       else walls.push(grid([0, 0.5, 1], (x, t) => [x, sy * D.wallY, zu + (SHELF_Z - zu) * t], [0, sy, 0], flat));
@@ -210,7 +212,7 @@ export default (size) => {
         walls.push(corner((x, t) => [x, sy * circle(x), SHELF_Z + (ground(circle(x)) - SHELF_Z) * t], (p) => [-p[0] / OPEN_R, -p[1] / OPEN_R, 0], flat));
         tops.push(corner((x, t) => { const y = circle(x) + (D.wallY - circle(x)) * t; return [x, sy * y, ground(y)]; }, (p) => skin(IN_X, p[1], 1).n, long));
       }
-      floors.push(grid([0, 0.5, 1], (x, t) => { const yi = Math.sqrt(UNDER_IN_R ** 2 - x * x), y = yi + (D.wallY - yi) * t; return [x, sy * y, lugUnder(y)]; }, (p) => skin(IN_X, p[1], -1).n, long));
+      floors.push(grid([0, 0.5, 1], (x, t) => { const yi = Math.sqrt(UNDER_IN_R ** 2 - x * x), y = yi + (D.wallY - yi) * t; return [x, sy * y, underAt(x, y)]; }, (p) => skin(D.flankLow ? Math.abs(p[0]) : IN_X, p[1], -1).n, long));
     }
     return { walls, wall12, tops, floors };
   }
@@ -218,45 +220,58 @@ export default (size) => {
   /**
    * The wall between the lugs at 12, as on one dealer's photographs of three 124300s with the bracelet off: the reference, a milled
    * slot for the end link, and under it ORIG. ROLEX DESIGN. The end link covers all of it. The wall at 6 stays plain: no
-   * picture of it was found.
+   * picture of it was found. engrave(ref) cuts the reference, the one thing here that differs between versions of one case.
    */
   function engravedWall(M) {
-    const half = IN_X + EDGE_IN, zu = lugUnder(D.wallY), k = 1536 / (2 * half), c = document.createElement('canvas');
+    const half = IN_X + EDGE_IN, zu = underAt(0, D.wallY), k = 1536 / (2 * half), c = document.createElement('canvas');
     c.width = 1536; c.height = Math.round((SHELF_Z - zu) * k);
     const x = c.getContext('2d', { willReadFrequently: true });
-    x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
-    let seed = 7;
-    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 1400; i++) {   // the grain runs along the wall
-      x.fillStyle = `rgba(255,255,255,${0.02 + 0.05 * rnd()})`;
-      x.fillRect(rnd() * c.width - 200, Math.floor(rnd() * c.height), 150 + 500 * rnd(), 1);
-    }
-    x.setTransform(k, 0, 0, -k, c.width / 2, c.height + zu * k);   // mm: to the reader's right, and height z
-    x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(-6.65, 1.95, 13.3, 1.2);
-    x.fillStyle = '#fff';
-    [...'124300'].forEach((ch, i) => { const at = (i - 2.5) * 1.35; sans(x, ch, at - 0.31, at + 0.31, 4.35, 0.84, 0.12); });
-    const wide = { I: 0.13, '.': 0.13, L: 0.52, E: 0.56, ' ': 0.1 }, text = [...'ORIG. ROLEX DESIGN'], w = (ch) => wide[ch] || 0.66;
-    const gap = (9.8 - text.reduce((s, ch) => s + w(ch), 0)) / (text.length - 1);
-    let at = -4.9;
-    for (const ch of text) { if (ch !== ' ') sans(x, ch, at, at + w(ch), 0.75, 0.82, 0.14); at += w(ch) + gap; }
-    x.setTransform(1, 0, 0, 1, 0, 0);
-    cutNormals(x, c.width, c.height, 4, 6);
     const steel = M.satin.clone();
     steel.map = null; steel.normalMap = new THREE.CanvasTexture(c); steel.normalMap.anisotropy = M.maxAniso; steel.normalScale.setScalar(1);
     steel.color.multiplyScalar(0.8);   // what the brushing's own picture takes off the satin beside it
-    return steel;
+    let cut = '';
+    const engrave = (ref) => {
+      if (ref === cut) return;
+      cut = ref;
+      x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height);
+      let seed = 7;
+      const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 1400; i++) {   // the grain runs along the wall
+        x.fillStyle = `rgba(255,255,255,${0.02 + 0.05 * rnd()})`;
+        x.fillRect(rnd() * c.width - 200, Math.floor(rnd() * c.height), 150 + 500 * rnd(), 1);
+      }
+      x.setTransform(k, 0, 0, -k, c.width / 2, c.height + zu * k);   // mm: to the reader's right, and height z
+      x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(-6.65, 1.95, 13.3, 1.2);
+      x.fillStyle = '#fff';
+      [...ref].forEach((ch, i) => { const at = (i - 2.5) * 1.35; sans(x, ch, at - 0.31, at + 0.31, 4.35, 0.84, 0.12); });
+      const wide = { I: 0.13, '.': 0.13, L: 0.52, E: 0.56, ' ': 0.1 }, text = [...'ORIG. ROLEX DESIGN'], w = (ch) => wide[ch] || 0.66;
+      const gap = (9.8 - text.reduce((s, ch) => s + w(ch), 0)) / (text.length - 1);
+      let at = -4.9;
+      for (const ch of text) { if (ch !== ' ') sans(x, ch, at, at + w(ch), 0.75, 0.82, 0.14); at += w(ch) + gap; }
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      cutNormals(x, c.width, c.height, 4, 6);
+      steel.normalMap.needsUpdate = true;
+    };
+    return { steel, engrave };
   }
 
   // ---- crown: built along +Z from the case's centre (z here is the watch's x), then laid along +X ----
 
   // NOT IN DIMS: crownX0 20.32 is where the teeth have full height; behind that the crown tapers back to about x 19.98,
   // measured on the front picture (half height 2.95 at x 20.2, 2.65 at x 20.0).
-  const TEETH = { r: D.crownR, valley: 2.62, back: [20.07, 20.27], front: [21.8, 21.5] };   // x at the valley and at the crest
-  const BACK_X = 19.98, BACK_R = 2.3;
+  // All of it is this crown's; a size with the same crown nearer the middle gives only how far (MOVED), one with another crown its own table.
+  const MOVED = size.own('case', 'CROWN_MOVED', 0), CROWN = size.own('case', 'CROWN', {
+    valley: 2.62, back: [20.07, 20.27], front: [21.8, 21.5],   // x at the valley and at the crest
+    backX: 19.98, backR: 2.3, discX: 22.35, discR: 2.2, tubeR: 1.95, emblem: 1,
+    bevel: [[2.62, 21.8], [2.525, 21.93], [2.455, 22.05], [2.4, 22.15], [2.33, 22.25], [2.21, 22.31]],
+    shoulder: [[2.3, 19.98], [2.44, 19.985], [2.55, 20.02], [2.605, 20.1]],
+  });
+  const TEETH = { r: D.crownR, valley: CROWN.valley, back: CROWN.back.map(x => x + MOVED), front: CROWN.front.map(x => x + MOVED) };
+  const BACK_X = CROWN.backX + MOVED, BACK_R = CROWN.backR;
   const LAND = 0.05, FLOOR = 0.03;   // shares of a pitch: only the fine worn line on a sharp crest and in a sharp valley
   // NOT IN DIMS: crownX1 is the top of the relief. The disc it stands on is lower, where the front picture's bevel ends.
-  const DISC_X = 22.35, DISC_R = 2.2;
-  const TUBE_R = 1.95;
+  const DISC_X = CROWN.discX + MOVED, DISC_R = CROWN.discR;
+  const TUBE_R = CROWN.tubeR;
 
   function crownTeeth() {
     const parts = [], cones = [], { r: R, valley: V, back, front } = TEETH, pitch = TAU / D.crownFlutes;
@@ -288,17 +303,17 @@ export default (size) => {
 
   function crownBody() {
     // the smooth bevel: carries the cone's slope on, flattens, then turns over to the disc
-    const pts = [[2.62, 21.8], [2.525, 21.93], [2.455, 22.05], [2.4, 22.15], [2.33, 22.25], [2.21, 22.31]];
+    const pts = CROWN.bevel.map(([r, z]) => [r, z + MOVED]), last = pts[pts.length - 1];
     const curve = new THREE.CatmullRomCurve3(pts.map(([r, z]) => new THREE.Vector3(r, z, 0))).getPoints(28).map(p => [p.x, p.y]);
-    const back = [[BACK_R, BACK_X], [2.44, 19.985], [2.55, 20.02], [2.605, 20.1]];
+    const back = CROWN.shoulder.map(([r, z]) => [r, z + MOVED]);
     const shoulder = new THREE.CatmullRomCurve3(back.map(([r, z]) => new THREE.Vector3(r, z, 0))).getPoints(14).map(p => [p.x, p.y]);
     const vN = TEETH.valley - 0.015;
     return lathe([
       [[TUBE_R - 0.1, BACK_X], [BACK_R, BACK_X]],
       shoulder,
-      [[vN, 20.1], [vN, TEETH.front[0]]],
+      [[vN, back[back.length - 1][1]], [vN, TEETH.front[0]]],
       curve,
-      [[2.21, 22.31], [DISC_R - 0.03, DISC_X]],
+      [last, [DISC_R - 0.03, DISC_X]],
     ], { segs: 192 });
   }
 
@@ -415,16 +430,16 @@ export default (size) => {
     // the flutes and the shoulder mirror the shared studio: in the photograph they are hard black and white, only the disc is pale
     g.add(part(merge([crownTeeth(), shaded(crownBody(), 1, () => 1)]), M.polishedAO, 'crown body'),
       part(crownDisc(), plate, 'crown disc'),
-      part(crownEmblem(), steel, 'crown coronet'),
-      part(lathe([[[TUBE_R, 19.2], [TUBE_R, BACK_X + 0.1]]], { segs: 64 }), tube, 'crown tube'));
+      part(CROWN.emblem === 1 ? crownEmblem() : crownEmblem().scale(CROWN.emblem, CROWN.emblem, 1), steel, 'crown coronet'),
+      part(lathe([[[TUBE_R, BACK_X - 0.78], [TUBE_R, BACK_X + 0.1]]], { segs: 64 }), tube, 'crown tube'));
     g.rotation.y = Math.PI / 2;
     g.position.set(0, 0, D.crownZ);
     return g;
   }
 
-  function buildCase({ M, renderer, report }) {
+  function buildCase({ M, F, renderer, report }) {
     const room = crownRoom(renderer);
-    const group = new THREE.Group();
+    const group = new THREE.Group(), wall = engravedWall(M);
     group.name = 'case';
     const marks = rowMarks(), right = rail(1, marks), left = rail(-1, marks), mid = between();
     group.add(
@@ -433,7 +448,7 @@ export default (size) => {
       part(merge([right.under, left.under, ...mid.floors]), M.brushed, 'case underside'),
       part(merge([...right.faces, ...left.faces, ...mid.walls]), M.satin, 'lug inner faces and wall'),
       crown(M, room),
-      part(mid.wall12, engravedWall(M), 'case wall at 12, engraved'),
+      part(mid.wall12, wall.steel, 'case wall at 12, engraved'),
     );
 
     const box = new THREE.Box3(), r3 = (v) => +v.toFixed(3);
@@ -447,7 +462,9 @@ export default (size) => {
     warn(Math.abs(report.case.tipToTip - 2 * D.lugTipY) < 0.03, `the lugs are ${report.case.tipToTip} tip to tip`);
     warn(topAt3 >= D.bezelR, `the bezel overhangs the top edge at 3 o'clock (${r3(topAt3)})`);
     warn(BACK_X > D.caseR + 0.03, 'the crown touches the flank');
-    return { group, dispose: () => room.dispose() };
+    // Gold in a two-metal version: the crown, all but its tube.
+    const gilded = F.wearer(['crown body', 'crown disc', 'crown coronet'].map(name => [group.getObjectByName(name), 'crown']));
+    return { group, wear: (model) => { gilded(model); wall.engrave(model.ref.slice(0, 6)); }, dispose: () => room.dispose() };
   }
 
   return { buildCase };

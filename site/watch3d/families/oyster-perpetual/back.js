@@ -9,7 +9,7 @@ import { TAU, BRUSH_TILE, gridGeo, lathe, faceted, merge } from '../../kit/geo.j
 export default (size) => {
   const { D } = size;
   // Estimates, mm; the radii in dims.js are the measured part. Heights are z (negative is away from the dial).
-  const BACK = {
+  const BACK = size.own('back', 'BACK', {
     flutes: 144,          // 0.63 apart at the middle of the ring
     fluteDepth: 0.17,
     fluteZ0: -1.9,        // the ring's inner edge, at D.backFluteR0
@@ -17,7 +17,9 @@ export default (size) => {
     domeRise: 0.14,       // centre of the disc to its rim
     tuck: 0.2,            // how far the outer wall runs up into the case
     edge: 0.12,           // the small chamfer at the ring's outer edge
-  };
+    ringRise: 0,          // the ring's outer edge lies this much nearer the case than its inner one
+    rollPower: 2.4,       // the step from the disc to the flutes: 1 is a plain cone, more starts level and steepens
+  });
 
   // One flute across, as a share of the depth: a flat crest, then a rounded groove.
   const GROOVE = [0, 0, 0.75, 1, 0.75];
@@ -57,7 +59,7 @@ export default (size) => {
 
     // A thin chamfer round the disc, then a roll that starts level and steepens toward the flutes.
     const r0 = D.backFlatR + 0.14, z0 = rim + 0.09, r1 = D.backFluteR0 - 0.15, z1 = B.fluteZ0 - 0.04;
-    const roll = Array.from({ length: 15 }, (_, i) => [r0 + (r1 - r0) * i / 14, z0 + (z1 - z0) * (i / 14) ** 2.4]);
+    const roll = Array.from({ length: 15 }, (_, i) => [r0 + (r1 - r0) * i / 14, z0 + (z1 - z0) * (i / 14) ** B.rollPower]);
     const step = lathe([
       [[D.backFlatR, rim], [r0, z0]],
       roll,
@@ -82,9 +84,9 @@ export default (size) => {
     const backing = lathe([under(D.backFluteR0), under(D.backFluteR1)], { segs });
 
     // The flat ring, brushed in circles, with a bright chamfer at each edge and an upright wall into the case.
-    const landR = D.backFluteR1 + 0.1, landZ = B.fluteZ1 - 0.06, R = D.backRingR, e = B.edge;
-    const ring = lathe([[[landR, landZ], [R - e, landZ]], [[R, landZ + e], [R, B.tuck]]], { segs });
-    const edges = lathe([[[D.backFluteR1, B.fluteZ1], [landR, landZ]], [[R - e, landZ], [R, landZ + e]]], { segs });
+    const landR = D.backFluteR1 + 0.1, landZ = B.fluteZ1 - 0.06, R = D.backRingR, e = B.edge, rimZ = landZ + B.ringRise;
+    const ring = lathe([[[landR, landZ], [R - e, rimZ]], [[R, rimZ + e], [R, B.tuck]]], { segs });
+    const edges = lathe([[[D.backFluteR1, B.fluteZ1], [landR, landZ]], [[R - e, rimZ], [R, rimZ + e]]], { segs });
 
     group.add(
       mesh(centre, satin, 'case back centre'),

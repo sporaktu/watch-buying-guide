@@ -1,6 +1,7 @@
 // This watch's own finishes, made once by index.js and handed to every part as F. The rest of the steel is the kit's
 // (M.polished, M.brushed and their AO twins). Colours were judged against the maker's front picture; see the research file.
 import * as THREE from '../../vendor/three.module.js';
+import { golden, twin } from '../datejust/finish.js';
 
 /** The green lacquer, sampled on the maker's picture at 0,113,66 (upper half) and 0,93,52 (lower half): one even colour. */
 export const GREEN = '#00683b';
@@ -86,6 +87,19 @@ export function makeRoom(renderer, light, w = 128, h = 64) {
   return target;
 }
 
+// How steel turns into this watch's gold, each a row like those of GOLD in the Datejust's finish.js. [R] Rolex's fronts of one watch in two metals,
+// the same pixel in both: bezel 134303-0001, 126003-0001 and 124208-0001 against their steel twins; crown (deeper: gold mirrors gold between its
+// flutes) 124208-0001, within 4 of the 134303's; applied, the hands and markers of 126000-0001 against the white gold of 126000-0014.
+const YELLOW = {
+  bezel: { dark: [1.004, 0.636, 0.34], low: [1.496, 0.975, 0.459], high: [1.224, 1.045, 0.652], from: [0.053, 0.692, 0.244] },   // our dome is about 6 of 255 lighter than Rolex's: allowed for
+  crown: { dark: [0.649, 0.3, 0.02], low: [1.729, 0.954, 0.362], high: [1.333, 1.227, 0.931], from: [0.02, 0.604, 0.574] },
+  applied: { dark: [1.996, 0.934, 0.53], low: [1.447, 0.982, 0.535], high: [1.297, 1.161, 0.781], from: [0.02, 0.424, 0.438] },
+};
+// 'pink' was meant for the silver 36, but its markers measure the same as the 41's yellow ones: one gold under two names.
+const GOLDS = { yellow: YELLOW, pink: YELLOW };
+/** By a version's metal, what is gold on it and in which gold; everything not named stays steel. */
+const WORN = { 'steel-yellow': { bezel: 'yellow', crown: 'yellow' } };
+
 export function makeFinish(M, renderer) {
   // The bezel's dome: a wide mirror. Brighter than the kit's steel, because a dome shows mostly the dark floor of the room.
   const bezel = M.polished.clone();
@@ -125,5 +139,36 @@ export function makeFinish(M, renderer) {
   // Rooms the parts ask for by name, painted once for the watch: a new dial and new hands mirror the ones that are there.
   const rooms = new Map([['side', tent], ['clasp', shop], ['cover', cover]]);
   const room = (name, light, w, h) => { if (!rooms.has(name)) rooms.set(name, makeRoom(renderer, light, w, h)); return rooms.get(name); };
-  return { bezel, rehaut, gold, lacquer, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, room, dispose: () => { for (const r of rooms.values()) r.dispose(); } };
+  // Gold made of steel, kept by the material it was made from. Its clone() brings the gold with it, which three.js's own does not.
+  const golds = new Map();
+  const gild = (steel, metal, what) => {
+    if (!golds.has(steel)) golds.set(steel, new Map());
+    const made = golds.get(steel), key = `${metal} ${what}`;
+    if (!made.has(key)) {
+      const m = golden(twin(steel), metal, null, GOLDS[metal] && GOLDS[metal][what]);
+      m.clone = () => { const copy = Object.getPrototypeOf(m).clone.call(m); copy.onBeforeCompile = m.onBeforeCompile; copy.customProgramCacheKey = m.customProgramCacheKey; return copy; };
+      made.set(key, m);
+    }
+    return made.get(key);
+  };
+  // The gold of the markers, the coronet and the hands, by metal: 'white' is F.gold itself. A part takes it as it took F.gold:
+  // F.goldOf('yellow').clone(), then its own room and roughness.
+  const goldOf = (metal) => (metal === 'white' ? gold : gild(gold, metal, 'applied'));
+  /** wear(model) for a part built once. meshes: [mesh, its name in WORN]. Steel gets back the very material it was built with. */
+  const wearer = (meshes) => {
+    const built = meshes.map(([mesh]) => mesh.material);
+    return ({ metal }) => meshes.forEach(([mesh, what], i) => {
+      const to = WORN[metal] && WORN[metal][what];
+      mesh.material = to ? gild(built[i], to, what) : built[i];
+    });
+  };
+  /** The steel a gold was made of (a material that is no gold of ours: itself), and what to do when that steel is freed. */
+  const steelOf = (m) => { for (const [steel, made] of golds) for (const g of made.values()) if (g === m) return steel; return m; };
+  const forget = (steel) => { for (const g of (golds.get(steel) || new Map()).values()) g.dispose(); golds.delete(steel); };
+  const dispose = () => {
+    for (const r of rooms.values()) r.dispose();
+    // The stage frees what the meshes wear at the end, not the metal they have taken off.
+    for (const [steel, made] of golds) for (const m of [steel, ...made.values()]) m.dispose();
+  };
+  return { bezel, rehaut, gold, goldOf, wearer, steelOf, forget, lacquer, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, room, dispose };
 }

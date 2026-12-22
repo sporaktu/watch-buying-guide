@@ -2,16 +2,17 @@
 // index.js of each size's watch. Nothing on it is pressed or turned by the reader: no date, no turning bezel, a screwed-down crown.
 // The only things that move are the three hands. The part files are shared by the sizes, and what differs between two sizes stands
 // in each watch's own folder: its measurements (dims.js) and its versions (models.js).
-// Every version of a size is the same steel watch with another dial, so the dial and the hands (whose metal goes with it) are the
-// one unit that is built again for a new version; all the rest is built once.
+// Two units are built again when a new version needs it: the face (dial and hands, whose metal goes with it) for another dial, and
+// the body (all the rest) where a size has had two: Rolex gave the 41 a new case, crown and bezel in 2025, and its first green dial
+// was only ever sold in the old ones. What only changes metal is done by a part's wear(model).
 //
 // THE PART CONTRACT (what each part file owns, exports and may rely on)
 //   Every size comes from the watch's own dims.js, by way of size.js (band.js for the bracelet and clasp). A part that finds a shared
 //   figure wrong uses a local constant marked `// NOT IN DIMS:` with its measurement. No part edits another's file.
 //   Each is a function of the size (size.js) that returns  build<Part>({ M, F, renderer, frozen, report, model }) ->
 //   { group, tick?(date, dt, camera), dispose?(), wear?(model) }.  M is the kit's materials, F is finish.js's: clone before changing
-//   any of them. model is a row of models.js for the unit that changes, null for the parts built once: what changes on those with
-//   the version is done in wear(model). Group names are fixed:
+//   any of them. model is the row of models.js that is being put on. A part of the body may stay for the next version: what changes on
+//   it with the version is done in wear(model), which is called after every change. Group names are fixed:
 //   case.js     buildCase      'case'      mid-case, four lugs, crown and its tube, all below D.caseTop. Between the lugs
 //                                          it ends in a flat wall at |y| = D.wallY, engraved at 12 with the version's reference.
 //                                          Open underneath inside D.backR.
@@ -31,7 +32,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { makeFinish } from './finish.js';
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
-const PARTS = [
+const BODY = [
   ['case', () => import('./case.js'), 'buildCase'],
   ['back', () => import('./back.js'), 'buildBack'],
   ['bezel', () => import('./bezel.js'), 'buildBezel'],
@@ -44,34 +45,36 @@ const FACE = [
   ['hands', () => import('./hands.js'), 'buildHands'],
 ];
 
-/** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
+/** The build() of a watch: size as sizeOf() makes it (its dims.js), or a function of a version that gives its size, where not all of
+ *  them have the same body; models the versions it is sold in (its models.js). */
 export function oysterPerpetual(size, models) {
+  const sizeFor = typeof size === 'function' ? size : () => size;
   /** frozen: the time is pinned for a screenshot; nothing may then move by dt (nothing here does). model: the version to wear,
    *  one of models (the first by default). */
   return async function build({ M, renderer, frozen = false, model }) {
     const group = new THREE.Group();
     group.name = 'watch';
-    const base = size.checkDims().map(f => `dims: ${f}`), report = { warnings: base }, head = { warnings: base };
-    const q = size.bezelRatios();
-    head.bezel = { dome: +q.dome.toFixed(4), ring: +q.ring.toFixed(4) };
+    const report = { warnings: [] };
     const F = makeFinish(M, renderer);
     // The band's builder knows only the kit's names, so its polished steel is swapped here for the sides' own.
     const steel = { case: { ...M, polished: F.side }, bracelet: { ...M, polishedAO: F.sideAO }, clasp: { ...M, polishedAO: F.sideAO } };
 
-    // What a face made is freed when it is taken off; the kit's and this watch's own materials stay, the other parts use them.
+    // What a unit made is freed when it is taken off; the kit's and this watch's own materials stay, the other parts use them.
     const shared = new Set();
     for (const set of [M, F]) for (const v of Object.values(set)) {
       if (v && v.isTexture) shared.add(v);
       if (v && v.isMaterial) { shared.add(v); for (const t of Object.values(v)) if (t && t.isTexture) shared.add(t); }
     }
-    const release = (face) => {
-      for (const p of Object.values(face.parts)) if (p.dispose) p.dispose();
-      face.group.removeFromParent();
+    const release = (unit) => {
+      for (const p of Object.values(unit.parts)) if (p.dispose) p.dispose();
+      unit.group.removeFromParent();
       const gone = new Set(), drop = (x) => { if (x && !shared.has(x) && !gone.has(x)) { gone.add(x); x.dispose(); } };
-      face.group.traverse((o) => {
+      unit.group.traverse((o) => {
         if (o.geometry) drop(o.geometry);
-        for (const m of [].concat(o.material || [])) {
+        for (const worn of [].concat(o.material || [])) {
+          const m = F.steelOf(worn);   // a part may be wearing gold made of its own steel
           if (shared.has(m) || gone.has(m)) continue;
+          F.forget(m);
           // not a room it mirrors (a render target): that is F's or the display case's
           for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture) drop(t);
           drop(m);
@@ -79,51 +82,58 @@ export function oysterPerpetual(size, models) {
       });
     };
 
-    const make = async (parts, into, own, m) => {
-      const built = {};
-      for (const [name, load, fn] of parts) {
+    /** A unit made for version m: { key, group, parts, own (its entries in the report) }. */
+    const make = async (name, key, list, m, own = { warnings: [] }) => {
+      const unit = { key, group: new THREE.Group(), parts: {}, own }, fit = sizeFor(m);
+      unit.group.name = `${name}: ${key}`;
+      for (const [name, load, fn] of list) {
         try {
-          const part = await size.part((await load()).default)[fn]({ M: steel[name] || M, F, renderer, frozen, report: own, model: m });
+          const part = await fit.part((await load()).default)[fn]({ M: steel[name] || M, F, renderer, frozen, report: own, model: m });
           if (!part || !part.group) throw new Error('built nothing');
           part.group.name = name;
-          into.add(part.group);
-          built[name] = part;
+          unit.group.add(part.group);
+          unit.parts[name] = part;
         } catch (err) {
           own.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
         }
       }
-      return built;
+      return unit;
     };
+    const makeBody = (m) => {
+      const fit = sizeFor(m), q = fit.bezelRatios();
+      return make('body', m.body || '', BODY, m, { warnings: fit.checkDims().map(f => `dims: ${f}`), bezel: { dome: +q.dome.toFixed(4), ring: +q.ring.toFixed(4) } });
+    };
+    const makeFace = (m) => make('face', faceKey(m), FACE, m);
+    const faceKey = (m) => [m.body, m.dial].filter(Boolean).join(' ');   // the dial's measurements are its body's
 
-    const built = await make(PARTS, group, head, null);
-    let worn = null, wears = null, asked = 0, disposed = false;
-    // The face's entries in the report go when it does; the rest stay.
+    let body = null, face = null, wears = null, asked = 0, disposed = false;
+    // A unit's entries in the report go when it does.
     const account = () => {
       for (const key of Object.keys(report)) delete report[key];
-      Object.assign(report, head, worn.own, { warnings: [...base, ...worn.own.warnings], model: wears.ref, parts: [...Object.keys(built), ...Object.keys(worn.parts)] });
+      Object.assign(report, body.own, face.own, { warnings: [...body.own.warnings, ...face.own.warnings], model: wears.ref, parts: [...Object.keys(body.parts), ...Object.keys(face.parts)] });
     };
     /** Puts the watch in another version. False when it is not one that is sold, or when a later wish has overtaken this one. */
     const setModel = async (ref) => {
       const m = models.find(x => x.ref === (ref && ref.ref ? ref.ref : ref));
       if (!m) return false;
       const ticket = ++asked;
-      if (!worn || worn.dial !== m.dial) {
-        const face = { dial: m.dial, group: new THREE.Group(), own: { warnings: [] } };
-        face.group.name = `face: ${m.dial}`;
-        face.parts = await make(FACE, face.group, face.own, m);
-        if (ticket !== asked || disposed) { release(face); return false; }
-        if (worn) release(worn);
-        worn = face;
-        group.add(face.group);
+      const nextBody = body && body.key === (m.body || '') ? body : await makeBody(m);
+      const nextFace = face && face.key === faceKey(m) ? face : await makeFace(m);
+      if (ticket !== asked || disposed) {
+        if (nextBody !== body) release(nextBody);
+        if (nextFace !== face) release(nextFace);
+        return false;
       }
-      for (const p of Object.values(built)) if (p.wear) p.wear(m);
+      if (nextBody !== body) { if (body) release(body); body = nextBody; group.add(body.group); }
+      if (nextFace !== face) { if (face) release(face); face = nextFace; group.add(face.group); }
+      for (const p of all()) if (p.wear) p.wear(m);
       wears = m;
       account();
       return true;
     };
+    const all = () => [...Object.values(body.parts), ...Object.values(face.parts)];
     await setModel(model || models[0]) || await setModel(models[0]);
 
-    const all = () => [...Object.values(built), ...Object.values(worn.parts)];
     const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); };
     // The stage frees the group. A part that keeps anything on the graphics card outside its group frees it in its own dispose().
     const dispose = () => { disposed = true; asked++; for (const p of all()) if (p.dispose) p.dispose(); F.dispose(); };

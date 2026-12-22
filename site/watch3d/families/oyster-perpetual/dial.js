@@ -1,8 +1,10 @@
-// The dial: a gloss green lacquer plate, white print, applied markers and coronet. The rehaut round it is rehaut.js.
-// - The plate is one flat ring with a painted canvas: the same painter runs twice, for colour and for height and gloss.
-//   Every letter is this file's own drawing, stretched to the extents measured on the maker's front picture.
+// The dial, in any of its faces (faces.js): the plate with its print, applied markers and coronet. The rehaut round it is rehaut.js.
+// - The plate is one flat ring. The first reference's gloss green is a painted canvas: the same painter runs twice, for colour and for
+//   height and gloss. Every other dial is given the colours of Rolex's own pictures by a shader (families/rolex-sunray.js), and its canvas is
+//   a plan of where the print stands and where the markers shade the ground.
+//   Every letter is this family's own drawing (print.js), stretched to the extents measured on the maker's picture of its size.
 // - Markers are swept bevelled frames of white gold round sunk lume pads. The coronet is inflated from its outline.
-// - The lacquer reflects the markers by a trick: a mirrored copy lies under the plate, which lets a little of it through,
+// - A gloss lacquer reflects the markers by a trick: a mirrored copy lies under the plate, which lets a little of it through,
 //   more of it at a low angle. Studio reflections come from the clear coat as usual.
 // - A stated trick, as on the bezel and hands: the white gold here mirrors a small room of its own, because the kit's studio
 //   is mostly dim walls and turns it grey. The frames' end bevels are toned a little darker.
@@ -13,6 +15,8 @@ import { grain } from './finish.js';
 import { FACES } from './faces.js';
 import { coronetOutline, drawCoronet } from './coronet.js';
 import { serif, sans } from './print.js';
+import { paintMosaic } from './mosaic.js';
+import { SENT, sent, seenPlate, sunrayGround } from '../rolex-sunray.js';
 
 /** The part file for one size of the Oyster Perpetual (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -24,8 +28,8 @@ export default (size) => {
   // ---------------------------------------------------------------------------------------------------------------- print
   // Left and right edge of every letter, mm, measured on the maker's front picture; ~ marks one hidden there by the seconds
   // hand and set from its neighbours.
-  const ROLEX = { y0: 6.345, cap: 0.835, at: { R: [-2.79, -1.73], O: [-1.57, -0.58], L: [-0.36, 0.49], E: [0.67, 1.61], X: [1.75, 2.8] } };
-  const LINES = [
+  const ROLEX = size.own('dial', 'ROLEX', { y0: 6.345, cap: 0.835, at: { R: [-2.79, -1.73], O: [-1.57, -0.58], L: [-0.36, 0.49], E: [0.67, 1.61], X: [1.75, 2.8] } });
+  const LINES = size.own('dial', 'LINES', [
     { text: 'OYSTERPERPETUAL', y0: 5.425, cap: 0.65, w: 0.116, at: [[-5.08, -4.5], [-4.47, -3.85], [-3.79, -3.18], [-3.09, -2.54], [-2.45, -1.9], [-1.79, -1.2],
       [-0.78, -0.15], [-0.1, 0.42], [0.54, 1.14], [1.23, 1.85], [1.91, 2.46], [2.53, 3.1], [3.14, 3.78], [3.82, 4.52], [4.63, 5.11]] },
     { text: 'SUPERLATIVECHRONOMETER', y0: -6.365, cap: 0.59, w: 0.076, at: [[-4.77, -4.38], [-4.33, -3.96], [-3.87, -3.5], [-3.46, -3.11], [-3.0, -2.62], [-2.56, -2.25],
@@ -33,28 +37,64 @@ export default (size) => {
       [-0.08, 0.27], [0.36, 0.75], [0.82, 1.19], [1.26, 1.63], [1.72, 2.11], [2.18, 2.57], [2.64, 3.1], [3.17, 3.52], [3.58, 3.93], [4.0, 4.33], [4.44, 4.81]] },
     { text: 'OFFICIALLYCERTIFIED', y0: -7.125, cap: 0.59, w: 0.076, at: [[-3.66, -3.29], [-3.2, -2.87], [-2.78, -2.46], [-2.37, -2.26], [-2.17, -1.82], [-1.73, -1.62], [-1.56, -1.12],
       [-1.05, -0.73] /* ~ */, [-0.66, -0.37], [-0.33, 0.04], [0.31, 0.68], [0.77, 1.1], [1.21, 1.58], [1.62, 1.97], [2.04, 2.15], [2.24, 2.56], [2.65, 2.76], [2.87, 3.2], [3.31, 3.68]] },
-  ];
+  ]);
   // SWISS and MADE follow the edge with their feet outward: x of each letter's left and right edge along the foot circle
-  const EDGE = { r: 14.965, cap: 0.345, w: 0.066, text: 'SWISSMADE',
-    at: [[-2.66, -2.24], [-2.22, -1.68], [-1.65, -1.56], [-1.5, -1.13], [-1.09, -0.71], [0.73, 1.22], [1.28, 1.76], [1.8, 2.24], [2.31, 2.66]] };
-  const EDGE_CORONET = { y: -14.795, h: 0.655, w: 0.71 };
+  const EDGE = size.own('dial', 'EDGE', { r: 14.965, cap: 0.345, w: 0.066, text: 'SWISSMADE',
+    at: [[-2.66, -2.24], [-2.22, -1.68], [-1.65, -1.56], [-1.5, -1.13], [-1.09, -0.71], [0.73, 1.22], [1.28, 1.76], [1.8, 2.24], [2.31, 2.66]] });
+  const EDGE_CORONET = size.own('dial', 'EDGE_CORONET', { y: -14.795, h: 0.655, w: 0.71 });
+  // the dials of the hundred years: their larger ROLEX and what they have at 6
+  const ROLEX_100 = size.own('dial', 'ROLEX_100', ROLEX), EDGE_100 = size.own('dial', 'EDGE_100', EDGE);
+  const STROKE = size.own('dial', 'STROKE', { w: 0.16, round: true });     // the minute strokes; the current dials' have square ends
   const PRINTED = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && (i < 29 || i > 31));
 
-  function paintDial(x, ground, ink) {
-    x.fillStyle = ground; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-    x.fillStyle = ink; x.strokeStyle = ink; x.lineCap = 'round';
-    x.lineWidth = 0.16;
+  /** The strokes, the text and what stands at 6, in the ink that is set. big: the ink of the hundred years' ROLEX. */
+  function paintPrint(x, { big, round = STROKE.round } = {}) {
+    x.lineCap = round ? 'round' : 'butt';
+    x.lineWidth = STROKE.w;
+    const cap = round ? STROKE.w / 2 : 0;
     for (const i of PRINTED) {
-      const a = i * 6 * DEG, s = Math.sin(a), c = Math.cos(a), r0 = D.trackR0 + 0.08, r1 = D.trackR1 - 0.08;
+      const a = i * 6 * DEG, s = Math.sin(a), c = Math.cos(a), r0 = D.trackR0 + cap, r1 = D.trackR1 - cap;
       x.beginPath(); x.moveTo(r0 * s, r0 * c); x.lineTo(r1 * s, r1 * c); x.stroke();
     }
-    for (const ch of 'ROLEX') serif(x, ch, ...ROLEX.at[ch], ROLEX.y0, ROLEX.cap);
+    x.lineCap = 'round';
+    const E = big ? EDGE_100 : EDGE, name = big ? ROLEX_100 : ROLEX, ink = x.fillStyle;
+    if (big) x.fillStyle = x.strokeStyle = big;
+    for (const ch of 'ROLEX') serif(x, ch, ...name.at[ch], name.y0, name.cap);
+    if (big) x.fillStyle = x.strokeStyle = ink;
     for (const L of LINES) [...L.text].forEach((ch, i) => sans(x, ch, ...L.at[i], L.y0, L.cap, L.w));
-    [...EDGE.text].forEach((ch, i) => {
-      const [a, b] = EDGE.at[i], t = Math.asin((a + b) / 2 / EDGE.r), half = (b - a) / 2;
-      x.save(); x.rotate(t); x.translate(0, -EDGE.r); sans(x, ch, -half, half, 0, EDGE.cap, EDGE.w); x.restore();
+    [...E.text].forEach((ch, i) => {
+      const [a, b] = E.at[i], t = Math.asin((a + b) / 2 / E.r), half = (b - a) / 2;
+      x.save(); x.rotate(t); x.translate(0, -E.r); sans(x, ch, -half, half, 0, E.cap, E.w); x.restore();
     });
-    drawCoronet(x, 0, EDGE_CORONET.y, EDGE_CORONET.h, { w: EDGE_CORONET.w });
+    if (!big) drawCoronet(x, 0, EDGE_CORONET.y, EDGE_CORONET.h, { w: EDGE_CORONET.w });
+  }
+  function paintDial(x, ground, ink) {
+    x.fillStyle = ground; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+    x.fillStyle = ink; x.strokeStyle = ink;
+    paintPrint(x);
+  }
+  /**
+   * The other dials' plan, one thing to a channel, 255 for none of it: red the print, green the shade round what stands on the dial, blue the
+   * print of a second colour.
+   */
+  const SHADE = [[0.12, 0.02, 0.6], [0.42, 0.13, 0.3]];         // [E] blur, drop and strength of the two shades round a marker
+  function paintPlan(x, k, face) {
+    x.fillStyle = '#fff'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+    x.globalCompositeOperation = 'multiply';
+    const rim = x.createRadialGradient(0, 0, D.dialR - 0.3, 0, 0, D.dialR);
+    rim.addColorStop(0, 'rgba(255,0,255,0)'); rim.addColorStop(0.6, 'rgba(255,0,255,0.03)'); rim.addColorStop(1, 'rgba(255,0,255,0.2)');
+    x.fillStyle = rim; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+    for (const [blur, dy, alpha] of SHADE) {
+      x.save();
+      x.shadowColor = `rgba(255,0,255,${alpha})`; x.shadowBlur = blur * k; x.shadowOffsetY = dy * k;
+      x.fillStyle = '#ff00ff';
+      for (const { deg, r, side, w, len } of BATONS) { x.save(); x.rotate(-deg * DEG); x.fillRect(side - w / 2 + 0.02, r - len / 2 + 0.02, w - 0.04, len - 0.04); x.restore(); }
+      drawCoronet(x, 0, CREST.y, CREST.h);
+      x.restore();
+    }
+    x.fillStyle = x.strokeStyle = '#00ffff';
+    paintPrint(x, { big: face.hundred && '#00ff00', round: STROKE.round || face.finish !== 'lacquer' });     // on the brushed dials and the mosaic the strokes end round [R]
+    x.globalCompositeOperation = 'source-over';
   }
 
   // ------------------------------------------------------------------------------------------------------------- geometry
@@ -123,24 +163,35 @@ export default (size) => {
   };
 
   const TOP = D.markerTop - D.dialZ;
-  const RIM = 0.12, LUME_IN = 0.205, LUME_Z = TOP - 0.065;   // bevel width, where the lume's opening starts, the lume's height
-  const END_TONE = 0.55, RIM_TONE = 0.72;
+  const LUME_Z = TOP - 0.065;   // the lume's height
+  // w: a single one's width, pair: of each at 3, 6 and 9. bevel: how wide its long sides are bevelled, end: its two ends; rim and rimEnd: the flat
+  // frame left round the lume's opening, whose corners are round. tilt: how far those bevels look up, long and end; tone: how light the
+  // ends and the frame are beside the long sides. The first reference's are bevelled all round.
+  const BATON = size.own('dial', 'BATON', { w: 1.28, pair: 1.29, bevel: 0.12, end: 0.12, rim: 0.085, rimEnd: 0.085, round: 0.1, drop: 0.13, tilt: [47, 72], tone: [0.55, 0.72] });
+  /** Every baton of the dial: its hour's direction, the middle of its length and how far it stands to the side, its width and length. */
+  const BATONS = [];
+  for (let h = 1; h < 12; h++) {
+    if (h % 3 === 0) {
+      const w = BATON.pair, len = D.doubleR1 - D.doubleR0, mid = (D.doubleR0 + D.doubleR1) / 2;
+      for (const side of [-w / 2, w / 2]) BATONS.push({ deg: h * 30, r: mid, side, w, len });
+    } else BATONS.push({ deg: h * 30, r: (D.batonR0 + D.batonR1) / 2, side: 0, w: BATON.w, len: D.batonR1 - D.batonR0 });
+  }
   function baton(gold, lume, put, w, len) {
-    const box = boxOutline(w, len), foot = TOP - 0.13;
+    const box = boxOutline(w, len), foot = TOP - BATON.drop, { bevel, end: nip } = BATON, [END_TONE, RIM_TONE] = BATON.tone;
     gold.tone(0.8);
     sweep(gold, put, box, [[0, -0.05, 0], [0, foot, 0]]);
     // the four bevels: the long sides shade as they lie, the ends as if lower, so they stay light grey whichever way they point
-    const lo = box(0), hi = box(RIM);
+    const lo = box(0), hi = boxOutline(w - 2 * bevel, len - 2 * nip)(0);
     for (let k = 0; k < 8; k += 2) {
       const a = lo[k + 1], b = lo[(k + 2) % 8], c = hi[(k + 2) % 8], d = hi[k + 1], end = Math.abs(a[1] - b[1]) < 1e-6;
-      const nx = end ? 0 : Math.sign(a[0]), ny = end ? Math.sign(a[1]) : 0, t = (end ? 72 : 47) * DEG;
+      const nx = end ? 0 : Math.sign(a[0]), ny = end ? Math.sign(a[1]) : 0, t = BATON.tilt[end ? 1 : 0] * DEG;
       gold.tone(end ? END_TONE : 1);
       const v = (q, z) => gold.v(...put([q[0], q[1], z], [nx * Math.cos(t), ny * Math.cos(t), Math.sin(t)]));
       gold.quad(v(a, foot), v(b, foot), v(c, TOP), v(d, TOP));
     }
-    const hole = boxOutline(w - 2 * LUME_IN, len - 2 * LUME_IN, 0.1, 6);
+    const hole = boxOutline(w - 2 * (bevel + BATON.rim), len - 2 * (nip + BATON.rimEnd), BATON.round, 6);
     gold.tone(RIM_TONE);
-    flat(gold, put, box(RIM), hole(0), TOP);
+    flat(gold, put, hi, hole(0), TOP);
     sweep(gold, put, hole, [[0, TOP, 90], [0.008, TOP - 0.006, 100], [0.02, TOP - 0.03, 110], [0.026, LUME_Z - 0.03, 120]]);
     gold.tone(1);
     // the pad, greyer where the frame shades it
@@ -149,8 +200,9 @@ export default (size) => {
     flat(lume, put, hole(0.11), null, LUME_Z);
   }
   /** A square pip: a very low pyramid with round corners, frosted. */
+  const PIP = size.own('dial', 'PIP', { side: 0.8, round: 0.13 });
   function pip(m, put) {
-    const o = boxOutline(0.8, 0.8, 0.13, 6), wall = 0.06, peak = 0.15, tilt = Math.atan2(0.36, peak - wall) / DEG;
+    const o = boxOutline(PIP.side, PIP.side, PIP.round, 6), wall = 0.06, peak = 0.15, tilt = Math.atan2(PIP.side / 2 - 0.04, peak - wall) / DEG;
     sweep(m, put, o, [[0, -0.05, 0], [0, wall - 0.03, 0], [0.012, wall - 0.01, 40], [0.04, wall, tilt]]);
     const ring = o(0.04), n = ring.length, s = Math.sin(tilt * DEG), c = Math.cos(tilt * DEG);
     const at = (p, z) => put([p[0], p[1], z], [p[2] * c, p[3] * c, s]);
@@ -175,6 +227,7 @@ export default (size) => {
    * a half-round over a prong and a dome over a ball; tanh flattens the broad foot. The rim is cut where the signed distance
    * to the outline is zero, and a wall drops from it to the plate.
    */
+  const CREST = size.own('dial', 'CREST', { h: 3.71, y: 11.855 });   // the coronet's height, and where its middle stands
   function coronet(m, h, cy) {
     const { body, hole } = coronetOutline(h, 0, 0, { nBall: 26, nOval: 60 });
     const segs = [body, hole].flatMap(p => p.map((a, i) => [a, p[(i + 1) % p.length]]));
@@ -239,39 +292,102 @@ export default (size) => {
     }
   }
 
+  // -------------------------------------------------------------------------------------------------------------- plates
+  /** A canvas in the dial's millimetres, painted by paint(x, k) (k: its dots to a mm), as a texture. */
+  function canvas(M, dots, paint, colour) {
+    const { c, x, k } = mmCanvas(dots, HALF);
+    paint(x, k);
+    const t = new THREE.CanvasTexture(c); t.anisotropy = M.maxAniso; if (colour) t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  // How much of the mirrored markers comes through a gloss lacquer: a few hundredths square on, more towards a low angle.
+  const MIRROR = (sh, low = '0.05', more = '0.45') => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
+      `diffuseColor.a = 1.0 - (${low} + ${more} * pow(1.0 - saturate(dot(normalize(vNormal), normalize(vViewPosition))), 2.5));\n#include <opaque_fragment>`);
+  };
+
+  /** The first reference's gloss green. */
+  function glossPlate({ M, F, face, dots }) {
+    // the studio lights a matt body brighter than the maker's picture shows it, so the green is painted darker by this much
+    const ground = `#${new THREE.Color(face.ground).multiplyScalar(0.74).getHexString()}`;
+    const map = canvas(M, dots, (x) => paintDial(x, ground, face.print), true);
+    const surface = canvas(M, 2048, (x) => paintDial(x, 'rgb(0,140,0)', 'rgb(255,120,0)'));   // red: height, green: roughness
+    const lacquer = F.lacquer.clone();
+    Object.assign(lacquer, { map, bumpMap: surface, bumpScale: 1.2, roughnessMap: surface, roughness: 1, transparent: true, envMapIntensity: 0.4, specularIntensity: 0.1, clearcoatRoughness: 0.2 });
+    // The clear coat's reflections (room and lamps together) are held under SHEEN, softly: left alone they reach many times
+    // the green's own light at a low angle and wash the whole dial out to pale grey green. Weak ones pass unchanged.
+    lacquer.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        { vec3 coat = (clearcoatSpecularDirect + clearcoatSpecularIndirect) * material.clearcoat;
+          float hold = ${SHEEN} / (${SHEEN} + max(coat.r, max(coat.g, coat.b)));
+          clearcoatSpecularDirect *= hold; clearcoatSpecularIndirect *= hold; }`);
+      MIRROR(sh);
+    };
+    return { lacquer, floor: new THREE.Color(face.ground) };
+  }
+
+  // The shadow the bezel's edge throws on the dial, a sickle from 10 to 1: a circle a little wider than the crystal, moved off the middle. [R] twelve
+  // fronts, within 0.01 mm; what the ground keeps of its light in it, and how soft its edge is, differ with the lacquer.
+  const RIM = size.own('dial', 'RIM', { r: 17.29, high: 3, key: 'vec3( -0.2740, 0.5963, 0.5714 )' });
+  const RIM_ON = {
+    lacquer: { soft: 0.03, ground: 0.53, ink: 0.43 }, matt: { soft: 0.1, ground: 0.77, ink: 0.6 }, sunray: { soft: 0.12, ground: 0.55, ink: 0.6 }, mosaic: { soft: 0.03, ground: 0.6, ink: 0.6 },
+  };
+  /** groundAt() of rolex-sunray.js for a lacquer: one colour, lighter toward the lamp, with the fine grain of a matt one. */
+  const lacquerGround = (matt) => `uniform vec3 uGround; uniform float uFall;${matt ? `
+    float grit( vec2 p ) { p = fract( p * vec2( 0.1031, 0.1030 ) ); p += dot( p, p.yx + 33.33 ); return fract( ( p.x + p.y ) * p.x * 43.7 ); }
+    float grain( vec2 p ) {
+      vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+      return mix( mix( grit( i ), grit( i + vec2( 1, 0 ) ), f.x ), mix( grit( i + vec2( 0, 1 ) ), grit( i + vec2( 1, 1 ) ), f.x ), f.y ) - 0.5;
+    }` : ''}
+    vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
+      float tone = max( 0.15, 1.0 + uFall * dot( lamp.xy, at ) / ${(0.866 * D.dialR).toFixed(3)} );${matt ? `
+      vec2 q = ( at + 40.0 ) * 22.0;                                                        // [R] specks of about 0.05 mm
+      tone *= 1.0 + 0.14 * grain( q ) * ( 1.0 - smoothstep( 0.35, 0.9, length( fwidth( q ) ) * 0.7071 ) );` : ''}
+      return uGround * tone;
+    }`;
+  // The studio's lamps are warm: a dial that is lit by them would come out yellower than it is named.
+  const COOL = new THREE.Color(0.985, 1.02, 1.06);
+
+  /** Every other dial. */
+  function plateSeen({ M, F, face, dots }) {
+    const plan = canvas(M, dots, (x, k) => paintPlan(x, k, face)), colour = (hex) => ({ value: new THREE.Color(hex) });
+    const uniforms = { uInk: { value: sent(face.print) } }, sunray = face.finish === 'sunray', dark = new THREE.Color(face.print).g < 0.2;
+    let glsl, own = null;
+    if (sunray) { glsl = sunrayGround(D.dialR); Object.assign(uniforms, { uDark: colour(face.dark), uPale: colour(face.pale), uFan: { value: face.fan } }); }
+    else if (face.finish === 'mosaic') {
+      own = canvas(M, dots, (x) => paintMosaic(x, (D.dialR + 0.15) / 6, size.own('dial', 'INKS', {})), true);     // [R] twelve squares across the whole plate
+      uniforms.uPicture = { value: own };
+      glsl = `uniform sampler2D uPicture;\n    vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) { return texture2D( uPicture, at / ${(2 * HALF).toFixed(4)} + 0.5, - 0.5 ).rgb; }`;
+    } else { glsl = lacquerGround(face.matt); Object.assign(uniforms, { uGround: colour(face.ground), uFall: { value: face.fall || 0 } }); }
+    if (face.hundred) uniforms.uBig = { value: sent(face.hundred) };
+    const m = F.lacquer.clone();
+    const kind = [face.finish, face.matt ? 'matt' : '', face.mirror ? 'mirror' : '', face.hundred ? 'hundred' : ''].join(' ');
+    seenPlate(m, {
+      map: plan, sunray, dark, half: HALF, dialZ: D.dialZ, key: `op dial ${D.dialR}`,
+      ground: { name: kind, uniforms, glsl: `uniform vec3 uInk;\n${face.hundred ? 'uniform vec3 uBig;\n' : ''}${SENT}\n${glsl}\n` },
+      rim: { ...RIM, ...RIM_ON[face.matt ? 'matt' : face.finish] }, ink: face.hundred ? 'mix( uBig, uInk, plan.b )' : 'uInk',
+    });
+    // the print stands a little proud: the plan's red falls from the ground to it
+    Object.assign(m, { bumpMap: plan, bumpScale: -1, envMapIntensity: 0.6 });
+    m.color.copy(COOL);
+    if (face.mirror) {
+      const seen = m.onBeforeCompile;
+      m.transparent = true;
+      m.onBeforeCompile = (sh, r) => { seen(sh, r); MIRROR(sh, '0.05', '0.3'); };
+    }
+    return { lacquer: m, floor: sent(face.ground), dispose: () => own && own.dispose() };
+  }
+
   // --------------------------------------------------------------------------------------------------------------- build
   async function buildDial({ M, F, renderer, report, model }) {
-    const face = FACES[model.dial];
+    const face = size.own('faces', model.dial, FACES[model.dial]);
     const group = new THREE.Group();
     const began = performance.now();
     const add = (g, mat, name, { cast = false, receive = true } = {}) => {
       const o = new THREE.Mesh(g, mat); o.name = name; o.castShadow = cast; o.receiveShadow = receive; group.add(o); return o;
     };
 
-    // plate
-    const canvas = (size, ground, ink) => {
-      const { c, x } = mmCanvas(size, HALF);
-      paintDial(x, ground, ink);
-      const t = new THREE.CanvasTexture(c); t.anisotropy = M.maxAniso; return t;
-    };
-    // the studio lights a matt body brighter than the maker's picture shows it, so the green is painted darker by this much
-    const ground = `#${new THREE.Color(face.ground).multiplyScalar(face.paint ?? 0.74).getHexString()}`;
-    const map = canvas(Math.min(4096, renderer.capabilities.maxTextureSize), ground, face.print);
-    map.colorSpace = THREE.SRGBColorSpace;
-    const surface = canvas(2048, 'rgb(0,140,0)', 'rgb(255,120,0)');   // red: height, green: roughness
-    const lacquer = F.lacquer.clone();
-    Object.assign(lacquer, { map, bumpMap: surface, bumpScale: 1.2, roughnessMap: surface, roughness: 1, transparent: true, envMapIntensity: 0.4, specularIntensity: 0.1, clearcoatRoughness: 0.2 });
-    // The clear coat's reflections (room and lamps together) are held under SHEEN, softly: left alone they reach many times
-    // the green's own light at a low angle and wash the whole dial out to pale grey green. Weak ones pass unchanged.
-    // Then: how much of the mirrored markers comes through, a few hundredths square on, more towards a low angle.
-    lacquer.onBeforeCompile = (sh) => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-        { vec3 coat = (clearcoatSpecularDirect + clearcoatSpecularIndirect) * material.clearcoat;
-          float hold = ${SHEEN} / (${SHEEN} + max(coat.r, max(coat.g, coat.b)));
-          clearcoatSpecularDirect *= hold; clearcoatSpecularIndirect *= hold; }`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>',
-        'diffuseColor.a = 1.0 - (0.05 + 0.45 * pow(1.0 - saturate(dot(normalize(vNormal), normalize(vViewPosition))), 2.5));\n#include <opaque_fragment>');
-    };
+    const dots = Math.min(4096, renderer.capabilities.maxTextureSize);
+    const { lacquer, floor: below, dispose } = (face.finish === 'gloss' ? glossPlate : plateSeen)({ M, F, face, dots });
     const disc = new THREE.RingGeometry(HOLE, D.dialR + 0.2, 160, 1), p = disc.attributes.position, uv = disc.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
     const plate = add(disc, lacquer, 'plate');
@@ -280,45 +396,46 @@ export default (size) => {
 
     // markers, pips, coronet
     const gold = mesher(), lume = mesher(), pips = mesher();
-    for (let h = 1; h < 12; h++) {
-      if (h % 3 === 0) {
-        const w = 1.29, len = D.doubleR1 - D.doubleR0, mid = (D.doubleR0 + D.doubleR1) / 2;
-        for (const side of [-w / 2, w / 2]) baton(gold, lume, putAt(h * 30, mid, side), w, len);
-      } else baton(gold, lume, putAt(h * 30, (D.batonR0 + D.batonR1) / 2), 1.28, D.batonR1 - D.batonR0);
-    }
+    for (const { deg, r, side, w, len } of BATONS) baton(gold, lume, putAt(deg, r, side), w, len);
     for (let h = 0; h < 12; h++) if (h !== 6) pip(pips, putAt(h * 30, D.pipMid));
-    coronet(gold, 3.71, 11.855);
+    coronet(gold, CREST.h, CREST.y);
     const goldGeo = gold.geometry(), lumeGeo = lume.geometry(), pipGeo = pips.geometry();
     const goldRoom = F.room('markers', goldLight, 192, 128);
-    const frame = F.gold.clone(), frost = F.gold.clone(), pad = grain(F.lume.clone());
+    const metal = F.goldOf ? F.goldOf(face.metal) : F.gold, frame = metal.clone(), pad = grain(F.lume.clone());
     Object.assign(frame, { envMap: goldRoom.texture, envMapIntensity: 1, vertexColors: true });
-    Object.assign(frost, { envMap: goldRoom.texture, envMapIntensity: 0.95, roughness: 0.38 });
-    frost.color.set(0xf6f6f4);
+    let frost;
+    if (face.pips === 'metal' || new THREE.Color(face.pips).g > 0.5) {
+      frost = (face.pips === 'metal' ? metal : F.gold).clone();
+      Object.assign(frost, { envMap: goldRoom.texture, envMapIntensity: 0.95, roughness: 0.38 });
+      frost.color.set(0xf6f6f4);
+    } else frost = new THREE.MeshPhysicalMaterial({ color: face.pips, metalness: 0, roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.25 });
     pad.color.set(0xeef2f7); pad.vertexColors = true;
     add(goldGeo, frame, 'markers', { cast: true });
     add(pipGeo, frost, 'pips', { cast: true });
     add(lumeGeo, pad, 'marker-lume');
 
-    // their reflection, on a dark floor
-    const under = (g) => {
-      const q = g.clone(), P = q.attributes.position, N = q.attributes.normal, ix = q.index;
-      for (let i = 0; i < P.count; i++) { P.setZ(i, 2 * D.dialZ - P.getZ(i)); N.setZ(i, -N.getZ(i)); }
-      for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); }
-      return q;
-    };
-    const glint = new THREE.MeshBasicMaterial({ color: 0xc9cdcb }), glow = new THREE.MeshBasicMaterial({ color: 0xeef0ec });
-    add(under(goldGeo), glint, 'markers-mirrored', { receive: false });
-    add(under(pipGeo), glow, 'pips-mirrored', { receive: false });
-    add(under(lumeGeo), glow, 'lume-mirrored', { receive: false });
-    const floor = add(new THREE.CircleGeometry(D.dialR + 0.2, 96), new THREE.MeshBasicMaterial({ color: face.ground }), 'floor', { receive: false });
-    floor.position.z = D.dialZ - TOP - 0.05;
+    // their reflection in a gloss lacquer, on a dark floor
+    if (lacquer.transparent) {
+      const under = (g) => {
+        const q = g.clone(), P = q.attributes.position, N = q.attributes.normal, ix = q.index;
+        for (let i = 0; i < P.count; i++) { P.setZ(i, 2 * D.dialZ - P.getZ(i)); N.setZ(i, -N.getZ(i)); }
+        for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i); ix.setX(i, ix.getX(i + 1)); ix.setX(i + 1, a); }
+        return q;
+      };
+      const glint = new THREE.MeshBasicMaterial({ color: 0xc9cdcb }), glow = new THREE.MeshBasicMaterial({ color: 0xeef0ec });
+      add(under(goldGeo), glint, 'markers-mirrored', { receive: false });
+      add(under(pipGeo), glow, 'pips-mirrored', { receive: false });
+      add(under(lumeGeo), glow, 'lume-mirrored', { receive: false });
+      const floor = add(new THREE.CircleGeometry(D.dialR + 0.2, 96), new THREE.MeshBasicMaterial({ color: below }), 'floor', { receive: false });
+      floor.position.z = D.dialZ - TOP - 0.05;
+    }
 
     let triangles = 0;
     group.traverse(o => { if (o.geometry) triangles += o.geometry.index.count / 3; });
     report.dial = { triangles, calls: group.children.length, ms: Math.round(performance.now() - began), minuteMarks: PRINTED.length };
     if (PRINTED.length !== 46) report.warnings.push(`dial: ${PRINTED.length} minute marks, not 46`);
     if (gold.top > D.markerTop + 1e-4) report.warnings.push(`dial: markers reach ${gold.top.toFixed(3)}, over D.markerTop`);
-    return { group };
+    return { group, dispose };
   }
 
   return { buildDial };

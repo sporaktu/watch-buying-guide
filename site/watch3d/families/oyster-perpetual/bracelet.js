@@ -15,13 +15,13 @@ import band from './band.js';
 
 /** The part file for one size of the Oyster Perpetual (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
-  const { D, lugUnder, underLugTop } = size;
+  const { D, lugTop, lugUnder, underLugTop } = size;
   const { BAND, rowsAt, solveBand } = size.part(band);
   const BRACELET = BAND;
 
   const B = BAND, P = B.pitch, UP = B.thicknessUp, DOWN = B.thicknessDown, GAP = B.endGap, R = UP;
   const SZ = linkSizes(OYSTER, { length: P, thickness: UP + DOWN, width: (B.widthLug - B.rowCentre) / 2 });
-  const LIMITS = { ripple: 0.10, step: 0.05, mismatch: 0.04 };
+  const LIMITS = size.own('bracelet', 'LIMITS', { ripple: 0.10, step: 0.05, mismatch: 0.04 });
   const FOLLOW = 1;             // 1: tops curved for their own joints; 0: all links alike
 
   const EDGE = 0.04;            // NOT IN DIMS: radius of the edge between a brushed top and the polished side; one crisp line
@@ -34,14 +34,15 @@ export default (size) => {
 
   // NOT IN DIMS: the links' width, measured every 60 rows on the maker's front picture: 20.6 at the first link's start and
   // 0.178 less for every mm along the band (19.4 at 7.4, 18.07 at 15.4, 16.6 at 22.3), eased into the clasp's width.
-  const LINK_W0 = 20.65, LINK_TAPER = 0.178, TAPER_TO = 22.5;
+  const LINK_W0 = size.own('bracelet', 'LINK_W0', 20.65), LINK_TAPER = size.own('bracelet', 'LINK_TAPER', 0.178), TAPER_TO = size.own('bracelet', 'TAPER_TO', 22.5);
 
-  const FIRST_SCREW = [4, 3];   // the first link that shows a screw, 12 and 6 o'clock half: three links and two, as on one photograph
+  const FIRST_SCREW = size.own('bracelet', 'FIRST_SCREW', [4, 3]);   // the first link that shows a screw, 12 and 6 o'clock half: three links and two, as on one photograph
   const HEAD_SIDE = -1;         // in a half's own frame: the heads face 9 o'clock on the 12 o'clock half and, turned with it, 3 o'clock on
                                 // the other; the pins' plain ends show on the opposite side (one dealer's photographs of two 124300s)
   const HEAD_R = 0.88, HEAD_RIM = 0.08, SLOT_HALF = 0.13, HEAD_TOP = 0.07, HEAD_FLOOR = 0.025;   // estimates
 
   const END_IN = D.wallY - 0.2; // the end link runs in to here, under the bezel
+  const UNDER_NOSE = size.own('bracelet', 'UNDER_NOSE', false);
   const END_FLOOR = 0.14;       // its underside lies this far above the lugs'
   const TAB_BLEND = 4.3;        // the tab's underside starts to drop to a link's full depth this far before screw 0
   const INK = 0.06;             // grey of a filler
@@ -204,8 +205,21 @@ export default (size) => {
       const s = sIn + 0.05 + (sE - sIn - 0.05) * i / 16, a = pt(s, UP - 0.55), b = [a[0], floor(a[0]) + 0.45];
       core.push(a[1] > b[1] ? b : a); back.unshift(a);
     }
+    // The filler across the slit into the lug. Where a lug rounds down long before its end (UNDER_NOSE) it stays under that round, or it would stand out dark.
+    let slit = [...core, ...back];
+    if (UNDER_NOSE) {
+      const len = size.own('case', 'NOSE', 1.6), foot = size.own('case', 'NOSE_Z', -0.35), low = [], high = [];
+      const round = (y) => { const w = Math.min(1, Math.max(0, (y - D.lugTipY + len) / len)); return foot + (lugTop(y) - foot) * (1 - w ** 2.3) ** (1 / 2.3); };
+      for (let i = 0; i <= 16; i++) {
+        const s = sIn + 0.05 + (sE - sIn - 0.05) * i / 16, a = pt(s, UP - 0.55);
+        if (a[0] > D.lugTipY - 0.3) break;
+        const z = Math.min(a[1], round(a[0]) - 0.15);
+        low.push([a[0], Math.min(z, floor(a[0]) + 0.45)]); high.unshift([a[0], z]);
+      }
+      slit = [...low, ...high];
+    }
     return {
-      pin, d0,
+      pin, d0, slit,
       tab: { poly: tab, ends: [{ e: [pin[0] + R * d0[0], pin[1] + R * d0[1]], d: d0 }], uRef: [...pt(0, UP), 0] },
       shoulder: { poly: roundPoly(raw, 0, 8), ends: [{ e: pt(sO, 0), d: dir(sO) }], uRef: [...pt(sO - LIP_TOP, UP), sO - LIP_TOP] },
       core: [...core, ...back],
@@ -220,7 +234,7 @@ export default (size) => {
     for (const sg of [-1, 1]) {
       const a = sg * rows[1].x1, b = sg * rows[2].x0, c = sg * rows[2].x1;
       dark.push(prism(E.core, a - sg * BURY, b + sg * BURY));
-      dark.push(prism(E.core, c - sg * BURY, sg * (D.lugGap / 2 + BURY)));   // across the slit into the lug
+      dark.push(prism(E.slit, c - sg * BURY, sg * (D.lugGap / 2 + BURY)));   // across the slit into the lug
       dark.push(prism(E.tongue, a - sg * BURY, sg * (LINK_W0 / 2 - RIM), true));
     }
     return { brushed: merge(out.brushed), polished: out.polished.length ? merge(out.polished) : null, dark: merge([...dark, ...out.hidden]) };

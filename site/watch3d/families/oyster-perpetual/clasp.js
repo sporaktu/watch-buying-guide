@@ -30,7 +30,7 @@ import { coronetOutline } from './coronet.js';
 export default (size) => {
   const { BAND, rowsAt, solveBand } = size.part(band);
   /** mm. Heights are outward from the screws' line, before the arch is added. Read off slanted photographs or estimated. */
-  const CLASP = {
+  const CLASP = size.own('clasp', 'CLASP', {
     half: 8.22,          // half the cover's width at its lower edge: 0.12 outside the links, so its wall clears their flanks
     bulge: 0.12,         // the wall stands out this much in its middle
     end: 14.75,          // the cover runs to this |y|, just short of the last link's centre bar
@@ -59,7 +59,7 @@ export default (size) => {
     headR: 0.82,
     blade1: { y0: -10.9, y1: 12.2, o0: -0.3, o1: 0.5, w: 13.0 },
     blade2: { y0: -10.9, y1: 8.95, o0: -1.5, o1: -0.39, w: 10.4 },
-  };
+  });
   const C = CLASP, PIN = BAND.head, R = BAND.thicknessUp, Q = Math.PI / 2;
 
   const arch = (y) => C.arch * (1 - (y / C.archSpan) ** 2);

@@ -41,6 +41,7 @@ export const SIZES = {
   'oris-propilot-x-115': { diameter: 44, thickness: 12.5, lugToLug: 51.6 },   // M P P
   'oris-propilot-x-kermit': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'oyster-perpetual-124300': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
+  'oyster-perpetual-36': { diameter: 36, thickness: 11.7, lugToLug: 43.1 },   // M P P
   'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-sonnet': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-sonnet56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // P P P

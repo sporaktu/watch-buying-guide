@@ -1,4 +1,4 @@
-// Hands: broad square-ended hour and minute hands and a slim seconds hand, polished white gold, each folded along its
+// Hands: broad square-ended hour and minute hands and a slim seconds hand, polished gold in the markers' colour, each folded along its
 // middle into two facets, with a lume strip let into the outer part of the hour and minute hands; a chamfered cap with a
 // pin over the pivot, and the stepped post they all ride on.
 // Every hand is drawn pointing at 12 (+Y), its ridge at the height dims.js gives, and turned about Z. One function,
@@ -13,6 +13,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, bevelPlate } from '../../kit/geo.js';
 import { grain } from './finish.js';
+import { FACES } from './faces.js';
 
 /** The part file for one size of the Oyster Perpetual (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -27,22 +28,22 @@ export default (size) => {
   // NOT IN DIMS: hour 1.59 across at the tail's end, 1.33 at r 2.7, 1.01 at the tip; minute 1.50, 1.31, 0.92;
   //   seconds 0.82, 0.61, 0.22: single straight tapers from end to end, scanned across the hands every mm or so.
   // NOT IN DIMS: lume r 4.78 to 8.08 (hour) and 4.80 to 13.03 (minute), from scans along the hands.
-  const HOUR = {
+  const HOUR = size.own('hands', 'HOUR', {
     z: D.hourZ, thick: 0.16, slope: 0.075, tip: D.hourLen, tail: D.hourTail,
     half: 0.73, taper: 0.0247, hub: 1.2, edge: 0.04, lume: [4.78, 8.08, 0.31],
-  };
-  const MINUTE = {
+  });
+  const MINUTE = size.own('hands', 'MINUTE', {
     z: D.minuteZ, thick: 0.15, slope: 0.08, tip: D.minuteLen, tail: D.minuteTail,
     half: 0.703, taper: 0.0174, hub: 1.06, edge: 0.04, lume: [4.8, 13.03, 0.255],
-  };
-  const SECONDS = {
+  });
+  const SECONDS = size.own('hands', 'SECONDS', {
     z: D.secondsZ, thick: 0.12, slope: 0.1, tip: D.secondsLen, tail: D.secondsTail,
     half: 0.35, taper: 0.0165, hub: 0.87, edge: 0.025, lume: null,
-  };
+  });
   const RECESS = 0.02;       // the lume's face below the metal beside it
   const LIP = 0.022;         // a line of steel left showing round the lume, the slot's floor
   const DOME = 0.03;         // how far the cap's top falls from its middle to its rim (estimate)
-  const CAP = { r: 0.8, bevel: 0.09, face: D.capZ - 0.03, holeR: 0.18, pinR: 0.13 };
+  const CAP = size.own('hands', 'CAP', { r: 0.8, bevel: 0.09, face: D.capZ - 0.03, holeR: 0.18, pinR: 0.13 });
 
   /**
    * One hand's metal. Its top is a roof, z - slope * |x|, over the bar and the hub alike; round the outline a narrow
@@ -147,11 +148,12 @@ export default (size) => {
     return v + (0.75 - v) * (1 - step(0.12, 0.3, z));
   }
 
-  async function buildHands({ F, report }) {
+  async function buildHands({ F, report, model }) {
+    const { metal: named } = size.own('faces', model.dial, FACES[model.dial]), gold = F.goldOf ? F.goldOf(named) : F.gold;
     const group = new THREE.Group();
     group.name = 'hands';
     const rooms = [F.room('hands', handsLight), F.room('cap', capLight, 192, 96)];
-    const [metal, capMetal] = rooms.map((room) => { const m = F.gold.clone(); m.envMap = room.texture; return m; });
+    const [metal, capMetal] = rooms.map((room) => { const m = gold.clone(); m.envMap = room.texture; return m; });
 
     const lume = grain(F.lume.clone());
     lume.color.set(0xeef2f7);   // the same cool daytime white as the markers' pads in dial.js; the night glow is F.lume's

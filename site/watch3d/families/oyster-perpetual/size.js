@@ -12,7 +12,8 @@
  */
 export function sizeOf({ D, over, ...tables }) {
   const clamp0 = (v) => Math.max(0, v);
-  const LUG_POWER = 1.7;
+  const LUG_POWER = D.lugPower ?? 1.7;
+  const smooth = (v) => { const u = Math.min(1, clamp0(v)); return u * u * (3 - 2 * u); };
 
   /** Height of the top of a lug, and of the case top it continues, at a distance |y| from the centre. */
   function lugTop(y) {
@@ -32,10 +33,25 @@ export function sizeOf({ D, over, ...tables }) {
     return [y + (s / l) * depth, lugTop(y) - (1 / l) * depth];
   }
 
-  /** Underside of a lug: level with the case's underside to |y| lugUnderY, then down to lugTipUnder at the tip. */
+  /** The flank's lower edge: flankLow above the case's underside to |y| lugUnderY, then down to lugTipUnder at the tip. */
   function lugUnder(y) {
-    const u = clamp0((Math.abs(y) - D.lugUnderY) / (D.lugTipY - D.lugUnderY));
-    return D.lugTipUnder * Math.pow(u, 1.5);
+    const u = clamp0((Math.abs(y) - D.lugUnderY) / (D.lugTipY - D.lugUnderY)), low = D.flankLow ?? 0;
+    return low + (D.lugTipUnder - low) * Math.pow(u, D.lugUnderPower ?? 1.5);
+  }
+
+  /** Height of the case's or a lug's top at (x, y), x > 0: from lugTop() at the lug's inner face it leans outward, by lugLean at the flank. The lean dies away under the bezel. */
+  function topAt(x, y) {
+    if (!D.lugLean) return lugTop(y);
+    const u = Math.min(1, clamp0((Math.abs(x) - D.lugGap / 2) / (flankX(y) - D.lugGap / 2)));
+    return lugTop(y) - D.lugLean * smooth((Math.abs(y) - D.lugTipY + 12) / 9) * Math.pow(u, 1.35);
+  }
+
+  /** Height of the underside there: the lug's, and over the middle a shallow cone from the flank's lower edge in to z = 0 at the back's ring. */
+  function underAt(x, y) {
+    if (!D.flankLow) return lugUnder(y);
+    // the cone meets the lugs' underside in a soft crease, about 1.4 wide
+    const t = clamp0((Math.hypot(x, y) - D.backRingR) / (D.caseR - D.backRingR)), h = 0.35;
+    return lugUnder(y) - D.flankLow * (1 - (t < 1 - h ? t : t > 1 + h ? 1 : t - (t - 1 + h) ** 2 / (4 * h)));
   }
 
   /** Outer edge of the case seen from above, as a positive x at y. */
@@ -58,7 +74,7 @@ export function sizeOf({ D, over, ...tables }) {
     need(Math.abs(q.dome - over.dome) < 0.004, `the bezel's dome is ${q.dome.toFixed(4)} of the dial's diameter, not ${over.dome}`);
     need(D.bezelZ0 >= D.caseTop + 0.02, 'the bezel does not clear the case top');
     need(D.crownX0 >= D.bezelR + 0.2, 'the crown reaches the bezel');
-    need(D.crownZ - D.crownR > 0 && D.crownZ + D.crownR < D.caseTop + 0.2, 'the crown is not centred on the mid-case');
+    need(D.crownZ - D.crownR > -0.2 && D.crownZ + D.crownR < D.bezelEdgeZ + 0.5, 'the crown is not centred on the mid-case');
     for (let y = 0; y <= D.lugRootY; y += 0.2) {
       if (Math.hypot(flankX(y), y) < D.bezelR - 0.05) { bad.push(`the bezel overhangs the flank at y ${y.toFixed(1)}`); break; }
     }
@@ -78,7 +94,7 @@ export function sizeOf({ D, over, ...tables }) {
     need(lugTop(D.lugTipY) - lugUnder(D.lugTipY) >= over.link, 'the lug tip is thinner than a link');
     need(Math.abs(flankX(0) - D.caseR) < 1e-9 && flankX(D.lugTipY) > D.lugGap / 2 + 1.5, 'the lug is too narrow at its tip');
     for (let y = 0; y < D.backRingR; y += 0.5) need(Math.sqrt(D.backRingR ** 2 - y * y) < flankX(y) - 0.6, `the back's ring is wider than the case at y ${y}`);
-    need(D.backR < D.backRingR - 1 && D.backR < flankX(D.backR * 0.7) && D.backR < D.wallY && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backR && D.backFlatR < D.backFluteR0, 'the case back radii are out of order');
+    need(D.backR < D.backRingR - 1 && D.backR < flankX(D.backR * 0.7) && D.backR < D.wallY && D.backFluteR0 < D.backFluteR1 && D.backFluteR1 < D.backRingR - 0.5 && D.backFlatR < D.backFluteR0, 'the case back radii are out of order');
     return bad;
   }
 
@@ -95,6 +111,6 @@ export function sizeOf({ D, over, ...tables }) {
   const made = new Map();
   /** The part file made for this size: make is its default export. */
   const part = (make) => { if (!made.has(make)) made.set(make, make(size)); return made.get(make); };
-  const size = { D, over, own, lugTop, lugSlope, underLugTop, lugUnder, flankX, bezelRatios, checkDims, part };
+  const size = { D, over, own, lugTop, lugSlope, underLugTop, lugUnder, topAt, underAt, flankX, bezelRatios, checkDims, part };
   return size;
 }

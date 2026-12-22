@@ -14,8 +14,8 @@ export default (size) => {
   const { D } = size;
   const SEGS = 320;
   const ROLL = 0.5;            // how far the inner roll falls from the crest to the wall
-  const SKIRT_R = 19.2;        // under the bezel, a wall down into the case top closes the 0.04 slit
-  const GASKET_Z = 7.86;       // top of the gasket, 0.14 below the crest
+  const SKIRT_R = size.own('bezel', 'SKIRT_R', 19.2);   // under the bezel, a wall down into the case top closes the 0.04 slit
+  const GASKET_Z = size.own('bezel', 'GASKET_Z', 7.86);   // top of the gasket, 0.14 below the crest
 
   // The black flag in the bezel's room, read off the maker's front picture: where the dome is black there, the normal at
   // that radius gives the direction it mirrors. Each row: [angle round the dial from 3 o'clock toward 12, from, to], the
@@ -200,7 +200,7 @@ export default (size) => {
       group.traverse((o) => { if (o.isMesh) n += o.geometry.index.count / 3; });
       report.bezelTriangles = n;
     }
-    return { group, dispose: () => room.dispose() };
+    return { group, wear: F.wearer([[ring, 'bezel']]), dispose: () => room.dispose() };
   }
 
   return { buildBezel };
