@@ -13,7 +13,7 @@ import { RING_NUMBERS, RING_RED, paint, ruleAngle, ruleMarks } from './figures.j
 
 const T = 1 / BRUSH_TILE, PITCH = TAU / D.flutes, HALF = Math.PI * D.bezelR / D.flutes;   // half a flute, mm along the edge
 
-// The wall is not upright. Its outline on s3.png falls from r 20.52 at z 8.3 to 20.30 at 7, 20.13 at 6 and
+// The wall is not upright. Its outline on Sinn's side render falls from r 20.52 at z 8.3 to 20.30 at 7, 20.13 at 6 and
 // 19.92 at 5.1: a lean of 0.17 in 1.
 const LEAN = 0.17, WALL_TOP = 8.26;
 const wallR = (z) => D.bezelR - LEAN * (WALL_TOP - z);
@@ -40,7 +40,7 @@ const RIM = 0.31, NOSE = 0.15, TURN = Math.PI / 2 - Math.atan(RIM);
 const rimZ = (r) => D.bezelLipZ - RIM * (r - D.bezelInnerR);
 const noseFoot = (r) => rimZ(r - NOSE + NOSE * Math.cos(TURN)) - NOSE * Math.sin(TURN);
 
-// The screws, read off the pictures. One shows on s3.png, one on s9.png, each 30 degrees above the horizontal, so three, 120 apart.
+// The screws, read off the pictures. One shows on each of Sinn's two side renders, each 30 degrees above the horizontal, so three, 120 apart.
 const SCREW = { at: [30, 150, 270], z: 5.84, hole: 0.53, head: 0.46, slot: 0.13, turn: [40, -8, 65] };
 
 const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
@@ -127,7 +127,7 @@ function screws(F, part) {
 // ---------------------------------------------------------------------------------------------- the slide-rule ring
 
 const MAP = 19.3, EDGE_R = 18.95;            // half the canvas, mm; where the thin line runs round
-// Read off the ring unrolled from front.png: marks [inner r, outer r, width].
+// Read off the ring unrolled from Sinn's front render: marks [inner r, outer r, width].
 const MARK = { long: [16.6, 17.5, 0.235], mid: [16.6, 17.18, 0.11], short: [16.6, 17.0, 0.11] };
 // The figures are wider and heavier than the dial's: 65 is 1.69 wide and 0.74 tall over its strokes.
 const FIGURE = { r: 17.87, h: 0.585, opts: { weight: 0.265, gap: 0.2, squeeze: 1.25 } };

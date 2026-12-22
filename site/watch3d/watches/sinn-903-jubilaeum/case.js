@@ -2,7 +2,7 @@
 // polished faces, the polished cove below the flank, the screw-down crown with its raised S, the two pushers, the spring
 // bars, and the dark walls that keep light out from behind the dial. Millimetres; +Z faces the viewer, 12 is +Y.
 //
-// The lugs were read off Sinn's own side render (s3.png) with a grid laid over it. That picture is in perspective: the
+// The lugs were read off Sinn's own side render with a grid laid over it. That picture is in perspective: the
 // near bezel edge and the far one put the camera's axis at z 8.4 and the lug tips (48.5 apart) put the camera 570 mm
 // off, so a point at x is drawn 570 / (570 - x) too large about that axis; every height below is after that correction.
 import * as THREE from '../../vendor/three.module.js';
@@ -12,8 +12,8 @@ import { D } from './dims.js';
 const T = 1 / BRUSH_TILE, INNER = D.lugGap / 2, ROOT = 7.8;   // the lug's outer edge leaves the flank's circle at |y| ROOT, by a tangent
 
 // The lug's top is not level across. It leans outward by some 20 degrees and ends in a second, steeper
-// polished facet before the satin begins (s3.png shows both as bands; front.png shows the facet as the dark strip along
-// the lug). dims.lugTop runs between the two edges. Heights by |y|:
+// polished facet before the satin begins (the side render shows both as bands, the front render shows the facet as the dark strip
+// along the lug). dims.lugTop runs between the two edges. Heights by |y|:
 const TOP_IN = [[10.6, 4.9], [15.6, 4.9], [16.6, 4.78], [17.85, 4.34], [18.63, 4.0], [19.6, 3.52], [20.6, 2.98], [21.58, 2.44], [22.56, 1.8], [23.54, 1.08], [24.25, 0.52]];   // at x = 11
 const TOP_OUT = [[10.6, 4.9], [12.6, 4.78], [13.6, 4.62], [14.6, 4.42], [15.57, 4.1], [16.57, 3.68], [17.57, 3.27], [18.54, 2.85], [19.52, 2.4], [20.5, 1.93], [21.47, 1.42], [22.45, 0.88], [23.2, 0.5]];
 const SATIN = [[10.6, 4.9], [11.7, 4.74], [12.9, 4.46], [13.6, 4.22], [14.6, 3.84], [15.57, 3.45], [16.57, 3.07], [17.54, 2.65], [18.5, 2.2], [19.5, 1.74], [20.5, 1.2], [21.45, 0.57], [22.4, -0.1], [22.8, -0.38]];
@@ -21,7 +21,7 @@ const SATIN = [[10.6, 4.9], [11.7, 4.74], [12.9, 4.46], [13.6, 4.22], [14.6, 3.8
 const UNDER = [[10.6, 0], [11.7, -0.01], [12.6, -0.12], [13.6, -0.36], [14.6, -0.63], [15.6, -0.92], [16.6, -1.26], [17.5, -1.65], [18.5, -2.07], [19.5, -2.47], [20.47, -2.88], [21.44, -3.28], [22.1, -3.47], [22.8, -3.5]];
 const TIP_UNDER = -3.5;
 // The lug from above, x by |y|: the edge between its two polished faces, and the satin's. Read on all four
-// lugs of front.png (and the satin's on rs.png too), each picture scaled by its own lug tips, 48.5 apart. Against
+// lugs of Sinn's front render (and the satin's on the back render too), each picture scaled by its own lug tips, 48.5 apart. Against
 // dims.lugOuterX the satin edge is up to 0.35 further out by the bezel and 0.1 further in at the tip.
 const EDGE_TOP = [[ROOT, 18.25], [9.2, 17.6], [10.6, 16.93], [12, 16.25], [13, 15.78], [14.2, 15.29], [15.4, 14.85], [16.6, 14.51], [17.8, 14.21], [19, 13.98], [20.2, 13.78], [21.4, 13.6], [22.6, 13.42], [24.25, 13.2]];
 const EDGE_OUT = [[ROOT, 18.25], [9.2, 17.66], [10.6, 17.08], [12.5, 16.35], [14.4, 15.74], [15.2, 15.47], [16, 15.23], [16.8, 15.02], [17.6, 14.85], [18.4, 14.67], [19.2, 14.53], [20, 14.42], [20.8, 14.3], [21.6, 14.21], [22.4, 14.14], [24.25, 14.02]];
@@ -203,7 +203,7 @@ function body(F, solid) {
   return [solid(merge(all.satin), F.tiSatinAO, 'case satin'), solid(merge(all.polished), F.tiPolishedAO, 'case polished'), solid(merge(all.dark), F.dark, 'case inside')];
 }
 
-// NOT IN DIMS: the crown's S, drawn over s3.png in mm about its middle, u away from the bezel and v towards 12 (emblem.js
+// The crown's S, drawn over Sinn's side render in mm about its middle, u away from the bezel and v towards 12 (emblem.js
 // has the wordmark's pen stroke; this one is a drawn letter: its free ends widen inwards by a step and reach as far as its
 // rounds). It is the same turned by half a turn. Returned as [towards 12, towards the crystal], the crown's own axes.
 // Its two sides carry the same number of points, so that point i faces point n - 1 - i across the stroke.
@@ -265,7 +265,7 @@ function crown(F, solid) {
   });
   const neck = turned([[[2.0, 19.5], [2.0, zBack]]], () => 0.45, 48);
   g.add(solid(merge([teeth, cap, ...S, neck]), F.tiPolishedAO, 'crown'), solid(sTop, F.tiSatinAO, 'crown S'));
-  // local +Z points along the watch's +X and local +Y to the crystal, so the S is upright with the dial up, as in s3.png
+  // local +Z points along the watch's +X and local +Y to the crystal, so the S is upright with the dial up, as in Sinn's side render
   g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   g.position.set(0, 0, D.crownZ);
   return g;

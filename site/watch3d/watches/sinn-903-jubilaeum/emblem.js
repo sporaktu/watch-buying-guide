@@ -1,8 +1,7 @@
-// Sinn's script wordmark, and the S its crown carries, as outlines, drawn by eye over the rotor and dial pictures and not
-// traced from a logo file: the S and the joins as pen strokes (a centre line with a width at each point), the small letters by
-// their corners. One place, because the watch
-// carries it in several places: applied on the dial, printed on the rotor, engraved on the case back and on the strap's
-// buckle, with the S alone on the crown. Pure maths, so node loads it.
+// Sinn's script wordmark as outlines, drawn by eye over the rotor and dial pictures and not traced from a logo file: the S
+// and the joins as pen strokes (a centre line with a width at each point), the small letters by their corners. One place,
+// because the watch carries it four times: applied on the dial, printed on the rotor, engraved on the case back and on the
+// strap's buckle. (The S on the crown is another letter: case.js draws it.) Pure maths, so node loads it.
 //
 // The word is 1 wide and stands on y = 0 at x from 0 to 1 (its tallest point is about 0.335); ask script() for a size.
 
@@ -78,27 +77,4 @@ export function script(width, { joined = false, n = 6 } = {}) {
   const s = [stroke(S, { n, start: 'round', end: 'cut', slant: -0.5 }), soft(I), soft(N), soft(N, N2), ring(DOT, DOT[2])];
   if (joined) for (const j of JOINS) s.push(stroke(j, { n }));
   return s.map(p => flip(p, width, 0.5, 0.168));
-}
-
-/**
- * The raised S on the crown's dome: not the script's S but a ribbon of even width folded twice, three level bars joined
- * by two half rounds, its two ends cut square. Read off the side picture of the crown (148 px/mm), where it stands turned
- * about 40 degrees anticlockwise. Here it is upright, centred, `scale` 1 being the watch's own size (about 2.8 by 2.2).
- */
-export function crownS(scale = 1, { half = 0.22, n = 14 } = {}) {
-  const c = [], r = 0.375;
-  for (const x of [1.38, 0.9, 0.4, -0.1, -0.5]) c.push([x, 2 * r]);
-  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + Math.PI * i / n; c.push([-0.55 + r * Math.cos(a), r + r * Math.sin(a)]); }
-  for (const x of [-0.2, 0.2]) c.push([x, 0]);
-  for (let i = 0; i <= n; i++) { const a = Math.PI / 2 - Math.PI * i / n; c.push([0.55 + r * Math.cos(a), -r + r * Math.sin(a)]); }
-  for (const x of [0.5, 0.1, -0.4, -0.9, -1.38]) c.push([x, -2 * r]);
-  const L = [], Q = [], m = c.length;
-  for (let i = 0; i < m; i++) {
-    const a = c[Math.max(0, i - 1)], b = c[Math.min(m - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, t = [(b[0] - a[0]) / l, (b[1] - a[1]) / l];
-    L.push([(c[i][0] - t[1] * half) * scale, (c[i][1] + t[0] * half) * scale]);
-    Q.push([(c[i][0] + t[1] * half) * scale, (c[i][1] - t[0] * half) * scale]);
-  }
-  const poly = [...Q, ...L.reverse()];
-  let s = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; s += p[0] * q[1] - q[0] * p[1]; }
-  return [s < 0 ? poly.reverse() : poly];
 }

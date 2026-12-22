@@ -47,8 +47,8 @@ pictures were searched for by Haiku agents. Kinds of figure in the code: [M] mak
 | File | What it holds |
 |---|---|
 | `dims.js` | every size two parts share, and `checkDims()` |
-| `finish.js` | the watch's own materials: both titaniums, the blue plate, silver, lume, blued steel |
-| `figures.js`, `emblem.js` | the scales' figures as strokes; Sinn's script and the crown's S as outlines |
+| `finish.js` | the watch's materials: the kit's titanium set for this watch, polished titanium, the blue plate, silver, lume, blued steel |
+| `figures.js`, `emblem.js` | the scales' figures as strokes; Sinn's script as outlines |
 | `chrono.js` | the stopwatch as numbers |
 | `case.js`, `bezel.js` | mid-case, lugs, crown, pushers; turning bezel, slide-rule ring, crystal |
 | `dial.js`, `hands.js` | plate, print, sub-dials, lume blocks; seven hands |

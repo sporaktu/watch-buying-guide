@@ -31,7 +31,7 @@ export const BRACELET = { ...BAND };
 // outer one; 30.65 to 30.1 across the satin one), and is square in row 2. The front render and the flat-laid sister
 // bracelet show the same lean.
 const LEAN = { satin: [0.10, 0.17], outer: [0.25, 0.165] };   // shift at the row's inner edge, and more for each mm outward
-const END_ALONG = 1.95;     // [R] an end's round: 1.95 along for 1.75 up (1.0 to 1.27 to 1 on s3.png)
+const END_ALONG = 1.95;     // [R] an end's round: 1.95 along for 1.75 up (1.0 to 1.27 to 1 on the side render)
 const END_SQ = 2.1;         // [R] a hair fuller than an ellipse
 const EDGE = 0.35;          // [R] radius of the polished border round the flank
 const HAIR = 0.11;          // [E] an edge beside a hairline
