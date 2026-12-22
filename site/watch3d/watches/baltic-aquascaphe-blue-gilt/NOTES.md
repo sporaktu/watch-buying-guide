@@ -90,7 +90,7 @@ The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on th
 
 - **Depths under the crystal**: the lume plate 0.38 mm under the dial's face, the height of the hands, the crystal's inner face.
 - **Bracelet**: the heights of the beads, the shallow curve of their wrist side, and how each half drapes. From the front the 12 o'clock
-  half reaches about 2.5 mm further out than on Baltic's picture. A drape that reaches less would not leave the clasp level.
+  half reaches about 2.7 mm further out than on Baltic's picture. A drape that reaches less would not leave the clasp level.
 - **Clasp**: its bow, the walls' thickness, and all of the inside (blades, barrel, catch). No picture shows it open.
 - **Case**: the edge breaks' widths, and the seat behind the end links.
 - **Which way round the bracelet goes**: here the 10-link half is at 12 and the clasp's BALTIC end toward 6, as on Baltic's own
@@ -123,4 +123,4 @@ Against Baltic's own pictures, each brought to one scale:
 | Night glow inside the shapes: Baltic's picture (129,224,115) | GLOWGLOW |
 | Counts: links on each half, bezel teeth, crown teeth | 10 and 8, 90, 31: the same |
 
-The bracelet is 146.2 mm round. No joint bends more than 14.3 degrees.
+The bracelet is 146.2 mm round. No joint bends more than 12.8 degrees.

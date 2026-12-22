@@ -73,10 +73,10 @@ export const BAND = {
   maxTurn: 17 * DEG,
 };
 /** How each half drapes, fitted so that from in front it reaches about as far as on Baltic's picture (31.6 mm at 12, 34.5 at 6) with
- *  the clasp level: 34.1 and 35.0. [E] */
+ *  the clasp level: 34.3 and 35.2. [E] */
 export const SHAPE = {
-  6: { peak: 0.32, spread: 0.16, second: 0.3, peak2: 0.86, spread2: 0.14, base: 0.5 },
-  12: { peak: 0.3, spread: 0.28, second: 0.35, peak2: 0.86, spread2: 0.14, base: 0.5 },
+  6: { peak: 0.42, spread: 0.36, second: 0.35, peak2: 0.86, spread2: 0.25, base: 0.5 },
+  12: { peak: 0.33, spread: 0.4, second: 0.35, peak2: 0.86, spread2: 0.25, base: 0.9 },
 };
 /** The name the loop check looks for. */
 export const BRACELET = BAND;

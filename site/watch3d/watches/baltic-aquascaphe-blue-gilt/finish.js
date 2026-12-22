@@ -16,8 +16,7 @@ export const COL = {
 };
 /** Super-LumiNova C1 as Baltic's night picture shows it: green, (128,224,114) on the dial, (125,223,111) on the bezel, (117,199,101)
  *  on its figures. */
-export const GLOW = '#7fca79';       // as given to the kit's glow, which adds yellow and light: it comes out near (129,224,115), as
-// on Baltic's picture
+export const GLOW = '#7fca79';       // as given to the kit's glow, which adds yellow and light: it comes out near (129,224,115)
 
 /** A room for a material: `studio` is its strength in the ordinary light, `shop` in the display case, `kind` the case's room
  *  for it, 'sharp' or 'soft'. */
