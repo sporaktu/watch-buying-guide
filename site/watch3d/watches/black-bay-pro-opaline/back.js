@@ -144,13 +144,13 @@ function centreMaps(M, renderer) {
   for (let pass = 0; pass < 2; pass++) { blur(a, b, T, W, W, 1); blur(b, a, W, T, 1, W); }
   for (let i = 0; i < n; i++) a[i] = a[i] * a[i] * (3 - 2 * a[i]);
 
-  // The kit's brushing, read as finely as finish.js sets it: half of BRUSH_TILE mm a tile, U along the grain.
-  const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, step = 2 * bs / (BRUSH_TILE * k), strength = M.satin.normalScale.x;
+  // The kit's brushing, read at the kit's own scale (the textures' repeat over BRUSH_TILE mm), U along the grain.
+  const bn = M.brushN.image, bc = M.brushC.image.data, bs = bn.width, along = M.brushN.repeat.x * bs / (BRUSH_TILE * k), across = M.brushN.repeat.y * bs / (BRUSH_TILE * k), strength = M.satin.normalScale.x;
   const nrm = new Uint8Array(n * 4), col = new Uint8Array(n * 4), cut = BACK.cutDepth * k / 2;
   for (let j = 0; j < T; j++) {
-    const ty = j * step, j0 = (ty | 0) % bs, j1 = (j0 + 1) % bs, fy = ty % 1, up = Math.min(T - 1, j + 1) * W, dn = Math.max(0, j - 1) * W;
+    const ty = j * across, j0 = (ty | 0) % bs, j1 = (j0 + 1) % bs, fy = ty % 1, up = Math.min(T - 1, j + 1) * W, dn = Math.max(0, j - 1) * W;
     for (let i = 0; i < W; i++) {
-      const tx = i * step, i0 = (tx | 0) % bs, i1 = (i0 + 1) % bs, fx = tx % 1, o = j * W + i, q = o * 4;
+      const tx = i * along, i0 = (tx | 0) % bs, i1 = (i0 + 1) % bs, fx = tx % 1, o = j * W + i, q = o * 4;
       const p0 = (j0 * bs + i0) * 4, p1 = (j0 * bs + i1) * 4, p2 = (j1 * bs + i0) * 4, p3 = (j1 * bs + i1) * 4;
       const w0 = (1 - fx) * (1 - fy), w1 = fx * (1 - fy), w2 = (1 - fx) * fy, w3 = fx * fy;
       const mix = (d, e) => d[p0 + e] * w0 + d[p1 + e] * w1 + d[p2 + e] * w2 + d[p3 + e] * w3;

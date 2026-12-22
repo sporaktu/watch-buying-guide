@@ -93,31 +93,15 @@ class LitSteel extends THREE.MeshPhysicalMaterial {
   customProgramCacheKey() { return 'black-bay-pro steel' + this.light; }
 }
 
-/**
- * Tudor's satin: a much finer, calmer grain than the kit's and a neutral steel, on every brushed part of this watch. M's
- * materials are this build's own copies, but the brush textures they hold are every watch's, so the finer grain goes on
- * copies of those (the pictures themselves are shared). Returns a function that frees the copies.
- */
-const SATIN = { grain: 0.55, across: 2, along: 1.3, color: 0xd9d9d8 };   // share of the kit's scratch depth; times as fine; set by eye against the maker's pictures
+/** Tudor's satin: a neutral steel with a slightly calmer grain than the kit's, on every brushed part. M is this build's own copy. */
+const SATIN = { grain: 0.85, color: 0xd9d9d8 };   // share of the kit's scratch depth; both set by eye against the maker's pictures
 function satin(M) {
-  const own = new Map();
-  for (const m of [M.brushed, M.brushedAO, M.satin]) {
-    if (!m) continue;
-    m.color.set(SATIN.color);
-    m.normalScale?.multiplyScalar(SATIN.grain);
-    for (const key of ['map', 'normalMap']) {
-      const t = m[key];
-      if (!t) continue;
-      if (!own.has(t)) { const c = t.clone(); c.repeat.set(t.repeat.x * SATIN.along, t.repeat.y * SATIN.across); own.set(t, c); }
-      m[key] = own.get(t);
-    }
-  }
-  return () => { for (const t of own.values()) t.dispose(); };
+  for (const m of [M.brushed, M.brushedAO, M.satin]) { m.color.set(SATIN.color); m.normalScale.multiplyScalar(SATIN.grain); }
 }
 
 /** The materials. renderer may be missing (node): then the polished steels mirror the studio like the kit's. */
 export function makeFinish(M, renderer) {
-  const freeSatin = satin(M);
+  satin(M);
   const F = {}, rooms = renderer ? { flank: makeRoom(renderer, LIGHTS.flank), link: makeRoom(renderer, LIGHTS.link) } : {};
   const steel = (base, room, roughness) => {
     const m = rooms[room] ? new LitSteel().copy(base) : base.clone();
@@ -147,6 +131,6 @@ export function makeFinish(M, renderer) {
   M.lume.userData.lume = { ...GLOW };
   M.lume.userData.sparkle = { room: 'soft', strength: 1 };
   F.lume = M.lume;
-  F.dispose = () => { freeSatin(); for (const r of Object.values(rooms)) r.dispose(); };
+  F.dispose = () => { for (const r of Object.values(rooms)) r.dispose(); };
   return F;
 }
