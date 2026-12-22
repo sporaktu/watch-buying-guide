@@ -177,7 +177,7 @@ export async function openCompare(page) {
   // ---- The watches ---------------------------------------------------------------------------------------------------
   /** Buttons for the choices a watch has: the picker for its options, or the list of its straps. */
   function wear(seat) {
-    if (seat.sold) return button('cmp-opt', 'Options', () => openOptions(seat));
+    if (seat.sold) return button('cmp-opt', 'Configure', () => openOptions(seat));
     if (!seat.straps) return '';
     const s = el('select', 'cmp-opt'); s.setAttribute('aria-label', `Strap of the ${page.nameOf(seat.id)}`);
     for (const t of seat.straps) { const o = el('option', '', t.name); o.value = t.id; s.append(o); }
