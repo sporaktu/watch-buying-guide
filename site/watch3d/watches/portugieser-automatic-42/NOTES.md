@@ -37,7 +37,11 @@ Claude Opus 5.6 led: research, `dims.js`, `calibre.js` (the movement's heights a
   keyless parts at the crown. Ringed stripes centred on the rotor, perlage, polished bevels, gold-filled engraving.
 - **Rotor and winding** (`rotor.js`): the open-worked weight with raised letters in sunk panels, the gold medallion, the black
   ceramic wheel, its two pawls and the steel carrier.
-- **Strap** (`strap.js`), **clasp** (`clasp.js`): STRAPTEXT
+- **Strap** (`strap.js`): two padded pieces of alligator on one solved path (`band.js`), large scales with thin lengthways grooves and
+  wrinkled bands across, rope stitching in the leather's own colour, a lining stamped IWC, seven holes, a sewn keeper and a sliding one. The piece with the keepers is
+  on the 6 o'clock lugs, as on Watch Advice's and SJX's photographs.
+- **Clasp** (`clasp.js`): the D-shaped brushed cover with its polished facets and rounded slot, the medallion, two domed push buttons,
+  the folded blades, their hinges, the bar and the pin. The long piece runs between the blades and the cover and over the bar.
 
 ## Wording on the watch
 
@@ -101,6 +105,16 @@ FAULTS
 - The stem's wheels do not turn.
 
 ## Measures
+
+Proportions, my front from 400 mm away against IWC's front picture, as shares of the height of the ring of hour marks:
+
+| | IWC | Model |
+|---|---|---|
+| width of the ring | 1.0292 | 1.0284 |
+| case centre to its left edge | 0.6028 | 0.6047 |
+| lug tip to lug tip | 1.4132 | 1.4134 |
+
+Laid over each other the two pictures agree everywhere but in the small seconds and the date, which stand elsewhere.
 
 MEASURES
 
