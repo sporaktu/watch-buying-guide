@@ -19,8 +19,8 @@ const SHELF_R = 16.86, SHELF_Z = D.rehautZ1 + 0.03;
 const STEP_R = 16.03, STEP_Z = 6.75;   // [E] the faint step in the inner ring, about halfway up
 const SEGS = 256;
 // How much the crystal gives back, set by eye so that the snow keeps its white: the kit's 0.2 lays a grey veil on it.
-// Strength of the crystal's reflections. blur softens the edge of a window a little; more than this spreads a lamp into a
-// white haze over the dial, and more strength washes out the markers seen from below.
+// More strength also washes out the markers seen from below. blur softens a window's edge a little; more of it spreads a
+// lamp into a white haze over the dial.
 const GLASS = { outer: 0.02, inner: 0.008, blur: 0.04 };
 
 function part(geo, mat, name, { cast = true, receive = true } = {}) {

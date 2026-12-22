@@ -15,7 +15,7 @@ import { snowHeights, soften } from './snow.js';
 const RAD = Math.PI / 180, HALF = D.dialR + 0.2, N = 2048;
 const FAN_DEPTH = D.prDrop;
 const FLOOR = D.dialZ - FAN_DEPTH;
-const SNOW_SLOPE = 2.7;             // [E] set so the snow's contrast in the front view is that of the maker's front picture (0.035 to 0.042)
+const SNOW_SLOPE = 2.7;             // [E] set so the snow's contrast in the front view is that of the maker's front picture (0.038 here, 0.035 there)
 const WHITE = '#eceeef';
 
 // --- outlines -----------------------------------------------------------------------------------------------------------

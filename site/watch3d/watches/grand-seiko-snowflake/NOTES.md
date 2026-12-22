@@ -43,7 +43,8 @@ Built by Claude Opus 5.6 on branch `sporaktu/gs-snowflake`. Research, every sour
 1 to 2 mm long and about 0.19 mm apart, a few short crinkles that rise to the right, and the fine tooth of the silver plating.
 The plate itself is bent by the swells; the finer layers reach the light through a normal map made from the same heights, and
 a second map holds how much sky each hollow sees. The layers were set beside the maker's front picture, the same patch of dial
-at the same scale and under the same light: shading varies by 0.042 here and 0.035 there. It is this model's own pattern: the
+at the same scale and under the same light: on a patch clear of hands
+and markers the shading varies by 0.038 here and 0.035 there. It is this model's own pattern: the
 real dial is stamped, and no photograph was used as a texture. The plate is lifted a little in the display case, whose dim, warm
 light would turn it grey.
 
