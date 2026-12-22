@@ -73,6 +73,7 @@ window.WBMWatches = [
   { face: 'Blue sunray, toothed bezel, big date', id: 'horage-supersede', name: 'Horage Supersede Date', builtBy: 'Claude Opus 5.6' },
   { face: 'Mother-of-pearl digital, cut corners', id: 'casio-a1000d', name: 'Casio Vintage A1000D-7', builtBy: 'Claude Opus 5.6' },
   { face: 'Rippled deep blue, faceted batons', id: 'gs-lake-suwa', name: 'Grand Seiko Lake Suwa', builtBy: 'Claude Opus 5.6' },
+  { face: 'Openworked grey dial, ten-day reserve', id: 'oris-propilot-x-115', name: 'Oris Big Crown ProPilot X Calibre 115', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
