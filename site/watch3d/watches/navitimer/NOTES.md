@@ -119,8 +119,9 @@ pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
   pushers meet at the seam. The crown's end is at 23.12 mm against 23.26, the bracelet's half width 26 mm down is 10.2
   against 10.4.
 - **Beside the Ranger, Pelagos 39, Datejust 36 and Oyster Perpetual 41 (Opus)** at the same cameras.
-- **With both kit branches merged in** (the display case as the default, #88, and the new brushed steel, #92, neither
-  in main at the time): no conflict and no warning, in both lights and at night.
+- **On the kit as it stands,** with the display case as the default light (#88) and the brushed steel that mirrors the
+  room (#92): looked at in both lights and at night. The one copy of the kit's steel here, for the bezel's scallops,
+  keeps the kit's values.
 - **The stopwatch, with a real mouse on the running watch:** the red hand runs; the upper pusher stops it and starts
   it again; the lower one sends it to 12. 60 frames a second, no error.
 - **Every part's geometry, in node:** no broken or zero-area triangle in the head; rays from the front meet no face
@@ -128,12 +129,13 @@ pixels a pixel, clock frozen at 10:08:30 on 26 November 2026, zone Asia/Tokyo.
 - **Dimension checks** (`checkDims`): none fails as shipped; spoiling a figure by 3 mm is caught for 18 of the 34.
 - **Bracelet loop** (`tools/watch3d-loopcheck.mjs`): passes, 32 pins, 30 links, 135.2 mm, largest joint turn 16.3
   degrees.
-- **Flat still:** baked by the site's tool in the software renderer, for this watch only; the other 21 entries are
-  byte for byte as they were.
-- **On the real page, with the site's own tools:** `tools/watch3d-shots.sh --query display=1` exits 0 with no warning in
-  any view, and `tools/watch3d-console.mjs` passes with the clock running.
+- **Flat still:** baked by the site's tool in the software renderer, for this watch only; every other
+  entry is as it was.
+- **On the real page, with the site's own tools:** `tools/watch3d-shots.sh` exits 0 with no warning in any view, in
+  the display case (`--query light=case`) and in the original light; `tools/watch3d-console.mjs` passes with the clock
+  running.
 - **The flat dial** with and without WebGL (`&gl=0`), in the software renderer: nothing in the console. This ran before
-  the ring's sheen was cut; the still was baked again after it.
+  the ring's sheen was cut and the brushed steel changed; the still was baked again after both.
 
 ## Not checked
 
