@@ -35,7 +35,7 @@ export const D = {
   roseD: 3.76,          // [R] the rose on it, over its thorns
   // --- case back (back.js): everything below z = 0 ---
   backR: 18.3,          // [R] plain brushed outer ring
-  backStepZ: -0.35,     // [E] its face
+  backStepZ: -0.35,     // [E] the plain ring slopes: this is its outer, low edge (back.js has the rest)
   toothR: 15.0,         // [R] ring of triangular teeth, over its points
   backInnerR: 11.7,     // [R] thin inner circle; the engraved ring lies between it and the teeth
   backZ: -2.0,          // [R] lowest point
