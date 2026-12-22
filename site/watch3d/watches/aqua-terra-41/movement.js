@@ -15,7 +15,7 @@ import { TAU, DEG, roundPoly, merge, rng } from '../../kit/geo.js';
 import { polar, mmCanvas } from '../../kit/type.js';
 import { makeFinishes, plate, wheel, jewel, screw, hairspring, beat, ringPts, gearOutline, domed } from '../../kit/finishes.js';
 import { D } from './dims.js';
-import { RED, calm } from './finish.js';
+import { ceiling, RED, calm } from './finish.js';
 import { OMEGA, scaled, fillShapes } from './emblem.js';
 
 // ---------------------------------------------------------------------------------------------- places and heights
@@ -287,6 +287,7 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
   const mats = {
     wave,
     brushed: keep(F.brushed({ color: 0xd3d0cb, angle: 38 * DEG, fine: 0.045, roughness: 0.4, glare: 0.2, envMapIntensity: 0.84 })),
+    rim: keep(ceiling(F.brushed({ color: 0xb5b2ad, angle: 38 * DEG, fine: 0.045, roughness: 0.44, glare: 0.2, envMapIntensity: 0.84 }), 0.9, 'rotor-rim')),   // [R] satin, a mid grey beside the bright waves
     perlage: keep(F.perlage({ pitch: 0.85, dish: 0.07, color: 0xd6d3ce, roughness: 0.38, anisotropy: 0.6 })),
     polished: keep(new THREE.MeshPhysicalMaterial({ color: 0xe2e0dc, metalness: 1, roughness: 0.17 })),
     steel: keep(new THREE.MeshPhysicalMaterial({ color: 0xdddbd7, metalness: 1, roughness: 0.3 })),
@@ -460,7 +461,7 @@ export async function buildMovement({ M, F: WF, renderer, frozen = false, report
     const name = plate(rotorBand(8.45, 10.17), { z0: WEB - 0.02, z1: WEB + 0.045, bevel: 0.035 });
     const hub = plate(ringPts(2.0, 96), { holes: [ringPts(0.64, 40)], z0: ROTOR - 0.3, z1: ROTOR + 0.03, bevel: 0.09, holeBevel: 0.06 });
     const well = jewel([0, 0], 0.6, ROTOR - 0.16, { pivot: false, segs: 28 });
-    rotor.add(mesh(web.top, mats.wave, 'rotor waves'), mesh(rim.top, mats.brushed, 'rotor rim'), mesh(name.top, mats.grained, 'rotor band'), mesh(hub.top, mats.sun, 'rotor hub'));
+    rotor.add(mesh(web.top, mats.wave, 'rotor waves'), mesh(rim.top, mats.rim, 'rotor rim'), mesh(name.top, mats.grained, 'rotor band'), mesh(hub.top, mats.sun, 'rotor hub'));
     rotor.add(mesh(join([web.edge, rim.edge, name.edge, hub.edge]), mats.polished, 'rotor edges'));
     const dim = keep(mats.ruby.clone()); dim.emissiveIntensity = 0.06; dim.color.set(0x2c0626);                                    // deep in its hole
     rotor.add(mesh(join([well.stone, flat(ringPts(0.3, 20), ROTOR - 0.35)]), dim, 'rotor jewel'));
