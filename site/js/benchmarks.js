@@ -10,6 +10,8 @@ import { keepOffline } from './offline.js';
 
 const REPO = 'https://github.com/sporaktu/watch-buying-guide/';
 const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
+// ?light=classic: the builds in the studio's light they were judged in, not the display case (as on the home page).
+const CLASSIC = new URLSearchParams(location.search).get('light') === 'classic';
 const known = v => v !== null && v !== undefined;
 
 // ---- What a run says
@@ -80,7 +82,7 @@ async function openLive(run, pic, btn, say){
     const box = live = {pic, handle: null, seen: true};
     pic.classList.add('live');
     const handle = await mount(pic, {
-      watch: run.watch, shadowSize: matchMedia('(max-width:820px)').matches ? 2048 : 4096, reducedMotion: still(),
+      watch: run.watch, light: CLASSIC ? 'classic' : null, shadowSize: matchMedia('(max-width:820px)').matches ? 2048 : 4096, reducedMotion: still(),
       onError: failed, onLost: () => failed(new Error('the 3D context was lost')),
     });
     // Another build was opened while this one was loading.
@@ -106,7 +108,7 @@ function card(run, scored, parts){
   btn.setAttribute('aria-label', `Turn ${run.model}’s build in 3D`);
   const pic = make('div', 'b-pic', img, btn), say = make('p', 'b-say'); say.setAttribute('role', 'status');
   btn.addEventListener('click', () => openLive(run, pic, btn, say));
-  const view = make('a', '', 'Open the full viewer'); view.href = `${SITE_BASE}watch/${run.watch}/`;
+  const view = make('a', '', 'Open the full viewer'); view.href = `${SITE_BASE}watch/${run.watch}/${CLASSIC ? '?light=classic' : ''}`;
   let pr = null;
   if (known(run.pr)) { pr = make('a', '', `Pull request ${run.pr}`); pr.href = `${REPO}pull/${run.pr}`; }
   const star = w && w.featured ? make('span', 'b-star', 'In the main watch list') : null;
