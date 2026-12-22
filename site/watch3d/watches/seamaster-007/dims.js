@@ -41,10 +41,10 @@ export const D = {
   valveFlutes: 24,      // [R]
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 18.9,          // [R] edge of the screwed back; a dark gap of 0.15 shows round it
-  backGroundR: 18.45,   // [R] outer edge of the blasted ground outside the scalloped ring
-  backWaveR1: 18.0,     // [R] the raised brushed ring's peaks...
-  backWaveR0: 16.4,     // [R] ...and the bottoms of its hollows (measure per part; the ring's inner edge follows)
-  backRingR0: 15.9,     // [R] inner edge of the raised ring, where the blasted text ring starts
+  backGroundR: 18.75,   // [R] outer edge of the blasted ground outside the scalloped ring
+  backWaveR1: 18.6,     // [R] the raised brushed ring's sixteen points...
+  backWaveR0: 17.52,    // [R] ...and the bottoms of its hollows
+  backRingR0: 16.03,    // [R] inner edge of the raised ring, where the blasted text ring starts
   backDiscR: 12.5,      // [R] the straight-brushed centre disc
   backGroundZ: -1.55,   // [E] blasted ground and text ring
   backZ: -2.2,          // [R] the lowest face
@@ -75,9 +75,9 @@ export const D = {
   minuteZ: [7.95, 8.17],
   secondsZ: [8.3, 8.42],
   capZ: 8.62,           // top of the centre pin
-  hourLen: 9.35,        // [R] pivot to the pentagon's tip: hands.js measures it again
-  minuteLen: 13.6,      // [R]
-  secondsLen: 14.2,     // [R]
+  hourLen: 8.88,        // [R] pivot to the pentagon's tip, along the hand's middle line in Omega's front picture
+  minuteLen: 13.04,     // [R]
+  secondsLen: 14.7,     // [R]
 };
 
 /** The dial's markers and print, mm from the dial's centre, [R] all, on Omega's 2000 px front picture. */

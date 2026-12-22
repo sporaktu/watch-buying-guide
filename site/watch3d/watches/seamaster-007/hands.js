@@ -8,12 +8,14 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, BRUSH_TILE, lathe } from '../../kit/geo.js';
 import { D, DIAL, glassUnderZ } from './dims.js';
-import { heap, plate, face, oval, bend, lumeSkin, satin, LUME_TILE } from './script.js';
+import { heap, plate, face, oval, bend, lumeSkin, LUME_TILE } from './script.js';
 
 const BEAT = 7;           // calibre 8806, 25,200 beats an hour: seven steps of the seconds hand a second [M]
 const SLOPE = 0.036;      // the halves fall 2 degrees from the ridge [E], from the two tones on the front picture
 const SINK = 0.05;        // the lume lies this far below the metal [E]
-const LEAN = 6 * DEG;     // the brushing runs along the hand, leaning a little, so it crosses the spreading arms aslant [R]
+const LEAN = 6 * DEG;     // the brushing runs along the hand, its top leaning a little to the right (0 to 6 degrees on Time+Tide's
+                          // macro), so it crosses the spreading arms aslant [R]
+const FINE = 2.4;         // the scratches are this much finer than the case's [R]
 const MIN_AIR = 0.1;      // a warning is raised when two things that pass each other are closer than this
 
 // NOT IN DIMS: every figure of the outlines, read on Omega's front picture turned upright about each hand's own pivot
@@ -44,7 +46,7 @@ const mesh = (geo, mat, name, cast = true) => {
   return m;
 };
 const cosL = Math.cos(LEAN), sinL = Math.sin(LEAN);
-const brushed = (x, y, z) => [(y * cosL + x * sinL) / BRUSH_TILE, (x * cosL - y * sinL + z) / BRUSH_TILE];
+const brushed = (x, y, z) => [(y * cosL + x * sinL) / BRUSH_TILE, (x * cosL - y * sinL + z) * FINE / BRUSH_TILE];
 const grit = (x, y) => [x / LUME_TILE, y / LUME_TILE];
 const tagged = (loop, tag) => loop.map(p => [p[0], p[1], tag]);
 
@@ -83,7 +85,7 @@ function broadHand(h, [z0, z1], under, metal, lumeMat, name) {
   return group;
 }
 
-function secondsHand(M, F, metal) {
+function secondsHand(M, F) {
   const H = heap(), L = heap(), R = heap(), h = SECONDS, [z0, z1] = D.secondsZ, t = h.tail, d = h.disc, o = { bevel: 0.03, under: true };
   const bar = (w, a, b, r = 0) => bend([[-w, a], [w, a], [w, b], [-w, b]], { closed: true, r });
   plate(H, bar(h.needle, 0, d.y - d.r - 0.1), [], z0, z1, o);
@@ -104,7 +106,7 @@ function secondsHand(M, F, metal) {
   for (let i = 0; i < p.count; i++) if (Math.hypot(p.getX(i), p.getY(i)) < PIN.end - 1e-3 || Math.abs(p.getZ(i) - (c - 0.068)) < 1e-4) col.setXYZ(i, 0.2, 0.115, 0.06);
 
   const group = new THREE.Group(); group.name = 'seconds hand';
-  group.add(mesh(H.build(brushed), metal, 'seconds hand'), mesh(L.build(grit), lumeSkin(M, F.lume), 'seconds hand lume', false),
+  group.add(mesh(H.build(brushed), F.hand, 'seconds hand'), mesh(L.build(grit), lumeSkin(M, F.lume), 'seconds hand lume', false),
     mesh(R.build(() => [0, 0]), F.red, 'seconds hand tip'), mesh(pin, M.polishedAO, 'centre pin', false));
   return group;
 }
@@ -123,10 +125,9 @@ const airGaps = () => [
 export async function buildHands({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
-  const metal = satin(F.hand);
-  const hour = broadHand(HOUR, D.hourZ, { r: 0.8, z: D.dialZ - 0.05 }, metal, lumeSkin(M, F.lume), 'hour');
-  const minute = broadHand(MINUTE, D.minuteZ, { r: 0.62, z: D.hourZ[1] - 0.08 }, metal, lumeSkin(M, F.lumeGreen), 'minute');
-  const seconds = secondsHand(M, F, metal);
+  const hour = broadHand(HOUR, D.hourZ, { r: 0.8, z: D.dialZ - 0.05 }, F.hand, lumeSkin(M, F.lume), 'hour');
+  const minute = broadHand(MINUTE, D.minuteZ, { r: 0.62, z: D.hourZ[1] - 0.08 }, F.hand, lumeSkin(M, F.lumeGreen), 'minute');
+  const seconds = secondsHand(M, F);
   group.add(hour, minute, seconds);
 
   const round = v => Math.round(v * 1e4) / 1e4;

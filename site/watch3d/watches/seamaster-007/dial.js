@@ -7,11 +7,12 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, BRUSH_TILE, lathe, rng } from '../../kit/geo.js';
 import { D, DIAL } from './dims.js';
 import { COL } from './finish.js';
-import { seamaster, omega, arrow, smallPrint, paint, raised, heap, plate, oval, bend, lumeSkin, satin, tile, LUME_TILE } from './script.js';
+import { seamaster, omega, arrow, smallPrint, paint, raised, heap, plate, oval, bend, lumeSkin, tile, LUME_TILE } from './script.js';
 
 const HALF = 15.6;                  // half-extent of the dial's canvas, mm
 const SIZE = 4096;
-const GRAIN_TILE = 5;               // mm of one tile of the grain
+const GRAIN_TILE = 3.9;             // mm of one tile of the grain
+const SPARKS = 150;                 // grains in one tile that catch the light, about ten to the square millimetre [R]
 const HIGH = { word: 0.035, small: 0.025, script: 0.055, tick: 0.022 };    // [E] how far the print stands off the dial
 // NOT IN DIMS: the ticks at 29 and 31 minutes stop at r 14.62, above SWISS and MADE (front picture).
 const SHORT = { at: [29, 31], r1: 14.62 };
@@ -47,8 +48,8 @@ function markers() {
   return out;
 }
 
-/** The disc's colour: the brown, its grain (tops a little lighter, pits darker, lying exactly on the relief's), darker close
- *  round the markers and towards the wall, and the print. */
+/** The disc's colour: the brown, its grain (lying exactly on the relief's; here and there one grain that catches the light),
+ *  darker close round the markers and towards the wall, and the print. */
 function paintDisc(size, blocks, beige, red, { h, n }) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -60,7 +61,15 @@ function paintDisc(size, blocks, beige, red, { h, n }) {
   for (let i = 0; i < n * n; i++) {
     const v = h[i];
     img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v > 0 ? 255 : 0;
-    img.data[i * 4 + 3] = v > 0 ? v * 15 : -v * 62;
+    img.data[i * 4 + 3] = v > 0 ? v * 9 : -v * 38;
+  }
+  const r = rng(11);
+  for (let j = 0; j < SPARKS; j++) {                      // single grains, faintly lit: three pixels of the tile across
+    const u = Math.floor(r() * n), w = Math.floor(r() * n), a = 18 + 42 * r() * r();
+    for (let e = -1; e <= 1; e++) for (let f = -1; f <= 1; f++) {
+      const i = (((w + e + n) % n) * n + ((u + f + n) % n)) * 4;
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = 255; img.data[i + 3] = a / (1 + 0.7 * (e * e + f * f));
+    }
   }
   y.putImageData(img, 0, 0);
   const pebbles = x.createPattern(s, 'repeat'), q = size * GRAIN_TILE / (2 * HALF * n);
@@ -82,7 +91,7 @@ function paintDisc(size, blocks, beige, red, { h, n }) {
   return { c, x, k };
 }
 
-/** The grain: small round pebbles about 0.08 mm across, pressed close together. Heights of one tile, about -1.6 to 1.6. */
+/** The grain: a fine sand, grains 0.03 to 0.05 mm across, pressed close together. Heights of one tile, about -1.6 to 1.6. */
 function grain(n = 512) {
   const r = rng(29);
   const blur = (a, s) => {                                // 1 2 1 both ways, s pixels apart, wrapping round
@@ -92,10 +101,10 @@ function grain(n = 512) {
     return o;
   };
   let h = Float32Array.from({ length: n * n }, () => r() - 0.5);
-  for (let i = 0; i < 6; i++) h = blur(h, 1);
+  for (let i = 0; i < 3; i++) h = blur(h, 1);
   let wide = h;
-  for (let i = 0; i < 4; i++) wide = blur(wide, 2);
-  h = h.map((v, i) => v - wide[i]);                       // without the broad swells: pebbles of one size, no waves
+  for (let i = 0; i < 2; i++) wide = blur(wide, 2);
+  h = h.map((v, i) => v - wide[i]);                       // without the broad swells: grains of one size, no waves
   let sum = 0; for (const v of h) sum += v * v;
   const rms = Math.sqrt(sum / h.length);
   return { h: h.map(v => 1.6 * Math.tanh(v / rms / 1.6)), n };
@@ -135,7 +144,7 @@ export async function buildDial({ M, F, renderer, report }) {
   // everything at a glancing angle, and the dial turned from brown to silver when the watch was tipped.
   const skin = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: F.dial.roughness, specularIntensity: SHEEN, map });
   skin.name = 'dial disc';
-  skin.normalMap = relief(pebbles, M.maxAniso); skin.normalScale.setScalar(0.55);
+  skin.normalMap = relief(pebbles, M.maxAniso); skin.normalScale.setScalar(0.16);
   const disc = new THREE.CircleGeometry(D.dialR + 0.05, 180), p = disc.attributes.position, uv = disc.attributes.uv;
   for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
   disc.translate(0, 0, D.dialZ);
@@ -152,7 +161,11 @@ export async function buildDial({ M, F, renderer, report }) {
     plate(frames, outer, [inner.map(q => [q[0], q[1], 'well'])], D.dialZ - 0.05, D.markerTop, { bevel: 0.04, well: D.lumeTop - 0.06 });
     plate(lume, inner, [], D.lumeTop - 0.05, D.lumeTop, { bevel: 0.02 });
   }
-  add(frames.build((a, b, z) => [(b + z) / BRUSH_TILE, a / BRUSH_TILE]), satin(F.frame), 'dial marker frames', true);
+  // The frames are an even satin: the steel's streak, without the coarser scratches it wears on the case. Their upright sides
+  // need both coordinates to change over them, or the steel has no direction there to draw its streak in: hence the z.
+  const satin = F.frame.clone();
+  satin.map = null; satin.normalScale.setScalar(0.12);
+  add(frames.build((a, b, z) => [(b + z / 2) / BRUSH_TILE, (a + z) / BRUSH_TILE]), satin, 'dial marker frames', true);
   add(lume.build((a, b) => [a / LUME_TILE, b / LUME_TILE]), lumeSkin(M, F.lume), 'dial marker lume');
 
   const z = D.dialZ, none = () => [0, 0], print = heap();

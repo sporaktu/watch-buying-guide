@@ -334,7 +334,7 @@ export function lumeSkin(M, material) {
     const grit = field(96), grit2 = field(48), cloud = field(9), cloud2 = field(20), h = new Float32Array(n * n), col = new Uint8Array(n * n * 4), nor = new Uint8Array(n * n * 4);
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const i = y * n + x; h[i] = grit(x, y) + grit2(x, y) * 0.8;
-      const c = 236 + 22 * (cloud(x, y) - 0.5) + 14 * (cloud2(x, y) - 0.5) + 16 * (grit(x, y) - 0.5), k = i * 4;
+      const c = 240 + 10 * (cloud(x, y) - 0.5) + 9 * (cloud2(x, y) - 0.5) + 16 * (grit(x, y) - 0.5), k = i * 4;
       col[k] = Math.min(255, c + 3); col[k + 1] = c; col[k + 2] = c - 4; col[k + 3] = 255;
     }
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
@@ -347,10 +347,6 @@ export function lumeSkin(M, material) {
   m.map = map; m.normalMap = normalMap; m.normalScale.setScalar(0.5);
   return m;
 }
-/** The satin metal of the hands and the marker frames. Seen from straight in front, a flat face of pure metal mirrors only
- *  the dark side of the room and goes black, where the photographs show a middling grey (130 to 185 of 255). Half metal,
- *  it scatters some of the lamps' light as brushed metal does, and still flashes when it turns. */
-export function satin(material) { const m = material.clone(); m.metalness = 0.5; return m; }
 /** A square of RGBA bytes as a repeating texture. */
 export function tile(data, size, aniso, srgb) {
   const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);

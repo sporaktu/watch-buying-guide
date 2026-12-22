@@ -8,13 +8,14 @@ import { makeTitanium } from '../../kit/materials.js';
 
 /** Colours, sRGB. Omega's front picture is a studio composite, more orange than the watch is; Time+Tide's macro (even
  *  light, no sky in it) and three wrist photographs agree with one another, so the hues lean on those. Figures there:
+ *  (The room's lamps are warm: on the screen a colour comes out redder than it is written here, so these are paler.)
  *  dial markers (193,168,145) and (209,174,139), bezel scale (170,142,121), dial (68,59,53), (58,53,49), (52,47,42). */
 export const COL = {
-  dial: 0x312d2a,       // "tropical" brown, near black, only a little warmer than grey
+  dial: 0x302d2b,       // "tropical" brown, near black, only a little warmer than grey
   insert: 0x2b2625,     // the bezel ring, a touch darker and redder
-  lume: 0xc8a583,       // vintage: a cream tan
-  lumeRing: 0xbe987c,   // the bezel's scale, pinker than the dial's
-  print: 0xd0ab89,      // dial print and ticks
+  lume: 0xc8af94,       // vintage: a cream tan
+  lumeRing: 0xbea593,   // the bezel's scale, pinker than the dial's
+  print: 0xd0b59a,      // dial print and ticks
   red: 0xc8242b,        // Seamaster and the seconds hand's tip
   frame: 0x8f8b87,      // marker frames: plain satin titanium grey
   hand: 0x86827e,       // the hands' brushed metal: bright where it catches a lamp, bronze-dark where it does not

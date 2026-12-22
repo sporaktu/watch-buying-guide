@@ -89,7 +89,8 @@ The print, the minute ticks, the broad arrow and the red tip do not glow, though
 
 - The seconds hand moves 7 steps a second (25,200 an hour, Omega's figure).
 - The bezel follows the pointer, anticlockwise only, and settles on one of 120 clicks. Pulled clockwise it gives no more
-  than the way back to the last click, as a pawl does. Dragging anywhere else turns the watch.
+  than the way back to the last click, as a pawl does. A plain press on the edge turns it one click. Only the scalloped
+  edge answers, as on the site's other turning bezels: a drag anywhere else, the numerals included, turns the watch.
 - The clasp's two push-pieces give a little when pressed. The clasp does not open.
 
 ## Tricks, stated
