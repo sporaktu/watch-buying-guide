@@ -16,6 +16,8 @@ export const D = {
   flankLow: 0.93, flankLowY: 15.5, footY: 18.3, footR: 0.95,     // [R] the flank's lower edge between the lugs; the feet reach z 0
   underIn: 1.0,                                          // [R] the polished bevel under the flank, inwards at 3 o'clock
   slotX: 9.8, slotY: 17.2, slotR: 0.6, slotTop: 2.55,    // [R] [R] [R] [E] the notch between the lugs, open below: half width, its inner wall, corners, roof
+  sill: [[20.1, 2.47], [20.72, 2.47], [20.97, 1.4], [20.9, 1.2], [20.1, 1.2]],   // [R] its face, [E] its depth: the brushed bar that closes the notch, [y, z] going
+                                                         // round it. On retro-01 it runs from pixel row 2047 to 2063 at 6; at 12 the case hides it from there
   barY: 19.25, barZ: 1.25,                               // [R] [E] the spring bars
 
   // --- crown and pushers, all on one level

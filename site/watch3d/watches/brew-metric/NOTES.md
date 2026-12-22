@@ -94,6 +94,8 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 - The orange and the yellow are a little paler in the studio light than in the display case, where they match the photographs.
 - The wedge at each joint's top is a little wider than in Time+Tide's side photograph; it matches the maker's own picture.
 - The clasp's side walls are about 0.6 mm lower than on Time+Tide's side photograph, so that nothing presses too deep into the wrist.
+- The clasp's pins and holes sit where Time+Tide's side photograph has them; the maker's picture of the back puts them about 1.15 mm nearer
+  the wrist.
 
 ## Not done
 

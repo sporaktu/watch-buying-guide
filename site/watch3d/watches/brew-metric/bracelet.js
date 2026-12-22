@@ -19,9 +19,6 @@ const LOOSE = 5;                               // [R] links 6 to 11 come out: ea
 const ARROW = { long: 2.4, head: 0.95, wide: 0.8, shaft: 0.26 };             // [R] on site-03
 const BAR = { heading: -20 * DEG, back: 0.2, side: 0.2, block: 4.3, lip: 0.55, end: 20.5 };   // [E] the T bar: its tilt, its play in the slot, where the spring bars show
 const REACH = BAND.reach;
-// The bar's upper face, which closes the notch in the case: a brushed strip from the notch's roof down and outwards, [y, z] going round it.
-// On retro-01 it runs from pixel row 2047 to 2063 at 6 o'clock; at 12 the case hides it from that camera. [R] face [E] the rest
-const SILL = [[20.1, 2.47], [20.72, 2.47], [20.97, 1.4], [20.9, 1.2], [20.1, 1.2]];
 const NIGH = [0.35, 0.03, 0.06];               // [R] how light the metal is down that gap: the plate's end at its top and at the pin's height, the tongue
 
 // ---- small surfaces, each turned to face the way its normals say
@@ -167,6 +164,19 @@ function lugBar(out, o) {
   return new THREE.Matrix4().makeTranslation(0, o.pin0[0], o.pin0[1]).multiply(new THREE.Matrix4().makeRotationX(Math.atan2(sn, c)));
 }
 
+/** One geometry of a link's surfaces of one finish, its loose pieces tied together by triangles without area: nothing of them is drawn.
+ *  The wrist view puts links on and takes them out by where the middle of each piece lies, in steps of one link. A tongue on its own lies
+ *  half a link from its plate, just where one step ends and the next begins, so that a copied link came without its plate. */
+function tie(list) {
+  const g = merge(list), p = g.attributes.position, n = p.count, up = Array.from({ length: n }, (_, i) => i), at = new Map(), ix = Array.from(g.index.array);
+  const root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  for (let i = 0; i < n; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 500)).join(); if (at.has(k)) up[i] = at.get(k); else at.set(k, i); }
+  for (let i = 0; i < ix.length; i += 3) { up[root(ix[i])] = root(ix[i + 1]); up[root(ix[i + 2])] = root(ix[i + 1]); }
+  const roots = [...new Set(up.map((_, i) => root(i)))];
+  for (let i = 1; i < roots.length; i++) ix.push(roots[0], roots[0], roots[i]);
+  g.setIndex(ix); return g;
+}
+
 export { strip, face, facing, shade, filler, pin };    // clasp.js draws with them too
 
 export function buildBracelet({ F, report }) {
@@ -181,16 +191,21 @@ export function buildBracelet({ F, report }) {
     const put = (make, m) => { const out = empty(), at = make(out) || m; for (const k in out) for (const g of out[k]) { g.applyMatrix4(at); if (down) g.applyMatrix4(turn); all[k].push(g); } };
     put((out) => lugBar(out, o));
     put((out) => {
-      tongue(out, outline(roundPoly(SILL, 0.06, 5)), D.slotX - 0.12, 0);
+      tongue(out, outline(roundPoly(D.sill, 0.06, 5)), D.slotX - 0.12, 0);
       out.shaded.push(...out.satin.splice(0).map(g => shade(g, (x, y, z) => 1 - 0.4 * Math.max(0, Math.min(1, (z - 1.7) / 0.75)))));   // darker under the roof
     }, new THREE.Matrix4());
-    for (let k = 0; k < H.n; k++) put((out) => { link(out, k, o); }, new THREE.Matrix4().makeTranslation(0, ...H.pins[k]).multiply(new THREE.Matrix4().makeRotationX(H.heading[k])));
     // in every joint a dark bar from inside the one plate to inside the next, at the angle this joint stands at
-    const still = new THREE.Matrix4();
-    for (let k = 1; k < H.n; k++) {
+    const still = new THREE.Matrix4(), seam = (k) => {
       const P = place([[o.far - 0.3, archAt(o.far, o) - 0.42], [o.far - 0.3, -0.7]], H.pins[k - 1], H.heading[k - 1]), Q = place([[-o.near + 0.3, -0.7], [-o.near + 0.3, archAt(-o.near, o) - 0.3]], H.pins[k], H.heading[k]);
-      put((out) => { out.dark.push(filler([...P, ...Q], widthAt(k * o.pitch - o.near, o) / 2 - 0.3)); }, still);
-    }
+      return filler([...P, ...Q], widthAt(k * o.pitch - o.near, o) / 2 - 0.3);
+    };
+    for (let k = 0; k < H.n; k++) put((out) => {
+      link(out, k, o);
+      const at = new THREE.Matrix4().makeTranslation(0, ...H.pins[k]).multiply(new THREE.Matrix4().makeRotationX(H.heading[k]));
+      for (const f in out) for (const g of out[f]) g.applyMatrix4(at);
+      if (k + 1 < H.n) out.dark.push(seam(k + 1));                    // the bar behind a link's far joint goes where the link goes
+      for (const f in out) if (out[f].length) out[f] = [tie(out[f])];
+    }, still);
     // and one between the lug tips and the first link
     const [p, q] = place([[-0.75, -0.6], [-0.75, 0]], H.pins[0], H.heading[0]);
     put((out) => { out.shaded.push(shade(filler([[D.tipY - 0.25, 1.3], [D.tipY - 0.25, 1], p, q], D.tipX - 0.5), () => NIGH[1])); }, still);
