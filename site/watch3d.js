@@ -485,9 +485,10 @@
   let failedCode = '';
   againBtn.addEventListener('click', () => {
     act();
-    // A browser may keep a file that failed to load as failed for as long as the page is open, so a second try is a new page.
-    if (failedCode === 'W8' || failedCode === 'W5' && againBtn.dataset.tried) { location.reload(); return; }
-    if (failedCode === 'W5') againBtn.dataset.tried = '1';
+    // A browser keeps the files a page has loaded for as long as it is open, faulty or not, so a second try is a new page.
+    const files = failedCode === 'W5' || failedCode === 'W6';
+    if (failedCode === 'W8' || files && againBtn.dataset.tried) { location.reload(); return; }
+    if (files) againBtn.dataset.tried = '1';
     enter(undefined, true);
   });
   /** The code for an error with none of the stage's: a file that did not arrive, or the code itself. */
