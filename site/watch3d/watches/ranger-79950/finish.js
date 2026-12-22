@@ -57,20 +57,28 @@ export function applySteel(M) {
   return () => { for (const t of own.values()) t.dispose(); };
 }
 
+// How the satin mirrors the room: `room` times the kit's strength, then rolled off above `knee` toward `top`. The dark faces
+// come up toward Tudor's pictures (median steel 181 of 255; ours was 162) and no flank goes blank white as the watch turns.
+export const SATIN = { room: 1.25, knee: 0.42, top: 0.78 };
+
 /**
  * Turns down what the three lamps mirror straight into a satin face, and takes the key lamp's warm tint out of it: they are
  * points of light, so at full strength a face turned to one goes cream and blank where Tudor's stays an even mid-grey. The
  * studio round it is left alone. (kit/finishes.js does the same for its own plates.) A clone() loses this: call it again.
- * The studio's own blue and pink are taken 0.7 of the way to grey: Tudor's steel is neutral on every face.
- * room: how much of the studio the face mirrors, 1 as the kit has it. (A material's own envMapIntensity does nothing
- * here: three.js reads it only for a material with an envMap of its own, and the kit's studio is the scene's.)
+ * The studio's own blue and pink are taken 0.85 of the way to grey: Tudor's steel is neutral on every face.
+ * room: how much of the studio the face mirrors, 1 being the kit's own strength. (A material's own envMapIntensity does
+ * nothing here: three.js reads it only for a material with an envMap of its own, and the kit's studio is the scene's.)
  */
-export function satinLight(m, room = 1) {
+export function satinLight(m, room = SATIN.room) {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
       '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( 0.48, 0.50, 0.53 );'
-      + '\nreflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, vec3( dot( reflectedLight.indirectSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.7 )'
-      + ` * ${room.toFixed(3)};`);
+      + `
+        vec3 room = reflectedLight.indirectSpecular * ${room.toFixed(3)};
+        float grey = dot( room, vec3( 0.2126, 0.7152, 0.0722 ) );
+        float held = grey < KNEE ? grey : KNEE + ( TOP - KNEE ) * ( 1.0 - exp( ( KNEE - grey ) / ( TOP - KNEE ) ) );
+        reflectedLight.indirectSpecular = mix( room, vec3( grey ), 0.85 ) * ( held / max( grey, 1e-4 ) );`
+        .replaceAll('KNEE', SATIN.knee.toFixed(3)).replaceAll('TOP', SATIN.top.toFixed(3)));
   };
   m.customProgramCacheKey = () => `ranger-satin ${room}`;
   return m;

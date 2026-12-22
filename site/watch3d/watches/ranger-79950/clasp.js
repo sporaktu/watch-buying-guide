@@ -175,7 +175,7 @@ function engraved(M, x0, x1, y0, y1) {
     const gx = -(a[Math.min(H - 1, i + 1) * W + j] - a[Math.max(0, i - 1) * W + j]) * depth / (2 * kx);
     const s = M.brushed.normalScale.x, nx = (bn.data[q] / 127.5 - 1) * s - gy, ny = (bn.data[q + 1] / 127.5 - 1) * s - gx, l = Math.hypot(nx, ny, 1);
     nrm.set([(nx / l * 0.5 + 0.5) * 255, (ny / l * 0.5 + 0.5) * 255, (1 / l * 0.5 + 0.5) * 255, 255], k * 4);
-    const g = bc.data[q] * (1 - 0.34 * sharp[k]); col.set([g, g, g, 255], k * 4);
+    const g = bc.data[q] * (1 - 0.62 * sharp[k]); col.set([g, g, g, 255], k * 4);
   }
   const tex = (d, srgb) => {
     const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat);
@@ -338,7 +338,7 @@ export async function buildClasp({ M, report }) {
   // ---- meshes ----
   const group = new THREE.Group(); group.name = 'clasp';
   const cut = engraved(M, -half, half, ty0, C.plateY1), groove = satinLight(M.satin.clone()), mats = { ...M, letters: cut, groove };
-  groove.color.multiplyScalar(0.4);   // the grooves read a mid-dark grey on Tudor's picture, not black
+  groove.color.multiplyScalar(0.16);   // the grooves read a dark grey on Tudor's picture, not black
   let triangles = 0;
   for (const [k, list] of Object.entries(bin)) {
     const g = mergeGeometries(list, false);
