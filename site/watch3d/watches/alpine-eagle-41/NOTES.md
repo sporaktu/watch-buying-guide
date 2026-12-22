@@ -66,7 +66,7 @@ The seconds hand has none.
 
 - The steel mirrors two rooms drawn for this watch (`room.js`), not the site's studio: a fitted one for the bezel, the
   brushed steel and the crown, and a pale one for the broad polished faces (caps, wrist side of the links, flank blocks,
-  clasp). In the display case the pale faces keep 42% of their room under the lamps, or they go black there.
+  clasp). In the display case the pale faces keep 62% of their room under the lamps, or they go black there.
 - Those broad faces are flat in outline and bowed only in their normals, by 1.6 to 5 degrees at the edges.
 - The dial never mirrors more light than it sees from straight in front: above that, its reflections are turned down together
   (`steady()` in `dial.js`), so the blue stays deep where the studio's lamps would wash it out.

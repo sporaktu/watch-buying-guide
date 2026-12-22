@@ -27,8 +27,9 @@ export const COL = {
 };
 
 // The display case swaps every room for one that is nearly black between its lamps, and there the caps went black again.
-// CASE_FILL is how much of the pale room they keep under it; the lamps still flash far over that.
-const CASE_FILL = 0.42;
+// CASE_FILL is how much of the pale room they keep under it, its greys lifted to CASE_GREY so that none falls under
+// mid-grey on screen; the lamps still flash far over that.
+const CASE_FILL = 0.62, CASE_GREY = 0.62;
 
 /** Polished steel for the broad flat faces (the caps, the clasp, the flank blocks): it mirrors the pale room. */
 function capSteel(kit, room) {
@@ -42,7 +43,7 @@ function capSteel(kit, room) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 capRay = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-        vec3 capLeast = caseFill * pale( capRay.x, capRay.y, capRay.z ) * diffuseColor.rgb;
+        vec3 capLeast = caseFill * max( ${CASE_GREY.toFixed(2)}, pale( capRay.x, capRay.y, capRay.z ) ) * diffuseColor.rgb;
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + capLeast * capLeast );`);
   };
   m.customProgramCacheKey = () => 'alpine eagle cap steel';
