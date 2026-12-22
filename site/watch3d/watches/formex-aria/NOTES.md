@@ -40,7 +40,7 @@ slate dial, copper batons" (`?dial=pleated-slate-dial-copper-batons&full=1`).
   60 pleats; copper print.
 - **Hands:** rose gold, slotted, with a lume bar; a needle for the seconds.
 - **Back:** a cushion-shaped titanium plate held by four slotted screws, with a sapphire window over calibre FX01, built as real
-  parts: three bridges in dark grey with polished bevels and straight brushing, their sunk grained fields, rubies in polished
+  parts: four bridges (the balance has its own) in dark grey with polished bevels and straight brushing, their sunk grained fields, rubies in polished
   sinks, screws, gold train wheels in the two openings, the silicon escape wheel, the free-sprung balance under its skeleton
   bridge, and the tungsten micro-rotor with the logo.
 - **Bracelet:** titanium, **12 links on each half**, each one piece across the whole width: brushed top, polished chamfers,
@@ -76,7 +76,20 @@ By day the lume is burnt orange. The logo, the print, the small seconds and its 
   page's room; with the metal's own colour they came out brown.
 - **A dark core fills every link,** so the hairlines between links show dark metal and never the page behind.
 - **The side screws stand 0.03 proud** and their slots are as deep as that: the link's side has no hole.
-- **The engravings on the clasp are cut as a fine grid** (`engrave.js`), darkened towards their floors, not a painted picture.
+- **The engravings on the clasp are real sunk surfaces** (`engrave.js`), cut along the letters' edges, with floors a shade
+  darker than the panel; not a painted picture.
+- **The movement's plates level off before white.** The page's lamp stands behind the watch where a real case back faces the
+  wrist, and the bridges mirrored it as one white sheet. `movement.js` caps what they reflect, and the back glass shines less.
+
+## Behaviour
+
+- The hour and minute hands show the reader's time. The small seconds move in 7 steps a second (25,200 an hour, as the maker
+  gives for calibre FX01). There is no date.
+- Behind the glass the balance, the fork, the escape wheel and the train turn together at that rate, and the rotor swings as
+  the watch is turned. At a frozen time, used for pictures, all of it holds one pose.
+- There is one bracelet and no strap list: Formex sells this watch on its bracelet only.
+- `?parts=case-bezel-dial` builds only the parts named, for looking at one part. It is read from the address the page was
+  opened with.
 
 ## Estimates
 
@@ -88,4 +101,17 @@ By day the lume is burnt orange. The logo, the print, the small seconds and its 
 - **Heights inside the glass:** the dial's face (2.5), the depth of its folds (0.12), the markers' and hands' heights and the
   slopes of their side facets. No picture shows them.
 - **The blades' wrist side** and how the arms fold together under them.
-- **The depth of every layer of the movement.** Positions and outlines were traced; depths were chosen to look right from an angle.
+- **The depth of every layer of the movement,** ranked by how far parts shift between two pictures taken from different sides.
+  Positions and outlines were traced. The tooth counts, the pallet bridge and whatever the bridges hide are also estimates.
+
+## Known faults
+
+- **The clasp does not open** and the fine adjustment does not slide.
+- The movement's screw heads are slightly domed where the real ones are flat; flat ones mirrored the dark side of the page's
+  room and went black.
+- The rubies are one even purple, without the dark depth of real stones.
+
+## Not done
+
+- No opening clasp, no winding crown, no quick release that works.
+- None of the small codes inside the bracelet; no picture shows any.
