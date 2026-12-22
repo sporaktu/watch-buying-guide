@@ -23,7 +23,7 @@ const DIAL = -(D.moveZ1 - D.moveZ0); // the far side
 const BEVEL = 0.2;                   // [R] 4 to 6 px of white along every edge
 const Z = { hub: -0.005, weight: -0.2, under: -0.66, pinion: -0.76 };   // the rotor
 const COCK = -0.05, BALANCE = -0.42; // the balance bridge's face and the wheel's
-const RHODIUM = 0xe6e2dc;            // the studio's light from behind is a little blue; this comes out as the picture's neutral white
+const RHODIUM = 0xe2e3e4;            // [R] neutral: the maker's silver (red less blue: -2) lies between the display case's warm light and the studio's blue one
 const SWING = 4.6;                   // radians either way [E]
 const MIN = 60000;
 
@@ -126,14 +126,14 @@ export function buildMovement({ M, F, frozen = false, report }) {
   const onTop = { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 };
   const mat = {
     bridge: calm(stripesOf(K)),
-    floor: calm(ringedPerlage(K, { pitch: 0.74, spot: 0.68, dish: 0.2, centre: px(P.ROTOR.at), color: 0xdad7d2, tone: 0.24 })),
-    perlage: softPerlage(K, 0x8c8985), pit: softPerlage(K, 0x5a5855),
+    floor: calm(ringedPerlage(K, { pitch: 0.74, spot: 0.68, dish: 0.2, centre: px(P.ROTOR.at), color: 0xd6d7d9, tone: 0.24 })),
+    perlage: softPerlage(K, 0x88898b), pit: softPerlage(K, 0x5a5855),
     edge: F.polished, wall: metal(0x3c3d41, 0.32),
-    slate: K.brushed({ angle: 5 * DEG, color: 0x94918d, tone: 0.26 }), satin: K.brushed({ angle: 5 * DEG, color: 0xcbc8c3, tone: 0.24 }),
-    steel: K.grain({ ownCentre: true, color: 0xd6d3ce, anisotropy: 0.7 }),
+    slate: K.brushed({ angle: 5 * DEG, color: 0x909193, tone: 0.26 }), satin: K.brushed({ angle: 5 * DEG, color: 0xc7c8ca, tone: 0.24 }),
+    steel: K.grain({ ownCentre: true, color: 0xd2d3d5, anisotropy: 0.7 }),
     gilt: K.grain({ ownCentre: true, color: 0xffdf8e, roughness: 0.3 }),
     gold: F.polished.clone(), amber: F.polished.clone(), letters: calm(metal(0xdba94f, 0.36, onTop), 0.42, 0.16, '1.0'), shade: calm(metal(0x5d4320, 0.5, onTop), 0.1, 0.05, '1.0'),
-    stone: stoneOf(K, 0x12060f, 0x6b3a66), violet: stoneOf(K, 0x0c0711, 0x5a3a7c), dark: stoneOf(K, 0x0a0508, 0x3a1c2c), slot: metal(0x8d8b87, 0.42), shadow: F.shadow,
+    stone: stoneOf(K, 0x12060f, 0x6b3a66), violet: stoneOf(K, 0x0c0711, 0x5a3a7c), dark: stoneOf(K, 0x0a0508, 0x3a1c2c), slot: metal(0x8a8b8d, 0.42), shadow: F.shadow,
     dim: F.polished.clone(), under: new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }),
   };
   mat.amber.color.setHex(0x94600a); mat.amber.roughness = 0.2;
@@ -304,7 +304,7 @@ export function buildMovement({ M, F, frozen = false, report }) {
 
   // ---- the rotor, the still middle of its bearing, and the wheel it drives
   const rotor = buildRotor({ z: Z, mats: {
-    under: mat.under, sun: calm(K.sunburst({ color: 0xdddad5, rays: 1300, tone: 0.2, relief: 0.055, roughness: 0.3 }), 0.55, 0.22), turned: K.grain({ color: 0xd3d0cb, tone: 0.24 }), edge: F.polished, gap: F.shadow, mark: calm(metal(0x6f7074, 0.4, onTop), 0.16, 0.08, '1.0'), wall: mat.wall, gilt: mat.letters, shade: mat.shade,
+    under: mat.under, sun: calm(K.sunburst({ color: 0xd9dadc, rays: 1300, tone: 0.2, relief: 0.055, roughness: 0.3 }), 0.55, 0.22), turned: K.grain({ color: 0xcfd0d2, tone: 0.24 }), edge: F.polished, gap: F.shadow, mark: calm(metal(0x6f7074, 0.4, onTop), 0.16, 0.08, '1.0'), wall: mat.wall, gilt: mat.letters, shade: mat.shade,
   } });
   mv.add(rotor);
   {
