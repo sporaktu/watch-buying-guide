@@ -8,7 +8,7 @@ import { DEG, TAU, arc, gridGeo, lathe, merge, planarUV } from '../../kit/geo.js
 import { mmCanvas, polar } from '../../kit/type.js';
 import { D, DEPTHS } from './dims.js';
 import { COL } from './finish.js';
-import { figures, figuresWidth } from './glyphs.js';
+import { figures } from './glyphs.js';
 import { alike, buffer, canvasTexture, part } from './shapes.js';
 
 const HALF = 19.4;
@@ -30,9 +30,9 @@ const EDGE = (() => {
 /** The edge as flat facets: [z, how far this level follows the pads]. */
 function edge() {
   const R0 = D.notchR, R1 = D.toothR, n = EDGE.length, P = [], U = [], C = [];
-  const rows = [[D.rimZ0, -0.15, 0.35], [D.rimZ0 + 0.09, 0, 0.6], [D.toothZ0 - 0.04, 0, 0.5], [D.toothZ0, 1, 0.75], [D.toothZ1 - 0.05, 1, 1], [D.toothZ1, 0.86, 1], [D.toothZ1 + 0.02, 0, 0.7], [D.rimZ1 - 0.06, 0, 0.95], [D.rimZ1, -0.16, 1]];
+  const rows = [[D.rimZ0, null, 0.3], [D.rimZ0, -0.15, 0.35], [D.rimZ0 + 0.09, 0, 0.6], [D.toothZ0 - 0.04, 0, 0.5], [D.toothZ0, 1, 0.75], [D.toothZ1 - 0.05, 1, 1], [D.toothZ1, 0.86, 1], [D.toothZ1 + 0.02, 0, 0.7], [D.rimZ1 - 0.06, 0, 0.95], [D.rimZ1, -0.16, 1]];
   const at = ([z, w, g], [a, v]) => {
-    const r = R0 + (w > 0.5 ? (R1 - R0) * v * w : w * 0.5) + (w <= 0.5 && v <= 0 ? -0.16 + v * 0.3 : 0);
+    const r = w === null ? R0 - 0.45 : R0 + (w > 0.5 ? (R1 - R0) * v * w : w * 0.5) + (w <= 0.5 && v <= 0 ? -0.16 + v * 0.3 : 0);
     return [r * Math.cos(a), r * Math.sin(a), z, g * (v > 0.9 ? 1 : v > 0.3 ? 0.5 : 0.8), a];
   };
   for (let j = 0; j + 1 < rows.length; j++) for (let i = 0; i < n; i++) {
@@ -72,7 +72,6 @@ function paint() {
   for (let m = 1; m < 60; m++) {
     if (m % 5) { bar(m * 6, 14.3, 15.83, 0.13, '#101214'); continue; }
     upright(m * 6, FIG.inR, FIG.inH, String(m), FIG.inPen, '#121416', '#3c4044', 0.3);
-    void figuresWidth;
   }
   return c;
 }
@@ -91,10 +90,10 @@ export async function buildBezel({ M, F }) {
   group.add(ring);
   ring.add(part(face(), F.bezel, 'bezel face'), part(edge(), F.teeth, 'bezel edge pads'));
   ring.add(part(merge(alike([
-    lathe([[[D.skirtR, D.skirtZ0], [D.skirtR, D.rimZ0 - 0.1]], arc(D.skirtR + 0.1, D.rimZ0 - 0.1, 0.1, Math.PI, Math.PI / 2, 4), [[D.skirtR + 0.1, D.rimZ0], [D.notchR - 0.05, D.rimZ0]]], { segs: 180 }),
+    lathe([[[D.skirtR, D.skirtZ0], [D.skirtR, D.rimZ0 - 0.1]], arc(D.skirtR + 0.1, D.rimZ0 - 0.1, 0.1, Math.PI, Math.PI / 2, 4), [[D.skirtR + 0.1, D.rimZ0], [D.notchR - 0.45, D.rimZ0]]], { segs: 180 }),
     lathe([[[D.skirtR - 0.7, D.skirtZ0], [D.skirtR, D.skirtZ0]]], { segs: 120 }),
   ])), F.polished, 'bezel skirt'));
-  ring.add(part(lathe([[[D.grooveR0, D.bezelZ1 - 0.03], [D.grooveR0 + 0.05, 7.95], [D.grooveR1 - 0.05, 7.95], [D.grooveR1, D.bezelZ1 - 0.01]]], { segs: 160 }), F.gap, 'bezel groove', { cast: false }));
+  ring.add(part(lathe([[[D.grooveR1, D.bezelZ1 - 0.01], [D.grooveR1 - 0.05, 7.95], [D.grooveR0 + 0.05, 7.95], [D.grooveR0, D.bezelZ1 - 0.03]]], { segs: 160 }), F.gap, 'bezel groove', { cast: false }));
   ring.add(part(lathe([[[D.grooveR0, minutes(D.grooveR0)], [D.scaleR0, minutes(D.scaleR0)]]], { segs: 160 }), F.sunray, 'minutes ring', { cast: false }));
   ring.add(part(lathe([[[D.scaleR0, minutes(D.scaleR0)], [D.scaleR0 - 0.08, 7.9], [D.scaleR0 - 0.08, 7.6]]], { segs: 160 }), F.polished, 'minutes ring inner edge', { cast: false }));
 
@@ -108,8 +107,7 @@ export async function buildBezel({ M, F }) {
   // The crystal: an upright wall, a round shoulder, a shallow dome [R]. Two additive shells and a thin bright foot.
   const R = D.glassR, sr = R - D.shoulderR, wallZ = D.shoulderZ - 0.95, dome = (r) => D.apexZ - (D.apexZ - D.shoulderZ) * (r / D.shoulderR) ** 2;
   const outer = [[R, D.glassZ0], [R, wallZ]], shoulder = [], top = [];
-  const slope = -2 * (D.apexZ - D.shoulderZ) / D.shoulderR;                      // the dome's fall where the shoulder meets it
-  for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) + slope * 0 ]); }
+  for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) ]); }
   for (let i = 0; i <= 16; i++) { const r = D.shoulderR * (1 - i / 16); top.push([r, dome(r)]); }
   const crystal = M.crystal.clone(); crystal.specularIntensity = 0.26;
   const shell = part(lathe([[...outer, ...shoulder.slice(1), ...top.slice(1)]], { segs: 160 }), crystal, 'crystal', { cast: false, receive: false });

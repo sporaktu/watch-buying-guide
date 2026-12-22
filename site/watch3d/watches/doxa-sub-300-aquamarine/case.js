@@ -1,12 +1,12 @@
 // The cushion case, cut from one block: a brushed cone falling away round the bezel to the lugs, polished flanks each one
 // long arc, and the crown standing in a square cut at 3. The crown wears the jumping fish in the dial's colour.
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, TAU, arc, gridGeo, insetPoly, lathe, merge } from '../../kit/geo.js';
+import { BRUSH_TILE, TAU, arc, gridGeo, insetPoly, lathe } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
 import { D, deckZ, flankX, underZ } from './dims.js';
 import { fish } from './glyphs.js';
 import { COL } from './finish.js';
-import { alike, buffer, canvasTexture, circle, laid, part } from './shapes.js';
+import { buffer, canvasTexture, circle, laid, part } from './shapes.js';
 
 const CHAMFER = 0.1, SLOT_R = 0.7;
 
@@ -26,7 +26,8 @@ function outline() {
   flank(-1, D.tipY, -D.tipY); slot(-1);
   flank(1, -D.tipY, -D.notchY);
   add(flankX(D.notchY), -D.notchY, 'cut'); add(D.notchX, -D.notchY, 'cut');
-  return out;
+  // short steps everywhere: the top edge of a wall has to follow the cone
+  return out.flatMap((a, i) => { const b = out[(i + 1) % out.length], n = Math.ceil(Math.hypot(b.p[0] - a.p[0], b.p[1] - a.p[1]) / 0.8); return Array.from({ length: Math.max(1, n) }, (_, k) => ({ p: [a.p[0] + (b.p[0] - a.p[0]) * k / n, a.p[1] + (b.p[1] - a.p[1]) * k / n], kind: a.kind })); });
 }
 
 export async function buildCase({ M, F }) {
@@ -80,7 +81,7 @@ export async function buildCase({ M, F }) {
   }
   const teeth = F.teeth;
   crown.add(part(buffer(P, null, U, C), teeth, 'crown edge'));
-  crown.add(part(lathe([[[0, 0.01], [R - 0.5, 0.01]]], { segs: 60 }).scale(1, 1, 1), F.gap, 'crown back', { cast: false }));
+  crown.add(part(lathe([[[0, 0.01], [R - 0.5, 0.01]]], { segs: 60 }), F.gap, 'crown back', { cast: false }));
   // its domed end, with the fish: canvas x is the watch's +y, canvas y its +z
   const { c, x } = mmCanvas(1024, R), s2 = mmCanvas(1024, R);
   x.fillStyle = '#ffffff'; x.fillRect(-R, -R, 2 * R, 2 * R); s2.x.fillStyle = 'rgb(0,34,255)'; s2.x.fillRect(-R, -R, 2 * R, 2 * R);
@@ -88,7 +89,6 @@ export async function buildCase({ M, F }) {
   s2.x.fillStyle = 'rgb(0,110,0)'; fish(s2.x, R - 0.24);
   const map = canvasTexture(c, M), surf = canvasTexture(s2.c, M, { srgb: false });
   const cap = M.polished.clone(); cap.map = map; cap.metalnessMap = cap.roughnessMap = surf; cap.roughness = 1; cap.metalness = 1; cap.color.set(0xffffff);
-  x.globalCompositeOperation = 'multiply'; void 0;
   const r0 = R - 0.24, end = gridGeo(12, 72, (i, j, o) => { const r = r0 * i / 11, a = TAU * j / 72; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = len + bulge * (1 - (r / r0) ** 2); },
     (i, j, o) => { const r = r0 * i / 11, a = TAU * j / 72; o[0] = 0.5 + r * Math.cos(a) / (2 * R); o[1] = 0.5 + r * Math.sin(a) / (2 * R); }, { closedJ: true });
   crown.add(part(end, cap, 'crown end'));
@@ -97,6 +97,5 @@ export async function buildCase({ M, F }) {
   crown.matrix.makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)).setPosition(D.crownX0, 0, D.crownZ);
   group.add(crown);
   group.add(part(lathe([[[2.1, 17.0], [2.1, D.crownX0 + 0.2]]], { segs: 48 }).applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)).setPosition(0, 0, D.crownZ)), F.polished, 'crown tube'));
-  void merge; void alike;
   return { group, crown, dispose() { map.dispose(); surf.dispose(); cap.dispose(); } };
 }

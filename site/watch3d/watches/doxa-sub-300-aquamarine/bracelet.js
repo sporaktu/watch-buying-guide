@@ -5,11 +5,11 @@
 // One half is built and drawn twice, the second turned half a turn about the watch's axis. The pieces are merged by
 // finish: brushed skins, polished beads and edges, and a dark core behind the gaps.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, merge } from '../../kit/geo.js';
-import { linkProfile, linkTop, piece, sideBright, sideHair } from '../../kit/link.js';
+import { merge } from '../../kit/geo.js';
+import { linkProfile, piece, sideBright, sideHair } from '../../kit/link.js';
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { BAND, D, END, edgeX, endTop, pieces, solveBand } from './dims.js';
-import { alike, part } from './shapes.js';
+import { part } from './shapes.js';
 
 const B = BAND, HAIR = 0.02, MIDS = [-2, -1, 0, 1, 2].map(k => k * B.bead);
 const LIP = 0.42;        // [R] the low lip at the far end of each edge link
@@ -74,7 +74,7 @@ function endLink() {
     const pts = [[y0, zb], [y1 - 0.35, zb], [y1, zb + 0.35]], top = (y) => endTop(y) - drop, yk = y1 - along;
     const zk = top(yk), tan = -(top(yk + 0.01) - zk) / 0.01, n = 8;
     for (let i = 0; i <= n; i++) {                         // the far end rolls down in a quarter turn from the slope
-      const t = Math.PI / 2 * (1 - i / n), y = yk + along * Math.cos(t);
+      const t = Math.PI / 2 * i / n, y = yk + along * Math.cos(t);
       pts.push([y, zk - tan * (y - yk) * 0.9 - down * (1 - Math.sin(t))]);
     }
     const m = Math.ceil((yk - y0) / 0.6);
@@ -119,6 +119,5 @@ export async function buildBracelet({ F, report }) {
     for (const [k, [g, m]] of Object.entries(geos)) half.add(part(g, m, `bracelet ${k}`));
     group.add(half);
   }
-  void alike; void linkTop; void DEG;
   return { group, dispose() { core.dispose(); } };
 }
