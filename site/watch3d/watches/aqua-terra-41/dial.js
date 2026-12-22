@@ -1,8 +1,8 @@
 // The dial: the silvery teak field, the minute ring a step above it, the print, the blackened markers and logo, the date
 // window with its disc, and the brushed rehaut.
 // - The ten wide grooves, the edge groove and the date window are cut in the geometry; the hairlines between the grooves
-//   are painted (colour and height). The groove walls are toned as well: the maker's picture has a dark upper edge and a
-//   bright lower one, and a lamp from upper left alone does not carry that at every angle.
+//   are painted (colour and height). The groove walls are toned by hand on top of the lamps, to come near the
+//   dark upper and bright lower edge of the maker's picture.
 // - One painter runs twice: colour (4096) and surface (2048: red height, green roughness, blue metal).
 // - Print, ring numerals and date are drawn or fitted letter by letter to places read off the maker's front picture.
 // - STATED TRICK: the rehaut mirrors a small grey room of its own. In the kit's studio so steep a ring shows only the
@@ -15,9 +15,11 @@ import { INK, ORANGE, calm, makeRoom, soft } from './finish.js';
 import { OMEGA, WORDMARK_JOINED, strokeScript } from './emblem.js';
 
 const HALF = 16.4;            // half the painted canvas, mm: the ring runs on 0.2 under the rehaut
-const GROUND = 214;           // [E] painted grey of the field: the studio lifts it to the maker's 232
-const RING_GREY = 206;        // [E] and of the ring
+const GROUND = 225;           // [E] painted grey of the field: the studio brings it near the maker's 230
+const RING_GREY = 216;        // [E] and of the ring
+const COOL = 0.987;           // [E] red against green in both: the key lamp is warm and turned a neutral grey pink by 3
 const PRINT_ORANGE = `#${new THREE.Color(ORANGE).multiply(new THREE.Color(0.7, 0.63, 0.34)).getHexString()}`;   // [E] likewise: comes out near finish.js's ORANGE
+const GLINT = '0.300';        // [E] the most the field's own reflections may add, linear
 const P = D.teakPitch, HW = D.teakWide / 2, HF = D.teakFine / 2;
 const WALL = 0.05;            // [R] width of a groove's sloping wall: its dark and bright edges are 2 px wide
 const SINK = 0.065;           // [E] depth of the wide grooves
@@ -98,7 +100,7 @@ const PRINT = [
   { y0: -6.305, text: 'MASTERCHRONOMETER', at: [[-4.12, -3.54], [-3.49, -3.0], [-2.94, -2.65], [-2.56, -2.23], [-2.17, -1.84], [-1.74, -1.41], [-1.12, -0.68], [-0.58, -0.21], [-0.11, 0.25],
     [0.27, 0.8], [0.89, 1.26], [1.36, 1.88], [1.9, 2.5], [2.56, 2.85], [2.95, 3.28], [3.37, 3.67], [3.8, 4.13]] },
 ];
-const PRINT_CAP = 0.47, PRINT_FACE = '500 100px Jost', HYPHEN = [-0.67, -0.46, -5.195, 0.062];
+const PRINT_CAP = 0.47, PRINT_FACE = '500 100px Jost', HYPHEN = [-0.67, -0.46, -5.195, 0.062];   // [R] cap height; the hyphen's x0, x1, y, thickness
 
 function jost(x, ch, x0, x1, y0, cap) {
   x.save();
@@ -137,7 +139,7 @@ function paint(x, size, c, grain, grainAlpha) {
     // 20 to 40 have their tops toward the centre, the others outward
     onCircle(x, RING_NUM.r, m * 6, () => row(x, t, [...t].map(d => RING_NUM.width[d]), [RING_NUM.gap[t[0]] ?? RING_NUM.usual], RING_NUM.cap, RING_NUM.w), m >= 20 && m <= 40);
   }
-  x.strokeStyle = c.ink;
+  x.strokeStyle = c.ink;   // [R] middle radius 15.625, 0.35 high, 0.055 thick
   for (const e of EDGE) onCircle(x, 15.625, e.deg, () => row(x, e.text, e.widths, e.widths.slice(1).map(() => e.gap), 0.35, 0.055), true);
   x.fillStyle = c.ink;
   for (const p of PRINT) [...p.text].forEach((ch, i) => jost(x, ch, ...p.at[i], p.y0, PRINT_CAP));
@@ -229,8 +231,7 @@ function windowLoop(t) {
 
 function buildPlate() {
   const m = mesher(planar), z = D.dialZ, floor = z - SINK;
-  // edges facing 12 catch the light, edges facing 6 lie in shade
-  const edge = (n) => 1 + (n[1] > 0 ? 0.3 : -0.3) * n[1];   // the shaded edge is lifted: unlit metal alone goes near black
+  const edge = (n) => 1 + (n[1] > 0 ? 0.3 : -0.8) * n[1];   // both edges are lifted: the lower one to the maker's white, the shaded upper one from the near black of unlit metal
   const wide = LINES.filter(isWide), full = wide.filter(k => !STOPS[k]);
   const bounds = [null, ...full, null], hole = windowLoop(0);
   for (let i = 1; i < bounds.length; i++) {
@@ -247,7 +248,7 @@ function buildPlate() {
   m.band(s0, floor, s1, D.ringZ - 0.03, -1, 0.93); m.band(s1, D.ringZ - 0.03, s2, D.ringZ, -1, 1.06);
   m.face(outer, [s2], D.ringZ);
   // the window: a bevel, a small step, a bevel, then the upright wall down past the disc
-  const steps = [[0, 0], [0.56, -0.08], [0.62, -0.13], [1, -0.2]];
+  const steps = [[0, 0], [0.56, -0.08], [0.62, -0.13], [1, -0.2]];   // [share of the way in, height]: line seen at 0.6 [R], heights [E]
   const cut = (n) => 0.9 + (n[1] > 0 ? 0.24 : 0.12) * n[1];
   for (let i = 1; i < steps.length; i++) m.band(windowLoop(steps[i - 1][0]), z + steps[i - 1][1], windowLoop(steps[i][0]), z + steps[i][1], -1, cut);
   m.band(windowLoop(1), z - 0.2, windowLoop(1), DISC_Z - 0.1, -1, 0.72);
@@ -291,7 +292,7 @@ function buildDate(M, own) {
   return { mesh, widest };
 }
 
-/** Markers: [half width, r] of the prism's foot and top, and of the lume let into it [R, rect.png]. */
+/** Markers: [half width, r] of the prism's foot and top, and of the lume let into it [R, rect.png]; wall, the upright foot under the bevels, and sunk, the lume's depth [E]. */
 const MARK = { foot: [[0.335, D.markerR0], [0.925, D.markerR1]], top: [[0.225, D.markerR0 + 0.28], [0.71, D.markerR1 - 0.02]], wall: 0.12,
   lume: { r1: 14.31, w1: 0.425, r0: 11.9, w0: 0.14 }, sunk: 0.05 };
 function marker(tops, sides, lume, deg) {
@@ -310,7 +311,7 @@ function marker(tops, sides, lume, deg) {
   lume.face(pad, [], D.markerTop - MARK.sunk);
 }
 /** An applied mark: flat brushed top, a narrow polished bevel, upright polished sides. */
-const LOGO_TOP = D.dialZ + 0.3, LOGO_BEVEL = 0.025;
+const LOGO_TOP = D.dialZ + 0.3, LOGO_BEVEL = 0.025;   // [E]
 function applied(tops, sides, shape, dy) {
   const move = (l, ccw) => { const p = l.map(([x, y]) => [x, y + dy]); return (polyArea(p) > 0) === ccw ? p : p.reverse(); };
   const outer = move(shape.outline, true), holes = shape.holes.map(h => move(h, false));
@@ -338,7 +339,7 @@ export async function buildDial({ M, F, renderer, report }) {
 
   // --- the painted canvases
   const inked = performance.now(), size = Math.min(4096, renderer.capabilities.maxTextureSize), low = Math.min(2048, size);
-  const grey = (v) => { const e = Math.min(255, Math.round(v)); return `rgb(${e},${e},${e})`; };
+  const grey = (v) => { const e = Math.min(255, Math.round(v)); return `rgb(${Math.round(e * COOL)},${e},${e})`; };
   const canvas = (n, c, seed, alpha, srgb) => {
     const { c: cv, x } = mmCanvas(n, HALF);
     paint(x, n, c, noiseTile(512, seed), alpha);
@@ -353,7 +354,13 @@ export async function buildDial({ M, F, renderer, report }) {
   // --- plate and ring
   // Part metal, part pale lacquer: all metal goes grey when tipped, none of it goes chalky.
   const silver = new THREE.MeshPhysicalMaterial({ map, vertexColors: true, bumpMap: surface, bumpScale: 0.6, roughnessMap: surface, roughness: 1, metalnessMap: surface, metalness: 1 });
-  calm(silver, 0.15, 'silver'); own.push(silver);
+  // The studio's soft boxes reach the metal through its reflections, which calm() leaves alone: held softly under a ceiling,
+  // or the whole field burns to white where it mirrors the key box (from 30 to the right and 30 below).
+  silver.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+  { vec3 g = reflectedLight.indirectSpecular; reflectedLight.indirectSpecular *= ${GLINT} / (${GLINT} + max(g.r, max(g.g, g.b))); }`);
+  };
+  calm(silver, 0.15, 'silver-held'); own.push(silver);
   const plate = buildPlate();
   add(plate.geometry(), silver, 'plate');
 
@@ -378,11 +385,11 @@ export async function buildDial({ M, F, renderer, report }) {
   // --- the rehaut
   const room = makeRoom(renderer, rehautLight), steel = M.brushed.clone();
   Object.assign(steel, { envMap: room.texture, envMapIntensity: 1, roughness: 0.42 });
-  steel.color.set(0xd8d5d1);
+  steel.color.set(0xcfd1d2);
   calm(steel, 0.1, 'rehaut'); own.push(steel);
   const wall = []; for (let i = 0; i <= 6; i++) wall.push([D.rehautR + (D.ringR - D.rehautR) * i / 6, D.rehautZ + (D.ringZ - D.rehautZ) * i / 6]);
   // over its top edge a small lip and a ledge out into the bezel's wall: without them the page shows through the gap
-  const lip = [[D.bezelInnerR + 0.05, D.rehautZ - 0.03], [D.rehautR + 0.09, D.rehautZ - 0.01]], round = [[D.rehautR + 0.09, D.rehautZ - 0.01], [D.rehautR + 0.055, D.rehautZ + 0.02], [D.rehautR + 0.02, D.rehautZ + 0.015], wall[0]];
+  const lip = [[D.bezelInnerR + 0.2, D.rehautZ - 0.03], [D.rehautR + 0.09, D.rehautZ - 0.01]], round = [[D.rehautR + 0.09, D.rehautZ - 0.01], [D.rehautR + 0.055, D.rehautZ + 0.02], [D.rehautR + 0.02, D.rehautZ + 0.015], wall[0]];
   add(lathe([lip, round, [...wall, [D.ringR, D.ringZ - 0.2]]], { segs: 180, tile: 4 }), steel, 'rehaut');
 
   // --- checks and report
