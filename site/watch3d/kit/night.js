@@ -221,8 +221,10 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     }
   }
   const size = new THREE.Vector2();
-  /** Draws the halo over the frame just drawn. Called after the scene's own render, only while the level is above 0. */
-  function halo() {
+  /** Draws the halo over the frame just drawn. Called after the scene's own render, only while the level is above 0.
+   *  paint, if given, draws the lume into the target it is handed, in place of the scene seen by the camera (kit/bench.js,
+   *  which has several watches in one picture). */
+  function halo(paint) {
     if (level === 0 || !watch || !watch.meshes.length) return;
     if (!glow) glow = makeGlow();
     renderer.getDrawingBufferSize(size);
@@ -241,7 +243,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
         mesh.material = Array.isArray(g) ? g.map((x, i) => x || mesh.material[i]) : g;
       }
       renderer.setRenderTarget(glow.source);
-      renderer.render(scene, camera);
+      if (paint) paint(glow.source); else renderer.render(scene, camera);
     } finally {
       for (let i = 0; i < watch.meshes.length; i++) { const mesh = watch.meshes[i][0]; mesh.material = worn[2 * i]; mesh.visible = worn[2 * i + 1]; }
     }

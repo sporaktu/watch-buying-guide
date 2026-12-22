@@ -22,7 +22,7 @@ const NEAREST = 30, FARTHEST = 520;
 // a large high-density screen in full screen does not swamp the graphics card. The masthead's stage (400 px square)
 // is far under the budget, so there it is the device's pixel ratio capped at 2, as it always was.
 const MAX_RATIO = 2, PIXEL_BUDGET = 3840 * 2160;
-function pixelRatioFor(w, h) {
+export function pixelRatioFor(w, h) {
   const dpr = Math.min(window.devicePixelRatio || 1, MAX_RATIO);
   return w > 0 && h > 0 ? Math.min(dpr, Math.sqrt(PIXEL_BUDGET / (w * h))) : dpr;
 }
@@ -38,7 +38,7 @@ const VIEWS = {
 };
 
 /** The textures a material holds: its own maps, and those in a ShaderMaterial's uniforms (a value or an array). */
-function texturesOf(m) {
+export function texturesOf(m) {
   const found = [];
   for (const v of Object.values(m)) if (v && v.isTexture) found.push(v);
   if (m.uniforms) {
@@ -107,7 +107,7 @@ function viewsFault(views) {
 }
 
 /** A watch's about.options, read by kit/options.js; null when it has none. Throws on one that is not sound. */
-function optionsOf(about) {
+export function optionsOf(about) {
   if (about.options == null) return null;
   if (about.straps != null) throw new Error('about has both options and straps; a strap belongs in the options, as an axis');
   try { return readOptions(about.options); } catch (err) { throw new Error(`about.options: ${err && err.message}`); }
@@ -115,7 +115,7 @@ function optionsOf(about) {
 
 /** Wall-clock source. A time of 'HH:MM:SS' pins it, so screenshots are comparable, on today's date or on date
  *  ('YYYY-MM-DD'), both in the machine's local time zone. */
-function makeClock(time, date) {
+export function makeClock(time, date) {
   if (!time) return () => new Date();
   const [h, m, s] = String(time).split(':').map(Number);
   const fixed = new Date();
@@ -123,6 +123,63 @@ function makeClock(time, date) {
   fixed.setHours(h || 0, m || 0, s || 0, 0);
   // A new Date each frame, so a watch that changes the one it is given (to show another zone, say) cannot move the clock.
   return () => new Date(fixed.getTime());
+}
+
+// ---- What the compare view (kit/bench.js) shares with the stage ----------------------------------------------------------
+
+/** The kit's three lamps, put in the scene, and how each is set: a watch's about.light, the display case and the night
+ *  change them, and unload() puts this back. */
+export function makeLamps(scene, shadowSize) {
+  // A key lamp for cast shadows (hands on the dial, bezel on the case) and for the sunray sweep.
+  const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
+  key.position.set(-70, 85, 100);
+  key.castShadow = true;
+  key.shadow.mapSize.set(shadowSize, shadowSize);
+  const sc = key.shadow.camera;
+  sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 20; sc.far = 320;
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.03;
+  key.shadow.radius = 2.2;
+  key.target.position.set(0, -4, -22);
+  scene.add(key, key.target);
+  const rim = new THREE.DirectionalLight(0xdde8ff, 0.9);
+  rim.position.set(95, 20, 50);
+  scene.add(rim);
+  const back = new THREE.DirectionalLight(0xe8eeff, 1.1);
+  back.position.set(-45, 45, -95);
+  scene.add(back);
+  const lamps = { key, rim, back }, kitLight = {};
+  for (const [k, l] of Object.entries(lamps)) kitLight[k] = { strength: l.intensity, position: l.position.clone(), color: l.color.clone() };
+  return { lamps, kitLight };
+}
+
+/** The crystal only adds its reflections to what is behind it. On a transparent canvas it must not add to the alpha as
+ *  well, or the glass shows as an opaque dark shape wherever the page, not the watch, is behind it. */
+export function clearGlass(M) {
+  for (const glass of [M.crystal, M.crystalInner]) {
+    glass.blending = THREE.CustomBlending;
+    glass.blendEquation = THREE.AddEquation;
+    glass.blendSrc = THREE.SrcAlphaFactor; glass.blendDst = THREE.OneFactor;
+    glass.blendSrcAlpha = THREE.ZeroFactor; glass.blendDstAlpha = THREE.OneFactor;
+  }
+}
+
+/** Free a watch's geometries, and every material and texture of it that is not in `shared`, the kit's own; then
+ *  call its own dispose(), for what the stage cannot find. */
+export function freeGroup(group, shared, own) {
+  group.removeFromParent();
+  const seen = new Set();
+  const drop = (x) => { if (x && typeof x.dispose === 'function' && !seen.has(x) && !shared.has(x)) { seen.add(x); x.dispose(); } };
+  group.traverse((o) => {
+    drop(o.geometry);
+    for (const m of [].concat(o.material || [])) {
+      for (const t of texturesOf(m)) drop(t);
+      drop(m);
+    }
+  });
+  if (typeof own === 'function') {
+    try { own(); } catch (err) { console.error('The 3D watch threw while releasing what it made.', err); }
+  }
 }
 
 /**
@@ -168,6 +225,8 @@ function makeClock(time, date) {
  *        onWrist: called with { on, mm, stop, skin, ring } when the reader goes in or out of that view, or changes any of them
  *        wristLook: { skin, ring }, the arm's skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left
  *                out, what this device last had
+ *        onCompare: called when the reader presses the Compare button or C, to open the compare view (kit/compare.js). The
+ *                button is there only when this is given
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out
  *
@@ -449,26 +508,7 @@ export async function mount(container, options = {}) {
     controls.zoomSpeed = 0.9;
     controls.enablePan = false;
 
-    // A key lamp for cast shadows (hands on the dial, bezel on the case) and for the sunray sweep.
-    const key = new THREE.DirectionalLight(0xfff4e6, 2.3);
-    key.position.set(-70, 85, 100);
-    key.castShadow = true;
-    key.shadow.mapSize.set(shadowSize, shadowSize);
-    const sc = key.shadow.camera;
-    sc.left = -75; sc.right = 75; sc.top = 75; sc.bottom = -75; sc.near = 20; sc.far = 320;
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.03;
-    key.shadow.radius = 2.2;
-    key.target.position.set(0, -4, -22);
-    scene.add(key, key.target);
-    const rim = new THREE.DirectionalLight(0xdde8ff, 0.9);
-    rim.position.set(95, 20, 50);
-    scene.add(rim);
-    const back = new THREE.DirectionalLight(0xe8eeff, 1.1);
-    back.position.set(-45, 45, -95);
-    scene.add(back);
-    // The kit's own light, which a watch's about.light adjusts and unload() puts back.
-    const lamps = { key, rim, back };
+    const { lamps, kitLight } = makeLamps(scene, shadowSize), { key } = lamps;
     // Night (kit/night.js): the lamps, studio and clear colour dimmed, the lume glowing. Off (level 0) it changes nothing.
     const night = makeNight({ renderer, scene, camera, lamps });
     undo.push(() => night.dispose());
@@ -480,8 +520,6 @@ export async function mount(container, options = {}) {
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
     const dayRoom = scene.environment;
-    const kitLight = {};
-    for (const [k, l] of Object.entries(lamps)) kitLight[k] = { strength: l.intensity, position: l.position.clone(), color: l.color.clone() };
     function light(a) {
       const shop = display.on ? LIGHT : null;
       for (const [k, l] of Object.entries(lamps)) {
@@ -502,14 +540,7 @@ export async function mount(container, options = {}) {
     }
 
     const M = makeMaterials(renderer);
-    // The crystal only adds its reflections to what is behind it. On a transparent canvas it must not add to the
-    // alpha as well, or the glass shows as an opaque dark shape wherever the page, not the watch, is behind it.
-    for (const glass of [M.crystal, M.crystalInner]) {
-      glass.blending = THREE.CustomBlending;
-      glass.blendEquation = THREE.AddEquation;
-      glass.blendSrc = THREE.SrcAlphaFactor; glass.blendDst = THREE.OneFactor;
-      glass.blendSrcAlpha = THREE.ZeroFactor; glass.blendDstAlpha = THREE.OneFactor;
-    }
+    clearGlass(M);
     undo.push(() => { M.brushN.dispose(); M.brushC.dispose(); });
     // The kit's own materials and textures, and the studio: kept when a watch is freed, so the next one can use them.
     const shared = new Set([scene.environment]);
@@ -948,6 +979,7 @@ export async function mount(container, options = {}) {
       previous: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7',
       options: 'M4 7h8M17 7h3M4 17h3M12 17h8M14.500 4.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5zM9.500 14.500a2.500 2.500 0 1 0 0 5a2.500 2.500 0 1 0 0-5z',
       share: 'M12 3v12M7.500 7.500L12 3l4.500 4.500M5 13v7h14v-7',
+      compare: 'M7 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM17 7.500a4.500 4.500 0 1 0 0 9a4.500 4.500 0 1 0 0-9zM5 7.500V3.500h4v4M5 16.500v4h4v-4M15 7.500V3.500h4v4M15 16.500v4h4v-4',
     };
     const SOLID = new Set(['turn', 'stop', 'moon']);
     const drawing = (name) => `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke-width="1.8" stroke-linecap="square" ${SOLID.has(name) ? 'fill="currentColor"' : 'fill="none" stroke="currentColor"'}><path d="${ICONS[name]}"/></svg>`;
@@ -992,6 +1024,8 @@ export async function mount(container, options = {}) {
       { id: 'night', keys: ['n'], hint: 'N', act: () => { setNight(!night.on); told(); }, state: () => night.on,
         off: { icon: 'moon', label: 'Night', title: 'Night: the lume in the dark', name: 'Night view' },
         on: { icon: 'sun', label: 'Day', title: 'Day: back to the light', name: 'Day view' } },
+      typeof options.onCompare === 'function' && { id: 'compare', keys: ['c'], hint: 'C', act: () => options.onCompare(),
+        icon: 'compare', label: 'Compare', title: 'Compare with other watches' },
       full.able && { id: 'full', keys: ['f'], hint: 'F', always: () => full.on, act: () => setFull(!full.on), state: () => full.on,   // F still leaves while the next watch builds
         off: { icon: 'full', label: 'Full screen', title: 'Full screen' },
         on: { icon: 'exit', label: 'Exit full screen', title: 'Exit full screen', hint: 'F or Esc' } },
@@ -1583,23 +1617,6 @@ export async function mount(container, options = {}) {
       if (ready && !disposed && typeof options.onLost === 'function') options.onLost();
     });
 
-    /** Free a watch's geometries, and every material and texture of it that is not one of the kit's shared ones; then
-     *  call its own dispose(), for what the stage cannot find. */
-    function free(group, own) {
-      group.removeFromParent();
-      const seen = new Set();
-      const drop = (x) => { if (x && typeof x.dispose === 'function' && !seen.has(x) && !shared.has(x)) { seen.add(x); x.dispose(); } };
-      group.traverse((o) => {
-        drop(o.geometry);
-        for (const m of [].concat(o.material || [])) {
-          for (const t of texturesOf(m)) drop(t);
-          drop(m);
-        }
-      });
-      if (typeof own === 'function') {
-        try { own(); } catch (err) { console.error('The 3D watch threw while releasing what it made.', err); }
-      }
-    }
     // The watch's copies of the kit's materials, used on its meshes or not (their textures are the kit's and stay).
     function dropCopies(made) {
       for (const m of made || []) { try { m.dispose(); } catch (e) { /* freed already */ } }
@@ -1608,7 +1625,7 @@ export async function mount(container, options = {}) {
       if (held) { held = null; controls.enabled = true; }
       canvas.style.cursor = 'grab';
       canvas.setAttribute('aria-label', UNNAMED);
-      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } free(was.group, was.dispose); dropCopies(was.copies); }
+      if (current) { const was = current; current = null; releaseWatch = null; night.adopt(null); display.bare(); if (wrist) { wrist.bare(); wrist.unfit(); } freeGroup(was.group, shared, was.dispose); dropCopies(was.copies); }
       views = worn ? wrist.views : VIEWS;
       keepOut.makeEmpty(); measured = false;
       restoreSettings();
@@ -1675,7 +1692,7 @@ export async function mount(container, options = {}) {
       const own = built && typeof built.dispose === 'function' ? () => built.dispose() : null;
       // Frees what the build made when it is not to be shown: its group, its own dispose(), the material copies.
       const discard = () => {
-        if (group) free(group, own);
+        if (group) freeGroup(group, shared, own);
         else if (own) { try { own(); } catch (e) { console.error('The 3D watch threw while releasing what it made.', e); } }
         dropCopies(copies.made);
         restoreSettings();

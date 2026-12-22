@@ -1,0 +1,62 @@
+// The real watches' sizes in millimetres, for the labels in the compare view (kit/compare.js): the case's diameter without
+// the crown, the thickness over all, and lug to lug. From each watch's research file and dims.js; a figure those do not
+// give is left out. M the maker's, P press, R read off a picture. Two builds of one real watch carry the same figures.
+export const SIZES = {
+  'alpine-eagle-41': { diameter: 41, thickness: 9.7, lugToLug: 47 },   // M M P
+  'anordain-model-1-plum-fume': { diameter: 41, thickness: 11, lugToLug: 50 },   // M M M
+  'anordain-model-1-porcelain': { diameter: 38, thickness: 11, lugToLug: 46 },   // M M M
+  'aqua-terra-41': { diameter: 41, thickness: 13.26, lugToLug: 47.91 },   // M M M
+  'baltic-aquascaphe-blue-gilt': { diameter: 39, thickness: 13, lugToLug: 47 },   // M M M
+  'black-bay-58-gmt': { diameter: 39, thickness: 12.8, lugToLug: 47.8 },   // M P P
+  'black-bay-chrono': { diameter: 41, thickness: 14.4, lugToLug: 49.9 },   // P P P
+  'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
+  'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
+  'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
+  'damasko-dk36-2': { diameter: 40, thickness: 12.3, lugToLug: 48.6 },   // M M M
+  'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P
+  'datejust-36-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // M P P
+  'datejust-41-126300': { diameter: 41, thickness: 11.6, lugToLug: 47.5 },   // M P P
+  'doxa-sub-300-aquamarine': { diameter: 42.5, thickness: 13.4, lugToLug: 45 },   // M M M
+  'explorer': { diameter: 36, thickness: 11.6, lugToLug: 43 },   // M P P
+  'explorer-ii-226570': { diameter: 42, thickness: 12.5, lugToLug: 50 },   // M P P
+  'farer-pembroke-iii': { diameter: 40, thickness: 11.7, lugToLug: 44 },   // M M M
+  'farer-resolute-iii': { diameter: 39, thickness: 11.8, lugToLug: 45 },   // M M M
+  'formex-aria': { diameter: 40, thickness: 6.9, lugToLug: 45.45 },   // M M M
+  'formex-essence-39-white': { diameter: 39, thickness: 10, lugToLug: 45.5 },   // M M M; two reviews measured 10.5 thick
+  'glashutte-original-seaq': { diameter: 39.5, thickness: 12.15, lugToLug: 47.5 },   // M M P
+  'gmt-master-ii': { diameter: 40, thickness: 12, lugToLug: 48 },   // P P P
+  'gmt-master-ii-126720vtnr': { diameter: 40, thickness: 12, lugToLug: 48 },   // M P P
+  'grand-seiko-snowflake': { diameter: 41, thickness: 12.5, lugToLug: 49 },   // M M M
+  'gs-lake-suwa': { diameter: 40, thickness: 11.8, lugToLug: 47.9 },   // M M M
+  'gshock-gm2110d-navy': { diameter: 44.4, thickness: 11.8, lugToLug: 49.3 },   // M M M
+  'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
+  'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
+  'jlc-master-control-chronograph-calendar': { diameter: 40, thickness: 12.05, lugToLug: 47 },   // M M P
+  'jlc-master-control-chronometre-date': { diameter: 38, thickness: 8.4, lugToLug: 41.8 },   // M M R (press says about 45, over the first links)
+  'navitimer': { diameter: 41, thickness: 13.6, lugToLug: 47 },   // M M P
+  'nomos-ludwig-38-enamel': { diameter: 37.5, thickness: 6.7, lugToLug: 47.5 },   // M M M; ref. 237, with the glass back, is 6.8
+  'octo-finissimo': { diameter: 40, thickness: 6.4, lugToLug: 46 },   // M M P
+  'oris-pointer-date-473': { diameter: 38, thickness: 12.7, lugToLug: 45.5 },   // M P P
+  'oris-propilot-x-115': { diameter: 44, thickness: 12.5, lugToLug: 51.6 },   // M P P
+  'oris-propilot-x-kermit': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
+  'oyster-perpetual-124300': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
+  'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
+  'oyster-perpetual-41-sonnet': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
+  'oyster-perpetual-41-sonnet56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // P P P
+  'pelagos-39': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
+  'portugieser-automatic-42': { diameter: 42.4, thickness: 13 },   // M M; lug to lug: a review's 48 and the maker's pictures' 52 disagree
+  'portugieser-chrono': { diameter: 41, thickness: 13.1, lugToLug: 47 },   // P P P
+  'ranger-79950': { diameter: 39, thickness: 12, lugToLug: 47 },   // M M P
+  'royal-oak-jumbo': { diameter: 39, thickness: 8.1 },   // M M
+  'royal-oak-jumbo-gold': { diameter: 39, thickness: 8.1 },   // M M
+  'seamaster-007': { diameter: 42, thickness: 13.48, lugToLug: 49.6 },   // M M M
+  'serica-6190-commando': { diameter: 38, thickness: 10.4, lugToLug: 46.5 },   // M M M
+  'serica-8315': { diameter: 39, thickness: 12.3, lugToLug: 46.5 },   // M M M
+  'sinn-104': { diameter: 41, thickness: 11.9, lugToLug: 46.5 },   // M M M
+  'sinn-556-i': { diameter: 38.5, thickness: 11, lugToLug: 45.5 },   // M M P
+  'sinn-903-jubilaeum': { diameter: 41, thickness: 14.5, lugToLug: 48.5 },   // M M M
+  'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
+  'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
+  'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
+  'yacht-master': { diameter: 40, thickness: 11.6, lugToLug: 47.1 },   // M P P
+};
