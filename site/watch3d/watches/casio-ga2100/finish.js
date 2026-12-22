@@ -19,10 +19,10 @@ export const COL = {
   print: '#a3a6b2',        // G-SHOCK and CASIO on the dial [R]
   printDim: '#8b8e9a',     // WR 20BAR, DST, HND, MUTE ALM SIG, the days [R]
   hand: '#060708',         // the hands' frames: gloss black
-  lume: '#b4c0b6',         // the hands' panels by day [R]
+  lume: '#929d94',         // the hands' panels by day [R]
   dayHand: '#7f8d94',      // the day hand's middle facet [R]
   lcd: '#17171c',          // the display's ground: reversed, light on dark [R]
-  lcdInk: '#c3cbc6',       // its digits [R]
+  lcdInk: '#9ba39e',       // its digits [R]
   glow: '#8df0b0',         // the lume at night: inferred
 };
 /** The light: a white-blue LED behind the display and one under the ring between 4 and 5 [M, CATALOG light picture]. */

@@ -81,7 +81,7 @@ export const D = {
   // --- the hands (hands.js), lengths from the axis. Outlines are [half width, distance]
   hour: { z: 6.95, t: 0.22, tip: 8.1, shoulder: 6.35, half: 1.17, tail: 4.85 },      // [D, R]
   minute: { z: 7.5, t: 0.22, tip: 12.17, shoulder: 10.85, half: 0.8, tail: 4.85 },   // [D, R]
-  tailHalf: 1.35,       // [R] the broad tails
+  tailHalf: 1.4,        // [R] the broad tails
   capR: 1.12, capTop: 8.15,     // [D, E]
   dayHand: { z: 5.75, top: 6.55, tip: 3.3, tail: 2.85, tipHalf: 0.45, tailHalf: 1.6 },   // [D]
 
