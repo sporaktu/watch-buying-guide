@@ -10,6 +10,10 @@
 // white, so the light is held back smoothly from KNEE up and never passes TOP. That is done before the colour of the steel
 // and its scratches is counted, so the grain shows on the brightest face too.
 //
+// Close up, the light on one scratch is a line far thinner than a pixel. Read at one point a pixel it is caught in one row
+// and missed in the next, and the grain breaks up into rows of dots. So GRAIN takes the scratches' slope over the whole
+// pixel, and WIDEN gives the slopes it averaged away back as a wider streak: the line stays whole, and as bright in all.
+//
 // It is a class and not an onBeforeCompile, because watches copy the kit's steel and put an onBeforeCompile of their own
 // on the copy; a copy of this one stays brushed. The shader's own text is changed once, behind BRUSHED_ROOM, so every
 // other material is drawn as before. If a new three.js words that line differently, steel falls back to the matt look and
@@ -26,7 +30,35 @@ const taps = Array.from({ length: TAPS }, (_, i) => {
   return [at((i + 0.5) / TAPS), at(Math.min((i + 1) / TAPS, 0.97)) - at(Math.max(i / TAPS, 0.03))];
 });
 
+// The slope runs across the grain, so it is read along the one direction on the screen in which the grain changes fastest:
+// five points, half a pixel apart, the middle one counting most.
+const GRAIN = `
+#if defined( BRUSHED_ROOM ) && defined( USE_NORMALMAP_TANGENTSPACE )
+	{
+		vec2 px = dFdx( vNormalMapUv ), py = dFdy( vNormalMapUv ), rise = vec2( px.y, py.y );
+		vec2 pixel = ( px * rise.x + py * rise.y ) / max( length( rise ), 1e-9 );
+		vec4 sum = vec4( 0.0 );
+		for ( int i = - 2; i <= 2; i ++ ) {
+			vec3 grain = texture2D( normalMap, vNormalMapUv + pixel * 0.5 * float( i ) ).xyz * 2.0 - 1.0;
+			vec2 slope = grain.xy / max( grain.z, 0.05 ) * normalScale;
+			sum += vec4( slope, slope.y * slope.y, 1.0 ) * ( 3.0 - abs( float( i ) ) );
+		}
+		sum /= sum.w;
+		normal = normalize( tbn * vec3( sum.xy, 1.0 ) );
+		brushedSpread = max( sum.z - sum.y * sum.y, 0.0 );
+	}
+#endif
+`;
+const WIDEN = `
+#if defined( BRUSHED_ROOM ) && defined( USE_ANISOTROPY )
+	material.alphaT = min( sqrt( pow2( material.alphaT ) + 2.0 * brushedSpread ), 1.0 );
+#endif
+`;
+
 const PARS = `
+#ifdef BRUSHED_ROOM
+	float brushedSpread = 0.0;   // the variance of the scratches' slopes inside this pixel
+#endif
 #if defined( BRUSHED_ROOM ) && defined( USE_ENVMAP ) && defined( USE_ANISOTROPY )
 	const vec2 BRUSHED_TAPS[ ${TAPS} ] = vec2[ ${TAPS} ]( ${taps.map(t => `vec2( ${t[0].toFixed(5)}, ${t[1].toFixed(5)} )`).join(', ')} );
 	vec3 getBrushedRadiance( const in vec3 viewDir, const in vec3 normal, const in PhysicalMaterial m ) {
@@ -70,6 +102,8 @@ if (chunk.lights_fragment_maps.includes(CALL)) {
 			${CALL}
 		#endif`);
   chunk.lights_physical_pars_fragment += PARS;
+  chunk.normal_fragment_maps += GRAIN;
+  chunk.lights_physical_fragment += WIDEN;
   chunk.lights_fragment_end += HOLD;
 } else console.warn('watch3d: this three.js reads the room for anisotropic metal in another way; brushed steel is drawn matt (kit/brushed.js)');
 
