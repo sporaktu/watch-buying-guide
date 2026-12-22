@@ -112,6 +112,7 @@ of the clasp.
 - The rim round the ends of the links shows several small glints in the display case, where photographs show one long one.
 - The clasp is 18.5 wide over its pin ends, 18.3 on the maker's picture: the flanks are a little domed and the pins stand proud.
 - From very near (40 mm) in the studio light, the brushed sliver of the case under the bezel beside 3 o'clock shows small light and dark patches.
+- Without WebGL (`&gl=0`) the flat dial shows the date baked into the still, 26, not today's.
 - The graphics card of the PC this was made on now and then leaves a part out of one frame, on this watch and on others (a check of 80
   frames found it on the Black Bay 58 GMT too). The cause was not found.
 
