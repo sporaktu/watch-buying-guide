@@ -29,6 +29,31 @@ export function smooth(p, loop = false, k = 5) {
   if (!loop) out.push(p[n - 1]);
   return out;
 }
+/**
+ * Two outlines that cross made one: b added to a, or with `cut` bitten out of it. Walks along a from a corner outside b and
+ * changes over at every crossing, so the answer is the one outline that corner lies on.
+ */
+export function splice(a, b, cut = false) {
+  const area = (l) => l.reduce((s, p, i) => { const q = l[(i + 1) % l.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
+  const way = (l, up) => (area(l) > 0 === up ? l : l.slice().reverse()), L = [way(a, true), way(b, !cut)];
+  const meet = (p, q, r, s) => {                          // how far along pq and rs they cross
+    const dx = q[0] - p[0], dy = q[1] - p[1], ex = s[0] - r[0], ey = s[1] - r[1], d = dx * ey - dy * ex;
+    return d ? [((r[0] - p[0]) * ey - (r[1] - p[1]) * ex) / d, ((r[0] - p[0]) * dy - (r[1] - p[1]) * dx) / d] : [-1, -1];
+  };
+  let on = 0, i = L[0].findIndex((p) => !inside(L[1], p)), from = 0;
+  const start = i, out = [L[0][i]];
+  for (let guard = 0; guard < 2 * (a.length + b.length); guard++) {
+    const l = L[on], m = L[1 - on], p = l[i], q = l[(i + 1) % l.length];
+    let best = null;
+    for (let j = 0; j < m.length; j++) { const [t, u] = meet(p, q, m[j], m[(j + 1) % m.length]); if (t > from + 1e-9 && t < 1 && u >= 0 && u < 1 && (!best || t < best[0])) best = [t, u, j]; }
+    if (best) { out.push([p[0] + (q[0] - p[0]) * best[0], p[1] + (q[1] - p[1]) * best[0]]); on = 1 - on; i = best[2]; from = best[1]; continue; }
+    i = (i + 1) % l.length; from = 0;
+    if (on === 0 && i === start) return out;
+    out.push(q);
+  }
+  throw new Error('movement: two outlines do not join');
+}
+export const inside = (l, [x, y]) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i][1] > y) !== (l[j][1] > y) && x < (l[j][0] - l[i][0]) * (y - l[i][1]) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
 
 // ---- the fan stripes. Both fans are thirty to the turn. Seen from its centre a stripe's edge lies at
 //   angle = its own + a (r - r0) + b (r - r0)^2 degrees

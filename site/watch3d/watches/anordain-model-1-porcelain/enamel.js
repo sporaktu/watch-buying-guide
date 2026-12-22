@@ -13,8 +13,8 @@
 //     top(r)      height of the glass's surface; the mesh is turned from it
 //     thick       [a, b, c]: the glass's depth in mm at a share q = r / R of the radius is a + b q^2 + c q^6
 //     absorb      [r, g, b] per mm
-//     base        { color, metal: true|false, roughness, relief?: texture, reliefMm, reliefTurn } relief: slopes in r and g and height
-//                 (mm) in b, half floats, tiling every reliefMm
+//     base        { color, metal: true|false, roughness, relief?: texture, reliefMm, reliefUp } relief: slopes in r and g and height
+//                 (mm) in b, half floats, tiling every reliefMm; reliefUp: how much of both to use
 //     peel        { texture, mm, amount }: the slight waves of a fired surface, the same kind of map
 //     art         canvas, square, mapR mm from its middle to its edge: how much print covers each point (its red)
 //     print       { color, metal, roughness, coat, height, edge }: height mm of the raised print; edge mm its sides are rounded over; coat 0..1 how glassy it is;
@@ -115,7 +115,7 @@ const TRACE = `
   float qq = dot( hit, hit ) / ( discR * discR );
   vec2 fall = hit * ( 2.0 * depth.y + 6.0 * depth.z * qq * qq ) / ( discR * discR );
   #ifdef RELIEF
-    fall -= texture2D( reliefMap, hit / reliefIs.x ).rg * reliefIs.y;
+    fall -= texture2D( reliefMap, hit / reliefIs.x, - 0.8 ).rg * reliefIs.y;       // a step sharper than usual, or the flashes melt away with distance
   #endif
   // a slope under glass throws the light off its way half as much again, as it leaves the glass
   vec3 floorUp = normalize( vec3( up.xy + fall * 1.5, up.z ) );
@@ -145,7 +145,7 @@ export function makeEnamel(spec) {
     inkIs: { value: new THREE.Vector4(print.metal, print.roughness, print.coat, print.shade) }, inkRise: { value: new THREE.Vector2(print.height, print.edge) },
     baseIs: { value: new THREE.Vector2(base.metal ? 1 : 0, base.roughness) },
   };
-  if (base.relief) { material.defines = { ...material.defines, RELIEF: 1 }; Object.assign(uniforms, { reliefMap: { value: base.relief }, reliefIs: { value: new THREE.Vector2(base.reliefMm, base.reliefTurn ?? 1) } }); own.push(base.relief); }
+  if (base.relief) { material.defines = { ...material.defines, RELIEF: 1 }; Object.assign(uniforms, { reliefMap: { value: base.relief }, reliefIs: { value: new THREE.Vector2(base.reliefMm, base.reliefUp ?? 1) } }); own.push(base.relief); }
   own.push(peel.texture);
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, uniforms);

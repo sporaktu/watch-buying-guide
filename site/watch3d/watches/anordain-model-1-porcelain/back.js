@@ -67,6 +67,17 @@ function sheetFor(r0, r1) {
     uv: (q, a, r, t) => { t[0] = ((-a - begin(q)) / TAU * round + LEAD) / w; t[1] = 1 - (q * rows + (top * BRUSH_TILE / S - r) * per) / (3 * rows); } };
 }
 
+/** Box blurs of a w by h field along and across, one after the other: they turn a cut's edge into a slope and its floor into a trough. */
+export function soften(d, w, h, radii) {
+  const t = new Float32Array(w * h);
+  for (const n of radii) {
+    const k = 1 / (2 * n + 1);
+    for (let y = 0; y < h; y++) { const o = y * w; let s = d[o] * n; for (let i = 0; i <= n; i++) s += d[o + i]; for (let i = 0; i < w; i++) { t[o + i] = s * k; s += d[o + Math.min(w - 1, i + n + 1)] - d[o + Math.max(0, i - n)]; } }
+    for (let i = 0; i < w; i++) { let s = t[i] * n; for (let y = 0; y <= n; y++) s += t[y * w + i]; for (let y = 0; y < h; y++) { d[y * w + i] = s * k; s += t[Math.min(h - 1, y + n + 1) * w + i] - t[Math.max(0, y - n) * w + i]; } }
+  }
+  return d;
+}
+
 /** Colour, normal and roughness of the lettered band: the kit's grain with the cuts' slopes added. */
 function engrave(M, D, L, sheet) {
   const { w: W, h: H, rows, per, round } = sheet, R = D.backR;
@@ -86,13 +97,7 @@ function engrave(M, D, L, sheet) {
     const ink = x.getImageData(0, 0, W, H).data, d = new Float32Array(W * H); for (let i = 0; i < d.length; i++) d[i] = ink[i * 4] / 255;
     return d;
   };
-  /** Box blurs along and across, which turn the cut's edge into a slope and its floor into a trough. */
-  const soften = (d, radii) => { const t = new Float32Array(W * H); for (const n of radii) {
-    const k = 1 / (2 * n + 1);
-    for (let y = 0; y < H; y++) { const o = y * W; let s = d[o] * n; for (let i = 0; i <= n; i++) s += d[o + i]; for (let i = 0; i < W; i++) { t[o + i] = s * k; s += d[o + Math.min(W - 1, i + n + 1)] - d[o + Math.max(0, i - n)]; } }
-    for (let i = 0; i < W; i++) { let s = t[i] * n; for (let y = 0; y <= n; y++) s += t[y * W + i]; for (let y = 0; y < H; y++) { d[y * W + i] = s * k; s += t[Math.min(H - 1, y + n + 1) * W + i] - t[Math.max(0, y - n) * W + i]; } }
-  } return d; };
-  const bold = soften(layer((put) => { for (const deg of NAMES) put(deg, L.name.r * R, () => drawWordmark(x, L.name.o * R / WORDMARK.o)); }), [5, 4, 3]);
+  const bold = soften(layer((put) => { for (const deg of NAMES) put(deg, L.name.r * R, () => drawWordmark(x, L.name.o * R / WORDMARK.o)); }), W, H, [5, 4, 3]);
   const thin = soften(layer((put) => {
     for (const [text, deg] of CAPS) {
       const c = L.caps, h = c.h * R, chars = [...text], gap = GAPS[text], span = (c.span * DEG * c.r - c.line) / c.h;
@@ -100,7 +105,7 @@ function engrave(M, D, L, sheet) {
       put(deg, c.r * R, () => { x.scale(h, h); x.lineWidth = c.line / c.h; x.translate(-span / 2, -0.5); chars.forEach((k, i) => { if (k !== ' ') x.stroke(new Path2D(CAPITALS[k][1])); x.translate(CAPITALS[k][0] + (gap[i] || 0) + extra, 0); }); });
     }
     if (L.arc) for (const deg of ARCS) put(deg, L.arc.r * R, () => { const l = L.arc.half * DEG * L.arc.r * R; x.lineWidth = L.arc.line * R; x.beginPath(); x.moveTo(-l, 0); x.lineTo(l, 0); x.stroke(); });
-  }), [3, 2]);
+  }), W, H, [3, 2]);
   const DEEP = 0.0085 * R, CUT = 0.0045 * R;                  // [E] 0.16 and 0.085 mm: the name is cut about twice as deep
   const bn = M.brushN.image.data, bc = M.brushC.image.data, S = M.brushN.image.width, soft = 0.42;     // the grain as strong as F.satin's
   const [cn, xn] = canvas(), [cc, xc] = canvas(), [cr, xr] = canvas(), nrm = xn.createImageData(W, H), col = xc.createImageData(W, H), rough = xr.createImageData(W, H);
@@ -158,12 +163,11 @@ export async function buildBack({ M, F, D, model, report }) {
   const lettered = [0, 1, 2].map((q) => face(range(band[0], band[1], 6), fixed, q * 2 * SECTOR, (q + 1) * 2 * SECTOR, (a, r, t) => sheet.uv(q, a, r, t)));
   const wide = [si, ...range(s0, s1, 12)], phiAt = (r) => (r === si ? phi : open(r));
   for (let k = 0; k < 6; k++) satin.push(face(wide, (j, r) => { const p = phiAt(r), c = (60 + 60 * k) * DEG; return c + p + (60 * DEG - 2 * p) * j / (2 * HALF); }, 0, 2 * HALF, plain));
-  const EDGE = 0.1;
-  satin.push(face(range(s1, R - EDGE, 3), (j) => column(j, open(s1)), 0, ALL, plain));
+  const EDGE = 0.1, up = Math.atan(lean(R - EDGE)), rE = R - EDGE * (1 - Math.sin(up)), mid = H(rE) - EDGE * Math.cos(up);     // the edge's rounding takes over at rE, on the face's own slope
+  satin.push(face(range(s1, rE, 3), (j) => column(j, open(s1)), 0, ALL, plain));
 
   // ---- the polished edge, and the dark seam between it and the case
-  const hR = H(R - EDGE), up = Math.atan(lean(R - EDGE));
-  polished.push(lathe([[[R, 0.12], [R, hR - EDGE], ...range(0, Math.PI / 2 - up, 6).slice(1).map((a) => [R - EDGE + EDGE * Math.cos(a), hR - EDGE + EDGE * Math.sin(a) / Math.cos(up)])]], { segs: 256 }));
+  polished.push(lathe([[[R, 0.12], [R, mid], ...range(0, Math.PI / 2 - up, 6).slice(1).map((a) => [R - EDGE + EDGE * Math.cos(a), mid + EDGE * Math.sin(a)])]], { segs: ALL }));
   dark.push(lathe([[[R - 0.22, -0.25], [R - 0.22, 0.12]], [[R - 0.22, 0.12], [R - 0.01, 0.12]]], { segs: 192 }));
 
   // ---- the key slots: floor, three walls and their broken edges
@@ -173,7 +177,7 @@ export async function buildBack({ M, F, D, model, report }) {
     const a = 60 * k * DEG;
     blast.push(gridGeo(rs.length, 7, (i, j, o) => { const y = half * (j / 3 - 1); at(along(rs[i], y), y, a, floor(rs[i]), o); }, (i, j, t) => { t[0] = rs[i] / 2; t[1] = half * j / 6; }, { color: (i, j, c) => { c[0] = c[1] = c[2] = 0.62 + 0.38 * Math.min(1, i / 4) * (j === 0 || j === 6 ? 0.8 : 1); } }));
     for (const s of [1, -1]) for (const [y0, h0, y1, h1] of [[() => half, floor, () => half, (r) => H(r) - ease(r)], [() => half, (r) => H(r) - ease(r), (r) => half + ease(r), H]])
-      walls.push(gridGeo(rs.length, 2, (i, j, o) => { const r = rs[i], y = s * (j ? y1(r) : y0(r)); at(along(r, y), y, a, (j ? h1 : h0)(r), o); }, null, { flip: s > 0 }));
+      walls.push(gridGeo(rs.length, 2, (i, j, o) => { const r = rs[i], y = s * (j ? y1(r) : y0(r)); at(along(r, y), y, a, (j ? h1 : h0)(r), o); }, null, { flip: s < 0 }));
     for (const [r0, h0, y0, r1, h1, y1] of [[s0, floor(s0), half, s0, H(s0) - EASE, half], [s0, H(s0) - EASE, half, si, H(si), half + EASE]])
       walls.push(gridGeo(2, 7, (i, j, o) => { const y = (i ? y1 : y0) * (j / 3 - 1); at(along(i ? r1 : r0, y), y, a, i ? h1 : h0, o); }, null, { flip: true }));
   }
@@ -207,7 +211,7 @@ export async function buildBack({ M, F, D, model, report }) {
   const r = rng(38), T = 128, tooth = new Uint8Array(T * T * 4);
   for (let i = 0; i < T * T; i++) tooth.set([128 + (r() - 0.5) * 150, 128 + (r() - 0.5) * 150, 235, 255], i * 4);
   const pits = new THREE.DataTexture(tooth, T, T); pits.wrapS = pits.wrapT = THREE.RepeatWrapping; pits.magFilter = THREE.LinearFilter; pits.minFilter = THREE.LinearMipmapLinearFilter; pits.generateMipmaps = true; pits.needsUpdate = true;
-  const blasted = F.blast.clone(); blasted.normalMap = pits; blasted.normalScale = new THREE.Vector2(0.5, 0.5); blasted.vertexColors = true;
+  const blasted = F.blast.clone(); blasted.normalMap = pits; blasted.normalScale = new THREE.Vector2(0.3, 0.3); blasted.vertexColors = true;
 
   add(merge(satin), F.satin, 'back-ring'); add(merge(lettered), ring, 'back-engraving'); add(merge(polished), F.steel, 'back-polished');
   add(merge(walls), F.steel, 'back-slot-walls'); add(merge(blast), blasted, 'back-slot-floors'); add(merge(dark), F.dark, 'back-shadow');

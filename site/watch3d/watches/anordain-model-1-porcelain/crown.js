@@ -39,8 +39,8 @@ export async function buildCrown({ F, D, report }) {
   group.name = 'crown';
   // NOT IN DIMS, [R] mainspring-crown-side.jpg: the teeth are 0.27 deep, the crest a hair wide; [R] line drawing: the corner's round
   const V = R - 0.27 * u, CREST = 0.055, r0 = 2.1 * u, wide = 0.6 * u, deep = 0.42 * u;
-  const RELIEF = 0.11 * u, apex = D.crownX1 - RELIEF;      // NOT IN DIMS: [E] how far the emblem stands off the face
-  const drop = (r) => 0.05 * u * (r / r0) ** 2 + (r > r0 ? deep * (1 - Math.sqrt(1 - ((r - r0) / wide) ** 2)) : 0);
+  const RELIEF = 0.12 * u, DOME = 0.1 * u, apex = D.crownX1 - RELIEF;      // NOT IN DIMS: [E] how far the emblem stands off the face, and how far that falls to r0 (its broad soft reflections)
+  const drop = (r) => DOME * (r / r0) ** 2 + (r > r0 ? deep * (1 - Math.sqrt(1 - ((r - r0) / wide) ** 2)) : 0);
   const face = (r) => apex - drop(r), slope = (r) => (drop(r + 1e-4) - drop(Math.max(0, r - 1e-4))) / (r > 1e-4 ? 2e-4 : 1e-4);
 
   const pos = [], nor = [], uv = [], col = [];
@@ -73,14 +73,14 @@ export async function buildCrown({ F, D, report }) {
   for (const [name, a, n] of [['position', pos, 3], ['normal', nor, 3], ['uv', uv, 2], ['color', col, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
   const tube = lathe([[[1.45 * u, D.crownX0 - 0.75 * u], [1.45 * u, back]]], { segs: 40, shade: () => 0.35 }).toNonIndexed();
 
-  // the emblem, 3.09 high on a crown 5.36 across; its broad soft edges widen down to the face
-  const size = 3.09 * u, soft = 0.12 * u, sink = 0.05 * u;
-  const raised = toCreasedNormals(new THREE.ExtrudeGeometry(emblemShapes(size), { depth: sink, bevelEnabled: true, bevelThickness: RELIEF, bevelSize: soft, bevelSegments: 4, steps: 1 }), 0.7);
+  // the emblem, 3.09 high on a crown 5.36 across; its broad chamfer widens it by 0.15 down to the face. NOT IN DIMS: [R] the same picture
+  const size = 3.09 * u, soft = 0.15 * u, sink = 0.05 * u;
+  const raised = toCreasedNormals(new THREE.ExtrudeGeometry(emblemShapes(size), { depth: sink, bevelEnabled: true, bevelThickness: RELIEF, bevelSize: soft, bevelSegments: 1, steps: 1 }), 0.5);
   raised.translate(0.03 * u, 0.105 * u, apex - sink);
   const P = raised.attributes.position, Q = raised.attributes.normal;
   for (let i = 0; i < P.count; i++) {
-    const x = P.getX(i), y = P.getY(i), r = Math.hypot(x, y), d = 0.05 * u * (r / r0) ** 2;
-    if (Q.getZ(i) > 0.999) { const s = 0.1 * u / r0 / r0 * 1.6, l = Math.hypot(s * x, s * y, 1); Q.setXYZ(i, s * x / l, s * y / l, 1 / l); }   // the A's face follows the end face's curve
+    const x = P.getX(i), y = P.getY(i), d = DOME * (x * x + y * y) / r0 ** 2;
+    if (Q.getZ(i) > 0.999) { const s = 2 * DOME / r0 ** 2, l = Math.hypot(s * x, s * y, 1); Q.setXYZ(i, s * x / l, s * y / l, 1 / l); }   // the A's face follows the end face's curve
     P.setZ(i, P.getZ(i) - d);
   }
   raised.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.count * 3).fill(1), 3));

@@ -11,6 +11,21 @@ import { curve } from './dims.js';
 const DOME = [[0, 0.79], [0.112, 0.637], [0.306, 0.463], [0.5, 0.305], [0.694, 0.174], [0.888, 0.058], [1, 0]];
 const SEGS = 240;
 
+// The kit's glass only adds reflections, so against the page or over the ring the crystal's edge would not be seen. This gives it a
+// faint grey-blue body, stronger where the surface turns away (as on sinn-903-jubilaeum).
+const glassBody = (floor, gain, power) => new THREE.ShaderMaterial({
+  name: 'glassBody', transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  uniforms: { tint: { value: new THREE.Color(0xbcc8d0) }, k: { value: new THREE.Vector3(floor, gain, power) } },
+  vertexShader: `varying vec3 vN; varying vec3 vV;
+    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 tint; uniform vec3 k; varying vec3 vN; varying vec3 vV;
+    void main() {
+      gl_FragColor = vec4(tint, k.x + k.y * pow(1.0 - abs(dot(normalize(vN), normalize(vV))), k.z));
+      #include <colorspace_fragment>
+    }`,
+});
+const SHINE = { face: 0.06, inner: 0.03, edge: 0.3 };       // how strongly each layer of the glass mirrors: a dome gathers the lamps, so low
+
 export async function buildBezel({ M, F, D, report }) {
   const group = new THREE.Group(), u = D.bezelR / 19;      // the small figures below were read on the 38 mm: they grow with the bezel
   group.name = 'bezel';
@@ -40,17 +55,18 @@ export async function buildBezel({ M, F, D, report }) {
   // the seal: the black line round the glass
   add(lathe([[[bore + 0.03, top - 0.1 * u], [D.glassR - 0.03, top - 0.1 * u]]], { segs: SEGS }), F.gasket, 'glass seal');
 
-  // --- the sapphire: outside, rounded edge, inside. The kit's glass only adds reflections, so the edge gets a faint body as well
-  const G = D.glassR, round = 0.17 * u, low = D.glassIn(G - 0.3) + 0.01, dome = (f, r0, r1, n) => Array.from({ length: n + 1 }, (_, i) => { const r = r0 + (r1 - r0) * i / n; return [r, f(r)]; });
-  const side = [[G, low], [G, top], ...arc(G - round, D.glassEdge - round * 0.85, round, 0, Math.PI / 2 - 0.17, 7)];
-  add(lathe([side], { segs: SEGS }), M.crystal, 'crystal edge', 21);
-  add(lathe([dome(D.glassOut, side[side.length - 1][0], 0, 22)], { segs: 160 }), M.crystal, 'crystal', 20);
-  add(lathe([dome(D.glassIn, 0, G - 0.3, 18)], { segs: 160 }), M.crystalInner, 'crystal underside', 19);
-  const body = new THREE.MeshPhysicalMaterial({ color: 0xe4eced, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
-  add(lathe([side.map(([r, z]) => [r - 0.015, z - 0.01])], { segs: SEGS }), body, 'crystal edge body', 18);
+  // --- the sapphire: outside, rounded edge, inside, and the two faint bodies
+  const G = D.glassR, round = 0.17 * u, low = D.glassIn(G - 0.3) + 0.01, sheet = (f, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const r = a + (b - a) * i / n; return [r, f(r)]; });
+  const side = [[G, low], [G, top], ...arc(G - round, D.glassEdge - round * 0.85, round, 0, Math.PI / 2 - 0.17, 7)], rim = side[side.length - 1][0];
+  const glass = (m, k) => { const c = m.clone(); c.specularIntensity = k; return c; }, bodies = [glassBody(0.3, 0.35, 2), glassBody(0, 0.6, 4)];
+  add(lathe([sheet(D.glassIn, 0, G - 0.3, 18)], { segs: 160 }), glass(M.crystalInner, SHINE.inner), 'crystal underside', 19);
+  add(lathe([sheet(D.glassOut, rim, 0, 26)], { segs: 200 }), glass(M.crystal, SHINE.face), 'crystal', 20);
+  add(lathe([side], { segs: SEGS }), glass(M.crystal, SHINE.edge), 'crystal edge', 21);
+  add(lathe([side.map(([r, z]) => [r - 0.02, z - 0.015])], { segs: SEGS }), bodies[0], 'crystal edge body', 18);
+  add(lathe([sheet((r) => D.glassOut(r) - 0.02, rim, 0, 14)], { segs: 120 }), bodies[1], 'crystal dome body', 18);
 
   const triangles = group.children.reduce((n, m) => n + m.geometry.index.count / 3, 0);
   report.bezel = { triangles };
   if (triangles > 60000) report.warnings.push(`bezel: ${triangles} triangles, over 60000`);
-  return { group, dispose() { pale.dispose(); body.dispose(); } };
+  return { group };
 }

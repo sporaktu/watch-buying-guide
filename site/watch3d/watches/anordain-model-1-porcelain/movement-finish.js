@@ -4,7 +4,9 @@
 //   fanned(m, fan, rotor)   stripes of a fan (movement-parts.js): half of each ground by a cutter whose arcs leave the crisp edge
 //                           along the stripe, half matt; a small step at the crisp edge. rotor: { value } its turn, for its shade
 //   blasted(m, tone, depth) even matt pits
-//   turned(m, depth)        fine rings round each part's own middle (attribute finCentre, kit/finishes.js centred())
+//   turned(m, ...)          fine rings round each part's own middle (attribute finCentre, kit/finishes.js centred())
+//   plain(m, ...)           no pattern, for what only needs the shade
+// All take `dim` (how much of its light a part keeps where it lies deep) and `rotor`.
 import { ROTOR, ROTOR_FAN, HUB } from './movement-parts.js';
 
 const f = (v) => (Number.isInteger(v) ? v.toFixed(1) : String(v));
@@ -33,31 +35,42 @@ float mvShade( vec2 p ) {
   return mix( 1.0, 0.6, smoothstep( -0.45, 0.45, inside ) ) * mix( 0.42, 1.0, smoothstep( ${f(HUB.land + 0.3)}, ${f(ROTOR.hub + 1)}, r ) );
 }`;
 
-/** Adds a pattern to a clone of m: `body` sets mvGrad (slope), mvTone and mvRough from vMv (mm in the mesh's own plane) and mvPx. */
-function pattern(m, name, body, { shade = null, own = false } = {}) {
+/**
+ * Adds a pattern to a clone of m: `body` sets mvGrad (slope), mvTone and mvRough from vMv (mm in the mesh's own plane) and mvPx.
+ *   soft   how much light the ground scatters whatever it faces: matt metal is never a mirror, so its grain shows in a dark
+ *          reflection too. It goes out with the room's light, as finish.js's lifted() does
+ */
+function pattern(m, name, body, { rotor: shade = null, own = false, dim = 1, soft = 0 } = {}) {
   const c = m.clone(), base = m.onBeforeCompile, key = m.customProgramCacheKey();
   c.onBeforeCompile = (s, r) => {
     base.call(c, s, r);                                                              // finish.js's lift of dark reflections, where it has one
     if (shade) s.uniforms.uRotor = shade;
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vMv; varying vec3 vMvX, vMvY;${own ? ' attribute vec2 finCentre;' : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vMv, vMvAt; varying vec3 vMvX, vMvY;${own ? ' attribute vec2 finCentre;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vMv = position.xy${own ? ' - finCentre' : ''}; vMvX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vMvY = normalMatrix * vec3( 0.0, 1.0, 0.0 );`);
+        vMvAt = position.xy; vMv = position.xy${own ? ' - finCentre' : ''}; vMvX = normalMatrix * vec3( 1.0, 0.0, 0.0 ); vMvY = normalMatrix * vec3( 0.0, 1.0, 0.0 );`);
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec2 vMv; varying vec3 vMvX, vMvY;\n${NOISE}${shade ? SHADE : ''}`)
+      .replace('#include <common>', `#include <common>\nvarying vec2 vMv, vMvAt; varying vec3 vMvX, vMvY;\n${NOISE}${shade ? SHADE : ''}`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         vec2 mvGrad = vec2( 0.0 ); float mvTone = 1.0, mvRough = 1.0, mvPx = 0.7071 * length( fwidth( vMv ) );
         { ${body} }
-        ${shade ? 'mvTone *= mvShade( vMv );' : ''}
         diffuseColor.rgb *= mvTone; roughnessFactor = clamp( roughnessFactor * mvRough, 0.05, 1.0 );`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        normal = normalize( normal - ( normalize( vMvX ) * mvGrad.x + normalize( vMvY ) * mvGrad.y ) * faceDirection );`);
+        normal = normalize( normal - ( normalize( vMvX ) * mvGrad.x + normalize( vMvY ) * mvGrad.y ) * faceDirection );`)
+      .replace('#include <opaque_fragment>', `
+        #ifdef USE_ENVMAP
+        outgoingLight += diffuseColor.rgb * ${f(soft)} * smoothstep( 0.05, 0.1, envMapIntensity ) * mix( 0.6, 1.0, step( 0.6, envMapIntensity ) );
+        #endif
+        outgoingLight *= ${f(dim)}${shade ? ' * mvShade( vMvAt )' : ''};
+        #include <opaque_fragment>`);
   };
   c.customProgramCacheKey = () => `${key} mv ${name}`;
   return c;
 }
 
-export function fanned(m, fan, name, { rotor = null, sweep, depth = 0.3, ground = 1.3, matt = 0.8 }) {
+const PITS = /* glsl */`vec3 pit = mvPits( vMv, 0.021, mvPx ) + mvPits( mat2( 0.8, 0.6, -0.6, 0.8 ) * vMv + 7.0, 0.037, mvPx ) * 0.5;`;
+
+export function fanned(m, fan, name, { sweep, depth = 0.24, ground = 1.35, matt = 0.95, ...more }) {
   // the band's half width in degrees: a constant, or the rotor's fins between their openings
   const half = fan === ROTOR_FAN ? '3.525 + 0.575 * exp( - ( r - 4.2 ) / 1.2 )' : f(fan.half(8));
   return pattern(m, name, /* glsl */`
@@ -71,17 +84,18 @@ export function fanned(m, fan, name, { rotor = null, sweep, depth = 0.3, ground 
     // the cutter's arcs: circles that touch the crisp edge, x = w
     float R = ${f(sweep)} * w, e = clamp( R - ( w - x ), 0.0, R * 0.9999 ), s = sqrt( R * R - e * e );
     float v = r / lean + s + mvHash( mod( k, 30.0 ) ) * 9.0;
-    vec2 g = mvLine( v, 0.055, mvPx ) + mvLine( v + 40.0, 0.021, mvPx ) * 0.5 + mvLine( v + 80.0, 0.17, mvPx ) * 0.7;
+    vec2 g = mvLine( v, 0.052, mvPx ) + mvLine( v + 40.0, 0.023, mvPx ) * 0.5 + mvLine( v + 80.0, 0.16, mvPx ) * 0.22;
     vec2 cut = ( along * s - across * e ) / R;
     float step1 = smoothstep( w - 0.035 - soft, w - 0.02, x ) * smoothstep( w + soft, w, x );
-    vec3 pit = mvPits( vMv, 0.026, mvPx ) + mvPits( vMv + 7.0, 0.061, mvPx ) * 0.6;
-    mvGrad = on * ( cut * g.y * ${f(depth)} - across * 0.05 ) + across * step1 * 0.75 + ( 1.0 - on ) * pit.xy * 0.3;
-    mvTone = mix( ${f(matt)} * ( 1.0 + pit.z * 0.28 ), ${f(ground)} * ( 1.0 + g.x * 0.75 ), on );
-    mvRough = mix( 1.35, 0.95, on );`, { shade: rotor });
+    ${PITS}
+    mvGrad = on * ( cut * g.y * ${f(depth)} - across * 0.05 ) + across * step1 * 0.75 + ( 1.0 - on ) * pit.xy * 0.16;
+    mvTone = mix( ${f(matt)} * ( 1.0 + pit.z * 0.3 ), ${f(ground)} * ( 1.0 + g.x * 0.85 ), on );
+    mvRough = mix( 1.35, 0.95, on );`, { soft: 0.7, ...more });
 }
-export const blasted = (m, name, { tone = 1, depth = 0.3, rough = 1.35, rotor = null } = {}) => pattern(m, name, /* glsl */`
-    vec3 pit = mvPits( vMv, 0.026, mvPx ) + mvPits( vMv + 7.0, 0.061, mvPx ) * 0.6;
-    mvGrad = pit.xy * ${f(depth)}; mvTone = ${f(tone)} * ( 1.0 + pit.z * 0.28 ); mvRough = ${f(rough)};`, { shade: rotor });
-export const turned = (m, name, { depth = 0.12, tone = 0.25, rough = 1.4 } = {}) => pattern(m, name, /* glsl */`
-    float r = max( length( vMv ), 1e-3 ); vec2 g = mvLine( r, 0.03, mvPx ) * 0.7 + mvLine( r + 50.0, 0.11, mvPx );
-    mvGrad = vMv / r * g.y * ${f(depth)} * smoothstep( 0.0, 0.1, r ); mvTone = 1.0 + g.x * ${f(tone)}; mvRough = ${f(rough)};`, { own: true });
+export const blasted = (m, name, { tone = 1, depth = 0.16, grain = 0.3, rough = 1.35, ...more } = {}) => pattern(m, name, /* glsl */`
+    ${PITS}
+    mvGrad = pit.xy * ${f(depth)}; mvTone = ${f(tone)} * ( 1.0 + pit.z * ${f(grain)} ); mvRough = ${f(rough)};`, { soft: 0.7, ...more });
+export const turned = (m, name, { depth = 0.05, tone = 0.16, rough = 1.4, ...more } = {}) => pattern(m, name, /* glsl */`
+    float r = max( length( vMv ), 1e-3 ); vec2 g = mvLine( r, 0.028, mvPx ) + mvLine( r + 50.0, 0.09, mvPx ) * 0.4;
+    mvGrad = vMv / r * g.y * ${f(depth)} * smoothstep( 0.0, 0.1, r ); mvTone = 1.0 + g.x * ${f(tone)}; mvRough = ${f(rough)};`, { own: true, ...more });
+export const plain = (m, name, more = {}) => pattern(m, name, '', more);

@@ -19,8 +19,12 @@ function sheet(P, toward, { uv = (p) => [p[1], p[0]], shade = () => 1, flat = fa
     { flip, color: (i, j, o) => { o[0] = o[1] = o[2] = shade(P[i][j], i, j); } });
   const g = make(false), n = g.attributes.normal;
   let sum = 0; for (let i = 0; i < n.count; i++) sum += n.getX(i) * toward[0] + n.getY(i) * toward[1] + n.getZ(i) * toward[2];
-  const out = sum < 0 ? make(true) : g;
-  if (flat) for (let i = 0, a = out.attributes.normal; i < a.count; i++) a.setXYZ(i, ...toward);
+  const out = sum < 0 ? make(true) : g, p = out.attributes.position, a = out.attributes.normal;
+  for (let i = 0; i < a.count; i++) {
+    if (flat) { a.setXYZ(i, ...toward); continue; }
+    const nx = Math.abs(p.getX(i)) < 1e-6 ? 0 : a.getX(i), ny = Math.abs(p.getY(i)) < 1e-6 ? 0 : a.getY(i), l = Math.hypot(nx, ny, a.getZ(i)) || 1;   // no crease where the quarters meet
+    a.setXYZ(i, nx / l, ny / l, a.getZ(i) / l);
+  }
   return out;
 }
 /** The same sheet on another corner of the case; the grain runs on across y = 0. */
@@ -39,8 +43,8 @@ function lines(D, S) {
   // The shoulders. NOT IN DIMS, [R] line drawing, side view: the flank's upper edge falls 0.65 below the case's top beside the crown and
   // its foot rises as much (rows y 2.6 to 7.3: 0.65 0.64 0.62 0.59 0.54 0.49 0.41 0.33 0.23 0.05 0); D.guardTop and guardFoot say 1.31.
   const drop = (y) => 0.66 * u * (1 - Math.pow(clamp((y / u - 2) / 5.2, 0, 1), 2.5));
-  // D.guard, evened out: what it stands off the case's circle is 1.23 ((7 - y) / 4.4) ^ 1.6 to 0.03
-  const [gy, gx] = D.guard[0], gEnd = 0.946 * D.guard[D.guard.length - 1][0], off = (y) => (gx - circle(gy)) * Math.pow(Math.max(0, gEnd - y) / (gEnd - gy), 1.6);
+  // D.guard, evened out: what it stands off the case's circle is 1.23 ((7.6 - y) / 5) ^ 2 to 0.03
+  const [gy, gx] = D.guard[0], gEnd = 1.027 * D.guard[D.guard.length - 1][0], off = (y) => (gx - circle(gy)) * Math.pow(Math.max(0, gEnd - y) / (gEnd - gy), 2);
   // the flat top's outer line there: NOT IN DIMS, [R] front view, rows y 2 to 3.6: 0.69 0.57 0.44 0.30 0.21 0.10 off the circle
   const flat = (y) => 0.69 * u * Math.pow(clamp((4.3 - y / u) / 2.3, 0, 1.2), 1.3);
   // the crown's pocket, half its width by height. NOT IN DIMS: [R] mainspring-crown-side.jpg; its flare at the foot from the side view
@@ -99,7 +103,7 @@ function quarter(D, L, crown) {
 
   // --- the flank, and the bevel over it (on the crown's side the shoulders' upper chamfer is its beginning)
   const ez = (e) => { const z = L.edge(e, crown)[1], t = clamp((e - eT) / (eB - eT), 0, 1); return mix(z, D.lugFoot, t * t); };
-  satin.push(sheet(rows.map(({ e }) => span(0, 1, 8).map((f) => { const y = start(e, mix(w0, T - w0, f)); return [L.edge(y, crown)[0], y, mix(L.foot(y, crown), ez(y), f)]; })), X, { uv: (p) => [sAt(p[1]), p[2]], shade: near }));
+  satin.push(sheet(rows.map(({ e }) => span(0, 1, 12).map((f) => { const y = start(e, mix(w0, T - w0, f)); return [L.edge(y, crown)[0], y, mix(L.foot(y, crown), ez(y), f)]; })), X, { uv: (p) => [sAt(p[1]), p[2]], shade: near }));
   const ridgeAt = ({ y, n }) => { if (n === null) return null; const [q, z] = L.nose(n); return [L.ridge(L.yT)[0] + 0.14 * u * n, q, z]; };
   shiny.push(sheet(rows.map((r) => span(0, 1, 6).map((f) => {
     const far = ridgeAt(r), z = T - w0 * (1 - f), ye = start(r.e, z), yr = start(r.y, z);
@@ -111,10 +115,12 @@ function quarter(D, L, crown) {
   // --- the lug's top: behind the facet it runs in under the bezel; from the root on it is as wide as the lug, and rolls over the nose
   const swell = (I, O, n, h) => span(0, 1, n).map((f) => { const p = lerp(I, O, f); p[2] += h * 4 * f * (1 - f); return p; });
   const yr0 = L.yr0, yC = L.C[1], lug = ys.filter((y) => y > yC + 0.05), root = lug.filter((y) => y < L.A1[1] - 0.05), arm = lug.filter((y) => y > L.A[1] + 0.05);
-  const topRow = (y, xi, h) => { const [x, z] = L.ridge(y); return swell([xi, y, z], [x, y, z], 6, h); };
-  shiny.push(sheet(span(yr0, yC, 16).map((y) => topRow(y, Math.min(circle(y, R - 0.06 * u), L.ridge(y)[0] - 0.02), 0)), UP));
+  const topRow = (y) => {
+    const [x, z] = L.ridge(y), hid = Math.min(circle(y, R - 0.06 * u * smooth((yC - y) / (0.6 * u))), x - 0.02);
+    return swell([y < yC ? hid : L.inner(y), y, z], [x, y, z], 6, 0.025 * u * smooth((y - yr0) / (yC - yr0)));
+  };
   const tip = span(0, 1, 12).slice(1);
-  shiny.push(sheet([...[yC, ...root, L.A1[1], ...arm].map((y) => topRow(y, L.inner(y), 0.025 * u)), ...tip.map((n) => { const [y, z] = L.nose(n), o = ridgeAt({ n }), h = 0.025 * u * (1 - n); return swell([D.lugIn + L.bw(L.yT), y, z], o, 6, 0).map((p, j) => { p[2] += h * 4 * (j / 6) * (1 - j / 6); return p; }); })], [0, 0.4, 1]));
+  shiny.push(sheet([...[...span(yr0, yC, 24), ...root, L.A1[1], ...arm].map(topRow), ...tip.map((n) => { const [y, z] = L.nose(n), o = ridgeAt({ n }), h = 0.025 * u * (1 - n); return swell([D.lugIn + L.bw(L.yT), y, z], o, 6, 0).map((p, j) => { p[2] += h * 4 * (j / 6) * (1 - j / 6); return p; }); })], [0, 0.4, 1]));
 
   // --- the inside edge's bevel, and the inside face down to the underside
   const [Ax, Ay] = L.A, tw = L.bw(L.yT), td = L.bd(L.yT) * L.lean, zA = L.top(Ay) - L.bd(Ay);
@@ -126,7 +132,9 @@ function quarter(D, L, crown) {
   // --- the root: the facet between the lug's top and the case, the short wall under it with its own bevel
   const f0 = [...span(0, 1, 10)], zC = L.top(yC), chord = (t) => [...lerp(L.B1, L.C, t), mix(L.zB, zC, t)];
   const rim = (t) => { const y = mix(L.A1[1], yC, t); return [L.inner(y), y, L.top(y)]; };
-  shiny.push(sheet(f0.map((t) => { const a = rim(t), b = chord(t); return [...span(0, 1, 4)].map((f) => { const p = lerp(a, b, f); p[2] -= 0.05 * u * 4 * f * (1 - f) * (1 - t); return p; }); }), [-0.4, 0, 1], { shade: (p, i, j) => mix(1, 0.8, j / 4) }));
+  const lip = (t) => { const p = lerp(rim(t), chord(t), 0.15); p[2] = mix(p[2], rim(t)[2], 0.55 * smooth(t / 0.25)); return p; };   // the thin bright line along the top's edge
+  shiny.push(sheet(f0.map((t) => [rim(t), lip(t)]), [-0.2, 0, 1]));
+  shiny.push(sheet(f0.map((t) => { const a = lip(t), b = chord(t); return span(0, 1, 4).map((f) => { const p = lerp(a, b, f); p[2] -= 0.2 * u * f * (1 - f) * 4 * t * (1 - t); return p; }); }), [-0.4, 0, 1], { shade: (p, i, j) => mix(1, 0.8, j / 4) }));
   const Bl = [...L.B, L.zB - 0.2 * u], Al = [Ax, Ay, zA], past = lerp(L.A, L.B, 1 + 0.5 * u / Math.hypot(L.A[0] - L.B[0], L.A[1] - L.B[1]));
   shiny.push(sheet([[upper[0], Al], [[...L.B1, L.zB], Bl]], [-0.4, 0.7, 0.6]));
   shiny.push(sheet([L.A, L.B, past].map((p, i) => across([...p, [Al, Bl, Bl][i][2]], [...p, 0], 4)), [-0.5, 0.85, 0], { shade: (p) => mix(0.55, 0.9, smooth(p[2] / (2 * u))) }));
@@ -157,14 +165,15 @@ function quarter(D, L, crown) {
   satin.push(sole(span(y10, brk, 26)), sole(span(brk, eB, 8), (y) => mix(brk, L.yB, (y - brk) / (eB - brk))));
   const hidden = span(y10, yK, 20);
   shiny.push(sheet(hidden.map((y) => [[circle(y, KEEP), y, 0.03], [circle(y, KEEP), y, L.foot(y)]]), [-0.7, -0.7, 0], { shade: () => 0.5 }));
+  dark.push(sheet(hidden.map((y) => [[circle(y, KEEP) + 0.01, y, 0.03], [circle(y, R - 0.5 * u), y, 0.03]]), [0, 0, -1]));   // nothing to see through beside the back's edge
   shiny.push(sheet(span(yK, Ay, 6).map((y) => [[Ax, y, 0.03], [Ax, y, L.foot(y)]]), [-1, 0, 0], { shade: () => 0.6 }));
 
   // --- the pocket the crown sits in: its wall from the flank and the chamfers in to the floor
   if (crown) {
     const FLOOR = R - 0.29 * u, mouth = [];
-    for (const f of span(0, 1, 6)) { const y = start(0, w0 * f); mouth.push([mix(circle(y) - L.HAIR + L.flat(y), L.edge(y, true)[0], f), y, L.drop(y) * f]); }
-    for (const f of span(0, 1, 8).slice(1)) { const y = start(0, mix(w0, T - w0, f)); mouth.push([L.edge(y, true)[0], y, mix(L.foot(y, true), ez(y), f)]); }
-    for (const f of span(0, 1, 4).slice(1)) { const y = start(0, T - w0 * (1 - f)), E = [L.edge(y, true)[0], ez(y)], I = [L.ridge(y, true)[0], T]; mouth.push([mix(E[0], I[0], f), y, mix(E[1], I[1], f)]); }
+    for (const f of span(0, 1, 8)) { const y = start(0, w0 * f); mouth.push([mix(circle(y) - L.HAIR + L.flat(y), L.edge(y, true)[0], f), y, L.drop(y) * f]); }
+    for (const f of span(0, 1, 24).slice(1)) { const y = start(0, mix(w0, T - w0, f)); mouth.push([L.edge(y, true)[0], y, mix(L.foot(y, true), ez(y), f)]); }
+    for (const f of span(0, 1, 8).slice(1)) { const y = start(0, T - w0 * (1 - f)), E = [L.edge(y, true)[0], ez(y)], I = [L.ridge(y, true)[0], T]; mouth.push([mix(E[0], I[0], f), y, mix(E[1], I[1], f)]); }
     shiny.push(sheet(mouth.map((p) => across(p, [FLOOR, p[1], p[2]], 4)), [0, -1, 0], { shade: (p, i, j) => mix(0.9, 0.3, j / 4) }));
     dark.push(sheet(mouth.map((p) => [[FLOOR, 0, p[2]], [FLOOR, p[1] + 0.05, p[2]]]), [1, 0, 0]));
   }

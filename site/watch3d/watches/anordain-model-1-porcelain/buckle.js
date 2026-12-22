@@ -10,21 +10,27 @@ import { DEG, TAU, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { smooth } from './strapband.js';
 import { sheet } from './strap.js';
 
-// NOT IN DIMS, [R] from the signed buckle's picture at 28 px a mm along its front bar, unless marked [E]
-const PLAY = 0.3;                                    // [E] room between the strap's end and an arm
-const ARM = 1.9, FRONT = 2.4;                        // an arm's width at the pivot, and at the front bar
-const BAR = 0.78, BULGE = { out: 1.7, r: 2.35, fillet: 0.9 };     // the bar's share of frame0 to frame1; how far the bulge stands out of it
-const CORNER = { in: 0.35, out: 2 }, BEVEL = 0.16;   // the opening's corners are nearly sharp
+// NOT IN DIMS, [R] from the signed buckle's picture at 28 px a mm along its front bar, unless marked [E]; all for a strap
+// 16 mm wide at the buckle, and scaled with it
+const SIZES = {
+  arm: 1.9, front: 2.4,                              // an arm's width at the pivot, and at the front bar
+  bulge: { out: 1.7, r: 2.35, fillet: 0.9 },         // how far the bulge stands out of the bar, its radius and that of the hollows beside it
+  corner: { in: 0.35, out: 2 },                      // the opening's corners are nearly sharp
+  nail: { half: 1.25, long: 1.1, deep: 0.7 },        // the cut for the tang; its depth [E]
+  emblem: 1.1,                                       // its ring's radius
+};
+const BAR = 0.78;                                    // the bar's share of frame0 to frame1
+const PLAY = 0.3, BEVEL = 0.16;                      // [E] room between the strap's end and an arm; the broken edges
 const EYE = 1.5, PLATE = 1.6;                        // [E] the eyes' radius round the pin, and the front bar's thickness
-const NAIL = { half: 1.25, long: 1.1, deep: 0.7 };   // the cut for the tang; its depth [E]
-const TANG = { half: 0.78, thick: 0.72 };            // [E] narrower than the picture's 0.9, to pass S.o.holeR
-const EMBLEM = 1.1;                                  // its ring's radius
 
 const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
 const mix = (a, b, t) => a + (b - a) * t;
 
 export async function buildBuckle({ M, F, S, report }) {
-  const o = S.o, group = new THREE.Group(); group.name = 'clasp';
+  const wide = S.o.end / 16, by = (v) => (typeof v === 'number' ? v * wide : Object.fromEntries(Object.entries(v).map(([n, c]) => [n, c * wide])));
+  const [ARM, FRONT, BULGE, CORNER, NAIL, EMBLEM] = [SIZES.arm, SIZES.front, SIZES.bulge, SIZES.corner, SIZES.nail, SIZES.emblem].map(by);
+  const o = S.o, TANG = { half: Math.min(0.78 * wide, o.holeR - 0.07), thick: 0.72 };           // [E] narrower than the picture's 0.9, to pass the hole
+  const group = new THREE.Group(); group.name = 'clasp';
   const q = S.loop(S.uP), at = (x, a, h, t) => { t[0] = x; t[1] = q.P[0] + q.T[0] * a + q.N[0] * h; t[2] = q.P[1] + q.T[1] * a + q.N[1] * h; };
   const way = (x, a, h) => [x, q.T[0] * a + q.N[0] * h, q.T[1] * a + q.N[1] * h];              // the same for a direction
   const lie = (a) => S.lift(S.sP - a) + S.faces(S.sP - a).top;                                 // the long piece's outside at a
