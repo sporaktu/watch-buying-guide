@@ -40,6 +40,13 @@ function tint(g, grey) { g.setAttribute('color', new THREE.Float32BufferAttribut
 const KEEP = ['position', 'normal', 'uv', 'color'];
 const strip = (list) => list.map((g) => { for (const k of Object.keys(g.attributes)) if (!KEEP.includes(k)) g.deleteAttribute(k); return g; });
 
+/** One true plane for a link's side: the kit's rounded edge bleeds its slope into the face's normals. */
+function flat(g, side, xo, slope) {
+  const p = g.attributes.position, n = g.attributes.normal, l = Math.hypot(1, slope);
+  for (let i = 0; i < p.count; i++) if (Math.abs(Math.abs(p.getX(i)) - xo(p.getY(i))) < 0.004) n.setXYZ(i, side / l, -slope / l, 0);
+  return g;
+}
+
 function halfBand(L) {
   const S = { brushed: [], polished: [], sides: [], core: [] };
   const beadSide = { ...sideHair(0.62), n: 6, rings: 1 }, xIn = B.beadsX + HAIR;
@@ -48,11 +55,12 @@ function halfBand(L) {
     const here = { brushed: [], polished: [], sides: [], core: [] }, s0 = j * B.pitch;
     if (row === 'A') {
       for (const side of [-1, 1]) {
-        const xo = (y) => edgeX(s0 + y), inn = sideHair(0.12), out = sideBright(0.16, 0, { n: 3, rings: 1 });
+        const y0 = mid - B.edgeLen / 2, y1 = mid + B.edgeLen / 2, x0 = edgeX(s0 + y0 + 0.2), x1 = edgeX(s0 + y1 - 0.2);
+        const slope = (x1 - x0) / (y1 - y0), xo = (y) => x0 + slope * (y - y0), inn = sideHair(0.12), out = sideBright(0.16, 0, { n: 3, rings: 1 });
         const opts = side > 0 ? { a: inn, b: out } : { a: out, b: inn };
         const xa = side > 0 ? () => xIn : (y) => -xo(y), xb = side > 0 ? (y) => xo(y) : () => -xIn;
         const e = piece(PROFILE.edge, shade(PROFILE.edge, B.up, -B.down), xa, xb, { ...opts, nTop: 3, uRef: [mid, B.up, s0 + mid] });
-        here.brushed.push(...e.skin, ...e.under); here.sides.push(...e.polished);
+        here.brushed.push(...e.skin, ...e.under); here.sides.push(...e.polished.map(g => flat(g, side, xo, slope)));
       }
       here.polished.push(...bead(1), ...bead(3));
     } else here.polished.push(...bead(0), ...bead(2), ...bead(4));

@@ -1,7 +1,7 @@
 // The Sub 300 Aquamarine's own finishes, beside the kit's (M). index.js makes them once and hands them to every part as F,
 // so parts match. Parts in a brushed finish need surface coordinates: uv = mm / BRUSH_TILE, u along the grain.
 import * as THREE from '../../vendor/three.module.js';
-import { paleRoom } from './room.js';
+import { drawnRoom, glass, level } from './room.js';
 
 /** Colours, sRGB. The dial stands between Doxa's own render (8,214,218) and its photographs, which are paler. */
 export const COL = {
@@ -16,15 +16,15 @@ export const COL = {
 export const GLOW = '#18da74', GLOW_DOT = '#1fb8b0';
 
 /** A share of the room for a material: `studio` in the ordinary light, `shop` in the display case (`room` there: sharp or soft). */
-function lit(m, room, studio, shop, kind) {
+export function lit(m, room, studio, shop, kind) {
   m.envMap = room; m.envMapIntensity = studio;
   if (shop) m.userData.sparkle = { ...(kind ? { room: kind } : {}), strength: shop / studio };
   return m;
 }
 
 export function makeFinish(M, renderer) {
-  const F = {}, room = renderer ? paleRoom(renderer) : null;     // none in the checks that run without a browser
-  F.room = room;
+  const F = {}, room = renderer ? drawnRoom(renderer, level) : null;     // none in the checks that run without a browser
+  F.room = room; F.glassRoom = renderer ? drawnRoom(renderer, glass) : null;
   F.polished = lit(M.polished.clone(), room, 1);
   F.bead = lit(M.polishedAO.clone(), room, 1); F.bead.roughness = 0.09;
   // the links' flat sides: one plane each, so a sharp room shows them all white or all black
@@ -36,18 +36,19 @@ export function makeFinish(M, renderer) {
   F.satin = M.brushed;
   F.satinAO = M.brushedAO;
   F.polishedAO = lit(M.polishedAO.clone(), room, 1);
-  F.core = M.polishedAO.clone(); F.core.color.set('#8d9094'); F.core.roughness = 0.35;      // steel deep between the beads
+  F.core = M.polishedAO.clone(); F.core.color.set('#3a3c3f'); F.core.roughness = 0.45;      // steel deep between the beads
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.5, specularIntensity: 0.45 });
   lit(F.dial, room, 0.4, 0.56, 'soft');                  // held down in the studio, which would bleach it
   F.block = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.3, specularIntensity: 0.6 });     // the indexes' black bars
   F.hand = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.46, specularIntensity: 0.5 });
   F.black = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.25, clearcoat: 0.6, clearcoatRoughness: 0.15 });
   F.enamel = new THREE.MeshPhysicalMaterial({ color: COL.figure, metalness: 0, roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2 });
+  for (const m of [F.enamel, F.block]) lit(m, room, 0.4, 0.5, 'soft');
   F.white = new THREE.MeshStandardMaterial({ color: 0xf3f3ef, metalness: 0, roughness: 0.6 });
   F.gap = new THREE.MeshStandardMaterial({ color: 0x0b0c0d, metalness: 0.2, roughness: 0.7 });
   F.lume = M.lume.clone(); F.lume.color.set(COL.lume);
   F.lume.userData.lume = { color: GLOW, strength: 0.32 };
   F.dot = F.enamel.clone(); F.dot.color.set(COL.figure);
-  F.dot.userData.lume = { color: GLOW_DOT, strength: 0.12 };
+  F.dot.userData.lume = { color: GLOW_DOT, strength: 0.07 };
   return F;
 }

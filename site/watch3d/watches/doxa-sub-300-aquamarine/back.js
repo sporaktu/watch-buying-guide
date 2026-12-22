@@ -6,6 +6,7 @@ import { BRUSH_TILE, DEG, TAU, gridGeo, lathe, merge, planarUV, rng } from '../.
 import { mmCanvas } from '../../kit/type.js';
 import { D } from './dims.js';
 import { plainArc, plainWidth } from './glyphs.js';
+import { lit } from './finish.js';
 import { alike, buffer, canvasTexture, circle, laid, part } from './shapes.js';
 
 const TOP = -D.backZ, RIM = 0.75, FLOOR = 1.25, SLOT = 1.15;         // heights out from the case's underside; half a slot's width [R]
@@ -97,6 +98,7 @@ export async function buildBack({ M, F }) {
   group.add(part(merge(alike(polished)), cone, 'back cone'), part(merge(alike(satin)), F.satin, 'back slots'));
   const [c, hc, rc] = medal(), map = canvasTexture(c, M), bump = canvasTexture(hc, M, { srgb: false }), rough = canvasTexture(rc, M, { srgb: false });
   const face = new THREE.MeshPhysicalMaterial({ color: '#d2d4d7', map, bumpMap: bump, bumpScale: 2.2, roughnessMap: rough, roughness: 1, metalness: 1 });
+  lit(face, F.room, 1.1);
   group.add(part(planarUV(laid(circle(D.medalR, 160), [], (x, y) => [x, y, TOP, 0, 0, 1], { max: 4 }), D.medalR), face, 'medal'));
   return { group, dispose() { for (const o of [map, bump, rough, face, cone]) o.dispose(); } };
 }

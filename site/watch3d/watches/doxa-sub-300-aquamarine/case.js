@@ -56,8 +56,9 @@ export async function buildCase({ M, F }) {
     const isFlank = kind === 'flank', list = isFlank || kind === 'end' ? W.flank : W.satin;
     quad(list, [...p, zb(p)], [...q, zb(q)], [...q, zt(q)], [...p, zt(p)], isFlank ? bow(p) : null, isFlank ? bow(q) : null);
     if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-4) {
-      quad(W.edge, [...p, zt(p)], [...q, zt(q)], [...top[k], deckZ(Math.hypot(...top[k]))], [...top[i], deckZ(Math.hypot(...top[i]))]);
-      quad(W.edge, [...low[i], underZ(low[i][1])], [...low[k], underZ(low[k][1])], [...q, zb(q)], [...p, zb(p)]);
+      const lean = (v, z) => { if (!isFlank) return null; const b = bow(v), r = Math.hypot(...v), n = [b[0] + z * D.deckFall * v[0] / r, b[1] + z * D.deckFall * v[1] / r, z], l = Math.hypot(...n); return n.map(c => c / l); };
+      quad(W.edge, [...p, zt(p)], [...q, zt(q)], [...top[k], deckZ(Math.hypot(...top[k]))], [...top[i], deckZ(Math.hypot(...top[i]))], lean(p, 1), lean(q, 1));
+      quad(W.edge, [...low[i], underZ(low[i][1])], [...low[k], underZ(low[k][1])], [...q, zb(q)], [...p, zb(p)], lean(p, -1), lean(q, -1));
     }
     quad.s += Math.hypot(p[0] - q[0], p[1] - q[1]);
   });
@@ -89,6 +90,7 @@ export async function buildCase({ M, F }) {
   s2.x.fillStyle = 'rgb(0,110,0)'; fish(s2.x, R - 0.24);
   const map = canvasTexture(c, M), surf = canvasTexture(s2.c, M, { srgb: false });
   const cap = F.polished.clone(); cap.map = map; cap.metalnessMap = cap.roughnessMap = surf; cap.roughness = 1; cap.metalness = 1; cap.color.set(0xffffff);
+  cap.userData.sparkle = { room: 'soft', strength: 0.95 };          // the case's many small lamps came out as blotches on the dome
   const r0 = R - 0.24, end = gridGeo(12, 72, (i, j, o) => { const r = r0 * i / 11, a = TAU * j / 72; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = len + bulge * (1 - (r / r0) ** 2); },
     (i, j, o) => { const r = r0 * i / 11, a = TAU * j / 72; o[0] = 0.5 + r * Math.cos(a) / (2 * R); o[1] = 0.5 + r * Math.sin(a) / (2 * R); }, { closedJ: true });
   crown.add(part(end, cap, 'crown end'));

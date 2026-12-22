@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, arc, gridGeo, lathe, merge, planarUV } from '../../kit/geo.js';
 import { mmCanvas, polar } from '../../kit/type.js';
 import { D, DEPTHS } from './dims.js';
-import { COL } from './finish.js';
+import { COL, lit } from './finish.js';
 import { figures } from './glyphs.js';
 import { alike, buffer, canvasTexture, part } from './shapes.js';
 
@@ -101,6 +101,7 @@ export async function buildBezel({ M, F }) {
 
   const map = canvasTexture(paint(), M);
   const print = new THREE.MeshPhysicalMaterial({ map, color: 0xffffff, metalness: 0, roughness: 0.42, specularIntensity: 0.5, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  lit(print, F.room, 0.4, 0.5, 'soft'); print.specularIntensity = 0.3;
   const sheet = lathe([[[D.notchR - 0.1, deck(D.notchR - 0.1) + 0.012], [D.grooveR1 - 0.06, deck(D.grooveR1) + 0.012], [D.grooveR0, minutes(D.grooveR0) + 0.012], [D.scaleR0, minutes(D.scaleR0) + 0.012]]], { segs: 160 });
   const sheetMesh = part(planarUV(sheet, HALF), print, 'bezel figures', { cast: false }); sheetMesh.renderOrder = 1;
   ring.add(sheetMesh);
@@ -111,12 +112,15 @@ export async function buildBezel({ M, F }) {
   const outer = [[R, D.glassZ0], [R, wallZ]], shoulder = [], top = [];
   for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) ]); }
   for (let i = 0; i <= 16; i++) { const r = D.shoulderR * (1 - i / 16); top.push([r, dome(r)]); }
-  const crystal = M.crystal.clone(); crystal.specularIntensity = 0.15;
+  const crystal = lit(M.crystal.clone(), F.glassRoom, 1, 0.12, 'sharp'), inside = lit(M.crystalInner.clone(), F.glassRoom, 1, 0.08, 'sharp'); crystal.specularIntensity = 0.16;
   const shell = part(lathe([[...outer, ...shoulder.slice(1), ...top.slice(1)]], { segs: 160 }), crystal, 'crystal', { cast: false, receive: false });
   const Ri = D.glassInR, inner = [[Ri, 7.95], [Ri, 8.75], ...arc(Ri - 0.7, 8.75, 0.7, 0, Math.PI / 2, 8, true)];
   for (let i = 1; i <= 12; i++) { const r = (Ri - 0.7) * (1 - i / 12); inner.push([r, D.glassInZ + 0.55 * (1 - (r / (Ri - 0.7)) ** 2)]); }
-  const under = part(lathe([inner], { segs: 128 }), M.crystalInner, 'crystal inner', { cast: false, receive: false });
-  shell.renderOrder = 6; under.renderOrder = 5;
-  group.add(under, shell);
-  return { group, ring, dispose() { map.dispose(); print.dispose(); crystal.dispose(); } };
+  const under = part(lathe([inner], { segs: 128 }), inside, 'crystal inner', { cast: false, receive: false });
+  // light the glass keeps from what is behind it: without it an upright wall cannot be told from air on a pale page
+  const tint = new THREE.MeshStandardMaterial({ color: 0x1b2226, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0.17, depthWrite: false });
+  const edgeOf = part(lathe([[...outer, ...shoulder.slice(1, 8)]], { segs: 160 }), tint, 'crystal edge', { cast: false, receive: false });
+  shell.renderOrder = 6; under.renderOrder = 5; edgeOf.renderOrder = 4;
+  group.add(edgeOf, under, shell);
+  return { group, ring, dispose() { map.dispose(); print.dispose(); crystal.dispose(); inside.dispose(); tint.dispose(); } };
 }
