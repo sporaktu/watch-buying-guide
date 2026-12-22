@@ -229,8 +229,9 @@ export function freeGroup(group, shared, own) {
  *                shows the watch with show(), as for its own list. Left out, or with fewer than two, there is none.
  *                words(id), if given, is a watch's entry in that list in place of its name, and label(id, worn) a few words
  *                about what the watch showing wears (worn: { ref, strap }), put after the list's own name: its price. Both are
- *                asked again when the document gets a wbm-prices event.
- *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen options picker
+ *                asked again when the document gets a wbm-prices event, and so is count(), a few words on how many there are,
+ *                shown at the foot of the controls.
+ *        priceOf(id, worn): what a watch costs as it is worn, in a few words, for the full-screen Configure panel
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
@@ -277,7 +278,7 @@ export function freeGroup(group, shared, own) {
  * controls are out of reach. The controls (44 px each) sit in rows along the bottom while the screen is taller than wide,
  * under the watch; on a screen wider than tall they are a panel down the bottom of the left side, and the watch is
  * framed in the rest of the screen, to its right, so that no control covers it in its own view (see sideLayout).
- * A watch with about.options has an Options button there too, which opens the picker (kit/picker.js): in the side panel,
+ * A watch with about.options has a Configure button there too, which opens the picker (kit/picker.js): in the side panel,
  * above the other controls, or in their place on a short screen; on a screen taller than wide, in their place along the
  * bottom, with the watch framed in the rest of the screen above it. So it never covers the watch in its own view.
  * The maximized stand-in is as tall as the visible window (100dvh), with or without the browser's own bars, and the
@@ -1107,7 +1108,7 @@ export async function mount(container, options = {}) {
         onClose: () => choose(false),
         priceOf: (ref) => (current && typeof options.priceOf === 'function' ? options.priceOf(current.about.id, { ref }) : ''),
       });
-      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Options', title: 'Options of the watch', name: 'Options of the watch' });
+      const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Configure', title: 'Configure the watch', name: 'Configure the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
       ui.append(picker.el, more);
       const choose = (open) => {
@@ -1143,6 +1144,8 @@ export async function mount(container, options = {}) {
       // through show() as it would for its own list, so the page's list and address follow.
       const wl = options.watchList && Array.isArray(options.watchList.items) && typeof options.watchList.onPick === 'function'
         ? options.watchList.items.filter(w => w && typeof w.id === 'string' && typeof w.name === 'string') : [];
+      // The foot of the controls: What's new (below) and how many watches there are.
+      const foot = make('div', 'w3-foot'), tally = make('span', 'w3-count');
       if (wl.length > 1) {
         const row = make('div', 'w3-watch');
         row.setAttribute('role', 'group');
@@ -1174,7 +1177,7 @@ export async function mount(container, options = {}) {
           const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
           pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
         };
-        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); };
+        const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); };
         rename();
         listen(document, 'wbm-prices', rename);
         watchRow = row;
@@ -1200,8 +1203,9 @@ export async function mount(container, options = {}) {
         news.type = 'button'; news.setAttribute('aria-haspopup', 'dialog');
         news.innerHTML = '<span>What\'s new</span><span class="news-dot"><span class="vh">(unread)</span></span>';
         listen(news, 'click', () => options.onNews());
-        ui.append(news);
+        foot.append(news);
       }
+      foot.append(tally); ui.append(foot);
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -1211,7 +1215,7 @@ export async function mount(container, options = {}) {
         } else blank.textContent = worn ? 'On the wrist' : 'Turned by hand';
         list.value = name;
       };
-      // In full screen: the watch row, the controls, then the lists with Options and Share. Upright they are along the
+      // In full screen: the watch row, the controls, then the lists with Configure and Share. Upright they are along the
       // bottom, with the watch framed above them; on a screen wider than tall, a panel at the bottom of the left side, with
       // the watch framed beside it (see sideLayout and framed). Out of it, the controls alone, under the stage.
       syncFull = () => {
