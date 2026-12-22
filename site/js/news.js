@@ -1,4 +1,4 @@
-// What's new: the bell at the top left of the dial, and the notes it opens in a modal (data/releases.json, one entry per
+// What's new: the tab on the top left edge of the dial's frame (a bell and its name), and the notes it opens in a modal (data/releases.json, one entry per
 // merge to main, newest first). The bell shows a dot until the reader has opened the newest entry. Only the newest
 // entry's id is needed for the dot, and data/index.json carries it; the notes themselves load the first time the bell is
 // pressed, or as soon as the pointer or the keyboard reaches it.

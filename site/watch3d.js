@@ -44,7 +44,7 @@
     || flatCtl.some(el => !el) || !FACES.length) return;   // the button stays hidden
   // What a screen reader is told. #dialWait is only the visible label: it is not in the accessibility tree while it is
   // empty, so it cannot be the live region; #dialSay is, always, and is not shown.
-  const say = text => { sayEl.textContent = text; };
+  const say = text => { if (comparing && comparing.say) comparing.say(text); else sayEl.textContent = text; };
   // The strap list, for a watch that offers more than one strap (its about.straps); hidden for the others.
   const strapSel = $('dialStrap');
   // The Options button, for a watch sold in many versions (its about.options), and the picker it opens beside the watch
@@ -52,7 +52,15 @@
   const optBtn = document.createElement('button');
   optBtn.type = 'button'; optBtn.id = 'dialOpts'; optBtn.textContent = 'Options'; optBtn.hidden = true;
   optBtn.setAttribute('aria-expanded', 'false');
-  view.after(optBtn);
+  // Each list of the 3D watch has its name over the value it shows (.w3-field in style.css, which hides it with its list).
+  const named = (name, list) => {
+    const f = document.createElement('label'), n = document.createElement('span');
+    f.className = 'w3-field'; n.textContent = name;
+    list.replaceWith(f); f.append(n, list);
+    return f;
+  };
+  named('Watch', picker); if (strapSel) named('Strap', strapSel);
+  named('View', view).after(optBtn);
   let kit = null, optPicker = null;   // the stage's module, once it has loaded, and the picker, once it was needed
 
   let on = false;         // what the reader last asked for
@@ -71,11 +79,14 @@
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
   // wrist (130 to 230); ?from=far, above or side is the camera stop. Kept in the address while the watch is worn.
-  let wristAsked = false, wristStop = null;
+  // ?skin= and ?ring= are the arm's skin tone and wedding band (kit/wrist-look.js); the stage says what they came to.
+  // (Not band=, which is the flat dial's bracelet: band.js.)
+  let wristAsked = false, wristStop = null, wristLook = {};
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
+    wristLook = {}; if (wristAsked) for (const k of ['skin', 'ring']) if (q.get(k)) wristLook[k] = q.get(k);
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
@@ -104,7 +115,7 @@
   // The loop runs only while the watch is showing, the stage is on screen and the tab is visible.
   function run() {
     if (!handle) return;
-    if (on && full() && !pending && inView && !document.hidden) handle.start(); else handle.stop();
+    if (on && full() && !pending && inView && !document.hidden && !comparing) handle.start(); else handle.stop();
   }
   // In the mode the caption names the watch that is modelled, when its about says so, and adds its hint.
   const caption = () => { base = cap.textContent; describe(); };
@@ -113,9 +124,8 @@
     const about = handle.about, sold = handle.options, model = sold && sold.model(handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
     const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model)}` : about.caption || base;
-    cap.classList.toggle('model', !!model);   // as long, for the same reason
+    cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
     cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
-    cap.classList.toggle('long', !!note);   // three or four lines on a phone, where it then takes its own height (style.css)
   };
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
   // default and is left out, and so is a watch turned by hand (the list's empty value): no view names where it is.
@@ -138,6 +148,7 @@
     const rf = refOf(id); if (rf) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
+    if (wristAsked) for (const k in wristLook) u.set(k, wristLook[k]);
     const ng = nightOf(); if (ng) u.set('night', ng);
     if (lightAsked.classic) u.set('light', 'classic');
     if (lightAsked.low) u.set('display', 'low');
@@ -151,7 +162,7 @@
   };
   let inPop = false;
   const mark = (push) => {
-    if (quiet || inPop) return;
+    if (quiet || inPop || comparing) return;
     const id = idOf(dials.current()) || want;
     if (!id) return;
     const target = shareUrlOf(id);
@@ -201,7 +212,7 @@
       });
       optPicker.el.id = 'dialOptsPanel';
       optBtn.setAttribute('aria-controls', 'dialOptsPanel');
-      view.parentElement.after(optPicker.el);
+      view.closest('.dial-ctl').after(optPicker.el);
     }
     optPicker.show(sold, handle.model);
   }
@@ -402,7 +413,7 @@
     if (!quiet && !inPop && pathWatchId()) {
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -418,6 +429,7 @@
     if (handle && handle.about && handle.options) refAsked = { id: handle.about.id, ref: handle.model };   // built again, it is the same model
     if (handle) { handle.dispose(); handle = null; }   // a lost context: the next press builds afresh
     delete stage.dataset.watch3dReport;
+    if (comparing) return;   // behind the compare view: it is built again on leaving that
     leave(false);
     if (was && !quiet) { cap.textContent = FAILED; say(FAILED); }   // the caption stays until the dial next changes
   }
@@ -450,6 +462,21 @@
     }, err => { if (mine === ticket) fail(err); });
   }
 
+  /** The time and date the address freezes the clock at, for mount(); empty when it does not. */
+  function clockAsked() {
+    const options = {};
+    // The page's ?time= (and ?date=) freezes the flat dial's clock; the 3D watch follows it, so screenshots can be compared.
+    // The same checks as dials.js: a time out of range is ignored there, and the 3D watch then keeps the live time too.
+    let time = null; try { time = new URLSearchParams(location.search).get('time'); } catch (e) {}
+    const tm = time && /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(time);
+    if (tm && +tm[1] < 24 && +tm[2] < 60 && +(tm[3] || 0) < 60) options.time = time;
+    // ?date=YYYY-MM-DD goes with it, as in dials.js: a real date, and only with a good time=.
+    let date = null; try { date = new URLSearchParams(location.search).get('date'); } catch (e) {}
+    const dm = options.time && date && /^(\d{4})-(\d\d)-(\d\d)$/.exec(date), dd = dm && new Date(+dm[1], dm[2] - 1, +dm[3]);
+    if (dd && dd.getFullYear() === +dm[1] && dd.getMonth() === dm[2] - 1 && dd.getDate() === +dm[3]) options.date = date;
+    return options;
+  }
+
   function make() {
     const options = {
       watch: want,
@@ -462,13 +489,15 @@
       glare: !lightAsked.low,
       wrist: wristAsked,
       wristStop,
+      wristLook,
       onWrist: w => {
         const was = !!wristAsked;
-        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null;
+        wristAsked = w.on && w.mm; wristStop = w.on && w.stop !== 'wearer' ? w.stop : null; wristLook = { skin: w.skin, ring: w.ring };
         if (w.on !== was) { wasListed = null; unturn(); if (w.on) view.value = ''; else if (!view.value) view.value = 'hero'; }
         if (inPop) return;
         act(); if (on) mark();
       },
+      onCompare: () => compare(),
       onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -499,15 +528,7 @@
         if (on) mark();
       }
     };
-    // The page's ?time= (and ?date=) freezes the flat dial's clock; the 3D watch follows it, so screenshots can be compared.
-    // The same checks as dials.js: a time out of range is ignored there, and the 3D watch then keeps the live time too.
-    let time = null; try { time = new URLSearchParams(location.search).get('time'); } catch (e) {}
-    const tm = time && /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(time);
-    if (tm && +tm[1] < 24 && +tm[2] < 60 && +(tm[3] || 0) < 60) options.time = time;
-    // ?date=YYYY-MM-DD goes with it, as in dials.js: a real date, and only with a good time=.
-    let date = null; try { date = new URLSearchParams(location.search).get('date'); } catch (e) {}
-    const dm = options.time && date && /^(\d{4})-(\d\d)-(\d\d)$/.exec(date), dd = dm && new Date(+dm[1], dm[2] - 1, +dm[3]);
-    if (dd && dd.getFullYear() === +dm[1] && dd.getMonth() === dm[2] - 1 && dd.getDate() === +dm[3]) options.date = date;
+    Object.assign(options, clockAsked());
     // catch() after then(), so an error in showing the built watch is handled like one in building it.
     building = import(BASE + 'watch3d/kit/stage.js').then(m => { kit = m; return m.mount(stage, options); }).then(h => {
       building = null; handle = h;
@@ -515,11 +536,74 @@
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
       // A camera from the address, if it is well formed, takes the place of the view; the list then reads Turned by hand.
       if (camAsked && h.setCamera(camAsked, true)) view.value = ''; else if (!h.wrist) h.setView(view.value, true);
-      if (h.wrist) { wristAsked = h.wrist.mm; unturn(); view.value = ''; } else wristAsked = false;
+      if (h.wrist) { wristAsked = h.wrist.mm; wristLook = { skin: h.wrist.skin, ring: h.wrist.ring }; unturn(); view.value = ''; } else wristAsked = false;
       camAsked = null;
       if (on) mark();
       open();   // otherwise the reader left while it was loading: keep it for the next press
     }).catch(err => { building = null; camAsked = null; fail(err); });   // the address's cam= was for that first build only
+  }
+
+  // The compare view (watch3d/kit/compare.js): up to four watches on one screen, over the whole page. The single watch stays
+  // built behind it, stopped, and is there again on leaving; on a phone it is let go meanwhile, for its memory, and built again.
+  // The address is /watch/<the first watch>/?compare=..., so that a link to it has that watch's preview.
+  let returning = false;  // left by its own button: the popstate to come only brings the single watch back
+  let comparing = null;   // { close() } while it is open, and from the moment it is asked for
+  const IDS = FACES.map(f => WATCHES[f].id), comparePath = search => /[?&]compare=/.test(search);
+  // asked: what the address holds (Back, Forward or arrival); without it, the reader pressed Compare on the watch showing.
+  async function compare(asked) {
+    if (comparing) return;
+    const mine = comparing = { close() { comparing = null; } };
+    run();
+    try {
+      const kitOf = await import(BASE + 'watch3d/kit/compare.js');
+      const ask = asked ? kitOf.readCompare(asked, IDS) : { items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }], mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null };
+      if (comparing !== mine) return;
+      if (!ask) { comparing = null; back(); return; }
+      act();
+      dials.pause(true);
+      const { time, date } = clockAsked(), wasFull = handle && handle.fullscreen;
+      if (handle && kitOf.mostWatches() < 4) {
+        if (handle.options) refAsked = { id: handle.about.id, ref: handle.model };
+        strapAsked = strapOf(); nightAsked = handle.night;
+        if (wasFull) handle.setFullscreen(false);
+        handle.dispose(); handle = null; delete stage.dataset.watch3dReport;
+      }
+      if (wasFull && handle && !document.fullscreenElement) handle.setFullscreen(false);   // only maximized: out of it first
+      let entered = !!asked, pushed = false, last = '';
+      const view = await kitOf.openCompare({
+        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), nameOf, ask, adding: !asked || ask.items.length < 2,
+        classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
+        onAddress: (first, query) => {
+          if (comparing !== mine) return;
+          const keep = ['light', 'display', 'time', 'date'].map(k => { const v = new URLSearchParams(location.search).get(k); return v && (k !== 'light' || v === 'classic') ? `&${k}=${encodeURIComponent(v)}` : ''; }).join('');
+          const target = watchUrl(first, (query + keep).replace(/^&/, ''));
+          if (target === last) return;
+          last = target;
+          try { if (entered) history.replaceState(history.state, '', target); else { history.pushState({ wbmCompare: 1 }, '', target); pushed = true; } } catch (e) {}
+          entered = true;
+        },
+        onLeave: (first) => {
+          comparing = null;
+          if (pushed) { returning = true; history.back(); } else back(first);   // back over the entry it made: see popstate
+        },
+        share: (targetBtn, host) => copyShare(targetBtn, location.href, host),
+      });
+      if (comparing !== mine) { view.close(); return; }
+      mine.close = () => { comparing = null; view.close(); };
+      view.el.report = view.report;   // for the tools: document.querySelector('.cmp').report()
+      mine.say = view.say;
+      if (wasFull && handle && document.fullscreenElement) view.el.requestFullscreen().catch(() => {}).then(() => { if (handle && handle.fullscreen) handle.setFullscreen(false); });
+    } catch (err) {
+      console.warn('The compare view could not be opened.', err);
+      if (comparing === mine) { comparing = null; back(); }
+      say('The compare view could not be opened on this device.');
+    }
+  }
+  // Left the compare view: the single watch as it was, or, for a reader who came by a link, the first watch of the link.
+  // first: { id, ref, strap } of that watch as it was worn.
+  function back(first) {
+    if (!on && first) { refAsked = { id: first.id, ref: first.ref }; strapAsked = first.strap; }
+    if (on && want) { controls(true); mark(false); open(); if (handle) handle.canvas.focus({ preventScroll: true }); } else enter(faceOf(pathWatchId()) || undefined, false);
   }
 
   // face: the face whose watch to open; by default the one showing if it has a watch, else the last one asked for, else
@@ -528,7 +612,7 @@
     if (!face) face = WATCHES[dials.current()] ? dials.current() : lastFace || anyFace();
     on = true; want = idOf(face); lastFace = face;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, skin: null, ring: null }); return; }
     controls(true);
     mark(false);
     open();
@@ -572,7 +656,13 @@
   syncCopyBtn();
   // Back and Forward across /watch/<id>/ URLs (and query parameters like ?view=, ?strap=, ?night=).
   addEventListener('popstate', () => {
+    const left = !!comparing || returning;
+    returning = false;
+    if (comparing) comparing.close();
+    if (comparePath(location.search)) { compare(location.search); return; }
     const pw = pathWatchId();
+    // Out of the compare view, to the entry it was opened from: the single watch as it was, and that entry's address as it is.
+    if (left && on && want && (!pw || pw === want)) { inPop = true; back(); inPop = false; return; }
     const qs = new URLSearchParams(location.search);
     if (pw) {
       inPop = true; quiet = false;
@@ -596,7 +686,7 @@
         if (strapAsked && handle.setStrap) handle.setStrap(strapAsked);
         if (handle.setNight) handle.setNight(!!nightAsked, true);
       }
-      if (handle) handle.setWrist(...worn);
+      if (handle) { handle.setWristLook(wristLook); handle.setWrist(...worn); }
       inPop = false;
     }
   });
@@ -605,7 +695,8 @@
   // Bare home page (/) opens a random watch quietly without changing the address bar.
   let asked = null; try { asked = new URLSearchParams(location.search); } catch (e) {}
   const initialWatchId = pathWatchId();
-  if (initialWatchId || (asked && asked.get('full') === '1')) {
+  if (comparePath(location.search)) compare(location.search);
+  else if (initialWatchId || (asked && asked.get('full') === '1')) {
     const v = asked && asked.get('view');
     if (v && [...view.options].some(o => o.value === v)) view.value = v;
     camAsked = asked && asked.get('cam');

@@ -75,6 +75,14 @@ window.WBMWatches = [
   { face: 'Rippled deep blue, faceted batons', id: 'gs-lake-suwa', name: 'Grand Seiko Lake Suwa', builtBy: 'Claude Opus 5.6' },
   { face: 'White opaline, yellow 24-hour hand', id: 'black-bay-pro-opaline', name: 'Tudor Black Bay Pro', builtBy: 'Claude Opus 5.6' },
   { face: 'Bright green dial, toothed bezel', id: 'oris-propilot-x-kermit', name: 'Oris ProPilot X Kermit Edition', builtBy: 'Claude Opus 5.6' },
+  { face: 'Lagoon blue pointer date', id: 'oris-pointer-date-473', name: 'Oris Big Crown Pointer Date Calibre 473', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver Portugieser, seven days', id: 'portugieser-automatic-42', name: 'IWC Portugieser Automatic 42', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue gilt diver', id: 'baltic-aquascaphe-blue-gilt', name: 'Baltic Aquascaphe Classic Blue Gilt', builtBy: 'Claude Opus 5.6' },
+  { face: 'Black dial, raised 3-6-9, day and date', id: 'damasko-dk36-2', name: 'Damasko DK36/2', builtBy: 'Claude Opus 5.6' },
+  { face: 'Matte black eight-sided dial', id: 'octo-finissimo', name: 'Bulgari Octo Finissimo Automatic', builtBy: 'Claude Opus 5.6' },
+  { face: 'White enamel, Roman numerals and lines', id: 'nomos-ludwig-38-enamel', name: 'NOMOS Glashütte Ludwig 38 Enamel White', builtBy: 'Claude Opus 5.6' },
+  { face: 'Navy octagon, small digital display', id: 'gshock-gm2110d-navy', name: 'Casio G-Shock GM-2110D', builtBy: 'Claude Opus 5.6' },
+  { face: 'Ribbed white dial, blue batons', id: 'formex-essence-39-white', name: 'Formex Essence 39 Alpine White', builtBy: 'Claude Opus 5.6' },
   { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {

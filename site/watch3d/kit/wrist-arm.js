@@ -16,7 +16,7 @@ const bell = (v, s) => exp(-0.5 * (v / s) ** 2);
 // there it is exactly the section the bracelet is fitted to. The line down its middle runs straight from the elbow into the
 // hand, and the back of it goes on into the back of the hand without a step.
 const ALONG = [
-  [-330, 50.5, 44, 2.05, 0, -9], [-215, 46, 40, 2.1, 0, -8], [-130, 39.5, 33.2, 2.25, 0, -5.6], [-76, 34.4, 28.6, 2.5, 0, -3], [-52, 32.2, 26.6, 2.85, 0, -1.2], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
+  [-820, 52, 54, 2, 0, -8], [-560, 50, 53, 2, 0, -8], [-400, 45.5, 48, 2, 0, -8], [-300, 46.5, 40.5, 2.1, 0, -9], [-215, 46, 40, 2.1, 0, -8], [-130, 39.5, 33.2, 2.25, 0, -5.6], [-76, 34.4, 28.6, 2.5, 0, -3], [-52, 32.2, 26.6, 2.85, 0, -1.2], [-28, WIDE / 2, DEEP / 2, SQUARE, 0, 0],
   [26, WIDE / 2, DEEP / 2, SQUARE, 0, 0], [46, 32.4, 25.2, 2.9, 0, 0.2], [64, 34.6, 22.8, 2.6, 0.6, 1], [81, 36.8, 18.4, 2.5, 2.2, 1.8], [98, 39, 15, 2.5, 3.2, 2], [130, 39, 14, 2.5, 3.2, 2],
 ];
 function section(x) {
@@ -24,9 +24,28 @@ function section(x) {
   const u = ALONG[i], v = ALONG[i + 1], h = v[0] - u[0], t = (x - u[0]) / h, slope = (k, j) => k < 1 || k > ALONG.length - 2 || ALONG[k][1] === WIDE / 2 ? 0 : (ALONG[k + 1][j] - ALONG[k - 1][j]) / (ALONG[k + 1][0] - ALONG[k - 1][0]);
   return u.map((q, j) => q * (1 + 2 * t) * (1 - t) ** 2 + v[j] * t * t * (3 - 2 * t) + h * (slope(i, j) * t * (1 - t) ** 2 - slope(i + 1, j) * t * t * (1 - t)));
 }
-const SECTIONS = Array.from({ length: 851 }, (_, i) => section(-330 + i * 0.5));
+const SECTIONS = Array.from({ length: 1831 }, (_, i) => section(-820 + i * 0.5));
+
+// Past the forearm comes the elbow, a little bent, and an upper arm that goes on until it is out of every picture (END is
+// where it stops; wrist.js keeps the camera from turning to where that could be seen). All of it is worked out straight and
+// bent last: BEND degrees between x = -245 and -325, towards the thumb's side and up.
+const BEND = 22 * D, B0 = -245, B1 = -325, HINGE = [0, -0.9, 0.436], LAST = -800, JOIN = -200;
+function bent(x) {       // how far it has turned at x, and where the middle line is
+  const w = B0 - B1, t = clamp((B0 - x) / w, 0, 1), a = BEND * t * t * (3 - 2 * t); let along = 0, off = 0; const n = 24;
+  for (let i = 0; i < n; i++) { const s = t * (i + 0.5) / n, b = BEND * s * s * (3 - 2 * s); along += cos(b) * t * w / n; off += sin(b) * t * w / n; }
+  const more = max(0, B1 - x); return [a, B0 - along - more * cos(a), off + more * sin(a)];
+}
+/** Bends a point of the straight arm, and the way its skin faces, where they are past the elbow. */
+function bend(p, n) {
+  if (p[0] >= B0) return;
+  const [a, x, off] = bent(p[0]), u = p[1] * HINGE[1] + p[2] * HINGE[2], c = cos(a), s = sin(a), m = n[1] * HINGE[1] + n[2] * HINGE[2], du = off + u * (c - 1), nx = n[0] * c + m * s, dm = m * c - n[0] * s - m;
+  p[0] = x + u * s; p[1] += HINGE[1] * du; p[2] += HINGE[2] * du; n[0] = nx; n[1] += HINGE[1] * dm; n[2] += HINGE[2] * dm;
+}
+const middle = (x) => { const s = section(x), p = [x, s[5], s[4]]; bend(p, [0, 0, 0]); return p; };
+/** The end of the arm, as a ball that holds it, and the arm's middle line past the forearm with its thickness: for the camera. */
+export const STUMP = { at: middle(LAST), r: 58 }, UPPER = [-240, -285, -330, -480, LAST].map(x => [...middle(x), max(section(x)[1], section(x)[2])]);
 function limb(x, y, z) {
-  const f0 = clamp((x + 330) * 2, 0, 849.999), i = f0 | 0, w = f0 - i, S = SECTIONS[i], T = SECTIONS[i + 1], mix = (j) => S[j] + (T[j] - S[j]) * w;
+  const f0 = clamp((x + 820) * 2, 0, 1829.999), i = f0 | 0, w = f0 - i, S = SECTIONS[i], T = SECTIONS[i + 1], mix = (j) => S[j] + (T[j] - S[j]) * w;
   y -= mix(5); const a = mix(1), b = mix(2), n = mix(3), u = abs(y) / a, v = abs(z - mix(4)) / b;
   const un = u ** (n - 1), vn = v ** (n - 1), q = un * u + vn * v;
   if (q < 1e-6) return -b;
@@ -35,8 +54,8 @@ function limb(x, y, z) {
   if (x < -30 && d < 30) {
     // the muscles, all of them soft: the long one down the thumb's side, the straighteners on the back, the flexors inside (these reach
     // past straight down, where t goes from 180 to -180)
-    const t = Math.atan2(y, z) / D, on = ease(-34, -110, x), up = ease(-90, -230, x);
-    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t < -52 ? t + 232 : t - 128, 32) - 0.6 * bell(t + 22, 18));
+    const t = Math.atan2(y, z) / D, on = ease(-34, -110, x), up = ease(-90, -230, x) * (1 - ease(-235, -320, x));
+    d -= on * (0.4 * bell(t + 62, 16) - 0.4 * bell(t + 34, 16) - 0.4 * bell(t - 74, 14)) + up * (2.6 * bell(t + 74, 28) + 1.8 * bell(t - 22, 30) + 1.8 * bell(t < -52 ? t + 232 : t - 128, 32) - 0.6 * bell(t + 22, 18)) + 5 * bell(x + 292, 15) * bell(t - 118, 15);   // and the point of the elbow
   }
   return d;
 }
@@ -56,7 +75,7 @@ const KNUCKLES = digits.slice(0, 4).map(f => f.joints[0]), [T0, T1, T2] = digits
 const metacarpals = KNUCKLES.map((k, i) => cone([40, [-13, -4.5, 5, 14][i], 7], [k[0] - 3, k[1], k[2] - 0.3], 11, 10 * digits[i].fat));
 const heads = KNUCKLES.map((k, i) => ball([k[0] - 1.5, k[1], k[2] + 0.2], [15, 10.2 * digits[i].fat, 10.6 * digits[i].fat]));
 const pads = KNUCKLES.map((k, i) => ball([k[0] - 4, k[1], k[2] - 9], [15, 11, 10]));
-const ballOfThumb = cone([36, -16, -7], [T1[0] - 1, T1[1] + 1.2, T1[2]], 12.5, 11.2), heel = ball([74, 25, -6.5], [38, 12.5, 13.5]);
+const ballOfThumb = cone([34, -17.5, -6], [T1[0] - 1, T1[1] + 2, T1[2] + 0.6], 11.6, 9.8), heel = ball([74, 25, -6.5], [38, 12.5, 13.5]);
 const between = cone([50, -20, -4], [86, -27, 0], 11.5, 9.5), web1 = cone([T1[0] + 6, T1[1] + 1, T1[2] + 6], [91, -29, -1], 7.5, 7);   // the muscle and the fold between thumb and forefinger
 // the folds between the fingers: a little way out from the knuckles, lower on the palm's side than on the back
 const webs = [0, 1, 2].map(i => { const a = digits[i], b = digits[i + 1], p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 2.5); }; return cone(p(a, 0.3), p(b, 0.3), 6.2, 6.2); });
@@ -88,7 +107,7 @@ export function skinAt(x, y, z) {
   let bones = 1e3; for (const m of metacarpals) bones = melt(bones, m(x, y, z), 9);
   d = melt(d, bones + late, 8 * slow);
   d = melt(d, heel(x, y, z) + late, 10 * slow);
-  d = melt(d, ballOfThumb(x, y, z) + late, 20 * slow);
+  d = melt(d, ballOfThumb(x, y, z) + 5 * (1 - ease(24, 60, x)), 7 + 13 * ease(26, 66, x));
   d = melt(d, between(x, y, z) + late, 20 * slow);
   if (x > 44) {      // these too come in by degrees: switched on at one place they would leave a crease there
     const soon = 15 * (1 - ease(44, 70, x));
@@ -105,20 +124,41 @@ export function bodyAt(x, y, z) { let d = skinAt(x, y, z); if (x > 20) for (cons
 
 // The grid the skin is found on: fine over the hand, long along the forearm, where little changes.
 function steps() {
-  const at = [-300]; let x = -300;
+  const at = [JOIN - 6]; let x = at[0];
   while (x < 136) { x += x < -60 ? 6.4 : x < 18 ? 4.2 : x < 34 ? 2.4 : 1.9; at.push(x); }
   return at;
+}
+/** The elbow and the upper arm: rings round the middle line, the first of them just under the end of the grid's skin. */
+function upper(to, face) {
+  const xs = [], N = 72; for (let x = JOIN; x > -345; x -= 7.25) xs.push(x); for (let i = 1; i <= 12; i++) xs.push(-345 + (LAST + 345) * (i / 12) ** 1.25);
+  const from = to.pos.length / 3;
+  xs.forEach((x, k) => {
+    for (let i = 0; i < N; i++) {
+      const a = i / N * 2 * PI, c = cos(a), s = sin(a), mid = section(x)[5]; let r = 46;
+      for (let pass = 0; pass < 6; pass++) { const d = skinAt(x, mid + r * c, r * s), e = skinAt(x, mid + (r + 0.3) * c, (r + 0.3) * s) - d; r -= d / max(0.5, e / 0.3); }
+      if (k === 0) r -= 0.12;
+      const g = face(x, mid + r * c, r * s), l = hypot(...g) || 1;
+      to.pos.push(x, mid + r * c, r * s); to.nor.push(g[0] / l, g[1] / l, g[2] / l); to.fin.push(0, 0, 0, 0);
+      if (k) { const j = (i + 1) % N, p = from + (k - 1) * N, q = from + k * N; to.index.push(p + i, q + i, q + j, p + i, q + j, p + j); }
+    }
+  });
+}
+/** How open the skin is to the light at a place whose normal is g: between the fingers and under the hand the way out is soon
+ *  blocked. From the skin's own surface: a digit's root starts a little under the hand's. */
+function openAt(x, y, z, gx, gy, gz) {
+  const up = clamp(-bodyAt(x, y, z), 0, 6); let shut = 0; for (const [h, w] of [[2.5, 0.34], [6, 0.3], [13, 0.24], [26, 0.2]]) shut += w * clamp(1 - bodyAt(x + gx * (h + up), y + gy * (h + up), z + gz * (h + up)) / h, 0, 1);
+  return 1 - min(1, shut);
 }
 /** The skin as triangles: { position, normal, finger, open, index }, for a wrist k times the size drawn. Surface nets on a grid,
  *  then each corner is brought onto the skin exactly and given its true normal, so the coarse grid does not show. */
 export function armMesh(k = 1, cell = 2) {
-  const xs = steps(), lo = [-300, -68, -62], nx = xs.length - 1, ny = Math.ceil(134 / cell), nz = Math.ceil(118 / cell);
+  const xs = steps(), lo = [xs[0], -68, -62], nx = xs.length - 1, ny = Math.ceil(134 / cell), nz = Math.ceil(118 / cell);
   const X = nx + 1, Y = ny + 1, field = new Float32Array(X * Y * (nz + 1)).fill(99), B = 4;
   // Only the blocks the skin passes through are worked out corner by corner.
   for (let c = 0; c <= nz; c += B) for (let b = 0; b <= ny; b += B) for (let a = 0; a <= nx; a += B) {
     const h = (B - 1) / 2, a1 = min(nx, a + B - 1), wide = xs[a1] - xs[a], d = skinAt((xs[a] + xs[a1]) / 2, lo[1] + (b + h) * cell, lo[2] + (c + h) * cell), skip = abs(d) > hypot(wide / 2, h * cell, h * cell) * 1.25 + 7;
     for (let r = c; r < min(c + B, nz + 1); r++) for (let q = b; q < min(b + B, ny + 1); q++) for (let p = a; p < min(a + B, nx + 1); p++) {
-      field[p + X * (q + Y * r)] = p === 0 ? 99 : skip ? d : skinAt(xs[p], lo[1] + q * cell, lo[2] + r * cell);
+      field[p + X * (q + Y * r)] = skip ? d : skinAt(xs[p], lo[1] + q * cell, lo[2] + r * cell);
     }
   }
   const at = new Int32Array(field.length).fill(-1), pos = [], index = [], size = [];
@@ -151,7 +191,7 @@ export function armMesh(k = 1, cell = 2) {
     let [x, y, z] = [pos[i], pos[i + 1], pos[i + 2]], g, l;
     for (let pass = 0; ; pass++) {
       g = face(x, y, z); l = hypot(...g) || 1; g = g.map(q => q / l);
-      if (pass === 3 || x < xs[1] + 3) break;     // the open end keeps its flat cap
+      if (pass === 3) break;
       const d = clamp(skinAt(x, y, z) / max(0.5, l / (2 * E)), -cell, cell); x -= g[0] * d; y -= g[1] * d; z -= g[2] * d;
     }
     pos[i] = x; pos[i + 1] = y; pos[i + 2] = z; for (let j = 0; j < 3; j++) nor[i + j] = g[j];
@@ -160,18 +200,28 @@ export function armMesh(k = 1, cell = 2) {
   // what lies inside a finger's root is never seen
   const to = { pos, nor, fin, index: [] };
   for (let i = 0; i < index.length; i += 3) { const [a, b, c] = [index[i], index[i + 1], index[i + 2]]; if (!(sunk[a] && sunk[b] && sunk[c])) to.index.push(a, b, c); }
-  const own = pos.length / 3, from = to.index.length; for (const f of digits) sweep(f, skinAt, to);
+  upper(to, face);
+  const own = pos.length / 3, from = to.index.length; const banded = [0, 0];
+  for (const f of digits) { if (f.band !== null) banded[0] = pos.length / 3; sweep(f, skinAt, to); if (f.band !== null) banded[1] = pos.length / 3; }
   const under = new Uint8Array(pos.length / 3 - own); for (let i = 0; i < under.length; i++) { const j = 3 * (own + i); under[i] = skinAt(pos[j], pos[j + 1], pos[j + 2]) < -0.7 ? 1 : 0; }
   const roots = to.index.splice(from); for (let i = 0; i < roots.length; i += 3) { const [a, b, c] = [roots[i], roots[i + 1], roots[i + 2]]; if (!(under[a - own] && under[b - own] && under[c - own])) to.index.push(a, b, c); }
   const n = pos.length / 3, position = new Float32Array(pos), normal = new Float32Array(nor), open = new Float32Array(n);
   for (let i = 0; i < n; i++) {
     const [x, y, z] = [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]], [gx, gy, gz] = [nor[3 * i], nor[3 * i + 1], nor[3 * i + 2]];
-    // how open the skin is to the light: between the fingers and under the hand the way out is soon blocked
-    // (from the skin's own surface: a digit's root starts a little under the hand's)
-    const up = clamp(-bodyAt(x, y, z), 0, 6); let shut = 0; for (const [h, w] of [[2.5, 0.34], [6, 0.3], [13, 0.24], [26, 0.2]]) shut += w * clamp(1 - bodyAt(x + gx * (h + up), y + gy * (h + up), z + gz * (h + up)) / h, 0, 1); open[i] = 1 - min(1, shut);
+    open[i] = openAt(x, y, z, gx, gy, gz);
+    if (x < B0) { const p = [x, y, z], g = [gx, gy, gz]; bend(p, g); position.set(p, 3 * i); normal.set(g, 3 * i); }
     if (k !== 1) for (let j = 0; j < 3; j++) position[3 * i + j] *= k;
   }
-  return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index) };
+  return { position, normal, finger: new Float32Array(fin), open, index: new Uint32Array(to.index), banded };
+}
+
+/** The finger that wears the band as it is without one: position, normal, finger and open for the corners from banded[0] to
+ *  banded[1] of the mesh, whose triangles stay. */
+export function bareFinger() {
+  const to = { pos: [], nor: [], fin: [], index: [] }; sweep(digits.find(f => f.band !== null), skinAt, to, true);
+  const { pos: p, nor: g } = to, open = new Float32Array(p.length / 3);
+  for (let i = 0; i < open.length; i++) open[i] = openAt(p[3 * i], p[3 * i + 1], p[3 * i + 2], g[3 * i], g[3 * i + 1], g[3 * i + 2]);
+  return { position: new Float32Array(p), normal: new Float32Array(g), finger: new Float32Array(to.fin), open };
 }
 
 // ---- Skin. The first two maps are laid round the arm: across them x from MAP.x0 to MAP.x1, up them the angle round from the
@@ -292,7 +342,8 @@ export function hairs(rand, count = 900) {
     const [y, z] = skinOut(x, deg), e = 0.4, n = [skinAt(x + e, y, z) - skinAt(x - e, y, z), skinAt(x, y + e, z) - skinAt(x, y - e, z), skinAt(x, y, z + e) - skinAt(x, y, z - e)], l = hypot(...n) || 1; for (let j = 0; j < 3; j++) n[j] /= l;
     // they lie along the arm and over towards the little finger
     const a = 0.5 + 1.1 * (rand() + rand() - 1) * 0.6 + deg * 0.002, r = [0, n[2], -n[1]], way = [cos(a), r[1] * sin(a), r[2] * sin(a)];
-    out.push({ root: [x, y, z], way, lift: n, long: 3.5 + rand() * 6, bend: 0.2 + 0.5 * rand() });
+    const root = [x, y, z]; bend([x, y, z], way); bend(root, n);
+    out.push({ root, way, lift: n, long: 3.5 + rand() * 6, bend: 0.2 + 0.5 * rand() });
   }
   return out;
 }
