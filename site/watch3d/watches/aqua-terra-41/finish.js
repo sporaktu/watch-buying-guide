@@ -1,0 +1,80 @@
+// This watch's own finishes, made once by index.js and handed to every part as F. The rest of the steel is the kit's
+// (M.polished, M.brushed, M.satin and their AO twins). Colours were sampled on the maker's pictures; see the research file.
+import * as THREE from '../../vendor/three.module.js';
+
+export const SILVER = '#e8e7e7';      // the dial in the open, 232,231,231 on the maker's front picture
+export const RING = '#e2e2e1';        // the minute ring, a shade darker
+export const INK = '#17171a';         // the black print
+export const ORANGE = '#e4651d';      // the printed orange: 228,101,25 to 232,111,34
+export const RED = '#a01f1f';         // the movement's lettering
+export const LUME = { color: '#18b4ee', strength: 0.9 };   // Super-LumiNova that glows blue, on markers and hands alike
+
+/** The lamps' own glint off a wide, pale or satin face is turned down to `keep`: it would burn the face to plain white. */
+export function calm(material, keep, key) {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (sh, r) => {
+    if (before) before.call(material, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n  reflectedLight.directSpecular *= ${keep.toFixed(3)};`);
+  };
+  material.customProgramCacheKey = () => `aqua-terra-${key}-${keep.toFixed(3)}`;
+  return material;
+}
+
+/** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
+export function makeRoom(renderer, light) {
+  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) c.fill(light(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10), i * 3, i * 3 + 3);
+  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
+  const scene = new THREE.Scene();
+  scene.add(new THREE.Mesh(ball, paint));
+  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
+  pmrem.dispose(); ball.dispose(); paint.dispose();
+  return target;
+}
+export const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/**
+ * What the band's and the clasp's polished sides mirror. A STATED TRICK: the kit's studio has dark walls to left and
+ * right, which turn a flat mirror flank near-black, and Omega's pictures show these sides pale. Grey walls, a step darker
+ * than the page so that a side never melts into it, with a dark strip toward the viewer and dark poles toward 12 and 6.
+ */
+function sideLight(x, y, z) {
+  let v = 0.86 - 0.18 * soft(-0.1, 0.5, -y) - 0.1 * soft(0, 0.6, -z);
+  v *= 1 - 0.22 * soft(0.8, 0.97, Math.abs(x));
+  v *= 1 - 0.84 * soft(0.3, 0.36, z) * (1 - soft(0.44, 0.62, z)) - 0.3 * soft(0.5, 0.7, z);
+  v *= 1 - 0.75 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y)));
+  return v * (1 - 0.55 * soft(0.5, 0.85, -z));
+}
+
+/** What the clasp's blades mirror: steel grey square on, lighter toward the outside of the loop, one lamp strip. */
+function claspLight(x, y, z) {
+  let v = 0.16 + 0.5 * soft(-0.1, 0.45, -z) * (1 - 0.5 * soft(0.55, 0.8, -z)) + 0.3 * soft(0.45, 0.95, z);
+  v += 0.55 * soft(0.45, 0.85, Math.abs(y)) + 0.6 * soft(0.16, 0.26, -z) * (1 - soft(0.36, 0.5, -z));
+  return v * (1 - 0.3 * soft(-0.3, 0.3, y));
+}
+
+export function makeFinish(M, renderer) {
+  const own = [], keep = (m) => { own.push(m); return m; };
+  // Blackened metal (hands, markers, logo): a dark coating over steel, brushed on the tops and polished on the bevels.
+  const black = keep(new THREE.MeshPhysicalMaterial({ color: 0x55555a, metalness: 1, roughness: 0.16 }));
+  const blackBrushed = keep(M.brushed.clone());
+  blackBrushed.color.set(0x66666a); blackBrushed.roughness = 0.38;
+  // The seconds hand: orange lacquer.
+  const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xe9701f, metalness: 0, roughness: 0.38, clearcoat: 0.35, clearcoatRoughness: 0.2 }));
+  // White Super-LumiNova by day, blue at night: the only lume on the watch.
+  const lume = keep(M.lume.clone());
+  lume.color.set(0xf6f7f5);
+  lume.userData.lume = { ...LUME };
+  // The bezel's and the crown's wide mirrors, a little brighter than the kit's steel: they show mostly the room's floor.
+  const mirror = keep(M.polished.clone());
+  mirror.color.set(0xe2e4e6); mirror.roughness = 0.045; mirror.envMapIntensity = 1.12;
+  // Polished sides of the links (side) and the clasp's own steel.
+  const tent = makeRoom(renderer, sideLight), shop = makeRoom(renderer, claspLight);
+  const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone()), claspBlade = keep(M.satin.clone());
+  for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xeceef0); m.roughness = 0.04; }
+  Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
+  Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.4 });
+  calm(claspBlade, 0.12, 'blade');
+  return { black, blackBrushed, orange, lume, mirror, side, sideAO, claspEdge, claspBlade, rooms: { tent, shop }, dispose: () => { own.forEach(m => m.dispose()); tent.dispose(); shop.dispose(); } };
+}
