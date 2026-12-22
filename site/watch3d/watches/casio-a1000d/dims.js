@@ -8,9 +8,9 @@
 // top ends, corner radius]. The cuts are not true offsets of each other: the ring is narrower across the corners.
 export const TIER = {
   pearl: [12.33, 10.74, 6.33, 10.09, 0.25],   // [R] the mother-of-pearl's edge
-  inner: [13.58, 11.98, 6.60, 10.90, 0.45],   // [R] the bezel's inner edge
-  ring: [15.88, 14.10, 5.70, 11.85, 0.70],    // [R] the brushed ring's outer edge
-  step: [16.25, 14.55, 5.60, 12.00, 0.60],    // [R] the fine line between the two tiers of the polished band
+  inner: [13.58, 11.98, 6.60, 10.90, 1.40],   // [R] the bezel's inner edge
+  ring: [15.88, 14.10, 5.70, 11.85, 1.30],    // [R] the brushed ring's outer edge
+  step: [16.25, 14.55, 5.60, 12.00, 1.20],    // [R] the fine line between the two tiers of the polished band
   foot: [17.35, 15.80, 5.10, 12.55, 0.35],    // [R] where the polished band meets the case
 };
 /** A tier as eight corners, anticlockwise from the lower right, for roundPoly: [x, y, r]. d grows it on every side. */

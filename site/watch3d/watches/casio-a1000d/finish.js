@@ -4,8 +4,8 @@ import * as THREE from '../../vendor/three.module.js';
 
 // Sampled on Casio's front picture unless it says otherwise (research/watch3d/casio-a1000d.md).
 export const COL = {
-  ground: 0xa6a79b,      // [R] the display's reflector: a warm grey
-  digit: 0x14181f,       // [R] a lit segment seen straight on: blue-black
+  ground: 0x84857b,      // [R] the display's reflector: a warm grey, a6a79b on the picture, which is what this comes out as under the kit's light
+  digit: 0x090b0f,       // [R] a lit segment seen straight on: blue-black
   digitSide: 0x0d4a78,   // [R] the same from the side, Helveti's macro 78117: plainly blue
   print: 0x24282c,       // [R] ILLUMINATOR, WATER RESIST
   pearl: 0xc9d2d3,       // [R] the mother-of-pearl's average
@@ -13,10 +13,42 @@ export const COL = {
   light: '#e4edff',      // [M] "LED: White"; how cool a white is an estimate
 };
 
+// Polished steel on this watch is nearly all flat faces, and a flat mirror shows one small patch of the room: between the
+// lamps that patch is all but black, in the classic studio and more so in the display case. So the polished steel sees a pale room behind
+// the kit's own: slow folds of light grey with two thin dark cards, for each direction (x, y, z) of the reflected ray. The lamps
+// and their flashes are the kit's and are added on top of it; nothing polished falls under about 85 of 255 by day.
+const PALE = `
+float paleRoom( vec3 d ) {
+  float fold = 0.5 + 0.5 * sin( 7.4 * d.y + 2.6 * d.x + 3.4 * d.z + 0.6 + 0.8 * sin( 3.1 * d.x - 2.0 * d.z ) );
+  fold = smoothstep( 0.18, 0.86, fold );                                    // sheets of light with soft, near edges
+  float a = ( d.y - 0.42 * d.x + 0.21 ) / 0.06, b = ( d.y + 0.65 * d.x - 0.52 ) / 0.045;
+  return mix( 0.2, 0.86, fold ) * ( 1.0 - 0.45 * exp( - a * a ) ) * ( 1.0 - 0.4 * exp( - b * b ) );
+}`;
+const PALE_DAY = 0.8, PALE_CASE = 0.46;   // how much of it by day in the studio and in the case, whose picture is darker all round
+const CASE_DAY = 1 / 8;                    // what the case gives a mirror's envMapIntensity by day (kit/display.js, GAIN); night dims it from there
+function mirror(kit) {
+  const m = kit.clone(), pale = { value: 0 };
+  m.onBeforeRender = (_, scene) => {
+    // the room's strength now, 1 by day: the night view dims the scene's room, or the material's own when the case has given it one.
+    // On the wrist there is a real room all round, so none.
+    const worn = scene.children.some(o => o.name === 'wrist');
+    pale.value = worn ? 0 : m.envMap ? PALE_CASE * Math.min(1, m.envMapIntensity / CASE_DAY) : PALE_DAY * Math.min(1, scene.environmentIntensity);
+  };
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.pale = pale;
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform float pale;\n${PALE}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        vec3 paleLight = pale * paleRoom( transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix ) ) * diffuseColor.rgb;
+        reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + paleLight * paleLight );`);
+  };
+  m.customProgramCacheKey = () => 'casio a1000d mirror';
+  return m;
+}
+
 export function makeFinish(M) {
   const F = {};
-  F.polished = M.polished.clone();
-  F.edge = M.polished.clone();                   // the thin bright lines between faces
+  F.polished = mirror(M.polished);               // a clone of it is the kit's plain mirror again: clone() leaves the shader's change behind
+  F.edge = mirror(M.polished);                   // the thin bright lines between faces
   F.edge.roughness = 0.12;
   F.brushed = M.brushed.clone();
   F.satin = M.satin.clone();
@@ -24,7 +56,7 @@ export function makeFinish(M) {
   // only thing tagged: the LED lights it from behind.
   F.ground = new THREE.MeshPhysicalMaterial({ color: COL.ground, metalness: 0, roughness: 0.62, sheen: 0.2, sheenRoughness: 0.5 });
   F.ground.userData.lume = { color: COL.light, strength: 0.62 };
-  F.digit = new THREE.MeshStandardMaterial({ color: COL.digit, metalness: 0, roughness: 0.6, envMapIntensity: 0.35, side: THREE.DoubleSide });
+  F.digit = new THREE.MeshStandardMaterial({ color: COL.digit, metalness: 0, roughness: 0.6, envMapIntensity: 0.12, side: THREE.DoubleSide });
   F.digitShadow = new THREE.MeshBasicMaterial({ color: 0x23261f, transparent: true, opacity: 0.17, depthWrite: false });
   F.wash = new THREE.MeshBasicMaterial({ color: 0xf1f5ff, transparent: true, opacity: 0, depthWrite: false });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.55 });
