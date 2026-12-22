@@ -11,12 +11,12 @@ export const COL = {
   dialCentre: 0x1f4a76,
   dialMid: 0x143659,
   dialEdge: 0x0a1f3a,
-  insert: 0x122a4d,       // the bezel's ceramic: glossy, the dial's blue, a shade darker and flatter
+  insert: 0x0e2643,       // the bezel's ceramic: glossy, the dial's blue, a shade darker and flatter
   print: 0xeef1f4,        // dial print and the insert's scale: white
   dateDisc: 0x10294a,     // "white date on blue background"
   lumeDay: 0xf3f4ef,      // the filling of the markers and hands by day: white, barely warm
   lumeNight: '#45b4ff',   // its glow: sampled #6eccff at the brightest and #53c0fe round it, less the camera's bloom
-  rehaut: 0x9aa1a8,       // the tall satin ring round the dial
+  rehaut: 0x7d848b,       // the tall satin ring round the dial
 };
 const GLOW = { color: COL.lumeNight, strength: 1 };
 
@@ -41,7 +41,7 @@ export function makeFinish(M) {
   F.ceramic = new THREE.MeshPhysicalMaterial({
     color: 0xffffff, metalness: 0, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.06, envMapIntensity: 0.9,
   });
-  F.rehaut = new THREE.MeshPhysicalMaterial({ color: COL.rehaut, metalness: 0.9, roughness: 0.42 });
+  F.rehaut = new THREE.MeshPhysicalMaterial({ color: COL.rehaut, metalness: 0.9, roughness: 0.5 });
   // Grain without a direction: the hollows of the bezel's teeth, the crown's end face, the floor of the clasp's plaque.
   F.grain = new THREE.MeshPhysicalMaterial({ color: 0xb9bcc0, metalness: 1, roughness: 0.5 });
   // The matt floor of the case-back medallion, darker than the bright satin relief that stands on it.
