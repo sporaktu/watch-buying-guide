@@ -10,6 +10,9 @@ import { makeEnvironment } from './env.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
+import { readOptions } from './options.js';
+import { makePicker } from './picker.js';
+export { fullName, makePicker } from './picker.js';   // for the page, which has a picker and a caption of its own
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
 // bezel's teeth fill the stage; the camera is also kept out of the watch itself (see guard()).
@@ -103,6 +106,13 @@ function viewsFault(views) {
   return '';
 }
 
+/** A watch's about.options, read by kit/options.js; null when it has none. Throws on one that is not sound. */
+function optionsOf(about) {
+  if (about.options == null) return null;
+  if (about.straps != null) throw new Error('about has both options and straps; a strap belongs in the options, as an axis');
+  try { return readOptions(about.options); } catch (err) { throw new Error(`about.options: ${err && err.message}`); }
+}
+
 /** Wall-clock source. A time of 'HH:MM:SS' pins it, so screenshots are comparable, on today's date or on date
  *  ('YYYY-MM-DD'), both in the machine's local time zone. */
 function makeClock(time, date) {
@@ -142,6 +152,10 @@ function makeClock(time, date) {
  *        strap: the id of the strap (from the watch's about.straps) the first watch is built with; its first by default
  *        onStrap: called with the strap's id when the reader chooses a strap in the full-screen strap list (below), once
  *                the watch wears it, so the page's own list and address can follow
+ *        model: the reference of the model (from the watch's about.options) the first watch is built as; the first by
+ *                default, and when it has no such model
+ *        onModel: called with the reference and what to tell a screen reader when the reader chooses a model in the
+ *                full-screen picker (below), once the watch wears it, so the page's own picker and address can follow
  *        watchList: { items: [{ id, name }], onPick(id) }, the watches the reader can switch to in full screen: a list
  *                of their names with previous and next buttons, on a row above the buttons, and the left and right
  *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
@@ -178,6 +192,9 @@ function makeClock(time, date) {
  * controls are out of reach. The controls (44 px each) sit in rows along the bottom while the screen is taller than wide,
  * under the watch; on a screen wider than tall they are a panel down the bottom of the left side, and the watch is
  * framed in the rest of the screen, to its right, so that no control covers it in its own view (see sideLayout).
+ * A watch with about.options has an Options button there too, which opens the picker (kit/picker.js): in the side panel,
+ * above the other controls, or in their place on a short screen; on a screen taller than wide, in their place along the
+ * bottom, with the watch framed in the rest of the screen above it. So it never covers the watch in its own view.
  * The maximized stand-in is as tall as the visible window (100dvh), with or without the browser's own bars, and the
  * controls keep clear of a notch and a home bar (the safe-area insets).
  * Zoom, drag, the slow turn and the watch's own presses work as they do at the normal size.
@@ -233,7 +250,13 @@ function makeClock(time, date) {
  *                                      when the id is not one of its straps, the watch has none, or another watch or
  *                                      strap was asked for meanwhile. The report is brought up to date (the counts are
  *                                      then those of the frame drawn after the change, not the three-quarter view's)
- *   show(id: string, { strap }?): Promise<void>
+ *   model: string | null               the reference of the model the watch showing wears (null for a watch with no options)
+ *   options: object | null             the options of the watch showing, as readOptions (kit/options.js) gives them, or null
+ *   setModel(ref: string): Promise<boolean>
+ *                                      make the watch showing another of its models, as setStrap does for a strap. The
+ *                                      last call wins, also when it asks for the model still worn: an earlier one
+ *                                      resolves false and never shows. False too when the watch has no such model
+ *   show(id: string, { strap, model }?): Promise<void>
  *                                      stop the loop, free the watch showing (but not the kit's own materials, their
  *                                      textures and the studio), import and build watches/<id>/index.js, put it in the three-quarter
  *                                      view and draw one frame. Calls run in turn and the last one wins: one overtaken
@@ -243,7 +266,7 @@ function makeClock(time, date) {
  *   dispose(): void                    stop, free GL resources, remove the canvas and every listener
  *
  * A watch module (watches/<id>/index.js) exports
- *   about: { id, label, hint, caption?, views?, light?, straps? }
+ *   about: { id, label, hint, caption?, views?, light?, straps?, options? }
  *                                                  label is the canvas's aria-label while the watch shows (it is
  *                                                  '3D watch' while none does); label and hint must be strings, and
  *                                                  caption one if given, or show() rejects before building. views
@@ -267,6 +290,16 @@ function makeClock(time, date) {
  *   strap, the id to wear (one of the list; the first when none was asked for), and must return strap (the id it
  *   wears) and setStrap(id): Promise<boolean>, which builds the other strap and its clasp, puts them in place of the
  *   old ones (freeing those, but not M) and resolves true, or false when overtaken by a later call or by dispose().
+ *   about.options, if given, is { axes, models }, for a watch sold in many versions (metal, bezel, bracelet, dial and so
+ *   on): kit/options.js says what is in them, kit/picker.js what a choice may carry for the picker and the caption
+ *   (swatch, phrase). A watch gives options or straps, not both, and show() rejects a table that is not sound. Its build
+ *   is then also given model, the one to wear: one of the models listed, the object itself, the first when none or an
+ *   unknown one was asked for. (watch3d/flat.js gives none: build must then take the first.) It must return model, the
+ *   reference it wears now (a getter), and setModel(model): Promise<boolean>, given a model of the list as build is.
+ *   setModel loads and builds only what the new model needs, puts it in place of the old parts, frees those (but not M),
+ *   and resolves true once they are in place, or false when overtaken by a later call or by dispose(), having freed what
+ *   it built. Asked for the model it wears, it drops a change still on its way and resolves true. The entries of report
+ *   that depend on the model, warnings included, must be the new model's by then, in the same report object.
  *   Lume: a material whose userData.lume is { color: '#rrggbb' (or a number), strength: 0 to 1 } glows that colour at
  *   night, strength being its share of the brightest lume (1: a fresh Rolex Chromalight or Super-LumiNova C3 dial; thin
  *   or sparing lume less). Tag every material that is lume on the real watch and nothing else; clones carry the tag
@@ -278,8 +311,9 @@ function makeClock(time, date) {
  *   gem: true, a cut stone, which then gets the lamps' glints and fire drawn over it. room: 'sharp' or 'soft', which
  *   lamps it mirrors, when the rule (sharp under a roughness of 0.2) picks the wrong one. strength: a share of the
  *   light it mirrors (1 for polished metal). Set it before cloning, as for lume.
- *   build({ M, renderer, frozen, strap? }): Promise<{ group, tick(date, dt, camera), press: [{ object, down(), up?() }],
- *                                             idle?(seconds), dispose?(), report?, strap?, setStrap? }>
+ *   build({ M, renderer, frozen, strap?, model? }): Promise<{ group, tick(date, dt, camera),
+ *                                             press: [{ object, down(), up?() }], idle?(seconds), dispose?(), report?,
+ *                                             strap?, setStrap?, model?, setModel? }>
  *   group must be a THREE.Object3D and tick a function, or show() rejects. Each press entry's object must be an
  *   Object3D in group and its down a function (up, if given, a function too), or show() rejects; an error thrown by
  *   down() or up() stops and frees the watch as one thrown by tick does (onError).
@@ -714,6 +748,7 @@ export async function mount(container, options = {}) {
     let stepWatch = null;      // (by): ask for the watch by places on in the list (-1 the previous one), round the ends
     let watchRow = null;       // the full-screen row of the watch list and its arrows, when there is one
     let syncStraps = () => {}; // the full-screen strap list follows the watch showing and the strap it wears
+    let syncOptions = () => {}; // (fit): the full-screen picker follows the watch showing and its model; fit: and finds its place
 
     // Zoom. The wheel zooms towards the pointer, the buttons and keys towards the middle, and a two-finger pinch (the
     // controls' own) about the point looked at. Zooming towards the pointer moves the point looked at, but never more
@@ -978,6 +1013,51 @@ export async function mount(container, options = {}) {
         if (current && current.strap) straps.value = current.strap();
         straps.style.display = full.on && offered.length > 1 ? 'block' : 'none';
       };
+      // The options of a watch that has them (about.options), shown only in full screen: a button, and the picker it opens
+      // (kit/picker.js) above the other controls or in their place (see fitPicker).
+      let choosing = false;
+      const picker = makePicker({
+        onPick: (ref, words) => setModel(ref).then((done) => {
+          if (done && typeof options.onModel === 'function') options.onModel(ref, words);
+          return done;
+        }, (err) => { broken(err); return false; }),
+        worn: () => (current && current.model ? current.model() : null),
+        onClose: () => choose(false),
+      });
+      const pickBtn = button('Options', 'Options of the watch', () => choose(!choosing));
+      Object.assign(pickBtn.style, { fontSize: '15px', padding: '0 12px' });
+      pickBtn.setAttribute('aria-expanded', 'false');
+      ui.append(picker.el);
+      const choose = (open) => {
+        choosing = open;
+        syncFull();
+        if (open) picker.focus(); else pickBtn.focus({ preventScroll: true });
+      };
+      syncOptions = (fit) => {
+        const sold = current ? current.options : null;
+        if (sold) picker.show(sold, current.model());
+        if (!sold || !full.on) choosing = false;
+        pickBtn.style.display = full.on && sold ? 'block' : 'none';
+        pickBtn.setAttribute('aria-expanded', choosing ? 'true' : 'false');
+        pickBtn.style.background = choosing ? 'var(--ink,#111)' : 'var(--paper,#fff)';
+        pickBtn.style.color = choosing ? 'var(--paper,#fff)' : 'var(--ink,#111)';
+        if (fit) fitPicker();
+      };
+      // Where the picker goes: beside the watch, above the controls, when the screen is wider than tall and has the room;
+      // otherwise in their place. Upright, its height is held while it is open: the watch is framed above it (see framed).
+      const ROOM = 640;
+      const fitPicker = () => {
+        const el = picker.el, side = width > height, above = side && height >= ROOM;
+        el.hidden = !choosing; el.style.height = '';
+        ui.classList.toggle('choosing', choosing && !above);
+        if (!choosing) return;
+        const s = safeInsets(), clear = Math.max(12, s.top) + Math.max(12, s.bottom);
+        const most = above ? height - clear - (ui.offsetHeight - el.offsetHeight) : side ? height - clear : Math.round(height * 0.46);
+        el.style.maxHeight = `${most}px`;
+        if (side) return;
+        ui.style.width = 'min(460px, calc(100% - 24px))';   // as with the watch row, should there be none
+        el.style.height = `${el.offsetHeight}px`;
+      };
       // The watches (options.watchList), shown only in full screen on a row of their own above the buttons: the
       // previous one, the list, the next one. The stage only asks: onPick(id) is the page's, which shows the watch
       // through show() as it would for its own list, so the page's list and address follow.
@@ -1078,7 +1158,7 @@ export async function mount(container, options = {}) {
         fb.title = full.on ? 'Leave full screen (F or Esc)' : 'Full screen (F)';
         // Larger targets for a finger in full screen, clear of a phone's notch and home bar; as before otherwise.
         const size = full.on ? '44px' : '34px';
-        for (const b of ui.querySelectorAll('button')) { if (b.closest('.share-pop')) continue; b.style.width = size; b.style.height = size; b.style.flexShrink = '0'; }
+        for (const b of ui.querySelectorAll('button')) { if (b.closest('.share-pop,.watch-opts')) continue; b.style.width = b === pickBtn ? 'auto' : size; b.style.height = size; b.style.flexShrink = '0'; }
         ui.style.maxWidth = full.on ? 'calc(100% - 24px)' : '';   // a narrow screen narrows the list, not the buttons
         for (const sel of ui.querySelectorAll('select')) sel.style.height = size;
         list.style.display = full.on ? 'block' : 'none';
@@ -1105,14 +1185,15 @@ export async function mount(container, options = {}) {
           if (watchRow) watchRow.style.margin = '0';
           // Wider than what the buttons leave, so it starts a line; Share (8 + 44) beside it, or it takes the line.
           Object.assign(list.style, { margin: '0', flex: '1 1 calc(100% - 52px)' });
-          Object.assign(straps.style, { margin: '0', flex: '0 0 100%' });
+          for (const one of [straps, pickBtn]) Object.assign(one.style, { margin: '0', flex: '0 0 100%' });
         } else {
           if (!watchRow) ui.style.width = '';
           ui.style.rowGap = '';
           ui.style.alignContent = '';
           if (watchRow) watchRow.style.margin = '0 0 8px';
-          for (const sel of [list, straps]) Object.assign(sel.style, { margin: '0 0 0 8px', flex: '0 1 auto' });
+          for (const sel of [list, straps, pickBtn]) Object.assign(sel.style, { margin: '0 0 0 8px', flex: '0 1 auto' });
         }
+        syncOptions(true);
         if (reframe() && ready && !raf && !disposed) redraw();
       };
       syncFull();
@@ -1136,7 +1217,7 @@ export async function mount(container, options = {}) {
     canvas.setAttribute('aria-keyshortcuts', ['+ - 0', turn.able ? 'Space' : '', full.able ? 'F' : '', 'N', 'D'].filter(Boolean).join(' '));
     const onKey = (ev) => {
       if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
-      if (ev.target.closest && ev.target.closest('.share-pop')) return;   // the link to copy, opened over the side panel
+      if (ev.target.closest && ev.target.closest('.share-pop,.watch-opts')) return;   // the link to copy, opened over the side panel; the picker
       if (!current && !(full.on && (ev.key === 'f' || ev.key === 'F'))) return;   // F still leaves while the next watch builds
       if (ev.key === '+' || ev.key === '=') zoom(1 / STEP);
       else if (ev.key === '-' || ev.key === '_') zoom(STEP);
@@ -1275,16 +1356,23 @@ export async function mount(container, options = {}) {
       const x = left + panel + PANEL_GAP;
       return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - s.right), h: height } };
     }
-    /** Frame the views in the frame (all of the canvas unless sideLayout gives one): the camera's lens is shifted so
+    /** The part of the canvas the views are framed in, or null for all of it: beside the side panel, or on a screen taller
+     *  than wide, above the picker while it is open in place of the controls. */
+    function framed() {
+      const side = sideLayout();
+      if (side) return side.frame;
+      if (!full.on || !ui.classList.contains('choosing')) return null;
+      return { x: 0, y: 0, w: width, h: Math.max(1, ui.offsetTop - 8) };
+    }
+    /** Frame the views in the frame (all of the canvas unless framed gives a part): the camera's lens is shifted so
      *  the frame's middle is where the canvas's would be, and the canvas still draws all of it, so the watch zoomed in
      *  can pass under the panel. Then stand back by fit for a narrow frame, keeping the watch the same size across the
      *  frame when its shape changes. True when anything changed. */
     function reframe() {
       if (!width || !height) return false;
       const was = camera.projectionMatrix.clone();
-      const side = sideLayout();
-      if (side) {
-        const f = side.frame;
+      const f = framed();
+      if (f) {
         camera.setViewOffset(f.w, f.h, -f.x, -f.y, width, height);   // also sets the aspect, the frame's
       } else {
         camera.clearViewOffset();
@@ -1571,7 +1659,7 @@ export async function mount(container, options = {}) {
     // show() calls run one after another, and only the last one asked for puts its watch in the scene: an earlier call
     // that finds a later one waiting resolves without showing anything.
     let latest = 0, queue = Promise.resolve();
-    async function load(id, ticket, strap) {
+    async function load(id, ticket, strap, model) {
       if (disposed) throw new Error('The 3D watch has been disposed');
       if (ticket !== latest) return;
       stop();
@@ -1587,11 +1675,14 @@ export async function mount(container, options = {}) {
         || (a.straps != null && !(Array.isArray(a.straps) && a.straps.length > 1
           && a.straps.every(t => t && typeof t.id === 'string' && typeof t.name === 'string')) ? 'about.straps must be a list of two or more { id, name }' : '');
       if (fault) throw new Error(`watches/${id}/index.js: ${fault}`);
+      let sold;
+      try { sold = optionsOf(a); } catch (err) { throw new Error(`watches/${id}/index.js: ${err.message}`); }
       const copies = materialsFor();
       let built;
       try {
         const offered = a.straps ? a.straps.map(t => t.id) : [];
-        built = await mod.build({ M: copies.mine, renderer, frozen, ...(offered.length ? { strap: offered.includes(strap) ? strap : offered[0] } : {}) });
+        built = await mod.build({ M: copies.mine, renderer, frozen, ...(offered.length ? { strap: offered.includes(strap) ? strap : offered[0] } : {}),
+          ...(sold ? { model: sold.model(model) || sold.first } : {}) });
       } catch (err) {
         dropCopies(copies.made); restoreSettings();
         throw err;
@@ -1621,6 +1712,10 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: a watch with about.straps must return strap (one of them) and setStrap`);
       }
+      if (!badPress && sold && (typeof built.setModel !== 'function' || !sold.model(built.model))) {
+        discard();
+        throw new Error(`watches/${id}/index.js: a watch with about.options must return model (the reference of one of its models) and setModel`);
+      }
       if (badPress) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
@@ -1634,6 +1729,7 @@ export async function mount(container, options = {}) {
         press, idle: built.idle, dispose: own, report: null,
         copies: copies.made, given: built.report,
         straps: a.straps || null, strap: a.straps ? () => built.strap : null, setStrap: a.straps ? id => built.setStrap(id) : null,
+        options: sold, model: sold ? () => built.model : null, setModel: sold ? m => built.setModel(m) : null, changing: 0,
       };
       releaseWatch = own;
       // A watch's views replace the kit's by name. Only the kit's six names are taken: the page offers only those.
@@ -1643,6 +1739,8 @@ export async function mount(container, options = {}) {
       canvas.setAttribute('aria-label', mod.about.label);
       syncWatch(id);
       syncStraps();
+      syncOptions(true);
+      if (full.on) reframe();   // the picker, if open, has closed for a watch with no options
       if (full.on) turn.wait = FIRST;   // switched in full screen: it sets out on its slow turn as the first watch did
       try {
         place('hero', true);
@@ -1664,10 +1762,10 @@ export async function mount(container, options = {}) {
       }
       stoppedAt = performance.now();
     }
-    function show(id, { strap } = {}) {
+    function show(id, { strap, model } = {}) {
       if (typeof id !== 'string' || !/^[a-z0-9-]+$/.test(id)) return Promise.reject(new Error(`Not a watch id: ${id}`));
       const ticket = ++latest;
-      const job = queue.then(() => load(id, ticket, strap));
+      const job = queue.then(() => load(id, ticket, strap, model));
       queue = job.catch(() => {});
       return job;
     }
@@ -1680,16 +1778,41 @@ export async function mount(container, options = {}) {
       if (was.strap() === id) { syncStraps(); return true; }
       const done = await was.setStrap(id);
       if (!done || was !== current || disposed) return false;
+      refit(was);
+      return true;
+    }
+    /** The watch showing has new parts, of a strap or a model: draw a frame with them and bring the report up to date. */
+    function refit(was) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
       night.adopt(null); display.wear(was.group);
       night.adopt(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
       syncStraps();
+      syncOptions();
+    }
+
+    // Another model of the watch showing (about.options), as setStrap for a strap. The last one asked for wins, also when it
+    // is the one still worn: the watch is then told so, and drops the change on its way.
+    let modelTicket = 0;
+    async function setModel(ref) {
+      const was = current, to = was && was.options ? was.options.model(ref) : null;
+      if (!to) return false;
+      const ticket = ++modelTicket;
+      if (!was.changing && was.model() === to.ref) { syncOptions(); return true; }
+      const late = () => ticket !== modelTicket || was !== current || disposed;
+      let done;
+      was.changing++;
+      try { done = await was.setModel(to); } catch (err) {
+        if (!late()) throw err;
+        console.warn(`The 3D watch could not be made a ${ref}, which was no longer wanted.`, err);
+      } finally { was.changing--; }
+      if (!done || late()) return false;
+      refit(was);
       return true;
     }
 
-    await show(options.watch, { strap: options.strap });
+    await show(options.watch, { strap: options.strap, model: options.model });
     if (!current) throw new Error('The watch was not shown');
     ready = true;
     follow();
@@ -1714,6 +1837,9 @@ export async function mount(container, options = {}) {
       get glare() { return display.glareOn; },
       get strap() { return current && current.strap ? current.strap() : null; },
       setStrap: (id) => setStrap(id).catch((err) => { broken(err); throw err; }),
+      get model() { return current && current.model ? current.model() : null; },
+      get options() { return current ? current.options : null; },
+      setModel: (ref) => setModel(ref).catch((err) => { broken(err); throw err; }),
       show,
       dispose,
     };
