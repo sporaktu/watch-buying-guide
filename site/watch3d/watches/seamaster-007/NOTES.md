@@ -179,7 +179,8 @@ while ours cuts it. Its height is 6.3 in both.
 
 ## Measures
 
-14 files, 2,910 lines. On the page: 524,740 triangles and 77 draw calls with the shadow pass, 53 geometries, 17 textures, 0 warnings.
+14 files, 2,910 lines. On the page: 524,740 triangles and 77 draw calls with the shadow pass, 0 warnings; 53 geometries and
+17 textures in the studio light, 54 and 24 in the display case.
 
 | Part | Triangles | Allowed |
 |---|---|---|
@@ -201,7 +202,7 @@ RTX 5090, OpenGL ES 3.2).
 - `checkDims()`: nothing wrong; seen to fail with the minute hand 0.1 mm too close to the hour hand.
 - `node tools/watch3d-loopcheck.mjs . seamaster-007`: PASS; seen to fail with `segments=3`.
 - Every shape of the mesh and the clasp in node: no bad numbers, no triangle wound against its normal.
-- The bezel under a real pointer, before the last change, which only shaded the ground round the crown's sign: 60° anticlockwise turns it 60°; 70° clockwise moves nothing; 11.5° anticlockwise settles on
+- The bezel under a real pointer: 60° anticlockwise turns it 60°; 70° clockwise moves nothing; 11.5° anticlockwise settles on
   three clicks (9°); a plain press gives one click (3°); the same drag on the numerals turns the watch and not the ring.
 - The live clock: hands right against the time of the computer in two pictures four seconds apart.
 - Six strict views at twice the size in the studio light, in the display-case light and by night: exit 0 each, no warnings.
