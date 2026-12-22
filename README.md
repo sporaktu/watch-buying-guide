@@ -89,6 +89,8 @@ Two things a size may need, both used by the Oyster Perpetual 41. A maker may ch
 
 The parts of a family live in `site/watch3d/families/<family>/` and are functions of a size (`size.js` there): a figure that differs between sizes is asked for with `size.own('case', 'NOSE', 1.6)`, where the last value is the first size's. Look for bare numbers in the part files before building the second size; those are what goes wrong.
 
+A build that changes parts with the version must still put every part's group straight into the watch's group. The flat dial, the compare view and the phones' light mode find the hands and the bracelet among the watch's direct children; one group more in between, and the flat still shows a square of dial behind each hand.
+
 The checking tools, all in `tools/`, plain node or Python with no packages, each with its full usage in its header (the browser tools take `WATCH3D_RENDERER=software` like the shots script):
 
 - `watch3d-shots.sh [--allow-warnings] [--no-report] [--scale N] <base-url> <dial-slug> <out-dir> [name=cam ...]`: the six views and any close-ups, with the report and console of each, as above. It drives `watch3d-shot.mjs [--no-report] [--allow-warnings] <png> <json> <site-url> <seconds> <page-url> <chrome> [chrome flags...]`, one picture per Chromium run.

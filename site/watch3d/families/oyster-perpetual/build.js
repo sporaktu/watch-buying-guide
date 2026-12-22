@@ -67,9 +67,8 @@ export function oysterPerpetual(size, models) {
     }
     const release = (unit) => {
       for (const p of Object.values(unit.parts)) if (p.dispose) p.dispose();
-      unit.group.removeFromParent();
       const gone = new Set(), drop = (x) => { if (x && !shared.has(x) && !gone.has(x)) { gone.add(x); x.dispose(); } };
-      unit.group.traverse((o) => {
+      const free = (o) => {
         if (o.geometry) drop(o.geometry);
         for (const worn of [].concat(o.material || [])) {
           const m = F.steelOf(worn);   // a part may be wearing gold made of its own steel
@@ -79,19 +78,19 @@ export function oysterPerpetual(size, models) {
           for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture) drop(t);
           drop(m);
         }
-      });
+      };
+      for (const p of Object.values(unit.parts)) { p.group.removeFromParent(); p.group.traverse(free); }
     };
 
-    /** A unit made for version m: { key, group, parts, own (its entries in the report) }. */
-    const make = async (name, key, list, m, own = { warnings: [] }) => {
-      const unit = { key, group: new THREE.Group(), parts: {}, own }, fit = sizeFor(m);
-      unit.group.name = `${name}: ${key}`;
+    /** A unit made for version m: { key, parts, own (its entries in the report) }. Its parts' groups go straight into the watch's group: the flat
+     *  dial, the compare view and the phones' light mode know the hands and the bracelet as children of the watch. */
+    const make = async (key, list, m, own = { warnings: [] }) => {
+      const unit = { key, parts: {}, own }, fit = sizeFor(m);
       for (const [name, load, fn] of list) {
         try {
           const part = await fit.part((await load()).default)[fn]({ M: steel[name] || M, F, renderer, frozen, report: own, model: m });
           if (!part || !part.group) throw new Error('built nothing');
           part.group.name = name;
-          unit.group.add(part.group);
           unit.parts[name] = part;
         } catch (err) {
           own.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
@@ -101,11 +100,12 @@ export function oysterPerpetual(size, models) {
     };
     const makeBody = (m) => {
       const fit = sizeFor(m), q = fit.bezelRatios();
-      return make('body', m.body || '', BODY, m, { warnings: fit.checkDims().map(f => `dims: ${f}`), bezel: { dome: +q.dome.toFixed(4), ring: +q.ring.toFixed(4) } });
+      return make(m.body || '', BODY, m, { warnings: fit.checkDims().map(f => `dims: ${f}`), bezel: { dome: +q.dome.toFixed(4), ring: +q.ring.toFixed(4) } });
     };
-    const makeFace = (m) => make('face', faceKey(m), FACE, m);
+    const makeFace = (m) => make(faceKey(m), FACE, m);
     const faceKey = (m) => [m.body, m.dial].filter(Boolean).join(' ');   // the dial's measurements are its body's
 
+    const put = (unit) => { for (const p of Object.values(unit.parts)) group.add(p.group); };
     let body = null, face = null, wears = null, asked = 0, disposed = false;
     // A unit's entries in the report go when it does.
     const account = () => {
@@ -124,8 +124,8 @@ export function oysterPerpetual(size, models) {
         if (nextFace !== face) release(nextFace);
         return false;
       }
-      if (nextBody !== body) { if (body) release(body); body = nextBody; group.add(body.group); }
-      if (nextFace !== face) { if (face) release(face); face = nextFace; group.add(face.group); }
+      if (nextBody !== body) { if (body) release(body); body = nextBody; put(body); }
+      if (nextFace !== face) { if (face) release(face); face = nextFace; put(face); }
       for (const p of all()) if (p.wear) p.wear(m);
       wears = m;
       account();
