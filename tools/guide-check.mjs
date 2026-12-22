@@ -200,7 +200,7 @@ async function main() {
       for (const [k, v] of Object.entries(P)) console.log(`pages ${k.padEnd(42)} ${v}`);
     }
 
-    // What's new: the dot shows until the newest entry has been opened, the bell opens the notes, and the dot stays away after.
+    // What's new: the dot shows until the newest entry has been opened, the link opens the notes, and the dot stays away after.
     {
       await page.goto(url()); await page.evaluate(`(() => { localStorage.removeItem('wbm-news'); return true; })()`);
       await page.goto(url()); await settle(page, 2000);

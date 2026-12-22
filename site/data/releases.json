@@ -1,5 +1,13 @@
 [
  {
+  "id": 150,
+  "date": "2026-12-22",
+  "title": "What's new is a small link under the watch",
+  "notes": [
+   "The What's new tab is gone from the top of the watch. It is now a small link under the prices, and at the foot of the buttons in full screen. A red dot still shows when there is something you haven't read."
+  ]
+ },
+ {
   "id": 149,
   "date": "2026-12-22",
   "title": "Woven mesh bracelets lie on the skin in the wrist view",

@@ -634,6 +634,7 @@
         act(); if (on) mark();
       },
       onCompare: () => compare(),
+      onNews: () => { const link = $('newsBtn'); if (link) link.click(); },   // the page's own link, out of reach in full screen
       onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,

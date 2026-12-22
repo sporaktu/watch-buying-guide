@@ -209,6 +209,8 @@ export function freeGroup(group, shared, own) {
  *        fullscreen: false leaves out the full-screen button and the F key (see Full screen, below); on by default
  *        viewLabels: { [view name]: string }, the names the view list shows in full screen ('hero' shows as
  *                'Three-quarter' unless given); a view left out shows its own name
+ *        onNews: called when the reader presses What's new, a small link at the foot of the full-screen controls; without it
+ *                there is no such link
  *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
  *                the camera is back where it was on entering
  *        strap: the id of the strap (from the watch's about.straps) the first watch is built with; its first by default
@@ -1192,6 +1194,14 @@ export async function mount(container, options = {}) {
           if (!shareBtn.classList.contains('copied')) label.textContent = words;
         };
       }
+      // What's new (options.onNews), a small link under the rest; style.css shows its dot when the page's own link has one.
+      if (typeof options.onNews === 'function') {
+        const news = make('button', 'news-btn w3-news');
+        news.type = 'button'; news.setAttribute('aria-haspopup', 'dialog');
+        news.innerHTML = '<span>What\'s new</span><span class="news-dot"><span class="vh">(unread)</span></span>';
+        listen(news, 'click', () => options.onNews());
+        ui.append(news);
+      }
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -1562,7 +1572,7 @@ export async function mount(container, options = {}) {
     }
     // Esc leaves the maximized stand-in (the browser's own full screen handles Esc itself).
     listen(document, 'keydown', (ev) => {
-      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container) { ev.preventDefault(); setFull(false); }
+      if (ev.key === 'Escape' && full.on && !full.native && api.element() !== container && !document.querySelector('dialog[open]')) { ev.preventDefault(); setFull(false); }
     });
     // In full screen, the left and right arrow keys ask for the previous and next watch (options.watchList), unless the
     // focus is in a field or list, whose own arrows they are.
