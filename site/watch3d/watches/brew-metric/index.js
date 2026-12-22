@@ -13,7 +13,7 @@
 //   case.js      the mid-case from z 0 to D.deckZ: deck, polished bevel, flank, the bevel under it, underside, lugs and the
 //                slots between them; a floor so no light passes behind the dial; spring bars; the crown with its slots and
 //                bean; the two pushers (they call chrono.startStop and chrono.reset and are its press entries)
-//   bezel.js     the brushed cushion bezel from D.bezelFoot up, the polished frame inside it (D.flange...), the crystal
+//   bezel.js     the brushed cushion bezel from the deck up, the polished frame inside it (D.flange...), the crystal
 //                (meshes named 'crystal...') and the dark line of its seat ('gasket ...')
 //   dial.js      the black dial, the seconds ring round it, markers, lume dots, both counters, the date, the bean at 3
 //   hands.js     a group named 'hands' with hour, minute and running seconds; beside it the two stopwatch hands and the pin
