@@ -83,7 +83,7 @@ and its photograph of the engraving between the lugs. The brushed face falls out
 above the triangles, the bezel's widest edge 1.8 below them. The polished wall under the face is 0.9 high on a 0.5 step.
 
 **Bracelet.** 10.2 from screw to screw (against an inch rule in SwissWatchExpo's photograph, and on the maker's front). Six full links and
-one short link on the 12 o'clock half, five full links on the 6 o'clock half. Screws on the three links nearest the clasp on each half.
+one short link on the 12 o'clock half, five full links on the 6 o'clock half. On the 12 half the short link and the two full links after it have slotted screws, the rest plain pins (two photographs).
 Centre row 9.25 by the lugs. 21.7 to 21.9 wide at the lugs, 15.5 to 16 at the clasp. Tops brushed, sides polished and rounded.
 
 **Clasp.** About 36 long, 16.5 to 17 wide; the safety catch is a third of the length at the 6 o'clock end, with an inset block and the raised
@@ -101,6 +101,8 @@ circular-brushed ring. Ring : flutes : centre = 1 : 0.77 : 0.69.
 - Between the lugs at 12, hidden by the end link: `ORIG. ROLEX DESIGN` over `226570` (SwissWatchExpo, bracelet off).
 - Clasp, inside (Watches of 5th, a real 226570 opened): on the first plate a coronet over `ROLEX` in a scrollwork cartouche, then `GENEVA` over
   `SWISS MADE`; on the next blade `STEELINOX`. A small oval stamp is illegible and a short code differs from watch to watch: both are left off.
+  These are the two faces that close onto each other: closed, the blade against the wrist is one plain sheet with a slot (three photographs of a
+  closed 226570 and the maker's own picture of an open Oysterlock), so on the closed clasp of the model none of it can be seen and it is not drawn.
 - Outside of the clasp: the raised coronet, no words.
 
 ## Behaviour

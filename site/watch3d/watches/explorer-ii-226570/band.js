@@ -8,7 +8,7 @@
 //   outer bars   from s = k * pitch - r         to   (k + 1) * pitch - r - gap   (a round about screw k, then a crisp end)
 //   centre bar   from s = k * pitch + r + gap   to   (k + 1) * pitch + r         (a crisp end, then a round about screw k + 1)
 // The 12 o'clock half has one more link than the maker's full ones: a half-length link beside the clasp (pictures of a real
-// 226570 show it, with a plain pin), so the pitch belongs to the link: linkPitch(k, half).
+// 226570 show it, with a slotted screw), so the pitch belongs to the link: linkPitch(k, half).
 // At the case the end link's centre tab takes the place of a centre bar and holds screw 0; at the clasp the clasp's
 // outer knuckles take the place of outer bars and hold screw N.
 import { DEG, widthAt } from '../../kit/loop.js';

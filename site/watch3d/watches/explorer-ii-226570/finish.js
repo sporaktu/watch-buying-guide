@@ -73,6 +73,19 @@ export function grain(material, depth = 0.11) {
   return material;
 }
 
+/**
+ * What the brushed steel of the case, the bracelet and the clasp mirrors. The kit's studio is bright toward 12 and dark
+ * toward 6, so the upper half of the band burnt white and the lower half sank to a dull grey. On the maker's front the two
+ * halves are alike: 150 to 170 where a surface lies square on, 215 to 250 where it leans a little, dark again near a joint.
+ */
+function brushLight(x, y, z) {
+  const a = Math.abs(y);   // the same behind as in front, for the clasp's outside faces away from the dial
+  let v = 0.6 + 1.5 * soft(0.2, 0.72, a);
+  v += 0.15 * soft(0.5, 0.9, Math.abs(x)) + 0.12 * soft(-0.3, 0.7, y);   // a little more light from above
+  // the dark gap between the lights in front and those behind: it draws the bend of a lug and the round end of a link
+  return v * (1 - 0.88 * soft(0.55, 0.85, a) * (1 - soft(0.1, 0.36, Math.abs(z))));
+}
+
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
 export function makeRoom(renderer, light) {
   const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
@@ -104,7 +117,9 @@ export function grey(material, lamps = 1) {
 
 export function makeFinish(M, renderer) {
   // The kit's brushed and satin steel without the stage's tint, for the case, the bracelet and the clasp.
+  const hall = makeRoom(renderer, brushLight);
   const brushed = grey(M.brushed.clone()), brushedAO = grey(M.brushedAO.clone()), satin = grey(M.satin.clone());
+  for (const m of [brushed, brushedAO, satin]) { m.envMap = hall.texture; m.envMapIntensity = 1; }
   // The polished rings of the bezel: brighter than the kit's steel, because a ring shows mostly the dark floor of the room.
   const bezel = M.polished.clone();
   bezel.color.set(0xe6e8ea); bezel.roughness = 0.04; bezel.envMapIntensity = 1.15;
@@ -146,5 +161,5 @@ export function makeFinish(M, renderer) {
       '#include <lights_fragment_end>\n  reflectedLight.directSpecular *= 1.0 - 0.9 * min(1.0, envMapIntensity);');
   };
   claspBlade.customProgramCacheKey = coverInside.customProgramCacheKey = () => 'explorer-ii-226570-clasp-blade';
-  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { tent.dispose(); shop.dispose(); cover.dispose(); } };
+  return { brushed, brushedAO, satin, bezel, rehaut, lacquer, pvd, orange, fill, lume, side, sideAO, claspEdge, claspBlade, coverEdge, coverInside, dispose: () => { hall.dispose(); tent.dispose(); shop.dispose(); cover.dispose(); } };
 }

@@ -31,7 +31,8 @@ OPEN: filled in when the parts are back.
 - Inner ring: `ROLEX` over and over, a letter to a minute, coronet at 12.
 - Crown: coronet with a bar under it.
 - Between the lugs at 12, hidden by the end link: `ORIG. ROLEX DESIGN` over `226570`.
-- Clasp: a raised coronet outside; inside, the coronet over `ROLEX` in a scrolled frame, `GENEVA` over `SWISS MADE`, and `STEELINOX`.
+- Clasp: a raised coronet outside. The real clasp also carries the coronet over `ROLEX` in a scrolled frame, `GENEVA` over `SWISS MADE` and
+  `STEELINOX`, on the two faces that close onto each other: closed, as here, they cannot be seen, so they are not drawn. The wrist side is plain.
 - Case back: plain, as on the real watch.
 
 The sources are under "Wording" in the research file.
