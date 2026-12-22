@@ -30,14 +30,14 @@ vec3 room( vec3 d ) {
   return v * vec3( 0.995, 0.998, 1.0 );
 }`;
 
-// (Written so that the text also runs in finish.js's shader for the display case.) White, crossed by narrow dark cards about 27
-// degrees apart, each with one sharp edge and one that fades: a link's flat sees about ten degrees of it, so it shows a sweep from
-// white to dark and never turns dark as a whole. Never under 0.18 (a dark grey on screen, 117 of 255).
+// (Written so that the text also runs in finish.js's shader for the display case.) White, crossed by eight dark cards, unequal
+// in depth and spacing, each with one sharp edge and one that fades: a link's flat sees about ten degrees of it, so it shows a sweep
+// from white to dark, while the curved lugs and rolled ends cross only a few (thirteen cards made them zebras). Never under 0.18 (a dark grey on screen, 117 of 255).
 export const PALE = `
 float card( float a, float at, float wide, float fade ) { float t = mod( a - at + 3.14159, 6.28318 ) - 3.14159; return smoothstep( - 0.03, 0.03, t ) * ( 1.0 - smoothstep( wide, wide + fade, t ) ); }
 float pale( float x, float y, float z ) {
   float a = atan( y, z ) + 0.3 * x;                                                  // round the 3 to 9 axis, the way the bracelet runs
-  float dark = card( a, 0.30, 0.08, 0.16 ) + card( a, 0.80, 0.06, 0.20 ) + card( a, 1.24, 0.10, 0.14 ) + card( a, 1.77, 0.07, 0.20 ) + card( a, 2.22, 0.10, 0.16 ) + card( a, 2.74, 0.08, 0.18 ) + card( a, 3.22, 0.12, 0.12 ) + card( a, 3.66, 0.06, 0.20 ) + card( a, 4.14, 0.10, 0.16 ) + card( a, 4.62, 0.07, 0.18 ) + card( a, 5.10, 0.10, 0.18 ) + card( a, 5.52, 0.06, 0.16 ) + card( a, 5.90, 0.09, 0.10 );
+  float dark = 1.00 * card( a, 0.34, 0.09, 0.30 ) + 0.55 * card( a, 1.00, 0.06, 0.34 ) + 0.95 * card( a, 1.72, 0.10, 0.26 ) + 0.60 * card( a, 2.42, 0.07, 0.34 ) + 1.00 * card( a, 3.20, 0.12, 0.24 ) + 0.55 * card( a, 3.94, 0.06, 0.36 ) + 0.95 * card( a, 4.74, 0.10, 0.28 ) + 0.70 * card( a, 5.60, 0.08, 0.26 );
   float round_ = 1.12 + 0.12 * sin( 2.0 * a + 0.9 ) - 0.92 * dark;
   float wall = 0.8 + 0.42 * sin( 8.0 * y + 5.0 * z + 0.6 );                           // towards 3 and 9, where that angle closes up
   return max( 0.18, mix( round_, wall, smoothstep( 0.76, 0.95, abs( x ) ) ) );

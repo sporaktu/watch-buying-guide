@@ -336,9 +336,9 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   // ---- materials
   const RHODIUM = 0xf3f4f5, ROSE = 0xf2ceb0;       // paler than they show: the picture's colour divided by the light that falls on them
   const mats = {
-    stripes: lift(geneva(kit, { from: 0.86, to: 0.68, dark: [0.22, 0.22, 0.23], dish: 0.05, relief: 0.05, tone: 0.16, color: RHODIUM, roughness: 0.3, anisotropy: 0.7, map: engraving(aniso), engrave: 0.004, report }), 0.5, 0.65),
+    stripes: lift(geneva(kit, { from: 0.86, to: 0.68, dark: [0.22, 0.22, 0.23], dish: 0.05, relief: 0.05, tone: 0.16, color: RHODIUM, roughness: 0.3, anisotropy: 0.7, map: engraving(aniso), engrave: 0, report }), 0.5, 0.65),
     deck: lift(winding(kit, { lines: 1500, r: 11.2, lean: 49, dish: 0.02, relief: 0.06, tone: 0.2, color: 0xdfe0e1, roughness: 0.32, anisotropy: 0.7, report }), 0.4, 0.55),
-    perlage: lift(kit.perlage({ pitch: 0.62, spot: 0.52, dish: 0.03, color: 0x9a9ca0, roughness: 0.38, anisotropy: 0.6 }), 0.3, 0.4),
+    perlage: lift(kit.perlage({ pitch: 0.62, spot: 0.52, dish: 0.03, color: 0x7d7f84, roughness: 0.38, anisotropy: 0.6 }), 0.25, 0.4),
     brushed: lift(kit.brushed({ angle: 72 * DEG, fine: 0.05, color: 0xdcdee0, roughness: 0.3 }), 0.4, 0.55),
     lever: lift(kit.brushed({ angle: -48 * DEG, fine: 0.045, color: 0xcfd1d4, roughness: 0.32 }), 0.45, 0.6),
     sunray: lift(kit.sunburst({ rays: 700, color: 0xdadcde, roughness: 0.3 }), 0.4, 0.5),
@@ -347,12 +347,17 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
     gold: lift(new THREE.MeshPhysicalMaterial({ color: 0xeec07a, metalness: 1, roughness: 0.14 }), 0.3, 0.4),
     rose: lift(new THREE.MeshPhysicalMaterial({ color: 0xf0c8a6, metalness: 1, roughness: 0.13 }), 0.35, 0.45),
     blued: lift(new THREE.MeshPhysicalMaterial({ color: 0x5279a8, metalness: 1, roughness: 0.2, clearcoat: 0.4, clearcoatRoughness: 0.1 }), 0.5, 0.65),
+    // the plates down between the levers, the drum the column wheel's pillars stand on, the round recess, the gap in the rotor's bearing
+    depth: lift(F.blasted.clone(), 0.25, 0.4),
+    drum: lift(kit.brushed({ angle: 20 * DEG, fine: 0.04, color: 0xa3a5a9, roughness: 0.34 }), 0.35, 0.5),
+    dish: lift(new THREE.MeshPhysicalMaterial({ color: 0xdadcde, metalness: 1, roughness: 0.3 }), 0.35, 0.5),
+    gap: lift(new THREE.MeshPhysicalMaterial({ color: 0x3c4452, metalness: 1, roughness: 0.36 }), 0.3, 0.45),
     ruby: kit.ruby,
   };
-  mats.white.color.setHex(0xe9ebec);
+  mats.white.color.setHex(0xe9ebec); mats.depth.color.setHex(0x7b7d82);
   mats.ruby.color.setHex(0x5d3f55); mats.ruby.emissive.setHex(0x4c2d47);     // the stones are plum, not red [P]
   const rotorStripes = lift(geneva(kit, { from: 0.9, to: 0.38, dark: [0.28, 0.13, 0.13], rib: 0.092, dish: 0.05, relief: 0.1, tone: 0.3, color: ROSE, roughness: 0.27, anisotropy: 0.7, report }), 0.5, 0.65);
-  const rotorRim = lift(winding(kit, { lines: 560, r: 11.8, lean: 45, even: true, dish: 0.07, relief: 0, tone: 0.16, color: 0xf0c29c, roughness: 0.3, anisotropy: 0.65, report }), 0.6, 0.75);
+  const rotorRim = lift(winding(kit, { lines: 560, r: 11.8, lean: 45, even: true, dish: 0.07, relief: 0, tone: 0.16, color: 0xf0c4a0, roughness: 0.3, anisotropy: 0.65, report }), 0.7, 0.75);
   const frost = lift(new THREE.MeshPhysicalMaterial({ color: 0xf0d7bd, metalness: 1, roughness: 0.46, normalMap: frosting() }), 0.45, 0.65);
 
   // ---- collecting the still parts by material
@@ -412,7 +417,7 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   // ---- case screws and the small screw at eleven, sunk in the deck's edge
   for (const { c, h, deg } of CASE_SCREWS) { fix(c, 0.96, h - 0.35, h, deg, 'white', { slot: 0.15, bevel: 0.09 }); still.polished.push(turned([[0.6, h - 0.34], [0.72, h - 0.36], [0.72, PLATE]], c, 28)); }
   fix([-4.32, 10.62], 0.45, 2.0, 2.42, -74, 'white'); pin([-3.5, 10.95], 0.2, 2.35);
-  put(plate(circle([-4.1, 11.2], 1.5, 32), { z0: PLATE, z1: 1.75, bevel: 0.05 }), 'grained');
+  put(plate(circle([-4.1, 11.2], 1.5, 32), { z0: PLATE, z1: 1.75, bevel: 0.05 }), 'depth');
 
   // ---- left: the winding levers beside the bridge, with the gilt wheel's teeth between them [R]
   const LEV = [2.0, 2.18];
@@ -425,17 +430,17 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   pin(barAt, 0.23, bar[1] - 0.02);
   { // the bar's end turns down and runs on under the rotor as a polished blade
     const path = [[0.1, 2.445], [-0.06, 2.44], [-0.2, 2.39], [-0.31, 2.29], [-0.37, 2.17], [-0.43, 2.07], [-0.55, 2.0], [-0.75, 1.97], [-1.2, 1.96], [-1.95, 1.96]];
-    still.polished.push(gridGeo(path.length, 5, (i, j, o) => { o[0] = [-11.4, -11.36, -10.84, -10.32, -10.28][j]; o[1] = path[i][0]; o[2] = path[i][1] - (j % 4 ? 0 : 0.04); }, (i, j, o) => { o[0] = j / 4; o[1] = path[i][0]; }, {}));
+    still.white.push(gridGeo(path.length, 5, (i, j, o) => { o[0] = [-11.4, -11.36, -10.84, -10.32, -10.28][j]; o[1] = path[i][0]; o[2] = path[i][1] - (j % 4 ? 0 : 0.04); }, (i, j, o) => { o[0] = j / 4; o[1] = path[i][0]; }, {}));
   }
   pin([-11.02, 2.9], 0.27, 1.95); pin([-11.0, 1.75], 0.45, 1.85); fix([-8.98, 3.6], 0.24, 2.2, 2.42, 20);
-  put(plate(soft([[-12.8, 4.3], [-8.9, 4.3], [-8.9, -1.4], [-12.8, -1.4]], 1), { z0: PLATE, z1: 1.6, bevel: 0.05 }), 'grained');
+  put(plate(soft([[-12.8, 4.3], [-8.9, 4.3], [-8.9, -1.4], [-12.8, -1.4]], 1), { z0: PLATE, z1: 1.6, bevel: 0.05 }), 'depth');
 
   // ---- lower left: grained plate, striped chronograph bridge, the lever's bed and the round recess
   const well = wellOutline(), lowBlue = [-7.2, -9.05], lowDeck = lowDeckOutline(), lowLeft = lowerLeftOutline();
   const lowTop = put(plate(lowDeck, { holes: [well, circle(RECESS, 1.4, 48), circle(lowBlue, 0.69)], z0: PLATE, z1: H.lowDeck, bevel: 0.06, holeBevel: 0.05 }), 'deck').top;
   const leftTop = put(plate(lowLeft, { z0: H.lowDeck - 0.03, z1: H.low, bevel: 0.05 }), 'stripes').top;
   still.grained.push(face(circle(lowBlue, 0.72), H.lowDeck - 0.13)); fix(lowBlue, 0.58, H.lowDeck - 0.14, H.lowDeck + 0.02, 48, 'blued');
-  still.grained.push(turned([[0, 1.42], [0.74, 1.42]], RECESS, 56)); still.white.push(turned([[0.72, 1.415], [0.78, 1.44], [1.3, H.lowDeck - 0.09], [1.38, H.lowDeck - 0.045], [1.43, H.lowDeck - 0.03]], RECESS, 56));
+  still.grained.push(turned([[0, 1.42], [0.74, 1.42]], RECESS, 56)); still.dish.push(turned([[0.72, 1.415], [0.78, 1.44], [1.3, H.lowDeck - 0.09], [1.38, H.lowDeck - 0.045], [1.43, H.lowDeck - 0.03]], RECESS, 56));
   // the lever that reads the column wheel: a brushed plate on a big screw, and its long polished arm
   const YOKE = [1.95, 2.12], yoke = soft([[-4.36, -3.05], [-4.36, -2.3], [-4.12, -1.88], [-3.65, -1.78], [-3.22, -2.1], [-2.85, -2.7], [-2.2, -3.27], [-0.85, -4.72], [-0.52, -5.2], [-0.62, -5.7], [-1.05, -5.93], [-1.5, -5.86], [-2.22, -5.48], [-2.91, -4.96], [-3.5, -4.42], [-3.92, -3.85]], 2);
   put(plate(yoke, { holes: [circle([-3.77, -2.38], 0.25, 20), circle([-1.15, -5.3], 0.25, 20)], z0: YOKE[0], z1: YOKE[1], bevel: 0.045 }), 'lever');
@@ -452,7 +457,7 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
       const a = 90 + 60 * i;
       parts.push(plate([...arcTo(1.58, a - 17, a + 17, [0, 0], 6), ...arcTo(0.98, a + 12, a - 12, [0, 0], 8)], { z0: 1.5, z1: 2.0, bevel: 0.05 }));
     }
-    parts.push(plate(circle([0, 0], 1.5, 40), { z0: 1.5, z1: 1.68, bevel: 0.03 }));
+    const drum = plate(circle([0, 0], 1.55, 48), { z0: 1.5, z1: 1.68, bevel: 0.03 }); still.drum.push(move(drum.top)); still.polished.push(move(drum.edge));
     for (const p of parts) { still.white.push(move(p.top)); still.polished.push(move(p.edge)); }
     still.shadow.push(face(circle(COLUMN, 0.96), 1.97));
     fix(COLUMN, 0.88, 1.96, 2.14, 14, 'white', { slot: 0.16, bevel: 0.06 });
@@ -493,14 +498,14 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
   // the bridge over the escape wheel, brushed, with its jewel
   put(plate(soft([[2.0, -4.95], [2.2, -4.6], [2.9, -4.5], [4.2, -4.45], [6.2, -5.0], [6.4, -6.8], [4.6, -7.9], [3.4, -7.7], [3.28, -6.9], [3.05, -6.3], [2.75, -5.95], [2.35, -5.65]], 2), { holes: [circle(ESCAPE, 0.24, 20)], z0: 1.05, z1: 1.2, bevel: 0.05 }), 'brushed');
   stone(ESCAPE, 0.23, 1.19);
-  put(plate(soft([[2.3, -8.6], [4.4, -8.3], [7.4, -8.9], [6.2, -10.1], [3.0, -10.1]], 2), { z0: H.pit, z1: 1.0, bevel: 0.05 }), 'grained');
+  put(plate(soft([[2.3, -8.6], [4.4, -8.3], [7.4, -8.9], [6.2, -10.1], [3.0, -10.1]], 2), { z0: H.pit, z1: 1.0, bevel: 0.05 }), 'depth');
 
   // ---- wheels that turn
   const turning = (c, name) => { const g = new THREE.Group(); g.position.set(c[0], c[1], 0); g.name = name; back.add(g); return g; };
   const third = turning(THIRD, 'third wheel'), escape = turning(ESCAPE, 'escape wheel'), winder = turning([-7.95, -0.1], 'winding wheel');
   { const w = wheel({ r: 2.82, teeth: 78, depth: 0.19, rim: 0.42, hub: 0.55, spokes: 5, spokeW: 0.3, z0: 0.93, z1: 1.03, bevel: 0.02 }); third.add(mesh(join([w.top, w.edge]), mats.gilt, 'third wheel')); }
   const ESCAPE_TEETH = 20;
-  { const w = wheel({ r: 1.3, teeth: ESCAPE_TEETH, depth: 0.26, club: true, spokes: 4, rim: 0.12, hub: 0.3, spokeW: 0.13, z0: 0.8, z1: 0.88 }); escape.add(mesh(join([w.top, w.edge]), mats.polished, 'escape wheel')); }
+  { const w = wheel({ r: 1.3, teeth: ESCAPE_TEETH, depth: 0.26, club: true, spokes: 4, rim: 0.12, hub: 0.3, spokeW: 0.13, z0: 0.8, z1: 0.88 }); escape.add(mesh(join([w.top, w.edge]), mats.drum, 'escape wheel')); }
   { // rounded teeth, about 0.52 apart where they show
     const n = 22, o = []; for (let i = 0; i < n * 10; i++) { const a = TAU * i / (n * 10), t = Math.cos(a * n); o.push([(1.7 + 0.22 * Math.sign(t) * Math.sqrt(Math.abs(t))) * Math.cos(a), (1.7 + 0.22 * Math.sign(t) * Math.sqrt(Math.abs(t))) * Math.sin(a)]); }
     const w = plate(o, { z0: 1.68, z1: 1.86, bevel: 0.03 }); winder.add(mesh(join([w.top, w.edge]), mats.gilt, 'winding wheel'));
@@ -534,7 +539,7 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
     const disc = plate(circle([0, 0], 2.33, 96), { holes: [circle([0, 0], 0.55, 36), ...spots.map(c => circle(c, 0.555, 32))], z0: ROTOR[0], z1: z, bevel: 0.06, holeBevel: 0.035 });
     put(disc, 'sunray');
     spots.forEach((c, i) => fix(c, 0.505, z - 0.2, z - 0.01, [-26, 64, 27][i], 'white', { slot: 0.13 }));
-    still.shadow.push(face(circle([0, 0], 2.3, 64), z - 0.24));
+    still.gap.push(face(circle([0, 0], 2.3, 64), z - 0.24));
     stone([0, 0], 0.44, z - 0.16);
     still.grained.push(turned([[2.2, BRIDGE - 0.1], [2.2, ROTOR[0] + 0.1]].reverse(), [0, 0], 64));
   }
@@ -582,7 +587,7 @@ export function buildMovement({ M, F, renderer, frozen, report }) {
     const ring = plate(race, { holes: [circle([0, 0], 2.6, 96)], z0: z0 - 0.05, z1: z1 - 0.02, bevel: 0.03, holeBevel: 0.04 });
     const balls = [], dark = [face(circle([0, 0], 2.8, 72), z0 + 0.12, [circle([0, 0], 2.3, 72)])];
     for (let i = 0; i < 7; i++) { const b = new THREE.SphereGeometry(0.115, 14, 10), c = at(2.465, 5 + 360 / 7 * i); b.translate(c[0], c[1], z1 - 0.18); balls.push(b); }
-    rotor.add(mesh(join(striped), rotorStripes, 'rotor stripes'), mesh(join(edge), mats.rose, 'rotor edges'), mesh(band.top, frost, 'rotor frosting'), mesh(join([ring.top, ring.edge, ...balls]), F.polished, 'rotor bearing'), mesh(join(dark), F.shadow, 'rotor bearing gap'));
+    rotor.add(mesh(join(striped), rotorStripes, 'rotor stripes'), mesh(join(edge), mats.rose, 'rotor edges'), mesh(band.top, frost, 'rotor frosting'), mesh(join([ring.top, ring.edge, ...balls]), F.polished, 'rotor bearing'), mesh(join(dark), mats.gap, 'rotor bearing gap'));
     // its own shade just under it, inside the rim: a soft edge along the metal, the openings clear
     const under = plate(circle([0, 0], RIM_IN - 0.1, 96), { z0: 3.2, z1: 3.21, bevel: 0 }).top;
     lay([under], [{ outline: body, open: [open, mirror(open), slot] }], 'rotor shade', { dark: 0.5, blur: 0.16 }, rotor);
