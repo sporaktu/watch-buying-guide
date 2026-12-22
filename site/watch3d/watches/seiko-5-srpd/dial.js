@@ -257,8 +257,8 @@ function mirrorWall(F, look, plan) {
     float seen = smoothstep( 0.03, 0.2, - ray.z );
     // a lamp's glint takes the wall's colour too: at a flat angle it would be grey
     vec3 hue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 0.001 ) );
-    reflectedLight.directSpecular *= mix( vec3( 1.0 ), 0.55 * hue, 0.9 * seen );
-    reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, ( there * 0.35 + 0.65 * diffuseColor.rgb ) * lit, 0.85 * seen );` });
+    reflectedLight.directSpecular *= mix( vec3( 1.0 ), 0.5 * hue, seen );
+    reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, ( there * 0.3 + 0.55 * diffuseColor.rgb ) * lit + 0.12 * hue * reflectedLight.indirectSpecular, seen );` });
 }
 
 // -------------------------------------------------------------------------------------------------------------- the part
