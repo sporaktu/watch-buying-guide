@@ -39,7 +39,7 @@ export const FACES = {
   // The nine that only the 36 has, read the same way off its own fronts (126203-0057, 126234-0019, 126203-0051, 126201-0047, 126234-0071,
   // 126234-0063, 126234-0065, 126201-0049, 126203-0049); the sunray fits come within 3 to 5 of 255 [R].
   olive: { finish: 'sunray', dark: '#375035', pale: '#93b58b', fan: 3.4, layout: 'baton', print: '#ffffff' },
-  'pearl-diamonds': { finish: 'pearl', ground: '#dfe2e5', layout: 'diamonds', print: '#1c1c1c' },
+  'pearl-diamonds': { finish: 'pearl', ground: '#e0e2e2', layout: 'diamonds', print: '#1c1c1c' },
   'silver-roman-set': { finish: 'sunray', dark: '#b5b0ab', pale: '#f5f1ec', fan: 1.6, layout: 'roman', set: true, print: '#060606' },
   'slate-roman-set': { finish: 'sunray', dark: '#373838', pale: '#979797', fan: 1.0, layout: 'roman', set: true, print: '#ffffff' },
   'grey-roman-set': { finish: 'sunray', dark: '#433228', pale: '#b7a5a0', fan: 3.2, layout: 'roman', set: true, print: '#ffffff' },

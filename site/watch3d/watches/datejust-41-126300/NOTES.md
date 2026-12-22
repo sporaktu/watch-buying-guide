@@ -1,7 +1,8 @@
 # Rolex Datejust 41, all versions: notes on the 3D model
 
 A tribute model for a site that makes no money. Every shape is drawn in code; no picture, font file or outline of the maker's
-is in it. Sizes and their sources: `dims.js`, `band.js` and `research/watch3d/datejust-41-126300.md`.
+is in it. Sizes and their sources: `dims.js` and `research/watch3d/datejust-41-126300.md`. The part files are shared by the sizes of
+the Datejust and stand in `site/watch3d/families/datejust/`; this folder holds what is the 41's own.
 
 ## Which watch
 
@@ -42,7 +43,11 @@ crystal are built once. The rest is three units, and a change builds only the un
 The lead measured, wrote `dims.js`, `band.js`, the finishes, the rooms and the date lens, and judged every picture. Subagents
 built the case and crown, the dial, the bracelet, the clasp, the hands, and the bezel, crystal and back; for the other versions the 22 dials and the Jubilee.
 
-- `index.js` puts the parts together and changes versions. Its header is the contract between the parts.
+All files named here without a folder are in `site/watch3d/families/datejust/`.
+
+- `build.js` puts the parts together and changes versions. Its header is the contract between the parts.
+- `size.js` turns a watch's `dims.js` into the size the parts are made for. A figure of the 41 that stands in a part file is the default;
+  another size gives its own under the same name (`size.own`).
 - `finish.js` holds this watch's materials, `rooms.js` what its polished steel mirrors.
 - `coronet.js` draws the coronet for the dial, crown, clasp and the small printed mark.
 - `band.js` solves the bracelet's loop without drawing anything, so it can be checked in node.

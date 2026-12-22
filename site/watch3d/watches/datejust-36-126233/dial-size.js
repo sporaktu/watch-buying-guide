@@ -23,6 +23,7 @@ export const dial = {
     ROLEX_FIT: { sx: 0.944, sy: 1.0, foot: 6.12 },                  // [R] 5.20 wide, 0.81 high
     EDGE: { r: 12.95, foot: 13.125, cap: 0.35, pv: 0.072, ph: 0.062, at: [-2.468, -2.07, -2.075, -1.54, -1.51, -1.407, -1.363, -0.965, -0.941, -0.538, 0.532, 1.048, 1.087, 1.554, 1.603, 2.045, 2.084, 2.462] },
     EDGE_CORONET: { x: 0, y: -12.95, h: 0.69, wide: 1.15 },
+    FACET: 0.1,                                                     // [R] the narrower bars' facets: the lume fills all but a thin rim
     MARK_W: 0.12,                                                   // [R] the minute marks
     FIG_R: 12.55,                                                   // [R] 126200-0017: the Wimbledon's minute figures
     FIVE: { w: 0.34, round: 0.07 },                                 // [R] a broad bar at every five, and no figures
@@ -33,8 +34,9 @@ export const dial = {
   },
   // [R] 126234-0027 and 0019 at 32.69 px a mm: the settings, all one shape, and their track, which has no figures.
   diamonds: {
-    SET: { r: 11.15, half: 1.24, cut: 0.37, stone: 0.755 },
-    STEPS: [[1.24, 0.37, -0.02], [1.24, 0.37, 0.14], [1.02, 0.39, 0.36], [1.005, 0.39, 0.36], [0.995, 0.39, 0.06], [0.985, 0.6, 0.3], [0.975, 0.6, 0.33]],
+    SET: { r: 11.15, half: 1.24, cut: 0.27, stone: 0.73 },
+    PRONG: { from: 1.1, to: 0.62, wide: 0.37, high: 0.45 },          // [R] broad claws from each corner over the stone's edge
+    STEPS: [[1.24, 0.27, -0.02], [1.24, 0.27, 0.14], [0.96, 0.3, 0.36], [0.945, 0.3, 0.36], [0.935, 0.3, 0.06], [0.925, 0.46, 0.3], [0.915, 0.46, 0.33]],
     RING: { inner: 12.84, outer: 13.23, line: 0.075, bar: 0.075, open: true, figures: false },
     CREST: [9.05, 12.55],
   },

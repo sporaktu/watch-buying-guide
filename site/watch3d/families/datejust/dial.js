@@ -1,4 +1,4 @@
-// The dial of the Datejust 41, in any of its 22 faces (faces.js says what each is like): the plate and its print, the applied batons with
+// The dial of the Datejust, in any of its faces (faces.js says what each is like), measured on the 41; a size's own figures stand in its folder: the plate and its print, the applied batons with
 // sunk lume, the applied coronet, the date window with its white disc, the engraved rehaut and the ledge under the crystal's edge.
 // Numerals, set stones and their tracks are in roman.js and diamonds.js, which load only for a face that wears them.
 // The white dial with batons (126300-0005) came first and is painted by paintDial(); all the others by paintPlan() and groundOf().
@@ -10,6 +10,7 @@ import { mmCanvas, onCircle } from '../../kit/type.js';
 import { coronetSolid, drawCoronet } from './coronet.js';
 import { faceOf } from './faces.js';
 import { PRINT, WHITE } from './finish.js';
+import { relief } from './relief.js';
 
 /** The part file for one size of the Datejust (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
@@ -374,7 +375,7 @@ export default (size) => {
   // A baton's section [R, F and the dealer's three-quarter picture e]: upright walls, a broad facet along each long side, square
   // ends with a hair bevel, a narrow flat top, and the lume a little below it.
   // NOT IN DIMS: the facet is 0.15 to 0.17 wide in plan on F; on picture e facet and wall show as 25 to 35, which gives its drop.
-  const FACET = 0.15, FACET_DROP = 0.13;
+  const FACET = size.own('dial', 'FACET', 0.15), FACET_DROP = 0.13;       // the flat top left between the facets must stay wider than the lume
   const NIP = 0.04, LUME_SUNK = 0.05, LUME_CORNER = 0.09;
   function batons(B) {
     const gold = mesher(), lume = mesher(), top = D.markerTop, z0 = D.dialZ - 0.04, W = B.w / 2, L = (B.r1 - B.r0) / 2, middle = (B.r0 + B.r1) / 2;
@@ -437,27 +438,6 @@ export default (size) => {
       before.call(m, s, renderer);          // a gold frame's colour goes over the two tones
     };
     m.customProgramCacheKey = () => `${key}|dj41 baton facets`;
-    return m;
-  }
-
-  /**
-   * Applied metal cut in flat faces, for numerals and stones' settings. In the studio their flat tops all mirror one grey patch and are lost
-   * on the dial, so each face takes part of its tone from a plain room of its own, `room`: GLSL for the brightness of the direction `d` it
-   * mirrors (+Z out of the dial, +Y to 12), as rooms.js does for the case. `share` is how much. The room stands still as the watch turns.
-   */
-  function relief(gold, { room, share, name }) {
-    const m = gold.clone(), before = gold.onBeforeCompile, key = gold.customProgramCacheKey(), vary = 'varying vec3 vCut;\n';
-    m.onBeforeCompile = (s, renderer) => {
-      s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCut = ( modelMatrix * vec4( normal, 0.0 ) ).xyz;');
-      s.fragmentShader = `${vary}float cutRoom( vec3 d ) { ${room} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
-        #ifdef USE_ENVMAP
-          float drawn = ${share.toFixed(3)} * smoothstep( 0.1, 0.45, envMapIntensity );   // the display case has lamps of its own to flash in: there the metal mirrors them
-          outgoingLight = mix( outgoingLight, diffuseColor.rgb * envMapIntensity * cutRoom( reflect( - inverseTransformDirection( geometryViewDir, viewMatrix ), normalize( vCut ) ) ), drawn );
-        #endif
-        #include <opaque_fragment>`)}`;
-      before.call(m, s, renderer);
-    };
-    m.customProgramCacheKey = () => `${key}|dj41 relief ${name}`;
     return m;
   }
 
@@ -709,7 +689,7 @@ export default (size) => {
     let seed = 126234;
     const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
     x.fillStyle = 'rgb(128,128,128)'; x.fillRect(0, 0, S, S);
-    const TINTS = [[150, 150, 150], [145, 146, 148], [108, 111, 114], [140, 122, 126], [113, 133, 123], [134, 134, 126]];
+    const TINTS = [[152, 151, 148], [146, 147, 145], [111, 113, 110], [147, 124, 122], [110, 140, 118], [114, 128, 146], [136, 135, 122]];
     for (const [count, size_, alpha] of [[70, 200, 0.5], [260, 85, 0.26], [350, 40, 0.1]]) for (let i = 0; i < count; i++) {
       const [r, g, b] = TINTS[Math.floor(next() * TINTS.length)], w = size_ * (0.5 + next());
       x.save(); x.translate(next() * S, next() * S); x.rotate(-0.35 + 0.5 * (next() - 0.5)); x.scale(1, 0.45);
