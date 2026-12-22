@@ -9,8 +9,8 @@
 //
 // Seen from the side a piece is a capsule: long parallel faces, ends that are full rounds. Rows 0, 2 and 4 are polished,
 // rows 1 and 3 satin; every underside is satin (Sinn's back render), and so is the bracelet's flank, inside a polished
-// rounded border. Something dark lies behind every seam: a bar in each gap between two links of a row, where the
-// neighbouring rows' pins are, and a sheet in each hairline between two rows.
+// rounded border. Nothing shows daylight: a shaded pin lies in each gap between two links of a row, and a dark sheet in
+// each hairline between two rows.
 //
 // Each half is built once and drawn twice, the second time turned half a turn about Z (a turn, not a mirror image, so no
 // winding changes): three geometries, six draw calls.
@@ -31,15 +31,15 @@ export const BRACELET = { ...BAND };
 // outer one; 30.65 to 30.1 across the satin one), and is square in row 2. The front render and the flat-laid sister
 // bracelet show the same lean.
 const LEAN = { satin: [0.10, 0.17], outer: [0.25, 0.165] };   // shift at the row's inner edge, and more for each mm outward
-const END_ALONG = 1.75;     // [R] an end's round: 1.75 along for 1.55 up (1.0 to 1.27 to 1 on s3.png)
+const END_ALONG = 1.95;     // [R] an end's round: 1.95 along for 1.75 up (1.0 to 1.27 to 1 on s3.png)
 const END_SQ = 2.1;         // [R] a hair fuller than an ellipse
 const EDGE = 0.35;          // [R] radius of the polished border round the flank
 const HAIR = 0.11;          // [E] an edge beside a hairline
 const CROWN = 0.03;         // [E] fall of a top from its middle to its long edges: all but flat
 const N_ARC = 11;           // steps in a quarter of an end's round
-const BAR_V = 0.42, BAR_S = 0.5;      // the dark bar in a gap: half its height and half its length
+const PIN_R = 0.46, PIN_GREY = 0.3;   // [E] the pin in a gap, wider than the gap, and its grey: deep in shade
 const SHEET_IN = 0.3, SHEET_T = 0.13; // the dark sheet in a hairline: how far inside the steel, how thick
-const BAR_EDGE = 0.45;      // a bar stops this far inside the flank
+const PIN_EDGE = 0.4;       // [E] in the outer rows it stops this far inside the flank
 // the end link
 const WALL_R = 19.6;        // its inner end lies on this radius: 0.25 inside the case's flank, clear of the case back (19.15)
 const ROOF_Z = 4.78, ROOF_R = 20.6, ROOF_SOFT = 0.5;   // [R] near the bezel its top levels off under the bezel's foot (5.05), following the case round
@@ -119,16 +119,24 @@ function renormal(G) {
 
 /**
  * The flat side face of a swept piece, inside column j of its grid; dir -1 or 1 is the way it looks along x. Cut into
- * triangles as a polygon: the kit's fan from the middle overlaps itself on an outline that is not convex.
+ * triangles as a polygon: the kit's fan from the middle overlaps itself on an outline that is not convex. Its grain runs
+ * straight along the piece, on one flat map: uv that followed the bent band would show every triangle. `solid`: the piece
+ * was laid in all three directions, so its outline is taken from before that.
  */
-function sideFace(G, flat, j, dir, grey) {
-  const { P, n, m } = G, ring = [];
+function sideFace(G, flat, j, dir, grey, solid) {
+  const { P: Q, n, m } = G, P = solid ? flat : Q, ring = [];
   for (let i = 0; i < n; i++) {
     const k = (i * m + j) * 3, q = ring[ring.length - 1];
     if (!q || Math.hypot(P[k + 1] - P[q + 1], P[k + 2] - P[q + 2]) > 1e-4) ring.push(k);
   }
   const pos = [], nor = [], uv = [], idx = [];
-  for (const k of ring) { pos.push(P[k], P[k + 1], P[k + 2]); nor.push(dir, 0, 0); uv.push(flat[k + 1] / BRUSH_TILE, flat[k + 2] / BRUSH_TILE); }
+  let lo = ring[0], hi = ring[0];
+  for (const k of ring) { if (flat[k + 1] < flat[lo + 1]) lo = k; if (flat[k + 1] > flat[hi + 1]) hi = k; }
+  const dy = P[hi + 1] - P[lo + 1], dz = P[hi + 2] - P[lo + 2], l = Math.hypot(dy, dz) * BRUSH_TILE;
+  for (const k of ring) {
+    const y = P[k + 1], z = P[k + 2];
+    pos.push(Q[k], Q[k + 1], Q[k + 2]); nor.push(dir, 0, 0); uv.push((y * dy + z * dz) / l, (z * dy - y * dz) / l);
+  }
   const at = (k) => [P[ring[k] + 1], P[ring[k] + 2]];
   for (const [p, q, r] of THREE.ShapeUtils.triangulateShape(ring.map(k => new THREE.Vector2(P[k + 1], P[k + 2])), [])) {
     const [a, b, c] = [at(p), at(q), at(r)], up = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]) > 0;
@@ -139,6 +147,7 @@ function sideFace(G, flat, j, dir, grey) {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
+  if (solid) g.computeVertexNormals();
   return fit(g, grey);
 }
 
@@ -146,17 +155,21 @@ export const HAIR_SIDE = sideHair(HAIR);
 export const FLANK_SIDE = { ...sideBright(EDGE, 0, { n: 5, rings: 1 }) };
 
 /**
- * One piece: `prof` (band coordinates) swept from xa(s) to xb(s) and laid on the band by lay(x, s, v) -> [y, z].
+ * One piece: `prof` (band coordinates) swept from xa(s) to xb(s) and laid on the band by lay(x, s, v) -> [y, z], or
+ * [x, y, z] when the piece does not lie across the band (it must not be mirrored).
  *   polished(i)  whether profile point i is polished; the rest of the skin is satin
- *   shade(i)     its grey; hairGrey that of a side which faces a hairline
+ *   shade(i)     its grey; hairGrey that of a side which faces a hairline, flankGrey that of a bright side's flat face
+ *   face         the finish of the side faces
+ *   packed       profile points 0 to this one were moved by lay() along y: their grain is measured where they lie
  * Sides made with FLANK_SIDE are the bracelet's own: a flat satin face in a polished rounded border.
  * Returns { polished, satin }: lists of geometries with uv = mm / BRUSH_TILE, u along the band.
  */
-export function bandPiece(prof, xa, xb, { a, b, lay, polished, shade, hairGrey = 0.42, crown = CROWN, nTop = 4 }) {
+export function bandPiece(prof, xa, xb, { a, b, lay, polished, shade, hairGrey = 0.42, flankGrey = 1, face = 'satin', crown = CROWN, nTop = 4, packed = -1 }) {
   const G = sweep(prof, xa, xb, { a, b, crown, nTop }), { n, m, kinds, rows } = G, flat = G.P.slice();
+  let solid = false;
   for (let i = 0; i < rows * m; i++) {
     const q = lay(flat[i * 3], flat[i * 3 + 1], flat[i * 3 + 2]);
-    G.P[i * 3 + 1] = q[0]; G.P[i * 3 + 2] = q[1];
+    if (q.length === 3) { solid = true; G.P.set(q, i * 3); } else { G.P[i * 3 + 1] = q[0]; G.P[i * 3 + 2] = q[1]; }
   }
   renormal(G);
   const jA0 = a.rings + 1, jA1 = jA0 + a.n, jB0 = jA1 + nTop + 2, jB1 = jB0 + b.n;
@@ -166,7 +179,11 @@ export function bandPiece(prof, xa, xb, { a, b, lay, polished, shade, hairGrey =
   for (let i = 1; i <= n; i++) { const p = prof[i - 1], q = prof[i % n]; len.push(len[i - 1] + Math.hypot(q[0] - p[0], q[1] - p[1])); }
   let top = 0;
   prof.forEach((p, i) => { if (p[1] > prof[top][1] + 1e-6) top = i; });
-  const uv = (i, j, x, out) => { out[0] = (prof[top][0] - (len[i] - len[top])) / BRUSH_TILE; out[1] = x / BRUSH_TILE; };
+  const uv = (i, j, x, out) => {
+    const at = (r) => (r * m + j) * 3, moved = i <= packed, r = moved ? packed : i;
+    out[0] = (prof[top][0] - (len[r] - len[top])) / BRUSH_TILE; out[1] = x / BRUSH_TILE;
+    if (moved) out[0] += Math.hypot(G.P[at(r) + 1] - G.P[at(i) + 1], G.P[at(r) + 2] - G.P[at(i) + 2]) / BRUSH_TILE;
+  };
   const grey = (i, j) => {
     const q = kinds[j], s = shade(i % n);
     if (q.fil) { const e = q.fil < 0 ? a : b, f = Math.sin(q.phi); return e.bright ? s + (1 - s) * f : s + (Math.min(s, hairGrey) - s) * f * f; }
@@ -181,7 +198,7 @@ export function bandPiece(prof, xa, xb, { a, b, lay, polished, shade, hairGrey =
     i = e;
   }
   for (const [side, j, dir, f0, f1] of [[a, jA0, -1, jA0, sA], [b, jB1, 1, sB, jB1]]) {
-    out.satin.push(sideFace(G, flat, j, dir, side.bright ? 1 : hairGrey));
+    out[face].push(sideFace(G, flat, j, dir, side.bright ? flankGrey : hairGrey, solid));
     if (side.bright) out.polished.push(strip(G, f0, f1, uv, grey));
   }
   return out;
@@ -215,10 +232,12 @@ export function fit(g, grey = 1) {
   return g;
 }
 
-const boxSV = (s, v) => [[s - BAR_S, -v], [s + BAR_S, -v], [s + BAR_S, v], [s - BAR_S, v]];
-
-/** The dark bar in a gap of row i about s, from x0 to x1. */
-export const gapBar = (s, i, x0, x1, lay) => darkPrism(boxSV(s, BAR_V), x0, x1, lay);
+/** The pin in the gap of row i about s, across that row [xa, xb]: satin steel in deep shade, so no daylight comes through. */
+export function gapPin(s, i, xa, xb, lay, v = 0.05) {
+  const ring = Array.from({ length: 14 }, (_, k) => [s + PIN_R * Math.cos(k * Math.PI / 7), v + PIN_R * Math.sin(k * Math.PI / 7)]);
+  const x0 = i === 0 ? xa + PIN_EDGE : xa - 0.15, x1 = i === 4 ? xb - PIN_EDGE : xb + 0.15, side = sideHair(0.05, { n: 1 });
+  return bandPiece(ring, () => x0, () => x1, { a: side, b: side, lay, polished: () => false, shade: () => PIN_GREY, hairGrey: PIN_GREY, crown: 0, nTop: 1 });
+}
 
 /** The dark sheet in the hairline at x where two pieces lie side by side, each { s0, s1, i } (its ends and its row). */
 export function hairSheet(x, P, Q, up, down, lay) {
@@ -234,15 +253,18 @@ export const valley = (s, s0, s1, gap) => occl(2 * Math.min(s - s0, s1 - s) + ga
 // The end link: a solid block between the lugs. Rows 0, 2 and 4 are its polished fingers, which hold pin 0 and end as a
 // link ends; rows 1 and 3 its satin tabs, which stop a gap short of the first satin links.
 
+const FLOOR_IN = 14.6, WALL_RUN = [1.5, 0.6];   // the profiles begin at this y, inside the case; endLay() packs what is too far in into this much beyond the wall (fingers, tabs)
+
 function endLinkProfiles(B, o) {
   const up = o.thicknessUp, down = o.thicknessDown, h = (up + down) / 2, mid = (up - down) / 2, e = 2 / END_SQ;
   const sEnd = spanOf(-1, o)[1] * o.pitch, sTab = spanOf(0, o)[0] * o.pitch - o.endGap;
-  const yIn = 14.6, sIn = B.from(yIn, 6)[0];
+  const yIn = FLOOR_IN, sIn = B.from(yIn, 6)[0];
   const topRun = (s) => { const out = [], m = Math.ceil((s - sIn) / 0.35); for (let i = 1; i <= m; i++) out.push([s + (sIn - s) * i / m, up]); return out; };
   const floor = (y) => lugUnder(y) + FLOOR_UP;
   // the fingers: along the lugs' undersides, up the block's outer end, round the finger's end as a link's, back along the top
   const K = [];
-  for (let y = yIn; y < BLOCK_Y - BLOCK_R - 0.3; y += 0.5) K.push(B.from(y, floor(y)));
+  K.push(B.from(yIn, floor(yIn)), B.from(yIn + 0.12, floor(yIn + 0.12)));
+  for (let y = yIn + 0.5; y < BLOCK_Y - BLOCK_R - 0.3; y += 0.5) K.push(B.from(y, floor(y)));
   K.push([...B.from(BLOCK_Y, floor(BLOCK_Y)), BLOCK_R, 8]);
   for (let i = 0; i <= N_ARC; i++) {
     const t = (Math.PI / 2) * (i / N_ARC);
@@ -266,6 +288,16 @@ function endLay(B, i) {
     return [y, 0.5 * (z + roof - Math.sqrt((z - roof) ** 2 + ROOF_SOFT ** 2))];
   };
   const wall = (x) => Math.sqrt(WALL_R * WALL_R - x * x);
+  /**
+   * The underside begins at the wall itself: its points from FLOOR_IN on are packed into the first WALL_RUN beyond it. Cut
+   * off at the wall instead, the cells that straddle it would shade as a row of steps.
+   */
+  const packed = (x, y, z) => {
+    const w = wall(x), run = WALL_RUN[i % 2], e = w + run;
+    if (y >= e) return [y, z];
+    const q = w + (Math.max(y, FLOOR_IN) - FLOOR_IN) * run / (e - FLOOR_IN);
+    return [q, Math.min(topAt(x), i % 2 === 1 ? z : z + lugUnder(q) - lugUnder(y))];
+  };
   /** Height of the top where it meets the wall: what lies further in ends there, or the top would fold back up the wall. */
   const topAt = (x) => {
     if (!top.has(x)) {
@@ -277,6 +309,7 @@ function endLay(B, i) {
   };
   return (x, s, v) => {
     const [y, z] = free(x, s, v);
+    if (v < -0.7) return packed(x, y, z);
     return y < 0 || Math.hypot(x, y) < WALL_R ? [wall(x), Math.min(z, topAt(x))] : [y, z];
   };
 }
@@ -322,25 +355,27 @@ export function buildBracelet({ F, report } = {}) {
     const tab = i % 2 === 1, prof = tab ? E.tab : E.finger, s1 = tab ? E.sTab : E.sEnd, nor = normals2(prof), rows = rowsAt(bandWidth(0, o), o);
     // the skin outside is lit but for the valley at its end; the tab's underside is a dark recess
     const shade = (j) => (nor[j][1] < -0.5 ? (tab ? 0.14 : 0.9) : occl(2 * (s1 - prof[j][0]) + o.endGap));
-    add(bandPiece(prof, () => rows[i].x0, () => rows[i].x1, { ...sides(i), lay: endLay(B, i), shade, polished: tab ? () => false : (j) => nor[j][1] > -0.5 }));
+    let packed = 0;   // the underside, from the wall out to where it turns up
+    while (nor[packed + 1][1] < -0.5) packed++;
+    add(bandPiece(prof, () => rows[i].x0, () => rows[i].x1, { ...sides(i), packed, lay: endLay(B, i), shade, flankGrey: 0.45, polished: tab ? () => false : (j) => nor[j][1] > -0.5 }));
     drawn.push({ i, k: tab ? -2 : -1, s0: E.sIn, s1, prof, lay: endLay(B, i) });
   }
   add({ satin: hooks() });
 
-  // --- dark behind the seams
+  // --- behind the seams: pins in the gaps, dark sheets in the hairlines
   const hair = [-5.775, -1.925, 1.925, 5.775];
   for (let i = 0; i < 5; i++) {
     const own = drawn.filter(q => q.i === i).sort((a, b) => a.k - b.k);
     for (let j = 1; j < own.length; j++) {
       const s = (own[j - 1].s1 + own[j].s0) / 2, [xa, xb] = edges(i);
-      add({ dark: gapBar(s, i, i === 0 ? xa(s) + BAR_EDGE : xa(s) - 0.15, i === 4 ? xb(s) - BAR_EDGE : xb(s) + 0.15, lay(i)) });
+      add(gapPin(s, i, xa(s), xb(s), lay(i)));
     }
   }
   hair.forEach((x, h) => {
     const P = drawn.filter(q => q.i === h), Q = drawn.filter(q => q.i === h + 1);
     for (const a of P) for (const b of Q) {
       if (a.k < 0 && b.k < 0) {   // finger beside tab, inside the end link's own outline
-        const s1 = Math.min(a.s1, b.s1) - 0.45, box = [[E.sIn + 0.5, -0.6], [s1, -0.6], [s1, up - 0.4], [E.sIn + 0.5, up - 0.4]];
+        const s1 = Math.min(a.s1 + leanAt(a.i, x), b.s1 + leanAt(b.i, x)) - 0.6, box = [[E.sIn + 0.5, -0.6], [s1, -0.6], [s1, up - 0.4], [E.sIn + 0.5, up - 0.4]];
         add({ dark: darkPrism(densify(box, 1.2, 0.05, 0.62), x - SHEET_T / 2, x + SHEET_T / 2, endLay(B, 2)) });
       } else if (Math.min(a.s1, b.s1) > Math.max(a.s0, b.s0)) add({ dark: hairSheet(x, a, b, up, down, lay(2)) });
     }

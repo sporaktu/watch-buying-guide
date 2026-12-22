@@ -201,7 +201,9 @@ export function buildBack({ M, F, report }) {
   for (let q = 0; q < 4; q++) {
     const a0 = ROW.from + q * 90 * DEG, cols = columns(a0, a0 + 90 * DEG);
     const rOut = (c) => (c.cut ? c.r : R1 - 0.05);
-    faces.push(strips(cols, (c, k) => (k ? [rOut(c), height(rOut(c))] : [R0, RING]), (c, k, r) => [
+    // in eight steps outward: a strip wider at one end than the other stretches the grain differently in its two triangles
+    const step = (c, k) => { const r = R0 + (rOut(c) - R0) * k / 8; return [r, height(r)]; };
+    for (let b = 0; b < 8; b++) faces.push(strips(cols, (c, k) => step(c, b + k), (c, k, r) => [
       (c.a - a0 + ROW.lead) / ROW.span, 1 - (q + (ROW.r1 - r) / (ROW.r1 - ROW.r0)) / 4], slope));
     // the edge below it, satin with the grain round it, cut down by the notches
     const uvEdge = (c, k, r, h) => [c.a * R1 / BRUSH_TILE, h / BRUSH_TILE];
@@ -249,7 +251,11 @@ export function buildBack({ M, F, report }) {
   const ringMat = F.tiSatin.clone();
   Object.assign(ringMat, ringMaps(M));
   ringMat.normalScale = new THREE.Vector2(0.8, 0.8);
-  add(join(faces), ringMat, 'back-engraved-ring');
+  // the grain's direction, given rather than worked out from each triangle: clockwise round the ring
+  const face = join(faces), pos = face.attributes.position, T = new Float32Array(pos.count * 4);
+  for (let i = 0; i < pos.count; i++) { const l = Math.hypot(pos.getX(i), pos.getY(i)); T.set([pos.getY(i) / l, -pos.getX(i) / l, 0, 1], i * 4); }
+  face.setAttribute('tangent', new THREE.BufferAttribute(T, 4));
+  add(face, ringMat, 'back-engraved-ring');
   add(join(satin), F.tiSatin, 'back-edge');
   add(join(polished), F.tiPolished, 'back-polished');
   add(join(blast), F.tiBlast, 'back-notches');

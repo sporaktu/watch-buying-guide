@@ -32,8 +32,8 @@ export const BAND = {
   rowCentre: 3.85,     // [R] row 2, the same all along; the outer rows take all of the taper, 5.2 to 3.2
   rowGap: 0.08,        // [E] hairline between rows
   endGap: 0.42,        // [R] between two pieces of one row at the pin line; dark, both ends rolled into it
-  thicknessUp: 1.6,    // [R] above the pins...
-  thicknessDown: 1.5,  // [R] ...and below: 3.1 thick (3.4 on the side render)
+  thicknessUp: 1.65,   // [R] above the pins...
+  thicknessDown: 1.85, // [R] ...and below: 3.5 thick, as an outer link on the side render (3.4 to 3.7 with its border)
   firstCut: 1.95,      // [R] the first satin pieces start this much later than the others
   peak: 0.24, spread: 0.3, second: 0.1, base: 0.3, maxTurn: 16 * DEG,
 };

@@ -12,18 +12,19 @@
 // turned half a turn about Z for the other; the buttons and the middle hinge are single.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, bevelPlate, merge } from '../../kit/geo.js';
-import { densify, normals2, polyGap, roundCorners, smooth } from '../../kit/link.js';
+import { densify, normals2, polyGap, roundCorners, sideBright, smooth } from '../../kit/link.js';
 import { rowsAt, spanOf } from './band.js';
-import { BRACELET, FLANK_SIDE, HAIR_SIDE, bandPiece, bandSpace, capsule, darkPrism, fit, gapBar, hairSheet, leanAt, valley } from './bracelet.js';
+import { BRACELET, FLANK_SIDE, HAIR_SIDE, bandPiece, bandSpace, capsule, darkPrism, fit, gapPin, hairSheet, leanAt, valley } from './bracelet.js';
 
 /** Sizes, mm. [726] measured on the sister clasp's picture, [E] estimated. */
 export const CLASP = {
   seam: 0.08, seamChamfer: 0.24,                    // [E] the slit between the halves and its polished edges
-  button: 8.8, buttonOut: 1.5, buttonV: [-1.0, 0.8],   // [726] length and how far it stands out; [E] its height
-  leaf: { x: 7.7, t0: 0.8, t1: 14.3, v: [-2.2, -1.58] },               // [E]
-  base: { x: 6.2, slot: 3.4, slotEnd: 11.9, t1: 14.2, v: [-3.15, -2.28] },   // [E]
-  mid: { r: 0.78, pin: 0.52, v: -2.52 }, end: { r: 0.72, t: 14.45, v: -2.33 },   // [E] hinge barrels
-  hook: { x: 6.32, w: 0.85, t0: 1.3, t1: 3.5, lip: 0.5, v: [-3.32, -1.5] },    // [E]
+  button: 8.8, buttonOut: 1.5, buttonV: [-1.05, 0.95],   // [726] length and how far it stands out; [E] its height
+  // the blades' heights are from the covers' underside, minus towards the wrist
+  leaf: { x: 7.7, t0: 0.8, t1: 14.3, v: [-0.7, -0.08] },               // [E]
+  base: { x: 6.2, slot: 3.4, slotEnd: 11.9, t1: 14.2, v: [-1.65, -0.78] },   // [E]
+  mid: { r: 0.78, pin: 0.52, v: -1.02 }, end: { r: 0.72, t: 14.45, v: -0.83 },   // [E] hinge barrels
+  hook: { x: 6.32, w: 0.85, t0: 1.3, t1: 3.5, lip: 0.5, v: [-1.82, 0] },    // [E]
 };
 
 /** Split every edge that runs further than `max` along local axis Y, so that a flat plate can be bent; triangles stay joined. */
@@ -68,7 +69,7 @@ function crease(g, deg = 30) {
 
 export function buildClasp({ F, report } = {}) {
   const o = BRACELET, B = bandSpace(o), N = o.segments, p = o.pitch, up = o.thicknessUp, down = o.thicknessDown, C = CLASP, S = B.end;
-  const half = { polished: [], satin: [], dark: [] }, single = { polished: [], satin: [], dark: [] }, failures = [];
+  const half = { polished: [], satin: [], dark: [] }, single = { polished: [], satin: [], dark: [] }, failures = [], low = (q) => ({ ...q, v: Array.isArray(q.v) ? q.v.map(v => v - down) : q.v - down });
   const add = (to, g) => { for (const f of Object.keys(g)) if (g[f]) to[f].push(...[].concat(g[f])); };
   // the seams' lean dies away towards the middle, where the two halves meet squarely
   const lay = (i) => (x, s, v) => B.at(s + leanAt(i, x) * smooth((S - s) / 4.2), v), flat = (x, s, v) => B.at(s, v);
@@ -97,21 +98,21 @@ export function buildClasp({ F, report } = {}) {
   const cover = (prof, s0, xa, xb, side, layer, extra = {}) => {
     const nor = normals2(prof);
     // the finger's round end and the chamfer at the seam are polished, all else satin
-    const pol = (j) => nor[j][1] > -0.5 && (prof[j][0] < s0 + 1.35 || (prof[j][0] > sIn - c - 0.01 && prof[j][1] > up - c - 0.01));
+    const pol = (j) => nor[j][1] > -0.5 && (prof[j][0] < s0 + 1.5 || (prof[j][0] > sIn - c - 0.01 && prof[j][1] > up - c - 0.01));
     add(half, bandPiece(prof, at(xa), at(xb), { ...side, lay: layer, polished: pol, shade: (j) => valley(prof[j][0], s0, S + 9, o.endGap), crown: 0, ...extra }));
   };
   const strip0 = coverProfile(s02), plate = coverProfile(s13);
   cover(strip0, s02, rows[0].x0, rows[0].x1, { a: FLANK_SIDE, b: HAIR_SIDE }, lay(0));
   cover(strip0, s02, rows[4].x0, rows[4].x1, { a: HAIR_SIDE, b: FLANK_SIDE }, lay(4));
   cover(plate, s13, rows[1].x0, rows[3].x1, { a: HAIR_SIDE, b: HAIR_SIDE }, layMid, { nTop: 12 });
-  // the middle finger runs into the plate: its top dips under the plate's where that has reached its full height
-  const tip = s13 + 2.3, link = capsule(s02, s02 + 9, up, down), finger = densify([[tip, -down + 0.05], [tip, up - 0.05], [s13 + 1.7, up], ...link.filter(q => q[0] < s02 + 4.5)], 0.8, 0.05, 0.5);
+  // the middle finger runs into the plate: its top, level with the plate's, dips under it so gently that no line shows
+  const tip = s13 + 3.5, link = capsule(s02, s02 + 9, up, down), finger = densify([[tip, -down + 0.05], [tip, up - 0.01], [s13 + 2.7, up + 0.004], ...link.filter(q => q[0] < s02 + 4.5)], 0.8, 0.05, 0.5);
   cover(finger, s02, rows[2].x0, rows[2].x1, { a: HAIR_SIDE, b: HAIR_SIDE }, lay(2));
 
-  // --- dark behind the seams, as on the bracelet
+  // --- behind the seams, as on the bracelet
   for (let i = 0; i < 5; i++) {
     const s = (i % 2 ? s13 : s02) - o.endGap / 2;
-    add(half, { dark: gapBar(s, i, rows[i].x0 + (i === 0 ? 0.45 : -0.15), rows[i].x1 + (i === 4 ? -0.45 : 0.15), lay(i)) });
+    add(half, gapPin(s, i, rows[i].x0, rows[i].x1, lay(i)));
   }
   const last = spanOf(N - 1, o).map(u => u * p), box = (s0, s1, v0, v1) => [[s0, v0], [s1, v0], [s1, v1], [s0, v1]];
   [-5.775, -1.925, 1.925, 5.775].forEach((x) => {
@@ -126,7 +127,7 @@ export function buildClasp({ F, report } = {}) {
     const pts = roundCorners(outline.map(([x, t, q = r]) => [-x, S - t, q, 5]));
     return bend(bevelPlate(pts, -v1, -v0, bevel, { under: true }), (X, Y, Z) => [-X, Y, -Z], grey);
   };
-  const lf = C.leaf, bs = C.base;
+  const lf = low(C.leaf), bs = low(C.base);
   add(half, { satin: wrist([[-lf.x, lf.t0], [lf.x, lf.t0], [lf.x, lf.t1], [-lf.x, lf.t1]], lf.v, 0.12, 0.9, 0.7) });
   // the base: two rails and a bridge at the outer end; the rail at +x runs on into the middle hinge, the other half's at -x
   const t0 = C.mid.r + 0.08;
@@ -136,27 +137,27 @@ export function buildClasp({ F, report } = {}) {
     for (let i = 0; i < 28; i++) { const f = (i / 28) * 2 * Math.PI; ring.push([S - t + r * Math.cos(f), v + r * Math.sin(f)]); }
     add(to, bandPiece(ring, at(x0), at(x1), { a: HAIR_SIDE, b: HAIR_SIDE, lay: flat, polished: () => true, shade: at(grey), hairGrey: 0.5, crown: 0, nTop: 1 }));
   };
-  const e = C.end, m = C.mid;
+  const e = low(C.end), m = low(C.mid);
   barrel(half, e.t, e.v, e.r, -bs.x, -2.2, 0.9); barrel(half, e.t, e.v, e.r, -2.1, 2.1, 0.8); barrel(half, e.t, e.v, e.r, 2.2, bs.x, 0.9);
   barrel(single, 0, m.v, m.r, -bs.x, -bs.slot, 0.95); barrel(single, 0, m.v, m.r, bs.slot, bs.x, 0.95);
   barrel(single, 0, m.v, m.pin, -bs.slot - 0.2, -1.3, 0.8); barrel(single, 0, m.v, m.r, -1.2, 1.2, 0.9); barrel(single, 0, m.v, m.pin, 1.3, bs.slot + 0.2, 0.8);
   // catches: a leg beside each rail with a lip under it, drawn with X = x, Y = v and run along the band, Z = -s
-  const h = C.hook;
+  const h = low(C.hook);
   for (const side of [-1, 1]) {
     const L = [[h.x, h.v[1]], [h.x, bs.v[0] - 0.03], [h.x - h.lip, bs.v[0] - 0.03], [h.x - h.lip, h.v[0], 0.08], [h.x + h.w, h.v[0], 0.3], [h.x + h.w, h.v[1]]];
     const pts = roundCorners(L.map(([x, v, r = 0.02]) => [side * x, v, r, 4]));
     add(half, { polished: bend(bevelPlate(pts, h.t0 - S, h.t1 - S, 0.08, { under: true }), (X, Y, Z) => [X, -Z, Y], 0.9) });
   }
 
-  // --- buttons, over the seam on both edges: Y runs out from the flank, X along the band
-  const edge = rows[4].x1, sink = 0.5, R = (C.button ** 2 / 4 + C.buttonOut ** 2) / (2 * C.buttonOut), a = Math.asin(C.button / 2 / R), [bv0, bv1] = C.buttonV, bm = (bv0 + bv1) / 2;
+  // --- buttons, over the seam on both edges: an outline (along the band, out from the flank) swept through its height
+  const edge = rows[4].x1, sink = 0.5, R = (C.button ** 2 / 4 + C.buttonOut ** 2) / (2 * C.buttonOut), a = Math.asin(C.button / 2 / R), [bv0, bv1] = C.buttonV;
+  const lens = [[C.button / 2, -sink], ...Array.from({ length: 41 }, (_, i) => { const f = a - (2 * a * i) / 40; return [R * Math.sin(f), R * Math.cos(f) - R + C.buttonOut]; }), [-C.button / 2, -sink]];
+  const round = { ...sideBright(0.25, 0, { n: 4, rings: 1 }) }, prof = densify(lens, 0.8, 0.3, 0.6);
   for (const side of [-1, 1]) {
-    const lens = [[C.button / 2, -sink], ...Array.from({ length: 45 }, (_, i) => { const f = a - (2 * a * i) / 44; return [R * Math.sin(f), R * Math.cos(f) - R + C.buttonOut]; }), [-C.button / 2, -sink]].reverse();
-    const top = bevelPlate(lens, 0, (bv1 - bv0) / 2, 0.22), low = top.clone().rotateY(Math.PI);
-    const to = (X, Y, Z) => [side * (edge + Y), S - side * X, bm + Z];
-    for (const g of [top, low]) add(single, { polished: bend(g, to, 1, 35) });
+    const to = (v, s, out) => [side * (edge + out), ...B.at(S - side * s, v)];
+    add(single, bandPiece(prof, at(bv0), at(bv1), { a: round, b: round, lay: to, polished: () => true, shade: at(1), face: 'polished', crown: 0, nTop: 2 }));
     // the slot it works in: a dark line round its foot
-    const q = C.button / 2 + 0.1, slot = [[-q, bv0 - 0.1], [q, bv0 - 0.1], [q, bv1 + 0.1], [-q, bv1 + 0.1]];
+    const q = C.button / 2 + 0.05, slot = roundCorners([[-q, bv0 - 0.06, 0.32, 5], [q, bv0 - 0.06, 0.32, 5], [q, bv1 + 0.06, 0.32, 5], [-q, bv1 + 0.06, 0.32, 5]]);
     add(single, { dark: darkPrism(densify(slot.map(([s, v]) => [S + s, v]), 1.2, 0.05, 0.5), side > 0 ? edge - 0.4 : -edge - 0.012, side > 0 ? edge + 0.012 : 0.4 - edge, flat) });
   }
 
