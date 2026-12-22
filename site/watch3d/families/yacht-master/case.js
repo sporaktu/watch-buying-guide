@@ -26,13 +26,14 @@ export default (size) => {
   const ROLL = 0.12;             // the top falls by this towards the flank...
   const ROLL_W = own('case', 'ROLL_W', 2.6);            // ...over this width, so the shoulder beside the bezel is never flat
   const CROWN_GROW = 0.25;       // the lug's crown grows with the lug's fall (none under the bezel): 1 - exp(-fall / this)
-  // A brushed case (titanium) has a flat polished chamfer where a polished one has the soft radius: narrow under the bezel, wide at the lug's tip
+  // A brushed case (titanium) has a flat chamfer in a finer satin where a polished one has the soft radius: narrow under the bezel, wide at the lug's tip
   // [R, Rolex's front and side view of the 226627].
   const CHAMFER = own('case', 'CHAMFER', { by: 0.2, tip: 0.62, from: 11, guard: 0.16 });
   const LIFT_IN = 0.3;           // the guards' tops begin to fall this far inside the plain flank's outline
   const STEP = 0.12;             // spacing of the outline's points, mm (even, so the flank's normals are true)
   const TIP_R = own('case', 'TIP_R', 1.3);             // radius of the lug tip's outer corner
   const TIP_BOW = own('case', 'TIP_BOW', 0.13);          // the lug's end is this much further back at its inner corner
+  const TIP_SLANT = own('case', 'TIP_SLANT', 0);          // the lug's end runs straight, its outer corner this much further back than its inner one
   const GUARD_P = own('case', 'GUARD_P', 3.5);           // how long the guard holds its width before its shoulder
   const GUARD_FACE_CURVE = own('case', 'GUARD_FACE_CURVE', 0.045); // the guard's outer face leans in by this times (|y| - guardY)^2
   const GUARD_DROP = own('case', 'GUARD_DROP', 0.8);        // the guard's top falls, and its underside rises, by this at its outer end
@@ -75,12 +76,12 @@ export default (size) => {
    */
   function halfOutline(guard) {
     const inX = IN_X, tipY = D.lugTipY, fine = 0.02, pts = [];
-    const corner = fillet([inX, tipY], [flankX(tipY), tipY], [flankX(tipY - 1), tipY - 1], TIP_R, 48);
+    const corner = fillet([inX, tipY], [flankX(tipY - TIP_SLANT), tipY - TIP_SLANT], [flankX(tipY - TIP_SLANT - 1), tipY - TIP_SLANT - 1], TIP_R, 48);
     const t1 = corner[0], t2 = corner[corner.length - 1];
     const nEnd = Math.ceil((t1[0] - inX) / fine);
     for (let k = 0; k < nEnd; k++) {
       const t = k / nEnd;
-      pts.push([inX + (t1[0] - inX) * t, tipY - TIP_BOW * (1 - t) * (1 - t)]);
+      pts.push([inX + (t1[0] - inX) * t, tipY + (t1[1] - tipY) * t - TIP_BOW * (1 - t) * (1 - t)]);
     }
     pts.push(...corner);
     // The corner's arc was fitted to a straight flank; ease its small miss into the curve over 2 mm.
@@ -318,7 +319,7 @@ export default (size) => {
     if (right.folds + left.folds > 0) report.warnings.push(`case: the top's edge doubles back at ${right.folds + left.folds} places`);
     return [
       part(merge([right.flank, left.flank, right.top, left.top]), bevel ? m.brushed : m.polished, 'case flanks and tops'),
-      ...(bevel ? [part(merge([right.chamfer, left.chamfer]), m.polished, 'case chamfer')] : []),
+      ...(bevel ? [part(merge([right.chamfer, left.chamfer]), m.chamfer, 'case chamfer')] : []),
       part(merge([right.under, left.under, mid.floor]), m.brushed, 'case underside'),
       part(merge([right.faces, left.faces]), m.satin, 'lug inner faces'),
       // Polished like the rest: a band of it shows between the bezel and the end link, from above.

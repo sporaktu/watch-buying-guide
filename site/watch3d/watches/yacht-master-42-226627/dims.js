@@ -5,12 +5,12 @@
 import { sizeOf } from '../../families/yacht-master/size.js';
 
 const D = {
-  // --- mid-case, lugs, crown guards, crown (case.js). Polished all over, lug tops included. ---
+  // --- mid-case, lugs, crown guards, crown (case.js). Polished in gold; in titanium brushed, with a fine satin chamfer. ---
   caseR: 20.65,   // flank at 3 and 9 o'clock, inside the bezel's grip; the plan outline is flankX()
   caseTop: 5.3,         // top of the mid-case; the bezel sits 0.06 above it
   lugGap: 21,   // between the lugs' inner faces
-  lugTipY: 24.4,       // lug tip; 47.1 tip to tip
-  lugTipX: 13.4,   // outer corner of the lug at its tip
+  lugTipY: 24.85,       // lug tip at its inner corner; 49.7 tip to tip
+  lugTipX: 13.0,   // outer corner of the lug at its tip
   lugRootY: 13.5,       // the lug top starts to fall from the case top here
   lugCrown: 0.22,       // how far the middle of a lug top stands above its two edges: polished, so never flat
   crownZ: 2.9,          // crown axis height; the crown points along +X
@@ -29,7 +29,7 @@ const D = {
   backFluteR0: 12.9,    // ...and inner edge, at the plateau's height
   backFlutes: 144,
   backPlateauR: 11.8,   // where the smooth ring round the centre starts to rise
-  // --- bezel (bezel.js): everything from bezelZ0 up, from bezelInnerR out to the grip. Platinum. ---
+  // --- bezel (bezel.js): everything from bezelZ0 up, from bezelInnerR out to the grip. A Cerachrom ring in a grip of the case's metal. ---
   bezelZ0: 5.56,        // its underside
   grips: 60,            // scallops round the edge, one to each minute
   gripR: 21.0,          // crests between the scallops: the widest part of the watch
@@ -96,9 +96,9 @@ const D = {
 const DEG = Math.PI / 180;
 const tables = {
   case: {
-    LUG_DROP: 4.6, LUG_POWER: 3.6, UNDER: { from: 15.7, drop: 2.3 },   // the lug tops fall in a round curve, and the tips come down to the depth of the case back
-    FLANK: { soft: 9, fall: 0.6183, power: 0.9 },
-    BULGE_TOP: 0.5, GUARD_DROP: 0.3, GUARD_WALL_X: 20.45, WALL_R: 20.4, TOP_IN_R: 19.2, LUG_FACE_Y0: 17.1,
+    LUG_DROP: 4.7, LUG_POWER: 3.6, UNDER: { from: 15.7, drop: 2.42 },   // the lug tops fall in a round curve, and the tips come down to the depth of the case back
+    FLANK: { soft: 9, fall: 0.6698, power: 0.86 },
+    TIP_R: 1.0, TIP_BOW: 0, TIP_SLANT: 0.3, BULGE_TOP: 0.5, GUARD_DROP: 0.3, GUARD_WALL_X: 20.45, WALL_R: 20.4, TOP_IN_R: 19.2, LUG_FACE_Y0: 17.1,
   },
   back: { BACK: { flangeR0: 14.6 } },
   bezel: { G: { endRun: 0.37, groundIn: 16.59, cutR: 0.84, barLong: 1.05, barMinute: 0.52, triBase: 6.25, digitW: 3.4, oneW: 2.0, digitGap: 0.64, midR: 18.25 } },
@@ -121,4 +121,4 @@ const tables = {
 };
 
 /** This size, for the part files. over: what it measures over all, which the heights and radii above must add up to. */
-export const size = sizeOf({ D, over: { thick: 11.8, lugToLug: 48.8, across: 42 }, ...tables });
+export const size = sizeOf({ D, over: { thick: 11.8, lugToLug: 49.7, across: 42 }, ...tables });
