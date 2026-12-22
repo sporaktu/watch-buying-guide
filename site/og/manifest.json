@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "28c45b2e92725b5d",
-  "sha": "4f0ea37803d75028"
+  "sha": "54d17913a8a287fa"
  },
  "watches": {
   "navitimer": {
@@ -242,7 +242,7 @@
   },
   "timex-marlin": {
    "input": "452d8d3716ea512b",
-   "sha": "061ff0ec44674439"
+   "sha": "80b77b99e20cb48c"
   }
  },
  "brands": {
