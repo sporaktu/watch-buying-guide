@@ -76,8 +76,11 @@ Nothing else glows. Neither the chronograph hands nor the small hands carry lume
 - **Two rooms of its own to reflect** (`room.js`). In the kit's studio the broad flat mirrors of this watch went black. The pale room is white
   crossed by eight unequal dark cards, never darker than 0.18; the other is for brushed steel. They follow the page's light.
 - **Broad flat faces are bowed in their normals** by up to 2.4 degrees, so a reflection slides over them instead of switching.
-- **In the display case the broad mirrors get a small fill** (`finish.js`, `onBeforeRender`) so none goes black. `F.bright` and `F.rhodium`
-  must not be cloned: the clone loses it.
+- **In the display case every polished part keeps a floor of light** (`finish.js`, `onBeforeRender`), so none goes black: broad mirrors keep
+  0.6 of the pale room and never less than 0.32, round and sloping polish (bezel, crown, lug bevels) 0.4 and 0.27. `F.bright`, `F.polished`,
+  `F.polishedAO` and `F.rhodium` must not be cloned: the clone loses it.
+- **On the wrist the steel is kept neutral.** It mirrored the wooden table and came out brown. `WRIST` in `finish.js` takes 72% of the room's
+  colour out of what the steel reflects by day and lifts it by 1.22; at dusk it warms with the room. The dial has its own tone there, set by eye.
 - The crystals reflect far less than real sapphire, so the dial and the movement stay readable.
 - The movement's flat metals carry an even fill light, for the same reason.
 - The clasp's blades are folded for good; they do not open. The movement behind the dial is not there: the two are never seen together.

@@ -81,7 +81,7 @@ export function makeFinish(M, room) {
   const F = {}, lit = (m, k = 1) => { if (room) { m.envMap = room.steel; m.envMapIntensity = k; } return m; };
   for (const k of ['brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); wornNeutral(F[k]); }
   // Sloping and round polish catches the case's lamps by itself: a weaker floor, so that no arc of it goes black.
-  for (const k of ['polished', 'polishedAO']) F[k] = brightSteel(M[k], room, { home: room && room.steel, keep: 0.36, least: 0.2, wrist: 0.35 });
+  for (const k of ['polished', 'polishedAO']) F[k] = brightSteel(M[k], room, { home: room && room.steel, keep: 0.4, least: 0.27, wrist: 0.35 });
   F.bright = brightSteel(M.polished, room);
   F.brightAO = brightSteel(M.polishedAO, room);
   F.blasted = wornNeutral(lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.56 })));
