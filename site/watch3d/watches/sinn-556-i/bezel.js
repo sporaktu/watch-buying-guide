@@ -34,7 +34,7 @@ export async function buildBezel({ M, F }) {
     [[D.bezelR, D.bezelZ0 + 0.06], [D.bezelR, D.bezelSlopeZ - 0.04], [D.bezelR - 0.03, D.bezelSlopeZ + 0.02]],
     [[16.0, D.bezelZ0], [D.bezelR - 0.06, D.bezelZ0], [D.bezelR, D.bezelZ0 + 0.06]],
   ]), { segs: 240 });
-  group.add(mesh(steel, M.brushed, 'bezel ring'));
+  group.add(mesh(steel, F.steel, 'bezel ring'));
 
   // the ring round the dial, leaning out as it rises
   const aniso = M.maxAniso || 8, segs = 240, H = 6;
@@ -46,10 +46,10 @@ export async function buildBezel({ M, F }) {
   group.add(mesh(ring, rehaut, 'dial ring', false));
 
   // the crystal's seat: a thin bright line, then the dark seal seen through the crystal's edge
-  group.add(mesh(merge([flatRing(D.rehautR - 0.01, 15.97, D.rehautZ, { segs: 200, planar: false }), lathe([[[15.97, D.rehautZ - 0.1], [15.97, D.rehautZ]]], { segs: 200 })]), M.polished, 'crystal seat', false));
+  group.add(mesh(merge([flatRing(D.rehautR - 0.01, 15.97, D.rehautZ, { segs: 200, planar: false }), lathe([[[15.97, D.rehautZ - 0.1], [15.97, D.rehautZ]]], { segs: 200 })]), M.polished, 'dial seat', false));
   const seal = lathe([[[D.bezelIn + 0.02, 5.2], [D.bezelIn + 0.02, t - 0.22], [16.2, t - 0.22]].reverse(), [[15.96, 5.6], [D.bezelIn + 0.03, 5.6]].reverse()], { segs: 160 });
   const dark = F.deep.clone(); dark.side = THREE.DoubleSide;
-  group.add(mesh(seal, dark, 'crystal seal', false));
+  group.add(mesh(seal, dark, 'dial seal', false));
   // the crystal's edge shows each hour marker once more, as a short white bar [R]
   const bars = [];
   for (let k = 0; k < 12; k++) {

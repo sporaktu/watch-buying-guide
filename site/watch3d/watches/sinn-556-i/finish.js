@@ -1,7 +1,9 @@
 // The Sinn 556 I's own finishes, beside the kit's steels (M): its gloss black dial, the white of its print and markers,
-// the matt black of its hands. All the case and bracelet steel is the kit's M.brushed, as the watch is satin all over.
+// the matt black of its hands, and its satin steel, which covers all of case and bracelet: finer and quieter lines than
+// the kit's M.brushed, so that the lamps show in it as wide soft bands. Coordinates as for M.brushed.
 // A part that needs a map of its own clones the material here and adds the map.
 import * as THREE from '../../vendor/three.module.js';
+import { rng } from '../../kit/geo.js';
 
 // Colours as sRGB hex; where each was read is in research/watch3d/sinn-556-i.md.
 export const COL = {
@@ -12,8 +14,35 @@ export const COL = {
   black: 0x0c0c0d,      // the hands' middles: matt black
 };
 
+/** Tileable maps of a fine satin: many faint lines along U, long ones over short ones. Returns a normal map and a grey map. */
+function satinMaps(size = 512, seed = 556) {
+  const r = rng(seed), h = new Float32Array(size * size);
+  for (let n = 0; n < size * 120; n++) {
+    const y = (r() * size) | 0, x0 = (r() * size) | 0, long = r() < 0.3, len = long ? size * (0.3 + 0.6 * r()) | 0 : 20 + 70 * r() | 0, a = (r() - 0.5) * (long ? 0.7 : 1);
+    for (let k = 0; k < len; k++) h[y * size + ((x0 + k) % size)] += a * Math.sin(Math.PI * k / len);
+  }
+  let sum = 0; for (const v of h) sum += v * v;
+  const rms = Math.sqrt(sum / h.length), nrm = new Uint8Array(size * size * 4), col = new Uint8Array(size * size * 4);
+  const H = (x, y) => h[((y + size) % size) * size + ((x + size) % size)] / rms;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * 0.1, dy = (H(x, y + 1) - H(x, y - 1)) * 0.2, l = Math.hypot(dx, dy, 1), k = (y * size + x) * 4;
+    nrm[k] = (-dx / l * 0.5 + 0.5) * 255; nrm[k + 1] = (-dy / l * 0.5 + 0.5) * 255; nrm[k + 2] = (1 / l * 0.5 + 0.5) * 255;
+    col[k] = col[k + 1] = col[k + 2] = Math.max(0, Math.min(255, 233 + H(x, y) * 9)); nrm[k + 3] = col[k + 3] = 255;
+  }
+  const tex = (d, srgb) => {
+    const t = new THREE.DataTexture(d, size, size, THREE.RGBAFormat);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
+  };
+  return { normal: tex(nrm, false), color: tex(col, true) };
+}
+
 export function makeFinish(M) {
   const F = {};
+  const { normal, color } = satinMaps(); normal.anisotropy = color.anisotropy = M.maxAniso;
+  // the grain runs along U and the highlight stretches across it, hence the quarter turn
+  F.steel = new THREE.MeshPhysicalMaterial({ color: 0xcfceca, metalness: 1, roughness: 0.33, anisotropy: 0.75, anisotropyRotation: Math.PI / 2, map: color, normalMap: normal, normalScale: new THREE.Vector2(0.5, 0.5) });
+  F.steelAO = F.steel.clone(); F.steelAO.vertexColors = true;
   // Black lacquer under a polished coat. The studio is white all round, so the coat's mirror is turned down: enough to
   // see the lamps in it, not enough to grey the black.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.55, specularIntensity: 0.25, clearcoat: 0.7, clearcoatRoughness: 0.03, envMapIntensity: 0.5 });

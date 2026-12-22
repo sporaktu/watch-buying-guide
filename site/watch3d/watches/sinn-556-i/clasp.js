@@ -33,8 +33,8 @@ function cover() {
   for (let k = 0; k < at.length - 1; k++) for (let i = 0; i < m; i++) {
     const j = (i + 1) % m, na = smooth(i, i - 1), nb = smooth(i, i + 1), [s0, d0] = at[k], [s1, d1] = at[k + 1];
     const V = [[sec[i], s0, d0, na, len[i]], [sec[j], s0, d0, nb, len[i + 1]], [sec[j], s1, d1, nb, len[i + 1]], [sec[i], s1, d1, na, len[i]]];
-    for (const t of [0, 2, 1, 0, 3, 2]) {
-      const [p, s, d, nn, u] = V[t], g = shrink(p, d), a = s / R, lean = d0 !== d1 ? (d0 > d1 ? -0.8 : 0.8) : 0, l = Math.hypot(1, lean);
+    for (const t of [0, 1, 2, 0, 2, 3]) {
+      const [p, s, d, nn, u] = V[t], g = shrink(p, d), a = s / R, turned = [i, j].every(q => Math.abs(sec[q][0]) > w - 0.01 || sec[q][1] > C.up - e), lean = turned && d0 !== d1 ? (d0 > d1 ? -0.8 : 0.8) : 0, l = Math.hypot(1, lean);
       pos.push(...put(g[0], g[1], s)); const ny = nn[1] * Math.sin(a) / l + lean / l * Math.cos(a), nz = nn[1] * Math.cos(a) / l - lean / l * Math.sin(a); nor.push(nn[0] / l, ny, nz);
       uv.push(s / BRUSH_TILE, u / BRUSH_TILE);
     }
@@ -62,7 +62,7 @@ function slab(s0, s1, n0, n1, w, windows = [], edge = 0.12) {
   return bar(P, { out: () => w / 2, gaps, edge, inner: 0.06, endGrey: 0.8 });
 }
 
-export async function buildClasp({ M, report }) {
+export async function buildClasp({ M, F, report }) {
   const group = new THREE.Group(); group.name = 'clasp';
   const { L } = solveBand();
   if (!L) throw new Error('the bracelet does not close, so there is nowhere to put it');
@@ -101,8 +101,8 @@ export async function buildClasp({ M, report }) {
   frame.rotation.x = Math.PI; frame.position.set(0, L.clasp.y, L.clasp.z);
   // `dark` holds pieces in both frames: those placed on the band stay in the watch's own
   const onBand = dark.splice(0, 2);
-  frame.add(mesh(steel, M.brushed, 'clasp cover'), mesh(fine, M.brushedAO, 'clasp works'), mesh(buttons, M.satin, 'clasp buttons'), mesh(dark, M.gasket, 'clasp gaps'));
-  group.add(frame, mesh(fork, M.brushedAO, 'clasp forks'), mesh(onBand, M.gasket, 'clasp joints'));
+  frame.add(mesh(steel, F.steel, 'clasp cover'), mesh(fine, F.steelAO, 'clasp works'), mesh(buttons, M.satin, 'clasp buttons'), mesh(dark, M.gasket, 'clasp gaps'));
+  group.add(frame, mesh(fork, F.steelAO, 'clasp forks'), mesh(onBand, M.gasket, 'clasp joints'));
   report.clasp = { triangles: triangles(group), cover: [COVER.half * 2, COVER.wide], at: [L.clasp.y, L.clasp.z] };
   return { group };
 }

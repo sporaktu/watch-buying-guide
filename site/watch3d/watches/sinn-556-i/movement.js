@@ -8,7 +8,7 @@
 // is hidden on that picture; what stands there is plain plate, seen only for a moment when the rotor swings.
 // Heights are not in any picture: all are estimates, kept clear of the rotor by a check that can fail.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, roundPoly, merge } from '../../kit/geo.js';
+import { TAU, DEG, gridGeo, roundPoly, merge } from '../../kit/geo.js';
 import { makeFinishes, plate, wheel, jewel, screw, domed, hairspring, beat, rotorSwing, ringPts, gearOutline } from '../../kit/finishes.js';
 import { sinnShapes, strokeArc } from './logo.js';
 import { D } from './dims.js';
@@ -48,6 +48,8 @@ function bar(pts, w) {
   });
   return [...R, ...L.reverse()];
 }
+/** The part of a toothed wheel between two angles (degrees), about `at`: all that an opening shows of it. */
+const cog = (r, teeth, depth, a0, a1, at) => put([[0, 0], ...gearOutline(r, teeth, depth).filter(p => { const a = Math.atan2(p[1], p[0]) / DEG; return a > a0 && a < a1; }).sort((p, q) => Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]))], at);
 const flat = (outline, z, holes = []) => plate(outline, { holes, z0: z - 0.02, z1: z, bevel: 0 }).top;
 
 /** The two lines of tiny lettering on the main plate outside the balance, on a clear film. */
@@ -60,7 +62,9 @@ function plateText(aniso) {
   x.strokeStyle = '#e6e6e4'; strokeArc(x, 'SW200-1', 11.92, -17.4, 0.52, 2.95, { inward: true, weight: 0.15 });
   x.lineWidth = 0.06; for (const a of [10.4, -8.6]) { x.beginPath(); x.moveTo(11.5 * Math.sin(a * DEG), 11.5 * Math.cos(a * DEG)); x.lineTo(12.3 * Math.sin((a - 1.2) * DEG), 12.3 * Math.cos((a - 1.2) * DEG)); x.stroke(); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
-  const g = new THREE.PlaneGeometry(x1 - x0, H / k); g.translate((x0 + x1) / 2, y0 + H / k / 2, Z.base + 0.012);
+  // laid on a strip of the plate between the balance and its edge
+  const a0 = -29 * DEG, a1 = 14 * DEG, g = gridGeo(2, 40, (i, j, o) => { const r = 11.45 + 1.15 * i, a = a0 + (a1 - a0) * j / 39; o[0] = r * Math.sin(a); o[1] = r * Math.cos(a); o[2] = Z.base + 0.012; },
+    (i, j, o) => { const r = 11.45 + 1.15 * i, a = a0 + (a1 - a0) * j / 39; o[0] = (r * Math.sin(a) - x0) * k / W; o[1] = (r * Math.cos(a) - y0) * k / H; }, { flip: true });
   return { g, t };
 }
 
@@ -141,7 +145,7 @@ export async function buildMovement({ M, frozen, report }) {
       { z0: 0.4, z1: Z.auto, bevel: 0.07, holes: [slotA, slotB, hole([3.02, 3.42], 0.42), hole([5.25, 5.52], 0.29), hole(SCREWS[3][0], 0.8), hole(SCREWS[4][0], 0.82), hole([6.38, 2.2], 0.4)], holeBevel: 0.05 });
     lay('shadow', flat([...arcD(6.3, -5, 88, [0, 0], 6), [0, 0]], 0.42), flat(hole(SCREWS[3][0], 0.82), 0.45), flat(hole(SCREWS[4][0], 0.84), 0.46));
     // the reversing wheels: brass, their teeth in the light
-    const w1 = plate(gearOutline(2.86, 44, 0.42).map(p => put([p], [2.45, 2.7])[0]), { z0: 0.45, z1: 0.62, bevel: 0 }), w2 = plate(gearOutline(2.45, 38, 0.36).map(p => put([p], [4.62, -0.55])[0]), { z0: 0.45, z1: 0.6, bevel: 0 });
+    const w1 = plate(cog(2.86, 44, 0.42, -35, 92, [2.45, 2.7]), { z0: 0.45, z1: 0.62, bevel: 0 }), w2 = plate(cog(2.45, 38, 0.36, -60, 78, [4.62, -0.55]), { z0: 0.45, z1: 0.6, bevel: 0 });
     lay('brass', w1.top, w2.top); lay('copper', w1.edge, w2.edge);
     { const p = plate(hole([3.9, 4.48], 0.27, 20), { z0: 0.5, z1: 0.72, bevel: 0.05 }); lay('copper', p.top, p.edge); }
     const j = jewel([3.02, 3.42], 0.4, Z.auto - 0.02, { segs: 24 }); lay('purple', j.stone); lay('polished', j.pivot);
@@ -191,7 +195,12 @@ export async function buildMovement({ M, frozen, report }) {
   }
 
   const fixed = new THREE.Group(); fixed.name = 'plates and bridges';
-  for (const [key, list] of Object.entries(S)) fixed.add(mesh(join(list), mats[key], `movement ${key}`));
+  for (const [key, list] of Object.entries(S)) {
+    // what stands out over the movement's edge (the rings of the big barrel screw) is cut back to it, out of sight
+    const g = join(list), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const r = Math.hypot(p.getX(i), p.getY(i)); if (r > EDGE) p.setXY(i, p.getX(i) * EDGE / r, p.getY(i) * EDGE / r); }
+    fixed.add(mesh(g, mats[key], `movement ${key}`));
+  }
   { const { g, t } = plateText(M.maxAniso || 8); fixed.add(mesh(g, new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.5, metalness: 0.3 }), 'plate lettering')); }
   mv.add(fixed);
 

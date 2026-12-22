@@ -85,7 +85,7 @@ function cutMap(w, h, r0, r1) {
 }
 
 /** The engraving as a thin skin over the ring: the lean of the cut (a normal map), clear wherever nothing is cut. */
-function engraving(M) {
+function engraving(M, F) {
   const w = 8192, h = 256, r0 = 13.95, r1 = 16.95, d = cutMap(w, h, r0, r1);
   const kx = w / (TAU * MID), ky = h / (r1 - r0);           // pixels a mm
   const nrm = new Uint8Array(w * h * 4), col = new Uint8Array(w * h * 4);
@@ -108,19 +108,19 @@ function engraving(M) {
     t.wrapS = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true;
     t.anisotropy = M.maxAniso || 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t;
   };
-  const mat = new THREE.MeshPhysicalMaterial({ color: M.brushed.color.clone(), metalness: 1, roughness: 0.3, map: tex(col, true), normalMap: tex(nrm, false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  const mat = new THREE.MeshPhysicalMaterial({ color: F.steel.color.clone(), metalness: 1, roughness: 0.3, map: tex(col, true), normalMap: tex(nrm, false), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   const skin = gridGeo(13, 360, (i, j, o) => { const r = r0 + (r1 - r0) * i / 12, a = TAU * j / 360; o[0] = r * Math.sin(a); o[1] = r * Math.cos(a); o[2] = height(r) + 0.012; },
     (i, j, o) => { o[0] = j / 360; o[1] = i / 12; }, { closedJ: true, flip: true });
   const m = mesh(skin, mat, 'back engraving'); m.castShadow = false; m.renderOrder = 1;
   return m;
 }
 
-export async function buildBack({ M }) {
+export async function buildBack({ M, F }) {
   const group = new THREE.Group();
   group.name = 'back';
   const seen = new THREE.Group(); seen.name = 'as seen from behind'; seen.rotation.y = Math.PI;
   group.add(seen);
-  seen.add(mesh(ring(), M.brushed, 'back ring'), engraving(M));
+  seen.add(mesh(ring(), F.steel, 'back ring'), engraving(M, F));
   // the dark joint between the back and the case
   seen.add(mesh(lathe([[[D.backR + 0.26, -D.ringZ + 0.01], [D.backR - 0.05, -D.ringZ + 0.01]]], { segs: 120 }), M.gasket, 'back joint'));
   // sapphire: reflections only

@@ -11,15 +11,16 @@ import { D, lugInner } from './dims.js';
 export const BRACELET = BAND;
 
 const T = BAND.thickness / 2;
+const LEAN = 27 * Math.PI / 180;           // the first centre piece's slope, near enough
 export const CORNER = 1.0;                 // [R] radius of a centre piece's corners, and of the cut-outs', seen from above
-const SHOULDER = 1.0, HEEL = 0.6;          // [R] side picture: how a link's outer and wrist corners are rounded
+const SHOULDER = 1.3, HEEL = 0.6;          // [R] side picture: how a link's outer and wrist corners are rounded
 const mesh = (list, m, name) => { const o = new THREE.Mesh(merge(list.map(g => (g.index ? g.toNonIndexed() : g))), m); o.name = name; o.castShadow = o.receiveShadow = true; return o; };
 
 /** A centre piece in its own frame, its two pins on y = -1.5 and 1.5. */
 export function centrePiece(o, sOff) {
   const L = o.lenC / 2, hw = o.centre / 2, r = CORNER, marks = [];
   for (const u of [0.04, 0.12, 0.25, 0.42, 0.62, 0.82, 1]) marks.push(-L + u * r, L - u * r);
-  const P = profile({ s0: -L, s1: L, up: T + o.proud, down: T - 0.1, rTop: SHOULDER, rBot: HEEL, R: o.archR, lift: -bow(o.spanC / 2, 0, o.archR), marks, nc: 9 });
+  const P = profile({ s0: -L, s1: L, up: T + o.proud, down: T - 0.1, rTop: 1.0, rBot: HEEL, R: o.archR, lift: -bow(o.spanC / 2, 0, o.archR), marks, nc: 9 });
   const out = (s) => { const u = 1 - Math.min(1, Math.max(0, L - Math.abs(s)) / r); return hw - r * (1 - Math.sqrt(Math.max(0, 1 - u * u))); };
   return bar(P, { out, edge: 0.4, sOff, endGrey: 0.55 });
 }
@@ -39,13 +40,21 @@ function hLink(o, sOff) {
 
 /** The end link: from under the bezel along the lugs' own line to a round end about its pin, cut out for the first centre piece. */
 function endLink(o) {
-  const [py, pz] = o.pin0, P = [], r = 1.22, notch = 19.45, up = (y) => lugInner(y) - 0.12;
+  // The cut-out's far wall lies square to the first centre piece, which slopes down from the case, so places along the
+  // end link are counted on lines leaning with it: s = y - k (z - pz).
+  const [py, pz] = o.pin0, P = [], r = 1.22, k = Math.tan(LEAN), notch = py - ((o.lenC - o.spanC) / 2 + 0.22) / Math.cos(LEAN);
+  const up = (y) => lugInner(y) - 0.12, low = (y) => -0.75 - (y - 15.8) * 0.31;             // the underside, a little below the lugs'
+  const put = (y, z) => P.push({ y, z, s: y - k * (z - pz) });
   const marks = [-0.004, 0, 0.03, 0.12, 0.25, 0.42, 0.62, 0.82, 1].map(u => notch + u * CORNER);
-  const put = (y, z) => P.push({ y, z, s: y });
-  const ys = [15.8, 16.6, 17.4, 18.2, 19, ...marks, 20.9, 21.3];
-  for (const y of ys) put(y, -0.75 - (y - 15.8) * 0.31);                                   // the underside, a little below the lugs'
+  const places = (f, plain) => {      // the y of each mark on a face, among some plain ones
+    const m = marks.map(s => { let a = 15.8, b = 22.2; for (let i = 0; i < 50; i++) { const y = (a + b) / 2; if (y - k * (f(y) - pz) < s) a = y; else b = y; } return (a + b) / 2; });
+    return [...plain.filter(y => y < m[0] - 0.2 || y > m[m.length - 1] + 0.2), ...m].sort((p, q) => p - q);
+  };
+  for (const y of places(low, [15.8, 16.6, 17.4, 18.2, 19, 19.8, 20.6, 21.3])) put(y, low(y));
   for (let i = 0; i <= 14; i++) { const a = (-75 + 135 * i / 14) * Math.PI / 180; put(py + r * Math.cos(a), pz + r * Math.sin(a) + 0.12 * Math.max(0, Math.sin(a))); }
-  for (const y of [22.05, 21.75, ...ys.slice().reverse()]) put(y, up(y));
+  for (const y of places(up, [15.8, 16.6, 17.4, 18.2, 19, 19.6, 20.2, 20.7, 21.2, 21.6, 22.0]).reverse()) put(y, up(y));
+  // the marks must hold to the last digit, or the cut-out's edge would be missed
+  for (const p of P) for (const m of marks) if (Math.abs(p.s - m) < 1e-7) p.s = m;
   return bar(P, { out: () => o.widthLug / 2, gaps: [{ a: notch, b: 30, half: o.cut / 2, r: CORNER }], edge: 0.1, sOff: -D.barY, endGrey: 0.55 });
 }
 
@@ -64,7 +73,7 @@ function screwHead(x, y) {
   return { face: turn(face, 0.012), dark: [turn(hex, 0.008), turn(rim, 0.006)] };
 }
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, F, report }) {
   const o = BAND, { L, failures, summary } = solveBand(o);
   if (report) report.bracelet = summary;
   const group = new THREE.Group(); group.name = 'bracelet';
@@ -89,7 +98,7 @@ export function buildBracelet({ M, report }) {
         }
       });
     }
-    const AO = M && M.brushedAO;
+    const AO = F && F.steelAO;
     group.add(mesh(H, AO, 'H links'), mesh(C, AO, 'centre pieces'), mesh(dark, M && M.gasket, 'bracelet joints'), mesh(heads, M && M.satin, 'bracelet screws'), mesh(socket, M && M.gasket, 'bracelet sockets'));
     summary.triangles = triangles(group);
   }

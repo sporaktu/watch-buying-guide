@@ -1,7 +1,7 @@
 // The mid-case: flanks, lugs, crown guards, the ring under them, and the crown. All satin steel, as on the watch.
 // Builds the steel from the bezel's foot down to the case back's seat; the bezel is bezel.js, the back back.js.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge, arc, bevelPlate, roundPoly } from '../../kit/geo.js';
+import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge, arc, roundPoly } from '../../kit/geo.js';
 import { D, outline, guardSide, lugTop, lugInner, lugLow } from './dims.js';
 
 const EDGE = 0.09;      // [E] the softened edges between the satin faces
@@ -106,22 +106,23 @@ function guards() {
 /** Height of the crown's domed end, along its axis, at r from the middle: a ball of 3.35 radius [R]. */
 const DOME = (r) => D.crownOut - 0.1 - (3.35 - Math.sqrt(3.35 * 3.35 - r * r));
 
-/** The S on the crown's end: a block letter with square ends, as raised metal [R]. Its top at +Y of the outline. */
+/** The S on the crown's end: a block letter with square ends, raised on the dome [R]. Its top at +Y, facing +Z. */
 function letterS() {
   const w = 0.74, h = 1.02, t = 0.2;     // half width, half height, half the stroke
   // the middle line, walked from the upper end to the lower, as an even-width band
   const mid = roundPoly([[w - t, 0.4, 0], [w - t, h - t, 0.24], [-w + t, h - t, 0.3], [-w + t, 0.02, 0.3], [w - t, -0.02, 0.3], [w - t, -h + t, 0.3], [-w + t, -h + t, 0.24], [-w + t, -0.4, 0]], 0.24, 5);
-  const L = [], R = [];
   const fine = [];
-  mid.forEach((p, i) => { const b = mid[i + 1]; fine.push(p); if (b) { const n = Math.floor(Math.hypot(b[0] - p[0], b[1] - p[1]) / 0.12); for (let k = 1; k < n; k++) fine.push([p[0] + (b[0] - p[0]) * k / n, p[1] + (b[1] - p[1]) * k / n]); } });
-  fine.forEach((p, i) => {
-    const a = fine[Math.max(0, i - 1)], b = fine[Math.min(fine.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l * t, ny = (b[0] - a[0]) / l * t;
-    L.push([p[0] + nx, p[1] + ny]); R.push([p[0] - nx, p[1] - ny]);
-  });
-  return [...L, ...R.reverse()];
+  mid.forEach((p, i) => { const b = mid[i + 1]; fine.push(p); if (b) { const n = Math.floor(Math.hypot(b[0] - p[0], b[1] - p[1]) / 0.07); for (let k = 1; k < n; k++) fine.push([p[0] + (b[0] - p[0]) * k / n, p[1] + (b[1] - p[1]) * k / n]); } });
+  // across the stroke: up the wall, over a narrow bevel, along the flat top and down again
+  const sec = [[-t, -0.06], [-t, 0.09], [-t + 0.045, 0.13], [-t / 3, 0.13], [t / 3, 0.13], [t - 0.045, 0.13], [t, 0.09], [t, -0.06]], n = fine.length;
+  return gridGeo(n + 2, sec.length, (i, j, o) => {
+    const q = Math.min(n - 1, Math.max(0, i - 1)), p = fine[q], a = fine[Math.max(0, q - 1)], b = fine[Math.min(n - 1, q + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const [u, h] = sec[j], x = p[0] - (b[1] - a[1]) / l * u, y = p[1] + (b[0] - a[0]) / l * u;
+    o[0] = x; o[1] = y; o[2] = DOME(Math.hypot(x, y)) + (i === 0 || i === n + 1 ? -0.06 : h);
+  }, (i, j, o) => { o[0] = i * 0.07 / BRUSH_TILE; o[1] = j * 0.1 / BRUSH_TILE; });
 }
 
-function crown(M) {
+function crown(M, F) {
   const g = new THREE.Group();
   g.name = 'crown';
   const r = D.crownR, x0 = D.crownIn, x1 = D.crownFlute, deep = 0.3;
@@ -133,25 +134,23 @@ function crown(M) {
     return [r - deep * Math.pow(f, 1.15) - 0.12 * (1 - end) * (1 - f), z];
   };
   const body = [[r, x0]]; for (let i = 1; i <= 10; i++) body.push([r, x0 + (x1 - x0) * i / 10]);
-  const flutes = lathe([body], { segs: TEETH * 12, mod: tooth }).toNonIndexed();
+  const flutes = lathe([body, [[r, x1], [r - deep - 0.06, x1 + 0.012]]], { segs: TEETH * 12, mod: tooth }).toNonIndexed();
   flutes.computeVertexNormals();
   // the grain on the flanks of the teeth runs with the crown's axis
   const uv = flutes.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i) * 0.6);
   const cap = [[r - deep - 0.02, x1 - 0.02], [r - deep - 0.05, x1 + 0.1]];
   const dome = []; for (let i = 0; i <= 14; i++) { const q = 2.6 * (1 - i / 14); dome.push([q, DOME(q)]); }
   const rim = [[2.68, x1 + 0.1], [2.74, x1 + 0.2], [2.72, x1 + 0.3], [2.6, DOME(2.6)]];
-  const ends = lathe([[[r - deep * 0.4, x1], [r - deep, x1 + 0.01], [2.62, x1 + 0.02]], cap, rim, dome, [[1.4, x0], [r - 0.12, x0]]], { segs: 96 });
-  // the letter follows the dome, 0.12 proud
-  const s = bevelPlate(letterS(), 0, 0.14, 0.035), p = s.attributes.position;
-  for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - 0.02 + DOME(Math.hypot(p.getX(i), p.getY(i))));
-  s.computeVertexNormals();
+  const ends = lathe([[[r - deep - 0.05, x1 + 0.01], [2.62, x1 + 0.02]], cap, rim, dome, [[1.4, x0], [r - deep, x0]]], { segs: 96 });
+  // the letter follows the dome, 0.13 proud, each of its faces flat
+  const s = letterS().toNonIndexed(); s.computeVertexNormals();
   const turn = (geo) => { geo.rotateZ(Math.PI / 2); geo.rotateY(Math.PI / 2); geo.translate(0, 0, D.crownZ); return geo; };
   // lathe's axis +Z becomes +X; the letter's top (+Y of its outline) comes to face the dial (+Z)
-  g.add(mesh(turn(flutes), M.brushed, 'crown teeth'), mesh(turn(ends), M.brushed, 'crown end'), mesh(turn(s), M.satin, 'crown S'));
+  g.add(mesh(turn(flutes), F.steel, 'crown teeth'), mesh(turn(ends), F.steel, 'crown end'), mesh(turn(s), M.satin, 'crown S'));
   return g;
 }
 
-export async function buildCase({ M, report }) {
+export async function buildCase({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   const satin = [];
@@ -168,7 +167,7 @@ export async function buildCase({ M, report }) {
     [[D.ringR, D.ringZ + 0.1], [D.ringR, 0.02]], [[D.ringR, 0.02], [r, 0.02]],
     [[r, 0.02], [r, D.flankTop - 0.1]], [[r, D.flankTop - 0.1], [r - 0.06, D.flankTop - 0.04]], [[r - 0.06, D.flankTop - 0.04], [17.5, D.flankTop - 0.04]],
   ], { segs: 200 }));
-  group.add(mesh(merge(satin.map(g => (g.index ? g.toNonIndexed() : g))), M.brushed, 'mid-case'));
+  group.add(mesh(merge(satin.map(g => (g.index ? g.toNonIndexed() : g))), F.steel, 'mid-case'));
   // the shadow gap under the bezel's foot, and the tube in the crown's pocket
   const dark = [lathe([[[18.7, D.flankTop - 0.05], [18.7, D.bezelZ0 + 0.1]]], { segs: 120 })];
   const tube = new THREE.CylinderGeometry(2.55, 2.55, 1.6, 40).toNonIndexed(); tube.rotateZ(Math.PI / 2); tube.translate(19.0, 0, D.crownZ);
@@ -182,7 +181,7 @@ export async function buildCase({ M, report }) {
     bars.push(pin);
   }
   group.add(mesh(merge(dark.map(g => (g.index ? g.toNonIndexed() : g))), M.gasket, 'case gaps'), mesh(merge(bars), M.satin, 'spring bar ends'));
-  group.add(crown(M));
+  group.add(crown(M, F));
   let triangles = 0; group.traverse(o => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   report.case = { triangles, teeth: TEETH };
   return { group };
