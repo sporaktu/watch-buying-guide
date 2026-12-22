@@ -24,8 +24,12 @@ const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 *
  *  sharp or as soft as they say. */
 function pen() {
   const P = [], N = [], C = [], U = [], I = [];
-  const v = (p, n, c) => { P.push(...p); const l = Math.hypot(...n) || 1; N.push(n[0] / l, n[1] / l, n[2] / l); C.push(c, c, c); U.push(p[1] / BRUSH_TILE, (p[0] + p[2]) / BRUSH_TILE);   // z too, or the cut edge would have no direction for its grain
-     return P.length / 3 - 1; };
+  const v = (p, n, c) => {
+    const l = Math.hypot(...n) || 1;
+    P.push(...p); N.push(n[0] / l, n[1] / l, n[2] / l); C.push(c, c, c);
+    U.push(p[1] / BRUSH_TILE, (p[0] + p[2]) / BRUSH_TILE);               // z too, or the cut edge would have no direction for its grain
+    return P.length / 3 - 1;
+  };
   const quad = (a, b, c, d) => I.push(a, b, c, a, c, d);
   const geo = () => {
     const g = new THREE.BufferGeometry();
@@ -96,7 +100,7 @@ function cell(g, hook) {
   const h = BAND.pitch - (hook ? 0.0 : 0.02), X = -W0 / 2, rad = hook ? 0.62 : 0.86, B = 0.1;
   const outline = (d) => roundPoly([[-h + d, -HALF + d], [h - d, -HALF + d], [h - d, HALF - d], [-h + d, HALF - d]], rad - d, 4);
   const out = outline(0), inn = outline(B), n = out.length;
-  const side = out.map(([y, z]) => { const cy = Math.sign(y) * (h - rad), cz = Math.sign(z) * (HALF - rad), a = Math.max(0, (Math.abs(y) - (h - rad)) / rad), b = Math.max(0, (Math.abs(z) - (HALF - rad)) / rad); void cy; void cz; const l = Math.hypot(a, b) || 1; return [Math.sign(y) * a / l, Math.sign(z) * b / l]; });
+  const side = out.map(([y, z]) => { const a = Math.max(0, (Math.abs(y) - (h - rad)) / rad), b = Math.max(0, (Math.abs(z) - (HALF - rad)) / rad); const l = Math.hypot(a, b) || 1; return [Math.sign(y) * a / l, Math.sign(z) * b / l]; });
   const shade = out.map(([, z]) => 0.06 + 0.94 * smooth((Math.abs(z) - 0.7) / (HALF - 0.8)));
   const ring = (pts, x, tilt, k) => pts.map(([y, z], i) => g.v([x, y, z], [-tilt, side[i][0] * (1 - tilt), side[i][1] * (1 - tilt)], k === 1 ? 1 : k * shade[i]));
   const face = ring(inn, X, 0.9, 1), bev = ring(inn, X, 0.75, 1), r1 = ring(out, X + B, 0.1, 1.0 - 1e-9), r2 = ring(out, X + 0.72, 0, 1.0 - 1e-9), r3 = ring(inn.map(([y, z]) => [y * 0.8, z * 0.8]), X + 1.02, -0.5, 0.35);
@@ -163,14 +167,13 @@ function endBar(F) {
   // spring bar: its tube, the shoulder one pushes with a tool, and the pin that goes into the lug
   const rod = lathe([[[0.62, -8.1], [0.62, 8.1]], [[0.86, 8.1], [0.86, 8.5]], [[0.62, 8.5], [0.62, 9.35]], [[0.36, 9.35], [0.36, 10.4]], [[0.86, -8.5], [0.86, -8.1]], [[0.62, -9.35], [0.62, -8.5]], [[0.36, -10.4], [0.36, -9.35]]], { segs: 16 });
   rod.rotateY(Math.PI / 2);
-  const pin = new THREE.Mesh(rod, F.steel || F.ti); pin.receiveShadow = true;
+  const pin = new THREE.Mesh(rod, F.ti); pin.receiveShadow = true;
   g.add(pin);
   if (typeof document !== 'undefined') {                                 // TIZ015660 HIA 59 on the wrist side
     const { c, x } = mmCanvas(1024, 5);
     x.fillStyle = '#000'; letters(x, 'TIZ015660 HIA 59', 0.86, { weight: 300, width: 8.7 });
     const t = new THREE.CanvasTexture(c); t.anisotropy = 8;
-    const text = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ color: 0x4a4744, metalness: 0.6, roughness: 0.6, map: null, alphaMap: null, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    text.material.map = t; text.material.color.set(0xffffff);
+    const text = new THREE.Mesh(new THREE.PlaneGeometry(10, 10), new THREE.MeshStandardMaterial({ map: t, metalness: 0.6, roughness: 0.6, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     text.rotation.x = Math.PI; text.position.set(0, 1.0, -RO - 0.012);
     text.name = 'end bar engraving';
     g.add(text);
@@ -193,7 +196,7 @@ export function buildBracelet({ M, F, report }) {
   if (report) report.bracelet = S.summary;
   reportLoop(report, 'bracelet', S.failures);
 
-  // the coils: one shape for nearly all, and three with the wire left out round an eyelet's tube
+  // the coils: two shapes for nearly all, one for each kind of end, and more with the wire left out round an eyelet's tube
   const jitter = rng(3), put = (geo, list, name) => {
     const m = new THREE.InstancedMesh(geo, F.mesh, list.length);
     list.forEach((c, i) => m.setMatrixAt(i, placeCoil(c, (jitter() - 0.5) * 0.03)));
@@ -226,8 +229,8 @@ export function buildBracelet({ M, F, report }) {
   for (const s of [1, -1]) {
     const e = endBar(F), h = BAND.heading0;
     e.name = s > 0 ? 'end bar 12' : 'end bar 6';
-    e.position.set(0, 0, 0); e.rotation.x = h;
-    const holder = new THREE.Group(); holder.add(e); e.position.set(0, D.springBarY, D.springBarZ);
+    e.rotation.x = h; e.position.set(0, D.springBarY, D.springBarZ);
+    const holder = new THREE.Group(); holder.add(e);
     if (s < 0) holder.rotation.z = Math.PI;
     group.add(holder);
   }
