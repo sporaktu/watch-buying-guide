@@ -25,56 +25,117 @@ import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
 import { makeChrono, BEAT } from './chrono.js';
+import { AXES, MODELS, wear } from './looks.js';
 
 export const about = {
   id: 'brew-metric',
-  label: '3D model of a small steel cushion-shaped chronograph with a matt black dial, a teal seconds ring with a yellow stretch from 25 to 35 seconds, two silver counters and yellow and orange hands, on a steel bracelet. Drag to turn.',
+  label: '3D model of a small steel cushion-shaped chronograph with two silver counters and a ring of fifths of a second round its dial, on a tapering steel bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the upper pusher to start and stop the stopwatch, the lower one to set it back to zero.',
   caption: 'After the Brew Metric Retro Dial, ref. METRIC-BLK.',
+  options: { axes: AXES, models: MODELS },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
-const PARTS = [
+// The first list is the same on every version; the second is built again when another dial is picked.
+const HEAD = [
   ['case', () => import('./case.js'), 'buildCase'],
   ['bezel', () => import('./bezel.js'), 'buildBezel'],
-  ['dial', () => import('./dial.js'), 'buildDial'],
-  ['hands', () => import('./hands.js'), 'buildHands'],
   ['back', () => import('./back.js'), 'buildBack'],
   ['bracelet', () => import('./bracelet.js'), 'buildBracelet'],
   ['clasp', () => import('./clasp.js'), 'buildClasp'],
 ];
+const FACE = [
+  ['dial', () => import('./dial.js'), 'buildDial'],
+  ['hands', () => import('./hands.js'), 'buildHands'],
+];
 
-/** frozen: the time is pinned for a screenshot; nothing may then move by dt. */
-export async function build({ M, renderer, frozen = false }) {
-  const group = new THREE.Group();
-  group.name = 'watch';
-  const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  const F = makeFinish(M, renderer), chrono = makeChrono(), parts = {};
-  // For looking at a part by itself (the case back without the clasp in the way): ?parts=case,back builds only those.
-  // Read from the address the page was opened with, since the page tidies unknown settings out of the live one.
+/** For looking at a part by itself (the case back without the clasp in the way): ?parts=case,back builds only those. Read from
+ *  the address the page was opened with, since the page tidies unknown settings out of the live one. */
+function askedParts() {
   const opened = globalThis.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
   const query = opened && opened.name.includes('?') ? new URL(opened.name).searchParams : null, asked = query && (query.get('parts') || query.get('only'));
-  for (const [name, load, fn] of PARTS) {
-    if (asked && !asked.split(/[,-]/).includes(name)) continue;
-    try {
-      const part = await (await load())[fn]({ M, F, chrono, renderer, frozen, report });
-      if (!part || !part.group) throw new Error('built nothing');
-      part.group.name = part.group.name || name;
-      group.add(part.group);
-      parts[name] = part;
-    } catch (err) {
-      report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
-    }
+  return asked ? asked.split(/[,-]/) : null;
+}
+
+/** frozen: the time is pinned for a screenshot; nothing may then move by dt. */
+export async function build({ M, renderer, frozen = false, model }) {
+  const group = new THREE.Group();
+  group.name = 'watch';
+  const report = { warnings: [] }, F = makeFinish(M, renderer), chrono = makeChrono(), asked = askedParts();
+
+  // What the kit and finish.js made is shared and stays; what a dial made for itself is freed when it is taken off.
+  const shared = new Set();
+  for (const v of [...Object.values(M), ...Object.values(F)]) {
+    if (v && v.isTexture) shared.add(v);
+    if (v && v.isMaterial) { shared.add(v); for (const t of Object.values(v)) if (t && t.isTexture) shared.add(t); }
   }
-  const all = Object.values(parts);
-  report.parts = Object.keys(parts);
-  report.chrono = { stepsPerSecond: BEAT, counter: '60 minutes' };
+  const release = (unit) => {
+    for (const p of Object.values(unit.parts)) if (p.dispose) p.dispose();
+    unit.group.removeFromParent();
+    const freed = new Set(shared), drop = (x) => { if (x && !freed.has(x)) { freed.add(x); x.dispose(); } };
+    unit.group.traverse((o) => {
+      if (o.geometry) drop(o.geometry);
+      for (const m of [].concat(o.material || [])) {
+        if (shared.has(m)) continue;
+        for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture) drop(t);
+        drop(m);
+      }
+    });
+    unit.F.dispose();
+  };
+  const make = async (list, into, own, finish) => {
+    const parts = {};
+    for (const [name, load, fn] of list) {
+      if (asked && !asked.includes(name)) continue;
+      try {
+        const part = await (await load())[fn]({ M, F: finish, chrono, renderer, frozen, report: own });
+        if (!part || !part.group) throw new Error('built nothing');
+        part.group.name = part.group.name || name;
+        into.add(part.group);
+        parts[name] = part;
+      } catch (err) {
+        own.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
+      }
+    }
+    return parts;
+  };
+
+  const head = { warnings: checkDims().map(f => `dims: ${f}`) }, built = await make(HEAD, group, head, F);
+  let worn = null, ticket = 0, disposed = false;
+  const account = () => {
+    for (const key of Object.keys(report)) delete report[key];
+    Object.assign(report, head, worn.own);
+    report.warnings = [...head.warnings, ...worn.own.warnings];
+    report.model = worn.model.ref;
+    report.parts = [...Object.keys(built), ...Object.keys(worn.parts)];
+    report.chrono = { stepsPerSecond: BEAT, counter: '60 minutes' };
+  };
+  const find = (m) => MODELS.find((x) => x.ref === (m && m.ref ? m.ref : m));
+  /** Puts another dial in, with its hands. False when it is not one that is sold, or when a later wish has overtaken this one. */
+  const setModel = async (wish) => {
+    const m = find(wish);
+    if (!m) return false;
+    const mine = ++ticket;
+    if (worn && worn.model === m) return true;
+    const unit = { model: m, group: new THREE.Group(), own: { warnings: [] }, F: wear(F, M, m) };
+    unit.group.name = `dial of ref. ${m.ref}`;
+    unit.parts = await make(FACE, unit.group, unit.own, unit.F);
+    if (mine !== ticket || disposed) { release(unit); return false; }
+    if (worn) release(worn);
+    worn = unit; group.add(unit.group);
+    account();
+    return true;
+  };
+  await setModel(find(model) || MODELS[0]);
+
+  const all = () => [...Object.values(built), ...Object.values(worn.parts)];
   const tick = (date, dt, camera) => {
     if (!frozen) chrono.advance(dt);
-    for (const p of all) if (p.tick) p.tick(date, dt, camera);
+    for (const p of all()) if (p.tick) p.tick(date, dt, camera);
   };
   // Time that passed while no frames were drawn: a running stopwatch kept counting.
   const idle = (seconds) => { if (!frozen) chrono.idle(seconds); };
-  const dispose = () => { for (const p of all) if (p.dispose) p.dispose(); F.dispose(); };
-  return { group, tick, idle, press: all.flatMap(p => p.press || []), dispose, report };
+  const dispose = () => { disposed = true; ticket++; for (const p of all()) if (p.dispose) p.dispose(); worn.F.dispose(); F.dispose(); };
+  const press = Object.values(built).flatMap((p) => p.press || []);
+  return { group, tick, idle, press, dispose, report, setModel, get model() { return worn.model.ref; } };
 }
