@@ -11,7 +11,7 @@ export const D = {
   flankR: 28.3, flankCx: 9.63, flankY: 12.0, flankX: 16.0,    // [R] flank: arc about x = -+flankCx up to (flankX, flankY), then straight
   lugTipX: 10.8, lugTipY: 23.145, lugInX: 8.0,                // [M]/[R] tip corner; inner side of the lug
   creaseY: 19.95, fall: 43 * DEG,                             // [R] the top is flat to here, then falls straight to the tip
-  chamferCrease: 0.9, chamferTip: 0.2,                        // [R] polished chamfer, wide and tall alike; 0 at (flankX, flankY)
+  chamferCrease: 1.1, chamferTip: 0.35,                       // [R] polished chamfer, wide and tall alike; 0 at (flankX, flankY)
   lugFootY: 21.0, lugFootZ: -1.9, lugTipZ: 0.3, footSweepY: 16.0,   // [R] slanted end face, and where the underside is level again
   lugScrewY: 20.9, lugScrewZ: 0.15, lugScrewR: 0.75,          // [R]
   caseHoleR: 16.2,                                            // [E] the round hole the bezel, dial and movement sit in

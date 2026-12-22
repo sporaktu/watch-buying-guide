@@ -23,21 +23,29 @@ export const COL = {
 const FILL = 0.6, LEAST = 0.5, CASE_DAY = 1 / 8;
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');   // there the room is real daylight all round
 
-function broad(kit, room, keep = FILL) {
-  const m = kit.clone(), fill = { value: 0 };
+// BANDS: the bezel's polished quarter is one shallow cone, so a plain room leaves it one flat grey that reads as matte. Photographs show it
+// running from black to white along its arc, the frosted marks light on the dark part and dark on the light. So its room is hung with soft
+// strips, about 25 degrees apart: some of the arc is always on one and some always between.
+const BANDS = `
+  float band = smoothstep( 0.2, 0.85, 0.5 + 0.5 * cos( 13.0 * ( 0.72 * capRay.x - 0.69 * capRay.y ) + 1.3 ) );
+  float strip = mix( 0.1, 1.15, band );`;
+
+function broad(kit, room, keep = FILL, banded = false) {
+  const m = kit.clone(), fill = { value: 0 }, own = { value: 0 };
   m.color.setHex(COL.steel);
   if (!room) return m;
   m.envMap = room.pale; m.envMapIntensity = 1;
-  m.onBeforeRender = (_, scene) => { fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : keep * Math.min(1, m.envMapIntensity / CASE_DAY); };
+  m.onBeforeRender = (_, scene) => { own.value = m.envMap === room.pale ? 1 : 0; fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : keep * Math.min(1, m.envMapIntensity / CASE_DAY); };
   m.onBeforeCompile = (s) => {
-    s.uniforms.caseFill = fill;
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
+    s.uniforms.caseFill = fill; s.uniforms.ownRoom = own;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\nuniform float ownRoom;\n${PALE}`)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
         vec3 capRay = transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-        vec3 capLeast = caseFill * max( ${LEAST.toFixed(2)}, pale( capRay.x, capRay.y, capRay.z ) ) * diffuseColor.rgb;
+        vec3 capLeast = caseFill * max( ${LEAST.toFixed(2)}, pale( capRay.x, capRay.y, capRay.z ) ) * diffuseColor.rgb;${banded ? `${BANDS}
+        capLeast *= strip; reflectedLight.indirectSpecular *= mix( 1.0, strip, ownRoom );` : ''}
         reflectedLight.indirectSpecular = sqrt( reflectedLight.indirectSpecular * reflectedLight.indirectSpecular + capLeast * capLeast );`);
   };
-  m.customProgramCacheKey = () => 'horage broad steel';
+  m.customProgramCacheKey = () => 'horage broad steel' + (banded ? ' banded' : '');
   return m;
 }
 
@@ -47,7 +55,7 @@ export function makeFinish(M, room) {
   for (const k of ['polished', 'brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); }
   F.bright = broad(M.polished, room);        // broad flat polished faces on the case and clasp
   F.polishedAO = broad(M.polishedAO, room);  // the same with vertex shade: centre links and end links
-  F.insert = broad(M.polished, room, 0.28);  // the bezel's polished quarter: a darker mirror under the case's lamps, as in the press photos, so its frosted marks stand out
+  F.insert = broad(M.polished, room, FILL, true);  // the bezel's polished quarter
   F.spark = M.polished.clone(); F.spark.color.setHex(COL.steel);   // small facets (bezel teeth, crown): the kit's darker studio, so they cut black and white
   F.frost = lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.5 }));   // the teeth's end facets
   F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.grey, metalness: 1, roughness: 0.62 })); // the bezel's sunk grey ring

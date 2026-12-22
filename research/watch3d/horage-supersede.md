@@ -39,7 +39,7 @@ Frame: +Z out of the dial, +Y 12, +X 3, z = 0 the underside of the mid-case. All
 - Mid-case 3.8 thick; its flat top at z 3.8; the back stands 2.05 below; bezel top at z 7.55; crystal dome to z 8.23.
 - Plan, both sides alike: at 3 and 9 an arc of radius 28.3 about x = -+9.63 (so |x| 18.67 at y 0) to (16.0, 12.0), then a straight line to
   the lug tip (10.8, 23.15). Lug inner edge x 8.0. Flat top to a crease at y 19.95, then a straight fall of 43 degrees to the tip.
-- Polished chamfer between top and flank: nothing at the bezel (16, 12), widest at the crease (0.9 wide, 0.9 tall), 0.2 at the tip.
+- Polished chamfer between top and flank: nothing at the bezel (16, 12), widest at the crease (1.1 wide, 1.1 tall), 0.35 at the tip (both lugs of the maker's front picture, 60 px/mm).
 - Lug end face slants inward from (y 23.15, z 0.3) to (y 21.0, z -1.9); the underside sweeps up from there to z 0 at y 16.
 - Lug screw in the flank at y 20.9, z 0.15: a dished polished hole of radius 0.75 with a small socket screw.
 - Tops are brushed (across the lug, slanting), flanks brushed along the case, the fall brushed along y.
