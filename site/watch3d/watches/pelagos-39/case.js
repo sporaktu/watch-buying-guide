@@ -16,7 +16,7 @@ const NOTCH_R = 0.7;         // NOT IN DIMS: the rounded corner where a lug's in
 const RECESS_R = 3.9;        // NOT IN DIMS: the round recess the crown sits in, about the crown's axis
 const GUARD_R = Math.hypot(D.guardX, D.guardY0);   // the guards' narrow outer face follows a circle about the watch's centre
 const SCOOP = { R: 3.7, end: 7.9 };    // NOT IN DIMS: the scoop's radius, and where it runs out on the flank (dims has 6.6)
-const FLUTES = 24;           // NOT IN DIMS: counted on two close pictures with the crown unrolled (dims has 40)
+const FLUTES = D.crownFlutes;   // counted on two close pictures with the crown unrolled
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;

@@ -16,11 +16,12 @@ import { D, CLASP } from './dims.js';
 export const BAND = {
   pitch: 9.13,         // [R] over six links
   segments: 6,         // [R] links on each half, as sold: six outer rows each side of the head
-  head: 24.8,          // [R] rigid half of the clasp, pin N to the seam: 49.6 pin to pin
+  head: 22.9,          // [R] rigid half of the clasp, pin N to the seam: 45.8 pin to pin with the T-fit at its shortest, as
+                       // in the closed photograph. The flat press picture has it drawn out by two 2 mm steps: 49.6
   pin0: [24.1, -2.9],  // [R] (y, z) of the first pin, from four joints in the side views and the flat picture
   heading0: -55 * DEG, // [E] the first link's heading; photographs show 44 to 85 degrees below level
   maxTurn: 43 * DEG,   // the clasp is curved to the wrist (radius 64), so its ends already point 21 degrees down from the
-                       // line between its pins: a 42 degree last joint is a 21 degree bend to the eye, like the others
+                       // line between its pins: a 40 degree last joint is a 19 degree bend to the eye, like the others
   widthLug: 20.9,      // [R]
   widthClasp: 15.9,    // [R]
   taperLength: 27.4, taperOffset: 1.9, taperLinear: 0.9,   // [R] nearly straight, all spent on the first three links
@@ -29,7 +30,7 @@ export const BAND = {
   rowCentre: 10.02,    // [R] the centre row keeps this width all the way
   rowGap: 0.1,         // [E]
   endGap: 0.35,        // [R] between one bar's end and the next link's round
-  peak: 0.1, spread: 0.2, second: 0.3, peak2: 1, spread2: 0.12, base: 0.2,   // [E] the drape; turns 6 13 20 22 22 42
+  peak: 0.1, spread: 0.2, second: 0.3, peak2: 1, spread2: 0.12, base: 0.2,   // [E] the drape; see the loop check for its turns
 };
 
 /** Finish of the three rows, left to right: all satin, grain along the bracelet; the flanks satin too. */
