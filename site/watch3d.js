@@ -75,11 +75,11 @@
   };
   // How many watches and versions there are, at the other end of the Watch list's name; empty until the prices are here.
   const tally = document.createElement('span'); tally.id = 'dialCount'; tally.className = 'w3-count';
+  const countWords = () => (prices() ? prices().count(window.WBMWatches || []) : '');
   named('Watch', picker).append(tally); if (strapSel) named('Strap', strapSel);
   named('View', view).after(optBtn);
   // The prices (js/watch-prices.js, which main.js starts once the page has loaded): none until the wbm-prices event.
   const prices = () => window.WBMPrices || null;
-  const countWords = () => (prices() ? prices().count(window.WBMWatches || []) : '');
   const listNameOf = id => { const f = faceOf(id), name = f ? WATCHES[f].listName : id; return prices() ? prices().listName(id, name) : name; };
   // What the watch costs, under its caption: the list price of what it wears, then what it trades for. Made here, not in
   // the page, like the Configure button. Links are to where each figure was read.
@@ -654,7 +654,8 @@
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
       watchList: {
         items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)),
-        words: listNameOf, count: countWords, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
+        words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
+        count: countWords,
       },
       priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
       // Full screen has its own Share / Copy link button on the watch row.
