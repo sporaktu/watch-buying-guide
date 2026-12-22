@@ -44,7 +44,7 @@ The maker's straight front and ours from 400 mm, measured by the same code at on
 | Hour hand, tip | 7.48 | 7.68 | | | | |
 
 All of these are within 3%. Three small ones are not, by one or two of the maker's pixels (0.06 mm each): the height of TIMEX (0.72, 0.80), the width
-of the 10 (1.68, 1.76) and the crown's cap (3.72, 3.86).
+of the 10 (1.68, 1.76) and the crown's cap (3.72, 3.84).
 
 ## Wording on the watch
 
