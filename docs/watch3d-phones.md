@@ -16,7 +16,8 @@ not arrive, and only then imports it. What that rests on, measured on 22 Decembe
 - A failed `import()` stays failed while the page is open. In WebKit and Chromium, when a file that the first one imports
   answered 404 once, asking again failed at once and sent no request for that file, also with a new address for the first one.
 - The cache in front of GitHub Pages takes no notice of `?v=` or `Cache-Control: no-cache`, keeps files for up to ten minutes,
-  and was still giving a stored 404 after 50 seconds. Another spelling of the path (`%77atch3d`) is a separate entry there.
+  and was still giving a stored 404 after 50 seconds. Another spelling of the path is a separate entry there: `site//watch3d/` works,
+  but not `%77atch3d`, which the WebKit build here writes out again before asking.
 - While a deploy lands, the servers do not change over together: one still gave the old file just after another gave the new.
 
 So: bring in a watch's or the kit's files with `bring()`, `join()` or `fresh()`, not with a bare `import()` of a computed address, and write

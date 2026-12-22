@@ -5,13 +5,13 @@
 //   it fails without asking the server. So the files are fetched first, and import() finds them in the browser's cache.
 // - While a deploy lands, GitHub's servers do not change over together, and the cache in front of them can keep an old file,
 //   or the answer that a new one is not there, for ten minutes. It takes no notice of ?v= or of 'no-cache'. It does take
-//   another spelling of the same address (%77atch3d for watch3d) for another file, and asks the servers. So a bad answer is
+//   another spelling of the same address (site//watch3d/ for site/watch3d/) for another file, and asks the servers. So a bad answer is
 //   asked for again under another spelling, for all the files together: at two addresses three.js would be loaded twice.
 // - The deploy ends every script with its version (tools/stamp.mjs), so a file of another deploy is known. When the site has
 //   moved on, the page has to be loaded again: the error's code is W8, and detail3d.now is the version the site has.
 const WAITS = [500, 1000, 2000, 4000, 6000];   // ms before each new try; GitHub Pages takes about 12 s over a deploy
-const NAMES = ['watch3d', '%77atch3d', 'w%61tch3d', 'wa%74ch3d', 'wat%63h3d', 'watc%683d'];
-const here = new URL(import.meta.url), SITE = new URL('../../', here).href;
+const TRIES = 6;   // spellings: this one, then with one more slash each time. Not %77atch3d: some browsers write that out again
+const here = new URL(import.meta.url), SITE = new URL('../../', here).href.replace(/\/+$/, '/');
 const mine = here.searchParams.get('v');   // none in a local preview
 const IMPORTS = /\b(?:from|import)\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1/g;
 const LATER = /\bimport\(\s*(['"])(\.\.?\/[^'"]+\.js(?:\?[^'"]*)?)\1\s*\)/g;   // a watch's own files; the kit's wait until they are wanted
@@ -21,13 +21,13 @@ const pause = ms => new Promise(done => setTimeout(done, ms));
 /** The version the site has now, past every cache; '' when it does not say. */
 export async function served() {
   try {
-    const r = await fetch(`${SITE}${['%69ndex', 'i%6edex', 'in%64ex', 'ind%65x'][Math.random() * 4 | 0]}.html`, { cache: 'no-store' });
+    const r = await fetch(`${SITE}${'/'.repeat(1 + Math.random() * 12)}index.html`, { cache: 'no-store' });
     return r.ok ? (/<meta name="version" content="([^"]*)">/.exec(await r.text()) || [])[1] || '' : '';
   } catch { return ''; }
 }
 
-function told(file, why) {
-  console.warn(`${file}: ${why}. Asking for it again.`);
+function told(why) {
+  console.warn(`${why}. Asking for it again.`);
   document.dispatchEvent(new CustomEvent('wbm-3d-again'));
 }
 
@@ -39,7 +39,7 @@ async function read(url) {
     try { r = await fetch(url); text = await r.text(); } catch (err) {   // the connection: the same address again
       const why = String(err && err.message || err);
       if (n === WAITS.length) throw fault(why);
-      told(file, why);
+      told(`${file}: ${why}`);
       await pause(WAITS[n]);
       continue;
     }
@@ -54,7 +54,7 @@ function importsOf(url) {
   if (!known.has(url)) {
     const own = /\/(?:watches|families)\//.test(url);
     const job = read(url).then(text => [...text.matchAll(IMPORTS), ...(own ? text.matchAll(LATER) : [])].map(m => new URL(m[2], url).href)
-      .filter(u => !u.startsWith(`${SITE}js/`)));   // the page's own modules, which it holds already
+      .filter(u => u.includes('/watch3d/')));   // the page's own modules, which it holds already
     known.set(url, job);
     job.catch(() => known.delete(url));   // asked for again, it is fetched again
   }
@@ -89,15 +89,15 @@ export const join = (...paths) => bring(...paths).catch(err => {
 export async function fresh(paths, version = mine) {
   for (let n = version === mine ? 0 : 1; ; n++) {
     try {
-      const kit = n ? await import(`${SITE}${NAMES[n]}/kit/load.js${version ? `?v=${encodeURIComponent(version)}` : ''}`) : { bring };
+      const kit = n ? await import(`${SITE}${'/'.repeat(n)}watch3d/kit/load.js${version ? `?v=${encodeURIComponent(version)}` : ''}`) : { bring };
       return await kit.bring(...paths);
     } catch (err) {
       if (n && !err.code3d && !(err instanceof SyntaxError)) err.stale = true;   // that spelling's load.js did not arrive
       if (!err.stale) throw err;
       const now = version ? await served() : '';
       if (now && now !== version) throw Object.assign(err, { code3d: 'W8', detail3d: { ...err.detail3d, now } });
-      if (n === NAMES.length - 1) throw Object.assign(err, { code3d: 'W5', detail3d: { ...err.detail3d, tries: n + 1 } });
-      told((err.detail3d || {}).file || 'load.js', err.message);
+      if (n === TRIES - 1) throw Object.assign(err, { code3d: 'W5', detail3d: { ...err.detail3d, tries: n + 1 } });
+      told(err.message);
       await pause(WAITS[n]);
     }
   }

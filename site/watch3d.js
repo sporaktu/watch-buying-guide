@@ -538,7 +538,7 @@
     try { return await import(BASE + 'watch3d/kit/load.js'); } catch (err) { console.warn('kit/load.js did not arrive. Asking for it again.', err); }
     for (let n = 0; ; n++) {
       await new Promise(done => setTimeout(done, 500 * 2 ** n));
-      try { return await import(`${BASE}${['%77atch3d', 'w%61tch3d', 'wa%74ch3d', 'wat%63h3d'][n]}/kit/load.js${v}`); } catch (err) { if (n === 3) throw err; }
+      try { return await import(`${location.origin}${BASE}${'/'.repeat(n + 1)}watch3d/kit/load.js${v}`); } catch (err) { if (n === 3) throw err; }
     }
   }
   document.addEventListener('wbm-3d-again', () => { if (stage.classList.contains('loading')) wait.textContent = 'Still downloading the watch'; });
