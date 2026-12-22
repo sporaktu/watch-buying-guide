@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "28c45b2e92725b5d",
-  "sha": "54d17913a8a287fa"
+  "input": "717f488a028dda98",
+  "sha": "2c06bf5c692d612b"
  },
  "watches": {
   "navitimer": {
@@ -147,6 +147,10 @@
   "aqua-terra-41": {
    "input": "88236246041a253a",
    "sha": "f8beaadbf3045ffd"
+  },
+  "seamaster-007": {
+   "input": "448b001d5b547192",
+   "sha": "279155beed12ef13"
   },
   "ug-polerouter": {
    "input": "8f43ddd650da193d",
