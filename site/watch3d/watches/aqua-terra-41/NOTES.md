@@ -78,7 +78,8 @@ The numerals, print, date and logo do not glow.
 - **The links are all a little different**: each is made for the turns of its own two joints, so the band is smooth. A real
   bracelet's links are alike.
 - **Polished steel parts mirror small painted rooms** (`finish.js`): the case's and links' flanks a pale tent, the centre links a
-  bright room with a dark line, the clasp's blades a darker shop. In the kit's studio alone they went slate grey or black.
+  bright room with a dark line, the clasp's blades a darker shop, the lugs a white ceiling with a dark place beside the viewer
+  (the black reflection by the collar on Omega's front picture). In the kit's studio alone they went slate grey or black.
 - **The dial's lamps are held down** (`calm` in `finish.js`), so it keeps its silver as the watch turns.
 - Crystal: two thin additive shells, no refraction.
 - The rehaut's light is partly painted: darker at the dial and under 12, lighter at its top edge, as on Omega's front picture.
