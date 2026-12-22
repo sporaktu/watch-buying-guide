@@ -182,7 +182,7 @@ html[data-page="home"] .mast{--low:var(--dock);--pad:clamp(8px,2.6vh,22px);--gap
   --room:calc(100vh - var(--low) - var(--pad) - var(--head) - var(--gap) - 12px);--room:calc(100dvh - var(--low) - var(--pad) - var(--head) - var(--gap) - 12px);
   --most:min(62vh,100vw - 2*var(--gutter));--view:max(200px,min(var(--most),var(--room) - 65px));
   grid-template-columns:minmax(0,1fr);gap:var(--gap);padding:var(--pad) 0 28px;margin-inline:0}
-html[data-page="home"] .mast>div:first-child{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:baseline;container-type:normal;min-height:var(--head)}
+html[data-page="home"] .mast>div:first-child{display:flex;flex-wrap:wrap;gap:4px 28px;align-items:end;container-type:normal;min-height:var(--head)}   /* feet level: by the first line, the second would hang under --head */
 html[data-page="home"] .mast h1{flex:none;font-size:clamp(30px,min(3.4vw,7vh),52px);line-height:1;letter-spacing:-.035em;margin-left:-.03em}
 html[data-page="home"] .lead{flex:1 1 20em;max-width:62ch;margin:0;font-size:clamp(14px,2.4vh,17px);line-height:1.35;color:var(--muted)}
 html[data-page="home"] .dial-wrap{order:0;max-width:none;justify-self:stretch}
@@ -696,7 +696,7 @@ html:has(.wl.sheet){overflow:hidden}
 .w3-now>span{grid-area:1/1}
 .w3-swatches{flex:1 1 auto;min-width:0;display:flex}
 .w3-swatches button{flex:1 1 34px;min-width:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:0;background:transparent;color:var(--ink);font:500 14px/1 var(--font);cursor:pointer}
-.w3-size .w3-swatches button{flex-basis:66px;border-left:1px solid var(--ink)}
+.w3-size .w3-swatches button{flex-basis:66px;min-width:max-content;padding:0 5px;border-left:1px solid var(--ink)}
 .w3-swatches button:hover{background:var(--ground)}
 .w3-swatches button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
 .w3-tone,.w3-band{display:block;box-sizing:border-box;width:24px;height:24px;border-radius:50%}

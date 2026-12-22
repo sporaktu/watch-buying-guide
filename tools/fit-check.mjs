@@ -119,7 +119,7 @@ await lib.run(async () => {
           await ev('scrollTo({ top: 0, behavior: "instant" })');
           await press(PICK); await look('page watch list', s, LIST, { panel: LIST }); await key('Escape');
           await press(`document.getElementById('dialOpts')`); await look('page configure', s, `document.querySelector('#dialOptsPanel')`, { panel: `document.querySelector('#dialOptsPanel')` });
-          await press(`document.getElementById('dialOpts')`);
+          await press(`document.querySelector('#dialOptsPanel .wo-x')`);
         }
       }
       if (part === 'full' || part === 'fullstraps') {
