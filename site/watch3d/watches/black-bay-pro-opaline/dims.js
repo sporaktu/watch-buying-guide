@@ -13,8 +13,8 @@ export const D = {
   caseTop: 7.05,        // [R] top of the flank at the middle: a tall, slab-sided case
   lugGap: 20,           // [M] between the lugs' inner faces, x = +-10
   lugTipY: 23.5,        // [P] 47 lug tip to lug tip
-  lugTipX: 12.27,       // [R] outer edge of a lug at its tip
-  lugSplay: 0.35,       // [R] the lug's straight outer edge moves out by this much for each mm back from the tip
+  lugTipX: 12.1,        // [R] outer edge of a lug at its tip
+  lugSplay: 0.36,       // [R] the lug's straight outer edge moves out by this much for each mm back from the tip
   flankA: 5,            // [R] the outline is a circle to this |y|...
   flankB: 9,            // [R] ...and the lug's straight edge from this one, with one smooth curve between
   lugTipZ: -2.25,       // [R] the lug's top curve and its underside meet here, so in side view the tip is a point
