@@ -26,10 +26,10 @@ export function choicesOf(about) {
 /** Reads a watch's options once and answers the page's and the stage's questions about them. Throws on a table that is not sound. */
 export function readOptions({ axes, models }) {
   if (!axes.length || !models.length) throw new Error('options need at least one axis and one model');
-  const byRef = new Map(), seen = new Map();
+  const byRef = new Map(), seen = new Map(), plain = (ref) => String(ref).toUpperCase();     // an address may have it in small letters, as some makers do
   for (const m of models) {
-    if (byRef.has(m.ref)) throw new Error(`the reference ${m.ref} is listed twice`);
-    byRef.set(m.ref, m);
+    if (byRef.has(plain(m.ref))) throw new Error(`the reference ${m.ref} is listed twice`);
+    byRef.set(plain(m.ref), m);
     for (const a of axes) if (!a.choices.some((c) => c.id === m[a.id])) throw new Error(`${m.ref}: "${m[a.id]}" is not a choice of ${a.id}`);
     const key = axes.map((a) => m[a.id]).join('|');
     if (seen.has(key)) throw new Error(`${m.ref} and ${seen.get(key)} are the same choices`);
@@ -52,8 +52,10 @@ export function readOptions({ axes, models }) {
   return {
     axes, models,
     first: models[0],
+    /** The model the watch opens with; a family's table (kit/family.js) has one for each size. */
+    firstOf: () => models[0],
     /** The model with that reference, or null. */
-    model: (ref) => byRef.get(ref) || null,
+    model: (ref) => byRef.get(plain(ref)) || null,
     choose,
     /** The axes, other than the one just set, on which the two models differ. */
     moved: (from, to, axis) => axes.filter((a) => a.id !== axis && from[a.id] !== to[a.id]),
