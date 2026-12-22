@@ -67,7 +67,8 @@ Frame: +Z out of the dial, +Y 12, +X 3, z = 0 the underside of the mid-case. All
 - Date frame at 3: x 9.75 to 14.6, y +-1.8, flat polished rim 0.35 then a bevel down to an opening x 10.75 to 13.85, y +-1.05. Silver-white disc,
   dark numerals 1.75 tall.
 - HORAGE in blocks: x -3.7 to 3.65, y 6.4 to 7.7. K2-DATE: y -5.15 to -4.4, x +-2.27, bold. CHRONOMETER: y -6.15 to -5.6, x +-2.95.
-  OFFICIALLY CERTIFIED: y -6.95 to -6.45, x +-4.15. BIEL between the strokes of minutes 31 and 32, BIENNE between 28 and 29, r 13.2 to 13.75.
+  OFFICIALLY CERTIFIED: y -6.95 to -6.45, x +-4.15. BIEL centred on minute 32 and BIENNE on minute 28, r 13.2 to 13.75;
+  those two minutes have no long stroke.
 - Colour: a fine sunray brushing, near black #06182c off the light to #0189c9 in the beam in the maker's picture; #2c538b around and
   #4174b5 in the beam in A Blog to Watch's daylight photo.
 
