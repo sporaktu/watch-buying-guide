@@ -52,6 +52,8 @@ export function readOptions({ axes, models }) {
   return {
     axes, models,
     first: models[0],
+    /** The model the watch opens with; a family's table (kit/family.js) has one for each size. */
+    firstOf: () => models[0],
     /** The model with that reference, or null. */
     model: (ref) => byRef.get(ref) || null,
     choose,
