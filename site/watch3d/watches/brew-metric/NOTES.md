@@ -121,8 +121,7 @@ All on 22 December 2026, on an NVIDIA GeForce RTX 5090, clock 10:08:30.
 | Polished faces going black, both lights | none |
 | Hands, running seconds, both pushers, reset while running, W key, with real pointer events | 13 of 13, and the W key |
 | Configure panel: both dials, four changes back and forth | 6 of 6; geometries and textures return to what they were |
-| Depth of the band in the skin, bracelet and clasp measured by name (limit 0.29 mm) | 160 mm wrist: bracelet -0.048, clasp 0.002; 193 mm wrist: bracelet -0.048, clasp 0.002; 215 mm wrist: bracelet -0.048, clasp 0.002. Below nought means clear of the skin |
-| Depth of the whole watch, any part | 160 mm wrist: 0.25; 193 mm wrist: 0.25; 215 mm wrist: 0.25 (the case back) |
+| Depth in the skin, the site's own tool (tools/wrist-depth.mjs, limit 0.29 mm, faces and corners) | 160 mm wrist: bracelet -0.05, clasp 0.00, case back 0.25; 193 mm wrist: bracelet -0.04, clasp 0.00, case back 0.25; 215 mm wrist: bracelet -0.03, clasp 0.00, case back 0.25. Below nought means clear of the skin. It noticed the bracelet and the clasp pushed in on purpose |
 | Compare view, both versions beside the Sinn 903 | pass; labels show 36 x 10.75 x 41.5 mm |
 | Random pick, 120 presses and 10 loads | pass |
 | Flat dial, with 3D and without | no messages; the clock moves |
@@ -131,7 +130,7 @@ All on 22 December 2026, on an NVIDIA GeForce RTX 5090, clock 10:08:30.
 | Frame rate while turned | 60 a second; 95% of frames within 16.7 ms |
 | checkDims, watch3d-loopcheck, data.mjs --check, embeds.mjs --check | pass; checkDims and the loop check were each seen to fail when broken on purpose |
 | Phone mode (quality=light), six views, dial and clasp, strict | exit 0; the print stays sharp |
-| GMT-Master II before and after | the same: 736,705 triangles, 253 draw calls |
+| GMT-Master II before and after | the same: 736,705 triangles, 253 draw calls. Measured at 17:14, before the last merges of main; this branch changes no shared code |
 | git diff origin/main on site/watch3d/kit, tools, site/watch3d.js, site/watch3d/flat.js | nothing |
 
 Close-up cameras (name=azimuth,elevation,distance,x,y,z):
