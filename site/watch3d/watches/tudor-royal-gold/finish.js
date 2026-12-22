@@ -55,6 +55,7 @@ export const LINK_FLOOR = 0.14;   // [R] ...and more on the links, clasp and end
  * floor is a faint even light of its own (put out at night by the stage), so the grain and the highlights stay the kit's.
  */
 export function litSteel(from, floor = STEEL_FLOOR) {
+  if (!from) return from;                // tools/watch3d-loopcheck.mjs builds the bracelet without materials
   const m = from.clone();
   m.emissive.set(0xffffff); m.emissiveIntensity = floor; m.emissiveMap = m.map;   // the floor carries the grain...
   m.onBeforeCompile = (shader) => {      // ...and the painted shade in the joints, or they would fill with grey
