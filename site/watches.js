@@ -29,6 +29,16 @@ if (typeof document !== 'undefined' && typeof location !== 'undefined') {
   }
   // The same for the link to the Benchmarks page, the one link in the page to another page of the site.
   for (const el of document.querySelectorAll('.jump a[href$="benchmarks/"]')) el.setAttribute('href', window.WBM_BASE + 'benchmarks/');
+  // The tab's title says what a fresh load of the address would: a watch's name at its address, whichever size or watch the
+  // reader has gone to since; the title the page came with at its own address; the site's name elsewhere. Every script that
+  // changes the path calls this right after.
+  const came = { path: location.pathname, title: document.title }, site = (document.querySelector('meta[property="og:site_name"]') || {}).content || document.title;
+  window.WBMTitle = () => {
+    const path = location.pathname, base = window.WBM_BASE;
+    const w = path.startsWith(base) && window.WBMWatches.find(w => path.slice(base.length).replace(/\/$/, '') === 'watch/' + w.id);
+    const title = w ? `${w.pageName} — ${site}` : path === came.path ? came.title : site;
+    if (document.title !== title) document.title = title;
+  };
 }
 // The one build of each benchmark that the watch lists show.
 window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56', other: 'datejust-36-126233' };
@@ -101,6 +111,7 @@ window.WBMWatches = [
   { face: 'Openworked grey dial, ten-day reserve', id: 'oris-propilot-x-115', name: 'Oris Big Crown ProPilot X Calibre 115', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray, lightning seconds hand', id: 'horage-decaflux', name: 'Horage DecaFlux', builtBy: 'Claude Opus 5.6' },
   { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue grooved dial, four-bolt bezel', id: 'timex-q-marbella-blue', name: 'Timex Q Marbella Blue', builtBy: 'Claude Opus 5.6' },
   { face: 'Black octagon, day pointer and display', id: 'casio-ga2100', name: 'Casio G-Shock GA-2100-1A1', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
@@ -127,6 +138,7 @@ for (const w of window.WBMWatches) {
   // changing WBMFeatured leaves it right.
   w.compared = !!w.benchmark && !family;                          // shared as a build of a comparison, not as a watch of the site
   w.shareName = w.compared ? `${plain}, built by ${w.builtBy}` : w.name;
+  w.pageName = w.compared ? w.shareName : w.fullName;             // the title of its page, and of the tab while it shows (WBMTitle)
 }
 // A watch as an entry of the watch lists (js/watch-list.js): its brand, its name without it, and, once the prices are here
 // (js/watch-prices.js), what it costs and what can be changed. One entry may stand for several watches: those whose line is its.
