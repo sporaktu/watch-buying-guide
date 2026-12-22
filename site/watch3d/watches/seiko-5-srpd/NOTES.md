@@ -1,0 +1,74 @@
+# Seiko 5 Sports SRPD: notes on the 3D model
+
+Built by Claude Opus 5.6 on branch `sporaktu/seiko-5-srpd`, started 2026-12-22 15:44 EST. Every figure, its source and what
+could not be found: `research/watch3d/seiko-5-srpd.md`. The flat dial it belongs to is "Blue sunray, big round plots".
+
+## Which watch
+
+- **SRPD51**, the blue one on the steel bracelet, is what the watch opens as. Seiko's US site lists it at $350 (read 2026-12-22).
+- The options panel has the four sisters that site lists on the same case and bracelet at the same price: **SRPD53** (blue
+  dial, blue and red bezel), **SRPD55** (black), **SRPD59** (orange, black and yellow bezel, gold hands) and **SRPD63**
+  (green, rose metal). Only colours differ between them (`models.js`).
+- Left out: SRPD65 (hard coated, $395), SRPD79 and the other versions on nylon, mesh or leather; the 38 mm SRPK; the GMT.
+
+## What differs from the task
+
+- The price is **$350**, not about $295.
+- The maker calls the clasp "three-fold clasp with secure lock, push button release", and gives 10 bar and 170 g.
+- The crown pushes in; it does not screw down (Worn & Wound, Centreseconds; one other site says it does).
+
+## How it was built
+
+- The lead wrote the research file, `dims.js`, `band.js`, `finish.js`, `models.js`, `index.js`, then the hands, the bezel and
+  the clasp. Builders on the same model made the case, the dial, the bracelet, and the back with its movement.
+- Outlines were traced from the maker's front picture with a millimetre grid laid over it, corrected for the picture being
+  taken about 4 degrees off square (from 2.1 degrees left and 3.7 below).
+- Nothing in `site/watch3d/kit/` was changed.
+
+## Wording on the watch
+
+- **Dial:** SEIKO and the 5 (applied), Automatic (printed script), MOV'T JAPAN and 4R36-07E4 R5 2 along the lower edge. The
+  last digit of 07E4 is read off the maker's own picture of the SRPD51; one reviewer's watch looks like 07E6 or 07E8.
+- **Bezel:** 10 to 50, tops outward.
+- **Glass back:** SEIKO, WATER RESISTANT 10BAR, STAINLESS STEEL, 4R36-07G0, A0 in a box, MOVEMENT JAPAN and the small horseshoe
+  mark. A screwed back stops where it stops, so real ones stand at any angle; here SEIKO is upright at 12.
+- **Rotor:** TWENTY-FOUR JEWELS, 4R36A SEIKO TIME CORP., SEIKO and the 5.
+- **Left plain because no picture shows it well enough:** a part code of about seven characters under the second centre
+  link of each half (it starts M0VW), the serial number on the back's steel ring (each watch has its own). No lettering can
+  be seen on the clasp or the crown in any picture, and both reviewers call the crown unsigned.
+
+## Behaviour
+
+- The seconds hand moves in 6 steps a second (21,600 an hour).
+- The day and date follow the reader's calendar. The day is in English; Sunday is red and Saturday blue.
+- **The bezel turns one way**, anticlockwise, in 120 clicks: drag it, or press it for two clicks (one minute). A drag back
+  does nothing, as on the watch.
+- The rotor swings and the balance beats behind the glass. With a pinned time nothing moves by itself.
+- The crown does nothing and the clasp does not open.
+
+## Lume
+
+| Part | Glows | Colour | Source |
+|---|---|---|---|
+| Hour and minute hands | yes | green | Seiko: "LumiBrite on hands and index(es)" |
+| Hour plots | yes | green | the same |
+| Disc on the seconds hand's tail | yes | green | Worn & Wound |
+| Triangle and scale on the bezel | no | | both reviews miss a lume pip there |
+
+No photograph of this watch glowing was found, so the green is an estimate from LumiBrite on other Seikos.
+
+## Tricks, stated
+
+- The crystal reflects less than real Hardlex, so that the dial does not wash out.
+- The bracelet's outer flanks are brushed with polished edges. One reviewer calls the sides polished; the dealer's side
+  view shows fine streaks along them, and polished ones went black in the display case.
+- The clasp's sides are smooth but not a mirror, for the same reason.
+- Each link's top is shaped for its own joints, so that the bracelet reads as one band. Real links are all alike.
+- Dark blocks shut the hollows of the clasp, so that the page does not show through it.
+
+## Estimates
+
+- The heights inside the crystal, the crystal's own thickness, the depth of the thumb notch in the clasp and everything on
+  the clasp's wrist side beyond what the open-clasp picture shows.
+- The slotted and plain pin ends change sides between the two halves: seen on one side, inferred on the other.
+- The colours of the sisters come from one maker's picture each.
