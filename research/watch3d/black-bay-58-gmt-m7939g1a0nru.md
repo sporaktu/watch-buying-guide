@@ -81,7 +81,7 @@ Hands (distance from the hub), gilt frames round cream lume; from the dial up GM
 | Hour | tip block 1.2 wide from 7.7 to 8.7; snowflake widest at 6.35 (half 2.0, lume half 1.55), corners at 5.0 and 7.7; shaft 1.2 wide; lume slot 0.52 wide from 1.75; hub r 1.49 |
 | Minute | 1.0 wide near 2.4, 0.95 at 12.45, point at 13.05; frame 0.17; tapers to 0.5 from 2.3 to 1.3 |
 | GMT | shaft 0.42 wide; snowflake widest at 12.1 (half 1.42, lume 1.1), lower corner 10.9, upper 13.1; tip block 0.78 wide to 13.6 |
-| Seconds | needle 0.15 to 0.2 wide to 13.3; lume dot at 8.05, r 0.7 (lume 0.52); disc 4.49 behind the hub, 1.0 across; cap r 1.12 |
+| Seconds | needle 0.15 to 0.2 wide to 13.3; lume dot at 8.05, r 0.7 (lume 0.52); disc 4.49 behind the hub, 1.0 across; cap r 1.01 (first read as 1.12, which is the bright rim of the minute hub below it) |
 
 Case outline from the picture's transparent edge, half widths (the crown side matches within 0.1):
 

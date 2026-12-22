@@ -115,6 +115,18 @@ export const D = {
   secondsZ: 8.44,
   capZ: 8.58,           // [E] top of the centre cap
   handThick: 0.13,      // [E]
+  secondsThick: 0.11,   // [E] thinner: it has to clear the minute hand by 0.1
+  handBevel: 0.05,      // [E] polished bevel round a frame's outer edge
+  handLip: 0.025,       // [E] the finer one round the lume
+  handCrown: [0.018, 0.1],      // [E] a face falls this much over this width to its bevel...
+  handCrownSlim: [0.012, 0.06], // [E] ...and on the narrower minute and GMT frames
+  lumeSunk: 0.045,      // [E] the lume's edge lies this far below the frame's face...
+  lumeDome: 0.035,      // [E] ...and its middle this much higher, still inside the frame
+  hubHourR: 1.505,      // [R] turned hubs under the cap...
+  hubMinuteR: 1.2625,   // [R]
+  hubGmtR: 1.36,        // [E] ...hidden under the hour hub
+  capR: 1.01,           // [R]
+  postR: 0.74,          // [E] the tube seen between the hubs
   hourLen: 8.79,        // [R]
   minuteLen: 13.18,     // [R]
   gmtLen: 13.74,        // [R]
