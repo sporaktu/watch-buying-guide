@@ -41,7 +41,9 @@ const BACK_R0 = 17.75, BACK_R1 = 19.2;   // the underside comes down to z = 0 be
 
 // The crown [R], x and radius off the front picture at 16.68 px/mm. NOT IN DIMS, but for the crown's own D figures.
 const CROWN = {
-  flutes: 15,                   // see the report: spacing fitted on three pictures gives 15.3, 15.1 and 15.1
+  // No picture shows the whole crown, so this is fitted to the spacing of the 6 or 7 ribs each one shows: front 15.4, press kit
+  // 16.8, three-quarter 14.1 (the clasp film is too small to tell). 15 fits them best together; 16 cannot be ruled out.
+  flutes: 15,
   ribHalf: 4 * DEG,             // half of a rib's width; the flutes between are twice as wide
   depth: 0.28,
   backR: 2.37, backX: 19.97,    // the slope at the back, from backR at crownX0 out to the ribs
