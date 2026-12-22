@@ -284,7 +284,8 @@ const seamShade = (s0, s1) => (s, v) => {   // the ends of a block are deep in a
 
 const barOutline = (s0, s1) => block(s0, s1, -DOWN + 0.04, UP - BAR_LOW, BAR_R, WRIST_R, { step: 0.7, round: 3 });
 
-function addBars(path, into, s0, s1) {
+/** The two side bars of one link, from s0 to s1. With addRow() and bandPath(), all that clasp.js needs for its own two rows. */
+export function addBars(path, into, s0, s1) {
   const mid = (s0 + s1) / 2, line = barOutline(s0, s1), g = seamShade(s0, s1);
   addBlock(path, into, line, mid, (s) => -bandWidth(s) / 2, (s) => -halfInner(s) - BAR_GAP, { face: -1, grey: g });
   addBlock(path, into, line, mid, (s) => halfInner(s) + BAR_GAP, (s) => bandWidth(s) / 2, { face: 1, grey: g });
@@ -330,8 +331,9 @@ function addInside(path, into) {
 }
 
 /**
- * The end link: a row of four bricks and the cut-off row before it, which stops on the case's circle, a bar at each side, a body that fills the gap down to the
- * lugs' undersides, and a collar under the bezel that carries the case's round edge on between the lugs.
+ * The end link: a row of four bricks and the cut-off row before it, which stops on the case's circle; a bar at each side; a
+ * body that fills the gap down to the lugs' undersides; and a collar under the bezel that carries the case's round edge on
+ * between the lugs.
  */
 function addEndLink(path, into) {
   const s1 = -HALF_SEAM, sIn = path.sOf(END_IN, UP);
