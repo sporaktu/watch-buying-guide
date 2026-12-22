@@ -54,17 +54,17 @@ Front 23.6 px/mm, centre (821.5, 1270) of the 1640 x 2540 picture; sides 24.2 px
 | Large numerals 50 40 30 20 10 | 19.28 to 17.34: 1.94 tall |
 | Triangle | base at 19.2, 3.3 wide, tip at 16.8, rounded corners, pale green lume, no frame |
 | Polished crystal ring | 16.5 to 15.57; the crystal's dark edge 15.57 to 15.1 |
-| Quarter-second ticks | 14.49 to 13.29, 0.08 wide, 240 of them |
-| Minute ticks | 14.49 to 12.31, 0.08 wide |
-| Five-minute ticks | 14.42 to 13.45, 0.30 wide |
-| Hour indices | 13.28 to 10.70, 1.04 wide, a black line 0.2 wide round a lume field |
-| 3 o'clock index | 13.14 to 12.18, 0.87 tall, line 0.25 |
-| Day and date frame | x 3.31 to 11.82, y 1.35 to -1.35, line 0.08; divider at x 8.50 |
-| Day opening, date opening | x 3.64 to 8.28, x 8.94 to 11.42; y 1.06 to -1.06; a white step round each |
-| Day and date print | 1.31 tall, square-shouldered single-line letters, black on white |
+| Quarter-second ticks | 14.49 to 13.29, 0.10 wide, round ends, 240 of them |
+| Minute ticks | 14.49 to 12.29, 0.10 wide |
+| Five-minute ticks | 14.43 to 13.4, 0.31 wide |
+| Hour indices | 13.28 to 10.70, 1.04 wide, a black line 0.245 wide round a lume field |
+| 3 o'clock index | 13.2 to 12.22, 0.96 tall, line 0.24 |
+| Day and date frame | x 3.31 to 11.84, y 1.365 to -1.365, line 0.13; divider at x 8.53 |
+| Day opening, date opening | x 3.76 to 8.28, x 8.97 to 11.5; y 0.97 to -0.97; a rounded white bevel round each |
+| Day and date print | 1.2 tall between stroke middles, stroke 0.145, square-shouldered letters, black on white; day centred on x 6.02, date on 10.24 |
 | Sinn | x -3.6 to 2.72, y 5.92 to 8.04, traced |
 | Automatik | x -3.03 to 3.04, y -6.96 to -5.75, traced |
-| Made in, Germany | on a circle of 11.14, 13.6 and 14.2 degrees either side of 6, 2.5 and 3.0 long, capitals 0.47 tall |
+| Made in, Germany | baseline on r 11.54, capitals 0.48; Made in from 19.06 to 6.82 degrees left of 6, Germany from 7.21 to 22.35 right of it |
 | Hour hand | blade 1.95 to 6.45, half width 0.80, frame 0.26, shoulders to 7.2, needle half width 0.12, tip 10.08; neck 0.36 at 1.45 |
 | Minute hand | blade 1.95 to 9.25, half width 0.66, frame 0.15, shoulders to 9.95, needle half width 0.10, tip 13.3 |
 | Seconds hand | half width 0.10 at the hub to 0.07 at 9; diamond 9.05 to 11.75, widest 0.62 at 9.95, frame 0.17; needle 0.06, tip 13.25 |
