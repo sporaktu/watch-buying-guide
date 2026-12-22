@@ -19,8 +19,10 @@ const TAB = [22, 37], TAB_OUT = 0.24;          // the pry step, degrees clockwis
 const LIFT = 0.025;                            // the lid's lip lies on the underside with this seam
 const EASE = 0.05, LEAN = Math.atan((DISC_H - RIM_H) / (RIM_R - DISC_R));
 const MIRROR = 0.045, MATT = 0.5;              // roughness of ground and etching
-const MATT_METAL = 0.5;                        // the etched, broken surface throws light about: half of it answers as a matt grey
-const TINT = 0.92;                             // and a shade darker than the mirror, so that it reads on the mirror's bright side too
+const MATT_METAL = 0.35;                       // the etched, broken surface throws light about: most of it answers as a matt grey
+// The mirror's shade beside the etching's white. At 1 the mirror met the etching's own grey and nearly half of the wording was lost in the
+// display-case light; at 0.6 the disc went black in the studio. 0.75 keeps both, measured at five angles in each light.
+const GROUND = 0.75;
 
 /** Section of the rim, from the disc's edge out and down into the case: runs of [r, h, normal r, normal h, shade]. */
 function section(out) {
@@ -79,8 +81,8 @@ export async function buildBack({ M, report }) {
   const ground = tone(MIRROR, 1); x.fillStyle = ground; x.fillRect(-DISC_R, -DISC_R, 2 * DISC_R, 2 * DISC_R);
   paintEtching(x, tone(MATT, MATT_METAL), ground);
   const etched = new THREE.CanvasTexture(c); etched.anisotropy = M.maxAniso || 8;
-  const { c: c2, x: x2 } = mmCanvas(2048, DISC_R), grey = Math.round(255 * TINT);
-  x2.fillStyle = '#fff'; x2.fillRect(-DISC_R, -DISC_R, 2 * DISC_R, 2 * DISC_R); paintEtching(x2, `rgb(${grey},${grey},${grey})`, '#fff');
+  const { c: c2, x: x2 } = mmCanvas(2048, DISC_R), grey = Math.round(255 * GROUND), shade = `rgb(${grey},${grey},${grey})`;
+  x2.fillStyle = shade; x2.fillRect(-DISC_R, -DISC_R, 2 * DISC_R, 2 * DISC_R); paintEtching(x2, '#fff', shade);
   const tint = new THREE.CanvasTexture(c2); tint.colorSpace = THREE.SRGBColorSpace; tint.anisotropy = etched.anisotropy;
   const ms = performance.now() - t0; if (ms > 1000 && report) report.warnings.push(`back: painting took ${Math.round(ms)} ms`);
   const face = M.polished.clone(); face.map = tint; face.roughness = 1; face.metalness = 1; face.roughnessMap = face.metalnessMap = etched;

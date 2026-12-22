@@ -35,12 +35,12 @@ export const about = {
   hint: 'Drag to turn.',
   caption: 'After the Q Timex Marbella 40.5 mm, ref. TW2Y81400.',
   views: {   // the kit's directions; distances and targets fitted to this loop so the whole watch is in each
-    hero: { dir: [0.38, 0.41, 0.83], dist: 174, target: [-3, 5.5, -10.5] },
-    front: { dir: [0, 0, 1], dist: 158, target: [1.5, 0, 2] },
-    side: { dir: [1, 0.06, 0.03], dist: 192, target: [0, 0, -21.2] },
-    back: { dir: [0.6, 0.1, -0.79], dist: 204, target: [-3.7, -1.5, -11] },
-    clasp: { dir: [0.12, -0.16, -1], dist: 182, target: [4, -0.8, -29.2] },
-    bracelet: { dir: [0.5, -0.9, 0.33], dist: 168, target: [0.3, -5.5, -18] },
+    hero: { dir: [0.38, 0.41, 0.83], dist: 172, target: [-2.8, 4.5, -10] },
+    front: { dir: [0, 0, 1], dist: 158, target: [2.1, -0.9, 2] },
+    side: { dir: [1, 0.06, 0.03], dist: 194, target: [0.2, -1.5, -22.4] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 207, target: [-4.4, -3.5, -11.8] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 181, target: [5.2, -3, -28.9] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 177, target: [0.6, -5.9, -19.6] },
   },
 };
 
