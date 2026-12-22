@@ -1,0 +1,91 @@
+# Formex Aria Manufacture Chronometer, Ardesia Grey, ref. 0513.1.5133.100: notes on the 3D model
+
+A Claude Opus 5.6 build on branch `sporaktu/formex-aria`, started 2026-12-21 20:38 EST and paused from 20:49 to 00:03 because
+the computer was too hot. Research and every source: `research/watch3d/formex-aria.md`. The dial it belongs to is "Pleated
+slate dial, copper batons" (`?dial=pleated-slate-dial-copper-batons&full=1`).
+
+## Which watch
+
+- The **Aria in Ardesia Grey**. The task asked for the black dial: **Formex sells no black Aria.** There are three dials,
+  Denso Blue (the one the maker's page leads with), Selva Green and this slate grey, the darkest, which one magazine's
+  captions call black. One size (40), one metal (grade 5 titanium), always on the titanium bracelet.
+- Changing the colour later is three numbers: `COL.dial` and `COL.sub` in `finish.js`, and the flat drawing in `site/dials.js`.
+
+## What differs from the task
+
+- **No case suspension.** The task expected Formex's sprung case; this model is 6.9 thick and has none.
+- **The clasp's fine adjustment does not show.** It is inside the two clasp links and slides them apart by up to 3 a side.
+  Closed, as built, nothing of it can be seen but the seam.
+
+## How it was built
+
+- The lead (Claude Opus 5.6) wrote the research file, `dims.js` (every shared size), `band.js` (the bracelet as numbers),
+  `finish.js` (this watch's materials), `logo.js` (the logo and the name as outlines) and `index.js` first, with placeholder
+  parts. The lead also built the bracelet and the clasp: `link.js`, `engrave.js`, `bracelet.js`, `clasp.js`.
+- Three agents on the same model built the rest at the same time: `case.js` with `bezel.js`; `dial.js` with `hands.js`;
+  `back.js` with `movement.js`. Claude Haiku agents did the searches and fetched the pictures.
+- A small program outside the site drew the parts in plain node, without a browser, because about ten builds were waiting for
+  one graphics card. The browser was used to judge finish, light and the whole watch.
+- Nothing in `site/watch3d/kit/` or `tools/` was changed.
+
+## What is modelled
+
+- **Case:** brushed grade 5 titanium, 40 across, 45.45 from lug to lug, 6.9 thick with the glass. The top falls away to the lugs
+  from a soft crease; a polished chamfer runs along each side and widens to 1.2 at the lugs; a polished bevel runs under the
+  flank. At 12 and at 6 the end of the case has the trapezoid notch with a polished bevel that every link repeats.
+- **Bezel:** brushed straight up and down, not in circles, with a polished slope and a low brushed band below it.
+- **Crown:** coin edge, the logo raised in its sunk end.
+- **Dial:** slate grey, matt, folded along a crease at every hour so each twelfth catches the light by itself. Twelve identical
+  applied rose-gold markers, each in a pocket cut in the dial; the applied logo in a shallow dish; the small seconds sunk, with
+  60 pleats; copper print.
+- **Hands:** rose gold, slotted, with a lume bar; a needle for the seconds.
+- **Back:** a cushion-shaped titanium plate held by four slotted screws, with a sapphire window over calibre FX01, built as real
+  parts: three bridges in dark grey with polished bevels and straight brushing, their sunk grained fields, rubies in polished
+  sinks, screws, gold train wheels in the two openings, the silicon escape wheel, the free-sprung balance under its skeleton
+  bridge, and the tungsten micro-rotor with the logo.
+- **Bracelet:** titanium, **12 links on each half**, each one piece across the whole width: brushed top, polished chamfers,
+  brushed sides, a notch at the end away from the head in which the next link's tongue shows. Five links on each half, those next to the
+  clasp, have a slotted screw in one side. The end tabs lie between the lugs with two quick-release pins each.
+- **Clasp:** the two longer links that meet under the wrist, each with a polished V-groove; under them the folded butterfly
+  blades and a push button on each side.
+
+## Wording on the watch
+
+- Dial: the logo; SWISS and MADE either side of the marker at 6. Nothing else is printed on the real dial.
+- Crown: the logo. Clasp: FORMEX on the link towards 12, the logo on the link towards 6; TITANIUM on one blade, on the face
+  that lies against the links, so it can be read only from inside.
+- Movement: FORMEX, CHRONOMETER, SILICON TECH, the logo on the rotor, and `0000` where each watch has its own number, as on
+  the maker's press watch.
+- **Left plain:** the case back's ring, which carries no words in any picture; the wrist side of the blades, which no picture shows.
+
+## Lume
+
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| Bars in the twelve markers | `F.lume` | `#38efa9` | 1 | the maker's night picture |
+| Bars in the hour and minute hands | `F.lume` | `#38efa9` | 1 | the same |
+
+By day the lume is burnt orange. The logo, the print, the small seconds and its hand do not glow.
+
+## Tricks, stated
+
+- **The shade on the tongues in the notches is painted** (`shade` in `link.js`, vertex greys), and those faces take no shadow from
+  the page. The slot is so narrow that the page's soft shadow broke up into grain there. The flat strips on the links' wrist
+  side are treated the same way.
+- **The copper's colour is over 1** (`F.copper`, linear 1.18, 0.7, 0.48). Small level faces mirror only the dim middle of the
+  page's room; with the metal's own colour they came out brown.
+- **A dark core fills every link,** so the hairlines between links show dark metal and never the page behind.
+- **The side screws stand 0.03 proud** and their slots are as deep as that: the link's side has no hole.
+- **The engravings on the clasp are cut as a fine grid** (`engrave.js`), darkened towards their floors, not a painted picture.
+
+## Estimates
+
+- **How the bracelet hangs.** Pitch, widths and the count of links are measured; the shape of the closed loop is chosen. The
+  joints turn 8.7 to 13.5 degrees and the band is 149 long. In the maker's front picture the band lies flatter below the lugs,
+  so ours looks narrower from about 26 mm out (see the table).
+- **Which side the screws are on:** seen on the 3 o'clock side of the half with the logo; the other half's are put on the 9
+  o'clock side, as the same part turned round.
+- **Heights inside the glass:** the dial's face (2.5), the depth of its folds (0.12), the markers' and hands' heights and the
+  slopes of their side facets. No picture shows them.
+- **The blades' wrist side** and how the arms fold together under them.
+- **The depth of every layer of the movement.** Positions and outlines were traced; depths were chosen to look right from an angle.
