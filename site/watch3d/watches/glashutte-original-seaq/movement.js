@@ -89,7 +89,8 @@ function dusk(layers, aniso, half = 13.4, size = 1024) {
   return new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false });
 }
 
-/** bright: the watch's own polished steel in a pale room (finish.js); the screw heads mirror that, or half of each goes black. */
+/** bright: the watch's own polished steel in a pale room (finish.js); the screw heads mirror that, or half of each goes black.
+ *  They are flat, as in the pictures; a domed one keeps a white dot of lamp light at night. */
 export function buildMovement({ M, frozen, bright = M.polished }) {
   const group = new THREE.Group(); group.name = 'calibre 39-11';
   const F = makeFinishes(M), aniso = M.maxAniso || 8;
@@ -110,7 +111,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   mats.pink.color.set(0x98106e); mats.pink.emissive.set(0x68084e);
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const put = (p, top, edge = 'polished') => { still[top].push(p.top); still[edge].push(p.edge); return p; };
-  const fix = (at, r, z0, z1, deg, o) => { const s = screw(at, r, z0, z1, deg, o); still.heads.push(domed(s.head, at, r, 0.12)); still.shadow.push(s.slot); };
+  const fix = (at, r, z0, z1, deg, o) => { const s = screw(at, r, z0, z1, deg, o); still.heads.push(s.head); still.shadow.push(s.slot); };
   const stone = (at, r, z, o, mat = 'ruby') => { const j = jewel(at, r, z, o); still[mat].push(j.stone); if (j.pivot) still.polished.push(j.pivot); if (j.chaton) still.gold.push(j.chaton); };
   const sink = (at, r) => ring(r, at, 40);
 
@@ -120,7 +121,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   put(plate(S.ccw(lowRing), { holes: [S.EIGHT], z0: Z.floor, z1: Z.lowRing, bevel: 0.05 }), 'satin');
   fix([-11.15, 4.6], 0.5, Z.floor, Z.lowRing - 0.1, 60);
   for (const l of [S.RIM_LEFT, S.RIM_LOW, S.RIM_RIGHT]) put(plate(l, { z0: Z.rimFoot, z1: Z.rim, bevel: 0.08 }), 'rim');
-  for (const at of S.PINS) { const p = plate(ring(0.3, at, 24), { z0: Z.rim - 0.05, z1: Z.rim + 0.08, bevel: 0.06 }); still.heads.push(domed(p.top, at, 0.3, 0.15), p.edge); still.shadow.push(disc(0.37, Z.rim + 0.006, at, 24)); }
+  for (const at of S.PINS) { const p = plate(ring(0.3, at, 24), { z0: Z.rim - 0.05, z1: Z.rim + 0.08, bevel: 0.06 }); still.heads.push(p.top, p.edge); still.shadow.push(disc(0.37, Z.rim + 0.006, at, 24)); }
   for (const [at, r, deg] of S.RIM_SCREWS) { still.shadow.push(disc(r + 0.09, Z.rim + 0.006, at, 32)); fix(at, r, Z.rim - 0.05, Z.rim + 0.16, deg); }
 
   // ---- under the balance: the pad with the maker's stamp
@@ -232,7 +233,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
     const stripes = (color, roughness) => F.stripes({ width: S.STRIPE.width, angle: 0, dish: 0.05, color, roughness });
     add(body.top, stripes(CALIBRE.rhodium, 0.3), 'rotor plate', rotor); shine.push(body.edge);
     const gs = S.LETTERS.map(l => plate(insetPoly(l, -0.014), { z0: Z.rotorFoot - 0.01, z1: Z.rotor + 0.012, bevel: 0.05 }));
-    add(join(gs.map(p => p.top)), stripes(0xdda55a, 0.32), 'rotor letters', rotor); add(join(gs.map(p => p.edge)), F.gold, 'rotor letter edges', rotor);
+    add(join(gs.map(p => p.top)), stripes(0xddb063, 0.32), 'rotor letters', rotor); add(join(gs.map(p => p.edge)), F.gold, 'rotor letter edges', rotor);
     // the polished flats that run up to the letters' corners, leaning away from them
     for (const s of [1, -1]) for (const [q, lean] of S.CHAMFERS) {
       const p = plate(S.ccw(q.map(v => [v[0], v[1] * s])), { z0: Z.rotor - 0.02, z1: Z.rotor + 0.006, bevel: 0 }).top, n = p.attributes.normal, l = Math.hypot(lean[0], lean[1], 1);
@@ -241,7 +242,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
     }
     const weight = plate(S.WEIGHT, { z0: Z.weightFoot, z1: Z.rotor - 0.01, bevel: 0.09 });
     add(weight.top, F.sunburst({ rays: 1300, color: 0xb6b8bd, roughness: 0.36 }), 'rotor weight', rotor); shine.push(weight.edge);
-    for (const at of S.ROTOR_SCREWS) { const p = plate(ring(0.46, at, 32), { z0: Z.rotor, z1: Z.rotor + 0.05, bevel: 0.04 }); heads.push(domed(p.top, at, 0.46, 0.1), p.edge); gaps.push(disc(0.52, Z.rotor + 0.008, at, 32)); }
+    for (const at of S.ROTOR_SCREWS) { const p = plate(ring(0.46, at, 32), { z0: Z.rotor, z1: Z.rotor + 0.05, bevel: 0.04 }); heads.push(p.top, p.edge); gaps.push(disc(0.52, Z.rotor + 0.008, at, 32)); }
     // outer race, balls and the gilt cage between them
     const race = plate(ring(2.13, [0, 0], 72), { holes: [ring(1.62, [0, 0], 56)], z0: Z.rotorFoot - 0.1, z1: Z.rotor + 0.05, bevel: 0.12, holeBevel: 0.05 }); shine.push(...both(race));
     const cage = [];
