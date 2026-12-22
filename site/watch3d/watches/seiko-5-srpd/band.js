@@ -36,7 +36,8 @@ export const BAND = {
   peak: 0.35, spread: 0.15, second: 0.15, base: 0.6,
 };
 
-/** Finish of the three rows: brushed along the bracelet on top, polished on the flanks. */
+/** Finish of the three rows: brushed along the bracelet. The outer flanks are brushed too, with polished edges: the dealer's
+ *  side view shows fine streaks along them [R]; one reviewer calls the sides polished. */
 export const ROW_FINISH = ['brushed', 'brushed', 'brushed'];
 
 /** The three rows across the bracelet at width w: [{ index, outer, x0, x1 }], left to right, each inset by half the row gap. */
