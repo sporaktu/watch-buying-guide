@@ -98,7 +98,7 @@ function cell(g, hook) {
   const side = out.map(([y, z]) => { const cy = Math.sign(y) * (h - rad), cz = Math.sign(z) * (HALF - rad), a = Math.max(0, (Math.abs(y) - (h - rad)) / rad), b = Math.max(0, (Math.abs(z) - (HALF - rad)) / rad); void cy; void cz; const l = Math.hypot(a, b) || 1; return [Math.sign(y) * a / l, Math.sign(z) * b / l]; });
   const shade = out.map(([, z]) => 0.06 + 0.94 * smooth((Math.abs(z) - 0.7) / (HALF - 0.8)));
   const ring = (pts, x, tilt, k) => pts.map(([y, z], i) => g.v([x, y, z], [-tilt, side[i][0] * (1 - tilt), side[i][1] * (1 - tilt)], k === 1 ? 1 : k * shade[i]));
-  const face = ring(inn, X, 1, 1), bev = ring(inn, X, 0.75, 1), r1 = ring(out, X + B, 0.1, 1.0 - 1e-9), r2 = ring(out, X + 0.72, 0, 1.0 - 1e-9), r3 = ring(inn.map(([y, z]) => [y * 0.8, z * 0.8]), X + 1.02, -0.5, 0.35);
+  const face = ring(inn, X, 0.9, 1), bev = ring(inn, X, 0.75, 1), r1 = ring(out, X + B, 0.1, 1.0 - 1e-9), r2 = ring(out, X + 0.72, 0, 1.0 - 1e-9), r3 = ring(inn.map(([y, z]) => [y * 0.8, z * 0.8]), X + 1.02, -0.5, 0.35);
   const mid = g.v([X, 0, 0], [-1, 0, 0], 1);
   // seen from outside (-x), the outline runs clockwise, so it is taken backwards
   for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.tri(mid, face[j], face[i]); for (const [p, q] of [[bev, r1], [r1, r2], [r2, r3]]) g.quad(p[i], p[j], q[j], q[i]); }

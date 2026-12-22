@@ -6,16 +6,18 @@
 import * as THREE from '../../vendor/three.module.js';
 import { makeTitanium } from '../../kit/materials.js';
 
-/** Colours sampled off Omega's front picture (medians of evenly lit areas), sRGB, set against the press macros. */
+/** Colours, sRGB. Omega's front picture is a studio composite, more orange than the watch is; Time+Tide's macro (even
+ *  light, no sky in it) and three wrist photographs agree with one another, so the hues lean on those. Figures there:
+ *  dial markers (193,168,145) and (209,174,139), bezel scale (170,142,121), dial (68,59,53), (58,53,49), (52,47,42). */
 export const COL = {
-  dial: 0x352d29,       // "tropical" brown, near black: (62,56,56) lit, (45,42,42) in the lower half
-  insert: 0x2e2625,     // the bezel ring, a touch darker and redder: (52,49,51), (39,31,31)
-  lume: 0xd9a981,       // vintage: markers (210,156,111), hands (226,165,105) at Omega; paler and pinker in every press photo
-  lumeRing: 0xd3a580,   // the bezel's scale (195,148,110)
-  print: 0xddb08a,      // dial print and ticks (229,176,139)
+  dial: 0x312d2a,       // "tropical" brown, near black, only a little warmer than grey
+  insert: 0x2b2625,     // the bezel ring, a touch darker and redder
+  lume: 0xc8a583,       // vintage: a cream tan
+  lumeRing: 0xbe987c,   // the bezel's scale, pinker than the dial's
+  print: 0xd0ab89,      // dial print and ticks
   red: 0xc8242b,        // Seamaster and the seconds hand's tip
-  frame: 0x6e6a66,      // marker frames: grey, darker than the case, satin
-  hand: 0x5b5753,       // the hands' darkened, brushed metal
+  frame: 0x8f8b87,      // marker frames: plain satin titanium grey
+  hand: 0x86827e,       // the hands' brushed metal: bright where it catches a lamp, bronze-dark where it does not
 };
 
 /** Super-LumiNova in the dark: blue everywhere but the minute hand and the bezel's pip, which are green so a diver can
@@ -30,12 +32,15 @@ export function makeFinish(M) {
   F.blast = blasted;                                      // blasted grounds of the case back, grounds of engravings
   F.blastTooth = blasted.clone(); F.blastTooth.normalMap = tooth; F.blastTooth.normalScale.setScalar(0.35);
   F.mesh = satinAO.clone();                               // the wire: darker where the coils sink into one another
+  F.mesh.roughness = 0.42;                                // ground a little smoother than the case, so the ovals flash as it turns
+  // Deep in the weave a wire cannot see the lamps at a grazing angle, so it gets no white glint from them there.
+  F.mesh.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n\tmaterial.specularF90 *= vColor.g * vColor.g;'); };
   F.dial = new THREE.MeshStandardMaterial({ color: COL.dial, metalness: 0.25, roughness: 0.62 });       // matt, fine grain
   F.insert = new THREE.MeshStandardMaterial({ color: COL.insert, metalness: 0.35, roughness: 0.5 });    // matt aluminium
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.65 });
   F.red = new THREE.MeshPhysicalMaterial({ color: COL.red, metalness: 0, roughness: 0.4, clearcoat: 0.3, clearcoatRoughness: 0.3 });
-  F.frame = M.brushed.clone(); F.frame.color.set(COL.frame); F.frame.roughness = 0.34;
-  F.hand = M.brushed.clone(); F.hand.color.set(COL.hand); F.hand.roughness = 0.32;
+  F.frame = M.brushed.clone(); F.frame.color.set(COL.frame);
+  F.hand = M.brushed.clone(); F.hand.color.set(COL.hand);
   F.ink = new THREE.MeshStandardMaterial({ color: 0x23211f, metalness: 0.3, roughness: 0.8 });          // the floor of dark engravings
   const lume = (color, glow, strength) => { const m = M.lume.clone(); m.color.set(color); m.userData.lume = { color: glow, strength }; return m; };
   F.lume = lume(COL.lume, GLOW.blue, 1);                  // markers, hour hand, seconds hand
