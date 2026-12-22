@@ -113,7 +113,7 @@ No picture shows these, so they are judged by eye (`[E]` in the code). Heights c
 - The furrows are a little smoother and wavier than Chopard's, with less beading, and their lightest tones fall short.
 - From low angles the dial turns a lighter blue than the real one, which goes nearly navy.
 - The minute ring is one even tone; Chopard's runs from dark at the top to lighter at the bottom.
-- The balance is a flat pink, and the bridges come close to white from some angles.
+- The balance is a flat pink, and from some angles the bridges, and the bezel seen from below left, come close to white.
 - The small foot and cut-outs round the crown are simplified to a plain collar.
 
 ## Not done
