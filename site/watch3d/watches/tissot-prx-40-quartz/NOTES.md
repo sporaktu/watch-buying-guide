@@ -7,7 +7,7 @@ Research with every source: `research/watch3d/tissot-prx-40-quartz.md`. Figures:
 
 Ref. T137.410.11.041.00: PRX 40 mm, quartz, blue dial, steel bracelet T605.046.447. US list $450 on
 https://www.tissotwatches.com/en-us/T1374101104100.html , read 2026-12-22. The same case, movement and bracelet is sold with
-four more dials at the same price, all in the options panel: black T137.410.11.051.00, light green T137.410.11.091.01,
+four more dials at the same price, all behind Configure: black T137.410.11.051.00, light green T137.410.11.091.01,
 purple T137.410.11.401.00, red T137.410.11.421.00. Ruled out as other watches: the Powermatic 80 (T137.407, glass back), the
 35 mm (T137.2xx), the chronographs (T137.417, T137.427).
 
@@ -84,10 +84,19 @@ Unchanged. `about.views` moves the hero and back cameras back so the long bracel
 - The bezel's bevel is more even than on the maker's front, where its inner edge goes white at 2 and 10 o'clock (about 166 here).
 - The blue wedge at 3 and 9 fades a little faster than the maker's towards 4 and 8 o'clock.
 - The light green dial's straight brushing is a little weaker than the maker's (contrast 5.8 against 6.9).
-- The long streaks of the case's brushing are fainter than on the maker's front: any stronger, and the steel read as wood grain.
+- The case's brushing is fainter than on the maker's front from 150 mm: any stronger, and the steel read as wood grain.
+- The brushed flank is a little darker towards 6 o'clock in the original light (about 140 of 255 where the maker's profile has 160).
 
 ## Not done
 
 The clasp does not open, the crown does not pull out, the bracelet's quick releases do not move. Nothing of the movement is built:
 the back is closed.
 
+## Measures
+
+The model's front from 250 mm laid over the maker's front (38.2 px a mm): the case's half-width at 19 heights from the lug tips
+to 3 o'clock agrees within 0.19 mm, 1% (13.77 for 13.94 at y 21, 18.33 for 18.34 at y 8, 20.00 for 20.01 at y 0). Read off the
+same picture and built to it: dial opening 15.6, minute ring from 14.25, ticks 14.3 to 14.95, markers 11.03 to 15.09 long and
+0.65 wide (1.31 at 12), hour hand 9.55 and minute hand 14.03 long, seconds hand 15.09, bezel 18.5, lug slot 12.0 wide, TISSOT
+1.23 high on y 7.03, PRX 0.96 high on y -6.61. The stack adds up to the maker's 10.40 (`checkDims()`). Lug to lug is 43.7 here
+against 43.4 to 44.0 on the maker's pictures and 44 to 44.6 in the press; the table of sizes gives the press's 44.6.
