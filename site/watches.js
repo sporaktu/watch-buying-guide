@@ -57,6 +57,8 @@ window.WBMWatches = [
   { face: 'Blue sunburst, notched bezel', id: 'vc-overseas-4520v', name: 'Vacheron Constantin Overseas', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon and tapisserie', id: 'royal-oak-jumbo', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon, smoked gold tapisserie', id: 'royal-oak-jumbo-gold', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin, yellow gold', builtBy: 'Claude Opus 5.6' },
+  { face: 'Snow-textured dial', id: 'grand-seiko-snowflake', name: 'Grand Seiko Snowflake', builtBy: 'Claude Opus 5.6' },
+  { face: 'Turquoise diver, broad minute hand', id: 'doxa-sub-300-aquamarine', name: 'Doxa Sub 300 Aquamarine', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
