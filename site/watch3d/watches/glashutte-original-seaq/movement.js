@@ -99,7 +99,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   const mats = {
     stripes: F.stripes({ ...plated, width: S.STRIPE.width, angle: S.STRIPE.plate * DEG, dish: 0.05 }),
     rim: F.grain({ ...plated, fine: 0.13, centre: AT.snail, roughness: 0.32 }),
-    base: F.brushed({ color: 0x74777d, angle: 0.6, roughness: 0.42 }),
+    base: F.brushed({ color: 0x9a9da3, angle: 0.6, roughness: 0.42 }),
     satin: F.brushed({ color: 0xc6c8cc, angle: 1.1, roughness: 0.32 }),
     wheel: F.grain({ color: 0xc4c6cb, centre: AT.winder, roughness: 0.3 }),
     polished: M.polished, shadow: F.shadow, gold: F.gold, ruby: F.ruby,
@@ -108,6 +108,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
     cutWall: new THREE.MeshPhysicalMaterial({ color: 0x8a5520, metalness: 1, roughness: 0.3 }),
     pink: F.ruby.clone(), heads: bright,
   };
+  if (bright.envMap) mats.base.envMap = bright.envMap;   // the floor lies in the pale room too: light grey in the maker's picture
   mats.pink.color.set(0x98106e); mats.pink.emissive.set(0x68084e);
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const put = (p, top, edge = 'polished') => { still[top].push(p.top); still[edge].push(p.edge); return p; };
@@ -243,7 +244,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
     }
     const weight = plate(S.WEIGHT, { z0: Z.weightFoot, z1: Z.rotor - 0.01, bevel: 0.09 });
     add(weight.top, F.sunburst({ rays: 1300, color: 0xb6b8bd, roughness: 0.36 }), 'rotor weight', rotor); shine.push(weight.edge);
-    for (const at of S.ROTOR_SCREWS) { const p = plate(ring(0.46, at, 32), { z0: Z.rotor, z1: Z.rotor + 0.05, bevel: 0.04 }); heads.push(p.top, p.edge); gaps.push(disc(0.52, Z.rotor + 0.008, at, 32)); }
+    S.ROTOR_SCREWS.forEach((at, i) => { const p = screw(at, 0.46, Z.rotor, Z.rotor + 0.05, S.ROTOR_SLOTS[i], { slot: 0.14, bevel: 0.03 }); heads.push(level(p.head)); gaps.push(p.slot, disc(0.52, Z.rotor + 0.008, at, 32)); });
     // outer race, balls and the gilt cage between them
     const race = plate(ring(2.13, [0, 0], 72), { holes: [ring(1.62, [0, 0], 56)], z0: Z.rotorFoot - 0.1, z1: Z.rotor + 0.05, bevel: 0.12, holeBevel: 0.05 }); shine.push(...both(race));
     const cage = [];

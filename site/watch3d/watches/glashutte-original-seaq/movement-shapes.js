@@ -128,6 +128,7 @@ const EDGE = [[2.0, 11.0], [1.55, 10.9], [1.12, 10.5], [1.02, 10.08], [1.18, 9.5
 export const ROTOR = ccw([...curve(EDGE, 4), ...arcPts(R.hub, 113.5, 246.5), ...curve(EDGE.map(p => [p[0], -p[1]]).reverse(), 4), ...arcPts(R.weight, -79.7, 79.7)]);
 export const WEIGHT = ccw([...arcPts(R.rotor, -80.8, 80.8, [0, 0], 2), ...arcPts(R.weight + 0.02, 79.6, -79.6, [0, 0], 2)]);
 export const ROTOR_SCREWS = [71.7, 23.6, -23.6, -71.7].map(a => [10.35 * Math.cos(a * DEG), 10.35 * Math.sin(a * DEG)]);
+export const ROTOR_SLOTS = [6.5, -10.5, 7, -2];   // how each one's slot lies, degrees in the rotor's frame [R, the maker's picture]
 const G = [   // the upper letter, in the rotor's frame, from the outer end of its left arm
   [3.9, 6.02], [4.05, 6.02], [4.42, 5.42, 0.15], [4.3, 5.02, 0.2], [3.86, 4.5, 0.15], [3.74, 4.2], [3.74, 2.42, 0.22], [3.98, 2.24, 0.15], [6.4, 2.24, 0.22], [6.7, 2.5, 0.15], [6.68, 4.0, 0.1],
   [6.52, 4.3, 0.12], [6.28, 4.22, 0.2], [5.85, 3.74, 0.2], [5.45, 3.7, 0.2], [5.05, 4.25, 0.2], [4.98, 4.66, 0.2], [5.78, 5.82, 0.1], [5.9, 6.05], [6.78, 6.05], [7.48, 5.24], [7.5, 1.78], [6.77, 0.84], [3.63, 0.84], [2.93, 1.78], [2.92, 5.1],
