@@ -111,15 +111,18 @@ export function makeFinish(M, renderer) {
   // Rhodium of the hands and markers: diamond-cut, so its facets go from black to white; the ceiling keeps the white from
   // burning into the lume beside it.
   const rhodium = keep(eased(M.rhodium.clone(), 0.7, 1.25, 'rhodium'));
+  rhodium.color.set(0xd4d1cc);        // the kit's rhodium went lilac beside this blue; the photograph's bevels are a warm grey
   rhodium.userData.sparkle = { room: 'sharp', strength: 1 };
   // Super-LumiNova W2: pale grey-white by day (235, 237, 235 on the photograph), green at night.
   const lume = keep(M.lume.clone());
-  lume.color.set(0xeef0ec); lume.roughness = 0.7;
+  lume.color.set(0xdcdfd8); lume.roughness = 0.7;
   lume.userData.lume = { ...LUME };
   // The seconds hand: light blue lacquer, satin (111, 190, 212 on the photograph). It does not glow.
-  const blue = keep(new THREE.MeshPhysicalMaterial({ color: 0x57b3cf, metalness: 0, roughness: 0.42, specularIntensity: 0.4, clearcoat: 0.12, clearcoatRoughness: 0.25 }));
+  const blue = keep(new THREE.MeshPhysicalMaterial({ color: 0x4c93aa, metalness: 0, roughness: 0.5, specularIntensity: 0.3, clearcoat: 0.12, clearcoatRoughness: 0.25 }));
+  // The seconds hand's hub: near-black metal, polished (0x1a1d20 to 0x2c3034 on the photograph).
+  const hub = keep(new THREE.MeshPhysicalMaterial({ color: 0x3a3e43, metalness: 0.85, roughness: 0.22 }));
   // The coloured ring under the crystal's edge (1, 22, 96 at its darkest), and the pale violet of the crystal's chamfer over it.
-  const gasket = keep(new THREE.MeshPhysicalMaterial({ color: 0x10237f, metalness: 0, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.12 }));
+  const gasket = keep(new THREE.MeshPhysicalMaterial({ color: 0x07124e, metalness: 0, roughness: 0.35, clearcoat: 0.25, clearcoatRoughness: 0.12 }));
   const chamfer = keep(new THREE.MeshPhysicalMaterial({ color: 0xaeb9e6, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.4, depthWrite: false }));
   // The blue five-layer coating: the crystal only adds its reflection, and that is blue.
   const crystal = keep(M.crystal.clone()), crystalInner = keep(M.crystalInner.clone());
@@ -127,5 +130,5 @@ export function makeFinish(M, renderer) {
   crystalInner.specularColor.setRGB(0.25, 0.42, 1); crystalInner.specularIntensity = 0.12;
   // Cut letters and the grounds of engravings in steel: a dull grey with vertex shade.
   const cut = keep(new THREE.MeshStandardMaterial({ color: 0x54565a, metalness: 0.75, roughness: 0.6 }));
-  return { linkTop, mirror, mirrorAO, rhodium, lume, blue, gasket, chamfer, crystal, crystalInner, cut, dispose: () => { own.forEach(m => m.dispose()); rooms.forEach(t => t.dispose()); } };
+  return { linkTop, mirror, mirrorAO, rhodium, lume, blue, hub, gasket, chamfer, crystal, crystalInner, cut, dispose: () => { own.forEach(m => m.dispose()); rooms.forEach(t => t.dispose()); } };
 }

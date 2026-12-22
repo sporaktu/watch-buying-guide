@@ -49,10 +49,10 @@ export const D = {
   crownFaceR: 2.35,    // [R] S: the satin disc with the H
 
   // ---- bezel, gasket, crystal
-  bezelIn: 17.62,      // [R] F: inner edge of the brushed ring
-  gasketR0: 16.95,     // [R] F: the blue ring under the crystal's edge, 264 to 273 px
-  gasketR1: 17.5,
-  glassR: 17.5,        // [R] F
+  bezelIn: 17.45,      // [R] F: inner edge of the brushed ring, 272 px at 15.6
+  gasketR0: 17.0,      // [R] F: the blue ring round the crystal, 266 to 272 px
+  gasketR1: 17.43,
+  glassR: 17.05,       // [R] F
   glassBevel: 0.45,    // [E] the crystal's chamfer
   rehautR: 16.75,      // [R] F: the polished wall round the dial, 259 px
 
