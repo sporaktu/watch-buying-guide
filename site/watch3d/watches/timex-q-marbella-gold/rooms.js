@@ -12,8 +12,8 @@ vec3 room( vec3 d ) {
   float up = 0.8 * d.y - 0.45 * d.x + 0.35 * d.z, around = atan( d.y, d.x );
   // light everywhere, lightest towards the upper left where the maker's lamp stands
   float v = mix( 0.5, 1.3, smoothstep( - 0.9, 0.9, up ) );
-  // soft darker bands standing round the watch, uneven so that no two facets match
-  v *= 1.0 - 0.68 * bar( sin( 3.0 * around + 0.7 ), 0.45, 0.95, 0.2 ) * smoothstep( 0.25, 0.6, length( d.xy ) );
+  // soft darker bands standing round the watch at 2, 6 and 10 o'clock; straight out to 3 stays light, or the crown's end goes dark
+  v *= 1.0 - 0.68 * bar( sin( 3.0 * around ), 0.45, 0.95, 0.2 ) * smoothstep( 0.25, 0.6, length( d.xy ) );
   v *= 1.0 - 0.35 * bar( d.z, - 0.25, 0.02, 0.1 );
   // straight out of the dial and straight down a little greyer
   v *= mix( 1.0, 0.82, smoothstep( 0.92, 0.995, abs( d.z ) ) );
