@@ -66,7 +66,7 @@ The seconds hand has none.
 
 - The steel mirrors two rooms drawn for this watch (`room.js`), not the site's studio: a fitted one for the bezel, the
   brushed steel and the crown, and a pale one for the broad polished faces (caps, wrist side of the links, flank blocks,
-  clasp). In the display case the pale faces keep 62% of their room under the lamps, or they go black there.
+  clasp). In the display case, the light readers see, the pale faces keep 62% of their room under the lamps, or they go black there.
 - Those broad faces are flat in outline and bowed only in their normals, by 1.6 to 5 degrees at the edges.
 - The dial never mirrors more light than it sees from straight in front: above that, its reflections are turned down together
   (`steady()` in `dial.js`), so the blue stays deep where the studio's lamps would wash it out.
@@ -162,7 +162,7 @@ does not lie over it, 0.08 for the minute hand. The step that picture shows in t
 
 On 2026-12-22, Chromium 1440 x 900 at 2 device pixels, NVIDIA RTX 5090 (OpenGL ES 3.2 through ANGLE), clock 10:08:30:
 
-- Strict six views by day, at night and in the display case: exit 0, no warnings. Sixteen close-ups from 30 to 62 mm.
+- Strict six views in the classic light, at night and in the display case: exit 0, no warnings. Sixteen close-ups from 30 to 62 mm.
 - Live clock: the hands and date follow it. A real pointer press on the back spins the rotor, it settles within 9 s, and a second
   press sends it the other way. The console stays empty.
 - On screen after 2.0 s; 60 frames a second at that window size (the browser's own limit).

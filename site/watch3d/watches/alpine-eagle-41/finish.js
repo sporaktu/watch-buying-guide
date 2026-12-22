@@ -26,9 +26,9 @@ export const COL = {
   // (the movement's plating, gilt and rose gold are in movement.js, beside the finishes that use them)
 };
 
-// The display case swaps every room for one that is nearly black between its lamps, and there the caps went black again.
-// CASE_FILL is how much of the pale room they keep under it, its greys lifted to CASE_GREY so that none falls under
-// mid-grey on screen; the lamps still flash far over that.
+// The display case, the light readers see, swaps every room for one that is nearly black between its lamps, and there the
+// caps went black again. CASE_FILL is how much of the pale room they keep under it, its greys lifted to CASE_GREY so that
+// none falls under mid-grey on screen; the lamps still flash far over that.
 const CASE_FILL = 0.62, CASE_GREY = 0.62;
 
 /** Polished steel for the broad flat faces (the caps, the clasp, the flank blocks): it mirrors the pale room. */
