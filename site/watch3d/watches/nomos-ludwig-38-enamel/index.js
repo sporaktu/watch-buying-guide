@@ -59,11 +59,11 @@ const BACK = [
   ['movement', () => import('./movement.js'), 'buildMovement'],
 ];
 
-/** The address's ?parts=case,back builds only those, for looking at one part by itself. */
+/** The address's ?parts=case-back builds only those, for looking at one part by itself. */
 function askedParts() {
   const nav = globalThis.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
   const list = nav && nav.name.includes('?') ? new URL(nav.name).searchParams.get('parts') : null;
-  return list ? list.split(',') : null;
+  return list ? list.split(/[,-]/) : null;
 }
 
 export async function build({ M, renderer, frozen = false, model }) {

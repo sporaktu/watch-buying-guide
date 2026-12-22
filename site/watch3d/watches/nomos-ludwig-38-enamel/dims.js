@@ -50,13 +50,13 @@ const CASE = {
   dialTop: 3.95,         // [R] low puts it 0.1 over to 0.3 under the joint; [E] within that
   dialT: 0.4,            // [E]
   // --- the dial's print: radii [R] low, flattened, and the macro of ref. 234, which agree; front's track is narrower and is not followed
-  trackIn: 15.34, trackOut: 16.19, trackW: 0.085,      // the two rings' middles and their width
-  tick: 0.085, tick5: 0.2,                             // [R] front: a minute's line, and every fifth
+  trackIn: 15.34, trackOut: 16.19, trackW: 0.065,      // the two rings' middles and their width ([R] 234's macro, 81.8 px a mm: 0.05 of full black)
+  tick: 0.065, tick5: 0.225,                           // [R] the same macro: a minute's line, and every fifth (19 px)
   hourIn: 11.0, hourOut: 14.62,                        // the hour marks and numerals, end to end
-  hourW: 0.2,                                          // [R] front
+  hourW: 0.185,                                        // [R] the same macro: 15 px
   subY: -6.55,           // [R] low 6.52, wrist_047 and detail_1 0.455 of the hour marks' reach; the movement's fourth wheel stands there. front has 7.12
   subR: 5.15, subDepth: 0.17,                          // [R] low: the sunk floor of the seconds dial and how deep it lies
-  subIn: 3.58, subOut: 4.4, subW: 0.08, subW3: 0.2,    // [R] low: its marks; those at 60, 15, 30 and 45 are the wide ones
+  subIn: 3.58, subOut: 4.4, subW: 0.08, subW3: 0.22,   // [R] low, widths off the same macro: its marks; those at 60, 15, 30 and 45 are the wide ones
   nameY: 6.61, nameCap: 0.93, nameW: 8.07,             // [R] front: NOMOS, its middle, height and width...
   townY: 5.31, townCap: 0.64, townW: 6.0,              // [R] ...and GLASHUETTE under it
   madeR: 16.58, madeCap: 0.4, madeHalf: 14.7,          // [R] front: MADE IN GERMANY, outside the track, between -14.7 and 14.7 degrees of 6

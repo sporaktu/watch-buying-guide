@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 
 /** Colours read off the maker's own pictures (medians of lit areas), sRGB; research/watch3d/nomos-ludwig-38-enamel.md. */
 export const COL = {
-  dial: 0xf7f7f7, ink: 0x1d1d1f,                          // front: the dial (247,247,247), its print (33,33,33) with the glass over it
+  dial: 0xeff1f4, ink: 0x18181a,                          // front: the dial (247,247,247), its print (33,33,33), both under the glass and the lacquer's shine
   blue: 0x0f4a7e, blueEdge: 0x2a72ad,                     // front: the hands' median (13,74,122), their lit ridge (82,148,194)
   leather: 0x4d3833, thread: 0x5b4238, lining: 0xb99a7c,  // front: the strap (81,62,56), its thread (94,67,59); the lining from 231's back
   rhodium: 0xc3c4c4, gilt: 0xd0a659, jewel: 0xb0184e, screwBlue: 0x1b4f8f,        // DUW4001_Boden_01
@@ -43,7 +43,7 @@ export function makeFinish(M) {
   mat('dark', new THREE.MeshStandardMaterial({ color: 0x141416, metalness: 0.4, roughness: 0.7 }));    // seams, holes, the inside
   mat('gasket', M.gasket.clone());
   // --- hands: tempered blue steel; the pin in the middle is plain steel
-  mat('hand', lifted(metal(COL.blue, 0.17), 0.02, 0.02));
+  mat('hand', lifted(metal(COL.blue, 0.23), 0.02, 0.02));
   mat('handEdge', lifted(metal(COL.blueEdge, 0.13), 0.03, 0.03));
   mat('pin', lifted(metal(0xd2d3d4, 0.12)));
   // --- movement (237's glass back)
