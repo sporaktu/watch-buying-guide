@@ -281,9 +281,7 @@ function raisedCross(at, span) {
   return facets(tris);
 }
 
-// The 22k gold as this studio shows it. NOT IN DIMS: finish.js's COL.gold is the colour read off the lit field in the
-// picture; as a metal's own colour it is multiplied by the room and comes out a deep orange, so the rotor's copies are paler.
-const GOLD = 0xe5b569, GOLD_RIM = 0xeec27a;   // the field and points; the brushed rim and collar, brighter
+const GOLD = COL.goldMetal, GOLD_RIM = COL.goldBright;
 
 function buildRotor({ F, K, mats, aniso, own }) {
   const g = new THREE.Group(); g.name = 'rotor';

@@ -11,7 +11,7 @@
 // know that a neighbour stands in the way.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, gridGeo, merge } from '../../kit/geo.js';
-import { solveBand, linkSpan, linkWidth, topAt, bridgeAt, BAND } from './band.js';
+import { solveBand, linkSpan, linkWidth, topAt, bridgeAt, BAND, LINK } from './band.js';
 import { mmCanvas, text, texture } from './engrave.js';
 import { COL } from './finish.js';
 
@@ -22,18 +22,8 @@ const { near: Y0, far: Y1, tabEnd: YT, recess: YR } = SPAN;
 const DOWN = B.thicknessDown, XT = B.tabW / 2, XR = B.recessW / 2, XN = B.neckW / 2, YN = Y0 + B.neckIn;
 const YB = YR - B.rollLen;          // where the bridge starts to roll down
 
-// Of this file, not in band.js or dims.js:
-const EDGE_DROP = 0.27;     // NOT IN DIMS: [E] how far the polished strip falls over its 0.45
-const CORNER = 0.20;        // NOT IN DIMS: [E] upright corners of the flank, near and far
-const END_R = 0.18;         // the far end's top edge (band.js bodyPoly)
-const TAB_R = 0.10;         // NOT IN DIMS: [E] the tab end's top edge
-const LIP = 0.10;           // NOT IN DIMS: [R] the bright lip along the bridge's edge on the maker's front picture
-const UNDER_R = 0.24;       // NOT IN DIMS: [E] the round from flank to inside face
-const FOOT = 0.18;          // NOT IN DIMS: [R] the near face's foot is a small round (0.35 in bodyPoly): side-rot-s.png, count.png
-const TAB_ROLL0 = 0.45;     // NOT IN DIMS: [E] the first link's tab falls this much to its end, so it follows the lug's slope in the slot
-const SINK = 0.07;          // NOT IN DIMS: [R] screw heads lie this far under the flank
-const SLOT_W = 0.2, SLOT_D = 0.16; // NOT IN DIMS: [R] a screw's slot
-const LEVER = { half: 2.75, free: 4.1, thick: 0.5, corner: 1.1 }; // width [R], the rest NOT IN DIMS: [R] back.png
+const { edgeDrop: EDGE_DROP, corner: CORNER, endR: END_R, tabR: TAB_R, lip: LIP, underR: UNDER_R, foot: FOOT } = LINK;
+const { tabRoll0: TAB_ROLL0, sink: SINK, slotW: SLOT_W, slotD: SLOT_D, lever: LEVER } = LINK;
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
@@ -114,8 +104,7 @@ function linkShape(L, k) {
   const body = (y) => { const e = Math.max(0, y - (Y1 - END_R)); return top(y) - (END_R - Math.sqrt(Math.max(0, END_R * END_R - e * e))); };
   const under = (y) => {
     if (y < Y0 + FOOT) { const e = Y0 + FOOT - y; return -DOWN + FOOT - Math.sqrt(Math.max(0, FOOT * FOOT - e * e)); }
-    // NOT IN DIMS: [R] the inside face runs straight to under the screw and rounds up to the far face about it (bodyPoly
-    // cuts the corner from 1.6 before the screw): both screws on side-rot-s.png and the far links on count.png
+    // [R] the inside face runs straight to under the screw and rounds up to the far face about it, as in bodyPoly
     return y > P ? -DOWN * Math.sqrt(Math.max(0, 1 - ((y - P) / B.far) ** 2)) : -DOWN;
   };
   // the half cross: F on the flank's near corner, N the neck, R the root of the tab, E the tab's end corner

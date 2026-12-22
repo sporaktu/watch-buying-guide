@@ -8,29 +8,18 @@
 // t runs 0..1 along the flat part of the case (middle to crease) and 1..2 down the lug (crease to tip).
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, flatRing, bevelPlate, merge } from '../../kit/geo.js';
-import { D, OUTLINE, halfWidth, underZ } from './dims.js';
+import { D, CASE, OUTLINE, halfWidth, topZ, underZ } from './dims.js';
 import { BAND } from './band.js';
 import { crossOutline } from './emblem.js';
 
-// NOT IN DIMS: the flank leans in towards the back by 1.85 to 1.9 over its height. Read as the underside's half width on
-// the maker's back picture (12.7 at |y| 19.2, 13.6 at 17.5, 16.4 at 10.3) against OUTLINE. A little more near the foot [E].
-const LEAN = 0.5813, LEAN_BOW = 0.04;
-// NOT IN DIMS: the underside's outline, a smooth curve fitted so that the widest line lies within 0.06 of OUTLINE.
-const UNDER = [18.585, -17.8249, 15.7748, -5.5814];     // powers 0, 2, 3, 4 of |y| / 24
-// NOT IN DIMS: the bevel's depth: 0.35 at 3 o'clock to 1.15 at the crease (levelled side picture, 24.9 px/mm: 0.4 and 1.1).
-const DROP0 = 0.35, DROP_SLOPE = 0.0415;
-const KNEE_Y = 19.4;      // NOT IN DIMS: the bevel's lower edge breaks 0.8 nearer the middle than its upper (front picture)
-const TIP_DROP = 0.3;     // the bevel's depth at the lug's tip [E]
-const FALL_BOW = 0.2;     // NOT IN DIMS: the falling top is bowed up by about 0.25 (side picture), not straight
+const { lean: LEAN, leanBow: LEAN_BOW, under: UNDER, drop0: DROP0, dropSlope: DROP_SLOPE, kneeY: KNEE_Y, tipDrop: TIP_DROP, fallBow: FALL_BOW } = CASE;
+const { bridgeStep: BRIDGE_STEP, bridgeRoll: BRIDGE_ROLL, bridgeFrom: BRIDGE_FROM, holeR: HOLE_R } = CASE;
 const BEVEL0 = 0.35, BEVEL_SLOPE = 0.047;               // dims' BEVEL table as one straight line, within 0.05
 const UNDER_KNEE = 17;    // where the flank's rows meet the underside at the crease; only a mesh choice
 const TOP_IN = 19.3, UNDER_IN = 18.2;                   // hidden joins under the bezel's ring and the back's
-// NOT IN DIMS: the bridge between the two lugs of an end stands lower than the lugs and rolls down to the slot.
-const BRIDGE_STEP = 0.1, BRIDGE_ROLL = 1.55, BRIDGE_FROM = 18.6;
 // The slot's floor from the bridge's edge to the underside [E]; clear of the first link's tab at its resting angle.
-const SLOT_FLOOR = [[D.slotTopY, null], [21.62, 3.45], [20.75, 3.0], [20.1, 2.2], [19.8, 1.1], [D.slotBackY, underZ(D.slotBackY)]];
-const HOLE_R = 0.8;       // NOT IN DIMS: the screw hole in the two lugs on the 9 o'clock side (none on the crown's side)
-const HOLE = BAND.pin0;   // its place: the bracelet's first screw, which is what it holds
+const SLOT_FLOOR = [[D.slotTopY, null], ...CASE.slotFloor, [D.slotBackY, underZ(D.slotBackY)]];
+const HOLE = BAND.pin0;   // the screw hole's place: the bracelet's first screw, which is what it holds
 
 const HALF_SLOT = D.slotW / 2;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -48,11 +37,6 @@ const END = [D.lugY - D.lugTipUnderY, D.lugTipTop - D.lugTipUnderZ], END_L = Mat
 const TIP_Z = D.lugTipTop - TIP_DROP, TIP_Y = D.lugY - TIP_DROP * END[0] / END[1];
 const KNEE_Z = D.caseTop - DROP0 - DROP_SLOPE * KNEE_Y;
 
-/** The top's height at |y| = a. */
-function topAt(a) {
-  const t = (a - D.creaseY) / (D.lugY - D.creaseY);
-  return t <= 0 ? D.caseTop : mix(D.caseTop, D.lugTipTop, t) + FALL_BOW * 4 * t * (1 - t);
-}
 /** The bridge's height: one smooth roll, without the lugs' crease. */
 const bridgeZ = (a) => { const t = clamp01((a - 19.2) / (D.slotTopY - 19.2)); return D.caseTop - BRIDGE_STEP - BRIDGE_ROLL * t * t; };
 
@@ -66,7 +50,7 @@ const CREASE_X = topMain(D.creaseY), TIP_X = halfWidth(D.lugY) - 0.38;
 const edgeT = (t) => {
   if (t <= 1) { const y = D.creaseY * t; return [topMain(y), y, D.caseTop]; }
   const y = mix(D.creaseY, D.lugY, t - 1);
-  return [mix(CREASE_X, TIP_X, t - 1) + 0.05 * 4 * (t - 1) * (2 - t), y, topAt(y)];
+  return [mix(CREASE_X, TIP_X, t - 1) + 0.05 * 4 * (t - 1) * (2 - t), y, topZ(y)];
 };
 const edgeU = (t) => {
   const y = t <= 1 ? UNDER_KNEE * t : mix(UNDER_KNEE, D.lugTipUnderY, t - 1), z = underZ(y);
@@ -171,7 +155,7 @@ function side(s, out) {
     }
     out.polished.push(sheet(lug.map(t => across(t).map(at)), () => [s, sy, 1], { exact: false }));
     // the falling top
-    const topN = (p) => { const a = Math.abs(p[1]), h = 1e-3; return [0, -sy * (topAt(a + h) - topAt(Math.max(D.creaseY, a - h))) / (a - h < D.creaseY ? a + h - D.creaseY : 2 * h), 1]; };
+    const topN = (p) => { const a = Math.abs(p[1]), h = 1e-3; return [0, -sy * (topZ(a + h) - topZ(Math.max(D.creaseY, a - h))) / (a - h < D.creaseY ? a + h - D.creaseY : 2 * h), 1]; };
     out.brushed.push(sheet(lug.map(t => { const e = edgeT(t); return range(HALF_SLOT, e[0], 5).map(x => at([x, e[1], e[2]])); }), topN));
     // the end face
     const eU = edgeU(2), eL = edgeL(2), eT = edgeT(2);
@@ -179,7 +163,7 @@ function side(s, out) {
     out.satin.push(sheet(rows.map(e => range(HALF_SLOT, e[0], 4).map(x => at([x, e[1], e[2]]))), () => [0, sy * END[1], -END[0]], { uv: alongX }));
     // the slot's side: the whole step from the bridge's side to the lug's end
     const poly = [];
-    for (const y of [...range(BRIDGE_FROM, D.creaseY, 4), ...range(D.creaseY, D.lugY, 12).slice(1)]) poly.push([y, topAt(y), 0.95]);
+    for (const y of [...range(BRIDGE_FROM, D.creaseY, 4), ...range(D.creaseY, D.lugY, 12).slice(1)]) poly.push([y, topZ(y), 0.95]);
     for (const y of range(D.lugTipUnderY, D.slotBackY, 6)) poly.push([y, underZ(y), 0.9]);
     for (const [y, z] of SLOT_FLOOR.slice(0, -1).reverse()) poly.push([y, z ?? bridgeZ(y), 0.4]);
     for (const y of range(D.slotTopY, BRIDGE_FROM, 12).slice(1)) poly.push([y, bridgeZ(y), 0.7]);

@@ -66,6 +66,21 @@ export const OUTLINE = [
   [0, 20.50], [4, 20.12], [6, 19.63], [8, 18.94], [10, 18.30], [12, 17.61], [14, 16.88], [16, 16.09], [18, 15.27],
   [19, 14.87], [20, 14.36], [21, 13.76], [22, 13.13], [23, 12.47], [24, 11.86],
 ];
+/** The mid-case's section and its lugs. */
+export const CASE = {
+  // The flank leans in towards the back by 1.85 to 1.9 over its height, on a gently bowed line: [R] the underside's half
+  // width on the maker's back picture (12.7 at |y| 19.2, 13.6 at 17.5, 16.4 at 10.3) against OUTLINE.
+  lean: 0.5813, leanBow: 0.04,
+  under: [18.585, -17.8249, 15.7748, -5.5814],   // the underside's half width, powers 0, 2, 3, 4 of |y| / 24: a smooth
+                                                 // curve fitted so that the widest line lies within 0.08 of OUTLINE
+  drop0: 0.35, dropSlope: 0.0415,                // [R] the bevel's depth: 0.35 at 3 o'clock, 1.15 at the crease
+  kneeY: 19.4,                                   // [R] its lower edge breaks 0.8 nearer the middle than its upper
+  tipDrop: 0.3,                                  // [E] its depth at the lug's tip
+  fallBow: 0.2,                                  // [R] the falling top is bowed up by this much, not straight
+  bridgeStep: 0.1, bridgeRoll: 1.55, bridgeFrom: 18.6, // [R] between two lugs: lower than they are, rolling down to the slot
+  slotFloor: [[21.62, 3.45], [20.75, 3.0], [20.1, 2.2], [19.8, 1.1]],   // [E] |y|, z
+  holeR: 0.8,                                    // [R] the screw hole, in the two lugs on the 9 o'clock side only
+};
 /** Width of the polished bevel between the brushed top and the flank, seen from the front: [|y|, width]. [R] */
 export const BEVEL = [[0, 0.35], [8, 0.75], [16, 1.05], [20.2, 1.30], [24, 0.38]];
 
@@ -76,10 +91,12 @@ const lerp = (T, v) => {
 /** Half width of the mid-case at |y|, and the bevel's width there. */
 export const halfWidth = (y) => lerp(OUTLINE, Math.abs(y));
 export const bevelWidth = (y) => lerp(BEVEL, Math.abs(y));
-/** z of the case's brushed top at |y|: flat to the crease, then a straight fall to the tip. */
+/** z of the case's brushed top at |y|: flat to the crease, then a slightly bowed fall to the tip. */
 export function topZ(y) {
   const a = Math.abs(y);
-  return a <= D.creaseY ? D.caseTop : D.caseTop + (D.lugTipTop - D.caseTop) * (a - D.creaseY) / (D.lugY - D.creaseY);
+  if (a <= D.creaseY) return D.caseTop;
+  const t = (a - D.creaseY) / (D.lugY - D.creaseY);
+  return D.caseTop + (D.lugTipTop - D.caseTop) * t + CASE.fallBow * 4 * t * (1 - t);
 }
 /** z of the case's underside at |y|: flat, then an easy curve down to the tip's lower edge. */
 export function underZ(y) {

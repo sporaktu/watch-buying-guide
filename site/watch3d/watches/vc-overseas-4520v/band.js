@@ -36,6 +36,20 @@ export const BAND = {
   peak: 0.8, spread: 0.5, second: 0, base: 0.6,
   widthLug: 23.2, widthClasp: 17.6, taperLength: 45, // [R] for the report and the loop check; widths come from WIDTHS
 };
+/** The small edges of one link and the fittings on it. */
+export const LINK = {
+  edgeDrop: 0.27,       // [E] how far the polished strip falls over its `edge`
+  corner: 0.20,         // [E] upright corners of the flank, near and far
+  endR: 0.18,           // [E] the round along the top of the body's two ends
+  tabR: 0.10,           // [E] and of the tab's end
+  lip: 0.10,            // [R] the bright lip along the bridge's edge on the maker's front picture
+  underR: 0.24,         // [E] the round from flank to inside face
+  foot: 0.18,           // [R] the round at the foot of the near face
+  tabRoll0: 0.45,       // [E] the first link's tab falls this much to its end, following the lug's slope in the slot
+  sink: 0.07,           // [R] screw heads lie this far under the flank
+  slotW: 0.2, slotD: 0.16,                                 // [R] a screw's slot
+  lever: { half: 2.75, free: 4.1, thick: 0.5, corner: 1.1 }, // [R] the quick-release lever, on the maker's back picture
+};
 /** Width of the bracelet along the chain, from the first link's near face. [R] */
 export const WIDTHS = [[0, 23.2], [7.5, 22.1], [15, 20.8], [22.5, 19.8], [30, 18.9], [37.5, 18.15], [45, 17.7], [52, 17.6]];
 
@@ -71,15 +85,15 @@ export function bridgeAt(L, k, y, o = BAND) {
 }
 
 /** Side outline of link k's body in its own (y, z) frame, clockwise from the near face's foot. Below the screw line the
- *  far end is a round about its screw, so the next link's flat near face never meets it however the joint turns. */
+ *  far end is a round about its screw, so the next link's flat near face clears it however the joint turns. */
 export function bodyPoly(L, k, o = BAND, n = 24) {
-  const { near, far } = linkSpan(o), P = [[near, -o.thicknessDown + 0.35], [near, 0]], r = 0.18;
+  const { near, far } = linkSpan(o), P = [[near, -o.thicknessDown + LINK.foot], [near, 0]], r = LINK.endR;
   for (let i = 0; i <= n; i++) {
     const y = near + (far - near) * i / n, e = Math.max(0, r - Math.min(y - near, far - y));
     P.push([y, topAt(L, k, y, o) - (r - Math.sqrt(Math.max(0, r * r - e * e)))]);
   }
-  for (let i = 0; i <= 8; i++) { const a = -(Math.PI / 2) * i / 8; P.push([o.pitch + o.far * Math.cos(a), o.far * Math.sin(a)]); }
-  P.push([o.pitch - 1.6, -o.thicknessDown], [near + 0.35, -o.thicknessDown]);
+  for (let i = 0; i <= 8; i++) { const a = -(Math.PI / 2) * i / 8; P.push([o.pitch + o.far * Math.cos(a), o.thicknessDown * Math.sin(a)]); }
+  P.push([near + LINK.foot, -o.thicknessDown]);
   return P;
 }
 /** Side outline down the middle of link k: tab, neck and bridge. */
