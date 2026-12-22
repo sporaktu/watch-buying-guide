@@ -53,6 +53,8 @@ lume photograph was found.
 - Loop check: pass as written; fails with 3 segments a half.
 - Bracelet, real part: 110,226 triangles in 8 meshes, no black faces, 0 warnings. Rays through all 14 joints of a half found a notch
   of daylight 0.14 mm deep at the band's outer edge; it is closed to 0.04 mm, the bars' own rounded ends.
+- Ribbed ring: at the size visitors see it (about 5 px/mm) 300 ribs fall under a pixel each and beat against the pixels. The shader now
+  averages over one whole rib from a fixed start once ribs are that small. It does not show in 2x pictures, so judge the ring at 1x.
 - Clasp, real part: 34,096 triangles in 6 meshes. Measured against the bracelet's real mesh, the folded frames keep at least 0.09 mm of
   air on both halves; pushed 0.4 mm toward the links on purpose, the same check fails.
 - Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
