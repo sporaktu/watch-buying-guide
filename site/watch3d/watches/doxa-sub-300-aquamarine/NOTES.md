@@ -63,10 +63,10 @@ One: the steel beads-of-rice bracelet the owner asked for. Doxa also sells the w
 
 | Part | Material | Colour | Source |
 | --- | --- | --- | --- |
-| Indexes, all three hands, the dot at the date | F.lume | green, `#20e08a` | Time and Watches', Beans and Bezels' night pictures |
+| Indexes, all three hands, the dot at the date | F.lume | green, `#18da74` | Time and Watches', Beans and Bezels' night pictures |
 | The pip on the bezel | F.dot | faint, its own turquoise | the same pictures, of other dial colours |
 
-The strength is a half: at 1 the glow clips on the screen and the green turns cyan (the Sinn 556 I met the same).
+The strength is 0.32 on the lume and 0.07 on the pip: higher, the glow clips on the screen and the green turns cyan.
 The bezel's figures, the print and the date do not glow. The night pictures show the orange, black and silver dials; none
 of the Aquamarine was found.
 
@@ -80,7 +80,14 @@ of the Aquamarine was found.
 
 ## Light
 
-Unchanged. No sparkle tag.
+- In the studio light the polished steel mirrors a pale room of this watch's own (`room.js`), as on the SeaQ. The kit's
+  studio is dark with a few lamps, and the beads, flanks and link sides, all broad mirrors, went navy or black in it.
+- The crystal mirrors a second, nearly dark room with one tall window. The studio's lamps bleached the tall dome white
+  from every low view. A faint grey tint on its wall lets the glass be told from air on the pale page.
+- The dial, the bezel's print and the enamel take less of the room than the kit gives (0.4), or the turquoise goes neon.
+- In the display case the same parts use the case's lamps. Tags: link sides, dial, print, enamel and the crown's dome take
+  the soft room; the crystal's glints are three times the kit's, so that the dome shows against black.
+- Nothing is changed for the wrist view, which lights every watch by its own picture.
 
 ## Estimates
 
@@ -88,3 +95,14 @@ Unchanged. No sparkle tag.
   apex of the crystal. No side-on picture of the whole watch and no manual were found.
 - Which half of the bracelet carries the lock is not known; it is drawn on the 12 o'clock half.
 
+## Known faults
+
+- The crystal does not bend light. At a low angle the real dome shows the dial's edge twice and swollen; here it does not.
+- The strip of dial colour on the crystal's wall is painted, so it does not slide as the watch turns.
+- No picture of the clasp from inside was found: its blades are plain, and any engraving there is missing.
+- The bezel's click count and the wetsuit extension's look are not confirmed. The extension is not modelled.
+- At 10:08 the hour hand covers part of DOXA and "automatic", as it does on the real watch.
+
+## Not done
+
+- The turquoise rubber strap, the open clasp, the setting of the time by the crown.
