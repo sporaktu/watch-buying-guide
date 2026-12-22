@@ -1177,6 +1177,7 @@ export async function mount(container, options = {}) {
         // each: the watch row, the buttons, the view list with Share, the strap list. The watch is framed beside it.
         const side = sideLayout();
         ui.classList.toggle('side', !!side);
+        ui.classList.toggle('full', full.on);
         if (side) {
           ui.style.left = side.left + 'px';
           ui.style.width = side.panel + 'px';
