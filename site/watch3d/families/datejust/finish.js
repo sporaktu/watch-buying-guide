@@ -167,8 +167,8 @@ const GOLD = {
   everose: { dark: [1.06, 0.96, 0.9], low: [1.85, 0.92, 0.55], high: [1.05, 0.97, 0.93], from: [0.2, 0.2, 0.1] },
 };
 const vec3 = (a) => `vec3(${a.map((v) => v.toFixed(3)).join(', ')})`;
-function golden(m, metal) {
-  const { dark, low, high, from } = GOLD[metal], before = m.onBeforeCompile, k = m.customProgramCacheKey();
+function golden(m, metal, bright) {
+  const { dark, low, from } = GOLD[metal], high = bright || GOLD[metal].high, before = m.onBeforeCompile, k = m.customProgramCacheKey();
   m.onBeforeCompile = (sh, r) => {
     before.call(m, sh, r);
     sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
@@ -177,7 +177,7 @@ function golden(m, metal) {
     }
     #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => `${k}|dj41 ${metal}`;
+  m.customProgramCacheKey = () => `${k}|dj41 ${metal}${bright || ''}`;
   return m;
 }
 // What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
@@ -186,14 +186,17 @@ const WORN = {
   yellow: ['bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
   everose: ['bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
 };
-/** The finishes for a watch in this metal: F itself for steel, otherwise F with its gold parts' materials in the metal's colour. */
-export function inMetal(F, metal) {
+/**
+ * The finishes for a watch in this metal: F itself for steel, otherwise F with its gold parts' materials in the metal's colour.
+ * `applied`: by metal, what the brightest places of the gold on the dial are times steel, for a size whose dial says so.
+ */
+export function inMetal(F, metal, applied = {}) {
   if (!WORN[metal]) return F;
   const G = Object.create(F);
   G.made = WORN[metal].map((key) => {
     const from = F[key], m = from.clone();      // clone() leaves out what was written into the shader
     m.onBeforeCompile = from.onBeforeCompile; m.customProgramCacheKey = from.customProgramCacheKey;
-    return (G[key] = golden(m, metal));
+    return (G[key] = golden(m, metal, key === 'gold' ? applied[metal] : null));
   });
   return G;
 }
