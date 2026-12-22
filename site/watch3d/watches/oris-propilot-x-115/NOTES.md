@@ -72,3 +72,25 @@ strap's clasp or its inside, and both would have to be made up.
 - `solid.js`: the normals of flat brushed facets lean outward by up to 3 degrees, so a sheen runs across them.
 - The slots in the end links are dark patches with a round bar just showing, not holes.
 - Behind the seams of the bracelet lies a thin dark core.
+- The spring bars, the inside of the crown tube and the case wall behind the calibre are not modelled beyond what shows.
+
+## Lume
+
+| Part | Material | Colour by day | Glow | Source |
+|---|---|---|---|---|
+| Hour blocks, with the double 12 | `F.lume` | 0xeef0ec | #12dcf2 | maker's night picture |
+| Hour and minute hands | `F.lume` | 0xeef0ec | #12dcf2 | the same |
+| Small seconds hand | `F.lume` | 0xeef0ec | #12dcf2 | the same |
+
+Dark at night: all print, the power reserve's hand, its white sector and the box round the 10, and the whole back. The maker
+gives no code for the lume; the colour is sampled from the night picture (about 0, 226, 244).
+
+## Light
+
+Unchanged: no `about.light`. The pictures in the tools' original light come out a little cooler than in the display case.
+
+## Estimates
+
+Everything marked [E] in `dims.js`: the thickness of the dial plate (0.45) and how far it runs under the flange, the inside of
+the front crystal, and the heights of the hour and minute hands (their lengths are read off pictures). Thickness, 12.5, is the
+press's figure. Lug to lug is 51.6 here: the press says 50 and 51.6, and the pictures gave 52.0.

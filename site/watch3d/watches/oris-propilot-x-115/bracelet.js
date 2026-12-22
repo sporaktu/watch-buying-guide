@@ -68,6 +68,10 @@ export function buildBracelet({ F = {}, report }) {
   for (let k = 0; k < o.segments; k++) {
     const put = frame(L.pins[k], L.heading[k]), w = bandWidth(k * o.pitch) / 2 - 0.8, w1 = bandWidth((k + 1) * o.pitch) / 2 - 0.8, h = 0.25;
     for (const z of [h, -h]) { const q = [[-w, 0], [w, 0], [w1, o.pitch], [-w1, o.pitch]], n = put(0, 0, Math.sign(z)).map((c, i) => c - put(0, 0, 0)[i]); for (const i of z > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { all.dark.P.push(...put(q[i][0], q[i][1], z)); all.dark.N.push(...n); all.dark.U.push(0, 0); } }
+    for (const sx of [1, -1]) {   // its two sides, so that no daylight shows between the bars from the side
+      const q = [[w, 0, -h], [w1, o.pitch, -h], [w1, o.pitch, h], [w, 0, h]].map(([x, s, z]) => put(sx * x, s, z)), n = [sx, 0, 0];
+      for (const i of sx > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) { all.dark.P.push(...q[i]); all.dark.N.push(...n); all.dark.U.push(0, 0); }
+    }
   }
   // no bar may run into the next one of its row
   for (const [row, list] of Object.entries(sides)) for (let k = 0; k + 1 < list.length; k++) { const g = polyGap(list[k], list[k + 1]); if (g < 0.05) report?.warnings.push(`bracelet: ${row} bars ${k} and ${k + 1} are ${g.toFixed(2)} mm apart`); }
