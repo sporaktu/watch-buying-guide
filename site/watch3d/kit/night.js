@@ -33,6 +33,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
   let t = 0;              // linear progress 0..1 behind `level` (level = smooth(t))
   let base = null;        // the lamps, studio and clear colour as the stage last set them (day)
   let watch = null;       // { materials: Map(material -> day state), meshes: [[mesh, glowMaterial(s)]] }
+  let mood = null;        // another evening than this dark one (the wrist view's): { env, lamp, strength, color, dir }
   let glow = null;        // the halo's targets and materials, made on the first night frame
 
   // Each is taken just after the stage sets it by day (light() for the lamps and studio, restoreSettings() for the clear
@@ -122,17 +123,17 @@ export function makeNight({ renderer, scene, camera, lamps }) {
       const day = base.lamps[k];
       if (n === 0) { l.intensity = day.intensity; l.color.copy(day.color); l.position.copy(day.position); continue; }
       if (k === 'rim') {
-        l.intensity = day.intensity + (MOON_STRENGTH - day.intensity) * n;
-        l.color.copy(day.color).lerp(MOON, n);
+        l.intensity = day.intensity + ((mood ? mood.strength : MOON_STRENGTH) - day.intensity) * n;
+        l.color.copy(day.color).lerp(mood ? mood.color : MOON, n);
         const reach = day.position.distanceTo(l.target.position);
-        moonAt.copy(l.target.position).addScaledVector(MOON_DIR, reach);
+        moonAt.copy(l.target.position).addScaledVector(mood ? mood.dir : MOON_DIR, reach);
         l.position.copy(day.position).lerp(moonAt, n);
       } else {
-        l.intensity = day.intensity * dim(LAMP_FLOOR, n);
+        l.intensity = day.intensity * dim(mood ? mood.lamp : LAMP_FLOOR, n);
         l.color.copy(day.color);
       }
     }
-    scene.environmentIntensity = n === 0 ? base.env : base.env * dim(ENV_FLOOR, n);
+    scene.environmentIntensity = n === 0 ? base.env : base.env * dim(mood ? mood.env : ENV_FLOOR, n);
     if (n === 0) renderer.setClearColor(base.clear, base.clearAlpha);
     else renderer.setClearColor(tmp.copy(base.clear).lerp(NIGHT_SKY, n), base.clearAlpha + (1 - base.clearAlpha) * n);
     if (!watch) return;
@@ -143,7 +144,7 @@ export function makeNight({ renderer, scene, camera, lamps }) {
         m.emissiveIntensity = s.emissiveIntensity * (1 - n) + GLOW_CORE * s.lume.strength * n;
         continue;
       }
-      if (s.envMap !== null) m.envMapIntensity = s.envMap * dim(ENV_FLOOR, n);
+      if (s.envMap !== null) m.envMapIntensity = s.envMap * dim(mood ? mood.env : ENV_FLOOR, n);
       // Anything else that lights itself goes dark with the room.
       if (s.emissive) m.emissiveIntensity = s.emissiveIntensity * (1 - n);
       if (s.color) m.color.copy(s.color).multiplyScalar(1 - 0.92 * n);
@@ -280,6 +281,8 @@ export function makeNight({ renderer, scene, camera, lamps }) {
     get moving() { return level !== target; },
     /** The stage has just set its lamps and studio by day (light()): night works from these from now on. */
     lampsSet() { captureLamps(); shade(); },
+    /** The evening to go to instead of the dark, or null; it counts from the next lampsSet(). */
+    set mood(m) { mood = m; },
     /** The stage has just put its clear colour back (restoreSettings()). */
     clearSet() { captureClear(); shade(); },
     /** The watch now in the scene (or null): its materials are noted by day, then shaded for the level. */
