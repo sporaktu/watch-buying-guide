@@ -75,6 +75,7 @@ window.WBMWatches = [
   { face: 'Rippled deep blue, faceted batons', id: 'gs-lake-suwa', name: 'Grand Seiko Lake Suwa', builtBy: 'Claude Opus 5.6' },
   { face: 'White opaline, yellow 24-hour hand', id: 'black-bay-pro-opaline', name: 'Tudor Black Bay Pro', builtBy: 'Claude Opus 5.6' },
   { face: 'Bright green dial, toothed bezel', id: 'oris-propilot-x-kermit', name: 'Oris ProPilot X Kermit Edition', builtBy: 'Claude Opus 5.6' },
+  { face: 'Lagoon blue pointer date', id: 'oris-pointer-date-473', name: 'Oris Big Crown Pointer Date Calibre 473', builtBy: 'Claude Opus 5.6' },
   { face: 'Navy octagon, small digital display', id: 'gshock-gm2110d-navy', name: 'Casio G-Shock GM-2110D', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
