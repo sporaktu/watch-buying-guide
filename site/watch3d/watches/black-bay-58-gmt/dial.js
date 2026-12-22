@@ -476,7 +476,7 @@ export async function buildDial({ M, F, renderer, report }) {
 
   const surf = canvasTexture(srf.c, aniso, false);
   const plate = new THREE.Mesh(plateGeo(), new THREE.MeshPhysicalMaterial({
-    map: canvasTexture(col.c, aniso), roughnessMap: surf, roughness: 1, metalnessMap: surf, metalness: 1, bumpMap: surf, bumpScale: 0.35, specularIntensity: 0.7,
+    map: canvasTexture(col.c, aniso), roughnessMap: surf, roughness: 1, metalnessMap: surf, metalness: 0.55, bumpMap: surf, bumpScale: 0.35, specularIntensity: 0.35,
     specularColor: new THREE.Color(1, 0.97, 0.91),      // the studio's cool light would turn the black navy; the photos show a neutral charcoal
   }));
   plate.name = 'dial plate'; plate.receiveShadow = true;
