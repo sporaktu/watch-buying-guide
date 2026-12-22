@@ -7,12 +7,12 @@
 // Every material that carries a grain (tiSatin, tiSatinAO, plate) needs surface coordinates: uv = mm / BRUSH_TILE, u along
 // the grain (kit/geo.js), or the part comes out flat black.
 import * as THREE from '../../vendor/three.module.js';
+import { makeTitanium } from '../../kit/materials.js';
 
 /** Colours sampled off Sinn's own pictures (medians of lit areas), sRGB; research/watch3d/sinn-903-jubilaeum.md. */
 export const COL = {
   tiPolished: 0xbdb7ad,   // links (218,216,211) lit: a mirror, a little darker and warmer than steel's
   tiSatin: 0xb0aba4,      // links (207,201,191), flank (243,240,234) in full light
-  tiBlast: 0x8d8880,
   ring: 0xb2aea6,         // slide-rule ring (165,164,160) in even light
   dial: 0x1d3a66,         // sunburst from (51,72,103) through (68,102,150)
   dialPrint: 0xeef0f2,
@@ -30,13 +30,15 @@ export const GLOW = '#5fdcec';
 
 export function makeFinish(M) {
   const F = {};
-  // --- grade 5 titanium. If the kit gains its own titanium, only these lines change.
+  // --- titanium. The brushed and the blasted parts are the kit's (makeTitanium). Its colour and sheen are set for matt
+  // grade 2; this case is grade 5, whose satin is paler and catches more light, so those two are set to Sinn's pictures.
+  // The kit has no polished titanium: that one is this watch's own.
+  const T = makeTitanium(M);
   F.tiPolished = new THREE.MeshPhysicalMaterial({ color: COL.tiPolished, metalness: 1, roughness: 0.075 });
   F.tiPolishedAO = F.tiPolished.clone(); F.tiPolishedAO.vertexColors = true;
-  F.tiSatin = M.brushed.clone();
-  F.tiSatin.color.set(COL.tiSatin); F.tiSatin.roughness = 0.35; F.tiSatin.normalScale = new THREE.Vector2(0.5, 0.5);
-  F.tiSatinAO = F.tiSatin.clone(); F.tiSatinAO.vertexColors = true;
-  F.tiBlast = new THREE.MeshStandardMaterial({ color: COL.tiBlast, metalness: 1, roughness: 0.6 });   // grounds of engravings
+  F.tiSatin = T.satin; F.tiSatinAO = T.satinAO;
+  for (const m of [F.tiSatin, F.tiSatinAO]) { m.color.set(COL.tiSatin); m.metalness = 1; m.roughness = 0.36; }
+  F.tiBlast = T.blasted;                                                                                // grounds of engravings
   F.dark = new THREE.MeshStandardMaterial({ color: 0x12110f, metalness: 0.4, roughness: 0.7 });         // behind seams and in holes
   // --- dial side
   F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0.85, roughness: 0.34 });       // dial.js adds its maps

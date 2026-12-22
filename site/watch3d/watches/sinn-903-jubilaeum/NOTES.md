@@ -16,8 +16,9 @@ A Claude Opus 5.6 build on branch `sporaktu/sinn-903-jubilaeum`, started 2026-12
 
 - The task asked whether the back is glass. It is, so the movement is built as parts.
 - The slide-rule ring has no crown of its own: the scalloped bezel carries it round.
-- The task named a kit titanium, `makeTitanium(M)`. It is a matt grade 2 finish, on another branch. This watch is polished and
-  satin grade 5, so its two titanium finishes are in its own `finish.js`.
+- The brushed and blasted titanium are the kit's `makeTitanium(M)`. Its colour and sheen are set for matt grade 2. This watch
+  is grade 5, whose satin is paler and brighter in Sinn's pictures, so `finish.js` sets those two on what the kit returns.
+  Both versions were rendered side by side in both lights. The kit has no polished titanium, so that finish is this watch's own.
 
 ## Wording on the watch
 
