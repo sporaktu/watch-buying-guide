@@ -67,6 +67,7 @@ window.WBMWatches = [
   { face: 'Blue crosshair, ribbed steel ring', id: 'ug-polerouter', name: 'Universal Genève Polerouter Date', builtBy: 'Claude Opus 5.6' },
   { face: 'White porcelain, cobalt calligraphy numerals', id: 'anordain-model-1-porcelain', name: 'anOrdain Model 1 Porcelain', builtBy: 'Claude Opus 5.6' },
   { face: 'Plum fumé enamel, gold numerals', id: 'anordain-model-1-plum-fume', name: 'anOrdain Model 1 Plum Fumé', builtBy: 'Claude Opus 5.6' },
+  { face: 'Gloss black, cream lume numerals', id: 'serica-6190-commando', name: 'Serica 6190 Commando', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
