@@ -309,6 +309,7 @@
   //   over w units from its edge. z is its height, col a colour used only when lit. Anything left out, a whole
   //   part or one field of it, keeps the default for the part's tag, which dial3d.js lists with the finishes.
   const D = [
+    { n: 'Blue grooved dial, four-bolt bezel', fin: { case: { mat: 'brush 0', edge: 'polish', ew: 3 }, bezel: 'brush circular', dial: 'sunray' }, a: 'after the Q Timex Marbella', Rd: 152, bz: { f: '#cfd2d6', screws: 1 }, face: '#223c74', pat: ['ribs', '#182b56', '#223c74'], mc: '#e4e2bd', lume: '#e4e2bd', mst: '#c9ccd1', tk: 'ticks', tc: '#d9d7d0', tkAll: 1, mk: { t: 'baton', w: 11, len: 38, dbl: 1, r: 158, ap: 1, lu: 1 }, hd: ['baton', '#d5d8dc', 98, 150, 14, 12, { lume: '#e4e2bd', st: '#6d727a' }], sc: ['lolli', '#d5d8dc', 150, { lume: '#e4e2bd' }] },
     { n: 'White marine dial, small seconds', fin: { case: { mat: 'polish', h: 3, w: 8 }, bezel: 'polish', dial: 'gloss', sub: { mat: 'gloss' }, handBody: 'polish', cap: 'polish' }, a: 'after the Stowa Marine Original 41', Rd: 172, bz: { f: '#d4d7da' }, face: '#f4f4f3', mc: '#222222', mst: '#1b4a86', tk: 'rail', ra: 157, rb: 166, tc: '#222222', mk: { t: 'arabic', s: 35, r: 128, wt: 600, only: [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11] }, hd: ['leaf', '#1b4a86', 113, 162, 9, 6], sc: { at: [0, 98], r: 54, col: '#1b4a86', tc: '#222222', n: 60, maj: 5, f: '#f1f1f0', nums: [['60', 0], ['10', 60], ['20', 120], ['30', 180], ['40', 240], ['50', 300]] }, pin: '#d3d5d8' },
     { n: 'Blue sunray, lightning seconds hand', fin: { case: { mat: 'brush 0', edge: 'polish', ew: 2 }, bezel: 'brush circular', dial: 'sunray', applied: 'polish', handBody: 'polish', cap: 'matte' }, a: 'after the Horage DecaFlux PR', Rd: 158, bz: { f: '#b4b6b8' }, face: '#06283a', pat: ['sun', '#0f8ea8', '#020d16'], mc: '#eef1f0', lume: '#eef0ec', mst: '#e2e4e6', tk: 'ticks', tc: '#eef1f0', tkAll: 1, mk: { t: 'baton', w: 14, len: 46, r: 144, ap: 1, lu: 1 }, hd: ['pencil', '#e2e4e6', 90, 146, 15, 13, { lume: '#eef0ec', tail: 0 }], sc: ['needle', '#6fbed4', 146], pin: '#24282c' },
     { n: 'Openworked grey dial, ten-day reserve', fin: { case: { mat: 'brush 0', edge: 'polish', ew: 3 }, bezel: 'brush circular', dial: 'blast', sub: { mat: 'satin circular' }, handBody: 'satin', cap: 'polish' }, a: 'after the Oris Big Crown ProPilot X Calibre 115', cf: '#b3b0ab', Rd: 163, bz: { f: '#a9a6a1' }, face: '#515153', mc: '#eef0ec', lume: '#eef0ec', mst: '#b9b8b4', tk: 'ticks', tc: '#e9ebea', tkAll: 1, mk: { t: 'baton', w: 5, len: 14, dbl: 1, r: 178, lu: 1 }, hd: ['pencil', '#c4c3bf', 117, 177, 17, 13, { lume: '#eef0ec', tail: 12 }], sc: { at: [-70, 64], r: 51, col: '#e4e5e3', tc: '#e9ebea', f: '#3b3b3d', n: 12 }, pin: '#dcdddb',
@@ -782,14 +783,15 @@
   // The faces that can be shown: those with a full 3D watch (watches.js), in its order, under the real watches' names.
   // Without watches.js, every design is, under its own name. OFFERED is the part of them the list has and a click steps
   // through; the rest, builds kept for the Benchmarks page, are shown only when an address or that page names them.
-  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', random: w.random !== false, listed: w.listed !== false, written: w.written || w.name })).filter(x => x.i >= 0);
+  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), id: w.id, name: w.name, listName: w.listName || w.name, line: D.findIndex(d => d.n === (window.WBMWatches.find(x => x.id === w.line) || w).face), note: w.note || '', random: w.random !== false, listed: w.listed !== false, written: w.written || w.name })).filter(x => x.i >= 0);
   const SHOWN = LISTED.length ? LISTED.map(x => x.i) : D.map((_, i) => i);
   const OFFERED = LISTED.some(x => x.listed) ? LISTED.filter(x => x.listed).map(x => x.i) : SHOWN;
   // What Randomize and the first visit may pick: not the lower-quality renders, which are chosen by name only.
   const RANDOM = LISTED.length && LISTED.some(x => x.random) ? LISTED.filter(x => x.random).map(x => x.i) : SHOWN;
   const nameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.name : D[i].n; };
+  const lineOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.line : i; };   // the face whose line in the list stands for it: another size's, in a family
   // The name with a lower-quality render's marker and, once they are here, the price and the choices (js/watch-prices.js).
-  const listNameOf = i => { const x = LISTED.find(x => x.i === i); return !x ? D[i].n : window.WBMPrices ? window.WBMPrices.listName(x.id, x.listName) : x.listName; };
+  const listNameOf = i => { const x = LISTED.find(x => x.i === i); return !x ? D[i].n : window.WBMPrices ? window.WBMPrices.listName(LISTED.filter(y => y.line === x.line).map(y => y.id), x.listName) : x.listName; };
   // The caption under a face: the real watch it is, or what the drawing is after.
   function captionOf(i) {
     const x = LISTED.find(x => x.i === i);
@@ -829,7 +831,8 @@
   const idOf = i => { const w = (window.WBMWatches || []).find(x => x.face === D[i].n); return w ? w.id : ''; };
   const named = asked === null ? null : /^\d+$/.test(asked) ? (+asked >= 1 && +asked <= OFFERED.length ? OFFERED[+asked - 1] : null)
     : SHOWN.find(i => [D[i].n, nameOf(i), idOf(i)].some(n => slug(n) === slug(asked)))
-      ?? SHOWN.find(i => slug((LISTED.find(x => x.i === i) || {}).written) === slug(asked)) ?? null;   // a build's name from an older link
+      ?? SHOWN.find(i => slug((LISTED.find(x => x.i === i) || {}).written) === slug(asked))   // a build's name from an older link
+      ?? OFFERED.find(i => slug(listNameOf(i)) === slug(asked)) ?? null;   // a family's name: its first size
   let idx, pinned = get(LS, 'wbm-dial-pin');
   // A build kept for the Benchmarks page is opened by its own address and is not the reader's choice for the visit: the home
   // page would otherwise show it, flat, whenever the 3D watch does not open.
@@ -843,15 +846,20 @@
 
   // The list has the offered faces, and any other only while it is the one showing.
   const fill = () => {
-    const extra = OFFERED.includes(idx) ? [] : [idx];
+    const extra = OFFERED.includes(lineOf(idx)) ? [] : [idx];
     pick.innerHTML = [...OFFERED, ...extra].map(i => `<option value="${i}">${listNameOf(i)}</option>`).join('');
   };
+  // The list proper (js/watch-list.js), which stands in for the menu once it has loaded: brands A to Z, with a rail of letters.
+  let face = { sync() {} };
+  if (pick) import('./js/watch-list.js').then(m => {
+    face = m.dressSelect(pick, { row: i => (window.WBMRow && idOf(i) ? window.WBMRow(idOf(i)) : { brand: '', name: D[i].n }), count: () => (window.WBMPrices ? window.WBMPrices.count(window.WBMWatches || []) : '') });
+  }).catch(err => console.warn('The watch list stays a plain menu.', err));
   // first: the face shown on arrival, which writes the address only if the address named a face (a bare one stays bare).
   function show(i, first) {
     idx = i; render(i); mark(i);
     // The case, for band.js, which draws the bracelet or strap to suit it.
     el.dataset.cs = D[i].cs || 'round'; el.dataset.cf = D[i].cf || STEEL; document.dispatchEvent(new Event('wbm-dial'));
-    if (pick) { fill(); pick.value = i; }
+    if (pick) { fill(); pick.value = lineOf(i); face.sync(); }
     if (pinBtn) { const on = pinned === i; pinBtn.setAttribute('aria-pressed', on); pinBtn.textContent = on ? 'Pinned' : 'Pin'; pinBtn.title = on ? 'Unpin this dial' : 'Keep this dial on every visit'; }
     if ((!first || asked !== null) && !onSharePath()) address({ dial: slug(D[i].n) });
   }
@@ -876,9 +884,9 @@
   };
   show(idx, true);
   if (still) setInterval(() => { if (inView && !paused) frame(); }, 15000); else loop();
-  el.addEventListener('click', () => choose(OFFERED[(OFFERED.indexOf(idx) + 1) % OFFERED.length]));
+  el.addEventListener('click', () => choose(OFFERED[(OFFERED.indexOf(lineOf(idx)) + 1) % OFFERED.length]));
   if (pick) pick.addEventListener('change', () => choose(+pick.value));
-  if (pick) document.addEventListener('wbm-prices', () => { fill(); pick.value = idx; });
+  if (pick) document.addEventListener('wbm-prices', () => { fill(); pick.value = lineOf(idx); face.sync(); });
   if (pinBtn) pinBtn.addEventListener('click', () => {
     if (pinned === idx) { pinned = null; set(LS, 'wbm-dial-pin', null); }
     else { pinned = idx; set(LS, 'wbm-dial-pin', idx); set(SS, 'wbm-dial-session', idx); }

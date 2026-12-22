@@ -117,6 +117,7 @@ function pushBrandPath(slug, push){
     if (push) history.pushState({ wbmBrand: slug || '' }, '', target);
     else history.replaceState(history.state, '', target);
   } catch (e) {}
+  window.WBMTitle();
 }
 addEventListener('hashchange', () => clearTimeout(writeT));
 // A change to the filters starts the list again at its first page.

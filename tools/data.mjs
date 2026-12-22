@@ -22,8 +22,8 @@
 //
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
 // that doesn't exist, a how-to that isn't described, a brand without ratings, a benchmark run of a watch that isn't there or
-// a score out of range, a benchmark's brief changed without a new version, a 3D watch or a version of one without a price
-// entry, and so on.
+// a score out of range, a benchmark's brief changed without a new version, sizes of a family whose options don't fit
+// together, a 3D watch or a version of one without a price entry, and so on.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -115,6 +115,31 @@ function checkBenchmarks(B, bad) {
   }
 }
 
+// ---- The families (window.WBMFamilies in site/watches.js): one model in several sizes, each a watch of its own. Their
+// options must join into one table (kit/family.js), and the size each is called by must be the watch's own (sizes.js).
+async function checkFamilies(bad) {
+  const w = { window: {} }, kit = (f) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...f.split('/'))).href);
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const [{ joinSizes }, { SIZES }] = await Promise.all([kit('kit/family.js'), kit('sizes.js')]);
+  const ids = new Set(w.window.WBMWatches.map((x) => x.id)), seen = new Set(), names = new Set();
+  for (const f of w.window.WBMFamilies) {
+    const at = `watches.js: family "${f.id}"`;
+    if (names.has(f.id) || ids.has(f.id)) bad(`${at}: another family or watch has that id`);
+    names.add(f.id);
+    if (!f.name || f.sizes.length < 2) { bad(`${at} needs a name and two sizes or more`); continue; }
+    const given = {};
+    for (const s of f.sizes) {
+      if (!ids.has(s.watch)) { bad(`${at}: ${s.watch} isn't in WBMWatches`); continue; }
+      if (seen.has(s.watch)) bad(`${at}: ${s.watch} is already a size`);
+      seen.add(s.watch);
+      const mm = (SIZES[s.watch] || {}).diameter;
+      if (s.name !== `${mm} mm`) bad(`${at}: ${s.watch} is called "${s.name}", and sizes.js says ${mm} mm`);
+      given[s.watch] = (await kit(`watches/${s.watch}/index.js`)).about.options;
+    }
+    if (f.sizes.every((s) => ids.has(s.watch))) try { joinSizes(f, given); } catch (err) { bad(`${at}: ${err.message}`); }
+  }
+}
+
 // ---- The 3D watches' prices (site/data/watch-prices.json; docs/watch3d-playbook.md, section 2.4, has the form). Every version
 // of every watch in site/watches.js has an entry, even if it says that no price was found.
 const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
@@ -188,6 +213,13 @@ async function watchList(prices, bad) {
   // the watches' own files; and every watch in it must have its count of versions.
   const { makePrices } = await import(pathToFileURL(path.join(repo, 'site', 'js', 'watch-prices.js')).href);
   const all = w.window.WBMWatches, lines = new Set(all.filter((x) => x.listed).map((x) => x.id));
+  // Each watch's brand in the lists (WBMBrands in site/watches.js): the longest of the guide's brands its name starts with.
+  const guide = [...JSON.parse(read('brands')).tiers.flatMap((t) => t.rows.map((r) => r[0])), ...Object.keys(JSON.parse(read('picks')).rows)].sort((a, b) => b.length - a.length);
+  for (const x of all) {
+    const b = guide.find((n) => x.name.toLowerCase().startsWith(`${n.toLowerCase()} `));
+    if (!b) bad(`watches.js: "${x.name}" doesn't start with the name of a brand in brands.json`);
+    else if (b.toLowerCase() !== x.brand.toLowerCase()) bad(`watches.js: the lists put "${x.name}" under "${x.brand}", but the guide calls the brand "${b}". Correct WBMBrands`);
+  }
   let versions = 0;
   for (const x of all) if (lines.has(x.line || x.id)) versions += Math.max(1, sold[x.id]);
   const says = makePrices(out).count(all), should = `${lines.size} watches · ${versions} versions`;
@@ -253,6 +285,7 @@ export async function build({ check = false } = {}) {
   });
 
   checkBenchmarks(D.benchmarks, bad);
+  await checkFamilies(bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(bad);
