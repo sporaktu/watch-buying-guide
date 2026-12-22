@@ -510,6 +510,7 @@ section{margin-top:88px}
   .sec-head,.sub-head{grid-template-columns:1fr}
   section{margin-top:64px}
   .row{grid-template-columns:var(--ph) minmax(0,1fr) auto;gap:2px 14px;align-items:start;padding:14px 0}
+  .row.worth{padding-right:12px}
   .row.head{display:none}
   .row .t{grid-row:1 / span 5}
   .row .y,.row .models,.row .cs{grid-column:1 / -1;margin-top:6px}
