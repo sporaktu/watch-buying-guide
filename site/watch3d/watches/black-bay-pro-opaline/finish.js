@@ -131,8 +131,8 @@ export function makeFinish(M, renderer) {
   F.link = steel(M.polishedAO, 'link', 0.06);       // polished sides and rivets of bracelet and clasp (needs a color attribute)
   // Rivet heads: polished, but the display case's forty lamps in a dome this small read as glitter, where every photograph has
   // one soft highlight. So they mirror the case's blurred room (needs a color attribute).
-  F.rivet = steel(M.polishedAO, 'dome', 0.15);
-  F.rivet.userData.sparkle = { room: 'soft', strength: 0.35 };   // little of it: at full strength they were white pearls
+  F.rivet = steel(M.polishedAO, 'dome', 0.42);
+  F.rivet.userData.sparkle = { room: 'soft', strength: 0.24 };   // little of it: at full strength they were white pearls
   Object.assign(F.rivet, { least: 0.13, shape: 0.55 });          // and more of their own room: a grey dome with one highlight
   // The opaline dial: matt silver-white with the finest sparkle of grain. room 'soft', strength 1: the display case gives matt
   // parts only 0.56 of its room, and a pale dial goes tan there.
