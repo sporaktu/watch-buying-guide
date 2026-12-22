@@ -78,7 +78,7 @@ export const D = {
   rehautZ: 8.8,         // [E]
   rehautFoot: 0.2,      // [E] the rehaut starts this far inside the dial's edge, below it, so no gap shows
   markerRise: 0.36,     // [R] applied markers stand this far above the dial under them
-  dotR: 11.03,          // [R] centres of the seven round markers
+  dotR: 11.03,          // [R] centres of the eight round markers
   dotOuter: 0.99,       // [R] their radius over the black surround
   dotLume: 0.8,         // [R]
   triBase: 13.23,       // [R] triangle at 12: its flat edge...

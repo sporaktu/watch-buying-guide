@@ -66,7 +66,8 @@ All in the model's millimetres; `dims.js` and `band.js` carry the rest line by l
   screw (12 half) or a flat pin (6 half) at the end nearer the case and a dome at the other: these are the removable ones. A link is 3.0 to
   3.25 thick, its rivets 7.0 apart, the domes 1.8 to 2.0 across.
 - **Monochrome opaline picture 8** (the back), unwrapped along an ellipse fitted to its fine circle: fine circle 11.7, lettered ring to 14.25, teeth
-  16.5 to 17.3 (they lie deeper, so read small), about 146 teeth.
+  16.0 to 17.5 (they lie deeper, so read small). The teeth were counted by phase along the clear three quarters of the ring: 144 fits best, 142 to
+  146 nearly as well.
 
 ## Colours
 
