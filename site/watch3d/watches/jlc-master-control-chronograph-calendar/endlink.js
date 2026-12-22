@@ -57,6 +57,9 @@ export function buildEndlinks({ F, report }) {
     bin.put('polished', turned(0.42, 0.42, 0.6, z - 0.2)); bin.put('polished', turned(0.7, 0.62, 0.42, z - 0.62)); bin.put('polished', turned(0.62, 0.7, 0.1, z - 0.88));
     const cut = new THREE.BoxGeometry(0.16, 1.2, 0.05); cut.rotateZ(-0.35); cut.translate(x, 20.45, z - 0.925); bin.put('shadow', cut);
   }
+  // The ears that hook under the lugs from behind. [R] back picture: x 11.1, y 17.4 to 18.9; their height off the lug [E].
+  const ear = [lineRun('polished', [18.9, -2.98], [18.9, -2.2]), lineRun('shadow', [18.9, -2.2], [17.4, -2.2]), lineRun('polished', [17.4, -2.2], [17.4, -2.98]), lineRun('brushed', [17.4, -2.98], [18.9, -2.98], { edgeMat: 'polished' })];
+  for (const s of [1, -1]) bin.add(push(ear, Math.min(s * 9.1, s * 11.1), Math.max(s * 9.1, s * 11.1), { edge: 0.16, cap: 'polished', jitter: 0.4 }));
   if (Math.abs(top.end[0] - 22.04) > 0.6) report.warnings.push(`endlinks: the wing ends at ${top.end[0].toFixed(2)}, away from the lug's line`);
   bothHalves(group, bin.meshes(F, 'end link'));
   return { group };
