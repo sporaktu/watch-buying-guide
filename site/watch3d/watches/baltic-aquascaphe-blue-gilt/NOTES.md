@@ -63,10 +63,10 @@ Only the beads-of-rice bracelet. Baltic also sells the watch on a rubber strap (
 
 | Part | Material | Glow, as given to the kit | Strength | Source |
 |---|---|---|---|---|
-| 12, dots, 3/6/9, hands | `F.lume` | `#7bc482` | 0.36 | Baltic's night picture of this watch |
-| Bezel triangle, dots, figures | `F.lumeBezel` | `#7bc482` | 0.36 | the same picture |
+| 12, dots, 3/6/9, hands | `F.lume` | `#7fca70` | 0.36 | Baltic's night picture of this watch |
+| Bezel triangle, dots, figures | `F.lumeBezel` | `#7fca70` | 0.36 | the same picture |
 
-The kit's glow adds light and yellow to the colour it is given; `#7bc482` comes out as (121,215,106), Baltic's own middle value.
+The kit's glow adds light and yellow to the colour it is given; `#7fca70` comes out as (121,215,106), Baltic's own middle value.
 The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on the watch or here.
 
 ## Tricks, stated
@@ -79,7 +79,6 @@ The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on th
 - The engraving of the back is a tinted sheet of steel 0.004 mm above the face, with a dark edge and a bright lip.
 - The gilt reflections in the insert's edges are drawn shapes. The real insert really mirrors them.
 - The bezel is pressed and dragged on an unseen ring over its teeth.
-
 - **Beads in the display case**: that room is dark with small lamps, and a bead's round top mirrored mostly the dark between them. There
   only, the beads get a broad soft light from in front, written into their material (`TENT` in `bracelet.js`).
 
@@ -110,3 +109,18 @@ The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on th
 
 - The rubber strap and the flat-link bracelet.
 - The clasp does not open, and the crown does not unscrew.
+
+## Measures
+
+Against Baltic's own pictures, each brought to one scale:
+
+| What | How close the model comes |
+| --- | --- |
+| Front from 180 mm: half-widths at nine heights, crown included | within 3% |
+| Crystal's outline below its top, 8 to 14 mm out (0.10 to 1.11 mm on the picture) | within 0.12 mm |
+| Dial blue at 95 points, front, original light | 6 of 255 off in the middle case, 14 at nine in ten, 26 at most |
+| Insert blue, the same way | 2, 8 and 9 of 255 |
+| Night glow inside the shapes: Baltic's picture (129,224,115) | GLOWGLOW |
+| Counts: links on each half, bezel teeth, crown teeth | 8 and 10, 90, 31: the same |
+
+The bracelet is 146.2 mm round. No joint bends more than 13 degrees.

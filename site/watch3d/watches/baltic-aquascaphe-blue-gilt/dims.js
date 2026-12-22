@@ -50,7 +50,7 @@ const UNDER = curve([[0, 0], [13, 0], [15, -0.04], [17.2, -0.2], [19.8, -0.68], 
 export const edgeZ = (y) => EDGE(Math.abs(y));
 export const underZ = (y) => UNDER(Math.abs(y));
 export const topZ = (x, y) => edgeZ(y) + D.topLean * Math.max(0, flankX(y) - Math.abs(x));
-/** The crystal's outer skin. [R] fitted to the clear edge of side.png: within 0.04 mm from 8 to 14 mm out (0.19 down at 10, 1.1 at 14) */
+/** The crystal's outer skin. [R] fitted to the clear edge of side.png: measured in the same way it comes out up to 0.12 mm lower than there from 8 to 14 mm out */
 export const glassZ = (r) => D.glassZ0 + (D.apexZ - D.glassZ0) * (1 - Math.min(1, r / D.glassR) ** 4.9) ** 0.7;
 
 // ---- the end link: its top runs on from the lugs' inner edges and rolls down at the far end
