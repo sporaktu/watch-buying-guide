@@ -8,10 +8,10 @@ export const COL = {
   gilt: 0xe2be97,        // hands, applied markers' rings: a pale rose gold (blue 0.6 of red, as in the maker's pictures)
   // Print, each set so that it shows the colour it has in the maker's front picture: the fine lettering is painted paler
   // than the large, because a thin stroke loses light to the black round it.
-  printTrack: '#e6c89a', // minute track, round ring and strokes: gilt
+  printTrack: '#f2d1a0', // minute track, round ring and strokes: gilt
   printBlock: '#d3b084', // the wide hour blocks: gilt
-  printLogo: '#e8cfa2',  // shield, TUDOR and GENEVE: warm cream
-  printText: '#fbdcaa',  // GMT, MASTER CHRONOMETER and SWISS MADE: warm cream
+  printLogo: '#f3d6a5',  // shield, TUDOR and GENEVE: warm cream
+  printText: '#ffdaa8',  // GMT, MASTER CHRONOMETER and SWISS MADE: warm cream
   bezelPrint: '#cfa87c', // numerals, dots and triangle on the insert
   dial: '#0c0e12',       // charcoal black
   bezelBlack: '#0e0f12', // insert from 18 through 24 to 6
