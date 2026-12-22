@@ -1,8 +1,9 @@
 # Breitling Navitimer B01 Chronograph 41, blue and cream: notes
 
 Two parts. The first covers the head and the bracelet, rebuilt on 2026-12-21 on branch `sporaktu/navitimer-rework`
-because the watch looked flat. The second, "The movement behind the back", is the notes of 2026-12-10 on the calibre
-and the case back, which this rework left alone.
+because the watch looked flat, and finished on 2026-12-22 with the real clasp, polished steel that stays light, and the
+case back's outline. The second, "The movement behind the back", is the notes of 2026-12-10 on the calibre and the case
+back's wording, which this rework left alone.
 
 # The rework of 2026-12-21
 
@@ -43,16 +44,23 @@ Seen beside the photographs, in order of how much each one cost:
 - `dims.js`: new figures, and `checkDims()`, which puts a line in the report's warnings when parts would collide.
 - `bracelet.js`, new: links 8 mm long and curved along their length, where the first build had flat 3 mm ones. The three
   polished rows sit half a link out of step with the four brushed ones, and the end link's polished fingers hold the
-  first pin. Slotted screws show on the crown side only, because no picture shows the other flank clearly. The
-  butterfly clasp keeps its plain full-width cover; the real one has a smaller centre plate over the five inner rows
-  and a script B, which are left off. Eight brushed links a half, where Breitling's picture seems to show seven.
-- `back.js` and `movement.js`: untouched.
+  first pin. Slotted screws show on the crown side only, because no picture shows the other flank clearly. Seven
+  brushed links a half, as on Breitling's rolled-up picture.
+- The butterfly clasp, measured on Fratello's and aBlogtoWatch's pictures, each laid straight on a millimetre grid: the
+  two outer rows run on as bars to a seam in the middle, and a polished plate, 8.9 mm along the bracelet and 12.1
+  across, stands over the five inner rows with the script B engraved in it, its top toward the crown. Two brushed release
+  buttons on the flanks, polished blades underneath.
+- `emblem.js`, new: the script B as two pen strokes, for the clasp (engraved) and the crown (raised).
+- `finish.js`, new: polished steel that never goes black in the display case (see Tricks).
+- `back.js`: the ring has the real back's twelve flats, where it had six notches, and the two small jets near 5 o'clock.
+  `movement.js`: untouched.
 
 ## Wording on the watch
 
 BREITLING, 1884, NAVITIMER, MPH, KM, NAUT., STAT., SWISS, MADE: all printed, spelled and placed as in Breitling's front
 picture. The wings carry no letters. The crown carries the script B, set with its top toward 12 (a real crown stops at
-any angle). The case back is described in the second part.
+any angle), and the clasp's plate the same letter, engraved. The real clasp also has BREITLING on a blade that shows only
+when it is open; this clasp does not open, so that is left off. The case back is described in the second part.
 
 ## Behaviour
 
@@ -84,6 +92,14 @@ bars changed with the rework (a block at the outer end, not a strip along the ba
   and the steps of the shadow map showed on them.
 - **The hands' faces fall by 13 degrees.** At 22 the minute hand's left face threw the main lamp straight at the front
   view at ten past ten, and the whole hand went white.
+- **Polished steel has a dim room of its own in the display case** (`finish.js`). A flat polished face shows one small
+  patch of the room, and the case is a dark room with small lamps, so the polished links, the crown's cap and the ends of
+  the pushers read 18 to 25 of 255, against 11 for the page behind them. Under the case's lamps they now also reflect slow
+  bands of grey. It follows the lamps down at night, and is off in the original light and on the wrist.
+- **The clasp's B is laid on the plate, not cut into it:** a frosted floor between two dark edges whose normals lean in.
+- **The plate is flat but its normals fan out by 4 degrees,** so that light runs over it instead of filling it at once.
+- **The dark fillers between the rows are in short pieces that share no corner,** so the wrist view can tell link from
+  link. Joined up, they made it take the bracelet for a strap and stretch it.
 - **The lugs' polished faces swell by 0.05 to 0.07 mm,** so that a reflection runs along them.
 - **The slide rule ring has a quarter of a normal sheen.** At 4 o'clock it climbs toward the main lamp, and at full
   strength the shine turned the black figures from 13 to 17 grey (ink 88 of 255 in the display case, now 52).
@@ -93,7 +109,8 @@ bars changed with the rework (a block at the outer end, not a strip along the ba
 
 The slope of the ring, all heights (sub-dials 0.22 and 0.42 mm deep, bars 0.64 high, the stack of hands), the depth of
 the crystal's edge, and how much lower the grooved middle of a sub-dial lies than its track. No source gives them. They
-were chosen from slanted press pictures. The cream is warmer than the real silver-white.
+were chosen from slanted press pictures. The cream is warmer than the real silver-white. On the clasp: how far the plate
+stands over the rows (0.3 mm), the rounding of its edge, and the shape of the blades underneath.
 
 ## Measures
 
@@ -275,9 +292,8 @@ moving part is one small group.
 - **Not every jewel.** 47 is the calibre's count; most are out of sight. The model shows the ones Breitling's
   picture shows: eight in the bridge, and those at the escapement, the balance, the chronograph plate, the block
   at 9 o'clock and the rotor's hub. It does not claim a count.
-- **The ring still has six notches**, which the real back does not have (its outline has twelve flats and no
-  notches). They were left so that the side view does not change in this branch. The serial number and the small
-  wing mark at 5 o'clock are left off.
+- **The serial number at 6 o'clock is left off,** because each watch has its own. The six notches the ring had here at
+  first, and the missing wing mark, were put right on 2026-12-22 (first part).
 - **The balance is plain:** no timing weights or poising marks on the rim, a flat hairspring, and the shock
   spring is a ring and not the real clover shape. The regulator is a collar and a pointer, without its scale.
 - **The chronograph is a show, not a mechanism.** The vertical clutch is out of sight on the real watch and is

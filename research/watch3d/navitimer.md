@@ -56,5 +56,7 @@ Everything below is [R], in millimetres, off the front picture at 23.27 pixels a
 - **Hands:** hour to 9.0 and minute to 13.05, roof-shaped with lume set in, no tails. Red needle to 13.75 with a steel hub and a steel arrow for a counterweight. Steel sub-dial hands to 4.45. Heights **[E]**.
 - **Bezel:** 56 scallops, by frequency analysis of the outline (peak at 56, then 112 and 168); one is centred on 12 and one on 3. Each is a satin hollow about 0.5 deep and half the 2.30 pitch wide, between polished flats.
 - **Lugs:** tip at y 23.1. Polished top, a broad polished bevel that widens toward the tip, brushed flank, polished end (Fratello and aBlogtoWatch macros).
+- **Clasp** (Fratello's and aBlogtoWatch's pictures of the closed clasp, laid straight; the scale is the five inner rows, 12.1): plate 8.9 along the bracelet by 12.1 across; script B in it 5.9 wide by 5.6 high, engraved, top toward the crown; outer bars 10.4 to 10.7 a half with a 0.3 seam; a 0.45 step at the plate's 12 o'clock end; release buttons about 8.3 long and 0.9 proud.
+- **Case back ring**: twelve flats, no notches; two small jets near 5 o'clock (aBlogtoWatch's and Fratello's backs).
 - **Crown** r 3.45 with about 24 pointed teeth and a raised script B on the cap. **Pushers** 29.7 degrees off 3 o'clock, brushed barrel r 1.85, polished end.
 - **Bracelet:** seven rows, 1, 3, 5 and 7 brushed, 2, 4 and 6 polished and half a link out of step; links rounded across and along; about 8 mm a link.
