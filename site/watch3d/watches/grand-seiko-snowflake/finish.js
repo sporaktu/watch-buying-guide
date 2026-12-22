@@ -41,15 +41,18 @@ function sky(renderer) {
         vec3 d = normalize( vDir );
         float el = degrees( asin( clamp( d.z, -1.0, 1.0 ) ) );            // height over the dial's plane
         float az = degrees( atan( d.y, d.x ) );                          // from 3 o'clock, anticlockwise
-        float v = 0.34 + 0.34 * smoothstep( -0.2, 0.55, d.z ) + 0.22 * smoothstep( -0.7, 0.8, d.y ) + 0.28 * smoothstep( -0.1, -0.8, d.z );
+        float v = 0.56 + 0.26 * smoothstep( -0.2, 0.55, d.z ) + 0.22 * smoothstep( -0.7, 0.8, d.y ) + 0.28 * ( 1.0 - smoothstep( -0.8, -0.1, d.z ) );
         v += 1.15 * glow( d, vec3( -0.5, 0.62, 0.62 ), 0.28, 0.62 );      // window, upper left
         v += 0.75 * glow( d, vec3( 0.8, 0.12, 0.55 ), 0.22, 0.5 );        // second window, right
         v += 0.5 * glow( d, vec3( 0.05, -0.85, 0.5 ), 0.25, 0.6 );        // light table, below
         v += 0.8 * glow( d, vec3( -0.3, 0.5, -0.8 ), 0.3, 0.7 );          // and one behind, for the back
         v += 0.35 * glow( d, vec3( 0.6, -0.4, -0.7 ), 0.3, 0.7 );
         v = mix( v, 0.11, 0.85 * line( el, 13.0, 1.6 ) );                 // the horizon's edge
-        v = mix( v, 0.14, 0.7 * line( abs( az ), 118.0, 1.5 ) * smoothstep( 80.0, 60.0, abs( el ) ) );
-        v = mix( v, 0.14, 0.7 * line( abs( az ), 52.0, 1.5 ) * smoothstep( 80.0, 60.0, abs( el ) ) );
+        float low = ( 1.0 - smoothstep( 42.0, 62.0, el ) ) * smoothstep( -80.0, -60.0, el );
+        v = mix( v, 0.09, 0.92 * line( az, 36.0, 4.5 ) * low );           // two broad dark bars, as in the maker's front picture:
+        v = mix( v, 0.09, 0.92 * line( az, -146.0, 5.5 ) * low );         // one side of the bezel up right, the other down left
+        v = mix( v, 0.16, 0.7 * line( az, 122.0, 1.2 ) * low );
+        v = mix( v, 0.16, 0.7 * line( az, -58.0, 1.2 ) * low );
         gl_FragColor = vec4( vec3( v ), 1.0 );
       }`,
   });
@@ -76,7 +79,7 @@ function toned(m, tone, key, least = 0) {
   m.customProgramCacheKey = () => `snowflake ${key} ${least}`;
   return m;
 }
-const TI = [1.014, 1.0, 0.966], RH = [1.0, 1.0, 1.0];
+const TI = [1.012, 1.0, 0.97], RH = [1.0, 1.0, 1.0];
 
 /** Call once in build(). F.dispose() frees the room. */
 export function makeFinish(M, renderer) {

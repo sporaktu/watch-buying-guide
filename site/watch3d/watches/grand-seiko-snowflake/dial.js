@@ -240,7 +240,7 @@ export function buildDial({ F, renderer, report }) {
   add(plateGeo(maps.swell, [fan, windowHole]), snow, 'snow');
   out.push(map, maps.normal, maps.sky);
 
-  const satin = new THREE.MeshPhysicalMaterial({ color: 0xe3e5e7, roughness: 0.36, metalness: 0.35, specularIntensity: 0.9, side: THREE.DoubleSide });
+  const satin = new THREE.MeshPhysicalMaterial({ color: 0xb9bbbe, roughness: 0.36, metalness: 0.35, specularIntensity: 0.9, side: THREE.DoubleSide });
   add(merge([fanFloor(fan), fanWall(fan, fanIn)]), satin, 'power reserve floor');
 
   const block = (deg, r) => xform(bevelPlate(roundPoly([[-0.525, -0.2], [0.525, -0.2], [0.525, 0.2], [-0.525, 0.2]], 0.07, 3), FLOOR - 0.12, FLOOR + 0.3, 0.05), { rz: deg * RAD, t: [D.prX + r * Math.cos(deg * RAD), D.prY + r * Math.sin(deg * RAD), 0] });
