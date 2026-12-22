@@ -207,8 +207,8 @@ function middle(out) {
 const FL = { in: { half: 0.19, deep: 0.2 }, out: { half: 0.345, deep: 0.43 }, floor: 0.03 };   // [E] off the pictures: they widen outwards
 const CROWN_L = D.crownX1 - D.crownX0, SHOULDER = 1.98, SHOULDER_R = 2.5;
 const FACE_R = 2.2, EDGE_R = 2.14, DOME = 0.05;
-const CROSS = 3.4, RELIEF = 0.13, ARM_DIP = 0.035;      // [R] the cross 3.4 to 3.5 over its arms on the side picture; heights [E]
-const LINE_OUT = 0.085, LINE_IN = 0.06;                 // [E] the raised line's foot outside and inside the cross's outline
+const CROSS = 3.4, RELIEF = 0.16, ARM_DIP = 0.045;      // [R] the cross 3.4 to 3.5 over its arms on the side picture; heights [E]
+const LINE_OUT = 0.11, LINE_IN = 0.07;                  // [E] the raised line's foot outside and inside the cross's outline
 
 /** Largest radius the crown's turned blank has at z. */
 function blank(z) {
@@ -232,11 +232,21 @@ function flutes() {
         for (let i = 0; i < 26; i++) { const m = (lo + hi) / 2; if (blank(m) >= Math.hypot(...at(u, m))) lo = m; else hi = m; }
         return lo;
       };
-      const put = (nz, zAt, onBlank) => list.push(gridGeo(nu + 1, nz + 1, (i, j, o) => {
+      const put = (nz, zAt, onBlank) => { const g = gridGeo(nu + 1, nz + 1, (i, j, o) => {
         const u = i / nu, z = zAt(u, j / nz); let [x, y] = at(u, z);
         if (onBlank) { const f = Math.min(blank(z), 9) / Math.hypot(x, y); x *= f; y *= f; }
         o[0] = x * c - y * s; o[1] = x * s + y * c; o[2] = z;
-      }, (i, j, o) => { o[0] = i / nu; o[1] = j / nz; }));
+      }, (i, j, o) => { o[0] = i / nu; o[1] = j / nz; });
+        if (onBlank) {                                  // one turned surface, whichever facet it is cut from
+          const X = g.attributes.position, h = 2e-3;
+          for (let v = 0; v < X.count; v++) {
+            const x = X.getX(v), y = X.getY(v), z = X.getZ(v), a = Math.max(0, z - h), b = Math.min(CROWN_L, z + h), q = Math.hypot(x, y);
+            const f = (blank(b) - blank(a)) / (b - a), l = Math.hypot(1, f);
+            g.attributes.normal.setXYZ(v, x / q / l, y / q / l, -f / l);
+          }
+        }
+        list.push(g);
+      };
       const z0 = (u) => meet(u, 1, 0), z1 = (u) => meet(u, 1, CROWN_L);
       put(6, (u, v) => mix(z0(u), z1(u), v), false);
       put(2, (u, v) => z0(u) * v, true);
@@ -245,22 +255,21 @@ function flutes() {
   }
   return merge(list);
 }
-/** The outline moved outwards by `d` (inwards when negative), corners mitred but never carried further than `most`. */
-function offset(P, d, most = 0.2) {
+/** The outline moved outwards by `d` (inwards when negative), corners mitred. Sharp tips are drawn in evenly, so that at LINE_OUT none reaches further than `most`. */
+function offset(P, d, most = 0.24) {
   return P.map((p, i) => {
     const a = P[(i + P.length - 1) % P.length], b = P[(i + 1) % P.length];
     const n = (u, v) => { const x = v[0] - u[0], y = v[1] - u[1], l = Math.hypot(x, y); return [y / l, -x / l]; };
     const m = n(a, p), q = n(p, b), k = 1 / (1 + m[0] * q[0] + m[1] * q[1]);
-    const x = (m[0] + q[0]) * k * d, y = (m[1] + q[1]) * k * d, f = Math.min(1, most / (Math.hypot(x, y) || 1));
+    const x = (m[0] + q[0]) * k, y = (m[1] + q[1]) * k, f = d * (d > 0 ? Math.min(1, most / (Math.hypot(x, y) * LINE_OUT)) : 1);
     return [p[0] + x * f, p[1] + y * f];
   });
 }
 /** The cap's domed face with the cross embossed on it. The mesh follows the cross's own edges, so they stay clean at any distance. */
 function capFace(rim) {
-  const P = crossOutline(CROSS), CUT = 8;
+  const P = crossOutline(CROSS);         // straight edges are never cut up: points in a line make sliver triangles
   const dome = (x, y) => rim + DOME * (1 - (x * x + y * y) / (FACE_R * FACE_R));
   const tilt = (x, y) => [2 * DOME * x / (FACE_R * FACE_R), 2 * DOME * y / (FACE_R * FACE_R)];
-  const cut = (Q) => Q.flatMap((p, i) => { const q = Q[(i + 1) % Q.length]; return range(0, 1, CUT).slice(0, -1).map(t => [mix(p[0], q[0], t), mix(p[1], q[1], t)]); });
   const list = [];
   const flat = (outer, holes, lift) => {
     const V = (Q) => Q.map(q => new THREE.Vector2(q[0], q[1])), pts = [outer, ...holes].flat(), pos = [], nor = [], idx = [];
@@ -282,22 +291,22 @@ function capFace(rim) {
   const ws = range(0, 1, 16), loops = ws.map(w => offset(P, mix(LINE_OUT, -LINE_IN, w)));
   for (let e = 0; e < P.length; e++) {
     const a = P[e], b = P[(e + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), out = [(b[1] - a[1]) / L, -(b[0] - a[0]) / L];
-    const g = gridGeo(ws.length, CUT + 1, (i, j, o) => {
+    const g = gridGeo(ws.length, 2, (i, j, o) => {
       const p = loops[i][e], q = loops[i][(e + 1) % P.length];
-      o[0] = mix(p[0], q[0], j / CUT); o[1] = mix(p[1], q[1], j / CUT); o[2] = dome(o[0], o[1]) + height(ws[i]);
+      o[0] = mix(p[0], q[0], j); o[1] = mix(p[1], q[1], j); o[2] = dome(o[0], o[1]) + height(ws[i]);
     }, (i, j, o) => { o[0] = i; o[1] = j; }, { flip: true });
     const X = g.attributes.position, N = g.attributes.normal;
     for (let i = 0; i < ws.length; i++) {
       const h = 1e-3, w0 = Math.max(0, ws[i] - h), w1 = Math.min(1, ws[i] + h), slope = (height(w1) - height(w0)) / ((w1 - w0) * (LINE_OUT + LINE_IN));
-      for (let j = 0; j <= CUT; j++) {
-        const k = i * (CUT + 1) + j, t = tilt(X.getX(k), X.getY(k)), nx = t[0] + out[0] * slope, ny = t[1] + out[1] * slope, l = Math.hypot(nx, ny, 1);
+      for (let j = 0; j < 2; j++) {
+        const k = i * 2 + j, t = tilt(X.getX(k), X.getY(k)), nx = t[0] + out[0] * slope, ny = t[1] + out[1] * slope, l = Math.hypot(nx, ny, 1);
         N.setXYZ(k, nx / l, ny / l, 1 / l);
       }
     }
     list.push(g);
   }
-  flat(range(0, TAU, 160).slice(0, -1).map(a => [EDGE_R * Math.cos(a), EDGE_R * Math.sin(a)]), [cut(loops[0])], 0);
-  flat(cut(loops[loops.length - 1]), [], RELIEF - ARM_DIP);
+  flat(range(0, TAU, 160).slice(0, -1).map(a => [EDGE_R * Math.cos(a), EDGE_R * Math.sin(a)]), [loops[0]], 0);
+  flat(loops[loops.length - 1], [], RELIEF - ARM_DIP);
   return merge(list);
 }
 function crown(M) {

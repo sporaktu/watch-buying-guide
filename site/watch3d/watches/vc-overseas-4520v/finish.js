@@ -8,7 +8,7 @@ export const COL = {
   sun: 0x00469a,        // the sunburst where the light catches it; it falls to 0x003168 and near black away from it
   sunDeep: 0x002c62,
   track: 0x003a78,      // the sunken circular-satin minutes track
-  velvet: 0x0f5799,     // the matte flange that carries the seconds
+  velvet: 0x0c4a86,     // the matte flange that carries the seconds
   print: 0xe9eef4,      // white print, a little cool
   date: 0xf1f1ee,       // the date disc
   ink: 0x16171a,        // the date's figures
@@ -28,7 +28,7 @@ export function makeFinish(M) {
     color: COL.sun, metalness: 0.72, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.18, envMapIntensity: 0.9,
   });
   F.track = new THREE.MeshPhysicalMaterial({ color: COL.track, metalness: 0.7, roughness: 0.38, clearcoat: 0.2, clearcoatRoughness: 0.25, envMapIntensity: 0.85 });
-  F.velvet = new THREE.MeshPhysicalMaterial({ color: COL.velvet, metalness: 0.05, roughness: 0.82, specularIntensity: 0.35 });
+  F.velvet = new THREE.MeshPhysicalMaterial({ color: COL.velvet, metalness: 0.05, roughness: 0.9, specularIntensity: 0.16 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.6 });
   F.date = new THREE.MeshStandardMaterial({ color: COL.date, metalness: 0, roughness: 0.7 });
   F.ink = new THREE.MeshStandardMaterial({ color: COL.ink, metalness: 0, roughness: 0.6 });

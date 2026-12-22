@@ -194,8 +194,8 @@ function linkGeometry(S, out) {
 
     // --- faces down the joints
     const edgeAt = (y) => { const r = rb(y); return [...strip.map(q => [X(y) - B.edge * (1 - q[0]), y, body(y) - EDGE_DROP * q[1]]), ...ROUND.map(a => [X(y) - r * (1 - Math.cos(a)), y, under(y) + r * (1 - Math.sin(a))])]; };
-    brushed.push(plate([S.R, ...edgeAt(Y0), [XT, Y0, under(Y0)]].map(m), [0, -1, 0], u0, { alongZ: true, grey: deep(top(Y0), 0.13, 0.02, 1.2) }));
-    brushed.push(plate([[XR, Y1, body(Y1)], ...edgeAt(Y1), [XR, Y1, under(Y1)]].map(m), [0, 1, 0], u0, { alongZ: true, grey: deep(body(Y1), 0.17, 0.02, 1.2) }));
+    brushed.push(plate([S.R, ...edgeAt(Y0), [XT, Y0, under(Y0)]].map(m), [0, -1, 0], u0, { alongZ: true, grey: deep(top(Y0), 0.07, 0.01, 1.2) }));
+    brushed.push(plate([[XR, Y1, body(Y1)], ...edgeAt(Y1), [XR, Y1, under(Y1)]].map(m), [0, 1, 0], u0, { alongZ: true, grey: deep(body(Y1), 0.10, 0.01, 1.2) }));
     // the tab's side, up to the facet's lower edge
     const tz = (y) => (y < 0 ? -DOWN * Math.sqrt(Math.max(0, 1 - (y / YT) ** 2)) : -DOWN);
     const tabLow = [90, 75, 60, 45, 30, 15, 0].map(a => YT * Math.sin(a * Math.PI / 180));
@@ -216,8 +216,9 @@ function linkGeometry(S, out) {
   brushed.push(sheet(mid.length, 2, (i, j) => [(j ? 1 : -1) * XT, mid[i][0], i === mid.length - 1 ? under(YR) : mid[i][1]], [0, 0, -1], u0, { grey: (p) => 0.92 * clamp((p[1] - YT + 0.1) / 1.0, 0.12) }));
   for (const s of [1, -1]) brushed.push(plate([[s * XT, Y0, -DOWN], [s * XT, Y0, under(Y0)], ...ROWS_UNDER.filter(y => y > Y0 && y <= Y0 + FOOT + 1e-6).map(y => [s * XT, y, under(y)])], [s, 0, 0], u0, { grey: 0.4 }));
   // tab's end face and the recess's back wall
-  brushed.push(plate([[-XT, YT, top(S.yE) - TAB_R], [XT, YT, top(S.yE) - TAB_R], [XT, YT, 0], [-XT, YT, 0]], [0, -1, 0], u0, { alongZ: true, grey: deep(top(YT), 0.18, 0.02, 1.0) }));
-  brushed.push(plate([[-XR, YR, bridge(yL) - LIP], [XR, YR, bridge(yL) - LIP], [XR, YR, under(YR)], [-XR, YR, under(YR)]], [0, 1, 0], u0, { alongZ: true, grey: deep(bridge(yL), 0.12, 0.02, 0.8) }));
+  const zE = top(S.yE) - TAB_R;
+  for (const [a, b] of [[zE, zE - 0.3], [zE - 0.3, 0]]) brushed.push(plate([[-XT, YT, a], [XT, YT, a], [XT, YT, b], [-XT, YT, b]], [0, -1, 0], u0, { alongZ: true, grey: deep(zE, 0.17, 0.015, 0.3) }));
+  brushed.push(plate([[-XR, YR, bridge(yL) - LIP], [XR, YR, bridge(yL) - LIP], [XR, YR, under(YR)], [-XR, YR, under(YR)]], [0, 1, 0], u0, { alongZ: true, grey: deep(bridge(yL) - 0.1, 0.12, 0.015, 0.4) }));
 
   // --- dark steel buried in both links across each joint, so no light comes through at any angle: from this link's near
   // face into the link before (inside its round end), and from this link's recess into the next tab

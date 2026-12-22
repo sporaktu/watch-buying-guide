@@ -177,9 +177,10 @@ function carve(aniso) {
   x.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K);
   x.filter = 'blur(2.6px)';
   x.fillStyle = '#fff'; x.strokeStyle = '#fff';
-  const type = { t: 0.125, w: 0.5, round: true, inward: true };
-  arcText(x, 'VACHERON', 10.75, 180 + 31.0, 1.22, { ...type, span: 41 });
-  arcText(x, 'CONSTANTIN', 10.75, 180 - 30.8, 1.22, { ...type, span: 45.5 });
+  const type = { t: 0.115, w: 0.5, round: true, inward: true };
+  arcText(x, 'VACHERON', 10.75, 180 + 28.9, 1.22, { ...type, span: 43.2 });
+  arcText(x, 'CONSTANTIN', 10.75, 180 - 30.1, 1.22, { ...type, span: 45.8 });
+  cross(x, 0, -10.92, 1.68);   // its shadow and its foot: the cross itself is cut as facets
   const ink = x.getImageData(0, 0, W, H).data;
   // two layers of smooth noise
   const rnd = rng(5100), layer = (cell) => {
@@ -190,13 +191,13 @@ function carve(aniso) {
       const k = j * nx + i; return (v[k] * (1 - f) + v[k + 1] * f) * (1 - g) + (v[k + nx] * (1 - f) + v[k + nx + 1] * f) * g;
     };
   };
-  const big = layer(0.15 * K), mid = layer(0.085 * K), fine = layer(0.05 * K);
+  const big = layer(0.115 * K), mid = layer(0.06 * K), fine = layer(0.028 * K);
   const h = new Float32Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const X = X0 + i / K, Y = Y0 + j / K, r = Math.hypot(X, Y), k = j * W + i;
     const coarse = (Y < 0 && r > GRAIN_R0 && r < GRAIN_R1) || (r > 3.9 && r < 4.12);
-    let v = 0.007 * fine(i, j);
-    if (coarse) { const s = 0.55 * big(i, j) + 0.45 * mid(i, j); v += 0.085 * Math.min(1, Math.max(0, (s - 0.3) / 0.42)); }
+    let v = 0.0034 * fine(i, j);
+    if (coarse) { const s = 0.55 * big(i, j) + 0.45 * mid(i, j); v += 0.04 * Math.min(1, Math.max(0, (s - 0.25) / 0.5)); }
     h[k] = v + 0.1 * ink[k * 4] / 255;
   }
   const N = new Uint8Array(W * H * 4), w2 = W >> 1, h2 = H >> 1, S = new Uint8Array(w2 * h2 * 4);
@@ -208,7 +209,7 @@ function carve(aniso) {
   for (let j = 0; j < h2; j++) for (let i = 0; i < w2; i++) {
     const k = 2 * j * W + 2 * i, X = X0 + 2 * i / K, Y = Y0 + 2 * j / K, r = Math.hypot(X, Y);
     let s = 1;
-    if (Y < 0 && r > GRAIN_R0 && r < GRAIN_R1) s = 0.66 + 0.34 * Math.min(1, h[k] / 0.07);
+    if (Y < 0 && r > GRAIN_R0 && r < GRAIN_R1) s = 0.72 + 0.28 * Math.min(1, h[k] / 0.032);
     const up = Math.min(H - 1, 2 * j + 7), lf = Math.max(0, 2 * i - 7), cast = ink[(up * W + lf) * 4] / 255 - ink[k * 4] / 255;
     if (cast > 0) s *= 1 - 0.42 * cast;
     const q = (j * w2 + i) * 4; S[q] = S[q + 1] = S[q + 2] = 255 * s; S[q + 3] = 255;
@@ -255,7 +256,7 @@ function outward(t, u, base) {
 
 /** The raised cross between the two words: each arm a shallow roof. */
 function raisedCross(at, span) {
-  const o = crossOutline(span), z0 = Z.field - 0.03, lip = Z.field + 0.05, top = Z.field + 0.16, tris = [];
+  const o = crossOutline(span), z0 = Z.field - 0.03, lip = Z.field + 0.105, top = Z.field + 0.175, tris = [];
   const p = (q, z) => [at[0] + q[0], at[1] + q[1], z];
   for (let i = 0; i < 4; i++) {
     const [tr, notch, tl, root] = o.slice(i * 4, i * 4 + 4), before = o[(i * 4 + 15) % 16], c = p([0, 0], top), n = p(notch, top - 0.05);
@@ -267,7 +268,11 @@ function raisedCross(at, span) {
   return facets(tris);
 }
 
-function buildRotor({ F, K, aniso, own }) {
+// The 22k gold as this studio shows it. NOT IN DIMS: finish.js's COL.gold is the colour read off the lit field in the
+// picture; as a metal's own colour it is multiplied by the room and comes out a deep orange, so the rotor's copies are paler.
+const GOLD = 0xe3bf88;
+
+function buildRotor({ F, K, mats, aniso, own }) {
   const g = new THREE.Group(); g.name = 'rotor';
   const satin = [], polish = [], blast = [];
   const half = { phi0: Math.PI, phiLen: Math.PI, segs: 180 };
@@ -296,20 +301,20 @@ function buildRotor({ F, K, aniso, own }) {
   blast.push(planar(lathe([[[RIB_R, Z.field], [COLLAR_R - 0.05, Z.field]]], { segs: 160 })));
 
   // the compass points, the thin raised lines between them, the cross
-  const spikes = SPIKES.map(spike);
+  const spikes = [...SPIKES.map(spike), raisedCross([0, -10.92], 1.62)];
   for (const c of [22.5, 67.5, -22.5, -67.5]) for (const [r0, r1, turn] of [[5.8, 9.12, 180], [3.95, 5.42, 0]]) {
     const a = (90 - c - turn) * DEG, u = [Math.cos(a), Math.sin(a)], w = 0.085;
     const at = (r, s) => [r * u[0] - s * u[1], r * u[1] + s * u[0]];
     const l = plate([at(r0, -w), at(r1, -w), at(r1, w), at(r0, w)], { z0: Z.field - 0.02, z1: Z.field + 0.07, bevel: 0.055, steps: 1 });
     polish.push(l.top, l.edge);
   }
-  polish.push(raisedCross([0, -10.92], 1.62));
 
+  const gold = (m, rough) => { const c = own(m.clone()); c.color.set(GOLD); if (rough) c.roughness = rough; return c; };
   const map = carve(aniso);
-  const field = own(F.goldBlast.clone()); field.map = map.shade; field.normalMap = map.normal; field.normalScale = new THREE.Vector2(1, 1);
+  const field = gold(F.goldBlast); field.map = map.shade; field.normalMap = map.normal; field.normalScale = new THREE.Vector2(1, 1);
   own(map.normal); own(map.shade);
-  const point = own(F.goldPolish.clone()); point.roughness = 0.24;    // the points are satin-polished: they show a tone, not the room
-  g.add(mesh(join(satin), F.goldSatin, 'rotor-satin'), mesh(join(polish), F.goldPolish, 'rotor-polished'), mesh(join(blast), field, 'rotor-field'), mesh(join(spikes), point, 'rotor-spikes'));
+  const point = gold(F.goldPolish, 0.4);    // the points are satin-polished: they show a tone, not the room
+  g.add(mesh(join(satin), gold(F.goldSatin), 'rotor-satin'), mesh(join(polish), gold(F.goldPolish, 0.2), 'rotor-polished'), mesh(join(blast), field, 'rotor-field'), mesh(join(spikes), point, 'rotor-spikes'));
 
   // 22K, cut in the rim at its right-hand end: a small patch of its own so that the rim keeps its grain
   {
@@ -320,21 +325,21 @@ function buildRotor({ F, K, aniso, own }) {
     const q = new THREE.PlaneGeometry(2, 1, 1, 1), uv = q.attributes.uv, p = q.attributes.position;
     for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i), p.getY(i));
     const k = mesh(q, m, 'rotor-22K'), a = -8.2 * DEG;
-    k.position.set(13.42 * Math.cos(a), 13.42 * Math.sin(a), -1.028); k.rotation.z = a + Math.PI / 2; k.renderOrder = 3;
+    k.position.set(13.42 * Math.cos(a), 13.42 * Math.sin(a), -0.992); k.rotation.z = a + Math.PI / 2; k.renderOrder = 3;
     g.add(k);
   }
 
   // the steel bearing: a polished ring, a dark groove, a sunray disc held by three screws, a hole through the middle
-  const steel = [], dark = [];
+  const steel = [], dark = [], heads = [], slots = [];
   const at = [[90, 1.05, 33], [210, 1.15, -45], [330, 1.15, 57]].map(([d, r, s]) => [[r * Math.cos(d * DEG), r * Math.sin(d * DEG)], s]);
   const disc = plate(ringPts(2.1, 96), { holes: [ringPts(0.38, 24), ...at.map(([p]) => hole(p, 0.53, 28))], z0: -1.0, z1: -0.72, bevel: 0.05, holeBevel: 0.035 });
-  g.add(mesh(disc.top, own(K.sunburst({ rays: 700, color: 0xc6c8cb, roughness: 0.3, tone: 0.2 })), 'rotor-bearing'));
+  g.add(mesh(disc.top, own(K.sunburst({ rays: 700, color: 0xc6c8cb, roughness: 0.22, tone: 0.25, anisotropy: 0.95, glare: 1 })), 'rotor-bearing'));
   steel.push(disc.edge, lathe([[[2.6, -1.2], [2.6, -0.86], [2.55, -0.8]], [[2.55, -0.8], [2.42, -0.8]], [[2.42, -0.8], [2.4, -0.76]], [[2.4, -0.76], [2.28, -0.76]], [[2.28, -0.76], [2.24, -1.1]]], { segs: 160 }));
-  for (const [p, s] of at) { const q = screw(p, 0.49, -0.95, -0.69, s); steel.push(q.head); dark.push(q.slot); }
+  for (const [p, s] of at) { const q = screw(p, 0.49, -0.95, -0.69, s); heads.push(q.head); slots.push(q.slot); }
   const floor = new THREE.CircleGeometry(2.62, 64); floor.translate(0, 0, -1.02); dark.push(floor);
   const eye = jewel([0, 0], 0.36, -0.86);
   steel.push(eye.pivot);
-  g.add(mesh(join(steel), K.polished, 'rotor-steel'), mesh(join(dark), K.shadow, 'rotor-recesses'), mesh(clean(eye.stone), K.ruby, 'rotor-jewel'));
+  g.add(mesh(join(steel), K.polished, 'rotor-steel'), mesh(join(heads), mats.screw, 'rotor-screws'), mesh(join(slots), mats.slot, 'rotor-slots'), mesh(join(dark), K.shadow, 'rotor-recesses'), mesh(clean(eye.stone), K.ruby, 'rotor-jewel'));
   g.rotation.z = REST;
   return g;
 }
@@ -353,6 +358,23 @@ const sheet = (r, z, n = 96) => { const g = new THREE.CircleGeometry(r, n), p = 
 
 // ------------------------------------------------------------------------------------------ the movement
 
+/**
+ * The stripes in the maker's picture are lit from their left edge and fall away steadily to the next one. The kit's trough
+ * gives the edge; the studio's lamps are narrower than the photographer's, so the fall is helped along with a slope of tone.
+ */
+function sawtooth(m) {
+  const before = m.onBeforeCompile, key = m.customProgramCacheKey();
+  m.onBeforeCompile = shader => {
+    before(shader);
+    const line = 'diffuseColor.rgb *= finTone;';
+    if (!shader.fragmentShader.includes(line)) console.warn('movement: the stripes have lost their slope of tone');
+    shader.fragmentShader = shader.fragmentShader.replace(line,
+      `${line}\ndiffuseColor.rgb *= mix( 1.2, 0.86, fract( ( vFinP.x - ${STRIPE_X.toFixed(3)} ) / ${STRIPE.toFixed(3)} ) );`);
+  };
+  m.customProgramCacheKey = () => `${key}-sawtooth`;
+  return m;
+}
+
 /** Build calibre 5100, facing +Z. tick(date, dt, camera, parent): parent is the turned group the movement hangs in. */
 export async function buildMovement({ M, F, frozen, report }) {
   const aniso = M.maxAniso, K = makeFinishes(M), bin = [];
@@ -365,25 +387,26 @@ export async function buildMovement({ M, F, frozen, report }) {
   eng.x.fillStyle = '#ffffff'; eng.x.fillRect(-sheetHalf, -sheetHalf, 2 * sheetHalf, 2 * sheetHalf);
   paintBridges(eng.x);
   const mats = {
-    stripes: K.stripes({ width: STRIPE, angle: 90 * DEG, centre: [STRIPE_X, 0], dish: 0.16, color: 0xd3d5d8, roughness: 0.32, map: own(mmTexture(eng.c, true, aniso, sheetHalf)), engrave: 0.012 }),
+    stripes: sawtooth(K.stripes({ width: STRIPE, angle: 90 * DEG, centre: [STRIPE_X, 0], dish: 0.16, color: 0xd3d5d8, roughness: 0.36, map: own(mmTexture(eng.c, true, aniso, sheetHalf)), engrave: 0.003 })),
     shelf: K.grain({ color: 0x9b9da1, roughness: 0.38, centre: OC }),
     deck: K.grain({ color: 0x5d5f63, roughness: 0.46, centre: OC }),
-    perlage: K.perlage({ pitch: 0.75, spot: 0.62, dish: 0.03, color: 0x9a9ca0, roughness: 0.36 }),
+    perlage: K.perlage({ pitch: 0.75, spot: 0.62, dish: 0.012, color: 0x9a9ca0, roughness: 0.36 }),
     cock: K.brushed({ angle: -28 * DEG, color: 0xb9bbbf, roughness: 0.3 }),
-    snail: K.sunburst({ rays: 900, color: 0xb4b6ba, roughness: 0.34, centre: RATCHET, tone: 0.18 }),
+    screw: new THREE.MeshPhysicalMaterial({ color: 0xc9cbce, metalness: 1, roughness: 0.3 }),
+    slot: new THREE.MeshPhysicalMaterial({ color: 0x77797d, metalness: 1, roughness: 0.4, envMapIntensity: 0.7 }),
     steel: K.grain({ color: 0xbfc1c5 }),
     gilt: K.grain({ color: CALIBRE.gilt, roughness: 0.26 }),
-    black: new THREE.MeshPhysicalMaterial({ color: 0x1b1c1f, metalness: 1, roughness: 0.05 }),
-    ring: new THREE.MeshPhysicalMaterial({ color: 0x6d7075, metalness: 1, roughness: 0.3, envMapIntensity: 0.6 }),
+    black: new THREE.MeshPhysicalMaterial({ color: 0x3c3e43, metalness: 1, roughness: 0.05 }),
+    ring: new THREE.MeshPhysicalMaterial({ color: 0x55585d, metalness: 1, roughness: 0.32, envMapIntensity: 0.6 }),
     polished: K.polished, ruby: K.ruby, gold: K.gold, shadow: K.shadow,
   };
-  mats.ruby.color.set(0x9a0840); mats.ruby.emissive.set(0x60052e);
+  mats.ruby.color.set(0x6d0632); mats.ruby.emissive.set(0x3c0320);
   for (const [k, m] of Object.entries(mats)) if (k !== 'polished') own(m);
   own(K.rose); own(K.blued);
 
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const put = (part, top) => { still[top].push(part.top); still.polished.push(part.edge); };
-  const fix = (at, r, z0, z1, deg) => { const s = screw(at, r, z0, z1, deg, { slot: 0.13 }); still.polished.push(s.head); still.shadow.push(s.slot); };
+  const fix = (at, r, z0, z1, deg) => { const s = screw(at, r, z0, z1, deg, { slot: 0.13 }); still.screw.push(s.head); still.slot.push(s.slot); };
   const stone = (at, r, z, opts) => { const j = jewel(at, r, z, { segs: 28, ...opts }); still.ruby.push(j.stone); if (j.pivot) still.polished.push(j.pivot); if (j.chaton) still.gold.push(j.chaton); };
   const turned = (runs, at, opts) => { const g = lathe(runs, { segs: 40, ...opts }); g.translate(at[0], at[1], 0); return g; };
   const pin = (at, r, z) => still.polished.push(turned([[[r, z - 0.3], [r, z - 0.04], [r * 0.9, z + r * 0.18], [r * 0.6, z + r * 0.42], [r * 0.25, z + r * 0.54], [0, z + r * 0.56]]], at, { segs: 24 }));
@@ -394,6 +417,9 @@ export async function buildMovement({ M, F, frozen, report }) {
   still.shadow.push((() => { const g = new THREE.CircleGeometry(15.05, 96); g.rotateX(Math.PI); g.translate(0, 0, Z.floor); return g; })());
   still.perlage.push(sheet(15.0, Z.main));
   still.ring.push(lathe([[[15.12, -0.66], [14.98, -0.66]], [[14.98, -0.66], [14.86, -1.0], [14.5, -1.9]], [[14.5, -1.9], [14.2, -2.0]], [[14.2, -2.0], [14.12, -2.45], [14.1, Z.main]]], { segs: 240 }));
+
+  // dark behind the shoulder all round, but for the stretch by the balance where the perlage shows
+  still.shadow.push(lathe([[[14.2, -2.62], [13.0, -2.62]]], { segs: 200, phi0: -10 * DEG, phiLen: 320 * DEG }));
 
   // ---- the bridges
   const B = bridges(), tops = [];
@@ -451,7 +477,7 @@ export async function buildMovement({ M, F, frozen, report }) {
   const ratchet = turning(RATCHET, 'ratchet wheel');
   {
     const w = plate(gearOutline(4.55, 118, 0.16), { z0: -3.15, z1: -2.84, bevel: 0 });
-    const top = own(K.sunburst({ rays: 900, color: 0xb4b6ba, roughness: 0.34, tone: 0.18 }));
+    const top = own(K.sunburst({ rays: 900, color: 0xb4b6ba, roughness: 0.34, tone: 0.2, anisotropy: 0.95, glare: 1 }));
     ratchet.add(mesh(join([w.top, w.edge]), top, 'ratchet wheel'));
   }
   // the train in its opening: a gilt wheel on a jewel in a polished setting, and the rim of the next crossing over it
@@ -526,7 +552,7 @@ export async function buildMovement({ M, F, frozen, report }) {
   const shade = lay(sheet(14.1, Z.shade), dusk([plan], aniso, { dark: 0.8, blur: 0.33 }), "the rotor's shadow", 2);
   shade.position.set(0.3, -0.05, 0);
 
-  const rotor = buildRotor({ F, K, aniso, own });
+  const rotor = buildRotor({ F, K, mats, aniso, own });
   group.add(rotor);
 
   // ---- the motion

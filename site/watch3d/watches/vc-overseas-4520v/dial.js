@@ -48,8 +48,8 @@ function paint(size) {
   // ink adds red and leaves the shade alone
   x.globalCompositeOperation = 'lighter'; x.fillStyle = 'rgb(255,0,0)';
   const put = (cy, fn) => { x.save(); x.translate(0, cy); fn(); x.restore(); };
-  put(D.nameY, () => text(x, 'VACHERON CONSTANTIN', D.nameCap, { fit: D.nameW, t: 0.185, w: 0.56, track: 0.15 }));
-  put(D.geneveY, () => text(x, 'GENEVE', D.geneveCap, { fit: D.geneveW, t: 0.18, w: 0.56, track: 0.16 }));
+  put(D.nameY, () => text(x, 'VACHERON CONSTANTIN', D.nameCap, { fit: D.nameW, t: 0.158, w: 0.62, track: 0.13 }));
+  put(D.geneveY, () => text(x, 'GENEVE', D.geneveCap, { fit: D.geneveW, t: 0.15, w: 0.62, track: 0.14 }));
   let ticks = 0;
   for (let m = 1; m <= 60; m++) if (m % 5 && m !== 14 && m !== 16) { bar(x, TRACK.in, TRACK.out, TRACK.w, m * 6, 0.03); ticks++; }
   const S = SECONDS, N = S.numeral;
@@ -100,8 +100,8 @@ const SUM = 'vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRa
 const lin = (hex) => new THREE.Color(hex);
 // [shade, blue, blue in full light]; from/to: brightness at which each takes over; grain: how strongly single lines show
 const LACQUER = {
-  sun: { tones: [0x00245a, 0x004496, 0x005cc2], mid: [0.08, 0.75], high: [0.7, 2.2], grain: 0.42, fan: 0.62, round: 0 },
-  track: { tones: [0x001f4e, 0x003f88, 0x0058b6], mid: [0.08, 0.8], high: [0.8, 2.4], grain: 0.4, fan: 0.55, round: 1 },
+  sun: { tones: [0x001c3e, 0x003f88, 0x0051b2], mid: [0.15, 1.15], high: [1.1, 2.8], grain: 0.42, fan: 0.62, round: 0 },
+  track: { tones: [0x002249, 0x003c7c, 0x0064b4], mid: [0.15, 1.1], high: [1.2, 2.8], grain: 0.4, fan: 0.55, round: 1 },
 };
 
 /** Any of the dial's materials with the print over it and the date's window cut through it. L: the brushed lacquer, if it is one. */
