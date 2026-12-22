@@ -22,6 +22,8 @@ lume photograph was found.
 - The lamps' glints on this watch's steel are cut by day (`finish.js`).
 - The crystal mirrors a soft light of its own too. With the kit's glass, the studio's square key lamp left a straight, jagged
   line across the dial and the minute hand from low angles. It looked like a fault in the dial and was not.
+- The small U over the centre is on the underside of the crystal, not on the hands. On three tilted pictures it stands upright and
+  shifts against the hub, and it works out 2.4 to 2.5 mm above the hour dots, which is where the crystal is.
 - On the real watch the ribbed ring shows a second time, faintly, in the edge of the crystal, hour markers included. It looks like
   an outer track on the dial and is not one: it has the same 300 ribs and is missing from the tipped pictures.
 - The bricks are stepped on purpose, as the real ones are: each has a bevel at one end and a pale slope down each long side, with
@@ -30,6 +32,10 @@ lume photograph was found.
 ## Estimates
 
 - How the 9.5 mm of height is split between back, case, bezel and crystal.
+- The back's steel ring. No picture shows it whole, so it is a plain polished slope with a flat lip beside the glass: no key notches
+  and no lettering.
+- The rotor's radius. It measures 11.6 on the maker's picture, but it stands nearer the camera there and could not turn at that size.
+  It is 10.85, inside the 11.05 opening cut round it in the bridges, and `checkDims()` fails if it is made too large to turn.
 - The bracelet's thickness (2.4 mm), the seam between two rows, and the joints and undersides of the plates at the wrist.
 - The colour the lume glows.
 - The case from the side and from below: no picture shows either. The lugs' inner faces, the roll of their edges and the hollow
