@@ -157,6 +157,8 @@ most, because it is kept a little lighter than Citizen's nearly black lower rim.
 
 - Six views in the studio light, in the display case and at night, and 16 close-ups: exit 0, no warnings.
 - `checkDims()` empty and `tools/watch3d-loopcheck.mjs` passes; both were seen to fail on a copy broken on purpose.
+- The case's own seams: its top and the bevel along its side had stood up to 0.17 mm apart at the lugs; they now share the same points, and
+  no gap is left between them.
 - Dark faces: the script's strict verdict is FAIL in both lights. Under 1% of the steel is darker than 60 of 255 in the studio light and at
   most 2.3% in the display case: the centre links' curves, the back's rim, thin parts of the bezel and the case side. Looked at in all six
   views, no whole face goes black.
