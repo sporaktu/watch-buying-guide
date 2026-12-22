@@ -26,7 +26,8 @@ Nothing. The back is solid steel on every 2026 HydroConquest, so there is no mov
 
 Lead: Claude Opus 5.6 (research, dimensions, the bracelet's loop, lettering, finishes, assembly, all fixes). Part
 files: three Claude Opus 5.6 builders. Searches and downloads: Claude Haiku runners. Started 21 December 2026 at 20:31,
-paused from 20:49 to 00:03 because the computer was overheating.
+paused from 20:49 to 00:03 because the computer was overheating. A second lead, also Claude Opus 5.6, took over on
+22 December: the polished sides in the display case, the grain's own textures, the wrist view, the merge and last checks.
 
 ## What is modelled
 
@@ -80,11 +81,16 @@ Nothing else glows: the bezel's print does not on that photograph.
 - Lacquer and ceramic sit under a clear coat whose glint is held down and tinted blue (`finish.js`, `holdSheen`; `dial.js`),
   so the blue stays blue as the watch turns. The lamps' glint on satin steel is turned down for the same reason.
 - Polished flanks of links and clasp mirror a small light room of their own (`finish.js`, `flankRoom`), because seen from
-  the side they would mirror the page's background and look like frosted glass.
+  the side they would mirror the page's background and look like frosted glass. Soft darker bands run across that room, so
+  a flank shows a slow change of tone.
+- The display case, the light readers see, puts its own room in place of that one, and it is nearly black between its
+  lamps: the lower links' sides went black. There the flanks keep 0.62 of their own room's light, and the small facets on
+  crown and bezel 0.35 (`flankSteel`). It fades with the lamps at night and is off on the wrist.
 - The crystal is two thin additive shells, weaker than the kit's, without refraction. The date is not magnified on the
   real watch, nor here.
 - The soft shadow at the foot of each applied marker is painted on the lacquer.
-- The kit's brushed grain is used at half its width across the grain: Longines's satin is very fine.
+- The kit's brushed grain is used at half its width across the grain: Longines's satin is very fine. It is set on copies
+  of the kit's textures, which every watch shares; set on the kit's own, the next watch shown would get it too.
 
 ## Light
 
@@ -119,11 +125,34 @@ The crown does not unscrew or pull out, and the clasp does not open. The bracele
 
 ## Measures
 
-- 3,184 lines in 12 `.js` files, 252 KB as written (47 KB of it the letters' outlines).
+- 3,232 lines in 12 `.js` files, 250 KB as written (47 KB of it the letters' outlines).
 - 436,796 triangles and 56 draw calls in the three-quarter view, shadows included. By part, as modelled: case and crown
   89,220, bracelet 84,764, bezel and crystal 51,104, back 32,952, clasp 16,304, dial 13,580, hands 2,959.
 - 24 textures at most, 47 geometries. Dial canvas 4096 for colour and 2048 for the surface; the bezel's print 2861 by 1724;
   the back's engraved ring one strip of 8192 by 294.
+
+## Cameras for the close-ups
+
+For `?cam=` (azimuth, elevation, distance, then the point looked at), classic light, 1440 by 900 at a scale of 2:
+
+| Name | Camera | Name | Camera |
+|---|---|---|---|
+| dial | `0,0,45,0,0,8` | lug | `40,35,50,14,-18,3` |
+| print | `0,0,40,0,-6,4.5` | side | `90,5,60,20,0,3` |
+| date | `18,0,36,11,0,4.5` | links | `62,30,60,8,33,-6` |
+| hands | `35,20,42,0,0,5` | linkside | `90,0,60,8,34,-10` |
+| crown | `75,25,40,20,0,3` | backlogo | `149,-18,45,0,1,-3` |
+| crownface | `90,0,48,22,0,0` | claspc | `180,0,80,0,-5,-46` |
+
+## On the wrist
+
+| Wrist | Links | Drawn at |
+|---|---|---|
+| 160 mm | two out | 1.068 of its true length |
+| 193 mm (the page's own) | two in | 0.955 |
+| 220 mm | five in | 1.012 |
+
+The view finds the 7.68 mm pitch itself and moves whole links; none is loose and none slides over another.
 
 ## Checks run on the finished watch
 
