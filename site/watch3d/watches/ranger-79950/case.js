@@ -40,6 +40,34 @@ function part(geo, mat, name) {
   return m;
 }
 
+/**
+ * Give a brushed sheet its grain direction at every point. Without it the shader works the direction out triangle by
+ * triangle, and the highlight breaks into a quilt of flat blocks.
+ */
+function grained(g) {
+  g.computeTangents();
+  const t = g.attributes.tangent, n = g.attributes.normal;
+  for (let i = 0; i < t.count; i++) { // a point that touches only slivers gets none: any direction in the face will do
+    if (Math.hypot(t.getX(i), t.getY(i), t.getZ(i)) > 0.5) continue;
+    const x = n.getX(i), y = n.getY(i), l = Math.hypot(x, y);
+    if (l > 1e-3) t.setXYZW(i, -y / l, x / l, 0, 1); else t.setXYZW(i, 0, 1, 0, 1);
+  }
+  return g;
+}
+
+/** The same for a lathe about +Z, where the grain runs round. */
+function turned(g) {
+  const p = g.attributes.position, T = new Float32Array(p.count * 4);
+  grained(g);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), l = Math.hypot(x, y), w = g.attributes.tangent.getW(i);
+    const s = g.attributes.tangent.getX(i) * -y + g.attributes.tangent.getY(i) * x < 0 ? -1 : 1;
+    T.set([-y / l * s, x / l * s, 0, w], i * 4);
+  }
+  g.setAttribute('tangent', new THREE.BufferAttribute(T, 4));
+  return g;
+}
+
 /** Points through pts (Catmull-Rom), n steps a span; the first and last points only steer. */
 function spline(pts, n) {
   const out = [];
@@ -105,7 +133,8 @@ function quarter() {
     }
     top.push(line);
     const zE = r === last ? foot(yF) : Math.max(low(r.yE), settle(r.zE, yF));
-    bevel.push([[flankX(r.yE), r.yE, zE, r.c.s], [...line[K - 1]]]);
+    const inner = line[K - 1], outer = [flankX(r.yE), r.yE, zE, r.c.s, 0];
+    bevel.push([outer, [...inner, Math.hypot(inner[0] - outer[0], inner[1] - outer[1], inner[2] - outer[2])]]);
     // Down the tip the bevel's lower edge is upright: the flank stops where that begins, its end column is that edge.
     if (!flank.length || r.yE > flank[flank.length - 1][0][1] + 0.001) flank.push(Array.from({ length: 7 }, (_, j) => [flankX(r.yE), r.yE, lerp(low(r.yE), zE, j / 6)]));
   }
@@ -114,8 +143,8 @@ function quarter() {
   const drop = D.lugTipY - yF, uB = (last.xe - IN_X) / (flankX(yF) - IN_X), yB = (D.lugTipY - last.yT) / drop;
   const shape = (u) => (u < uB ? yB * u / uB : lerp(yB, 1, (u - uB) / (1 - uB)));
   const us = [0, 0.12, 0.25, 0.38, 0.5].map(v => v * 2 * uB).concat([0.25, 0.5, 0.75, 1].map(v => lerp(uB, 1, v)));
-  const marks = [];
-  for (let y = 0; y < D.lugTipY - TIP_ROUND - 0.05; y += 0.3) marks.push(y);
+  const marks = [], corner = Math.sqrt(DRUM_R * DRUM_R - IN_X * IN_X); // one row sits on the corner where the edge leaves the drum
+  for (let y = 0; y < D.lugTipY - TIP_ROUND - 0.05; y += 0.3) marks.push(Math.abs(y - corner) < 0.15 ? corner : y);
   for (let k = 0; k <= 8; k++) marks.push(D.lugTipY - TIP_ROUND + TIP_ROUND * Math.sin(k / 8 * Math.PI / 2));
   const under = marks.map((m) => {
     const g = smooth01((m - 17) / 4), yR = m - g * drop, xR = flankX(yR);
@@ -169,7 +198,7 @@ function body(M) {
       fn.setXYZ(i, sx / l, -k / l, 0);
     }
     flanks.push(fl);
-    bevels.push(sheet(q.bevel.slice(q.rows.findIndex(r => r.d > 0.004) - 1), sx, false, (p, sy, o) => { o[0] = sy * p[3] / T; o[1] = (p[0] - p[2]) / T; }));
+    bevels.push(sheet(q.bevel.slice(q.rows.findIndex(r => r.d > 0.004) - 1), sx, false, (p, sy, o) => { o[0] = sy * p[3] / T; o[1] = p[4] / T; }));
     // Beside the bezel the brushing runs lengthwise and turns to the lug's slant from s 5 to 14, so the two slants do
     // not meet in a chevron at 3 and 9. Turned about the middle of that stretch, which keeps the shear small.
     tops.push(sheet(q.top, sx, true, (p, sy, o) => {
@@ -190,17 +219,19 @@ function body(M) {
   const dark = lathe([
     [[BORE_R, D.caseTop], [BORE_R, FLOOR_Z]],
     [[BORE_R, FLOOR_Z], [0, FLOOR_Z]],
-    [[DRUM_R - cut - 0.1, 0.08], [DRUM_R + 0.1, 0.08]],
+    // Floor and outer wall of the cut. It stops at the drum: any wider and it shows as black wedges between the lugs.
+    [[DRUM_R - cut - 0.1, 0.08], [DRUM_R, 0.08]],
+    [[DRUM_R, 0.08], [DRUM_R, 0]],
   ], { segs: 120 });
   return {
     q,
     meshes: [
-      part(merge(flanks), M.brushed, 'case flanks'),
-      part(merge(bevels), M.satin, 'lug bevels'),
-      part(merge(tops), M.brushed, 'lug tops'),
-      part(merge(unders), M.brushed, 'lug undersides'),
+      part(grained(merge(flanks)), M.brushed, 'case flanks'),
+      part(grained(merge(bevels)), M.satin, 'lug bevels'),
+      part(grained(merge(tops)), M.brushed, 'lug tops'),
+      part(grained(merge(unders)), M.brushed, 'lug undersides'),
       part(merge(faces), M.brushed, 'lug inner faces'),
-      part(drum, M.brushed, 'case drum and underside ring'),
+      part(turned(drum), M.brushed, 'case drum and underside ring'),
       part(dark, M.dark, 'case bore'),
     ],
   };
