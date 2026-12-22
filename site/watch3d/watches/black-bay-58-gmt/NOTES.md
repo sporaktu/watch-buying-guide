@@ -192,3 +192,11 @@ ratios, and 5 to 16 levels (of 255) darker in red.
 - Firefox, Safari, a phone, and the frame rate.
 - The inside of the steel bracelet's clasp, against a picture of that clasp.
 - The number of bezel clicks and of bezel teeth, against the maker.
+
+## Review round 1, paused
+
+Rendering was stopped at 22:58 on 21 December 2026 because the PC was too hot. All four points are built. One small change came
+after the last pictures: `flankRoom` in `finish.js` keeps the flank below the crown grey from three-quarters (commit
+ac5fb69c). Still to do once rendering is allowed: look at that change (camera 40,18,150,0,0,-4), the six views by day and at
+night once more, and the share picture (`node tools/embeds.mjs --watches black-bay-58-gmt`). Everything else in the table
+above was run on the round's code and passed.
