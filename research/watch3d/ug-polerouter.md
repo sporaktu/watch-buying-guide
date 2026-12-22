@@ -54,9 +54,25 @@ because the dial lies below the bezel.
 | GENÈVE | 2.93 wide, capitals 0.50, centred 5.17 above |
 | POLEROUTER DATE | about 9.4 wide (the minute hand covers its end), capitals 0.67, centred 4.19 above |
 | MICROTOR | 4.8 wide, capitals 0.65, centred 6.1 below |
+| Bezel | outer edge 19.3, flat polished face from 18.9 in to 17.3, crystal edge about 16.95 (radii, 16.6 px/mm) |
+| Applied hour markers | radius 12.8 to 15.9, twelve places, two side by side at 12, none at 3 |
+| Date frame | a trapezoid with radial sides at 8.7 degrees either side of 3, radius 10.5 to 15.15; opening 11.0 to 14.14 |
+| Date figures | 1.64 high, black on white |
+| Crown | 6.24 across the flutes, from 19.7 to 22.7 from the centre |
+| Case outline, half width at a height above or below the centre | 19.3 at 3.8, 18.4 at 7.4, 16.2 at 13.5, 15.1 at 17.0, 13.1 at 21.9, 11.9 at 23.7 |
 
 Calibre, `timeandwatches/caliber_ug110.jpg` (1600 x 1067): outline fitted at (806.5, 523.7), half-widths 483.5 by
 468.4 px, so 30.2 px/mm across and 29.3 px/mm up for the 32 mm plate.
+
+Bracelet, `timeandwatches/ugpo002_003_bracelet.jpg` turned 18 degrees, and the maker's clasp animation, frames 9 and 12:
+
+- Four brick rows across. On the 6 o'clock half 20 rows follow the end link, counted one by one.
+- Pitch 2.85 mm, from three seams on the straight front picture (190, 185 and 180 px at 4.114 times 16.4 px/mm).
+- Each brick is satin along the band with a polished bevel at its end toward the case and polished slopes at its sides.
+- A separate brushed bar runs down each side of the band, one piece a link; one of them shows a slotted screw head.
+- Width falls to about 0.81 of the width at the lugs: 20 to about 16 mm, in line with the sibling's 20/16 strap.
+- The clasp opens as two wings of two hinged frames each, from a centre block with a push tab on each side.
+- At the closing end the two middle bricks give way to a black plate with the U emblem in steel.
 
 ## Wording
 
@@ -66,6 +82,7 @@ Calibre, `timeandwatches/caliber_ug110.jpg` (1600 x 1067): outline fitted at (80
 - "P41" beside the calibre number is on the press picture; the maker's animation shows "UG-100 P57" there, so it is taken
   to be a number of the single movement photographed.
 - Crown: the U emblem.
+- Clasp: the U emblem on the black plate at the closing end.
 
 ## Behaviour
 
@@ -73,5 +90,5 @@ Hours, minutes, centre seconds, date at 3 [M]. Lume on the hour and minute hands
 
 ## Not found
 
-The case-back ring's engraving, any engraving on the clasp, the lume's colour, the bracelet's thickness and taper, the
+The case-back ring's engraving, any other engraving on the clasp, the lume's colour, the bracelet's thickness and taper, the
 split of the case's 9.5 mm into back, middle, bezel and crystal.
