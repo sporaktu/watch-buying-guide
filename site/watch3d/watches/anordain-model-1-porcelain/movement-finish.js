@@ -68,9 +68,9 @@ function pattern(m, name, body, { rotor: shade = null, own = false, dim = 1, sof
   return c;
 }
 
-const PITS = /* glsl */`vec3 pit = mvPits( vMv, 0.021, mvPx ) + mvPits( mat2( 0.8, 0.6, -0.6, 0.8 ) * vMv + 7.0, 0.037, mvPx ) * 0.5;`;
+const PITS = /* glsl */`vec3 pit = mvPits( vMv, 0.015, mvPx ) + mvPits( mat2( 0.8, 0.6, -0.6, 0.8 ) * vMv + 7.0, 0.025, mvPx ) * 0.5;`;
 
-export function fanned(m, fan, name, { sweep, depth = 0.24, ground = 1.35, matt = 0.95, ...more }) {
+export function fanned(m, fan, name, { sweep, depth = 0.09, ground = 1.18, matt = 1, ...more }) {
   // the band's half width in degrees: a constant, or the rotor's fins between their openings
   const half = fan === ROTOR_FAN ? '3.525 + 0.575 * exp( - ( r - 4.2 ) / 1.2 )' : f(fan.half(8));
   return pattern(m, name, /* glsl */`
@@ -84,18 +84,24 @@ export function fanned(m, fan, name, { sweep, depth = 0.24, ground = 1.35, matt 
     // the cutter's arcs: circles that touch the crisp edge, x = w
     float R = ${f(sweep)} * w, e = clamp( R - ( w - x ), 0.0, R * 0.9999 ), s = sqrt( R * R - e * e );
     float v = r / lean + s + mvHash( mod( k, 30.0 ) ) * 9.0;
-    vec2 g = mvLine( v, 0.052, mvPx ) + mvLine( v + 40.0, 0.023, mvPx ) * 0.5 + mvLine( v + 80.0, 0.16, mvPx ) * 0.22;
+    vec2 g = mvLine( v, 0.034, mvPx ) + mvLine( v + 40.0, 0.017, mvPx ) * 0.5 + mvLine( v + 80.0, 0.12, mvPx ) * 0.25;
     vec2 cut = ( along * s - across * e ) / R;
     float step1 = smoothstep( w - 0.035 - soft, w - 0.02, x ) * smoothstep( w + soft, w, x );
     ${PITS}
-    mvGrad = on * ( cut * g.y * ${f(depth)} - across * 0.05 ) + across * step1 * 0.75 + ( 1.0 - on ) * pit.xy * 0.16;
-    mvTone = mix( ${f(matt)} * ( 1.0 + pit.z * 0.3 ), ${f(ground)} * ( 1.0 + g.x * 0.85 ), on );
-    mvRough = mix( 1.35, 0.95, on );`, { soft: 0.7, ...more });
+    mvGrad = on * ( cut * g.y * ${f(depth)} - across * 0.04 ) + across * step1 * 0.45 + ( 1.0 - on ) * pit.xy * 0.06;
+    mvTone = mix( ${f(matt)} * ( 1.0 + pit.z * 0.12 ), ${f(ground)} * ( 1.0 + g.x * 0.28 ), on );
+    mvRough = mix( 1.35, 0.95, on );`, { soft: 0.78, ...more });
 }
-export const blasted = (m, name, { tone = 1, depth = 0.16, grain = 0.3, rough = 1.35, ...more } = {}) => pattern(m, name, /* glsl */`
+export const blasted = (m, name, { tone = 1, depth = 0.06, grain = 0.12, rough = 1.35, ...more } = {}) => pattern(m, name, /* glsl */`
     ${PITS}
-    mvGrad = pit.xy * ${f(depth)}; mvTone = ${f(tone)} * ( 1.0 + pit.z * ${f(grain)} ); mvRough = ${f(rough)};`, { soft: 0.7, ...more });
+    mvGrad = pit.xy * ${f(depth)}; mvTone = ${f(tone)} * ( 1.0 + pit.z * ${f(grain)} ); mvRough = ${f(rough)};`, { soft: 0.78, ...more });
 export const turned = (m, name, { depth = 0.05, tone = 0.16, rough = 1.4, ...more } = {}) => pattern(m, name, /* glsl */`
     float r = max( length( vMv ), 1e-3 ); vec2 g = mvLine( r, 0.028, mvPx ) + mvLine( r + 50.0, 0.09, mvPx ) * 0.4;
     mvGrad = vMv / r * g.y * ${f(depth)} * smoothstep( 0.0, 0.1, r ); mvTone = 1.0 + g.x * ${f(tone)}; mvRough = ${f(rough)};`, { own: true, ...more });
+/**
+ * The bridges' grey for the movement: F.bridgeAO a little lighter and nearly without its blue. The stage's tone mapping takes
+ * most of a dark colour's smallest channel away, so COL.bridge (0x4c4e53) came out navy; this one comes out at the maker's
+ * neutral (62,64,69) to (118,121,127) in the display case's light.
+ */
+export const bridgeGrey = (m) => { const c = m.clone(); c.color.setHex(0x57585a); return c; };
 export const plain = (m, name, more = {}) => pattern(m, name, '', more);

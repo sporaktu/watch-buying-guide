@@ -10,7 +10,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge } from '../../kit/geo.js';
 import { plate, screw, centred, hairspring, beat } from '../../kit/finishes.js';
 import * as P from './movement-parts.js';
-import { fanned, blasted, turned, plain } from './movement-finish.js';
+import { fanned, blasted, turned, plain, bridgeGrey } from './movement-finish.js';
 
 // NOT IN DIMS: heights below the rotor's face, mm of a movement 4.45 high. The order is what the pictures' shadows and overlaps
 // show; the amounts are estimates (no picture shows the movement from the side with its bridges in view).
@@ -233,7 +233,7 @@ export async function buildMovement({ F, D, frozen = false, report }) {
   group.name = 'movement'; mv.name = 'A1'; group.add(mv);
   mv.rotation.y = Math.PI; mv.position.z = D.moveBottom; mv.scale.set(D.moveR / P.R0, D.moveR / P.R0, D.moveT / T);
 
-  const A = F.bridgeAO, under = { rotor: turn };          // what the rotor passes over takes its shade
+  const A = bridgeGrey(F.bridgeAO), under = { rotor: turn };          // what the rotor passes over takes its shade
   const fan = (name, o = {}) => fanned(A, P.BRIDGE_FAN, name, { sweep: 4.6, ...under, ...o });
   const mat = {
     // the dark bridges and plates
@@ -246,8 +246,8 @@ export async function buildMovement({ F, D, frozen = false, report }) {
     // the balance, in its own frame
     rim: blasted(F.gilt, 'rim', { rough: 1.6, soft: 0, dim: 0.7 }), rimEdge: F.gilt, arm: turned(F.gilt, 'arm'), staff: F.fine,
     // the rotor
-    fin: fanned(A, P.ROTOR_FAN, 'fins', { sweep: 8, depth: 0.2, ground: 1.5, matt: 1.1 }), floor: blasted(A, 'floor', { tone: 1.1 }), ring: blasted(A, 'ring', { tone: 1.7 }), wall: plain(A, 'wall', { soft: 0.5 }),
-    slope: turned(A, 'slope', { rough: 0.85, tone: 0.2, depth: 0.03, soft: 0.2 }), race: turned(A, 'race', { rough: 0.8, soft: 0.2 }),
+    fin: fanned(A, P.ROTOR_FAN, 'fins', { sweep: 8, depth: 0.08, ground: 1.25, matt: 1.1 }), floor: blasted(A, 'floor', { tone: 1.1 }), ring: blasted(A, 'ring', { tone: 1.7 }), wall: plain(A, 'wall', { soft: 0.5 }),
+    slope: turned(A, 'slope', { rough: 0.85, tone: 0.1, depth: 0.015, soft: 0.2 }), race: turned(A, 'race', { rough: 0.8, soft: 0.2 }),
     disc: turned(F.fine, 'steel'), polish: F.fine, bevel: F.bridgeEdge, screws: F.screwBlue,
   };
   const CASTS = /bridges|fin|ring|wall|slope|steel|index|gilt|floor|disc|rim/;
