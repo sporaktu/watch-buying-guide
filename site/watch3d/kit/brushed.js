@@ -45,16 +45,17 @@ const PARS = `
 #endif
 `;
 
+// The room is held by itself and the lamps get what is left under TOP. Some watches turn the lamps down after this chunk,
+// and a lit face must then still be no darker than one in shadow.
 const HOLD = `
 #ifdef BRUSHED_ROOM
 	{
-		vec3 light = ( reflectedLight.directSpecular + reflectedLight.indirectSpecular ) / max( material.specularColorBlended, vec3( 1e-3 ) );
-		float most = max( light.r, max( light.g, light.b ) );
-		if ( most > float( ${KNEE} ) ) {
-			float held = mix( float( ${TOP} ), float( ${KNEE} ), exp( ( float( ${KNEE} ) - most ) / float( ${TOP - KNEE} ) ) ) / most;
-			reflectedLight.directSpecular *= held;
-			reflectedLight.indirectSpecular *= held;
-		}
+		vec3 tint = max( material.specularColorBlended, vec3( 1e-3 ) );
+		vec3 room = reflectedLight.indirectSpecular / tint, all = room + reflectedLight.directSpecular / tint;
+		vec2 most = max( vec2( max( room.r, max( room.g, room.b ) ), max( all.r, max( all.g, all.b ) ) ), 1e-4 );
+		vec2 held = mix( most, ${TOP.toFixed(3)} - ${(TOP - KNEE).toFixed(3)} * exp( ( ${KNEE.toFixed(3)} - most ) / ${(TOP - KNEE).toFixed(3)} ), step( ${KNEE.toFixed(3)}, most ) );
+		reflectedLight.indirectSpecular *= held.x / most.x;
+		reflectedLight.directSpecular *= ( held.y - held.x ) / max( most.y - most.x, 1e-4 );
 	}
 #endif
 `;
