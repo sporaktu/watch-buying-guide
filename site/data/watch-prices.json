@@ -448,11 +448,22 @@
   ]
  },
  "explorer": {
-  "amount": 7900, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261111064940/https://www.rolex.com/en-us/watches/explorer/m124270-0001", "date": "2026-11-11",
+  "versions": {
+   "124270-0001": {"amount": 7900, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261111064940/https://www.rolex.com/en-us/watches/explorer/m124270-0001", "date": "2026-11-11"},
+   "124273-0001": {"amount": 14600, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/explorer-M124273_0001.html", "date": "2026-12-22"}
+  },
   "market": [
-   {"grey": {"low": 9420, "high": 11875, "basis": "asking", "count": 3, "source": "Chronext, Jomashop and DavidSW", "url": "https://www.chronext.com/rolex/explorer/124270/V1098746", "date": "2026-12-22"}, "used": {"low": 8430, "high": 9495, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.swisswatchexpo.com/watches/rolex/explorer/", "date": "2026-12-22"}}
+   {"for": "the 124270 (steel)", "match": {"material": "steel"}, "grey": {"low": 9420, "high": 11875, "basis": "asking", "count": 3, "source": "Chronext, Jomashop and DavidSW", "url": "https://www.chronext.com/rolex/explorer/124270/V1098746", "date": "2026-12-22"}, "used": {"low": 8430, "high": 9495, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.swisswatchexpo.com/watches/rolex/explorer/", "date": "2026-12-22"}},
+   {"for": "the 124273 (steel and yellow gold)", "match": {"material": "yellow"}, "grey": {"low": 12495, "high": 14631, "basis": "asking", "count": 6, "source": "Bezel (marketplace) and Gamzo & Co", "url": "https://shop.getbezel.com/watches/rolex/explorer-two-tone/ref-124273-0001/id-257", "date": "2026-12-22"}, "used": {"low": 10600, "high": 13100, "basis": "asking", "count": 17, "source": "Bezel (marketplace) and SwissWatchExpo", "url": "https://shop.getbezel.com/watches/rolex/explorer-two-tone/ref-124273-0001/id-257", "date": "2026-12-22"}}
   ]
  },
+ "explorer-40-224270": {
+  "amount": 8350, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261121190746/https://www.rolex.com/en-us/watches/explorer/m224270-0001", "date": "2026-11-21",
+  "market": [
+   {"grey": {"low": 10575, "high": 11943, "basis": "asking", "count": 11, "source": "Bezel (marketplace)", "url": "https://shop.getbezel.com/watches/rolex/explorer-40/ref-224270-0001/id-27548", "date": "2026-12-22"}, "used": {"low": 8840, "high": 14195, "basis": "asking", "count": 33, "source": "Bezel (marketplace), SwissWatchExpo, WatchGuys and SD Watches", "url": "https://shop.getbezel.com/watches/rolex/explorer-40/ref-224270-0001/id-27548", "date": "2026-12-22"}}
+  ]
+ },
+
  "explorer-ii-226570": {
   "amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260928131230/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001", "date": "2026-09-28",
   "market": [
