@@ -122,7 +122,7 @@ So use the kit's shot tool for the six views and their console output. Use the s
 Three ways, in order of effort.
 
 - **Shoot a set view at twice the pixels:** `SCALE=2 CLIP=canvas` with `tools/watch3d-closeup.mjs`, or `--scale 2` with the kit's shot tool.
-  - In a 1440 by 900 window the masthead canvas is 400 CSS pixels square, so its picture is 800 pixels square.
+  - In a 1440 by 900 window the masthead canvas was 400 CSS pixels square when this was measured, so its picture was 800 pixels square. Since 22 December 2026 it is 720 by 450, and the watch is an eighth larger.
   - In the Front view the Navitimer's head measures 467 pixels from the edge of the bezel at 9 o'clock to the tip of the crown.
   - An earlier version of this document said the masthead watch was "about 865 pixels wide". That was wrong: it was the width of a crop I had made, not of the watch.
   - The stage caps the pixel ratio at 2, so a larger factor gains nothing.
