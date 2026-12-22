@@ -12,7 +12,7 @@ import { GLASS_WORD, SHOE } from './back-glyphs.js';
 const FOOT = -D.underZ, CREST = -D.backZ, PANE = -D.paneZ, INNER = -D.paneIn;
 // NOT IN DIMS: the notches. ref/ww/ww-21.jpg and work/back-zoom.png: 2.2 wide against the 25.8 of the glass, cut from the cone's foot to
 // three quarters of its height; one lies 30 degrees to each side of the print's SEIKO, the rest every 60.
-const NOTCH = { half: 4.2 * DEG, wall: 14.74, floor: FOOT + 0.58, first: 0 };
+const NOTCH = { half: 4.2 * DEG, wall: 14.74, floor: FOOT + 0.14, first: 0 };
 const RIM = { feet: 11.42, cap: 0.76 };      // the print round the edge: the letters' feet and height, from the unrolled ww-21.jpg
 
 /** The cone's surface: radius at a height, a hair fuller than straight so it mirrors a sweep of the room and not one tone. */

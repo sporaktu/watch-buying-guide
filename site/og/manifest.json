@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "28c45b2e92725b5d",
-  "sha": "4f0ea37803d75028"
+  "sha": "54d17913a8a287fa"
  },
  "watches": {
   "navitimer": {
@@ -239,6 +239,10 @@
   "stowa-marine-41": {
    "input": "01a34c4e4072fad9",
    "sha": "5bd4a084c5d26eb3"
+  },
+  "seiko-5-srpd": {
+   "input": "a2385681e932453a",
+   "sha": "c7e1fd01e8a9a6c2"
   }
  },
  "brands": {

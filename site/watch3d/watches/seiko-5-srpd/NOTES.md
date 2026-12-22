@@ -77,12 +77,20 @@ No photograph of this watch glowing was found, so the green is an estimate from 
   the clasp's wrist side beyond what the open-clasp picture shows.
 - The slotted and plain pin ends change sides between the two halves: seen on one side, inferred on the other.
 - The colours of the sisters come from one maker's picture each.
+- **Movement:** its scale rests on a rotor 27.2 mm across; the tooth counts (63 on the ratchet wheel, from the arc that shows),
+  the balance's swing, the spring's turns and the layers' heights are by eye. The notches in the back's ring are 2.2 wide, by eye.
 
 ## Known faults
 
 - The bracelet's round link ends are brushed; the maker's front picture shows a light, grainy band there.
 - The small tool notches under the end links are left out, and so is the letter L under their centre piece.
 - The links are solid. One reviewer says the real centre links are hollow; it cannot be seen with the bracelet closed.
+
+- **Movement:** no pallet fork, escape wheel, click or winding lever; a plain brown floor lies under the balance, and the main
+  plate is nearly flat where the real one is stepped. The bridges' broad bright edges look greyer straight on than in the
+  photographs, and the rotor's left slot shows pale bridge where the photograph is dark.
+- The small print on the back's glass and on the rotor is set in Jost, a little wider than the real letters. The places of
+  `4R36-07G0`, `A0` and the horseshoe come from one slanted picture. WATER RESISTANT is hard to read at a slant.
 
 ## Not done
 
@@ -93,5 +101,6 @@ No photograph of this watch glowing was found, so the green is an estimate from 
 - Proportions against the maker's front picture, both seen from the same place at one fixed scale, read by one script; maker
   then ours, in mm: case across the lugs 20 above the middle 28.7, 28.6; 20 below 29.9, 29.4; at 14 above 34.2, 34.3; left
   edge at 9 from the middle 21.0, 21.1; crown's reach 23.4, 23.5; insert's outer edge 19.2, 19.3; round plots' centres 11.55,
-  11.50; bar at 9 11.05, 11.13; triangle 11.41, 11.41; day and date 8.50, 8.55; bracelet 27.5 above 21.2, 20.8. All within
-  3%. The plots' steel rims, too grey in the maker's picture for the script, were read by eye: 270 against 268 pixels.
+  11.50; bar at 9 11.05, 11.13; triangle 11.41, 11.41; day and date 8.50, 8.55; bracelet 27.5 above 21.2, 20.8; its
+  left edge 24.6 below the middle 10.3, 10.6. All within 3%. The plots' steel rims are too grey in the maker's picture for the
+  script (it said 2.47 against 2.69); read by eye off one enlargement they are the same width, about 268 pixels each.

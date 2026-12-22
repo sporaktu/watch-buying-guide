@@ -137,6 +137,7 @@ export async function build({ M, renderer, frozen = false, model = null }) {
   const tick = (date, dt, camera) => {
     if (camera) cam = camera;
     for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
+    if (worn.own.date) report.date = worn.own.date;                              // what the window shows now
     const target = clicks * CLICK;
     shown = frozen ? target : shown + (target - shown) * Math.min(1, dt * 16);
     if (built.bezel && built.bezel.ring) built.bezel.ring.rotation.z = shown;   // a new version's bezel stands where the last one's was turned

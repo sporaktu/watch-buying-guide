@@ -579,8 +579,8 @@ export function buildCase({ M, F, report }) {
 
   const ring = (r0, r1, ray, make) => make(Array.from({ length: 121 }, (_, i) => ray(TAU * i / 120 + 1e-6, r0, r1, 2)));
   const top = [...place(L.top, -1, 1), ...U.top, ...place(W.top, 1, -1), ...lugs.flatMap(l => l.top), B.top, mirrored(B.top, 1, -1), ...C.top, ring(15.2, HUB_R + 0.02, topRay, topSheet)];
-  const polished = [...place([L.skin], -1, 1), U.skin, ...place([W.skin], 1, -1), ...lugs.flatMap(l => [...l.polished, ...l.under]), ...place(L.under, -1, 1), ...U.under, ...place(W.under, 1, -1),
-    B.under, mirrored(B.under, 1, -1), ...C.under, ring(D.backR - 0.1, HUB_R + 0.02, underRay, underSheet), ...holes.map(h => h.collar)];
+  const polished = [...place([L.skin], -1, 1), U.skin, ...place([W.skin], 1, -1), ...lugs.flatMap(l => l.polished), ...holes.map(h => h.collar)];
+  const under = [...lugs.flatMap(l => l.under), ...place(L.under, -1, 1), ...U.under, ...place(W.under, 1, -1), B.under, mirrored(B.under, 1, -1), ...C.under, ring(D.backR - 0.1, HUB_R + 0.02, underRay, underSheet)];
   // Inside: a stepped well, wide enough above the movement for the chapter ring (14.8 at z 5.5), so nothing shows through.
   const well = lathe([[[15.2, D.deckZ], [15.2, 4.3]], [[15.2, 4.3], [14.6, 4.3]], [[14.6, 4.3], [14.6, -1.2]], [[14.6, -1.2], [D.backR - 0.1, -1.2]], [[D.backR - 0.1, -1.2], [D.backR - 0.1, D.underZ]]], { segs: 160 });
   const add = (list, mat, name, cast = true) => {
@@ -589,7 +589,10 @@ export function buildCase({ M, F, report }) {
     const m = new THREE.Mesh(g, mat); m.name = name; m.castShadow = cast; m.receiveShadow = true; group.add(m); return m;
   };
   add(top, M.brushed, 'case top');
-  const skin = add(polished, M.polished, 'case flanks and underside');
+  const skin = add(polished, M.polished, 'case flanks');
+  // The underside is one flat mirror: in the display case it showed a single dark patch of the room. It takes the soft lamps.
+  const flat = M.polished.clone(); flat.roughness = 0.14; flat.userData = { ...flat.userData, sparkle: { room: 'soft' } };
+  const base = add(under, flat, 'case underside');
   add([C.wall, B.wall, mirrored(B.wall, 1, -1)], M.satin, 'case walls');
   add([well, ...holes.map(h => h.bore)], F.shadow, 'case well', false);
   add(holes.map(h => h.bar), F.grain, 'case spring bars', false);
@@ -597,7 +600,7 @@ export function buildCase({ M, F, report }) {
 
   // Figures taken off the built points.
   let tris = 0; group.traverse(o => { if (o.isMesh) tris += o.geometry.index.count / 3; });
-  const box = new THREE.Box3().setFromBufferAttribute(skin.geometry.attributes.position), r2 = (v) => +v.toFixed(2);
+  const box = new THREE.Box3().setFromBufferAttribute(skin.geometry.attributes.position).union(new THREE.Box3().setFromBufferAttribute(base.geometry.attributes.position)), r2 = (v) => +v.toFixed(2);
   const figures = { nine: r2(-box.min.x), lugToLug: r2(box.max.y - box.min.y), lowest: r2(box.min.z), triangles: tris, edgeOff: 0 };
   for (const q of L.list) { const y = Math.abs(q.p[1]); if (y > 13 && y < 21) figures.edgeOff = Math.max(figures.edgeOff, r2(Math.abs(topAt(Math.hypot(...q.e)) - EDGE(y)))); }
   if (report) report.case = figures;

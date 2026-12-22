@@ -30,7 +30,7 @@ export function makeFinish(M, look) {
   // Applied markers, SEIKO, the 5 and the hands: polished, softened so that small bevels do not go black or blow out.
   const metal = (hex, roughness) => { const m = M.rhodium.clone(); m.color.setHex(hex); m.roughness = roughness; return m; };
   F.applied = metal(look.rim, 0.2); F.applied.color.multiplyScalar(0.8);      // the maker's front shows grey steel round the lume, not white
-  F.logo = metal(look.logo, 0.2);
+  F.logo = metal(look.logo, 0.26); F.logo.color.multiplyScalar(1.25);          // SEIKO and the 5 stand almost white in the maker's front
   F.hand = metal(look.hand, 0.17);
   // Everything that glows shares this: the eleven plots, the hour and minute hands and the disc on the seconds hand's
   // tail. The bezel's triangle does NOT glow (reviewers miss it), so the insert's scale is plain print.
