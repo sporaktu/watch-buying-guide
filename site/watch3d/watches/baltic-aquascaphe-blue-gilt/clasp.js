@@ -24,7 +24,6 @@ const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a
 const outZ = (x) => { const a = Math.abs(x), d = a - MID; return d <= 0 ? UP - 0.03 * (a / MID) ** 2 : UP - 0.17 - 0.14 * d - 0.062 * d * d; };
 const inZ = (x) => { const a = Math.abs(x); return UP - 0.7 - 0.42 * Math.max(0, (a - 7) / (INX - 7)); };
 const endY = (x) => { const a = Math.abs(x), R = (5.6 ** 2 + 1.75 ** 2) / 3.5, y = a < 5.6 ? 1.75 - R + Math.sqrt(R * R - a * a) : -1; return E + 0.15 + 0.5 * (y + Math.sqrt(y * y + 0.03)); };
-const cornerY = (x) => E - 0.4 * (Math.max(0, Math.abs(x) - 9.1) / (X - 9.1)) ** 2;
 
 /** Skin of the cover over the stations xs = [[x, z], ...] from the 6 o'clock end to `far`. */
 const lid = (xs, far, { ny = 30, near = -E, flip = false, grey = null } = {}) => sheet(grid(xs.length, ny + 1, (i, j) => {
@@ -35,7 +34,7 @@ const lid = (xs, far, { ny = 30, near = -E, flip = false, grey = null } = {}) =>
 const rim = (xs, yOf, dir) => sheet(grid(xs.length, 4, (i, j) => {
   const [x, z0, z1] = xs[i], y = yOf(x), z = [z0, z0 - 0.06, z1 + 0.06, z1][j];
   return [x, y - dir * (j === 0 || j === 3 ? 0 : -0.05), z + bow(y)];
-}, { flip: dir > 0, uv: (p) => [p[0] / T, p[2] / T] }));
+}, { flip: dir < 0, uv: (p) => [p[0] / T, p[2] / T] }));
 
 /** A plate that follows the bow, from z0 (the wrist side) to z1, with holes. */
 function plate(S, outline, holes, z0, z1, grey = 0.85) {
@@ -58,18 +57,19 @@ function wall(S, side) {
   const cy = btn.reduce((s, p) => s + p[0], 0) / btn.length, cz = btn.reduce((s, p) => s + p[1], 0) / btn.length, wide = btn.map(([y, z]) => { const l = Math.hypot(y - cy, z - cz); return [y + (y - cy) / l * 0.12, z + (z - cz) / l * 0.12]; });
   const dots = Array.from({ length: 6 }, (_, k) => HOLE.y0 + k * HOLE.step).map(y => [y, HOLE.z + bow(y), HOLE.r]), pin = [PIN[0], PIN[1] + bow(PIN[0]), HOLE.r];
   S.satin.push(face(o.map(p => [x, ...p]), side, { holes: [...dots, pin, wide], n: 28 }), face(o.map(p => [side * INX, ...p]), -side, { grey: 0.55 }));
-  S.edge.push(sheet(grid(o.length, 2, (i, j) => [side * (j ? X : INX), ...o[i]], { closed: true, flip: side > 0, grey: () => 0.9 })));
+  S.edge.push(sheet(grid(o.length, 2, (i, j) => [side * (j ? X : INX), ...o[i]], { closed: true, flip: side < 0, grey: () => 0.9 })));
   // the holes: the band's spring bar shows in the first one
   dots.forEach(([y, z, q], k) => { S.core.push(bore(x, side, y, z, q, 0.6, 0.9, 28), disc(x - side * 0.6, side, y, z, q + 0.02, k ? 0.1 : 0.3)); if (!k) S.edge.push(disc(x - side * 0.14, side, y, z, 0.4, 0.95), rod([x - side * 0.6, y, z], [x - side * 0.14, y, z], 0.4, 0.5, 20)); });
   S.core.push(bore(x, side, pin[0], pin[1], pin[2], 0.12, 0.3, 28), disc(x - side * 0.12, side, pin[0], pin[1], pin[2] + 0.02, 0.2)); S.edge.push(disc(x - side * 0.06, side, pin[0], pin[1], 0.42, 0.9));
   // the push-button: an oblong with rounded lower corners, its outer face rounding off all the way round
   S.gap.push(sheet(grid(wide.length, 2, (i, j) => [x - side * 0.6 * j, ...wide[i]], { closed: true, flip: side < 0 })), face(wide.map(p => [x - side * 0.6, ...p]), side));
   const rho = [[1, -0.5], [1, 0.1], [1, 0.5], ...Array.from({ length: 7 }, (_, i) => { const a = Math.PI / 2 * (i + 1) / 7; return [0.62 + 0.38 * Math.cos(a) ** 0.9, 0.5 + (BTN.out - 0.53) * Math.sin(a) ** 0.9]; }), [0.35, BTN.out - 0.01], [0, BTN.out]];
-  S.satin.push(sheet(grid(btn.length, rho.length, (i, j) => [x + side * rho[j][1], cy + (btn[i][0] - cy) * rho[j][0], cz + (btn[i][1] - cz) * rho[j][0]], { closed: true, flip: side < 0, uv: (p) => [p[1] / T, p[2] / T], nor: (i, j) => (j === rho.length - 1 ? [side, 0, 0] : null) })));
+  S.edge.push(sheet(grid(btn.length, rho.length, (i, j) => [x + side * rho[j][1], cy + (btn[i][0] - cy) * rho[j][0], cz + (btn[i][1] - cz) * rho[j][0]], { closed: true, flip: side < 0, uv: (p) => [p[1] / T, p[2] / T], nor: (i, j) => (j === rho.length - 1 ? [side, 0, 0] : null) })));
   // the hinge piece: a block of its own behind a dark gap, with its pin
   const cut = up(roundCorners([[10.75, -2.42, 0.3, 4], [12.8, -2.62], [14.95, -2.8, 0.7, 7], [15.4, -0.12, 0.45, 5], [13.6, -0.07], [11.85, -0.05, 0.3, 4]])), q = sideHair(0.12), a = [side * 7.9, side * (X - 0.04)].sort((m, n) => m - n);
   const e = piece(cut, cut.map(() => 0.95), () => a[0], () => a[1], { a: q, b: q, nTop: 2, hairGrey: 0.95 });
-  S.satin.push(...e.skin, ...e.polished);
+  const G = e.G, ring = (col) => Array.from({ length: G.n }, (_, i) => { const o = (i * G.m + col) * 3; return [G.P[o], G.P[o + 1], G.P[o + 2]]; });
+  S.satin.push(...e.skin, face(ring(q.rings + 1), -1), face(ring(G.m - 2 - q.rings), 1));
   const hz = HINGE[1] + bow(HINGE[0]); S.core.push(disc(x - side * 0.02, side, HINGE[0], hz, 0.5, 0.25)); S.edge.push(disc(x, side, HINGE[0], hz, 0.42, 0.9));
   // the dark of the gap between the wall and the hinge piece
   S.gap.push(face(up([[9.3, -2.0], [11.6, -2.2], [12.4, 0.5], [9.3, 0.5]]).map(p => [side * (X - 0.5), ...p]), side));
@@ -82,12 +82,12 @@ function inside(S) {
   plate(S, box(-5.7, 5.7, -11.2, 8.8, 0.9), [box(-1.5, 1.5, -6.0, -1.6, 1.4)], -1.25, -0.6, 0.62);
   const by = -11.4, bz = -1.72 + bow(by);
   for (const [x0, x1] of [[-7.4, -2.6], [-2.48, 2.48], [2.6, 7.4]]) { S.satin.push(rod([x0, by, bz], [x1, by, bz], 0.78, 0.95, 24)); S.edge.push(disc(x1, 1, by, bz, 0.78, 0.8, 24), disc(x0, -1, by, bz, 0.78, 0.8, 24)); }
-  S.core.push(rod([-7.7, by, bz], [7.7, by, bz], 0.42, 0.7, 14));
+  for (const s of [-1, 1]) S.satin.push(rod([s * 7.3, by, bz], [s * 7.62, by, bz], 0.4, 0.9, 16, { open: false }));
   const h = bow(BTN.y);
   S.satin.push(slab(-INX - 0.1, INX + 0.1, BTN.y - 1.3, BTN.y + 1.3, h - 0.45, h + 0.8, 0.5), slab(-2.2, 2.2, BTN.y - 0.2, BTN.y + 1.5, h - 1.95, h - 0.4, 0.8));
   S.satin.push(rod([-INX - 0.1, HOLE.y0, 0], [INX + 0.1, HOLE.y0, 0], 0.5, 0.6, 14));
-  // the cover's open ends are closed with shadow behind the band's last beads
-  for (const y of [-12.75, 12.75]) S.gap.push(slab(-INX - 0.1, INX + 0.1, y - 0.1, y + 0.1, bow(y) - 1.5, bow(y) + 1.5, 1));
+  // the cover's open ends are closed with dark steel round the band's last beads
+  for (const y of [-13.5, 13.5]) S.core.push(slab(-INX - 0.1, INX + 0.1, y - 0.7, y + 0.7, bow(y) - 1.35, bow(y) + 1.6, 1));
 }
 
 export function buildClasp({ M, F, renderer, report }) {
@@ -97,11 +97,11 @@ export function buildClasp({ M, F, renderer, report }) {
   // the cover: middle, bevels, inner skin, the two ends
   const wide = (n, a, b) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), mid = [[-MID, UP - 0.22], [-MID + 0.015, UP - 0.09], [-MID + 0.07, UP - 0.035], ...wide(28, -MID + 0.15, MID - 0.15).map(x => [x, outZ(x)]), [MID - 0.07, UP - 0.035], [MID - 0.015, UP - 0.09], [MID, UP - 0.22]];
   S.satin.push(lid(mid, endY, { ny: 34, grey: (p, i) => (i < 1 || i > mid.length - 2 ? 0.35 : 1) }));
-  const fall = [...wide(9, MID, X - 0.17).map(x => [x, outZ(x)]), ...[1, 2, 3, 4].map(i => { const a = Math.PI / 2 * i / 4, z = outZ(X - 0.17); return [X - 0.17 + 0.17 * Math.sin(a), z - (z - WALL) * (1 - Math.cos(a))]; })];
-  for (const s of [-1, 1]) S.bevel.push(lid(s > 0 ? fall : fall.map(([x, z]) => [-x, z]).reverse(), cornerY, { ny: 26, near: (x) => -cornerY(x) }));
-  S.satin.push(lid(wide(24, -INX, INX).map(x => [x, inZ(x)]), (x) => (Math.abs(x) < MID ? endY(x) : cornerY(x)) - 0.01, { ny: 20, flip: true, grey: () => 0.4 }));
+  const fall = [[MID - 0.04, UP - 0.3], [MID + 0.01, UP - 0.2], ...wide(9, MID + 0.04, X - 0.17).map(x => [x, outZ(x)]), ...[1, 2, 3, 4].map(i => { const a = Math.PI / 2 * i / 4, z = outZ(X - 0.17); return [X - 0.17 + 0.17 * Math.sin(a), z - (z - WALL) * (1 - Math.cos(a))]; })];
+  for (const s of [-1, 1]) S.bevel.push(lid(s > 0 ? fall : fall.map(([x, z]) => [-x, z]).reverse(), () => E, { ny: 26, near: -E }));
+  S.satin.push(lid(wide(24, -INX, INX).map(x => [x, inZ(x)]), (x) => (Math.abs(x) < MID ? endY(x) : E) - 0.01, { ny: 20, flip: true, grey: () => 0.4 }));
   const ends = [...wide(6, -X, -MID - 0.02), ...wide(28, -MID + 0.02, MID - 0.02), ...wide(6, MID + 0.02, X)].map(x => { const a = Math.abs(x); return [x, a > X - 0.17 ? WALL + 0.05 : outZ(x), a >= INX ? WALL - 0.01 : inZ(x)]; });
-  S.edge.push(rim(ends, (x) => -(Math.abs(x) < MID ? E : cornerY(x)), -1), rim(ends, (x) => (Math.abs(x) < MID ? endY(x) : cornerY(x)), 1));
+  S.edge.push(rim(ends, (x) => -(Math.abs(x) < MID ? E : E), -1), rim(ends, (x) => (Math.abs(x) < MID ? endY(x) : E), 1));
   for (const s of [-1, 1]) wall(S, s);
   inside(S);
 

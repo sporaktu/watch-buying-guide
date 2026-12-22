@@ -114,12 +114,13 @@ export const grainUV = (g) => planarUV(g, 1);
  */
 export function drawnLight(m, key, body, { shop = 1, wrist = 1, pars = '', vertexPars = '', vertex = '' } = {}) {
   const home = m.envMap, day = m.envMapIntensity, u = { value: 1 };
-  let worn = 0;      // the room's full strength on the wrist, seen by day
+  const cased = day * ((m.userData.sparkle || {}).strength ?? 1);       // what the case makes of this material's strength (kit/display.js)
   m.onBeforeRender = (r, scene) => {
-    const s = scene && scene.isScene ? scene.environmentIntensity : 1;
-    if (m.envMap === home) u.value = m.envMapIntensity / day;
-    else if (scene && m.envMap === scene.environment) { worn = Math.max(worn, m.envMapIntensity); u.value = wrist * (worn ? m.envMapIntensity / worn : 1); }
-    else u.value = shop * Math.min(1, 8 * s);          // the case's rooms are held eight times too bright (kit/display.js)
+    if (m.envMap === home || !scene || !scene.isScene) { u.value = m.envMapIntensity / day; return; }
+    // Both the case and the wrist hang a room of theirs on the material. The case holds its rooms eight times too bright and the
+    // strengths at an eighth, and keeps the material's own share; the wrist does neither. Both sink by one share as night falls
+    const s = scene.environmentIntensity, inCase = m.envMap !== scene.environment || Math.abs(m.envMapIntensity / s - cased) < 1e-3;
+    u.value = inCase ? shop * Math.min(1, 8 * s) : wrist * Math.min(1, s);
   };
   m.onBeforeCompile = (s) => {
     s.uniforms.uDrawn = u;
@@ -149,7 +150,7 @@ export const glsl = (hex, k = 1) => { const c = new THREE.Color(hex); return vec
 const LAMPS = [[0.268, 0.2, 0.8], [-0.205, 0.12, 0.21]];
 const FAN = { along: 0.078, wide: 0.185, skirt: 0.128 };                       // how far the brushing spreads the light, as slopes
 // [R] in front, and turned away as on three-quarter-beads-of-rice.png, where the fans read (15,50,82) to (25,79,130); `still` is always there
-const BLUE = { front: '#0b466b', turned: '#124c80', lowFront: '#000c50', lowTurned: '#04204a', still: '#00050b' };
+const BLUE = { front: '#0b466b', turned: '#12466f', lowFront: '#000c50', lowTurned: '#04204a', still: '#00050b' };
 const PLATE = `
   float plate = smoothstep( 0.7, 0.95, metalnessFactor );
   vec2 ray = normalize( vMapUv - 0.5 + 1e-5 );
@@ -159,7 +160,7 @@ const PLATE = `
   float away = smoothstep( 0.02, 0.27, 1.0 - abs( dot( geometryViewDir, geometryNormal ) ) ), wide = 1.0 + 0.35 * away;
   vec2 fan = vec2( 0.0 );
   ${LAMPS.map(([y, k, s], i) => `{
-    vec2 q = vec2( 0.5 * eye.x, ${y.toFixed(3)} + ${k.toFixed(3)} * eye.y ); float m = length( q );
+    vec2 q = vec2( 0.62 * eye.x, ${y.toFixed(3)} + ${k.toFixed(3)} * eye.y ); float m = length( q );
     float x = dot( ray, q ) / m * clamp( m, 0.2, 0.33 ) / wide;
     fan.${'xy'[i]} = ${s.toFixed(3)} * ( ${(1 - FAN.skirt).toFixed(3)} * exp( - x * x / ${(FAN.along ** 2).toFixed(5)} ) + ${FAN.skirt.toFixed(3)} * exp( - x * x / ${(FAN.wide ** 2).toFixed(4)} ) );
   }`).join('\n  ')}

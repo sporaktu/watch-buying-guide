@@ -39,7 +39,7 @@ function teeth() {
       const round = c === 1 || c === 3, top = j === 4, thin = (round && !top && j) || ((j === 1 || j === 3) && c === 2);
       const q = [at(rows[j], mid + db, vb), at(rows[j], mid + da, va), at(rows[j + 1], mid + da, va), at(rows[j + 1], mid + db, vb)];
       // the teeth are a little darker than the floor between them, their sides darker still
-      const grey = thin || top ? 1 : j === 0 ? 0.5 : c === 2 ? 0.86 : c === 5 ? 1 : 0.55, to = thin ? B : S;
+      const grey = thin || top ? 1 : j === 0 ? 0.4 : c === 2 ? 0.8 : c === 5 ? 1 : 0.42, to = thin ? B : S;
       for (const i of [0, 1, 2, 0, 2, 3]) {
         const [x, y, z, a, r] = q[i]; to.P.push(x, y, z); to.C.push(grey, grey, grey);
         if (top) to.U.push(a * D.toothR / 9, r / 9); else to.U.push(z / 9, a * D.toothR / 9);        // turned on top, brushed upright on the teeth
@@ -54,10 +54,12 @@ const onFace = (deg, y0 = 0) => { const s = Math.sin(deg * DEG), c = Math.cos(de
 /** A piece of a ring between two points of its section, from t0 to t1 mm clockwise of a clock angle. */
 const bar = (deg, t0, t1, a, b) => { const r = (a[0] + b[0]) / 2; return lathe([[a, b]], { phi0: Math.PI / 2 - deg * DEG - t1 / r, phiLen: (t1 - t0) / r, segs: 8 }); };
 
-/** The insert's blue: how far each spot leans toward the light over the watch. [R] in front it is dark by 100 degrees. */
-const blue = (dark, light) => `
+/** The insert's blue: how far each spot leans toward the light over the watch. [R] in front it is dark by 100 degrees;
+ *  turned away its dark is a little bluer, (0,25,58) on three-quarter-beads-of-rice.png. */
+const blue = (dark, turned, light) => `
+  vec3 low = mix( ${glsl(dark)}, ${glsl(turned)}, smoothstep( 0.03, 0.3, 1.0 - abs( dot( geometryViewDir, geometryNormal ) ) ) );
   vec3 to = inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix );
-  drawn = diffuseColor.rgb * mix( ${glsl(dark)}, ${glsl(light)}, smoothstep( - 0.1, 0.33, to.y ) );
+  drawn = diffuseColor.rgb * mix( low, ${glsl(light)}, smoothstep( - 0.06, 0.4, to.y ) );
   reflectedLight.directDiffuse = reflectedLight.indirectDiffuse = reflectedLight.directSpecular = vec3( 0.0 );
 `;
 
@@ -75,15 +77,15 @@ export async function buildBezel({ M, F, report }) {
   ring.add(part(lathe([[[15.76, 8.78], [15.735, 8.945]], [[15.735, 8.945], [15.27, D.ringZ]], [[15.27, D.ringZ], [D.ringR0, D.ringZ - 0.07]]], { segs: SEG }), F.satin, 'seat', { cast: false }));
 
   // ---- insert
-  const glass = (name, dark, light) => {
+  const glass = (name, ...blues) => {
     const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, metalness: 0, roughness: 0.07, ior: 1.77, specularIntensity: 0.42 });
-    return keep(drawnLight(lit(m, F.window, 1, 0.14, 'sharp'), `insert-${name}`, blue(dark, light), { shop: 0.95, wrist: 0.95 }));
+    return keep(drawnLight(lit(m, F.window, 1, 0.14, 'sharp'), `insert-${name}`, blue(...blues), { shop: 0.95, wrist: 0.95 }));
   };
   const shade = (r) => { const q = Math.min((r - FACE.r0) / 0.24, (FACE.r1 - r) / 0.16); return 0.42 + 0.58 * Math.min(1, Math.max(0, q)); };   // [R] darker just inside each edge
   const rows = []; for (const r of [18.4, 18.32, 18.24, 17.8, 17.2, 16.6, 16.22, 16.1, 15.98]) rows.push([r, faceZ(r)]);
-  ring.add(part(lathe([rows], { segs: SEG, shade }), glass('face', '#000928', '#073352'), 'bezel insert', { cast: false }));
+  ring.add(part(lathe([rows], { segs: SEG, shade }), glass('face', '#000928', '#001535', '#08395b'), 'bezel insert', { cast: false }));
   const outer = [[18.53, 8.42], [FACE.r1, FACE.z1]], inner = [[FACE.r0, FACE.z0], [15.74, 8.78]];
-  ring.add(part(lathe([outer, inner], { segs: SEG, shade: () => 1 }), glass('edge', '#00182f', '#123f5c'), 'bezel insert edges', { cast: false }));
+  ring.add(part(lathe([outer, inner], { segs: SEG, shade: () => 1 }), glass('edge', '#00182f', '#062a44', '#123f5c'), 'bezel insert edges', { cast: false }));
 
   // ---- what is printed under it: real shapes a hair above the face, so that they glow by themselves at night
   const paste = keep(grained(F.lumeBezel, M, '#d0bf9f', 23, 0.09)), cream = keep(grained(F.lumeBezel, M, '#c4a97c', 29, 0.09));   // [R] they show (224,193,140); the triangle is paler
@@ -112,18 +114,20 @@ export async function buildBezel({ M, F, report }) {
   // ---- the crystal: a steep shoulder and a flat dome, two additive skins, no light bent
   const n = 44, R = D.glassR, skin = Array.from({ length: n + 1 }, (_, i) => { const r = R * (1 - (i / n) ** 2.4); return [r, glassZ(r)]; });
   const Ri = D.glassInR, low = 8.55, under = Array.from({ length: 25 }, (_, i) => { const r = Ri * (1 - (i / 24) ** 2.2); return [r, low + (D.glassInZ - low) * (1 - (r / Ri) ** 2.4) ** 0.6]; });
-  // [R] on Baltic's pictures a soft bright arc lies along the dome's upper edge. It is drawn, on the steep shoulder only, so that it
+  // [R] on Baltic's pictures a soft bright arc lies along the dome's upper edge. It is drawn, outside 12.7 mm only, so that it
   // never crosses the 12; the lamps' own hard stars are left out, and the room's window is faint
   const ARC = `
     vec3 n = inverseTransformDirection( geometryNormal, viewMatrix ), to = reflect( - inverseTransformDirection( geometryViewDir, viewMatrix ), n );
-    drawn = vec3( 0.115, 0.125, 0.135 ) * smoothstep( 0.5, 0.86, to.y ) * smoothstep( 0.93, 0.83, n.z );
+    drawn = vec3( 0.12, 0.13, 0.14 ) * smoothstep( 0.46, 0.82, to.y ) * ( 1.0 - smoothstep( 0.93, 0.995, to.y ) ) * smoothstep( 0.975, 0.925, n.z );
     reflectedLight.directSpecular = vec3( 0.0 );`;
   const clear = keep(drawnLight(lit(M.crystal.clone(), F.window, 1, 0.05, 'sharp'), 'crystal', ARC, { shop: 0.9, wrist: 0.8 })), inside = keep(drawnLight(lit(M.crystalInner.clone(), F.window, 0.7, 0.05, 'sharp'), 'crystal-inner', 'reflectedLight.directSpecular = vec3( 0.0 );'));
   clear.specularIntensity = 0.14; inside.specularIntensity = 0.06;
-  // what the glass keeps back along its steep shoulder: without it the dome cannot be told from air on a pale page
-  const tint = keep(new THREE.MeshStandardMaterial({ color: 0x1b2429, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0.14, depthWrite: false }));
-  const shoulder = [[R, 8.6], ...skin.filter(p => p[0] > 14.2)], bare = { cast: false, receive: false };
-  const glasses = [part(lathe([shoulder], { segs: 160 }), tint, 'crystal edge', bare), part(lathe([under], { segs: 128 }), inside, 'crystal inner', bare), part(lathe([[[R, 8.6], ...skin]], { segs: 160 }), clear, 'crystal', bare)];
+  // what the glass keeps back where one looks along it: without it the dome cannot be told from air on a pale page
+  const tint = keep(new THREE.MeshStandardMaterial({ color: 0x27323a, roughness: 1, metalness: 0, envMapIntensity: 0, transparent: true, opacity: 0.42, depthWrite: false }));
+  tint.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float along = 1.0 - abs( dot( normal, normalize( vViewPosition ) ) );\ndiffuseColor.a *= along * along;\n#include <opaque_fragment>'); };
+  tint.customProgramCacheKey = () => 'baltic-crystal-edge';
+  const bare = { cast: false, receive: false }, dome = lathe([[[R, 8.6], ...skin]], { segs: 160 });
+  const glasses = [part(dome, tint, 'crystal edge', bare), part(lathe([under], { segs: 128 }), inside, 'crystal inner', bare), part(dome, clear, 'crystal', bare)];
   glasses.forEach((g, i) => { g.renderOrder = 4 + i; });
   group.add(...glasses);
 

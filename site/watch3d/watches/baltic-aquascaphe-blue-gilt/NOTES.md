@@ -37,3 +37,54 @@ bracelet and clasp. Runners (Claude Haiku) searched, downloaded and took the bas
 - A press on the bezel's toothed edge turns it one minute (two of its 120 clicks) anticlockwise. A drag that starts on the edge takes
   it along, anticlockwise only. A drag that starts anywhere else turns the watch.
 - There is no date. The crown does nothing.
+
+## What is modelled
+
+- **Case** (`case.js`): lugs brushed at 45 degrees on top and along the flanks, a hair-thin bright break between them, lug holes
+  drilled right through, the round step the bezel sits on, spring bars, and the crown: 31 pointed teeth, a polished ring and a raised B
+  on a grained disc.
+- **Back** (`back.js`): brushed ring with Baltic's text, a paler middle field with the diver among 61 wavy lines, a polished rolled
+  edge with six key slots.
+- **Bezel** (`bezel.js`): 90 teeth, brushed top ring, glossy navy insert with the triangle, eight dots and figures, their gilt
+  reflections in the insert's two edges, the brushed crystal seat, the black inner wall, and the domed crystal.
+- **Dial and hands** (`dial.js`, `hands.js`): sunray plate, printed minute ring and text, eight gilt cups with raised lume, 3, 6 and 9
+  cut through the plate to a lume plate below, the lume 12; bevelled steel hands with sunk lume.
+- **Bracelet** (`bracelet.js`): 8 brushed edge links on each side toward 12 and 10 toward 6, five columns of polished beads, end
+  links with pads, tongues and stubs, dark cores and small posts behind the gaps, pin holes and arrows on the removable links,
+  quick-release bars.
+- **Clasp** (`clasp.js`): bowed cover with polished bevels and BALTIC cut in it, six adjusting holes, push-buttons, hinge piece,
+  folded blades, barrel and catch.
+
+## Straps
+
+Only the beads-of-rice bracelet. Baltic also sells the watch on a rubber strap (black or blue) and a flat-link bracelet; neither is built.
+
+## Lume
+
+| Part | Material | Glow, as given to the kit | Strength | Source |
+|---|---|---|---|---|
+| 12, dots, 3/6/9, hands | `F.lume` | `#7bc482` | 0.36 | Baltic's night picture of this watch |
+| Bezel triangle, dots, figures | `F.lumeBezel` | `#7bc482` | 0.36 | the same picture |
+
+The kit's glow adds light and yellow to the colour it is given; `#7bc482` comes out as (121,215,106), Baltic's own middle value.
+The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on the watch or here.
+
+## Tricks, stated
+
+- The dial's and the insert's blue are lit by four lamps of their own in the shader (`drawnLight` in `dial.js`), with the room's
+  reflections on them almost off. So the sunray swings as the watch turns, but the blue cannot wash out to grey. The lamps follow
+  the site's light, the night view and the wrist view.
+- The dial sits higher than on the real watch, where the thick crystal lifts it to the eye.
+- Beads, bevels, link sides and hands mirror small pale rooms drawn in `room.js`, because the site's studio turns them black.
+- The engraving of the back is a tinted sheet of steel 0.004 mm above the face, with a dark edge and a bright lip.
+- The gilt reflections in the insert's edges are drawn shapes. The real insert really mirrors them.
+- The bezel is pressed and dragged on an unseen ring over its teeth.
+
+## Light
+
+`about.light`: unchanged.
+
+## Not done
+
+- The rubber strap and the flat-link bracelet.
+- The clasp does not open, and the crown does not unscrew.

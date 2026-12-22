@@ -42,7 +42,7 @@ function engraving() {
   const edges = (k, w) => { k.lineWidth = w; k.lineJoin = 'round'; for (const p of [DIVER, ...DIVER_CUTS]) { path(k, p); k.stroke(); } };
   const beads = (k, r) => { for (const [px, py] of BEADS) { k.beginPath(); k.arc(px, py, r, 0, 7); k.fill(); } };
   const ink = (k, c) => { k.fillStyle = k.strokeStyle = c; };
-  const LIP = '#ffffff', EDGE = '#4b4d51', LINE = '#8a8c90', FLOOR = '#b3b5b8', o = 0.035;
+  const LIP = '#ffffff', EDGE = '#4b4d51', LINE = '#8f9194', FLOOR = '#b4b6b8', o = 0.035;
   // where: the diver whole, less what is bright in her, then every line with its lip
   ink(m, '#fff'); path(m, DIVER); m.fill(); ink(m, '#000'); for (const p of DIVER_CUTS) { path(m, p); m.fill(); } beads(m, BEAD_R);
   ink(m, '#fff'); lines(m, 0.02); edges(m, 0.06); m.save(); m.translate(o, -o); lines(m, 0.02); edges(m, 0.05); m.restore();
@@ -109,12 +109,12 @@ export function buildBack({ M, F }) {
     floors.push(buffer(P, N, U, C));
   }
   const round = lit(F.satin.clone(), F.broad, 0.9, 0.8), fine = scratches(M);
-  const field = lit(new THREE.MeshPhysicalMaterial({ color: '#d3d5d8', metalness: 1, roughness: 0.36, map: fine }), F.broad, 0.95, 0.95, 'soft');
+  const field = lit(new THREE.MeshPhysicalMaterial({ color: '#dcdee0', metalness: 1, roughness: 0.36, map: fine }), F.broad, 0.95, 0.95, 'soft');
   // the engraving lies on the steel as a clear sheet of the same steel, tinted: it lightens and darkens with the face round it
-  const [c, a] = engraving(), map = canvasTexture(c, M), where = canvasTexture(a, M, { srgb: false }), sheet = lathe([[[T.rings[1] + 0.3, 0], ...cut(ROLL.r, T.rings[1] + 0.3).reverse().slice(1)], [[ROLL.r, 0], [0.02, 0]]], { segs: 180 });
+  const [c, a] = engraving(), map = canvasTexture(c, M), where = canvasTexture(a, M, { srgb: false }), sheet = lathe([[cut(D.backFlatR, T.rings[1])[5], ...cut(T.rings[1], ROLL.r)], cut(ROLL.r, T.rings[0]), cut(T.rings[0], 0.02)], { segs: 480 });      // cut like the face below, or it dips through
   { const { position: p, uv: u } = sheet.attributes; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, rollZ(Math.hypot(x, y)) + 0.012); u.setXY(i, 0.5 + x / (2 * HALF), 0.5 + y / (2 * HALF)); } }
   const cutSteel = field.clone();
-  Object.assign(cutSteel, { map, alphaMap: where, roughness: 0.42, transparent: true, depthWrite: false });
+  Object.assign(cutSteel, { map, alphaMap: where, roughness: 0.42, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   cutSteel.color.set('#ffffff');
   group.add(part(middle, field, 'back field'), part(face, round, 'back text ring'), part(merge(alike(bright)), F.polished, 'back edge'),
     part(merge(alike(floors, ['position', 'normal', 'uv', 'color'])), F.side, 'back slots'), part(sheet, cutSteel, 'engraving', { cast: false }));

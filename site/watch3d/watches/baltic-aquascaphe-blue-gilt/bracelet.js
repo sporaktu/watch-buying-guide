@@ -28,10 +28,17 @@ const FRONT_R = 1.66;                                           // the end link'
 // On Baltic's pictures a bead is near white over its broad top, and the brushed links stay light with a darker band near each
 // end. In the shared rooms both went mid grey, so the bracelet brings two brighter rooms. Directions as in room.js.
 const around = (y, z) => Math.atan2(y, z) * 180 / Math.PI, post = (a, to, w) => { const d = ((a - to + 900) % 360 - 180) / w; return Math.exp(-d * d); };
-/** For the beads: white all round, brightest above, with one narrow dark line high behind and one low behind: the crescent at a bead's far end. */
-export const beadRoom = (x, y, z) => { const a = around(y, z); let v = 1.62 + 0.16 * y - 0.35 * smooth((Math.abs(x) - 0.8) / 0.2) - 0.3 * post(a, 180, 34); for (const to of [128, -128]) v += (0.07 - v) * post(a, to, 8); return v; };
-/** For the brushed steel: an even light with four soft darker bands, which the grain draws out across a link. */
-export const satinRoom = (x, y, z) => { const a = around(y, z); let v = 1.36 + 0.1 * y; for (const [to, w] of [[36, 9], [-52, 9], [118, 12], [-118, 12]]) v += (0.62 - v) * post(a, to, w); return v; };
+/** For the beads: brightest straight in front and straight behind, falling off to grey between and toward the sides, so a bead's top is a
+ *  soft slope of light and not one white; a dark belt high and low behind, with a thin bright strip past it. */
+export const beadRoom = (x, y, z) => {
+  const a = around(y, z), c = Math.abs(Math.cos(a * Math.PI / 180));
+  let v = (0.98 + 0.68 * c ** 1.3) * (1 - 0.44 * smooth((Math.abs(x) - 0.15) / 0.8));
+  for (const to of [126, -126]) v += (0.045 - v) * post(a, to, 10);
+  for (const to of [147, -147]) v += (1.5 - v) * 0.8 * post(a, to, 5);
+  return v;
+};
+/** For the brushed steel: an even light with four soft bands, which the grain draws out across a link. */
+export const satinRoom = (x, y, z) => { const a = around(y, z); let v = 1.5 + 0.08 * y; for (const [to, w] of [[36, 9], [-52, 9], [118, 12], [-118, 12]]) v += (0.95 - v) * post(a, to, w); return v; };
 const made = new WeakMap();
 /** The bracelet's and the clasp's own steels, made once for both. */
 export function steels(F, renderer) {
@@ -71,10 +78,10 @@ export function grid(ni, nj, at, { closed = false, flip = false, grey = null, uv
   }
   return { p, n, u, c, rows, nj, flip };
 }
-/** Rows a to b of a grid as a geometry. */
+/** Rows a to b of a grid as a geometry. Each cell is cut along the corners closest in shade, so that a dark line does not break into teeth. */
 export function sheet(G, a = 0, b = G.rows - 1) {
   const { nj } = G, ix = [], cut = (s, w) => s.slice(a * nj * w, (b + 1) * nj * w);
-  for (let i = 0; i < b - a; i++) for (let j = 0; j < nj - 1; j++) { const q = i * nj + j, r = q + nj; if (G.flip) ix.push(q, q + 1, r, r, q + 1, r + 1); else ix.push(q, r, q + 1, r, r + 1, q + 1); }
+  for (let i = 0; i < b - a; i++) for (let j = 0; j < nj - 1; j++) { const q = i * nj + j, r = q + nj, o = a * nj, g = (k) => G.c[(o + k) * 3], t = Math.abs(g(q) - g(r + 1)) < Math.abs(g(r) - g(q + 1)) ? [q, r, r + 1, q, r + 1, q + 1] : [q, r, q + 1, r, r + 1, q + 1]; if (G.flip) ix.push(t[0], t[2], t[1], t[3], t[5], t[4]); else ix.push(...t); }
   return geo(cut(G.p, 3), cut(G.n, 3), cut(G.u, 2), cut(G.c, 3), ix);
 }
 export function geo(p, n, u, c, ix) {
@@ -109,12 +116,16 @@ export const disc = (x, side, y, z, r, grey, n = 20) => face(Array.from({ length
 /** Light that reaches a height z between two links: full on both faces, little deep in the gaps. */
 const lit = (z, up, down) => 0.26 + 0.74 * Math.max(smooth((z - up + 1.7) / 1.3), smooth((0.55 - down - z) / 0.5));
 const belly = (y, half) => 0.1 * ((y - mid) / half) ** 2;       // NOT IN DIMS: a bead's wrist side is a shallow curve too, not a flat (bor-4) [E]
-/** Polished steel between its neighbours: white on top, a crisp dark line where it rolls over, some light again on its upright sides. */
-const rolled = ([, , nz]) => { const u = smooth((-nz - 0.2) / 0.4); return 0.06 + 0.94 * Math.max(smooth((nz - 0.3) / 0.34), u) + 0.36 * smooth((0.2 - nz) / 0.2) * (1 - u); };
+/** Polished steel between its neighbours: light on top, a broad dark line where it rolls over, light again on its upright sides. */
+const rolled = ([, , nz]) => { const u = smooth((-nz - 0.2) / 0.4); return 0.045 + 0.955 * Math.max(smooth((nz - 0.48) / 0.32), u) + 0.5 * smooth((0.12 - nz) / 0.15) * (1 - u); };
+/** The dark crescent at a bead's ends, d mm from the end nearer the case and e from the other: wide there, narrow here, the very tip bright [R]. */
+const crescent = (d, e) => Math.max(0.05, Math.min(smooth((d - 0.3) / 0.36), smooth((e - 0.1) / 0.28))) + 0.8 * (1 - smooth((Math.min(d, e) - 0.01) / 0.08));
+/** The same on an edge link: a dark band before the joint at its far end, at the near end a dark edge and a thin second band [R]. */
+const bands = (d, e) => { const t = (d - 0.72) / 0.15; return Math.min(0.2 + 0.8 * smooth((e - 0.2) / 0.62), (0.22 + 0.78 * smooth((d - 0.06) / 0.4)) * (1 - 0.5 * Math.exp(-t * t))); };
 
 /** One bead: a grain of rice, round along and across above, with short upright sides and a flat brushed wrist side. */
 const BEAD = (() => {
-  const TOP = 16, sec = [], N = 26, rc = 0.2, BOX = 2 / 3;       // an exponent of 3 across: a broad soft top that rolls over steeply
+  const TOP = 16, sec = [], N = 26, rc = 0.2, BOX = 2 / 2.6;     // an exponent of 2.6 across: a broad soft top that rolls over steeply
   for (let k = 0; k <= TOP; k++) sec.push(['t', Math.PI * k / TOP]);
   const low = (s) => { const a = [['s', s, 0.5], ...[0, 1, 2, 3].map(k => ['c', s, Math.PI / 2 * k / 3])]; return s < 0 ? a : a.reverse(); };
   sec.push(...low(-1)); const b0 = sec.length - 2; sec.push(['b', -0.94], ['b', 0], ['b', 0.94]); const b1 = sec.length + 1; sec.push(...low(1));
@@ -128,7 +139,7 @@ const BEAD = (() => {
     if (k === 'c') return [a * (w - rx + rx * Math.cos(b)), y, zb + rz - rz * Math.sin(b)];
     return [a * (w - rx), y, zb];
   };
-  const G = grid(sec.length, N + 1, at, { closed: true, flip: true, tone: rolled, nor: (i, j) => (j === 0 ? [0, -1, 0] : j === N ? [0, 1, 0] : null) });
+  const G = grid(sec.length, N + 1, at, { closed: true, flip: true, tone: rolled, grey: ([, y], i) => (i < b0 - 1 ? crescent(y - mid + HALF, mid + HALF - y) : 1), nor: (i, j) => (j === 0 ? [0, -1, 0] : j === N ? [0, 1, 0] : null) });
   return { polished: [sheet(G, 0, b0), sheet(G, b1, G.rows - 1)], brushed: [sheet(G, b0, b1)] };
 })();
 /** An edge link from the side. NOT IN DIMS: an oval, as on bor-3 and aBlogtoWatch's link sides, where PROFILE.edge has a flat top and
@@ -136,11 +147,11 @@ const BEAD = (() => {
 const OVAL = { over: 0.2, under: 0, up: 2, down: 2.5 };
 const under = (y) => OVAL.under - (B.down + OVAL.under) * Math.max(0, 1 - Math.abs((y - mid) * 2 / EDGE_LEN) ** OVAL.down) ** (1 / OVAL.down);
 const EDGE = (() => {
-  const q = [], n = 13, c = (t, p) => Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** (2 / p), s = (t, p) => Math.abs(Math.sin(t)) ** (2 / p);
+  const q = [], n = 18, c = (t, p) => Math.sign(Math.cos(t)) * Math.abs(Math.cos(t)) ** (2 / p), s = (t, p) => Math.abs(Math.sin(t)) ** (2 / p);
   for (let i = 0; i <= 2 * n; i++) { const t = Math.PI * i / (2 * n); q.push([mid + EDGE_LEN / 2 * c(t, OVAL.up), OVAL.over + (B.up - OVAL.over) * s(t, OVAL.up)]); }
   for (let i = 0; i <= 2 * n; i++) { const t = Math.PI * i / (2 * n); q.push([mid - EDGE_LEN / 2 * c(t, OVAL.down), OVAL.under - (B.down + OVAL.under) * s(t, OVAL.down)]); }
   return q;
-})(), EDGE_LIT = EDGE.map(([, z]) => lit(z, B.up, B.down));
+})(), EDGE_LIT = EDGE.map(([y, z]) => (z > 0.1 ? bands(y - mid + EDGE_LEN / 2, mid + EDGE_LEN / 2 - y) : lit(z, B.up, B.down)));
 
 const at = (g, dx) => g.clone().translate(dx, 0, 0);
 const bead = (S, k) => { for (const f of ['polished', 'brushed']) S[f].push(...BEAD[f].map(g => at(g, MIDS[k]))); };
@@ -153,7 +164,7 @@ function edgeLink(S, j, side, pinned) {
   // columns of the kit's grid: the inner side goes with the brushed skin, the round outer edge is polished, the face is made flat
   const jA0 = 2, jA1 = jA0 + (right ? inn : out).n, jB0 = jA1 + nTop + 2, jB1 = jB0 + (right ? out : inn).n;
   S.brushed.push(...e.skin);
-  S.polished.push(strip(G, right ? jB0 + 1 : jA0, right ? jB1 : jA1 - 1, (i, q, x, o) => { o[0] = o[1] = 0; }, () => 0.95));
+  S.polished.push(strip(G, right ? jB0 + 1 : jA0, right ? jB1 : jA1 - 1, (i, q, x, o) => { o[0] = o[1] = 0; }, () => 0.6));
   const ring = (col) => Array.from({ length: G.n }, (_, i) => { const o = (i * G.m + col) * 3; return [G.P[o], G.P[o + 1], G.P[o + 2]]; });
   S.brushed.push(face(ring(right ? jA0 : jB1), -side, { grey: 0.3 }), face(ring(right ? jB1 : jA0), side, { slope: side * slope, holes: pinned ? [[P, 0, HOLE_R]] : [] }));
   if (!pinned) return;
@@ -226,7 +237,7 @@ function endLink(L) {
   // the far end: from the nose (yn, zn) round to the top at yk; then along the top to the case
   const roll = (yn, zn, yk, p, d, pull) => arcs(9, (t) => { const c = Math.cos(t) ** (2 / p), y = yk + (yn - yk) * c; return [y - d * pull * c, zn + (endTop(y) - d - zn) * Math.sin(t) ** (2 / p)]; });
   const face4 = (z0, z1) => [0, 1, 2, 3].map(k => { const z = z0 + (z1 - z0) * k / 4; return [front(z), z]; });
-  const shade = (y, z) => { const t = endTop(y) - z; return z < low(y) + 0.05 ? 0.95 : 0.3 + 0.7 * smooth((1.9 - t) / 1.3); };
+  const shade = (y, z) => { const t = endTop(y) - z; return z < low(y) + 0.05 ? 0.95 : (0.3 + 0.7 * smooth((1.9 - t) / 1.3)) * (0.28 + 0.72 * smooth((23.2 - y) / 0.6)); };
   // pads: relieved below for the spring bar
   const pad = (x, d) => { const yi = inner(x); return [...foot(yi, 20.45), [20.45, 1.1, true], [22.0, 1.1, true], [22.0, -0.2, true], ...face4(-0.2, 1.0), ...roll(front(1.0), 1.0, 22.25, 2.1, d, 1), ...top(22.25, yi, d)]; };
   for (const side of [-1, 1]) {
@@ -238,7 +249,7 @@ function endLink(L) {
     S.polished.push(rod([side * 8.4, 21.2, -0.7], [side * 8.4, 21.2, -1.2], 0.42, 0.9, 18, { open: false, r1: 0.36 }));
   }
   // tongues and stubs: round across like the beads they run on into
-  const tube = (m) => Array.from({ length: 21 }, (_, i) => { const a = -Math.cos(Math.PI * i / 20); return [m + (BEAD_W + 0.01) * a, 0.85 * (1 - Math.max(0, 1 - Math.abs(a) ** 3) ** (1 / 3)), a]; });
+  const tube = (m) => Array.from({ length: 21 }, (_, i) => { const a = -Math.cos(Math.PI * i / 20); return [m + (BEAD_W + 0.01) * a, 0.85 * (1 - Math.max(0, 1 - Math.abs(a) ** 2.6) ** (1 / 2.6)), a]; });
   const tongue = (x, d, a) => { const yi = inner(x), q = 1.1 * (1 - Math.max(0, 1 - Math.abs(a) ** 2.3) ** (1 / 2.3)), yk = 21.7 - 0.45 * q; return [...foot(yi, front(zb) - q), ...face4(zb + 0.05, 0.85).map(([y, z]) => [y - q, z]), ...roll(23.1 - q, 0.85, yk, 2.2, d, 0.1), ...top(yk, yi, d)]; };
   const stub = (x, d) => { const yi = inner(x), z = endTop(STUB_Y) - d; return [...foot(yi, 20.65), [20.65, 0.05, true], [STUB_Y, 0.12, true], [STUB_Y, z - 0.12], [STUB_Y - 0.03, z - 0.03], ...top(STUB_Y - 0.12, yi, d)]; };
   MIDS.forEach((m, k) => { const q = body(tube(m), k % 2 ? tongue : stub, k % 2 ? () => 1 : (y, z) => (y > STUB_Y - 0.01 && z > low(y) + 0.05 ? 0.12 : 1), { tone: rolled, cap: 0.3 }); S.polished.push(q.skin); S.brushed.push(...q.ends); });
@@ -261,7 +272,7 @@ export function buildBracelet({ F = {}, renderer, report }) {
     // of the end link at the angles they lie at, and still one smooth band
     const rows = pieces(L.pins.length - 1), put = (row, prof) => rows.filter(r => r.row === row).map(r => placeLink(L, r.j, prof)), edges = put('A', EDGE), J = L.pins[1];
     const say = (t) => report.warnings.push(`bracelet: ${name} o'clock half: ${t}`), room = Math.min(...edges.slice(1).map((q, i) => polyGap(edges[i], q)));
-    const reach = Math.max(...edges[0].filter(q => q[0] < J[0]).map(q => Math.hypot(q[0] - J[0], q[1] - J[1])));
+    const reach = Math.max(...edges[0].filter(q => q[0] < J[0] && q[1] > END.underZ - 0.2).map(q => Math.hypot(q[0] - J[0], q[1] - J[1])));
     if (room < 0.06) say(`two edge links are only ${room.toFixed(2)} mm apart`);
     if (reach > FRONT_R - 0.05) say('the first link touches the end link');
     for (const t of checkBand(L, { outer: edges, centre: [...put('A', PROFILE.bead), ...put('B', PROFILE.bead)], thickness: B.up + B.down, from: 1.2 }).failures) say(t);
