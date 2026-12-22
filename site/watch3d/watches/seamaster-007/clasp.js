@@ -20,6 +20,14 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 const solid = (profile, width, o) => { const e = extrude(profile, width, o); return merge([e.skin, e.capA, e.capB]); };
 
+/** Several parts in one mesh, tied to the first by triangles without area. The wrist view takes a small part that nothing holds
+ *  for a piece of the mesh, and would slide it along with the free end. */
+const held = (list) => {
+  const g = merge(list), at = Array.from(g.index.array); let n = 0;
+  for (const p of list) { if (n) at.push(0, n, n); n += p.attributes.position.count; }
+  g.setIndex(at); return g;
+};
+
 /** The cover's upper edge, y at x: level over the middle, then an easy S down to the corners. */
 const edgeY = (x) => C.peakY + (C.shoulderY - C.peakY) * ease((Math.abs(x) - 1.6) / (W - 2.6));
 /** Side outline, seen square on: the top line, and the lower line of the side wall. Both close on the arm's round tip. */
@@ -89,21 +97,23 @@ export function buildClasp({ M, F, frozen }) {
   const across = (o) => { const p = o.attributes.position, u = o.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / BRUSH_TILE, (p.getY(i) + p.getZ(i)) / BRUSH_TILE); return o; };
   const h = WEAVE.half;
   const side = roundPoly([[-6.7, -0.95], [-5.3, -0.95], [-4.7, -2.15], [2.6, -2.15], [6.6, -1.2], [6.9, -1.5], [4.6, -3.0], [1.2, -3.35], [-1.2, -4.3], [-2.6, -4.95], [-6.7, -4.95]], 0.32, 4);
-  add(merge([across(solid(roundPoly([[C.barY0, h + 0.05], [C.barY1 + 0.15, h + 0.05], [C.barY1 + 0.15, -h], [C.barY0, -h]], 0.85, 6), 2 * w + 0.1, { edge: 0.08 })),
+  const pins = [-1, 1].map(s => { const pin = lathe([[[0.3, -0.1], [0.24, 0.12]], [[0.24, 0.12], [0, 0.16]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); return pin; });
+  add(held([across(solid(roundPoly([[C.barY0, h + 0.05], [C.barY1 + 0.15, h + 0.05], [C.barY1 + 0.15, -h], [C.barY0, -h]], 0.85, 6), 2 * w + 0.1, { edge: 0.08 })),
     ...[-1, 1].map(s => along(solid(side, 0.95, { edge: 0.1, center: s * (W - 0.6) }))),
     along(solid(roundPoly([[-6.7, -4.3], [-1.9, -4.3], [-1.9, -4.95], [-6.7, -4.95]], 0.2, 3), 2 * W - 0.6, { edge: 0.05 })),
+    ...pins,
   ]), F.ti, 'clasp base');
   // the black inside of the cover, seen past the push-pieces and through the slot: plain black, as rubber seen edge-on would mirror a lamp
   const hole = new THREE.MeshBasicMaterial({ color: 0x040404 });
-  add(solid([[-5.4, 1.2], [-0.35, 1.2], [-0.35, -0.42], [-5.4, -0.42]], 2 * C.armIn + 1.9, { edge: 0.05 }), hole, 'clasp inside');
-  for (const s of [-1, 1]) add(solid([[GAP0 - 0.4, 1.1], [GAP1 + 0.4, 1.1], [GAP1 + 0.4, -1.6], [GAP0 - 0.4, -1.6]], 0.7, { edge: 0.03, center: s * (W - 0.75) }), hole, 'clasp inside');
+  add(held([solid([[-5.4, 1.2], [-0.35, 1.2], [-0.35, -0.42], [-5.4, -0.42]], 2 * C.armIn + 1.9, { edge: 0.05 }),
+    ...[-1, 1].map(s => solid([[GAP0 - 0.4, 1.1], [GAP1 + 0.4, 1.1], [GAP1 + 0.4, -1.6], [GAP0 - 0.4, -1.6]], 0.7, { edge: 0.03, center: s * (W - 0.75) })),
+  ]), hole, 'clasp inside');
 
   // push-pieces: rounded blocks that stand out of the opening
   const pushes = [-1, 1].map(s => {
     const p = add(tone(along(solid(roundPoly([[C.pushY0, 0.55], [C.pushY1, 0.55], [C.pushY1, -1.75], [C.pushY0, -1.75]], 0.55, 5), C.pushOut + 1.0, { edge: 0.3, crown: 0, center: s * (W + C.pushOut / 2 - 0.5) })), (y, ny) => 1 - 0.4 * ny * ny), F.tiAO, 'push-piece');
     p.userData.side = s; return p;
   });
-  for (const s of [-1, 1]) { const pin = lathe([[[0.3, -0.1], [0.24, 0.12]], [[0.24, 0.12], [0, 0.16]]], { segs: 14 }); pin.rotateY(s * Math.PI / 2); pin.translate(s * (W - 0.1), 3.9, -2.55); add(pin, F.ti, 'clasp pivot'); }
 
   // the folding blade: along the inside of the 12 o'clock mesh, in the watch's own frame
   const line = [], A = S.A, off = 2.3;

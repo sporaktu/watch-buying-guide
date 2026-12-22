@@ -48,14 +48,21 @@ A Claude Opus 5.6 build on branch `sporaktu/omega-nttd`, started 2026-12-21 20:3
   and are not drawn. There is no picture of mesh anywhere.
 - The two cut edges are not alike, as on the real strip. Along one the wire closes on itself: round cells with a slanted
   slit. Along the other each end hooks into the next, and the seam runs on as a chain of S's.
-- `band.js` hangs 134 coils, each a rigid row 1.22 long, on the drape. The kit's loop check sees every coil as a link.
+- `band.js` hangs 133 coils, each a rigid row 1.22 long, on the drape. The kit's loop check sees every coil as a link.
 - What keeps it affordable: nearly all coils are two shapes (one for each kind of end), set down again and again, narrowed across
   as the band tapers, with every other coil turned half a turn. Six more shapes of the same coil leave room for the eyelets.
   Only the visible part of the wire is made, about 1,740 triangles a coil. A black core in the middle of the weave stops
   daylight and casts the shadow for all of them, so the wire is not drawn a second time for the shadow. The whole bracelet
-  is 244,744 triangles, against some 1.3 million for whole round wire of twelve sides, drawn again for its shadow.
-- The coils are joined into one mesh and not drawn as instanced copies, which would have saved some memory. The wrist view
-  draws a bracelet out under the wrist: it bends a mesh corner by corner, but it moves copies whole, and the coils parted.
+  is 243,980 triangles, against some 1.3 million for whole round wire of twelve sides, drawn again for its shadow.
+- The coils are joined into two meshes, one for each half, and not drawn as instanced copies, which would have saved some
+  memory. The wrist view bends a mesh corner by corner, but it moves copies whole, and the coils parted.
+- Each half is also tied into one piece by triangles without area (`tied` in `bracelet.js`). The wrist view tells a strap of
+  two halves by its pieces: tied, the free end slides through the clasp as on the real watch. Loose, it slid the wrong way,
+  and on a 193 mm wrist the mesh was drawn out to 2.1 times its length; it is 1.1 now, and 1.0 up to about 180 mm.
+- The clasp's black inner blocks and its pivot pins are tied to its larger parts in the same way (`held` in `clasp.js`): on
+  their own they are small enough for the wrist view to slide them off with the free end.
+- The loop hangs deep enough (`peak` in `band.js`) that no eyelet lies above the middle of the largest wrist, 230 mm round.
+  An eyelet that did was taken for a part beside the dial, and the free end was then pulled out of the clasp.
 - The two halves are solved one by one, because the long 6 o'clock half runs in under the clasp's cover nearer the wrist.
   Its free end lies against the wrist inside the folding blade, as in the photographs.
 
@@ -115,7 +122,7 @@ The print, the minute ticks, the broad arrow and the red tip do not glow, though
 - Easing of the case's edges, depth of the crown's and the valve's flutes, how dark the engravings are. On the real watch the Ω of
   the crown and the `He` of the valve stand at any angle; here both have their tops to the dial.
 - The height of the crown's axis and the valve's; depths of the engravings (0.09 to 0.13); the marker ticks beside `SWISS MADE`.
-- The length round the wrist, 127 on the inside, is the one the kit's stand asks for.
+- The length round the wrist is 126.6 on the inside; the kit's stand asks for 127.
 
 ## Light and colour
 
@@ -143,9 +150,9 @@ satin. Without it every coil ended in a white spark, and the clasp and the gaps 
 
 ## Known faults
 
-- At 30 mm the grain of the bezel insert still shows slightly where the light rakes it. From the front it is even.
 - At low angles a few pale specks run along the outer edge of the insert: bevels thinner than a pixel, not gaps.
-- At 30 mm one inner edge of the hour hand looks slightly jagged.
+- The bracelet is made for the stand, so on wrists over about 180 mm the wrist view draws the mesh out: 1.1 times at 193 mm,
+  1.3 at 220 and 1.4 at 230, where the ovals look a little long underneath. On the real watch another size would be worn.
 - Seen square-on, the disc of the case back is darker than in Omega's picture of it.
 - From behind, a small bright glint breaks up into streaks where the crown guard meets the lug: a lamp met at a glancing angle
   on a face seen almost edge-on. Its place is right, its sparkle is harsher than metal's.
@@ -184,13 +191,13 @@ while ours cuts it. Its height is 6.3 in both.
 
 | Part | Triangles | Allowed |
 |---|---|---|
-| Mesh, end bars, eyelets | 244,744 | none set |
-| Bezel and crystal | 60,326 | 90,000 |
+| Mesh, end bars, eyelets | 243,980 | none set |
+| Bezel and crystal | 60,710 | 90,000 |
 | Case, crown, valve | 45,796 | 90,000 |
 | Dial | 39,480 | 60,000 |
 | Case back | 29,937 | 60,000 |
 | Hands | 4,220 | 25,000 |
-| Clasp and folding blade | 3,972 | none set |
+| Clasp and folding blade | 3,988 | none set |
 
 The table counts each part once. The page's count adds the shadow pass, where the black core stands in for the mesh.
 

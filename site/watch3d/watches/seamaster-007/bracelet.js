@@ -4,7 +4,7 @@
 // How it is woven, and kept affordable. A Milanese mesh is a row of flattened spirals, each screwed into the last, then
 // ground flat on both faces: the ovals one sees are the cuts. Here a coil is that spiral as a tube, cut by the two grinding
 // planes exactly where they meet it, so the ovals, their lean and their half-step offset come out of the weave instead of
-// being drawn. All coils are one shape set down 134 times (narrowed across as the band tapers, turned half a turn for every
+// being drawn. All coils are one shape set down 133 times (narrowed across as the band tapers, turned half a turn for every
 // other coil), and joined into two meshes, one for each half of the bracelet: see tied(). Only the part of the wire that can be seen is made: the side facing into the weave is left
 // open over a black core, which also stops daylight. The coils cast no shadow of their own: the core casts it for them.
 import * as THREE from '../../vendor/three.module.js';

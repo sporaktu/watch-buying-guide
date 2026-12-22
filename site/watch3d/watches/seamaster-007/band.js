@@ -22,7 +22,7 @@ export const BAND = {
   segments: 46,            // [E] coils of the 12 o'clock half from its end bar to the clasp's flat part
   segmentsLong: 45,        // [E] the same for the 6 o'clock half
   head: 8.5,               // [R] the flat part: from the last bending coil to the middle of the clasp
-  headLong: 7.48,          // set so that the 6 o'clock half meets the clasp `step` nearer the wrist
+  headLong: 7.1,           // set so that the 6 o'clock half meets the clasp `step` nearer the wrist
   step: 1.9,               // [R] how much nearer
   pin0: [D.springBarY + BAR * Math.cos(HEAD0), D.springBarZ + BAR * Math.sin(HEAD0)],
   heading0: HEAD0,
@@ -32,7 +32,8 @@ export const BAND = {
   taperLength: 52, taperOffset: 0, taperLinear: 1,   // [R] an even taper from the lugs to the clasp
   tailCoils: 27,           // [R] coils of the free end that lie inside the 12 o'clock half (about 32 mm, 13 cells counted)
   tailGap: 4.55,           // [E] from the outer mesh's middle to the free end's: two half meshes, the blade and air
-  peak: 0.3, spread: 0.28, second: 0.35, peak2: 0.8, spread2: 0.14, base: 0.4,   // [E] the drape
+  peak: 0.24, spread: 0.28, second: 0.35, peak2: 0.8, spread2: 0.14, base: 0.4,  // [E] the drape: it hangs deep enough that
+                           // the eyelet under the clasp lies below the middle of the largest wrist (230 round) it is worn on
 };
 /** The name the loop check looks for. */
 export const BRACELET = BAND;
