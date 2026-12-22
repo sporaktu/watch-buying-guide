@@ -1,0 +1,97 @@
+// What this watch's polished steel mirrors. The kit's studio is a dim room with a few lamps; the Datejust 41 is nearly all
+// broad, almost flat polish (bezel, lug tops, flanks, the bracelet's centre row), and in that room it came out dark grey,
+// where the maker's pictures show white steel crossed by a few hard black bands. A STATED TRICK: each kind of surface gets a
+// small room of its own, written as a brightness for every direction d (the watch's axes: +Z out of the dial, +Y to 12, +X to
+// 3). The rooms stand still while the camera goes round, so the bands slide over the metal as the watch turns.
+import * as THREE from '../../vendor/three.module.js';
+
+const COMMON = `
+float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
+`;
+
+// The case: white in front, a black band toward 12 and 6 that crosses the lugs near their tips, a dark sweep over the roots of
+// the two lower lugs [R, front picture]; to the sides a white tent, a step darker square on (so a flank does not melt into a
+// pale page), with a dark line where it opens toward the viewer [R, side view: the flank's top 0.9 mm is black].
+const CASE = `
+float room( vec3 d ) {
+  float ay = abs( d.y ), ax = abs( d.x );
+  float v = mix( 0.75, 1.55, smoothstep( - 0.2, 0.8, d.z ) ) * ( 0.96 + 0.1 * d.y );
+  v = mix( v, 0.02, bar( atan( ay, d.z ), 1.27, 1.5, 0.02 ) * ( 1.0 - smoothstep( 0.55, 0.75, ax ) ) );
+  v = mix( v, 0.05, smoothstep( 0.12, 0.3, ax ) * bar( d.y - 0.3 * ( ax - 0.3 ), - 0.36, - 0.17, 0.05 ) * smoothstep( 0.45, 0.7, d.z ) );
+  float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - 0.22 * smoothstep( 0.8, 0.97, ax ) );
+  wall = mix( wall, 0.05, bar( d.z, 0.3, 0.52, 0.03 ) );
+  wall = mix( wall, 0.18, bar( ay, 0.62, 0.76, 0.03 ) );
+  v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );
+  return v * mix( 0.5, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );
+}`;
+
+// The bezel's sloped ring: seen from the front it mirrors one ring of directions, 64 degrees off the view, so what it shows
+// goes round it like a clock. Black from 1.10 to 2.40 and from 8.15 down to 7.10, white elsewhere, greyer toward 9 and toward 3
+// [R, front picture].
+const BEZEL = `
+float room( vec3 d ) {
+  float a = degrees( atan( d.y, d.x ) );
+  float v = mix( 0.62, 1.4, smoothstep( - 0.3, 0.7, d.z ) );
+  v *= 1.0 - 0.3 * bar( a, - 12.0, 11.0, 8.0 ) - 0.32 * ( smoothstep( 150.0, 185.0, a ) + 1.0 - smoothstep( - 178.0, - 140.0, a ) );
+  float black = smoothstep( 9.0, 12.0, a ) * ( 1.0 - smoothstep( 50.0, 57.0, a ) );
+  black = max( black, smoothstep( - 160.0, - 157.0, a ) * ( 1.0 - smoothstep( - 134.0, - 118.0, a ) ) );
+  v = mix( v, 0.02, black * smoothstep( 0.2, 0.36, length( d.xy ) ) * smoothstep( - 0.55, - 0.35, d.z ) );
+  return v;
+}`;
+
+// The bracelet's polished centre row: white that falls to grey along each link, once per link, as the maker's picture shows it;
+// the black between two links comes from their rounded ends. The links turn about 23 degrees from one to the next, so what they
+// mirror turns 46: that is the wave's length.
+const BAND = `
+float room( vec3 d ) {
+  float t = fract( atan( d.y, d.z ) / 0.81 + 0.1 + 0.05 * d.x );
+  float v = mix( 1.45, 0.62, smoothstep( 0.1, 0.86, t ) );
+  v = mix( v, 1.45, smoothstep( 0.9, 1.0, t ) );
+  v = mix( v, 0.06, bar( t, 0.845, 0.885, 0.012 ) );
+  return v * ( 1.0 - 0.35 * smoothstep( 0.45, 0.9, abs( d.x ) ) );
+}`;
+
+// The sides of the links: white walls, a step darker square on, a dark line toward the viewer and dark poles at 12 and 6, which
+// draw the round ends of the links [R, side view: white flanks with a dark edge].
+const SIDE = `
+float room( vec3 d ) {
+  float ax = abs( d.x ), ay = abs( d.y );
+  float v = 1.0 - 0.18 * smoothstep( - 0.1, 0.5, - d.y ) - 0.1 * smoothstep( 0.0, 0.6, - d.z );
+  v *= 1.0 - 0.26 * smoothstep( 0.8, 0.97, ax );
+  v *= 1.0 - 0.85 * bar( d.z, 0.33, 0.52, 0.03 ) - 0.3 * smoothstep( 0.6, 0.75, d.z );
+  v *= 1.0 - 0.8 * bar( ay, 0.63, 0.82, 0.04 );
+  return v * ( 1.0 - 0.5 * smoothstep( 0.5, 0.85, - d.z ) );
+}`;
+
+// The clasp, which is looked at from below and from the sides: never the page's own pale grey square on, or a flat blade reads
+// as frosted glass. Steel grey with one lamp strip and a dark one, lighter toward the outside of the loop.
+const CLASP = `
+float room( vec3 d ) {
+  float v = 0.3 + 0.75 * smoothstep( - 0.1, 0.6, - d.z ) + 0.25 * smoothstep( 0.45, 0.95, d.z );
+  v += 0.45 * smoothstep( 0.45, 0.85, abs( d.y ) );
+  v = mix( v, 1.5, bar( d.y + 0.2 * d.x, - 0.2, 0.12, 0.05 ) * smoothstep( 0.2, 0.5, - d.z ) );
+  v = mix( v, 0.05, bar( d.y + 0.2 * d.x, 0.16, 0.34, 0.03 ) * smoothstep( 0.1, 0.4, - d.z ) );
+  return v * ( 1.0 - 0.35 * smoothstep( 0.8, 0.97, abs( d.x ) ) );
+}`;
+
+function paint(pmrem, glsl) {
+  const scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, toneMapped: false, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir; ${COMMON} ${glsl}\nvoid main() { gl_FragColor = vec4( vec3( 1.0, 0.997, 0.99 ) * max( 0.0, room( normalize( vDir ) ) ), 1.0 ); }`,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
+  geo.dispose(); mat.dispose();
+  return target;
+}
+
+/** The rooms as environment maps. Call dispose() when the watch is freed: the stage does not own them. */
+export function makeRooms(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer), made = {};
+  for (const [name, glsl] of Object.entries({ case: CASE, bezel: BEZEL, band: BAND, side: SIDE, clasp: CLASP })) made[name] = paint(pmrem, glsl);
+  pmrem.dispose();
+  const maps = Object.fromEntries(Object.entries(made).map(([k, t]) => [k, t.texture]));
+  return { ...maps, dispose() { for (const t of Object.values(made)) t.dispose(); } };
+}
