@@ -31,6 +31,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
+import { makeRoom } from './room.js';
 
 export const about = {
   id: 'alpine-eagle-41',
@@ -70,7 +71,7 @@ export async function build({ M, renderer, frozen = false }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
-  const F = makeFinish(M);
+  const room = makeRoom(renderer), F = makeFinish(M, room);
   const built = {};
   for (const [name, load, fn] of PARTS) {
     if (only && !only.has(name)) continue;
@@ -90,7 +91,8 @@ export async function build({ M, renderer, frozen = false }) {
   // The stage frees the group; a part frees what it keeps outside it, and this watch's own materials are freed here.
   const dispose = () => {
     for (const part of Object.values(built)) { try { if (part.dispose) part.dispose(); } catch (e) { /* free the rest */ } }
-    for (const m of Object.values(F)) if (m && m.isMaterial && m !== M.rhodium) m.dispose();
+    for (const m of Object.values(F)) if (m && m.isMaterial) m.dispose();
+    room.dispose();
   };
   // A press on the case back or the movement behind it gives the rotor a push, one way and then the other.
   const press = [];

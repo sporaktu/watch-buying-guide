@@ -1,0 +1,45 @@
+// What this watch's steel mirrors. In the kit's studio, a dim room with a few lamps, its steel read 25 to 40 levels darker
+// than in Chopard's front picture, and the bezel's polished bevel was dark on the diagonals where the maker's is nearly
+// white. So the steel gets a room of its own, written as a brightness for every direction d (the watch's axes: +Z out of the
+// dial, +Y to 12, +X to 3) and fitted to that picture: work figures in NOTES.md. The room stands still while the camera
+// goes round, so its bands slide over the metal as the watch turns.
+import * as THREE from '../../vendor/three.module.js';
+
+const STEEL = `
+float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
+vec3 room( vec3 d ) {
+  float away = acos( clamp( d.z, - 1.0, 1.0 ) );                                     // angle from straight in front
+  // A white room lit from 12, dimmer straight in front (so flat faces, hands and numerals keep their edges) and brightest
+  // 50 to 100 degrees off, where the lugs' fall and the bezel's bevel look.
+  float v = ( 1.02 + 0.62 * bar( away, 0.95, 1.85, 0.3 ) - 0.42 * smoothstep( 1.9, 2.6, away ) ) * ( 0.98 + 0.13 * d.y + 0.05 * d.x );
+  // Under the watch, towards 6: the dark floor the bevel shows there [R, a-chopard-01.jpg: 72 of 255].
+  v = mix( v, 0.1, bar( away, 0.98, 1.44, 0.04 ) * smoothstep( 0.5, 0.66, - d.y ) * ( 1.0 - smoothstep( 0.4, 0.56, abs( d.x ) ) ) );
+  // Black cards: a slanting one to the left, a thin one above, a line round the horizon. They give the flat polished
+  // faces something to flash against as the watch turns.
+  v = mix( v, 0.05, bar( d.x + 0.45 * d.y, 0.40, 0.56, 0.015 ) * step( 0.55, d.z ) );
+  v = mix( v, 0.09, bar( d.x - 0.5 * d.y, - 0.62, - 0.52, 0.012 ) * step( 0.6, d.z ) );
+  v = mix( v, 0.16, bar( d.y - 0.2 * d.x, 0.66, 0.74, 0.015 ) * bar( away, 0.3, 1.0, 0.03 ) );
+  v = mix( v, 0.12, bar( d.z + 0.1 * d.y, - 0.34, - 0.2, 0.03 ) );
+  // The side walls, which the flanks and the polished blocks see: white, darker low down.
+  float aside = smoothstep( 0.72, 0.86, abs( d.x ) );
+  v = mix( v, mix( 0.7, 1.3, smoothstep( - 0.5, 0.5, d.y + 0.5 * d.z ) ), aside );
+  v = mix( v, 0.12, aside * bar( d.y - 0.6 * d.z, - 0.36, - 0.24, 0.03 ) );
+  // Two lamps for crisp lights.
+  v += 2.6 * bar( d.x, - 0.7, - 0.46, 0.015 ) * bar( d.y, 0.3, 0.62, 0.015 ) * step( 0.0, d.z );
+  v += 2.2 * bar( d.x, 0.6, 0.7, 0.012 ) * bar( d.y, - 0.35, 0.5, 0.02 ) * step( 0.0, d.z );
+  return v * vec3( 0.992, 0.997, 1.0 );
+}`;
+
+/** The room as an environment map: { steel, dispose() }. The stage does not own it, so the watch frees it. */
+export function makeRoom(renderer) {
+  const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene(), geo = new THREE.SphereGeometry(50, 48, 32);
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, toneMapped: false, depthWrite: false,
+    vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
+    fragmentShader: `varying vec3 vDir; ${STEEL}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
+  });
+  scene.add(new THREE.Mesh(geo, mat));
+  const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
+  geo.dispose(); mat.dispose(); pmrem.dispose();
+  return { steel: target.texture, dispose() { target.dispose(); } };
+}

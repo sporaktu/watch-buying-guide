@@ -4,7 +4,8 @@
 // dial.js owns it and matches it against Chopard's picture.
 //
 // Lucent Steel A223: Chopard's own alloy, a little whiter than the usual 316L (aBlogtoWatch: "has a whiter color"), so
-// every steel part here is a copy of the kit's steel in a slightly whiter tone. Use F's steels, not M's.
+// every steel part here is a copy of the kit's steel in a slightly whiter tone, and mirrors this watch's own light room
+// (room.js). Use F's steels, not M's.
 import * as THREE from '../../vendor/three.module.js';
 
 // Colours as sRGB hex; where each was sampled is in research/watch3d/alpine-eagle-41.md.
@@ -25,13 +26,15 @@ export const COL = {
   jewel: 0x9a2f78,       // the jewels read violet-red in Chopard's back picture, rose-red in the press picture
 };
 
-export function makeFinish(M) {
-  const F = {};
-  for (const k of ['polished', 'brushed', 'polishedAO', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); }
+/** room: makeRoom()'s, or nothing for the kit's studio. */
+export function makeFinish(M, room) {
+  const F = {}, lit = (m, k = 1) => { if (room) { m.envMap = room.steel; m.envMapIntensity = k; } return m; };
+  for (const k of ['polished', 'brushed', 'polishedAO', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); }
   // Sand-blasted steel, no direction to it: the crown's field behind the rose, the clasp's blades' flanks.
-  F.blasted = new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.55 });
+  F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.55 }));
   // Applied numerals, batons and hands: rhodium. Polished is the kit's M.rhodium; this is the matt top of a marker.
-  F.rhodium = M.rhodium;
+  // These two keep the kit's darker studio: in the bright room the hands and numerals lost their facets.
+  F.rhodium = M.rhodium.clone();
   F.rhodiumSatin = new THREE.MeshPhysicalMaterial({ color: 0xdcdedf, metalness: 1, roughness: 0.32 });
   // The dial's metal. dial.js clones it, paints the blue and gives it the relief's normal map.
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.7, roughness: 0.42, clearcoat: 0, envMapIntensity: 1 });
