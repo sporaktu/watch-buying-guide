@@ -87,3 +87,29 @@ the picture. The dial reads 247 to 248 of 255 from three angles; the maker's pic
 Marked [E] in `dims.js`, `band.js` and the part files. The larger ones: height of the dial's parts under the crystal, the lens's focal
 length (from how much it enlarges), the shape of the date figures other than 2 and 8, lume depth, tooth depth of the crown, the
 clasp's blades and hinges, the underside of the end links.
+
+## Known faults
+
+- The rehaut's lettering is a little stronger along the bottom than on Rolex's picture, where it almost fades out.
+- Seen from far to one side the date slides out of its lens. A real lens does this too; how far out it does is worked out, not checked.
+- The links bow a little less across the wrist than on the maker's side view: more bow fails the kit's band check. The first link
+  above the case sits about half a millimetre high at its far end.
+- The prongs of the coronet at 12 show small steps at their edges from closer than about 25 mm.
+- The words between the lugs are set in the site's own type, not the engraver's.
+- The clasp's blades, hinges and the inside of its cover are estimates: no picture of an open one of this size was found.
+
+## Not done
+
+The Jubilee bracelet (126300-0006) and the other metals, bezels and dials: a second pull request.
+
+## Measures
+
+@@MEASURES@@
+
+## Checks run on the finished watch
+
+@@CHECKS@@
+
+## Not checked
+
+Firefox, Safari and a real phone; the frame rate on a slow computer; the back's plain finish beyond one dealer's photographs.

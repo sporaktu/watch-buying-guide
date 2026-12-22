@@ -86,7 +86,7 @@ export function makeFinish(M, rooms) {
     m.normalScale.multiplyScalar(0.75);
   }
   F.own = Object.values(fine);     // textures made here: index.js frees them
-  for (const m of [M.brushed, M.brushedAO, M.satin]) calm(Object.assign(tint(m, 0xd6d7d8), { envMap: rooms.brush, envMapIntensity: 1 }), 0.55);
+  for (const m of [M.brushed, M.brushedAO, M.satin]) calm(Object.assign(tint(m, 0xd6d7d8), { envMap: rooms.brush, envMapIntensity: 1 }), 0.85);
   // --- case and crown: polished lug tops and flanks, both in the case's room ---
   F.case = tint(steel(M.polished, rooms.case), 0xf0f1f2);
   F.caseAO = tint(steel(M.polishedAO, rooms.case), 0xf0f1f2);       // the same, with vertex colours as shading
