@@ -171,6 +171,7 @@ ES 3.2).
 - `node tools/watch3d-loopcheck.mjs . formex-aria`: PASS; seen to fail with `segments=5`.
 - `tools/watch3d-shots.sh --scale 2`, strict, in the display-case light, the original light and at night: exit 0 each, no
   console message, no failed request, no warning.
+- On the wrist (`&wrist=1`, `&from=above`, `&from=side`, and `&night=1`) at 193 mm: the bracelet follows the arm, no warning.
 - The page under a real pointer: dragging, zoom, reset, night and day and the six views all do what they should; reset gives
   the same picture back to within 0.04%. The same script fails when it presses nothing.
 - The live clock: all three hands within a second of the computer's time. The same script fails with the clock 40 s late.
