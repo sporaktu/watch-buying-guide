@@ -1,5 +1,7 @@
 # Glashütte Original SeaQ, 39.5 mm, blue dial, on the steel bracelet: notes
 
+**Paused 2026-12-21 20:55:** review round 1 (pale centre links, smooth loop, side view, notch floors) is in the code and main is merged up to 985531e, but the strict day and night runs, bezel and clock tests, flat still and fix1 sheets are not redone; the glass back of ref. 1-39-11-09-61-70 with calibre 39-11 is measured from pictures (`/home/gray/Pictures/watch3d/go-seaq-blue/work/mvpos.py` and `mvzoom.py`, plans in `fix1/mv/`) and not one line of it is written, so next is `movement.js` and `glass-back.js`, then the reference, caption, notes, still and share picture to 61-70.
+
 What is modelled, what is a trick and what is a guess. Marks as in `research/watch3d/glashutte-original-seaq.md`:
 [M] the maker, [P] press, [R] read or measured on a picture, [E] my estimate.
 
