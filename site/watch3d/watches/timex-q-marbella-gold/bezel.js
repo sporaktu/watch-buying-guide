@@ -201,7 +201,7 @@ export async function buildBezel({ M, report, gold }) {
   group.add(
     part(ring, gold.polished, 'bezel bevel and skirt', true), part(facets, gold.polished, 'bezel facets', true),
     part(top(), gold.brushed, 'bezel top', true), part(inside(), gold.polished, 'bezel inner wall'),
-    part(lathe([[[14.5, D.bezelZ0], [D.bezelR - 0.05, D.bezelZ0]]], { segs: 160 }), shade, 'bezel underside'),
+    part(lathe([[[14.5, D.bezelZ0], [D.bezelR - 0.05, D.bezelZ0]]], { segs: 160 }), M.dark, 'bezel underside'),
     part(lathe([[[D.bezelR0 + 0.03, D.bezelTop - 0.32], [D.glassR - 0.04, D.bezelTop - 0.32]]], { segs: 160 }), M.gasket, 'gasket'));
   const at4 = (geo, mat, name, cast) => part(merge(BOLT_ANGLES.map((a) => geo.clone().translate(...at(a, D.boltR, D.bezelTop)))), mat, name, cast);
   group.add(at4(bolt.rim, gold.polished, 'bolt rims'), at4(bolt.well, shade, 'bolt recesses'), at4(bolt.bolt, gold.polished, 'bolts', true), crystal(M));
