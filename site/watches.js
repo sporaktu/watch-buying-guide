@@ -58,6 +58,7 @@ window.WBMWatches = [
   { face: 'Octagon, smoked gold tapisserie', id: 'royal-oak-jumbo-gold', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin, yellow gold', builtBy: 'Claude Opus 5.6' },
   { face: 'Snow-textured dial', id: 'grand-seiko-snowflake', name: 'Grand Seiko Snowflake', builtBy: 'Claude Opus 5.6' },
   { face: 'Turquoise diver, broad minute hand', id: 'doxa-sub-300-aquamarine', name: 'Doxa Sub 300 Aquamarine', builtBy: 'Claude Opus 5.6' },
+  { face: 'Brown enamel, sand and brown bezel', id: 'serica-8315', name: 'Serica 8315-2 Travel Chronometer', builtBy: 'Claude Opus 5.6' },
   { face: 'White porcelain, cobalt calligraphy numerals', id: 'anordain-model-1-porcelain', name: 'anOrdain Model 1 Porcelain', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
