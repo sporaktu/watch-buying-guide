@@ -77,6 +77,23 @@ from the underside of the mid-case.
 **C. Links on each half.** Maker's back picture: 9 on the 6 o'clock half, 10 on the 12 o'clock half, as delivered.
 Worn & Wound's watch had been sized and has 7 and 9. A screw shows in the side of the links nearest the clasp.
 
+**E. Back and movement: Monochrome's near straight-on picture of a sister watch's back, straightened to 40 px/mm.** Scale
+from the back's toothed ring, taken as 18.6 in radius [E]. Seen from the back with 12 up, crown on the left; x to the
+right, y up, from the middle of the ring. Good to about 0.2 mm.
+
+| Reading, mm | Value |
+|---|---|
+| Window / engraved ring / toothed ring, radii | 13.9 / 14.2 to 17.4 / 18.6 |
+| Rotor's axis | (-0.3, 0.1) |
+| Rotor's outer edge; its bevelled heavy rim | about 13.4; from 12.3 out |
+| Rotor's hub disc | 2.1 radius |
+| Balance: centre, outer radius | (-5.2, -7.1), 4.7 |
+| Barrel wheel: centre, outer radius | (-4.4, 6.2), 6.35, copper-coloured |
+| Large jewel on the barrel's axis | 1.0 radius |
+| Other jewels in view: centre, radius | (3.1, 5.8); (6.2, -7.1), 0.6; (-2.5, -2.5), 0.45; (-3.6, -4.7), 0.4 |
+| Winding wheel under its screw | (-10.4, 0.2) |
+| Words on the bridges | on two arcs about the rotor's axis, near 9.5 and 10.8 in radius |
+
 **D. Colours, medians on picture A.** Dial (168, 186, 74) at the middle, (176, 192, 83) higher up. Rehaut
 (106, 150, 63), its shaded foot (82, 127, 41). Print near white.
 

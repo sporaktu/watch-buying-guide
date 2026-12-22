@@ -50,7 +50,8 @@ export const D = {
   backRingZ: -1.5,      // [R] underside of the toothed ring
   backZ: -3.3,          // [R] the lowest point
   backR: 18.6,          // [E] the toothed ring of the back
-  windowR: 13.0,        // [E] clear opening of the back glass
+  windowR: 13.9,        // [R] clear opening of the back glass (straightened back picture, 40 px/mm)
+  backRingR: 17.4,      // [R] outer edge of the engraved ring, inside the teeth
   notches: 6,           // [R]
   movementR: 15.0,      // [M] 30.00 across
   movementLow: -2.3, movementTop: 4.15,         // [E] its place in the case
@@ -83,7 +84,7 @@ export function checkDims(d = D) {
   need(d.capTop >= d.secondZ + d.handT && d.glassIn - d.capTop >= 0.2, 'less than 0.2 under the crystal');
   need(d.secondLen < d.rehautFootR && d.minuteLen < d.blockOut && d.hourLen <= d.barIn + 0.05, 'a hand is too long');
   need(d.crownX0 > d.bezelR && d.guardX < d.crownX1 && d.crownZ + d.crownR < d.bezelTopZ && d.crownZ - d.crownR > d.backZ, 'the crown is out of place');
-  need(d.backZ < d.movementLow && d.windowR < d.movementR && d.movementR < d.backR, 'the back is out of order');
+  need(d.backZ < d.movementLow && d.windowR < d.movementR && d.movementR < d.backRingR && d.backRingR < d.backR, 'the back is out of order');
   need(d.crownZ > d.movementLow && d.crownZ < d.movementTop, 'the stem misses the movement');
   return bad;
 }
