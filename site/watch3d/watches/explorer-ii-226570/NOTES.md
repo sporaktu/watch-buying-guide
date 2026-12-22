@@ -164,7 +164,7 @@ on an RTX 5090.
 
 ## Checks run on the finished watch
 
-All on an RTX 5090 through ANGLE (OpenGL ES 3.2), window 1440 x 900 at scale 2, clock frozen at 10:08:30 unless said otherwise, night of 21 to 22 December 2026. The six views, the night, the console and the pointer test ran on the last merge of main (`18d7255a`). The other rows with pictures ran an hour earlier on the same code of this watch, before main's pull requests 82, 87 and 83 were merged in; of what this watch shares, those changed only `materials.js` in the kit, which gained a titanium material.
+All on an RTX 5090 through ANGLE (OpenGL ES 3.2), window 1440 x 900 at scale 2, clock frozen at 10:08:30 unless said otherwise, night of 21 to 22 December 2026. The six views, the night, the console and the pointer test ran on commit `18d7255a`, with main merged in; main's pull request 91, merged in after that, changed nothing this watch uses but the shared lists. The other rows with pictures ran an hour earlier on the same code of this watch, before main's pull requests 82, 87 and 83 were merged in; of what this watch shares, those changed only `materials.js` in the kit, which gained a titanium material.
 
 | Check | Result |
 |---|---|
