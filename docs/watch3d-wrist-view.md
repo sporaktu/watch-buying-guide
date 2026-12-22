@@ -82,6 +82,13 @@ a front end, and it shows as a swelling with a dent before it at the wrist. The 
 3 mm on the palm's side. Unlike a finger, the thumb is not drawn onto the hand's skin, because its rays only graze it there; it
 comes out through a form that thins inside it (`thenar`). If you move the thumb, `thenar` follows but `wing` does not.
 
+**An even tube with a round end is a toe.** What makes the free part a thumb (`THUMB` in `wrist-hand.js`), each of it measured on
+the scans below: it is widest at its last joint and slimmer before it; it is rather deeper than wide before that joint and a
+third wider than deep at the pad; past the joint the back steps down to the root of the nail and then runs level, while the pad
+curves up to meet it, so the tip stands high; the tip bends back a little (`BACK`). The nail covers half the length of the last
+bone and three quarters of the width there, with rounder corners than a finger's, and skin shows all round it. Laid along the
+forefinger the thumb would reach its middle joint.
+
 The shape was checked against three scans of real hands, laid over ours in cross-sections every 10 mm: a man's forearm
 ([Razionale, CC BY 4.0](https://zenodo.org/records/4646752)), a hand by photogrammetry
 ([Moraes, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:3D_hand.stl)) and an average of 21 adults

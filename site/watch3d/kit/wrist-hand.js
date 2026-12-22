@@ -16,7 +16,10 @@ export function meld(a, b, k, out) {
 // Half its width, how far its back and its pad stand off the line of the bones, by joints: 0 the knuckle, 1 and 2 the next
 // two, 3 the tip; for a finger 20.6 mm across its middle joint. The thumb has a joint fewer and starts at 1.
 const FINGER = [[-0.6, 4, 4, 4], [-0.28, 5, 5, 5], [-0.08, 7.6, 7.4, 8], [0.12, 9.4, 9, 10.2], [0.35, 9.8, 9, 10.9], [0.68, 9.5, 8.7, 10.2], [0.88, 10, 9.1, 9.2], [1, 10.3, 9.6, 8.5], [1.14, 9.9, 8.9, 8.9], [1.45, 9.0, 7.7, 9.3], [1.78, 8.8, 7.4, 8.5], [2, 9.1, 7.6, 7.6], [2.2, 8.8, 6.9, 8.0], [2.5, 8.5, 5.9, 8.8], [2.8, 8.2, 5.5, 8.4], [3, 7.9, 5.2, 7.8]];
-const THUMB = [[0, 4, 4, 4], [0.6, 7, 7, 7], [0.8, 8.4, 8, 8.4], [1, 10.8, 10, 10.6], [1.2, 10.8, 9.8, 10.8], [1.5, 10, 9, 10.3], [1.8, 9.9, 8.7, 9.3], [2, 10.6, 8.9, 8.8], [2.2, 10.5, 8, 9.2], [2.5, 10.6, 6.8, 10], [2.8, 9.9, 5.8, 9], [3, 9.2, 5.2, 7.8]];
+// Widest at its last joint and slimmer either side of it; from there the back steps down to the root of the nail and then runs
+// level, while the pad curves up to a tip that stands high, just under the nail. An even tube with a round end is a toe.
+const THUMB = [[0, 4, 4, 4], [0.6, 7, 7, 7], [0.8, 8.6, 8.2, 8.6], [1, 11, 10.4, 11], [1.2, 10.6, 10.2, 11.4], [1.4, 10.1, 9.8, 11.3], [1.62, 9.7, 9.4, 11], [1.8, 9.9, 9.5, 10.7], [1.93, 10.8, 10, 10.4], [2.05, 11, 9.6, 10.4], [2.2, 10.5, 8.2, 11], [2.33, 10.2, 7, 11], [2.45, 9.9, 6.2, 10.6], [2.6, 9.5, 5.8, 9.6], [2.72, 9, 5.5, 8.6], [2.85, 8.1, 5, 7.4], [3, 6.9, 4.4, 6]];
+const BACK = 2.4;        // how far its tip bends back off the line of its last bone
 
 // The hand hangs loosely half closed, as it does when its owner reads the time: each finger more curled than the one before
 // it, from the forefinger out, all leaning a little to the little finger's side. start: the knuckle, inside the hand;
@@ -27,7 +30,7 @@ export const DIGITS = [
   { name: 'middle', start: [108, -7.5, 10.6], bones: [48, 30, 26], bend: [31, 80, 107], lean: 14, draw: 0, fat: 1.03, nail: [6.7, 6] },
   { name: 'ring', start: [101.5, 13.5, 9.2], bones: [44, 28, 26], bend: [35, 90, 119], lean: 17.5, draw: -0.04, fat: 0.97, nail: [6.4, 5.7] },
   { name: 'little', start: [92, 31.5, 5.2], bones: [35.5, 21, 23], bend: [35, 88, 117], lean: 25, draw: -0.1, fat: 0.85, nail: [5.2, 4.6] },
-  { name: 'thumb', thumb: true, line: [[31, -21, -5], [71, -51.5, -9], [98, -68, -14.5], [124, -79, -22]], up: [0.1, -0.62, 0.78], fat: 1, nail: [7.4, 7.3] },
+  { name: 'thumb', thumb: true, line: [[31, -21, -5], [71, -51.5, -9], [98.8, -68.5, -14.7], [126.2, -80.1, -22.6]], up: [0.1, -0.62, 0.78], fat: 1, nail: [7.9, 7] },
 ];
 const BAND = 0.66;       // where on its finger's first bone the wedding band sits
 
@@ -44,7 +47,7 @@ function make(d) {
   { for (let s = 0; s > S0; s -= STEP) { const w = way(s - STEP / 2); p = p.map((q, c) => q - w[c] * STEP); } }
   let up = d.up || [0.3, 0, 1];
   for (let i = 0; i <= n; i++) {
-    const s = S0 + i * STEP, t = way(s); if (i) { const w = way(s - STEP / 2); p = p.map((q, c) => q + w[c] * STEP); }
+    const s = S0 + i * STEP; let t = way(s); if (d.thumb) { const k = BACK * 2 / 20 * ease(L - 20, L, s); if (k > 0) t = unit(t.map((q, c) => q + k * up[c])); } if (i) { const w = d.thumb ? t : way(s - STEP / 2); p = p.map((q, c) => q + w[c] * STEP); }
     const u = unit(up.map((q, c) => q - t[c] * dot(up, t))); up = u;      // carried along, so that it never spins round the finger
     C.push(p); T.push(t); U.push(u); E.push(cross(u, t));
   }
@@ -52,26 +55,26 @@ function make(d) {
   const table = d.thumb ? THUMB : FINGER, along = (s) => { let j = 0; while (j < 2 && s > knots[j + 1]) j++; return j + (s - knots[j]) / (knots[j + 1] - knots[j]); };
   const raw = (u) => { u = clamp(u, table[0][0], 3); let i = 0; while (i < table.length - 2 && u > table[i + 1][0]) i++; const [a, ...p_] = table[i], [b, ...q_] = table[i + 1], t = (u - a) / (b - a); return p_.map((v, k) => v + (q_[k] - v) * t); };
   const size = Array.from({ length: n + 1 }, (_, i) => { const o = [0, 0, 0]; let w = 0; for (let k = -9; k <= 9; k++) { const g = bell(k, 4.2), v = raw(along(S0 + (i + k) * STEP)); w += g; for (let c = 0; c < 3; c++) o[c] += v[c] * g; } return o.map(q => q / w * d.fat); });
-  const cap = d.thumb ? 11.5 : 9.5 * d.fat, sn = L - 1.1 - d.nail[0], band = d.name === 'ring' ? knots[1] * BAND : null;
+  const cap = d.thumb ? 9.5 : 9.5 * d.fat, sn = L - (d.thumb ? 1.7 : 1.1) - d.nail[0], band = d.name === 'ring' ? knots[1] * BAND : null;
   const wide = band === null ? 0 : (() => { const z = size[Math.round((band - S0) / STEP)]; return { r: (z[0] * 2 + z[1] + z[2]) / 4, off: (z[1] - z[2]) / 2 }; })();
   // how far the skin is from the line of the bones, s along it, in the direction round it whose sine and cosine are given (cosine 1: the back)
   const at = (s, A) => { const f = clamp((s - S0) / STEP, 0, n - 1e-6), i = f | 0, w = f - i; return A[i].map((q, c) => q + (A[i + 1][c] - q) * w); };
   const reach = (s, sn_, cs, plain, bare) => {
-    const [w, hd, hp] = at(s, size), h = cs > 0 ? hd : hp, m = cs > 0 ? 2.25 : 2.15;
+    const [w, hd, hp] = at(s, size), h = cs > 0 ? hd : hp, m = cs > 0 ? (d.thumb ? 2.25 - 0.25 * ease(knots[2] + 4, sn, s) : 2.25) : 2.15;
     let r = (abs(sn_ / w) ** m + abs(cs / h) ** m) ** (-1 / m);
     if (band !== null && !bare) { const o = wide.off, b = o * cs + sqrt(max(0, wide.r * wide.r - o * o * sn_ * sn_)), k = 1 - ease(3, 7, abs(s - band)); r += (b - r) * k + 0.4 * (bell(s - band - 4.6, 1.3) + bell(s - band + 4.6, 1.3)); }
-    const t = (s - (L - cap)) / cap; if (t > 0) r *= max(0, 1 - min(1, t) ** 2.5) ** 0.5;
+    const t = (s - (L - cap)) / cap; if (t > 0) r *= max(0, 1 - min(1, t) ** (d.thumb ? 2.5 + 2 * ease(-0.2, 0.7, cs) : 2.5)) ** 0.5;
     if (plain) return r;
     // the creases inside each joint, and at the root
     const in_ = ease(0.15, -0.55, cs);
-    if (in_ > 0) { const u = d.thumb ? [knots[2]] : [knots[1] - 1.2, knots[1] + 2, knots[2]], v = [0.75, 0.5, 0.6]; u.forEach((q, i) => { r -= v[i] * in_ * bell(s - q, 0.85); }); if (!d.thumb) r -= 0.8 * in_ * bell(s - knots[1] * 0.5, 1); }
+    if (in_ > 0) { const u = d.thumb ? [knots[2]] : [knots[1] - 1.2, knots[1] + 2, knots[2]], v = [d.thumb ? 0.5 : 0.75, 0.5, 0.6]; u.forEach((q, i) => { r -= v[i] * in_ * bell(s - q, 0.85); }); if (!d.thumb) r -= 0.8 * in_ * bell(s - knots[1] * 0.5, 1); }
     // the knuckle's skin lies in loose rolls across its back
-    if (cs > 0) { const j = d.thumb ? 2 : 1, q = s - knots[j]; r += ease(0.35, 0.9, cs) * 0.07 * cos(q * 2.05 + 0.5 * sin(sn_ * 5)) * bell(q, 3.4); const q2 = s - knots[d.thumb ? 1 : 2]; r += ease(0.35, 0.9, cs) * 0.04 * cos(q2 * 2.4) * bell(q2, 2.2); }
+    if (cs > 0) { const j = d.thumb ? 2 : 1, q = s - knots[j]; r += ease(0.35, 0.9, cs) * (d.thumb ? 0.13 : 0.07) * cos(q * 2.05 + 0.5 * sin(sn_ * 5)) * bell(q, 3.4); const q2 = s - knots[d.thumb ? 1 : 2]; r += ease(0.35, 0.9, cs) * 0.04 * cos(q2 * 2.4) * bell(q2, 2.2); }
     // the nail: a plate let into the skin, its folds standing a little proud at the sides and root, its free edge at the tip
     if (cs > 0 && s > sn - d.nail[0] - 5) {
-      const a = (s - sn) / d.nail[0], b = r * sn_ / d.nail[1], e = (abs(a) ** 3 + abs(b) ** 3) ** (1 / 3);
+      const a = (s - sn) / d.nail[0], b = r * sn_ / d.nail[1], x = d.thumb ? 2.6 : 3, e = (abs(a) ** x + abs(b) ** x) ** (1 / x);
       const plate = 1 - ease(0.88, 1.1, e), fold = bell(e - 1.22, 0.16) * (1 - ease(0.5, 1, a));
-      r += -0.28 * plate + 0.26 * fold;
+      r += d.thumb ? (-0.34 + 0.5 * ease(0.1, 0.95, a)) * plate + 0.42 * fold : -0.28 * plate + 0.26 * fold;      // a thumb's nail stands clear of the skin at its free edge
     }
     return max(0, r);
   };
@@ -88,7 +91,7 @@ function make(d) {
     if (b === n || t > 0) { const q = (S0 + b * STEP) - (L - cap), a = b === n ? px * T[n][0] + py * T[n][1] + pz * T[n][2] : 0, v = hypot(g / r, (q + a) / cap); return (v - 1) * min(r, cap); }
     return g - r + 14 * (1 - ease(d.thumb ? 14 : S0 + 4, d.thumb ? 40 : 2, S0 + b * STEP));      // its hidden end fades in, so that it casts no edge
   };
-  return { ...d, knots, L, S0, C, T, U, E, at, reach, near, sn, band, wide, joints: knots.map(s => at(s, C)) };
+  return { ...d, knots, L, S0, cap: L - cap, C, T, U, E, at, reach, near, sn, band, wide, joints: knots.map(s => at(s, C)) };
 }
 export const digits = DIGITS.map(make);
 
@@ -100,14 +103,14 @@ export const RING = (() => { const f = digits[2], c = f.at(f.band, f.C), u = f.a
 export function sweep(f, hand, to, bare) {
   const { knots, L, S0, sn } = f, COL = f.thumb ? 60 : 34, rows = [], m2 = [0, 0], soft = 9, last = f.thumb ? knots[1] + 27 : knots[1] * 0.82, first = f.thumb ? knots[1] - 7 : S0 + 3;
   // rings: closest at the joints, on the nail and round the tip
-  const cap = L - (f.thumb ? 11.5 : 9.5 * f.fat);
+  const cap = f.cap;
   for (let s = first; s < cap;) { rows.push(s); const j = min(...knots.slice(f.thumb ? 1 : 1, 3).map(k => abs(s - k))), nail = s > sn - f.nail[0] - 2.5; s += nail ? 0.95 : j < 5 ? 0.95 : j < 9 ? 1.5 : 2.3; }
   for (let i = 0; i <= 13; i++) rows.push(cap + (L - cap) * sin(i / 13 * PI / 2) * (i === 13 ? 1 : 0.9995));
   const base = to.pos.length / 3, R = rows.length, e = 0.12;
   const skin = (s, th) => { const a = sin(th), b = cos(th), r = f.reach(s, a, b, false, bare), c = f.at(s, f.C), u = f.at(s, f.U), v = f.at(s, f.E); return [0, 1, 2].map(j => c[j] + r * (b * u[j] + a * v[j])); };
   for (let i = 0; i < R; i++) {
     const s = rows[i], c = f.at(s, f.C), u = f.at(s, f.U), v = f.at(s, f.E), t = f.at(s, f.T), k = soft * ease(first, first + 17, s) * (1 - ease(last * 0.72, last, s)) + 0.02;
-    const j = s < (knots[0] + knots[1]) / 2 ? 0 : s < (knots[1] + knots[2]) / 2 ? 1 : s < sn - f.nail[0] - 3 ? 2 : 3, J = f.thumb ? min(3, j) : j;
+    const j = s < (knots[0] + knots[1]) / 2 ? 0 : s < (knots[1] + knots[2]) / 2 ? 1 : s < sn - f.nail[0] - 3 ? 2 : 3, J = j, mark = f.thumb && J < 3 ? J - 1 : J;      // a thumb's last joint is marked as a finger's middle one: deep folds, red
     for (let q = 0; q < COL; q++) {
       const th = q / COL * 2 * PI, a = sin(th), b = cos(th), dir = [0, 1, 2].map(j_ => b * u[j_] + a * v[j_]); let r = f.reach(s, a, b, false, bare), away = 99, mine = 1;
       // its own skin: across the ring and along it
@@ -126,8 +129,11 @@ export function sweep(f, hand, to, bare) {
       const p = [c[0] + r * dir[0], c[1] + r * dir[1], c[2] + r * dir[2]];
       if (s < last && mine < 0.999) { const g = 0.4, h = unit([hand(p[0] + g, p[1], p[2]) - hand(p[0] - g, p[1], p[2]), hand(p[0], p[1] + g, p[2]) - hand(p[0], p[1] - g, p[2]), hand(p[0], p[1], p[2] + g) - hand(p[0], p[1], p[2] - g)]); n = unit(n.map((w, i_) => w * mine + h[i_] * (1 - mine))); }
       // for the skin's own marks: 40 times the nearest joint's number, and the millimetres past it; to its side; to its back; how much finger
-      const nail = J === 3 ? 6.6 / f.nail[0] : 1, x = J === 3 ? 113.6 + (s - sn) * nail : 40 * J + clamp(s - knots[j], -19, 19);
-      to.pos.push(...p); to.nor.push(...n); to.fin.push(x, r * a * (J >= 2 ? 5.6 / f.nail[1] : 1), r * b, s < last ? ease(0, 7, away) : 1);
+      const nail = J === 3 ? 6.6 / f.nail[0] : 1, x = J === 3 ? 113.6 + (s - sn) * nail : 40 * mark + clamp(s - knots[j], -19, 19);
+      let mx = x, my = r * a * (J >= 2 ? 5.6 / f.nail[1] : 1);
+      // the skin's shader draws a nail with squarer corners than a thumb's: its places are drawn in or out to match the plate above
+      if (f.thumb && J === 3) { const a_ = abs(x - 113.6) / 6.6, b_ = abs(my) / 5.6, g = a_ + b_ < 0.01 ? 1 : (a_ ** 2.6 + b_ ** 2.6) ** (1 / 2.6) / (a_ ** 3 + b_ ** 3) ** (1 / 3); mx = 113.6 + (x - 113.6) * g; my *= g; }
+      to.pos.push(...p); to.nor.push(...n); to.fin.push(mx, my, r * b, s < last ? ease(0, 7, away) : 1);
     }
   }
   for (let i = 0; i < R - 1; i++) for (let q = 0; q < COL; q++) { const a = base + i * COL + q, b = base + i * COL + (q + 1) % COL, c = a + COL, d_ = b + COL; to.index.push(a, d_, b, a, c, d_); }
