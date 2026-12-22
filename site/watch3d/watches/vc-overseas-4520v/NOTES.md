@@ -31,3 +31,35 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
 - **Bracelet:** BRACELET SWISS MADE inside the third link of the 6 o'clock half. **Clasp:** the Maltese cross.
 - **Left plain on purpose:** the case number and the movement number (they belong to one watch), and the letters on the
   clasp's blades, which differ from watch to watch in the photographs.
+
+## What is modelled
+
+- **Case:** one tonneau outline 41.0 across and 48.0 over the lugs, brushed top, polished bevel and flanks, slotted lugs; a
+  crown with V-shaped flutes and the cross standing up on its end.
+- **Bezel:** a polished ring with six notches, the brushed base ring showing in them, a pale gasket and a flat sapphire.
+- **Dial:** blue sunburst centre, a sunken minutes track brushed in circles, a matt sloping flange with 300 seconds marks,
+  eleven applied markers with sunk lume, the applied cross, the framed date over a disc with all thirty-one figures.
+- **Hands:** roof-shaped hour and minute hands with a sunk lume channel; the seconds hand with its arrow point and leaf tail.
+- **Back:** a brushed ring with seven key pockets and its wording, a flat sapphire, and calibre 5100 behind it: four striped
+  bridges with polished edges, the snailed ratchet wheel, jewels, steel screws, the balance under its cock, and
+  the 22k gold rotor carved as a compass rose.
+- **Bracelet:** nine solid links a side, screwed at the flanks, 23.2 wide at the case and 17.6 at the clasp, with the levers
+  of the quick change under the first links.
+- **Clasp:** two brushed covers meeting in the middle of a frosted cross, two push-buttons, and the folding blades inside.
+
+## Behaviour
+
+- Hour, minute and seconds hands show the reader's time; the seconds hand moves in 8 steps a second (28,800 an hour).
+- The date is the reader's date and changes over in the last four minutes before midnight.
+- The balance swings and the rotor hangs to the low side as the watch is turned. Both stand still in pictures.
+- At the frozen time used for pictures (10:08:30, the 26th) the hands stand at 304.25, 51 and 180 degrees.
+- The crown, the clasp and the levers do not move. `press` is empty.
+
+## Tricks, stated
+
+- **The sunburst is a shader, not a groove map.** In place of one reflection it adds up a fan of them across the grooves and
+  picks a blue from three tones by how bright that is, so the dial goes from royal blue to near black as it turns and does
+  not wash out (`LACQUER` in `dial.js`).
+- **The crystal reflects less than the kit's glass**, front and back, so the dial and the movement keep their colour.
+- **The date ring has no teeth**, and nothing drives the hands, wheels or rotor but the page's clock and the camera.
+- **Dark fillers** stand behind the bracelet's joints and in the lug slots.
