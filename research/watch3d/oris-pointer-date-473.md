@@ -70,7 +70,7 @@ the minute rail (residual 0.14 px), the 38.0 bezel and the 30.0 movement. The sc
 | Movement | ORIS SWISS MADE · CAL. 473-2 · SN.00234 | maker's back and Monochrome's |
 | Power reserve | 0 24 48 72 96 120, blue | same |
 | Clasps | ORIS on the cover of both | maker's pictures |
-| Clasp blade | ORIS 07 8 19 .. / STAINLESS STEEL; the last figures are not legible | maker's 403 picture |
+| Clasp blade | ORIS 07 8 19 06 / STAINLESS STEEL. The last two figures show only as a 0 and a round figure; 06 is the bracelet's own reference [M] | maker's picture of the open clasp on the 403, same bracelet |
 | End links, underside | 7776 and 7786 | bracelet-maker-close-cbs.jpg |
 | Strap, underside | CERVO VOLANTE / HIRSCHLEDER and a stag beetle | maker-strap-buckle-open.jpg |
 
@@ -91,4 +91,4 @@ Dial, maker's render (129,174,190) to (111,154,171); photo (147,185,198) to (127
 ## Not found
 
 The bracelet's link count, its taper as a figure, the clasps' names, a side-on picture, the jewel count from the maker, the
-full text on the clasp's blade, a picture of the clasp's underside when closed.
+text on the strap clasp's arm (only "ORI" shows; left plain), a picture of the clasp's underside when closed.

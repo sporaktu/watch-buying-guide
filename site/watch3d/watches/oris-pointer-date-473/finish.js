@@ -17,21 +17,23 @@ export const COL = {
   red: 0xb3171b,        // the date hand's arrow
   engrave: 0x6a6d71,    // the floor of an engraving in steel
   scale: 0x2b5c9c,      // the power reserve's print and hand on the bridge
-  glow: '#38e08a', glowWedge: '#2fd07c',
+  glow: '#25dc62', glowWedge: '#2fd07c',
   leather: 0x7a5743, leatherDeep: 0x4d3427, leatherEdge: 0x3f2b22, lining: 0x8a6a52, thread: 0xd9c7a8,
 };
 
 // The display case, the light readers see, is nearly black between its lamps, and a flat mirror shows one small patch of it,
 // so in the case the mirror steel never falls under a soft panel's light: brighter above than below, LEAST its two ends.
 // Night dims a metal there through envMapIntensity alone, so the panel is scaled by it: CASE_DAY is what the case gives
-// this steel by day (kit/display.js, GAIN). On the wrist the room is real light all round and nothing is added.
-const LEAST = [0.22, 0.5], CASE_DAY = 1 / 8;
+// this steel by day (kit/display.js, GAIN). In the studio a flat plate turned from the lamps would go near black too, so it
+// gets a share of the same, STUDIO, scaled by the room, which night dims. On the wrist the room is real light all round
+// and nothing is added.
+const LEAST = [0.22, 0.5], CASE_DAY = 1 / 8, STUDIO = 0.6;
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');
 
 /** A mirror metal m (a copy: it is changed) with that least light. */
 export function mirrorSteel(m, key = 'steel', [low, high] = LEAST) {
   const least = { value: 0 };
-  m.onBeforeRender = (_, scene) => { least.value = m.envMap && !onWrist(scene) ? Math.min(1, m.envMapIntensity / CASE_DAY) : 0; };
+  m.onBeforeRender = (_, scene) => { least.value = onWrist(scene) ? 0 : m.envMap ? Math.min(1, m.envMapIntensity / CASE_DAY) : STUDIO * Math.min(1, scene.environmentIntensity) ** 2; };
   m.onBeforeCompile = (s) => {
     s.uniforms.caseLeast = least;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float caseLeast;')
@@ -74,9 +76,9 @@ export function makeFinish(M) {
     thread: matte(COL.thread, 0.75),
   };
   F.hand.userData.sparkle = { room: 'sharp' };
-  F.panel.userData.lume = { color: COL.glow, strength: 1 };
+  F.panel.userData.lume = { color: COL.glow, strength: 0.8 };
   F.wedge.userData.lume = { color: COL.glowWedge, strength: 0.5 };
-  F.numeral.userData.lume = { color: COL.glowWedge, strength: 0.28 };
+  F.numeral.userData.lume = { color: COL.glowWedge, strength: 0.065 };
   for (const [k, m] of Object.entries(F)) m.name = `oris ${k}`;
   return F;
 }
