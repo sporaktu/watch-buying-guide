@@ -33,7 +33,7 @@ const FLIGHT_S = 0.8;
 const D2R = Math.PI / 180;
 
 /** The parts of a watch that go round the wrist, among its group's children. */
-export const BAND = /^band\b|bracelet|clasp|strap|buckle/i;
+export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
 
 export const VIEWS = {
   hero: { up: 'y', az: 24.6, el: 24.2 },
@@ -209,7 +209,7 @@ export async function makeBench(canvas, options) {
   }
   function fail(seat, err) { remove(seat); options.onError(seat, err); }
 
-  const v = new THREE.Vector3(), one = new THREE.Matrix4(), m4 = new THREE.Matrix4();
+  const ray = new THREE.Raycaster(), v = new THREE.Vector3(), one = new THREE.Matrix4(), m4 = new THREE.Matrix4();
   /** From the finished meshes: the case back's lowest point, the crystal's highest, and half the case's width at 9 (or at
    *  3, should the crown be at 9). The lugs are left out of the heights, as they may reach below the back, and
    *  so is a date magnifier: makers give the thickness without it. */
@@ -231,6 +231,10 @@ export async function makeBench(canvas, options) {
           }
         }
       });
+      // a flat crystal may have no points near its middle: what a line down the axis meets first is as high as any
+      ray.set(v.set(0.05, 0.05, 60), to.set(0, 0, -1));
+      const hit = ray.intersectObject(child, true).find(h => [].concat(h.object.material).some(m => m.visible));
+      if (hit && hit.point.z > top) top = hit.point.z;
     }
     Object.assign(seat, { back, top, reach: Math.min(left, right) });
   }
