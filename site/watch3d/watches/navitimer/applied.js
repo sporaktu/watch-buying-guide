@@ -15,6 +15,18 @@ export function facets(faces) {
   return g;
 }
 
+/**
+ * The steel of everything applied to the dial, the hands included. A flat facet shows one spot of the room, and in the
+ * display case most of the room is dark, so bars and hands went grey where the photographs show them bright. They take
+ * that room at twice its strength: a stated trick, as a real dial also gets light back from the glass and the flange.
+ */
+export function dialSteel(M) {
+  const m = M.rhodium.clone();
+  m.roughness = 0.1;
+  m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 2.1 } };
+  return m;
+}
+
 // ---------------------------------------------------------------------------------------------
 // bars
 

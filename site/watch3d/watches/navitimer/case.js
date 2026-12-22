@@ -159,7 +159,7 @@ function bezel(M) {
   const dark = M.dark.clone();
   dark.side = THREE.DoubleSide;
   g.add(
-    part(fix(merge(lands.concat(tops.map(t => fix(t, upward)))), outward), M.polishedAO, 'bezel ring'),
+    part(merge([fix(merge(lands), outward), fix(merge(tops), upward)]), M.polishedAO, 'bezel ring'),
     part(fix(merge(grooves), outward), satin, 'bezel grooves'),
     part(merge([inside, seat, neck]), dark, 'bezel joints', { cast: false }),
     part(rehaut, M.rehaut, 'bezel inner wall', { cast: false }),

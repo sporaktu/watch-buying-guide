@@ -8,10 +8,10 @@ import { TAU, DEG, lathe, flatRing, planarUV, merge, xform, rng, arc } from '../
 import { polar, letters, arcLetters, onCircle, mmCanvas } from '../../kit/type.js';
 import { D } from './dims.js';
 import { figures } from './numerals.js';
-import { bars, wings } from './applied.js';
+import { bars, wings, dialSteel } from './applied.js';
 
 export const INK = {
-  blue: '#20507f', blueEdge: '#173d66', blueWall: '#1a4370',
+  blue: '#1b4468', blueEdge: '#133452', blueWall: '#16395a',
   cream: '#efe6d0', creamTrack: '#f3ebd8', creamDeep: '#e6dcc3', creamShade: '#b3a88c',
   ink: '#161a23', print: '#f6f2e8', red: '#c8201c',
 };
@@ -139,7 +139,7 @@ function paintDial(x, pal) {
   };
   x.fillStyle = pal.print;
   arcLetters(x, 'MPH', 13.32, 0, 0.56, { weight: 400, fit: 1.72 });
-  wide('BREITLING', 0.78, 5.47, 7.14, 1.16, 600);
+  wide('BREITLING', 0.78, 5.47, 7.14, 1.16, 500);
   wide('1884', 0.57, 4.42, 1.9, 1.05, 500);
   wide('NAVITIMER', 0.5, -2.17, 5.1, 1.14, 500);
   arcLetters(x, 'SWISS', 12.82, 190.6, 0.36, { weight: 500, inward: true, fit: 2.0 });
@@ -443,9 +443,10 @@ export function buildDial({ M, renderer, report }) {
     applied.add(m);
   };
   const logo = wings.build(), furniture = bars.build();
-  up(merge([furniture.metal, logo.sides]), M.rhodium, 'markers and wings');
+  up(merge([furniture.metal, logo.sides]), dialSteel(M), 'markers and wings');
   const face = M.rhodium.clone();
   face.roughness = 0.24;           // the wings' faces are satin, their edges polished
+  face.userData = { ...face.userData, sparkle: { room: 'soft', strength: 1.5 } };
   up(logo.face, face, 'wings\' faces');
   up(furniture.lume, M.lume, 'marker lume');
   group.add(applied);
