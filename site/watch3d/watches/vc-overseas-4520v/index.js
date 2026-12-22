@@ -12,7 +12,7 @@
 //   hands     group named hands with children hour, minute, second (F.whiteGold; M.lume in hour and minute only)
 //   back      ring, sapphire and, through movement.js's buildMovement, calibre 5100 and its rotor
 //   bracelet  links, screws, the levers under the first links; clasp: the cover, its push-buttons and blades
-// Bracelet and clasp together are what the watch wears; a strap would take their place as one set.
+// Bracelet and clasp together are what the watch wears (WORN): one set, which a strap and its own clasp can replace.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
@@ -32,13 +32,13 @@ const HEAD = [
   ['hands', () => import('./hands.js'), 'buildHands'],
   ['back', () => import('./back.js'), 'buildBack'],
 ];
-const WORN = [
-  ['bracelet', () => import('./bracelet.js'), 'buildBracelet'],
-  ['clasp', () => import('./clasp.js'), 'buildClasp'],
-];
+// What the watch can wear, each a whole set: built before it replaces the one worn, and freed when taken off.
+const WORN = {
+  steel: [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']],
+};
 
-/** frozen: the time is pinned for a screenshot; nothing may then move by dt. */
-export async function build({ M, renderer, frozen = false }) {
+/** frozen: the time is pinned for a screenshot; nothing may then move by dt. strap: which of WORN to wear, steel by default. */
+export async function build({ M, renderer, frozen = false, strap = 'steel' }) {
   const group = new THREE.Group();
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
@@ -46,25 +46,79 @@ export async function build({ M, renderer, frozen = false }) {
   // picture in the dark. Set before any part clones M.lume.
   M.lume.userData.lume = { color: '#20d0c8', strength: 1 };
   M.lume.color.set(0xf3f5f4);   // by day the inlays are plain white, not the kit's cream
-  const F = makeFinish(M), built = {};
-  for (const [name, load, fn] of [...HEAD, ...WORN]) {
-    try {
-      const part = await (await load())[fn]({ M, F, renderer, frozen, report });
-      if (!part || !part.group) throw new Error('built nothing');
-      part.group.name = name;
-      group.add(part.group);
-      built[name] = part;
-    } catch (err) {
-      report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
+  const F = makeFinish(M);
+  const assemble = async (list, into, report, look) => {
+    const parts = {};
+    for (const [name, load, fn] of list) {
+      try {
+        const part = await (await load())[fn]({ M, F, renderer, frozen, report, look });
+        if (!part || !part.group) throw new Error('built nothing');
+        part.group.name = name;
+        into.add(part.group);
+        parts[name] = part;
+      } catch (err) {
+        report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
+      }
     }
+    return parts;
+  };
+  const head = await assemble(HEAD, group, report), headWarnings = report.warnings.slice();
+
+  // Freeing a set frees what it made, not the kit's materials (M), this watch's shared ones (F) or their textures.
+  const shared = new Set();
+  for (const v of [...Object.values(M), ...Object.values(F)]) {
+    if (v && (v.isTexture || v.isMaterial)) shared.add(v);
+    if (v && v.isMaterial) for (const t of Object.values(v)) if (t && t.isTexture) shared.add(t);
   }
-  report.parts = Object.keys(built);
-  const each = Object.values(built);
+  const release = (set) => {
+    set.group.removeFromParent();
+    const seen = new Set(), drop = (x) => { if (x && !seen.has(x) && !shared.has(x)) { seen.add(x); x.dispose(); } };
+    set.group.traverse((o) => {
+      if (o.geometry) drop(o.geometry);
+      for (const m of [].concat(o.material || [])) { if (shared.has(m)) continue; for (const t of Object.values(m)) if (t && t.isTexture) drop(t); drop(m); }
+    });
+    for (const p of Object.values(set.parts)) if (p.dispose) p.dispose();
+  };
+  const wear = async (id) => {
+    const set = { id, group: new THREE.Group(), own: { warnings: [] } };
+    set.group.name = `worn: ${id}`;
+    set.parts = await assemble(WORN[id], set.group, set.own, id);
+    return set;
+  };
+  // The report's entries for what is worn replace those of the set taken off; the head's stay.
+  let worn, entries = [];
+  const put = (set) => {
+    worn = set;
+    group.add(set.group);
+    for (const k of entries) delete report[k];
+    const { warnings, ...own } = set.own;
+    entries = Object.keys(own);
+    Object.assign(report, own, { warnings: [...headWarnings, ...warnings], strapWorn: set.id, parts: [...Object.keys(head), ...Object.keys(set.parts)] });
+  };
+  put(await wear(WORN[strap] ? strap : 'steel'));
+  let asked = 0, disposed = false;
+  const setStrap = async (id) => {
+    if (!WORN[id]) return false;
+    const ticket = ++asked;
+    if (worn.id === id) return true;
+    const next = await wear(id);
+    if (ticket !== asked || disposed) { release(next); return false; }
+    const last = worn;
+    put(next);
+    release(last);
+    return true;
+  };
   return {
     group,
-    tick(date, dt, camera) { for (const p of each) if (p.tick) p.tick(date, dt, camera); },
+    tick(date, dt, camera) { for (const set of [head, worn.parts]) for (const p of Object.values(set)) if (p.tick) p.tick(date, dt, camera); },
     press: [],
-    dispose() { for (const p of each) if (p.dispose) p.dispose(); for (const m of Object.values(F)) if (m && m.dispose && m !== M.rhodium) m.dispose(); },
+    dispose() {
+      disposed = true;
+      for (const set of [head, worn.parts]) for (const p of Object.values(set)) if (p.dispose) p.dispose();
+      for (const m of Object.values(F)) if (m && m.dispose && m !== M.rhodium) m.dispose();
+    },
+    get strap() { return worn.id; },
+    setStrap,
     report,
   };
 }
