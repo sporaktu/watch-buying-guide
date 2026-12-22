@@ -149,18 +149,23 @@ function triangle() {
   return bufferOf(out);
 }
 
+// These two shaders take no light, so the room's going dark reaches them only through their tint, which the kit cuts to a
+// tenth at night: still a grey ring on a black page. So the tint is stored as its square root and squared in the shader:
+// the same by day, a hundredth by night.
+const rootOf = (hex) => { const c = new THREE.Color(hex); return c.setRGB(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b), THREE.LinearSRGBColorSpace); };
+
 /** Additive light on the glass itself: a line along the shoulder's crest and a little more towards grazing angles. */
 function glint(blend, tint, line, graze) {
   const m = new THREE.ShaderMaterial({
     name: 'crystal shoulder light',
-    uniforms: { tint: { value: new THREE.Color(tint) }, line: { value: line }, graze: { value: graze } },
+    uniforms: { tint: { value: rootOf(tint) }, line: { value: line }, graze: { value: graze } },
     vertexShader: `varying vec3 vN; varying vec3 vV; varying float vT;
       void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; vT = uv.y; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 tint; uniform float line; uniform float graze; varying vec3 vN; varying vec3 vV; varying float vT;
       void main() {
         float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
         float crest = smoothstep(0.0, 0.5, vT) * smoothstep(1.0, 0.5, vT);
-        gl_FragColor = vec4(tint, crest * line + graze * f * f * smoothstep(1.0, 0.7, vT) * smoothstep(0.0, 0.2, vT));
+        gl_FragColor = vec4(tint * tint, crest * line + graze * f * f * smoothstep(1.0, 0.7, vT) * smoothstep(0.0, 0.2, vT));
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, toneMapped: false,
@@ -174,13 +179,13 @@ function glint(blend, tint, line, graze) {
 function glassBody(floor, gain) {
   return new THREE.ShaderMaterial({
     name: 'crystal body',
-    uniforms: { tint: { value: new THREE.Color(0x5f6c78) }, lo: { value: floor }, gain: { value: gain } },
+    uniforms: { tint: { value: rootOf(0x5f6c78) }, lo: { value: floor }, gain: { value: gain } },
     vertexShader: `varying vec3 vN; varying vec3 vV;
       void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform vec3 tint; uniform float lo; uniform float gain; varying vec3 vN; varying vec3 vV;
       void main() {
         float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
-        gl_FragColor = vec4(tint, lo + gain * f * f);
+        gl_FragColor = vec4(tint * tint, lo + gain * f * f);
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,

@@ -40,8 +40,9 @@ export function makeFinish(M) {
   F.lume.userData.lume = { ...GLOW };
   // Ceramic insert: glossy, no metal in it. bezel.js clones it. Its mirror image of the studio's lamps is held well
   // below a real ceramic's: at full strength it whites out a sixth of the ring, and the triangle with it.
+  // No clear coat: its sharp image of a lamp stayed a bright white dot at night, where only the lume may shine.
   F.ceramic = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0, roughness: 0.16, specularIntensity: 0.4, clearcoat: 0.1, clearcoatRoughness: 0.06, envMapIntensity: 0.8,
+    color: 0xffffff, metalness: 0, roughness: 0.16, specularIntensity: 0.4, envMapIntensity: 0.8,
   });
   F.rehaut = new THREE.MeshPhysicalMaterial({ color: COL.rehaut, metalness: 0.9, roughness: 0.5 });
   // Grain without a direction: the hollows of the bezel's teeth, the crown's end face, the floor of the clasp's plaque.

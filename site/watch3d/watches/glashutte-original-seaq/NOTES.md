@@ -104,6 +104,10 @@ by day; the maker does not name the lume.
 - The dial's dark wedges are weaker than in the maker's picture, where some are nearly black, and its blue is a little
   stronger. Facing the main lamp from below (az 40, el -35) the lamp shows as a round white spot in the crystal.
 - Around az 45, el 20 the lower half of the minute hand goes dark.
+- The end links follow `lugTop(y)` in `dims.js`, the lugs the case's own turned shape: the links sit up to 0.45 mm below
+  the lug's inner edge near the bezel and up to 0.9 above it at the tip. No gap shows in close-ups.
+- The polished centre links mirror the dark part of the studio and look near black in the clasp, back and bracelet views.
+- At night the polished edges still catch a faint line of light from the dimmed lamps.
 - Some measured figures differ a little from `dims.js`; they are in the parts, marked NOT IN DIMS, with their picture.
 
 ## Not done
