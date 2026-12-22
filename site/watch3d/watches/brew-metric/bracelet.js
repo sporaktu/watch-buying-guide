@@ -34,6 +34,15 @@ function face(P, normal, flat) {
   const l = Math.hypot(...normal), ix = THREE.ShapeUtils.triangulateShape(flat.map(p => new THREE.Vector2(p[0], p[1])), []).flat();
   return facing(P.flat(), P.flatMap(() => normal.map(v => v / l)), flat.flatMap(p => [p[0] / BRUSH_TILE, p[1] / BRUSH_TILE]), ix);
 }
+/** A flat face between two chains of corners [y, z] that both run the same way along y; at(q) puts one in space, flat(q) in mm along and across the grain. */
+function between(A, B, at, normal, flat) {
+  const l = Math.hypot(...normal), all = [...A, ...B], n = A.length, ix = [];
+  for (let i = 0, j = 0; i < n - 1 || j < B.length - 1;) {
+    const up = j === B.length - 1 || (i < n - 1 && A[i + 1][0] <= B[j + 1][0]);
+    ix.push(i, n + j, up ? i + 1 : n + j + 1); if (up) i++; else j++;
+  }
+  return facing(all.flatMap(at), all.flatMap(() => normal.map(v => v / l)), all.flatMap(q => flat(q).map(v => v / BRUSH_TILE)), ix);
+}
 function facing(pos, nor, uv, ix) {
   let sum = 0;
   for (let i = 0; i < ix.length; i += 3) {
@@ -98,11 +107,12 @@ function link(out, k, o) {
     // the side face and the broken edge round it, satin: a polished line this thin breaks up into dots from afar
     const rim = [last, ...run(O.n, O.n + low)].map(i => i % O.n === last ? last : i % O.n), E = edge(O, rim, xo, flank, EDGE, side, s);
     out.satin.push(E.g);
-    out.brushed.push(face(E.flat.map(q => [flank(q[0]), ...q]), [side, -lean, 0], E.flat.map(q => [q[0] + s, q[1]])));
     // The facet: flat across; along it the normal leans a little with the arch, as a buffed face does.
     const top = run(low, last), A = top.map(i => [xo(O.P[i]), ...O.P[i]]), F = top.map(i => { const y = Math.min(b - EDGE, Math.max(a + EDGE, O.P[i][0])); return [flank(y), y, foot]; });
     const N = F.map(([, y]) => { const slope = (archAt(y + 0.05, o) - archAt(y - 0.05, o)) / 0.1, v = [side * down, -0.6 * slope, fin], l = Math.hypot(...v); return v.map(c => c / l); }), U = (Q) => Q.map(q => [q[1] / BRUSH_TILE, q[2] / BRUSH_TILE]);
     out.polished.push(strip(A, F, N, N, U(A), U(F)));
+    // the side face, with a corner wherever the facet has one: on the wrist every corner is bent by itself, and a straight edge would part from it
+    out.brushed.push(between(F.map(q => [q[1], q[2]]).reverse(), E.flat, q => [flank(q[0]), ...q], [side, -lean, 0], q => [q[0] + s, q[1]]));
     // the channel's wall
     const I = edge(O, under, xi, () => side * C, LINE, -side, s);
     out.satin.push(I.g);

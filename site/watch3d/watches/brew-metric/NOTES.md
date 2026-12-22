@@ -69,6 +69,8 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 ## Tricks, stated
 
 - The links' joints have a dark bar inside, so no daylight shows between plates.
+- Each link's surfaces of one finish are tied together by triangles without area, and its side face has a corner wherever the facet above it has
+  one: the wrist view moves separate pieces, and bends every corner, by itself.
 - The dark frame round the dial is a mirror at about a quarter of full strength, with a floor under its darkest reflections so that it never
   goes black; photographs show it from nearly black to mid grey, the shop's render white.
 - Polished steel mirrors a small painted room of this watch's own in the studio light, so that no face goes black.
@@ -103,6 +105,6 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 
 ## Measures
 
-- 14 files, 2,063 lines, 168 KB.
-- 355,810 triangles and 94 draw calls in the page, shadows included; 57 geometries; 17 textures in the display-case light.
-- Triangles by part, without shadows: case 52,106, bezel 36,096, clasp 34,893, bracelet 28,464, back 23,362, dial 21,322, hands 7,224.
+- 14 files, 2,090 lines, 168 KB.
+- @TRI@ triangles and 94 draw calls in the page, shadows included; 57 geometries; 17 textures in the display-case light.
+- Triangles by part, without shadows: case 52,106, bezel 36,096, clasp 34,893, bracelet 30,350, back 23,362, dial 21,322, hands 7,224.
