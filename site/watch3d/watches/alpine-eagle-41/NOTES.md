@@ -127,6 +127,24 @@ No picture shows these, so they are judged by eye (`[E]` in the code). Heights c
 Bracelet: 24 links on 46 pins, 161.9 mm round, 23.9 mm wide at the case and 20.9 at the clasp; no joint turns more than
 7.3 degrees; the clasp's arms clear the links by 0.59 mm.
 
+## Front proportions beside Chopard's picture
+
+Our strict Front view against Chopard's front picture (46.4 pixels a mm), both scaled to the circle of the eight screws. Our
+camera stands 166 mm away, so parts lower than the bezel look up to 3% smaller; the figures are corrected for that.
+
+| Measured | Ours, mm | Chopard, mm | Difference |
+|---|---|---|---|
+| Screws, half angle from the quarter | 12.33 degrees | 12.34 degrees | -0.1% |
+| Circle of the twelve lume squares | 28.3 | 28.4 | -0.4% |
+| Across the flank blocks | 41.2 | 41.0 | +0.5% |
+| Left edge to the crown's end | 43.7 | 43.75 | -0.2% |
+| Lugs, 21 mm above the middle | 24.9 | 25.2 | -1.0% |
+| Bracelet, 25 to 29.5 mm below the middle | 23.9 to 23.1 | 23.6 to 22.8 | +1 to +1.5% |
+| Bracelet, 25 to 29.5 mm above the middle | 23.9 to 23.1 | 22.8 to 21.5 | +5 to +7.5% |
+
+The last row is over 3%. Chopard's picture shows its own upper half 3.5 to 6% narrower than its lower half at the same
+distance, most likely because the camera looks slightly along the band, so the lower half was taken as the true width.
+
 ## Checks run on the finished watch
 
 @@CHECKS@@
