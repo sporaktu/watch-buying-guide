@@ -95,7 +95,7 @@ function ring() {
   const q = Math.SQRT1_2, L = RING.lipZ, B = D.bezelR;
   // Below the hollows and inside the land the section is the same all round: [r, z, out, up, shade], creased where doubled.
   const below = [[W, L + e, 1, 0, 0.9], [W, L + e, q, q, 0.8], [W + 0.02, L + 0.01, 0.4, 0.9, 0.8], [B - 0.02, L - 0.01, q, q, 1], [B, L - 0.04, 1, 0, 1],
-    [B, D.bezelZ0 + 0.06, 1, 0, 0.8], [B - 0.06, D.bezelZ0, q, -q, 0.25], [B - 0.06, D.bezelZ0, 0, -1, 0.2], [18.5, D.bezelZ0, 0, -1, 0.15],
+    [B, D.bezelZ0 + 0.06, 1, 0, 0.8], [B, D.bezelZ0 + 0.06, q, -q, 0.12], [B - 0.06, D.bezelZ0, q, -q, 0.1], [B - 0.06, D.bezelZ0, 0, -1, 0.2], [18.5, D.bezelZ0, 0, -1, 0.15],
     [18.5, D.bezelZ0, 1, 0, 0.15], [18.5, D.caseTop - 0.25, 1, 0, 0.1]];
   const inside = [[RING.inner - 0.01, 7.6, -1, 0, 0.25], [RING.inner - 0.01, landZ(RING.inner) - e, -1, 0, 0.2], [RING.inner + e, landZ(RING.inner + e), landN[0], landN[2], 0.45]];
   // The upper part of one column, from the land's inner edge to the foot of the wall.
