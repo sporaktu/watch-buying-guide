@@ -43,10 +43,13 @@ function learned() {
     return was && known(was.level) && Date.now() - was.at < DAYS * 864e5 ? was.level : null;
   } catch (e) { return null; }
 }
+// ?quality= of the address the page was opened with: the page has tidied its address by the time this file is here.
+const opened = (() => {
+  try { return new URL((performance.getEntriesByType('navigation')[0] || location).name || location.href).searchParams.get('quality'); } catch (e) { return null; }
+})();
 /** The level to build at now: one of QUALITY. */
 export function pickQuality() {
-  const asked = new URLSearchParams(location.search).get('quality');
-  if (asked && known(asked)) return QUALITY[asked];
+  if (opened && known(opened)) return QUALITY[opened];
   const now = reported();
   // Only where a finger is the pointer: a desktop's tab is closed for other reasons.
   if (crashed === null) {
