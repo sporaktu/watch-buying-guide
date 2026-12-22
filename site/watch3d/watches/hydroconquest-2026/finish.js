@@ -5,7 +5,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { buildStudio } from '../../kit/env.js';
 
 export const COL = {
-  blue: '#0b2742',      // [R] lacquer of the dial and ceramic of the insert, the same blue: 0-10, 24-33, 37-55 in shade
+  blue: '#0e1d31',      // [R] lacquer of the dial and ceramic of the insert, the same blue: 0-10, 24-33, 37-55 in shade.
+                        // Darker than it should read, because the room's light lifts it (0b2742 came out as 4 46 80)
   blueShown: [10, 32, 54],  // [R] what the screen should read straight on, within 10 a channel, dial and insert alike
   print: '#e9ebea',     // [R] dial print, minute track, bezel print: neutral white, 220 221 220 on the insert
   lume: '#eceee9',      // [R] neutral off-white by day, 192 194 189 in soft light
