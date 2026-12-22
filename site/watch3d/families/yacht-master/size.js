@@ -20,16 +20,20 @@ export function sizeOf({ D, over, ...tables }) {
   const clamp0 = (v) => Math.max(0, v);
   const LUG_DROP = own('case', 'LUG_DROP', 4.0);   // the lug top falls this far from the case top to the tip: 1.1 at the tip
 
+  const LUG_POWER = own('case', 'LUG_POWER', 1.7);
+  const UNDER = own('case', 'UNDER', { from: 15, drop: 1.5 });              // the underside of a lug, see lugUnder()
+  const FLANK = own('case', 'FLANK', { soft: 3, fall: 0.1566, power: 1.22 });   // the case's outer edge from above, see flankX()
+
   /** Height of the edges of a lug top, and of the case top it continues, at a distance |y| from the centre. */
   function lugTop(y) {
     const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-    return D.caseTop - LUG_DROP * Math.pow(t, 1.7);
+    return D.caseTop - LUG_DROP * Math.pow(t, LUG_POWER);
   }
 
   /** Slope dz/d|y| of the lug top. */
   function lugSlope(y) {
     const t = clamp0((Math.abs(y) - D.lugRootY) / (D.lugTipY - D.lugRootY));
-    return -(LUG_DROP * 1.7 / (D.lugTipY - D.lugRootY)) * Math.pow(t, 0.7);
+    return -(LUG_DROP * LUG_POWER / (D.lugTipY - D.lugRootY)) * Math.pow(t, LUG_POWER - 1);
   }
 
   /** A point `depth` below the lug-top curve at y (y > 0), measured square to the curve. Returns [y, z]. */
@@ -43,8 +47,8 @@ export function sizeOf({ D, over, ...tables }) {
    * there and the bracelet's end link does not hang below it.
    */
   function lugUnder(y) {
-    const u = clamp0((Math.abs(y) - 15) / (D.lugTipY - 15));
-    return -1.5 * Math.pow(u, 1.5);
+    const u = clamp0((Math.abs(y) - UNDER.from) / (D.lugTipY - UNDER.from));
+    return -UNDER.drop * Math.pow(u, 1.5);
   }
 
   /**
@@ -52,8 +56,8 @@ export function sizeOf({ D, over, ...tables }) {
    * 16.8 at |y| 13.3, 15.1 at 19 and 13.3 at the tip, before the tip's corner is rounded. Smooth everywhere.
    */
   function flankX(y) {
-    const s = Math.hypot(y, 3) - 3;
-    return D.caseR - 0.1566 * Math.pow(s, 1.22);
+    const s = Math.hypot(y, FLANK.soft) - FLANK.soft;
+    return D.caseR - FLANK.fall * Math.pow(s, FLANK.power);
   }
 
   /** Height of the bezel's sand-blasted ground at radius r (a cone between its two edges). */

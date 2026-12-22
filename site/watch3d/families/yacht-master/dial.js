@@ -11,30 +11,30 @@ import { twin } from '../datejust/finish.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { D } = size;
+  const { own, D } = size;
 
   // One canvas carries the dial and, outside it, the rehaut's engraving as seen from the front. The rehaut reads the
   // canvas GUARD further out than it stands, so the slate of the dial and the white of the steel never bleed together.
-  const HALF = 14.9;
+  const HALF = own('dial', 'HALF', 14.9);
   const GUARD = 0.25;
   const SLATE_R = D.dialR + 0.1;
 
   // The date as it is SEEN through the lens (the kit's glass does not bend light): a stated trick. Sizes read from the
   // square-on picture: the white of the disc, and round it the window's sloping frame, wider above and below.
-  const DATE = { x: D.dateX, w: 4.75, h: 3.1, frameX: 0.42, frameY: 0.6, rim: 0.07, numeral: 2.15, stretch: 0.9, slope: 0.2, drop: 0.3, round: 0.1 };
+  const DATE = own('dial', 'DATE', { x: D.dateX, w: 4.75, h: 3.1, frameX: 0.42, frameY: 0.6, rim: 0.07, numeral: 2.15, stretch: 0.9, slope: 0.2, drop: 0.3, round: 0.1 });
   // Near white, as the markers are in daylight; the kit's lume is cream. hands.js uses the same.
   const LUME = 0xd4d6d2;
 
   // Applied markers. Their sizes over the surround are in dims.js; these are the surround's own.
-  const MARKER = {
+  const MARKER = own('dial', 'MARKER', {
     top: D.markerTop - D.dialZ,   // the surround's crest, above the dial
     rim: 0.25,                    // width of the rounded surround of a plot (2.55 over it, 2.05 of lume)
     barRim: 0.22, triRim: 0.24,
     bead: 0.12,                   // how far the surround's crest stands above its two edges
     sink: 0.05,                   // the lume's top, under the crest
     round: 0.2,                   // corner radius of the bars and the triangle, over the surround
-  };
-  const CORONET = { h: 1.85, y: 6.45, top: 0.2 };
+  });
+  const CORONET = own('dial', 'CORONET', { h: 1.85, y: 6.45, top: 0.2 });
 
   // The sunray plate: a metal brushed in rays from the centre. Its colours are in faces.js.
   const SUNRAY = { metal: 0.9, rough: 0.38, anisotropy: 0.9, rays: 9000 };
@@ -151,7 +151,9 @@ export default (size) => {
 
   // SWISS and MADE stand in the outer half of the minute track, either side of a small coronet at 6 o'clock; the four
   // minute marks above them (28, 29, 31, 32) are cut short and the mark at 30 gives way to the coronet.
-  const SWISS_R = 13.14, SWISS_CAP = 0.33;
+  const SWISS_R = own('dial', 'SWISS_R', 13.14), SWISS_CAP = own('dial', 'SWISS_CAP', 0.33);
+  // The printed lines: middle of the line above the centre, height of a capital, width.
+  const PRINTED = own('dial', 'PRINTED', { rolex: [4.75, 1.1, 6.9], oyster: [3.5, 0.5, 10.2], name: [-4.75, 0.8, 9.4], chronometer: [-5.8, 0.47, 10.6], certified: [-6.7, 0.47, 8.2] });
   const ENGRAVE_R = (D.dialR + D.rehautR) / 2 + GUARD;
 
   /** The fine rays of the brushing: thin light and dark streaks running out from the centre. */
@@ -186,14 +188,14 @@ export default (size) => {
     }
 
     x.fillStyle = pal.word;
-    wordmark(x, 0, 4.75, 1.1, 6.9);
+    wordmark(x, 0, ...PRINTED.rolex);
     x.fillStyle = pal.print;
-    line(x, 'OYSTER PERPETUAL DATE', 0, 3.5, 0.5, 10.2);
+    line(x, 'OYSTER PERPETUAL DATE', 0, ...PRINTED.oyster);
     x.fillStyle = pal.accent;
-    line(x, 'YACHT-MASTER', 0, -4.75, 0.8, 9.4, 400);
+    line(x, 'YACHT-MASTER', 0, ...PRINTED.name, 400);
     x.fillStyle = pal.print;
-    line(x, 'SUPERLATIVE CHRONOMETER', 0, -5.8, 0.47, 10.6);
-    line(x, 'OFFICIALLY CERTIFIED', 0, -6.7, 0.47, 8.2);
+    line(x, 'SUPERLATIVE CHRONOMETER', 0, ...PRINTED.chronometer);
+    line(x, 'OFFICIALLY CERTIFIED', 0, ...PRINTED.certified);
     arcLetters(x, 'SWISS', SWISS_R, 187.55, SWISS_CAP, { weight: 500, inward: true, fit: 1.9 });
     arcLetters(x, 'MADE', SWISS_R, 172.5, SWISS_CAP, { weight: 500, inward: true, fit: 1.95 });
     drawCoronet(x, 0, -SWISS_R + 0.03, 0.66);

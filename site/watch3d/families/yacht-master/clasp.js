@@ -25,10 +25,11 @@ import { coronetShapes } from './coronet.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
+  const { own } = size;
   const { BAND, RHO, rowsAt, solveBand } = size.part(band);
 
   /** The clasp's own figures, mm. Its length (pin to pin) and the rows are band.js's; the rest are read off the pictures. */
-  const CLASP = {
+  const CLASP = own('clasp', 'CLASP', {
     width: 17.4,         // the cover and the catch: 0.4 wider than the links
     end: 14.1,           // the full-width body ends at |y| = this: the rounds of the last links' outer bars about screw 5 reach in to 14.25
     sag: 0.652,          // how far the clasp's curve has fallen away at the pins (it is level; its faces are bowed): the 0.75 at 17 of the first build, at 15.85
@@ -67,7 +68,7 @@ export default (size) => {
     // A knuckle is a link's round end: half a turn of the band's own radius about its rod (band.js, RHO).
     // the ends of a rod, as bracelet.js's screws: a slotted head, a plain end, how far a link's side face stands out
     screwR: 0.8, pinEndR: 0.55, sideDome: 0.10,
-  };
+  });
 
   const C = CLASP;
   const PIN = BAND.head;                       // |y| of the two rods

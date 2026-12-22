@@ -13,31 +13,31 @@ import { coronetShapes } from './coronet.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { D, lugTop, lugUnder, flankX } = size;
+  const { own, D, lugTop, lugUnder, flankX } = size;
 
   // Shapes this file chooses (estimates, by eye from the photographs; none is in dims.js).
   // The flank's section is widest below mid-height and leans in towards the bezel. Its edges are inset from the
   // outline by these on the full-height case; thinner parts keep the same slopes, so the bands run on to the lug tips.
-  const BULGE_TOP = 0.7;         // inset of the flank's top edge (the corner the soft radius rounds)
-  const BULGE_BOT = 0.37;        // inset of its bottom edge
+  const BULGE_TOP = own('case', 'BULGE_TOP', 0.7);         // inset of the flank's top edge (the corner the soft radius rounds)
+  const BULGE_BOT = own('case', 'BULGE_BOT', 0.37);        // inset of its bottom edge
   const SECTION_MIN = 0.36;      // the section is never scaled below this share of the full one
   const EDGE_T = 0.34;           // the soft radius between flank and top takes this much of each, on the full section
   const TOP_EDGE_IN = 0.6;       // the top's roll and the lug's crown are measured to a line this far inside flankX
   const ROLL = 0.12;             // the top falls by this towards the flank...
-  const ROLL_W = 2.6;            // ...over this width, so the shoulder beside the bezel is never flat
+  const ROLL_W = own('case', 'ROLL_W', 2.6);            // ...over this width, so the shoulder beside the bezel is never flat
   const CROWN_GROW = 0.25;       // the lug's crown grows with the lug's fall (none under the bezel): 1 - exp(-fall / this)
   const LIFT_IN = 0.3;           // the guards' tops begin to fall this far inside the plain flank's outline
   const STEP = 0.12;             // spacing of the outline's points, mm (even, so the flank's normals are true)
-  const TIP_R = 1.3;             // radius of the lug tip's outer corner
-  const TIP_BOW = 0.13;          // the lug's end is this much further back at its inner corner
-  const GUARD_P = 3.5;           // how long the guard holds its width before its shoulder
-  const GUARD_FACE_CURVE = 0.045; // the guard's outer face leans in by this times (|y| - guardY)^2
-  const GUARD_DROP = 0.8;        // the guard's top falls, and its underside rises, by this at its outer end
-  const GUARD_WALL_X = 19.4;     // the flat of the case behind the crown, between the guards
-  const GUARD_FILLET = 0.45;     // fillet where a guard's inner face meets that flat
-  const WALL_R = 19.35;          // the round case wall between the lugs
-  const TOP_IN_R = 18.2;         // the case top is carried in to here, under the bezel
-  const LUG_FACE_Y0 = 16.2;      // the lugs' inner faces start here, inside the round wall
+  const TIP_R = own('case', 'TIP_R', 1.3);             // radius of the lug tip's outer corner
+  const TIP_BOW = own('case', 'TIP_BOW', 0.13);          // the lug's end is this much further back at its inner corner
+  const GUARD_P = own('case', 'GUARD_P', 3.5);           // how long the guard holds its width before its shoulder
+  const GUARD_FACE_CURVE = own('case', 'GUARD_FACE_CURVE', 0.045); // the guard's outer face leans in by this times (|y| - guardY)^2
+  const GUARD_DROP = own('case', 'GUARD_DROP', 0.8);        // the guard's top falls, and its underside rises, by this at its outer end
+  const GUARD_WALL_X = own('case', 'GUARD_WALL_X', 19.4);     // the flat of the case behind the crown, between the guards
+  const GUARD_FILLET = own('case', 'GUARD_FILLET', 0.45);     // fillet where a guard's inner face meets that flat
+  const WALL_R = own('case', 'WALL_R', 19.35);          // the round case wall between the lugs
+  const TOP_IN_R = own('case', 'TOP_IN_R', 18.2);         // the case top is carried in to here, under the bezel
+  const LUG_FACE_Y0 = own('case', 'LUG_FACE_Y0', 16.2);      // the lugs' inner faces start here, inside the round wall
 
   const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const IN_X = D.lugGap / 2;
@@ -313,6 +313,14 @@ export default (size) => {
     ];
   }
 
+  // The three dots of a Triplock crown tell the metal [R, the maker's side views]: alike on steel, a large one in the middle on
+  // gold, a bar in the middle on titanium. Each is [x, radius, half the length of the bar's straight part].
+  const DOTS = {
+    steel: [[-0.6, 0.18], [0, 0.18], [0.6, 0.18]],
+    titanium: [[-0.78, 0.18], [0, 0.18, 0.24], [0.78, 0.18]],
+    ...Object.fromEntries(['everose', 'yellow', 'white'].map((g) => [g, [[-0.62, 0.15], [0, 0.27], [0.62, 0.15]]])),
+  };
+
   /** Crown (Triplock): built along +Z from its inner face, then laid along +X. */
   function crown(m) {
     const R = D.crownR, L = D.crownX1 - D.crownX0, n = D.crownFlutes, depth = 0.34;
@@ -335,9 +343,9 @@ export default (size) => {
     // The end face, slightly domed and finely brushed, with the coronet and the Triplock's three dots standing on it.
     const cap = lathe([[[R - 0.62, L - 0.2], [R - 0.9, L - 0.16], [1.2, L - 0.12], [0, L - 0.11]]], { segs: 96 });
     const marks = coronetShapes(2.7, 0, 0.5, 14);
-    for (const dx of [-0.6, 0, 0.6]) {
+    for (const [dx, r, bar] of DOTS[m.metal] ?? DOTS.steel) {
       const dot = [];
-      for (let k = 0; k < 16; k++) dot.push([dx + 0.18 * Math.cos(TAU * k / 16), -1.42 + 0.18 * Math.sin(TAU * k / 16)]);
+      for (let k = 0; k < 16; k++) { const c = Math.cos(TAU * k / 16); dot.push([dx + r * c + (bar ? bar * Math.sign(c) : 0), -1.42 + r * Math.sin(TAU * k / 16)]); }
       marks.push(dot);
     }
     const relief = merge(marks.map(poly => bevelPlate(poly, L - 0.2, L, 0.035)));

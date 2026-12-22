@@ -9,10 +9,10 @@ import { TAU, DEG, BRUSH_TILE, lathe, faceted, merge, planarUV } from '../../kit
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { D } = size;
+  const { own, D } = size;
 
   /** The back's own figures, mm. The radii of the fluted ring and the edge are dims.js's; these are read off clasp-1 and clasp-2. */
-  const BACK = {
+  const BACK = own('back', 'BACK', {
     flangeZ: -0.35,      // the flat brushed flange
     flangeR0: 14.3,      // its inner edge, at the top of the step down to the flutes
     chamfer: 0.16,       // polished chamfer at the flange's outer edge, where it meets the case's underside
@@ -28,7 +28,7 @@ export default (size) => {
     centreGrain: 'straight',   // 'circles' gives the centre a grain round the axis instead
     grainDeg: 20,        // the straight grain runs this far off the 3-to-9 axis (it is diagonal on clasp-2)
     step: 0.03,          // the centre disc stands this far proud of the smooth ring
-  };
+  });
 
   const mesh = (geo, mat, name) => {
     const m = new THREE.Mesh(geo, mat);

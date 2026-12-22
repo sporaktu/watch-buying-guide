@@ -8,7 +8,7 @@ import { FACES } from './faces.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { D } = size;
+  const { own, D } = size;
 
   const THICK = 0.12;          // every hand, top face to underside
   const PROUD = 0.02;          // lume above the metal it sits in
@@ -16,7 +16,7 @@ export default (size) => {
   const BEAT = 8;              // calibre 3235, 28,800 beats an hour: eight steps of the seconds hand a second
 
   // Shapes read from the square-on picture (front-1); the lengths are D.hourLen, D.minuteLen and D.secondsLen.
-  const HOUR = {
+  const HOUR = own('hands', 'HOUR', {
     stem: 0.46,            // half-width of the stem
     ringY: 5.0,            // centre of the circle
     ringR: 1.3,            // LEAD: its outer radius, 2.6 across. The "2.25 across" given for the ring fits the lume
@@ -24,12 +24,12 @@ export default (size) => {
     rim: 0.175,            // width of the rim round the lume: the lume is 2.25 across
     bar: 0.1,              // half-width of each bar of the three-spoke star
     tipY: 5.95, tipHalf: 0.7,  // where the pointed tip leaves the circle
-  };
-  const MINUTE = { half: 0.675, neck: 0.44, taper: 9.85 };   // 1.35 wide, waisted towards the hub, pointed from `taper`
+  });
+  const MINUTE = own('hands', 'MINUTE', { half: 0.675, neck: 0.44, taper: 9.85 });   // 1.35 wide, waisted towards the hub, pointed from `taper`
   // LEAD: the counterweight disc (1.1 across) is CENTRED at D.secondsTail in front-1, where it covers the L of the
   // wordmark 4.75 out; dims.js calls 4.7 the counterweight's END. Built to the picture: the hand ends 5.25 out.
-  const SECONDS = { dotY: D.secondsDotR, dotR: 0.6, ringR: 0.8, weightR: 0.55 };
-  const HUB = { hour: 1.0, minute: 0.8, cap: 0.52, pin: 0.13 };
+  const SECONDS = own('hands', 'SECONDS', { dotY: D.secondsDotR, dotR: 0.6, ringR: 0.8, weightR: 0.55 });
+  const HUB = own('hands', 'HUB', { hour: 1.0, minute: 0.8, cap: 0.52, pin: 0.13 });
 
   const mesh = (geo, mat, name, cast = true) => {
     const m = new THREE.Mesh(geo, mat);

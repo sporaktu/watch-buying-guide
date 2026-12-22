@@ -25,7 +25,7 @@ import band from './band.js';
 /** The part made for a size (size.js). */
 export default (size) => {
   const { BAND, RHO, ROW_FINISH, rowsAt, bandWidth, solveBand } = size.part(band);
-  const { lugSlope, lugTop, lugUnder, underLugTop } = size;
+  const { own, lugSlope, lugTop, lugUnder, underLugTop } = size;
 
   const BRACELET = BAND;
 
@@ -52,8 +52,8 @@ export default (size) => {
   const PATCH_U = 0.5, PATCH_V0 = -0.8, PATCH_V1 = 0.45;   // the patch that joins the shoulder's sheet to the first link's: half length, depth
   const SCREW_R = 0.8, PIN_END_R = 0.55, SCREW_LINKS = 3;   // slotted heads on the last links before the clasp
   // The end link (estimates of this file):
-  const WALL_R = 19.35;       // LEAD: the round case wall between the lugs, as case.js has it (the brief said about 19.45)
-  const END_IN_T = 17.6, END_IN_S = 15.9;   // the tongue and the shoulders run in to these y, inside that wall
+  const WALL_R = own('bracelet', 'WALL_R', 19.35);       // LEAD: the round case wall between the lugs, as case.js has it (the brief said about 19.45)
+  const END_IN_T = own('bracelet', 'END_IN_T', 17.6), END_IN_S = own('bracelet', 'END_IN_S', 15.9);   // the tongue and the shoulders run in to these y, inside that wall
   const END_FLOOR = 0.14;     // the end link's underside sits this far above the lugs' undersides
   const KNUCKLE = 1.1;        // steel under the first screw (a link has R there): keeps the end link's hang small
   const R_SHOULDER = SZ.lipTop, R_HEEL = 0.4;     // round corners of a shoulder's outer face: at its top (as a link's crisp end), at its foot

@@ -14,9 +14,9 @@ import { WORN } from './finish.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { D, groundZ } = size;
+  const { own, D, groundZ } = size;
 
-  const G = {
+  const G = own('bezel', 'G', {
     // LEAD: dims.js puts the ground's inner edge (groundR0) at 15.7, which leaves a polished lip 0.4 wide beside the
     // crystal. In front-1 the blasted ground runs in to about r 15.45 and only a dark line and a sliver of polished
     // metal lie between it and the crystal, so the lip's wall stands here; the cone is dims' cone, carried inwards.
@@ -45,7 +45,7 @@ export default (size) => {
     sink: 0.06,         // the walls are carried this far below the ground, so there is no gap at their feet
     // the blasted ground
     grainTile: 3,       // mm of ground covered by one repeat of the grain
-  };
+  });
 
   const PLATINUM = 0xd6d7d6;       // whiter and greyer than the case steel (0xc9cbce)
   const BLASTED = 0xc8c8c6;        // the blasted ground: a pale, soft grey

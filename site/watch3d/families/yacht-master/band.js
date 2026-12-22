@@ -8,10 +8,10 @@ import { knuckleBars } from '../../kit/knuckle.js';
 
 /** The part made for a size (size.js). */
 export default (size) => {
-  const { D, lugSlope, underLugTop } = size;
+  const { own, D, lugSlope, underLugTop } = size;
 
   /** Written figures, mm. Which are measured on pictures and which estimated: the research file. */
-  const BAND = {
+  const BAND = own('band', 'BAND', {
     pitch: 9.41,         // screw to screw: one link. Five links a half: the 45.9 of the first build's nine half-links, and 1.15 the clasp gave up
     segments: 5,         // links per half, screw 0 to screw 5
     head: 15.85,         // rigid half of the clasp, from screw 5 to the seam: the clasp's body ends at 14.1 (clasp.js), a gap short of the last links' rounds
@@ -31,7 +31,7 @@ export default (size) => {
     topGap: 0.15,        // the end link's top sits this far below the lug tops
     pinBaseY: 23.5,      // where along the lug-top curve the first pin is hung, just inside the lug tips
     endLinkY: 24.05,     // how far the end link's centre tongue reaches, RHO past screw 0: 48.1 across the two
-  };
+  });
 
   /** The same figures under the name tools/watch3d-loopcheck.mjs reads. */
   const BRACELET = BAND;
