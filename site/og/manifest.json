@@ -58,27 +58,31 @@
   },
   "datejust-36-126233": {
    "input": "6708db89925ef0ed",
-   "sha": "3f33a0a189510e59"
+   "sha": "1d28257cd62c9f07"
   },
   "oyster-perpetual-41-opus56": {
    "input": "41a14c2508972d65",
-   "sha": "8c6506c664208e72"
+   "sha": "f2b3f5ebd7c7f4ec"
+  },
+  "tudor-royal-gold": {
+   "input": "9a635cb1cb7d6d2b",
+   "sha": "260a8efd6822a3a0"
   },
   "oyster-perpetual-41-sonnet56": {
    "input": "bfc37c011d84e56c",
-   "sha": "d7b824f97d1987d1"
+   "sha": "83e41583febd3330"
   },
   "pelagos-39": {
    "input": "7b12fe7b4fdfd1cb",
-   "sha": "c33a57c9cb03fa21"
+   "sha": "6dd4311aceae2e49"
   },
   "ranger-79950": {
    "input": "39b9e5a70588340d",
-   "sha": "09955d752ff711c7"
+   "sha": "9e6ab72cf59389d3"
   },
   "black-bay-58-gmt": {
    "input": "a409667f2b2bd7e1",
-   "sha": "c818d96096b32718"
+   "sha": "c223ad217c879652"
   },
   "glashutte-original-seaq": {
    "input": "75552d4835d28a86",
@@ -86,7 +90,11 @@
   },
   "datejust-41-126300": {
    "input": "e4f3d7ca21d953ee",
-   "sha": "a357bbbc912efc6b"
+   "sha": "b48a4c8df4bb335b"
+  },
+  "explorer-ii-226570": {
+   "input": "faa3523b6244f4d8",
+   "sha": "2d3327bd65f6af91"
   }
  },
  "brands": {

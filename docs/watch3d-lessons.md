@@ -160,6 +160,14 @@ A picture is evidence only if you know what drew it.
   - Compare two sets only if the same renderer drew both. A baseline shot on the GPU before the update will not match a software shot after it, whatever the code did.
   - A frame rate measured on the software renderer says nothing about a real GPU.
 
+### A photograph can lack a part
+
+On the graphics card the browser can show a frame the card has not finished, and then one part is missing from the picture
+at random: a date, the hands' gold, a case side. Waiting longer changes nothing; only a new frame does. In my runs the first
+frame lacked a part in 6 of 6 pages, and in none of 6 once the page called `gl.finish()` straight after drawing.
+`tools/embeds.mjs` now does that and also asks for three frames in a row that come out the same. A tool that photographs a
+stopped stage needs both; `tools/watch3d-shots.sh` has neither, so look twice when one picture alone shows a hole.
+
 ### The six views and what each is for
 
 The views are `VIEWS` in `site/watch3d/kit/stage.js`.
