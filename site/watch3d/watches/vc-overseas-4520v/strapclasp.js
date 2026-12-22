@@ -106,7 +106,7 @@ export function buildStrapClasp({ M, F, report, look = 'rubber' }) {
   for (const m of [1, -1]) bar(satin, inner, ...[m * (rail - 2.15), m * 1.9].sort((a, b) => a - b), under - 0.85, under - 0.1, 0.18);
   for (const [a, b] of [[vHinge + 0.5, vHinge + 4], [vHinge + BLADES[1] - 4, vHinge + BLADES[1] - 0.2]]) bar(satin, span(a, b, 4), -2.1, 2.1, under - 0.84, under - 0.11, 0.18);
 
-  const own = [], spare = (c) => { const m = new THREE.MeshPhysicalMaterial(c); own.push(m); return m; };
+  const spare = (c) => new THREE.MeshPhysicalMaterial(c);
   const meshes = [shine.mesh((M && M.polished) || spare({ color: 0xc8cacc, metalness: 1, roughness: 0.06 }), 'strapclasp-polished'), satin.mesh((F && F.lever) || spare({ color: 0x8d9094, metalness: 1, roughness: 0.5 }), 'strapclasp-blasted')];
   meshes[0].receiveShadow = false;      // the lamps' shadow map draws steps on a mirror
   meshes.forEach(m => group.add(m));

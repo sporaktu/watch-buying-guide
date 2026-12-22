@@ -270,7 +270,7 @@ function rubberPiece(S, piece, body, under) {
 function leatherPiece(S, piece, skin, lining, thread, underThread) {
   const { o } = S, { end, long } = piece, rows = flankRows(end, 0.8), uv = (x, s) => [s / GRAIN_TILE, x / GRAIN_TILE];
   const low = inside(lining, piece, o, rows, (x, s) => [s / PRESS_LEN, 0.5 + x / PRESS_W]);
-  const sTip = end - 1.9, sLast = long ? end : S.o.keepers ? end - 9 : end;
+  const sTip = end - 1.9, sLast = long ? end : end - 9;
   const from = (x, s) => { const a = piece.half0(clamp(s, 0, end)) - Math.abs(x), b = long ? end - s : 99, k = 0.6, m = Math.min(a, b); return m - k * Math.log(1 + Math.exp(-Math.abs(a - b) / k)) * (Math.abs(a - b) < 4 ? 1 : 0); };
   // the outside: full at the lugs, then a turned edge, a dip where it is sewn and a little padding between
   const h = (x, s) => {
@@ -401,7 +401,7 @@ function pressed(look) {
   const g = c.getContext('2d', { willReadFrequently: true }), k = c.width / PRESS_LEN;
   g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
   g.setTransform(k, 0, 0, -c.height / PRESS_W, 0, c.height / 2);        // now in mm: s to the right, x up
-  g.fillStyle = '#383838'; g.strokeStyle = '#666';
+  g.fillStyle = '#8a8a8a'; g.strokeStyle = '#a8a8a8';
   // the lines read from the clasp towards the lugs, their tops towards -x
   const put = (s, x, draw) => { g.save(); g.translate(s, x); g.rotate(Math.PI); draw(); g.restore(); };
   if (look === 'rubber') {
@@ -425,9 +425,10 @@ function pressed(look) {
 export function buildStrap({ F, report, look = 'rubber' }) {
   const { failures, summary, solved: S } = checkStrap(look), group = new THREE.Group(), calf = look === 'leather';
   group.name = 'strap';
-  const short = layPiece(S, false), long = layPiece(S, true), meshes = [], own = [];
-  const make = (m) => { own.push(m); return m; }, page = typeof document !== 'undefined';
-  const press = page ? pressed(look) : null, marks = press ? { map: press, bumpMap: press, bumpScale: 1.5 } : {};
+  const short = layPiece(S, false), long = layPiece(S, true), meshes = [];
+  // both sides are drawn: a face seen exactly edge-on must not open a slit into the hollow strap
+  const make = (m) => { m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; return m; }, page = typeof document !== 'undefined';
+  const press = page ? pressed(look) : null, marks = press ? { map: press, bumpMap: press, bumpScale: 3 } : {};
   if (press) press.colorSpace = THREE.SRGBColorSpace;
   const steel = new Soup(), body = new Soup(), underS = new Soup(), underL = new Soup();
   if (calf) {

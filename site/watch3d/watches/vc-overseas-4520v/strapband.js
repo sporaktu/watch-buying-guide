@@ -12,7 +12,7 @@
 // Each piece also has a tab, s from -TAB.len to 0, in the lug's slot.
 // Sources: [R] read off the maker's flat pictures of the straps, each scaled by its own 23.2 at the lug end; [E] estimate.
 import { DEG, solveLoop, checkLoop } from '../../kit/loop.js';
-import { D } from './dims.js';
+import { D, CASE } from './dims.js';
 import { BAND, solveBand } from './band.js';
 
 const RUBBER = {
@@ -48,8 +48,8 @@ export const COMMON = {
   leg: 1.35,            // [R] width of a leg
   armLen: 8.6,          // [R] the single arm, beyond the edge
 };
-// The slot's floor in the case (case.js SLOT_FLOOR, which is not exported): [|y|, z]
-const SLOT_FLOOR = [[21.75, 4.0], [21.62, 3.45], [20.75, 3.0], [20.1, 2.2], [19.8, 1.1], [D.slotBackY, 0]];
+// The slot's floor in the case, from its front edge to the back: [|y|, z]
+const SLOT_FLOOR = [[D.slotTopY, 4.0], ...CASE.slotFloor, [D.slotBackY, 0]];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const smooth = (t) => { const c = clamp(t); return c * c * (3 - 2 * c); };
