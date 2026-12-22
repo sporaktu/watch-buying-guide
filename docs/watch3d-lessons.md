@@ -433,7 +433,7 @@ Frame time on an RTX 5090, median, ordinary light then case: Yacht-Master (the h
 | Dial and other flat print | `mmCanvas`, `digits`, `letters`, `onCircle`, `arcLetters` in `site/watch3d/kit/type.js`; `planarUV` and `flatRing` in `site/watch3d/kit/geo.js` |
 | Steel, lume, glass | `makeMaterials` |
 | The loop | `solveLoop`, `widthAt`, `checkLoop` |
-| Stage, camera, views, clock, presses | `mount` in `site/watch3d/kit/stage.js` |
+| Stage, camera, views, clock, presses | `mount` in `site/watch3d/kit/stage.js`. A `press` part is pressed only where nothing solid is drawn in front of it; anywhere else a drag turns the watch |
 
 ### A new watch writes itself
 
