@@ -37,6 +37,8 @@ export const about = {
   label: '3D model of a steel watch with a silvery dial of horizontal lines, blackened markers and hands, an orange seconds hand and a steel bracelet. Drag to turn.',
   hint: 'Drag to turn. On the back, press the rotor to spin it.',
   caption: 'After the Omega Seamaster Aqua Terra 150M, ref. 220.10.41.21.02.005.',
+  // 14 degrees round and 11 up: the kit's own angle looks through the loop at the wrist side of the closed clasp
+  views: { hero: { dir: [0.2375, 0.1908, 0.9525], dist: 172, target: [0, 0, -9] } },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.

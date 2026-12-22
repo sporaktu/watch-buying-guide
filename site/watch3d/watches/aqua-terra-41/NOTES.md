@@ -92,9 +92,10 @@ The numerals, print, date and logo do not glow.
 - The minute track, print, brushing and the movement's waves are painted textures; grooves, markers, logo, bridges, screws and
   engraved letters on the clasp cover are geometry.
 
-## Light
+## Light and views
 
-`about.light` unchanged.
+`about.light` unchanged. The opening view is this watch's own (14 degrees round, 11 up): the kit's looks through the loop at the
+wrist side of the closed clasp. The share picture is taken from one camera for every watch, 28 degrees round, and still shows it.
 
 ## Estimates
 
