@@ -147,8 +147,8 @@ clasp is shown closed.
 
 ## Measures
 
-The steel 126300-0005: 727,164 triangles, 113 draw calls, no warnings. Over all 114 versions: @@RANGE@@. Changing the version takes
-@@SWAP@@ and leaves no more geometries or textures behind than the first time each was shown. Dial canvas 4096 for colour, 2048 for
+The steel 126300-0005: 727,164 triangles, 113 draw calls, no warnings. Over all 114 versions: 640,365 (126334-0038) to 769,604 (126303-0005) triangles, 94 to 119 draw calls. Changing the version takes
+about 0.4 s (0.3 to 0.85) and leaves no more geometries or textures behind than the first time each was shown. Dial canvas 4096 for colour, 2048 for
 its surface.
 
 Against Rolex's front picture (square on, from 440 mm, scale fitted): widths within 0.5% from the lower lugs to 17 mm above the middle,
