@@ -89,12 +89,12 @@ function endPiece(turn, out, roofMid) {
   // Under the brushed bars, inside the flanks, there is room for the long blade
   const cut = 3.2, roof = Math.max(longAt(PIN - cut), longAt(C.end)) + C.long.t / 2 + 0.12;
   const notched = roundPoly([...run(under, y0, cut, 4), [cut, roof, 0.05], [E, roof, 0.05], [E, top(E), 0.12], ...run(top, E, -y0, 12).slice(1), ...round], 0, 5);
-  const yI = R + GAP, zI = 1.05, insert = roundPoly([[yI, zI, 0.3], [E, zI, 0.05], [E, top(E), 0.12], ...run(top, E, yI + lipT, 8).slice(1), [yI, top(yI), lipT * 0.92]], 0, 8);
-  const rows = rowsAt(2 * W), xc = 7.4, ends = [{ e: [-R, 0], d: [-1, 0] }], uRef = [E, top(E), 0], tight = 0.0015;
+  const yI = R + GAP, zI = 1.05, insert = roundPoly([[yI, -0.6, 0.2], [cut, -0.6, 0.05], [cut, zI, 0], [E, zI, 0.05], [E, top(E), 0.12], ...run(top, E, yI + lipT, 8).slice(1), [yI, top(yI), lipT * 0.92]], 0, 8);
+  const rows = rowsAt(2 * W), xc = 7.4, ends = [{ e: [-R, 0], d: [-1, 0] }], uRef = [E, top(E), 0], tight = 1e-5, crown = 0;   // the two bars meet as one face: no rounded edge and no fall between them
   for (const s of [-1, 1]) {
     const lo = Math.min(s * W, s * xc), hi = Math.max(s * W, s * xc), i0 = Math.min(s * xc, s * rows[2].x0), i1 = Math.max(s * xc, s * rows[2].x0);
-    bar(cheek, shades(cheek, ends), () => lo, () => hi, uRef, 'outer', s, out, 0.9 + s, { hair: [tight, tight], wells: [{ y: E - 1.05, z: 0.75, r: 0.46 }] });
-    bar(notched, shades(notched, ends), () => i0, () => i1, uRef, 'outer', 0, out, null, { hair: s < 0 ? [tight, 0.09] : [0.09, tight] });
+    bar(cheek, shades(cheek, ends), () => lo, () => hi, uRef, 'outer', s, out, 0.9 + s, { crown, hair: [tight, tight], wells: [{ y: E - 1.05, z: 0.75, r: 0.46 }] });
+    bar(notched, shades(notched, ends), () => i0, () => i1, uRef, 'outer', 0, out, null, { crown, hair: s < 0 ? [tight, 0.09] : [0.09, tight] });
   }
   bar(insert, shades(insert, [{ e: [yI, 0.9], d: [-1, 0] }]), () => rows[1].x0, () => rows[1].x1, uRef, 'centre', 0, out);
   // steel under the insert, a dark web behind the two fine lines beside it, and a tongue into the last link's round

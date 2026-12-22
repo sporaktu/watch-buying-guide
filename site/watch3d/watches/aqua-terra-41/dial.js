@@ -390,7 +390,14 @@ export async function buildDial({ M, F, renderer, report }) {
   const wall = []; for (let i = 0; i <= 6; i++) wall.push([D.rehautR + (D.ringR - D.rehautR) * i / 6, D.rehautZ + (D.ringZ - D.rehautZ) * i / 6]);
   // over its top edge a small lip and a ledge out into the bezel's wall: without them the page shows through the gap
   const lip = [[D.bezelInnerR + 0.2, D.rehautZ - 0.03], [D.rehautR + 0.09, D.rehautZ - 0.01]], round = [[D.rehautR + 0.09, D.rehautZ - 0.01], [D.rehautR + 0.055, D.rehautZ + 0.02], [D.rehautR + 0.02, D.rehautZ + 0.015], wall[0]];
-  add(lathe([lip, round, [...wall, [D.ringR, D.ringZ - 0.2]]], { segs: 180, tile: 4 }), steel, 'rehaut');
+  const drum = lathe([lip, round, [...wall, [D.ringR, D.ringZ - 0.2]]], { segs: 180, tile: 4 }), at = drum.attributes.position, tone = [];
+  for (let i = 0; i < at.count; i++) {   // [R] the maker's picture: dark by the dial and light at the top edge, darkest by the dial under 12
+    const up = soft(D.ringZ, D.rehautZ, at.getZ(i)), noon = at.getY(i) / Math.hypot(at.getX(i), at.getY(i));
+    const foot = 0.62 - 0.3 * soft(0, 0.9, noon) + 0.4 * soft(0.2, 1, -noon), v = foot + (1.75 - foot) * up;
+    tone.push(v, v, v);
+  }
+  drum.setAttribute('color', new THREE.Float32BufferAttribute(tone, 3)); steel.vertexColors = true;
+  add(drum, steel, 'rehaut');
 
   // --- checks and report
   let triangles = 0, calls = 0;

@@ -41,7 +41,7 @@ export const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (
  */
 function sideLight(x, y, z) {
   let v = 0.86 - 0.18 * soft(-0.1, 0.5, -y) - 0.1 * soft(0, 0.6, -z);
-  v *= 1 - 0.22 * soft(0.8, 0.97, Math.abs(x));
+  v *= 1 - 0.1 * soft(0.8, 0.97, Math.abs(x)) - 0.34 * soft(0.04, 0.42, Math.hypot(y, z)) * soft(0.7, 0.9, Math.abs(x));   // pale in a flank's middle, darker to its rim
   v *= 1 - 0.84 * soft(0.3, 0.36, z) * (1 - soft(0.44, 0.62, z)) - 0.3 * soft(0.5, 0.7, z);
   v *= 1 - 0.75 * soft(0.6, 0.66, Math.abs(y)) * (1 - soft(0.78, 0.9, Math.abs(y)));
   return v * (1 - 0.55 * soft(0.5, 0.85, -z));
@@ -71,7 +71,7 @@ export function makeFinish(M, renderer) {
   const blackBrushed = keep(M.brushed.clone());
   blackBrushed.color.set(0x66666a); blackBrushed.roughness = 0.38;
   // The seconds hand: orange lacquer.
-  const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xdf5f0e, metalness: 0, roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.2 }));
+  const orange = keep(new THREE.MeshPhysicalMaterial({ color: 0xd3680e, metalness: 0, roughness: 0.4, specularIntensity: 0.35, clearcoat: 0.1, clearcoatRoughness: 0.2 }));
   // White Super-LumiNova by day, blue at night: the only lume on the watch.
   const lume = keep(M.lume.clone());
   lume.color.set(0xf6f7f5);
@@ -85,7 +85,7 @@ export function makeFinish(M, renderer) {
   const tent = makeRoom(renderer, sideLight), shop = makeRoom(renderer, claspLight), hall = makeRoom(renderer, centreLight);
   const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), centreAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone()), claspBlade = keep(M.satin.clone());
   for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xeceef0); m.roughness = 0.04; }
-  Object.assign(centreAO, { envMap: hall.texture, envMapIntensity: 1.3, roughness: 0.05 });
+  Object.assign(centreAO, { envMap: hall.texture, envMapIntensity: 1.6, roughness: 0.05 });
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
   Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.4 });
   calm(claspBlade, 0.12, 'blade');

@@ -62,7 +62,7 @@ function crystal(M, F) {
   // a shallow box: an upright edge, a chamfer, then one sphere from the chamfer to the apex, and a sphere underneath
   const cap = (r, z0, z1, n) => { const s = z1 - z0, q = (r * r + s * s) / (2 * s), out = []; for (let i = 0; i <= n; i++) { const x = r * (1 - i / n); out.push([x, z1 - q + Math.sqrt(q * q - x * x)]); } return out; };
   const face = M.crystal.clone(), inner = M.crystalInner.clone();
-  face.specularIntensity = 0.05; inner.specularIntensity = 0.012;   // coated on both sides [M]: it throws little back
+  face.specularIntensity = 0.034; inner.specularIntensity = 0.008;   // coated on both sides [M]: it throws little back
   const shell = lathe([[[R, U], [R, E - c]], [[R, E - c], [R - c, E]], cap(R - c, E, T, 40)], { segs: 224 });
   const under = lathe([cap(R - 0.1, U, V, 24).reverse()], { segs: 160 });
   // the polished chamfer of the sapphire: a thin pale ring, the one place where the glass shows itself

@@ -58,7 +58,7 @@ function metal({ outer, inner, z, thick, drop, holes = [], floor = 0.05 }) {
 
 /** Lume filling a hole, a hair below the metal round it. */
 const fill = (hole, z) => facets(face(hole, [], z - 0.022));
-const disc = (r, z0, z1, bevel, segs = 48) => lathe([[[r, z0], [r, z1 - bevel]], [[r, z1 - bevel], [r - bevel, z1]], [[r - bevel, z1], [0, z1]]], { segs });
+const disc = (r, z0, z1, bevel, segs = 128) => lathe([[[r, z0], [r, z1 - bevel]], [[r, z1 - bevel], [r - bevel, z1]], [[r - bevel, z1], [0, z1]]], { segs });
 
 /** Half a circle's points on the right-hand side from angle a0 to a1 (degrees from 12, clockwise), anticlockwise order. */
 const bow = (r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [r * Math.sin(a), r * Math.cos(a)]; });
@@ -107,7 +107,7 @@ export function buildHands({ M, F, report }) {
   const seconds = hand('seconds', secondsHand(), F.orange, F.orange);
   // The boss of the seconds hand, with the steel pin of the movement's arbor in its middle.
   add(seconds, disc(0.42, D.secondsZ - 0.02, D.capZ - 0.08, 0.06), F.orange, 'seconds boss');
-  add(seconds, disc(0.15, D.capZ - 0.1, D.capZ, 0.03, 32), M.polished, 'seconds pin');
+  add(seconds, disc(0.15, D.capZ - 0.1, D.capZ, 0.03, 96), M.polished, 'seconds pin');
   // The post the hands ride on: standing still, black between the dial and the seconds hand.
   add(group, merge([disc(0.72, D.dialZ - 0.2, D.hourZ - 0.05, 0.03), disc(0.6, D.hourZ - 0.1, D.minuteZ - 0.05, 0.03), disc(0.3, D.minuteZ - 0.1, D.secondsZ - 0.05, 0.02)]), F.black, 'post');
 

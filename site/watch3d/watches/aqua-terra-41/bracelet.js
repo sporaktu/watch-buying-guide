@@ -25,7 +25,7 @@ const LIP_TOP = CAPSULE.lipTop * R, LIP_UNDER = CAPSULE.lipUnder * R;
 const EDGE = 0.06;                   // [R] the crisp edge between a brushed top and the polished flank
 const HAIR = 0.09;                   // [E] edges beside the hairline between two rows
 const ARCH = 5 * DEG;                // [R] extra bend at each joint: the tops are arched a little more than the loop is (6 fails checkBand)
-const FALL = [0.03, 0.1];             // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
+const FALL = [0.045, 0.15];             // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
 const PLAIN = 4;                     // [R] the first links from the case have no screws: 4 or 5 on the photograph
 const HOLE = CAPSULE.screwR, HEAD = 0.8, SLOT = 0.15, SINK = 0.13, DEEP = 0.34;   // [R] hole and head; depths [E]
 const END_IN = 16.95;                // the end link runs in to here, under the bezel
@@ -45,7 +45,8 @@ export function flat(tris) {
     const x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...x);
     if (l < 1e-10) continue;
     const s = x[0] * n[0] + x[1] * n[1] + x[2] * n[2] < 0 ? -1 : 1;
-    for (const p of s > 0 ? [a, b, c] : [a, c, b]) { pos.push(...p); nor.push(...x.map(q => s * q / l)); uv.push(p[1] / 9, p[0] / 9); col.push(grey, grey, grey); }
+    const along = Math.abs(x[1]) < 0.8 * l, across = Math.abs(x[0]) < 0.8 * l;   // a face square to an axis takes its grain from the other two, or it speckles
+    for (const p of s > 0 ? [a, b, c] : [a, c, b]) { pos.push(...p); nor.push(...x.map(q => s * q / l)); uv.push((along ? p[1] : p[2]) / 9, (across ? p[0] : p[2]) / 9); col.push(grey, grey, grey); }
   }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -126,10 +127,23 @@ function flank(ring, edge, s, screw, out, wells = []) {
  * One bar from x0(y) to x1(y). kind: 'centre' (polished top, brushed underneath) or 'outer' (brushed). open: which side (-1, 1)
  * is the bracelet's own flank, 0 for none; screw: the slot's angle, or null for a plain flank. hair: the edge radius on each side.
  */
-export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [] } = {}) {
+/**
+ * A centre bar's skin in two: the top, and the lips that roll down into the seams. A lip turns through a right angle in
+ * half a millimetre, so in the centre links' striped room it showed three or four dark lines like ribs; it mirrors the
+ * flanks' room instead, and shows one.
+ */
+function parted(g) {
+  const nor = g.attributes.normal, ix = g.index.array, top = [], lips = [];
+  for (let i = 0; i < ix.length; i += 3) ((nor.getZ(ix[i]) + nor.getZ(ix[i + 1]) + nor.getZ(ix[i + 2])) / 3 > 0.88 ? top : lips).push(ix[i], ix[i + 1], ix[i + 2]);
+  const of = (list) => { const q = g.clone(); q.setIndex(list); return q; };
+  return [of(top), lips.length ? of(lips) : null];
+}
+
+export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [], crown = 0.015 } = {}) {
   const bright = sideBright(EDGE, 0, { n: 4, rings: 1 }), centre = kind === 'centre';
-  const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : sideHair(hair[0]), b: open > 0 ? bright : sideHair(hair[1]), crown: 0.015, nTop: centre ? 5 : 3, hairGrey: 0.5, uRef, satinUnder: centre ? [0, -1] : null });
-  (centre ? out.centre : out.brushed).push(...g.skin);
+  const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : sideHair(hair[0]), b: open > 0 ? bright : sideHair(hair[1]), crown, nTop: centre ? 5 : 3, hairGrey: 0.5, uRef, satinUnder: centre ? [0, -1] : null });
+  if (!centre) out.brushed.push(...g.skin);
+  else for (const q of g.skin) { const [top, lips] = parted(q); out.centre.push(top); if (lips) out.side.push(lips); }
   out.brushed.push(...g.under);
   g.polished.forEach((cap, i) => { if (open !== (i ? 1 : -1)) out.hidden.push(cap); });
   if (!open) return;
