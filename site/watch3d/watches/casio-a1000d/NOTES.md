@@ -99,7 +99,10 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
   and flashes are unchanged and lie on top of it. On the wrist, where there is a real room all round, it is off.
 - The polished flat faces (guards, middle links) are drawn with normals that lean a few degrees, so that a gradient runs across them.
   Their shape stays flat.
-- The mother-of-pearl holds back the brightest light and takes only a third of a lamp's colour, so that it does not burn out or go tan.
+- The mother-of-pearl holds back the brightest light and takes only a tenth of a lamp's colour, so that it does not burn out or go tan.
+- The wall under the glass, the window's walls and CASIO's letters are steel with a colour and roughness of their own, matched to Casio's
+  front picture, and do not get the pale room above. The glass's narrow polished edge reflects more than the kit's glass (0.6), so that it
+  shows as a line.
 - The display's reflector has a second colour for the display-case light, which is warm and dim (`COL.groundCase`).
 - The digits' change to blue follows the angle between the dial and the camera; it is not worked out from polarised light.
 - Dark fillers lie behind the gaps between links.
@@ -127,6 +130,9 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 - No side-on photograph of the bracelet was found. Its side view was compared with Helveti's two pictures at an angle.
 - On the front view the right-hand guards show grey with a white line, where Casio's picture has them nearly white: the kit's studio has
   no light there.
+- In the front view the mother-of-pearl is a little bluer than Casio's picture, by 8 to 11 of 255 in blue below and left of the window; the
+  other channels are within 10. In the display-case light it is greyer and stays neutral, while the lower wall under the glass goes cream.
+- Seen from below in the studio light, a lamp's reflection whitens the dial's left edge.
 - The satin on the guards is a little coarser than in the photographs.
 - A pressed button's head sinks 0.05 to 0.15 mm into the floor of its notch, and the round recess milled about each button is left out.
 - The drawn dial in `site/dials.js`, which readers see only if the still cannot load or takes longer than 0.4 seconds, shows the
