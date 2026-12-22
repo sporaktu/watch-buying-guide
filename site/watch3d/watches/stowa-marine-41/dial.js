@@ -83,9 +83,9 @@ export function buildDial({ F, renderer, report }) {
     own.push(t);
     return t;
   };
-  // Gloss lacquer: a white body under a clear, slightly soft mirror. The studio's lamps are warm; the body is a touch cool against them.
+  // Gloss lacquer: a white body under a clear, slightly soft mirror. The studio's lamps are warm; the body is cool against them, so that it comes out white (238, 234, 231 without).
   const lacquer = (map) => {
-    const m = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.985, 1.0, 1.025), roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.05 });
+    const m = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.97, 1.008, 1.065), roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.05 });
     // from afar a thin black line is averaged with the white beside it and comes out pale: a sharper reading of the map keeps it black
     m.onBeforeCompile = (s) => {
       s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', 'diffuseColor.rgb *= pow( texture2D( map, vMapUv, - 0.7 ).rgb, vec3( 1.25 ) );');
