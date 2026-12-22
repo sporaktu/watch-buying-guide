@@ -171,7 +171,7 @@ export async function openCompare(page) {
     const s = el('select', 'cmp-opt'); s.setAttribute('aria-label', `Strap of the ${page.nameOf(seat.id)}`);
     for (const t of seat.straps) { const o = el('option', '', t.name); o.value = t.id; s.append(o); }
     s.value = seat.strap;
-    s.addEventListener('change', () => bench.change(seat, { strap: s.value }).then(() => {
+    s.addEventListener('change', () => change(seat, { strap: s.value }).then(() => {
       const had = document.activeElement === s, mine = s.parentElement;
       dressed(seat); sync();
       if (had && !closed) refocus(mine?.querySelector('select'));
@@ -198,19 +198,27 @@ export async function openCompare(page) {
   }
   /** What the watch costs as it is worn, under its name. Before it is built, as it was asked for. */
   function cost(seat) {
-    const p = ui.get(seat), P = page.prices(), text = P ? P.label(seat.id, seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap } : { ref: seat.asked }, most < 3) : '';   // fewer words on a phone
+    const p = ui.get(seat), P = page.prices(), text = P ? P.label(seat.id, seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap, ...seat.want } : { ref: seat.asked }, most < 3) : '';   // fewer words on a phone
     for (const h of [p.t, p.r]) h.cost.textContent = text;
+  }
+  /** Under the name: the reference or strap the watch wears, or is about to, and its price. */
+  function told(seat) {
+    const p = ui.get(seat), worn = { ref: seat.ref, strap: seat.strap, ...seat.want };
+    const model = seat.sold && seat.sold.model(worn.ref), strap = seat.straps && seat.straps.find(s => s.id === worn.strap);
+    for (const h of [p.t, p.r]) h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model)}` : strap ? strap.name : '';
+    cost(seat);
+  }
+  /** Another model or strap for a watch: its label follows at once, before the new parts are built. */
+  function change(seat, worn) {
+    seat.want = worn; told(seat);
+    return bench.change(seat, worn).finally(() => { if (seat.want === worn) { seat.want = null; if (ui.has(seat)) told(seat); } });
   }
   /** The watch has been built, or wears something else: its label says what. */
   function dressed(seat) {
     const p = ui.get(seat);
     if (!p) return;
-    const model = seat.sold && seat.sold.model(seat.ref), strap = seat.straps && seat.straps.find(s => s.id === seat.strap);
-    for (const h of [p.t, p.r]) {
-      h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model)}` : strap ? strap.name : '';
-      h.wear.replaceChildren(wear(seat));
-    }
-    cost(seat);
+    told(seat);
+    for (const h of [p.t, p.r]) h.wear.replaceChildren(wear(seat));
     p.wait.hidden = p.ring.hidden = true;
     p.tile.classList.add('up');
   }
@@ -261,7 +269,7 @@ export async function openCompare(page) {
     if (!p) return;
     openList(false);
     p.picker ||= makePicker({
-      onPick: (ref, words) => bench.change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
+      onPick: (ref, words) => change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
       priceOf: (ref) => (page.prices() ? page.prices().short(seat.id, { ref }) : ''),
       worn: () => seat.ref, onClose: () => { openOptions(null); refocus((bench.mode === 'side' ? p.t : p.r).wear.firstElementChild); },
     });

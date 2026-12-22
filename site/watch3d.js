@@ -75,8 +75,9 @@
     const a = bit('a', source); a.href = url; a.target = '_blank'; a.rel = 'noopener';
     return a;
   };
-  /** What the watch showing wears, as the prices name it; another watch, or a flat dial, is as it comes. */
-  const wornBy = id => (on && handle && !pending && handle.about && handle.about.id === id ? { ref: handle.options && handle.model, strap: handle.about.straps && handle.strap } : {});
+  let wanted = null;   // { id, ref } or { id, strap }: the model or strap on its way to the watch, from the stage's onWant
+  /** What the watch showing wears, or is about to, as the prices name it; another watch, or a flat dial, is as it comes. */
+  const wornBy = id => (on && handle && !pending && handle.about && handle.about.id === id ? { ref: handle.options && handle.model, strap: handle.about.straps && handle.strap, ...(wanted && wanted.id === id ? wanted : null) } : {});
   // Called whenever the watch, its model or its strap changes, and when the prices arrive.
   function priced() {
     const id = idOf(dials.current()), P = prices(), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn);
@@ -153,7 +154,7 @@
   const caption = () => { base = cap.textContent; describe(); };
   // A watch with options is named with the reference it wears and what that is.
   const describe = () => {
-    const about = handle.about, sold = handle.options, model = sold && sold.model(handle.model);
+    const about = handle.about, sold = handle.options, model = sold && sold.model(wornBy(about.id).ref || handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
     const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model)}` : about.caption || base;
     cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
@@ -519,6 +520,7 @@
       watch: want,
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
+      onWant: what => { wanted = what; if (on && handle && !pending) describe(); },   // the caption and the price follow the choice at once
       model: refOf(want),
       onModel: modelled,   // chosen in full screen's picker
       night: nightAsked,

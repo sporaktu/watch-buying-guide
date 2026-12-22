@@ -213,6 +213,9 @@ export function freeGroup(group, shared, own) {
  *                default, and when it has no such model
  *        onModel: called with the reference and what to tell a screen reader when the reader chooses a model in the
  *                full-screen picker (below), once the watch wears it, so the page's own picker and address can follow
+ *        onWant: called with { id, strap } or { id, ref } as soon as another strap or model is asked for, whoever asked, and
+ *                with null once it is on the watch or came to nothing: what is said about the watch can follow the choice
+ *                at once, before the new parts are built
  *        watchList: { items: [{ id, name }], onPick(id) }, the watches the reader can switch to in full screen: a list
  *                of their names with previous and next buttons, on a row above the buttons, and the left and right
  *                arrow keys (not while the focus is in a field or a list). The stage only calls onPick(id); the page
@@ -1151,7 +1154,7 @@ export async function mount(container, options = {}) {
         // What the watch showing costs as it is worn, after the list's name; and the entries' own words.
         const { words, label } = options.watchList, said = (f, ...a) => (typeof f === 'function' && f(...a)) || '';
         syncPrice = () => {
-          const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap() }) : '';
+          const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
           pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
         };
         const rename = () => { wl.forEach((w, i) => { pick.options[i].textContent = said(words, w.id) || w.name; }); syncPrice(); picker.priced(); };
@@ -1786,13 +1789,24 @@ export async function mount(container, options = {}) {
       return job;
     }
 
+    // The strap or model on its way to the watch showing, or null: its price shows from the moment it is asked for.
+    let wanted = null;
+    function want(what) {
+      wanted = what;
+      syncPrice();
+      if (typeof options.onWant === 'function') options.onWant(what);
+      return what;
+    }
+
     // Another strap for the watch showing: the watch swaps it; the stage draws a frame and brings the report up to date.
     // A strap swap that throws stops and frees the watch, as an error in its tick does.
     async function setStrap(id) {
       const was = current;
       if (!was || !was.setStrap || !was.straps.some(t => t.id === id)) return false;
       if (was.strap() === id) { syncStraps(); return true; }
-      const done = await was.setStrap(id);
+      const mine = want({ id: was.about.id, strap: id });
+      let done;
+      try { done = await was.setStrap(id); } finally { if (wanted === mine) want(null); }
       if (!done || was !== current || disposed) return false;
       refit(was);
       return true;
@@ -1818,12 +1832,13 @@ export async function mount(container, options = {}) {
       const ticket = ++modelTicket;
       if (!was.changing && was.model() === to.ref) { syncOptions(); return true; }
       const late = () => ticket !== modelTicket || was !== current || disposed;
+      const mine = want({ id: was.about.id, ref: to.ref });
       let done;
       was.changing++;
       try { done = await was.setModel(to); } catch (err) {
         if (!late()) throw err;
         console.warn(`The 3D watch could not be made a ${ref}, which was no longer wanted.`, err);
-      } finally { was.changing--; }
+      } finally { was.changing--; if (wanted === mine) want(null); }
       if (!done || late()) return false;
       refit(was);
       return true;
