@@ -98,7 +98,7 @@ const TRACE = `
   float s = max( inkRise.y / ( 2.0 * artR ), perPixel / artPx );
   float l2 = max( 0.0, log2( max( perPixel, 1e-4 ) ) - 1.0 );
   vec2 lean = vec2( rise( u + vec2( s, 0.0 ), l2 ) - rise( u - vec2( s, 0.0 ), l2 ), rise( u + vec2( 0.0, s ), l2 ) - rise( u - vec2( 0.0, s ), l2 ) )
-    * inkRise.x / ( 4.0 * artR * s );
+    * inkRise.x / ( 4.0 * artR * s ) * ( 1.0 - 0.6 * smoothstep( 2.0, 6.0, perPixel ) );      // from afar the raised edges would only glitter
   vec3 skin = normalize( up + vec3( texture2D( peelMap, at / peelMm ).rg * peelUp, 0.0 ) );
   vec3 crust = normalize( skin - vec3( lean, 0.0 ) );
   // down through the glass
