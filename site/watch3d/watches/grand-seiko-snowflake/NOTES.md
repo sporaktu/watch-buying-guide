@@ -103,6 +103,20 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
 - Heights on the dial come from parallax between two pictures: about 0.1 mm either way.
 - The bracelet's length adds to about 190 mm; the maker says 193.
 - The snow's heights are not measured. They were set until the shading matched.
+- On the back: every step in height between layers of the movement, the depth of the notch floors, the way the glide wheel
+  turns, and the small wheel and copper coil at the right edge, which rest mainly on the maker's one picture.
+- On the bracelet: the line where the end link meets the first link, judged by eye, and the depth of the clasp cover's walls.
+
+## Known faults
+
+- Display case, back: where the polished ring mirrors a lamp, a few of its letters fade in the glare. The lamps drift, so
+  the spot moves.
+- The back ring's letters are darker than the grey of the photographs, so that they can be read in the display case.
+- The movement's screw heads are fine satin with polished edges. The real ones are mirror polished; flat mirrors that small
+  went nearly black in the display case.
+- The two jewels in gold settings are rounder than the real ones.
+- Display case, bracelet: the round pin ends show small dots of light.
+- The bracelet's outline was compared with three-quarter pictures and close-ups. No true side-on picture of it was found.
 
 ## Not done
 

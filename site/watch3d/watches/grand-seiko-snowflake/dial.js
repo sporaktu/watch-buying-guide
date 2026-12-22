@@ -269,14 +269,14 @@ export function buildDial({ F, renderer, report }) {
   // silver plating under thin clear lacquer: white, with a broad soft shine that the grain breaks up
   const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.71, 0.71, 0.71), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });
   snow.userData.sparkle = { room: 'soft', strength: 1 };
-  const uSnow = snow.userData.uSnow = { value: new THREE.Vector4(0.72, 0.10, 0.75, 1.0) };   // shoulder from, its climb, tint taken off, relief given back
+  const uSnow = snow.userData.uSnow = { value: new THREE.Vector4(0.72, 0.10, 0.75, 1.8) };   // shoulder from, its climb, tint taken off, relief given back
   const uCase = snow.userData.uCase = { value: new THREE.Vector2(1.5, 0.9) };                 // the case: how far the shading is drawn out, brightness
   white(snow, uSnow, uCase);
   add(plateGeo(maps.swell, [fan, windowHole]), snow, 'snow');
   out.push(map, maps.normal, maps.sky);
 
   const satin = new THREE.MeshPhysicalMaterial({ color: 0xc4c6c8, roughness: 0.36, metalness: 0.35, specularIntensity: 0.9, side: THREE.DoubleSide });
-  white(satin, uSnow, uCase);
+  white(satin, uSnow, { value: new THREE.Vector2(1, 1.1) });   // the fan is plain metal: only the glare is held down
   add(merge([fanFloor(fan), fanWall(fan, fanIn)]), satin, 'power reserve floor');
 
   const block = (deg, r) => xform(bevelPlate(roundPoly([[-0.525, -0.2], [0.525, -0.2], [0.525, 0.2], [-0.525, 0.2]], 0.07, 3), FLOOR - 0.12, FLOOR + 0.3, 0.05), { rz: deg * RAD, t: [D.prX + r * Math.cos(deg * RAD), D.prY + r * Math.sin(deg * RAD), 0] });
