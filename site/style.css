@@ -41,8 +41,10 @@ p{margin:0}
 
 /* Masthead: lowercase display type beside a working dial */
 /* What's new: a bell floating at the top left of the dial, which opens the release notes in a modal. */
-.news-btn{position:absolute;top:0;left:0;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--ink);border-radius:0;background:transparent;color:var(--ink);cursor:pointer}
-.news-btn:hover{background:var(--paper)}
+.news-btn{position:absolute;top:0;left:0;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--ink);border-radius:0;background:var(--bell,transparent);color:var(--ink);cursor:pointer}
+.news-btn:hover{background:var(--bell-hover,var(--paper))}
+/* On the display case's dark ground the bell gets the zoom buttons' own ground, or its lines would not show. */
+.dial-wrap:has(.dial-stage.full:not(.classic)){--bell:var(--paper);--bell-hover:var(--ground)}
 .news-btn[aria-expanded="true"]{background:var(--ink);color:var(--ground)}
 .news-dot{position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:var(--red);border:2px solid var(--ground)}
 .news{position:fixed;inset:0;margin:auto;width:min(560px,calc(100vw - 32px));max-height:min(80vh,640px);overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:20px 22px 18px;box-shadow:6px 6px 0 var(--ink)}

@@ -102,8 +102,9 @@ async function shots(name, url, id, folder, refFolder) {
   const set = json(home(name, 'set.json')), out = path.resolve(folder), base = url.replace(/[^/]*$/, '');
   mkdirSync(out, { recursive: true });
   const m = await lib.withPage({ width: 1200, height: 900 }, async (page) => {
-    // As a reader opens it, for the load time and the counts of the opening view.
-    await page.goto(`${base}?dial=${id}&full=1&time=10:08:30&date=2026-11-26`);
+    // As a reader opens it, for the load time and the counts of the opening view; but in the studio's light (classic), here
+    // and below, which every run was judged in, not the display case.
+    await page.goto(`${base}?dial=${id}&full=1&light=classic&time=10:08:30&date=2026-11-26`);
     const state = await page.waitForWatch();
     if (!state.ready) throw new Error(`the watch never showed: ${state.why}`);
     const opened = JSON.parse(await page.evaluate(`document.querySelector('[data-watch3d-report]').dataset.watch3dReport`));
@@ -114,7 +115,7 @@ async function shots(name, url, id, folder, refFolder) {
       document.body.innerHTML = '<div id="bench" style="position:fixed;inset:0;background:#e7e7e2"></div>';
       const st = document.createElement('style'); st.textContent = '#bench button, #bench select { display: none !important }'; document.head.append(st);
       const { mount } = await import(${JSON.stringify(base)} + 'watch3d/kit/stage.js');
-      window.bench = await mount(document.getElementById('bench'), { watch: ${JSON.stringify(id)}, time: '10:08:30', date: '2026-11-26', fullscreen: false, shadowSize: 4096 });
+      window.bench = await mount(document.getElementById('bench'), { watch: ${JSON.stringify(id)}, light: 'classic', time: '10:08:30', date: '2026-11-26', fullscreen: false, shadowSize: 4096 });
       window.bench.stop();
       return window.bench.about.id;
     })()`);

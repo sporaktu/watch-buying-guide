@@ -69,9 +69,15 @@
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
-  // The display case: ?display=1 on arrival (low: without its glare), kept in the address as night is. Night wins over it.
-  let displayAsked = false;
-  const displayFrom = v => v === '1' ? true : v === 'low' ? 'low' : false;
+  // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
+  // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three
+  // numbers from the same parameter, for the flat dial's lamp.) ?display=low leaves out the case's glare, for a weak
+  // machine; any other ?display=, from links made while the case was a choice, does nothing.
+  const lightAsked = (() => { try {
+    const q = new URLSearchParams(location.search);
+    return { classic: q.get('light') === 'classic', low: q.get('display') === 'low' };
+  } catch (e) { return { classic: false, low: false }; } })();
+  if (lightAsked.classic) stage.classList.add('classic');   // for style.css: the page's own ground shows behind the watch
   let quiet = false;      // opened by the page on arrival, not by the reader: see the top of this file
   let lastFace = null;    // the face of the watch last asked for, for the 3D watch button on a face with none
   const act = () => { quiet = false; };   // the reader did something: from now on the address follows the mode
@@ -123,7 +129,8 @@
     const st = strapOf(); if (st) u.set('strap', st);
     const rf = refOf(id); if (rf) u.set('ref', rf);
     const ng = nightOf(); if (ng) u.set('night', ng);
-    const dc = displayOf(); if (dc && !ng) u.set('display', dc);
+    if (lightAsked.classic) u.set('light', 'classic');
+    if (lightAsked.low) u.set('display', 'low');
     // Preserve frozen screenshot clock params when present.
     try {
       const cur = new URLSearchParams(location.search);
@@ -146,7 +153,6 @@
       else history.replaceState(history.state, '', target);
     } catch (e) {}
   };
-  function displayOf() { const now = handle ? handle.display : !!displayAsked; return now ? (displayAsked === 'low' ? 'low' : '1') : null; }
   function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
   function strapOf() {
@@ -441,9 +447,9 @@
       model: refOf(want),
       onModel: modelled,   // chosen in full screen's picker
       night: nightAsked,
-      display: displayAsked,
-      onDisplay: (lit) => { displayAsked = lit; if (lit) nightAsked = false; act(); if (on) mark(); },
-      onNight: (lit) => { nightAsked = lit; if (lit) displayAsked = false; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
+      light: lightAsked.classic ? 'classic' : null,
+      glare: !lightAsked.low,
+      onNight: (lit) => { nightAsked = lit; act(); if (on) mark(); },   // and a stage made again (a lost context) keeps it
       shadowSize: matchMedia('(max-width: 720px)').matches ? 2048 : 4096,
       reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
       onLost: () => fail(new Error('The WebGL context was lost.')),
@@ -556,7 +562,6 @@
       refAsked = { id: pw, ref: qs.get('ref') };
       const n = qs.get('night');
       nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
-      displayAsked = displayFrom(qs.get('display'));
       const f = faceOf(pw);
       if (f && (!on || want !== pw)) enter(f, false);
       else if (handle && !pending) {
@@ -568,7 +573,6 @@
         if (handle.setView) handle.setView(targetView, true);
         if (strapAsked && handle.setStrap) handle.setStrap(strapAsked);
         if (handle.setNight) handle.setNight(!!nightAsked, true);
-        if (handle.setDisplay) handle.setDisplay(!!displayAsked && !nightAsked);
       }
       inPop = false;
     }
@@ -586,7 +590,6 @@
     refAsked = { id: initialWatchId || idOf(dials.current()), ref: asked && asked.get('ref') };
     const n = asked && asked.get('night');
     nightAsked = n === '1' ? true : /^[2-9]$|^[1-9][0-9]$/.test(n || '') ? +n / 100 : false;
-    displayAsked = displayFrom(asked && asked.get('display'));
     enter(initialWatchId ? faceOf(initialWatchId) : undefined, false);
   } else if (!dials.asked() && !(asked && asked.get('gl') === '0') && webgl2()) {
     const pin = dials.pinned();
