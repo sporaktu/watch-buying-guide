@@ -80,6 +80,7 @@ window.WBMWatches = [
   { face: 'Blue gilt diver', id: 'baltic-aquascaphe-blue-gilt', name: 'Baltic Aquascaphe Classic Blue Gilt', builtBy: 'Claude Opus 5.6' },
   { face: 'Black dial, raised 3-6-9, day and date', id: 'damasko-dk36-2', name: 'Damasko DK36/2', builtBy: 'Claude Opus 5.6' },
   { face: 'Matte black eight-sided dial', id: 'octo-finissimo', name: 'Bulgari Octo Finissimo Automatic', builtBy: 'Claude Opus 5.6' },
+  { face: 'White enamel, Roman numerals and lines', id: 'nomos-ludwig-38-enamel', name: 'NOMOS Glashütte Ludwig 38 Enamel White', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use

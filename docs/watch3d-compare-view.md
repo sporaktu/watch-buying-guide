@@ -66,6 +66,9 @@ often reach lower); the top is the highest within 6 mm, which leaves out a date 
 with "Hide bracelets" are found by the names of the group's children (`BAND` in `bench.js`): a name with bracelet, clasp,
 strap or buckle in it, or beginning with band or worn. **Name a new watch's bracelet group so.**
 
+The Octo Finissimo is the one watch whose published thickness is counted from the feet of its lugs: its back lies flush, 1.4 mm
+higher. Lined up by the case backs, those feet hang below the other watches' backs.
+
 ## Weight
 
 One canvas and one WebGL context, with a tile's part of it cut out for each watch. A watch is built after the one before it,
