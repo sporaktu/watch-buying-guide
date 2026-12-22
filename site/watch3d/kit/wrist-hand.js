@@ -16,7 +16,7 @@ export function meld(a, b, k, out) {
 // Half its width, how far its back and its pad stand off the line of the bones, by joints: 0 the knuckle, 1 and 2 the next
 // two, 3 the tip; for a finger 20.6 mm across its middle joint. The thumb has a joint fewer and starts at 1.
 const FINGER = [[-0.6, 4, 4, 4], [-0.28, 5, 5, 5], [-0.08, 7.6, 7.4, 8], [0.12, 9.4, 9, 10.2], [0.35, 9.8, 9, 10.9], [0.68, 9.5, 8.7, 10.2], [0.88, 10, 9.1, 9.2], [1, 10.3, 9.6, 8.5], [1.14, 9.9, 8.9, 8.9], [1.45, 9.0, 7.7, 9.3], [1.78, 8.8, 7.4, 8.5], [2, 9.1, 7.6, 7.6], [2.2, 8.8, 6.9, 8.0], [2.5, 8.5, 5.9, 8.8], [2.8, 8.2, 5.5, 8.4], [3, 7.9, 5.2, 7.8]];
-const THUMB = [[0, 4, 4, 4], [0.6, 7, 7, 7], [0.8, 8.4, 8, 8.4], [1, 10, 9.4, 9.8], [1.2, 10.2, 9.3, 10.1], [1.5, 9.5, 8.6, 9.9], [1.8, 9.9, 8.7, 9.3], [2, 10.6, 8.9, 8.8], [2.2, 10.5, 8, 9.2], [2.5, 10.6, 6.8, 10], [2.8, 9.9, 5.8, 9], [3, 9.2, 5.2, 7.8]];
+const THUMB = [[0, 4, 4, 4], [0.6, 7, 7, 7], [0.8, 8.4, 8, 8.4], [1, 10.8, 10, 10.6], [1.2, 10.8, 9.8, 10.8], [1.5, 10, 9, 10.3], [1.8, 9.9, 8.7, 9.3], [2, 10.6, 8.9, 8.8], [2.2, 10.5, 8, 9.2], [2.5, 10.6, 6.8, 10], [2.8, 9.9, 5.8, 9], [3, 9.2, 5.2, 7.8]];
 
 // The hand hangs loosely half closed, as it does when its owner reads the time: each finger more curled than the one before
 // it, from the forefinger out, all leaning a little to the little finger's side. start: the knuckle, inside the hand;
@@ -27,7 +27,7 @@ export const DIGITS = [
   { name: 'middle', start: [108, -7.5, 10.6], bones: [48, 30, 26], bend: [31, 80, 107], lean: 14, draw: 0, fat: 1.03, nail: [6.7, 6] },
   { name: 'ring', start: [101.5, 13.5, 9.2], bones: [44, 28, 26], bend: [35, 90, 119], lean: 17.5, draw: -0.04, fat: 0.97, nail: [6.4, 5.7] },
   { name: 'little', start: [92, 31.5, 5.2], bones: [35.5, 21, 23], bend: [35, 88, 117], lean: 25, draw: -0.1, fat: 0.85, nail: [5.2, 4.6] },
-  { name: 'thumb', thumb: true, line: [[35, -18, -8], [75, -29.5, -14.5], [106, -33, -20.5], [135, -30, -29.5]], up: [0.12, -0.78, 0.62], fat: 1, nail: [7.4, 7.3] },
+  { name: 'thumb', thumb: true, line: [[31, -21, -5], [71, -51.5, -9], [98, -68, -14.5], [124, -79, -22]], up: [0.1, -0.62, 0.78], fat: 1, nail: [7.4, 7.3] },
 ];
 const BAND = 0.66;       // where on its finger's first bone the wedding band sits
 

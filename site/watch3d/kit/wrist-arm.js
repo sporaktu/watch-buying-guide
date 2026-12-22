@@ -68,15 +68,6 @@ function cone(a, b, ra, rb) {
   };
 }
 const ball = (c, r) => (x, y, z) => { const u = (x - c[0]) / r[0], v = (y - c[1]) / r[1], w = (z - c[2]) / r[2], l = hypot(u, v, w); return (l - 1) * min(r[0], r[1], r[2]); };
-/** A sheet of skin with something in it: the triangle a, b, c, its thickness either side of that running from one corner's to the next's. */
-function sheetOf(a, b, c, ra, rb, rc) {
-  const sub = (p, q) => p.map((v, j) => v - q[j]), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2], u = sub(b, a), v = sub(c, a), uu = dot(u, u), uv = dot(u, v), vv = dot(v, v), den = uu * vv - uv * uv, sides = [cone(a, b, ra, rb), cone(b, c, rb, rc), cone(c, a, rc, ra)];
-  return (x, y, z) => {
-    const px = x - a[0], py = y - a[1], pz = z - a[2], pu = px * u[0] + py * u[1] + pz * u[2], pv = px * v[0] + py * v[1] + pz * v[2], s = (vv * pu - uv * pv) / den, t = (uu * pv - uv * pu) / den;
-    if (s < 0 || t < 0 || s + t > 1) return min(sides[0](x, y, z), sides[1](x, y, z), sides[2](x, y, z));
-    return hypot(px - u[0] * s - v[0] * t, py - u[1] * s - v[1] * t, pz - u[2] * s - v[2] * t) - (ra + (rb - ra) * s + (rc - ra) * t);
-  };
-}
 const melt = (a, b, k) => { if (k < 0.01) return min(a, b); const h = max(k - abs(a - b), 0) / k; return min(a, b) - h * h * k * 0.25; };
 
 // What stands on that form: the bones of the back of the hand and the knuckles, the pads of the palm, the ball of the thumb.
@@ -88,7 +79,7 @@ const heel = ball([74, 25, -6.5], [38, 12.5, 13.5]), between = cone([50, -20, -4
 // The thumb's first bone runs along the edge of the hand from the corner of the wrist, deep in the pad that moves it: one mass with
 // the palm, thickest half way. It goes on past the thumb's knuckle, thinning inside the thumb itself, so that no neck shows there.
 const T = digits[4], KNUCKLE = T.knots[1], PAST = KNUCKLE + 21, PAD = Array.from({ length: 67 }, (_, i) => {
-  const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 21, s < 21 ? 13 : 16); return [c[0], c[1] + 2.2 * fat, c[2] - 4.4 * fat, 9.6 + 4.6 * fat - 3.2 * ease(KNUCKLE - 12, PAST, s)];
+  const s = i / 66 * PAST, c = T.at(s, T.C), fat = bell(s - 26, s < 26 ? 15 : 15); return [c[0], c[1] + 6 * fat, c[2] - 3.4 * fat, 9.8 + 4.6 * fat - 5 * (1 - ease(0, 28, s)) - 2.6 * ease(KNUCKLE - 4, PAST, s)];
 });
 function thenar(x, y, z) {
   let b = 0, best = 1e9; const n = PAD.length - 1, far = (i) => { const p = PAD[i]; return (x - p[0]) ** 2 + (y - p[1]) ** 2 + (z - p[2]) ** 2; };
@@ -98,8 +89,10 @@ function thenar(x, y, z) {
   let t = 0; if (b > 0 && b < n) { const u = far(b - 1), v = far(b + 1); t = clamp((u - v) / (2 * (u + v - 2 * best)), -0.5, 0.5); best -= (u - v) * t / 4; }
   const c = PAD[b], d = PAD[t < 0 ? b - 1 : min(n, b + 1)]; return sqrt(max(0, best)) - (c[3] + (d[3] - c[3]) * abs(t));
 }
-// and the skin between it and the forefinger: from the wrist out to a little past both knuckles
-const web = sheetOf([60, -24, -6], T.at(KNUCKLE + 7, T.C), [101, -27, 0], 8, 4.5, 6);
+// From the wrist the thumb's edge of the hand swings out to the thumb's knuckle, and past it back in to the forefinger: that is the
+// skin between the two. The arm's own section is drawn out to that side, most a little below the middle, so nothing starts anywhere.
+const WING = 23;
+const wing = (x, z) => { const t = clamp((x - 24) / 54, 0, 1), u = t * t / (t + 0.3) * 1.3; return WING * (1 - (1 - u) ** 1.4) * (1 - ease(56, 106, x)) * bell(z + 8 + 2 * ease(40, 76, x), 17 - 4 * ease(40, 80, x)); };
 // the folds between the fingers: a little way out from the knuckles, lower on the palm's side than on the back
 const webs = [0, 1, 2].map(i => { const a = digits[i], b = digits[i + 1], p = (f, t) => { const s = f.knots[1] * t, c = f.at(s, f.C), u = f.at(s, f.U); return c.map((q, j) => q - u[j] * 2.5); }; return cone(p(a, 0.3), p(b, 0.3), 6.2, 6.2); });
 // where the form ends, across the hand: at the knuckles
@@ -121,24 +114,25 @@ function cords(x, y) {
 
 /** The distance to the skin of the arm and hand, without the fingers and thumb, which are surfaces of their own. */
 export function skinAt(x, y, z) {
-  let d = limb(x, y, z);
   // up to 24 the section is left exactly alone, and what stands on the hand comes in past it a little at a time
-  if (x <= 24) return d;
+  if (x <= 24) return limb(x, y, z);
+  const mid = section(x)[5], w = y < mid ? wing(x, z) : 0;
+  let d = limb(x, mid + (y - mid) * 32 / (32 + w), z);
   if (x > 70) d = -melt(-d, end(y) - x, 16);
   if (d > 40) return d;
   const late = 9 * (1 - ease(24, 70, x)), slow = 0.35 + 0.65 * ease(40, 75, x);     // where two forms nearly coincide, running them together would raise a ridge
   let bones = 1e3; for (const m of metacarpals) bones = melt(bones, m(x, y, z), 9);
   d = melt(d, bones + late, 8 * slow);
   d = melt(d, heel(x, y, z) + late, 10 * slow);
-  d = melt(d, thenar(x, y, z) + 6 * (1 - ease(24, 62, x)), 12);
+  d = melt(d, thenar(x, y, z) + 15 * (1 - ease(38, 80, x)), 20 * ease(25, 64, x));
   d = melt(d, between(x, y, z) + late, 16 * slow);
   if (x > 44) {      // these too come in by degrees: switched on at one place they would leave a crease there
     const soon = 15 * (1 - ease(44, 70, x));
-    d = melt(d, web(x, y, z) + soon, 8);
     for (const p of pads) d = melt(d, p(x, y, z) + soon, 8);
     for (const h of heads) d = melt(d, h(x, y, z) + soon, 9);
     for (const w of webs) d = melt(d, w(x, y, z) + soon, 6);
   }
+  if (z < 0 && y < 12) d -= 3.2 * bell(x - 52, 17) * bell(y + 27, 14) * ease(20, 46, x) * ease(0, -22, z);      // the pad that moves the thumb: a low, even fullness
   if (z > -2 && d < 6) d -= cords(x, y) * ease(-2, 6, z) + 1.4 * bell(x - 42, 8) * bell(y - 15, 9) * ease(24, 34, x) * ease(0, 14, z);   // and the end of the ulna, a soft bump
   return d;
 }
@@ -175,7 +169,7 @@ function openAt(x, y, z, gx, gy, gz) {
 /** The skin as triangles: { position, normal, finger, open, index }, for a wrist k times the size drawn. Surface nets on a grid,
  *  then each corner is brought onto the skin exactly and given its true normal, so the coarse grid does not show. */
 export function armMesh(k = 1, cell = 2) {
-  const xs = steps(), lo = [xs[0], -68, -62], nx = xs.length - 1, ny = Math.ceil(134 / cell), nz = Math.ceil(118 / cell);
+  const xs = steps(), lo = [xs[0], -80, -62], nx = xs.length - 1, ny = Math.ceil(146 / cell), nz = Math.ceil(118 / cell);
   const X = nx + 1, Y = ny + 1, field = new Float32Array(X * Y * (nz + 1)).fill(99), B = 4;
   // Only the blocks the skin passes through are worked out corner by corner.
   for (let c = 0; c <= nz; c += B) for (let b = 0; b <= ny; b += B) for (let a = 0; a <= nx; a += B) {
