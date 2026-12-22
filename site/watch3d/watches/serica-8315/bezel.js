@@ -1,13 +1,13 @@
 // The turning bezel of the Serica 8315-2: a coin edge of 184 fine waves that flare outward to the foot, a thin polished rim, one ring of gloss ceramic that slopes up inward, brown for the night half and ivory for the day half, with its print
 // engraved and filled, and the thin steel wall beside the crystal. Everything is inside `ring`, which index.js turns.
 // Millimetres. Shared sizes are dims.js's. Read off the pictures here: the teeth's section, the numerals' and letters'
-// shapes, the two colours under the studio's light. Estimated: the depth of the engraving. No 12, 0 or 24 stands anywhere on the scale: a dot does.
+// shapes. Estimated: the depth of the engraving. No 12, 0 or 24 stands anywhere on the scale: a dot does.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, planarUV, merge, roundPoly } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import { D, SCALE } from './dims.js';
 import { COL } from './finish.js';
-import { canvas, canvasTexture, capsArc, held, tone } from './dial.js';
+import { canvas, canvasTexture, capsArc, held } from './dial.js';
 
 const mix = (a, b, t) => a + (b - a) * t;
 
@@ -165,10 +165,6 @@ function paint(size, ink, ground, soft = 0) {
 
 const slopeZ = (r) => { const t = (D.insertR1 - r) / (D.insertR1 - D.insertR0); return mix(D.insertZ1, D.insertZ0, t) + 0.1 * t * (1 - t); };   // crowned 0.025
 
-// The colours as painted, brought to what the maker's front picture shows once they are lit. The page's tone curve takes the
-// weakest channel of a dark colour off all three, which deepens it: a brown is therefore painted greyer than it will look.
-const BROWN = tone(COL.brown, 1.08, 1.36, 1.7), IVORY = tone(COL.ivory, 0.98, 1.033, 1.09);
-
 function insert(M, report) {
   const r1 = D.insertR1, r0 = D.insertR0, e = 0.05, run = [[r1, slopeZ(r1) - 0.3], [r1, slopeZ(r1) - e]];
   for (let i = 1; i <= 4; i++) { const a = Math.PI / 2 * i / 4; run.push([r1 - e + e * Math.cos(a), slopeZ(r1 - e) - e + e * Math.sin(a) - 0.002]); }
@@ -176,7 +172,7 @@ function insert(M, report) {
   for (let i = 0; i <= 4; i++) { const a = Math.PI / 2 * (1 + i / 4); run.push([r0 + e + e * Math.cos(a), slopeZ(r0 + e) - e + e * Math.sin(a)]); }
   run.push([r0, slopeZ(r0) - 0.35]);
   const began = performance.now();
-  const map = canvasTexture(paint(4096, d => (night(d) ? COL.white : BROWN), d => (night(d) ? BROWN : IVORY)), M.maxAniso);
+  const map = canvasTexture(paint(4096, d => (night(d) ? COL.white : COL.brown), d => (night(d) ? COL.brown : COL.ivory)), M.maxAniso);
   const sunk = canvasTexture(paint(2048, () => 'rgb(90,90,90)', () => 'rgb(200,200,200)', 1.6), M.maxAniso, false);
   const ms = Math.round(performance.now() - began);
   if (ms > 4000) report?.warnings.push(`bezel: painting the insert's two canvases took ${ms} ms, over 2 s each`);

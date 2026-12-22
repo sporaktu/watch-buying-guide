@@ -155,8 +155,6 @@ function goldPrint(x) {
   x.save(); x.translate(-0.03, -4.755); capsLine(x, 'CHRONOMÈTRE', 0.585, { weight: 0.178, fit: 7.38 }); x.restore();
 }
 
-/** A colour with its red, green and blue light multiplied. A dark ground is painted greyer than it will look: see bezel.js. */
-export const tone = (colour, r, g = r, b = r) => { const c = new THREE.Color(colour); return c.setRGB(c.r * r, c.g * g, c.b * b).getStyle(); };
 /** A canvas in mm from its middle, +Y up. */
 export function canvas(w, h = w) {
   const c = document.createElement('canvas');
@@ -310,10 +308,10 @@ function grainMap(aniso, size = 256) {
 
 /**
  * Polished steel that mirrors the dial. A STATED TRICK: the studio's surroundings know nothing of the dial, so the shader
- * follows the mirrored ray down to the enamel and reads the dial's own picture there; a ray that goes up finds the studio,
- * at a third of its strength, as the wall stands deep under the crystal. The picture is read soft and dim, under a grey
- * veil, as the maker's front picture shows it; and as the watch tips the print goes, for there the maker's tilted picture
- * shows a plain dark band.
+ * follows the mirrored ray down to the enamel and reads the dial's own picture there, soft and dim under a grey veil, as the
+ * maker's front picture shows it. As the watch tips the print goes, for the maker's tilted picture shows a plain dark grey
+ * band all round: there, and where the ray goes up, the room is pressed into a narrow range of dark grey (about sRGB 55 to
+ * 80), so that lamps and windows only shade it.
  * SEEN: by the front picture a point of the dial at r shows again at 13.75 + (13.75 - r) / 1.06. The cone alone would put it
  * nearer the edge, by the slope: the crystal's edge draws it out. STRETCH is the ratio of the two.
  */
@@ -337,11 +335,12 @@ function coneMaterial(M, seen) {
 		float far = max( length( met ), 1e-3 ), share = smoothstep( 0.02, 0.12, - ray.z ) * ( 1.0 - smoothstep( ${f(D.dialR + 0.1)}, ${f(D.dialR + 3)}, far ) );
 		vec2 spot = met / far * ( ${f(D.dialR)} - ( ${f(D.dialR)} - far ) * ${f(STRETCH)} );
 		float square = smoothstep( 0.93, 0.98, normalize( vConeEye - vConeAt ).z );   // 1 to 11 degrees off the dial's axis, 0 from 21
-		vec3 dialLight = 0.18 * square * texture2D( seenDial, 0.5 + spot / ${f(2 * HALF)} ).rgb + vec3( 0.088, 0.08, 0.078 ) * mix( 0.45, 1.0, square );
-		dialLight *= getIBLIrradiance( normalize( vDialUp ) ) * RECIPROCAL_PI;
-		vec3 room = reflectedLight.indirectSpecular * vec3( 0.31, 0.32, 0.35 );
-		reflectedLight.indirectSpecular = mix( room, dialLight + 0.1 * room, share );
-		reflectedLight.directSpecular *= 0.3 - 0.25 * share;
+		float day = luminance( getIBLIrradiance( normalize( vDialUp ) ) ) * RECIPROCAL_PI;     // about 1 by day, near 0 at night
+		float room = luminance( reflectedLight.indirectSpecular + reflectedLight.directSpecular );
+		vec3 quiet = vec3( 0.98, 1.0, 1.1 ) * ( 0.078 + 0.04 * room / ( room + day + 1e-4 ) );
+		vec3 dialLight = 0.18 * texture2D( seenDial, 0.5 + spot / ${f(2 * HALF)} ).rgb + vec3( 0.1, 0.092, 0.091 );
+		reflectedLight.indirectSpecular = mix( quiet, dialLight, share * square ) * 2.0 * day / ( 1.0 + day );
+		reflectedLight.directSpecular = vec3( 0.0 );
 	}
 	#endif`);
   };
@@ -357,7 +356,7 @@ export function buildDial({ M, F, report }) {
 
   const flecks = speckTile((a, b) => { const k = 0.62 + 0.75 * a * a + (b > 0.9 ? 0.25 : 0); return [205 * k, 158 * k, 94 * k].map(v => Math.min(255, v)); }, 61);
   const lumps = speckTile((a, b) => [90 + 165 * a, 95 + 50 * b, 150], 62);
-  const map = canvasTexture(paint(SIZE, tone(COL.dial, 1.45, 2.17, 2.95), tone(COL.white, 0.86), flecks), aniso);
+  const map = canvasTexture(paint(SIZE, COL.dial, new THREE.Color(COL.white).multiplyScalar(0.86).getStyle(), flecks), aniso);
   const surf = canvasTexture(paint(SURF_SIZE, 'rgb(110,185,0)', 'rgb(150,150,0)', lumps), aniso, false);
   // The dial as the cone shows it: small and out of focus.
   const { c: far, x: draw } = canvas(1024);
@@ -387,10 +386,13 @@ export function buildDial({ M, F, report }) {
 
   const slope = (D.rehautZ - D.dialZ) / (D.rehautR - D.dialR), foot = 0.05, r0 = D.dialR, r1 = D.rehautR, z0 = D.dialZ, z1 = D.rehautZ;
   add(lathe([[[r1, z1], [(r1 + r0) / 2, (z1 + z0) / 2], [r0 - foot / slope, z0 - foot]]], { segs: 240 }), coneMaterial(M, soft), 'rehaut');
+  // Two bright lines edge the cone. A little rough, so that some lamp shows in them on every side.
+  const line = M.polished.clone();
+  line.name = 'rehaut hoops'; line.roughness = 0.26; line.userData.sparkle = { room: 'sharp', strength: 1.3 };
   add(merge([
     lathe([[[r0 + 0.075, z0 + 0.125], [r0 + 0.03, z0 + 0.115], [r0 - 0.015, z0 + 0.08], [r0 - 0.04, z0 + 0.035], [r0 - 0.045, z0 - 0.03]]], { segs: 240 }),   // the hoop at its foot
     lathe([[[r1 + 0.03, z1 + 0.02], [r1 + 0.005, z1 + 0.025], [r1 - 0.015, z1 + 0.01], [r1 - 0.025, z1 - 0.03]]], { segs: 240 }),   // the hairline at its top
-  ]), M.polished, 'rehaut hoops');
+  ]), line, 'rehaut hoops');
   // The crystal's edge, seen from inside through the crystal: a plain satin grey band.
   const edge = new THREE.MeshPhysicalMaterial({ name: 'crystal edge seen from inside', color: 0x85868a, metalness: 0, roughness: 0.6, specularIntensity: 0.3 });
   const seat = r1 + 0.15, back = seat + 0.04;

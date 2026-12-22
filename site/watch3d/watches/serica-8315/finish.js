@@ -9,7 +9,7 @@ export const COL = {
   goldPrint: '#c79a5c',   // "200m = 660ft" and "CHRONOMETRE"
   gold: 0xcf9f5e,         // the glittering edge of the markers
   brown: '#4a2817',       // bezel, night half
-  ivory: '#e5e1db',       // bezel, day half
+  ivory: '#dad7d3',       // bezel, day half
   lume: 0xe6dac2,         // markers and hands, by day: warm cream
   lacquer: 0xf0efeb,      // the hands' white
   orange: 0x9a5a2a,       // the 24-hour hand's disc: burnt orange

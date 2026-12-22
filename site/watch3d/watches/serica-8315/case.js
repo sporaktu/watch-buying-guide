@@ -4,21 +4,24 @@
 // inner face at half the lug gap. The brushed top (lugTop) and the polished facet close it above, the polished underside
 // (lugUnder) below. Everything is built for x > 0, y > 0 and mirrored; `sheet` turns each copy to face outwards.
 //
-// The end face is hollow to the front and to the back (maker's pictures of both sides show a strip of it beyond the lug's
-// crisp edges): it bulges in the middle of its height, where the watch is 46.5 long, and ends below in a flat bevel.
+// The end face is a polished rounded lip: it bulges in the middle of its height, where the watch is 46.5 long, and falls
+// back above to a crisp straight line (front picture) and below to a flat bevel (back picture). In plan the bulge is convex
+// and runs round into the flank at D.lugTipOuterY, which with the flank's own line passes (12.5, 22.35) and (12.7, 21.9).
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, flankX, lugTop, flankTop, ridgeX, lugUnder } from './dims.js';
 import { BRACELET } from './band.js';
 
 const IN = D.lugGap / 2;
-const TIP = {
-  back: 0.35,          // [R] the top edge of the end face stands this far behind its bulge (front picture)
-  under: 0.42,         // [R] and the upper edge of the bevel this far (back picture)...
-  crease: 1.0,         // [R] ...and its lower edge, on the underside, this far
+// The end of a lug in plan. Each line gives y at the inner face and y where it meets the flank.
+const END = {
+  bulge: [[IN, 23.25], [10.75, 23.17], [11.6, 22.9], [12.1, 22.65], [12.4, 22.43]],   // [R] then the flank
+  top: [22.58, 21.8],  // [R] crisp line between the lug's top and the end face, front picture
+  under: [22.83, 21.68],   // [R] upper edge of the bevel, back picture
+  crease: [22.25, 21.1],   // [R] lower edge of the bevel, on the underside
   bevelH: 0.55,        // [E] height of that bevel
-  corner: 0.16,        // [R] the upright corner between flank and end face is rounded off over this length
-  bulge: 0.45,         // [E] height of the bulge, from the top, as a part of the face
+  corner: 0.16,        // [R] the upright corner beside the flank is rounded off over this length
+  high: 0.45,          // [E] height of the bulge, from the top, as a part of the face
 };
 const EDGE = 0.045;    // [R] bright line along the top edges
 const FOOT = 0.04;     // [E] the same along the flank's lower edge
@@ -29,7 +32,7 @@ const HOLE = { r: 0.62, bore: 0.52, deep: 1.3 };   // [E] spring-bar hole: no pi
 // and 18.25, the bright flat lip next to the back at 18.1.
 const SLOPE = [[[D.caseR, 0], [19.1, -0.17], [18.84, -0.4]], [[18.84, -0.4], [18.72, -0.74]], [[18.72, -0.74], [18.5, -0.85], [18.27, -0.91]], [[18.27, -0.91], [D.underR, D.underZ]], [[D.underR, D.underZ], [17.96, D.underZ]]];
 const ROOT_R = 18.9;                              // [E] the case wall over the lugs' roots
-const SEAT_R = 15.28, SEAT_Z = 8.27;               // the tube the crystal stands on, inside the bezel's wall
+const SEAT_R = 15.28, SEAT_Z = D.glassSeatZ - 0.03;  // the tube round the dial's parts, inside the bezel's wall
 const GLASS = { outer: 0.13, inner: 0.07, soft: 0.06, round: 0.5 };   // reflection of the two shells; radius of the tall edge
 
 const T = BRUSH_TILE;
@@ -69,10 +72,18 @@ function sheet(rows, uv, out, { normal = null, color = null, even = 0 } = {}) {
 
 // ---- mid-case and lugs ----
 
-const slant = (D.lugTipY - D.lugTipOuterY) / (flankX(D.lugTipOuterY) - IN);
-const tipY = (x) => D.lugTipY - slant * (x - IN);                       // the end face's bulge
-/** The corner of flank and end face, `back` behind the bulge. */
-function cornerAt(back) { let x = flankX(D.lugTipOuterY); for (let k = 0; k < 20; k++) x = flankX(tipY(x) - back); return [x, tipY(x) - back]; }
+const straight = ([y0, y1]) => { const x1 = flankX(y1); return { at: (t) => [mix(IN, x1, t), mix(y0, y1, t)], y: (x) => mix(y0, y1, (x - IN) / (x1 - IN)) }; };
+const TOP_LINE = straight(END.top), UNDER_LINE = straight(END.under), CREASE = straight(END.crease);
+/** The bulge in plan, by the part of its length from the inner face (0) to the flank (1). */
+const bulgeAt = (() => {
+  const p = [...END.bulge, [flankX(D.lugTipOuterY), D.lugTipOuterY]], n = p.length, pts = [], len = [0];
+  for (let i = 0; i < n - 1; i++) {
+    const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], d = p[Math.min(n - 1, i + 2)];
+    for (let k = i ? 1 : 0; k <= 12; k++) { const t = k / 12; pts.push([0, 1].map(q => 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t * t * t))); }
+  }
+  for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return (t) => { const L = t * len[len.length - 1]; let i = 1; while (i < len.length - 1 && len[i] < L) i++; const f = (L - len[i - 1]) / (len[i] - len[i - 1]); return [mix(pts[i - 1][0], pts[i][0], f), mix(pts[i - 1][1], pts[i][1], f)]; };
+})();
 const slopeZ = (r) => { const p = SLOPE[0]; for (let i = 0; i < p.length - 1; i++) if (r >= p[i + 1][0]) return mix(p[i][1], p[i + 1][1], (p[i][0] - r) / (p[i][0] - p[i + 1][0])); return p[p.length - 1][1]; };
 /** Lower edge of the flank: the lug's underside, or the slope where the outline dips inside the case's circle. */
 const footZ = (y) => { const r = Math.hypot(flankX(y), y); return Math.min(lugUnder(y), r < D.caseR ? slopeZ(r) : 0); };
@@ -82,29 +93,29 @@ const planN = (y) => { const h = 1e-3, m = (flankX(y + h) - flankX(Math.max(0, y
 
 /** Everything the quarter x > 0, y > 0 is made of, as rows of points. */
 function quarter() {
-  // Levels down the end face: how far behind the bulge, and the height for a given top and foot.
-  const levels = [];
-  for (let k = 0; k <= 12; k++) {
-    const w = k / 12, b = TIP.bulge;
-    levels.push({ back: w < b ? TIP.back * (1 - w / b) ** 2 : TIP.under * ((w - b) / (1 - b)) ** 2, z: (top, foot) => mix(top, foot + TIP.bevelH, w) });
+  // Levels down the end face: the line in plan, by the part of its length, and the height for a given top and foot.
+  const levels = [], between = (a, b, w) => (t) => { const p = a(t), q = b(t); return [mix(p[0], q[0], w), mix(p[1], q[1], w)]; };
+  for (let k = 0; k <= 16; k++) {
+    const w = k / 16, b = END.high;
+    levels.push({ at: w < b ? between(bulgeAt, TOP_LINE.at, (1 - w / b) ** 2) : between(bulgeAt, UNDER_LINE.at, ((w - b) / (1 - b)) ** 2), z: (top, foot) => mix(top, foot + END.bevelH, w) });
   }
   const main = levels.length;
   for (let k = 1; k <= 4; k++) {
     const q = k / 4, swell = 0.05 * Math.sin(Math.PI * q);
-    levels.push({ back: mix(TIP.under, TIP.crease, q) - swell, z: (top, foot) => foot + TIP.bevelH * (1 - q) - swell });
+    levels.push({ at: (t) => { const p = between(UNDER_LINE.at, CREASE.at, q)(t); return [p[0], p[1] + swell]; }, z: (top, foot) => foot + END.bevelH * (1 - q) - swell });
   }
 
   // The rim: the path along the top edge of the walls, from 3 o'clock round the corner to the inner tip.
-  const c0 = cornerAt(TIP.back), yA = c0[1] - TIP.corner, xB = c0[0] - TIP.corner, endY = (x) => tipY(x) - TIP.back;
+  const c0 = TOP_LINE.at(1), yA = c0[1] - END.corner, xB = c0[0] - END.corner, endY = TOP_LINE.y;
   let yE = endY(IN); for (let k = 0; k < 20; k++) yE = endY(ridgeX(yE));
   const u = []; { const n = Math.round(yA / STEP); for (let i = 0; i <= n; i++) u.push(yA * i / n); }
   const inset = (p, n) => [p[0] - n[0] * EDGE, p[1] - n[1] * EDGE, p[2]];
-  const ln = Math.hypot(1, slant), endN = [slant / ln, 1 / ln];
+  const slant = (END.top[0] - END.top[1]) / (c0[0] - IN), ln = Math.hypot(1, slant), endN = [slant / ln, 1 / ln];
   const flankRim = u.map(y => ({ p: [flankX(y), y, flankTop(y)], n: planN(y) }));
   const E = u.map(y => { const e = y + (yE - 0.16 - yA) * smooth((y - 15.5) / (yA - 15.5)); return [Math.min(ridgeX(e), flankX(e) - 0.085), e, lugTop(e)]; });
   const Eend = [ridgeX(yE), yE - EDGE, lugTop(yE - EDGE)], B = [xB, endY(xB), flankTop(endY(xB))];
   const facetRows = u.map((y, i) => [E[i], inset(flankRim[i].p, flankRim[i].n)]).concat([[Eend, inset(B, endN)]]);
-  const K = 7, facet = facetRows.map(([e, t]) => {
+  const K = 13, facet = facetRows.map(([e, t]) => {
     const w = t[0] - e[0], row = [];
     for (let k = 0; k <= K; k++) { const f = k / K, p = mix3(e, t, f), s = 0.012 * w * 4 * f * (1 - f); row.push([p[0] + s * 0.4, p[1], p[2] + s]); }
     return row;
@@ -113,18 +124,16 @@ function quarter() {
   // Columns of the end face, from the inner corner outwards: their points on the top edge.
   const wallTop = facet[facet.length - 1].map((p, k) => [k === K ? B[0] : p[0], endY(k === K ? B[0] : p[0]), p[2] - EDGE]);
   wallTop.unshift([IN, endY(IN), lugTop(endY(IN)) - EDGE]);
-  const reach = (l) => cornerAt(l.back)[0];
-  const end = wallTop.map((p) => levels.map((l, i) => {
-    const f = (p[0] - IN) / (xB - IN), x = p[0] + f * (reach(l) - c0[0]), swell = 0.03 * 4 * f * (1 - f) * Math.min(1, i / 3, (levels.length - 1 - i) / 3), y = tipY(x) - l.back + swell;
-    const foot = underZ(x, tipY(x) - TIP.crease);
-    return [x, y, l.z(p[2], foot)];
-  }));
+  const end = wallTop.map((p) => {
+    const t = (p[0] - IN) / (c0[0] - IN), foot = underZ(...CREASE.at(t));
+    return levels.map(l => [...l.at(t), l.z(p[2], foot)]);
+  });
   const side = levels.map(l => {                                       // the flank's edge at the corner
-    const y = cornerAt(l.back)[1] - TIP.corner, top = flankTop(yA) - EDGE, foot = footZ(cornerAt(TIP.crease)[1] - TIP.corner);
+    const y = l.at(1)[1] - END.corner, top = flankTop(yA) - EDGE, foot = footZ(END.crease[1] - END.corner);
     return [flankX(y), y, l.z(top, foot)];
   });
   const corner = levels.map((l, i) => {
-    const a = side[i], b = end[end.length - 1][i], c = cornerAt(l.back), m = [c[0], c[1], (a[2] + b[2]) / 2], row = [];
+    const a = side[i], b = end[end.length - 1][i], c = l.at(1), m = [c[0], c[1], (a[2] + b[2]) / 2], row = [];
     for (let k = 0; k <= 5; k++) { const t = k / 5; row.push(mix3(mix3(a, m, t), mix3(m, b, t), t)); }
     return row;
   });
@@ -150,7 +159,7 @@ function quarter() {
     for (let k = 0; k <= 10; k++) {
       let x = 12, y = 12;
       for (let n = 0; n < 12; n++) {
-        const yEnd = tipY(x) - TIP.crease; y = mix(Y0, yEnd, s);
+        const yEnd = CREASE.y(x); y = mix(Y0, yEnd, s);
         const xi = Math.max(IN, Math.sqrt(Math.max(0, 18.5 * 18.5 - y * y))), xo = flankX(y) - FOOT * (1 - smooth((y - TIP_Y) / 0.8));
         x = mix(xi, Math.max(xi, xo), k / 10);
       }
@@ -168,7 +177,7 @@ function quarter() {
 
 /** The lug's inner face, flat, with a real hole for the spring bar. */
 function innerFace(q, put) {
-  const from = Math.sqrt(D.caseEndR ** 2 - IN * IN) - 0.3, low = [], high = [], to = D.lugTipY - TIP.crease;
+  const from = Math.sqrt(D.caseEndR ** 2 - IN * IN) - 0.3, low = [], high = [], to = END.crease[0];
   for (let i = 0; i <= 24; i++) low.push([mix(from, to, i / 24), lugUnder(mix(from, to, i / 24))]);
   const end = q.end[0].map(p => [p[1], p[2]]).reverse(), yT = end[end.length - 1][0];
   for (let i = 1; i <= 28; i++) { const y = mix(yT, from, i / 28); high.push([y, lugTop(y) - EDGE]); }
@@ -260,6 +269,7 @@ function body(M, report, checks) {
   const inside = lathe([
     [[18.7, D.caseTop - 0.05], [18.7, D.bezelZ0 - 0.01]], [[17.96, D.underZ], [17.96, -0.5]], [[17.96, -0.5], [0, -0.5]],
     [[SEAT_R - 0.02, D.caseTop - 0.05], [SEAT_R - 0.02, SEAT_Z]], [[SEAT_R - 0.02, D.dialZ - 0.35], [0, D.dialZ - 0.35]],
+    [[SEAT_R, D.caseTop - 0.05], [SEAT_R, SEAT_Z]], [[SEAT_R, SEAT_Z], [D.rehautR + 0.15, SEAT_Z + 0.02]],   // the tube, and its top as far as dial.js's grey band
   ], { segs: 180 });
 
   const g = q.flank.at(-1).at(-1);
@@ -270,7 +280,6 @@ function body(M, report, checks) {
     part(merge(flanks), M.brushedAO, 'case flanks'), part(merge(tops), M.brushed, 'lug tops'), part(merge([...polished, ...rim]), M.polished, 'case polish'),
     part(merge(faces), M.satin, 'lug inner faces'), part(merge(wall), M.satin, 'case wall between the lugs'), part(merge(plate), M.satin, 'case top', { cast: false }),
     part(merge(bores), M.gasket, 'spring-bar holes', { cast: false }), part(inside, dark, 'case inside', { cast: false }),
-    part(lathe([[[SEAT_R, D.caseTop - 0.05], [SEAT_R, SEAT_Z]], [[SEAT_R, SEAT_Z], [D.rehautR - 0.04, SEAT_Z]]], { segs: 200 }), M.rehaut, 'crystal seat', { cast: false }),
   ];
 }
 
@@ -355,12 +364,12 @@ function crystal(M, checks) {
   outer.specularIntensity = GLASS.outer; inner.specularIntensity = GLASS.inner;
   // uv.x carries how strongly each row of the two bodies shows
   const body = (rows, strength) => { const g = lathe([rows], { segs: 220 }), U = g.attributes.uv, w = 221; for (let i = 0; i < rows.length; i++) for (let j = 0; j < w; j++) U.setXY(i * w + j, strength(i / (rows.length - 1)), 0); return g; };
-  const ring = []; for (let k = 0; k <= 12; k++) { const r = re + 0.12 - 0.85 * k / 12; ring.push([r, (r > re ? zc + Math.sqrt(rs * rs - (r - R + rs) ** 2) : domeZ(r)) + 0.004]); }
+  const ring = []; for (let k = 0; k <= 12; k++) { const r = 15 - 1.2 * k / 12; ring.push([r, (r > re ? zc + Math.sqrt(rs * rs - (r - R + rs) ** 2) : domeZ(r)) + 0.004]); }
   const g = new THREE.Group(), opt = { cast: false, receive: false };
   g.name = 'crystal';
   [[lathe([[...wall, ...round, ...dome]], { segs: 220 }), outer, 'crystal', 20], [lathe([under], { segs: 160 }), inner, 'crystal underside', 19],
-    [body([...wall, ...round].map(p => [p[0] - 0.01, p[1]]), (t) => 1 - smooth((t - 0.8) / 0.2)), glassBody('crystal edge', 0.05, 0.34, 0x9aa6ae), 'crystal edge', 18],
-    [body(ring, (t) => Math.sin(Math.PI * t ** 0.5) ** 2), glassBody('crystal ring', 0.26, 0.1, 0xc4ced6), 'crystal ring', 18]]
+    [body([...wall, ...round].map(p => [p[0] - 0.01, p[1]]), (t) => 1 - smooth((t - 0.8) / 0.2)), glassBody('crystal edge', 0.04, 0.26, 0x7c848a), 'crystal edge', 18],
+    [body(ring, (t) => Math.sin(Math.PI * t) ** 2), glassBody('crystal ring', 0.2, 0.1, 0xc8c4be), 'crystal ring', 18]]
     .forEach(([geo, mat, name, order]) => { const m = part(geo, mat, name, opt); m.renderOrder = order; g.add(m); });
   checks.crystalEdge = [+re.toFixed(2), +domeZ(re).toFixed(2)];
   checks.crystalOverInsert = +(domeZ(re) - D.insertZ0).toFixed(2);
