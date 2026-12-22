@@ -287,7 +287,7 @@ function dateFrame() {
 }
 // The figures, pen lines in a box 1 by 1. 1 and 8 are drawn after C; the others follow their round, even-lined manner [E].
 // Width in mm, and how far the round ones reach over and under the flat ones.
-const FLAT_H = 1.46, ROUND = 0.1, FIG_NIB = [0.2, 0.188], FIG_GAP = 0.28;   // NOT IN DIMS: [R] C. The 8 is 1.67 high, the 1 is 1.46
+const FLAT_H = 1.46, ROUND = 0.1, FIG_NIB = [0.225, 0.212], FIG_GAP = 0.28;   // NOT IN DIMS: [R] C. The 8 is 1.67 high, the 1 is 1.46
 const SIX = 'M.72 1C.42 .8 0 .55 0 .315C0 .12 .2 0 .5 0C.8 0 1 .12 1 .315C1 .51 .8 .63 .5 .63C.3 .63 .13 .57 .05 .46';
 const FIGURES = {
   0: [1.18, 1, 1, O], 1: [0.2, 0, 0, 'M0 0L0 1'], 2: [1.02, 1, 0, 'M.03 .7C.05 .88 .22 1 .5 1C.78 1 .96 .87 .96 .69C.96 .56 .85 .44 .66 .34L.02 0L1 0'],
@@ -357,7 +357,7 @@ const ROOMS = /* glsl */`
     return mix( slope, max( top, 0.12 ), smoothstep( 0.1, 0.5, d.z ) );
   }
   // The date frame is satin: soft light from above. F and C read 110 on its upper wall, 201 on the lower, 119 and 159 left and right.
-  float frameRoom( vec3 d ) { return mix( max( 0.35 + 0.42 * d.y - 0.16 * d.x, 0.08 ), 0.78 + 0.1 * d.y, smoothstep( 0.2, 0.7, d.z ) ); }`;
+  float frameRoom( vec3 d ) { return mix( max( 0.35 + 0.42 * d.y - 0.16 * d.x, 0.2 ), 0.78 + 0.1 * d.y, smoothstep( 0.2, 0.7, d.z ) ); }`;
 
 /** Runs `more` after whatever a material already does to its shader. `key` names the change. */
 function addShader(m, key, more) {
@@ -426,6 +426,10 @@ function ribbed(base) {
           got += ringRoom( mirrored( normalize( geometryNormal + way * ( vRib * 1.800 * f * abs( f ) ) ), geometryViewDir ) ) * mix( 1.0, open, vRib );
         }
         iblIrradiance = irradiance = vec3( 0.0 );
+        // A stated trick: where ribs are too small to draw, a soft wave three ribs long stands in for them, as faint as on F shrunk to
+        // the same size (4.4 of 255 from its mean). Without it the ring looks plain. It goes too before it could shimmer.
+        float far = smoothstep( 0.45, 0.62, px ) * ( 1.0 - smoothstep( 0.95, 1.3, px ) );
+        got *= 1.0 + 0.085 * far * vRib * cos( turn * n * ${(TAU / 3).toFixed(6)} );
         radiance = vec3( got / float( count ) * envMapIntensity );
         reflectedLight.directSpecular = vec3( 0.0 );       // the lamps are in the room already; their own glint takes the ring for smooth and bleaches it
         // the plain slot each marker stands in
@@ -503,7 +507,11 @@ export function buildDial({ M, F, renderer, report }) {
   page.width = 1216; page.height = 928;
   const dates = keep(new THREE.CanvasTexture(page));
   dates.colorSpace = THREE.SRGBColorSpace; dates.anisotropy = M.maxAniso;
-  add(new THREE.PlaneGeometry(DATE.w, DATE.h), keep(new THREE.MeshStandardMaterial({ map: dates, roughness: 0.75, metalness: 0 })), 'date disc', { receive: false }).position.set(DATE.x, 0, D.dateDiscZ);
+  // Kept under full white: over it, a pixel half on a figure comes out white and the strokes wear thin. Read a little sharp, too.
+  const paper = addShader(keep(new THREE.MeshStandardMaterial({ map: dates, color: 0xcfcfcd, roughness: 1, metalness: 0, envMapIntensity: 0.6 })), 'date disc', (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', THREE.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.6 )'));
+  });
+  add(new THREE.PlaneGeometry(DATE.w, DATE.h), paper, 'date disc', { receive: false }).position.set(DATE.x, 0, D.dateDiscZ);
 
   let day = 0;
   const tick = (date) => {
