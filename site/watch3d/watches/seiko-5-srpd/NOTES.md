@@ -74,6 +74,9 @@ No photograph of this watch glowing was found, so the green is an estimate from 
 - Each link's top is shaped for its own joints, so that the bracelet reads as one band. Real links are all alike.
 - Dark blocks shut the hollows of the clasp, so that the page does not show through it.
 
+- **All six views have their own framing** (`views` in `index.js`): the kit's cut the bracelet or the clasp off at the picture's
+  edge. The directions are the kit's, but for the side view, which stands level with the case.
+
 ## Estimates
 
 - The heights inside the crystal, the crystal's own thickness, the depth of the thumb notch in the clasp and everything on
@@ -115,3 +118,21 @@ No photograph of this watch glowing was found, so the green is an estimate from 
   11.50; bar at 9 11.05, 11.13; triangle 11.41, 11.41; day and date 8.50, 8.55; bracelet 27.5 above 21.2, 20.8; its
   left edge 24.6 below the middle 10.3, 10.6. All within 3%. The plots' steel rims are too grey in the maker's picture for the
   script (it said 2.47 against 2.69); read by eye off one enlargement they are the same width, about 268 pixels each.
+- 802,260 triangles, 106 draw calls, 20 textures in the plain light (27 in the display case, 29 at night); 18 code files, about 3,300 lines. The page
+  shows the watch after 3.7 s on the graphics card.
+- Built on 2026-12-22, started 15:45 EST.
+
+## Checks run on the finished watch
+
+- Sizes (`checkDims`) and the bracelet loop (`tools/watch3d-loopcheck.mjs`): pass; both were made to fail on purpose once.
+- On the wrist at 160, 193 and 215 mm: the deepest point is 0.25 mm into the skin (the case back's ring), limit 0.29.
+- Behaviour under a real pointer: a press turns the bezel 2 clicks, a drag of 60 degrees 20 clicks, only anticlockwise; the
+  dial leaves it alone; the hands run; day and date follow the calendar.
+- Switching between the five versions: the last wish wins, an unknown one is refused, nothing is left behind in memory.
+- Polished faces in the plain light: no face goes black; only the hollows between the bezel's ribs are dark. In the display case,
+  polished steel has black reflections between its highlights, as every polished watch there does.
+- The GMT-Master II, shot from this branch: 736,705 triangles, 253 draw calls, the same as from another branch (at most 37 pixels a view differ, by one level).
+
+## Not checked
+
+- Frame rate, Firefox, Safari and a real phone.
