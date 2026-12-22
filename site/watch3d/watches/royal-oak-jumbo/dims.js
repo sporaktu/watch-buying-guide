@@ -64,7 +64,7 @@ export const D = {
   tilePitch: 0.93,    // [R] of the squares, both ways; a groove runs through the dial's centre both ways
   tileTop: 0.52,      // [R] flat top of a square
   tileFoot: 0.68,     // [R] its foot
-  tickR0: 12.2, tickR1: 12.87, tickW: 0.1, // [R] printed minute marks, none at the hours
+  tickR0: 12.2, tickR1: 12.87, tickW: 0.12, // [R] printed minute marks, none at the hours
   markerR0: 8.25, markerR1: 12.95, markerW: 0.72, // [R] applied batons
   marker12W: 0.66, marker12Gap: 0.16, // [R] the pair at 12
   markerTop: 4.5,     // [E]
@@ -72,7 +72,7 @@ export const D = {
   dateInX0: 10.05, dateInX1: 12.65, dateInH: 1.1, // [R] its opening
   dateZ: 3.6,         // [E] the date disc's face
   nameBase: 4.44, nameCap: 1.12, nameW: 9.5,      // [R] AUDEMARS PIGUET: baseline, capital height, width
-  autoBase: 3.49, autoCap: 0.62, autoW: 4.76,     // [R] AUTOMATIC
+  autoBase: 3.49, autoCap: 0.58, autoW: 4.76,     // [R] AUTOMATIC
   logoTop: -3.88, logoBase: -6.36, logoW: 2.8,    // [R] the applied AP
   swissR: 11.65, swissCap: 0.46, swissDeg: 8.1,   // [R] SWISS and MADE, set on the circle either side of the 6 o'clock baton
   // --- hands (hands.js): undersides and tops, in the order they are stacked ---
@@ -91,7 +91,7 @@ export const D = {
   backOpenR: 13.9,    // [R] the glass's opening
   backScrewR: 1.18,   // [R] round slotted heads, on screwR
   backGlassZ0: -0.82, backGlassZ1: 0.05,    // [E]
-  backTextR: 15.95, backTextCap: 1.5,       // [R] "Royal Oak" at 12, the serial number at 6
+  backTextR: 15.8,    // [R] middle of "Royal Oak", 9.0 wide in a straight line at 12; the serial number stands at 6
   // --- calibre 7121 (movement.js) ---
   moveR: 14.8,        // [M] 29.6 across
   moveZ0: 0.35,       // [E] the rotor's face, 0.3 inside the glass...

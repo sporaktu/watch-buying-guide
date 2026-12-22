@@ -11,12 +11,12 @@ import * as THREE from '../../vendor/three.module.js';
 const ROOM = `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
 vec3 room( vec3 d ) {
-  float r = max( length( d.xy ), 1e-4 ), four = ( pow( d.x, 4.0 ) + pow( d.y, 4.0 ) ) / pow( r, 4.0 ); // 1 on an axis, 0.5 between
+  float r = max( length( d.xy ), 1e-4 ), four = ( d.x * d.x * d.x * d.x + d.y * d.y * d.y * d.y ) / ( r * r * r * r ); // 1 on an axis, 0.5 between (pow of a negative number is undefined)
   float wall = mix( 0.13, 1.35, smoothstep( 0.56, 0.86, four ) );
   wall *= 1.0 - 0.3 * smoothstep( 0.0, 0.9, - d.y / r );                       // a little lighter towards 12
   wall += 0.35 * bar( four, 0.5, 0.515, 0.01 );                                // a thin light down the middle of each corner
   wall = mix( wall, 0.3, 0.75 * bar( d.z, 0.42, 0.52, 0.04 ) );                // a dark line under the ceiling
-  float ceiling = 0.62 + 0.5 * smoothstep( - 0.5, 0.6, d.y + 0.4 * d.x );
+  float ceiling = 0.5 + 0.45 * smoothstep( - 0.5, 0.6, d.y + 0.4 * d.x );
   float v = mix( wall, ceiling, smoothstep( 0.5, 0.75, d.z ) );
   v = mix( v, 0.42 + 0.35 * smoothstep( - 0.4, 0.6, d.y ), smoothstep( - 0.35, - 0.75, d.z ) );
   v += 2.4 * bar( d.x, - 0.62, - 0.4, 0.03 ) * bar( d.y, 0.28, 0.6, 0.03 ) * step( 0.0, d.z ); // two lamps for the flashes
@@ -24,13 +24,14 @@ vec3 room( vec3 d ) {
   return v * vec3( 1.0, 0.996, 0.99 );
 }`;
 
-function makeRoom(renderer) {
+/** Bake a room, given as GLSL `vec3 room( vec3 d )`, into an environment map; the caller disposes of the target. */
+export function bakeRoom(renderer, source) {
   const pmrem = new THREE.PMREMGenerator(renderer), scene = new THREE.Scene();
   const geo = new THREE.SphereGeometry(50, 48, 32);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, toneMapped: false, depthWrite: false,
     vertexShader: 'varying vec3 vDir; void main() { vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }',
-    fragmentShader: `varying vec3 vDir; ${ROOM}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
+    fragmentShader: `varying vec3 vDir; ${source}\nvoid main() { gl_FragColor = vec4( room( normalize( vDir ) ), 1.0 ); }`,
   });
   scene.add(new THREE.Mesh(geo, mat));
   const target = pmrem.fromScene(scene, 0, 0.1, 100, { size: 512 });
@@ -45,7 +46,7 @@ export const LUME_NIGHT = '#8dffa8'; // [E] Super-LumiNova [P]; no picture of it
 
 /** metal: 'steel' or 'gold', the metal of case, bezel and bracelet. */
 export function makeFinish(M, renderer, metal = 'steel') {
-  const room = renderer ? makeRoom(renderer) : null, gold = metal === 'gold';
+  const room = renderer ? bakeRoom(renderer, ROOM) : null, gold = metal === 'gold';
   const copy = (from, color, more = {}) => {
     const m = from.clone();
     if (color !== null) m.color.set(color);
@@ -67,7 +68,7 @@ export function makeFinish(M, renderer, metal = 'steel') {
     blasted: new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x8d9094, metalness: 1, roughness: 0.62 }), // the underside
     // white gold: bezel screws on both watches; markers, hands and monogram on the steel one
     white: copy(M.polished, 0xdcdcdb, bright),
-    marker: copy(M.polished, gold ? YELLOW : 0xe4e5e6, bright),
+    marker: copy(M.polished, gold ? YELLOW : 0xcfd1d3, bright),
     // the movement's pink gold: bridges, balance, rotor
     pink: copy(M.polished, PINK, bright),
     pinkBrushed: pinkSatin,
