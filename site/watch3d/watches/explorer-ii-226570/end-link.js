@@ -3,7 +3,7 @@
 // An end link is one piece in three bars: two shoulders beside a longer centre tab, whose round end holds screw 0. Its top
 // follows the lug tops (dims.js lugTop) straight across, right in under the bezel. The shoulders turn over in one round just
 // inside the lug tips; the tab leaves the curve a little earlier and runs on, slightly proud of them, over the screw's
-// barrel. In the shade under the bezel a dark ring stands behind the top, so that the case wall does not show.
+// barrel. Under the bezel a brushed wall in its shade stands behind the top, as the case's own does.
 // Underneath, a plate laps a hair under the mid-case and ends in an arc round the back's ring, with a slot at each lug that shows the
 // spring bar. Frame: the 12 o'clock end of the watch, x to 3 o'clock, y outward, z toward the reader.
 import * as THREE from '../../vendor/three.module.js';
@@ -267,10 +267,10 @@ export function endLinkGeometry(E, linkHalf) {
   const hairline = [...line, ...line.map(p => [p[0], p[1] - 0.6]).reverse()];
   const parts = [side(outline(E.shoulder, a), a + 0.004, -1, 0.3), side(outline(E.tab, c), c - 0.004, 1, 0.42),
     prism(core(a), c - BURY, a + BURY), prism(hairline, b - 0.05, D.lugGap / 2 + 0.05), prism(E.tongue, c - BURY, linkHalf, true), ...under.dark];
-  // the ring under the bezel, from lug to lug, a hair outside the case's own seat
+  // the steel wall under the bezel, from lug to lug, a hair outside the case's own seat, darker the deeper in its shade
   const r = SEAT_R + 0.02, a1 = Math.asin(b / r);
-  dark.push(sheet(range(61, t => { const q = lerp(-a1, a1, t), x = r * Math.sin(q), y = r * Math.cos(q); return range(6, v => [x, y, lerp(topLine(y) - 0.3, SEAT_TOP, v)]); }),
-    (i, k) => [i / 60 * 2 * a1 * r / BRUSH_TILE, k * 0.4 / BRUSH_TILE], () => 0.4, p => [p[0], p[1], 0]));
+  brushed.push(sheet(range(61, t => { const q = lerp(-a1, a1, t), x = r * Math.sin(q), y = r * Math.cos(q); return range(6, v => [x, y, lerp(topLine(y) - 0.3, SEAT_TOP, v)]); }),
+    (i, k) => [i / 60 * 2 * a1 * r / BRUSH_TILE, k * 0.4 / BRUSH_TILE], (i, k) => 0.95 - 0.1 * k, p => [p[0], p[1], 0]));
   for (const g of [sh, side(outline(E.shoulder, b), b - 0.004, 1, 0.6), ...under.steel]) brushed.push(g, mirrored(g));
   for (const g of parts) dark.push(g, mirrored(g));
   return { brushed: merge(brushed), dark: merge(dark) };
