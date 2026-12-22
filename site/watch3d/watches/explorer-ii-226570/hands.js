@@ -246,7 +246,9 @@ function blackPvd(F, roughness = F.pvd.roughness) {
  * 12 is white and the other black, crisp, though the plate is all but flat; the hubs are pale, and the thin seconds hand is one even
  * grey (224 of 255). Two mirrors that near to flat would show one lamp for hours on end and the hand would be lost, so the split
  * is drawn here, a STATED TRICK, as on the Datejust (families/datejust/finish.js): which side is pale goes by the hand's own direction,
- * and the two change places when the watch is tipped some 35 degrees to 12 or to 6. It is as strong as the room: night dims it.
+ * and the two change places when the watch is tipped some 35 degrees to 12 or to 6. It is as strong as the room: night dims it. In the
+ * display case, whose room is given an eighth of the studio's strength (kit/display.js, GAIN), the lamps flash over it unhindered and
+ * the drawn light is only a floor, so that the metal never goes black there.
  * hub: inside this radius the metal is pale all round; split false: pale all over. The rounded edges keep the studio's own mirror.
  */
 function whiteGold(M, { hub = 0, split = true } = {}) {
@@ -264,7 +266,9 @@ function whiteGold(M, { hub = 0, split = true } = {}) {
         float edge = max(fwidth(vAt.x), 0.012), side = smoothstep(-edge, edge, vAt.x) * 2.0 - 1.0;
         float lit = side * (dot(vAcross, up12) < 0.0 ? -1.0 : 1.0) * cos(2.7 * dot(eye.xy, up12));
         float pale = ${split ? `max(smoothstep(-0.05, 0.05, lit), 1.0 - smoothstep(${hub.toFixed(3)} - 0.02, ${hub.toFixed(3)}, length(vAt)))` : '1.0'};
-        vec3 tone = mix(min(outgoingLight, 0.012 * light), clamp(outgoingLight, light * ${split ? '0.86' : '0.66'}, light * 1.02), pale);
+        float shop = 1.0 - smoothstep(0.2, 0.6, envMapIntensity);
+        vec3 dark = min(outgoingLight, light * mix(0.012, 8.0, shop)), lift = light * ${split ? '0.86' : '0.66'} * mix(1.0, 3.2, shop);
+        vec3 tone = mix(max(dark, light * 0.5 * shop), clamp(outgoingLight, lift, max(lift, light * mix(1.02, 8.0, shop))), pale);
         outgoingLight = mix(outgoingLight, tone, smoothstep(0.9, 0.97, vUp));
       }
 #endif
