@@ -185,8 +185,10 @@ export function buildClasp({ M, F = {}, report } = {}) {
   // ---------------------------------------------------------------- meshes
   // The sides are smooth but not a mirror in the photographs: they show soft bands. A sharper one mirrored the dark floor.
   const wall = M.polishedAO.clone(); wall.roughness = 0.3; made.push(wall);
+  // The blades are bright pressed steel: a mirror here showed only the dark floor and read as black from the front.
+  const blade = M.polishedAO.clone(); blade.roughness = 0.3; blade.color.multiplyScalar(0.68); made.push(blade);
   const matt = M.satin.clone(); matt.vertexColors = true; matt.roughness = 0.5; made.push(matt);
-  const mats = { top: M.brushedAO, wall, side: M.polishedAO, leaf: M.polishedAO, inside: matt, dark: F.shadow || M.dark };
+  const mats = { top: M.brushedAO, wall, side: M.polishedAO, leaf: blade, inside: matt, dark: F.shadow || M.dark };
   let triangles = 0;
   for (const [k, list] of Object.entries(bags)) {
     const n = list.reduce((s, g) => s + g.attributes.position.count, 0), geo = new THREE.BufferGeometry();
