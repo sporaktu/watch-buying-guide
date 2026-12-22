@@ -22,8 +22,8 @@
 //
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
 // that doesn't exist, a how-to that isn't described, a brand without ratings, a benchmark run of a watch that isn't there or
-// a score out of range, a benchmark's brief changed without a new version, a 3D watch or a version of one without a price
-// entry, and so on.
+// a score out of range, a benchmark's brief changed without a new version, sizes of a family whose options don't fit
+// together, a 3D watch or a version of one without a price entry, and so on.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -115,6 +115,31 @@ function checkBenchmarks(B, bad) {
   }
 }
 
+// ---- The families (window.WBMFamilies in site/watches.js): one model in several sizes, each a watch of its own. Their
+// options must join into one table (kit/family.js), and the size each is called by must be the watch's own (sizes.js).
+async function checkFamilies(bad) {
+  const w = { window: {} }, kit = (f) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...f.split('/'))).href);
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const [{ joinSizes }, { SIZES }] = await Promise.all([kit('kit/family.js'), kit('sizes.js')]);
+  const ids = new Set(w.window.WBMWatches.map((x) => x.id)), seen = new Set(), names = new Set();
+  for (const f of w.window.WBMFamilies) {
+    const at = `watches.js: family "${f.id}"`;
+    if (names.has(f.id) || ids.has(f.id)) bad(`${at}: another family or watch has that id`);
+    names.add(f.id);
+    if (!f.name || f.sizes.length < 2) { bad(`${at} needs a name and two sizes or more`); continue; }
+    const given = {};
+    for (const s of f.sizes) {
+      if (!ids.has(s.watch)) { bad(`${at}: ${s.watch} isn't in WBMWatches`); continue; }
+      if (seen.has(s.watch)) bad(`${at}: ${s.watch} is already a size`);
+      seen.add(s.watch);
+      const mm = (SIZES[s.watch] || {}).diameter;
+      if (s.name !== `${mm} mm`) bad(`${at}: ${s.watch} is called "${s.name}", and sizes.js says ${mm} mm`);
+      given[s.watch] = (await kit(`watches/${s.watch}/index.js`)).about.options;
+    }
+    if (f.sizes.every((s) => ids.has(s.watch))) try { joinSizes(f, given); } catch (err) { bad(`${at}: ${err.message}`); }
+  }
+}
+
 // ---- The 3D watches' prices (site/data/watch-prices.json; docs/watch3d-playbook.md, section 2.4, has the form). Every version
 // of every watch in site/watches.js has an entry, even if it says that no price was found.
 const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
@@ -122,6 +147,7 @@ async function watchList(prices, bad) {
   const w = { window: {} }, out = {};
   vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
   const from = (...p) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...p)).href);
+  const sold = {};   // how many versions each watch's own file gives it
   const { choicesOf } = await from('kit', 'options.js'), ids = w.window.WBMWatches.map((x) => x.id);
   for (const id of Object.keys(prices)) if (!ids.includes(id)) bad(`watch-prices.json: "${id}" isn't a watch in site/watches.js`);
   const entry = (e, at) => {
@@ -168,6 +194,7 @@ async function watchList(prices, bad) {
   };
   for (const id of ids) {
     const { about } = await from('watches', id, 'index.js'), { keys, words } = choicesOf(about), at = `watch-prices.json: ${id}`;
+    sold[id] = keys.length;
     let p = prices[id];
     if (p && p.same) { if (!prices[p.same] || prices[p.same].same) bad(`${at} is the same as "${p.same}", which has no entry of its own`); p = prices[p.same]; }
     if (!p) { bad(`${at} has no entry. Add its US list price${keys.length ? `, one for each of ${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ` and ${keys.length - 4} more` : ''}` : ''}, or {"state": "unknown", "note": "...", "date": "..."}`); continue; }
@@ -182,6 +209,14 @@ async function watchList(prices, bad) {
     for (const [k, e] of Object.entries(p.versions)) { if (keys.includes(k)) entry(e, `${at} "${k}"`); else bad(`${at} has "${k}", which isn't one of its versions`); }
     out[id] = { ...more, prices: Object.fromEntries(keys.filter((k) => p.versions[k]).map((k) => [k, p.versions[k]])) };
   }
+  // The page's line of how many there are ("61 watches · 262 versions", count in js/watch-prices.js), worked out again here from
+  // the watches' own files; and every watch in it must have its count of versions.
+  const { makePrices } = await import(pathToFileURL(path.join(repo, 'site', 'js', 'watch-prices.js')).href);
+  const all = w.window.WBMWatches, lines = new Set(all.filter((x) => x.listed).map((x) => x.id));
+  let versions = 0;
+  for (const x of all) if (lines.has(x.line || x.id)) versions += Math.max(1, sold[x.id]);
+  const says = makePrices(out).count(all), should = `${lines.size} watches · ${versions} versions`;
+  if (says !== should) bad(`the page's count says "${says}", but the watches' own files make it "${should}"`);
   return out;
 }
 
@@ -243,6 +278,7 @@ export async function build({ check = false } = {}) {
   });
 
   checkBenchmarks(D.benchmarks, bad);
+  await checkFamilies(bad);
   const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(bad);

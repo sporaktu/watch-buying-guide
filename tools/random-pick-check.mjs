@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // Checks the watch lists and the random choice against site/watches.js: only listed watches are offered (of the builds
-// made to compare AI models, just the one WBMFeatured names), and no random choice lands on any other watch, or on a
+// made to compare AI models, just the one WBMFeatured names; of a family's sizes, one line for them all), and no random choice lands on any other watch, or on a
 // lower-quality render (one whose builtBy is not a Fable or Opus model and which isn't featured). In headless Chromium it
 //   1. reads both watch lists on the page,
 //   2. clicks Randomize COUNT times (default 300), reading the face each time,
 //   3. calls the 3D arrival's random choice (window.WBMRandomFace) COUNT times,
 //   4. loads the page afresh LOADS times (default 25) with empty storage, reading the face it opens on,
 //   5. opens every watch that isn't listed by name: it must still show, and be in the list only while it does,
+//      or under its family's line, which is always there.
 //   6. goes home after each of those: the home page must not have kept it as the reader's choice.
 // It also fails when every watch may be picked, so the test cannot pass by having nothing to catch.
 //
@@ -29,7 +30,8 @@ await lib.run(async () => {
       ids: window.WBMWatches.map(w => w.id),
       listed: window.WBMWatches.filter(w => w.listed).map(w => w.face),
       random: window.WBMWatches.filter(w => w.random).map(w => w.face),
-      benchmarks: window.WBMWatches.filter(w => w.benchmark).map(w => [w.benchmark, w.id, w.listed]),
+      benchmarks: window.WBMWatches.filter(w => w.benchmark && !w.family).map(w => [w.benchmark, w.id, w.listed]),
+      families: window.WBMFamilies.map(f => [f.id, f.name, f.sizes.map(s => window.WBMWatches.find(w => w.id === s.watch)).map(w => [w.id, w.listed, w.listName])]),
       featured: window.WBMFeatured
     })`));
     const unlisted = info.all.filter((f) => !info.listed.includes(f));
@@ -39,9 +41,16 @@ await lib.run(async () => {
       if (listed !== (info.featured[group] === id)) reasons.push(`${id} is ${listed ? '' : 'not '}listed, against WBMFeatured`);
     }
 
+    for (const [id, name, sizes] of info.families) {
+      if (sizes.map(([, listed]) => listed).join() !== sizes.map((_, i) => i === 0).join()) reasons.push(`family ${id}: only its first size may have a line`);
+      if (sizes.some(([, , line]) => line !== name)) reasons.push(`family ${id}: its line should say ${name}`);
+    }
+
     // The lists: exactly the listed watches, each once. With the flat view open both hold the same faces.
     // A list's entry is the watch's name with, once they are in, its price and what can be changed (js/watch-prices.js).
-    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${w}.id, ${w}.listName) : ${w}.listName)`;
+    // A family's line speaks for all its sizes.
+    const sizes = (w) => `(${w}.family ? window.WBMFamilies.find(f => f.id === ${w}.family).sizes.map(s => s.watch) : ${w}.id)`;
+    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${sizes(w)}, ${w}.listName) : ${w}.listName)`;
     for (let i = 0; i < 50 && !(await page.evaluate(`!!window.WBMPrices`)); i++) await lib.sleep(100);
     const lists = async () => JSON.parse(await page.evaluate(`JSON.stringify(['dialPick', 'dialWatch'].map(id =>
       [id, Array.from((document.getElementById(id) || { options: [] }).options, o => o.textContent.trim())]))`));
@@ -51,6 +60,12 @@ await lib.run(async () => {
       console.log(`${id}: ${shown.length} watches`);
       if ([...shown].sort().join('|') !== [...names].sort().join('|')) reasons.push(`${id} doesn't show exactly the listed watches: ${shown.join(', ')}`);
     }
+    // The line of how many there are (#dialCount) against the list itself: its entries, and the versions their marks give.
+    const said = await page.evaluate(`(document.getElementById('dialCount') || {}).textContent || ''`);
+    const marks = names.map((n) => (n.match(/ · (\d+ (?:versions|straps)(?:, \d+ straps)?)$/) || [, '1'])[1].match(/\d+/g).reduce((a, b) => a * b, 1));
+    const should = `${names.length} watches · ${marks.reduce((a, b) => a + b, 0)} versions`;
+    console.log(`count: ${said}`);
+    if (said !== should) reasons.push(`the page says "${said}", but its list makes it "${should}"`);
 
     const clicks = JSON.parse(await page.evaluate(`(() => {
       const out = [], b = document.getElementById('dialRandom');
