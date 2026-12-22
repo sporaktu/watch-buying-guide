@@ -372,8 +372,10 @@ function crown() {
 export async function buildCase({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'case';
+  // the letters' bevelled sides are brighter than the disc on both close pictures, but not mirrors
+  const satinSides = M.polishedAO.clone(); satinSides.roughness = 0.34;
   const mid = solid(body(), F.tiAO, 'mid-case'), [turned, letters] = crown(), knob = solid(turned, F.tiAO, 'crown');
-  group.add(mid, knob, solid(letters, M.polishedAO, 'crown letters'));   // their bevelled sides shine on both close pictures
+  group.add(mid, knob, solid(letters, satinSides, 'crown letters'));
   const need = (ok, text) => { if (!ok) report.warnings.push(`case: ${text}`); };
   const box = new THREE.Box3().setFromBufferAttribute(mid.geometry.attributes.position);
   const top = new THREE.Box3().setFromBufferAttribute(knob.geometry.attributes.position);

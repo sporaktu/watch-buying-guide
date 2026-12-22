@@ -1,7 +1,5 @@
 # Oris ProPilot X Kermit Edition: notes on the 3D model
 
-Work in progress. Sections marked "to fill" are completed when the parts are in.
-
 ## Which watch
 
 Oris ProPilot X Kermit Edition, ref. 01 400 7778 7157-Set: 39 mm titanium, green dial, date at 6, see-through back with
@@ -23,28 +21,50 @@ calibre 400, titanium bracelet with the LIFT folding clasp. Sources and measurem
 
 ## How it was built
 
-To fill.
+Lead: Claude Opus 5.6 (research decisions, `dims.js`, `band.js`, `finish.js`, `index.js`, the back, its engraving and the
+movement). Three builders, Claude Opus 5.6: dial and hands; case, crown and bezel; bracelet and clasp. Runners on Haiku
+fetched the maker's page and pictures. Started 2026-12-22 12:26.
 
 ## What is modelled
 
-To fill.
+- Case, crown with raised ORIS, bezel with 114 slanting teeth over a brushed ring, domed crystal, green rehaut.
+- Green dial with raised print, the date disc turning behind its window, three hands.
+- Case back with its toothed ring, six open key notches, engraving and window.
+- Calibre 400 behind the glass: two bridges with the S-shaped gap between them, both barrel wheels, the balance with its
+  spring, lever and escape wheel, jewels, screws, the winding wheel, and the skeleton rotor with the Oris shield.
+- Bracelet link by link, end links with their quick-release levers, and the LIFT folding clasp, closed.
 
 ## Wording on the watch
 
-To fill from the finished parts. "12 34567" on the back is the stand-in number on the maker's own picture.
+- Dial: ORIS / PROPILOT X / 5 DAYS / SWISS MADE.
+- Case back: SAPPHIRE CRYST. / WR 100M / 7778 / 12 34567 / ©Disney / ORIS HÖLSTEIN / KERMIT EDITION / TITANIUM CASE.
+- Movement: ORIS / SWISS MADE / POWER RESERVE 5 DAYS / CAL.400-2 / SN.020771 / TWENTY-ONE (21) JEWELS / FIVE (5) POSITIONS.
+  The last row starts under the rotor on every picture found, so its first words are left off.
+- Rotor: ORIS on the shield. Crown: ORIS. Clasp: LIFT. End links, underneath: 7778.
+ "12 34567" on the back and "SN.020771" on the movement are the numbers on the maker's own picture.
 
 ## Behaviour
 
 The hands show the reader's time and the seconds hand steps eight times a second. The date disc turns to the day of the
-month at midnight. Nothing can be pressed.
+month at midnight. The balance beats at 4 Hz, and the rotor hangs and swings as the watch is turned. With the clock
+frozen the rotor stands where the maker's back picture shows it. Nothing can be pressed.
 
 ## Lume
 
-To fill. Colour sampled from the maker's night picture.
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| Hour and minute hands | `F.lume` | #3df08a | 1 | maker's night picture |
+| Outer blocks at the hours, the pair at 12, the square at 6 | `F.lumeDim` | #3df08a | 0.6 | the same: fainter than the hands |
+
+The long hour bars, the seconds hand and the lettering do not glow.
 
 ## Tricks, stated
 
 - Every link's top is made for its own two joints, so the band is exactly smooth. A real bracelet's links are all alike.
+- The crystal's reflection is turned down to 0.035, below the playbook's 0.07, because it whited out this bright dial.
+- The kit's titanium is used with a lighter colour, matched to the maker's pictures.
+- The engraving on the back is a relief map a hundredth of a millimetre above the face, not cut geometry.
+- Behind the bridges there is a dark floor where the real watch has more wheels.
 
 ## Light
 
@@ -53,7 +73,8 @@ Unchanged.
 ## Estimates
 
 Every line marked [E] in `dims.js` and `band.js`. The ones a reader could notice: the depth of the dial under the
-crystal, the bracelet's width at the clasp, the thickness split between back and mid-case.
+crystal, the bracelet's width at the clasp, the thickness split between back and mid-case, every height in the movement,
+and every date numeral except 1 and 0, which are the only two on the pictures.
 
 ## Known faults
 

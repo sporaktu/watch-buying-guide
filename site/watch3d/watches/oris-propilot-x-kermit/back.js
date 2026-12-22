@@ -65,9 +65,12 @@ function wallGeos() {
     out.push(strip([[r1, H - NOTCH.deep], [r1, TH - 0.4]], c - half(r0), c + half(r0), 3));   // the wall under the notch
     // the notch: two side walls and the end wall, down to its floor
     const s = NOTCH.w / 2, f = H - NOTCH.deep, y0 = Math.sqrt(NOTCH.r0 ** 2 - s * s), y1 = Math.sqrt(r1 ** 2 - s * s);
-    const wall = (x0, ya, x1, yb) => gridGeo(2, 2, (i, j, o) => { o[0] = j ? x1 : x0; o[1] = j ? yb : ya; o[2] = i ? H : f; },
-      (i, j, o) => { o[0] = j * 2.3 / BRUSH_TILE; o[1] = i * NOTCH.deep / BRUSH_TILE; });
-    for (const g of [wall(-s, y1, -s, y0), wall(s, y0, s, y1), wall(-s, y0, s, y0)]) { g.rotateZ(-c * DEG); out.push(faceted(g)); }
+    // each wall's top follows the ring's own section: level, then down its chamfer
+    const yc = Math.sqrt(r0 ** 2 - s * s);
+    const wall = pts => gridGeo(2, pts.length, (i, j, o) => { o[0] = pts[j][0]; o[1] = pts[j][1]; o[2] = i ? pts[j][2] : f; },
+      (i, j, o) => { o[0] = (pts[j][0] + pts[j][1]) / BRUSH_TILE; o[1] = i * NOTCH.deep / BRUSH_TILE; });
+    const side = x => [[x, y0, H], [x, yc, H], [x, y1, H - 0.3]];
+    for (const g of [wall(side(-s).reverse()), wall(side(s)), wall([[-s, y0, H], [s, y0, H]])]) { g.rotateZ(-c * DEG); out.push(faceted(g)); }
   }
   return out;
 }
