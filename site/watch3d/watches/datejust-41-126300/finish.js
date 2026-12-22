@@ -103,7 +103,7 @@ export function makeFinish(M, rooms) {
   }), 0.6);
   // Chromalight: white by day, blue at night. The only lume material on the watch.
   F.lume = grain(M.lume.clone(), 0.09);
-  F.lume.color.set(0xf4f5f1);
+  F.lume.color.set(0xedf1f3);
   F.lume.userData.lume = { ...LUME };
   return F;
 }

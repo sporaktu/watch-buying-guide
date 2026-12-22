@@ -16,10 +16,11 @@ const CASE = `
 float room( vec3 d ) {
   float ay = abs( d.y ), ax = abs( d.x );
   float v = mix( 0.75, 1.55, smoothstep( - 0.2, 0.8, d.z ) ) * ( 0.96 + 0.1 * d.y );
-  v = mix( v, 0.02, bar( atan( ay, d.z ), 1.27, 1.5, 0.02 ) * ( 1.0 - smoothstep( 0.55, 0.75, ax ) ) );
-  v = mix( v, 0.05, smoothstep( 0.12, 0.3, ax ) * bar( d.y - 0.3 * ( ax - 0.3 ), - 0.36, - 0.17, 0.05 ) * smoothstep( 0.45, 0.7, d.z ) );
+  float t = atan( d.y, d.z );
+  v = mix( v, 0.02, ( bar( t, 2.17, 2.34, 0.02 ) + bar( t, - 2.06, - 1.67, 0.02 ) ) * ( 1.0 - smoothstep( 0.28, 0.36, ax ) ) );
+  v = mix( v, mix( 0.02, 0.16, smoothstep( - 0.05, - 0.22, d.y ) ), bar( d.y, - 0.22, 0.12, 0.03 ) * smoothstep( 0.8, 0.9, d.z ) * smoothstep( 0.1, 0.2, ax ) );
   float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - 0.22 * smoothstep( 0.8, 0.97, ax ) );
-  wall = mix( wall, 0.05, bar( d.z, 0.3, 0.52, 0.03 ) );
+  wall = mix( wall, 0.05, bar( d.z, 0.22, 0.52, 0.03 ) );
   wall = mix( wall, 0.18, bar( ay, 0.62, 0.76, 0.03 ) );
   v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );
   return v * mix( 0.5, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );
