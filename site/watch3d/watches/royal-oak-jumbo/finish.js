@@ -44,10 +44,40 @@ export const PINK = 0xe2a67e;        // [R] the pink gold bridges and rotor
 export const LUME_DAY = '#f2f3ee';   // [R] white by day
 export const LUME_NIGHT = '#8dffa8'; // [E] Super-LumiNova [P]; no picture of it glowing was found, green assumed
 
-/** Bead-blasted metal: a fine sandy grain (0.09 mm) that stays with the metal, and fades out where it is too small to see. */
+/**
+ * Polished metal that always mirrors a share of the watch's own room, whatever light the stage has it in. The display
+ * case (kit/display.js) swaps every room for small lamps in the dark: the bevels flash there, but between two lamps a
+ * whole facet went black. The share is added as light of the metal's own, so the stage puts it out at night. A class,
+ * because the parts make copies, and a copy must keep it.
+ */
+const SHARE = 0.36;                  // [E]
+class MirrorMaterial extends THREE.MeshPhysicalMaterial {
+  copy(source) { super.copy(source); this.room = source.room || null; return this; }
+  onBeforeCompile(shader) {
+    shader.uniforms.ownRoom = { value: this.room };
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D ownRoom;')
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+#ifdef ENVMAP_TYPE_CUBE_UV
+  totalEmissiveRadiance *= diffuseColor.rgb * textureCubeUV( ownRoom, inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ), material.roughness ).rgb;
+#endif`);
+  }
+  customProgramCacheKey() { return 'royal-oak-mirror'; }
+}
+function mirrorOf(from, color, room) {
+  const m = new MirrorMaterial();
+  THREE.MeshPhysicalMaterial.prototype.copy.call(m, from);
+  if (color !== null) m.color.set(color);
+  m.roughness = 0.07; m.room = room; m.envMap = room;
+  if (room) { m.envMapIntensity = 1 - SHARE; m.emissive.set(0xffffff); m.emissiveIntensity = SHARE; }
+  m.userData = { ...m.userData, sparkle: { strength: 1 / (1 - SHARE) } };   // the case's lamps at their full strength
+  return m;
+}
+
+/** Bead-blasted metal: a fine sandy grain (0.06 mm) that stays with the metal, and fades out where it is too small to see. */
 function sandy(m) {
   m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position / 0.09;');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position / 0.06;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vSand;
 vec3 sandAt( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ); }
@@ -68,12 +98,12 @@ vec3 sand( vec3 p ) {
 /** metal: 'steel' or 'gold', the metal of case, bezel and bracelet. */
 export function makeFinish(M, renderer, metal = 'steel') {
   const room = renderer ? bakeRoom(renderer, ROOM) : null, gold = metal === 'gold';
-  const copy = (from, color, more = {}) => {
+  const copy = (from, color) => {
     const m = from.clone();
     if (color !== null) m.color.set(color);
-    return Object.assign(m, more);
+    return m;
   };
-  const bright = { roughness: 0.07, envMap: room && room.texture };
+  const bright = room && room.texture;
   const body = gold ? YELLOW : null;
   const pinkSatin = copy(M.brushed, PINK);
   const lume = M.lume.clone();
@@ -82,16 +112,16 @@ export function makeFinish(M, renderer, metal = 'steel') {
   const F = {
     metal,
     // case, bezel, bracelet
-    polished: copy(M.polished, body, bright),        // every mirror-polished bevel
-    polishedAO: copy(M.polishedAO, body, bright),    // the same with grey vertex colours (black without them)
+    polished: mirrorOf(M.polished, body, bright),        // every mirror-polished bevel
+    polishedAO: mirrorOf(M.polishedAO, body, bright),    // the same with grey vertex colours (black without them)
     brushed: gold ? copy(M.brushed, body) : M.brushed,       // grain along U, UVs in mm / BRUSH_TILE
     brushedAO: gold ? copy(M.brushedAO, body) : M.brushedAO, // the same with grey vertex colours
     blasted: sandy(new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x96989a, metalness: 1, roughness: 0.62, envMap: room && room.texture })), // the underside
     // white gold: bezel screws on both watches; markers, hands and monogram on the steel one
-    white: copy(M.polished, 0xdcdcdb, bright),
-    marker: copy(M.polished, gold ? YELLOW : 0xcfd1d3, bright),
+    white: mirrorOf(M.polished, 0xdcdcdb, bright),
+    marker: mirrorOf(M.polished, gold ? YELLOW : 0xcfd1d3, bright),
     // the movement's pink gold: bridges, balance, rotor
-    pink: copy(M.polished, PINK, bright),
+    pink: mirrorOf(M.polished, PINK, bright),
     pinkBrushed: pinkSatin,
     lume,
     room: room && room.texture,
