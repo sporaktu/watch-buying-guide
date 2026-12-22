@@ -56,10 +56,10 @@
     W8: 'the site was updated while this page was open',
   };
   const $ = id => document.getElementById(id);
-  const stage = $('dialStage'), btn = $('dialFull'), view = $('dialView'), band = $('dialBand'), wrist = $('dialWrist');
+  const stage = $('dialStage'), btn = $('dialFull'), view = $('dialView');
   const cap = $('dialName'), wait = $('dialWait'), sayEl = $('dialSay'), dials = window.WBMDials;
   const picker = $('dialWatch'), flat = $('dialFlat'), copyBtn = $('dialCopy'), flatCtl = [$('dialPick'), $('dialPin'), $('dialRandom')];
-  if (!stage || !btn || !view || !band || !wrist || !cap || !wait || !sayEl || !dials || !picker || !flat
+  if (!stage || !btn || !view || !cap || !wait || !sayEl || !dials || !picker || !flat
     || flatCtl.some(el => !el) || !FACES.length) return;   // the button stays hidden
   // What a screen reader is told. #dialWait is only the visible label: it is not in the accessibility tree while it is
   // empty, so it cannot be the live region; #dialSay is, always, and is not shown.
@@ -143,7 +143,7 @@
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
   // wrist (130 to 230); ?from=far, above or side is the camera stop. Kept in the address while the watch is worn.
   // ?skin= and ?ring= are the arm's skin tone and wedding band (kit/wrist-look.js); the stage says what they came to.
-  // (Not band=, which is the flat dial's bracelet: band.js.)
+  // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   let wristAsked = false, wristStop = null, wristLook = {};
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
@@ -323,7 +323,7 @@
   /** The price of what the watch showing wears, as a sentence for a screen reader, or ''. */
   const sayPrice = () => { const id = handle && handle.about && handle.about.id, w = id && prices() ? prices().label(id, wornBy(id)) : ''; return w && w + '.'; };
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
-  // Randomize, the bracelet list, On a wrist and 3D watch out of it.
+  // Randomize and 3D watch out of it.
   const canShareData = data => {
     if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return false;
     if (typeof navigator.canShare === 'function') {
@@ -445,7 +445,7 @@
     for (const el of flatCtl) el.hidden = mode;
     picker.hidden = !mode; view.hidden = !mode; flat.hidden = !mode;
     straps(); opts();
-    band.hidden = mode; wrist.hidden = mode; btn.hidden = mode;
+    btn.hidden = mode;
     if (mode) fillPicker();
     syncCopyBtn();
   }
@@ -503,10 +503,7 @@
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
-    // band.js stood down while the watch had the stage; this is its cue to draw the band and its controls again. Not
-    // wbm-dial: the dial has not changed.
     priced();
-    document.dispatchEvent(new Event('wbm-stage'));
   }
 
   // Under the caption after a failure: a button that tries again. Gone when another dial is shown or a watch is asked for.
