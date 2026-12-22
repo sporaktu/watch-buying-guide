@@ -1,7 +1,7 @@
 {
  "map": {
-  "input": "717f488a028dda98",
-  "sha": "2c06bf5c692d612b"
+  "input": "28c45b2e92725b5d",
+  "sha": "54d17913a8a287fa"
  },
  "watches": {
   "navitimer": {
@@ -107,6 +107,10 @@
   "sinn-556-i": {
    "input": "18f01d2236afe706",
    "sha": "d48f0cace9d8ac91"
+  },
+  "ug-polerouter": {
+   "input": "8f43ddd650da193d",
+   "sha": "b7031727455488a1"
   }
  },
  "brands": {
