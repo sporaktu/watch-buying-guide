@@ -1,5 +1,7 @@
 # Tudor Pelagos 39, ref. 25407N: notes on the 3D model
 
+**Paused 2026-12-21 20:53 EST (PC overheating):** the new titanium (`makeTitanium` in `site/watch3d/kit/materials.js`) is finished and passed the strict day and night runs on both straps; next: rerun the two display-case sets (`final.sh case rubbercase`, cut short when Chromium closed), prove the other watches' pictures are unchanged against main, `behave.mjs` and `pointer.mjs`, bake the flat still and share picture, before-and-after sheets, rewrite these notes for the titanium, playbook line for the kit finish, release note, pull request.
+
 A Claude Opus 5.6 build on branch `sporaktu/pelagos-39`, started 2026-12-21 18:24 EST. Research and every source:
 `research/watch3d/pelagos-39.md`. The dial it belongs to is "Titanium snowflake diver"
 (`?dial=titanium-snowflake-diver&full=1`).
