@@ -54,8 +54,15 @@ window.WBMWatches = [
   { face: 'Pleated slate dial, copper batons', id: 'formex-aria', name: 'Formex Aria', builtBy: 'Claude Opus 5.6' },
   { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue eagle-iris dial, eight-screw bezel', id: 'alpine-eagle-41', name: 'Chopard Alpine Eagle 41', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue sunburst, notched bezel', id: 'vc-overseas-4520v', name: 'Vacheron Constantin Overseas', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon and tapisserie', id: 'royal-oak-jumbo', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon, smoked gold tapisserie', id: 'royal-oak-jumbo-gold', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin, yellow gold', builtBy: 'Claude Opus 5.6' },
+  { face: 'Snow-textured dial', id: 'grand-seiko-snowflake', name: 'Grand Seiko Snowflake', builtBy: 'Claude Opus 5.6' },
+  { face: 'Turquoise diver, broad minute hand', id: 'doxa-sub-300-aquamarine', name: 'Doxa Sub 300 Aquamarine', builtBy: 'Claude Opus 5.6' },
+  { face: 'Brown enamel, sand and brown bezel', id: 'serica-8315', name: 'Serica 8315-2 Travel Chronometer', builtBy: 'Claude Opus 5.6' },
+  { face: 'Navy lacquer diver', id: 'hydroconquest-2026', name: 'Longines HydroConquest', builtBy: 'Claude Opus 5.6' },
+  { face: 'White pilot, countdown bezel', id: 'sinn-104', name: 'Sinn 104', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver teak dial, orange seconds', id: 'aqua-terra-41', name: 'Omega Seamaster Aqua Terra', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver moon chronograph calendar', id: 'jlc-master-control-chronograph-calendar', name: 'Jaeger-LeCoultre Master Control Chronograph Calendar', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
