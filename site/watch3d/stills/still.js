@@ -12,6 +12,10 @@
   const mul = (a, b) => [a[0] * b[0] + a[2] * b[1], a[1] * b[0] + a[3] * b[1], a[0] * b[2] + a[2] * b[3], a[1] * b[2] + a[3] * b[3], a[0] * b[4] + a[2] * b[5] + a[4], a[1] * b[4] + a[3] * b[5] + a[5]];
   const inv = m => { const d = m[0] * m[3] - m[1] * m[2]; return [m[3] / d, -m[1] / d, -m[2] / d, m[0] / d, (m[2] * m[5] - m[3] * m[4]) / d, (m[1] * m[4] - m[0] * m[5]) / d]; };
 
+  // A display's segment has a rule for when it shows: show: [field, a '1' or '0' for each value of it] (flat.js, showing()).
+  const FIELD = { second: d => d.getSeconds(), minute: d => d.getMinutes(), hour: d => d.getHours(), day: d => d.getDay(), date: d => d.getDate() };
+  const hidden = (h, d, still) => (still && h.seconds) || (h.show && h.show[1][FIELD[h.show[0]](d)] !== '1');
+
   function face(s, img) {
     const S = s.size, P = [s.k, 0, 0, -s.k, S / 2, S / 2], PI = inv(P);
     // seconds since the epoch, by the reader's own clock (local) or UTC, as the watch reads the time
@@ -22,14 +26,14 @@
     return {
       size: S,
       bake() { return true; },   // a picture: it is drawn scaled to any size
-      key(d, still) { return hands.map(h => (still && h.seconds ? '' : (turn(h, d) % (2 * Math.PI)).toFixed(4))).join(); },
+      key(d, still) { return hands.map(h => (hidden(h, d, still) ? '' : (turn(h, d) % (2 * Math.PI)).toFixed(4))).join(); },
       draw(ctx, d, still, scale = 1) {
         ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(img, 0, 0, S, S, 0, 0, S, S);
         const sp = mul([scale, 0, 0, scale, 0, 0], P);
         for (const h of hands) {
-          if (still && h.seconds) continue;
+          if (hidden(h, d, still)) continue;
           const a = turn(h, d), c = Math.cos(a), n = Math.sin(a);
           // canvas pixels -> mm -> the hand's frame as baked -> turned about its pivot -> mm -> canvas pixels
           const m = mul(sp, mul(h.m0, mul([c, n, -n, c, 0, 0], mul(h.m0i, PI))));
