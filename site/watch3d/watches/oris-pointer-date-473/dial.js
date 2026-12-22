@@ -11,7 +11,7 @@
 // tops are flat, where the real lume is very slightly uneven.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, gridGeo, lathe, merge, polyArea, rng, xform } from '../../kit/geo.js';
-import { dialLight } from './finish.js';
+import { studioLight } from './finish.js';
 import { D, dialAt, dateAngle, dateFlipped, NUMERALS } from './dims.js';
 import { orisAt } from './emblem.js';
 
@@ -277,7 +277,7 @@ export async function buildDial({ M, F, report }) {
   // The face runs 0.15 under the flange's foot. Its colour is F.dial's alone; the grain only tilts the light.
   const radii = [0, 3, 6, 9, 12, D.dialEdgeR, 14.3, 14.6, 14.9, 15.2, 15.5, 15.75, D.dialR, D.dialR + 0.15];
   const ring = (i, j) => { const a = TAU * j / SEGS; return [radii[i] * Math.cos(a), radii[i] * Math.sin(a)]; };
-  add(gridGeo(radii.length, SEGS, (i, j, o) => { const [x, y] = ring(i, j); o[0] = x; o[1] = y; o[2] = dialAt(radii[i]); }, (i, j, o) => { const [x, y] = ring(i, j); o[0] = x / GRAIN; o[1] = y / GRAIN; }, { closedJ: true }), dialLight(grained(F.dial, 0.25)), 'dial face');
+  add(gridGeo(radii.length, SEGS, (i, j, o) => { const [x, y] = ring(i, j); o[0] = x; o[1] = y; o[2] = dialAt(radii[i]); }, (i, j, o) => { const [x, y] = ring(i, j); o[0] = x / GRAIN; o[1] = y / GRAIN; }, { closedJ: true }), studioLight(grained(F.dial, 0.25), 0.65), 'dial face');
   const edge = D.dialR + 0.15;
   add(lathe([[[0, D.dialUnder], [edge, D.dialUnder]], [[edge, D.dialUnder], [edge, dialAt(edge) - 0.005]]], { segs: 96 }), F.dark, 'dial underside');
   // the flange: a steep brushed wall, its grain running round, with a lip out under the crystal

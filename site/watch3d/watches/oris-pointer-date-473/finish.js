@@ -47,14 +47,13 @@ export function mirrorSteel(m, key = 'steel', [low, high] = LEAST) {
 }
 
 /**
- * The dial's blue in the light at hand. The studio's white room lifts a matte face by about a fifth over what the display
- * case gives it, and the lagoon blue went to baby blue there: in the studio its colour is taken down by STUDIO_DIAL (linear).
- * A material's onBeforeRender is not copied by clone(), so the dial calls this on its own copy.
+ * A colour held in the studio's light. The studio's white room lifts a pale face by a fifth or more over what the display
+ * case gives it: the lagoon blue went to baby blue there and the movement's bridges to white. In the studio m's colour is
+ * taken down by k (linear). onBeforeRender is not copied by clone(), so each part calls this on its own copy.
  */
-const STUDIO_DIAL = 0.65;
-export function dialLight(m) {
+export function studioLight(m, k) {
   const own = m.color.clone();
-  m.onBeforeRender = (_, scene) => { m.color.copy(own).multiplyScalar(m.envMap || onWrist(scene) ? 1 : STUDIO_DIAL); };
+  m.onBeforeRender = (_, scene) => { m.color.copy(own).multiplyScalar(m.envMap || onWrist(scene) ? 1 : k); };
   return m;
 }
 

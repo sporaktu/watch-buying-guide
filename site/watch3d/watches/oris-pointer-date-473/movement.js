@@ -15,6 +15,7 @@ import { TAU, DEG, roundPoly, insetPoly, polyArea, merge, lathe, gridGeo } from 
 import { arcLetters, letters, onCircle, polar } from '../../kit/type.js';
 import { makeFinishes, plate, wheel, jewel, screw, hairspring, beat, ringPts, gearOutline, centred } from '../../kit/finishes.js';
 import { D } from './dims.js';
+import { studioLight } from './finish.js';
 import { ORIS } from './emblem.js';
 
 // ---- heights
@@ -383,6 +384,7 @@ export function buildMovement({ M, F, aniso = 8, report }) {
     silicon: new THREE.MeshPhysicalMaterial({ color: 0x5f5480, metalness: 0.85, roughness: 0.24 }),
   };
   mats.turned.vertexColors = mats.sunk.vertexColors = mats.well.vertexColors = mats.copper.vertexColors = true;
+  for (const k of ['bridge', 'sunk', 'turned']) studioLight(mats[k], 0.78);   // [R] the bridges read 191, 192, 189 on the maker's picture
   const own = [mats.bridge, mats.sunk, mats.turned, mats.well, mats.copper, mats.rose, mats.silicon, ruby, blue, printBlue, dark, K.ruby, K.gold, K.rose, K.blued, K.shadow];
 
   // ---- where the still parts gather, one list a material
