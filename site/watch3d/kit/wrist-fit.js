@@ -159,7 +159,7 @@ export function topOf(section, back, lines, lug) {
   for (const line of lines) {
     const p = at(line, reach(line, lug)), y = Math.min(p[0], section.a * 0.97);
     const fall = section.b * (1 - (1 - (y / section.a) ** section.n) ** (1 / section.n));
-    if (p[0] < section.a) top = Math.min(top, p[1] + fall - 0.1);
+    if (p[0] < section.a) top = Math.min(top, p[1] + fall + 0.6);   // and gives as much under a strap that sets off steeply
   }
   return top;
 }
