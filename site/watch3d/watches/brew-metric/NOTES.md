@@ -60,7 +60,7 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 
 ## Versions
 
-- **Retro Dial, METRIC-BLK** (the default) and **Steel Dial, METRIC-SS**, both US$475, through the Options panel. The maker's two front
+- **Retro Dial, METRIC-BLK** (the default) and **Steel Dial, METRIC-SS**, both US$475, through the Configure panel. The maker's two front
   pictures lie on each other mark for mark, so the second one is the same dial in other colours: brushed dial, white ring with blue
   marks, black counter segments, blue stopwatch hands, black outer halves on the hour and minute hands, black dots that do not glow.
 - **Teal & Yellow, METRIC-TEAL-SS, is not here.** Its ring has numerals, there is no date and no dots, and both counters are dark: it
