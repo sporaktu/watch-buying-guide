@@ -1,4 +1,4 @@
-// Everything above the case top: the smooth polished bezel, the dark gasket inside it and the sapphire that stands proud.
+// The smooth polished bezel. The crystal and its gasket, which every bezel shares, are in crystal.js.
 //
 // The bezel is one closed turned section, read off the maker's side view (S) and front view (F): a skirt that leans out from
 // the seat, a tight round at the widest point, a steep narrow band, a crisp turn, the broad and almost straight slope, a
@@ -9,7 +9,7 @@
 // case and the crystal beside them, which the room of F.bezel does not hold. So those two carry a grey, by the angle round the
 // dial, as F shows it. The crystal's rim is done the same way. The broad slope is plain mirror.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, TAU, lathe, merge } from '../../kit/geo.js';
+import { DEG, TAU } from '../../kit/geo.js';
 import { D } from './dims.js';
 
 const SEGS = 320;
@@ -19,7 +19,7 @@ const BOW = 0.04;            // [R] S: how far the slope stands out over a strai
 // NOT IN DIMS: the inner bevel's foot. On F the bevel runs in to r 16.55 and leaves only a hairline beside the crystal, so it
 // ends in a small lip that stands a little inside the wall at bezelInnerR (16.6).
 const LIP_R = 16.56;
-const BEVEL_Z = 7.8;         // [E] the lip's height
+export const BEVEL_Z = 7.8;         // [E] the lip's height
 const SLIT_R = 19.2;         // [E] the wall under the foot
 const FOOT_Z = 5.56;         // [E] the inner wall ends here, over the seat's floor and well below the ledge
 const ROUND = { edge: 0.15, turn: 0.05, crest: 0.045, foot: 0.05 };   // [R] S, edge; [E] the others: they read as lines on F
@@ -29,12 +29,10 @@ const BAND = [50, 53, 140, 109, 101, 108, 112, 141, 142, 142, 171, 197, 197, 184
   69, 119, 193, 215, 162, 109, 50, 50];
 const BEVEL = [150, 45, 60, 45, 31, 30, 31, 31, 31, 30, 39, 151, 190, 192, 148, 43, 42, 41, 36, 32, 20, 23, 80, 160, 200, 230, 233, 241, 244, 244, 244, 243,
   241, 235, 232, 220];
-const RIM = [254, 199, 106, 104, 103, 103, 104, 104, 103, 100, 103, 104, 104, 103, 120, 254, 255, 255, 250, 140, 60, 24, 118, 193, 228, 248, 224, 205,
-  211, 237, 225, 192, 165, 166, 201, 246];
 
-const linear = (tone) => { const s = tone / 255; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+export const linear = (tone) => { const s = tone / 255; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
 /** A table's value at an angle in degrees, as light. */
-function toneAt(table, deg) {
+export function toneAt(table, deg) {
   const p = ((deg % 360) + 360) % 360 / 10, i = Math.floor(p), t = p - i;
   return linear(table[i % 36] * (1 - t) + table[(i + 1) % 36] * t);
 }
@@ -116,76 +114,6 @@ function bezelGeometry() {
   ]);
 }
 
-// --- the crystal ------------------------------------------------------------------------------------------------------
-// Its section on S: flat to glassFlatR, a quarter of an ellipse to glassEdgeR, upright, then a foot that spreads to glassR beside
-// the bezel. On F the foot's top is the opaque ring at r 16.36 to 16.55 with a dark hairline inside it; the round is clear.
-const RIM_R = 16.35, RIM_Z = 8.06, HAIR = 0.035, LINE_R = 15.98;
-const dome = (n) => Array.from({ length: n + 1 }, (_, i) => {
-  const t = Math.PI / 2 * i / n, a = D.glassEdgeR - D.glassFlatR, b = D.glassTop - D.glassEdgeZ;
-  return [D.glassFlatR + a * Math.cos(t), D.glassEdgeZ + b * Math.sin(t)];
-});
-
-const domeZ = (r) => D.glassEdgeZ + (D.glassTop - D.glassEdgeZ) * Math.sqrt(Math.max(0, 1 - ((r - D.glassFlatR) / (D.glassEdgeR - D.glassFlatR)) ** 2));
-
-/** The edge as a tint laid over what is behind it: each corner carries its light and how much it covers. */
-function edgeMaterial() {
-  return new THREE.ShaderMaterial({
-    name: 'crystal edge',
-    uniforms: { lamp: { value: new THREE.Color(1, 1, 1) } },
-    vertexShader: `attribute vec2 tone; varying vec2 vT; varying vec3 vN; varying vec3 vV;
-      void main() { vec4 mv = modelViewMatrix * vec4( position, 1.0 ); vT = tone; vN = normalMatrix * normal; vV = - mv.xyz; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 lamp; varying vec2 vT; varying vec3 vN; varying vec3 vV;
-      void main() {
-        float f = 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) );
-        float a = vT.y * ( gl_FrontFacing ? 1.0 : 0.4 );
-        gl_FragColor = vec4( vT.x * vec3( 0.985, 1.0, 1.0 ) * lamp * lamp * lamp, min( 1.0, a + ( 1.0 - a ) * 0.3 * f * f * f ) );
-        #include <colorspace_fragment>
-      }`,
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
-  });
-}
-
-/** rows of [r, z, light, cover], the last two a number or a function of the angle in degrees, turned as one smooth face. */
-function toned(rows, segs = 240) {
-  const g = lathe([rows.map(([r, z]) => [r, z])], { segs }), t = [];
-  const at = (v, j) => typeof v === 'function' ? v(360 * j / segs) : v;
-  for (const [, , light, cover] of rows) for (let j = 0; j <= segs; j++) t.push(at(light, j), at(cover, j));
-  g.setAttribute('tone', new THREE.Float32BufferAttribute(t, 2));
-  return g;
-}
-
-function crystal(M) {
-  const R = D.glassR, E = D.glassEdgeR, under = 0.02;
-  const face = M.crystal.clone(), inner = M.crystalInner.clone();
-  face.specularIntensity = 0.03; inner.specularIntensity = 0.006;   // no veil over the white dial
-  const shell = lathe([
-    [[R, D.glassUnder], [R, RIM_Z]], [[R, RIM_Z], [RIM_R, RIM_Z + 0.03]], [[RIM_R, RIM_Z + 0.03], [E + 0.05, RIM_Z + 0.12], [E, RIM_Z + 0.2], ...dome(12)],
-    [[D.glassFlatR, D.glassTop], [0.2, D.glassTop], [0, D.glassTop]],
-  ], { segs: 240 });
-  const floor = lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.03, D.glassUnder]]], { segs: 160 });
-  const rim = (deg) => toneAt(RIM, deg), pale = 0.62;
-  // Under the round, toward 12, F shows a black line at r 15.96 with grey inside it: the top of the engraved ring, seen bent.
-  // It is there from 60 to 120 degrees and faint elsewhere.
-  const top = (deg) => 1 - THREE.MathUtils.smoothstep(Math.abs(deg - 90), 24, 40), line = (deg) => 0.15 + 0.75 * top(deg), inside = (deg) => 0.5 * top(deg);
-  const edgeAt = (r, light, cover) => [r - under, domeZ(r) - under, light, cover];
-  const edge = merge([
-    toned([[R - under, D.glassUnder + 0.05, 0.3, 0.3], [R - under, RIM_Z - under, 0.3, 0.3]]),
-    toned([[R - under, RIM_Z - under, rim, 0.92], [RIM_R, RIM_Z + 0.03 - under, rim, 0.92]]),
-    toned([[RIM_R, RIM_Z + 0.03 - under, 0.03, 0.6], [RIM_R - HAIR, RIM_Z + 0.045 - under, 0.03, 0.6]]),
-    toned([[RIM_R - HAIR, RIM_Z + 0.045 - under, pale, 0.25], [E + 0.03, RIM_Z + 0.1, pale, 0.3], [E - under, RIM_Z + 0.2, pale, 0.3], edgeAt(E - 0.03, pale, 0.28), edgeAt(LINE_R, pale, 0.26)]),
-    toned([edgeAt(LINE_R, 0, line), edgeAt(LINE_R - 0.045, 0, line)]),
-    toned([edgeAt(LINE_R - 0.045, 0.17, inside), edgeAt(15.72, 0.17, inside), edgeAt(15.62, 0.17, 0)]),
-    toned([edgeAt(LINE_R - 0.045, pale, 0.2), edgeAt(15.7, pale, 0.12), edgeAt(15.4, pale, 0.04), edgeAt(D.glassFlatR + 0.02, pale, 0)]),
-  ]);
-  const g = new THREE.Group();
-  g.name = 'crystal';
-  const add = (geo, mat, name, order) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; g.add(m); };
-  add(edge, edgeMaterial(), 'crystal edge', 18);
-  add(floor, inner, 'crystal underside', 19);
-  add(shell, face, 'crystal', 20);
-  return g;
-}
-
 export async function buildBezel({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
@@ -193,11 +121,7 @@ export async function buildBezel({ M, F, report }) {
   ring.name = 'bezel, polished ring';
   ring.castShadow = ring.receiveShadow = true;
 
-  // Black, between the bevel's foot and the crystal, and down past the ledge, so no steel shows outside that.
-  const top = BEVEL_Z - 0.03, r = D.glassR + 0.012;
-  const gasket = new THREE.Mesh(lathe([[[D.bezelInnerR + 0.08, top], [r, top]], [[r, top], [r, D.ledgeZ - 0.2]]], { segs: 240 }), M.gasket);
-  gasket.name = 'gasket';
-  group.add(ring, gasket, crystal(M));
+  group.add(ring);
 
   let triangles = 0;
   group.traverse((o) => {
