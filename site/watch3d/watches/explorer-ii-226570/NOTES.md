@@ -103,11 +103,15 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 - Case: how far the polished flank leans out (0.5 mm) and the bend under the lugs, read from tilted photographs.
 - The step under the bezel's wall in section, the fall of the Cyclops's dome, the depth of the gasket, the small bevels of case and crown.
 - Date figures: pictures show only 2, 8 and 9; the rest are drawn to match them.
+- The Cyclops: it enlarges the date 1.81 times, from one photograph; how far the date slides as the watch turns comes from four photographs taken 15
+  to 24 degrees off, whose readings scatter from 1.0 to 1.65; past that it is a guess.
 
 ## Known faults
 
 - Near their tips the lug tops stay pale where the maker's front picture turns dark grey.
 - The brushed steel is lit by a painted room, so it does not change with the display-case light as strongly as the polished steel does.
+- Under the Cyclops: the real lens bends the picture toward its rim and shows a dark crescent at some angles; ours does neither. At night the soft
+  halo of a hand passing under it stays at the hand's real place, not its enlarged one.
 - The blacks of the hands are a little darker than in the maker's picture.
 - The crown guards may stand 0.15 to 0.2 mm too close to the case: the maker's picture has perspective in it.
 - Without 3D (the drawn dial for old browsers) the orange hand shows UTC and the bezel has dots at the odd hours: that drawing code is shared by every
