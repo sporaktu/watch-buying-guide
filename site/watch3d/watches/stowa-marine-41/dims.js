@@ -70,7 +70,7 @@ export const D = {
   subY: -10.21,          // [R] the small seconds' centre; the movement's fourth wheel stands there
   subIn: 5.144, subOut: 5.495, subEdge: 5.72,   // [R] its two circles, and the step down to it
   subDeep: 0.18,         // [E] how far it is sunk
-  centreHole: 1.0,       // [E]
+  centreHole: 0.66,      // [E] just round the pinion, hidden under the hour hand's hub
   // hands: height of each one's underside above the dial's face, and its thickness at the middle
   hourUp: 0.5, hourT: 0.2, minuteUp: 0.95, minuteT: 0.18, pinTop: 1.5,      // [E]
   secondUp: 0.28, secondT: 0.12,           // [E] over the sunk floor of the small seconds

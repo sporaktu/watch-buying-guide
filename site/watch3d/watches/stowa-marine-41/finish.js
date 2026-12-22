@@ -6,7 +6,7 @@ import * as THREE from '../../vendor/three.module.js';
 /** Colours read off the maker's pictures and Monochrome's photographs, sRGB; research/watch3d/stowa-marine-41.md. */
 export const COL = {
   steel: 0xc9cbcd,
-  hand: 0x123c74, handEdge: 0x2a6fb8,      // [R] heat-blued steel: near black-blue in shade, bright blue where a lamp catches it
+  hand: 0x0f3263, handEdge: 0x245f9e,      // [R] heat-blued steel: near black-blue in shade, bright blue where a lamp catches it
   lacquer: 0xf3f3f2,                       // [R] the dial, 243 to 245 grey
   ink: 0x222222,                           // [R] numerals and track
   logo: 0x565656,                          // [R] the emblem and STOWA are printed in grey
