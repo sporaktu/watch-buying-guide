@@ -193,7 +193,7 @@ export function buildBracelet({ M, report } = {}) {
       if (!g.attributes.position.array.every(Number.isFinite) || !g.attributes.normal.array.every(Number.isFinite)) faults.push(`the ${key} steel of the ${h ? 6 : 12} o'clock half has a point that is not a number`);
       const m = new THREE.Mesh(g, mats[key]);
       m.name = `${half.name}, ${key}`;
-      m.castShadow = key !== 'dark'; m.receiveShadow = true;
+      m.castShadow = key !== 'dark' && key !== 'polished'; m.receiveShadow = true; // the sides' shadow falls inside the tops' own
       half.add(m);
       triangles += g.index.count / 3; drawCalls++;
     }
