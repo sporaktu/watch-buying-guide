@@ -78,7 +78,7 @@ export function rowsAt(w, o = BRACELET) {
 }
 
 const rowsOn = (s) => rowsAt(widthAt(s, B));
-/** Lean of the joint `j` pitches from pin 0: the first joint and the clasp cover's edge run straight across. */
+/** Lean of the joint `j` pitches from pin 0: the first joint and the last, at the clasp's polished stubs, run straight across. */
 const slantAt = (j) => (j < 0 || j > B.segments ? 0 : SLANT);
 
 function mesh(geo, mat, name, receive = true) {
@@ -352,7 +352,7 @@ function claspPath(L, length, step = 0.35) {
   }
   for (let pass = 0; pass < 6; pass++) {
     for (let k = 1; k < pts.length - 1; k++) {
-      // the first few points stay on the flat run under the cover so the two halves meet in a line
+      // the first few points stay on the flat run under the clasp so the two halves meet in a line
       if (k * step < 2) continue;
       pts[k] = [(pts[k - 1][0] + 2 * pts[k][0] + pts[k + 1][0]) / 4, (pts[k - 1][1] + 2 * pts[k][1] + pts[k + 1][1]) / 4];
     }
@@ -404,25 +404,25 @@ const tinted = (to, list, place = null, grey = 0.95) => list.forEach((g) => { if
  */
 function claspHalf(L, C, out, half, crownSide) {
   const N = B.segments, pin = L.pins[N], s = N * B.pitch, rows = rowsOn(s);
-  const onCover = (g) => seat(g, pin, L.headHeading);
+  const onHead = (g) => seat(g, pin, L.headHeading);
   for (const r of rows) {
     const open = r.index === 0 ? -1 : r.index === 6 ? 1 : 0, mid = (r.x0 + r.x1) / 2;
     const prof = open ? C.outer : C.inner[half][r.wide ? 'brushed' : 'polished'];
     const g = bar(prof, claspShade(prof, r.wide ? -RHO : C.stub), () => r.x0, () => r.x1, { open, u0: s + 1.7 * r.index, polished: !r.wide });
     if (r.wide) warp(g, (x, y, z) => [y + SLANT * (x - mid) * (1 - smooth((y + 1) / 2.5)), z]);   // the first joint leans like the others
-    tinted(out[ROW_FINISH[r.index]], [g], onCover);
+    tinted(out[ROW_FINISH[r.index]], [g], onHead);
   }
   // The base that carries the inner rows and shows, in shade, between them and the plate.
   const x0 = rows[1].x0, x1 = rows[5].x1, base = extrude(roundPoly([[C.stub + 0.3, -DOWN + 0.06, 0.2], [B.head, -DOWN + 0.06, 0], [B.head, 0.75, 0], [C.stub + 0.3, 0.75, 0.2]], 0.2, 3), x1 - x0, { edge: 0.05, center: (x0 + x1) / 2 });
-  tinted(out.brushed, [base.skin, base.capA, base.capB], onCover, 0.45);
+  tinted(out.brushed, [base.skin, base.capA, base.capB], onHead, 0.45);
   // Dark behind the seam of the two outer bars.
   for (const r of [rows[0], rows[6]]) {
     const end = (x) => [[B.head - 0.6, -0.9], [B.head + 0.05, -0.9], [B.head + 0.05, 0.2], [B.head - 0.6, 0.2]].map(([y, z]) => [x, y, z]);
-    out.dark.push(onCover(box(end(r.x0 + (r.index ? 0 : 0.12)), end(r.x1 - (r.index ? 0.12 : 0)))));
+    out.dark.push(onHead(box(end(r.x0 + (r.index ? 0 : 0.12)), end(r.x1 - (r.index ? 0.12 : 0)))));
   }
   // The screw of the last link's pin, on the crown's side as on the links [R].
   const x = crownSide < 0 ? rows[0].x0 : rows[6].x1, head = screwHead(1.1);
-  for (const [part, to] of [[head.metal, out.brushed], [head.dark, out.dark]]) to.push(onCover(xform(part, { rz: crownSide < 0 ? Math.PI : 0, t: [x, 0, 0] })));
+  for (const [part, to] of [[head.metal, out.brushed], [head.dark, out.dark]]) to.push(onHead(xform(part, { rz: crownSide < 0 ? Math.PI : 0, t: [x, 0, 0] })));
 
   // Folding parts on the wrist side, polished: the bridge against the wrist, and the arm that folds onto it.
   const bridge = extrude(C.bridge, 10.6, { edge: 0.12, crown: 0.05, nx: 6 }), arm = extrude(C.arm, 6.4, { edge: 0.1, nx: 2 });
