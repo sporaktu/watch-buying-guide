@@ -33,7 +33,7 @@ const GLASS_REFLECT = 0.035; // [E] the shell's return. It is specularIntensity:
 // Finish of the cut faces, on finish.js's facet gold: a true mirror at 29 degrees sees the studio's dark room in two flats
 // out of three. GAIN multiplies the metal's colour, because envMapIntensity does nothing under scene.environment.
 const FLAT_ROUGH = 0.40;    // [E]
-const FLAT_FLOOR = 4;       // [E] times GOLD_FLOOR
+const FLAT_FLOOR = 4.8;      // [E] times GOLD_FLOOR
 const FLAT_GAIN = 1.5;      // [E] tuned to the front picture: flats (255,220,149) to (255,240,194) [R]
 const RIB_ROUGH = 0.27;     // [E]
 const RIB_FLOOR = 0.8;      // [E] times GOLD_FLOOR

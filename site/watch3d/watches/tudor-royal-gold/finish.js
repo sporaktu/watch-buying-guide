@@ -25,7 +25,7 @@ export function makeGold(M) {
   };
   const facet = tint(M.polished, 1, 1.7);
   facet.color.set(GOLD_PALE); facet.roughness = 0.36;
-  return { polished: tint(M.polished, 1.2, 1), brushed: tint(M.brushed, 1.1, 0.6), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.35, 1), facet };
+  return { polished: tint(M.polished, 1.2, 1), brushed: tint(M.brushed, 1.1, 0.6), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.55, 1.9), facet };
 }
 
 /** Tag a cream lume material for the night view (kit/stage.js). */
