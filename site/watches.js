@@ -42,6 +42,8 @@ window.WBMWatches = [
   { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium', benchmark: 'op41' },
   { face: 'Champagne sunray, ten diamonds', id: 'datejust-36-126233', name: 'Rolex Datejust 36', builtBy: 'Claude Opus 5.6', benchmark: 'other' },
   { face: 'Green lacquer, paired batons, Opus 5.6', id: 'oyster-perpetual-41-opus56', name: 'Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)', builtBy: 'Claude Opus 5.6', benchmark: 'op41' },
+  { face: 'Meadow lacquer baton', id: 'oyster-perpetual-41-sonnet56', name: 'Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)', builtBy: 'Claude Sonnet 5.6', benchmark: 'op41' },
+  { face: 'Titanium snowflake diver', id: 'pelagos-39', name: 'Tudor Pelagos 39', builtBy: 'Claude Opus 5.6' },
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
