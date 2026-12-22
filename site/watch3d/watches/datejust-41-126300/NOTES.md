@@ -106,11 +106,18 @@ and at full strength the two clip to plain cyan. Gold parts and the champagne di
   bands where the maker's front and side pictures have them, and they stand still as the watch turns.
 - **The hands' two faces** are kept one pale and one dark whatever the hour, as in the maker's picture.
 - **The bezel's thin inner bevel and the crystal's rim** carry a grey that goes round the dial, read off the front picture.
+- **The fluted bezel's 148 faces** take their tones from two tables read off Rolex's front picture, by the direction each face mirrors.
+- **Gold is steel, coloured by how bright it is**: nearly grey in the blackest places, full gold in the middle, pale in the highlights. The
+  curve comes from Rolex's renders, which are the same picture in every metal.
+- **Numerals, settings and stones** take most of their tone from small painted rooms of their own in the studio light.
 
 ## Light
 
 White lacquer on a pale page needs its edges: the grey rehaut, the black lines inside the bezel and the markers' dark faces carry
 the picture. The dial reads 247 to 248 of 255 from three angles; the maker's picture has 252.
+
+In the display case, the page's light by day, the kit's lamps take over from the painted rooms. The drawn light on numerals and settings
+fades out there, so that the metal flashes, and the stones carry the kit's gem tag, which adds glints and fire.
 
 ## Estimates
 
