@@ -49,8 +49,8 @@ contract, dial, hands, every review and the last corrections to all parts. Three
 | Movement | 17 RUBINE; DUW 4001 / Nº 17394 / NOMOS GLASHÜTTE / DEUTSCHE UHRENWERKE; MADE IN GERMANY |
 | Buckle | NOMOS |
 
-The numbers are those of the watches in the maker's pictures. All letters are drawn from their own outlines in `lettering.js`. The strap's inner
-stamp shows only in part in one picture and cannot be read, so the lining is plain.
+The numbers are those of the watches in the maker's pictures. All letters are drawn from their own outlines in `lettering.js`. The strap's
+lining is stamped, but the maker's two back pictures show only an N and pieces of other letters, so the lining is plain.
 
 ## Strap
 
@@ -61,7 +61,8 @@ buckle; the last was seen to fail with a frame made too long). The leather is `s
 
 Most figures are read off the maker's picture of this strap lying flat. That one is the 18 mm strap, so its buckle's figures are scaled by 1.033.
 The folds at the lugs come from the side-on picture, and the hole in use, the first, from a press picture of the watch on a wrist. There the hole
-sits 2.5 mm from the front bar; in the model it is 3.6. The leather's crackle, scales about 0.15 mm across, is in the maker's close-up and shows
+sits 2.5 mm from the front bar; in the model it is 3.6. The lining's reddish brown is
+sampled from the back pictures of both 236 and 237. The leather's crackle, scales about 0.15 mm across, is in the maker's close-up and shows
 only from near by.
 
 ## Behaviour
@@ -102,6 +103,7 @@ hairspring and of the two case screws, and the tooth counts of the ratchet (56) 
 
 ## Known faults
 
+- From a three-quarter angle in the studio light the hands' hubs mirror a lamp and look pale blue, where the maker's stay dark.
 - The stitches on the strap's lining have no holes, and a few stitch holes on the outside have a small pale glint beside them.
 - The plain drawn dial, which shows only where neither the 3D model nor its still picture can, says IV at 4 where the watch has IIII, and has a
   line at 6 where the watch has none. Both come from drawing code all the site's dials share, which a watch's pull request may not change.
@@ -124,11 +126,12 @@ On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, clock at 10:08:30 on 26 Novemb
 - The six views in the studio light, the display case, at night and with ref. 237, strict: no warnings, no console messages, no failed requests.
 - `checkDims` and the strap's own checks for both references: nothing. Both were seen to fail when a figure was spoiled on purpose.
 - Front view against the maker's straight front picture: 12 lengths within 2.0 per cent. The three that differ on purpose are named above.
-- Hands against the clock, six steps a second counted on screen, three swaps to ref. 237 and back with nothing left in memory.
+- Hands against the clock, six steps a second counted on screen, three swaps to ref. 237 and back with nothing left in memory, and the balance
+  swinging 270 degrees each way, six passes a second.
 - Polished parts in all six views: none goes black.
 - Wrist view: wearer, above, side and low light.
 - Close-ups: dial, words, seconds dial, crown, lug, strap, buckle; the movement straight on and from two tipped angles in both lights.
 
 ## Not checked
 
-Frame rate; Firefox, Safari and phones; the balance's swing on screen (its rate and angle were checked in the code only).
+Frame rate; Firefox, Safari and phones.

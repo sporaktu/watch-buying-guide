@@ -72,7 +72,7 @@ Hand-wound, no date, small seconds at 6 in six steps a second. Nothing on it can
 
 ## Not found
 
-- The stamp inside the strap: part of it shows in one picture and cannot be read, so the model's lining is plain.
+- The stamp inside the strap: the back pictures of 236 and 237 show an N and pieces of other letters, no more, so the model's lining is plain.
 - The strap's length and thickness in millimetres, and the buckle's width: read off the maker's picture of an 18 mm strap of the same kind.
 - Any view of 236's back at a low angle, and the depth of the engraving.
 - The height of the movement inside the case, the glass's thickness.

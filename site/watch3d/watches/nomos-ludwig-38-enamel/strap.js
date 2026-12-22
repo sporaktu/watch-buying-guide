@@ -1,4 +1,4 @@
-// The Ludwig's strap: brown shell cordovan over a lighter lining, in two pieces, with dark painted edges, one row of brown thread, six
+// The Ludwig's strap: brown shell cordovan over a reddish brown lining, in two pieces, with dark painted edges, one row of brown thread, six
 // punched holes and two loops of the same leather. Where it runs and how thick it is come from band.js; the pin buckle is buckle.js.
 //
 // Each piece is swept along its line. The leather has one coordinate p all along: 0 to the end on the outside, below 0 round the spring bar
@@ -271,9 +271,9 @@ export async function buildStrap({ M, F, D, report }) {
   // the thread: two strands laid round each other
   const strand = new Float32Array(64 * 64), tone = new Float32Array(64 * 64); for (let i = 0; i < strand.length; i++) { const v = Math.abs(Math.sin(Math.PI * ((i % 64) + Math.floor(i / 64)) / 64)); strand[i] = 0.055 * v; tone[i] = 0.62 + 0.38 * v ** 0.6; }
 
+  const inRoom = (m, studio, box) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `ludwig in a bright room ${studio} ${box}`; return m; };
   add(leather, hide, 'strap-leather');
-  add(lining, new THREE.MeshPhysicalMaterial({ color: F.COL.lining, ...tile, metalness: 0, roughness: 0.68 }), 'strap-lining');
-  const inRoom = (m) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered()); }; m.customProgramCacheKey = () => 'ludwig in a bright room'; return m; };
+  add(lining, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.lining, ...tile, metalness: 0, roughness: 0.68, specularIntensity: 0.6 }), 0.14, 0.16), 'strap-lining');      // less of the room reaches the inside
   add(edge, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.strapEdge, metalness: 0, roughness: 0.62, specularIntensity: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.4 })), 'strap-edges');       // detail_3: the edges are a shade darker than the leather
   add(raw, new THREE.MeshStandardMaterial({ color: 0x4c2a18, metalness: 0, roughness: 0.95, side: THREE.DoubleSide }), 'strap-holes');                       // flat, worn: undyed orange brown inside the holes and the slot
   add(thread, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.thread, ...maps(64, 0.5, strand, tone), metalness: 0, roughness: 0.6, sheen: 0.3, sheenRoughness: 0.5, sheenColor: 0x8a6a5a })), 'strap-stitches');
