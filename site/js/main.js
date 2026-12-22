@@ -25,6 +25,10 @@ if (bell) {
   bell.addEventListener('click', () => { if (!news) loadNews().then(open => open && open()); }, {once: true});
 }
 
+// What each 3D watch costs, for the watch lists and the line under the viewer (watch-prices.js), once the page has loaded.
+const loadPrices = () => import('./watch-prices.js').then(p => p.start(), e => { console.error(e); });
+if (document.readyState === 'complete') loadPrices(); else addEventListener('load', loadPrices, {once: true});
+
 // ---- Draw a section when it comes within one and a half screens of view. ensure() draws the ones above it first.
 if ('IntersectionObserver' in window) {
   // A section stops being watched once drawn; one that failed to load is tried again when it next comes near.
