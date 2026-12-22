@@ -91,13 +91,15 @@ const pocket = (at, r, out) => {
   return { into: [side(1), ...arcPts(r, dir + 90, dir + 270, at, 12), side(-1)] };
 };
 export const TAPS = [[13.55, 0.4], [7.73, -11.5], [-12.55, 5.25]];
-const pk = TAPS.map((at, i) => pocket(at, i === 2 ? 0.95 : 1.0, 14.35).into), ang = (p) => Math.atan2(p[1], p[0]) / DEG;
+// the left rim is gone round the other way, so its pocket is taken backwards
+const pk = TAPS.map((at, i) => { const p = pocket(at, i === 2 ? 0.55 : 1.0, 14.35).into; return i === 2 ? p.reverse() : p; }), ang = (p) => Math.atan2(p[1], p[0]) / DEG;
 export const RIM_RIGHT = ccw([
   ...arcPts(12.36, -72.3, 19.3), polar(14.35, 18.7), ...arcPts(14.35, 17, ang(pk[0][0]) + 0.5), ...pk[0],
   ...arcPts(14.35, ang(pk[0][pk[0].length - 1]) - 0.5, ang(pk[1][0]) + 0.5), ...pk[1], ...arcPts(14.35, ang(pk[1][pk[1].length - 1]) - 0.5, -72.8),
 ]);
 export const RIM_LEFT = [
-  ccw([...arcPts(12.86, 176, 106.5), ...arcPts(14.35, 105.6, ang(pk[2][0]) - 0.5), ...pk[2], ...arcPts(14.35, ang(pk[2][pk[2].length - 1]) + 0.5, 176)]),
+  ccw([...arcPts(12.86, 117.5, 106.5), ...arcPts(14.35, 105.6, 117)]),   // between these two the rim is open over a gilt wheel
+  ccw([...arcPts(12.86, 176, 137.5), ...arcPts(14.35, 138, ang(pk[2][0]) - 0.5), ...pk[2], ...arcPts(14.35, ang(pk[2][pk[2].length - 1]) + 0.5, 176)]),
   ccw([...arcPts(12.86, 184, 196.4), ...arcPts(14.35, 197.6, 184)]),
 ];
 /** Screws of the rim plates: place, radius, slot. */

@@ -91,7 +91,7 @@ export async function buildMovement({ M, F, V = {}, frozen = false, report = { w
   const turned = (g, at, to = 'grain') => lists[to].push(centred(loose(g), at));
   const gap = (g) => lists.shadow.push(g);
   /** A slotted screw standing at z in a sunk ring of shadow on the face at `on`. */
-  const fix = (at, r, z, deg, on = z - 0.1) => { const s = screw(at, r, z - 0.24, z, deg, { slot: 0.15 }); lists.steel.push(s.head); gap(s.slot); gap(washer(r + 0.075, r - 0.02, on + 0.006, at, 36)); };
+  const fix = (at, r, z, deg, on = z - 0.1) => { const s = screw(at, r, z - 0.24, z, deg, { slot: 0.15 }); lists.steel.push(s.head); gap(washer(r + 0.075, r - 0.02, on + 0.006, at, 36)); lists.dark.push(grainUV(disc(r * 0.98, on + 0.004, at, 28), deg)); };
   /** A ruby in its countersink: r the stone, z its top, pivot the radius of a big pivot (0 for a small one). */
   const stone = (at, r, z, pivot = 0) => {
     const p = pivot || r * 0.1, cup = Math.max(p + r * 0.12, r * 0.34);
