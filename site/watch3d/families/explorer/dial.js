@@ -190,8 +190,8 @@ export default (size) => {
   // [R] F: the polished wall's tone between the letters every 18 degrees clockwise from 12, the mean of both sizes, which agree within 15. The letters are
   // frosted and one even grey, paler than the wall at 12 and darker than it at 4.
   const WALL = [65, 104, 158, 134, 108, 122, 172, 191, 186, 138, 125, 128, 164, 141, 110, 102, 62, 77, 146, 88], CUT = 126, TICKS_SEEN = 0.5;
-  function engraving() {
-    const k = 200, { c, x } = sheet(WIDE * CELLS.length, TALL, k, 0, 0);
+  function engraving(most) {
+    const k = Math.min(200, Math.floor(most / (WIDE * CELLS.length))), { c, x } = sheet(WIDE * CELLS.length, TALL, k, 0, 0);
     x.fillStyle = '#fff';
     [...CELLS].forEach((ch, i) => { if (ch !== ' ') { x.save(); x.translate((i + 0.5) * WIDE, TALL * 0.49); print.ringLetter(x, ch); x.restore(); } });
     x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#000'; x.fillRect(0, 0, WIDE * CELLS.length, TALL);     // the coronet's opening is cut out, so black goes under last
@@ -270,7 +270,7 @@ const float WALL[ ${WALL.length} ] = float[ ${WALL.length} ]( ${WALL.map((v) => 
     add(metal, frames, 'marker frames', true).receiveShadow = false;
     add(lume, glow, 'marker lume').receiveShadow = false;
 
-    const wall = steel(F, plan, texture(engraving())), before = wall.onBeforeCompile;
+    const wall = steel(F, plan, texture(engraving(renderer.capabilities.maxTextureSize))), before = wall.onBeforeCompile;
     wall.onBeforeCompile = (s, r) => { before(s, r); s.vertexShader = `varying vec2 vCell;\n${s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCell = uv;')}`; };
     add(rehautGeometry(), wall, 'rehaut').receiveShadow = false;
     const pale = F.rehaut.clone();          // satin and pale: 205 to 218 on F

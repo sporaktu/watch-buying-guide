@@ -327,6 +327,7 @@ export default (size) => {
    * rounded face would look, at the eye and a little toward 12 and to one side, and never falls below a floor. It is as strong as the room and
    * goes out with it at night; `gain` gives back what the display case divides its rooms by (kit/display.js, GAIN), known by
    * the material wearing another room than its own. In the case the lamps add a faint glint along the prongs, held down.
+   * On the wrist (kit/wrist.js, whose room is in the scene only then) the rooms are at full strength and the clasp hangs in the shade: half.
    */
   function coronetSteel(from, room, axes, gold) {
     const m = from.clone(), own = room.texture, gain = { value: 1 }, before = from.onBeforeCompile, key = from.customProgramCacheKey();
@@ -366,7 +367,7 @@ export default (size) => {
       if (gold) before.call(m, sh, r);   // finish.js's curve from steel to gold, laid over it
     };
     m.customProgramCacheKey = () => `explorer clasp coronet ${size.over ? size.over.across : 0} ${key}`;
-    return { material: m, watch: (renderer, scene, camera, geometry, worn) => { gain.value = worn.envMap === own ? 1 : 8; } };
+    return { material: m, watch: (renderer, scene, camera, geometry, worn) => { gain.value = worn.envMap === own ? 1 : scene.children.some((o) => o.name === 'wrist room') ? 0.5 : 8; } };
   }
 
   /**
