@@ -2,12 +2,12 @@
 // (Worn & Wound 03, 40 px/mm), the fine one and the name from the clasp (Worn & Wound 02, 45 px/mm). Plain data and
 // maths, no three.js. x to the right, y up.
 
-const both = (half) => [...half, ...half.map(([x, y]) => [-x, -y])];   // the logo is the same upside down
+const both = (half) => [...half, ...half.map(([x, y, r]) => [-x, -y, r])];   // the logo is the same upside down
 /** The logo's outline about its centre, mm at the size it has on the dial (bold) and on the clasp (fine). One closed loop. */
 export const LOGO = {
   bold: both([[-0.71, 1.5, 0.12], [-1.66, 0.04, 0.12], [-0.83, -1.49, 0.12], [-0.35, -1.48, 0.05], [-0.52, -1.11, 0.05], [-0.17, -0.37, 0.05], [-0.45, -0.13, 0.06], [-0.81, -0.64, 0.04], [-1.15, 0.03, 0.05], [-0.71, 0.79, 0.04]]),
   fine: both([[-0.81, 1.5, 0.12], [-1.74, 0, 0.12], [-0.88, -1.48, 0.12], [-0.54, -1.47, 0.04], [-0.66, -1.21, 0.05], [-0.34, -0.6, 0.05], [-0.52, -0.28, 0.05], [-0.9, -0.83, 0.05], [-1.41, 0, 0.05], [-0.81, 0.92, 0.04]]),
-};   // [x, y, corner radius]: give it to the kit's roundPoly(points, 0, 4); clockwise as listed
+};   // [x, y, corner radius]: give it to the kit's roundPoly(points, 0, 4); anticlockwise as listed
 
 const arc = (cx, cy, r, a0, a1, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; });
 const h = 0.074;   // half a stroke, in cap heights: every letter is a line 0.148 wide with round ends
