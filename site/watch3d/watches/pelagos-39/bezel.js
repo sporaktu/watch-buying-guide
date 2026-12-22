@@ -8,9 +8,9 @@ import { D, SCALE, insertZ } from './dims.js';
 
 const PITCH = TAU / D.bezelTeeth;
 
-// The notches. NOT IN DIMS: their width (0.68 of the 0.975 pitch), the chamfer they run out through, and their foot.
+// The notches. NOT IN DIMS: their width (0.8 of the 0.975 pitch), the chamfer they run out through, and their foot.
 const NOTCH = {
-  half: 0.33,           // half the opening at bezelR, mm along the edge
+  half: 0.39,           // half the opening at bezelR, mm along the edge: the lands between are 0.2 wide
   rootR: 0.1,           // radius of the rounded floor
   shelf: 0.1,           // the foot falls this much from the floor out to the skirt...
   scallop: 0.3,         // ...and is a round scallop, this much lower in the middle than at the sides
@@ -90,7 +90,8 @@ function ring() {
     const n = [-2 * s * NOTCH.scallop / side[0][0] ** 2, NOTCH.shelf / depth, 1], l = Math.hypot(...n);
     return at(mid + s / R, r, footZ(r, s), n[0] / l, n[1] / l, n[2] / l, shade(r) * 0.9);
   };
-  const shade = r => 0.3 + 0.7 * Math.min(1, Math.max(0, (r - D.bezelRootR) / depth)) ** 0.8;
+  // The walls are blasted and dark in the photographs, and only their outer edge catches the light.
+  const shade = r => { const t = Math.min(1, Math.max(0, (r - D.bezelRootR) / depth)); return 0.16 + 0.3 * t + 0.3 * t ** 8; };
   const w = side[0][0] / R;                       // the land's edge, as an angle from the notch's middle
 
   // Rings of plain section, inside the notches' reach or below them: [r0, z0, r1, z1, normal out, normal up, shade].
