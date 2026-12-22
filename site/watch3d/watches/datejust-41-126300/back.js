@@ -63,13 +63,13 @@ function cutParts() {
   const gutters = sheets(), cone = sheets(), pitch = TAU / GUTTERS, half = (1 - LAND) / 2, wide = pitch * (D.backFluteR0 + D.backFluteR1) / 2;
   const depth = (x) => DEEP * Math.max(0, 1 - (x / half) ** 2), lean = (x) => 2 * DEEP * x / (half * half) / wide;   // x: a share of the spacing from the middle
   const at = (s, d, a) => around([D.backFluteR0 + ALONG[0] * s - OUT[0] * d, D.backFluteZ + ALONG[1] * s - OUT[1] * d], a);
-  const hollow = [-1, -0.7, -0.35, 0, 0.35, 0.7, 1].map(t => t * half), land = [-1, -0.45, 0.45, 1];
-  // darker toward its floor, most of all at the foot, which K shows as a row of dark arches, and where it dives under the step
-  const shade = (d, t) => (1 - (0.8 - 0.4 * t) * d / DEEP) * (1 - 0.45 * Math.max(0, t - 0.7) / 0.3);
+  const hollow = [-1, -0.8, -0.54, -0.27, 0, 0.27, 0.54, 0.8, 1].map(t => t * half), land = [-1, -0.45, 0.45, 1];
+  // darker toward its floor, and dark at both ends, where K shows a row of small black arches: the foot and under the step
+  const shade = (d, t) => (1 - 0.4 * d / DEEP) * (t === 0 ? 0.12 : t === 1 ? 0.2 : 1);
   for (let k = 0; k < GUTTERS; k++) {
     const mid = k * pitch;
     // the gutter's middle leans neither way; its walls face in toward it
-    gutters.add([0, 0.35, 0.7, 1].map(t => hollow.map((x) => {
+    gutters.add([0, 0.14, 0.74, 1].map(t => hollow.map((x) => {
       const d = depth(x), s = -runOut(d) + (RUN + 0.12 + runOut(d)) * t, a = mid + x * pitch;
       return { p: at(s, d, a), n: turn(OUT, -lean(x), a), g: shade(d, t) };
     })));
@@ -83,7 +83,7 @@ function cutParts() {
       const a = mid + x * pitch, d = x > half ? 0 : depth(x), r1 = D.backFluteR0 - OUT[0] * d - ALONG[0] * runOut(d);
       const r = [D.backFlatR, D.backFlatR + EDGE, r1 - 0.03, r1][i], z = D.backZ + (r - D.backFlatR) * CONE[1] / CONE[0];
       const n = i === 0 ? unit([CONE_OUT[0] * 0.5, -1]) : i === 3 ? blend(CONE_OUT, OUT, 0.35) : CONE_OUT;
-      return { p: around([r, z], a), n: turn(n, 0, a), g: 1 };
+      return { p: around([r, z], a), n: turn(n, 0, a), g: i === 3 && d > 0 ? 0.3 : 1 };
     })));
   }
   return { gutters: gutters.geometry(), cone: cone.geometry() };
@@ -109,7 +109,7 @@ export async function buildBack({ M, F, report }) {
 
   add(disc(), M.brushed, 'case back, disc');
   add(ring, M.brushed, 'case back, ring');
-  add(merge([cone, plain(edges)]), F.caseAO, 'case back, polished cone and edges');
+  add(merge([cone, graded(edges, (r) => r > R - 0.1 ? 0.1 : 1)]), F.caseAO, 'case back, polished cone and edges');
   add(gutters, F.caseAO, 'case back, gutters');
   // closes the case from behind the dial
   add(lathe([[[15.45, 0.35], [15.45, 5]], [[15.45, 5], [0, 5]], [[0, 0.35], [15.45, 0.35]]], { segs: 96 }), M.dark, 'dark drum behind the dial');
@@ -122,8 +122,10 @@ export async function buildBack({ M, F, report }) {
   return { group };
 }
 
-/** White vertex colours, for a face that shares a mesh with shaded ones. */
-function plain(g) {
-  g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(1), 3));
+/** Greys by radius, for a face that shares a mesh with shaded ones: K has a dark line between the ring and the case. */
+function graded(g, light) {
+  const p = g.attributes.position, c = [];
+  for (let i = 0; i < p.count; i++) { const v = light(Math.hypot(p.getX(i), p.getY(i))); c.push(v, v, v); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
   return g;
 }
