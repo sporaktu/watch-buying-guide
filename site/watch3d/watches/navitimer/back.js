@@ -1,4 +1,4 @@
-// Case back: a screwed steel ring with the real back's wording and wrench notches, a flat sapphire window, and the
+// Case back: a screwed steel ring with the real back's wording and twelve flats for the wrench, a flat sapphire window, and the
 // Manufacture Calibre B01 behind it (movement.js).
 // Everything here is built facing +Z in a group turned half a turn about Y, so that it faces the
 // wrist and its lettering reads the right way round from behind.
@@ -11,7 +11,7 @@ import { buildMovement } from './movement.js';
 const DEPTH = -D.backZ;          // 2.0 mm from the mid-case to the lowest point of the back
 const BAND = [13.3, 17.0];       // engraved band, inner and outer radius
 const RING_HALF = 18;            // half-extent of the engraving texture, mm
-const NOTCHES = 6;
+const FLATS = 12;                // [P] counted on aBlogtoWatch's and Fratello's pictures of the back
 
 const mesh = (geo, mat, name) => { const m = new THREE.Mesh(geo, mat); m.name = name; return m; };
 const texture = (canvas, srgb, aniso) => {
@@ -26,8 +26,8 @@ const texture = (canvas, srgb, aniso) => {
 
 /**
  * Engraved wording, as on the AB0139's back: the reference and water resistance at 12, the chronometer line down
- * the 3 o'clock side and the origin down the 9 o'clock side, every letter's top toward the glass. The real back
- * also carries a serial number at 6 and a small winged mark near 5, which are left off.
+ * the 3 o'clock side and the origin down the 9 o'clock side, every letter's top toward the glass. Two small jets fly
+ * clockwise after the chronometer line. The real back also carries a serial number at 6: each watch's own, so left off.
  * Each line: the text, the clock angle of its middle as seen from behind, and the degrees of band it fills.
  */
 const ENGRAVING = {
@@ -37,6 +37,9 @@ const ENGRAVING = {
 };
 const LINES = [['top', 0, 40], ['right', 86, 88], ['left', 268, 95]];
 const CAP = 1.15;                // height of the capitals, mm
+/** One jet, nose along +X, and where the two fly: [clock angle, radius, degrees off the ring's own direction] [P: aBlogtoWatch's back]. */
+const JET = [[0.62, 0], [0.22, 0.08], [-0.12, 0.5], [-0.32, 0.5], [-0.18, 0.1], [-0.42, 0.2], [-0.5, 0.2], [-0.44, 0], [-0.5, -0.2], [-0.42, -0.2], [-0.18, -0.1], [-0.32, -0.5], [-0.12, -0.5], [0.22, -0.08]];
+const JETS = [[143.5, 15.5, 6], [145.4, 14.75, 6]];
 
 /**
  * The kit's mmCanvas (millimetres from the centre, +Y up), but drawn by the processor: a canvas kept on the
@@ -67,6 +70,12 @@ function engraving(aniso) {
       }
     }
     x.fillStyle = cut;
+    for (const [at, far, lean] of JETS) {
+      const a = at * DEG, dir = -a - lean * DEG, c = Math.cos(dir), s = Math.sin(dir);   // clockwise along the ring
+      x.beginPath();
+      JET.forEach(([f, w], i) => x[i ? 'lineTo' : 'moveTo'](far * Math.sin(a) + f * c - w * s, far * Math.cos(a) + f * s + w * c));
+      x.closePath(); x.fill();
+    }
     for (const [key, at, span] of LINES) arcLetters(x, ENGRAVING[key], r, at, CAP, { weight: 500, inward: true, fit: span * DEG * r });
     return c;
   };
@@ -78,20 +87,19 @@ function engraving(aniso) {
 
 function ring(M, aniso) {
   const out = [];
-  // notches for the case back wrench, cut into the wall and its chamfer
-  const notch = (r, z, phi) => {
-    const step = TAU / NOTCHES;
-    const d = Math.abs(((phi + step / 2) % step + step) % step - step / 2) / DEG;   // degrees from the nearest notch
-    const k = 1 - Math.min(1, Math.max(0, (d - 3.4) / 0.9));
-    return [r - 0.62 * k * Math.min(1, Math.max(0, (z - 0.06) / 0.1)), z];
+  // twelve flats for the case back wrench: the round outline cut off by a twelve-sided one, a little inside it
+  const step = TAU / FLATS;
+  const flat = (r, z, phi) => {
+    const off = ((phi % step) + step) % step - step / 2, k = Math.min(1, Math.max(0, (z - 0.06) / 0.1));
+    return [r - k * Math.max(0, r - 17.02 / Math.cos(off)), z];
   };
-  const wall = lathe([[[D.backR, -0.03], [D.backR, 0.7]]], { segs: 360, mod: notch });
+  const wall = lathe([[[D.backR, -0.03], [D.backR, 0.7]]], { segs: 360, mod: flat });
   const chamfer = lathe([
     [[D.backR, 0.7], [BAND[1], 1.1]],
     [[BAND[0], 1.86], [BAND[0] - 0.32, DEPTH]],
     [[BAND[0] - 0.32, DEPTH], [D.windowR, DEPTH]],
     [[D.windowR, DEPTH], [D.windowR, 0.9]],
-  ], { segs: 360, mod: (r, z, phi) => (r > BAND[1] - 0.01 ? notch(r, z, phi) : [r, z]) });
+  ], { segs: 360, mod: (r, z, phi) => (r > BAND[1] - 0.01 ? flat(r, z, phi) : [r, z]) });
   out.push(mesh(wall, M.brushed, 'case back wall'), mesh(chamfer, M.polished, 'case back bevels'));
 
   const tex = engraving(aniso);
@@ -124,6 +132,6 @@ export function buildBack({ M, report, frozen = false }) {
   // parts follow the stopwatch (`chrono`, from the hands).
   const tick = (date, dt, camera, chrono) => works.tick(date, dt, camera, chrono);
 
-  report.back = { engraving: ENGRAVING, notches: NOTCHES, movement: works.text };
+  report.back = { engraving: ENGRAVING, flats: FLATS, movement: works.text };
   return { group, tick, rotor: works.rotor };
 }
