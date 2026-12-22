@@ -22,7 +22,7 @@ const BY = {
 const BASIS = { asking: 'asking', sold: 'sold for' };
 
 const month = (date) => `${MONTHS[+date.slice(5, 7) - 1]} ${date.slice(0, 4)}`;
-const coins = (n, currency) => (SIGN[currency || 'USD'] || `${currency} `) + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+const coins = (n, currency) => (SIGN[currency || 'USD'] || `${currency} `) + n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
 const money = (e) => coins(e.amount, e.currency);
 
 /** An entry in as few words as say it: "$8,950", "Price on request", "Discontinued, was $6,450 (2025)". */

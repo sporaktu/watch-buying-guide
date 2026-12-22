@@ -35,10 +35,30 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
- "black-bay-58-gmt": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
- "black-bay-chrono": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
- "black-bay-one-41": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
- "black-bay-pro-opaline": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+ "black-bay-58-gmt": {
+  "amount": 5525, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260811174343/https://www.tudorwatch.com/en/watches/black-bay-58/m7939g1a0nru-0001", "date": "2026-08-11",
+  "market": [
+   {"grey": {"low": 4690, "high": 5060, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}, "used": {"low": 4595, "high": 5095, "basis": "asking", "count": 5, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/tudor/black-bay-58-gmt-stainless-steel-black-bracelet/ref-m7939g1a0nru-0001/id-35464", "date": "2026-12-22"}}
+  ]
+ },
+ "black-bay-chrono": {
+  "amount": 7000, "by": "dealer", "source": "Betteridge", "url": "https://www.betteridge.com/TUDOR-Black-Bay-Chrono-Flamingo-Blue-Manufacture-Calibre-MT5813-COSC-41mm-steel-case-M79360N+0024/p/17771074", "date": "2026-12-22",
+  "market": [
+   {"grey": {"low": 9000, "high": 10150, "basis": "asking", "count": 4, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}, "used": {"low": 9580, "high": 12450, "basis": "asking", "count": 6, "source": "Bezel and The 1916 Company", "url": "https://shop.getbezel.com/watches/tudor/black-bay-chrono-turquoise-bracelet/ref-m79360n-0024/id-38829", "date": "2026-12-22"}}
+  ]
+ },
+ "black-bay-one-41": {
+  "amount": 4825, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260105025601/https://www.tudorwatch.com/en/watches/black-bay-one/m79680-0002", "date": "2026-01-05",
+  "market": [
+   {"grey": {"low": 4199, "high": 4625, "basis": "asking", "count": 2, "source": "NYC Watcher and Seth and Co", "url": "https://nycwatcher.com/products/tudor-black-bay-41-41-mm-steel-blue-dial-m79680-0002", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "black-bay-pro-opaline": {
+  "amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16",
+  "market": [
+   {"grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
+  ]
+ },
  "casio-a1000d": {
   "state": "unknown", "note": "Casio does not list this reference in the US, and no authorized dealer or press price was found.", "date": "2026-12-22",
   "market": [
@@ -52,7 +72,12 @@
   ]
  },
  "datejust-126233": {"same": "datejust-36-126233"},
- "datejust-36-126233": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+ "datejust-36-126233": {
+  "amount": 17600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260315073702/https://www.rolex.com/en-us/watches/datejust/m126233-0017", "date": "2026-03-15",
+  "market": [
+   {"grey": {"low": 18850, "high": 24021, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.jomashop.com/rolex-datejust-36-automatic-diamond-champagne-dial-watch-126233-0033.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
  "datejust-41-126300": {
   "versions": {
    "126300-0005": {"amount": 8950, "by": "maker", "source": "Rolex", "url": "https://www.rolex.com/en-us/watches/datejust/m126300-0005", "date": "2026-12-21"},
@@ -169,7 +194,17 @@
    "126331-0024": {"amount": 18200, "by": "maker", "source": "Rolex", "url": "https://www.rolex.com/en-us/watches/datejust/m126331-0024", "date": "2026-12-21"},
    "126331-0025": {"amount": 17550, "by": "maker", "source": "Rolex", "url": "https://www.rolex.com/en-us/watches/datejust/m126331-0025", "date": "2026-12-21"},
    "126331-0026": {"amount": 18200, "by": "maker", "source": "Rolex", "url": "https://www.rolex.com/en-us/watches/datejust/m126331-0026", "date": "2026-12-21"}
-  }
+  },
+  "market": [
+   {"for": "the 126300 (steel, smooth bezel) on the Oyster bracelet", "match": {"material": "steel", "bezel": "smooth", "bracelet": "oyster"}, "grey": {"low": 10450, "high": 11950, "basis": "asking", "count": 7, "source": "Jomashop and Ermitage Jewelers", "url": "https://www.jomashop.com/rolex-datejust-41-watch-126300wro.html", "date": "2026-12-22"}, "used": {"low": 9305, "high": 13380, "basis": "asking", "count": 13, "source": "SwissWatchExpo, on either bracelet", "url": "https://www.swisswatchexpo.com/watches/rolex/datejust-ii/126300/", "date": "2026-12-22"}},
+   {"for": "the 126300 (steel, smooth bezel) on the Jubilee bracelet", "match": {"material": "steel", "bezel": "smooth", "bracelet": "jubilee"}, "grey": {"low": 11950, "high": 13875, "basis": "asking", "count": 4, "source": "Ermitage Jewelers, Jomashop and DavidSW", "url": "https://ermitagejewelers.com/watches/Rolex/Datejust-41", "date": "2026-12-22"}, "used": {"low": 9305, "high": 13380, "basis": "asking", "count": 13, "source": "SwissWatchExpo, on either bracelet", "url": "https://www.swisswatchexpo.com/watches/rolex/datejust-ii/126300/", "date": "2026-12-22"}},
+   {"for": "the 126334 (steel, fluted bezel) on the Oyster bracelet", "match": {"material": "white", "bezel": "fluted", "bracelet": "oyster"}, "grey": {"low": 13650, "high": 16150, "basis": "asking", "count": 4, "source": "Jomashop", "url": "https://www.jomashop.com/rolex-datejust-41-watch-126334wro.html", "date": "2026-12-22"}, "used": {"low": 13475, "high": 16870, "basis": "asking", "count": 14, "source": "SwissWatchExpo, on either bracelet", "url": "https://www.swisswatchexpo.com/watches/rolex/datejust-ii/126334/", "date": "2026-12-22"}},
+   {"for": "the 126334 (steel, fluted bezel) on the Jubilee bracelet", "match": {"material": "white", "bezel": "fluted", "bracelet": "jubilee"}, "grey": {"low": 15750, "high": 15950, "basis": "asking", "count": 3, "source": "Jomashop and Ermitage Jewelers", "url": "https://www.jomashop.com/rolex-datejust-watch-126334-blrj.html", "date": "2026-12-22"}, "used": {"low": 13475, "high": 16870, "basis": "asking", "count": 14, "source": "SwissWatchExpo, on either bracelet", "url": "https://www.swisswatchexpo.com/watches/rolex/datejust-ii/126334/", "date": "2026-12-22"}},
+   {"for": "the 126303 (steel and yellow gold, smooth bezel), on either bracelet", "match": {"material": "yellow", "bezel": "smooth"}, "grey": {"low": 14590, "high": 19650, "basis": "asking", "count": 4, "source": "Ermitage Jewelers and Jomashop", "url": "https://www.jomashop.com/rolex-watch-126303bksj.html", "date": "2026-12-22"}, "used": {"low": 13795, "high": 18975, "basis": "asking", "count": 4, "source": "Bob's Watches and DavidSW", "url": "https://www.bobswatches.com/pre-owned-rolex-datejust-41-ref-126303-steel-and-18k-yellow-gold.html", "date": "2026-12-22"}},
+   {"for": "the 126333 (steel and yellow gold, fluted bezel), on either bracelet", "match": {"material": "yellow", "bezel": "fluted"}, "grey": {"low": 17950, "high": 19650, "basis": "asking", "count": 3, "source": "Jomashop", "url": "https://www.jomashop.com/rolex-watch-126333ssj.html", "date": "2026-12-22"}, "used": {"low": 14350, "high": 18615, "basis": "asking", "count": 11, "source": "SwissWatchExpo", "url": "https://www.swisswatchexpo.com/watches/rolex/datejust-ii/126333/", "date": "2026-12-22"}},
+   {"for": "the 126301 (steel and Everose gold, smooth bezel), on either bracelet", "match": {"material": "everose", "bezel": "smooth"}, "grey": {"low": 16450, "high": 19550, "basis": "asking", "count": 4, "source": "Jomashop", "url": "https://www.jomashop.com/rolex-watch-126301chso.html", "date": "2026-12-22"}, "used": {"low": 15295, "high": 16295, "basis": "asking", "count": 4, "source": "Bob's Watches", "url": "https://www.bobswatches.com/rolex/datejust-steel_and_rose_gold", "date": "2026-12-22"}},
+   {"for": "the 126331 (steel and Everose gold, fluted bezel), on either bracelet", "match": {"material": "everose", "bezel": "fluted"}, "grey": {"low": 17995, "high": 20000, "basis": "asking", "count": 3, "source": "Jomashop", "url": "https://www.jomashop.com/rolex-watch-126331chso.html", "date": "2026-12-22"}, "used": {"low": 16495, "high": 19995, "basis": "asking", "count": 3, "source": "Bob's Watches", "url": "https://www.bobswatches.com/pre-owned-two-tone-rolex-datejust-41-ref-126331-wimbledon-dial.html", "date": "2026-12-22"}}
+  ]
  },
  "doxa-sub-300-aquamarine": {
   "amount": 2890, "by": "archive", "source": "Doxa", "url": "https://web.archive.org/web/20261015005731id_/https://doxawatches.com/products/sub-300-aquamarine", "date": "2026-10-15",
@@ -177,8 +212,18 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403); Belmont Watches 429; EveryWatch login wall; watchuseek redirects to a bot paywall (not followed). Search summaries (not opened) suggest listings exist."}}
   ]
  },
- "explorer": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
- "explorer-ii-226570": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+ "explorer": {
+  "amount": 7900, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261111064940/https://www.rolex.com/en-us/watches/explorer/m124270-0001", "date": "2026-11-11",
+  "market": [
+   {"grey": {"low": 9420, "high": 11875, "basis": "asking", "count": 3, "source": "Chronext, Jomashop and DavidSW", "url": "https://www.chronext.com/rolex/explorer/124270/V1098746", "date": "2026-12-22"}, "used": {"low": 8430, "high": 9495, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.swisswatchexpo.com/watches/rolex/explorer/", "date": "2026-12-22"}}
+  ]
+ },
+ "explorer-ii-226570": {
+  "amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260928131230/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001", "date": "2026-09-28",
+  "market": [
+   {"grey": {"low": 13850, "high": 15875, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-eexplorer-ii-automatic-chronometer-white-dial-mens-watch-226570wso.html", "date": "2026-12-22"}, "used": {"low": 13395, "high": 13865, "basis": "asking", "count": 5, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/rolex/explorer-mens-stainless_steel", "date": "2026-12-22"}}
+  ]
+ },
  "farer-pembroke-iii": {
   "versions": {
    "sailcloth": {"amount": 1195, "by": "press", "source": "Time+Tide", "url": "https://timeandtidewatches.com/farer-field-watch-series-iii-introducing-2/", "date": "2026-11-19", "note": "It comes with the sailcloth strap and a second strap of your choice."},
@@ -217,8 +262,18 @@
    {"grey": {"low": 9480, "high": 9480, "basis": "asking", "count": 1, "source": "Prestige Time", "url": "https://www.prestigetime.com/Glashutte-Original-SeaQ-Automatic-1-39-11-09-61-70-Sapphire-Crystal-Back.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
- "gmt-master-ii": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
- "gmt-master-ii-126720vtnr": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+ "gmt-master-ii": {
+  "state": "discontinued", "amount": 11300, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20251010133239/https://www.rolex.com/en-us/watches/gmt-master-ii/m126710blro-0001", "date": "2025-10-10", "year": 2025, "note": "That is Rolex’s price of October 2025, the last one found.",
+  "market": [
+   {"grey": {"low": 30500, "high": 31875, "basis": "asking", "count": 2, "source": "DavidSW and Jomashop", "url": "https://davidsw.com/shop/watch/rolex/rolex-126710blro-gmt-master-ii-on-jubilee-new-old-stock-7/", "date": "2026-12-22"}, "used": {"low": 23995, "high": 27875, "basis": "asking", "count": 15, "source": "Bezel, Bob's Watches, SwissWatchExpo and DavidSW", "url": "https://shop.getbezel.com/watches/rolex/gmt-master-ii-%22pepsi%22-jubilee/ref-126710blro-0001/id-87", "date": "2026-12-22"}}
+  ]
+ },
+ "gmt-master-ii-126720vtnr": {
+  "amount": 12300, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260906050856/https://www.rolex.com/en-us/watches/gmt-master-ii/m126720vtnr-0001", "date": "2026-09-06",
+  "market": [
+   {"grey": {"low": 16850, "high": 20375, "basis": "asking", "count": 4, "source": "Jomashop, DavidSW and Nashville Watch", "url": "https://www.jomashop.com/rolex-gmt-master-ii-black-dial-unisex-watch-m126720vtnr-0001.html", "date": "2026-12-22"}, "used": {"low": 16355, "high": 18295, "basis": "asking", "count": 6, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.swisswatchexpo.com/watches/rolex/gmtmaster/", "date": "2026-12-22"}}
+  ]
+ },
  "grand-seiko-snowflake": {
   "amount": 6900, "by": "maker", "source": "Grand Seiko", "url": "https://www.grand-seiko.com/us-en/collections/sbga211g", "date": "2026-12-22",
   "market": [
@@ -250,13 +305,13 @@
   ]
  },
  "jlc-master-control-chronograph-calendar": {
-  "amount": 21300, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20260516152347/https://www.jaeger-lecoultre.com/us-en/watches/master-control/master-control-chronograph-calendar-stainless-steel-q4138130", "date": "2026-05-16", "note": "That is an older figure, and it may be higher now.",
+  "amount": 22400, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261122161136/https://www.jaeger-lecoultre.com/us-en/watches/master-control", "date": "2026-11-22",
   "market": [
    {"grey": {"low": 19040, "high": 19040, "basis": "asking", "count": 1, "source": "Alan Furman", "url": "https://alanfurman.com/product-category/jaeger-lecoultre/master-control/", "date": "2026-12-22"}, "used": {"low": 14250, "high": 17450, "basis": "asking", "source": "Luxury Bazaar, for every dial of the Q4138", "url": "https://www.luxurybazaar.com/brands/jaeger-LeCoultre/", "date": "2026-12-22"}}
   ]
  },
  "jlc-master-control-chronometre-date": {
-  "amount": 14200, "by": "press", "source": "Monochrome", "url": "https://monochrome-watches.com/jaeger-lecoultre-master-control-chronometre-date-luxury-sports-watch-integrated-bracelet-review-price/", "date": "2026-11-25",
+  "amount": 14200, "by": "archive", "source": "Jaeger-LeCoultre", "url": "https://web.archive.org/web/20261122161136/https://www.jaeger-lecoultre.com/us-en/watches/master-control", "date": "2026-11-22",
   "market": [
    {"grey": {"low": 12070, "high": 12070, "basis": "asking", "count": 1, "source": "Alan Furman", "url": "https://alanfurman.com/product/jaeger-lecoultre-master-control-chronometre-date-ref-q4158120/", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
@@ -278,7 +333,7 @@
   ]
  },
  "octo-finissimo": {
-  "amount": 14100, "by": "dealer", "source": "Westime", "url": "https://westime.com/catalog/watches/bulgari/octo-finissimo-watch-103297", "date": "2026-12-22",
+  "amount": 14100, "by": "dealer", "source": "Feldmar Watch Company", "url": "https://feldmarwatch.com/product/bulgari/octo/octo-octo-finissimo-4/", "date": "2026-12-22",
   "market": [
    {"grey": {"low": 9870, "high": 10195, "basis": "asking", "count": 2, "source": "Jomashop and Bezel", "url": "https://www.jomashop.com/bvlgari-octo-finissimo-automatic-black-dial-mens-watch-103297.html", "date": "2026-12-22"}, "used": {"low": 9610, "high": 9610, "basis": "asking", "count": 1, "source": "Bezel", "url": "https://shop.getbezel.com/watches/bvlgari/octo-finissimo-100m-stainless-steel-black-bracelet/ref-103297/id-4896", "date": "2026-12-22"}}
   ]
@@ -300,10 +355,20 @@
   ]
  },
  "oyster-perpetual-124300": {"same": "oyster-perpetual-41-opus56"},
- "oyster-perpetual-41-opus56": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+ "oyster-perpetual-41-opus56": {
+  "state": "discontinued", "amount": 6500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20250319162046/https://www.rolex.com/en-us/watches/oyster-perpetual/m124300-0001", "date": "2025-03-19", "year": 2025, "note": "Read on the silver dial’s page, of the same reference.",
+  "market": [
+   {"grey": {"low": 10250, "high": 12675, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-oyster-perpetual-41-automatic-green-dial-mens-watch-124300gnso.html", "date": "2026-12-22"}, "used": {"low": 10065, "high": 11795, "basis": "asking", "count": 11, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/rolex/oyster-perpetual-41-green/ref-124300-0005/id-1564", "date": "2026-12-22"}}
+  ]
+ },
  "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-41-opus56"},
  "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-41-opus56"},
- "pelagos-39": {"state": "unknown", "note": "The bracelet and the rubber strap both come with the watch.", "date": "2026-12-22", "every": "the bracelet and the rubber strap come with the watch"},
+ "pelagos-39": {
+  "amount": 5625, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260918114458/https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001", "date": "2026-09-18", "every": "the bracelet and the rubber strap come with the watch", "note": "The bracelet and the rubber strap both come with the watch.",
+  "market": [
+   {"grey": {"low": 5062.5, "high": 5062.5, "basis": "asking", "count": 1, "source": "Jomashop", "url": "https://www.jomashop.com/tudor-pelagos-black-dial-unisex-watch-25407n-0001.html", "date": "2026-12-22"}, "used": {"low": 4295, "high": 4495, "basis": "asking", "count": 3, "source": "Bob's Watches", "url": "https://www.bobswatches.com/tudor/pre-owned-tudor-pelagos-39-titanium-ref-25407n-black-dial.html", "date": "2026-12-22"}}
+  ]
+ },
  "portugieser-automatic-42": {
   "versions": {
    "IW501702": {"amount": 14400, "by": "dealer", "source": "Feldmar Watch Company", "url": "https://feldmarwatch.com/product/iwc/portugieser/portugieser-automatic-42/", "date": "2026-12-22"},
@@ -325,9 +390,12 @@
  },
  "ranger-79950": {
   "versions": {
-   "steel": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
-   "fabric": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"}
-  }
+   "steel": {"amount": 3900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260115205932/https://www.tudorwatch.com/en/watches/ranger/m79950-0008", "date": "2026-01-15"},
+   "fabric": {"amount": 3550, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260115205904/https://www.tudorwatch.com/en/watches/ranger/m79950-0011", "date": "2026-01-15"}
+  },
+  "market": [
+   {"for": "the steel bracelet", "match": {"strap": "steel"}, "grey": {"low": 3695, "high": 4110, "basis": "asking", "count": 6, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/ranger-39-steel-dune-white-arabic-bracelet/ref-m79950-0008/id-44631", "date": "2026-12-22"}, "used": {"low": 3750, "high": 3850, "basis": "asking", "count": 3, "source": "Bezel and TNS Diamonds", "url": "https://shop.getbezel.com/watches/tudor/ranger-39-steel-dune-white-arabic-bracelet/ref-m79950-0008/id-44631", "date": "2026-12-22"}}
+  ]
  },
  "royal-oak-jumbo": {
   "amount": 40100, "by": "maker", "source": "Audemars Piguet", "url": "https://www.audemarspiguet.com/us/en/watch-collection/royal-oak/16202ST.OO.1240ST.02", "date": "2026-12-22",
@@ -377,7 +445,12 @@
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403). Limited 500, released 2026."}}
   ]
  },
- "tudor-royal-gold": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+ "tudor-royal-gold": {
+  "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
+  "market": [
+   {"grey": {"low": 5500, "high": 6325, "basis": "asking", "count": 2, "source": "Jomashop and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
  "ug-polerouter": {
   "amount": 18400, "by": "maker", "source": "Universal Genève", "url": "https://www.universalgeneve.com/us-en/watches/polerouter/the-polerouter-date/UGPO002/", "date": "2026-12-22",
   "market": [
@@ -390,5 +463,10 @@
    {"grey": {"low": 39100, "high": 44940, "basis": "asking", "count": 3, "source": "Jomashop and Bezel", "url": "https://shop.getbezel.com/watches/vacheron-constantin/overseas-steel-blue/ref-4520v-210a-b128/id-32017", "date": "2026-12-22"}, "used": {"low": 38470, "high": 40900, "basis": "asking", "count": 5, "source": "Bezel", "url": "https://shop.getbezel.com/watches/vacheron-constantin/overseas-steel-blue/ref-4520v-210a-b128/id-32017", "date": "2026-12-22"}}
   ]
  },
- "yacht-master": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"}
+ "yacht-master": {
+  "amount": 13200, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260311220152/https://www.rolex.com/en-us/watches/yacht-master/m126622-0001", "date": "2026-03-11",
+  "market": [
+   {"grey": {"low": 16150, "high": 18975, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-yacht-master-40-watch-126622rso.html", "date": "2026-12-22"}, "used": {"low": 13995, "high": 15495, "basis": "asking", "count": 3, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/used-platinum-bezel-rolex-yacht-master-40-slate-dial-ref-126622.html", "date": "2026-12-22"}}
+  ]
+ }
 }
