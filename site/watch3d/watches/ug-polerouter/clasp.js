@@ -23,7 +23,7 @@ const REACH = 17.3;         // [R] the far hinge from the middle: half the block
 const HINGE = 1.1;          // [E] an arm's own hinge in the end piece. The arms read 18 long; here they are REACH - HINGE = 16.2, so the two halves' hinges clear each other
 const ARM = [4.98, 6.12];   // [R] 12.2 over both arms; each 1.1 wide
 const THICK = 1.1;          // [R] an arm's thickness
-const LAYER = -1.83;        // [E] middle of the folded wing: 0.08 under the links' wrist side
+const LAYER = -1.87;        // [E] middle of the folded wing: 0.12 under the links' wrist side, 0.08 at the closest on the curve
 const HINGE_V = -0.75;      // [E] the arms rise into the end piece's recess, over the tabs' necks, to a hinge at this level
 const RISE = [2.4, 4.7];    // [E] between these distances from the middle
 const FRAME = { x: 4.72, rail: 1.05, near: 1.4, far: 0.9, r: 0.5, arch: 1.6 };   // [R] 9.4 wide, arched inside its ends. [E] the cross-pieces
@@ -172,15 +172,15 @@ function rows(path, into) {
 /** The dark behind the rows: the bracelet's own closed tube carried on, 0.02 inside it where they overlap, and a dark block in each seam, out to the edge. */
 function darkness(put, into, S, END) {
   const X = bandWidth(S) / 2 - 0.17, top = UP - 0.64, low = -0.48;
-  const k = new Skin(put), ss = [S - 0.05, ...range(S, END, 10)], sect = [[-X, top], [X, top], [X, low], [-X, low]], nor = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  const k = new Skin(put), ss = [S - 0.05, ...range(S, END + 0.02, 10)], sect = [[-X, top], [X, top], [X, low], [-X, low]], nor = [[0, 1], [1, 0], [0, -1], [-1, 0]];
   for (let j = 0; j < 4; j++) {
     const [a, b] = [sect[j], sect[(j + 1) % 4]], id = ss.map(s => [a, b].map(q => k.add([q[0], s, q[1]], [nor[j][0], 0, nor[j][1]], s, q[0] + q[1], j ? 0.12 : 0.3)));
     for (let i = 1; i < ss.length; i++) k.quad(id[i - 1][0], id[i][0], id[i][1], id[i - 1][1]);
   }
   into.side.push(k.geometry());
-  const half = bandWidth(S) / 2, x0 = half - BAND.sideW + 0.25, x1 = half - 0.06;
+  const half = bandWidth(S) / 2, x0 = half - BAND.sideW + 0.25, x1 = half - 0.02, past = END + 0.02;   // past: the two halves' dark must overlap in the middle
   // Pin N's seam: the bracelet closes its side of it. The seam between the two rows lies over the end piece. In the middle one the end pieces end too.
-  for (const [a, b, from] of [[S + 0.01, S + 0.3, x0], [S + P - 0.3, S + P + 0.3, x0], [END - 0.3, END, x0], [END - 0.3, END, SEAT.x + 0.06]]) for (const sd of [-1, 1]) {
+  for (const [a, b, from] of [[S + 0.01, S + 0.3, x0], [S + P - 0.3, S + P + 0.3, x0], [END - 0.3, past, x0], [END - 0.3, past, SEAT.x + 0.06]]) for (const sd of [-1, 1]) {
     const xs = [sd * from, sd * (from === x0 ? x1 : x0 + 0.01)].sort((p, q) => p - q);
     into.side.push(darkBox(put, ...xs, a, b, -DOWN + 0.15, from === x0 ? 0.97 : 0));
   }
