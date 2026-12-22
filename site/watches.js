@@ -111,6 +111,7 @@ window.WBMWatches = [
   { face: 'Openworked grey dial, ten-day reserve', id: 'oris-propilot-x-115', name: 'Oris Big Crown ProPilot X Calibre 115', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray, lightning seconds hand', id: 'horage-decaflux', name: 'Horage DecaFlux', builtBy: 'Claude Opus 5.6' },
   { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
+  { face: 'Blue grooved dial, four-bolt bezel', id: 'timex-q-marbella-blue', name: 'Timex Q Marbella Blue', builtBy: 'Claude Opus 5.6' },
   { face: 'Silver sunray, tall 1960s numerals', id: 'timex-marlin', name: 'Timex Marlin Hand-Wound', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
