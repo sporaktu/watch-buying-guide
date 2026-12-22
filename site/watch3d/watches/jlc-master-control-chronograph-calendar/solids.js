@@ -33,7 +33,7 @@ const buffer = (P, N, U, I) => { const g = new THREE.BufferGeometry(); g.setAttr
  *   edge   the edges' round, mm (one number, or [at xa, at xb])
  *   cap    the material of the two ends, or [at xa, at xb]; null leaves an end open
  *   bow    degrees the ends' normals lean out at their rim; bowX the same for the faces, across the width
- * The outline must be star-shaped about its middle. Returns [[material, geometry]...].
+ * Returns [[material, geometry]...].
  */
 export function push(runs, xa, xb, { edge = 0.12, cap = 'bright', bow = 2, bowX = 0, steps = 3, tile = BRUSH_TILE, jitter = 0 } = {}) {
   const out = [], [ea, eb] = [edge].flat().length === 2 ? edge : [edge, edge], caps = Array.isArray(cap) ? cap : [cap, cap];
@@ -50,7 +50,7 @@ export function push(runs, xa, xb, { edge = 0.12, cap = 'bright', bow = 2, bowX 
       r.pts.forEach((p, i) => cols.forEach((c, j) => {
         const x = c.side ? at(xb, p) - c.dx : at(xa, p) + c.dx, lean = c.face === 1 ? Math.sin(bowX * DEG) : c.end, sx = (c.side ? 1 : -1) * lean, k = Math.sqrt(1 - sx * sx);
         P.push(x, p[0] - p[2] * c.dn, p[1] - p[3] * c.dn); N.push(sx, p[2] * k, p[3] * k); U.push((run + len[i]) / tile + jitter, x / tile + jitter * 1.7);
-        if (i && j) { const a = (i - 1) * n + j - 1, b = i * n + j - 1; I.push(a, a + 1, b + 1, a, b + 1, b); }
+        if (i && j) { const a = (i - 1) * n + j - 1, b = i * n + j - 1; I.push(a, b + 1, a + 1, a, b, b + 1); }
       }));
       out.push([mat, buffer(P, N, U, I)]);
     }
@@ -61,7 +61,10 @@ export function push(runs, xa, xb, { edge = 0.12, cap = 'bright', bow = 2, bowX 
     if (!mat) continue;
     const f = side < 0 ? xa : xb, P = [at(f, [cy, cz])], N = [side, 0, 0], U = [cy / tile, cz / tile], I = [], n = all.length, b = Math.sin(bow * DEG), k = Math.cos(bow * DEG);
     P.push(cy, cz);
-    all.forEach((p, i) => { P.push(at(f, p), p[0] - p[2] * e, p[1] - p[3] * e); N.push(side * k, p[2] * b, p[3] * b); U.push(p[0] / tile, p[1] / tile); const q = 1 + (i + 1) % n; if (side > 0) I.push(0, 1 + i, q); else I.push(0, q, 1 + i); });
+    all.forEach((p, i) => { P.push(at(f, p), p[0] - p[2] * e, p[1] - p[3] * e); N.push(side * k, p[2] * b, p[3] * b); U.push(p[0] / tile, p[1] / tile); });
+    const V = all.map((_, i) => new THREE.Vector2(P[3 * i + 4], P[3 * i + 5])), m = new THREE.Vector2(cy, cz), turn = (a, b, c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    const fan = V.map((v, i) => [0, 1 + i, 1 + (i + 1) % n]), star = V.every((v, i) => turn(m, v, V[(i + 1) % n]) > -1e-6);
+    for (const [a, b, c] of star ? fan : THREE.ShapeUtils.triangulateShape(V, []).map(t => t.map(i => i + 1))) I.push(...(side > 0 ? [a, b, c] : [a, c, b]));
     out.push([mat, buffer(P, N, U, I)]);
   }
   return out;
