@@ -16,7 +16,7 @@
 //   bezel.js     the brushed cushion bezel from the deck up, the polished frame inside it (D.flange...), the crystal
 //                (meshes named 'crystal...') and the dark line of its seat ('gasket ...')
 //   dial.js      the black dial, the seconds ring round it, markers, lume dots, both counters, the date, the bean at 3
-//   hands.js     a group named 'hands' with hour, minute and running seconds; beside it the two stopwatch hands and the pin
+//   hands.js     a group named 'hands', one child per hand: hour, minute, running seconds, the two stopwatch hands and the pins
 //   back.js      everything below z 0 at the back: walls, rim, screws, wording, ribs, ring and bean
 //   bracelet.js  both halves' links and the bar between the lugs, on band.js
 //   clasp.js     the folding clasp: cover with its bean, side walls, push-buttons, blades, from the last pins on
@@ -79,10 +79,9 @@ export async function build({ M, renderer, frozen = false, model }) {
     if (v && v.isMaterial) { shared.add(v); for (const t of Object.values(v)) if (t && t.isTexture) shared.add(t); }
   }
   const release = (unit) => {
-    for (const p of Object.values(unit.parts)) if (p.dispose) p.dispose();
-    unit.group.removeFromParent();
+    for (const p of Object.values(unit.parts)) { if (p.dispose) p.dispose(); p.group.removeFromParent(); }
     const freed = new Set(shared), drop = (x) => { if (x && !freed.has(x)) { freed.add(x); x.dispose(); } };
-    unit.group.traverse((o) => {
+    for (const p of Object.values(unit.parts)) p.group.traverse((o) => {
       if (o.geometry) drop(o.geometry);
       for (const m of [].concat(o.material || [])) {
         if (shared.has(m)) continue;
@@ -100,7 +99,7 @@ export async function build({ M, renderer, frozen = false, model }) {
         const part = await (await load())[fn]({ M, F: finish, chrono, renderer, frozen, report: own });
         if (!part || !part.group) throw new Error('built nothing');
         part.group.name = part.group.name || name;
-        into.add(part.group);
+        if (into) into.add(part.group);
         parts[name] = part;
       } catch (err) {
         own.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
@@ -126,12 +125,12 @@ export async function build({ M, renderer, frozen = false, model }) {
     if (!m) return false;
     const mine = ++ticket;
     if (worn && worn.model === m) return true;
-    const unit = { model: m, group: new THREE.Group(), own: { warnings: [] }, F: wear(F, M, m) };
-    unit.group.name = `dial of ref. ${m.ref}`;
-    unit.parts = await make(FACE, unit.group, unit.own, unit.F);
+    const unit = { model: m, own: { warnings: [] }, F: wear(F, M, m) };
+    unit.parts = await make(FACE, null, unit.own, unit.F);
     if (mine !== ticket || disposed) { release(unit); return false; }
     if (worn) release(worn);
-    worn = unit; group.add(unit.group);
+    worn = unit;
+    for (const p of Object.values(unit.parts)) group.add(p.group);      // straight into the watch: the flat dial hides whatever stands beside 'hands'
     account();
     return true;
   };

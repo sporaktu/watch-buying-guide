@@ -89,8 +89,8 @@ function small(length) {
 const pin = (x, y, r, z0, z1) => lathe([[[r, z0], [r, z1 - r * 0.6]], Array.from({ length: 7 }, (_, i) => [r * Math.cos(i * 15 * DEG), z1 - r * 0.6 + r * 0.6 * Math.sin(i * 15 * DEG)])], { segs: 28 }).translate(x, y, 0).toNonIndexed();
 
 export async function buildHands({ F, chrono }) {
-  const group = new THREE.Group(), hands = new THREE.Group(), own = [];
-  hands.name = 'hands'; group.add(hands);
+  const hands = new THREE.Group(), own = [];
+  hands.name = 'hands';                                  // one child per hand, the stopped stopwatch's too: the flat dial draws each by itself, lowest first
   const part = (name, pieces, into, at = [0, 0]) => {
     const g = new THREE.Group(); g.name = name; g.position.set(at[0], at[1], 0); into.add(g);
     for (const [role, geometry] of Object.entries(pieces)) {
@@ -102,7 +102,7 @@ export async function buildHands({ F, chrono }) {
   const minutes = polar(D.subMinutes.dist, D.subMinutes.angle), seconds = polar(D.subSeconds.dist, D.subSeconds.angle);
   const hour = part('hour', roles(bladed(D.hourL, D.hourZ)), hands), minute = part('minute', roles(bladed(D.minuteL, D.minuteZ)), hands);
   const running = part('seconds', { black: small(D.secondsL) }, hands, seconds);
-  const sweepHand = part('chrono seconds', { orange: sweep() }, group), counter = part('chrono minutes', { black: small(D.minuteCounterL) }, group, minutes);
+  const sweepHand = part('chrono seconds', { orange: sweep() }, hands), counter = part('chrono minutes', { black: small(D.minuteCounterL) }, hands, minutes);
 
   // what stands still: the pins, the tube the centre hands sit on, and the dark in the hubs' holes
   const sub = D.subHandZ[1] + HUB.rise + 0.02, floor = (x, y, z) => { const s = new Soup(); s.face(arc(0, HUB.hole + 0.03, 0, 345, 23).map(p => [p[0] + x, p[1] + y]), z); return s.geo(); };
@@ -110,7 +110,7 @@ export async function buildHands({ F, chrono }) {
   part('pins', {
     polished: merge([pin(0, 0, HUB.pin, 7, D.pinTop), pin(...minutes, HUB.pin, 5.7, sub), pin(...seconds, HUB.pin, 5.7, sub), tube]),
     slot: merge([floor(0, 0, D.sweepZ[1] - 0.06), floor(...minutes, D.subHandZ[1] - 0.06), floor(...seconds, D.subHandZ[1] - 0.06)]),
-  }, group);
+  }, hands);
 
   const turn = (o, degrees) => { o.rotation.z = -degrees * DEG; };
   const tick = (date) => {
@@ -119,5 +119,5 @@ export async function buildHands({ F, chrono }) {
     turn(running, s * 6);                                  // a quartz movement: one jump a second
     const c = chrono.read(); turn(sweepHand, c.seconds); turn(counter, c.minutes);
   };
-  return { group, tick, dispose() { for (const g of own) g.dispose(); } };
+  return { group: hands, tick, dispose() { for (const g of own) g.dispose(); } };
 }
