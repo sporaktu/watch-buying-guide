@@ -327,6 +327,11 @@ function buildPages(data) {
     })}\n<!-- og:end -->`, `brand/${b.slug}`));
   }
 
+  // A field that has gone missing would be written into every page, and --check would agree with it, as it makes the pages the same way.
+  for (const [file, html] of files) {
+    const bad = html.slice(0, html.indexOf('</head>')).split('\n').find((l) => /\b(?:undefined|NaN|null)\b/.test(l));
+    if (bad) throw new Error(`site/${file} would say: ${bad}`);
+  }
   return files;
 }
 
