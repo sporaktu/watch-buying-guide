@@ -58,7 +58,9 @@ Side picture 05: 34.4 px a mm on the same bezel; its height over all then reads 
 
 - Twelve links a half: eleven ordinary, and one that carries the clasp. Each link has two pins, 4.66 mm apart (4.52 to
   4.77); a small figure-8 connector joins it to the next, 2.17 between pins (2.13 to 2.23). Pitch 6.83.
-- The four links nearest the clasp read 4.20 (4.08 to 4.30) with 2.37 connectors on both halves alike. Built as read.
+- The four links nearest the clasp read 4.20 on that picture, with 2.37 connectors and pins 12% bigger. The open-clasp picture
+  (f-chopard-07.jpg) shows ten links from the clasp up, all alike: 133.4 px pin to pin (132.4 to 135.2), connectors 62.4 (0.47 of
+  the link, the same as the 4.66 and 2.17 above). So all links are built alike and picture 05's four are taken as an artefact.
 - First pin (24.1, 0.5) in (y, z); first link 44 degrees down; widest pins 36.9 from the middle; lowest 52.4 under the first pin.
 - Turn from link to link, degrees, mean of the two halves: 5.8, 14.6, 14.9, 15.6, 13.4, 18.3, 11.5, 5.3, 17.1, 8.0, 11.5. The
   picture was posed by hand and jumps about; the model smooths it.
