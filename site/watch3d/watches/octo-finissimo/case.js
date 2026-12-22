@@ -7,7 +7,7 @@ import { Faces, CORNERS, mirror, circle } from './solid.js';
 
 const R2 = Math.SQRT1_2, WALL_R = 18.6;
 const HOOD_LOW = 0.95, HOOD_IN = 19.2;   // [R] under its bevel the hood ends at hoodEndY only down to here; below, the case steps back to this |y|
-const BLOCKS = 8, BLOCK_HALF = 0.262, BLOCK_LEN = [[20.42, 21.02], [21.14, 21.74]];   // [R] the crown's raised blocks: half their angle, and the two rows
+const BLOCKS = 8, BLOCK_HALF = 0.24, BLOCK_LEN = [[20.42, 21.02], [21.14, 21.74]];   // [R] the crown's raised blocks: half their angle, and the two rows
 
 /** The outline of the brushed top, clockwise corners of the first quadrant mirrored round. */
 function topOutline() {

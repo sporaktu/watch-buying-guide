@@ -72,7 +72,7 @@ export const D = {
   // --- crown (case.js) ---
   crownZ: 1.55,       // [R] its axis
   crownR: 2.45,       // [R] over its eight pairs of raised blocks...
-  crownBodyR: 2.2,    // [R] ...and the body between them
+  crownBodyR: 2.3,    // [R] ...and the body between them
   crownX0: 20.2, crownX1: 22.0, // [R] inner and outer end of the body
   crownStoneR: 1.5, crownStoneX: 22.3, // [R] the black ceramic insert
   // --- case back (back.js) ---
