@@ -186,8 +186,8 @@ while ours cuts it. Its height is 6.3 in both.
 
 ## Measures
 
-14 files, 2,910 lines. On the page: 524,740 triangles and 77 draw calls with the shadow pass, 0 warnings; 53 geometries and
-17 textures in the studio light, 54 and 24 in the display case.
+14 files, 2,939 lines. On the page: 523,988 triangles and 72 draw calls with the shadow pass, 0 warnings; 51 geometries and
+17 textures in the studio light, 52 and 24 in the display case.
 
 | Part | Triangles | Allowed |
 |---|---|---|
@@ -214,8 +214,9 @@ RTX 5090, OpenGL ES 3.2).
 - The live clock: hands right against the time of the computer in two pictures four seconds apart.
 - Six strict views at twice the size in the studio light, in the display-case light and by night: exit 0 each, no warnings.
 - Eleven named close-ups in the studio light and in the display-case light: exit 0.
-- The wrist view from its three cameras and at dusk, with a 193 mm wrist: exit 0, and the weave holds together. Its fit was
-  also run in node for wrists of 130, 160 and 230 mm.
+- The wrist view from its cameras and at dusk, with a 193 mm wrist, and from the side at 130, 160, 220 and 230 mm: exit 0,
+  the weave holds together and the clasp stays whole. In node, on eight wrists from 130 to 230 mm, no part of the clasp
+  leaves its cover.
 - `tools/watch3d-console.mjs`: no console message, no failed request.
 - Ready 2.1 s after the page is asked for, and 60 frames a second while it is turned in the display-case light, the most the
   display gives, on the same card with other builds at work.
