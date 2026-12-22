@@ -128,9 +128,11 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
    them, so that it never runs into what is under it. */
 /* The 3D watch's controls (watch3d/kit/stage.js) hang under the stage; it leaves them the height they say they take, and
    before they are there the height they are going to take, so that the page does not move when the watch is ready. */
-.dial-stage.full,.dial-stage.loading{aspect-ratio:1;margin-bottom:var(--w3-bar,114px)}
+/* .soon: in the page as it arrives, before the scripts say whether the 3D watch opens (js/main.js takes it off). It has the room
+   the watch will take, so nothing under it moves when the watch starts to load. */
+.dial-stage.full,.dial-stage.loading,.dial-stage.soon{aspect-ratio:1;margin-bottom:var(--w3-bar,114px)}
 .dial-stage.full .dial,.dial-stage.full .band{visibility:hidden}
-.dial-stage:is(.full,.loading) ~ .dial-name{min-height:2.7em}
+.dial-stage:is(.full,.loading,.soon) ~ .dial-name{min-height:2.7em}
 /* A watch with options is named with its reference and every part: room for three lines, whichever model it wears. */
 .dial-stage.full ~ .dial-name.model{min-height:4.05em}
 .dial-wait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;margin:0;padding:12px 14px;border:1px solid var(--ink);background:var(--paper);color:var(--ink);font:500 15px/1 var(--font);white-space:nowrap;pointer-events:none}
@@ -186,14 +188,14 @@ html[data-page="home"] .lead{flex:1 1 20em;max-width:62ch;margin:0;font-size:17p
 html[data-page="home"] .dial-wrap{order:0;max-width:none;justify-self:stretch}
 @media (max-width:599.98px){
   html[data-page="home"] .mast{padding-top:16px}
-  /* From edge to edge before the 3D watch as well as with it, so the stage doesn't move when the watch starts to load. A face on its own keeps its margins. */
+  /* From edge to edge, with or without the 3D watch. A face on its own keeps its margins. */
   html[data-page="home"] .dial-stage{margin-inline:calc(-1*var(--gutter))}
-  html[data-page="home"] .dial-stage:not(.full,.loading,.worn){padding-inline:var(--gutter)}
+  html[data-page="home"] .dial-stage:not(.full,.loading,.soon,.worn){padding-inline:var(--gutter)}
 }
 @media (min-width:600px){
-  html[data-page="home"] .dial-stage:is(.full,.loading){aspect-ratio:auto;height:var(--view)}
-  html[data-page="home"] .dial-stage:not(.full,.loading){width:min(400px,var(--view));margin:calc((var(--view) - min(400px,var(--view)))/2) auto}
-  html[data-page="home"] .dial-stage:is(.full,.loading) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - min(200px,var(--view)/2));top:calc(50% - min(200px,var(--view)/2));width:min(400px,var(--view));height:min(400px,var(--view))}
+  html[data-page="home"] .dial-stage:is(.full,.loading,.soon){aspect-ratio:auto;height:var(--view)}
+  html[data-page="home"] .dial-stage:not(.full,.loading,.soon){width:min(400px,var(--view));margin:calc((var(--view) - min(400px,var(--view)))/2) auto}
+  html[data-page="home"] .dial-stage:is(.full,.loading,.soon) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - min(200px,var(--view)/2));top:calc(50% - min(200px,var(--view)/2));width:min(400px,var(--view));height:min(400px,var(--view))}
   html[data-page="home"] .dial-wrap>.watch-opts{position:static;width:auto;margin-top:-1px;max-height:min(420px,50vh)}
 }
 @media (min-width:1000px) and (min-height:500.02px){
@@ -202,7 +204,7 @@ html[data-page="home"] .dial-wrap{order:0;max-width:none;justify-self:stretch}
   html[data-page="home"] .dial-wrap>*{grid-column:2;min-width:0}
   html[data-page="home"] .dial-wrap>.dial-stage{grid-column:1;grid-row:1/-1}
   html[data-page="home"] .dial-wrap>.dial-ctl:not(.dial-wear){margin-top:0}
-  html[data-page="home"] .dial-stage:not(.full,.loading) ~ :is(.dial-ctl,.dial-name,.dial-price,.news-row){max-width:none;margin-left:0;margin-right:0}
+  html[data-page="home"] .dial-stage:not(.full,.loading,.soon) ~ :is(.dial-ctl,.dial-name,.dial-price,.news-row){max-width:none;margin-left:0;margin-right:0}
   html[data-page="home"] .dial-wrap>.watch-opts{max-height:max(300px,100vh - 300px)}
 }
 /* A phone lying down: the whole watch between the top of the screen and the bar, and the Configure panel beside it. */
@@ -757,13 +759,13 @@ html:has(.wl.sheet){overflow:hidden}
   .mast>div:first-child{container-type:inline-size}
   .mast h1{font-size:clamp(58px,38cqi,168px)}
   .dial-wrap{max-width:none}
-  .dial-stage.full,.dial-stage.loading{aspect-ratio:auto;height:var(--view)}
-  .dial-stage:not(.full,.loading){width:400px;max-width:100%;margin:calc((var(--view) - 400px)/2) auto}
-  .dial-stage:not(.full,.loading) ~ :is(.dial-ctl,.dial-name,.dial-price,.news-row){max-width:400px;margin-left:auto;margin-right:auto}
-  .dial-stage:is(.full,.loading) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - 200px);top:calc(50% - 200px);width:400px;height:400px}
-  .dial-stage:is(.full,.loading).worn .dial{left:calc(50% - 120px);top:calc(50% - 120px);width:240px;height:240px}
+  .dial-stage.full,.dial-stage.loading,.dial-stage.soon{aspect-ratio:auto;height:var(--view)}
+  .dial-stage:not(.full,.loading,.soon){width:400px;max-width:100%;margin:calc((var(--view) - 400px)/2) auto}
+  .dial-stage:not(.full,.loading,.soon) ~ :is(.dial-ctl,.dial-name,.dial-price,.news-row){max-width:400px;margin-left:auto;margin-right:auto}
+  .dial-stage:is(.full,.loading,.soon) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - 200px);top:calc(50% - 200px);width:400px;height:400px}
+  .dial-stage:is(.full,.loading,.soon).worn .dial{left:calc(50% - 120px);top:calc(50% - 120px);width:240px;height:240px}
 }
-@media (min-width:1240px){.dial-stage.full,.dial-stage.loading{margin-bottom:var(--w3-bar,65px)}}
+@media (min-width:1240px){.dial-stage.full,.dial-stage.loading,.dial-stage.soon{margin-bottom:var(--w3-bar,65px)}}
 @media (min-width:1200px){.dial-wrap>.watch-opts{width:min(340px,calc(50vw - 264px))}}
 @media (min-width:2200px){.mast{margin-inline:calc(-1*clamp(0px,(100vw - var(--rail) - var(--page))/2 - 10px,320px))}}
 @media (max-width:820px){.dial-wrap>.watch-opts{position:static;width:auto;margin-top:-1px;max-height:min(340px,42vh)}}
@@ -801,9 +803,9 @@ html:has(.wl.sheet){overflow:hidden}
 /* A phone lying down: the whole watch between the top of the screen and the bar along its bottom. */
 @media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
   .mast{--view:max(200px,100vh - var(--dock) - 12px);--view:max(200px,100dvh - var(--dock) - 12px)}
-  .dial-stage.full,.dial-stage.loading{aspect-ratio:auto;height:var(--view)}
-  .dial-stage:not(.full,.loading){width:var(--view);margin:0 auto}
-  .dial-stage:is(.full,.loading) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - var(--view)/2);top:0;width:var(--view);height:var(--view)}
+  .dial-stage.full,.dial-stage.loading,.dial-stage.soon{aspect-ratio:auto;height:var(--view)}
+  .dial-stage:not(.full,.loading,.soon){width:var(--view);margin:0 auto}
+  .dial-stage:is(.full,.loading,.soon) :is(.dial,.band){position:absolute;inset:auto;left:calc(50% - var(--view)/2);top:0;width:var(--view);height:var(--view)}
 }
 @media (pointer:coarse) and (min-width:821px) and (min-height:500.02px) and (orientation:landscape){.mast{--view:max(min(50vw,66vh),400px)}.dial-wear>#dialBand{flex:1 0 100%;margin-right:0}.dial-wear>#dialBand:not([hidden])~button{margin-top:-1px}}
 /* A phone lying down, with one column: the watch moves over to leave the picker room beside it. */

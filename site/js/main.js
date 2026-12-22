@@ -11,6 +11,9 @@ import { keepOffline } from './offline.js';
 
 const bar = start();
 
+// watch3d.js has run by now and has said whether the 3D watch opens: the stage no longer keeps its room for it (style.css).
+if ($('dialStage')) $('dialStage').classList.remove('soon');
+
 // Only the home page has What's new and the 3D watch. The What's new link's code (and the index it reads for its dot) waits until the page has loaded, or the reader reaches the bell,
 // so none of it is on the way to the first paint. A press that comes first opens the notes once they're there.
 const bell = $('newsBtn'), loaded = f => { if (document.readyState === 'complete') f(); else addEventListener('load', f, {once: true}); };
