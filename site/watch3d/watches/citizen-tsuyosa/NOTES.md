@@ -157,8 +157,10 @@ most, because it is kept a little lighter than Citizen's nearly black lower rim.
 
 - Six views in the studio light, in the display case and at night, and 16 close-ups: exit 0, no warnings.
 - `checkDims()` empty and `tools/watch3d-loopcheck.mjs` passes; both were seen to fail on a copy broken on purpose.
-- The case's own seams: its top and the bevel along its side had stood up to 0.17 mm apart at the lugs; they now share the same points, and
-  no gap is left between them.
+- Openings in case and crown: drawn from 84 sides, no pixel shows the inner side of a face. Before the last round the case's top and its side
+  bevel stood up to 0.17 mm apart at the lugs, and the crown's scoop had two openings of 0.2 mm at its feet; both are closed.
+- From low angles a line of background shows between each lug and the first link. That gap is on the real watch too (tbz_4, square on from
+  behind).
 - Dark faces: the script's strict verdict is FAIL in both lights. Under 1% of the steel is darker than 60 of 255 in the studio light and at
   most 2.3% in the display case: the centre links' curves, the back's rim, thin parts of the bezel and the case side. Looked at in all six
   views, no whole face goes black.
