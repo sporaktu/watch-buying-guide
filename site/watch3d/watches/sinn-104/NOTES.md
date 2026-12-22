@@ -131,3 +131,23 @@ is a stated trick, and it does nothing in the classic light. Pads still go dark 
 - No unscrewing crown, no hand setting, no German day disc.
 - The end links' undersides are plain; the real ones have slots for the spring bars.
 - The Allen screws show on the links where the photographs show them; the pins on the other side are plain.
+
+## Measures
+
+Front view from 520 mm away against the maker's front picture, both divided by the insert's outer radius (R):
+
+| Measure | Maker | Ours | Off |
+|---|---|---|---|
+| Insert, inner edge | 0.776 | 0.779 | +0.3% |
+| Bezel width at 0.55 R up | 0.897 | 0.899 | +0.2% |
+| Crown reaches | 1.248 | 1.234 | -1.1% |
+| Left edge at 9 o'clock | 1.048 | 1.060 | +1.2% |
+| Lugs, outer width at 1.08 R | 0.683 | 0.679 | -0.7% |
+| Lugs, outer width at 1.12 R | 0.662 | 0.653 | -1.3% |
+| Slanting lug tip, height at half width 0.60 R | 1.155 | 1.148 | -0.6% |
+
+The lugs lie about 6.7 mm deeper than the insert, so 1.3% is taken out of our figures for them. The maker's picture is taken
+as having no perspective.
+
+Size: 724,490 triangles and 107 draw calls in the front view, 11 textures. Bracelet loop: first pin [22.139, 1.056], seam
+[-2.874, -57.274], length 179.8 mm, largest joint turn 26.9 degrees, 19.9 wide at the lugs and 17.8 at the clasp.
