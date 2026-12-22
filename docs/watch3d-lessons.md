@@ -356,9 +356,10 @@ To print the table again, serve a checkout that has `lab/fable-navitimer/` from 
 ### Why the materials are set as they are
 
 - **Polished:** roughness 0.055. Low enough for sharp reflections, not zero, which looks like chrome.
-- **Brushed:** roughness 0.36, anisotropy 0.8, a streaky normal map and a grey sheen map. All three together. With roughness and anisotropy alone a flat face caught one highlight across its whole area and clipped to white; the sheen map breaks it up.
+- **Brushed:** a `BrushedMaterial` (`site/watch3d/kit/brushed.js`) with roughness 0.24, anisotropy 0.5, a streaky normal map and a grey sheen map. With roughness and anisotropy alone a flat face caught one highlight across its whole area and clipped to white; the sheen map breaks it up.
+- **Why brushed steel has its own class.** For an anisotropic material three.js reads the room once, blurred by the full roughness in every direction, so at the earlier 0.36 and 0.8 the steel was an even grey and looked matt. `BrushedMaterial` reads the room 13 times along a line across the grain, each time lightly blurred: a soft reflection stretched across the grain. Clones keep it, also with an `onBeforeCompile` of their own.
 - **Grain direction** comes from the UVs: U runs along the grain, in millimetres divided by `BRUSH_TILE`, with `anisotropyRotation` at a quarter turn. `lathe` and `extrude` set these UVs for you. A part built another way must set them itself, and the direction must be checked on a picture.
-- **Satin:** roughness 0.27, anisotropy 0.6, for small hardware.
+- **Satin:** the same class with roughness 0.2, anisotropy 0.44 and a fainter grain, for small hardware.
 - **Tone mapping** is Neutral at exposure 1.0. The research file recommended it so that the cream and the blue keep their hue. I did not compare it against the other tone mappings in a picture, and I did not measure how close the drawn colours are to the values I chose.
 
 ### What goes wrong when values are changed
@@ -368,7 +369,7 @@ To print the table again, serve a checkout that has `lab/fable-navitimer/` from 
 | Exposure up | Flat brushed faces clip to white |
 | Exposure down, or a darker room | Polished parts go black |
 | A bright, even room | Steel turns flat pale grey with no contrast |
-| Brushed roughness below about 0.25 | Reads as streaky polished metal |
+| Brushed roughness below about 0.25, on a plain three.js material | Reads as streaky polished metal (`BrushedMaterial` is set at 0.24) |
 | Brushed roughness above about 0.5 | Reads as grey paint |
 | Sheen map removed | Flat brushed faces blow out |
 | Crystal reflection above about 0.3 | Grey veil over the dial |
