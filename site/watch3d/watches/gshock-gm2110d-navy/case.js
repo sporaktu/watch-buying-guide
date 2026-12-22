@@ -295,7 +295,7 @@ function button() {
 
 /** The resin case, whole: wall, lower face round the steel back, the round opening for the dial, and the blocks under the lugs. */
 function resinCase() {
-  const low = D.plateZ - 0.2, R = D.glassR + 0.4, line = octagon(D.ringCorners, { grow: -0.6, n: 16, nc: 5 }), n = line.length;
+  const low = D.plateZ + 0.12, R = D.glassR + 0.4, line = octagon(D.ringCorners, { grow: -0.2, n: 16, nc: 5 }), n = line.length;
   const hole = octagon(D.ringCorners, { grow: -1.7, n: 16, nc: 5 }).map(([x, y]) => [Math.min(15.8, Math.max(-15.8, x)), Math.min(16.8, Math.max(-16.8, y))]);
   const round = line.map(([x, y]) => { const l = Math.hypot(x, y); return [x / l * R, y / l * R]; });
   const rows = [[round, D.ringZ - 0.05], [line, D.ringZ - 0.05], [line, low + 0.2], [line.map(([x, y]) => [x * 0.99, y * 0.99]), low], [hole, low], [hole, 5], [round, 5], [round, D.ringZ - 0.05]];
@@ -311,10 +311,10 @@ function resinCase() {
   // under the lugs: a tongue in the middle that runs down inside the end link, and a lower block to each side [R] WEBC and ABTW backs.
   const c = Math.cos(D.linkHeading), s = Math.sin(D.linkHeading), under = [LINK.top[0] - LINK.out[0] * D.linkThick, LINK.top[1] - LINK.out[1] * D.linkThick];
   const beside = (along, gap) => [under[0] + c * along - LINK.out[0] * gap, under[1] + s * along - LINK.out[1] * gap];   // a point under the end link
-  const tongue = [[17, low], [19.6, low - 0.12], [21.6, low - 0.6], beside(3.1, 1.2), beside(3.4, 0.9), beside(3.3, 0.25), beside(-0.3, 0.25), [21.6, 2.6], [17, 2.6]];
+  const tongue = [[17, low], [19.6, low - 0.12], [21.6, low - 0.6], beside(4.7, 0.9), beside(5.4, 0.45), beside(5.5, -1.95), beside(0.3, -1.95), [21.6, 2.6], [17, 2.6]];   // it fills the bay under the end link
   const block = [[17, low + 0.3], [20.9, low + 0.3], beside(0.6, 0.45), beside(-0.3, 0.25), [21.6, 2.6], [17, 2.6]];
   const blocks = [];
-  for (const [profile, x, w] of [[tongue, 0, 15.8], [block, 10.1, 4.7], [block, -10.1, 4.7]]) {
+  for (const [profile, x, w] of [[tongue, 0, 16.1], [block, 10.1, 4.7], [block, -10.1, 4.7]]) {
     const { skin, capA, capB } = extrude(profile, w, { edge: 0.12, center: x });
     for (const g of [skin, capA, capB]) { const f = faceted(g); blocks.push(f, f.clone().rotateZ(Math.PI)); }
   }

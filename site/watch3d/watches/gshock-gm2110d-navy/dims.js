@@ -61,9 +61,9 @@ export const D = {
   dayTip: 3.2,                     // [R]
 
   // --- back (back.js): the steel plate's flat, its dome and the resin under the cover
-  plateZ: -0.55,        // [E] underside of the flat plate with its four screws
-  domeR: 14.6,          // [R] the raised round of the back (WEBC back: 29.2 across)
-  backScrew: [13.0, 14.3],   // [R] |x|, |y| of the four screws (WEBC and ABTW backs)
+  plateZ: -0.87,        // [E] underside of the flat plate with its four screws
+  domeR: 14.3,          // [R] where the raised round's flat begins; its shoulder's foot is at 16.3 (both backs, turned square)
+  backScrew: [10.8, 16.08],   // [R] |x|, |y| of the four screws (WEBC and ABTW backs)
 
   // --- end link (bracelet.js): it leaves the case at linkHeading, its top edge against the case's end
   linkHeading: -50 * RAD,   // [R] 49 to 57 degrees on WEBC's side; FRONT's foreshortening gives 54

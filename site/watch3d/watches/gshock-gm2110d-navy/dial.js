@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { flatRing, roundPoly, insetPoly, polyArea, rng, BRUSH_TILE } from '../../kit/geo.js';
 import { finishMaterial } from '../../kit/finishes.js';
 import { D } from './dims.js';
-import { COL, LED } from './finish.js';
+import { COL, LED, seen } from './finish.js';
 import { STYLE, word, move } from './letters.js';
 
 const RAD = Math.PI / 180;
@@ -32,15 +32,6 @@ const at = (h, u, v) => { const c = Math.cos(h * 30 * RAD), s = Math.sin(h * 30 
 const onRing = (r, a, z) => [r * Math.sin(a), r * Math.cos(a), z];                      // a: radians clockwise from 12
 const flangeZ = (r) => (r < D.flangeBreakR ? D.dialZ + (D.flangeBreakZ - D.dialZ) * (r - D.flangeFootR) / (D.flangeBreakR - D.flangeFootR)
   : D.flangeBreakZ + (D.flangeTopZ - D.flangeBreakZ) * (r - D.flangeBreakR) / (D.flangeTopR - D.flangeBreakR));
-
-/**
- * The colour a material needs so that hex is what is seen: the stage's tone mapping (three.js's Neutral) takes the greyness out of dark
- * colours, and navy came out a pure blue. This is its inverse, for a face as bright as the dial is in the front view (1.2 of its colour).
- */
-const seen = (hex) => {
-  const c = new THREE.Color(hex), least = Math.min(c.r, c.g, c.b), x = least > 0.04 ? least + 0.04 : Math.sqrt(least / 6.25), lift = x - least;
-  return c.setRGB((c.r + lift) / 1.2, (c.g + lift) / 1.2, (c.b + lift) / 1.2);
-};
 
 /** Collects triangles. Points are [x, y, z]; n is one normal, one per corner, or left out for the face's own. c: grey level, one per corner, or a function. */
 class Soup {

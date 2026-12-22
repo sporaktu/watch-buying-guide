@@ -55,8 +55,8 @@ const LIGHTS = {
   }`,
   band: `${GLSL}
   float light( vec3 d ) {
-    float u = fract( atan( d.z, d.y ) / 0.8975979 + 0.4 * d.x + 7.2 );
-    return 0.3 + 0.68 * easeIn( 0.04, 0.2, u ) * ( 1.0 - easeIn( 0.6, 0.86, u ) );
+    float u = fract( atan( d.z, d.y ) / 2.0943951 + 0.4 * d.x + 7.2 );          // three bars round: more, and a tab's small round shows stripes
+    return 0.3 + 0.68 * easeIn( 0.04, 0.24, u ) * ( 1.0 - easeIn( 0.52, 0.86, u ) );
   }`,
 };
 
