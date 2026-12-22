@@ -122,7 +122,8 @@ an end piece 10.2 to 11.5 long at the 6 o'clock side carrying the safety catch w
 with a radius of about 80; pin to pin 35.5. First read as 2.66 from the hinge pin to the
 outer face; read again on the side-on picture for the review, the face stands 2.1 (12 o'clock end) to 2.5 (6 o'clock end)
 outside the line of the pins, and 2.35 is used. Between two links' round ends 0.1 to 0.25, with steel showing behind.
-No picture found shows this bracelet closed round a wrist from the side, so the loop's shape is an estimate.
+No picture found shows the whole loop on a wrist. A slanted wrist picture, `side-3.jpg` (aBlogtoWatch), shows the first two
+links of the 6 o'clock half turning steeply down behind the lugs with narrow gaps. The rest of the loop is an estimate.
 
 ### Back, `back-bracelet-1.jpg` (Fratello) and `back-1.jpg` (aBlogtoWatch)
 
