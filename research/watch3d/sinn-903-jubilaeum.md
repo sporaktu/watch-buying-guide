@@ -63,6 +63,7 @@ clockwise from 12. Checked against both printed scales on the macro photograph: 
 
 Bracelet: five rows laid like bricks. Rows 1, 3 and 5 are polished and level with one another, rows 2 and 4 satin and half
 a link further on. Links 10.3 on centres, about 9.9 long, 3.5 thick (3.4 to 3.7 on the side render), their ends full rounds seen from the side.
+The number of links a half (7 polished, 8 satin) is from the sister bracelet's flat picture (importer's SI-726) [E].
 
 ## Wording
 

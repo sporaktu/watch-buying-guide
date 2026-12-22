@@ -18,7 +18,7 @@ import { D, lugTop, lugUnder } from './dims.js';
 /** Written figures, mm. */
 export const BAND = {
   pitch: 5.15,         // [R] pin to pin, half a visible link: links 10.3 on centres (10.1 to 10.9 on the flat lay)
-  segments: 15,        // [R] pins 0 to 15 in each half: 7 polished links and 8 satin ones, as on Sinn's flat fine link bracelet
+  segments: 15,        // [E] pins 0 to 15 in each half: 7 polished links and 8 satin ones, counted on Sinn's sister bracelet lying flat; no picture shows this one whole
   head: 7.4,           // [R] half the clasp, from pin 15 to the seam: its polished ends are 10.0 long
   pin0: [22.9, 0.58],  // [R] outside the spring bar and level with the lugs' tips: the joints then stand where Sinn's front picture has them (24.2 to 25.4 out)
   heading0: -36 * DEG, // [R] the first satin piece carries on down the end link's slope (38 degrees on the side render)

@@ -109,6 +109,8 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 - **The bracelet's folding clasp.** No picture of this watch's own clasp could be found. Its outside follows the clasp of
   Sinn's sister five-row bracelet; its blades are a usual butterfly clasp's. The sister clasp is engraved Sinn. This one is
   left plain because that is not confirmed here.
+- **The number of links,** 7 polished and 8 satin rows a half, was counted on Sinn's sister bracelet lying flat. Every picture of
+  the 903's own bracelet cuts it off before the clasp. The links' layout, length and thickness are read off this watch.
 - **Heights inside the case:** dial, hands, slide-rule ring, crystal's dome and every level of the movement. They add up to
   the maker's 14.5 mm and to La Joux-Perret's 7.9 mm.
 - **The half of the movement under the rotor** follows La Joux-Perret's drawing of the bare calibre.
@@ -117,6 +119,10 @@ reads bluer than grey there, this watch's reads warmer. No material carries a `s
 
 ## Known faults
 
+- Seen straight on, the polished lug edges and the flutes' lower sides mirror a dark part of the stage and look nearly black; on Sinn's
+  studio picture they are pale. In the three-quarter view the applied Sinn script goes dark the same way.
+- The sub-dials' darkest sectors are lighter than Sinn's, (130, 129, 127) against (109, 105, 102). The crystal's edge is slightly bluer,
+  and the red slightly brighter in the studio light.
 - The crown's dome mirrors the stage's separate lamps where Sinn's picture shows one soft gradient.
 - In the studio light the satin flank seen from 3 o'clock is mid-grey; Sinn's side picture is lit nearly white.
 
