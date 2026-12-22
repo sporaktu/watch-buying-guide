@@ -86,11 +86,23 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     let lug = 18; for (const b of meshes) if (b.head) lug = Math.max(lug, b.y1);
     lug = Math.min(lug, 27);
     const mid = back - 24, near = [new Array(BINS).fill(Infinity), new Array(BINS).fill(Infinity)];
-    for (const { o } of meshes) corners(o, (x, y, z) => {
+    const mark = (x, y, z) => {
       if (Math.abs(x) > 9) return;
       const side = y < 0 ? 0 : 1, i = Math.min(BINS - 1, Math.floor(Math.atan2(Math.abs(y), z - mid) / Math.PI * BINS));
       near[side][i] = Math.min(near[side][i], Math.hypot(y, z - mid));
-    });
+    };
+    for (const b of meshes) {
+      const p = [], few = !b.head && !b.o.isInstancedMesh && b.o.geometry.getAttribute('position').count < 600;
+      corners(b.o, (x, y, z) => { mark(x, y, z); if (few) p.push([x, y, z]); });
+      if (!few) continue;
+      // A plate of a clasp may have corners at its ends only: its long edges are followed too.
+      const ix = b.o.geometry.index, n = ix ? ix.count : p.length;
+      for (let i = 0; i < n; i++) {
+        const j = i % 3 === 2 ? i - 2 : i + 1, a = p[ix ? ix.getX(i) : i], c = p[ix ? ix.getX(j) : j]; if (!a || !c) continue;
+        const steps = Math.ceil(Math.hypot(c[1] - a[1], c[2] - a[2]));
+        for (let k = 1; k < steps; k++) mark(a[0] + (c[0] - a[0]) * k / steps, a[1] + (c[1] - a[1]) * k / steps, a[2] + (c[2] - a[2]) * k / steps);
+      }
+    }
     return { meshes, back, lug, lines: near.map(n => innerLine(n, mid)) };
   }
   /** Which piece each corner of a shape belongs to: pieces are what its triangles hold together (one link's top, one screw). */

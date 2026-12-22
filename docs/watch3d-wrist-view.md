@@ -52,19 +52,21 @@ not turned round, so its crown points to the elbow, as it does on a left wrist.
 smaller than 193 mm, so a rigid one would cut into the sides of the wrist where all the cameras see it. Nothing is needed
 from the watch:
 
-1. The inside line of the loop is measured from the finished meshes (`innerLine`), each side by itself.
+1. The inside line of the loop is measured from the finished meshes (`innerLine`), each side by itself: from their
+   corners, and along the long edges of simple plates, which have corners only at their ends.
 2. The skin is set against the case back, or as much lower as the lugs need.
 3. From the lug the bracelet runs straight to where it first lies flat on the skin, and then follows it (`wrap`).
 4. Every corner of the bracelet moves from the old line to the new one: the same distance along it, the same height off it
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
 5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
    apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
-   shares what is left, less than one link, over the links underneath. The clasp keeps its length.
+   shares what is left, less than one link, over the links underneath. The clasp
+   keeps its length to within a tenth: it bends to the wrist.
 6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
    drawn out.
 7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
 
-At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.06), and every strap within 11%.
+At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 11%.
 The sides that the cameras see keep their true length.
 
 **What it cannot do.** A strap made of one piece with no buckle (the Ranger's fabric strap) can only be drawn out or pushed
