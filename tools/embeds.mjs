@@ -256,7 +256,7 @@ function buildPages(data) {
       : w.lowQuality ? `Interactive 3D ${w.name}. ${w.note}`
       : `Interactive 3D ${w.name} — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.`;
     files.set(`watch/${w.id}/index.html`, sharePageHtml(indexNext, {
-      pageTitle: w.compared ? w.shareName : w.fullName,
+      pageTitle: w.pageName,
       description: desc,
       url: `${SITE_URL}watch/${w.id}/`,
       imageRel: `og/watch/${w.id}.webp`,
