@@ -4,9 +4,10 @@
   "brands": "80de707247",
   "models": "b2e433bde5",
   "photos": "59fda1c3e5",
-  "releases": "b54fe619f9",
-  "benchmarks": "61f8db0819",
-  "search": "852c8bbe1e"
+  "releases": "281f7c4d91",
+  "benchmarks": "1746c850f8",
+  "search": "852c8bbe1e",
+  "watch-list": "42059f7881"
  },
  "counts": {
   "picks": 68,
@@ -14,5 +15,5 @@
   "models": 384,
   "photos": 722
  },
- "latest": 142
+ "latest": 145
 }

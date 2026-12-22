@@ -1,24 +1,29 @@
 #!/usr/bin/env node
-// Checks the guide's data in site/data/ and writes the three files made from it:
+// Checks the guide's data in site/data/ and writes the four files made from it:
 //
 //   site/data/search.json  what the floating bar's search looks through: every pick, working model, brand and main model
 //                          line, with the words each is found by. Small, so the search can open without the picks' and
 //                          brands' full data.
+//   site/data/watch-list.json  what each 3D watch costs and what can be changed on it, for the watch lists: the prices of
+//                          watch-prices.json put with the options and straps each watch's own index.js gives. A watch is
+//                          never marked customizable by hand (site/watch3d/kit/options.js, choicesOf).
 //   site/data/index.json   a short fingerprint of each data file, which the page adds to the file's address so a page
 //                          never pairs a new file with an old one, the counts, and the newest release's id (the bell's dot).
 //   site/data/shell.json   the files the service worker (site/sw.js) keeps for each deploy, so the guide opens offline:
 //                          the page, its styles, fonts and icons, and every script it starts with or loads for a section.
 //                          Made from what is in site/, so a new script is listed without anyone having to remember it.
 //
-// The hand-edited files are picks.json, brands.json, models.json, releases.json and benchmarks.json; photos.json is made by tools/photos.mjs.
+// The hand-edited files are picks.json, brands.json, models.json, releases.json, benchmarks.json and watch-prices.json;
+// photos.json is made by tools/photos.mjs.
 // Run this after changing any of them:
 //
-//   node tools/data.mjs            check, then write search.json, index.json and shell.json
-//   node tools/data.mjs --check    check, and fail if any of the three is out of date (pull requests and the deploy run this)
+//   node tools/data.mjs            check, then write search.json, watch-list.json, index.json and shell.json
+//   node tools/data.mjs --check    check, and fail if any of the four is out of date (pull requests and the deploy run this)
 //
 // It fails, naming each problem, when the data doesn't hang together: a pick whose brand isn't in the brand list, a photo
 // that doesn't exist, a how-to that isn't described, a brand without ratings, a benchmark run of a watch that isn't there or
-// a score out of range, a benchmark's brief changed without a new version, and so on.
+// a score out of range, a benchmark's brief changed without a new version, a 3D watch or a version of one without a price
+// entry, and so on.
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import path from 'node:path';
@@ -110,6 +115,76 @@ function checkBenchmarks(B, bad) {
   }
 }
 
+// ---- The 3D watches' prices (site/data/watch-prices.json; docs/watch3d-playbook.md, section 2.4, has the form). Every version
+// of every watch in site/watches.js has an entry, even if it says that no price was found.
+const STATES = ['request', 'discontinued', 'unknown'], READ = ['maker', 'archive', 'dealer', 'press'];
+async function watchList(prices, bad) {
+  const w = { window: {} }, out = {};
+  vm.runInNewContext(readFileSync(path.join(repo, 'site', 'watches.js'), 'utf8'), w);
+  const from = (...p) => import(pathToFileURL(path.join(repo, 'site', 'watch3d', ...p)).href);
+  const { choicesOf } = await from('kit', 'options.js'), ids = w.window.WBMWatches.map((x) => x.id);
+  for (const id of Object.keys(prices)) if (!ids.includes(id)) bad(`watch-prices.json: "${id}" isn't a watch in site/watches.js`);
+  const entry = (e, at) => {
+    const FIELDS = ['state', 'amount', 'currency', 'by', 'source', 'url', 'date', 'year', 'note', 'every'];
+    for (const k of Object.keys(e)) if (!FIELDS.includes(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    if (e.state !== undefined && !STATES.includes(e.state)) bad(`${at}: state is ${STATES.join(', ')}, or left out for a watch with a price`);
+    if (!/^\d{4}-(0[1-9]|1[0-2])-\d\d$/.test(e.date || '')) bad(`${at}: date is the day it was checked, like 2026-12-22`);
+    if (e.amount !== undefined ? !(typeof e.amount === 'number' && e.amount > 0) : !e.state) bad(`${at}: amount should be the price as a number`);
+    if (e.amount !== undefined && ['request', 'unknown'].includes(e.state)) bad(`${at} is "${e.state}" and has an amount`);
+    if (e.state === 'unknown') { if (!e.note) bad(`${at} is unknown and has no note saying why`); return; }
+    if (!READ.includes(e.by)) bad(`${at}: by says who gives it: ${READ.join(', ')}`);
+    if (!e.source || !/^https:\/\//.test(e.url || '')) bad(`${at} needs the source's name and its https address`);
+    if (e.state === 'discontinued' && e.amount && !(e.year > 1900)) bad(`${at}: year is the year of the last list price`);
+  };
+  // What it trades for: new from a dealer outside the maker's network (grey), and pre-owned (used). In the details only.
+  const market = (g, at) => {
+    for (const k of Object.keys(g)) if (!['for', 'match', 'grey', 'used'].includes(k)) bad(`${at} has "${k}", which isn't a field (a typo?)`);
+    for (const k of ['grey', 'used']) {
+      const m = g[k], here = `${at}: ${k}`;
+      if (!m) { bad(`${here} is missing. With no market yet it is {"state": "thin", "date": "..."}; where no site could be read, {"state": "unread", "note": "...", "date": "..."}`); continue; }
+      for (const f of Object.keys(m)) if (!['state', 'low', 'high', 'currency', 'basis', 'count', 'source', 'url', 'date', 'note'].includes(f)) bad(`${here} has "${f}", which isn't a field (a typo?)`);
+      if (!/^\d{4}-(0[1-9]|1[0-2])-\d\d$/.test(m.date || '')) bad(`${here}: date is the day it was checked, like 2026-12-22`);
+      if (m.state) { if (!['thin', 'unread'].includes(m.state) || m.low || m.high) bad(`${here}: state is thin or unread, with no figures`); if (m.state === 'unread' && !m.note) bad(`${here} is unread and has no note saying why`); continue; }
+      if (!(m.low > 0 && m.high >= m.low)) bad(`${here}: low and high should be a range (the same number twice for one figure)`);
+      if (!['asking', 'sold'].includes(m.basis)) bad(`${here}: basis is asking or sold`);
+      if (!m.source || !/^https:\/\//.test(m.url || '')) bad(`${here} needs the source's name and its https address`);
+    }
+  };
+  /** The groups of versions a watch's market figures are for, and which group each version is in (left out where one covers all). */
+  const groups = (list, about, keys, at) => {
+    if (!list) return {};
+    list.forEach((g, i) => { market(g, `${at}, market ${i + 1}`); if ((list.length > 1 || g.match) && !g.for) bad(`${at}, market ${i + 1} covers some versions: "for" should say which`); });
+    if (list.length === 1 && !list[0].match) return { market: list };
+    const models = new Map((about.options ? about.options.models : (about.straps || []).map((s) => ({ ref: s.id, strap: s.id }))).map((m) => [m.ref, m]));
+    const fits = (m, match) => Object.entries(match || {}).every(([k, v]) => [].concat(v).includes(m[k]));
+    const where = {};
+    for (const k of keys) {
+      const hits = list.map((g, i) => (fits(models.get(k.split('+')[0]) || {}, g.match) ? i : -1)).filter((i) => i >= 0);
+      if (hits.length > 1) bad(`${at}: "${k}" is in more than one market group`);
+      if (hits.length) where[k] = hits[0]; else where[k] = -1;
+    }
+    list.forEach((g, i) => { if (!Object.values(where).includes(i)) bad(`${at}, market ${i + 1} matches no version`); });
+    return { market: list.map(({ match, ...g }) => g), at: where };
+  };
+  for (const id of ids) {
+    const { about } = await from('watches', id, 'index.js'), { keys, words } = choicesOf(about), at = `watch-prices.json: ${id}`;
+    let p = prices[id];
+    if (p && p.same) { if (!prices[p.same] || prices[p.same].same) bad(`${at} is the same as "${p.same}", which has no entry of its own`); p = prices[p.same]; }
+    if (!p) { bad(`${at} has no entry. Add its US list price${keys.length ? `, one for each of ${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ` and ${keys.length - 4} more` : ''}` : ''}, or {"state": "unknown", "note": "...", "date": "..."}`); continue; }
+    const more = { ...(words ? { choices: words, versions: keys.length } : {}), ...groups(p.market, about, keys, at) }, { market: _, ...one } = p;
+    if (!p.versions) {
+      entry(one, at);
+      if (keys.length && !p.every) bad(`${at} comes in ${words}: give "versions" an entry for each, or say in "every" why one price holds for all`);
+      out[id] = { ...more, price: one };
+      continue;
+    }
+    for (const k of keys) if (!p.versions[k]) bad(`${at} has no entry for "${k}"`);
+    for (const [k, e] of Object.entries(p.versions)) { if (keys.includes(k)) entry(e, `${at} "${k}"`); else bad(`${at} has "${k}", which isn't one of its versions`); }
+    out[id] = { ...more, prices: Object.fromEntries(keys.filter((k) => p.versions[k]).map((k) => [k, p.versions[k]])) };
+  }
+  return out;
+}
+
 export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
@@ -168,6 +243,7 @@ export async function build({ check = false } = {}) {
   });
 
   checkBenchmarks(D.benchmarks, bad);
+  const watchText = record(await watchList(JSON.parse(read('watch-prices')), bad));
 
   const shell = shellFiles(bad);
 
@@ -190,21 +266,21 @@ export async function build({ check = false } = {}) {
   };
   const searchText = record(search);
   const index = {
-    files: { ...Object.fromEntries(SOURCES.map((n) => [n, fingerprint(text[n])])), search: fingerprint(searchText) },
+    files: { ...Object.fromEntries(SOURCES.map((n) => [n, fingerprint(text[n])])), search: fingerprint(searchText), 'watch-list': fingerprint(watchText) },
     counts: { picks: P.picks.length, brands: rows.length, models: search.models.length, photos: Object.keys(D.photos.photos).length },
     latest: D.releases.length ? D.releases[0].id : 0,
   };
   const indexText = JSON.stringify(index, null, 1) + '\n';
 
   const shellText = JSON.stringify({ shell }, null, 1) + '\n';
-  const out = [['search', searchText], ['index', indexText], ['shell', shellText]];
+  const out = [['search', searchText], ['watch-list', watchText], ['index', indexText], ['shell', shellText]];
   if (check) {
     const stale = out.filter(([n, t]) => !existsSync(path.join(dir, n + '.json')) || read(n) !== t).map(([n]) => `site/data/${n}.json`);
     if (stale.length) throw new Error(`${stale.join(', ')} out of date: run node tools/data.mjs and commit the result`);
     console.log(`site/data/ checks out: ${index.counts.picks} picks, ${index.counts.brands} brands, ${index.counts.models} model lines, ${index.counts.photos} photos`);
   } else {
     for (const [n, t] of out) writeFileSync(path.join(dir, n + '.json'), t);
-    console.log(`wrote site/data/search.json (${searchText.length} bytes), index.json and shell.json: ${index.counts.picks} picks, ${index.counts.brands} brands, ${index.counts.models} model lines`);
+    console.log(`wrote site/data/search.json (${searchText.length} bytes), watch-list.json, index.json and shell.json: ${index.counts.picks} picks, ${index.counts.brands} brands, ${index.counts.models} model lines`);
   }
   return index;
 }

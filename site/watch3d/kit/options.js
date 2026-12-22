@@ -10,6 +10,19 @@
 //   }
 // Only what is in models can be shown. A choice that is not sold with the rest moves to the sold version nearest to it.
 
+/**
+ * What can be changed on a watch, read from its about: the one place that says which watches are customizable. keys has every
+ * version there is, the default one first, each as data/watch-prices.json names it (its reference, its strap's id, or both
+ * joined by a +); words says it in a list: "114 versions", "2 straps", or '' for a watch sold one way. The night view, the
+ * wrist and the light change nothing about the watch and are no part of it. tools/data.mjs asks this for every watch.
+ */
+export function choicesOf(about) {
+  const models = about.options ? about.options.models.map((m) => m.ref) : [], straps = (about.straps || []).map((s) => s.id);
+  const many = (list, name) => (list.length > 1 ? `${list.length} ${name}` : '');
+  const keys = models.length && straps.length ? models.flatMap((m) => straps.map((s) => `${m}+${s}`)) : models.length ? models : straps;
+  return { keys: keys.length > 1 ? keys : [], words: [many(models, 'versions'), many(straps, 'straps')].filter(Boolean).join(', ') };
+}
+
 /** Reads a watch's options once and answers the page's and the stage's questions about them. Throws on a table that is not sound. */
 export function readOptions({ axes, models }) {
   if (!axes.length || !models.length) throw new Error('options need at least one axis and one model');

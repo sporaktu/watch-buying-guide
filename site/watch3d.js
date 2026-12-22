@@ -61,6 +61,39 @@
   };
   named('Watch', picker); if (strapSel) named('Strap', strapSel);
   named('View', view).after(optBtn);
+  // The prices (js/watch-prices.js, which main.js starts once the page has loaded): none until the wbm-prices event.
+  const prices = () => window.WBMPrices || null;
+  const listNameOf = id => { const f = faceOf(id), name = f ? WATCHES[f].listName : id; return prices() ? prices().listName(id, name) : name; };
+  // What the watch costs, under its caption: the list price of what it wears, then what it trades for. Made here, not in
+  // the page, like the Options button. Links are to where each figure was read.
+  const cost = document.createElement('div');
+  cost.id = 'dialPrice'; cost.className = 'dial-price'; cost.hidden = true;
+  cap.after(cost);
+  const bit = (tag, ...kids) => { const e = document.createElement(tag); e.append(...kids.filter(Boolean)); return e; };
+  const from = (source, url) => {
+    if (!url) return source;
+    const a = bit('a', source); a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  };
+  let wanted = null;   // { id, ref } or { id, strap }: the model or strap on its way to the watch, from the stage's onWant
+  /** What the watch showing wears, or is about to, as the prices name it; another watch, or a flat dial, is as it comes. */
+  const wornBy = id => (on && handle && !pending && handle.about && handle.about.id === id ? { ref: handle.options && handle.model, strap: handle.about.straps && handle.strap, ...(wanted && wanted.id === id ? wanted : null) } : {});
+  // Called whenever the watch, its model or its strap changes, and when the prices arrive.
+  function priced() {
+    const id = idOf(dials.current()), P = prices(), worn = id ? wornBy(id) : {}, d = P && id && P.details(id, worn);
+    cost.hidden = !d;
+    if (!d) return;
+    const main = bit('p', bit('b', d.price), ' ' + d.about, d.source && ', ', d.source && from(d.source, d.url), '.', d.note && ` ${d.note}`, d.more && ` ${d.more}`);
+    const m = P.market(id, worn);
+    cost.replaceChildren(main, ...(m ? [
+      ...m.lines.map(l => bit('p', bit('span', l.name), ' ' + l.text, l.source && ', ', l.source && from(l.source, l.url), l.end)),
+      bit('p', bit('small', m.lines.length ? `Market prices are ${m.for ? `for ${m.for}. They are ` : ''}approximate, and they move.` : `Grey market and used: ${m.for}.`)),
+    ] : []));
+  }
+  document.addEventListener('wbm-prices', () => {
+    fillPicker(); priced();
+    if (optPicker) optPicker.priced();
+  });
   let kit = null, optPicker = null;   // the stage's module, once it has loaded, and the picker, once it was needed
 
   let on = false;         // what the reader last asked for
@@ -121,11 +154,12 @@
   const caption = () => { base = cap.textContent; describe(); };
   // A watch with options is named with the reference it wears and what that is.
   const describe = () => {
-    const about = handle.about, sold = handle.options, model = sold && sold.model(handle.model);
+    const about = handle.about, sold = handle.options, model = sold && sold.model(wornBy(about.id).ref || handle.model);
     const w = WATCHES[faceOf(about.id)], note = w && w.note ? ' ' + w.note : '';   // who built it, for a lower-quality render or a benchmark build
     const named = model ? `${nameOf(about.id)}. Reference ${model.ref}: ${kit.fullName(sold, model)}` : about.caption || base;
     cap.classList.toggle('model', !!model);   // room for three lines, whichever model it wears (style.css)
     cap.textContent = named.replace(/[.\s]*$/, '') + '.' + note + ' ' + about.hint;
+    priced();
   };
   // The address says the 3D watch is showing and which view, so the link can be copied. The three-quarter view is the
   // default and is left out, and so is a watch turned by hand (the list's empty value): no view names where it is.
@@ -209,6 +243,7 @@
         onPick: (ref, words) => toModel(ref, words),
         worn: () => handle && handle.model,
         onClose: () => { openOpts(false); optBtn.focus({ preventScroll: true }); },
+        priceOf: ref => (prices() && handle && handle.about ? prices().short(handle.about.id, { ref }) : ''),
       });
       optPicker.el.id = 'dialOptsPanel';
       optBtn.setAttribute('aria-controls', 'dialOptsPanel');
@@ -235,8 +270,10 @@
     if (!on || pending) return;   // the reader has left meanwhile, or gone to another watch: show() catches up
     act();
     opts(); writeReport(); describe(); mark();
-    if (words) say(words);
+    if (words) say(`${words} ${sayPrice()}`.trim());
   }
+  /** The price of what the watch showing wears, as a sentence for a screen reader, or ''. */
+  const sayPrice = () => { const id = handle && handle.about && handle.about.id, w = id && prices() ? prices().label(id, wornBy(id)) : ''; return w && w + '.'; };
   // The controls under the stage: the watch list, the view list and Flat dials in the mode; the flat faces' list, Pin,
   // Randomize, the bracelet list, On a wrist and 3D watch out of it.
   const canShareData = data => {
@@ -395,9 +432,9 @@
   // A strap chosen here or in full screen's own list: the stage has put it on and drawn a frame.
   function strapped(id) {
     act();
-    straps(); writeReport(); mark();
+    straps(); writeReport(); priced(); mark();
     const t = handle && handle.about && handle.about.straps && handle.about.straps.find(x => x.id === id);
-    if (t) say(t.name + ' strap shown.');
+    if (t) say(`${t.name} strap shown. ${sayPrice()}`.trim());
   }
 
   // byDial: the masthead has just changed to another dial, so its caption is already the new dial's.
@@ -419,6 +456,7 @@
     if (!byDial) cap.textContent = base;
     // band.js stood down while the watch had the stage; this is its cue to draw the band and its controls again. Not
     // wbm-dial: the dial has not changed.
+    priced();
     document.dispatchEvent(new Event('wbm-stage'));
   }
 
@@ -482,6 +520,7 @@
       watch: want,
       strap: strapAsked,
       onStrap: strapped,   // chosen in full screen's strap list
+      onWant: what => { wanted = what; if (on && handle && !pending) describe(); },   // the caption and the price follow the choice at once
       model: refOf(want),
       onModel: modelled,   // chosen in full screen's picker
       night: nightAsked,
@@ -512,7 +551,11 @@
       // The stage's own view list, shown in full screen, uses the names this one does.
       viewLabels: Object.fromEntries([...view.options].filter(o => o.value).map(o => [o.value, o.textContent])),
       // Full screen has its own watch list and arrows (and the arrow keys): choosing there is choosing in the page's list.
-      watchList: { items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)) },
+      watchList: {
+        items: listedWith(faceOf(want)).map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), onPick: id => pickFace(faceOf(id)),
+        words: listNameOf, label: (id, worn) => (prices() ? prices().label(id, worn, true) : ''),
+      },
+      priceOf: (id, worn) => (prices() ? prices().short(id, worn) : ''),
       // Full screen has its own Share / Copy link button on the watch row.
       share: {
         canShare: () => canShareData(shareDataOf(idOf(dials.current()) || want)),
@@ -571,7 +614,7 @@
       if (wasFull && handle && !document.fullscreenElement) handle.setFullscreen(false);   // only maximized: out of it first
       let entered = !!asked, pushed = false, last = '';
       const view = await kitOf.openCompare({
-        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), nameOf, ask, adding: !asked || ask.items.length < 2,
+        watches: LISTED.map(f => ({ id: WATCHES[f].id, name: WATCHES[f].listName })), nameOf, prices, ask, adding: !asked || ask.items.length < 2,
         classic: lightAsked.classic, glare: !lightAsked.low, time, date, reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
         onAddress: (first, query) => {
           if (comparing !== mine) return;
@@ -622,8 +665,9 @@
   function fillPicker() {
     const now = dials.current(), faces = listedWith(now);
     if (picker.options.length !== faces.length || faces.some((f, i) => picker.options[i].value !== f)) {
-      picker.replaceChildren(...faces.map(f => { const o = document.createElement('option'); o.value = f; o.textContent = WATCHES[f].listName; return o; }));
+      picker.replaceChildren(...faces.map(f => { const o = document.createElement('option'); o.value = f; return o; }));
     }
+    faces.forEach((f, i) => { const words = listNameOf(WATCHES[f].id), o = picker.options[i]; if (o.textContent !== words) o.textContent = words; });
     if (WATCHES[now]) picker.value = now;
   }
   fillPicker();
@@ -642,7 +686,7 @@
   }
   view.addEventListener('change', () => { if (!view.value) return; act(); unturn(); if (handle) handle.setView(view.value); if (on) mark(); });
   document.addEventListener('wbm-dial', () => {
-    syncCopyBtn();
+    syncCopyBtn(); priced();
     if (!on) return;
     const id = idOf(dials.current());
     if (id) { lastFace = dials.current(); picker.value = lastFace; }
@@ -683,7 +727,7 @@
           toModel(to, to === handle.model ? '' : 'Reference ' + to + ' shown.');
         }
         if (handle.setView) handle.setView(targetView, true);
-        if (strapAsked && handle.setStrap) handle.setStrap(strapAsked);
+        if (strapAsked && handle.setStrap) handle.setStrap(strapAsked).then(() => { straps(); priced(); }, () => {});
         if (handle.setNight) handle.setNight(!!nightAsked, true);
       }
       if (handle) { handle.setWristLook(wristLook); handle.setWrist(...worn); }

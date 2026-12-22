@@ -782,13 +782,14 @@
   // The faces that can be shown: those with a full 3D watch (watches.js), in its order, under the real watches' names.
   // Without watches.js, every design is, under its own name. OFFERED is the part of them the list has and a click steps
   // through; the rest, builds kept for the Benchmarks page, are shown only when an address or that page names them.
-  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), name: w.name, listName: w.listName || w.name, note: w.note || '', random: w.random !== false, listed: w.listed !== false, written: w.written || w.name })).filter(x => x.i >= 0);
+  const LISTED = (window.WBMWatches || []).map(w => ({ i: D.findIndex(d => d.n === w.face), id: w.id, name: w.name, listName: w.listName || w.name, note: w.note || '', random: w.random !== false, listed: w.listed !== false, written: w.written || w.name })).filter(x => x.i >= 0);
   const SHOWN = LISTED.length ? LISTED.map(x => x.i) : D.map((_, i) => i);
   const OFFERED = LISTED.some(x => x.listed) ? LISTED.filter(x => x.listed).map(x => x.i) : SHOWN;
   // What Randomize and the first visit may pick: not the lower-quality renders, which are chosen by name only.
   const RANDOM = LISTED.length && LISTED.some(x => x.random) ? LISTED.filter(x => x.random).map(x => x.i) : SHOWN;
   const nameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.name : D[i].n; };
-  const listNameOf = i => { const x = LISTED.find(x => x.i === i); return x ? x.listName : D[i].n; };   // the name with a lower-quality render's marker
+  // The name with a lower-quality render's marker and, once they are here, the price and the choices (js/watch-prices.js).
+  const listNameOf = i => { const x = LISTED.find(x => x.i === i); return !x ? D[i].n : window.WBMPrices ? window.WBMPrices.listName(x.id, x.listName) : x.listName; };
   // The caption under a face: the real watch it is, or what the drawing is after.
   function captionOf(i) {
     const x = LISTED.find(x => x.i === i);
@@ -874,6 +875,7 @@
   if (still) setInterval(() => { if (inView && !paused) frame(); }, 15000); else loop();
   el.addEventListener('click', () => choose(OFFERED[(OFFERED.indexOf(idx) + 1) % OFFERED.length]));
   if (pick) pick.addEventListener('change', () => choose(+pick.value));
+  if (pick) document.addEventListener('wbm-prices', () => { fill(); pick.value = idx; });
   if (pinBtn) pinBtn.addEventListener('click', () => {
     if (pinned === idx) { pinned = null; set(LS, 'wbm-dial-pin', null); }
     else { pinned = idx; set(LS, 'wbm-dial-pin', idx); set(SS, 'wbm-dial-session', idx); }
