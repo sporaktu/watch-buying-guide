@@ -20,7 +20,7 @@ day of the build. The research file names the other hand-wound 34 mm Marlins and
 ## What is modelled
 
 - **Case**: a mid-case of three polished facets with a flat slope up to the crystal, four slim lugs with bored spring-bar holes, the notch where
-  each lug meets the case's edge, the recess round the crown, the spring bars. **Crown** with straight teeth and a plain domed cap.
+  each lug meets the case's edge, a shallow round recess that hugs the crown, the spring bars. **Crown** with straight teeth and a plain domed cap.
 - **Crystal**: a high acrylic dome with nearly upright walls and a round shoulder, thick enough to be seen as a clear block from the side; under
   its edge the steel rings one sees through it.
 - **Back**: a snap back with a polished ring round a turned satin disc, and its stamped words.
@@ -28,6 +28,23 @@ day of the build. The research file names the other hand-wound 34 mm Marlins and
   tops, sixty minute marks. **Hands**: bevelled black hands that widen to a pencil point, a seconds hand with a counterweight of the same
   shape, three stacked hubs and a steel tube.
 - **Strap and buckle**: see below.
+
+## Front, against the maker's picture
+
+The maker's straight front and ours from 400 mm, measured by the same code at one scale, set by the 34 mm case (maker, ours, in mm):
+
+| What | Maker | Ours | | What | Maker | Ours |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lug to lug | 40.78 | 40.42 | | TIMEX, width | 3.86 | 3.84 |
+| Over both lugs | 20.68 | 20.44 | | TIMEX, middle above the centre | 6.22 | 6.36 |
+| Strap just past the lugs | 17.64 | 17.72 | | 10, height | 3.38 | 3.46 |
+| Crown, end from the centre | 18.30 | 18.36 | | 4, width and height | 1.28, 3.40 | 1.28, 3.34 |
+| Crown's teeth, across | 4.82 | 4.96 | | 8, width and height | 1.08, 3.44 | 1.06, 3.46 |
+| Hour bars, from and to | 9.47, 12.74 | 9.40, 12.73 | | 6, width and height | 1.28, 3.90 | 1.28, 3.88 |
+| Hour hand, tip | 7.48 | 7.68 | | | | |
+
+All of these are within 3%. Three small ones are not, by one or two of the maker's pixels (0.06 mm each): the height of TIMEX (0.72, 0.80), the width
+of the 10 (1.68, 1.76) and the crown's cap (3.72, 3.86).
 
 ## Wording on the watch
 
