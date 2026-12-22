@@ -13,7 +13,8 @@ stock: 36 mm cushion case in steel on a tapering integrated steel bracelet, blac
 - `https://www.brew-watches.com/products/brew-metric-retro-black` answered 429 (`local_rate_limited`) each time, so the page's own block of
   figures is **unread**. Movement, thickness, lug to lug and crystal therefore rest on press.
 - Pictures came from the maker's picture host, addresses from the feed. retro-01, -04 and -05 are computer renders; retro-02 is a photograph.
-- Blind Man's Puff refused curl (406). No marketplace was read.
+  A second try later the same afternoon was refused in the same way.
+- Blind Man's Puff refused curl (406). Chrono24 refused (403) and A-Z Fine Time answered 429 twice, so no used or grey price was read.
 
 ## Which watch
 
@@ -42,7 +43,7 @@ The task's "36 mm cushion steel case on a steel bracelet, VK68, about $475, clos
 | Crystal | sapphire, flat | P / R | the same page; flat in Fratello's side picture |
 | Water resistance | 50 m | M | engraved on the back: WATER RESIST 50M |
 | Lug width | about 19.6 mm | R | the slot between the lugs in the back picture. The maker sells 19.50 mm straps for it [M]; Time+Tide's 22 mm is wrong |
-| Lume | on the markers, dots and both hands | R | which lume: not found |
+| Lume | Super-LumiNova in the markers, the dots and both hands | P / R | The Lost Spring Bar, `https://thelostspringbar.com/2021/11/24/hands-on-review-the-brew-metric-retro-dial/`: "a luminous strip in the center and a lume dot just beyond the markers", "the luminous material is Superluminova". No source names its colour and no picture of it glowing was found: green is an estimate from its cream-green look by day |
 
 ## Measured on the pictures
 
