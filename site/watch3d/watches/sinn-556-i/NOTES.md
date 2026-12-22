@@ -27,7 +27,7 @@ Built by Claude Opus 5.6 on branch `sporaktu/sinn-556`. Research, every source a
 - **Case:** flank, lugs with their sloping tops and drilled holes, crown guards with the pocket cut for the crown, the
   stepped lower ring. Satin all over.
 - **Bezel:** fixed; a flat ring and an outer slope, both satin round the watch.
-- **Crown:** 24 pointed teeth, a satin domed end with Sinn's raised block S.
+- **Crown:** 24 pointed teeth, a satin domed end with Sinn's raised S, traced from Sinn's side picture.
 - **Dial:** gloss black, 60 minute marks, 12 hour blocks (the one at 3 shortened), a bevelled date window with a black disc.
 - **Hands:** white hour and minute hands with black shafts and hubs; a white seconds hand with a black tail.
 - **Back:** domed satin ring, six key slots, engraved lettering cut as grooves, sapphire window.

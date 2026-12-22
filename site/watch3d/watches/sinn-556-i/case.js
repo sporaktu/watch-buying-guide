@@ -1,7 +1,7 @@
 // The mid-case: flanks, lugs, crown guards, the ring under them, and the crown. All satin steel, as on the watch.
 // Builds the steel from the bezel's foot down to the case back's seat; the bezel is bezel.js, the back back.js.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge, arc, roundPoly } from '../../kit/geo.js';
+import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge, arc } from '../../kit/geo.js';
 import { D, outline, guardSide, lugTop, lugInner, lugLow } from './dims.js';
 
 const EDGE = 0.09;      // [E] the softened edges between the satin faces
@@ -109,20 +109,29 @@ function guards() {
 /** Height of the crown's domed end, along its axis, at r from the middle: a ball of 3.35 radius [R]. */
 const DOME = (r) => D.crownOut - 0.1 - (3.35 - Math.sqrt(3.35 * 3.35 - r * r));
 
-/** The S on the crown's end: a block letter with square ends, raised on the dome [R]. Its top at +Y, facing +Z. */
+// The S on the crown's end [R]: traced from the maker's side picture turned upright, mm from its middle. Half of the
+// outline, from the outer corner of the upper arm's square end round to the foot of the right bowl; the other half is the
+// same turned half round. The letter is turned by TILT on that picture.
+const S_HALF = [[1.28, 0.97], [1.30, 0.52], [0.66, 0.54], [0.46, 0.67], [0.27, 0.75], [-0.04, 0.79], [-0.25, 0.76], [-0.38, 0.69], [-0.37, 0.51], [-0.22, 0.28], [0.02, 0.21], [0.52, 0.17], [1.05, 0.13], [1.22, 0.03], [1.33, -0.19], [1.34, -0.50], [1.29, -0.70], [1.08, -0.92], [0.84, -0.99]];
+const S_TILT = 9 * DEG;
+
+/** The letter, raised on the dome with a narrow slope all round. Its top at +Y, facing +Z. */
 function letterS() {
-  const w = 1.36, h = 1.12, t = 0.29;     // half width, half height, half the stroke: wider than it is tall
-  // the middle line, walked from the upper end to the lower, as an even-width band
-  const mid = roundPoly([[w - t, 0.36, 0], [w - t, h - t, 0.36], [-w + t, h - t, 0.4], [-w + t, 0.06, 0.4], [w - t, -0.06, 0.4], [w - t, -h + t, 0.4], [-w + t, -h + t, 0.36], [-w + t, -0.36, 0]], 0.3, 7);
-  const fine = [];
-  mid.forEach((p, i) => { const b = mid[i + 1]; fine.push(p); if (b) { const n = Math.floor(Math.hypot(b[0] - p[0], b[1] - p[1]) / 0.07); for (let k = 1; k < n; k++) fine.push([p[0] + (b[0] - p[0]) * k / n, p[1] + (b[1] - p[1]) * k / n]); } });
-  // across the stroke: up the wall, over a narrow bevel, along the flat top and down again
-  const sec = [[-t, -0.06], [-t, 0.09], [-t + 0.045, 0.13], [-t / 3, 0.13], [t / 3, 0.13], [t - 0.045, 0.13], [t, 0.09], [t, -0.06]], n = fine.length;
-  return gridGeo(n + 2, sec.length, (i, j, o) => {
-    const q = Math.min(n - 1, Math.max(0, i - 1)), p = fine[q], a = fine[Math.max(0, q - 1)], b = fine[Math.min(n - 1, q + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-    const [u, h] = sec[j], x = p[0] - (b[1] - a[1]) / l * u, y = p[1] + (b[0] - a[0]) / l * u;
-    o[0] = x; o[1] = y; o[2] = DOME(Math.hypot(x, y)) + (i === 0 || i === n + 1 ? -0.06 : h);
-  }, (i, j, o) => { o[0] = i * 0.07 / BRUSH_TILE; o[1] = j * 0.1 / BRUSH_TILE; });
+  const half = [...S_HALF, [-S_HALF[0][0], -S_HALF[0][1]]], line = [];
+  // straight between the corners of the square end, a smooth curve through the rest
+  line.push(half[0], [(half[0][0] + half[1][0]) / 2, (half[0][1] + half[1][1]) / 2]);
+  new THREE.CatmullRomCurve3(half.slice(1).map(q => new THREE.Vector3(q[0], q[1], 0)), false, 'centripetal').getSpacedPoints(110).slice(0, -1).forEach(q => line.push([q.x, q.y]));
+  const c = Math.cos(S_TILT), s = Math.sin(S_TILT), ring = [...line, ...line.map(q => [-q[0], -q[1]])].map(([x, y]) => [x * c - y * s, x * s + y * c]), n = ring.length;
+  // the outline runs clockwise: its outside is on the left hand
+  const moved = (i, d) => { const a = ring[(i + n - 1) % n], b = ring[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [ring[i][0] - (b[1] - a[1]) / l * d, ring[i][1] + (b[0] - a[0]) / l * d]; };
+  const top = ring.map((_, i) => moved(i, -0.04)), foot = ring.map((_, i) => moved(i, 0.04)), put = ([x, y], h, o) => { o[0] = x; o[1] = y; o[2] = DOME(Math.hypot(x, y)) + h; };
+  const slope = gridGeo(n, 2, (i, j, o) => put(j ? top[i] : foot[i], j ? 0.12 : -0.02, o), (i, j, o) => { o[0] = i * 0.04 / BRUSH_TILE; o[1] = j * 0.15 / BRUSH_TILE; }, { closedI: true, flip: true });
+  const face = new THREE.ShapeGeometry(new THREE.Shape(top.map(q => new THREE.Vector2(...q)))), P = face.attributes.position, N = face.attributes.normal, T = face.attributes.uv, o = [];
+  for (let i = 0; i < P.count; i++) {
+    const x = P.getX(i), y = P.getY(i), z = Math.sqrt(3.35 * 3.35 - x * x - y * y);
+    put([x, y], 0.12, o); P.setXYZ(i, ...o); N.setXYZ(i, x / 3.35, y / 3.35, z / 3.35); T.setXY(i, y / BRUSH_TILE, x / BRUSH_TILE);
+  }
+  return merge([slope, face]);
 }
 
 function crown(F) {
@@ -147,8 +156,8 @@ function crown(F) {
   const ends = lathe([[[r - deep - 0.05, x1 + 0.01], [2.62, x1 + 0.02]], cap, rim, dome, [[1.4, x0], [r - deep, x0]]], { segs: 144 });
   // the end is satin straight across, not turned: the grain runs from the dial side to the back
   { const p = ends.attributes.position, t = ends.attributes.uv; for (let i = 0; i < p.count; i++) t.setXY(i, p.getY(i) / BRUSH_TILE, p.getX(i) / BRUSH_TILE); }
-  // the letter follows the dome, 0.13 proud, each of its faces flat
-  const s = letterS().toNonIndexed(); s.computeVertexNormals();
+  // the letter follows the dome, 0.12 proud
+  const s = letterS();
   const turn = (geo) => { geo.rotateZ(Math.PI / 2); geo.rotateY(Math.PI / 2); geo.translate(0, 0, D.crownZ); return geo; };
   // lathe's axis +Z becomes +X; the letter's top (+Y of its outline) comes to face the dial (+Z)
   g.add(mesh(turn(flutes), F.steel, 'crown teeth'), mesh(turn(ends), F.crown, 'crown end'), mesh(turn(s), F.crown, 'crown S'));
