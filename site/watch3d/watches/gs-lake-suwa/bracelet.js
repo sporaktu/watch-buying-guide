@@ -13,7 +13,7 @@ import { normals2, piece, polyGap, roundCorners, sideBright, sideHair } from '..
 import { checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
 import { reportLoop } from '../../kit/loop.js';
 import { BAND, bandWidth, pitchOf, rowsAt, solveBand, wholeLinks } from './band.js';
-import { D, endOuterTop, endTop, lugTop, lugUnder } from './dims.js';
+import { D, endOuterTop, endTop, lugUnder } from './dims.js';
 export { BAND as BRACELET } from './band.js';
 
 const R = BAND.thickness / 2, GAP = BAND.endGap, q = Math.PI / 2;
@@ -171,10 +171,7 @@ function link(out, c, p, s, w0, w1, end) {
 // ---- the end link, at 12 o'clock in the watch's own axes ------------------------------------------------------------------
 
 const PIN = BAND.pin0, TO_LUG = 10.95;
-// NOT IN DIMS: the outer parts' top. endOuterTop() stands 1.2 to 1.5 above the lug's inner edge (4.65 against 3.32 at y 19.5);
-// on Time+Tide's side macro the two run parallel with a step of about a third of a mm (20 px at 42 px/mm), and the
-// centre's side wall is then 1.5 high near the case, as it is there (65 px). The lower of the two lines is used.
-const outerZ = (y) => Math.min(endOuterTop(y), lugTop(TO_LUG, y) + 0.33);
+const outerZ = endOuterTop;
 const underZ = (y) => lugUnder(y) + 0.4;                 // [E] its plain underside, a little above the lugs' lowest line
 const FRONT = 23.7;                                      // [R] front of the outer parts, a little behind the lug tips
 const IN = 18.45, CLEAR = 19.06, STEP = 0.15;            // it runs this deep into the case wall; below STEP it clears the back's ring

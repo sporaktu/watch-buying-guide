@@ -75,7 +75,7 @@ export const D = {
 export const DIAL = {
   tickR: [15.05, 15.65], tick: 0.12, tick5: 0.34,        // [R] silver minute ticks on the flange; every fifth a block
   marker: { r0: 10.05, r1: 14.4, foot: 10.5, w1: 1.78, w0: 1.37, h: 0.55 },   // [R] faceted bar, tapering inwards; h [E]
-  marker12: { r0: 9.95, r1: 14.2, w1: 4.3, w0: 3.27, h: 0.55 },               // [R] double width, two grooves
+  marker12: { r0: 9.95, r1: 14.2, w1: 4.17, w0: 2.8, h: 0.55 },               // [R] double width, two grooves; w0 at the foot, w1 where the sides would meet r1
   date: { x0: 9.68, x1: 14.0, y: 1.69, ox0: 10.3, ox1: 13.5, oy: 1.12 },   // [R] frame, and its opening
   gs: { y: 7.97, h: 2.2, w: 2.77, up: 0.28 },            // [R] applied; up [E]
   word: { y: 5.8, w: 8.5, cap: 1.05 },                   // [R] "Grand Seiko" printed in blackletter
@@ -128,8 +128,9 @@ export const lugUnder = (y) => underT(Math.abs(y));
 const endT = curve([[17.6, 6.1], [19.5, 5.2], [21.55, 3.6], [23.6, 1.15], [24.6, -0.75], [25.45, -2.6]]);
 /** [R] Top line of the end link's raised centre at y. It leads on to the first link. */
 export const endTop = (y) => endT(Math.abs(y));
-/** [R] Top line of the end link's outer parts, which lie lower, about level with the lugs' inner edges. */
-export const endOuterTop = (y) => endTop(y) - 0.55;
+/** [R] Top line of the end link's outer parts: a third of a mm above the lug's inner edge and parallel to it (Time+Tide's side
+ *  macro, 20 px at 42 px/mm), and never nearer the raised centre's top than 0.55. */
+export const endOuterTop = (y) => Math.min(endTop(y) - 0.55, lugTop(10.95, y) + 0.33);
 
 /** Everything that can be checked in numbers. Returns the failures; index.js puts them in report.warnings. */
 export function checkDims() {

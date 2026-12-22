@@ -26,7 +26,7 @@ import { makeFinish } from './finish.js';
 export const about = {
   id: 'gs-lake-suwa',
   label: '3D model of a steel watch with a dark blue rippled dial, broad faceted hands and a date at 3, on a steel bracelet, with the movement showing through the back. Drag to turn.',
-  hint: 'Drag to turn. The seconds hand glides without ticking. Turn the watch over: the winding rotor hangs as it would, and pressing it sends it round.',
+  hint: 'Drag to turn. Press the rotor at the back to send it round.',
   caption: 'After the Grand Seiko Evolution 9 Spring Drive 5 Days, ref. SLGA021.',
 };
 

@@ -73,8 +73,8 @@ function markers() {
   const m = DIAL.marker, t = DIAL.marker12, top = [], lines = [];
   const groove = 0.17, edge = 0.5;                          // [R] the middle groove's half width; where the sloping sides start
   const bar = facetedBar({ r0: m.r0, r1: m.r1, w0: m.w0, w1: m.w1, half: [[0, H - 0.17], [groove, H], [edge, H]] });
-  const mid = 0.62, e12 = 1.38;                             // [R] the 12: grooves centred 0.62 out, top edge at 1.38
-  const twelve = facetedBar({ r0: t.r0, r1: t.r1, w0: 2.93, w1: t.w1, shoulder: 13.5,
+  const mid = 0.62, e12 = 1.32;                             // [R] the 12: grooves centred 0.62 out, top edge at 1.32
+  const twelve = facetedBar({ r0: t.r0, r1: t.r1, w0: t.w0, w1: t.w1, shoulder: 13.5,
     half: [[0, H], [mid - groove, H], [mid, H - 0.17], [mid + groove, H], [e12, H]] });
   for (let h = 0; h < 12; h++) {
     if (h === 3) continue;

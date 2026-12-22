@@ -69,7 +69,8 @@ no page says "no lume" in so many words.
 - The dial's ripple is a colour picture and a surface picture made in code from noise, not a copy of the real pressing. It has
   the real one's grain, direction and scale, not its exact waves.
 - The fine cut lines on the markers are a surface picture: as real edges they broke up into dots.
-- The polished steel keeps a least amount of pale room in its reflection, so no polished face goes black.
+- The polished steel keeps a least amount of pale room in its reflection, so no polished face goes black. The links' flanks and
+  the clasp's sides have a room of their own with broad light and shade: they all face one way and would show one flat tone.
 - The date is painted on one disc face that is redrawn at midnight.
 - The reserve hand stands still.
 
@@ -80,13 +81,20 @@ no page says "no lume" in so many words.
 ## Estimates
 
 - From sister watches with the same case and bracelet: the side profile (SLGA025), link length, clasp and its GS plaque
-  (SLGH005, SLGA025). No photograph of this watch's own clasp was found.
+  (SLGH005, SLGA025). No photograph of this watch's own clasp was found, so its steel letters are not confirmed.
 - By eye: depth of the ripple; the inner facet of the lugs; crown chamfer; heights of hands and markers above the dial; everything
   inside the clasp; depths inside the movement.
 
 ## Known faults
 
-@@FAULTS@@
+- On the back ring, "STAINLESS STEEL" and "9RA2-0AB0" fade when the ring catches the light square-on.
+- The lion on the back crystal is faint from straight behind and clearer from a low angle.
+- The bridge goes a plain mid-grey at steep tilts.
+- The crown's teeth are darker in their valleys than on the photographs, in the classic light most of all.
+- The "117" on the end links reads as dark print rather than a stamping.
+- In the display case the dial is a little darker than on the press photographs; in the classic light it matches them.
+- The solid part of the clasp's end piece is 1.7 mm long; one photograph of a sister watch reads nearer 2.6.
+- 84 very small triangles in the movement face against their normals. They do not show.
 
 ## Not done
 
