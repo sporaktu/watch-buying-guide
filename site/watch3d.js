@@ -62,12 +62,12 @@
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
   // On the wrist (the stage's wrist view): ?wrist=1 opens in it, and a number of millimetres also sets the size of the
-  // wrist (130 to 230); ?from=above or side is the camera stop. Kept in the address while the watch is worn.
+  // wrist (130 to 230); ?from=far, above or side is the camera stop. Kept in the address while the watch is worn.
   let wristAsked = false, wristStop = null;
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
-    wristStop = wristAsked && (from === 'above' || from === 'side') ? from : null;
+    wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
   // visit to this page: there is no control for it, and the addresses written here keep it. (dials.js reads two or three

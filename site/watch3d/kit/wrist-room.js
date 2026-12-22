@@ -9,14 +9,18 @@ const FLOOR = -1.12, CEILING = 1.5, AHEAD = 3.6, LEFT = -3, RIGHT = 3.1, BEHIND 
 const DOOR = [-2.45, 0.15, 1.02];                 // the sliding door in the wall ahead: from, to, its top (it starts at the floor)
 const LAMP = [0.42, 3.22, 0.3];                   // the floor lamp's shade
 const TABLE = [-0.42, 1.78, 0.4], RUG = [0.2, 1.95, 1.12], SOFA = [0.5, 2.4, 2.35, 3.0], POT = [-1.35, 2.95, 0.19];
-/** The direction to the sun, in the room's axes. */
-const SUN = new THREE.Vector3(-0.7, 0.55, 0.4).normalize();
+/** The direction to the sun, in the room's axes: over the wearer's left shoulder, through two windows in the roof. So it
+ *  lights the watch, and throws the arm's shadow on the floor ahead, where the wearer sees it. */
+export const SUN = new THREE.Vector3(-0.5, -0.62, 0.6).normalize();
+const ROOF = [-2.55, -0.45, -1.95, -0.5];         // the roof windows: x from, to, y from, to; a beam between them
+/** The sea's edge, as the slope down to it: a little under true level, so that the wearer, looking down, has sky in view. */
+const HORIZON = -0.1;
 /** What the room keeps of its light at dusk. The dusk map is baked this much brighter, so the swap does not show. */
-export const DUSK = 0.075;
+export const DUSK = 0.085;
 /** How much brighter the door and the sun are in what the steel mirrors: a picture cannot show how bright a window is. */
-const GLARE = 2;
+const GLARE = 2.4;
 
-const KIND = { wood: 1, wall: 2, linen: 3, jute: 4, table: 5, leaf: 6, plain: 7, out: 8, shade: 9 };
+const KIND = { wood: 1, wall: 2, linen: 3, jute: 4, table: 5, leaf: 6, plain: 7, out: 8, shade: 9, sky: 10 };
 
 function buildMesh() {
   const P = [], N = [], C = [], K = [], I = [], rand = rng(12);
@@ -52,7 +56,7 @@ function buildMesh() {
       add(pts, nrm, idx, colour, kind);
     }
   };
-  const WALL = [0.86, 0.85, 0.82], LINEN = [0.85, 0.81, 0.74], OAK = [0.80, 0.71, 0.59], F = FLOOR;
+  const WALL = [0.90, 0.88, 0.84], LINEN = [0.78, 0.73, 0.65], OAK = [0.62, 0.505, 0.37], F = FLOOR;
   quad([LEFT, BEHIND, F], [RIGHT, BEHIND, F], [RIGHT, AHEAD, F], [LEFT, AHEAD, F], [0, 0, 1], OAK, KIND.wood);
   quad([LEFT, AHEAD, CEILING], [RIGHT, AHEAD, CEILING], [RIGHT, BEHIND, CEILING], [LEFT, BEHIND, CEILING], [0, 0, -1], WALL, KIND.wall);
   quad([LEFT, BEHIND, F], [LEFT, AHEAD, F], [LEFT, AHEAD, CEILING], [LEFT, BEHIND, CEILING], [1, 0, 0], WALL, KIND.wall);
@@ -66,6 +70,8 @@ function buildMesh() {
   bar(DOOR[0] - 0.05, DOOR[0] + 0.05, F, DOOR[2]); bar(DOOR[1] - 0.05, DOOR[1] + 0.05, F, DOOR[2]); bar(mid - 0.045, mid + 0.045, F, DOOR[2]);
   bar(DOOR[0] - 0.05, DOOR[1] + 0.05, DOOR[2] - 0.05, DOOR[2] + 0.05); bar(DOOR[0], DOOR[1], F, F + 0.07);
   for (const [x0, x1] of [[LEFT, DOOR[0] - 0.06], [DOOR[1] + 0.06, RIGHT]]) box(x0, x1, AHEAD - 0.025, AHEAD, F, F + 0.13, frame, KIND.plain);
+  // the two windows in the roof, sky beyond them
+  for (const [y0, y1] of [[ROOF[2], (ROOF[2] + ROOF[3]) / 2 - 0.06], [(ROOF[2] + ROOF[3]) / 2 + 0.06, ROOF[3]]]) quad([ROOF[0], y1, CEILING - 0.01], [ROOF[1], y1, CEILING - 0.01], [ROOF[1], y0, CEILING - 0.01], [ROOF[0], y0, CEILING - 0.01], [0, 0, -1], [1, 1, 1], KIND.sky);
   // linen curtains, drawn back
   for (const [x0, x1] of [[DOOR[0] - 0.28, DOOR[0] + 0.24], [DOOR[1] - 0.16, DOOR[1] + 0.2]]) {
     const M = 48, pts = [], nrm = [], idx = [];
@@ -74,12 +80,12 @@ function buildMesh() {
     add(pts, nrm, idx, [0.88, 0.86, 0.8], KIND.linen);
   }
   // the rug, and on it a round table of light wood with a bowl and a book
-  const [rx, ry, rr] = RUG; turned(rx, ry, [[rr, F], [rr, F + 0.014], [0, F + 0.014]], [0.68, 0.57, 0.42], KIND.jute, 72);
+  const [rx, ry, rr] = RUG; turned(rx, ry, [[rr, F], [rr, F + 0.014], [0, F + 0.014]], [0.50, 0.375, 0.235], KIND.jute, 72);
   const [tx, ty, tr] = TABLE, tz = F + 0.4;
-  turned(tx, ty, [[0.2, F + 0.014], [0.13, F + 0.16], [0.17, tz - 0.05]], [0.72, 0.59, 0.43], KIND.table);
-  turned(tx, ty, [[tr - 0.03, tz - 0.05], [tr, tz - 0.02], [tr - 0.01, tz], [0, tz]], [0.75, 0.62, 0.46], KIND.table, 64);
+  turned(tx, ty, [[0.2, F + 0.014], [0.13, F + 0.16], [0.17, tz - 0.05]], [0.42, 0.275, 0.155], KIND.table);
+  turned(tx, ty, [[tr - 0.03, tz - 0.05], [tr, tz - 0.02], [tr - 0.01, tz], [0, tz]], [0.47, 0.31, 0.175], KIND.table, 64);
   turned(tx - 0.12, ty + 0.1, [[0.05, tz], [0.11, tz + 0.05], [0.13, tz + 0.09], [0.115, tz + 0.09], [0, tz + 0.03]], [0.83, 0.82, 0.78], KIND.plain, 32);
-  box(tx + 0.03, tx + 0.25, ty - 0.2, ty - 0.03, tz, tz + 0.03, [0.33, 0.47, 0.52], KIND.plain); box(tx + 0.05, tx + 0.23, ty - 0.18, ty - 0.05, tz + 0.03, tz + 0.05, [0.8, 0.77, 0.7], KIND.plain);
+  box(tx + 0.03, tx + 0.25, ty - 0.2, ty - 0.03, tz, tz + 0.03, [0.07, 0.20, 0.31], KIND.plain); box(tx + 0.05, tx + 0.23, ty - 0.18, ty - 0.05, tz + 0.03, tz + 0.05, [0.72, 0.34, 0.20], KIND.plain);
   // a low linen sofa
   const [s0, s1, f0, f1] = SOFA, mx = (s0 + s1) / 2, w = (s1 - s0) / 2;
   for (const x of [s0 + 0.12, s1 - 0.12]) for (const y of [f0 + 0.1, f1 - 0.1]) box(x - 0.025, x + 0.025, y - 0.025, y + 0.025, F, F + 0.12, [0.5, 0.36, 0.23], KIND.plain);
@@ -89,8 +95,8 @@ function buildMesh() {
     soft([mx + e * (w - 0.2) / 2, (f0 + f1) / 2 - 0.07, F + 0.38], [(w - 0.2) / 2, 0.38, 0.09], LINEN, KIND.linen);
     soft([mx + e * (w - 0.2) / 2, f1 - 0.2, F + 0.62], [(w - 0.2) / 2, 0.12, 0.22], LINEN, KIND.linen, 0.45, 0.2);
   }
-  soft([s0 + 0.4, f1 - 0.42, F + 0.63], [0.2, 0.08, 0.19], [0.3, 0.45, 0.5], KIND.linen, 0.55, 0.35);
-  soft([s1 - 0.42, f1 - 0.42, F + 0.62], [0.19, 0.08, 0.18], [0.72, 0.5, 0.36], KIND.linen, 0.55, 0.35);
+  soft([s0 + 0.4, f1 - 0.42, F + 0.63], [0.2, 0.08, 0.19], [0.10, 0.27, 0.36], KIND.linen, 0.55, 0.35);
+  soft([s1 - 0.42, f1 - 0.42, F + 0.62], [0.19, 0.08, 0.18], [0.62, 0.29, 0.15], KIND.linen, 0.55, 0.35);
   // the floor lamp, with a woven shade
   turned(LAMP[0], LAMP[1], [[0.13, F], [0.13, F + 0.02], [0.012, F + 0.03], [0.012, LAMP[2] - 0.13]], [0.55, 0.42, 0.28], KIND.plain, 24);
   turned(LAMP[0], LAMP[1], [[0.2, LAMP[2] - 0.14], [0.13, LAMP[2] + 0.14]], [0.8, 0.7, 0.54], KIND.shade);
@@ -98,10 +104,10 @@ function buildMesh() {
   { const M = 36, pts = [], nrm = [], idx = [], bx = 2.88, half = 0.25, tall = 2.0;
     for (let i = 0; i <= M; i++) { const t = i / M, r = half * Math.sin(Math.PI * Math.min(1, 0.04 + 0.96 * t)) ** 0.55 * (1 - 0.25 * t), z = F + t * tall, y = AHEAD - 0.4 + t * 0.34; for (const u of [-1, 0, 1]) { pts.push([bx + u * r, y - (u ? 0 : 0.04), z]); nrm.push([u * 0.5, -0.85, 0.17]); } }
     for (let i = 0; i < M; i++) for (const u of [0, 1]) { const o = 3 * i + u; idx.push(o, o + 1, o + 4, o, o + 4, o + 3); }
-    add(pts, nrm, idx, [0.55, 0.76, 0.75], KIND.plain); }
+    add(pts, nrm, idx, [0.28, 0.62, 0.62], KIND.plain); }
   // a potted palm: arching stems, each with two rows of hanging leaflets
   const [px, py, pr] = POT, pz = F + 0.4;
-  turned(px, py, [[pr * 0.74, F], [pr, F + 0.2], [pr * 0.95, pz], [pr * 0.85, pz], [0, pz - 0.05]], [0.78, 0.74, 0.67], KIND.plain, 32);
+  turned(px, py, [[pr * 0.74, F], [pr, F + 0.2], [pr * 0.95, pz], [pr * 0.85, pz], [0, pz - 0.05]], [0.62, 0.40, 0.27], KIND.plain, 32);
   for (let n = 0; n < 17; n++) {
     const a = n * 2.39996, lift = 0.95 + rand() * 0.45, long = 0.85 + rand() * 0.45, ca = Math.cos(a), sa = Math.sin(a), hue = 0.8 + rand() * 0.4, pts = [], nrm = [], idx = [];
     const stem = (t) => { const out = long * (0.12 * t + 0.88 * t * t * (1.25 - 0.25 * t)) * 0.8, up = lift * (1.5 * t - 0.85 * t * t * t); return [px + ca * out, py + sa * out, pz + up]; };
@@ -115,7 +121,7 @@ function buildMesh() {
         idx.push(o, o + 1, o + 2, o + 1, o + 3, o + 2);
       }
     }
-    add(pts, nrm, idx, [0.12 * hue, 0.23 * hue, 0.08 * hue], KIND.leaf);
+    add(pts, nrm, idx, [0.085 * hue, 0.19 * hue, 0.06 * hue], KIND.leaf);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
@@ -129,16 +135,17 @@ const v3 = (a) => `vec3( ${a.map(x => x.toFixed(4)).join(', ')} )`, f = (x) => x
 const LIT = `
   uniform float dusk; uniform float gain; uniform float glare;
   vec3 lit( vec3 p, vec3 n ) {
-    vec3 e = vec3( 0.0 ), sky = mix( vec3( 2.5, 2.85, 3.2 ), vec3( 0.26, 0.28, 0.44 ), dusk );
+    vec3 e = vec3( 0.0 ), sky = mix( vec3( 2.7, 3.0, 3.35 ), vec3( 0.26, 0.29, 0.44 ), dusk );
     for ( int i = 0; i < 6; i ++ ) {
       vec3 w = vec3( mix( ${f(DOOR[0])}, ${f(DOOR[1])}, ( float( i / 2 ) + 0.5 ) / 3.0 ), ${f(AHEAD)}, i % 2 == 0 ? -0.55 : 0.5 ) - p;
       float d2 = max( dot( w, w ), 0.12 ); w *= inversesqrt( d2 );
       e += sky * max( dot( n, w ), 0.0 ) * max( w.y, 0.0 ) / d2 * ${f((DOOR[1] - DOOR[0]) * (DOOR[2] - FLOOR) / 6 / Math.PI)};
     }
     // day: what the sunlit floor sends up is warm. dusk: what the lamp leaves in the room
-    e += mix( mix( vec3( 0.78, 0.79, 0.82 ), vec3( 0.74, 0.66, 0.56 ), 0.5 - 0.5 * n.z ), vec3( 0.085, 0.068, 0.056 ), dusk );
+    float open = smoothstep( -1.6, 3.4, p.y );
+    e += mix( mix( vec3( 0.60, 0.605, 0.60 ), vec3( 0.60, 0.50, 0.39 ), 0.5 - 0.5 * n.z ) * ( 0.62 + 0.55 * open ), vec3( 0.075, 0.066, 0.060 ), dusk );
     vec3 l = ${v3(LAMP)} - p; float d2 = dot( l, l ) + 0.03; l *= inversesqrt( d2 );
-    e += dusk * vec3( 0.72, 0.46, 0.27 ) * ( 0.35 + 0.65 * max( dot( n, l ), 0.0 ) ) / d2;
+    e += dusk * vec3( 0.60, 0.43, 0.28 ) * ( 0.35 + 0.65 * max( dot( n, l ), 0.0 ) ) / d2;
     return e;
   }`;
 
@@ -160,15 +167,24 @@ function roomMaterial(state) {
       // how far p is outside a box on the floor, and the soft darkness under what stands there
       float off( vec2 p, vec4 b ) { vec2 q = max( b.xz - p, p - b.yw ); return length( max( q, 0.0 ) ) + min( max( q.x, q.y ), 0.0 ); }
       float under( float d, float r ) { return 1.0 - 0.62 * ( 1.0 - smoothstep( - 0.1, r, d ) ); }
-      // the sun: does the way from p to it pass the glass, and miss the table, the sofa and the palm?
+      // the sun: does the way from p to it pass the roof windows, and miss the arm, the table and the palm?
+      uniform mat3 toRoom;
+      float band( float v, float a, float b, float s ) { return smoothstep( a - s, a + s, v ) * smoothstep( b + s, b - s, v ); }
       float sunAt( vec3 p ) {
-        float t = ( ${f(AHEAD)} - p.y ) / ${f(SUN.y)}; if ( t < 0.0 ) return 0.0;
-        vec3 q = p + t * ${v3(SUN.toArray())}; float s = 0.012 + 0.006 * t;
-        float a = smoothstep( ${f(DOOR[0] + 0.2)} - s, ${f(DOOR[0] + 0.2)} + s, q.x ) * smoothstep( ${f(DOOR[1] - 0.1)} + s, ${f(DOOR[1] - 0.1)} - s, q.x ) * smoothstep( ${f(DOOR[2] - 0.05)} + s, ${f(DOOR[2] - 0.05)} - s, q.z );
-        a *= smoothstep( 0.045 - s, 0.045 + s, abs( q.x - ${f((DOOR[0] + DOOR[1]) / 2)} ) );
-        float k = ( ${f(FLOOR + 0.38)} - p.z ) / ${f(SUN.z)};
-        if ( k > 0.02 ) { vec3 c = p + k * ${v3(SUN.toArray())}; a *= smoothstep( ${f(TABLE[2] - 0.03)}, ${f(TABLE[2] + 0.03)}, length( c.xy - ${`vec2( ${f(TABLE[0])}, ${f(TABLE[1])} )`} ) ); }
-        vec3 l = vec3( ${f(POT[0])}, ${f(POT[1])}, ${f(FLOOR + 1.1)} ) - p; float m = dot( l, ${v3(SUN.toArray())} ); vec3 o = l - m * ${v3(SUN.toArray())};
+        const vec3 S = ${v3(SUN.toArray())}; float t = ( ${f(CEILING)} - p.z ) / S.z; if ( t < 0.0 ) return 0.0;
+        vec3 q = p + t * S; float s = 0.01 + 0.0055 * t;
+        float a = band( q.x, ${f(ROOF[0])}, ${f(ROOF[1])}, s ) * band( q.y, ${f(ROOF[2])}, ${f(ROOF[3])}, s );
+        a *= 1.0 - band( q.y, ${f((ROOF[2] + ROOF[3]) / 2 - 0.06)}, ${f((ROOF[2] + ROOF[3]) / 2 + 0.06)}, s );
+        a *= 1.0 - band( q.x, ${f((ROOF[0] + ROOF[1]) / 2 - 0.025)}, ${f((ROOF[0] + ROOF[1]) / 2 + 0.025)}, s );
+        float k = ( ${f(FLOOR + 0.38)} - p.z ) / S.z;
+        if ( k > 0.02 ) { vec3 c = p + k * S; a *= smoothstep( ${f(TABLE[2] - 0.02)}, ${f(TABLE[2] + 0.02)}, length( c.xy - ${`vec2( ${f(TABLE[0])}, ${f(TABLE[1])} )`} ) ); }
+        // the sofa, as a low box: the way in over its front and its left end
+        k = ( ${f(FLOOR + 0.5)} - p.z ) / S.z; if ( k > 0.02 ) { vec2 c = ( p + k * S ).xy; a *= 1.0 - band( c.x, ${f(SOFA[0])}, ${f(SOFA[1])}, 0.03 ) * band( c.y, ${f(SOFA[2])}, ${f(SOFA[3])}, 0.03 ); }
+        // the arm that wears the watch, elbow to fingers, and the sleeve above it
+        vec3 A = toRoom * vec3( -0.42, 0.0, -0.05 ) - p, B = toRoom * vec3( 0.15, -0.005, -0.012 ) - p;
+        if ( p.z < -0.3 ) { A -= dot( A, S ) * S; B -= dot( B, S ) * S; vec3 w = B - A; float u = clamp( - dot( A, w ) / dot( w, w ), 0.0, 1.0 ), r = u < 0.72 ? mix( 0.055, 0.031, u / 0.72 ) : 0.042;
+          a *= mix( 0.08, 1.0, smoothstep( r - 0.016, r + 0.02, length( A + u * w ) ) ); }
+        vec3 l = vec3( ${f(POT[0])}, ${f(POT[1])}, ${f(FLOOR + 1.1)} ) - p; float m = dot( l, S ); vec3 o = l - m * S;
         if ( m > 0.1 ) a *= 1.0 - smoothstep( 0.85, 0.25, length( o ) ) * smoothstep( 0.35, 0.6, noise( o.xz * 9.0 + o.y * 4.0 ) ) * 0.85;
         return a;
       }
@@ -176,45 +192,50 @@ function roomMaterial(state) {
         vec3 n = normalize( vN ), e = normalize( vEye - vP ), c = vC, extra = vec3( 0.0 ); float k = floor( vK + 0.5 ), shine = 0.0;
         if ( k == ${KIND.out.toFixed(1)} ) {
           vec3 d = - e; float h = d.z / length( d.xy ), day = 1.0 - dusk;
-          vec3 sky = mix( mix( vec3( 2.3, 2.6, 2.85 ), vec3( 1.0, 1.75, 2.9 ), smoothstep( 0.0, 0.5, h ) ), mix( vec3( 0.75, 0.33, 0.15 ), vec3( 0.07, 0.09, 0.2 ), smoothstep( 0.0, 0.32, h ) ), dusk );
+          h -= ${f(HORIZON)};
+          vec3 sky = mix( mix( vec3( 0.98, 1.22, 1.42 ), vec3( 0.26, 0.68, 1.45 ), smoothstep( 0.0, 0.42, h ) ), mix( vec3( 0.75, 0.33, 0.15 ), vec3( 0.07, 0.09, 0.2 ), smoothstep( 0.0, 0.32, h ) ), dusk );
           float az = d.x / d.y;
           float glint = smoothstep( 0.45, 0.0, abs( az + 0.35 ) ) * step( 0.55, noise( vec2( az * 60.0, h * 900.0 ) ) );
-          vec3 sea = mix( mix( vec3( 0.55, 1.15, 1.4 ), vec3( 0.18, 0.62, 0.92 ), smoothstep( -0.3, -0.02, h ) ) + glint * vec3( 2.2, 2.1, 1.8 ), vec3( 0.07, 0.085, 0.15 ) + glint * vec3( 0.25, 0.12, 0.06 ), dusk );
-          vec3 sand = mix( vec3( 1.75, 1.5, 1.15 ), vec3( 0.12, 0.09, 0.08 ), dusk ) * ( 0.92 + 0.16 * noise( vec2( az * 30.0, h * 90.0 ) ) );
-          float shore = - 0.3 + 0.012 * sin( az * 7.0 );
+          vec3 sea = mix( mix( vec3( 0.16, 0.60, 0.66 ), vec3( 0.03, 0.24, 0.47 ), smoothstep( -0.17, -0.03, h ) ) + glint * vec3( 0.9, 0.9, 0.85 ), vec3( 0.07, 0.085, 0.15 ) + glint * vec3( 0.25, 0.12, 0.06 ), dusk );
+          vec3 sand = mix( vec3( 1.18, 0.98, 0.70 ), vec3( 0.12, 0.09, 0.08 ), dusk ) * ( 0.92 + 0.16 * noise( vec2( az * 30.0, h * 90.0 ) ) );
+          float shore = - 0.17 + 0.008 * sin( az * 7.0 );
           c = mix( sky, sea, smoothstep( 0.002, - 0.002, h ) );
-          c = mix( c, vec3( mix( 2.4, 0.2, dusk ) ), smoothstep( 0.014, 0.0, abs( h - shore ) ) * 0.8 );
+          c = mix( c, vec3( mix( 1.5, 0.2, dusk ) ), smoothstep( 0.014, 0.0, abs( h - shore ) ) * 0.8 );
           c = mix( c, sand, smoothstep( shore, shore - 0.008, h ) );
-          c = mix( c, mix( vec3( 1.05, 0.98, 0.88 ), vec3( 0.09, 0.07, 0.06 ), dusk ), smoothstep( - 0.345, - 0.355, h ) );
+          c = mix( c, mix( vec3( 0.62, 0.53, 0.42 ), vec3( 0.09, 0.07, 0.06 ), dusk ), smoothstep( - 0.245, - 0.255, h ) );
           gl_FragColor = vec4( c * gain * glare, 20.0 ); return;
         }
+        if ( k == ${KIND.sky.toFixed(1)} ) { gl_FragColor = vec4( mix( vec3( 1.5, 1.9, 2.5 ), vec3( 0.10, 0.12, 0.22 ), dusk ) * gain * glare, 6.0 ); return; }
         float ao = 1.0;
         if ( k == ${KIND.wood.toFixed(1)} ) {
           float w = 0.17, row = floor( vP.x / w ), y = vP.y + hash( vec2( row, 3.0 ) ) * 2.4, board = floor( y / 2.2 ), id = hash( vec2( row, board ) );
           vec2 px = fwidth( vP.xy ) + 1e-5, edge = vec2( abs( fract( vP.x / w + 0.5 ) - 0.5 ) * w, abs( fract( y / 2.2 + 0.5 ) - 0.5 ) * 2.2 );
           vec2 dark = ( 1.0 - smoothstep( vec2( 0.0 ), 0.004 + px, edge ) ) * 0.004 / ( 0.004 + px ); float gap = ( 1.0 - dark.x ) * ( 1.0 - dark.y );   // the same darkness however few pixels it falls on
           float grain = noise( vec2( vP.x * 95.0 + id * 40.0, vP.y * 3.0 ) ) * 0.6 + noise( vec2( vP.x * 34.0 + 3.0 * noise( vec2( vP.y * 1.6, id * 9.0 ) ), vP.y * 1.1 + id * 7.0 ) ) * 0.4;
-          c *= mix( vec3( 1.04, 1.05, 1.07 ), vec3( 0.92, 0.895, 0.86 ), id ) * ( 0.84 + 0.3 * grain ) * mix( 0.45, 1.0, gap );
+          c *= mix( vec3( 1.12, 1.12, 1.13 ), vec3( 0.80, 0.765, 0.72 ), id ) * ( 0.76 + 0.46 * grain ) * mix( 0.3, 1.0, gap );
           shine = 0.05;
         } else if ( k == ${KIND.jute.toFixed(1)} ) {
           vec2 q = vP.xy - vec2( ${f(RUG[0])}, ${f(RUG[1])} ); float r = length( q ), ring = r / 0.034, a = atan( q.y, q.x ) * floor( ring ) * 1.4;
           c *= ( 0.72 + 0.42 * abs( sin( ring * 3.14159 ) ) ) * ( 0.86 + 0.24 * noise( vec2( a * 3.0, floor( ring ) * 7.0 ) ) );
-          if ( r > 0.8 && r < 0.9 ) c *= 1.35;
+          if ( r > 0.8 && r < 0.9 ) c = c * 0.25 + vec3( 0.42, 0.38, 0.31 ) * dot( c, vec3( 1.2 ) );
         } else if ( k == ${KIND.linen.toFixed(1)} ) c *= 0.93 + 0.12 * noise( vP.xz * 60.0 ) * noise( vP.yz * 55.0 ) + 0.04 * noise( vP.xz * 7.0 );
         else if ( k == ${KIND.table.toFixed(1)} ) { c *= 0.86 + 0.26 * noise( vec2( vP.x * 9.0, vP.y * 70.0 ) ); shine = 0.04; }
-        else if ( k == ${KIND.shade.toFixed(1)} ) { c *= 0.75 + 0.35 * noise( vec2( atan( vP.y - ${f(LAMP[1])}, vP.x - ${f(LAMP[0])} ) * 30.0, vP.z * 90.0 ) ); extra = dusk * vec3( 1.35, 0.72, 0.3 ) * c; }
+        else if ( k == ${KIND.shade.toFixed(1)} ) { c *= 0.75 + 0.35 * noise( vec2( atan( vP.y - ${f(LAMP[1])}, vP.x - ${f(LAMP[0])} ) * 30.0, vP.z * 90.0 ) ); extra = dusk * vec3( 1.1, 0.68, 0.36 ) * c; }
         if ( vP.z < ${f(FLOOR + 0.05)} ) {
-          ao = under( off( vP.xy, vec4( ${SOFA.map(f).join(', ')} ) ), 0.28 ) * under( length( vP.xy - vec2( ${f(TABLE[0])}, ${f(TABLE[1])} ) ) - ${f(TABLE[2])}, 0.18 ) * under( length( vP.xy - vec2( ${f(POT[0])}, ${f(POT[1])} ) ) - ${f(POT[2] * 0.8)}, 0.16 );
+          // the door's light comes in low, so what stands on the floor also shades it a good way this side
+          vec2 toward = vP.xy + vec2( -0.10, 0.30 );
+          ao = mix( 0.62, 1.0, smoothstep( -0.12, 0.42, off( toward, vec4( ${SOFA.map(f).join(', ')} ) ) ) ) * mix( 0.66, 1.0, smoothstep( -0.16, 0.3, length( toward - vec2( ${f(TABLE[0])}, ${f(TABLE[1])} ) ) - ${f(TABLE[2] * 0.8)} ) );
+          ao *= under( off( vP.xy, vec4( ${SOFA.map(f).join(', ')} ) ), 0.28 ) * under( length( vP.xy - vec2( ${f(TABLE[0])}, ${f(TABLE[1])} ) ) - ${f(TABLE[2])}, 0.18 ) * under( length( vP.xy - vec2( ${f(POT[0])}, ${f(POT[1])} ) ) - ${f(POT[2] * 0.8)}, 0.16 );
           ao *= 0.75 + 0.25 * smoothstep( 0.0, 0.3, min( ${f(AHEAD)} - vP.y, min( vP.x - ${f(LEFT)}, ${f(RIGHT)} - vP.x ) ) );
         }
         vec3 l = lit( vP, n ) * ao;
-        if ( k == ${KIND.leaf.toFixed(1)} ) l = l * 1.2 + ( 1.0 - dusk ) * vec3( 0.7, 0.8, 0.3 ) * smoothstep( - 0.6, 0.6, vP.z );
+        if ( k == ${KIND.leaf.toFixed(1)} ) l = l * 1.2 + ( 1.0 - dusk ) * vec3( 0.42, 0.60, 0.18 ) * smoothstep( - 0.6, 0.6, vP.z );
         float s = ( 1.0 - dusk ) * ( 1.0 - dusk ) * sunAt( vP ) * max( dot( n, ${v3(SUN.toArray())} ), 0.0 );
-        vec3 o = c * ( l + s * glare * vec3( 3.5, 3.2, 2.75 ) ) + extra;
+        vec3 o = c * ( l + s * glare * vec3( 2.9, 2.55, 2.0 ) ) + extra;
         // the lacquer of the floor and table throws a little of the sky back
         if ( shine > 0.0 ) { vec3 r = reflect( - e, n ); float t = ( ${f(AHEAD)} - vP.y ) / max( r.y, 1e-3 ); vec3 q = vP + r * t;
           float in_ = smoothstep( ${f(DOOR[0] - 0.25)}, ${f(DOOR[0] + 0.25)}, q.x ) * smoothstep( ${f(DOOR[1] + 0.25)}, ${f(DOOR[1] - 0.25)}, q.x ) * smoothstep( ${f(DOOR[2] + 0.4)}, ${f(DOOR[2] - 0.4)}, q.z ) * step( 0.0, r.y );
-          o += in_ * ( shine + 0.5 * pow( 1.0 - max( dot( e, n ), 0.0 ), 5.0 ) ) * mix( vec3( 2.3, 2.6, 2.85 ), vec3( 0.3, 0.2, 0.2 ), dusk ); }
+          o += in_ * ( shine + 0.5 * pow( 1.0 - max( dot( e, n ), 0.0 ), 5.0 ) ) * mix( vec3( 1.3, 1.55, 1.8 ), vec3( 0.3, 0.2, 0.2 ), dusk ); }
         gl_FragColor = vec4( o * gain, length( vEye - vP ) );   // how far off it is, for the blur
       }`,
   });
@@ -227,7 +248,7 @@ function plainArm(state) {
     uniforms: { ...state }, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: `uniform mat3 toRoom; varying vec3 vP, vN, vArm; void main() { vArm = ( modelMatrix * vec4( position, 1.0 ) ).xyz * 1000.0; vP = toRoom * vArm / 1000.0; vN = toRoom * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
     fragmentShader: `varying vec3 vP, vN, vArm; ${LIT}
-      void main() { float near = 1.0 - 0.3 * exp( - dot( vArm.xy, vArm.xy ) / 900.0 ); gl_FragColor = vec4( vec3( 0.80, 0.60, 0.50 ) * lit( vP, normalize( vN ) ) * near * gain, 1.0 ); }`,
+      void main() { float near = 1.0 - 0.3 * exp( - dot( vArm.xy, vArm.xy ) / 900.0 ); gl_FragColor = vec4( vec3( 0.80, 0.62, 0.53 ) * lit( vP, normalize( vN ) ) * near * gain, 1.0 ); }`,
   });
 }
 

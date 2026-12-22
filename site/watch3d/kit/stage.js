@@ -150,7 +150,7 @@ function makeClock(time, date) {
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
  *        wrist: true, or the wrist's size in mm (130 to 230), to open on the wrist (see On the wrist, below); wristStop: the
- *                stop to open at, 'wearer', 'above' or 'side'
+ *                stop to open at, 'wearer', 'far', 'above' or 'side'
  *        onWrist: called with { on, mm, stop } when the reader goes in or out of that view, or changes its size or stop
  *        light: 'classic' for the studio's broad soft light; anything else, or none, is the display case (below), the
  *                light of every watch by day. It holds as long as the stage does. glare: false leaves the case's glare out

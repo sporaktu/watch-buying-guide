@@ -8,30 +8,34 @@
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { GIRTH, LEAST, MOST, sectionOf, radiusOf, innerLine, pitchOf, wrap, topOf } from './wrist-fit.js';
-import { MAP, THUMB, armMesh, skinMaps } from './wrist-arm.js';
-import { makeRoom, DUSK } from './wrist-room.js';
+import { MAP, armMesh, skinMaps, hairs } from './wrist-arm.js';
+import { makeRoom, DUSK, SUN } from './wrist-room.js';
 
 const D = Math.PI / 180, KEEP = 'wbm-wrist-mm';   // where the size is remembered (wbm-dial-wrist is the flat dial's own)
-const FOV = 48, FAR = 900;                       // the lens, in degrees up and down, and how far off the camera may go
+const FOV = 40, FAR = 900;                       // the lens, in degrees up and down, and how far off the camera may go
 
-// How the arm is held at each stop: tipped towards the wearer, and the hand a little further off than the elbow. eye is the
-// way to the camera in the room, or dir in the watch's axes; up is what is up in the picture (the room's, unless given),
-// and ahead how many mm past the watch the wearer's eyes rest, which lets the room into the picture.
+// How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
+// the elbow. eye is the way to the camera in the room, or dir in the watch's axes; up is what is up in the picture (the
+// room's, unless given), and ahead how many mm past the watch the wearer's eyes rest, which lets the room into the picture.
+const HELD = { tip: 44, slant: 27, lift: 7, eye: [0, -0.906, 0.423] }, FLAT = { tip: 0, slant: 0, lift: 0 };
 const STOPS = {
-  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.743, 0.669], dist: 350, target: [6, 0, 0], ahead: 48 },
-  above: { name: 'Above', tip: 0, slant: 0, dir: [0, 0, 1], up: [0, 1, 0], dist: 270, target: [0, 0, 0] },
-  side: { name: 'Side', tip: 0, slant: 0, dir: [0, -1, 0.09], up: [0, 0, 1], dist: 255, target: [0, 0, -4] },
+  wearer: { ...HELD, name: 'Wearer', dist: 181, target: [18, 0, 0], ahead: 27 },
+  far: { ...HELD, name: '35 cm', dist: 345, target: [18, 0, 0], ahead: 52 },
+  above: { ...FLAT, name: 'Above', dir: [0, 0, 1], up: [0, 1, 0], dist: 320, target: [0, 0, 0] },
+  side: { ...FLAT, name: 'Side', dir: [0, -1, 0.09], up: [0, 0, 1], dist: 300, target: [0, 0, -4] },
 };
 export const NAMES = Object.keys(STOPS);
 
-// Daylight from the door, ahead and to the left, in the room's axes; and how strong beside the stage's own three lamps.
+// The sun through the roof, the sky in the door ahead, and what the floor sends back, in the room's axes; and how strong
+// beside the stage's own three lamps.
 const LIGHT = {
-  key: { dir: [-0.52, 0.42, 0.74], share: 0.95, color: 0xfff4e8 },
-  rim: { dir: [-0.62, 0.74, 0.26], share: 0.6, color: 0xe2ecff },
-  back: { dir: [0.6, -0.5, 0.62], share: 0.22, color: 0xfff0dc },
+  key: { dir: SUN.toArray(), share: 1.0, color: 0xfff0dc },
+  rim: { dir: [-0.42, 0.86, 0.3], share: 0.7, color: 0xdce9ff },
+  back: { dir: [0.6, 0.1, -0.3], share: 0.2, color: 0xffe6c8 },
 };
 /** What night keeps here: a room at dusk with a lamp on, not the dark (kit/night.js). */
-const EVENING = { env: DUSK, lamp: 0.045, color: 0xffcfa0, strength: 0.42, dir: [0.35, 0.72, 0.42] };
+// The lume's glow is small: it lights itself and a hair's breadth round it, not the steel and the dial.
+const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.3, 0.07, 0.01, 0] };
 
 export function makeWrist({ renderer, scene, camera, container, ask }) {
   let on = false, mm = GIRTH, stop = 'wearer';
@@ -41,8 +45,8 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   let level = 0;                           // of the evening, 0 to 1
   try { const kept = Number(localStorage.getItem(KEEP)); if (kept >= LEAST && kept <= MOST) mm = kept; } catch (e) { /* no storage */ }
 
-  const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1), v = new THREE.Vector3(), q = new THREE.Quaternion();
-  const poseOf = (s) => new THREE.Quaternion().setFromAxisAngle(Z, STOPS[s].slant * D).multiply(q.setFromAxisAngle(X, STOPS[s].tip * D)).invert();
+  const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1), v = new THREE.Vector3(), q = new THREE.Quaternion();
+  const poseOf = (s) => new THREE.Quaternion().setFromAxisAngle(Z, STOPS[s].slant * D).multiply(q.setFromAxisAngle(Y, -STOPS[s].lift * D)).multiply(q.setFromAxisAngle(X, STOPS[s].tip * D)).invert();
   const views = Object.fromEntries(NAMES.map((n) => {
     const s = STOPS[n], p = poseOf(n), way = (a) => new THREE.Vector3(...a).applyQuaternion(p).toArray();
     return [n, { dir: s.dir || way(s.eye), up: s.up || way([0, 0, 1]), dist: s.dist, target: s.ahead ? new THREE.Vector3(0, s.eye[2], -s.eye[1]).multiplyScalar(s.ahead).applyQuaternion(p).add(v.set(...s.target)).toArray() : s.target }];
@@ -290,22 +294,22 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
 
   // ---- The skin --------------------------------------------------------------------------------------------------------
   function skin() {
-    const { under, grain, size } = skinMaps(rng(5)), map = (d, w, h, mips) => {
+    const { under, tone, grain, size } = skinMaps(rng(5)), map = (d, w, h, mips) => {
       const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter;
       t.generateMipmaps = mips; t.minFilter = mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; if (mips) t.wrapS = THREE.RepeatWrapping;
       t.anisotropy = 4; t.needsUpdate = true; return t;
     };
-    const own = { under: { value: map(under, MAP.w, MAP.h, false) }, grain: { value: map(grain, size, size, true) }, press: { value: null }, girth: { value: 1 } };
-    const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.5, metalness: 0, specularIntensity: 0.55 });
+    const own = { under: { value: map(under, MAP.w, MAP.h, false) }, tone: { value: map(tone, MAP.w / 2, MAP.h / 2, false) }, grain: { value: map(grain, size, size, true) }, press: { value: null }, girth: { value: 1 } };
+    const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.53, metalness: 0, specularIntensity: 0.6 });
     m.userData = own;
-    const nail = new THREE.Vector3(...THUMB[3]), along = nail.clone().sub(new THREE.Vector3(...THUMB[2])).normalize(), up = new THREE.Vector3(0.05, -0.62, 0.78); up.addScaledVector(along, -up.dot(along)).normalize();
-    const g3 = (a) => `vec3( ${a.toArray().map(x => x.toFixed(4)).join(', ')} )`;
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, own);
-      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vArm; varying vec3 vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArm = position; vOut = normal;');
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 finger; varying vec4 vFinger; varying vec3 vArm; varying vec3 vOut;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvArm = position; vOut = normal; vFinger = finger;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-        varying vec3 vArm; varying vec3 vOut; uniform sampler2D under, grain, press; uniform float girth;
-        float nail; float shut;`)
+        varying vec4 vFinger; varying vec3 vArm; varying vec3 vOut; uniform sampler2D under, tone, grain, press; uniform float girth;
+        float nail; float shut; float fold;
+        // the folds over a finger's two joints, as a height: q is how far past the joint, y how far to its side
+        float folds( float q, float y, float n ) { float c = 0.5 + 0.5 * cos( 6.2832 * ( q / 1.75 + 0.2 * sin( y * 0.8 + n ) + 0.12 * sin( y * 2.1 + 2.0 * n ) ) ); return - c * c * c * exp( - q * q / 13.0 - y * y / 42.0 ); }`)
         .replace('#include <shadowmap_pars_fragment>', `#include <shadowmap_pars_fragment>
           #if defined( USE_SHADOWMAP ) && defined( SHADOWMAP_TYPE_PCF )
             // a window is a wide lamp: the watch's shadow on the skin has an edge some millimetres soft
@@ -320,27 +324,39 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
         .replace('#include <color_fragment>', `
           float round_ = atan( vArm.y, vArm.z ) / 6.2831853 + 0.5, other = fract( round_ + 0.5 ) - 0.5;
           float lay = fwidth( round_ ) <= fwidth( other ) + 1e-5 ? round_ : other;   // no seam where the angle starts again
-          vec4 deep = texture2D( under, vec2( ( vArm.x - ${MAP.x0.toFixed(1)} ) / ${(MAP.x1 - MAP.x0).toFixed(1)}, lay ) );
+          vec2 on_ = vec2( ( vArm.x - ${MAP.x0.toFixed(1)} ) / ${(MAP.x1 - MAP.x0).toFixed(1)}, lay ); float digit = clamp( vFinger.w, 0.0, 1.0 ), hand = 1.0 - digit;
+          vec4 deep = mix( texture2D( under, on_ ), vec4( 0.0, 0.35, 0.50196, 0.50196 ), digit ), hue = mix( texture2D( tone, on_ ), vec4( 0.0, 0.0, 0.5, 0.0 ), digit );
           vec3 side = pow( abs( normalize( vOut ) ), vec3( 4.0 ) ); side /= side.x + side.y + side.z;
-          vec4 gx = texture2D( grain, vArm.yz / 11.0 ), gy = texture2D( grain, vArm.xz / 11.0 ), gz = texture2D( grain, vArm.xy / 11.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
+          vec4 gx = texture2D( grain, vArm.yz / 14.0 ), gy = texture2D( grain, vArm.xz / 14.0 ), gz = texture2D( grain, vArm.xy / 14.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
           vec4 broad = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 73.0 );
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
-          vec3 pale = vec3( 0.90, 0.765, 0.70 ) * ( 0.95 + 0.1 * broad.a );
-          pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.77, 0.735 ), clamp( ( deep.g - 0.25 ) * 1.3, -0.3, 1.0 ) );        // pinker over the knuckles
-          pale *= mix( vec3( 1.0 ), vec3( 0.56, 0.775, 0.86 ), deep.r * 0.66 );                                  // the veins: what red goes in does not come out
-          pale *= 1.0 - 0.07 * fine.b;
-          vec3 at_ = vArm - ${g3(nail)}; vec2 nq = vec2( dot( at_, ${g3(along)} ) + 0.5, dot( at_, ${g3(new THREE.Vector3().crossVectors(up, along))} ) );
-          nail = smoothstep( 1.06, 0.98, pow( pow( abs( nq.x / 7.6 ), 3.0 ) + pow( abs( nq.y / 5.9 ), 3.0 ), 1.0 / 3.0 ) ) * smoothstep( 0.35, 0.5, dot( normalize( vOut ), ${g3(up)} ) );
-          pale = mix( pale, mix( vec3( 0.84, 0.58, 0.51 ), vec3( 0.87, 0.80, 0.74 ), smoothstep( 5.2, 6.2, nq.x ) ), nail );
+          float at1 = vFinger.x - 40.0, at2 = vFinger.x - 80.0, top_ = smoothstep( 0.0, 4.0, vFinger.z ) * digit;
+          fold = ( folds( at1, vFinger.y, 1.0 ) + 0.8 * folds( at2, vFinger.y, 3.0 ) ) * top_;
+          float pink = ( deep.g - 0.35 ) * 1.5 + ( hue.b - 0.5 ) * 0.62 + digit * ( 0.30 * exp( - at1 * at1 / 40.0 ) + 0.26 * exp( - at2 * at2 / 26.0 ) + 0.42 * smoothstep( 101.0, 118.0, vFinger.x ) + 0.05 );
+          vec3 pale = vec3( 0.895, 0.775, 0.715 ) * ( 0.96 + 0.08 * broad.a );
+          pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.755, 0.72 ), clamp( pink, -0.35, 1.0 ) );                      // pinker over the knuckles, blotched elsewhere
+          pale *= mix( vec3( 1.0 ), vec3( 1.035, 1.03, 0.93 ), hue.g );                                         // pale over cord and bone
+          vec3 blood = mix( vec3( 0.66, 0.845, 0.86 ), vec3( 0.56, 0.755, 0.93 ), smoothstep( -30.0, 60.0, vArm.x ) );   // the veins: greener up the arm, bluer on the hand
+          pale *= mix( vec3( 1.0 ), blood, deep.r * 0.72 );
+          pale *= mix( vec3( 1.0 ), vec3( 0.70, 0.52, 0.38 ), hue.r );                                          // freckles
+          pale *= 1.0 - 0.085 * fine.b; pale *= 1.0 + vec3( 0.10, 0.17, 0.18 ) * fold;
+          vec2 nq = vec2( vFinger.x - 113.6, vFinger.y ); float rim_ = pow( pow( abs( nq.x / 6.6 ), 3.0 ) + pow( abs( nq.y / 5.6 ), 3.0 ), 1.0 / 3.0 );
+          nail = smoothstep( 1.03, 0.98, rim_ ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
+          pale *= 1.0 - 0.16 * smoothstep( 1.2, 1.03, rim_ ) * ( 1.0 - nail ) * step( 0.5, digit ) * smoothstep( 1.0, 2.5, vFinger.z );
+          vec3 bed = mix( vec3( 0.87, 0.67, 0.61 ), vec3( 0.90, 0.80, 0.755 ), smoothstep( -3.4, -5.0, nq.x + nq.y * nq.y * 0.06 ) );   // its half moon, and the free edge
+          pale = mix( pale, mix( bed, vec3( 0.90, 0.86, 0.80 ), smoothstep( 4.9, 5.6, nq.x + nq.y * nq.y * 0.05 ) ), nail );
           diffuseColor.rgb = pale;`)
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( roughness + 0.12 * fine.b - 0.03 * broad.a, 0.24, nail );')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix( roughness + 0.12 * fine.b - 0.05 * broad.a - 0.05 * hue.g, 0.27, nail );')
         .replace('#include <normal_fragment_maps>', `{
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += 0.42 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          slope += 0.5 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
+          // the folds on the fingers, from how their height changes across the picture
+          vec3 dx = dFdx( vViewPosition ), dy = dFdy( vViewPosition ), rx = cross( dy, normal ), ry = cross( normal, dx ); float det = dot( dx, rx ), h = 0.32 * fold + 0.12 * nail;
+          vec3 grad = sign( det ) * ( dFdx( h ) * rx + dFdy( h ) * ry ); if ( digit > 0.02 ) normal = normalize( abs( det ) * normal + grad );
         }`)
         .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
           {
@@ -352,12 +368,51 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
               reflectedLight.directDiffuse += material.diffuseColor * RECIPROCAL_PI * directionalLights[ 0 ].color * vec3( 0.62, 0.2, 0.12 ) * max( w * w - max( nl, 0.0 ), 0.0 ) * 1.6;
             #endif
             float edge = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 );
+            // down on the skin, too fine to see, catches light that grazes it: a soft sheen, not a gloss
+            #if NUM_DIR_LIGHTS > 1
+              reflectedLight.directSpecular += edge * 0.05 * directionalLights[ 1 ].color * saturate( dot( geometryNormal, directionalLights[ 1 ].direction ) + 0.35 );
+            #endif
             reflectedLight.indirectDiffuse *= 0.86 * open * ( 1.0 + edge * vec3( 0.34, 0.08, 0.02 ) );
             reflectedLight.directDiffuse *= mix( vec3( 1.0 ), open, 0.6 );
             reflectedLight.indirectSpecular *= open; reflectedLight.directSpecular *= open.g;
           }`);
     };
     return m;
+  }
+
+  // Fine fair hair on the forearm: ribbons a few hundredths of a millimetre wide, drawn at least most of a pixel wide and as
+  // much fainter. They show where the window's light runs along them.
+  let hair = null;
+  function makeHair() {
+    const P = [], T = [], N = [], E = [], I = [];
+    for (const { root, way, lift, long, bend } of hairs(rng(9), 720)) {
+      const o = P.length / 3;
+      for (let i = 0; i < 4; i++) {
+        const t = i / 3, up = bend * long * t * (1 - 0.55 * t), p = root.map((c, j) => c + way[j] * long * t + lift[j] * up), d = way.map((c, j) => c + lift[j] * bend * (1 - 1.1 * t));
+        for (const e of [-1, 1]) { P.push(...p); T.push(...d); N.push(...lift); E.push(e, t); }
+        if (i) I.push(o + 2 * i - 2, o + 2 * i - 1, o + 2 * i + 1, o + 2 * i - 2, o + 2 * i + 1, o + 2 * i);
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setIndex(I);
+    for (const [n, a, k] of [['position', P, 3], ['way', T, 3], ['normal', N, 3], ['edge', E, 2]]) g.setAttribute(n, new THREE.Float32BufferAttribute(a, k));
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: { pixel: { value: 1 }, sun: { value: new THREE.Vector3() }, sky: { value: new THREE.Vector3() }, day: { value: 1 } },
+      vertexShader: `attribute vec3 way; attribute vec2 edge; uniform float pixel; varying vec3 vWay, vN, vE; varying float vA;
+        void main() {
+          vec4 p = modelViewMatrix * vec4( position, 1.0 ); vec3 d = normalize( normalMatrix * way ); vec2 s = normalize( vec2( - d.y, d.x ) + 1e-5 );
+          float real = 0.032 * ( 1.0 - 0.8 * edge.y ), wide = max( real, 0.55 * pixel * - p.z ); vA = real / wide * smoothstep( 0.0, 0.2, edge.y );
+          p.xy += s * edge.x * wide; vWay = normalize( way ); vN = normal; vE = normalize( cameraPosition - ( modelMatrix * vec4( position, 1.0 ) ).xyz );
+          gl_Position = projectionMatrix * p;
+        }`,
+      fragmentShader: `uniform vec3 sun, sky; uniform float day; varying vec3 vWay, vN, vE; varying float vA;
+        float shine( vec3 l, float n ) { float c = dot( normalize( vWay ), normalize( l + vE ) ); return pow( sqrt( max( 0.0, 1.0 - c * c ) ), n ) * smoothstep( -0.3, 0.4, dot( vN, l ) ); }
+        void main() {
+          vec3 c = vec3( 0.80, 0.62, 0.40 ) * ( 0.35 + 0.65 * max( dot( vN, sun ), 0.0 ) ) + vec3( 1.5, 1.3, 1.0 ) * shine( sun, 40.0 ) + vec3( 0.9, 1.0, 1.1 ) * shine( sky, 24.0 );
+          gl_FragColor = vec4( c * day, min( 1.0, vA * 1.5 ) );
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }` });
+    hair = new THREE.Mesh(g, m); hair.name = 'wrist hair'; hair.raycast = () => {}; hair.renderOrder = 2; arm.add(hair);
   }
 
   // ---- The room behind ---------------------------------------------------------------------------------------------------
@@ -373,7 +428,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     soften = new THREE.ShaderMaterial({ uniforms: { map: { value: null }, aspect: { value: 1 }, focus: { value: 0.35 } }, vertexShader, depthTest: false, depthWrite: false, toneMapped: false,
       fragmentShader: `uniform sampler2D map; uniform float aspect, focus; varying vec2 vUv;
         void main() {
-          float d = texture2D( map, vUv ).a, r = 0.0185 * clamp( 1.0 - focus / max( d, focus ), 0.12, 1.0 ); vec4 s = vec4( 0.0 );
+          float d = texture2D( map, vUv ).a, r = 0.0135 * clamp( 1.0 - focus / max( d, focus ), 0.12, 1.0 ); vec4 s = vec4( 0.0 );
           for ( int i = 0; i < 40; i ++ ) {
             float f = ( float( i ) + 0.5 ) / 40.0, a = float( i ) * 2.3999632;
             vec4 c = texture2D( map, vUv + r * sqrt( f ) * vec2( cos( a ) / aspect, sin( a ) ) );
@@ -402,6 +457,8 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     eye.fov = camera.fov; eye.zoom = camera.zoom; eye.aspect = camera.aspect; eye.view = camera.view; eye.near = 0.05; eye.far = 30; eye.updateProjectionMatrix();
     const was = { target: renderer.getRenderTarget(), clear: renderer.autoClear, shadows: renderer.shadowMap.autoUpdate };
     room.state.gain.value = 1; room.state.dusk.value = level;
+    const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; h_.day.value = DUSK ** level;
+    h_.sun.value.set(...LIGHT.key.dir).applyQuaternion(pose); h_.sky.value.set(...LIGHT.rim.dir).normalize().applyQuaternion(pose);
     renderer.shadowMap.autoUpdate = false; renderer.autoClear = true;
     renderer.setRenderTarget(sharp); renderer.render(room.scene, eye);
     drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;
@@ -415,7 +472,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   // ---- Light -----------------------------------------------------------------------------------------------------------
   let heldAs = 'wearer';                   // the stop whose pose the map now worn was made for
   function mapOf(name, dusk) {
-    const key = (STOPS[name].tip || STOPS[name].slant ? name : 'level') + (dusk ? '|dusk' : '|day');
+    const key = (STOPS[name].tip ? 'held' : 'level') + (dusk ? '|dusk' : '|day');
     if (!maps[key]) {
       room.pose(poseOf(name)); room.state.dusk.value = dusk ? 1 : 0; room.state.gain.value = dusk ? 1 / DUSK : 1;
       maps[key] = room.bake(renderer, arm, held.top + 14);
@@ -469,6 +526,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     const key = (r, text, label, act, wide) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.title = label; b.setAttribute('aria-label', label); b.style.cssText = css + `padding:0 ${wide ? 10 : 0}px;min-width:34px;cursor:pointer`; b.addEventListener('click', act); r.append(b); return b; };
     const at = row('Where you look from'), of = row('Wrist size');
     keys.wearer = key(at, 'Wearer', 'Looking down at your own wrist', () => ask.stop('wearer'), true);
+    keys.far = key(at, '35 cm', 'The same, from 35 cm away', () => ask.stop('far'), true);
     keys.above = key(at, 'Above', 'From straight above', () => ask.stop('above'), true);
     keys.side = key(at, 'Side', 'From the side, to see how high it sits', () => ask.stop('side'), true);
     key(of, '−', 'Smaller wrist', () => ask.size(step(-1)));
@@ -490,13 +548,13 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   const dark = new THREE.MeshBasicMaterial({ color: 0x000000 });
   return {
     fov: FOV, far: FAR,
-    get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, views, mood, panel,
+    get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, views, mood, panel, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group) {
       if (!arm) {
         const m = armMesh(), g = new THREE.BufferGeometry();
-        g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
-        arm = new THREE.Mesh(g, skin()); arm.receiveShadow = true; arm.raycast = () => {}; arm.name = 'wrist';
+        g.setAttribute('position', new THREE.BufferAttribute(m.position, 3)); g.setAttribute('normal', new THREE.BufferAttribute(m.normal, 3)); g.setAttribute('finger', new THREE.BufferAttribute(m.finger, 4)); g.setIndex(new THREE.BufferAttribute(m.index, 1));
+        arm = new THREE.Mesh(g, skin()); arm.receiveShadow = true; arm.raycast = () => {}; arm.name = 'wrist'; makeHair();
       }
       if (!room) { room = makeRoom(); makeBackdrop(); }
       on = true; scene.add(arm, behind); panel.style.display = 'flex';
@@ -528,7 +586,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     /** The room for the scene's own light, before the watch's materials are dressed. */
     enter() { scene.environment = mapOf(heldAs, level > 0.75); scene.environmentRotation.set(0, 0, 0); },
     /** While the lume's halo is drawn the arm only hides what is behind it, and the room is not there. */
-    mute(yes) { behind.visible = !yes; if (yes) { arm.userData.skin = arm.material; arm.material = dark; } else arm.material = arm.userData.skin; },
+    mute(yes) { behind.visible = hair.visible = !yes; if (yes) { arm.userData.skin = arm.material; arm.material = dark; } else arm.material = arm.userData.skin; },
     /** Keeps the camera out of the arm. */
     guard() {
       const p = camera.position, z = p.z - arm.position.z, need = radiusOf(held.section, p.y, z) + 16, r = Math.hypot(p.y, z);
@@ -536,12 +594,12 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     },
     get report() {
       return { mm, top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
-        triangles: room ? arm.geometry.index.count / 3 + room.triangles + 2 : 0, passes: drawn.calls + 3 };
+        triangles: room ? (arm.geometry.index.count + hair.geometry.index.count) / 3 + room.triangles + 2 : 0, passes: drawn.calls + 4 };
     },
     dispose() {
       this.close(); panel.remove(); dark.dispose();
       for (const m of Object.values(maps)) m.dispose();
-      if (arm) { arm.geometry.dispose(); const u = arm.material.userData; for (const t of [u.under, u.grain, u.press]) if (t.value) t.value.dispose(); arm.material.dispose(); }
+      if (arm) { arm.geometry.dispose(); const u = arm.material.userData; hair.geometry.dispose(); hair.material.dispose(); for (const t of [u.under, u.tone, u.grain, u.press]) if (t.value) t.value.dispose(); arm.material.dispose(); }
       if (room) { room.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
     },
   };
