@@ -41,7 +41,7 @@ const UNDER_IN_R = D.backR - 0.2;
 // Crown. Ratios to its 5.94 mm read on crown-wornandwound-1, side-wornandwound-1 and side-crown-1500.
 const BORE_R = 3.12, BORE_X = 19.2, BORE_LIP = 0.11;   // the hollow it sits in: 0.15 of air round it
 const FLUTE_DEPTH = 0.2, FLUTE_SHARE = 0.88;           // [E] read by eye off side-crown-1500: deep hollows, thin lands
-const RIM_R = 2.55, GROUND_R = 2.2, GROUND_DROP = 0.17, GROUND_COL = 0x6c6862, GS_W = 3.16;
+const RIM_R = 2.55, GROUND_R = 2.2, GROUND_DROP = 0.17, GROUND_COL = 0x86827c, GS_W = 3.16;
 const HOLE_LIP = 0.1;         // [E] countersink of the lug's drilled hole
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -138,6 +138,18 @@ function sheet(rows) {
   return g;
 }
 
+/** A strip between two edges that lie on each other but have their points in different places. along(q) orders them. */
+function stitch(A, B, along, n) {
+  const rows = [], v = (q) => ({ p: q.p, n, uv: [q.p[1] / BRUSH_TILE, q.p[0] / BRUSH_TILE] });
+  let i = 0, j = 0;
+  rows.push([v(A[0]), v(B[0])]);
+  while (i < A.length - 1 || j < B.length - 1) {
+    if (j === B.length - 1 || (i < A.length - 1 && along(A[i + 1]) <= along(B[j + 1]))) i++; else j++;
+    rows.push([v(A[i]), v(B[j])]);
+  }
+  return sheet(rows);
+}
+
 /** The narrow rounded bevel from a (one face's last point) to b (the next face's first) round the corner e. */
 const ease = (a, e, b, m = 4) => Array.from({ length: m + 1 }, (_, k) => {
   const u = k / m, p = [0, 1, 2].map((i) => (1 - u) * (1 - u) * a.p[i] + 2 * u * (1 - u) * e[i] + u * u * b.p[i]);
@@ -228,12 +240,16 @@ function quarter(bored) {
     const lower = Array.from({ length: 7 }, (_, j) => onFlank(lerp(v1, 1 - wF, j / 6)));
     flank.push([upper, lower]);
     if (!cut) bevC.push(ease(rowS[4], C.p, upper[0]));
+    if (bored && main && st.a === crease) {      // the hollow cuts the bevel off square: close its end up to the hollow's lip
+      const end = bevC[0], before = shoulder[shoulder.length - 2][4], tip = { p: C.p, n: nS };
+      out.mirror.push(sheet([end, end.map((q) => ({ p: C.p, n: q.n }))]), sheet([[before, rowS[4]], [tip, tip]]));
+    }
     // --- the underside, level across; at the tip its rows turn to lie along the lug's slanting end
     const s = main ? 0 : late / tail, xi = Math.max(D.lugInnerX, Math.sqrt(Math.max(0, UNDER_IN_R * UNDER_IN_R - aF * aF)));
     const corner = LINE.B({ k: 'down', f: 1 }).p, fB = (F[0] - lerp(F[0], corner[0], 1)) / (F[0] - xi);
     const rowU = [0, 1, 2, 3, 4, 5].map((j) => {
       const f = j === 0 ? 0 : lerp(clamp01(main ? 0.15 : fB), 1, (j - 1) / 4), x = lerp(F[0], xi, f);
-      const end = x >= corner[0] ? lerp(TIP_C, corner[1], (F[0] - x) / Math.max(1e-6, F[0] - corner[0])) : lerp(corner[1], D.lugTipY, (corner[0] - x) / (corner[0] - D.lugInnerX));
+      const end = x >= corner[0] ? lerp(TIP_C, corner[1], (F[0] - x) / Math.max(1e-6, F[0] - corner[0])) : lerp(corner[1], D.lugTipY - chamfer(D.lugTipY), (corner[0] - x) / (corner[0] - D.lugInnerX));
       const a = main ? st.a : lerp(MAIN_END, end, s), z = fz(a);
       return { p: [x, a, z], n: unit([0, slopeOf(fz, a), -1]), uv: [a / BRUSH_TILE, x / BRUSH_TILE] };
     });
@@ -241,9 +257,15 @@ function quarter(bored) {
       const w = Math.min(0.4, EASE / (F[0] - xi)), first = { ...rowU[0], p: mix3(rowU[0].p, rowU[5].p, w) };
       bevF.push(ease(lower[6], F, first));
       rowU[0] = { ...first, uv: [first.p[1] / BRUSH_TILE, first.p[0] / BRUSH_TILE] };
-    }
+    } else bevF.push(ease(lower[6], F, rowU[0]));   // the lug's lowest corner: it closes to a point
     under.push(rowU);
   }
+  // The underside is cut into points at other places than the end face and the inner face it meets, which leaves slits a
+  // few thousandths wide. A strip of slivers from the points of one edge to those of the other closes them.
+  const last = (rows) => rows[rows.length - 1], back = (row) => [...row].reverse(), foot = last(under);
+  const endFace = [foot[0], ...back(last(bevC)), ...back(last(shoulder)), ...back(last(bevB)), ...back(last(top)), last(cham)[1]];
+  const side = under.map((row) => row[5]).filter((q) => q.p[1] > inner[0][6].p[1] - 0.5);
+  out.satin.push(stitch(endFace, foot, (q) => -q.p[0], foot[2].n), stitch(inner.map((row) => row[6]), side, (q) => q.p[1], foot[2].n));
   out.satin.push(sheet(top), sheet(under), sheet(inner));
   out.mirror.push(sheet(shoulder), sheet(flank.map((f) => f[0])), sheet(flank.map((f) => f[1])), sheet(cham), sheet(bevB), sheet(bevC), sheet(bevF));
 
@@ -292,7 +314,7 @@ function between() {
   const run = [
     [[NECK_R - 0.05, NECK_Z], [BAND_TOP_R - e, NECK_Z]],
     [...arc(BAND_TOP_R - e, NECK_Z - e, e, Math.PI / 2, lean, 5).reverse()],
-    [[BAND_LOW_R, BAND_LOW_Z], [BAND_TOP_R - e + e * Math.cos(lean), NECK_Z - e + e * Math.sin(lean)]],
+    [[BAND_LOW_R - 0.09 + 0.09 * Math.cos(lean), BAND_LOW_Z - 0.01 + 0.09 * Math.sin(lean)], [BAND_TOP_R - e + e * Math.cos(lean), NECK_Z - e + e * Math.sin(lean)]],
     [...arc(BAND_LOW_R - 0.09, BAND_LOW_Z - 0.01, 0.09, lean, -Math.PI / 2, 6).reverse()],
     [[BAND_LOW_R - 0.35, BAND_LOW_Z - 0.1], [BAND_LOW_R - 0.09, BAND_LOW_Z - 0.1]],
     [[18.98, D.footZ + 0.06], [18.98, BAND_LOW_Z]],
@@ -303,7 +325,7 @@ function between() {
   for (const mid of [90, 270]) {
     const o = { segs: 110, phi0: (mid - 50) * DEG, phiLen: 100 * DEG };
     bands.push(lathe(run, o));
-    floors.push(lathe([[[UNDER_IN_R - 0.2, D.footZ], [18.92, D.footZ]]], { ...o, segs: 60 }));
+    floors.push(lathe([[[UNDER_IN_R - 0.2, D.footZ], [18.92, D.footZ]]], o));
   }
   return { recess, band: merge(bands), floor: merge(floors) };
 }
@@ -345,6 +367,7 @@ function crown(F) {
     o[0] = r * Math.cos(cols[j][0]); o[1] = r * Math.sin(cols[j][0]); o[2] = z;
   }, null, { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = tone((Rc - cols[j][1]) / FLUTE_DEPTH); } });
   const body = merge([
+    ring(2, (t) => [lerp(2.18, Rc - 0.42, t), z0], () => 0.7),
     ring(2, (t, r) => [lerp(Rc - 0.42, r, t), lerp(z0, footAt(r), t)], () => 0.7),
     ring(4, (t, r) => [r, lerp(footAt(r), archAt(r), t)], (d) => 1 - 0.4 * d),
     ring(3, (t, r) => [lerp(r, low - 0.02, t), lerp(archAt(r), z1 - 0.14, t)], () => 1),
@@ -353,7 +376,6 @@ function crown(F) {
   const e = 0.12, f = 0.05, zg = z2 - GROUND_DROP;
   const smooth = lathe([
     [[2.2, -0.1], [2.2, z0 + 0.02]],
-    [[2.18, z0], [Rc - 0.41, z0]],
     [[RIM_R - 0.05, z1 - 0.02], [RIM_R, z1 + 0.05], [RIM_R, z2 - e]],
     arc(RIM_R - e, z2 - e, e, 0, Math.PI / 2, 7),
     [[RIM_R - e, z2], [GROUND_R + f, z2]],
@@ -408,6 +430,11 @@ export async function buildCase({ F, report }) {
     warn(Math.abs(c.lugToLug - 2 * D.lugTipY) < 0.05, `the lugs are ${c.lugToLug} tip to tip`);
     warn(Math.abs(c.top - D.caseTopZ) < 0.04, `the brushed top is at ${c.top}`);
     warn(Math.abs(c.crownEnd - D.crownX2) < 0.02, `the crown ends at ${c.crownEnd}`);
+    for (let a = 0; a <= 24; a += 0.5) {
+      warn(cx(a) - bx(a) > 0.12 && bz(a) - cz(a) > 0.6, `the shoulder vanishes at y ${a}`);
+      warn(cx(a) > fx(a) && cz(a) - fz(a) > 1.2, `the flank is upside down or too thin at y ${a}`);
+      if (a < D.bezelR) warn(bx(a) >= Math.sqrt(D.bezelR ** 2 - a * a) - 0.001, `the brushed top runs in under the bezel at y ${a}`);
+    }
     warn(moved < 0.06, `fairing moved a line by ${c.linesMoved}`);
     warn(off < 0.28, `the outline lies ${c.outlineOffDims} from dims.js`);
     warn(triangles <= 90000 && crownT <= 25000, `${triangles} triangles, ${crownT} in the crown`);

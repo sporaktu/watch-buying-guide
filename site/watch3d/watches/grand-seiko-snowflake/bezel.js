@@ -84,13 +84,13 @@ export async function buildBezel({ M, F, report }) {
     [UNDER_R, D.bezelFootZ], [foot, D.bezelFootZ, FOOT_ROUND], [D.bezelTopR, D.bezelTopZ, TOP_ROUND],
     [D.bezelInnerR, D.bezelTopZ, LIP_ROUND], [D.bezelInnerR, SEAT_Z - 0.1],
   ]);
-  const seat = lathe([[[D.bezelInnerR + 0.1, SEAT_Z], [SHELF_R - 0.02, SEAT_Z]], [[SHELF_R - 0.02, SEAT_Z], [SHELF_R - 0.02, SHELF_Z - 0.1]]], { segs: 160 });
+  const seat = lathe([[[D.bezelInnerR + 0.1, SEAT_Z], [SHELF_R - 0.02, SEAT_Z]], [[SHELF_R - 0.02, SEAT_Z], [SHELF_R - 0.02, SHELF_Z - 0.3]]], { segs: 160 });
   // Under the crystal's edge the metal runs on as a flat grey ring, so that only a hairline at the bezel stays dark.
   const shelf = lathe([[[SHELF_R, SHELF_Z], [D.rehautR1 - 0.02, SHELF_Z]]], { segs: 160, shade: () => 0.6 });
   // The inner ring, from under the dial's rim up to the crystal: two cones with a faint step, facing the dial.
   const lean = (D.rehautR1 - D.rehautR0) / (D.rehautZ1 - D.dialZ);
   const ring = turned([
-    [D.rehautR1 + 0.1, D.rehautZ1], [D.rehautR1, D.rehautZ1, 0.03], [STEP_R + 0.05, STEP_Z + 0.03, 0.015], [STEP_R, STEP_Z, 0.015],
+    [D.rehautR1 + 0.2, D.rehautZ1], [D.rehautR1, D.rehautZ1, 0.03], [STEP_R + 0.05, STEP_Z + 0.03, 0.015], [STEP_R, STEP_Z, 0.015],
     [D.rehautR0, D.dialZ + 0.01], [D.rehautR0 - 0.04 * lean, D.dialZ - 0.15],
   ], 160);
   const glass = crystal(M);
