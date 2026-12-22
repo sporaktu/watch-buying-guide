@@ -255,9 +255,10 @@ function mirrorWall(F, look, plan) {
       lit = dot( getIBLIrradiance( normalize( vUp ) ), vec3( 0.3333 ) ) * RECIPROCAL_PI;
     #endif
     float seen = smoothstep( 0.03, 0.2, - ray.z );
-    // a lamp's glint takes the wall's colour too: at a flat angle it would be grey
+    // a lamp's glint takes the wall's colour too (at a flat angle it would be grey), and is never brighter than the light on
+    // the dial allows: by night that is next to nothing, so the wall does not shine then
     vec3 hue = diffuseColor.rgb / max( max( diffuseColor.r, diffuseColor.g ), max( diffuseColor.b, 0.001 ) );
-    reflectedLight.directSpecular *= mix( vec3( 1.0 ), 0.16 * hue, seen );
+    reflectedLight.directSpecular = min( reflectedLight.directSpecular * mix( vec3( 1.0 ), 0.16 * hue, seen ), 0.5 * lit * hue );
     reflectedLight.indirectSpecular = mix( reflectedLight.indirectSpecular, ( there * 0.3 + 0.55 * diffuseColor.rgb ) * lit + 0.12 * hue * reflectedLight.indirectSpecular, seen );` });
 }
 
