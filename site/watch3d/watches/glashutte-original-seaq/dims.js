@@ -1,4 +1,4 @@
-// Shared dimensions of the SeaQ model (ref. 1-39-11-09-81-70, 39.5 mm), mm. Where each figure comes from, and which are
+// Shared dimensions of the SeaQ model (ref. 1-39-11-09-61-70, 39.5 mm), mm. Where each figure comes from, and which are
 // estimates: research/watch3d/glashutte-original-seaq.md.
 // Axes: the dial faces +Z, 12 o'clock is +Y, 3 o'clock is +X; z = 0 is the lower edge of the brushed flank.
 // Overall: 39.5 across the bezel's teeth, 12.15 from the case back to the top of the box crystal, 47.5 lug to lug,
