@@ -10,11 +10,11 @@
 //   bed     under the nails; hair: the hairs, and gleam: how much they shine
 export const TONES = [
   { name: 'Very pale', swatch: '#f6ccb6' },
-  { name: 'Fair', swatch: '#daac91', base: [0.704, 0.415, 0.283], palm: [0.794, 0.472, 0.353], flush: [0.97, 0.75, 0.735], vein: 0.8, freckle: 1, bed: [0.79, 0.565, 0.49], hair: [0.2, 0.11, 0.06], gleam: 0.8 },
-  { name: 'Medium', swatch: '#bf8e6f', base: [0.521, 0.271, 0.158], palm: [0.675, 0.363, 0.255], flush: [0.92, 0.74, 0.71], vein: 0.58, freckle: 0.7, bed: [0.69, 0.45, 0.36], hair: [0.11, 0.06, 0.035], gleam: 0.6 },
-  { name: 'Tan', swatch: '#a17252', base: [0.358, 0.167, 0.084], palm: [0.555, 0.275, 0.183], flush: [0.86, 0.72, 0.68], vein: 0.4, freckle: 0.45, bed: [0.59, 0.35, 0.265], hair: [0.05, 0.03, 0.02], gleam: 0.4 },
-  { name: 'Brown', swatch: '#805740', base: [0.217, 0.096, 0.051], palm: [0.431, 0.207, 0.135], flush: [0.79, 0.70, 0.67], vein: 0.24, freckle: 0.25, bed: [0.49, 0.275, 0.205], hair: [0.022, 0.014, 0.01], gleam: 0.25 },
-  { name: 'Deep brown', swatch: '#5d4031', base: [0.109, 0.052, 0.031], palm: [0.317, 0.153, 0.104], flush: [0.75, 0.69, 0.67], vein: 0.12, freckle: 0.12, bed: [0.39, 0.215, 0.16], hair: [0.012, 0.009, 0.007], gleam: 0.18 },
+  { name: 'Fair', swatch: '#d5ae99', base: [0.664, 0.424, 0.319], palm: [0.788, 0.494, 0.399], flush: [0.97, 0.75, 0.735], vein: 0.8, freckle: 1, bed: [0.79, 0.565, 0.49], hair: [0.2, 0.11, 0.06], gleam: 0.8 },
+  { name: 'Medium', swatch: '#b6917b', base: [0.470, 0.282, 0.198], palm: [0.697, 0.413, 0.324], flush: [0.92, 0.74, 0.71], vein: 0.58, freckle: 0.7, bed: [0.69, 0.45, 0.36], hair: [0.11, 0.06, 0.035], gleam: 0.6 },
+  { name: 'Tan', swatch: '#987560', base: [0.315, 0.176, 0.116], palm: [0.606, 0.344, 0.263], flush: [0.86, 0.72, 0.68], vein: 0.4, freckle: 0.45, bed: [0.59, 0.35, 0.265], hair: [0.05, 0.03, 0.02], gleam: 0.4 },
+  { name: 'Brown', swatch: '#775b4b', base: [0.186, 0.104, 0.070], palm: [0.508, 0.285, 0.220], flush: [0.79, 0.70, 0.67], vein: 0.24, freckle: 0.25, bed: [0.49, 0.275, 0.205], hair: [0.022, 0.014, 0.01], gleam: 0.25 },
+  { name: 'Deep brown', swatch: '#56423a', base: [0.093, 0.055, 0.042], palm: [0.396, 0.227, 0.179], flush: [0.75, 0.69, 0.67], vein: 0.12, freckle: 0.12, bed: [0.39, 0.215, 0.16], hair: [0.012, 0.009, 0.007], gleam: 0.18 },
 ];
 
 /** The wedding bands, by the word the address has for each. swatch: null is no band. */

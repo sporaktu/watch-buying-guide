@@ -379,7 +379,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
             // the palm side of the hand is lighter, and the inside of the arm a little
             float inner = smoothstep( 0.1, -0.55, normalize( vOut ).z ); inner = mix( inner * mix( 0.2, 1.0, smoothstep( 28.0, 52.0, vArm.x ) ), smoothstep( 1.5, -4.5, vFinger.z ), digit );
             deep.r *= shows.x; hue.r *= shows.y;
-            vec3 own_ = mix( base, palm, inner ), rosy = mix( flush, vec3( 0.95, 0.76, 0.73 ), inner ), shade_ = own_ * vec3( 0.39, 0.165, 0.118 );
+            vec3 own_ = mix( base, palm, inner ), rosy = mix( flush, vec3( 0.95, 0.76, 0.73 ), inner ), shade_ = own_ * mix( vec3( 0.42, 0.24, 0.19 ), vec3( 0.50, 0.32, 0.27 ), inner );
           #else
             const vec3 own_ = vec3( 0.92, 0.605, 0.465 ), rosy = vec3( 0.985, 0.73, 0.735 ), shade_ = vec3( 0.36, 0.10, 0.055 );
           #endif
