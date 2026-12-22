@@ -19,7 +19,9 @@ const SHELF_R = 16.86, SHELF_Z = D.rehautZ1 + 0.03;
 const STEP_R = 16.03, STEP_Z = 6.75;   // [E] the faint step in the inner ring, about halfway up
 const SEGS = 256;
 // How much the crystal gives back, set by eye so that the snow keeps its white: the kit's 0.2 lays a grey veil on it.
-const GLASS = { outer: 0.05, inner: 0.02 };
+// Strength of the crystal's reflections. blur softens the edge of a window a little; more than this spreads a lamp into a
+// white haze over the dial, and more strength washes out the markers seen from below.
+const GLASS = { outer: 0.02, inner: 0.008, blur: 0.04 };
 
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
   const m = new THREE.Mesh(geo, mat);
@@ -64,7 +66,7 @@ function dome(z, R, rings = 12, segs = 128) {
 function crystal(M) {
   // Copies: the case back's glass uses the kit's own, and is not to change with this one.
   const outer = M.crystal.clone(), inner = M.crystalInner.clone();
-  outer.specularIntensity = GLASS.outer; inner.specularIntensity = GLASS.inner;
+  outer.specularIntensity = GLASS.outer; inner.specularIntensity = GLASS.inner; outer.roughness = inner.roughness = GLASS.blur;
   const R = D.glassR, r1 = R - GLASS_BEVEL, g = new THREE.Group();
   g.name = 'crystal';
   const edge = turned([[R, SEAT_Z - 0.1], [R, D.glassEdgeZ - 0.02], [r1, glassOuter(r1)]], 128);

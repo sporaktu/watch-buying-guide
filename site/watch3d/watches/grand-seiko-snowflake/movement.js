@@ -115,7 +115,16 @@ export function strokePen() {
     translate(x, y) { m = [m[0], m[1], m[2], m[3], m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]; },
     rotate(a) { const c = Math.cos(a), s = Math.sin(a); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
     beginPath() { path = []; }, moveTo: put, lineTo: put,
-    stroke() { if (path.length > 1) strokes.push({ p: path, w: this.lineWidth }); },
+    stroke() {
+      // a point given twice (a line running into a curve) has no direction and would swell the stroke; at a sharp turn
+      // (N, M, A) a new stroke starts, each a little longer, or the legs would thin out towards the tip
+      const w = this.lineWidth, p = path.filter((q, i) => !i || Math.hypot(q[0] - path[i - 1][0], q[1] - path[i - 1][1]) > 1e-4);
+      const to = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [b[0] + (b[0] - a[0]) / l * d, b[1] + (b[1] - a[1]) / l * d]; };
+      let from = 0;
+      const cutAt = (i, end) => { if (i <= from) return; const q = p.slice(from, i + 1); if (from) q[0] = to(q[1], q[0], w * 0.18); if (!end) q[q.length - 1] = to(q[q.length - 2], q[q.length - 1], w * 0.18); strokes.push({ p: q, w }); from = i; };
+      for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1], b = p[i], c = p[i + 1]; if (((b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])) / Math.hypot(b[0] - a[0], b[1] - a[1]) / Math.hypot(c[0] - b[0], c[1] - b[1]) < -0.2) cutAt(i, false); }
+      cutAt(p.length - 1, true);
+    },
   };
 }
 /** Strokes as engraved grooves: two walls that lean in to the middle, so each letter catches the light as a cut does. */
@@ -159,7 +168,9 @@ export async function buildMovement({ F, frozen, report }) {
   // the cut edges: a trace of plain reflection under the mirror, so that one turned to a dark corner is grey and not black
   const facet = F.steel.clone(); facet.metalness = 0.82;
   // sampled on the pictures: the two stones in gold settings are a darker, bluer red than F.jewel
-  const ruby = F.jewel.clone(); ruby.color.set(0xb02a6c); ruby.vertexColors = true;
+  const ruby = F.jewel.clone(); ruby.color.set(0x8a2c50); ruby.vertexColors = true;
+  // a softer gloss: in the display case every lamp drew its own white speck on the stones
+  const stone = F.jewel.clone(); for (const j of [ruby, stone]) { j.roughness = 0.3; j.clearcoat = 0.7; j.clearcoatRoughness = 0.22; }
   const mats = {
     stripes: striped(STRIPE.bridge),
     arc: metal(K.circular({ width: 2.9, r0: 10.1, dish: 0.05, color: COL.plate, roughness: 0.24, relief: 0.06, tone: 0.12 })),
@@ -169,7 +180,7 @@ export async function buildMovement({ F, frozen, report }) {
     sun: metal(K.sunburst({ rays: 700, ownCentre: true, color: COL.plate })),
     // what lies flat faces the reader and would mirror the dark behind him: it is satin on the watch too
     flats: metal(K.grain({ color: 0xd3d4d5, roughness: 0.27, relief: 0.05, fine: 0.05 })), ruby,
-    steel: facet, gold: F.gold, jewel: F.jewel, dark: F.dark,
+    steel: facet, gold: F.gold, jewel: stone, dark: F.dark,
     copper: metal(new THREE.MeshPhysicalMaterial({ color: 0xc8704a, metalness: 1, roughness: 0.34 })),
   };
   const still = {}, loose = (g) => (g.index ? g.toNonIndexed() : g);
@@ -242,7 +253,8 @@ export async function buildMovement({ F, frozen, report }) {
   const goldJewel = (at, z, turn) => {
     // a turned cup, the stone domed in it, and a flat gold spring bent round three sides of the stone to hold it
     turned('gold', at, z, [[[0.95, -0.3], [0.95, 0.03]], [[0.95, 0.03], [0.93, 0.07], [0.87, 0.09], [0.81, 0.07]], [[0.81, 0.07], [0.79, -0.1]], [[0.79, -0.1], [0.6, -0.16], [0.5, -0.2]]], 56);
-    const c = Math.cos(turn * DEG), s = Math.sin(turn * DEG), line = [[-0.83, 0.0], [-0.64, 0.03], [-0.55, 0.2], [-0.38, 0.47], [-0.18, 0.56], [0.12, 0.52], [0.4, 0.4], [0.53, 0.2], [0.55, -0.05], [0.48, -0.22], [0.53, -0.4], [0.66, -0.52]];
+    const c = Math.cos(turn * DEG), s = Math.sin(turn * DEG); let line = [[-0.83, 0.0], [-0.64, 0.03], [-0.55, 0.2], [-0.38, 0.47], [-0.18, 0.56], [0.12, 0.52], [0.4, 0.4], [0.53, 0.2], [0.55, -0.05], [0.48, -0.22], [0.53, -0.4], [0.66, -0.52]];
+    for (let k = 0; k < 2; k++) line = line.flatMap((p, i) => i === line.length - 1 ? [p] : [i ? [0.75 * p[0] + 0.25 * line[i + 1][0], 0.75 * p[1] + 0.25 * line[i + 1][1]] : p, [0.25 * p[0] + 0.75 * line[i + 1][0], 0.25 * p[1] + 0.75 * line[i + 1][1]]]);      // bent wire has no corners
     const side = (q) => line.map((p, i) => { const e = line[Math.max(i - 1, 0)], f = line[Math.min(i + 1, line.length - 1)], l = Math.hypot(f[0] - e[0], f[1] - e[1]), x = p[0] - q * (f[1] - e[1]) / l, y = p[1] + q * (f[0] - e[0]) / l; return [at[0] + x * c - y * s, at[1] + x * s + y * c]; });
     const spring = cut([...side(0.03), ...side(-0.03).reverse()], { z0: z - 0.18, z1: z + 0.04, bevel: 0.012 }); put('gold', spring.top, spring.edge);
     const stone = lathe([[[0.56, -0.19], [0.5, -0.11], [0.38, -0.05], [0.22, -0.015], [0.1, -0.01]], [[0.1, -0.01], [0.07, -0.05], [0, -0.06]]], { segs: 40 }).toNonIndexed().translate(at[0], at[1], z);
@@ -374,7 +386,7 @@ export async function buildMovement({ F, frozen, report }) {
   const hang = rotorSwing({ heavy: -Math.PI / 2, rest: REST, pull: 34, drag: 1.5 });
   return {
     group,
-    spin(v) { if (!frozen) hang.kick(v); },
+    spin(v) { if (!frozen) hang.kick(v); },   // index.js calls this when the back is pressed
     tick(date, dt, camera) {
       if (frozen) return;
       rotor.rotation.z = hang.step(dt, camera, works, frozen);

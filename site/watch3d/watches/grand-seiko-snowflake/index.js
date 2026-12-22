@@ -74,6 +74,7 @@ export async function build({ M, renderer, frozen = false }) {
   const press = all.flatMap((p) => p.press || []);
   let way = -1;
   // the back's glass lies over the movement, so either may be what the pointer meets
+  if (built.movement && !built.movement.spin) report.warnings.push('movement: has no spin(), so the rotor cannot be pressed');
   if (built.movement && built.movement.spin) for (const name of ['back', 'movement']) {
     if (built[name]) press.push({ object: built[name].group, down() { way = -way; built.movement.spin(20 * way); } });
   }

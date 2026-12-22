@@ -39,9 +39,9 @@ const NECK_R = 18.85, NECK_Z = 6.12, BAND_TOP_R = 19.0, BAND_LOW_R = 19.3, BAND_
 const TOP_IN_R = 18.7;        // the brushed top is carried in to here, under the bezel
 const UNDER_IN_R = D.backR - 0.2;
 // Crown. Ratios to its 5.94 mm read on crown-wornandwound-1, side-wornandwound-1 and side-crown-1500.
-const BORE_R = 3.12, BORE_X = 19.2, BORE_LIP = 0.05;   // the hollow it sits in: 0.15 of air round it
-const FLUTE_DEPTH = 0.15, FLUTE_SHARE = 0.8;           // [E] rounded hollows, a fifth of the pitch left as land
-const RIM_R = 2.55, GROUND_R = 2.2, GROUND_DROP = 0.17, GROUND_COL = 0x55514c, GS_W = 3.16;
+const BORE_R = 3.12, BORE_X = 19.2, BORE_LIP = 0.11;   // the hollow it sits in: 0.15 of air round it
+const FLUTE_DEPTH = 0.2, FLUTE_SHARE = 0.88;           // [E] read by eye off side-crown-1500: deep hollows, thin lands
+const RIM_R = 2.55, GROUND_R = 2.2, GROUND_DROP = 0.17, GROUND_COL = 0x6c6862, GS_W = 3.16;
 const HOLE_LIP = 0.1;         // [E] countersink of the lug's drilled hole
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -175,7 +175,7 @@ function stations(bored) {
 
 /** One quarter of the case (x > 0, y > 0). bored: with the crown's hollow. Returns lists of geometries by finish. */
 function quarter(bored) {
-  const { list, crease } = stations(bored), out = { mirror: [], satin: [], bore: [], dark: [], bar: [] };
+  const { list, crease } = stations(bored), out = { mirror: [], satin: [], bore: [], deep: [], dark: [], bar: [] };
   const R = BORE_R + BORE_LIP, r = D.holeR + HOLE_LIP, zc = D.crownZ, tail = list.filter((s) => s.k !== 'main').length;
   const top = [], shoulder = [], flank = [], under = [], cham = [], inner = [], bevB = [], bevC = [], bevF = [];
   let lenI = 0, lenB = 0, lastI = null, lastB = null, late = 0;
@@ -274,12 +274,13 @@ function quarter(bored) {
       const s = Math.sin(ph), c = Math.cos(ph), a = R * s, z = zc + R * c, q = skin(a, z), n = [0, -s, -c];
       const corner = skin(BORE_R * s, zc + BORE_R * c).x, x1 = Math.max(BORE_X, corner - BORE_LIP);
       const e = { p: [x1, BORE_R * s, zc + BORE_R * c], n };
-      lip.push(ease({ p: [q.x, a, z], n: q.n }, [corner, BORE_R * s, zc + BORE_R * c], e, 3));
-      wall.push([0, 0.35, 1].map((t) => ({ p: [lerp(x1, BORE_X - 0.05, t), e.p[1], e.p[2]], n, s: lerp(0.75, 0.12, Math.sqrt(t)) })));
+      lip.push(ease({ p: [q.x, a, z], n: q.n }, [corner, BORE_R * s, zc + BORE_R * c], e, 6));
+      wall.push([0, 0.35, 1].map((t) => ({ p: [lerp(x1, BORE_X - 0.05, t), e.p[1], e.p[2]], n, s: lerp(0.95, 0.3, Math.sqrt(t)) })));
       floor.push([BORE_R + 0.02, 1.5].map((h) => ({ p: [BORE_X, h * s, zc + h * c], n: [1, 0, 0], s: 0.14 })));
     }
     out.mirror.push(sheet(lip));
-    out.bore.push(sheet(wall), sheet(floor));
+    out.bore.push(sheet(wall));
+    out.deep.push(sheet(floor));
   }
   return out;
 }
@@ -334,18 +335,18 @@ function crown(F) {
   const Rc = D.crownR, z0 = D.crownX0 - BORE_X, z1 = D.crownX1 - BORE_X, z2 = D.crownX2 - BORE_X, n = D.crownFlutes, low = Rc - FLUTE_DEPTH;
   // round one flute: the land's two edges close together so that they stay crisp, the hollow a shallow arc between
   const h = FLUTE_SHARE / 2, us = [-h - 0.012, -h, -h * 0.8, -h * 0.55, -h * 0.28, 0, h * 0.28, h * 0.55, h * 0.8, h, h + 0.012, 0.5], cols = [];
-  for (let k = 0; k < n; k++) for (const u of us) cols.push([(k + u) * TAU / n, Math.abs(u) >= h ? Rc : Rc - FLUTE_DEPTH * (1 - (u / h) ** 2)]);
+  for (let k = 0; k < n; k++) for (const u of us) cols.push([(k + u) * TAU / n, Math.abs(u) >= h ? Rc : Rc - FLUTE_DEPTH * (1 - Math.abs(u / h) ** 1.6)]);
   // Each column runs up its flute and stops exactly where the hollow leaves the turned blank, at both ends. So the arches
   // are clean curves with a crease along them, not steps of the grid.
-  const c0 = z0 + 0.3, c1 = z1 - 0.34, drop = FLUTE_DEPTH + 0.02;
-  const footAt = (r) => c0 - 0.3 * (Rc - r) / 0.42, archAt = (r) => c1 + 0.2 * (Rc - r) / drop;
+  const c0 = z0 + 0.3, c1 = z1 - 0.5, drop = FLUTE_DEPTH + 0.02;
+  const footAt = (r) => c0 - 0.3 * (Rc - r) / 0.42, archAt = (r) => c1 + 0.36 * (Rc - r) / drop;
   const ring = (rows, at, tone) => gridGeo(rows, cols.length, (i, j, o) => {
     const [r, z] = at(i / (rows - 1), cols[j][1]);
     o[0] = r * Math.cos(cols[j][0]); o[1] = r * Math.sin(cols[j][0]); o[2] = z;
   }, null, { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = tone((Rc - cols[j][1]) / FLUTE_DEPTH); } });
   const body = merge([
     ring(2, (t, r) => [lerp(Rc - 0.42, r, t), lerp(z0, footAt(r), t)], () => 0.7),
-    ring(4, (t, r) => [r, lerp(footAt(r), archAt(r), t)], (d) => 1 - 0.3 * d),
+    ring(4, (t, r) => [r, lerp(footAt(r), archAt(r), t)], (d) => 1 - 0.4 * d),
     ring(3, (t, r) => [lerp(r, low - 0.02, t), lerp(archAt(r), z1 - 0.14, t)], () => 1),
     ring(3, (t) => [lerp(low - 0.02, RIM_R - 0.06, t), lerp(z1 - 0.14, z1 + 0.02, t)], () => 1),
   ]);
@@ -376,13 +377,14 @@ function crown(F) {
 export async function buildCase({ F, report }) {
   const group = new THREE.Group();
   group.name = 'case';
-  const right = quarter(true), left = quarter(false), all = { mirror: [], satin: [], bore: [], dark: [], bar: [] };
+  const right = quarter(true), left = quarter(false), all = { mirror: [], satin: [], bore: [], deep: [], dark: [], bar: [] };
   for (const [q, sx] of [[right, 1], [left, -1]]) for (const sy of [1, -1]) for (const k in all) for (const g of q[k]) all[k].push(turned(g, sx, sy));
   const mid = between();
   group.add(
     part(merge(all.mirror), F.tiMirror, 'case shoulders and flanks'),
     part(merge([...all.satin, mid.floor]), F.tiSatin, 'case tops, undersides and lug insides'),
-    part(merge([...all.bore, mid.recess]), F.dark, 'case recesses'),
+    part(merge(all.bore), F.tiMirrorAO, 'crown hollow'),
+    part(merge([...all.deep, mid.recess]), F.dark, 'case recesses'),
     part(mid.band, F.tiMirror, 'case band between the lugs'),
     part(merge(all.dark), F.dark, 'lug holes'),
     part(merge([...all.bar]), F.steel, 'spring bar ends'),

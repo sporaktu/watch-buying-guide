@@ -104,7 +104,7 @@ export async function buildBack({ M, F }) {
   }
 
   const mats = { mirror: F.tiMirror, blast: F.tiBlast, dark: F.dark };
-  const fill = F.tiBlast.clone(); fill.color.set(0x4d4b48); fill.roughness = 0.8;     // darker than the notches, or the words fade where the ring mirrors grey
+  const fill = F.tiBlast.clone(); fill.color.set(0x7a7773); fill.roughness = 0.7;     // darker than the notches, or the words fade where the ring mirrors grey
   for (const [name, list] of Object.entries(parts)) { const m = new THREE.Mesh(merge(list), mats[name]); m.name = `back ${name}`; body.add(m); }
   body.add(Object.assign(new THREE.Mesh(ink, fill), { name: 'back words' }));
 

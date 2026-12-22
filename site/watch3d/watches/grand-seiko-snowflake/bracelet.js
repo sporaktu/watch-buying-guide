@@ -271,7 +271,7 @@ function endLinkParts() {
   // two beside the lugs, a plug about the pin
   const T = (s, v) => [E.pin[0] + s * E.d0[0] + v * E.u0[0], E.pin[1] + s * E.d0[1] + v * E.u0[1]], xr = (xi + row.centre) / 2;
   dark.push(...bothSides([T(-R - GAP - 0.4, -0.3), T(-0.2, -0.3), T(-0.2, 0.35), T(-R - GAP - 0.4, 0.35)], xi + 0.2, 9.3),
-    ...bothSides([T(-R - GAP - 0.3, -0.25), T(-0.6, -0.25), T(-0.6, 0.25), T(-R - GAP - 0.3, 0.25)], 9.2, 9.85));   // on to the lug, behind the rounded corners
+    ...bothSides([T(-R - GAP - 0.3, 0.1), T(-0.6, 0.1), T(-0.6, 0.3), T(-R - GAP - 0.3, 0.3)], 9.2, D.lugInnerX + 0.03));   // on to the lug, behind the rounded corners
   const ys = E.walk(END_IN + 0.1, E.face(0.5)[0], 0.9, (y) => E.top(y));
   for (let i = 0; i < ys.length - 1; i++) {
     const [ya, za] = ys[i], [yb, zb] = ys[i + 1];
