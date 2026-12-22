@@ -131,7 +131,21 @@ Front view against Longines's own front picture (black 42 mm, the same head), af
 adds to everything above the dial: LONGINES +0.8 %, HYDROCONQUEST 0.0, 30bar line +0.5, date frame -2.4, triangle -0.7,
 marker at 9 +1.9, lug to lug +0.3, head with crown +0.1. All inside 3 %.
 
-@@RUNS@@
+| Run (22 December 2026) | Result |
+|---|---|
+| `tools/watch3d-shots.sh`, six views, graphics card (RTX 5090), classic light | exit 0, no warnings |
+| The same at night, and in the display case | exit 0 each, no warnings |
+| The same on a copy with one figure broken (`tickR1` 15.4) | exit 1, "dims: the minute track runs off the dial" |
+| Twelve close-ups with `tools/watch3d-shot.mjs`, strict | exit 0 each |
+| `checkDims()` in node: four figures broken in turn, then restored | each fails with its own message; passes as written |
+| `tools/watch3d-loopcheck.mjs`, then with `linksUpper=9` | exit 0, then exit 1 (joints 22.8 and 24.8 degrees, halves 5.2 mm apart) |
+| Live clock, seven steps a second, bezel press and drag, clockwise drag, drag on the dial, built and freed twice | all pass, console clean |
+| Flat dial in the masthead, software renderer, with 3D and with `gl=0` | pass |
+| `tools/watch3d-console.mjs` | clean |
+| `tools/data.mjs --check`, `tools/embeds.mjs --check` | pass |
+
+The flat still was baked with a copy of `tools/flat-stills.mjs` that skips every other watch and keeps their entries in
+`data.js` as they were: baking all 28 was stopped by the heat guard.
 
 ## Not checked
 
