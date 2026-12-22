@@ -48,7 +48,9 @@ await lib.run(async () => {
 
     // The lists: exactly the listed watches, each once. With the flat view open both hold the same faces.
     // A list's entry is the watch's name with, once they are in, its price and what can be changed (js/watch-prices.js).
-    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${w}.id, ${w}.listName) : ${w}.listName)`;
+    // A family's line speaks for all its sizes.
+    const sizes = (w) => `(${w}.family ? window.WBMFamilies.find(f => f.id === ${w}.family).sizes.map(s => s.watch) : ${w}.id)`;
+    const worded = (w) => `(window.WBMPrices ? window.WBMPrices.listName(${sizes(w)}, ${w}.listName) : ${w}.listName)`;
     for (let i = 0; i < 50 && !(await page.evaluate(`!!window.WBMPrices`)); i++) await lib.sleep(100);
     const lists = async () => JSON.parse(await page.evaluate(`JSON.stringify(['dialPick', 'dialWatch'].map(id =>
       [id, Array.from((document.getElementById(id) || { options: [] }).options, o => o.textContent.trim())]))`));
