@@ -121,9 +121,29 @@ export function makeFinish(M, rooms) {
   return F;
 }
 
-// The gold of a two-metal watch. On Rolex's pictures the four metals mirror one and the same scene: black stays black, and the
-// brightest places are nearly white with a tint. So gold is this watch's steel with its colour changed, and nothing else.
-const GOLD = { white: '#f3efe9', yellow: '#f3d08c', everose: '#f2bfa6' };   // [E] fitted to the front pictures
+// The gold of a two-metal watch. Rolex's pictures of the smooth-bezel watches are one and the same render in each metal: grey
+// for grey, a steel pixel becomes a gold one along a single curve (bezel, correlation 1.0). Up to the middle greys gold is steel
+// times `low`; from there it pales, and the brightest places are steel times `high`. `from`: where each channel starts to pale.
+// [R] 126303-0009 and 126301-0001 against 126300-0005 at 3840 pixels; white gold, 126334-0001's flutes against its own steel.
+const GOLD = {
+  white: { low: [1.04, 0.985, 0.97], high: [1.0, 0.985, 0.985], from: [0.2, 0.2, 0.2] },
+  yellow: { low: [1.65, 1.07, 0.49], high: [1.06, 0.97, 0.73], from: [0.2, 0.2, 0.5] },
+  everose: { low: [1.85, 0.92, 0.55], high: [1.05, 0.97, 0.93], from: [0.2, 0.2, 0.1] },
+};
+const vec3 = (a) => `vec3(${a.map((v) => v.toFixed(3)).join(', ')})`;
+function golden(m, metal) {
+  const { low, high, from } = GOLD[metal], before = m.onBeforeCompile, k = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{
+      float steelL = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
+      outgoingLight *= mix(${vec3(low)}, ${vec3(high)}, smoothstep(${vec3(from)}, vec3(1.0), vec3(steelL)));
+    }
+    #include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `${k}|dj41 ${metal}`;
+  return m;
+}
 // What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
 const WORN = {
   white: ['bezel'],
@@ -137,8 +157,7 @@ export function inMetal(F, metal) {
   G.made = WORN[metal].map((key) => {
     const from = F[key], m = from.clone();      // clone() leaves out what was written into the shader
     m.onBeforeCompile = from.onBeforeCompile; m.customProgramCacheKey = from.customProgramCacheKey;
-    m.color.set(GOLD[metal]);
-    return (G[key] = m);
+    return (G[key] = golden(m, metal));
   });
   return G;
 }
