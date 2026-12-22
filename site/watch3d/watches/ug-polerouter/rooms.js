@@ -15,13 +15,15 @@ const ROOMS = {
     v = mix( v, 0.42, bar( ay, 0.78, 0.96, 0.1 ) * smoothstep( 0.0, 0.4, d.z ) * ( 1.0 - smoothstep( 0.3, 0.7, ax ) ) );
     v = mix( v, 0.62, smoothstep( 0.6, 0.85, ax ) );
     return v * mix( 0.6, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );`,
-  // The bezel's polished slope looks at one ring of directions, so the room is written round the clock: white at 12, dark
-  // toward 9 and toward 4 [R, front picture], but never quite black, which a pale page would turn into a hole.
+  // The bezel's polished slope looks at one ring of directions, so the room is written round the clock, c in degrees from 12.
+  // Read every 6 degrees on the front picture [R]: white at 12, fading to dark from 3 to 4, a hard edge at 5 and grey from there to
+  // 7; a hard edge again just before 9, fading back to white by 10. Never quite black, which a pale page would turn into a hole.
   bezel: `
-    float a = degrees( atan( d.y, d.x ) );
-    float v = mix( 0.5, 1.15, smoothstep( - 0.3, 0.7, d.z ) );
-    float left = smoothstep( 142.0, 172.0, abs( a ) ), right = bar( a, - 52.0, - 14.0, 12.0 );
-    return mix( v, 0.1, 0.92 * max( left, right ) * smoothstep( 0.15, 0.4, length( d.xy ) ) );`,
+    float c = mod( 90.0 - degrees( atan( d.y, d.x ) ), 360.0 ), v = mix( 0.5, 1.15, smoothstep( - 0.3, 0.7, d.z ) );
+    float five = smoothstep( 84.0, 128.0, c ) * ( 1.0 - smoothstep( 151.5, 154.5, c ) );
+    float seven = 0.7 * smoothstep( 151.5, 154.5, c ) * ( 1.0 - smoothstep( 155.0, 214.0, c ) );
+    float nine = smoothstep( 259.5, 262.5, c ) * ( 1.0 - smoothstep( 268.0, 306.0, c ) );
+    return mix( v, 0.1, 0.96 * max( five, max( seven, nine ) ) * smoothstep( 0.1, 0.28, length( d.xy ) ) );`,
   // The crown, axis along X: strips across the flutes, a pale domed end.
   crown: `
     float ax = abs( d.x ), t = atan( d.y, d.z );
