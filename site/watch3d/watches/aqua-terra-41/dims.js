@@ -13,7 +13,7 @@ export const D = {
   lugGap: 20,           // [M] between the lugs' inner faces, x = +-10
   wallY: 18.6,          // [E] the case wall between the lugs; hidden under the bezel and over the back's ring
   lugTipY: 23.955,      // [M] the lug's inner tip corner: 47.91 tip to tip
-  lugTipOuterY: 22.5,   // [R] its outer tip corner: the end is cut slanting
+  lugTipOuterY: 22.8,   // [R] its outer tip corner: the end is cut slanting (press2-omega-sib01002-portrait-4, 140 px/mm)
   lugTipOuterX: 12.65,  // [R]
   lugBevelY: 21.5,      // [R] the end's polished bevel starts here at the outer side, 22.4 at the inner
   lugTipUnder: -1.7,    // [R] underside of the lug at its tip
@@ -84,9 +84,12 @@ export function flankX(y) {
   return D.caseR - 0.5375 * (Math.hypot(y, 10.5) - 10.5);
 }
 
-/** Height of the case's upper ridge (the crease between the lug's two twisted facets, its outline seen from the side). */
+/**
+ * Height of the case's upper ridge (the crease between the lug's two twisted facets, its outline seen from the side):
+ * 5.3 at |y| 18.6, 5.0 at 19.9, 4.55 at 20.6, 3.55 at 21.8, 2.1 at 22.8 [R, both side views].
+ */
 export function ridgeZ(y) {
-  return D.caseTop - 3.5 * Math.pow(clamp((Math.abs(y) - 14) / 8.2, 0, 1.25), 2.2);
+  return D.caseTop - 4.6 * Math.pow(clamp((Math.abs(y) - 13) / 10.4, 0, 1.1), 4.4);
 }
 
 /** Underside of the case and its lugs along the flank: level to |y| 15, then down to lugTipUnder at the tip. */
@@ -137,7 +140,7 @@ export function checkDims() {
   for (let y = 0; y <= 14; y += 0.2) if (Math.hypot(flankX(y), y) < D.bezelR + 0.3) { bad.push(`the bezel overhangs the flank at y ${y.toFixed(1)}`); break; }
   need(Math.hypot(D.lugGap / 2, D.wallY) > D.backR && D.wallY < D.backR && D.wallY < D.bezelR, 'the wall between the lugs is not hidden');
   need(Math.abs(flankX(D.lugTipOuterY) - D.lugTipOuterX) < 0.25, 'the lug\'s outer tip corner is off the outline');
-  for (let y = 18; y <= 22; y += 0.5) need(Math.abs(endTop(y) - ridgeZ(y)) < 0.6, `the end link's top and the lug's are ${Math.abs(endTop(y) - ridgeZ(y)).toFixed(2)} apart at y ${y}`);
+  for (let y = 18; y <= 22; y += 0.5) need(ridgeZ(y) > endTop(y) && ridgeZ(y) - endTop(y) < 1.4, `the lug's ridge is ${(ridgeZ(y) - endTop(y)).toFixed(2)} over the end link at y ${y}`);
   need(D.crownR1 > D.crownR0, 'the crown is not conical');
   return bad;
 }
