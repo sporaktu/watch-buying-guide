@@ -13,7 +13,7 @@
 // Who builds what, so nothing is built twice or left out:
 //   case      the mid-case from z = 0 to the ledge at D.ledgeZ, the four lugs with their sloping brushed fronts (one face across
 //             the case above and below the bezel, with the 18 mm notch for the end bar) and mirror flanks, three guards a side,
-//             the four notches between them, the three buttons with their tubes, the brushed underside round the back.
+//             the four notches between them, the three sprung buttons, the brushed underside round the back.
 //             Returns { group, buttons: { light, mode, start } }: each an Object3D that index.js slides inwards when pressed.
 //             Leaves the space inside TIER.inner, from z = 0 up, for the rest.
 //   bezel     from the ledge up: the polished band in two tiers (TIER.foot, step, ring), the brushed ring, its inner edge, the dark
@@ -36,6 +36,7 @@ export const about = {
   label: '3D model of a Casio Vintage A1000D-7: a polished and brushed steel digital watch with cut corners, a white mother-of-pearl face round a grey display showing the day, date and time in black digits, three small buttons, and a three-row steel bracelet. Drag to turn.',
   hint: 'Drag to turn. Press the buttons: light at top left, mode at bottom left, start and stop at bottom right.',
   caption: 'After the Casio Vintage A1000D-7.',
+  views: { back: { dir: [0.6, 0.1, -0.79], dist: 180, target: [0, 0, -21] } },   // the kit's cuts the clasp off at the picture's edge
 };
 
 // The parts, in build order.

@@ -51,13 +51,15 @@ export const D = {
   bodyX: 17.5,        // [R] the mid-case's straight side at the ledge
   // the guards: [y from, y to, x of the satin face], the ends cut back over `guardCut`
   guardMid: [3.2, 4.4, 19.0, 17.9],   // [R] flat to 3.2, then back to x 17.9 at 4.4
-  guardOut: [7.6, 9.4, 11.6, 17.1, 15.9], // [R] from 7.6, flat to 9.4 at x 17.1, then in to 15.9 at 11.6
+  // the outer guard's satin face runs parallel to the bezel's cut, from a to b, then in to the flank at flankY; its notch begins at notchY
+  guardOut: { a: [17.2, 8.5], b: [15.73, 11.8], flankY: 12.35, notchY: 7.5 },   // [R] front picture enlarged five times, mean of the four
   // the buttons
   btnR: 1.15,         // [R] 2.3 across
   btnY: 6.3,          // [R] above and below the middle
   btnZ: 1.95,         // [R] half-way up the guard
   btnX: 18.5,         // [R] how far they stand out
   btnAt: { light: [-1, 1], mode: [-1, -1], start: [1, -1] },   // [M] manual, [R] back picture: side, up or down. The notch at 2 is empty
+  btnTilt: 20,        // [R] degrees: each points this far off 3 or 9 o'clock, square to the steel behind it
   btnTravel: 0.45,    // [E]
   // the display, from the dial's centre
   window: { w: 19.15, h: 9.4, r: 0.7, y: -0.60 },   // [R] inside the frame
@@ -72,12 +74,6 @@ export function lugTop(y) {
   const y0 = TIER.foot[1], t = (Math.abs(y) - y0) / (D.lugTipY - y0);
   return D.ledgeZ + (D.lugTipZ - D.ledgeZ) * t;
 }
-/** Half the case's width at y above the guards: the flank from the bezel's foot to the lug's tip. */
-export function flankX(y) {
-  const [, h, , x] = TIER.foot, t = (Math.abs(y) - h) / (D.lugTipY - h);
-  return x + (D.lugTipX - x) * t;
-}
-
 /** Returns a list of failures, empty when every check holds. */
 export function checkDims() {
   const bad = [], need = (ok, text) => { if (!ok) bad.push(text); };
@@ -93,7 +89,7 @@ export function checkDims() {
   need(D.glassUnder - D.frameTop >= 0.2, `only ${(D.glassUnder - D.frameTop).toFixed(2)} between the window's frame and the glass`);
   need(D.digitZ - D.groundZ >= 0.02 && D.pearlZ > D.digitZ + 0.1, 'the digits are not between the reflector and the mother-of-pearl');
   need(D.frame.w / 2 < TIER.pearl[0] && D.frame.h / 2 - D.frame.y < TIER.pearl[1], 'the window does not fit the dial');
-  need(D.guardMid[1] < D.btnY - D.btnR && D.guardOut[0] > D.btnY + D.btnR, 'a button does not fit its notch');
+  need(D.guardMid[1] < D.btnY - D.btnR && D.guardOut.notchY > D.btnY + D.btnR, 'a button does not fit its notch');
   need(D.btnZ + D.btnR < D.ledgeZ - 0.2 && D.btnZ - D.btnR > 0.2, 'a button is not inside the height of the case');
   const slope = Math.atan2(D.ledgeZ - D.lugTipZ, D.lugTipY - TIER.foot[1]) * 180 / Math.PI;
   need(Math.abs(slope - 42) < 2, `the lug falls ${slope.toFixed(1)} degrees, not about 42`);

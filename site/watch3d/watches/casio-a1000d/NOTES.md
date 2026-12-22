@@ -19,7 +19,7 @@ front only; side, back and clasp were measured on the retailer Helveti's photogr
 | Where | Words | Read off |
 |---|---|---|
 | Dial | CASIO (applied metal letters), ILLUMINATOR (slanted), WATER, WR in its shield, RESIST | Casio's front picture |
-| Display | the signs PM and 24H, the alarm's bars, the hourly signal's bell | Casio's front picture; 24H from the manual |
+| Display | the signs PM and 24H, the alarm's bars, the hourly signal's bell | Casio's front picture; 24H from Ben's Watch Club's night picture |
 | Back | CASIO; 3479 in a box, A1000; STAINLESS STEEL; WATER RESISTANT; MADE IN CHINA; DW; LIGHT, MODE and START/STOP beside their buttons | Helveti's photograph of the back |
 | Clasp | CASIO on the cover | Helveti's and Ben's photographs |
 
