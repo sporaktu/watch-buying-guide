@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { merge, insetPoly } from '../../kit/geo.js';
 import { solveBand, blockProfile, place, bandWidth } from './band.js';
 import { mesher, flat, walls } from './solids.js';
-import { addBlock, addCap, capFlat, ends, CAP_TOP } from './links.js';
+import { addBlock, addCap, capFlat, bowed, ends, CAP_TOP } from './links.js';
 import { placer } from './bracelet.js';
 import { wordmark } from './logo.js';
 
@@ -80,7 +80,7 @@ export async function buildClasp({ F, report }) {
   const inner = mark.map(c => ({ outer: insetPoly(ccw(c.outer), LINE), holes: c.holes.map(h => insetPoly(ccw(h), -LINE)) }));
   const floor = merge(inner.map(c => flat(c.outer, c.holes, H - CUT)));
   const cut = merge([...mark.map((c, i) => flat(ccw(c.outer), [inner[i].outer], H - CUT)), ...mark.flatMap((c, i) => c.holes.map((h, j) => flat(inner[i].holes[j], [h], H - CUT))), walls(mark.map(c => c.outer), H - CUT, H, true), walls(mark.flatMap(c => c.holes), H - CUT, H, false)]);
-  add(top.applyMatrix4(M), F.bright, 'clasp cap top');
+  add(bowed(top, (fy0 + fy1) / 2, fx1, (fy1 - fy0) / 2, 2.2, 5).applyMatrix4(M), F.bright, 'clasp cap top');   // [E] 5 degrees: its curve shows on the campaign's picture
   add(floor.applyMatrix4(M), F.engraveFloor, 'clasp engraving');
   add(cut.applyMatrix4(M), F.engrave, 'clasp engraving line');
 

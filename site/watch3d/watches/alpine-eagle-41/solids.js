@@ -49,6 +49,11 @@ export function mesher() {
   };
   return {
     set(matrix, jitter = [0, 0]) { M = matrix; J = jitter; },
+    /** One flat four-cornered face, polished very slightly hollow or round: corners in turn, each with its own normal. */
+    face(name, pts, normals) {
+      const flipped = dot(cross(sub(pts[1], pts[0]), sub(pts[2], pts[0])), normals[0]) < 0, k = flipped ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3];
+      put(name, k.map(i => pts[i]), k.map(i => unit(normals[i])), k.map(i => [pts[i][1], pts[i][0]]));
+    },
     /** One flat polygon, holes allowed, any outline. grain: the axis (0 x, 1 y, 2 z) the brushing runs along. */
     poly(name, pts, out, grain = 1, holes = []) {
       const ax = Math.abs(out[0]) > Math.abs(out[1]) ? (Math.abs(out[0]) > Math.abs(out[2]) ? 0 : 2) : (Math.abs(out[1]) > Math.abs(out[2]) ? 1 : 2);

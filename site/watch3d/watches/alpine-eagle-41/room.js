@@ -42,12 +42,14 @@ vec3 room( vec3 d ) {
 // slow waves of light, never under 0.45, so that neighbours differ in tone and none is darker than mid-grey.
 // (It is written so that the text also runs as JavaScript, for the check in NOTES.md that adds up what each face mirrors.)
 export const PALE = `
+float dip( float a, float at, float wide ) { float t = abs( mod( a - at + 3.14159, 6.28318 ) - 3.14159 ) / wide; return exp( - t * t ); }
 float pale( float x, float y, float z ) {
-  float a = atan( y, z );                                                            // round the 3-9 axis, as the band runs
-  float band = 0.92 + 0.36 * sin( 3.0 * a + 1.2 ) + 0.09 * sin( 11.0 * a );
-  float fold = 6.0 * y + 4.0 * z;                                                    // toward 3 and 9, where that angle closes up
-  float wall = 0.86 + 0.3 * sin( fold ) + 0.08 * sin( 2.0 * fold + 1.0 );
-  return mix( band, wall, smoothstep( 0.7, 0.95, abs( x ) ) );
+  float a = atan( y, z ) + 0.5 * x;                                                  // round the 3-9 axis, as the band runs
+  float grey = dip( a, 0.55, 0.11 ) + dip( a, 1.5, 0.12 ) + dip( a, 2.45, 0.11 ) + dip( a, 3.5, 0.12 ) + dip( a, 4.4, 0.11 ) + dip( a, 5.35, 0.12 );
+  float band = 1.16 + 0.12 * sin( 3.0 * a + 0.5 ) - 0.66 * grey;
+  float fold = 7.0 * y + 5.0 * z;                                                    // toward 3 and 9, where that angle closes up
+  float wall = 0.74 + 0.24 * sin( fold );
+  return mix( band, wall, smoothstep( 0.78, 0.95, abs( x ) ) );
 }`;
 
 /** The two rooms as environment maps: { steel, pale, dispose() }. The stage does not own them, so the watch frees them. */

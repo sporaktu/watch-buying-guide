@@ -8,6 +8,11 @@ const T = BAND.thicknessUp, U = -BAND.thicknessDown, FL = 0.93, FU = -1.1;   // 
 const SIDE = 0.9, UNDER = 0.3;           // width of the polished bevels along the flank, outer and wrist side
 const SOCKET = 0.79, PIN = 0.745;        // the pin and its hole: the dark ring between them shows in the flank
 const LIP0 = 0.4, LIP1 = -0.55;          // the mouth of the hole at each end of the link
+// Polishing leaves no face quite flat. On the campaign's close-up the clasp's long cap is plainly bowed and each link's cap
+// shades off toward its ends, so the broad polished faces bow by a few degrees from edge to edge: only in their normals, as
+// the rise would be 0.04 mm. [E] the angles at the edge, across and along.
+const slope = (deg) => Math.tan(deg * Math.PI / 180), BOW = [slope(2.2), slope(2.6)], WRIST = [slope(1.6), slope(2.2)];
+const EDGE = 0.18;                       // [R] radius of a cap's long rounded edges (f-chopard-campaign-bracelet-links-01.jpg)
 export const CAP_X = BAND.capHalf, GROOVE = 0.08, CAP_TOP = T + BAND.capUp;
 // End profiles as [distance in from the end, height, light left]: a bevel, then a rounded shoulder, then the upright end.
 const END = [[0.9, T, 1], [0.26, T - 0.28, 1], [0.13, T - 0.4, 0.95], [0.07, FL, 0.85], [0.02, 0.8, 0.6], [0, 0.62, 0.32], [0, LIP0, 0.14]];
@@ -60,27 +65,35 @@ export function addBlock(K, l, o = BAND) {
     else K.strip('brushedAO', ...across([[y1, LIP0, 0.14], [y1 - 0.1, LIP1, 0.12]]), [0, 1, 0]);
   }
   const a = uA[4], b = uB[4], w = (y) => half(y) - UNDER;
-  K.poly('polishedAO', [[-w(a[0]), ...a], [w(a[0]), ...a], [w(b[0]), ...b], [-w(b[0]), ...b]], [0, 0, -1]);                 // wrist face
+  K.face('polishedAO', [[-w(a[0]), ...a], [w(a[0]), ...a], [w(b[0]), ...b], [-w(b[0]), ...b]], [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [i * WRIST[0], j * WRIST[1], -1]));                 // wrist face
 }
 /** The clasp links' second, small pin, near the seam: 1.1 in from it and 1.0 across [R]. */
 export const circlePin = (l) => arc(l.a - 1.1, 0, 360, 0.5, 28).slice(0, -1);
 
 /** A raised polished cap from y0 to y1 (ends as the link's own), its long edges eased. top: leave out the flat, for lettering. */
 export function addCap(K, y0, y1, { top = true } = {}) {
-  const e = 0.13, line = [...CEND.map(([d, z, s]) => [y0 + d, z, s]).reverse(), ...CEND.map(([d, z, s]) => [y1 - d, z, s])];
-  const inner = line.map((p, i) => {                                       // the same line moved in by e: the eased edge runs from it to the cap's side
+  const e = EDGE, line = [...CEND.map(([d, z, s]) => [y0 + d, z, s]).reverse(), ...CEND.map(([d, z, s]) => [y1 - d, z, s])];
+  const inner = (e) => line.map((p, i) => {                                // the same line moved in by e: the rounded edge steps out and down through three of them
     const q = line[Math.max(0, i - 1)], r = line[Math.min(line.length - 1, i + 1)], l = Math.hypot(r[0] - q[0], r[1] - q[1]);
     return [p[0] + (r[1] - q[1]) / l * e, Math.max(LIP0, p[1] - (r[0] - q[0]) / l * e), p[2]];
   });
   const m = CEND.length, x = CAP_X, at = (X, list) => list.map(p => [X, ...p]), up = (p) => [0, p[1] - (y0 + y1) / 2, 1];
-  for (const part of [[0, m], [m, 2 * m], ...(top ? [[m - 1, m + 1]] : [])]) K.strip('polishedAO', at(-(x - e), line.slice(...part)), at(x - e, line.slice(...part)), up);
+  for (const part of [[0, m], [m, 2 * m]]) K.strip('polishedAO', at(-(x - e), line.slice(...part)), at(x - e, line.slice(...part)), up);
+  if (top) K.face('polishedAO', [[-1, m - 1], [1, m - 1], [1, m], [-1, m]].map(([i, k]) => [i * (x - e), ...line[k]]), [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [i * BOW[0], j * BOW[1], 1]));
   for (const s of [1, -1]) {
-    K.strip('polishedAO', at(s * (x - e), line), at(s * x, inner), (p) => [s, (p[1] - (y0 + y1) / 2) / (y1 - y0), 0.6]);
-    K.poly('polishedAO', at(s * x, inner), [s, 0, 0]);
+    const steps = [0, 1, 2, 3].map(k => k * Math.PI / 6).map(t => at(s * (x - e + e * Math.sin(t)), inner(e * (1 - Math.cos(t)))));
+    for (let k = 0; k < 3; k++) K.strip('polishedAO', steps[k], steps[k + 1], (p) => [s * (k + 0.5), (p[1] - (y0 + y1) / 2) / (y1 - y0) * 3, 2.5 - k]);
+    K.poly('polishedAO', steps[3], [s, 0, 0]);
   }
 }
 /** The flat of a cap as [x0, y0, x1, y1], for lettering, at height CAP_TOP. */
-export const capFlat = (y0, y1) => [-(CAP_X - 0.13), y0 + CEND[0][0], CAP_X - 0.13, y1 - CEND[0][0]];
+export const capFlat = (y0, y1) => [-(CAP_X - EDGE), y0 + CEND[0][0], CAP_X - EDGE, y1 - CEND[0][0]];
+/** Bows a flat cap's normals (a geometry lying across z, its middle at y = ym) by these degrees at x = hx and y = ym + hy. */
+export function bowed(g, ym, hx, hy, across = 2.2, along = 2.6) {
+  const p = g.attributes.position, n = g.attributes.normal, a = slope(across) / hx, b = slope(along) / hy;
+  for (let i = 0; i < n.count; i++) { const x = p.getX(i) * a, y = (p.getY(i) - ym) * b, l = Math.hypot(x, y, 1); n.setXYZ(i, x / l, y / l, 1 / l); }
+  return g;
+}
 
 /** The connector: two pins the full width of the bracelet joined by a thin web, in the frame of its first pin.
  *  stub: only the web and the second pin, for the joint at the case, whose other end is hidden in the lug. */

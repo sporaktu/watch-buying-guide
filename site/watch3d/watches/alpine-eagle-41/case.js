@@ -89,6 +89,14 @@ function cap(sy, out) {
   const half = 2.95, z0 = 6.1, crease = 20.6, y1 = 23.6, z1 = 2.95;
   const side = [[18.6, z0, 0.05], [crease, z0, 0.35], [y1, z1, 0.12], [23.95, 2.3, 0.1], [22.05, D.endUnderZ, 0.05], [D.endUnderY, D.endUnderZ, 0], [D.underY, D.caseUnder, 0], [18.6, D.caseUnder, 0]];
   const g = extrude(roundPoly(side, 0, 5), 2 * half, { edge: 0.26 }), parts = [g.skin, g.capA, g.capB];
+  // The level face and the falling one are bowed a little, as the links' caps are (links.js).
+  const nor = g.skin.attributes.normal, pos = g.skin.attributes.position, fall = Math.hypot(y1 - crease, z0 - z1);
+  for (let i = 0; i < nor.count; i++) {
+    const v = [nor.getX(i), nor.getY(i), nor.getZ(i)], t = (pos.getY(i) - crease) / (y1 - crease), falls = v[1] * (z0 - z1) / fall + v[2] * (y1 - crease) / fall > 0.998;
+    if (!falls && v[2] < 0.998) continue;
+    v[0] += 0.038 * pos.getX(i) / half; if (falls) v[1] += 0.045 * (2 * t - 1);
+    const l = Math.hypot(...v); nor.setXYZ(i, v[0] / l, v[1] / l, v[2] / l);
+  }
   // Its underside is brushed; the sheet hangs 0.02 under the polished body's own.
   const under = [[18.7, D.caseUnder], [D.underY, D.caseUnder], [D.endUnderY, D.endUnderZ], [21.95, D.endUnderZ]].map(([y, z]) => [-half + 0.26, half - 0.26].map(x => [x, y, z - 0.02]));
   const brushed = [];
