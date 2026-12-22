@@ -76,6 +76,9 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 
 - The lume's colour at night. The heights inside the crystal and between the hands. The depth of the wells, slots and engraving.
 - The back's depth: its picture could only be solved to one or two pixels. It closes with the published 10.75 mm.
+- The clasp: the cover's and walls' thickness, how far the buttons stand out, the bean's depth, the blades' thickness and bend, and the
+  small lip that closes the cover's end at 6 o'clock (no picture shows the clasp closed from there).
+- The bar between the lugs that carries the first link.
 - Marker and hand sections, the date window's sill, the counters' groove profile and the pressed bean's depth.
 
 ## Light
@@ -88,7 +91,16 @@ A Claude Opus 5.6 build on branch `sporaktu/brew-metric`, started 2026-12-22 15:
 - From very low angles in the studio light the crystal can go white, and at one of them the lamp flares over the hour hand.
 - The orange and the yellow are a little paler in the studio light than in the display case, where they match the photographs.
 - The wedge at each joint's top is a little wider than in Time+Tide's side photograph; it matches the maker's own picture.
+- The gap between the case and the first link at 6 o'clock is about 0.7 to 0.8 mm; the maker's picture, with the band lying open, shows
+  0.4 to 0.5. At 12 it matches. The spring bars can be seen through it from about 45 degrees.
+- The clasp's side walls are about 0.6 mm lower than on Time+Tide's side photograph, so that nothing presses too deep into the wrist.
 
 ## Not done
 
 - The dial's other colours: gold cases, Bloom, Star, Taxi, Teal & Yellow. The clasp does not open. The crown does not pull out.
+
+## Measures
+
+- 14 files, 2,057 lines, 168 KB.
+- 355,362 triangles and 94 draw calls in the page, shadows included; 57 geometries; 17 textures in the display-case light.
+- Triangles by part, without shadows: case 52,106, bezel 36,096, clasp 34,893, bracelet 28,016, back 23,362, dial 21,322, hands 7,224.

@@ -30,7 +30,9 @@ export const BAND = {
   cover: 33, coverW: 17,        // [R] the clasp's cover, along the bend and across
   coverR: 50,                   // [R] the radius of its outer face: 2.55 of bend over 31.8 in the side photograph
   coverUp: 1.75,                // [R]/[E] its outer face from the line of the pins: 0.55 proud of the links
-  coverWall: 4.7,               // [R] the height of its side walls
+  coverWall: 4.7,               // [R] the height of its side walls on the photograph
+  coverLow: 1.2,                // how far below the links' wrist face they may come as built: 4.7 would give 1.80, too deep into the wrist
+  reach: 0.3,                   // [R] the first plate's upper end comes this much nearer the case: the gap there is 0.89 on retro-01, 1.26 without
   inside12: 2.2, inside6: 1.0,  // [R]/[E] how far inside the cover the last pin of each half lies
   maxTurn: 21 * DEG,            // [E] a joint turns less than this
   // the drape: how the turn is shared out along a half (kit/loop.js words)

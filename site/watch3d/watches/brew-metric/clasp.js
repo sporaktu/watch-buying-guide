@@ -13,9 +13,7 @@ import { BRUSH_TILE as T, merge, polyArea, polyNormals, roundPoly } from '../../
 import { strip, face, facing, shade, filler, pin } from './bracelet.js';
 
 const L = BAND.cover / 2, W = BAND.coverW / 2, UP = BAND.coverUp;
-// NOT IN DIMS: the walls' wrist edge. BAND.coverWall, 4.7, puts it at -2.95 (the side photograph gives -2.95 to -3.05), but
-// nothing may press deeper into the wrist than 1.2 under the links.
-const LOW = -(BAND.thicknessDown + 1.2) + 0.02;
+const LOW = -(BAND.thicknessDown + BAND.coverLow) + 0.02;   // the walls' wrist edge
 const BEVEL = [1.05, 0.5], SHEET = 0.42, WALL = [0.95, 0.5];           // [R] the polished bevel, in and down; [E] the cover's thickness; the walls', and where the last link runs in
 const PINS = [[L - BAND.inside12, 0], [-9.2, -1.1]], HOLES = [11.25, 8.2, 5.15], HOLE = { r: 0.45, out: -0.15 };                           // [R] side photograph and retro-05
 const BUTTON = { s: -3.9, out: -0.3, half: 2.85, tall: 0.75, stands: 0.45, bulge: 0.42 };                                                  // [R]; how far it stands out [E]

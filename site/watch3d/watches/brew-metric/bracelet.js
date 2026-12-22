@@ -18,7 +18,7 @@ const PLAIN = [1, 2, 3, 4];                    // [R] links 2 to 5 show no pin o
 const LOOSE = 5;                               // [R] links 6 to 11 come out: each has an arrow on its wrist side
 const ARROW = { long: 2.4, head: 0.95, wide: 0.8, shaft: 0.26 };             // [R] on site-03
 const BAR = { heading: -20 * DEG, back: 0.2, side: 0.2, block: 4.3, lip: 0.55, end: 20.5 };   // [E] the T bar: its tilt, its play in the slot, where the spring bars show
-const REACH = 0.3;                             // NOT IN DIMS: [R] the first plate's upper end comes this much nearer the case: the gap there is 0.89 on retro-01, 1.26 without
+const REACH = BAND.reach;
 const NIGH = [0.35, 0.03, 0.06];               // [R] how light the metal is down that gap: the plate's end at its top and at the pin's height, the tongue
 
 // ---- small surfaces, each turned to face the way its normals say
