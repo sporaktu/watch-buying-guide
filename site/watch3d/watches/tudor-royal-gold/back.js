@@ -225,10 +225,10 @@ export async function buildBack({ M }) {
   // Runs go from the outside in, so they face out of the back.
   const run = (...p) => p;
   add('back-band', merge([
-    lathe([run([D.backR, -0.02], [D.backR - 0.03, 0.08])], { segs: 128 }),
-    lathe([run([D.backR - 0.03, 0.08], [16.2, 0.89], [BAND_R + 0.05, BAND_H - 0.03])], { segs: 128 }),
-    lathe([run([BAND_R + 0.05, BAND_H - 0.03], [BAND_R - 0.05, BAND_H + 0.03])], { segs: 128 }),
-    lathe([run([BAND_R - 0.05, BAND_H + 0.03], [D.backCoinR - 0.1, FOOT_H + 0.03], [VALLEY_R - 0.02, FOOT_H + 0.03])], { segs: 128 }),
+    lathe([run([D.backR, -0.02], [D.backR - 0.03, 0.08])], { segs: 384 }),
+    lathe([run([D.backR - 0.03, 0.08], [16.2, 0.89], [BAND_R + 0.05, BAND_H - 0.03])], { segs: 384 }),
+    lathe([run([BAND_R + 0.05, BAND_H - 0.03], [BAND_R - 0.05, BAND_H + 0.03])], { segs: 384 }),
+    lathe([run([BAND_R - 0.05, BAND_H + 0.03], [D.backCoinR - 0.1, FOOT_H + 0.03], [VALLEY_R - 0.02, FOOT_H + 0.03])], { segs: 384 }),
   ]), M.brushed, true);
 
   const toothSteel = M.polishedAO.clone();

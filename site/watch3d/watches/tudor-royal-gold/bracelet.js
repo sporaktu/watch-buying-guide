@@ -14,11 +14,12 @@
 // TRICK, stated: a real link's top is all but flat. Here each top is bowed by FOLLOW of the bend its own joints have in
 // this loop (0.33 mm at the very most), so that the band closes round the wrist as one line.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, lathe, merge, rng } from '../../kit/geo.js';
+import { DEG, lathe, merge, rng, roundPoly } from '../../kit/geo.js';
 import { occl, smooth, densify, polyGap, piece, domeAt, sideHair, sideBright } from '../../kit/link.js';
 import { checkBand, placeLink } from '../../kit/knuckle.js';
 import { BAND, bandWidth, metalOf, rowsAt, solveBand } from './band.js';
-import { makeGold } from './finish.js';
+import { D, topZ } from './dims.js';
+import { flatMirror, makeGold } from './finish.js';
 
 export const BRACELET = BAND;
 
@@ -34,6 +35,7 @@ const GOLD_HEEL = 0.8;          // ...and under
 const GOLD_EDGE = 0.14;         // [R] the soft long edges of the gold
 const BRIDGE_R = 0.95;          // [E] the sunken bridge between two gold pieces: a bar this round...
 const BRIDGE_TOP = 0.42;        // [E] ...whose top is this far above the pins (the gold's is 1.35)
+const SINK = 0.1;                // [E] the first gold piece's top lies this far under the facet it runs up
 const BAR = [0.5, 0.42];        // the dark bar in each steel joint: half its length along the band and its half height
 const SCREWS = [3, 2];          // [R] steel links with a screw in the side, next to the clasp: 12 o'clock half, 6 o'clock half
 const SCREW_R = 0.62, PIN_R = 0.45;
@@ -63,6 +65,25 @@ function profile({ y0, y1, up, down, rt, ru, a, b, nArc = 8, nTop = 5 }) {
   return densify(pts.filter((p, i) => { const q = pts[(i + pts.length - 1) % pts.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-3; }), 1.6, 0.05, 0.6);   // the arcs are fine enough: only the long runs are cut up
 }
 
+/**
+ * The first gold piece in the same frame: it runs up its slot as one long piece, its top just under the end facet of the
+ * case and its end against the slot's inner wall [R], and turns the first joint like the others.
+ */
+function slotProfile(L, slope) {
+  const h = L.heading[0], [py, pz] = L.pins[0], c = Math.cos(h), s = Math.sin(h);
+  const local = (y, z) => [(y - py) * c + (z - pz) * s, -(y - py) * s + (z - pz) * c];
+  const sink = (y) => topZ(B.goldX, y) - SINK / Math.cos(Math.atan(D.facetSlope));
+  const y1 = P + B.goldOver, A = local(D.slotY + 0.05, sink(D.slotY + 0.05)), E = local(D.slotY + 0.6, sink(D.slotY + 0.6));
+  // one smooth curve: along the facet at first, then over to the height and slope the other gold pieces have at the joint
+  const m0 = (E[1] - A[1]) / (E[0] - A[0]), m1 = -Math.tan(slope), F = [y1 - GOLD_END, B.goldUp], w = F[0] - E[0];
+  const top = Array.from({ length: 11 }, (_, i) => {
+    const t = i / 10, u = t * t * t, v = t * t;
+    return [E[0] + w * t, E[1] * (2 * u - 3 * v + 1) + m0 * w * (u - 2 * v + t) + F[1] * (3 * v - 2 * u) + m1 * w * (u - v), 0];
+  });
+  const pts = [[...local(D.slotUnderY + 0.12, D.noseZ + 0.45), 0.2], [y1, -B.goldDown, GOLD_HEEL], [y1, F[1] + m1 * GOLD_END, GOLD_END * 0.9], ...top.reverse(), [...A, 0.14]];
+  return densify(roundPoly(pts, 0, 6), 1.2, 0.05, 0.6);
+}
+
 /** The profile of every segment of a half in its own frame (pin k at the origin, +Y to the next pin, +Z outward). */
 function profiles(L) {
   const N = L.pins.length - 1, turn = (k) => (k < 1 || k > N ? 0 : Math.abs(L.turns[k - 1]));
@@ -72,6 +93,7 @@ function profiles(L) {
     if (metalOf(k) === 'steel') return profile({ y0: -B.steelOver - R, y1: P + B.steelOver + R, up: R, down: R, rt: R, ru: R, a, b });
     // the last gold piece of the 6 o'clock half ends inside the clasp's end piece, just short of its polished bar
     const y1 = P + (k === N - 1 && N === B.segments6 ? 0.5 : B.goldOver);
+    if (k === 0) return slotProfile(L, b);
     return profile({ y0: -B.goldOver, y1, up: B.goldUp, down: B.goldDown, rt: GOLD_END, ru: GOLD_HEEL, a, b, nArc: 6 });
   });
 }
@@ -123,11 +145,11 @@ function steelLink(s0, prof, screws, rand) {
   return out;
 }
 
-function goldLink(prof) {
+function goldLink(prof, first) {
   const out = { brushed: [], polished: [], gold: [], dark: [] };
   const top = B.goldUp;
   // the ends stand in a gap 1.2 wide and 0.9 deep: darker the further down
-  const shade = prof.map(([y, z]) => { const end = Math.min(y + B.goldOver, P + B.goldOver - y); return end > GOLD_END ? 1 : 0.42 + 0.58 * smooth((z - 0.2) / (top - 0.35)); });
+  const shade = prof.map(([y, z]) => { const end = Math.min(first ? 9 : y + B.goldOver, P + B.goldOver - y); return end > GOLD_END ? 1 : 0.42 + 0.58 * smooth((z - 0.2) / (top - 0.35)); });
   const rows = rowsAt(B.widthClasp);
   for (const i of [1, 3]) {
     const g = piece(prof, shade, () => rows[i].x0, () => rows[i].x1, { a: SIDE_GOLD, b: SIDE_GOLD, crown: 0.07, nTop: 4, satinUnder: [0, -1] });
@@ -146,7 +168,7 @@ export function buildBracelet({ M, report }) {
   const group = new THREE.Group();
   group.name = 'bracelet';
   const gold = M.polishedAO ? makeGold(M) : {};      // the loop check runs without materials
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO, gold: gold.polishedAO, dark: M.dark };
+  const mats = { brushed: M.brushedAO, polished: M.polishedAO ? flatMirror(M.polishedAO) : null, gold: gold.polishedAO, dark: M.dark };
   const rand = rng(284013), count = {}, bands = [];
   let clearance = Infinity;
 
@@ -155,9 +177,9 @@ export function buildBracelet({ M, report }) {
     const place = (g, k) => g.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]);
     for (let k = 0; k < N; k++) {
       const steel = metalOf(k) === 'steel';
-      const g = steel ? steelLink(L.s[k], profs[k], k > N - 1 - 2 * SCREWS[h], rand) : goldLink(profs[k]);
-      // the dark bar that shuts the steel joint in the middle of this gold piece, right across the band and through the gold
-      if (!steel && k > 0 && k < N - 1) {
+      const g = steel ? steelLink(L.s[k], profs[k], k > N - 1 - 2 * SCREWS[h], rand) : goldLink(profs[k], k === 0);
+      // the dark bar that shuts the steel joint (or the one at the case) in the middle of this gold piece, right across
+      if (!steel && k < N - 1) {
         const w = bandWidth(L.s[k] + P / 2) / 2 - 0.22;
         g.dark.push(bar(-w, w, [P / 2, 0], BAR[0], { segs: 12 }));
       }

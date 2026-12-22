@@ -9,7 +9,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { makeGold } from './finish.js';
+import { makeGold, GOLD } from './finish.js';
 
 const STEP = 360 / D.bezelFlats;  // one flat and one notch, degrees
 // NOT IN DIMS: the notch, degrees either side of its middle and depths square to the sloping face, mm
@@ -30,9 +30,15 @@ const WALL_FOOT = 7.0;      // [E] the inner wall runs down past the steel ring
 const UNDER_R = 17.0;       // [E] the underside closes the slit over the case to here
 const GLASS_BEVEL = 0.16;   // [E]
 const GLASS_REFLECT = 0.035; // [E] the shell's return. It is specularIntensity: three r187 ignores envMapIntensity here
-const FLAT_GOLD = 0xf0d292;  // [E] the same gold a little lighter: the flats are the bright half of the pattern [R]
-const FLAT_ROUGH = 0.32;    // [E] flats only: a true mirror at 29 degrees sees the studio's dark room in two flats out of
-                            // three; this gathers enough lamp round it for them to read light yellow, as on the watch
+// Finish of the cut faces, on finish.js's facet gold: a true mirror at 29 degrees sees the studio's dark room in two flats
+// out of three. GAIN multiplies the metal's colour, because envMapIntensity does nothing under scene.environment.
+const FLAT_ROUGH = 0.40;    // [E]
+const FLAT_FLOOR = 4;       // [E] times GOLD_FLOOR
+const FLAT_GAIN = 1.5;      // [E] tuned to the front picture: flats (255,220,149) to (255,240,194) [R]
+const RIB_ROUGH = 0.27;     // [E]
+const RIB_FLOOR = 0.8;      // [E] times GOLD_FLOOR
+const RIB_SHADE = 0.3;      // [E] light left on a flank at the bottom of its groove, where the next flank hides the lamps
+const RIB_GAIN = 1.6;       // [E] tuned to the front picture: ribs (180,154,98) on average, dark lines (96,67,7) [R]
 
 const SLOPE = (D.bezelTop - D.bezelFaceZ1) / (D.bezelFaceR1 - D.bezelFaceR0);
 const faceZ = (r) => D.bezelTop - SLOPE * (r - D.bezelFaceR0);
@@ -115,7 +121,7 @@ function strips() {
 
 const isFlat = (h0, h1) => h0[0] === 0 && h1[0] === 0;
 
-/** The turned section with its notches cut, and the 24 flats apart from it. */
+/** The turned section with its notches cut, with the 24 flats and the ribs apart from it. */
 function bezelGeometry() {
   const crest = [D.bezelFaceR0, D.bezelTop], lip = [D.bezelFaceR1, D.bezelFaceZ1], band = [D.bezelR, D.bezelBandZ];
   const inner = [D.bezelBevelR, INNER_Z], foot = [D.bezelR, D.bezelZ0], wall = [D.bezelBevelR, WALL_FOOT];
@@ -144,7 +150,7 @@ function bezelGeometry() {
     }
     return g;
   };
-  const geos = [skin(out, 1), skin(inn, -1)], flats = [];
+  const flats = [], ribs = [];
   const NI = 3;
   for (let k = 0; k < D.bezelFlats; k++) for (const [a0, a1, h0, h1, n] of list) {
     const ends = [];
@@ -161,9 +167,18 @@ function bezelGeometry() {
         N.setXYZ(q, x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), N.getZ(q));
       }
     }
-    (isFlat(h0, h1) ? flats : geos).push(g);
+    if (!isFlat(h0, h1)) {
+      // Flanks darken towards the bottom of the groove; its narrow floor looks straight up and stays lit.
+      const c = new Float32Array(g.attributes.position.count * 3), deep = GROOVE_DEPTH[0] / COS, floor = h0 === h1;
+      for (let q = 0; q < c.length / 3; q++) {
+        const u = floor ? 0 : ends[q % (n + 1)][2][0] / deep;
+        c.fill(1 - (1 - RIB_SHADE) * u * u, q * 3, q * 3 + 3);
+      }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    }
+    (isFlat(h0, h1) ? flats : ribs).push(g);
   }
-  return { cut: merge(geos), flats: merge(flats) };
+  return { cut: merge([skin(out, 1), skin(inn, -1)]), flats: merge(flats), ribs: merge(ribs) };
 }
 
 /** The underside, and a short wall into the case top so the 0.04 slit under the bezel shows nothing. */
@@ -214,11 +229,12 @@ function crystal(M) {
 export async function buildBezel({ M, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  const gold = bezelGeometry(), metal = makeGold(M).polished;
+  const gold = bezelGeometry(), { polished: metal, facet } = makeGold(M);
   const glass = crystal(M);
-  const flat = metal.clone();
-  flat.roughness = FLAT_ROUGH; flat.color.set(FLAT_GOLD);
-  group.add(part(gold.cut, metal, 'bezel gold', true), part(gold.flats, flat, 'bezel flats', true), part(underside(), metal, 'bezel underside'), part(steelRing(), M.polished, 'bezel steel ring'), glass);
+  const flat = facet.clone(), rib = facet.clone();
+  flat.roughness = FLAT_ROUGH; flat.color.multiplyScalar(FLAT_GAIN); flat.emissiveIntensity = FLAT_FLOOR;
+  rib.roughness = RIB_ROUGH; rib.color.set(GOLD).multiplyScalar(RIB_GAIN); rib.emissiveIntensity = RIB_FLOOR; rib.vertexColors = true;
+  group.add(part(gold.cut, metal, 'bezel gold', true), part(gold.flats, flat, 'bezel flats', true), part(gold.ribs, rib, 'bezel ribs', true), part(underside(), metal, 'bezel underside'), part(steelRing(), M.polished, 'bezel steel ring'), glass);
   if (report) {
     let triangles = 0, casters = 0;
     group.traverse((o) => {

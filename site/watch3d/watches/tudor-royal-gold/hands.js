@@ -73,7 +73,7 @@ export async function buildHands({ M, report }) {
   const lumed = (name, spec, z, hubFrom) => {
     const hand = new THREE.Group(), b = baton(spec, z);
     hand.name = name;
-    hand.add(mesh(b.geo, gold.polished, `${name}: gold`), mesh(b.lume, lume, `${name}: lume`, false),
+    hand.add(mesh(b.geo, gold.facet, `${name}: gold`), mesh(b.lume, lume, `${name}: lume`, false),
       mesh(disc(spec.hub, hubFrom, z + 0.02), gold.polished, `${name}: hub`));
     return hand;
   };
@@ -82,7 +82,7 @@ export async function buildHands({ M, report }) {
   const seconds = new THREE.Group(), half = D.secondsW / 2, z = D.secondsZ;
   seconds.name = 'seconds hand';
   seconds.add(
-    mesh(bevelPlate([[-half, -D.secondsTail], [half, -D.secondsTail], [half, D.secondsLen], [-half, D.secondsLen]], z - SECONDS.thick, z, 0.03, { under: true }), gold.polished, 'seconds hand: gold'),
+    mesh(bevelPlate([[-half, -D.secondsTail], [half, -D.secondsTail], [half, D.secondsLen], [-half, D.secondsLen]], z - SECONDS.thick, z, 0.03, { under: true }), gold.facet, 'seconds hand: gold'),
     mesh(disc(SECONDS.hub, D.minuteZ + 0.05, z + 0.02), gold.polished, 'seconds hand: hub'),
   );
   const pin = mesh(disc(PIN, z, D.capZ, 0.06, 32), M.polished, 'centre pin', false);

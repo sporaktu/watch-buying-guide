@@ -14,22 +14,23 @@ export const D = {
   flankY: 7.54,         // [R] the round flank becomes a straight one here
   caseTop: 5.3,         // [E] top of the case under the bezel; topZ() is the cone that falls from it
   coneSlope: 0.41,      // [R] fall of the top per mm outward (side picture, levelled)
-  facetY: 20.9,         // [R] where the end facet starts on the 12-6 line...
-  facetZ: 4.93,         // [E] ...at the height the cone has there
+  facetY: 20.56,        // [R] where the end facet starts on the 12-6 line...
+  facetZ: 5.07,         // [E] ...at the height the cone has there
   facetSlope: 1.75,     // [R] about 60 degrees down; its crossing with the cone is the curved border seen from the front
   endY: 23.4,           // [R] end of the case, 46.8 end to end (47 published)
   endZ: 0.5,            // [E] the facet stops here and the nose rounds under
-  noseY: 21.9,          // [E] the nose's lowest point...
+  noseY: 22.37,         // [E] the nose's lowest point...
   noseZ: -1.2,          // [R] ...hangs this far below the case's underside
   underY: 17.4,         // [R] the underside is flat (z 0) out to here, the back's own edge, then falls to the nose
   slotX: 3.43,          // [R] centre of the two slots, and of the gold rows
   slotW: 2.34,          // [R] the slot is a hair wider than the gold (2.2)
-  slotY: 21.7,          // [R] the slots are open from here outward
+  slotY: 21.36,         // [R] the slots are open from here outward...
+  slotUnderY: 20.95,    // [E] ...and from here on the underside
   crownZ: 2.65,         // [E] mid-flank
   crownR: 3.35,         // [R] 6.7 across the teeth
   crownX0: 20.25,       // [R] teeth start here, screwed down...
-  crownX1: 22.9,        // [R] ...and the raised rim of the end face is here
-  crownTeeth: 26,       // [R] pointed-end flutes, counted on the half in view and doubled; good to two or three
+  crownX1: 22.65,       // [R] ...and the raised rim of the end face is here
+  crownTeeth: 22,       // [R] pointed-end flutes: 0.86 mm from valley to valley in the front picture, and a side picture unrolled
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 17.4,          // [R] foot of the back, where it meets the flat underside
   backCoinR: 14.0,      // [R] outer edge of the ring of pointed teeth (the 36 mm back unrolled, then scaled)

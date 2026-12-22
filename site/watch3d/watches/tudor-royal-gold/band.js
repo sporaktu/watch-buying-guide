@@ -17,7 +17,7 @@ export const BAND = {
   segments6: 13,         // [R] on the 6 o'clock half: 6 steel, 7 gold
   head: 13,              // [E] last pin of the 12 o'clock half to the seam (y = 0)...
   head6: 20.1,           // [E] ...and of the 6 o'clock half: the clasp sits off centre. 33.1 between the two last pins [R]
-  pin0: [21.9, -0.1],    // [E] (y, z) of the pin inside the case's slot
+  pin0: [21.79, 0.05],    // [E] (y, z) of the pin inside the case's slot
   heading0: -52 * DEG,   // [R] the first gold leaves close to the case's end facet (60 degrees)
   widthLug: 23.7,        // [R]
   widthClasp: 15.9,      // [R] at the fifth joint, and constant from there to the clasp
@@ -25,7 +25,7 @@ export const BAND = {
   taperLength: 27.5,     // [R] ...and is spent four links on
   taperLinear: 1,
   maxTurn: 24 * DEG,
-  shape12: { peak: 0.51, peak2: 0.901, second: 1.167, base: 0.131, spread: 0.164, spread2: 0.505 },
+  shape12: { peak: 0.51, peak2: 0.9285, second: 1.167, base: 0.131, spread: 0.164, spread2: 0.505 },
   shape6: { peak: 0.38, peak2: 0.829, second: 0.042, base: 0.13, spread: 0.426, spread2: 0.43 },
   claspTilt: 4 * DEG,    // [E] the closed clasp is a shallow arc: each end turns up by this much
   // the links' section

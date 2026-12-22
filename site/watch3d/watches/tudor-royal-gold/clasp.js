@@ -16,11 +16,11 @@
 // Drawn in the clasp's own frame: x across, y along the bracelet as in the watch, and o outward from the line through the
 // two last pins. The outside faces -Z, so the whole is turned half a turn about Y and set down at claspZ.
 import * as THREE from '../../vendor/three.module.js';
-import { bevelPlate, insetPoly, lathe, merge, roundPoly } from '../../kit/geo.js';
+import { BRUSH_TILE, bevelPlate, gridGeo, insetPoly, lathe, merge, roundPoly } from '../../kit/geo.js';
 import { piece, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { BAND, solveBand } from './band.js';
 import { CLASP_HALF, shield, windows } from './emblem.js';
-import { makeGold } from './finish.js';
+import { flatMirror, makeGold } from './finish.js';
 
 /** mm. s-lengths were read from the closed clasp's 6 o'clock end, which lies at y0. */
 export const CLASP = {
@@ -75,6 +75,24 @@ function greys(prof, top, low, under, deep = 0.4) {
   });
 }
 
+/**
+ * The flat side face of a swept piece, cut into triangles properly. The kit fans a side out from its middle point, and
+ * the middle of a long thin bent piece lies outside it: the fan then folds over itself and shows as a dark star.
+ */
+function sideFace(G, side, rings, grey) {
+  const j = side < 0 ? rings + 1 : G.m - 2 - rings, ring = [], P = [], N = [], U = [], K = [];
+  for (let i = 0; i < G.n; i++) { const o = (i * G.m + j) * 3; ring.push(new THREE.Vector3(G.P[o], G.P[o + 1], G.P[o + 2])); }
+  const flat = ring.map(v => new THREE.Vector2(v.y, v.z));
+  for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) {
+    const [a, b, c] = t.map(i => ring[i]), turn = (b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y);
+    for (const v of turn * side > 0 ? [a, b, c] : [a, c, b]) { P.push(v.x, v.y, v.z); N.push(side, 0, 0); U.push(v.y / BRUSH_TILE, v.z / BRUSH_TILE); K.push(grey, grey, grey); }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', K, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, n));
+  g.setIndex(Array.from({ length: P.length / 3 }, (_, i) => i));
+  return g;
+}
+
 export async function buildClasp({ M, report }) {
   const group = new THREE.Group();
   group.name = 'clasp';
@@ -82,11 +100,12 @@ export async function buildClasp({ M, report }) {
   const parts = { brushed: [], polished: [], bright: [], gold: [], groove: [], dark: [] };
 
   /** A piece between x0 and x1 (numbers or functions of y); finish of its skin; which of its sides are the clasp's own. */
-  function add(finish, x0, x1, prof, shade, { a = HAIR, b = HAIR, crown = 0, nTop = 2, u = 0 } = {}) {
+  function add(finish, x0, x1, prof, shade, { a = HAIR, b = HAIR, crown = 0, nTop = 2, u = 0 } = {}) {   // a polished piece is satin inside
     const f = (v) => (typeof v === 'function' ? v : () => v);
-    const g = piece(prof, shade, f(x0), f(x1), { a, b, crown, nTop, uRef: [MID, C.end + C.bow, u] });
+    const g = piece(prof, shade, f(x0), f(x1), { a, b, crown, nTop, uRef: [MID, C.end + C.bow, u], satinUnder: finish === 'polished' ? [0, -1] : null });
     parts[finish].push(...g.skin);
-    g.polished.forEach((face, end) => parts[(end ? b : a).bright ? 'polished' : finish].push(face));
+    parts.brushed.push(...g.under);
+    [a, b].forEach((e, end) => parts[e.bright ? 'polished' : finish].push(sideFace(g.G, end ? 1 : -1, e.rings, e.bright ? 0.95 : 0.3)));
     return g;
   }
   /** The same piece on both sides of the clasp: x from the inner edge to the outer one. */
@@ -123,7 +142,7 @@ export async function buildClasp({ M, report }) {
     const long = (y) => outer(y) - 0.3 + 0.42 * smooth((y - at(11.6)) / 5.5), roof = down(C.roof);
     const w = profile(at(C.lip[1] - 0.5), C.y1 - 0.02, long, roof, { r: 0.12 });
     // the lip throws its shadow on the start of the plate
-    const shade = greys(w, long, roof, 0.35).map((v, i) => v * (0.45 + 0.55 * smooth((w[i][0] - at(C.lip[1]) + 0.1) / 0.9)));
+    const shade = greys(w, long, roof, 0.55).map((v, i) => v * (0.45 + 0.55 * smooth((w[i][0] - at(C.lip[1]) + 0.1) / 0.9)));
     add('polished', -C.strip, C.strip, w, shade, { a: SOFT, b: SOFT, nTop: 6, crown: 0.1 });
   }
   // --- what is seen down the gaps, and between the blocks and the cover ---
@@ -175,7 +194,20 @@ export async function buildClasp({ M, report }) {
     const win = (y) => Math.max(0, ...[oval, fork].map(o => { const t = Math.abs((y - o.y) / o.l); return t < 1 ? o.w * (1 - t ** o.p) ** (1 / o.p) : 0; }));
     const wide = (y) => 4.9 + 0.35 * smooth((-7 - y) / 3) + 0.4 * smooth((y - 2) / 5);
     const top = down(3.0), low = down(3.65), p = profile(0, 0, top, low, { stations, r: 0.1, rLow: 0.12 });
-    pair('brushed', (y) => win(y) + 0.002, wide, p, p.map(() => 0.95), true, { a: SHUT, nTop: 1 });
+    // The kit closes a side with a fan to one middle point, which would stretch across the windows: the two halves meet
+    // without that face, and each window gets a wall that follows its edge.
+    const grey = p.map(() => 0.95), f = (y) => win(y) || -0.05;   // (the two overlap a little, so no seam shows)
+    for (const side of [1, -1]) {
+      const g = side > 0 ? piece(p, grey, f, wide, { a: SHUT, b: WALL, nTop: 1, uRef: [MID, C.end + C.bow, 0] })
+        : piece(p, grey, (y) => -wide(y), (y) => -f(y), { a: WALL, b: SHUT, nTop: 1, uRef: [MID, C.end + C.bow, 0] });
+      parts.brushed.push(...g.skin);
+      parts.polished.push(sideFace(g.G, side, WALL.rings, 0.8));
+      for (const o of [oval, fork]) {
+        const n = 36, at2 = (j) => o.y - o.l * Math.cos(Math.PI * j / n);
+        parts.polished.push(gridGeo(2, n + 1, (i, j, out) => { const y = at2(j); out[0] = side * win(y); out[1] = y; out[2] = i ? top(y) - 0.02 : low(y) + 0.02; },
+          (i, j, out) => { out[0] = at2(j) / 9; out[1] = i * 0.07; }, { flip: side < 0, color: (i, j, out) => { out[0] = out[1] = out[2] = 0.6; } }));
+      }
+    }
     const t2 = down(1.8), l2 = down(2.6), q = profile(-9, HINGE, t2, l2, { r: 0.1 });
     add('brushed', -4.1, 4.1, q, q.map(() => 0.6), { nTop: 1 });
     const L = 5.75, r = 0.8, oH = outer(HINGE) - 3.05;
@@ -191,7 +223,7 @@ export async function buildClasp({ M, report }) {
 
   const groove = gold.polished.clone();
   groove.color.multiplyScalar(0.42);
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO, bright: M.polished, gold: gold.satin, groove, dark: M.dark };
+  const mats = { brushed: M.brushedAO, polished: flatMirror(M.polishedAO), bright: M.polished, gold: gold.satin, groove, dark: M.dark };
   const names = { brushed: 'satin steel', polished: 'polished steel', bright: 'safety catch', gold: 'gold shield', groove: 'engraved lines of the shield', dark: 'gaps' };
   const inner = new THREE.Group();
   let total = 0;
@@ -203,7 +235,7 @@ export async function buildClasp({ M, report }) {
     const mesh = new THREE.Mesh(geo, mats[f]);
     mesh.name = names[f];
     mesh.castShadow = f === 'brushed';
-    mesh.receiveShadow = f !== 'dark' && f !== 'groove';
+    mesh.receiveShadow = f === 'brushed';   // on a mirror a shadow's edge shows as a row of steps
     inner.add(mesh);
   }
   inner.rotation.y = Math.PI;

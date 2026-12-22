@@ -12,15 +12,10 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, flankX, coneZ, underZ } from './dims.js';
-import { makeGold } from './finish.js';
+import { makeGold, flatMirror } from './finish.js';
 import { shield, windows, DIAL_HALF } from './emblem.js';
 
-// NOT IN DIMS: the facet meets the cone 20.56 from the centre line in the middle [R] (front-centred.png, brightness step
-// at 12 and at 6, both 20.54 to 20.61), and at 21.2 at x 10. dims.js has 20.9.
-const FACET_Y = 20.56;
-// NOT IN DIMS: the slots open at 21.36 [R] (same picture, steel to dark between 21.31 and 21.42, all four). dims.js: 21.7.
-const SLOT_Y = 21.36;
-const SLOT_UNDER_Y = 20.95;   // [E] the slot's inner edge underneath, clear of the gold's underside
+const SLOT_LIT = 0.4, SLOT_DARK = 0.08, SLOT_FADE = 1.6;   // [E] brightness of the slots' steel at the top edge, and at this depth and below
 const EDGE = 0.08;            // [E] radius of the flank's soft edges
 const BOW = 0.1;              // [E] how far the flank's edges stand in from its middle: the horizon bends in side-level
 const TOP_IN_R = 16.4, CONE_IN_R = 19.85;   // the top runs in under the bezel to here; the cone proper starts here
@@ -28,16 +23,14 @@ const UNDER_IN_R = D.backR - 0.3;
 const CREASE = 0.05;          // [E] width of the soft band each side of the cone and facet border
 
 // Crown, along its axis from D.crownX0. All [R] off front-centred.png at 28.67 px a mm unless marked.
-// NOT IN DIMS: 22 teeth, not 26: valleys 0.86 mm apart in the middle of the front picture; fratello_side_01 unwrapped
-// round the crown also gives 22.
-const TEETH = 22;
+const TEETH = D.crownTeeth;
 const VALLEY_R = 3.0;
 const LAND = 0.1;             // [E] share of a pitch left as a small flat on each tooth
 const TEETH_END = 1.7, POINT = 0.24;        // the teeth's length, and how far their points slope back at each end
-// NOT IN DIMS: the crown's end is domed and reaches 22.65 at its middle; dims.js has 22.9.
+// the end is domed; its middle is at D.crownX1
 const DOME_R = 2.3, DOME_Z0 = 2.04, DOME_Z1 = 2.27, RELIEF = 0.13;   // RELIEF [E]
 const SHIELD_H = 4.0;         // [R] fratello_side_01: 0.61 of the crown's width
-const SHIELD_POINT = 1;       // 1: the point towards 12, as asked. A screw-down crown stops anywhere; press side views show 6 (-1)
+const SHIELD_POINT = -1;      // [R] the point towards 6 (-1), as both press side views show it; a screw-down crown may stop anywhere
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -76,10 +69,10 @@ function sheet(rows) {
 const mirror = (rows, sx, sy) => rows.map(r => r.map(p => [p[0] * sx, p[1] * sy, p[2], p[3] * sx, p[4] * sy, p[5], p[6] * sy, p[7] * sx]));
 
 // ---- the end's section in (y, z): facet, nose, underside
-const S = D.facetSlope, K = Math.hypot(S, 1), FACET_Z = coneZ(0, FACET_Y);
-const facetAt = (y) => FACET_Z - S * (Math.abs(y) - FACET_Y);
+const S = D.facetSlope, K = Math.hypot(S, 1), FACET_Z = coneZ(0, D.facetY);
+const facetAt = (y) => FACET_Z - S * (Math.abs(y) - D.facetY);
 // The nose is the one circle that touches the facet, the end (endY) and the lowest level (noseZ).
-const NOSE_R = (FACET_Z - S * (D.endY - FACET_Y) - D.noseZ) / (K + 1 - S);
+const NOSE_R = (FACET_Z - S * (D.endY - D.facetY) - D.noseZ) / (K + 1 - S);
 const NOSE_Y = D.endY - NOSE_R, NOSE_CZ = D.noseZ + NOSE_R;
 const TAN_A = Math.atan2(1, S), TAN_Y = NOSE_Y + NOSE_R * Math.cos(TAN_A);   // where the facet runs into it
 const FN = [0, S / K, 1 / K];
@@ -109,7 +102,7 @@ const cornerX = edgeX(cornerY);
 const NOSE_A = [...span(0, TAN_A, 5), ...span(TAN_A, Math.PI / 2, 9).slice(1)];   // angles round the nose, from its foremost point
 const HALF_Y = (() => {   // the flank's rows from the 12 o'clock end to the middle
   const ys = NOSE_A.map(a => NOSE_Y + NOSE_R * Math.cos(a));
-  ys.push(...span(NOSE_Y, cornerY, 4).slice(1), ...span(cornerY, SLOT_UNDER_Y, 2).slice(1), ...span(SLOT_UNDER_Y, D.underY, 14).slice(1));
+  ys.push(...span(NOSE_Y, cornerY, 4).slice(1), ...span(cornerY, D.slotUnderY, 2).slice(1), ...span(D.slotUnderY, D.underY, 14).slice(1));
   ys.push(...span(Math.PI / 2, 0, 44).map(a => UNDER_IN_R * Math.sin(a)));
   return ys;
 })();
@@ -176,10 +169,10 @@ function ends() {
         const f = t === -1 ? CREASE / (y1 - y0s[j]) : t, y = lerp(y0s[j], y1, f), xx = xAt(j, y, y0s[j], f);
         let n = FN;
         if (t === 0) { const r = Math.hypot(x, y); const m = [c * x / r / l, c * y / r / l + FN[1], 1 / l + FN[2]], q = Math.hypot(...m); n = m.map(v => v / q); }
-        return [xx, y, facetAt(y), ...n, facetLen(FACET_Y, y), xx];
+        return [xx, y, facetAt(y), ...n, facetLen(D.facetY, y), xx];
       }));
     }
-    let u = facetLen(FACET_Y, TAN_Y);
+    let u = facetLen(D.facetY, TAN_Y);
     const down = [];
     if (stopY === null) {
       let last = TAN_A;
@@ -189,14 +182,14 @@ function ends() {
         rows.push(xs.map((_, j) => [xAt(j, y), y, z, 0, Math.cos(a), Math.sin(a), u, xAt(j, y)]));
       }
     }
-    under.filter(y => stopY === null || y <= SLOT_UNDER_Y + 1e-9).forEach((y) => {
+    under.filter(y => stopY === null || y <= D.slotUnderY + 1e-9).forEach((y) => {
       const row = xs.map((_, j) => [xAt(j, y), y, underZ(y), ...underN(y), u + (NOSE_Y - y), xAt(j, y)]);
       (stopY === null ? rows : down).push(row);
     });
     return stopY === null ? [rows] : [rows, down];
   };
   const mid = segment(SEGS.mid, (j) => SEGS.mid[j], null);
-  const slot = segment(SEGS.slot, (j) => SEGS.slot[j], SLOT_Y);
+  const slot = segment(SEGS.slot, (j) => SEGS.slot[j], D.slotY);
   const n = SEGS.side.length - 1;
   const side = segment(SEGS.side, (j, y, y0 = y, f = 1) => lerp(slotOut, edgeX(y) + (cornerX - edgeX(y0)) * (1 - f), j / n), null);
   for (const sy of [1, -1]) {
@@ -208,29 +201,34 @@ function ends() {
 
 /** The flat underside between the ends, from just inside the back's edge out to the flanks. */
 function underside() {
-  const ys = ALL_Y.filter(y => Math.abs(y) <= D.underY + 1e-9);
+  // The grain carries on from the ends' own, so it is counted round the nose; the two halves meet at y 0.
+  const u0 = (TAN_Y - D.facetY) * K + NOSE_R * (TAN_A + Math.PI / 2) + NOSE_Y;
+  const ys = HALF_Y.filter(y => y <= D.underY + 1e-9);
   const rows = ys.map((y) => {
     const xi = Math.sqrt(Math.max(0, UNDER_IN_R ** 2 - y * y)), xe = edgeX(y);
-    return [0, 0.33, 0.67, 1].map(t => { const x = lerp(xi, xe, t); return [x, y, underZ(y), 0, 0, -1, y, x]; });
+    return [0, 0.33, 0.67, 1].map(t => { const x = lerp(xi, xe, t); return [x, y, underZ(y), 0, 0, -1, u0 - y, x]; });
   });
-  return merge([1, -1].map(s => sheet(mirror(rows, s, 1))));
+  return merge([1, -1].flatMap(sx => [1, -1].map(sy => sheet(mirror(rows, sx, sy)))));
 }
 
-/** The four slots' dark walls, and a narrow dark ledge along each side so no light comes up beside the gold. */
+/** The four slots' steel walls, darker with depth, and a narrow ledge along each side so no light comes up beside the gold. */
 function slots() {
   const outline = [];   // from the slot's edge underneath, round the nose, up to its edge on the facet
-  span(SLOT_UNDER_Y, NOSE_Y, 5).forEach(y => outline.push([y, underZ(y)]));
+  span(D.slotUnderY, NOSE_Y, 5).forEach(y => outline.push([y, underZ(y)]));
   [...NOSE_A.slice(1).reverse().map(a => -a), ...NOSE_A.slice(0, 6)].forEach(a => outline.push([NOSE_Y + NOSE_R * Math.cos(a), NOSE_CZ + NOSE_R * Math.sin(a)]));
-  span(TAN_Y, SLOT_Y, 4).forEach(y => outline.push([y, facetAt(y)]));
+  span(TAN_Y, D.slotY, 4).forEach(y => outline.push([y, facetAt(y)]));
   const a = outline[0], b = outline[outline.length - 1], out = [];
   const wn = [b[1] - a[1], -(b[0] - a[0])], wl = Math.hypot(...wn);
-  const back = [a, b].map(p => [slotIn, slotOut].map(x => [x, p[0], p[1], 0, wn[0] / wl, wn[1] / wl, x, p[1]]));
-  const wall = (x, nx) => outline.map((p, i) => { const t = i / (outline.length - 1); return [[lerp(a[0], b[0], t), lerp(a[1], b[1], t)], p].map(q => [x, q[0], q[1], nx, 0, 0, q[0], q[1]]); });
-  const ledge = (x0, x1, nz) => [SLOT_UNDER_Y - 0.05, NOSE_Y + 0.4].map(y => [x0, x1].map(x => [x, y, D.noseZ + 0.26, 0, 0, nz, y, x]));
+  const back = span(0, 1, 6).map(t => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]).map(p => [slotIn, slotOut].map(x => [x, p[0], p[1], 0, wn[0] / wl, wn[1] / wl, x, p[1]]));
+  const wall = (x, nx) => outline.map((p, i) => { const t = i / (outline.length - 1); const i0 = [lerp(a[0], b[0], t), lerp(a[1], b[1], t)]; return span(0, 1, 4).map(f => [lerp(i0[0], p[0], f), lerp(i0[1], p[1], f)]).map(q => [x, q[0], q[1], nx, 0, 0, q[0], q[1]]); });
+  const ledge = (x0, x1, nz) => [D.slotUnderY - 0.05, NOSE_Y + 0.4].map(y => [x0, x1].map(x => [x, y, D.noseZ + 0.26, 0, 0, nz, y, x]));
   const all = [back, wall(slotIn, 1), wall(slotOut, -1)];
   for (const nz of [1, -1]) all.push(ledge(slotIn, slotIn + 0.12, nz), ledge(slotOut - 0.12, slotOut, nz));
   for (const sx of [1, -1]) for (const sy of [1, -1]) all.forEach(r => out.push(sheet(mirror(r, sx, sy))));
-  return merge(out);
+  const g = merge(out), p = g.attributes.position, c = [];
+  for (let i = 0; i < p.count; i++) { const v = lerp(SLOT_LIT, SLOT_DARK, clamp01((topAt(D.slotX, p.getY(i)) - p.getZ(i)) / SLOT_FADE) ** 0.7); c.push(v, v, v); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  return g;
 }
 
 const domeZ = (r) => DOME_Z1 - (DOME_Z1 - DOME_Z0) * (r / DOME_R) ** 2;
@@ -259,21 +257,43 @@ function teeth() {
   return g;
 }
 
+const DOME_K = 2 * (DOME_Z1 - DOME_Z0) / DOME_R ** 2;
+const domeN = (x, y) => { const l = Math.hypot(DOME_K * x, DOME_K * y, 1); return [DOME_K * x / l, DOME_K * y / l, 1 / l]; };
+/** The domed end, with exact normals (a lathe's middle point would catch a stray reflection). */
+const dome = () => sheet(Array.from({ length: 9 }, (_, i) => Array.from({ length: 97 }, (_, j) => {
+  const q = DOME_R * (1 - i / 8), a = TAU * j / 96, x = q * Math.cos(a), y = q * Math.sin(a);
+  return [x, y, domeZ(q), ...domeN(x, y), x, y];
+})));
+
+/** Average the normals of points that coincide and face nearly the same way, so curved edges shine in one line. */
+function soften(g, cos = 0.85) {
+  const p = g.attributes.position, n = g.attributes.normal, at = new Map(), out = new Float32Array(n.array.length);
+  for (let i = 0; i < p.count; i++) { const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => Math.round(v * 1e4)).join(); if (!at.has(k)) at.set(k, []); at.get(k).push(i); }
+  for (const set of at.values()) for (const i of set) {
+    const s = [0, 0, 0], a = [n.getX(i), n.getY(i), n.getZ(i)];
+    for (const j of set) { const b = [n.getX(j), n.getY(j), n.getZ(j)]; if (a[0] * b[0] + a[1] * b[1] + a[2] * b[2] > cos) b.forEach((v, k) => { s[k] += v; }); }
+    const l = Math.hypot(...s) || 1;
+    s.forEach((v, k) => { out[i * 3 + k] = v / l; });
+  }
+  n.array.set(out);
+}
+
 /** The shield in relief: its outline with the three windows left open, bent over the dome. */
 function crownShield() {
   const fine = (poly) => poly.flatMap((p, i) => {   // no side longer than 0.25, so it can follow the dome
     const q = poly[(i + 1) % poly.length], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.25));
     return Array.from({ length: n }, (_, k) => new THREE.Vector2(lerp(p[0], q[0], k / n), lerp(p[1], q[1], k / n)));
   });
-  const o = { half: DIAL_HALF, n: 8 }, bevel = 0.1;
+  const o = { half: DIAL_HALF, n: 24 }, bevel = 0.1;
   const s = new THREE.Shape(fine(shield(SHIELD_H, 0, 0, o)));
   s.holes = windows(SHIELD_H, 0, 0, o).map(w => new THREE.Path(fine(w)));
   const g = new THREE.ExtrudeGeometry(s, { depth: 0.1, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 3, curveSegments: 1 });
+  soften(g);
   g.rotateZ(SHIELD_POINT > 0 ? Math.PI : 0);
-  const p = g.attributes.position, n = g.attributes.normal, top = 0.1 + bevel, k = 2 * (DOME_Z1 - DOME_Z0) / DOME_R ** 2;
+  const p = g.attributes.position, n = g.attributes.normal, top = 0.1 + bevel;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i);
-    if (n.getZ(i) > 0.99) { const l = Math.hypot(k * x, k * y, 1); n.setXYZ(i, k * x / l, k * y / l, 1 / l); }
+    if (n.getZ(i) > 0.99) n.setXYZ(i, ...domeN(x, y));
     p.setZ(i, p.getZ(i) - top + RELIEF + domeZ(Math.hypot(x, y)));
   }
   return g;
@@ -286,12 +306,11 @@ function crown(M) {
     [[2.0, 0.0], [VALLEY_R - 0.02, 0.0]],
     // the smooth collar beyond the teeth, over the raised rim and down to the end
     [[2.96, TEETH_END - 0.06], [2.93, TEETH_END + 0.05], [2.86, 1.86], [2.76, 1.99], [2.66, 2.08], [2.57, 2.13], [2.48, 2.14], [2.41, 2.12], [2.35, 2.07], [DOME_R, DOME_Z0]],
-    Array.from({ length: 9 }, (_, i) => { const r = DOME_R * (1 - i / 8); return [r, domeZ(r)]; }),
   ], { segs: 96 });
   const tube = lathe([[[2.45, -0.9], [2.45, 0.05]]], { segs: 64 });
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(teeth(), gold.polishedAO, 'crown teeth'), part(body, gold.polished, 'crown end'),
+  g.add(part(teeth(), gold.polishedAO, 'crown teeth'), part(merge([body, dome()]), gold.polished, 'crown end'),
     part(crownShield(), gold.polished, 'crown shield'), part(tube, M.polished, 'crown tube'));
   g.rotation.y = Math.PI / 2;
   g.position.set(D.crownX0, 0, D.crownZ);
@@ -303,11 +322,11 @@ export async function buildCase({ M, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   group.add(
-    part(flanks(), M.polished, 'case flanks', true),
+    part(flanks(), flatMirror(M.polished), 'case flanks', true),
     part(coneTop(), M.satin, 'case top', true),
     part(ends(), M.satin, 'case ends', true),
     part(underside(), M.satin, 'case underside'),
-    part(slots(), M.dark, 'case slots'),
+    part(slots(), M.brushedAO, 'case slots'),
     crown(M),
   );
   // Own checks: nothing past the end or below the nose, where the bracelet's first steel link starts.
@@ -316,6 +335,6 @@ export async function buildCase({ M, report }) {
   if (box.max.y > D.endY + 1e-3 || box.min.y < -D.endY - 1e-3) warn(`reaches ${box.max.y.toFixed(3)}, past its end at ${D.endY}`);
   if (box.min.z < D.noseZ - 1e-3) warn(`hangs to ${box.min.z.toFixed(3)}, below its nose at ${D.noseZ}`);
   if (!(NOSE_R > 0.6 && NOSE_R < 2)) warn(`the nose radius came out at ${NOSE_R.toFixed(2)}`);
-  if (Math.abs(crossY(0) - FACET_Y) > 0.01) warn('the facet does not meet the cone where it was measured');
+  if (Math.abs(crossY(0) - D.facetY) > 0.01) warn('the facet does not meet the cone where it was measured');
   return { group };
 }

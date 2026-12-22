@@ -2,17 +2,30 @@
 // on the clasp; the champagne of the dial; the cream lume. Steel stays the kit's. Colours read off the maker's own
 // picture (research file): the gold's lit faces run from (255,240,194) through (220,185,116) to (185,152,85), a light
 // yellow whose blue is well under its green: not orange, not brass.
-export const GOLD = 0xe0bb72;      // [R] yellow gold
+export const GOLD = 0xe2c376;      // [R] yellow gold. Two degrees yellower than the maker's middle tone, because the page's tone curve pulls bright gold towards orange
+export const GOLD_PALE = 0xf3dc9c;  // [R] the lit cut faces: hands, sticks and bezel flats stand out paler than the dial
+export const GOLD_FLOOR = 0x4a3108; // [R] a little under the maker's darkest gold
 export const CHAMPAGNE = '#cda55c'; // [R] the dial's middle tone; its sunray runs from about (173,131,52) to (243,205,131)
 export const PRINT = '#17130c';    // [R] all print on the dial is black
 export const LUME_DAY = '#f3ead2'; // [R] the lume by day, a pale cream
 export const LUME_NIGHT = '#9dff5a'; // [E] Grade A Swiss Super-LumiNova [M]; no picture of it glowing was found, green assumed
 export const LUME_STRENGTH = 0.8;  // [E] as the kit's other Super-LumiNova watches
 
-/** One set per part is enough: call once and share. polished reflects a little extra so it stays gold from below. */
+/** One set per part is enough: call once and share. Two things keep it yellow gold in the kit's mostly dark studio: it
+ *  returns more of the light than plain metal would, and it has a faint warm floor, because a facet that mirrors the
+ *  black room turned olive where the maker's darkest gold is a deep warm (96,67,7). facet: cut faces with a softer sheen,
+ *  for parts so small that a true mirror shows either a lamp or the dark. (The stage puts the floor out at night.)
+ *  The gain is on the colour: three.js ignores a material's envMapIntensity while the light comes from the scene. */
 export function makeGold(M) {
-  const tint = (m, k) => { const c = m.clone(); c.color.set(GOLD); if (k) c.envMapIntensity = k; return c; };
-  return { polished: tint(M.polished, 1.5), brushed: tint(M.brushed, 1.2), satin: tint(M.satin, 1.2), polishedAO: tint(M.polishedAO, 1.5) };
+  const tint = (m, k, floor) => {
+    const c = m.clone();
+    c.color.set(GOLD).multiplyScalar(k);
+    c.emissive.set(GOLD_FLOOR); c.emissiveIntensity = floor;
+    return c;
+  };
+  const facet = tint(M.polished, 1, 1.7);
+  facet.color.set(GOLD_PALE); facet.roughness = 0.36;
+  return { polished: tint(M.polished, 1.2, 1), brushed: tint(M.brushed, 1.1, 0.6), satin: tint(M.satin, 1.1, 0.6), polishedAO: tint(M.polishedAO, 1.35, 1), facet };
 }
 
 /** Tag a cream lume material for the night view (kit/stage.js). */
@@ -20,5 +33,15 @@ export function makeLume(M) {
   const m = M.lume.clone();
   m.color.set(LUME_DAY);
   m.userData.lume = { color: LUME_NIGHT, strength: LUME_STRENGTH };
+  return m;
+}
+
+/**
+ * Polished steel for the long flat side faces (case flanks, clasp walls). A flat mirror magnifies the studio's picture so
+ * far that the straight edge of a lamp shows as a row of steps; a touch more roughness reads a softer copy of it.
+ */
+export function flatMirror(from) {   // M.polished, or M.polishedAO for a part that carries grey vertex colours (without them it draws black)
+  const m = from.clone();
+  m.roughness = 0.1;
   return m;
 }
