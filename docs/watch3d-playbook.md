@@ -219,6 +219,13 @@ numbers; a run over a limit says why in its notes.
 | Frame rate | 30 a second or better at full screen on a real graphics card | Measure only on a graphics card; on the software renderer write "not checked" |
 | Close range | Lettering, markers, hands and edges hold up from 30 mm, the nearest the reader can zoom | The six views stand 164 to 182 mm away |
 
+**Phones and tablets** get a lighter version of the same watch (`site/watch3d/kit/quality.js`): the shapes stay, textures
+are at most 2048 on a side (1024 at the lightest level), and the picture a texture was painted from is let go once it is on
+the graphics card. For a watch to work there: take the size of a large canvas from
+`Math.min(4096, renderer.capabilities.maxTextureSize)`, which the kit lowers for the level; do not read or repaint a
+`texture.image` after the build unless the watch has `setModel`, or the picture may be gone; and look at it once with
+`?quality=light`. A warning about pixels to the millimetre is expected there, and only there.
+
 ## 3. Who does what
 
 Map these three roles onto whatever your tools offer. If you cannot start other agents at all, do the roles one

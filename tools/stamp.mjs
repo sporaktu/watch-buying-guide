@@ -10,7 +10,7 @@
 // js/ and of the 3D watches (watch3d/, all of it: a file asked for at two addresses would be loaded twice), so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
 // old script it still holds (Chrome reuses one it fetched for the page before without asking the worker or the
 // server). Pages ignores the ?v=.
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, lstatSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -79,6 +79,7 @@ let w = 0;
 const inside = (s) => s
   .replace(/(\b(?:from|import)\s*\(?\s*)(['"`])(\.\.?\/[^'"`?]+\.js)\2/g, (x, pre, q, url) => (w++, `${pre}${q}${tag(url)}${q}`))
   .replace(/(new URL\(')(\.\.?\/[^'?]+\.css)'/g, (x, pre, url) => (w++, `${pre}${tag(url)}'`));
+if (lstatSync(path.join(SITE, 'watch3d')).isSymbolicLink()) { console.error('watch3d/ is a link: stamp a copy, not the source'); process.exit(1); }
 for (const e of readdirSync(path.join(SITE, 'watch3d'), { recursive: true, withFileTypes: true })) {
   if (!e.isFile() || !e.name.endsWith('.js')) continue;
   const p = path.join(e.parentPath, e.name), s = readFileSync(p, 'utf8'), t = inside(s);
