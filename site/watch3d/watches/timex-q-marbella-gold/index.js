@@ -14,6 +14,7 @@
 //   back.js      everything below z 0 inside openR: the closed steel back and its engraving.
 //   bracelet.js  both halves from the case's ends to the last full links, with the centre pieces and pins.
 //   clasp.js     the closed folding clasp between them: both end pieces, cover, push buttons, folded blades.
+//   wordmark.js  TIMEX and the Q as outlines, for dial, clasp, back and crown.
 //   finish.js    the gold (made once here and handed to every part as `gold`), the lume, the colours.
 //   rooms.js     the light room the polished metal mirrors.
 import * as THREE from '../../vendor/three.module.js';
