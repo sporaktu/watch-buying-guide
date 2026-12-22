@@ -3,7 +3,7 @@
 // Each piece spans one step of the chain solved in dims.js and overlaps its neighbours. The end link is one body: two
 // brushed pads against the lugs, two long polished tongues in columns 2 and 4, three short stubs in columns 1, 3 and 5.
 //
-// The two halves have 8 and 10 links and drape differently, so each is built from its own chain, in a frame with y away from
+// The two halves have 10 and 8 links and drape differently, so each is built from its own chain, in a frame with y away from
 // the case and z toward the dial; the 6 o'clock half is then turned half a turn about the watch's axis. Everything is merged
 // by finish: brushed steel, polished steel, and the dark steel deep between the links. No canvas: node builds it too.
 import * as THREE from '../../vendor/three.module.js';
@@ -19,10 +19,10 @@ export { BAND as BRACELET };
 
 const B = BAND, P = B.pitch, mid = P / 2, HALF = B.beadLen / 2, MIDS = [-2, -1, 0, 1, 2].map(k => k * B.bead);
 const BEAD_W = B.bead / 2 - 0.035, IN = B.beadsX + 0.03;       // half a bead's own width; the edge links' inner face
-const HOLES = { 12: 2, 6: 5 };                                  // NOT IN DIMS: edge links with a pin hole, counted from the clasp (bor-2, bor-3)
-const HOLE_R = 0.55;                                            // NOT IN DIMS: 28 px at 25 px/mm on bor-3
-const EDGE_LEN = 6.06;                                          // NOT IN DIMS: BAND.edgeLen is 5.88; the links meet in a hairline (front picture), 0.1 mm apart
-const STUB_Y = 20.1;                                            // NOT IN DIMS: END.stubY is 19.2, under the bezel; the front picture shows 20.2 to 20.5
+const HOLES = { 12: B.pinned12, 6: B.pinned6 };
+const HOLE_R = 0.55;                                            // this part only: 28 px at 25 px/mm on bor-3
+const EDGE_LEN = B.edgeLen;                                     // the links meet in a hairline (front picture), 0.1 mm apart
+const STUB_Y = END.stubY;                                       // the front picture shows 20.2 to 20.5
 const FRONT_R = 1.66;                                           // the end link's front face: an arc about joint 1, in which the first links turn
 
 // ---------------------------------------------------------------------------------------------------- finish
@@ -123,7 +123,7 @@ export const disc = (x, side, y, z, r, grey, n = 20) => face(Array.from({ length
 // ---------------------------------------------------------------------------------------------------- the pieces of the band
 /** Light that reaches a height z between two links: full on both faces, little deep in the gaps. */
 const lit = (z, up, down) => 0.26 + 0.74 * Math.max(smooth((z - up + 1.7) / 1.3), smooth((0.55 - down - z) / 0.5));
-const belly = (y, half) => 0.1 * ((y - mid) / half) ** 2;       // NOT IN DIMS: a bead's wrist side is a shallow curve too, not a flat (bor-4) [E]
+const belly = (y, half) => 0.1 * ((y - mid) / half) ** 2;       // this part only: a bead's wrist side is a shallow curve too, not a flat (bor-4) [E]
 /** Polished steel between its neighbours: light on top, a broad dark line where it rolls over, light again on its upright sides. */
 const rolled = ([, , nz]) => { const u = smooth((-nz - 0.2) / 0.4); return 0.045 + 0.955 * Math.max(smooth((nz - 0.48) / 0.32), u) + 0.5 * smooth((0.12 - nz) / 0.15) * (1 - u); };
 /** The dark crescent at a bead's ends, d mm from the end nearer the case and e from the other: wide there, narrow here, the very tip bright [R]. */
@@ -150,7 +150,7 @@ const BEAD = (() => {
   const G = grid(sec.length, N + 1, at, { closed: true, flip: true, tone: rolled, grey: ([, y], i) => (i < b0 - 1 ? crescent(y - mid + HALF, mid + HALF - y) : 1), nor: (i, j) => (j === 0 ? [0, -1, 0] : j === N ? [0, 1, 0] : null) });
   return { polished: [sheet(G, 0, b0), sheet(G, b1, G.rows - 1)], brushed: [sheet(G, b0, b1)] };
 })();
-/** An edge link from the side. NOT IN DIMS: an oval, as on bor-3 and aBlogtoWatch's link sides, where PROFILE.edge has a flat top and
+/** An edge link from the side. this part only: an oval, as on bor-3 and aBlogtoWatch's link sides, where PROFILE.edge has a flat top and
  *  underside: two superellipses that meet at the ends a little above the pins. */
 const OVAL = { over: 0.2, under: 0, up: 2, down: 2.5 };
 const under = (y) => OVAL.under - (B.down + OVAL.under) * Math.max(0, 1 - Math.abs((y - mid) * 2 / EDGE_LEN) ** OVAL.down) ** (1 / OVAL.down);
@@ -236,7 +236,7 @@ function body(xs, prof, grey, { cap = 0.4, tone = null } = {}) {
 }
 // the end link's inner wall follows the case; at its corners by the lugs it rounds off, as the slot of the case does (slotR)
 const inner = (x) => { const r = 0.7, a = Math.abs(x), c = Math.max(0, a - (END.x - r)); return Math.sqrt(END.innerR ** 2 - a * a) + r - Math.sqrt(Math.max(0, r * r - c * c)); };
-const low = (y) => Math.max(underZ(y), END.underZ);             // NOT IN DIMS: END.underZ (-1) hangs below the lugs nearer the case; their undersides are flush on aBlogtoWatch's back
+const low = (y) => Math.max(underZ(y), END.underZ);             // this part only: END.underZ (-1) hangs below the lugs nearer the case; their undersides are flush on aBlogtoWatch's back
 const arcs = (n, f) => Array.from({ length: n + 1 }, (_, i) => f(Math.PI / 2 * i / n));
 
 function endLink(L) {
@@ -278,10 +278,10 @@ export function buildBracelet({ F = {}, renderer, report }) {
   const group = new THREE.Group(), S = solveBand(); group.name = 'bracelet';
   report.bracelet = bandReport(S);
   const own = steels(F, renderer), finish = { brushed: own.satin, polished: own.bead, core: F.core, gap: F.gap };
-  // the pins show on both sides; the arrows are on the 9 o'clock side of both halves and point inward (bor-3, bor-4; the three-quarter
-  // picture shows the same with the bracelet fitted the other way round)
+  // the pins show on both sides; the arrows are on the crown's side of both halves and point inward (bor-3, bor-4, and the three-quarter
+  // picture)
   for (const [name, L] of Object.entries(S.halves)) {
-    const half = new THREE.Group(), Q = halfBand(L, name, name === '6' ? 1 : -1), E = endLink(L);
+    const half = new THREE.Group(), Q = halfBand(L, name, name === '6' ? -1 : 1), E = endLink(L);
     half.name = `half ${name}`; if (name === '6') half.rotation.z = Math.PI;
     // the links drawn here are longer and rounder than the ones dims.js checks, so they are checked again: clear of each other and
     // of the end link at the angles they lie at, and still one smooth band

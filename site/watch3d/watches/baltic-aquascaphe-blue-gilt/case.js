@@ -9,7 +9,7 @@ import { lit } from './finish.js';
 import { crownB } from './glyphs.js';
 import { alike, buffer, canvasTexture, circle, laid, part } from './shapes.js';
 
-// NOT IN DIMS: all read off maker/side.png (16.65 px/mm) unless said otherwise
+// this part only: all read off maker/side.png (16.65 px/mm) unless said otherwise
 const LOW = 0.3;                                   // the flank's lower edge stands this high at 3 and runs down to the lugs' underside by y = 16
 const RING = { r: 18.72, z: 4.33, wall: 18.98, seat: 3.35 };   // the lower, wider step seen between the lugs; its seat is hidden by the end link
 const TURN = { r0: 17.75, r1: 18.7, z: -0.1 };     // the turned ring under the case, round the screwed back (maker/back.png)

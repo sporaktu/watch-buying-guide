@@ -11,7 +11,7 @@ import { BACK_TEXT as T, capsRound, fish } from './glyphs.js';
 import { alike, buffer, canvasTexture, part } from './shapes.js';
 
 const TOP = -D.backZ;
-// NOT IN DIMS: the outline of the back on maker/side.png, both ends alike: flat to 14.3, 2.04 out at the end of the brushing
+// this part only: the outline of the back on maker/side.png, both ends alike: flat to 14.3, 2.04 out at the end of the brushing
 // (backFlatR), 1.5 at 16.77, and a lip 0.66 out at the full radius. The slots end at 16.4 (maker/back.png) and are cut to 0.5.
 const ROLL = { r: 14.3, lip: 0.66 }, SLOT = { r: 16.4, half: 1.2, z: 0.5 };
 const rollZ = (r) => (r <= ROLL.r ? TOP : ROLL.lip + (TOP - ROLL.lip) * (1 - Math.min(1, (r - ROLL.r) / (D.backR - ROLL.r)) ** 2.3) ** 0.8);

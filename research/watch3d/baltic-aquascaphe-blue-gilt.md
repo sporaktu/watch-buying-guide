@@ -91,9 +91,9 @@ side; beads 1, 3 and 5 stand half a link further on.
 | Ratio or size | Value | From |
 | --- | --- | --- |
 | Edge link to edge link | 6.19 mm (73.4 px, 17 seams) | flat picture |
-| Edge links on each half | 8 at 12 o'clock, 10 at 6 | flat picture; aBlogtoWatch shows the clasp's BALTIC end toward 12 |
+| Edge links on each half | 10 at 12 o'clock, 8 at 6 | flat picture for the counts, three-quarter picture for the way round |
 | Links with a removable pin | 2 on the short half, 5 on the long one, next to the clasp | clasp picture |
-| Pins and arrows | the pins show on both edges; the arrows are on one edge, the 9 o'clock one as built here, and point inward | clasp and wrist-side pictures |
+| Pins and arrows | the pins show on both edges; the arrows are on one edge, the crown's side, and point inward | clasp and wrist-side pictures |
 | Edge link length : thickness | 5.9 : 2.9, 2.03 to 1 | clasp picture (2.01), aBlogtoWatch link sides (2.09) |
 | Gap between edge links | 0.3 mm | flat picture |
 | Bead | 2.19 wide, 5.6 long | flat picture |
@@ -115,7 +115,7 @@ side; beads 1, 3 and 5 stand half a link further on.
 **Which way round the bracelet goes.** The pictures disagree. aBlogtoWatch's photograph of a real watch (with the older clasp) has the
 clasp's BALTIC end, and so the 8-link half, at 12. Baltic's own three-quarter picture has it the other way round: there the pinned
 links start at the sixth link at 12 and at the seventh at 6, and the arrows are on the crown side. The bracelet has quick-release
-bars and fits either way. The model follows the photograph of the real watch.
+bars and fits either way. The model follows Baltic's picture, which shows the clasp sold today.
 
 **Crystal.** Height of the clear edge of `side.png` below its top, at 8, 10, 12, 13 and 14 mm from the middle: 0.12, 0.18, 0.48, 0.72
 and 1.11 mm (both sides averaged). It is nearly flat to 10 mm, then falls steeply.

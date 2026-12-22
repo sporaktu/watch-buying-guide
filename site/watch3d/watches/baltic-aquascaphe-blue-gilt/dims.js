@@ -16,7 +16,7 @@ export const D = {
   tubeR: 2.4, crownX0: 18.55, coneX: 19.45, knurlX0: 19.65, knurlX1: 21.5, crownX1: 22.25, crownFaceR: 2.9, crownDiscR: 2.53,   // [R]
   // bezel
   toothR: 19.5, notchR: 19.17, teeth: 90, toothPhase: -0.7,  // [R] phase in degrees clockwise from 12
-  toothZ0: 5.9, toothZ1: 7.33, bevelR: 19.0, bevelZ: 8.05,   // [R]
+  toothZ0: 5.96, toothZ1: 7.58, bevelR: 18.93, bevelZ: 8.33,   // [R]
   insertR1: 18.55, insertZ1: 8.53, insertR0: 15.75, insertZ0: 8.9, ringR0: 15.2, ringZ: 8.97,   // [R]
   bezelClicks: 120,                                          // [M]
   // crystal: outer skin glassZ(r) below; inside [E]
@@ -54,7 +54,7 @@ export const topZ = (x, y) => edgeZ(y) + D.topLean * Math.max(0, flankX(y) - Mat
 export const glassZ = (r) => D.glassZ0 + (D.apexZ - D.glassZ0) * (1 - Math.min(1, r / D.glassR) ** 4.9) ** 0.7;
 
 // ---- the end link: its top runs on from the lugs' inner edges and rolls down at the far end
-export const END = { x: 9.95, y1: 23.3, stubY: 19.2, underZ: -1.0, innerR: 19.02 };   // [R]
+export const END = { x: 9.95, y1: 23.3, stubY: 20.1, underZ: -1.0, innerR: 19.02 };   // [R]
 export const endTop = (y) => topZ(D.slotX, Math.min(y, 22)) - Math.max(0, y - 22) * 0.42;
 
 // ---- the beads-of-rice bracelet. Seven columns: a brushed edge link, five polished beads, a brushed edge link. The edges
@@ -62,19 +62,21 @@ export const endTop = (y) => topZ(D.slotX, Math.min(y, 22)) - Math.max(0, y - 22
 // link: piece j spans joint j to joint j + 1 and overlaps its neighbours. Piece 0 is a row B, held in the end link.
 export const BAND = {
   link: 6.19, pitch: 3.095,          // [R]
-  links12: 8, links6: 10,            // [R] edge links on each half
-  segments: 17,                      // joints of the 12 o'clock half: 2 x 8 + the row that runs in under the clasp
+  links12: 10, links6: 8,            // [R] edge links on each half, the way round of Baltic's three-quarter picture
+  pinned12: 5, pinned6: 2,           // [R] of them, counted from the clasp, held by a pin so that they can be taken out
+  segments: 21,                      // joints of the 12 o'clock half: 2 x 10 + the row that runs in under the clasp
   head: 14,                          // solved below
   claspSpan: 28.6,                   // from the last joint of one half to the last joint of the other, inside the clasp
   pin0: [21.7, 1.22], heading0: -26 * DEG,                   // [R]
   up: 1.45, down: 1.45,              // [R] 2.9 thick
-  edgeLen: 5.88, bead: 2.19, beadLen: 5.62, beadUp: 1.45, beadDown: 1.25, beadsX: 5.49,   // [R] heights [E]
+  edgeLen: 6.06, bead: 2.19, beadLen: 5.62, beadUp: 1.45, beadDown: 1.25, beadsX: 5.49,   // [R] heights [E]
   maxTurn: 17 * DEG,
 };
-/** How each half drapes: the longer 6 o'clock half swings further out, as on Baltic's front picture (33 against 36 mm). [R]/[E] */
+/** How each half drapes, fitted so that from in front it reaches about as far as on Baltic's picture (31.6 mm at 12, 34.5 at 6) with
+ *  the clasp level: 34.1 and 35.0. [E] */
 export const SHAPE = {
-  12: { peak: 0.24, spread: 0.16, second: 0.3, peak2: 0.86, spread2: 0.14, base: 0.34 },
-  6: { peak: 0.38, spread: 0.25, second: 0.35, peak2: 0.86, spread2: 0.14, base: 0.34 },
+  6: { peak: 0.32, spread: 0.16, second: 0.3, peak2: 0.86, spread2: 0.14, base: 0.5 },
+  12: { peak: 0.3, spread: 0.28, second: 0.35, peak2: 0.86, spread2: 0.14, base: 0.5 },
 };
 /** The name the loop check looks for. */
 export const BRACELET = BAND;
@@ -98,7 +100,7 @@ let solved = null;
 /**
  * Both halves: { halves: { 12: L, 6: L }, clasp: { y, z }, failures, summary }. Each L is in its own (y, z) frame with y away
  * from the case; the 6 o'clock half is drawn turned half a turn about the watch's axis. The clasp's share between the
- * halves is found so that both reach it at the same height: it lies level, off the middle toward 12 (8 links against 10).
+ * halves is found so that both reach it at the same height: it lies level, off the middle toward 6 (8 links against 10).
  */
 export function solveBand(over = {}) {
   if (solved && !Object.keys(over).length) return solved;

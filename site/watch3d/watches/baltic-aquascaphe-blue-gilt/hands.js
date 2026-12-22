@@ -10,7 +10,7 @@ const BEAT = 8;                       // 28,800 an hour: eight steps of the seco
 const T = { hour: 0.13, minute: 0.13, seconds: 0.11 }, SUNK = 0.045;   // [E]
 const LUME = '#ae997c';               // painted so that it shows (199,172,133), as on Baltic's picture (dial.js, PAINT)
 // [R] front-beads-of-rice at 26.85 px/mm, each hand turned upright and its edges read at half brightness, mm from the middle.
-// NOT IN DIMS: the widths. The hour hand is 1.46 wide and the minute hand 1.26 (the brief has 1.17 and 1.05).
+// The hour hand is 1.46 wide and the minute hand 1.26.
 const HOUR = { tip: 9.12, half: 0.73, shoulder: 7.42, base: 1.72, neck: 0.5, hub: 1.23, lume: [0.48, 1.68, 7.36] };
 const MINUTE = { tip: 12.9, half: 0.63, shoulder: 10.42, base: 1.52, neck: 0.45, hub: 1.03, lume: [0.37, 1.74, 10.36] };
 const SECONDS = { tip: 13.4, stem: [0.1, 0.115, 0.125], dot: 7.86, ring: 0.72, lume: 0.565, hub: 0.67, tail: -3.37, disc: 0.43 };

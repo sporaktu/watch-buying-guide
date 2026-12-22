@@ -49,7 +49,7 @@ bracelet and clasp. Runners (Claude Haiku) searched, downloaded and took the bas
   reflections in the insert's two edges, the brushed crystal seat, the black inner wall, and the domed crystal.
 - **Dial and hands** (`dial.js`, `hands.js`): sunray plate, printed minute ring and text, eight gilt cups with raised lume, 3, 6 and 9
   cut through the plate to a lume plate below, the lume 12; bevelled steel hands with sunk lume.
-- **Bracelet** (`bracelet.js`): 8 brushed edge links on each side toward 12 and 10 toward 6, five columns of polished beads, end
+- **Bracelet** (`bracelet.js`): 10 brushed edge links on each side toward 12 and 8 toward 6, five columns of polished beads, end
   links with pads, tongues and stubs, dark cores and small posts behind the gaps, pin holes and arrows on the removable links,
   quick-release bars.
 - **Clasp** (`clasp.js`): bowed cover with polished bevels and BALTIC cut in it, six adjusting holes, push-buttons, hinge piece,
@@ -63,10 +63,10 @@ Only the beads-of-rice bracelet. Baltic also sells the watch on a rubber strap (
 
 | Part | Material | Glow, as given to the kit | Strength | Source |
 |---|---|---|---|---|
-| 12, dots, 3/6/9, hands | `F.lume` | `#7fca70` | 0.36 | Baltic's night picture of this watch |
-| Bezel triangle, dots, figures | `F.lumeBezel` | `#7fca70` | 0.36 | the same picture |
+| 12, dots, 3/6/9, hands | `F.lume` | `#7fca79` | 0.36 | Baltic's night picture of this watch |
+| Bezel triangle, dots, figures | `F.lumeBezel` | `#7fca79` | 0.36 | the same picture |
 
-The kit's glow adds light and yellow to the colour it is given; `#7fca70` comes out as (121,215,106), Baltic's own middle value.
+The kit's glow adds light and yellow to the colour it is given; `#7fca79` comes out near Baltic's own middle value (see Measures).
 The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on the watch or here.
 
 ## Tricks, stated
@@ -90,11 +90,11 @@ The printed gilt (BALTIC, AQUASCAPHE 200M, the minute ring) does not glow, on th
 
 - **Depths under the crystal**: the lume plate 0.38 mm under the dial's face, the height of the hands, the crystal's inner face.
 - **Bracelet**: the heights of the beads, the shallow curve of their wrist side, and how each half drapes. From the front the 12 o'clock
-  half reaches about 2 mm further out than on Baltic's picture.
+  half reaches about 2.5 mm further out than on Baltic's picture. A drape that reaches less would not leave the clasp level.
 - **Clasp**: its bow, the walls' thickness, and all of the inside (blades, barrel, catch). No picture shows it open.
 - **Case**: the edge breaks' widths, and the seat behind the end links.
-- **Which way round the bracelet goes**: here the 8-link half and the clasp's BALTIC end are at 12, as on aBlogtoWatch's photograph of a
-  real watch. On Baltic's own three-quarter picture it is fitted the other way round. It has quick-release bars and fits both ways.
+- **Which way round the bracelet goes**: here the 10-link half is at 12 and the clasp's BALTIC end toward 6, as on Baltic's own
+  three-quarter picture. aBlogtoWatch photographed a watch, with the older clasp, whose BALTIC end is at 12. It has quick-release bars and fits both ways.
 
 ## Known faults
 
@@ -121,6 +121,6 @@ Against Baltic's own pictures, each brought to one scale:
 | Dial blue at 95 points, front, original light | 6 of 255 off in the middle case, 14 at nine in ten, 26 at most |
 | Insert blue, the same way | 2, 8 and 9 of 255 |
 | Night glow inside the shapes: Baltic's picture (129,224,115) | GLOWGLOW |
-| Counts: links on each half, bezel teeth, crown teeth | 8 and 10, 90, 31: the same |
+| Counts: links on each half, bezel teeth, crown teeth | 10 and 8, 90, 31: the same |
 
-The bracelet is 146.2 mm round. No joint bends more than 13 degrees.
+The bracelet is 146.2 mm round. No joint bends more than 14.3 degrees.

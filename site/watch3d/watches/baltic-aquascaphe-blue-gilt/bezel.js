@@ -12,10 +12,10 @@ import { bezelFigures } from './glyphs.js';
 import { drawnLight, glsl, grained, raised, traced } from './dial.js';
 import { alike, buffer, circle, part } from './shapes.js';
 
-// NOT IN DIMS: the ring's section, read off the clear edge of side.png (16.65 px/mm, z = 0 at y 1038). It stands at 19.5 from
-// z 5.95 up to 7.6 (dims: 5.9 to 7.33), leans in to 18.95 at 8.3 (dims: 19.0 at 8.05), then runs on nearly flat to the insert;
+// The ring's section, read off the clear edge of side.png (16.65 px/mm, z = 0 at y 1038). It stands at 19.5 from
+// z 5.95 up to 7.6, leans in to 18.95 at 8.3, then runs on nearly flat to the insert;
 // below, it falls in to 18.6 at 5.4.
-const EDGE = { z0: 5.96, z1: 7.58, inR: 18.93, inZ: 8.33, footR: 18.62, footZ: 5.36 };
+const EDGE = { z0: D.toothZ0, z1: D.toothZ1, inR: D.bevelR, inZ: D.bevelZ, footR: 18.62, footZ: 5.36 };
 const TOOTH = { land: 0.8, round: 0.89, base: 1.14 };      // half widths in degrees; a tooth every 4 [R]
 // the insert's face between its two ground edges
 const FACE = { r1: 18.4, z1: 8.55, r0: 15.98, z0: 8.88 };

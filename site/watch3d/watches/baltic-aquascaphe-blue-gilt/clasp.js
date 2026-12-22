@@ -1,7 +1,7 @@
 // The folding clasp, closed: a bowed cover with a brushed middle between two polished bevels and a rounded tongue at the end
-// toward 12, brushed side walls with six spring-bar holes, a push-button and a pin each, the hinge piece at the 12 o'clock
+// of the shorter half (at 6), brushed side walls with six spring-bar holes, a push-button and a pin each, the hinge piece at that same
 // end, and on the wrist side the folded blades with their barrel and catch (plain steel: no picture shows them) [E].
-// Drawn as one reads it from below the wrist: x to the right, y toward 12, z away from the wrist, 0 on the line through the
+// Drawn as one reads it from below the wrist: x to the right, y toward the tongue, z away from the wrist, 0 on the line through the
 // joints. The whole clasp follows the wrist: bow(y) is added to every height, so heights below are given as if it were flat.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE as T, merge, planarUV, roundPoly } from '../../kit/geo.js';
@@ -14,13 +14,13 @@ import { canvasTexture, laid, part } from './shapes.js';
 
 const E = C.len / 2, X = C.width / 2, MID = C.middle / 2, UP = C.up, WALL = UP - 1.1, INX = X - 0.92;
 const bow = (y) => (E * E - y * y) / (2 * C.bowR), up = (p) => p.map(([y, z, ...r]) => [y, z + bow(y), ...r]);
-const HOLE = { r: 0.48, y0: -14.3, step: 2.4, z: -0.36 };       // NOT IN DIMS: 26 px across at 27.4 px/mm; the row starts at the band's last joint; 2.4 apart so that the
+const HOLE = { r: 0.48, y0: -14.3, step: 2.4, z: -0.36 };       // this part only: 26 px across at 27.4 px/mm; the row starts at the band's last joint; 2.4 apart so that the
                                                                 // sixth hole stands as far from the push-button as on bor-2 and bor-3 (2.2 leaves it 1 mm too far off)
 const BTN = { y: E - 12.1, half: 5.65 / 2, out: 1.4 };          // from the flat picture
-const PIN = [9.2, -1.25], HINGE = [13.3, -1.45];                // NOT IN DIMS: the two pins by the hinge, read off bor-3
+const PIN = [9.2, -1.25], HINGE = [13.3, -1.45];                // this part only: the two pins by the hinge, read off bor-3
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
-// the cover's outer skin across the band, its inner skin, and how far it runs toward 12
+// the cover's outer skin across the band, its inner skin, and how far it runs toward the tongue
 const outZ = (x) => { const a = Math.abs(x), d = a - MID; return d <= 0 ? UP - 0.03 * (a / MID) ** 2 : UP - 0.17 - 0.14 * d - 0.062 * d * d; };
 const inZ = (x) => { const a = Math.abs(x); return UP - 0.7 - 0.42 * Math.max(0, (a - 7) / (INX - 7)); };
 const endY = (x) => { const a = Math.abs(x), R = (5.6 ** 2 + 1.75 ** 2) / 3.5, y = a < 5.6 ? 1.75 - R + Math.sqrt(R * R - a * a) : -1; return E + 0.15 + 0.5 * (y + Math.sqrt(y * y + 0.03)); };
@@ -92,7 +92,7 @@ function inside(S) {
 
 export function buildClasp({ M, F, renderer, report }) {
   const group = new THREE.Group(), K = solveBand().clasp, S = { satin: [], bevel: [], edge: [], core: [], gap: [] }; group.name = 'clasp';
-  group.rotation.y = Math.PI; group.position.set(0, K.y, K.z);
+  group.rotation.x = Math.PI; group.position.set(0, K.y, K.z);
 
   // the cover: middle, bevels, inner skin, the two ends
   const wide = (n, a, b) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n), mid = [[-MID, UP - 0.36], [-MID + 0.015, UP - 0.09], [-MID + 0.07, UP - 0.035], ...wide(28, -MID + 0.15, MID - 0.15).map(x => [x, outZ(x)]), [MID - 0.07, UP - 0.035], [MID - 0.015, UP - 0.09], [MID, UP - 0.36]];
