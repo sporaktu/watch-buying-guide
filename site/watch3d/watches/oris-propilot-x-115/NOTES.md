@@ -30,6 +30,7 @@ place in space, good to about 0.2 mm ([R3] in `dims.js`). The plan of the clasp 
 - Flange with 60 slots that slope down to the dial. Front crystal domed inside and out.
 - Bracelet: facetted end links, a U-shaped first link round the first middle bar, nine pairs of outer bars and nine middle
   bars a half, slotted screws in the sides of the first and the last four. Outer bars slope down to the outside.
+- End links: on the inside the slot for the spring bar at each side, with the bar in it, and 7759 stamped twice.
 - Clasp, closed: the LIFT cover, two bevelled rails, the cross piece, the long blade with its window and its arch.
 
 ## Bracelet
@@ -42,3 +43,32 @@ pitch to width at the lugs 0.35, middle row 0.62 of the width there and 0.59 at 
 
 Press and hold the crown to wind: the crown turns, the power reserve hand climbs from where it stands to 10, and the spring
 closes. The spring runs down at the real rate. The small seconds runs in six steps a second (21,600 an hour).
+
+## Wording on the watch
+
+| Where | Text |
+|---|---|
+| Dial | ORIS at 12; BIG CROWN / PROPILOT X over the 6; SWISS and MADE either side of the 6 |
+| Power reserve | 10 9 8 7 6 5 4 3 2 1 0 and 10 DAYS |
+| Crown | ORIS |
+| Bridges | ORIS CAL. 115 / THIRTY-EIGHT (38) JEWELS; POWER RESERVE 10 DAYS; SWISS MADE; PAT. CH702847; SN. 0524 |
+| Back ring | ORIS · SWISS; 7759; TITANIUM; WR 10BAR/100M; SAPPHIRE CRYSTAL |
+| End links, inside | 7759, twice on each |
+| Clasp | LIFT |
+
+SN. 0524 is the calibre on the maker's own picture. That watch's number on the back ring can't be read, so its place stays
+empty. Part of a number shows on the clasp's blade in one picture and does not fit the reference, so the blade is plain.
+
+## Straps
+
+Titanium bracelet only. The same head is sold on black perforated leather (Set5). It is not built: no picture shows that
+strap's clasp or its inside, and both would have to be made up.
+
+## Tricks, stated
+
+- `shade.js`: the stage lights a surface as if it stood free, so wheels 6 mm down came out as bright as the dial. After all
+  parts are built, two height maps of the calibre (front and back) give each surface the share of light that reaches it. It
+  is worked out once, when the watch loads; turning wheels take the mean over a turn. The hands throw no shade in it.
+- `solid.js`: the normals of flat brushed facets lean outward by up to 3 degrees, so a sheen runs across them.
+- The slots in the end links are dark patches with a round bar just showing, not holes.
+- Behind the seams of the bracelet lies a thin dark core.
