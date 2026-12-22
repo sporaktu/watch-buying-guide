@@ -5,7 +5,8 @@ Read on 2026-12-22. Marks: **[M]** the maker's, **[P]** press or a shop, **[R]**
 
 ## Access
 - timex.com: the catalogue feed (`/products.json`, 837 products) and the pictures were read. The product page itself, as a
-  page and as data, answered 429 (too many requests) on every try, so Timex's own specification table was not read.
+  page and as data, answered 429 (too many requests) on every try, so Timex's own specification table was not read. Five more tries ten minutes apart
+  on 2026-12-22 gave 429 four times and then 403 (16:36), and were stopped there.
 - timex.co.uk and Ormoda: 429 as well. No browser that hides what it is was used.
 - No independent review of the 34 mm size was found; the press wrote about the 40.5 mm.
 

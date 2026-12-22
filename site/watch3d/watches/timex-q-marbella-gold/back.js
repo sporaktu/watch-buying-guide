@@ -120,6 +120,7 @@ export async function buildBack({ M, renderer, gold }) {
   pale.envMap = gold.steel.envMap;                            // the light room: the studio is dark below
   pale.color.set(0xffffff);                                   // [R] near white in w5.png, so it also gets a floor of light
   pale.emissive.set(0xffffff); pale.emissiveMap = map; pale.emissiveIntensity = GLOW;
+  pale.userData = { ...pale.userData, sparkle: { room: 'soft', strength: 0.3 } };   // the display case's lamps burnt the engraving out
   add('back field', planarUV(lathe([[[D.backFieldR - GROOVE, TOP], [7, TOP], [0.001, TOP]]], { segs: 128 }), D.backFieldR), pale, true);
 
   group.rotation.y = Math.PI;

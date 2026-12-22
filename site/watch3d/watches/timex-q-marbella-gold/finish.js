@@ -52,6 +52,7 @@ export function litGold(from, floor = BRUSHED_FLOOR) {
   if (!from) return from;            // tools/watch3d-loopcheck.mjs builds the bracelet without materials
   const m = from.clone();
   m.color.set(GOLD); m.vertexColors = true;
+  m.userData = { ...m.userData, sparkle: { room: 'sharp', strength: 0.58 } };   // the display case's lamps washed the gold out at the kit's 0.8
   m.emissive.set(GOLD); m.emissiveIntensity = floor; m.emissiveMap = m.map;
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
