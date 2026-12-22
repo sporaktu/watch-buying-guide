@@ -28,6 +28,8 @@ const GLSL = `
  * bands. This room is a light tent, darker behind the watch and low down, nowhere black.
  *   flank: one soft dark window beside the crown and beside 9, off-centre, with a paler edge: the slab reads as a mirror.
  *   link:  slanting light and dark bands round the watch, so each link's side shows a pale part and a dark part.
+ *   dome:  one soft light above and in front, for the rivet heads: a dome mirrors a whole room at once, and showed the link
+ *          room's bands as a pinwheel.
  */
 const LIGHTS = {
   flank: `${GLSL}
@@ -43,6 +45,11 @@ const LIGHTS = {
   float light( vec3 d ) {
     float u = fract( atan( d.z, d.y ) / 1.04719755 + 0.62 * d.x + 6.3 );
     return 0.2 + 0.75 * easeIn( 0.02, 0.12, u ) * ( 1.0 - 0.35 * easeIn( 0.12, 0.6, u ) ) * ( 1.0 - easeIn( 0.62, 0.84, u ) );
+  }`,
+  dome: `${GLSL}
+  float light( vec3 d ) {
+    float up = dot( d, normalize( vec3( 0.0, 0.45, 0.9 ) ) );
+    return 0.3 + 0.22 * easeIn( -0.6, 0.5, up ) + 0.75 * easeIn( 0.45, 0.8, up );
   }`,
 };
 
@@ -102,7 +109,7 @@ function satin(M) {
 /** The materials. renderer may be missing (node): then the polished steels mirror the studio like the kit's. */
 export function makeFinish(M, renderer) {
   satin(M);
-  const F = {}, rooms = renderer ? { flank: makeRoom(renderer, LIGHTS.flank), link: makeRoom(renderer, LIGHTS.link) } : {};
+  const F = {}, rooms = renderer ? { flank: makeRoom(renderer, LIGHTS.flank), link: makeRoom(renderer, LIGHTS.link), dome: makeRoom(renderer, LIGHTS.dome) } : {};
   const steel = (base, room, roughness) => {
     const m = rooms[room] ? new LitSteel().copy(base) : base.clone();
     if (rooms[room]) { m.light = LIGHTS[room]; m.envMap = m.own = rooms[room].texture; m.envMapIntensity = 1; }
@@ -115,7 +122,7 @@ export function makeFinish(M, renderer) {
   F.link = steel(M.polishedAO, 'link', 0.06);       // polished sides and rivets of bracelet and clasp (needs a color attribute)
   // Rivet heads: polished, but the display case's forty lamps in a dome this small read as glitter, where every photograph has
   // one soft highlight. So they mirror the case's blurred room (needs a color attribute).
-  F.rivet = steel(M.polishedAO, 'link', 0.15);
+  F.rivet = steel(M.polishedAO, 'dome', 0.15);
   F.rivet.userData.sparkle = { room: 'soft', strength: 1.5 };
   // The opaline dial: matt silver-white with the finest sparkle of grain. room 'soft', strength 1: the display case gives matt
   // parts only 0.56 of its room, and a pale dial goes tan there.
