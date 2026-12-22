@@ -74,11 +74,13 @@ export async function build({ M, renderer, frozen = false }) {
   // while the bezel turns under them. The stage tells a watch only that a part was pressed, not where the pointer is, so
   // the pointer is followed here while the edge is held.
   const canvas = renderer.domElement;
+  report.bezel = { clicks: 0 };   // minutes turned, anticlockwise positive: for the behaviour check
   let clicks = 0, shown = 0, cam = null, grab = null;
   const tick = (date, dt, camera) => {
     if (camera) cam = camera;
     for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera);
     const target = clicks * CLICK;
+    report.bezel.clicks = clicks;
     shown = frozen ? target : shown + (target - shown) * Math.min(1, dt * 18);
     if (built.bezel) built.bezel.ring.rotation.z = shown;
   };

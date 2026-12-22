@@ -307,7 +307,10 @@ export async function buildDial({ M, F, renderer, report }) {
   if (report && FRAME.x[0] + FRAME.line > day[0] - slope + 0.03) report.warnings.push('dial: the bevel of the day opening cuts its printed frame');
   return {
     group,
-    tick: (now) => discs.paint(now.getDay(), now.getDate()),
+    tick: (now) => {
+      discs.paint(now.getDay(), now.getDate());
+      if (report) report.date = `${DAYS[now.getDay()]} ${now.getDate()}`;
+    },
     dispose: () => { map.dispose(); discs.t.dispose(); },
   };
 }
