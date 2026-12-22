@@ -9,7 +9,7 @@ import { BRUSH_TILE } from '../../kit/geo.js';
 
 /** Colours read off the pictures, sRGB: medians of evenly lit areas (research/watch3d/oris-propilot-x-115.md). */
 export const COL = {
-  ti: 0xa3a19e,         // brushed titanium of case and bracelet: (146,143,139) to (208,208,208) on the maker's pictures
+  ti: 0x9fa0a1,         // brushed titanium of case and bracelet: (146,143,139) to (208,208,208) on the maker's pictures
   dial: 0x5a5a5d,       // the blasted, dark grey dial plate: (86..123) on every picture, a trace of violet in warm light
   flange: 0x646466,     // the sloped ring round it, the same finish a little lighter
   bridge: 0xb3b2ae,     // blasted bridges of the calibre: (172,170,165) to (197,197,197)
@@ -29,7 +29,7 @@ export function makeFinish(M) {
   F.tiAO = satinAO; F.tiAO.color.set(COL.ti); F.tiAO.roughness = 0.44;  // the same with darkened corners in the vertex colours
   F.tooth = tooth;
   // the narrow bevels along edges: the same metal cut smooth, so they draw a bright line without being a mirror
-  F.edge = new THREE.MeshPhysicalMaterial({ color: 0xbab8b5, metalness: 1, roughness: 0.24 });
+  F.edge = new THREE.MeshPhysicalMaterial({ color: 0xb7b8b8, metalness: 1, roughness: 0.24 });
   F.tiBlast = blasted; F.tiBlast.color.set(0x8a8783);                   // grounds of engravings, crown's end face, notches
   const pits = (color, metalness, roughness, depth) => new THREE.MeshPhysicalMaterial({ color, metalness, roughness, normalMap: tooth, normalScale: new THREE.Vector2(depth, depth) });
   F.dial = pits(COL.dial, 0.55, 0.6, 0.55);

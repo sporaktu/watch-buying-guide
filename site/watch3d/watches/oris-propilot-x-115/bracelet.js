@@ -3,7 +3,7 @@
 // the case and turns about a pin inside its neighbour's round end, so the band stays smooth when it bends (band.js).
 // The 12 half is built; the 6 half is the same turned half round, as on the real watch.
 import * as THREE from '../../vendor/three.module.js';
-import { merge, DEG } from '../../kit/geo.js';
+import { merge, DEG, BRUSH_TILE } from '../../kit/geo.js';
 import { reportLoop } from '../../kit/loop.js';
 import { linkBends } from '../../kit/knuckle.js';
 import { polyGap } from '../../kit/link.js';
@@ -41,7 +41,13 @@ function endLink(F) {
   const SEVEN = [[[0, 1], [0.56, 1], [0.2, 0]]], FIVE = [[[0.54, 1], [0.06, 1], [0.03, 0.56], [0.36, 0.6], [0.55, 0.44], [0.55, 0.2], [0.38, 0], [0, 0.04]]], NINE = [[[0.08, 0], [0.38, 0.06], [0.56, 0.42], [0.56, 0.78], [0.4, 1], [0.16, 1], [0, 0.8], [0, 0.6], [0.16, 0.42], [0.4, 0.42], [0.56, 0.6]]];
   const stamp = [SEVEN, SEVEN, FIVE, NINE].flatMap((c, i) => c.map(l => l.map(([a, b]) => [(a + i * 0.72 - 1.36) * 0.76, (b - 0.5) * 0.86])));
   const marks = [6.95, -6.95].map(x => strokes(stamp, 0.11, (a, b) => under(x + b, 23.78 + a, 0.014)));
-  return [new THREE.Mesh(s.face, F.ti), new THREE.Mesh(s.edge, F.edge), new THREE.Mesh(gap, F.gap), new THREE.Mesh(merge(bar), F.steelDark), new THREE.Mesh(merge(marks), F.laserEdge)];
+  // the blasted ledge under the bezel: it shows as two dark corners beside the round bezel, as on the maker's front picture
+  const z = D.bezelLowZ - 0.022, u = cr.map((v, i) => v - top[i]), w = cs.map((v, i) => v - top[i]), nx = u[1] * w[2] - u[2] * w[1], ny = u[2] * w[0] - u[0] * w[2], nz = u[0] * w[1] - u[1] * w[0];
+  const k = (z - top[2]) / u[2], c0 = [top[0] + k * u[0], top[1] + k * u[1]], c1 = [D.endHalf - 0.02, top[1] + (nz * (top[2] - z) - nx * (D.endHalf - 0.02 - top[0])) / ny];
+  const flat = [[c1[0], 18], c1, c0, [-c0[0], c0[1]], [-c1[0], c1[1]], [-c1[0], 18]], ledge = [], luv = [];
+  for (let i = 1; i + 1 < flat.length; i++) for (const p of [flat[0], flat[i], flat[i + 1]]) { ledge.push(p[0], p[1], z); luv.push(p[0] / BRUSH_TILE, p[1] / BRUSH_TILE); }
+  const shelf = new THREE.BufferGeometry(); shelf.setAttribute('position', new THREE.Float32BufferAttribute(ledge, 3)); shelf.setAttribute('uv', new THREE.Float32BufferAttribute(luv, 2)); shelf.computeVertexNormals();
+  return [new THREE.Mesh(s.face, F.ti), new THREE.Mesh(s.edge, F.edge), new THREE.Mesh(shelf, F.tiBlast), new THREE.Mesh(gap, F.gap), new THREE.Mesh(merge(bar), F.steelDark), new THREE.Mesh(merge(marks), F.laserEdge)];
 }
 
 export function buildBracelet({ F = {}, report }) {
