@@ -71,6 +71,18 @@ export async function build({ M, renderer, frozen = false }) {
   }
   report.parts = Object.keys(built);
 
+  // The flat dial (site/watch3d/flat.js) cuts the head out as a circle as wide as the case is at 9 o'clock. This case is longer than
+  // it is wide, and that circle would take its corners off. So where the clock is pinned, as it is there, the head carries one
+  // triangle without area, which draws nothing, as far out at 9 o'clock as the tips of the lugs are from the middle.
+  if (frozen && built.case) {
+    const far = new THREE.BufferGeometry(), at = [-Math.hypot(D.lugTipX, D.lugTipY) - 0.1, 0, D.ringZ - 1];
+    far.setAttribute('position', new THREE.Float32BufferAttribute([...at, ...at, ...at], 3));
+    far.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+    const mark = new THREE.Mesh(far, F.dark);
+    mark.name = 'how far the flat dial reaches';
+    built.case.group.add(mark);
+  }
+
   const tick = (date, dt, camera) => { for (const part of Object.values(built)) if (part.tick) part.tick(date, dt, camera); };
   // The stage frees what hangs in the group; a part frees what it keeps outside it, and this watch's own materials go here.
   const dispose = () => {

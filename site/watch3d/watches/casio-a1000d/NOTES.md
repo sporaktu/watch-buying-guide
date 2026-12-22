@@ -70,6 +70,9 @@ opt-in rule for it: a child of `hands` with `userData.shown` is drawn only when 
 `segments.js` holds the one table that lights the segments in 3D and writes those rules, and `checkSegments()` reads back every
 hour, minute, second, date and day from them.
 
+The flat dial is cut out as a circle as wide as the case is at 9 o'clock. This case is longer than it is wide, so the frozen build
+carries one triangle without area at the radius of the lug tips (`index.js`), and the whole head shows.
+
 Other watches are not touched by it. The Explorer's still was baked twice from the same tree, once with `main`'s own three files and
 once with this branch's: the same bytes. Both differ from the committed `explorer.webp`, which is older than the kit's present steel, so
 that difference is not this change's.
@@ -105,3 +108,33 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 ## Light
 
 `about.light` is unchanged.
+
+## Estimates
+
+- **Heights.** Casio gives 7.3 mm over all. How it splits into back, mid-case, bezel and glass was read off one side picture that is
+  not quite square to the case: each height is good to about 0.2 mm.
+- **The glass:** 1 mm thick, 0.15 above the ring. The mother-of-pearl, the window's frame and the display under it: up to 0.3 out.
+- **The bracelet's underside, the clasp's blades and hinge:** sizes from two photographs taken at an angle, good to about 0.3 mm.
+- **The bracelet's width at the clasp** (15.5) and the thickness of a link (2.1): about 0.3.
+- **Links.** 12 and 11 whole outer links were counted on the watch as sold; two are taken out of each half here, as for a wrist.
+- **The light** stays on 1.5 seconds; the manual gives no time. The alarm's factory setting is taken as 12:00 PM.
+- **The day's letters** SU, SA, FR and MO follow photographs. TU, WE and TH, the T's and the W's, are worked out from the same
+  segments, and may differ a little on the real display.
+- **The colour of the night view** follows Casio's word "White" and a cool white LED.
+
+## Known faults
+
+- No side-on photograph of the bracelet was found. Its side view was compared with Helveti's two pictures at an angle.
+- On the front view the right-hand guards show grey with a white line, where Casio's picture has them nearly white: the kit's studio has
+  no light there.
+- The satin on the guards is a little coarser than in the photographs.
+- A pressed button's head sinks 0.05 to 0.15 mm into the floor of its notch, and the round recess milled about each button is left out.
+- The drawn dial in `site/dials.js`, which readers see only if the still cannot load or takes longer than 0.4 seconds, shows the
+  display without digits, because the drawing code can only turn hands.
+- With reduced motion set, the flat dial leaves the seconds out, as it leaves out other watches' seconds hands.
+
+## Not done
+
+- No other strap: the bracelet is the only one sold with it.
+- The time and alarm cannot be set. The hourly signal and the alarm make no sound.
+
