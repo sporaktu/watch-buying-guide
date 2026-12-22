@@ -23,8 +23,8 @@ export const STRAP = {
   marginTop: 1.15,     // [E] the stitched margin's outer face, above the curve...
   under: 1.1,          // [E] ...and the lining's, below it
   endTop: 0.9, endUnder: 0.9,           // [E] the same at the buckle
-  pad: 1.3,            // [E] how far the padding swells above the margin...
-  padIn: 9, padFlat: 24, padOut: 50,    // [E] ...reached here, held to here, gone here
+  pad: 1.1,            // [E] how far the padding swells above the margin...
+  padIn: 15, padFlat: 26, padOut: 54,    // [E] ...reached here, held to here, gone here
   padMargin: 2.9, padShoulder: 3.4,     // [R] the flat margin, and the shoulder up to the padding
   short: 68, long: 115,                 // [E]
   tip: 17,             // [R] the long piece narrows to a rounded point over this length

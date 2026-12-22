@@ -11,7 +11,7 @@ import * as THREE from '../../vendor/three.module.js';
 /** Colours sampled off Sinn's own pictures (medians of lit areas), sRGB; research/watch3d/sinn-903-jubilaeum.md. */
 export const COL = {
   tiPolished: 0xbdb7ad,   // links (218,216,211) lit: a mirror, a little darker and warmer than steel's
-  tiSatin: 0xb0aaa0,      // links (207,201,191), flank (243,240,234) in full light
+  tiSatin: 0xb4aa9b,      // links (207,201,191), flank (243,240,234) in full light
   tiBlast: 0x8d8880,
   ring: 0xb2aea6,         // slide-rule ring (165,164,160) in even light
   dial: 0x1d3a66,         // sunburst from (51,72,103) through (68,102,150)

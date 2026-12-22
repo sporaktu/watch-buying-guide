@@ -9,7 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { solveStrap, strapFaces, strapWidth, longHalf } from './strapband.js';
 
-const TAN = [157, 101, 58], TAN_DEEP = [118, 70, 36];        // [R] box picture: (164,115,78) in the light, (139,88,49) out of it
+const TAN = [142, 95, 60], TAN_DEEP = [112, 71, 42];        // [R] box picture: (164,115,78) in the light, (139,88,49) out of it
 const THREAD = 0xe6dccb, EDGE = 0x1d1815, LINING = 0x9c7248;  // [R] cream thread, dark edge paint; [E] the lining
 const EDGE_R = 0.35, FOLD_IN = 6, FLAP = 8;                   // [E] edge rounding; the rise to the fold; the flap folded back
 const MAP = { w: 4096, h: 1536, s0: -4, len: 122, half: 11.4 };   // two strips, short piece above, long below

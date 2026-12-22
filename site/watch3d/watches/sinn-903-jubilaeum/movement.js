@@ -34,19 +34,22 @@ export function buildMovement({ M, F, chrono, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'movement';
   const K = makeFinishes(M);
-  // --- the finishes. Palladium-plated bridges: a grey a little warmer than rhodium.
-  const PLATED = 0xd6d4cf;
-  const perlage = K.perlage({ pitch: 1.02, spot: 0.98, color: PLATED, dish: 0.2 });
+  // --- the finishes. Palladium-plated bridges: a warm grey. The tones are set by the pictures they give, not by the metal's
+  // own colour: the room behind the watch is bluer than Sinn's studio, and a neutral grey comes out blue in it.
+  const PLATED = 0xdcd4c5;
+  const perlage = K.perlage({ pitch: 1.02, spot: 0.98, color: PLATED, dish: 0.15, relief: 0.05, tone: 0.12 });
   const deck = K.stripes({ width: STRIPE, angle: 90 * DEG, dish: 0.16, color: PLATED, centre: [1, 0], relief: 0.06, tone: 0.14 });
-  const satinA = K.brushed({ angle: 62 * DEG, color: 0xd2d0cb }), satinB = K.brushed({ angle: 38 * DEG, color: 0xd2d0cb });
-  const grain = K.grain({ color: 0xaaa7a2, ownCentre: true, relief: 0.03, tone: 0.06 });
-  const matt = new THREE.MeshStandardMaterial({ color: 0x8f8c87, metalness: 1, roughness: 0.5 });        // sandblasted steel levers
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0xa09d98, metalness: 1, roughness: 0.46 });
-  const steel = F.rhodium, gilt = K.grain({ color: 0xdcb15c, ownCentre: true, roughness: 0.3, relief: 0.04, tone: 0.08 });
+  const satinA = K.brushed({ angle: 62 * DEG, color: 0xd8d0c2 }), satinB = K.brushed({ angle: 38 * DEG, color: 0xd8d0c2 });
+  const grain = K.grain({ color: 0xb0a89b, ownCentre: true, relief: 0.03, tone: 0.06 });
+  const matt = new THREE.MeshStandardMaterial({ color: 0x958e83, metalness: 1, roughness: 0.5 });        // sandblasted steel levers
+  const floorMat = new THREE.MeshStandardMaterial({ color: 0xa69e92, metalness: 1, roughness: 0.46 });
+  const steel = F.rhodium.clone(); steel.color.set(0xd2cabc);
+  const ruby = K.ruby.clone(); ruby.color.set(0x92003a); ruby.emissive.set(0x5e0634);                    // [R] (150,20,80): more purple than the kit's
+  const gilt = K.grain({ color: 0xdcb15c, ownCentre: true, roughness: 0.3, relief: 0.04, tone: 0.08 });
   const copper = new THREE.MeshPhysicalMaterial({ color: 0xb67d3c, metalness: 1, roughness: 0.3 });
   const goldRim = new THREE.MeshPhysicalMaterial({ color: 0xe3bd72, metalness: 1, roughness: 0.14 });
   const L = { perlage: [], satinA: [], satinB: [], matt: [], floor: [], steel: [], gilt: [], blued: [], ruby: [], gold: [], dark: [], grain: [] };
-  const MAT = { perlage, satinA, satinB, matt, floor: floorMat, steel, gilt, blued: F.blued, ruby: K.ruby, gold: F.gold, dark: F.dark, grain };
+  const MAT = { perlage, satinA, satinB, matt, floor: floorMat, steel, gilt, blued: F.blued, ruby, gold: F.gold, dark: F.dark, grain };
   const at = { grain: true, gilt: true };                 // finishes laid out round each part's own centre
   const put = (key, g, c = [0, 0]) => { const p = strip3(plain(g)); if (at[key]) centred(p, c); L[key].push(p); };
   /** A flat part: its face takes the finish, its bevelled edge a polish. */
@@ -231,8 +234,8 @@ export function buildMovement({ M, F, chrono, frozen, report }) {
     // the heavy rim, sprung from the blade by a sloping step: its broad face grained outward, a darker bevel outside
     const S = { segs: 120, phi0: Math.PI, phiLen: Math.PI };
     const face = [[13.3, TOP], [10.95, TOP - 0.06]], section = [[BLADE - 0.1, B0], [14.25, B0 - 0.3], [14.25, TOP - 0.45], [13.3, TOP], [10.95, TOP - 0.06], [BLADE, B1 - 0.04]];
-    const rays = K.sunburst({ rays: 1500, color: 0xd0cdc8, relief: 0.07, tone: 0.16, roughness: 0.3 });
-    const dusk = K.sunburst({ rays: 1500, color: 0x9d9a95, relief: 0.05, tone: 0.12, roughness: 0.34 });
+    const rays = K.sunburst({ rays: 1500, color: 0xd7cec0, relief: 0.07, tone: 0.16, roughness: 0.3 });
+    const dusk = K.sunburst({ rays: 1500, color: 0xa39b8f, relief: 0.05, tone: 0.12, roughness: 0.34 });
     rotor.add(mesh(plain(lathe([face], S)), rays, 'rotor rim'));
     rotor.add(mesh(join([lathe([[[14.25, TOP - 0.45], [13.3, TOP]]], S), lathe([[[10.95, TOP - 0.06], [BLADE, B1 - 0.06]]], S)]), dusk, 'rotor bevels'));
     const ends = [];
