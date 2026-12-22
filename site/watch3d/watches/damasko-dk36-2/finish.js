@@ -44,7 +44,7 @@ export function makeFinish(M) {
   // Blasted steel. blastAO: the same with vertex-colour shading, for links and anything that lies in a groove.
   F.blast = new THREE.MeshPhysicalMaterial({ name: 'blasted steel', color: COL.steel, metalness: 1, roughness: 0.5, normalMap: frost, normalScale: new THREE.Vector2(0.42, 0.42) });
   F.blastAO = F.blast.clone(); F.blastAO.vertexColors = true;
-  F.flank = F.blast.clone(); F.flank.name = 'blasted steel, lined'; F.flank.normalMap = lined;
+  F.flank = F.blast.clone(); F.flank.name = 'blasted steel, lined'; F.flank.normalMap = lined; F.flank.normalScale = new THREE.Vector2(0.26, 0.26);
   // a surface without coordinates of its own, or too small for the pits to show
   F.plain = F.blast.clone(); F.plain.normalMap = null;
   // the same steel where it lies deep and sees little of the room: floors of engravings and slots
