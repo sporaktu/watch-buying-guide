@@ -23,7 +23,7 @@ Built by Claude Opus 5.6 on branch `sporaktu/damasko-dk36`. Research, every sour
 - Crown: a raised D. Clasp cover: DAMASKO.
 - Back: EDELSTAHL 60 HRC • NICKELFREI • STOSS-SICHER • (m) 100 mT • WD 10 BAR/100M; SCHMIERSTOFFZELLE • SAPHIRGLAS; MADE IN
   GERMANY; the emblem; DK36.2.0008, the number on Damasko's own picture.
-- Left plain: the inside of the end links and of the clasp's blades, where no picture of this watch can be read.
+- Left plain: the undersides of the end links, which carry small marks no picture shows clearly, and the clasp's blades.
 
 ## Straps
 
@@ -67,5 +67,19 @@ Unchanged.
 
 - Case heights: read from the DA37's side picture and scaled to the published 12.3 mm.
 - Lume height 0.28 mm, window depth, the hands' crown and edges, the hub.
-- Bracelet pitch 8.4 mm (readings from 7.5 to 8.4), the clasp's bow, its 3 degree tilt on the wrist.
+- Bracelet pitch 8.4 mm (readings from 7.5 to 8.4), the clasp's bow, its 3 degree tilt on the wrist. Damasko's pictures of
+  the bracelet fit its 22 mm version; widths were scaled to 20 mm.
+- Bar thickness: the maker says 3.6 mm and the model follows; the pictures read nearer 3.0.
+- The clasp's slot has five places 2.5 mm apart, for the published 10 mm of adjustment; one picture seems to show a sixth.
 - No taper: the pictures show none.
+
+## Known faults
+
+- BAR/100M on the back sits on its circle; on Damasko's picture it is about 0.5 mm further in.
+- The maker's back is turned about 4 degrees in its case; here the key slots stand at 12, 2, 4, 6, 8 and 10.
+- From behind, a dark strip about 0.35 mm wide shows between each end link and the first outer bars.
+- The emblem's D on the back is evenly dark; the picture shows a light floor with dark walls.
+
+## Not done
+
+The other bracelets and the strap; an opening clasp; the setting of the crown.
