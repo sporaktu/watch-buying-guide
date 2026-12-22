@@ -64,6 +64,14 @@ half is longer than the night half. The paler patch beside the left-hand 8 is a 
 and 6 (1.36 by 3.9) and at 3 and 9 (1.06 by 3.05), round plots elsewhere (0.81), two small plots at 59 and 1 minutes, all
 raised cream lume with a glittering gold edge. The polished steel cone round the dial mirrors the minute track.
 
+**How deep the dial lies.** Sapphire makes a dial look nearer than it is, and the model's crystal does not bend light, so
+the model needs the apparent depth. A camera (place, tilt, focal length) was fitted by least squares to 21 points of the
+maker's tilted picture: ten marks on the bezel, whose heights are known from the side view, and eleven plots and bars on
+the dial. The points agree within 1.9 pixels (0.04 mm) with the watch tilted 32.5 degrees. The dial's plots appear 2.76 mm
+below the bezel's scale, so its enamel at height 5.45. On the same picture the polished cone round the dial ends lower than
+first thought, at about 7.4; above it shows the crystal's own grey edge. The cone is dark, with one thin bright hoop at its
+foot.
+
 **Hands.** Broad-arrow hour hand, tapered minute hand, needle seconds hand with a long lozenge tail; a thin white stem with
 a white ring round an orange disc for the 24 hours. From the dial up: 24-hour, hour, minute, seconds.
 

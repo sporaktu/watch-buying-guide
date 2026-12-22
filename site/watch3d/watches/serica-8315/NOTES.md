@@ -20,6 +20,19 @@ Built by Claude Opus 5.6 on branch `sporaktu/serica-8315`. Research, every sourc
 - The bezel has no 24-hour numbers. It is two twelve-hour halves, ANTE MERIDIEM on brown and POST MERIDIEM on ivory.
 - The case back is solid steel, so there is no movement to build.
 
+## Wording on the watch
+
+| Where | Words | Lettering |
+|---|---|---|
+| Dial, gold | 200m = 660ft, CHRONOMÈTRE | capitals and digits in the kit's lettering, the script m and ft in own outlines |
+| Dial, white, either side of 6 | SERICA, SWISS, each with a small L mark at its outer end | small capitals |
+| Bezel | ANTE MERIDIEM, 2 4 6 8 10; POST MERIDIEM, 2 4 6 8 10 | engraved and filled: white on brown, brown on ivory |
+| Case back | MONTRES SERICA - FAB. SUISSE - CHRONOMÈTRE - 200m / 660ft; 8315; 09232/004 | engraved |
+| Clasp | the maker's hexagon emblem, raised | own drawing |
+
+09232/004 is the number on the watch in the maker's picture. The crown, the end links and the inside of the clasp carry no
+mark in any picture found, so they are plain. There is no logo at 12 on the real dial either.
+
 ## Straps
 
 One: the Expedition bracelet the watch comes on.
@@ -30,6 +43,18 @@ One: the Expedition bracelet the watch comes on.
   other GMT watches.
 - The bezel turns both ways: press its toothed edge for one click, or drag the edge round.
 - The clasp does not open and the crown does not turn.
+
+## Tricks, stated
+
+- The crystal does not bend light. The dial and hands stand at the height where they appear in the maker's tilted picture,
+  not where they really are (see the research file, "How deep the dial lies").
+- The clasp's overlap is sized for the site's own wrist, so ten clips overlap where one photographed watch, on a smaller
+  loop, shows eighteen. The real bracelet slides from 14.5 to 22 cm.
+
+## Estimates
+
+The bezel's 48 clicks (published nowhere), the end link's thickness and the depth of its ribs, the depth of the key notches,
+the height of the lume. Each is marked [E] in `dims.js`.
 
 ## Not done
 
