@@ -12,10 +12,15 @@ export const SKIN_HALF = 14.65;     // ...and half the skin's, which only the pi
 const TAU = Math.PI * 2;
 
 // The page's lamps and tone mapping change a painted colour. Each figure is what its colour is multiplied by, in linear light, so that the
-// picture straight on in the studio comes out at the colour in COL. Found by measuring the pictures (see NOTES of the build).
+// picture straight on in the studio comes out at the colour in COL or a little over it, because the display case shows it about 25 levels darker. Found by measuring pictures.
 const TUNE = {
-  pink: [[1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1], [1, 1, 1]],
-  ring: [1, 1, 1], ringBright: [1, 1, 1], ringDash: [1, 1, 1], counter: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], seconds: [1, 1, 1], secondsDark: [1, 1, 1],
+  pink: [[1.069, 1.347, 1.333], [1.154, 1.43, 1.409], [1.184, 1.46, 1.431], [1.095, 1.37, 1.322], [1.207, 1.506, 1.461], [1.195, 1.45, 1.4], [1.156, 1.536, 1.527], [1.178, 1.68, 1.61], [1.145, 1.16, 1.3]],
+  ring: [0.692, 0.701, 0.72],
+  ringBright: [0.767, 0.76, 0.874],
+  ringDash: [0.767, 0.76, 0.874],
+  counter: [[0.7, 0.703, 0.722], [0.708, 0.697, 0.744], [0.711, 0.701, 0.785]],
+  seconds: [0.884, 1.211, 1.184],
+  grooves: [0.742, 0.745, 0.735],
 };
 const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), srgb = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
 /** A colour of COL as it has to be painted. */
@@ -26,12 +31,15 @@ function tuned(hex, k) {
 
 // --- print -----------------------------------------------------------------------------------------------------------------------------
 // NOT IN DIMS: the words' places, [R] on 01WMB_Nav_Menu_Thumbnail.jpg. Cap heights come from the lines' widths, which blur does not swell.
+// The maker's thin letters are fatter than the font's (ink spreads): `grow` is how far their edges are pushed out, from how dark each line is.
 const WORDS = [
-  ['Studio', { cap: 1.01, bold: true, at: [0.29, 9.9], align: 'left' }], ['Underd\u03b8g', { cap: 1.01, bold: true, at: [0.31, 8.19], align: 'left' }],
-  ['Bicompax', { cap: 1.03, at: [-0.43, 6.73], align: 'right' }], ['ST-1901', { cap: 0.755, at: [-0.34, 5.47], align: 'right' }],
-  ['Assembled in', { cap: 0.658, at: [0.03, -6.86] }], ['Great Britain', { cap: 0.662, bold: true, at: [0, -7.96] }],
+  ['Studio', { cap: 1.015, bold: true, at: [0.32, 9.89], align: 'left' }], ['Underd\u03b8g', { cap: 1.02, bold: true, at: [0.32, 8.19], align: 'left' }],
+  ['Bicompax', { cap: 1.03, at: [-0.41, 6.74], align: 'right', grow: 0.022 }], ['ST-1901', { cap: 0.765, at: [-0.35, 5.48], align: 'right', grow: 0.02 }],
+  ['Assembled in', { cap: 0.662, at: [0.05, -6.86], grow: 0.004 }], ['Great Britain', { cap: 0.668, bold: true, at: [0.03, -7.96] }],
 ];
-const words = (x) => { for (const [s, o] of WORDS) write(x, s, o); };
+/** Draws something with its edges pushed out by g. */
+function fat(x, g, draw) { draw(); if (g) for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; x.save(); x.translate(g * Math.cos(a), g * Math.sin(a)); draw(); x.restore(); } }
+const words = (x) => { for (const [s, o] of WORDS) fat(x, o.grow, () => write(x, s, o)); };
 
 const circle = (x, r, w) => { x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, 0, TAU); x.stroke(); };
 const bar = (x, r0, r1, deg, w) => { x.lineWidth = w; x.beginPath(); x.moveTo(...polar(r0, deg)); x.lineTo(...polar(r1, deg)); x.stroke(); };
@@ -43,27 +51,31 @@ function printRing(x) {
   x.strokeStyle = x.fillStyle = COL.ink;
   circle(x, D.railR0, 0.11); circle(x, D.railR1, 0.11);
   for (const v of TICKS) bar(x, D.railR0, D.railR1, speedDeg(v), BOLD.has(v) ? 0.17 : 0.085);
-  for (const v of SPEEDS.out) writeArc(x, String(v), FIG.r - FIG.cap / 2, speedDeg(v), { cap: FIG.cap });
-  for (const v of SPEEDS.in) writeArc(x, String(v), FIG.r + FIG.cap / 2, speedDeg(v), { cap: FIG.cap, inward: true });
-  for (const v of SPEEDS.spoke) writeSpoke(x, String(v), FIG.spokeR, speedDeg(v), { cap: FIG.spokeCap });
-  writeArc(x, 'Base 1000', 16.3 - 0.49, 331.5, { cap: 0.98, fit: 6.5 });
+  fat(x, 0.012, () => {
+    for (const v of SPEEDS.out) writeArc(x, String(v), FIG.r - FIG.cap / 2, speedDeg(v), { cap: FIG.cap });
+    for (const v of SPEEDS.in) writeArc(x, String(v), FIG.r + FIG.cap / 2, speedDeg(v), { cap: FIG.cap, inward: true });
+    for (const v of SPEEDS.spoke) writeSpoke(x, String(v), FIG.spokeR, speedDeg(v), { cap: FIG.spokeCap });
+    writeArc(x, 'Base 1000', 16.3 - 0.49, 331.5, { cap: 0.98, fit: 6.5 });
+  });
 }
 // NOT IN DIMS: [R] both small dials' figures stand upright on a circle, on 01WMB_Nav_Menu_Thumbnail.jpg and 01WMB_1.png.
+const COUNTER = [['5', 3.69, 2.14], ['10', 3.6, -2.09], ['15', 0.02, -4.2], ['20', -3.5, -2.07], ['25', -3.54, 2.0], ['30', 0, 4.2]];   // [R] the figures' middles
 function printCounter(x) {
   x.strokeStyle = x.fillStyle = COL.ink;
   circle(x, 5.01, 0.085); circle(x, 5.42, 0.085);
   for (let m = 0; m < 30; m++) bar(x, 5.01, 5.42, m * 12, m % 5 ? 0.075 : 0.19);
-  for (let m = 5; m <= 30; m += 5) { const [a, b] = polar(4.2, m * 12); write(x, String(m), { cap: 0.68, at: [a, b - 0.34] }); }
+  fat(x, 0.008, () => { for (const [f, a, b] of COUNTER) write(x, f, { cap: 0.68, at: [a, b - 0.34] }); });
 }
 function printSeconds(x) {
   x.strokeStyle = x.fillStyle = COL.ink;
   circle(x, 3.47, 0.08); circle(x, 4.0, 0.08);
   for (let s = 0; s < 60; s++) bar(x, 3.47, 4.0, s * 6, s % 10 ? 0.09 : 0.2);
-  for (let s = 10; s <= 60; s += 10) { const cap = s === 60 ? 0.59 : 0.5, [a, b] = polar(2.92, s * 6); write(x, String(s), { cap, at: [a, b - cap / 2] }); }   // the 60 is set larger
+  for (let s = 10; s <= 60; s += 10) { const cap = s === 60 ? 0.59 : 0.5, [a, b] = polar(2.92, s * 6); fat(x, 0.006, () => write(x, String(s), { cap, at: [a, b - cap / 2] })); }   // the 60 is set larger
 }
 const at = (x, dx, draw) => { x.save(); x.translate(dx, 0); draw(x); x.restore(); };
 
 // --- the skin's heights ---------------------------------------------------------------------------------------------------------------
+const DEEP = 0.1, LEVEL = 0.6;    // [E] mm from a crease to the top of a fold; how high the pressed places lie, 0 to 1
 const GROOVE = 0.27;                // [R] from ridge to ridge in the small seconds
 const grooved = (r) => Math.min(1, Math.max(0, (r - 0.3) / 0.1)) * Math.min(1, Math.max(0, (3.3 - r) / 0.12));
 
@@ -92,34 +104,48 @@ function pressed(N, seeds) {
 }
 
 /**
- * The skin: short wavy wrinkles that run mostly one way, falling to the right [R], 0.2 to 0.3 mm from crease to crease.
+ * One point of the leather, 0 deep in a crease to 1 on a fold. The folds are short and soft, 0.12 to 0.2 mm from one to the next, and run
+ * mostly one way, falling to the right; two slow waves turn that way from place to place [R, 01WMB_1.png].
+ */
+export function leather() {
+  const wide = noise(3), bend = noise(5), long = noise(11), fine = noise(17), tall = noise(29), c = Math.cos(-33 * Math.PI / 180), s = Math.sin(-33 * Math.PI / 180);
+  return (x, y) => {
+    const u = x * c + y * s, w = -x * s + y * c + 0.45 * wide(x / 3.3, y / 3.3) + 0.085 * bend(x / 0.36, y / 0.36);
+    // three sets of folds of nearly one size, so that they crowd evenly and none runs further than half a millimetre
+    const v = 0.5 + 0.36 * long(u / 0.135, w / 0.075) + 0.3 * tall(u / 0.11 + 40, w / 0.064 + 40) + 0.2 * fine(u / 0.085, w / 0.052);
+    return Math.min(1, Math.max(0, v));
+  };
+}
+
+/** Takes out of a field of heights whatever is broader than 2n + 1 points: chance crowds the folds into blotches, which from afar look like dirt. */
+function level(h, N, n) {
+  const across = new Float32Array(N * N), w = 2 * n + 1, clamp = (v) => (v < 0 ? 0 : v >= N ? N - 1 : v);
+  for (let j = 0; j < N; j++) { let sum = 0; for (let i = -n; i <= n; i++) sum += h[j * N + clamp(i)]; for (let i = 0; i < N; i++) { across[j * N + i] = sum / w; sum += h[j * N + clamp(i + n + 1)] - h[j * N + clamp(i - n)]; } }
+  const sum = new Float32Array(N);
+  for (let j = -n; j <= n; j++) for (let i = 0; i < N; i++) sum[i] += across[clamp(j) * N + i];
+  for (let j = 0; j < N; j++) for (let i = 0, a = clamp(j + n + 1) * N, b = clamp(j - n) * N, k = j * N; i < N; i++, k++) { h[k] = Math.min(1, Math.max(0, 0.5 + 1.35 * (h[k] - sum[i] / w))); sum[i] += across[a + i] - across[b + i]; }
+}
+
+/**
+ * The pink plate's surface: the leather, the turned small seconds, and the places print has pressed flat.
  * Returns three canvases: normal, rough, and shade (what the creases take off the colour).
  */
 export function paintSkin(N, seeds) {
   const d = 2 * SKIN_HALF / N, h = new Float32Array(N * N), { halo, ink } = pressed(N, seeds);
-  const wide = noise(3), bend = noise(5), kink = noise(9), long = noise(11), fine = noise(17), pore = noise(23);
-  const c = Math.cos(-25 * Math.PI / 180), s = Math.sin(-25 * Math.PI / 180);
-  for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
-    const x = (i + 0.5) * d - SKIN_HALF, y = SKIN_HALF - (j + 0.5) * d, r2 = x * x + y * y;
-    if (r2 > SKIN_HALF * SKIN_HALF) { h[k] = 0.5; continue; }
-    const q = Math.hypot(x + D.subX, y);
-    if (q < 4.46) { h[k] = 0.5 + 0.3 * grooved(q) * Math.cos(TAU * q / GROOVE) - (Math.abs(q - 4.23) < 0.035 ? 0.4 : 0); continue; }
-    if (halo[k] === 255) { h[k] = 0.55; continue; }
-    const u = x * c + y * s, w = -x * s + y * c + 0.9 * wide(x / 3.1, y / 3.1) + 0.2 * bend(x / 0.62, y / 0.62) + 0.06 * kink(x / 0.2, y / 0.2);
-    // two sets of folds: each is highest between its creases, and the finer one breaks the long lines up
-    const a = Math.abs(long(u / 0.52, w / 0.21)), b = Math.abs(fine(u / 0.3, w / 0.14));
-    const skin = 0.72 * Math.sqrt(a) + 0.34 * Math.sqrt(b) + 0.05 * pore(x / 0.06, y / 0.06), f = halo[k] / 255;
-    h[k] = skin * (1 - f) + 0.55 * f;
-  }
+  const skin = leather(), each = (draw) => { for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { const x = (i + 0.5) * d - SKIN_HALF, y = SKIN_HALF - (j + 0.5) * d; if (x * x + y * y < SKIN_HALF * SKIN_HALF) h[k] = draw(x, y, k); } };
+  h.fill(0.5); each(skin); level(h, N, Math.round(0.15 / d));
+  each((x, y, k) => {
+    const q = Math.hypot(x + D.subX, y), f = halo[k] / 255;
+    return q < 4.46 ? 0.5 + 0.13 * grooved(q) * Math.cos(TAU * q / GROOVE) - (Math.abs(q - 4.23) < 0.035 ? 0.4 : 0) : h[k] * (1 - f) + LEVEL * f;
+  });
   const make = () => { const { c: canvas, x } = mmCanvas(N, SKIN_HALF); return { canvas, x, img: x.createImageData(N, N) }; }, normal = make(), rough = make(), shade = make();
-  const DEEP = 0.034;               // [E] mm from a crease to the top of a fold
   for (let j = 0, k = 0; j < N; j++) for (let i = 0; i < N; i++, k++) {
     const l = k - (i ? 1 : 0), r = k + (i < N - 1 ? 1 : 0), u = k - (j ? N : 0), b = k + (j < N - 1 ? N : 0), g = DEEP / (2 * d);
     const nx = (h[l] - h[r]) * g, ny = (h[b] - h[u]) * g, m = 127.5 / Math.hypot(nx, ny, 1), o = k * 4;
     normal.img.data[o] = 127.5 + nx * m; normal.img.data[o + 1] = 127.5 + ny * m; normal.img.data[o + 2] = 127.5 + m; normal.img.data[o + 3] = 255;
     const f = halo[k] / 255, t = ink[k] / 255, ro = (0.66 - 0.12 * f) * (1 - t) + 0.42 * t;
     rough.img.data[o] = rough.img.data[o + 1] = rough.img.data[o + 2] = 255 * ro; rough.img.data[o + 3] = 255;
-    const low = Math.max(0, 0.55 - h[k]) / 0.55, high = Math.min(1, Math.max(0, h[k] - 0.55) / 0.4), v = 232 - 95 * low + 23 * high;
+    const q = Math.min(1, Math.max(0, (h[k] - 0.22) / 0.56)), v = 138 + 117 * q * q * (3 - 2 * q);   // dark creases, pale folds: the light alone leaves the skin too soft
     shade.img.data[o] = v + (255 - v) * 0.3; shade.img.data[o + 1] = shade.img.data[o + 2] = v; shade.img.data[o + 3] = 255;
   }
   for (const p of [normal, rough, shade]) p.x.putImageData(p.img, 0, 0);
@@ -141,8 +167,9 @@ export function paintColour(N, shade) {
   // the flesh
   x.fillStyle = radial(D.plateSeenR, COL.pink.map(([r, col], i) => [r, tuned(col, TUNE.pink[i])])); disc(D.plateSeenR);
   at(x, -D.subX, () => {
-    const hi = tuned(COL.seconds, TUNE.seconds), lo = tuned(COL.secondsDark, TUNE.secondsDark), stops = [[0, hi]];
-    for (let r = GROOVE * 1.5; r < 3.3; r += GROOVE) stops.push([r, lo], [r + GROOVE / 2, hi]);
+    const flat = tuned(COL.seconds, TUNE.seconds), hi = tuned('#f09c9d', TUNE.grooves), lo = tuned('#c4484c', TUNE.grooves), stops = [[0, hi]];   // [R] a groove's bright lip and its depth
+    for (let r = GROOVE * 1.5; r < 3.2; r += GROOVE) stops.push([r - GROOVE * 0.18, lo], [r + GROOVE * 0.18, lo], [r + GROOVE * 0.5, hi]);
+    stops.push([3.36, flat]);
     x.fillStyle = radial(D.secondsR + 0.06, stops); disc(D.secondsR + 0.06);
     x.strokeStyle = lo; circle(x, 4.23, 0.06); circle(x, D.secondsR, 0.05);
   });
@@ -151,7 +178,7 @@ export function paintColour(N, shade) {
   // the minute counter's thirds, clockwise from the top
   at(x, D.subX, () => COL.counter.forEach((col, i) => {
     x.fillStyle = tuned(col, TUNE.counter[i]); x.beginPath(); x.moveTo(0, 0);
-    x.arc(0, 0, D.counterR + 0.05, Math.PI / 2 - (i + 1) * TAU / 3 - 0.004, Math.PI / 2 - i * TAU / 3); x.closePath(); x.fill();
+    x.arc(0, 0, D.counterR, Math.PI / 2 - (i + 1) * TAU / 3 - 0.004, Math.PI / 2 - i * TAU / 3); x.closePath(); x.fill();
   }));
   // print
   x.fillStyle = COL.ink; words(x); printRing(x); at(x, D.subX, printCounter); at(x, -D.subX, printSeconds);

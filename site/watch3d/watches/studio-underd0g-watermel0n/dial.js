@@ -45,13 +45,18 @@ export function buildDial({ M, F, renderer, report }) {
 
   // --- the green layer: the ring runs in under the steel ring by 0.2; the counter stands clear of it
   const t = D.ringZ, foot = z - 0.05, turn = (r, way) => [0, 1, 2, 3, 4].map((i) => { const a = i / 4 * Math.PI / 2; return [r + way * SOFT * (1 - Math.cos(a)), t - SOFT + SOFT * Math.sin(a)]; });
-  const ring = lathe([[[D.ringR + 0.2, t], [D.plateSeenR + SOFT, t]], turn(D.plateSeenR, 1).reverse(), [[D.plateSeenR, t - SOFT], [D.plateSeenR, foot]]], { segs: 256 });
-  const counter = lathe([[[D.counterR, foot], [D.counterR, t - SOFT]], turn(D.counterR, -1), [[D.counterR - SOFT, t], [0.34, t]], [[0.34, t], [0.34, foot - 0.2]]], { segs: 160 }); counter.translate(D.subX, 0, 0);
-  add(planarUV(merge([ring, counter]), HALF), green, 'dial ring and minute counter');
+  const ring = lathe([[[D.ringR + 0.2, t], [D.plateSeenR + SOFT, t]], turn(D.plateSeenR, 1).reverse()], { segs: 256 });
+  const counter = lathe([turn(D.counterR, -1), [[D.counterR - SOFT, t], [0.34, t]]], { segs: 160 }); counter.translate(D.subX, 0, 0);
+  // the two layers share one canvas: the rolled edge takes its colour from just inside, so that nothing of the pink shows on it
+  const inked = (g, cx, lim) => { planarUV(g, HALF); const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i) - cx, y = p.getY(i), r = Math.hypot(x, y), k = lim(r) / r; uv.setXY(i, 0.5 + (cx + x * k) / (2 * HALF), 0.5 + y * k / (2 * HALF)); } return g; };
+  add(merge([inked(ring, 0, (r) => Math.max(r, D.plateSeenR + 0.045)), inked(counter, D.subX, (r) => Math.min(r, D.counterR - 0.045))]), green, 'dial ring and minute counter');
 
+  // the cut edge, a wall without a texture: the canvas has nothing to give an upright face. [R] a deep green in the maker's pictures
+  const across = (g) => { g.translate(D.subX, 0, 0); return g; }, cut = mat({ color: 0x4c8a34, roughness: 0.6, specularIntensity: 0.4 });
+  add(merge([lathe([[[D.plateSeenR, t - SOFT], [D.plateSeenR, foot]]], { segs: 256 }), across(lathe([[[D.counterR, foot], [D.counterR, t - SOFT]]], { segs: 160 }))]), cut, 'dial cut edge').receiveShadow = false;   // light grazes it: a shadow map would stripe it
   add(merge(HOURS.map(seed)), black, 'dial seeds');
   // what closes the dial from the movement's side, and is seen dark down the holes
-  add(lathe([[[0, D.moveFace + 0.03], [17, D.moveFace + 0.03]], [[17, D.moveFace + 0.03], [17, t - 0.04]], [[16.9, D.moveFace + 0.07], [0, D.moveFace + 0.07]]], { segs: 96 }), F.dark, 'dial body');
+  add(merge([across(lathe([[[0.34, t], [0.34, D.moveFace + 0.05]]], { segs: 96 })), lathe([[[0, D.moveFace + 0.03], [17, D.moveFace + 0.03]], [[17, D.moveFace + 0.03], [17, t - 0.04]], [[16.9, D.moveFace + 0.07], [0, D.moveFace + 0.07]]], { segs: 96 })]), F.dark, 'dial body');
 
   const triangles = group.children.reduce((n, m) => n + (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3, 0);
   if (report) { report.dial = { triangles, texture: N, skin: S }; if (triangles > 60000) report.warnings.push(`dial: ${triangles} triangles, over 60000`); }
