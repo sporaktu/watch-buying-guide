@@ -95,13 +95,16 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   const group = new THREE.Group(); group.name = 'calibre 39-11';
   const F = makeFinishes(M), aniso = M.maxAniso || 8;
   const add = (g, mat, name, to = group) => { const m = new THREE.Mesh(g, mat); m.name = name; to.add(m); return m; };
-  const plated = { color: CALIBRE.rhodium, roughness: 0.3 };
+  // How much of the lamps' own image the plated parts keep. At the kit's 0.45 the plates went white where they faced the
+  // lamp behind the watch (az 150, el -35), and the stripes and the gilt lettering went with them.
+  const glare = 0.16;
+  const plated = { color: CALIBRE.rhodium, roughness: 0.3, glare };
   const mats = {
     stripes: F.stripes({ ...plated, width: S.STRIPE.width, angle: S.STRIPE.plate * DEG, dish: 0.05 }),
     rim: F.grain({ ...plated, fine: 0.13, centre: AT.snail, roughness: 0.32 }),
-    base: F.brushed({ color: 0x9a9da3, angle: 0.6, roughness: 0.42 }),
-    satin: F.brushed({ color: 0xc6c8cc, angle: 1.1, roughness: 0.32 }),
-    wheel: F.grain({ color: 0xc4c6cb, centre: AT.winder, roughness: 0.3 }),
+    base: F.brushed({ color: 0x9a9da3, angle: 0.6, roughness: 0.42, glare }),
+    satin: F.brushed({ color: 0xc6c8cc, angle: 1.1, roughness: 0.32, glare }),
+    wheel: F.grain({ color: 0xc4c6cb, centre: AT.winder, roughness: 0.3, glare }),
     polished: M.polished, shadow: F.shadow, gold: F.gold, ruby: F.ruby,
     gilt: F.grain({ color: 0xd9a24e, roughness: 0.28, centre: AT.fourth }),
     cut: new THREE.MeshPhysicalMaterial({ color: 0xb4752f, metalness: 1, roughness: 0.42 }),
@@ -163,7 +166,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   const turning = (at, name) => { const g = new THREE.Group(); g.position.set(at[0], at[1], 0); g.name = name; group.add(g); return g; };
   const winder = turning(AT.winder, 'winding wheel');
   { const w = wheel({ r: R.winder, teeth: 56, depth: 0.27, spokes: 0, bore: 0, z0: -0.08, z1: 0.1, bevel: 0.03 }), rings = [[2.35, 0.17], [1.62, 0.26]].map(([r, z]) => plate(ring(r, [0, 0], 72), { z0: 0.08, z1: z, bevel: 0.06 }));
-    const flat = F.grain({ color: 0xd6d8dc, roughness: 0.3 });
+    const flat = F.grain({ color: 0xd6d8dc, roughness: 0.3, glare });
     add(join([w.top, ...rings.map(p => p.top)]), flat, 'winding wheel', winder); add(join([w.edge, ...rings.map(p => p.edge)]), M.polished, 'winding wheel edges', winder); }
   stone(AT.winder, 0.45, Z.plate + 0.03, { chaton: 0.53, segs: 28 });
   const pinion = turning(AT.pinion, 'pinion'); add(join(both(wheel({ r: 0.6, teeth: 12, depth: 0.18, spokes: 0, z0: -0.08, z1: 0.16, bevel: 0.03 }))), M.polished, 'pinion', pinion);
@@ -201,7 +204,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   // ---- the balance and the escapement
   const balance = turning(AT.balance, 'balance');
   { const w = wheel({ r: R.balance, rim: 0.6, hub: 0.75, spokes: 4, spokeW: 0.5, z0: -1.05, z1: -0.7, bevel: 0.08, round: 128 }), staff = plate(ring(0.42, [0, 0], 28), { z0: -1.2, z1: -0.35, bevel: 0.05 });
-    add(w.top, F.grain({ color: 0xd3d5da, roughness: 0.24 }), 'balance', balance); add(join([w.edge, ...both(staff)]), M.polished, 'balance edges', balance); }
+    add(w.top, F.grain({ color: 0xd3d5da, roughness: 0.24, glare }), 'balance', balance); add(join([w.edge, ...both(staff)]), M.polished, 'balance edges', balance); }
   const spring = hairspring({ r0: 0.55, r1: 2.75, turns: 12, width: 0.034, height: 0.12, z: -0.55, color: 0x8b93a3 });
   spring.position.set(...AT.balance, 0); spring.rotation.z = S.STUD_ANGLE * DEG; group.add(spring);
   const TEETH = 20, escape = turning(AT.escape, 'escape wheel');
@@ -232,7 +235,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   const rotor = new THREE.Group(); rotor.name = 'rotor'; group.add(rotor);
   {
     const shine = [], heads = [], gaps = [], body = plate(S.ROTOR, { holes: [ring(2.11, [0, 0], 72), ...S.OPENINGS], z0: Z.rotorFoot, z1: Z.rotor, bevel: 0.07, holeBevel: 0.05 });
-    const stripes = (color, roughness) => F.stripes({ width: S.STRIPE.width, angle: 0, dish: 0.05, color, roughness });
+    const stripes = (color, roughness) => F.stripes({ width: S.STRIPE.width, angle: 0, dish: 0.05, color, roughness, glare });
     add(body.top, stripes(CALIBRE.rhodium, 0.3), 'rotor plate', rotor); shine.push(body.edge);
     const gs = S.LETTERS.map(l => plate(insetPoly(l, -0.014), { z0: Z.rotorFoot - 0.01, z1: Z.rotor + 0.012, bevel: 0.05 }));
     add(join(gs.map(p => p.top)), stripes(0xddb063, 0.32), 'rotor letters', rotor); add(join(gs.map(p => p.edge)), F.gold, 'rotor letter edges', rotor);
@@ -243,7 +246,7 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
       shine.push(p);
     }
     const weight = plate(S.WEIGHT, { z0: Z.weightFoot, z1: Z.rotor - 0.01, bevel: 0.09 });
-    add(weight.top, F.sunburst({ rays: 1300, color: 0xb6b8bd, roughness: 0.36 }), 'rotor weight', rotor); shine.push(weight.edge);
+    add(weight.top, F.sunburst({ rays: 1300, color: 0xb6b8bd, roughness: 0.36, glare }), 'rotor weight', rotor); shine.push(weight.edge);
     S.ROTOR_SCREWS.forEach((at, i) => { const p = screw(at, 0.46, Z.rotor, Z.rotor + 0.05, S.ROTOR_SLOTS[i], { slot: 0.14, bevel: 0.03 }); heads.push(level(p.head)); gaps.push(p.slot, disc(0.52, Z.rotor + 0.008, at, 32)); });
     // outer race, balls and the gilt cage between them
     const race = plate(ring(2.13, [0, 0], 72), { holes: [ring(1.62, [0, 0], 56)], z0: Z.rotorFoot - 0.1, z1: Z.rotor + 0.05, bevel: 0.12, holeBevel: 0.05 }); shine.push(...both(race));
