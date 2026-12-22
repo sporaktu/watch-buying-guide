@@ -53,6 +53,7 @@ None: no picture or text of the maker's names any.
 ## Known faults
 
 - From very close, a facet's edges show as thin bright lines, where the real silver's dents are softer.
+- Tipped, the real dial glows evenly at its middle in one press picture (The Wind Up); the model's sparkles there in separate specks.
 - In the original light the glass between the flashes is a little more violet than in the page's picture, and a faint grey sheen still
   lies over the dial from the lowest angles.
 - One picture of this watch came out without its dial and back; the porcelain's `NOTES.md` says what is known.
