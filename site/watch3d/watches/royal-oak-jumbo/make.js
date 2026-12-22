@@ -4,7 +4,8 @@
 // makeRoyalOak(variant) returns the build() the stage calls. variant (plain data):
 //   id      the watch's id, for messages
 //   metal   'steel' | 'gold': case, bezel, back and bracelet
-//   dial    { base, light, groove, frame, dark, print, date, dateInk, smoke } colours of the dial (dial.js)
+//   dial    { base, light, groove, frame, dark, print, marks, ring, date, dateInk, smoke } colours of the dial (dial.js):
+//           print the names, marks the minute marks and SWISS MADE, ring the inner ring, smoke 0 to 1 how dark its edge is
 //   back    { serial, marks } what is engraved on the case back besides "Royal Oak" (back.js)
 //   rotor   'pink' | 'yellow' (movement.js)
 //

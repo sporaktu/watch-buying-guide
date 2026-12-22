@@ -113,14 +113,13 @@ export async function buildDial({ M, F, V, renderer }) {
   add(relief.floor, own(grooves), 'tapisserie grooves');
 
   // --- print: outlines, not a drawn texture, so it stays sharp close up ---
-  const ink = new THREE.MeshStandardMaterial({ color: V.dial.print, metalness: 0, roughness: 0.55 });
-  free.push(ink);
-  const print = [], k = D.nameW / WORDMARK_W;
+  const ink = (color) => { const m = new THREE.MeshStandardMaterial({ color, metalness: 0, roughness: 0.55 }); free.push(m); return m; };
+  const print = [], marks = [], k = D.nameW / WORDMARK_W;
   print.push(flatShapes(WORDMARK, (x, y) => [x * k, D.nameBase + y * k], 0.011));
   print.push(line(SERIF, 'AUTOMATIC', D.autoCap, D.autoW, (x, y) => [x, D.autoBase + y], 0.034, 0.84));
   for (const [word, side] of [['SWISS', -1], ['MADE', 1]]) {
     const R = D.swissR + D.swissCap / 2;
-    print.push(line(SANS, word, D.swissCap, SWISS_W, (x, y) => {
+    marks.push(line(SANS, word, D.swissCap, SWISS_W, (x, y) => {
       const a = side * D.swissDeg * DEG + x / R;
       return [(R - y) * Math.sin(a), -(R - y) * Math.cos(a)];
     }));
@@ -128,9 +127,11 @@ export async function buildDial({ M, F, V, renderer }) {
   for (let m = 0; m < 60; m++) {
     if (m % 5 === 0 || (m > 13 && m < 17)) continue;      // no mark under a baton, none beside the date [R]
     const a = m * 6 * DEG, s = Math.sin(a), c = Math.cos(a), w = D.tickW / 2;
-    print.push(flatShapes([[[-w, D.tickR0, w, D.tickR0, w, D.tickR1, -w, D.tickR1]]], (x, y) => [x * c + y * s, y * c - x * s]));
+    marks.push(flatShapes([[[-w, D.tickR0, w, D.tickR0, w, D.tickR1, -w, D.tickR1]]], (x, y) => [x * c + y * s, y * c - x * s]));
   }
-  add(merge(print).translate(0, 0, PRINT_Z), ink, 'print');
+  if (V.dial.marks === V.dial.print) print.push(...marks.splice(0));    // one draw call where all of it is one colour
+  add(merge(print).translate(0, 0, PRINT_Z), ink(V.dial.print), 'print');
+  if (marks.length) add(merge(marks).translate(0, 0, PRINT_Z), ink(V.dial.marks), 'print marks');
 
   // --- applied markers: one at every hour but 3, a pair at 12 ---
   const metal = [], lume = [];
@@ -182,7 +183,7 @@ export async function buildDial({ M, F, V, renderer }) {
   };
 
   // --- the inner ring: a mirror, so it shows the dial from the front and light from the side ---
-  const mirror = own(new THREE.MeshPhysicalMaterial({ color: 0xd6d8da, metalness: 1, roughness: 0.1 }));
+  const mirror = own(new THREE.MeshPhysicalMaterial({ color: V.dial.ring, metalness: 1, roughness: 0.1 }));
   mirror.userData = { sparkle: { room: 'soft', strength: 0.5 } };
   add(lathe([
     [[D.glassR + 0.06, D.glassUnder - 0.04], [D.rehautR + 0.12, D.glassUnder - 0.04]],
