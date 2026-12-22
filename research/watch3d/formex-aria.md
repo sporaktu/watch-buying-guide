@@ -39,7 +39,7 @@ The Aria has none of Formex's patented case suspension: it is 6.9 thick, and nei
 | Heights | flank 2.56, chamfer 0.54, bezel band 0.7, bezel slope 1.0, under-bevel 0.83 | [R] |
 | Back | cushion plate 38.6 by 37.8, four slotted screws on a square of 27.6, window 31.3 across | [R] |
 | Links | 5.46 long, 2.65 thick, one piece across; 27.8 wide at the lugs, 20 from the sixth link on | [R] |
-| Link count | 12 on the half that Worn & Wound's picture 04 shows whole; the other half is taken as equal | [R], [E] |
+| Link count | 12 on each half, counted on both halves of Worn & Wound's picture 04 | [R] |
 | Clasp links | 9.0 long each, a V-groove across each, logo on one, FORMEX on the other; push buttons 6.2 long, 1.2 proud | [R] |
 
 ## How it was measured
@@ -84,6 +84,10 @@ ticks do not.
 
 ## Not known
 
-- Which half of the clasp is towards 12, and which side the bracelet's screws are on: no picture shows it. [E] in the build.
+- Which side the screws of the 12 o'clock half are on. FORMEX is on the clasp link towards 12 and the logo on the one towards 6
+  (Worn & Wound 02 shows the crown on its right, so 12 is down there), and the logo half's last five links carry their screws
+  on the 3 o'clock side. The other half's are put on the 9 o'clock side by symmetry [E].
+- The wrist side of the folded clasp: no picture shows it, so it is plain. TITANIUM is engraved on the face that lies against
+  the links and shows only when the clasp is open.
 - The heights inside the case (dial, hands, movement) are estimates that fit the maker's totals.
 - The movement's lower storeys, seen only as dark shapes.
