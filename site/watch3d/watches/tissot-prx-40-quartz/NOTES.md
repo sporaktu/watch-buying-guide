@@ -71,8 +71,9 @@ Unchanged. `about.views` moves the hero and back cameras back so the long bracel
 
 - The clasp's blades, hinges and catches [E]: no picture of an open clasp could be found. They carry no text, because none could
   be read.
-- Which half of the clasp carries TISSOT [R, not certain]: the 6 o'clock half, from the thumb's side in one press wrist picture. Both
-  words so stand upside down in the clasp view, which has 12 at the top. If that reading is wrong, the two words change places.
+- Which half of the clasp carries TISSOT [R]: the 6 o'clock half. Two readings agree: the thumb's side in a press wrist picture,
+  and the pin holes, which the maker's angled picture shows on the flank left of TISSOT and the underside picture does not show
+  on the crown's flank. Both words so stand upside down in the clasp view, which has 12 at the top.
 - The pin holes in the clasp links' crown flank, and those of the end links on the 9 o'clock side [E]: no picture shows them.
 - Ten full links and one half link on each half [R], counted from the maker's flat, angled and underside pictures laid
   together, since no single picture shows a whole half end to end.
@@ -90,6 +91,19 @@ Unchanged. `about.views` moves the hero and back cameras back so the long bracel
 - The light green dial's straight brushing is a little weaker than the maker's (contrast 5.8 against 6.9).
 - The case's brushing is fainter than on the maker's front from 150 mm: any stronger, and the steel read as wood grain.
 - The brushed flank is a little darker towards 6 o'clock in the original light (about 140 of 255 where the maker's profile has 160).
+
+- The T on the crown mirrors a dark card with half its stem from some angles; the maker's is even steel there.
+- The round pocket behind the crown is grey steel; on the maker's front it is black.
+- The bracelet's cream and blue-grey links are the site's studio light on brushed steel (the GMT-Master II shows the same range);
+  the maker's three-quarter picture is a neutral mid-grey, and our case top is paler than that one, though right against the front.
+- The bracelet's pieces overlap instead of meeting edge to edge, and about 1,000 small triangles on hidden side walls have
+  normals that disagree with their face. Nothing of it was seen in any picture.
+
+## Not checked
+
+- The links' side profile against an edge-on photograph: none was found. It was read off the maker's underside picture.
+- The back's lettering was laid out from angles measured on the maker's picture and compared by eye, not by overlay.
+- Firefox, Safari, a real phone, the frame rate.
 
 ## Not done
 

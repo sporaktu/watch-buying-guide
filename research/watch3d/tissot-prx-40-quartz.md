@@ -5,7 +5,7 @@ Researched 22 December 2026. Marks: **[M]** the maker's, **[P]** press, **[R]** 
 ## Access
 
 - www.tissotwatches.com opens to scripts (200). The price, the specification list and pictures of 3000 x 3000 are on the product page itself.
-- WatchCharts refused (403), so no used or grey price was read.
+- No used or grey price was read: WatchCharts, Jomashop's search and eBay refused (403), and guessed product addresses at Jomashop, WatchMaxx, Ashford and Certified Watch Store do not exist (404). The price file has no such lines for this watch.
 - Not found anywhere: a photograph of the clasp open, of its inside or from its side; a side-on photograph of the bracelet; a night photograph of the blue dial.
 
 ## Which watch
