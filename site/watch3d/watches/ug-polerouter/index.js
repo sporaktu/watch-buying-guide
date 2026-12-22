@@ -67,6 +67,6 @@ export async function build({ M, renderer, frozen = false }) {
     group, press: [], report,
     tick: (date, dt, camera) => each('tick', date, dt, camera),
     // The stage frees the group. What was made outside it is freed here.
-    dispose: () => { each('dispose'); rooms.dispose(); for (const t of F.own) t.dispose(); },
+    dispose: () => { each('dispose'); rooms.dispose(); },
   };
 }
