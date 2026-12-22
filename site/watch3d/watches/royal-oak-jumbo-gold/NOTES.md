@@ -22,3 +22,11 @@ that folder's `NOTES.md` first; only the differences stand here. Sources: `resea
 
 ## Lume, behaviour, tricks
 As the steel watch.
+
+## Known faults
+- The flat dial (`site/dials.js`) is an even gold before the 3D watch's still replaces it: a flat dial cannot darken towards
+  its edge.
+- What the steel watch's notes list holds here too.
+
+## Measures
+One file of its own. 335,557 triangles and 107 draw calls with the shadow pass, 80 geometries, 26 textures.
