@@ -246,6 +246,13 @@ export async function makeBench(canvas, options) {
   const fit = (r) => Math.min(r.h, r.w / NARROW) / (bands ? SPAN.whole : SPAN.head);
   const scaleOf = (seat) => { const r = seat.rect; return r ? fit(r) * seat.pose.zoom : 0; };
   const turnQ = new THREE.Quaternion(), to = new THREE.Vector3();
+  /** Pixels a millimetre at the height of the dial, which from the front stands a little nearer than the point looked at. */
+  function headScale(seat) {
+    const s = scaleOf(seat);
+    if (!s) return 0;
+    aim(seat.pose, turnQ);
+    return s * FAR / (FAR - v.set(0, 0, 6).sub(to.set(...seat.pose.at)).dot(Z));
+  }
   /** Puts the camera where the seat's pose says, for a picture w by h at s pixels a millimetre. Nothing of the watch moves:
    *  where it should stand lower, the camera stands higher. */
   function look(seat, w, h, s) {
@@ -461,13 +468,7 @@ export async function makeBench(canvas, options) {
     },
     get align() { return align; },
     set align(a) { align = a; dirty = true; },
-    /** Pixels a millimetre at the height of the dial, which from the front stands a little nearer than the point looked at. */
-    headScale(seat) {
-      const s = scaleOf(seat);
-      if (!s) return 0;
-      aim(seat.pose, turnQ);
-      return s * FAR / (FAR - v.set(0, 0, 6).sub(to.set(...seat.pose.at)).dot(Z));
-    },
+    headScale,
     /** Something the picture hangs on was changed from outside. */
     poke() { dirty = true; },
     /** What was drawn, for the tools and the tests. */
@@ -478,7 +479,7 @@ export async function makeBench(canvas, options) {
         canvas: [size.w, size.h], triangles: drawn.triangles, drawCalls: drawn.calls,
         geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures,
         fps: mean ? 1000 / mean : 0, slowest: t[Math.floor(t.length * 0.99)] || 0,
-        seats: seats.map(s => ({ id: s.id, ref: s.ref, strap: s.strap, ready: !!s.group, rect: s.rect, pxPerMm: scaleOf(s),
+        seats: seats.map(s => ({ id: s.id, ref: s.ref, strap: s.strap, ready: !!s.group, rect: s.rect, pxPerMm: scaleOf(s), headPxPerMm: headScale(s),
           pose: { ...s.pose }, turning: s.turning, shown: s.shown, style: s.style, opacity: s.opacity,
           back: s.back, top: s.top, thickness: s.top - s.back, width: 2 * s.reach, warnings: s.built?.report?.warnings || [],
           band: s.group ? s.group.children.filter(c => BAND.test(c.name)).map(c => c.name) : [] })),
