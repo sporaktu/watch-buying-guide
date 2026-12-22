@@ -7,7 +7,8 @@ import { grained } from './dial.js';
 import { alike, buffer, circle, part } from './shapes.js';
 
 const BEAT = 8;                       // 28,800 an hour: eight steps of the seconds hand a second
-const T = { hour: 0.13, minute: 0.13, seconds: 0.11 }, BEVEL = 0.045, SUNK = 0.045;   // [E]
+const T = { hour: 0.13, minute: 0.13, seconds: 0.11 }, SUNK = 0.045;   // [E]
+const LUME = '#ae997c';               // painted so that it shows (199,172,133), as on Baltic's picture (dial.js, PAINT)
 // [R] front-beads-of-rice at 26.85 px/mm, each hand turned upright and its edges read at half brightness, mm from the middle.
 // NOT IN DIMS: the widths. The hour hand is 1.46 wide and the minute hand 1.26 (the brief has 1.17 and 1.05).
 const HOUR = { tip: 9.12, half: 0.73, shoulder: 7.42, base: 1.72, neck: 0.5, hub: 1.23, lume: [0.48, 1.68, 7.36] };
@@ -22,9 +23,18 @@ const side = (y, r, from, to, n = 22) => { const a = Math.asin(from / r), b = Ma
 const sword = (h) => mirrored([[0.012, h.tip], [h.half, h.shoulder], [h.half, h.base], ...side(0, h.hub, h.neck, 0, 34)]);
 const slot = ([w, a, b]) => roundPoly([[-w, a], [w, a], [w, b], [-w, b]], 0.1, 4);
 
-/** A flat piece with a bevel round it and slots right through. The outline and the slots run anticlockwise. */
-function plate(outline, slots, z0, z1) {
-  const P = [], U = [], tri = (...v) => { for (const p of v) { P.push(p[0], p[1], p[2]); U.push(p[0] / 9, p[1] / 9); } };
+/**
+ * A flat piece with a bevel round it and slots right through: { flat, edge }. The outline and the slots run anticlockwise.
+ * The flat is a hair crowned, so the light falls along it and turns over its width: truly flat it was one white from end to end,
+ * like paper. [R] Baltic's hands run from (205,208,214) to (250,250,252).
+ */
+function plate(outline, slots, z0, z1, BEVEL = 0.06) {
+  const ys = outline.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), flat = { P: [], N: [], U: [], C: [] }, edge = { P: [], U: [] };
+  const tri = (...v) => { for (const p of v) { edge.P.push(p[0], p[1], p[2]); edge.U.push(p[0] / 9, p[1] / 9); } };
+  const face = (...v) => { for (const [x, y, z] of v) {
+    const t = (y - y0) / (y1 - y0), nx = x * 0.1, ny = (t - 0.5) * 0.3, l = Math.hypot(nx, ny, 1), g = 0.78 + 0.22 * t;
+    flat.P.push(x, y, z); flat.N.push(nx / l, ny / l, 1 / l); flat.U.push(x / 9, y / 9); flat.C.push(g, g, g);
+  } };
   const wall = (l, za, m, zb) => l.forEach((p, i) => { const j = (i + 1) % l.length; tri([...p, za], [...l[j], za], [...m[j], zb]); tri([...p, za], [...m[j], zb], [...m[i], zb]); });
   const top = insetPoly(outline, BEVEL), zs = z1 - BEVEL * 0.7, wide = slots.map(s => insetPoly(s, -0.02));
   wall(outline, z0, outline, zs); wall(outline, zs, top, z1);
@@ -36,10 +46,10 @@ function plate(outline, slots, z0, z1) {
       // the holes were handed over turned round, so their points are looked up the same way
       const [a, b, c] = f.map(i => { let k = i - out.length; if (k < 0) return out[i]; for (const h of hs) { if (k < h.length) return h[h.length - 1 - k]; k -= h.length; } return all[i]; });
       const ccw = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) > 0;
-      if (ccw === up) tri([...a, z], [...b, z], [...c, z]); else tri([...a, z], [...c, z], [...b, z]);
+      (up ? face : tri)([...a, z], [...(ccw === up ? b : c), z], [...(ccw === up ? c : b), z]);
     }
   }
-  return buffer(P, null, U);
+  return { flat: buffer(flat.P, flat.N, flat.U, flat.C), edge: buffer(edge.P, null, edge.U) };
 }
 /** The lume in a slot: a flat bed that runs in under the steel's edge. */
 function fill(s, z) {
@@ -53,22 +63,23 @@ const step = (r, z0, z1, r0 = null) => lathe(r0 === null ? [[[r, z0], [r, z1]]] 
 
 export async function buildHands({ M, F, report }) {
   const group = new THREE.Group(); group.name = 'hands';
-  const lume = grained(F.lume, M, 17, 0.12), { hourZ: h, minuteZ: m, secondsZ: s, hubZ } = D;
-  const hand = (name, steel, beds, more = []) => {
+  const lume = grained(F.lume, M, LUME, 17, 0.07), face = F.hand.clone(), { hourZ: h, minuteZ: m, secondsZ: s, hubZ } = D;
+  face.vertexColors = true;
+  const hand = (name, { flat, edge }, steps, beds, more = []) => {
     const g = new THREE.Group(); g.name = name;
-    g.add(part(merge(alike(steel)), F.hand, `${name} hand`), part(merge(alike(beds)), lume, `${name} lume`, { cast: false }), ...more);
+    g.add(part(flat, face, `${name} hand`), part(merge(alike([edge, ...steps])), F.polished, `${name} edges`), part(merge(alike(beds)), lume, `${name} lume`, { cast: false }), ...more);
     group.add(g); return g;
   };
   const hourSlot = slot(HOUR.lume), minuteSlot = slot(MINUTE.lume), dot = circle(SECONDS.lume, 44, 0, SECONDS.dot);
-  const hour = hand('hour', [plate(sword(HOUR), [hourSlot], h, h + T.hour), step(0.8, D.dialZ - 0.05, h + 0.02), step(0.9, h + T.hour - 0.01, m - 0.1, 0.5)], [fill(hourSlot, h + T.hour - SUNK)]);
-  const minute = hand('minute', [plate(sword(MINUTE), [minuteSlot], m, m + T.minute), step(0.6, h + T.hour, m + 0.02), step(0.52, m + T.minute - 0.01, s - 0.1, 0.2)], [fill(minuteSlot, m + T.minute - SUNK)]);
+  const hour = hand('hour', plate(sword(HOUR), [hourSlot], h, h + T.hour), [step(0.8, D.dialZ - 0.05, h + 0.02), step(0.9, h + T.hour - 0.01, m - 0.1, 0.5)], [fill(hourSlot, h + T.hour - SUNK)]);
+  const minute = hand('minute', plate(sword(MINUTE), [minuteSlot], m, m + T.minute), [step(0.6, h + T.hour, m + 0.02), step(0.52, m + T.minute - 0.01, s - 0.1, 0.2)], [fill(minuteSlot, m + T.minute - SUNK)]);
   const S = SECONDS, [w0, w1, w2] = S.stem;
   const outline = mirrored([[w0, S.tip], ...side(S.dot, S.ring, w1, w1, 26), ...side(0, S.hub, w2, w2, 26), ...side(S.tail, S.disc, w2, 0, 18)]);
   // the pinion: a polished tube end with a dark bore
   const tube = lathe([[[PINION.r, s + T.seconds - 0.02], [PINION.r, hubZ - 0.05]], [[PINION.r, hubZ - 0.05], [PINION.r - 0.045, hubZ]], [[PINION.r - 0.045, hubZ], [PINION.hole, hubZ - 0.012]], [[PINION.hole, hubZ - 0.012], [PINION.hole, hubZ - 0.14]]], { segs: 40 });
   const bore = lathe([[[PINION.hole + 0.02, hubZ - 0.12], [0.05, hubZ - 0.12]], [[0.05, hubZ - 0.12], [0, hubZ - 0.09]]], { segs: 24 });
-  const seconds = hand('seconds', [plate(outline, [dot], s, s + T.seconds), step(0.36, m + T.minute, s + 0.02), step(0.33, s + T.seconds - 0.01, s + T.seconds + 0.05, 0.2)], [fill(dot, s + T.seconds - SUNK)],
-    [part(tube, F.polished, 'pinion'), part(bore, F.gap, 'pinion bore', { cast: false })]);
+  const seconds = hand('seconds', plate(outline, [dot], s, s + T.seconds, 0.035), [step(0.36, m + T.minute, s + 0.02), step(0.33, s + T.seconds - 0.01, s + T.seconds + 0.05, 0.2), tube], [fill(dot, s + T.seconds - SUNK)],
+    [part(bore, F.gap, 'pinion bore', { cast: false })]);
 
   const gaps = [['hour hand over the round prints', h - (D.dialZ + 0.133)], ['minute hand over the hour hand', m - (h + T.hour)], ['seconds hand over the minute hand', s - (m + T.minute)], ['pinion under the crystal', D.glassInZ - hubZ]];
   for (const [what, g] of gaps) if (g < 0.1) report.warnings.push(`hands: ${what}: ${g.toFixed(3)} mm`);
@@ -82,6 +93,6 @@ export async function buildHands({ M, F, report }) {
       turn(hour, at.hour); turn(minute, at.minute); turn(seconds, at.seconds);
       report.hands = Object.fromEntries(Object.entries(at).map(([k, v]) => [k, +v.toFixed(3)]));
     },
-    dispose() { lume.dispose(); },
+    dispose() { lume.dispose(); face.dispose(); },
   };
 }

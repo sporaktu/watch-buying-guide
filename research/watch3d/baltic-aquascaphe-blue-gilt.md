@@ -79,7 +79,7 @@ high, 5.04 up. AQUASCAPHE 5.26 wide, 0.6 high, 4.9 down; 200M 2.07 wide, 5.87 do
 **Hands.** Hour to 9.12, 1.17 wide, shoulders at 7.33. Minute to 12.9, 1.05 wide, shoulders at 10.4. Seconds to 13.4 with a ringed
 lume dot of 1.44 at 7.86 and a plain disc of 0.86 at 3.37 behind. White polished steel, flat.
 
-**Crown.** 6.95 mm across, 31 pointed teeth, 1.85 wide between two polished cones, 22.9 mm from the centre at its end; a grained disc
+**Crown.** 6.95 mm across, 31 pointed teeth, 1.85 wide between two polished cones, 22.2 mm from the centre at its end (front picture, half and half with the model at the same distance; the first reading, 22.9, was too far out); a grained disc
 5.1 across with a raised polished B 2.9 high. Its axis is 2.7 above the underside.
 
 **Back.** 35 mm steel screw back with six notches 2.4 wide, 60 degrees apart, one at 12. Rings at 12.57 and 15.16. The text stands at

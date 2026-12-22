@@ -1,10 +1,11 @@
-// The closed steel back, screwed in: a flat middle brushed in rings, a polished edge that rolls over to the case, six key slots, and
-// the engraving: the diver before her wave lines, two rings and the wording. Drawn as one reads it from behind (x to the right, y
+// The closed steel back, screwed in: an even satin middle, a text ring brushed round, a polished edge that rolls over to the case,
+// six key slots, and the engraving: the diver before her wave lines, two rings and the wording. Drawn as one reads it from behind (x to the right, y
 // toward 12, z out to the wrist); the group is turned half round once to face -Z, so nothing may be mirrored again.
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, DEG, TAU, gridGeo, lathe, merge } from '../../kit/geo.js';
+import { BRUSH_TILE, DEG, TAU, gridGeo, lathe, merge, rng } from '../../kit/geo.js';
 import { mmCanvas, polar } from '../../kit/type.js';
 import { D } from './dims.js';
+import { lit } from './finish.js';
 import { BEADS, BEAD_R, DIVER, DIVER_CUTS, WAVES } from './diver.js';
 import { BACK_TEXT as T, capsRound, fish } from './glyphs.js';
 import { alike, buffer, canvasTexture, part } from './shapes.js';
@@ -21,7 +22,7 @@ const HALF = 15.6, SIZE = 2048;
 /** The engraving, twice: its colour, and where there is any. Each cut is a bright lip on its lower right, a dark edge, a grey floor. */
 function engraving() {
   const col = mmCanvas(SIZE, HALF), a = mmCanvas(SIZE, HALF), x = col.x, m = a.x;
-  x.fillStyle = '#6d6f72'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); m.fillStyle = '#000'; m.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+  x.fillStyle = '#9b9da0'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); m.fillStyle = '#000'; m.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   const path = (k, p) => { k.beginPath(); p.forEach((q, i) => (i ? k.lineTo(...q) : k.moveTo(...q))); k.closePath(); };
   const wave = (k, p) => {                       // smooth: a curve through the middles of its steps
     k.beginPath(); k.moveTo(...p[0]);
@@ -41,29 +42,48 @@ function engraving() {
   const edges = (k, w) => { k.lineWidth = w; k.lineJoin = 'round'; for (const p of [DIVER, ...DIVER_CUTS]) { path(k, p); k.stroke(); } };
   const beads = (k, r) => { for (const [px, py] of BEADS) { k.beginPath(); k.arc(px, py, r, 0, 7); k.fill(); } };
   const ink = (k, c) => { k.fillStyle = k.strokeStyle = c; };
-  const LIP = '#ffffff', EDGE = '#2b2c2e', FLOOR = '#7c7e81', o = 0.035;
+  const LIP = '#ffffff', EDGE = '#4b4d51', LINE = '#8a8c90', FLOOR = '#b3b5b8', o = 0.035;
   // where: the diver whole, less what is bright in her, then every line with its lip
   ink(m, '#fff'); path(m, DIVER); m.fill(); ink(m, '#000'); for (const p of DIVER_CUTS) { path(m, p); m.fill(); } beads(m, BEAD_R);
   ink(m, '#fff'); lines(m, 0.02); edges(m, 0.06); m.save(); m.translate(o, -o); lines(m, 0.02); edges(m, 0.05); m.restore();
   // colour: lips, dark edges, floors
   ink(x, LIP); x.save(); x.translate(o, -o); lines(x, 0.02); edges(x, 0.05); x.restore();
   ink(x, EDGE); lines(x, 0.02);
-  ink(x, FLOOR); x.save(); x.translate(0.01, -0.01); lines(x, -0.055); x.restore();
+  ink(x, LINE); x.save(); x.translate(0.01, -0.01); lines(x, -0.055); x.restore();
   ink(x, FLOOR); path(x, DIVER); x.fill();
   ink(x, LIP); x.save(); x.beginPath(); for (const p of DIVER_CUTS) p.forEach((q, i) => (i ? x.lineTo(...q) : x.moveTo(...q))); x.clip('evenodd'); x.translate(o, -o); edges(x, 0.05); x.restore();
   ink(x, EDGE); edges(x, 0.055); beads(x, BEAD_R + 0.02);
   // the tool went in at the upper end of every wave line: a dark pit there
-  ink(x, '#141516'); for (const w of WAVES) { x.beginPath(); x.arc(...w[0], 0.065, 0, 7); x.fill(); }
+  ink(x, '#2c2d30'); for (const w of WAVES) { x.beginPath(); x.arc(...w[0], 0.065, 0, 7); x.fill(); }
   return [col.c, a.c];
+}
+
+/** The satin of the middle: very fine short scratches in every direction. */
+function scratches(M) {
+  const { c, x } = mmCanvas(SIZE, HALF), r = rng(17);
+  x.fillStyle = '#ececed'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF); x.lineCap = 'round';
+  for (let i = 0; i < 15000; i++) {
+    const a = r() * Math.PI, l = 0.2 + 0.9 * r() ** 2, px = (r() * 2 - 1) * 12.6, py = (r() * 2 - 1) * 12.6, k = 0.07 + 0.13 * r();
+    x.strokeStyle = r() > 0.5 ? `rgba(255,255,255,${(k * 1.5).toFixed(3)})` : `rgba(110,113,118,${k.toFixed(3)})`; x.lineWidth = 0.014 + 0.014 * r();
+    x.beginPath(); x.moveTo(px, py); x.lineTo(px + l * Math.cos(a), py + l * Math.sin(a)); x.stroke();
+  }
+  return canvasTexture(c, M);
+}
+/** A flat disc or sheet lying on the back at z, its picture coordinates those of a canvas HALF mm to each side. */
+function flat(r, z, segs = 128) {
+  const g = new THREE.CircleGeometry(r, segs), p = g.attributes.position, u = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) { u.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF)); p.setZ(i, z); }
+  return g;
 }
 
 export function buildBack({ M, F }) {
   const group = new THREE.Group(); group.name = 'back'; group.rotation.y = Math.PI;
-  // brushed in rings: each ring of the lathe takes the grain at its own radius
+  // the text ring is brushed round: cut fine, or every piece shows as a wedge
   const cut = (a, b) => { const n = a > ROLL.r ? 6 : 1; return Array.from({ length: n + 1 }, (_, i) => { const r = a + (b - a) * i / n; return [r, rollZ(r)]; }); };
-  const face = lathe([[D.backFlatR, T.rings[1]], [T.rings[1], ROLL.r], [ROLL.r, T.rings[0]], [T.rings[0], 8.5], [8.5, 4.5], [4.5, 1.6], [1.6, 0.02]].map(([a, b]) => cut(a, b)), { segs: 160 });
+  const face = lathe([[D.backFlatR, T.rings[1]], [T.rings[1], ROLL.r], [ROLL.r, T.rings[0]]].map(([a, b]) => cut(a, b)), { segs: 480 });
+  const middle = flat(T.rings[0], TOP);
   // the polished edge: whole inside the slots' ends, then six pieces between straight-sided slots
-  const bright = [lathe([[[D.backR, -0.3], [D.backR, SLOT.z]], roll(D.backFlatR, SLOT.r + 0.02, 6).reverse()], { segs: 160 })], floors = [];
+  const bright = [lathe([[[D.backR, -0.3], [D.backR, SLOT.z]], roll(D.backFlatR, SLOT.r + 0.02, 6).reverse()], { segs: 360 })], floors = [];
   const rows = roll(SLOT.r, D.backR, 14), slope = (r) => (rollZ(Math.min(r + 0.01, D.backR)) - rollZ(r - 0.01)) / (Math.min(r + 0.01, D.backR) - r + 0.01);
   for (let k = 0; k < 6; k++) {
     const mid = (90 - 60 * k) * DEG, turn = -60 * k * DEG, c = Math.cos(turn), d = Math.sin(turn), na = 26;
@@ -73,7 +93,7 @@ export function buildBack({ M, F }) {
     const n = g.attributes.normal;
     for (let i = 0; i < edge.length; i++) for (let j = 0; j <= na; j++) { const r = edge[i][0], a = ang(r, j), s = i >= edge.length - 2 ? 50 : -slope(r), l = Math.hypot(s, 1); n.setXYZ(i * (na + 1) + j, s * Math.cos(a) / l, s * Math.sin(a) / l, 1 / l); }
     bright.push(g);
-    const P = [], N = [], U = [], at = (x, y, z, m) => { P.push(x * c - y * d, x * d + y * c, z); N.push(m[0] * c - m[1] * d, m[0] * d + m[1] * c, m[2]); U.push(x / BRUSH_TILE, (y + z) / BRUSH_TILE); };
+    const P = [], N = [], U = [], C = [], at = (x, y, z, m) => { const v = m[2] > 0.9 ? 0.86 - 0.3 * Math.max(0, 1 - (y - SLOT.r) / 0.5) : 0.25 + 0.6 * Math.min(1, (z - SLOT.z) / 1.1); C.push(v, v, v); P.push(x * c - y * d, x * d + y * c, z); N.push(m[0] * c - m[1] * d, m[0] * d + m[1] * c, m[2]); U.push(x / BRUSH_TILE, (y + z) / BRUSH_TILE); };
     const quad = (a, b, e, f, m) => { for (const v of [a, b, e, a, e, f]) at(...v, m); }, h = SLOT.half, arc = (r, x) => Math.sqrt(r * r - x * x);
     // the slot: its floor, its two sides under the rolled edge, and its inner end
     for (let i = 0; i < 6; i++) {
@@ -86,19 +106,17 @@ export function buildBack({ M, F }) {
       quad([-h, y0, SLOT.z], [-h, y1, SLOT.z], [-h, y1, z1], [-h, y0, z0], [1, 0, 0]);
       quad([h, y1, SLOT.z], [h, y0, SLOT.z], [h, y0, z0], [h, y1, z1], [-1, 0, 0]);
     }
-    floors.push(buffer(P, N, U));
+    floors.push(buffer(P, N, U, C));
   }
-  // the engraving lies on the brushed steel as a clear sheet of the same steel, tinted: it lightens and darkens with the face round it
-  const sheet = lathe([[T.rings[1] + 0.3, ROLL.r], [ROLL.r, T.rings[0]], [T.rings[0], 8.5], [8.5, 4.5], [4.5, 1.6], [1.6, 0.02]].map(([a, b]) => cut(a, b)), { segs: 160 });
-  const p = sheet.attributes.position, uv = new Float32Array(p.count * 2);
-  for (let i = 0; i < p.count; i++) { uv[i * 2] = 0.5 + p.getX(i) / (2 * HALF); uv[i * 2 + 1] = 0.5 + p.getY(i) / (2 * HALF); p.setZ(i, p.getZ(i) + 0.004); }
-  sheet.setAttribute('uv1', new THREE.BufferAttribute(uv, 2));
-  const [c, a] = engraving(), map = canvasTexture(c, M), where = canvasTexture(a, M, { srgb: false });
-  map.channel = where.channel = 1;
-  const cutSteel = F.satin.clone();
-  Object.assign(cutSteel, { map, alphaMap: where, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const round = lit(F.satin.clone(), F.broad, 0.9, 0.8), fine = scratches(M);
+  const field = lit(new THREE.MeshPhysicalMaterial({ color: '#d3d5d8', metalness: 1, roughness: 0.36, map: fine }), F.broad, 0.95, 0.95, 'soft');
+  // the engraving lies on the steel as a clear sheet of the same steel, tinted: it lightens and darkens with the face round it
+  const [c, a] = engraving(), map = canvasTexture(c, M), where = canvasTexture(a, M, { srgb: false }), sheet = flat(T.rings[1] + 0.3, TOP + 0.02);
+  { const p = sheet.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, rollZ(Math.hypot(p.getX(i), p.getY(i))) + 0.02); }
+  const cutSteel = field.clone();
+  Object.assign(cutSteel, { map, alphaMap: where, roughness: 0.42, transparent: true, depthWrite: false });
   cutSteel.color.set('#ffffff');
-  group.add(part(face, F.satin, 'back face'), part(merge(alike(bright)), F.polished, 'back edge'), part(merge(alike(floors)), F.bevel, 'back slots'),
-    part(sheet, cutSteel, 'engraving', { cast: false }));
-  return { group, dispose() { map.dispose(); where.dispose(); cutSteel.dispose(); } };
+  group.add(part(middle, field, 'back field'), part(face, round, 'back text ring'), part(merge(alike(bright)), F.polished, 'back edge'),
+    part(merge(alike(floors, ['position', 'normal', 'uv', 'color'])), F.side, 'back slots'), part(sheet, cutSteel, 'engraving', { cast: false }));
+  return { group, dispose() { for (const t of [map, where, fine, cutSteel, field, round]) t.dispose(); } };
 }

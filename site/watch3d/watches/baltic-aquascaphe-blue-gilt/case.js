@@ -5,6 +5,7 @@ import { BRUSH_TILE, DEG, TAU, gridGeo, lathe, merge, polyNormals, rng } from '.
 import { domed, plate } from '../../kit/finishes.js';
 import { mmCanvas } from '../../kit/type.js';
 import { D, edgeZ, flankX, underZ } from './dims.js';
+import { lit } from './finish.js';
 import { crownB } from './glyphs.js';
 import { alike, buffer, canvasTexture, circle, laid, part } from './shapes.js';
 
@@ -101,7 +102,7 @@ function midCase() {
       // the hole: a bright rim at both mouths, dark steel between
       const ring = (list, shade) => {
         const at = (i, j, o) => { const a = TAU * j / 36, [r, x] = list[i], y = q * D.barY + r * Math.cos(a), z = D.barZ + r * Math.sin(a); o[0] = s * (x < 0 ? flankX(y) + x + 1 : x); o[1] = y; o[2] = z; };
-        return gridGeo(list.length, 36, at, (i, j, o) => { o[0] = j / 36; o[1] = i; }, { closedJ: true, flip: s < 0, color: shade ? (i, j, o) => { o[0] = o[1] = o[2] = shade[i]; } : null });
+        return gridGeo(list.length, 36, at, (i, j, o) => { o[0] = j / 36; o[1] = i; }, { closedJ: true, flip: s > 0, color: shade ? (i, j, o) => { o[0] = o[1] = o[2] = shade[i]; } : null });
       };
       // list: [radius, x], where x below 0 counts from the flank's face (-1 is the face itself)
       bright.push(ring([[D.holeR + RIM, -1], [D.holeR, -1 - RIM]]), ring([[D.holeR, D.slotX + RIM], [D.holeR + RIM, D.slotX]]));
@@ -111,13 +112,17 @@ function midCase() {
       const cp = Array.from({ length: nc + 1 }, (_, i) => { const a = a1 * i / nc; return [cx + R * Math.cos(a), cy + R * Math.sin(a), Math.cos(a), Math.sin(a)]; });
       const topAt = (y) => edgeZ(y) + D.topLean * (flankX(y) - D.slotX) - 0.04, A = [], N = [], U = [];
       const put = (v) => { A.push(v[0] * s, v[1] * q, v[2]); N.push(v[3] * s, v[4] * q, v[5]); U.push((v[0] - v[1]) / 12.7, v[2] / BRUSH_TILE); };
-      const corner = [D.slotX + 0.02, cp.at(-1)[1] - 0.1];
+      const X1 = D.slotX + 0.02, corner = [X1, Math.sqrt((RING.wall - 0.1) ** 2 - X1 * X1)], end = cp.at(-1);
       for (let i = 0; i < nc; i++) {
         const [a, b] = [cp[i], cp[i + 1]], za = topAt(a[1]), zb = topAt(b[1]), la = low(a[1]) + 0.01, lb = low(b[1]) + 0.01, na = [-a[2], -a[3], 0], nb = [-b[2], -b[3], 0], flip = s * q < 0;
         for (const t of [[[a[0], a[1], la, ...na], [b[0], b[1], lb, ...nb], [b[0], b[1], zb, ...nb]], [[a[0], a[1], la, ...na], [b[0], b[1], zb, ...nb], [a[0], a[1], za, ...na]],
           [[a[0], a[1], za, 0, 0, 1], [b[0], b[1], zb, 0, 0, 1], [...corner, za, 0, 0, 1]], [[a[0], a[1], la, 0, 0, -1], [b[0], b[1], lb, 0, 0, -1], [...corner, la, 0, 0, -1]]]) {
           const f = facing(t); (flip ? [f[0], f[2], f[1]] : f).forEach(put);
         }
+      }
+      { // its side toward the step, seen across the groove
+        const m = [-Math.sin(29 * DEG), -Math.cos(29 * DEG), 0], z0 = RING.seat - 0.05, a = (p, z) => [p[0], p[1], z, ...m], za = topAt(end[1]);
+        for (const t of [[a(end, z0), a(corner, z0), a(corner, za)], [a(end, z0), a(corner, za), a(end, za)]]) { const f = facing(t); (s * q < 0 ? [f[0], f[2], f[1]] : f).forEach(put); }
       }
       satin.push(buffer(A, N, U));
     }
@@ -158,13 +163,13 @@ function crown() {
 }
 const shift = ([a, b]) => [a * B.narrow + B.right, b];
 
-/** The crown's grained disc: worm-like pits about a fifth of a millimetre long. */
+/** The crown's grained disc: pale fine sand, its worm-like pits about a tenth of a millimetre long. */
 function grain(M) {
-  const { c, x } = mmCanvas(512, D.crownDiscR), r = rng(41), w = D.crownDiscR;
-  x.fillStyle = '#a9abad'; x.fillRect(-w, -w, 2 * w, 2 * w); x.lineCap = 'round';
-  for (let i = 0; i < 5200; i++) {
-    const a = r() * TAU, px = (r() * 2 - 1) * w, py = (r() * 2 - 1) * w, l = 0.05 + 0.11 * r(), up = r() > 0.52;
-    x.strokeStyle = up ? 'rgba(236,238,240,.62)' : 'rgba(74,76,79,.5)'; x.lineWidth = 0.035 + 0.035 * r();
+  const { c, x } = mmCanvas(1024, D.crownDiscR), r = rng(41), w = D.crownDiscR;
+  x.fillStyle = '#dfe0e2'; x.fillRect(-w, -w, 2 * w, 2 * w); x.lineCap = 'round';
+  for (let i = 0; i < 19000; i++) {
+    const a = r() * TAU, px = (r() * 2 - 1) * w, py = (r() * 2 - 1) * w, l = 0.025 + 0.055 * r(), up = r() > 0.52;
+    x.strokeStyle = up ? 'rgba(255,255,255,.36)' : 'rgba(112,114,118,.27)'; x.lineWidth = 0.018 + 0.018 * r();
     x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l * Math.cos(a), py + l * Math.sin(a), px + l * 1.6 * Math.cos(a + 0.7), py + l * 1.6 * Math.sin(a + 0.7)); x.stroke();
   }
   return canvasTexture(c, M);
@@ -175,21 +180,23 @@ export function buildCase({ M, F }) {
   const { tops, satin, bright, holes } = midCase(), W = 34 * DEG;
   // the round parts: the step under the bezel all the way round, the wall behind the end links only between the lugs
   satin.push(lathe([[[RING.r, RING.seat], [RING.r, RING.z - 0.04]], [[RING.r - 0.04, RING.z], [D.stepR, RING.z + 0.01]], [[D.stepR, RING.z], [D.stepR, D.stepZ1 - 0.05]], [[D.stepR - 0.05, D.stepZ1], [D.boreR, D.stepZ1]],
-    [[TURN.r0, TURN.z], [TURN.r1, TURN.z]]], { segs: 180 }));
-  for (const a of [90, 270]) satin.push(lathe([[[RING.wall, 0.2], [RING.wall, RING.seat]], [[RING.wall, RING.seat], [RING.r - 0.05, RING.seat]]], { segs: 48, phi0: a * DEG - W, phiLen: 2 * W }));
+    [[TURN.r0, TURN.z], [TURN.r1, TURN.z]]], { segs: 360 }));       // fine, or every piece shows as a wedge in the round brushing
+  for (const a of [90, 270]) satin.push(lathe([[[RING.wall, 0.26], [RING.wall, RING.seat]], [[RING.wall, RING.seat], [RING.r - 0.05, RING.seat]]], { segs: 68, phi0: a * DEG - W, phiLen: 2 * W }));
   bright.push(lathe([[[RING.r, RING.z - 0.04], [RING.r - 0.04, RING.z]], [[D.stepR, D.stepZ1 - 0.05], [D.stepR - 0.05, D.stepZ1]],
-    [[TURN.r1, TURN.z], [TURN.r1 + 0.13, TURN.z + 0.07], [TURN.r1 + 0.23, TURN.z + 0.21], [RING.wall, 0.26]], [[RING.wall, 0.26], [RING.wall, 0.42]]], { segs: 180 }));
+    [[TURN.r1, TURN.z], [TURN.r1 + 0.13, TURN.z + 0.07], [TURN.r1 + 0.23, TURN.z + 0.21], [RING.wall, 0.26]]], { segs: 360 }));
   // shadow: the groove round the screwed back, the bore, and a floor in case nothing stands on it
-  const gap = [lathe([[[TURN.r0, 0.3], [TURN.r0, TURN.z]], [[16.8, 0.28], [TURN.r0 + 0.02, 0.28]], [[D.boreR, D.stepZ1], [D.boreR, 3]], [[D.boreR, 3], [0.02, 3]]], { segs: 120 })];
+  const gap = [lathe([[[TURN.r0, 0.3], [TURN.r0, TURN.z]], [[16.8, 0.28], [TURN.r0 + 0.02, 0.28]], [[D.boreR, D.stepZ1], [D.boreR, 3]], [[D.boreR, 3], [0.02, 3]]], { segs: 360 })];
   // spring bars, their thin ends in the lug holes
   const bars = [1, -1].map(q => alongX(lathe([[[0.01, -11], [0.3, -10.98], [0.4, -10.88]], [[0.4, -10.88], [0.4, -9.75]], [[0.4, -9.75], [0.7, -9.7]], [[0.7, -9.7], [0.7, 9.7]], [[0.7, 9.7], [0.4, 9.75]], [[0.4, 9.75], [0.4, 10.88]], [[0.4, 10.88], [0.3, 10.98], [0.01, 11]]], { segs: 24 }), q * D.barY, D.barZ));
   const K = crown(), turn = (g) => alongX(g, 0, D.crownZ), map = grain(M);
-  const disc = new THREE.MeshPhysicalMaterial({ color: '#d4d6d8', metalness: 1, roughness: 0.42, map, bumpMap: map, bumpScale: 1.6 });
-  disc.envMap = F.broad; disc.userData.sparkle = { room: 'soft', strength: 1 };
+  const disc = new THREE.MeshPhysicalMaterial({ color: '#c9cbce', metalness: 1, roughness: 0.45, map, bumpMap: map, bumpScale: 0.5 });
+  lit(disc, F.broad, 0.95, 0.95, 'soft');
+  // the flanks, slots and undersides mirror the broad white room: in the kit's dark studio they went slate blue toward 6
+  const flank = lit(F.satin.clone(), F.broad, 0.95, 0.8);
   const all = (list, keep) => merge(alike(list, keep));
   group.add(
     part(all(tops), F.satin, 'lug tops', { cast: false }),          // lit at a glancing angle, they would shade themselves in shreds
-    part(all(satin), F.satin, 'case'),
+    part(all(satin), flank, 'case'),
     part(all([...bright, ...K.letter.map(turn)]), F.bevel, 'case edges', { cast: false }),
     part(all([...bars, turn(K.body)]), F.polished, 'crown and bars'),
     part(turn(K.teeth), F.bead, 'crown teeth'),
@@ -197,5 +204,5 @@ export function buildCase({ M, F }) {
     part(all(holes, ['position', 'normal', 'uv', 'color']), F.core, 'lug holes', { cast: false }),
     part(all([...gap, turn(K.dark)]), F.gap, 'case shadow', { cast: false }),
   );
-  return { group, dispose() { map.dispose(); disc.dispose(); } };
+  return { group, dispose() { map.dispose(); disc.dispose(); flank.dispose(); } };
 }

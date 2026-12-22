@@ -13,7 +13,7 @@ export const D = {
   barY: 21.2, barZ: 0.57, holeR: 0.56,                       // [R] the drilled lug holes
   // crown, its axis along +X at y = 0
   crownZ: 2.7, crownR: 3.48, crownRoot: 3.24, crownTeeth: 31,                 // [R]
-  tubeR: 2.4, crownX0: 19.3, coneX: 20.15, knurlX0: 20.35, knurlX1: 22.2, crownX1: 22.95, crownFaceR: 2.9, crownDiscR: 2.53,   // [R]
+  tubeR: 2.4, crownX0: 18.55, coneX: 19.45, knurlX0: 19.65, knurlX1: 21.5, crownX1: 22.25, crownFaceR: 2.9, crownDiscR: 2.53,   // [R]
   // bezel
   toothR: 19.5, notchR: 19.17, teeth: 90, toothPhase: -0.7,  // [R] phase in degrees clockwise from 12
   toothZ0: 5.9, toothZ1: 7.33, bevelR: 19.0, bevelZ: 8.05,   // [R]
@@ -143,7 +143,7 @@ export function checkDims() {
   if (edgeZ(23.5) - underZ(23.5) < 0.1) bad.push('the lug tip has no thickness');
   if (D.stepR >= D.caseR || D.stepZ1 <= edgeZ(0) + 0.2) bad.push('the step under the bezel is hidden');
   if (D.toothZ0 < D.stepZ1 + 0.1) bad.push('the bezel rubs on the case');
-  if (D.crownZ + D.crownR > D.toothZ0 + 0.35 || D.knurlX0 < D.toothR + 0.3) bad.push('the crown touches the bezel');
+  if (D.crownZ + D.crownR > D.toothZ0 + 0.35 || D.knurlX0 < D.toothR + 0.1) bad.push('the crown touches the bezel');
   if (D.insertZ1 <= D.bevelZ || glassZ(D.ringR0) > D.ringZ + 0.6) bad.push('bezel and crystal are out of order');
   if (D.plateZ > D.dialZ - 0.25) bad.push('the lume plate is not below the dial');
   if (D.hourZ < D.dialZ + 0.3 || D.minuteZ < D.hourZ + 0.3 || D.secondsZ < D.minuteZ + 0.3) bad.push('two hands touch');

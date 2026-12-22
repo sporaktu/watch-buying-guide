@@ -13,7 +13,6 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, lathe, merge, planarUV, polyArea, rng, roundPoly } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import { D } from './dims.js';
-import { COL } from './finish.js';
 import { baltic, caps, twelve } from './glyphs.js';
 import { alike, buffer, canvasTexture, circle, part } from './shapes.js';
 
@@ -23,7 +22,10 @@ const TRACK = { r0: 14.09, r1: 14.33, tickR: 13.14, tick: 0.1, hourR: 12.1, hour
 const DOTS = { r: 10.63, rim: 0.83, pad: 0.645, hours: [1, 2, 4, 5, 7, 8, 10, 11] };
 const CUT = { tip: 8.1, base: 11.5, half: 1.05, hours: [90, 180, 270] };
 const TWELVE_Y = 10.23;
-const RAYS = 30000;
+const RAYS = 44000;
+// Paint, sRGB. The studio lights matt paint about half as bright again as it is painted, so these are darker than what they
+// must look like beside Baltic's picture: gilt (205,175,120), its rims (190,165,115), pads (207,183,138), the 12 (216,191,148).
+const PAINT = { gilt: [189, 167, 123], rim: '#af9e75', pad: '#b5a380', twelve: '#beaa89', edge: '#d9c9a6' };
 
 // ---------------------------------------------------------------- helpers, also for bezel.js and hands.js
 /** A canvas in millimetres, +Y up, kept in memory: a large one on the graphics card can come out blank without a word. */
@@ -85,18 +87,19 @@ export function raised(shapes, h0, h1, put = (x, y, h) => [x, y, h]) {
   return buffer(P, null, U);
 }
 
-/** Lume is a paste of grains: a fine mottle in its colour, one tile to 2 mm. uv = mm / 2 (raised gives them; else grainUV). */
-export function grained(mat, M, seed = 5, amount = 0.075) {
+/** Lume in a colour, a paste of grains: a fine mottle, one tile to 2 mm. uv = mm / 2 (raised gives them; else grainUV). */
+export function grained(mat, M, color, seed = 5, amount = 0.06) {
   const n = 256, r = rng(seed), a = Float32Array.from({ length: n * n }, () => r() - 0.5), d = new Uint8Array(n * n * 4);
   const g = (i, j, s) => { let t = 0; for (let v = 0; v < s; v++) for (let u = 0; u < s; u++) t += a[((j + v) % n) * n + (i + u) % n]; return t / s; };   // s wide grains, all as strong
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const v = 1 - amount + amount * (g(i, j, 3) * 1.5 + g(i, j, 7) * 1.7), k = (j * n + i) * 4;
+    const v = 1 - amount + amount * (g(i, j, 2) * 1.5 + g(i, j, 5) * 1.6), k = (j * n + i) * 4;
     d[k] = 255 * Math.min(1, v); d[k + 1] = 255 * Math.min(1, v * 0.995); d[k + 2] = 255 * Math.min(1, v * 0.98); d[k + 3] = 255;
   }
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = M.maxAniso; t.needsUpdate = true;
-  const m = mat.clone(); m.map = t;
+  const m = mat.clone(); m.map = t; m.color.set(color);
+  m.userData.sparkle = { room: 'soft', strength: 1 };        // as light in the display case as in the studio
   m.addEventListener('dispose', () => t.dispose());
   return m;
 }
@@ -139,29 +142,38 @@ const vec = (a) => `vec3( ${a.map(v => v.toFixed(5)).join(', ')} )`;
 export const glsl = (hex, k = 1) => { const c = new THREE.Color(hex); return vec([c.r * k, c.g * k, c.b * k]); };
 
 // ---------------------------------------------------------------- the plate
-// The dial's own lamps: [towards it (x right, y up, z to the viewer), strength, 0 the clear blue or 1 the violet one]. The first
+// The dial's own lamps: [towards it (x right, y up, z to the viewer), strength, 0 the clear blue or 1 the violet one,
+// how far it reaches across the rays]. Fitted to 250 points of front-beads-of-rice.png. The first
 // stands over the front and gives the two bright fans at 3 and 9; the second, below it, fills their lower sides; the last two
 // stand beside the watch and take over when it is turned.
-export const LAMPS = [[[-0.03, 0.5, 0.866], 1.12, 0], [[0.02, -0.42, 0.907], 0.5, 1], [[0.93, 0.3, 0.2], 0.62, 1], [[-0.93, 0.32, 0.2], 0.72, 0]];
-export const FAN = { along: 0.105, across: 0.52, wide: 0.3, skirt: 0.16 };       // how far the brushing spreads the light, as slopes
-export const BLUE = { clear: '#13426a', violet: '#002a5e', still: '#000a15' };   // the brightest each lamp gives, and what is always there
+export const LAMPS = [[[-0.02, 0.446, 0.895], 1.01, 0, 0.52], [[0.01, -0.393, 0.92], 0.24, 1, 0.52], [[0.905, 0.27, 0.33], 0.75, 0, 0.36], [[-0.905, 0.27, 0.33], 0.75, 0, 0.36]];
+export const FAN = { along: 0.078, wide: 0.185, skirt: 0.128 };      // how far the brushing spreads the light, as slopes
+export const BLUE = { clear: '#0b466b', violet: '#000c50', still: '#00050b' };   // the brightest each lamp gives, and what is always there
 const PLATE = `
   float plate = smoothstep( 0.7, 0.95, metalnessFactor );
   vec2 ray = normalize( vMapUv - 0.5 + 1e-5 );
-  float lean = ( texture2D( roughnessMap, vRoughnessMapUv ).r - 0.5 ) * 0.55;
+  float lean = ( texture2D( roughnessMap, vRoughnessMapUv ).r - 0.5 ) * 0.3;
   ray = vec2( ray.x - ray.y * lean, ray.y + ray.x * lean );
   vec3 T = normalize( vDialX * ray.x + vDialY * ray.y ), B = normalize( cross( geometryNormal, T ) );
   vec2 fan = vec2( 0.0 );
-  ${LAMPS.map(([d, s, c]) => `{
+  ${LAMPS.map(([d, s, c, w]) => `{
     vec3 H = normalize( normalize( ( viewMatrix * vec4( ${vec(d)}, 0.0 ) ).xyz ) + geometryViewDir );
     float up = max( dot( geometryNormal, H ), 0.05 ), x = dot( T, H ) / up, y = dot( B, H ) / up;
-    fan.${'xy'[c]} += ${s.toFixed(3)} * exp( - y * y / ${(FAN.across ** 2).toFixed(4)} ) * ( ${(1 - FAN.skirt).toFixed(3)} * exp( - x * x / ${(FAN.along ** 2).toFixed(5)} ) + ${FAN.skirt.toFixed(3)} * exp( - x * x / ${(FAN.wide ** 2).toFixed(4)} ) );
+    fan.${'xy'[c]} += ${s.toFixed(3)} * exp( - y * y / ${(w ** 2).toFixed(4)} ) * ( ${(1 - FAN.skirt).toFixed(3)} * exp( - x * x / ${(FAN.along ** 2).toFixed(5)} ) + ${FAN.skirt.toFixed(3)} * exp( - x * x / ${(FAN.wide ** 2).toFixed(4)} ) );
   }`).join('\n  ')}
-  fan = 1.0 - exp( - 1.5 * fan );
+  fan = fan / pow( 1.0 + fan * fan * fan * fan, vec2( 0.25 ) );      // never past the colour given
   drawn = diffuseColor.rgb * ( ${glsl(BLUE.still)} + ( fan.x * ${glsl(BLUE.clear)} + fan.y * ${glsl(BLUE.violet)} ) * mix( 0.3, 1.0, keyShadow ) ) * plate;
   roomShare = 1.0 - plate;      // the room's own light only on the print
 `;
 
+/** The gilt as a pattern: ink with bright flakes in it, for a canvas of k pixels to the millimetre. */
+function sparkling(x, k, [a, b, c], r) {
+  const n = 192, t = document.createElement('canvas'), y = t.getContext('2d'); t.width = t.height = n;
+  y.fillStyle = `rgb(${a},${b},${c})`; y.fillRect(0, 0, n, n);
+  for (let i = 0; i < 5200; i++) { const w = 2 + r() * 4; y.fillStyle = r() < 0.45 ? `rgba(255,236,190,${0.3 * r()})` : `rgba(70,52,28,${0.22 * r()})`; y.fillRect(r() * n, r() * n, w, w); }
+  const p = x.createPattern(t, 'repeat'); p.setTransform(new DOMMatrix([1 / k, 0, 0, 1 / k, 0, 0]));
+  return p;
+}
 /** Everything printed in gilt, in the current colour. */
 function print(x) {
   x.lineCap = 'butt';
@@ -173,29 +185,29 @@ function print(x) {
   }
   for (const h of DOTS.hours) { const [a, b] = polar(DOTS.r, h * 30); x.beginPath(); x.arc(a, b, DOTS.rim, 0, TAU); x.fill(); }
   const at = (y, draw) => { x.save(); x.translate(0, y); draw(); x.restore(); };
-  at(5.04, () => baltic(x, 1.01, 5.88));
-  at(-4.9, () => caps(x, 'AQUASCAPHE', 0.6, 5.26));
-  at(-5.87, () => caps(x, '200M', 0.6, 2.07));
+  at(5.04, () => baltic(x, 1.01, 5.88, 0.097));
+  at(-4.9, () => caps(x, 'AQUASCAPHE', 0.6, 5.26, 0.112));
+  at(-5.87, () => caps(x, '200M', 0.6, 2.07, 0.112));
 }
 /** The plate's canvases. Colour: how much light each spot sends back (the blue is the shader's), and the gilt. Surface: red the
  *  lean of each ray, green roughness, blue 1 on the plate and less on the print. */
 function paint(size, surface) {
-  const { c, x } = softCanvas(size, HALF), r = rng(surface ? 11 : 7);
+  const { c, x, k } = softCanvas(size, HALF), r = rng(surface ? 11 : 7);
   if (surface) x.fillStyle = 'rgb(128,140,255)';
   else {
     const g = x.createRadialGradient(0, 0, 0, 0, 0, HALF);     // [R] brightest two thirds of the way out, dim at the rim
-    for (const [at, v] of [[0, 0.6], [0.2, 0.68], [0.42, 0.82], [0.6, 0.93], [0.74, 0.96], [0.86, 0.87], [0.95, 0.7], [1, 0.52]]) { const t = Math.round(255 * v); g.addColorStop(at, `rgb(${t},${t},${t})`); }
+    for (const [at, v] of [[0, 0.62], [0.2, 0.67], [0.34, 0.74], [0.42, 0.8], [0.57, 0.94], [0.71, 0.96], [0.83, 0.89], [0.93, 0.76], [1, 0.62]]) { const t = Math.round(255 * v); g.addColorStop(at, `rgb(${t},${t},${t})`); }
     x.fillStyle = g;
   }
   x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   for (let i = 0; i < RAYS; i++) {
-    const a = r() * TAU, r0 = Math.sqrt(r()) * D.dialR, r1 = Math.min(PLATE_R, r0 + 0.5 + r() * r() * 6), s = Math.sin(a), k = Math.cos(a);
+    const a = r() * TAU, r0 = Math.sqrt(r()) * D.dialR, r1 = Math.min(PLATE_R, r0 + 0.25 + r() * r() * 2.6), s = Math.sin(a), q = Math.cos(a);
     x.strokeStyle = surface ? ((i & 1) ? 'rgb(255,140,255)' : 'rgb(0,140,255)') : ((i & 1) ? '#fff' : '#000');
-    x.globalAlpha = (0.05 + 0.13 * r()) * (surface ? 1.5 : 1); x.lineWidth = 0.009 + 0.014 * r();
-    x.beginPath(); x.moveTo(r0 * s, r0 * k); x.lineTo(r1 * s, r1 * k); x.stroke();
+    x.globalAlpha = (0.03 + 0.08 * r()) * (surface ? 2.4 : 0.8); x.lineWidth = 0.006 + 0.008 * r();
+    x.beginPath(); x.moveTo(r0 * s, r0 * q); x.lineTo(r1 * s, r1 * q); x.stroke();
   }
   x.globalAlpha = 1;
-  x.fillStyle = x.strokeStyle = surface ? 'rgb(128,120,102)' : COL.gilt;
+  x.fillStyle = x.strokeStyle = surface ? 'rgb(128,120,102)' : sparkling(x, k, PAINT.gilt, r);
   print(x);
   return c;
 }
@@ -239,7 +251,7 @@ export async function buildDial({ M, F, report }) {
   const uv = (P) => { const U = []; for (let i = 0; i < P.length; i += 3) U.push(P[i] / 2, P[i + 1] / 2); return U; };
   const edge = new THREE.MeshStandardMaterial({ color: '#0d2438', metalness: 0.4, roughness: 0.5, vertexColors: true, side: THREE.DoubleSide }); own.push(edge);
   group.add(part(buffer(wall, null, uv(wall), tone), edge, 'dial cut edges', { cast: false }));
-  const lume = grained(F.lume, M), deep = lume.clone(); deep.vertexColors = true; own.push(lume, deep);
+  const lume = grained(F.lume, M, PAINT.pad), deep = lume.clone(); deep.vertexColors = true; own.push(lume, deep);
   group.add(part(buffer(below, null, uv(below), shade), deep, 'lume plate', { cast: false }));
 
   // each round print has a rim that stands up a little, and the pad on it
@@ -249,16 +261,16 @@ export async function buildDial({ M, F, report }) {
     rims.push(put([[[DOTS.rim, -0.01], [DOTS.rim - 0.012, 0.02], [DOTS.rim - 0.05, 0.032], [DOTS.pad - 0.03, 0.032]]], 48));
     pads.push(grainUV(put([[[DOTS.pad, 0.02], [DOTS.pad - 0.004, 0.075], [DOTS.pad - 0.03, 0.102], [DOTS.pad - 0.085, 0.112], [DOTS.pad * 0.5, 0.128], [0, 0.133]]], 40)));
   }
-  const gilt = new THREE.MeshPhysicalMaterial({ color: COL.gilt, metalness: 0.4, roughness: 0.42, envMap: F.broad, envMapIntensity: 0.9 });
+  const gilt = new THREE.MeshPhysicalMaterial({ color: PAINT.rim, metalness: 0.4, roughness: 0.42, envMap: F.broad, envMapIntensity: 0.9 });
   gilt.userData.sparkle = { room: 'soft', strength: 0.9 }; own.push(gilt);
   group.add(part(merge(alike(rims)), gilt, 'gilt rims', { cast: false }));
 
   // the 12: a pale edge, and the cream standing a hair above it
   const shape = (grow) => traced((x) => twelve(x, grow), 1.7, 220);
-  const pale = grained(F.lumeBezel, M, 9, 0.03); own.push(pale);
+  const pale = grained(F.lumeBezel, M, PAINT.edge, 9, 0.03), cream = grained(F.lume, M, PAINT.twelve, 13); own.push(pale, cream);
   const rim12 = raised(shape(0), -0.01, 0.045), core12 = raised(shape(-0.05), 0.03, 0.062);
   for (const g of [rim12, core12]) g.translate(0, TWELVE_Y, z);
-  group.add(part(rim12, pale, 'twelve edge', { cast: false }), part(merge(alike([core12, ...pads])), lume, 'dial lume', { cast: false }));
+  group.add(part(rim12, pale, 'twelve edge', { cast: false }), part(core12, cream, 'twelve', { cast: false }), part(merge(pads), lume, 'dial lume', { cast: false }));
 
   let triangles = 0;
   group.traverse((o) => { if (o.isMesh) triangles += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });

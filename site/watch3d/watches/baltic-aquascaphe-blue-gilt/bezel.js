@@ -68,8 +68,10 @@ export async function buildBezel({ M, F, report }) {
   // ---- steel
   const { steel, bright } = teeth();
   ring.add(part(steel, F.satinAO, 'bezel teeth'), part(bright, F.bevel, 'bezel tooth edges', { cast: false }));
-  ring.add(part(lathe([[[EDGE.inR, EDGE.inZ], [18.56, 8.455]], [[18.56, 8.455], [18.53, 8.3]]], { segs: SEG }), F.satin, 'bezel top'));
-  ring.add(part(merge([lathe([[[17.6, EDGE.footZ], [EDGE.footR, EDGE.footZ]]], { segs: 120 }), lathe([[[18.3, 4.95], [18.3, EDGE.footZ + 0.1]]], { segs: 120 })]), F.gap, 'bezel underside'));
+  // the ring's turned top, and the crystal's seat inside the insert. The seat stands still on the real watch; turned with the
+  // rest it looks no different, being round and plain, and saves a draw call
+  ring.add(part(merge([lathe([[[EDGE.inR, EDGE.inZ], [18.56, 8.455]], [[18.56, 8.455], [18.53, 8.3]]], { segs: SEG }),
+    lathe([[[15.76, 8.78], [15.735, 8.945]], [[15.735, 8.945], [15.27, D.ringZ]], [[15.27, D.ringZ], [D.ringR0, D.ringZ - 0.07]]], { segs: SEG })]), F.satin, 'bezel top and seat', { cast: false }));
 
   // ---- insert
   const glass = (name, dark, light) => {
@@ -83,7 +85,7 @@ export async function buildBezel({ M, F, report }) {
   ring.add(part(lathe([outer, inner], { segs: SEG, shade: () => 1 }), glass('edge', '#0b3550', '#3a8096'), 'bezel insert edges', { cast: false }));
 
   // ---- what is printed under it: real shapes a hair above the face, so that they glow by themselves at night
-  const pale = keep(grained(F.lumeBezel, M, 23, 0.11)), cream = keep(grained(F.lumeBezel, M, 29, 0.11)); cream.color.set('#e0c08c');   // [R] (224,193,140); the triangle is paler
+  const pale = keep(grained(F.lumeBezel, M, '#d0bf9f', 23, 0.09)), cream = keep(grained(F.lumeBezel, M, '#c4a97c', 29, 0.09));   // [R] they show (224,193,140); the triangle is paler
   const triangle = raised([{ outer: [[-TRI.half, TRI.r1], [0, TRI.r0], [TRI.half, TRI.r1]], holes: [] }], 0, 0.03, onFace(0));
   const marks = [];
   for (let h = 1; h < 12; h++) if (h % 3) marks.push(raised([{ outer: circle(DOT.half, 40), holes: [] }], 0, 0.022, onFace(h * 30, DOT.r)));
@@ -93,18 +95,17 @@ export async function buildBezel({ M, F, report }) {
     marks.push(raised(shapes, 0, 0.022, onFace(deg, FIG.r)));
   }
   ring.add(part(triangle, pale, 'bezel triangle', { cast: false }), part(merge(marks), cream, 'bezel figures', { cast: false }));
-  const gold = keep(new THREE.MeshStandardMaterial({ color: '#e6c693', roughness: 0.5, metalness: 0 })), bars = [];
+  const gold = keep(new THREE.MeshStandardMaterial({ color: '#c9b083', roughness: 0.5, metalness: 0 })), bars = [];
   for (const [deg, out, inn] of BARS) {
     for (const [a, b] of out) bars.push(bar(deg, a, b, [18.52, 8.452], [18.425, 8.55]));
     for (const [a, b] of inn) bars.push(bar(deg, a, b, [15.96, 8.89], [15.8, 8.825]));
   }
   ring.add(part(merge(bars), gold, 'bezel edge images', { cast: false }));
 
-  // ---- the crystal's seat stands still, and so does the black wall down to the dial. Neither shades the dial: the
-  // crystal's dome sends light in under them on the real watch
-  const seat = part(lathe([[[15.76, 8.78], [15.735, 8.945]], [[15.735, 8.945], [15.27, D.ringZ]], [[15.27, D.ringZ], [D.ringR0, D.ringZ - 0.07]]], { segs: SEG }), F.satin, 'crystal seat', { cast: false });
-  seat.name = 'seat';      // names with crystal in them are taken for glass
-  group.add(seat, part(lathe([[[D.ringR0, D.ringZ - 0.06], [15.17, 8.5]], [[15.17, 8.5], [14.7, 8.3]], [[14.7, 8.3], [14.58, D.dialZ - 0.25]]], { segs: 160 }), F.gap, 'inner wall', { cast: false }));
+  // ---- in the dark: under the ring, and the black wall from the seat down to the dial. The wall and the insert do not
+  // shade the dial: the crystal's dome sends light in over them on the real watch
+  group.add(part(merge([lathe([[[17.6, EDGE.footZ], [EDGE.footR, EDGE.footZ]], [[18.3, 4.95], [18.3, EDGE.footZ + 0.1]]], { segs: 160 }),
+    lathe([[[D.ringR0, D.ringZ - 0.06], [15.17, 8.5]], [[15.17, 8.5], [14.7, 8.3]], [[14.7, 8.3], [14.58, D.dialZ - 0.25]]], { segs: 160 })]), F.gap, 'inner wall and underside', { cast: false }));
 
   // ---- the crystal: a steep shoulder and a flat dome, two additive skins, no light bent
   const n = 44, R = D.glassR, skin = Array.from({ length: n + 1 }, (_, i) => { const r = R * (1 - (i / n) ** 2.4); return [r, glassZ(r)]; });

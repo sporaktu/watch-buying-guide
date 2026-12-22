@@ -7,7 +7,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE as T, merge, planarUV, roundPoly } from '../../kit/geo.js';
 import { piece, roundCorners, sideHair } from '../../kit/link.js';
 import { mmCanvas } from '../../kit/type.js';
-import { bore, disc, face, grid, rod, sheet, slab } from './bracelet.js';
+import { bore, disc, face, grid, rod, sheet, slab, steels } from './bracelet.js';
 import { CLASP as C, solveBand } from './dims.js';
 import { baltic } from './glyphs.js';
 import { canvasTexture, laid, part } from './shapes.js';
@@ -90,7 +90,7 @@ function inside(S) {
   for (const y of [-12.75, 12.75]) S.gap.push(slab(-INX - 0.1, INX + 0.1, y - 0.1, y + 0.1, bow(y) - 1.5, bow(y) + 1.5, 1));
 }
 
-export function buildClasp({ M, F, report }) {
+export function buildClasp({ M, F, renderer, report }) {
   const group = new THREE.Group(), K = solveBand().clasp, S = { satin: [], bevel: [], edge: [], core: [], gap: [] }; group.name = 'clasp';
   group.rotation.y = Math.PI; group.position.set(0, K.y, K.z);
 
@@ -105,7 +105,7 @@ export function buildClasp({ M, F, report }) {
   for (const s of [-1, 1]) wall(S, s);
   inside(S);
 
-  const finish = { satin: F.satinAO, bevel: F.bevel, edge: F.side, core: F.core, gap: F.gap };
+  const own = steels(F, renderer), finish = { satin: own.satin, bevel: F.bevel, edge: F.side, core: F.core, gap: F.gap };
   for (const [k, m] of Object.entries(finish)) group.add(part(merge(S[k]), m, `clasp ${k}`, { cast: k !== 'gap' }));
 
   // BALTIC, cut into the cover 5.2 mm from the end, its tops toward that end: a clear sheet with a dark cut and one bright lip
@@ -117,5 +117,5 @@ export function buildClasp({ M, F, report }) {
   const word = part(planarUV(laid([[-5.9, cy - 1.2], [5.9, cy - 1.2], [5.9, cy + 1.2], [-5.9, cy + 1.2]], [], put, { max: 1 }), half, 0, cy), ink, 'clasp wordmark', { cast: false });
   word.renderOrder = 1; group.add(word);
   if (HOLE.y0 + 5 * HOLE.step + HOLE.r > BTN.y - BTN.half - 0.3) report.warnings.push('clasp: the last hole runs into the push-button');
-  return { group, dispose() { map.dispose(); ink.dispose(); } };
+  return { group, dispose() { map.dispose(); ink.dispose(); own.dispose(); } };
 }
