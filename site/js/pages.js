@@ -5,13 +5,14 @@
 //   id     the page's name in <html data-page>
 //   path   its address under the site's root
 //   label  its name in the navigation
+//   title  its name in the tab, before the site's (tools/data.mjs checks each page's <title> against it)
 export const PAGES = [
   {id: 'home', path: '', label: '3D watches'},
-  {id: 'guide', path: 'how-to-buy/', label: 'How to buy'},
-  {id: 'picks', path: 'picks/', label: 'Picks'},
-  {id: 'lab', path: 'try-them-out/', label: 'Try them out'},
-  {id: 'brands', path: 'brands/', label: 'Every brand'},
-  {id: 'map', path: 'map/', label: 'Brand map'},
-  {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks'},
+  {id: 'guide', path: 'how-to-buy/', label: 'How to buy', title: 'How to buy a watch'},
+  {id: 'picks', path: 'picks/', label: 'Picks', title: 'Standout picks'},
+  {id: 'lab', path: 'try-them-out/', label: 'Try them out', title: 'Try them out'},
+  {id: 'brands', path: 'brands/', label: 'Every brand', title: 'Every brand'},
+  {id: 'map', path: 'map/', label: 'Brand map', title: 'Brand Map — Cost vs Desirability'},
+  {id: 'benchmarks', path: 'benchmarks/', label: 'Benchmarks', title: 'Benchmarks'},
 ];
 export const pathOf = id => PAGES.find(p => p.id === id).path;
