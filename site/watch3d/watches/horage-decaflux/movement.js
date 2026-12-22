@@ -145,14 +145,14 @@ function blasted(aniso, tile = 4, n = 512) {
 }
 /**
  * The rotor's mosaic, square to its straight edge: dark lines between satin tiles that differ a little, and the H's twelve
- * tiles a third brighter [R]. It only tints the metal, so a line stays darker than its tiles in every light.
+ * tiles half as bright again in light: 206,214,223 beside 172,177,189 on the shop's photograph [R]. It only tints the metal, so a line stays darker than its tiles in every light.
  */
 function mosaic(aniso) {
   const { c, x } = mmCanvas(2048, HALF), rand = rng(26), cell = (i, j, g) => { x.fillStyle = `rgb(${g},${g},${g})`; x.fillRect(i * CELL_X + LINE / 2, EDGE_Y - (j + 1) * CELL_Y + LINE / 2, CELL_X - LINE, CELL_Y - LINE); };
-  x.fillStyle = '#e2e2e2'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-  x.fillStyle = '#a3a5ab'; x.fillRect(-HALF, -HALF, 2 * HALF, HALF + EDGE_Y);
-  for (let j = 0; j < 10; j++) for (let i = -11; i <= 10; i++) cell(i, j, Math.round(226 + 14 * (rand() - 0.5)));
-  for (const [col, row] of H_CELLS) cell(col - 2, H_ROW + row, 253);
+  x.fillStyle = '#d8d8d8'; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+  x.fillStyle = '#96999f'; x.fillRect(-HALF, -HALF, 2 * HALF, HALF + EDGE_Y);
+  for (let j = 0; j < 10; j++) for (let i = -11; i <= 10; i++) cell(i, j, Math.round(207 + 7 * (rand() - 0.5)));
+  for (const [col, row] of H_CELLS) cell(col - 2, H_ROW + row, 255);
   return mapOf(c, aniso, HALF);
 }
 
