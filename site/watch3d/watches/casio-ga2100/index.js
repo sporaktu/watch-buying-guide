@@ -38,6 +38,13 @@ export const about = {
   label: '3D model of an all-black resin G-Shock with an octagonal bezel, black hands with pale green panels, a day pointer at 9 and a small light-on-dark display, on a ribbed black resin strap. Drag to turn.',
   hint: 'Drag to turn. The four steel buttons work: LIGHT lights the display, START swaps time and date, MODE goes on to world time, stopwatch, timer and alarm.',
   caption: 'After the Casio G-Shock GA-2100-1A1.',
+  // The strap's loop is long: the kit's own places for the camera cut it off at the picture's edge.
+  views: {
+    hero: { dir: [0.38, 0.41, 0.83], dist: 192, target: [0, 6, -16] },
+    side: { dir: [1, 0.06, 0.03], dist: 200, target: [0, 0, -24] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 188, target: [0, 0, -20] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 178, target: [0, -6, -20] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.
