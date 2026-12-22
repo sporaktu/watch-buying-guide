@@ -23,15 +23,19 @@ const TONE = {
   satin: 0xe6e6e5,       // brushed plate under the hub
   cock: 0xb0b0b1,        // the cock's middle and the stud's arm
   polish: 0xf6f7f7,      // screws, bevels, pins
-  ink: '#ffdcc2', inkEdge: '#6d5648',        // gilt lettering, and the shaded wall on its upper left
+  ink: '#f3bf9a', inkEdge: '#5e473a',        // gilt lettering, and the shaded wall on its upper left
   roseInk: '#b98a69', roseEdge: '#ffe9d8',   // the name on the rotor's rim, and the lit wall on its lower right
   fluteDeep: 0.12,       // how dark the bottom of a flute is
 };
 // How bright the room stands on each metal: raise one of these when a finish reads too dark.
-const LIT = { bridge: 1.22, plate: 1.15, matt: 1.1, satin: 1.35, cock: 1.1, polish: 1.5, bevel: 0.95, gilt: 1.15, rose: 1.12 };
+const LIT = { bridge: 1.14, plate: 1.15, matt: 1.1, satin: 1.35, cock: 1.1, polish: 1.5, bevel: 0.95, gilt: 1.15, rose: 1.12 };
 const LAMP = 0.12;       // how much of the lamps' own glare the grained metals keep
+// How strongly the two patterns model: dish is how hollow a stripe or a spot is, tone how much its scratches vary. Lower dish if they read hard.
+const STRIPES = { width: 2.55, angle: 42 * DEG, centre: [0, 15.3], dish: 0.17, arc: 1.5, tone: 0.16, roughness: 0.27, glare: LAMP };   // [P] width, angle, and an edge that runs through (0, 15.3)
+const SPOTS = { pitch: 0.98, spot: 0.86, dish: 0.24, tone: 0.2, roughness: 0.32, glare: 0.3 };                                        // [P] pitch
 
 // ------------------------------------------------------------------------------------------- heights [E]
+// NOT IN DIMS: every height here. The rotor's own two are held by dims.js (moveZ0) and by the glass; the rest follow from the sweep.
 const PLATE_Z = -0.5, BRIDGE_Z = 0.95, SWEEP_Z = 0.3;
 const ROTOR_Z0 = 0.4, ROTOR_Z = 1.11;      // the rotor's underside and its flat; its emblem stands up to -D.moveZ0
 const RING_Z = 0.1, SATIN_Z = 0.2;         // the grey bridge and the brushed plate on it
@@ -39,6 +43,7 @@ const BAR1_Z = -0.1, BAR2_Z = -0.29;        // the barrels' upper faces: they ov
 const COCK_Z = [0.5, 0.92, 1.0];           // the cock's underside, its feet and its middle
 
 // ------------------------------------------------------------------------------------------- places [P]
+// NOT IN DIMS: every place and size here and in the outlines below, read off the press picture to about 0.1 mm. Only the rotor's axis is in dims.js.
 const AX = [D.rotorX, D.rotorY];
 const EDGE = D.moveR - 0.05;
 const BALANCE = [-7.2, -7.2], BALANCE_R = 4.75;     // its rim's middle reads (-7.25, -7.65) on the picture: it lies deeper than its jewel
@@ -234,6 +239,7 @@ function paintGrey(x) {
 
 // ------------------------------------------------------------------------------------------- the rotor, in its own frame, heavy side to -y
 // It stands nearer the camera than the plate, so what is read off the picture is multiplied by 0.934 about its axis (briefed).
+// NOT IN DIMS: all of these; only the outer radius, D.rotorR, is there.
 const HUB = 3.1, BORE = 2.47, FLUTE_R = 8.45, FLAT_R = 10.09;
 const FLUTES = 188;                        // [P] counted by Fourier peak on both sides of the emblem: 186 and 190
 const BAND = [8.68, 9.88];                 // the brushed band with the name
@@ -315,11 +321,11 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
   };
 
   // ---- materials
-  const STRIPE = { width: 2.55, angle: 42 * DEG, centre: [0, 15.3], color: TONE.bridge, roughness: 0.27, dish: 0.2, arc: 1.5, tone: 0.16, glare: LAMP };   // [P] an edge runs through (0, 15.3)
+  const STRIPE = { ...STRIPES, color: TONE.bridge };
   const stripes = keep(fin.stripes(STRIPE), LIT.bridge);
   const stripesLeft = keep(fin.stripes({ ...STRIPE, color: 0xffffff, tint: true, map: lettered([-11.35, 2], 4.4, 1024, aniso, TONE.bridge, [TONE.ink, TONE.inkEdge], -0.035, paintLeft) }), LIT.bridge);
   const stripesBottom = keep(fin.stripes({ ...STRIPE, color: 0xffffff, tint: true, map: lettered([2.4, -10.2], 3, 1024, aniso, TONE.bridge, [TONE.ink, TONE.inkEdge], -0.035, paintBottom) }), LIT.bridge);
-  const grained = keep(fin.perlage({ pitch: 0.98, spot: 0.86, dish: 0.26, tone: 0.22, color: TONE.plate, roughness: 0.32, glare: 0.3 }), LIT.plate); grained.vertexColors = true;
+  const grained = keep(fin.perlage({ ...SPOTS, color: TONE.plate }), LIT.plate); grained.vertexColors = true;
   const matt = keep(new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.5, vertexColors: true, map: lettered(GREY, 7.6, 2048, aniso, TONE.matt, [TONE.ink, TONE.inkEdge], -0.035, paintGrey) }), LIT.matt);
   const satin = keep(fin.brushed({ angle: 40 * DEG, color: TONE.satin, roughness: 0.3, glare: LAMP }), LIT.satin);
   const cockGrey = keep(fin.brushed({ angle: 118 * DEG, color: TONE.cock, roughness: 0.3, glare: LAMP }), LIT.cock);
@@ -333,7 +339,7 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
     map: lettered([0, 0], 10.4, 2048, aniso, TONE.rose, [TONE.roseInk, TONE.roseEdge], 0.035, x => round(x, 'UNIVERSAL GENEVE', 9.26, 178.6, 0.7, { wide: 11.7, weight: 500, inward: true })) }), LIT.rose);
   const roseFlutes = keep(fluted(fin), LIT.rose);
   // bevels and walls: the same steel, less lit, so an edge runs from white to grey as it turns
-  const bevels = keep(new THREE.MeshPhysicalMaterial({ color: TONE.polish, metalness: 1, roughness: 0.1 }), LIT.bevel);
+  const bevels = keep(new THREE.MeshPhysicalMaterial({ color: TONE.polish, metalness: 1, roughness: 0.1, vertexColors: true }), LIT.bevel);
   const polished = keep(new THREE.MeshPhysicalMaterial({ color: TONE.polish, metalness: 1, roughness: 0.12 }), LIT.polish), dark = fin.shadow;
   own.push(fin.gold, fin.rose, fin.blued, fin.ruby, fin.shadow);
 
@@ -351,15 +357,15 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
   const WELLS = [[-12.8, 7.2], [11.0, -8.2]], TUBE = [-14.4, -0.62], PIN = [-11.2, 1.1];
   put(bridge(T, sinks(SCREWS_T), 0.11), 'stripes');
   put(bridge(R, [...sinks(SCREWS_R), hole(WELLS[1], 0.72, 32)]), 'stripes');
-  const l = bridge(L, [...sinks(SCREWS_L), hole(WELLS[0], 0.72, 32), hole(TUBE, 0.6)]), b = bridge(B, [...sinks(SCREWS_B), hole([-1.9, -9.4], 0.57)]);
-  still.polished.push(l.edge, b.edge);
+  const l = bridge(L, [...sinks(SCREWS_L), hole(WELLS[0], 0.72, 32), hole(TUBE, 0.6)]), b = bridge(B, [...sinks(SCREWS_B), hole([-1.72, -9.42], 0.5)]);
+  still.bevels.push(l.edge, b.edge);
   add(l.top, stripesLeft, 'left bridge'); add(b.top, stripesBottom, 'lower bridge');
   for (const [at, deg] of [...SCREWS_T, ...SCREWS_L, ...SCREWS_B, ...SCREWS_R]) { floor(hole(at, SINK), BRIDGE_Z - 0.42); fix(at, HEAD, BRIDGE_Z - 0.42, BRIDGE_Z - 0.04, deg); }
   fix(TAB_L, 0.9, 0.1, BRIDGE_Z - 0.05, 15); fix(TAB_B, 0.95, 0.1, BRIDGE_Z - 0.05, 18);
   WELLS.forEach((at, i) => { floor(hole(at, 0.9), PLATE_Z + 0.03); fix([at[0] + (i ? 0.1 : 0), at[1] - 0.3], 0.55, PLATE_Z + 0.04, PLATE_Z + 0.4, i ? 0 : 82); });
   put(plate(hole(PIN, 0.38, 24), { z0: BRIDGE_Z - 0.1, z1: BRIDGE_Z + 0.08, bevel: 0.12, steps: 3 }), 'polished');
   put(plate(hole(TUBE, 0.56), { holes: [hole(TUBE, 0.3, 20)], z0: PLATE_Z, z1: BRIDGE_Z - 0.06, bevel: 0.08 }), 'polished'); floor(hole(TUBE, 0.62), 0.3);
-  stone([-1.9, -9.4], 0.55, BRIDGE_Z - 0.05);
+  stone([-1.72, -9.42], 0.49, BRIDGE_Z - 0.06);
   // the grooves between bridges: a grey floor deep down, which reads as a wall in shade
   const groove = pts => still.matt.push(tinted(sheet(pts, 0.25), 0.42));
   groove([...smooth([[-7.6, 6.4], [-8.2, 8], [-8.6, 9.6], [-9.2, 11.1], [-9.9, 12.2]], 3), [-10.8, 11.6], ...smooth([[-10.1, 10.9], [-9.5, 9.8], [-9.0, 8], [-8.4, 6.4]], 3)]);
@@ -491,7 +497,15 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
   floor(hole(AX, 0.85), 0.7); fix(AX, 0.72, 0.7, 1.02, 39); floor(hole(AX, 2.6, 48), SATIN_Z + 0.02);
 
   const mats = { stripes, matt, satin, polished, bevels, gilt, sunGilt, ruby, dark, steelSun, cockGrey };
-  for (const [key, list] of Object.entries(still)) add(join(list), mats[key], `movement ${key}`);
+  for (const [key, list] of Object.entries(still)) {
+    const g = join(list);
+    if (key === 'bevels') {      // upright walls stand in shade, the deeper the darker; the bevels above them stay bright
+      const p = g.attributes.position, n = g.attributes.normal, c = new Float32Array(p.count * 3);
+      for (let i = 0; i < p.count; i++) { const k = Math.min(1, Math.max(0, (p.getZ(i) - PLATE_Z) / (BRIDGE_Z - PLATE_Z))), up = Math.min(1, Math.max(0, n.getZ(i) / 0.4)); c.fill(up + (1 - up) * (0.12 + 0.33 * k), i * 3, i * 3 + 3); }
+      g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    }
+    add(g, mats[key], `movement ${key}`);
+  }
 
   // ---- the rotor
   const rotor = new THREE.Group(); rotor.name = 'rotor'; rotor.position.set(AX[0], AX[1], 0); calibre.add(rotor);
@@ -502,7 +516,7 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
     add(flutes(), roseFlutes, 'rotor flutes', rotor);
     // the band with the name, a hair proud, its ends short of the straight edges
     const end = r => Math.asin(0.36 / r) / DEG;
-    const band = plate([...arcD([0, 0], BAND[1], 180 + end(BAND[1]), 360 - end(BAND[1]), 2), ...arcD([0, 0], BAND[0], 360 - end(BAND[0]), 180 + end(BAND[0]), 2)], { z0: ROTOR_Z - 0.03, z1: ROTOR_Z + 0.015, bevel: 0.03 });
+    const band = plate([...arcD([0, 0], BAND[1], 180 + end(BAND[1]), 360 - end(BAND[1]), 2), ...arcD([0, 0], BAND[0], 360 - end(BAND[0]), 180 + end(BAND[0]), 2)], { z0: ROTOR_Z - 0.03, z1: ROTOR_Z + 0.022, bevel: 0.03 });
     add(band.top, roseBand, 'rotor band with the name', rotor); bright.push(band.edge);
     // outside the flat: a polished slope down to a low lip, cut off square at both ends
     const rim = [[FLAT_R - 0.02, ROTOR_Z, 62], [FLAT_R + 0.2, ROTOR_Z - 0.09, 55], [FLAT_R + 0.42, ROTOR_Z - 0.27, 46], [FLAT_R + 0.58, ROTOR_Z - 0.44, 40], [FLAT_R + 0.58, ROTOR_Z - 0.44, 88], [D.rotorR - 0.04, ROTOR_Z - 0.46, 80], [D.rotorR, ROTOR_Z - 0.5, 20], [D.rotorR, ROTOR_Z0, 0]];
@@ -513,7 +527,7 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
       bright.push(cut.geometry());
     }
     // the small point in the middle of the rim
-    const tip = plate([...smooth([[-1.05, -FLAT_R + 0.02], [-0.45, -FLAT_R - 0.07], [-0.16, -FLAT_R - 0.2], [0, -FLAT_R - 0.36]], 3), ...smooth([[0, -FLAT_R - 0.36], [0.16, -FLAT_R - 0.2], [0.45, -FLAT_R - 0.07], [1.05, -FLAT_R + 0.02]], 3).slice(1), [0.8, -FLAT_R + 0.2], [-0.8, -FLAT_R + 0.2]], { z0: ROTOR_Z - 0.4, z1: ROTOR_Z + 0.004, bevel: 0.02 });
+    const tip = plate([...smooth([[-1.05, -FLAT_R + 0.02], [-0.45, -FLAT_R - 0.07], [-0.16, -FLAT_R - 0.2], [0, -FLAT_R - 0.36]], 3), ...smooth([[0, -FLAT_R - 0.36], [0.16, -FLAT_R - 0.2], [0.45, -FLAT_R - 0.07], [1.05, -FLAT_R + 0.02]], 3).slice(1), [0.8, -FLAT_R + 0.2], [-0.8, -FLAT_R + 0.2]], { z0: ROTOR_Z - 0.4, z1: ROTOR_Z + 0.022, bevel: 0.02 });
     flat.push(tip.top); bright.push(tip.edge);
     // the emblem: a square with a raised frame, and the U of two lines
     const sq = plate(shift(box(SQUARE_H), SQUARE), { z0: ROTOR_Z - 0.25, z1: ROTOR_Z + 0.02, bevel: 0.05 }), zs = ROTOR_Z + 0.02;
