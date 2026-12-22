@@ -26,8 +26,9 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
 - **Dial:** VACHERON CONSTANTIN / GENEVE under an applied Maltese cross; SWISS MADE either side of the 30; seconds 5 to 60.
 - **Back ring:** VACHERON, CONSTANTIN, STAINLESS STEEL, the cross, SWISS MADE, the Geneva hallmark with GENEVE, 4520V, and
   150M over ANTIMAGNETIC.
-- **Movement:** VACHERON (cross) CONSTANTIN / GENEVE / 5100/1 in a box, the Geneva hallmark, and on the rotor VACHERON
-  (cross) CONSTANTIN and 22K.
+- **Movement:** VACHERON (cross) CONSTANTIN / GENEVE / 5100/1 in a box, the Geneva hallmark, SWISS, ADJUSTED FIVE (5)
+  POSITIONS, THIRTY-SEVEN (37) JEWELS (the last three mostly under the rotor), and on the rotor VACHERON (cross)
+  CONSTANTIN and 22K.
 - **Bracelet:** BRACELET SWISS MADE inside the third link of the 6 o'clock half. **Clasp:** the Maltese cross.
 - **Left plain on purpose:** the case number and the movement number (they belong to one watch), and the letters on the
   clasp's blades, which differ from watch to watch in the photographs.
@@ -63,3 +64,28 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
 - **The crystal reflects less than the kit's glass**, front and back, so the dial and the movement keep their colour.
 - **The date ring has no teeth**, and nothing drives the hands, wheels or rotor but the page's clock and the camera.
 - **Dark fillers** stand behind the bracelet's joints and in the lug slots.
+
+## Lume
+
+| Part | Material | Colour by night | Strength | Source |
+|---|---|---|---|---|
+| Eleven markers | `M.lume` | `#20d0c8`, blue-green | 1 | a dealer's picture of a 4520V in the dark, published by Fratello |
+| Hour hand, minute hand | `M.lume` | the same | 1 | the same picture |
+
+The seconds hand, the prints, the cross and the date do not glow, in the picture or here. By day the inlays are plain white.
+
+## Light
+
+`about.light` is not set: the stage's own light is unchanged. White gold (`F.whiteGold`) carries the display case's
+`sparkle` tag, because it is rougher than the case's own limit for sharp lamps and its facets should still flash there.
+
+## Estimates
+
+What a reader could see, with how far off each might be:
+
+- Heights inside the head: the dial's surface, the flange's slope, the hands' levels, the markers' 0.62 mm. No picture shows
+  a section; they were fitted into the known 10.69 mm. Within about 0.3 mm.
+- The depth of the seven key pockets (0.62 mm) and the height of the clasp's push-buttons. Within about 0.3 mm.
+- The bezel's slight dome and its 0.07 mm chamfer, judged by how its reflections bend.
+- The bracelet's thickness between the links and the wrist's shape. Worn, a real one closes to the wearer's size.
+- Everything under the rotor and in the movement's gaps that no picture shows: plain dark steel stands there.
