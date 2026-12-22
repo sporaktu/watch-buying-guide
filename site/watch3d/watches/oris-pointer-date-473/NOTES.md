@@ -105,11 +105,33 @@ The clasps do not open. The third wheel is not built: no picture shows it. The c
 
 ## Measures
 
-MEASURES
+17 script files, 3,250 lines. On the bracelet the page counts 497,452 triangles and 95 draw calls, shadow pass included, with 70 geometries
+and 16 textures. The parts alone come to 324,367 on the bracelet and 285,661 on the leather:
+
+| Part | Triangles | Meshes |
+|---|---|---|
+| Bracelet and its clasp | 78,819 | 14 |
+| Dial | 77,894 | 6 |
+| Back ring and movement | 71,203 | 26 |
+| Case and crown | 47,913 | 7 |
+| Leather strap and its clasp | 40,113 | 14 |
+| Bezel and crystal | 38,720 | 7 |
+| Hands and date hand | 9,818 | 10 |
 
 ## Checks run on the finished watch
 
-CHECKS
+NVIDIA GeForce RTX 5090 through ANGLE, window 1440 x 900 at 2 device pixels, clock 10:08:30 on 26 November 2026, unless said otherwise.
+
+- Baseline, the GMT-Master II: 736,705 triangles, 253 draw calls, exit 0.
+- Strict six views in the studio, in the display case, on leather and at night: exit 0, 0 warnings each. With the date hand lowered to 3.72 in
+  a copy of the site: exit 1, "the date hand meets the small seconds hand as it passes 16 and 17".
+- Loop check of the bracelet: pass, 15 links, 144.6 mm, largest turn 19.9 degrees. It fails with 3 segments a half and with rounder links.
+- Behaviour: hands run; the date hand points right on the 22nd, 23rd, 28th, 1st and 31st, across midnights and month ends; strap switch there
+  and back; night on and off; no console messages. Asked for a wrong date on purpose, it fails.
+- Console on the full page: none. Flat dial: clean, the still shows. Wrist view from all stops and at dusk: 0 warnings.
+- Movement: 11,928 test rays through the window found no gap.
+- Close-ups, display case: dial 0,0,60; arrow -25,-25,36; small seconds 0,-25,30; hands 62,-20,46; crown 55,14,52; lug 35,22,60; end link
+  -28,-38,60; flank 90,2,95; movement 170,14,62; balance 172,10,32; clasp 155,-8,80; rail 0,18,50. Leather: top, clasp, flank, tip.
 
 ## Not checked
 
