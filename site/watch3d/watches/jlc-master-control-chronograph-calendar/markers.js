@@ -22,7 +22,8 @@ const TWO = [
   [-0.13, 10.45], [1.49, 10.45], [1.49, 10.83], [0.25, 10.83],
   ...curve([[0.25, 10.83], [0.31, 11.02], [0.46, 11.2], [0.8, 11.42], [1.24, 11.7], [1.41, 11.92], [1.49, 12.2], [1.49, 12.36]], 26).slice(1), ...arc(0.715, 12.33, 0.775, 0.77, 2, 180, 26).slice(0, -1),
 ];
-const solid = (shapes, h, bevel) => new THREE.ExtrudeGeometry(shapes, { depth: h - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 2, curveSegments: 12 }).translate(0, 0, Z);
+// One bevel at 45 degrees, as on the maker's picture: its lower edges mirror a dark card, which is what makes the 12 readable square on.
+const solid = (shapes, h, bevel) => new THREE.ExtrudeGeometry(shapes, { depth: h - bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 1, curveSegments: 12 }).translate(0, 0, Z);
 
 export function buildMarkers({ F }) {
   const group = new THREE.Group(), list = [];
@@ -34,8 +35,8 @@ export function buildMarkers({ F }) {
   const add = (name, g, m) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = true; group.add(o); return o; };
   add('applied markers', merge(list), F.rhodium);
   const shape = (p) => new THREE.Shape(p.map(([x, y]) => new THREE.Vector2(x, y)));
-  add('applied 12', solid([shape(ONE), shape(TWO)], 0.32, 0.035), F.rhodium);
-  add('applied emblem', solid(markShapes(THREE, placeMark(JL, D.emblem.w, 0, D.emblem.y)), 0.26, 0.02), F.rhodium);
+  add('applied 12', solid([shape(ONE), shape(TWO)], 0.32, 0.07), F.rhodium);
+  add('applied emblem', solid(markShapes(THREE, placeMark(JL, D.emblem.w, 0, D.emblem.y)), 0.26, 0.05), F.rhodium);
   // Lume plots at 12, 3, 6 and 9, each a low dome inside the black ring the dial prints.
   const r = D.dot - 0.075, domes = [0, 90, 180, 270].map(d => { const g = new THREE.SphereGeometry(r, 28, 8, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); g.scale(1, 1, 0.42); const a = d * Math.PI / 180; g.translate(D.dotR * Math.sin(a), D.dotR * Math.cos(a), D.dialZ + 0.005); return g; });
   add('lume dots', merge(domes), F.lume);
