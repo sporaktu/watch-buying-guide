@@ -1,6 +1,7 @@
-// The Ranger's own colours, and what glows at night. The kit's steel is left as it is: Tudor calls the case, the bezel
-// and the bracelet satin and names no polished part, so the steel here is M.brushed and M.satin with M.polished only
-// where a picture shows a bright edge (the bezel's rounded rim, the crown's flutes, the hands' centre).
+// The Ranger's own colours, its satin steel, and what glows at night. Tudor calls the case, the bezel and the bracelet
+// satin and names no polished part, so the steel here is M.brushed and M.satin, with M.polished only where a picture shows
+// a bright edge (the bezel's rounded rim, the crown's grooves and chamfers, the clasp's pins and spring). applySteel()
+// retunes this watch's own copies of the kit's steel to Tudor's even, neutral grey; the kit itself is not touched.
 // Sources in research/watch3d/ranger-79950.md: [M] Tudor's words, [R] sampled from Tudor's own pictures.
 
 export const RANGER_COLORS = {
