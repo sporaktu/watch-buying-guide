@@ -9,7 +9,8 @@ skin that shows my veins easily. I want to be able to see what a watch would loo
 make the wrist look seem like it's in real life and looking down at a watch with the floor and furniture in view", and
 "Let's make the scene like a California beach home". Then, of the second version: "The arm rendered is close but kind of
 creepy looking. Model it more after mine", with a photograph of his own wrist. That photograph is private: it is not in
-this repository, and no part of it should ever be. What was measured from it is, as numbers.
+this repository, and no part of it should ever be. What was measured from it is, as numbers. Then, of the third: "the arm
+looks like its broken and the fingers are one stuck together mass", which is why the fingers are now built one by one.
 
 ## Address and controls
 
@@ -40,7 +41,8 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | File | What is in it |
 |---|---|
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
-| `wrist-arm.js` | The shape of the arm and hand, how open each part of it is to the light, the skin's maps (veins, pink and pale places, creases, pores), where the fine hairs grow and where the ring sits. Numbers only |
+| `wrist-hand.js` | The four fingers and the thumb, each a closed surface of its own, and where the ring sits. Numbers only |
+| `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
 | `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the panel |
 
@@ -53,11 +55,26 @@ section; the ulna's bump and the hand begin beyond that.
 
 ## The arm and hand
 
-Drawn from the owner's photograph. Its outline and knuckles were turned into millimetres with the camera above, and the
-model was laid over it until the two outlines agreed to about 3 mm. The hand is loosely closed: from the wearer's eye the
-fingers fall away from the knuckles and lean to the little finger's side, and the thumb lies underneath. The forearm runs
-nearly straight on the little finger's side and fills out on the thumb's. What the photograph does not show (the underside,
-the fingertips, the inside of the wrist, the depth of the arm) is an estimate.
+The forearm, wrist, palm and knuckles are one form (`skinAt` in `wrist-arm.js`), found on a grid. Its middle line runs straight
+from the elbow into the hand, so the arm does not bend at the watch. The parts that stand on the hand come in over some
+centimetres: switched on at one place, they leave a crease there.
+
+Each finger and the thumb is a surface of its own (`sweep` in `wrist-hand.js`): rings of points along a line through its
+bones, bent at its joints, with a section that is broad at a joint and slimmer between, creases inside the joints and a nail
+let into the end. **Never melt two fingers into each other.** That is what made them one mass before: one distance field for
+the whole hand, on a grid too coarse for the gaps. A digit's first rings lie on the skin of the hand, so no join shows, and
+the triangles that end up inside are dropped. The dark between the fingers is worked out from all of them together
+(`bodyAt`).
+
+The hand hangs loosely half closed, each finger curled more than the one before it, from the forefinger out. To change the
+pose, change `bend`, `lean` and `draw` in `DIGITS`; the ring follows its finger.
+
+The knuckles and the outline come from the owner's photograph, turned into millimetres with the camera above. Seen from
+that camera the outline is 2 to 5 mm off his along most of its length, and about 7 mm at the most, below the forefinger. What the
+photograph does not show (the underside, the inside of the wrist, the depth of the arm) is an estimate, checked by eye
+against photographs of other hands.
+
+Judge any change to the shape in plain grey first, from all round it, and only then with the skin on.
 
 The skin is even, pale and warm: pinker over the knuckles, one faint vein across the back of the hand and two fainter, none
 on the forearm, one small mole. The hairs are thinner than a pixel at the wearer's stop and fade to match, so they show only
@@ -75,7 +92,7 @@ from the watch:
 
 1. The inside line of the loop is measured from the finished meshes (`innerLine`), each side by itself: from their
    corners, and along the long edges of simple plates, which have corners only at their ends.
-2. The skin is set against the case back, or as much lower as the lugs need.
+2. The skin is set against the case back, or as much lower as the lugs, or a crown that hangs below the back, need.
 3. From the lug the bracelet runs straight to where it first lies flat on the skin, and then follows it (`wrap`).
 4. Every corner of the bracelet moves from the old line to the new one: the same distance along it, the same height off it
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
