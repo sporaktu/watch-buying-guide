@@ -879,7 +879,7 @@ export async function mount(container, options = {}) {
       if (!keepOut.isEmpty()) keepOut.expandByScalar(CLEAR);
     }
     function guard() {
-      if (worn) wrist.guard();
+      if (worn) wrist.guard(controls.target);
       if (!measured) {
         if (!current || camera.position.distanceTo(controls.target) > 120) return;
         measured = true;

@@ -8,11 +8,11 @@
 import * as THREE from '../vendor/three.module.js';
 import { rng } from './geo.js';
 import { GIRTH, LEAST, MOST, sectionOf, radiusOf, innerLine, pitchOf, wrap, topOf } from './wrist-fit.js';
-import { MAP, RING, armMesh, skinMaps, hairs } from './wrist-arm.js';
+import { MAP, RING, STUMP, UPPER, armMesh, skinMaps, hairs } from './wrist-arm.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
 
 const D = Math.PI / 180, KEEP = 'wbm-wrist-mm';   // where the size is remembered (wbm-dial-wrist is the flat dial's own)
-const FAR = 900;                                 // how far off the camera may go
+const FAR = 520;                                 // how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
 // the elbow. dir is the way to the camera and target what it looks at, in the watch's axes; up is what is up in the picture
@@ -354,7 +354,8 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
         .replace('#include <color_fragment>', `
           float round_ = atan( vArm.y, vArm.z ) / 6.2831853 + 0.5, other = fract( round_ + 0.5 ) - 0.5;
           float lay = fwidth( round_ ) <= fwidth( other ) + 1e-5 ? round_ : other;   // no seam where the angle starts again
-          vec2 on_ = vec2( ( vArm.x - ${MAP.x0.toFixed(1)} ) / ${(MAP.x1 - MAP.x0).toFixed(1)}, lay ); float digit = clamp( vFinger.w, 0.0, 1.0 ), hand = 1.0 - digit;
+          float at0 = vArm.x < ${MAP.x0.toFixed(1)} ? ${MAP.x0.toFixed(1)} + 240.0 * abs( fract( ( vArm.x - ${MAP.x0.toFixed(1)} ) / 480.0 + 0.5 ) * 2.0 - 1.0 ) : vArm.x;   // past the elbow the forearm's maps again, there and back
+          vec2 on_ = vec2( ( at0 - ${MAP.x0.toFixed(1)} ) / ${(MAP.x1 - MAP.x0).toFixed(1)}, lay ); float digit = clamp( vFinger.w, 0.0, 1.0 ), hand = 1.0 - digit;
           vec4 deep = mix( texture2D( under, on_ ), vec4( 0.0, 0.35, 0.50196, 0.50196 ), digit ), hue = mix( texture2D( tone, on_ ), vec4( 0.0, 0.0, 0.5, 0.0 ), digit );
           vec3 side = pow( abs( normalize( vOut ) ), vec3( 4.0 ) ); side /= side.x + side.y + side.z;
           vec4 gx = texture2D( grain, vArm.yz / 14.0 ), gy = texture2D( grain, vArm.xz / 14.0 ), gz = texture2D( grain, vArm.xy / 14.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
@@ -604,6 +605,9 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
   tell();
 
   const dark = new THREE.MeshBasicMaterial({ color: 0x000000 });
+  const limb = new THREE.Line3(), stump = new THREE.Sphere(), sight = new THREE.Frustum(), seen = new THREE.Matrix4(), way = new THREE.Vector3();
+  /** Whether the end of the arm is in the picture. */
+  const inSight = () => { camera.updateMatrixWorld(); return sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsSphere(stump); };
   return {
     far: FAR,
     /** The lens for a frame this wide for its height, in degrees up and down. */
@@ -648,10 +652,24 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     enter() { scene.environment = mapOf(heldAs, level > 0.75); scene.environmentRotation.set(0, 0, 0); },
     /** While the lume's halo is drawn the arm only hides what is behind it, and the room is not there. */
     mute(yes) { behind.visible = hair.visible = ring.visible = !yes; if (yes) { arm.userData.skin = arm.material; arm.material = dark; } else arm.material = arm.userData.skin; },
-    /** Keeps the camera out of the arm. */
-    guard() {
+    /** Keeps the camera out of the arm, and from turning so far to the fingertips' end that the end of the arm would be
+     *  in the picture: there it is turned back about the arm just far enough, whatever the frame's shape and the zoom. */
+    guard(target) {
       const p = camera.position, z = p.z - arm.position.z, need = radiusOf(held.section, p.y, z) + 16, r = Math.hypot(p.y, z);
       if (Math.abs(p.x) < 300 && r < need) { const s = need / (r || 1); p.y *= s; p.z = arm.position.z + z * s; }
+      const k = arm.scale.x;
+      for (let i = 1; i < UPPER.length; i++) {       // the elbow and the upper arm, a length at a time
+        const a = UPPER[i - 1], b = UPPER[i]; limb.start.set(a[0], a[1], a[2]).multiplyScalar(k).add(arm.position); limb.end.set(b[0], b[1], b[2]).multiplyScalar(k).add(arm.position);
+        const t = limb.closestPointToPointParameter(p, true), room_ = (a[3] + (b[3] - a[3]) * t) * k + 16; limb.at(t, v); const far = p.distanceTo(v);
+        if (far < room_) p.sub(v).multiplyScalar(room_ / (far || 1)).add(v);
+      }
+      stump.center.set(...STUMP.at).multiplyScalar(k).add(arm.position); stump.radius = STUMP.r * k;
+      if (!inSight()) return;
+      way.copy(p).sub(target); const d = way.length(), side = Math.hypot(way.y, way.z) || 1, y = way.y / side, z_ = side === 1 && !way.y && !way.z ? 1 : way.z / side;
+      const turn = (a) => { p.set(target.x + d * Math.cos(a), target.y + d * Math.sin(a) * y, target.z + d * Math.sin(a) * z_); camera.lookAt(target); return inSight(); };
+      let lo = Math.acos(way.x / d), hi = lo; do { lo = hi; hi += 3 * D; } while (hi < Math.PI && turn(hi));
+      for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (turn(m)) lo = m; else hi = m; }
+      turn(hi);
     },
     get report() {
       return { mm, top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),
