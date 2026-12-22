@@ -9,7 +9,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, merge, bevelPlate, arc } from '../../kit/geo.js';
 import { D, flankX, ridgeZ, lugUnder, endTop } from './dims.js';
 import { OMEGA, OMEGA_SIZE, scaled, fillShapes } from './emblem.js';
-import { makeRoom, soft } from './finish.js';
+import { makeRoom, soft, cased, LUG_LEAST } from './finish.js';
 
 const IN_X = D.lugGap / 2;
 const EDGE = 0.09, EDGE_IN = 0.04;   // [E] bright round along the flank's edges; along the lug's inner edges
@@ -419,7 +419,7 @@ function marks(M) {
 export function buildCase({ M, renderer, report }) {
   const room = makeRoom(renderer, lugLight), floor = makeRoom(renderer, underLight), lug = M.polished.clone(), under = M.polished.clone();
   lug.name = 'lug facets'; under.name = 'lug undersides';
-  for (const m of [lug, under]) { m.envMap = (m === lug ? room : floor).texture; m.envMapIntensity = 1; m.color.set(0xe6e8ea); m.roughness = 0.04; }
+  for (const m of [lug, under]) { m.envMap = (m === lug ? room : floor).texture; m.envMapIntensity = 1; m.color.set(0xe6e8ea); m.roughness = 0.04; m.userData.sparkle = { room: 'sharp', strength: 1.1 }; cased(m, 'lug', LUG_LEAST); }
   const group = new THREE.Group();
   group.name = 'case';
   const q = quarter(), skins = build(q), hang = skirts(skins, q.rows, q.cornerY), step = collar(skins.top, q.rows, q.cornerY), mid = between();

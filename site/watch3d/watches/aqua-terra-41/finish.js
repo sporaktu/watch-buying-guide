@@ -96,6 +96,43 @@ function centreLight(x, y, z) {
   return (0.94 - 0.16 * soft(0, 0.7, -z) - 0.1 * soft(0.5, 1, Math.abs(x))) * (1 - 0.72 * (1 - soft(0.05, 0.17, f)) - 0.16 * soft(0.2, 0.5, f));
 }
 
+/**
+ * Polished steel in the display case. The case takes a material's own room away and hangs its dark one there, and a face
+ * turned from every lamp went black from edge to edge (33 to 51 of 255: centre links, the lugs' ends and undersides). In
+ * the case, and only there, the face keeps at least `least`, a light written in GLSL that may use `to`, the way it mirrors;
+ * what a lamp makes brighter stays as it is. Call it when the material has its own room.
+ */
+export function cased(material, key, least) {
+  const home = material.envMap, shop = { value: 0 }, before = material.onBeforeCompile, was = material.customProgramCacheKey;
+  // The case and the wrist both hang the scene's room on a material. The wrist gives every one the scene's strength; the
+  // case keeps a material's own on top, so that has to be over 1. The scene's is an eighth in the case, less as night falls.
+  material.onBeforeRender = (r, scene) => {
+    const s = scene.environmentIntensity, m = material;
+    shop.value = m.envMap && m.envMap !== home && m.envMap === scene.environment && m.envMapIntensity > 1.05 * s ? Math.min(1, 8 * s) : 0;
+  };
+  material.onBeforeCompile = (sh, r) => {
+    if (before) before.call(material, sh, r);
+    sh.uniforms.shop = shop;
+    sh.fragmentShader = 'uniform float shop;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', `if (shop > 0.0) {
+    vec3 to = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+    float least = shop * (${least});
+    #ifdef USE_COLOR
+      least *= vColor.g;
+    #endif
+    float lit = max(dot(outgoingLight, vec3(0.3, 0.6, 0.1)), 1e-4);
+    outgoingLight += vec3(0.99, 1.0, 1.01) * (pow(pow(lit, 3.0) + pow(least, 3.0), 1.0 / 3.0) - lit);
+  }
+#include <opaque_fragment>`);
+  };
+  material.customProgramCacheKey = () => `${was.call(material)}-cased-${key}`;
+  return material;
+}
+// A dimmed copy of centreLight's pattern: pale, with one dark line near a seam, as on Omega's pictures.
+const LINE = `abs(fract(atan(to.z, to.y) / ${(42 * Math.PI / 180).toFixed(5)} + 0.5) - 0.5)`;
+const CENTRE_LEAST = `0.27 * (1.0 - 0.78 * (1.0 - smoothstep(0.05, 0.2, ${LINE})) - 0.35 * smoothstep(0.2, 0.5, ${LINE}))`;
+const SIDE_LEAST = '0.085 + 0.03 * to.y + 0.02 * to.z';
+export const LUG_LEAST = '0.12 + 0.05 * to.y + 0.04 * to.z';
+
 /** What the clasp's buttons and edges mirror: steel grey square on, lighter toward the outside of the loop, one lamp strip. */
 function claspLight(x, y, z) {
   let v = 0.16 + 0.5 * soft(-0.1, 0.45, -z) * (1 - 0.5 * soft(0.55, 0.8, -z)) + 0.3 * soft(0.45, 0.95, z);
@@ -126,8 +163,9 @@ export function makeFinish(M, renderer) {
   // Polished sides of the links (side) and the clasp's own steel.
   const tent = makeRoom(renderer, sideLight), shop = makeRoom(renderer, claspLight), hall = makeRoom(renderer, centreLight);
   const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), centreAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone());
-  for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xeceef0); m.roughness = 0.04; }
+  for (const m of [side, sideAO]) { m.envMap = tent.texture; m.envMapIntensity = 1; m.color.set(0xeceef0); m.roughness = 0.04; m.userData.sparkle = { room: 'sharp', strength: 1.1 }; cased(m, 'side', SIDE_LEAST); }
   Object.assign(centreAO, { envMap: hall.texture, envMapIntensity: 1.6, roughness: 0.05 });
+  cased(centreAO, 'centre', CENTRE_LEAST);
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
   // The blades, polished on Omega's open clasp. Wide flat mirrors: in the display case a lamp fills them, so they take less of it
   // and never burn out. Made twice, not copied: a copy of a material does not keep its shader's changes.
