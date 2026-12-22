@@ -24,10 +24,10 @@ A Claude Opus 5.6 build on branch `sporaktu/pelagos-39`, started 2026-12-21 18:2
 - The lead (Claude Opus 5.6) wrote the research file, `dims.js` (every shared size), `band.js` (the bracelet as numbers),
   `finish.js` (this watch's materials) and `index.js` first, with placeholder parts, so the checks passed and could be
   seen to fail from the first commit.
-- Agents on the same model then built the parts, at most three at once: `case.js`; `dial.js` with `bezel.js`; `hands.js`;
-  `back.js`; `bracelet.js` with `clasp.js`; `strap.js` with `buckle.js`. Cheaper agents did the searches and fetched the
-  photographs. The lead set each part beside photographs and changed the links' rounding, the bezel's teeth and the
-  crown's finish.
+- The lead also made `hands.js` and `back.js`. Four agents on the same model built the rest, at most three at once:
+  `case.js`; `dial.js` with `bezel.js`; `bracelet.js` with `clasp.js`; `strap.js` with `buckle.js`. Three Claude Haiku
+  agents and one Claude Sonnet agent did the searches, photographs and screenshots. The lead set each part beside
+  photographs and changed the links' rounding, the bezel's teeth and the crown's finish.
 - The computer restarted at 19:23 EST during the work. Nothing committed was lost.
 - Nothing in `site/watch3d/kit/` or `tools/` was changed.
 
@@ -105,6 +105,9 @@ seconds hand.
   light grey when the watch was tipped, where the photographs stay near black.
 - **Each bracelet link's top is shaped for its own two joints** (`FOLLOW = 1` in `bracelet.js`), so the draped band reads as
   one smooth curve. Real links are all alike.
+- **The rubber gives off a trace of its own light** (0.024). Without it the page's lighting turned the lower half blue-black.
+  It goes out at night. The rolled end of its centre band is painted a little lighter, and the end pieces' faces towards
+  the rubber are matt black, because as metal they caught a white glint.
 - **Dark fillers stand behind the bracelet's gaps,** and between the last links and the clasp, so the page does not show
   through. They are flat black, not depth.
 
@@ -123,7 +126,8 @@ seconds hand.
   back (1.7) was read off photographs taken at a slant, so each could be 0.2 mm out.
 - **Every height inside the crystal.** Hands and markers are stacked with 0.1 mm or more of air between them.
 - **The rubber strap's thickness** (3.8 at the lugs, 2.75 further on), the depth of its grooves, and how it bends round the
-  wrist. Its widths, holes and end pieces were read off photographs. The loose keeper sits slightly askew, as in one of them.
+  wrist. Its widths, holes and end pieces were read off photographs. It is buckled in the eighth of its 11 holes, because that
+  gives a loop close to the bracelet's. The loose keeper sits slightly askew, as in one photograph.
 - **Colours** were sampled off Tudor's square-on press picture and then judged by eye against photographs.
 
 ## Known faults
@@ -133,6 +137,10 @@ seconds hand.
   watch's own baked still instead, which is right, with or without WebGL; the drawing appears only if the still does not
   load. All dive bezels in `site/dials.js` share that drawing, and changing it would touch other watches.
 - Almost side on, the crystal's bevelled edge is near white against the page. It does not cover the dial there.
+- The rubber strap's lower half is darker than in Tudor's picture, about `#17181a` against `#262626`.
+- The third raised shape on each wrist side of the rubber is a guess: the pictures show only where it starts. The spring
+  bars in its end pieces are plain turned pins.
+- The slanted joint between the two keepers is fainter than in the photograph.
 
 ## Not done
 
@@ -159,9 +167,9 @@ one pixel is 0.4%). Everything checked is within 3%.
 
 ## Measures
 
-13 files, 4,258 lines. On the bracelet 396,455 triangles, 126 draw calls, 59 geometries and 14 textures; on
-the rubber strap 232,469, 75, 46 and 13. By night on the bracelet 396,455, 126, 60 and 23.
-The dial's picture paints in 87 ms and the watch shows within about two seconds of opening the page.
+13 files, 4,260 lines. On the bracelet 396,455 triangles, 126 draw calls, 59 geometries and 14 textures; on
+the rubber strap 232,597, 75, 46 and 13. By night on the bracelet 396,455, 126, 60 and 23.
+The dial's picture paints in 113 ms and the watch shows within about two seconds of opening the page.
 
 | Part | Triangles | Allowed |
 |---|---|---|
@@ -170,7 +178,7 @@ The dial's picture paints in 87 ms and the watch shows within about two seconds 
 | Dial | 5,626 | 35,000 |
 | Bracelet and end links | 72,268 | 110,000 |
 | Clasp | 39,597 | 50,000 |
-| Rubber strap | 25,920 | 45,000 |
+| Rubber strap | 25,984 | 45,000 |
 | Pin buckle | 4,068 | 20,000 |
 | Hands, with their shadows | 8,607 | 15,000 |
 | Case back, with its shadows | 12,464 | 30,000 |
