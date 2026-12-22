@@ -100,7 +100,15 @@ Unchanged.
 
 ## Known faults
 
-TO WRITE
+- The dial's skin has about four fifths of the fine contrast of the maker's photograph, and from very near its folds look rounder.
+- The grooves of the small seconds are softer and more even than the real ones.
+- Straight on, the strap's pebbles look flatter than in the maker's photograph, where the light rakes across them.
+- The first stitch at each lug is doubled; on the strap's product card it is a small cross-stitch bar.
+- The buckle's tang is 1.24 mm wide so that it passes its hole; the picture suggests about 1.5.
+- The strap's folded end runs about 0.3 mm into the band's wall behind each spring bar, out of sight.
+- In the movement the escape wheel and the spring beside it are simplified, and a few small parts at 6 o'clock are missing; most of
+  that lies outside the glass.
+- On a 160 mm wrist the strap's free end shows above the 12 o'clock lugs, as a long strap's does.
 
 ## Not done
 
