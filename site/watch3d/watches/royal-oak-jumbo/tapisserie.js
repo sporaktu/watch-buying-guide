@@ -37,7 +37,7 @@ function outsideDate(poly) {
 
 /** Collects flat or shaded polygons, and gives them the turned grain's coordinates: U round the dial, V outwards. */
 function soup(perTurn) {
-  const P = [], N = [], U = [], C = [];
+  const P = [], N = [], U = [], C = [], T = [];
   return {
     /** corners [x, y, z, nx, ny, nz, grey]; `up`: the side of the dial (y above or below 0) it belongs to */
     poly(p, up) {
@@ -48,11 +48,13 @@ function soup(perTurn) {
         if (up && a < 0) a += TAU; else if (!up && a > 0) a -= TAU;
         U.push(a / TAU * perTurn, Math.hypot(v[0], v[1]) / (LINE * ROWS));
         C.push(v[6], v[6], v[6]);
+        // the grain's direction, given point by point: worked out from U and V it jumps at a square's diagonal near the centre
+        const r = Math.hypot(v[0], v[1]); T.push(...(r > 1e-6 ? [-v[1] / r, v[0] / r] : [1, 0]), 0, -1);
       }
     },
     geometry() {
       const g = new THREE.BufferGeometry();
-      for (const [name, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
+      for (const [name, a, n] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3], ['tangent', T, 4]]) g.setAttribute(name, new THREE.Float32BufferAttribute(a, n));
       return g;
     },
   };

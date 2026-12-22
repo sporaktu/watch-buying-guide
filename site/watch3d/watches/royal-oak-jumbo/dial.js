@@ -82,13 +82,13 @@ export async function buildDial({ M, F, V, renderer }) {
   squares.map = maps.lines.color; squares.normalMap = maps.lines.normal; squares.normalScale.set(0.8, 0.8);
   squares.roughness = 0.3; squares.anisotropy = 0.72; squares.vertexColors = true;
   squares.emissive.set(V.dial.dark); squares.emissiveIntensity = 0.5;
-  squares.userData = { sparkle: { room: 'soft', strength: 0.7 } };
+  squares.userData = { sparkle: { room: 'soft', strength: 0.5 } };
   const grooves = new THREE.MeshPhysicalMaterial({
     color: V.dial.groove, metalness: 1, roughness: 0.42, vertexColors: true,
     map: maps.dots.color, normalMap: maps.dots.normal, normalScale: new THREE.Vector2(0.9, 0.9),
     emissive: V.dial.dark, emissiveIntensity: 0.6,
   });
-  grooves.userData = { sparkle: { room: 'soft', strength: 0.7 } };
+  grooves.userData = { sparkle: { room: 'soft', strength: 0.5 } };
   const smoke = (r) => 1 - V.dial.smoke * Math.min(1, Math.max(0, (r - 3) / 11)) ** 1.7;
   const relief = tapisserieGeometry(smoke);
   add(relief.squares, own(squares), 'tapisserie');

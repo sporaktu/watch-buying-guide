@@ -21,6 +21,7 @@ vec3 room( vec3 d ) {
   v = mix( v, 0.42 + 0.35 * smoothstep( - 0.4, 0.6, d.y ), smoothstep( - 0.35, - 0.75, d.z ) );
   v += 2.4 * bar( d.x, - 0.62, - 0.4, 0.03 ) * bar( d.y, 0.28, 0.6, 0.03 ) * step( 0.0, d.z ); // two lamps for the flashes
   v += 1.8 * bar( d.x, 0.3, 0.55, 0.03 ) * bar( d.y, - 0.5, - 0.2, 0.03 ) * step( d.z, 0.0 );
+  v *= 1.0 + 0.11 * sin( 19.0 * d.x + 6.0 * d.z ) * sin( 17.0 * d.y - 5.0 * d.z );                // slow waves, so that no flat facet is one even grey
   return v * vec3( 1.0, 0.996, 0.99 );
 }`;
 
@@ -66,20 +67,20 @@ class MirrorMaterial extends THREE.MeshPhysicalMaterial {
   }
   customProgramCacheKey() { return 'royal-oak-mirror'; }
 }
-function mirrorOf(from, color, room) {
+function mirrorOf(from, color, room, roughness = 0.07) {
   const m = new MirrorMaterial();
   THREE.MeshPhysicalMaterial.prototype.copy.call(m, from);
   if (color !== null) m.color.set(color);
-  m.roughness = 0.07; m.room = room; m.envMap = room;
+  m.roughness = roughness; m.room = room; m.envMap = room;
   if (room) { m.envMapIntensity = 1 - SHARE; m.emissive.set(0xffffff); m.emissiveIntensity = SHARE; }
   m.userData = { ...m.userData, sparkle: { strength: 1 / (1 - SHARE) } };   // the case's lamps at their full strength
   return m;
 }
 
-/** Bead-blasted metal: a fine sandy grain (0.06 mm) that stays with the metal, and fades out where it is too small to see. */
+/** Bead-blasted metal: a fine sandy grain (0.035 mm) that stays with the metal, and fades out where it is too small to see. */
 function sandy(m) {
   m.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position / 0.06;');
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSand;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSand = position / 0.035;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vSand;
 vec3 sandAt( vec3 p ) { p = fract( p * vec3( 0.1031, 0.1030, 0.0973 ) ); p += dot( p, p.yxz + 33.33 ); return fract( ( p.xxy + p.yxx ) * p.zyx ); }
@@ -90,7 +91,7 @@ vec3 sand( vec3 p ) {
 }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 {
   vec3 w = fwidth( vSand ); float seen = 1.0 - smoothstep( 0.5, 1.6, max( w.x, max( w.y, w.z ) ) );
-  normal = normalize( normal + 0.75 * seen * ( sand( vSand + 500.0 ) - 0.5 ) );
+  normal = normalize( normal + 0.5 * seen * ( sand( vSand + 500.0 ) - 0.5 ) );
 }`);
   };
   m.customProgramCacheKey = () => 'royal-oak-sandy';
@@ -107,6 +108,9 @@ export function makeFinish(M, renderer, metal = 'steel') {
   };
   const bright = room && room.texture;
   const body = gold ? YELLOW : null;
+  // Brushed faces are the light ones in the maker's pictures, near white beside the dark bevels; the kit's steel came out
+  // mid grey there. The gain is on the colour.
+  const satin = (from) => { const m = copy(from, body); m.color.multiplyScalar(gold ? 1.15 : 1.35); return m; };
   const pinkSatin = copy(M.brushed, PINK);
   const lume = M.lume.clone();
   lume.color.set(LUME_DAY);
@@ -116,12 +120,12 @@ export function makeFinish(M, renderer, metal = 'steel') {
     // case, bezel, bracelet
     polished: mirrorOf(M.polished, body, bright),        // every mirror-polished bevel
     polishedAO: mirrorOf(M.polishedAO, body, bright),    // the same with grey vertex colours (black without them)
-    brushed: gold ? copy(M.brushed, body) : M.brushed,       // grain along U, UVs in mm / BRUSH_TILE
-    brushedAO: gold ? copy(M.brushedAO, body) : M.brushedAO, // the same with grey vertex colours
+    brushed: satin(M.brushed),       // grain along U, UVs in mm / BRUSH_TILE
+    brushedAO: satin(M.brushedAO),   // the same with grey vertex colours
     blasted: sandy(new THREE.MeshStandardMaterial({ color: gold ? 0xb8995a : 0x96989a, metalness: 1, roughness: 0.62, envMap: room && room.texture })), // the underside
     // white gold: bezel screws on both watches; markers, hands and monogram on the steel one
     white: mirrorOf(M.polished, 0xdcdcdb, bright),
-    marker: mirrorOf(M.polished, gold ? YELLOW : 0xcfd1d3, bright),
+    marker: mirrorOf(M.polished, gold ? YELLOW : 0xcfd1d3, bright, 0.17),   // softer: on bevels a pixel wide a true mirror breaks into beads
     // the movement's pink gold: bridges, balance, rotor
     pink: mirrorOf(M.polished, PINK, bright),
     pinkBrushed: pinkSatin,
