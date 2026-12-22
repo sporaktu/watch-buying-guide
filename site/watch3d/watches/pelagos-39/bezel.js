@@ -298,26 +298,29 @@ function part(g, m, name, { cast = false, receive = true, order = 0 } = {}) {
   return o;
 }
 
-// The kit's glass only adds reflections, so against the pale page it cannot be seen. This gives the exposed edge a grey
-// body. The edge lies over the outer markers when the watch is tipped, so beyond a trace (`floor`) the body (`edgeOn`)
-// comes in only once the crystal is seen nearly from the side.
-function glassBody({ floor = 0, edgeOn = 0 }) {
+// The kit's glass only adds reflections, so against the pale page it turns white. In the low side photographs the edge is
+// dark glass, with the ceramic showing through it, under one thin bright line at its corner. This gives it that body. The
+// `far` wall, seen through the top against the page, darkens sooner. The edge lies over the outer markers when the watch
+// is tipped, so beyond a trace (`floor`) the body (`edgeOn`) comes in only once the crystal is seen nearly from the side.
+// Night cuts a shader's colours to a tenth; a pale `line` must go out altogether, so its opacity follows its colour.
+function glassBody({ floor = 0, edgeOn = 0, tint = 0x2b3034, from = 0.62, to = 0.95, far = false, line = false }) {
   return new THREE.ShaderMaterial({
     name: 'glassBody',
-    uniforms: { tint: { value: new THREE.Color(0x82878b) }, amount: { value: new THREE.Vector2(floor, edgeOn) } },
+    uniforms: { tint: { value: new THREE.Color(tint) }, lit: { value: line ? new THREE.Color(tint).g : 0 }, amount: { value: new THREE.Vector4(floor, edgeOn, from, to) } },
     vertexShader: `varying vec3 vV; varying vec3 vUp;
       void main() {
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vUp = normalMatrix * vec3(0.0, 0.0, 1.0); vV = -mv.xyz;
         gl_Position = projectionMatrix * mv;
       }`,
-    fragmentShader: `uniform vec3 tint; uniform vec2 amount; varying vec3 vV; varying vec3 vUp;
+    fragmentShader: `uniform vec3 tint; uniform float lit; uniform vec4 amount; varying vec3 vV; varying vec3 vUp;
       void main() {
         float tip = 1.0 - abs(dot(normalize(vUp), normalize(vV)));
-        gl_FragColor = vec4(tint, amount.x + amount.y * smoothstep(0.62, 0.95, tip));
+        float room = lit > 0.0 ? smoothstep(0.1, 1.0, tint.g / lit) : 1.0;
+        gl_FragColor = vec4(tint, room * (amount.x + amount.y * smoothstep(amount.z, amount.w, tip)));
         #include <colorspace_fragment>
       }`,
-    transparent: true, depthWrite: false, side: THREE.FrontSide, toneMapped: false,
+    transparent: true, depthWrite: false, side: far ? THREE.BackSide : THREE.FrontSide, toneMapped: false,
   });
 }
 
@@ -342,6 +345,7 @@ function crystal(M) {
   const under = lathe([[[0, D.glassUnder], [0.2, D.glassUnder], [R - 0.25, D.glassUnder], [R - 0.05, D.glassUnder]]], { segs: 180 });
   const upright = lathe([[[R - 0.03, D.insertZ0 - 0.1], [R - 0.03, T - c - 0.01]]], { segs: 240 });
   const slant = lathe([[[R - 0.03, T - c - 0.01], [R - c - 0.01, T - 0.03]]], { segs: 240 });
+  const line = lathe([[[R - 0.005, T - c - 0.05], [R - 0.005, T - c], [R - 0.04, T - c + 0.04]]], { segs: 240 });
   const g = new THREE.Group(), plain = { receive: false };
   g.name = 'crystal';
   g.add(
@@ -349,8 +353,11 @@ function crystal(M) {
     part(lathe([[[R - k, T - c + k], [R - c, T]]], { segs: 240 }), bevel, 'crystal bevel', { ...plain, order: 21 }),
     part(lathe([[[R, T - c - k], [R - k * 0.3, T - c], [R - k, T - c + k]]], { segs: 240 }), corner, 'crystal corner', { ...plain, order: 21 }),
     part(under, M.crystalInner, 'crystal underside', { ...plain, order: 19 }),
-    part(upright, glassBody({ floor: 0.05, edgeOn: 0.5 }), 'crystal edge body', { ...plain, order: 18 }),
-    part(slant, glassBody({ edgeOn: 0.6 }), 'crystal bevel body', { ...plain, order: 18 }),
+    part(upright, glassBody({ floor: 0.03, edgeOn: 0.8 }), 'crystal edge body', { ...plain, order: 18 }),
+    part(slant, glassBody({ edgeOn: 0.72 }), 'crystal bevel body', { ...plain, order: 18 }),
+    part(upright, glassBody({ edgeOn: 0.8, from: 0.52, to: 0.76, far: true }), 'crystal far edge body', { ...plain, order: 17 }),
+    part(slant, glassBody({ edgeOn: 0.8, from: 0.52, to: 0.76, far: true }), 'crystal far bevel body', { ...plain, order: 17 }),
+    part(line, glassBody({ edgeOn: 0.6, tint: 0xd9e0e4, from: 0.55, to: 0.85, line: true }), 'crystal corner line', { ...plain, order: 22 }),
   );
   return g;
 }

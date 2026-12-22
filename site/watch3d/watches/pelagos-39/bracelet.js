@@ -4,13 +4,13 @@
 // A link is one rigid piece of three bars, hinged as the real one is (kit/knuckle.js): its two outer bars end in a round
 // about the link's own pin k and stop a gap short of the next link's round; its centre bar starts a gap past the round
 // before it and ends in a round about pin k + 1. A link turning about its pin turns its round end inside itself, so
-// nothing swings out of the band at any angle. With 3.8 thick links the rows lie 0.45 of a pitch apart, as they do on
-// Tudor's square-on picture. Each link is its own object, placed at its pin and turned to its heading; its own frame has
+// nothing swings out of the band at any angle. Every bar runs `reach` past its pin before it is rounded, which sets the
+// rows half a pitch apart, as they are on Tudor's square-on picture. Each link is its own object, placed at its pin and turned to its heading; its own frame has
 // +Y along the link and +Z outward, away from the wrist.
 // The clasp carries outer knuckles at both its ends (the side blocks at 6 o'clock, the two prongs at 12 o'clock), so the
 // last link of each half is a link like the others and its centre round holds pin N.
-// TRICK, stated: the solved loop turns 6 to 22 degrees at a pin, so each link's top is made for its own two joints
-// (FOLLOW = 1); real links are all alike.
+// Real links are all alike, their outer faces arched to a radius of 16 to 20 [R]. TRICK, stated: here each link's arch goes
+// part way (FOLLOW) from that shape to the one its own two joints ask for, so the band stays smooth where it bends least.
 //
 // The end link shows four pieces, from the case outwards: two shoulders between the lugs, level with the lug nose, which
 // stop a gap short of the first link's rounds; a cross-bar between them, tucked under the bezel; and a centre nose, in
@@ -29,8 +29,8 @@ export const BRACELET = BAND;
 const DEG = Math.PI / 180;
 
 // This file's own figures, mm. [R] read off a photograph, [E] estimate.
-const LIP_TOP = 1.55;       // [R] the far end of a bar is as round as the near one: the side views show a stadium, not a cut
-const LIP_UNDER = 1.65;     // [R] and on the wrist face
+const LIP_TOP = 1.5;        // [R] the far end of a bar is as round as the near one: the side views show a stadium, not a cut
+const LIP_UNDER = 1.5;      // [R] and on the wrist face
 const EDGE = 0.14;          // [R] the fine satin edge along the band's own sides
 const DOME = 0.004;         // [R] a flank is flat: any more puts a bright spot in its middle
 const FLAT = Math.cos(12 * Math.PI / 180);   // a side face's points leaning less than this belong to its flat
@@ -38,8 +38,8 @@ const HAIR = 0.10;          // [E] eased edge where two rows lie side by side
 const CROWN_OUTER = [0.02, 0.03];   // [E] fall of an outer bar's top towards the centre row and towards the flank
 const CROWN_CENTRE = 0.03;          // [E] and of a centre bar's, to each side
 const RIM = EDGE + 0.2;     // a dark filler stops this far inside the band's edge
-const FOLLOW = 1;           // TRICK: 1 = each link's top is made for its own two joints; 0 = all alike, for DESIGN_TURN
-const DESIGN_TURN = 20 * DEG;
+const FOLLOW = 0.62;        // TRICK: 1 = each link's top is made for its own two joints; 0 = all alike, for DESIGN_TURN
+const DESIGN_TURN = 24 * DEG;
 const SCREWED = 3;          // [R] the last three links of each half have a screw at the end nearer the head
 const HEAD_R = 0.8;         // [R] slotted screw head: 1.6 across on a 3.8 flank
 const SLOT_HALF = 0.13;     // [R] half the width of its slot
@@ -111,6 +111,18 @@ function bisect(f, a, b) {
   return (a + b) / 2;
 }
 
+/** Moves the round end about `pin` a distance d on, along the link's own line there (`angle`): for points beyond the pin. */
+const pastPin = (pin, angle, d) => (p) => {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return ((p[0] - pin[0]) * c + (p[1] - pin[1]) * s) * Math.sign(d) > -1e-6 ? [p[0] + d * c, p[1] + d * s] : p;
+};
+
+/** One link's profiles: the kit's knuckle link with each round end carried `reach` past its pin and each far end cut to suit. */
+function linkProfiles(b, o) {
+  const q = knuckleLink({ pitch: o.pitch, r: o.thicknessUp, gap: o.endGap + o.reach, ...b, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.5, nArc: 26, nLip: 11 });
+  return { ...q, outer: q.outer.map(pastPin([0, 0], b.bendA / 2, -o.reach)), centre: q.centre.map(pastPin([o.pitch, 0], -b.bendB / 2, o.reach)) };
+}
+
 /** Underside of a shoulder: just above the case's underside at the wall, then just above the lug's as far as the tip. */
 const shoulderFloor = (y) => mix(0.15, lugUnder(y) + FLOOR, smooth((Math.abs(y) - 18.1) / 1.2));
 
@@ -119,25 +131,27 @@ const shoulderFloor = (y) => mix(0.15, lugUnder(y) + FLOOR, smooth((Math.abs(y) 
  *   shoulder  its top is the lug's own top line; its end follows the first link's round, a gap away
  *   nose      a centre bar like any other, from under the bezel to its round about pin 0
  *   bar       the cross-bar between the shoulders, from the case wall to the nose
- * at(s, v) is a point of the nose's own frame: s along it from its hidden pin, v off its pin line.
+ * at(s, v) is a point of the nose's own frame: s along it from its hidden pin, v off its pin line. `round` is the centre
+ * of the first link's round, which the shoulder's end follows.
  */
-function endLinkProfiles(o, turn0) {
+function endLinkProfiles(o, turn0, round) {
   const P = o.pitch, R = o.thicknessUp, gap = o.endGap, pin = o.pin0;
   const c = Math.cos(NOSE_DIR), s = Math.sin(NOSE_DIR), back = [pin[0] - P * c, pin[1] - P * s];
   const at = (a, v) => [back[0] + a * c - v * s, back[1] + a * s + v * c];
   const link = { pitch: P, r: R, gap, bendA: NOSE_BEND, bendB: Math.abs(turn0), step: 0.6, nArc: 18, nLip: 6 };
-  const nose = knuckleLink({ ...link, lipTop: LIP_TOP, lipUnder: NOSE_LIP }).centre.map(p => at(p[0], p[1]));
+  const nose = knuckleLink({ ...link, lipTop: LIP_TOP, lipUnder: NOSE_LIP }).centre
+    .map(pastPin([P, 0], -link.bendB / 2, o.reach)).map(p => at(p[0], p[1]));
 
   const rho = R + gap, top = (u) => { const q = lugPoint(u); return [q[0], q[1] - TOP_DROP]; };
-  const off = (p) => Math.hypot(p[0] - pin[0], p[1] - pin[1]) - rho;
+  const off = (p) => Math.hypot(p[0] - round[0], p[1] - round[1]) - rho;
   const uEnd = bisect(u => off(top(u)), 0.5, 1), tip = top(uEnd);
   const yEnd = bisect(y => off([y, shoulderFloor(y)]), 19, 23), heel = [yEnd, shoulderFloor(yEnd)];
   const uIn = bisect(u => top(u)[0] - END_IN, 0, 0.9);
   const raw = [];
   for (let i = 0; i <= 14; i++) { const y = END_IN + (yEnd - 0.25 - END_IN) * i / 14; raw.push([y, shoulderFloor(y), 0]); }
   raw.push([heel[0], heel[1], 0.12]);
-  const a0 = Math.atan2(heel[1] - pin[1], heel[0] - pin[0]), a1 = Math.atan2(tip[1] - pin[1], tip[0] - pin[0]);
-  for (let i = 1; i < 8; i++) { const a = a0 + (a1 - a0) * (0.15 + 0.6 * i / 8); raw.push([pin[0] + rho * Math.cos(a), pin[1] + rho * Math.sin(a), 0]); }
+  const a0 = Math.atan2(heel[1] - round[1], heel[0] - round[0]), a1 = Math.atan2(tip[1] - round[1], tip[0] - round[0]);
+  for (let i = 1; i < 8; i++) { const a = a0 + (a1 - a0) * (0.15 + 0.6 * i / 8); raw.push([round[0] + rho * Math.cos(a), round[1] + rho * Math.sin(a), 0]); }
   raw.push([tip[0], tip[1], 0.28]);
   let from = uEnd;
   while (Math.hypot(top(from)[0] - tip[0], top(from)[1] - tip[1]) < 0.34) from -= 0.002;
@@ -150,7 +164,7 @@ function endLinkProfiles(o, turn0) {
   const barRaw = [[17.0, 0.5, 0], [...at(front, -1.1), 0], [corner[0], corner[1], 0.6]];
   for (let i = 0; i <= 12; i++) { const y = corner[0] - 0.7 + (17.0 - corner[0] + 0.7) * i / 12; barRaw.push([y, barTop(y), 0]); }
   const bar = roundPoly(barRaw, 0, 8);
-  return { shoulder, nose, bar, at, pin, tip };
+  return { shoulder, nose, bar, at, pin, tip, round };
 }
 
 /**
@@ -159,15 +173,15 @@ function endLinkProfiles(o, turn0) {
  */
 export function sideProfiles(o = BAND) {
   const { L, failures, summary } = solveBand(o);
-  const N = L.pins.length - 1, P = o.pitch, R = o.thicknessUp, gap = o.endGap;
+  const N = L.pins.length - 1, P = o.pitch, R = o.thicknessUp;
   const turn0 = L.heading[0] - NOSE_DIR;
-  const end = endLinkProfiles(o, turn0);
   // The clasp is curved to the wrist, so at its pin it points this much down from the line between its two pins: the
   // last link's top is made for the bend that is left.
   const claspEnd = Math.asin(o.head / CLASP.radius);
   const seen = { ...L, headHeading: L.headHeading + claspEnd, turns: L.turns.map((t, i) => (i === N - 1 ? t + claspEnd : t)) };
-  const profs = linkBends(seen, turn0, { follow: FOLLOW, design: DESIGN_TURN })
-    .map(b => knuckleLink({ pitch: P, r: R, gap, ...b, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.6, nArc: 18, nLip: 5 }));
+  const bends = linkBends(seen, turn0, { follow: FOLLOW, design: DESIGN_TURN }), profs = bends.map(b => linkProfiles(b, o));
+  const lean = L.heading[0] + bends[0].bendA / 2;
+  const end = endLinkProfiles(o, turn0, [L.pins[0][0] - o.reach * Math.cos(lean), L.pins[0][1] - o.reach * Math.sin(lean)]);
   const J = solveJoints(L, profs, end, P);
 
   const bad = [];
@@ -378,7 +392,7 @@ function onFlank(g, side, surface) {
 
 /** Geometry of link k in its own frame: { metal, dark }. `tongues` are the dark fillers that go with it. */
 function linkGeometry(k, N, prof, tongues, o) {
-  const P = o.pitch, R = o.thicknessUp, gap = o.endGap, s0 = k * P;
+  const P = o.pitch, R = o.thicknessUp + o.reach, gap = o.endGap, s0 = k * P;       // R: from a pin to its bar's end
   const at = (y) => rowsAt(bandWidth(s0 + y, o), o);
   const eO = [{ e: [-R, 0], d: [-1, 0] }, { e: [P - R - gap, 0], d: [1, 0] }], eC = [{ e: [R + gap, 0], d: [-1, 0] }, { e: [P + R, 0], d: [1, 0] }];
   const metal = [], dark = [], surface = {};
@@ -419,10 +433,10 @@ function linkGeometry(k, N, prof, tongues, o) {
 function endLinkGeometry(end, tongues, o) {
   const P = o.pitch, R = o.thicknessUp, gap = o.endGap, rows = rowsAt(o.widthLug, o);
   const xc = rows[1].x1, xi = rows[2].x0, xo = D.lugGap / 2 - SIDE_GAP;
-  const c = Math.cos(NOSE_DIR), s = Math.sin(NOSE_DIR), pin = end.pin, tip = end.tip;
+  const c = Math.cos(NOSE_DIR), s = Math.sin(NOSE_DIR), pin = end.round, tip = end.tip, stop = end.at(P + R + o.reach, 0);
   const metal = [], dark = [], failures = [];
   const shade = (poly, ends) => poly.map(p => valleyShade(p, ends));
-  const noseShade = shade(end.nose, [{ e: [pin[0] + R * c, pin[1] + R * s], d: [c, s] }, { e: end.at(R + gap, 0), d: [-c, -s] }]);
+  const noseShade = shade(end.nose, [{ e: stop, d: [c, s] }, { e: end.at(R + gap, 0), d: [-c, -s] }]);
   metal.push(...bar(end.nose, noseShade, () => -xc, () => xc, { uRef: [...end.at(P, R), 0] }).skins);
   metal.push(...bar(end.bar, end.bar.map(() => 1), () => -xc, () => xc, { uRef: [20, 4, -6] }).skins);
   // The gap the shoulder's end looks across is in shade, the rest of the shoulder in the open.

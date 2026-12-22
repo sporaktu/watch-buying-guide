@@ -7,6 +7,7 @@
 // half a link's thickness):
 //   outer bars   from s = k * pitch - r         to   (k + 1) * pitch - r - gap
 //   centre bar   from s = k * pitch + r + gap   to   (k + 1) * pitch + r
+// Here r is half the thickness plus `reach`, the length by which a bar passes its pin.
 // The end link's centre nose takes the place of a centre bar and holds pin 0; the clasp holds pin N at each end.
 import { DEG, solveLoop, widthAt, checkLoop } from '../../kit/loop.js';
 import { knuckleBars, checkBand } from '../../kit/knuckle.js';
@@ -25,8 +26,10 @@ export const BAND = {
   widthLug: 20.9,      // [R]
   widthClasp: 15.9,    // [R]
   taperLength: 27.4, taperOffset: 1.9, taperLinear: 0.9,   // [R] nearly straight, all spent on the first three links
-  thicknessUp: 1.9,    // [R] 3.8 thick: 0.42 of a link's length in the side views
-  thicknessDown: 1.9,
+  thicknessUp: 1.63,   // [R] 3.26 thick: 0.37 of a bar's length, traced on four links in two side views
+  thicknessDown: 1.63,
+  reach: 0.477,        // [R] each bar runs this far past its pin before its round end. It sets the rows half a pitch apart
+                       // (127.5 of 255 px on Tudor's flat picture) and the screws 2.1 from a link's end (side views)
   rowCentre: 10.02,    // [R] the centre row keeps this width all the way
   rowGap: 0.1,         // [E]
   endGap: 0.35,        // [R] between one bar's end and the next link's round
@@ -48,7 +51,7 @@ export function rowsAt(w, o = BAND) {
 
 /** Where the bars of link k lie along the chain from pin 0: { outer: [s0, s1], centre: [s0, s1] }. */
 export function barsOf(k, o = BAND) {
-  return knuckleBars(k, { pitch: o.pitch, r: o.thicknessUp, gap: o.endGap });
+  return knuckleBars(k, { pitch: o.pitch, r: o.thicknessUp + o.reach, gap: o.endGap });
 }
 
 /** Bracelet width at a distance s along the chain from pin 0. */

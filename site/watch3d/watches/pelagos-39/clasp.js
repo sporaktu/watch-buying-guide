@@ -29,7 +29,9 @@ const R = CLASP.radius;
 // the catch and the blades go with the 6 o'clock pin, the T-fit link with the other, and the link slides into the cover.
 const PIN = R * Math.asin(24.8 / R);
 const SLIDE = PIN - R * Math.asin(BAND.head / R);          // how far each end moves in towards the middle
-const KR = BAND.thicknessUp;                  // a knuckle is as round as a link's end
+const KR = BAND.thicknessUp;                  // a knuckle is as round as a link's end...
+const ROUND = PIN + BAND.reach;               // ...and like a link's bars it runs a little past its pin
+const LOW = 1.9 - KR;       // the heights below were read against a link 1.9 above its pins: all but the knuckles sit this much lower
 const HW = CLASP.width / 2;
 
 // This file's own figures, mm. [R] read off a photograph (the flat press picture unless another is named), [E] estimate.
@@ -49,7 +51,7 @@ const RECESS = 1.75;        // [E] floor of the matt recess
 const RECESS1 = COVER0 + 1.6;                 // [R] and its end
 const BLOCK0 = -21.7;       // [R] the side blocks run from here...
 const BLOCK1 = COVER0 - 0.14;                 // [R] ...to a hairline short of the cover
-const CHEEK_R = 1.55;       // [R] the thin cheeks beside the knuckles are rounded about the same pin, a little smaller
+const CHEEK_R = KR - 0.35;  // [R] the thin cheeks beside the knuckles are rounded about the same centre, a little smaller
 const KNUCKLE = [5.11, 7.76];                 // [R] the 6 o'clock knuckles, |x|
 const PRONG = [5.11, 7.8];  // NOT IN DIMS: dims has 4.7 to 7.6, which would cut the 10.02 wide centre link between them
 const PLATE = [-20.4, -16.7];                 // [R] the shield plate, along the band, without its point
@@ -145,10 +147,10 @@ const hinge = (s, o, r, half) => [barrel(s, o, r, -half, -half * 0.42), barrel(s
 
 const mirrored = (make) => [1, -1].flatMap(m => make((a, b) => (m > 0 ? [a, b] : [-b, -a]), m));
 
-/** Side profile of a knuckle round the pin at `end` * PIN: a half-round there, running back to |s| = `back`. */
+/** Side profile of a knuckle at `end` * PIN: a half-round just past the pin, running back to |s| = `back`. */
 function knuckle(end, back, { under = -KR, step = null } = {}) {
   const pts = [
-    ...arc(PIN, 0, KR, -Q, Q, 22).map(p => [p[0], p[1], 0]),
+    ...arc(ROUND, 0, KR, -Q, Q, 22).map(p => [p[0], p[1], 0]),
     [back, KR, 0.1],
     [back, under, 0.1],
     ...(step ? [[step[0], under, 1.2], [step[1], -KR, 1.6]] : []),
@@ -305,6 +307,7 @@ export async function buildClasp({ M, F, report }) {
 
   const bins = { ti: [], blast: [], dark: [] };
   let slide = SLIDE;                                         // of the pieces being added: + with the 6 o'clock pin
+  let sink = LOW;                                            // and how much lower they sit than their figures say
   /** Add geometries to a finish; `shade` is a grey for the vertex colours, or a function of (x, s, o). */
   const add = (finish, geos, shade = 1) => {
     for (const g of geos.flat(Infinity)) {
@@ -314,7 +317,7 @@ export async function buildClasp({ M, F, report }) {
         for (let i = 0; i < p.count; i++) c.fill(typeof shade === 'number' ? shade : shade(p.getX(i), p.getY(i), p.getZ(i)), 3 * i, 3 * i + 3);
         g.setAttribute('color', new THREE.BufferAttribute(c, 3));
       }
-      bins[finish].push(g.translate(0, slide, 0));
+      bins[finish].push(g.translate(0, slide, -sink));
     }
   };
 
@@ -338,12 +341,14 @@ export async function buildClasp({ M, F, report }) {
 
   // --- the end block at 6 o'clock ------------------------------------------------------------------------------------
   add('ti', mirrored((_, m) => shaped(along(railSection(4.96, true, m), BLOCK0, BLOCK1, { edge: 0.12 }), shapeBlock)));
-  add('ti', mirrored(X => across(knuckle(-1, -BLOCK0 - 0.3, { under: LIP + 0.1, step: [22.4, 24] }), ...X(...KNUCKLE), { edge: 0.12 }).all));
-  const cheek = relieve([...arc(PIN, 0, CHEEK_R, -Q, Q, 20), [-BLOCK0 + 0.6, CHEEK_R + 0.1], [-BLOCK0 - 0.3, 2.3], [-BLOCK0 - 0.3, LIP], [-BLOCK0 + 1.2, LIP]].map(([s, o]) => [-s, o]));
+  sink = 0;
+  add('ti', mirrored(X => across(knuckle(-1, -BLOCK0 - 0.3, { under: LIP + 0.1 - LOW, step: [22.4, 24] }), ...X(...KNUCKLE), { edge: 0.12 }).all));
+  const cheek = relieve([...arc(ROUND, 0, CHEEK_R, -Q, Q, 20), [-BLOCK0 + 0.6, CHEEK_R + 0.1], [-BLOCK0 - 0.3, 2.3 - LOW], [-BLOCK0 - 0.3, LIP - LOW], [-BLOCK0 + 1.2, LIP - LOW]].map(([s, o]) => [-s, o]));
   add('ti', mirrored(X => across(cheek, ...X(7.88, HW - 0.02), { edge: 0.18 }).all));
   // behind the hairline between a cheek and its knuckle
-  const behind = [...arc(PIN, 0, CHEEK_R - 0.25, -Q, Q, 12), [-BLOCK0 - 0.2, CHEEK_R - 0.25], [-BLOCK0 - 0.2, 0.25 - CHEEK_R]].map(([s, o]) => [-s, o]);
+  const behind = [...arc(ROUND, 0, CHEEK_R - 0.25, -Q, Q, 12), [-BLOCK0 - 0.2, CHEEK_R - 0.25], [-BLOCK0 - 0.2, 0.25 - CHEEK_R]].map(([s, o]) => [-s, o]);
   add('dark', mirrored(X => across(behind, ...X(7.6, 8.0), { edge: 0.02 }).all));
+  sink = LOW;
   // the channel's floor, dark in the gaps round the catch
   add('ti', box(-5.05, 5.05, -23.0, BLOCK1 - 0.02, -0.75, 1.0, { r: 0.25 }), (x, s, o) => (o > 0 ? 0.22 : 0.8));
   // behind the hairline between block and cover
@@ -357,18 +362,18 @@ export async function buildClasp({ M, F, report }) {
     [-4.9, PLATE[0], 0.12], [4.9, PLATE[0], 0.12], [4.9, front, 0.12], [1.72, front, 0.05], ...tip.map(p => [...p, 0]),
     ...tip.slice(0, -1).reverse().map(p => [-p[0], p[1], 0]), [-1.72, front, 0.05], [-4.9, front, 0.12]], 0.1, 4);
   // the shield, measured from the plate's front edge: an engraved line round the top, three matt fields
-  const scallop = (x0, x1) => curve([x0, x0 ? -3.11 : -3.01], [x0 ? 0.95 * Math.sign(x0) : 0.75 * Math.sign(x1), -2.28], [x1, x1 ? -3.11 : -3.01], 10);
-  const line = [[-1.77, -0.41], [-1.82, -2.95], ...scallop(-1.72, 0), ...scallop(0, 1.72).slice(1), [1.82, -2.95], [1.77, -0.41]];
+  const soft = curve([-1.82, -2.86], [-1.84, -3.2], [-1.58, -2.97], 8), rim0 = [[-1.77, -0.45], ...soft, ...curve([-1.58, -2.97], [-0.85, -2.32], [0, -3.01], 12).slice(1)];   // its top corners are soft
+  const line = [...rim0, ...rim0.slice(0, -1).reverse().map(p => [-p[0], p[1]])];
   const small = (m) => roundPoly([
     [0.28, -1.39, 0.08], [1.27, -1.39, 0.08], [1.27, -2.215, 0.05], [1.02, -2.175, 0], [0.775, -2.155, 0], [0.53, -2.175, 0], [0.28, -2.215, 0.05]], 0.05, 3).map(p => at(m * p[0], p[1]));
   const side = curve([1.26, -0.85], [1.15, 0.45], [0, 1.16], 12);
   const large = roundPoly([[-1.26, -0.91, 0.07], [1.26, -0.91, 0.07], ...side.map(p => [...p, 0]), ...side.slice(0, -1).reverse().map(p => [-p[0], p[1], 0])], 0.05, 3).map(p => at(...p));
-  const shield = plate(outline, RECESS + 0.08, PLATE_TOP, { sunk: [stroke(line.map(p => at(...p)), 0.065), small(1), small(-1), large], bevel: 0.13, upright: true });
+  const shield = plate(outline, RECESS + 0.08, PLATE_TOP, { sunk: [stroke(line.map(p => at(...p)), 0.085), small(1), small(-1), large], bevel: 0.13, upright: true });
   add('ti', shield.body);
   add('ti', shield.sides, 0.4);
   const [cut, ...fields] = shield.floors;
-  add('blast', [cut], 0.16);                                 // the line is a narrow cut, dark at the bottom
-  add('blast', fields, 0.62);                                // [R] the fields are clearly darker than the satin round them
+  add('blast', [cut], 0.12);                                 // the line is a narrow cut, dark at the bottom
+  add('blast', fields, 0.5);                                 // [R] the fields are clearly darker than the satin round them
   // the small tab in the gap behind the plate, then the rolled bar with its matt ends
   add('ti', box(-3.28, 3.28, PLATE[0] - 0.22, PLATE[0] + 0.3, 1.5, 2.55, { edge: 0.05 }), 0.8);
   const mid = (BAR[0] + BAR[1]) / 2, half = (BAR[1] - BAR[0]) / 2, rise = 0.42, ARC = (half * half + rise * rise) / (2 * rise), under = half * 1.02;
@@ -384,7 +389,9 @@ export async function buildClasp({ M, F, report }) {
   slide = -SLIDE;
   const FOLD = 16.2;                                         // the blades' fold, which goes with the cover
   const prong = knuckle(1, 4.5, { under: -0.5, step: [20.4, 22.4] });
+  sink = 0;
   add('ti', mirrored(X => across(prong, ...X(...PRONG), { edge: 0.12 }).all));
+  sink = LOW;
   add('ti', box(-5.2, 5.2, 4.5, 19.5, 0.6, 1.7), 0.35);                 // the plate between them, under the cover
   add('ti', box(-5.2, 5.2, Math.max(18.6, FOLD + 0.7 + 2 * SLIDE), 22.95, -1.35, -0.42, { r: 0.15 }), 0.45);
   add('dark', box(-5.2, 5.2, 19.0, 22.7, -0.6, -0.36));
@@ -395,13 +402,13 @@ export async function buildClasp({ M, F, report }) {
 
   // a dark socket round the near end of each half's last centre link, so that no daylight shows between it and the clasp
   for (const [end, from] of [[1, 22.5], [-1, 22.7]]) {
-    slide = -end * SLIDE;
-    const cup = arc(PIN, 0, KR + 0.12, Math.PI - 0.62, Math.PI + 0.62, 12);
+    slide = -end * SLIDE; sink = 0;
+    const cup = arc(PIN - BAND.reach, 0, KR + 0.12, Math.PI - 0.62, Math.PI + 0.62, 12);
     add('dark', across([...cup, [from, cup[cup.length - 1][1]], [from, cup[0][1]]].map(([s, o]) => [end * s, o]), -5.3, 5.3, { edge: 0.02 }).all);
   }
 
   // --- the blades on the wrist side ----------------------------------------------------------------------------------
-  slide = SLIDE;
+  slide = SLIDE; sink = LOW;
   const BACK = -20.9;
   const slim = roundPoly([[-3, -14.4], [3, -14.4], [3, FOLD], [-3, FOLD]], 0.3, 4);
   add('ti', plate(relieve(slim, 1.5), -0.4, 0.05, { bevel: 0.08 }).body, 0.7);
@@ -413,21 +420,21 @@ export async function buildClasp({ M, F, report }) {
 
   // --- pins in the flanks, each a bright end in a dark hole ----------------------------------------------------------
   for (const [s, o, r] of [[COVER0 + 1.9, 0.9, 0.42], [-18.3, 0.9, 0.36], [-PIN, 0, 0.42], [PIN, 0, 0.5]]) for (const m of [1, -1]) {
-    slide = s > 25 ? -SLIDE : SLIDE;
+    slide = s > 24 ? -SLIDE : SLIDE; sink = Math.abs(s) > 24 ? 0 : LOW;
     const disc = (rr, out) => new THREE.CircleGeometry(rr, 24).rotateZ(Q).rotateY(m * Q).translate(m * ((s > 25 ? PRONG[1] : s < -25 ? HW - 0.02 : HW) + out), s, o);
     add('dark', [disc(r, 0.015)]);
     add('ti', [disc(r - 0.13, 0.03)]);
   }
 
   // --- bend, check, merge --------------------------------------------------------------------------------------------
-  const pin = PIN - SLIDE, keep = pin - KR - BAND.endGap;                       // the last centre link reaches in to |s| = pin - KR
+  const pin = PIN - SLIDE, mid0 = pin - BAND.reach, keep = mid0 - KR - BAND.endGap;     // the last centre link's round is about |s| = mid0
   let trespass = 0, tris = 0, lo = Infinity, hi = -Infinity, far = 0;
   for (const g of Object.values(bins).flat()) {
     const p = g.attributes.position;
     for (let i = 0; i < p.count; i++) {
       const x = Math.abs(p.getX(i)), s = Math.abs(p.getY(i)), o = p.getZ(i);
       lo = Math.min(lo, o); hi = Math.max(hi, o); far = Math.max(far, s);
-      if (x < BAND.rowCentre / 2 + 0.05 && s > keep + 0.05 && Math.hypot(s - pin, o) < KR + 0.1) trespass++;
+      if (x < BAND.rowCentre / 2 + 0.05 && s > keep + 0.05 && Math.hypot(Math.min(0, s - mid0), o) < KR + 0.1) trespass++;
     }
     tris += g.index.count / 3;
     warp(g, bend);
@@ -438,7 +445,7 @@ export async function buildClasp({ M, F, report }) {
   // A dark tongue across the slit between each knuckle and the last outer link, buried in both, as between two links.
   // It lies along that link, not along the clasp, so it is drawn straight in the watch's frame.
   const [far0, last] = L.pins.slice(-2), reach = Math.hypot(far0[0] - last[0], far0[1] - last[1]);
-  const dir = [(far0[0] - last[0]) / reach, (far0[1] - last[1]) / reach], from = KR - 0.5, to = KR + BAND.endGap + 0.45;
+  const dir = [(far0[0] - last[0]) / reach, (far0[1] - last[1]) / reach], from = KR + BAND.reach - 0.5, to = from + BAND.endGap + 0.95;
   const slab = [[from, -0.35], [to, -0.35], [to, 0.35], [from, 0.35]].map(([a, c]) => [last[0] + dir[0] * a - dir[1] * c, last[1] + dir[1] * a + dir[0] * c]);
   for (const x of [5.4, -7.45]) for (const turn of [0, Math.PI]) {
     const e = extrude(slab, 2.05, { edge: 0.02, center: x + 1.025 });
@@ -461,7 +468,7 @@ export async function buildClasp({ M, F, report }) {
   tex.anisotropy = (M && M.maxAniso) || 8;
   const ink = new THREE.MeshStandardMaterial({ color: 0x6d6a65, metalness: 0.9, roughness: 0.75, alphaMap: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
   const s0 = COVER1 + 1.2 - SLIDE, w = 2.1, h = 0.62;
-  const word = gridGeo(2, 5, (i, j, q) => { q[0] = w * (2 * i - 1); q[1] = s0 + h * (j / 2 - 1); q[2] = 1.515; },
+  const word = gridGeo(2, 5, (i, j, q) => { q[0] = w * (2 * i - 1); q[1] = s0 + h * (j / 2 - 1); q[2] = 1.515 - LOW; },
     (i, j, q) => { q[0] = 0.5 - w * (2 * i - 1) / (2 * HALF); q[1] = 0.5 - h * (j / 2 - 1) / (2 * HALF); });
   const push = new THREE.Mesh(warp(word, bend), ink);
   push.name = 'clasp, PUSH'; push.receiveShadow = true;
@@ -472,7 +479,7 @@ export async function buildClasp({ M, F, report }) {
     const warn = (t) => report.warnings.push(`clasp: ${t}`);
     if (Math.abs(L.pins[L.pins.length - 1][0] - BAND.head) > 1e-6) warn(`the loop's last pin is at y ${L.pins[L.pins.length - 1][0]}, not ${BAND.head}`);
     if (trespass) warn(`${trespass} points sit where the last centre links go`);
-    if (far > pin + KR + 0.01) warn(`it reaches ${far.toFixed(2)} along the band, past its knuckles`);
+    if (far > pin + BAND.reach + KR + 0.01) warn(`it reaches ${far.toFixed(2)} along the band, past its knuckles`);
     if (-lo > KR + 0.6) warn(`it reaches ${(-lo).toFixed(2)} into the wrist side`);
     if (tris > 50000) warn(`${tris} triangles, over the budget of 50,000`);
   }
