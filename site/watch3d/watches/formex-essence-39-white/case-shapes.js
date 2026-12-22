@@ -18,7 +18,7 @@ const RIM_Z = D.backPlateZ + 0.02;             // the level underside round the 
 const SEAM_DEEP = 0.8;           // the wall of the plate's opening goes up to here; the seam is dark at its bottom
 const BAR = { y: 19.2, z: 2.4, r: 0.45 };                               // [R] hole for the strap's bar in each cheek
 // NOT IN DIMS: the crown (look22, C at 24.5 px/mm there; Fratello 4)
-export const CROWN = { root: 2.66, bevel: 0.32, collarR: 2.15, mark: 1.6, sunk: 0.07, wall: 0.08, dome: 0.18, lean: 1, rim: 2.42 };
+export const CROWN = { root: 2.66, bevel: 0.32, collarR: 2.15, mark: 1.6, sunk: 0.07, wall: 0.08, dome: 0.18, rim: 2.42 };
 
 const mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -240,7 +240,7 @@ export function quarter(recess) {
 
 /** The crown in place, its axis along +X and 12 o'clock up: { polished, satin, gap }. */
 export function crown() {
-  const { root: ROOT, bevel, collarR, sunk, wall, dome, lean, rim } = CROWN, R = D.crownR, F = D.crownFaceR, LONG = D.crownOut - D.crownIn, segs = 420, lip = dome + 0.06;
+  const { root: ROOT, bevel, collarR, sunk, wall, dome, rim } = CROWN, R = D.crownR, F = D.crownFaceR, LONG = D.crownOut - D.crownIn, segs = 420, lip = dome + 0.06;
   // a tooth is broad and flat-topped with sloped, rounded sides; one stands at 12
   const hollow = (a) => { const u = Math.abs((((a / TAU - 0.25) * D.crownTeeth) % 1 + 1.5) % 1 - 0.5) * 2; return smooth(0.32, 0.7, u); };
   const rb = (a) => R - (R - ROOT) * hollow(a), endZ = (r) => LONG - lip - bevel * (r - F) / (R - F), low = 0.12;
@@ -249,15 +249,15 @@ export function crown() {
   const front = lathe([span(0, 1, 3).map(t => [R - t * 0.1, LONG])], { segs, mod: (r, z, a, t) => { const q = mix(rb(a) - barrel(1), F, t); return [q, endZ(q) + 0.012 * 4 * t * (1 - t)]; } });
   const back = lathe([[[R - 0.12, 0], [R, low]], [[collarR - 0.2, 0], [R - 0.12, 0]]], { segs, mod: (r, z, a) => [r > R - 0.2 ? rb(a) - (R - r) - barrel(0) : r, z] });
   const skirt = lathe([span(0, Math.PI / 2, 6).map(t => [rim + (F - rim) * Math.cos(t), mix(LONG - lip, LONG - dome, Math.sin(t))])], { segs: 160 });
-  // The face: a domed mirror with the mark sunk in it; its floor is matt, its edges are bright. The mirror's
-  // smooth normals may lean out `lean` times as far as the dome does.
-  const zf = (x, y) => LONG - dome * (x * x + y * y) / rim ** 2, nf = (p, k) => [2 * dome * k * p[0] / rim ** 2, 2 * dome * k * p[1] / rim ** 2, 1];
+  // The face: a domed mirror with the mark sunk in it; its floor is matt, its edges are bright. The dome is
+  // what lets it find a lamp from most sides: the room straight out from 3 o'clock is dark.
+  const zf = (x, y) => LONG - dome * (x * x + y * y) / rim ** 2, nf = (p) => [2 * dome * p[0] / rim ** 2, 2 * dome * p[1] / rim ** 2, 1];
   const corners = roundPoly(MARK.map(([x, y, r]) => [x * CROWN.mark, y * CROWN.mark, r * CROWN.mark]), 0, 5), inset = insetPoly(corners, wall);
   // the mark's long sides are cut into short steps, both edges alike, so that its walls follow the dome and leave no slit
   const steps = corners.map((p, i) => { const q = corners[(i + 1) % corners.length]; return Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / 0.35); });
   const stepped = (l) => l.flatMap((p, i) => span(0, 1, steps[i]).slice(0, -1).map(t => lerp(p, l[(i + 1) % l.length], t))), line = stepped(corners), foot = stepped(inset), circle = span(0, TAU, 128).slice(0, -1).map(a => on(rim, a));
   // fine: how often every triangle is cut in four, so that no edge of one shows in the mirror
-  const cap = (contour, holes, drop, k = 1, fine = 0) => {
+  const cap = (contour, holes, drop, fine = 0) => {
     const v = (l) => l.map(p => new THREE.Vector2(p[0], p[1])), flat = [contour, ...holes].flat().map(([x, y]) => [x, y]);
     let tris = THREE.ShapeUtils.triangulateShape(v(contour), holes.map(v));
     for (let i = 0; i < fine; i++) {
@@ -265,7 +265,7 @@ export function crown() {
       tris = tris.flatMap(([a, b, c]) => { const d = half(a, b), e = half(b, c), f = half(c, a); return [[a, d, f], [d, b, e], [f, e, c], [d, e, f]]; });
     }
     const pts = flat.map(([x, y]) => [x, y, zf(x, y) - drop]);
-    return solid(pts, pts.map(p => unit(nf(p, k))), pts.map(planar), tris);
+    return solid(pts, pts.map(p => unit(nf(p))), pts.map(planar), tris);
   };
   const loop = (l, drop) => [...l, l[0]].map(([x, y]) => [x, y, zf(x, y) - drop]), T = loop(line, 0), S = loop(foot, sunk);
   const sides = edge(T, S, (i) => [S[i][0] - T[i][0], S[i][1] - T[i][1], wall], { k: 0.5 });
@@ -273,5 +273,5 @@ export function crown() {
   const base = D.caseHalf - RECESS.depth - D.crownIn, collar = lathe([[[collarR, base - 0.05], [collarR + 0.012, base + 0.16], [collarR, base + 0.32]], [[collarR, base + 0.4], [collarR + 0.012, base + 0.52], [collarR, 0.02]]], { segs: 120 });
   const groove = lathe([[[collarR - 0.1, base + 0.3], [collarR - 0.1, base + 0.42]]], { segs: 60 }), ring = lathe([[[collarR + 0.22, base + 0.015], [collarR - 0.1, base + 0.015]]], { segs: 80 });
   const put = (g) => { for (const name of ['position', 'normal']) { const a = g.attributes[name], at = name === 'position'; for (let i = 0; i < a.count; i++) { const x = a.getX(i), z = a.getZ(i); a.setX(i, z + (at ? D.crownIn : 0)); a.setZ(i, (at ? D.crownZ : 0) - x); } } return g; };
-  return { polished: [teeth, front, back, skirt, cap(circle, [line], 0, lean, 2), sides, collar].map(put), satin: [cap(foot, [], sunk)].map(put), gap: [groove, ring].map(put) };
+  return { polished: [teeth, front, back, skirt, cap(circle, [line], 0, 2), sides, collar].map(put), satin: [cap(foot, [], sunk)].map(put), gap: [groove, ring].map(put) };
 }

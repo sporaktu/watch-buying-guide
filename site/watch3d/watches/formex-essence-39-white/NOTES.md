@@ -15,7 +15,8 @@ A Claude Opus 5.6 build on branch `sporaktu/formex-essence-39-white`, started 20
 - The task's figures hold: 39 by 10, blued hands, steel bracelet. The two 2026 reviews say 10.5 thick; the maker's 10 is
   built, and a level side picture reads 9.8.
 - **The movement is the SW200-2 Power+** (65 hours), not the SW200-1 of earlier Essences.
-- The markers, the applied mark and the print are blue as well as the hands. The hands' blue is greener than the markers'.
+- The markers, the applied mark and the print are blue as well as the hands. The hands' blue is a little
+  greener than the markers': set between the hue on the maker's front and the greener one on its macros.
 - **The case suspension does not show or move.** Four springs sit between the upper and the lower case; from outside there are
   only the four socket screws and the dark line under the bezel, and both are built.
 
@@ -34,7 +35,7 @@ A Claude Opus 5.6 build on branch `sporaktu/formex-essence-39-white`, started 20
   bezel to a crease; outside it the lugs fall away as part of a cone. Polished bevels along the flanks.
 - **Bezel:** brushed straight from 12 to 6, not in circles; a broad polished slope with four round pockets cut in it, and a
   socket screw standing in each, every hexagon turned as in the maker's front picture.
-- **Crown:** ten broad teeth, the mark raised on its polished end.
+- **Crown:** ten broad teeth and a slightly domed polished end, the mark sunk in it with a matt floor.
 - **Dial:** matt white, with **nineteen real grooves**, one every 1.37 mm; seven of them stop short round the mark, the name, the
   two lines of text and the date, each where it stops on the maker's close-ups. A raised minute ring; applied blue markers with
   cut facets, two at 12, a short one at 6; the applied mark; the date in its bevelled opening.
@@ -73,6 +74,11 @@ the picture, because the page lays the glow's halo over the glow and fills the c
   to ivory; with this one the dial's middle reads (233, 234, 235) there and (242, 244, 248) in the original light.
 - **Every link follows one smooth line through the screws** (`band.js`). The real links are flat, and drawn so they would step at
   each joint of a loop this tight.
+- **The polished steel also mirrors a dim, soft room** (`RoomSteel` in `finish.js`), on every polished part and the bezel's inner
+  wall. The page's room is black behind the reader, and the bezel's broad slope read (20, 20, 20) from the front. The added light
+  follows the lamps' strength and is gone at night and on the wrist.
+- **The movement's plates give back less of the room than they mirror** (`calm` in `movement.js`), or the soft box behind the watch
+  would bleach every bridge that faces it.
 - **A dark core fills every gap,** so the lines between links show dark metal and never the page behind.
 - **The engravings on the clasp are real sunk surfaces,** with the grain of their floors turned across, so they answer the light
   where the plate does not.
@@ -85,4 +91,21 @@ the picture, because the page lays the glow's halo over the glow and fills the c
   pictures, all of it holds one pose.
 - One bracelet and no strap list. Formex also sells the watch on leather, nylon and rubber with a carbon clasp.
 - `?parts=case-bezel-dial` builds only the parts named, for looking at one part.
+
+## Straps
+
+One: the steel bracelet. No `about.straps`.
+
+## Light
+
+`about.light` is not set: the kit's lamps, exposure and room are used as they are.
+
+## Estimates
+
+- The older 39 (before 2026) gave the heights of the side view, only where the 2026 picture shows the same line.
+- The back glass is taken as 0.8 thick and the rotor's boss as level with the plate: the boss appears 0.43 above the plate in three
+  pictures, which is what a flat sapphire that thick would lift it by.
+- Depths no picture shows: the grooves (0.1), the crown's mark, the recess behind the crown, the engravings on the clasp.
+- In the movement: three arms on the balance (one shows), the still ring of the rotor's bearing, the wheels where bridges hide them.
+- The folded blades inside the clasp, drawn from two pictures of it half open.
 

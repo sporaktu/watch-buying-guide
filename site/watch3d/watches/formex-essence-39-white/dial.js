@@ -82,13 +82,13 @@ export async function buildDial({ M, F, frozen }) {
   const disc = F.dial.clone(); disc.map = figure; disc.color.set(0xffffff); own.push(figure, disc);
   const face = '#' + new THREE.Color(COL.dial).getHexString(), blue = '#' + new THREE.Color(COL.date).getHexString();
   const shade = document.createElement('canvas'); shade.width = shade.height = 128;   // the opening's shadow on the disc, painted: the page's own is too coarse for it
-  { const s = shade.getContext('2d'), px = s.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const k = (j * 128 + i) * 4, u = ((i + 0.5) / 64 - 1) * 1.7, v = (1 - (j + 0.5) / 64) * 1.7 + D.dateY; px.data[k] = 70; px.data[k + 1] = 76; px.data[k + 2] = 92; px.data[k + 3] = 105 * discShade(u, v); } s.putImageData(px, 0, 0); }
+  { const s = shade.getContext('2d'), px = s.createImageData(128, 128); for (let j = 0; j < 128; j++) for (let i = 0; i < 128; i++) { const k = (j * 128 + i) * 4, u = ((i + 0.5) / 64 - 1) * 1.7, v = (1 - (j + 0.5) / 64) * 1.7 + D.dateY; px.data[k] = 70; px.data[k + 1] = 76; px.data[k + 2] = 92; px.data[k + 3] = 18 + 125 * discShade(u, v); } s.putImageData(px, 0, 0); }
   let shown = 0;
   const setDate = (day) => {
     if (day === shown) return; shown = day;
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = face; x.fillRect(0, 0, 512, 512); x.restore();
-    const s = String(day), wide = s.length === 1 ? 1 : s.includes('1') ? 0.86 : 0.64;
-    stroke(x, textLine(s, 1.83, { face: 'date', wide, gap: s.length > 1 && !s.includes('1') ? 0.19 : 0.22 }).strokes, s.length === 1 ? 0.235 : 0.215, blue);
+    const s = String(day), wide = s.length === 1 ? 1 : s.includes('1') ? 0.8 : 0.56;
+    stroke(x, textLine(s, 1.83, { face: 'date', wide, gap: s.length > 1 && !s.includes('1') ? 0.17 : 0.2 }).strokes, s.length === 1 ? 0.235 : 0.215, blue);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(shade, 0, 0, 512, 512); x.restore(); figure.needsUpdate = true;
   };
   setDate(new Date().getDate());

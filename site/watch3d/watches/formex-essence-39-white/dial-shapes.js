@@ -1,7 +1,7 @@
 // The shapes on the Essence's dial: a bag of flat faces for cut metal (markers, hands), the grooved plate with its slots
 // and its date recess, and the applied markers. Sizes in mm on the dial's own plane, z as in dims.js.
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, gridGeo, lathe } from '../../kit/geo.js';
+import { BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, ringZ } from './dims.js';
 
 /** Flat-shaded faces. face(points, hint): a convex face whose normal is turned to the side hint points to; uv: grain along +y. */
@@ -87,8 +87,8 @@ export function plate() {
   const rec = trapezoid(RECESS), win = trapezoid(WINDOW);
   flat.flat(rim, [...list.map(s => slotLine(s, h).reverse()), [...rec].reverse()], z);
   const T = [1, 0.95, 0.9, 0.86, 0.83, 0.79, 0.74, 0.66, 0.5, 0.28, 0];
-  // two fine lines, one under each lip, and a floor nearly as light as the plate, as in the maker's macros; the upper line is the darker
-  const slotShade = (t, up) => 1 - 0.05 * Math.min(1, depth(t)) - (0.17 + 0.07 * up) * Math.exp(-(((t - 0.8) / 0.12) ** 2)) - 0.05 * Math.max(0, up);
+  // two fine lines, one under each lip, and a floor nearly as light as the plate, as in the maker's macros; the light from above adds to the upper one
+  const slotShade = (t, up) => 1 - 0.06 * Math.min(1, depth(t)) - (0.2 - 0.04 * up) * Math.exp(-(((t - 0.82) / 0.12) ** 2)) - 0.03 * Math.max(0, up);
   for (const s of list) {
     const lines = T.map(t => slotLine(s, h * t)), n = lines[0].length;
     sunk.push(gridGeo(T.length, n, (i, j, o) => { o[0] = lines[i][j][0]; o[1] = lines[i][j][1]; o[2] = z - D.grooveD * depth(T[i]); }, (i, j, o) => { const q = lines[i][j % n]; o[0] = q[0] / BRUSH_TILE; o[1] = q[1] / BRUSH_TILE; },
@@ -106,9 +106,12 @@ export function plate() {
     cut.face([[...w0, z - LIP - SINK + 0.02], [...w1, z - LIP - SINK + 0.02], [...w1, D.dateDiscZ + 0.01], [...w0, D.dateDiscZ + 0.01]], [-(w1[1] - w0[1]), w1[0] - w0[0], 0.02], 0.62);
   }
   // the window's corners are round: a sill fills what the straight slopes leave open there
-  for (let k = 0; k < 4; k++) { const o = [[WINDOW.b, WINDOW.bottom], [WINDOW.a, WINDOW.top], [-WINDOW.a, WINDOW.top], [-WINDOW.b, WINDOW.bottom]][k], zs = z - LIP - SINK + 0.02; for (let i = 0; i < 5; i++) cut.face([[...o, zs], [...win[k * 17 + i], zs], [...win[k * 17 + i + 1], zs]], [0, 0, 1], 0.76); }
+  const sill = new Faces();
+  for (let k = 0; k < 4; k++) { const o = [[WINDOW.b, WINDOW.bottom], [WINDOW.a, WINDOW.top], [-WINDOW.a, WINDOW.top], [-WINDOW.b, WINDOW.bottom]][k], zs = z - LIP - SINK + 0.02; for (let i = 0; i < 5; i++) sill.face([[...o, zs], [...win[k * 17 + i], zs], [...win[k * 17 + i + 1], zs]], [0, 0, 1], o[0] < 0 ? 0.76 : 0.87); }
+  // they lie flat but take the slope's light: its normal, up and in towards the window
+  const corner = sill.geometry(true); { const p = corner.attributes.position, q = corner.attributes.normal, run = RECESS.a - WINDOW.a, l = Math.hypot(SINK, run); for (let i = 0; i < p.count; i++) q.setXYZ(i, -Math.sign(p.getX(i)) * SINK / l, 0, run / l); }
   const top = flat.geometry(true), N = top.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 0, 1);   // slivers of no area would point anywhere
-  return { flat: top, slots: sunk, recess: [cut.geometry(true), ...recess] };
+  return { flat: top, slots: sunk, recess: [merge([cut.geometry(true), corner]), ...recess] };
 }
 
 /** The minute ring: its step at the inner edge, eased, and the gentle rise to the bezel's wall. */

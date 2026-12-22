@@ -131,7 +131,8 @@ export async function buildBezel({ M, F }) {
   add(merge(grounds), F.gap, 'case screw pockets', { cast: false });
 
   // the inner wall between the crystal and the minute ring: polished steel seen through the glass
-  const wall = M.rehaut.clone(); wall.roughness = 0.12; own.push(wall);
+  const wall = M.rehaut.clone(); wall.roughness = 0.12; wall.color.copy(M.polished.color);   // it mirrors the white dial, so it is as light as the rest
+  own.push(wall);
   add(lathe([[[ri, zt - 0.1], [ri, D.glassLow], [ri, D.ringOutZ - 0.1]]], { segs: 240 }), wall, 'bezel inner wall', { cast: false });
 
   // the crystal: a flat disc with a small bevel

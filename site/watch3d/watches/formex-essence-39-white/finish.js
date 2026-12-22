@@ -50,9 +50,10 @@ export function makeFinish(M) {
   // matt white lacquer; the ring round it is the same paint
   F.dial = new THREE.MeshPhysicalMaterial({ color: COL.dial, metalness: 0, roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5 });
   F.ring = F.dial.clone();
-  // Coated blue metal. *Top: the brushed flats; *Pol: the cut facets, which go from navy to bright as they turn.
+  // Coated blue metal. marker, hand: the flats; *Pol: the cut facets. The markers' facets are a fine satin on the maker's macros,
+  // each one even tone that goes from navy to sky blue as it turns; the hands' are polished.
   F.marker = new THREE.MeshPhysicalMaterial({ color: COL.marker, metalness: 1, roughness: 0.34 });
-  F.markerPol = new THREE.MeshPhysicalMaterial({ color: COL.marker, metalness: 1, roughness: 0.16 });
+  F.markerPol = new THREE.MeshPhysicalMaterial({ color: COL.marker, metalness: 1, roughness: 0.36 });
   F.hand = new THREE.MeshPhysicalMaterial({ color: COL.hand, metalness: 1, roughness: 0.32 });
   F.handPol = new THREE.MeshPhysicalMaterial({ color: COL.hand, metalness: 1, roughness: 0.12 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.5 });
@@ -61,7 +62,8 @@ export function makeFinish(M) {
   F.lume.userData.lume = { color: GLOW, strength: 1 };
   F.gap = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, metalness: 0, roughness: 0.9 });            // what lies dark behind seams
   // the flats' grain runs along each marker and hand: coordinates as for the kit's brushed steel
-  for (const m of [F.marker, F.hand]) { m.normalMap = M.brushN; m.map = M.brushC; m.normalScale = new THREE.Vector2(0.35, 0.35); }
-  for (const k of ['marker', 'markerPol', 'hand', 'handPol']) F[k].userData.sparkle = { room: 'sharp', strength: 1 };
+  for (const m of [F.marker, F.hand]) { m.normalMap = M.brushN; m.map = M.brushC; m.normalScale = new THREE.Vector2(0.2, 0.2); }
+  F.marker.map = null;
+  for (const k of ['marker', 'hand', 'handPol']) F[k].userData.sparkle = { room: 'sharp', strength: 1 };
   return F;
 }
