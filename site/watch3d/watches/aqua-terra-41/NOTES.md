@@ -1,3 +1,89 @@
 # Omega Seamaster Aqua Terra 41, ref. 220.10.41.21.02.005: notes on the 3D model
 
-**Paused 2026-12-21 20:53 (work in progress, machine overheating):** hands, bezel, back, dims, band and emblem are done; `case.js`, `dial.js` and `movement.js` are unfinished builder drafts (stopped mid-work, not reviewed), `bracelet.js` is a first draft whose loop check passes but whose `checkBand` warns of a 0.065 step at a seam (limit 0.05) and whose pictures have not been looked at, and `clasp.js` is still the placeholder; next: resume the three builders, fix the bracelet's seam step, brief `clasp.js`, then the look rounds (playbook step 6).
+A tribute model for a site that makes no money. Every shape is drawn in code; no picture, font file or outline of the
+maker's is in it. Research, with the source of every figure: `research/watch3d/aqua-terra-41.md`.
+
+## Which watch
+
+Omega Seamaster Aqua Terra 150M Co-Axial Master Chronometer 41 mm, reference **220.10.41.21.02.005**: steel, silvery dial
+with horizontal "teak" grooves, blackened hands and hour markers, orange seconds hand, "Seamaster" and 15, 30, 45 and 60 in
+orange, date at 6, calibre 8900 behind sapphire, on the steel bracelet with a folding clasp. The owner named it by Omega's
+page: https://www.omegawatches.com/en-us/watch-omega-seamaster-aqua-terra-150m-co-axial-master-chronometer-41-mm-22010412102005
+
+## What differs from the task
+
+- The task expected a silvery-white dial, a steel bracelet and calibre 8900 behind glass: all right. It did not say that the
+  hands and markers are **blackened** and that the seconds hand, the script and the quarter numerals are **orange**.
+- The bracelet is the **new** one (rounder links, screws, 2 mm taper, a longer clasp with 2 mm of travel) that Omega gave the
+  teak dials without announcing it. Most press pictures of the Aqua Terra show the older one.
+- The black lacquer sister watch has a polished flank and a framed date. This one's flank is brushed and its date is cut into
+  the dial.
+
+## How it was built
+
+Built on 2026-12-21 by Claude Opus 5.6 following `docs/watch3d-playbook.md`. A lead agent chose the reference, measured the
+pictures and wrote the foundation (`dims.js`, `band.js`, `emblem.js`, `finish.js`, `index.js`), the hands, the bezel and
+crystal, the case back, the bracelet and the clasp. Three builder agents on the same model wrote `case.js`, `dial.js` and
+`movement.js`. Cheaper agents did the web searches and the baseline pictures.
+
+## What is modelled
+
+- Case with its twisted lugs: a brushed flank that runs into the outside of the lug, a polished inner facet that begins as a
+  thin line near 3 and 9 o'clock and widens to the tip, a crease between them, a bevelled end. Polished bezel, domed sapphire,
+  brushed rehaut, conical ten-lobed crown with a raised omega on a matt end.
+- Dial: ten wide grooves and the hairlines between them, stopping short of the print; a separate minute ring; the omega and
+  wordmark applied; eleven applied markers with bevelled sides, brushed tops and inlaid lume; the date as a full disc that
+  turns under the window.
+- Hands with a brushed middle and polished bevels, lume inlaid; the seconds hand stepping seven times a second.
+- Back: polished edge with sixteen matt scallops, brushed engraved ring, sapphire, and the calibre 8900 as separate parts:
+  bridges with arabesque Geneva waves, blackened screws, jewels, two barrels, the balance under its full bridge, a hairspring,
+  the co-axial escape wheel, the rotor on its bearing with red-filled engraving.
+- Bracelet: seven links a half, each a capsule round at both ends about its screw, brushed outside and polished in the middle,
+  with countersunk slotted screws on the links nearest the clasp; end links with a quick-release bar underneath.
+- Clasp: brushed cover with sunk omega and OMEGA, a push button in each side, an end piece on each side of it, and underneath
+  a short blade and a long ladder blade, hinged, with the post that locks them.
+
+## Wording on the watch
+
+- Dial: Ω, OMEGA, Seamaster, CO-AXIAL, MASTER CHRONOMETER, 60 05 10 15 20 25 30 35 40 45 50 55, SWISS MADE.
+- Crown: Ω. Back ring: AQUA TERRA, 150m / 500ft. Lugs, underneath: Stainless Steel, and a round hallmark with an omega.
+- Movement: Ω OMEGA MASTER CO-AXIAL 8900 on the rotor; SWISS, JEWELS, THIRTY-NINE, BARREL ONE, BARREL TWO, Si14 and OMEGA.
+- Clasp: Ω and OMEGA on the cover; STAINLESS STEEL and an omega in a triangle over OMEGA on the short blade; L and S on the long
+  blade (they face the short blade, so they are hidden when the clasp is shut, as on the watch).
+- Left plain on purpose: serial numbers, the clasp's JIG and Z numbers (they belong to the one watch in the photograph), and a
+  faint engraving under the balance that no picture shows whole.
+
+## Straps
+
+One: the steel bracelet it is sold on. Omega sells the same head on rubber and leather under other references.
+
+## Behaviour
+
+- Shows the reader's time and date. The seconds step at the movement's 25,200 beats an hour. The date changes at midnight.
+- Seen from the back, the balance swings and the rotor hangs; pressing the movement or the back spins the rotor.
+- Frozen (`?time=`), nothing moves on its own.
+
+## Lume
+
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| Eleven hour markers, hour hand, minute arrow, seconds dart | `F.lume` | #18b4ee | 0.9 | Omega's dark picture of the sister 220.10.41.21.03.005 (2,152,207) and Fratello's of the black dial (1,210,230) |
+
+The numerals, print, date and logo do not glow.
+
+## Tricks, stated
+
+- **The rotor's rest.** A real rotor hangs toward 6 and hides the balance. This one rests toward 1 o'clock (seen from the back)
+  so that the balance and its bridge show.
+- **The links are all a little different**: each is made for the turns of its own two joints, so the band is smooth. A real
+  bracelet's links are alike.
+- **Polished steel parts mirror small painted rooms** (`finish.js`): the case's and links' flanks a pale tent, the centre links a
+  bright room with a dark line, the clasp's blades a darker shop. In the kit's studio alone they went slate grey or black.
+- **The dial's lamps are held down** (`calm` in `finish.js`), so it keeps its silver as the watch turns.
+- Crystal: two thin additive shells, no refraction.
+- The minute track, print, brushing and the movement's waves are painted textures; grooves, markers, logo, bridges, screws and
+  engraved letters on the clasp cover are geometry.
+
+## Light
+
+`about.light` unchanged.

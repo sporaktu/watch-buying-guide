@@ -69,7 +69,7 @@ export async function build({ M, renderer, frozen = false }) {
   const report = { warnings: checkDims().map(f => `dims: ${f}`) };
   const F = makeFinish(M, renderer);
   // The band's builder knows only the kit's names, so the polished steel of its sides is swapped here for F's.
-  const steel = { bracelet: { ...M, sideAO: F.sideAO } };
+  const steel = { bracelet: { ...M, sideAO: F.sideAO, centreAO: F.centreAO } };
 
   const built = {};
   for (const [name, load, fn] of wanted()) {

@@ -25,7 +25,7 @@ const LIP_TOP = CAPSULE.lipTop * R, LIP_UNDER = CAPSULE.lipUnder * R;
 const EDGE = 0.06;                   // [R] the crisp edge between a brushed top and the polished flank
 const HAIR = 0.09;                   // [E] edges beside the hairline between two rows
 const ARCH = 5 * DEG;                // [R] extra bend at each joint: the tops are arched a little more than the loop is (6 fails checkBand)
-const FALL = [0.018, 0.045];         // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
+const FALL = [0.03, 0.1];             // [E] a polished flank falls away this much a mm along and up: a dead flat one mirrors one single tone
 const PLAIN = 4;                     // [R] the first links from the case have no screws: 4 or 5 on the photograph
 const HOLE = CAPSULE.screwR, HEAD = 0.8, SLOT = 0.15, SINK = 0.13, DEEP = 0.34;   // [R] hole and head; depths [E]
 const END_IN = 16.95;                // the end link runs in to here, under the bezel
@@ -38,7 +38,7 @@ const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 *
 const mix = (a, b, t) => a + (b - a) * t;
 
 /** Flat triangles [a, b, c, n, grey], each turned to face along n; the attributes the kit's pieces have, for merging. */
-function flat(tris) {
+export function flat(tris) {
   const g = new THREE.BufferGeometry(), pos = [], nor = [], uv = [], col = [];
   for (const [a, b, c, n, grey = 1] of tris) {
     const u = [0, 1, 2].map(i => b[i] - a[i]), v = [0, 1, 2].map(i => c[i] - a[i]);
@@ -56,7 +56,7 @@ function flat(tris) {
 }
 
 /** The walls of a [y, z] polygon pushed from xa to xb, dark; ends closes both. */
-function prism(poly, xa, xb, ends = false, grey = 0.06) {
+export function prism(poly, xa, xb, ends = false, grey = 0.06) {
   const q = polyArea(poly) < 0 ? poly.slice().reverse() : poly, t = [];
   q.forEach((a, i) => {
     const b = q[(i + 1) % q.length], n = [0, b[1] - a[1], a[0] - b[0]];
@@ -67,17 +67,27 @@ function prism(poly, xa, xb, ends = false, grey = 0.06) {
 }
 
 /** Grey along a profile: 1 in the open, darker down in the valley at each end { e: its middle, d: the way it faces }. */
-const shades = (poly, ends) => poly.map((p) => ends.reduce((v, { e, d }) => {
+export const shades = (poly, ends) => poly.map((p) => ends.reduce((v, { e, d }) => {
   const a = (p[0] - e[0]) * d[0] + (p[1] - e[1]) * d[1], h = Math.abs((p[1] - e[1]) * d[0] - (p[0] - e[0]) * d[1]);
   return Math.min(v, 1 - 0.75 * smooth((a + 0.75) / 0.6) * (1 - smooth((h - 0.45) / 0.8)));
 }, 1));
 
-/** A bracelet flank: the profile's own outline at x = edge(y), flat, with a countersunk hole and a slotted head if asked. */
-function flank(ring, edge, s, screw, out) {
+/** A blind hole in a flank: its wall and its dark floor. pts: its rim, [y, z] counter-clockwise; at(p, depth) gives the point. */
+export function well(pts, at, s, deep, side, dark) {
+  const c = pts.reduce((m, p) => [m[0] + p[0] / pts.length, m[1] + p[1] / pts.length], [0, 0]);
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length], inw = [0, 2 * c[0] - a[0] - b[0], 2 * c[1] - a[1] - b[1]];
+    side.push([at(a), at(b), at(b, deep), inw, 0.4], [at(a), at(b, deep), at(a, deep), inw, 0.4]);
+    dark.push([at(c, deep), at(a, deep), at(b, deep), [s, 0, 0], 0.05]);
+  });
+}
+
+/** A flank: the profile's own outline at x = edge(y), with a countersunk hole and a slotted head if asked, and wells: { y, z, r }. */
+function flank(ring, edge, s, screw, out, wells = []) {
   const n = [s, 0, 0], face = [], V = (p) => new THREE.Vector2(p[0], p[1]), at = (p, d = 0) => [edge(p[0]) - s * d, p[0], p[1]];
   const N = 48, circle = (r, a0 = 0) => Array.from({ length: N }, (_, i) => [r * Math.cos(a0 + 2 * Math.PI * i / N), r * Math.sin(a0 + 2 * Math.PI * i / N)]);
-  const hole = screw == null ? [] : circle(HOLE), all = [...ring, ...hole], tris = [];
-  for (const t of THREE.ShapeUtils.triangulateShape(ring.map(V), hole.length ? [hole.map(V)] : [])) face.push([...t.map(i => at(all[i])), n, 0.98]);
+  const hole = screw == null ? [] : circle(HOLE), pits = wells.map(w => circle(w.r).map(q => [q[0] + w.y, q[1] + w.z])), cuts = [...(hole.length ? [hole] : []), ...pits], all = [...ring, ...cuts.flat()], tris = [], pit = [];
+  for (const t of THREE.ShapeUtils.triangulateShape(ring.map(V), cuts.map(h => h.map(V)))) face.push([...t.map(i => at(all[i])), n, 0.98]);
   if (screw != null) {
     const dark = [], c = Math.cos(screw), q = Math.sin(screw), turn = (u, v) => [u * c - v * q, u * q + v * c];
     for (let i = 0; i < N; i++) {                              // the hole's wall, and its floor round the head
@@ -103,6 +113,8 @@ function flank(ring, edge, s, screw, out) {
     dark.push([at(turn(-u, -SLOT), f), at(turn(u, -SLOT), f), at(turn(u, SLOT), f), n, 0.3], [at(turn(-u, -SLOT), f), at(turn(u, SLOT), f), at(turn(-u, SLOT), f), n, 0.3]);
     out.dark.push(flat(dark));
   }
+  for (const h of pits) well(h, at, s, 0.6, tris, pit);
+  if (pit.length) out.dark.push(flat(pit));
   const g = flat(face), pos = g.attributes.position, nor = g.attributes.normal, v = new THREE.Vector3();
   let y0 = Infinity, y1 = -Infinity;
   for (const q of ring) { y0 = Math.min(y0, q[0]); y1 = Math.max(y1, q[0]); }
@@ -112,11 +124,11 @@ function flank(ring, edge, s, screw, out) {
 
 /**
  * One bar from x0(y) to x1(y). kind: 'centre' (polished top, brushed underneath) or 'outer' (brushed). open: which side (-1, 1)
- * is the bracelet's own flank, 0 for none; screw: the slot's angle, or null for a plain flank.
+ * is the bracelet's own flank, 0 for none; screw: the slot's angle, or null for a plain flank. hair: the edge radius on each side.
  */
-function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null) {
-  const bright = sideBright(EDGE, 0, { n: 4, rings: 1 }), hair = sideHair(HAIR), centre = kind === 'centre';
-  const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : hair, b: open > 0 ? bright : hair, crown: 0.015, nTop: centre ? 5 : 3, hairGrey: 0.5, uRef, satinUnder: centre ? [0, -1] : null });
+export function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null, { hair = [HAIR, HAIR], wells = [] } = {}) {
+  const bright = sideBright(EDGE, 0, { n: 4, rings: 1 }), centre = kind === 'centre';
+  const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : sideHair(hair[0]), b: open > 0 ? bright : sideHair(hair[1]), crown: 0.015, nTop: centre ? 5 : 3, hairGrey: 0.5, uRef, satinUnder: centre ? [0, -1] : null });
   (centre ? out.centre : out.brushed).push(...g.skin);
   out.brushed.push(...g.under);
   g.polished.forEach((cap, i) => { if (open !== (i ? 1 : -1)) out.hidden.push(cap); });
@@ -126,7 +138,7 @@ function bar(poly, shade, x0, x1, uRef, kind, open, out, screw = null) {
   const [j0, j1, col] = open < 0 ? [first, first + 3, first] : [lastFil - 3, lastFil, lastFil];
   out.side.push(strip(G, j0, j1, (i, j, x, o) => { o[0] = i / G.n; o[1] = x / 9; }, () => 1));
   const ring = Array.from({ length: G.n }, (_, i) => [G.P[(i * G.m + col) * 3 + 1], G.P[(i * G.m + col) * 3 + 2]]);
-  flank(ring, open < 0 ? x0 : x1, open, screw, out);
+  flank(ring, open < 0 ? x0 : x1, open, screw, out, wells);
 }
 
 /**
@@ -246,6 +258,9 @@ function link(k, q, screws, out) {
   out.dark.push(prism(tongue(R - 0.5, yc + 0.5), r0[1].x0 - BURY, r0[1].x1 + BURY));
 }
 
+/** What stands in the dark behind every seam. */
+export const shadowSteel = () => new THREE.MeshStandardMaterial({ color: 0x5a5a5c, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
+
 export function buildBracelet({ M, report }) {
   const { halves, failures: loopFaults, summary } = solveBand(), failures = [...loopFaults];
   if (report) report.bracelet = summary;
@@ -274,11 +289,11 @@ export function buildBracelet({ M, report }) {
   });
   const group = new THREE.Group();
   group.name = 'bracelet';
-  const shadow = new THREE.MeshStandardMaterial({ color: 0x5a5a5c, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true, side: THREE.DoubleSide });
+  const shadow = shadowSteel();
   let triangles = 0;
   const add = (list, mat, name, casts) => { const g = merge(list), o = new THREE.Mesh(g, mat); o.name = name; o.castShadow = casts; o.receiveShadow = true; group.add(o); triangles += g.index.count / 3; };
   add(all.brushed, M?.brushedAO, 'bracelet outer links', true);
-  add(all.centre, M?.polishedAO, 'bracelet centre links', true);
+  add(all.centre, M?.centreAO, 'bracelet centre links', true);
   add(all.side, M?.sideAO, 'bracelet flanks and screws', false);
   add([...all.hidden, ...all.dark], shadow, 'bracelet joint shadow', false);
   Object.assign(summary, { triangles, drawCalls: group.children.length, turn0Deg: turn0s.map(t => +(t / DEG).toFixed(1)), band: bands.map(({ ripple, step, mismatch, seam }) => ({ ripple, step, mismatch, seam })) });
