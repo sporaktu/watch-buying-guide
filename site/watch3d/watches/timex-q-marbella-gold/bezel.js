@@ -198,13 +198,14 @@ const LIP_R0 = 12.86, LIP_R1 = 13.17, LIP_Z = 6.56;   // [R] the pale gold lip t
 export async function buildBezel({ M, report, gold }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  const { ring, facets } = outside(), shade = gold.polished.clone(), bolt = boltParts();
+  const { ring, facets } = outside(), shade = gold.polished.clone(), seal = M.gasket.clone(), bolt = boltParts();
+  seal.color.set('#6a5530');      // the line round the glass is dark brown in w1.png, (132, 111, 71) at its darkest [R]
   shade.color.multiplyScalar(0.3); shade.emissiveIntensity *= 0.4;      // the bottom of a recess is dark in every picture [R]
   group.add(
     part(ring, gold.polished, 'bezel bevel and skirt', true), part(facets, gold.polished, 'bezel facets', true),
     part(top(), gold.brushed, 'bezel top', true), part(inside(), gold.polished, 'bezel inner wall'),
     part(lathe([[[14.5, D.bezelZ0], [D.bezelR - 0.05, D.bezelZ0]]], { segs: 160 }), M.dark, 'bezel underside'),
-    part(lathe([[[D.bezelR0 + 0.03, D.bezelTop - 0.32], [LIP_R1 - 0.03, D.bezelTop - 0.32]]], { segs: 160 }), M.gasket, 'gasket'),
+    part(lathe([[[D.bezelR0 + 0.03, D.bezelTop - 0.32], [LIP_R1 - 0.03, D.bezelTop - 0.32]]], { segs: 160 }), seal, 'gasket'),
     part(lathe([[[LIP_R1, LIP_Z], [LIP_R0, LIP_Z - 0.2]], [[LIP_R0, LIP_Z - 0.2], [LIP_R0, LIP_Z - 0.32]]], { segs: 200 }), gold.polished, 'glass seat'));
   const at4 = (geo, mat, name, cast) => part(merge(BOLT_ANGLES.map((a) => geo.clone().translate(...at(a, D.boltR, D.bezelTop)))), mat, name, cast);
   group.add(at4(bolt.rim, gold.polished, 'bolt rims'), at4(bolt.well, shade, 'bolt recesses'), at4(bolt.bolt, gold.polished, 'bolts', true), crystal(M));
