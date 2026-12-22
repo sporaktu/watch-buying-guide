@@ -371,8 +371,8 @@ export function buildMovement({ M, F, renderer, frozen = false, report = {} }) {
   groove([...smooth([[-7.6, 6.4], [-8.2, 8], [-8.6, 9.6], [-9.2, 11.1], [-9.9, 12.2]], 3), [-10.8, 11.6], ...smooth([[-10.1, 10.9], [-9.5, 9.8], [-9.0, 8], [-8.4, 6.4]], 3)]);
   groove([[5.1, -7.7], [5.6, -9.2], [6, -10.6], [6.15, -13.9], [6.95, -13.9], [7.0, -12], [6.7, -9.8], [6.0, -7.7]]);
 
-  // ---- lower ledges, matt grey
-  const ledge = (pts, z, shade) => put(plate(pts, { z0: PLATE_Z, z1: z, bevel: 0.05 }), 'matt', 'bevels', shade);
+  // ---- lower ledges, matt grey, edges too [P]
+  const ledge = (pts, z, shade) => { const p = plate(pts, { z0: PLATE_Z, z1: z, bevel: 0.05 }); still.matt.push(tinted(p.top, shade), tinted(p.edge, shade)); };
   const LEDGE_L = [[-15.5, -2.2], [-14, -2.0], [-12.4, -2.1], [-10.0, -2.6], [-10.5, -3.0], [-11.3, -3.8], [-11.8, -4.6], [-13.4, -5.6], [-14.9, -5.4]];
   const LEDGE_B = [[-2.2, -12.4], [-1.0, -12.4], [-0.95, -15.2], [-2.2, -15.2]];
   ledge(LEDGE_L, 0.35, 0.5); ledge(LEDGE_B, 0.25, 0.42);
