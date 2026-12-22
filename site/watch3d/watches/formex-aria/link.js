@@ -133,6 +133,12 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   patch(out.ao, 25, 5, (i, j) => { const w = (i / 12 - 1) * hw(v.s0), n = lerp(Math.abs(w) > tw(v.s0) ? side(v.s0) - drop * (Math.abs(w) - tw(v.s0)) / o.chamfer - 0.02 : top(w, v.s0) - e - 0.02, -o.down + r * 0.3, j / 4); return [w, v.start(n), n]; },
     { flip: true, color: (p, i, j) => [0.7, 0.4, 0.2, 0.12, 0.1][j] });
 
+  // --- the part of the tongue that shows in the notch before it: it runs on under the bevel, and darkens in the last bit before
+  // it. The page's own shadow is grainy in so narrow a slot, so this list takes none (bracelet.js).
+  const foot = k ? -(NOTCH_DEPTH - nt.bevel) : -0.45, halfT = padHalf(k, o), nT = o.up - o.tongue + 0.012;
+  const shade = (x, s) => { const d = Math.min(s - foot, (h0 - 5.75 + (s - foot) * 1.146 - Math.abs(x)) * 0.66), q = Math.min(1, Math.max(0, (d + 0.05) / (k ? 0.4 : 0.28))); return 0.28 + 0.72 * q * q * (3 - 2 * q); };
+  patch(out.ao, 61, 23, (i, j) => [(i / 30 - 1) * halfT, lerp(-1.45, 0.12, j / 22), nT], { uv: (p) => [(p[1] + k * 2.3) / BRUSH_TILE, (p[0] + 4) / BRUSH_TILE], color: (p) => shade(p[0], p[1]) });
+
   // --- the wrist side: two ears level with the pad, a groove round the pad ---------------------------------------------------
   const pad = padHalf(k, o), earIn = pad + 0.14;
   for (const m of [1, -1]) {

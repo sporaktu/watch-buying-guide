@@ -85,7 +85,7 @@ function sideScrew(L, k) {
   const at = placer(L, k), v = linkSide(L, k), s = v.len - SCREW_IN, hw = BAND.half[k] + (BAND.half[k + 1] - BAND.half[k]) * s / v.len, c = at(-hw - SCREW_PROUD, s, (BAND.up - BAND.chamferDrop - BAND.down) / 2 + 0.05);
   const o = at(0, 0, 0), along = at(0, 1, 0), S = new THREE.Vector3(0, along[1] - o[1], along[2] - o[2]), X = new THREE.Vector3(-1, 0, 0);
   const m = new THREE.Matrix4().makeBasis(S, new THREE.Vector3().crossVectors(X, S), X).setPosition(...c).multiply(new THREE.Matrix4().makeRotationZ((k * 47 % 60 - 30) * Math.PI / 180));
-  const h = slottedHead(SCREW_R);
+  const h = slottedHead(SCREW_R, { deep: SCREW_PROUD - 0.015 });   // the slot's floor lies just over the link's side, which has no hole
   const ring = turned([[[SCREW_R + 0.05, -0.02], [SCREW_R - 0.02, -0.02]]]);   // the dark line round it
   return { pol: [...h.top, ...h.side].map(g => g.applyMatrix4(m)), gap: [...h.dark, ring].map(g => g.applyMatrix4(m)) };
 }
@@ -97,7 +97,7 @@ export function finishMeshes(parts, F, name) {
     const list = parts.flatMap(p => p[key] || []);
     if (!list.length) continue;
     const m = new THREE.Mesh(merge(list), mat);
-    m.name = `${name} ${key}`; m.castShadow = key !== 'gap'; m.receiveShadow = true;
+    m.name = `${name} ${key}`; m.castShadow = key !== 'gap'; m.receiveShadow = key !== 'ao';   // ao: its shade is painted, see link.js
     out.push(m);
   }
   return out;
