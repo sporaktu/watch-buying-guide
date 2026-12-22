@@ -188,6 +188,13 @@ async function watchList(prices, bad) {
   // the watches' own files; and every watch in it must have its count of versions.
   const { makePrices } = await import(pathToFileURL(path.join(repo, 'site', 'js', 'watch-prices.js')).href);
   const all = w.window.WBMWatches, lines = new Set(all.filter((x) => x.listed).map((x) => x.id));
+  // Each watch's brand in the lists (WBMBrands in site/watches.js): the longest of the guide's brands its name starts with.
+  const guide = [...JSON.parse(read('brands')).tiers.flatMap((t) => t.rows.map((r) => r[0])), ...Object.keys(JSON.parse(read('picks')).rows)].sort((a, b) => b.length - a.length);
+  for (const x of all) {
+    const b = guide.find((n) => x.name.toLowerCase().startsWith(`${n.toLowerCase()} `));
+    if (!b) bad(`watches.js: "${x.name}" doesn't start with the name of a brand in brands.json`);
+    else if (b.toLowerCase() !== x.brand.toLowerCase()) bad(`watches.js: the lists put "${x.name}" under "${x.brand}", but the guide calls the brand "${b}". Correct WBMBrands`);
+  }
   let versions = 0;
   for (const x of all) if (lines.has(x.line || x.id)) versions += Math.max(1, sold[x.id]);
   const says = makePrices(out).count(all), should = `${lines.size} watches · ${versions} versions`;

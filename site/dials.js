@@ -846,12 +846,17 @@
     const extra = OFFERED.includes(idx) ? [] : [idx];
     pick.innerHTML = [...OFFERED, ...extra].map(i => `<option value="${i}">${listNameOf(i)}</option>`).join('');
   };
+  // The list proper (js/watch-list.js), which stands in for the menu once it has loaded: brands A to Z, with a rail of letters.
+  let face = { sync() {} };
+  if (pick) import('./js/watch-list.js').then(m => {
+    face = m.dressSelect(pick, { row: i => (window.WBMRow && idOf(i) ? window.WBMRow(idOf(i)) : { brand: '', name: D[i].n }), count: () => (window.WBMPrices ? window.WBMPrices.count(window.WBMWatches || []) : '') });
+  }).catch(err => console.warn('The watch list stays a plain menu.', err));
   // first: the face shown on arrival, which writes the address only if the address named a face (a bare one stays bare).
   function show(i, first) {
     idx = i; render(i); mark(i);
     // The case, for band.js, which draws the bracelet or strap to suit it.
     el.dataset.cs = D[i].cs || 'round'; el.dataset.cf = D[i].cf || STEEL; document.dispatchEvent(new Event('wbm-dial'));
-    if (pick) { fill(); pick.value = i; }
+    if (pick) { fill(); pick.value = i; face.sync(); }
     if (pinBtn) { const on = pinned === i; pinBtn.setAttribute('aria-pressed', on); pinBtn.textContent = on ? 'Pinned' : 'Pin'; pinBtn.title = on ? 'Unpin this dial' : 'Keep this dial on every visit'; }
     if ((!first || asked !== null) && !onSharePath()) address({ dial: slug(D[i].n) });
   }
@@ -878,7 +883,7 @@
   if (still) setInterval(() => { if (inView && !paused) frame(); }, 15000); else loop();
   el.addEventListener('click', () => choose(OFFERED[(OFFERED.indexOf(idx) + 1) % OFFERED.length]));
   if (pick) pick.addEventListener('change', () => choose(+pick.value));
-  if (pick) document.addEventListener('wbm-prices', () => { fill(); pick.value = idx; });
+  if (pick) document.addEventListener('wbm-prices', () => { fill(); pick.value = idx; face.sync(); });
   if (pinBtn) pinBtn.addEventListener('click', () => {
     if (pinned === idx) { pinned = null; set(LS, 'wbm-dial-pin', null); }
     else { pinned = idx; set(LS, 'wbm-dial-pin', idx); set(SS, 'wbm-dial-session', idx); }
