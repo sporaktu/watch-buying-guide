@@ -26,7 +26,7 @@ const glassBody = (floor, gain, power) => new THREE.ShaderMaterial({
 });
 const SHINE = { face: 0.06, inner: 0.03, edge: 0.3 };       // how strongly each layer of the glass mirrors: a dome gathers the lamps, so low
 
-export async function buildBezel({ M, F, D, report }) {
+export async function buildBezel({ M, F, D, look = {}, report }) {
   const group = new THREE.Group(), u = D.bezelR / 19;      // the small figures below were read on the 38 mm: they grow with the bezel
   group.name = 'bezel';
   const add = (g, m, name, glass = 0) => {
@@ -50,7 +50,7 @@ export async function buildBezel({ M, F, D, report }) {
 
   // --- the pale ring from the dial up to the glass, with a skirt that goes down past the dial's falling rim, and the seat
   const seat = D.glassIn(D.glassR - 0.3) - 0.02, ringTop = D.glassR - 0.24 * u;
-  const pale = new THREE.MeshPhysicalMaterial({ color: 0xd9dee1, roughness: 0.36, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.25 });
+  const pale = new THREE.MeshPhysicalMaterial({ color: look.ring ?? 0xd9dee1, roughness: 0.36, metalness: 0, clearcoat: 0.35, clearcoatRoughness: 0.25 });
   add(lathe([[[bore + 0.05, seat], [ringTop, seat]], [[ringTop, seat], [D.dialR, D.dialTop + 0.02]], [[D.dialR, D.dialTop + 0.02], [D.dialR, D.dialTop - 0.4]]], { segs: SEGS }), pale, 'rehaut');
   // the seal: the black line round the glass
   add(lathe([[[bore + 0.03, top - 0.1 * u], [D.glassR - 0.03, top - 0.1 * u]]], { segs: SEGS }), F.gasket, 'glass seal');

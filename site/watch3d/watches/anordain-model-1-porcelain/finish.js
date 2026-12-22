@@ -2,7 +2,7 @@
 // to every part as F. A part that needs a map of its own clones a material here and adds the map; it changes neither the
 // colour nor the roughness. Materials with a grain (satin, satinAO, bridge) need surface coordinates: uv = mm / BRUSH_TILE,
 // u along the grain (kit/geo.js), or the part comes out flat black.
-//   makeFinish(M, look)   look: { hand, handEdge, pin?, leather, thread, lining } colours that differ from one Model 1 to the next
+//   makeFinish(M, look)   look: { hand, handEdge, pin?, ring?, leather, thread, lining } colours that differ from one Model 1 to the next
 import * as THREE from '../../vendor/three.module.js';
 
 /** Colours read off the maker's own pictures (medians of lit areas), sRGB; research/watch3d/anordain-model-1-porcelain.md. */

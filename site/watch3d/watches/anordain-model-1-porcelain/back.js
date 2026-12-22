@@ -167,8 +167,12 @@ export async function buildBack({ M, F, D, model, report }) {
   satin.push(face(range(s1, rE, 3), (j) => column(j, open(s1)), 0, ALL, plain));
 
   // ---- the polished edge, and the dark seam between it and the case
-  polished.push(lathe([[[R, 0.12], [R, mid], ...range(0, Math.PI / 2 - up, 6).slice(1).map((a) => [R - EDGE + EDGE * Math.cos(a), mid + EDGE * Math.sin(a)])]], { segs: ALL }));
+  const round = [[R, 0.12], [R, 0.3], [R, mid], ...range(0, Math.PI / 2 - up, 6).slice(1).map((a) => [R - EDGE + EDGE * Math.cos(a), mid + EDGE * Math.sin(a)])];
+  polished.push(gridGeo(round.length, ALL + 1, (i, j, o) => { const a = column(j, open(s1)); o[0] = round[i][0] * Math.cos(a); o[1] = round[i][0] * Math.sin(a); o[2] = round[i][1]; }, null, { flip: true }));
   dark.push(lathe([[[R - 0.22, -0.25], [R - 0.22, 0.12]], [[R - 0.22, 0.12], [R - 0.01, 0.12]]], { segs: 192 }));
+
+  // a dark floor behind the face, so that no hairline between two of its rings lets the light through
+  dark.push(lathe([range(si - 0.05, glass ? inner : 0, 24).map((r) => [r, H(r) - 0.2])], { segs: 192 }));
 
   // ---- the key slots: floor, three walls and their broken edges
   const blast = [], walls = [], at = (r, y, a, h, o) => { const f = Math.atan2(y, r) + a, q = Math.hypot(r, y); o[0] = q * Math.cos(f); o[1] = q * Math.sin(f); o[2] = h; };

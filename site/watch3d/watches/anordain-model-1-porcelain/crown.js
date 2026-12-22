@@ -84,13 +84,14 @@ export async function buildCrown({ F, D, report }) {
     P.setZ(i, P.getZ(i) - d);
   }
   raised.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(P.count * 3).fill(1), 3));
+  raised.rotateZ(-Math.PI / 2);     // the A stands upright with 12 up, as in the maker's line drawing (a crown stops at any turn; press pictures show others)
 
   const mesh = new THREE.Mesh(merge([g, tube]), F.steelAO), sign = new THREE.Mesh(raised, F.steelAO);
   mesh.name = 'crown teeth and face'; sign.name = 'crown emblem';
   for (const m of [mesh, sign]) m.castShadow = m.receiveShadow = true;
   const turn = new THREE.Group();
   turn.add(mesh, sign);
-  // +X to 12 o'clock, +Y to the crystal, +Z out along 3 o'clock: the A is upright with the dial up
+  // +X to 12 o'clock, +Y to the crystal, +Z out along 3 o'clock
   turn.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
   turn.position.set(0, 0, D.crownZ);
   group.add(turn);
