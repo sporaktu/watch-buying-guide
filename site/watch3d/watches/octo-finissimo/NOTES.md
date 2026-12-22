@@ -21,7 +21,8 @@ Bulgari's own straight-on back, true side and flattened front pictures.
 
 Claude Opus 5.6 led, wrote the foundation (`dims.js`, `band.js`, `solid.js`, `finish.js`, `logo.js`) and built the case, crown,
 bezel and case back. Three Opus 5.6 builders made the movement, the bracelet with its clasp, and the dial with its hands. Haiku
-runners fetched pages and pictures. 22 December 2026, from 11:46.
+runners fetched pages and pictures. 22 December 2026, from 11:46 to about 14:05, in
+four rounds of looking and fixing.
 
 ## What is modelled
 
@@ -99,7 +100,7 @@ The clasp does not open, the crown does not turn or pull, and links cannot be ad
 
 ## Measures
 
-2,426 lines in 14 JavaScript files; 238,755 triangles, 100 draw calls, 7 textures by day. By part (triangles, draw calls): case 19,184, 8;
+2,426 lines in 17 JavaScript files; 238,755 triangles, 100 draw calls, 7 textures by day. By part (triangles, draw calls): case 19,184, 8;
 bezel 20,128, 7; dial 13,588, 6; hands 4,512, 8; back 16,511, 8; movement 105,054, 44; bracelet 41,988, 7; clasp 17,790, 12. The page shows the
 watch after 1.5 s here.
 
@@ -109,9 +110,9 @@ Headless Chromium on ANGLE, NVIDIA GeForce RTX 5090, 1440 x 900, clock at 10:08:
 
 - strict six views, by day and with `night=1`: exit 0, 0 warnings; the strict run fails, exit 1, when a dimension is broken on purpose;
 - loop check: PASS at the kit's own limits (ripple 0.062, step 0.042); it fails with `segments=3`; `checkDims()` holds;
-- no polished face near black, in the six views, in the display case and in the studio light;
+- no polished face near black (the wall behind each link's tongue counts as a gap), in the six views, in the display case and in the studio light;
 - behaviour: the hands at four pinned times, the pinned rotor still, six steps a second, a press on the back turns the rotor and it runs down;
-- the wrist view from its four stops, and the W key;
+- the wrist view from its four stops, and the W key; the random pick and the watch lists (`tools/random-pick-check.mjs`);
 - the flat dial with and without WebGL (software renderer), the page's console by day and at night: no messages;
 - the GMT-Master II unchanged (736,705 triangles, 253 draw calls); nothing under `kit/` or `tools/` touched;
 - `node tools/data.mjs --check`, `node tools/embeds.mjs --check`.
