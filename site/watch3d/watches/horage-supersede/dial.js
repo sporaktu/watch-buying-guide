@@ -1,9 +1,10 @@
 // The dial: lacquered blue, brushed from the centre outwards, one canvas of white print, and the date's disc behind its window.
 //
 // The blue. Every ray of the brushing is a bundle of fine grooves, and a groove mirrors a lamp only when it lies square to the way
-// half between lamp and eye; that is what makes the two bright wedges that turn as the watch turns. The shader looks at the room along
-// a fan across the rays and turns the brightness it finds into a blue between near navy and the bright azure of the maker's picture,
-// so the wedges light up and no angle washes the dial out to grey.
+// half between lamp and eye; that is what makes the two bright wedges that turn as the watch turns. The shader works out for each lamp
+// how squarely a ray lies to it, and picks a blue between near navy and the bright azure of the maker's picture by that alone, not by how
+// bright the reflection is. So the wedges are always there and always as wide, no angle washes the whole dial out, the hands' shadows
+// cut them, and the night view, where the lamps are out, falls to black. The room's own light only shades the dark part a little.
 import * as THREE from '../../vendor/three.module.js';
 import { rng } from '../../kit/geo.js';
 import { mmCanvas } from '../../kit/type.js';
@@ -14,8 +15,8 @@ import { word, ringWord, ink } from './strokes.js';
 import { footprints } from './markers.js';
 
 const HALF = 15.2, R = D.dialR;
-const TONES = { deep: 0x04142a, mid: 0x0b3d7e, high: 0x0c86cf };   // off the light, around the wedge, in it
-const RAMP = { mid: [0.1, 0.95], high: [0.85, 2.3], fan: 0.55, grain: 0.5 };
+const TONES = { deep: 0x04203f, mid: 0x02477c, high: 0x0a8fd6 };   // off the light, beside the wedge, in it: sampled round the maker's dial
+const RAMP = { mid: [0.0, 0.5], high: [0.35, 1.2], wide: 0.27, room: 0.55, dusk: [0.3, 1.6], fan: 0.55, grain: 0.3 };   // wide: sine of the wedge's half width; room: how far the room's light shades the dark part; dusk: the lamps' summed strength from no blue to all of it (day 4.1, case 2.9, night 0.2)
 
 // ---------------------------------------------------------------------------------------------- print
 /** Red: ink. Green: how much light reaches the dial (less at the feet of the applied parts and under the rehaut). */
@@ -66,6 +67,7 @@ function brushing(size) {
 
 // ---------------------------------------------------------------------------------------------- the blue
 const ROOM = /vec3 iblRadiance = getIBL(Anisotropy)?Radiance\([^;]*;/g;
+const LAMP = /getDirectionalLightInfo\([^;]*;\s*#if[\s\S]*?#endif/;
 const SUM = 'vec3 outgoingLight = totalDiffuse + totalSpecular + totalEmissiveRadiance;';
 
 function lacquer(base, U) {
@@ -79,7 +81,8 @@ function lacquer(base, U) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec2 vAt; varying vec3 vTX; varying vec3 vTY;
-        uniform sampler2D uPrint; uniform sampler2D uRays; uniform vec3 uInk; uniform vec3 uDeep; uniform vec3 uMid; uniform vec3 uHigh;`)
+        uniform sampler2D uPrint; uniform sampler2D uRays; uniform vec3 uInk; uniform vec3 uDeep; uniform vec3 uMid; uniform vec3 uHigh;
+        const vec3 LUMA = vec3( 0.2126, 0.7152, 0.0722 ); float share = 1.0, wedge = 0.0, lamps = 0.0, power = 0.0;`)
       .replace('#include <map_fragment>', `
         vec2 onDial = vAt / ${(2 * HALF).toFixed(2)} + 0.5;
         vec2 plan = texture2D( uPrint, onDial, -0.6 ).rg;
@@ -93,6 +96,15 @@ function lacquer(base, U) {
         fan = normalize( fan - normal * dot( normal, fan ) );
         material.anisotropyT = fan; material.anisotropyB = normalize( cross( normal, fan ) );
         material.clearcoatF90 = 0.15;      // a full veil at a grazing look would turn the blue lilac`)
+      .replace('#include <lights_fragment_begin>', THREE.ShaderChunk.lights_fragment_begin.replace(LAMP, (all) => `${all}
+          { // after the lamp's shadow is taken: how squarely this ray's grooves lie to it
+            vec3 h = normalize( directLight.direction + geometryViewDir ); float up = dot( h, geometryNormal );
+            vec3 lean = h - geometryNormal * up; float far = length( lean ), off = dot( lean, material.anisotropyB ) / max( far, 1e-3 ) / ${RAMP.wide.toFixed(3)};
+            float facing = smoothstep( 0.0, 0.15, dot( directLight.direction, geometryNormal ) );
+            wedge += facing * dot( directLight.color, LUMA ) * exp( - off * off ) * smoothstep( 0.0, 0.08, far );
+            lamps += facing * dot( directionalLight.color, LUMA ); power += dot( directionalLight.color, LUMA );
+          }
+`))
       .replace('#include <lights_fragment_maps>', THREE.ShaderChunk.lights_fragment_maps.replace(ROOM, `
         vec3 iblRadiance = vec3( 0.0 );
         {
@@ -103,14 +115,22 @@ function lacquer(base, U) {
             all += w;
           }
           iblRadiance /= all;
+          vec3 round = getIBLRadiance( geometryViewDir, geometryNormal, 0.4 ) * 0.5; all = 0.5;
+          for ( int i = 0; i < 10; i ++ ) {
+            float t = float( i ) * 2.51327, k = i < 5 ? 0.35 : 0.8, w = i < 5 ? 1.34 : 0.56;
+            round += w * getIBLRadiance( geometryViewDir, normalize( geometryNormal + ( material.anisotropyT * cos( t ) + material.anisotropyB * sin( t ) ) * k * ${RAMP.fan.toFixed(3)} ), 0.4 );
+            all += w;
+          }
+          share = dot( iblRadiance, LUMA ) / max( dot( round / all, LUMA ), 1e-4 );
         }`))
       .replace(SUM, `
-        float lit = dot( totalSpecular, vec3( 0.2126, 0.7152, 0.0722 ) ) * ( 1.0 + ${RAMP.grain.toFixed(3)} * rays.g );
-        vec3 blue = mix( mix( uDeep, uMid, smoothstep( ${RAMP.mid[0].toFixed(3)}, ${RAMP.mid[1].toFixed(3)}, lit ) ), uHigh, smoothstep( ${RAMP.high[0].toFixed(3)}, ${RAMP.high[1].toFixed(3)}, lit ) );
-        blue *= smoothstep( 0.0, 0.07, lit ) * plan.g;       // no light, no blue: the night view falls to black
+        float lit = dot( totalSpecular, LUMA );
+        share = clamp( 1.2 * wedge / max( lamps, 1e-4 ) * ( 1.0 + ${RAMP.grain.toFixed(3)} * rays.g ) + ${RAMP.room.toFixed(3)} * ( share - 0.95 ) + 0.06 * rays.g, 0.0, 1.0 );
+        vec3 blue = mix( mix( uDeep, uMid, smoothstep( ${RAMP.mid[0].toFixed(3)}, ${RAMP.mid[1].toFixed(3)}, share ) ), uHigh, smoothstep( ${RAMP.high[0].toFixed(3)}, ${RAMP.high[1].toFixed(3)}, share ) );
+        blue *= smoothstep( ${RAMP.dusk[0].toFixed(3)}, ${RAMP.dusk[1].toFixed(3)}, power ) * plan.g;       // no light, no blue: the night view falls to black
         vec3 outgoingLight = mix( blue, totalDiffuse + totalSpecular, plan.r );`);
   };
-  if (globalThis.HORAGE_RAW) { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('vec3 outgoingLight = mix( blue', 'raw = vec4( lit / 5.0, dot( getIBLRadiance( geometryViewDir, geometryNormal, 1.0 ), vec3( 0.2126, 0.7152, 0.0722 ) ) / 5.0, plan.r, 1.0 );\n vec3 outgoingLight = mix( blue').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor = raw;').replace('void main() {', 'vec4 raw;\nvoid main() {'); }; }
+  if (globalThis.HORAGE_RAW) { const f = m.onBeforeCompile; m.onBeforeCompile = (s) => { f(s); s.fragmentShader = s.fragmentShader.replace('vec3 outgoingLight = mix( blue', 'raw = vec4( lit / 5.0, share / 5.0, plan.r, 1.0 );\n vec3 outgoingLight = mix( blue').replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor = raw;').replace('void main() {', 'vec4 raw;\nvoid main() {'); }; }
   m.customProgramCacheKey = () => 'horage supersede dial';
   return m;
 }
@@ -129,7 +149,8 @@ function dateDisc(F, aniso) {
     if (day === shown) return; shown = day;
     x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = `#${COL.dateDisc.toString(16)}`; x.fillRect(0, 0, c.width, c.height);
     // the frame stands over the disc and shades its edge, most from above
-    for (const [a, v] of [[0.75, 0.06], [0.5, 0.1], [0.34, 0.14]]) { x.fillStyle = `rgba(20,24,30,${v})`; const q = a * k; x.fillRect(0, 0, c.width, q * 1.15); x.fillRect(0, c.height - q * 0.8, c.width, q * 0.8); x.fillRect(0, 0, q, c.height); x.fillRect(c.width - q, 0, q, c.height); }
+    const shade = (x0, y0, x1, y1, v) => { const g = x.createLinearGradient(x0, y0, x1, y1); for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(20,24,30,${(v * (1 - i / 8) ** 2).toFixed(3)})`); x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); };
+    const q = 0.85 * k; shade(0, 0, 0, q * 1.2, 0.42); shade(0, c.height, 0, c.height - q * 0.8, 0.26); shade(0, 0, q, 0, 0.32); shade(c.width, 0, c.width - q, 0, 0.32);
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2); x.strokeStyle = `#${COL.dateInk.toString(16).padStart(6, '0')}`;
     const pen = 0.235, wide = 1.3, lines = word(String(day), 1.75 - pen, { track: 0.27 }).map(l => l.map(([a, b]) => [a * wide, b]));
     ink(x, lines, pen, 0, -0.07 - (1.75 - pen) / 2); t.needsUpdate = true;

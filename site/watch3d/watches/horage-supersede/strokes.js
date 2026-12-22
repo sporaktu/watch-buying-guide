@@ -6,7 +6,7 @@ const RAD = Math.PI / 180;
 /** Points on an ellipse from a0 to a1 degrees, anticlockwise from +x. */
 const el = (cx, cy, rx, ry, a0, a1, n = Math.max(3, Math.ceil(Math.abs(a1 - a0) / 11))) => Array.from({ length: n + 1 }, (_, i) => { const a = (a0 + (a1 - a0) * i / n) * RAD; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
 const oval = (w) => { const r = w / 2; return [[w, 0.5], ...el(r, 1 - r * 1.05, r, r * 1.05, 0, 180), ...el(r, r * 1.05, r, r * 1.05, 180, 360), [w, 0.5]]; };
-const six = [...el(0.27, 0.3, 0.27, 0.3, 150, -210), [0.05, 0.52], [0.42, 1]];
+const six = [[0.42, 1], ...el(0.27, 0.3, 0.27, 0.3, 142, 502, 36)];   // the stem leaves the bowl along its tangent
 const flip = (l, w) => l.map(p => p.map(([x, y]) => [w - x, 1 - y]));
 
 // each: [width, [line, ...]]

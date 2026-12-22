@@ -104,7 +104,7 @@ export async function buildBezel({ F, report }) {
     ...barGeo, ...raised,
     flat(lathe([[[D.insertR0, D.insertZ0], [D.insertR0, D.insertZ0 - 0.4]]], { segs })),
     flat(lathe([[high.A, [D.row2R[0] - 0.03, D.insertZ1 - 0.07]], [[D.row2R[0] - 0.03, D.insertZ1 - 0.07], [D.insertR1, D.insertZ1]]], { segs })),
-  ]), F.bright, 'bezel insert');
+  ]), F.insert, 'bezel insert');
 
   // the sunk ring's floor and walls
   const walls = soup();

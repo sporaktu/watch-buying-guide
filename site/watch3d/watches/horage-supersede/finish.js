@@ -13,7 +13,7 @@ export const COL = {
   lumeDay: 0xdfe8e4,                     // white with a breath of green
   lumeNight: '#5aa9ff', pipNight: '#6dff8e',                             // blue on dial and hands, green on the bezel's pip [M]
   orange: 0xf0641e, dateDisc: 0xe4e6e8, dateInk: 0x15181c,
-  grey: 0x9b9d9f,                        // the bezel's blasted ring
+  grey: 0xb2b4b6,                        // the bezel's blasted ring
   jewel: 0x8d2f78,
 };
 
@@ -23,12 +23,12 @@ export const COL = {
 const FILL = 0.6, LEAST = 0.5, CASE_DAY = 1 / 8;
 const onWrist = (scene) => scene.children.some(o => o.name === 'wrist');   // there the room is real daylight all round
 
-function broad(kit, room) {
+function broad(kit, room, keep = FILL) {
   const m = kit.clone(), fill = { value: 0 };
   m.color.setHex(COL.steel);
   if (!room) return m;
   m.envMap = room.pale; m.envMapIntensity = 1;
-  m.onBeforeRender = (_, scene) => { fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : FILL * Math.min(1, m.envMapIntensity / CASE_DAY); };
+  m.onBeforeRender = (_, scene) => { fill.value = m.envMap === room.pale || onWrist(scene) ? 0 : keep * Math.min(1, m.envMapIntensity / CASE_DAY); };
   m.onBeforeCompile = (s) => {
     s.uniforms.caseFill = fill;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
@@ -47,9 +47,11 @@ export function makeFinish(M, room) {
   for (const k of ['polished', 'brushed', 'brushedAO', 'satin']) { F[k] = M[k].clone(); F[k].color.setHex(COL.steel); lit(F[k]); }
   F.bright = broad(M.polished, room);        // broad flat polished faces on the case and clasp
   F.polishedAO = broad(M.polishedAO, room);  // the same with vertex shade: centre links and end links
+  F.insert = broad(M.polished, room, 0.28);  // the bezel's polished quarter: a darker mirror under the case's lamps, as in the press photos, so its frosted marks stand out
   F.spark = M.polished.clone(); F.spark.color.setHex(COL.steel);   // small facets (bezel teeth, crown): the kit's darker studio, so they cut black and white
   F.frost = lit(new THREE.MeshPhysicalMaterial({ color: COL.steel, metalness: 1, roughness: 0.5 }));   // the teeth's end facets
   F.blasted = lit(new THREE.MeshPhysicalMaterial({ color: COL.grey, metalness: 1, roughness: 0.62 })); // the bezel's sunk grey ring
+  F.rehaut = F.brushed.clone(); F.rehaut.vertexColors = true;   // glass.js colours it: the dial it mirrors
   F.rhodium = M.rhodium.clone();             // markers, hands, date frame
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.75, roughness: 0.4, clearcoat: 0, envMapIntensity: 1 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.05, roughness: 0.55 });

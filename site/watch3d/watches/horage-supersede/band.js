@@ -117,6 +117,6 @@ export function checkDrape(L = solveBand(), P = profiles(L)) {
   if (step / t > 0.05) f.push(`tops step ${(step / t).toFixed(3)} of the thickness at a seam, over 0.05`);
   if (wander / t > 0.04) f.push(`tops wander ${(wander / t).toFixed(3)} of the thickness from one smooth line, over 0.04`);
   const ratio = p / t; if (Math.abs(ratio - 1.98) > 0.1) f.push(`a link is ${ratio.toFixed(2)} long for its thickness, 1.98 on the photo`);
-  const bottom = L.bottomZ - t / 2 - BAND.coverT, wrist = [2 * Math.max(...L.pins.map(q => q[0])), -2.05 - L.bottomZ - t / 2];
+  const bottom = L.bottomZ - t / 2 - 0.12, wrist = [2 * Math.max(...L.pins.map(q => q[0])), -2.05 - L.bottomZ - t / 2];
   return { failures: f, summary: { links: 2 * N, turns: deg.map(v => +v.toFixed(1)), step: +(step / t).toFixed(3), wander: +(wander / t).toFixed(3), clearInside: wrist.map(v => +v.toFixed(1)), bottomZ: +bottom.toFixed(1) } };
 }

@@ -104,6 +104,26 @@ export function ribbed({ color, x0, w, pitch = 0.105, lean = 37 * DEG, tilt = 0.
   return m;
 }
 
+/** A blasted metal: a fine even grain, worked out in the part's own millimetres and gone before it is smaller than a pixel. */
+export function blast({ color, roughness = 0.52, grain = 0.045, depth = 0.22, tone = 0.12 }) {
+  const m = new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vBlast;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvBlast = position.xy;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+        varying vec2 vBlast;
+        vec3 blastHash( vec2 p ) { vec3 q = fract( vec3( p.xyx ) * vec3( 0.1031, 0.1030, 0.0973 ) ); q += dot( q, q.yxz + 33.33 ); return fract( ( q.xxy + q.yzz ) * q.zyx ) - 0.5; }
+        vec3 blastAt( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( blastHash( i ), blastHash( i + vec2( 1.0, 0.0 ) ), f.x ), mix( blastHash( i + vec2( 0.0, 1.0 ) ), blastHash( i + 1.0 ), f.x ), f.y ); }`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        vec3 blastN = blastAt( vBlast / ${grain.toFixed(4)} + 400.0 ) * ( 1.0 - smoothstep( 0.35, 1.1, length( fwidth( vBlast ) ) * 0.7071 / ${grain.toFixed(4)} ) );
+        diffuseColor.rgb *= 1.0 + ${(tone * 2).toFixed(3)} * blastN.z;`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize( normal + vec3( blastN.xy * ${(depth * 2).toFixed(3)}, 0.0 ) );`);
+  };
+  m.customProgramCacheKey = () => `horage blast ${[grain, depth, tone].join()}`;
+  return m;
+}
+
 /** Keep the part of a polygon where a x + b y <= c. */
 const cutBy = (p, a, b, c) => {
   const o = [];

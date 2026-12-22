@@ -28,7 +28,8 @@ adjusting slide and two blades.
 ## Wording on the watch
 Dial: HORAGE, K2-DATE, CHRONOMETER, OFFICIALLY CERTIFIED, BIEL, BIENNE. Bezel: 15, 30, 45. Back ring: HORAGE, SWITZERLAND, an arrow, 904L,
 200m/660ft, SG0000 (the serial on the maker's own picture), SUPERSEDE. Crown and clasp: the H of blocks. Clasp blade: HORAGE.
-Movement: see "Movement" below. Letters are drawn as strokes or as the maker's blocks (`strokes.js`, `logo.js`), not set in a font.
+Movement, in gold: HORAGE in blocks, CALIBRE K2, TWENTY-FIVE (25) JEWELS - SWISS MADE along the ratchet wheel's window; the rotor carries the H of
+blocks over a grid. The maker's own drawing says TWENTY-THREE (23); every photograph of a real watch says 25, so 25 is built. Letters are drawn as strokes or as the maker's blocks (`strokes.js`, `logo.js`), not set in a font.
 
 ## Straps
 The steel bracelet only. The maker also sells rubber straps and brushed centre links; not built.
@@ -44,8 +45,8 @@ reads true. A press on the back swings the rotor. Under gravity the rotor hangs 
 | bezel pip | F.pip | green | [M] |
 
 ## Tricks, stated
-- The dial's blue is not one paint in the light: the brightness that the brushing mirrors is mapped to three blues read off the maker's picture, so the
-  beam and the dark parts keep their colours as the watch turns.
+- The dial's blue is not one paint in the light. For each lamp the shader works out how squarely the ray's grooves lie to it, and picks one of three
+  blues read off the maker's picture by that. So the two wedges are there at every angle, and no angle washes the dial out.
 - The engraving on the back is ribbons lying 0.012 mm proud whose normals are those of a groove. The cut marks of the bezel are likewise surfaces with
   a frosted finish, not holes.
 - Crystals are thin additive shells and reflect less than real glass would, so that the dial and movement stay visible.

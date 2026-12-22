@@ -13,7 +13,7 @@ import { COL } from './finish.js';
 import { wordmark } from './logo.js';
 import { word, ringWord, grooves } from './strokes.js';
 import * as P from './movement-data.js';
-import { loose, move, circle, face, rim, bridge, turned, tongue, gear, ribbed, rotorParts, balanceWheel } from './movement-parts.js';
+import { loose, move, circle, face, rim, bridge, turned, tongue, gear, ribbed, blast, rotorParts, balanceWheel } from './movement-parts.js';
 
 // heights toward the glass (the world's z is the negative of these) [E], but for the bridges' face
 const Z = {
@@ -39,25 +39,25 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   const own = (m, color, roughness) => { const c = m.clone(); c.color.setHex(color); if (roughness != null) c.roughness = roughness; return c; };
   const metal = (color, roughness, o = {}) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness, ...o });
   const mat = {
-    ribs: ribbed({ color: 0x7f7873, x0: P.STRIPE.x, w: P.STRIPE.w }),
+    ribs: ribbed({ color: 0x7e7975, x0: P.STRIPE.x, w: P.STRIPE.w }),
     grid: K.brushed({ color: 0x7b7373, angle: 90 * DEG, fine: 0.045, roughness: 0.34, anisotropy: 0.6, tone: 0.16 }),
     cock: K.brushed({ color: 0x746d6b, angle: 90 * DEG, fine: 0.05, roughness: 0.36, anisotropy: 0.6, tone: 0.18 }),
-    pocket: metal(0x8f8586, 0.56),
+    pocket: blast({ color: 0x918788, grain: 0.032, depth: 0.09, tone: 0.05 }),
     well: K.grain({ color: 0x7d7676, centre: P.ROTOR.at, fine: 0.05, roughness: 0.5, anisotropy: 0.35, relief: 0.03, tone: 0.07 }),
     bevel: own(F.polished, 0xc4bfbc, 0.1),
     wall: metal(0x6b6563, 0.32),
     soft: own(F.polished, 0x9c9592, 0.24),                  // the small edges round the squares
     screw: metal(0xc6c3bf, 0.36),
-    gilt: K.brushed({ color: 0xe3bd7a, angle: 30 * DEG, fine: 0.04, roughness: 0.34, anisotropy: 0.4, tone: 0.08, envMapIntensity: 1.1 }),
-    balance: metal(0xe9b55e, 0.2, { envMapIntensity: 1.1 }),
-    cap: K.grain({ color: 0xe8c27c, centre: P.BALANCE.at, fine: 0.035, roughness: 0.28, tone: 0.1 }),
+    gilt: K.brushed({ color: 0xe8c88f, angle: 30 * DEG, fine: 0.04, roughness: 0.34, anisotropy: 0.4, tone: 0.08, envMapIntensity: 1.1 }),
+    balance: metal(0xe8c184, 0.22, { envMapIntensity: 1.1 }),
+    cap: K.grain({ color: 0xeaca8d, centre: P.BALANCE.at, fine: 0.035, roughness: 0.28, tone: 0.1 }),
     print: metal(0xecc48a, 0.4, { envMapIntensity: 1.35, vertexColors: true }),
     silicon: metal(0x39424f, 0.25),
     jewel: K.ruby.clone(),
-    floor: metal(0x2b2929, 0.6), plate: metal(0x6a6462, 0.5),
+    floor: metal(0x2b2929, 0.6), plate: blast({ color: 0x6a6462, roughness: 0.46, grain: 0.032, depth: 0.05, tone: 0.03 }),
     shadow: F.shadow,
   };
-  mat.jewel.color.setHex(0x5a1c48); mat.jewel.emissive.setHex(COL.jewel); mat.jewel.emissiveIntensity = 0.1; mat.jewel.envMapIntensity = 0.9; mat.jewel.specularIntensity = 1;
+  mat.jewel.color.setHex(0x6c2257); mat.jewel.emissive.setHex(COL.jewel); mat.jewel.emissiveIntensity = 0.13; mat.jewel.envMapIntensity = 0.9; mat.jewel.specularIntensity = 1;
   const bag = {}, add = (key, ...gs) => { for (const g of gs) (bag[key] ||= []).push(loose(g, key === 'print' ? ['color'] : [])); };
 
   // ---- small parts let into a face at height z; each returns the opening it needs
@@ -151,7 +151,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
     const zc = zg + 0.1, holes = [circle([3.0, -11.42], 0.13, 16), circle([3.5, -11.25], 0.13, 16)], c = plate(P.CARRIER, { holes, z0: zg - 0.1, z1: zc, bevel: 0.05 });
     add('screw', c.top); add('bevel', c.edge);
     const cap = plate(circle(B, 1.62, 72), { holes: [circle(B, 0.86, 48)], z0: zc - 0.05, z1: zc + 0.13, bevel: 0.06 }); add('cap', cap.top, cap.edge);
-    add('cap', turned(B, [[0.72, zc + 0.04], [0.88, zc + 0.05]], 48)); add('shadow', turned(B, [[0, zc + 0.012], [0.74, zc + 0.013]], 40));
+    add('cap', turned(B, [[0.72, zc + 0.04], [0.88, zc + 0.05]], 48)); add('cap', turned(B, [[0, zc + 0.012], [0.62, zc + 0.012], [0.74, zc + 0.035]], 40));
     const lyre = []; for (let i = 0; i < 72; i++) { const a = TAU * i / 72, r = 0.47 + 0.2 * Math.max(0, Math.cos(3 * a + 0.5)) ** 2; lyre.push([B[0] + r * Math.cos(a), B[1] + r * Math.sin(a)]); }
     const l = plate(lyre, { holes: [lyre.map(([x, y]) => [B[0] + (x - B[0]) * 0.74, B[1] + (y - B[1]) * 0.74])], z0: zc + 0.02, z1: zc + 0.09, bevel: 0.02 }); add('cap', l.top, l.edge);
     add('jewel', turned(B, [[0, zc + 0.1], [0.2, zc + 0.085], [0.32, zc + 0.05], [0.38, zc + 0.015]], 28));
@@ -192,7 +192,7 @@ export async function buildMovement({ M, F, frozen = false, report }) {
   {
     const R = P.ROTOR, [r0, r1] = Z.rotor, parts = rotorParts(R, r0, r1), o = [0, 0], zh = 0.42;
     const gold = K.brushed({ color: 0xf0d9b0, angle: 8 * DEG, fine: 0.05, roughness: 0.32, anisotropy: 0.55, tone: 0.1, relief: 0.05, envMapIntensity: 1.2 });
-    const deep = metal(0xc9a267, 0.55), shine = own(F.polished, 0xf0d29a, 0.13);
+    const deep = metal(0xb99e74, 0.58), shine = own(F.polished, 0xf0d29a, 0.13);
     rotor.add(mesh(parts.top, gold, 'rotor-gold'), mesh(parts.edge, shine, 'rotor-edges'), mesh([...parts.floor, ...parts.frost].map(g => loose(g)), deep, 'rotor-floor'));
     const bright = [turned(o, [[1.02, zh - 0.2], [1.05, zh - 0.02], [1.1, zh + 0.03], [1.36, zh + 0.03], [1.42, zh - 0.03], [1.42, Z.drive[1]]], 80), turned(o, [[0.74, zh - 0.2], [0.78, zh + 0.05], [0.94, zh + 0.05], [0.98, zh]], 72)], dull = [], dark = [];
     for (let k = 0; k < 12; k++) bright.push(turned([1.0 * Math.cos(k * TAU / 12), 1.0 * Math.sin(k * TAU / 12)], [[0, zh + 0.045], [0.035, zh + 0.03], [0.05, zh - 0.02]], 10));
