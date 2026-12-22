@@ -33,9 +33,9 @@ export const D = {
   bezelWideZ: 8.35,     // [R] ...down to bezelZ0 as an upright wall, up from here as one polished slope
   bezelInR: 17.35,      // [R] to its inner edge...
   bezelTop: 9.92,       // [R] ...at this height
-  glassR: 17.05,        // [R] the sapphire's edge; it stands a hair over the bezel
+  glassR: 17.29,        // [R] the sapphire's edge: only a hairline of gasket shows round it; it stands a hair over the bezel
   glassTop: 10.1,       // [M] with backZ: 12.1 mm thick, the lens not counted (the side picture gives 12.1 to the flat crystal)
-  glassBevel: 0.3,      // [R] the sapphire's bevelled edge
+  glassBevel: 0.4,      // [R] the sapphire's bevelled edge, a pale ring all round in the macros (tbz_8)
   glassUnder: 8.6,      // [E] 1.5 mm thick, so that the rehaut has the 2.3 mm its reflection shows
   glassIndex: 1.77,     // sapphire
   // --- the lens over the date: a round of lensHalfX cut off flat at |y| = lensHalfY ------------------------------------------
