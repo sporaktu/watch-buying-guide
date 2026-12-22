@@ -8,10 +8,9 @@ import { D } from './dims.js';
 import { Soup, handShape, slotShape, ridged } from './dial-shapes.js';
 
 const BEAT = 7;            // FX01, 25,200 beats an hour: seven steps a second [M]
-// NOT IN DIMS: all measured on the maker's square-on picture (f40.png, both hands turned upright). dims has 11.95 and 14.7,
-// read off a picture on which everything on the dial is 1.5 % larger against the dial's own edge.
-const HOUR = { hub: 1.235, w1: 0.885, s0: 8.05, s1: 8.35, tip: 0.585, len: 11.6, slot: [1.27, 6.28, 0.3], bar: [6.58, 11.3, 0.31], slope: 0.287 };
-const MINUTE = { hub: 1.12, w1: 0.705, s0: 10.6, s1: 10.98, tip: 0.515, len: 14.5, slot: [1.3, 6.8, 0.285], bar: [7.2, 14.27, 0.31], slope: 0.287 };
+// [R] measured on the maker's square-on picture, both hands turned upright.
+const HOUR = { hub: 1.235, w1: 0.885, s0: 8.05, s1: 8.35, tip: 0.585, len: D.hourLen, slot: [1.27, 6.28, 0.3], bar: [6.58, 11.3, 0.31], slope: 0.287 };
+const MINUTE = { hub: 1.12, w1: 0.705, s0: 10.6, s1: 10.98, tip: 0.515, len: D.minuteLen, slot: [1.3, 6.8, 0.285], bar: [7.2, 14.27, 0.31], slope: 0.287 };
 const SECOND = { hub: 0.58, w0: 0.28, w1: 0.075, from: 0.45, thick: 0.13 };   // [R] the needle's half widths at the hub and at the tip
 // slope: 16 degrees [E], where one side of both hands meets a lamp of the studio and the other stays dark
 const PIN = 0.4;           // [R] radius

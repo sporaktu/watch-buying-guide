@@ -7,14 +7,13 @@ import { D } from './dims.js';
 import { LOGO } from './logo.js';
 import { Soup, clip, triangles, drape, wall, roll, flat, slotShape, markerShape, ridged, turned, grown } from './dial-shapes.js';
 
-// NOT IN DIMS: everything from here to PRINT was measured on the maker's square-on picture (f40.png), whose dial edge is at
-// 16.32 as dims has it. dims' own figures come from dial40.png, where the dial's edge stands at 16.7: 1.5 to 2 % too large.
-const MARK = { nw: 0.56, hw: 0.915, s0: 12.87, s1: 13.12, y0: 11.72, y1: 15.76 };       // dims: 11.9 to 16.1, 0.65, 0.98
-const BAR = [11.98, 15.16, 0.3];                                                        // dims: 12.25 to 15.42, 0.28
+// [R] the lengths, measured on the maker's square-on picture
+const MARK = { nw: D.markerNeckW, hw: D.markerW, s0: D.markerNeck0, s1: D.markerNeck1, y0: D.markerIn, y1: D.markerOut };
+const BAR = [D.lumeIn, D.lumeOut, D.lumeW];
 const POCKET = { nw: 0.65, hw: 1.07, s0: 12.76, s1: 13.01, y0: 11.62, y1: 16.04 };      // wider at the outer end, as on every picture
-const EMBLEM = { y: 8.0, sx: 0.998, sy: 0.963, thin: 0.045 };                           // dims: 8.22; logo.js is traced 0.045 too bold all round
-const PRINT = { in: 14.3, out: 15.38, half: 0.055, short: 14.65 };                      // dims: 14.55 to 15.65
-const SUB = { tickIn: 3.2, tickOut: 4.2, lip: 0.1, ribIn: 0.9, ribOut: 4.3 };           // dims: 3.3 to 4.3
+const EMBLEM = { y: D.logoY, sx: 0.998, sy: 0.963, thin: 0.045 };       // logo.js is traced 0.045 too bold all round for the applied logo
+const PRINT = { in: D.tickIn, out: D.tickOut, half: D.tickW / 2, short: 14.65 };
+const SUB = { tickIn: D.subTickIn, tickOut: D.subTickOut, lip: 0.1, ribIn: 0.9, ribOut: 4.3 };
 // estimates: no picture shows a height
 const FOLD = { from: 4.5, full: 12.5, deep: 0.12 };       // depth of the hollow between two creases
 const PIT = 0.2, LIP = 0.07, DISH = 0.08, RIB = 0.035;    // pocket depth, rounding of its edge, logo dish, half a pleat's height
@@ -108,9 +107,8 @@ function subdial() {
 
 /** The logo: its raised body, and the outlines of the six-sided dish it stands in. */
 function emblem() {
-  // logo.js lists the points anticlockwise and gives corner radii for the first half only; the second half is the same upside down
-  const all = LOGO.bold, half = all.length / 2, pts = all.map(([x, y]) => [x * EMBLEM.sx, y * EMBLEM.sy + EMBLEM.y]);
-  const line = roundPoly(insetPoly(pts, EMBLEM.thin).map(([x, y], i) => [x, y, all[i % half][2] * 0.4]), 0, 4), b = 0.035;
+  const all = LOGO.bold, pts = all.map(([x, y]) => [x * EMBLEM.sx, y * EMBLEM.sy + EMBLEM.y]);
+  const line = roundPoly(insetPoly(pts, EMBLEM.thin).map(([x, y], i) => [x, y, all[i][2] * 0.4]), 0, 4), b = 0.035;
   const inner = insetPoly(line, b), z0 = D.dialZ - DISH - 0.1, z1 = D.dialZ - DISH + 0.25, top = new Soup(BRUSH_TILE / 3), edge = new Soup();
   flat(top, inner, z1);
   wall(edge, line, z0, z1 - b);

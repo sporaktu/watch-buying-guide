@@ -29,22 +29,22 @@ export const D = {
   glassTop: 5.1,        // [M] with backZ: 6.9 over all
   glassIn: 4.05,        // [E] underside of the crystal
   dialOpenR: 16.35,     // [R] the dial's visible edge, foot of the rehaut; the rehaut leans out to glassFlatR
-  // --- dial ---
+  // --- dial: lengths from the maker's square-on picture, where the dial's edge stands at 16.32 (Worn & Wound 03 made them 1.5% larger) ---
   dialZ: 2.5,           // [E] the dial's face
   dialThick: 0.4,       // [E]
   dialR: 16.6,          // [E] runs a little under the rehaut
-  markerIn: 11.9, markerOut: 16.1, markerW: 0.98, markerNeckW: 0.65,   // [R] radii of its ends; half widths, head and neck
-  markerNeck0: 13.0, markerNeck1: 13.35,    // [R] the slanted shoulders between neck and head
+  markerIn: 11.72, markerOut: 15.76, markerW: 0.915, markerNeckW: 0.56,   // [R] radii of its ends; half widths, head and neck
+  markerNeck0: 12.87, markerNeck1: 13.12,    // [R] the slanted shoulders between neck and head
   markerTop: 2.95,      // [E]
-  lumeIn: 12.25, lumeOut: 15.42, lumeW: 0.28,   // [R] the lume bar in it, half width
-  tickIn: 14.55, tickOut: 15.65, tickW: 0.1,    // [R] printed minute ticks
-  logoY: 8.22,          // [R] centre of the applied logo
+  lumeIn: 11.98, lumeOut: 15.16, lumeW: 0.3,   // [R] the lume bar in it, half width
+  tickIn: 14.3, tickOut: 15.38, tickW: 0.11,    // [R] printed minute ticks
+  logoY: 8.0,          // [R] centre of the applied logo
   subY: -6.5, subR: 4.55, subFloor: 2.28,       // [R], [R], [E] small seconds: centre, radius of the sunk disc, its floor
-  subTickIn: 3.3, subTickOut: 4.3,              // [R]
+  subTickIn: 3.2, subTickOut: 4.2,              // [R]
   // --- hands (lengths from their own axis) ---
   subHandZ: 2.72, subHand: 4.2,                 // [E], [R]
-  hourZ: 3.12, handT: 0.2, hourLen: 11.95,      // [E], [E], [R]
-  minuteZ: 3.47, minuteLen: 14.7,               // [E], [R]
+  hourZ: 3.12, handT: 0.2, hourLen: 11.6,      // [E], [E], [R]
+  minuteZ: 3.47, minuteLen: 14.5,               // [E], [R]
   capTop: 3.82,         // [E] the polished pin on the hands' axis
   // --- crown ---
   crownZ: 0.7,          // [R] height of its axis, the movement's own
