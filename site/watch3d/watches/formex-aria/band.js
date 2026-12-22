@@ -31,12 +31,6 @@ export const BAND = {
   peak: 0.4, spread: 0.35, second: 0.3, peak2: 0.95, spread2: 0.14, base: 0.3,   // [E] the drape
 };
 
-const lerpAt = (list, k) => { const i = Math.min(list.length - 2, Math.max(0, Math.floor(k))), t = Math.min(1, k - i); return list[i] + (list[i + 1] - list[i]) * t; };
-/** Half the band's width at a distance s along the chain from joint 0. */
-export const halfAt = (s, o = BAND) => lerpAt(o.half, s / o.pitch);
-/** How much the brushed top's centre line stands above its edges there. */
-export const crownAt = (s, o = BAND) => lerpAt(o.crown, s / o.pitch);
-
 /**
  * Side view of link k: the turns halved at its joints (radians, positive), the outer line top(s) and the ends' cuts.
  *   start(n), end(n)   where the link begins and ends at height n

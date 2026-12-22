@@ -29,17 +29,3 @@ export function wordmark(cap) {
   [...'FORMEX'].forEach((ch, i) => { const [w, list] = LETTERS[ch]; for (const s of list) out.push(s.map(p => [x + p[0], p[1]])); x += w + (GAPS[i] || 0); });
   return { strokes: out.map(s => s.map(p => [(p[0] - x / 2) * cap, (p[1] - 0.5) * cap])), width: x * cap, stroke: STROKE * cap };
 }
-/** The closed outline of a stroke `w` wide with round ends; a closed stroke gives [outer, inner]. */
-export function strokeOutline(line, w, n = 6) {
-  const r = w / 2, shut = Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 1e-6;
-  const p = shut ? line.slice(0, -1) : line, N = p.length, side = (sgn) => p.map((c, i) => {
-    const a = p[shut ? (i + N - 1) % N : Math.max(0, i - 1)], b = p[shut ? (i + 1) % N : Math.min(N - 1, i + 1)];
-    let ux = c[0] - a[0], uy = c[1] - a[1], vx = b[0] - c[0], vy = b[1] - c[1]; const lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
-    if (lu < 1e-9) { ux = vx / lv; uy = vy / lv; } else { ux /= lu; uy /= lu; } if (lv < 1e-9) { vx = ux; vy = uy; } else { vx /= lv; vy /= lv; }
-    const k = r * sgn / Math.max(0.35, 1 + ux * vx + uy * vy); return [c[0] - (uy + vy) * k, c[1] + (ux + vx) * k];
-  });
-  if (shut) return [side(-1), side(1).reverse()];
-  const cap = (c, from) => Array.from({ length: n - 1 }, (_, i) => { const a = from + Math.PI * (i + 1) / n; return [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]; });
-  const e = p[N - 1], d = p[N - 2], ae = Math.atan2(e[1] - d[1], e[0] - d[0]), as = Math.atan2(p[0][1] - p[1][1], p[0][0] - p[1][0]);
-  return [[...side(-1), ...cap(e, ae - Math.PI / 2), ...side(1).reverse(), ...cap(p[0], as - Math.PI / 2)]];
-}

@@ -111,6 +111,9 @@ By day the lume is burnt orange. The logo, the print, the small seconds and its 
   room and went black.
 - The rubies are one even purple, without the dark depth of real stones.
 
+- In the page's original light the polished bevel of the case's notch at 6 can turn a flat grey from the front: it is a mirror
+  that then shows the page's plain background. In the display-case light it reads as polished metal.
+
 ## Not done
 
 - No opening clasp, no winding crown, no quick release that works.
@@ -140,3 +143,37 @@ the viewer sooner, so it looks narrower; along the band itself the links' widths
 | 26 | 12.20 | 11.78 |
 | 28 | 11.60 | 10.96 |
 | 30 | 11.10 | 10.19 |
+
+## Measures
+
+LINES_HERE
+
+| Part | Triangles |
+|---|---|
+| Case and crown | 22,312 |
+| Bezel and crystal | 24,720 |
+| Dial | 45,222 |
+| Hands | 3,376 |
+| Back and movement | 79,519 |
+| Bracelet, end tabs and pins | 134,948 |
+| Clasp and blades | 118,709 |
+
+The page's own count adds the shadow pass, so many parts are in it twice. The clasp is heavy because its letters are cut
+into the surface.
+
+## Checks run on the finished watch
+
+CHECKS_HERE
+
+Close-up cameras (azimuth, elevation, distance, then the point looked at), for the next person to repeat:
+`dial=0,0,45,0,0,4` `dial-tip=35,20,45,0,0,4` `dial-left=-40,-15,45,0,0,4` `logo=10,15,30,0,11,2.5`
+`subdial=0,0,30,0,-8,2.5` `notch=0,-40,40,0,-24,0` `crown=75,10,40,20,0,1` `end-tab=125,-22,60,2,19,-3`
+`movement=140,-8,62,0,0,-1` `movement-low=150,-35,60,0,0,-1` `clasp-text=180,5,32,0,0,-52`.
+The stage never lets the camera inside the bracelet, so a close-up of the back from straight behind shows the clasp instead:
+look at the movement from the side, or hide the band with `?parts=case-bezel-back`.
+
+## Not checked
+
+- No phone, no touch screen, and no browser but Chromium. The frame rate was not measured.
+- The clasp's fine adjustment and the wrist side of its blades: no picture of either was found.
+- No real watch was at hand: every shape comes from photographs and Formex's own pictures.
