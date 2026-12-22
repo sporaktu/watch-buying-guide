@@ -66,7 +66,7 @@ export function makeFinish(M, rooms) {
   // Sapphire, both faces: the kit's, mirroring a room without edges (rooms.js, glass).
   F.glass = M.crystal.clone(); F.glass.envMap = rooms.glass;
   F.glassInner = M.crystalInner.clone(); F.glassInner.envMap = rooms.glass;
-  F.lume.color.set(0xf1f4f2);
+  F.lume.color.set(0xdde1df);
   F.lume.userData.lume = { ...LUME };
   return F;
 }
