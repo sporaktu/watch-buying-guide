@@ -1,0 +1,50 @@
+// The Tudor Royal in every version Tudor sells of one size: which parts it is made of. The part files are shared by the sizes, and
+// what differs between two sizes stands in each watch's own folder: its measures (dims.js) and its versions (models.js). How the
+// parts are put together and changed is the kit's (kit/versions.js). Nothing on the watch is pressed or turned by the reader: the
+// bezel is fixed and the crown is screwed down. What moves: the hands, and the day and date discs.
+//
+// Built once: case, back, crystal. Built again when a version needs another one: the face (dial, hands), the ring (bezel, crown)
+// and the band (bracelet, clasp).
+//
+// Who builds what (the seams). Every size comes from dims.js by way of size.js, and from band.js for the bracelet:
+//   case.js      the integrated steel body from z 0 to caseTop, out to the end facets, with the two slots the slim rows run into and
+//                a dark floor in them (buildCase); the crown (buildCrown). Not the back, not the bezel.
+//   bezel.js     everything above the case top outside D.ringR0: the notched bezel and the polished steel ring inside it
+//                (buildBezel), and the crystal (buildCrystal, meshes named 'crystal...').
+//   dial.js      dial, print, markers, the windows with their discs, and the rehaut from the dial's edge up to the steel ring. Sets
+//                day and date from the time it is given. faces.js: what each dial looks like. roman.js: the applied numerals.
+//   hands.js     three hands, hubs and the pin; one child per hand under a group named 'hands'.
+//   back.js      everything below z 0 inside backR: closed steel back with its toothed ring and engraving.
+//   bracelet.js  both halves from the case's slots to the last pins, and the pins in the gaps.
+//   clasp.js     the closed folding clasp between the last pins: end piece, catch, cover, shield, blades, hinges.
+//   finish.js    the metals. trim(metal) is what the bezel, the crown, the slim rows and the clasp's shield are made of: 'gold' or
+//                'steel'; a face's markers and hands have their own (faces.js).
+//   rooms.js     the light room the polished steel mirrors.
+import { inVersions } from '../../kit/versions.js';
+import { makeTrims } from './finish.js';
+import { faceOf } from './faces.js';
+import { makeRooms } from './rooms.js';
+
+const FIXED = [
+  ['case', () => import('./case.js'), 'buildCase'],
+  ['back', () => import('./back.js'), 'buildBack'],
+  ['crystal', () => import('./bezel.js'), 'buildCrystal'],
+];
+const UNITS = {
+  face: { key: (m) => m.dial, parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
+  ring: { key: (m) => `${m.bezel} ${m.metal}`, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./case.js'), 'buildCrown']] },
+  band: { key: (m) => m.metal, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']] },
+};
+
+/** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
+export const royal = (size, models) => inVersions({
+  size, models, fixed: FIXED, units: UNITS,
+  dress({ M, renderer }) {
+    const rooms = makeRooms(renderer), trims = makeTrims(M, rooms);
+    // trim(model): the metal of the version's bezel, crown, slim rows and shield; face(model): its dial, and trims of its markers and hands
+    return {
+      rooms, trim: (m) => trims[m.metal === 'steel' ? 'steel' : 'gold'], face: (m) => { const f = faceOf(m.dial); return { ...f, metals: trims[f.metal] }; },
+      keep: [rooms, ...Object.values(trims)], dispose() { for (const t of Object.values(trims)) for (const m of Object.values(t)) m.dispose(); rooms.dispose(); },
+    };
+  },
+});
