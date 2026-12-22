@@ -81,6 +81,10 @@ The numerals, print, date and logo do not glow.
   bright room with a dark line, the clasp's blades a darker shop. In the kit's studio alone they went slate grey or black.
 - **The dial's lamps are held down** (`calm` in `finish.js`), so it keeps its silver as the watch turns.
 - Crystal: two thin additive shells, no refraction.
+- The rehaut's light is partly painted: darker at the dial and under 12, lighter at its top edge, as on Omega's front picture.
+- The two halves of a clasp end piece's brushed bar meet without the usual hairline, because they are one piece on the watch.
+- The crystal throws back about a sixth of what the kit's does, for its two-sided coating: at the kit's strength it veiled the
+  pale dial when tipped.
 - The minute track, print, brushing and the movement's waves are painted textures; grooves, markers, logo, bridges, screws and
   engraved letters on the clasp cover are geometry.
 
@@ -104,6 +108,21 @@ they might be:
 - The depth of the dial's grooves (0.065), the date disc (0.5 below the dial) and the applied logo's height (0.3).
 - The movement: the step heights between bridges, the balance's radius (5.1) and four arms, the escape wheel's eight teeth, and
   everything near the rim on the balance side, which was drawn from a slanted picture.
+- The collar between bezel and lugs (radius 20.0), the softness of the lugs' crease and the rounding of their edges.
+- The date disc's figures: only the 26 was compared with a picture.
+
+## Known faults
+
+- The brushed outer links go slate blue in the lower half of the Front view, where Omega's picture shows them pale. It is how
+  the kit's brushed steel mirrors the studio there, and it was not tuned around.
+- Beside the collar Omega's front picture has a large black reflection on the lugs; ours is pale there.
+- The case flank's brushing is a little coarser than Omega's.
+- The shaded edges of the dial's grooves and the sides of the markers are darker and bluer than in Omega's picture.
+- The movement: the waves have less contrast seen straight on, the jewels are flatter and pinker, the escape wheel shows more
+  gold and the shock spring is thinner than on the real one. The rim lettering is Jost squeezed to width.
+- In the frozen pictures the seconds hand stands over the date, so the 26 is half hidden.
+- The dial's colour was matched to one picture of this reference; its changes with angle follow photographs of the watch in
+  other light, so they are judged by eye.
 
 ## Not done
 
@@ -111,3 +130,15 @@ they might be:
 - The clasp does not open, the crown does not pull out, and the bracelet's quick release is modelled but does not work.
 - The serial number on the movement's outer ring, the faint engraving under the balance, and the makers' marks inside the clasp
   other than STAINLESS STEEL and the triangle. No picture shows them clearly, or they belong to one single watch.
+
+## Measures
+
+@@MEASURES@@
+
+## Checks run on the finished watch
+
+@@CHECKS@@
+
+## Not checked
+
+Firefox, Safari, a phone, the frame rate on a slower graphics card, and the model against a watch in the hand.

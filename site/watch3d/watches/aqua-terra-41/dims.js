@@ -15,7 +15,7 @@ export const D = {
   lugTipY: 23.955,      // [M] the lug's inner tip corner: 47.91 tip to tip
   lugTipOuterY: 22.8,   // [R] its outer tip corner: the end is cut slanting (press2-omega-sib01002-portrait-4, 140 px/mm)
   lugTipOuterX: 12.65,  // [R]
-  lugBevelY: 21.5,      // [R] the end's polished bevel starts here at the outer side, 22.4 at the inner
+  lugBevelY: 21.7,      // [R] the end's polished bevel starts near here at the outer side, 22.4 at the inner (case.js builds it)
   lugTipUnder: -1.7,    // [R] underside of the lug at its tip
   crownZ: 2.75,         // [R] crown axis height; the crown points along +X. No crown guards
   crownX0: 20.95,       // [E] the crown's inner end (a tube closes the gap to the flank)
