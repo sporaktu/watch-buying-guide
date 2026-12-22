@@ -17,7 +17,7 @@
 //                 (mm) in b, half floats, tiling every reliefMm
 //     peel        { texture, mm, amount }: the slight waves of a fired surface, the same kind of map
 //     art         canvas, square, mapR mm from its middle to its edge: how much print covers each point (its red)
-//     print       { color, metal, roughness, coat, height, edge }: height mm of the raised print; coat 0..1 how glassy it is;
+//     print       { color, metal, roughness, coat, height, edge }: height mm of the raised print; edge mm its sides are rounded over; coat 0..1 how glassy it is;
 //                 shade: how dark it leaves the base underneath
 import * as THREE from '../../vendor/three.module.js';
 import { lathe, rng } from '../../kit/geo.js';
@@ -50,9 +50,34 @@ export function slopes(data, size) {
   return t;
 }
 
+/** The print's height as a map of its own: the cover at half the size, smoothed so that its slope has no steps. */
+function moundOf(art, mm, sigma) {
+  const n = art.width / 2, small = document.createElement('canvas');
+  small.width = small.height = n;
+  const g = small.getContext('2d', { willReadFrequently: true });
+  g.imageSmoothingQuality = 'high'; g.drawImage(art, 0, 0, n, n);
+  const px = g.getImageData(0, 0, n, n).data, s = Math.max(0.6, sigma * n / mm), R = Math.ceil(2.5 * s), W = [];
+  let sum = 0;
+  for (let i = -R; i <= R; i++) { const w = Math.exp(-0.5 * (i / s) ** 2); W.push(w); sum += w; }
+  const a = new Float32Array(n * n), out = new Uint8Array(n * n);
+  for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++, o++) {
+    const c = px[o * 4]; if (!c) continue;
+    for (let i = -R; i <= R; i++) { const k = x + i; if (k >= 0 && k < n) a[y * n + k] += c * W[i + R]; }
+  }
+  const b = new Float32Array(n * n), k2 = 1 / (sum * sum);
+  for (let y = 0, o = 0; y < n; y++) for (let x = 0; x < n; x++, o++) {
+    const c = a[o]; if (!c) continue;
+    for (let i = -R; i <= R; i++) { const k = y + i; if (k >= 0 && k < n) b[k * n + x] += c * W[i + R]; }
+  }
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) out[(n - 1 - y) * n + x] = Math.min(255, b[y * n + x] * k2 + 0.5);   // a data texture's rows run upward
+  const t = new THREE.DataTexture(out, n, n, THREE.RedFormat, THREE.UnsignedByteType);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+
 const DECLARE = `
   varying vec3 vAt, vEye, vUp;
-  uniform sampler2D art, peelMap; uniform float artR, artPx, discR, peelMm, peelUp, coatAll;
+  uniform sampler2D art, mound, peelMap; uniform float artR, artPx, discR, peelMm, peelUp, coatAll;
   uniform vec3 depth, absorb, baseColor, inkColor; uniform vec4 inkIs; uniform vec2 inkRise, baseIs;
   #ifdef RELIEF
     uniform sampler2D reliefMap; uniform vec2 reliefIs;
@@ -60,8 +85,8 @@ const DECLARE = `
   uniform mat3 normalMatrix;
   float glassAt( vec2 p ) { float q = dot( p, p ) / ( discR * discR ); return depth.x + depth.y * q + depth.z * q * q * q; }
   vec2 artAt( vec2 p ) { return p / ( 2.0 * artR ) + 0.5; }
-  // The print's height for its rounded edges: its cover, a little out of focus.
-  float rise( vec2 u, float lod ) { return 0.5 * ( textureLod( art, u, lod ).r + textureLod( art, u, lod + 1.0 ).r ); }`;
+  float rise( vec2 u, float lod ) { return textureLod( mound, u, lod ).r; }   // the print's height, 0..1, its edges rounded
+  `;
 
 const TRACE = `
   vec3 eye = normalize( vEye ), up = normalize( vUp );
@@ -70,8 +95,8 @@ const TRACE = `
   // the print: crisp however close one comes, since a texel's cover says how far off the edge is
   float cover = texture2D( art, u ).r, w = clamp( perPixel, 0.3, 1.0 ) * 0.5;
   float ink = mix( smoothstep( 0.5 - w, 0.5 + w, cover ), cover, smoothstep( 0.6, 1.2, perPixel ) );
-  float s = inkRise.y / ( 2.0 * artR ) * max( 1.0, perPixel * 0.5 );
-  float l2 = max( lod, log2( inkRise.y / ( 2.0 * artR ) * artPx ) );
+  float s = max( inkRise.y / ( 2.0 * artR ), perPixel / artPx );
+  float l2 = max( 0.0, log2( max( perPixel, 1e-4 ) ) - 1.0 );
   vec2 lean = vec2( rise( u + vec2( s, 0.0 ), l2 ) - rise( u - vec2( s, 0.0 ), l2 ), rise( u + vec2( 0.0, s ), l2 ) - rise( u - vec2( 0.0, s ), l2 ) )
     * inkRise.x / ( 4.0 * artR * s );
   vec3 skin = normalize( up + vec3( texture2D( peelMap, at / peelMm ).rg * peelUp, 0.0 ) );
@@ -97,7 +122,7 @@ const TRACE = `
   vec3 kept = exp( - absorb * ( way + deep * 1.15 ) );
   // the print keeps the light off the base below it, a little beyond its own edges
   vec2 below = artAt( hit );
-  float under = 0.5 * textureLod( art, below, max( lod, 3.2 ) ).r + 0.5 * textureLod( art, below, max( lod, 4.4 ) ).r;
+  float under = textureLod( mound, below, max( l2, 1.6 ) ).r;
   vec3 floorColor = baseColor * kept * ( 1.0 - inkIs.w * under );
   diffuseColor.rgb = mix( floorColor, inkColor, ink );
   metalnessFactor = mix( baseIs.x, inkIs.x, ink );
@@ -110,10 +135,11 @@ export function makeEnamel(spec) {
   const { R, hole, top, thick, absorb, base, peel, art, artR, print } = spec, own = [];
   const map = new THREE.CanvasTexture(art);
   map.colorSpace = THREE.NoColorSpace; map.generateMipmaps = true; map.minFilter = THREE.LinearMipmapLinearFilter; map.anisotropy = 8; own.push(map);
+  const mound = moundOf(art, 2 * artR, print.edge); own.push(mound);
   const lin = (c) => new THREE.Color(c), v3 = (a) => new THREE.Vector3(...a);
   const material = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: base.metal ? 1 : 0, roughness: base.roughness, clearcoat: 1, clearcoatRoughness: 0.03 });
   const uniforms = {
-    art: { value: map }, artR: { value: artR }, artPx: { value: art.width }, discR: { value: R },
+    art: { value: map }, mound: { value: mound }, artR: { value: artR }, artPx: { value: art.width }, discR: { value: R },
     peelMap: { value: peel.texture }, peelMm: { value: peel.mm }, peelUp: { value: peel.amount }, coatAll: { value: spec.coat ?? 1 },
     depth: { value: v3(thick) }, absorb: { value: v3(absorb) }, baseColor: { value: lin(base.color) }, inkColor: { value: lin(print.color) },
     inkIs: { value: new THREE.Vector4(print.metal, print.roughness, print.coat, print.shade) }, inkRise: { value: new THREE.Vector2(print.height, print.edge) },
@@ -129,7 +155,8 @@ export function makeEnamel(spec) {
       .replace('#include <clearcoat_normal_fragment_maps>', TRACE)
       // seen through glass the base is never looked at along its face, so it does not turn white at the rim of the eye
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-        material.clearcoat *= shine; material.specularF90 = mix( 0.0, 1.0, ink ); material.specularColor *= ink; ${base.metal ? '' : 'material.specularColorBlended *= ink;'}`);
+        material.clearcoat *= shine; float bare = ink * inkIs.x + ( 1.0 - ink ) * baseIs.x;   // metal, print or base, mirrors the light itself; the rest has only the glass's own shine
+        material.specularF90 = ink * inkIs.x; material.specularColor *= bare; material.specularColorBlended *= bare;`);
   };
   material.customProgramCacheKey = () => `model-1 enamel ${base.metal ? 'metal' : 'white'} ${base.relief ? 'relief' : ''}`;
   material.userData.sparkle = { room: 'sharp', strength: spec.inCase ?? 0.8 };

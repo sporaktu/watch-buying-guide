@@ -21,7 +21,7 @@ export const about = {
 };
 
 const look = {
-  hand: 0x1c3f86, handEdge: 0x2c56a8,                       // thermally blued steel
+  hand: 0x12508c, handEdge: 0x1f70b4,                       // thermally blued steel
   leather: 0x17171a, thread: 0x0d0d0f, lining: 0xb98a5c,    // smooth black calf, black waxed thread, tan lining
   hands: HANDS,
   strap: { width: 18, end: 16 },                            // strapband.js knows the rest

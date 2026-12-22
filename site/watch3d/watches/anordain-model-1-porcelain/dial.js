@@ -19,9 +19,9 @@ export async function buildDial({ D, F, frozen, report }) {
   const top = (r) => D.dialTop - DROP * Math.pow(Math.max(0, r - FALL) / (EDGE - FALL), 2.4) + swell(r);
   const enamel = makeEnamel({
     R: EDGE, hole: D.centreHole, top, thick: [GLAZE, 0, POOL], absorb: [0.1, 0.07, 0.09],
-    base: { color: 0xf6f5f1, metal: false, roughness: 0.55 },
+    base: { color: 0xe2e5ea, metal: false, roughness: 0.55 },
     peel: { texture: waveMap(256, 11, [[1, 3, 0.0022], [6, 14, 0.0024]]), mm: 11, amount: 1 },
-    art, artR: REACH, print: { color: 0x17369a, metal: 0, roughness: 0.4, coat: 1, height: 0.035, edge: 0.05, shade: 0.3 },
+    art, artR: REACH, print: { color: 0x0c3a9e, metal: 0, roughness: 0.4, coat: 1, height: 0.03, edge: 0.03, shade: 0.3 },
   });
   const low = top(EDGE), body = new THREE.MeshPhysicalMaterial({ color: 0xf1f0ec, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.1 });
   const disc = new THREE.Mesh(lathe([[[D.centreHole, D.moveTop], [EDGE, D.moveTop]], [[EDGE, D.moveTop], [EDGE, low]], [[D.centreHole, top(D.centreHole)], [D.centreHole, D.moveTop]]], { segs: 128 }), body);
