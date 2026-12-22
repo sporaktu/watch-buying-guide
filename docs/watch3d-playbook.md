@@ -140,7 +140,8 @@ The contract `index.js` must meet (the stage throws if it does not):
 - The group named `hands` holds one child per hand, and each child either stands still or turns at a steady rate
   (once a minute, hour, 12 hours or 24 hours). Anything that moves otherwise (a pointer date, chronograph hands)
   goes outside that group.
-- `press` lists pressable parts: `[{ object, down(), up?() }]` (pushers, a turning bezel); `[]` when there are none.
+- `press` lists pressable parts: `[{ object, down(), up?() }]` (pushers, a turning bezel); `[]` when there are none. The
+  stage lets a part be pressed only where nothing solid is drawn in front of it; anywhere else a drag turns the watch.
 - A watch with more than one strap gives `about.straps = [{ id, name }, ...]` (two or more, its own first), is handed
   `strap`, and returns `strap` and `setStrap(id)` (build the other strap and its buckle, swap, free the old one,
   resolve `true`).
