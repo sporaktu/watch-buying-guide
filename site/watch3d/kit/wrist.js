@@ -18,7 +18,7 @@ const FOV = 48, FAR = 900;                       // the lens, in degrees up and 
 // way to the camera in the room, or dir in the watch's axes; up is what is up in the picture (the room's, unless given),
 // and ahead how many mm past the watch the wearer's eyes rest, which lets the room into the picture.
 const STOPS = {
-  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.743, 0.669], dist: 350, target: [6, 0, 0], ahead: 40 },
+  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.743, 0.669], dist: 350, target: [6, 0, 0], ahead: 48 },
   above: { name: 'Above', tip: 0, slant: 0, dir: [0, 0, 1], up: [0, 1, 0], dist: 270, target: [0, 0, 0] },
   side: { name: 'Side', tip: 0, slant: 0, dir: [0, -1, 0.09], up: [0, 0, 1], dist: 255, target: [0, 0, -4] },
 };

@@ -227,7 +227,7 @@ function plainArm(state) {
     uniforms: { ...state }, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: `uniform mat3 toRoom; varying vec3 vP, vN, vArm; void main() { vArm = ( modelMatrix * vec4( position, 1.0 ) ).xyz * 1000.0; vP = toRoom * vArm / 1000.0; vN = toRoom * normal; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }`,
     fragmentShader: `varying vec3 vP, vN, vArm; ${LIT}
-      void main() { float near = 1.0 - 0.6 * exp( - dot( vArm.xy, vArm.xy ) / 900.0 ); gl_FragColor = vec4( vec3( 0.80, 0.60, 0.50 ) * lit( vP, normalize( vN ) ) * near * gain, 1.0 ); }`,
+      void main() { float near = 1.0 - 0.3 * exp( - dot( vArm.xy, vArm.xy ) / 900.0 ); gl_FragColor = vec4( vec3( 0.80, 0.60, 0.50 ) * lit( vP, normalize( vN ) ) * near * gain, 1.0 ); }`,
   });
 }
 
