@@ -15,10 +15,10 @@ export const COL = {
   print: 0xeef1f4,        // dial print and the insert's scale: white
   dateDisc: 0x10294a,     // "white date on blue background"
   lumeDay: 0xf3f4ef,      // the filling of the markers and hands by day: white, barely warm
-  lumeNight: '#45b4ff',   // its glow: sampled #6eccff at the brightest and #53c0fe round it, less the camera's bloom
+  lumeNight: '#3b77d8',   // its glow. With the kit's halo on top it reads (79, 190, 255), as the fillings do in the dark picture
   rehaut: 0x7d848b,       // the tall satin ring round the dial
 };
-const GLOW = { color: COL.lumeNight, strength: 1 };
+const GLOW = { color: COL.lumeNight, strength: 0.8 };
 
 export function makeFinish(M) {
   const F = {};
@@ -37,9 +37,10 @@ export function makeFinish(M) {
   F.lume = M.lume.clone();
   F.lume.color.setHex(COL.lumeDay);
   F.lume.userData.lume = { ...GLOW };
-  // Ceramic insert: glossy, no metal in it. bezel.js clones it and paints the scale.
+  // Ceramic insert: glossy, no metal in it. bezel.js clones it. Its mirror image of the studio's lamps is held well
+  // below a real ceramic's: at full strength it whites out a sixth of the ring, and the triangle with it.
   F.ceramic = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0, roughness: 0.16, clearcoat: 0.6, clearcoatRoughness: 0.06, envMapIntensity: 0.9,
+    color: 0xffffff, metalness: 0, roughness: 0.16, specularIntensity: 0.4, clearcoat: 0.1, clearcoatRoughness: 0.06, envMapIntensity: 0.8,
   });
   F.rehaut = new THREE.MeshPhysicalMaterial({ color: COL.rehaut, metalness: 0.9, roughness: 0.5 });
   // Grain without a direction: the hollows of the bezel's teeth, the crown's end face, the floor of the clasp's plaque.

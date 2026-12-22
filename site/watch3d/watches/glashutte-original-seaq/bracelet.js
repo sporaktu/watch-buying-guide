@@ -4,7 +4,7 @@
 //
 // Lengths are mm. A link is drawn in its own frame: y along the band from its pin, z away from the wrist, x across.
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, roundPoly, rng } from '../../kit/geo.js';
+import { BRUSH_TILE, roundPoly, polyArea, rng } from '../../kit/geo.js';
 import { normals2, occl, placed, polyGap } from '../../kit/link.js';
 import { BAND, solveBand, widthsAt, outerStart, outerBow, centreBow } from './band.js';
 import { D, lugTop, underLugTop } from './dims.js';
@@ -45,6 +45,7 @@ export class Soup {
 const SHARP = Math.cos(32 * Math.PI / 180);
 /** Edge normals of a closed outline (anticlockwise, outward): smooth round a curve, each face its own at a corner. */
 function rim(poly) {
+  if (polyArea(poly) < 0) throw new Error('an outline runs clockwise, which would turn its part inside out');
   const n = poly.length, face = poly.map((p, i) => {
     const q = poly[(i + 1) % n], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1e-9;
     return [(q[1] - p[1]) / l, -(q[0] - p[0]) / l];
@@ -150,11 +151,11 @@ export function plate(T, { face, side = face, edge = side }, outline, holes, z0,
 
 /**
  * A side profile [y, z] (anticlockwise seen from +x) drawn across from x0 to x1. prof may be a function of x. The long
- * edges are rounded by r0 and r1. skin(i): the finish of the face from point i to the next, or null to leave it open;
+ * edges are rounded by r0 and r1. exact[i], where given, is the true normal at point i. skin(i): the finish of the face from point i to the next, or null to leave it open;
  * grey(i): how much light reaches point i; end0, end1: finish of the two side faces, with their greys. The grain is
  * holes1: loops cut out of the face at x1. The grain is measured from point `from`, which must lie at the same place for every x or the brushing shears.
  */
-export function bar(T, prof, x0, x1, { r0 = 0, r1 = r0, n = 3, nx = 1, skin, grey = () => 1, end0 = null, end1 = null, grey0 = () => 1, grey1 = grey0, holes1 = [], du = 0, dv = 0, from = 0 }) {
+export function bar(T, prof, x0, x1, { r0 = 0, r1 = r0, n = 3, nx = 1, skin, grey = () => 1, end0 = null, end1 = null, grey0 = () => 1, grey1 = grey0, holes1 = [], exact = [], du = 0, dv = 0, from = 0 }) {
   const P = typeof prof === 'function' ? prof : () => prof, cols = [];
   const round = (r, side, k) => { const a = Math.PI / 2 * k / n; return { x: side < 0 ? x0 + r * (1 - Math.sin(a)) : x1 - r * (1 - Math.sin(a)), d: r * (1 - Math.cos(a)), s: side * Math.sin(a), c: Math.cos(a) }; };
   if (r0 > 0) for (let k = n; k > 0; k--) cols.push(round(r0, -1, k));
@@ -163,6 +164,7 @@ export function bar(T, prof, x0, x1, { r0 = 0, r1 = r0, n = 3, nx = 1, skin, gre
   const grid = cols.map(c => {
     const q = P(c.x), R = rim(q), run = [0];
     q.forEach((a, i) => { const b = q[(i + 1) % q.length]; run.push(run[i] + Math.hypot(b[0] - a[0], b[1] - a[1])); });
+    exact.forEach((n, i) => { if (n) R[i] = { ...R[i], before: n, after: n }; });
     return { c, q: inset(q, R, c.d), R, run: run.map(l => l - run[from]) };
   });
   const count = grid[0].q.length;
@@ -211,15 +213,15 @@ export function meshes(name, list) {
 
 /** Side profile of a link: a bowed bar of radius r about its own centreline, with full round ends at uA and uB. */
 function capsule(bow, uA, uB, r, nb, nr, gap) {
-  const lean = (u) => Math.atan((bow(u + 1e-3) - bow(u - 1e-3)) / 2e-3), prof = [], part = [], tip = [];
-  const push = (u, a, kind, t) => { prof.push([u + r * Math.cos(a), bow(u) + r * Math.sin(a)]); part.push(kind); tip.push(t); };
+  const lean = (u) => Math.atan((bow(u + 1e-3) - bow(u - 1e-3)) / 2e-3), prof = [], part = [], tip = [], exact = [];
+  const push = (u, a, kind, t) => { exact.push([Math.cos(a), Math.sin(a)]); prof.push([u + r * Math.cos(a), bow(u) + r * Math.sin(a)]); part.push(kind); tip.push(t); };
   const H = Math.PI / 2;
   for (let i = 0; i < nb; i++) { const u = uA + (uB - uA) * i / nb; push(u, lean(u) - H, 'under', H); }
   for (let i = 0; i < nr; i++) { const t = -H + Math.PI * i / nr; push(uB, lean(uB) + t, 'far', t); }
   for (let i = 0; i < nb; i++) { const u = uB + (uA - uB) * i / nb; push(u, lean(u) + H, 'top', H); }
   for (let i = 0; i < nr; i++) { const t = -H + Math.PI * i / nr; push(uA, lean(uA) + Math.PI + t, 'near', -t); }
   // light reaches down between two round ends less and less toward the place where they all but touch
-  return { prof, part, nb, nr, grey: tip.map(t => occl(gap + 2 * r * (1 - Math.cos(t)))) };
+  return { prof, part, exact, nb, nr, grey: tip.map(t => occl(gap + 2 * r * (1 - Math.cos(t)))) };
 }
 
 /** The first outer link: its top runs on over the spring bar to the end link's lip, where it dips with a small round. */
@@ -230,7 +232,7 @@ function firstLink(C, bow, r) {
   for (let i = 1; i <= 7; i++) { const a = Math.PI / 2 * i / 7; add(u0 + c - c * Math.sin(a), bow(u0 + c) + r - c + c * Math.cos(a), 1 - 0.7 * i / 7); }
   add(u0, 0.75, 0.2); add(0.12, 0.62, 0.2);
   C.prof.forEach((p, i) => { if (i > keep && p[1] < 0.1) add(p[0], p[1], C.grey[i]); });
-  return { ...C, prof, part, grey };
+  return { ...C, prof, part, grey, exact: C.exact.slice(0, keep) };
 }
 
 const EDGE = 0.13;                 // rounding of the long edges: a thin bright line in the pictures, no chamfer
@@ -272,17 +274,15 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
     const under = (i) => C.part[i] === 'under';
     // on the wrist side the satin runs a little way up both round ends
     const low = (i) => { const p = C.prof[i], q = C.prof[(i + 1) % C.prof.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); return -(q[0] - p[0]) / l < -0.25; };
-    bar(T, prof, x0, x1, { r0: e, r1: e, nx, skin: (i) => (under(i) && !open ? null : low(i) ? S.brushed : top), grey: (i) => C.grey[i],
+    bar(T, prof, x0, x1, { r0: e, r1: e, nx, exact: C.exact, skin: (i) => (under(i) && !open ? null : low(i) ? S.brushed : top), grey: (i) => C.grey[i],
       end0: S.brushed, end1: S.brushed, grey0: side0 ? lit : hair, grey1: side1 ? lit : hair, du, dv });
     if (open) return;
     // the two rounded edges of the wrist side, then the face between them
-    for (const [a, b, r0, r1] of [[x0, x0 + e, e, 0], [x1 - e, x1, 0, e]]) bar(T, prof, a, b, { r0, r1, skin: (i) => (under(i) ? S.brushed : null), du, dv });
+    for (const [a, b, r0, r1] of [[x0, x0 + e, e, 0], [x1 - e, x1, 0, e]]) bar(T, prof, a, b, { r0, r1, exact: C.exact, skin: (i) => (under(i) ? S.brushed : null), du, dv });
     const uA = C.prof[0][0], uB = C.prof[C.nb][0], cuts = C.prof.slice(1, C.nb).map(p => p[0]);
-    const f = (y) => { const k = Math.min(C.nb - 1, Math.max(0, C.prof.findIndex((p, i) => i < C.nb && y < C.prof[i + 1][0]))), a = C.prof[k < 0 ? 0 : k], b = C.prof[(k < 0 ? 0 : k) + 1];
-      return a[1] + (b[1] - a[1]) * (y - a[0]) / (b[0] - a[0]); };
     const smooth = (y) => bow(y) - t;
     const holes = screws.map(([x, u]) => circle(x, u, 1.075));
-    sheet(T, S.brushed, [[x0 + e, uA], [x1 - e, uA], [x1 - e, uB], [x0 + e, uB]], holes, (y) => (y < uA + 0.05 || y > uB - 0.05 ? f(y) : smooth(y)), { up: -1, cuts, du, dv });
+    sheet(T, S.brushed, [[x0 + e, uA], [x1 - e, uA], [x1 - e, uB], [x0 + e, uB]], holes, smooth, { up: -1, cuts, du, dv });
     for (const [x, u] of screws) {
       wall(T, S.brushed, circle(x, u, 1.075), [[{ d: 0, z: smooth(u) + 0.36, a: 0 }, { d: 0, z: smooth(u) - 0.01, a: 0 }]], { hole: true, up: -1, grey: () => 0.2 });
       screw(T, S, x, u, smooth(u), -1, { turn: (rnd() - 0.5) * 0.14 });
@@ -376,7 +376,7 @@ export function buildBracelet({ M = {}, F = {}, report } = {}) {
       // over the spring bar, so that it does not glint up through the hairline under the lip
       const [c0, c1] = x(xc + 0.2, xo - 0.2);
       bar(T1, box(s0 - 0.7, 0.2, 0.98, 1.14), c0, c1, dark);
-      const [n0, n1] = x(xc - 0.3, D.lugGap / 2 + 0.2);
+      const [n0, n1] = x(xc - 0.3, xo - 0.12);
       bar(T1, box(s0 + 0.5, t + 0.4, 0.05, 0.6), n0, n1, dark);
     }
     // between the centre part and the first centre link

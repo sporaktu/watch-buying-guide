@@ -10,10 +10,16 @@ import { COL } from './finish.js';
 
 // NOT IN DIMS: on press-timew-blue-side-crown-04 the polished step ring under the teeth reaches down to z 4.18 (dims 4.58).
 const STEP_Z = 4.18;
-// Shapes of the toothed ring, from press-abtw-blue-bezel-H and the maker's renders.
-const HOLLOW_R = 0.45;            // radius of a hollow; with the depth in dims.js it leaves ridges 0.18 wide
-const RIM_R = 19.26, RIM_Z = 6.36, RIM_OUT_Z = 6.16;   // the polished shoulder, from beside the insert down to the ridges
-const LIP = 0.1;                  // the insert's rounded outer edge
+// NOT IN DIMS: on press-mono-review-14, unwrapped and scaled by the ridges' tips (r 19.75), the hollows' floor is at
+// r 19.51 (dims toothRootR 19.45) and the ceramic ends at 19.25 (dims insertR1 19.2) after a dark rounded lip that
+// starts at 18.88. The whole scale sits 0.6 % further in than the research file's figures, which SCALE_K corrects.
+const ROOT_R = 19.51, HOLLOW_R = 0.5;    // this depth and radius leave ridges about 0.18 wide, as on press-abtw-blue-bezel-H
+const RIM_R = 19.28, RIM_Z = 6.34, RIM_OUT_Z = 6.06;   // the polished shoulder, from beside the insert down to the ridges
+const FOOT = 0.12;                       // the ridges' lower ends are cut back by this much
+const INSERT_R = 19.25, LIP_R = 18.88, LIP_DROP = 0.24;
+const SCALE_K = 0.994;
+
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
   const m = new THREE.Mesh(geo, mat);
@@ -23,29 +29,32 @@ function part(geo, mat, name, { cast = true, receive = true } = {}) {
 }
 
 /** Height of the insert's face: a cone rising inward, very slightly domed. */
-const LIP_R = D.insertR1 - LIP, LIP_Z = D.insertZ1 + 0.08, TOP_R = D.insertR0 + 0.08;
+const LIP_Z = 6.53, TOP_R = 16.42;
 const insertZ = (r) => { const t = (LIP_R - r) / (LIP_R - TOP_R); return LIP_Z + (D.insertZ0 - LIP_Z) * t + 0.05 * t * (1 - t); };
 const insertSlope = (r) => (insertZ(r + 0.01) - insertZ(r - 0.01)) / 0.02;
 
 /** The toothed ring: { polished, grained }. */
 function teeth() {
-  const n = D.bezelTeeth, R = D.toothR, axis = D.toothRootR + HOLLOW_R, pitch = TAU / n;
+  const n = D.bezelTeeth, R = D.toothR, axis = ROOT_R + HOLLOW_R, pitch = TAU / n;
   // half the angle a hollow takes at the ridges' radius
   const half = Math.acos((R * R + axis * axis - HOLLOW_R * HOLLOW_R) / (2 * R * axis));
   const shoulderZ = (r) => RIM_Z + (RIM_OUT_Z - RIM_Z) * ((r - RIM_R) / (R - RIM_R)) ** 1.5;
+  const footZ = (r) => D.toothZ0 + FOOT * clamp01((r - ROOT_R) / (R - ROOT_R));
   const hollow = (a) => axis * Math.cos(a) - Math.sqrt(Math.max(0, HOLLOW_R ** 2 - (axis * Math.sin(a)) ** 2));
-  const nh = 10, nl = 4, grain = [], ridge = [], rim = [];
+  const nh = 10, nl = 6, DOME = 0.03, grain = [], ridge = [], rim = [];
   for (let k = 0; k < n; k++) {
     const mid = k * pitch;
     const cut = [], land = [];
-    for (let i = 0; i <= nh; i++) { const u = -Math.cos(Math.PI * i / nh), a = half * u; cut.push([mid + a, Math.min(R, hollow(a))]); }
+    for (let i = 0; i <= nh; i++) { const u = -Math.cos(Math.PI * i / nh), a = half * u; cut.push([mid + a, Math.min(R - DOME, hollow(a))]); }
     // the ridge is a little domed across, so each one carries its own line of light
-    for (let i = 0; i <= nl; i++) { const t = i / nl; land.push([mid + half + (pitch - 2 * half) * t, R + 0.02 * 4 * t * (1 - t) - 0.02]); }
-    land[0][1] = land[nl][1] = cut[0][1] = cut[nh][1] = R - 0.02;
-    const wall = (pts) => gridGeo(2, pts.length, (i, j, o) => {
-      const [a, r] = pts[j]; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = i ? shoulderZ(r) : D.toothZ0;
-    }, (i, j, o) => { o[0] = i ? 1 : 0; o[1] = j / pts.length; }, { flip: true });
-    grain.push(wall(cut)); ridge.push(wall(land));
+    for (let i = 0; i <= nl; i++) { const t = i / nl; land.push([mid + half + (pitch - 2 * half) * t, R - DOME + DOME * 4 * t * (1 - t)]); }
+    land[0][1] = land[nl][1] = cut[0][1] = cut[nh][1] = R - DOME;
+    const wall = (pts, color) => gridGeo(2, pts.length, (i, j, o) => {
+      const [a, r] = pts[j]; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = i ? shoulderZ(r) : footZ(r);
+    }, (i, j, o) => { o[0] = i ? 1 : 0; o[1] = j / pts.length; }, { flip: true, color });
+    // the hollows see mostly each other: matt and darker than the ridges, darkest low down
+    grain.push(wall(cut, (i, j, o) => { o[0] = o[1] = o[2] = (i ? 0.62 : 0.36) + 0.12 * Math.abs(2 * j / nh - 1); }));
+    ridge.push(wall(land));
     rim.push(...cut.slice(0, nh), ...land.slice(0, nl));
   }
   const m = rim.length, rows = 5;
@@ -59,8 +68,9 @@ function teeth() {
     const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y), k = (shoulderZ(r + 0.005) - shoulderZ(Math.max(RIM_R, r - 0.005))) / 0.01, l = Math.hypot(k, 1);
     N.setXYZ(i, -k * x / r / l, -k * y / r / l, 1 / l);
   }
-  const under = gridGeo(2, m, (i, j, o) => {
-    const [a, re] = rim[j], r = i ? re : D.stepR - 0.2; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = D.toothZ0;
+  const under = gridGeo(4, m, (i, j, o) => {
+    const [a, re] = rim[j], r = i === 0 ? D.stepR - 0.2 : i === 1 ? ROOT_R - 0.02 : i === 2 ? ROOT_R - 0.01 : re;
+    o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = footZ(r);
   }, (i, j, o) => { o[0] = j / m; o[1] = i; }, { closedJ: true, flip: true });
   return { polished: merge([...ridge, top, under]), grained: merge(grain) };
 }
@@ -73,7 +83,7 @@ function lay(outline, holes, deg, lift, out) {
   for (const h of hs) if (!THREE.ShapeUtils.isClockWise(h)) h.reverse();
   const all = [...shape, ...hs.flat()], s = Math.sin(deg * DEG), c = Math.cos(deg * DEG);
   const put = (q) => {
-    const x = q.x * c + q.y * s, y = -q.x * s + q.y * c, r = Math.hypot(x, y), k = insertSlope(r), l = Math.hypot(k, 1);
+    const x = SCALE_K * (q.x * c + q.y * s), y = SCALE_K * (-q.x * s + q.y * c), r = Math.hypot(x, y), k = insertSlope(r), l = Math.hypot(k, 1);
     out.P.push(x, y, insertZ(r) + lift); out.N.push(-k * x / r / l, -k * y / r / l, 1 / l);
   };
   const split = (a, b, d) => {
@@ -115,7 +125,7 @@ function scale() {
     if (m % 10 === 5) lay(box(-0.26, 0.26, 16.65, 18.95, 0.04), [], deg, lift, out);
     else if (m % 10 === 0) {
       const d = m / 10, dx = d === 1 ? -0.33 : 0;
-      lay(roundPoly(TENS[d], 0.05, 3), d === 4 ? [roundPoly(FOUR_HOLE, 0.03, 2)] : [], deg, lift, out);
+      lay(roundPoly(TENS[d], 0.1, 4), d === 4 ? [roundPoly(FOUR_HOLE, 0.03, 2)] : [], deg, lift, out);
       lay(box(0.23 + dx, 1.68 + dx, 17.35, 18.9, 0.25), [box(0.6 + dx, 1.31 + dx, 17.7, 18.56, 0.05)], deg, lift, out);
       // NOT IN DIMS: this mark measures 0.65 x 0.49, not a square; the dots below 0.50 across at r 16.88, not 0.45 at 16.9.
       lay(box(-0.325, 0.325, 16.68, 17.17, 0.04), [], deg, lift, out);
@@ -128,7 +138,7 @@ function scale() {
 function triangle() {
   const poly = roundPoly([[-1.175, 18.8], [0, 16.7], [1.175, 18.8]], 0.09, 4), out = { P: [], N: [] }, lift = 0.05;
   lay(poly, [], 0, lift, out);
-  const at = (q, h) => [q[0], q[1], insertZ(Math.hypot(q[0], q[1])) + h];
+  const at = (q, h) => { const x = SCALE_K * q[0], y = SCALE_K * q[1]; return [x, y, insertZ(Math.hypot(x, y)) + h]; };
   poly.forEach((a, i) => {
     const b = poly[(i + 1) % poly.length], nx = b[1] - a[1], ny = a[0] - b[0], l = Math.hypot(nx, ny);
     const A = at(a, -0.02), B = at(b, -0.02), C = at(b, lift), E = at(a, lift);
@@ -158,12 +168,31 @@ function glint(blend, tint, line, graze) {
   return m;
 }
 
+/** A thin grey-blue veil that thickens where the glass is seen edge on. */
+function glassBody(floor, gain) {
+  return new THREE.ShaderMaterial({
+    name: 'crystal body',
+    uniforms: { tint: { value: new THREE.Color(0x71808c) }, lo: { value: floor }, gain: { value: gain } },
+    vertexShader: `varying vec3 vN; varying vec3 vV;
+      void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `uniform vec3 tint; uniform float lo; uniform float gain; varying vec3 vN; varying vec3 vV;
+      void main() {
+        float f = 1.0 - abs(dot(normalize(vN), normalize(vV)));
+        gl_FragColor = vec4(tint, lo + gain * f * f);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+  });
+}
+
 /** The fixed box crystal. */
 function crystal(M) {
-  const R = D.glassR, r = 0.36, foot = D.gasketZ - 0.12, crest = D.glassWallZ + r;
+  // NOT IN DIMS: the shoulder is a wide round one on press-timew-blue-side-crown-04, so the upright wall stops at z 8.3
+  // (dims glassWallZ 8.45).
+  const R = D.glassR, r = 0.56, wallZ = 8.3, foot = D.gasketZ - 0.12, body = 0.02;
   const g = new THREE.Group();
   g.name = 'crystal';
-  const shoulder = arc(R - r, D.glassWallZ, r, 0, Math.PI / 2 - 0.057, 12);
+  const shoulder = arc(R - r, wallZ, r, 0, Math.PI / 2 - 0.05, 14);
   const [rs, zs] = shoulder[shoulder.length - 1], dome = [];
   for (let i = 0; i <= 24; i++) { const t = 1 - i / 24; dome.push([rs * t, D.glassTop - (D.glassTop - zs) * t * t]); }
   // Low reflection: the coated glass must not lay a grey veil over the blue dial.
@@ -171,14 +200,15 @@ function crystal(M) {
   face.specularIntensity = 0.045; inner.specularIntensity = 0.016; wall.specularIntensity = 0.14;
   const add = (geo, mat, name, order) => { const m = part(geo, mat, name, { cast: false, receive: false }); m.renderOrder = order; g.add(m); };
   add(lathe([dome], { segs: 240 }), face, 'crystal dome', 20);
-  add(lathe([[[R, foot], [R, D.glassWallZ], ...shoulder.slice(1)]], { segs: 240 }), wall, 'crystal wall', 21);
+  add(lathe([[[R, foot], [R, wallZ], ...shoulder.slice(1)]], { segs: 240 }), wall, 'crystal wall', 21);
   const Ri = R - 0.75, under = [[Ri, foot + 0.05], ...arc(Ri - 0.4, D.glassUnder - 0.55, 0.4, 0, Math.PI / 2 - 0.05, 8)], last = under[under.length - 1];
   for (let i = 1; i <= 12; i++) { const t = 1 - i / 12; under.push([last[0] * t, D.glassUnder - (D.glassUnder - last[1]) * t * t]); }
   add(lathe([under], { segs: 200 }), inner, 'crystal underside', 19);
   // uv.y runs 0..1 over the shoulder here, so tile is the arc's own length
-  const lit = arc(R - r, D.glassWallZ, r + 0.004, 0.1, Math.PI / 2 - 0.08, 14);
+  const lit = arc(R - r, wallZ, r + 0.004, 0.1, Math.PI / 2 - 0.08, 14);
   add(lathe([lit], { segs: 240, tile: (r + 0.004) * (Math.PI / 2 - 0.18) }), glint(M.crystal, 0xc4d6e6, 0.34, 0.3), 'crystal shoulder', 22);
-  void crest;
+  // The glass's own body, so that the box's upright wall shows against the pale page as well as over the dial.
+  add(lathe([[[R - body, D.gasketZ], [R - body, wallZ], ...arc(R - r, wallZ, r - body, 0.1, Math.PI / 2 - 0.06, 8)]], { segs: 240 }), glassBody(0.05, 0.34), 'crystal body', 18);
   return g;
 }
 
@@ -198,20 +228,25 @@ export async function buildBezel({ M, F, report }) {
     [[D.stepR, STEP_Z + 0.06], [D.stepR, D.toothZ0 + 0.1]],
   ], { segs: 240 });
   const seat = lathe([[[RIM_R, RIM_Z], [RIM_R, RIM_Z - 0.5]]], { segs: 240 });    // the ring's inner wall, beside the insert
+  const hollows = F.grain.clone();
+  hollows.vertexColors = true;
   const ceramic = F.ceramic.clone();
   ceramic.color.setHex(COL.insert);
   const face = [];
   for (let i = 0; i <= 16; i++) { const r = LIP_R + (TOP_R - LIP_R) * (i / 16); face.push([r, insertZ(r)]); }
-  const lean = Math.atan(-insertSlope(LIP_R));
-  const lip = arc(LIP_R - LIP * Math.sin(lean), LIP_Z - LIP * Math.cos(lean), LIP, 0, Math.PI / 2 - lean, 8);
-  const dx = D.insertR1 - lip[0][0];
+  // The lip: a quarter turn from the face's own slope to upright, wider than it is deep.
+  const lean = Math.atan(-insertSlope(LIP_R)), a0 = Math.PI / 2 - lean, lip = [];
+  for (let i = 0; i <= 12; i++) {
+    const a = a0 * (i / 12), w = (Math.cos(a) - Math.cos(a0)) / (1 - Math.cos(a0)), h = (Math.sin(a0) - Math.sin(a)) / Math.sin(a0);
+    lip.push([LIP_R + (INSERT_R - LIP_R) * w, LIP_Z - LIP_DROP * h]);
+  }
+  const edge = (t) => [TOP_R - (TOP_R - D.insertR0) * Math.sin(t), D.insertZ0 - 0.12 * (1 - Math.cos(t))];
   const insert = lathe([
-    [[D.insertR1, D.insertZ1 - 0.3], ...lip.map(([r, z], i) => [r + dx * (1 - i / 8), z]), ...face.slice(1),
-      [D.insertR0 + 0.03, D.insertZ0 - 0.02], [D.insertR0, D.insertZ0 - 0.08], [D.insertR0, D.insertZ0 - 0.4]],
+    [[INSERT_R, LIP_Z - LIP_DROP - 0.25], ...lip, ...face.slice(1), edge(0.5), edge(1), edge(1.5), [D.insertR0, D.insertZ0 - 0.4]],
   ], { segs: 300 });
   ring.add(
     part(T.polished, M.polished, 'bezel ridges and shoulder'),
-    part(T.grained, F.grain, 'bezel hollows'),
+    part(T.grained, hollows, 'bezel hollows'),
     part(merge([step, seat]), M.polished, 'bezel step ring'),
     part(insert, ceramic, 'bezel insert'),
     part(scale(), F.print, 'bezel scale', { cast: false }),
@@ -221,13 +256,13 @@ export async function buildBezel({ M, F, report }) {
   group.add(ring, part(gasket, M.gasket, 'crystal gasket', { cast: false }), crystal(M));
 
   const figures = {
-    teeth: D.bezelTeeth, across: 2 * D.toothR, ridgeWidth: +(TAU * D.toothR / D.bezelTeeth - 2 * Math.sqrt(2 * HOLLOW_R * (D.toothR - D.toothRootR) - (D.toothR - D.toothRootR) ** 2)).toFixed(2),
+    teeth: D.bezelTeeth, across: 2 * D.toothR, ridgeWidth: +(TAU * D.toothR / D.bezelTeeth - 2 * Math.sqrt(2 * HOLLOW_R * (D.toothR - ROOT_R) - (D.toothR - ROOT_R) ** 2)).toFixed(2),
     insertSlopeDeg: +(Math.atan((D.insertZ0 - LIP_Z) / (LIP_R - TOP_R)) / DEG).toFixed(1), crystalProud: +(D.glassTop - D.insertZ0).toFixed(2), triangles: triangles(group),
   };
   if (report) report.bezel = figures;
   const warn = (ok, text) => { if (!ok && report) report.warnings.push(`bezel: ${text}`); };
   warn(figures.ridgeWidth >= 0.12 && figures.ridgeWidth <= 0.3, `the ridges between the hollows are ${figures.ridgeWidth} wide, not about 0.18`);
-  warn(LIP_Z > RIM_Z, 'the insert does not stand above the toothed ring');
+  warn(LIP_Z - LIP_DROP < RIM_Z && LIP_Z > RIM_Z, 'the insert does not stand above the toothed ring');
   warn(STEP_Z > 4.05 + 0.1, 'the step ring reaches the case');
   warn(D.gasketZ > D.rehautZ + 0.05, 'the gasket is not above the rehaut');
   return { group, ring };

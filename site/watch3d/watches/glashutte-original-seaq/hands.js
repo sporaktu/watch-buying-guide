@@ -12,6 +12,7 @@ const DEG = Math.PI / 180;
 const BEAT = 8;                  // 28,800 half-swings an hour: the seconds hand steps eight times a second
 const MIN_AIR = 0.05;            // least air between two parts that pass each other
 const SUNK = 0.04;               // the filling lies this far under the blade's face
+const LIP = 0.035;               // the bevel of the metal round a filling: the fine line seen there on the pictures
 
 // Widths measured along each hand on three straightened front pictures. `half` is half a width; the rest are distances
 // from the pivot.
@@ -99,32 +100,42 @@ function secondsOutline(s) {
   return mirror(right);
 }
 
+/** The seconds hand's half width near y: leaf, hub, luminous disc, or the needle between them. */
+function secondsWide(y) {
+  const { hub, half, disc, leaf } = SECONDS;
+  if (y < -leaf.root) return leaf.half;
+  if (Math.abs(y) < hub) return hub;
+  return Math.abs(y - disc.at) < disc.r + 0.05 ? disc.r : half;
+}
+
 const baton = (f) => [[-f.half, f.from, 0.05], [f.half, f.from, 0.05], [f.half, f.shoulder, 0.05], [0, f.tip, 0.04], [-f.half, f.shoulder, 0.05]];
 const triangle = (f) => [[-f.half, f.from, 0.05], [f.half, f.from, 0.05], [0, f.tip, 0.05]];
 const circle = (cy, r, n = 48) => Array.from({ length: n }, (_, i) => [r * Math.cos(i / n * 360 * DEG), cy + r * Math.sin(i / n * 360 * DEG)]);
 
 // ---------------------------------------------------------------- metal
-/** A flat polished face seen straight on mirrors only the dark behind the viewer; its normals lean out to either side. */
-function leanTops(g, tilt) {
+/** A flat polished face seen straight on mirrors only the dark behind the viewer, so its normals lean out to either side:
+    evenly with the distance from the hand's middle line, or the triangles of the face would show. `wide(y)` is the half
+    width at which the lean is full. */
+function leanTops(g, tilt, wide) {
   const p = g.attributes.position, n = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
     if (n.getZ(i) < 0.9) continue;
-    const x = Math.max(-1, Math.min(1, p.getX(i) / 0.1)) * tilt, y = -0.14, l = Math.hypot(x, y, 1);
+    const x = p.getX(i) / wide(p.getY(i)) * tilt, y = -0.14, l = Math.hypot(x, y, 1);
     n.setXYZ(i, x / l, y / l, 1 / l);
   }
   return g;
 }
 
 /** One blade: the metal with its fields cut in, and the white filling a little under its face. */
-function blade(loop, fields, spec, bevel, tilt) {
+function blade(loop, fields, spec, bevel, tilt, wide = () => spec.half) {
   const metal = mesher(), glow = mesher(), z1 = spec.z, z0 = z1 - spec.thick;
   const edge = outline(expand(loop)), holes = fields.map((f) => outline([...f].reverse()));
   metal.sweep(edge, [[0, z0], [0, z1 - bevel], [bevel * 0.35, z1 - bevel * 0.35, true], [bevel, z1]]);
-  for (const h of holes) metal.sweep(h, [[0, z1 - SUNK - 0.03], [0, z1 - 0.012], [0.012, z1]]);
-  metal.cap([{ at: () => edge.at(bevel) }, ...holes.map((h) => ({ at: () => h.at(0.012) }))], 0, z1);
+  for (const h of holes) metal.sweep(h, [[0, z1 - SUNK - 0.03], [0, z1 - LIP], [LIP, z1]]);
+  metal.cap([{ at: () => edge.at(bevel) }, ...holes.map((h) => ({ at: () => h.at(LIP) }))], 0, z1);
   metal.cap([edge], 0, z0, true);
   for (const f of fields) glow.cap([outline(f)], -0.01, z1 - SUNK);
-  return { metal: leanTops(metal.geometry(), tilt), glow: glow.geometry(), area: signedArea(loop) };
+  return { metal: leanTops(metal.geometry(), tilt, wide), glow: glow.geometry(), area: signedArea(loop) };
 }
 
 const pipe = ([r, z0, z1]) => lathe([[[r, z0], [r, z1]]], { segs: 48 });
@@ -160,7 +171,7 @@ export async function buildHands({ F, report }) {
   };
   const hour = hand('hour', blade(hourOutline(HOUR), [baton(HOUR.fill)], HOUR, 0.06, 0.2), [pipe(PIPE.hour)]);
   const minute = hand('minute', blade(minuteOutline(MINUTE), [baton(MINUTE.fill), triangle(MINUTE.headFill)], MINUTE, 0.055, 0.2), [pipe(PIPE.minute)]);
-  const seconds = hand('seconds', blade(secondsOutline(SECONDS), [circle(SECONDS.disc.at, SECONDS.disc.fill)], SECONDS, 0.035, 0.24), [pipe(PIPE.seconds), pivotRing()]);
+  const seconds = hand('seconds', blade(secondsOutline(SECONDS), [circle(SECONDS.disc.at, SECONDS.disc.fill)], SECONDS, 0.035, 0.24, secondsWide), [pipe(PIPE.seconds), pivotRing()]);
   mesh(seconds, new THREE.CircleGeometry(PIVOT.hole + 0.02, 32).translate(0, 0, PIVOT.floor), F.shadow, 'pivot hole', false);
 
   const round = (v) => Math.round(v * 1e4) / 1e4;

@@ -26,7 +26,7 @@ const SUNRAY = { anisotropy: 0.7, rays: 42000, bump: 0.03, lean: [[1440, 3], [28
 const TONE = [[0, COL.dialCentre], [0.25, 0x1b426b], [0.62, COL.dialMid], [0.86, 0x0f2b4a], [1, COL.dialEdge]];
 // The page's studio is bright and lifts a blue that is painted as it should look; it is painted this much darker (in
 // linear light) and a touch less saturated, so that the dial comes out as deep as on the maker's picture.
-const DEEP = { scale: 0.6, grey: 0.06 };
+const DEEP = { scale: 0.66, grey: 0.07 };
 
 const HIGH = D.markerTop - D.dialZ;
 const RIM = 0.19;                // polished rim of the applied markers, measured on the front pictures
@@ -73,7 +73,7 @@ function canvasTexture(canvas, aniso, srgb = true) {
 }
 
 /** Which way the brushing runs at each point of the dial. */
-function sunrayMap(size = 2048) {
+function sunrayMap(aniso, size = 2048) {
   const r = rng(11), TABLE = 1440 * 4;   // a quarter of a degree, in four steps
   const lean = new Float32Array(TABLE);
   for (const [cells, amount] of SUNRAY.lean) {
@@ -95,15 +95,16 @@ function sunrayMap(size = 2048) {
     }
   }
   const t = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearFilter;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.anisotropy = aniso;   // seen from the side, unfiltered rays would crawl
   t.needsUpdate = true;
   return t;
 }
 
 // ---------------------------------------------------------------- the painter
-// Surface palette: red is height, green roughness, blue metal.
+// Surface palette: red is height, green roughness (under the finish's own, so the wedges stand out), blue metal.
 const COLOUR = { ink: hex(COL.print), rayLight: '#5f8dbb', rayDark: '#02101f', rayAlpha: 0.55 };
-const SURFACE = { base: 'rgb(128,100,255)', ink: 'rgb(150,255,0)', rayLight: 'rgb(255,255,255)', rayDark: 'rgb(0,255,255)', rayAlpha: 1.6 };
+const SURFACE = { base: 'rgb(128,175,255)', ink: 'rgb(150,255,0)', rayLight: 'rgb(255,255,255)', rayDark: 'rgb(0,255,255)', rayAlpha: 1.6 };
 
 function paintGround(x, pal) {
   if (pal.base) x.fillStyle = pal.base;
@@ -225,7 +226,31 @@ function plateGeo(window) {
 
 // The wall is steep, so its true normals mirror the page's empty foreground and go black from the front. They are
 // leaned back toward the viewer, more at the top, which gives the soft grey fall of the real ring.
-const LEAN = [50 * DEG, 66 * DEG];
+const LEAN = [74 * DEG, 82 * DEG];
+// What the satin wall picks up from the dial: blue at its foot, gone by a third of its height, and a soft upright image
+// of each five-minute rectangle and, fainter, of each minute mark. Painted, since the page has no true reflections;
+// it is a plain colour map, so nothing of it glows at night.
+const MIRROR = { foot: 0x0b1c2f, blue: 0.36, image: 0xa6abb0, tall: 0.66, rect: 0.8, tick: 0.5, soft: 0.06 };
+function rehautCanvas(grey) {
+  const { c, x } = softCanvas(4096, 128), W = c.width, H = c.height;   // u runs clockwise from 12, the foot is at the bottom
+  const base = x.createLinearGradient(0, H, 0, 0);
+  base.addColorStop(0, hex(MIRROR.foot)); base.addColorStop(MIRROR.blue * 0.45, hex(new THREE.Color(MIRROR.foot).lerp(grey, 0.45).getHex()));
+  base.addColorStop(MIRROR.blue, `#${grey.getHexString()}`); base.addColorStop(1, `#${grey.getHexString()}`);
+  x.fillStyle = base; x.fillRect(0, 0, W, H);
+  const [r, g, b] = [16, 8, 0].map((n) => (MIRROR.image >> n) & 255);
+  const px = W / (TAU * D.dialR);   // pixels to the millimetre along the foot
+  for (let i = 0; i < 60; i++) {
+    const five = i % 5 === 0, half = (five ? RECT.w * D.dialR / ((D.trackR0 + D.trackR1) / 2) : TICK_W) * px / 2;
+    // three widths over one another make a soft edge; the one at 12 is drawn at both ends of the strip
+    for (const at of i ? [i / 60 * W] : [0, W]) for (const k of [-1, 0, 1]) {
+      const w = half + k * MIRROR.soft * px, a = (five ? MIRROR.rect : MIRROR.tick) / 3;
+      const fade = x.createLinearGradient(0, H, 0, H * (1 - MIRROR.tall));
+      fade.addColorStop(0, `rgba(${r},${g},${b},${a * 0.8})`); fade.addColorStop(0.55, `rgba(${r},${g},${b},${a})`); fade.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = fade; x.fillRect(at - w, 0, 2 * w, H);
+    }
+  }
+  return c;
+}
 function rehautGeo(segs = 240, bands = 4) {
   const pos = [], nor = [], uv = [], idx = [];
   const foot = 0.1, slope = (D.rehautR - D.dialR) / (D.rehautZ - D.dialZ);
@@ -240,7 +265,7 @@ function rehautGeo(segs = 240, bands = 4) {
     rows.forEach(([r, z, e], j) => {
       pos.push(r * s, r * c, z);
       nor.push(-s * Math.cos(e), -c * Math.cos(e), Math.sin(e));
-      uv.push(i / segs * 12, j / rows.length);
+      uv.push(i / segs, Math.max(0, Math.min(1, (z - D.dialZ) / (D.rehautZ - D.dialZ))));
     });
   }
   const n = rows.length;
@@ -267,7 +292,7 @@ export async function buildDial({ M, F, renderer, report }) {
     return { ...s, k, ticks: paintPrint(s.x, pal) };
   };
   const colour = paint(size, COLOUR), surface = paint(size / 2, SURFACE);
-  const map = canvasTexture(colour.c, M.maxAniso), surf = canvasTexture(surface.c, M.maxAniso, false), rayMap = sunrayMap();
+  const map = canvasTexture(colour.c, M.maxAniso), surf = canvasTexture(surface.c, M.maxAniso, false), rayMap = sunrayMap(M.maxAniso);
   const painted = performance.now() - started;
 
   const lacquer = F.dial.clone();   // colour, metalness and roughness stay the finish's own; the maps only shape them
@@ -280,6 +305,12 @@ export async function buildDial({ M, F, renderer, report }) {
   wallBlue.name = 'date window walls';
   wallBlue.color.setHex(COL.dialMid);
 
+  const ring = F.rehaut.clone();   // its grey moves into the map, or the pale images could not be lighter than it
+  ring.name = 'rehaut with the dial in it';
+  const ringMap = canvasTexture(rehautCanvas(F.rehaut.color), M.maxAniso);
+  ringMap.wrapS = THREE.RepeatWrapping;
+  ring.map = ringMap; ring.color.set(0xffffff);
+
   const add = (geo, mat, name, z = 0, cast = false) => {
     const m = new THREE.Mesh(geo, mat);
     m.name = name; m.position.z = z; m.castShadow = cast; m.receiveShadow = true;
@@ -291,14 +322,14 @@ export async function buildDial({ M, F, renderer, report }) {
   const top = roundPoly(rectAt(D.dateX, 0, winW, winH), 0.06, 4), foot = roundPoly(rectAt(D.dateX, 0, DATE.lowW, DATE.lowH), 0.12, 4);
   const plate = add(plateGeo(top), lacquer, 'dial plate', D.dialZ);
   add(wallGeo(top, D.dialZ, foot, low), wallBlue, 'date window walls');
-  add(rehautGeo(), F.rehaut, 'rehaut');
+  add(rehautGeo(), ring, 'rehaut');
 
   // --- applied markers and the luminous rectangles: all metal in one mesh, everything that glows in another
   const metal = mesher(), glow = mesher(), list = markers();
   for (const loops of list) {
     const edges = loops.map((l) => outline(expand(l)));
     for (const e of edges) metal.sweep(e, surround(RIM));
-    glow.cap(edges, RIM - 0.01, FILL);
+    glow.cap(edges, RIM - 0.02, FILL);   // its edge is hidden in the rim's inner slope
     loops.forEach((l, i) => { if ((signedArea(l) > 0) !== (i === 0)) warn('an applied numeral\'s outline runs the wrong way round'); });
   }
   for (let i = 0; i < 12; i++) {
@@ -323,7 +354,7 @@ export async function buildDial({ M, F, renderer, report }) {
     day = d;
     const x = disc.x, k = DATE.px, text = String(d);
     x.setTransform(1, 0, 0, 1, 0, 0);
-    x.fillStyle = hex(COL.dateDisc); x.fillRect(0, 0, disc.c.width, disc.c.height);
+    x.fillStyle = deep(COL.dateDisc); x.fillRect(0, 0, disc.c.width, disc.c.height);
     x.setTransform(k * DATE.cap, 0, 0, -k * DATE.cap, disc.c.width / 2, disc.c.height / 2);
     x.strokeStyle = hex(COL.print); x.lineWidth = FIGURE_STROKE; x.lineJoin = 'miter'; x.lineCap = 'butt';
     x.translate(-numberWidth(text) / 2, -0.5);
@@ -368,6 +399,6 @@ export async function buildDial({ M, F, renderer, report }) {
     group,
     // The date jumps at midnight; nothing here moves by dt.
     tick(now) { const d = now.getDate(); if (d !== day) show(d); },
-    dispose() { for (const t of [map, surf, rayMap, dateMap, lacquer, wallBlue, discMat]) t.dispose(); },
+    dispose() { for (const t of [map, surf, rayMap, dateMap, ringMap, lacquer, wallBlue, discMat, ring]) t.dispose(); },
   };
 }

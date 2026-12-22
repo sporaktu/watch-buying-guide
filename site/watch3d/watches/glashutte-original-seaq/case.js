@@ -5,7 +5,7 @@
 // back along its inner face, with a polished bevel over it; top and underside are cut to that wall's own edge points,
 // so every edge is closed.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, BRUSH_TILE, gridGeo, lathe, arc, roundPoly, bevelPlate, merge } from '../../kit/geo.js';
+import { TAU, BRUSH_TILE, gridGeo, lathe, arc, roundPoly, bevelPlate, flatRing, planarUV, rng, merge } from '../../kit/geo.js';
 import { D, flankX } from './dims.js';
 import { doubleG } from './logo.js';
 
@@ -18,6 +18,9 @@ const BEVEL = [[0, 0.65], [8, 0.62], [11, 0.5], [14.3, 0.37], [17.3, 0.31], [20.
 const BEVEL_LEAN = 0.5;           // the bevel's width seen from above, as a share of its height (mono-15, nylon-04)
 const END_Y = 23.2;               // the end face runs back to here at the lug's outer corner (mono-15)
 const CROWN_X0 = 19.7, CROWN_X1 = 23.3;   // fluted barrel to end face (dims 18.55 and 22.0); also front pictures mono-14, -15
+const FLUTES = 15;                // dims 24: an ellipse through the twelve hollows seen round the crown's face in the
+                                  // maker's back render fits 15 to the turn; the side photograph counts 15 as well
+const FLUTE_DEPTH = 0.24;
 
 const IN_X = D.lugGap / 2;
 const RING_R = 18.2;              // the lug tops start here, well under the bezel
@@ -134,6 +137,9 @@ function field({ pts, a, b }, r0, inset, z) {
   return rows;
 }
 
+// The bevel's section, bottom to top: steep, then rolling over at its upper edge, which is what catches the light.
+const HIGH = [[0, 1], [0.16, 0.62], [0.36, 0.32], [0.64, 0.11], [1, 0]];
+
 /** One quarter of the case, mirrored into place by sx and sy. */
 function quarter(P, sx, sy) {
   const put = ([x, y, z]) => [sx * x, sy * y, z];
@@ -141,7 +147,7 @@ function quarter(P, sx, sy) {
   const lines = pts.map((p) => {
     const d = BREAK + 0.01, zb = underAt(p.y - p.ny * d), zt = topAt(Math.hypot(p.x - p.nx * p.b, p.y - p.ny * p.b));
     const off = (k, z) => put([p.x - p.nx * k, p.y - p.ny * k, z]);
-    return { p, low: [off(d, zb), off(0, zb + d)], wall: [off(0, zb + d), off(0, zt - p.h)], high: [off(0, zt - p.h), off(p.b, zt)] };
+    return { p, low: [off(d, zb), off(0, zb + d)], wall: [off(0, zb + d), off(0, zt - p.h)], high: HIGH.map(([u, v]) => off(p.b * u, zt - p.h * v)) };
   });
   const side = (key) => sheet(lines.map(l => l[key]), (q, i) => [q[2], sx * sy * lines[i].p.s], () => [0, 0, 0]);
   // The wall faces away from the lug's own middle line, which `out` cannot say from a point alone: use the plan's normal.
@@ -225,11 +231,22 @@ function caseNumber() {
   return g;
 }
 
-/** How deep a flute is cut at this angle: 1 in the middle of the round hollow, 0 on the land, which is a little domed. */
+/** How deep a flute is cut at this angle: 1 in the middle of the round hollow, near 0 on the domed ridge beside it. */
 function flute(phi) {
-  const u = Math.abs((((D.crownFlutes * phi / TAU) % 1) + 1) % 1 - 0.5), w = 0.3;
-  if (u < w) return 1 - 0.92 * (u / w) ** 2;
-  return 0.08 * (1 - (u - w) / (0.5 - w)) ** 2;
+  const u = Math.abs((((FLUTES * phi / TAU) % 1) + 1) % 1 - 0.5), w = 0.3125, edge = 0.2;
+  if (u < w) return edge + (1 - edge) * (1 - (u / w) ** 2);
+  return edge * ((0.5 - u) / (0.5 - w)) ** 2;
+}
+
+/** Fine blasted grain for the disc behind the crown's double-G, as a bump map. */
+function grainMap() {
+  const n = 256, next = rng(1311), px = new Uint8Array(n * n * 4);
+  for (let i = 0; i < n * n; i++) { const v = 60 + 195 * next(); px[4 * i] = px[4 * i + 1] = px[4 * i + 2] = v; px[4 * i + 3] = 255; }
+  const t = new THREE.DataTexture(px, n, n);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
 }
 
 /**
@@ -237,29 +254,35 @@ function flute(phi) {
  * out through both ends, and a polished rim standing proud of it round a grained disc with the raised double-G.
  */
 function crown(M, F) {
-  const R = D.crownR, n = D.crownFlutes, depth = 0.3, x0 = CROWN_X0, x1 = CROWN_X1, end = x1 - 0.55;
+  const R = D.crownR, n = FLUTES, depth = FLUTE_DEPTH, x0 = CROWN_X0, x1 = CROWN_X1, end = x1 - 0.55;
   const barrel = [];
   for (let i = 0; i <= 4; i++) barrel.push([2.36 + (R - 2.36) * (i / 4), x0 + 0.3 * (i / 4)]);
   barrel.push([R, x0 + 1.2], [R, end - 0.1], [R - 0.03, end - 0.03], [R - 0.1, end]);
   for (let i = 1; i <= 5; i++) barrel.push([R - 0.1 - 0.36 * (i / 5), end + 0.1 * (i / 5)]);
   const body = lathe([barrel], {
-    segs: n * 20,
+    segs: n * 32,
     mod: (r, z, phi) => [Math.min(r, R - depth * flute(phi)), z],
-    shade: (r, z, phi) => 1 - 0.4 * flute(phi) * clamp01((r - 2.45) / 0.15),
+    shade: (r, z, phi) => 1 - 0.35 * flute(phi) * clamp01((r - 2.5) / 0.12),
   });
   const rim = lathe([
     [[2.36, x0], [2.2, x0]].reverse(),
     [[2.2, 18.2], [2.2, x0 + 0.02]],
-    [[2.36, end + 0.08], [2.32, end + 0.14], [2.24, x1 - 0.12], ...arc(2.13, x1 - 0.1, 0.1, 0.1, Math.PI / 2, 5), [2.02, x1]],
-    [[2.02, x1], [1.9, x1 - 0.13]],
+    [[2.4, end + 0.08], [2.36, end + 0.14], [2.31, x1 - 0.12], ...arc(2.2, x1 - 0.1, 0.1, 0.1, Math.PI / 2, 5)],
+    [[2.2, x1], [1.96, x1]],
+    [[1.96, x1], [1.9, x1 - 0.13]],
   ], { segs: 120 });
-  const floor = lathe([[[1.92, x1 - 0.12], [1.0, x1 - 0.12], [0, x1 - 0.12]]], { segs: 72 });
+  const floor = planarUV(flatRing(0.001, 1.93, x1 - 0.12, { segs: 72 }), 1.93);
+  const blasted = F.grain.clone();
+  blasted.bumpMap = grainMap(); blasted.bumpScale = 1.6;
+  // sunk inside its rim, so darker than the letters that stand up from it
+  blasted.vertexColors = true;
+  floor.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(floor.attributes.position.count * 3).fill(0.55), 3));
   // The pair lies along 12-6 with the letters' feet to the case back, as the maker's back render shows it.
-  const logo = merge(doubleG(1.52).map(o => bevelPlate(o.map(([x, y]) => [-y, x]), x1 - 0.16, x1 + 0.01, 0.045)));
+  const logo = merge(doubleG(1.52).map(o => bevelPlate(o.map(([x, y]) => [-y, x]), x1 - 0.16, x1 + 0.02, 0.05)));
   const g = new THREE.Group();
   g.name = 'crown';
-  g.add(part(body, M.polishedAO, 'crown flutes'), part(rim, M.polished, 'crown rim and neck'), part(floor, F.grain, 'crown disc'),
-    part(logo, M.polished, 'crown double-G'));
+  g.add(part(body, M.polishedAO, 'crown flutes'), part(rim, M.polished, 'crown rim and neck'), part(floor, blasted, 'crown disc'),
+    part(logo, F.relief, 'crown double-G'));
   g.rotation.y = Math.PI / 2;
   g.position.set(0, 0, D.crownZ);
   return g;

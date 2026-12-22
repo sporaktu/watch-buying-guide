@@ -65,20 +65,20 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
   }
   const PW = 5.3, PL = 3.7, plaque = (d) => soft(-PW - d, PW + d, -PL - d, PL + d, 1.05 + d);
   const xt = X - RIM, st = E - END;
-  sheet(T, S.brushed, rect(-xt, xt, -st, st), [plaque(0.05)], top, { cuts });
-  wall(T, S.shadow, plaque(0.05), [[{ d: 0, z: top - 0.3, a: 0 }, { d: 0, z: top, a: 0 }]], { hole: true });
+  sheet(T, S.brushed, rect(-xt, xt, -st, st), [plaque(0.08)], top, { cuts });
+  wall(T, S.shadow, plaque(0.08), [[{ d: 0, z: top - 0.3, a: 0 }, { d: 0, z: top, a: 0 }]], { hole: true });
 
   // -------------------------------------------------------------- the plaque
-  const G = doubleG(4.26).map(l => dense(l, STEP)), sunk = top - 0.3;
-  plate(T, { face: S.polished }, plaque(0), G, top - 0.3, top + 0.03, { r: 0.06, n: 2, cuts, sideGrey: () => 0.45 });
-  for (const l of G) sheet(T, S.grain, l, [], sunk + 0.02, { cuts });
+  const G = doubleG(4.26).map(l => dense(l, STEP)), sunk = top - 0.17;
+  plate(T, { face: S.polished }, plaque(0), G, sunk, top + 0.03, { r: 0.06, n: 2, cuts, sideGrey: () => 0.5 });
+  for (const l of G) sheet(T, S.grain, l, [], sunk + 0.02, { cuts, grey: () => 0.42 });
 
   // -------------------------------------------------------------- the inside of the cover, with a recess in its floor
   const xi = X - 3, wide = X - 0.95, scoopS = -E * 0.34, inner = E - 3.3, floor = t - 0.15;
   const recess = soft(-xi + 0.7, xi - 0.7, 1.2, inner - 3.2, 1.6);
-  sheet(T, S.satin, rect(-wide - 0.1, wide + 0.1, -E + 0.2, inner), [recess], floor, { up: -1, cuts, grey: (x, s) => 0.62 + 0.2 * Math.min(1, Math.abs(x) / 6) });
-  wall(T, S.satin, recess, [[{ d: 0, z: under, a: 0 }, { d: 0, z: floor, a: 0 }]], { hole: true, up: -1, grey: () => 0.4 });
-  sheet(T, S.satin, rect(-xi, xi, 0.5, inner), [], under, { up: -1, cuts, grey: () => 0.55 });
+  sheet(T, S.satin, rect(-wide - 0.1, wide + 0.1, -E + 0.2, inner), [recess], floor, { up: -1, cuts, grey: (x, s) => 0.42 + 0.16 * Math.min(1, Math.abs(x) / 6) });
+  wall(T, S.satin, recess, [[{ d: 0, z: under, a: 0 }, { d: 0, z: floor, a: 0 }]], { hole: true, up: -1, grey: () => 0.25 });
+  sheet(T, S.satin, rect(-xi, xi, 0.5, inner), [], under, { up: -1, cuts, grey: () => 0.34 });
   sheet(T, S.shadow, rect(-xi - 0.1, xi + 0.1, inner - 0.1, E - 0.04), [], under, { up: -1, cuts });
   bar(T, box(inner - 0.02, inner, floor, under), -xi, xi, { skin: () => S.shadow });
 
@@ -87,6 +87,8 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
   const xf = X - FOOT;
   const round = (cx, cs, r, a0, a1, n = 6) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return [cx + r * Math.cos(a), cs + r * Math.sin(a)]; });
   const rail = dense([[xf, -E + END], [xf, slot[0]], [X - 1.7, slot[0]], [X - 1.7, slot[1]], [xf, slot[1]], [xf, E - END], [xi, E - END],
+    // room for the corner plate and its screw
+    [xi, pinS + 1.25], [X - 1.4, pinS + 1.25], [X - 1.4, pinS - 1.25], [xi, pinS - 1.25],
     ...round(xi + 0.6, scoopS + 0.6, 0.6, Math.PI, Math.PI * 1.5), ...round(wide - 1.4, scoopS - 1.4, 1.4, Math.PI / 2, 0), [wide, -E + END]], STEP);
   const holeAt = [(plateX0 + plateX1) / 2 + 0.1, pinS];
   const plug = (d) => soft(plateX0 - d, plateX1 + d, pinS - plateL / 2 - d, pinS + plateL / 2 + d, 0.6 + d);
@@ -95,7 +97,7 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
     [X + 0.35, pushS + pushL / 2, 0.3], [X - 0.5, pushS + pushL / 2, 0.05]], 0, 4), STEP);
   for (const Ts of both) {
     const nearCap = (x, s) => (x > X - 2 && Math.abs(s - pushS) < pushL / 2 + 0.3 ? 0.8 : 1);
-    sheet(Ts, S.brushed, rail, [circle(...holeAt, 0.95, 24)], foot, { up: -1, cuts, grey: nearCap });
+    sheet(Ts, S.brushed, rail, [], foot, { up: -1, cuts, grey: nearCap });
     wall(Ts, S.brushed, rail, [[{ d: 0, z: under, a: 0 }, { d: 0, z: 0, a: 0 }], [{ d: 0, z: 0, a: 0 }, { d: 0, z: foot, a: 0 }]],
       { up: -1, grey: (x, s, h) => deep(h) * 0.85, only: (p, q) => !(Math.abs(p[0] - xf) < 1e-6 && Math.abs(q[0] - xf) < 1e-6) });
     // the slot's roof, the pusher's stem in it, and the pusher
@@ -103,7 +105,7 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
     const Tx = (p, n) => Ts([p[2], p[0], p[1]], [n[2], n[0], n[1]]);
     wall(Tx, S.polished, circle(pushS, -0.72, 0.46, 16), [[{ d: 0, z: X - 1.75, a: 0 }, { d: 0, z: X - 0.4, a: 0 }]], { grey: () => 0.6 });
     plate(Ts, { face: S.brushed, side: S.polished, edge: S.polished }, cap, [], -0.4, foot + 0.12, { r: 0.16, n: 3 });
-    plate(Ts, { face: S.polished }, cap, [], -0.4, 0.95, { r: 0.3, n: 4 });
+    plate(Ts, { face: S.polished }, cap, [], -0.4, 0.95, { r: 0.45, n: 5 });
     // the corner plate over the end of the cross bar, a hairline round it, its screw
     sheet(Ts, S.shadow, plug(0.06), [circle(...holeAt, 0.95, 24)], foot - 0.02, { up: -1 });
     plate(Ts, { face: S.brushed }, plug(0), [circle(...holeAt, 0.84, 24)], foot + 0.55, foot - 0.07, { r: 0.07, n: 2, dv: 0.37, sideGrey: () => 0.7 });
@@ -112,26 +114,26 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
 
   // -------------------------------------------------------------- cross bar with its two pin marks
   const crossH = -0.82, marks = [-1, 1].map(k => circle(k * (xi - 1.35), pinS, 0.52, 20));
-  plate(T, { face: S.brushed }, soft(-xi - 0.2, xi + 0.2, pinS - 0.95, pinS + 0.95, 0.12), marks, 0.3, crossH, { r: 0.08, n: 2, ...inside(crossH) });
+  plate(T, { face: S.satin }, soft(-xi - 0.2, xi + 0.2, pinS - 0.95, pinS + 0.95, 0.12), marks, 0.3, crossH, { r: 0.08, n: 2, ...inside(crossH) });
   for (const m of [-1, 1]) {
     sheet(T, S.shadow, circle(m * (xi - 1.35), pinS, 0.54, 20), [], crossH + 0.12, { up: -1 });
-    plate(T, { face: S.brushed }, circle(m * (xi - 1.35), pinS, 0.44, 20), [], crossH + 0.12, crossH - 0.01, { ...inside(crossH) });
+    plate(T, { face: S.satin }, circle(m * (xi - 1.35), pinS, 0.44, 20), [], crossH + 0.12, crossH - 0.01, { ...inside(crossH) });
   }
 
   // -------------------------------------------------------------- the carriage: frame, eight-step rack, arms with hooks
   const c0 = -E - 0.08, c1 = -E + 3.0, rack0 = c1 + 2.1, pitch = 0.78, rackL = 8 * pitch;
   const frame = soft(-4.75, 4.75, c1 - 0.3, rack0 + rackL + 0.9, 0.9);
-  plate(T, { face: S.brushed }, frame, [soft(-3.75, 3.75, rack0 - 0.7, rack0 + rackL + 0.2, 0.8)], 0.75, 0.05, { r: 0.08, n: 2, ...inside(-0.4) });
-  const teeth = [[rack0, 0.9], [rack0 + rackL, 0.9]];
-  for (let k = 7; k >= 0; k--) teeth.push([rack0 + (k + 1) * pitch, -0.12], [rack0 + (k + 0.3) * pitch, -0.7], [rack0 + k * pitch + 0.03, -0.7]);
-  bar(T, teeth.map(([s, h]) => [s, h]), -3.2, 3.2, { r0: 0.06, skin: () => S.brushed, end0: S.brushed, end1: S.brushed, grey: (i) => (i > 1 && (i - 2) % 3 === 0 ? 0.4 : 0.9), grey0: () => 0.6 });
+  plate(T, { face: S.satin }, frame, [soft(-3.75, 3.75, rack0 - 0.7, rack0 + rackL + 0.2, 0.8)], 0.75, 0.05, { r: 0.08, n: 2, ...inside(-0.4) });
+  const teeth = [[rack0 + rackL, 0.9], [rack0, 0.9]];
+  for (let k = 0; k < 8; k++) teeth.push([rack0 + k * pitch + 0.03, -0.7], [rack0 + (k + 0.3) * pitch, -0.7], [rack0 + (k + 1) * pitch, -0.12]);
+  bar(T, teeth, -3.2, 3.2, { r0: 0.06, skin: () => S.satin, end0: S.satin, end1: S.satin, grey: (i) => (i > 1 && (i - 2) % 3 === 2 ? 0.12 : 0.85), grey0: () => 0.6 });
   for (const Ts of both) {
     const arm = dense(roundPoly([[5.15, c1 - 0.3, 0.05], [6.3, c1 - 0.3, 0.1], [6.3, c1 + 1.1, 0.2], [5.95, c1 + 1.1, 0.05], [5.95, c1 + 0.7, 0.1], [5.8, c1 + 0.7, 0.1], [5.8, c1 + 4.2, 0.3], [5.15, c1 + 4.2, 0.1]], 0.1, 3), STEP);
-    plate(Ts, { face: S.brushed }, arm, [], 0.7, -0.35, { r: 0.07, n: 2, ...inside(-0.6) });
+    plate(Ts, { face: S.satin }, arm, [], 0.7, -0.35, { r: 0.07, n: 2, ...inside(-0.6) });
   }
 
   // the clasp's end piece: a bar inside the cover's edge, a polished nose, and the two arms for the last pin
-  const lastS = -(E + o.claspOut), tip = lastS - (o.pitch - o.outerLen) / 2 - (o.outerLen - o.pitch + o.pinA) + t - 0;
+  const lastS = -(E + o.claspOut), tip = lastS - o.pinA + t;       // middle of the arms' round ends
   const flat = (s0, s1, h0, h1, r) => dense(roundPoly([[s0, h0], [s1, h0], [s1, h1], [s0, h1]], r, 3), STEP);
   bar(T, flat(c0, c1, foot, floor - 0.02, 0.14), -wide + 0.12, wide - 0.12, { r0: 0.1, skin: () => S.brushed, end0: S.brushed, end1: S.brushed, grey: (i) => 0.9, grey0: () => 0.4 });
   plate(T, { face: S.brushed }, soft(-4.5, 4.5, c1 - 0.4, c1 + 0.55, 0.15), [], floor, foot + 0.75, { r: 0.1, n: 2, ...inside(-0.7) });
@@ -188,10 +190,13 @@ export async function buildClasp({ M = {}, F = {}, report } = {}) {
     for (const [g, where] of [[at12, "the 12 o'clock links and the cover"], [at6, "the 6 o'clock links and the clasp's arms"]]) if (!(g > 0.02 && g < 0.45)) warn(`${where} stand ${g.toFixed(2)} apart`);
   }
 
+  // the adjuster and the cover's floor are blasted, with no grain
   const matte = M.satin ? M.satin.clone() : undefined;
-  if (matte) { matte.vertexColors = true; matte.roughness = 0.42; }
-  const made = meshes('clasp', [['brushed', S.brushed, M.brushedAO], ['polished', S.polished, M.polishedAO], ['inside', S.satin, matte], ['shadow', S.shadow, F.shadow], ['letters', S.grain, F.grain]]);
+  if (matte) { matte.vertexColors = true; matte.map = matte.normalMap = null; matte.anisotropy = 0; matte.roughness = 0.46; }
+  const letters = F.grain ? F.grain.clone() : undefined;      // sunk, so less light reaches it than the plaque round it
+  if (letters) letters.vertexColors = true;
+  const made = meshes('clasp', [['brushed', S.brushed, M.brushedAO], ['polished', S.polished, M.polishedAO], ['inside', S.satin, matte], ['shadow', S.shadow, F.shadow], ['letters', S.grain, letters]]);
   group.add(...made);
   if (report) report.clasp = { triangles: Object.values(S).reduce((n, s) => n + s.triangles, 0), drawCalls: made.length, coverLength: o.claspLen };
-  return { group, dispose: () => { for (const m of made) m.geometry.dispose(); if (matte) matte.dispose(); } };
+  return { group, dispose: () => { for (const m of made) m.geometry.dispose(); for (const m of [matte, letters]) if (m) m.dispose(); } };
 }
