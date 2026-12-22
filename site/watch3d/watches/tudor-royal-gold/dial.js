@@ -7,7 +7,7 @@ import { TAU, DEG, lathe, merge, xform, planarUV, rng } from '../../kit/geo.js';
 import { polar, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { CHAMPAGNE, PRINT, makeGold, makeLume } from './finish.js';
-import { drawShield } from './emblem.js';
+import { drawShield, windows } from './emblem.js';
 
 const HALF = 15.3, SIZE = 4096, SURF_SIZE = 2048;   // the dial canvases: half-extent in mm, pixels
 
@@ -15,8 +15,8 @@ const HALF = 15.3, SIZE = 4096, SURF_SIZE = 2048;   // the dial canvases: half-e
 const DATE_Y = 0.09;
 // NOT IN DIMS: the day's baseline; D.dayTextR (12.3) leaves the letters low in the opening, they run r 12.37 to 13.57 [R]
 const DAY_BASE = 12.37;
-const DAY = { cap: 1.2, stroke: 0.155, max: 20.7 };              // [R]; the longest names are condensed to +-max degrees
-const DATE = { cap: 1.4, w: 0.78, gap: 0.2, stroke: 0.14 };     // [R] a figure's height and width, the gap, the stroke
+const DAY = { cap: 1.2, stroke: 0.175, max: 20.7 };              // [R]; the longest names are condensed to +-max degrees
+const DATE = { cap: 1.46, w: 0.83, gap: 0.15, stroke: 0.195 };     // [R] a figure's height and width, the gap, the stroke
 const STROKE_W = 0.25;                                            // [R] the minute strokes
 // [R] strokes stand only between the hours (each hour has its lume dot alone), and none at 29 and 31, under the words
 const STROKES = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && i !== 29 && i !== 31);
@@ -27,8 +27,10 @@ const FLANGE = 0.25;                                              // the rehaut 
 
 // The sunray: metal brushed from the centre under a thin lacquer. The anisotropy map says which way the brushing
 // spreads the light, so the bright fans belong to the lamps and sweep as the watch turns. Part metal only: the rest is
-// the champagne's own colour, which keeps the dark quarters from going brown.
-const SUNRAY = { metal: 0.82, rough: 0.37, anisotropy: 0.9, rays: 36000, lean: [[1440, 3], [2880, 5]] };
+// the champagne's own colour, which
+// keeps the dark quarters from going brown, and its high ior adds a sheen that pales the lit
+// fans; `sheen` tints it (linear) towards green, because the page's tone curve pulls bright gold towards orange.
+const SUNRAY = { metal: 0.72, rough: 0.33, anisotropy: 0.92, ior: 2.2, sheen: [0.55, 1.6, 0.5], rays: 36000, lean: [[120, 1.3], [1440, 1.3]] };
 
 const MIRROR = { tone: '#3a2f21', veil: 0.86 };                  // [R] the rehaut's tone in the picture, about (90,74,52)
 
@@ -92,20 +94,20 @@ const row = (x, str, boxes, y, cap, t) => [...str].forEach((ch, i) => glyph(x, c
 
 // [R] every letter's left and right edge on the picture. The two lower lines are not quite centred there: nor are they here.
 const LINES = [
-  ['GENEVE', [[-1.98, -1.3], [-1.21, -0.67], [-0.54, 0.02], [0.15, 0.69], [0.72, 1.37], [1.42, 1.99]], 4.62, 0.72, 0.135],
+  ['GENEVE', [[-1.98, -1.3], [-1.21, -0.67], [-0.54, 0.02], [0.15, 0.69], [0.72, 1.37], [1.42, 1.99]], 4.62, 0.72, 0.165],
   ['CHRONOMETER', [[-4.03, -3.4], [-3.3, -2.71], [-2.6, -1.97], [-1.94, -1.24], [-1.14, -0.54], [-0.47, 0.22], [0.29, 0.99], [1.13, 1.69],
-    [1.76, 2.28], [2.39, 2.91], [3.01, 3.64]], -5.86, 0.62, 0.132],
+    [1.76, 2.28], [2.39, 2.91], [3.01, 3.64]], -5.86, 0.62, 0.15],
   ['OFFICIALLYCERTIFIED', [[-5.36, -4.66], [-4.59, -4.1], [-4, -3.47], [-3.4, -3.26], [-3.16, -2.53], [-2.43, -2.29], [-2.22, -1.59],
     [-1.52, -1.07], [-0.96, -0.51], [-0.54, 0.08], [0.36, 0.99], [1.1, 1.62], [1.72, 2.35], [2.39, 2.94], [3.01, 3.15], [3.29, 3.78],
-    [3.87, 4.01], [4.13, 4.69], [4.79, 5.39]], -6.83, 0.62, 0.132],
+    [3.87, 4.01], [4.13, 4.69], [4.79, 5.39]], -6.83, 0.62, 0.15],
 ];
 // [R] SWISS and MADE in the track: each letter's first and last degree, reading left to right (tops towards the centre)
-const SWISS = { r0: 14.27, r1: 14.77, t: 0.09, set: [
+const SWISS = { r0: 14.27, r1: 14.77, t: 0.1, set: [
   ['S', 191.02, 189.4], ['W', 189.25, 186.6], ['I', 186.5, 185.95], ['S', 185.75, 184.1], ['S', 183.9, 182.2],
   ['M', 177.65, 175.4], ['A', 175.25, 173.2], ['D', 172.95, 171], ['E', 170.65, 168.95]] };
 
 // TUDOR: outlines 1 tall, slab serifs, after the picture. Each is stretched to its own measured box.
-const S = 0.125, T = 0.225;
+const S = 0.21, T = 0.305;
 const box = (x, x0, y0, x1, y1) => { x.beginPath(); x.rect(x0, y0, x1 - x0, y1 - y0); x.fill(); };
 function bracket(x, cx, cy, sx, sy, r = 0.06) {
   x.beginPath();
@@ -158,12 +160,14 @@ const SERIF = {
     x.beginPath(); PATH(x, [0.42, 0.5], [0.68, 0.48], [0.93, S], [1.07, S], [1.07, 0], [0.78, 0]); x.closePath(); x.fill();
   } },
 };
-const TUDOR = { y: 5.6, h: 0.94 }, SHIELD = { y: 7.745, h: 1.69 };     // [R]
+const TUDOR = { y: 5.6, h: 0.94 }, SHIELD = { y: 7.745, h: 1.69, heavy: 0.03 };     // [R]
 
 // ------------------------------------------------------------------------------------------------ the painter
-// One drawing, run with two sets of paints. Surface: green is roughness and blue metalness, both times the material's.
+// One drawing, run with two sets of paints. Surface: green is roughness times the material's, blue metalness.
+// The print is a full metal of almost no reflectance: that alone stays black under the lamps, with no grey sheen.
 const COLOUR = { ground: CHAMPAGNE, light: '#ffe9b4', dark: '#6f4c12', alpha: 1, print: PRINT, shade: true };
-const SURFACE = { ground: 'rgb(128,225,255)', light: 'rgb(255,185,255)', dark: 'rgb(0,255,255)', alpha: 3, print: 'rgb(128,255,0)', shade: false };
+const BLUE = Math.round(255 * SUNRAY.metal);
+const SURFACE = { ground: `rgb(128,225,${BLUE})`, light: `rgb(255,185,${BLUE})`, dark: `rgb(0,255,${BLUE})`, alpha: 1.5, print: 'rgb(128,255,255)', shade: false };
 
 function paintDial(x, pal) {
   x.fillStyle = pal.ground; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
@@ -173,7 +177,7 @@ function paintDial(x, pal) {
   for (let n = 0; n < SUNRAY.rays; n++) {
     const a = r() * TAU, r0 = Math.sqrt(r()) * HALF, r1 = Math.min(HALF, r0 + 0.5 + r() * r() * 6), s = Math.sin(a), c = Math.cos(a);
     x.strokeStyle = n & 1 ? pal.light : pal.dark;
-    x.globalAlpha = Math.min(1, (0.025 + 0.06 * r()) * pal.alpha);
+    x.globalAlpha = Math.min(1, (0.0125 + 0.03 * r()) * pal.alpha);
     x.lineWidth = 0.01 + 0.018 * r();
     x.beginPath(); x.moveTo(r0 * s, r0 * c); x.lineTo(r1 * s, r1 * c); x.stroke();
   }
@@ -189,6 +193,9 @@ function paintDial(x, pal) {
     x.lineWidth = STROKE_W; x.beginPath(); x.moveTo(...a); x.lineTo(...b); x.stroke();
   }
   drawShield(x, 0, SHIELD.y, SHIELD.h);
+  // [R] this dial's shield is printed heavier than the emblem's drawing: its windows are smaller, its outline the same
+  x.lineWidth = 2 * SHIELD.heavy; x.lineJoin = 'miter';
+  for (const w of windows(SHIELD.h, 0, SHIELD.y)) { x.beginPath(); w.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); x.stroke(); }
   for (const g of Object.values(SERIF)) {
     x.save(); x.translate(g.at[0], TUDOR.y); x.scale((g.at[1] - g.at[0]) / g.w, TUDOR.h); g.draw(x); x.restore();
   }
@@ -343,6 +350,7 @@ function setDay(name) {
   }) };
 }
 
+const DISC_INK = '#040302';                        // matt black, which the lamps lift to the print's own tone
 const DISC = '#ebe6d0', SHADE = '58,52,34';        // [R] the discs, a hair off white; the shade along the opening's edge
 function dayDisc(aniso) {
   const X = 5.9, Y0 = 10.7, Y1 = 14, W = 2048, H = Math.round(W * (Y1 - Y0) / (2 * X)), k = W / (2 * X);
@@ -353,7 +361,7 @@ function dayDisc(aniso) {
     const g = x.createRadialGradient(0, 0, D.dayR1 - 0.2, 0, 0, D.dayR1);
     g.addColorStop(0, `rgba(${SHADE},0)`); g.addColorStop(1, `rgba(${SHADE},0.4)`);
     x.fillStyle = g; x.fillRect(-X, Y0, 2 * X, Y1 - Y0);
-    x.strokeStyle = PRINT;
+    x.strokeStyle = DISC_INK;
     const set = setDay(name), t = DAY.stroke * (0.7 + 0.3 * set.k), h = DAY.cap / 2;
     for (const [ch, mm, w] of set.at) onCircle(x, set.rm, mm / set.rm / DEG, () => glyph(x, ch, -w / 2, w / 2, -h, h, t));
     map.needsUpdate = true;
@@ -377,7 +385,7 @@ function dateDisc(aniso) {
       g.addColorStop(0, `rgba(${SHADE},${o})`); g.addColorStop(1, `rgba(${SHADE},0)`);
       x.fillStyle = g; x.fillRect(-w / 2, -h / 2, w, h);
     }
-    x.strokeStyle = PRINT;
+    x.strokeStyle = DISC_INK;
     const s = String(day), total = s.length * DATE.w + (s.length - 1) * DATE.gap;
     [...s].forEach((ch, i) => { const x0 = -total / 2 + i * (DATE.w + DATE.gap); glyph(x, ch, x0, x0 + DATE.w, -DATE.cap / 2, DATE.cap / 2, DATE.stroke); });
     map.needsUpdate = true;
@@ -414,14 +422,14 @@ export async function buildDial({ M, renderer, frozen, report }) {
   };
   const col = paint(size, COLOUR), srf = paint(Math.min(SURF_SIZE, size), SURFACE);
   if (col.stem[0] > 60 || col.mark[0] > 60 || col.plain[0] < 150) warn('the print or the champagne did not reach the colour canvas');
-  if (srf.stem[2] > 40 || srf.plain[2] < 200) warn('the print did not reach the surface canvas');
+  if (srf.stem[2] < 240 || srf.plain[2] > 200) warn('the print did not reach the surface canvas');
   if (Math.max(col.ms, srf.ms) > 2000) warn(`painting took ${col.ms} and ${srf.ms} ms, over 2 s`);
   const map = keep(canvasTexture(col.c, aniso)), surf = keep(canvasTexture(srf.c, aniso, false));
 
   // --- the plate, cut through for the two windows
   const champagne = keep(new THREE.MeshPhysicalMaterial({
-    map, roughnessMap: surf, metalnessMap: surf, roughness: SUNRAY.rough, metalness: SUNRAY.metal,
-    anisotropy: SUNRAY.anisotropy, anisotropyMap: keep(sunrayMap()), clearcoat: 0.06, clearcoatRoughness: 0.3, specularIntensity: 0.4,
+    map, roughnessMap: surf, metalnessMap: surf, roughness: SUNRAY.rough, metalness: 1, ior: SUNRAY.ior, specularColor: new THREE.Color(...SUNRAY.sheen),
+    anisotropy: SUNRAY.anisotropy, anisotropyMap: keep(sunrayMap()), clearcoat: 0.06, clearcoatRoughness: 0.3, 
   }));
   champagne.name = 'champagne sunray and print';
   const dateOut = dateSides(D.dateFrameX0, D.dateFrameX1, D.dateFrameH), dayOut = daySides(D.dayFrameR0, D.dayFrameR1, D.dayFrameHalf);
@@ -439,17 +447,15 @@ export async function buildDial({ M, renderer, frozen, report }) {
     frameGeo(dayOut, daySides(D.dayR0, D.dayR1, D.dayHalf), D.dialZ, zLow, zEnd),
   ]), gold.satin);
   const day = dayDisc(aniso), date = dateDisc(aniso);
-  for (const [name, d] of [['day disc', day], ['date disc', date]]) add(name, d.g, keep(new THREE.MeshStandardMaterial({ map: keep(d.map), roughness: 0.75, metalness: 0 })));
+  for (const [name, d] of [['day disc', day], ['date disc', date]]) add(name, d.g, keep(new THREE.MeshPhysicalMaterial({ map: keep(d.map), roughness: 0.8, metalness: 0, specularIntensity: 0.2 })));
   add('dial underside', new THREE.CircleGeometry(D.dialR + 0.05, 64).translate(0, 0, D.discZ - 0.1), M.gasket);
 
   // --- applied sticks and the lume dots
   const z0 = D.dialZ - 0.05, wall = D.dialZ + STICK_WALL;
-  // Cut facets, not mirrors: a true mirror this small shows only a lamp or the black room. The maker's dark facet is still gold.
-  const facet = keep(gold.polished.clone());
-  facet.name = 'stick facets'; facet.roughness = 0.38; facet.metalness = 0.93; facet.envMapIntensity = 1.8;
+  // cut facets in the soft-sheened gold: a true mirror this small shows only a lamp or the black room
   const sticks = STICK_HOURS.map(h => xform(stick(D.markerR0, D.markerR1, D.markerW, z0, wall, D.markerTop, true), { rz: -h * 30 * DEG }));
   sticks.push(xform(stick(D.marker3R0, D.markerR1, D.markerW, z0, wall, D.markerTop, false), { rz: -90 * DEG }));
-  add('sticks', merge(sticks), facet, true);
+  add('sticks', merge(sticks), gold.facet, true);
   const R = D.lumeDotD / 2, top = D.dialZ + 0.07;
   const dot = () => lathe([[[R, z0], [R, top - 0.035]], [[R, top - 0.035], [R - 0.03, top - 0.01], [R - 0.09, top - 0.002], [0, top]]], { segs: 28 });
   add('lume dots', merge(Array.from({ length: 12 }, (_, h) => { const p = polar(D.lumeDotR, h * 30); return xform(dot(), { t: [p[0], p[1], 0] }); })), keep(makeLume(M)));

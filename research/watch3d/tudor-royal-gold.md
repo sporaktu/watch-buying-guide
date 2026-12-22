@@ -34,7 +34,7 @@ day at 12, date at 3, integrated five-row bracelet in steel and yellow gold. $6,
 - Case: width 38.8 at 5.7 from the 3-9 line, 34.6 at 10.6, 30.7 at 15.4, 26.8 at 20.3, 24.7 at the end, 23.4; flanks
   straight, closing at 22 degrees; the sloping end facet starts on an arc, 20.9 from the centre in the middle and 22.0 at
   the sides; two slots for the gold rows from 21.7 outward. 46.8 end to end.
-- Crown: 20.1 to 22.9 from the centre, 6.7 across.
+- Crown: 20.1 to 22.65 from the centre (its rim), 6.7 across, 22 pointed flutes 0.86 apart in the front picture.
 - Bezel: 24 polished flats centred on every hour and half hour, 24 ribbed sections of 5 ridges between them, ridge pitch
   1.5 degrees; sloping face r 19.8 to 17.8, inner bevel to 17.2; polished steel ring 16.9 to 16.0; rehaut 15.9 to 15.1.
 - Dial: strokes 14.1 to 14.84, 0.25 wide; lume dots 0.5 across at 14.55, all twelve hours; sticks 10.1 to 14.1, 1.12
@@ -70,4 +70,4 @@ day at 12, date at 3, integrated five-row bracelet in steel and yellow gold. $6,
 
 ## Not found
 - Weight, width between the lugs, the lume's colour by night, the languages of the day disc, a straight-on photograph of
-  the 2026 back, the 40 mm two-tone back, whether the crystal is flat or slightly domed, the exact number of crown teeth.
+  the 2026 back, the 40 mm two-tone back, whether the crystal is flat or slightly domed.
