@@ -149,7 +149,12 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     const right = pitchOf(all, 2, end), left = pitchOf(flip, 2, end);
     if (right && left && Math.abs(right.pitch / left.pitch - 1) < 0.1) {
       // Links. As many whole ones as bring it nearest; a link more and a little slack where it would else be drawn out too far.
-      const pitch = (right.pitch + left.pitch) / 2, e12 = right.last + pitch / 2, e6 = left.last + pitch / 2, GIVE = 0.08;
+      const pitch = (right.pitch + left.pitch) / 2, GIVE = 0.08;
+      // The clasp moves as one: a link whose middle lies under its lid is part of it, and is neither copied nor taken out.
+      const lids = all.filter(q => q.long > pitch * 2.2 && q.long < has * 0.6 && q.size > 6 && q.u0 < has / 2 && q.u1 > has / 2);
+      const before = (last, lid) => { while (last > lid && last > pitch * 3) last -= pitch; return last; };
+      right.last = before(right.last, Math.min(...lids.map(q => q.u0))); left.last = before(left.last, Math.min(...lids.map(q => has - q.u1)));
+      const e12 = right.last + pitch / 2, e6 = left.last + pitch / 2;
       const room = (n) => Math.max(14, e12 - Math.min(sides[1], e12 - 8) + e6 - Math.min(sides[0], e6 - 8) + n * pitch);
       let n = Math.round(short / pitch), loose = 0;
       if (short - n * pitch > GIVE * room(n)) n++;
