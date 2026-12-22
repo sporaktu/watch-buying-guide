@@ -89,13 +89,6 @@ export const D = {
   tabTip: [17.4, -2.2], // [D] [|y|, z] the end of the tongue under the case (drawn at -2.34)
 };
 
-/** A point of the drawing or a figure of D mirrored into the four quarters, clockwise from 12: the cover's whole outline. */
-export function wholeOutline(quarter = D.outline) {
-  const q1 = quarter, q4 = quarter.slice().reverse().map(([x, y]) => [x, -y]), q3 = quarter.map(([x, y]) => [-x, -y]), q2 = q4.map(([x, y]) => [-x, -y]);
-  const all = [...q1, ...q4, ...q3, ...q2];
-  return all.filter((p, i) => { const b = all[(i + 1) % all.length]; return Math.hypot(p[0] - b[0], p[1] - b[1]) > 1e-6; });
-}
-
 /** Returns a list of failures, empty when every check holds. */
 export function checkDims() {
   const bad = [], need = (ok, text) => { if (!ok) bad.push(text); };
