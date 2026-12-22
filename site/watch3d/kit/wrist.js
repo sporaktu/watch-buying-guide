@@ -326,8 +326,13 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     });
     hang();
   }
+  /** Takes the room off `copy`, a copy made of the material `m` while m wore it. */
+  function strip(copy, m) {
+    const was = dressed && dressed.get(m);
+    if (was) { copy.envMap = was.envMap; copy.envMapIntensity = was.intensity; copy.envMapRotation.copy(was.rotation); }
+  }
   function bare() {
-    if (dressed) for (const [m, was] of dressed) { m.envMap = was.envMap; m.envMapIntensity = was.intensity; m.envMapRotation.copy(was.rotation); }
+    if (dressed) for (const m of dressed.keys()) strip(m, m);
     dressed = null;
   }
   /** The map for the pose and hour now, turned by what the arm has moved since the pose it was made for. */
@@ -393,7 +398,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
     /** Down again. What was made is kept for the next time; dispose() frees it. */
     close() { if (!on) return; on = false; bare(); unfit(); arm.removeFromParent(); behind.removeFromParent(); panel.style.display = 'none'; },
     fit(group) { if (on) fit(group); },
-    unfit, wear, bare, light, backdrop,
+    unfit, wear, bare, strip, light, backdrop,
     resize(to_) {
       const n = Math.round(Math.max(LEAST, Math.min(MOST, Number(to_) || GIRTH)));
       if (n === mm) return false;

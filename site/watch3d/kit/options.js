@@ -1,0 +1,55 @@
+// The choices a watch can be ordered with, when they are more than its strap: case metal, bezel, bracelet, dial and so on.
+// Pure logic, no page and no three.js, so it runs in node. The page draws the picker from it and the stage asks it what to build.
+//
+// A watch gives, in its about:
+//   options: {
+//     axes: [{ id: 'bezel', name: 'Bezel', choices: [{ id: 'smooth', name: 'Smooth', swatch?: '#rrggbb' }, ...] }, ...],
+//                      the axes in the order the picker shows them; the first ones are the ones kept when a choice forces a change
+//     models: [{ ref: '126300-0005', bezel: 'smooth', bracelet: 'oyster', ... }, ...],
+//                      every version that is really sold, the default one first: a value for each axis, and its reference
+//   }
+// Only what is in models can be shown. A choice that is not sold with the rest moves to the sold version nearest to it.
+
+/** Reads a watch's options once and answers the page's and the stage's questions about them. Throws on a table that is not sound. */
+export function readOptions({ axes, models }) {
+  if (!axes.length || !models.length) throw new Error('options need at least one axis and one model');
+  const byRef = new Map(), seen = new Map();
+  for (const m of models) {
+    if (byRef.has(m.ref)) throw new Error(`the reference ${m.ref} is listed twice`);
+    byRef.set(m.ref, m);
+    for (const a of axes) if (!a.choices.some((c) => c.id === m[a.id])) throw new Error(`${m.ref}: "${m[a.id]}" is not a choice of ${a.id}`);
+    const key = axes.map((a) => m[a.id]).join('|');
+    if (seen.has(key)) throw new Error(`${m.ref} and ${seen.get(key)} are the same choices`);
+    seen.set(key, m.ref);
+  }
+  for (const a of axes) for (const c of a.choices) if (!models.some((m) => m[a.id] === c.id)) throw new Error(`nothing is sold with ${a.id} "${c.id}"`);
+
+  /** The model to show when `axis` is set to `value` on the model `from`: the one that keeps most of the rest, earlier axes first. */
+  function choose(from, axis, value) {
+    let best = null, most = -1;
+    for (const m of models) {
+      if (m[axis] !== value) continue;
+      // each axis outweighs all the later ones together, so a change falls on the last axes first
+      const kept = axes.reduce((s, a) => s * 2 + (m[a.id] === from[a.id] ? 1 : 0), 0);
+      if (kept > most) { most = kept; best = m; }
+    }
+    return best;
+  }
+
+  return {
+    axes, models,
+    first: models[0],
+    /** The model with that reference, or null. */
+    model: (ref) => byRef.get(ref) || null,
+    choose,
+    /** The axes, other than the one just set, on which the two models differ. */
+    moved: (from, to, axis) => axes.filter((a) => a.id !== axis && from[a.id] !== to[a.id]),
+    /** What the picker shows for one axis: every choice, which one is on, and what else each would change. */
+    row(from, axis) {
+      return axes.find((a) => a.id === axis).choices.map((c) => {
+        const to = choose(from, axis, c.id);
+        return { ...c, on: from[axis] === c.id, ref: to.ref, also: axes.filter((a) => a.id !== axis && from[a.id] !== to[a.id]).map((a) => a.id) };
+      });
+    },
+  };
+}
