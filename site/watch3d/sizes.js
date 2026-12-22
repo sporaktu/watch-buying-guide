@@ -13,6 +13,7 @@ export const SIZES = {
   'black-bay-one-41': { diameter: 41, thickness: 12.2, lugToLug: 50.2 },   // P P P
   'black-bay-pro-opaline': { diameter: 39, thickness: 14.6, lugToLug: 47 },   // M M P
   'casio-a1000d': { diameter: 38, thickness: 7.3, lugToLug: 39.6 },   // M M M
+  'casio-ga2100': { diameter: 45.4, thickness: 11.8, lugToLug: 48.5 },   // M M M
   'citizen-tsuyosa': { diameter: 40, thickness: 12.1, lugToLug: 45 },   // M M P
   'damasko-dk36-2': { diameter: 40, thickness: 12.3, lugToLug: 48.6 },   // M M M
   'datejust-126233': { diameter: 36, thickness: 11.6, lugToLug: 43.3 },   // P P P
@@ -61,9 +62,11 @@ export const SIZES = {
   'sinn-556-i': { diameter: 38.5, thickness: 11, lugToLug: 45.5 },   // M M P
   'sinn-903-jubilaeum': { diameter: 41, thickness: 14.5, lugToLug: 48.5 },   // M M M
   'stowa-marine-41': { diameter: 41, thickness: 12.1, lugToLug: 50.2 },   // M M M
+  'timex-q-marbella-gold': { diameter: 34, thickness: 9, lugToLug: 42 },   // M P R
   'studio-underd0g-watermel0n': { diameter: 38.5, thickness: 12.9, lugToLug: 44.5 },   // M M M
   'timex-marlin': { diameter: 34, thickness: 10, lugToLug: 41 },   // M M P
   'timex-q-marbella-blue': { diameter: 40.5, thickness: 9.5, lugToLug: 50 },   // M P P
+  'tissot-prx-40-quartz': { diameter: 40, thickness: 10.4, lugToLug: 44.6 },   // M M P
   'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
