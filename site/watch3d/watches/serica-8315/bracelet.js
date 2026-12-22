@@ -32,9 +32,10 @@ export const MESH = {
 
 /** Makes a copy of a kit material and changes it. In node there is none, and none is needed. */
 export const variant = (m, fn) => { if (!m) return undefined; const c = m.clone(); fn(c); return c; };
-export function mesh(geo, mat, name, cast = true) {
+/** shade: whether shadows fall on it. A mirror shows none, so polished parts are made with shade false. */
+export function mesh(geo, mat, name, cast = true, shade = true) {
   const m = new THREE.Mesh(geo, mat);
-  m.name = name; m.castShadow = cast; m.receiveShadow = true;
+  m.name = name; m.castShadow = cast; m.receiveShadow = shade;
   return m;
 }
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -71,7 +72,8 @@ function wayOf(part, side, next) {
 /**
  * A solid whose cross-section (across and out) is carried along u. sec: closed list of { x, o, nx, no }, anticlockwise seen
  * from the near end. half(x, o) is half its length there, or [that, how far the end's own normal turns towards x]; r the
- * rounding of its ends, crown how far its faces lean at the ends (radians).
+ * rounding of its ends, crown how far its faces lean at the ends (radians). A point with `hide` leaves
+ * out the face that starts there.
  */
 export function sweep(sec, half, { r = 0.07, crown = 0, steps = 2, tile = BRUSH_TILE } = {}) {
   const n = sec.length, st = [];
@@ -87,6 +89,7 @@ export function sweep(sec, half, { r = 0.07, crown = 0, steps = 2, tile = BRUSH_
   }));
   const tri = (a, b, c) => I.push(a, b, c);
   for (let i = 0; i < st.length - 1; i++) for (let j = 0; j < n; j++) {
+    if (sec[j].hide) continue;
     const k = (j + 1) % n, a = i * n + j, b = i * n + k, c = a + n, d = b + n;
     tri(a, d, b); tri(a, c, d);
   }
@@ -117,7 +120,7 @@ export function outline(pts, { mids = 1 } = {}) {
     const n0 = [u[1] / lu, -u[0] / lu], n1 = [v[1] / lv, -v[0] / lv], turn = Math.atan2(u[0] * v[1] - u[1] * v[0], u[0] * v[0] + u[1] * v[1]);
     const cut = Math.min((p[2] || 0) * Math.tan(Math.abs(turn) / 2), lu * 0.49, lv * 0.49), r = cut / Math.tan(Math.abs(turn) / 2 || 1), k = Math.sign(turn) || 1;
     const dot = 1 + n0[0] * n1[0] + n0[1] * n1[1], mx = -(n0[0] + n1[0]) / dot, mo = -(n0[1] + n1[1]) / dot;   // the corner's way in when the outline shrinks
-    const c = [p[0] - u[0] / lu * cut - n0[0] * r * k, p[1] - u[1] / lu * cut - n0[1] * r * k], steps = p[3] || 4;
+    const c = [p[0] - u[0] / lu * cut - n0[0] * r * k, p[1] - u[1] / lu * cut - n0[1] * r * k], steps = p[2] ? p[3] || 4 : 1;
     for (let s = 0; s <= steps; s++) {
       const t = turn * s / steps, cs = Math.cos(t), sn = Math.sin(t), nx = n0[0] * cs - n0[1] * sn, no = n0[0] * sn + n0[1] * cs;
       out.push({ x: c[0] + nx * r * k, o: c[1] + no * r * k, nx, no, ...(k > 0 && dot > 0.1 ? { rad: r, cx: p[0], co: p[1], mx, mo } : {}) });
@@ -146,6 +149,7 @@ const PLATE_T = 0.32;       // [E] thickness of the folded sheet
 const LIP_UNDER = 0.22;     // [E] height of the lip's lower edge above the middle line
 const CORNER = 0.27;        // [R] the lip's two corners over the mesh, seen from outside
 const CROWN = 0.03;         // [E] how far a plate falls away towards its sides: it keeps a mirror from going blank
+const LEAN = 0.09;          // [R] a plate is a little round along the band too: its reflection runs from light to dark
 
 const CLIP = (() => {
   const s = outline([
@@ -157,7 +161,9 @@ const CLIP = (() => {
   const right = [add(3.2, -T, -1), add(6.3, -T, -1), ...s];
   for (const q of right) if (q.no < -0.99 && q.o < -0.5) q.o += CROWN * (q.x / W) ** 2;
   const left = right.slice().reverse().map(q => ({ ...q, x: -q.x, nx: -q.nx, ...(q.rad === undefined ? {} : { cx: -q.cx, mx: -q.mx }) }));
-  return [add(0, -T, -1), ...right, ...left];
+  // the faces inside the fold lie against the ground of the mesh and are never seen
+  const all = [add(0, -T, -1), ...right, ...left], inside = (q) => Math.abs(q.x) < W - PLATE_T + 0.01 && q.o < LIP_UNDER + 0.01 && q.o > -T + PLATE_T - 0.01;
+  return all.map((q, i) => ({ ...q, hide: inside(q) && inside(all[(i + 1) % all.length]) }));
 })();
 
 /** One clip; open: how far the joint before and after it turns, so that the lips keep their gap round a bend. */
@@ -176,13 +182,14 @@ function clipGeo([open0, open1], crown) {
 
 /** One loop of wire as it shows: the flat ground on it, the bright round of the wire beside that, and both its ends going
  *  down between its neighbours, the far one leaning to the right. z = 0 is the flat. */
-function loopGeo(fine) {
-  const F = fine
+function loopGeo(fine, strip) {
+  const F = strip ? [[0.12, -0.38], [0.12, 0.38], [-0.12, 0.38], [-0.12, -0.38]] : fine
     ? [[0.13, -0.29], [0.135, 0.28], [0.12, 0.345], [0.07, 0.39], [-0.02, 0.395], [-0.095, 0.35], [-0.135, 0.27], [-0.135, -0.28], [-0.115, -0.345], [-0.05, -0.395], [0.04, -0.395], [0.105, -0.35]]
     : [[0.13, -0.32], [0.13, 0.33], [0.0, 0.39], [-0.13, 0.31], [-0.13, -0.33], [0.01, -0.39]];
-  const E = fine
-    ? [[0.205, -0.31, -0.17], [0.215, 0.33, -0.17], [0.25, 0.53, -0.23], [0.23, 0.69, -0.31], [0.1, 0.73, -0.33], [-0.04, 0.6, -0.28], [-0.2, 0.3, -0.17], [-0.205, -0.31, -0.17], [-0.19, -0.5, -0.23], [-0.11, -0.68, -0.32], [0.06, -0.71, -0.33], [0.18, -0.56, -0.26]]
-    : [[0.205, -0.36, -0.2], [0.23, 0.44, -0.2], [0.15, 0.71, -0.33], [-0.195, 0.36, -0.2], [-0.205, -0.4, -0.2], [0.0, -0.7, -0.33]];
+  // its ends run down past the ground, so that no cut end shows
+  const E = strip ? [[0.21, -0.52, -0.22], [0.21, 0.52, -0.22], [-0.21, 0.52, -0.22], [-0.21, -0.52, -0.22]] : fine
+    ? [[0.205, -0.31, -0.17], [0.215, 0.33, -0.17], [0.27, 0.58, -0.26], [0.26, 0.85, -0.45], [0.1, 0.9, -0.48], [-0.04, 0.7, -0.35], [-0.2, 0.3, -0.17], [-0.205, -0.31, -0.17], [-0.19, -0.56, -0.26], [-0.11, -0.86, -0.46], [0.08, -0.88, -0.47], [0.19, -0.6, -0.28]]
+    : [[0.205, -0.36, -0.2], [0.24, 0.5, -0.23], [0.16, 0.86, -0.46], [-0.195, 0.36, -0.2], [-0.205, -0.45, -0.22], [0.0, -0.86, -0.46]];
   const n = F.length, P = [], N = [], I = [], v = new THREE.Vector3();
   for (const [x, y] of F) { P.push(x, y, 0); N.push(0, 0, 1); }
   for (let j = 1; j < n - 1; j++) I.push(0, j, j + 1);
@@ -208,12 +215,12 @@ function loops(way, places, geo, mat, name, o, face) {
     t.set(a, 0, 0, x * way.side, 0, e[0], n[0] * face, p[0] + n[0] * o, 0, e[1], n[1] * face, p[1] + n[1] * o, 0, 0, 0, 1);
     m.setMatrixAt(i, t);
   });
-  m.name = name; m.castShadow = false; m.receiveShadow = true;
+  m.name = name; m.castShadow = false; m.receiveShadow = false;
   return m;
 }
 const rowX = (k, n) => Array.from({ length: n }, (_, i) => (i - (n - 1) / 2) * MESH.across + (k % 2 ? 0.25 : -0.25) * MESH.across);
 
-/** What lies inside the clips behind the mesh: dark, unbroken, so no daylight shows. It also throws the band's shadow. */
+/** What lies inside the clips behind the mesh: dull steel, unbroken, so no daylight shows. It also throws the band's shadow. */
 function core(way, s0, s1) {
   const n = Math.ceil((s1 - s0) / 1.5), x = W - 0.36, lo = -T + 0.24, hi = 0.2, P = [], N = [], U = [], I = [];
   const ring = [[x, lo, 0, -1], [-x, lo, 0, -1], [-x, lo, -1, 0], [-x, hi, -1, 0], [-x, hi, 0, 1], [x, hi, 0, 1], [x, hi, 1, 0], [x, lo, 1, 0]];
@@ -231,7 +238,7 @@ function core(way, s0, s1) {
 // ---- the end link and the bar, in the watch's own axes at 12 o'clock ------------------------------------------------------
 
 function endLink() {
-  const w = B.barLength && 20 / LINK.flutes, R = (w * w / 4 + LINK.depth ** 2) / (2 * LINK.depth), H = LINK.half, SEG = 8, r = 0.1, sink = 0.03;
+  const w = 20 / LINK.flutes, R = (w * w / 4 + LINK.depth ** 2) / (2 * LINK.depth), H = LINK.half, SEG = 8, r = 0.1, sink = 0.03;
   const P = [], N = [], U = [], I = [], v = new THREE.Vector3();
   const slope = (y) => (lugTop(y + 0.05) - lugTop(y - 0.05)) / 0.1, FOOT = 0.6;     // [E] its underside: flat, and over the bar's tube
   const put = (x, y, z, n) => { P.push(x, y, z); N.push(n.x, n.y, n.z); U.push(y / BRUSH_TILE, x / BRUSH_TILE); return P.length / 3 - 1; };
@@ -266,8 +273,9 @@ function endLink() {
     under[1].push(put(x, y0 + 0.08, FOOT - 0.08, n0.set(lean, -0.1, -1).normalize())); under[2].push(put(x, LINK.outerY, FOOT - 0.08, n0.set(lean, 0.1, -1).normalize()));
   }
   quads(under, true);
-  // the two sides, a hair from the lugs
-  for (const s of [-1, 1]) { const rows = [[], []], y0 = Math.sqrt(LINK.innerR ** 2 - H * H); for (let i = 0; i <= 6; i++) { const y = y0 + 0.05 + (LINK.outerY - y0 - 0.1) * i / 6; v.set(s, 0, 0); rows[0].push(put(s * H, y, lugTop(y) - sink - 0.1, v)); rows[1].push(put(s * H, y, FOOT, v)); } quads(rows, s < 0); }
+  // the two sides, a hair from the lugs, up to the edge of the rib cut off there
+  const off = H / w - Math.floor(H / w) - 0.5, edgeRise = Math.sqrt(R * R - (off * w) ** 2) - (R - LINK.depth);
+  for (const s of [-1, 1]) { const rows = [[], []], y0 = Math.sqrt(LINK.innerR ** 2 - H * H); for (let i = 0; i <= 6; i++) { const y = y0 + 0.05 + (LINK.outerY - y0 - 0.1) * i / 6; v.set(s, 0, 0); rows[0].push(put(s * H, y, lugTop(y) - sink - LINK.depth + edgeRise, v)); rows[1].push(put(s * H, y, FOOT, v)); } quads(rows, s < 0); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
   g.setIndex(I);
@@ -294,7 +302,7 @@ function barDetail() {
   const dark = [], steel = [], tilt = Math.atan2(e[1], e[0]);
   for (const s of [-1, 1]) {
     // the slot's outline across and along the flat, laid on it facing the wrist
-    const hole = extrude(roundPoly([[-1.45, -0.4, 0.05], [1.45, -0.4, 0.38], [1.45, 0.4, 0.38], [-1.45, 0.4, 0.05]].map(([x, y, r]) => [x, y, r]), 0, 6), 0.05);
+    const hole = extrude(roundPoly([[-1.45, -0.4, 0.05], [1.45, -0.4, 0.38], [1.45, 0.4, 0.38], [-1.45, 0.4, 0.05]], 0, 6), 0.05);
     dark.push(merge([hole.skin, hole.capA, hole.capB]).applyMatrix4(new THREE.Matrix4().set(0, -s, 0, 0, 0, 0, 1, 0, -s, 0, 0, 0, 0, 0, 0, 1)).rotateX(tilt).translate(s * 8.5, m[0], m[1]));
     steel.push(lathe([[[0.3, -1.35], [0.3, 1.35]], [[0.3, 1.35], [1e-4, 1.35]]], { segs: 20 }).rotateY(Math.PI / 2).translate(s * 8.55, m[0] + e[1] * 0.12, m[1] + e[0] * 0.12));
   }
@@ -308,7 +316,7 @@ function barDetail() {
 
 function blockGeo(c, side) {
   const f = frameOf(c, side), at = f.matrix(c.length / 2), half = c.length / 2, O = B.blockThick / 2, X = B.blockWidth / 2, IN = 7.38, polished = [], brushed = [], dark = [];
-  const box = (sec, h, u = 0, o = {}) => sweep(sec, () => h, { r: 0.12, crown: 0.02, steps: 3, ...o }).translate(0, u, 0);
+  const box = (sec, h, u = 0, o = {}) => sweep(sec, () => h, { r: 0.12, crown: 0.06, steps: 3, ...o }).translate(0, u, 0);
   for (const s of [-1, 1]) {
     const rail = [[IN, 0.05, 0.02], [X, 0.05, 0.1], [X, O, 0.55, 6], [IN, O, 0.12, 3]].map(p => [p[0] * s, ...p.slice(1)]);
     polished.push(box(outline(s > 0 ? rail : rail.reverse(), { mids: 1 }), half));
@@ -326,7 +334,7 @@ function blockGeo(c, side) {
     const turn = (q, a) => q.rotateZ(a).rotateX(Math.PI).translate(x, u, z);
     dark.push(turn(ring, 0), turn(slot, 0.7 + s)); polished.push(turn(head, 0));
   }
-  const place = (l) => { const q = merge(l.map(k => (k.index ? k : k))); return q.applyMatrix4(at); };
+  const place = (l) => merge(l).applyMatrix4(at);
   return { polished: place(polished), brushed: place(brushed), dark: place(dark) };
 }
 
@@ -338,21 +346,23 @@ const HIDDEN_FROM = 19;
 export function buildBracelet({ M, report }) {
   const group = new THREE.Group(), L = solveBand();
   reportBand(report, L);
-  const dark = variant(M.dark, m => { m.color.set(0x141518); m.metalness = 0.75; m.roughness = 0.42; });
-  const below = variant(M.dark, m => { m.color.set(0x45474b); m.metalness = 0.9; m.roughness = 0.45; m.envMapIntensity = 0.6; });   // the wires under the ones that show
-  const wire = { A: M.polished, C: M.polished };
-  const fine = loopGeo(true), coarse = loopGeo(false);
+  const dark = variant(M.dark, m => { m.color.set(0x141518); m.metalness = 0.75; m.roughness = 0.45; m.envMapIntensity = 0.45; });
+  const below = variant(M.dark, m => { m.color.set(0x55575b); m.metalness = 0.9; m.roughness = 0.5; m.envMapIntensity = 0.6; });   // for the wires under the ones that show
+  // The wires take the soft room and are a little less sharp than the lips: from afar thousands of them average to an even
+  // grey, where sharp ones flicker between the black and the white of the room.
+  const wire = variant(M.polished, m => { m.roughness = 0.16; m.userData.sparkle = { room: 'soft' }; });
+  const fine = loopGeo(true), coarse = loopGeo(false), short = loopGeo(false, true);
 
   for (const [name, side, next, turn] of [['A', 1, L.plate, 0], ['C', -1, L.sleeve, Math.PI]]) {
     const part = L[name], way = wayOf(part, side, next), hour = name === 'A' ? 12 : 6;
-    const link = mesh(endLink(), M.polished, `end link, ${hour}`), bar = mesh(barGeo(), M.brushed, `bar, ${hour}`);
-    const small = barDetail(), pins = mesh(small.steel, M.polished, `spring bar, ${hour}`, false), gaps = mesh(small.dark, dark, `end link gaps, ${hour}`, false);
+    const link = mesh(endLink(), M.polished, `end link, ${hour}`, true, false), bar = mesh(barGeo(), M.brushed, `bar, ${hour}`);
+    const small = barDetail(), pins = mesh(small.steel, M.polished, `spring bar, ${hour}`, false, false), gaps = mesh(small.dark, dark, `end link gaps, ${hour}`, false);
     for (const m of [link, bar, pins, gaps]) { m.rotation.z = turn; group.add(m); }
     const block = blockGeo(part.block, side);
-    group.add(mesh(block.polished, M.polished, `block, ${hour}`), mesh(block.brushed, M.brushed, `block plate, ${hour}`, false), mesh(block.dark, dark, `block gaps, ${hour}`, false));
+    group.add(mesh(block.polished, M.polished, `block, ${hour}`, true, false), mesh(block.brushed, M.brushed, `block plate, ${hour}`, false), mesh(block.dark, dark, `block gaps, ${hour}`, false));
 
-    const clips = part.clips.map((_, i) => lay(clipGeo(way.ends[i].map(a => -a * side), name === 'A' ? 0.045 : 0), way, i, 0.35));
-    group.add(mesh(merge(clips), M.polished, `clips, ${hour}`, false));
+    const clips = part.clips.map((_, i) => lay(clipGeo(way.ends[i].map(a => -a * side), LEAN), way, i, 0.35));
+    group.add(mesh(merge(clips), M.polished, `clips, ${hour}`, false, false));
     group.add(mesh(core(way, -0.4, way.length + 0.3), below, `mesh ground, ${hour}`));
 
     const out = [], far = [], inside = [];
@@ -360,11 +370,11 @@ export function buildBracelet({ M, report }) {
       const s = 0.35 + k * MESH.row;
       if (s > B.pitch * (1 - B.firstClip) - 0.7) (name === 'C' && s > HIDDEN_FROM * B.pitch ? far : out).push(...rowX(k, MESH.perRow).map(x => [s, x]));
       const joint = Math.round(s / B.pitch) * B.pitch;
-      if (joint > 0.1 && joint < way.length - 0.1 && Math.abs(s - joint) < 0.72) inside.push(...rowX(k, 23).map(x => [s, x]));
+      if (joint > 0.1 && joint < way.length - 0.1 && Math.abs(s - joint) < 0.72) inside.push(...rowX(k, 22).map(x => [s, x]));
     }
-    group.add(loops(way, out, fine, wire[name], `mesh, ${hour}`, MESH.top, 1));
-    if (far.length) group.add(loops(way, far, coarse, wire[name], `mesh under the clasp, ${hour}`, MESH.top, 1));
-    group.add(loops(way, inside, coarse, wire[name], `mesh inside, ${hour}`, MESH.under, -1));
+    group.add(loops(way, out, fine, wire, `mesh, ${hour}`, MESH.top, 1));
+    if (far.length) group.add(loops(way, far, coarse, wire, `mesh under the clasp, ${hour}`, MESH.top, 1));
+    group.add(loops(way, inside, short, wire, `mesh inside, ${hour}`, MESH.under, -1));
   }
   return { group };
 }

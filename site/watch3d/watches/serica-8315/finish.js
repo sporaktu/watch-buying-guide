@@ -4,12 +4,12 @@
 import * as THREE from '../../vendor/three.module.js';
 
 export const COL = {
-  dial: '#2c1a12',        // dark brown enamel, gloss
+  dial: '#2c180d',        // dark brown enamel, gloss
   white: '#f1efe9',       // print on the dial and on the brown half of the bezel
   goldPrint: '#c79a5c',   // "200m = 660ft" and "CHRONOMETRE"
   gold: 0xcf9f5e,         // the glittering edge of the markers
-  brown: '#4a2a1a',       // bezel, night half
-  ivory: '#e5e2de',       // bezel, day half
+  brown: '#4a2817',       // bezel, night half
+  ivory: '#e5e1db',       // bezel, day half
   lume: 0xe6dac2,         // markers and hands, by day: warm cream
   lacquer: 0xf0efeb,      // the hands' white
   orange: 0x9a5a2a,       // the 24-hour hand's disc: burnt orange

@@ -7,7 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge, xform, polyArea } from '../../kit/geo.js';
 import { D, HANDS } from './dims.js';
-import { cornerOutline, geometry, roundEdge, sweep } from './dial.js';
+import { cornerOutline, geometry, held, roundEdge, sweep } from './dial.js';
 
 const BEAT = 8;                         // 28,800 beats an hour: eight steps of the seconds hand a second
 const EDGE = 0.055, LIP = 0.025;        // rounding of a hand's outer edge, and of the frame's edge round the lume
@@ -105,7 +105,8 @@ function gmtHand(F) {
   const at = (g) => xform(g, { t: [0, h.at, 0] });
   const ring = at(lathe([[[h.fill, z0], [h.ring, z0]], [[h.ring, z0], ...round, [h.fill, z0]]], { segs: 96 }));
   const under = z1 - 0.065, fill = at(lathe([[[h.fill + 0.02, under], [h.fill * 0.6, under + 0.018], [h.fill * 0.3, under + 0.026], [0, under + 0.028]], [[0, z0 + 0.005], [h.fill + 0.02, z0 + 0.005]]], { segs: 96 }));
-  return hand('24-hour hand', [['stem and ring', F.lacquer, [disc(HUB, D.gmtZ, { segs: 96 }), ...stem.body, ring], true], ['disc', F.orange, [fill], false]]);
+  const orange = held(F.orange.clone(), 'disc', { most: 0.06, lamps: 0.15, coat: true });      // no pale sheen at a slant
+  return hand('24-hour hand', [['stem and ring', F.lacquer, [disc(HUB, D.gmtZ, { segs: 96 }), ...stem.body, ring], true], ['disc', orange, [fill], false]]);
 }
 
 export function buildHands({ M, F, report }) {

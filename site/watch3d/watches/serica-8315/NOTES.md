@@ -56,6 +56,12 @@ One: the Expedition bracelet the watch comes on.
 The bezel's 48 clicks (published nowhere), the end link's thickness and the depth of its ribs, the depth of the key notches,
 the height of the lume. Each is marked [E] in `dims.js`.
 
+## Known faults
+
+- The drawn dial (shown where a browser has no 3D) uses the site's shared drawing: its bezel carries 24-hour numbers in one
+  gold colour, its small markers are square and its 24-hour hand ends in an arrow. The real ones are twelve-hour numbers
+  in two colours, round plots and an orange disc.
+
 ## Not done
 
 The 9 o'clock crown, the 8315-1 (black) and 8315-3 (green and gold), an opening clasp.

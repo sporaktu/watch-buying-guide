@@ -165,8 +165,9 @@ function paint(size, ink, ground, soft = 0) {
 
 const slopeZ = (r) => { const t = (D.insertR1 - r) / (D.insertR1 - D.insertR0); return mix(D.insertZ1, D.insertZ0, t) + 0.1 * t * (1 - t); };   // crowned 0.025
 
-// The colours as painted: brought to what the maker's front picture shows once the studio's warm, strong light is on them.
-const BROWN = tone(COL.brown, 0.78, 0.85, 0.95), IVORY = tone(COL.ivory, 0.93, 0.955, 0.99);
+// The colours as painted, brought to what the maker's front picture shows once they are lit. The page's tone curve takes the
+// weakest channel of a dark colour off all three, which deepens it: a brown is therefore painted greyer than it will look.
+const BROWN = tone(COL.brown, 1.08, 1.36, 1.7), IVORY = tone(COL.ivory, 0.98, 1.033, 1.09);
 
 function insert(M, report) {
   const r1 = D.insertR1, r0 = D.insertR0, e = 0.05, run = [[r1, slopeZ(r1) - 0.3], [r1, slopeZ(r1) - e]];
@@ -180,7 +181,7 @@ function insert(M, report) {
   const ms = Math.round(performance.now() - began);
   if (ms > 4000) report?.warnings.push(`bezel: painting the insert's two canvases took ${ms} ms, over 2 s each`);
   // Zirconia mirrors about twice what lacquer does; the mirror is held back, so that a softbox shows but never greys it.
-  const ceramic = held(new THREE.MeshPhysicalMaterial({ name: 'ceramic', map, bumpMap: sunk, bumpScale: 0.14, metalness: 0, roughness: 0.09, ior: 1.8 }), 'ceramic', { most: 0.09, lamps: 0.3 });
+  const ceramic = held(new THREE.MeshPhysicalMaterial({ name: 'ceramic', map, bumpMap: sunk, bumpScale: 0.14, metalness: 0, roughness: 0.09, ior: 1.8 }), 'ceramic', { most: 0.08, lamps: 0.3 });
   ceramic.userData.sparkle = { room: 'sharp', strength: 0.55 };
   return { mesh: part(planarUV(lathe([run], { segs: 288 }), HALF), ceramic, 'bezel insert', false), ms };
 }
@@ -199,12 +200,12 @@ export function buildBezel({ M, report }) {
       lathe([[[D.insertR0 - 0.02, zw - 0.3], [D.insertR0 - 0.02, zw - 0.03], [D.insertR0 - 0.045, zw - 0.005], [D.insertR0 - 0.075, zw - 0.03]]], { segs: 240 }),
     ]), M.polished, 'bezel rim and lip'),
     // The wall beside the crystal falls away from the lip and sees little light.
-    part(shaded(lathe([[[D.insertR0 - 0.075, zw - 0.03], [W + 0.02, zw - 0.22], [W, zw - 0.4], [W, 7.2]]], { segs: 240 }), (z) => 0.1 + 0.6 * Math.max(0, 1 - (zw - 0.03 - z) / 0.2)), M.polishedAO, 'bezel wall', false),
+    part(shaded(lathe([[[D.insertR0 - 0.075, zw - 0.03], [W + 0.02, zw - 0.22], [W, zw - 0.4], [W, D.glassSeatZ - 1.1]]], { segs: 240 }), (z) => 0.1 + 0.6 * Math.max(0, 1 - (zw - 0.03 - z) / 0.2)), M.polishedAO, 'bezel wall', false),
     part(lathe([[[root - 0.12, D.bezelZ0], [root, D.bezelZ0 + 0.1]], [[root, D.bezelZ0 + 0.1], [root, D.bezelToothZ0]]], { segs: 240 }), M.brushed, 'bezel foot'),
     mesh,
     // under it, behind the hairlines each side of the ceramic, and inside: dark
     part(merge([
-      lathe([[[W, 7.25], [W, D.bezelZ0]], [[W, D.bezelZ0], [root - 0.1, D.bezelZ0]]], { segs: 160 }),
+      lathe([[[W, D.glassSeatZ - 1.05], [W, D.bezelZ0]], [[W, D.bezelZ0], [root - 0.1, D.bezelZ0]]], { segs: 160 }),
       lathe([[[root - 0.05, D.insertZ1 - 0.22], [W + 0.1, D.insertZ0 - 0.25]]], { segs: 160 }),
     ]), M.gasket, 'bezel underside and seat', false),
   );
