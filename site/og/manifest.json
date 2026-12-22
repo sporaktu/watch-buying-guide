@@ -1,7 +1,7 @@
 {
  "map": {
   "input": "28c45b2e92725b5d",
-  "sha": "4f0ea37803d75028"
+  "sha": "54d17913a8a287fa"
  },
  "watches": {
   "navitimer": {
@@ -1974,5 +1974,27 @@
  "benchmarks": {
   "input": "ce4042d78e459407",
   "sha": "065276d018803846"
+ },
+ "pages": {
+  "home": {
+   "input": "9018f427195aeeae",
+   "sha": "ad2b9b2482e33d29"
+  },
+  "guide": {
+   "input": "2e75c7241a68174a",
+   "sha": "688a3f8781d33d65"
+  },
+  "picks": {
+   "input": "efc22c0de398ffb7",
+   "sha": "f1971414251d201d"
+  },
+  "lab": {
+   "input": "2c51c3a95901cbfd",
+   "sha": "64fb8aecf41e0a43"
+  },
+  "brands": {
+   "input": "88cd20d74c23d5d1",
+   "sha": "b8e334645a5560ca"
+  }
  }
 }
