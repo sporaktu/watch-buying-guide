@@ -70,6 +70,47 @@ function twoTone(m) {
   return m;
 }
 
+// The fluted bezel: 148 flat faces, each one tone, white beside black nearly all the way round. A room baked into a map is too
+// soft for that, so the stripes are drawn here from the direction a face mirrors. Two tables, for the faces on either side of a
+// ridge: 144 tones each round the compass, 0 to z, read off Rolex's front picture of the 126334-0001 [R]. Seen from there every
+// face has the tone it has on the picture; as the watch turns the stripes run through the faces, as they do on the real one.
+// Like the two tones of the hands this is a drawing aid. It is as strong as the room: night dims it, the display case all but hides it.
+const STRIPES = [
+  'uu000077ggllzzzzzzyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyxxwww000000zzzzzzzzzxxwwvvqkkee0003377aaxzzzzzzzzzssff722000000kqqrrssttuu',
+  'baffwwwuuxxyyzzzzzzyyzzggg0000iizzvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvssmmcc00000sshh00000ccjoonnnnmllkkkkj000000iiiii00lqqqqssuunnaabbccb',
+];
+/** The light that the stage's tone curve turns into this tone of the picture, 0 to 35. */
+function lightFor(tone) {
+  const c = Math.min(0.96, tone / 35), v = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  const x = v < 0.04 ? Math.sqrt(v / 6.25) : v + 0.04;
+  return v <= 0.76 ? x : 0.0576 / (1 - v) + 0.56;
+}
+function striped(m) {
+  const before = m.onBeforeCompile, k = m.customProgramCacheKey();
+  const table = (name, s) => `const float ${name}[ 144 ] = float[ 144 ]( ${[...s].map((h) => lightFor(parseInt(h, 36)).toFixed(3)).join(', ')} );\n`;
+  m.onBeforeCompile = (sh, r) => {
+    before.call(m, sh, r);
+    // flute: 1 on the faces clockwise of a ridge, -1 on the others (fluted.js)
+    sh.vertexShader = 'attribute float flute;\nvarying float vFlute;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlute = flute;');
+    sh.fragmentShader = `varying float vFlute;\n${table('STRIPE_A', STRIPES[0])}${table('STRIPE_B', STRIPES[1])}
+float stripe( int i ) { i = ( i + 144 ) % 144; return vFlute > 0.0 ? STRIPE_A[ i ] : STRIPE_B[ i ]; }\n` + sh.fragmentShader.replace('#include <opaque_fragment>', `
+#ifdef USE_ENVMAP
+  {
+    vec3 seen = inverseTransformDirection( reflect( - normalize( vViewPosition ), normal ), viewMatrix );
+    float at = degrees( atan( seen.y, seen.x ) ) / 2.5 + 144.0, f = fract( at ), soft = clamp( fwidth( at ), 0.02, 0.2 );
+    int i = int( floor( at ) );
+    float tone = mix( stripe( i ), stripe( i + 1 ), 0.5 * smoothstep( 1.0 - soft, 1.0, f ) );
+    tone = mix( tone, stripe( i - 1 ), 0.5 - 0.5 * smoothstep( 0.0, soft, f ) );
+    tone = mix( tone, 1.2, smoothstep( 0.8, 0.95, seen.z ) ) * mix( 0.45, 1.0, smoothstep( - 0.7, - 0.1, seen.z ) );
+    outgoingLight = max( outgoingLight, vec3( tone * envMapIntensity ) );
+  }
+#endif
+#include <opaque_fragment>`);
+  };
+  m.customProgramCacheKey = () => `${k}|dj41 stripes`;
+  return m;
+}
+
 /** Makes the watch's own materials from the kit's. Call once per build; rooms are rooms.js's. */
 export function makeFinish(M, rooms) {
   const F = {};
@@ -98,7 +139,7 @@ export function makeFinish(M, rooms) {
   // --- the bezel's smooth ring ---
   F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 1);
   // --- the fluted ring of the two-metal watches ---
-  F.flutes = calm(tint(steel(M.polished, rooms.flutes, { roughness: 0.03 }), 0xf0f1f2), 1);
+  F.flutes = striped(calm(steel(M.polished, rooms.flutes, { roughness: 0.03 }), 1));
   // --- the bracelet: polished centre row (tops), polished sides of the outer rows ---
   F.linkTop = calm(tint(steel(M.polishedAO, rooms.band, { roughness: 0.05 }), 0xeff0f1), 0.7);
   F.linkSide = tint(steel(M.polishedAO, rooms.side), 0xf0f1f2);
@@ -150,7 +191,7 @@ function golden(m, metal) {
 }
 // What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
 const WORN = {
-  white: ['flutes'],
+  white: ['bezel', 'flutes'],
   yellow: ['bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
   everose: ['bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
 };

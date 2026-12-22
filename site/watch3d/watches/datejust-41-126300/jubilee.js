@@ -391,23 +391,23 @@ export function jubileeOutlines({ halves }) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// What the polished rows mirror. A STATED TRICK like those of rooms.js: a room written as a brightness for every direction, fitted
-// to F, where each round shows a white crown, a black band toward the wearer's side, a grey one, a thin white line and black in the V. The two halves
-// are lit alike but not from the same angle there, so each has its own room. a: degrees from straight ahead, + toward the clasp.
-const INNER = (sign) => `
+// What the polished rows mirror. A STATED TRICK like those of rooms.js: a room written as a brightness for every direction. On F every round
+// shows a white crown, a black band, a mid grey one, a thin white line and black in the V, from one end of the bracelet to the other. F's bracelet
+// lies flatter than ours, which turns through all of the room, so the bands come round again: each round has its white, black and grey
+// wherever it lies. The halves are lit from different angles on F, so each has its own. [from, to, brightness, softness], in degrees from
+// straight ahead, + toward the clasp; between them it is black.
+export const BANDS = {
+  12: [[-150, -118, 1.3, 3], [-80, -52, 1.3, 3], [-34, -8, 0.38, 2], [12, 90, 1.45, 3], [114, 148, 1.35, 3]],
+  6: [[-150, -118, 1.3, 3], [-80, 27, 1.45, 3], [58, 80, 0.36, 2], [80, 108, 1.4, 3], [129, 138, 1.2, 2]],
+};
+const f1 = (v) => (v < 0 ? `( - ${(-v).toFixed(2)} )` : v.toFixed(2));
+const INNER = (half) => `
 float bar( float v, float a, float b, float e ) { return smoothstep( a - e, a + e, v ) * ( 1.0 - smoothstep( b - e, b + e, v ) ); }
 float room( vec3 d ) {
-  float a = degrees( atan( ${sign}.0 * d.y, d.z ) );
-  float v = 0.03;
-  ${sign > 0 ? `
-  v = mix( v, 1.45, bar( a, 12.0, 112.0, 3.0 ) );
-  v = mix( v, 0.38, bar( a, - 34.0, - 10.0, 2.0 ) );
-  v = mix( v, 1.2, bar( a, - 48.0, - 36.0, 2.0 ) + bar( a, 142.0, 156.0, 3.0 ) );` : `
-  v = mix( v, 1.45, bar( a, - 80.0, 27.0, 3.0 ) );
-  v = mix( v, mix( 0.22, 0.45, smoothstep( 60.0, 118.0, a ) ), bar( a, 52.0, 120.0, 2.0 ) );
-  v = mix( v, 1.2, bar( a, 122.0, 136.0, 2.0 ) + bar( a, - 96.0, - 87.0, 2.0 ) );`}
+  float a = degrees( atan( ${half === 12 ? '' : '- '}d.y, d.z ) ), v = 0.03;
+  ${BANDS[half].map(([from, to, light, soft]) => `v = mix( v, ${f1(light)}, bar( a, ${f1(from)}, ${f1(to)}, ${f1(soft)} ) );`).join('\n  ')}
   v = mix( v, 0.7, smoothstep( 160.0, 172.0, abs( a ) ) );
-  return mix( v, 0.6, 0.75 * smoothstep( 0.55, 0.95, abs( d.x ) ) );
+  return mix( v, 0.5, 0.5 * smoothstep( 0.8, 0.98, abs( d.x ) ) );
 }`;
 
 function paintRoom(pmrem, glsl) {
@@ -465,7 +465,7 @@ export function buildJubilee({ M, F, renderer, report, model, loop = null } = {}
     const rooms = [null, null];
     if (renderer) {
       const pmrem = new THREE.PMREMGenerator(renderer);
-      [1, -1].forEach((s, i) => { rooms[i] = paintRoom(pmrem, INNER(s)); });
+      [12, 6].forEach((half, i) => { rooms[i] = paintRoom(pmrem, INNER(half)); });
       pmrem.dispose();
       made.push(...rooms);
     }

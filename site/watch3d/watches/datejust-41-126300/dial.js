@@ -602,9 +602,10 @@ function crispPrint(m) {
 // through the stage's tone curve (three's Neutral) and through the light that falls on a matt white dial by day, DAY.
 const DAY = '1.630';                      // [R] that light, from the white dial with numerals and the middle of the ombré one, which agree within 1%
 const LAMP = 'vec3( 0.0, 0.866, 0.5 )';   // the lamp the brushed dials mirror: high over 12, so the pale fans lie at 3 and at 9 [R]
-const EDGE_LIFT = 0.15;                   // [R] the dark fans are a little paler toward the rehaut
-const STROKE = { lean: 0.07, tone: 0.34 }; // [E] how much one stroke of the brushing turns from the next, and differs in tone
-const OMBRE = [3.5, 8.6, 13.0];           // [R] the green is even out to the first radius, half way at the second, black from the third
+const EDGE_LIFT = 0.1;                    // [R] the dark fans grow a little paler outward, by the square of the way
+const STROKE = { lean: 0.045, tone: 0.5 }; // [E] how much one stroke of the brushing turns from the next, and differs in tone
+const OMBRE = [4.5, 8.6, 13.8];           // [R] the green is even out to the first radius, half way at the second, black from the third
+const OMBRE_LOW = 0.33;                   // [R] its middle lies this much under the dial's, mm
 
 /** The light that has to leave a surface for the screen to show a linear colour: three's Neutral tone curve turned back. White is out of reach, it stops at 247 of 255. */
 const SENT = `vec3 sent( vec3 c ) {
@@ -631,18 +632,20 @@ function sent(hex) {
 // The ground's colour, as it is seen, at a point `at` of the dial (mm; `ray` is the way there from the middle), seen from `eye` under `lamp`, all along
 // the dial's axes. Sunray: the dial is brushed in rays, and a groove mirrors a lamp when it lies square to the way half between lamp and
 // eye. So there are two pale fans, across that way, and they swing round as the watch turns. Their width does not grow as the lamp
-// comes to stand in the mirror, where a real dial would flash white all over.
+// comes to stand in the mirror, where a real dial would flash white all over. The eye is taken from the dial's centre: Rolex's pictures are shot
+// from afar, and from close by the way to it would bend both fans upward.
 const GROUND = {
   sunray: `uniform vec3 uDark; uniform vec3 uPale; uniform float uFan;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
       vec2 lean = normalize( eye + lamp ).xy;
       float across = dot( lean, ray ) / max( length( lean ), 0.12 ), fan = pow( max( 1e-5, 1.0 - across * across ), uFan );
-      return mix( uDark, uPale, mix( ${EDGE_LIFT.toFixed(3)} * smoothstep( 11.5, 14.9, length( at ) ), 1.0, fan ) );
+      return mix( uDark, uPale, mix( ${EDGE_LIFT.toFixed(3)} * min( dot( at, at ) / ${(D.dialR ** 2).toFixed(1)}, 1.0 ), 1.0, fan ) );
     }`,
   ombre: `uniform vec3 uGround; uniform vec3 uHalf; uniform vec3 uEdge;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) {
-      float far = length( at );
-      return far < ${OMBRE[1].toFixed(2)} ? mix( uGround, uHalf, smoothstep( ${OMBRE[0].toFixed(2)}, ${OMBRE[1].toFixed(2)}, far ) ) : mix( uHalf, uEdge, smoothstep( ${OMBRE[1].toFixed(2)}, ${OMBRE[2].toFixed(2)}, far ) );
+      float far = length( at + vec2( 0.0, ${OMBRE_LOW.toFixed(2)} ) );
+      float a = clamp( ( far - ${OMBRE[0].toFixed(2)} ) / ${(OMBRE[1] - OMBRE[0]).toFixed(2)}, 0.0, 1.0 ), b = clamp( ( far - ${OMBRE[1].toFixed(2)} ) / ${(OMBRE[2] - OMBRE[1]).toFixed(2)}, 0.0, 1.0 );
+      return mix( mix( uGround, uHalf, pow( a, 1.5 ) ), uEdge, 1.0 - pow( 1.0 - b, 1.7 ) );       // [R] the two powers
     }`,
   lacquer: `uniform vec3 uGround;
     vec3 groundAt( vec2 at, vec2 ray, vec3 eye, vec3 lamp ) { return uGround; }`,
@@ -676,24 +679,25 @@ function groundOf(face) {
 function plateOf(F, face, ground, plan) {
   const m = F.lacquer.clone(), sunray = face.finish === 'sunray', dark = new THREE.Color(face.print).g < 0.2;
   Object.assign(m, { map: plan, clearcoat: 0, specularIntensity: 0, roughness: 1 });
-  const vary = 'varying vec3 vDialX; varying vec3 vDialY; varying vec3 vDialN;\n';
+  const vary = 'varying vec3 vDialX; varying vec3 vDialY; varying vec3 vDialN; varying vec3 vDialEye;\n';
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, ground.uniforms);
     s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-      vDialX = ( modelMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz; vDialY = ( modelMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; vDialN = normal;`);
+      vDialX = ( modelMatrix * vec4( 1.0, 0.0, 0.0, 0.0 ) ).xyz; vDialY = ( modelMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz; vDialN = normal;
+      vDialEye = cameraPosition - ( modelMatrix * vec4( 0.0, 0.0, ${D.dialZ.toFixed(2)}, 1.0 ) ).xyz;`);
     s.fragmentShader = `${vary}${ground.glsl}${face.within ? 'uniform vec3 uWithin;\n' : ''}${sunray ? BRUSHED : ''}\n${s.fragmentShader
       .replace('#include <map_fragment>', 'vec4 plan = texture2D( map, vMapUv, - 0.8 );')
       .replace('#include <opaque_fragment>', `{
         vec2 at = ( vMapUv - 0.5 ) * ${(2 * HALF).toFixed(4)}, ray = normalize( at + 1e-4 );
         float far = length( at ), dots = length( fwidth( at ) ) * 0.7071;
-        vec3 dialZ = cross( vDialX, vDialY ), look = inverseTransformDirection( geometryViewDir, viewMatrix ), lamp = ${LAMP};
+        vec3 dialZ = cross( vDialX, vDialY ), look = normalize( vDialEye ), lamp = ${LAMP};
         vec3 eye = vec3( dot( look, vDialX ), dot( look, vDialY ), dot( look, dialZ ) );
         lamp = vec3( dot( lamp, vDialX ), dot( lamp, vDialY ), dot( lamp, dialZ ) );
         vec3 facing = normalize( vDialN );
         float cut = 1.0 - smoothstep( 0.9, 0.985, facing.z );       // the sides of the date window
         ${sunray ? `
         float turn = atan( at.y, at.x ) / 6.2832 + 0.5;
-        float brush = 0.7 * strokes( turn, far, 0.035, 0.8, dots ) + 0.3 * strokes( turn, far, 0.08, 1.8, dots );
+        float brush = 0.7 * strokes( turn, far, 0.035, 0.8, dots ) + 0.3 * strokes( turn, far, 0.06, 1.3, dots );
         vec3 tone = groundAt( at, normalize( ray + vec2( - ray.y, ray.x ) * brush * ${STROKE.lean.toFixed(3)} ), eye, lamp ) * ( 1.0 + ${STROKE.tone.toFixed(3)} * brush );
         // its frame: the upper and the lower side are pale, the lower more, the left and the right one dark [R]
         tone = mix( tone, mix( uDark, uPale, facing.z < 0.2 ? 0.1 : 0.12 + 0.9 * abs( facing.y ) + 0.25 * facing.y ), cut );` : `

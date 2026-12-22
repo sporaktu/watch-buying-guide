@@ -16,16 +16,21 @@ const LIP = [16.57, 7.68], FOOT_Z = 5.56, SLIT_R = 19.2;         // [E] foot of 
 // the skirt from under the valley's foot to the bezel's underside, r and z, on the side view [R]
 const SKIRT = [[19.5, 6.6], [19.57, 6.35], [19.6, 6.1], [19.57, 5.9], [19.47, 5.72], [19.32, D.bezelZ0]];
 
-/** The ring as one geometry with flat faces on the flutes and turned normals elsewhere. */
-export function flutedGeometry() {
-  const P = [], N = [], U = [];
+/**
+ * The ring as triangles, with flat faces on the flutes and turned normals elsewhere: 'flutes' gives only the flat faces, marked
+ * with the side of the ridge they are on (attribute flute, 1 clockwise of it, -1 the other), 'rest' all but those, no word the lot.
+ */
+export function flutedGeometry(which) {
+  const P = [], N = [], U = [], S = [];
+  let side = 0;
   const at = ([r, z], a) => [r * Math.sin(a), r * Math.cos(a), z];
   const e1 = new THREE.Vector3(), e2 = new THREE.Vector3(), o = new THREE.Vector3();
   /** One triangle, wound so that it is seen from the side its normals point to. */
   const tri = (p, n) => {
+    if (which && (which === 'flutes') !== (side !== 0)) return;
     o.fromArray(p[0]); e1.fromArray(p[1]).sub(o).cross(e2.fromArray(p[2]).sub(o));
     const way = e1.x * (n[0][0] + n[1][0] + n[2][0]) + e1.y * (n[0][1] + n[1][1] + n[2][1]) + e1.z * (n[0][2] + n[1][2] + n[2][2]);
-    for (const i of way < 0 ? [0, 2, 1] : [0, 1, 2]) { P.push(...p[i]); N.push(...n[i]); U.push(p[i][0] / 10, p[i][1] / 10); }
+    for (const i of way < 0 ? [0, 2, 1] : [0, 1, 2]) { P.push(...p[i]); N.push(...n[i]); U.push(p[i][0] / 10, p[i][1] / 10); S.push(side); }
   };
   const quad = (a, b, c, d, na, nb = na, nc = nb, nd = na) => { tri([a, b, c], [na, nb, nc]); tri([a, c, d], [na, nc, nd]); };
   const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3();
@@ -48,7 +53,9 @@ export function flutedGeometry() {
     for (const s of [1, -1]) face(at(ri, a), at(ri, a + s * li), at(ro, a + s * lo), at(ro, a));
     for (const s of [1, -1]) {
       const v = a + s * step / 2, pi = at(ri, a + s * li), po = at(ro, a + s * lo), vi = at(VALLEY[0], v), vo = at(VALLEY[1], v);
+      side = s;
       face(pi, vi, vo, po);
+      side = 0;
       // under them the plain cone inside and the first strip of the skirt outside, cut to the same zigzag
       const [x0, x1] = s > 0 ? [a, v] : [v, a], on = (deg, ...as) => as.map((x) => leaning(deg, x));
       quad(pi, vi, at(LIP, v), at(LIP, a), ...on(cone, a, v, v, a));
@@ -67,15 +74,20 @@ export function flutedGeometry() {
     }
   }
   const g = new THREE.BufferGeometry();
-  for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
+  for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ...(which === 'flutes' ? [['flute', S, 1]] : [])]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
   return g;
 }
 
 export async function buildFluted({ F, report }) {
-  const group = new THREE.Group(), ring = new THREE.Mesh(flutedGeometry(), F.flutes);
-  ring.name = 'bezel, fluted ring';
-  ring.castShadow = ring.receiveShadow = true;
-  group.add(ring);
-  report.bezel = { flutes: FLUTES, triangles: ring.geometry.attributes.position.count / 3 };
+  const group = new THREE.Group();
+  let triangles = 0;
+  for (const [which, mat, name] of [['flutes', F.flutes, 'bezel, flutes'], ['rest', F.bezel, 'bezel, fluted ring']]) {
+    const mesh = new THREE.Mesh(flutedGeometry(which), mat);
+    mesh.name = name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    group.add(mesh);
+    triangles += mesh.geometry.attributes.position.count / 3;
+  }
+  report.bezel = { flutes: FLUTES, triangles };
   return { group };
 }

@@ -28,10 +28,10 @@ function track(x, { railroad }) {
 // ------------------------------------------------------------------------------------------------------------- the settings
 const HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
 // [R] mm; `r` is the mean of 12.06 at 11 and at 1 and 11.92 at 6: Rolex's camera stands a little low. `cut`: how much of a side its corners take, as a share of half the setting's width. Heights are over the dial [E].
-const SET = { r: 11.99, half: 1.24, cut: 0.28, stone: 0.735 };
+const SET = { r: 11.99, half: 1.205, cut: 0.28, stone: 0.735 };
 // From the foot of the outer wall in to the wall round the stone: [half width, share cut off at the corners, height]. The frame inside the
 // broad bevel has more of its corners cut off, so a black gap shows at each corner and nowhere else.
-const STEPS = [[1.24, 0.28, -0.02], [1.24, 0.28, 0.14], [1.01, 0.3, 0.36], [0.995, 0.3, 0.36], [0.985, 0.3, 0.16], [0.98, 0.48, 0.16], [0.965, 0.49, 0.33]];
+const STEPS = [[1.205, 0.28, -0.02], [1.205, 0.28, 0.14], [0.99, 0.3, 0.36], [0.975, 0.3, 0.36], [0.965, 0.3, 0.06], [0.955, 0.55, 0.3], [0.945, 0.56, 0.33]];
 const PRONG = { from: 0.88, to: 0.6, wide: 0.27, high: 0.42 };
 /** The edge of a square with its corners cut off, at an angle: how far from the middle. */
 const edgeAt = (half, cut, a) => { const c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)); return half / Math.max(c, s, (c + s) / (2 - cut)); };
@@ -90,27 +90,23 @@ const outlines = HOURS.map((hour) => {
   return [[[a, b], [b, a], [-b, a], [-a, b], [-a, -b], [-b, -a], [b, -a], [a, -b]].map(([t, q]) => [t * c + (q + SET.r) * s, (q + SET.r) * c - t * s])];
 });
 
-// The bevels: near white toward 12, a black band to either side of it, a middle tone all round below; the flat frame a pale even tone [R].
+// The bevels: near white toward 12, a black band to either side of it, a middle tone all round below; the flat frame a pale even tone,
+// and steep walls dark, which are the gaps at the corners [R].
 const SETTING_ROOM = `float up = d.y / max( length( d.xy ), 0.01 );
   float bevel = mix( 0.3 - 0.1 * d.x + 0.08 * up, 1.25, smoothstep( 0.7, 0.86, up ) ) * ( 1.0 - 0.93 * smoothstep( 0.1, 0.2, up ) * ( 1.0 - smoothstep( 0.38, 0.5, up ) ) );
-  return mix( bevel, 0.8, smoothstep( 0.72, 0.8, d.z ) );`;
+  return mix( bevel * smoothstep( - 0.45, - 0.15, d.z ), 0.8, smoothstep( 0.72, 0.8, d.z ) );`;
+
+// The stones: what a facet shows of the many facets under it is, by its direction, mostly white, some grey and here and there nearly black, and
+// each goes its own way as the watch turns [R, by eye]. The studio's small hard lamps, a quarter of what is seen, make the sparkle.
+const STONE_ROOM = `float a = sin( 9.0 * d.x + 2.0 * d.y + 0.4 ) + sin( 8.0 * d.y - 3.0 * d.x + 1.3 );
+  return mix( 0.1, 1.3, smoothstep( - 1.5, 0.35, a ) );`;
 
 export const diamonds = {
   bars: null, crest: [9.68, 13.33], raise: 0, track, outlines,        // [R] the coronet of the baton dials, a third of a mm higher
   make: ({ M, F, relief }) => {
-    // The stones mirror the studio, whose lamps are small and hard: that is the sparkle. None burns out, and none goes dark: a stone
-    // is lit through its whole depth, which this stands for [R].
-    const m = M.rhodium.clone();
-    m.color.set(0xffffff); m.roughness = 0.04;
-    m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
-        #ifdef USE_ENVMAP
-          outgoingLight = min( 0.3 * envMapIntensity + 0.95 * outgoingLight, 1.6 );
-        #endif
-        #include <opaque_fragment>`);
-    };
-    m.customProgramCacheKey = () => 'dj41 stones';
+    const white = M.rhodium.clone();
+    white.color.set(0xffffff); white.roughness = 0.04;
     const each = (make) => merge(HOURS.map((h) => placed(make(), h)));
-    return [[each(setting), relief(F.gold, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'], [each(stone), m, 'marker stones']];
+    return [[each(setting), relief(F.gold, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'], [each(stone), relief(white, { room: STONE_ROOM, share: 0.75, name: 'stone' }), 'marker stones']];
   },
 };

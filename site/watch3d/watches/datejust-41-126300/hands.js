@@ -109,9 +109,11 @@ export async function buildHands({ F, report, model }) {
   };
   const child = (name) => { const g = new THREE.Group(); g.name = name; group.add(g); return g; };
   const hour = child('hour'), minute = child('minute'), seconds = child('seconds'), cap = child('cap');
-  // The flat hubs and cap: F.hub's metal in the case's room, which is bright square on; the studio left them dull grey.
+  // The flat hubs and cap: F.hub's metal in the bezel's room, which is white square on with a black arc round it, so a flat top is
+  // bright and its chamfer partly black, as on Rolex's picture [R]; in the studio they were dull grey.
   const hubs = F.hub.clone();
-  hubs.envMap = F.case.envMap;
+  hubs.onBeforeCompile = F.hub.onBeforeCompile; hubs.customProgramCacheKey = F.hub.customProgramCacheKey;   // clone() leaves out the gold
+  hubs.envMap = F.bezel.envMap;
 
   for (const [g, s] of [[hour, HOUR], [minute, MINUTE]]) {
     const pts = [[-s.tail, s.ends[0]], [s.tip, s.ends[1]]];
@@ -130,7 +132,8 @@ export async function buildHands({ F, report, model }) {
     turned([[0.2, top - 0.01], [0.2, D.capZ - 0.025], [0.175, D.capZ], [0, D.capZ]]),
   ]), hubs, 'cap and pin');
   // the fine shadow line round the pin, as the picture shows it
-  const line = hubs.clone();
+  const line = F.hub.clone();
+  line.envMap = hubs.envMap;
   line.color.set(0x55585c); line.roughness = 0.4;
   mesh(cap, turned([[0.255, top - 0.005], [0.255, top + 0.008], [0.2, top + 0.008]]), line, 'pin line');
 

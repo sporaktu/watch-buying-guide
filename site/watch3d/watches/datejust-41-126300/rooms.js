@@ -59,18 +59,8 @@ float room( vec3 d ) {
   return v;
 }`;
 
-// The fluted bezel: 148 flat faces, each one tone, white beside black nearly all the way round. A soft room makes them all alike, so
-// this one is a ring of 144 narrow stripes, and the tone of each is read off Rolex's front picture of the 126334-0001: seen from
-// there every face shows the tone it has on the picture (four in five within 30 of 255). As the watch turns the faces run through the stripes and
-// flash, as cut metal does. One figure a stripe, from 0 black to f white, anticlockwise from 3 o'clock.
-const STRIPES = 'd4060e3d7e9effffffffffff7f0f0ff8fffefefefeefefefefefefeeeeeefefefefefeeeeeed0c093f0f0f0edf70e0d0b58790a0a93969ef8f0f0ff8b9772190b0b0cacbb4c5c5d5';
-const FLUTES = `
-const float STRIPE[ 144 ] = float[ 144 ]( ${[...STRIPES].map((h) => (0.02 + 1.3 * (parseInt(h, 16) / 15) ** 2.2).toFixed(3)).join(', ')} );
-float room( vec3 d ) {
-  float v = STRIPE[ int( mod( floor( degrees( atan( d.y, d.x ) ) / 2.5 ), 144.0 ) ) ];
-  v = mix( v, 1.25, smoothstep( 0.8, 0.95, d.z ) );
-  return v * mix( 0.45, 1.0, smoothstep( - 0.7, - 0.1, d.z ) );
-}`;
+// The fluted bezel draws what its faces mirror itself (fluted.js): its room is all but black, and gives way to the display case's lamps.
+const FLUTES = 'float room( vec3 d ) { return 0.02; }';
 
 // The bracelet's polished centre row: white that falls to grey along each link, once per link, as the maker's picture shows it;
 // the black between two links comes from their rounded ends. The links turn about 23 degrees from one to the next, so what they
