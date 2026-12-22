@@ -1,10 +1,8 @@
 // Working models of the trickier functions: a slide rule, the two stopwatch scales, a flyback, a second time zone and
 // timing bezels. Hand-drawn SVG with no library. It reads nothing from the brand list or the picks; the cards only
-// link to it, as #lab-<model> or #lab-<model>-<mode>.
+// link to it, as /try-them-out/#lab-<model> or #lab-<model>-<mode>.
 import { LAB } from './data/labs.js';
-import { step } from './sections.js';
 
-// Drawn when the section first comes near the screen (main.js), or when a link or the search needs it sooner.
 export function init() {
   const root = document.getElementById('lab'), tabsEl = document.getElementById('labTabs'),
     stage = document.getElementById('labStage'), side = document.getElementById('labSide');
@@ -471,11 +469,12 @@ export function init() {
   // A link such as #lab-bezel-countdown opens that model in that mode and brings the section into view.
   // Going back to such an address, or reloading part-way down the page, opens the model but leaves the scrolling to main.js,
   // which returns the reader to where they were.
+  let popped = false;
   function fromHash(focus) {
     const m = /^#lab-([a-z]+)(?:-([a-z]+))?$/.exec(location.hash);
     if (!m || !MODELS.some(x => x[0] === m[1])) return false;
     choose(m[1], m[2]);
-    const returning = step.back === location.hash || (!focus && history.state && history.state.y);
+    const returning = popped || (!focus && history.state && history.state.y);
     if (!returning) root.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
     if (focus) tabs.find(b => b.dataset.id === m[1]).focus({ preventScroll: true });   // so Tab carries on from the model, not from the card left behind
     return true;
@@ -484,11 +483,10 @@ export function init() {
   // A browser can pair this page with an older style sheet for a few minutes after an update. Without its styles the
   // dials would be solid black shapes, so the section stays away until they arrive.
   if (getComputedStyle(stage).display !== 'grid') { root.hidden = true; return; }
-  const nav = document.querySelector('.jump a[href="#lab"]'); if (nav) nav.hidden = false;
-  // main.js has already marked the page as having the models (has-lab), so the cards drew their "Try it" links; the event
-  // tells the floating bar the tabs are here.
-  document.documentElement.classList.add('has-lab'); document.dispatchEvent(new Event('wbm-lab'));
-  addEventListener('hashchange', () => fromHash(true));
+  document.dispatchEvent(new Event('wbm-lab'));   // tells the floating bar the tabs are here
+  // Back and Forward announce themselves first (popstate, with where the reader was), then the address changes.
+  addEventListener('popstate', e => { popped = !!e.state && e.state.y != null; });
+  addEventListener('hashchange', () => { fromHash(true); popped = false; });
   // Following the same link twice doesn't change the address, so it needs opening by hand.
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#lab-"]'); if (a && a.getAttribute('href') === location.hash) fromHash(true); });
   if (!fromHash()) choose('sliderule');
