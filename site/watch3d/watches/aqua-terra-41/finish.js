@@ -22,13 +22,13 @@ export function calm(material, keep, key) {
 
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
 export function makeRoom(renderer, light) {
-  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  const ball = new THREE.SphereGeometry(10, 384, 192), p = ball.attributes.position, c = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) c.fill(light(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10), i * 3, i * 3 + 3);
   ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
   const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
   const scene = new THREE.Scene();
   scene.add(new THREE.Mesh(ball, paint));
-  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
+  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 512 });
   pmrem.dispose(); ball.dispose(); paint.dispose();
   return target;
 }
@@ -69,6 +69,8 @@ export function makeFinish(M, renderer) {
   // The bezel's and the crown's wide mirrors, a little brighter than the kit's steel: they show mostly the room's floor.
   const mirror = keep(M.polished.clone());
   mirror.color.set(0xe2e4e6); mirror.roughness = 0.045; mirror.envMapIntensity = 1.12;
+  // The crystal's chamfer: a pale line laid over what is behind it.
+  const glassEdge = keep(new THREE.MeshPhysicalMaterial({ color: 0xdfe7ea, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.42, depthWrite: false }));
   // Polished sides of the links (side) and the clasp's own steel.
   const tent = makeRoom(renderer, sideLight), shop = makeRoom(renderer, claspLight);
   const side = keep(M.polished.clone()), sideAO = keep(M.polishedAO.clone()), claspEdge = keep(M.polishedAO.clone()), claspBlade = keep(M.satin.clone());
@@ -76,5 +78,5 @@ export function makeFinish(M, renderer) {
   Object.assign(claspEdge, { envMap: shop.texture, envMapIntensity: 1, roughness: 0.06 });
   Object.assign(claspBlade, { envMap: shop.texture, envMapIntensity: 1.4 });
   calm(claspBlade, 0.12, 'blade');
-  return { black, blackBrushed, orange, lume, mirror, side, sideAO, claspEdge, claspBlade, rooms: { tent, shop }, dispose: () => { own.forEach(m => m.dispose()); tent.dispose(); shop.dispose(); } };
+  return { black, blackBrushed, orange, lume, mirror, glassEdge, side, sideAO, claspEdge, claspBlade, rooms: { tent, shop }, dispose: () => { own.forEach(m => m.dispose()); tent.dispose(); shop.dispose(); } };
 }
