@@ -108,15 +108,18 @@ export async function buildHands({ F, report }) {
   };
   const child = (name) => { const g = new THREE.Group(); g.name = name; group.add(g); return g; };
   const hour = child('hour'), minute = child('minute'), seconds = child('seconds'), cap = child('cap');
+  // The flat hubs and cap: F.hub's metal in the case's room, which is bright square on; the studio left them dull grey.
+  const hubs = F.hub.clone();
+  hubs.envMap = F.case.envMap;
 
   for (const [g, s] of [[hour, HOUR], [minute, MINUTE]]) {
     const pts = [[-s.tail, s.ends[0]], [s.tip, s.ends[1]]];
     mesh(g, blade(pts, s.z, s.thick, s.lume), F.hand, `${g.name} hand`);
     mesh(g, strip(s), F.lume, `${g.name} lume`);
-    mesh(g, disc(s.hub, s.z - s.thick - 0.01, s.z + HUB_OVER), F.hub, `${g.name} hub`);
+    mesh(g, disc(s.hub, s.z - s.thick - 0.01, s.z + HUB_OVER), hubs, `${g.name} hub`);
   }
   mesh(seconds, blade(NEEDLE, SECONDS.z, SECONDS.thick), F.hand, 'seconds hand');
-  mesh(seconds, disc(SECONDS.hub, SECONDS.z - SECONDS.thick - 0.01, SECONDS.z + HUB_OVER), F.hub, 'seconds hub');
+  mesh(seconds, disc(SECONDS.hub, SECONDS.z - SECONDS.thick - 0.01, SECONDS.z + HUB_OVER), hubs, 'seconds hub');
 
   // The cap stands still, on the post all the hands turn round. Its top is slightly domed, with the pin in its middle.
   const top = D.capZ - 0.035;
@@ -124,9 +127,9 @@ export async function buildHands({ F, report }) {
     turned([[0.4, D.dialZ - 0.05], [0.4, top - 0.12]]),
     turned([[0, top - 0.13], [0.62, top - 0.13], [0.66, top - 0.09], [0.66, top - 0.06], [0.6, top - 0.015], [0.42, top - 0.004], [0.25, top], [0, top]]),
     turned([[0.2, top - 0.01], [0.2, D.capZ - 0.025], [0.175, D.capZ], [0, D.capZ]]),
-  ]), F.hub, 'cap and pin');
+  ]), hubs, 'cap and pin');
   // the fine shadow line round the pin, as the picture shows it
-  const line = F.hub.clone();
+  const line = hubs.clone();
   line.color.set(0x55585c); line.roughness = 0.4;
   mesh(cap, turned([[0.255, top - 0.005], [0.255, top + 0.008], [0.2, top + 0.008]]), line, 'pin line');
 

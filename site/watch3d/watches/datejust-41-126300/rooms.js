@@ -21,7 +21,7 @@ float room( vec3 d ) {
   v = mix( v, mix( 0.02, 0.16, smoothstep( - 0.05, - 0.22, d.y ) ), bar( d.y, - 0.22, 0.12, 0.03 ) * smoothstep( 0.8, 0.9, d.z ) * smoothstep( 0.1, 0.2, ax ) );
   float wall = mix( 0.98, 0.8, smoothstep( - 0.1, 0.5, - d.y ) ) * ( 1.0 - 0.22 * smoothstep( 0.8, 0.97, ax ) );
   wall = mix( wall, 0.05, bar( d.z, 0.22, 0.52, 0.03 ) );
-  wall = mix( wall, 0.18, bar( ay, 0.62, 0.76, 0.03 ) );
+  wall *= 1.0 - 0.22 * bar( ay, 0.62, 0.74, 0.05 );
   v = mix( v, wall, smoothstep( 0.5, 0.7, ax ) );
   return v * mix( 0.5, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );
 }`;

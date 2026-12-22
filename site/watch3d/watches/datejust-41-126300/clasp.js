@@ -182,8 +182,8 @@ function fill(run, ticks) {
 
 const bowed = (x) => 1 - Math.min(1, Math.abs(x) / G) ** 2;
 const onStrip = (x) => 1 - smooth((Math.abs(x) - G) / 0.3);
-/** The swing of a flank's edge below the top edge, 0 to 1: a quarter of an ellipse, then straight on toward the wrist. */
-const swing = (x, h) => smooth((Math.abs(x) - W + 0.6) / 0.4) * Math.sqrt(1 - (1 - clamp01((COVER.top - h) / COVER.swingDeep)) ** 2);
+/** The swing of a side wall's edge, through its whole thickness, below the top edge, 0 to 1: a quarter of an ellipse, then straight on toward the wrist. */
+const swing = (x, h) => smooth((Math.abs(x) - W + COVER.wall + 0.6) / 0.5) * Math.sqrt(1 - (1 - clamp01((COVER.top - h) / COVER.swingDeep)) ** 2);
 /** A round of radius r at a wall's lower corner: how far the end is drawn in at h. */
 const corner = (h, rim, r) => { const t = clamp01((rim + r - h) / r) * 0.985; return r * (1 - Math.sqrt(1 - t * t)); };
 
@@ -237,14 +237,14 @@ function buildCover(S) {
         const ring = sec.map((_, i) => at(i, j)), flat = ring.map(p => new THREE.Vector2(p[0], p[2])), f = part[e].at, dir = e === 'a' ? -1 : 1, d = 0.01;
         for (const t of THREE.ShapeUtils.triangulateShape(flat, [])) S.sheet(part[e].dark ? 'dark' : 'edges', 2, 2, (a, b) => {
           const [x, u, h] = ring[t[a ? 1 + b : 0]], sx = clamp01(1) * (f(x + d, h) - f(x - d, h)) / (2 * d);
-          return [x, u, h, -dir * Math.max(-2, Math.min(2, sx)), dir, 0, part[e].dark ? 0.25 : 0.8];
+          return [x, u, h, -dir * Math.max(-2, Math.min(2, sx)), dir, 0, part[e].dark ? INK : 0.8];
         });
       }
     }
   }
   // What the split shows: a dark sheet inside the lid and the walls themselves, so that no light comes through it from any side [K];
   // toward the wrist that is lined with steel.
-  const sill = [[0, 1.95], [8.45, 1.95, 0.3], [8.45, -1.5]], lined = sill.map(([x, h, r]) => [x ? x - 0.08 : 0, h - 0.08 * (h > 0 ? 1 : 0), r]);
+  const sill = [[0, 1.95], [8.7, 1.95, 0.12], [8.7, -1.5]], lined = sill.map(([x, h, r]) => [x ? x - 0.08 : 0, h - 0.08 * (h > 0 ? 1 : 0), r]);
   for (const sg of [1, -1]) for (const [bin, pts, face, grey] of [['dark', sill, 1, INK], ['inside', lined, -1, 0.5]]) {
     const run = route(pts);
     S.sheet(bin, run.length, 5, (i, j) => { const p = run[i], low = smooth((1.6 - p.h) / 1.2); return [sg * p.x, lerp(-10.5, lerp(-7.6, -8.6, low), j / 4), p.h, sg * face * p.nx, 0, face * p.nh, grey]; });
