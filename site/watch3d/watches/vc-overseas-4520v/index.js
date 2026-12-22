@@ -115,7 +115,7 @@ export async function build({ M, renderer, frozen = false, strap = 'steel' }) {
     dispose() {
       disposed = true;
       for (const set of [head, worn.parts]) for (const p of Object.values(set)) if (p.dispose) p.dispose();
-      for (const m of Object.values(F)) if (m && m.dispose && m !== M.rhodium) m.dispose();
+      for (const m of Object.values(F)) if (m && m.dispose) m.dispose();
     },
     get strap() { return worn.id; },
     setStrap,

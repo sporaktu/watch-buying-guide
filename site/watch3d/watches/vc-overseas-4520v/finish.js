@@ -10,6 +10,7 @@ export const COL = {
   track: 0x003a78,      // the sunken circular-satin minutes track
   velvet: 0x0c4a86,     // the matte flange that carries the seconds
   print: 0xe9eef4,      // white print, a little cool
+  printFlange: 0xcbdcee, // the seconds on the matt flange read paler blue
   date: 0xf1f1ee,       // the date disc
   ink: 0x16171a,        // the date's figures
   gold: 0xd9a75a,       // 22k rotor, lit field
@@ -32,8 +33,11 @@ export function makeFinish(M) {
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0, roughness: 0.6 });
   F.date = new THREE.MeshStandardMaterial({ color: COL.date, metalness: 0, roughness: 0.7 });
   F.ink = new THREE.MeshStandardMaterial({ color: COL.ink, metalness: 0, roughness: 0.6 });
-  // Hands and markers: white gold, a shade whiter than the case's steel (the kit's rhodium).
-  F.whiteGold = M && M.rhodium;
+  // Hands and markers: white gold, whiter than the case's steel and a little softer than a mirror. On the maker's pictures
+  // their facets run from white to mid grey and never go black, as a mirror's do. Tagged so that they still flash in the
+  // display-case light.
+  F.whiteGold = new THREE.MeshPhysicalMaterial({ color: 0xeceef1, metalness: 1, roughness: 0.24 });
+  F.whiteGold.userData.sparkle = { room: 'sharp' };
   // The rotor: a sandblasted field, a satin rim and polished facets, all one 22k gold.
   F.goldBlast = new THREE.MeshPhysicalMaterial({ color: COL.gold, metalness: 1, roughness: 0.52 });
   F.goldSatin = new THREE.MeshPhysicalMaterial({

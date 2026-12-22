@@ -25,7 +25,7 @@ const at = (r, deg) => [r * Math.sin(deg * DEG), r * Math.cos(deg * DEG)];
 // ---------------------------------------------------------------------------------------------- print
 const SECONDS = {   // [R] radii on the flange: every line ends at `out`
   out: 15.95, short: 15.5, long: 14.65, word: 15.35, thin: 0.062, minute: 0.115, five: 0.21, wide: 0.13,
-  numeral: { r: 15.0, cap: 0.70, w: 1.0, t: 0.125, bold: 0.18, track: 0.17 }, bold: [15, 30, 45, 60], turned: [20, 25, 30, 35, 40],
+  numeral: { r: 15.0, cap: 0.70, w: 1.0, t: 0.125, bold: 0.2, track: 0.17 }, bold: [15, 30, 45, 60], turned: [20, 25, 30, 35, 40],
 };
 const TRACK = { in: 12.45, out: 13.6, w: 0.13 };
 
@@ -268,7 +268,7 @@ export async function buildDial({ M, F, renderer, frozen, report }) {
   const { c, ticks } = paint(size), print = texture(c, false, aniso), grain = grooves();
   grain.anisotropy = aniso;
   const U = { uPrint: { value: print }, uGrain: { value: grain }, uInk: { value: lin(COL.print) }, uHole: { value: new THREE.Vector3(...HOLE) }, uHalf: { value: HALF } };
-  const sun = printed(F.sun, 'sunburst', U, LACQUER.sun), track = printed(F.track, 'minutes track', U, LACQUER.track), lip = printed(F.track, 'track lips', U, LACQUER.lip), velvet = printed(F.velvet, 'flange', U);
+  const sun = printed(F.sun, 'sunburst', U, LACQUER.sun), track = printed(F.track, 'minutes track', U, LACQUER.track), lip = printed(F.track, 'track lips', U, LACQUER.lip), velvet = printed(F.velvet, 'flange', { ...U, uInk: { value: lin(COL.printFlange) } });
   const seg = { segs: 288 }, hole = 0.4;
   add(lathe([[[D.trackIn - LIP, Z], [6, Z], [hole, Z]]], seg), sun, 'dial sunburst');
   add(lathe([[[D.trackIn, LOW], [D.trackIn - LIP * 0.45, Z - 0.02], [D.trackIn - LIP, Z]], [[D.trackOut + LIP, Z], [D.trackOut + LIP * 0.45, Z - 0.02], [D.trackOut, LOW]]], seg), lip, 'dial track lips');

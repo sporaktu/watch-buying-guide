@@ -165,7 +165,7 @@ export async function buildBezel({ M, F, report }) {
     [[out - 0.06, top], [D.notchR - 0.4, top]],
   ], { segs: 288 }), M.brushed, 'bezel base ring');
   // The pale gasket under the crystal's bevel, with a lip that hides the join to the flange.
-  const pale = new THREE.MeshStandardMaterial({ color: 0xbdb8b4, metalness: 0.1, roughness: 0.55 });
+  const pale = new THREE.MeshStandardMaterial({ color: 0x9d9a98, metalness: 0.1, roughness: 0.55 });
   add(lathe([[[R0 + 0.03, 7.72], [D.flangeR + 0.02, 7.72]], [[D.flangeR + 0.02, 7.72], [D.flangeR + 0.02, 7.42]]], { segs: 288 }), pale, 'crystal gasket').castShadow = false;
   const glass = crystal(M);
   group.add(...glass);
