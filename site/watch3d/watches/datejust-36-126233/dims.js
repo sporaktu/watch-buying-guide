@@ -112,6 +112,8 @@ const D = {
 export const size = sizeOf({ D: { ...D, ...onDial }, over: { thick: 11.8, lugToLug: 43.48, across: 35.84, date: 1.67 },
   case: { OUT: 11.6, SEAT_R: 17.61, HOLE_R: 14.95, RIM_R: 16.48 },
   back: { DRUM: 14.4 },
+  // the numerals and the coronet in Everose are pinker than the case's gold: 247, 220, 208 on average on 126201-0051
+  finish: { APPLIED: { everose: [1.15, 0.92, 0.83] } },
   bezel: { DOMED: true, BOW: 0.175, CREST_R: 15.64, LIP_R: 15.53, BEVEL_Z: 8.13, LEDGE: 15.385, SLIT_R: 17.25, FOOT_Z: 5.75 },
   // the edge's tones on F every ten degrees from 3 o'clock toward 12, at r 15.22 on 126234-0015 and at r 15.05, where all three bezels agree
   crystal: {

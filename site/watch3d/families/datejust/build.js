@@ -87,7 +87,7 @@ export function datejust(size, models) {
     };
     keep(M); keep(F);
     const dressed = (metal) => {
-      if (!metals.has(metal)) { const G = inMetal(F, metal); keep(G); metals.set(metal, G); }
+      if (!metals.has(metal)) { const G = inMetal(F, metal, size.own('finish', 'APPLIED', {})); keep(G); metals.set(metal, G); }
       return metals.get(metal);
     };
     const release = (unit) => {
