@@ -106,6 +106,20 @@ The seconds hand, the prints, the cross and the date do not glow, in the picture
 `about.light` is not set: the stage's own light is unchanged. White gold (`F.whiteGold`) carries the display case's
 `sparkle` tag, because it is rougher than the case's own limit for sharp lamps and its facets should still flash there.
 
+The display case is nearly black between its lamps, so flat mirrors went black in it: the links' flanks, the case's sides, the
+crown's cap and the low half of the bezel. `mirrorSteel` in `finish.js` gives this watch's polished steel a least light there,
+brighter above than below, with less of it on the bezel, whose dark side is what shows its notches. The parts get this steel in
+place of the kit's (`index.js`). It is off in the plain light, at night and on the wrist. The darkest polished face in the six
+views is now the foot of the bezel, 47 of 255 on a ground of 11; it is dark on the maker's front picture too. The calfskin and
+its stitching take more of the case's room than the kit gives matt parts, or they sank into the ground.
+
+## On the wrist
+
+Nothing was added for the wrist view (the W key, `?wrist=1`); it was checked at all four stops. On a wrist of 193 mm the steel
+bracelet takes two more links and each is drawn 1.047 of its length, within the kit's 0.92 to 1.07; on 160 mm it gives up two
+(1.033). The rubber and calfskin straps slide 17.6 and 17.5 mm through their keepers. Leaving the wrist gives back the same
+triangles and draw calls every time.
+
 ## Estimates
 
 What a reader could see, with how far off each might be:
@@ -149,8 +163,8 @@ crown fall on top of the maker's.
 
 - In the plain light, seen from the front, the brushed steel below 6 o'clock is darker and bluer than in the maker's picture (123
   against 194, of 255). Above 12 o'clock it is close (226 against 218). The parts use the kit's steel unchanged.
-- The calfskin's pale glints are thinner than the maker's, so the leather looks a little flatter. From below, and in
-  the display-case light, it is darker than it should be.
+- The calfskin's pale glints are thinner than the maker's, so the leather looks a little flatter. In the plain light it is
+  darker from below than it should be.
 - Tipped by 25 degrees or more, the movement's bridges go nearly white and their stripes lose contrast.
 - The Geneva hallmark on the back and on the movement is a simplified drawing: a shield, an eagle's half and a key.
 - The maker's rotor hub has a darker centre than any jewel here, and the seconds hand covers the C of CONSTANTIN in the frozen
