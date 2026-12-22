@@ -37,7 +37,7 @@ export function buildClasp({ F, report }) {
   bin.put('shadow', sheet(3, 2, (u, v) => at(mix(-xf, xf, v), L, mix(TOP - 0.12, LOW + 2.2, u)), [0, 1, 0]));
   bin.put('shadow', sheet(12, 2, (u, v) => at(mix(-W + 1, W - 1, v), mix(0, L - 0.2, u), TOP - 0.5), [0, 0, 1]));          // the plate's inside, and the tile's bed seen in its gap
   bin.put('shadow', sheet(8, 2, (u, v) => at(mix(-xt - 0.3, xt + 0.3, v), mix(-0.2, ac + 0.3, u), TOP - 0.3), [0, 0, -1]));
-  for (const s of [1, -1]) bin.put('shadow', sheet(2, 2, (u, v) => at(s * mix(xt, W - 0.1, u), -0.01, mix(TOP - 0.1, LOW + 0.1, v)), [0, 1, 0]));   // in the seam
+  for (const s of [1, -1]) for (const [x0, x1, h] of [[xt, W - 1.05, TOP - 0.5], [W - 1.05, W - 0.1, LOW + 0.1]]) bin.put('shadow', sheet(2, 2, (u, v) => at(s * mix(x0, x1, u), -0.01, mix(TOP - 0.1, h, v)), [0, 1, 0]));   // in the seam, no deeper than the plate and its flanks
 
   // A push-button and a screw in each flank.
   const turned = (mat, x0, x1, r0, r1, a, h, n = 32) => {
@@ -56,11 +56,11 @@ export function buildClasp({ F, report }) {
   // The folded blades: two bars and a leaf between them, on hinges near each end. Shape read off the open clasp, folded flat here.
   const bar = (x0, x1, a0, a1, h0, h1, mat) => {
     const e = 0.14, n = 14; for (const [p, q, r, s, o] of [[x0 + e, h0, x1 - e, h0, [0, 0, 1]], [x0, h0 + e, x0 + e, h0, [-0.7, 0, 0.7]], [x1 - e, h0, x1, h0 + e, [0.7, 0, 0.7]], [x0, h1, x0, h0 + e, [-1, 0, 0]], [x1, h0 + e, x1, h1, [1, 0, 0]]])
-      bin.put(mat, sheet(n, 2, (u, v) => at(mix(p, r, v), mix(a0, a1, u), mix(q, s, v)), o, { size: [a1 - a0, 2] }));
+      bin.put(mat, sheet(n, 2, (u, v) => at(mix(p, r, v), mix(a0, a1, u), mix(q, s, v)), o, { size: [a1 - a0, Math.hypot(r - p, s - q)], jitter: x0 * 0.13 }));
     bin.put(mat, sheet(2, 2, (u, v) => at(mix(x0, x1, u), a1, mix(h0, h1, v)), [0, 1, 0]));
   };
   for (const s of [1, -1]) bar(Math.min(s * 4.5, s * 7.4), Math.max(s * 4.5, s * 7.4), -0.01, 12.2, -1.2, -0.3, 'bright');
-  bar(-4.1, 4.1, -0.01, 10.6, -1.05, -0.3, 'satin');
+  bar(-4.1, 4.1, 0.09, 10.6, -1.05, -0.3, 'satin');                                                     // two leaves, their ends just apart
   const hinge = (a, h, r) => { const g = new THREE.CylinderGeometry(r, r, 2 * (W - 1.1), 28); g.rotateZ(Math.PI / 2); g.translate(...at(0, a, h)); bin.put('polished', g); };
   hinge(12.6, -0.45, 0.8);
   bothHalves(group, bin.meshes(F, 'clasp'));
