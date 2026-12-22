@@ -46,7 +46,7 @@ export function applyLume(M) {
  */
 export function applySteel(M) {
   for (const m of [M.brushed, M.brushedAO, M.satin, M.polished, M.polishedAO]) m.color.set(RANGER_COLORS.steel);
-  for (const m of [M.brushed, M.brushedAO]) { m.normalScale.set(0.32, 0.32); m.roughness = 0.4; }
+  for (const m of [M.brushed, M.brushedAO]) { m.normalScale.set(0.28, 0.28); m.roughness = 0.27; }
   M.satin.normalScale.set(0.22, 0.22);
   const own = new Map([M.brushN, M.brushC].map((t) => [t, t.clone()]));
   for (const t of own.values()) t.repeat.set(1, 2);           // twice as fine across the grain, the same along it
@@ -60,7 +60,7 @@ export function applySteel(M) {
 
 // How the satin mirrors the room: `room` times the kit's strength, then rolled off above `knee` toward `top`. The dark faces
 // come up toward Tudor's pictures (median steel 181 of 255; ours was 162) and no flank goes blank white as the watch turns.
-export const SATIN = { room: 1.25, knee: 0.42, top: 0.78 };
+export const SATIN = { room: 1.25, knee: 0.46, top: 0.84 };
 
 /**
  * Turns down what the three lamps mirror straight into a satin face, and takes the key lamp's warm tint out of it: they are
