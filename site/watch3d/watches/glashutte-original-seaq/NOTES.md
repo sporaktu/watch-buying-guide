@@ -143,6 +143,9 @@ by day; the maker does not name the lume.
 - The end links follow `lugTop(y)` in `dims.js`, the lugs the case's own turned shape: the links sit up to 0.45 mm below
   the lug's inner edge near the bezel and up to 0.9 above it at the tip. No gap shows in close-ups.
 - At night the polished edges still catch a faint line of light from the dimmed lamps.
+- In the maker's picture the ring of the case back sits about 8 degrees further round against the movement than here. The
+  two WristReview pictures were followed, where a key notch lies at the crown; it is a screwed ring, so it may differ by watch.
+- The kit draws Geneva stripes with a fine curved grain; the real plates have a straight, slanting one.
 - Some measured figures differ a little from `dims.js`; they are in the parts, marked NOT IN DIMS, with their picture.
 
 ## Not done
