@@ -73,7 +73,7 @@ function engravedTop(S, B, half, s0, s1, loops) {
   const foot = new Map(loops.map(l => [l, insetPoly(l, CLASP.slope)]));
   for (const l of loops) {
     const f = foot.get(l), n = l.length;
-    S.grid('polish', n + 1, 2, (i, j) => { const k = i % n, p = (j ? f : l)[k], a = l[(k + n - 1) % n], b = l[(k + 1) % n], t = unit([b[0] - a[0], b[1] - a[1]]); return V(p[0], p[1], up - (j ? CLASP.deep : 0), unit([-t[1] * CLASP.deep, t[0] * CLASP.deep, CLASP.slope]), j ? 0.6 : 0.95); });
+    S.grid('brush', n + 1, 2, (i, j) => { const k = i % n, p = (j ? f : l)[k], a = l[(k + n - 1) % n], b = l[(k + 1) % n], t = unit([b[0] - a[0], b[1] - a[1]]); return V(p[0], p[1], up - (j ? CLASP.deep : 0), unit([-t[1] * CLASP.deep, t[0] * CLASP.deep, CLASP.slope]), j ? 0.6 : 0.95); });
   }
   // the floor's grain lies across, so it answers the light where the plate does not
   for (const l of outer) S.face('brush', foot.get(l), rings.filter(r => inside(r[0], l)).map(r => foot.get(r)), ([x, s]) => V(x, s, up - CLASP.deep, [0, 0, 1], 0.62, true));
@@ -81,11 +81,11 @@ function engravedTop(S, B, half, s0, s1, loops) {
 const inside = ([x, y], l) => { let hit = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) { const [a, b] = l[i], [c, d] = l[j]; if ((b > y) !== (d > y) && x < (c - a) * (y - b) / (d - b) + a) hit = !hit; } return hit; };
 
 /** A strip of steel along the band from s0 to s1 between x0(s) and x1(s), h0 (towards the links) to h1 (the wrist), with a polished bevel on the wrist side. */
-function strip(S, B, { x0, x1, h: [h0, h1], s0, s1, n = 22, bevel = 0.16, m = 1 }) {
-  const f = (v) => (typeof v === 'function' ? v : () => v), a = f(x0), b = f(x1), D = Math.SQRT1_2, at = (i, k) => mix(s0, s1, i / k);
+function strip(S, B, { x0, x1, h: [h0, h1], s0, s1, n = 22, bevel = 0.16, inner = () => bevel, m = 1, at = Array.from({ length: n + 1 }, (_, i) => mix(s0, s1, i / n)) }) {
+  const f = (v) => (typeof v === 'function' ? v : () => v), a = f(x0), b = f(x1), D = Math.SQRT1_2;
   const V = (x, s, h, nn, g = 1) => ({ p: B.at(m * x, s, h), n: B.dir(s, [m * nn[0], nn[1], nn[2]]), uv: uv(s, x + h), g });
-  const run = (key, p, q, nn) => S.grid(key, n + 1, 2, (i, j) => { const s = at(i, n), [x, h] = (j ? q : p)(s); return V(x, s, h, nn); });
-  const A = (s) => [a(s), h0], C = (s) => [b(s), h0], A1 = (s) => [a(s), h1 + bevel], C1 = (s) => [b(s), h1 + bevel], A2 = (s) => [Math.min(b(s) - bevel, a(s) + bevel), h1], C2 = (s) => [b(s) - bevel, h1];
+  const run = (key, p, q, nn) => S.grid(key, at.length, 2, (i, j) => { const s = at[i], [x, h] = (j ? q : p)(s); return V(x, s, h, nn); });
+  const A = (s) => [a(s), h0], C = (s) => [b(s), h0], A1 = (s) => [a(s), h1 + inner(s)], C1 = (s) => [b(s), h1 + bevel], A2 = (s) => [Math.min(b(s) - bevel, a(s) + inner(s)), h1], C2 = (s) => [b(s) - bevel, h1];
   run('satin', A, C, [0, 0, 1]); run('satin', A2, C2, [0, 0, -1]);
   run('satin', A, A1, [-1, 0, 0]); run('satin', C, C1, [1, 0, 0]); run('polish', A1, A2, [-D, 0, -D]); run('polish', C1, C2, [D, 0, -D]);
   for (const [s, k] of [[s0, -1], [s1, 1]]) S.grid('satin', 2, 2, (i, j) => V((i ? b : a)(s), s, j ? h1 + 0.02 : h0, [0, k, 0]));
@@ -134,12 +134,15 @@ function clasp(B, loops) {
   S.face('satin', [[-L.x, LAST + L.s[0]], [L.x, LAST + L.s[0]], [L.x, LAST + L.s[1]], [-L.x, LAST + L.s[1]]], holes, ([x, s]) => ({ p: B.at(x, s, L.h), n: B.dir(s, [0, 0, -1]), uv: uv(x, s) }));
   for (const m of [1, -1]) slotted(S, (u, v, w) => B.at(m * sx + u, LAST + ss + v, L.h - w + 0.02), ([p, q, r]) => B.dir(LAST + ss, [p, q, -r]), { r: sr, slot: 0.09, turn: 0.75, deep: 0.2, low: 0.25 });
   const A = CLASP.arm, R = CLASP.rail, C = CLASP.cross, [w, from, to] = A.slot, mid = (from + to) / 2, long = (to - from) / 2 - w;
-  const slot = (s) => { const d = Math.max(0, Math.abs(SEAM - s - mid) - long); return d >= w ? 0.01 : Math.sqrt(w * w - d * d); }, wide = (s) => mix(A.half[0], A.half[1], smooth((SEAM - s - 1.5) / 5));
+  const slot = (s) => { const d = Math.max(0, Math.abs(SEAM - s - mid) - long); return d >= w ? 0 : Math.sqrt(w * w - d * d); };
+  const lip = (s) => Math.min(0.16, slot(s)), round = Array.from({ length: 13 }, (_, i) => w * (1 - Math.cos(Math.PI / 2 * i / 12)));
+  const cuts = [SEAM - A.to, ...round.map(d => SEAM - to + d), ...Array.from({ length: 20 }, (_, i) => mix(SEAM - to + w, SEAM - from - w, (i + 1) / 21)), ...round.map(d => SEAM - from - d).reverse(), SEAM - A.from];
+  const wide = (s) => mix(A.half[0], A.half[1], smooth((SEAM - s - 1.5) / 5));
   for (const m of [1, -1]) {
-    strip(S, B, { m, x0: slot, x1: wide, h: A.h, s0: SEAM - A.to, s1: SEAM - A.from, n: 60 });
+    strip(S, B, { m, x0: slot, x1: wide, h: A.h, s0: SEAM - A.to, s1: SEAM - A.from, at: cuts, inner: lip });
     strip(S, B, { m, x0: R.x[0], x1: R.x[1], h: R.h, s0: SEAM - R.to, s1: SEAM });
     barrel(S, B, m > 0 ? R.x[0] - 0.02 : -R.x[1], m > 0 ? R.x[1] : -R.x[0] + 0.02, SEAM - R.to, (R.h[0] + R.h[1]) / 2 - 0.02, 0.72);
-    strip(S, B, { m, x0: 0, x1: C.x, h: C.h, s0: SEAM - C.half, s1: SEAM, n: 2 });
+    strip(S, B, { m, x0: 0, x1: C.x, h: C.h, s0: SEAM - C.half, s1: SEAM, n: 2, inner: () => 0 });
   }
   barrel(S, B, -A.half[1], A.half[1], SEAM - A.to, (A.h[0] + A.h[1]) / 2 - 0.15, 0.68); barrel(S, B, -A.half[0], A.half[0], SEAM - A.from, A.h[0] - 0.35, 0.62);
   button(S, B);
