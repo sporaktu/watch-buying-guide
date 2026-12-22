@@ -5,12 +5,13 @@ import * as THREE from '../../vendor/three.module.js';
 
 /** Colours read off the pictures, sRGB; what each patch measured is in research/watch3d/formex-essence-39-white.md. */
 export const COL = {
-  dial: 0xeceeef,      // Alpine White: (220,220,220) lit on the maker's macro, (215,218,224) on its front picture
+  dial: 0xe5ebf2,      // Alpine White: (220,220,220) lit on the maker's macro, (215,218,224) on its front picture. A little
+                       // cool, because the page's display-case light is warm and turned a neutral white to ivory
   marker: 0x1f58b4,    // the markers' and the logo's blue: royal, (1,106,195) where lit
-  hand: 0x0a78b0,      // the hands' blue: greener, (7,139,160) to (26,136,178) where lit
-  print: 0x0f4170,     // the dial's print and ticks
+  hand: 0x0a72b6,      // the hands' blue: greener, (7,139,160) to (26,136,178) where lit
+  print: 0x0b3966,     // the dial's print and ticks
   date: 0x123f94,      // the date's figures, a purer blue
-  lume: 0xe9ecec,      // the lume by day: white
+  lume: 0xe3e9ee,      // the lume by day: white; cool for the same reason as the dial
 };
 /** The lume by night, Super-LumiNova BGW9: (5,226,243) in the picture taken in the dusk (Fratello 25). The page lays the
  *  glow's halo over the glow, which fills up the colour, so the tag holds a little less green. */
@@ -31,6 +32,8 @@ export function makeFinish(M) {
   F.lume = M.lume.clone(); F.lume.color.set(COL.lume);
   F.lume.userData.lume = { color: GLOW, strength: 1 };
   F.gap = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, metalness: 0, roughness: 0.9 });            // what lies dark behind seams
+  // the flats' grain runs along each marker and hand: coordinates as for the kit's brushed steel
+  for (const m of [F.marker, F.hand]) { m.normalMap = M.brushN; m.map = M.brushC; m.normalScale = new THREE.Vector2(0.35, 0.35); }
   for (const k of ['marker', 'markerPol', 'hand', 'handPol']) F[k].userData.sparkle = { room: 'sharp', strength: 1 };
   return F;
 }
