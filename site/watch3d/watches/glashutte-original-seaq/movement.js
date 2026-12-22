@@ -111,7 +111,8 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   mats.pink.color.set(0x98106e); mats.pink.emissive.set(0x68084e);
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
   const put = (p, top, edge = 'polished') => { still[top].push(p.top); still[edge].push(p.edge); return p; };
-  const fix = (at, r, z0, z1, deg, o) => { const s = screw(at, r, z0, z1, deg, o); still.heads.push(s.head); still.shadow.push(s.slot); };
+  const level = (g) => { const n = g.attributes.normal; for (let i = 0; i < n.count; i++) if (n.getZ(i) > 0.93) n.setXYZ(i, 0, 0, 1); return g; };
+  const fix = (at, r, z0, z1, deg, o) => { const s = screw(at, r, z0, z1, deg, o); still.heads.push(level(s.head)); still.shadow.push(s.slot); };
   const stone = (at, r, z, o, mat = 'ruby') => { const j = jewel(at, r, z, o); still[mat].push(j.stone); if (j.pivot) still.polished.push(j.pivot); if (j.chaton) still.gold.push(j.chaton); };
   const sink = (at, r) => ring(r, at, 40);
 
@@ -142,11 +143,11 @@ export function buildMovement({ M, frozen, bright = M.polished }) {
   // ---- the three-quarter plate, in two storeys: its edge screws stand on the lower one
   const lower = [S.WINDER_WELL, sink(AT.hole, 0.85)];
   put(plate(S.PLATE, { holes: lower, z0: Z.foot, z1: Z.lower, bevel: 0.05 }), 'satin');
-  const upper = [S.WINDER_WELL, sink(AT.hole, 0.85), sink(AT.ratchet, 1.72), sink(AT.screwB, 1.15), sink(AT.screwF, 0.9), ...AT.jewels.map(p => sink(p, 0.42))];
+  const upper = [S.WINDER_WELL, sink(AT.hole, 0.85), sink(AT.ratchet, 1.72), sink(AT.screwB, 1.15), sink(AT.screwF, 0.9), ...AT.jewels.map(p => sink(p, 0.37))];
   put(plate(S.PLATE_UPPER, { holes: upper, z0: Z.lower - 0.02, z1: Z.plate, bevel: 0.11, holeBevel: 0.08 }), 'stripes');
   for (const [k, deg] of [['screwA', 90], ['screwE', -35], ['screwW', 15]]) fix(AT[k], 0.74, Z.lower - 0.02, Z.plate + 0.03, deg);
   fix(AT.screwB, 0.93, Z.lower - 0.02, Z.plate + 0.03, 90); fix(AT.screwF, 0.7, Z.lower - 0.02, Z.plate + 0.02, 60);
-  for (const p of AT.jewels) stone(p, 0.3, Z.plate - 0.03, { chaton: 0.09 });
+  for (const p of AT.jewels) stone(p, 0.34, Z.plate - 0.03, {});   // set straight into the plate, no gilt ring in any picture
   // the hole that shows the click
   still.shadow.push(disc(1.0, Z.foot + 0.02, AT.hole));
   put(plate(ribbon([[-5.6, 2.9], [-5.85, 1.9], [-6.5, 1.1]], [0.5, 0.62, 0.4]), { z0: Z.foot, z1: -0.12, bevel: 0.07 }), 'polished');
