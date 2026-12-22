@@ -47,7 +47,7 @@ function vee(u0) {
   return { outer: half(top, inTop, h, -h, R_OUT, R_OUT), channel: half(mid + CW * lev, mid - CW * lev, vt, -h + 0.205, R_CH, R_CH) };
 }
 
-// NOT IN DIMS: D.markR0 and markR1 say 8.95 to 12.75; the edges read 9.03 to 12.63 on the numerals, 9.36 to 12.62 on the batons.
+// The edges read 9.03 to 12.63 on the numerals, 9.36 to 12.62 on the batons.
 const L = 1.805;   // [R] half the length of a numeral's straight stroke
 // hour, radius of the frame's middle, whether the frame's top points inward, the strokes
 const SET = [

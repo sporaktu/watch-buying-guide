@@ -1,6 +1,6 @@
 // Chopard's marks as shapes, traced from Chopard's own pictures. No three.js and no canvas at load, so node can check
 // them. Everything is in units of the capital height, +Y up, baseline at y = 0, and comes back as contours:
-//   [{ outer: [[x, y], ...], holes: [[[x, y], ...], ...] }]   fill them on a canvas (drawContours) or extrude them.
+//   [{ outer: [[x, y], ...], holes: [[[x, y], ...], ...] }]   to fill on a canvas or to extrude.
 //
 //   wordmark()  CHOPARD, the wide capitals of the dial, the clasp cap (f-chopard-06.jpg, 26 px a mm more than the
 //               dial shows, so the letters were traced there) and, set on a curve, the rotor and bridge.
@@ -27,8 +27,6 @@ const WM = {
   D: { w: 1.13, c: [{ outer: [[0, 0], [0.62, 0], ...arc(0.62, 0.5, 0.51, 0.5, -90, 90, 30), [0, 1]], holes: [[[0.25, 0.19], [0.6, 0.19], ...arc(0.6, 0.5, 0.28, 0.31, -90, 90, 24), [0.25, 0.81]]] }] },
 };
 const WM_GAP = [0.175, 0.14, 0.12, -0.13, 0.13, 0.16];   // between the letters on the clasp cap
-/** One letter of the wordmark: { w, c }. */
-export const wordmarkLetter = (ch) => WM[ch];
 
 // --- the capitals of ALPINE EAGLE ---
 export const ALPINE = {
@@ -78,32 +76,6 @@ const S = [
 const S_K = 313, S_MID = [860, 440];
 /** The script as strokes in mm, centred: [[ [x, y, width], ... ], ...]; 4.4 wide at scale 1, its size on the watch. */
 export const SCRIPT = S.map(s => s.map(([x, y, w]) => [(x - S_MID[0]) / S_K, -(y - S_MID[1]) / S_K, w / S_K]));
-
-/** Draw the script on a millimetre canvas (kit/type.js mmCanvas) in the current stroke colour, baseline along +x. */
-export function drawScript(x, scale = 1) {
-  x.save(); x.scale(scale, scale); x.lineCap = 'round'; x.lineJoin = 'round';
-  for (const s of SCRIPT) {
-    const at = (i) => s[Math.min(s.length - 1, Math.max(0, i))];
-    for (let i = 0; i < s.length - 1; i++) {                                 // Catmull-Rom, in short pieces so the width can change
-      const [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)], N = 8;
-      let p = b;
-      for (let j = 1; j <= N; j++) {
-        const t = j / N, q = [0, 1, 2].map(k => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t ** 3));
-        x.lineWidth = (p[2] + q[2]) / 2; x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); p = q;
-      }
-    }
-  }
-  x.restore();
-}
-
-/** Fill contours on a millimetre canvas in the current fill colour. */
-export function drawContours(x, list) {
-  for (const { outer, holes } of list) {
-    x.beginPath();
-    for (const ring of [outer, ...holes]) { ring.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }
-    x.fill('evenodd');
-  }
-}
 
 /** The back ring's compass rose, point radius r (1.15 on the watch): dark star with eight bright slits. */
 export function rose(r) {

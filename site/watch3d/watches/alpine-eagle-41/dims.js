@@ -15,7 +15,6 @@ export const D = {
   stepR: 20.0,          // [R] that step's radius
   lugZ: 5.36,           // [R] the lugs' level brushed top, under the step
   caseUnder: 0.85,      // [R] the barrel's own underside (side picture): level out to underY, then it sweeps down to the lug's end
-  flankTop: 5.35,       // [R] the brushed flank's upper edge at its lowest; case.js has the chamfer's width and drop along the case
   underChamfer: 0.2,    // [R] the thin bevel round the underside's edge: the flank runs down to caseUnderAt(y) + this
   shoulderY: 20.4,      // [R] the top is level to here, then falls straight to the lug's end
   endTopY: 23.5,        // [P] 47.0 lug to lug (2 x 23.5), the upper corner of the end face
@@ -24,12 +23,9 @@ export const D = {
   endUnderZ: -0.1,      // [R]
   underY: 19.4,         // [R]
   endX: 12.0,           // [R] half the case's width at its end: the first link is as wide
-  caseChamfer: 0.75,    // [R] the polished chamfer's width seen from the front
   notchX: 3.05,         // [R] half the slot in each end that the case's own centre cap sits in
-  // --- flank blocks at 3 and 9 (case.js): polished; the crown sits in the gap of the one at 3 ---
-  blockY0: 3.0,         // [R] each block runs from this |y|...
-  blockY1: 8.1,         // [R] ...to this at its full height, then slopes back to the flank at blockY2
-  blockY2: 10.8,        // [R]
+  // --- flank blocks at 3 and 9: polished; the crown sits in the gap of the one at 3. Their outline is BLOCK in case.js,
+  // and the chamfer round the case is the two tables at its top ---
   // --- bezel (bezel.js): round, brushed 12 to 6 on top, a polished bevel, a brushed upright flank, eight screws ---
   bezelR: 19.85,        // [R] outer edge
   bezelFlatR: 19.0,     // [R] where the brushed top ends and the polished bevel starts
@@ -59,10 +55,10 @@ export const D = {
   ringR0: 13.43,        // [R] the plain, darker minute ring starts here; the stamped field ends
   ringZ: 5.62,          // [P] a "rising lip": the ring stands a little over the field
   hourSquareR: 13.97,   // [R] centre of the twelve lume squares on the ring
-  markR0: 8.95,         // [R] the numerals' and batons' inner end (the builder measures each)
-  markR1: 12.75,        // [R] and outer end
+  markR0: 9.03,         // [R] the numerals' inner end; the batons start at 9.36 (markers.js)
+  markR1: 12.63,        // [R] and outer end
   appliedTop: 6.0,      // [E] top of the applied numerals and batons
-  dateR: 12.0,          // [R] middle of the date window
+  dateR: 11.95,         // [R] middle of the date window: the 8 runs from 10.72 to 13.18 along its radius, tops to the centre
   dateDeg: 135,         // [R] its direction: half past four, upright to that radius
   dateZ: 4.95,          // [E] face of the date disc
   // --- hands (hands.js): tops ---
@@ -86,7 +82,6 @@ export const D = {
   backGlassZ: -1.1,     // [E] outer face of the sapphire
   backGlassThick: 0.6,  // [E]
   backScrewR: 16.75,    // [R] eight screws, in four pairs
-  backScrewDeg: 12.5,   // [R]
   backScrewHeadR: 1.05, // [R]
   // --- movement (movement.js): Calibre 01.01-C, behind the glass, seen from -Z ---
   movementR: 14.4,      // [M] 28.8 across
@@ -100,11 +95,6 @@ export const D = {
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
-/** Height of the case's top at |y|: level, then a straight fall to the end. */
-export function caseTopAt(y) {
-  const t = clamp01((Math.abs(y) - D.shoulderY) / (D.endTopY - D.shoulderY));
-  return D.lugZ + (D.endTopZ - D.lugZ) * t;
-}
 /** Height of the case's underside at |y|. */
 export function caseUnderAt(y) {
   const t = clamp01((Math.abs(y) - D.underY) / (D.endUnderY - D.underY));

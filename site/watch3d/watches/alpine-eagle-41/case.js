@@ -3,7 +3,7 @@
 // Pictures: front a-chopard-01.jpg (46.4 px/mm), side c-chopard-05.jpg (34.4 px/mm, heights times 0.924), steps and
 // joints also on f-deployant-01.jpg and d-deployant-grey-01.jpg. The barrel's underside plate and rim are back.js's.
 import * as THREE from '../../vendor/three.module.js';
-import { gridGeo, lathe, extrude, roundPoly, faceted, merge, xform, BRUSH_TILE, DEG } from '../../kit/geo.js';
+import { gridGeo, lathe, extrude, roundPoly, merge, xform, BRUSH_TILE, DEG } from '../../kit/geo.js';
 import { D, caseEdgeX, caseUnderAt } from './dims.js';
 
 const T = BRUSH_TILE;
@@ -24,7 +24,7 @@ const topAt = (y) => {
   return END_Z;
 };
 const table = (t) => (y) => { for (let i = 1; i < t.length; i++) if (y <= t[i][0]) { const [a, p] = t[i - 1], [b, q] = t[i]; return p + (q - p) * Math.max(0, y - a) / (b - a); } return t[t.length - 1][1]; };
-// The top chamfer is not caseChamfer all along. Width on the front picture, drop on the side one.
+// The top chamfer's width and drop change along the case. Width on the front picture, drop on the side one.
 const chamferW = table([[10.8, 0.12], [12.3, 0.2], [14.1, 0.31], [16.6, 0.52], [18.76, 0.82], [20.4, 1.06], [23.5, 0.93]]);
 const chamferDrop = table([[10.8, 0.05], [12.8, 0.12], [15.7, 0.28], [18.6, 0.6], [20.4, 0.95], [23.5, 0.4]]);
 /** The end face's sloping line: its |y| at a height. */

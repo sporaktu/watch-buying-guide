@@ -21,10 +21,8 @@ export const COL = {
   lumeNight: '#62e0cf',  // its glow: blue-green (d-horobox-02.jpg, the brightest pixels #98e1e1, the body #6cb3b5)
   engrave: 0x4b4749,     // the dark, matt floor of the back ring's lettering
   engraveFloor: 0x909091, // the grained floor of the clasp's
-  plate: 0xdcdcda,       // rhodium-plated bridges and mainplate
-  gilt: 0xd9a441,        // the train's wheels
-  balance: 0xe0a27c,     // the balance: rose-gold coloured
   jewel: 0x9a2f78,       // the jewels read violet-red in Chopard's back picture, rose-red in the press picture
+  // (the movement's plating, gilt and rose gold are in movement.js, beside the finishes that use them)
 };
 
 /** room: makeRoom()'s, or nothing for the kit's studio. */

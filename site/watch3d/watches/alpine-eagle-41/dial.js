@@ -298,7 +298,7 @@ const FIG = {
   8: { slim: 0.36, wide: 0.68, d: [['oval', 0.05, 0.565, 0.95, 1], ['oval', 0, 0, 1, 0.565]] },
   9: { slim: 0.36, wide: 0.56, d: [['M', 0.22, 0], ['C', 0.6, 0.14, 1, 0.4, 1, 0.7], ['C', 1, 1.1, 0, 1.1, 0, 0.7], ['C', 0, 0.32, 0.88, 0.32, 0.98, 0.64]] },
 };
-const DATE = { px: 512, half: 1.75, r: 11.95 };   // NOT IN DIMS: D.dateR is 12.0. [R] the 8 runs from 10.72 to 13.18 along its radius, tops to the centre
+const DATE = { px: 512, half: 1.75, r: D.dateR };
 function drawDate(x, day) {
   const s = String(day), one = s.length === 1, w = one ? 0.24 : 0.205, H = one ? 2.225 : 2.1, gap = one ? 0 : 0.46;   // centre lines
   x.fillStyle = '#273141'; x.fillRect(-2, -2, 4, 4);

@@ -5,7 +5,7 @@
 // widths of the arms, bow and housing are [E] and they carry no engraving.
 import * as THREE from '../../vendor/three.module.js';
 import { merge, insetPoly } from '../../kit/geo.js';
-import { BAND, solveBand, blockProfile, place, bandWidth } from './band.js';
+import { solveBand, blockProfile, place, bandWidth } from './band.js';
 import { mesher, flat, walls } from './solids.js';
 import { addBlock, addCap, capFlat, ends, CAP_TOP } from './links.js';
 import { placer } from './bracelet.js';

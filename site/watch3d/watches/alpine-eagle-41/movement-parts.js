@@ -9,7 +9,7 @@
 // The numbers below are the picture's pixels / 40.5, as they were read. The picture's true scale at the movement is
 // 39.1 px a mm (41.0 mm across the case, 28.8 across the calibre), so everything leaves this file times S.
 export const S = 40.5 / 39.1;
-const TAU = Math.PI * 2, DEG = Math.PI / 180;
+const DEG = Math.PI / 180;
 export const mm = (v) => v * S;
 const pt = (p) => [p[0] * S, p[1] * S];
 

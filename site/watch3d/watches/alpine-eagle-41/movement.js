@@ -8,7 +8,7 @@
 // estimates that keep the order the pictures' shadows show, inside D.rotorZ and D.movementZ.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, insetPoly, polyArea, merge, flatRing } from '../../kit/geo.js';
-import { makeFinishes, plate, gearOutline, jewel, screw, domed, centred, hairspring, beat, rotorSwing, ringPts } from '../../kit/finishes.js';
+import { makeFinishes, plate, gearOutline, jewel, screw, centred, hairspring, beat, rotorSwing, ringPts } from '../../kit/finishes.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
 import * as P from './movement-parts.js';
