@@ -96,7 +96,7 @@ function ring() {
 
   // Rings of plain section, inside the notches' reach or below them: [r0, z0, r1, z1, normal out, normal up, shade].
   const q = Math.SQRT1_2, plain = [
-    [R - 0.1, D.bezelZ0, R, D.bezelZ0 + 0.1, q, -q, 0.8],
+    [R - 0.1, D.bezelZ0, R, D.bezelZ0 + 0.1, 1, 0, 0.5],   // lit as part of the wall: facing down it caught the back light, white
     [R, D.bezelZ0 + 0.1, R, zs, 1, 0, 1],
     [D.bezelRootR, topZ(D.bezelRootR), CHAMFER.r, D.bezelTop, ...chamferN, 1],
     [CHAMFER.r, D.bezelTop, D.insertR1 + 0.06, D.bezelTop, 0, 1, 1],

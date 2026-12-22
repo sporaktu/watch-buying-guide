@@ -40,6 +40,7 @@ M25717N with fixed bars, the FXD GMT M2542G, the FXD Chrono M25827KN, and the 43
 | Movement | MT5400, COSC, 28,800 an hour, 27 jewels, about 70 hours, 30.3 × 5, silicon hairspring, stop-seconds, no date | [M] |
 | Case back | solid, screwed | [R] |
 | Bracelet | three-link satin titanium, T-fit clasp with 5 positions over 8 mm, plus a 25 mm diver's extension | [M] |
+| Titanium's colour | middle tone of the links (167,164,159) and (168,165,160), brightest 210, in Tudor's two front pictures; red to blue 1.11 with the white markers at 1.01; no bright streaks along the grain | [R] |
 | Second strap | black rubber, titanium pin buckle and end pieces, extension up to 110 mm | [M] |
 
 Conflicts: one dealer guide (Bizak) describes polished bevels; the maker says "entirely satin-brushed" and the close
