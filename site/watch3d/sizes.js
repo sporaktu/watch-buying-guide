@@ -52,12 +52,14 @@ export const SIZES = {
   'royal-oak-jumbo': { diameter: 39, thickness: 8.1 },   // M M
   'royal-oak-jumbo-gold': { diameter: 39, thickness: 8.1 },   // M M
   'seamaster-007': { diameter: 42, thickness: 13.48, lugToLug: 49.6 },   // M M M
+  'seiko-5-srpd': { diameter: 42.5, thickness: 13.4, lugToLug: 46 },   // M M M
   'serica-6190-commando': { diameter: 38, thickness: 10.4, lugToLug: 46.5 },   // M M M
   'serica-8315': { diameter: 39, thickness: 12.3, lugToLug: 46.5 },   // M M M
   'sinn-104': { diameter: 41, thickness: 11.9, lugToLug: 46.5 },   // M M M
   'sinn-556-i': { diameter: 38.5, thickness: 11, lugToLug: 45.5 },   // M M P
   'sinn-903-jubilaeum': { diameter: 41, thickness: 14.5, lugToLug: 48.5 },   // M M M
   'stowa-marine-41': { diameter: 41, thickness: 12.1, lugToLug: 50.2 },   // M M M
+  'studio-underd0g-watermel0n': { diameter: 38.5, thickness: 12.9, lugToLug: 44.5 },   // M M M
   'timex-marlin': { diameter: 34, thickness: 10, lugToLug: 41 },   // M M P
   'timex-q-marbella-blue': { diameter: 40.5, thickness: 9.5, lugToLug: 50 },   // M P P
   'tissot-prx-40-quartz': { diameter: 40, thickness: 10.4, lugToLug: 44.6 },   // M M P
