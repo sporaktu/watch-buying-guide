@@ -62,7 +62,7 @@
  "brew-metric": {
   "amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22",
   "market": [
-   {"grey": {"state": "unread", "date": "2026-12-22", "note": "No listing was opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "No listing was opened."}}
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}}
   ]
  },
  "casio-a1000d": {
