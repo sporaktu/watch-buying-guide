@@ -61,6 +61,11 @@ function slab(outline, z0, z1, r, segs = 3) {
   for (const tri of THREE.ShapeUtils.triangulateShape(top.pts.map(([x, y]) => new THREE.Vector2(x, y)), [])) {
     for (const i of tri) put(top.pts[i][0], top.pts[i][1], top.z, 0, 0, 1);
   }
+  // The underside is never seen, but shadows are cast by back faces: without it a hand throws only its outline.
+  const foot = rings[0];
+  for (const tri of THREE.ShapeUtils.triangulateShape(foot.pts.map(([x, y]) => new THREE.Vector2(x, y)), [])) {
+    for (const i of [tri[0], tri[2], tri[1]]) put(foot.pts[i][0], foot.pts[i][1], foot.z, 0, 0, -1);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
