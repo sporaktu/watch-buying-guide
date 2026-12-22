@@ -4,7 +4,8 @@ import * as THREE from '../../vendor/three.module.js';
 
 export const WHITE = '#f8f8f6';   // the lacquer: the maker's picture has it at 253, 253, 253 beside a page of 231, 231, 226
 export const PRINT = '#141414';   // the print
-export const LUME = { color: '#009ea7', strength: 1 };   // the maker's own night layer: one flat colour, 0, 158, 167
+// The maker's own night layer is one flat colour, 0, 158, 167. The kit adds a halo to it: at full strength the two clip to plain cyan.
+export const LUME = { color: '#009ea7', strength: 0.5 };
 
 /** The studio's lamps glint less on this material by day (they have to burn a mirror white before it reads as steel). */
 export function calm(m, cut, key = '') {
