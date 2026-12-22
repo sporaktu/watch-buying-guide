@@ -221,10 +221,23 @@ function segment(k, s0, prof, shade, head, first, dz) {
 
 /** What throws segment k's shadow: plain solids a hair inside its links and round its sheet, about 60 triangles a link. */
 function casters(k, s0, slim, dz) {
-  const at = rowsAt(bandWidth(s0 + P / 2)), out = rowsOf(k).map((i) => prism(slim, at[i].x0 + 0.08, at[i].x1 - 0.08));
-  const line = SAG.map(([y, z]) => [y, z < -0.9 ? z + dz : z]);
-  out.push(prism([...line.map(([y, z]) => [y, z - 0.03]), ...line.map(([y, z]) => [y, z + 0.03]).reverse()], at[0].x0 + SHEET_IN, at[4].x1 - SHEET_IN));
-  return out;
+  const at = rowsAt(bandWidth(s0 + P / 2)), line = SAG.map(([y, z]) => [y, z < -0.9 ? z + dz : z]);
+  return {
+    links: rowsOf(k).map((i) => prism(slim, at[i].x0 + 0.08, at[i].x1 - 0.08)),
+    sheet: prism([...line.map(([y, z]) => [y, z - 0.03]), ...line.map(([y, z]) => [y, z + 0.03]).reverse()], at[0].x0 + SHEET_IN, at[4].x1 - SHEET_IN),
+  };
+}
+
+/**
+ * Two sheets made one piece by a hair of a triangle at the pin between them. Nothing of it is seen: it is for the wrist view,
+ * which takes the largest pieces of a bracelet for its links, their step for a whole link, and cuts half a step beside them.
+ * Whole links here are two segments long and laid like bricks, so a pair that runs over both kinds of segment gives the right
+ * step and a cut that falls between links in every row. Single sheets gave half a step, and gaps in rows 2 and 4.
+ */
+function paired(a, b) {
+  const g = merge([a, b]), n = a.attributes.position.count, end = SAG.length - 1;
+  g.setIndex([...g.index.array, end, n, end + 1]);
+  return g;
 }
 
 /** A closed solid without normals: the anticlockwise outline `poly` of [y, z] from xa to xb. */
@@ -421,12 +434,15 @@ export function buildBracelet({ M, report } = {}) {
   const casts = [], slim = insetPoly2(prof, 0.06).filter((_, i) => i % 4 === 0);
   for (let h = 0; h < 2; h++) {
     const all = buckets();
+    let before = null;
     for (let k = 0; k < N; k++) {
       const show = HOLES.find(([half, seg]) => half === h && seg === k);   // the 6 o'clock half is turned round, so its crown side is its own -X
       const g = segment(k, L.s[k], prof, shade, show ? [h ? -1 : 1, show[2]] : null, k === 0, dzOf(k));
       const place = (q) => { q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]); return h ? q.rotateZ(Math.PI) : q; };
       for (const key of Object.keys(all)) for (const q of g[key]) all[key].push(place(q));
-      casts.push(...casters(k, L.s[k], slim, dzOf(k)).map(place));
+      const c = casters(k, L.s[k], slim, dzOf(k)), sheet = place(c.sheet);
+      casts.push(...c.links.map(place), ...(k % 2 ? [] : [k ? paired(before, sheet) : sheet]));
+      before = sheet;
     }
     put(all, h ? 'links at 6 o\'clock' : 'links at 12 o\'clock', false);
   }
