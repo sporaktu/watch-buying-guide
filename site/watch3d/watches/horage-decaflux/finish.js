@@ -68,17 +68,17 @@ function cased(material, key, least) {
 /**
  * What the polished tops of the outer links and end links mirror. A STATED TRICK: the kit's studio is mostly dark round the
  * sides, and whole links went black there. On the shop's front photograph every outer link shows the same thing: white over
- * most of its length, easing to grey, and one black band by the end nearer the head. The links turn by about 11.2 degrees
- * from one to the next, a mirror doubles that, so a pattern that repeats every 22.4 degrees gives each link its own band.
+ * most of its length, easing to grey, and one dark band by the end nearer the head. So this room is pale all round with a soft
+ * grey band every 72 degrees: broad enough that a link's round end shows one band and not a row of stripes.
  */
-const STEP = 22.4 * Math.PI / 180;
+const STEP = 72 * Math.PI / 180;
 function linkLight(x, y, z) {
   const a = Math.atan2(z, y) / STEP, f = a - Math.floor(a);
-  const band = soft(0.02, 0.1, f) * (1 - soft(0.2, 0.3, f));
-  return (0.95 - 0.12 * soft(0, 0.8, -z) - 0.14 * soft(0.5, 1, Math.abs(x))) * (1 - 0.86 * band) * (1 - 0.34 * soft(0.55, 1, f));
+  const band = soft(0.04, 0.24, f) * (1 - soft(0.3, 0.52, f));
+  return (0.95 - 0.12 * soft(0, 0.8, -z) - 0.14 * soft(0.5, 1, Math.abs(x))) * (1 - 0.68 * band) * (1 - 0.2 * soft(0.6, 0.8, f) * (1 - soft(0.86, 1, f)));
 }
 const LINK_F = `fract(atan(to.z, to.y) / ${STEP.toFixed(5)})`;
-const LINK_LEAST = `0.3 * (1.0 - 0.8 * smoothstep(0.02, 0.1, ${LINK_F}) * (1.0 - smoothstep(0.2, 0.3, ${LINK_F})) - 0.3 * smoothstep(0.55, 1.0, ${LINK_F}))`;
+const LINK_LEAST = `0.3 * (1.0 - 0.62 * smoothstep(0.04, 0.24, ${LINK_F}) * (1.0 - smoothstep(0.3, 0.52, ${LINK_F})))`;
 
 /**
  * What the case's polished parts mirror (lug tops, the band under the bezel, crown, back rim, clasp buttons). A STATED TRICK
@@ -88,6 +88,7 @@ const LINK_LEAST = `0.3 * (1.0 - 0.8 * smoothstep(0.02, 0.1, ${LINK_F}) * (1.0 -
 function caseLight(x, y, z) {
   let v = 0.42 + 0.5 * soft(-0.1, 0.7, z) + 0.22 * soft(0.2, 0.9, y);
   v *= 1 - 0.78 * soft(0.06, 0.16, z) * (1 - soft(0.3, 0.46, z)) * (1 - 0.35 * soft(0.5, 0.9, Math.abs(x)));
+  v *= 1 - 0.7 * soft(0.34, 0.58, Math.abs(y)) * (1 - soft(0.7, 0.92, Math.abs(y))) * soft(0, 0.3, z);   // the grey the lug tops run into along their slope
   v += 0.3 * soft(0.55, 0.75, -z) * (1 - soft(0.8, 0.95, -z));
   return v * (1 - 0.25 * soft(0.3, 0.9, -y));
 }

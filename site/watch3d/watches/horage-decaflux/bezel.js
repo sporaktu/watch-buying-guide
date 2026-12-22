@@ -33,7 +33,8 @@ export function buildBezel({ M, F }) {
   const group = new THREE.Group(), z0 = D.caseTop, r = D.caseR;
   const add = (geo, mat, name, casts = false) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = casts; m.receiveShadow = true; group.add(m); };
   const face = dome();
-  add(lathe([face], { segs: SEGS }), M.brushed, 'bezel', true);
+  // The real face is turned, with lines that show from arm's length: the kit's brushing laid three times as large [R]
+  add(lathe([face], { segs: SEGS, tile: 26 }), M.brushed, 'bezel', true);
   // polished: the band over the case, the turned edge under the bezel's widest line, and the bezel's inner edge
   add(merge([
     lathe([[[r - 1.5, z0 + 0.01], [r - 0.06, z0 + 0.01]], [[r - 0.06, z0 + 0.01], [r - 0.06, z0 + BAND]],
