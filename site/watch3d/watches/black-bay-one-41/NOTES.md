@@ -75,7 +75,8 @@ Nothing else glows. No lume picture of a 79680 was found, so the colour is infer
   208, as seen on screen). A plain metal would wash out or go black as the watch turns.
 - **The rehaut mirrors the dial by sums.** Each point of the polished ring follows its mirror line down to the dial and shows the
   print it meets, so the minute marks slide as on the real ring. It does not mirror the hands or the markers.
-- **The crystal's glare has a soft ceiling**, so that a lamp met head on glints in the glass without hiding the dial.
+- **The crystal lightens and never adds.** Real glass adds the light it mirrors; here each of its two shells moves
+  what is behind it towards white, by at most a tenth and a twenty-fifth. A lamp met head on is then a veil the dial reads through.
 - **The shade** in corners, under the hands' hubs and between links is baked into the parts; real shadows fall on the dial and between
   the larger parts.
 - **The polished sides take no cast shadows**, because a mirror shows its surroundings and not a shadow.
@@ -99,3 +100,21 @@ What a reader could see, with how far off it might be. The rest is marked [E] in
 | Bracelet's width at the clasp | 17.0 mm | 0.7 mm |
 | Inside of the clasp | after the sibling's picture | 0.5 mm; the hidden parts more |
 | Glow colour | `#55edb0` | a shade |
+
+## Known faults
+
+1. When a lamp is met head on (seen from about 30 degrees right and 32 below, in the display case) the flat hub and the root of the
+   hour hand flash plain white, and a little of the glow reaches GENEVE.
+2. In the studio light the lower half of the polished flank is dark grey in the Side view, as the studio has a dark wall there. It is
+   bright in the display case, which is what readers see. The GMT-Master II's flank does the same.
+3. The upright walls of the round markers show short light and dark blocks when the watch is tipped steeply.
+4. The back and the lugs' undersides go pale and nearly even when tipped in the studio light.
+5. The marks mirrored in the rehaut stretch into long lines at the top and bottom of the dial when the watch is tipped, and a white
+   crescent shows in it at some angles.
+6. The case back carries no wording, because no picture of the real one could be found.
+
+## Not done
+
+- The clasp does not open, and its five positions cannot be chosen.
+- The crown does not unscrew or pull.
+- The movement is not built: the back is solid.

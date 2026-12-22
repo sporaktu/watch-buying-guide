@@ -3,7 +3,7 @@
 // Everything on a lug follows one curve, its side outline at the inner face x = 11 (sideCurve below): the satin top is
 // that curve swept across the lug, the polished bevel hangs off its outer edge, and the polished flank fills what is left
 // between the bevel and the underside. The sheets share their edge points, so each line between two finishes is sharp.
-// The flank is one formula (bulge), and its normals are that formula's, so a reflection runs along it without a kink.
+// The flank is a formula (bulge), and its normals are worked out from that, so a reflection runs along it without a kink.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
@@ -20,9 +20,9 @@ const WALL_R = D.caseR;       // NOT IN DIMS: [E] the round wall between two lug
 const SWELL = 0.09, ROLL = 0.49, ROLL_W = [0.16, 0.55], FOOT_ROLL = 0.3;
 const SKEW = 0.2;             // NOT IN DIMS: [R] the lug falls earlier towards the flank, by this much a mm of x: the tip's end
                               // edge slants 0.23 a mm on the front picture and 0.21 on launch photograph 7
-const BEVEL_PLAN = 0.58;      // NOT IN DIMS: [R] share of the bevel's width seen from above: with the flank's swell 0.42 to 0.5 on the front picture...
+const BEVEL_PLAN = 0.58;      // NOT IN DIMS: [E] share of the bevel's width seen from above: 0.44, and 0.6 with the flank's roll (front picture 0.42 to 0.5)...
 const BEVEL_PLAN_TIP = 0.42;  // ...less at the tip, so that the satin top's edge stays straight to its corner as it does there
-const BEVEL_DROP = 0.72;      // ...and from the side ([S] 0.55 to 0.6, the sibling's side picture)
+const BEVEL_DROP = 0.72;      // [E] ...and from the side: 0.54 (0.55 to 0.6 on the sibling's side picture)
 const BEVEL_FROM = 11.5, BEVEL_TO = 20; // NOT IN DIMS: [R] |y| where the bevel starts to widen and where it is widest
 const BROW = 0.045;           // [S] the fine bright line between bevel and flank: that edge is broken by this much
 const FOOT = 0.1;             // NOT IN DIMS: [S] polished hairline between flank and underside
@@ -31,7 +31,7 @@ const TIP_FROM = 24.55;       // lugTop() is followed to here; from there the ou
 const TIP_Z = -0.75;          // [S] it is upright from here down
 const TIP_ROUND = 0.2;        // [S] radius of the tip's bottom corner
 
-const FLUTES = 22;            // NOT IN DIMS: [R] counted all round on the 79680's own end-on close-up (dims says 24, which is the sibling's)
+const FLUTES = D.crownFlutes; // the sibling's crown has 24
 const GROOVE = 0.27;          // NOT IN DIMS: [R] depth of the teeth, same picture: 0.25 to 0.28
 const CHAMFER_BACK = 0.33, CHAMFER_FRONT = 0.3; // NOT IN DIMS: [R] how much shorter a tooth's crest is than its foot at each end, front picture
 const RIM_R = 2.63, RIM_X = 22.8;  // NOT IN DIMS: [R] the line round the end disc on the same close-up; from there it swells to the flat

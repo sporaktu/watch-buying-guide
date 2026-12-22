@@ -15,7 +15,8 @@ export const COL = {
 };
 
 // The crystal: how strongly its two shells reflect. The kit's own strength lays a veil over a dark dial at a slant.
-export const CRYSTAL = { outer: 0.12, inner: 0.05 };
+// capOuter and capInner are the most each shell may lighten the picture, as a share of full white, when it mirrors a lamp.
+export const CRYSTAL = { outer: 0.12, inner: 0.05, capOuter: 0.1, capInner: 0.04 };
 
 /** Tags a material that glows. */
 export function lumeTag(material, strength = 1) {

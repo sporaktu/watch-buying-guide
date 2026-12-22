@@ -15,7 +15,7 @@
 //   clasp.js     clasp      everything between the two pins 13: end pieces, cover, shield catch, T-fit block, blades
 // WHERE TWO PARTS MEET, one of them sinks 0.2 mm or more into the other, hidden from every side. Whose job it is:
 //   case / bezel      bezel.js: a skirt at bezelR - 1 goes down to caseTop - 0.25 inside the case. The 0.04 line between
-//                     caseTop and bezelZ0 stays visible. The case's top is closed from bezelInnerR - 1 out
+//                     caseTop and bezelZ0 stays visible. The case's top is closed from r 17.15 out
 //   bezel / rehaut    bezel.js: the gasket goes down to rehautZ - 0.2 just outside rehautR
 //   dial / case       dial.js: the dial's edge and the rehaut's foot go 0.25 under the visible line. case.js leaves the bore
 //                     open inside rehautR + 0.2 from z = 4 up, with a dark floor at z = 4
