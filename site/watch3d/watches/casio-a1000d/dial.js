@@ -22,7 +22,7 @@ const PRINT_Z = D.pearlZ + 0.02;
 
 /** The mother-of-pearl as numbers: { colour, w, h } sRGB, and { surface, sw, sh }: red its relief, green its roughness, blue
  *  which layer lies on top (the shader turns that into the play of colour). Row 0 is the lower edge. */
-export function pearlMaps(w = 2560, h = Math.round(w * SPAN[1] / SPAN[0])) {
+export function pearlMaps(w = 2304, h = Math.round(w * SPAN[1] / SPAN[0])) {
   const r = rng(1009), T = 256, lat = Float32Array.from({ length: T * T }, () => r());
   const noise = (x, y) => {
     const xi = Math.floor(x), yi = Math.floor(y); let fx = x - xi, fy = y - yi;
@@ -59,14 +59,14 @@ export function pearlMaps(w = 2560, h = Math.round(w * SPAN[1] / SPAN[0])) {
       const slope = (crest(vv + 0.10) - crest(vv - 0.10)) * (0.45 + 0.75 * s[2]);
       const hair = noise((x * ch + y * sh) * 0.35 + 70, (y * ch - x * sh) * 13 + 20) * s[3];
       const silk = 0.65 + 0.40 * s[2];      // the mottle is strongest where the layers are torn
-      const L = 0.55 + 0.90 * s[0] + 1.15 * slope + (0.08 + 0.40 * s[2]) * big + (0.03 + 0.15 * s[2]) * small + silk * (0.24 * rag + 0.34 * rag2 + 0.24 * fine + 0.09 * grit) + 0.32 * hair;
+      const L = 0.55 + 0.90 * s[0] + 1.35 * slope + (0.08 + 0.40 * s[2]) * big + (0.03 + 0.15 * s[2]) * small + silk * (0.24 * rag + 0.34 * rag2 + 0.24 * fine + 0.09 * grit) + 0.32 * hair - 0.14 * step(-5.6, -7.6, y);   // [R] the maker's is a little greyer below the window
       // three sampled tones: the shadow a cool grey-green, the middle, the light nearly white
       const lo = sat(L * 2), hi = sat(L * 2 - 1), p = (j * w + i) * 4, tint = s[4] * 5;
       // the soft shadow where the steel frame and the rehaut stand on it
       const ex = Math.abs(x) - fw + D.frame.r, ey = Math.abs(y - D.frame.y) - fh + D.frame.r;
       const gap = Math.min(Math.hypot(Math.max(ex, 0), Math.max(ey, 0)) + Math.min(Math.max(ex, ey), 0) - D.frame.r, pw - Math.abs(x), ph - Math.abs(y), nx * (pw - Math.abs(x)) + ny * (py - Math.abs(y)));
       const shade = 1 - 0.20 * (1 - step(0, 0.32, gap));
-      colour[p] = sat((168 + 40 * lo + 38 * hi + tint) * shade / 255) * 255; colour[p + 1] = sat((177 + 36 * lo + 34 * hi - tint * 0.4) * shade / 255) * 255; colour[p + 2] = sat((178 + 38 * lo + 34 * hi + tint * 0.3) * shade / 255) * 255; colour[p + 3] = 255;
+      colour[p] = sat((168 + 40 * lo + 38 * hi + tint) * shade / 255) * 255; colour[p + 1] = sat((177 + 36 * lo + 34 * hi - tint * 0.4) * shade / 255) * 255; colour[p + 2] = sat((176 + 38 * lo + 34 * hi + tint * 0.3) * shade / 255) * 255; colour[p + 3] = 255;
       if (!(i & 1) && !(j & 1) && (i >> 1) < sw && (j >> 1) < sHigh) {
         const q = ((j >> 1) * sw + (i >> 1)) * 4;
         surface[q] = sat(0.5 + 0.9 * slope + 0.4 * big * s[2] + 0.22 * small * s[2] + 0.22 * rag2 + 0.25 * hair) * 255; surface[q + 1] = sat(0.78 - 0.35 * (L - 0.5)) * 255;
@@ -87,8 +87,8 @@ function pearlMaterial(M) {
   };
   const map = tex(colour, w, h, true), relief = tex(surface, sw, sh, false);
   const m = new THREE.MeshPhysicalMaterial({
-    map, bumpMap: relief, bumpScale: 0.35, roughnessMap: relief, roughness: 0.55, metalness: 0, specularIntensity: 0.8,
-    iridescence: 0.5, iridescenceIOR: 1.55, iridescenceThicknessMap: relief, iridescenceThicknessMinimum: 240, iridescenceThicknessMaximum: 520,
+    map, bumpMap: relief, bumpScale: 0.35, roughnessMap: relief, roughness: 0.55, metalness: 0, specularIntensity: 0.5,
+    iridescence: 0.15, iridescenceIOR: 1.55, iridescenceThicknessMap: relief, iridescenceThicknessMinimum: 240, iridescenceThicknessMaximum: 520,
   });
   // The play of colour in the body of the shell: each layer turns through a little pink and green, and lighter and darker,
   // with the direction it is seen from. Small amounts, evenly about 1, so the dial stays white.
@@ -105,7 +105,7 @@ function pearlMaterial(M) {
       #include <lights_physical_fragment>`);
   };
   // The shell scatters light within itself: it takes the lamps' strength, less of their colour, and is not washed out by the
-  // brightest of them. Only the light is held back, so the clouds keep their contrast; dim light passes as it is.
+  // brightest of them. Only the light is held back, so the clouds keep their contrast.
   const colours = m.onBeforeCompile;
   m.onBeforeCompile = (s) => {
     colours(s);
@@ -113,7 +113,7 @@ function pearlMaterial(M) {
       {
         vec3 fall = ( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse ) / max( diffuseColor.rgb, vec3( 1e-3 ) );
         float bright = dot( fall, vec3( 0.2126, 0.7152, 0.0722 ) );
-        reflectedLight.directDiffuse = diffuseColor.rgb * mix( vec3( bright ), fall, 0.3 ) * ${HOLD.gain.toFixed(3)} / ( 1.0 + bright / ${HOLD.knee.toFixed(3)} );
+        reflectedLight.directDiffuse = diffuseColor.rgb * mix( vec3( bright ), fall, 0.1 ) * ${HOLD.gain.toFixed(3)} / ( 1.0 + bright / ${HOLD.knee.toFixed(3)} );
         reflectedLight.indirectDiffuse = vec3( 0.0 );
       }`);
   };
@@ -190,14 +190,14 @@ export async function buildDial({ M, F, report }) {
   group.add(part(sheet(at(0.9), D.groundZ, { steps: 10 }), F.ground, 'reflector', { cast: false }));
   const { w, h, r, y } = D.window, inset = (d) => four({ w: w - 2 * d, h: h - 2 * d, r: Math.max(0.05, r - d * 0.5), y });
   const dark = (a) => ([, , t]) => { const nx = Math.sin(t), ny = -Math.cos(t); return [0.02, 0.022, 0.02, a * (0.30 + 0.70 * Math.min(1, Math.max(0, ny) + 0.75 * Math.max(0, -nx)))]; };
-  const fall = [0, 0.14, 0.30, 0.50, 0.78].map((d, i, all) => ({ at: inset(d), z: D.groundZ + 0.03, finish: i < all.length - 1 ? 'shadow' : null, tone: dark(0.72 * (1 - d / 0.78) ** 2) }));
+  const fall = [0, 0.14, 0.30, 0.50, 0.78].map((d, i, all) => ({ at: inset(d), z: D.groundZ + 0.04, finish: i < all.length - 1 ? 'shadow' : null, tone: dark(0.72 * (1 - d / 0.78) ** 2) }));
   const soft = new THREE.MeshBasicMaterial({ color: 0xffffff, vertexColors: true, transparent: true, depthWrite: false });
   group.add(part(loft(fall, { steps: 10 }).shadow, soft, 'window shadow', { cast: false, receive: false }));
 
   // ---- CASIO and the print
   const word = logo(), letter = F.polished.clone(), flank = F.polished.clone(); flank.color.set(0x15171a); flank.roughness = 0.1;
   letter.color.set(0xeceef0); letter.roughness = 0.3;      // a softer polish: a top this small and flat is else one point of the room
-  group.add(part(word.top, letter, 'CASIO'), part(word.side, flank, 'CASIO edges'));
+  group.add(part(word.top, letter, 'CASIO', { cast: false }), part(word.side, flank, 'CASIO edges', { cast: false }));
   const v = (l) => l.map(q => new THREE.Vector2(q[0], q[1]));
   const print = merge(word.under.concat(printed().map(({ piece }) => { const S = new THREE.Shape(v(piece[0])); S.holes = piece.slice(1).map(l => new THREE.Path(v(l))); return new THREE.ShapeGeometry(S, 1); })));
   print.translate(0, 0, PRINT_Z);

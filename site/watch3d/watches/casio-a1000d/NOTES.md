@@ -83,7 +83,7 @@ None on the real watch.
 
 | Part | Material | Colour | Strength | Source |
 |---|---|---|---|---|
-| The display's reflector | `F.ground` | #e4edff | 0.4 | "LED: White" (Casio); how cool a white is an estimate |
+| The display's reflector | `F.ground` | #e4edff | 0.22 | "LED: White" (Casio); how cool a white is an estimate |
 
 The night view shows the display as with LIGHT held down. The one photograph of the light in the dark shows blue, but on the
 dark-display version of the watch.
@@ -95,7 +95,7 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 ## Tricks, stated
 
 - **Mirrors.** This watch's polished steel is nearly all flat, and a flat mirror shows one small patch of the kit's room, often a black
-  one. `mirror()` in `finish.js` adds a pale room of its own under the kit's: folds of light grey with two dark cards. The kit's lamps
+  one. `mirror()` in `finish.js` adds a pale room of its own under the kit's: folds of light grey with two dark cards, and for the guards' bevels a light on either side. The kit's lamps
   and flashes are unchanged and lie on top of it. On the wrist, where there is a real room all round, it is off.
 - The polished flat faces (guards, middle links) are drawn with normals that lean a few degrees, so that a gradient runs across them.
   Their shape stays flat.
@@ -131,6 +131,8 @@ One: the steel bracelet it is sold on. Casio sells no other for it.
 - A pressed button's head sinks 0.05 to 0.15 mm into the floor of its notch, and the round recess milled about each button is left out.
 - The drawn dial in `site/dials.js`, which readers see only if the still cannot load or takes longer than 0.4 seconds, shows the
   display without digits, because the drawing code can only turn hands.
+- The drawn bracelet or strap a reader can switch on behind the flat dial (`site/band.js`) brings lugs of its own, and they stand out
+  beside this case.
 - With reduced motion set, the flat dial leaves the seconds out, as it leaves out other watches' seconds hands.
 
 ## Not done

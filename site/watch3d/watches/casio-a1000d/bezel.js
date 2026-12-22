@@ -137,7 +137,7 @@ export async function buildBezel({ M, F, report }) {
   rehaut.color.set(0xb9b8b4); rehaut.roughness = 0.16; rehaut.metalness = 0.72;   // a dark mirror from the side, a mid grey from the front, as in Casio's picture
   rehaut.vertexColors = true;
   group.add(
-    part(steel.polished, F.polished, 'bezel polished'), part(steel.edge, F.edge, 'bezel edges'), part(steel.brushed, F.brushed, 'bezel ring'), part(steel.groove, F.dark, 'bezel lines', { cast: false }),
+    part(steel.polished, F.polished, 'bezel polished'), part(steel.edge, F.edge, 'bezel edges', { cast: false }), part(steel.brushed, F.brushed, 'bezel ring'), part(steel.groove, F.dark, 'bezel lines', { cast: false }),
     part(merge([frame.rehaut, frame.lip]), rehaut, 'rehaut', { cast: false }),
   );
   // ---- the glass: flat, 0.15 proud, two shells that only add their reflections

@@ -52,7 +52,7 @@ function guardFaces(n, face, body, mid, along) {
   const run = face - body, at = (d, z) => [n[0] * d, n[1] * d, z], up = D.ledgeZ - D.guardHigh;
   // The upper bevel is slightly crowned, or from the front it mirrors one point of the room and turns one flat grey or black.
   // CROWN [E]: how far its normal turns towards the reader at the satin face and at the ledge; `along`: radians a millimetre.
-  const bevel = plane([n[0] * up, n[1] * up, run], at(face, D.guardHigh)), rise = unit([-n[0] * run, -n[1] * run, up]);
+  const bevel = plane([n[0] * up, n[1] * up, run], at(face, D.guardHigh), 'guard'), rise = unit([-n[0] * run, -n[1] * run, up]);
   bevel.shade = (q) => {
     const f = CROWN[0] + (CROWN[1] - CROWN[0]) * (q[2] - D.guardHigh) / up, g = along * ((q[1] - mid[1]) * n[0] - (q[0] - mid[0]) * n[1]);
     return unit(bevel.n.map((v, i) => v + f * rise[i] + g * [-n[1], n[0], 0][i]));
@@ -190,6 +190,6 @@ export async function buildCase({ F }) {
     button.add(mesh); holder.add(button); group.add(holder); buttons[name] = button;
   }
 
-  group.add(out.meshes({ polished: F.polished, edge: F.edge, brushed: F.brushed, satin: F.satin }));
+  group.add(out.meshes({ polished: F.polished, guard: F.guard, edge: F.edge, brushed: F.brushed, satin: F.satin }));
   return { group, buttons };
 }

@@ -5,7 +5,7 @@
 //
 // THE PART CONTRACT. Each part is a module in this folder exporting one async function (buildBracelet is not async):
 //   export async function build<Part>({ M, F, renderer, frozen, report }) -> { group, tick?(date, dt, camera), dispose?() }
-// M: the kit's materials. F: this watch's own (finish.js): F.polished, F.edge, F.brushed, F.satin and the display's. report: plain
+// M: the kit's materials. F: this watch's own (finish.js): F.polished, F.guard (the guards' bevels), F.edge, F.brushed, F.satin and the display's. report: plain
 // data; a part's own failed check is a line in report.warnings starting with the part's name. frozen: the clock is pinned for
 // a picture, so nothing may move by dt. Sizes come from dims.js (the head) and band.js (the bracelet); the wordmark from
 // logo.js; flat-faced steel from solids.js. Axes: the dial faces +Z, 12 o'clock is +Y, 3 o'clock +X, z = 0 is the

@@ -61,7 +61,7 @@ export async function buildClasp({ F }) {
       const pin = [[0, 0.15], [0.2, 0.14], [0.32, 0.09], [0.37, 0], [0.37, -0.2]].map(([u, v]) => new THREE.Vector2(u, v)).reverse();
       S.add('cover polished', new THREE.LatheGeometry(pin, 24).rotateZ(-s * Math.PI / 2).translate(out, 0, zc), m);
     }
-    dark(S, -x + 0.7, x - 0.7, over - 0.5, over + o.gap + 0.5, -0.55, 0.35, m);
+    dark(S, -x + 0.7, x - 0.7, over - 0.5, over + o.gap + 0.5, -0.25, 0.1, m);
     for (const s of [-1, 1]) dark(S, s * (w.mid / 2 + 0.05) - 0.2, s * (w.mid / 2 + 0.05) + 0.2, -0.1, over + 0.3, -0.45, 0.4, m);
   }
   blades(S, B, o);

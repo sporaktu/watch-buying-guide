@@ -14,14 +14,14 @@ import { solveBand, widthsAt, pieceProfile, overhang, BAND } from './band.js';
 // A copy: the loop check changes a figure here for a trial, and solveBand compares it with BAND as written.
 export const BRACELET = { ...BAND };
 
-const N = 8;                 // steps in each of a profile's six runs
+const N = 10;                // steps in each of a profile's six runs
 const LOOK = {
-  flankR: 0.12,              // [R] the long edges: a small true radius
+  flankR: 0.32,              // NOT IN DIMS: [R] the long edges' round, 0.3 to 0.4 wide on 78122 and 78123 enlarged
   hairR: 0.07,               // the edges beside the hairline between two rows
   seamIn: 0.40,              // NOT IN DIMS: [R] the folded edge's oval lies this far inside the outline (78123: 0.35 to 0.45)
   seamW: 0.09, seamDeep: 0.07,   // [E]
   foldAt: 0.38,              // NOT IN DIMS: [R] the butt joint across the wrist side, share of the link from the watch's end (78122)
-  crownMid: 0.03, domeMid: 0.07, rollMid: 0.09, lean: 0.2, // [E] a mirror is never dead flat: how far its normals lean at its edges
+  crownMid: 0.03, domeMid: 0.07, rollMid: 0.09, lean: 0.32, // [E] a mirror is never dead flat: how far its normals lean at its edges
   crownOuter: 0.03,
 };
 
@@ -136,17 +136,28 @@ export const frameOf = (p, down) => {
 /** A dark block, hidden in the steel behind a gap. */
 export const dark = (S, x0, x1, y0, y1, z0, z1, m) => S.add('gap dark', new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0).translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), m);
 
+/** pieceProfile with its ends made clean: where the band bends, the round from below and the roll from above overlap by up to
+ *  0.07 half-way up an end, and the outline would fold back on itself there. They meet at the middle instead. */
+export function linkProfile(p, n = N) {
+  const prof = pieceProfile(p.y0, p.y1, p.bend, BRACELET, n);
+  for (const [i, j] of [[2 * n, 2 * n + 1], [5 * n + 2, 5 * n + 1]]) {   // [the lower round's last point, the roll's]
+    if (prof[j][1] - prof[i][1] < 0.04) { const z = (prof[i][1] + prof[j][1]) / 2; prof[i][1] = z - 0.02; prof[j][1] = z + 0.02; }
+  }
+  return prof;
+}
+
 /** One piece of a row (both sides' links for the outer rows). H: its half of the band. narrow: taken off the band's flank, mm. */
 export function addLink(S, p, H, down, { narrow = 0 } = {}) {
-  const o = BRACELET, m = frameOf(p, down), n = N, prof = pieceProfile(p.y0, p.y1, p.bend, o, n), row = p.row, isMid = row === 'mid';
+  const o = BRACELET, m = frameOf(p, down), n = N, prof = linkProfile(p, n), row = p.row, isMid = row === 'mid';
   const k = p.bend / (p.y1 - p.y0), ym = (p.y0 + p.y1) / 2, sag = (y) => -k * (y - ym) ** 2 / 2 + k * (o.pitch / 2) ** 2 / 2;
-  const mid = (i) => { const y = Math.min(p.y1 - 1, Math.max(p.y0 + 1, prof[i][0])); return [y, sag(y)]; };
+  // the line a side face closes on, in N even steps, so that its upper and lower halves share the same corners
+  const mid = (i) => { const a = p.y0 + 1, b = p.y1 - 1, y = a + (b - a) * Math.round(n * Math.min(1, Math.max(0, (prof[i][0] - a) / (b - a)))) / n; return [y, sag(y)]; };
   const at = (y) => widthsAt(p.s + y, H.length, o), i0 = n + n / 2, i1 = 5 * n + 2 + n / 2;
   // which rows: pieceProfile's six runs, in order: wrist face, corner, end, outer face, end, corner
   const skins = [[isMid ? 'mid polished' : 'outer brushed', i0, i1], [`${row} satin`, i1, prof.length + i0]];
   let uMid = 0; for (let i = 1; i <= 3 * n + 1 + n / 2; i++) uMid += Math.hypot(prof[i][0] - prof[i - 1][0], prof[i][1] - prof[i - 1][1]);
   const hair = { r: LOOK.hairR, n: 2, edge: `${row} polished`, face: `${row} polished`, dark: 'side dark' };
-  const flank = { r: LOOK.flankR, n: 4, edge: 'outer polished', face: 'outer polished', seam: 'side dark' };
+  const flank = { r: LOOK.flankR, n: 6, edge: 'outer polished', face: 'outer polished', seam: 'side dark' };
   const fold = p.y0 + (p.y1 - p.y0) * LOOK.foldAt;
   // each link was brushed by itself: its grain starts somewhere else
   const uv = (x) => ({ u: p.pin * 5.3 + (down ? 2.1 : 0), v: p.pin * 3.7 + x * 1.9 + (down ? 4.3 : 0) });
@@ -202,8 +213,8 @@ export function buildBracelet({ F, report }) {
       if (p.rigid) continue;
       // Behind the gaps: the other row's gap lies over the middle of this piece, and the hairlines run along both its sides.
       const w = widthsAt(p.s + P / 2, H.length, o), m = frameOf(p, down), x = w.mid / 2, g = P / 2 - over + 0.45;
-      if (p.row === 'mid') for (const s of [-1, 1]) { const u = s * (x - 0.3), v = s * (w.band / 2 - 0.2); dark(S, Math.min(u, v), Math.max(u, v), P / 2 - g, P / 2 + g, -0.55, 0.3, m); }
-      else dark(S, -x - 0.3, x + 0.3, P / 2 - g, P / 2 + g, -0.55, 0.3, m);
+      if (p.row === 'mid') for (const s of [-1, 1]) { const u = s * (x - 0.3), v = s * (w.band / 2 - 0.45); dark(S, Math.min(u, v), Math.max(u, v), P / 2 - g, P / 2 + g, -0.25, 0.1, m); }
+      else dark(S, -x - 0.3, x + 0.3, P / 2 - g, P / 2 + g, -0.25, 0.1, m);
       for (const s of [-1, 1]) dark(S, s * (x + 0.05) - 0.2, s * (x + 0.05) + 0.2, -0.1, P + 0.1, -0.45, 0.4, m);
     }
     addEndBar(S, down);
