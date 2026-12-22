@@ -14,8 +14,8 @@ export async function buildCrown({ F, report }) {
   const valley = (phi) => Math.pow(Math.abs(Math.sin(phi * n / 2)), 0.7);
   const teeth = lathe([[[R - 0.02, x0], [R, x0 + 0.35], [R, x0 + 1.1], [R, TEETH_END - 0.2], [R - 0.05, TEETH_END - 0.06], [R - 0.14, TEETH_END]]],
     { segs: n * 12, mod: (r, z, phi) => [r - DEEP * (1 - valley(phi)) * Math.min(1, Math.max(0, (TEETH_END - z) / 0.12)), z], shade: (r, z, phi) => 0.35 + 0.65 * valley(phi) });
-  const collar = lathe([[[R - 0.34, TEETH_END - 0.02], [R - 0.1, TEETH_END]], [[R - 0.14, TEETH_END], [R - 0.11, TEETH_END + 0.08], [R - 0.13, x1 - 0.4], [R - 0.2, x1 - 0.24], [END_R + 0.02, x1 - 0.09]],
-    [[END_R + 0.02, x1 - 0.09], [END_R, x1 - 0.06], [END_R - 0.06, x1 - 0.035]], [[END_R - 0.06, x1 - 0.035], [1.6, x1 - 0.016], [0.9, x1 - 0.005], [0, x1]]], { segs: 96, shade: () => 1 });
+  const collar = lathe([[[R - 0.34, TEETH_END - 0.02], [R - 0.14, TEETH_END]], [[R - 0.14, TEETH_END], [R - 0.11, TEETH_END + 0.08], [R - 0.13, x1 - 0.4], [R - 0.2, x1 - 0.24], [END_R + 0.02, x1 - 0.09]],
+    [[END_R + 0.02, x1 - 0.09], [END_R, x1 - 0.06], [END_R - 0.06, x1 - 0.035]], [[END_R - 0.06, x1 - 0.035], [1.6, x1 - 0.016], [0.9, x1 - 0.005], [0, x1]]], { segs: n * 6, shade: () => 1 });
   const g = merge([teeth, collar]);
   g.rotateY(Math.PI / 2); g.rotateZ((90 - D.crownA) * DEG); g.translate(0, 0, D.crownZ);
   const m = new THREE.Mesh(g, F.polishedAO); m.name = 'crown'; group.add(m);

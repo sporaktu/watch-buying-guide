@@ -10,7 +10,7 @@ const EASE = 0.05;             // [E] the polished edges are eased by a hair, wh
 const NECK = D.grooveR - 0.3;  // the top runs in under the bezel
 const SHADE_R = 18.68;         // the top is shaded from the neck out to here
 const POCKET = 2.75;           // [R] the scoop's radius on the side: 0.15 round the crown (1260_4). NOT IN DIMS: D.crownPocketR 3.0 would cut the chamfer
-const FLOOR = 18.78;           // the scoop's floor, along the crown's axis: just outside the drum
+const FLOOR = 18.7;            // the scoop's floor, along the crown's axis: just inside the drum where the scoop is deepest
 const sT = D.caseR * D.tangentA * DEG;   // arc from 3 o'clock to where the straight side begins
 
 /** The side in plan, by its length s from 3 o'clock (positive towards 12): the point and the way it faces. */
@@ -148,8 +148,8 @@ const SCOOP = (() => {
   const P = (s) => { const p = side(s); return [p[0], p[1]]; };
   const along = (p, far) => { const d = far - (p[0] * ax[0] + p[1] * ax[1]); return [p[0] + ax[0] * d, p[1] + ax[1] * d]; };
   /** From p straight in along the crown's axis to a circle of radius r. */
-  const inward = (p, r) => { const o = p[1] * ax[0] - p[0] * ax[1]; return along(p, Math.sqrt(r * r - o * o)); };
-  return { ax, mid, half: half + 0.05, arch, feet: [P(arch[0][0]), P(arch[arch.length - 1][0])], P, along, inward };
+  const off = (p) => p[1] * ax[0] - p[0] * ax[1], inward = (p, r) => along(p, Math.sqrt(r * r - off(p) ** 2));
+  return { ax, mid, half: half + 0.05, arch, feet: [P(arch[0][0]), P(arch[arch.length - 1][0])], P, along, inward, off };
 })();
 
 export async function buildCase({ F, report }) {
@@ -160,22 +160,30 @@ export async function buildCase({ F, report }) {
   // The ring of the top beside the bezel's neck, in its shade.
   out.brushed.push(gridGeo(6, 160, (i, j, o) => { const r = NECK + (SHADE_R + 0.004 - NECK) * i / 5, a = Math.PI * 2 * j / 160; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = D.topZ; },
     (i, j, o) => { const r = NECK + (SHADE_R - NECK) * i / 5, a = Math.PI * 2 * j / 160; [o[0], o[1]] = LONG(r * Math.cos(a), r * Math.sin(a)); }, { closedJ: true, color: (i, j, o) => { o[0] = o[1] = o[2] = [0.35, 0.35, 0.45, 0.72, 0.9, 0.97][i]; } }));
-  // The drum, brushed round: a steep cone up to the flank's lower edge. It gives way to the notches and to the crown's scoop.
-  const axis = (90 - D.crownA) * DEG, rows = steps(0, 1, 14).map(t => [D.lowerR + (D.lowerR1 - D.lowerR) * t, 0.12 + (D.flankZ - 0.12) * t]);
-  const give = (r, z, phi) => {
-    let q = r;
-    if (Math.abs(r * Math.cos(phi)) < D.notchHalf + 0.05) q = Math.min(q, (D.notchY - 0.02) / Math.abs(Math.sin(phi)));
-    const o = r * Math.sin(phi - axis); if (Math.cos(phi - axis) > 0) { const e = Math.min(1, Math.max(0, (POCKET + 0.3 - Math.hypot(o, z - D.crownZ)) / 0.3)); q -= Math.max(0, q - FLOOR / Math.cos(phi - axis)) * e * e * (3 - 2 * e); }
-    return [q, z];
-  };
+  // The drum, brushed round: a steep cone up to the flank's lower edge. It gives way to the notches, and ends on the scoop's own edge.
+  const axis = (D.crownA - 90) * DEG, cone = (z) => D.lowerR + (D.lowerR1 - D.lowerR) * (z - 0.12) / (D.flankZ - 0.12), [o0, o1] = SCOOP.feet.map(SCOOP.off), deep = D.crownZ - D.flankZ;
+  // The scoop's edge on the cone, from foot to foot: o is the offset from the crown's axis, z the height there, a the angle clockwise from 3.
+  const cut = steps(-1, 1, 48).map((t) => { const w = Math.sin(t * Math.PI / 2), z = D.crownZ - Math.sqrt(POCKET * POCKET - w * w * (POCKET * POCKET - deep * deep)), o = (o0 + o1) / 2 + w * (o1 - o0) / 2; return { o, z, a: axis + Math.asin(o / cone(z)) }; });
+  const a0 = cut[0].a, a1 = cut[48].a, plain = Math.round((Math.PI * 2 - (a1 - a0)) * 19.7 / 0.23);
+  const columns = [...cut.slice().reverse(), ...steps(0, 1, plain).slice(1, -1).map(t => ({ a: a0 - t * (Math.PI * 2 - (a1 - a0)), z: D.flankZ }))];   // anticlockwise
+  const height = (i, j) => 0.12 + (columns[j].z - 0.12) * i / 14;
+  out.turned.push(gridGeo(15, columns.length, (i, j, o) => {
+    const z = height(i, j), a = -columns[j].a; let q = cone(z);
+    if (Math.abs(q * Math.cos(a)) < D.notchHalf + 0.05) q = Math.min(q, (D.notchY - 0.02) / Math.abs(Math.sin(a)));
+    o[0] = q * Math.cos(a); o[1] = q * Math.sin(a); o[2] = z;
+  }, (i, j, o) => { const n = columns.length; o[0] = (-columns[j % n].a / (Math.PI * 2) + (j >= n ? 1 : 0)) * 14; o[1] = height(i, j % n) * 1.12 / BRUSH_TILE; },
+  { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = height(i, j) > D.flankZ - 0.17 ? 0.7 : 1; } }));
   out.turned.push(lathe([[[D.backR - 0.3, 0], [D.lowerR - 0.12, 0]], [[D.lowerR - 0.12, 0], [D.lowerR, 0.12]]], { segs: 220, shade: (r) => (r < D.backR + 0.1 ? 0.5 : 1) }));
-  out.turned.push(lathe([rows], { segs: 540, mod: give, shade: (r, z, p, t) => (t > 0.93 ? 0.7 : 1) }));
 
   // The scoop's wall and floor.
   const { arch, P, along } = SCOOP, wallAt = (i, j) => { const [s, z] = arch[i], p = P(s), q = j ? along(p, FLOOR) : p; return [q[0], -q[1], z]; };
   out.polished.push(gridGeo(arch.length, 2, (i, j, o) => { [o[0], o[1], o[2]] = wallAt(i, j); }, (i, j, o) => { o[0] = i / 9; o[1] = j / 9; }, { color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.12 : 0.6; } }));
   const mid = along(P(SCOOP.mid), FLOOR), hub = v3(mid[0], -mid[1], D.flankZ);
   for (let i = 0; i + 1 < arch.length; i++) out.polished.push(wall([hub, v3(...wallAt(i, 1)), v3(...wallAt(i + 1, 1))], 0.12));
+  // The same below the flank, from the drum's edge in.
+  const { ax } = SCOOP, lowAt = (i, j) => { const c = cut[i], d = j ? FLOOR : Math.sqrt(cone(c.z) ** 2 - c.o ** 2); return [ax[0] * d - ax[1] * c.o, -(ax[1] * d + ax[0] * c.o), c.z]; };
+  out.polished.push(gridGeo(cut.length, 2, (i, j, o) => { [o[0], o[1], o[2]] = lowAt(i, j); }, (i, j, o) => { o[0] = i / 9; o[1] = j / 9; }, { flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = j ? 0.12 : 0.6; } }));
+  for (let i = 0; i + 1 < cut.length; i++) out.polished.push(wall([hub, v3(...lowAt(i + 1, 1)), v3(...lowAt(i, 1))], 0.12));
 
   add(out.brushed, F.brushedAO, 'case top'); add(out.turned, F.brushedAO, 'case underside'); add(out.polished, F.polishedAO, 'case side');
   const box = new THREE.Box3().setFromObject(group), size = box.getSize(new THREE.Vector3());
