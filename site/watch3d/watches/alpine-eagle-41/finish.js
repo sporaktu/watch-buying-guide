@@ -30,6 +30,9 @@ export const COL = {
 // caps went black again. CASE_FILL is how much of the pale room they keep under it, its greys lifted to CASE_GREY so that
 // none falls under mid-grey on screen; the lamps still flash far over that.
 const CASE_FILL = 0.62, CASE_GREY = 0.62;
+// Night falls in the case and dims a metal through envMapIntensity alone, so the fill is scaled by it: CASE_DAY is what
+// the case gives this steel by day (kit/display.js, GAIN). Unscaled, the caps shone all through the fade, then snapped dark.
+const CASE_DAY = 1 / 8;
 
 /** Polished steel for the broad flat faces (the caps, the clasp, the flank blocks): it mirrors the pale room. */
 function capSteel(kit, room) {
@@ -37,7 +40,7 @@ function capSteel(kit, room) {
   m.color.setHex(COL.steel);
   if (!room) return m;
   m.envMap = room.pale; m.envMapIntensity = 1;
-  m.onBeforeRender = () => { fill.value = m.envMap === room.pale ? 0 : CASE_FILL; };   // by day and by night the room is its own
+  m.onBeforeRender = () => { fill.value = m.envMap === room.pale ? 0 : CASE_FILL * Math.min(1, m.envMapIntensity / CASE_DAY); };   // the classic light and full night leave it its own room
   m.onBeforeCompile = (s) => {
     s.uniforms.caseFill = fill;
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float caseFill;\n${PALE}`)
