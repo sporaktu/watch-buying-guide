@@ -1,10 +1,11 @@
-// The first script of every page, before its styles: where the site's root is, and old links sent on to their pages.
+// The first script of every page: where the site's root is, and old links sent on to their pages.
 //
 // Until December 2026 the whole guide was one page, and its sections were parts of the address after the #: #picks?f=chrono,
 // #index?show=all&page=3, #lab-tachymeter, #map. Those links are in chats and bookmarks, so each still opens what it did, on
 // the section's own page with the same filters, sort and page number. It also runs when such an address is typed into an open
 // page. The part of an address before the # belongs to the 3D watch (?dial=, ?view=) and is dropped with it, unless the
-// address stays on the page. tools/guide-check.mjs opens every kind of old link.
+// address stays on the page. It is deferred, so the page is drawn without waiting for it, and runs before every other script.
+// tools/guide-check.mjs opens every kind of old link.
 (() => {
   'use strict';
   const BASE = window.WBM_BASE = new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;

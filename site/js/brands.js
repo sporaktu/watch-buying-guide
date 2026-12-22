@@ -311,7 +311,7 @@ export function init(){
   // A brand's photo opens the inspector, and a main model's photo opens its window.
   if (windows) document.addEventListener('click', e => {
     const bt = e.target.closest('.row .t img, .md .t img');
-    if (bt) { const row = bt.closest('.row'), x = row ? all[+row.dataset.b] : null, h = bt.closest('.md') && bt.closest('.md').querySelector('h4 a, h4'); openLens(bt.dataset.photo, x ? x.r[0] + ', ' + x.r[4] : h ? h.textContent : 'Brand photo'); return; }
+    if (bt) { const row = bt.closest('.row'), x = row ? all[+row.dataset.b] : null, h = bt.closest('.md') && bt.closest('.md').querySelector('h3 a, h3'); openLens(bt.dataset.photo, x ? x.r[0] + ', ' + x.r[4] : h ? h.textContent : 'Brand photo'); return; }
     const z = e.target.closest('.zoom[data-mb]'); if (!z) return;
     const x = all.find(q => q.r[0] === z.dataset.mb), m = x && x.models[+z.dataset.mi]; if (!m) return;
     const rows = [['Type', m.type && m.type[0].toUpperCase() + m.type.slice(1)], ['Sizes', m.sizes], ['Movement', m.movement]].filter(([, v]) => v);

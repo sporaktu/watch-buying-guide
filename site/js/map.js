@@ -433,7 +433,7 @@ export function init() {
     const x = sel.x, r = x.r, box = H('div', 'md', detail), t = H('span', 't', box);
     const a = (parent, href, str, out) => { if (!href) return H('span', '', parent, str); const e = H('a', '', parent, str); e.href = href; if (out) { e.target = '_blank'; e.rel = 'noopener'; } return e; };
     if (r[8]) t.insertAdjacentHTML('beforeend', `<img ${IX.photoAttrs(r[8], 'spot')} alt="" decoding="async" width="176" height="176">`);
-    const main = H('div', 'md-main', box), h = H('h4', '', main);
+    const main = H('div', 'md-main', box), h = H('h3', '', main);
     a(h, r[6], r[0], true); tags(h, sel);
     H('p', 'md-from', main, r[1]); H('p', 'md-known', main, r[2]);
     box.insertAdjacentHTML('beforeend', IX.meters(x));            // the same four rating bars as the list
