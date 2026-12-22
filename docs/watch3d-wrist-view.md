@@ -15,11 +15,13 @@ make the wrist look seem like it's in real life and looking down at a watch with
 |---|---|
 | `?wrist=1` | Opens on the wrist, at the size last used in this browser, or 193 mm |
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230 |
-| `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
+| `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 
 The page writes these itself while the watch is worn, so a copied link opens the same way. The size is remembered in
-localStorage under `wbm-wrist-mm`. The panel at the top right of the stage has the three stops and the size, in inches and
-centimetres; its buttons go in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and dragging, zoom, night, full
+localStorage under `wbm-wrist-mm`. The panel at the top right of the stage has the four stops and the size, in inches and
+centimetres; its buttons go in steps of 5 mm, stopping at 193 on the way. The
+wearer's stop looks from about 18 cm, so that a 36 to 42 mm case fills 19 to 22% of the width of a 3:2 picture; `far` is the
+same view from 35 cm. The slow turn waits while the watch is worn, and dragging, zoom, night, full
 screen, another strap and another watch all work. Choosing one of the watch's own views takes it off.
 
 ## The files
@@ -30,9 +32,9 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | File | What is in it |
 |---|---|
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
-| `wrist-arm.js` | The shape of the arm and hand, and the skin's maps: veins, tendons, creases, pores. Numbers only |
-| `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun and lamp |
-| `wrist.js` | Puts them together: the fit on the watch showing, the skin, the shadow, the blur, the light, the panel |
+| `wrist-arm.js` | The shape of the arm and hand, and the skin's maps: veins, tendons, creases, pores, freckles, and where the fine hairs grow. Numbers only |
+| `wrist-room.js` | The beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
+| `wrist.js` | Puts them together: the fit on the watch showing, the skin and hair, the shadow, the blur, the light, the panel |
 
 ## The wrist
 
@@ -47,27 +49,46 @@ not turned round, so its crown points to the elbow, as it does on a left wrist.
 ## The fit
 
 **Rule: the bracelet is laid round this wrist; it is not left as it was built.** Bracelets here were built round loops
-smaller than 193 mm, so a rigid one would cut into the sides of the wrist where all three cameras see it. Nothing is needed
+smaller than 193 mm, so a rigid one would cut into the sides of the wrist where all the cameras see it. Nothing is needed
 from the watch:
 
-1. The inside line of the loop is measured from the finished meshes (`innerLine`), each side by itself.
+1. The inside line of the loop is measured from the finished meshes (`innerLine`), each side by itself: from their
+   corners, and along the long edges of simple plates, which have corners only at their ends.
 2. The skin is set against the case back, or as much lower as the lugs need.
-3. From the lug the bracelet runs straight to where it first lies flat on the skin, and then follows it (`path`).
+3. From the lug the bracelet runs straight to where it first lies flat on the skin, and then follows it (`wrap`).
 4. Every corner of the bracelet moves from the old line to the new one: the same distance along it, the same height off it
    (`carry`). From the lugs until it is round the side of the wrist no length changes, so the links keep their size.
-5. Under the wrist, where an owner would add or take out links, the rest is drawn out or pushed together so that it meets.
-   The clasp keeps its length. **So the links underneath are not true to size, and there are not more of them.**
+5. **Whole links are put in or taken out**, under the wrist and beside the clasp, as a jeweller would. The kit finds how far
+   apart the links are from the pieces the bracelet is made of (`pitchOf`), copies or leaves out whole rows of them, and
+   shares what is left, less than one link, over the links underneath. The clasp
+   moves as one, with the links whose middle lies under its lid (where it has no lid, or a short one: beside anything in
+   the group named `clasp`), and keeps its length to within a tenth: it bends to the wrist.
+6. A strap slides through its buckle instead, until 10 mm of it is left there; only what is still missing after that is
+   drawn out.
+7. Nothing of the bracelet may lie deeper than a quarter of a millimetre in the skin; a corner that would is moved out to it.
+
+At 193 mm every bracelet here comes out within 9% of its true length underneath (0.92 to 1.07), and every strap within 11%.
+The sides that the cameras see keep their true length.
+
+**What it cannot do.** A strap made of one piece with no buckle (the Ranger's fabric strap) can only be drawn out or pushed
+together: it is right at 193 mm and 1.5 times too long in its weave at 220. At 220 mm the leather and rubber straps run out
+of holes and are drawn out by 15 to 36%. Links are copies of the plain ones, so a bracelet that tapers all the way round
+keeps the width it has under the wrist.
 
 The head never moves. The watch's own geometry is kept, and put back when the view closes.
 
 `handle.wrist` on the stage gives what was done: `top`, the height of the skin; `short`, how many millimetres of bracelet this
-wrist needs beyond what was built; `drawn`, how much the links underneath were drawn out on each side (1 is none).
+wrist needs beyond what was built; `how`, whether that was made up by `links`, by the `strap` or was `drawn` out; `links` and
+`pitch`, how many were put in (or, below 0, taken out) and how long one is; `slid`, how far a strap was moved in its buckle; and
+`drawn`, how much what is left stretched the part underneath (1 is not at all).
 
 ### What a new watch must have for this to work
 
 - The kit's axes: millimetres, the dial facing +z, 12 o'clock at +y, and the bracelet in a closed loop in the plane of y and z.
 - Parts of the head that never go lower than 9 mm under z = 0, so they are not taken for bracelet. Parts of the bracelet
   must go lower than that, or lie wholly beyond the lugs. An end link belongs to the head if it reaches in under the bezel.
+- Links as pieces of their own (no corners shared between one row and the next), so that whole ones can be told apart and
+  copied. A bracelet drawn as one skin is taken for a strap.
 - Bracelet corners close enough together to bend: a long flat strap of only a few corners would fold at them.
 - Nothing that moves a bracelet's corners in `tick`.
 
@@ -75,8 +96,11 @@ wrist needs beyond what was built; `drawn`, how much the links underneath were d
 
 On the wrist neither the display case nor the classic studio is used: the room is the light. It is drawn once into a map,
 with a plain arm in it, and the steel, the crystal and the skin are lit by that; the arm in the map is what gives polished
-steel its warm underside. The stage's three lamps become the daylight from the door, the edge light and the bounce. Night is
-the same room at dusk with a lamp on, and the lume glows. Leaving brings back the light the page had.
+steel its warm underside. The stage's three lamps become the sun through the roof windows (`SUN`), the sky in the door and the bounce
+from the floor. The sun's patches on the floor are worked out in the room's shader, with the shadows of the table, the
+sofa, the palm and the arm in them. Night is the same room at dusk with a lamp on. Only lume lights up: its halo is much smaller than in the ordinary
+night, because the watch is small in the picture and a wide one would lay a blue haze over the steel and the dial
+(`mood.core` and `mood.halo` in `night.js`). Leaving brings back the light the page had.
 
 Behind the watch the room is drawn at half size and put out of focus by its distance, in two passes, as a phone focused on
 the watch would. The room is a backdrop: it is modelled only where these cameras look.
