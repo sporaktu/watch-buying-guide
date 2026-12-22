@@ -70,13 +70,13 @@ The checking tools, all in `tools/`, plain node or Python with no packages, each
 - `node tools/watch3d-measure.mjs mean|diff|span ...`: the mean brightness of a box, how much two pictures differ, or how wide a part is along a row or column, so a figure quoted from a shot can be worked out again.
 - `watch3d-browser.mjs`: shared by the `.mjs` browser tools, not run by itself.
 
-The model was built by an agent as a trial and copied from `lab/fable-navitimer/` on the branch `sporaktu/fable-navitimer` at commit `00d5fc2`; its `NOTES.md` there describes it in full. Changed in the copy: bare imports became relative ones, the full-window page became `mount(container, options)` with `start`, `stop`, `setView` and `dispose`, the dark backdrop was dropped so the watch sits on the page's own ground (and the crystal's blending was changed so that clear glass stays clear over the page), the mouse wheel was left to the page so it still scrolls, and options took the place of the page-address parameters. The material test bench and the lab page were not copied, and the font is the site's own. The lettering is as the agent made it. The copy will drift from the lab one; nothing keeps them in step.
+The model was built by an agent as a trial and copied from `lab/fable-navitimer/` on the branch `sporaktu/fable-navitimer` at commit `00d5fc2`; its `NOTES.md` there describes it in full. Changed in the copy: bare imports became relative ones, the full-window page became `mount(container, options)` with `start`, `stop`, `setView` and `dispose`, the dark backdrop was dropped so the watch sits on the page's own ground (and the crystal's blending was changed so that clear glass stays clear over the page), the mouse wheel was left to the page so it still scrolls, and options took the place of the page-address parameters. The material test bench and the lab page were not copied, and the font is the site's own. The lettering is as the agent made it. The movement behind the back was built later, and in December 2026 the dial, hands, case and bracelet were rebuilt from Breitling's pictures because the watch looked flat (`site/watch3d/watches/navitimer/NOTES.md`). Little of the lab copy is left.
 
 Known simplifications, from the model's notes:
 
 - The bezel and the crown do not turn, the bracelet is fixed in one closed loop and the clasp does not open.
-- The movement behind the case back is invented to look the part, the crystal does not bend the view of the dial, and the lume does not glow.
-- Colours, bracelet details and case proportions are estimates from pictures, and the polished bracelet rows can turn nearly black from some angles.
+- The crystal does not bend the view of the dial, and the shade inside the sub-dials and under the markers is painted.
+- Breitling sells no 41 mm steel Navitimer with a deep blue dial and cream sub-dials that we could find. The shapes and lettering are the plain blue 41's; the colours are ours. Heights on the dial are estimates from pictures.
 
 ## Benchmark builds
 

@@ -1,8 +1,101 @@
-# Breitling Navitimer B01 Chronograph 41, ref. AB0139: notes on the movement behind the back
+# Breitling Navitimer B01 Chronograph 41, blue and cream: notes
+
+Two parts. The first covers the head and the bracelet, rebuilt on 2026-12-21 on branch `sporaktu/navitimer-rework`
+because the watch looked flat. The second, "The movement behind the back", is the notes of 2026-12-10 on the calibre
+and the case back, which this rework left alone.
+
+# The rework of 2026-12-21
+
+## Which watch
+
+A steel Navitimer B01 Chronograph 41 of the 2022 generation, deep blue with cream sub-dials and a cream slide rule
+ring. **Breitling does not make that one in 41 mm steel, as far as we could find.** The colours were the owner's brief
+for the first build, so they stay; the shapes, sizes and lettering are read off Breitling's picture of the plain blue
+41 (AB0139241C1A1, whose sub-dials and ring are black). `research/watch3d/navitimer.md` has the table of real
+versions, every source, and every figure with its mark (maker, press, measured, estimate).
+
+## Why it looked flat
+
+Seen beside the photographs, in order of how much each one cost:
+
+1. **Everything on the dial lay in one plane.** The sub-dials were 0.28 mm deep on one level, the slide rule ring was
+   a flat washer level with the dial, and the dial plate cast no shadow, so nothing ever fell into the sub-dials.
+2. **The cream was twice as wide as it should be.** The fixed scale was printed black on cream. On every real
+   pale-ringed Navitimer it is white on the dial's own colour, and only the outer ring is pale.
+3. **Nothing told a hollow from a surface.** The room's light reaches the floor of a hole as easily as its rim,
+   because reflected light in this renderer ignores what stands in the way.
+4. **The applied parts were flat strips.** Bars, hands and wings had level tops, so each one reflected a single tone.
+5. **The bezel was a string of round beads.** The real one is a polished ring with 56 satin scallops cut into it.
+6. **The lugs had no bevel.** The broad polished bevel beside the brushed flank is what gives the real case its edge.
+
+## What changed
+
+- `dial.js`, new: the blue plate has a rolled edge and casts shadows; the ring climbs outward at about 14 degrees with
+  a dark gap at its foot; each sub-dial is cut on two levels, a smooth track and a grooved middle; the date opening is
+  cut through both, with walls. Hollows are darkened toward their walls (see Tricks).
+- `applied.js`, new: ridged bars with a block of lume at the outer end, and the pierced wings.
+- `hands.js`, new shapes: roof-shaped hour and minute hands with the lume set into them, stacked on tall hubs; the red
+  needle with a steel hub and arrow; steel sub-dial hands. The clock and stopwatch are as they were.
+- `case.js`, new: lugs with a ridge, a polished bevel and a brushed flank; the scalloped bezel; the crystal's body and
+  edge; a crown with 24 pointed teeth and a raised script B; pushers with a collar.
+- `numerals.js`, new: the watch's own wide, square-shouldered figures.
+- `dims.js`: new figures, and `checkDims()`, which puts a line in the report's warnings when parts would collide.
+- `bracelet.js`: BRACELET_LINE
+- `back.js` and `movement.js`: untouched.
+
+## Wording on the watch
+
+BREITLING, 1884, NAVITIMER, MPH, KM, NAUT., STAT., SWISS, MADE: all printed, spelled and placed as in Breitling's front
+picture. The wings carry no letters. The crown carries the script B. The case back is described in the second part.
+
+## Behaviour
+
+Unchanged: the hands follow the clock at eight beats a second, the upper pusher starts and stops the stopwatch, the
+lower one resets it, and the date follows the calendar. The bezel and the crown do not turn.
+
+## Lume
+
+| Part | Material | Colour | Strength |
+|---|---|---|---|
+| Blocks at the ends of the hour bars, and at 3, 6 and 9 | `M.lume` | `#a8f5b0` | 0.6 |
+| Strips in the hour and minute hands | `M.lume` | `#a8f5b0` | 0.6 |
+
+Nothing else glows. The sources are under "Night view: the lume" in the second part; the shape of the lume on the
+bars changed with the rework (a block at the outer end, not a strip along the bar).
+
+## Tricks, stated
+
+- **Painted shade in the hollows.** The dial's surface sheet carries, in its red channel, how much of the room each
+  spot can see (`aoMap`). It is painted, not worked out: darker toward the walls of the sub-dials, at the foot of the
+  ring, and round the feet of the bars and wings. It dims only the room's light; the shadows of the key lamp are real.
+- **A shade plane in the date window,** dark along the edges, stands for the shadow of the opening's walls on the disc.
+- **The crystal is three shells,** and its body is a painted shader that shows only from the side. Both glass shells
+  have a ceiling on how bright a reflection may get, so that glare cannot wash the dial out.
+- **The date's figures are 1.72 mm high,** a little smaller than the 2.0 mm in Breitling's picture.
+
+## Estimates
+
+The slope of the ring, all heights (sub-dials 0.22 and 0.42 mm deep, bars 0.64 high, the stack of hands), the depth of
+the crystal's edge, and how much lower the grooved middle of a sub-dial lies than its track. No source gives them. They
+were chosen from slanted press pictures. The cream is warmer than the real silver-white.
+
+## Measures
+
+MEASURES
+
+## Checks run on the finished watch
+
+CHECKS
+
+## Not checked
+
+NOTCHECKED
+
+# The movement behind the back (2026-12-10)
 
 These notes cover the case back and the Manufacture Calibre B01 that shows through it, built on 2026-12-10 on
-branch `sporaktu/movements-fable`. The rest of the watch is described in `docs/watch3d-lessons.md`, written by the
-agent that built it.
+branch `sporaktu/movements-fable`. The first build of the rest of the watch is described in `docs/watch3d-lessons.md`,
+written by the agent that built it.
 
 ## What changed
 
