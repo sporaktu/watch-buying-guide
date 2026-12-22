@@ -171,14 +171,35 @@ the reader first sees is a still picture baked from your 3D dial.
 4. **The flat still**: `site/watch3d/stills/<id>.webp` and your entry in `site/watch3d/stills/data.js`, both made by
    `tools/flat-stills.mjs` (step 9). Never edit `data.js` by hand.
 5. **Release note**: a new first entry in `site/data/releases.json`, then `node tools/data.mjs` (step 10).
-6. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
+6. **The price**: an entry under your id in `site/data/watch-prices.json` (the ids are in alphabetical order), then
+   `node tools/data.mjs`, which fails, naming what is missing, until every version of the watch has one. It is data,
+   never code: the watch lists, the line under the viewer, the options panel and the compare view all read it.
+   - A watch sold one way: `"<id>": {"amount": 2200, "by": "maker", "source": "Longines", "url": "https://...", "date": "2026-12-22"}`.
+     `amount` is the US list price in dollars from the maker's own page for the exact reference; `date` is the day it was
+     read. `by` says whose figure it is: `maker`, `archive` (a saved copy of the maker's page), `dealer` (an authorised
+     one) or `press`, in that order of preference; for the last three `date` is the page's own. A maker with no dollar
+     price: add `"currency": "EUR"` and its own figure, never a conversion.
+   - A watch with `options` or `straps`: `"versions": {"<reference or strap id>": {...}, ...}`, one for each. Where one
+     price covers them all (both straps come in the box), one entry with `"every": "<why>"`.
+   - No price: `"state": "request"`, `"state": "discontinued"` (with the last `amount` and its `year`, if known) or
+     `"state": "unknown"` with a `note` saying why. Never a guess, and never a price worked out from another version's.
+     `note` is shown to readers after the price.
+   - What it trades for, shown in the details only: `"market": [{"grey": {...}, "used": {...}}]`, each
+     `{"low": 9000, "high": 9800, "basis": "asking" or "sold", "source", "url", "date"}`, `{"state": "thin", "date"}` where
+     too few have sold to say, or `{"state": "unread", "note", "date"}` where no site could be read. Where versions trade
+     differently, one group each, with `"for": "steel, Oyster bracelet"` and `"match": {"material": "steel", "bracelet": "oyster"}`.
+   - Whether a watch is marked customizable is never written anywhere: it follows from its `options` and `straps`
+     (`choicesOf` in `site/watch3d/kit/options.js`).
+   - `node tools/watch-prices.mjs` prints every price, source and date as a table, with the count of unknowns.
+7. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
    (designs, and "one of the eight") if you added a face.
 
 ### 2.5 Files a watch's pull request may touch
 
 `site/watch3d/watches/<id>/**`, `research/watch3d/<id>.md`, `site/watches.js` (one row), `site/dials.js` (one entry,
 only if needed), `site/watch3d/stills/<id>.webp`, `site/watch3d/stills/data.js` (your entry only),
-`site/data/releases.json` and the three files `node tools/data.mjs` rewrites, `README.md` (counts), and what
+`site/data/releases.json`, `site/data/watch-prices.json` (your entry only) and the four files `node tools/data.mjs`
+rewrites, `README.md` (counts), and what
 `node tools/embeds.mjs --watches <id>` writes for your watch: `site/watch/<id>/`, `site/og/watch/<id>.webp`,
 `site/og/manifest.json`, the home page's share tags and your brand's own page and card. Nothing else.
 
@@ -599,8 +620,8 @@ the repo in the folder the task line names, or `~/Pictures/watch3d/<id>-<your mo
    pull request. In `site/watches.js` and `site/dials.js` keep both sides, yours last (first, in `D`). Do not
    hand-merge `site/watch3d/stills/data.js`, which is generated: take main's copy
    (`git show origin/main:site/watch3d/stills/data.js > site/watch3d/stills/data.js`), keep your own `.webp`, and
-   bake again. Take main's `site/data/*.json` the same way, add your release entry again, run
-   `node tools/data.mjs`. Recount the README numbers from the files. Then `node --check` on `site/watches.js` and on
+   bake again. Take main's `site/data/*.json` the same way, add your release entry and your entry in
+   `watch-prices.json` again, run `node tools/data.mjs` (it makes `watch-list.json`, never merge that by hand). Recount the README numbers from the files. Then `node --check` on `site/watches.js` and on
    `site/dials.js` (one file a run: it reads only the first), and the strict six views.*
 7. **Stills that changed other watches.** A bake in the machine's own zone, or on the graphics card, rewrote other
    watches' stills. *Rule: step 9's command exactly, and `git status` after it. A changed still is put right by baking again, not by
@@ -684,6 +705,9 @@ Fits the repo:
 - [ ] `git status --short site/watch3d/stills/` after a bake showed only this watch's still and `data.js`.
 - [ ] Registered: row in `site/watches.js` under the real name; face in `site/dials.js`; release note with the pull
       request's number; README counts.
+- [ ] A price entry for every version in `site/data/watch-prices.json`, each with its source and date (section 2.4, item
+      6), and the market figures or a plain "thin" or "unread". The customizable mark needs nothing: it comes from the
+      watch's `options` and `straps`. The line under the viewer changes with each version.
 - [ ] `NOTES.md` and the research file complete: every figure marked, every estimate and known fault listed.
 - [ ] Pull request open against `main`, mergeable, not merged. Proof sheets saved. Server stopped, port free.
 

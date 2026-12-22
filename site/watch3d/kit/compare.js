@@ -71,10 +71,11 @@ function sizeWords(id) {
 
 /**
  * Opens the view over the page.
- * @param {{ watches: { id: string, name: string }[], nameOf(id): string, ask: object, adding?: boolean, classic: boolean,
+ * @param {{ watches: { id: string, name: string }[], nameOf(id): string, prices(): object | null, ask: object, adding?: boolean, classic: boolean,
  *           glare: boolean, time?: string, date?: string, reducedMotion: boolean,
  *           onAddress(first: string, query: string): void, onLeave(): void, share(button, host): void }} page
  *        watches: the ones the list offers; ask: as readCompare gives it; adding: open the list at once
+ *        prices: the words of js/watch-prices.js, or null until they are there (the document then gets a wbm-prices event)
  *        onAddress: something the address holds has changed; onLeave: the reader has left (the view is gone by then)
  * @returns {Promise<{ close(): void, report(): object }>}
  */
@@ -116,10 +117,19 @@ export async function openCompare(page) {
   list.hidden = true; list.setAttribute('role', 'group'); list.setAttribute('aria-label', 'Add a watch');
   const rows = page.watches.map((w) => {
     const b = button('', w.name, () => addWatch(w.id), el('span', '', w.name));
-    b.append(el('small', '', sizeWords(w.id))); b.removeAttribute('title'); b.removeAttribute('aria-label');
-    return { b, text: w.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() };
+    const cost = el('small', 'cmp-cost');
+    b.append(cost, el('small', '', sizeWords(w.id))); b.removeAttribute('title'); b.removeAttribute('aria-label');
+    return { b, id: w.id, cost, text: w.name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() };
   });
   found.append(...rows.map(r => r.b));
+  /** What each watch in the list costs, and whether it can be changed. */
+  function priceList() {
+    const P = page.prices();
+    if (P) for (const r of rows) r.cost.textContent = [P.price(r.id), P.choices(r.id) && `Customizable: ${P.choices(r.id)}`].filter(Boolean).join(' · ');
+  }
+  priceList();
+  const onPrices = () => { priceList(); for (const s of ui.keys()) { cost(s); ui.get(s).picker?.priced(); } layout(); };
+  document.addEventListener('wbm-prices', onPrices);
   find.addEventListener('input', () => {
     const words = find.value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().split(/\s+/);
     for (const r of rows) r.b.hidden = !words.every(x => r.text.includes(x));
@@ -141,7 +151,7 @@ export async function openCompare(page) {
   function close() {
     if (closed) return;
     closed = true;
-    watcher.disconnect(); document.removeEventListener('keydown', onKey);
+    watcher.disconnect(); document.removeEventListener('keydown', onKey); document.removeEventListener('wbm-prices', onPrices);
     document.removeEventListener('visibilitychange', run); document.removeEventListener('fullscreenchange', syncFull);
     if (document.fullscreenElement === root) document.exitFullscreen().catch(() => {});
     bench?.dispose();
@@ -170,11 +180,11 @@ export async function openCompare(page) {
   }
   function makeParts(seat) {
     const name = page.nameOf(seat.id), drop = () => removeWatch(seat);
-    const head = () => ({ title: el('b', '', name), what: el('span', 'cmp-what'), size: el('span', 'cmp-size', sizeWords(seat.id)), wear: el('span', 'cmp-wear') });
+    const head = () => ({ title: el('b', '', name), what: el('span', 'cmp-what'), cost: el('span', 'cmp-price'), size: el('span', 'cmp-size', sizeWords(seat.id)), wear: el('span', 'cmp-wear') });
     const t = head(), r = head();
     const turnOne = button('cmp-lb', `Turn the ${name} slowly`, () => { touch(seat); turn(!seat.turning); }, icon(PLAY, SOLID), 'Turn');
     const ring = el('div', 'cmp-ring'), wait = el('p', 'cmp-wait', 'Waiting'), bar = el('div', 'cmp-mm', el('span'));
-    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.size), t.wear, turnOne, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')), ring, wait, bar);
+    const tile = el('div', 'cmp-tile', el('div', 'cmp-label', el('div', 'cmp-words', t.title, t.what, t.cost, t.size), t.wear, turnOne, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')), ring, wait, bar);
     tile.tabIndex = 0; tile.setAttribute('role', 'group'); tile.setAttribute('aria-label', `${name}. Drag or use the arrow keys to turn it.`);
     const eye = button('cmp-eye', `Show the ${name}`, () => { seat.shown = !seat.shown; bench.poke(); sync(); }, 'Hide');
     const style = choice(`How the ${name} is drawn`, STYLES, (s) => { seat.style = s; seat.opacity = s === 'clear' ? 0.5 : 1; bench.poke(); sync(); });
@@ -182,9 +192,14 @@ export async function openCompare(page) {
     const pct = el('output');
     range.addEventListener('input', () => { seat.opacity = range.value / 100; pct.textContent = `${range.value}%`; bench.poke(); });
     const dot = el('i', 'cmp-dot');
-    const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.size)),
+    const row = el('div', 'cmp-row', el('div', 'cmp-label', dot, el('div', 'cmp-words', r.title, r.what, r.cost, r.size)),
       el('div', 'cmp-ctl', eye, r.wear, button('cmp-lb', `Remove the ${name}`, drop, 'Remove')), style.el, el('label', 'cmp-range', 'Opacity', range, pct));
     return { tile, row, t, r, turnOne, ring, wait, bar, eye, style, range, pct, dot, picker: null };
+  }
+  /** What the watch costs as it is worn, under its name. Before it is built, as it was asked for. */
+  function cost(seat) {
+    const p = ui.get(seat), P = page.prices(), text = P ? P.label(seat.id, seat.group ? { ref: seat.sold && seat.ref, strap: seat.straps && seat.strap } : { ref: seat.asked }) : '';
+    for (const h of [p.t, p.r]) h.cost.textContent = text;
   }
   /** The watch has been built, or wears something else: its label says what. */
   function dressed(seat) {
@@ -195,6 +210,7 @@ export async function openCompare(page) {
       h.what.textContent = model ? `Reference ${model.ref}: ${fullName(seat.sold, model)}` : strap ? strap.name : '';
       h.wear.replaceChildren(wear(seat));
     }
+    cost(seat);
     p.wait.hidden = p.ring.hidden = true;
     p.tile.classList.add('up');
   }
@@ -209,6 +225,7 @@ export async function openCompare(page) {
     p.dot.style.background = seat.tint; p.dot.title = TINT_NAMES[TINTS.indexOf(seat.tint)];
     ui.set(seat, p);
     tiles.append(p.tile); legend.append(p.row);
+    cost(seat);
     openList(false);
     layout(); sync(); refocus(add);
     say(`Building the ${page.nameOf(id)}`);
@@ -245,6 +262,7 @@ export async function openCompare(page) {
     openList(false);
     p.picker ||= makePicker({
       onPick: (ref, words) => bench.change(seat, { ref }).then((done) => { if (done) { dressed(seat); sync(); say(words); } return done; }),
+      priceOf: (ref) => (page.prices() ? page.prices().short(seat.id, { ref }) : ''),
       worn: () => seat.ref, onClose: () => { openOptions(null); refocus((bench.mode === 'side' ? p.t : p.r).wear.firstElementChild); },
     });
     root.append(p.picker.el);

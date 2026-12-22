@@ -14,10 +14,11 @@
  "versions": {
   "v0": "Before the brief was fixed. These builds had a shorter one, so they aren’t compared with later versions.",
   "v0.1": "A brief close to v1, with a list of earlier builds’ faults to avoid.",
-  "v1": "The fixed brief, reference photos and camera views."
+  "v1": "The fixed brief, reference photos and camera views.",
+  "v2": "The same brief, photos and views. The method now also asks for the watch’s prices."
  },
  "benchmarks": [
-  {"id": "op41", "name": "Rolex Oyster Perpetual 41", "ref": "green dial, ref. 124300-0005", "version": "v1", "intro": "Every model gets the same brief, the same reference photos and the same method, and builds the same watch. A reviewer photographs each build from the same ten angles, compares it with the photos of the real watch and sends back up to four rounds of fixes. The scores are that reviewer’s judgement; the times and counts are measured."},
+  {"id": "op41", "name": "Rolex Oyster Perpetual 41", "ref": "green dial, ref. 124300-0005", "version": "v2", "intro": "Every model gets the same brief, the same reference photos and the same method, and builds the same watch. A reviewer photographs each build from the same ten angles, compares it with the photos of the real watch and sends back up to four rounds of fixes. The scores are that reviewer’s judgement; the times and counts are measured."},
   {"id": "other", "name": "Other model builds", "intro": "Three more watches, each built from its own brief. They aren’t the same task, so they aren’t scored or ranked against anything."}
  ],
  "runs": [
