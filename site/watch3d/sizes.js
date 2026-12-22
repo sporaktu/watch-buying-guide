@@ -1,6 +1,7 @@
 // The real watches' sizes in millimetres, for the labels in the compare view (kit/compare.js): the case's diameter without
 // the crown, the thickness over all, and lug to lug. From each watch's research file and dims.js; a figure those do not
 // give is left out. M the maker's, P press, R read off a picture. Two builds of one real watch carry the same figures.
+// of: a reference of the same watch that measures otherwise, by its number, with only the figures that differ.
 export const SIZES = {
   'alpine-eagle-41': { diameter: 41, thickness: 9.7, lugToLug: 47 },   // M M P
   'anordain-model-1-plum-fume': { diameter: 41, thickness: 11, lugToLug: 50 },   // M M M
@@ -43,7 +44,7 @@ export const SIZES = {
   'oris-propilot-x-kermit': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'oyster-perpetual-124300': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-36': { diameter: 36, thickness: 11.7, lugToLug: 43.1 },   // M P P
-  'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
+  'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.6, lugToLug: 46, of: { 124300: { thickness: 11.7, lugToLug: 47.4 } } },   // M P P, both
   'oyster-perpetual-41-sonnet': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-sonnet56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // P P P
   'pelagos-39': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
