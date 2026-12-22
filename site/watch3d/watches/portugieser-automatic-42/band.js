@@ -41,6 +41,7 @@ export const STRAP = {
   bladeThick: 1.7,       // [E] ...and the two of them together this thick
   coverThick: 1.3,       // [E]
   pinAt: 15.5,           // [E] the clasp's pin, this far on from P, under the cover
+  rise: 14,              // [E] the long piece climbs onto the blades over this length, in one easy curve
   lapGap: 0.2,           // [E] air between the short piece and the long piece lying on it
   holes: 7,
   holePitch: 6.0,        // [R] 110 px at 18.3 px/mm
@@ -102,18 +103,18 @@ export function solveStrap(o = STRAP) {
 
   const uP = o.lenShort, uEnd = uP + o.claspLen, uStraight = uEnd - o.coverLen;
   const sOf = (u) => 2 * half - u;
-  // The long piece's lift off the loop, by its own length s. Up onto the blades just past their far end and level under the cover;
-  // near P it rides round the short piece's fold (a soft maximum of the two, so there is no kink); beyond P it lies on the short piece.
+  // The long piece's lift off the loop, by its own length s. Up onto the blades before their far end and level under the cover;
+  // between the cover's straight edge and P it rises in one easy curve over the short piece's fold; beyond P it lies on the short piece.
   const lapAt = (s) => (thickAt(sOf(s), o) + thickAt(s, o)) / 2 + o.lapGap;
   const foldR = o.barR + o.thickEnd * 0.5;
   const overP = foldR + thickAt(sOf(uP), o) / 2 + 0.1;
   const sEnd = sOf(uEnd), sP = sOf(uP);
   const level = o.bladeTop + o.lapGap + thickAt(sEnd, o) / 2;
   const lift = (s) => {
-    if (s <= sEnd - 5) return 0;
-    if (s <= sEnd - 1) return level * smooth((s - sEnd + 5) / 4);
-    if (s <= sP) { const a = sP - s, round = Math.sqrt(Math.max(0, overP * overP - a * a)), k = 0.2; return 0.5 * (level + round + Math.sqrt((level - round) ** 2 + k * k)); }
-    return lapAt(s) + (overP - lapAt(s)) * (1 - smooth((s - sP) / 6));
+    if (s <= sEnd - o.rise - 1) return 0;
+    if (s <= sEnd - 1) return level * smooth((s - sEnd + 1 + o.rise) / o.rise);
+    if (s <= sP) return level + (overP - level) * smooth(1 - (sP - s) / (uStraight - uP - 0.2));
+    return lapAt(s) + (overP - lapAt(s)) * (1 - smooth((s - sP) / 12));
   };
   const centre = (s) => {
     const p = loop(sOf(s)), l = lift(s), dl = (lift(s + 0.05) - lift(s - 0.05)) / 0.1;
@@ -137,6 +138,7 @@ export function solveStrap(o = STRAP) {
   if (holes[0] < o.padEnd - 8) failures.push(`the first hole (s ${holes[0].toFixed(1)}) is in the padded part`);
   if (holes[holes.length - 1] > o.lenLong - o.tipLength - 3) failures.push('the last hole is in the tip');
   if (!(o.widthLug <= 2 * D.lugX - 0.1)) failures.push(`the strap (${o.widthLug}) does not fit between the lugs (${2 * D.lugX})`);
+  for (let a = 0; a < overP; a += 0.1) if (Math.hypot(a, lift(sP - a)) < overP - 0.02) { failures.push('the long piece cuts into the fold at the hinge bar'); break; }
   if (o.coverW < o.widthClasp + 2) failures.push('the clasp\'s cover is not wider than the strap');
 
   const bottom = at(half, 0);
