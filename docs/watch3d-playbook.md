@@ -173,14 +173,11 @@ the reader first sees is a still picture baked from your 3D dial.
 5. **Release note**: a new first entry in `site/data/releases.json`, then `node tools/data.mjs` (step 10).
 6. **`README.md`**: the count of 3D watches in the `site/watches.js` row, and the counts in the `site/dials.js` row
    (designs, and "one of the eight") if you added a face.
-7. **`site/watch3d/sizes.js`**: one line with the published diameter, thickness and lug to lug, which the compare view
-   shows under the name (`docs/watch3d-compare-view.md`). Leave out a figure no source gives. Give the group that goes
-   round the wrist a name with bracelet, clasp, strap or buckle in it, or the compare view takes it for part of the head.
 
 ### 2.5 Files a watch's pull request may touch
 
 `site/watch3d/watches/<id>/**`, `research/watch3d/<id>.md`, `site/watches.js` (one row), `site/dials.js` (one entry,
-only if needed), `site/watch3d/sizes.js` (one line), `site/watch3d/stills/<id>.webp`, `site/watch3d/stills/data.js` (your entry only),
+only if needed), `site/watch3d/stills/<id>.webp`, `site/watch3d/stills/data.js` (your entry only),
 `site/data/releases.json` and the three files `node tools/data.mjs` rewrites, `README.md` (counts), and what
 `node tools/embeds.mjs --watches <id>` writes for your watch: `site/watch/<id>/`, `site/og/watch/<id>.webp`,
 `site/og/manifest.json`, the home page's share tags and your brand's own page and card. Nothing else.
