@@ -8,6 +8,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, DEG, arc, extrude, gridGeo, insetPoly, lathe, merge, polyArea, rng, roundPoly } from '../../kit/geo.js';
 import { BAND, solveBand } from './band.js';
 
+export const BRACELET = BAND;
+
 // Sizes that are only this file's. [R] read off the maker's pictures, [E] estimate.
 const FACE = { flat: 4.0, roll: 0.5, end: 58 * DEG };   // [R] a rung's crown: its radius, that of its rolled edges, how far they turn
 const SHINE = 40 * DEG;         // [R] from this slope on the rolled edge is bright: the thin line along every rung
@@ -77,7 +79,7 @@ export function upright(outline, target, x0, x1, { r = 0.1, dome = 0.05, place, 
   for (let k = 0; k <= 4; k++) { const a = k / 4 * Math.PI / 2; rows.push([inset(r * (1 - Math.cos(a))), x1 + side * r * (1 - Math.sin(a))]); }
   for (const f of steps.slice().reverse()) rows.push([face(f), x1]);
   return gridGeo(rows.length, outline.length, (i, j, o) => place(rows[i][1], rows[i][0][j][0], rows[i][0][j][1], o),
-    (i, j, o) => { o[0] = rows[i][0][j][0] / BRUSH_TILE; o[1] = rows[i][0][j][1] / BRUSH_TILE; }, { closedJ: true, flip });
+    (i, j, o) => { const p = rows[i][0][j % outline.length]; o[0] = p[0] / BRUSH_TILE; o[1] = p[1] / BRUSH_TILE; }, { closedJ: true, flip });
 }
 
 /** The same closed ring with no step longer than `max`. */
@@ -160,7 +162,7 @@ function loopGeo({ a, b }) {
     const across = c * (WIRE.w + (WIRE.endW - WIRE.w) * p.press) / 2, up = d * (WIRE.h + (BAND.wire - WIRE.h) * p.press) / 2;
     const s = p.s + p.ns * across;
     o[0] = p.x + p.nx * across; o[1] = m[0] + t[0] * s - t[1] * up; o[2] = m[1] + t[1] * s + t[0] * up;
-  }, (i, j, o) => { o[0] = (len[i] ?? 0) / BRUSH_TILE; o[1] = j / N * 0.2; }, { closedI: true, closedJ: true });
+  }, (i, j, o) => { o[0] = (len[i] ?? 0) / BRUSH_TILE; o[1] = j / N * 0.2; }, { closedI: true, closedJ: true, flip: true });
 }
 
 /** The ring: its two ears, their tabs in the last rung's free hook, and the thin bar the fold hangs on. */
@@ -181,7 +183,7 @@ function ringPieces({ bar, from }) {
       const [x, half, h] = ends[i], w = Math.PI * 2 * j / N, q = 2 / 5;
       const e = Math.sign(Math.cos(w)) * Math.abs(Math.cos(w)) ** q, d = Math.sign(Math.sin(w)) * Math.abs(Math.sin(w)) ** q;
       place(sg * x, hook + e * half, TAB.d + d * h, o);
-    }, (i, j, o) => { o[0] = ends[i][0] / BRUSH_TILE; o[1] = j / N * 0.3; }, { closedJ: true, flip: sg < 0 })] });
+    }, (i, j, o) => { o[0] = ends[i][0] / BRUSH_TILE; o[1] = j / N * 0.3; }, { closedJ: true, flip: sg > 0 })] });
   }
   pieces.push({ name: 'ring bar', polished: [barX(bar[0], bar[1], BAND.ringBarR, x0 - EAR.thick / 2, { segs: 20 })] });
   return pieces;
