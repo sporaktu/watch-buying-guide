@@ -28,9 +28,9 @@ export function makeFinish(M) {
   F.sub = F.dial.clone(); F.sub.color.set(COL.sub);
   // Faces of hands and markers. The numbers are linear and over 1 on purpose: small level faces mirror only the page's dim
   // middle, and as plain rose gold (236,183,149) they came out brown (180,139,117) where the maker's picture has 165 to 255.
-  F.copper = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.2 });
+  F.copper = new THREE.MeshPhysicalMaterial({ metalness: 1, roughness: 0.28 });
   F.copper.color.setRGB(1.18, 0.7, 0.48);
-  F.copperPol = F.copper.clone(); F.copperPol.roughness = 0.1;         // their cut facets
+  F.copperPol = F.copper.clone(); F.copperPol.roughness = 0.15;        // their cut facets
   F.print = new THREE.MeshStandardMaterial({ color: 0xd9a180, metalness: 0.5, roughness: 0.45 });        // minute ticks, SWISS MADE
   F.lume = M.lume.clone();
   F.lume.color.set(COL.lume);

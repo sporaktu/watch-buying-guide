@@ -1,6 +1,7 @@
-// Engraving as real sunk surfaces: a letter or the logo is a distance (negative inside), the surface a fine grid that
-// drops along the letters' edges to a flat floor. Used on the clasp. Pure geometry, no canvas.
-import { gridGeo, roundPoly, BRUSH_TILE } from '../../kit/geo.js';
+// Engraving as real sunk surfaces: a letter or the logo is a distance (negative inside), the surface a grid cut
+// along the letters' edges, which slope down to a flat floor. Used on the clasp. Pure geometry, no canvas.
+import * as THREE from '../../vendor/three.module.js';
+import { roundPoly, BRUSH_TILE } from '../../kit/geo.js';
 import { LOGO } from './logo.js';
 
 /** Distance to a set of strokes `w` wide with round ends: negative inside. */
@@ -41,10 +42,49 @@ export function lines(lo, a, b, hi, fine, coarse) {
  * A panel with something sunk in it. xs, ys: the grid lines; place(x, y, h, out): a point h above the panel's face;
  * dist(x, y): the distance function; depth, slope: how deep, and how wide the sloping edge is; tone: the floor's grey in
  * the vertex colours (F.tiAO); uv(x, y): surface coordinates.
+ * Every cell is cut along the lines where the slope begins and ends, so slanting strokes have straight, crisp edges.
  */
-export function engraved({ xs, ys, place, dist, depth = 0.12, slope = 0.06, tone = 0.45, uv = (x, y) => [y / BRUSH_TILE, x / BRUSH_TILE], flip = false }) {
-  const n = ys.length, sunk = new Float32Array(xs.length * n);
-  xs.forEach((x, i) => ys.forEach((y, j) => { const t = Math.min(1, Math.max(0, -dist(x, y) / slope + 0.2)); sunk[i * n + j] = t * t * (3 - 2 * t); }));
-  return gridGeo(xs.length, n, (i, j, t) => place(xs[i], ys[j], -depth * sunk[i * n + j], t), (i, j, t) => { const w = uv(xs[i], ys[j]); t[0] = w[0]; t[1] = w[1]; },
-    { flip, color: (i, j, t) => { t[0] = t[1] = t[2] = 1 - (1 - tone) * sunk[i * n + j]; } });
+export function engraved({ xs, ys, place, dist, depth = 0.12, slope = 0.06, tone = 0.45, uv = (x, y) => [y / BRUSH_TILE, x / BRUSH_TILE] }) {
+  const P = [], N = [], U = [], C = [], n = ys.length, TOP = 0.2 * slope, FOOT = -0.8 * slope, D = xs.map(x => ys.map(y => dist(x, y)));
+  const level = [() => 0, (d) => -depth * (TOP - d) / slope, () => -depth], grey = [1, (1 + tone) / 2, tone];
+  const put = (x, y, h) => { const t = []; place(x, y, h, t); return t; };
+  /** The surface's normal at (x, y) on face `kind` (0 the panel, 1 the slope, 2 the floor), from points a hair either side. */
+  const normal = (x, y, kind, hx, hy) => {
+    const at = (p, q) => put(p, q, kind === 1 ? level[1](dist(p, q)) : level[kind]()), a = at(x + hx, y), b = at(x - hx, y), c = at(x, y + hy), d = at(x, y - hy);
+    const u = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], v = [c[0] - d[0], c[1] - d[1], c[2] - d[2]];
+    const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...m) || 1;
+    const o = put(x, y, 0), w = put(x, y, 1), s = (w[0] - o[0]) * m[0] + (w[1] - o[1]) * m[1] + (w[2] - o[2]) * m[2] < 0 ? -l : l;
+    return m.map(e => e / s);
+  };
+  const cut = (poly, c, sign) => {           // the part where sign * (d - c) >= 0; points are [x, y, d]
+    const out = [];
+    poly.forEach((p, i) => {
+      const q = poly[(i + 1) % poly.length], a = sign * (p[2] - c), b = sign * (q[2] - c);
+      if (a >= 0) out.push(p);
+      if ((a > 0 && b < 0) || (a < 0 && b > 0)) { const t = a / (a - b); out.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, c]); }
+    });
+    return out;
+  };
+  const face = (poly, kind, hx, hy) => {
+    if (poly.length < 3) return;
+    const v = poly.map(([x, y, d]) => ({ p: put(x, y, level[kind](d)), n: normal(x, y, kind, hx, hy), u: uv(x, y) }));
+    const o = put(poly[0][0], poly[0][1], 0), out = put(poly[0][0], poly[0][1], 1).map((q, k) => q - o[k]);     // nothing overhangs, so every face looks out
+    for (let i = 1; i + 1 < v.length; i++) {
+      const [a, b, c] = [v[0], v[i], v[i + 1]], e = b.p.map((q, k) => q - a.p[k]), f = c.p.map((q, k) => q - a.p[k]);
+      const g = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]];
+      if (Math.hypot(...g) < 1e-9) continue;
+      for (const w of g[0] * out[0] + g[1] * out[1] + g[2] * out[2] < 0 ? [a, c, b] : [a, b, c]) { P.push(...w.p); N.push(...w.n); U.push(...w.u); C.push(grey[kind], grey[kind], grey[kind]); }
+    }
+  };
+  for (let i = 0; i + 1 < xs.length; i++) for (let j = 0; j + 1 < n; j++) {
+    const q = [[xs[i], ys[j], D[i][j]], [xs[i + 1], ys[j], D[i + 1][j]], [xs[i + 1], ys[j + 1], D[i + 1][j + 1]], [xs[i], ys[j + 1], D[i][j + 1]]];
+    const hx = (xs[i + 1] - xs[i]) * 0.02, hy = (ys[j + 1] - ys[j]) * 0.02, d = q.map(p => p[2]);
+    if (Math.min(...d) >= TOP) face(q, 0, hx, hy);
+    else if (Math.max(...d) <= FOOT) face(q, 2, hx, hy);
+    else for (const t of [[q[0], q[1], q[2]], [q[0], q[2], q[3]]]) { face(cut(t, TOP, 1), 0, hx, hy); face(cut(cut(t, TOP, -1), FOOT, 1), 1, hx, hy); face(cut(t, FOOT, -1), 2, hx, hy); }
+  }
+  const g = new THREE.BufferGeometry();
+  for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['uv', U, 2], ['color', C, 3]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
+  g.setIndex(Array.from({ length: P.length / 3 }, (_, i) => i));
+  return g;
 }

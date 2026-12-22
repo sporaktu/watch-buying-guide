@@ -101,8 +101,21 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   if (!seam) {
     const slope = nt.drop / nt.bevel, lim = v.s1;
     const reach = (i) => { const nS = nrm[i][1]; return Math.min(nt.bevel, nS > 1e-6 ? (lim - line[i][1]) / nS : nt.bevel); };
-    const F = (i) => { const d = reach(i), [x, s] = off(i, d), E = top(line[i][0], line[i][1]); return [x, s, E - slope * d]; };
+    // the floor's round corners are tighter than the bevel is wide, so its lower edge comes together there in one point
+    const a = [nt.floor, v.s1 - nt.depth], b = [nt.mouth, v.s1 - e], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / l, us = (b[1] - a[1]) / l;
+    const meet = a[0] - nt.bevel * (1 - ux) / us, sMeet = a[1] + nt.bevel;
+    const F = (i) => {
+      const d = reach(i), E = top(line[i][0], line[i][1]); let [x, s] = off(i, d);
+      if (Math.abs(line[i][0]) < (a[0] + b[0]) / 2) {
+        const side = Math.sign(line[i][0]) || 1, nS = nrm[i][1], q = nS > 0.9999 ? Math.min(Math.abs(x), meet) : nS < ux + 1e-3 ? Math.max(Math.abs(x), meet) : meet;
+        if (q !== Math.abs(x) || (nS <= 0.9999 && nS >= ux + 1e-3)) { x = side * q; s = sMeet; }
+      }
+      return [x, s, E - slope * d];
+    };
     patch(out.pol, ni, 5, (i, j) => { const E = [line[i][0], line[i][1], top(line[i][0], line[i][1])], f = F(i), t = j / 4; return [lerp(E[0], f[0], t), lerp(E[1], f[1], t), lerp(E[2], f[2], t)]; });
+    // its normals by rule: where the lower edge comes together in a point a grid has none of its own
+    const nb = out.pol[out.pol.length - 1].attributes.normal, o0 = at(0, 0, 0), hy = Math.hypot(1, slope);
+    for (let i = 0; i < ni; i++) for (let j = 0; j < 5; j++) { const q = at(nrm[i][0] * slope / hy, nrm[i][1] * slope / hy, 1 / hy); nb.setXYZ(i * 5 + j, q[0] - o0[0], q[1] - o0[1], q[2] - o0[2]); }
     // the wall under the bevel and the far end face
     patch(out.ao, ni, 4, (i, j) => { const f = F(i), n = lerp(f[2], -o.down + CORE_LOW + 0.05, j / 3), s = f[1] >= lim - 0.02 ? v.end(n) : f[1]; return [f[0], s, n]; }, { color: (p, i, j) => [0.42, 0.16, 0.1, 0.1][j] });
     // the same end face under each chamfer
@@ -131,7 +144,7 @@ export function makeLink(L, k, { seam = false, tab = false, engrave = null, o = 
   }
   // --- near end face: seen above the tongue through the notch before it ---------------------------------------------------------
   patch(out.ao, 25, 5, (i, j) => { const w = (i / 12 - 1) * hw(v.s0), n = lerp(Math.abs(w) > tw(v.s0) ? side(v.s0) - drop * (Math.abs(w) - tw(v.s0)) / o.chamfer - 0.02 : top(w, v.s0) - e - 0.02, -o.down + r * 0.3, j / 4); return [w, v.start(n), n]; },
-    { flip: true, color: (p, i, j) => [0.7, 0.4, 0.2, 0.12, 0.1][j] });
+    { flip: true, uv: (p) => [(p[2] + seed) / BRUSH_TILE, (p[0] + seed) / BRUSH_TILE], color: (p, i, j) => [0.14, 0.08, 0.05, 0.04, 0.04][j] });   // deep between two links: it leans back and would mirror the lamps above
 
   // --- the part of the tongue that shows in the notch before it: it runs on under the bevel, and darkens in the last bit before
   // it. The page's own shadow is grainy in so narrow a slot, so this list takes none (bracelet.js).

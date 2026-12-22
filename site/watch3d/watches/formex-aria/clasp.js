@@ -103,7 +103,7 @@ function blades(L) {
   for (const ch of 'TITANIUM') { for (const s of T[ch][1]) strokes.push(s.map(p => [(x + p[0]) * cap, (p[1] - 0.5) * cap])); x += T[ch][0] + 0.28; }
   const long = (x - 0.34) * cap, k = 7.15 / long, word = strokes.map(s => s.map(p => [(p[0] - long / 2) * k, p[1]])), mid = 5.3;
   out.ao.push(engraved({ xs: lines(-4, -3.7, 3.7, 4, 0.05, 0.3), ys: lines(-1.2, -0.55, 0.55, 1.2, 0.05, 0.3), dist: strokesDistance(word, 0.13), depth: 0.06, slope: 0.05, tone: 1.25,
-    place: (t, y, h, q) => { const p = path.point(t, -0.015 - h); q[0] = mid + y; q[1] = p[0]; q[2] = p[1]; }, uv: (t, y) => [t / BRUSH_TILE, y / BRUSH_TILE], flip: false }));
+    place: (t, y, h, q) => { const p = path.point(t, -0.015 - h); q[0] = mid + y; q[1] = p[0]; q[2] = p[1]; }, uv: (t, y) => [t / BRUSH_TILE, y / BRUSH_TILE] }));
   return { out, path };
 }
 
