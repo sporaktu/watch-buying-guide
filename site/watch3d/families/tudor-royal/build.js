@@ -32,7 +32,7 @@ const FIXED = [
 ];
 const UNITS = {
   face: { key: (m) => m.dial, parts: () => [['dial', () => import('./dial.js'), 'buildDial'], ['hands', () => import('./hands.js'), 'buildHands']] },
-  ring: { key: (m) => `${m.bezel} ${m.metal}`, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./case.js'), 'buildCrown']] },
+  ring: { key: (m) => m.metal, parts: () => [['bezel', () => import('./bezel.js'), 'buildBezel'], ['crown', () => import('./case.js'), 'buildCrown']] },
   band: { key: (m) => m.metal, parts: () => [['bracelet', () => import('./bracelet.js'), 'buildBracelet'], ['clasp', () => import('./clasp.js'), 'buildClasp']] },
 };
 
