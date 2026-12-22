@@ -431,7 +431,8 @@ function relief(gold, { room, share, name }) {
     s.vertexShader = vary + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCut = ( modelMatrix * vec4( normal, 0.0 ) ).xyz;');
     s.fragmentShader = `${vary}float cutRoom( vec3 d ) { ${room} }\n${s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
-        outgoingLight = mix( outgoingLight, diffuseColor.rgb * envMapIntensity * cutRoom( reflect( - inverseTransformDirection( geometryViewDir, viewMatrix ), normalize( vCut ) ) ), ${share.toFixed(3)} );
+        float drawn = ${share.toFixed(3)} * smoothstep( 0.1, 0.45, envMapIntensity );   // the display case has lamps of its own to flash in: there the metal mirrors them
+        outgoingLight = mix( outgoingLight, diffuseColor.rgb * envMapIntensity * cutRoom( reflect( - inverseTransformDirection( geometryViewDir, viewMatrix ), normalize( vCut ) ) ), drawn );
       #endif
       #include <opaque_fragment>`)}`;
     before.call(m, s, renderer);

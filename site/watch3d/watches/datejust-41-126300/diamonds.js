@@ -106,6 +106,7 @@ export const diamonds = {
   make: ({ M, F, relief }) => {
     const white = M.rhodium.clone();
     white.color.set(0xffffff); white.roughness = 0.04;
+    white.userData = { ...white.userData, sparkle: { gem: true, strength: 4 } };     // in the display case the kit adds its glints and fire; the stones' own light is kept up
     const each = (make) => merge(HOURS.map((h) => placed(make(), h)));
     return [[each(setting), relief(F.gold, { room: SETTING_ROOM, share: 0.9, name: 'setting' }), 'marker settings'], [each(stone), relief(white, { room: STONE_ROOM, share: 0.75, name: 'stone' }), 'marker stones']];
   },
