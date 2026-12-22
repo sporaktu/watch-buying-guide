@@ -146,7 +146,8 @@ the viewer sooner, so it looks narrower; along the band itself the links' widths
 
 ## Measures
 
-LINES_HERE
+18 JavaScript files, 2,222 lines. The page counts 742,883 triangles, 127 draw calls, 89 geometries and 20 textures (13 in the
+original light, 22 by night). The watch shows 2.8 seconds after the page opens.
 
 | Part | Triangles |
 |---|---|
@@ -163,7 +164,21 @@ into the surface.
 
 ## Checks run on the finished watch
 
-CHECKS_HERE
+Renderer for every picture and page check but the flat dial: the graphics card (ANGLE, NVIDIA GeForce RTX 5090, OpenGL
+ES 3.2).
+
+- `checkDims()`: nothing wrong. With the crystal set 0.5 too high the page reported `dims: thickness is 7.40, not 6.9`.
+- `node tools/watch3d-loopcheck.mjs . formex-aria`: PASS; seen to fail with `segments=5`.
+- `tools/watch3d-shots.sh --scale 2`, strict, in the display-case light, the original light and at night: exit 0 each, no
+  console message, no failed request, no warning.
+- The page under a real pointer: dragging, zoom, reset, night and day and the six views all do what they should; reset gives
+  the same picture back to within 0.04%. The same script fails when it presses nothing.
+- The live clock: all three hands within a second of the computer's time. The same script fails with the clock 40 s late.
+- The flat still, baked with the software renderer (SwiftShader) in zone Asia/Tokyo: three hands, each turning at its own
+  steady rate. It was baked for this watch alone with `tools/flat-stills.mjs`'s own code, because heat stopped the bake of all
+  24. The flat page has a clean console with and without WebGL.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: exit 0.
+- The GMT-Master II before and after: 736,705 triangles, 253 draw calls, exit 0.
 
 Close-up cameras (azimuth, elevation, distance, then the point looked at), for the next person to repeat:
 `dial=0,0,45,0,0,4` `dial-tip=35,20,45,0,0,4` `dial-left=-40,-15,45,0,0,4` `logo=10,15,30,0,11,2.5`
