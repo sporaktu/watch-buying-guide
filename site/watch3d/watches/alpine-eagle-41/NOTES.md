@@ -68,6 +68,7 @@ The seconds hand has none.
   brushed steel and the crown, and a pale one for the broad polished faces (caps, wrist side of the links, flank blocks,
   clasp). In the display case, the light readers see, the pale faces keep 62% of their room under the lamps, or they go black there.
   That light is scaled by envMapIntensity, the only thing night dims on a metal; without it the caps stay lit through the fade.
+  On the wrist it is off: that room is light all round, and at dusk the caps would shine by themselves.
 - Those broad faces are flat in outline and bowed only in their normals, by 1.6 to 5 degrees at the edges.
 - The dial never mirrors more light than it sees from straight in front: above that, its reflections are turned down together
   (`steady()` in `dial.js`), so the blue stays deep where the studio's lamps would wash it out.
