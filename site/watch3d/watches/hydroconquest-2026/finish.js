@@ -149,19 +149,11 @@ function flankSteel(m, room, stripes, fill) {
  *   ceramic          the same for the bezel's insert, a little glossier
  *   flank, flankAO   polished sides of case, links, clasp and crown (flankAO takes vertex colours, for shaded corners)
  *   blasted          bead-blasted steel: key notches and field of the back, crossbar undersides, clasp's inner plate
- *   dispose()        frees its light maps and its copies of the kit's grain
+ *   dispose()        frees its light maps
  */
 export function makeFinish(M, renderer) {
   for (const m of [M.brushed, M.brushedAO, M.satin, M.polished, M.polishedAO]) m.color.set(COL.steel);
   for (const m of [M.brushed, M.brushedAO, M.satin]) satinLight(m);   // the blur is the kit's own (kit/brushed.js)
-  // Longines's satin is very fine: the kit's scratches, half as wide. The materials in M are this build's own, but the grain
-  // textures they hold are the kit's for every watch, so the finer grain goes on copies (the picture itself is shared).
-  const grain = new Map([M.brushN, M.brushC].map(t => [t, t.clone()]));
-  for (const t of grain.values()) t.repeat.set(1, 2);
-  for (const m of Object.values(M)) {
-    if (m && m.isMaterial) for (const key of ['map', 'normalMap']) if (grain.has(m[key])) m[key] = grain.get(m[key]);
-  }
-  for (const key of ['brushN', 'brushC']) M[key] = grain.get(M[key]);
   M.lume.color.set(COL.lume);
   lumeTag(M.lume, COL.glowGreen, 1);
 
@@ -176,6 +168,6 @@ export function makeFinish(M, renderer) {
   const room = flankRoom(renderer), banded = flankRoom(renderer, STRIPES);
   F.flank = flankSteel(M.polished.clone(), room, 0, 0.35);                    // small facets: the lamps do most of the work
   F.flankAO = flankSteel(M.polishedAO.clone(), banded, STRIPES, 0.62);      // links and clasp: broad and nearly flat
-  F.dispose = () => { room.dispose(); banded.dispose(); for (const t of grain.values()) t.dispose(); };
+  F.dispose = () => { room.dispose(); banded.dispose(); };
   return F;
 }
