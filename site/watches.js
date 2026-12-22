@@ -25,7 +25,7 @@ if (typeof document !== 'undefined' && typeof location !== 'undefined') {
   for (const el of document.querySelectorAll('.jump a[href$="benchmarks/"]')) el.setAttribute('href', window.WBM_BASE + 'benchmarks/');
 }
 // The one build of each benchmark that the watch lists show.
-window.WBMFeatured = { op41: 'oyster-perpetual-124300' };
+window.WBMFeatured = { op41: 'oyster-perpetual-41-opus56', other: 'datejust-36-126233' };
 window.WBMWatches = [
   { face: 'Slide-rule chronograph', id: 'navitimer', name: 'Breitling Navitimer', builtBy: 'Claude Fable 5.2' },
   { face: 'Two-tone GMT', id: 'gmt-master-ii', name: 'Rolex GMT-Master II', builtBy: 'Claude Fable 5.2' },
@@ -40,6 +40,8 @@ window.WBMWatches = [
   { face: 'Champagne diamond dial', id: 'datejust-126233', name: 'Rolex Datejust 36', builtBy: 'Muse Glimmer 1.5', benchmark: 'other' },
   { face: 'Green lacquer baton dial, Sonnet', id: 'oyster-perpetual-41-sonnet', name: 'Rolex Oyster Perpetual 41 (Sonnet build)', builtBy: 'Claude Sonnet 5.5', benchmark: 'op41' },
   { face: 'Green lacquer double-baton', id: 'oyster-perpetual-124300', name: 'Rolex Oyster Perpetual 41', builtBy: 'Gemini Helium', benchmark: 'op41' },
+  { face: 'Champagne sunray, ten diamonds', id: 'datejust-36-126233', name: 'Rolex Datejust 36', builtBy: 'Claude Opus 5.6', benchmark: 'other' },
+  { face: 'Green lacquer, paired batons, Opus 5.6', id: 'oyster-perpetual-41-opus56', name: 'Rolex Oyster Perpetual 41 (Claude Opus 5.6 build)', builtBy: 'Claude Opus 5.6', benchmark: 'op41' },
   { face: 'Meadow lacquer baton', id: 'oyster-perpetual-41-sonnet56', name: 'Rolex Oyster Perpetual 41 (Claude Sonnet 5.6 build)', builtBy: 'Claude Sonnet 5.6', benchmark: 'op41' },
 ];
 for (const w of window.WBMWatches) {
