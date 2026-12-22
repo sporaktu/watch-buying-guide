@@ -20,6 +20,12 @@ closed steel back, on the brown 19 mm Horween Shell Cordovan strap. The options 
 - The maker's own pictures of the watch disagree about the seconds dial by 0.57 mm. The model follows the pictures that agree with a worn watch
   and with the movement's fourth wheel, not the straight front picture (the research file has the figures).
 
+## How it was built
+
+In an hour and a half on 22 December 2026, 12:46 to about 14:25. Claude Opus 5.6 led it: research figures, dimensions, lettering, the part
+contract, dial, hands, every review and the last corrections to all parts. Three builders on the same model worked side by side: strap and buckle
+(45 minutes), case, crown, bezel and backs (28), movement (50). Runners on a smaller model fetched the pictures and looked up the beat.
+
 ## What is modelled
 
 - **Case**: a bowl-shaped mid-case, four slab lugs curving down with their spring-bar holes bored through, a round boss under the crown, the
@@ -104,3 +110,25 @@ hairspring and of the two case screws, and the tooth counts of the ratchet (56) 
 
 - The maker's steel bracelet (see "What differs from the task") and the other straps it sells.
 - The stamp on the strap's lining.
+
+## Measures
+
+2,275 lines in 16 files, 205 KB. In triangles and draw calls: ref. 236 624,750 and 63, ref. 237 729,578 and 101 (budget 850,000 and 300). Those
+are totals for a drawn frame, shadows included. The parts themselves: case 76,832, crown 8,432, bezel 48,768, steel back 30,976, strap 119,396,
+buckle 27,644, movement 93,372. Textures: 22 to 31, the largest the dial's at 4,096 pixels (120 a millimetre).
+
+## Checks run on the finished watch
+
+On ANGLE, NVIDIA GeForce RTX 5090, OpenGL ES 3.2, clock at 10:08:30 on 26 November 2026.
+
+- The six views in the studio light, the display case, at night and with ref. 237, strict: no warnings, no console messages, no failed requests.
+- `checkDims` and the strap's own checks for both references: nothing. Both were seen to fail when a figure was spoiled on purpose.
+- Front view against the maker's straight front picture: 12 lengths within 2.0 per cent. The three that differ on purpose are named above.
+- Hands against the clock, six steps a second counted on screen, three swaps to ref. 237 and back with nothing left in memory.
+- Polished parts in all six views: none goes black.
+- Wrist view: wearer, above, side and low light.
+- Close-ups: dial, words, seconds dial, crown, lug, strap, buckle; the movement straight on and from two tipped angles in both lights.
+
+## Not checked
+
+Frame rate; Firefox, Safari and phones; the balance's swing on screen (its rate and angle were checked in the code only).
