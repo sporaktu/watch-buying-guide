@@ -27,20 +27,85 @@ A Claude Opus 5.6 build on branch `sporaktu/omega-nttd`, started 2026-12-21 20:3
 - The work stopped from 20:49 to 00:03 because the computer overheated.
 - Nothing in `site/watch3d/kit/` or `tools/` was changed.
 
+## What is modelled
+
+- **Case** (`case.js`): the mid-case with its crown guards and flanks, four lugs with the twisted lyre facet, the crown with
+  its flutes and the raised Omega sign, and the fluted, conical helium valve with `He` on its end. The valve does not turn.
+- **Bezel** (`bezel.js`): the titanium ring with twelve scooped hollows, the brown aluminium insert with its scale filled with
+  lume, the pip in its ring, the gasket, and the domed crystal.
+- **Dial and hands** (`dial.js`, `script.js`, `hands.js`): matt brown aluminium, framed markers sunk with lume, the broad
+  arrow, the red *Seamaster* script drawn as curves, the three skeleton hands with a ridge and a centre pin.
+- **Back** (`back.js`, `back-marks.js`): blasted ground, scalloped brushed ring, text ring and brushed disc, every mark cut
+  into the metal.
+- **Mesh** (`bracelet.js`) and **clasp** (`clasp.js`): next section, and the cover with its peaked edge and arms, the
+  push-pieces, the base, the folding blade with its hinge, and the engraved Omega sign.
+
 ## The mesh, and what it costs
 
 - A Milanese mesh is a row of flattened wire spirals, each screwed into the last and then ground flat on both faces. The
   ovals one sees are the cuts. The model does the same: `coilGeo()` in `bracelet.js` makes one spiral as a tube and cuts it
   with the two grinding planes where they meet it, so the ovals, their lean and their half-step offset come from the weave
   and are not drawn. There is no picture of mesh anywhere.
+- The two cut edges are not alike, as on the real strip. Along one the wire closes on itself: round cells with a slanted
+  slit. Along the other each end hooks into the next, and the seam runs on as a chain of S's.
 - `band.js` hangs 134 coils, each a rigid row 1.22 long, on the drape. The kit's loop check sees every coil as a link.
-- What keeps it affordable: all coils are one shape, drawn by instancing (three more shapes go round the eyelets), narrowed
-  across as the band tapers, with every other coil turned half a turn. Only the visible part of the wire is made, about
-  1,970 triangles a coil. A black core in the middle of the weave stops daylight and casts the shadow for all of them, so
-  the wire is not drawn a second time for the shadow. The whole bracelet is 273,400 triangles.
+- What keeps it affordable: nearly all coils are two shapes (one for each kind of end), drawn by instancing, narrowed across
+  as the band tapers, with every other coil turned half a turn. Six more shapes of the same coil leave room for the eyelets.
+  Only the visible part of the wire is made, about 1,740 triangles a coil. A black core in the middle of the weave stops
+  daylight and casts the shadow for all of them, so the wire is not drawn a second time for the shadow. The whole bracelet
+  is 244,728 triangles, against some 1.3 million for round wire with its shadow.
 - The two halves are solved one by one, because the long 6 o'clock half runs in under the clasp's cover nearer the wrist.
   Its free end lies against the wrist inside the folding blade, as in the photographs.
+
+## Wording on the watch
+
+Read off Omega's own pictures; the full list with places is in the research file.
+
+- **Dial:** the Omega sign, `OMEGA`, `Seamaster` (red), `PROFESSIONAL`; `CO-AXIAL`, `MASTER CHRONOMETER`, `300m / 1000ft`; the
+  broad arrow; `SWISS MADE`.
+- **Bezel:** `10 20 30 40 50`. **Crown:** the Omega sign. **Valve:** `He`. **Clasp:** the Omega sign.
+- **Back:** `DIVER 300M`, `300m / 1000ft`, `NAIAD LOCK` with its arrow, the 007 gun logo; the broad arrow, `0552 / 923`, `7697`,
+  `A / 007 / 62`. On the backs of the lugs: `Titanium` and a round emblem with the Omega sign inside orbit lines.
+- **Under both end bars:** `TIZ015660 HIA 59`.
+- **Left plain:** the inside of the clasp and the folding blade. No open clasp was found in any picture, so nothing is
+  invented there.
 
 ## Straps
 
 Only the titanium mesh. The NATO version is another reference and is not built.
+
+## Lume
+
+| Part | Material | Colour | Strength | Source |
+|---|---|---|---|---|
+| The 12 dial markers, hour hand, disc of the seconds hand | `F.lume` | `#5fc4ff` blue | 1 | three reviews; Gear Patrol's night photograph |
+| Bezel scale: numerals, bars, dots, triangle | `F.lumeRing` | `#5fc4ff` blue | 0.8 | the same |
+| Minute hand | `F.lumeGreen` | `#6dffa4` green | 1 | the same |
+| Pip on the bezel | `F.lumePip` | `#6dffa4` green | 1 | the same |
+
+The print, the minute ticks, the broad arrow and the red tip do not glow, though the print has the colour of the lume by day.
+
+## Behaviour
+
+- The seconds hand moves 7 steps a second (25,200 an hour, Omega's figure).
+- The bezel follows the pointer, anticlockwise only, and settles on one of 120 clicks. Pulled clockwise it gives no more
+  than the way back to the last click, as a pawl does. Dragging anywhere else turns the watch.
+- The clasp's two push-pieces give a little when pressed. The clasp does not open.
+
+## Tricks, stated
+
+- The coils cast no shadow of their own: the black core casts it. The wire facing into the weave is left out.
+- The shoulders of the wire are darkened in the vertex colours, standing in for the light the neighbours take away.
+- The dial print is there twice, raised and painted under itself, so that it still reads from far away.
+- The dial's own reflection is held down so that the brown does not wash out as the watch turns.
+- The dial lies a little higher than the real one, which the real crystal's refraction does for the eye.
+- The crystal's reflection is weak on purpose: Omega's glass is coated on the inside.
+
+## Estimates
+
+- Heights inside the watch (dial, markers, hands, underside of the crystal, step under the bezel) are not published.
+- Eight eyelets. The pictures show the first one and the step between them, never the last.
+- Mesh 2.74 thick and 17 wide at the clasp: a reviewer's figures (3 and 17) checked against photographs.
+- The height of the crown's axis and the valve's; depths of the engravings (0.09 to 0.13); the marker ticks beside `SWISS MADE`.
+- The length round the wrist, 127 on the inside, is the one the kit's stand asks for.
+
