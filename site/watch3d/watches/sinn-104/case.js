@@ -4,7 +4,7 @@
 // Sizes were read off the maker's side pictures with a millimetre grid laid over them. Those pictures were taken from about
 // 0.4 m, so things nearer the camera look larger; where that matters the figure here is the corrected one.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, TAU, BRUSH_TILE, gridGeo, lathe, merge, insetPoly, polyArea } from '../../kit/geo.js';
+import { DEG, TAU, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 
 // NOT IN DIMS: the case is a little smaller than D.caseR (20.3). From the front, white shows through the floors of the bezel's
@@ -41,37 +41,6 @@ const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a
 const unit = (a) => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-
-/**
- * What the case and the bezel's steel mirror by day. A STATED TRICK: finish.js's light tent keeps flat faces bright, but round
- * ones came out the same pale grey all over and read as plaster. This is a tent a little darker, with a soft dark patch straight
- * ahead of each side and a bright ring about it, which the round flank and the teeth draw out into the gradients of the maker's
- * pictures. `steep` is the version for the narrow facets round the lugs' tops: dark behind the watch, so that from the front
- * they draw the dark line round the lug that every picture has, and from the side they are as bright as the rest.
- */
-export function steelLight(x, y, z, steep = false) {
-  const off = (v) => Math.acos(Math.min(1, Math.abs(v))), side = off(x);      // angle from the axis through 3 and 9 o'clock
-  let v = 0.56 + 0.2 * smooth(-0.7, 0.5, y) + 0.36 * Math.exp(-(((side - 0.8) / 0.22) ** 2));
-  v *= (0.36 + 0.64 * smooth(0.06, 0.42, side)) * (0.62 + 0.38 * smooth(0.05, 0.4, off(y))) * (0.78 + 0.22 * smooth(0, 0.37, off(z)));
-  v *= 1 - 0.6 * (1 - smooth(0.03, 0.08, Math.abs(z - 0.3)));
-  return steep ? v * (1 - 0.88 * smooth(0.45, 0.78, -z)) : v;
-}
-
-/** F.steelAO mirroring steelLight. Returns { mat, dispose }; without a renderer (node) it mirrors what F.steelAO does. */
-export function steelFor(F, renderer, steep = false) {
-  const mat = F.steelAO.clone();
-  mat.name = steep ? 'case steel, steep facets' : 'case steel';
-  if (!renderer) return { mat, dispose() { mat.dispose(); } };
-  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) c.fill(steelLight(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10, steep), i * 3, i * 3 + 3);
-  ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false }), scene = new THREE.Scene();
-  scene.add(new THREE.Mesh(ball, paint));
-  const pmrem = new THREE.PMREMGenerator(renderer), target = pmrem.fromScene(scene, 0, 0.1, 50, { size: 256 });
-  pmrem.dispose(); ball.dispose(); paint.dispose();
-  mat.envMap = target.texture;
-  return { mat, dispose() { target.dispose(); mat.dispose(); } };
-}
 
 const plane = (n, p, tag) => { const u = unit(n); return { n: u, c: dot(u, p), tag }; };
 /** The plane through three points, facing away from `inside`. */
@@ -209,6 +178,11 @@ function lugPolys() {
 }
 
 const STEEP = ['shoulder', 'tipTop'];
+// How far the mirrored room is turned for each lug, in the order lugs() builds them (see buildCase).
+const TURN = {
+  top: [[-0.621, 0.703, 0.701], [-0.695, -0.428, 0.671], [1.852, 0.469, 0.158], [1.332, -0.001, 1.245]],
+  edge: [[1.581, 0.873, 2.151], [1.554, -0.927, 0.991], [1.356, -0.464, -1.107], [-1.571, -0.884, 2.143]],
+};
 
 function lugs() {
   const polys = lugPolys(), tops = [], steep = [], steel = [], under = [], rest = p => p.tag !== 'top' && p.tag !== 'under' && !STEEP.includes(p.tag);
@@ -233,9 +207,9 @@ function lugs() {
 
 const RECESS = 3.3;                                 // [R] both side pictures: 3.26; it shows as the dark ring round the crown
 const GUARD = {
-  out: [[D.guardX, 4.64], [D.guardX - 0.01, 4.69], [20.9, 4.735], [20.8, 4.785], [20.6, 4.88], [20.2, 5.08], [19.8, 5.31], [19.5, 5.52], [19.25, 5.75], [19.05, 6.0], [18.8, 6.35]],   // [R] front
-  top: [[D.guardX, 4.74], [D.guardX - 0.01, 4.79], [20.9, 4.83], [20.75, 4.87], [20.55, 4.97], [20.35, 5.14], [20.15, 5.37], [19.95, 5.61], [19.75, 5.8], [19.4, 5.95], [18.8, 6.02]],   // [R] front and side
-  low: [[D.guardX, 1.98], [D.guardX - 0.01, 1.93], [20.9, 1.88], [20.6, 1.7], [20.2, 1.45], [19.8, 1.27], [19.4, 1.2], [18.8, 1.16]],   // [R] side, [E] its curve
+  out: [[D.guardX, 4.71], [20.9, 4.735], [20.8, 4.785], [20.6, 4.88], [20.2, 5.08], [19.8, 5.31], [19.5, 5.52], [19.25, 5.75], [19.05, 6.0], [18.8, 6.35]],   // [R] front
+  top: [[D.guardX, 4.81], [20.9, 4.825], [20.75, 4.875], [20.55, 4.97], [20.35, 5.14], [20.15, 5.37], [19.95, 5.61], [19.75, 5.8], [19.4, 5.95], [18.8, 6.02]],   // [R] front and side
+  low: [[D.guardX, 1.905], [20.9, 1.88], [20.6, 1.7], [20.2, 1.45], [19.8, 1.27], [19.4, 1.2], [18.8, 1.16]],   // [R] side, [E] its curve
 };
 
 /** A smooth curve through points [x, v] with x falling, read at x (Catmull-Rom, no overshoot worth naming here). */
@@ -332,30 +306,45 @@ function ease(pts, times) {
 
 const domeAt = (r) => CROWN.dome - CROWN.domeR + Math.sqrt(CROWN.domeR ** 2 - r * r);
 
+/** The S: one smooth band standing on the dome. A fine square net whose height follows from how far inside the letter's
+ *  outline a point lies, with normals worked out from that height, so that no edge of the net shows. */
 function monogram() {
   const k = 0.96;                                   // the picture's scale at the crown's end, which is nearest the camera
-  let line = ease([...S_HALF, ...S_HALF.map(([x, y]) => [-x, -y])], 3).map(([x, y]) => [x * k, y * k]);
-  if (polyArea(line) < 0) line.reverse();
-  // inset and height; the first two rows lie on the dome round the letter and darken towards it, as its foot does on the picture
-  const steps = [[-0.05, 0.004], [-0.01, 0.012], [0, 0.03], [0.035, 0.12], [0.08, CROWN.relief]], rings = steps.map(([d]) => (d ? insetPoly(line, d) : line));
-  const wall = gridGeo(steps.length, line.length, (i, j, o) => { const [x, y] = rings[i][j]; o[0] = x; o[1] = y; o[2] = domeAt(Math.hypot(x, y)) + steps[i][1]; },
-    null, { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = [0.95, 0.3, 0.2, 0.6, 1][i]; } });
-  const top = rings[steps.length - 1], P = [], N = [], C = [], idx = [];
-  for (const [x, y] of top) {
-    P.push(x, y, domeAt(Math.hypot(x, y)) + CROWN.relief);
-    N.push(...unit([x, y, Math.sqrt(CROWN.domeR ** 2 - x * x - y * y)])); C.push(1, 1, 1);
+  const line = ease([...S_HALF, ...S_HALF.map(([x, y]) => [-x, -y])], 3).map(([x, y]) => [x * k, y * k]);
+  const step = 0.0165, out = 0.05, round = 0.085, nx = 172, ny = 140;
+  const inside = (x, y) => {                        // distance to the outline, positive inside the letter
+    let best = 1e9, odd = false;
+    for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
+      const [ax, ay] = line[j], ux = line[i][0] - ax, uy = line[i][1] - ay, t = Math.min(1, Math.max(0, ((x - ax) * ux + (y - ay) * uy) / (ux * ux + uy * uy)));
+      best = Math.min(best, (x - ax - ux * t) ** 2 + (y - ay - uy * t) ** 2);
+      if ((line[i][1] > y) !== (ay > y) && x < ax + ux * (y - ay) / uy) odd = !odd;
+    }
+    return (odd ? 1 : -1) * Math.sqrt(best);
+  };
+  // the band's section: out of the dome with a small hollow at its foot, up a round shoulder, nearly flat on top
+  const rise = (d) => mix(-0.03, CROWN.relief, smooth(-out, round, d));
+  const height = (x, y) => domeAt(Math.hypot(x, y)) + rise(inside(x, y));
+  const P = [], N = [], C = [], far = [], idx = [], e = 0.018;
+  for (let i = 0; i <= ny; i++) for (let j = 0; j <= nx; j++) {
+    const x = (j - nx / 2) * step, y = (i - ny / 2) * step, d = inside(x, y), near = d > -out - 0.04;
+    far.push(d < -out);
+    P.push(x, y, domeAt(Math.hypot(x, y)) + rise(d));
+    N.push(...(near ? unit([height(x - e, y) - height(x + e, y), height(x, y - e) - height(x, y + e), 2 * e]) : [0, 0, 1]));
+    const tone = 0.62 + 0.38 * smooth(-0.02, 0.12, d); C.push(tone, tone, tone);
   }
-  for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(top.map(p => new THREE.Vector2(p[0], p[1])), [])) {
-    const w = (top[b][0] - top[a][0]) * (top[c][1] - top[a][1]) - (top[c][0] - top[a][0]) * (top[b][1] - top[a][1]);
-    if (w > 0) idx.push(a, b, c); else idx.push(a, c, b);
+  const w = nx + 1;
+  for (let i = 0; i < ny; i++) for (let j = 0; j < nx; j++) {
+    const a = i * w + j;
+    if (far[a] && far[a + 1] && far[a + w] && far[a + w + 1]) continue;
+    idx.push(a, a + 1, a + w + 1, a, a + w + 1, a + w);
   }
-  const cap = new THREE.BufferGeometry();
-  cap.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-  cap.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
-  cap.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(top.length * 2), 2));
-  cap.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
-  cap.setIndex(idx);
-  return [wall, cap];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  g.setIndex(idx);
+  return [g];
 }
 
 function crown() {
@@ -425,25 +414,27 @@ function midCase() {
   return { steel, satin, inside };
 }
 
-export function buildCase({ M, F, renderer, report }) {
+export function buildCase({ M, F, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   const mid = midCase(), lug = lugs(), guard = guards(), wind = crown();
-  // A STATED TRICK: a flat facet mirrors one spot of the room, so a whole lug top is either bright or dark. The room F.steel
-  // mirrors is turned for the four lug tops alone, to the angle (found by trying many) that keeps all four bright in every view.
-  const topSteel = F.steelAO.clone();
-  topSteel.name = 'lug tops';
-  topSteel.envMapRotation.set(-2.576, -1.463, 1.634);
-  topSteel.envMapIntensity = 0.84;                  // [R] the tops are 200 of 255 on the maker's front picture
-
-  const body = steelFor(F, renderer), edges = steelFor(F, renderer, true);
+  // A STATED TRICK: a flat facet mirrors one spot of the room, so a whole facet is either bright or dark. The room F.steelAO
+  // mirrors is therefore turned for each lug's top, and again for the steep facets round it, to angles found by trying many:
+  // the tops stay bright in every view, and the steep facets are bright from the side but dark from the front, where they draw
+  // the dark line round the lug that every picture has. This is for the plain light; the display case brings its own room.
+  const own = [], turned = (name, angles, strength) => {
+    const m = F.steelAO.clone();
+    m.name = name; m.envMapRotation.set(...angles); m.envMapIntensity *= strength;
+    own.push(m);
+    return m;
+  };
   const parts = [
-    ['mid-case', [...mid.steel, ...lug.steel, ...guard.steel], body.mat],
-    ['lug edges', lug.steep, edges.mat],
-    ['lug tops', lug.tops, topSteel],
+    ['mid-case', [...mid.steel, ...lug.steel, ...guard.steel], F.steelAO],
+    ...lug.tops.map((g, i) => [`lug top ${i + 1}`, [g], turned('lug tops', TURN.top[i], 0.9)]),
+    ...lug.steep.map((g, i) => [`lug edge ${i + 1}`, [g], turned('lug edges', TURN.edge[i], 1)]),
     ['case satin', [...mid.satin, ...lug.under, ...guard.under], M.brushedAO],
     ['movement holder', [mid.inside], M.dark],
-    ['crown', wind, body.mat],
+    ['crown', wind, F.steelAO],
   ];
   let triangles = 0;
   for (const [name, list, mat] of parts) {
@@ -461,5 +452,5 @@ export function buildCase({ M, F, renderer, report }) {
   must(D.crownR < RECESS - 0.2, 'the crown rubs on its guards');
   must(triangles < 90000, `${triangles} triangles`);
   report.caseBuild = { triangles, meshes: parts.length };
-  return { group, dispose() { topSteel.dispose(); body.dispose(); edges.dispose(); } };
+  return { group, dispose() { for (const m of own) m.dispose(); } };
 }

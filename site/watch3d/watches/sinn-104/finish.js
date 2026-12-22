@@ -15,7 +15,7 @@ export const COL = {
 export const css = c => '#' + c.toString(16).padStart(6, '0');
 
 /** Night: every lume field glows the same green (the maker's night picture and a photograph): indices, hands, triangle. */
-export const GLOW = { color: '#35e08c', strength: 0.9 };
+export const GLOW = { color: '#26e08a', strength: 0.3 };
 
 const soft = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const band = (v, at, half, ease) => soft(at - half - ease, at - half, v) * (1 - soft(at + half, at + half + ease, v));

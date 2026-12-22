@@ -4,8 +4,9 @@
 // A piece is built in its own frame, x across the band, y along it away from the case, z outward, and laid on the loop by
 // place(). Every grid point carries its true normal, so a face shades right however coarse its grid is.
 //
-// A link from the side: flat on the wrist, one shallow arch outside that stops at a crease, then the end rounds down to a
-// tip a little past its pin. The part of that round which shows from outside is polished: the narrow strip at each joint.
+// A link from the side: flat on the wrist, one shallow arch outside that stops at a crease, then a round end. The foremost
+// part of that round is a circle about the link's own pin, so two links stay the same hair apart however the joint bends.
+// What shows of it from outside is polished: the narrow strip at each joint.
 // Links, pads and end links are merged by finish: three draw calls.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, merge } from '../../kit/geo.js';
@@ -18,14 +19,16 @@ export const BRACELET = BAND;
 
 /** Shape of a link and a pad, mm, beyond what band.js gives. [R] read off a photograph, [E] estimated. */
 const LINK = {
-  crease: 0.6,          // [R] the arch stops this far past the pin: the polished strip is 0.9 wide on the flat picture
-  creaseUp: 1.07,       // [R] height of the arch there: three quarters of the crown's, side-on
-  strip: 28 * Math.PI / 180,   // [E] the strip starts this steeply, so its edge shows as a line
+  // NOT IN DIMS: band.js has 0.35 between two links. Side-on (Teddy Baldassarre 5) two round ends all but touch.
+  gap: 0.1,
+  crease: 0.85, creaseUp: 1.01,   // [R] the arch stops this far past the pin: the polished strip is 0.8 to 0.9 wide on the flat picture
+  strip: 26 * Math.PI / 180,      // [E] the strip starts this steeply, so its edge shows as a line
+  round: [12, -14].map(d => d * Math.PI / 180),   // [E] the circle about the pin, between these heights
+  flat: 0.35,           // [R] the wrist side is flat to this far past the pin, then turns up in a long round
   edge: 0.13,           // [E] radius of the long edges
 };
-// NOT IN DIMS: band.js has one notchGap of 0.32 all round. On the dealer's flat picture (54 px/mm enlarged) the dark gap is 0.5
-// to 0.7 at the pad's two ends and 0.15 to 0.25 along its sides, and the bar between two notches is 3.05 wide.
-const NOTCH = { end: 0.62, side: 0.2, corner: 1.25 };   // corner [R]: 1.3 on both the flat picture and the dealer's inside view
+// Beside a pad the gap is narrower than at its ends: 0.15 to 0.25 against 0.3 to 0.5 on the dealer's flat picture.
+const NOTCH = { end: BAND.notchGap, side: 0.2, corner: 1.25 };   // corner [R]: 1.3 on both the flat picture and the dealer's inside view
 const PAD = { up: 1.5, along: 11.3, across: 100, corner: 0.95, roll: 0.32, rollIn: 0.4 };   // [R] corner; the rest [E]: heights and the radii of its crown
 const HOLE = 0.98;      // [R] radius of a screw's hole, two thirds of the link's thickness
 // [R] The dealer's inside view shows a hex screw in each of the four links next to the clasp, at the end nearer the clasp, and
@@ -175,18 +178,30 @@ export function makeBag(report, part) {
 // ---------------------------------------------------------------------------------------------------------------
 // The link
 
+/** Points of a soft bend from p to q whose two tangents meet at c: [v, h, nv, nh], the normals to the left of travel's right. */
+const bend = (p, c, q, n) => steps(0, 1, n).map(t => {
+  const dv = (1 - t) * (c[0] - p[0]) + t * (q[0] - c[0]), dh = (1 - t) * (c[1] - p[1]) + t * (q[1] - c[1]), l = Math.hypot(dv, dh);
+  return [(1 - t) ** 2 * p[0] + 2 * t * (1 - t) * c[0] + t * t * q[0], (1 - t) ** 2 * p[1] + 2 * t * (1 - t) * c[1] + t * t * q[1], -dh / l, dv / l];
+});
+/** Where the line through p along angle a meets the one through q along angle b. */
+const meet = (p, a, q, b) => { const k = ((q[0] - p[0]) * Math.sin(b) - (q[1] - p[1]) * Math.cos(b)) / Math.sin(b - a); return [p[0] + k * Math.cos(a), p[1] + k * Math.sin(a)]; };
+
 /**
  * The outer end of a link's side profile, v the distance from the link's middle. arch(v) is [height, slope] of the arch;
  * strip and under are the round end above and below its tip, as [v, h, nv, nh, grey].
  */
 function endProfile(o) {
-  const mid = (o.pitch - o.pinGap) / 2, tip = mid + (o.pinGap - o.gap) / 2, vc = mid + LINK.crease, up = o.thicknessUp, down = o.thicknessDown;
+  const mid = (o.pitch - o.pinGap) / 2, rho = (o.pinGap - LINK.gap) / 2, vc = mid + LINK.crease, up = o.thicknessUp, down = o.thicknessDown;
   const R = vc * vc / (2 * (up - LINK.creaseUp)), arch = (v) => [up - v * v / (2 * R), -v / R];
-  const dx = tip - vc, dy = LINK.creaseUp, turn = Math.atan2(dy, dx) - LINK.strip, r = Math.hypot(dx, dy) / (2 * Math.sin(turn));
-  const cx = vc - r * Math.sin(LINK.strip), cy = LINK.creaseUp - r * Math.cos(LINK.strip);
-  const strip = steps(0, 1, 7).map(t => { const a = LINK.strip + 2 * turn * t; return [cx + r * Math.sin(a), cy + r * Math.cos(a), Math.sin(a), Math.cos(a), mix(1, 0.4, t ** 1.5)]; });
-  const under = steps(0, 1, 7).map(t => { const a = HALF_PI * t; return [tip - down + down * Math.cos(a), -down * Math.sin(a), Math.cos(a), -Math.sin(a), mix(0.4, 0.96, soft(t))]; });
-  return { mid, tip, vc, up, down, arch, strip, under, flat: tip - down };
+  const [a1, a0] = LINK.round, on = (a) => [mid + rho * Math.cos(a), rho * Math.sin(a), Math.cos(a), Math.sin(a)], q1 = on(a1), q0 = on(a0), foot = [mid + LINK.flat, -down], c = [vc, LINK.creaseUp];
+  const turnDown = (list) => list.map(([v, h, nv, nh]) => (nv < 0 || (nv === 0 && nh === 0) ? [v, h, -nv, -nh] : [v, h, nv, nh]));
+  const strip = turnDown([...bend(c, meet(c, -LINK.strip, q1, a1 - HALF_PI), q1, 6), ...steps(a1, 0, 2).slice(1).map(on)]);
+  const under = [...steps(0, a0, 1).map(on), ...turnDown(bend(q0, meet(q0, a0 - HALF_PI, foot, Math.PI), foot, 9).slice(1))];
+  under[under.length - 1] = [...foot, 0, -1];
+  return {
+    mid, vc, up, down, arch, flat: foot[0],
+    strip: strip.map((q, i) => [...q, mix(1, 0.4, (i / 8) ** 1.5)]), under: under.map((q, i) => [...q, mix(0.4, 0.96, soft(i / 8))]),
+  };
 }
 
 /** The notch: its floor's distance from the link's middle, its half width, its corner radius and that corner's centre. */
@@ -195,10 +210,10 @@ function notchOf(o, mid) {
   return { f, x, r, cx: x - r, cv: f + r };
 }
 
-/** Points across the notch's floor and round its corners, grown by e into the steel: [x, v, and the way out of the steel mx, mv]. */
-function notchPath(N, e = 0) {
-  const R = N.r + e, corner = steps(0, HALF_PI, 7).map(a => [N.cx + R * Math.sin(a), N.cv - R * Math.cos(a), -Math.sin(a), Math.cos(a)]);
-  return [...[...corner].reverse().map(([x, v, mx, mv]) => [-x, v, -mx, mv]), ...steps(-N.cx, N.cx, 4).slice(1, -1).map(x => [x, N.f - e, 0, 1]), ...corner];
+/** Points across the notch's floor and round its corners, grown by e into the steel and moved by d: [x, v, and the way out of the steel mx, mv]. */
+function notchPath(N, e = 0, d = 0) {
+  const R = N.r + e, corner = steps(0, HALF_PI, 7).map(a => [N.cx + R * Math.sin(a), d + N.cv - R * Math.cos(a), -Math.sin(a), Math.cos(a)]);
+  return [...[...corner].reverse().map(([x, v, mx, mv]) => [-x, v, -mx, mv]), ...steps(-N.cx, N.cx, 4).slice(1, -1).map(x => [x, d + N.f - e, 0, 1]), ...corner];
 }
 
 /** The rolled long edge of a flank: `loop` ([v, h, nv, nh, grey]) eased in by e at the side x(v) that faces sx. */
@@ -210,58 +225,70 @@ function flankEdge(loop, x, sx, e, uv, grey = 1) {
   });
 }
 
-/** The notch's walls with their eased edges: from the skin above, top(v) = [height, slope], to the one below. */
-function notchWalls(N, top, bottom, e, side, uv) {
-  const path = notchPath(N), list = [];
-  for (const [skin, k] of bottom.open ? [[top, 1]] : [[top, 1], [bottom, -1]]) {
+/**
+ * The notch's walls with their eased edges, from the skin above to the one below; skin(x, v) = [height, slope along, slope
+ * across]. `lean` tilts the floor: see addLink. An `open` wall just runs down out of sight.
+ */
+function notchWalls(N, top, bottom, e, side, uv, { lean = 0, open = false } = {}) {
+  const hi = notchPath(N, 0, lean * TOP), low = bottom(0, 0)[0], lo = notchPath(N, 0, lean * low), list = [];
+  for (const [path, skin, k] of open ? [[hi, top, 1]] : [[hi, top, 1], [lo, bottom, -1]]) {
     list.push(patch(path.length, 5, (i, j) => {
-      const [x, v, mx, mv] = path[i], a = HALF_PI * j / 4, s = Math.sin(a), c = Math.cos(a), v1 = v - mv * e * (1 - s), [h, slope] = skin(v1), l = Math.hypot(1, slope);
-      const px = x - mx * e * (1 - s), ph = h - k * e * (1 - c);
-      return [px, side * v1, ph, mx * s, side * (mv * s - k * slope / l * c), k * c / l, ...uv(px, side * v1, ph), mix(1, 0.72, s)];
+      const [x, v, mx, mv] = path[i], a = HALF_PI * j / 4, s = Math.sin(a), c = Math.cos(a), px = x - mx * e * (1 - s), v1 = v - mv * e * (1 - s), [h, hv, hx = 0] = skin(px, v1), l = Math.hypot(1, hv, hx);
+      const ph = h - k * e * (1 - c);
+      return [px, side * v1, ph, mx * s - k * hx / l * c, side * (mv * s - k * hv / l * c), k * c / l, ...uv(px, side * v1, ph), mix(1, 0.72, s)];
     }));
   }
-  list.push(patch(path.length, 6, (i, j) => {
-    const [x, v, mx, mv] = path[i], t = j / 5, z1 = top(v)[0] - e, z0 = bottom(v)[0] + (bottom.open ? 0 : e);
-    return [x, side * v, mix(z1, z0, t), mx, side * mv, 0, (x + v) / T, mix(z1, z0, t) / T, bottom.open ? mix(0.7, 0.3, soft(t * 2)) : 0.3 + 0.42 * (2 * t - 1) ** 2];
+  list.push(patch(hi.length, 6, (i, j) => {
+    const [x, v, mx, mv] = hi[i], t = j / 5, z1 = top(x, v)[0] - e, z0 = low + (open ? 0 : e), pv = mix(v, lo[i][1], t);
+    return [x, side * pv, mix(z1, z0, t), mx, side * mv, -lean * mv, (x + v) / T, mix(z1, z0, t) / T, open ? mix(0.7, 0.3, soft(t * 2)) : 0.3 + 0.42 * (2 * t - 1) ** 2];
   }));
   return list;
 }
+const TOP = 1.4;   // about how high the arch stands over a notch
 
-/** One brushed link: an H on its side. s0 is its middle's distance along the band, screws whether its clasp end is screwed. */
-function addLink(bag, m, o, s0, run, screwed) {
-  const E = endProfile(o), N = notchOf(o, E.mid), e = LINK.edge, w = (v) => bandWidth(s0 + v, o) / 2;
-  const uv = (x, v, h) => [(run + s0 + v) / T, x / T];
-  const flat = Object.assign((v) => [-E.down, 0], {});
+/**
+ * One brushed link: an H on its side. s0 is its middle's distance along the band, screwed whether its clasp end is, turns the
+ * angles it makes with the pads at its two ends, the case's first.
+ * A STATED TRICK: each notch's floor leans with the pad that lies in it, so the dark line round every pad is even. A real
+ * bracelet's links are all alike, and the line opens a little on the outside of a bent joint.
+ */
+function addLink(bag, m, o, s0, run, screwed, turns) {
+  const E = endProfile(o), N = notchOf(o, E.mid), e = LINK.edge, w = (v) => bandWidth(s0 + v, o) / 2, lean = turns.map(Math.tan);
+  const uv = (x, v) => [(run + s0 + v) / T, x / T];
+  const arch = (x, v) => E.arch(v), flat = () => [-E.down, 0];
   const inner = notchPath(N, e), xi = N.x + e, xs = inner.map(p => p[0]);
-  const rows = steps(-1, 1, 12);
+  const rows = steps(-1, 1, 12), over = lean.map(k => k * TOP), below = lean.map(k => -k * E.down);
+  const span = (v, t, d) => mix(-(v + d[0]), v + d[1], (t + 1) / 2);   // from one notch to the other, each moved by its own d
   // The skin inside the notches' width, then the two arms, which share its rows so that nothing opens between them.
-  bag.add('brushed', patch(rows.length, xs.length, (i, j) => { const v = rows[i] * inner[j][1], [h, s] = E.arch(v); return [xs[j], v, h, 0, -s, 1, ...uv(xs[j], v), 1]; }), m);
-  bag.add('brushed', patch(3, xs.length, (i, j) => { const v = (i - 1) * inner[j][1]; return [xs[j], v, -E.down, 0, 0, -1, ...uv(xs[j], v), 1]; }), m);
-  const ends = steps(N.cv, E.vc, 3).slice(1), vs = [...[...ends].reverse().map(v => -v), ...rows.map(t => t * N.cv), ...ends];
+  bag.add('brushed', patch(rows.length, xs.length, (i, j) => { const v = span(inner[j][1], rows[i], over), [h, s] = E.arch(v); return [xs[j], v, h, 0, -s, 1, ...uv(xs[j], v), 1]; }), m);
+  bag.add('brushed', patch(3, xs.length, (i, j) => { const v = span(inner[j][1], i - 1, below); return [xs[j], v, -E.down, 0, 0, -1, ...uv(xs[j], v), 1]; }), m);
+  const vs = [...steps(-E.vc, -(N.cv + over[0]), 2).slice(0, -1), ...rows.map(t => span(N.cv, t, over)), ...steps(N.cv + over[1], E.vc, 2).slice(1)];
   const across = (sx, v, t) => sx * mix(xi, w(v) - e, t);
+  const crest = (from) => [...steps(from, E.vc, 6).map(v => { const [h, s] = E.arch(v), l = Math.hypot(1, s); return [v, h, -s / l, 1 / l, 1]; }), ...E.strip.slice(1), ...E.under.slice(1)];
+  const cut = (l) => l.map(([v, h, nv, nh]) => [v - nv * e, h - nh * e]);
   for (const sx of [-1, 1]) {
     bag.add('brushed', patch(vs.length, 4, (i, j) => { const v = vs[i], x = across(sx, v, j / 3), [h, s] = E.arch(v); return [x, v, h, 0, -s, 1, ...uv(x, v), 1]; }), m);
     bag.add('brushed', patch(3, 3, (i, j) => { const v = (i - 1) * E.flat, x = across(sx, v, j / 2); return [x, v, -E.down, 0, 0, -1, ...uv(x, v), 0.96]; }), m);
-    for (const k of [-1, 1]) for (const [finish, run2] of [['polished', E.strip], ['brushed', E.under]]) {
-      bag.add(finish, patch(run2.length, 3, (i, j) => { const [v, h, nv, nh, g] = run2[i], x = across(sx, k * v, j / 2); return [x, k * v, h, 0, k * nv, nh, (run + s0 + k * (v + E.down - Math.abs(h))) / T, x / T, g]; }), m);
+    for (const k of [-1, 1]) for (const [finish, list] of [['polished', E.strip], ['brushed', E.under]]) {
+      bag.add(finish, patch(list.length, 3, (i, j) => { const [v, h, nv, nh, g] = list[i], x = across(sx, k * v, j / 2); return [x, k * v, h, 0, k * nv, nh, (run + s0 + k * (v + E.down - Math.abs(h))) / T, x / T, g]; }), m);
     }
     // The outer flank: the whole outline, its edge eased and polished as on the photographs, with the screw's hole.
-    const half = [...steps(0, E.vc, 9).map(v => { const [h, s] = E.arch(v), l = Math.hypot(1, s); return [v, h, -s / l, 1 / l, 1]; }), ...E.strip.slice(1, -1), ...E.under, [E.flat / 2, -E.down, 0, -1, 1], [0, -E.down, 0, -1, 1]];
+    const half = [...crest(0), [E.flat / 2, -E.down, 0, -1, 1], [0, -E.down, 0, -1, 1]];
     const loop = [...half, ...half.slice(0, -1).reverse().map(([v, h, nv, nh, g]) => [-v, h, -nv, nh, g])];
     bag.add('polished', flankEdge(loop, (v) => sx * w(v), sx, e, uv), m);
     const hole = steps(0, 2 * Math.PI, 28).slice(1).map(a => [E.mid + (HOLE + 0.05) * Math.cos(a), (HOLE + 0.05) * Math.sin(a)]);
-    bag.add('brushed', sheet(loop.slice(0, -1).map(([v, h, nv, nh]) => [v - nv * e, h - nh * e]), screwed ? [hole] : [], (v, h) => [sx * w(v), v, h, sx, 0, 0, (run + s0 + v) / T, h / T, 0.97]), m);
+    bag.add('brushed', sheet(cut(loop.slice(0, -1)), screwed ? [hole] : [], (v, h) => [sx * w(v), v, h, sx, 0, 0, (run + s0 + v) / T, h / T, 0.97]), m);
     if (screwed) bag.add('brushed', flankScrew([sx * w(E.mid), E.mid, 0], sx), m);
     // The arms' inner flanks, past the notch's corners.
     for (const k of [-1, 1]) {
-      const arm = [...steps(N.cv, E.vc, 3).map(v => { const [h, s] = E.arch(v), l = Math.hypot(1, s); return [v, h, -s / l, 1 / l, 1]; }), ...E.strip.slice(1, -1), ...E.under, [N.cv, -E.down, 0, -1, 1]].map(([v, h, nv, nh, g]) => [k * v, h, k * nv, nh, g]);
+      const q = (k + 1) / 2, arm = [...crest(N.cv + over[q]), [N.cv + below[q], -E.down, 0, -1, 1]].map(([v, h, nv, nh, g]) => [k * v, h, k * nv, nh, g]);
       bag.add('brushed', flankEdge(arm, () => sx * N.x, -sx, e, uv, 0.8), m);
-      bag.add('brushed', sheet(arm.map(([v, h, nv, nh]) => [v - nv * e, h - nh * e]), [], (v, h) => [sx * N.x, v, h, -sx, 0, 0, (run + s0 + v) / T, h / T, 0.4]), m);
+      bag.add('brushed', sheet(cut(arm), [], (v, h) => [sx * N.x, v, h, -sx, 0, 0, (run + s0 + v) / T, h / T, 0.4]), m);
     }
   }
   for (const k of [-1, 1]) {
-    for (const g of notchWalls(N, E.arch, flat, e, k, uv)) bag.add('brushed', g, m);
-    addFiller(bag, m, k * (N.f - 0.2), k * (E.mid + 0.4), N.x + 0.1);
+    for (const g of notchWalls(N, arch, flat, e, k, uv, { lean: lean[(k + 1) / 2] })) bag.add('brushed', g, m);
+    addFiller(bag, m, k * (N.f - 0.2), k * (E.mid + 1.5), N.x + 0.1);
   }
 }
 
@@ -310,63 +337,64 @@ function padSurfaces(o) {
 // ---------------------------------------------------------------------------------------------------------------
 // The end link: the far half of a link, run on as a flat that falls like the lugs until it meets the round case.
 
-const SLOT = { x: 7.7, y: [20.75, 22.05], z: 1.0, bar: [21.4, 0.25], low: -0.2 };   // [E] the spring bar's pocket, seen from behind
-const REACH = D.caseR - 0.15, REACH_LOW = 19.6;   // the end link goes this far in: into the case above, short of the back ring below
+// The top climbs from the barrel at the pin right up to the case's top edge under the bezel's teeth, all the way across: a
+// ruled surface from an arc round the case to the barrel, steepest in the middle and all but level with the lugs beside them.
+const RIM = { r: 19.85, z: 6.25, lugs: 0.15, on: 0.2 };   // [R] v_endlink.jpg: no flank shows above it. At the lugs it lies `lugs` lower; it runs `on` into the case
+const BARREL = { r: 3, slope: 18 * Math.PI / 180 };       // [E] radius of the bend over the pin, and how steeply it reaches the crease
+const REACH_LOW = 19.45;                                  // below, it goes in to the screwed back
 
-/** pin: the end link's pin as [|y|, z]. Frame: y from the pin away from the case along the lean, z outward from it. */
-function addEndLink(bag, m, o, pin, run) {
-  const E = endProfile(o), N0 = notchOf(o, E.mid), e = LINK.edge, W = o.widthLug / 2, c = Math.cos(o.lean), s = Math.sin(o.lean);
+/** pin: the end link's pin as [|y|, z]. Frame: v from the pin away from the case along the lean, h outward from it. */
+function addEndLink(bag, m, o, pin, run, turn) {
+  const E = endProfile(o), N0 = notchOf(o, E.mid), e = LINK.edge, W = o.widthLug / 2, c = Math.cos(o.lean), s = Math.sin(o.lean), lean = Math.tan(turn);
   const local = (Y, Z) => [(Y - pin[0]) * c + (Z - pin[1]) * s, -(Y - pin[0]) * s + (Z - pin[1]) * c];
-  const N = { ...N0, f: N0.f - E.mid, cv: N0.cv - E.mid };
-  const top = (v) => (v < -E.mid ? [E.up, 0] : E.arch(v + E.mid));
-  const start = (x) => (Math.sqrt(REACH * REACH - x * x) - pin[0] + s * E.up) / c;   // where the top meets the case
-  const uv = (x, v) => [(run + v) / T, x / T], dusk = (x, v) => mix(0.55, 1, soft((v - start(x)) / 1.6));   // shade under the bezel
-  const inner = notchPath(N, e), xi = N.x + e, vc = E.vc - E.mid, rows = steps(0, 1, 12), ends = steps(N.cv, vc, 3).slice(1);
-  const skin = (x, v) => { const [h, k] = top(v); return [x, v, h, 0, -k, 1, ...uv(x, v), dusk(x, v)]; };
-  bag.add('brushed', patch(rows.length, inner.length, (i, j) => skin(inner[j][0], mix(start(inner[j][0]), inner[j][1], rows[i]))), m);
+  const N = { ...N0, f: N0.f - E.mid, cv: N0.cv - E.mid }, vc = LINK.crease, axis = [vc - BARREL.r * Math.sin(BARREL.slope), LINK.creaseUp - BARREL.r * Math.cos(BARREL.slope)];
+  const rule = (x) => {
+    const p = local(Math.sqrt(RIM.r ** 2 - x * x), RIM.z - RIM.lugs * soft((Math.abs(x) - 8.3) / 1.6)), dv = axis[0] - p[0], dh = axis[1] - p[1];
+    return { p, a: Math.atan2(dh, dv) + Math.asin(BARREL.r / Math.hypot(dv, dh)) };   // from the case, touching the barrel
+  };
+  const height = (x, v) => { const { p, a } = rule(x); return v < axis[0] - BARREL.r * Math.sin(a) ? p[1] + (v - p[0]) * Math.tan(a) : axis[1] + Math.sqrt(Math.max(0, BARREL.r ** 2 - (v - axis[0]) ** 2)); };
+  const top = (x, v) => { const q = 1e-3; return [height(x, v), (height(x, v + q) - height(x, v - q)) / (2 * q), (height(x + q, v) - height(x - q, v)) / (2 * q)]; };
+  const start = (x) => rule(x).p[0] - RIM.on;
+  const uv = (x, v) => [(run + v) / T, x / T];
+  const skin = (x, v) => { const [h, hv, hx] = top(x, v); return [x, v, h, -hx, -hv, 1, ...uv(x, v), mix(0.55, 1, soft((v - start(x)) / 1.4))]; };   // shade under the bezel
+  const inner = notchPath(N, e, lean * TOP), xi = N.x + e, cv = N.cv + lean * TOP, rows = steps(0, 1, 8), ends = steps(cv, vc, 5).slice(1);
+  const across = [...inner.slice(0, 8), ...steps(-N.cx, N.cx, 12).slice(1, -1).map(x => [x, inner[8][1]]), ...inner.slice(-8)];
+  bag.add('brushed', patch(rows.length, across.length, (i, j) => skin(across[j][0], mix(start(across[j][0]), across[j][1], rows[i]))), m);
 
-  // Below: the round end runs on until it lies level, then a flat face goes in to the back ring.
-  const level = Math.PI / 2 + o.lean, mid = E.flat - E.mid, low = steps(0, 1, 6).map(t => { const a = level * t; return [mid + E.down * Math.cos(a), -E.down * Math.sin(a), Math.cos(a), -Math.sin(a), mix(0.4, 0.9, t)]; });
-  const strip = E.strip.map(([v, h, nv, nh, g]) => [v - E.mid, h, nv, nh, g]);
-  const Y0 = pin[0] + low[6][0] * c - low[6][1] * s, Z0 = pin[1] + low[6][0] * s + low[6][1] * c, inY = (x) => Math.sqrt(REACH_LOW ** 2 - x * x);
-  const vAt = (Y) => (Y - pin[0] + (Z0 - pin[1]) * s / c) / (c + s * s / c);   // along the frame, for a point of the level face
-  const inX = (Y) => { const v = vAt(Y); return v > N.cv ? N.x : N.cx + Math.sqrt(Math.max(0, N.r ** 2 - (N.cv - v) ** 2)); };
+  // Below: the round end runs on until it lies level, then one plain brushed face goes in to the back ring.
+  const level = Math.sin(-o.lean), shift = (l) => l.map(([v, h, ...n]) => [v - E.mid, h, ...n]), strip = shift(E.strip), under = shift(E.under), last = under.findIndex(q => q[2] < level);
+  const p1 = under[last - 1], p2 = under[last], t = (p1[2] - level) / (p1[2] - p2[2]), low = [...under.slice(0, last), [mix(p1[0], p2[0], t), mix(p1[1], p2[1], t), level, -Math.sqrt(1 - level * level), 0.9]], foot = low[low.length - 1];
+  const Y0 = pin[0] + foot[0] * c - foot[1] * s, Z0 = pin[1] + foot[0] * s + foot[1] * c, inY = (x) => Math.sqrt(REACH_LOW ** 2 - x * x);
   const world = (x, Y, Z, nY, nZ, g) => { const [v, h] = local(Y, Z); return [x, v, h, 0, nY * c + nZ * s, -nY * s + nZ * c, ...uv(x, v - h), g]; };
+  // where the notch's edge, v = b + lean h, comes out of that face: its |y|
+  const outY = (b) => { const v = (b + lean * (Z0 - pin[1]) / c) / (1 + lean * s / c), h = (Z0 - pin[1] - v * s) / c; return pin[0] + v * c - h * s; };
+  const cornerY = (x) => outY(N.cv - Math.sqrt(Math.max(0, N.r ** 2 - (x - N.cx) ** 2)));
   for (const sx of [-1, 1]) {
-    bag.add('brushed', patch(rows.length + ends.length, 5, (i, j) => { const x = sx * mix(xi, W - e, j / 4); return skin(x, i < rows.length ? mix(start(x), N.cv, rows[i]) : ends[i - rows.length]); }), m);
+    bag.add('brushed', patch(rows.length + ends.length, 7, (i, j) => { const x = sx * mix(xi, W - e, j / 6); return skin(x, i < rows.length ? mix(start(x), cv, rows[i]) : ends[i - rows.length]); }), m);
     for (const [finish, list] of [['polished', strip], ['brushed', low]]) bag.add(finish, patch(list.length, 3, (i, j) => { const [v, h, nv, nh, g] = list[i], x = sx * mix(xi, W - e, j / 2); return [x, v, h, 0, nv, nh, ...uv(x, v + E.down - Math.abs(h)), g]; }), m);
-    // the inner block, and the outer one with the pocket for the spring bar
-    const Y = steps(0, 1, 6);
-    bag.add('brushed', patch(7, 3, (i, j) => { const q = mix(Y0, inY(SLOT.x), Y[i]), x = mix(inX(q), SLOT.x, j / 2); return world(sx * x, Math.max(q, inY(x)), Z0, 0, -1, 0.9); }), m);
-    bag.add('brushed', patch(2, 4, (i, j) => { const x = mix(4.4, SLOT.x, j / 3); return world(sx * x, inY(x), i ? 1 : Z0, -1, 0, 0.5); }), m);
-    const path = (x) => [[Y0, Z0], [SLOT.y[1], Z0], [SLOT.y[1], SLOT.z], [SLOT.y[0], SLOT.z], [SLOT.y[0], SLOT.low], [inY(x), SLOT.low], [inY(x), 1]];
-    for (let k = 1; k < 7; k++) {
-      bag.add('brushed', patch(2, 4, (i, j) => {
-        const x = mix(SLOT.x, W, j / 3), P = path(x), a = P[k - 1], b = P[k], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, q = i ? b : a;
-        return world(sx * x, q[0], q[1], -(b[1] - a[1]) / l, (b[0] - a[0]) / l, k === 3 ? 0.35 : k === 2 || k === 4 ? 0.55 : 0.9);
-      }), m);
-    }
+    const face = (x0, x1, n, from) => bag.add('brushed', patch(5, n + 1, (i, j) => { const x = mix(x0, x1, j / n); return world(sx * x, mix(Math.max(from(x), inY(x)), inY(x), i / 4), Z0, 0, -1, mix(0.9, 0.6, soft(i / 4))); }), m);
+    face(N.x, W, 6, () => Y0);
+    face(N.cx, N.x, 6, cornerY);
+    bag.add('brushed', patch(2, 9, (i, j) => { const x = mix(N.cx, W, j / 8); return world(sx * x, inY(x), i ? 1 : Z0, -1, 0, 0.45); }), m);
+    const crest = (x, from, n) => [...steps(from, vc, n).map(v => { const [h, k] = top(x, v), l = Math.hypot(1, k); return [v, h, -k / l, 1 / l, 1]; }), ...strip.slice(1), ...low.slice(1)];
+    const cut = (l) => l.map(([v, h, nv, nh]) => [v - nv * e, h - nh * e]), outer = crest(W, start(W), 14), arm = crest(N.x, cv, 6);
     const side = (x, facing, pts, g) => bag.add('brushed', sheet(pts, [], (v, h) => [x, v, h, facing, 0, 0, (run + v) / T, h / T, g]), m);
-    const P = path(SLOT.x), at = (l) => l.map(q => local(q[0], q[1]));
-    side(sx * SLOT.x, sx, at([...P.slice(1, 6), [P[5][0], Z0]]), 0.5);
-    const crest = (from) => [...steps(from, vc, 5).map(v => { const [h, k] = top(v), l = Math.hypot(1, k); return [v, h, -k / l, 1 / l, 1]; }), ...strip.slice(1, -1), ...low];
-    const cut = (l) => l.map(([v, h, nv, nh]) => [v - nv * e, h - nh * e]);
-    const outer = crest(start(W)), arm = crest(N.cv);
     bag.add('polished', flankEdge(outer, () => sx * W, sx, e, uv), m);
-    side(sx * W, sx, [...cut(outer), ...at(path(W).slice(1))], 0.9);
+    side(sx * W, sx, [...cut(outer), local(inY(W), Z0)], 0.9);
     bag.add('brushed', flankEdge(arm, () => sx * N.x, -sx, e, uv, 0.8), m);
-    side(sx * N.x, -sx, [...cut(arm), ...at([[pin[0] + N.cv * c - (Z0 - pin[1] - N.cv * s) / c * s, Z0]])], 0.45);
-    bag.add('polished', turned([[0, 2.5], [0.42, 2.5], [0.42, 1.95], [0.7, 1.95], [0.7, 1.5, 0.7], [0.56, 1.5, 0.5], [0.56, 1.3, 0.5], [0.7, 1.3, 0.7], [0.7, 0, 0.5]].map(q => [q[0], q[1] - 0.1, q[2] ?? 1]), [sx * SLOT.x, ...local(...SLOT.bar)], sx, { segs: 20 }), m);
+    side(sx * N.x, -sx, [...cut(arm), local(outY(N.cv), Z0)], 0.45);
   }
-  const under = Object.assign(() => [-2.4, 0], { open: true });
-  for (const g of notchWalls(N, top, under, e, 1, uv)) bag.add('brushed', g, m);
-  addFiller(bag, m, N.f - 0.2, 0.4, N.x + 0.1);
+  for (const g of notchWalls(N, top, () => [-3.1, 0], e, 1, uv, { lean, open: true })) bag.add('brushed', g, m);
+  addFiller(bag, m, N.f - 0.2, 1.5, N.x + 0.1);
+  let peak = 0;
+  for (const x of steps(0, W, 20)) { const [h] = top(x, start(x)); peak = Math.max(peak, pin[1] + start(x) * s + h * c); }
+  return peak;   // how high it climbs under the bezel
 }
 
 // ---------------------------------------------------------------------------------------------------------------
 // Checks on the placed side profiles
 
-const outlineOf = (E) => { const h = [...steps(0, E.vc, 9).map(v => [v, E.arch(v)[0]]), ...E.strip.slice(1).map(p => [p[0], p[1]]), ...E.under.slice(1).map(p => [p[0], p[1]])]; return [...h, ...[...h].reverse().map(p => [-p[0], p[1]])]; };
+const outlineOf = (E) => { const h = [...steps(0, E.vc, 9).map(v => [v, E.arch(v)[0]]), ...[...E.strip.slice(1), ...E.under.slice(1)].map(p => [p[0], p[1]])]; return [...h, ...[...h].reverse().map(p => [-p[0], p[1]])]; };
 const laid = (q, pts) => { const k = q.half ? -1 : 1, c = Math.cos(q.th), s = Math.sin(q.th), y = (q.a[0] + q.b[0]) / 2, z = (q.a[1] + q.b[1]) / 2; return pts.map(([v, h]) => [y + v * c - k * h * s, z + v * s + k * h * c]); };
 
 /**
@@ -385,7 +413,7 @@ function checkDrape(links, o) {
     out.step = Math.max(out.step, Math.abs(off(e0) - off(e1)));
     out.valley = Math.max(out.valley, -Math.min(off(e0), off(e1)));
   }
-  if (!(out.room > 0.2)) bad.push(`two links come within ${out.room.toFixed(2)} mm of each other`);
+  if (!(out.room > 0.05)) bad.push(`two links come within ${out.room.toFixed(2)} mm of each other`);
   if (!(out.step < 0.05 * (o.thicknessUp + o.thicknessDown) * 2)) bad.push(`two links' tops step ${out.step.toFixed(2)} mm at a joint`);
   if (!(out.valley < 0.2 * (o.thicknessUp + o.thicknessDown))) bad.push(`a joint lies ${out.valley.toFixed(2)} mm under the band's line`);
   for (const k of Object.keys(out)) out[k] = +out[k].toFixed(3);
@@ -399,16 +427,18 @@ export function buildBracelet({ M, F = {}, report = {} }) {
   for (const f of report.bracelet.failures) report.warnings.push(`bracelet: ${f}`);
   if (S.links.length !== o.segments + o.segmentsLower) report.warnings.push('bracelet: the wrong number of links');
 
+  const between = (p, q) => { const d = Math.abs(p.th - q.th) % (2 * Math.PI); return Math.min(d, 2 * Math.PI - d); }, padAt = (half, k) => S.pads.find(p => p.half === half && p.k === k);
   const bag = makeBag(report, 'bracelet'), run = (half) => (half ? 137 : 0);   // the two halves do not show the same scratches
   for (const q of S.links) {
-    const n = q.half ? o.segmentsLower : o.segments;
-    addLink(bag, place(q), o, q.s, run(q.half), q.k >= n - SCREWS[q.half]);
+    const n = q.half ? o.segmentsLower : o.segments, turns = [q.k, q.k + 1].map(k => between(q, padAt(q.half, k)));
+    addLink(bag, place(q), o, q.s, run(q.half), q.k >= n - SCREWS[q.half], turns);
   }
   const pad = padSurfaces(o);
   for (const q of S.pads) { const m = place(q); bag.add('polished', pad.outside, m); bag.add('brushed', pad.inside, m); }
   for (const half of [0, 1]) {
-    const q = S.pads.find(p => p.half === half && p.k === 0), th = half ? Math.PI - o.lean : o.lean;
-    addEndLink(bag, place({ a: q.a, b: q.a, th, half }), o, [Math.abs(q.a[0]), q.a[1]], run(half) - o.pitch / 2);
+    const q = padAt(half, 0), th = half ? Math.PI - o.lean : o.lean;
+    const peak = addEndLink(bag, place({ a: q.a, b: q.a, th, half }), o, [Math.abs(q.a[0]), q.a[1]], run(half) - o.pitch / 2, between(q, { th }));
+    if (!(peak < D.bezelZ[0] - 0.1 && peak > D.caseTop - 0.25)) report.warnings.push(`bracelet: an end link climbs to ${peak.toFixed(2)}, not to just under the bezel`);
   }
   // the first joint must lie where the lugs end, or the end links are cut for another case
   if (Math.abs(firstJoint(o)[0] - D.lugTipIn) > 0.5) report.warnings.push('bracelet: the end links do not end with the lugs');

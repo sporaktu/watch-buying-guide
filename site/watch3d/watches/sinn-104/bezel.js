@@ -6,7 +6,6 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, gridGeo, lathe, merge, bevelPlate, roundPoly } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
-import { steelFor } from './case.js';
 
 const [BOTTOM, TOP] = D.bezelZ;
 // NOT IN DIMS: the teeth, off the maker's front picture unrolled at 24 px a degree. Between two lands lie seven notches,
@@ -215,11 +214,18 @@ function print() {
   return { g, ticks, numbers };
 }
 
-/** The luminous triangle at 12: flat, a little proud of the insert, its corners round and its edge softened. */
+/** The luminous triangle at 12: flat, a little proud of the insert, its corners round. The normals of its soft edge lean only a
+ *  little, so that the edge does not draw a stepped line of its own beside the outline. */
 function triangle() {
   const g = bevelPlate(roundPoly([[-1.88, 19.2, 0.16], [0, 16.77, 0.23], [1.88, 19.2, 0.16]], 0.2, 8), -0.05, 0.055, 0.05), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + insertZ(Math.hypot(p.getX(i), p.getY(i))));
   g.computeVertexNormals();
+  const n = g.attributes.normal;
+  for (let i = 0; i < n.count; i++) {
+    if (n.getZ(i) < -0.5) continue;
+    const x = n.getX(i) * 0.25, y = n.getY(i) * 0.25, l = Math.hypot(x, y, 1);
+    n.setXYZ(i, x / l, y / l, 1 / l);
+  }
   return g;
 }
 
@@ -281,7 +287,7 @@ function crystalRing() {
   return { steel, dark };
 }
 
-export function buildBezel({ M, F, renderer, report }) {
+export function buildBezel({ M, F, report }) {
   const group = new THREE.Group(), ring = new THREE.Group();
   group.name = 'bezel'; ring.name = 'bezel ring';
   const own = [], keep = (m, name) => { m.name = name; own.push(m); return m; };
@@ -293,8 +299,8 @@ export function buildBezel({ M, F, renderer, report }) {
     to.add(m);
   };
 
-  const [ri, ro] = D.insertR, marks = print(), steel = steelFor(F, renderer);
-  add(ring, merge([...steelRing(), ...SCREW.at.flatMap((_, k) => screwLand(k))]), steel.mat, 'bezel steel');
+  const [ri, ro] = D.insertR, marks = print();
+  add(ring, merge([...steelRing(), ...SCREW.at.flatMap((_, k) => screwLand(k))]), F.steelAO, 'bezel steel');
   add(ring, lathe([
     [[ro, 8.9], [ro, D.insertZ[1] - 0.05]],
     [[ro, D.insertZ[1] - 0.05], [ro - 0.02, D.insertZ[1] - 0.015], [ro - 0.08, insertZ(ro - 0.08)]],
@@ -308,7 +314,7 @@ export function buildBezel({ M, F, renderer, report }) {
   group.add(ring);
 
   const hold = crystalRing(), glass = crystal(M);
-  add(group, hold.steel, steel.mat, 'crystal ring');
+  add(group, hold.steel, F.steelAO, 'crystal ring');
   // [R] through the crystal's edge the seat shows a deep blue-black with a soft sheen
   add(group, hold.dark, keep(new THREE.MeshPhysicalMaterial({ color: 0x10121a, metalness: 0.2, roughness: 0.3, clearcoat: 0.5, clearcoatRoughness: 0.2 }), 'glass seat'), 'glass seat', { cast: false });
   for (const m of glass.meshes) { triangles += m.geometry.index.count / 3; group.add(m); }
@@ -322,5 +328,5 @@ export function buildBezel({ M, F, renderer, report }) {
   must(D.crystalR < D.ringR[1], 'the crystal is wider than its ring');
   must(triangles < 130000, `${triangles} triangles`);
   report.bezelBuild = { triangles, meshes: ring.children.length + group.children.length - 1 };
-  return { group, ring, dispose() { steel.dispose(); for (const m of own) m.dispose(); } };
+  return { group, ring, dispose() { for (const m of own) m.dispose(); } };
 }

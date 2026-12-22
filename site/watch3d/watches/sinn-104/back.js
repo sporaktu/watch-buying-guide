@@ -8,30 +8,32 @@
 // The tapered part of the case under the flank (z 0 to 1.32) is not here: dims.js gives the back only backR, backZ and
 // backGlassR, and index.js puts the mid-case in case.js.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, BRUSH_TILE, polyArea, insetPoly, lathe } from '../../kit/geo.js';
+import { TAU, DEG, polyArea, insetPoly, lathe } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
 import { D } from './dims.js';
 import { script } from './script.js';
 
 const H = -D.backZ;               // the face with the engraving, the lowest face of the watch
 const SEG = 360;                  // steps round the ring: a whole number of degrees, so the pieces share their corners
-const REPS = 12;                  // tiles of the brushing round the ring (2 pi 17 / 9 is 11.9: the scratches keep their size)
+const REPS = 16;                  // tiles of the brushing round the ring
+const TILE = 2 * Math.PI * 17 / REPS;   // 6.7 mm, finer than the kit's 9: the back's turned lines are closer than a link's brushing
+const FINE = 0.5;                 // no edge of a flat face is longer than this, mm, so the lines stay round between its corners
 
 // NOT IN DIMS: read off the maker's back (70.8 px/mm in measure/b_mvt.png, 82.6 px/mm across the strip bp.png)
 const EDGE = 0.14;                // the rolled edge of the ring
 const STEP_R = 15.7;              // the fine turned line between the engraving and the key holes
 const INNER_H = H - 0.03;         // the ring inside it lies a hair lower (estimate: the pictures show only a fine line)
 const HOLE_AT = 14.3, HOLE_R = 0.8, HOLES = [30, 90, 150, 210, 270, 330];
-const HOLE_DEEP = 0.3;            // estimate, from the shading of the dish
+const HOLE_WALL = 0.13, HOLE_DEEP = 0.21;   // estimates, from the shading: a crisp wall and a nearly flat floor
 const GLASS_H = H - 0.05;         // the window's face, all but flush
 const GLASS_FLAT = D.backGlassR - 0.4, GLASS_CHAMFER = 0.34;   // its bevel, 12.9 to 12.5 on the strip
 const GLASS_THICK = 1.0;          // estimate
 const SEAT = [12.44, 12.36];      // the polished seat under the glass: its inner edge at the glass and at the bottom
 
 // The lettering: capitals from 16.78 to 18.45, tops outward, each word's middle and the angle it takes up.
-const CAP = 1.67, TEXT_R = 17.615, HALF = 0.105, CUT = 0.075;   // HALF and CUT: half the stroke's width, its depth (estimate)
+const CAP = 1.67, TEXT_R = 17.615, HALF = 0.125, CUT = 0.11;   // HALF and CUT: half the groove's width, its depth (estimate)
 const WORDS = [['EDELSTAHL', 52.2, 31.9], ['WASSERDICHT', 115, 40.8], ['20 BAR', 180.4, 19.5], ['AUTOMATIK', 243.5, 32.6], ['104.18700', 304.4, 30.9]];
-const SCRIPT = { width: 6.32, r: 17.4, deg: 359 };
+const SCRIPT = { width: 6.32, r: 17.4, deg: 359, half: 0.085 };   // half: how far its walls run in, its strokes being thinner at the ends
 
 // ------------------------------------------------------------------------------------------- the letters
 
@@ -160,6 +162,14 @@ export function lineOf(text, cap, half, fit) {
 
 // ------------------------------------------------------------------------------------------- the ring
 
+/** Halve a triangle's longest side until none is longer than FINE: two triangles that share a side always halve it alike. */
+function split(a, b, c, give) {
+  const l = [[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])), k = l.indexOf(Math.max(...l));
+  if (l[k] <= FINE) { give(a); give(b); give(c); return; }
+  const [p, q, r] = [[a, b, c], [b, c, a], [c, a, b]][k], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  split(p, m, r, give); split(m, q, r, give);
+}
+
 /**
  * Collects the brushed parts of the ring in one mesh. Every point gets the brushing's coordinates (U round the ring, V
  * across it) and the direction of the grain as a tangent: faces cut round the letters are made of triangles of all sizes,
@@ -172,7 +182,7 @@ function collector() {
     // the angle nearest the piece's own middle, so a piece never runs over the place where angles start again
     const turn = a + TAU * Math.round((near - a) / TAU);
     P.push(p[0], p[1], p[2]); N.push(n[0], n[1], n[2]); C.push(shade, shade, shade);
-    U.push(turn / TAU * REPS, -r / BRUSH_TILE); T.push(-Math.sin(a), Math.cos(a), 0, 1);
+    U.push(turn / TAU * REPS, -r / TILE); T.push(-Math.sin(a), Math.cos(a), 0, 1);
   };
   const out = {
     /** A flat face at height h inside `outer`, with `holes` left open. */
@@ -180,7 +190,7 @@ function collector() {
       const loops = [outer, ...holes], all = loops.flat(), v = l => l.map(p => new THREE.Vector2(p[0], p[1]));
       for (const [a, b, c] of THREE.ShapeUtils.triangulateShape(v(outer), holes.map(v))) {
         const [A, B, Q] = [all[a], all[b], all[c]], up = (B[0] - A[0]) * (Q[1] - A[1]) - (Q[0] - A[0]) * (B[1] - A[1]) > 0;
-        for (const p of up ? [A, B, Q] : [A, Q, B]) put([p[0], p[1], h], [0, 0, 1], shade, near);
+        split(...(up ? [A, B, Q] : [A, Q, B]), p => put([p[0], p[1], h], [0, 0, 1], shade, near));
       }
     },
     /** A band between two closed loops of equal length, the first above; normals lean from n0 to n1 (up part of the normal). */
@@ -221,15 +231,18 @@ function cell(r0, r1, c0, c1) {
   return out;
 }
 
-/** Cut a shape into the face: the walls round each loop, rolled like a stamped groove, the floor, and the islands left standing. */
-function engrave(ring, loops, h, near) {
-  const w1 = loops.map(l => insetPoly(l, HALF * 0.3)), w2 = loops.map(l => insetPoly(l, HALF * 0.58));
+/**
+ * Cut a shape into the face: the walls round each loop, rolled like a stamped groove, and the floor go to `cut`; the islands
+ * left standing inside a letter to `ring`.
+ */
+function engrave(ring, cut, loops, h, near, half) {
+  const w1 = loops.map(l => insetPoly(l, half * 0.3)), w2 = loops.map(l => insetPoly(l, half * 0.62));
   loops.forEach((l, i) => {
-    ring.band(l, h, w1[i], h - CUT * 0.72, 0.62, 0.55, 0.95, 0.8, near);
-    ring.band(w1[i], h - CUT * 0.72, w2[i], h - CUT, 0.55, 0.96, 0.8, 0.74, near);
+    cut.band(l, h, w1[i], h - CUT * 0.66, 0.42, 0.5, 0.95, 0.7, near);
+    cut.band(w1[i], h - CUT * 0.66, w2[i], h - CUT, 0.5, 0.97, 0.7, 0.5, near);
   });
   const outer = w2.filter(l => polyArea(l) > 0), inner = w2.filter(l => polyArea(l) < 0);
-  outer.forEach((l, i) => ring.flat(l, i ? [] : inner, h - CUT, 0.74, near));   // only a letter of one outline has openings
+  outer.forEach((l, i) => cut.flat(l, i ? [] : inner, h - CUT, 0.5, near));   // only a letter of one outline has openings
   for (const l of loops) if (polyArea(l) < 0) ring.flat(l.slice().reverse(), [], h, 1, near);
 }
 
@@ -242,7 +255,7 @@ export function buildBack({ M, report }) {
   const mesh = (geometry, material, name) => { const m = new THREE.Mesh(geometry, material); m.name = name; m.castShadow = false; m.receiveShadow = true; seen.add(m); return m; };
 
   // ---- the ring
-  const ring = collector(), R = D.backR, s = Math.SQRT1_2;
+  const ring = collector(), cut = collector(), R = D.backR, s = Math.SQRT1_2;
   const inside = D.backGlassR + 0.02, LETTERS = [16.15, 18.72];   // the flat the words are cut in lies between these
   // the side, run a little up into the case, and the rolled edge
   ring.turned([[R, -0.15, 1, 0, 0.45], [R, 0.06, 1, 0, 0.9], [R, H - EDGE, 1, 0, 1]]);
@@ -294,7 +307,7 @@ export function buildBack({ M, report }) {
       if (r < LETTERS[0] + 0.02 || r > LETTERS[1] - 0.02 || a < 0.1 || a > c1 - c0 - 0.1) { warn(`${text} runs out of its place on the ring (r ${r.toFixed(2)}, ${a.toFixed(1)} degrees in)`); break; }
     }
     ring.flat(cell(...LETTERS, c0, c1), letters.flatMap(ls => ls.filter(l => polyArea(l) > 0)), H, 1, near);
-    for (const ls of letters) engrave(ring, ls, H, near);
+    for (const ls of letters) engrave(ring, cut, ls, H, near, text === 'Sinn' ? SCRIPT.half : HALF);
     taken.push([c0, c1]);
   }
   // the plain ring between the words
@@ -304,15 +317,20 @@ export function buildBack({ M, report }) {
     if (to < c1) warn('two words of the engraving run into each other');
     ring.turned([[LETTERS[1], H, 0, 1, 1], [LETTERS[0], H, 0, 1, 1]], c1, to);
   });
-  mesh(ring.geometry(), M.brushedAO, 'back ring');
+  const turned = M.brushedAO.clone();
+  turned.normalScale.set(0.26, 0.26);   // a finer, calmer grain than a link's, as the photographs show it
+  mesh(ring.geometry(), turned, 'back ring');
+  // the grooves are smooth and lie in their own shade, so the words read against bright steel and dark alike
+  const groove = new THREE.MeshPhysicalMaterial({ color: 0x9a9b9e, metalness: 1, roughness: 0.3, vertexColors: true });
+  mesh(cut.geometry(), groove, 'back engraving');
 
   // ---- the dimples: a crisp rim and a shallow dish, left matt by the cutter
-  const matt = new THREE.MeshPhysicalMaterial({ color: 0xb4b5b7, metalness: 1, roughness: 0.42 });
+  const matt = new THREE.MeshPhysicalMaterial({ color: 0xa3a2a2, metalness: 1, roughness: 0.55 });
   {
     const run = [], n = 9;
-    for (let k = 0; k <= n; k++) { const t = k / n, r = (HOLE_R - 0.05) * (1 - t); run.push([Math.max(r, 1e-4), -HOLE_DEEP + (HOLE_DEEP - 0.12) * (1 - t) ** 2]); }
+    for (let k = 0; k <= n; k++) { const t = k / n, r = (HOLE_R - 0.05) * (1 - t); run.push([Math.max(r, 1e-4), -HOLE_DEEP + (HOLE_DEEP - HOLE_WALL) * (1 - t) ** 2]); }
     const pieces = dish.map(([x, y]) => {
-      const g = lathe([[[HOLE_R, 0], [HOLE_R - 0.05, -0.12]], run], { segs: 40 });
+      const g = lathe([[[HOLE_R, 0], [HOLE_R - 0.05, -HOLE_WALL]], run], { segs: 40 });
       return g.translate(x, y, INNER_H);
     });
     const P = [], N = [], I = [];
@@ -333,11 +351,11 @@ export function buildBack({ M, report }) {
   pane.specularIntensity = M.crystal.specularIntensity * 0.35;   // the movement must read through it
   mesh(new THREE.CircleGeometry(GLASS_FLAT, 180).translate(0, 0, GLASS_H), pane, 'crystal back').renderOrder = 3;
   // STATED TRICK: a bevel on clear sapphire bends the light of the whole room into it; it is drawn as a thin veil of grey
-  const veil = new THREE.MeshPhysicalMaterial({ color: 0xaab6ba, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.6, depthWrite: false, specularIntensity: 0.6 });
+  const veil = new THREE.MeshPhysicalMaterial({ color: 0xc3cccf, metalness: 0, roughness: 0.12, transparent: true, opacity: 0.45, depthWrite: false, specularIntensity: 0.6 });
   mesh(lathe([[[D.backGlassR, GLASS_H - GLASS_CHAMFER], [GLASS_FLAT, GLASS_H]]], { segs: 240 }), veil, 'crystal back edge').renderOrder = 2;
 
   if (under < -D.mvtBackZ + 0.1) warn(`the window's inner face (h ${under.toFixed(2)}) touches the movement at ${(-D.mvtBackZ).toFixed(2)}`);
   if (GLASS_H > H) warn('the window stands proud of the steel');
-  const dispose = () => { matt.dispose(); veil.dispose(); pane.dispose(); };
+  const dispose = () => { for (const m of [turned, groove, matt, veil, pane]) m.dispose(); };
   return { group, dispose };
 }

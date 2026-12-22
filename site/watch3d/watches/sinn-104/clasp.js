@@ -29,7 +29,7 @@ const S = {
   frameX: 8.4, windowX: 4.6, pocketX: 2.9, bladeX: 4.15,
   slide: 17, slideX: 8.7, teeth: [20.4, 34.4], teethX: 6.6,
 };
-const KNUCKLE = 1.42;     // [E] radius of the slide's and the frame's round ends about their pins
+const KNUCKLE = 1.48;     // [E] radius of the slide's and the frame's round ends about their pins
 const EDGE = 0.5;         // [R] the cover's rounded edges
 const HIDE = BRACELET.padWidth / 2 + 0.2;   // the arms begin here, beside the pad
 
@@ -87,21 +87,24 @@ const round = (s, d, r, a0 = 0, a1 = 2 * Math.PI, n = 24) => steps(a0, a1, n).ma
 const ringAt = (c, r, n = 26) => Array.from({ length: n }, (_, i) => { const a = 2 * Math.PI * i / n; return [c[1] + r * Math.cos(a), c[2] + r * Math.sin(a)]; });
 
 /** The lower edge of a side wall, as [s, d]: a wide round at the 6 o'clock end, a slant at the other. [R] the dealer's picture 1. */
+const ROLL = 0.35;   // [E] the cover's 6 o'clock end is rounded over less than its other edges
 const LIP = [
+  [0, EDGE + ROLL + 0.01],
   ...steps(0, Math.PI / 2, 10).map(a => [4.6 * (1 - Math.cos(a)), Z.cover + (CLASP.depth - Z.cover) * Math.sin(a)]),
   ...steps(4.6, L - 5, 22).slice(1).map(s => [s, CLASP.depth]),
   ...roundPoly([[L - 5, CLASP.depth, 0], [L - 4.3, CLASP.depth, 0.9], [L, Z.cover, 0], [L - 5, Z.cover, 0]], 0, 6).slice(1, -1),
+  [L, 2 * EDGE + 0.01],
 ];
 
 function addCover(bag) {
-  const roll = 0.35, s0 = roll, s1 = L - EDGE, name = script('sinn', CLASP.scriptW);
+  const roll = ROLL, s0 = roll, s1 = L - EDGE, name = script('sinn', CLASP.scriptW);
   // Sinn reads with its tops towards the 6 o'clock end; x runs towards 9 o'clock, so both axes turn round: no mirror.
   const letters = name.map(o => o.pts.map(([x, y]) => [-x, CLASP.script - y])), flatX = W - EDGE, deep = 0.13;
   bag.add('brushed', sheet(cut([[-flatX, s0], [flatX, s0], [flatX, s1], [-flatX, s1]]), letters.filter((_, i) => !name[i].hole), (x, s) => vert(x, s, 0, 0, 0, 1, 1), { max: 1.6, weigh: [0.1, 1] }));
   letters.forEach((pts, i) => {
     if (name[i].hole) return;
     const p = wound(pts, false), out = wayOut(p), n = p.length;
-    bag.add('satin', sheet(p, [], (x, s) => vert(x, s, deep, 0, 0, 1, 0.42), { max: 1.6, weigh: [0.1, 1] }));
+    bag.add('blasted', sheet(p, [], (x, s) => vert(x, s, deep, 0, 0, 1, 0.42), { max: 1.6, weigh: [0.1, 1] }));
     // A STATED TRICK: the engraving's upright walls are shaded as if they leaned back, as a cutter leaves them, so they catch light.
     p.forEach((a, k) => { const b = p[(k + 1) % n]; bag.add('polished', patch(2, 2, (u, v) => { const q = u ? b : a, m = out[k][u]; return vert(q[0], q[1], v * deep, m[0], m[1], 0.8, v ? 0.5 : 0.95); })); });
   });
@@ -112,25 +115,25 @@ function addCover(bag) {
   const section = [...side(-1).reverse(), ...steps(-flatX, flatX, 6).slice(1, -1).map(x => [x, 0, 0, 1]), ...side(1)];
   for (const [end, k, r] of [[0, -1, roll], [L, 1, EDGE]]) {
     bag.add('brushed', patch(6, section.length, (i, j) => { const a = Math.PI / 2 * i / 5, [x, d, nx, no] = section[j], c = Math.cos(a), n = Math.sin(a); return vert(x, end - k * r * (1 - n), d + r * (1 - c), nx * c, k * n, no * c, 1); }));
-    bag.add('brushed', patch(2, section.length, (i, j) => { const [x, d] = section[j]; return vert(x, end, i ? Z.cover + 0.02 : d + r, 0, k, 0, i ? 0.8 : 1); }));
+    bag.add('brushed', patch(2, section.length, (i, j) => { const [x, d] = section[j]; return vert(x, end, i ? (Math.abs(x) > IN ? EDGE + r + 0.02 : Z.cover + 0.02) : d + r, 0, k, 0, i ? 0.8 : 1); }));
   }
-  // Walls. The outer face is flat, so it is cut in the plane, with true round holes for the screws and the button.
-  const lip = 0.2, yz = (s, d) => at(0, s, d).slice(1), end = (e0, k, r) => steps(0, Math.PI / 2, 5).map(a => [e0 - k * r * (1 - Math.sin(a)), EDGE + r * (1 - Math.cos(a))]);
+  // Walls, their lower edges broken, from nothing at both ends. The outer face is flat, so it is cut in the plane, with true round holes for the screws and the button.
+  const wide = LIP.map((_, i) => 0.2 * Math.min(1, i / 3, (LIP.length - 1 - i) / 2)), yz = (s, d) => at(0, s, d).slice(1), end = (e0, k, r) => steps(0, Math.PI / 2, 5).map(a => [e0 - k * r * (1 - Math.sin(a)), EDGE + r * (1 - Math.cos(a))]);
   const lipOut = LIP.map((p, i) => { const a = LIP[Math.max(0, i - 1)], b = LIP[Math.min(LIP.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
-  const upper = LIP.map((p, i) => [p[0] - lipOut[i][0] * lip, p[1] - lipOut[i][1] * lip]);
+  const upper = LIP.map((p, i) => [p[0] - lipOut[i][0] * wide[i], p[1] - lipOut[i][1] * wide[i]]);
   const face = [...end(0, -1, roll), ...upper, ...end(L, 1, EDGE).reverse(), ...[...along].reverse().slice(1, -1).map(s => [s, EDGE])].map(p => yz(...p));
   const holes = [...S.screws.map(s => ringAt(at(0, s, S.screwD), 1.03)), ringAt(at(0, CLASP.button, S.screwD), CLASP.buttonR + 0.1)];
   for (const k of [-1, 1]) {
     bag.add('brushed', sheet(face, holes, (y, z) => [k * W, y, z, k, 0, 0, (y + 211) / T, z / T, 1]));
-    const across = [[W, 0, 1, 0], [W - lip * 0.3, lip * 0.7, 0.71, 0.71], [W - lip, lip, 0, 1], [IN + lip, lip, 0, 1], [IN + lip * 0.3, lip * 0.7, -0.71, 0.71], [IN, 0, -1, 0]];
-    bag.add('brushed', patch(LIP.length, 6, (i, j) => { const [x, h, nx, nd] = across[j], o = lipOut[i]; return vert(k * x, upper[i][0] + o[0] * h, upper[i][1] + o[1] * h, k * nx, nd * o[0], -nd * o[1], 1); }));
-    bag.add('satin', patch(LIP.length, 5, (i, j) => vert(k * IN, upper[i][0], mix(Z.cover, Math.max(Z.cover, upper[i][1]), j / 4), -k, 0, 0, mix(0.4, 0.85, j / 4))));
+    const across = [[W, 0, 0, 1, 0], [W, -0.3, 0.7, 0.71, 0.71], [W, -1, 1, 0, 1], [IN, 1, 1, 0, 1], [IN, 0.3, 0.7, -0.71, 0.71], [IN, 0, 0, -1, 0]];
+    bag.add('brushed', patch(LIP.length, 6, (i, j) => { const [x0, dx, up, nx, nd] = across[j], o = lipOut[i], x = x0 + dx * wide[i], h = up * wide[i]; return vert(k * x, upper[i][0] + o[0] * h, upper[i][1] + o[1] * h, k * nx, nd * o[0], -nd * o[1], 1); }));
+    bag.add('blasted', patch(LIP.length, 5, (i, j) => vert(k * IN, upper[i][0], mix(Z.cover, Math.max(Z.cover, upper[i][1]), j / 4), -k, 0, 0, mix(0.4, 0.85, j / 4))));
     for (const s of S.screws) { const c = at(k * W, s, S.screwD); for (const g of slotScrew(c, k, 0.4 + s * 1.7)) bag.add('brushed', g); }
     const c = at(k * W, CLASP.button, S.screwD), b = CLASP.buttonR, out = CLASP.buttonOut;
     bag.add('polished', turned([[0, out], [b - 0.28, out], [b - 0.08, out - 0.08], [b, out - 0.28], [b, 0.05], [b, -0.5, 0.25]], c, k, { segs: 40 }));
-    bag.add('satin', turned([[b, -0.45, 0.25], [b + 0.1, -0.45, 0.25], [b + 0.1, 0, 0.5]], c, k, { segs: 40 }));
+    bag.add('blasted', turned([[b, -0.45, 0.25], [b + 0.1, -0.45, 0.25], [b + 0.1, 0, 0.5]], c, k, { segs: 40 }));
   }
-  bag.add('satin', patch(along.length + 2, 9, (i, j) => { const x = mix(-IN, IN, j / 8), s = mix(0, L, i / (along.length + 1)); return vert(x, s, Z.cover, 0, 0, -1, mix(0.62, 0.42, Math.abs(j / 4 - 1) ** 3)); }));
+  bag.add('blasted', patch(along.length + 2, 9, (i, j) => { const x = mix(-IN, IN, j / 8), s = mix(0, L, i / (along.length + 1)); return vert(x, s, Z.cover, 0, 0, -1, mix(0.62, 0.42, Math.abs(j / 4 - 1) ** 3)); }));
 }
 
 /** A slotted screw let into a wall. */
@@ -156,8 +159,8 @@ function addSlide(bag) {
   // [M] six stops 2.05 apart: seven teeth on each side
   const tooth = (k) => steps(0, 5, 5).flatMap(i => { const s = S.teeth[0] + 0.95 + i * 2.05; return steps(0, Math.PI, 7).map(a => [k * (S.teethX + 0.72 * Math.sin(a)), s + 0.1 + 0.85 * (1 - Math.cos(a))]); });
   const pocket = [[-S.teethX, S.teeth[0]], [S.teethX, S.teeth[0]], ...tooth(1), [S.teethX, S.teeth[1]], [-S.teethX, S.teeth[1]], ...tooth(-1).reverse()];
-  for (const g of plate(body, [], Z.slide[0], Z.tooth, { grey: [0.5, 0.6, 0.55] })) bag.add('satin', g);
-  for (const g of plate(body, [pocket], Z.tooth - 0.02, Z.slide[1], { e: 0.08, grey: [0.5, 0.45, 0.8] })) bag.add('satin', g);
+  for (const g of plate(body, [], Z.slide[0], Z.tooth, { grey: [0.5, 0.6, 0.55] })) bag.add('blasted', g);
+  for (const g of plate(body, [pocket], Z.tooth - 0.02, Z.slide[1], { e: 0.08, grey: [0.5, 0.45, 0.8] })) bag.add('blasted', g);
   addKnuckle(bag, s1, true);
 }
 
@@ -174,8 +177,8 @@ function addKnuckle(bag, s, screwed) {
 
 /** The bridge over the slide, screwed to both walls, and the rectangular piece that is pressed to free the slide. */
 function addBridge(bag) {
-  for (const g of plate(cut(box(IN + 0.15, ...S.bridge, 0.1)), [], ...Z.bridge, { e: 0.28, grey: [0.5, 0.7, 0.8] })) bag.add('satin', g);
-  for (const g of plate(box(S.pushX, ...S.push, 0.35), [], Z.bridge[1] - 0.2, Z.push, { e: 0.14, grey: [0.5, 0.7, 0.95] })) bag.add('satin', g);
+  for (const g of plate(cut(box(IN + 0.15, ...S.bridge, 0.1)), [], ...Z.bridge, { e: 0.28, grey: [0.5, 0.7, 0.8] })) bag.add('blasted', g);
+  for (const g of plate(box(S.pushX, ...S.push, 0.35), [], Z.bridge[1] - 0.2, Z.push, { e: 0.14, grey: [0.5, 0.7, 0.95] })) bag.add('blasted', g);
 }
 
 /** The frame: the 6 o'clock half ends in it. Its window is narrow where the catches hold it. */
@@ -192,8 +195,8 @@ function addFrame(bag) {
   for (const k of [-1, 1]) {
     const x = [k * HIDE, k * BRACELET.widthClasp / 2].sort((q, r) => q - r), neck = [[s0 - 0.9, Z.pin + 1.05], [s0 - 0.2, Z.frame[1] - 0.45], [s0 + 0.5, Z.frame[1]], [s0 + 2.4, Z.frame[1]], [s0 + 2.4, Z.pin - 0.3], [s0 + 1, Z.pin - 0.9], [s0, Z.pin]];
     for (const g of bar(neck, ...x, { grey: 0.95 })) bag.add('brushed', g);
-    for (const [ds, d] of [[-0.35, Z.pin - 0.25], [0.55, Z.pin + 0.75]]) bag.add('satin', turned([[0, 0.012, 0.25], [0.3, 0.012, 0.25]], at(k * BRACELET.widthClasp / 2, s0 + ds, d), k, { segs: 16 }));
-    bag.add('satin', turned([[0, 0.012, 0.8], [0.42, 0.012, 0.8], [0.5, 0.012, 0.3]], at(k * X, S.hinge, mix(...Z.frame, 0.5)), k, { segs: 20 }));
+    for (const [ds, d] of [[-0.35, Z.pin - 0.25], [0.55, Z.pin + 0.75]]) bag.add('blasted', turned([[0, 0.012, 0.25], [0.3, 0.012, 0.25]], at(k * BRACELET.widthClasp / 2, s0 + ds, d), k, { segs: 16 }));
+    bag.add('blasted', turned([[0, 0.012, 0.8], [0.42, 0.012, 0.8], [0.5, 0.012, 0.3]], at(k * X, S.hinge, mix(...Z.frame, 0.5)), k, { segs: 20 }));
   }
 }
 
@@ -201,17 +204,17 @@ function addFrame(bag) {
 function addBlade(bag) {
   const x = S.bladeX, [d0, d1] = Z.blade, b = S.window[0] + 0.7, e = S.hinge - 0.1, thin = d0 + 0.5, neck = 1.15;
   const outline = roundPoly([[-neck, CLASP.button, 0], [neck, CLASP.button, 0], [neck, b, 0.3], [x, b, 0.3], [x, e, 0], [-x, e, 0], [-x, b, 0.3], [-neck, b, 0.3]], 0, 5);
-  for (const g of plate(outline, [], d0, thin, { e: 0.08, grey: [0.5, 0.6, 0.75] })) bag.add('brushed', g);
-  for (const [p, q] of [[b + 1.6, S.window[1] - 0.45], [S.small[0] + 0.45, e]]) for (const g of plate(box(x, p, q, 0.05), [], thin - 0.1, d1, { e: 0.12, grey: [0.5, 0.75, 1] })) bag.add('brushed', g);
-  const tube = (s, d, r, w, g) => { for (const q of bar(round(s, d, r, 0, 2 * Math.PI, 20).slice(0, -1), -w, w, { e: 0.08, grey: g })) bag.add('satin', q); };
+  for (const g of plate(outline, [], d0, thin, { e: 0.08, grey: [0.5, 0.6, 0.75] })) bag.add('blasted', g);
+  for (const [p, q] of [[b + 1.6, S.window[1] - 0.45], [S.small[0] + 0.45, e]]) for (const g of plate(box(x, p, q, 0.05), [], thin - 0.1, d1, { e: 0.12, grey: [0.5, 0.75, 1] })) bag.add('blasted', g);
+  const tube = (s, d, r, w, g) => { for (const q of bar(round(s, d, r, 0, 2 * Math.PI, 20).slice(0, -1), -w, w, { e: 0.08, grey: g })) bag.add('blasted', q); };
   tube(S.hinge, mix(...Z.frame, 0.5), 0.62, S.windowX + 0.2, 0.85);
   tube(CLASP.button, d0 + 0.2, 0.55, 2.6, 0.7);
   for (const k of [-1, 1]) {
     const c = at(k * 2.55, CLASP.button, S.screwD);
-    bag.add('satin', turned([[1.18, IN - 2.4, 0.6], [1.18, 0, 0.6]], c, k, { segs: 28 }));
-    bag.add('satin', turned([[0, 0, 0.5], [1.18, 0, 0.6]], c, -k, { segs: 28 }));
+    bag.add('blasted', turned([[1.18, IN - 2.4, 0.6], [1.18, 0, 0.6]], c, k, { segs: 28 }));
+    bag.add('blasted', turned([[0, 0, 0.5], [1.18, 0, 0.6]], c, -k, { segs: 28 }));
     const q = [k * 1.4, k * 2.65].sort((m, n) => m - n), s = CLASP.button;
-    for (const g of bar([[s - 0.75, S.screwD], [s + 0.75, S.screwD], [s + 0.75, 4.45], [s + 0.4, 4.75], [s - 0.75, 4.75]], ...q, { grey: 0.85 })) bag.add('satin', g);
+    for (const g of bar([[s - 0.75, S.screwD], [s + 0.75, S.screwD], [s + 0.75, 4.45], [s + 0.4, 4.75], [s - 0.75, 4.75]], ...q, { grey: 0.85 })) bag.add('blasted', g);
   }
 }
 
@@ -221,14 +224,16 @@ export function buildClasp({ M, F = {}, report = {} }) {
   addCover(bag); addSlide(bag); addBridge(bag); addFrame(bag); addBlade(bag);
 
   const group = new THREE.Group(), body = new THREE.Group();
-  const satin = M.satin.clone();   // the insides are blasted, not brushed; a copy, because these are shaded by vertex colour
-  satin.vertexColors = true;
-  body.add(bag.mesh('brushed', M.brushedAO, 'clasp'), bag.mesh('satin', satin, 'clasp, inside'), bag.mesh('polished', F.pad || M.polishedAO, 'push buttons'));
+  // The insides are bead blasted on every photograph: matt, no grain. Polished steel made rough, and a copy, not the shared one.
+  const blasted = (F.pad || M.polishedAO).clone();
+  blasted.envMap = null; blasted.roughness = 0.42; blasted.vertexColors = true;
+  if (M.polished && M.polished.color) blasted.color.copy(M.polished.color);
+  body.add(bag.mesh('brushed', M.brushedAO, 'clasp'), bag.mesh('blasted', blasted, 'clasp, inside'), bag.mesh('polished', F.pad || M.polishedAO, 'push buttons'));
   body.applyMatrix4(place({ a: band.clasp.b, b: band.clasp.a, th: band.clasp.th + Math.PI, half: 1 }));
   group.name = 'clasp';
   group.add(body);
   selfCheck(band, report);
-  return { group, dispose: () => satin.dispose() };
+  return { group, dispose: () => blasted.dispose() };
 }
 
 /** The clasp must meet the two pins of the loop, and the band must clear the cover it runs under. */

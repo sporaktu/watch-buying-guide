@@ -46,7 +46,7 @@ const AXIS = 15.9 * DEG;
 const INDEX = [-4.9, 6.35];                    // the screw that sets the regulator
 
 const STRIPE = 2.05, STRIPE_AT = 0.1;          // the stripes of the rotor's disc: width, and where one edge lies
-const GOLD = 0xd8b06c;                         // the rotor's gold, lighter than it looks: the shaded room takes some away
+const GOLD = 0xe2ba84;                         // the rotor's gold: hue from a photograph of this watch, lighter because the room takes some away
 const AMPLITUDE = 2.4;                         // the balance swings about 137 degrees either side of rest
 
 const mesh = (g, m, name) => { const o = new THREE.Mesh(g, m); o.name = name; o.receiveShadow = true; return o; };
@@ -245,19 +245,19 @@ export function buildMovement({ M, F: W, frozen, report }) {
   const metal = (color, roughness) => new THREE.MeshPhysicalMaterial({ color, metalness: 1, roughness });
   const mats = {
     // the fine lines on the outer bridges run at a steady 37 degrees to the circle, eight to the millimetre (measured)
-    spiral: F.snail({ arms: 314, twist: 6.65, dish: 0.16, color: 0xd6d4d3, roughness: 0.3 }),
-    rays: F.sunburst({ rays: 260, relief: 0.16, tone: 0.2, color: 0xdad8d7, roughness: 0.28 }),
-    cock: F.brushed({ angle: 118 * DEG, fine: 0.1, relief: 0.12, tone: 0.16, color: 0xd8d6d5, roughness: 0.3 }),
-    frost: blasted(0xa7a3a1, 0.5), well: blasted(0x9d9997, 0.52), pallet: blasted(0x6d6766, 0.5, 0.2), bed: metal(0xbdbab8, 0.34),
+    spiral: F.snail({ arms: 314, twist: 6.65, dish: 0.3, tone: 0.2, color: 0xcfcccb, roughness: 0.3 }),
+    rays: F.sunburst({ rays: 280, relief: 0.32, tone: 0.42, color: 0xd6d3d2, roughness: 0.28 }),
+    cock: F.brushed({ angle: 118 * DEG, fine: 0.075, relief: 0.26, tone: 0.42, color: 0xcfccca, roughness: 0.3 }),
+    frost: blasted(0x98938f, 0.52, 0.09), well: blasted(0x7f7a77, 0.55, 0.09), pallet: blasted(0x5f5957, 0.5, 0.14), bed: metal(0xbdbab8, 0.34),
     steel: F.grain({ ownCentre: true, color: 0xc4c2c0, roughness: 0.26 }), dark: F.grain({ ownCentre: true, color: 0x7d7672, roughness: 0.3 }),
-    regulator: metal(0x8f8a88, 0.16), setting: metal(0xd9d6cc, 0.2), polished: F.polished, slot: metal(0x8f8a84, 0.4),
-    blued: new THREE.MeshPhysicalMaterial({ color: 0x1f3f7c, metalness: 1, roughness: 0.16, clearcoat: 0.5, clearcoatRoughness: 0.08 }),
-    gold: metal(0xe0b45c, 0.16), gilt: F.grain({ ownCentre: true, color: 0xd9ac55, roughness: 0.32 }), copper: metal(0xb77b5c, 0.3), brass: metal(0x8a5f2c, 0.4),
+    regulator: metal(0x8f8a88, 0.16), setting: F.grain({ ownCentre: true, fine: 0.03, color: 0xe0dccf, roughness: 0.24 }), polished: F.polished, slot: metal(0x8f8a84, 0.4),
+    blued: new THREE.MeshPhysicalMaterial({ color: 0x1b2c4e, metalness: 1, roughness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.1 }),
+    gold: metal(0xe3b868, 0.27), gilt: F.grain({ ownCentre: true, color: 0xd9ac55, roughness: 0.32 }), copper: metal(0xb77b5c, 0.3), brass: metal(0x5d3f20, 0.45),
     ruby: F.ruby.clone(), shadow: F.shadow, mark: metal(0x7a7573, 0.5),
   };
-  mats.ruby.color.set(0xa30a4a); mats.ruby.emissive.set(0x5c0630);
+  mats.ruby.color.set(0x7c0b3f); mats.ruby.emissive.set(0x3d0424);   // the photographs show a deep purplish pink
   const still = Object.fromEntries(Object.keys(mats).map(k => [k, []]));
-  const CENTRED = new Set(['steel', 'dark', 'gilt']);
+  const CENTRED = new Set(['steel', 'dark', 'gilt', 'setting']);
   const lay = (g, key, c = [0, 0]) => { still[key].push(CENTRED.has(key) ? centred(loose(g), c) : g); };
   /** A flat part: its face in one finish, its walls and bevels polished. */
   const put = (outline, h0, h1, key, { holes = [], bevel = 0.05, holeBevel, edge = 'polished', c } = {}) => {
@@ -272,9 +272,9 @@ export function buildMovement({ M, F: W, frozen, report }) {
     put(hole(p, r + rim, 40), h1 - 0.35, h1 - 0.045, 'steel', { holes: [hole(p, r + 0.035, 36)], bevel: 0.03, c: p });
     lay(flat(hole(p, r + 0.06, 32), h1 - 0.2), 'shadow');
   };
-  const pin = (p, r, h, key = 'polished', ring = 0) => {
+  const pin = (p, r, h, key = 'polished', ring = 0, dome = 0.07) => {   // dome below 0: a shallow dish
     const g = plate(hole(p, r, 22), { z0: h - 0.3, z1: h, bevel: r * 0.18 });
-    lay(domed(g.top, p, r, 0.25), key); lay(g.edge, 'polished');
+    lay(domed(g.top, p, r, dome), key); lay(g.edge, 'polished');
     if (ring) put(hole(p, r + ring, 28), h - 0.3, h - 0.02, 'shadow', { holes: [hole(p, r + 0.01, 24)], bevel: 0.02 });
   };
   const stone = (p, r, h) => { const j = jewel(p, r, h, { segs: 28 }); lay(j.stone, 'ruby'); lay(j.pivot, 'polished'); };
@@ -287,7 +287,7 @@ export function buildMovement({ M, F: W, frozen, report }) {
   const CAVE = [-3.9, 8.55];   // the opening in the well's floor, with brass at the bottom
   put(tidy(insetPoly(wellOutline(), -0.1)), WELL - 0.3, WELL, 'well', { holes: [hole(CAVE, 1.0, 40)], bevel: 0, holeBevel: 0.05 });
   lay(flat(hole(CAVE, 1.05, 32), WELL - 0.26), 'brass');
-  lay(flat(cutBy(hole(CAVE, 1.04, 40), [0.35, 0.94], 0.94 * 8.75 - 0.35 * 3.9), WELL - 0.2), 'shadow');
+  lay(flat(cutBy(hole(CAVE, 1.04, 40), [-0.5, 0.87], 0.87 * 9.0 + 0.5 * 4.3), WELL - 0.2), 'shadow');
   // the well's floor is cut in steps: their edges are the faint curves seen past the balance
   put([...eased([[-2.1, 11.2], [-2.35, 10.5], [-2.55, 9.8], [-2.72, 9], [-2.85, 8]], 1), [-2.85, 5], ...arcC(5.5, -100, -20, B, 6)], WELL - 0.2, WELL + 0.14, 'well', { holes: [hole(CAVE, 1.02, 40)], bevel: 0.05 });
   put([...arcC(5.55, 62, 118, B, 6), ...arcC(4.4, 118, 62, B, 6)].map(p => [p[0] + 0.55, p[1] - 0.1]), WELL - 0.2, WELL + 0.5, 'well', { bevel: 0.06 });
@@ -322,7 +322,7 @@ export function buildMovement({ M, F: W, frozen, report }) {
   // ---- the train bridge, whose striped edge shows round the right of the self-winding bridge
   put(tidy([[6.85, 7.75], [8.85, 5.6], ...arcC(BAND_OUT, 59, 156.5), [1.45, -7.0], [1.2, -4], [3, 0], [4.6, 3.9], [5.6, 4.9], [6.15, 5.62], [6.38, 6.2]]), PLATE - 0.3, BRIDGE, 'spiral');
   fix([7.35, 5.9], 0.6, BRIDGE + 0.14, 48, 'blued', 0.18);
-  pin([8.33, 4.13], 0.46, BRIDGE + 0.014, 'bed');
+  pin([8.33, 4.13], 0.46, BRIDGE + 0.014, 'bed', 0, -0.2);
   stone([4.1, -6.9], 0.5, BRIDGE + 0.02);
   pin([6.2, -8.1], 0.25, BRIDGE + 0.015, 'slot', 0.035);
 
@@ -390,8 +390,8 @@ export function buildMovement({ M, F: W, frozen, report }) {
     put(block([2.18, 5.95], 0.55, 0.2, -78, 0.04), COCK - 0.3, h - 0.06, 'regulator', { bevel: 0.03 });   // the regulator's pins
     // the setting: a turned steel cup, a gilt lyre spring across it, the cap jewel in the middle
     const f = h + 0.03;
-    put(hole(B, 1.69, 72), COCK - 0.1, f, 'setting', { holes: [hole(B, 1.05, 56)], bevel: 0.09, holeBevel: 0.05 });
-    lay(flat(hole(B, 1.1, 48), f - 0.1), 'setting');
+    put(hole(B, 1.69, 72), COCK - 0.1, f, 'setting', { holes: [hole(B, 1.05, 56)], bevel: 0.09, holeBevel: 0.05, c: B });
+    lay(flat(hole(B, 1.1, 48), f - 0.1), 'setting', B);
     const lyre = [], ARM = 107 * DEG;
     for (let k = 0; k < 96; k++) {   // round the stone, drawn in at the two sides between its arms
       const a = TAU * k / 96, away = Math.abs(Math.sin(a - ARM));
@@ -400,7 +400,7 @@ export function buildMovement({ M, F: W, frozen, report }) {
     put(lyre, f - 0.06, f + 0.04, 'gold', { holes: [hole(B, 0.6, 40)], bevel: 0.05, holeBevel: 0.03 });
     for (const s of [0, Math.PI]) {
       const d = at(1, ARM + s), q = (r, w) => [B[0] + d[0] * r - d[1] * w, B[1] + d[1] * r + d[0] * w];
-      put([q(0.78, -0.2), q(1.12, -0.15), q(1.44, -0.27), q(1.44, 0.27), q(1.12, 0.15), q(0.78, 0.2)], f - 0.03, f + 0.035, s ? 'gold' : 'setting', { bevel: 0.03 });
+      put([q(0.78, -0.24), q(1.5, -0.22), q(1.54, 0), q(1.5, 0.22), q(0.78, 0.24)], f - 0.03, f + 0.035, 'gold', { bevel: 0.04 });
     }
     stone(B, 0.6, f + 0.05);
   }
@@ -488,9 +488,9 @@ export function buildMovement({ M, F: W, frozen, report }) {
   // ---- the rotor
   const rotor = new THREE.Group();
   rotor.name = 'rotor';
-  const striped = F.brushed({ angle: 107 * DEG, fine: 0.045, relief: 0.1, tone: 0.2, color: GOLD, roughness: 0.36 });
-  const sunray = F.sunburst({ rays: 900, relief: 0.1, tone: 0.2, color: GOLD, roughness: 0.3 });
-  const goldEdge = metal(GOLD, 0.2);
+  const striped = F.brushed({ angle: 106 * DEG, fine: 0.03, relief: 0.14, tone: 0.3, color: GOLD, roughness: 0.4 });
+  const sunray = F.sunburst({ rays: 1100, relief: 0.14, tone: 0.3, color: GOLD, roughness: 0.36 });
+  const goldEdge = metal(GOLD, 0.28);
   // the script is black lacquer standing in a cut; its rounded edge catches a line of light, as in the photographs
   const lacquer = W.black.clone();
   lacquer.roughness = 0.2; lacquer.clearcoat = 0.7; lacquer.clearcoatRoughness = 0.08;

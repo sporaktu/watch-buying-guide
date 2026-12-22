@@ -67,11 +67,12 @@ Work stopped twice: a restart of the computer on 21 December, and a pause for he
 
 | Part | Material | Colour | Strength | Source |
 |---|---|---|---|---|
-| The 12 hour indices, the short one at 3 among them | `F.lume` | `#35e08c` | 0.9 | the maker's night picture; a night photograph |
-| Hour hand, minute hand, the diamond of the seconds hand | `F.lume` | `#35e08c` | 0.9 | the same |
-| Bezel triangle | `F.lume` | `#35e08c` | 0.9 | the same |
+| The 12 hour indices, the short one at 3 among them | `F.lume` | `#26e08a` | 0.3 | the maker's night picture; a night photograph |
+| Hour hand, minute hand, the diamond of the seconds hand | `F.lume` | `#26e08a` | 0.3 | the same |
+| Bezel triangle | `F.lume` | `#26e08a` | 0.3 | the same |
 
 Nothing else glows: not the bezel's numerals and ticks, the print, or the day and date.
+At strength 0.9 the green clipped to turquoise on the page; 0.3 draws it green, as both night pictures show it.
 
 ## Straps
 
