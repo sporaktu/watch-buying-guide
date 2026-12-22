@@ -112,6 +112,7 @@ window.WBMWatches = [
   { face: 'Blue sunray, lightning seconds hand', id: 'horage-decaflux', name: 'Horage DecaFlux', builtBy: 'Claude Opus 5.6' },
   { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue grooved dial, four-bolt bezel', id: 'timex-q-marbella-blue', name: 'Timex Q Marbella Blue', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver sunray, tall 1960s numerals', id: 'timex-marlin', name: 'Timex Marlin Hand-Wound', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunray, big round plots', id: 'seiko-5-srpd', name: 'Seiko 5 Sports SRPD', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
