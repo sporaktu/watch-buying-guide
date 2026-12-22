@@ -75,6 +75,7 @@ window.WBMWatches = [
   { face: 'Rippled deep blue, faceted batons', id: 'gs-lake-suwa', name: 'Grand Seiko Lake Suwa', builtBy: 'Claude Opus 5.6' },
   { face: 'White opaline, yellow 24-hour hand', id: 'black-bay-pro-opaline', name: 'Tudor Black Bay Pro', builtBy: 'Claude Opus 5.6' },
   { face: 'Bright green dial, toothed bezel', id: 'oris-propilot-x-kermit', name: 'Oris ProPilot X Kermit Edition', builtBy: 'Claude Opus 5.6' },
+  { face: 'White marine dial, small seconds', id: 'stowa-marine-41', name: 'Stowa Marine Original 41', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
   w.written = w.name;   // the name as the row has it, which older links may still use
