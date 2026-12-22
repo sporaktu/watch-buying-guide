@@ -3,7 +3,7 @@
 //   the cover      two brushed rails and a raised centre panel between two grooves, polished flanks, its 12 o'clock end
 //                  cut on a slant; under that end the two knuckles that hold the last pin of the 12 o'clock half
 //   the end piece  the same section with a low step round the other pin and a rounded nose; in its middle the catch: a
-//                  polished lip, a brushed plate and the raised shield, whose point reaches over the cover's end
+//                  polished lip and a brushed plate with the shield engraved in it, whose point reaches over the cover's end
 //   the inside     the T-fit's H-shaped block, the wide mirror blade (forked, engraved, with a window), the narrow
 //                  blade behind it, the fold's barrel. The fold lies under the last link, as on the side-on photograph.
 //
@@ -11,7 +11,7 @@
 // the 12 o'clock one (s = SPAN), o outward from the wrist. `lay` then puts it on band.js's curve; the end piece is
 // straight, so it lies on a chord of that curve. Seen from outside, x runs towards 9 o'clock (the watch's -X).
 import * as THREE from '../../vendor/three.module.js';
-import { BRUSH_TILE, extrude, gridGeo, insetPoly, lathe, merge, polyArea, roundPoly } from '../../kit/geo.js';
+import { BRUSH_TILE, extrude, gridGeo, insetPoly, lathe, merge, polyArea, rng, roundPoly } from '../../kit/geo.js';
 import { densify, piece, roundCorners, sideBright, sideHair } from '../../kit/link.js';
 import { placeLink } from '../../kit/knuckle.js';
 import { letters } from '../../kit/type.js';
@@ -40,7 +40,8 @@ export const CLASP = {
   low: 1.8,            // [R] ...and the height before it
   lipS0: 1.85, lipS1: 5.4, lipTop: 3.35,    // [R] the catch's lip
   catchS0: 5.6, catchS1: 9.8,               // [R] its plate
-  shieldH: 4.95, shieldTip: 11.55, shieldRise: 0.13,   // [R], rise [E]
+  cut: 0.15,           // [R] dark cut between the plate and the polished slope of the cover
+  engrave: 0.145,      // [R] width of the engraved line round the shield
   coverPin: 12.7,      // [R] pin through the cover's flanks
   hS0: 1.0, hS1: 8.7, hFace: -2.65,         // [R], from the rubber version's photograph
   wideO: [-2.55, -2.07], slimO: [-2.02, -1.62],  // [E] the two blades
@@ -138,9 +139,9 @@ function clip(poly, a, b, c) {
   return out;
 }
 
-/** A small flat plate drawn in plan with sunk fields: { face, rim, floors }. Too short along s to need bending inside. */
+/** A small flat plate drawn in plan with sunk fields: { face, rim, floors, edges (a darker border round each floor) }. Too short along s to need bending inside. */
 function badge(outer, fields, o0, o1, bevel, sink) {
-  const out = { face: [], rim: [], floors: [] }, ccw = (p) => (polyArea(p) < 0 ? p.slice().reverse() : p);
+  const out = { face: [], rim: [], floors: [], edges: [] }, ccw = (p) => (polyArea(p) < 0 ? p.slice().reverse() : p);
   const raw = (P, N, idx) => {
     const g = new THREE.BufferGeometry(), U = [];
     for (let i = 0; i < P.length; i += 3) U.push(P[i + 1] / BRUSH_TILE, P[i] / BRUSH_TILE);
@@ -156,13 +157,20 @@ function badge(outer, fields, o0, o1, bevel, sink) {
     }
     return raw(all.flatMap(p => [p[0], p[1], o]), all.flatMap(() => [0, 0, 1]), idx);
   };
-  // walls, each edge on its own so corners stay crisp
+  // walls, each edge on its own so corners stay crisp; along a curve the normals run on
   const wall = (A, a, B, b, k, inward) => {
     const P = [], N = [], idx = [], n = A.length;
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, dx = A[j][0] - A[i][0], dy = A[j][1] - A[i][1], l = Math.hypot(dx, dy) || 1, f = (inward ? -1 : 1) * Math.sqrt(1 - k * k), q = P.length / 3;
       P.push(A[i][0], A[i][1], a, A[j][0], A[j][1], a, B[j][0], B[j][1], b, B[i][0], B[i][1], b);
-      for (let t = 0; t < 4; t++) N.push(dy / l * f, -dx / l * f, k);
+      const turn = (m) => {
+        const a = A[m], b = A[(m + 1) % n], u = b[0] - a[0], v = b[1] - a[1], q2 = Math.hypot(u, v) || 1;
+        if ((u * dx + v * dy) / (q2 * l) < 0.85) return [dy / l * f, -dx / l * f, k];
+        const mx = dy / l + v / q2, my = -dx / l - u / q2, ml = Math.hypot(mx, my);
+        return [mx / ml * f, my / ml * f, k];
+      };
+      const n0 = turn((i + n - 1) % n), n1 = turn(j);
+      N.push(...n0, ...n1, ...n1, ...n0);
       idx.push(...(inward ? [q, q + 2, q + 1, q, q + 3, q + 2] : [q, q + 1, q + 2, q, q + 2, q + 3]));
     }
     return raw(P, N, idx);
@@ -170,29 +178,78 @@ function badge(outer, fields, o0, o1, bevel, sink) {
   const poly = ccw(outer), top = insetPoly(poly, bevel), hs = fields.map(ccw);
   out.rim.push(wall(poly, o0, poly, o1 - bevel, 0, false), wall(poly, o1 - bevel, top, o1, Math.SQRT1_2, false));
   out.face.push(cap(top, hs, o1));
-  for (const h of hs) { out.rim.push(grey(wall(h, o1 - sink, h, o1, 0, true), 0.5)); out.floors.push(grey(cap(h, [], o1 - sink), 0.3)); }
+  for (const h of hs) { out.rim.push(grey(wall(h, o1 - sink, h, o1, 0, true), 0.15)); out.edges.push(cap(h, [], o1 - sink)); out.floors.push(cap(insetPoly(h, 0.045), [], o1 - sink + 0.02)); }
   return out;
 }
 
-/** emblem.js's shield with a fuller, blunter foot, as both of the clasp's shields have it [R]. */
+/** emblem.js's shield with a fuller, blunter foot, as the blade's engraving has it [R]. */
 function crest(h, n, inset = 0) {
   const poly = shield(h, 0, 0, n, inset), xs = Math.max(...poly.filter(p => p[1] < 0).map(p => p[0]));
   return poly.map(([x, y]) => (y >= 0 ? [x, y] : [Math.sign(x) * xs * (1 - Math.pow(Math.max(0, 1 - Math.abs(x) / xs), 1.3)), y]));
 }
 
-/** The shield as it stands on the catch: emblem.js's outline with the two dips in its top edge, and its three fields. */
-function catchShield() {
-  const h = C.shieldH, cs = C.shieldTip - h / 2, raw = crest(h, 16), a = Math.max(...raw.map(p => p[0])), out = [];
-  raw.forEach((p, i) => {
-    out.push(p);
-    const q = raw[(i + 1) % raw.length];
-    if (Math.abs(p[1] - h / 2) < 1e-6 && Math.abs(q[1] - h / 2) < 1e-6) for (let k = 1; k < 16; k++) {
-      const t = (k % 8) / 8; out.push([a - 2 * a * k / 16, h / 2 - 0.36 * 4 * t * (1 - t)]);
-    }
+// The catch's shield, traced on the maker's bracelet picture (45.05 px/mm) [R]: [x, distance past the plate's straight
+// edge], one half of each line. The plate's outline runs out into the shield's point; the slope is cut to the same line.
+const POINT = [[1.62, 0], [1.52, 0.05], [1.4, 0.24], [1.17, 0.61], [0.98, 0.84], [0.8, 1.02], [0.62, 1.15], [0.43, 1.245], [0.22, 1.31], [0, 1.335]];
+const FOOT = [[1.29, -1.46], [1.32, -1.41], [1.3, -1.13], [1.2, -0.79], [1.055, -0.46], [0.9, -0.17], [0.72, 0.09], [0.54, 0.31], [0.35, 0.49], [0.17, 0.62], [0, 0.69]];
+
+/** A smooth line through a list of points (Catmull-Rom), n steps between two of them. */
+function through(pts, n = 3) {
+  const out = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [a, b, c, d] = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(pts.length - 1, i + 2)]];
+    for (let k = 0; k < n; k++) { const u = k / n; out.push([0, 1].map(j => 0.5 * (2 * b[j] + (c[j] - a[j]) * u + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u ** 3))); }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+const mirrored = (half) => half.concat(half.slice(0, -1).reverse().map(([x, s]) => [-x, s]));
+
+/** The catch plate in plan: { outline, line, fields }, and cutAt(x), where the cover's slope starts behind the cut. */
+function catchPlan(half) {
+  const e = C.catchS1, put = (poly) => poly.map(([x, s]) => [x, e + s]);
+  const point = through(POINT);
+  const outline = put([[half, C.catchS0 - e], [half, 0], ...mirrored(point), [-half, 0], [-half, C.catchS0 - e]]);
+  // the engraved line: up one side, along the two dips of the top edge, down the other side
+  const arcs = [];
+  for (let k = 0; k <= 20; k++) { const u = k / 20, v = 1 - u; arcs.push([1.8 * v * v + 2 * u * v * 0.92, -3.67 * v * v - 2 * u * v * 2.87 - 3.6 * u * u]); }
+  const mid = mirrored([[1.83, -0.99], [1.83, -2.3], [1.83, -3.6], ...arcs]), w = C.engrave / 2, L = [], R = [];
+  mid.forEach((p, i) => {
+    const a = mid[Math.max(0, i - 1)], b = mid[Math.min(mid.length - 1, i + 1)], u = [p[0] - a[0], p[1] - a[1]], v = [b[0] - p[0], b[1] - p[1]];
+    const lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1, m = [u[0] / lu + v[0] / lv, u[1] / lu + v[1] / lv], l = Math.hypot(...m) || 1, nx = -m[1] / l, ny = m[0] / l;
+    const q = u[0] || u[1] ? u : v, lq = Math.hypot(...q), k = w / Math.max(0.7, Math.abs((-q[1] * nx + q[0] * ny) / lq));
+    L.push([p[0] + nx * k, p[1] + ny * k]); R.push([p[0] - nx * k, p[1] - ny * k]);
   });
-  const inner = crest(h, 16, 0.55), y = h / 2, put = (poly) => poly.map(([x, v]) => [-x, cs - v]);
-  const fields = [clip(inner, 0, -1, y - 2.1), ...[1, -1].map(k => clip(clip(clip(inner, k, 0, -0.25), 0, 1, -(y - 1.72)), 0, -1, y - 0.85))];
-  return { outline: put(out), fields: fields.map(put) };
+  const cap = (p, from) => Array.from({ length: 7 }, (_, i) => { const a = from + Math.PI * (i + 1) / 8; return [p[0] + w * Math.cos(a), p[1] + w * Math.sin(a)]; });
+  const last = mid[mid.length - 1], ends = [cap(last, 0), cap(mid[0], 0)];
+  const join = (from, c) => (Math.hypot(from[0] - c[0][0], from[1] - c[0][1]) < Math.hypot(from[0] - c[6][0], from[1] - c[6][1]) ? c : c.slice().reverse());
+  const line = [...L, ...join(L[L.length - 1], ends[0]), ...R.slice().reverse(), ...join(R[0], ends[1])];
+  const top = []; for (let k = 0; k <= 8; k++) { const u = k / 8; top.push([0.25 + 1.1 * u, -2.84 + 0.07 * u + 0.07 * 4 * u * (1 - u)]); }
+  const window = roundPoly([...top.map(p => [...p, 0.04]), [1.33, -1.91, 0.05], [0.31, -1.91, 0.05]], 0.04, 3);
+  const fields = [mirrored(through(FOOT)), window, window.map(([x, s]) => [-x, s])];
+  // the cut keeps C.cut from the straight edge and widens a little towards the point, as in the picture [R]
+  const edge = point.map((p, i) => {
+    const a = point[Math.max(0, i - 1)], b = point[Math.min(point.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, g = C.cut + 0.13 * smooth(p[1] / 1.335);
+    return p[0] === 0 ? [0, p[1] + g] : [p[0] + (b[1] - a[1]) / l * g, p[1] - (b[0] - a[0]) / l * g];
+  }).sort((p, q) => p[0] - q[0]);
+  const cutAt = (x) => {
+    const v = Math.abs(x), i = edge.findIndex(p => p[0] >= v);
+    if (i < 0) return e + C.cut;
+    if (i === 0) return e + edge[0][1];
+    const [p, q] = [edge[i - 1], edge[i]];
+    return e + Math.max(C.cut, p[1] + (q[1] - p[1]) * (v - p[0]) / (q[0] - p[0] || 1));
+  };
+  return { outline, line: put(line), fields: fields.map(put), cutAt };
+}
+
+/** Fine grain for the blasted fields: a small tile of grey noise. */
+function blasted() {
+  const n = 128, d = new Uint8Array(n * n * 4), r = rng(58);
+  for (let i = 0; i < n * n; i++) { d[i * 4] = d[i * 4 + 1] = d[i * 4 + 2] = 205 + 50 * (r() + r() - 1); d[i * 4 + 3] = 255; }
+  const x = new THREE.DataTexture(d, n, n, THREE.RGBAFormat);
+  x.wrapS = x.wrapT = THREE.RepeatWrapping; x.repeat.set(BRUSH_TILE / 3, BRUSH_TILE / 3);
+  x.magFilter = THREE.LinearFilter; x.minFilter = THREE.LinearMipmapLinearFilter; x.generateMipmaps = true; x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true;
+  return x;
 }
 
 /** A round pin end lying flush in a flank, both sides. */
@@ -271,12 +328,22 @@ export async function buildClasp({ M, report }) {
   both('arc', 'brushed', true, k => mirror([[cs0, C.roof, 0.05], [slant(C.roof), C.roof, 0.05], [sOut - SUNK, C.top - SUNK, 0.07], [cs0 + SUNK, C.top - SUNK, 0.16]], CX + C.groove / 2, xp + LAP, k, HAIR, BUTT, { low: C.roof + 0.1, dim: 0.4 }));
   const tp = C.top + C.panel, pan = bar([[C.panelS0, C.roof, 0.05], [slant(C.roof), C.roof, 0.05], [slant(tp), tp, 0.1], [C.panelS0, tp, 0.12]], -CX + C.groove / 2, CX - C.groove / 2, { a: sideHair(0.09), b: sideHair(0.09), low: C.roof + 0.1, dim: 0.4, nTop: 2 });
   put('arc', 'brushed', true, pan.skin); put('arc', 'polished', true, pan.sides);
-  // the polished slope the shield's point hangs over
-  const notch = bar([[C.coverS0, 0.9, 0.05], [C.panelS0 + 0.4, 0.9, 0.05], [C.panelS0 + 0.4, 1.72, 0.05], [cs0 + 0.05, 1.98, 0.12]], -CX - 0.1, CX + 0.1, { nTop: 2 });
+  // the polished slope behind the catch: a slight cylinder, cut away to the line of the shield's point
+  const plan = catchPlan(CX - 0.05), s2 = C.panelS0 + 0.4, fall = (s) => { const u = (s - C.catchS1) / (s2 - C.catchS1); return 2.68 - 0.2 * u - 0.6 * u * u; };
+  const xs = []; for (let x = -1.95; x < 1.96; x += 0.075) xs.push(x);
+  const across = [-CX - 0.08, -3, ...xs, 3, CX + 0.08], NS = 14;
+  const slope = grey(gridGeo(across.length, NS + 1, (i, j, q) => { const s0 = plan.cutAt(across[i]), s = s0 + (s2 - s0) * j / NS; q[0] = across[i]; q[1] = s; q[2] = fall(s); }, (i, j, q) => { q[0] = j / NS; q[1] = across[i] / BRUSH_TILE; }), 1);
+  // its normals are those of the cylinder, whatever the edge does
+  { const p = slope.attributes.position, n = slope.attributes.normal; for (let i = 0; i < p.count; i++) { const s = p.getY(i), d = (fall(s + 0.01) - fall(s - 0.01)) / 0.02, l = Math.hypot(1, d); n.setXYZ(i, 0, -d / l, 1 / l); const g = 0.62 + 0.38 * smooth((s - C.catchS1) / 1.9); slope.attributes.color.setXYZ(i, g, g, g); } }
+  const slopeEdge = grey(gridGeo(across.length, 2, (i, j, q) => { const s = plan.cutAt(across[i]); q[0] = across[i]; q[1] = s; q[2] = j ? fall(s) : 1.5; }, (i, j, q) => { q[0] = across[i]; q[1] = j; }), 0.12);
+  put('chord', 'sheen', false, slope); put('chord', 'polished', false, slopeEdge);
+  dark('chord', C.catchS1 - 0.25, s2 - 0.2, 1.38, 1.62, -CX - 0.1, CX + 0.1);
+  const notch = bar(box(C.coverS0, s2, 0.9, 1.3, 0.05), -CX - 0.1, CX + 0.1, { nTop: 2 });
   put('arc', 'polished', false, notch.skin, notch.sides);
   for (const k of [1, -1]) dark('arc', C.panelS0 - 0.1, slant(2.2) - 0.25, 1.8, 2.4, Math.min(k * (CX - 0.2), k * (CX + 0.2)), Math.max(k * (CX - 0.2), k * (CX + 0.2)));
   // shadow behind the seam to the end piece, and behind the slot under the cover's slanted end
-  dark('arc', C.endS1 - 0.6, C.coverS0 + 0.5, -1.1, 2.3, -xp - 0.1, xp + 0.1);
+  dark('arc', C.endS1 - 0.6, C.coverS0 + 0.5, -1.1, 1.3, -xp - 0.1, xp + 0.1);
+  for (const k of [1, -1]) dark('arc', C.endS1 - 0.6, C.coverS0 + 0.5, 1.2, 2.3, Math.min(k * (CX + 0.1), k * (xp + 0.1)), Math.max(k * (CX + 0.1), k * (xp + 0.1)));
 
   // --- the end piece ---
   const nose = (r, top, under) => { const p = []; for (let i = 0; i <= 14; i++) { const a = -Math.PI / 2 - Math.PI * i / 14, c = Math.cos(a), q = Math.sin(a); p.push([r * c, q * (q > 0 ? top : under), 0]); } return p; };
@@ -291,12 +358,16 @@ export async function buildClasp({ M, report }) {
   put('chord', 'brushed', false, floor.skin); put('chord', 'polished', false, floor.sides);
 
   // --- the safety catch ---
-  const xc = CX - 0.05, lip = bar([[C.lipS0, 1.3, 0.2], [C.lipS1, 1.3, 0.1], [C.lipS1, 2.8, 0.25], [3.4, C.lipTop - 0.03, 3], [C.lipS0, C.lipTop, 0.6]], -xc, xc, { a: sideHair(0.14), b: sideHair(0.14), nTop: 8, crown: 0.04, sideGrey: 0.8, max: 0.6 });
-  put('chord', 'polished', true, lip.skin, lip.sides);
-  const catchTop = C.top + C.panel - 0.05, plate = bar(box(C.catchS0, C.catchS1, 1.3, catchTop, 0.1), -xc, xc, { a: sideHair(0.08), b: sideHair(0.08), nTop: 2 });
-  put('chord', 'brushed', true, plate.skin); put('chord', 'polished', true, plate.sides);
-  const sh = catchShield(), badgeGeo = badge(sh.outline, sh.fields, catchTop - 0.55, catchTop + C.shieldRise, 0.05, 0.11);
-  put('chord', 'brushed', true, badgeGeo.face, badgeGeo.floors); put('chord', 'polished', true, badgeGeo.rim);
+  const xc = CX - 0.05, back = [];      // the lip's back is one gentle curve from end to end
+  for (let i = 0; i <= 18; i++) { const s = C.lipS1 - (C.lipS1 - C.lipS0) * i / 18; back.push([s, C.lipTop - 0.34 * ((s - 3.1) / 2.3) ** 2, i === 0 ? 0.18 : i === 18 ? 0.18 : 0]); }
+  const lip = bar([[C.lipS0, 1.3, 0.2], [C.lipS1, 1.3, 0.1], ...back], -xc, xc, { a: sideHair(0.14), b: sideHair(0.14), nTop: 8, crown: 0.04, sideGrey: 0.8, max: 0.6 });
+  for (const g of lip.skin) { const p = g.attributes.position, c = g.attributes.color; for (let i = 0; i < p.count; i++) { const v = c.getX(i) * (0.62 + 0.38 * smooth((p.getY(i) - C.lipS0) / 2.8)); c.setXYZ(i, v, v, v); } }
+  put('chord', 'sheen', true, lip.skin); put('chord', 'polished', true, lip.sides);
+  const catchTop = C.top + C.panel - 0.05, body = bar(box(C.catchS0 + 0.03, C.catchS1 - 0.03, 1.3, catchTop - 0.4, 0.05), -xc + 0.03, xc - 0.03);
+  put('chord', 'polished', true, body.skin, body.sides);
+  const plate = badge(plan.outline, [plan.line, ...plan.fields], catchTop - 0.55, catchTop, 0.05, 0.1);
+  put('chord', 'brushed', true, plate.face); put('chord', 'polished', true, plate.rim);
+  put('chord', 'blast', false, plate.floors.map((g, i) => grey(g, i ? 1 : 0.22)), grey(plate.edges[0], 0.22), plate.edges.slice(1).map(g => grey(g, 0.4)));
 
   // --- the 12 o'clock end: the T-fit's carriage and its two knuckles round the last pin ---
   const rows = rowsAt(BAND.widthClasp), kn = [];
@@ -377,8 +448,14 @@ export async function buildClasp({ M, report }) {
   words.name = 'clasp, engraving';
   group.add(words);
 
+  const grain = blasted(), blast = new THREE.MeshStandardMaterial({ name: 'clasp, blasted steel', color: 0x8c8e91, metalness: 0.25, roughness: 0.85, map: grain, vertexColors: true });
+
+  // The lip and the slope are polished across a slight curve: softer than the flanks' mirror and shaded towards their low
+  // side, since the room's plain panels would leave them one flat tone.
+  const sheen = M.polishedAO.clone(); sheen.name = 'clasp, curved polish'; sheen.roughness = 0.26; sheen.envMapIntensity = 1.35 * M.polishedAO.envMapIntensity;
+
   // --- place it all, count it, check it ---
-  const mats = { brushed: M.brushedAO, polished: M.polishedAO, dark: M.dark }, sum = {};
+  const mats = { brushed: M.brushedAO, polished: M.polishedAO, dark: M.dark, blast, sheen }, sum = {};
   let tris = 0, casting = 0;
   const box3 = new THREE.Box3();
   for (const [key, geos] of Object.entries(bins)) {
@@ -408,5 +485,5 @@ export async function buildClasp({ M, report }) {
   if (Math.abs(box3.max.x - box3.min.x - BAND.claspWidth) > 0.25) warn(`it is ${(box3.max.x - box3.min.x).toFixed(2)} wide, not ${BAND.claspWidth}`);
   if (tris + casting > 110000) warn(`${tris + casting} triangles with the shadow pass, over 110,000`);
   report.clasp = { triangles: tris, withShadow: tris + casting, width: +(box3.max.x - box3.min.x).toFixed(2), roomAtLinks: +room.toFixed(3), y: [+box3.min.y.toFixed(2), +box3.max.y.toFixed(2)], z: [+box3.min.z.toFixed(2), +box3.max.z.toFixed(2)] };
-  return { group, dispose() { tex.dispose(); cut.dispose(); } };
+  return { group, dispose() { for (const d of [tex, cut, grain, blast, sheen]) d.dispose(); } };
 }
