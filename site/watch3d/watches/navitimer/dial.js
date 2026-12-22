@@ -421,7 +421,9 @@ export function buildDial({ M, renderer, report }) {
     const u = 1 - i / 10;
     climb.push([D.ringR0 + (D.ringR1 - D.ringR0) * u, D.ringZ0 + (D.ringZ1 - D.ringZ0) * Math.pow(u, 1.15)]);
   }
-  const ringMat = new THREE.MeshPhysicalMaterial({ map, aoMap: orm, roughness: 0.46, metalness: 0, clearcoat: 0.15, clearcoatRoughness: 0.25 });
+  // Little sheen: at 4 o'clock the ring climbs toward the main lamp, and at full strength its shine turned the black
+  // figures from 13 to 17 grey.
+  const ringMat = new THREE.MeshPhysicalMaterial({ map, aoMap: orm, roughness: 0.55, metalness: 0, specularIntensity: 0.25 });
   ringMat.shadowSide = THREE.DoubleSide;
   add(planarUV(lathe([climb], { segs: 288 }), HALF), ringMat, 'rotating scale', { cast: true });
   add(merge([
