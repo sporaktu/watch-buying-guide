@@ -12,7 +12,7 @@ export const FACES = {
   // The slate runs from about 72 (of 255) across the rays' dark quarter to about 135 in the bright wedges.
   slate: { sunray: '#6a6a6d', rayLight: '#8d9098', rayDark: '#25272b', accent: '#45aee0', seconds: 0x2f9fdc, frame: 0x8b8d93 },
   blue: { sunray: '#265380', rayLight: '#6790bb', rayDark: '#091f38', accent: RED, seconds: RED_HAND, frame: 0x6f8fbd },
-  chocolate: { sunray: '#6f4f40', rayLight: '#ab8470', rayDark: '#26170f', accent: RED, frame: 0xa27a64 },
+  chocolate: { sunray: '#725347', rayLight: '#ab8470', rayDark: '#26170f', accent: RED, frame: 0xa27a64 },
   black: { lacquer: '#18181a', accent: RED, frame: 0x4a4a4c },
 };
 
