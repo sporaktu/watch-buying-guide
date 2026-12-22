@@ -9,6 +9,15 @@
   ]
  },
  {
+  "id": 159,
+  "date": "2026-12-22",
+  "title": "How many watches there are, and Configure",
+  "notes": [
+   "The Watch list now says how many 3D watches there are to look at, and how many versions of them you can choose.",
+   "The Options button is now called Configure. It does the same thing: metal, bezel, bracelet and dial, for a watch sold in several versions."
+  ]
+ },
+ {
   "id": 151,
   "date": "2026-12-22",
   "title": "3D watches on phones and iPads",
