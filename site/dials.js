@@ -833,7 +833,10 @@
       ?? SHOWN.find(i => slug((LISTED.find(x => x.i === i) || {}).written) === slug(asked))   // a build's name from an older link
       ?? OFFERED.find(i => slug(listNameOf(i)) === slug(asked)) ?? null;   // a family's name: its first size
   let idx, pinned = get(LS, 'wbm-dial-pin');
-  const chosen = get(SS, 'wbm-dial-session');
+  // A build kept for the Benchmarks page is opened by its own address and is not the reader's choice for the visit: the home
+  // page would otherwise show it, flat, whenever the 3D watch does not open.
+  let chosen = get(SS, 'wbm-dial-session');
+  if (chosen !== null && !OFFERED.includes(chosen)) chosen = null;
   if (named !== null) idx = named;
   else if (asked !== null) idx = fresh();   // the address named a face not offered: a random one that is, still flat
   else if (chosen !== null) idx = chosen;
@@ -854,7 +857,7 @@
     if (pinBtn) { const on = pinned === i; pinBtn.setAttribute('aria-pressed', on); pinBtn.textContent = on ? 'Pinned' : 'Pin'; pinBtn.title = on ? 'Unpin this dial' : 'Keep this dial on every visit'; }
     if ((!first || asked !== null) && !onSharePath()) address({ dial: slug(D[i].n) });
   }
-  const choose = i => { set(SS, 'wbm-dial-session', i); show(i); };
+  const choose = i => { if (OFFERED.includes(i)) set(SS, 'wbm-dial-session', i); show(i); };
   // For other scripts (watch3d.js): choose a dial by its name, as the menu does for this visit, and ask which is showing.
   // pause(true) stops the dial drawing while something else covers it (its own loop, the 15-second step and the redraws
   // the lamp asks for); pause(false) draws it and starts again, as coming back into view does. address(changes) sets
