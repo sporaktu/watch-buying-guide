@@ -69,7 +69,7 @@ export async function buildDial({ M, F, frozen }) {
       const a = m * 6 * Math.PI / 180, bold = m % 5 === 0; x.lineWidth = bold ? 0.27 : 0.16; x.beginPath();
       x.moveTo(13.65 * Math.sin(a), 13.65 * Math.cos(a)); const r = bold ? 14.45 : 14.15; x.lineTo(r * Math.sin(a), r * Math.cos(a)); x.stroke();
     }
-    stroke(x, textRing('SWISS MADE', 0.42 - 0.075, SWISS_R, 180, { inward: true, wide: 1.45, width: 5.6 }), 0.078, '#fff');
+    stroke(x, textRing('SWISS MADE', 0.42 - 0.075, SWISS_R, 180, { inward: true, wide: 1.45, width: 5.6 }), 0.1, '#fff');
   }, M.maxAniso);
   const n = 240, P = [], U = [], idx = [];
   for (let i = 0; i <= n; i++) for (const r of [13.3, 14.6]) { const a = 2 * Math.PI * i / n, x = r * Math.cos(a), y = r * Math.sin(a); P.push(x, y, ringZ(r) + 0.006); U.push(0.5 + x / 2 / RING.half, 0.5 + y / 2 / RING.half); }
@@ -88,7 +88,7 @@ export async function buildDial({ M, F, frozen }) {
     if (day === shown) return; shown = day;
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = face; x.fillRect(0, 0, 512, 512); x.restore();
     const s = String(day), wide = s.length === 1 ? 1 : s.includes('1') ? 0.86 : 0.64;
-    stroke(x, textLine(s, 1.83, { face: 'date', wide, gap: s.length > 1 && !s.includes('1') ? 0.19 : 0.22 }).strokes, 0.17, blue);
+    stroke(x, textLine(s, 1.83, { face: 'date', wide, gap: s.length > 1 && !s.includes('1') ? 0.19 : 0.22 }).strokes, s.length === 1 ? 0.235 : 0.215, blue);
     x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(shade, 0, 0, 512, 512); x.restore(); figure.needsUpdate = true;
   };
   setDate(new Date().getDate());

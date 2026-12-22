@@ -15,15 +15,15 @@ import { plate } from '../../kit/finishes.js';
 import { D, backOutline } from './dims.js';
 import { textLine, textRing } from './letters.js';
 import { MARK } from './logo.js';
-import { buildMovement, domedScrew, join, strips } from './movement.js';
+import { buildMovement, calm, domedScrew, join, reaches, strips } from './movement.js';
 import { ring } from './movement-shapes.js';
 
 const FACE = -D.backPlateZ, RING = D.backRingZ.map(z => -z), GLASS = -D.backGlassZ;
 // NOT IN DIMS: the rise from the plate to the ring begins here (unrolled Monochrome 6: the bright band outside the ring)
 const RISE_R = 14.55;
-// NOT IN DIMS: the glass's inner face and thickness. The rotor's boss appears 0.43 above the plate in all three pictures; what
-// a flat sapphire lifts is 0.43 of its thickness, so the boss stands about level with the plate and the glass is thinner
-const GLASS_IN = 0.4, GLASS_R = 11.98;
+// The rotor's boss appears 0.43 above the plate in all three pictures; what a flat sapphire lifts is 0.43 of its thickness,
+// so the boss stands about level with the plate
+const GLASS_IN = -D.backGlassIn, GLASS_R = 11.98;
 const SLOTS = [[-1, 1, -33], [1, 1, -50], [-1, -1, -25], [1, -1, 42]];      // corner, and the slot's angle on Monochrome 6
 const SCREW_R = 0.88, SCREW_HOLE = 0.99, PIN_R = 0.33, PIN_HOLE = 0.5;      // [R]
 
@@ -44,16 +44,17 @@ function onCone(g) {
   return g;
 }
 
-/** Strokes as raised bars: flat polished tops, a hair domed, and sloping sides. half: half the top's width. */
+/** Strokes as raised bars: flat bright tops, a hair domed, and sloping sides. half: half the top's width. */
 function raised(lines, { half = 0.066, slope = 0.034, tall = 0.075 } = {}) {
   const P = [], N = [], U = [];
   const put = (q, n) => { const l = Math.hypot(...n); P.push(...q); N.push(n[0] / l, n[1] / l, n[2] / l); U.push(q[0], q[1]); };
   for (const l of lines) {
     const p = l.filter((q, i) => !i || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 1e-5), n = p.length, closed = Math.hypot(p[0][0] - p[n - 1][0], p[0][1] - p[n - 1][1]) < 1e-4;
     const dir = (i) => { const a = p[i], b = p[i + 1], d = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / d, (b[1] - a[1]) / d]; };
+    const [first, last] = closed ? [0, 0] : reaches(p, (half + slope) * 0.75, half + slope, 0.1);
     const node = p.map((q, i) => {
       const a = i ? dir(i - 1) : (closed ? dir(n - 2) : dir(0)), b = i < n - 1 ? dir(i) : (closed ? dir(0) : dir(n - 2)), m = [-(a[1] + b[1]), a[0] + b[0]], k = 2 / Math.max(0.5, m[0] ** 2 + m[1] ** 2);
-      const e = closed ? 0 : i === 0 ? -(half + slope) * 0.75 : i === n - 1 ? (half + slope) * 0.75 : 0, c = [q[0] + a[0] * e, q[1] + a[1] * e], w = Math.hypot(...m);
+      const e = closed ? 0 : i === 0 ? -first : i === n - 1 ? last : 0, c = [q[0] + a[0] * e, q[1] + a[1] * e], w = Math.hypot(...m);
       const o = (d, h) => [c[0] + m[0] * k * d, c[1] + m[1] * k * d, h];
       return { p: [o(half + slope, 0), o(half, tall), o(0, tall + 0.004), o(-half, tall), o(-half - slope, 0)], s: [m[0] / w, m[1] / w], a, c };
     });
@@ -102,19 +103,22 @@ function plateGeo() {
   const N = cols.length, ang = cols.map(([p]) => Math.atan2(p[1], p[0]));
   for (let j = 1; j < N; j++) while (ang[j] < ang[j - 1]) ang[j] += TAU;
   const turn = (j) => (j >= N ? ang[0] + TAU : ang[j]) / TAU * 13;
-  const face = gridGeo(8, N, (i, j, o) => { const p = cols[j][0], R = Math.hypot(...p), r = RISE_R + (R - RISE_R) * i / 7; o[0] = p[0] / R * r; o[1] = p[1] / R * r; o[2] = FACE; }, (i, j, o) => { const R = Math.hypot(...cols[j % N][0]); o[0] = turn(j); o[1] = (RISE_R + (R - RISE_R) * i / 7) / BRUSH_TILE; }, { closedJ: true });
-  const prof = [[1, -0.6], [1, FACE - 0.07], [0.72, FACE - 0.026], [0.36, FACE - 0.006], [-0.02, FACE + 0.0005]];
+  const from = RISE_R - 0.03;          // a little over the rise: the two are divided differently round the circle
+  const face = gridGeo(8, N, (i, j, o) => { const p = cols[j][0], R = Math.hypot(...p), r = from + (R - from) * i / 7; o[0] = p[0] / R * r; o[1] = p[1] / R * r; o[2] = FACE; }, (i, j, o) => { const R = Math.hypot(...cols[j % N][0]); o[0] = turn(j); o[1] = (from + (R - from) * i / 7) / BRUSH_TILE; }, { closedJ: true });
+  const prof = [[1, FACE - 0.07], [0.72, FACE - 0.026], [0.36, FACE - 0.006], [-0.02, FACE + 0.0005]];
   const edge = gridGeo(prof.length, N, (i, j, o) => { const [p, q] = cols[j], [t, z] = prof[i]; o[0] = p[0] + (q[0] - p[0]) * t; o[1] = p[1] + (q[1] - p[1]) * t; o[2] = z; }, (i, j, o) => { o[0] = turn(j); o[1] = i / 20; }, { closedJ: true, flip: true });
-  return { face, edge };
+  // the wall below the eased edge is dark: polished, it lit up inside the seam and drew a bright line where the watch has a black one
+  const wall = gridGeo(2, N, (i, j, o) => { const q = cols[j][1]; o[0] = q[0]; o[1] = q[1]; o[2] = i ? FACE - 0.07 : -0.6; }, (i, j, o) => { o[0] = turn(j); o[1] = i / 20; }, { closedJ: true, flip: true });
+  return { face, edge, wall };
 }
 
 export async function buildBack({ M, F, frozen, report }) {
   const group = new THREE.Group(); group.name = 'back'; group.rotation.y = Math.PI;
   const own = [], add = (geo, mat, name, { cast = false, receive = true } = {}) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = cast; m.receiveShadow = receive; group.add(m); own.push(geo); return m; };
-  const brushed = [], polished = [], gap = [], segs = 224, [z0, z1] = RING, rIn = D.backRingIn;
+  const brushed = [], polished = [], bright = [], gap = [], segs = 224, [z0, z1] = RING, rIn = D.backRingIn;
 
   // ---- the plate, and its hollow rise to the ring
-  const p = plateGeo(); brushed.push(p.face); polished.push(p.edge);
+  const p = plateGeo(); brushed.push(p.face); polished.push(p.edge); gap.push(p.wall);
   const rise = Array.from({ length: 7 }, (_, i) => { const a = Math.PI / 2 * i / 6; return [RISE_R - 0.36 * Math.sin(a), FACE + (z0 - FACE) * (1 - Math.cos(a))]; });
   brushed.push(lathe([rise], { segs })); polished.push(lathe([[[14.19, z0], [14.17, z0 + 0.012], [14.14, z0 + 0.005]]], { segs }));
   gap.push(lathe([[[14.15, z0 + 0.004], [14.11, z0 - 0.05], [D.backRingR - 0.01, z0 + 0.002]]], { segs }));
@@ -133,27 +137,31 @@ export async function buildBack({ M, F, frozen, report }) {
   const lines = words.flatMap(([t, mid, width, wide]) => textRing(t, CAP, R, 90 - mid, { wide, width }));
   lines.push(...textLine('ESSENCE', CAP, { wide: 1.16, width: 7.27 }).strokes.map(s => s.map(([x, y]) => [x + 0.02, y - 12.94])));      // this one stands on a straight line
   for (const r of [13.59, 13.22, 12.85]) lines.push(Array.from({ length: 15 }, (_, i) => { const t = i / 14, a = (148.7 - 5.7 * t) * DEG, q = r + 0.105 * Math.cos(Math.PI * (1.25 * t - 0.1)); return [q * Math.cos(a), q * Math.sin(a)]; }));     // the waves
-  polished.push(onCone(facing(raised(lines))));
+  bright.push(onCone(facing(raised(lines))));
   const k = 0.66, m = plate(roundPoly(MARK.map(([x, y, r]) => [x * k, y * k + R, r * k]), 0, 4), { z0: 0, z1: 0.075, bevel: 0.034 });
-  polished.push(onCone(m.top), onCone(m.edge));
-  const number = strips(textRing('0339.1.6613', 0.66, 15.8, 90 - 179.8, { wide: 1.02, width: 6.29 }), 0.085, FACE + 0.02);
+  bright.push(onCone(m.top), onCone(m.edge));
+  const number = strips(textRing('0339.1.6613', 0.66, 15.8, 90 - 179.8, { wide: 1.02, width: 6.29 }), 0.095, FACE + 0.02);
 
   // ---- screws and pins stand in dark rings
   for (const [x, y, deg] of SLOTS) {
-    const c = [x * D.backScrew, y * D.backScrew], q = [x * D.backPin, y * D.backPin], s = domedScrew(c, SCREW_R, FACE + 0.024, deg, { slot: 0.13, rise: 0.17, tall: 0.03 });
-    gap.push(plate(ring(SCREW_HOLE, c, 48), { z0: 0, z1: FACE + 0.02, bevel: 0 }).top, plate(ring(PIN_HOLE - 0.04, q, 36), { z0: 0, z1: FACE + 0.02, bevel: 0 }).top); polished.push(s.head); brushed.push(s.floor);
-    const pin = lathe([[[PIN_R, FACE + 0.02], [PIN_R - 0.02, FACE + 0.05], [PIN_R - 0.06, FACE + 0.065], [0, FACE + 0.075]], [[PIN_HOLE, FACE + 0.002], [PIN_HOLE - 0.03, FACE + 0.03], [PIN_HOLE - 0.075, FACE + 0.022]]], { segs: 36 });
-    pin.translate(q[0], q[1], 0); polished.push(pin);
+    const c = [x * D.backScrew, y * D.backScrew], q = [x * D.backPin, y * D.backPin], s = domedScrew(c, SCREW_R, FACE + 0.024, deg, { slot: 0.13, rise: 0.034, tall: 0.03 });      // nearly flat: 0.03 high in the middle
+    gap.push(plate(ring(SCREW_HOLE, c, 48), { z0: 0, z1: FACE + 0.02, bevel: 0 }).top, plate(ring(PIN_HOLE - 0.04, q, 36), { z0: 0, z1: FACE + 0.02, bevel: 0 }).top, s.floor); bright.push(s.head);
+    const pin = lathe([[[PIN_R, FACE + 0.02], [PIN_R - 0.012, FACE + 0.045], [PIN_R - 0.045, FACE + 0.055]], [[PIN_R - 0.045, FACE + 0.055], [0.15, FACE + 0.062], [0, FACE + 0.064]]], { segs: 36 });
+    const rim = lathe([[[PIN_HOLE, FACE + 0.002], [PIN_HOLE - 0.03, FACE + 0.012], [PIN_HOLE - 0.06, FACE + 0.021]]], { segs: 36 });
+    pin.translate(q[0], q[1], 0); rim.translate(q[0], q[1], 0); bright.push(pin); brushed.push(rim);
   }
 
   // ---- the movement; its polished edges and dark places go into the back's own meshes
-  const movement = buildMovement({ M, F, frozen, into: { polished, gap } });
+  const movement = buildMovement({ M, F, frozen, into: { polished, bright, gap } });
   group.add(movement.group);
 
   const pits = sand(); pits.anisotropy = M.maxAniso || 8; pits.repeat.set(0.7, 0.7);
   const matt = new THREE.MeshPhysicalMaterial({ color: 0xbfc0c1, metalness: 1, roughness: 0.5, normalMap: pits, normalScale: new THREE.Vector2(0.4, 0.4) });
-  const engraved = new THREE.MeshStandardMaterial({ color: 0xeef0f1, metalness: 0.35, roughness: 0.6 });
-  add(join(brushed), M.brushed, 'case back plate', { cast: true }); add(join(polished), M.polished, 'case back polished parts'); add(join(gap), F.gap, 'case back gaps', { receive: false });
+  const engraved = new THREE.MeshStandardMaterial({ color: 0xf6f8fa, metalness: 0, roughness: 0.6 });
+  // The small flat heads, pins and letters: a true mirror this size shows one dark corner of the room and goes black. This steel
+  // is a little softer, so that it gathers more of the room, and stays bright from every side.
+  const light = calm(new THREE.MeshPhysicalMaterial({ color: 0xe2e4e7, metalness: 1, roughness: 0.2 }), { gain: 1.35, knee: 0.5, room: 0.35 });
+  add(join(brushed), M.brushed, 'case back plate', { cast: true }); add(join(polished), M.polished, 'case back polished parts'); add(join(bright), light, 'case back bright heads and letters'); add(join(gap), F.gap, 'case back gaps', { receive: false });
   add(ground, matt, 'case back ring'); add(number, engraved, 'case back reference');
 
   // A flat pane mirrors the whole soft box behind the watch at once and hides what is under it: this one keeps less of it.
@@ -172,5 +180,5 @@ export async function buildBack({ M, F, frozen, report }) {
     if (box.min.z < -D.movementZ[1] || box.max.z > GLASS_IN - 0.1) report.warnings.push(`back: the movement runs from ${box.min.z.toFixed(2)} to ${box.max.z.toFixed(2)}, outside its room`);
     const w = outline(0).map(q => q[0]); if (Math.abs(Math.min(...w) + D.backPlateCut) > 0.01) report.warnings.push('back: the plate\'s straight cut is not on the crown\'s side');
   }
-  return { group, tick: (date, dt, camera) => movement.tick(date, dt, camera, group), dispose: () => { own.forEach(g => g.dispose()); glass.dispose(); matt.dispose(); engraved.dispose(); pits.dispose(); movement.dispose(); }, moving: movement.moving };
+  return { group, tick: (date, dt, camera) => movement.tick(date, dt, camera, group), dispose: () => { own.forEach(g => g.dispose()); glass.dispose(); matt.dispose(); engraved.dispose(); light.dispose(); pits.dispose(); movement.dispose(); }, moving: movement.moving };
 }

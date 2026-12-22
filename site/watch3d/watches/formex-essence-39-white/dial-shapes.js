@@ -47,12 +47,12 @@ function slotLine([x0, x1, y], q) {
   for (let i = 0; i <= ARC; i++) { const a = Math.PI / 2 + Math.PI * i / ARC; p.push([x0 + q * Math.cos(a), y + q * Math.sin(a)]); }
   return p;
 }
-/** How deep a slot is at t of its half width, 0 the middle: soft lips, steep sides, a round floor. */
-const depth = (t) => (t > 0.86 ? 0.16 * ((1 - t) / 0.14) ** 2 : 0.16 + 0.84 * (1 - (t / 0.86) ** 2.6) ** 0.62);
+/** How deep a slot is at t of its half width, 0 the middle: soft lips, steep sides, an all but flat floor. */
+const depth = (t) => (t > 0.86 ? 0.16 * ((1 - t) / 0.14) ** 2 : 0.16 + 0.84 * (1 - (t / 0.86) ** 5) ** 0.6);
 
 // ---- the date's recess: two slopes run down from left and right to the opening ----
 const RECESS = { top: -8.98, bottom: -11.75, a: 1.9, b: 2.145, r: 0.09 };       // NOT IN DIMS: [R] half widths above and below
-const WINDOW = { top: -9.06, bottom: -11.69, a: 0.84, b: 1.05, r: 0.16 };       // NOT IN DIMS: [R]
+const WINDOW = { top: -9.06, bottom: -11.69, a: 0.84, b: 1.05, r: 0.26 };       // NOT IN DIMS: [R]
 const LIP = 0.05, SINK = 0.4;    // NOT IN DIMS: [E] the slopes' depth at the outer edge, and from there down to the opening
 /** A trapezoid with rounded corners, anticlockwise from its lower right corner; every one has the same number of points. */
 function trapezoid({ top, bottom, a, b, r }, m = 12) {
@@ -86,11 +86,13 @@ export function plate() {
   const rim = Array.from({ length: 240 }, (_, i) => { const a = 2 * Math.PI * i / 240; return [PLATE_R * Math.cos(a), PLATE_R * Math.sin(a)]; });
   const rec = trapezoid(RECESS), win = trapezoid(WINDOW);
   flat.flat(rim, [...list.map(s => slotLine(s, h).reverse()), [...rec].reverse()], z);
-  const T = [1, 0.95, 0.9, 0.86, 0.82, 0.76, 0.66, 0.5, 0.28, 0];
+  const T = [1, 0.95, 0.9, 0.86, 0.83, 0.79, 0.74, 0.66, 0.5, 0.28, 0];
+  // two fine lines, one under each lip, and a floor nearly as light as the plate, as in the maker's macros; the upper line is the darker
+  const slotShade = (t, up) => 1 - 0.05 * Math.min(1, depth(t)) - (0.17 + 0.07 * up) * Math.exp(-(((t - 0.8) / 0.12) ** 2)) - 0.05 * Math.max(0, up);
   for (const s of list) {
     const lines = T.map(t => slotLine(s, h * t)), n = lines[0].length;
     sunk.push(gridGeo(T.length, n, (i, j, o) => { o[0] = lines[i][j][0]; o[1] = lines[i][j][1]; o[2] = z - D.grooveD * depth(T[i]); }, (i, j, o) => { const q = lines[i][j % n]; o[0] = q[0] / BRUSH_TILE; o[1] = q[1] / BRUSH_TILE; },
-      { closedJ: true, flip: true, color: (i, j, o) => { const up = (lines[i][j][1] - s[2]) / h, d = depth(T[i]); o[0] = o[1] = o[2] = 1 - d * (0.32 + 0.2 * Math.max(-0.8, Math.min(1, up * 1.4))); } }));
+      { closedJ: true, flip: true, color: (i, j, o) => { o[0] = o[1] = o[2] = T[i] > 0.97 ? 1 : slotShade(T[i], (lines[i][j][1] - s[2]) / h); } }));
   }
   const cut = new Faces(), n = rec.length, recess = [], NY = 40, NX = 10, H = RECESS.top - RECESS.bottom;
   const row = (i) => RECESS.top - H * (0.5 - 0.5 * Math.cos(Math.PI * i / NY));   // rows crowd at both ends, where the coves are
@@ -103,6 +105,8 @@ export function plate() {
     cut.face([[...a, z], [...b, z], [...b, z - sinkAt(...b)], [...a, z - sinkAt(...a)]], [-(b[1] - a[1]), b[0] - a[0], 0.02], a[1] > -9.3 && b[1] > -9.3 ? 0.74 : 0.94);
     cut.face([[...w0, z - LIP - SINK + 0.02], [...w1, z - LIP - SINK + 0.02], [...w1, D.dateDiscZ + 0.01], [...w0, D.dateDiscZ + 0.01]], [-(w1[1] - w0[1]), w1[0] - w0[0], 0.02], 0.62);
   }
+  // the window's corners are round: a sill fills what the straight slopes leave open there
+  for (let k = 0; k < 4; k++) { const o = [[WINDOW.b, WINDOW.bottom], [WINDOW.a, WINDOW.top], [-WINDOW.a, WINDOW.top], [-WINDOW.b, WINDOW.bottom]][k], zs = z - LIP - SINK + 0.02; for (let i = 0; i < 5; i++) cut.face([[...o, zs], [...win[k * 17 + i], zs], [...win[k * 17 + i + 1], zs]], [0, 0, 1], 0.76); }
   const top = flat.geometry(true), N = top.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 0, 1);   // slivers of no area would point anywhere
   return { flat: top, slots: sunk, recess: [cut.geometry(true), ...recess] };
 }

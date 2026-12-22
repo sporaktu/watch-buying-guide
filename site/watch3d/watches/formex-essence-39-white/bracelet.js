@@ -74,15 +74,15 @@ function endLink(S, B, line, failures) {
   const [cs, ch] = flat(END.midY, END.midZ), c1 = q - g, rt = REACH, nf = unit([0, END.midRise, 1]), zf = (y) => END.midZ + END.midRise * (END.midY - y);
   const soft = 0.12, k0 = Math.hypot(1, soft) - soft, face = (s) => { const len = c1 - rt - cs, t = Math.max(0, (c1 - rt - s) / len), r = Math.hypot(t, soft); return [BAND.up + (ch - BAND.up) * (r - soft) / k0, -(ch - BAND.up) * t / r / k0 / len]; };
   const low = outline(-1.45, c1, { up: BAND.up, down: BAND.down, lip: LIP, ru: END.barrel - 0.18 });
-  const top = Array.from({ length: 19 }, (_, i) => { const s = mix(cs + 0.09, c1 - rt, i / 18), [h, d] = face(s), l = Math.hypot(1, d); return { s, h, n: [-d / l, 1 / l], u: s, g: 1 }; });
+  const top = Array.from({ length: 19 }, (_, i) => { const s = mix(cs, c1 - rt, i / 18), [h, d] = face(s), l = Math.hypot(1, d); return { s, h, n: [-d / l, 1 / l], u: s, g: 1 }; });
   delete low.lip0; low.top = top;
   bar(S, B, low, { m: 1, a: -half, b: () => half, up: BAND.up, sides: false });
   const cols = Array.from({ length: 11 }, (_, i) => mix(-half + e, half - e, i / 10)), first = B.at(0, top[0].s, top[0].h), nt = B.dir(top[0].s, [0, ...top[0].n]);
-  S.grid('brush', 5, cols.length, (i, j) => { const x = cols[j], y = mix(yWall(x) + e, END.midY - 0.08, Math.min(1, i / 3)); return i < 4 ? W(x, y, zf(y), nf, [y, x], 1) : W(x, first[1], first[2], nt, [y, x], 1); });
+  S.grid('brush', 5, cols.length, (i, j) => { const x = cols[j], y = mix(yWall(x) + e, END.midY, Math.min(1, i / 3)); return i < 4 ? W(x, y, zf(y), nf, [y, x], 1) : W(x, first[1], first[2], nt, [y, x], 1); });
   S.grid('brush', cols.length, 4, (i, j) => { const x = cols[i], y = yWall(x), n = inward(x); return j ? W(x, y, zf(y) - [0, e, 0.4, 1.8][j], n, [y, x], [1, 0.4, 0.12, 0.07][j]) : W(x, y + e, zf(y + e), nf, [y, x], 1); });
   // its sides: lit where they stand over the shoulders, dark below
   const n2 = [nf[1] * T0[0] + nf[2] * T0[1], nf[1] * N0[0] + nf[2] * N0[1]];
-  const edge = [...[0, 0.5, 1].map(t => { const y = mix(yWall(half - e) + e, END.midY - 0.08, t), [s, h] = flat(y, zf(y)); return { s, h, n: n2 }; }), ...top, ...low.lip1.slice(1)];
+  const edge = [...[0, 0.5, 1].map(t => { const y = mix(yWall(half - e) + e, END.midY, t), [s, h] = flat(y, zf(y)); return { s, h, n: n2 }; }), ...top, ...low.lip1.slice(1)];
   const shade = (h, hs) => h > hs ? mix(0.55, 0.95, Math.min(1, (h - hs) / 0.7)) : mix(0.55, 0.07, smooth((hs - h) / 0.35));
   for (const m of [1, -1]) {
     S.grid('brush', edge.length, 7, (i, j) => {

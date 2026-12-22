@@ -98,7 +98,7 @@ export const PLATFORM = rounded([
   ...middleArc(-103.5, 59), [1.75, 5.8, 0.1], ...cockGap, [-1.35, 4.42, 0.15], [-Math.sqrt(p0 ** 2 - 4.42 ** 2), 4.42, 0.05],
   ...arcPts(p0, 180 - at(p0, 4.42) + 2, 180 + 50), ...arcPts(NOTCH_R, nA(-3.7, -4.95), nA(-1.75, -5.4), NOTCH, 8)]);
 /** Where the step round the middle runs, degrees. */
-export const SHELF_ARCS = [[-103.5, -31], [12, 24], [180 - at(p0, 4.42) + 1, 231]];
+export const SHELF_ARCS = [[-103.5, -31], [180 - at(SHELF[1], 4.42) + 0.5, 231]];
 export const CRESCENTS = [
   smooth([[2.3, 5.12], [2.62, 5.47], [3.35, 5.46], [4.15, 5.12], [4.85, 4.42], [5.22, 3.6], [5.3, 2.92], [5.1, 2.66], [4.82, 2.82], [4.2, 3.7], [3.42, 4.38], [2.62, 4.86]]),
   smooth([[5.58, 0.88], [5.82, 0.78], [6.16, 0.3], [6.4, -0.4], [6.32, -1.2], [5.98, -2.0], [5.5, -2.6], [5.1, -2.84], [5.12, -2.5], [5.42, -1.7], [5.52, -0.9], [5.48, 0.1]])];
@@ -119,7 +119,7 @@ export const RUBIES = { bridge: [[3.71, -3.51], 0.36, -0.32], reverser1: [[3.0, 
 /** Steel pins let in flush: place, radius, height. */
 export const PINS = [[[1.06, -5.22], 0.19, -0.33], [[6.2, 4.06], 0.28, -0.98], [[6.26, 1.96], 0.36, -0.98], [[6.88, -2.8], 0.29, -0.98]];
 /** Dark holes: place, radius, height of the face they are in. */
-export const HOLES = [[[7.15, -0.85], 0.27, -0.98], [[-4.12, 2.22], 0.2, -0.33], [[-6.8, -4.75], 0.3, -2.08]];
+export const HOLES = [[[7.15, -0.85], 0.27, -0.98], [[-4.0, 2.16], 0.2, -0.33], [[-6.8, -4.75], 0.3, -2.08]];
 
 // ---- the balance cock, its index and the shock setting
 const EDGE = 10.0;                            // the cock ends on this circle, the bridge opposite a hair further out
@@ -127,7 +127,7 @@ export const COCK = rounded([
   ...arcPts(1.8, 262, 420, BALANCE, 8), [0.28, 8.3, 0.1], [0.0, 8.62, 0.25], [-0.75, 8.55, 0.4], [-1.7, 8.24, 0.5], [-4.62, 8.2, 0.55], [-5.0, 8.66, 0.12],
   ...arcPts(EDGE, 120, 156), [-9.17, 3.96, 0.08], [-8.5, 3.96, 0.4], ...arcPts(0.98, 168, 20, [-7.44, 4.34], 12), [-6.2, 4.5, 0.12], [-1.9, 4.47, 0.2]]);
 /** The dark gap between the index's ring and the cock. */
-export const COCK_GAP = [...arcPts(2.08, 197, 262, BALANCE), ...arcPts(1.8, 262, 197, BALANCE)];
+export const COCK_GAP = [...arcPts(1.97, 197, 262, BALANCE), ...arcPts(1.8, 262, 197, BALANCE)];
 const tail = [[-1.95, 5.93], [-2.9, 5.92, 0.8], [-3.5, 5.72, 1.5], [-4.35, 5.44, 0.7], [-4.88, 5.62, 0.12], [-4.78, 5.85, 0.1]];
 /** The index: a ring round the shock setting with a forked tail that an eccentric screw moves. */
 export const INDEX = rounded([...arcPts(1.86, -162, 162, BALANCE, 6), ...tail.map(([x, y, r]) => [x, 12.8 - y, r]), ...arcPts(0.6, 100, -100, [-4.4, 6.4], 12), ...tail.slice().reverse()]);
@@ -161,4 +161,6 @@ export const PALLET = [rounded([[-2.55, 7.6], [-2.35, 8.7, 0.6], [-1.42, 9.33, 0
 export const BASE_HOLES = [[[-3.95, 8.42], 0.88]];      // a dark hole in the main plate
 /** The main plate's rim outside the bridges: it stands higher than the plate, but for the balance's well at 12. */
 export const RIM_PLATE = [EDGE + 0.12, 11.75, 118.5, 422];                // radii, from, to (degrees)
-export const RIM_HOLES = [[[9.5, 5.2], 0.95], [[-7.1, 8.62], 0.24], [[-10.95, 3.8], 0.36], [[-10.75, 2.9], 0.3]];
+/** The dark slit that shows at the right of the rim. */
+export const RIM_SLIT = [[9.58, 5.8], [9.54, 5.45], [9.62, 5.1], [9.85, 4.73], [10.23, 4.47], [10.1, 4.85], [9.85, 5.28]];
+export const RIM_HOLES = [[[-7.1, 8.62], 0.24], [[-10.95, 3.8], 0.36], [[-10.75, 2.9], 0.3]];

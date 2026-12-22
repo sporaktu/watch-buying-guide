@@ -15,7 +15,7 @@ export const D = {
   // --- lower case, plan. The flank is an arc about 3 o'clock, then a straight line to the lug's outer corner ---
   flankR: 26.6, flankTanY: 8.8,         // [R] arc radius, and where it runs into the straight
   lugCornerX: 13.8, lugCornerY: 20.8,   // [R] the lug's outer corner; from here the end runs straight to (lugGap, lugTipY)
-  gapWallR: 20.0,       // [R] between the lugs the case ends in this round wall, and the end link starts here
+  gapWallR: 19.35,      // [R] between the lugs the case ends in this round wall, just outside the bezel, and the end link starts here (maker's front, back view)
 
   // --- lower case, heights ---
   shoulderZ: 5.85, shoulderR: 19.0,     // [R] the brushed shoulder round the bezel (it runs on under the bezel) ...
@@ -46,7 +46,7 @@ export const D = {
   ringIn: 13.05, ringStepZ: 6.45,       // [R] the minute ring's inner edge stands this high
   ringOut: 15.05, ringOutZ: 6.95,       // [E] and rises to here at the bezel's inner wall
   tickR: 13.9,          // [R] middle of the minute ticks: the ruler for the whole dial
-  groovePitch: 1.366, grooveN: 9, grooveW: 0.36, grooveD: 0.12,   // [R] 19 grooves, one through the centre; depth [E]
+  groovePitch: 1.366, grooveN: 9, grooveW: 0.36, grooveD: 0.1,   // [R] 19 grooves, one through the centre; depth [E]
   markIn: 9.16, markOut: 12.88, markW: 1.18, markH: 0.45,   // [R] applied markers
   mark12: 0.64,         // [R] the two bars at 12 stand this far either side of the middle
   mark6In: 11.8,        // [R] the short marker under the date
@@ -68,8 +68,8 @@ export const D = {
   backSeam: 0.12,       // [R] the dark line round it: the plate ends half of it inside the outline, the case half outside
   backPlateZ: -0.15,    // [R] nearly flush with the flank's lower edge; the case's underside round it lies the same
   backRingZ: [-0.6, -1.15], backRingIn: 12.05,   // [R] the lettered ring is a cone from backRingR in to here
-  backGlassZ: -1.2, backGlassIn: 0.0,   // [E]
-  movementZ: [0.55, 5.0],               // [E] rotor to dial side: SW200-2 is 4.6 thick [P]
+  backGlassZ: -1.2, backGlassIn: -0.4,  // [E] the glass 0.8 thick: the rotor's boss appears 0.43 above the plate in three pictures
+  movementZ: [-0.17, 4.45],             // [E] rotor's boss, about level with the plate, to dial side: SW200-2 is 4.6 thick [P]
 };
 
 export const DEG = Math.PI / 180;
