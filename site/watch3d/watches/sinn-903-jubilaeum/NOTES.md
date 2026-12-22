@@ -103,13 +103,15 @@ The night colour was taken from Sinn's own night pictures.
 
 `about.light` is unchanged. Colours were set beside Sinn's pictures under both lights, the studio's and the display case's,
 with more weight on the display case's. The dial's median in front view is (57, 78, 113) in the studio light, against (56, 76, 109)
-in Sinn's studio picture. The titanium was set beside the site's steel
-GMT-Master II and its titanium Pelagos 39 in the same light: the steel reads bluer than grey, the titanium warmer.
+in Sinn's studio picture. The titanium was set beside the site's steel GMT-Master II and its titanium Pelagos 39 in the same
+light: the steel reads bluer than grey, the titanium warmer.
 
-In the studio light the titanium takes its reflections from `tent`, not from the kit's room, and `neutral` takes most of the
-key lamp's warm tint off the satin parts. Medians in front view, ours against Sinn's studio picture: see Checks. The display-case
-light puts its own room in place of the tent. There the polished titanium carries a `sparkle` strength of 2.4, so that a face
-turned away from every lamp stays dark grey and not black, and the satin one of 0.8.
+In the studio light the titanium takes its reflections from `tent`, not from the kit's room, and `neutral` takes most of the key
+lamp's warm tint off the satin parts. Medians in front view, ours against Sinn's studio picture: lugs towards 12 (214, 210, 205)
+and (243, 240, 235), lugs towards 6 (205, 201, 195) and (227, 224, 219), satin links (186, 182, 174) and (153, 145, 135), scale
+ring at 5 o'clock (249, 244, 235) and (242, 235, 227). The display-case light puts its own room in place of the tent. There the
+polished titanium carries a `sparkle` strength of 2.4, so that a face turned away from every lamp stays dark grey and not black,
+and the satin one of 0.8.
 
 ## Estimates
 
@@ -139,15 +141,15 @@ turned away from every lamp stays dark grey and not black, and the satin one of 
 
 ## Measures
 
-3,717 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 146 draw calls and
-16 textures; on the cordovan strap 473,450, 144 and 20.
+3,798 lines of code in 18 files. On the bracelet the stage counts 696,874 triangles with the shadow pass, 152 draw calls and
+17 textures; on the cordovan strap 473,450, 150 and 21.
 
 | Part | Triangles, without the shadow pass | Meshes |
 |---|---|---|
 | Case, crown, pushers | 33,972 | 11 |
 | Bezel, slide-rule ring, crystal | 71,390 | 24 |
 | Dial | 8,792 | 6 |
-| Hands | 5,561 | 20 |
+| Hands | 5,561 | 23 |
 | Movement | 51,246 | 30 |
 | Case back | 21,032 | 6 |
 | Bracelet | 175,592 | 6 |
