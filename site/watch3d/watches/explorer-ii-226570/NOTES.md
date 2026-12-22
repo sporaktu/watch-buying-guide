@@ -159,12 +159,28 @@ it is our picture within 0.2 mm. The bezel's slope makes the 24 look shorter fro
 model's 24 and 12 are 1.99 and 2.23 high, against 2.06 and 2.26 on the maker's picture. The height of the triangle at 12 was not measured: at this size its point runs into the coronet.
 
 Size: 765,121 triangles as the page counts them (shadow passes included), 95 draw calls, 22 textures; 766,867 to 768,067 and 97 when the minute
-hand passes under the lens. The code is 3,956 lines in 16 files. The watch showed 1.9 seconds after the page was opened,
+hand passes under the lens. The code is 3,956 lines in 16 files. The watch showed 2.0 seconds after the page was opened,
 on an RTX 5090.
 
 ## Checks run on the finished watch
 
-OPEN
+All on an RTX 5090 through ANGLE (OpenGL ES 3.2), window 1440 x 900 at scale 2, clock frozen at 10:08:30 unless said otherwise, night of 21 to 22 December 2026. The six views, the night, the console and the pointer test ran on the last merge of main (`18d7255a`). The other rows with pictures ran an hour earlier on the same code of this watch, before main's pull requests 82, 87 and 83 were merged in; of what this watch shares, those changed only `materials.js` in the kit, which gained a titanium material.
+
+| Check | Result |
+|---|---|
+| Strict six views and the preview by day, `tools/watch3d-shots.sh --scale 2` | exit 0, no warnings, 765,121 triangles, 95 draw calls |
+| The same with `--query night=1` | exit 0, no warnings, the same counts |
+| The same with `--query display=1`, and three more views | ten pictures, no warnings |
+| 19 close-ups from 30 to 190 mm | all exit 0, looked at beside the photographs |
+| Console, `tools/watch3d-console.mjs` | exit 0, no messages; the watch showed after 2.0 seconds |
+| A real pointer: drag, wheel, the six views, the night and light buttons | pass: every step changed the picture, no messages |
+| No frozen clock or date | at 23:38:29 local time all four hands and the date, 21, were right; the orange hand stood just before 24 |
+| GMT-Master II's six views | exit 0, 736,705 triangles and 253 draw calls, as before this work |
+| Flat dial with 3D on the way and with `&gl=0` | both pass, no messages |
+| `checkDims()` and the bracelet solver | pass; both were seen to fail on purpose |
+| `node tools/watch3d-loopcheck.mjs . explorer-ii-226570` | exit 0; exit 1 with the wrong number of links |
+| `node tools/data.mjs --check`, `node tools/embeds.mjs --check` | exit 0 |
+| `git diff origin/main` on `site/watch3d/kit`, `tools`, `site/watch3d.js`, `site/watch3d/flat.js` | empty |
 
 ## Not checked
 
