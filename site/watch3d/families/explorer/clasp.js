@@ -14,8 +14,8 @@
 //   the blades   the long one lies against the wrist, from the catch's end to a fold 10 mm past the last pin, along the links; it is
 //                plain, with a slot at the fold. The second lies inside it, back to the joint
 //
-// Two metals: no photograph of a 124273 at hand shows its clasp, so it is dressed as the Datejust's Rolesor clasp is
-// (site/watch3d/families/datejust/clasp.js): raised section of cover, catch and block and the coronet in polished gold, the rest steel.
+// Two metals: on the 124273 the raised section of cover, catch and block and the coronet are polished gold, the sides brushed steel.
+// [R] five photographs of its clasp (ref/cache/clasp, c1 to c5; G below is c3 and c5).
 //
 // Everything is drawn flat, in the clasp's own frame: x across, s along the bracelet toward 12, h outward from the line between
 // the two screws. bend() then lays it on one arc, on which s = +-SP, h = 0 are the two screws. The clasp's outside faces -Z, so
@@ -24,7 +24,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, arc, bevelPlate, insetPoly, roundPoly } from '../../kit/geo.js';
 import { densify, piece, roundCorners, sideBright, sideHair } from '../../kit/link.js';
-import { domed, plate } from '../../kit/finishes.js';
+import { plate } from '../../kit/finishes.js';
 import band from '../datejust/band.js';
 import { coronetShapes } from '../../watches/explorer-ii-226570/coronet.js';
 import { surface } from '../../watches/explorer-ii-226570/crown.js';
@@ -53,16 +53,17 @@ export default (size) => {
     bulge: 0.05,         // [E] the walls stand out this much in their middle...
     lean: [0.2, 0.1],    // ...and are shaded as if by this much more, up and down and along: truly flat, a wall is one flat tone
     // Along: the rails end 1.0 short of the screw and the catch is 10.7 long [R] A 11.0 to 11.4, a ruler 10.6. The cover runs from the
-    // joint to 1.5 past the pin, where the last link's bars come out of it; [R] 24 to 24.9 long, less where BAND.head leaves less room.
+    // joint to 1.95 past the pin and just covers the ends of the last link's outer bars (1.71 past it), as on B; [R] 24 to 24.9 long.
     catch: [1 - PIN, 11.7 - PIN],
-    cover: [11.98 - PIN, PIN + 1.5],
+    cover: [11.98 - PIN, PIN + 1.95],
     window: 5.8 - PIN,   // [R] A: the catch's window starts 5.9 from the joint
     windowGap: 0.13,
     blockOut: 1.05,      // [R] A: the block's middle stands out this far past the rails...
     blockRaise: 0.12,    // [E] ...and this much above the catch's raised section...
-    blockRoll: 0.36,     // [R] ...with a soft edge at the window, a bright or dark bar 0.5 wide on both pictures
+    blockRim: 0.06,      // [R] ...a fine line at its sides and its far end...
+    blockRoll: 0.16,     // [R] ...and a little more at the window
     scoop: { half: 0.92 * (ROW + 0.08), long: 0.56 * (ROW + 0.08), deep: 0.9 },   // [R] A: it takes nearly the whole raised section at the joint and is 2.6 long; [E] depth
-    coronet: { h: 5.3, w: 5.15, up: 0.42, relief: 0.6, ball: 0.47, prong: 0.52, slit: [0.3, 0.6, 0.05], foot: [1.02, 0.66], eye: [0.62, 0.27, 0.5] },   // [R] A and B; up: how far its foot runs out over the hollow
+    coronet: { h: 5.3, w: 5.15, up: 0.42, relief: 0.6, ball: 0.47, prong: 0.78, slit: [0.27, 0.61], bevel: 0.07, foot: [1.14, 0.7], eye: [0.76, 0.31, 0.54] },   // [R] A and B; up: how far its foot runs out over the hollow
     // heights [E]; widths follow the walls; lengths [R] Explorer II: end and fold past the pin, hinge before the screw
     blade: { wrist: -3.2, sheet: -2.62, rail: -1.95, railWide: -1.55, edge: 0.3, half: [LINK - 1.05, LINK - 0.25], inner: [LINK - 3.05, LINK - 2.25], end: PIN + 7.8, fold: PIN + 9.7, hinge: 2.6 - PIN },
   });
@@ -205,9 +206,9 @@ export default (size) => {
     return { top: cap(h1, 1), sides, floor: floor || rim ? cap(h0, -1) : null };
   }
 
-  const END_LOW = -1.3;   // [E] how far the cover's end wall comes down behind the last link's outer bars
+  const END_LOW = -1.3;   // [E] how far the dark wall in the cover's end comes down behind the last link's outer bars
   /** The cover, the catch and the block: lists of flat geometries by finish. centre: the raised section; gleam: its fine bright edges. */
-  function buildShells() {
+  function buildShells(gold) {
     const [a0, a1] = C.cover, [b0, b1] = C.catch, r = C.rollEnd, j = C.rollJoint, inBowl = (x) => Math.abs(x) < BOWL.half + 1e-9;
     const brushed = [], centre = [], edges = [], gleam = [], inside = [], dark = [];
     const lid = (...a) => { const [mid, ...strips] = lidTop(...a); centre.push(...mid); brushed.push(...strips.flat()); };
@@ -220,7 +221,7 @@ export default (size) => {
     const bowl = COLS.filter(q => inBowl(q.x)), beside = COLS.filter(q => !inBowl(q.x) && Math.abs(q.x) < BOWL.half + 0.21);
     gleam.push(surface([...bowl, ...beside].sort((p, q) => p.x - q.x).map((q) => {
       const on = inBowl(q.x), s0 = on ? Math.max(BOWL.line, bowlRim(q.x, -0.05)) : a0 + j, s1 = on ? Math.max(BOWL.line, bowlRim(q.x, 0.06)) : a0 + j;
-      return range(3, (t) => { const s = s0 + (s1 - s0) * t, k = 0.45 * (1 - t) + 0.05; return point(q.x, s, topAt(q.x) - bowlDepth(q.x, s0) * (1 - t) ** 1.5, unit([-k * q.x / BOWL.r, -k * (s - BOWL.at) / BOWL.r, 1])); });
+      return range(3, (t) => { const s = s0 + (s1 - s0) * t, k = 0.45 * (1 - t) + 0.05; return point(q.x, s, topAt(q.x) - bowlDepth(q.x, s0) * (1 - t) ** 1.5, unit([-k * q.x / BOWL.r, -k * (s - BOWL.at) / BOWL.r, 1]), gold ? 0.5 : 1); });   // gold on gold: the line has to be darker to show
     })));
     centre.push(surface(COLS.filter(q => inBowl(q.x)).map((q) => {
       const s1 = Math.max(bowlRim(q.x, -0.05), BOWL.line);
@@ -241,13 +242,17 @@ export default (size) => {
       edges.push(wallAlong(sidePath(sg, b0, b1, r, j).map(q => ({ ...q, joint: q.s > b0 + 3 })), C.low, full));
     }
     edges.push(wallAlong(endPath(-1, a0, j, x => topAt(x) - bowlDepth(x, a0 + j)), C.under, joint, 0.4, 1), wallAlong(endPath(1, b1, j), C.under, joint, 0.4, 1));
-    // the cover's cut end: open over the link's centre bar, whose round runs in under it, and closed behind its two outer bars
-    const open = rowsAt(BAND.widthClasp)[1].x1 + 0.09, col = COLS.map(q => q.x).filter(x => x > open)[0], cut12 = (k) => 0.3 + 0.7 * smooth(0.45, 0.85, k);
-    edges.push(wallAlong(endPath(1, a1, r, topAt, x => Math.abs(x) <= col + 1e-9), C.under, () => 0.95, 0.5, 2));
+    // the cover's cut end: open over the link's centre bar, whose round runs in under it, and just over the ends of its two outer bars
+    const open = rowsAt(BAND.widthClasp)[1].x1 + 0.09, col = COLS.map(q => q.x).filter(x => x > open)[0];
+    edges.push(wallAlong(endPath(1, a1, r), C.under, () => 0.95, 0.5, 2));
+    // behind the outer bars' ends, dark, so that nothing is seen past them into the cover
+    const back = PIN + 1.5;
     for (const sg of [-1, 1]) {
-      edges.push(wallAlong(endPath(1, a1, r, topAt, x => sg * x >= col - 1e-9), END_LOW, (q, k) => cut12(k), 0.5, 5));
-      dark.push(face(1, 1, (u, v) => [sg * col, a1 - 0.5 + 0.5 * u, END_LOW + (C.under - END_LOW) * v], [-sg, 0, 0]));
+      dark.push(face(1, 1, (u, v) => [sg * (col + (XI - col) * v), back, END_LOW + (C.under - END_LOW) * u], [0, 1, 0]));
+      dark.push(face(1, 1, (u, v) => [sg * col, back - 0.5 + 0.5 * u, END_LOW + (C.under - END_LOW) * v], [-sg, 0, 0]));
     }
+    // and in the joint, a wall inside each side, or the page shows through the gap from flank to flank
+    for (const sg of [-1, 1]) dark.push(face(1, 1, (u, v) => [sg * (C.half - 0.55), b1 - 0.3 + (a0 - b1 + 0.6) * u, C.low + 0.1 + (C.strip - C.fall - C.low - 0.35) * v], [sg, 0, 0]));
 
     inside.push(...hollow(a0 + 0.1, a1 - 0.1), lidUnder(a0 + 0.1, a1 - 0.1), ...hollow(C.window, b1 - 0.1), lidUnder(C.window, b1 - 0.1), ...hollow(b0 + 0.1, C.window));
     // the window's own walls, seen only as the dark line round the block
@@ -263,12 +268,16 @@ export default (size) => {
     const s1 = C.window - C.windowGap, w = XI - C.windowGap, side = C.bandHalf + 0.05, mid = C.strip + C.raise + C.blockRaise;
     const slope = (b) => { for (const g of [b.top, b.sides]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getZ(i) > 2.4) p.setZ(i, p.getZ(i) + stripAt(Math.abs(p.getX(i))) - C.strip); } return b; };
     for (const x of [[-w, -side], [side, w]]) { const b = slope(box(x, [b0 - 0.05, s1], [1.6, C.strip], 0.14)); brushed.push(b.top); edges.push(b.sides); }
-    { const b = box([-C.bandHalf, C.bandHalf], [b0 - C.blockOut, s1], [1.62, mid], C.blockRoll, { floor: true }); centre.push(b.top); gleam.push(b.sides); inside.push(b.floor); }
+    { const b = box([-C.bandHalf, C.bandHalf], [b0 - C.blockOut, s1], [1.62, mid], C.blockRoll, { floor: true });
+      // the roll at the window end is the wider: pressed together at the other three, the flat top drawn out to meet it
+      const e0 = b0 - C.blockOut, thin = (d, full) => (d < C.blockRoll + 1e-4 ? d * C.blockRim / C.blockRoll : C.blockRim + (d - C.blockRoll) * (full - C.blockRim) / (full - C.blockRoll));
+      for (const g of [b.top, b.sides, b.floor]) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setX(i, Math.sign(x) * (C.bandHalf - thin(C.bandHalf - Math.abs(x), C.bandHalf))); p.setY(i, e0 + thin(p.getY(i) - e0, s1 - e0)); } }
+      centre.push(b.top); gleam.push(b.sides); inside.push(b.floor); }
     return { brushed, centre, edges, gleam, inside, dark };
   }
 
   /**
-   * The coronet: a flat polished fan of five prongs with standing walls, five round balls, and an oval eye sunk in its foot. The
+   * The coronet: a polished fan of five prongs with standing walls, five round balls, and an oval eye sunk in its foot. The
    * balls stand where coronet.js has them; the prongs are stout bars of one width and the foot is rounder than on the
    * dial, as photographed. The foot runs out over the thumb hollow as the lip that lifts the catch: thicker, with an underside.
    */
@@ -280,28 +289,89 @@ export default (size) => {
       const m = [(a[0] + c[0]) / 2 - b[0], (a[1] + c[1]) / 2 - b[1]], t = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) / (2 * (m[0] ** 2 + m[1] ** 2));
       return [b[0] + m[0] * t, b[1] + m[1] * t];
     });
-    // the slits start as a hairline this share of the way from the eye to the balls, and open evenly: the prongs keep their width
-    const [fw, fd] = K.foot, [from, apart, hair] = K.slit, slitY = y0 + K.eye[2] + from * (balls[2][1] - y0 - K.eye[2]), slits = [1.5, 0.5, -0.5, -1.5].map(k => [k * apart, slitY - 0.03 * (Math.abs(k) - 0.5)]);
+    // the slits start in a point this share of the way from the eye to the balls, and open evenly: the prongs keep their width
+    const [fw, fd] = K.foot, [from, apart] = K.slit, slitY = y0 + K.eye[2] + from * (balls[2][1] - y0 - K.eye[2]), slits = [1.5, 0.5, -0.5, -1.5].map(k => [k * apart, slitY - 0.03 * (Math.abs(k) - 0.5)]);
     const body = range(16, t => [-fw * Math.cos(Math.PI * t), y0 + fd * (1 - Math.sin(Math.PI * t)), 0]);
     balls.forEach(([bx, by], k) => {
       const r = K.ball - 0.06;
       const dir = Math.atan2(by - slitY, bx - (2 - k) * apart), half = Math.asin(K.prong / 2 / r);
       for (const p of arc(bx, by, r, dir - Math.PI + half, dir + Math.PI - half, 14)) body.push([...p, 0]);
-      if (k < 4) body.push([slits[k][0] + hair / 2, slits[k][1], 0], [slits[k][0] - hair / 2, slits[k][1], 0]);
+      if (k < 4) body.push([...slits[k], 0]);
     });
     const half = (l) => l.map(([x, y]) => [-x, 2 * cs - y]);   // turned half round: points toward 6
     const outline = half(roundPoly(body, 0, 6)), [ew, eh, ey] = K.eye, eye = half(arc(0, y0 + ey, 1, 0, Math.PI * 2, 32, true).map(([x, y]) => [x * ew, y0 + ey + (y - y0 - ey) * eh]));
-    const base = topAt(0), top = base + K.relief, s = plate(outline, { holes: [eye], z0: base - 0.04, z1: top, bevel: 0.05, holeBevel: 0.05, steps: 3 });
-    return [
-      domed(s.top, [0, cs], K.h / 2, 0.1), s.edge,
-      bevelPlate(outline.filter(p => p[1] > C.catch[1] - 0.25), base - 0.32, base + 0.02, 0, { under: true }), bevelPlate(insetPoly(eye, -0.02), base, top - 0.26, 0),
-      ...half(balls).map(([x, y]) => new THREE.SphereGeometry(K.ball, 26, 18).rotateX(Q).translate(x, y, base + 0.3)),
-    ];
+    const base = topAt(0), top = base + K.relief, s = plate(outline, { holes: [eye], z0: base - 0.04, z1: top, bevel: K.bevel, holeBevel: K.bevel, steps: 3 });
+    // what the drawn light has to know (coronetSteel): each point's place in the plan, and 100 times its kind on top of the second figure
+    const mark = (g, kind) => { const p = g.attributes.position, uv = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) uv.set([p.getX(i), p.getY(i) + 100 * kind], i * 2); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g; };
+    // under it a thin dark plate a little wider than the fan and the balls: the floor of the gaps, and the fine dark outline on G
+    const fan = half(body.filter(p => !slits.some(q => q[0] === p[0] && q[1] === p[1])).map(([x, y]) => [x, y])), beads = half(balls), on = [base - 0.03, base + 0.035];
+    // cut off square just short of the joint: past it the foot hangs over the hollow
+    const stop = C.catch[1] - 0.12, floor = insetPoly(fan, -0.07).flatMap((p, i, l) => {
+      const q = l[(i + 1) % l.length], u = (stop - p[1]) / (q[1] - p[1]), cut = (p[1] < stop) !== (q[1] < stop) ? [[p[0] + (q[0] - p[0]) * u, stop]] : [];
+      return p[1] < stop ? [p, ...cut] : cut;
+    });
+    return {
+      axes: beads.map((p, k) => [...half([[(2 - k) * apart, slitY]])[0], ...p]),
+      list: [
+        mark(s.top, 0), mark(s.edge, 1), mark(bevelPlate(outline.filter(p => p[1] > C.catch[1] - 0.25), base - 0.32, base + 0.02, 0, { under: true }), 1),
+        mark(bevelPlate(insetPoly(eye, -0.02), base, top - 0.26, 0), 4), mark(bevelPlate(floor, ...on, 0), 3),
+        ...beads.flatMap(([x, y]) => [mark(new THREE.SphereGeometry(K.ball, 30, 20).rotateX(Q).translate(x, y, base + 0.3), 2), mark(bevelPlate(arc(x, y, K.ball + 0.06, 0, Math.PI * 2, 32, true), ...on, 0), 3)]),
+      ],
+    };
   }
 
   /**
-   * A STATED TRICK, as on the crown: the coronet mirrors a small room of its own. Pale straight out (-z) and as far
-   * as 55 degrees off that, so its flat top stays the lightest thing on the catch as the watch turns; then a dark ring; and round the sides bright toward 12 and 9 and dark toward 6 and 3, which draws its edges.
+   * The coronet's metal. A STATED TRICK: its light is drawn. On the photographs it is lighter than the metal behind it, each prong
+   * rounded across, with dark gaps, a fine dark outline and plain bright beads. A true mirror this small shows one patch of the
+   * room: in the display case it went black with one prong burnt out, and on gold it was lost. So its tone comes from the way a
+   * rounded face would look, at the eye and a little toward 12 and to one side, and never falls below a floor. It is as strong as the room and
+   * goes out with it at night; `gain` gives back what the display case divides its rooms by (kit/display.js, GAIN), known by
+   * the material wearing another room than its own. In the case the lamps add a faint glint along the prongs, held down.
+   */
+  function coronetSteel(from, room, axes, gold) {
+    const m = from.clone(), own = room.texture, gain = { value: 1 }, before = from.onBeforeCompile, key = from.customProgramCacheKey();
+    Object.assign(m, { name: 'clasp coronet', envMap: own, envMapIntensity: 1, roughness: 0.08 }).color.set(0xffffff);
+    const four = (a) => `vec4(${a.map(v => v.toFixed(4)).join(', ')})`;
+    m.onBeforeCompile = (sh, r) => {
+      sh.uniforms.caseGain = gain;
+      sh.vertexShader = 'varying vec2 vPlan;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPlan = uv;');
+      sh.fragmentShader = `varying vec2 vPlan;\nuniform float caseGain;\nconst vec4 PRONG[5] = vec4[5](${axes.map(four).join(', ')});\n` + sh.fragmentShader
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float kind = floor((vPlan.y + 50.0) / 100.0);
+        if (kind < 0.5) {   // the top: rounded across each prong, and over the foot from side to side
+          vec2 lean = vec2(0.0); float near = 1e3;
+          for (int i = 0; i < 5; i++) {
+            vec2 d = normalize(PRONG[i].zw - PRONG[i].xy), q = vPlan - PRONG[i].xy, a = vec2(-d.y, d.x);
+            float u = dot(q, a), g = smoothstep(-0.4, 0.8, dot(q, d));
+            if (abs(u) < near) { near = abs(u); lean = a * clamp(u / ${(C.coronet.prong / 2).toFixed(3)}, -1.0, 1.0) * 0.85 * g; lean.x += (1.0 - g) * 0.5 * pow(clamp(vPlan.x / 1.3, -1.0, 1.0), 3.0); }
+          }
+          vec3 px = dFdx(-vViewPosition), py = dFdy(-vViewPosition); vec2 ux = dFdx(vPlan), uy = dFdy(vPlan);
+          float det = ux.x * uy.y - ux.y * uy.x;
+          if (abs(det) > 1e-12) normal = normalize(normal + (lean.x * (px * uy.y - py * ux.y) + lean.y * (py * ux.x - px * uy.x)) / det);
+        }`)
+        .replace('#include <opaque_fragment>', `
+#ifdef USE_ENVMAP
+        {
+          vec3 eye = normalize(vViewPosition), key = normalize(eye + 0.45 * (viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz + 0.3 * (viewMatrix * vec4(1.0, 0.0, 0.0, 0.0)).xyz);
+          float t = dot(normal, key), facing = dot(normal, eye), tone;
+          if (kind < 0.5) tone = ${gold ? 'mix(0.5, 1.1, smoothstep(0.45, 0.97, t))' : 'mix(0.36, 0.74, smoothstep(0.45, 0.93, t)) + 0.2 * smoothstep(0.93, 0.99, t)'};
+          else if (kind < 1.5) tone = 0.1 + 0.2 * smoothstep(-0.1, 0.9, t);
+          else if (kind < 2.5) tone = mix(0.22, ${gold ? '0.95' : '0.74'}, smoothstep(0.1, 0.85, t)) * mix(0.45, 1.0, smoothstep(0.2, 0.5, facing)) + 0.5 * smoothstep(0.975, 0.99, t);
+          else tone = kind < 3.5 ? 0.05 : 0.5;
+          float glint = kind < 0.5 ? 0.18 * smoothstep(1.5, 4.0, caseGain) * min(dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)), 1.5) : 0.0;
+          outgoingLight = diffuseColor.rgb * (tone * envMapIntensity * caseGain + glint);
+        }
+#endif
+        #include <opaque_fragment>`);
+      if (gold) before.call(m, sh, r);   // finish.js's curve from steel to gold, laid over it
+    };
+    m.customProgramCacheKey = () => `explorer clasp coronet ${size.over ? size.over.across : 0} ${key}`;
+    return { material: m, watch: (renderer, scene, camera, geometry, worn) => { gain.value = worn.envMap === own ? 1 : 8; } };
+  }
+
+  /**
+   * A STATED TRICK, as on the crown: on steel the fine edges mirror a small room of their own. Pale straight out (-z) and as far
+   * as 55 degrees off that, so they stay light as the watch turns; then a dark ring; and round the sides bright toward 12 and 9 and dark toward 6 and 3.
    */
   function coronetLight(x, y, z) {
     const off = Math.acos(clamp01(-z)) * 180 / Math.PI, side = 0.3 + 0.75 * smooth(-0.35, 0.5, 0.75 * y - 0.55 * x);
@@ -373,7 +443,8 @@ export default (size) => {
     const group = new THREE.Group();
     group.name = 'clasp';
     const { halves, tilt } = solveBand(), L = halves[0], rows = rowsAt(BAND.widthClasp), centre = rows[1];
-    const shell = buildShells(), long = buildLongBlade(), B = C.blade;
+    const gold = Boolean(model && model.material !== 'steel');
+    const shell = buildShells(gold), long = buildLongBlade(), B = C.blade;
     const brushed = [], sides = [], satin = [...long.satin], polished = [...long.polished], inside = [...shell.inside], dark = [...shell.dark], held = [];
 
     // --- at 6: two knuckles like a link's outer bars, round about the last screw, running in under the catch
@@ -402,16 +473,17 @@ export default (size) => {
     inside.push(face(2, 1, (u, v) => [(2 * v - 1) * (B.inner[0] - 0.02), B.end - 0.2 + (B.fold - B.end) * u, B.sheet + 0.2], [0, 0, -1], (u) => 0.12 + 0.2 * u));   // what the slot at the fold looks into
     polished.push(barrel(B.hinge, B.wrist + 0.85, 0.72, B.inner[1] - 0.02), barrel(B.fold, B.wrist + 0.625, 0.56, B.inner[0] - 0.02), barrel(-2.5, -1.62, 0.6, XI - 0.1), barrel(8, 0, 0.8, XI - 0.1));
 
-    // Two metals: the raised section and the coronet take the finishes that finish.js turns gold; on steel they are brushed and polished steel.
-    const gold = Boolean(model && model.material !== 'steel'), top = gold ? F.claspTop : M.brushedAO, copy = (m) => Object.assign(m.clone(), { onBeforeCompile: m.onBeforeCompile, customProgramCacheKey: m.customProgramCacheKey });
+    // Two metals: the raised section takes the finish that finish.js turns gold; on steel it is brushed.
+    const top = gold ? F.claspTop : M.brushedAO, crown = buildCoronet();
     // In node there is no renderer and no room: the checks then run on the shapes alone.
-    const room = renderer && makeRoom(renderer, coronetLight), emblem = room && (gold ? copy(F.claspTop) : grey(M.polishedAO.clone(), 0.5));
-    if (room) Object.assign(emblem, { name: 'clasp coronet', envMap: room.texture, envMapIntensity: 1, roughness: 0.05 }).color.set(0xe8e9ea);
+    const room = renderer && makeRoom(renderer, coronetLight), fine = room && !gold ? grey(M.polishedAO.clone(), 0.5) : F.claspTop;
+    if (room && !gold) Object.assign(fine, { name: 'clasp fine edges', envMap: room.texture, envMapIntensity: 1, roughness: 0.05 }).color.set(0xe8e9ea);
+    const emblem = room && coronetSteel(gold ? F.claspTop : M.polishedAO, room, crown.axes, gold);
 
     // --- into the watch, with the checks: no point but the screws may lie where the last two links of either half go
     const parts = [
       ['clasp cover and catch', M.brushedAO, shell.brushed, true], ['clasp raised section', top, shell.centre, true], ['clasp cover and catch, edges', F.linkSide, shell.edges, true],
-      ['clasp coronet', emblem, [buildCoronet()]], ['clasp fine edges', gold ? F.claspTop : emblem, shell.gleam], ['clasp inside', F.claspInside, inside],
+      ['clasp coronet', emblem ? emblem.material : undefined, crown.list], ['clasp fine edges', fine, shell.gleam], ['clasp inside', F.claspInside, inside],
       ['clasp knuckles', M.brushedAO, brushed], ['clasp knuckles, sides', F.linkSide, sides], ['clasp blades', F.claspBlade, satin], ['clasp blades, edges and hinges', F.claspEdge, polished], ['clasp dark', M.gasket, dark],
     ];
     const exempt = new Set(held), at = L.seam, c = Math.cos(tilt), s = Math.sin(tilt), m = 0.04, hits = {};
@@ -437,6 +509,7 @@ export default (size) => {
       const g = join(list);
       triangles += g.attributes.position.count / 3;
       const mesh = new THREE.Mesh(g.rotateY(Math.PI).rotateX(tilt).translate(0, at[0], at[1]), mat);
+      if (emblem && mat === emblem.material) mesh.onBeforeRender = emblem.watch;
       mesh.name = name; mesh.castShadow = casts; mesh.receiveShadow = true;
       group.add(mesh);
     }
@@ -452,7 +525,7 @@ export default (size) => {
       for (const [name, n] of Object.entries(hits)) warn(`${n} points of "${name}" sit where a link goes`);
       if (triangles > 70000) warn(`${triangles} triangles, more than 70000`);
     }
-    return { group, dispose: () => { if (room) { room.dispose(); emblem.dispose(); } } };
+    return { group, dispose: () => { if (room) { room.dispose(); emblem.material.dispose(); if (!gold) fine.dispose(); } } };
   }
 
   return { buildClasp };
