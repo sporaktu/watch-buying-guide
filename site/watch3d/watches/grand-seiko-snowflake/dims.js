@@ -77,7 +77,7 @@ export const D = {
   // date window at 3: [x0, x1, half height]
   dateFrame: [9.85, 14.12, 1.63],  // [R] mean of two pictures tilted opposite ways
   dateHole: [10.35, 13.65, 1.15],  // [R]
-  dateDrop: 0.6,        // [E] the date ring under the dial's face
+  dateDrop: 0.45,       // [E] the date ring under the dial's face, clear of the movement's top
   // power reserve: a sunk fan
   prX: -3.35, prY: -5.75,          // [R] pivot
   prR: 4.9,             // [R] the fan's outer edge
@@ -176,6 +176,7 @@ export function checkDims(d = D) {
   need(d.backGlassR <= d.backLipR0 && d.backLipR0 < d.ridgeR0 && d.ridgeR0 < d.ridgeR1 && d.ridgeR1 < d.backRingR0 && d.backRingR0 < d.backR && d.backR < d.footR, 'the back\'s rings are out of order');
   need(d.backZ < d.backRingZ && d.backRingZ < d.backEdgeZ && d.backEdgeZ < d.footZ, 'the back\'s heights are out of order');
   need(d.rotorZ - (d.backZ + d.backGlassThick) >= 0.3, 'the rotor is too close to the back\'s glass');
+  need(d.dialZ - d.dateDrop - d.movementTopZ >= 0.1, 'the date ring lies in the top of the movement');
   need(d.bridgeZ - d.rotorZ >= 0.5 && d.movementTopZ < d.dialZ - 0.3 && d.movementR < d.footR, 'the movement does not fit in the case');
   return bad;
 }

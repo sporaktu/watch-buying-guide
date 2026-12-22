@@ -39,11 +39,13 @@ Built by Claude Opus 5.6 on branch `sporaktu/gs-snowflake`. Research, every sour
 
 ### The snow
 
-`snow.js` works out heights in mm from one seed: soft swells, short broken ripples from 12 to 6, a few low crinkles, and the
-fine tooth of the silver plating. The plate is bent by the swells; the rest reaches the light through a normal map made from
-the same heights, and a second map holds how much sky each hollow sees. The scales were set against the maker's three-quarter
-picture, both shown at the same contrast. It is this model's own pattern: the real dial is stamped, and no photograph was
-used as a texture.
+`snow.js` works out heights in mm from one seed: soft swells, low scalloped ledges 1.5 to 2 mm apart, fine upright fibres
+1 to 2 mm long and about 0.19 mm apart, a few short crinkles that rise to the right, and the fine tooth of the silver plating.
+The plate itself is bent by the swells; the finer layers reach the light through a normal map made from the same heights, and
+a second map holds how much sky each hollow sees. The layers were set beside the maker's front picture, the same patch of dial
+at the same scale and under the same light: shading varies by 0.042 here and 0.035 there. It is this model's own pattern: the
+real dial is stamped, and no photograph was used as a texture. The plate is lifted a little in the display case, whose dim, warm
+light would turn it grey.
 
 ## Wording on the watch
 
@@ -73,7 +75,8 @@ None. The watch is sold on its titanium bracelet, and that is the only one built
 
 ## Tricks, stated
 
-- The snow's fine relief is a normal map, not geometry; its slopes are drawn a little steeper than measured.
+- The snow's fine relief is a normal map, not geometry; its slopes are drawn 2.7 times as steep as the
+  heights, so the relief shows on a screen as it does in the maker's picture.
 - The crystal is two see-through shells that only add light.
 - The mirror-polished titanium, the brushing and the bright markers reflect a pale room of this watch's own in the ordinary
   light, so no polished face goes black. The display case puts its own room in.

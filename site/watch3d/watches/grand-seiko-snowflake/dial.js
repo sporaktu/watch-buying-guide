@@ -236,13 +236,17 @@ export function buildDial({ F, renderer, report }) {
   const maps = snowMaps(renderer), map = new THREE.CanvasTexture(printCanvas());
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
   // silver plating under thin clear lacquer: white, with a broad soft shine that the grain breaks up
-  const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.76, 0.76, 0.76), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });
+  const snow = new THREE.MeshPhysicalMaterial({ map, color: new THREE.Color(0.69, 0.69, 0.69), normalMap: maps.normal, aoMap: maps.sky, aoMapIntensity: 1, roughness: 0.46, metalness: 0.4, specularIntensity: 1 });
   snow.userData.sparkle = { room: 'soft', strength: 1 };
-  // The display case is dimmer and its lamps warm: there the plate is lifted a little and half its tint taken off, so it stays white
+  // The display case lights the dial from all round, which flattens the snow, and warmly: there its shading is drawn out
+  // about its usual brightness, and half the tint taken off, so it stays white and shows its relief
   snow.onBeforeCompile = (s) => {
     s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       #ifdef USE_ENVMAP
-      if ( envMapIntensity < 0.6 ) outgoingLight = 1.22 * mix( outgoingLight, vec3( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ) ), 0.5 * step( 0.4, diffuseColor.g ) );
+      if ( envMapIntensity < 0.6 && diffuseColor.g > 0.4 ) {
+        float light = max( dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) ), 1e-4 );
+        outgoingLight = mix( outgoingLight, vec3( light ), 0.5 ) * 0.82 * pow( max( light / 0.91, 0.6 ), 1.2 ) / 0.91;
+      }
       #endif
       #include <opaque_fragment>`);
   };
