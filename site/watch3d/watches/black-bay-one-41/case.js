@@ -16,12 +16,13 @@ const WALL_R = D.caseR;       // NOT IN DIMS: [E] the round wall between two lug
 // NOT IN DIMS: [E] the flank's swell from top to bottom: an even curve, SWELL deep for a half height of 3, and along the bevel a
 // roll that leans in by ROLL, all the way for the first ROLL_W[0] below that edge and gone at ROLL_W[1]. The roll follows the
 // edge round the lug's shoulder, so a light band runs along it wherever the watch is seen from. A weaker one ends at the foot.
-const SWELL = 0.09, ROLL = 0.49, ROLL_W = [0.45, 0.95], FOOT_ROLL = 0.3;
+// Both weaken over the last 2.5 mm of the lug, where there is no height left for them and they would pinch its corner in.
+const SWELL = 0.09, ROLL = 0.49, ROLL_W = [0.16, 0.55], FOOT_ROLL = 0.3;
 const SKEW = 0.2;             // NOT IN DIMS: [R] the lug falls earlier towards the flank, by this much a mm of x: the tip's end
                               // edge slants 0.23 a mm on the front picture and 0.21 on launch photograph 7
-const BEVEL_PLAN = 0.35;      // NOT IN DIMS: [R] share of the bevel's width seen from above: with the flank's swell 0.42 to 0.5 on the front picture...
-const BEVEL_PLAN_TIP = 0.25;  // ...less at the tip, so that the satin top's edge stays straight to its corner as it does there
-const BEVEL_DROP = 0.85;      // ...and from the side ([S] 0.55 to 0.6, the sibling's side picture)
+const BEVEL_PLAN = 0.58;      // NOT IN DIMS: [R] share of the bevel's width seen from above: with the flank's swell 0.42 to 0.5 on the front picture...
+const BEVEL_PLAN_TIP = 0.42;  // ...less at the tip, so that the satin top's edge stays straight to its corner as it does there
+const BEVEL_DROP = 0.72;      // ...and from the side ([S] 0.55 to 0.6, the sibling's side picture)
 const BEVEL_FROM = 11.5, BEVEL_TO = 20; // NOT IN DIMS: [R] |y| where the bevel starts to widen and where it is widest
 const BROW = 0.045;           // [S] the fine bright line between bevel and flank: that edge is broken by this much
 const FOOT = 0.1;             // NOT IN DIMS: [S] polished hairline between flank and underside
@@ -64,7 +65,7 @@ const lean = (d) => 1 - smooth01((d - ROLL_W[0]) / (ROLL_W[1] - ROLL_W[0]));
 const fallen = (d) => {
   if (d >= ROLL_W[1]) return 0;
   const w = ROLL_W[1] - ROLL_W[0], u = clamp01((d - ROLL_W[0]) / w);
-  return Math.max(0, ROLL_W[0] - Math.max(0, d)) + w * (0.5 - u + u ** 3 - u ** 4 / 2);
+  return Math.max(0, ROLL_W[0] - d) + w * (0.5 - u + u ** 3 - u ** 4 / 2);
 };
 // The bevel's edge on the flank as a dense line in (y, z) with its outward normals, for distances to it.
 let edgeLine = null;
@@ -84,11 +85,12 @@ function setEdge(C) {
 }
 
 /** The flank without its upper roll, and the whole of it: x at a height z. */
-const plain = (y, z) => flankX(y) - SWELL * ((z - crest(y)) / 3) ** 2 - FOOT_ROLL * fallen(z - lugUnder(y) - FOOT);
-const bulge = (y, z) => plain(y, z) - ROLL * fallen(toEdge(y, z).d);
+const fade = (y) => 1 - 0.65 * smooth01((y - 21.8) / 2.4);
+const plain = (y, z) => flankX(y) - SWELL * ((z - crest(y)) / 3) ** 2 - FOOT_ROLL * fade(y) * fallen(z - lugUnder(y) - FOOT);
+const bulge = (y, z) => plain(y, z) - ROLL * fade(y) * fallen(toEdge(y, z).d);
 const flankNormal = (y, z) => {
-  const h = 0.005, e = toEdge(y, z), t = ROLL * lean(e.d);
-  const fy = (plain(y + h, z) - plain(y - h, z)) / (2 * h) - t * e.ny, fz = (plain(y, z + h) - plain(y, z - h)) / (2 * h) - t * e.nz, l = Math.hypot(1, fy, fz);
+  const h = 0.005, e = toEdge(y, z), t = ROLL * fade(y) * lean(e.d), dying = ROLL * (fade(y + h) - fade(y - h)) / (2 * h) * fallen(e.d);
+  const fy = (plain(y + h, z) - plain(y - h, z)) / (2 * h) - t * e.ny - dying, fz = (plain(y, z + h) - plain(y, z - h)) / (2 * h) - t * e.nz, l = Math.hypot(1, fy, fz);
   return [1 / l, -fy / l, -fz / l];
 };
 /** Lower edge of the flank at y. */
@@ -126,14 +128,14 @@ function quarter() {
   const rows = [];
   for (const c of C) {
     const w = bevelWidth(c.m), prev = rows[rows.length - 1];
-    if (c.round) { rows.push({ c, xT: prev.xT, yT: c.m - skew(c.m) * (prev.xT - IN_X), out: prev.out, w }); continue; }
+    if (c.round) { rows.push({ c, xT: prev.xT, yT: c.m - skew(c.m) * (prev.xT - IN_X), out: prev.out }); continue; }
     let xT = flankX(c.m) - w, yT, yE, zE, xE;
     for (let k = 0; k < 14; k++) {
       yT = c.m - skew(c.m) * (xT - IN_X);
       yE = yT - c.nm * w * BEVEL_DROP; zE = Math.max(c.z - c.nz * w * BEVEL_DROP, footZ(yE));
       xE = bulge(yE, zE); xT = xE - w * lerp(BEVEL_PLAN, BEVEL_PLAN_TIP, c.nm ** 2);
     }
-    rows.push({ c, xT, yT, out: [xE, yE, zE], w });
+    rows.push({ c, xT, yT, out: [xE, yE, zE] });
   }
   const tip = rows[rows.length - 1], yEnd = tip.out[1];
   tip.out[2] = footZ(yEnd); tip.out[0] = bulge(yEnd, tip.out[2]);
@@ -144,17 +146,19 @@ function quarter() {
   });
 
   // Flank and the hairline at its foot. Where the bevel's edge turns upright at the tip the flank ends.
-  const flank = [], foot = [], J = 25;
+  // Its columns stand closest where it rolls over, so that the light on the roll has a clean edge.
+  const flank = [], foot = [], cols = [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.42, 0.5].map(v => v * 1.5);
+  const across = (h) => { const k = Math.min(1, h / 2 / 1.1), low = cols.map(v => v * k), a = low[low.length - 1]; return [...low, ...[1, 2, 3, 4, 5, 6].map(i => lerp(a, h - a, i / 7)), ...low.map(v => h - v).reverse()]; };
   for (const r of rows) {
     const [, y, z1] = r.out;
     if (flank.length && y < flank[flank.length - 1][0][1] + 1e-4) continue;
     const z0 = footZ(y), xF = bulge(y, z0);
-    flank.push(Array.from({ length: J }, (_, j) => { const z = lerp(z0, z1, j / (J - 1)); return [bulge(y, z), y, z]; }));
+    flank.push(across(z1 - z0).map((v) => [bulge(y, z0 + v), y, z0 + v]));
     foot.push([[xF - FOOT, y, underAt(xF - FOOT, y)], [xF, y, z0]]);
   }
   const Q = foot[foot.length - 1][0];
-  const bevel = rows.map((r) => ({ out: r.out, inn: [r.xT, r.yT, r.c.z], w: r.w }));
-  bevel.push({ out: tip.out, inn: Q, w: tip.w }); // closes the corner under the tip
+  const bevel = rows.map((r) => ({ out: r.out, inn: [r.xT, r.yT, r.c.z], round: r.c.round }));
+  bevel.push({ out: tip.out, inn: Q, round: true }); // closes the corner under the tip
 
   // Underside: from the case back's edge, then the lug's inner face, out to the hairline; its end is the tip's round.
   const mEnd = tip.c.m, mQ = unskew(Q[0], Q[1]), marks = [], bend = Math.sqrt((D.backR - 0.4) ** 2 - IN_X ** 2);
@@ -197,13 +201,13 @@ function sheet(q, sx, flip, uv, normal = null) {
 
 /** The bevel's strip: its own flat normals but for the brow, the hair's breadth in which it turns into the flank. */
 function bevelRows(bevel) {
-  return bevel.map(({ out, inn }, i) => {
+  return bevel.map(({ out, inn, round }, i) => {
     const a = bevel[Math.max(0, i - 1)], b = bevel[Math.min(bevel.length - 1, i + 1)];
     const t = [0, 1, 2].map(k => (b.inn[k] - a.inn[k]) + (b.out[k] - a.out[k])), u = [0, 1, 2].map(k => inn[k] - out[k]);
     let n = [t[1] * u[2] - t[2] * u[1], t[2] * u[0] - t[0] * u[2], t[0] * u[1] - t[1] * u[0]];
     const l = Math.hypot(...n) || 1; n = n.map(v => v / l);
     const f = Math.min(0.3, BROW / (Math.hypot(...u) || 1)), row = [out, out.map((v, k) => lerp(v, inn[k], f)), inn];
-    row.n = [flankNormal(out[1], out[2]), n, n];
+    row.n = [round ? n : flankNormal(out[1], out[2]), n, n];
     return row;
   });
 }

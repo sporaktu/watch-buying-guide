@@ -20,6 +20,7 @@ const SECONDS = { half: 0.12, len: 14.6, disc: 9.02, discR: 0.84, lumeR: 0.66, t
 const PIN_R = 0.2;
 
 const BEVEL = 0.07, BEVEL_DROP = 0.06;            // [R] the bright line along each edge
+const ROUND_BEVEL = 0.08, ROUND_DROP = 0.07;      // [E] the hubs' and discs' edges are a quarter round
 const LIP = 0.05, LUME_SINK = 0.03;               // the step down to the lume
 const MIN_AIR = 0.1;
 
@@ -54,13 +55,25 @@ function filling(right, { rim, from }) {
   return outline([[-half, from, 0.02], [half, from, 0.02], ...kept].filter((p, i, all) => i < 2 || Math.hypot(p[0] - all[i - 1][0], p[1] - all[i - 1][1]) > 1e-3));
 }
 
+/** A quarter round for a profile, from the wall at `d0` up to the top at `d1`, or (down) from the top at `d0` into an opening
+ *  at `d1`. A straight bevel round a circle shows each lamp as one short dash; a round one shows it as a long arc. */
+function quarter(d0, d1, top, drop, { down = false, steps = 7 } = {}) {
+  const w = d1 - d0;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = (i / steps) * Math.PI / 2, c = Math.cos(t), s = Math.sin(t);
+    const [d, z, h, v] = down ? [d0 + w * s, top - drop * (1 - c), -s / w, c / drop] : [d1 - w * c, top - drop * (1 - s), c / w, s / drop];
+    const l = Math.hypot(h, v);
+    return [d, z, [h / l, v / l]];
+  });
+}
+
 /** Collects faces; normals are true: smooth round an outline's curves, sharp at every edge of the profile. */
 class Faces {
   constructor() { this.P = []; this.N = []; this.U = []; }
 
   put(p, z, n) { this.P.push(p[0], p[1], z); this.N.push(n[0], n[1], n[2]); this.U.push(p[0], p[1]); }
 
-  /** The band an outline sweeps along a profile of [drawn in by, height]. */
+  /** The band an outline sweeps along a profile of [drawn in by, height, normal [out, up] where the profile is round]. */
   sweep(at, profile) {
     const base = at(0), n = base.length;
     const edge = base.map((p, i) => { const q = base[(i + 1) % n]; return [q[1] - p[1], p[0] - q[0]]; });   // outward, as long as the side
@@ -69,12 +82,13 @@ class Faces {
       return [x / l, y / l];
     });
     for (let k = 1; k < profile.length; k++) {
-      const [d0, z0] = profile[k - 1], [d1, z1] = profile[k], l = Math.hypot(d1 - d0, z1 - z0), h = (z1 - z0) / l, v = (d1 - d0) / l;
-      const lo = at(d0), hi = at(d1), nor = out.map((o) => [o[0] * h, o[1] * h, v]);
+      const [d0, z0, r0] = profile[k - 1], [d1, z1, r1] = profile[k], l = Math.hypot(d1 - d0, z1 - z0), flat = [(z1 - z0) / l, (d1 - d0) / l];
+      const [na, nb] = r0 && r1 ? [r0, r1] : [flat, flat];       // between two points of a rounding the normal turns
+      const lo = at(d0), hi = at(d1), a = out.map((o) => [o[0] * na[0], o[1] * na[0], na[1]]), b = out.map((o) => [o[0] * nb[0], o[1] * nb[0], nb[1]]);
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
-        this.put(lo[i], z0, nor[i]); this.put(lo[j], z0, nor[j]); this.put(hi[j], z1, nor[j]);
-        this.put(lo[i], z0, nor[i]); this.put(hi[j], z1, nor[j]); this.put(hi[i], z1, nor[i]);
+        this.put(lo[i], z0, a[i]); this.put(lo[j], z0, a[j]); this.put(hi[j], z1, b[j]);
+        this.put(lo[i], z0, a[i]); this.put(hi[j], z1, b[j]); this.put(hi[i], z1, b[i]);
       }
     }
     return this;
@@ -90,12 +104,13 @@ class Faces {
     return this;
   }
 
-  /** A plate with bevelled edges, its top at `top`; `lume` is the outline of an opening filled into `fill`. */
-  plate(at, top, { lume = null, fill = null, thick = D.handThick } = {}) {
-    const foot = top - thick;
-    this.sweep(at, [[0, foot], [0, top - BEVEL_DROP], [BEVEL, top]]).face(at(0), foot, { up: false }).face(at(BEVEL), top, { hole: lume && lume(0) });
+  /** A plate with bevelled edges (round ones on a circle), its top at `top`; `lume` is the outline of an opening filled into `fill`. */
+  plate(at, top, { lume = null, fill = null, thick = D.handThick, circle = false } = {}) {
+    const foot = top - thick, edge = circle ? ROUND_BEVEL : BEVEL, sunk = LUME_SINK + 0.01;
+    this.sweep(at, [[0, foot], ...(circle ? quarter(0, edge, top, ROUND_DROP) : [[0, top - BEVEL_DROP], [edge, top]])]);
+    this.face(at(0), foot, { up: false }).face(at(edge), top, { hole: lume && lume(0) });
     if (lume) {
-      this.sweep(lume, [[0, top], [LIP, top - LUME_SINK - 0.01]]);
+      this.sweep(lume, circle ? quarter(0, LIP, top, sunk, { down: true, steps: 4 }) : [[0, top], [LIP, top - sunk]]);
       fill.face(lume(LIP / 2), top - LUME_SINK);
     }
     return this;
@@ -132,10 +147,10 @@ export async function buildHands({ M, frozen = false, report }) {
 
   // A hub lies in the same plane as its hand, so the two faces run into one and only the outer bevels show.
   const hour = hand('hour hand', (steel, lume) => {
-    steel.plate(outline(both(HOUR)), D.hourZ, { lume: opening(HOUR, HOUR_LUME), fill: lume }).plate(round(D.hourHubR, 0, 96), D.hourZ);
+    steel.plate(outline(both(HOUR)), D.hourZ, { lume: opening(HOUR, HOUR_LUME), fill: lume }).plate(round(D.hourHubR, 0, 144), D.hourZ, { circle: true });
   });
   const minute = hand('minute hand', (steel, lume) => {
-    steel.plate(outline(both(MINUTE)), D.minuteZ, { lume: opening(MINUTE, MINUTE_LUME), fill: lume }).plate(round(D.minuteHubR, 0, 96), D.minuteZ);
+    steel.plate(outline(both(MINUTE)), D.minuteZ, { lume: opening(MINUTE, MINUTE_LUME), fill: lume }).plate(round(D.minuteHubR, 0, 144), D.minuteZ, { circle: true });
   });
   const second = hand('seconds hand', (steel, lume) => {
     const s = SECONDS, z = D.secondsZ;
@@ -143,8 +158,8 @@ export async function buildHands({ M, frozen = false, report }) {
     for (const [from, to] of [[-s.tail, s.disc - s.lumeR - 0.09], [s.disc + s.lumeR + 0.09, s.len]]) {
       steel.plate(outline([[-s.half, from, 0.02], [s.half, from, 0.02], [s.half, to, 0.02], [-s.half, to, 0.02]]), z);
     }
-    steel.plate(round(s.discR, s.disc), z, { lume: round(s.lumeR + LIP, s.disc), fill: lume });
-    steel.plate(round(s.tailR, -s.tail), z).plate(round(D.secondsHubR), z);
+    steel.plate(round(s.discR, s.disc, 96), z, { lume: round(s.lumeR + LIP, s.disc, 96), fill: lume, circle: true });
+    steel.plate(round(s.tailR, -s.tail, 96), z, { circle: true }).plate(round(D.secondsHubR, 0, 128), z, { circle: true });
     // the pin: a short polished post with a round shoulder and a small dimple
     const r = PIN_R, c = D.capZ, turn = [[r, z - 0.02], [r, c - 0.07]], dome = [];
     for (let i = 0; i <= 5; i++) dome.push([r - 0.07 + 0.07 * Math.cos(i * Math.PI / 10), c - 0.07 + 0.07 * Math.sin(i * Math.PI / 10)]);

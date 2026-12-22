@@ -16,7 +16,7 @@ const RISE = D.rehautZ - D.dialZ, RUN = D.rehautR - D.dialR;
 // --- colours, all as the screen shows them -----------------------------------------------------------------------
 // NOT IN DIMS: the sunray has no single metal colour. It runs from one blue to another, so finish.js's COL.dial drives nothing here.
 const SHADE = COL.dialShade, BRIGHT = COL.dialBright;
-const HOT = [150, 180, 210];              // the flare, only where the lamp itself would stand in the mirror
+const HOT = [150, 180, 208];              // the flare, only where the lamp itself would stand in the mirror; no ray goes past it
 const INK = [234, 236, 242];              // NOT IN DIMS: the print, COL.print less a trace, which its sheen gives back
 const WALL = [27, 29, 35], WALL_INK = [84, 88, 98];   // [R] the rehaut and the marks in it: 25 to 45 and 70 to 95 on photograph 7
 // The light on a matt white dial by day: what the stage's lamps and studio give, so that the colours above land as named.
@@ -39,7 +39,8 @@ const PEN = { v: 0.15, h: 0.13 }, BROAD = 1.07;
 const SWISS_MADE = { feet: 15.65, cap: 0.5, words: [['SWISS', 185.75, 8.0], ['MADE', 174.12, 7.85]] };
 
 // --- the markers --------------------------------------------------------------------------------------------------
-const BEVEL = 0.1;                        // [R] the polished bevel round a marker, 45 degrees
+const BEVEL = 0.1;                        // [R] the polished bevel round a baton or the triangle, 45 degrees
+const ROUND_BEVEL = 0.08;                 // [E] the round markers' edge is a quarter round
 const LIP = 0.05;                         // [R] the step from the rim down to the lume
 const LUME_SINK = 0.03;                   // the lume lies this far under the rim
 const APEX = 7.45;                        // [R] where the triangle's sides would meet; rounded, its point is D.triTip
@@ -79,7 +80,7 @@ function paintPrint(x) {
     [...text].forEach((ch, i) => {
       x.save();
       x.translate(at[i], foot);
-      x.scale(broad, 1);
+      x.scale(broad * (ch === 'E' && face === 'grot' ? 1.07 : 1), 1);      // the printed E is the wider one
       if (ch === 'U') {        // the alphabet's U has its two serifs all but touching; the watch's stand 0.2 apart
         x.beginPath();
         x.rect(-0.1, -0.1, 1.2, 1.2);
@@ -104,9 +105,9 @@ function planCanvas(outlines) {
   x.fillStyle = 'rgb(0,255,0)';
   x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   x.lineJoin = 'round';
-  x.strokeStyle = 'rgba(0,0,0,0.13)';
+  x.strokeStyle = 'rgba(0,0,0,0.04)';
   for (const poly of outlines) {
-    for (let w = 0.12; w < 0.75; w += 0.12) {
+    for (let w = 0.04; w < 0.75; w += 0.04) {
       x.beginPath();
       poly.forEach(([a, b], i) => (i ? x.lineTo(a + 0.04, b - 0.05) : x.moveTo(a + 0.04, b - 0.05)));
       x.closePath();
@@ -172,12 +173,12 @@ vec3 sunray( vec2 at, vec3 eye, vec3 lamp, float lean, out float fan ) {
   float across = dot( ray, mid ) * held / max( off, 0.02 ) + dot( ray, here - mid ) + lean;
   float u = min( abs( across ) / held, 1.0 ), n = 2.0 * held * held / ( FRONT * FRONT );
   fan = pow( max( 1.0 - u * u, 1e-4 ), n );
-  float flare = exp( - off * off / 0.016 ) * pow( fan, 4.0 );
+  float flare = exp( - dot( here, here ) / 0.011 ) * pow( fan, 4.0 );      // hottest round the lamp's own image
   float power = mix( 1.0, 0.72, smoothstep( 0.42, 0.8, off ) );
-  return mix( mix( uShade, uBright, fan * power ), uHot, 0.85 * flare );
+  return mix( mix( uShade, uBright, fan * power ), uHot, 0.8 * flare );
 }
 `;
-// The strokes of the brushing: about 0.05 mm wide wherever they lie, so their number doubles outward, a millimetre or
+// The strokes of the brushing: about 0.025 mm wide wherever they lie, so their number doubles outward, a millimetre or
 // three long, each starting where it likes. What is finer than a screen dot fades out.
 const BRUSHING = `
 float chance( int a, int b, int c ) {
@@ -252,14 +253,16 @@ function plateMaterial(plan, surface) {
       eye *= max( 1.0, 150.0 / length( eye ) );      // from close by the wedges would bend out of shape
       vec2 at = vAt.xy;
       float dot_ = length( fwidth( at ) ) * 0.7071, fan;
-      float fine = brushing( at, 0.05, 1.1, 0, dot_ ), broad = brushing( at, 0.13, 2.8, 40, dot_ ), soft = brushing( at, 0.6, 9.0, 80, dot_ );
-      float stroke = 0.6 * fine + 0.5 * broad + 0.35 * soft;
-      vec3 blue = sunray( at, eye, lamp, 0.07 * stroke, fan ) * ( 1.0 + 0.3 * stroke );
+      float fine = brushing( at, 0.025, 0.9, 0, dot_ ), broad = brushing( at, 0.065, 2.2, 40, dot_ ), soft = brushing( at, 0.3, 7.0, 80, dot_ );
+      float stroke = 0.55 * fine + 0.5 * broad + 0.35 * soft;
+      vec3 blue = sunray( at, eye, lamp, 0.06 * stroke, fan ) * ( 1.0 + 0.25 * stroke ), over = blue / uHot;
+      blue /= max( max( over.r, max( over.g, over.b ) ), 1.0 );       // a bright stroke in the flare stays under it, and stays blue
       vec3 plan = texture2D( map, vMapUv, - 0.7 ).rgb;
       vec3 ink = uInk * ( 0.9 + 0.1 * fan + 0.06 * broad );
       // the light that falls here by day is 1: this carries the hands' shadows, the print's relief and the night
-      float lit = dot( outgoingLight, LIGHT ) / ${f(DAY)};
-      outgoingLight = mix( sent( blue ) * plan.g, sent( ink ) * ( 0.4 + 0.6 * plan.g ), plan.r ) * lit;
+      // shade is laid on before the tone curve is turned back, or the blue in it would drift to cyan
+      float lit = min( dot( outgoingLight, LIGHT ) / ${f(DAY)}, 1.04 );
+      outgoingLight = sent( mix( blue * plan.g, ink * ( 0.4 + 0.6 * plan.g ), plan.r ) * lit );
     }
     #include <opaque_fragment>`],
   ]);
@@ -324,7 +327,7 @@ class Faces {
 
   put(p, z, n) { this.P.push(p[0], p[1], z); this.N.push(n[0], n[1], n[2]); this.U.push(p[0], p[1]); }
 
-  /** The band an outline sweeps along a profile of [drawn in by, height]. */
+  /** The band an outline sweeps along a profile of [drawn in by, height, normal [out, up] where the profile is round]. */
   sweep(at, profile) {
     const base = at(0), n = base.length;
     const edge = base.map((p, i) => { const q = base[(i + 1) % n]; return [q[1] - p[1], p[0] - q[0]]; });   // outward, as long as the side
@@ -333,12 +336,13 @@ class Faces {
       return [x / l, y / l];
     });
     for (let k = 1; k < profile.length; k++) {
-      const [d0, z0] = profile[k - 1], [d1, z1] = profile[k], l = Math.hypot(d1 - d0, z1 - z0), h = (z1 - z0) / l, v = (d1 - d0) / l;
-      const lo = at(d0), hi = at(d1), nor = out.map((o) => [o[0] * h, o[1] * h, v]);
+      const [d0, z0, r0] = profile[k - 1], [d1, z1, r1] = profile[k], l = Math.hypot(d1 - d0, z1 - z0), flat = [(z1 - z0) / l, (d1 - d0) / l];
+      const [na, nb] = r0 && r1 ? [r0, r1] : [flat, flat];       // between two points of a rounding the normal turns
+      const lo = at(d0), hi = at(d1), a = out.map((o) => [o[0] * na[0], o[1] * na[0], na[1]]), b = out.map((o) => [o[0] * nb[0], o[1] * nb[0], nb[1]]);
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
-        this.put(lo[i], z0, nor[i]); this.put(lo[j], z0, nor[j]); this.put(hi[j], z1, nor[j]);
-        this.put(lo[i], z0, nor[i]); this.put(hi[j], z1, nor[j]); this.put(hi[i], z1, nor[i]);
+        this.put(lo[i], z0, a[i]); this.put(lo[j], z0, a[j]); this.put(hi[j], z1, b[j]);
+        this.put(lo[i], z0, a[i]); this.put(hi[j], z1, b[j]); this.put(hi[i], z1, b[i]);
       }
     }
     return this;
@@ -361,14 +365,26 @@ class Faces {
   }
 }
 
-/** The outlines of the twelve markers: [at(d), width of the surround]. */
+/** A quarter round for a profile, from the wall at `d0` up to the top at `d1`, or (down) from the top at `d0` into an opening
+ *  at `d1`. A straight bevel round a circle shows each lamp as one short dash; a round one shows it as a long arc. */
+function quarter(d0, d1, top, drop, { down = false, steps = 7 } = {}) {
+  const w = d1 - d0;
+  return Array.from({ length: steps + 1 }, (_, i) => {
+    const t = (i / steps) * Math.PI / 2, c = Math.cos(t), s = Math.sin(t);
+    const [d, z, h, v] = down ? [d0 + w * s, top - drop * (1 - c), -s / w, c / drop] : [d1 - w * c, top - drop * (1 - s), c / w, s / drop];
+    const l = Math.hypot(h, v);
+    return [d, z, [h / l, v / l]];
+  });
+}
+
+/** The outlines of the twelve markers: [at(d), width of the surround, is it round]. */
 function markerShapes() {
   const shapes = [];
   const turned = (at, x, y, deg) => { const c = Math.cos(deg * DEG), s = Math.sin(deg * DEG); return (d) => at(d).map(([a, b]) => [x + a * c + b * s, y - a * s + b * c]); };
   shapes.push([outline([[0, APEX, 0.1], [D.triHalf, D.triBase, 0.06], [-D.triHalf, D.triBase, 0.06]], 8), D.surround]);
   const w = D.batonW / 2, l = (D.batonR1 - D.batonR0) / 2, bar = outline([[-w, -l, 0.05], [w, -l, 0.05], [w, l, 0.05], [-w, l, 0.05]]);
   for (let h = 1; h < 12; h++) {
-    if (h % 3) shapes.push([turned(round(D.dotOuter, 96), ...polar(D.dotR, h * 30), 0), D.dotOuter - D.dotLume]);
+    if (h % 3) shapes.push([turned(round(D.dotOuter, 128), ...polar(D.dotR, h * 30), 0), D.dotOuter - D.dotLume, true]);
     else shapes.push([turned(bar, ...polar((D.batonR0 + D.batonR1) / 2, h * 30), h * 30), D.surround]);
   }
   return shapes;
@@ -376,8 +392,11 @@ function markerShapes() {
 
 function markers(shapes) {
   const steel = new Faces(), lume = new Faces(), top = D.dialZ + D.markerH;
-  for (const [at, wide] of shapes) {
-    steel.sweep(at, [[0, D.dialZ - 0.04], [0, top - BEVEL], [BEVEL, top], [wide - LIP, top], [wide, top - LUME_SINK - 0.01]]);
+  for (const [at, wide, circle] of shapes) {
+    const foot = [0, D.dialZ - 0.04], sunk = LUME_SINK + 0.01;
+    steel.sweep(at, circle
+      ? [foot, ...quarter(0, ROUND_BEVEL, top, ROUND_BEVEL), ...quarter(wide - LIP, wide, top, sunk, { down: true, steps: 4 })]
+      : [foot, [0, top - BEVEL], [BEVEL, top], [wide - LIP, top], [wide, top - sunk]]);
     lume.face(at(wide - LIP / 2), top - LUME_SINK);
   }
   return { steel: steel.geometry(), lume: lume.geometry(), top };

@@ -36,18 +36,24 @@ const ROUND = 0.24, CROWN = 0.05;    // [R] long edges of the polished rows: the
 const CROWN_OUTER = 0.03;
 const BAR = { half: 0.28, top: -0.42, foot: -0.95, outer: 1.35, inner: 0.46 };   // [R] the flat bar: 1.35 long beside rows 1 and 5...
 const ROD = { r: 0.19, z: -0.52, reach: 2.8 };                                   // [R] ...and the rod, to 2.8 from the row beside it
+const DIP = -0.24;                   // the first valley's floor lies this much lower: at pin 0 the chain bends the other way
 const SHEET_IN = 0.3;                // the dark sheet stops this far inside the bracelet's edges
 const HOLES = [[0, 11, 'hole'], [0, 9, 'hole'], [1, 11, 'screw']];   // [S] [half, segment, kind]: seen on the crown side, at the pin away from the clasp
 // the end link
 const E = {
   air: 0.05,                         // its sides stop this far short of the lugs
-  gap: 0.32,                         // its rows 2 and 4 to the first links of those rows
+  // NOT IN DIMS: it does not end round pin 0 as half a link would. On the front picture rows 2 and 4 run out to y 23.5 and rows
+  // 1, 3 and 5 to the lug tips, and the sibling's side picture shows it hanging over the first link: its top follows the lug's
+  // line to the end and its underside is hollowed out over the next link, this far from it.
+  gap: 0.28,
+  end: 0.5,                          // from where there is this much steel left, hollow and top run into one another in a rounded nose...
+  rollOuter: 0.7, rollCentre: 1.0,   // ...that starts this far back on the top: rows 1 and 5, rows 2 to 4
   wall: D.caseR,                     // the case's round wall between the lugs, which its inner end follows...
   sink: 0.6,                         // ...and runs this far into
   roll: 0.22,                        // the top rolls down by this beside the wall
-  toe: RHO + 0.1,                    // steel under the first links of rows 2 and 4 keeps this far from pin 0
   hold: 0.06, holdY: 20.4,           // the underside is no lower than this out to this y, where the case's floor ends
   floor: 0.14,                       // then this far above the lugs' undersides
+  tongue: [11.4, 17.2, 1.6, 2.6],    // y0, y1, z0, z1: a tongue inside the closed case. The wrist view takes for the head what reaches in to y 12
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -102,10 +108,15 @@ function sheet(line, xa, xb, grey) {
   return tris(out, grey);
 }
 
-/** A closed profile of [y, z] pushed from xa to xb, all in one grey. */
-function prism(poly, xa, xb, grey, edge = 0) {
+/** A closed profile of [y, z] pushed from xa to xb with its long edges eased, all in one grey. */
+function eased(poly, xa, xb, grey, edge = 0.03) {
   const e = extrude(poly, xb - xa, { edge, center: (xa + xb) / 2 });
   return [e.skin, e.capA, e.capB].map((g) => paint(g, grey));
+}
+
+/** The same with sharp edges and open ends, for what lies in the dark. */
+function tube(poly, xa, xb, grey) {
+  return tris(poly.flatMap(([y, z], i) => { const [v, w] = poly[(i + 1) % poly.length], a = [xa, y, z], b = [xb, y, z], c = [xb, v, w], d = [xa, v, w]; return [a, c, b, a, d, c]; }), grey);
 }
 
 /**
@@ -132,7 +143,8 @@ function warp(g, to) {
 // A segment
 
 /** The dark sheet's line: through both pins, dipping under the valley midway, clear of the links on either side of it. */
-const SAG = [[0, 0], [1.0, -0.55], [1.32, -0.95], [P - 1.32, -0.95], [P - 1.0, -0.55], [P, 0]];
+// It runs on 0.1 past them, the two ends at different heights: two sheets never share a corner, so each stays its own link's.
+const SAG = [[-0.1, 0.03], [1.0, -0.55], [1.32, -0.95], [P - 1.32, -0.95], [P - 1.0, -0.55], [P + 0.1, -0.03]];
 const barPoly = (dz = 0) => roundPoly([[P / 2 - BAR.half, BAR.foot + dz], [P / 2 + BAR.half, BAR.foot + dz], [P / 2 + BAR.half, BAR.top + dz], [P / 2 - BAR.half, BAR.top + dz]], 0.05, 2);
 const rodPoly = (dz = 0) => arc(P / 2, ROD.z + dz, ROD.r, 0, Math.PI * 2, 12, true);
 
@@ -197,11 +209,11 @@ function segment(k, s0, prof, shade, head, first, dz) {
     if (i === 0) { b = [x1 - BAR.outer, x1]; r = [x1 - Math.min(ROD.reach, w - 0.35), b[0]]; }
     else if (i === 4) { b = [x0, x0 + BAR.outer]; r = [b[1], x0 + Math.min(ROD.reach, w - 0.35)]; }
     else { b = [x0, x0 + BAR.inner * w]; r = [b[1], x1]; }
-    out.under.push(...prism(bar, b[0], b[1], 0.95, 0.03));
+    out.under.push(...eased(bar, b[0], b[1], 0.95));
     out.polished.push(paint(new THREE.CylinderGeometry(ROD.r, ROD.r, r[1] - r[0] + 0.1, 12, 1).rotateZ(Math.PI / 2).translate((r[0] + r[1]) / 2, P / 2, ROD.z + dz), 0.9));
   }
   const line = SAG.map(([y, z]) => [y, z < -0.9 ? z + dz : z]);
-  if (first) line.unshift([-1.3, 0.1]);      // in under the end link's rows, where its core stops
+  if (first) line.unshift([-2.15, 0.1]);     // in as far as the end link's core
   if (k === BAND.segments - 1) line.push([P + 0.9, 0]);
   out.dark.push(sheet(line, (y) => at(y)[0].x0 + SHEET_IN, (y) => at(y)[4].x1 - SHEET_IN, 0.05));
   return out;
@@ -213,70 +225,76 @@ function segment(k, s0, prof, shade, head, first, dz) {
 const wallY = (x) => Math.sqrt(E.wall * E.wall - x * x);
 
 /**
- * Its profiles in the watch's own (y, z), laid along the line on which pin 0 hangs under the lug top: s is the distance
- * along that line from pin 0 (+ outward), v the height above it. So the top is topGap under the lug tops, and each row
- * ends as half a link does. `first` is the first link of rows 2 and 4, placed.
- *   long   rows 1, 3 and 5: they hold pin 0 and end beyond it as a link would
- *   short  rows 2 and 4: they end short of pin 0 to leave room for the first link; under it a toe closes the valley
- *   core   one dark body right across inside all five, so the hairlines between them are not slots
- * Each profile is for a wall at y = yb; bend() then moves its inner end to the wall's own curve.
+ * Its profiles in the watch's own (y, z), each for a case wall at y = yb; bend() then moves its inner end to the wall's own curve.
+ *   longOf(yb)   rows 1, 3 and 5: they hold pin 0 and hang over the first link of those rows, `link1` (placed)
+ *   shortOf(yb)  rows 2 and 4: they hang over the first link of theirs, `link0`, and close the room under it with a toe
+ *   core         one dark body right across inside all five, so the hairlines between them are not slots
+ * Points are [y, z, grey]. The top is topGap under the lug tops, by one line: s along it, d the depth below it.
  */
-function endProfiles(pin, first) {
-  const depth = BAND.topGap + UP, ys = [], ss = [];
-  let last = null, sum = 0;
-  for (let y = 14; y <= BAND.pinBaseY + 3; y += 0.02) {
-    const q = underLugTop(y, depth);
+function endProfiles(pin, link0, link1) {
+  const ys = [], ss = [];
+  for (let y = 14, sum = 0, last = null; y <= 27; y += 0.02) {
+    const q = underLugTop(y, BAND.topGap);
     if (last) sum += Math.hypot(q[0] - last[0], q[1] - last[1]);
     ys.push(y); ss.push(sum); last = q;
   }
   const look = (X, Y, x) => { let a = 0, b = X.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (X[m] <= x) a = m; else b = m; } return Y[a] + (Y[b] - Y[a]) * (x - X[a]) / (X[b] - X[a]); };
-  const s0 = look(ys, ss, BAND.pinBaseY), pt = (s, v) => underLugTop(look(ss, ys, s + s0), depth - v);
+  const at = (s, d) => underLugTop(look(ss, ys, s), BAND.topGap + d);
+  const under = (p) => {   // [s, d] of a point below the top line
+    let best = 0, dist = Infinity;
+    for (let i = 0; i < ys.length; i++) { const q = underLugTop(ys[i], BAND.topGap), l = Math.hypot(p[0] - q[0], p[1] - q[1]); if (l < dist) { dist = l; best = i; } }
+    return [ss[best], dist];
+  };
   const top = (y) => { let a = y, b = y + 1.5; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (underLugTop(m, BAND.topGap)[0] < y) a = m; else b = m; } return underLugTop((a + b) / 2, BAND.topGap)[1]; };
   const floor = (y) => { const f = lugUnder(y) + E.floor, w = smooth((y - E.holdY) / 1.6); return (1 - w) * Math.max(f, E.hold) + w * f; };
 
-  /** The outer face from its end at s = end inward to the wall, with the grey of each point. */
-  const over = (end, yb) => {
-    const pts = [], n = 22, crest = end - HALF;
-    for (let i = 0; i <= n; i++) { const c = HALF * Math.cos(Math.PI / 2 * i / n), p = pt(crest + c, face(c)); if (p[0] < yb + E.roll + 0.05) break; pts.push([...p, occl(HALF - c)]); }
-    const tail = pts[pts.length - 1], drop = top(tail[0]) - tail[1], y1 = yb + E.roll;   // rows 2 and 4 may reach the wall before their crest
-    const m = Math.max(1, Math.ceil((tail[0] - y1) / 0.3));
-    for (let i = 1; i <= m; i++) { const y = tail[0] + (y1 - tail[0]) * i / m; pts.push([y, top(y) - drop * (1 - i / m) ** 2, 1]); }
-    const z1 = top(y1);
-    for (let i = 1; i <= 5; i++) { const a = Math.PI / 2 * i / 5; pts.push([y1 - E.roll * Math.sin(a), z1 - E.roll * (1 - Math.cos(a)) + (top(yb) - z1) * i / 5, 1 - 0.1 * i]); }
+  /** The hollow over a link: the link's outline E.gap further out, from its wrist side round its near point to its top. */
+  const hollow = (link) => { const o = insetPoly2(link, -E.gap), n = o.length, h = n >> 1, out = []; for (let i = h - 8; i >= 0; i--) out.push(o[i]); for (let i = n - 1; i > h + 4; i--) out.push(o[i]); return out; };
+  /** From the hollow's end round the nose and along the top inward, down beside the wall and into the case. */
+  const over = (h, roll, yb) => {
+    const last = h[h.length - 1], c = h.corner, pts = [], end = at(under(c)[0] - roll, 0), n = 12;
+    for (let i = 1; i <= n; i++) { const t = i / n, u = 1 - t; pts.push([u * u * last[0] + 2 * u * t * c[0] + t * t * end[0], u * u * last[1] + 2 * u * t * c[1] + t * t * end[1], Math.min(1, 0.55 + t)]); }
+    const y0 = pts[pts.length - 1][0], y1 = yb + E.roll, m = Math.max(1, Math.ceil((y0 - y1) / 0.22));
+    for (let i = 1; i <= m; i++) { const y = y0 + (y1 - y0) * i / m; pts.push([y, top(y), 1]); }
+    for (let i = 1; i <= 5; i++) { const a = Math.PI / 2 * i / 5; pts.push([y1 - E.roll * Math.sin(a), top(y1) - E.roll * (1 - Math.cos(a)) + (top(yb) - top(y1)) * i / 5, 1 - 0.1 * i]); }
     pts.push([yb - E.sink, top(yb) - E.roll, 0.4]);
     return pts;
   };
-
-  // rows 1, 3 and 5: under the pin the lower half of a link, eased into the floor
-  const longOf = (yb) => {
-    const crest = RHO - HALF, low = [], n = 18, stop = -0.35;
-    for (let i = 0; i < n; i++) { const s = RHO - (RHO - stop) * (1 - Math.cos(Math.PI / 2 * i / (n - 1))); low.push(pt(s, -face(s - crest))); }
-    const a = low[n - 1], b = low[n - 2], l = Math.hypot(a[0] - b[0], a[1] - b[1]), y2 = E.holdY, d = [y2, floor(y2)], h = 0.45 * Math.hypot(a[0] - d[0], a[1] - d[1]);
-    const c1 = [a[0] + (a[0] - b[0]) / l * h, a[1] + (a[1] - b[1]) / l * h], c2 = [d[0] + h, d[1]], ease = [];
-    for (let i = 1; i <= 8; i++) { const t = i / 8, u = 1 - t; ease.push([0, 1].map((k) => u ** 3 * a[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t ** 3 * d[k])); }
-    const under = [...low, ...ease].reverse(), y0 = yb - E.sink, pts = [[y0, floor(y0), 1]];
-    for (let y = y0 + 0.6; y < y2 - 0.3; y += 0.6) pts.push([y, floor(y), 1]);
-    under.forEach(([y, z], i) => pts.push([y, z, i > under.length - 8 ? occl(Math.hypot(y - low[0][0], z - low[0][1])) : 1]));
-    pts.push(...over(RHO, yb).slice(1));
-    return { pts, under: pts.slice(0, pts.length - over(RHO, yb).length + 1) };
+  /** The part of a hollow that lies deep enough under the top to leave steel for the nose; `corner` is where the two would meet. */
+  const deep = (h, from) => {
+    const out = [], up = (p) => p[1] < top(p[0]);
+    let i = from;
+    for (; i < h.length - 1 && up(h[i]) && under(h[i])[1] >= E.end; i++) out.push(h[i]);
+    while (i < h.length - 1 && up(h[i])) i++;
+    let a = h[i - 1], b = h[i];
+    for (let k = 0; k < 24; k++) { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (up(m)) a = m; else b = m; }
+    return Object.assign(out, { corner: a });
   };
 
-  // rows 2 and 4: how far out they may reach
-  const long = longOf(wallY(3.35));
-  const inLong = (p) => { let on = false; const q = long.pts; for (let i = 0, j = q.length - 1; i < q.length; j = i++) if ((q[i][1] > p[1]) !== (q[j][1] > p[1]) && p[0] < (q[j][0] - q[i][0]) * (p[1] - q[i][1]) / (q[j][1] - q[i][1]) + q[i][0]) on = !on; return on; };
-  const shortOf = (end, yb) => {
-    const roof = over(end, yb), tipIn = [];
-    // round the point and down its lower face as far as the toe's circle about pin 0
-    let a0 = 0;
-    for (let c = HALF - 0.004; c > 0; c -= 0.03) { const p = pt(end - HALF + c, -face(c)); tipIn.push([...p, 0.4]); if (Math.hypot(p[0] - pin[0], p[1] - pin[1]) <= E.toe || HALF - c > 0.6) { a0 = Math.atan2(p[1] - pin[1], p[0] - pin[0]); break; } }
-    const r0 = Math.hypot(tipIn[tipIn.length - 1][0] - pin[0], tipIn[tipIn.length - 1][1] - pin[1]), toe = [];
-    for (let i = 1; i < 60; i++) { const a = a0 + i * 0.06, r = E.toe + (r0 - E.toe) * Math.max(0, 1 - i / 5), p = [pin[0] + r * Math.cos(a), pin[1] + r * Math.sin(a)]; if (!inLong([p[0], p[1] - 0.05])) break; toe.push([...p, 0.6]); }
-    const foot = toe[toe.length - 1], y0 = yb - E.sink, base = long.under.filter(([y], i) => i > 0 && y > y0 + 0.3 && y < foot[0] - 0.15).sort((a, b) => a[0] - b[0]).map(([y, z]) => [y, z, 1]);
-    return [[y0, floor(y0), 1], ...base, ...toe.reverse(), ...tipIn.reverse(), ...roof];
-  };
-  let end = -(RHO + 0.1), yb = wallY(3.35);
-  while (end > -3.5 && polyGap(shortOf(end, yb), first) < E.gap) end -= 0.01;
-  return { longOf, shortOf: (y) => shortOf(end, y), top, floor, end };
+  // under pin 0: the lower half of a link's end, laid along the lug's line at the pin and eased into the floor
+  const th = Math.atan(lugSlope(BAND.pinBaseY)), c = Math.cos(th), sn = Math.sin(th), pt = (s, v) => [pin[0] + s * c - v * sn, pin[1] + s * sn + v * c];
+  const low = [], nLow = 16, stop = -0.35, tip = 1.36;
+  for (let i = 0; i < nLow; i++) { const s = stop + (tip - stop) * Math.sin(Math.PI / 2 * i / (nLow - 1)); low.push(pt(s, -face(s - RHO + HALF))); }
+  const a = low[0], l = Math.hypot(low[1][0] - a[0], low[1][1] - a[1]), e = [E.holdY, floor(E.holdY)], h = 0.45 * Math.hypot(a[0] - e[0], a[1] - e[1]);
+  const c1 = [e[0] + h, e[1]], c2 = [a[0] - (low[1][0] - a[0]) / l * h, a[1] - (low[1][1] - a[1]) / l * h], ease = [];
+  for (let i = 0; i < 8; i++) { const t = i / 8, u = 1 - t; ease.push([0, 1].map((k) => u ** 3 * e[k] + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t ** 3 * a[k])); }
+  const belly = [...ease, ...low];
+  const base = (yb) => { const y0 = yb - E.sink, out = [[y0, floor(y0)]]; for (let y = y0 + 0.6; y < E.holdY - 0.3; y += 0.6) out.push([y, floor(y)]); return out; };
+
+  const h1 = hollow(link1), foot1 = low[nLow - 1];
+  let i1 = 0;   // where rows 1, 3 and 5 pass from the round under the pin to the hollow: past its near point, clear of the round
+  h1.forEach((p, i) => { if (Math.hypot(p[0] - foot1[0], p[1] - foot1[1]) < Math.hypot(h1[i1][0] - foot1[0], h1[i1][1] - foot1[1])) i1 = i; });
+  const d1 = deep(h1, i1 + 1);
+  const longOf = (yb, roll) => [...[...base(yb), ...belly].map((p) => [...p, 1]), ...d1.map((p) => [...p, 0.5]), ...over(d1, roll, yb)];
+
+  const h0 = hollow(link0), line = [...base(18), ...belly], lowAt = (y) => { for (let i = 0; i + 1 < line.length; i++) if (line[i][0] <= y && line[i + 1][0] > y) return line[i][1] + (line[i + 1][1] - line[i][1]) * (y - line[i][0]) / (line[i + 1][0] - line[i][0]); return Infinity; };
+  let i0 = 0;   // the toe starts where the hollow comes up out of the rows' own underside
+  while (i0 < h0.length && !(h0[i0][1] > lowAt(h0[i0][0]) + 0.12)) i0++;
+  const d0 = deep(h0, i0), foot = d0[0];
+  const shortOf = (yb, roll) => [...[...base(yb), ...belly].filter((p) => p[0] < foot[0] - 0.12).map((p) => [...p, 1]), ...d0.map((p) => [...p, 0.55]), ...over(d0, roll, yb)];
+  const near = Math.min(...h0.map((p) => p[0]));
+  const coreOf = (yb) => { const y0 = yb - E.sink + 0.2, y1 = near - 0.12, out = [], n = 6; for (let i = 0; i <= n; i++) { const y = y0 + (y1 - y0) * i / n; out.push([y, lowAt(y) + 0.25]); } for (let i = n; i >= 0; i--) { const y = y0 + (y1 - y0) * i / n; out.push([y, top(y) - 0.45]); } return out; };
+  return { longOf, shortOf, coreOf, top, floor, reach: [E.rollOuter, E.rollCentre].map((r, i) => Math.max(...(i ? shortOf : longOf)(19, r).map((p) => p[0]))) };
 }
 
 /** Move the inner end of an end-link geometry built for a wall at y = yb onto the wall's own curve. */
@@ -293,20 +311,21 @@ function endLink(ep) {
   const rows = rowsAt(BAND.widthLug), out = buckets(), side = D.lugGap / 2 - E.air;
   rows.forEach((r, i) => {
     const x0 = i === 0 ? -side : r.x0, x1 = i === 4 ? side : r.x1, satin = ROW_FINISH[i] === 'brushed';
-    const yb = wallY(i === 2 ? 0.9 : satin ? 8.4 : 3.35), prof = i % 2 === 0 ? ep.longOf(yb).pts : ep.shortOf(yb);
-    // piece() wants the profile's points and greys side by side; long straight runs are cut so that they can bend
+    const yb = wallY(i === 2 ? 0.9 : satin ? 8.4 : 3.35), prof = i % 2 === 0 ? ep.longOf(yb, satin ? E.rollOuter : E.rollCentre) : ep.shortOf(yb, E.rollCentre);
+    // piece() wants the points and their greys side by side; long straight runs are cut so that they can bend
     const flat = densify(prof.map(([y, z]) => [y, z]), 0.55, 0.05, 0.5), grey = flat.map(([y, z]) => { let b = Infinity, s = 1; for (const p of prof) { const d = Math.hypot(p[0] - y, p[1] - z); if (d < b) { b = d; s = p[2]; } } return s; });
-    const lug = sideHair(0.06), hair = sideHair(0.1), soft = { ...sideHair(0.18), n: 3 };
+    const lug = sideHair(0.06), hair = sideHair(0.08), soft = { ...sideHair(0.13), n: 3 }, mark = [22, ep.top(22), 0];
     const g = piece(flat, grey, () => x0, () => x1, satin
-      ? { a: i === 0 ? lug : hair, b: i === 4 ? lug : hair, crown: 0.02, nTop: 9, uRef: [ep.longOf(yb).pts[40][0], ep.longOf(yb).pts[40][1], 0], hairGrey: 0.55 }
-      : { a: soft, b: soft, crown: 0.04, nTop: 6, satinUnder: [0, -1], hairGrey: 0.6 });
+      ? { a: i === 0 ? lug : hair, b: i === 4 ? lug : hair, crown: 0.02, nTop: 9, uRef: mark, hairGrey: 0.55 }
+      : { a: soft, b: soft, crown: 0.03, nTop: 6, satinUnder: [0, -1], hairGrey: 0.6 });
     for (const q of [...g.skin, ...g.under, ...g.polished]) bend(q, ep, yb);
     if (satin) { out.satin.push(...g.skin); out.polished.push(...g.polished); }
     else { out.polished.push(...g.skin, ...g.polished); out.under.push(...g.under); }
   });
-  // the core: the short rows' own outline, drawn in, right across
-  const yb = wallY(3.35), core = insetPoly2(ep.shortOf(yb).map(([y, z]) => [y, z]), 0.22), X = [-side + 0.3, -5, -2, 0, 2, 5, side - 0.3];
-  for (let j = 0; j + 1 < X.length; j++) for (const g of prism(core, X[j], X[j + 1], 0.05).slice(0, 1)) out.dark.push(bend(g, ep, yb));
+  const yb = wallY(3.35), core = ep.coreOf(yb), X = [-side + 0.3, -8, -5, -2, 0, 2, 5, 8, side - 0.3];
+  for (let j = 0; j + 1 < X.length; j++) out.dark.push(bend(tube(core, X[j], X[j + 1], 0.05), ep, yb));
+  const [y0, y1, z0, z1] = E.tongue;
+  for (const list of [out.dark, out.polished]) list.push(tube([[y0, z0], [y1, z0], [y1, z1], [y0, z1]], -1, 1, 0.05));
   return out;
 }
 
@@ -316,7 +335,7 @@ function endLink(ep) {
 function checkLinks(L, prof, ep, dzOf) {
   const bad = [], N = BAND.segments, world = (k) => placed(prof, L.pins[k], L.heading[k]);
   const xy = (pts) => pts.map(([y, z]) => [y, z]);
-  const links = Array.from({ length: N }, (_, k) => world(k)), long = xy(ep.longOf(wallY(0.9)).pts), short = xy(ep.shortOf(wallY(3.35)));
+  const links = Array.from({ length: N }, (_, k) => world(k)), long = xy(ep.longOf(wallY(0.9), E.rollCentre)), short = xy(ep.shortOf(wallY(3.35), E.rollCentre));
   const need = (d, what) => { if (!(d >= AIR)) bad.push(`${what}: ${d.toFixed(3)} mm of air, under ${AIR}`); return d; };
   // two links of one row, joint by joint
   let sameRow = Infinity;
@@ -330,7 +349,7 @@ function checkLinks(L, prof, ep, dzOf) {
   let cross = Infinity;
   for (let k = 0; k < N; k++) for (const poly of [barPoly(dzOf(k)), rodPoly(dzOf(k))]) {
     const here = placed(poly, L.pins[k], L.heading[k]);
-    for (const q of [k ? links[k - 1] : long, k < N - 1 ? links[k + 1] : placed(prof.map(([y, z]) => [y, z]), L.pins[N], L.headHeading)]) cross = Math.min(cross, need(polyGap(here, q), `the cross-piece of segment ${k}`));
+    for (const q of [k ? links[k - 1] : long, k < N - 1 ? links[k + 1] : placed(prof, L.pins[N], L.headHeading)]) cross = Math.min(cross, need(polyGap(here, q), `the cross-piece of segment ${k}`));
   }
   // the crests: how high each stands over the smooth line through the pins
   const line = bandLine(L), crest = links.map((q, k) => { const f = line(k + 0.5); return Math.max(...q.map((p) => (p[0] - f.P[0]) * f.N[0] + (p[1] - f.P[1]) * f.N[1])); });
@@ -350,47 +369,55 @@ export function buildBracelet({ M, report } = {}) {
   const { L, failures, summary } = solveBand(), N = BAND.segments;
   const prof = lensProfile(), shade = prof.map(([y]) => occl(Math.min(y + RHO, P + RHO - y)));
   if (polyArea(prof) < 0) throw new Error('the link profile runs the wrong way round');
-  const ep = endProfiles(L.pins[0], placed(prof, L.pins[0], L.heading[0]));
-  // at pin 0 the chain bends the other way, so the first valley's floor lies lower
-  const dzOf = (k) => (k === 0 ? -0.24 : 0);
+  const ep = endProfiles(L.pins[0], placed(prof, L.pins[0], L.heading[0]), placed(prof, L.pins[1], L.heading[1]));
+  const dzOf = (k) => (k === 0 ? DIP : 0);
   const { bad, sizes } = checkLinks(L, prof, ep, dzOf);
   failures.push(...bad);
   summary.air = sizes;
+  summary.endLinkReach = ep.reach.map((v) => +v.toFixed(2));
   if (report) { report.bracelet = summary; }
   reportLoop(report, 'bracelet', failures);
 
   const plain = new THREE.MeshBasicMaterial(), mat = (name) => (M && M[name]) || plain;
-  const FINISH = { satin: ['outer rows', mat('brushedAO')], polished: ['polished rows, sides and rods', mat('polishedAO')], under: ['wrist side and bars', mat('brushedAO')], dark: ['shadow between the links', mat('brushedAO')] };
   const group = new THREE.Group();
   group.name = 'bracelet';
-  const end = endLink(ep);
   let triangles = 0;
+  /** One mesh a finish: the outer rows, the wrist side, the bars and the shadow are all satin, by their own greys. */
+  const put = (all, name) => {
+    for (const [key, list, m] of [['satin', [...all.satin, ...all.under, ...all.dark], mat('brushedAO')], ['polished', all.polished, mat('polishedAO')]]) {
+      const o = new THREE.Mesh(merge(list.map(tidy)), m);
+      o.name = `${name}, ${key}`;
+      o.castShadow = o.receiveShadow = true;
+      triangles += o.geometry.index.count / 3;
+      group.add(o);
+    }
+  };
+  // the end links are meshes of their own: on the wrist they stay with the head
+  const end = endLink(ep), ends = buckets();
+  for (const key of Object.keys(ends)) for (const h of [0, 1]) ends[key].push(...end[key].map((g) => (h ? g.clone().rotateZ(Math.PI) : g.clone())));
+  put(ends, 'end links');
   for (let h = 0; h < 2; h++) {
-    const all = buckets(), turn = (g) => (h ? g.rotateZ(Math.PI) : g);
-    for (const key of Object.keys(all)) all[key].push(...end[key].map((g) => turn(g.clone())));
+    const all = buckets();
     for (let k = 0; k < N; k++) {
       const show = HOLES.find(([half, seg]) => half === h && seg === k);   // the 6 o'clock half is turned round, so its crown side is its own -X
       const g = segment(k, L.s[k], prof, shade, show ? [h ? -1 : 1, show[2]] : null, k === 0, dzOf(k));
-      for (const key of Object.keys(all)) all[key].push(...g[key].map((q) => turn(q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]))));
+      for (const key of Object.keys(all)) for (const q of g[key]) { q.rotateX(L.heading[k]).translate(0, L.pins[k][0], L.pins[k][1]); all[key].push(h ? q.rotateZ(Math.PI) : q); }
     }
-    // the outer rows and the wrist side share a finish: one mesh a finish
-    all.satin.push(...all.under, ...all.dark);
-    for (const key of ['satin', 'polished']) {
-      const m = new THREE.Mesh(merge(all[key].map(plainIndex)), FINISH[key][1]);
-      m.name = `${h ? '6' : '12'} o'clock half, ${key === 'satin' ? 'outer rows, wrist side and shadow' : FINISH.polished[0]}`;
-      m.castShadow = m.receiveShadow = true;
-      triangles += m.geometry.index.count / 3;
-      group.add(m);
-    }
+    put(all, h ? 'links at 6 o\'clock' : 'links at 12 o\'clock');
   }
   summary.triangles = Math.round(triangles);
   if (triangles > 330000) reportLoop(report, 'bracelet', [`${Math.round(triangles)} triangles, over the budget of 330,000`]);
   return { group };
 }
 
-/** merge() wants the same attributes on every piece and an index on all or none. */
-function plainIndex(g) {
+/** Ready for merge(): the same four attributes on every piece, and no triangles without area (the middles of the side faces). */
+function tidy(g) {
   for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv', 'color'].includes(k)) g.deleteAttribute(k);
-  g.morphAttributes = {};
+  const p = g.attributes.position.array, ix = g.index.array, keep = [];
+  for (let i = 0; i < ix.length; i += 3) {
+    const [a, b, c] = [ix[i] * 3, ix[i + 1] * 3, ix[i + 2] * 3], u = [0, 1, 2].map((k) => p[b + k] - p[a + k]), v = [0, 1, 2].map((k) => p[c + k] - p[a + k]);
+    if (Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) > 1e-9) keep.push(ix[i], ix[i + 1], ix[i + 2]);
+  }
+  g.setIndex(keep);
   return g;
 }
