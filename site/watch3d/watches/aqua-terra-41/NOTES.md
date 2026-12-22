@@ -164,8 +164,8 @@ Window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026, graphics card
 - `tools/watch3d-shots.sh`, strict: the six views, the same at night (`--query night=1`) and in the display case that readers
   see (`--query light=case`): exit 0, no warnings. The close-ups below: exit 0 each, no warnings, taken one at a time with
   `tools/watch3d-shot.mjs`, the program that script calls.
-- The six views and the close-ups were taken again on the last merge of main, which brought the finer grain of brushed steel seen
-  close up (pull request 109). The night, display-case, GMT-Master II and page runs were made just before it.
+- The six views, the display-case views and the close-ups were taken again on the last merge of main, which brought the finer
+  grain of brushed steel seen close up (pull request 109). The night, GMT-Master II and page runs were made just before it.
 - On the wrist (`?wrist=1`, all three stops, at dusk, and `?wrist=160`): looked at, no console messages.
 - `checkDims()` holds; the loop check passes. Each was seen to fail (glass 0.5 too high; `segments=3`).
 - The head and the clasp cut by planes in node: no part passes through another.
