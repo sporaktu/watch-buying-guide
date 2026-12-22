@@ -11,8 +11,8 @@ const ROOMS = {
   case: `
     float ay = abs( d.y ), ax = abs( d.x );
     float v = mix( 0.42, 1.0, smoothstep( - 0.25, 0.9, d.z ) ) * ( 1.0 + 0.14 * d.y );
-    v *= 1.0 - 0.35 * smoothstep( 0.35, 0.8, ay );
-    v = mix( v, 0.24, bar( ay, 0.78, 0.96, 0.1 ) * smoothstep( 0.0, 0.4, d.z ) * ( 1.0 - smoothstep( 0.3, 0.7, ax ) ) );
+    v *= 1.0 - 0.16 * smoothstep( 0.35, 0.8, ay );
+    v = mix( v, 0.42, bar( ay, 0.78, 0.96, 0.1 ) * smoothstep( 0.0, 0.4, d.z ) * ( 1.0 - smoothstep( 0.3, 0.7, ax ) ) );
     v = mix( v, 0.62, smoothstep( 0.6, 0.85, ax ) );
     return v * mix( 0.6, 1.0, smoothstep( - 0.95, - 0.2, d.z ) );`,
   // The bezel's polished slope looks at one ring of directions, so the room is written round the clock: white at 12, dark
@@ -33,7 +33,7 @@ const ROOMS = {
     v += 0.75 * smoothstep( 0.6, 0.95, abs( d.y ) ) * smoothstep( - 0.75, - 0.1, d.z );
     v += 0.4 * smoothstep( 0.1, 0.8, - d.z );
     v *= 1.0 - 0.3 * bar( abs( d.y ), 0.45, 0.7, 0.14 );
-    return v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );`,
+    return 1.36 * v * ( 1.0 - 0.18 * smoothstep( 0.5, 0.95, abs( d.x ) ) );`,
   // The bricks' end bevels: a narrow white line against the satin tops, grey when it turns away.
   bevel: `
     float t = atan( d.y, d.z );
