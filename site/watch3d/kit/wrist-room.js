@@ -8,11 +8,13 @@ import { rng } from './geo.js';
 const FLOOR = -1.12, CEILING = 1.5, AHEAD = 3.6, LEFT = -3, RIGHT = 3.1, BEHIND = -2.4;
 const DOOR = [-2.45, 0.15, 1.02];                 // the sliding door in the wall ahead: from, to, its top (it starts at the floor)
 const LAMP = [0.42, 3.22, 0.3];                   // the floor lamp's shade
-const TABLE = [-0.42, 1.78, 0.4], RUG = [0.2, 1.95, 1.12], SOFA = [0.62, 2.45, 2.75, 3.4], POT = [-1.35, 2.95, 0.19];
+const TABLE = [-0.42, 1.78, 0.4], RUG = [0.2, 1.95, 1.12], SOFA = [0.5, 2.4, 2.35, 3.0], POT = [-1.35, 2.95, 0.19];
 /** The direction to the sun, in the room's axes. */
 const SUN = new THREE.Vector3(-0.7, 0.55, 0.4).normalize();
 /** What the room keeps of its light at dusk. The dusk map is baked this much brighter, so the swap does not show. */
 export const DUSK = 0.075;
+/** How much brighter the door and the sun are in what the steel mirrors: a picture cannot show how bright a window is. */
+const GLARE = 2;
 
 const KIND = { wood: 1, wall: 2, linen: 3, jute: 4, table: 5, leaf: 6, plain: 7, out: 8, shade: 9 };
 
@@ -125,7 +127,7 @@ const v3 = (a) => `vec3( ${a.map(x => x.toFixed(4)).join(', ')} )`, f = (x) => x
 // How anything in the room is lit: by the sky in the door, by the light the walls and floor pass round, and at dusk by the
 // lamp. Shared by the room and by the plain arm that is drawn into the map the steel mirrors.
 const LIT = `
-  uniform float dusk; uniform float gain;
+  uniform float dusk; uniform float gain; uniform float glare;
   vec3 lit( vec3 p, vec3 n ) {
     vec3 e = vec3( 0.0 ), sky = mix( vec3( 2.5, 2.85, 3.2 ), vec3( 0.16, 0.17, 0.3 ), dusk );
     for ( int i = 0; i < 6; i ++ ) {
@@ -184,7 +186,7 @@ function roomMaterial(state) {
           c = mix( c, vec3( mix( 2.4, 0.2, dusk ) ), smoothstep( 0.014, 0.0, abs( h - shore ) ) * 0.8 );
           c = mix( c, sand, smoothstep( shore, shore - 0.008, h ) );
           c = mix( c, mix( vec3( 1.05, 0.98, 0.88 ), vec3( 0.09, 0.07, 0.06 ), dusk ), smoothstep( - 0.345, - 0.355, h ) );
-          gl_FragColor = vec4( c * gain, 20.0 ); return;
+          gl_FragColor = vec4( c * gain * glare, 20.0 ); return;
         }
         float ao = 1.0;
         if ( k == ${KIND.wood.toFixed(1)} ) {
@@ -208,7 +210,7 @@ function roomMaterial(state) {
         vec3 l = lit( vP, n ) * ao;
         if ( k == ${KIND.leaf.toFixed(1)} ) l = l * 1.2 + ( 1.0 - dusk ) * vec3( 0.7, 0.8, 0.3 ) * smoothstep( - 0.6, 0.6, vP.z );
         float s = ( 1.0 - dusk ) * ( 1.0 - dusk ) * sunAt( vP ) * max( dot( n, ${v3(SUN.toArray())} ), 0.0 );
-        vec3 o = c * ( l + s * vec3( 3.5, 3.2, 2.75 ) ) + extra;
+        vec3 o = c * ( l + s * glare * vec3( 3.5, 3.2, 2.75 ) ) + extra;
         // the lacquer of the floor and table throws a little of the sky back
         if ( shine > 0.0 ) { vec3 r = reflect( - e, n ); float t = ( ${f(AHEAD)} - vP.y ) / max( r.y, 1e-3 ); vec3 q = vP + r * t;
           float in_ = smoothstep( ${f(DOOR[0] - 0.25)}, ${f(DOOR[0] + 0.25)}, q.x ) * smoothstep( ${f(DOOR[1] + 0.25)}, ${f(DOOR[1] - 0.25)}, q.x ) * smoothstep( ${f(DOOR[2] + 0.4)}, ${f(DOOR[2] - 0.4)}, q.z ) * step( 0.0, r.y );
@@ -232,7 +234,7 @@ function plainArm(state) {
 /** The room: { scene, group, state, triangles, bake(renderer, arm, pose), dispose() }. group is turned by the pose (the way
  *  the arm is held); state holds the shader's dusk (0 day to 1) and gain. */
 export function makeRoom() {
-  const state = { dusk: { value: 0 }, gain: { value: 1 }, toRoom: { value: new THREE.Matrix3() } };
+  const state = { dusk: { value: 0 }, gain: { value: 1 }, glare: { value: 1 }, toRoom: { value: new THREE.Matrix3() } };
   const geometry = buildMesh(), mesh = new THREE.Mesh(geometry, roomMaterial(state)), scene = new THREE.Scene(), armSkin = plainArm(state);
   mesh.frustumCulled = false; scene.add(mesh);
   const turn = new THREE.Matrix4();
@@ -243,8 +245,9 @@ export function makeRoom() {
     bake(renderer, arm, at) {
       const stand = new THREE.Mesh(arm.geometry, armSkin), pmrem = new THREE.PMREMGenerator(renderer);
       stand.position.copy(arm.position).multiplyScalar(0.001); stand.scale.copy(arm.scale).multiplyScalar(0.001); stand.frustumCulled = false; scene.add(stand);
+      state.glare.value = GLARE;
       const map = pmrem.fromScene(scene, 0, 0.002, 40, { size: 512, position: new THREE.Vector3(0, 0, at / 1000) });
-      stand.removeFromParent(); pmrem.dispose();
+      state.glare.value = 1; stand.removeFromParent(); pmrem.dispose();
       return map;
     },
     dispose() { geometry.dispose(); mesh.material.dispose(); armSkin.dispose(); },

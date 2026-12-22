@@ -41,7 +41,7 @@ const melt = (a, b, k) => { if (k < 0.01) return min(a, b); const h = max(k - ab
 // The hand hangs loosely closed. Each finger: its knuckle, how thick there, the lengths of its three bones, and how far it
 // leans to the side as it goes.
 export const KNUCKLES = [[112, -28, 8.5], [117, -9, 11], [111, 10.5, 9.5], [101, 27, 5]];
-const FINGERS = [[KNUCKLES[0], 10.6, [44, 26, 21], 0.05], [KNUCKLES[1], 11, [48, 30, 22], 0], [KNUCKLES[2], 10.4, [45, 28, 22], -0.05], [KNUCKLES[3], 9.2, [36, 21, 19], -0.1]];
+const FINGERS = [[KNUCKLES[0], 10.6, [44, 26, 21], 0.07], [KNUCKLES[1], 11, [48, 30, 22], 0], [KNUCKLES[2], 10.4, [45, 28, 22], -0.07], [KNUCKLES[3], 9.2, [36, 21, 19], -0.15]];
 const BEND = [-40, -92, -132];
 const fingers = FINGERS.map(([k, r, bones, lean]) => {
   const parts = []; let at = k;
@@ -71,7 +71,7 @@ export function skinAt(x, y, z) {
   hand = melt(hand, t, 12);
   if (x > 84) {
     let all = 1e3;
-    for (const f of fingers) { const one = melt(melt(f[0](x, y, z), f[1](x, y, z), 4), f[2](x, y, z), 4); all = melt(all, one, 1.6); }
+    for (const f of fingers) { const one = melt(melt(f[0](x, y, z), f[1](x, y, z), 4), f[2](x, y, z), 4); all = melt(all, one, 6); }
     hand = melt(hand, all, 12);
   }
   // the wrist ends inside the hand
@@ -191,7 +191,7 @@ export function skinMaps(rand) {
   }
   // the creases inside the wrist, and faint ones over its back where the hand bends
   for (const [x, a, b, v] of [[27, 105, 255, 0.05], [33, 110, 250, 0.035], [31, -40, 45, 0.012], [34.5, -46, 40, 0.012]]) for (let g = a; g < b; g += 0.8) dab(high, x + 1.6 * Math.sin(g * 0.05), g, 0.5, -v, true);
-  for (let i = 0; i < 260; i++) dab(pink, x0 + rand() * (x1 - x0), rand() * 360 - 180, 6 + rand() * 12, (rand() - 0.5) * 0.3, true);
+  for (let i = 0; i < 260; i++) dab(pink, x0 + rand() * (x1 - x0), rand() * 360 - 180, 6 + rand() * 12, (rand() - 0.5) * 0.55, true);
   const under = new Uint8Array(w * h * 4), byte = (v) => max(0, min(255, Math.round(v * 255)));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const o = y * w + x, up = ((y + 1) % h) * w + x, dn = ((y + h - 1) % h) * w + x, l = y * w + max(0, x - 1), r = y * w + min(w - 1, x + 1);

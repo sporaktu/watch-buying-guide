@@ -18,7 +18,7 @@ const FOV = 48, FAR = 900;                       // the lens, in degrees up and 
 // way to the camera in the room, or dir in the watch's axes; up is what is up in the picture (the room's, unless given),
 // and ahead how many mm past the watch the wearer's eyes rest, which lets the room into the picture.
 const STOPS = {
-  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.743, 0.669], dist: 350, target: [6, 0, 0], ahead: 30 },
+  wearer: { name: 'Wearer', tip: 34, slant: 8, eye: [0, -0.743, 0.669], dist: 350, target: [6, 0, 0], ahead: 40 },
   above: { name: 'Above', tip: 0, slant: 0, dir: [0, 0, 1], up: [0, 1, 0], dist: 270, target: [0, 0, 0] },
   side: { name: 'Side', tip: 0, slant: 0, dir: [0, -1, 0.09], up: [0, 0, 1], dist: 255, target: [0, 0, -4] },
 };
@@ -26,7 +26,7 @@ export const NAMES = Object.keys(STOPS);
 
 // Daylight from the door, ahead and to the left, in the room's axes; and how strong beside the stage's own three lamps.
 const LIGHT = {
-  key: { dir: [-0.52, 0.42, 0.74], share: 0.72, color: 0xfff4e8 },
+  key: { dir: [-0.52, 0.42, 0.74], share: 0.95, color: 0xfff4e8 },
   rim: { dir: [-0.62, 0.74, 0.26], share: 0.6, color: 0xe2ecff },
   back: { dir: [0.6, -0.5, 0.62], share: 0.22, color: 0xfff0dc },
 };
@@ -168,9 +168,9 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
         return out; };
       return pass(pass(map, sx, 1), sy, 0);
     };
-    const mmx = SPAN / PW, mmy = round * 28, close = blur(gap.map(h => Math.exp(-h / 1.6)), 0.9 / mmx, 0.9 / mmy), wide = blur(gap.map(h => Math.exp(-h / 9)), 4.2 / mmx, 4.2 / mmy);
+    const mmx = SPAN / PW, mmy = round * 28, close = blur(gap.map(h => Math.exp(-h / 1.6)), 0.9 / mmx, 0.9 / mmy), wide = blur(gap.map(h => Math.exp(-h / 13)), 4.2 / mmx, 4.2 / mmy);
     const data = press ? press.image.data : new Uint8Array(PW * PH);
-    for (let i = 0; i < data.length; i++) data[i] = Math.round(255 * Math.min(1, 0.45 * close[i] + 0.55 * wide[i]));
+    for (let i = 0; i < data.length; i++) data[i] = Math.round(255 * Math.min(1, 0.42 * close[i] + 0.66 * wide[i]));
     if (!press) { press = new THREE.DataTexture(data, PW, PH, THREE.RedFormat); press.wrapT = THREE.RepeatWrapping; press.minFilter = press.magFilter = THREE.LinearFilter; press.unpackAlignment = 1; arm.material.userData.press.value = press; }
     press.needsUpdate = true;
   }
@@ -212,10 +212,10 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec4 gx = texture2D( grain, vArm.yz / 11.0 ), gy = texture2D( grain, vArm.xz / 11.0 ), gz = texture2D( grain, vArm.xy / 11.0 ), fine = gx * side.x + gy * side.y + gz * side.z;
           vec4 broad = texture2D( grain, ( side.z > 0.4 ? vArm.xy : vArm.xz ) / 73.0 );
           shut = 0.0; if ( abs( vArm.x ) * girth < ${(SPAN / 2).toFixed(1)} ) shut = texture2D( press, vec2( vArm.x * girth / ${SPAN.toFixed(1)} + 0.5, lay ) ).r;
-          vec3 pale = vec3( 0.90, 0.765, 0.70 ) * ( 0.975 + 0.05 * broad.a );
-          pale *= mix( vec3( 1.0 ), vec3( 1.0, 0.8, 0.77 ), clamp( ( deep.g - 0.25 ) * 1.1, -0.15, 1.0 ) );        // pinker over the knuckles
+          vec3 pale = vec3( 0.90, 0.765, 0.70 ) * ( 0.95 + 0.1 * broad.a );
+          pale *= mix( vec3( 1.0 ), vec3( 0.985, 0.77, 0.735 ), clamp( ( deep.g - 0.25 ) * 1.3, -0.3, 1.0 ) );        // pinker over the knuckles
           pale *= mix( vec3( 1.0 ), vec3( 0.56, 0.775, 0.86 ), deep.r * 0.66 );                                  // the veins: what red goes in does not come out
-          pale *= 1.0 - 0.07 * fine.b;
+          pale *= 1.0 - 0.13 * fine.b;
           vec3 at_ = vArm - ${g3(nail)}; vec2 nq = vec2( dot( at_, ${g3(along)} ) + 0.5, dot( at_, ${g3(new THREE.Vector3().crossVectors(up, along))} ) );
           nail = smoothstep( 1.06, 0.98, pow( pow( abs( nq.x / 7.6 ), 3.0 ) + pow( abs( nq.y / 5.9 ), 3.0 ), 1.0 / 3.0 ) ) * smoothstep( 0.35, 0.5, dot( normalize( vOut ), ${g3(up)} ) );
           pale = mix( pale, mix( vec3( 0.84, 0.58, 0.51 ), vec3( 0.87, 0.80, 0.74 ), smoothstep( 5.2, 6.2, nq.x ) ), nail );
@@ -225,7 +225,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
           vec3 o = normalize( vOut ), r = normalize( vec3( 0.0, vArm.yz ) + 1e-5 );
           vec3 slope = ( deep.b - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 1.0, 0.0, 0.0 ) + ( deep.a - 0.50196 ) * ${(2 * MAP.slope).toFixed(2)} * vec3( 0.0, r.z, - r.y );
           vec2 a = gx.xy - 0.50196, b = gy.xy - 0.50196, c = gz.xy - 0.50196;
-          slope += 0.38 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
+          slope += 0.66 * ( side.x * vec3( 0.0, a ) + side.y * vec3( b.x, 0.0, b.y ) + side.z * vec3( c, 0.0 ) );
           slope *= 0.75 * ( 1.0 - nail ); slope -= o * dot( o, slope );
           normal = normalize( normal - ( viewMatrix * vec4( slope, 0.0 ) ).xyz );
         }`)
@@ -239,7 +239,7 @@ export function makeWrist({ renderer, scene, camera, container, ask }) {
               reflectedLight.directDiffuse += material.diffuseColor * RECIPROCAL_PI * directionalLights[ 0 ].color * vec3( 0.62, 0.2, 0.12 ) * max( w * w - max( nl, 0.0 ), 0.0 ) * 1.6;
             #endif
             float edge = pow( 1.0 - saturate( dot( geometryNormal, geometryViewDir ) ), 3.0 );
-            reflectedLight.indirectDiffuse *= open * ( 1.0 + edge * vec3( 0.34, 0.08, 0.02 ) );
+            reflectedLight.indirectDiffuse *= 0.86 * open * ( 1.0 + edge * vec3( 0.34, 0.08, 0.02 ) );
             reflectedLight.directDiffuse *= mix( vec3( 1.0 ), open, 0.6 );
             reflectedLight.indirectSpecular *= open; reflectedLight.directSpecular *= open.g;
           }`);
