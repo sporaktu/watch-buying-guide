@@ -74,7 +74,7 @@ run(async () => {
           g.drawImage(s.base, 0, 0);
           s.sprites.forEach((p, i) => g.drawImage(p.pic, at[i][0], at[i][1]));
           return { png: c.toDataURL('image/png'), size: s.size, k: s.k, t0: d0.getTime(), tz0: d0.getTimezoneOffset(),
-            sprites: s.sprites.map((p, i) => ({ at: at[i], w: p.pic.width, h: p.pic.height, x: p.x, y: p.y, seconds: p.seconds, m0: p.m0, poses: s.poses.map(q => q[i]) })) };
+            sprites: s.sprites.map((p, i) => ({ at: at[i], w: p.pic.width, h: p.pic.height, x: p.x, y: p.y, seconds: p.seconds, m0: p.m0, shown: p.shown, poses: s.poses.map(q => q[i]) })) };
         } finally { f.dispose(); }
       })()`);
       const png = path.join(OUT, `${id}.png`), webp = path.join(OUT, `${id}.webp`);
@@ -85,7 +85,7 @@ run(async () => {
         const rate = rateOf(p.m0, p.poses);
         if (rate === null) throw new Error(`${id}: hand ${i} does not turn at a steady rate about its pivot`);
         const r = v => Math.round(v * 1e6) / 1e6;
-        return { at: p.at, w: p.w, h: p.h, x: p.x, y: p.y, m0: p.m0.map(r), rate, utc: Math.abs(Math.abs(rate) - TAU / 86400) < 1e-9 ? 1 : 0, seconds: p.seconds ? 1 : 0 };
+        return { at: p.at, w: p.w, h: p.h, x: p.x, y: p.y, m0: p.m0.map(r), rate, utc: Math.abs(Math.abs(rate) - TAU / 86400) < 1e-9 ? 1 : 0, seconds: p.seconds ? 1 : 0, ...(p.shown ? { show: [p.shown.of, p.shown.on] } : {}) };
       });
       data[face] = { src: `watch3d/stills/${id}.webp`, size: got.size, k: got.k, t0: got.t0, tz0: got.tz0, sprites };
       console.log(`${id}: ${sprites.length} hands, rates ${sprites.map(s => s.rate ? (TAU / Math.abs(s.rate)).toFixed(0) + 's' : 'still').join(' ')}`);
