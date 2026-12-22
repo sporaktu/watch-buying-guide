@@ -27,15 +27,17 @@ function broken(pts, soft) {
   return runs;
 }
 // The kit's glass only adds light, so against a pale page the edge of the dome would vanish. This gives it a faint grey body that
-// is next to nothing face on and gathers where the glass turns away.
-const glassBody = (floor, gain, power) => new THREE.ShaderMaterial({
+// is next to nothing face on and gathers where the glass turns away. `wall` is what an upright face has besides, most at its foot: from
+// the side the real one is a clear grey block, darker towards the bezel, not a white one.
+const glassBody = (floor, gain, power, wall = 0) => new THREE.ShaderMaterial({
   name: 'glass body', transparent: true, depthWrite: false, toneMapped: false,
-  uniforms: { tint: { value: new THREE.Color(0x9aa5ab) }, k: { value: new THREE.Vector3(floor, gain, power) } },
-  vertexShader: `varying vec3 vN; varying vec3 vV;
-    void main() { vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
-  fragmentShader: `uniform vec3 tint; uniform vec3 k; varying vec3 vN; varying vec3 vV;
+  uniforms: { tint: { value: new THREE.Color(0x8b969d) }, k: { value: new THREE.Vector4(floor, gain, power, wall) } },
+  vertexShader: `varying vec3 vN; varying vec3 vV; varying vec2 vW;
+    void main() { vW = vec2(1.0 - abs(normal.z), position.z); vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -mv.xyz; gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 tint; uniform vec4 k; varying vec3 vN; varying vec3 vV; varying vec2 vW;
     void main() {
-      gl_FragColor = vec4(tint, k.x + k.y * pow(1.0 - abs(dot(normalize(vN), normalize(vV))), k.z));
+      gl_FragColor = vec4(tint, min(0.85, k.x + k.y * pow(1.0 - abs(dot(normalize(vN), normalize(vV))), k.z)
+        + k.w * smoothstep(0.3, 1.0, vW.x) * mix(1.0, 0.45, smoothstep(${D.bezelTop.toFixed(2)}, ${D.glassTop.toFixed(2)}, vW.y))));
       #include <colorspace_fragment>
     }`,
 });
@@ -60,7 +62,7 @@ export function buildBezel({ M, F, report }) {
   add(lathe([[...line(glassInner, 0, rIn, 14), ...wallIn, [WALL_IN, SEAT_Z - 0.1]].reverse()], { segs: 160 }), glass(M.crystalInner, GLASS.inner), 'crystal inner', 19);
   add(lathe([line(glassOuter, S, 0, 20)], { segs: 192 }), glass(M.crystal, GLASS.outer), 'crystal outer', 21);
   add(lathe([edge], { segs: SEGS }), glass(M.crystal, GLASS.edge), 'crystal edge', 22);
-  add(merge([lathe([edge.map(([r, z]) => [r - 0.02, z - 0.02])], { segs: SEGS })]), body(0.1, 0.4, 2), 'crystal edge body', 18);
+  add(merge([lathe([edge.map(([r, z]) => [r - 0.02, z - 0.02])], { segs: SEGS })]), body(0.1, 0.4, 2, 0.42), 'crystal edge body', 18);
   add(lathe([line((r) => glassOuter(r) - 0.02, S - 0.02, 0, 12)], { segs: 128 }), body(0, 0.5, 3.5), 'crystal outer body', 18);
 
   const triangles = group.children.reduce((n, m) => n + m.geometry.index.count / 3, 0);
