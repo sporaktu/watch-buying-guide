@@ -25,7 +25,7 @@ const ROOMS = {
     float five = smoothstep( 84.0, 128.0, c ) * ( 1.0 - smoothstep( 151.5, 154.5, c ) );
     float seven = 0.7 * smoothstep( 151.5, 154.5, c ) * ( 1.0 - smoothstep( 155.0, 214.0, c ) );
     float nine = smoothstep( 259.5, 262.5, c ) * ( 1.0 - smoothstep( 268.0, 306.0, c ) );
-    return mix( v, 0.1, 0.96 * max( five, max( seven, nine ) ) * smoothstep( 0.1, 0.28, length( d.xy ) ) );`,
+    return mix( v, 0.03, 0.985 * max( five, max( seven, nine ) ) * smoothstep( 0.1, 0.28, length( d.xy ) ) );`,
   // The crown, axis along X: strips across the flutes, a pale domed end.
   crown: `
     float ax = abs( d.x ), t = atan( d.y, d.z );

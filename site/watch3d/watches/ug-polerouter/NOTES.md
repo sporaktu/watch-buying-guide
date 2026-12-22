@@ -22,6 +22,8 @@ lume photograph was found.
 - The lamps' glints on this watch's steel are cut by day (`finish.js`).
 - The crystal mirrors a soft light of its own too. With the kit's glass, the studio's square key lamp left a straight, jagged
   line across the dial and the minute hand from low angles. It looked like a fault in the dial and was not.
+- Hands: 8.1, 12.2 and 12.1 mm long, read on two pictures each. Their light is painted in hands.js from the maker's front picture, so
+  changes in rooms.js do not move it. The lume lies in a pocket with a dark sloped wall. Thicknesses and heights are estimates.
 - The small U over the centre is on the underside of the crystal, not on the hands. On three tilted pictures it stands upright and
   shifts against the hub, and it works out 2.4 to 2.5 mm above the hour dots, which is where the crystal is.
 - On the real watch the ribbed ring shows a second time, faintly, in the edge of the crystal, hour markers included. It looks like
