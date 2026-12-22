@@ -238,11 +238,11 @@ function cell(r0, r1, c0, c1) {
 function engrave(ring, cut, loops, h, near, half) {
   const w1 = loops.map(l => insetPoly(l, half * 0.3)), w2 = loops.map(l => insetPoly(l, half * 0.62));
   loops.forEach((l, i) => {
-    cut.band(l, h, w1[i], h - CUT * 0.66, 0.42, 0.5, 0.95, 0.7, near);
-    cut.band(w1[i], h - CUT * 0.66, w2[i], h - CUT, 0.5, 0.97, 0.7, 0.5, near);
+    cut.band(l, h, w1[i], h - CUT * 0.66, 0.42, 0.5, 1, 0.8, near);
+    cut.band(w1[i], h - CUT * 0.66, w2[i], h - CUT, 0.5, 0.97, 0.8, 0.64, near);
   });
   const outer = w2.filter(l => polyArea(l) > 0), inner = w2.filter(l => polyArea(l) < 0);
-  outer.forEach((l, i) => cut.flat(l, i ? [] : inner, h - CUT, 0.5, near));   // only a letter of one outline has openings
+  outer.forEach((l, i) => cut.flat(l, i ? [] : inner, h - CUT, 0.64, near));   // only a letter of one outline has openings
   for (const l of loops) if (polyArea(l) < 0) ring.flat(l.slice().reverse(), [], h, 1, near);
 }
 

@@ -77,6 +77,8 @@ function eased(pts, times = 2) {
   }
   return p;
 }
+/** The same for a closed outline, all of it. */
+const easedLoop = (pts, times = 2) => eased([...pts, pts[0]], times).slice(0, -1);
 /** An outline without points that fall on the one before (where two runs meet). */
 function tidy(pts, least = 0.02) {
   const out = [];
@@ -158,7 +160,7 @@ function autoAngles(a0, a1) {
 const at = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
 
 /** The crescent a reversing wheel shows in. */
-const WINDOW = roundPoly([[2.62, 5.32, 0.1], [3.2, 5.42, 0.4], [4.15, 5.14, 0.6], [4.92, 4.58, 0.6], [5.38, 3.88, 0.6], [5.56, 3.15, 0.4], [5.5, 2.66, 0.1], [5.3, 2.62, 0.1], [4.86, 3.16, 0.5], [4.3, 3.84, 0.6], [3.6, 4.5, 0.6], [2.92, 4.95, 0.4]], 0.1, 4);
+const WINDOW = easedLoop(roundPoly([[2.62, 5.32, 0.1], [3.2, 5.42, 0.4], [4.15, 5.14, 0.6], [4.92, 4.58, 0.6], [5.38, 3.88, 0.6], [5.56, 3.15, 0.4], [5.5, 2.66, 0.1], [5.3, 2.62, 0.1], [4.86, 3.16, 0.5], [4.3, 3.84, 0.6], [3.6, 4.5, 0.6], [2.92, 4.95, 0.4]], 0.1, 4), 1);
 
 /** The balance cock without its regulator bed (solid = true fills that in). */
 function cockOutline(solid) {
@@ -182,7 +184,7 @@ function wellOutline() {
     const i = reach.findIndex(p => p[0] > a), p = reach[i - 1], q = reach[i], t = (a - p[0]) / (q[0] - p[0]), e = t * t * (3 - 2 * t);
     out.push(add(B, at(p[1] + (q[1] - p[1]) * e, a * DEG)));
   }
-  return out;
+  return easedLoop(out, 1);
 }
 
 /** The rotor's inner disc: the lower half, the round middle, and the small hollow where they meet. */
@@ -294,7 +296,7 @@ export function buildMovement({ M, F: W, frozen, report }) {
   put(hole([0.1, 7.2], 3.15, 90), WELL - 0.2, WELL + 0.08, 'well', { bevel: 0.05 });
 
   // ---- the pallet bridge under the balance, its pin and its screw
-  put(eased([[-2.45, 8.45], [-2.0, 8.95], [-1.3, 9.35], [-0.5, 9.5], [0.6, 9.52], [1.45, 9.72], [1.85, 9.35], [3.0, 9.0], [3.95, 8.72], [4.36, 8.3], [4.32, 7.85], [3.7, 7.15], [3.1, 6.3], [2.6, 5.2], [1, 4.2], [-1.4, 4.6], [-2.45, 6.4]], 1), WELL + 0.05, WELL + 0.42, 'pallet', { bevel: 0.05 });
+  put(eased([[-2.45, 8.45], [-2.0, 8.95], [-1.3, 9.35], [-0.5, 9.5], [0.6, 9.52], [1.45, 9.72], [1.85, 9.35], [3.0, 9.0], [3.95, 8.72], [4.36, 8.3], [4.32, 7.85], [3.7, 7.15], [3.1, 6.3], [2.6, 5.2], [1, 4.2], [-1.4, 4.6], [-2.45, 6.4]], 3), WELL + 0.05, WELL + 0.42, 'pallet', { bevel: 0.05 });
   pin([3.72, 8.05], 0.33, WELL + 0.46, 'slot', 0.12);
   fix([2.35, 6.75], 0.5, WELL + 0.52, 80, 'blued', 0.1);
 

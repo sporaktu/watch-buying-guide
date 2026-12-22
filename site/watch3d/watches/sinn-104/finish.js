@@ -46,7 +46,7 @@ function padLight(x, y, z) {
 
 /** A small room painted by light(x, y, z), as a map to mirror. The caller disposes of it. */
 function makeRoom(renderer, light) {
-  const ball = new THREE.SphereGeometry(10, 128, 64), p = ball.attributes.position, c = new Float32Array(p.count * 3);
+  const ball = new THREE.SphereGeometry(10, 384, 192), p = ball.attributes.position, c = new Float32Array(p.count * 3);
   for (let i = 0; i < p.count; i++) c.fill(light(p.getX(i) / 10, p.getY(i) / 10, p.getZ(i) / 10), i * 3, i * 3 + 3);
   ball.setAttribute('color', new THREE.BufferAttribute(c, 3));
   const paint = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, toneMapped: false });
@@ -64,6 +64,7 @@ export function makeFinish(M, renderer) {
     const m = base.clone();
     if (rooms[room]) { m.envMap = rooms[room].texture; m.envMapIntensity = 1; }
     m.color.set(0xeeeff0); m.roughness = 0.04;
+    m.userData.sparkle = { room: 'sharp', strength: 1.6 };   // in the display case: enough of its dim room that no lug goes black
     return m;
   };
   F.steel = steel(M.polished, 'case');        // polished: mid-case, lugs, guards, crown, the bezel ring, the crystal's ring

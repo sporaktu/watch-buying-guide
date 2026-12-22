@@ -93,9 +93,9 @@ One: the H-link bracelet of the listing. The maker also sells the watch on leath
 
 ## Light
 
-Tuned in the classic light, then looked at in the display-case light, which is what readers see. No sparkle tag is used: the
-kit's rule (sharp lamps for anything smoother than 0.2) picks right for every part here. On the black page of the display case
-the pads and the lower lugs go near black at some angles, as polished steel does on every watch in that light.
+Tuned in the classic light, then looked at in the display-case light, which is what readers see. The polished steels
+carry the sparkle tag at strength 1.6 in the sharp room: at 1 a lower lug and two pads fell to 30 of 255 in the front view. This
+is a stated trick, and it does nothing in the classic light. Pads still go dark at some angles, as polished steel does.
 
 ## Estimates
 
