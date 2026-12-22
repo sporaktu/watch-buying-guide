@@ -34,6 +34,14 @@ export const about = {
   label: '3D model of a Q Timex Marbella in steel: a blue dial with horizontal grooves, a round brushed bezel with four hexagonal bolts, a six-sided crown and a bracelet of H-shaped links that grows out of the case. Drag to turn.',
   hint: 'Drag to turn.',
   caption: 'After the Q Timex Marbella 40.5 mm, ref. TW2Y81400.',
+  views: {   // the kit's directions; distances and targets fitted to this loop so the whole watch is in each
+    hero: { dir: [0.38, 0.41, 0.83], dist: 174, target: [-3, 5.5, -10.5] },
+    front: { dir: [0, 0, 1], dist: 158, target: [1.5, 0, 2] },
+    side: { dir: [1, 0.06, 0.03], dist: 192, target: [0, 0, -21.2] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 204, target: [-3.7, -1.5, -11] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 182, target: [4, -0.8, -29.2] },
+    bracelet: { dir: [0.5, -0.9, 0.33], dist: 168, target: [0.3, -5.5, -18] },
+  },
 };
 
 // name, loader, the function the file exports. Loaders are spelled out so the browser resolves each address itself.

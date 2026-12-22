@@ -7,8 +7,8 @@ import { piece, stadium } from './applied.js';
 
 const HANDS = {
   boss: 1.07, neck: 0.83,           // [R] hour and minute
-  hour: { w: 1.42, from: 1.9, point: 0.52, tip: 0.5, slot: [2.28, 8.5, 0.56] },       // [R]
-  minute: { w: 1.2, from: 2.0, point: 0.5, tip: 0.46, slot: [2.36, 13.3, 0.5] },      // [R]
+  hour: { w: 1.42, from: 1.9, point: 0.52, tip: 0.5, slot: [2.28, 8.5, 0.52] },       // [R]
+  minute: { w: 1.2, from: 2.0, point: 0.5, tip: 0.46, slot: [2.36, 13.3, 0.46] },      // [R]
   sec: { boss: 0.7, w0: 0.26, w1: 0.13, neck: 0.34, tail: [1.66, 5.9, 0.78], slot: [2.05, 5.55, 0.42] },   // [R]
 };
 const STEEL = { metal: 'flat', facet: 'bevel' };   // finishes, finish.js
@@ -30,8 +30,8 @@ export async function buildHands({ F }) {
   const group = new THREE.Group(), metal = F.bevel; group.name = 'hands';
   const made = {};
   for (const [name, make] of Object.entries({
-    hour: (S) => piece(S, { outline: bar(HANDS.hour, D.hourLen), z0: D.hourZ[0], z1: D.hourZ[1], cut: 0.13, drop: 0.09, slot: stadium(0, ...HANDS.hour.slot), ...STEEL }),
-    minute: (S) => piece(S, { outline: bar(HANDS.minute, D.minuteLen), z0: D.minuteZ[0], z1: D.minuteZ[1], cut: 0.12, drop: 0.08, slot: stadium(0, ...HANDS.minute.slot), ...STEEL }),
+    hour: (S) => piece(S, { outline: bar(HANDS.hour, D.hourLen), z0: D.hourZ[0], z1: D.hourZ[1], cut: 0.1, drop: 0.09, slot: stadium(0, ...HANDS.hour.slot), ...STEEL }),
+    minute: (S) => piece(S, { outline: bar(HANDS.minute, D.minuteLen), z0: D.minuteZ[0], z1: D.minuteZ[1], cut: 0.09, drop: 0.08, slot: stadium(0, ...HANDS.minute.slot), ...STEEL }),
     seconds: (S) => piece(S, { outline: needle(), z0: D.secZ[0], z1: D.secZ[1], cut: 0.03, drop: 0.03, slot: stadium(0, -HANDS.sec.slot[1], -HANDS.sec.slot[0], HANDS.sec.slot[2]), sunk: 0.02, ...STEEL }),
   })) {
     const S = new Sheets(), hand = new THREE.Group(); make(S); hand.name = name;

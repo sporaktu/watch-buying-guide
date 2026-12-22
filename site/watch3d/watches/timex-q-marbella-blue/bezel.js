@@ -55,6 +55,8 @@ function flat(S) {
   return bolts;
 }
 
+const FLOOR = 8.08;   // [E] the bolt hole's floor: as light as the bezel from the front, so it lies shallow
+
 export async function buildBezel({ M, F, report }) {
   const group = new THREE.Group(), S = new Sheets();
   shell(S);
@@ -62,11 +64,11 @@ export async function buildBezel({ M, F, report }) {
   // bolts: a hexagon that nearly fills its round hole, points to 3 and 9 on all four; its flat top is brushed, its edges bright [R]
   for (const b of bolts) {
     const [x, y] = at(D.boltR, b, 0), R = D.boltHex / Math.cos(Math.PI / 6), r = D.boltHole, put = (q) => ({ ...q, p: [q.p[0] + x, q.p[1] + y, q.p[2]] });
-    piece(S, { outline: Array.from({ length: 6 }, (_, i) => [R * Math.cos(i * Math.PI / 3), R * Math.sin(i * Math.PI / 3)]), z0: 7.6, z1: D.boltTopZ, cut: 0.1, drop: 0.07, at: put, metal: 'bolt', facet: 'polish' });
-    for (const [r0, z0, r1, z1, n, g0, g1] of [[r + E, D.topZ, r, D.topZ - E, [-1, 1], 1, 1], [r, D.topZ - E, r, 7.8, [-1, 0], 0.8, 0.35]]) S.grid('hole', 49, 2, (i, j) => { const t = i / 48 * TAU, q = j ? r1 : r0; return put({ p: [q * Math.cos(t), q * Math.sin(t), j ? z1 : z0], n: [n[0] * Math.cos(t), n[0] * Math.sin(t), n[1]], uv: [t, 0], g: j ? g1 : g0 }); });
-    S.grid('hole', 49, 2, (i, j) => { const t = i / 48 * TAU, q = j ? r : 0.6; return put({ p: [q * Math.cos(t), q * Math.sin(t), 7.8], n: [0, 0, 1], uv: [t, 0], g: 0.42 }); });
+    piece(S, { outline: Array.from({ length: 6 }, (_, i) => [R * Math.cos(i * Math.PI / 3), R * Math.sin(i * Math.PI / 3)]), z0: 7.6, z1: D.boltTopZ, cut: 0.06, drop: 0.05, at: put, metal: 'bolt', facet: 'polish' });
+    for (const [r0, z0, r1, z1, n, g0, g1] of [[r + E, D.topZ, r, D.topZ - E, [-1, 1], 1, 1], [r, D.topZ - E, r, FLOOR, [-1, 0], 0.5, 0.25]]) S.grid('hole', 49, 2, (i, j) => { const t = i / 48 * TAU, q = j ? r1 : r0; return put({ p: [q * Math.cos(t), q * Math.sin(t), j ? z1 : z0], n: [n[0] * Math.cos(t), n[0] * Math.sin(t), n[1]], uv: [t, 0], g: j ? g1 : g0 }); });
+    S.grid('hole', 49, 3, (i, j) => { const t = i / 48 * TAU, q = [0.6, r - 0.07, r][j], x = q * Math.cos(t), y = q * Math.sin(t); return put({ p: [x, y, FLOOR], n: [0, 0, 1], uv: [y, x], g: [0.92, 0.88, 0.3][j] }); });
   }
-  const mats = { polish: M.polished, brush: M.brushed, flat: M.brushed, bolt: M.satin, hole: M.polishedAO }, names = { polish: 'slope and facets', brush: 'band', flat: 'flat', bolt: 'bolts', hole: 'bolt holes' };
+  const mats = { polish: M.polished, brush: M.brushed, flat: M.brushed, bolt: M.satin, hole: M.brushedAO }, names = { polish: 'slope and facets', brush: 'band', flat: 'flat', bolt: 'bolts', hole: 'bolt holes' };
   const add = (g, m, name, shadow = true) => { const o = new THREE.Mesh(g, m); o.name = name; o.castShadow = shadow; o.receiveShadow = shadow; group.add(o); return o; };
   const made = S.geometries(); for (const [key, g] of Object.entries(made)) add(g, mats[key], `bezel, ${names[key]}`);
   // the step inside: a bright rounded edge, a slope, a small ledge at the glass, then the wall; listed from the glass outwards and up

@@ -49,7 +49,7 @@ function plate(S) {
 }
 
 /** Marker outline: a bar with cut corners. */
-const batten = (w, y0, y1) => { const h = w / 2, c = 0.3, e = 0.27; return [[h, y0 + c], [h, y1 - c], [h - e, y1], [-h + e, y1], [-h, y1 - c], [-h, y0 + c], [-h + e, y0], [h - e, y0]]; };
+const batten = (w, y0, y1) => { const h = w / 2, c = 0.25, e = 0.23; return [[h, y0 + c], [h, y1 - c], [h - e, y1], [-h + e, y1], [-h, y1 - c], [-h, y0 + c], [-h + e, y0], [h - e, y0]]; };
 
 export async function buildDial({ F }) {
   const group = new THREE.Group(), S = new Sheets(), z = D.ringZ + INK;
@@ -67,7 +67,7 @@ export async function buildDial({ F }) {
   line(lay('QUARTZ', 0.77, { weight: 0.165, tracking: 0.2, wide: true }), 0.04, -5.435);
   line(lay('SINCE 1972', 0.53, { weight: 0.15, tracking: 0.17 }), 0.04, -6.585);
   // markers
-  const put = (at, w) => piece(S, { outline: batten(w, D.markIn, D.markOut), z0: D.ringZ - 0.02, z1: D.markTopZ, cut: 0.2, drop: 0.2, slot: stadium(0, D.markIn + 0.17, D.markOut - 0.17, 0.42), sunk: 0.03, at, metal: 'flat', facet: 'bevel' });
+  const put = (at, w) => piece(S, { outline: batten(w, D.markIn, D.markOut), z0: D.ringZ - 0.02, z1: D.markTopZ, cut: 0.12, drop: 0.17, slot: stadium(0, D.markIn + 0.17, D.markOut - 0.17, 0.44), sunk: 0.03, at, metal: 'flat', facet: 'bevel' });
   for (let h = 1; h < 12; h++) put(turned(h * 30), D.markW);
   for (const s of [1, -1]) put(turned(0, s * D.mark12, 0), D.mark12W);
 

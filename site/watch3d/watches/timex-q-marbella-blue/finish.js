@@ -47,9 +47,9 @@ export function makeFinish(M) {
   F.ring = new THREE.MeshPhysicalMaterial({ color: COL.ring, metalness: 0.35, roughness: 0.5, clearcoat: 0.12, clearcoatRoughness: 0.35 });
   F.print = new THREE.MeshStandardMaterial({ color: COL.print, metalness: 0.15, roughness: 0.5 });
   // The dial's furniture: flats of a fine light satin, their bevels bright
-  F.flat = M.satin.clone(); F.flat.color.set(0xe2e3e4); F.flat.roughness = 0.3;
+  F.flat = M.satin.clone(); F.flat.color.set(0xe2e3e4); F.flat.roughness = 0.3; F.flat.vertexColors = true;
   F.bevel = M.polished.clone(); F.bevel.color.set(0xdcdddf); F.bevel.roughness = 0.12;
-  F.lume = M.lume.clone(); F.lume.color.set(COL.lume);
+  F.lume = M.lume.clone(); F.lume.vertexColors = true; F.lume.color.set(COL.lume);
   F.lume.userData.lume = { color: GLOW, strength: 0.7 };
   F.gap = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, metalness: 0, roughness: 0.9 });   // what lies dark behind seams
   return F;
