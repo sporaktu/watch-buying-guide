@@ -40,7 +40,7 @@ export function makeLume(M) {
  * Polished steel in this watch's own light room (rooms.js). A flat mirror magnifies its picture so far that a straight
  * edge shows as a row of steps; a touch more roughness reads a softer copy of it.
  */
-const EVEN = 1;                  // [E] how much of the display case's soft lamps the flat polished sides return; seen in pictures at 1 only
+const EVEN = 0.45;               // [E] how much of the display case's soft lamps the flat polished sides return: at 1 they look white, at 0.3 dull
 export function brightSteel(from, rooms, even = false) {   // M.polished, or M.polishedAO for a part that carries grey vertex colours (without them it draws black)
   const m = from.clone();
   m.roughness = 0.1;
