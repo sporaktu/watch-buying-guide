@@ -12,6 +12,9 @@ import { D, octagon } from './dims.js';
 import { Skin, greyed, slotted } from './case.js';
 
 const STEPS = 28;                 // points along one side of the octagon
+// How much the sapphire throws back. [M] It is glareproofed; at the kit's 0.2 a flat glass this size mirrored a whole lamp at
+// some angles and the dial under it went white.
+const GLASS = { top: 0.04, inner: 0.014 };
 const SEGS = 256;                 // round the opening and the crystal
 const LIP = 0.09;                 // [E] the small polished chamfer at the opening
 const SEAT_R = 14.8, SEAT_Z = 5.6; // [E] a ledge under the crystal's edge; the flat rim of the dial's inner ring (r 14.67 to 15.14, z 5.71) covers it
@@ -114,6 +117,8 @@ function buildCrystal(M, F) {
     bright.name = 'crystal edge'; bright.transparent = true; bright.opacity = 0.55; bright.depthWrite = false;   // [E]
     bright.roughness = 0.3;   // [E] light from all round, so the ring stays light whichever way the watch is turned
   }
+  // M belongs to this watch alone (kit/stage.js makes a new set for each), so the glass is set here, for the case back too.
+  M.crystal.specularIntensity = GLASS.top; M.crystalInner.specularIntensity = GLASS.inner;
   const add = (g, m, name, order) => { const o = new THREE.Mesh(g, m); o.name = name; o.renderOrder = order; return o; };
   return { meshes: [add(under, M.crystalInner, 'crystal underside', 18), add(edge, bright, 'crystal edge', 19), add(top, M.crystal, 'crystal', 20)], bright };
 }
