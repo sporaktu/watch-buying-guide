@@ -9,20 +9,9 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
 import { solveStrap, smooth } from './band.js';
 
-// NOT IN DIMS: figures read again on the pictures, handed to band.js's own solver. "flat" is strap_5836_group_braungray (19.5 px a mm, an
-// 18 mm strap; across the buckle it is 15.87 wide where this one is 16.4, so the buckle's figures are times 1.033), "side" 234_235_detail_alt2
-// at 55.4 px a mm, "worn" tw_11. The buckle's bar lies 47 px behind the leather's end on flat: 1003 (the arms' ends) less 1.85 mm (worn: the hole in an arm).
-export const FIT = {
-  wrapY: 2.4, wrapUp: 1.95, wrapDown: 1.38,      // side: the fold reaches 2.77 past the bar (front: 2.4 at both lugs), its top 1.99 over it, its underside 1.38 below
-  stitch: 2.98,                                  // flat: 58.1 px from hole to hole, the same in all four rows
-  stitchAt: 1.8,                                 // from the bar: side 1.9, flat 4.1 from the leather's end less the fold
-  crossAt: 3.15,                                 // from the buckle's bar: flat, 1023 less 967 px
-  slot: 0.87, slotBack: 1.35,                    // flat: 1.68 wide, ending at 992 px, 1.3 behind the bar
-  frame0: 11.2,                                  // flat: the front bar begins 11 to 11.5 from the pivot, not 7, so the leather climbs from there
-  inUse: 0, holeAt: 8.2,                         // worn: the hole in use lies 2.5 from the front bar, which is the first of the six here
-  loopW: 3.8,                                    // flat: 3.6 and 3.75; worn: 3.7
-};
-export const fitted = (D) => solveStrap(D, FIT);
+// "flat" is strap_5836_group_braungray (19.5 px a mm, an 18 mm strap; across the buckle it is 15.87 wide where this one is 16.4, so the buckle's
+// figures are times 1.033), "side" 234_235_detail_alt2 at 55.4 px a mm, "worn" tw_11. The buckle's bar lies 47 px behind the leather's end on
+// flat: 1003 (the arms' ends) less 1.85 mm (worn: the hole in an arm).
 export const NOSE = 2.4;                         // NOT IN DIMS: flat: the fold at the buckle reaches this far past its bar, (967 - 920) px
 const RT = 0.3, RB = 0.25;                       // NOT IN DIMS: flat: 0.33 of rounded edge shows from above; the lining's corner [E]
 const TURN = 5.5, STEP = 0.16;                   // NOT IN DIMS: side: the leather comes 5.5 back inside and stands 0.16 off the lining
@@ -45,8 +34,7 @@ export function sheet(ni, nj, pos, uv, out) {
 const halfRound = (w) => { let l = 0, a = null; for (const t of range(0, Math.PI, 60)) { const c = Math.cos(t), b = [w.y * Math.sin(t), c * (c > 0 ? w.up : w.down)]; if (a) l += Math.hypot(b[0] - a[0], b[1] - a[1]); a = b; } return l; };
 
 export async function buildStrap({ M, F, D, report }) {
-  const S = fitted(D), o = S.o, group = new THREE.Group(); group.name = 'strap';
-  report.warnings.push(...S.failures.map((f) => `strap as fitted: ${f}`));
+  const S = solveStrap(D), o = S.o, group = new THREE.Group(); group.name = 'strap';
   const add = (list, mat, name) => { const m = new THREE.Mesh(merge(list), mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
   const leather = [], lining = [], edge = [], thread = [], raw = [];
 
@@ -230,9 +218,20 @@ export async function buildStrap({ M, F, D, report }) {
     }
     return { normalMap: data(size, size, n), map: data(size, size, c, true) };
   };
-  // shell cordovan has no pores: streaks across the hide (flat: about 0.2 by 1 mm), and rolls so shallow that only a highlight shows them
-  const N = 1024, streak = noise(N, N, 66, 17), hair = noise(N, N, 150, 60), fleck = noise(N, N, 120, 110), roll = noise(N, N, 9, 6), ht = new Float32Array(N * N), grey = new Float32Array(N * N);
-  for (let i = 0; i < ht.length; i++) { ht[i] = streak[i] * 0.0005 + hair[i] * 0.0003 + fleck[i] * 0.00035 + roll[i] * 0.011; grey[i] = 0.95 + streak[i] * 0.018 + hair[i] * 0.014 + fleck[i] * 0.018; }
+  /** The valleys between small uneven scales, 0 to 1: `cells` of them across the tile, closing on itself. */
+  const crackle = (w, cells) => {
+    const px = Float32Array.from({ length: cells * cells }, () => r()), py = Float32Array.from({ length: cells * cells }, () => r()), out = new Float32Array(w * w);
+    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+      const u = x / w * cells, v = y / w * cells, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9;
+      for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = ((j + q + cells) % cells) * cells + (i + p + cells) % cells, d = Math.hypot(i + p + px[k] - u, j + q + py[k] - v); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+      out[y * w + x] = Math.max(0, 1 - (b - a) / 0.32);
+    }
+    return out;
+  };
+  // shell cordovan has no pores: streaks across the hide (flat: about 0.2 by 1 mm), rolls so shallow that only a highlight shows them, and
+  // the finest crackle, which breaks a highlight up from close by (detail_2: scales about 0.15 mm across, stronger in some places)
+  const N = 1024, streak = noise(N, N, 66, 17), hair = noise(N, N, 150, 60), fleck = noise(N, N, 120, 110), roll = noise(N, N, 9, 6), crack = crackle(N, 104), where = noise(N, N, 14, 11), ht = new Float32Array(N * N), grey = new Float32Array(N * N);
+  for (let i = 0; i < ht.length; i++) { const c = crack[i] * (0.65 + 0.35 * where[i]); ht[i] = streak[i] * 0.0005 + hair[i] * 0.0003 + fleck[i] * 0.00035 + roll[i] * 0.011 - c * 0.0042; grey[i] = 0.96 + streak[i] * 0.018 + hair[i] * 0.014 + fleck[i] * 0.018 - c * 0.09; }
   const tile = maps(N, TILE, ht, grey);
   // the plan: red is shade, green and blue the slopes of what is pressed into the leather, alpha the clouding
   const { w: W, h: H } = PLAN, kx = W / PLAN.len, ky = H / (4 * PLAN.half), down = new Float32Array(W * H), shade = new Float32Array(W * H);

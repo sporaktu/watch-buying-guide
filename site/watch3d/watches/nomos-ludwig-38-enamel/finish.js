@@ -8,7 +8,7 @@ export const COL = {
   dial: 0xeeeff1, ink: 0x18181a,                          // front: the dial (247,247,247), its print (33,33,33), both under the glass and the lacquer's shine
   blue: 0x0f4a7e, blueEdge: 0x2a72ad,                     // front: the hands' median (13,74,122), their lit ridge (82,148,194)
   leather: 0x4d3833, thread: 0x5b4238, lining: 0xb99a7c,  // front: the strap (81,62,56), its thread (94,67,59); the lining from 231's back
-  rhodium: 0xc3c4c4, gilt: 0xd0a659, jewel: 0xb0184e, screwBlue: 0x1b4f8f,        // DUW4001_Boden_01
+  rhodium: 0xc3c4c4, gilt: 0xd0a659, jewel: 0xac3c80, screwBlue: 0x1b4f8f,        // DUW4001_Boden_01
 };
 
 /**

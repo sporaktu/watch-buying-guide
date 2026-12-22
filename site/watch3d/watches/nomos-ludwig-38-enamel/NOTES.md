@@ -34,6 +34,18 @@ closed steel back, on the brown 19 mm Horween Shell Cordovan strap. The options 
 The numbers are those of the watches in the maker's pictures. All letters are drawn from their own outlines in `lettering.js`. The strap's inner
 stamp shows only in part in one picture and cannot be read, so the lining is plain.
 
+## Strap
+
+Brown shell cordovan, 19 mm at the lugs and 16.4 at the buckle, in two pieces, with one row of brown thread, six punched holes, two loops and a
+polished pin buckle, NOMOS on its front bar with the tops of the letters away from the strap. Where it runs, how thick it is and where everything
+sits is `band.js`, which checks itself (the case, the loops, the tip, the hole in use, and that the strap stays within 0.2 mm of the rigid
+buckle; the last was seen to fail with a frame made too long). The leather is `strap.js`, the buckle `buckle.js`.
+
+Most figures are read off the maker's picture of this strap lying flat. That one is the 18 mm strap, so its buckle's figures are scaled by 1.033.
+The folds at the lugs come from the side-on picture, and the hole in use, the first, from a press picture of the watch on a wrist. There the hole
+sits 2.5 mm from the front bar; in the model it is 3.6. The leather's crackle, scales about 0.15 mm across, is in the maker's close-up and shows
+only from near by.
+
 ## Lume
 
 None. Nothing on the watch glows, so the night view shows only its outline.
@@ -57,5 +69,6 @@ from the maker's side-on picture of refs 234 and 235, which have the same case.
 
 ## Known faults
 
+- The stitches on the strap's lining have no holes, and a few stitch holes on the outside have a small pale glint beside them.
 - The plain drawn dial, which shows only where neither the 3D model nor its still picture can, says IV at 4 where the watch has IIII, and has a
   line at 6 where the watch has none. Both come from drawing code all the site's dials share, which a watch's pull request may not change.

@@ -17,21 +17,21 @@ const STRAP = {
   peak: 0.24, spread: 0.2, second: 0.25, base: 0.35, maxTurn: 6.5 * DEG,
   width: 19, end: 16.4,     // [M] at the lugs; [R] flat: it narrows to 0.865 of that
   air: 0.05, taper: 72,     // [E]
-  wrapY: 2.05, wrapUp: 1.4, wrapDown: 1.35,   // [R] front and side: the folded end reaches 2.05 past the bar towards the case, and lies 1.4 above and 1.35 below it
+  wrapY: 2.4, wrapUp: 1.95, wrapDown: 1.38,   // [R] side: the fold reaches 2.77 past the bar (front: 2.4 at both lugs), its top 1.99 over it, its underside 1.38 below
   top: 1.4, under: 1.3,     // [R] side: 2.7 thick beside the lugs, lining included
   endTop: 1.05, endUnder: 0.95,               // [E] thinner towards the buckle
   short: 74, long: 117,     // [R] flat: 75.5 with the fold, and 117
   tip: 15.5,                // [R] flat: the long piece narrows to its rounded point over this
   stitchIn: 1.7,            // [R] flat: the row's distance from the edge
-  stitch: 2.75,             // [R] flat: from one hole to the next; strap.js measures it again
-  stitchAt: 4.9,            // [R] flat: the row begins this far from the bar's end of the leather
-  crossAt: 5.6,             // [R] flat: a row across the short piece, this far back from the fold at the buckle
+  stitch: 2.98,             // [R] flat: 58.1 px from hole to hole, the same in all four rows
+  stitchAt: 1.8,            // [R] the row begins this far from the bar: side 1.9, flat 4.1 from the leather's end less the fold
+  crossAt: 3.15,            // [R] flat: a row across the short piece, this far from the buckle's bar (1023 less 967 px)
   pivotR: 0.7, foldR: 1.45, // [E]
-  slot: 1.1, slotBack: 3.6, // [R] flat: half width of the tang's slot and how far it is cut back
+  slot: 0.87, slotBack: 1.35,  // [R] flat: the tang's slot is 1.68 wide and ends at 992 px, 1.3 behind the bar
   gap: 0.08,
-  frame0: 7.0, frame1: 11.6,   // [R] flat: the buckle's front bar begins and ends this far on from P
-  holes: [62.8, 68.85, 74.9, 80.95, 87.0, 93.05], holeR: 0.62, inUse: 1, holeAt: 2.2,   // [R] flat: six holes 6.05 apart, by their distance from the bar; [E] the second is in use
-  loops: [9.4, 17.6], loopW: 4.6, loopT: 1.5,    // [R] flat: the two loops' middles back from P, their width
+  frame0: 11.2, frame1: 14.8,  // [R] flat: the buckle's front bar begins and ends this far on from P (its front edge at 687 px)
+  holes: [62.8, 68.85, 74.9, 80.95, 87.0, 93.05], holeR: 0.62, inUse: 0, holeAt: 8.2,   // [R] flat: six holes 6.05 apart, by their distance from the bar; [P] worn: the first is in use, 2.5 from the front bar
+  loops: [9.4, 17.6], loopW: 3.8, loopT: 1.5,    // [R] flat: the two loops' middles back from P, and their width, 3.6 and 3.75 (worn: 3.7)
 };
 
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
@@ -78,7 +78,9 @@ export function solveStrap(D, spec = {}) {
   need(width(0) <= 2 * D.lugIn - 0.1, 'the strap is wider than the gap between the lugs');
   need(D.barY - o.wrapY >= D.caseR + 0.3, 'the strap runs into the case at the spring bar');
   need(Math.abs(L.seam[0]) < 0.01, 'the loop does not close');
-  need(uP + o.frame1 <= half + o.head, 'the buckle runs off the straight under the wrist');
+  // the buckle is rigid and the strap is not: under its whole length the leather may bend away from it by no more than a hair
+  const at0 = loop(uP), at1 = loop(uP + o.frame1), bend = Math.abs((at1.P[0] - at0.P[0]) * at0.N[0] + (at1.P[1] - at0.P[1]) * at0.N[1]);
+  need(bend < 0.2, `the strap bends ${bend.toFixed(2)} mm away under the buckle`);
   need(Math.abs(holeS[o.inUse] - (sP - o.holeAt)) < 0.4, `the hole in use is ${(holeS[o.inUse] - sP + o.holeAt).toFixed(2)} mm from the tang`);
   need(sP + o.loops[1] + o.loopW <= o.long, 'the long piece does not reach through both loops');
   need(holeS[holeS.length - 1] <= o.long - o.tip + 1, 'the last hole is in the tip');
@@ -86,6 +88,6 @@ export function solveStrap(D, spec = {}) {
     const q = loop(u), f = faces(u), y = Math.abs(q.P[0] - q.N[0] * f.under), h = q.P[1] - q.N[1] * f.under;
     if (y < D.backR && h > D.backZ) failures.push(`the strap runs into the case back at u ${u}`);
   }
-  const at = (u) => loop(u).P.map((v) => +v.toFixed(2)), summary = { half, buckleAt: at(uP), bottomZ: at(half)[1], widest: +Math.max(...L.pins.map((p) => p[0])).toFixed(1), overlap: +(o.long - sP).toFixed(1), holeInUse: o.inUse + 1 };
+  const at = (u) => loop(u).P.map((v) => +v.toFixed(2)), summary = { half, bendUnderBuckle: +bend.toFixed(3), buckleAt: at(uP), bottomZ: at(half)[1], widest: +Math.max(...L.pins.map((p) => p[0])).toFixed(1), overlap: +(o.long - sP).toFixed(1), holeInUse: o.inUse + 1 };
   return { o, L, half, width, longHalf, faces, loop, lift, shortLine, longLine, uP, sP, holeS, failures, summary };
 }

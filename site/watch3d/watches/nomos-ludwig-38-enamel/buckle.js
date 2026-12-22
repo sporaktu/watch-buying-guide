@@ -8,7 +8,8 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, gridGeo, merge } from '../../kit/geo.js';
 import { smooth } from './band.js';
 import { nomos } from './lettering.js';
-import { fitted, sheet } from './strap.js';
+import { solveStrap } from './band.js';
+import { sheet } from './strap.js';
 
 // NOT IN DIMS: read on flat at 19.5 px a mm for a strap 15.87 wide at the buckle, and scaled to this one (16.4). Distances run from the pivot at 967 px
 const FLAT = {
@@ -27,7 +28,7 @@ const range = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) *
 const mix = (a, b, t) => a + (b - a) * t;
 
 export async function buildBuckle({ M, F, D, S: given, report }) {
-  const S = fitted(D), o = S.o, k = o.end / 15.87, Z = Object.fromEntries(Object.entries(FLAT).map(([n, v]) => [n, v * k]));
+  const S = solveStrap(D), o = S.o, k = o.end / 15.87, Z = Object.fromEntries(Object.entries(FLAT).map(([n, v]) => [n, v * k]));
   if (Math.abs(given.uP - S.uP) > 1e-6) report.warnings.push('buckle: it does not stand where band.js has its pivot');
   const group = new THREE.Group(); group.name = 'buckle';
   const q = S.loop(S.uP), at = (x, a, h, t) => { t[0] = x; t[1] = q.P[0] + q.T[0] * a + q.N[0] * h; t[2] = q.P[1] + q.T[1] * a + q.N[1] * h; };
