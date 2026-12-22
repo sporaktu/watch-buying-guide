@@ -9,5 +9,5 @@
 //   walls      how light the walls of the date window are: they are cut in the dial's own lacquer
 export const FACES = {
   white: { ground: '#fbfbfb', ink: '#0f0e0d', orange: '#bb4000', small: 'multiply', sheen: 0.05, metal: 'pvd', ring: 1, walls: 1 },
-  black: { ground: '#2e2c2c', ink: '#f6f6f4', orange: '#e8480c', small: 'screen', sheen: 0.012, metal: 'gold', ring: 0.72, walls: 0.1 },
+  black: { ground: '#2c2e2e', ink: '#f6f6f4', orange: '#e8480c', small: 'screen', sheen: 0.012, metal: 'gold', ring: 0.72, walls: 0.1 },
 };
