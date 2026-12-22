@@ -100,7 +100,7 @@ At strength 0.9 the green clipped to cyan; 0.28 draws it at the measured colour.
 
 ## Light
 
-Unchanged.
+Unchanged. The display-case light (`?display=1`) came to the site after this watch was tuned; nothing was set for it.
 
 ## Estimates
 
@@ -135,11 +135,11 @@ No source gives these; they were chosen to look right against the pictures. In t
 
 ## Measures
 
-3,215 lines of code in 12 files. 623,570 triangles counting the shadow pass, 155 draw calls, 18 textures.
+3,221 lines of code in 12 files. 629,330 triangles counting the shadow pass, 155 draw calls, 18 textures.
 
 | Part | Triangles | Draw calls |
 |---|---|---|
-| Case, crown, crystal | 140,070 | 27 |
+| Case, crown, crystal | 145,830 | 27 |
 | Bezel | 91,616 | 15 |
 | Dial | 56,824 | 8 |
 | Hands | 16,924 | 23 |
@@ -160,6 +160,7 @@ All on one machine: headless Chromium, NVIDIA GeForce RTX 5090 (ANGLE, OpenGL ES
 | Six views by day, strict | exit 0, no warning, no console message |
 | Six views at night, strict | exit 0; only the markers, the hands and the seconds disc glow |
 | Dimensions (`checkDims`) | no failure; a crystal set 0.3 too high was reported, then put back |
+| Six views in the display case (`display=1`), strict | exit 0; the dial stays readable, and no part needed a sparkle tag |
 | Bracelet loop (`tools/watch3d-loopcheck.mjs`) | pass: 13 links, seam level, largest joint 29.6 degrees; the trials `head12=11` and `head6=20` fail |
 | Bezel with real pointer events | one click on from 3 o'clock, one click back from 9, a drag of 45 degrees turns it 45, a drag on the insert turns the whole watch |
 | Live clock, no held time | hour, minute and 24-hour hand and the date agree with the machine's clock |
