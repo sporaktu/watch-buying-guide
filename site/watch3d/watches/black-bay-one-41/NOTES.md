@@ -21,6 +21,24 @@ a picture of its sibling, [E] estimated.
 - The size, the thickness, the polished bezel and the blue dial in 41 mm were as the task believed. Dickson says "polished and
   satin finish" of the bezel; on every picture its slope is a plain mirror.
 
+## How it was built
+
+One lead and three builders, all Claude Opus 5.6; searches by runners on Haiku. The lead measured the photographs, wrote `dims.js`,
+`band.js`, `finish.js`, `emblem.js` and the contract in `index.js`, and judged every round of pictures; the builders wrote case, bezel
+and back, then bracelet and clasp, then dial and hands. The builders started before the strict six-view run on the placeholder had
+come through the queue; both that run and the one that must fail came back as they should a few minutes later.
+
+## What is modelled
+
+- **Case:** round middle with domed polished flanks, four lugs with satin tops brushed at a slant, a polished bevel between the two, a
+  straight-brushed underside, and the screw-down crown with 22 teeth and the rose in relief.
+- **Bezel:** fixed, one polished slope, the wall under it, the seat of the crystal; a flat sapphire crystal in two shells.
+- **Dial:** the blue sunray, white print with a trace of relief, markers with polished surrounds, and the polished rehaut.
+- **Hands:** snowflake hour hand, pointed minute hand, seconds hand with its lume dot.
+- **Bracelet:** 26 rigid pieces round the wrist, laid like bricks in five rows: satin outer rows, polished inner rows, end links, and in
+  every valley the cross-piece and rod seen in the photographs.
+- **Back:** solid, straight-brushed, with the notched ring it is screwed in by.
+
 ## Wording on the watch
 
 | Where | What | Seen on |
@@ -39,3 +57,13 @@ One: the steel bracelet the watch is sold on.
 
 - The hands follow the reader's clock. The seconds hand moves in eighths of a second (28,800 beats an hour); the hour and
   minute hands creep. Nothing else on this watch moves or can be pressed.
+
+## Lume
+
+| Part | Material | Colour at night | Strength | Source |
+| --- | --- | --- | --- | --- |
+| Markers | white lume in polished surrounds | `#55edb0`, green | 1 | the sibling's lume picture; Tudor's own of the Ranger is the same mint |
+| Hour and minute hand | the same | the same | 1 | the same |
+| Dot on the seconds hand | the same | the same | 1 | the same |
+
+Nothing else glows. No lume picture of a 79680 was found, so the colour is inferred.
