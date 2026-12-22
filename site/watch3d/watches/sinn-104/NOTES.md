@@ -119,12 +119,10 @@ black print on bright white turned grey at the page's size.
 - **The clasp does not open and the quick adjustment does not slide.** The parts are there, closed and at the short end.
 - **The crystal does not bend light,** so the dial's edge does not swell or double at a slant as on the real domed sapphire.
 - **The dealer's own page says nothing of the rotor's colour.** If a rhodium one is ever delivered, the maker's render was right.
-
 - **In the display-case light the lower lug tops are dark grey from the front.** In the classic light the lugs and the bezel's
   teeth come close to the pale page behind them.
 - **Small glints on the lip of the crown's recess,** seen only from very near.
 - **The bezel's block at 45 is centred;** on the maker's picture it sits about 0.1 mm to one side.
-
 - **The first joint may sit up to 0.7 mm too near the case.** One photograph suggests y 24.2 against the 23.45 built.
 - **The rotor's stripes are fainter than on the maker's picture.**
 - **The code stamped beside the balance is left off:** the maker's picture shows "DM11" and digits that cannot be read.
@@ -154,3 +152,32 @@ as having no perspective.
 
 Size: 724,490 triangles and 107 draw calls in the front view, 11 textures. Bracelet loop: first pin [22.139, 1.056], seam
 [-2.874, -57.274], length 179.8 mm, largest joint turn 26.9 degrees, 19.9 wide at the lugs and 17.8 at the clasp.
+
+How much ink the page shows at its own size, front view, as a share of a box round each print (photograph: Teddy Baldassarre 7;
+that one is sharpened, so it flatters the small print):
+
+| Print | Before `smaller` | Now | Photograph |
+|---|---|---|---|
+| Sinn | 0.103 | 0.166 | 0.173 |
+| Automatik | 0.061 | 0.131 | 0.209 |
+| Day and date | 0.072 | 0.166 | 0.207 |
+| Minute track | 0.071 | 0.172 | 0.241 |
+
+## Checks run on the finished watch
+
+All on the code as merged with main on 22 December 2026, on the graphics card (RTX 5090), window 1440 x 900 at scale 2, clock
+10:08:30 on 26 November 2026, unless said.
+
+- Strict six views, classic light and display-case light: exit 0, no warnings, no console messages.
+- Front proportions against the maker's picture: all within 1.3% (above). `checkDims` passes, and fails when the thickness is wrong.
+- Loop check: PASS; with 9 segments it fails, as it should.
+- Real pointer events on the page: a press on either side turns the bezel one click, a drag of 60 degrees turns it 10, dragging back
+  returns it, a press on the dial leaves it alone. The hands run. Day and date are right over midnight, at a month's end, and at a
+  year's end.
+- Console check of the full page, and the flat dial's page: no messages.
+- The GMT-Master II, shot before and after this work: 736,705 triangles and 253 draw calls both times, no warnings.
+- `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: pass.
+
+## Not checked
+
+- Firefox, Safari, and a phone.
