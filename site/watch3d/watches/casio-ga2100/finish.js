@@ -70,7 +70,7 @@ export function makeFinish(M) {
     dayHand: new THREE.MeshPhysicalMaterial({ color: COL.dayHand, roughness: 0.34, metalness: 0.65 }),
     white: paint('#d9dede', 0.5),
   };
-  F.lume.userData.lume = { color: COL.glow, strength: 0.35 };
+  F.lume.userData.lume = { color: COL.glow, strength: 0.18 };
   for (const [k, m] of Object.entries(F)) if (m.isMaterial) m.name = `ga2100 ${k}`;
   return F;
 }

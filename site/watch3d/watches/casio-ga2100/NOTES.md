@@ -53,7 +53,7 @@ strap and buckle). Runners on Haiku for research.
 
 | part | colour | strength | source |
 |---|---|---|---|
-| panels of the hour and minute hands | `#8df0b0` | 0.35 | inferred: no picture of the glow was found. G-Central: some lume, weaker than Neobrite [P] |
+| panels of the hour and minute hands | `#8df0b0` | 0.18 | inferred: no picture of the glow was found. G-Central: some lume, weaker than Neobrite [P] |
 
 Nothing else glows. The display's light is a lamp, on only while LIGHT is pressed and 1.5 seconds after.
 
