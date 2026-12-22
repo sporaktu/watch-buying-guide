@@ -99,8 +99,10 @@ STATED TRICK: no polished face goes black in the display case. The case takes a 
 that is nearly black between its lamps, and there whole pads and the lower lug tops fell to about 50 of 255 on a page of 14. The
 polished steels (`CaseSteel` in `finish.js`) keep a dim copy of their own room under the lamps, which still flash far over it. It
 is off in the classic light, at full night and on the wrist, fades with the case as night falls, and is multiplied by the painted
-shade, so seams stay dark. It is a class so that the lugs' own copies of the steel keep it. The rooms are written once, as shader
-text, for the baked map and for this. The steels also carry the sparkle tag at strength 1.6 in the sharp room.
+shade, so seams stay dark: the darkest left are the shadow in the crown's recess and the underside of the bezel's teeth. The seat
+of the back's window is made of the same steel. It is a class so that the lugs' own copies of the steel keep it. The rooms are
+written once, as shader text, for the baked map and for this. The steels also carry the sparkle tag at strength 1.6 in the sharp
+room.
 
 The dial and the day and date discs carry their own smaller copies (`smaller` in `dial.js`): left to the graphics card, thin
 black print on bright white turned grey at the page's size.
@@ -169,17 +171,19 @@ that one is sharpened, so it flatters the small print):
 
 ## Checks run on the finished watch
 
-All on the code as merged with main on 22 December 2026, on the graphics card (RTX 5090), window 1440 x 900 at scale 2, clock
-10:08:30 on 26 November 2026, unless said.
+On 22 December 2026, on the graphics card (RTX 5090), window 1440 x 900 at scale 2, clock 10:08:30 on 26 November 2026, unless
+said.
 
 - Strict six views in the classic light, in the display-case light and at night: exit 0, no warnings, no console messages.
+- Polished faces in the display case, all six views, every polished part found by an ID picture: no patch under 55 of 255 bigger than
+  1.3 square mm. With the steel's own floor switched off the same check fails, on the pads, a lower lug and the flank.
 - Front proportions against the maker's picture: all within 1.3% (above). `checkDims` passes, and fails when the thickness is wrong.
 - Loop check: PASS; with 9 segments it fails, as it should.
 - Real pointer events on the page: a press on either side turns the bezel one click, a drag of 60 degrees turns it 10, dragging back
   returns it, a press on the dial leaves it alone. The hands run. Day and date are right over midnight, at a month's end, and at a
   year's end.
-- On the wrist (`&wrist=1`, `&from=above`, `&from=side`, `&night=1`) at 193 mm: the bracelet follows the arm as one smooth band, no
-  warning. Its links underneath are drawn out to meet, as the wrist view does with every bracelet.
+- On the wrist (the W key, `&wrist=1`, `&from=above`, `&from=side`, `&night=1`) at 193 mm: the
+  bracelet follows the arm as one smooth band, no warning. Its links underneath are drawn out to meet, as the wrist view does with every bracelet.
 - Console check of the full page, and the flat dial's page: no messages.
 - The GMT-Master II, shot before and after this work: 736,705 triangles and 253 draw calls both times, no warnings.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: pass.
