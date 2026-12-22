@@ -75,6 +75,26 @@ Nothing else glows. The display's light is a lamp, on only while LIGHT is presse
 - The strap's wrist side: only the panel at the slide pin was seen; the rest is plain.
 - How bright and how green the hands glow at night.
 
+## Proportions checked
+
+Outline, bezel, hour blocks, hands and display were laid over Casio's line drawing, which is square on: they fall on it within about a line's width.
+Against Casio's front picture only widths are fair, because the watch in it leans: its lower half is nearer the camera. Each is a share of the case's
+width, read by eye off both pictures at one scale, good to about half a per cent of the case.
+
+| what | Casio | here | off by |
+|---|---|---|---|
+| glass opening | 0.751 | 0.749 | -0.3% |
+| G-SHOCK on the bezel | 0.373 | 0.376 | +0.9% |
+| PROTECTION on the bezel | 0.406 | 0.393 | -3.2% |
+| G-SHOCK on the dial | 0.197 | 0.199 | +0.9% |
+| CASIO on the dial | 0.104 | 0.107 | +2.5% |
+| WR 20BAR | 0.127 | 0.128 | +0.6% |
+| MUTE ALM SIG | 0.168 | 0.169 | +0.8% |
+| minute hand, cap to tip | 0.260 | 0.263 | +1.1% |
+| hour hand, cap to tip | 0.168 | 0.170 | +1.2% |
+
+PROTECTION is just over the 3% aimed at. The lean explains at least part of it: it makes the lower word larger in Casio's picture and the upper one smaller.
+
 ## Known faults
 
 - From low on the left in the studio light a lamp shows in the flat glass as a white flare near 5 o'clock. Real glass does this too; the flare here is harder.
