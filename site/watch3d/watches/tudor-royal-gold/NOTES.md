@@ -3,12 +3,14 @@
 ## Which watch
 The 2026 Royal in its 40 mm size: steel case and five-row bracelet, solid yellow gold bezel, champagne sunray dial with
 applied gold sticks, day at 12, date at 3, calibre MT5633. Sources, figures and their marks are in
-`research/watch3d/tudor-royal-gold.md`. The maker's page and its four large pictures were measured; two press articles
+`research/watch3d/tudor-royal-gold.md`. The maker's page and its large pictures were measured; two press articles
 gave the thickness, the lug to lug and the side, crown and case-back photographs. Marks used here: [M] the maker's page,
 [P] press, [R] read off a photograph, [E] estimated.
 
 Ruled out: M2840D1A3-0001 (the same watch with a chocolate dial and Roman numerals), M2840D1A0-0001 to -0004 (40 mm, all
 steel), M2836C1A3-0001 and -0002 (36 mm), M2830A1A3-0003 (30 mm, champagne) and the 2020 41 mm M28603 it replaced.
+
+Not found: a straight-on photograph of the 2026 case back, any back of the 40 mm two-tone, the lume glowing.
 
 ## What differs from the task
 - A 40 mm Royal exists, and the 28, 34, 38 and 41 mm are gone: the 2026 family is 30, 36 and 40 mm. So the 40 is built.
@@ -16,9 +18,86 @@ steel), M2836C1A3-0001 and -0002 (36 mm), M2830A1A3-0003 (30 mm, champagne) and 
 - The movement is the MT5633, a COSC chronometer with about 70 hours, not the T603 of the 2020 watches.
 - Day and date are there, as believed. The gold on the bracelet is two slim rows between three steel ones, not a centre link.
 
+## How it was built
+Claude Opus 5.6 throughout. The lead measured the maker's pictures, wrote `dims.js` and `band.js`, and built the bracelet,
+clasp, hands, back and shield. Three helpers of the same model built the case and crown, the bezel with its ring and
+crystal, and the dial. Cheaper helpers (Haiku) did the picture searches.
+
+## What is modelled
+- **Case:** one integrated body, satin top falling from the bezel as a cone, a flat satin facet across each end with two
+  square slots where the gold rows run in, one-piece polished flanks, a gold screw-down crown with 22 pointed flutes and
+  the shield in relief.
+- **Bezel:** 24 polished flats on the hours and half hours, 24 ribbed sections between them, a polished steel ring inside.
+- **Dial:** sunray plate, black print, eleven two-facet sticks, twelve lume dots, 46 minute strokes, two sunk windows with
+  their discs, and a rehaut that mirrors the minute strokes and SWISS MADE.
+- **Bracelet:** 8 steel links on the 12 o'clock half and 6 on the 6 o'clock half, two slim gold rows half a link out of
+  step, dark gaps with their pins, a taper from 23.7 to 15.9 mm.
+- **Clasp:** closed, off centre and level under the wrist: end piece, polished flip-up bar, catch plate with the gold
+  shield, long cover, two blades and their hinge. The adjusting links have slotted screws on one side and pin ends on the other.
+- **Back:** closed steel, brushed, with 132 pointed teeth and an engraved ring.
+
+## Wording on the watch
+- Dial: Tudor shield / TUDOR / GENEVE; CHRONOMETER / OFFICIALLY CERTIFIED; SWISS and MADE either side of the dot at 6.
+- Crown and clasp: the Tudor shield, no letters.
+- Back, read clockwise, tops outward, twice round: TUDOR GENEVE, shield, CALIBRE MANUFACTURE, shield. Read off the 36 mm
+  steel watch, half hidden: TUDOR GENEVE and MANUFACTURE are certain, CALIBRE is inferred.
+- Left plain: the underside of the case, which carries the reference and a serial number on the real watch (not seen on
+  this size, and a serial would be invented). The clasp's wide blade is engraved shield / TUDOR / GENEVE on the face that
+  lies against the cover; with the clasp shut it cannot be seen, so it is not drawn.
+- The day is in English. Which languages the real disc comes in was not found.
+
+## Straps
+Sold on this bracelet only; no strap list.
+
 ## Behaviour
 Hour, minute and seconds hands from the clock; the seconds hand moves in 8 steps a second (4 Hz [P]). The day at 12 and
 the date at 3 show today. The bezel is fixed and the crown is screwed down, so nothing can be pressed or turned.
 
-## Straps
-Sold on this bracelet only; no strap list.
+## Lume
+| Part | Material | Colour by day | By night | Strength | Source |
+|---|---|---|---|---|---|
+| Hour and minute hands, bar in each | Grade A Swiss Super-LumiNova | pale cream #f3ead2 | green #9dff5a | 0.8 | material [M], day colour [R], night colour [E] |
+| Twelve dots outside the sticks | the same | the same | the same | 0.8 | the same |
+
+Nothing else glows: not the seconds hand, the sticks, the windows or the bezel.
+
+## Tricks, stated
+- **The gold returns more light than metal would and has a faint warm floor** (`finish.js`). In the kit's mostly dark
+  studio a plain gold mirror goes olive where the maker's darkest gold is a deep warm brown. The floor is put out at night.
+- **The bezel's flats, the hands and the sticks use a softer, paler gold** than the polished parts, so each facet shows as a
+  lit face and not as a lamp or a black room. The ribs carry painted shade in their grooves.
+- **The crystal reflects much less than real sapphire** (3.5 per cent of the kit's), so the dial does not wash out when tipped.
+- **The rehaut's reflection of the strokes and SWISS MADE is painted**, not a real mirror.
+- **Long flat polished sides are a touch rough** (`flatMirror`): a true mirror showed a lamp's edge as a row of steps.
+- **Dark fillers** shut the gaps between the bracelet's rows and under the slots.
+- **Polished clasp pieces are satin inside**, which the real one may not be everywhere.
+
+## Light
+Unchanged: no `about.light` and no `about.views`.
+
+## Estimates
+- **All heights but the total.** The thickness (11.4 [P]) is held; the split between back, case, bezel and crystal is read
+  off levelled side photographs of the 36 mm watch. The crystal is drawn slightly domed.
+- **The back's sizes** come from the 36 mm back, photographed at an angle, unrolled and scaled.
+- **The bezel's inner end:** groove depth 0.36 and crest drop 0.18 there; the outer ends were measured on the silhouette.
+- **The clasp's arc, wall height, cover thickness and blades.** Length, width, plate positions and shield were measured.
+- **The day names other than MONDAY** are drawn in the same hand; only MONDAY was seen.
+- **The slots' depth, the flanks' slight bow, the nose of the case, the crown's relief** (0.13).
+- **How the bracelet hangs:** the largest turn at one joint is 19.8 degrees.
+- **The night colour,** as above.
+
+## Known faults
+- Front-on, the dial's bright fans point to 2 and 8 o'clock; in the maker's picture they stand nearly upright. They follow
+  the studio's lamps. The dark quarters are lighter than the maker's, about (173,140,68) against (145,109,39).
+- The light and dark sides of the date's frame are swapped against the maker's picture, for the same reason.
+- The bezel's flats are a little darker than the maker's in some places, and the ribbed sections vary more round the ring.
+- The polished steel ring inside the bezel goes near black at some tilts, and so do the flanks seen square from the side:
+  both mirror the dark half of the studio.
+- The rehaut is about a quarter too light between 4 and 5 o'clock.
+- Seen from low down the inner wall of the slots catches light where photographs show a darker line.
+- The shield on the crown has small kinks in its reflections at the closest zoom.
+- The gold shield on the clasp is satin; the real one looks brighter in some photographs.
+
+## Not done
+- The clasp does not open and the T-fit adjustment does not slide.
+- The movement is not modelled: the back is closed.
