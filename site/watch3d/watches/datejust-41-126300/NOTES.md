@@ -106,6 +106,8 @@ and at full strength the two clip to plain cyan. Gold parts and the champagne di
   bands where the maker's front and side pictures have them, and they stand still as the watch turns.
 - **The hands' two faces** are kept one pale and one dark whatever the hour, as in the maker's picture.
 - **The bezel's thin inner bevel and the crystal's rim** carry a grey that goes round the dial, read off the front picture.
+- **The bracelet's brushed rows** mirror a room painted along the streaks a scratch draws, so that a link is bright in its body and dark
+  where its ends roll away, as on Rolex's front picture. The kit's own steel alone left the links below the dial dark and blue in the studio light.
 - **The fluted bezel's 148 faces** take their tones from two tables read off Rolex's front picture, by the direction each face mirrors.
 - **Gold is steel, coloured by how bright it is**: nearly grey in the blackest places, full gold in the middle, pale in the highlights. The
   curve comes from Rolex's renders, which are the same picture in every metal.
@@ -145,21 +147,27 @@ clasp is shown closed.
 
 ## Measures
 
-727,164 triangles, 113 draw calls, 57 geometries, 20 textures, no warnings. Dial canvas 4096 for colour, 2048 for its surface.
+The steel 126300-0005: @@BASE@@ triangles, @@CALLS@@ draw calls, no warnings. Over all 114 versions: @@RANGE@@. Changing the version takes
+@@SWAP@@ and leaves no more geometries or textures behind than the first time each was shown. Dial canvas 4096 for colour, 2048 for
+its surface.
 
 Against Rolex's front picture (square on, from 440 mm, scale fitted): widths within 0.5% from the lower lugs to 17 mm above the middle,
-crown reach within 0.5%, tip to tip of the lugs 46.5 mm against 47.0. The case back is shaped after one dealer's photograph.
+crown reach within 0.5%, tip to tip of the lugs 46.5 mm against 47.0. The fluted bezel's 148 faces lie within 30 of 255 of Rolex's tones
+(5 on average), the 22 dials' grounds within 3.6 to 8.7 on average. The case back is shaped after one dealer's photograph.
 
 ## Checks run on the finished watch
 
-- Six views, strict, at double scale: no message in the console, no warning, no failed request. The same at night.
-- `checkDims()` finds nothing and has been seen to fail; the bracelet check passes (33 degrees at the steepest joint) and has been seen to
-  fail with three links.
+- All 114 versions, one after another: each shows its own reference, no warning, clean console.
+- Six views, strict, at double scale, of 126300-0005 and 126333-0010: no message in the console, no warning, no failed request.
+- `checkDims()` finds nothing and has been seen to fail; the band check passes for both bracelets and has been seen to fail with a wrong
+  number of links.
 - The GMT-Master II draws the same 736,705 triangles in 253 calls as before.
-- On the page: opens from its address in 2.3 s, all six views, a drag, the night button, 60 frames a second (RTX 5090); the flat dial and
-  `&gl=0` load with a clean console.
+- On the page: opens in 1.7 s, a version from its address in 1.4 s; the white dial loads no other version's files; the options change
+  the address and the caption together; 1440 x 900, 390 x 844, 844 x 390 and 740 x 360, on the page and in full screen (RTX 5090).
+- 3,420 choices tried in node: each lands on a version Rolex sells.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check` pass.
 
 ## Not checked
 
-Firefox, Safari and a real phone; the frame rate on a slow computer; the back's plain finish beyond one dealer's photographs.
+Firefox, Safari and a real phone; the speed on a slow computer; the fluted bezel and the sunray dials from other sides than Rolex's pictures
+show; the back's plain finish beyond one dealer's photographs.
