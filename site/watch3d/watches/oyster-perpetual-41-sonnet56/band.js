@@ -9,17 +9,17 @@ export const BAND = {
   pitch: 9.8,            // one link, screw to screw [M side view]
   segments: 5,           // links in each half between the case and the clasp
   head: 16.0,            // half the Oysterclasp cover [E]
-  pin0: [21.306, 1.527], // first screw, under the lug top (firstPin() below)
+  pin0: [21.38, 1.594], // first screw, under the lug top (firstPin() below)
   heading0: -48 * DEG,
   maxTurn: 40 * DEG,
 
   widthLug: 21.0,        // [P]
   widthClasp: 16.0,      // [E from the green front picture]
-  taperLength: 51.2,      // fully tapered where the last link meets the clasp
-  taperOffset: 2.2,
+  taperLength: 44.0,      // fully tapered where the last link meets the clasp
+  taperOffset: -5.0,      // the maker's front shows no taper yet 26 mm from the centre
 
-  thicknessUp: 1.5,      // links are 3.0 thick [M side view]
-  thicknessDown: 1.5,
+  thicknessUp: 1.4,      // links are 2.8 thick [M side view]
+  thicknessDown: 1.4,
   rowCentre: 8.7,        // centre row width at the lugs: 0.415 of the width [M front photo]
   centreTaper: 0.415,    // the centre row narrows in the same ratio
   rowGap: 0.12,          // between the three rows

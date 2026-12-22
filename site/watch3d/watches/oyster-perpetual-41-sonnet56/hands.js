@@ -5,16 +5,18 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { tentSteel } from './tent.js';
 
 const BEAT = 8;          // calibre 3230, 28,800 beats an hour
 const AIR = 0.1;         // between things that pass each other
 const GLASS_AIR = 0.2;   // under the crystal
 
-// NOT IN DIMS: measured on mono_2020_124300_6.jpg (18.34 px/mm), each hand turned upright about the pivot.
-// The blades taper in one straight line: full widths [at the end of the tail, at the tip], dims' hourW / minuteW at
-// the middle plus and minus half the measured taper. Lume is [start, end] from the pivot and its full width.
-const HOUR = { len: D.hourLen, tail: D.hourTail, widths: [D.hourW + 0.18, D.hourW - 0.18], lume: [4.95, 8.5], lumeW: 0.56 };
-const MINUTE = { len: D.minuteLen, tail: D.minuteTail, widths: [D.minuteW + 0.2, D.minuteW - 0.2], lume: [4.9, 13.4], lumeW: 0.48 };
+// NOT IN DIMS: the blades' widths are read off the maker's front picture of this watch, each hand turned upright
+// about the pivot: straight tapers, [at the end of the tail, at the tip], dims' hourW / minuteW at the middle plus and
+// minus half the taper. Lume is [start, end] from the pivot and its full width, its share of the blade read off
+// mono_2020_124300_6.jpg.
+const HOUR = { len: D.hourLen, tail: D.hourTail, widths: [D.hourW + 0.28, D.hourW - 0.28], lume: [4.95, 8.5], lumeW: 0.72 };
+const MINUTE = { len: D.minuteLen, tail: D.minuteTail, widths: [D.minuteW + 0.31, D.minuteW - 0.31], lume: [4.9, 13.4], lumeW: 0.6 };
 
 // Blade section, above its underside (estimate: 0.15 mm is all the room there is with 0.25 between hands).
 const EDGE = 0.04;       // height of the side walls
@@ -22,21 +24,14 @@ const RIDGE = 0.125;     // height of the centre ridge
 const LUME_TOP = 0.15;   // top of the lume insert
 
 // The facets' normals are not the metal's real slope (a trick, stated): 0.085 mm of roof cannot turn a mirror far
-// enough to show two tones from straight in front. tick() tips each facet's normal for the direction it points in,
-// so that whatever the time, one half of a hand reads light (white where the studio has a lamp that way, light
-// silver where it has none) and the other darker. Measured by photographing a grid of tipped mirrors from the front.
-// From any other camera angle the normal is turned so that the facet goes on reflecting that same part of the
-// studio, so a tilted watch keeps light and dark halves and its hands do not go black.
-// Per 15 degrees of direction (clockwise from 12): [tilt of the lit half, its grey 0..255, tilt of the other half].
-const TONES = [
-  [32, 251, 20], [34, 251, 20], [38, 251, 22], [3, 177, 24], [34, 246, 26], [32, 246, 22],
-  [32, 246, 22], [32, 246, 20], [3, 176, 14], [24, 246, 8], [18, 247, 6], [16, 247, 6],
-  [14, 247, 6], [14, 247, 6], [3, 174, 6], [3, 175, 8], [3, 176, 16], [3, 176, 20],
-  [3, 176, 22], [3, 176, 22], [22, 252, 36], [24, 252, 36], [24, 252, 30], [32, 251, 24],
-];
-// The seconds hand is so narrow that a dark half reads as a black hair: its darker facet is tipped no further than this.
-const SEC_DARK = 6;
-const tone = (deg) => TONES[((Math.round(deg / 15) % 24) + 24) % 24];
+// enough to show two tones from straight in front. tick() turns each half of a roof so that, from whatever angle,
+// it mirrors the middle of the white tent (tent.js), and gives the half that faces down a smaller share of that
+// light. The hands read as polished white gold, one half white and the other light grey, however the watch is held.
+const LIT = 0.5;              // the lit half's share: a little under white, so the lume on it still shows
+const SHADE = 0.15;           // the darker half's share
+const SEC_SHADE = 0.3;        // the needle is so narrow that a dark half would read as a black hair
+
+const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 // NOT IN DIMS: the seconds hand, same photograph. Needle widths at the pivot and at the point; the tail is a
 // parallel, square-ended bar.
@@ -71,6 +66,7 @@ function facets() {
     g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(P.length).fill(1), 3));
     return g;
   };
   return { face, geometry };
@@ -117,60 +113,56 @@ const boss = (r, z0, z1, segs = 48) => lathe([
 const Z = new THREE.Vector3(0, 0, 1);
 
 /**
- * Gives a hand its turn(degrees, eye): it rotates the hand and re-tips the two halves of every roof in `roofs`
- * (baton geometries) for where they then face. `eye` is the unit direction to the camera, in the watch's frame.
+ * Gives a hand its turn(degrees, eye): it rotates the hand and re-turns and re-shades the two halves of every roof in
+ * `roofs` (baton geometries) for where they then face. `eye` is the unit direction to the camera, in the watch's frame.
  */
-function turner(hand, roofs, maxDark = 90) {
-  const n = new THREE.Vector3(), r = new THREE.Vector3(), v = new THREE.Vector3();
+function turner(hand, roofs, shade) {
+  const n = new THREE.Vector3();
   hand.userData.turn = (degrees, eye) => {
     hand.rotation.z = -degrees * DEG;
-    const l = tone(degrees - 90), rt = tone(degrees + 90);
-    const leftLit = l[1] > rt[1] || (l[1] === rt[1] && l[0] <= rt[0]);
-    const tilts = [leftLit ? l[0] : Math.min(l[2], maxDark), leftLit ? Math.min(rt[2], maxDark) : rt[0]];
-    v.copy(eye).applyAxisAngle(Z, degrees * DEG);
-    [-1, 1].forEach((side, k) => {
-      const t = tilts[k] * DEG;
-      n.set(side * Math.sin(t), 0, Math.cos(t));
-      r.copy(n).multiplyScalar(2 * n.z).sub(Z);   // what this tilt reflects, seen from straight in front
-      n.copy(v).add(r).normalize();
+    // halfway between the eye and the dial's axis, in the hand's own frame: a mirror set so shows the tent's middle
+    n.copy(eye).applyAxisAngle(Z, degrees * DEG).add(Z).normalize();
+    const left = smooth(-0.3, 0.3, Math.sin(degrees * DEG));   // 1 where the left half of the roof faces up
+    [left, 1 - left].forEach((lit, k) => {
+      const c = shade + (LIT - shade) * lit;
       for (const roof of roofs) {
-        const a = roof.attributes.normal;
-        for (let i = k * 6; i < k * 6 + 6; i++) a.setXYZ(i, n.x, n.y, n.z);
-        a.needsUpdate = true;
+        const { normal, color } = roof.attributes;
+        for (let i = k * 6; i < k * 6 + 6; i++) { normal.setXYZ(i, n.x, n.y, n.z); color.setXYZ(i, c, c, c); }
+        normal.needsUpdate = color.needsUpdate = true;
       }
     });
   };
   return hand;
 }
 
-function batonHand(M, spec, z0, name, hubR, post) {
+function batonHand(mats, spec, z0, name, hubR, post) {
   const g = new THREE.Group();
   g.name = name;
   const blade = baton(spec, z0);
-  g.add(mesh(blade, M.rhodium, `${name} blade`));
+  g.add(mesh(blade, mats.blade, `${name} blade`));
   // hub and the tube it rides on
-  g.add(mesh(merge([boss(hubR, z0 + 0.005, z0 + LUME_TOP - 0.005), lathe([[[post, z0 - 0.25], [post, z0 + 0.02]]], { segs: 24 })]), M.rhodium, `${name} hub`));
-  g.add(mesh(lumeStrip(spec, z0), M.lume, `${name} lume`, false));
-  return turner(g, [blade]);
+  g.add(mesh(merge([boss(hubR, z0 + 0.005, z0 + LUME_TOP - 0.005), lathe([[[post, z0 - 0.25], [post, z0 + 0.02]]], { segs: 24 })]), mats.steel, `${name} hub`));
+  g.add(mesh(lumeStrip(spec, z0), mats.lume, `${name} lume`, false));
+  return turner(g, [blade], SHADE);
 }
 
 /** The needle and its counterweight are two more roofed batons, without lume. */
-function secondsHand(M) {
+function secondsHand(mats) {
   const g = new THREE.Group();
   g.name = 'seconds hand';
   const z0 = D.secondsZ;
   const needle = baton(NEEDLE, z0), bar = baton(COUNTERWEIGHT, z0);
-  g.add(mesh(needle, M.polished, 'seconds needle'), mesh(bar, M.polished, 'seconds counterweight'));
+  g.add(mesh(needle, mats.blade, 'seconds needle'), mesh(bar, mats.blade, 'seconds counterweight'));
   const hub = [
     boss(HUB.seconds, z0 + 0.005, z0 + LUME_TOP),
     lathe([[[0.3, D.minuteZ - 0.1], [0.3, z0 + 0.02]]], { segs: 24 }),
     lathe([[[0.22, z0 + LUME_TOP - 0.02], [0.22, D.capZ + 0.02]]], { segs: 24 }),   // the arbor the cap sits on
   ];
-  g.add(mesh(merge(hub), M.polished, 'seconds hub'));
-  return turner(g, [needle, bar], SEC_DARK);
+  g.add(mesh(merge(hub), mats.steel, 'seconds hub'));
+  return turner(g, [needle, bar], SEC_SHADE);
 }
 
-function centreCap(M) {
+function centreCap(mats) {
   const g = new THREE.Group();
   g.name = 'centre cap';
   const z0 = D.capZ, z1 = z0 + CAP_HIGH, r = D.capR, p = HUB.pip;
@@ -187,7 +179,7 @@ function centreCap(M) {
     dome.push([p * Math.cos(t), z1 - 0.01 + (PIP_HIGH + 0.01) * Math.sin(t)]);
   }
   dome[6][0] = 0;
-  g.add(mesh(disc, M.rhodium, 'centre cap'), mesh(lathe([dome], { segs: 32 }), M.rhodium, 'cap pip'));
+  g.add(mesh(disc, mats.steel, 'centre cap'), mesh(lathe([dome], { segs: 32 }), mats.steel, 'cap pip'));
   // the cap's flat top goes dark as soon as the watch is tilted: turn its normals as the hands' are turned
   const at = disc.attributes.position, a = disc.attributes.normal, built = a.array.slice();
   const top = [];
@@ -205,14 +197,22 @@ function centreCap(M) {
   return g;
 }
 
-export async function buildHands({ M, report }) {
+export async function buildHands({ M, report, tent }) {
   const group = new THREE.Group();
   group.name = 'hands';
 
-  const hour = batonHand(M, HOUR, D.hourZ, 'hour hand', HUB.hour, 0.55);
-  const minute = batonHand(M, MINUTE, D.minuteZ, 'minute hand', HUB.minute, 0.42);
-  const seconds = secondsHand(M);
-  const cap = centreCap(M);
+  const steel = tentSteel(M, 'handSteel', tent);
+  const blade = steel.clone();                  // the same, shaded half by half through the geometry's colours
+  blade.name = 'handBlade';
+  blade.vertexColors = true;
+  const lume = M.lume.clone();                  // neutral white, as the dial's markers have it; the lume tag is kept
+  lume.color.set(0xf2f5f3);
+  const mats = { steel, blade, lume };
+
+  const hour = batonHand(mats, HOUR, D.hourZ, 'hour hand', HUB.hour, 0.55);
+  const minute = batonHand(mats, MINUTE, D.minuteZ, 'minute hand', HUB.minute, 0.42);
+  const seconds = secondsHand(mats);
+  const cap = centreCap(mats);
   group.add(hour, minute, seconds, cap);
 
   if (report) {
@@ -243,5 +243,5 @@ export async function buildHands({ M, report }) {
     cap.userData.turn(eye);
   }
 
-  return { group, tick };
+  return { group, tick, dispose() { steel.dispose(); blade.dispose(); lume.dispose(); } };
 }

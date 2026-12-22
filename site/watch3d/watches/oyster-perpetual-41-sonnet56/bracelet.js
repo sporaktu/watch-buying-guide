@@ -15,10 +15,11 @@ import { OYSTER, linkSizes, piece, sideHair, sideBright } from '../../kit/link.j
 import { checkBand, knuckleLink, linkBends, placeLink } from '../../kit/knuckle.js';
 import { BAND, bandWidth, rowsAt, solveBand } from './band.js';
 import { D, lugTop, lugUnder, underLugTop } from './dims.js';
-import { brightSteel } from './finish.js';
+import { tentSteel } from './tent.js';
 
-// NOT IN DIMS: the links' polished sides face the dim side walls of the studio, as the case flanks do.
-const FLANK_GAIN = 1.9;
+// NOT IN DIMS: the links' sides are satin-polished and mirror the even pale room of tent.js, so no rim of a link
+// draws a bright line.
+const FLANK_ROUGHNESS = 0.3;
 
 export const BRACELET = BAND;
 
@@ -32,9 +33,13 @@ const FOLLOW = 1;
 const ROWS = { ...B, rowGap: 0.07 };
 const rows = (w) => rowsAt(w, ROWS);
 
-const CROWN_OUTER = [0.02, SZ.crownOuter];   // an outer bar's top falls this far to the hairline and to the flank
-const CROWN_CENTRE = SZ.crownCentre;
-const RIM = SZ.edge + 0.15;                  // a dark filler stops this far inside the bracelet's edge
+// NOT IN DIMS: the curve across each top, the radius where it meets the side, and how round a bar's crisp end is
+// (both ends of the dealer's side picture read as rounds).
+const CROWN_OUTER = [0.03, 0.22];             // an outer bar's top falls this far to the hairline and to the flank
+const CROWN_CENTRE = 0.13;
+const EDGE_R = 0.34, FLANK_DOME = 0;
+const LIP_TOP = 0.37 * (B.thicknessUp + B.thicknessDown), LIP_UNDER = 0.44 * (B.thicknessUp + B.thicknessDown);
+const RIM = EDGE_R + 0.15;                  // a dark filler stops this far inside the bracelet's edge
 // NOT IN DIMS: screw heads, read off the clasp picture (the head fills a little over half of the link's flank).
 const HEAD_R = 0.85;
 // The paint of the joint fillers. Near black they read as notches that break the run into separate links; on the
@@ -81,12 +86,15 @@ function valleyShade(p, ends) {
  * One bar: a profile swept across x0(y)..x1(y). open (-1 or +1) is the side that is the bracelet's own edge: a
  * polished radius and domed flank; the other faces a hairline. surface(y, z) is the open flank's x.
  */
-function bar(poly, shade, x0, x1, { open = 0, capGrey = 0.4, caps = [true, true], uRef = null } = {}) {
-  const bright = sideBright(SZ.edge, SZ.dome, { n: 5, rings: 3 }), hair = sideHair(SZ.hair);
+function bar(poly, shade, x0, x1, { open = 0, capGrey = open ? 0.6 : 0.85, caps = [true, true], uRef = null } = {}) {
+  const bright = sideBright(EDGE_R, FLANK_DOME, { n: 5, rings: 3 }), hair = sideHair(SZ.hair);
   let crown = open ? CROWN_OUTER : CROWN_CENTRE;
   if (open < 0) crown = [crown[1], crown[0]];
   const g = piece(poly, shade, x0, x1, { a: open < 0 ? bright : hair, b: open > 0 ? bright : hair, crown, nTop: open ? 3 : 4, hairGrey: capGrey, uRef });
   const surface = open ? (y, z) => (open < 0 ? x0(y) : x1(y)) + open * g.faceAt(open, y, z) : null;
+  // The kit shades an open side's face a step under its edge radius, which draws a ring inside every link. The dealer's
+  // side picture has each link's flank one even pale shade, so paint the open side evenly.
+  if (open) g.polished[open < 0 ? 0 : 1].getAttribute('color').array.fill(1);
   return { brushed: g.skin, polished: g.polished.filter((_, i) => caps[i]), surface };
 }
 
@@ -251,9 +259,9 @@ function endLinkProfiles() {
   const corner = pt(sO, vB), raw = [];
   for (let i = 0; i < 10; i++) { const y = yIn + (corner[0] - 0.8 - yIn) * i / 10; raw.push([y, floor(y), 0]); }
   raw.push([corner[0], corner[1], 0.4]);
-  for (let i = 0; i <= 8; i++) { const a = q * i / 8, p = pt(sO - SZ.lipTop + SZ.lipTop * Math.cos(a), R - SZ.lipTop + SZ.lipTop * Math.sin(a)); raw.push([p[0], p[1], 0]); }
+  for (let i = 0; i <= 8; i++) { const a = q * i / 8, p = pt(sO - LIP_TOP + LIP_TOP * Math.cos(a), R - LIP_TOP + LIP_TOP * Math.sin(a)); raw.push([p[0], p[1], 0]); }
   const top = [];
-  topIn(sO - SZ.lipTop, top);
+  topIn(sO - LIP_TOP, top);
   for (const p of top) raw.push([p[0], p[1], 0]);
 
   // a dark web behind the two row hairlines, so no light shows down them
@@ -269,7 +277,7 @@ function endLinkProfiles() {
   return {
     web,
     tab: { poly: tab, ends: [{ e: [pin[0] + R * d0[0], pin[1] + R * d0[1]], d: d0 }], uRef: [...pt(0, R), 0] },
-    shoulder: { poly: roundPoly(raw, 0, 8), ends: [{ e: pt(sO, 0), d: dir(sO) }], uRef: [...pt(sO - SZ.lipTop, R), sO - SZ.lipTop] },
+    shoulder: { poly: roundPoly(raw, 0, 8), ends: [{ e: pt(sO, 0), d: dir(sO) }], uRef: [...pt(sO - LIP_TOP, R), sO - LIP_TOP] },
     pin,
   };
 }
@@ -295,7 +303,7 @@ function linkProfiles(L, turn0) {
   const eO = [{ e: [-R, 0], d: [-1, 0] }, { e: [P - R - GAP, 0], d: [1, 0] }];
   const eC = [{ e: [R + GAP, 0], d: [-1, 0] }, { e: [P + R, 0], d: [1, 0] }];
   return linkBends(L, turn0, { follow: FOLLOW }).map((b) => {
-    const q = knuckleLink({ pitch: P, r: R, gap: GAP, ...b, lipTop: SZ.lipTop, lipUnder: SZ.lipUnder, step: 0.55, nArc: 18, nLip: 5 });
+    const q = knuckleLink({ pitch: P, r: R, gap: GAP, ...b, lipTop: LIP_TOP, lipUnder: LIP_UNDER, step: 0.55, nArc: 18, nLip: 5 });
     return { ...q, shadeOuter: q.outer.map((p) => valleyShade(p, eO)), shadeCentre: q.centre.map((p) => valleyShade(p, eC)) };
   });
 }
@@ -376,7 +384,7 @@ function solveJoints(L, profs, end) {
 
 // ---------------------------------------------------------------------------------------------------------------------
 
-export function buildBracelet({ M, report }) {
+export function buildBracelet({ M, report, soft }) {
   const { L, failures, summary } = solveBand();
   const warn = [];
   const N = L.pins.length - 1;   // links per half; pin N is the clasp's
@@ -436,7 +444,7 @@ export function buildBracelet({ M, report }) {
   const group = new THREE.Group();
   group.name = 'bracelet';
   let triangles = 0;
-  for (const [key, mat, name, cast] of [['brushed', M.brushedAO, 'bracelet tops and undersides', true], ['polished', brightSteel(M, 'braceletFlankSteel', FLANK_GAIN, M.polishedAO), 'bracelet flanks and screws', true], ['dark', darkMat, 'bracelet joint shadow', false]]) {
+  for (const [key, mat, name, cast] of [['brushed', M.brushedAO, 'bracelet tops and undersides', true], ['polished', tentSteel(M, 'braceletFlankSteel', soft, 1, M.polishedAO, FLANK_ROUGHNESS), 'bracelet flanks and screws', true], ['dark', darkMat, 'bracelet joint shadow', false]]) {
     const geo = merge(lists[key]);
     if (!geo) { warn.push(`the ${key} pieces did not merge`); continue; }
     const mesh = new THREE.Mesh(geo, mat);

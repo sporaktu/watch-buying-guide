@@ -2,6 +2,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe } from '../../kit/geo.js';
 import { brightSteel } from './finish.js';
+import { tentSteel } from './tent.js';
 import { D } from './dims.js';
 import { drawCoronet } from './coronet.js';
 
@@ -16,10 +17,10 @@ const SEGS = 240;
 // NOT IN DIMS: rehaut lettering, from the polar unwrap of mono_2020_124300_6.jpg (letter pitch 5.9 deg at 12).
 // 61 places: the coronet at 12, then ROLEX twelve times; the seam at 6 falls between two letters.
 const PLACES = 61;
-const CAP = 1.16;        // NOT IN DIMS: letter height along the cone
-const LETTER_W = 0.86;   // NOT IN DIMS: letter width
-const STROKE = 0.14;     // NOT IN DIMS: width of the engraved stroke
-const CORONET_W = 1.12;  // NOT IN DIMS: coronet width at 12
+const CAP = 0.82;        // NOT IN DIMS: letter height along the cone
+const LETTER_W = 0.58;   // NOT IN DIMS: letter width
+const STROKE = 0.05;     // NOT IN DIMS: width of the engraved stroke
+const CORONET_W = 0.78;  // NOT IN DIMS: coronet width at 12
 
 // NOT IN DIMS: the zone between the rehaut's top and the bezel, seen through the crystal edge (mono_2020_124300_6):
 // a mid-grey band r 16.5-16.8, a pale steel lip, a dark hairline at r 17.2-17.45.
@@ -73,9 +74,9 @@ function domeSection() {
   return rows;
 }
 
-function bezelRing(M) {
+function bezelRing(M, tent) {
   const g = new THREE.Group();
-  g.add(part(turned(domeSection()), brightSteel(M, 'bezelSteel', 1.6), 'bezelDome', { cast: true, receive: false }));
+  g.add(part(turned(domeSection()), tentSteel(M, 'bezelSteel', tent), 'bezelDome', { cast: true, receive: false }));
   // underside: closes the ring and drops a spigot into the case so no slit shows
   g.add(part(lathe([
     [[SEAT_IN, D.bezelZ0 - SEAT_SINK], [SEAT_IN, D.bezelZ0]],
@@ -182,11 +183,11 @@ function rehaut(M, renderer) {
     return t;
   };
   const mat = brightSteel(M, 'rehautSteel', 1.55);
-  mat.map = tex('#eceef0', '#9ea3a9', true);        // polished ground; the cut letters are a frosted, slightly darker steel
+  mat.map = tex('#eceef0', '#e0e3e6', true);        // polished ground; the cut letters are a frosted steel, barely darker
   mat.roughness = 1;
-  mat.roughnessMap = tex('rgb(0,52,0)', 'rgb(0,92,0)'); // ground 0.2, frosted letters 0.36
+  mat.roughnessMap = tex('rgb(0,52,0)', 'rgb(0,66,0)'); // ground 0.2, frosted letters 0.26
   mat.bumpMap = tex('#ffffff', '#000000');          // letters cut in
-  mat.bumpScale = 1.2;
+  mat.bumpScale = 0.22;               // a shallow cut: it shows where the light catches it, hardly from the front
   return part(geo, mat, 'rehaut');
 }
 
@@ -199,15 +200,18 @@ function gasket(M) {
   const g = new THREE.Group();
   // NOT IN DIMS: grey band colour and roughness, the lip's section, and the small radial and height offsets
   const grey = M.polished.clone();
-  grey.color.setHex(0x70757a);
-  grey.roughness = 0.4;
+  grey.color.setHex(0xc9cdd1);
+  grey.roughness = 0.28;
+  const shade = M.polished.clone();
+  shade.color.setHex(0x5a6066);
+  shade.roughness = 0.3;
   const z = D.gasketZ;
   // hairline of shadow at the top of the rehaut
-  g.add(part(turned([[D.rehautR + 0.06, z, 0, 1], [D.rehautR - 0.01, D.rehautZ - 0.02, -0.7, 0.714]], 160), M.gasket, 'gasketLine'));
+  g.add(part(turned([[D.rehautR + 0.06, z, 0, 1], [D.rehautR - 0.01, D.rehautZ - 0.02, -0.7, 0.714]], 160), shade, 'gasketLine'));
   g.add(part(ring(D.rehautR + 0.05, GASKET_OUT, z), grey, 'gasket'));
   g.add(part(turned([[SLIT_IN, z + 0.04, 0, 1], [GASKET_OUT + 0.06, z + 0.09, -0.2, 0.98], [GASKET_OUT, z, -0.7, 0.714]], 160),
     M.polished, 'gasketLip'));
-  g.add(part(ring(SLIT_IN - 0.02, D.bezelInnerR + 0.05, z + 0.06), M.gasket, 'gasketSlit'));
+  g.add(part(ring(SLIT_IN - 0.02, D.bezelInnerR + 0.05, z + 0.06), shade, 'gasketSlit'));
   return g;
 }
 
@@ -234,11 +238,12 @@ function crystal(M) {
   g.name = 'crystal';
   const R = D.glassR, T = D.glassTop, c = D.glassChamfer, U = D.glassUnder;
   // NOT IN DIMS: the three reflection strengths, the edge's tint and opacity
-  // low reflection on the flat faces so the dial stays crisp; the chamfer is allowed to glint
+  // low reflection on the flat faces so the dial stays crisp; the chamfer's is lower still, or it lays a bright
+  // green arc on the dial at the edge of the glass (0.05 still showed one in the front three-quarter view)
   M.crystal.specularIntensity = 0.04;
   M.crystalInner.specularIntensity = 0.025;
   const glint = M.crystal.clone();
-  glint.specularIntensity = 0.28;
+  glint.specularIntensity = 0.008;
   g.add(part(lathe([[[R, U], [R, T - c]], [[R - c, T], [0, T]]], { segs: 180 }), M.crystal, 'crystalTop', { order: 20 }));
   g.add(part(lathe([[[R, T - c], [R - c, T]]], { segs: 180 }), glint, 'crystalChamfer', { order: 21 }));
   g.add(part(lathe([[[0, U], [R - 0.02, U]]], { segs: 120 }), M.crystalInner, 'crystalUnder', { order: 19 }));
@@ -248,10 +253,10 @@ function crystal(M) {
   return g;
 }
 
-export async function buildBezel({ M, renderer, report }) {
+export async function buildBezel({ M, renderer, report, tent }) {
   const group = new THREE.Group();
   group.name = 'bezel';
-  group.add(bezelRing(M), rehaut(M, renderer), gasket(M), crystal(M));
+  group.add(bezelRing(M, tent), rehaut(M, renderer), gasket(M), crystal(M));
   if (report && !(D.gasketZ < D.glassUnder && D.rehautZ < D.gasketZ)) {
     report.warnings.push('bezel: gasket is not between the rehaut and the crystal');
   }

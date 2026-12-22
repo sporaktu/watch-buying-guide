@@ -30,6 +30,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { tagLume } from './finish.js';
+import { polishTent, softRoom } from './tent.js';
 
 export const about = {
   id: 'oyster-perpetual-41-sonnet56',
@@ -54,10 +55,12 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: checkDims().map((f) => `dims: ${f}`) };
   tagLume(M);
+  const tent = polishTent(renderer);   // what the mirror polish reflects: see tent.js
+  const soft = softRoom(renderer);     // and what the satin-polished bracelet sides reflect
   const built = {};
   for (const [name, load, fn] of PARTS) {
     try {
-      const part = await (await load())[fn]({ M, renderer, frozen, report });
+      const part = await (await load())[fn]({ M, renderer, frozen, report, tent, soft });
       if (!part || !part.group) throw new Error('built nothing');
       part.group.name = part.group.name || name;
       group.add(part.group);

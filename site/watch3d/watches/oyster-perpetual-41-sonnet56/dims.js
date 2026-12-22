@@ -64,8 +64,8 @@ export const D = {
   hourTail: 2.7,
   minuteTail: 2.8,
   secondsTail: 4.0,
-  hourW: 1.2,
-  minuteW: 1.0,
+  hourW: 1.37,
+  minuteW: 1.25,
   secondsW: 0.28,
   capR: 0.95,
 };

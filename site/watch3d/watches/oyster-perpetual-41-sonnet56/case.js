@@ -11,18 +11,22 @@ import * as THREE from '../../vendor/three.module.js';
 import { gridGeo, lathe, merge, faceted, BRUSH_TILE, TAU } from '../../kit/geo.js';
 import { D, lugTop, lugSlope, lugUnder, flankX } from './dims.js';
 import { brightSteel } from './finish.js';
+import { tentSteel, flankRoom } from './tent.js';
 import { coronet } from './coronet.js';
 
 // NOT IN DIMS: measured on the side and front reference pictures, or estimated by eye from them.
 const TIP_BOW = 0.4;        // the flat-cut lug tip slants: its outer corner is this much lower than its inner one
 const END_ROLL = 1.3;       // length over which the lug top rolls down to the underside at the tip
-const END_ROUND = 2.4;      // roundness of that roll (2 = quarter ellipse)
-const END_KEEP = 0.4;       // share of the thickness left as the flat cut at the very tip
+const END_ROUND = 2;        // a quarter ellipse: the top arrives upright, so it runs into the tip with no edge
+const END_KEEP = 0.5;       // share of the thickness left at the very tip
+const NOSE_SIDE = 0.55, NOSE_SIDE_LEN = 1.1;     // the flank rounds in at the very tip,
+const NOSE_UNDER = 0.28, NOSE_UNDER_LEN = 0.8;   // and the underside rounds up to meet it
+const NOSE_POLISH = 0.55;   // this much of the lug top at the tip is polished, not brushed
 const WALL_Y = 19.6;        // flat case wall between the lugs; the end link should run at least 0.2 into it
-const BEVEL_IN = 0.36;      // polished bevel: inset on the brushed top,
-// NOT IN DIMS: the flanks face the dim side walls of the studio, so their reflection is turned up.
+const BEVEL_IN = 0.62;      // polished bevel: inset on the brushed top,
+// NOT IN DIMS: the crown face looks into the dim side walls of the studio, so its reflection is turned up.
 const FLANK_GAIN = 2.1;
-const BEVEL_OUT = 0.1;      //   inset on the flank,
+const BEVEL_OUT = 0.42;     //   inset on the flank (its upper part rolls in this far),
 const BEVEL_DROP = 0.27;    //   drop
 const WIDE_AT = 0.56;       // height of the flank's widest line, as a share of bevel foot to underside
 const ROLL_BOT = 1.2;       // how far the flank rolls in at its foot
@@ -54,6 +58,12 @@ function topZ(x, y) {
 
 /** Top of the flat cut at the tip. */
 const endZ = (y) => lugUnder(y) + (lugTop(y) - lugUnder(y)) * END_KEEP;
+
+/** 0 along the lug, rising on a quarter circle to 1 at the tip over the last `len`. */
+const nose = (a, len) => 1 - Math.sqrt(Math.max(0, 1 - clamp01((Math.abs(a) - (TIP - len)) / len) ** 2));
+
+/** The underside, rounded up at the tip. */
+const under = (a) => lugUnder(Math.abs(a)) + NOSE_UNDER * nose(a, NOSE_UNDER_LEN);
 
 /** The y stations of a half case from 0 to the tip, dense where the tip rolls over. */
 function stations() {
@@ -140,7 +150,7 @@ function rail(s, half) {
   // what the flank and the outer edge of the faces share at a station
   const edge = (a) => {
     const sy = Math.sign(a) || 1, m = Math.abs(a), end = m > TIP - 1e-6;
-    const y = sy * (m - lead(a)), X = flankX(Math.abs(y)), zu = lugUnder(Math.abs(y));
+    const y = sy * (m - lead(a)), X = flankX(Math.abs(y)) - NOSE_SIDE * nose(a, NOSE_SIDE_LEN), zu = under(a);
     const h = Math.max(0, (end ? endZ(Math.abs(y)) : topZ(X, y)) - zu);
     const sc = Math.min(1, h / 2), xe = X - BEVEL_IN * sc;
     const zt = end ? endZ(Math.abs(y)) : topZ(xe, y);
@@ -164,7 +174,7 @@ function rail(s, half) {
 
   // the top and underside, in three runs: the body between the walls, and the two lugs beyond them
   const runs = [full.filter((a) => Math.abs(a) <= WALL_Y + 1e-9), full.filter((a) => a >= WALL_Y - 1e-9), full.filter((a) => a <= -WALL_Y + 1e-9)];
-  const tops = [], unders = [], ends = {};
+  const tops = [], unders = [], noses = [], ends = {};
   runs.forEach((rows, r) => {
     const K = r === 0 ? 4 : 6;
     for (const up of [true, false]) {
@@ -177,13 +187,21 @@ function rail(s, half) {
         // the rows shear so that the last one lies on the slanted tip
         const y = Math.sign(a) * (Math.abs(a) - lead(a) * w * w);
         const last = Math.abs(a) > TIP - 1e-6;
-        return [s * x, y, up ? (last ? endZ(Math.abs(y)) : topZ(x, y)) : lugUnder(Math.abs(y))];
+        return [s * x, y, up ? (last ? endZ(Math.abs(y)) : topZ(x, y)) : under(a)];
       };
       // the grain runs along the lug: u follows y and then on down the roll, so it does not stretch at the tip
-      const g = sheet(rows.length, K, at, (i, j) => { const p = at(i, j); return [rows[i] + (up ? Math.sign(rows[i]) * (D.caseTop - p[2]) : 0), p[0]]; }, () => [0, 0, up ? 1 : -1]);
+      const uv = (i, j) => { const p = at(i, j); return [rows[i] + (up ? Math.sign(rows[i]) * (D.caseTop - p[2]) : 0), p[0]]; };
+      const strip = (from, to) => trueNormals(sheet(to - from + 1, K, (i, j) => at(from + i, j), (i, j) => uv(from + i, j), () => [0, 0, up ? 1 : -1]), up);
       // keep each lug's end row, for the face that closes the tip
       if (r > 0) ends[`${r}${up}`] = Array.from({ length: K }, (_, j) => at(r === 1 ? rows.length - 1 : 0, j));
-      (up ? tops : unders).push(trueNormals(g, up));
+      const last = rows.length - 1;
+      if (up && r > 0) {
+        // the steep end of the top's roll is polished with the tip, so the flank runs on round the end of the lug
+        const cut = rows.findIndex((a) => (r === 1 ? a >= TIP - NOSE_POLISH : a > -TIP + NOSE_POLISH));
+        const [body, nose_] = r === 1 ? [[0, cut], [cut, last]] : [[cut, last], [0, cut]];
+        tops.push(strip(...body));
+        noses.push(strip(...nose_));
+      } else (up ? tops : unders).push(strip(0, last));
     }
   });
 
@@ -192,7 +210,7 @@ function rail(s, half) {
     const rows = [WALL_Y - 0.15, ...half.filter((a) => a >= WALL_Y - 1e-9)];
     return sheet(rows.length, 2, (i, j) => {
       const a = rows[i], end = a > TIP - 1e-6;
-      return [s * IN_X, sy * a, j === 0 ? lugUnder(a) : end ? endZ(a) : topZ(IN_X, a)];
+      return [s * IN_X, sy * a, j === 0 ? under(a) : end ? endZ(a) : topZ(IN_X, a)];
     }, (i, j) => [rows[i], j * 3], () => [-s, 0, 0]);
   });
   // the flat cut at each tip: its outline is the end points of the top, bevel, flank and underside
@@ -204,7 +222,7 @@ function rail(s, half) {
     const side = column((e, v) => [s * (e.X - flankRoll(e, v)), e.y, e.zu + (e.zf - e.zu) * v], NV);
     return endFace(ends[`${r}true`], ends[`${r}false`], side.reverse(), sy);
   });
-  return { flank, bevel, tops, unders, faces, caps };
+  return { flank, bevel, tops, unders, faces, caps: [...caps, ...noses] };
 }
 
 /** The flat case wall between the lugs, at 12 and at 6. */
@@ -289,19 +307,20 @@ function crown(M) {
   return group;
 }
 
-export async function buildCase({ M, report }) {
+export async function buildCase({ M, report, renderer }) {
+  const steel = tentSteel(M, 'caseFlankSteel', renderer ? flankRoom(renderer) : null);
   const group = new THREE.Group();
   group.name = 'case';
   const half = stations();
   const rails = [rail(1, half), rail(-1, half)];
   const all = (key) => merge(rails.flatMap((r) => r[key]));
   group.add(
-    part(all('flank'), brightSteel(M, 'flankSteel', FLANK_GAIN), 'case flanks'),
-    part(all('bevel'), brightSteel(M, 'bevelSteel', FLANK_GAIN), 'case top bevels'),
+    part(all('flank'), steel, 'case flanks'),
+    part(all('bevel'), steel, 'case top bevels'),
     part(all('tops'), M.brushed, 'case and lug tops'),
     part(all('unders'), M.brushed, 'case underside'),
     part(all('faces'), M.satin, 'lug inner faces'),
-    part(all('caps'), M.brushed, 'lug tip cuts'),
+    part(all('caps'), steel, 'lug tip cuts'),
     part(merge(walls()), M.brushed, 'case wall between the lugs'),
     ...seat(M),
     crown(M),

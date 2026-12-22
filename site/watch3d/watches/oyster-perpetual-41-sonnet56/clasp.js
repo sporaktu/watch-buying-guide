@@ -9,6 +9,7 @@ import { mergeGeometries } from '../../vendor/BufferGeometryUtils.js';
 import { BRUSH_TILE, arc, extrude, gridGeo, insetPoly } from '../../kit/geo.js';
 import { BAND, rowsAt, solveBand } from './band.js';
 import { coronet } from './coronet.js';
+import { tentSteel } from './tent.js';
 
 // NOT IN DIMS: every figure here, read from the three-quarter clasp picture or estimated.
 const C = {
@@ -28,7 +29,7 @@ const C = {
   relief: 0.48,
 };
 
-export function buildClasp({ M, report }) {
+export function buildClasp({ M, report, soft }) {
   const { L } = solveBand();
   const pin = L.pins[BAND.segments];           // (y, z) of the last pin on the 6 o'clock half
   const PIN = Math.abs(pin[0]);
@@ -125,7 +126,7 @@ export function buildClasp({ M, report }) {
         add(M.polished, gridGeo(2, pts.length,
           (i, j, out) => { const v = (i ? b : a)[j]; out[0] = v[0]; out[1] = v[1]; out[2] = v[2]; },
           (i, j, out) => { out[0] = j / 8; out[1] = i; },
-          { flip: sign < 0 }));
+          { flip: sign > 0 }));   // a runs outer -> inner, so the outward face of the far (+y) end is the flipped one
       }
     }
   }
@@ -157,18 +158,21 @@ export function buildClasp({ M, report }) {
 
   // ---- the joints with the last links: outer knuckles round the pins, a centre tongue cut short of the link's ----
   const rows = rowsAt(BAND.widthClasp);
+  // the knuckle flanks and screw heads mirror the same pale room as the bracelet's sides: in the dim studio they
+  // showed as two black patches beside the hinge
+  const knuckleSteel = tentSteel(M, 'claspKnuckleSteel', soft, 1, M.polished, 0.3);
   const clear = R + BAND.endGap;
   for (const e of [-1, 1]) {
     for (const row of rows) {
       if (row.outer) {
         const prof = [...arc(PIN, 0, R, -Math.PI / 2, Math.PI / 2, 24), [10.6, R], [10.6, -R]]
           .map(([y, o]) => [e * y, o]);
-        bar(prof, row.x0, row.x1, M.brushed, M.polished, 0.32);
+        bar(prof, row.x0, row.x1, M.brushed, knuckleSteel, 0.32);
         // the screw head in the flank of the knuckle: a disc, its rim groove and its slot
         const side = Math.sign(row.x0 + row.x1), xf = side > 0 ? row.x1 : row.x0;
         const flat = (geo, mat, dx) => { geo.translate(xf + side * dx, e * PIN, 0); add(mat, geo); };
         flat(new THREE.RingGeometry(0.86, 0.98, 40).rotateY(side * Math.PI / 2), M.dark, 0.025);
-        flat(new THREE.CylinderGeometry(0.84, 0.86, 0.08, 40).rotateZ(Math.PI / 2), M.polished, 0.0);
+        flat(new THREE.CylinderGeometry(0.84, 0.86, 0.08, 40).rotateZ(Math.PI / 2), knuckleSteel, 0.0);
         flat(new THREE.BoxGeometry(0.04, 0.2, 1.55).rotateX(e * side * 1.25), M.dark, 0.045);
       } else {
         const prof = slab(10.6, PIN - clear, -R, R - 0.06).map(([y, o]) => [e * y, o]);
