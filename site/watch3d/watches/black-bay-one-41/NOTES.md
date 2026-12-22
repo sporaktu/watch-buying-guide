@@ -81,6 +81,9 @@ Nothing else glows. No lume picture of a 79680 was found, so the colour is infer
   the larger parts.
 - **The polished sides take no cast shadows**, because a mirror shows its surroundings and not a shadow.
 - The T-fit clasp is drawn closed and in one of its five positions. It does not open.
+- **The case back is flat but lit as if very slightly domed** (6 degrees at its edge), so that light rolls across the brushing.
+- **Unseen solids cast the shadows** of the links and the clasp. Those under the links are tied together in pairs, which is what lets
+  the wrist view find a whole link: the visible rows are laid like bricks, half a link apart.
 
 ## Light
 
@@ -108,13 +111,54 @@ What a reader could see, with how far off it might be. The rest is marked [E] in
 2. In the studio light the lower half of the polished flank is dark grey in the Side view, as the studio has a dark wall there. It is
    bright in the display case, which is what readers see. The GMT-Master II's flank does the same.
 3. The upright walls of the round markers show short light and dark blocks when the watch is tipped steeply.
-4. The back and the lugs' undersides go pale and nearly even when tipped in the studio light.
+4. The lugs' undersides go pale and nearly even when tipped in the studio light.
 5. The marks mirrored in the rehaut stretch into long lines at the top and bottom of the dial when the watch is tipped, and a white
    crescent shows in it at some angles.
 6. The case back carries no wording, because no picture of the real one could be found.
+7. On some wrist sizes the wrist view squeezes the links under the wrist by up to a sixth (at 185 mm), where nobody sees them.
 
 ## Not done
 
 - The clasp does not open, and its five positions cannot be chosen.
 - The crown does not unscrew or pull.
 - The movement is not built: the back is solid.
+
+## Measures
+
+2,937 lines in 12 files. The stage counts 659,825 triangles and 47 draw calls with the shadow pass, 32 geometries and 8 textures.
+
+| Part | Triangles | Meshes |
+|---|---|---|
+| Bracelet and end links | 225,826, with the unseen solids that cast its shadow | 7 |
+| Case and crown | 61,552 | 4 |
+| Bezel and crystal | 55,840 | 5 |
+| Clasp | 48,982 | 3 |
+| Dial and markers | 34,147 | 4 |
+| Case back | 14,340 | 2 |
+| Hands | 14,224 | 7 |
+
+## Checks run on the finished watch
+
+All on ANGLE (NVIDIA GeForce RTX 5090, OpenGL ES 3.2), window 1440 by 900 at two pixels a point, 22 December 2026, with the shared kit of main at that
+time. The last merge after it only added two other watches.
+
+| Check | Result |
+|---|---|
+| Six views in the studio light, strict | exit 0, no warnings, clean console |
+| Six views in the display case's light, strict | exit 0, no warnings |
+| Six views at night, strict | exit 0, no warnings; only the lume glows |
+| Ten close-ups, strict | exit 0, no warnings |
+| Wrist view: four cameras at 193 mm, the side at 160 and 215 mm | pass; whole links, no gaps |
+| Wrist refit in node, ten sizes from 130 to 230 mm | every row even |
+| `checkDims()` and the bracelet loop | hold; both also seen to fail on a broken copy (thickness 12.6; loop that cannot close) |
+| Behaviour | on screen after 2.8 s; hands on the clock, seconds hand in eighths and never back; drag and six views work |
+| GMT-Master II | the same 736,705 triangles and 253 draw calls as before the work, exit 0 |
+| Flat dial | clean console |
+| `node tools/embeds.mjs --check`, data check, syntax | pass |
+
+Close-up cameras: dial, text, hub, snow (the snowflake), crown, lug, endlink, side3 (the links from the side), clasp-top, back2.
+
+## Not checked
+
+- Firefox, Safari, a phone, a weak graphics card.
+- The real watch in the hand: everything is from pictures and published figures.
