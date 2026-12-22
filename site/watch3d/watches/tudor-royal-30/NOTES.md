@@ -31,3 +31,8 @@ The maker's fronts of this size are at 28.99 px a mm; the three sizes are not dr
 
 - The heights are the 40's times 8.7 / 11.4, and so are the back's rings: no picture of this size's back or side was found.
 - 35.8 mm from end to end is one magazine's figure; the maker gives none. The model is within half a millimetre of it.
+
+## On the wrist
+
+`tools/wrist-depth.mjs` passes at 160, 193 and 215 mm: nothing lies deeper than 0.25 mm in the skin (limit 0.29). The bracelet carries the watch,
+and the back stands clear of the skin by 0.2 mm at 160 mm and 1.5 mm at 215 mm.

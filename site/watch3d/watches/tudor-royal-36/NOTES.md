@@ -32,3 +32,8 @@ The maker's fronts of this size are at 28.04 px a mm; the three sizes are not dr
 
 - The heights are the 40's times 9.7 / 11.4. No picture of this size is sharp enough to split the thickness anew.
 - The number of links: no picture shows the whole bracelet, so it has the 40's 8 steel links above the case and 6 below.
+
+## On the wrist
+
+`tools/wrist-depth.mjs` passes at 160, 193 and 215 mm: nothing lies deeper than 0.25 mm in the skin (limit 0.29). From 193 mm up the bracelet
+carries the watch and the back begins to lift.
