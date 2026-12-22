@@ -11,7 +11,7 @@ export const COL = {
   ceramic: 0x1d1d1e,    // insert (37,37,37) in even light
   dial: 0x0b0b0c,       // sunray disc (6,6,6) in even light
   flange: 0x141415,     // bead-blasted cone, matt
-  red: 0xb3141f,        // glossy cherry red, raised print
+  red: 0xae1517,        // glossy cherry red, raised print
   white: 0xe6e6e3,      // dial print and flange ticks
   frame: 0xe4e3dd,      // the hands' off-white frames
   lume: 0xefeee4,       // markers, bezel scale, lume in the hands, by day

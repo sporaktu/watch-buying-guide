@@ -25,7 +25,7 @@ export const D = {
   crownX1: 22.3,        // [R] ...to here
   crownX2: 23.09,       // [R] the thinner end cap's face, with the shield in relief inside a raised ring
   crownCapR: 3.0,       // [R] end cap, about 0.4 smaller in radius
-  crownFlutes: 40,      // [R] pointed coin flutes; case.js counts them again on the picture
+  crownFlutes: 24,      // [R] pointed coin flutes, counted on two close-ups
   // --- case back (back.js): everything below z = 0 inside backR ---
   backR: 17.4,          // [R] plain satin outer ring
   backRingZ: -0.45,     // [E] its underside
