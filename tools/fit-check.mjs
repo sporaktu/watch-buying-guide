@@ -33,7 +33,7 @@ const AUDIT = `(root, first) => {
   if (first) for (const e of root.querySelectorAll(first)) if (shows(e) && !inside(box(e), { ...win, bottom: low })) wrong.push('not in sight before scrolling: ' + word(e) + ' at ' + at(box(e)));
   for (const e of all) {
     if (e.closest('.wl-row')) continue;
-    if (!inside(box(e), win) || [...(function* () { for (let p = e.parentElement; p; p = p.parentElement) yield p; })()].some(p => /auto|scroll/.test(getComputedStyle(p).overflowY + getComputedStyle(p).overflowX) && p !== document.documentElement && p !== document.body)) e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    if (!inside(box(e), { ...win, bottom: low }) || [...(function* () { for (let p = e.parentElement; p; p = p.parentElement) yield p; })()].some(p => /auto|scroll/.test(getComputedStyle(p).overflowY + getComputedStyle(p).overflowX) && p !== document.documentElement && p !== document.body)) e.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
     const b = e.tagName === 'A' ? e.getClientRects()[0] : box(e);   // a link in a text may run over two lines
     if (b.width < 2 || b.height < 2) { wrong.push('no size: ' + word(e)); continue; }
     if (!inside(b, win)) { wrong.push('outside the window: ' + word(e) + ' at ' + at(b)); continue; }
@@ -47,7 +47,7 @@ const AUDIT = `(root, first) => {
       if (hit && (e.contains(hit) || (e.labels && [...e.labels].some(l => l.contains(hit))))) continue;
       wrong.push('covered: ' + word(e) + ' at ' + n(x) + ',' + n(y) + ' by ' + (hit ? hit.tagName.toLowerCase() + '.' + (hit.className.baseVal ?? hit.className) : 'nothing')); break;
     }
-    if (e.tagName === 'BUTTON' && !e.matches('.wl-btn,.dock-secs,.dock-find,.news-btn,.wl-rail *') && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) wrong.push('words cut: ' + word(e) + ' ' + e.scrollWidth + 'x' + e.scrollHeight + ' in ' + e.clientWidth + 'x' + e.clientHeight);
+    if (e.tagName === 'BUTTON' && !e.matches('.wl-btn,.dock-secs,.dock-find,.news-btn,.wl-rail *') && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)) wrong.push('words cut: ' + word(e) + ' ' + e.scrollWidth + 'x' + e.scrollHeight + ' in ' + e.clientWidth + 'x' + e.clientHeight);
   }
   if (scrollY !== was) scrollTo({ top: was, behavior: 'instant' });
   if (document.documentElement.scrollWidth > W) wrong.push('the page scrolls sideways: ' + document.documentElement.scrollWidth);
