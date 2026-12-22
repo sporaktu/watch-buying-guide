@@ -73,7 +73,8 @@ export const SATIN = { room: 1.25, knee: 0.46, top: 0.84 };
 export function satinLight(m, room = SATIN.room) {
   m.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>',
-      '#include <lights_fragment_end>\nreflectedLight.directSpecular *= vec3( 0.48, 0.50, 0.53 );'
+      // the lamps first: the kit's brushed steel holds back lamps and room together at the end of that chunk
+      'reflectedLight.directSpecular *= vec3( 0.48, 0.50, 0.53 );\n#include <lights_fragment_end>\n'
       + `
         vec3 room = reflectedLight.indirectSpecular * ${room.toFixed(3)};
         float grey = dot( room, vec3( 0.2126, 0.7152, 0.0722 ) );
