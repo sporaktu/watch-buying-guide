@@ -63,6 +63,11 @@ No photograph of this watch glowing was found, so the green is an estimate from 
 - The bracelet's outer flanks are brushed with polished edges. One reviewer calls the sides polished; the dealer's side
   view shows fine streaks along them, and polished ones went black in the display case.
 - The clasp's sides are smooth but not a mirror, for the same reason.
+- **Polished steel has a brighter studio of its own behind the watch** (`room.js`, plain light only): with the kit's, the
+  case's underside, the back's ring and the clasp's ends mirrored bare dark walls. The display case and the wrist view
+  put their own rooms in its place.
+- The bezel's print is drawn as bare metal with a coarse grain, as the maker's picture shows it, a little coarser than real
+  so that it still reads at the size of the page.
 - Each link's top is shaped for its own joints, so that the bracelet reads as one band. Real links are all alike.
 - Dark blocks shut the hollows of the clasp, so that the page does not show through it.
 
@@ -72,3 +77,13 @@ No photograph of this watch glowing was found, so the green is an estimate from 
   the clasp's wrist side beyond what the open-clasp picture shows.
 - The slotted and plain pin ends change sides between the two halves: seen on one side, inferred on the other.
 - The colours of the sisters come from one maker's picture each.
+
+## Known faults
+
+- The bracelet's round link ends are brushed; the maker's front picture shows a light, grainy band there.
+- The small tool notches under the end links are left out, and so is the letter L under their centre piece.
+- The links are solid. One reviewer says the real centre links are hollow; it cannot be seen with the bracelet closed.
+
+## Not done
+
+- The clasp does not open, the crown does not pull out, and the day is in English only (the real wheel has a second language).
