@@ -9,16 +9,17 @@
 //
 // Sources: [M] maker's text, [R] read off the maker's pictures, [P] press photograph, [E] estimate.
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, BRUSH_TILE, extrude, roundPoly, merge, xform } from '../../kit/geo.js';
+import { DEG, BRUSH_TILE, bevelPlate, extrude, gridGeo, roundPoly, merge, xform } from '../../kit/geo.js';
 import { solveLoop, widthAt, checkLoop, reportLoop } from '../../kit/loop.js';
 import { densify, normals2, piece, placed, polyGap, roundCorners, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { lugTop } from './dims.js';
+import { SCRIPT_B, penStroke } from './emblem.js';
 
 /** Fixed bracelet dimensions, mm. */
 export const BRACELET = {
   pitch: 4.0,          // pin to pin: half of a link's 8 mm [R]
-  segments: 15,        // per half, pin 0 to pin 15: eight brushed links and seven polished
-  head: 7.6,           // rigid half of the clasp cover, from pin 15 to the seam
+  segments: 14,        // per half, pin 0 to pin 14: seven brushed links [R: counted on the rolled-up picture] and seven polished
+  head: 8.75,          // [R] rigid half of the clasp, from pin 14 to the seam: its outer bars are 10.4 to 10.7 long
   pin0: [22.9, -0.95], // [R] (y, z) of the end link's pin
   heading0: -28 * DEG, // [R] the first link shows 7.2 of its 8 mm square on
   widthLug: 21.7,      // [R] 22 between the lugs, less a hairline each side
@@ -53,6 +54,11 @@ const CASE_CLEAR_R = 19.85;       // the case band is 19.75
 const BEZEL_Z = 5.05;             // the bezel's underside, which reaches out to 20.5
 const LUG_IN = 11;                // the lugs' inner faces
 const TOP_GAP = 0.12;             // [P] the end link sits this far below the lug tops
+// clasp, off its plate as laid straight in Fratello's picture; the scale is the plate's width, five rows [R]
+const PLATE = { half: 4.45, up: 0.3, edge: 0.22, corner: 0.5 };   // half its length along the bracelet; how far it stands over the rows [E]
+const PLATE_GAP = [0.45, 0.1];    // from the plate to the rows on the 12 o'clock half, which it only laps, and on the half it belongs to
+const SEAM = 0.12;                // half the gap where the two outer bars meet
+const SPLIT = 0.02;               // the fillers along the rows lap each other by this much: see fillers()
 
 /** Finish of the rows, outside to centre to outside [R]. */
 export const ROW_FINISH = ['brushed', 'polished', 'brushed', 'polished', 'brushed', 'polished', 'brushed'];
@@ -301,19 +307,20 @@ function fillers(L, out) {
     const [p0, p3] = placed([[ya, z0], [ya, z1]], a, ha), [p1, p2] = placed([[yb, z0], [yb, z1]], b, hb);
     return [p0, p1, p2, p3].map(p => [x, p[0], p[1]]);
   };
-  for (let j = 0; j <= N; j++) {
-    // joint j lies half a pitch before pin j: between segments j - 2 and j
-    const last = j === N, a = L.pins[Math.max(0, j - 2)], ha = j < 2 ? (j ? END_HEADING : B.heading0) : L.heading[j - 2];
+  for (let j = 0; j <= N + 1; j++) {
+    // joint j lies half a pitch before pin j: between segments j - 2 and j. The last two are the clasp's.
+    const last = j >= N, a = L.pins[Math.max(0, j - 2)], ha = j < 2 ? (j ? END_HEADING : B.heading0) : L.heading[j - 2];
     const ya = j === 0 ? -RHO - B.endGap - into : j === 1 ? RHO - into : P + RHO - into;
-    const b = L.pins[j], hb = last ? L.headHeading : L.heading[j], sl = slantAt(j - 0.5);
+    const b = L.pins[Math.min(j, N)], hb = last ? L.headHeading : L.heading[j], sl = slantAt(j - 0.5), yb = (j > N ? RHO + B.endGap : -RHO) + into;
     const rows = rowsOn((j - 0.5) * P);
     for (let i = j % 2; i < 7; i += 2) {
       const r = rows[i], mid = (r.x0 + r.x1) / 2, x0 = r.x0 + (i === 0 ? 0.35 : -0.02), x1 = r.x1 - (i === 6 ? 0.35 : -0.02);
-      const end = (x) => quad(x, a, ha, ya + sl * (x - mid), b, hb, -RHO + into + sl * (x - mid));
+      const end = (x) => quad(x, a, ha, ya + sl * (x - mid), b, hb, yb + sl * (x - mid));
       out.dark.push(box(end(x0), end(x1)));
     }
   }
-  const spots = [[-1.9, END_HEADING, 0], ...L.pins.map((_, k) => [0, k < N ? L.heading[k] : L.headHeading, k])];
+  // Each stretch laps the next and shares no corner with it, so that the wrist view can tell link from link (kit/wrist.js).
+  const spots = [[-1.9, END_HEADING, 0], ...L.pins.map((_, k) => [0, k < N ? L.heading[k] : L.headHeading, k]), [B.head / 2, L.headHeading, N], [B.head, L.headHeading, N]];
   for (let i = 0; i < 6; i++) {
     let prev = null;
     for (const [y, h, k] of spots) {
@@ -321,7 +328,9 @@ function fillers(L, out) {
       const [lo, hi] = placed([[y, -0.8], [y, 0.1]], L.pins[k], h);
       const cut = [lo, hi];
       if (prev) {
-        const end = (q, dx) => [q.cut[0], cut[0], cut[1], q.cut[1]].map((p, n) => [(n === 0 || n === 3 ? q.x : x) + dx, p[0], p[1]]);
+        const lap = (p, q) => p.map((v, n) => v + (v - q[n]) * SPLIT);
+        const ends = [lap(prev.cut[0], lo), lap(lo, prev.cut[0]), lap(hi, prev.cut[1]), lap(prev.cut[1], hi)];
+        const end = (q, dx) => ends.map((p, n) => [(n === 0 || n === 3 ? q.x : x) + dx, p[0], p[1]]);
         out.dark.push(box(end(prev, -0.1), end(prev, 0.1)));
       }
       prev = { x, cut };
@@ -363,47 +372,110 @@ function strip(path, u0, u1, d0, d1) {
   return [...a, ...b];
 }
 
-/** The clasp's side profiles in the half's (y, z): the cover, its knuckles, and the blades on the wrist side. */
+/** One bar of the clasp from y0 to y1 in the frame of the last pin: it rises from a link's rounded end to a flat top. */
+function claspBar(y0, y1) {
+  const top = (y) => UP - CROWN * Math.max(0, 1 - (y - y0) / 4) ** 2, r = 0.14, run = y0 + ROLL_NEAR[0];
+  const under = roundCorners([[y0, 0], [y0, -DOWN, UNDER_R, 6], [y1, -DOWN, 0.12, 3], [y1, 0]]).slice(1, -1);
+  const pts = [...under, ...roll(y1, 1, [r, r], top, 4).reverse()], n = Math.ceil((y1 - r - run) / 0.8);
+  for (let k = 1; k < n; k++) { const y = y1 - r + (run - y1 + r) * (k / n); pts.push([y, top(y)]); }
+  return densify([...pts, ...roll(y0, -1, ROLL_NEAR, top)], 0.9, 0.06, 0.6);
+}
+
+/** Grey of a clasp bar's profile points: dark in the joint it starts from, a little shaded on the wrist side. */
+const claspShade = (prof, y0) => prof.map(([y, z]) => (z < -DOWN + 0.02 ? 0.7 : 1 - 0.92 * smooth((UP - CROWN - z - 0.03) / 0.7) * smooth((y0 + ROLL_NEAR[0] - y) / 0.3)));
+
+/** The clasp's side profiles in the half's (y, z): its bars and the blades on the wrist side. */
 function claspProfiles(L) {
-  const y0 = RHO + B.endGap, y1 = B.head - 0.035, top = UP + 0.05, reach = 19.2, path = claspPath(L, 22);
-  const plate = densify(roundPoly([[y0, -DOWN, 0.3], [y1, -DOWN, 0.12], [y1, top, 0.16], [y0, top, 0.6]], 0.2, 7), 0.9, 0.06, 0.6);
+  const reach = 19.2, path = claspPath(L, 22), stub = RHO + B.endGap;
   const hinge = path.reduce((best, q) => (Math.abs(q.u - reach) < Math.abs(best.u - reach) ? q : best), path[0]);
   return {
-    plate, knuckle: linkProfile(1.9), hinge,
+    stub, hinge, outer: claspBar(-RHO, B.head - SEAM),
+    inner: PLATE_GAP.map(gap => ({ brushed: claspBar(-RHO, B.head - PLATE.half - gap), polished: claspBar(stub, B.head - PLATE.half - gap) })),
     bridge: strip(path, 0, reach, DOWN + 0.98, DOWN + 1.62),
     arm: strip(path, 0.7, reach - 0.4, DOWN + 0.16, DOWN + 0.8),
   };
 }
 
-/** One half of the butterfly clasp, in the frame of the first half of the bracelet. */
-function claspHalf(L, C, out) {
-  const w = B.widthClasp, N = B.segments, pin = L.pins[N], s = N * B.pitch;
-  const add = (to, list, place = null) => list.forEach((g) => { if (place) place(g); if (!g.attributes.color) tint(g, 0.95); to.push(g); });
+const tinted = (to, list, place = null, grey = 0.95) => list.forEach((g) => { if (place) place(g); if (!g.attributes.color) tint(g, grey); to.push(g); });
+
+/**
+ * One half of the butterfly clasp, in the frame of the first half of the bracelet (half 0 is the 12 o'clock side): the seven
+ * rows run on into it as bars, the outer two to the seam and the inner five to the plate, over a base; blades underneath.
+ */
+function claspHalf(L, C, out, half, crownSide) {
+  const N = B.segments, pin = L.pins[N], s = N * B.pitch, rows = rowsOn(s);
   const onCover = (g) => seat(g, pin, L.headHeading);
-
-  // Cover: three knuckles round the last pin, then a plate out to the seam.
-  const shade = linkShade(C.knuckle, 1.9);
-  for (const r of rowsOn(s)) {
-    if (r.wide) continue;
-    const mid = (r.x0 + r.x1) / 2, g = bar(C.knuckle, shade, () => r.x0, () => r.x1, { polished: true });
-    warp(g, (x, y, z) => [y + SLANT * (x - mid) * (1 - smooth((y + 1) / 2)), z]);
-    add(out.polished, [g], onCover);
+  for (const r of rows) {
+    const open = r.index === 0 ? -1 : r.index === 6 ? 1 : 0, mid = (r.x0 + r.x1) / 2;
+    const prof = open ? C.outer : C.inner[half][r.wide ? 'brushed' : 'polished'];
+    const g = bar(prof, claspShade(prof, r.wide ? -RHO : C.stub), () => r.x0, () => r.x1, { open, u0: s + 1.7 * r.index, polished: !r.wide });
+    if (r.wide) warp(g, (x, y, z) => [y + SLANT * (x - mid) * (1 - smooth((y + 1) / 2.5)), z]);   // the first joint leans like the others
+    tinted(out[ROW_FINISH[r.index]], [g], onCover);
   }
-  const plate = extrude(C.plate, w, { edge: 0.2, crown: 0.05, nx: 4 });
-  add(out.brushed, [plate.skin, plate.capA, plate.capB], onCover);
-
-  // Release buttons: one each side, split across the seam like the cover.
-  const btnProf = roundPoly([[0, -0.75, 0], [2.9, -0.75, 0.55], [2.9, 0.75, 0.55], [0, 0.75, 0]], 0.3, 5);
-  for (const side of [-1, 1]) {
-    const e = extrude(btnProf, 1.1, { edge: 0.16, center: side * (w / 2 + 0.12) });
-    add(out.polished, [e.skin, e.capA, e.capB], g => g.translate(0, L.seam[0], L.seam[1] + 0.05));
+  // The base that carries the inner rows and shows, in shade, between them and the plate.
+  const x0 = rows[1].x0, x1 = rows[5].x1, base = extrude(roundPoly([[C.stub + 0.3, -DOWN + 0.06, 0.2], [B.head, -DOWN + 0.06, 0], [B.head, 0.75, 0], [C.stub + 0.3, 0.75, 0.2]], 0.2, 3), x1 - x0, { edge: 0.05, center: (x0 + x1) / 2 });
+  tinted(out.brushed, [base.skin, base.capA, base.capB], onCover, 0.45);
+  // Dark behind the seam of the two outer bars.
+  for (const r of [rows[0], rows[6]]) {
+    const end = (x) => [[B.head - 0.6, -0.9], [B.head + 0.05, -0.9], [B.head + 0.05, 0.2], [B.head - 0.6, 0.2]].map(([y, z]) => [x, y, z]);
+    out.dark.push(onCover(box(end(r.x0 + (r.index ? 0 : 0.12)), end(r.x1 - (r.index ? 0.12 : 0)))));
   }
+  // The screw of the last link's pin, on the crown's side as on the links [R].
+  const x = crownSide < 0 ? rows[0].x0 : rows[6].x1, head = screwHead(1.1);
+  for (const [part, to] of [[head.metal, out.brushed], [head.dark, out.dark]]) to.push(onCover(xform(part, { rz: crownSide < 0 ? Math.PI : 0, t: [x, 0, 0] })));
 
-  // Folding parts on the wrist side: the bridge against the wrist, and the arm that folds onto it.
-  const bridge = extrude(C.bridge, 9.2, { edge: 0.12, nx: 2 }), arm = extrude(C.arm, 6.4, { edge: 0.1, nx: 2 });
-  add(out.brushed, [bridge.skin, bridge.capA, bridge.capB, arm.skin, arm.capA, arm.capB]);
+  // Folding parts on the wrist side, polished: the bridge against the wrist, and the arm that folds onto it.
+  const bridge = extrude(C.bridge, 10.6, { edge: 0.12, crown: 0.05, nx: 6 }), arm = extrude(C.arm, 6.4, { edge: 0.1, nx: 2 });
+  tinted(out.polished, [bridge.skin, bridge.capA, bridge.capB, arm.skin, arm.capA, arm.capB]);
   const h = C.hinge, d = DOWN + 0.9;
-  add(out.polished, [new THREE.CylinderGeometry(0.78, 0.78, 9.6, 20).rotateZ(Math.PI / 2).translate(0, h.p[0] + h.n[0] * d, h.p[1] + h.n[1] * d)]);
+  tinted(out.polished, [new THREE.CylinderGeometry(0.78, 0.78, 11, 20).rotateZ(Math.PI / 2).translate(0, h.p[0] + h.n[0] * d, h.p[1] + h.n[1] * d)]);
+}
+
+/**
+ * What the clasp has once, across the seam: the polished plate over the five inner rows with the script B engraved in it,
+ * the letter's top toward the crown [R], and the two release buttons. Built with +Z outward and +Y along the bracelet.
+ */
+function claspMiddle(L, out) {
+  const rows = rowsOn(B.segments * B.pitch), X = rows[5].x1 - 0.03, Y = PLATE.half, z = UP + PLATE.up, e = PLATE.edge, r = PLATE.corner;
+  const onSeam = (g) => seat(g, L.seam, L.headHeading);
+  // Flat in outline; its normals fan out by 4 degrees at the edges, so that light runs over it and does not fill it at once.
+  const swell = (x, y) => { const n = [0.0117 * x, 0.012 * y, 1], l = Math.hypot(...n); return n.map(v => v / l); };
+  const across = (y) => { const q = Math.max(0, Math.abs(y) - (Y - r)); return X - r + Math.sqrt(Math.max(0, (r - e) ** 2 - q * q)); };
+  const ny = 25, nx = 9, at = (i) => (Y - e) * -Math.cos(Math.PI * i / (ny - 1));
+  const top = gridGeo(ny, nx, (i, j, v) => { v[0] = across(at(i)) * (1 - 2 * j / (nx - 1)); v[1] = at(i); v[2] = z; }, (i, j, v) => { v[0] = v[1] = 0; });
+  for (let k = 0, p = top.attributes.position, m = top.attributes.normal; k < p.count; k++) m.setXYZ(k, ...swell(p.getX(k), p.getY(k)));
+  // The rim: once round the plate, from the top's edge over a quarter round and down the wall.
+  const ring = [], turn = 6;
+  for (const [sx, sy, a0] of [[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]]) {
+    for (let k = 0; k <= turn; k++) { const a = (a0 + k / turn) * Math.PI / 2; ring.push([sx * (X - r), sy * (Y - r), Math.cos(a), Math.sin(a)]); }
+  }
+  const long = [];   // points along the straight sides too, so that the plate bends with the rest on a wrist
+  ring.forEach((p, k) => {
+    const q = ring[(k + 1) % ring.length], n = p[0] === q[0] && p[1] === q[1] ? 1 : 10;
+    for (let i = 0; i < n; i++) long.push([p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, p[2], p[3]]);
+  });
+  const over = [0, 22.5, 45, 67.5, 90, 90].map(a => a * DEG);
+  const rim = gridGeo(over.length, long.length, (i, j, v) => {
+    const [cx, cy, c, s] = long[j], o = r - e + e * Math.sin(over[i]);
+    v[0] = cx + o * c; v[1] = cy + o * s; v[2] = i === over.length - 1 ? 0.5 : z - e * (1 - Math.cos(over[i]));
+  }, (i, j, v) => { v[0] = v[1] = 0; }, { closedJ: true });
+  for (let k = 0, m = rim.attributes.normal, w = long.length + 1; k < m.count; k++) {
+    const [, , c, s] = long[k % w % long.length], a = over[Math.floor(k / w)]; m.setXYZ(k, c * Math.sin(a), s * Math.sin(a), Math.cos(a));
+  }
+  tinted(out.polished, [top, rim], onSeam, 1);
+  // The letter is laid on, not cut in: a frosted floor between two dark walls whose normals lean in, as a groove's do.
+  const groove = (h) => { const w = Math.min(0.07, h * 0.4); return [[-h, 0.012, 1, 0.5, 0.22], [-h + w, 0.014, 1, 0.8, 0.5], [-h + w, 0.02, 0, 1, 1], [h - w, 0.02, 0, 1, 1], [h - w, 0.014, -1, 0.8, 0.5], [h, 0.012, -1, 0.5, 0.22]]; };
+  for (const pen of SCRIPT_B) out.frosted.push(onSeam(penStroke(pen, groove).rotateZ(-Math.PI / 2).translate(0, 0, z)));
+
+  // Release buttons: a low arc on each flank, below the links' middle and reaching past the blades [R: length and height].
+  for (const side of [-1, 1]) {
+    const w = B.widthClasp / 2, line = [[side * (w - 0.6), -4.2], [side * (w - 0.6), 4.2]], n = 14;
+    for (let k = 0; k <= n; k++) { const t = 1 - 2 * k / n; line.push([side * (w + 0.9 * (1 - t ** 4)), 4.2 * t]); }
+    const g = bevelPlate(line, -DOWN - 1.1, 0.05, 0.14, { under: true }), p = g.attributes.position, uv = g.attributes.uv;
+    for (let k = 0; k < p.count; k++) uv.setXY(k, p.getY(k) / BRUSH_TILE, (p.getZ(k) + p.getX(k)) / BRUSH_TILE);
+    g.setIndex([...Array(p.count).keys()]);
+    tinted(out.brushed, [g], onSeam);
+  }
 }
 
 /** Room between the parts that face each other, in the side plane. Returns the tightest joint, and adds failures to bad. */
@@ -414,7 +486,8 @@ function checkClearance(L, C, bad) {
   const inner = Math.sqrt(CASE_CLEAR_R ** 2 - 1), end = endProfiles(inner);
   const pairs = [['the end link\'s brushed rows and link 1', end.stub, seg(0)], ['the end link\'s fingers and the first polished link', end.finger, seg(1)]];
   for (let k = 2; k < N; k++) pairs.push([`segments ${k - 2} and ${k}`, seg(k - 2), seg(k)]);
-  pairs.push(['the last polished link and the clasp\'s knuckles', seg(N - 2), head(C.knuckle)], ['the last brushed link and the clasp cover', seg(N - 1), head(C.plate)]);
+  for (const c of C.inner) pairs.push(['the last brushed link and the clasp', seg(N - 2), head(c.brushed)], ['the last polished link and the clasp\'s stubs', seg(N - 1), head(c.polished)]);
+  pairs.push(['the last brushed link and the clasp\'s outer bars', seg(N - 2), head(C.outer)]);
   for (let k = N - 4; k < N; k++) pairs.push([`segment ${k} and the clasp's arm`, seg(k), C.arm]);
   let tight = Infinity;
   for (const [name, a, b] of pairs) {
@@ -451,13 +524,13 @@ export function buildBracelet({ M, report }) {
 
   const group = new THREE.Group(), clasp = new THREE.Group();
   group.name = 'bracelet'; clasp.name = 'clasp';
-  const lists = () => ({ brushed: [], polished: [], dark: [] });
+  const lists = () => ({ brushed: [], polished: [], dark: [], frosted: [] });
   const band = lists(), hook = lists();
   for (let h = 0; h < 2; h++) {
     const a = lists(), c = lists();
     endLink(a);
     links(L, a, h === 0 ? 1 : -1);   // the screw heads are on the crown's side of both halves [R]
-    claspHalf(L, C, c);
+    claspHalf(L, C, c, h, h === 0 ? 1 : -1);
     for (const [from, to] of [[a, band], [c, hook]]) {
       for (const key of Object.keys(from)) for (const g of from[key]) to[key].push(h ? g.rotateZ(Math.PI) : g);
     }
@@ -468,6 +541,12 @@ export function buildBracelet({ M, report }) {
     mesh(merge(band.dark), M.dark, 'joint fillers'),
     clasp,
   );
-  clasp.add(mesh(merge(hook.brushed), M.brushedAO, 'clasp cover and blades'), mesh(merge(hook.polished), M.polishedAO, 'clasp knuckles, buttons and hinges'));
+  claspMiddle(L, hook);
+  clasp.add(
+    mesh(merge(hook.brushed), M.brushedAO, 'clasp bars and buttons'),
+    mesh(merge(hook.polished), M.polishedAO, 'clasp plate, stubs and blades', false),
+    mesh(merge(hook.dark), M.dark, 'clasp shadows'),
+    mesh(merge(hook.frosted), M.frosted, 'clasp engraving'),
+  );
   return { group, loop: L };
 }

@@ -5,6 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, BRUSH_TILE, gridGeo, lathe, merge } from '../../kit/geo.js';
 import { D, lugTop, lugUnder } from './dims.js';
 import { facets } from './applied.js';
+import { SCRIPT_B, penStroke } from './emblem.js';
 
 // receive: false on the broad polished faces: a mirror shows no cast shadow, and the shadow map's steps showed on them.
 function part(geo, mat, name, { cast = true, receive = true } = {}) {
@@ -272,12 +273,11 @@ function crystal(M) {
 // ---------------------------------------------------------------------------------------------
 // crown and pushers, built along +Z and then turned to point outward
 
-const script = (pts) => new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], 0)));
-/** Breitling's script B, read off the side macro (43 mm watch): a tall leaning loop, then the two bowls with their curl. */
-const SCRIPT_B = [
-  [[-0.35, 1.6], [-0.08, 1.3], [0.02, 0.7], [-0.25, -0.4], [-0.6, -1.5], [-0.98, -1.95], [-1.3, -1.75], [-1.27, -0.8], [-0.8, 0.4], [-0.15, 1.25], [0.3, 1.55]],
-  [[0.0, 1.05], [0.6, 1.35], [1.25, 1.15], [1.45, 0.6], [1.1, 0.12], [0.6, 0.0], [0.4, 0.17], [0.62, 0.3], [1.0, 0.08], [1.4, -0.45], [1.3, -1.2], [0.8, -1.7], [0.2, -1.8]],
-];
+/** The letter on the crown stands up from the cap: flat on top, rounded at the edges. Across the stroke, from right to left. */
+const raised = (h) => {
+  const w = Math.max(h, 0.07), e = Math.min(0.06, w * 0.5), z = 0.13;
+  return [[-w, 0, -1, 0.1, 0.6], [-w, z - e, -1, 0.1, 1], [-w + e * 0.3, z - e * 0.3, -1, 1, 1], [-w + e, z, -0.1, 1, 1], [w - e, z, 0.1, 1, 1], [w - e * 0.3, z - e * 0.3, 1, 1, 1], [w, z - e, 1, 0.1, 1], [w, 0, 1, 0.1, 0.6]];
+};
 
 /** Crown at 3 o'clock: 24 sharp teeth cut off in points at both ends, and a raised polished cap with the script B. */
 function crown(M) {
@@ -299,10 +299,12 @@ function crown(M) {
     [[0, z0], [root + 0.02, z0]],
   ], { segs: 96 });
   const stem = lathe([[[2.0, -0.6], [2.0, 0.02]]], { segs: 48 });
-  const letter = SCRIPT_B.map(p => {
-    const t = new THREE.TubeGeometry(script(p), 90, 0.1, 8, false);
-    t.scale(1.12, 1.12, 0.9); t.translate(0, 0, z1 + 0.58);
-    return t.toNonIndexed();
+  // [R] on the crown the letter is a little narrower for its height than on the clasp: 3.0 by 3.6 on the 5.72 cap
+  const letter = SCRIPT_B.map((p) => {
+    const t = penStroke(p, raised, { scale: [0.51, 0.65] }).toNonIndexed(), q = t.attributes.position;
+    t.deleteAttribute('color');
+    for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) + z1 + 0.62 - 0.0225 * (q.getX(i) ** 2 + q.getY(i) ** 2));   // it follows the cap's dome
+    return t;
   });
   const g = new THREE.Group();
   g.name = 'crown';
