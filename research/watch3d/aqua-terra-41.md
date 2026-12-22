@@ -99,14 +99,14 @@ with a level clasp. [E]
 
 ## Link ratios (this bracelet, beside the kit's OYSTER table)
 
-| What | Ratio | On the 8.4 mm pitch |
-|---|---|---|
-| Thickness | 0.42 p | 3.5 |
-| Bar ends | both round; the far end a little squarer than a half circle, tighter on the wrist side | radii 1.4 and 1.1 |
-| Gap between two round ends | 0.02 p | 0.17 |
-| Stagger of the rows' seams | 0.47 p read, 0.44 p built (thickness plus gap) | 3.9, 3.67 |
-| Centre row | 0.505 of the width at the lugs, 0.50 at the clasp | 10.1 of 20, 8.95 of 18 |
-| Screw | middle of one round end, hole r 0.96, slotted head | |
+| What | Ratio | On the 8.4 mm pitch | Mark |
+|---|---|---|---|
+| Thickness | 0.42 p | 3.5 | [R] on a slanted photograph, within about 0.3 mm |
+| Bar ends | both round; the far end a little squarer than a half circle, tighter on the wrist side | radii 1.4 and 1.1 | [R] |
+| Gap between two round ends | 0.02 p | 0.17 | [R] |
+| Stagger of the rows' seams | 0.47 p read, 0.44 p built (thickness plus gap) | 3.9, 3.67 | [R], and the built one [E] |
+| Centre row | 0.505 of the width at the lugs, 0.50 at the clasp | 10.1 of 20, 8.95 of 18 | [R] |
+| Screw | middle of one round end, hole r 0.96, slotted head | hole 1.9 across | [R] |
 
 ## Wording
 

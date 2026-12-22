@@ -39,14 +39,14 @@ export const D = {
   bridgeZ: -0.75,       // [E] the bridges' faces
   plateZ: 0.1,          // [E] the main plate's face, seen in the openings
   // --- bezel and crystal (bezel.js): everything above the case top ---
-  bezelZ0: 5.74,        // its underside, 0.04 above the case top
+  bezelZ0: 5.74,        // [E] its underside, 0.04 above the case top
   bezelBaseR: 19.45,    // [E] at its underside, a fine shadow line above the case
   bezelR: 19.84,        // [R] widest, at bezelEdgeZ
   bezelEdgeZ: 6.7,      // [R] top of its short upright wall; the broad polished slope starts here
   bezelLipR: 17.75,     // [R] the slope's inner end
   bezelTop: 8.75,       // [R]
   bezelInnerR: 17.5,    // [R] inner wall, beside the crystal
-  glassR: 17.44,
+  glassR: 17.44,        // [E] 0.06 inside the bezel's wall
   glassEdgeTop: 9.05,   // [E] top of the crystal's upright edge, 0.3 proud of the bezel
   glassTop: 10.46,      // apex of the dome: 13.26 [M] above the back's glass
   glassUnder: 8.35,     // [E] underside at its edge
@@ -65,10 +65,10 @@ export const D = {
   markerR1: 14.35,      // [R] outer end, 1.85 wide
   markerTop: 6.75,      // [R] their top, 0.5 above the field
   // --- hands (hands.js): heights of each hand's top face, in the order they are stacked ---
-  hourZ: 7.08,
-  minuteZ: 7.42,
-  secondsZ: 7.72,
-  capZ: 7.95,           // top of the seconds hand's hub
+  hourZ: 7.08,          // [E] these four: 0.1 of air between hands, 0.4 under the crystal
+  minuteZ: 7.42,        // [E]
+  secondsZ: 7.72,       // [E]
+  capZ: 7.95,           // [E] top of the seconds hand's hub
   hourLen: 9.2, hourTail: 2.05,           // [R]
   minuteLen: 14.0, minuteTail: 2.05,      // [R] its arrow head is 2.98 long and 2.28 wide
   secondsLen: 15.5, secondsTail: 4.6,     // [R]
