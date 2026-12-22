@@ -85,8 +85,11 @@ of the Aquamarine was found.
 - The crystal mirrors a second, nearly dark room with one tall window. The studio's lamps bleached the tall dome white
   from every low view. A faint grey tint on its wall lets the glass be told from air on the pale page.
 - The dial, the bezel's print and the enamel take less of the room than the kit gives (0.4), or the turquoise goes neon.
-- In the display case the same parts use the case's lamps. Tags: link sides, dial, print, enamel and the crown's dome take
-  the soft room; the crystal's glints are three times the kit's, so that the dome shows against black.
+- In the display case the same parts use the case's lamps. Tags: the flanks, the bezel's skirt and outer ring, link sides,
+  dial, print, enamel and the crown's dome take the soft room, because in the sharp one the flanks and skirt went black and
+  the lamps burned out the depth figures. The beads keep the sharp room, half as strong again.
+- The crystal's own shell mirrors almost nothing there, so no lamp lies over the date. A second thin shell carries only the
+  dome's glint, so that the glass shows against black from the side.
 - Nothing is changed for the wrist view, which lights every watch by its own picture.
 
 ## Estimates

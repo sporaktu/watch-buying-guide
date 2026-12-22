@@ -94,7 +94,7 @@ export async function buildBezel({ M, F }) {
   ring.add(part(merge(alike([
     lathe([[[D.skirtR, D.skirtZ0], [D.skirtR, D.rimZ0 - 0.1]], arc(D.skirtR + 0.1, D.rimZ0 - 0.1, 0.1, Math.PI, Math.PI / 2, 4), [[D.skirtR + 0.1, D.rimZ0], [D.notchR - 0.45, D.rimZ0]]], { segs: 180 }),
     lathe([[[D.skirtR - 0.7, D.skirtZ0], [D.skirtR, D.skirtZ0]]], { segs: 120 }),
-  ])), F.polished, 'bezel skirt'));
+  ])), F.flank, 'bezel skirt'));
   ring.add(part(lathe([[[D.grooveR1, D.bezelZ1 - 0.01], [D.grooveR1 - 0.05, 7.95], [D.grooveR0 + 0.05, 7.95], [D.grooveR0, D.bezelZ1 - 0.03]]], { segs: 160 }), F.gap, 'bezel groove', { cast: false }));
   ring.add(part(lathe([[[D.grooveR0, minutes(D.grooveR0)], [D.scaleR0, minutes(D.scaleR0)]]], { segs: 160 }), F.sunray, 'minutes ring', { cast: false }));
   ring.add(part(lathe([[[D.scaleR0, minutes(D.scaleR0)], [D.scaleR0 - 0.08, 7.9], [D.scaleR0 - 0.08, 7.6]]], { segs: 160 }), F.polished, 'minutes ring inner edge', { cast: false }));
@@ -112,7 +112,7 @@ export async function buildBezel({ M, F }) {
   const outer = [[R, D.glassZ0], [R, wallZ]], shoulder = [], top = [];
   for (let i = 0; i <= 14; i++) { const t = i / 14, a = t * Math.PI / 2; shoulder.push([D.shoulderR + sr * Math.cos(a), wallZ + (D.shoulderZ - wallZ) * Math.sin(a) ]); }
   for (let i = 0; i <= 16; i++) { const r = D.shoulderR * (1 - i / 16); top.push([r, dome(r)]); }
-  const crystal = lit(M.crystal.clone(), F.glassRoom, 1, 0.12, 'sharp'), inside = lit(M.crystalInner.clone(), F.glassRoom, 1, 0.08, 'sharp'); crystal.specularIntensity = 0.16;
+  const crystal = lit(M.crystal.clone(), F.glassRoom, 1, 0.05, 'sharp'), inside = lit(M.crystalInner.clone(), F.glassRoom, 1, 0.08, 'sharp'); crystal.specularIntensity = 0.16;
   const shell = part(lathe([[...outer, ...shoulder.slice(1), ...top.slice(1)]], { segs: 160 }), crystal, 'crystal', { cast: false, receive: false });
   const Ri = D.glassInR, inner = [[Ri, 7.95], [Ri, 8.75], ...arc(Ri - 0.7, 8.75, 0.7, 0, Math.PI / 2, 8, true)];
   for (let i = 1; i <= 12; i++) { const r = (Ri - 0.7) * (1 - i / 12); inner.push([r, D.glassInZ + 0.55 * (1 - (r / (Ri - 0.7)) ** 2)]); }

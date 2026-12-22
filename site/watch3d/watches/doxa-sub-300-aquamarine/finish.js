@@ -26,11 +26,14 @@ export function makeFinish(M, renderer) {
   const F = {}, room = renderer ? drawnRoom(renderer, level) : null;     // none in the checks that run without a browser
   F.room = room; F.glassRoom = renderer ? drawnRoom(renderer, glass) : null;
   F.polished = lit(M.polished.clone(), room, 1);
-  F.bead = lit(M.polishedAO.clone(), room, 1); F.bead.roughness = 0.09;
+  F.bead = lit(M.polishedAO.clone(), room, 1, 1.45, 'sharp'); F.bead.roughness = 0.09;
+  // the flanks and the bezel's skirt: broad plain walls, each turned to one patch of the room. Between two of the case's
+  // lamps the sharp room left them black; the soft one keeps a slow run of tone along them
+  F.flank = lit(M.polished.clone(), room, 1, 1, 'soft'); F.flank.roughness = 0.1;
   // the links' flat sides: one plane each, so a sharp room shows them all white or all black
   F.side = lit(M.polishedAO.clone(), room, 0.95, 0.8, 'soft'); F.side.roughness = 0.17;
   // the bezel's flat outer ring is polished, but softly: on every photograph it shows an even tone, never a sharp room
-  F.bezel = lit(M.polished.clone(), room, 0.85); F.bezel.color.set('#d3d5d8'); F.bezel.roughness = 0.17;
+  F.bezel = lit(M.polished.clone(), room, 0.85, 0.8, 'soft'); F.bezel.color.set('#d3d5d8'); F.bezel.roughness = 0.17;
   F.teeth = lit(M.polished.clone(), room, 0.95); F.teeth.roughness = 0.12; F.teeth.vertexColors = true;
   F.sunray = M.brushed.clone();                          // the minutes ring
   F.satin = M.brushed;

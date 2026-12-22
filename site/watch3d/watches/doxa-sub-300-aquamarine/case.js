@@ -62,7 +62,7 @@ export async function buildCase({ M, F }) {
     }
     quad.s += Math.hypot(p[0] - q[0], p[1] - q[1]);
   });
-  group.add(part(buffer(...W.flank), F.polished, 'case flanks'), part(buffer(...W.satin), F.satin, 'lug insides'), part(buffer(...W.edge), F.polished, 'case edges', { cast: false }));
+  group.add(part(buffer(...W.flank), F.flank, 'case flanks'), part(buffer(...W.satin), F.satin, 'lug insides'), part(buffer(...W.edge), F.polished, 'case edges', { cast: false }));
   // the seat the bezel turns on: a dark step below its skirt, and the inside of the ring
   group.add(part(lathe([[[17.32, 4.0], [17.32, 4.62], [16.6, 4.62]]], { segs: 120 }), F.gap, 'bezel seat', { cast: false }));
   group.add(part(lathe([[[D.boreR, 4.7], [D.boreR, -0.1]]], { segs: 120 }), F.gap, 'case bore', { cast: false }));
@@ -85,7 +85,7 @@ export async function buildCase({ M, F }) {
   crown.add(part(lathe([[[0, 0.01], [R - 0.5, 0.01]]], { segs: 60 }), F.gap, 'crown back', { cast: false }));
   // its domed end, with the fish: canvas x is the watch's +y, canvas y its +z
   const { c, x } = mmCanvas(1024, R), s2 = mmCanvas(1024, R);
-  x.fillStyle = '#ffffff'; x.fillRect(-R, -R, 2 * R, 2 * R); s2.x.fillStyle = 'rgb(0,34,255)'; s2.x.fillRect(-R, -R, 2 * R, 2 * R);
+  x.fillStyle = '#ffffff'; x.fillRect(-R, -R, 2 * R, 2 * R); s2.x.fillStyle = 'rgb(0,72,255)'; s2.x.fillRect(-R, -R, 2 * R, 2 * R);
   x.save(); x.lineJoin = 'round'; x.fillStyle = COL.figure; x.shadowColor = 'rgba(4,60,64,.9)'; x.shadowBlur = 5; fish(x, R - 0.24); x.restore();
   s2.x.fillStyle = 'rgb(0,110,0)'; fish(s2.x, R - 0.24);
   const map = canvasTexture(c, M), surf = canvasTexture(s2.c, M, { srgb: false });
