@@ -271,6 +271,21 @@ Two rules apply to every part. The figures in them are the margins I worked to, 
 - **Rotation.** `turn` sets `rotation.z = -degrees`, because clockwise seen from +Z is negative. The hour angle includes the minutes. Seconds advance in steps of one eighth of a second (`BEAT = 8`), matching a movement at 28,800 beats an hour.
 - **Polished hands need something bright in front of the watch** or they go dark face-on. The studio's front wall is there for this.
 
+### A digital display (LCD)
+
+Nothing turns, so the group `hands` works another way. Each segment that comes and goes is a child of `hands` of its own, in its
+place for good, that `tick` switches with `visible` from the date it is given (also when `frozen`).
+
+- It carries `userData.shown = { of, on }`: `of` is the field of the clock it follows (`second`, `minute`, `hour`, `day` or
+  `date`) and `on` a string with a `'1'` at each value of that field at which it is lit, `'0'` elsewhere. A date's string has 32
+  places, the first unused. The flat dial and its still (`flat.js`, `stills/still.js`, `tools/flat-stills.mjs`) read that rule. A
+  child without one always shows, so ordinary hands are as before.
+- Work out `visible` and `on` from one table, as `casio-a1000d/segments.js` does, and read every value of the clock back from it.
+- Segments that no time of day lights (a stopwatch's, `24H`) go outside the group, or the bake photographs them.
+- Check the flat dial with and without `gl=0` at a time other than 10:08:30. That is the bake's own time, when a still that ignores
+  the rule passes too.
+- Tag the reflector behind the digits as lume, not the digits. Digits must be opaque, or the glow washes over them.
+
 ### Case back
 
 - **What worked.** The back is built facing +Z, as if it were a dial, inside a group turned half a turn about Y (`buildBack` in `site/watch3d/watches/navitimer/back.js`). Text drawn the normal way then reads correctly from behind. The engraving is painted once and used for both colour and bump.
@@ -364,11 +379,12 @@ To print the table again, serve a checkout that has `lab/fable-navitimer/` from 
 ### Why the materials are set as they are
 
 - **Polished:** roughness 0.055. Low enough for sharp reflections, not zero, which looks like chrome.
-- **Brushed:** a `BrushedMaterial` (`site/watch3d/kit/brushed.js`) with roughness 0.24, anisotropy 0.5, a streaky normal map and a grey sheen map. With roughness and anisotropy alone a flat face caught one highlight across its whole area and clipped to white; the sheen map breaks it up.
+- **Brushed:** a `BrushedMaterial` (`site/watch3d/kit/brushed.js`) with roughness 0.24, anisotropy 0.56, a streaky normal map and a grey sheen map. With roughness and anisotropy alone a flat face caught one highlight across its whole area and clipped to white; the sheen map breaks it up.
 - **Why brushed steel has its own class.** For an anisotropic material three.js reads the room once, blurred by the full roughness in every direction, so at the earlier 0.36 and 0.8 the steel was an even grey and looked matt. `BrushedMaterial` reads the room 13 times along a line across the grain, each time lightly blurred: a soft reflection stretched across the grain. It also holds back the light a face returns, smoothly and before the scratch map is applied: without that, a flat clasp facing a display-case lamp was blank white and lost its grain. Clones keep it, also with an `onBeforeCompile` of their own.
-- **Rows of dots in the grain, from 45 to 110 mm.** The light on one scratch is a line as thin as a sixth of a pixel. Shaded at one point a pixel, it was caught in one row and missed in the next. Anti-aliasing does not help, because it only smooths the edges of parts. `BrushedMaterial` now averages the scratches' slope over the pixel, from five readings across the grain, and widens the streak by the spread it averaged away. To tell such dots from a real pattern, draw the same view at three times the pixels and shrink it: there the lines were whole. Spreading the readings over the 13 room readings instead made new dots.
+- **Rows of dots in the grain, from 45 to 110 mm.** The light on one scratch is a line as thin as a sixth of a pixel. Shaded at one point a pixel, it was caught in one row and missed in the next. Anti-aliasing does not help, because it only smooths the edges of parts. `BrushedMaterial` now averages both maps over the pixel, from seven readings across the grain weighted by a bell of 0.8 pixel, and widens the streak by the spread it averaged away. A narrower average left slanting scratches going from pixel to pixel in steps. To tell such dots from a real pattern, draw the same view at three times the pixels and shrink it: there the lines were whole. Spreading the readings over the 13 room readings instead made new dots. A last faint weave, only in the display case and only at 45 mm or nearer, came from the edges of its very bright lamps: it went when the room was never read sharper than roughness 0.28 (`SOFTEST`). A 16-bit normal map made no difference.
 - **Grain direction** comes from the UVs: U runs along the grain, in millimetres divided by `BRUSH_TILE`, with `anisotropyRotation` at a quarter turn. `lathe` and `extrude` set these UVs for you. A part built another way must set them itself, and the direction must be checked on a picture.
-- **Satin:** the same class with roughness 0.2, anisotropy 0.44 and a fainter grain, for small hardware.
+- **How fine and how dark the grain is** (`FINER`, `LEVEL`, `TONE`, `SLOPE` in `site/watch3d/kit/materials.js`). The owner held a real brushed watch beside its model: the model's lines were too coarse and too dark. Scratches laid at random bunch into broad dark bands that show from across the room, so each row is now measured against its neighbours, which takes the bands out. The lines are 0.027 mm apart (they were 0.054). On a curved flank the scratches' slope makes the dark lines, on a flat face the sheen map's tone makes them: a shallow slope and a clearer tone keep both looking brushed.
+- **Satin:** the same class with roughness 0.2, anisotropy 0.48 and a fainter grain, for small hardware.
 - **Tone mapping** is Neutral at exposure 1.0. The research file recommended it so that the cream and the blue keep their hue. I did not compare it against the other tone mappings in a picture, and I did not measure how close the drawn colours are to the values I chose.
 
 ### What goes wrong when values are changed
@@ -432,7 +448,7 @@ Frame time on an RTX 5090, median, ordinary light then case: Yacht-Master (the h
 | Dial and other flat print | `mmCanvas`, `digits`, `letters`, `onCircle`, `arcLetters` in `site/watch3d/kit/type.js`; `planarUV` and `flatRing` in `site/watch3d/kit/geo.js` |
 | Steel, lume, glass | `makeMaterials` |
 | The loop | `solveLoop`, `widthAt`, `checkLoop` |
-| Stage, camera, views, clock, presses | `mount` in `site/watch3d/kit/stage.js` |
+| Stage, camera, views, clock, presses | `mount` in `site/watch3d/kit/stage.js`. A `press` part is pressed only where nothing solid is drawn in front of it; anywhere else a drag turns the watch |
 
 ### A new watch writes itself
 

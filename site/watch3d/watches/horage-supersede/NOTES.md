@@ -1,0 +1,90 @@
+# Horage Supersede Date, Cenote Blue: notes
+
+Built 2026-12-22. Marks: [M] the maker's page, [P] named press, [R] read off a picture, [E] estimate. The figures and how they were read:
+`research/watch3d/horage-supersede.md`. The part contract: the top of `index.js`.
+
+## Which watch
+Horage Supersede Date, Cenote Blue dial, 904L steel, integrated bracelet with polished centre links, K2 movement with the standard
+gold-plated tungsten rotor. Horage gives it no reference number on any page we could open. Ruled out: the Black Coral dial, the GMT and GMT G2,
+the Dual Time; brushed centre links and rubber straps are options of this same watch.
+
+## What differs from the task
+- 39.5 mm is right. There is no reference number to give.
+- Thickness: 10.28 mm, from the Date page's own sentence and three press outlets. The same page's specification list says 9.85 mm.
+- The spec list and the manual say the bezel turns one way, the page's story says both ways. Built as one way: it turns
+  anticlockwise on the page and never back.
+
+## How it was built
+Lead: Claude Opus 5.6, extra-high effort (research reading, dims, band, logo, room, finishes, glass, back, hands, markers, dial, bezel, review).
+Builders: three on Opus 5.6 (case with crown and end links; movement; bracelet and clasp). Runners on Haiku: maker's pages, press, baseline shots.
+
+## What is modelled
+Mid-case with slanted brushed tops, a polished chamfer from nothing to 1.1 mm along each lug, lug screws, crown guards, screw-down crown with 16 teeth
+and the raised H; bezel with two rows of 60 polished lands parted by frosted cuts, polished quarter with cut marks, sunk frosted ring with raised
+bars, 30 and 45, lume pip; domed sapphire, brushed rehaut; sunray dial, applied markers, date frame and disc; three hands; the K2 movement in parts
+behind sapphire; engraved case-back ring; bracelet of eight links a half with fixed centre bar in the end link; HMAC clasp with cover, pushers,
+adjusting slide and two blades.
+
+## Wording on the watch
+Dial: HORAGE, K2-DATE, CHRONOMETER, OFFICIALLY CERTIFIED, BIEL, BIENNE. Bezel: 15, 30, 45. Back ring: HORAGE, SWITZERLAND, an arrow, 904L,
+200m/660ft, SG0000 (the serial on the maker's own picture), SUPERSEDE. Crown and clasp: the H of blocks. Clasp blade: HORAGE. Rotor's well: 3TJQ69S7, the number on the watch Fratello photographed.
+Movement, in gold: HORAGE in blocks, CALIBRE K2, TWENTY-FIVE (25) JEWELS - SWISS MADE along the ratchet wheel's window; the rotor carries the H of
+blocks over a grid. The maker's own drawing says TWENTY-THREE (23); every photograph of a real watch says 25, so 25 is built. Letters are drawn as strokes or as the maker's blocks (`strokes.js`, `logo.js`), not set in a font.
+
+## Straps
+The steel bracelet only. The maker also sells rubber straps and brushed centre links; not built.
+
+## Behaviour
+Time, date and a seconds hand at seven steps a second (3.5 Hz). The hour hand runs as the real one does; its setting
+in whole-hour jumps ("Jump Set Hour Hand") is not modelled, as nothing on the page sets the time. A press on the back swings the rotor. Under gravity the rotor hangs as the watch is turned. The bezel turns one way: a press on its
+teeth moves it one minute anticlockwise, a drag along them takes it round minute by minute, and dragging clockwise does nothing (`ring.js`). The
+page says nothing of the click, so one minute a click is [E].
+
+## Lume
+| part | material | colour | source |
+|---|---|---|---|
+| markers, hands, seconds square | F.lume | blue | [M] |
+| bezel pip | F.pip | green | [M] |
+
+## Tricks, stated
+- The dial's blue is not one paint in the light. For each lamp the shader works out how squarely the ray's grooves lie to it, and picks one of three
+  blues read off the maker's picture by that. So the two wedges are there at every angle, and no angle washes the dial out.
+- The engraving on the back is ribbons lying 0.012 mm proud whose normals are those of a groove. The cut marks of the bezel are likewise surfaces with
+  a frosted finish, not holes.
+- Crystals are thin additive shells and reflect less than real glass would, so that the dial and movement stay visible.
+- The bezel's polished quarter is a shallow cone, which a plain room leaves one flat grey. Its reflection is hung with soft strips about 25 degrees
+  apart (`BANDS`), so part of its arc is always light and part dark, as in the photographs, and the cut marks show dark on one and light on the other.
+- Broad polished faces keep a share of a pale room in the display-case light so they never go black (`finish.js`).
+- Shade in the joints of the bracelet and case is baked in vertex colours.
+
+## Light
+`about.light` unchanged.
+
+## Estimates
+Depths in section (hands, markers, bezel cuts, dial layers), the crystal's dome height, lug underside, clasp inside, hidden wheels' tooth counts.
+Bracelet's droop angle at the lugs (40 degrees on the wrist).
+
+## Known faults
+- In the original studio light the brushed steel is paler than the GMT-Master II's. The two were not compared in the display-case light.
+- The end link's fixed centre bar stands 0.28 mm under the slope of the lugs at y 21.2: the band leaves at 40 degrees, the lugs fall at 43.
+- The escape wheel looks dark blue and flat; the lever and the balance's shock spring are simple shapes.
+- The hub of the wheel beside the rotor goes nearly black at some angles in the display-case light.
+- The clasp's slide has no plus mark and its toothed rails are short.
+
+## Not done
+The date jumping at midnight in one step; the adjusting clasp's movement; the rubber straps.
+
+## Measures
+244,927 triangles, 97 draw calls, 82 geometries, 11 textures, no warnings (NVIDIA GeForce RTX 5090, 1440 x 900 at 2). Movement 83,574 triangles, bracelet
+and clasp 70,189, back 30,418, bezel 12,556, case and crown 11,142, hands 2,006.
+
+## Checks run
+- Six views in both lights and at night, and the wrist view (193 mm from all four places and at night; 160 mm from the wearer's): consoles clean.
+- `tools/watch3d-loopcheck.mjs`: PASS. `checkDims()`: nothing. `tools/data.mjs --check` and `tools/embeds.mjs --check`: ok.
+- Real pointer events on the running watch: three presses on the teeth turn the bezel three minutes; a 60 degree drag anticlockwise turns it ten; dragged
+  clockwise it stays; a press on the dial leaves it alone; a press on the back swings the rotor. Hour and minute hands right at 23:59:59, 00:00:01 and 09:30.
+- The flat still, and the flat dial with and without WebGL: no console messages.
+
+## Not checked
+On a phone; frame rate on a weak machine. The movement's number is on one press photograph; its gilt colour is not confirmed. No photograph shows the closed
+clasp's inside or the case with the bracelet off.

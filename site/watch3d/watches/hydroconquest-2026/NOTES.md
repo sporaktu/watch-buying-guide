@@ -89,8 +89,7 @@ Nothing else glows: the bezel's print does not on that photograph.
 - The crystal is two thin additive shells, weaker than the kit's, without refraction. The date is not magnified on the
   real watch, nor here.
 - The soft shadow at the foot of each applied marker is painted on the lacquer.
-- The kit's brushed grain is used at half its width across the grain: Longines's satin is very fine. It is set on copies
-  of the kit's textures, which every watch shares; set on the kit's own, the next watch shown would get it too.
+- The brushed grain is the kit's own, which is as fine as Longines's satin.
 - The dial's applied emblem is named 'winged emblem', not 'hourglass': the flat dial (`flat.js`) hides every part with
   "glass" in its name as the crystal, and showed only the emblem's shadow.
 
