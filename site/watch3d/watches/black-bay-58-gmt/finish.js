@@ -9,18 +9,18 @@ export const COL = {
   bezelPrint: '#cf9c6c', // numerals, dots and triangle on the insert
   dial: '#0c0e12',       // charcoal black
   bezelBlack: '#0e0f12', // insert from 18 through 24 to 6
-  burgundy: '#5e0c1f',   // insert from 6 through 12 to 18: the darker samples; its sheen lifts it to about #7a1428
+  burgundy: '#700e25',   // insert from 6 through 12 to 18: set beside the maker's front picture
   lume: 0xefedd0,        // cream
   dateDisc: '#f1f0cc',
-  dateInk: '#121316',
+  dateInk: '#050506',
   dateFrame: 0x08090b,   // the window's sloped frame
-  glow: '#2be494',       // night: median of the lit lume in a press picture, a mint green
+  glow: '#2be494',       // night: median of the lit lume in a press picture; strength 0.28 below draws it at that colour
 };
 
 /** Call once in build(), before any part: it tags M.lume, and the parts' clones keep the tag. */
 export function makeFinish(M) {
   M.lume.color.set(COL.lume);
-  M.lume.userData.lume = { color: COL.glow, strength: 0.9 };
+  M.lume.userData.lume = { color: COL.glow, strength: 0.28 };
   const F = {};
   F.gilt = new THREE.MeshPhysicalMaterial({ name: 'gilt', color: COL.gilt, metalness: 1, roughness: 0.1 });
   // The hands' flat tops: the same gold, a touch softer, so they never go black when they mirror the dark room.

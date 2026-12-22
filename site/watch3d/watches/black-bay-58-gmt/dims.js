@@ -68,8 +68,8 @@ export const D = {
   dotR: 10.65,          // [R] centres of the eight round markers
   dotOuter: 0.99,       // [R] their radius over the gilt ring
   dotLume: 0.77,        // [R]
-  triBase: 12.62,       // [R] triangle at 12: its flat edge...
-  triTip: 8.94,         // [R] ...and its point
+  triBase: 12.7,        // [R] triangle at 12: its flat edge...
+  triTip: 9.08,         // [R] ...and its point (both read against the minute ring)
   triHalf: 1.48,        // [R] half its width at the flat edge
   triFrame: 0.2,        // [R]
   batonR0: 9.08,        // [R] batons at 6 and 9: inner end...
@@ -81,6 +81,13 @@ export const D = {
   dateW: 2.59,          // [R] ...and the opening at its foot
   dateH: 1.93,
   dateSink: 0.42,       // [E] the date disc lies this far below the dial
+  batonFrame: 0.18,     // [R] gilt edge of the batons
+  dateLip: 0.05,        // [E] upright edge at the foot of the date's slope
+  rehautFoot: 0.2,      // [E] the rehaut starts this far inside the dial's edge, below it, so no gap shows
+  trackW: 0.13,         // [R] minute track: the ring's line...
+  tickW: 0.12,          // [R] ...the thin marks...
+  hourW: 0.51,          // [R] ...and the hour blocks
+  trackCut: 12.92,      // [R] blocks at 12, 6 and 9 and the marks beside the triangle start here, outside the marker
   trackR: 13.4,         // [R] minute track ring, 0.13 wide
   tickR0: 12.27,        // [R] thin minute marks run from here to the ring; the hour blocks are 0.5 wide
   // --- hands (hands.js): height of each hand's top face, in the order they are stacked ---
