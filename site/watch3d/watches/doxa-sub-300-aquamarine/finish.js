@@ -24,6 +24,7 @@ export function makeFinish(M) {
   F.satin = M.brushed;
   F.satinAO = M.brushedAO;
   F.polishedAO = M.polishedAO;
+  F.core = M.polishedAO.clone(); F.core.color.set('#8d9094'); F.core.roughness = 0.35;      // steel deep between the beads
   F.dial = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.5, specularIntensity: 0.45 });
   F.block = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.3, specularIntensity: 0.6 });     // the indexes' black bars
   F.hand = new THREE.MeshPhysicalMaterial({ color: COL.black, metalness: 0, roughness: 0.46, specularIntensity: 0.5 });

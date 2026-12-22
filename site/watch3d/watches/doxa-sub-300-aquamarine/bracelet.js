@@ -8,6 +8,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { merge } from '../../kit/geo.js';
 import { linkProfile, piece, sideBright, sideHair } from '../../kit/link.js';
 import { checkBand, placeLink } from '../../kit/knuckle.js';
+import { DEG } from '../../kit/loop.js';
 import { BAND, D, END, edgeX, endTop, pieces, solveBand } from './dims.js';
 import { part } from './shapes.js';
 
@@ -104,7 +105,8 @@ function pinHoles(L, side) {
   });
 }
 
-export async function buildBracelet({ F, report }) {
+export function buildBracelet({ F = {}, report }) {
+  report.warnings = report.warnings || [];
   const group = new THREE.Group(); group.name = 'bracelet';
   const { L, failures } = solveBand();
   for (const f of failures) report.warnings.push(`bracelet: ${f}`);
@@ -112,17 +114,20 @@ export async function buildBracelet({ F, report }) {
   const rows = pieces(), polys = (row, prof) => rows.filter(r => r.row === row).map(r => placeLink(L, r.j, prof));
   const band = checkBand(L, { outer: polys('A', PROFILE.edge), centre: [...polys('A', PROFILE.bead), ...polys('B', PROFILE.bead)], thickness: B.up + B.down, from: 1.2 });
   for (const f of band.failures) report.warnings.push(`bracelet: ${f}`);
-  report.band = { ripple: band.ripple.worst, step: band.step, mismatch: band.mismatch, links: B.rows };
+  report.bracelet = {
+    failures: [...failures, ...band.failures], links: 2 * B.rows, pin0: L.pins[0], pins: 2 * L.pins.length, seam: L.seam, length: 2 * L.length,
+    maxTurnDeg: Math.max(...L.turns.map(Math.abs)) / DEG, widthAtLug: 2 * edgeX(0), widthAtClasp: 2 * edgeX(999),
+    ripple: band.ripple.worst, step: band.step, mismatch: band.mismatch,
+  };
 
   const S = halfBand(L), E = endLink();
   for (const k of Object.keys(S)) S[k].push(...E[k]);
-  const core = F.polishedAO.clone(); core.color.set('#8d9094'); core.roughness = 0.35;
-  const geos = { brushed: [merge(strip(S.brushed)), F.satinAO], polished: [merge(strip(S.polished)), F.polishedAO], core: [merge(strip(S.core)), core] };
+  const geos = { brushed: [merge(strip(S.brushed)), F.satinAO], polished: [merge(strip(S.polished)), F.polishedAO], core: [merge(strip(S.core)), F.core] };
   for (const [name, turn] of [['12', 0], ['6', Math.PI]]) {
     const half = new THREE.Group(); half.name = `half ${name}`; half.rotation.z = turn;
     for (const [k, [g, m]] of Object.entries(geos)) half.add(part(g, m, `bracelet ${k}`));
     half.add(part(merge(pinHoles(L, turn ? -1 : 1)), F.gap, 'bracelet pin holes', { cast: false }));
     group.add(half);
   }
-  return { group, dispose() { core.dispose(); } };
+  return { group };
 }
