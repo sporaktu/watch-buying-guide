@@ -73,6 +73,8 @@ window.WBMWatches = [
   { face: 'Blue sunray, toothed bezel, big date', id: 'horage-supersede', name: 'Horage Supersede Date', builtBy: 'Claude Opus 5.6' },
   { face: 'Mother-of-pearl digital, cut corners', id: 'casio-a1000d', name: 'Casio Vintage A1000D-7', builtBy: 'Claude Opus 5.6' },
   { face: 'Rippled deep blue, faceted batons', id: 'gs-lake-suwa', name: 'Grand Seiko Lake Suwa', builtBy: 'Claude Opus 5.6' },
+  { face: 'White opaline, yellow 24-hour hand', id: 'black-bay-pro-opaline', name: 'Tudor Black Bay Pro', builtBy: 'Claude Opus 5.6' },
+  { face: 'Bright green dial, toothed bezel', id: 'oris-propilot-x-kermit', name: 'Oris ProPilot X Kermit Edition', builtBy: 'Claude Opus 5.6' },
   { face: 'Navy octagon, small digital display', id: 'gshock-gm2110d-navy', name: 'Casio G-Shock GM-2110D', builtBy: 'Claude Opus 5.6' },
 ];
 for (const w of window.WBMWatches) {
