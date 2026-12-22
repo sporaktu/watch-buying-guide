@@ -91,6 +91,8 @@ Nothing else glows: the bezel's print does not on that photograph.
 - The soft shadow at the foot of each applied marker is painted on the lacquer.
 - The kit's brushed grain is used at half its width across the grain: Longines's satin is very fine. It is set on copies
   of the kit's textures, which every watch shares; set on the kit's own, the next watch shown would get it too.
+- The dial's applied emblem is named 'winged emblem', not 'hourglass': the flat dial (`flat.js`) hides every part with
+  "glass" in its name as the crystal, and showed only the emblem's shadow.
 
 ## Light
 
@@ -171,6 +173,9 @@ marker at 9 +1.9, lug to lug +0.3, head with crown +0.1. All inside 3 %.
 | Live clock, seven steps a second, bezel press and drag, clockwise drag, drag on the dial, built and freed twice | all pass, console clean |
 | Flat dial in the masthead, software renderer, with 3D and with `gl=0` | pass |
 | `tools/watch3d-console.mjs` | clean |
+| Wrist view at 193 mm by day (four stops) and at dusk (two), and at 160 and 220 mm by day | pass, no warnings |
+| GMT-Master II alone, then after this watch in the same viewer | the same picture, 0 pixels changed |
+| GMT-Master II, six views | exit 0, 736,705 triangles, 253 draw calls, as other builds measured it on main |
 | `tools/data.mjs --check`, `tools/embeds.mjs --check` | pass |
 
 The flat still was baked with a copy of `tools/flat-stills.mjs` that skips every other watch and keeps their entries in
