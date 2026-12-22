@@ -2,7 +2,8 @@
 // than in Chopard's front picture, and the bezel's polished bevel was dark on the diagonals where the maker's is nearly
 // white. So the steel gets a room of its own, written as a brightness for every direction d (the watch's axes: +Z out of the
 // dial, +Y to 12, +X to 3) and fitted to that picture: work figures in NOTES.md. The room stands still while the camera
-// goes round, so its bands slide over the metal as the watch turns.
+// goes round, so its bands slide over the metal as the watch turns. Every edge in it is at least 3 degrees soft: a flat
+// polished cap magnifies the room so much that a sharper one shows the steps of the map.
 import * as THREE from '../../vendor/three.module.js';
 
 const STEEL = `
@@ -16,18 +17,18 @@ vec3 room( vec3 d ) {
   v = mix( v, 0.1, bar( away, 0.98, 1.44, 0.04 ) * smoothstep( 0.5, 0.66, - d.y ) * ( 1.0 - smoothstep( 0.4, 0.56, abs( d.x ) ) ) );
   // Black cards: a slanting one to the left, a thin one above, a line round the horizon. They give the flat polished
   // faces something to flash against as the watch turns.
-  v = mix( v, 0.05, bar( d.x + 0.45 * d.y, 0.40, 0.56, 0.015 ) * step( 0.55, d.z ) );
-  v = mix( v, 0.09, bar( d.x - 0.5 * d.y, - 0.62, - 0.52, 0.012 ) * step( 0.6, d.z ) );
-  v = mix( v, 0.16, bar( d.y - 0.2 * d.x, 0.66, 0.74, 0.015 ) * bar( away, 0.3, 1.0, 0.03 ) );
+  v = mix( v, 0.05, bar( d.x + 0.45 * d.y, 0.40, 0.56, 0.035 ) * smoothstep( 0.5, 0.6, d.z ) );
+  v = mix( v, 0.09, bar( d.x - 0.5 * d.y, - 0.62, - 0.52, 0.03 ) * smoothstep( 0.55, 0.65, d.z ) );
+  v = mix( v, 0.16, bar( d.y - 0.2 * d.x, 0.66, 0.74, 0.03 ) * bar( away, 0.3, 1.0, 0.03 ) );
   v = mix( v, 0.12, bar( d.z + 0.1 * d.y, - 0.34, - 0.2, 0.03 ) );
   // The side walls, which the flanks and the polished blocks see: folds of light and shade, so that two flat faces side by
   // side never come out the same grey, and one black card.
   float aside = smoothstep( 0.6, 0.8, abs( d.x ) ) * ( 1.0 - smoothstep( 0.22, 0.38, d.z ) ), fold = 5.2 * d.y + 3.4 * d.z + 0.7 * sign( d.x );
   v = mix( v, 0.92 + 0.72 * sin( fold ) + 0.1 * sin( 2.0 * fold + 1.0 ), aside );
-  v = mix( v, 0.06, aside * bar( d.y - 0.5 * d.z, - 0.3, - 0.2, 0.02 ) );
+  v = mix( v, 0.06, aside * bar( d.y - 0.5 * d.z, - 0.3, - 0.2, 0.035 ) );
   // Two lamps for crisp lights.
-  v += 2.6 * bar( d.x, - 0.7, - 0.46, 0.015 ) * bar( d.y, 0.3, 0.62, 0.015 ) * step( 0.0, d.z );
-  v += 2.2 * bar( d.x, 0.6, 0.7, 0.012 ) * bar( d.y, - 0.35, 0.5, 0.02 ) * step( 0.0, d.z );
+  v += 2.6 * bar( d.x, - 0.7, - 0.46, 0.03 ) * bar( d.y, 0.3, 0.62, 0.03 ) * smoothstep( - 0.03, 0.03, d.z );
+  v += 2.2 * bar( d.x, 0.6, 0.7, 0.028 ) * bar( d.y, - 0.35, 0.5, 0.03 ) * smoothstep( - 0.03, 0.03, d.z );
   return v * vec3( 0.992, 0.997, 1.0 );
 }`;
 

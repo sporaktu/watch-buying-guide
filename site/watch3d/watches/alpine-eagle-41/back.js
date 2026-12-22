@@ -120,9 +120,11 @@ export async function buildBack({ M, F, report }) {
   add(merge([walls(wells, FACE - 0.5, FACE, true), ...wells.map(w => flat(w, [], FACE - 0.45))]), F.shadow, 'back screw wells');
 
   // Sapphire: two thin additive shells, as on the front.
-  const glass = -D.backGlassZ, R = LIP;
-  add(lathe([[[R, glass - 0.02], [R - 0.1, glass]], [[R - 0.1, glass], [0, glass]]], { segs: 96 }), M.crystal, 'crystal back');
-  const under = add(new THREE.CircleGeometry(R, 96), M.crystalInner, 'crystal back inner'); under.position.z = glass - D.backGlassThick;
+  // A flat glass mirrors a whole lamp at once and veiled half the movement, so its reflections are kept as faint as the
+  // front's (bezel.js).
+  const glass = -D.backGlassZ, R = LIP, quiet = (m, v) => { const c = m.clone(); c.specularIntensity = v; return c; };
+  add(lathe([[[R, glass - 0.02], [R - 0.1, glass]], [[R - 0.1, glass], [0, glass]]], { segs: 96 }), quiet(M.crystal, 0.03), 'crystal back');
+  const under = add(new THREE.CircleGeometry(R, 96), quiet(M.crystalInner, 0.015), 'crystal back inner'); under.position.z = glass - D.backGlassThick;
   if (D.backZ > -1.2 + 1e-9) report.warnings.push('back: the collar is not the lowest point');
   return { group };
 }
