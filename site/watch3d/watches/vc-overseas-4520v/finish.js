@@ -14,7 +14,7 @@ export const COL = {
   date: 0xf1f1ee,       // the date disc
   ink: 0x16171a,        // the date's figures
   gold: 0xd9a75a,       // 22k rotor, lit field
-  goldMetal: 0xe5b569, goldBright: 0xeec27a, // the same as a metal's own colour, which the room multiplies: field; rim and collar
+  goldMetal: 0xe5be82, goldBright: 0xeec98c, // the same as a metal's own colour, which the room multiplies: field; rim and collar
   goldDeep: 0x9c6c2c,   // the same in its shade
   fill: 0xb07a2c,       // gold paint in the bridges' engraving
   engrave: 0x55585c,    // the floor of an engraving in steel
