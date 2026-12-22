@@ -110,3 +110,31 @@ Unchanged: no `about.light` and no `about.views`.
 ## Not done
 - The clasp does not open and the T-fit adjustment does not slide.
 - The movement is not modelled: the back is closed.
+
+## Measures
+- Started 18:25 EST on 2026-12-21, ready at about 20:08 EST.
+- 2,348 lines of JavaScript in 12 files. Nothing added to or changed in `site/watch3d/kit/` or `tools/`.
+- Drawn each frame, shadow pass included: 498,023 triangles in 75 draw calls, 14 textures. The GMT-Master II in the same
+  run: 736,705 and 253, as before this watch.
+- Triangles by part, without the shadow pass: bracelet 139,498; bezel, ring and crystal 57,360; case and crown 32,698;
+  clasp about 21,000; back 6,356; dial 5,707; hands 1,772.
+
+## Checks run on the finished watch
+On an NVIDIA RTX 5090 in headless Chromium, window 1440 by 900 at scale 2, clock 10:08:30 on 26 November 2026.
+- Strict six views by day and by night, and the close-ups: exit 0, no warnings. Close-up cameras (az, el, distance, x, y, z):
+  dial 0,0,45,0,0,8; crown 78,6,45,20,0,2; lug 40,35,50,14,18,3; slot 10,55,60,0,24,2; shield 180,-8,45,0,-14,-38;
+  low 20,-40,110,0,-8,0.
+- `checkDims()` empty and the loop check passes; both seen to fail when broken on purpose.
+- All seven day names and the dates 1, 2, 10, 18, 26, 27 and 28 looked at in their windows.
+- The flat dial, with and without WebGL (software renderer): clean console, right hands.
+- The share picture was made with `WATCH3D_RENDERER=software`. On the graphics card `tools/embeds.mjs` photographs the first
+  frames, when one part at random is not drawn yet (the day, the gold links or the crown's end), and its check still passes:
+  look at the picture after making it.
+- Front view against the maker's front picture, both set to a bezel of 40.0 mm: half width of the case at 15.4, 18 and 20.3
+  above and below the centre (within 1.1 per cent, 3.1 at the far end above, where the case lies lower and so looks
+  smaller), reach of the crown (1.2), widths of the shield (1.9), TUDOR (1.3), GENEVE (0.3), CHRONOMETER (0.7), OFFICIALLY
+  CERTIFIED (0.5), radius of the lume dots (0.2). The reading at 18 above failed: the pale steel there is too close to the
+  page's colour. Weight of the print: 91 to 97 per cent of the maker's.
+
+## Not checked
+Firefox, Safari, a real phone, the frame rate, the day in another language.
