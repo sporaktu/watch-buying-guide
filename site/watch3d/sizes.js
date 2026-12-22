@@ -57,6 +57,7 @@ export const SIZES = {
   'sinn-556-i': { diameter: 38.5, thickness: 11, lugToLug: 45.5 },   // M M P
   'sinn-903-jubilaeum': { diameter: 41, thickness: 14.5, lugToLug: 48.5 },   // M M M
   'stowa-marine-41': { diameter: 41, thickness: 12.1, lugToLug: 50.2 },   // M M M
+  'studio-underd0g-watermel0n': { diameter: 38.5, thickness: 12.9, lugToLug: 44.5 },   // M M P
   'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
