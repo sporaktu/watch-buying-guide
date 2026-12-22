@@ -56,10 +56,12 @@ class MirrorMaterial extends THREE.MeshPhysicalMaterial {
   onBeforeCompile(shader) {
     shader.uniforms.ownRoom = { value: this.room };
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D ownRoom;')
+      .replace('#include <common>', '#include <common>\nuniform samplerCube ownRoom;')
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-#ifdef ENVMAP_TYPE_CUBE_UV
-  totalEmissiveRadiance *= diffuseColor.rgb * textureCubeUV( ownRoom, inverseTransformDirection( reflect( - geometryViewDir, geometryNormal ), viewMatrix ), material.roughness ).rgb;
+#ifdef ENVMAP_TYPE_PMREM
+  totalEmissiveRadiance *= diffuseColor.rgb * textureLod( ownRoom, transformDirectionByInverseViewMatrix( reflect( - geometryViewDir, geometryNormal ), viewMatrix ), roughnessToMip( material.roughness ) ).rgb;
+#else
+  totalEmissiveRadiance = vec3( 0.0 );   // no room to read: add nothing, or the steel turns pale and flat
 #endif`);
   }
   customProgramCacheKey() { return 'royal-oak-mirror'; }
