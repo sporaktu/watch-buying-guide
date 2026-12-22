@@ -37,9 +37,9 @@ export const about = {
   caption: 'After the Horage DecaFlux PR, Sunray Blue.',
   views: {   // the bracelet is as long as it is sold, so the kit's own distances cut it off
     hero: { dir: [0.38, 0.41, 0.83], dist: 187, target: [0, 7, -12] },
-    back: { dir: [0.6, 0.1, -0.79], dist: 196, target: [-5, 3, -18] },
+    back: { dir: [0.6, 0.1, -0.79], dist: 220, target: [-7.5, -1.5, -14] },
     side: { dir: [1, 0.06, 0.03], dist: 206, target: [0, 0, -25] },
-    clasp: { dir: [0.12, -0.16, -1], dist: 172, target: [2, 7, -30] },
+    clasp: { dir: [0.12, -0.16, -1], dist: 197, target: [2, 1, -30] },
     bracelet: { dir: [0.5, -0.9, 0.33], dist: 182, target: [0, -6, -23] },
   },
 };
