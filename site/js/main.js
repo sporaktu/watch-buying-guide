@@ -54,7 +54,7 @@ async function follow({y = null, back = y != null, paged} = {}){
     if (at.kind === 'brand') {
       const model = q.get('model');
       if (model != null) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
-      mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back});
+      mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back, now: true});
       const kept = back && history.state && history.state.run;
       if (kept) { await mod.brands.run(kept); if (mine !== step) return; }
       if (y != null) scrollTo(0, y); else if (!back && model != null) bar.toModel(at.slug, +model);

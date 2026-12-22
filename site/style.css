@@ -123,7 +123,7 @@ html:has(.news[open]),html:has(.shot[open]),html:has(.lens[open]){overflow:hidde
    them, so that it never runs into what is under it. */
 /* The 3D watch's controls (watch3d/kit/stage.js) hang under the stage; it leaves them the height they say they take, and
    before they are there the height they are going to take, so that the page does not move when the watch is ready. */
-/* .soon: in the page as it arrives, before the scripts say whether the 3D watch opens (js/main.js takes it off). It has the room
+/* .soon: in the page as it arrives, before the scripts say whether the 3D watch opens (js/main.js takes it off, or go.js for a flat dial's address). It has the room
    the watch will take, so nothing under it moves when the watch starts to load. */
 .dial-stage.full,.dial-stage.loading,.dial-stage.soon{aspect-ratio:1;margin-bottom:var(--w3-bar,114px)}
 .dial-stage.full .dial{visibility:hidden}

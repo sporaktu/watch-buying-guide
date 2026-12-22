@@ -280,7 +280,9 @@ export const BRAND_INDEX = {
     row.tabIndex = -1;      // focusable just for this, so the keyboard carries on from the row
     row.addEventListener('blur', () => row.removeAttribute('tabindex'), {once:true});
     if (!quiet) row.focus({preventScroll:true});
-    row.scrollIntoView({block:'center', behavior: still() ? 'auto' : 'smooth'});
+    // opts.now: the page has just been opened at this brand, so it goes straight there; gliding would pass every brand above.
+    // A row taller than the screen (a small phone) starts at the top, so that the brand's name is in sight.
+    row.scrollIntoView({block: row.offsetHeight > innerHeight - 90 ? 'start' : 'center', behavior: opts.now || still() ? 'auto' : 'smooth'});
     row.classList.add('found');
     setTimeout(() => row.classList.remove('found'), 2600);
   },
