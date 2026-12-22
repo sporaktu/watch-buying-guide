@@ -292,6 +292,7 @@
    {"grey": {"low": 305.26, "high": 305.26, "basis": "asking", "count": 1, "source": "NY Watch Store", "url": "https://www.nywatchstore.com/casio-watch-gm-2110d-2b.html", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "eBay refused (403), where the used listings were."}}
   ]
  },
+ "horage-decaflux": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
  "horage-supersede": {
   "amount": 5490, "currency": "CHF", "by": "maker", "source": "Horage", "url": "https://www.horage.com/supersede-date", "date": "2026-12-22", "note": "Horage was offering it at CHF 3,990 that day.",
   "market": [
@@ -348,6 +349,7 @@
    {"for": "the leather strap", "match": {"strap": "leather"}, "grey": {"low": 3695, "high": 3695, "basis": "asking", "count": 1, "source": "Jomashop", "url": "https://www.jomashop.com/oris-big-crown-automatic-blue-dial-mens-watch-01-473-7786-4065-07-5-19-22fc.html", "date": "2026-12-22"}, "used": {"low": 3095, "high": 3150, "basis": "asking", "count": 2, "source": "Bob's Watches and WatchMaxx", "url": "https://www.bobswatches.com/oris/big-crown-1.html", "date": "2026-12-22"}}
   ]
  },
+ "oris-propilot-x-115": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
  "oris-propilot-x-kermit": {
   "amount": 5100, "by": "maker", "source": "Oris", "url": "https://www.oris.ch/en-US/watch/propilot-x-calibre-400/01-400-7778-7157-Set", "date": "2026-12-22",
   "market": [
@@ -444,6 +446,12 @@
   "market": [
    {"grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24, WatchCharts, WatchPatrol and eBay refused (403). Limited 500, released 2026."}}
   ]
+ },
+ "stowa-marine-41": {
+  "versions": {
+   "mesh": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"},
+   "leather": {"state": "unknown", "note": "Not looked up yet.", "date": "2026-12-22"}
+  }
  },
  "tudor-royal-gold": {
   "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",

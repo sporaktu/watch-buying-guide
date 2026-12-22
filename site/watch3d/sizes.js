@@ -29,6 +29,7 @@ export const SIZES = {
   'grand-seiko-snowflake': { diameter: 41, thickness: 12.5, lugToLug: 49 },   // M M M
   'gs-lake-suwa': { diameter: 40, thickness: 11.8, lugToLug: 47.9 },   // M M M
   'gshock-gm2110d-navy': { diameter: 44.4, thickness: 11.8, lugToLug: 49.3 },   // M M M
+  'horage-decaflux': { diameter: 40, thickness: 9.98, lugToLug: 46 },   // M M M
   'horage-supersede': { diameter: 39.5, thickness: 10.28, lugToLug: 46.29 },   // M M M
   'hydroconquest-2026': { diameter: 42, thickness: 11.7, lugToLug: 51.2 },   // M P P
   'jlc-master-control-chronograph-calendar': { diameter: 40, thickness: 12.05, lugToLug: 47 },   // M M P
@@ -37,6 +38,7 @@ export const SIZES = {
   'nomos-ludwig-38-enamel': { diameter: 37.5, thickness: 6.7, lugToLug: 47.5 },   // M M M; ref. 237, with the glass back, is 6.8
   'octo-finissimo': { diameter: 40, thickness: 6.4, lugToLug: 46 },   // M M P
   'oris-pointer-date-473': { diameter: 38, thickness: 12.7, lugToLug: 45.5 },   // M P P
+  'oris-propilot-x-115': { diameter: 44, thickness: 12.5, lugToLug: 51.6 },   // M P P
   'oris-propilot-x-kermit': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'oyster-perpetual-124300': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
@@ -54,6 +56,7 @@ export const SIZES = {
   'sinn-104': { diameter: 41, thickness: 11.9, lugToLug: 46.5 },   // M M M
   'sinn-556-i': { diameter: 38.5, thickness: 11, lugToLug: 45.5 },   // M M P
   'sinn-903-jubilaeum': { diameter: 41, thickness: 14.5, lugToLug: 48.5 },   // M M M
+  'stowa-marine-41': { diameter: 41, thickness: 12.1, lugToLug: 50.2 },   // M M M
   'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
