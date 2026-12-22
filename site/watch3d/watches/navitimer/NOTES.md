@@ -50,7 +50,7 @@ Seen beside the photographs, in order of how much each one cost:
 ## Wording on the watch
 
 BREITLING, 1884, NAVITIMER, MPH, KM, NAUT., STAT., SWISS, MADE: all printed, spelled and placed as in Breitling's front
-picture. The wings carry no letters. The crown carries the script B. The case back is described in the second part.
+picture. The wings carry no letters. The crown carries the script B, set with its top toward 12 (a real crown stops at any angle). The case back is described in the second part.
 
 ## Behaviour
 

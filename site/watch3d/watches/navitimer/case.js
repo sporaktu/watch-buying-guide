@@ -83,12 +83,24 @@ function lug(sx, sy) {
     const g = build(false), n = g.attributes.normal, k = (STATIONS >> 1) * keys.length;
     return n.getX(k) * sx * out[0] + n.getY(k) * sy * out[1] + n.getZ(k) * out[2] > 0 ? g : build(true);
   };
+  // A polished face between two edges, swelling by `rise` mm in the middle, so that a reflection runs along it instead of
+  // filling it with one grey [E]. The swell dies out at the tip, where the flat end face meets it.
+  const swell = (from, to, rise, out) => {
+    const nj = 9, l = Math.hypot(...out);
+    const build = (flip) => gridGeo(STATIONS, nj, (i, j, v) => {
+      const p = edges[i][from], q = edges[i][to], t = j / (nj - 1);
+      const h = rise * 4 * t * (1 - t) * Math.min(1, (STATIONS - 1 - i) / 6) / l;
+      v[0] = sx * (p[0] + (q[0] - p[0]) * t + h * out[0]); v[1] = sy * (p[1] + (q[1] - p[1]) * t + h * out[1]); v[2] = p[2] + (q[2] - p[2]) * t + h * out[2];
+    }, null, { flip });
+    const g = build(false), n = g.attributes.normal, k = (STATIONS >> 1) * nj + (nj >> 1);
+    return n.getX(k) * sx * out[0] + n.getY(k) * sy * out[1] + n.getZ(k) * out[2] > 0 ? g : build(true);
+  };
   const tip = edges[STATIONS - 1];
   const end = ['a', 'r', 'o', 'f', 'g', 'h', 'b'].map(k => [sx * tip[k][0], sy * tip[k][1], tip[k][2]]);
   const plain = (g) => g.toNonIndexed();
   return {
     polished: [
-      plain(strip(['a', 'r'], [0, 0, 1])), plain(strip(['r', 'o'], [1, 0, 0.6])),
+      plain(swell('a', 'r', 0.07, [0, 0, 1])), plain(swell('r', 'o', 0.05, [1, 0, 0.8])),
       plain(strip(['f', 'g', 'h'], [1, 0, -1])), plain(strip(['h', 'b'], [0, 0, -1])),
       facets([sx * sy > 0 ? end.reverse() : end]),
     ],
@@ -287,7 +299,7 @@ function crown(M) {
     part(merge([facets(faces), cap.toNonIndexed(), ...letter]), M.polished, 'crown'),
     part(stem, M.dark, 'crown tube'),
   );
-  g.rotation.set(Math.PI / 2, Math.PI / 2, 0);        // +Z to +X, the letter's top toward 12
+  g.rotation.y = Math.PI / 2;                          // +Z to +X, the letter's top toward 12
   g.position.set(D.caseR + 0.35, 0, D.sideZ);
   return g;
 }
