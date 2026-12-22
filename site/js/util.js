@@ -7,7 +7,9 @@ export function quietFocus(el){
   if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) { el.tabIndex = -1; el.addEventListener('blur', () => el.removeAttribute('tabindex'), {once: true}); }
   el.focus({preventScroll: true});
 }
-// Site base path (e.g. "/" locally or "/watch-buying-guide/" on GitHub Pages), captured before any history change.
+// Which page this is: an id in pages.js, or 'brand' for a brand's own page. A watch's page is 'home'.
+export const PAGE = document.documentElement.dataset.page || 'home';
+// Site base path (e.g. "/" locally or "/watch-buying-guide/" on GitHub Pages), captured by go.js before any history change.
 export const SITE_BASE = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
 // URL slug for a brand share page (matches tools/embeds.mjs).
 export const brandSlug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -23,7 +25,7 @@ export function parseSharePath(pathname = location.pathname){
   if ((m = /^watch\/([a-z0-9-]+)\/?$/.exec(r))) return { kind: 'watch', id: m[1] };
   if ((m = /^brand\/([a-z0-9-]+)\/?$/.exec(r))) return { kind: 'brand', slug: m[1] };
   if (/^map\/?$/.test(r)) return { kind: 'map' };
-  return { kind: 'home' };
+  return { kind: 'page' };
 }
 // Platform-neutral share glyph (box with arrow up), inline SVG with no external asset.
 export const SHARE_ICON = '<svg class="share-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 7.5L12 3l4.5 4.5"/><path d="M5 13v7h14v-7"/></svg>';

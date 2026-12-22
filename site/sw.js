@@ -2,9 +2,9 @@
 // the page from one deploy with the scripts of another.
 //
 // VERSION is the commit the site was deployed from. The deploy writes it here and into index.html's
-// <meta name="version"> (tools/stamp.mjs); in the repository both say 'dev'. Each version keeps its own cache,
-// 'wbm-shell-<version>': the files data/shell.json lists (index.html, the styles, the fonts, the icons and every script the
-// page starts with or loads for a section), data/index.json, and each data file at the fingerprint that index names
+// <meta name="version">, and every other page's (tools/stamp.mjs); in the repository they say 'dev'. Each version keeps its own cache,
+// 'wbm-shell-<version>': the files data/shell.json lists (the pages, the styles, the fonts, the icons and every script the
+// page starts with or loads later), data/index.json, and each data file at the fingerprint that index names
 // (data/picks.json?v=…). The worker fetches all of it when it installs, and what the first visit loaded before the
 // worker was there (the 3D watch, its still, the photos seen) is added when the page reports in, so after one visit the
 // guide works offline.
@@ -21,7 +21,7 @@ const VERSION = 'dev';
 // caches: every name here starts with NS, and the worker only ever deletes names that do.
 const NS = 'wbm-', shellOf = v => NS + 'shell-' + v;
 const SHELL = shellOf(VERSION), PHOTOS = NS + 'photos', META = NS + 'meta';
-const ROOT = new URL('./', self.location).href, PAGE = ROOT + 'index.html', PAGES = ROOT + 'sw-pages';
+const ROOT = new URL('./', self.location).href, PAGES = ROOT + 'sw-pages';
 const at = path => new URL(path, ROOT).href;
 const MAX_PHOTOS = 600;
 
@@ -42,8 +42,9 @@ async function precache(){
     await c.put(at('data/index.json'), index);
     // Mid-deploy the server can still have the last version's page; then this install fails and the next visit retries.
     // The page is asked for again once everything is in: still this version means nothing came from the next deploy.
-    const page = versionIn(await (await c.match(PAGE)).text()), now = versionIn(await (await get('index.html')).text());
-    if (page !== VERSION || now !== VERSION) throw new Error(`index.html is version ${page === VERSION ? now : page}, not ${VERSION}`);
+    const held = await Promise.all(OWN.map(async p => versionIn(await (await c.match(at(p + 'index.html'))).text())));
+    const wrong = [...held, versionIn(await (await get('index.html')).text())].find(v => v !== VERSION);
+    if (wrong !== undefined) throw new Error(`a page is version ${wrong}, not ${VERSION}`);
   } catch (err) {
     await caches.delete(SHELL);
     throw err;
@@ -55,19 +56,23 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await sweep();
 })()));
 
-// The Benchmarks page is a page of its own, not a copy of the home page.
-const isBenchmarks = path => /^benchmarks(?:\/|\/index\.html)?$/.test(path);
-const isAppPage = path => isBenchmarks(path) || path === '' || path === 'index.html' || /^(?:map|(?:watch|brand)\/[a-z0-9-]+)(?:\/|\/index\.html)?$/.test(path);
-const rewriteRoot = (html, prefix) => html
-  .replace(/data-root="[^"]*"/, `data-root="${prefix}"`)
-  .replace(/(<(?:script|link|img)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, `$1${prefix}$2"`);
+// The site's own pages, as js/pages.js lists them (tools/data.mjs checks that the two agree). A watch's page is the home page
+// opened on that watch, and a brand's page is the brand list with the map over it: offline, each is made from its page here.
+const OWN = ['', 'how-to-buy/', 'picks/', 'try-them-out/', 'brands/', 'map/', 'benchmarks/'];
+const folder = path => path.replace(/index\.html$/, '').replace(/([^/])$/, '$1/');
+const isAppPage = path => OWN.includes(folder(path)) || /^(?:watch|brand)\/[a-z0-9-]+\/$/.test(folder(path));
+// The same page two folders down, from the home page (no folder) or from one a folder down.
+const asWatch = html => html.replace(/data-root="[^"]*"/, 'data-root="../../"')
+  .replace(/(<(?:script|link|img|a)\b[^>]*?\b(?:src|href)=")(?!https?:|\/\/|data:|mailto:|#|\/|\.\.\/)([^"]+)"/g, '$1../../$2"');
+const asBrand = html => html.replace(/data-root="[^"]*"/, 'data-root="../../"').replace('data-page="brands"', 'data-page="brand"')
+  .replace(/(\b(?:src|href)=")\.\.\//g, '$1../../');
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || !req.url.startsWith(ROOT)) return;
   const url = new URL(req.url), path = url.pathname.slice(new URL(ROOT).pathname.length);
   if (req.mode === 'navigate') {
-    // Handle the home page and every share page (watch/<id>/, brand/<slug>/, map/); photos opened in a tab go past.
+    // Handle the site's pages and every watch's and brand's (watch/<id>/, brand/<slug>/); photos opened in a tab go past.
     if (isAppPage(path)) e.respondWith(page(e, path));
     return;
   }
@@ -142,8 +147,8 @@ async function sweep(current){
   for (const n of names) if (n.startsWith(shellOf('')) && !keep.has(n)) await caches.delete(n);
 }
 
-// ---- The page: from the server, checked against the browser's cache; offline, this version's copy (with depth-matched
-// relative paths for share pages under map/, watch/<id>/, or brand/<slug>/).
+// ---- The page: from the server, checked against the browser's cache; offline, this version's copy (for a watch's
+// or a brand's page, made from the page it is a copy of).
 async function page(e, path = ''){
   const id = e.resultingClientId;
   try {
@@ -157,13 +162,12 @@ async function page(e, path = ''){
     }
     return r;
   } catch (err) {
-    const own = isBenchmarks(path);
-    const hit = await caches.match(own ? at('benchmarks/index.html') : PAGE, {cacheName: SHELL, ignoreVary: true});
+    const to = folder(path), kind = OWN.includes(to) ? '' : to.split('/')[0];
+    const hit = await caches.match(at((kind === 'brand' ? 'brands/' : kind ? '' : to) + 'index.html'), {cacheName: SHELL, ignoreVary: true});
     if (!hit) throw err;
     e.waitUntil(remember(id, VERSION));
-    const depth = path.replace(/index\.html$/, '').split('/').filter(Boolean).length;
-    if (!depth || own) return hit;
-    const html = rewriteRoot(await hit.text(), '../'.repeat(depth));
+    if (!kind) return hit;
+    const html = (kind === 'brand' ? asBrand : asWatch)(await hit.text());
     return new Response(html, {status: hit.status, statusText: hit.statusText, headers: hit.headers});
   }
 }
