@@ -30,6 +30,10 @@ lume photograph was found.
 - How the 9.5 mm of height is split between back, case, bezel and crystal.
 - The bracelet's thickness (2.4 mm) and the seam between two rows.
 - The colour the lume glows.
+- The case from the side and from below: no picture shows either. The lugs' inner faces, the roll of their edges and the hollow
+  behind the crown are estimates; the outline from the front agrees with the picture to 0.1 to 0.2 mm.
+- The crown has 15 flutes. No picture shows it whole, so the count comes from the spacing of the 6 or 7 ribs each one shows (15.4,
+  16.8 and 14.1); 16 cannot be ruled out. The depth of the flutes and the height of the domed end are estimates.
 - One slotted screw head, on the first free link of the 6 o'clock half, is all a picture shows. The other bars are left plain.
 
 ## Checks so far
@@ -38,5 +42,7 @@ lume photograph was found.
 - Stand-in parts, strict six views: exit 0, 0 warnings. The same with the thickness broken on purpose: exit 1.
 - Loop check: pass as written; fails with 3 segments a half.
 - Bracelet, real part: 110,226 triangles in 8 meshes, no light through the seams, no black faces, 0 warnings.
-- Links from the front, median of 255, maker against model: 200 against 170 at 12, 193 against 170 at 6. The light was raised after
-  that picture; the final figures belong here once the last set is shot.
+- Case, real part: 59,320 triangles in 5 meshes. In node: 0.05 mm under the bezel, 0.10 mm of air each side of the end links, 0.37 mm
+  between crown and case.
+- From the front, median brightness of 255, maker against model: links 200 against 192 at 12 and 193 against 192 at 6; lug tops 206
+  against 168 (upper right) and 167 against 160 (lower left). The final figures belong here once the last set is shot.
