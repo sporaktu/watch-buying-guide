@@ -37,13 +37,13 @@ safety catch". The 1916 Company and Oracle of Time agree on the size and the col
 | Figure | Value | Mark |
 |---|---|---|
 | Diameter | 41 | [P] all four; taken across the bezel, the widest part on the front picture |
-| Thickness | 12.2 used | [P] The 1916 Company's page; its video says 12.3, Watches of Switzerland 12.5 |
-| Lug tip to lug tip | 50.2 | [P] The 1916 Company's video |
+| Thickness | 12.2 used | [P] The 1916 Company's page; its video and The Calibrated Wrist say 12.3, Watches of Switzerland 12.5 |
+| Lug tip to lug tip | 50.2 | [P] The 1916 Company's video; The Calibrated Wrist says 50 |
 | Between the lugs | 22 | [P] The 1916 Company; 21.4 on the front picture, which reads parts below the bezel about 3% small |
 | Crystal | "Flat sapphire crystal" | [P] Dickson, Monochrome |
 | Water resistance | 100 m | [P] Dickson |
 | Calibre | MT5601, automatic, COSC, 28,800 an hour, about 70 h | [P] Dickson, Monochrome, Watches of Switzerland |
-| Case back | "Solid" | [P] The 1916 Company |
+| Case back | "Solid"; "vertically brushed and predominantly sterile", screwed down | [P] The 1916 Company; The Calibrated Wrist |
 | Crown | "Screw-down crown with the TUDOR rose in relief" | [P] Dickson |
 | Case finish | "polished and domed flanks", "fixed, polished bevel" | [P] Monochrome |
 | Bezel finish | "polished and satin finish" | [P] Dickson; every picture shows the slope polished |
@@ -82,7 +82,7 @@ Oracle of Time's prose gives calibre T600 but its own table MT5601; the table ag
 | Dial edge at 6 | SWISS MADE | the same |
 | Crown | the Tudor rose in relief, no words | The Calibrated Wrist, 79680 |
 | Clasp catch | the shield, no words | the sibling's clasp |
-| Case back | **not seen on any picture we could open; left plain** | |
+| Case back | **no picture of it could be opened; left plain.** The Calibrated Wrist calls it "predominantly sterile", so there may be small wording we do not show | |
 
 ## Behaviour
 

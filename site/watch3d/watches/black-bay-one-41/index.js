@@ -53,7 +53,11 @@ export async function build({ M, renderer, frozen = false }) {
   group.name = 'watch';
   const report = { warnings: checkDims().map(f => `dims: ${f}`) }, built = {};
   applyLume(M);
+  // For looking at a part by itself (the case back without the clasp in the way): ?parts=case,back builds only those.
+  const asked = new URLSearchParams(globalThis.location ? globalThis.location.search : '').get('parts');
+  const only = asked ? asked.split(',') : null;
   for (const [name, load, fn] of PARTS) {
+    if (only && !only.includes(name)) continue;
     // A part that fails is left out and named, so one bad file never blanks the watch; the checks fail on the warning.
     try {
       const part = await (await load())[fn]({ M, renderer, frozen, report });
