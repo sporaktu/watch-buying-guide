@@ -5,7 +5,7 @@ import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { shade } from './finish.js';
-import { PRX, WORDMARK, YEAR, arcLines } from './letters.js';
+import { DIAL_WIDE, PRX, WORDMARK, YEAR, arcLines } from './letters.js';
 import { MODELS } from './models.js';
 
 const n = (v) => v.toFixed(4);
@@ -26,8 +26,8 @@ const LIPS = { blue: [22, 19, 18], black: [30, 30, 28], green: [42, 92, 80], pur
 
 // NOT IN DIMS: [R] FRONT: no ticks at 28, 29, 31 and 32, where SWISS MADE stands; none shows under an hour marker either.
 const TICKS = Array.from({ length: 60 }, (_, i) => i).filter(i => i % 5 && ![28, 29, 31, 32].includes(i));
-// NOT IN DIMS: [R] FRONT: SWISS inks 14.48 to 15.08 and 194.4 to 183.9 degrees, MADE 177.1 to 167.4; stroke from inked area over length.
-const SWISS = { stroke: 0.115, r0: 14.48, r1: 15.08, words: [['SWISS', 194.4, 183.87], ['MADE', 177.06, 167.4]] };
+// NOT IN DIMS: [R] FRONT: SWISS inks 14.48 to 15.08 and 194.4 to 183.9 degrees, MADE 177.1 to 167.4; stroke laid over the maker's letters.
+const SWISS = { stroke: 0.09, r0: 14.48, r1: 15.08, words: [['SWISS', 194.4, 183.87], ['MADE', 177.06, 167.4]] };
 
 // ------------------------------------------------------------------------------------------------------- the painted dial
 // A STATED TRICK, shared by the plate, the print and the rehaut (bezel.js): these surfaces are given the colour the SCREEN has
@@ -124,9 +124,9 @@ const PLATE = `
       vec3 plate;
       if ( uUp > 0.5 ) {
         // Brushed from 6 to 12 (the black and the light green), the plate has no wedges: every groove answers at once, so all of it
-        // brightens as 12 is tipped away from the reader and darkens as it is tipped towards him. [R] streaks 0.05 wide, a millimetre long.
+        // brightens as 12 is tipped away from the reader and darkens as it is tipped towards him. [R] both front pictures: streaks 0.05 wide, half a millimetre long.
         float s = between( eye ).y / 0.5, all = ( exp( - s * s ) - 0.544 ) / 0.456;           // 0 in the front view
-        float t = 0.8 * all + 1.5 * straight( at, 0.05, 1.3, dot_ ) + 1.0 * straight( at, 0.11, 3.0, dot_ ) + 0.6 * straight( at, 0.3, 8.0, dot_ );
+        float t = 0.8 * all + 2.3 * straight( at, 0.036, 0.42, dot_ ) + 0.9 * straight( at, 0.085, 1.0, dot_ ) + 0.45 * straight( at, 0.3, 5.0, dot_ );
         plate = t < 0.0 ? mix( uMid, uDark, min( - t, 1.0 ) ) : mix( uMid, uBright, min( t, 1.3 ) );
       } else {
       float brush = 0.6 * strokes( at, 0.03, 0.8, dot_ ) + 0.5 * strokes( at, 0.07, 1.8, dot_ ) + 0.3 * strokes( at, 0.25, 5.0, dot_ );
@@ -188,7 +188,7 @@ function strokeGeometry(lines, w, z) {
 
 const swissLines = () => {
   const { stroke: w, r0, r1, words } = SWISS, inset = w / 2 / ((r0 + r1) / 2) / DEG;   // arcLines wants centre lines, the readings are the ink's edges
-  return words.flatMap(([text, from, to]) => arcLines(text, r1 - r0 - w, r1 - w / 2, from - inset, to + inset));
+  return words.flatMap(([text, from, to]) => arcLines(text, r1 - r0 - w, r1 - w / 2, from - inset, to + inset, DIAL_WIDE));
 };
 
 /** All the print as thin solids: sharper on a phone than a texture. Flat silvery-white paint: on Time+Tide's close picture the PRX has a
@@ -329,6 +329,13 @@ export function brushedFlat(M, F) {
   return shade(m, 'flat', knee('0.36', '0.62'));
 }
 
+/** The finish's lume with the day's cream taken out: [R] FRONT has the strips a neutral 252, 253, 252. The night colour stays the finish's. */
+export function whiteLume(F) {
+  const m = F.lume.clone();
+  m.color.set(0xeaeff2);   // a little blue, against the warm key lamp
+  return m;
+}
+
 /** A copy of one of the finish's polished steels with `glsl` of its own after everything else. clone() leaves behind what the finish does to the
  *  steel in the display case, so it is put back here: `shop` is 1 there and 0 in the kit's studio. */
 export function steel(source, key, glsl, over = {}) {
@@ -361,7 +368,7 @@ export async function buildDial({ M, F, model }) {
   const parts = markerParts();
   add(parts.steel, mine(polish(F)), 'markers', true);
   add(parts.satin, mine(brushedFlat(M, F)), 'marker flats');
-  add(parts.lume, F.lume, 'marker lume');
+  add(parts.lume, mine(whiteLume(F)), 'marker lume');
   add(windowGeometry(), mine(painted('walls', WALLS, { head: 'uniform vec3 uWall;', uniforms: { uWall } })), 'date window');
   add(new THREE.PlaneGeometry(D.dateX1 - D.dateX0, 2 * D.dateY).translate((D.dateX0 + D.dateX1) / 2, 0, D.dateZ), F.disc, 'date disc');
   let day = new Date().getDate();

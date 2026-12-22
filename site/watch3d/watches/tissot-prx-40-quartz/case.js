@@ -36,12 +36,12 @@ const RIM = (() => {
 })();
 const SLOPE_END = RIM.findIndex(p => p.n[2] < SN[2] - 0.02) - 1, LAND = RIM.findIndex(p => p.y <= LAND_Y + 1e-9 && p.z < 0);
 /** The rim drawn in by its bevel, as two lines over y: its upper and its lower side. */
-function inset(key) {
-  const q = RIM.map(p => [p.y - p.n[1] * p[key], p.z - p.n[2] * p[key]]), m = q.reduce((k, p, i) => (p[0] > q[k][0] ? i : k), 0);
+function inset(key, rim = RIM) {
+  const q = rim.map(p => [p.y - p.n[1] * p[key], p.z - p.n[2] * p[key]]), m = q.reduce((k, p, i) => (p[0] > q[k][0] ? i : k), 0);
   const on = (l) => (y) => { for (let i = 1; i < l.length; i++) if (y <= l[i][0]) { const [a, p] = l[i - 1], [b, r] = l[i]; return b - a < 1e-9 ? r : lerp(p, r, clamp((y - a) / (b - a))); } return l[l.length - 1][1]; };
   return { q, max: q[m][0], ys: q.map(p => p[0]), hi: on(q.slice(0, m + 1)), lo: on(q.slice(m).reverse()) };
 }
-const FL = inset('ef'), SL = inset('es');
+const FL = inset('ef');
 
 // --- the pocket in the flank round the crown -------------------------------------------------------------------------------------
 // NOT IN DIMS: the flank is not plain there. FRONT: the case's outline is cut back to x 19.35 behind the crown and the chamfer is cut on
@@ -55,6 +55,8 @@ const wellPhi = (z) => Math.acos((z - CZ) / WR), WELL_TOP = wellPhi(D.caseTop), 
 const RING = D.ringR + 0.06, RING_Z = -0.26, LEDGE = 0.3;   // [R] PROFILE: the strip's lower edge; [E] the ledge's height
 const reach = (y) => 0.5 + 1.25 * soft(8, 17, Math.abs(y));  // [E] how far out the hollow has come down
 const belly = (x, y) => lerp(RING_Z, under(y), soft(0, 1, (Math.hypot(x, y) - RING) / reach(y)));
+// at the slot the rim follows the hollow, which has not come all the way down there
+const RIM_S = RIM.map((p, i) => { if (i <= LAND) return p; const x = D.slotX + 0.035; return { ...p, z: belly(x, p.y), n: unit([0, (belly(x, p.y + 0.01) - belly(x, p.y - 0.01)) / 0.02, -1]) }; }), SL = inset('es', RIM_S);
 const bellyN = (x, y) => { const e = 0.01; return unit([(belly(x + e, y) - belly(x - e, y)) / (2 * e), (belly(x, y + e) - belly(x, y - e)) / (2 * e), -1]); };
 
 /**
@@ -80,12 +82,12 @@ function quarter(sx, sy, out) {
   // the level top, from the bezel's hole (or the middle) to the chamfer
   const cut = crown ? WR * Math.sin(WELL_TOP) : 0, y1 = D.bendY, H = 17.6;
   const LIP = 0.035, topOut = (y) => (y < cut ? WELL.x : caseEdgeX(y) - D.chamferIn - LIP), topIn = (y) => (y < H ? Math.sqrt(H * H - y * y) : 0);
-  add('brushed', sorted([0, cut, ...(cut ? [cut - 2e-4] : []), ...range(0, 1, 36).map(t => H * Math.sin(t * PI / 2)), ...range(H, y1, 4)]).map(y => range(0, 1, 3).map(t => at(lerp(topIn(y), topOut(y), t), y, D.caseTop))), () => [0, 0, 1], along);
+  add('top', sorted([0, cut, ...(cut ? [cut - 2e-4] : []), ...range(0, 1, 36).map(t => H * Math.sin(t * PI / 2)), ...range(H, y1, 4)]).map(y => range(0, 1, 3).map(t => at(lerp(topIn(y), topOut(y), t), y, D.caseTop))), () => [0, 0, 1], along);
   // the slope: over the slot's full width first, then beside it
   const mitre = (y) => caseEdgeX(y) - Math.max((caseTopAt(y) - CH_Z) * D.chamferIn / D.chamferDown, 0.05 * soft(CH_Y - 0.02, CH_Y + 0.2, y)), cr = D.slotR, cy = D.slotY + cr, cx = D.slotX - cr;
   const slotIn = (y) => (y < cy ? cx + Math.sqrt(Math.max(0, cr * cr - (cy - y) ** 2)) : D.slotX + 0.035 * soft(cy, cy + 0.1, y)), long = (p) => [Math.abs(p[1]) * Math.hypot(1, SLOPE) + 3, p[0]];
-  add('brushed', [y1, D.slotY].map(y => range(0, 1, 4).map(t => at(lerp(0, mitre(y), t), y, caseTopAt(y)))), () => SN, long);
-  add('brushed', sorted([...range(D.slotY, cy, 6), CH_Y, ...range(cy, RIM[SLOPE_END].y, 6)]).map(y => range(0, 1, 3).map(t => at(lerp(slotIn(y), mitre(y), t), y, caseTopAt(y)))), () => SN, long);
+  add('top', [y1, D.slotY].map(y => range(0, 1, 4).map(t => at(lerp(0, mitre(y), t), y, caseTopAt(y)))), () => SN, long);
+  add('top', sorted([...range(D.slotY, cy, 6), CH_Y, ...range(cy, RIM[SLOPE_END].y, 6)]).map(y => range(0, 1, 3).map(t => at(lerp(slotIn(y), mitre(y), t), y, caseTopAt(y)))), () => SN, long);
   // the lug's end, from the slope's foot round to the flat along its underside
   const end = RIM.slice(SLOPE_END, LAND + 1), run = [0]; end.forEach((p, i) => { if (i) run.push(run[i - 1] + Math.hypot(p.y - end[i - 1].y, p.z - end[i - 1].z)); });
   add('brushed', end.map(p => range(0, 1, 4).map(t => at(lerp(D.slotX + p.es, caseEdgeX(p.y) - p.ef, t), p.y, p.z))), (p, i) => end[i].n, (p, i) => [p[0], run[i]]);
@@ -98,7 +100,7 @@ function quarter(sx, sy, out) {
   add('polished', cham.map(([y, a, b]) => range(0, 1, 2).map(t => at(low(y, lerp(a, b, t)), y, lerp(a, b, t)))), (p) => cn(Y(p)));
 
   // its upper border is a hairline that stays lit whatever the chamfer mirrors (FRONT, CROWN)
-  add('polished', range(cut, y1, 60).map(y => [at(topOut(y + 1e-6), y, D.caseTop), at(low(y, D.caseTop - LIP), y, D.caseTop - LIP)]), (p, i, j) => mix([0, 0, 1], cn(Y(p)), j ? 0.6 : 0.3));
+  add('hair', range(cut, y1, 60).map(y => [at(topOut(y + 1e-6), y, D.caseTop), at(low(y, D.caseTop - LIP), y, D.caseTop - LIP)]), (p, i, j) => mix([0, 0, 1], cn(Y(p)), j ? 0.6 : 0.3));
 
   // the flank, brushed lengthwise
   const y0 = crown ? WR : 0, side = (list) => add('brushed', list.map(([y, a, b]) => range(0, 1, 3).map(t => at(caseEdgeX(y), y, lerp(a, b, t)))), (p) => edgeN(Y(p)), (p) => [p[1], p[2] + 40]);
@@ -108,12 +110,12 @@ function quarter(sx, sy, out) {
     side(pocket(PI / 2, WELL_0, 12).map(([y, z]) => [y, Math.min(z, FL.lo(y)), z]));
   }
   // the hairline between the flank and whatever it meets, and the same along the slot; a little rounded, so it always finds a light
-  const stop = crown ? WR * Math.sin(WELL_0) : 0, bevel = (key, line, x, nx, from, to) => {
-    const list = RIM.map((p, i) => [p, line.q[i]]).filter(([p]) => p.y >= from && !(p.z > 0 && p.y < to));
-    add('polished', list.map(([p, q]) => { const a = x(p.y), s = key === 'ef' ? -p.ef : p.es; return [at(a + s, p.y, p.z), at(a + s * 0.3, lerp(p.y, q[0], 0.3), lerp(p.z, q[1], 0.3)), at(x(q[0]), q[0], q[1])]; }), (p, i, j) => mix(list[i][0].n, nx(list[i][0].y), [0.2, 0.5, 0.8][j]));
+  const stop = crown ? WR * Math.sin(WELL_0) : 0, bevel = (key, rims, line, x, nx, from, to) => {
+    const list = rims.map((p, i) => [p, line.q[i]]).filter(([p]) => p.y >= from && !(p.z > 0 && p.y < to));
+    add('hair', list.map(([p, q]) => { const a = x(p.y), s = key === 'ef' ? -p.ef : p.es; return [at(a + s, p.y, p.z), at(a + s * 0.3, lerp(p.y, q[0], 0.3), lerp(p.z, q[1], 0.3)), at(x(q[0]), q[0], q[1])]; }), (p, i, j) => mix(list[i][0].n, nx(list[i][0].y), [0.2, 0.5, 0.8][j]));
   };
-  bevel('ef', FL, caseEdgeX, edgeN, stop, 0);
-  bevel('es', SL, () => D.slotX, () => [-1, 0, 0], 18.4, cy);
+  bevel('ef', RIM, FL, caseEdgeX, edgeN, stop, 0);
+  bevel('es', RIM_S, SL, () => D.slotX, () => [-1, 0, 0], 18.4, cy);
 
   // the slot: its floor with the two rounded corners, its side, and the ledge that shows between the lugs from the back
   const plan = [[0, D.slotY, 0, 1], ...range(0, PI / 2, 8).map(a => [cx + cr * Math.sin(a), cy - cr * Math.cos(a), -Math.sin(a), Math.cos(a)])];
@@ -189,39 +191,54 @@ function crown(out) {
 }
 
 // --- the steels of the head ------------------------------------------------------------------------------------------------------
-/** A repeating picture of brushing: streaks 0.03 to 0.1 mm wide and 1 to 7 mm long, a tile being BRUSH_TILE square. The kit's scratches are a
- *  hundredth of a millimetre and melt into an even grey from 150 mm, where FRONT still shows grain; these lie over them. */
-function streaks(anisotropy, n = 512) {
-  const r = rng(40), h = new Float32Array(n * n), out = new Float32Array(n * n), d = new Uint8Array(n * n * 4);
-  for (let k = 0; k < n * 26; k++) {
-    const y = (r() * n) | 0, x = (r() * n) | 0, len = 60 + ((r() * r() * 340) | 0), a = (r() - 0.5) * (0.5 + r()), w = 0.7 + 1.6 * r() * r();
-    for (let j = -4; j <= 4; j++) { const g = a * Math.exp(-j * j / (2 * w * w)), row = ((y + j + n) % n) * n; if (Math.abs(g) > 0.01) for (let i = 0; i < len; i++) h[row + (x + i) % n] += g * Math.sin(PI * i / len); }
-  }
-  let v = 0;                                                   // each row against its neighbours, so no broad bands build up and steel never looks like wood
-  for (let x = 0; x < n; x++) for (let y = 0; y < n; y++) { let m = 0; for (let j = -16; j <= 16; j++) m += h[((y + j + n) % n) * n + x]; const q = h[y * n + x] - m / 33; out[y * n + x] = q; v += q * q; }
-  const tone = 15 / Math.sqrt(v / out.length);
-  out.forEach((q, i) => { const g = Math.max(150, Math.min(255, 228 + q * tone)); d.set([g, g, g, 255], i * 4); });
-  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat);
-  Object.assign(t, { colorSpace: THREE.SRGBColorSpace, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: anisotropy || 1, needsUpdate: true });
-  return t;
-}
 /** How strong the stage's room is now, 1 by day in either light and less at night, for light that is drawn and not mirrored. */
 const daylight = (m, scene, home = null) => Math.min(1, (m.envMap && m.envMap !== home ? 8 : 1) * scene.environmentIntensity);
 /**
- * The brushed steel of the case and the back: the kit's, paler, with the grain above, and never darker than `least`. A STATED TRICK: the kit's
- * room is dark round its sides, and the flanks went from grey to near black towards the lugs where PROFILE stays a light satin (158 to 200).
+ * The brushed steel of the case and the back: the kit's, with its own scratches at the scale the bracelet has them, so a lug and its end link
+ * are cut from one bar; only paler, never darker than `least` and never blank white. A STATED TRICK: the kit's room is dark round its sides, and the
+ * flanks went from grey to near black towards the lugs where PROFILE stays a light satin (158 to 200); in front its panels are so bright
+ * that the slopes went white and lost their grain, where FRONT has them at 190 to 215. So the light on it is held between two soft bounds.
  */
 export function satinSteel(M, { least = 0.3 } = {}) {
-  const map = streaks(M.maxAniso), day = { value: 1 }, all = [M.brushed, M.brushedAO].map((base) => {
+  const day = { value: 1 }, make = (base) => {
     const m = base.clone();
-    m.color.set(0xeceef0); m.map = map; m.normalScale = new THREE.Vector2(0.36, 0.36);
+    m.color.set(0xf2f4f6);
     m.onBeforeRender = (r, scene) => { day.value = daylight(m, scene); };
     return inShader(m, `satin-${least}`, `{
       float seen = max(dot(outgoingLight, vec3(0.3, 0.6, 0.1)), 1e-4), floorLight = day * ${least.toFixed(3)} * diffuseColor.g / max(diffuse.g, 1e-3);
       outgoingLight += vec3(0.99, 1.0, 1.01) * (pow(pow(seen, 3.0) + pow(floorLight, 3.0), 1.0 / 3.0) - seen);
+      float lit = dot(outgoingLight, vec3(0.3, 0.6, 0.1)), knee = 0.66 * diffuseColor.g / max(diffuse.g, 1e-3), room = 0.4 * diffuseColor.g / max(diffuse.g, 1e-3) + 1e-4;
+      if (lit > knee) outgoingLight *= (knee + room * (1.0 - exp((knee - lit) / room))) / lit;
     }`, { head: 'uniform float day;', uniforms: { day } });
-  });
-  return { plain: all[0], shaded: all[1], dispose: () => { map.dispose(); all.forEach(m => m.dispose()); } };
+  }, all = [make(M.brushed), make(M.brushedAO)];
+  return { plain: all[0], shaded: all[1], top: () => make(M.brushed), dispose: () => all.forEach(m => m.dispose()) };
+}
+
+/**
+ * A faint second grain for the level top and the lug slopes, as a picture 36 mm across the brushing and 27 along it, so it hardly repeats on the
+ * case: streaks 0.12 to 0.25 mm wide and 3 to 8 mm long. The kit's scratches are a hundredth of a millimetre and melt into plain satin from
+ * 150 mm, where FRONT still shows long soft streaks. Each line is weighed against its neighbours, or they bunch up and steel looks like wood.
+ */
+function longGrain(anisotropy, across = 1024, along = 256) {
+  const r = rng(40), h = new Float32Array(across * along), d = new Uint8Array(across * along), low = 24;
+  for (let k = 0; k < across * 9; k++) {
+    const y = (r() * across) | 0, x = (r() * along) | 0, len = 28 + ((r() * 48) | 0), a = r() - 0.5, w = 1.45 + 1.5 * r();
+    for (let j = -8; j <= 8; j++) { const g = a * Math.exp(-j * j / (2 * w * w)), row = ((y + j + across) % across) * along; for (let i = 0; i < len; i++) h[row + (x + i) % along] += g * Math.sin(PI * i / len); }
+  }
+  const q = h.slice(); let v = 0;
+  for (let x = 0; x < along; x++) { let sum = 0; for (let j = -low; j <= low; j++) sum += h[((j + across) % across) * along + x]; for (let y = 0; y < across; y++) { q[y * along + x] -= sum / (2 * low + 1); v += q[y * along + x] ** 2; sum += h[((y + low + 1) % across) * along + x] - h[((y - low + across) % across) * along + x]; } }
+  const k = 0.42 / Math.sqrt(v / q.length);
+  q.forEach((g, i) => { d[i] = 127.5 + 127.5 * Math.tanh(g * k); });       // held at both ends: no dark lines
+  const t = new THREE.DataTexture(d, along, across, THREE.RedFormat);
+  Object.assign(t, { wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, magFilter: THREE.LinearFilter, minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true, anisotropy: anisotropy || 1, needsUpdate: true });
+  return t;
+}
+const LONG = 0.13;                                             // how far it takes the light up or down at most: about 6 levels in 100 on the screen
+/** The same steel with that grain laid over it. The kit lays its own map twice to a tile across the grain, hence the 8. */
+function longGrained(steel, M) {
+  const map = longGrain(M.maxAniso), m = steel.top();
+  inShader(m, 'long', `diffuseColor.rgb *= 1.0 + ${LONG} * (texture2D(longMap, vec2(vMapUv.x / 3.0, vMapUv.y / 8.0)).r * 2.0 - 1.0);`, { hook: '#include <color_fragment>', head: 'uniform sampler2D longMap;', uniforms: { longMap: { value: map } } });
+  return { m, dispose: () => { m.dispose(); map.dispose(); } };
 }
 
 /**
@@ -272,21 +289,21 @@ function blast(anisotropy, n = 128) {
 }
 
 export async function buildCase({ M, F, renderer, report }) {
-  const group = new THREE.Group(), out = { brushed: [], polished: [], satin: [], dark: [], well: [], face: [] };
+  const group = new THREE.Group(), out = { top: [], brushed: [], polished: [], hair: [], satin: [], dark: [], well: [], face: [] };
   for (const sx of [1, -1]) for (const sy of [1, -1]) quarter(sx, sy, out);
   darkness(out); crown(out);
   const face = M.polished.clone(), grain = blast(M.maxAniso);   // the crown's end is blasted, not brushed: an even, soft satin with a fine tooth
   Object.assign(face, { roughness: 0.55, normalMap: grain, normalScale: new THREE.Vector2(0.16, 0.16) });
-  const steel = satinSteel(M), edge = edgeSteel(M, renderer);
-  const mats = { brushed: steel.plain, polished: edge.m, satin: M.satin, dark: F.gap, well: steel.shaded, face };
+  const steel = satinSteel(M), top = longGrained(steel, M), edge = edgeSteel(M, renderer);
+  const mats = { top: top.m, brushed: steel.plain, polished: edge.m, hair: F.mirror, satin: M.satin, dark: F.gap, well: steel.shaded, face };
   let triangles = 0;
   for (const [k, list] of Object.entries(out)) {
     const m = new THREE.Mesh(merge(list), mats[k]);
-    m.name = { brushed: 'case', polished: 'case edges and crown teeth', satin: 'case slots', dark: 'case shadow', well: 'crown pocket', face: 'crown end' }[k];
+    m.name = { top: 'case top', brushed: 'case flanks and underside', polished: 'case chamfers and crown teeth', hair: 'case hairlines', satin: 'case slots', dark: 'case shadow', well: 'crown pocket', face: 'crown end' }[k];
     m.castShadow = m.receiveShadow = true;
     triangles += m.geometry.index.count / 3; group.add(m);
   }
   report.case = { triangles, meshes: group.children.length };
   if (!(triangles <= 130000)) report.warnings.push(`case: ${triangles} triangles, over 130000`);
-  return { group, dispose: () => { face.dispose(); grain.dispose(); steel.dispose(); edge.dispose(); } };
+  return { group, dispose: () => { face.dispose(); grain.dispose(); steel.dispose(); top.dispose(); edge.dispose(); } };
 }

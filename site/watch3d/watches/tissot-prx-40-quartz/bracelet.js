@@ -27,10 +27,15 @@ const PLAN = 0.1;        // [R] flat picture: the polished ends run square acros
 // link and the five links before it on both halves, in the flank left of TISSOT; the underside picture shows the other flank
 // (crown side) of links 1 to 6 without any. 1.1 across, as the end link's.
 const HOLE = 0.55, HOLED = 5;
-// NOT IN DIMS: the end link in the slot, read off the front picture with the bracelet on (21.1 px/mm): its polished near end shows
-// from y 20.0 to 20.6. The shoulders stand off the lug ends by 0.2 (the black line on the three-quarter from 6) and by more on the wrist side.
-const NEAR = { y: 20.0, corner: 0.4, under: 0.5 }, SHOULDER = { y: D.lugTipY + 0.2, z: D.lugEndZ, foot: -2.5 };
+// NOT IN DIMS: the end link in the slot. Its near end shows as every other joint does, a dark line of about 0.3 and beside it a polished
+// strip of about 0.45 (three-quarter from 6; on the front picture with the bracelet on, 19.6 px/mm, the strip runs from y 20.0 to 20.6). The
+// slot's wall is upright and the link slopes, so a round end square to the link would leave a wide black hole or run into the wall: the
+// strip leaves the top at u = strip, falls away ever more steeply and stops at y, just off the wall. The shoulders stand off the lug ends by 0.2 to 0.25, the black line on the three-quarter from 6.
+const NEAR = { y: 19.86, strip: -6.0, falls: [18, 28, 38], step: 0.185, under: 0.5 }, SHOULDER = { y: D.lugTipY + 0.2, z: D.lugEndZ, foot: -2.62 };
 // NOT IN DIMS: the quick-release levers, underside picture, good to about half a millimetre. Pockets in the end link's wrist side.
+// The end link's flank as one flat face (0), as the lead asked, or folded in two (1). Tissot's underside picture shows a fold at both ends of the
+// case: a drop-shaped face round the pin's hole that goes on with the links, and a triangle outside it that widens to the lug.
+const FOLD = 0;
 const LEVER = { x0: 2.3, x1: 5.2, u: -3.55, half: 0.6, deep: 1.0, at: 3.3, neck: 0.3, head: 0.47, out: 0.42 };
 
 export const mix = (a, b, t) => a + (b - a) * t;
@@ -278,12 +283,13 @@ function endLink(K, place, level) {
   const into = (y, z) => [(y - py) * co + (z - pz) * si, -(y - py) * si + (z - pz) * co];   // to this frame
   const top = (y) => into(y, caseTopAt(y)), low = (y) => { const u = (y - py - R * si) / co; return [u, -R]; };   // where an upright face at y meets the outer and the wrist face
   const S = sides({ y0: SHOULDER.foot, y1: -R - G, far: 0, near: -5.4, xt: D.slotX - 0.06 });
+  const strip = NEAR.falls.reduce((o, a) => { const [u, v] = o[o.length - 1], t = a * Math.PI / 180; return [...o, [u - NEAR.step * Math.cos(t), v - NEAR.step * Math.sin(t)]]; }, [[NEAR.strip, R]]);
   const tongue = outline([
     { p: low(NEAR.y), r: NEAR.under, arc: 'round', next: 'panel', ys: S.ys }, { p: [-R - G, -R], r: BAND.lipUnder, next: 'face' },
-    { p: [-R - G, R], r: BAND.lipTop, next: 'top', ys: [...S.ys, -3, -4, -5, -5.3] }, { p: top(NEAR.y), r: NEAR.corner, arc: 'round', n: 8, next: 'round' }]);
+    { p: [-R - G, R], r: BAND.lipTop, next: 'top', ys: [...S.ys, -3, -4, -5, -5.4] },
+    ...strip.map((p, i) => ({ p, r: i < strip.length - 1 ? 0 : 0.07, n: 4, arc: 'round', next: 'round' }))]);
   const stadium = (s) => { const { x0, x1, u, half: h } = LEVER, arc = (x, a0) => Array.from({ length: 9 }, (_, i) => { const a = (a0 + 180 * i / 8) * Math.PI / 180; return [s * (x + h * Math.cos(a)), u + h * Math.sin(a)]; }); return ccw([...arc(x1 - h, -90), ...arc(x0 + h, 90)]); };
-  // its near end faces up out of the slot, so more of it is lit than of a link's round end
-  const shine = (tag, u, v) => (tag === 'round' ? mix(0.25, 1, soft(-0.2, 0.75, Math.abs(v))) : lit(tag, u, v));
+  const shine = (tag, u, v) => (tag === 'round' ? mix(0.2, LIT, soft(-0.2, 0.75, v)) : lit(tag, u, v));
   K.at(place);
   K.bar('end link tongue', tongue, (y, z) => -S.tongue(y, z), S.tongue, { a: { ...INNER, d: S.dT, n: 4 }, b: { ...INNER, d: S.dT, n: 4 }, grey: shine, panel: [stadium(-1), stadium(1)] });
   for (const s of [-1, 1]) {
@@ -291,17 +297,17 @@ function endLink(K, place, level) {
     K.walls('brushed', pit, -R + LEVER.deep, -R, true, 0.08, 0.5); K.plate('dark', pit, [], -R + LEVER.deep, -1);
     K.solid('mirror', g.rotateX(Math.PI).translate(s * LEVER.at, LEVER.u, -R - LEVER.out + 0.32), 0.95);
   }
-  // The shoulders and ears. The flank is two faces: one goes on with the bracelet's own width, the other widens to the lug's.
-  const P2 = top(SHOULDER.y), P1 = [SHOULDER.foot, -R], knee = into(SHOULDER.y, SHOULDER.z), half = (u) => bandWidth(u) / 2, x2 = caseEdgeX(D.lugTipY) - 0.05;
-  const g = (x2 - half(0)) / -P2[0], h = (half(P1[0]) - half(0) + g * P1[0]) / (P1[1] - R), flare = (u, v) => half(0) - g * u + h * (v - R), tilt = -(Math.atan(SLOPE) - BAND.heading0) / 2;
+  // The shoulders and ears: from the lug's width at the case to the first link's at the round end.
+  const P2 = top(SHOULDER.y), P1 = [SHOULDER.foot, -R], knee = into(SHOULDER.y, SHOULDER.z), half = (u) => bandWidth(u) / 2, x2 = caseEdgeX(D.lugTipY) - 0.05, tilt = -(Math.atan(SLOPE) - BAND.heading0) / 2;
+  const g = (x2 - half(0)) / -P2[0], h = (half(P1[0]) - half(0) + g * P1[0]) / (P1[1] - R), flare = (u, v) => half(0) - g * u + h * (v - R), plane = (u) => mix(half(R), x2, (R - u) / (R - P2[0]));
   const body = outline([{ p: P1, r: 0.1, n: 3, next: 'under', ys: [...S.ys, -0.5] }, { p: [0, -R], next: 'under' }, { p: [0, R], next: 'top', ys: [...S.ys, -0.6, -3] }, { p: P2, r: 0.05, n: 3, next: 'face' }, { p: knee, next: 'face' }]);
   const i0 = body.findIndex(p => p[0] === 0), ears = [...body.slice(0, i0 + 1), ...roundEnd(0, 1, tilt).map((p, i) => [...p, i < 17 ? 'round' : 'top']), ...body.slice(i0 + 1)];
-  const fold = ears.findIndex((p, i) => i > i0 + 18 && p[0] === 0 && p[1] > 0), foot = ears.findIndex(p => p[2] === 'under'), X = (u, v) => (u > -1e-9 || (v < -R + 1e-6 && u > P1[0] + 0.05) ? half(u) : flare(u, v));
+  const fold = ears.findIndex((p, i) => i > i0 + 18 && p[0] === 0 && p[1] > 0), foot = ears.findIndex(p => p[2] === 'under'), X = (u, v) => (!FOLD ? plane(u) : u > -1e-9 || (v < -R + 1e-6 && u > P1[0] + 0.05) ? half(u) : flare(u, v));
   const shade = (tag, u, v) => (tag === 'face' ? mix(0.1, 0.9, soft(0.8, 1, Math.abs(v) / R)) : lit(tag, u, v));
   for (const s of [-1, 1]) {
-    const flank = { ...FLANK, holes: [circle(HOLE, 24)], split: [foot, fold], holed: 0 }, inner = { ...INNER, d: S.dE, n: 4 };
+    const flank = { ...FLANK, holes: [circle(HOLE, 24)], split: FOLD ? [foot, fold] : null }, inner = { ...INNER, d: S.dE, n: 4 };
     if (s > 0) K.bar('end link ear', ears, S.ear, X, { a: inner, b: flank, grey: shade }); else K.bar('end link ear', ears, (y, z) => -X(y, z), (y, z) => -S.ear(y, z), { a: flank, b: inner, grey: shade });
-    pinHole(K, (y) => s * half(y), s, 0);
+    pinHole(K, (y) => s * (FOLD ? half(y) : plane(y)), s, 0);
   }
   // dark behind the slits to the case: at the slot's floor, beside the tongue, and along the lugs' ends
   K.at(level);
@@ -309,7 +315,7 @@ function endLink(K, place, level) {
   // (the thin sheets lie on the case's own walls, which nothing in the scene would keep dark)
   const across = (p, a, b) => { for (const s of [-1, 1]) K.bar('filler', p, Math.min(s * a, s * b), Math.max(s * a, s * b), end2); };
   K.bar('filler', box(D.slotY - 0.25, 20.45, 0.9, 2.1), -(D.slotX - 0.1), D.slotX - 0.1, end2); K.bar('filler', box(D.slotY - 0.25, D.slotY + 0.03, 1, caseTopAt(D.slotY) - 0.12), -(D.slotX - 0.3), D.slotX - 0.3, end2);
-  across(box(20.3, 21.9, 0.4, 1.05), D.slotX - 0.3, D.slotX + 0.2); across(box(D.lugTipY - 0.25, SHOULDER.y + 0.3, 0.35, 0.95), D.slotX, 12.5); across(box(D.lugTipY - 0.25, D.lugTipY + 0.03, 0.5, 1.2), D.slotX + 0.2, 13);
+  across(box(20.3, 21.9, 0.4, 1.05), D.slotX - 0.3, D.slotX + 0.2); across([[21.1, -0.85], [21.55, -0.85], [22.15, 0.4], [22.15, 1.3], [21.75, 1.3], [21.75, 0.4]].map(p => [...p, 'dark']), D.slotX + 0.1, 12.75);
 }
 
 /** Where a piece lies: at pin k, turned to a heading, on the 12 (0) or the 6 o'clock (1) half. */

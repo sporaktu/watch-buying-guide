@@ -49,6 +49,7 @@ function headLight(x, y, z) {
   const low = soft(0.02, 0.2, z) * (1 - soft(0.75, 0.95, z));
   v *= 1 - low * Math.min(0.82, 0.8 * dip(-0.95, 0.3) + 0.7 * dip(1.15, 0.34) + 0.78 * dip(2.75, 0.36) + 0.5 * dip(-2.35, 0.24));
   v *= 1 - 0.45 * soft(-0.05, -0.3, -Math.abs(z + 0.12));
+  v *= 1 - 0.4 * soft(0.84, 0.99, z);   // greyer straight in front: from the side the bezel's bevel mirrors just that, and went white from end to end
   return Math.max(v, 0.2);
 }
 

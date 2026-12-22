@@ -23,8 +23,9 @@ function ring(out) {
   const edge = (a) => { const s = Math.abs(Math.sin(a)); return Math.abs(Math.cos(a)) * D.ringR < SLOT ? Math.min(D.ringR, CHORD / s) : D.ringR; };
   out.polished.push(gridGeo(3, segs, (i, j, o) => { const a = 2 * PI * j / segs, r = r0 + (edge(a) - r0) * i / 2; o[0] = r * Math.cos(a); o[1] = r * Math.sin(a); o[2] = h(r); }, (i, j, o) => { o[0] = j / segs * 13; o[1] = i / 9; }, { closedJ: true }),
     lathe([[[r0, h(r0)], [r0 - 0.03, h(r0) - 0.005], [r0 - 0.06, h(r0) - 0.05]]], { segs: 240 }));      // the bright line along its inner edge
-  out.dark.push(lathe([[[r0 - 0.06, h(r0) - 0.05], [r0 - 0.06, -0.25]], [[D.ringR, -0.28], [D.ringR, h(D.ringR)]]], { segs: 240 }));
-  const half = Math.sqrt(D.ringR ** 2 - CHORD ** 2);
+  out.dark.push(lathe([[[r0 - 0.06, h(r0) - 0.05], [r0 - 0.06, -0.25]]], { segs: 240 }));
+  const half = Math.sqrt(D.ringR ** 2 - CHORD ** 2), a = Math.acos(half / D.ringR);
+  for (const mid of [0, PI]) out.dark.push(lathe([[[D.ringR, -0.28], [D.ringR, h(D.ringR)]]], { segs: 120, phi0: mid - a, phiLen: 2 * a }));   // its outer wall, but not across the cut
   for (const s of [1, -1]) out.satin.push(gridGeo(25, 2, (i, j, o) => { const x = -half + 2 * half * i / 24; o[0] = x; o[1] = s * CHORD; o[2] = j ? h(Math.hypot(x, CHORD)) : -0.31; }, (i, j, o) => { o[0] = i / 24; o[1] = j / 9; }, { flip: s > 0 }));
 }
 

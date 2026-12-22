@@ -108,23 +108,25 @@ const G = {
   ' ': [0.28],
 };
 const glyph = (ch) => { if (!G[ch]) throw new Error(`letters: no "${ch}"`); return G[ch]; };
+/** The dial's SWISS MADE is the same plain sans in a wider cut: [R] each letter's width on the maker's front picture. */
+export const DIAL_WIDE = { S: 1.47, W: 1.31, M: 1.3, A: 1.2, D: 1.25, E: 1.3 };
 export const widthOf = (text) => [...text].reduce((s, ch) => s + glyph(ch)[0], 0);
 
 /** Centre lines of a line of text in mm, capitals `cap` high from y = 0, spread to `width` over all (from the first letter's
- *  left centre line to the last one's right), centred on x = 0. */
-export function textLines(text, cap, width) {
-  const gap = (width - widthOf(text) * cap) / Math.max(1, text.length - 1), out = [];
+ *  left centre line to the last one's right), centred on x = 0. wide: how much wider than the back's narrow sans each letter is. */
+export function textLines(text, cap, width, wide = {}) {
+  const k = (ch) => wide[ch] || 1, inked = [...text].reduce((n, ch) => n + glyph(ch)[0] * k(ch), 0), gap = (width - inked * cap) / Math.max(1, text.length - 1), out = [];
   let x = -width / 2;
-  for (const ch of text) { for (const s of glyph(ch).slice(1)) out.push(s.map(([a, b]) => [x + a * cap, b * cap])); x += glyph(ch)[0] * cap + gap; }
+  for (const ch of text) { for (const s of glyph(ch).slice(1)) out.push(s.map(([a, b]) => [x + a * k(ch) * cap, b * cap])); x += glyph(ch)[0] * k(ch) * cap + gap; }
   return out;
 }
 /**
  * The same wrapped round a circle. from, to: clock angles in degrees (clockwise from 12) of the text's first and last edge as it is
  * read; foot: the radius its baseline stands on. to > from reads clockwise with the tops outward; to < from the other way, tops inward.
  */
-export function arcLines(text, cap, foot, from, to) {
+export function arcLines(text, cap, foot, from, to, wide) {
   const out = to > from ? 1 : -1, mid = (foot + out * cap / 2), width = Math.abs(to - from) * DEG * mid, a0 = (from + to) / 2;
-  return textLines(text, cap, width).map(s => s.map(([x, y]) => { const a = a0 * DEG + out * x / mid, r = foot + out * y; return [r * Math.sin(a), r * Math.cos(a)]; }));
+  return textLines(text, cap, width, wide).map(s => s.map(([x, y]) => { const a = a0 * DEG + out * x / mid, r = foot + out * y; return [r * Math.sin(a), r * Math.cos(a)]; }));
 }
 /** The squarish SM (Swiss Made) mark of the back's ring as centre lines, cap 1 from y = 0, x centred, 1.52 wide: the M hangs from the top and its right leg is short. */
 export const swissMark = () => [

@@ -4,7 +4,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, arc, bevelPlate, flatRing, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { brushedFlat, polish } from './dial.js';
+import { brushedFlat, polish, whiteLume } from './dial.js';
 
 // NOT IN DIMS: [R] FRONT, across and along each hand: half the flat's width, half the lume's, half the width of the cut ends, and how
 // far from each end the cut starts.
@@ -79,7 +79,7 @@ function needle() {
 }
 
 export async function buildHands({ M, F, frozen }) {
-  const group = new THREE.Group(), flat = brushedFlat(M, F), bright = polish(F);
+  const group = new THREE.Group(), flat = brushedFlat(M, F), bright = polish(F), white = whiteLume(F);
   const add = (to, geo, mat, name, casts = false) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.castShadow = casts; m.receiveShadow = true; to.add(m); };
   const hand = (name) => { const g = new THREE.Group(); g.name = name; group.add(g); return g; };
   const hour = hand('hour'), minute = hand('minute'), seconds = hand('seconds'), post = hand('post');
@@ -90,7 +90,7 @@ export async function buildHands({ M, F, frozen }) {
     const { steel, satin, lume } = bar(spec);
     add(g, steel, bright, `${g.name} hand`, true);
     add(g, satin, flat, `${g.name} hand flat`);
-    add(g, lume, F.lume, `${g.name} lume`);
+    add(g, lume, white, `${g.name} lume`);
   }
   const z = D.secondsZ, low = z - D.secondsT;
   add(seconds, merge([
@@ -113,6 +113,6 @@ export async function buildHands({ M, F, frozen }) {
       const at = s - (age < 1 ? Math.cos(age * 9.42) * Math.exp(-4 * age) * (1 - age) : 0);
       seconds.rotation.z = -TAU * at / 60; minute.rotation.z = -TAU * m / 60; hour.rotation.z = -TAU * h / 12;
     },
-    dispose() { flat.dispose(); bright.dispose(); },
+    dispose() { flat.dispose(); bright.dispose(); white.dispose(); },
   };
 }
