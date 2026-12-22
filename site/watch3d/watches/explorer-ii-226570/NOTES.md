@@ -16,7 +16,10 @@ white gold on hands and markers, a plain screwed back with no engraving, 22 mm b
 
 ## How it was built
 
-OPEN: who did what, how long.
+Lead: Claude Opus 5.6 at extra-high effort (research plan, measuring, `dims.js`, `band.js`, `finish.js`, `index.js`, `back.js`, the lug profile, every
+review). Six builders on Claude Opus 5.6, three at a time: dial; bezel with crystal; case with crown; bracelet; hands with the date
+lens; clasp. Claude Haiku runners did the searches, downloads and baseline pictures. Started 2026-12-21 18:24; stopped from 20:53 to 21:43 because the PC
+overheated.
 
 ## What is modelled
 
@@ -76,7 +79,9 @@ Chromalight, blue `#35c4e0` at night, neutral white by day. Read off a picture o
 
 - The sapphire is two faint reflecting shells and does not bend light. The dial and hands stand about 0.8 mm higher than on the real watch,
   at the height they appear to have through the real sapphire.
-- The date is drawn at the size it appears through the Cyclops, not magnified by it.
+- The Cyclops does not bend light either: the dial and hands under it are drawn a second time, enlarged, and shown only inside its outline
+  (`lens.js`). The date outside it is drawn at its true, small size. From the front the picture is the maker's; as the watch tips, the date slides
+  out from under the lens and shrinks, as in the photographs.
 - The stage is lit by a warm lamp and a blue sky. On this watch's steel the reflections keep their brightness and lose their tint (`grey()` in
   `finish.js`), because the maker's pictures show neutral grey steel.
 - Most of the steel does not mirror the shared studio but small rooms painted for it (`makeRoom()`): one for the brushed steel, even toward
@@ -95,12 +100,18 @@ maker's brightness at the same places: `steelcmp.sh` in the picture folder print
 ## Estimates
 
 - Every height. No true side-on picture of this watch was found; heights are tied to the 12.5 mm total and to two tilted photographs.
+- Case: how far the polished flank leans out (0.5 mm) and the bend under the lugs, read from tilted photographs.
 - The step under the bezel's wall in section, the fall of the Cyclops's dome, the depth of the gasket, the small bevels of case and crown.
 - Date figures: pictures show only 2, 8 and 9; the rest are drawn to match them.
 
 ## Known faults
 
-OPEN
+- Near their tips the lug tops stay pale where the maker's front picture turns dark grey.
+- The brushed steel is lit by a painted room, so it does not change with the display-case light as strongly as the polished steel does.
+- The blacks of the hands are a little darker than in the maker's picture.
+- The crown guards may stand 0.15 to 0.2 mm too close to the case: the maker's picture has perspective in it.
+- Without 3D (the drawn dial for old browsers) the orange hand shows UTC and the bezel has dots at the odd hours: that drawing code is shared by every
+  watch and was not changed.
 
 ## Not done
 
