@@ -97,6 +97,8 @@ export function makeFinish(M, rooms) {
   F.crownAO = tint(steel(M.polishedAO, rooms.crown), 0xe9eaeb);
   // --- the bezel's smooth ring ---
   F.bezel = calm(tint(steel(M.polished, rooms.bezel, { roughness: 0.03 }), 0xf0f1f2), 1);
+  // --- the fluted ring of the two-metal watches ---
+  F.flutes = calm(tint(steel(M.polished, rooms.flutes, { roughness: 0.03 }), 0xf0f1f2), 1);
   // --- the bracelet: polished centre row (tops), polished sides of the outer rows ---
   F.linkTop = calm(tint(steel(M.polishedAO, rooms.band, { roughness: 0.05 }), 0xeff0f1), 0.7);
   F.linkSide = tint(steel(M.polishedAO, rooms.side), 0xf0f1f2);
@@ -148,9 +150,9 @@ function golden(m, metal) {
 }
 // What is gold in each: on white Rolesor only the bezel (crown and bracelet are steel; hands and markers are white gold on all steel ones).
 const WORN = {
-  white: ['bezel'],
-  yellow: ['bezel', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
-  everose: ['bezel', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
+  white: ['flutes'],
+  yellow: ['bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
+  everose: ['bezel', 'flutes', 'crown', 'crownAO', 'linkTop', 'claspTop', 'gold', 'hand', 'hub'],
 };
 /** The finishes for a watch in this metal: F itself for steel, otherwise F with its gold parts' materials in the metal's colour. */
 export function inMetal(F, metal) {

@@ -1,4 +1,4 @@
-// The Jubilee bracelet of the Datejust 41: twelve links above, eight below and the two end links. jubilee-clasp.js takes over at
+// The Jubilee bracelet of the Datejust 41: eleven links above, eight below and the two end links. jubilee-clasp.js takes over at
 // each half's last pin. Loads in node with no M, no F and no renderer.
 // A link is five pieces in two sets: rows 1, 3 and 5 side by side, rows 2 and 4 half a link further on, and one pin through all
 // five at every half pitch. So the chain turns twice in a link. Segment k lies between pins k and k + 1: the even ones are
@@ -14,13 +14,14 @@ import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, merge, polyArea } from '../../kit/geo.js';
 import { occl, piece, placed, polyGap, roundCorners, sideBright, sideHair, smooth } from '../../kit/link.js';
 import { D, lugUnder } from './dims.js';
+import { inMetal } from './finish.js';
 
 export const DEG = Math.PI / 180;
 
 /** The Jubilee's own figures, mm. */
 export const JUB = {
   pitch: 2.85,           // [R] S: pin to pin; a link is two of them, 5.7
-  links: [12, 8],        // [R] R: outer links between the end link and the clasp, 12 and 6 o'clock halves, counted
+  links: [11, 8],        // outer links between the end link and the clasp, 12 and 6 o'clock halves. [R] R has 12 and 8; OUR CHOICE is one less above, taken out for the wrist
   radius: 2.77,          // [R] S: the half round (six outlines, 2.68 to 2.81)
   rise: 0.10,            // [R] S: its centre over the flat underside
   corner: 0.35,          // [R] S: the two lower corners
@@ -30,7 +31,7 @@ export const JUB = {
   heading0: -40 * DEG,   // [R] S: the first bead (rows 2 and 4); the first link lies at 46, the second at 56
   claspEnds: [11.2, 16.55],  // [R] C: the clasp's own pins from its middle, toward 12 (two inside the cover's end) and toward 6
   claspBow: 12 * DEG,    // [E] the clasp is one stiff curve: each end leans this much from the line between its pins
-  claspLean: 4 * DEG,    // [E] and it lies this near to level under the wrist, its 12 o'clock end the lower: that half has four links more
+  claspLean: 2 * DEG,    // [E] and it lies this near to level under the wrist, its 12 o'clock end the lower: that half has three links more
   minTurn: 1.5 * DEG, maxTurn: 11 * DEG,    // of one joint: two pieces of a row touch at 14
   widthLug: 20.94,       // the end link: 0.03 clear of each lug
   half0: 10.51, taper: 0.0935,   // [R] F: half the width at pin 0 and its fall for every mm: straight, 0.53 a link
@@ -166,7 +167,7 @@ const ROUND = pieceProfile();
 
 /** Greys along the half round: how much of the room is seen from inside the V. The mirrors draw their own darks, so theirs is lighter. */
 function valley(poly, dull) {
-  return poly.map(([y]) => { const w = 2 * (R - Math.abs(y - P / 2)) + 0.2; return dull ? occl(w) : 0.2 + 0.8 * smooth((w - 0.12) / 0.5); });
+  return poly.map(([y]) => { const w = 2 * (R - Math.abs(y - P / 2)) + 0.2; return dull ? occl(w) * (0.45 + 0.55 * smooth((R - Math.abs(y - P / 2)) / 1.2)) : 0.2 + 0.8 * smooth((w - 0.12) / 0.5); });
 }
 const GREY = { outer: valley(ROUND, true), inner: valley(ROUND, false) };
 
@@ -243,6 +244,8 @@ export function pinEnd(slotted, turn = 0) {
         steel.push(at(0, sg * half, top), on(p, r1, top), on(q, r1, top));
         quad(steel, on(p, r, 0), on(q, r, 0), on(q, r1, top), on(p, r1, top));
       }
+      const wall = (k, q, x) => at(q * k[0], q * k[1], x), p = rim[n], q = rim[0];      // the slot's side
+      quad(steel, wall(p, r, 0), wall(q, r, 0), wall(q, r1, top), wall(p, r1, top));
     }
     const l = r - 0.02;
     quad(dark, at(-l, -half, 0.012), at(l, -half, 0.012), at(l, half, 0.012), at(-l, half, 0.012));
@@ -303,7 +306,7 @@ export function bar(i, poly, grey, x0, x1, uRef, out, down = [0, -1], hub = null
   g.polished.forEach((side, k) => {
     const mine = open === (k ? 1 : -1);
     if (mine) plain(side, g.G, open, k ? x1 : x0);
-    (mine ? out.side : open ? out.brushed : out.inner).push(side);
+    (open ? out.side : out.inner).push(side);      // never brushed: the grain would run to a star there
   });
 }
 
@@ -323,7 +326,7 @@ function segment(k, ends) {
   return out;
 }
 
-/** Cuts the release slot in a shoulder's underside: the skin's faces outside x = SLOT.x between the slot's two ends are dropped. */
+/** Cuts the release slot in a shoulder's underside: the skin's faces outside x = SLOT.x between the slot's two ends are dropped. Returns the hole's rim. */
 function cutSlot(g, cols, sg) {
   const pos = g.attributes.position, rows = pos.count / cols, on = [];
   for (let i = 0; i < rows; i++) {
@@ -337,17 +340,17 @@ function cutSlot(g, cols, sg) {
   const idx = g.index.array, keep = [];
   for (let t = 0; t < idx.length; t += 3) if (!(gone(idx[t]) && gone(idx[t + 1]) && gone(idx[t + 2]))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
   g.setIndex(keep);
+  const at = (i, j) => { const v = i * cols + j; return [pos.getX(v), pos.getY(v), pos.getZ(v)]; }, out = sg > 0 ? cols - 1 : 0, across = [];
+  for (let j = js; j !== out + sg; j += sg) across.push(j);
+  const back = [...on].reverse(), rim = [...across.map(j => at(on[0], j)), ...on.slice(1).map(i => at(i, out)), ...[...across].reverse().slice(1).map(j => at(back[0], j)), ...back.slice(1, -1).map(i => at(i, js))];
+  return rim[0][1] < rim[across.length + on.length - 2][1] === sg > 0 ? rim : rim.reverse();      // anticlockwise from above
 }
 
-/** The slot's dark pocket and the end of the spring bar in it. It ends where the skin gives way to the polished side, half round the edge: xo, lift. */
-function slotInside(sg, out) {
-  const { x, y0, y1, deep } = SLOT, xo = JUB.widthLug / 2 - EDGE / 2, lift = 0.025, z0 = floor(y0), z1 = floor(y1), zt = Math.max(z0, z1) + deep, t = [];
-  const face = (a, b, c, d) => (sg > 0 ? quad(t, a, b, c, d) : quad(t, a, d, c, b)), p = (u, y, z) => [sg * u, y, z];
-  face(p(x, y0, zt), p(x, y1, zt), p(xo, y1, zt), p(xo, y0, zt));
-  face(p(x, y0, z0), p(x, y0, zt), p(xo, y0, zt), p(xo, y0, z0 + lift));
-  face(p(x, y1, z1), p(xo, y1, z1 + lift), p(xo, y1, zt), p(x, y1, zt));
-  face(p(x, y0, z0), p(x, y1, z1), p(x, y1, zt), p(x, y0, zt));
-  face(p(xo, y0, z0 + lift), p(xo, y0, zt), p(xo, y1, zt), p(xo, y1, z1 + lift));
+/** The slot's dark pocket, whose walls rise from the hole's own rim, and the end of the spring bar in it. */
+function slotInside(sg, rim, out) {
+  const { x, y0, y1, deep } = SLOT, xo = JUB.widthLug / 2 - EDGE / 2, z0 = floor(y0), z1 = floor(y1), zt = Math.max(z0, z1) + deep, t = [];
+  const top = rim.map(q => [q[0], q[1], zt]);
+  rim.forEach((q, i) => { const k = (i + 1) % rim.length; quad(t, rim[k], q, top[i], top[k]); if (i > 1) t.push(top[0], top[i], top[i - 1]); });
   out.dark.push(flat(t, INK));
   const y = (y0 + y1) / 2, z = (z0 + z1) / 2 + 0.5;
   for (const [r, a, b] of [[SLOT.barR, x - 0.1, xo], [SLOT.collarR, 9.0, 9.35]]) {
@@ -369,8 +372,7 @@ function endLink(E) {
     bar(i, wide ? E.wide : E.narrow, greys[i % 2], () => r.x0, () => r.x1, wide ? [21, JUB.endRound[1] + R, -2] : [19, BETWEEN[1] + R, -4], out, down, wide ? [18.4, 1.2] : null);
     if (i === 0 || i === 4) {
       const skin = out.brushed[before];
-      cutSlot(skin, skin.attributes.position.count / (E.wide.length + 1), i ? 1 : -1);
-      slotInside(i ? 1 : -1, out);
+      slotInside(i ? 1 : -1, cutSlot(skin, skin.attributes.position.count / (E.wide.length + 1), i ? 1 : -1), out);
     }
   });
   const p0 = firstPin(), w = JUB.widthLug / 2;
@@ -430,8 +432,8 @@ export function copyOf(m, more = {}) {
 
 // ---------------------------------------------------------------------------------------------------------------
 
-/** loop: another solved loop in place of solveJubilee()'s, for laying the bracelet over a picture. */
-export function buildJubilee({ M, F, renderer, report, loop = null } = {}) {
+/** model: the version worn, for its metal. loop: another solved loop in place of solveJubilee()'s, for laying the bracelet over a picture. */
+export function buildJubilee({ M, F, renderer, report, model, loop = null } = {}) {
   const band = loop || solveJubilee(), { halves } = band, failures = [...(band.failures || [])];
   const E = endProfiles(), all = { brushed: [], side: [], 'inner 12': [], 'inner 6': [], under: [], dark: [] };
 
@@ -450,10 +452,10 @@ export function buildJubilee({ M, F, renderer, report, loop = null } = {}) {
   if (halfWidth(P / 2 - R) > D.lugGap / 2 + 0.3 || halfWidth(1.5 * P - R) > D.lugGap / 2 - 0.05) failures.push('the first link is too wide for the lugs');
 
   halves.forEach((L, h) => {
-    const turn = new THREE.Matrix4().makeRotationZ(h * Math.PI), N = L.heading.length;
+    const turn = new THREE.Matrix4().makeRotationZ(h * Math.PI);
     const put = (made, m) => { for (const [key, list] of Object.entries(made)) for (const g of list) all[key === 'inner' ? `inner ${h ? 6 : 12}` : key].push(g.applyMatrix4(m)); };
     put(endLink(E), turn);
-    L.heading.forEach((head, k) => put(segment(k, k % 2 === 1 && k >= N - 2 * LOOSE[h]),
+    L.heading.forEach((head, k) => put(segment(k, k % 2 === 1 && k >= pinsOf(h) - 2 * LOOSE[h]),
       turn.clone().multiply(new THREE.Matrix4().makeTranslation(0, L.pins[k][0], L.pins[k][1])).multiply(new THREE.Matrix4().makeRotationX(head))));
   });
 
@@ -470,6 +472,9 @@ export function buildJubilee({ M, F, renderer, report, loop = null } = {}) {
     inner = rooms.map(r => copyOf(F.linkTop, r ? { envMap: r.texture } : {}));
     under = copyOf(M.brushedAO);            // toward the wrist the inner rows are brushed, in their own metal [S]
     under.color.multiply(F.linkTop.color);
+    // Gold is a curve in the shader, not a colour: finish.js puts it on whatever stands in linkTop's place. Its other copies go unused.
+    const G = inMetal(Object.assign(Object.create(F), { linkTop: under }), model?.material);
+    if (G.linkTop !== under) { made.push(under, ...G.made.filter(m => m !== G.linkTop)); under = G.linkTop; }
     made.push(...inner, under);
   }
   const dark = new THREE.MeshStandardMaterial({ color: 0x585858, metalness: 0, roughness: 0.95, envMapIntensity: 0.25, vertexColors: true });

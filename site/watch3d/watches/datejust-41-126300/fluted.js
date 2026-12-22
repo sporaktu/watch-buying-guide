@@ -72,7 +72,7 @@ export function flutedGeometry() {
 }
 
 export async function buildFluted({ F, report }) {
-  const group = new THREE.Group(), ring = new THREE.Mesh(flutedGeometry(), F.bezel);
+  const group = new THREE.Group(), ring = new THREE.Mesh(flutedGeometry(), F.flutes);
   ring.name = 'bezel, fluted ring';
   ring.castShadow = ring.receiveShadow = true;
   group.add(ring);

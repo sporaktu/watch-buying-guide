@@ -1,10 +1,11 @@
 // The three hands and the cap. Hour and minute hands are white-gold roofs, tapering from tail to square tip, each with a
-// lume strip let into the ridge; the seconds hand is a slim roofed needle with a broader bar tail. Every hand is drawn
+// lume strip let into the ridge (plain roofs on the Roman and diamond dials); the seconds hand is a slim roofed needle with a broader bar tail. Every hand is drawn
 // pointing at 12 (+Y), its ridge at the height dims.js gives, and is turned about Z only. Shapes are read off the maker's
 // front picture (45.81 px a mm), scanned across each hand turned upright.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
+import { faceOf } from './faces.js';
 
 const BEAT = 8;                          // steps a second, 28,800 an hour
 const SLOPE = Math.tan(13 * DEG);        // fall of each roof face; finish.js tells the faces apart by this lean
@@ -98,8 +99,8 @@ const turned = (pts, segs = 48) => lathe(pts.slice(1).map((p, i) => [pts[i], p])
 /** A flat hub with a chamfered rim. */
 const disc = (r, z0, z1) => turned([[0, z0], [r - BEVEL, z0], [r, z0 + BEVEL], [r, z1 - BEVEL], [r - BEVEL, z1], [0, z1]]);
 
-export async function buildHands({ F, report }) {
-  const group = new THREE.Group();
+export async function buildHands({ F, report, model }) {
+  const group = new THREE.Group(), lumed = faceOf(model).lume;
   group.name = 'hands';
   const mesh = (to, geo, mat, name) => {
     const m = new THREE.Mesh(geo, mat);
@@ -114,8 +115,8 @@ export async function buildHands({ F, report }) {
 
   for (const [g, s] of [[hour, HOUR], [minute, MINUTE]]) {
     const pts = [[-s.tail, s.ends[0]], [s.tip, s.ends[1]]];
-    mesh(g, blade(pts, s.z, s.thick, s.lume), F.hand, `${g.name} hand`);
-    mesh(g, strip(s), F.lume, `${g.name} lume`);
+    mesh(g, blade(pts, s.z, s.thick, lumed ? s.lume : null), F.hand, `${g.name} hand`);
+    if (lumed) mesh(g, strip(s), F.lume, `${g.name} lume`);
     mesh(g, disc(s.hub, s.z - s.thick - 0.01, s.z + HUB_OVER), hubs, `${g.name} hub`);
   }
   mesh(seconds, blade(NEEDLE, SECONDS.z, SECONDS.thick), F.hand, 'seconds hand');
