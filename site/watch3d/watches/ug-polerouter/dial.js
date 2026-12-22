@@ -126,6 +126,8 @@ function facets() {
   const quad = (a, b, c, d) => { tri(a, b, c); tri(a, c, d); };
   return {
     tri, quad,
+    /** A face whose two ends, a b and c d, have normals of their own, so that it reads as slightly crowned. */
+    crowned(a, b, c, d, ab, cd) { for (const [p, n] of [[a, ab], [b, ab], [c, cd], [a, ab], [c, cd], [d, cd]]) { const l = Math.hypot(...n); P.push(...p); N.push(n[0] / l, n[1] / l, n[2] / l); U.push(p[0], p[1]); } },
     /** The band between two closed loops of equal length, both anticlockwise from above: from the lower or outer one to the other. */
     band: (A, B) => A.forEach((a, i) => { const j = (i + 1) % A.length; quad(a, A[j], B[j], B[i]); }),
     geometry() {
@@ -209,7 +211,9 @@ const PAIR_DEG = 3.56, PAIR_W = 1.34;     // NOT IN DIMS: [R] F: the pair at 12,
 const UNDER_FRAME = [7.8, 14.56];         // the ring's opening for the date, degrees off 3 and outer radius: both under the frame's flat rim
 // NOT IN DIMS: [R] C and F agree: the band round the date frame reads 31 to 45 where the ring reads 205, and is this wide above,
 // below and outside the frame. A stated trick: it is painted on the ring, which runs on under the frame without a gap.
-const FRAME_SHADE = [0.22, 0.14, 0.33];
+const FRAME_SHADE = [0.22, 0.14, 0.31];
+// NOT IN DIMS: [R] C and F: the ribs stop this far short of a marker, which stands in a plain slot: 150 beside it, then 55.
+const SLOT = 0.3;
 
 function ring() {
   const P = [], N = [], U = [], R = [], I = [];
@@ -241,7 +245,11 @@ function marker(m, deg, w0, w1) {
   const loop = (side, a, b, over) => [[-half(a) + side, a], [half(a) - side, a], [half(b) - side, b], [-half(b) + side, b]]
     .map(([x, r]) => [x * c + r * s, -x * s + r * c, ringZ(r) + over]);
   const foot = loop(0, r0, r1, -0.12), edge = loop(0, r0, r1, MARK_H - FALL), top = loop(SIDE, r0 + IN, r1 - OUT, MARK_H);
-  m.band(foot, edge); m.band(edge, top); m.quad(...top);
+  m.band(foot, edge); m.band(edge, top);
+  // NOT IN DIMS: [R] F: every top runs evenly from about 235 at one end to 195 at the other, so it is a little crowned along its length
+  const at = (i, j, f) => top[i].map((v, k) => v + (top[j][k] - v) * f), n = 6;
+  const up = (f) => { const l = RING_SLOPE - Math.tan(5.6 * DEG) * (2 * f - 1); return [-l * s, -l * c, 1]; };
+  for (let i = 0; i < n; i++) m.crowned(at(0, 3, i / n), at(1, 2, i / n), at(1, 2, (i + 1) / n), at(0, 3, (i + 1) / n), up(i / n), up((i + 1) / n));
 }
 const MARK_HOURS = [1, 2, 4, 5, 6, 7, 8, 9, 10, 11];
 function markers() {
@@ -323,24 +331,33 @@ function paintDate(c, day) {
 // worked out in the shader and not made into textures, for three.js softens those until the dark between the lamps is gone.
 const ROOMS = /* glsl */`
   vec3 mirrored( vec3 n, vec3 toEye ) { return ( vec4( reflect( - toEye, n ), 0.0 ) * viewMatrix ).xyz; }
-  // A lamp above, a little toward 11, and a weaker one low down, with dark between: a groove lying across the way to a lamp
-  // lights up. The figures are fitted to F, 9 radii and 48 clock angles; the outer lights only keep the tipped dial from going dark.
+  // A lamp above and a weaker one low down, with dark between: a groove lying across the way to a lamp lights up. The figures are
+  // fitted to F, 9 radii and 48 clock angles; the outer lights only keep the tipped dial from going dark.
   float discRoom( vec3 d ) {
-    float u = d.y * 0.993 - d.x * 0.116, w = d.x * 0.993 + d.y * 0.116;
-    float up = smoothstep( 0.124, 0.381, u ) * ( 1.0 - smoothstep( 0.531, 0.788, u ) );
-    float low = smoothstep( 0.35, 0.51, - u ) * ( 1.0 - smoothstep( 0.53, 0.69, - u ) );
-    float lamps = ( 3.0 * up + 1.3 * low ) * ( 1.0 - 0.695 * smoothstep( 0.159, 0.509, abs( w ) ) );
+    float u = d.y * 0.995 + d.x * 0.100, w = d.x * 0.995 - d.y * 0.100;
+    float up = smoothstep( 0.300, 0.580, u ) * ( 1.0 - smoothstep( 0.730, 1.010, u ) );
+    float low = smoothstep( 0.342, 0.502, - u ) * ( 1.0 - smoothstep( 0.522, 0.682, - u ) );
+    float lamps = ( 6.0 * up + 1.3 * low ) * ( 1.0 - 0.547 * smoothstep( 0.097, 0.447, abs( w ) ) );
     float outer = 0.8 * smoothstep( 0.78, 0.98, abs( u ) ) + 0.6 * smoothstep( 0.5, 0.85, abs( w ) ) * ( 1.0 - 0.5 * smoothstep( 0.3, 0.7, abs( u ) ) );
-    return 0.031 + ( lamps + outer ) * smoothstep( - 0.35, 0.1, d.z );
+    return 0.020 + ( lamps + outer ) * smoothstep( - 0.35, 0.1, d.z );
   }
-  // What the less even scratches of the sunray quarters gather from all round.
-  float discHaze( vec3 d ) { return 0.1 + 0.6 * smoothstep( - 0.26, 0.24, d.y + 0.5 * d.x ); }
+  // What the less even scratches of the sunray quarters gather from all round, with a glow where the rim leans up toward 11.
+  float discHaze( vec3 d ) { return 0.1 + 0.6 * smoothstep( - 0.293, 0.207, d.y + 0.5 * d.x ) + 1.533 * smoothstep( 0.07, 0.23, 0.819 * d.y - 0.574 * d.x ); }
   // The ribs lie across the light at 3 and 9 and along it at 12 and 6. Fitted to F's light and dark in twelve places round the ring.
   float ringRoom( vec3 d ) {
     float a = d.x * d.x - d.y * d.y;
-    float top = mix( 0.313, 1.350, smoothstep( - 0.100, 0.100, a ) ), flank = mix( 1.200, 0.380, smoothstep( - 0.178, 0.178, a ) );
-    return mix( flank, top, smoothstep( 0.45, 0.86, d.z ) ) * mix( 0.45, 1.0, smoothstep( - 0.3, 0.35, d.z ) ) * ( 1.0 - 0.052 * d.x + 0.136 * d.y );
-  }`;
+    float top = mix( 0.475, 1.700, smoothstep( - 0.100, 0.100, a ) ), flank = mix( 1.152, 0.294, smoothstep( - 0.173, 0.173, a ) );
+    return mix( flank, top, smoothstep( 0.45, 0.86, d.z ) ) * mix( 0.45, 1.0, smoothstep( - 0.3, 0.35, d.z ) ) * ( 1.0 - 0.103 * d.x + 0.254 * d.y );
+  }
+  // The markers' polish. On F every slope that looks up is white, every one that looks sideways or a little down is black, and
+  // straight down is pale; the line between lies lower for the markers near 12, for the lamp stood close. y is the place, mm.
+  float markerRoom( vec3 d, float y ) {
+    float line = - 0.063 - 0.031 * y, slope = mix( 0.035, 1.3, smoothstep( line - 0.22, line + 0.22, d.y ) ) + 0.5 * smoothstep( 0.8, 0.95, - d.y );
+    float lean = min( length( d.xy ) - 0.34, 0.3 ), top = 0.739 + 0.582 * lean + dot( d.xy, vec2( - 0.905, 0.425 ) ) * ( 0.227 - 2.549 * lean );
+    return mix( slope, max( top, 0.12 ), smoothstep( 0.1, 0.5, d.z ) );
+  }
+  // The date frame is satin: soft light from above. F and C read 110 on its upper wall, 201 on the lower, 119 and 159 left and right.
+  float frameRoom( vec3 d ) { return mix( max( 0.35 + 0.42 * d.y - 0.16 * d.x, 0.08 ), 0.78 + 0.1 * d.y, smoothstep( 0.2, 0.7, d.z ) ); }`;
 
 /** Runs `more` after whatever a material already does to its shader. `key` names the change. */
 function addShader(m, key, more) {
@@ -371,12 +388,12 @@ function blue(kind, base, { measures, haze }) {
         float fan = 0.0, all = 0.0;
         for ( int i = - 4; i <= 4; i ++ ) {
           float t = float( i ) / 4.0, w = exp( - 2.25 * t * t );
-          fan += w * discRoom( mirrored( normalize( geometryNormal + material.anisotropyT * t * 0.301 ), geometryViewDir ) );
+          fan += w * discRoom( mirrored( normalize( geometryNormal + material.anisotropyT * t * 0.379 ), geometryViewDir ) );
           all += w;
         }
         float seen = mix( fan / all, discHaze( mirrored( geometryNormal, geometryViewDir ) ), ${haze.toFixed(3)} );
         iblIrradiance = irradiance = vec3( 0.0 );        // light from all round would lift every quarter alike and hide the brushing
-        radiance = vec3( 0.95 * ( 1.0 - exp( - seen / 0.72 ) ) * envMapIntensity );     // a film's shoulder: facing a lamp the blue stays blue
+        radiance = vec3( 1.4 * ( 1.0 - exp( - seen / 1.351 ) ) * envMapIntensity );     // a film's shoulder: facing a lamp the blue stays blue
         ${KEY_SHADOW.replace('SHADED', '0.4')}
       }`);
   });
@@ -399,20 +416,36 @@ function ribbed(base) {
         float got = 0.0;
         for ( int i = 0; i < 8; i ++ ) {
           float f = fract( turn * n + foot * ( ( float( i ) + 0.5 ) / 8.0 - 0.5 ) ) * 2.0 - 1.0;      // 0 on a rib's crest, 1 in the groove
-          float open = 1.0 - 0.502 * smoothstep( 0.6, 1.0, abs( f ) );                               // little light reaches the groove
-          got += ringRoom( mirrored( normalize( geometryNormal + way * ( vRib * 1.352 * f * abs( f ) ) ), geometryViewDir ) ) * mix( 1.0, open, vRib );
+          float open = 1.0 - 0.591 * smoothstep( 0.6, 1.0, abs( f ) );                               // little light reaches the groove
+          got += ringRoom( mirrored( normalize( geometryNormal + way * ( vRib * 1.800 * f * abs( f ) ) ), geometryViewDir ) ) * mix( 1.0, open, vRib );
         }
         iblIrradiance = irradiance = vec3( 0.0 );
         radiance = vec3( got / 8.0 * envMapIntensity );
         reflectedLight.directSpecular = vec3( 0.0 );       // the lamps are in the room already; their own glint takes the ring for smooth and bleaches it
-        // the narrow shade along the feet of the markers and the date frame
+        // the plain slot each marker stands in
         float deg = degrees( turn ), off = abs( mod( deg + 15.0, 30.0 ) - 15.0 );
         float gap = abs( deg ) < 15.0 ? abs( off - ${PAIR_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r - ${(PAIR_W / 2).toFixed(3)} : ( off - ${MARK_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r;
-        if ( abs( deg - 90.0 ) > 15.0 && r > ${(D.markerR0 + 0.06).toFixed(3)} && r < ${(D.markerR1 + 0.1).toFixed(3)} ) radiance *= 0.45 + 0.55 * smoothstep( 0.0, 0.16, gap );
+float mm = length( fwidth( vRibP ) ) * 0.7071;
+        if ( abs( deg - 90.0 ) > 15.0 && r > ${(RIB_R - 0.03).toFixed(3)} && r < ${(D.markerR1 + 0.1).toFixed(3)} ) radiance = mix( vec3( mix( 0.3, 0.045, smoothstep( 0.1, 0.17, gap ) ) * envMapIntensity ), radiance, smoothstep( ${(SLOT - 0.03).toFixed(3)} - 0.5 * mm, ${(SLOT + 0.03).toFixed(3)} + 0.5 * mm, gap ) );
         // the deep shade round the date frame: how far out of it, over the shade's width above, below and outside
-        float side = deg - 90.0, clear = max( ( abs( side ) - ${D_FRAME_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r / ( side < 0.0 ? ${FRAME_SHADE[0].toFixed(3)} : ${FRAME_SHADE[1].toFixed(3)} ), ( r - ${FRAME_R1.toFixed(3)} ) / ${FRAME_SHADE[2].toFixed(3)} );
-        radiance *= mix( 0.05, 1.0, smoothstep( 0.5, 1.0, clear ) );
+        // the two ways are taken together, which rounds the shade's corners as on C
+        float side = deg - 90.0;
+        float clear = length( max( vec2( ( abs( side ) - ${D_FRAME_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r / ( side < 0.0 ? ${FRAME_SHADE[0].toFixed(3)} : ${FRAME_SHADE[1].toFixed(3)} ), ( r - ${FRAME_R1.toFixed(3)} ) / ${FRAME_SHADE[2].toFixed(3)} ), 0.0 ) );
+        radiance *= mix( 0.08, 1.0, smoothstep( 0.3, 1.05, clear ) );
         ${KEY_SHADOW.replace('SHADED', '0.55')}
+      }`);
+  });
+}
+
+/** A copy of a finish that mirrors one of the rooms above; `room` is written in the shader's language. */
+function facing(base, key, room) {
+  return addShader(copyOf(base), key, (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = position.y;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vUp;\n${ROOMS}`).replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      {
+        vec3 d = mirrored( geometryNormal, geometryViewDir );
+        iblIrradiance = irradiance = vec3( 0.0 );
+        radiance = vec3( ${room} * envMapIntensity );
       }`);
   });
 }
@@ -439,8 +472,8 @@ export function buildDial({ M, F, renderer, report }) {
     return o;
   };
   // Each quarter is brushed on its own, and the two sunray ones not equally even: the one from 3 to 6 is the hazier [R] F.
-  const circled = keep(blue('grain', F.ring, { measures: [0.05, 0, 0, 0], haze: 0 }));
-  const sunray = [0.32, 0.75].map(haze => keep(blue('sunburst', F.ring, { measures: [700, 0, 0, 0], haze })));
+  const circled = keep(blue('grain', F.ring, { measures: [0.05, 0, 0, 0], haze: 0.031 }));
+  const sunray = [0.395, 0.75].map(haze => keep(blue('sunburst', F.ring, { measures: [700, 0, 0, 0], haze })));
   for (let q = 0; q < 4; q++) quarter(q).forEach(g => add(g, CIRCLED.includes(q) ? circled : sunray[q === 1 || q === 2 ? 1 : 0], `disc quarter ${q + 1}`));
 
   const print = keep(new THREE.CanvasTexture(paintPrint(Math.min(4096, renderer.capabilities.maxTextureSize))));
@@ -455,9 +488,9 @@ export function buildDial({ M, F, renderer, report }) {
   // the shadow map is too coarse for faces this small, so they throw a shadow and take none
   add(emblem(), F.applied, 'emblem', { cast: true, receive: false });
   add(ring(), keep(ribbed(F.ring)), 'ribbed ring');
-  add(markers(), F.applied, 'markers', { cast: true, receive: false });
+  add(markers(), keep(facing(F.applied, 'markers', 'markerRoom( d, vUp )')), 'markers', { cast: true, receive: false });
 
-  const satin = keep(copyOf(F.applied));
+  const satin = keep(facing(F.applied, 'date frame', 'frameRoom( d )'));
   satin.roughness = 0.24;                 // P: the frame is finely frosted, not a mirror
   add(dateFrame(), satin, 'date frame', { cast: true, receive: false });
   const page = document.createElement('canvas');

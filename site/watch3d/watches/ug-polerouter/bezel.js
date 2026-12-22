@@ -6,7 +6,9 @@
 //
 // A STATED TRICK: on the maker's front picture (F) the band and the bevel do not follow the face's light and dark. They mirror the
 // case and the crystal, which no room holds. So they carry greys by clock angle, read off F every ten degrees, over F.caseAO.
-// The rim of the crystal is a tint done the same way: glass that only adds light cannot show the darker ring F has there.
+// The crystal's edge is a tint done the same way: glass that only adds light cannot show the darker band F has there, where the
+// sloped edge shows the ribbed ring and the hour markers a second time. That second ring is drawn faint, over the upper half only,
+// and fades out when the watch is tipped.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, TAU, lathe, merge } from '../../kit/geo.js';
 import { D } from './dims.js';
@@ -19,13 +21,17 @@ const BEVEL_Z = 5.95;             // [E] foot of the inner bevel
 const FOOT_Z = 5.1, BACK_R = 16.85;
 const UNDER_SAG = 0.5;            // [E] how far the crystal's underside falls from its middle to its rim
 const RIM_ROUND = 0.12;           // [E] the round on the crystal's upper edge
+// NOT IN DIMS: the dome ends at radius 15.8 in a small polished edge, F's thin bright line at 15.7 to 15.9 [R]. From there the glass
+// slopes down to its rim; dims.js has no height for this edge [E].
+const EDGE_R = 15.8, EDGE_Z = 6.9, EDGE_ROUND = 0.4;
 
-// Greys on F, 0 to 255, every ten degrees clockwise from 12 [R]: radii 18.65 to 18.85, 16.8 to 16.95, 16.5 to 16.65, 16.4 and 16.0 to 16.25.
+// Greys on F, 0 to 255, every ten degrees clockwise from 12 [R]. The bezel's band and bevel: radii 18.65 to 18.85 and 16.8 to 16.95.
 const BAND = [186, 189, 198, 206, 213, 214, 200, 157, 144, 127, 199, 191, 177, 183, 193, 198, 190, 196, 178, 153, 154, 152, 154, 150, 143, 161, 189, 156, 70, 196, 205, 200, 190, 184, 178, 177];
 const BEVEL = [159, 153, 155, 149, 145, 135, 131, 121, 121, 117, 121, 133, 131, 122, 106, 144, 138, 143, 159, 163, 161, 159, 185, 158, 137, 114, 115, 118, 126, 133, 140, 152, 152, 165, 164, 154];
-const RIM = [111, 102, 117, 144, 161, 153, 142, 149, 148, 158, 162, 168, 168, 170, 169, 175, 182, 184, 184, 178, 177, 182, 185, 197, 209, 208, 180, 120, 114, 67, 96, 104, 156, 165, 156, 127];
-const LINE = [224, 239, 208, 209, 152, 133, 181, 125, 125, 179, 167, 196, 208, 210, 225, 211, 191, 190, 188, 205, 216, 230, 233, 233, 226, 208, 157, 143, 132, 80, 174, 72, 116, 140, 211, 217];
-const BENT = [92, 84, 88, 134, 97, 136, 181, 122, 130, 157, 139, 194, 217, 222, 237, 231, 231, 228, 227, 226, 226, 224, 222, 216, 211, 185, 153, 123, 131, 87, 179, 90, 135, 158, 90, 88];
+// The crystal: its polished edge (15.7 to 15.9), the slope outside it (16.05 to 16.35, read between the hours) and its rim (16.5 to 16.7).
+const LINE = [242, 244, 242, 240, 250, 245, 223, 212, 191, 181, 185, 195, 201, 208, 215, 219, 224, 224, 221, 225, 217, 199, 192, 184, 182, 165, 159, 159, 173, 206, 204, 218, 238, 233, 239, 238];
+const SLOPE = [97, 91, 96, 104, 113, 119, 123, 128, 140, 149, 158, 190, 207, 223, 237, 234, 230, 228, 227, 226, 227, 225, 222, 217, 202, 187, 155, 145, 135, 128, 126, 124, 126, 119, 111, 103];
+const RIM = [165, 170, 171, 166, 160, 134, 131, 127, 143, 155, 166, 171, 173, 175, 169, 174, 179, 180, 178, 176, 178, 188, 199, 215, 211, 207, 163, 135, 107, 93, 89, 86, 110, 131, 153, 161];
 
 const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const linear = (tone) => { const s = tone / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
@@ -87,33 +93,44 @@ function bezelRows() {
   };
 }
 
-// --- the crystal: two shallow domes, parts of true spheres -------------------------------------------------------------------
-const sphere = (sag) => (D.glassR ** 2 + sag ** 2) / (2 * sag);
-const OUT_R = sphere(D.glassTop - D.glassEdgeZ), IN_R = sphere(UNDER_SAG);
-const over = (r) => D.glassTop - OUT_R + Math.sqrt(OUT_R ** 2 - r * r);
+// --- the crystal: two shallow domes, parts of true spheres, and a sloped edge -------------------------------------------------
+const sphere = (r, sag) => (r ** 2 + sag ** 2) / (2 * sag);
+const OUT_R = sphere(EDGE_R, D.glassTop - EDGE_Z), IN_R = sphere(D.glassR, UNDER_SAG);
+const FALL = (EDGE_Z - D.glassEdgeZ) / (D.glassR - EDGE_R), FALL_LEAN = Math.atan(FALL) / DEG;
+/** Height of the crystal's upper face at radius r, its small rounds left out. */
+const over = (r) => r < EDGE_R ? D.glassTop - OUT_R + Math.sqrt(OUT_R ** 2 - r * r) : EDGE_Z - FALL * (r - EDGE_R);
 /** Height of the crystal's underside at radius r. */
 export const crystalUnder = (r) => D.glassUnder - IN_R + Math.sqrt(IN_R ** 2 - r * r);
 
-/** The rim's tint, laid over what is behind it, and a silhouette that shows only where the dome is seen nearly edge-on. */
+/** The edge's tint, laid over what is behind it, and a silhouette that shows only where the dome is seen nearly edge-on. */
 function tintMaterial() {
   return new THREE.ShaderMaterial({
-    name: 'crystal rim', uniforms: { lamp: { value: new THREE.Color(1, 1, 1) } },     // the night view turns this down
-    vertexShader: `attribute vec2 tone; varying vec2 vTone; varying vec3 vN; varying vec3 vEye;
-      void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vTone = tone; vN = normalMatrix * normal; vEye = - p.xyz; gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `uniform vec3 lamp; varying vec2 vTone; varying vec3 vN; varying vec3 vEye;
+    name: 'crystal edge', uniforms: { lamp: { value: new THREE.Color(1, 1, 1) } },     // the night view turns this down
+    vertexShader: `attribute vec3 tone; varying vec3 vTone; varying vec3 vN; varying vec3 vEye; varying vec2 vAt;
+      void main() { vec4 p = modelViewMatrix * vec4( position, 1.0 ); vTone = tone; vAt = position.xy; vN = normalMatrix * normal; vEye = - p.xyz; gl_Position = projectionMatrix * p; }`,
+    fragmentShader: `uniform vec3 lamp; varying vec3 vTone; varying vec3 vN; varying vec3 vEye; varying vec2 vAt;
       void main() {
-        float edge = pow( 1.0 - abs( dot( normalize( vN ), normalize( vEye ) ) ), 10.0 );
-        gl_FragColor = vec4( vTone.x * lamp, mix( vTone.y * ( gl_FrontFacing ? 1.0 : 0.4 ), 1.0, 0.4 * edge ) );
+        vec3 eye = normalize( vEye );
+        float edge = pow( 1.0 - abs( dot( normalize( vN ), eye ) ), 10.0 ), light = vTone.x;
+        // the ring seen a second time in the slope: its ribs and hour markers, from about 4 round by 12 to 8, seen from the front only
+        float square = smoothstep( 0.9, 0.98, ( vec4( eye, 0.0 ) * viewMatrix ).z );
+        float deg = degrees( atan( vAt.x, vAt.y ) ), second = vTone.z * square * smoothstep( - 0.42, 0.0, vAt.y / max( 1e-3, length( vAt ) ) );
+        float turn = deg * ${(D.ribs / 360).toFixed(5)}, off = abs( mod( deg + 15.0, 30.0 ) - 15.0 );
+        light *= 1.0 - 0.15 * second * cos( ${TAU.toFixed(5)} * turn ) * ( 1.0 - smoothstep( 0.2, 0.42, fwidth( turn ) ) );
+        off = abs( deg ) < 15.0 ? abs( off - 3.6 ) : abs( deg - 90.0 ) < 15.0 ? 9.0 : off;      // a pair at 12, none at 3
+        light = mix( light, max( light, 0.42 ), 0.75 * second * ( 1.0 - smoothstep( 1.5, 3.1, off ) ) );
+        float cover = vTone.y * ( gl_FrontFacing ? 1.0 : 0.4 ) * mix( 1.0, mix( 0.3, 1.0, square ), step( 1e-3, vTone.z ) );
+        gl_FragColor = vec4( light * lamp, mix( cover, 1.0, 0.4 * edge ) );
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
   });
 }
-/** rows of [r, z, light, cover] as one smooth face; light may be a function of the angle round. */
+/** rows of [r, z, light, cover, share of the second ring] as one smooth face; light may be a function of the angle round. */
 function tint(rows, segs = 192) {
   const g = lathe([rows.map(([r, z]) => [r, z])], { segs }), t = [];
-  for (const [, , light, cover] of rows) for (let j = 0; j <= segs; j++) t.push(typeof light === 'function' ? light(TAU * j / segs) : light, cover);
-  g.setAttribute('tone', new THREE.Float32BufferAttribute(t, 2));
+  for (const [, , light, cover, second = 0] of rows) for (let j = 0; j <= segs; j++) t.push(typeof light === 'function' ? light(TAU * j / segs) : light, cover, second);
+  g.setAttribute('tone', new THREE.Float32BufferAttribute(t, 3));
   return g;
 }
 
@@ -143,18 +160,19 @@ function emblem() {
 }
 
 function crystal(F, own) {
-  const R = D.glassR, lean = (r) => Math.asin(r / OUT_R) / DEG, rings = [16, 15, 13, 11, 9, 7, 5, 3, 1.5, 0];
-  const corner = round([R, D.glassEdgeZ], 90, lean(R), RIM_ROUND, 5);
-  const outer = turned([[R, crystalUnder(R), 90], ...corner, ...rings.map(r => [r, over(r), lean(r)])], 160);
-  const inner = turned([...rings].reverse().concat(R).map(r => [r, crystalUnder(r), 180 + Math.asin(r / IN_R) / DEG]), 128);
-  const u = 0.02, top = (r) => over(r) - u, of = (table) => (t) => lightAt(table, t);
+  const R = D.glassR, lean = (r) => Math.asin(r / OUT_R) / DEG, rings = [15.5, 14.5, 13, 11, 9, 7, 5, 3, 1.5, 0];
+  const outer = turned([[R, crystalUnder(R), 90], ...round([R, D.glassEdgeZ], 90, FALL_LEAN, RIM_ROUND, 5), ...round([EDGE_R, EDGE_Z], FALL_LEAN, lean(EDGE_R), EDGE_ROUND, 5),
+    ...rings.map(r => [r, over(r), lean(r)])], 160);
+  const inner = turned([...rings].reverse().concat(16, R).map(r => [r, crystalUnder(r), 180 + Math.asin(r / IN_R) / DEG]), 128);
+  const u = 0.02, top = (r) => over(r) - u, of = (table) => (t) => lightAt(table, t), foot = [R - u, D.glassEdgeZ - RIM_ROUND];
   const rim = merge([
-    tint([[R - u, crystalUnder(R) + u, 0.3, 0.28], [R - u, D.glassEdgeZ - RIM_ROUND, 0.3, 0.28]]),
-    tint([[R - u, D.glassEdgeZ - RIM_ROUND, of(RIM), 0.6], [R - 0.06, top(R) - 0.035, of(RIM), 0.7], [16.46, top(16.46), of(RIM), 0.7]]),
-    tint([[16.46, top(16.46), of(LINE), 0.85], [16.35, top(16.35), of(LINE), 0.85]]),
-    // inside the line F shows the ring and the wall once more, bent by the glass: a band that ends softly
-    tint([[16.35, top(16.35), of(BENT), 0.6], [16.05, top(16.05), of(BENT), 0.55], [15.85, top(15.85), of(BENT), 0]]),
-    tint([15.85, 14, 11, 8, 5, 2.5, 0.01].map(r => [r, top(r), 0.42, 0]), 96),
+    tint([[R - u, crystalUnder(R) + u, 0.3, 0.28], [...foot, 0.3, 0.28]]),
+    tint([[...foot, of(RIM), 0.6], [R - 0.1, top(R - 0.1), of(RIM), 0.65], [16.5, top(16.5), of(RIM), 0.6]]),
+    // the slope, soft at both ends; the second ring fades in from the outside
+    tint([[16.5, top(16.5), of(SLOPE), 0.6, 0.002], [16.36, top(16.36), of(SLOPE), 0.6, 0.8], [16.15, top(16.15), of(SLOPE), 0.6, 1], [15.97, top(15.97), of(SLOPE), 0.6, 1], [15.89, top(15.89), of(SLOPE), 0.6, 0.002]], 288),
+    // the polished edge: a thin bright line that is gone before radius 15.65, where the ring is still seen plainly
+    tint([[15.89, top(15.89), of(LINE), 0.6], [15.84, top(15.84) - 0.01, of(LINE), 0.8], [15.76, top(15.76) - 0.01, of(LINE), 0.8], [15.66, top(15.66), of(LINE), 0]]),
+    tint([15.66, 14, 11, 8, 5, 2.5, 0.01].map(r => [r, top(r), 0.42, 0]), 96),
   ]);
   const mark = F.applied.clone();                   // a dull metal film
   mark.color.set(0xd6d8da); mark.roughness = 0.32;
@@ -165,7 +183,7 @@ function crystal(F, own) {
   add(emblem(), mark, 'crystal emblem', 0);
   const film = tintMaterial();
   own.push(film);
-  add(rim, film, 'crystal rim', 18);
+  add(rim, film, 'crystal edge', 18);
   add(inner, F.glassInner, 'crystal underside', 19);
   add(outer, F.glass, 'crystal', 20);
   return g;

@@ -7,11 +7,12 @@ import * as THREE from '../../vendor/three.module.js';
 import { D } from './dims.js';
 import { round, turned } from './bezel.js';
 
-const LIP_R = 15.5;               // [E] the flat lip runs from the glass out to here...
-const EDGE_Z = -0.4;              // [E] ...and the broad slope from there out to the ring's upright edge
+const LIP_R = 15.7;               // [E] the flat lip runs from the glass out to here...
+const EDGE_Z = -0.9;              // [E] ...and the broad slope from there out to the ring's upright edge
 const BORE = D.backGlassR + 0.07; // the gasket's width beside the glass
-const ROOM_R = D.moveR + 0.1;     // the ring is hollow above this for the movement...
-const ROOM_Z = D.moveZ0 - 0.05;   // ...down to here
+// The rotor sweeps to 15.7 from the middle, behind the ring, with its face at D.moveZ0 (-1.2). So nothing here inside radius 16.25
+// comes nearer to it than ROOM_Z; outside that radius the ring runs up into the case.
+const ROOM_R = 16.25, ROOM_Z = -1.42;
 const TUCK = 0.2;                 // how far it runs up into the case
 const GLASS_Z = D.backZ + 0.06;   // the glass's outer face, a little sunk
 
@@ -21,16 +22,16 @@ export function buildBack({ M, F, report = {} }) {
   const add = (geo, mat, name, order = 0) => { const m = new THREE.Mesh(geo, mat); m.name = name; m.renderOrder = order; m.castShadow = m.receiveShadow = !order; group.add(m); return m; };
   const slope = 180 - Math.atan2(EDGE_Z - D.backZ, D.backRingR - LIP_R) * 180 / Math.PI;
   const ring = add(turned([
-    // inside, from the case down to the movement's room and through to the glass: in shadow
+    // inside, from the case down past the movement and through to the glass: in shadow
     [ROOM_R, TUCK, -90, 0.1], [ROOM_R, ROOM_Z, -90, 0.1], [ROOM_R, ROOM_Z, 0, 0.1], [BORE, ROOM_Z, 0, 0.1], [BORE, ROOM_Z, -90, 0.25], [BORE, D.backZ + 0.12, -90, 0.35],
-    ...round([BORE, D.backZ], -90, -135, 0.02, 1, 0.8).slice(0, 1), [BORE, D.backZ + 0.1, -135, 1], [BORE + 0.1, D.backZ, -135, 1],
+    [BORE, D.backZ + 0.1, -135, 1], [BORE + 0.1, D.backZ, -135, 1],
     [BORE + 0.1, D.backZ, -180, 1], [LIP_R - 0.05, D.backZ, -180, 1],
     ...round([LIP_R, D.backZ], 180, slope, 0.12, 4, 1), ...round([D.backRingR, EDGE_Z], slope, 90, 0.18, 6, 1),
     [D.backRingR, -0.12, 90, 0.55], [D.backRingR, 0, 90, 0.2], [D.backRingR, TUCK, 90, 0.15],
-  ].map(([r, z, a, g]) => [r, z, a, g]), 256), F.backAO, 'back ring');
+  ], 256), F.backAO, 'back ring');
   // Black: the gasket's line round the glass, and a sheet over the slit round the movement so that no light comes through it.
   add(turned([[D.backGlassR - 0.02, D.backZ + 0.12, 180], [BORE + 0.02, D.backZ + 0.12, 180]], 160), M.gasket, 'back gasket');
-  add(turned([[D.moveR - 1, D.moveZ1 + 0.1, 180], [ROOM_R + 0.05, D.moveZ1 + 0.1, 180], [ROOM_R + 0.05, D.moveZ1 + 0.1, -90], [ROOM_R + 0.05, TUCK - 0.05, -90]].map((p, i, l) => l[i]), 96), M.dark, 'dark behind the movement');
+  add(turned([[D.moveR - 1, D.moveZ1 + 0.1, 180], [ROOM_R + 0.05, D.moveZ1 + 0.1, 180], [ROOM_R + 0.05, D.moveZ1 + 0.1, -90], [ROOM_R + 0.05, TUCK - 0.05, -90]], 96), M.dark, 'dark behind the movement');
 
   // The sapphire: both faces, each seen from behind the watch. The inner one is drawn from inside the glass, as the front's is.
   const R = D.backGlassR, inner = turned([[R, D.backGlassZ, 0], [R / 2, D.backGlassZ, 0], [0, D.backGlassZ, 0]], 96);
