@@ -168,12 +168,14 @@ that one is sharpened, so it flatters the small print):
 All on the code as merged with main on 22 December 2026, on the graphics card (RTX 5090), window 1440 x 900 at scale 2, clock
 10:08:30 on 26 November 2026, unless said.
 
-- Strict six views, classic light and display-case light: exit 0, no warnings, no console messages.
+- Strict six views in the classic light, in the display-case light and at night: exit 0, no warnings, no console messages.
 - Front proportions against the maker's picture: all within 1.3% (above). `checkDims` passes, and fails when the thickness is wrong.
 - Loop check: PASS; with 9 segments it fails, as it should.
 - Real pointer events on the page: a press on either side turns the bezel one click, a drag of 60 degrees turns it 10, dragging back
   returns it, a press on the dial leaves it alone. The hands run. Day and date are right over midnight, at a month's end, and at a
   year's end.
+- On the wrist (`&wrist=1`, `&from=above`, `&from=side`, `&night=1`) at 193 mm: the bracelet follows the arm as one smooth band, no
+  warning. Its links underneath are drawn out to meet, as the wrist view does with every bracelet.
 - Console check of the full page, and the flat dial's page: no messages.
 - The GMT-Master II, shot before and after this work: 736,705 triangles and 253 draw calls both times, no warnings.
 - `node tools/data.mjs --check` and `node tools/embeds.mjs --check`: pass.
