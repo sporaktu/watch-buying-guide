@@ -16,10 +16,10 @@ export const axes = [
   ] },
   // swatch: the mean colour of the dial on Rolex's picture
   { id: 'dial', name: 'Dial', choices: [
-    { id: 'slate', name: 'Slate', swatch: '#6a6a6d', phrase: 'slate dial' },
-    { id: 'blue', name: 'Bright blue', swatch: '#1c3f7a', phrase: 'bright blue dial' },
-    { id: 'chocolate', name: 'Chocolate', swatch: '#4a3024', phrase: 'chocolate dial' },
-    { id: 'black', name: 'Black', swatch: '#17171a', phrase: 'black dial' },
+    { id: 'slate', name: 'Slate', swatch: '#656666', phrase: 'slate dial' },
+    { id: 'blue', name: 'Bright blue', swatch: '#13436d', phrase: 'bright blue dial' },
+    { id: 'chocolate', name: 'Chocolate', swatch: '#6e4f3e', phrase: 'chocolate dial' },
+    { id: 'black', name: 'Black', swatch: '#3f4143', phrase: 'black dial' },
   ] },
 ];
 

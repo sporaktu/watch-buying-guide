@@ -50,7 +50,7 @@ export default (size) => {
   const PLATINUM = 0xd6d7d6;       // whiter and greyer than the case steel (0xc9cbce)
   const BLASTED = 0xc8c8c6;        // the blasted ground: a pale, soft grey
   const BLAST_ROUGH = 0.5;
-  const CERAMIC = { ground: 0x17181a, rough: 0.62, top: 0x0b0c0d };   // black Cerachrom: matt, and polished on the scale
+  const CERAMIC = { ground: 0x17181a, rough: 0.62, top: 0x0b0c0d, ior: 2.15 };   // black Cerachrom: matt, and polished on the scale; zirconia sends back 13% of the light that meets it head-on, three times what lacquer does
 
   function part(geo, mat, name, { cast = true, receive = true } = {}) {
     const m = new THREE.Mesh(geo, mat);
@@ -106,7 +106,7 @@ export default (size) => {
     if (kind === 'ceramic') {
       const ground = new THREE.MeshPhysicalMaterial({ color: CERAMIC.ground, metalness: 0, roughness: CERAMIC.rough, ...grain });
       ground.name = 'Cerachrom, matt';
-      const scale = new THREE.MeshPhysicalMaterial({ color: CERAMIC.top, metalness: 0, roughness: 0.16, specularIntensity: 1, clearcoat: 1, clearcoatRoughness: 0.05 });
+      const scale = new THREE.MeshPhysicalMaterial({ color: CERAMIC.top, metalness: 0, roughness: 0.1, ior: CERAMIC.ior });
       scale.name = 'Cerachrom, polished';
       return { polished: F.bezel.polished, polishedAO: F.bezel.polishedAO, scale, blasted: ground };
     }
