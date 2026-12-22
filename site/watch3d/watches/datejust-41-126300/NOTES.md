@@ -95,7 +95,8 @@ what lies under it, hands included, as they pass.
 
 Nothing else glows: not the seconds hand, the coronet, the date or the print, and nothing at all on the Roman and the diamond dials, whose
 hands carry no lume on Rolex's pictures. Half strength, because the kit adds a halo to the glow
-and at full strength the two clip to plain cyan.
+and at full strength the two clip to plain cyan. Gold parts and the champagne dial stay a little more visible at night than steel (about 19 of
+255 against 1): the site's tone curve darkens greys more than colours. They do not glow.
 
 ## Tricks, stated
 
