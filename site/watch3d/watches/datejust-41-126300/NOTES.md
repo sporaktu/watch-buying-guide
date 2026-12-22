@@ -160,6 +160,8 @@ crown reach within 0.5%, tip to tip of the lugs 46.5 mm against 47.0. The fluted
 - All 114 versions, one after another: each shows its own reference, no warning, clean console.
 - A version put on by a change is the same picture as the same one opened from its address, in the display case and at night (four
   versions; the kit's two-strap watches Portugieser and Pelagos 39 too). Seen to fail with the stage's undressed copies switched off.
+- On the wrist (the kit's wrist view), by day and at dusk: a version put on there is the same picture as the same one opened there and
+  then put on, and 27 changes there leave geometries and textures as after three.
 - Six views, strict, at double scale, of 126300-0005 and 126333-0010: no message in the console, no warning, no failed request.
 - `checkDims()` finds nothing and has been seen to fail; the band check passes for both bracelets and has been seen to fail with a wrong
   number of links.
