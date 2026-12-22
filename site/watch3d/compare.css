@@ -122,3 +122,10 @@ html.comparing{overflow:hidden!important}
   .cmp-side{width:290px}
   .cmp-list,.cmp>.watch-opts{top:4px;max-height:calc(100% - 8px)}
 }
+/* Fingers: 44 px, and 16 px in what is typed or chosen, or Safari zooms the page. */
+@media (pointer:coarse){
+  .cmp{touch-action:manipulation}
+  :where(.cmp) button,:where(.cmp) select,.cmp-ctl button,.cmp-ctl select,.cmp-side .cmp-seg button{min-height:44px}
+  .cmp select{font-size:16px}
+  .cmp-range input{height:44px}
+}

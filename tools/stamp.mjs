@@ -7,7 +7,7 @@
 // page is. Each must be there exactly once.
 //
 // It also adds ?v=<version> to the address of every script and style sheet index.html loads, and to every import in
-// js/, so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
+// js/ and of the 3D watches (watch3d/, all of it: a file asked for at two addresses would be loaded twice), so each deploy's files have addresses of their own. Without that, a browser can pair a new index.html with an
 // old script it still holds (Chrome reuses one it fetched for the page before without asking the worker or the
 // server). Pages ignores the ?v=.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
@@ -73,6 +73,27 @@ for (const e of readdirSync(path.join(SITE, 'js'), { recursive: true, withFileTy
   const t = s.replace(/(\b(?:from|import)\s*\(?\s*)(['"])(\.\.?\/[^'"?]+\.js)\2/g, (x, pre, q, url) => (m++, `${pre}${q}${tag(url)}${q}`));
   if (t !== s) writeFileSync(p, t);
 }
+// The 3D watches: the imports between their files, also those with a watch's id in them, compare.css, and the three
+// ways in from the page. Browsers with no worker (many in-app ones) could else pair two deploys' files for ten minutes.
+let w = 0;
+const inside = (s) => s
+  .replace(/(\b(?:from|import)\s*\(?\s*)(['"`])(\.\.?\/[^'"`?]+\.js)\2/g, (x, pre, q, url) => (w++, `${pre}${q}${tag(url)}${q}`))
+  .replace(/(new URL\(')(\.\.?\/[^'?]+\.css)'/g, (x, pre, url) => (w++, `${pre}${tag(url)}'`));
+for (const e of readdirSync(path.join(SITE, 'watch3d'), { recursive: true, withFileTypes: true })) {
+  if (!e.isFile() || !e.name.endsWith('.js')) continue;
+  const p = path.join(e.parentPath, e.name), s = readFileSync(p, 'utf8'), t = inside(s);
+  if (t !== s) writeFileSync(p, t);
+}
+let ways = 0;
+for (const f of ['watch3d.js', 'dials.js', 'js/benchmarks.js']) {
+  const p = path.join(SITE, f), s = readFileSync(p, 'utf8');
+  const t = s.replace(/(\bimport\(\w+ \+ ')(watch3d\/[^'?]+\.js)'/g, (x, pre, url) => (ways++, `${pre}${tag(url)}'`));
+  if (t !== s) writeFileSync(p, t);
+}
+// One way in left without its version would load three.js twice: say so rather than deploy it.
+const left = ['watch3d.js', 'dials.js', 'js/benchmarks.js'].filter((f) => /\bimport\([^)]*watch3d\/[^?)]*\.js['"`]/.test(readFileSync(path.join(SITE, f), 'utf8')));
+if (!ways || left.length) { console.error(`the 3D watches' imports: ${ways} ways in stamped, not in ${left.join(', ') || 'any file'}`); process.exit(1); }
+console.log(`watch3d/: ?v= on ${w} imports, and on ${ways} ways in from the page`);
 // The worker fetches the shell at the same addresses, so what the page has just loaded is only checked, not sent again.
 const list = path.join(SITE, 'data', 'shell.json');
 const shell = JSON.parse(readFileSync(list, 'utf8'));

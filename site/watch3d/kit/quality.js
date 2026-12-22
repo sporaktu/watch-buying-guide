@@ -82,11 +82,38 @@ export function holdTo(renderer, quality) {
   if (quality.texture < c.maxTextureSize) c.maxTextureSize = quality.texture;
 }
 
+/** Halves a watch's data textures (a strap's leather, a brushed back) until they are within the level's size. three.js scales
+ *  pictures but not data. Before the first frame, so that the full size never reaches the graphics card. */
+export function shrinkData(group, quality, shared, texturesOf) {
+  if (quality.texture === Infinity) return;
+  const seen = new Set();
+  group.traverse((o) => { for (const m of [].concat(o.material || [])) for (const t of texturesOf(m)) {
+    if (!t.isDataTexture || shared.has(t) || seen.has(t.source)) continue;
+    seen.add(t.source);
+    let { data, width: w, height: h } = t.image || {};
+    if (!(data instanceof Uint8Array || data instanceof Uint8ClampedArray) || t.mipmaps.length) continue;
+    const n = data.length / (w * h);
+    if (!Number.isInteger(n) || Math.max(w, h) <= quality.texture) continue;
+    while (Math.max(w, h) > quality.texture && w > 1 && h > 1) {   // an odd last row or column is left out
+      const W = w >> 1, H = h >> 1, to = new data.constructor(W * H * n), row = w * n;
+      for (let y = 0, k = 0; y < H; y++) for (let x = 0, i = 2 * y * row; x < W; x++, i += 2 * n) for (let c = 0; c < n; c++, k++) {
+        const j = i + c; to[k] = (data[j] + data[j + n] + data[j + row] + data[j + row + n] + 2) >> 2;
+      }
+      data = to; w = W; h = H;
+    }
+    t.image = { data, width: w, height: h };
+    t.needsUpdate = true;
+  } });
+}
+
 /** Lets go of the pictures a watch's textures were painted from, once they are on the graphics card. A watch that paints one
  *  again later (a date, a display) holds its canvas itself, and it is then found here as before; the others are collected. */
-export function forgetPictures(renderer, group, shared, texturesOf) {
-  const bySource = new Map();
-  group.traverse((o) => { for (const m of [].concat(o.material || [])) for (const t of texturesOf(m)) if (!shared.has(t) && !t.isRenderTargetTexture && !t.isCubeTexture) {
+export function forgetPictures(renderer, group, shared, texturesOf, stays = null) {
+  const bySource = new Map(), kept = new Set();
+  const each = (root, todo) => root.traverse((o) => { for (const m of [].concat(o.material || [])) for (const t of texturesOf(m)) todo(t); });
+  // stays: the parts that may be put on again, whose pictures are kept.
+  if (stays) for (const child of group.children) if (stays.test(child.name)) each(child, (t) => kept.add(t.source));
+  each(group, (t) => { if (!shared.has(t) && !kept.has(t.source) && !t.isRenderTargetTexture && !t.isCubeTexture) {
     if (!bySource.has(t.source)) bySource.set(t.source, new Set());
     bySource.get(t.source).add(t);
   } });

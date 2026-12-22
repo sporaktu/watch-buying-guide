@@ -18,8 +18,8 @@ import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { makeOverlay } from './overlay.js';
-import { makeLamps, makeClock, clearGlass, freeGroup, optionsOf, pixelRatioFor, texturesOf } from './stage.js';
-import { pickQuality, watchOver, holdTo, forgetPictures } from './quality.js';
+import { BAND, makeLamps, makeClock, clearGlass, freeGroup, optionsOf, pixelRatioFor, texturesOf } from './stage.js';
+import { pickQuality, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
 
 export const FAR = 1200;                      // mm from the camera to the point looked at
 const DEPTH = 220;                            // mm drawn in front of that point and behind it
@@ -33,8 +33,7 @@ const TURN_S = 40;                            // seconds for one turn of the slo
 const FLIGHT_S = 0.8;
 const D2R = Math.PI / 180;
 
-/** The parts of a watch that go round the wrist, among its group's children. */
-export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
+export { BAND };
 
 export const VIEWS = {
   hero: { up: 'y', az: 24.6, el: 24.2 },
@@ -182,6 +181,7 @@ export async function makeBench(canvas, options) {
   function refit(seat) {
     seat.ref = seat.sold ? seat.built.model : null;
     seat.strap = seat.straps ? seat.built.strap : null;
+    shrinkData(seat.group, quality, shared, texturesOf);
     seat.group.visible = true;
     seat.group.updateMatrixWorld(true);
     measure(seat);

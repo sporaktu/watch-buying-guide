@@ -12,8 +12,11 @@ import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
 import { readOptions } from './options.js';
 import { makePicker } from './picker.js';
-import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, forgetPictures } from './quality.js';
+import { QUALITY, pickQuality, stepDown, goLightest, watchOver, holdTo, shrinkData, forgetPictures } from './quality.js';
 export { pickQuality, stepDown, goLightest };   // for the page, which decides what to do when a watch fails
+
+/** The parts of a watch that go round the wrist, among its group's children. */
+export const BAND = /^(band|worn)\b|bracelet|clasp|strap|buckle/i;
 export { fullName, makePicker } from './picker.js';   // for the page, which has a picker and a caption of its own
 
 // The reader's zoom limits: the camera's distance in mm from the point it looks at. From the nearest, dial text and a
@@ -1758,6 +1761,7 @@ export async function mount(container, options = {}) {
         discard();
         throw new Error(`watches/${id}/index.js: ${badPress}`);
       }
+      shrinkData(built.group, quality, shared, texturesOf);
       scene.add(built.group);
       if (worn) wrist.fit(built.group);
       light(mod.about.light);
@@ -1805,8 +1809,8 @@ export async function mount(container, options = {}) {
         unload();
         throw Object.assign(new Error('The graphics card ran out of memory while the watch was being built'), { code3d: 'W3' });
       }
-      // Not for a watch that can change its strap or model: the new parts may use a picture again.
-      if (!quality.keep && !current.setStrap && !current.setModel) forgetPictures(renderer, built.group, shared, texturesOf);
+      // Not for a watch that can change its model, whose new parts may use a picture again; nor a strap that can be changed.
+      if (!quality.keep && !current.setModel) forgetPictures(renderer, built.group, shared, texturesOf, current.setStrap ? BAND : null);
       stoppedAt = performance.now();
     }
     function show(id, { strap, model } = {}) {
@@ -1843,6 +1847,7 @@ export async function mount(container, options = {}) {
     function refit(was) {
       keepOut.makeEmpty(); measured = false;   // the strap is a new shape: measure again before the next close approach
       night.adopt(null); if (worn) wrist.fit(was.group);
+      shrinkData(was.group, quality, shared, texturesOf);
       dress(was.group);   // the new strap's materials, by day, then shaded for the level
       renderOnce();   // a frame with the new strap, also when the loop runs, so the counts below are the new strap's
       was.report = account(was.given, was.about.id);
