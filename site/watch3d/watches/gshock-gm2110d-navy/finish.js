@@ -103,6 +103,8 @@ class MirrorSteel extends THREE.MeshPhysicalMaterial {
   customProgramCacheKey() { return 'gm-2110d mirror steel' + this.light; }
 }
 
+const LINES = 2;   // [R] this bracelet's scratches show more than the kit's finest: read off the press close-ups
+
 /** The materials. renderer may be missing (node): then the polished steels mirror the studio like the kit's. */
 export function makeFinish(M, renderer) {
   const F = {}, rooms = renderer ? { case: makeRoom(renderer, LIGHTS.case), band: makeRoom(renderer, LIGHTS.band) } : {};
@@ -120,6 +122,7 @@ export function makeFinish(M, renderer) {
   F.edgeAO = steel(M.polishedAO, 'band');
   F.brushed = M.brushed.clone();              // satin: guards, lug ends, bracelet, clasp cover. uv = mm / BRUSH_TILE, u along the grain
   F.brushedAO = M.brushedAO.clone();
+  for (const m of [F.brushed, F.brushedAO]) m.normalScale.multiplyScalar(LINES);
   F.face = M.brushed.clone();                 // the ring's circular hairline face: u runs round the watch
   F.marker = M.brushed.clone();               // the markers' and the hands' fine lengthwise lines
   F.marker.color.set(0xd6d9da); F.marker.roughness = 0.2;

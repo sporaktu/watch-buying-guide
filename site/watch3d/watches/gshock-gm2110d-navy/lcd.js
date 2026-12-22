@@ -56,17 +56,39 @@ function drawRow(ctx, text, right, scale = 1) {
   }
 }
 
-function drawSeven(ctx, ch, x, { top, w, h, t, gap: g, lean } = SEG) {
-  const m = h / 2, on = SEVEN[ch] ?? '', c = t * 0.9, bot = top - h, mid = top - m;
-  const shapes = {
+/** The outlines of a seven-segment character's parts, a to g, standing at x. */
+function sevenShapes(x, { top, w, h, t, gap: g, lean }) {
+  const m = h / 2, c = t * 0.9, shapes = {
     a: [[g, 0], [w - g, 0], [w - g - c, -t * 0.86], [g + c, -t * 0.86]],
     d: [[g + c, -h + t * 0.86], [w - g - c, -h + t * 0.86], [w - g, -h], [g, -h]],
     g: [[g + t * 0.45, -m], [g + c, -m + t * 0.43], [w - g - c, -m + t * 0.43], [w - g - t * 0.45, -m], [w - g - c, -m - t * 0.43], [g + c, -m - t * 0.43]],
     f: [[0, -g], [0, -m + g * 0.6], [t, -m + g * 0.6 + t * 0.5], [t, -g - c]], b: [[w, -g], [w, -m + g * 0.6], [w - t, -m + g * 0.6 + t * 0.5], [w - t, -g - c]],
     e: [[0, -m - g * 0.6], [0, -h + g], [t, -h + g + c], [t, -m - g * 0.6 - t * 0.5]], c: [[w, -m - g * 0.6], [w, -h + g], [w - t, -h + g + c], [w - t, -m - g * 0.6 - t * 0.5]],
   };
-  for (const s of on) { path(ctx, shapes[s].map(([px, py]) => [x + px + (h + py) * lean, top + py])); ctx.fill(); }
-  return [bot, mid];
+  for (const s in shapes) shapes[s] = shapes[s].map(([px, py]) => [x + px + (h + py) * lean, top + py]);
+  return shapes;
+}
+function drawSeven(ctx, ch, x, o = SEG) {
+  const shapes = sevenShapes(x, o);
+  for (const s of SEVEN[ch] ?? '') { path(ctx, shapes[s]); ctx.fill(); }
+}
+
+/**
+ * The seconds for the flat dial, whose picture is baked once a day: 14 pieces, each with the seconds at which it is dark, as
+ * docs/watch3d-lessons.md asks of a live display. They come from the table the canvas is drawn from, and never show in the 3D watch.
+ */
+function flatSeconds() {
+  const ink = new THREE.MeshBasicMaterial({ color: COL.lcdInk }), out = [];
+  SEG.x.forEach((x, place) => {
+    const shapes = sevenShapes(x, SEG);
+    for (const seg in shapes) {
+      const on = Array.from({ length: 60 }, (_, v) => (SEVEN[String(v).padStart(2, '0')[place]].includes(seg) ? '1' : '0')).join('');
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(shapes[seg].map(p => new THREE.Vector2(...p)))), ink);
+      m.name = `second ${place}${seg}`; m.position.z = D.lcdZ + 0.13; m.visible = false; m.userData.shown = { of: 'second', on };
+      out.push(m);
+    }
+  });
+  return out;
 }
 
 /** Everything that can be dark, for one view of the module. */
@@ -122,13 +144,15 @@ export async function buildLcd({ M, frozen }) {
   layer(segments, D.lcdZ + 0.13, -2).name = 'lcd segments';
 
   let key = null;
+  const seconds = flatSeconds();     // index.js puts them among the hands
   const tick = (date, dt, camera, state) => {
     if (!state || !state.view) return;
+    for (const m of seconds) m.visible = !!state.flat && m.userData.shown.on[date.getSeconds()] === '1';
     ground.emissive.copy(glow).multiplyScalar(0.95 * (state.light || 0));
     if (state.view.key === key) return;
     key = state.view.key;
     drawSegments(s.ctx, state.view);
     segMap.needsUpdate = true;
   };
-  return { group, tick, dispose() { groundMap.dispose(); segMap.dispose(); } };
+  return { group, seconds, tick, dispose() { groundMap.dispose(); segMap.dispose(); } };
 }

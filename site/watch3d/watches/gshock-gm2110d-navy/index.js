@@ -24,8 +24,8 @@
 // A part that fails to load or build is left out and named in report.warnings, so that the others can still be looked at.
 //
 // The still dial (watch3d/flat.js) is one baked picture under turning hands, and is baked again only when the day changes. Its camera
-// is orthographic; then the hands run steadily, the LCD shows the date alone and its seconds stay blank: a stuck number beside live
-// hands would be wrong.
+// is orthographic; then the hands run steadily, the baked LCD shows the date alone, and its seconds are 14 pieces that lcd.js makes and
+// the still dial shows by the clock.
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
@@ -75,6 +75,8 @@ export async function build({ M, renderer, frozen = false }) {
       report.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
     }
   }
+
+  if (built.lcd && built.hands) built.hands.group.add(...built.lcd.seconds);
 
   const module = makeModule({ frozen }), still = makeModule({ frozen: true });
   let clock = new Date();
