@@ -4,7 +4,7 @@
 // a mm, centre 531.7, 619.8). Heights are estimates, judged on P, the press three-quarter picture: no side view exists.
 // Clock angles are degrees clockwise from 12.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, gridGeo, lathe, roundPoly, flatRing } from '../../kit/geo.js';
+import { TAU, DEG, gridGeo, lathe, roundPoly } from '../../kit/geo.js';
 import { mmCanvas, onCircle, polar } from '../../kit/type.js';
 import { finishMaterial } from '../../kit/finishes.js';
 import { D } from './dims.js';
@@ -435,7 +435,7 @@ function ribbed(base) {
         // the plain slot each marker stands in
         float deg = degrees( turn ), off = abs( mod( deg + 15.0, 30.0 ) - 15.0 );
         float gap = abs( deg ) < 15.0 ? abs( off - ${PAIR_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r - ${(PAIR_W / 2).toFixed(3)} : ( off - ${MARK_DEG.toFixed(3)} ) * ${DEG.toFixed(6)} * r;
-float mm = length( fwidth( vRibP ) ) * 0.7071;
+        float mm = length( fwidth( vRibP ) ) * 0.7071;
         if ( abs( deg - 90.0 ) > 15.0 && r > ${(RIB_R - 0.03).toFixed(3)} && r < ${(D.markerR1 + 0.1).toFixed(3)} ) radiance = mix( vec3( mix( 0.3, 0.045, smoothstep( 0.1, 0.17, gap ) ) * envMapIntensity ), radiance, smoothstep( ${(SLOT - 0.03).toFixed(3)} - 0.5 * mm, ${(SLOT + 0.03).toFixed(3)} + 0.5 * mm, gap ) );
         // the deep shade round the date frame: how far out of it, over the shade's width above, below and outside
         // the two ways are taken together, which rounds the shade's corners as on C

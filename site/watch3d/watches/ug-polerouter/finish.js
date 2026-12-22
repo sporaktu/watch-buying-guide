@@ -2,7 +2,6 @@
 // Colours are first readings off the maker's front picture; NOTES.md records what the look loop changed.
 import * as THREE from '../../vendor/three.module.js';
 
-export const BLUE = '#123f7c';    // the disc where the light falls square on it
 export const PRINT = '#eef1f4';   // the print on the disc
 export const LUME = { color: '#8fd6ff', strength: 0.5 };   // [E] the maker does not say which colour it glows
 
@@ -61,7 +60,6 @@ export function makeFinish(M, rooms) {
   F.ring = make(M.polished, rooms.brush, 0xdfe1e3, { roughness: 0.22 });
   F.applied = make(M.rhodium, rooms.case, 0xf0f1f2, { roughness: 0.06 });
   F.hand = make(M.polished, rooms.case, 0xf1f1f2, { roughness: 0.06 });
-  F.disc = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.55, roughness: 0.38, clearcoat: 0.3, clearcoatRoughness: 0.08, envMapIntensity: 0.7 });
   F.lume = M.lume.clone();
   // Sapphire, both faces: the kit's, mirroring a room without edges (rooms.js, glass).
   F.glass = M.crystal.clone(); F.glass.envMap = rooms.glass;
