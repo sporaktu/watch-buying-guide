@@ -14,9 +14,11 @@ source: `research/watch3d/vc-overseas-4520v.md`. The dial it belongs to is "Blue
 
 ## What differs from the task
 
-- The thickness is 10.69 mm, and the watch comes with calfskin and rubber straps, both dark blue. The leather is grained
-  calf, not alligator.
-- The calibre's plate reads **5100/1** on the maker's picture of the steel watch, not 5100.
+The page confirms what the task expected (41 mm steel, blue lacquered dial, date at 3, steel bracelet, glass back over calibre
+5100 with a 22k gold rotor, rubber and leather straps in the box). It adds or refines this:
+
+- The thickness is 10.69 mm, and the leather strap is grained calfskin. Both straps are dark blue.
+- The calibre's plate reads **5100/1** on the maker's picture of the steel watch.
 - The hour and minute hands glow as well as the markers; the seconds hand does not.
 - The "half-Maltese-cross links" are single solid links: a tab on each link sits in a recess of the one before, and the
   half cross is cut into the link's near end. There are no separate centre links.
@@ -147,7 +149,8 @@ crown fall on top of the maker's.
 
 - The studio lights steel more softly than the maker's photographer, so the brushed lugs and bracelet look a shade darker and
   bluer than in the maker's front picture.
-- The calfskin's pale glints are thinner than the maker's, so the leather looks a little flatter. From below it is very dark.
+- The calfskin's pale glints are thinner than the maker's, so the leather looks a little flatter. From below, and in
+  the display-case light, it is darker than it should be.
 - Tipped by 25 degrees or more, the movement's bridges go nearly white and their stripes lose contrast.
 - The Geneva hallmark on the back and on the movement is a simplified drawing: a shield, an eagle's half and a key.
 - The maker's rotor hub has a darker centre than any jewel here, and the seconds hand covers the C of CONSTANTIN in the frozen
@@ -167,12 +170,14 @@ All on the graphics card (ANGLE, NVIDIA RTX 5090) unless a line says otherwise, 
 2026 and any warning counted as a failure.
 
 - Six standard views on the steel bracelet, in the plain light, in the display-case light and at night: exit 0, 0 warnings each.
-- The same six views on the rubber strap and on the calfskin strap: @@STRAPRUN@@.
+- The same six views on the rubber strap and on the calfskin strap: exit 0, 0 warnings each.
 - Fourteen close-ups: exit 0, 0 warnings. The cameras (name = azimuth, elevation, distance, aim x, y, z):
   `twelve=0,0,30,0,8,6` `date=0,0,30,9,0,6` `bezel=22,22,40,6,12,6` `low=70,0,60,0,0,6` `crown=82,8,34,22,0,2`
   `side-crown=90,0,75,0,0,2` `lug=-28,35,42,-10,22,2` `underlug=25,-55,60,0,-24,-6` `clasp-top=0,-75,45,0,0,-52`
   `clasp-side=90,-15,70,0,0,-45` `links=-35,45,60,0,30,-8` `inside=143,12,50,0,-28,-28` `back-tip=155,14,42,0,0,0`
   `back-low=205,-18,42,0,0,0`
+- On the real page it was ready in 5.8 seconds and drew 60 frames a second at 900 by 900 and a scale of 2, measured once on a
+  card that other builds were using too. The straps stay dark in the night view.
 - Console: no messages. The flat dial: no messages, with and without WebGL.
 - In a real page with the clock running: the time and date are the reader's own, the watch turns when dragged, the night view
   goes on and off, and each strap was put on three times with the same counts every time, so nothing is left behind.
@@ -185,6 +190,6 @@ All on the graphics card (ANGLE, NVIDIA RTX 5090) unless a line says otherwise, 
 
 ## Not checked
 
-- Phones and tablets, Safari and Firefox, and a slow graphics card. Frame rate was not measured.
+- Phones and tablets, Safari and Firefox, and a slow graphics card.
 - No one has compared the colours with a real watch, only with pictures.
 - The case's draw-call limit and the kit's own loop check on the straps have not been seen to fail.
