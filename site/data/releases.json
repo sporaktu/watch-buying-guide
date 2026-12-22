@@ -1,5 +1,15 @@
 [
  {
+  "id": 137,
+  "date": "2026-12-22",
+  "title": "The 3D watch's buttons say what they do",
+  "notes": [
+   "Every button under the 3D watch now has its name on it. View on wrist comes first, in blue, and turns into Back to watch while the watch is on the wrist.",
+   "The buttons stand under the watch rather than over it, and full screen has the same ones.",
+   "On a computer the watch has a much larger frame: half the window wide and half of it tall."
+  ]
+ },
+ {
   "id": 129,
   "date": "2026-12-22",
   "title": "A new 3D watch: the Bulgari Octo Finissimo Automatic",
