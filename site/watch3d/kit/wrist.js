@@ -160,14 +160,17 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       return { q, o, next, last, lean, goal, end };
     });
     if (!links.some(l => l.lean[0] || l.lean[1])) return;
-    const NONE = [0, 0, 0, 0];
+    const NONE = [0, 0, 0, 0], leans = links.filter(l => l.lean[0] || l.lean[1]);
     for (const q of copied) {
-      const own = links.filter(l => l.q === q);
+      let own = links.filter(l => l.q === q), on_it = links;
+      // a wedge that lies under a link as wide as itself is part of that link, and goes with it as its screws do
+      const over = own.length && !leans.includes(own[0]) ? leans.filter(l => Math.abs(l.q.x0 - q.x0) < 0.5 && Math.abs(l.q.x1 - q.x1) < 0.5 && Math.abs(l.q.u - q.u) < pitch * 0.5) : [];
+      if (over.length) { own = []; on_it = over; }
       q.even = (x, y, z, c) => {
         if (own.length && !c) return NONE;
         // The link this corner is on: its own, or for a screw or a pin the nearest one, which can be the next or the last but one.
         let least = Infinity, l, o, w, past, a, b;
-        for (const k of own.length ? own : links) {
+        for (const k of own.length ? own : on_it) {
           let on_ = k.o, w_ = on(k.o, y, z), past_ = own.length ? 0 : way * (w_ - k.end) > 0 ? 1 : way * (w_ + k.end) < 0 ? -1 : 0;
           if (past_) { on_ = past_ > 0 ? k.next : k.last; if (on_) w_ = on(on_, y, z); else { on_ = k.o; past_ = 0; } }
           const a_ = edge(on_, 0, w_), b_ = edge(on_, 1, w_), d = Math.max(a_ - x, x - b_, 0);
