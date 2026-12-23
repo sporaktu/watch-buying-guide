@@ -64,9 +64,8 @@ export function makeEnvironment(renderer, size = 512) {
 }
 
 // Adaptive reflection map size on weak GPUs (256 px instead of 512 px when PMREM blurs slowly).
-// Off by default until the before/after pictures on weak devices have been judged; pass ?adapt-room=1 to opt in
-// (?adapt-room=0 forces off), or flip ADAPT_ROOM to true once approved.
-const ADAPT_ROOM = false;
+// Enabled by default; pass ?adapt-room=0 to force it off (?adapt-room=1 forces it on).
+const ADAPT_ROOM = true;
 const PROBE_SIZE = 64, SLOW_ROOM_MS = 120, ROOM_KEY = 'wbm-3d-room', ROOM_DAYS = 7;
 const adaptAsked = (() => {
   try {
