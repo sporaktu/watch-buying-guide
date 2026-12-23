@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, lathe, planarUV, rng } from '../../kit/geo.js';
 import { onCircle, polar } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 import { METALS } from './models.js';
 
@@ -310,7 +311,19 @@ function boxBlur(a, tmp, size, rad, passes) {
  *   normal  - from a height field: flat ceramic, the figures sunk, with walls a few pixels wide inside their outline;
  *   surface - roughness in green and metalness in blue: gloss ceramic, matt platinum.
  */
-function insertMaps(maxAniso, paint, coat) {
+async function insertMaps(maxAniso, paint, coat) {
+  // the colours are part of the picture's name, or one version would be given another's
+  const [color, normal, surface] = await kept('gmt-master-ii', 'bezel insert', [paint, coat], () => drawInsert(paint, coat));
+  const tex = (canvas, srgb) => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = maxAniso;
+    return t;
+  };
+  return { color: tex(color, true), normal: tex(normal, false), surface: tex(surface, false) };
+}
+
+function drawInsert(paint, coat) {
   const n = TEX * TEX, pxmm = TEX / (2 * HALF);
   // the scale as a mask
   const { x: mx } = readCanvas(TEX, HALF);
@@ -367,14 +380,7 @@ function insertMaps(maxAniso, paint, coat) {
     }
   }
   cx.putImageData(img, 0, 0); nx.putImageData(nimg, 0, 0); sx.putImageData(simg, 0, 0);
-
-  const tex = (canvas, srgb) => {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    t.anisotropy = maxAniso;
-    return t;
-  };
-  return { color: tex(cc, true), normal: tex(nc, false), surface: tex(sc, false) };
+  return [cc, nc, sc];
 }
 
 /** Gloss ceramic: not a metal, but denser than lacquer, so it mirrors the studio more strongly. */
@@ -388,18 +394,18 @@ function ceramicMaterial(maps) {
 }
 
 /** The insert: a shallow cone, its outer edge under the rim's lip and its inner edge rounded over beside the crystal. */
-function insert(M, model) {
+async function insert(M, model) {
   const r0 = D.insertR0, r1 = D.insertR1;
   const coneZ = (r) => D.insertZ1 + (r1 - r) * (D.insertZ0 - D.insertZ1) / (r1 - r0);
   const run = [];
   for (const r of [r1 + 0.14, r1 - 0.05, mix(r1, r0, 0.33), mix(r1, r0, 0.67), r0 + 0.12, r0 + 0.07, r0 + 0.025]) run.push([r, coneZ(r)]);
   run.push([r0 + 0.002, coneZ(r0) - 0.012], [r0, D.insertZ0 - 0.05], [r0, D.insertZ0 - 0.1]);
   const geo = planarUV(lathe([run], { segs: 240 }), HALF);
-  return part(geo, ceramicMaterial(insertMaps(M.maxAniso, PAINT[model.bezel], COAT[METALS[model.material].gold] || COAT.steel)), 'bezel insert');
+  return part(geo, ceramicMaterial(await insertMaps(M.maxAniso, PAINT[model.bezel], COAT[METALS[model.material].gold] || COAT.steel)), 'bezel insert');
 }
 
 /** The ring is in the second metal, G: gold on a two-tone watch. */
-export function buildBezel({ G: M, renderer, frozen, report, model }) {
+export async function buildBezel({ G: M, renderer, frozen, report, model }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   const ring = new THREE.Group();
@@ -407,7 +413,7 @@ export function buildBezel({ G: M, renderer, frozen, report, model }) {
   group.add(ring);
 
   const grip = toothBand(M);
-  ring.add(grip, body(M), insert(M, model));
+  ring.add(grip, body(M), await insert(M, model));
 
   let triangles = 0;
   ring.traverse(o => { if (o.geometry) triangles += o.geometry.index.count / 3; });
