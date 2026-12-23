@@ -73,7 +73,8 @@ async function inPage() {
           if (at[0] === at[1] || at[1] === at[2] || at[2] === at[0]) continue;   // it has no area and is never drawn: it ties two parts of a shape together
           const q = at.map(i => P[i]), side = (i, j) => Math.hypot(q[i][1] - q[j][1], q[i][2] - q[j][2]), long = Math.max(side(0, 1), side(1, 2), side(2, 0));
           e.triangles++;
-          const a = q.map(turn), lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 36) for (let i = Math.floor(lo); i <= hi; i++) round[i % 72] = 1;
+          let a = q.map(turn); if (Math.max(...a) - Math.min(...a) > 36) a = a.map(x => (x < 36 ? x + 72 : x));   // across the very bottom, where the count starts again
+          const lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 36) for (let i = Math.floor(lo); i <= hi; i++) round[i % 72] = 1;
           // No point of a face is further from its nearest corner than the longest side: a face that much clearer is not walked.
           const k = Math.max(...q.map(r => deep(r[1], r[2]))) + long < e.depth ? 0 : Math.max(1, Math.ceil(long / STEP));
           for (let i = 0; i <= k && k; i++) for (let j = 0; j <= k - i; j++) {
