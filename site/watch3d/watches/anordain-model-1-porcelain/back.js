@@ -69,11 +69,17 @@ function sheetFor(r0, r1) {
 
 /** Box blurs of a w by h field along and across, one after the other: they turn a cut's edge into a slope and its floor into a trough. */
 export function soften(d, w, h, radii) {
-  const t = new Float32Array(w * h);
+  const t = new Float32Array(w * h), s = new Float64Array(w);
   for (const n of radii) {
     const k = 1 / (2 * n + 1);
     for (let y = 0; y < h; y++) { const o = y * w; let s = d[o] * n; for (let i = 0; i <= n; i++) s += d[o + i]; for (let i = 0; i < w; i++) { t[o + i] = s * k; s += d[o + Math.min(w - 1, i + n + 1)] - d[o + Math.max(0, i - n)]; } }
-    for (let i = 0; i < w; i++) { let s = t[i] * n; for (let y = 0; y <= n; y++) s += t[y * w + i]; for (let y = 0; y < h; y++) { d[y * w + i] = s * k; s += t[Math.min(h - 1, y + n + 1) * w + i] - t[Math.max(0, y - n) * w + i]; } }
+    // along: down the columns a row at a time, every column's sum kept; the same sums, far kinder to memory
+    for (let i = 0; i < w; i++) s[i] = t[i] * n;
+    for (let y = 0; y <= n; y++) for (let i = 0; i < w; i++) s[i] += t[y * w + i];
+    for (let y = 0; y < h; y++) {
+      const o = y * w, next = Math.min(h - 1, y + n + 1) * w, last = Math.max(0, y - n) * w;
+      for (let i = 0; i < w; i++) { const sum = s[i]; d[o + i] = sum * k; s[i] = sum + (t[next + i] - t[last + i]); }
+    }
   }
   return d;
 }

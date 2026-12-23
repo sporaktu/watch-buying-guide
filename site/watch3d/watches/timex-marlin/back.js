@@ -29,11 +29,21 @@ function stamped(F) {
   x.setTransform(1, 0, 0, 1, 0, 0);
 
   const n = SIZE, src = x.getImageData(0, 0, n, n).data; let d = new Float32Array(n * n), t = new Float32Array(n * n); for (let i = 0; i < d.length; i++) d[i] = src[i * 4] / 255;
-  const R = 3, blur = (from, to, step, line) => { for (let k = 0; k < n; k++) { let s = 0; const o = k * line; for (let j = 0; j <= R; j++) s += from[o + j * step]; for (let j = 0; j < n; j++) { to[o + j * step] = s / (2 * R + 1); if (j + R + 1 < n) s += from[o + (j + R + 1) * step]; if (j - R >= 0) s -= from[o + (j - R) * step]; } } };
-  for (let k = 0; k < 2; k++) { blur(d, t, 1, n); blur(t, d, n, 1); }      // the sides slope over about 0.08 mm
+  const R = 3, blur = (from, to) => { for (let k = 0; k < n; k++) { let s = 0; const o = k * n; for (let j = 0; j <= R; j++) s += from[o + j]; for (let j = 0; j < n; j++) { to[o + j] = s / (2 * R + 1); if (j + R + 1 < n) s += from[o + j + R + 1]; if (j - R >= 0) s -= from[o + j - R]; } } };
+  // down the columns: the same running sums, all of them carried a row at a time (one column by itself takes a new line of memory at every step)
+  const sum = new Float64Array(n), down = (from, to) => {
+    sum.fill(0); for (let j = 0; j <= R; j++) for (let i = 0; i < n; i++) sum[i] += from[j * n + i];
+    for (let j = 0; j < n; j++) {
+      const at = j * n, inn = j + R + 1 < n, out = j - R >= 0, a = (j + R + 1) * n, b = (j - R) * n;
+      for (let i = 0; i < n; i++) { let s = sum[i]; to[at + i] = s / (2 * R + 1); if (inn) s += from[a + i]; if (out) s -= from[b + i]; sum[i] = s; }
+    }
+  };
+  for (let k = 0; k < 2; k++) { blur(d, t); down(t, d); }      // the sides slope over about 0.08 mm
   const [cc, xc] = canvas(), [cn, xn] = canvas(), [ca, xa] = canvas(), col = xc.createImageData(n, n), nrm = xn.createImageData(n, n), alf = xa.createImageData(n, n), r = rng(46), DEEP = 0.05 * px;
+  // the flat of the disc first, a whole pixel at a write (bytes r, g, b, a from the low end): black, and a level normal
+  new Uint32Array(col.data.buffer).fill(0xff000000); new Uint32Array(alf.data.buffer).fill(0xff000000); new Uint32Array(nrm.data.buffer).fill(0xffff8080);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const k = j * n + i, e = k * 4, v = d[k]; nrm.data[e] = nrm.data[e + 1] = 128; nrm.data[e + 2] = 255; col.data[e + 3] = nrm.data[e + 3] = alf.data[e + 3] = 255;
+    const k = j * n + i, e = k * 4, v = d[k];
     if (v < 0.004 || !i || !j || i === n - 1 || j === n - 1) continue;
     const grit = r() - 0.5, sx = DEEP * (d[k + 1] - d[k - 1]) / 2 + grit * 0.06 * v, sy = -DEEP * (d[k + n] - d[k - n]) / 2 + (r() - 0.5) * 0.06 * v, l = Math.hypot(sx, sy, 1);
     nrm.data[e] = (sx / l * 0.5 + 0.5) * 255; nrm.data[e + 1] = (sy / l * 0.5 + 0.5) * 255; nrm.data[e + 2] = (0.5 / l + 0.5) * 255;
