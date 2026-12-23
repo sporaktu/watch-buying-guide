@@ -65,6 +65,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // or 0; the frame's width for its height; the dial's middle and half its width.
   let out = 1, stood = 0, shape = 1;
   const dial = { at: new THREE.Vector3(0, 0, 6), r: 17 };
+  // Where the camera would look from if the arm were not in its way, where it does, and how far it has been turned since the last zoom.
+  const want = new THREE.Vector3(), got = new THREE.Vector3(), cur = new THREE.Vector3(); let swung = 0;
   let look = { ...lookOf(null), scene: sceneOf() }; try { const kept = Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)])); look = { ...lookOf(kept), scene: sceneOf(kept) }; } catch (e) { /* no storage */ }
   /** The size of wrist an arm has: the one last used, or its own. */
   const sizeOf = (id) => { const a = ARMS[id]; try { const kept = Number(localStorage.getItem(a.kept)); if (kept >= a.least && kept <= a.most) return kept; } catch (e) { /* no storage */ } return a.home; };
@@ -947,11 +949,15 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     /** Zoom, by whatever moved the camera nearer to the point it looks at (target) or further off: that point goes along, to the middle
      *  of the dial as the camera comes in and back to the stop's own point as it goes out, and the lens from the stop's to CLOSE.
-     *  The camera keeps its direction and its distance. The dial's place in the frame goes evenly from where the stop has it to the
+     *  The camera keeps its direction and its distance; pushed aside by the arm on the way in, it goes back on the way out. The dial's place in the frame goes evenly from where the stop has it to the
      *  middle. True when the lens changed. */
     zoomed(target, home) {
       const now = camera.position.distanceTo(target), was = stood; stood = now;
+      cur.copy(camera.position).sub(target).normalize();
+      if (!was) { want.copy(cur); swung = 0; } else if (cur.distanceTo(got) > 1e-6) { swung += cur.angleTo(got); want.applyQuaternion(q.setFromUnitVectors(got, cur)); }
+      if (swung > 4 * D) want.copy(cur);   // a drag, not two fingers that turn a little as they pinch
       if (!was || Math.abs(now - was) < 1e-6) return false;
+      swung = 0; camera.position.copy(target).addScaledVector(want, now); camera.lookAt(target);
       const near = this.nearest(home), span = home.dist - near, s = STOPS[stop]; if (!(span > 1)) return false;
       const along = (d) => Math.max(0, Math.min(1, (d - near) / span)), a = along(was), b = along(now), out0 = out;
       out = now < was ? (a > 0 ? out * b / a : 0) : a < 1 ? 1 - (1 - out) * (1 - b) / (1 - a) : 1;
@@ -966,7 +972,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     get dial() { return dial; },
     /** After the camera has been kept out of the arm and the watch: that was no zoom. */
-    stands(target) { stood = camera.position.distanceTo(target); },
+    stands(target) { stood = camera.position.distanceTo(target); got.copy(camera.position).sub(target).normalize(); },
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, views, mood, panel, choices, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group) {

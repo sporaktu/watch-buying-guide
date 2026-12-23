@@ -53,8 +53,8 @@ all, `CLOSE`. The dial's place in the picture moves evenly to the middle. All th
 shorter side (`FILLS`), from 2 dial widths away in a narrow picture to 2.6 in a wide one (62 to 80 mm for a 31 mm dial). Zooming out runs the same way back to the stop's framing. On a
 phone the picture is the part of the window the page gives the stage, so its middle is that part's. The work is in `zoomed()` in
 `wrist.js`, called from `guard()` in `stage.js`; it looks only at how far the camera is, so a new way to zoom needs nothing more.
-The dial is found by name: the widest part named `dial...`. After a drag to beneath the arm the camera is turned round the arm to
-stay out of it on the way in, and zooming out does not turn it back.
+The dial is found by name: the widest part named `dial...`. Where the arm is in the way the camera is pushed aside on the way
+in, and it goes back to where it was on the way out.
 
 ## The files
 
