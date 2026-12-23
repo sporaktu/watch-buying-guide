@@ -964,6 +964,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const t0 = tall, w0 = wide; tall = lens.tall + (tall - lens.tall) * m; wide = lens.wide + (wide - lens.wide) * m;
       return tall !== t0 || wide !== w0;
     },
+    get dial() { return dial; },
     /** After the camera has been kept out of the arm and the watch: that was no zoom. */
     stands(target) { stood = camera.position.distanceTo(target); },
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, views, mood, panel, choices, poseOf,
