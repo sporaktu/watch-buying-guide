@@ -1,7 +1,8 @@
 // Every page's one module script (the Benchmarks page has its own). It starts the floating bar, draws the part of the page
 // that comes from data, and follows the address: filters and page numbers, Back and Forward, and a reload part-way down.
 //
-// Where the reader was on each step of the history is kept with that step (history.state.y), because the browser's own
+// Where the reader was on each step of the history is kept with that step (history.state.y, and .run for the pages a brand's
+// own page shows, which its address doesn't say), because the browser's own
 // memory of it is no use here: the lists aren't drawn yet when it would scroll. Coming back to a step shows what its address
 // says and goes back to the same place.
 import { $, PAGE, quietFocus, parseSharePath } from './util.js';
@@ -31,7 +32,9 @@ if ($('dialStage')) loaded(() => import('./watch-prices.js').then(p => p.start()
 const PART = ORDER[0];
 // Show what the address says. y, when known, is where the reader was on this step of the history. back: this is a step taken
 // before, not a new one. paged: the reader followed a page link.
+let step = 0;
 async function follow({y = null, back = y != null, paged} = {}){
+  const mine = ++step;
   if (PART) await ensure(PART);
   window.WBMTitle();   // Back and Forward change the path too
   const q = new URLSearchParams(location.search), at = parseSharePath(), part = location.hash.slice(1);
@@ -40,18 +43,20 @@ async function follow({y = null, back = y != null, paged} = {}){
   const said = [...q.keys()].some(k => !['pick', 'model'].includes(k));
   let to = null;
   if (PART === 'picks' && mod.picks) {
-    if (said || back) mod.picks.apply(q);
+    if (said || back) { await mod.picks.apply(q); if (mine !== step) return; }
     const key = q.get('pick');
     setAddress('picks', mod.picks.params());
     if (key && !back) return bar.toPick(key);
     to = said ? $('pfilter') : null;
   }
   if (PART === 'index' && mod.brands) {
-    if (said || back) mod.brands.apply(q);
+    if (said || back) { await mod.brands.apply(q); if (mine !== step) return; }
     if (at.kind === 'brand') {
       const model = q.get('model');
       if (model != null) { try { history.replaceState(history.state, '', location.pathname); } catch (e) {} }
-      mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back});
+      mod.brands.BRAND_INDEX.revealBySlug(at.slug, {url: false, quiet: back, now: true});
+      const kept = back && history.state && history.state.run;
+      if (kept) { await mod.brands.run(kept); if (mine !== step) return; }
       if (y != null) scrollTo(0, y); else if (!back && model != null) bar.toModel(at.slug, +model);
       return;
     }
@@ -65,13 +70,13 @@ async function follow({y = null, back = y != null, paged} = {}){
   if (back) { if (y != null) scrollTo(0, y); return; }
   if (part && PART !== 'lab') to = document.getElementById(part) || to;   // lab.js follows #lab-<model>
   if (to) to.scrollIntoView({block: 'start'});
-  // After a page link the keyboard moves to the first card or row of the page, as after "Show more".
+  // After a page link the keyboard moves to the first card or row of the page, as after "Load more".
   if (paged) { const f = document.querySelector(PART === 'picks' ? '#picks .card' : '#rows .row:not(.head)'); if (f) quietFocus(f); }
 }
 
 try { history.scrollRestoration = 'manual'; } catch (e) {}
 let saveT = 0;
-const save = () => { clearTimeout(saveT); try { history.replaceState({...(history.state || {}), y: Math.round(scrollY)}, ''); } catch (e) {} };
+const save = () => { clearTimeout(saveT); try { history.replaceState({...(history.state || {}), y: Math.round(scrollY), run: mod.brands ? mod.brands.params().page : ''}, ''); } catch (e) {} };
 addEventListener('scroll', () => { clearTimeout(saveT); saveT = setTimeout(save, 250); }, {passive: true});
 addEventListener('pagehide', save);
 document.addEventListener('click', e => {

@@ -80,7 +80,7 @@ async function openLive(run, pic, btn, say){
     say.textContent = 'This build couldn’t be shown in 3D here. The picture is a view of the same model.';
   };
   try {
-    const { mount } = await import(SITE_BASE + 'watch3d/kit/stage.js');
+    const { fresh } = await import(SITE_BASE + 'watch3d/kit/load.js'), { mount } = await fresh(['./stage.js', `../watches/${run.watch}/index.js`]);
     if (mine !== turn) return;
     const box = live = {pic, handle: null, seen: true};
     pic.classList.add('live');
