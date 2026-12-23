@@ -4,7 +4,7 @@
 //
 // Read off the maker's own pictures, one of it closed and straight on (28.9 px to the mm), one of it open. From its
 // 6 o'clock end:
-//   the end piece   satin, 4.36 long, taking in the last two gold pieces; a fine joint runs 1.06 in from each side
+//   the end piece   satin, 4.36 long on the 40 (its figures here, the others' in their dims.js), taking in the last two gold pieces; a fine joint runs 1.06 in from each side
 //   the bar         polished, 9.1 wide, standing across the middle
 //   the shield      Tudor's, gold (steel on the all-steel watches), raised on a polished plate between two satin blocks, its point to the cover
 //   the lip         a short polished bar with a notch the shield's point drops into: the end of the safety catch
@@ -24,10 +24,10 @@ import { LINK_FLOOR, brightSteel, litSteel } from './finish.js';
 
 /** The part file for one size of the Royal (size.js): what it exports is made from that size's measurements. */
 export default (size) => {
-  const { BAND, solveBand } = size.part(band);
+  const { own } = size, { BAND, solveBand } = size.part(band);
 
   /** mm. s-lengths were read from the closed clasp's 6 o'clock end, which lies at y0. */
-  const CLASP = {
+  const CLASP = own('clasp', 'CLASP', {
     y0: -21.75, y1: 14.65,    // [R] 36.4 long
     half: 8.95,               // [R] 17.9 wide
     strip: 4.54,              // [R] half the polished middle, 9.1
@@ -37,6 +37,9 @@ export default (size) => {
     deep: 3.3,                // [E] height of the side walls
     roof: 0.55,               // [E] thickness of the cover over the blades
     endLen: 4.36,             // [R]
+    tongue: 2.3,              // [R] the steel between the two slim rows runs in to here...
+    tongueFinish: 'brushed',  // [R] ...satin, or polished on the smaller sizes
+    under: 2.6,               // [E] what is seen down the gaps starts here
     bar: [2.45, 5.17],        // [R]
     plate: [5.77, 9.28],      // [R]
     block: [4.39, 9.74],      // [R] the satin blocks beside bar and plate
@@ -44,7 +47,18 @@ export default (size) => {
     cover: 10.1,              // [R]
     shieldMid: 8.75,          // [R]
     shieldH: 3.79,            // [R] its width is 0.81 of this
-  };
+  });
+
+  /** [E] The parts under the cover, off the picture of the open clasp: y along the clasp, l and w half lengths and widths. */
+  const INSIDE = own('clasp', 'INSIDE', {
+    slide: 11.45,             // the T-fit's slide starts here
+    hinge: 10.3, pin: 5.75,   // the hinge, and half the length of its pin
+    tip: -18.2,               // free end of the wide blade
+    oval: { y: -12.6, l: 4.3, w: 3.3, p: 2 }, fork: { y: 7.3, l: 1.7, w: 3.0, p: 4 },   // its two windows
+    wide: [4.9, 0.35, 0.4],   // half its width, and how much wider it is at the free end and at the hinge
+    walk: [-7.2, 5.4],        // its plain part between the windows
+    narrow: [-9, 4.1],        // the narrow blade: its start and half its width
+  });
 
   const C = CLASP, MID = (C.y0 + C.y1) / 2, HALF = (C.y1 - C.y0) / 2;
   const outer = (y) => C.end + C.bow * (1 - ((y - MID) / HALF) ** 2);
@@ -126,8 +140,8 @@ export default (size) => {
       const y0 = C.y0, y1 = at(C.endLen), low = down(3.05), p = profile(y0, y1, face, low, { r: 0.4, rLow: 0.3 }), g = greys(p, face, low, 0.9);
       pair('brushed', C.half - C.wall, C.half, p, g, true);
       pair('brushed', G, C.half - C.wall - 0.035, p, g);
-      const q = profile(y0, at(2.3), face, low, { r: 0.4, rLow: 0.3 });
-      add('brushed', -IN, IN, q, greys(q, face, low, 0.9));
+      const q = profile(y0, at(C.tongue), face, low, { r: 0.4, rLow: 0.3 });
+      add(C.tongueFinish, -IN, IN, q, greys(q, face, low, 0.9));
     }
     // --- the two satin blocks beside the shield, and the cover's strips: a wall with a thin roof run up to the middle.
     // The two overlap by 0.3 and share one top curve, so no joint shows between them; only the end piece has one. ---
@@ -143,7 +157,7 @@ export default (size) => {
       add('polished', -C.strip, C.strip, p, greys(p, bar, low, 0.4), { a: SOFT, b: SOFT, nTop: 6, crown: 0.06 });
       const plate = (y) => outer(y) + 0.02, q = profile(at(C.plate[0]), at(C.plate[1]), plate, low, { r: 0.14, step: 0.7 });
       add('polished', -C.strip, C.strip, q, greys(q, plate, low, 0.4), { a: SOFT, b: SOFT, nTop: 6, crown: 0.06 });
-      const long = (y) => outer(y) - 0.3 + 0.42 * smooth((y - at(11.6)) / 5.5), roof = down(C.roof);
+      const long = (y) => outer(y) - 0.3 + 0.42 * smooth((y - at(C.lip[1])) / 5.5), roof = down(C.roof);
       const w = profile(at(C.lip[1] - 0.5), C.y1 - 0.02, long, roof, { r: 0.12 });
       // the lip throws its shadow on the start of the plate
       const shade = greys(w, long, roof, 0.55).map((v, i) => v * (0.45 + 0.55 * smooth((w[i][0] - at(C.lip[1]) + 0.1) / 0.9)));
@@ -151,10 +165,10 @@ export default (size) => {
     }
     // --- what is seen down the gaps, and between the blocks and the cover ---
     {
-      const top = down(0.75), low = down(2.9), p = profile(at(2.6), at(C.lip[1] + 1.4), top, low, { r: 0.1 });
+      const top = down(0.75), low = down(2.9), p = profile(at(C.under), at(C.lip[1] + 1.4), top, low, { r: 0.1 });
       add('brushed', -C.half + C.wall + 0.03, C.half - C.wall - 0.03, p, p.map(([y, o]) => (o > top(y) - 0.3 ? 0.3 : 0.8)));
       // the T-fit's slide, which carries the 12 o'clock half's last pin under the open end of the cover
-      const st = down(C.roof + 0.65), sl = () => -1.25, q = profile(11.45, C.y1 - 0.12, st, sl, { r: 0.12, rLow: 0.3 }), g = greys(q, st, sl, 0.8);
+      const st = down(C.roof + 0.65), sl = () => -1.25, q = profile(INSIDE.slide, C.y1 - 0.12, st, sl, { r: 0.12, rLow: 0.3 }), g = greys(q, st, sl, 0.8);
       pair('brushed', G, C.half - C.wall - 0.05, q, g);
       add('brushed', -IN, IN, q, g);
     }
@@ -189,14 +203,13 @@ export default (size) => {
 
     // --- the blades and their hinge, seen from the wrist's side ---
     {
-      const HINGE = 10.3, stations = [-18.2];
-      const oval = { y: -12.6, l: 4.3, w: 3.3, p: 2 }, fork = { y: 7.3, l: 1.7, w: 3.0, p: 4 };
+      const { hinge: HINGE, oval, fork, wide: [W0, W1, W2] } = INSIDE, stations = [INSIDE.tip];
       for (const o of [oval, fork]) for (let k = 0; k <= 14; k++) stations.push(o.y - o.l * Math.cos(Math.PI * k / 14));
-      for (let y = -7.2; y < 5.4; y += 1.2) stations.push(y);
+      for (let y = INSIDE.walk[0]; y < INSIDE.walk[1]; y += 1.2) stations.push(y);
       stations.push(HINGE);
       stations.sort((p, q) => p - q);
       const win = (y) => Math.max(0, ...[oval, fork].map(o => { const t = Math.abs((y - o.y) / o.l); return t < 1 ? o.w * (1 - t ** o.p) ** (1 / o.p) : 0; }));
-      const wide = (y) => 4.9 + 0.35 * smooth((-7 - y) / 3) + 0.4 * smooth((y - 2) / 5);
+      const wide = (y) => W0 + W1 * smooth((-7 - y) / 3) + W2 * smooth((y - 2) / 5);
       const top = down(3.0), low = down(3.65), p = profile(0, 0, top, low, { stations, r: 0.1, rLow: 0.12 });
       // The kit closes a side with a fan to one middle point, which would stretch across the windows: the two halves meet
       // without that face, and each window gets a wall that follows its edge.
@@ -212,9 +225,9 @@ export default (size) => {
             (i, j, out) => { out[0] = at2(j) / 9; out[1] = i * 0.07; }, { flip: side < 0, color: (i, j, out) => { out[0] = out[1] = out[2] = 0.6; } }));
         }
       }
-      const t2 = down(1.8), l2 = down(2.6), q = profile(-9, HINGE, t2, l2, { r: 0.1 });
-      add('brushed', -4.1, 4.1, q, q.map(() => 0.6), { nTop: 1 });
-      const L = 5.75, r = 0.8, oH = outer(HINGE) - 3.05;
+      const t2 = down(1.8), l2 = down(2.6), q = profile(INSIDE.narrow[0], HINGE, t2, l2, { r: 0.1 });
+      add('brushed', -INSIDE.narrow[1], INSIDE.narrow[1], q, q.map(() => 0.6), { nTop: 1 });
+      const L = INSIDE.pin, r = 0.8, oH = outer(HINGE) - 3.05;
       const pin = lathe([[[r, -L], [r, L]], [[r, L], [r * 0.8, L + 0.28], [r * 0.4, L + 0.42], [0, L + 0.46]], [[0, -L - 0.46], [r * 0.4, -L - 0.42], [r * 0.8, -L - 0.28], [r, -L]]], { segs: 28, shade: () => 0.95 });
       parts.sides.push(pin.rotateY(Math.PI / 2).translate(0, HINGE + 0.35, oH));
     }
@@ -225,9 +238,7 @@ export default (size) => {
       parts.dark.push(turn(lathe([[[0.45, 0.012], [0.35, 0.012]]], { segs: 24 }).toNonIndexed()));
     }
 
-    const groove = metal.polished.clone();
-    groove.color.multiplyScalar(0.42);
-    const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: metal.satin, groove, dark: M.dark };
+    const mats = { brushed: litSteel(M.brushedAO, LINK_FLOOR), polished: brightSteel(M.polishedAO, rooms), sides: brightSteel(M.polishedAO, rooms, true), bright: brightSteel(M.polished, rooms), gold: metal.satin, groove: metal.groove, dark: M.dark };
     const names = { brushed: 'satin steel', polished: 'polished steel', sides: 'polished sides', bright: 'safety catch', gold: 'shield', groove: 'engraved lines of the shield', dark: 'gaps' };
     const inner = new THREE.Group();
     let total = 0;
@@ -243,8 +254,8 @@ export default (size) => {
       inner.add(mesh);
     }
     inner.rotation.y = Math.PI;
-    // drawn with its middle at MID; the loop says where the middle of its two last pins is
-    inner.position.set(0, (BAND.head - BAND.head6) / 2 + 3.55, solveBand().claspZ);
+    // drawn with its middle at MID, which goes half way between the two last pins
+    inner.position.set(0, (BAND.head - BAND.head6) / 2 - MID, solveBand().claspZ);
     group.add(inner);
     if (report) report.clasp = { triangles: total, length: +(C.y1 - C.y0).toFixed(1), width: C.half * 2 };
     return { group };

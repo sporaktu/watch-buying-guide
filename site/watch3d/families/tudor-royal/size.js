@@ -48,10 +48,12 @@ export function sizeOf({ D, over, ...tables }) {
     need(D.slotX + D.slotW / 2 < flankX(D.endY) && D.slotY > D.facetY, 'the slots leave the facet');
     need(D.crownX0 > D.caseR + 0.1 && D.crownX0 > D.bezelR && D.crownX1 > D.crownX0, 'the crown runs into the case or the bezel');
     need(D.backR < D.caseR - 1 && D.underY > D.backR - 0.3 && D.backCoinR < D.backR && D.backCoinR0 < D.backCoinR && D.backTextR < D.backCoinR0, 'the case back radii are out of order');
-    need(D.trackR1 < D.dialR && D.markerR1 <= D.trackR0 + 1e-9 && D.markerR0 < D.marker3R0, 'the minute track and the markers overlap or leave the dial');
-    need(D.dateFrameX1 < D.marker3R0 && D.dateFrameX0 < D.dateX0 && D.dateX1 < D.dateFrameX1, 'the date window runs into the marker at 3');
-    need(D.dayFrameR1 < D.trackR0 && D.dayR1 < D.dayFrameR1 && D.dayFrameR0 < D.dayR0, 'the day window runs into the minute track');
-    need(D.discZ < D.dialZ - 0.1, 'the day and date discs are not sunk');
+    // a window or a short marker at 3 that a size does not have is left out of its D, and its checks with it
+    const date = D.dateX0 !== undefined, day = D.dayR0 !== undefined, short3 = D.marker3R0 !== undefined;
+    need(D.trackR1 < D.dialR && D.markerR1 <= D.trackR0 + 1e-9 && (!short3 || D.markerR0 < D.marker3R0), 'the minute track and the markers overlap or leave the dial');
+    if (date) need((!short3 || D.dateFrameX1 < D.marker3R0) && D.dateFrameX0 < D.dateX0 && D.dateX1 < D.dateFrameX1, 'the date window runs into the marker at 3');
+    if (day) need(D.dayFrameR1 < D.trackR0 && D.dayR1 < D.dayFrameR1 && D.dayFrameR0 < D.dayR0, 'the day window runs into the minute track');
+    if (date || day) need(D.discZ < D.dialZ - 0.1, 'the day and date discs are not sunk');
     need(D.markerTop <= D.hourZ - 0.25, 'the hour hand does not clear the markers');
     const z = [D.hourZ, D.minuteZ, D.secondsZ, D.capZ];
     for (let i = 1; i < z.length; i++) need(z[i] - z[i - 1] >= 0.2, 'two hands are closer than 0.2 mm');

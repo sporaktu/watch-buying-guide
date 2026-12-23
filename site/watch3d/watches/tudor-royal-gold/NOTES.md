@@ -110,6 +110,8 @@ Nothing else glows: not the seconds hand, the sticks, the windows or the bezel.
   as a row of steps. Gold and satin steel keep the kit's studio; night dims the room, and the display-case light replaces it.
   In that light the links' flat sides and the clasp's walls went black (a flat mirror in a dark room finds no lamp), so they
   are tagged for its soft lamps (`EVEN` in `finish.js`).
+  The parts one looks straight at, the case's sides, the clasp's cover and the slim rows, keep the sharp lamps and stand on a grey
+  floor there (`CASE_FLOOR`), which the shader leaves out in the studio.
 - **The steel ring's dark edges are painted**, light in the middle, with a thin dark joint against the gold, after the
   brightness across it in the maker's front picture.
 - **The dial's brushing is drawn 102 degrees off the true radius** (`SUNRAY.turn` in `dial.js`). A real sunray lights up

@@ -31,6 +31,11 @@ window.WBMFamilies = [
     { watch: 'datejust-41-126300', name: '41 mm' },
     { watch: 'datejust-36-126233', name: '36 mm' },
   ] },
+  { id: 'tudor-royal', name: 'Tudor Royal', sizes: [
+    { watch: 'tudor-royal-gold', name: '40 mm' },
+    { watch: 'tudor-royal-36', name: '36 mm' },
+    { watch: 'tudor-royal-30', name: '30 mm' },
+  ] },
   { id: 'oyster-perpetual', name: 'Rolex Oyster Perpetual', sizes: [
     { watch: 'oyster-perpetual-41-opus56', name: '41 mm' },
     { watch: 'oyster-perpetual-36', name: '36 mm' },
@@ -81,6 +86,8 @@ window.WBMWatches = [
   { face: 'White lacquer, lumed batons', id: 'datejust-41-126300', name: 'Rolex Datejust 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Polar white, orange 24-hour hand', id: 'explorer-ii-226570', name: 'Rolex Explorer II', builtBy: 'Claude Opus 5.6' },
   { face: 'Champagne sunray day and date', id: 'tudor-royal-gold', name: 'Tudor Royal 40 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver sunray, gold Roman numerals', id: 'tudor-royal-36', name: 'Tudor Royal 36 mm', builtBy: 'Claude Opus 5.6' },
+  { face: 'Silver sunray, gold batons, no date', id: 'tudor-royal-30', name: 'Tudor Royal 30 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunburst slide rule, silver sub-dials', id: 'sinn-903-jubilaeum', name: 'Sinn 903 Ti II Jubilaeum', builtBy: 'Claude Opus 5.6' },
   { face: 'Pleated slate dial, copper batons', id: 'formex-aria', name: 'Formex Aria', builtBy: 'Claude Opus 5.6' },
   { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
