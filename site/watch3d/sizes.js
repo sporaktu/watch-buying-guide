@@ -22,6 +22,7 @@ export const SIZES = {
   'datejust-41-126300': { diameter: 41, thickness: 11.6, lugToLug: 47.5 },   // M P P
   'doxa-sub-300-aquamarine': { diameter: 42.5, thickness: 13.4, lugToLug: 45 },   // M M M
   'explorer': { diameter: 36, thickness: 11.6, lugToLug: 43 },   // M P P
+  'explorer-40-224270': { diameter: 40, thickness: 11.6, lugToLug: 46.7 },   // M P R
   'explorer-ii-226570': { diameter: 42, thickness: 12.5, lugToLug: 50 },   // M P P
   'farer-pembroke-iii': { diameter: 40, thickness: 11.7, lugToLug: 44 },   // M M M
   'farer-resolute-iii': { diameter: 39, thickness: 11.8, lugToLug: 45 },   // M M M
