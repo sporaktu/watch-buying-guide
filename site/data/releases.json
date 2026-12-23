@@ -9,6 +9,25 @@
   ]
  },
  {
+  "id": 172,
+  "date": "2026-12-22",
+  "title": "The 3D watch gets over a failed download by itself",
+  "notes": [
+   "When a file of the 3D watch does not arrive, or an old one comes while the site is being updated, it is now asked for again a few times before the page gives up (code W5).",
+   "If the site has moved on to a new version meanwhile, the page loads itself again, once."
+  ]
+ },
+ {
+  "id": 168,
+  "date": "2026-12-22",
+  "title": "The lists load more as you scroll",
+  "notes": [
+   "The picks and the brand list add more by themselves as you near the end, with no button to press.",
+   "Reload, or come back from another page, and the list is as long as it was and in the same place.",
+   "The notes that were under each list are now at the top of its page."
+  ]
+ },
+ {
   "id": 157,
   "date": "2026-12-22",
   "title": "A new 3D watch: the Brew Metric",
