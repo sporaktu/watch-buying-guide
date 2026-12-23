@@ -27,7 +27,10 @@ built; the other 41 versions are listed at the end.
   interplay of no fewer than ten colours", "the colours are applied not all at once, but one after the other". Twelve by
   twelve squares, each a sixth of the dial's radius, the same on both sizes; read square by square off the bare dial.
 - The slate dials of 134303 and 126003 mark a hundred years of the Oyster: ROLEX and the hour squares are green, and
-  100 YEARS stands where SWISS MADE does.
+  100 YEARS stands where SWISS MADE does. Their crown carries 100 in relief under the coronet, where a steel crown has a bar and
+  a gold Datejust's two dots: read off the retailer's side view of the 41
+  (https://hausmann-co.com/wp-content/uploads/rolex-bespoke-assets-2026/model_feature_assets_landscape/material_landscape/m134303-0001--060.webp).
+  The same address for the 126003 has no picture, so the 36's 100 is taken from the 41's.
 - Pistachio, beige and lavender are matt lacquer (Monochrome 2025); the green, black and blue of 2025 are matt too. The gloss
   green 124300 is not.
 - Markers, coronet and hands: white metal; yellow gold in colour on the silver and the slate dials (read off the pictures).

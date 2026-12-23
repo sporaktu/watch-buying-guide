@@ -5,10 +5,11 @@
 // polished flank, bowed a little in its height along flankX(); the lug's flat inner face; and a narrow polished round
 // along every edge between them. Surfaces that meet use the same points, so there are no gaps and no loose ends.
 // The crown is 24 straight-sided teeth cut off by a cone at each end, a smooth bevel, and a flat disc with the coronet
-// and one bar in relief.
+// and one bar in relief; the crown of the hundred years' watches has 100 where the bar is.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, lathe, merge } from '../../kit/geo.js';
 import { coronetOutline } from './coronet.js';
+import { FACES } from './faces.js';
 import { sans, cutNormals } from './print.js';
 
 /** The part file for one size of the Oyster Perpetual (size.js): what it exports is made from that size's measurements. */
@@ -331,12 +332,16 @@ export default (size) => {
    * The coronet over one bar, standing on the disc with softly rounded tops. The height is read off a fine grid from the
    * distance to the outline: it rises within PILLOW of the edge and dips just under the disc outside it, so the disc
    * itself trims the outline clean. Size and place are read off the three-quarter photograph from the crown side.
+   * hundred: the coronet over 100, as on the two-tone of the hundred years: a 1 with a flag and two round noughts, read off the
+   * retailer's square side view of 134303-0001 [R], in the coronet's own units.
    */
   const PILLOW = 0.15, BALL = 0.205, BAR = { y: -1.56, a: 0.55, b: 0.12 };
-  function crownEmblem() {
+  const ONE = [[-0.742, -1.116], [-0.742, -1.929], [-1, -1.929], [-1, -1.434], [-1.177, -1.434], [-1.197, -1.333], [-1.05, -1.262], [-0.975, -1.116]];
+  const NOUGHTS = { x: [-0.242, 0.747], y: -1.522, r: 0.369, b: 0.066 };
+  function crownEmblem(hundred = false) {
     const nBall = 22, { body, hole } = coronetOutline(2.85, 0, 0.42, { nBall }), top = D.crownX1 - DISC_X, rise = 0.8 * top;
-    const step = 0.015, nx = 194, ny = 250, X = (i) => (i - nx / 2) * step, Y = (j) => -1.75 + j * step, W = nx + 1;
-    const segs = [body, hole].flatMap(poly => poly.map((p, i) => [p, poly[(i + 1) % poly.length]]));
+    const step = 0.015, nx = 194, ny = hundred ? 274 : 250, X = (i) => (i - nx / 2) * step, Y = (j) => (hundred ? -2.11 : -1.75) + j * step, W = nx + 1;
+    const segs = [body, hole, ...(hundred ? [ONE] : [])].flatMap(poly => poly.map((p, i) => [p, poly[(i + 1) % poly.length]]));
     // the balls' centres: coronetOutline draws 13 points of base, then ball (nBall + 1) and valley (7) in turn, and a
     // ball's middle lies on the line from its far point through the middle of its neck
     const balls = [0, 1, 2, 3, 4].map((k) => {
@@ -354,8 +359,9 @@ export default (size) => {
         best = Math.min(best, (x - ax - ux * t) ** 2 + (y - ay - uy * t) ** 2);
         if ((ay > y) !== (by > y) && x < ax + ux * (y - ay) / uy) inside = !inside;
       }
-      const bar = Math.min(BAR.a - Math.abs(x), BAR.b - Math.abs(y - BAR.y));
-      d[j * W + i] = Math.max((inside ? 1 : -1) * Math.sqrt(best), bar);
+      const mark = hundred ? Math.max(...NOUGHTS.x.map((cx) => NOUGHTS.b - Math.abs(Math.hypot(x - cx, y - NOUGHTS.y) - NOUGHTS.r)))
+        : Math.min(BAR.a - Math.abs(x), BAR.b - Math.abs(y - BAR.y));
+      d[j * W + i] = Math.max((inside ? 1 : -1) * Math.sqrt(best), mark);
     }
     // soften the ridge down the middle of each prong; a straight edge stays where it is
     for (let pass = 0; pass < 3; pass++) for (const o of [1, W]) {
@@ -392,7 +398,9 @@ export default (size) => {
     g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
     g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
     g.setIndex(index);
-    return g;
+    // Over 100 the coronet is a little larger and stands higher, in proportion to the crown [R].
+    if (hundred) return g.scale(0.333 * D.crownR, 0.333 * D.crownR, 1).translate(0, 0.0573 * D.crownR, 0);
+    return CROWN.emblem === 1 ? g : g.scale(CROWN.emblem, CROWN.emblem, 1);
   }
 
   /**
@@ -430,7 +438,7 @@ export default (size) => {
     // the flutes and the shoulder mirror the shared studio: in the photograph they are hard black and white, only the disc is pale
     g.add(part(merge([crownTeeth(), shaded(crownBody(), 1, () => 1)]), M.polishedAO, 'crown body'),
       part(crownDisc(), plate, 'crown disc'),
-      part(CROWN.emblem === 1 ? crownEmblem() : crownEmblem().scale(CROWN.emblem, CROWN.emblem, 1), steel, 'crown coronet'),
+      part(crownEmblem(), steel, 'crown coronet'),
       part(lathe([[[TUBE_R, BACK_X - 0.78], [TUBE_R, BACK_X + 0.1]]], { segs: 64 }), tube, 'crown tube'));
     g.rotation.y = Math.PI / 2;
     g.position.set(0, 0, D.crownZ);
@@ -464,7 +472,16 @@ export default (size) => {
     warn(BACK_X > D.caseR + 0.03, 'the crown touches the flank');
     // Gold in a two-metal version: the crown, all but its tube.
     const gilded = F.wearer(['crown body', 'crown disc', 'crown coronet'].map(name => [group.getObjectByName(name), 'crown']));
-    return { group, wear: (model) => { gilded(model); wall.engrave(model.ref.slice(0, 6)); }, dispose: () => room.dispose() };
+    // What stands under the coronet goes with the dial: made when it is first worn, and kept.
+    const coronet = group.getObjectByName('crown coronet'), emblems = { bar: coronet.geometry };
+    const mark = ({ dial }) => {
+      const kind = FACES[dial].hundred ? 'hundred' : 'bar';
+      coronet.geometry = emblems[kind] = emblems[kind] || crownEmblem(kind === 'hundred');
+    };
+    return {
+      group, wear: (model) => { gilded(model); mark(model); wall.engrave(model.ref.slice(0, 6)); },
+      dispose: () => { room.dispose(); for (const g of Object.values(emblems)) g.dispose(); },
+    };
   }
 
   return { buildCase };

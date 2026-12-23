@@ -103,7 +103,7 @@ polished steel, and the hands' dark facets were softened.
 - Dial: the applied coronet, `ROLEX`, `OYSTER PERPETUAL`, `SUPERLATIVE CHRONOMETER`, `OFFICIALLY CERTIFIED`, and
   `SWISS`, a small coronet, `MADE` on the edge at 6.
 - Rehaut: `ROLEX` over and over, a letter to a minute, with a coronet at 12.
-- Crown: the coronet over one short bar. Clasp cover: the coronet, its points toward the split.
+- Crown: the coronet over one short bar; over 100 on the two-tone (134303), as a retailer's side view shows it. Clasp cover: the coronet, its points toward the split.
 - Between the lugs at 12: `124300`, and `ORIG. ROLEX DESIGN` under a milled slot. The end link covers all of it, as on
   the real watch, so it shows only with the bracelet hidden.
 - Case back: nothing, as on two photographed 124300s.

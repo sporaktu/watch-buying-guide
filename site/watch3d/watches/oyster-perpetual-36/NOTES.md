@@ -34,6 +34,7 @@ own (`LIMITS` and `leave` in `dims.js`). Seven links above the clasp and five be
 
 ## Estimates
 
+- The 100 under the coronet on the gold crown (126003): seen on the 41's (134303), no picture of the 36's crown was found.
 - Heights inside the case (dial, hands, rehaut) and the whole wrist side of the clasp: no picture shows them.
 - The bracelet's width at the clasp and the clasp cover's width.
 - The case's heights are read off a retailer's side view 1,080 pixels wide, good to about 0.1 mm.
