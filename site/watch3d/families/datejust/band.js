@@ -161,7 +161,8 @@ export default (size) => {
     if (Math.max(o.heading0, o.heading0Lower) > Math.atan(lugSlope(o.pinBaseY)) + 1e-9) failures.push('the first link leaves above the line of the lug top');
     // The end of the first link's round lies 0.4 to 1.2 inside the lug tip; seen from above the seam then shows near the tip, as on F.
     const inside = D.lugTipY - (p0[0] - r - o.endGap / 2);
-    if (inside < 0.4 || inside > 1.2) failures.push(`the first seam is ${inside.toFixed(2)} inside the lug tip, not 0.4 to 1.2`);
+    const [least, most] = size.own('band', 'SEAM_INSIDE', [0.4, 1.2]);
+    if (inside < least || inside > most) failures.push(`the first seam is ${inside.toFixed(2)} inside the lug tip, not ${least} to ${most}`);
     // No part of a link sits inside the head. Each link is checked at its pins and at the ends of its bars.
     halves.forEach((L, h) => L.pins.forEach((p, k) => {
       const N = L.pins.length - 1, where = h ? ', 6 o\'clock half' : ', 12 o\'clock half';
