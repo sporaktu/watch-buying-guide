@@ -16,7 +16,8 @@ import { STRAP, solveStrap } from './strap-band.js';
 const WING_END = 1.75;        // [R] at 6 the wings stop this far before the clasp's pin, against its round nose...
 const BAND_END = 1.75;        // [R] ...and the band runs on this far past it, to the catch's lip
 const COVER_IN = 1.65;        // [E] at 12 the whole strap runs this far past the pin, under the cover
-const CUTS = [0, 13, 26], LENGTH = 6;     // the lengths the rubber is cut into: two by the lugs, then all alike
+const CUTS = [0, 8, 17, 26], LENGTH = 6;     // the lengths the rubber is cut into: three by the lugs (a piece over 25 long would pass for a buckled strap), then all alike
+const TONGUE = 1;             // each runs on this far inside the next, so that no skin shows where the wrist view draws two a hair apart; it starts on the length's own corners, to move with it
 const SQUARE = 7;             // the ends by the lugs are upright; from here on the strap is cut square to itself
 const EDGE = 0.45, EDGE_IN = 0.6, LIP = 0.1;      // [E] rounds of the wings' two edges and of the band's
 
@@ -47,8 +48,8 @@ function placer(S) {
 }
 
 /** A length of rubber over the stations us; ends: which of its two ends are closed. */
-function length(S, us, { wings = true, first = false, last = false } = {}) {
-  const at = placer(S), out = [], secs = us.map(u => section(S, u, wings));
+function length(S, us, { wings = true, first = false, last = false, shy = 0 } = {}) {
+  const at = placer(S), out = [], secs = us.map((u, i) => section(S, u, wings).map(r => r.map(([x, h, nx, nh, c]) => (i && shy ? [x - shy * nx, h - shy * nh, nx, nh, c] : [x, h, nx, nh, c]))));
   for (const side of [-1, 1]) for (let r = 0; r < secs[0].length; r++) {
     const n = secs[0][r].length;
     const g = gridGeo(us.length, n, (i, j, q) => { const [x, h] = secs[i][r][j], [y, z] = at(us[i], h); q[0] = side * x; q[1] = y; q[2] = z; },
@@ -105,7 +106,8 @@ export function buildStrap({ M, F, report }) {
     while (cuts.at(-1) + 1.4 * LENGTH < wingsTo) cuts.push(cuts.at(-1) + LENGTH);
     cuts.push(wingsTo);
     for (let i = 0; i + 1 < cuts.length; i++) {
-      const parts = [length(S, stations(cuts[i], cuts[i + 1], i ? 1 : 0.65), { first: i === 0, last: i === cuts.length - 2 })];
+      const parts = [length(S, stations(cuts[i], cuts[i + 1], i ? 1 : 0.65), { first: true, last: i === cuts.length - 2 })];      // closed: on the wrist one may stand a hair proud of the next
+      if (i < cuts.length - 2) parts.push(length(S, [cuts[i + 1], cuts[i + 1] + 0.02, cuts[i + 1] + TONGUE], { shy: 0.03, last: true }));
       if (i === 0) {
         const e = extrude(band, o.band - 0.02, { edge: LIP, nx: 2 }), dim = (y) => (y < o.bandIn + 0.02 ? 0.4 : 1);
         for (const g of [e.skin, e.capA, e.capB]) { const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 9 / GRAIN, uv.getY(k) * 9 / GRAIN); }

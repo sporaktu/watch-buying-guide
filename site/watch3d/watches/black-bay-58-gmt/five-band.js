@@ -15,7 +15,7 @@ export const FIVE = {
   segments: 17,         // [R] per half: eight outer links on each side, counted on two pictures (one shows nine at 12)
   head: 21,             // [R] half the clasp, pin to pin: 41.1 over all on the flat picture, whose cover ends 2.8 short of the pin
   heading0: -56 * DEG,  // [E] the first segment goes on down the line of the end link
-  pin0: [22.241, 0.264],  // (y, z) of the end link's pin; solveFive() derives it, this is its value
+  pin0: [22.236, 0.264],  // (y, z) of the end link's pin; solveFive() derives it, this is its value
   pinBaseY: 23.6,       // [E] where along the lugs' line the first pin is hung: the first link then starts at the lug's tip
   topGap: 0.04,         // [E] the end link's top lies this far under the lugs' line
   widthLug: 19.85,      // [R] 20.3 on the picture, where the link stands clear of the lugs; kept inside their 20 here

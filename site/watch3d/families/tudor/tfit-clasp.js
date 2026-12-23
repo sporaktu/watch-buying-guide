@@ -479,8 +479,12 @@ export function tfitClasp({ width, thickness, centre, claspOut, arc: curve, ends
     // the blades are flat, so a full mirror shows the studio picture's own pixels as steps: a touch softer
     const bladePolish = M.polishedAO.clone(); bladePolish.name = 'clasp, blade polish'; bladePolish.roughness = 0.13;
 
+    // A polished cover is one broad mirror: in the display case it would face the dark between two lamps and go black, so there it
+    // wears the case's soft room, at a strength that keeps it darker than the satin beside it.
+    const broad = M.polishedAO.clone(); broad.name = 'clasp, broad polish'; broad.roughness = 0.16; broad.userData = { ...broad.userData, sparkle: { room: 'soft', strength: 0.42 } };
+
     // --- place it all, count it, check it ---
-    const mats = { brushed: M.brushedAO, polished: F.flank, mirror: M.polishedAO, dark: M.dark, blast, sheen, bladePolish }, sum = {};
+    const mats = { brushed: M.brushedAO, polished: F.flank, mirror: panel === 'polished' ? broad : M.polishedAO, dark: M.dark, blast, sheen, bladePolish }, sum = {};
     let tris = 0, casting = 0;
     const box3 = new THREE.Box3();
     for (const [key, geos] of Object.entries(bins)) {
