@@ -7,6 +7,7 @@
 // the lean and radius of the cutter that makes the hollows, the outlines of the digits, the widths of the bars,
 // the grain and tone of the blasted ground and the shading drawn in the corner round every figure.
 import * as THREE from '../../vendor/three.module.js';
+import { scaleRoom } from './scaleroom.js';
 import { TAU, insetPoly, lathe, merge, polyArea, polyNormals, rng, roundPoly } from '../../kit/geo.js';
 
 import { golden } from '../datejust/finish.js';
@@ -106,9 +107,11 @@ export default (size) => {
     if (kind === 'ceramic') {
       const ground = new THREE.MeshPhysicalMaterial({ color: CERAMIC.ground, metalness: 0, roughness: CERAMIC.rough, ...grain });
       ground.name = 'Cerachrom, matt';
-      const scale = new THREE.MeshPhysicalMaterial({ color: CERAMIC.top, metalness: 0, roughness: 0.1, ior: CERAMIC.ior });
+      const room = scaleRoom(renderer);
+      const scale = new THREE.MeshPhysicalMaterial({ color: CERAMIC.top, metalness: 0, roughness: 0.08, ior: CERAMIC.ior, envMap: room.texture, envMapIntensity: 1 });
       scale.name = 'Cerachrom, polished';
-      return { polished: F.bezel.polished, polishedAO: F.bezel.polishedAO, scale, blasted: ground };
+      scale.userData.sparkle = { room: 'soft', strength: 3 };   // the display case: its spread lamps, or a figure between two of them is black on black
+      return { polished: F.bezel.polished, polishedAO: F.bezel.polishedAO, scale, blasted: ground, room };
     }
     const polished = M.polished.clone();
     polished.color.set(PLATINUM);
@@ -535,7 +538,7 @@ export default (size) => {
     warn(relief.rMax < D.groundR1 - 0.1, `the scale reaches out to r ${relief.rMax.toFixed(3)}, into the rim`);
     warn(figs.length === 27, `the scale has ${figs.length} figures, not 27 (a triangle, 10 digits, 6 bars and 10 minute bars)`);
     warn(triangles < 350000, `${triangles} triangles, over the bezel's share of 350,000`);
-    return { group, ring, grip };
+    return { group, ring, grip, dispose() { if (mats.room) mats.room.dispose(); } };
   }
 
   return { buildBezel };
