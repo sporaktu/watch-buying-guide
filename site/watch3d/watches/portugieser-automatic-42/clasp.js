@@ -192,9 +192,15 @@ function struck(M) {
     cut[(SIZE - 1 - r) * SIZE + k] = (px[(r * SIZE + k) * 4] || 0) / 255;
     q = (Math.imul(q, 1103515245) + 12345) >>> 0; grit[r * SIZE + k] = (q >>> 8) / 16777216 - 0.5;
   }
-  const blur = (from, to, step, w_) => { for (let i = 0; i < n; i++) { let s = 0; for (let k = -w_; k <= w_; k++) s += from[Math.min(n - 1, Math.max(0, i + k * step))]; to[i] = s / (2 * w_ + 1); } };
-  for (let k = 0; k < 2; k++) { blur(cut, g, 1, 2); blur(g, cut, SIZE, 2); }
-  blur(grit, g, 1, 2); blur(g, grit, SIZE, 2);
+  // five points a step apart, the ends of the whole array held: only the first and last few need holding
+  const blur = (from, to, step) => {
+    const a = 2 * step, held = (i) => { let s = 0; for (let k = -2; k <= 2; k++) s += from[Math.min(n - 1, Math.max(0, i + k * step))]; to[i] = s / 5; };
+    for (let i = 0; i < a; i++) held(i);
+    for (let i = a; i < n - a; i++) to[i] = (from[i - a] + from[i - step] + from[i] + from[i + step] + from[i + a]) / 5;
+    for (let i = n - a; i < n; i++) held(i);
+  };
+  for (let k = 0; k < 2; k++) { blur(cut, g, 1); blur(g, cut, SIZE); }
+  blur(grit, g, 1); blur(g, grit, SIZE);
   const deep = 0.055 * SIZE / (2 * HALF), H = new Float32Array(n), N = new Uint8Array(n * 4), C = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) H[i] = grit[i] * 1.5 - cut[i] * deep;
   for (let i = 0; i < n; i++) {
