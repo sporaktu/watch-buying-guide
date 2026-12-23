@@ -1602,7 +1602,9 @@ export async function mount(container, options = {}) {
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
       }
-      const next = worn ? 1 : Math.max(1, NARROW / camera.aspect);   // on the wrist the lens does it
+      // On the wrist the lens does it. Never past FARTHEST: the controls would hold the camera there, and stepping back in from it
+      // would then end too close.
+      const next = worn ? 1 : Math.max(1, Math.min(NARROW / camera.aspect, home.dist ? FARTHEST * fit / home.dist : Infinity));
       if (next === fit) return !was.equals(camera.projectionMatrix);
       camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
       if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);
