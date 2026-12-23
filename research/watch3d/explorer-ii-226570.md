@@ -22,11 +22,11 @@ picture, **[E]** our estimate (nothing found; chosen to fit the parts around it)
 ## Which watch
 
 **Rolex Explorer II, reference 226570 with the white dial, M226570-0001** [M: the page is titled Explorer II, 42 mm, Oystersteel,
-dial "White"]. Launched April 2021 [P Monochrome] and current. "Polar" is the collectors' nickname; the maker does not use it.
+dial "White"]. Launched April 2021 [P Monochrome] and current. "Polar" is the collectors' nickname; the maker does not use it. The second version, **M226570-0002**, is the same
+watch with the black dial; the section "The black dial" at the end has what was read for it.
 
 Ruled out:
 
-- **M226570-0002**: the same watch with the black dial.
 - **216570** (2011 to 2021): also 42 mm with a white dial, but calibre 3187 and glossy black surrounds and hands; the 226570's are
   matte, its lugs and bracelet differ, and its lume is Chromalight all over [P Monochrome].
 - **16570** and **16550**: the 40 mm watches the nickname was first given to.
@@ -125,3 +125,20 @@ circular-brushed ring. Ring : flutes : centre = 1 : 0.77 : 0.69.
 - The maker's own figures for thickness, lug to lug, lug width and the number of links.
 - The oval stamp and the code inside the clasp, close enough to read.
 - The laser-etched coronet at 6 in the sapphire, in a picture of this watch: it is not modelled.
+
+## The black dial, M226570-0002
+
+Added 2026-12-22. The range that day: two versions of the Explorer II, white and black, and no other. Both are confirmed: Rolex's product page for
+the black one as the Internet Archive saved it on 2026-10-11
+(https://web.archive.org/web/20261011121953/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0002, $10,600), and Ben Bridge, an
+authorized dealer, that day at the same price (https://www.benbridge.com/rolex/watches/explorer-ii-M226570_0002.html). Rolex's picture server has
+no other catalogue number from -0001 to -0012. No list of all models newer than 2026-04-15 was saved.
+
+Rolex's specification is the same for both but for the dial's colour [M]. Read off Rolex's front and dial pictures (45.7 px/mm) [R]:
+
+- Ground near black and neutral, 33 to 53 of 255, a little lighter toward 12. Print and minute track white; `EXPLORER II` orange (232, 70, 10).
+- Every size and place as on the white dial.
+- Marker frames bright polished metal. Hour and minute hands split along the middle, white toward 12 and black on the other side; the seconds hand
+  and the hubs an even pale grey (224). What the metal is no page read states for this version; on the white one it is white gold under black PVD [P].
+- 24-hour hand the same orange, date disc white with black figures, inner ring darker than on the white watch (125 to 175), since it mirrors the dial.
+- At night the same places glow as on the white one [M, Rolex's night picture].

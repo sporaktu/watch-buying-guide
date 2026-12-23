@@ -1,4 +1,4 @@
-# Rolex Explorer 36, ref. 124270: what the 3D model is built from
+# Rolex Explorer, refs 124270, 124273 and 224270: what the 3D models are built from
 
 Research for `site/watch3d/watches/explorer/`. Written 2026-12-10. Figures are millimetres. Each figure is marked
 **stated** (a source gives the number), **measured** (I took it off a photograph, scale given below) or **estimate**
@@ -11,8 +11,39 @@ Research for `site/watch3d/watches/explorer/`. Written 2026-12-10. Figures are m
 - The task named the clasp as an "Oysterclasp". Rolex's own description, as quoted by its retailer, is a **"Folding
   Oysterlock safety clasp with Easylink 5 mm comfort extension link"**: the clasp has a fold-over safety catch over
   the cover. The model builds the Oysterlock.
-- The 40 mm **224270** (2023) is the same design scaled up: same dial layout, same calibre 3230, same Oysterlock
-  clasp; 40.0 across, 11.6 thick, 21 between the lugs, about 47.5 lug to lug. It is not modelled.
+- The 40 mm **224270** (2023) and the two-tone **124273** (2021) were added on 2026-12-22: see "The family, 22 December 2026" below. Where
+  that section and the older figures differ, the model follows that section.
+
+## The family, 22 December 2026
+
+Three versions, all confirmed on Rolex's own pages (archived copies: 124270 of 2026-11-11, 124273 of 2026-02-10, 224270 of 2026-11-21) and at
+authorized dealers on 2026-12-22: 124270-0001, 124273-0001 (Oystersteel and yellow gold), 224270-0001 (40 mm). There is no two-tone 40 mm.
+Of the codes -0001 to -0012 of ten possible references only these three answered on Rolex's picture server.
+
+The 36 was measured again on Rolex's front picture (media.rolex.com, 3840 px wide, 45.7 px a mm). The camera, fitted to the minute marks,
+stood a metre or more away and 7 degrees below square. Heights are from a dealer's side views (Hausmann, 17.1 px a mm).
+
+| Figure | 36 mm, before | 36 mm, now | 40 mm | Kind |
+|---|---|---|---|---|
+| Across the case, 9 to 3 | 36.0 | 35.5 | 39.0 | measured |
+| Across the bezel | 35.4 | 35.3 | 38.8 | measured |
+| Lug tip to lug tip | 43.0 | 43.3 | 46.7 | measured; stated for the 40: 46.5, 47 and 48 |
+| Between the lugs | 19 | 19 | 21 | stated, measured |
+| Back to crystal top | 11.55 | 11.8 | 11.8 | measured; stated 11.5 to 11.7 |
+| Dial opening | 29.8 | 27.7 | 30.5 | measured |
+| Crown across | 6.0 | 5.9 | 6.9 | measured |
+| Bracelet at the lugs, at the clasp | 19, 14 | 18.9, 14.5 | 20.9, 16.3 | measured; stated 19 to 14 and 21 to 16.5 |
+
+What the 124273 has in gold (Monochrome, and Rolex's front picture): bezel, crown, centre links with the end links' middle, hands and
+marker frames, all polished. Five photographs of clasps on sale show a polished gold strip down the cover between brushed steel
+sides, a gold coronet on the catch, and steel blades inside. Dial print, minute marks and coronet are white, as on the steel watch.
+
+Not found in any source: clasp width and length, widths of the link rows, thickness and weight of the 124273.
+
+Addresses: https://www.rolex.com/en-us/watches/explorer/m124270-0001 (and m124273-0001, m224270-0001), read as archived copies;
+https://www.benbridge.com/rolex/watches/explorer-M124273_0001.html; https://monochrome-watches.com/review-thoughts-about-2023-rolex-explorer-40-reference-224270-specs-price/;
+https://www.ablogtowatch.com/hands-on-rolex-explorer-40-watch-reference-224270/; https://www.fratellowatches.com/the-new-rolex-explorer-40-ref-224270-is-bigger-better/;
+https://www.jfjco.com/a-look-at-the-rolex-two-tone-explorer-ref-124273/
 
 ## Sources
 

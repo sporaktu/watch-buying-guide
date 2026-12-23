@@ -272,25 +272,30 @@ function readCanvas(size, half) {
   return { c, x };
 }
 
-/** Box blur of a square float image, in place, by running sums. */
+/** Box blur of a square float image, in place, by running sums. The columns are summed side by side, a row at a time: walked one by one, each step is a new line of memory. */
 function boxBlur(a, tmp, size, rad, passes) {
-  const w = 2 * rad + 1, last = size - 1;
+  const w = 2 * rad + 1, last = size - 1, sum = new Float64Array(size);
   for (let p = 0; p < passes; p++) {
     for (let y = 0; y < size; y++) {
-      const o = y * size;
+      const o = y * size, end = o + last;
       let s = 0;
       for (let i = -rad; i <= rad; i++) s += a[o + Math.min(last, Math.max(0, i))];
-      for (let i = 0; i < size; i++) {
-        tmp[o + i] = s / w;
-        s += a[o + Math.min(last, i + rad + 1)] - a[o + Math.max(0, i - rad)];
+      for (let i = o, next = o + rad + 1, past = o - rad; i <= end; i++, next++, past++) {
+        tmp[i] = s / w;
+        s += a[next < end ? next : end] - a[past > o ? past : o];
       }
     }
-    for (let i = 0; i < size; i++) {
-      let s = 0;
-      for (let y = -rad; y <= rad; y++) s += tmp[Math.min(last, Math.max(0, y)) * size + i];
-      for (let y = 0; y < size; y++) {
-        a[y * size + i] = s / w;
-        s += tmp[Math.min(last, y + rad + 1) * size + i] - tmp[Math.max(0, y - rad) * size + i];
+    sum.fill(0);
+    for (let y = -rad; y <= rad; y++) {
+      const o = Math.min(last, Math.max(0, y)) * size;
+      for (let i = 0; i < size; i++) sum[i] += tmp[o + i];
+    }
+    for (let y = 0; y < size; y++) {
+      const o = y * size, next = Math.min(last, y + rad + 1) * size, past = Math.max(0, y - rad) * size;
+      for (let i = 0; i < size; i++) {
+        const s = sum[i];
+        a[o + i] = s / w;
+        sum[i] = s + (tmp[next + i] - tmp[past + i]);
       }
     }
   }

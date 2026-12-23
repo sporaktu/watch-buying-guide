@@ -48,11 +48,12 @@ async function inPage() {
   let H = null, watch = null, mm = 0;
 
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return [].concat(o.material).some(m => m && m.visible); };
-  /** The part a mesh belongs to: the outermost group with just a part's name, else the outermost whose name begins with one (a strap
-   *  and its clasp can stand together in "strap: blue"), else whatever stands at the top. */
+  /** The part a mesh belongs to: the clasp or buckle it is in, which can itself stand in the bracelet; else the outermost group with
+   *  just a part's name; else the outermost whose name begins with one (a strap and its clasp can stand together in "strap: blue");
+   *  else whatever stands at the top. */
   function partOf(o) {
     const up = []; for (let q = o; q && q !== watch; q = q.parent) up.unshift(q);
-    const at = up.find(q => (PART.exec(q.name) || [])[0] === q.name && q.name) || up.find(q => PART.test(q.name)); return { name: at ? PART.exec(at.name)[1] : up[0].name || '(no name)', top: at || up[0] };
+    const at = up.find(q => /^(clasp|buckle)$/.test(q.name)) || up.find(q => (PART.exec(q.name) || [])[0] === q.name && q.name) || up.find(q => PART.test(q.name)); return { name: at ? PART.exec(at.name)[1] : up[0].name || '(no name)', top: at || up[0] };
   }
 
   function measure(only) {
@@ -68,9 +69,12 @@ async function inPage() {
         m.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(c, one); m.multiply(one); }
         const P = []; for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P.push([v.x, v.y, v.z]); }
         for (let t = 0; t + 2 < n; t += 3) {
-          const q = [0, 1, 2].map(j => P[ix ? ix.getX(t + j) : t + j]), side = (i, j) => Math.hypot(q[i][1] - q[j][1], q[i][2] - q[j][2]), long = Math.max(side(0, 1), side(1, 2), side(2, 0));
+          const at = [0, 1, 2].map(j => (ix ? ix.getX(t + j) : t + j));
+          if (at[0] === at[1] || at[1] === at[2] || at[2] === at[0]) continue;   // it has no area and is never drawn: it ties two parts of a shape together
+          const q = at.map(i => P[i]), side = (i, j) => Math.hypot(q[i][1] - q[j][1], q[i][2] - q[j][2]), long = Math.max(side(0, 1), side(1, 2), side(2, 0));
           e.triangles++;
-          const a = q.map(turn), lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 36) for (let i = Math.floor(lo); i <= hi; i++) round[i % 72] = 1;
+          let a = q.map(turn); if (Math.max(...a) - Math.min(...a) > 36) a = a.map(x => (x < 36 ? x + 72 : x));   // across the very bottom, where the count starts again
+          const lo = Math.min(...a), hi = Math.max(...a); if (hi - lo < 36) for (let i = Math.floor(lo); i <= hi; i++) round[i % 72] = 1;
           // No point of a face is further from its nearest corner than the longest side: a face that much clearer is not walked.
           const k = Math.max(...q.map(r => deep(r[1], r[2]))) + long < e.depth ? 0 : Math.max(1, Math.ceil(long / STEP));
           for (let i = 0; i <= k && k; i++) for (let j = 0; j <= k - i; j++) {

@@ -1,4 +1,73 @@
-# Rolex Yacht-Master 40, ref. 126622: notes on the 3D model
+# Rolex Yacht-Master 40, all versions: notes on the 3D model
+
+The first part, of 22 December 2026, covers the five versions and what the watch is made of now. The second, "The first build", is the notes of
+the watch as it was built on 10 December for 126622-0001 alone; where the two differ, the first part is right. Research:
+`research/watch3d/yacht-master-family.md` for the range, `research/watch3d/yacht-master-126622.md` for the first build.
+
+## Which watches
+
+Every Yacht-Master 40 on Rolex's own pages in 2026, listed in `models.js`: 126622-0001 (slate dial, platinum bezel), 126622-0002 (bright blue),
+126621-0001 and -0002 (steel and Everose gold, chocolate or black dial) and 126655-0002 (Everose gold, black Cerachrom bezel, black Oysterflex). It
+opens as 126622-0001, drawn exactly as before: the pictures of it from before and after the change have no differing pixel in day and night light, and
+in the display case they differ by no more than two pictures of the old build do.
+
+## How a version is put together
+
+`about.options` (site/watch3d/kit/options.js) holds the axes metal, bracelet and dial and the references; `?ref=126655-0002` opens one. Every version is
+one Rolex sells; a choice that is not sold moves to the nearest that is, and the line under the watch says so. A change builds only the units it
+touches and frees the old ones:
+
+| Unit | Parts | Changes with |
+|---|---|---|
+| body | case, crown, back | metal of the case |
+| ring | bezel | metal of the bezel's scale and grip |
+| face | dial, hands | dial, metal |
+| band | Oyster and its clasp, or Oysterflex and its clasp | bracelet, metals |
+
+The parts are shared by the sizes of the Yacht-Master and stand in `site/watch3d/families/yacht-master/`; this folder holds what is the 40's own.
+All files below without a folder are there.
+
+- `build.js` puts the parts together and changes versions. `size.js` turns a watch's `dims.js` into the size the parts are made for: a figure that
+  stands in a part file is the 40's, and another size gives its own under the same name (`size.own`).
+- `finish.js` says which part of a version is of which metal. Gold is the steel's own reflections taken through two colours, one for the shadows and
+  one for the lights, with the Datejust's curves (`golden` in `site/watch3d/families/datejust/finish.js`).
+- `faces.js` has a row for each dial. Slate, blue and chocolate are brushed in rays; the black is a plain fine-grained coat. The colours of blue,
+  chocolate and black were fitted to Rolex's fronts of the same watches, with the slate dial as the measure of how this page's light changes a colour.
+- `bezel.js` makes the scale in platinum, in Everose (blasted ground, polished figures) or in black Cerachrom (matt ground, polished figures).
+  **Stated trick:** those black figures mirror a room painted for them (`scaleroom.js`), light and dark round the ring as on Rolex's fronts; in the
+  site's own light they went as dark as the ceramic beside them. The platinum and Everose scales have none.
+- `turn.js` is the bezel's behaviour, unchanged.
+- `site/watch3d/kit/oysterflex.js` is the strap. It stands in the kit because Rolex wears it on the Daytona and the Sky-Dweller too.
+- `?parts=`, a tool of the first build, is gone.
+
+## The Oysterflex
+
+One moulded strap in two halves, from the round case wall between the lugs to the two screws of the clasp, so that the clasp hangs where it hangs on
+the bracelet. A raised rib runs down the middle and on between the clasp's gold wings; beneath, the strap is hollow with two cushions. OYSTERFLEX
+stands in the wall of the 6 o'clock half on the crown side, and the coronet, ROLEX, 350501 and the length's letter on its wrist side.
+
+- `solveOysterflex` works the strap out as numbers, `checkOysterflex` refuses one that touches the bezel or the case back, bends too tightly or stands
+  off the lugs, and both run without a browser.
+- **On the wrist** the two halves are longer or shorter for a bigger or smaller wrist and the clasp stays whole, as with the real strap, which is
+  sold in lengths (`lengthen` in `site/watch3d/kit/wrist.js`).
+- The clasp is the Oyster's in gold. Rolex fits the gold watch with the Glidelock; closed, as here, it does not show.
+- Estimates: the strap's thickness and its width at the clasp are read off pictures, and the cushions' depth off Rolex's film. No published figure was found.
+
+## Wording
+
+As on Rolex's pictures: the slate dial prints YACHT-MASTER in light blue, the others in red; ROLEX is in rose on the chocolate and black dials. Everything
+else is white. The rehaut's engraving and its serial number at 6 are the first build's.
+
+## What is wrong and was kept
+
+- **The case at 9 o'clock.** Rolex's fronts of 126622 and 126621 show about 0.6 mm of case outside the bezel there. On the model the bezel hides it. The lug
+  tops also fall earlier than Rolex's side view shows, and the lugs' outer corners are rounder. The default watch was to stay as it was, so none of this
+  was changed; the 37 and the 42 were measured on their own.
+- Everything under "Where it falls short of the photographs" below still holds for all five.
+
+---
+
+# The first build
 
 The Fable 5.2 build, on branch `sporaktu/yachtmaster-fable`. Built on 2026-12-10, started 18:56 EST. Research, every
 source and every measurement: `research/watch3d/yacht-master-126622.md`.
@@ -154,7 +223,7 @@ cover's tongue under the catch.
   were shot from `main` and from this branch and compared with `tools/watch3d-compare.py`. The GMT is within the
   limits on every view. The Navitimer is within them on five and over on `back` (1,749 pixels, largest difference
   203), which is what `main` shot twice gives against itself (1,731 and 203): that view's own noise.
-- `?parts=case,bezel` (development only) builds just those parts and turns a part's failure into a warning. The
+- (Gone since 22 December 2026.) `?parts=case,bezel` (development only) builds just those parts and turns a part's failure into a warning. The
   six-view run is made without it, so any failure there is an error.
 
 ## For whoever tends the page
