@@ -53,6 +53,7 @@ const VEINS = (back) => [
 ];
 /** An arm's measures. Millimetres on a wrist 193 round.
  *    along, muscles   as above
+ *    last   where the upper arm is cut off, if not at -800: far enough up that no picture reaches it
  *    hand     what makeHand takes: the digits, their cross-sections and what the ring finger wears
  *    palm     size: how much longer, broader and thicker the palm is than this one; bone: how stout its bones and knuckles are; ball: the
  *             pad of the thumb; wing: how far the thumb's edge swings out; web: the folds between the fingers; end: [y, x] where the palm
@@ -86,7 +87,7 @@ export function makeArm(form) {
   // Past the forearm comes the elbow, a little bent, and an upper arm that goes on until it is out of every picture (END is
   // where it stops; wrist.js keeps the camera from turning to where that could be seen). All of it is worked out straight and
   // bent last: BEND degrees between x = -245 and -325, towards the thumb's side and up.
-  const BEND = 22 * D, B0 = -245, B1 = -325, HINGE = [0, -0.9, 0.436], LAST = -800, JOIN = -140;
+  const BEND = 22 * D, B0 = -245, B1 = -325, HINGE = [0, -0.9, 0.436], LAST = form.last || -800, JOIN = -140;
   function bent(x) {       // how far it has turned at x, and where the middle line is
     const w = B0 - B1, t = clamp((B0 - x) / w, 0, 1), a = BEND * t * t * (3 - 2 * t); let along = 0, off = 0; const n = 24;
     for (let i = 0; i < n; i++) { const s = t * (i + 0.5) / n, b = BEND * s * s * (3 - 2 * s); along += cos(b) * t * w / n; off += sin(b) * t * w / n; }

@@ -17,7 +17,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | In the address | What it does |
 |---|---|
 | `?wrist=1` | Opens on the wrist, at the size last used in this browser, or the arm's own: 193 mm, 150 for the feminine one |
-| `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm |
+| `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm. With no `&arm=` it is the masculine arm, whatever this browser remembers |
 | `&arm=f` | The feminine arm. Left out, it is the masculine one, or the one last used in this browser |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
@@ -133,12 +133,13 @@ the fit needs to know nothing of the arm.
 
 The 1,986 are the US Army's ANSUR II survey of 2012; the 28 are the InKreate bodies. The hand is not the first one made smaller: its fingers are longer
 for their width, its joints stand out less, the cords and the ulna's bump are lower, the muscles keep under half their height, and the
-hairs are fewer and finer. The nails are short and bare. The folds
+hairs are fewer and finer. The nails are short and bare. Its upper arm is cut off further up (`last`): on the smallest wrist one of the
+first arm's length ended within a wide picture. The arm's shadow on the floor is scaled with it (`own` in `wrist-room.js`). The folds
 inside the finger joints are shallower and broader (`folds`): as deep and narrow as his they look like a doll's joints on a slim finger.
 
 It wears two rings, the wedding band next to the hand. The band has 19 round diamonds of 1.5 mm over its top half, 1.6 mm
 apart, held by prongs they share. The engagement ring has one of 6.45 mm, about one carat, in six prongs. The large stone keeps its
-size on any wrist (`head`); the rest of the rings follow the finger. The metal follows the wedding band chosen, and `none` takes off both.
+size on any wrist (`head`); the rest of the rings follow the finger, so the small stones are about 1.25 mm on a 125 mm wrist and 2.0 on a 200 mm one. The metal follows the wedding band chosen, and `none` takes off both.
 
 **A diamond is not a mirror or a light grey facet.** What makes it a diamond is light that goes in, turns round between the facets behind
 and comes out somewhere else. `gem` in `wrist-woman.js` does that for each pixel of a stone: it follows the ray through the

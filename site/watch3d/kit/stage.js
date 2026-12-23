@@ -263,7 +263,7 @@ export function freeGroup(group, shared, own) {
  *        night: true (or a level from 0 to 1) to open at night (see Night, below); day by default
  *        onNight: called with true or false when the reader turns night on or off (the button or N), so the page's
  *                address can follow
- *        wrist: true, or the wrist's size in mm (130 to 230; 120 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
+ *        wrist: true, or the wrist's size in mm (130 to 230; 125 to 200 for the feminine arm), to open on the wrist (see On the wrist, below); wristStop: the
  *                stop to open at, 'wearer', 'far', 'above' or 'side'
  *        onWrist: called with { on, mm, stop, arm, skin, ring } when the reader goes in or out of that view, or changes any of them
  *        wristLook: { arm, skin, ring }, which arm (m or f), its skin tone (1 to 6) and wedding band to start with (kit/wrist-look.js); left

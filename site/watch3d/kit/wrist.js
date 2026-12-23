@@ -815,7 +815,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     wearLook();
   }
   /** The arm is drawn as large as the wrist is; the large stone of the ring stays the size it is. */
-  function girth() { arm.material.userData.girth.value = mm / GIRTH; if (ring.head) ring.head(GIRTH / mm); }
+  function girth() { arm.material.userData.girth.value = mm / GIRTH; room.state.own.value = is === 'f' ? mm / GIRTH : 1; if (ring.head) ring.head(GIRTH / mm); }
   function drop() {
     if (!arm) return;
     const u = arm.material.userData; arm.removeFromParent();

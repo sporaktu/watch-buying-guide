@@ -30,6 +30,7 @@ const DIGITS = [
 const WED = 2.2, ENG = 1.8, GAP = 0.08, HALF = (WED + ENG + GAP) / 2 * K;
 
 export const WOMAN = {
+  last: -880,      // on the smallest wrist an upper arm of the first one's length ended within a wide picture
   along: ALONG,
   // lightly toned: his muscles, broader, softer and less than half as high
   muscles: MAN.muscles.map(([a, b, c, t0, t1, wide, high]) => [a, b, c, t0, t1, wide * 1.15, high * 0.46]),
