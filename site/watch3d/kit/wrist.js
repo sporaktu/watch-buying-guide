@@ -111,7 +111,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         }
       });
     }
-    back = Math.min(back, rim + 0.04);      // a crown or a case's edge that hangs lower than the back carries the watch too
+    back = Math.min(back, rim + 0.03);      // a crown or a case's edge that hangs lower than the back carries the watch too
     return { meshes, back, lug, lines: near.map(n => innerLine(n, mid)) };
   }
   /** Which piece each corner of a shape belongs to: pieces are what its triangles hold together (one link's top, one screw). */
