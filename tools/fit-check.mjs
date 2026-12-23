@@ -154,7 +154,7 @@ await lib.run(async () => {
             if (!await ev(`!!(${b})`)) continue;
             await press(b); await look(`${part} ${m} menu`, s, MENU, { panel: MENU }); await key('Escape');
           }
-          await canvas(); await key('w'); await until(`document.querySelector('.watch3d-wrist')?.offsetWidth`, 'the wrist'); await ev('scrollTo({ top: 0, behavior: "instant" })'); await settle();
+          await canvas(); await key('w'); await until(dark ? foot('Back to watch') : `document.querySelector('.watch3d-wrist')?.offsetWidth`, 'the wrist'); await ev('scrollTo({ top: 0, behavior: "instant" })'); await settle();
           await look(`${part} on the wrist`, s, AREA, { first });
           if (await arm(true)) await look(`${part} wrist settings`, s, AREA); await arm(false);
           await canvas(); await key('w');
