@@ -1,5 +1,5 @@
-// Everything above the case top: the fixed bezel, one turned and mirror-polished ring; the flat crystal with its polished
-// broken edge; the black gasket under and beside the crystal. Nothing is written on any of it.
+// Everything above the case top, as two parts: the fixed bezel, one turned and mirror-polished ring, in steel or gold; and the flat
+// crystal with its polished broken edge and the black gasket under and beside it. Nothing is written on any of it.
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, lathe } from '../../kit/geo.js';
 import { D } from './dims.js';
@@ -90,9 +90,11 @@ function crystal(M) {
   ];
 }
 
-export function buildBezel({ M, report }) {
+const count = (group) => group.children.reduce((t, m) => t + m.geometry.index.count / 3, 0);
+
+export function buildCrystal({ M, report }) {
   const group = new THREE.Group();
-  group.name = 'bezel';
+  group.name = 'crystal';
   const r0 = D.rehautR + 0.02, skirt = D.bezelR - 1;
   // Black: the skirt inside the case, and the gasket, whose foot stands just outside the rehaut's top.
   const black = lathe([
@@ -101,11 +103,18 @@ export function buildBezel({ M, report }) {
     [[D.bezelInnerR, D.glassUnder - 0.03], [r0, D.glassUnder - 0.03]],
     [[r0, D.glassUnder - 0.03], [r0, D.rehautZ - 0.2]],
   ], { segs: 200 });
-  group.add(part(lathe(section(), { segs: SEGS, shade: edgeShade }), M.polishedAO, 'bezel steel', { receive: false }), part(black, M.gasket, 'gasket', { cast: false }), ...crystal(M));
+  group.add(part(black, M.gasket, 'gasket', { cast: false }), ...crystal(M));
+  if (report) report.crystal = { triangles: count(group), meshes: group.children.length };
+  return { group };
+}
+
+export function buildBezel({ M, gold, report }) {
+  const group = new THREE.Group();
+  group.name = 'bezel';
+  group.add(part(lathe(section(), { segs: SEGS, shade: edgeShade }), (gold || M).polishedAO, gold ? 'bezel gold' : 'bezel steel', { receive: false }));
 
   if (report) {
-    let triangles = 0;
-    for (const m of group.children) triangles += m.geometry.index.count / 3;
+    const triangles = count(group);
     report.bezel = { triangles, meshes: group.children.length, slopeDegrees: +(Math.atan2(D.bezelTop - D.bezelEdgeZ, D.bezelEdgeR - D.bezelCrestR) / DEG).toFixed(1) };
     if (triangles > 60000) report.warnings.push(`bezel: ${triangles} triangles, budget 60000`);
   }
