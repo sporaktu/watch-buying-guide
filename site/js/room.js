@@ -242,7 +242,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     title.hidden = !p.name;
     if (p.name) {
       title.style.width = `${Math.round(p.column)}px`; fitName(p.column); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top'));
-      if (p.over) p.frame.h = title.getBoundingClientRect().top - p.frame.y;
+      if (p.over) p.frame = hung({ ...p.frame, h: title.getBoundingClientRect().top - p.frame.y });
       if (now.configure && !upright.matches && title.getBoundingClientRect().top < px('--r-top')) { p = plan(true); title.hidden = true; }   // too low a window for the name beside Configure
     }
     root.dataset.bar = p.bar ? 'yes' : 'no'; root.dataset.sheet = p.sheet ? 'yes' : 'no';
