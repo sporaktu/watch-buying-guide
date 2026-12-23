@@ -11,10 +11,10 @@ export default (size) => {
 
   const HOURS = [1, 2, 4, 5, 7, 8, 10, 11];
   // The 40 is not sold with them, so what stands here is the 36's. mm.
-  const SET = own('diamonds', 'SET', { r: 11.735, half: 0.735, stone: 0.56 });      // [R] middle of a setting, half its width, the stone's radius
+  const SET = own('diamonds', 'SET', { r: 11.735, half: 0.735, stone: 0.605 });      // [R] middle of a setting, half its width, the stone's radius
   // From the foot of the outer wall in to the wall round the stone: half width and corner radius as shares of `half`, height in mm.
-  const STEPS = [[1, 0.24, -0.02], [1, 0.24, 0.2], [0.95, 0.22, 0.27], [0.84, 0.17, 0.29], [0.82, 0.16, 0.27], [0.8, 0.15, 0.08]];
-  const CLAW = { from: 1.09, to: 0.6, wide: 0.4, high: 0.4 };                       // [R] shares of `half`; height in mm
+  const STEPS = [[1, 0.24, -0.02], [1, 0.24, 0.22], [0.93, 0.22, 0.27], [0.865, 0.18, 0.285], [0.845, 0.17, 0.2]];
+  const CLAW = { from: 1.09, to: 0.58, wide: 0.4, high: 0.4 };                       // [R] shares of `half`; height in mm
   const STONE = { table: 0.56, star: 0.78, low: 0.2, rise: 0.16 };                  // [E] shares of its radius; heights in mm
 
   /** [[geometry, material, name], ...]. metal: the trims of the dial's markers (finish.js), gold or steel. */

@@ -84,13 +84,13 @@ export function greyed(m) {
 /**
  * The channel the stones sit in, as rows for turned(): down the outer wall, over the floor, up the inner wall. outIn and outTop: the outer
  * rim's inner edge; inOut and inTop: the inner rim's outer edge; floorOut and floorIn: [r, z] of the floor's two sides; lean: its slope, degrees.
- * outer: what the outer wall mirrors, [at a gap, behind a stone] for its top and its foot.
+ * outer: what the outer wall mirrors, [at a gap, behind a stone] for its top and its foot; floor: what the floor mirrors at its outer side, middle and inner side.
  */
-export function channel({ stones, lean, outIn, outTop, floorOut, floorIn, inOut, inTop, outer = [[0.12, 0.8], [0.06, 0.45]] }) {
+export function channel({ stones, lean, outIn, outTop, floorOut, floorIn, inOut, inTop, outer = [[0.12, 0.8], [0.06, 0.45]], floor = [0.12, 0.55, 0.08] }) {
   const dim = (v) => () => v, beside = (deg) => 0.5 + 0.5 * Math.cos((deg - 90) * DEG * stones);    // 1 behind the middle of a stone, 0 at the gaps
   const walls = (lo, hi) => (deg) => lo + (hi - lo) * beside(deg) ** 2;                              // what the walls mirror
-  return [[outIn, outTop - 0.03, -82, walls(...outer[0])], [floorOut[0], floorOut[1], -82, walls(...outer[1])], [floorOut[0], floorOut[1], lean, dim(0.12)],
-    [(floorOut[0] + floorIn[0]) / 2, (floorOut[1] + floorIn[1]) / 2, lean, dim(0.55)], [floorIn[0], floorIn[1], lean, dim(0.08)],
+  return [[outIn, outTop - 0.03, -82, walls(...outer[0])], [floorOut[0], floorOut[1], -82, walls(...outer[1])], [floorOut[0], floorOut[1], lean, dim(floor[0])],
+    [(floorOut[0] + floorIn[0]) / 2, (floorOut[1] + floorIn[1]) / 2, lean, dim(floor[1])], [floorIn[0], floorIn[1], lean, dim(floor[2])],
     [floorIn[0], floorIn[1], 82, walls(0.05, 0.5)], [inOut, inTop - 0.05, 82, walls(0.1, 0.8)]];
 }
 

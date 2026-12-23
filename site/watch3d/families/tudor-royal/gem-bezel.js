@@ -16,9 +16,9 @@ export default (size) => {
   const { D, own } = size, { steelRing, underside } = size.part(bezelOf);
 
   // The 40 is not sold with stones, so what stands here is the 36's. mm.
-  const SET = own('gem-bezel', 'SET', { stones: 62, r: 16.69, radius: 0.62 });      // [R] circle of the stones' middles, a stone's radius
+  const SET = own('gem-bezel', 'SET', { stones: 62, r: 16.71, radius: 0.685 });      // [R] circle of the stones' middles, a stone's radius
   const RIM = own('gem-bezel', 'RIM', { outIn: 17.49, inOut: 16.03 });              // [R] the channel's edges: the outer rim's inner one, the inner rim's outer one
-  const CLAWS = own('gem-bezel', 'CLAWS', { out: 17.2, in: 16.24, wide: 0.085, long: 0.17, high: 0.16 });   // [R] a pair in each gap at the outer wall and at the inner one; half sizes
+  const CLAWS = own('gem-bezel', 'CLAWS', { out: 17.2, in: 16.2, wide: 0.17, long: 0.19, high: 0.2 });   // [R] a pair in each gap at the outer wall and at the inner one; half sizes
   const DEEP = own('gem-bezel', 'DEEP', 0.45);                                      // [E] the channel's floor under its edges
   const INNER_Z = own('bezel', 'INNER_Z', 7.75), WALL_FOOT = own('bezel', 'WALL_FOOT', 7.0);     // where the notched bezel's inner bevel and wall end
 
@@ -35,8 +35,8 @@ export default (size) => {
     return [
       [[R - 0.3, D.bezelZ0, 180, dim(0.05)], [R - 0.04, D.bezelZ0, 180, dim(0.05)], [R - 0.04, D.bezelZ0, 120, dim(0.3)], [R, D.bezelZ0 + 0.05, 90, dim(0.6)], [R, D.bezelZ0 + 0.12, 90, one],
         ...shoulder, [outIn + 0.05, top, LEAN * 0.6, one], [outIn + 0.02, top - 0.005, -20, one], [outIn, top - 0.03, -70, dim(0.4)]],
-      channel({ stones: SET.stones, lean: LEAN, outIn, outTop: top, floorOut: [outIn - 0.05, faceZ(outIn) - DEEP], floorIn: [inOut + 0.05, D.bezelTop - DEEP], inOut, inTop: D.bezelTop,
-        outer: [[0.03, 0.1], [0.02, 0.08]] }),       // [R] a black line runs along the outer wall
+      channel({ stones: SET.stones, lean: LEAN, outIn, outTop: top, floorOut: [outIn - 0.12, faceZ(outIn) - DEEP], floorIn: [inOut + 0.05, D.bezelTop - DEEP], inOut, inTop: D.bezelTop,
+        outer: [[0.03, 0.1], [0.02, 0.08]], floor: [0.02, 0.12, 0.03] }),       // [R] a black line runs along the outer wall, and the gaps between the claws are black
       [[inOut, D.bezelTop - 0.05, 60, one], [inOut - 0.03, D.bezelTop - 0.01, 30, one], [inOut - 0.1, D.bezelTop, -0.5 * bevel, one], [inner + 0.05, INNER_Z + 0.02, -bevel, one],
         [inner + 0.02, INNER_Z, -60, dim(0.5)], [inner, INNER_Z - 0.03, -90, dim(0.15)], [inner, WALL_FOOT, -90, dim(0.05)]],
     ];
