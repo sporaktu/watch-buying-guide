@@ -172,9 +172,10 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   /** The part of the window the watch has, and what the name gets beside it. */
   const GAP = 24;   // kept twice between the watch and Configure: the bracelet swings wider than the frame as it turns
   /** A frame with room above and below for the bracelet, which swings past it by up to 7 in 100 of its height as the watch turns:
-   *  otherwise the clasp goes behind the words of the foot line. */
+   *  otherwise the clasp goes behind the words of the foot line. Nor is it taller than it is wide, as the bracelet swings as far
+   *  sideways and would go under Configure or the list. */
   const HANG = 0.07;
-  const hung = (f) => ({ ...f, y: Math.round(f.y + f.h * HANG), h: Math.round(f.h * (1 - 2 * HANG)) });
+  const hung = (f) => { const h = Math.round(Math.min(f.h * (1 - 2 * HANG), f.w)); return { ...f, y: Math.round(f.y + (f.h - h) / 2), h }; };
   function plan(narrow) {
     const W = innerWidth, H = innerHeight, top = px('--r-top'), foot = px('--r-low'), side = px('--r-side'), m = px('--r-m');
     if (upright.matches) { const s = sheet(); return { bar: !!s || now.worn || filled, name: !s && !now.worn && !filled, sheet: s, column: W - 2 * m }; }
@@ -183,7 +184,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       const arm = control('wrist-set'), left = list.shown ? side : 0, end = lying.matches && right === W && arm && arm.open ? W - side : right;
       return { bar: true, frame: { x: left, y: top, w: end - left, h } };
     }
-    if (list.shown) return { bar: filled, name: false, frame: hung({ x: side, y: top, w: right - side, h }) };
+    if (list.shown) return { bar: filled, name: false, frame: hung({ x: side + GAP, y: top, w: right - side - 2 * GAP, h }) };
     if (filled) return { bar: true, frame: hung({ x: GAP, y: top, w: right - 2 * GAP, h }) };
     if (right === W && W < H) return { bar: false, name: true, over: true, frame: { x: 0, y: top, w: W, h }, column: W - 2 * m };   // a tall window: the watch over its name
     if (right === W) return { bar: false, name: true, frame: hung({ x: Math.round(W * 0.45), y: top, w: W - Math.round(W * 0.45), h }), column: Math.round(W * 0.47) - m };
