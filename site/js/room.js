@@ -212,7 +212,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     band = Math.round(band); stage.style.setProperty('--band', `${band}px`);
     const y = p.bar ? Math.max(0, Math.round(bar.parentElement.getBoundingClientRect().bottom - top)) : 0;
     const end = p.sheet ? Math.min(band, p.sheet.getBoundingClientRect().top - top) : band;
-    const h = Math.max(80, end - y), most = now.worn ? h : Math.min(h, innerWidth / SWING);   // no taller than leaves the turning bracelet inside the window
+    const h = Math.max(80, end - y), most = now.worn ? h : Math.min(h * (1 - 2 * HANG), innerWidth / SWING);   // no taller than leaves the turning bracelet inside the window
     return { x: 0, y: y + Math.round((h - most) / 2), w: innerWidth, h: Math.round(most) };
   }
   /** The name as large as its column and the height allow; a long one goes on to a second and a third line. */
@@ -262,6 +262,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       if (now.configure && !upright.matches && title.getBoundingClientRect().top < px('--r-top')) { p = plan(true); title.hidden = true; }   // too low a window for the name beside Configure
     }
     root.dataset.bar = p.bar ? 'yes' : 'no';
+    // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
+    bar.dataset.tight = '';
+    if (p.bar) for (const t of ['price', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
     if (upright.matches) p.frame = above(p);
     gone.clear();
     const seen = () => {

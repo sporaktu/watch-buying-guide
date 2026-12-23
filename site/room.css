@@ -97,6 +97,10 @@ html[data-bar="yes"] .r-bar{display:flex;flex:1;min-width:0;align-items:center;g
 .r-bar-ref b{font-weight:400;color:var(--r-ink)}
 .r-bar .r-bar-cost{flex:none;margin-left:auto;font-size:15px;color:var(--r-muted);white-space:nowrap}
 .r-bar-cost b{font-size:18px;font-weight:500;color:var(--r-ink)}
+.r-bar:is([data-tight="price"],[data-tight="name"]) .r-bar-cost-k{display:none}
+@media (min-width:600px) and (max-width:719.98px){.r-bar-cost-k{display:none}}
+.r-bar[data-tight="name"] .r-bar-name{flex:0 1 auto;min-width:0}
+.r-bar[data-tight="name"] .r-bar-name span{overflow:hidden;text-overflow:ellipsis}
 /* Full screen: the watch's line alone, with the way out at its end. */
 .r-exit{display:none;flex:none;gap:8px;color:var(--r-ink)}
 .r-exit span{display:inline-flex}
@@ -259,7 +263,7 @@ html[data-dock="name"] .r-title[hidden]{display:none}
 html[data-dock="name"] .r-name{grid-row:1;grid-column:1;margin:0;font-size:22px;font-weight:500;line-height:44px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-dock="name"] :is(.r-brand,.r-model){display:inline}
 html[data-dock="name"] .r-title .r-step{position:static;grid-row:1;grid-column:2/4;justify-self:end;margin:0 -10px 0 0}
-html[data-dock="name"] .r-many{margin:0 -6px;font-size:14px}
+html[data-dock="name"] .r-many{margin:0;padding:0 2px;font-size:14px}
 html[data-dock="name"] .r-title[data-long="yes"] .r-name{font-size:17px;line-height:20px;white-space:normal}
 html[data-dock="name"] .r-made{grid-row:2;grid-column:1;margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-dock="name"] .r-trouble{grid-column:1/-1;margin:0 0 8px}

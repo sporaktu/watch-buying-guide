@@ -119,7 +119,7 @@ await lib.run(async () => {
     /** Opens or closes Wrist settings with its button; whether they are as asked. */
     const arm = async (on) => {
       const IS = `!!document.querySelector('.w3-wrist')?.offsetWidth`;
-      if (await ev(IS) !== on) { if (!on && await ev(`!!document.querySelector('.w3-wrist .r-x')?.offsetWidth`)) await press(`document.querySelector('.w3-wrist .r-x')`); else await roomPress('Wrist settings'); }
+      if (await ev(IS) !== on) { if (!on && await ev(`!!document.querySelector('.w3-wrist .r-x')?.offsetWidth`)) await press(`document.querySelector('.w3-wrist .r-x')`); else if (on || await ev(`!!(${foot('Wrist settings')})`)) await roomPress('Wrist settings'); else { await press(foot('More')); await key('Escape'); } }   // under More: opening More closes them already
       const done = await ev(IS) === on; if (!done) reasons.push(`Wrist settings did not ${on ? 'open' : 'close'}`); return done;
     };
     /** Full screen: the watch's own line along the top, thin, with the way out; and none of the site's own. */
@@ -141,7 +141,7 @@ await lib.run(async () => {
           await put();
           await should(`${s[0]}x${s[1]} ${n}: Configure is ${sold ? '' : 'not '}open to begin with`, `!!${PANELP} === ${sold}`);
           if (full) await line(n, s);
-          await look(n, s, AREA, { first: '.r-low button,.r-bar button,.wrap button:not(.wo-dots *),.wrap a[href],.r-title button' });
+          await look(n, s, AREA, { first: '.r-low button,.r-bar button,.wrap button:not(.wo-body *),.wrap a[href],.r-title button' });
           for (const m of ['View', 'Strap', 'More']) {
             const b = m === 'View' ? foot('View').replace("startsWith('View')", "startsWith('View ') && !b.matches('.r-main')") : foot(m);
             if (!await ev(`!!(${b})`)) continue;
