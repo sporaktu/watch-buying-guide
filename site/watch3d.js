@@ -136,7 +136,7 @@
   let camAsked = null;    // the address's ?cam= on arrival, for the first watch built; used once
   let strapAsked = null;  // the address's ?strap= on arrival, for the first watch built, until another watch is asked for
   let refAsked = null;    // { id, ref }: the address's ?ref= on arrival, Back or Forward, and its watch, until that shows
-  const readRef = q => q && (q.get('ref') || q.get('model'));   // model: a second name for it, read but never written
+  const readRef = q => q && (q.get('ref') || q.get('model') || q.get('strap'));   // model: a second name for it, read but never written; strap: a version named by the strap it had before the watch had options
   // Night (the stage's night view): ?night=1 on arrival, and kept in the address while the 3D watch shows. A number
   // from 2 to 99 is a level part way (per cent), for screenshots of the fade; it is not written back.
   let nightAsked = false;
@@ -215,7 +215,7 @@
     const v = view.value || turnedFrom;
     if (v && v !== 'hero') u.set('view', v);
     const st = strapOf(); if (st) u.set('strap', st);
-    const rf = refOf(id); if (rf) u.set('ref', rf);
+    const rf = refOf(id); if (rf && rf !== st) u.set('ref', rf);
     if (wristAsked) u.set('wrist', wristAsked === true ? 1 : wristAsked);
     if (wristAsked && wristStop) u.set('from', wristStop);
     if (wristAsked) for (const k in wristLook) u.set(k, wristLook[k]);
@@ -248,7 +248,8 @@
   function nightOf() { return (handle ? handle.night : nightAsked === true) ? '1' : null; }
   // The address names a strap only when it is not the watch's own (the first of its straps).
   function strapOf() {
-    if (!handle || pending || !handle.about || !handle.about.straps) return strapAsked;
+    if (!handle || pending || !handle.about) return strapAsked;
+    if (!handle.about.straps) return handle.options ? null : strapAsked;   // with options the strap is part of the reference
     return handle.strap && handle.strap !== handle.about.straps[0].id ? handle.strap : null;
   }
   // The address names a model only when it is not the watch's first. While the watch is not up yet, it is the one asked for.
@@ -515,6 +516,7 @@
   againBtn.type = lightBtn.type = 'button'; againBtn.textContent = 'Try again'; lightBtn.textContent = 'Try a lighter version';
   failRow.append(againBtn, lightBtn); cap.after(failRow);
   let failedCode = '';
+  const MINE = (document.querySelector('meta[name="version"]') || {}).content;   // the deploy this page is of
   lightBtn.addEventListener('click', () => { act(); kit.goLightest(); enter(undefined, true); });
   againBtn.addEventListener('click', () => {
     act();
@@ -527,7 +529,31 @@
   /** The code for an error with none of the stage's: a file that did not arrive, or the code itself. */
   function reasonOf(err) {
     if (err && WHY[err.code3d]) return err.code3d;
-    return /import|fetch|load failed|network/i.test(err && err.message || '') ? 'W5' : 'W6';
+    // A name one file wants and another does not have (a SyntaxError) speaks of importing too, in Safari.
+    return !(err instanceof SyntaxError) && /import|fetch|load failed|network/i.test(err && err.message || '') ? 'W5' : 'W6';
+  }
+  /** kit/load.js, which brings in the rest and asks again for what does not arrive. For itself that is done here. */
+  let other;   // the deploy the 3D files are taken from, when the page cannot be brought up to it (see renew)
+  async function loader() {
+    const v = MINE && MINE !== 'dev' ? `?v=${encodeURIComponent(MINE)}` : '';
+    try { return await import(BASE + 'watch3d/kit/load.js'); } catch (err) { console.warn('kit/load.js did not arrive. Asking for it again.', err); }
+    for (let n = 0; ; n++) {
+      await new Promise(done => setTimeout(done, 500 * 2 ** n));
+      try { return await import(`${location.origin}${BASE}${'/'.repeat(n + 1)}watch3d/kit/load.js${v}`); } catch (err) { if (n === 3) throw err; }
+    }
+  }
+  document.addEventListener('wbm-3d-again', () => { if (stage.classList.contains('loading')) wait.textContent = 'Still downloading the watch'; });
+  /** The site has moved on to another version: load the page again, once. The address holds what is being shown. False when that
+   *  was done a moment ago, or the reader is typing. */
+  function renew() {
+    const now = Date.now();
+    try {
+      if (now - +(sessionStorage.getItem('wbm-3d-reload') || 0) < 120000 || /^(?:INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName)) return false;
+      sessionStorage.setItem('wbm-3d-reload', now);
+    } catch (e) { return false; }   // with no way to tell it was done, it could go on for ever
+    stage.classList.add('loading'); wait.textContent = 'Loading the new version';
+    location.reload();
+    return true;
   }
   function explain(code, err) {
     failedCode = code;
@@ -546,11 +572,9 @@
   }
   // Files of two deploys do not always fit together. When a file or the code failed, ask the server which version it has now.
   function checkVersion(err) {
-    const mine = (document.querySelector('meta[name="version"]') || {}).content;
-    if (!mine || mine === 'dev') return;
-    fetch(BASE + 'index.html', { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(html => {
-      const now = /<meta name="version" content="([^"]*)">/.exec(html);
-      if (now && now[1] !== mine && !on && !failRow.hidden) say(explain('W8', err));
+    if (!MINE || MINE === 'dev') return;
+    loader().then(l => l.served()).then(now => {
+      if (now && now !== MINE && !on && !failRow.hidden && !renew()) say(explain('W8', err));
     }).catch(() => {});
   }
   /** Frees the watch, keeping how it was worn: built again, it is the same. */
@@ -583,10 +607,26 @@
     if (document.hidden) document.addEventListener('visibilitychange', again, { once: true }); else setTimeout(again, 500);
     return true;
   }
+  // A bad answer while another watch was being fetched for the stage that is up: a new stage gets it under another spelling.
+  // The site has moved on: the page is loaded again, once. If that brought the same old page (the cache in front of the
+  // site can hold one for ten minutes), the 3D files of the new deploy are used with it.
+  let refetched = 0;
+  function refetch(code, err) {
+    const now = err && err.detail3d && err.detail3d.now, stage3d = !!handle;
+    if (now && renew()) { console.warn(`The site is now ${now}: loading the page again.`, err); return true; }
+    if (!(now ? other !== now : err && err.stale && stage3d) || performance.now() - refetched < 30000 && refetched) return false;
+    refetched = performance.now();
+    if (now) other = now;
+    console.warn('Starting the 3D watch again for a file that did not arrive.', err);
+    letGo();
+    open();
+    return true;
+  }
   function fail(err) {
     const code = reasonOf(err);
     ticket++; pending = null;   // a switch still building is forgotten
     if (restart(code, err)) return;
+    if (on && !comparing && refetch(code, err)) return;
     letGo();
     if (comparing) { console.warn('The 3D watch could not be shown.', err); return; }   // behind the compare view: it is built again on leaving that
     const was = on, unasked = quiet;
@@ -706,7 +746,7 @@
     };
     Object.assign(options, clockAsked());
     // catch() after then(), so an error in showing the built watch is handled like one in building it.
-    building = import(BASE + 'watch3d/kit/stage.js').then(m => { kit = m; return m.mount(stage, options); }).then(h => {
+    building = loader().then(l => l.fresh(['./stage.js', `../watches/${want}/index.js`], other)).then(m => { kit = m; return m.mount(stage, options); }).then(h => {
       building = null; handle = h;
       h.canvas.classList.add('watch3d'); h.canvas.hidden = true;
       if (!view.value) view.value = 'hero';   // a new model starts on the three-quarter view, not where an old one was turned to
@@ -732,7 +772,11 @@
     const mine = comparing = { close() { comparing = null; } };
     run();
     try {
-      const kitOf = await import(BASE + 'watch3d/kit/compare.js');
+      const l = await loader(), kitOf = await l.fresh(['./compare.js'], other).catch(err => {
+        const now = (err.detail3d || {}).now;   // the site has moved on: this view stands by itself, so it can be of the new deploy
+        if (!now) throw err;
+        return l.fresh(['./compare.js'], now);
+      });
       const ask = asked ? kitOf.readCompare(asked, IDS) : { items: [handle && handle.about ? { id: handle.about.id, choice: refOf(handle.about.id) || strapOf() } : { id: want }], mode: 'side', linked: true, align: 'back', bands: true, night: !!handle && handle.night, view: null };
       if (comparing !== mine) return;
       if (!ask) { comparing = null; back(); return; }

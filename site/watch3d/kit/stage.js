@@ -7,6 +7,7 @@
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { makeEnvironment } from './env.js';
+import { bring, join } from './load.js';
 import { makeMaterials } from './materials.js';
 import { makeNight } from './night.js';
 import { makeDisplay, GROUND, LIGHT } from './display.js';
@@ -130,7 +131,7 @@ export async function soldAs(about, known) {
   try {
     const given = {};
     await Promise.all(family.sizes.map(async ({ watch }) => {
-      given[watch] = watch === about.id ? about.options : (await import(`../watches/${watch}/index.js`)).about.options;
+      given[watch] = watch === about.id ? about.options : (await bring(`../watches/${watch}/index.js`)).about.options;
     }));
     families.set(family.id, joinSizes(family, given));
     return { sold: families.get(family.id), fault: '' };
@@ -1072,7 +1073,7 @@ export async function mount(container, options = {}) {
     // act(). With keys, those keys press it too while the watch or its buttons have the focus (hint names them in the
     // title); onWatch: only on the watch itself; inLists: also in a list, where a letter otherwise picks an entry.
     const CONTROLS = [
-      { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn), state: () => worn,
+      { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
@@ -1772,7 +1773,7 @@ export async function mount(container, options = {}) {
       if (ticket !== latest) return;
       stop();
       unload();
-      const mod = await import(`../watches/${id}/index.js`);
+      const mod = await bring(`../watches/${id}/index.js`);
       if (disposed || ticket !== latest) return;
       if (!mod.about || mod.about.id !== id || typeof mod.build !== 'function') throw new Error(`watches/${id}/index.js does not export about and build`);
       const a = mod.about;
@@ -1979,7 +1980,7 @@ export async function mount(container, options = {}) {
     async function setWrist(to, stop, instant, silent) {
       const mine = ++wristAsked;
       if (to !== false && !wrist) {
-        const kit = await import('./wrist.js');
+        const kit = await join('./wrist.js');
         if (disposed) return false;
         if (!wrist) {
           wrist = kit.makeWrist({ renderer, scene, camera, container, look: lookAsked, ask: {
