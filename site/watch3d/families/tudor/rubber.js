@@ -22,7 +22,7 @@ export const GRAIN = 5;       // mm covered by one tile
 /** A new material each time, for the strap that wears it to free. TRICK: a little light of its own, dark at night like the room: the
  *  stage's tone mapping crushes near-black, and Tudor's pictures show the band at 27 of 255, not 0. */
 export function makeRubber() {
-  const m = new THREE.MeshPhysicalMaterial({ color: 0x1c1d1d, metalness: 0, roughness: 0.8, specularIntensity: 0.4, vertexColors: true, bumpMap: grain(), bumpScale: 0.35, emissive: new THREE.Color(0.012, 0.012, 0.012) });
+  const m = new THREE.MeshPhysicalMaterial({ color: 0x151616, metalness: 0, roughness: 0.8, specularIntensity: 0.4, vertexColors: true, bumpMap: grain(), bumpScale: 0.35, emissive: new THREE.Color(0.02, 0.02, 0.02) });
   m.name = 'rubber';
   return m;
 }

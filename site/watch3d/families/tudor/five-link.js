@@ -314,6 +314,18 @@ export function fiveLink({ band: B, rows: { rowsAt, rowsOf, finish: ROW_FINISH }
     return { knuckle: K, short: S, core: C };
   }
 
+  // Where a row is cut to a circle its grid runs askew, and with it the brushing and the shading (they showed as rows of small
+  // triangles): the brushing is laid by the true x, and the faces lose the lean the slanting columns gave them. Both skins share their corners.
+  function level(top, low) {
+    const p = top.attributes.position, uv = top.attributes.uv;
+    for (let i = 0; i < p.count; i++) uv.setY(i, p.getX(i) / BRUSH_TILE);
+    low.setAttribute('uv', uv.clone());
+    for (const g of [top, low]) {
+      const n = g.attributes.normal;
+      for (let i = 0; i < n.count; i++) { const y = n.getY(i), z = n.getZ(i), l = Math.hypot(y, z); if (p.getY(i) < E.ring + 0.1 && l > 0.6) n.setXYZ(i, 0, y / l, z / l); }
+    }
+  }
+
   function endLink(prof) {
     const rows = rowsAt(B.widthEnd ?? B.widthLug);
     const out = { brushed: [], polished: [], satin: [] };
@@ -327,6 +339,7 @@ export function fiveLink({ band: B, rows: { rowsAt, rowsOf, finish: ROW_FINISH }
       const g = piece(pr.pts, pr.sh, pr.v.map(v => v < 0), r.x1 - r.x0, {
         edge: r.outer ? EDGE_OUTER : EDGE_CENTRE, crown: r.outer ? CROWN_OUTER : CROWN_CENTRE, nx: r.outer ? 4 : 6, center: (r.x0 + r.x1) / 2, ...clear(r, i),
       }, flank);
+      if (E.ring && r.outer) level(g.main[0], g.under);
       out[ROW_FINISH[i]].push(...g.main);
       out.satin.push(g.under);
     });
