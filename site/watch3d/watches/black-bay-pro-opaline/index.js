@@ -17,10 +17,15 @@
 //   back.js     the solid screwed case back: everything below z = 0 inside backR. The lugs' undersides belong to case.js.
 //   bracelet.js both end links and all 13 links with their rivets, up to the last pin of each half.
 //   clasp.js    the T-fit clasp between those two pins: cover, end piece with the shield catch, blades, slide, spring bars.
+// The two straps are Tudor's shared ones, ../../families/tudor/: each file there is a function of the size (strapsize.js) that returns its
+// build function. They take the kit's steels, so they get a copy of M whose polished one is this watch's own, lit for the display case.
+//   fabric-strap.js, fabric-buckle.js   one length of cloth behind the case, its frame buckle with the raised shield plate, two bar keepers
+//   hybrid-strap.js                     leather on rubber in two pieces, two keepers; and the folding clasp (folding-clasp.js)
 import * as THREE from '../../vendor/three.module.js';
 import { checkDims } from './dims.js';
 import { makeFinish } from './finish.js';
 import { axes, models } from './models.js';
+import { size } from './strapsize.js';
 
 export const about = {
   id: 'black-bay-pro-opaline',
@@ -47,6 +52,14 @@ const BAND = {
   bracelet: [
     ['bracelet', () => import('./bracelet.js'), 'buildBracelet'],
     ['clasp', () => import('./clasp.js'), 'buildClasp'],
+  ],
+  fabric: [
+    ['strap', () => import('../../families/tudor/fabric-strap.js'), 'buildStrap', true],     // true: a shared part, made for this size
+    ['buckle', () => import('../../families/tudor/fabric-buckle.js'), 'buildBuckle', true],
+  ],
+  hybrid: [
+    ['strap', () => import('../../families/tudor/hybrid-strap.js'), 'buildStrap', true],
+    ['clasp', () => import('../../families/tudor/hybrid-strap.js'), 'buildClasp', true],
   ],
 };
 const UNITS = {
@@ -90,10 +103,11 @@ export async function build({ M, renderer, frozen = false, model }) {
 
   const make = async (parts, into, own, m) => {
     const built = {};
-    for (const [name, load, fn] of parts) {
+    for (const [name, load, fn, isShared] of parts) {
       if (only && !only.includes(name)) continue;
       try {
-        const part = await (await load())[fn]({ M, F, renderer, frozen, report: own, model: m });
+        const file = await load(), from = isShared ? size.part(file.default) : file;
+        const part = await from[fn]({ M: isShared ? { ...M, polishedAO: F.link } : M, F, renderer, frozen, report: own, model: m });
         if (!part || !part.group) throw new Error('built nothing');
         part.group.name = name;
         into.add(part.group);
