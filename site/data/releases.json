@@ -1,5 +1,13 @@
 [
  {
+  "id": 213,
+  "date": "2026-12-22",
+  "title": "Zoom goes to the dial on the wrist",
+  "notes": [
+   "In the wrist view, zooming in now always goes to the middle of the watch's dial, however you zoom and wherever the watch is in the picture. All the way in, the dial fills the picture. Zooming out brings back the view you started from."
+  ]
+ },
+ {
   "id": 214,
   "date": "2026-12-22",
   "title": "3D watches freeze the page far less on a first visit",
