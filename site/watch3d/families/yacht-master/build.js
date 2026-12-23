@@ -67,10 +67,12 @@ export function yachtMaster(size, models) {
 
     const makeUnit = async (name, m) => {
       const unit = { name, key: UNITS[name].key(m), group: new THREE.Group(), own: { warnings: [] }, parts: {} }, F = finish.of(m);
+      const sized = name === 'body' ? size.inMetal(F.case.metal) : size;   // a case can measure otherwise in another metal
+      if (sized !== size) unit.own.warnings.push(...sized.checkDims().map((f) => `dims in ${F.case.metal}: ${f}`));
       unit.group.name = `${name}: ${unit.key}`;
       for (const [part, load, fn] of UNITS[name].parts(m)) {
         try {
-          const made = await size.part((await load()).default)[fn]({ M, F, renderer, frozen, report: unit.own, model: m });
+          const made = await sized.part((await load()).default)[fn]({ M, F, renderer, frozen, report: unit.own, model: m });
           if (!made || !made.group) throw new Error('built nothing');
           made.group.name = part;
           unit.group.add(made.group);
