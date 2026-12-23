@@ -90,6 +90,8 @@ const WEAVE_A = -28 * Math.PI / 180, WEAVE_W = 0.48, WEAVE_L = 1.25, WEAVE_SHIFT
 
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// true where a value is so close to a whole number that the last bit of the arithmetic could tip the byte it becomes
+const near = (v) => (v + 1e-9 | 0) !== (v - 1e-9 | 0);
 
 function mesh(geo, mat, name) {
   const m = new THREE.Mesh(geo, mat);
@@ -284,15 +286,21 @@ function paintStrip(strip, marks, K, o, tones, maps) {
 
   // colour, at full size
   const row0 = strip.index * RH, { top, deep, patchTone, thread, toSRGB } = tones, Q = toSRGB.length - 1;
+  // Most points are plain leather: nothing pressed, patched or sewn. Their colour hangs on two bytes only, so each pair is
+  // worked out once.
+  const plain = new Uint32Array(65536), plainBytes = new Uint8Array(plain.buffer), words = new Uint32Array(maps.colour.buffer, maps.colour.byteOffset, maps.colour.length >> 2);
   for (let py = 0; py < RH; py++) {
     for (let px = 0; px < W; px++) {
       const i = py * W + px, o4 = ((row0 + py) * W + px) * 4;
+      const key = G[i] === 0 && patch[i] === 0 && sewn[i] === 0 ? (shade[i] << 8) | down[i] : -1;
+      if (key >= 0 && plain[key] !== 0) { words[o4 >> 2] = plain[key]; continue; }
       const press = Math.min(1, 3 * Math.max(0, G[i] - (patch[i] / 255) * PATCH_D)), k = Math.min(1, down[i] / 255 + press), m = shade[i] / 255, pw = patch[i] / 255, tw = sewn[i] / 255;
       for (let ch = 0; ch < 3; ch++) {
         const base = top[ch] + (patchTone[ch] - top[ch]) * pw, v = base * m * (1 - k) + deep[ch] * m * k;
         maps.colour[o4 + ch] = toSRGB[Math.round(Q * clamp(v + (thread[ch] * m - v) * tw, 0, 1))];
       }
       maps.colour[o4 + 3] = 255;
+      if (key >= 0) { for (let ch = 0; ch < 4; ch++) plainBytes[key * 4 + ch] = maps.colour[o4 + ch]; }
     }
   }
   // The holes themselves: nothing is drawn inside the rim.
@@ -321,7 +329,10 @@ function paintStrip(strip, marks, K, o, tones, maps) {
       const o4 = ((r2 + py) * W2 + px) * 4;
       const du = (Hh[py * W2 + Math.min(W2 - 1, px + 1)] - Hh[py * W2 + Math.max(0, px - 1)]) * gU;
       const dv = (Hh[Math.min(R2 - 1, py + 1) * W2 + px] - Hh[Math.max(0, py - 1) * W2 + px]) * gV;
-      const l = 127.5 / Math.hypot(du, dv, 1);
+      // Math.hypot is slow and its root can differ from this one in the last bit: it is asked only where that would tip a byte
+      const h = Math.sqrt(du * du + dv * dv + 1);
+      let l = 127.5 / h;
+      if (h !== 1 && (near(127.5 - du * l) || near(127.5 - dv * l) || near(127.5 + l))) l = 127.5 / Math.hypot(du, dv, 1);
       maps.normal[o4] = 127.5 - du * l; maps.normal[o4 + 1] = 127.5 - dv * l; maps.normal[o4 + 2] = 127.5 + l; maps.normal[o4 + 3] = 255;
     }
   }

@@ -165,25 +165,35 @@ function pebbleField(seed, cs, cx, edge = 0) {
   const N = 128, r = rng(seed), jx = new Float32Array(N * N), jy = new Float32Array(N * N), tint = new Float32Array(N * N);
   for (let i = 0; i < N * N; i++) { jx[i] = 0.1 + 0.8 * r(); jy[i] = 0.1 + 0.8 * r(); tint[i] = r(); }
   const PX = new Float32Array(9), PY = new Float32Array(9), DD = new Float32Array(9);
+  // the points and shades of the nine cells round the last one asked for: the next texel is nearly always in it
+  const CU = new Float64Array(9), CV = new Float64Array(9), CT = new Float32Array(9);
+  let lastU = NaN, lastV = NaN;
   const field = (s, x) => {
     const u = s / cs, v = x / cx, iu = Math.floor(u), iv = Math.floor(v);
-    let d1 = 1e9, at = 0, q = 0, t = 0;
-    for (let dj = -1; dj <= 1; dj++) {
-      const row = ((iv + dj) & 127) * N;
-      for (let di = -1; di <= 1; di++, q++) {
-        const k = row + ((iu + di) & 127), px = (iu + di + jx[k] - u) * cs, py = (iv + dj + jy[k] - v) * cx, d = px * px + py * py;
-        PX[q] = px; PY[q] = py; DD[q] = d;
-        if (d < d1) { d1 = d; at = q; t = tint[k]; }
+    if (iu !== lastU || iv !== lastV) {
+      lastU = iu; lastV = iv;
+      for (let dj = -1, q = 0; dj <= 1; dj++) {
+        const row = ((iv + dj) & 127) * N;
+        for (let di = -1; di <= 1; di++, q++) {
+          const k = row + ((iu + di) & 127);
+          CU[q] = iu + di + jx[k]; CV[q] = iv + dj + jy[k]; CT[q] = tint[k];
+        }
       }
     }
+    let d1 = 1e9, at = 0;
+    for (let q = 0; q < 9; q++) {
+      const px = (CU[q] - u) * cs, py = (CV[q] - v) * cx, d = px * px + py * py;
+      PX[q] = px; PY[q] = py; DD[q] = d;
+      if (d < d1) { d1 = d; at = q; }
+    }
     let e = 1e9, dome = 1;
-    for (q = 0; q < 9; q++) {
+    for (let q = 0; q < 9; q++) {
       if (q === at) continue;
       const ax = PX[q] - PX[at], ay = PY[q] - PY[at], d = (DD[q] - d1) / (2 * Math.sqrt(ax * ax + ay * ay) + 1e-9);
       if (d < e) e = d;
       if (edge && d < edge) { const w = 1 - d / edge; dome *= 1 - w * w; }
     }
-    field.tint = t; field.dome = dome;
+    field.tint = CT[at]; field.dome = dome;
     return e;
   };
   field.tint = 0; field.dome = 1;
@@ -484,7 +494,8 @@ function paintStrip(strip, marks, out, P, toSRGB) {
       normal[q] = 127.5 - du * l; normal[q + 1] = 127.5 - dv * l; normal[q + 2] = 127.5 + l; normal[q + 3] = 255;
       // the leather's own colour on its face, the deep colour down in a crease, a groove or a pit
       const pressed = Math.min(1, 3 * G[i]), k = Math.min(1, dark[i] + P.pressDark * pressed), m = 1023 * Math.min(1, tone[i]);
-      colour[q] = toSRGB[Math.round(m * (1 - k + k * d0))]; colour[q + 1] = toSRGB[Math.round(m * (1 - k + k * d1))]; colour[q + 2] = toSRGB[Math.round(m * (1 - k + k * d2))];
+      if (k === 0) colour[q] = colour[q + 1] = colour[q + 2] = toSRGB[Math.round(m)];   // most of the leather: none of the deep colour
+      else { colour[q] = toSRGB[Math.round(m * (1 - k + k * d0))]; colour[q + 1] = toSRGB[Math.round(m * (1 - k + k * d1))]; colour[q + 2] = toSRGB[Math.round(m * (1 - k + k * d2))]; }
       colour[q + 3] = 255;
       if (shadow) shadow[(row0 + py) * W + px] = 255 * (1 - Math.min(0.8, 0.35 * dark[i] + 0.8 * pressed));
     }
@@ -514,29 +525,55 @@ function gaussBlur(a, w, h, sx, sy) {
     for (let q = 0; q < k.length; q++) k[q] /= t;
     return k;
   };
-  const b = new Float32Array(a.length), kx = bell(sx), rx = (kx.length - 1) / 2, ky = bell(sy), ry = (ky.length - 1) / 2;
+  // The sums are kept a whole row at a time and four taps are taken together, so that memory is walked in order.
+  const kx = bell(sx), ky = bell(sy), nx = kx.length, ny = ky.length, rx = (nx - 1) / 2, ry = (ny - 1) / 2;
+  const b = new Float32Array(a.length), t = new Float64Array(w), wide = w + 2 * rx, row = new Float32Array(wide);
   for (let y = 0; y < h; y++) {
     const o = y * w;
-    for (let x = 0; x < w; x++) { let t = 0; for (let q = -rx; q <= rx; q++) { const xx = x + q; t += kx[q + rx] * a[o + (xx < 0 ? 0 : xx >= w ? w - 1 : xx)]; } b[o + x] = t; }
+    for (let i = 0; i < wide; i++) row[i] = a[o + clamp(i - rx, 0, w - 1)];
+    t.fill(0);
+    let q = 0;
+    for (; q + 3 < nx; q += 4) {
+      const k0 = kx[q], k1 = kx[q + 1], k2 = kx[q + 2], k3 = kx[q + 3];
+      for (let x = 0, i = q; x < w; x++, i++) t[x] = t[x] + k0 * row[i] + k1 * row[i + 1] + k2 * row[i + 2] + k3 * row[i + 3];
+    }
+    for (; q < nx; q++) { const k0 = kx[q]; for (let x = 0, i = q; x < w; x++, i++) t[x] += k0 * row[i]; }
+    b.set(t, o);
   }
+  const line = (y) => clamp(y, 0, h - 1) * w;
   for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) { let t = 0; for (let q = -ry; q <= ry; q++) { const yy = y + q; t += ky[q + ry] * b[(yy < 0 ? 0 : yy >= h ? h - 1 : yy) * w + x]; } a[y * w + x] = t; }
+    t.fill(0);
+    let q = 0;
+    for (; q + 3 < ny; q += 4) {
+      const k0 = ky[q], k1 = ky[q + 1], k2 = ky[q + 2], k3 = ky[q + 3];
+      const i0 = line(y - ry + q), i1 = line(y - ry + q + 1), i2 = line(y - ry + q + 2), i3 = line(y - ry + q + 3);
+      for (let x = 0; x < w; x++) t[x] = t[x] + k0 * b[i0 + x] + k1 * b[i1 + x] + k2 * b[i2 + x] + k3 * b[i3 + x];
+    }
+    for (; q < ny; q++) { const k0 = ky[q], i0 = line(y - ry + q); for (let x = 0; x < w; x++) t[x] += k0 * b[i0 + x]; }
+    a.set(t, y * w);
   }
 }
 
-/** Soften a field a (w by h) in place: the mean over rx to either side, then over ry up and down. */
+/** Soften a field a (w by h) in place: the mean over rx to either side, then over ry up and down. The columns are summed side by side, a row at a time: walked one by one, each step is a new line of memory. */
 function boxBlur(a, w, h, rx, ry) {
-  const b = new Float32Array(a.length), kx = 1 / (2 * rx + 1), ky = 1 / (2 * ry + 1);
+  const b = new Float32Array(a.length), kx = 1 / (2 * rx + 1), ky = 1 / (2 * ry + 1), sum = new Float64Array(w);
   for (let y = 0; y < h; y++) {
     const o = y * w;
     let t = 0;
     for (let q = -rx; q <= rx; q++) t += a[o + clamp(q, 0, w - 1)];
     for (let x = 0; x < w; x++) { b[o + x] = t * kx; t += a[o + Math.min(w - 1, x + rx + 1)] - a[o + Math.max(0, x - rx)]; }
   }
-  for (let x = 0; x < w; x++) {
-    let t = 0;
-    for (let q = -ry; q <= ry; q++) t += b[clamp(q, 0, h - 1) * w + x];
-    for (let y = 0; y < h; y++) { a[y * w + x] = t * ky; t += b[Math.min(h - 1, y + ry + 1) * w + x] - b[Math.max(0, y - ry) * w + x]; }
+  for (let q = -ry; q <= ry; q++) {
+    const o = clamp(q, 0, h - 1) * w;
+    for (let x = 0; x < w; x++) sum[x] += b[o + x];
+  }
+  for (let y = 0; y < h; y++) {
+    const o = y * w, next = Math.min(h - 1, y + ry + 1) * w, past = Math.max(0, y - ry) * w;
+    for (let x = 0; x < w; x++) {
+      const t = sum[x];
+      a[o + x] = t * ky;
+      sum[x] = t + (b[next + x] - b[past + x]);
+    }
   }
 }
 
