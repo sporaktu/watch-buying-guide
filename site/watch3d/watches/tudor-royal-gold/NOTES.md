@@ -12,7 +12,8 @@ did before the others were added: the same thirteen views before and after diffe
 | Unit | Parts | Changes with |
 |---|---|---|
 | once | case, back, crystal | never |
-| face | dial, hands | dial |
+| face | dial | dial |
+| hands | hands | the dial's metal and lume |
 | ring | bezel, crown | metal |
 | band | bracelet, clasp | metal |
 
@@ -26,6 +27,8 @@ did before the others were added: the same thirteen views before and after diffe
 
 What is not exact: the darkest quarters of every dial are lighter than in the maker's picture, and the steel bezel's flats run from 192 to 253
 where the maker's run from 208 to 237.
+
+On the wrist `tools/wrist-depth.mjs` passes at 160, 193 and 215 mm: nothing lies deeper than 0.25 mm in the skin (limit 0.29).
 
 ## Which watch
 The 2026 Royal in its 40 mm size: steel case and five-row bracelet, solid yellow gold bezel, champagne sunray dial with
