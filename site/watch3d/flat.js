@@ -26,6 +26,7 @@
 import * as THREE from './vendor/three.module.js';
 import { makeEnvironment } from './kit/env.js';
 import { makeMaterials } from './kit/materials.js';
+import { bring } from './kit/load.js';
 
 const SUPER = 2;            // render at this many pixels a device pixel, then reduce
 const MAX_GL = 4096;        // and never more than this across
@@ -66,7 +67,7 @@ const canvas2d = (w, h) => { const c = document.createElement('canvas'); c.width
 export async function open(id) {
   if (!/^[a-z0-9-]+$/.test(id)) throw new Error('flat: bad watch id');
   await document.fonts.load('600 40px Jost');   // the print is lettered on canvases in Jost (as the stage waits)
-  const mod = await import(`./watches/${id}/index.js`);
+  const mod = await bring(`../watches/${id}/index.js`);
 
   const gl = document.createElement('canvas');
   const renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, alpha: true, powerPreference: 'default' });
