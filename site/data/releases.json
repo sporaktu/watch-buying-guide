@@ -1,5 +1,13 @@
 [
  {
+  "id": 190,
+  "date": "2026-12-22",
+  "title": "Pages appear sooner on a slow connection",
+  "notes": [
+   "The page no longer waits for its font before showing anything."
+  ]
+ },
+ {
   "id": 185,
   "date": "2026-12-22",
   "title": "The Tudor Black Bay One 41 comes in all twelve versions",
