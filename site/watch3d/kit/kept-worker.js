@@ -1,5 +1,6 @@
 // The store behind kept.js, on a thread of its own: opens the database, and packs and unpacks the pictures (gzip, where the browser has it).
 // Each message has a number, n, and what to do; it is answered twice under that number: at once, and when it is done.
+// kept.js also imports it on the page's own thread, for when the worker does not answer.
 
 // LIST has a line for each entry (key, name, size, when last used), BYTES its pictures, so that looking for one reads no pictures.
 // The pictures are kept as plain bytes, not as Blobs: Safari's engine can lose a stored Blob ("The object can not be found here").
@@ -23,7 +24,7 @@ const unpack = async ({ zip, plain, type, ...p }) => ({ ...p, data: new TYPES[ty
 
 const packed = new Map();   // key: what is packed so far of an entry that is still to be written
 
-const DO = {
+export const DO = {
   /** The keys of a watch's pictures with this print, of each picture the one used last (a strap has one for every color). */
   async latest({ watch, print }) {
     const db = await open(), last = new Map();
@@ -63,7 +64,7 @@ const DO = {
   },
 };
 
-onmessage = async ({ data: m }) => {
+if (!self.document) onmessage = async ({ data: m }) => {
   try {
     postMessage({ n: m.n, first: true });   // it is at work: a big picture can take a while
     const r = await DO[m.do](m);
