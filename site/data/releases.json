@@ -1,5 +1,14 @@
 [
  {
+  "id": 222,
+  "date": "2026-12-23",
+  "title": "A Random button for the watches",
+  "notes": [
+   "Random, beside Next, opens any other watch. It is there on the page, on the wrist and in full screen, and at the top of the list of watches.",
+   "On a keyboard, press R."
+  ]
+ },
+ {
   "id": 221,
   "date": "2026-12-23",
   "title": "The site is now Gray's watch box",

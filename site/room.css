@@ -68,7 +68,7 @@ html[data-near="yes"] .r-title{opacity:0;visibility:hidden}
 .r-model{cursor:pointer}
 .r-model>span{white-space:nowrap}
 .r-probe{position:absolute;visibility:hidden;font-size:100px;white-space:nowrap}
-/* The watch picker: one box, Previous, the list, Next. Over the large name it says what it does; in the watch's own line, and docked on
+/* The watch picker: one box, Previous, the list, Next, Random. Over the large name it says what it does; in the watch's own line, and docked on
    a phone, the name stands in it. */
 .r-pick{display:inline-flex;flex:none;box-sizing:border-box;height:46px;max-width:100%;border:1px solid var(--r-muted);color:var(--r-ink)}
 .r-pick .r-t{min-height:0;height:100%}
@@ -76,8 +76,10 @@ html[data-near="yes"] .r-title{opacity:0;visibility:hidden}
 .r-pick .r-pick-b{min-width:0;gap:12px;padding:0 14px 0 16px;border:solid var(--r-rule);border-width:0 1px;font-weight:500}
 .r-pick .r-t:hover{background:color-mix(in srgb,var(--r-ink) 14%,transparent);text-decoration:none}
 .r-pick-b svg{flex:none}
+.r-pick .r-any{flex:none;gap:8px;padding:0 14px 0 12px;border-left:1px solid var(--r-rule);font-weight:500}
+.r-pick[data-small="yes"] .r-any{flex-direction:column;justify-content:center;gap:1px;width:52px;padding:2px 0 0;font-size:12px;line-height:14px}
 .r-pick-t{display:block;flex:1;min-width:0;line-height:20px}
-.r-pick-t>span{display:block;overflow:hidden;text-overflow:ellipsis}
+.r-pick-t>span{display:block;overflow:hidden;text-overflow:ellipsis;text-wrap-style:balance}
 .r-pick-n{font-size:13px;font-weight:400;line-height:16px;color:var(--r-muted)}
 .r-pick-n:empty{display:none}
 .r-step{display:flex;align-items:center;gap:16px;margin:0 0 14px}
@@ -91,6 +93,9 @@ html[data-near="yes"] .r-title{opacity:0;visibility:hidden}
 .r-title[data-inside="yes"] .r-pick-w{font-size:17px}
 .r-title[data-inside="yes"]:is([data-long="small"],[data-long="yes"]) .r-pick-w{font-size:15px}
 .r-title[data-inside="yes"][data-long="yes"] .r-pick-w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:17px;white-space:normal}
+.r-title[data-inside="yes"][data-long="three"] .r-pick-w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:12px;line-height:14px;white-space:normal}
+.r-title[data-inside="yes"][data-long="three"] .r-pick-b{gap:6px;padding:0 8px}
+.r-title[data-inside="yes"][data-long="three"] :is(.r-pick-n,.r-pick-b svg){display:none}
 .r-title[data-inside="yes"][data-long="yes"] .r-pick-b{gap:6px;padding:0 10px}
 .r-title[data-inside="yes"][data-long="yes"] .r-pick-n{display:none}
 .r-made{max-width:38em;margin:24px 0 0;text-wrap:pretty}
@@ -305,8 +310,12 @@ html[data-bar="yes"] .r-bar{flex-wrap:wrap;gap:2px 12px;padding:4px 0 4px}
 html[data-full="yes"] .r-bar .r-pick{max-width:calc(100% - 52px)}   /* what the way out leaves */
 html[data-full="yes"] .r-bar .r-bar-cost-k{display:none}
 .r-bar .r-pick-b{gap:8px;padding:0 10px}
-.r-bar[data-long="yes"] .r-pick-w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:17px;white-space:normal}
-html[data-full="yes"] .r-bar[data-long="yes"] .r-pick-b svg{display:none}
+.r-bar[data-long="small"] .r-pick-w{font-size:14px}
+.r-bar:is([data-long="yes"],[data-long="bare"]) .r-pick-w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:17px;white-space:normal}
+.r-bar[data-long="bare"] .r-pick-b svg{display:none}
+.r-bar[data-long="three"] .r-pick-w{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;font-size:12px;line-height:14px;white-space:normal}
+.r-bar[data-long="three"] .r-pick-b{padding:0 8px}
+.r-bar[data-long="three"] :is(.r-pick-n,.r-pick-b svg){display:none}
 .r-bar .r-bar-ref{order:8;flex:1 1 0;-webkit-line-clamp:1}
 .r-bar .r-bar-cost{order:9;line-height:20px}
 }

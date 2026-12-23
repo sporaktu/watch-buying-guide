@@ -40,7 +40,8 @@
   window.WBMWatchIds = Object.fromEntries(FACES.map(f => [f, WATCHES[f].id]));
   // The random choice leaves out lower-quality renders (random: false in watches.js); they open only when chosen by name.
   const RANDOM = FACES.filter(f => WATCHES[f].random).length ? FACES.filter(f => WATCHES[f].random) : FACES;
-  const anyFace = () => RANDOM[Math.floor(Math.random() * RANDOM.length)];
+  // not: the face showing, which is never chosen again, nor another size of the same watch.
+  const anyFace = not => { const from = RANDOM.filter(f => not === undefined || lineOf(f) !== lineOf(not)), all = from.length ? from : RANDOM; return all[Math.floor(Math.random() * all.length)]; };
   window.WBMRandomFace = anyFace;   // for tools/random-pick-check.mjs
   // Why a 3D watch could not be shown: the words after "could not be shown on this device:", by the code the reader can read
   // back. The stage puts the code on the errors it can tell apart (err.code3d); reasonOf() works out the rest.
@@ -490,7 +491,7 @@
     caption();
     straps(); opts();
     writeReport();
-    if (!quiet) say(was && handle.fullscreen ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
+    if (!quiet) say(was ? nameOf(handle.about.id) + ' shown.' : '3D watch shown. Drag to turn it, or choose a view.');
     run();
     // Back or Forward asked for another model while this one was being built.
     const late = refAsked && refAsked.id === handle.about.id && handle.options ? (handle.options.model(refAsked.ref) || { ref: handle.first }).ref : null;
@@ -936,7 +937,7 @@
         flat: () => flat.click(), solid: () => btn.click(), share: b => shareAction(b, idOf(dials.current()) || want),
         view: name => { view.value = name; view.dispatchEvent(new Event('change', { bubbles: true })); },
         strap: id => { strapSel.value = id; strapSel.dispatchEvent(new Event('change', { bubbles: true })); },
-        configure: wantOpts, pin: () => $('dialPin').click(), random: () => $('dialRandom').click(),
+        configure: wantOpts, pin: () => $('dialPin').click(), random: () => { if (on) pickFace(anyFace(dials.current())); else $('dialRandom').click(); },
       },
     });
     opts();   // on a phone, open to begin with now that it has a place
