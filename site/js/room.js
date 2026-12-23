@@ -92,7 +92,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   parts.random.textContent = 'Randomize'; parts.configure.textContent = 'Configure';
   low.append(make('span', 'r-gap'));
   const QUIET = ['turn', 'night', 'compare', 'full'];
-  // What gives way when the line is short, in this order: a control goes into More, the four places to look from become a menu, the gaps close.
+  // What gives way when the line is short, in this order: a control goes into More, the places to look from become a menu, the gaps close.
   const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
   for (const id of QUIET) line(id).addEventListener('click', () => press(id));
   const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));

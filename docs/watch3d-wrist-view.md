@@ -20,6 +20,7 @@ looks like its broken and the fingers are one stuck together mass", which is why
 | `?wrist=160` | The same, and sets the size: millimetres round, held to 130 to 230, or 125 to 200 on the feminine arm. With no `&arm=` it is the masculine arm, whatever this browser remembers |
 | `&arm=f` | The feminine arm. Left out, it is the masculine one, or the one last used in this browser |
 | `&from=far`, `&from=above`, `&from=side` | The camera stop. Left out, it is the wearer's |
+| `&from=hand`, `&from=handback` | The watch off the wrist, lying in the open hand: dial up, or turned over. See In the hand |
 | `&scene=kyoto`, `&scene=beach` | The room round the wearer: a coffee shop in an old Kyoto townhouse (the first), or the beach home |
 | `&skin=1` to `&skin=6` | The skin tone, very pale to deep brown. 1 is the owner's own and the first |
 | `&ring=gold`, `white`, `rose`, `black`, `none` | The wedding band, or none |
@@ -32,7 +33,7 @@ localStorage under `wbm-wrist-mm`, for the feminine arm under `wbm-wrist-mm-f`, 
 `wbm-wrist-ring`, the scene as `wbm-wrist-scene`, the garment and its sleeve as `wbm-wrist-shirt` and `wbm-wrist-sleeve`. The band's word is `ring`, not `band`: older addresses carry `?band=` for the flat dial's
 strap, which is gone; it is ignored.
 
-The four stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the skin tone, the wedding band and the shirt
+The six stops are at the top right of the picture. The scene, the arm, the size (in inches and centimetres), the skin tone, the wedding band and the shirt
 are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
 while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
 closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at the arm's own size on the way. The slow turn waits while the watch is worn, and
@@ -58,6 +59,43 @@ phone the picture is the part of the window the page gives the stage, so its mid
 The dial is found by name: the widest part named `dial...`. Where the arm is in the way the camera is pushed aside on the way
 in, and it goes back to where it was on the way out.
 
+## In the hand
+
+The owner, on 22 December 2026: "in the wrist view, I also want a view of holding the watch in the hand. it should be holding the
+watch in the fingers with the dial pointing up, and the watch face down to show the back of the watch." Asked how, they chose
+cradled in the palm. The two stops are In hand (`hand`) and Case back (`handback`).
+
+**The hand** is the same arm, tones, ring and sleeve, opened: `open(form)` in `wrist-open.js` makes its measures from `MAN` or
+`WOMAN`. Photographs of watches held in a palm agree on it: fingers nearly straight and only a little closed, the thumb up beside
+the watch, the band across the roots of the fingers and not along them. The palm has a relief of its own (`palmAt`: the ball of
+the thumb, the heel, the pads under the fingers, the hollow between), its folds as geometry (`FOLDS`) and its fine lines and
+colour as a map (`palmMap`). All of it is scaled by the arm's `palm.size`. A cuff stops where the hand bends, so the wrist is bare.
+The two arms of the other four stops are untouched: `armMesh()` and `skinMaps()` give the same numbers as before.
+
+**The band is laid across the hand in its two halves**, and hangs over both edges. A closed loop was not used: it stands up under
+the head by 4 cm or more, so the head would balance on it far above the palm, and no photograph shows that. The halves part at
+the 12 o'clock end of the clasp, which stays whole on the other half; a strap parts at its buckle. Only the band turns, and only
+at its real joints: a link keeps its shape, end links and lugs belong to the case, a strap turns round its spring bar. Each half
+then falls as low as its joints and the skin let it (`hang()`).
+
+**The head** lies on a soft bed (`rest()`): the palm pushes back by how far it is pressed in, and the head is turned until that
+is level. This has one answer, so a small change of the skin moves it a little. A rigid head on three points does not: it leaned
+up to 39 degrees. Every watch leans 11 to 14 degrees, the slope of the palm towards the pads. The fingers close by the width of
+the case (`round`), 1.18 of the usual for a 30 mm watch and 0.85 for the G-Shock, and open again where they would touch it.
+Turned over is a second seating, on the crystal, and not the first one seen from behind.
+
+**The limit** is 0.29 mm through the skin as drawn, as on the wrist, and 2 mm for how far the skin gives.
+`node tools/held-depth.mjs` measures it for any watch, at both stops and on both arms; run it for a new watch as you run
+`wrist-depth.mjs`.
+
+**Going to and from these stops is a cut.** The watch comes off the wrist, which no camera path shows. The first time costs a
+hand of 38,000 corners, so a worker makes it once the watch has been worn for a second (`wrist-ahead.js`); if the reader is
+quicker the page waits for it without standing still. After that, laying a watch in the hand takes about 0.4 s of the page's time.
+`again()` in `stage.js` draws the picture once more when the skin's program is ready: a single frame drawn before that had no ring.
+
+**What is still weaker than a photograph**: the skin is smoother than a real palm, the thumb is a little broad and stands very
+straight, and the hold is one hold: every watch is laid the same way, with the same tilt of the band.
+
 ## The files
 
 All in `site/watch3d/kit/`. The stage fetches them when the view is first asked for, so a page that never uses it pays only
@@ -68,6 +106,10 @@ for the hooks in `stage.js`, `night.js` and `site/watch3d.js`.
 | `wrist-fit.js` | The size and section of the wrist, and how a bracelet is laid round it. Numbers only; node can run it |
 | `wrist-hand.js` | The four fingers and the thumb, each a closed surface of its own, and where the ring sits. Numbers only |
 | `wrist-arm.js` | The forearm, wrist, palm and knuckles as one form, the elbow and upper arm, how open each part of it all is to the light, the skin's maps (veins, pink and pale places, creases, pores) and where the fine hairs grow. Numbers only |
+| `wrist-open.js` | The open hand: how its fingers and thumb lie, the relief of the palm and its folds. Measures and numbers only; `wrist-arm.js` builds it |
+| `wrist-held.js` | How a head rests on a soft palm, and how half a band hangs over the hand's edge. Numbers only |
+| `wrist-palm.js` | Lays the watch in the open hand with those two: the head, both halves of the band, the fingers, the dent and the shade in the skin |
+| `wrist-ahead.js` | Works the open hand's skin out in a worker while the watch is still on the wrist |
 | `wrist-room.js` | What every room is made with (`builder`, `roomOf`), and the beach house: its shapes, and one shader with its floor, weave, sea, sun, shadows and lamp |
 | `wrist-kyoto.js` | The Kyoto coffee shop: its shapes, its one shader, and what the stage's lamps are in it. It uses the tools of `wrist-room.js` |
 | `wrist.js` | Puts them together: the fit on the watch showing, the skin, hair and ring, the shadow, the blur, the light, the controls |
