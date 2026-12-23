@@ -37,8 +37,8 @@ const STOPS = {
   side: { ...FLAT, name: 'Side', dir: [0, -1, 0.09], up: [0, 0, 1], dist: 300, target: [0, 0, -4], tall: 0.364, wide: 0.313 },
   // Off the wrist, in the open hand: held out in front, the fingers to the right and a little away, the palm tipped towards whoever holds it.
   // eye is the way to the camera in the room's axes. In the second the watch is turned over, so all the rest is turned round it.
-  hand: { tip: 24, slant: 17, lift: 0, name: 'In hand', eye: [0.02, -0.5, 0.86], dist: 380, target: [2, 13, 0], tall: 0.24, wide: 0.238, lies: LIES.hand },
-  handback: { tip: 24, slant: 17, lift: 0, over: true, name: 'Case back', eye: [0.02, -0.5, 0.86], dist: 380, target: [-2, 13, 0], tall: 0.24, wide: 0.238, lies: LIES.handback },
+  hand: { tip: 24, slant: 17, lift: 0, name: 'In hand', eye: [0.02, -0.5, 0.86], dist: 380, target: [5, 13, 0], tall: 0.24, wide: 0.258, lies: LIES.hand },
+  handback: { tip: 24, slant: 17, lift: 0, over: true, name: 'Case back', eye: [0.02, -0.5, 0.86], dist: 380, target: [-5, 13, 0], tall: 0.24, wide: 0.258, lies: LIES.handback },
 };
 export const NAMES = Object.keys(STOPS);
 // Zoomed in all the way the dial's middle is the frame's, seen through this lens, and the dial fills FILLS of the frame's shorter side.
@@ -658,7 +658,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
             vec3 own_ = mix( base, palm, inner ), rosy = mix( flush, vec3( 0.95, 0.76, 0.73 ), inner ), shade_ = own_ * mix( vec3( 0.42, 0.24, 0.19 ), vec3( 0.50, 0.32, 0.27 ), inner );
           #else
             #ifdef PALM
-              vec3 own_ = mix( vec3( 0.92, 0.605, 0.465 ), vec3( 0.93, 0.585, 0.455 ), inside );
+              vec3 own_ = mix( vec3( 0.92, 0.635, 0.52 ), vec3( 0.93, 0.64, 0.56 ), inside );      // a palm is paler and pinker than the back of the hand
               const vec3
             #else
               const vec3 own_ = vec3( 0.92, 0.605, 0.465 ),

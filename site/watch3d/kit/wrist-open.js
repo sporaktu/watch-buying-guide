@@ -8,10 +8,10 @@ const clamp = (v, a, b) => max(a, min(b, v)), ease = (a, b, x) => { const t = cl
 // How each digit lies: bend and lean as DIGITS has them (wrist-hand.js); sink: how far its knuckle has come round to the palm's side, as those
 // of the ring and the little finger do when a hand is cupped.
 const POSE = {
-  fore: { bend: [13, 36, 50], lean: 2.5 },
-  middle: { bend: [15, 42, 58], lean: 4 },
-  ring: { bend: [18, 47, 65], lean: 6.5, sink: 1.2 },
-  little: { bend: [20, 47, 64], lean: 11.5, sink: 3.4 },
+  fore: { bend: [11, 26, 35], lean: 2.5 },
+  middle: { bend: [13, 31, 42], lean: 4 },
+  ring: { bend: [16, 36, 49], lean: 6.5, sink: 1.2 },
+  little: { bend: [18, 38, 51], lean: 11.5, sink: 3.4 },
 };
 const THUMB = { line: [[31, -21, -7], [64, -55, -19], [80.5, -81, -29.5], [98.5, -104.5, -37]], up: [-0.5, -0.55, 0.67] };
 // Open, the pad of each bone stands out between two folds, which are broader and softer than in a bent finger. The palm's side of FINGER.
@@ -104,6 +104,7 @@ export function open(form) {
   const at = [...new Set([...finger.map((r) => r[0]), ...PADS.map((r) => r[0])])].sort((a, b) => a - b), row = (u) => { let i = 0; while (i < finger.length - 2 && u > finger[i + 1][0]) i++; const a = finger[i], b = finger[i + 1], t = clamp((u - a[0]) / (b[0] - a[0]), 0, 1); return a.map((q, k) => q + (b[k] - q) * t); };
   return { ...form, skin: palmSkin, tuck: [3.4, 1.6], grid: { ...form.grid, step: form.grid.step * 0.84, cell: form.grid.cell * 0.84 }, hand: { ...form.hand, folds: [0.62, 1.9],
     finger: at.map((u) => { const [, wide, over] = row(u), slim = 1 - 0.13 * ease(0.7, 2.7, u); return [u, wide * slim, over * slim, padded(u) * slim * fine]; }),
+    thumb: form.hand.thumb.map(([u, ...r]) => { const slim = 1 - 0.1 * ease(1, 2, u); return [u, ...r.map((q) => q * slim)]; }),      // on the wrist it is seen on edge, here its broad side shows
     digits: digits.map((d) => { if (d.thumb) { const [a] = d.line, [b] = THUMB.line; return { ...d, up: THUMB.up, line: THUMB.line.map((q) => q.map((v, j) => a[j] + (v - b[j]) * [L, B, H][j])) }; } const { sink = 0, ...p } = POSE[d.name]; return { ...d, ...p, soft: 2.5, start: [d.start[0], d.start[1], d.start[2] - sink] }; }) } };
 }
 
