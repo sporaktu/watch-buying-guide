@@ -34,6 +34,8 @@ All files below without a folder are there.
 - `faces.js` has a row for each dial. Slate, blue and chocolate are brushed in rays; the black is a plain fine-grained coat. The colours of blue,
   chocolate and black were fitted to Rolex's fronts of the same watches, with the slate dial as the measure of how this page's light changes a colour.
 - `bezel.js` makes the scale in platinum, in Everose (blasted ground, polished figures) or in black Cerachrom (matt ground, polished figures).
+  **Stated trick:** those black figures mirror a room painted for them (`scaleroom.js`), light and dark round the ring as on Rolex's fronts; in the
+  site's own light they went as dark as the ceramic beside them. The platinum and Everose scales have none.
 - `turn.js` is the bezel's behaviour, unchanged.
 - `site/watch3d/kit/oysterflex.js` is the strap. It stands in the kit because Rolex wears it on the Daytona and the Sky-Dweller too.
 - `?parts=`, a tool of the first build, is gone.
