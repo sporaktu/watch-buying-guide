@@ -103,7 +103,8 @@ console.log(`watch3d/kit/kept.js: the prints of ${Object.keys(prints).length} wa
 let ways = 0;
 for (const f of ['watch3d.js', 'dials.js', 'js/benchmarks.js']) {
   const p = path.join(SITE, f), s = readFileSync(p, 'utf8');
-  const t = s.replace(/(\bimport\(\w+ \+ ')(watch3d\/[^'?]+\.js)'/g, (x, pre, url) => (ways++, `${pre}${tag(url)}'`));
+  const t = s.replace(/(\bimport\(\w+ \+ ')(watch3d\/[^'?]+\.js)'/g, (x, pre, url) => (ways++, `${pre}${tag(url)}'`))
+    .replace(/(\bimport\(')(\.\/js\/[^'?]+\.js)'/g, (x, pre, url) => `${pre}${tag(url)}'`);   // the page's own parts, as js/ and the preloads name them
   if (t !== s) writeFileSync(p, t);
 }
 // One way in left without its version would load three.js twice: say so rather than deploy it.

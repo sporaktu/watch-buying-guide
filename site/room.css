@@ -1,0 +1,134 @@
+/* The home page on a wide window: one dark room (js/room.js). The 3D picture is the whole window. The site's name and pages are
+   along the top, the watch's name and prices at the lower left, and everything to press on one line along the foot, where only
+   View on wrist is filled. What opens (Configure, the list, the wrist's settings, menus) keeps the site's own paper.
+   Distances are 8 px or a multiple. The query is ROOM in js/room.js: change both. On a smaller window none of this applies. */
+.r-title,.r-low,.r-bar,.r-find,.r-pages{display:none}
+@media (min-width:860px) and (min-height:440.02px) and (scripting:enabled){
+html[data-page="home"]{--r-bg:#0b0b0e;--r-ink:#eeeee8;--r-muted:#a3a39c;--r-rule:#3b3b3a;--r-blue:#93a9ee;--r-m:24px;--r-top:56px;--r-low:72px;--r-side:432px;overflow:hidden;background:var(--r-bg)}
+/* The studio's light has no dark ground: the page's own shows, and the words take its colours. */
+html[data-page="home"]:has(#dialStage.classic){--r-bg:var(--ground);--r-ink:var(--ink);--r-muted:var(--muted);--r-rule:var(--rule);--r-blue:var(--blue)}
+html[data-page="home"] body{height:100vh;height:100dvh;margin:0;padding:0;overflow:hidden;background:var(--r-bg)}
+html[data-page="home"] :is(.dock,.lead,.dial-ctl,.dial-name,.dial-price){display:none}
+
+/* The line along the top */
+html[data-page="home"] .wrap{position:fixed;inset:0 0 auto;z-index:1;display:flex;align-items:center;gap:20px;width:auto;max-width:none;height:var(--r-top);margin:0;padding:0 var(--r-m);color:var(--r-ink);font-size:16px;line-height:24px}
+html[data-page="home"] :is(.mast,.mast>div:first-child,.dial-wrap){display:contents}
+html[data-page="home"] .mast h1{order:1;position:relative;z-index:2;margin:0 auto 0 0;font-size:18px;font-weight:500;line-height:24px;letter-spacing:0;text-transform:none;white-space:nowrap}
+html[data-page="home"] .jump{order:2;position:relative;z-index:2;display:flex;flex-wrap:nowrap;gap:20px;background:none}
+html[data-page="home"] .jump a{position:relative;display:flex;align-items:center;min-height:40px;padding:0;background:none;color:var(--r-muted);font-weight:400;white-space:nowrap}
+html[data-page="home"] .jump a[aria-current]{color:var(--r-ink)}
+html[data-page="home"] .news-row{order:3;position:relative;z-index:2;margin:0;white-space:nowrap}
+html[data-page="home"] .news-row .news-btn{min-height:40px;color:var(--r-muted);font-size:16px}
+.r-pages{order:2}
+.r-find{order:4;display:flex;color:var(--r-muted)}
+.r-t,.r-find,.r-pages{position:relative;z-index:2;align-items:center;gap:8px;min-height:40px;margin:0;padding:0;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
+.r-t{display:inline-flex}
+.r-find{color:var(--r-muted)}
+.r-find kbd,.r-opt kbd{font:inherit;color:var(--muted)}
+.r-find kbd{color:var(--r-muted)}
+:is(.r-t,.r-find,.r-pages):hover,html[data-page="home"] .jump a:hover{background:none;color:var(--r-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.r-ic{width:40px;justify-content:center;flex:none}
+/* The baton: one stroke of an hour marker before what is chosen or open. */
+html[data-page="home"] .jump a[aria-current]::before,.r-t:is([aria-pressed="true"],.r-low>[aria-expanded="true"])::before,.r-opt[aria-pressed="true"]::before{content:"";position:absolute;left:-11px;top:calc(50% - 8px);width:3px;height:16px;background:currentColor}
+[hidden]:is(.r-t,.r-title,.r-main,.r-stops){display:none!important}
+
+/* The room itself. --fx and the rest are the watch's part of it, from room.js. */
+#dialStage:not(:has(>.watch3d-zoom.full)){--fx:45vw;--fy:var(--r-top);--fw:55vw;--fh:calc(100vh - var(--r-top) - var(--r-low));position:fixed;inset:0;z-index:0;width:auto;height:auto;margin:0;padding:0;aspect-ratio:auto;background:var(--r-bg)}
+#dialStage:not(:has(>.watch3d-zoom.full)) #dial{--s:calc(min(var(--fw),var(--fh))*.86);position:absolute;inset:auto;left:calc(var(--fx) + var(--fw)/2 - var(--s)/2);top:calc(var(--fy) + var(--fh)/2 - var(--s)/2);width:var(--s);height:var(--s)}
+#dialStage:not(:has(>.watch3d-zoom.full)) #dialWait{left:calc(var(--fx) + var(--fw)/2);top:calc(var(--fy) + var(--fh)/2);border-color:var(--r-rule);background:var(--r-bg);color:var(--r-ink)}
+/* The wrist's own buttons are shown by the stage with a style of their own, so this has to outweigh it. */
+#dialStage:has(>.watch3d-zoom:not(.full))>.watch3d-wrist{display:none!important}
+#dialStage>.watch3d-zoom:not(.full)>:not(.w3-wrist){display:none}
+/* Wrist settings, at the right over the line along the foot. */
+#dialStage>.watch3d-zoom:not(.full){position:absolute;inset:auto 0 var(--r-low) auto;width:360px;z-index:3}
+/* With Configure open it is under it, as wide, so both and the watch are in sight. --r-arm is its height, from room.js. */
+html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full){bottom:0;width:var(--r-side)}
+html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{border-width:1px 0 0 1px}
+#dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:8px 0;border:1px solid var(--ink);background:var(--paper)}
+#dialStage>.watch3d-zoom:not(.full) .w3-choice{flex:0 0 100%;height:56px;margin:0;border:0}
+#dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:128px;padding-left:16px}
+#dialStage>.watch3d-zoom:not(.full) .w3-size .w3-swatches button{border:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+
+/* The watch's name */
+.r-title{display:block;position:fixed;z-index:2;left:var(--r-m);bottom:calc(var(--r-low) + 16px);width:47vw;color:var(--r-ink);transition:opacity .2s,visibility .2s}
+html[data-near="yes"] .r-title{opacity:0;visibility:hidden}
+.r-name{margin:0 0 0 -.055em;font-size:var(--size,96px);font-weight:300;line-height:.96;letter-spacing:-.035em;text-transform:none}
+.r-brand,.r-model{display:block}
+.r-model{cursor:pointer}
+.r-model>span{white-space:nowrap}
+.r-probe{position:absolute;visibility:hidden;font-size:100px;white-space:nowrap}
+.r-step{display:flex;align-items:center;margin-left:-10px;color:var(--r-muted)}
+.r-title[data-step="beside"] .r-step{position:absolute;left:calc(var(--brand) + 12px);top:calc(var(--size)*.86 - 32px);margin:0}
+.r-made{max-width:38em;margin:24px 0 0;text-wrap:pretty}
+.r-hint{color:var(--r-muted)}
+.r-figures{display:flex;flex-wrap:wrap;gap:8px 32px;margin:24px 0 0}
+.r-figures[hidden],.r-sources[hidden],.r-trouble[hidden],.r-made[hidden]{display:none}
+.r-figures dt{font-size:15px;line-height:20px;color:var(--r-muted)}
+.r-figures dd{margin:0;font-size:22px;line-height:28px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums}
+.r-link{margin-top:4px;color:var(--r-blue);font-size:15px}
+.r-sources{max-width:35em;max-height:38vh;margin-top:24px;overflow-y:auto;font-size:15px;line-height:22px;color:var(--r-muted)}
+.r-sources p{margin:0 0 8px}
+.r-sources :is(b,span){font-weight:500;color:var(--r-ink)}
+.r-sources a{color:var(--r-blue);text-underline-offset:3px}
+.r-trouble{max-width:32em;margin-top:24px}
+.r-trouble p{margin:0}
+.r-again{display:flex;gap:12px;margin-top:12px}
+.r-again .r-t{padding:0 16px;min-height:44px;border:1px solid var(--r-muted);font-weight:500}
+
+/* The watch's own line, in place of the site's, on the wrist and beside an open Configure that needs the room */
+html[data-bar="yes"] .wrap::before{content:"";position:absolute;inset:0;z-index:1;background:var(--r-bg)}
+html[data-bar="yes"] :is(.mast h1,.jump,.news-row,.r-find,.r-pages){display:none}
+html[data-bar="yes"] .r-bar{display:flex;flex:1;min-width:0;align-items:center;gap:20px;position:relative;z-index:2}
+.r-bar p{margin:0}
+.r-bar-name{font-size:18px;font-weight:500}
+.r-bar-step{display:flex;margin-left:-12px}
+.r-bar .r-bar-ref{flex:0 1 auto;min-width:0;font-size:15px;line-height:20px;color:var(--r-muted);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.r-bar-ref b{font-weight:400;color:var(--r-ink)}
+.r-bar .r-bar-cost{flex:none;margin-left:auto;font-size:15px;color:var(--r-muted);white-space:nowrap}
+.r-bar-cost b{font-size:18px;font-weight:500;color:var(--r-ink)}
+
+/* The line along the foot */
+.r-low{display:flex;align-items:center;gap:24px;position:fixed;z-index:2;left:0;right:0;bottom:0;height:var(--r-low);padding:0 var(--r-m) 8px;overflow:hidden;color:var(--r-ink)}
+html[data-worn="yes"] .r-low{background:var(--r-bg)}
+html[data-config="yes"] .r-low{right:var(--r-side)}
+.r-low>*{flex:none}
+.r-low .r-gap{flex:1 1 0;margin-left:-24px}
+.r-main{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px 0 16px;border:0;border-radius:0;background:#24408e;color:#fff;font:500 16px/1 var(--font);white-space:nowrap;cursor:pointer}
+.r-main:hover{background:#2d4fae}
+.r-main-i{display:inline-flex}
+.r-main-i[hidden]{display:none}
+.r-lbl{color:var(--r-muted)}
+.r-low b{font-weight:400}
+.r-stops{display:flex;gap:24px}
+.r-low[data-gaps="small"]{gap:16px}
+html[data-page="home"] .r-low[data-gaps="small"] .r-gap{margin-left:-16px}
+.r-stops .r-t{color:var(--r-muted)}
+.r-stops .r-t[aria-pressed="true"]{color:var(--r-ink)}
+.r-menu{position:fixed;z-index:60;bottom:var(--r-low);min-width:216px;padding:8px 0;border:1px solid var(--ink);background:var(--paper);color:var(--ink)}
+.r-opt{position:relative;display:flex;align-items:center;justify-content:space-between;gap:32px;width:100%;min-height:40px;padding:0 24px;border:0;border-radius:0;background:none;color:inherit;font:400 16px/24px var(--font);text-align:left;white-space:nowrap;cursor:pointer}
+.r-opt[aria-pressed="true"]::before{left:12px}
+.r-opt:hover{background:var(--ground)}
+
+/* What opens from line to line: Configure at the right edge, the list at the left */
+html[data-page="home"] .dial-wrap>.watch-opts{position:fixed;z-index:3;inset:var(--r-top) 0 var(--r-arm,0px) auto;width:var(--r-side);max-height:none;margin:0;border-width:1px 0 0 1px}
+html[data-page="home"] .dial-wrap>.watch-opts[hidden]{display:none}
+html[data-page="home"] .watch-opts .wo-body{flex:1 1 auto;padding:0 20px 16px}
+html[data-page="home"] .watch-opts :is(.wo-head,.wo-foot){padding-left:20px}
+html[data-page="home"] body>.wl{border-width:1px 1px 1px 0;box-shadow:none}
+}
+@media (min-width:1240px) and (min-height:440.02px){html[data-page="home"]{--r-m:48px}.r-low{gap:32px}html[data-page="home"] .r-low .r-gap{margin-left:-32px}}
+@media (min-width:860px) and (min-height:440.02px) and (max-height:700px){html[data-page="home"]{--r-low:64px}}
+/* Too narrow for the pages by name: they go behind Pages. */
+@media (min-width:860px) and (max-width:1079.98px) and (min-height:440.02px) and (scripting:enabled){html[data-page="home"] .jump{display:none}html[data-bar="no"] .r-pages{display:inline-flex}}
+@media (max-width:1239.98px){.r-find span,.r-find kbd{display:none}}
+@media (min-width:860px) and (max-width:1000px) and (min-height:440.02px){html[data-page="home"]{--r-side:352px}}
+/* Pages and search: the rail as a panel at the right edge, over the room. */
+@media (min-width:860px) and (min-height:440.02px) and (scripting:enabled){
+html[data-page="home"] .rail,html[data-page="home"] .rail.find{inset:0 0 0 auto;width:var(--r-side);height:auto;max-height:none;transform:none;transition:none;border-width:0 0 0 1px;border-color:var(--ink);border-style:solid;visibility:hidden}
+html[data-page="home"] .rail.open{visibility:visible}
+html[data-page="home"] .rail .rail-key,html[data-page="home"] .rail.find .rail-secs{display:none}
+html[data-page="home"] .rail.find:not(.finding) .rail-hint{display:block;padding:18px 16px;color:var(--muted)}
+html[data-page="home"] .rail .rail-cancel{display:block;flex:0 0 auto;min-height:44px;padding:0 10px;border:0;background:none;color:var(--blue);font:500 16px var(--font);cursor:pointer}
+html[data-page="home"] .rail-shade{display:block;position:fixed;inset:0;z-index:45;background:rgba(11,11,14,.6)}
+html[data-page="home"] .rail-shade[hidden]{display:none}
+}

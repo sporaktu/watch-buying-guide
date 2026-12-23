@@ -73,17 +73,17 @@ export function makePrices(list) {
     const w = list[id], at = w && w.market && w.at ? w.at[[worn.ref, worn.strap].filter(Boolean).join('+') || Object.keys(w.at)[0]] : 0;
     return (w && w.market && w.market[at]) || null;
   }
-  /** One market line in words: { name, text, source, url, end }. text stops where the source's name follows, end closes the sentence. */
+  /** One market line in words: { name, range, text, source, url, end }. range is the figures alone, '' where there are none. text stops where the source's name follows, end closes the sentence. */
   function marketLine(name, m, e) {
-    if (!m || m.state === 'unread') return { name, text: 'no figure found', source: '', url: '', end: '.' };
-    if (m.state === 'thin') return { name, text: 'not enough sales to say', source: '', url: '', end: '.' };
+    if (!m || m.state === 'unread') return { name, range: '', text: 'no figure found', source: '', url: '', end: '.' };
+    if (m.state === 'thin') return { name, range: '', text: 'not enough sales to say', source: '', url: '', end: '.' };
     const range = m.low === m.high ? coins(m.low, m.currency) : `${coins(m.low, m.currency)} to ${coins(m.high, m.currency)}`;
     // Beside the list price of the version showing, where both are in one currency: all of the range over it, or all under it.
     const base = e && e.amount && (e.currency || 'USD') === (m.currency || 'USD') ? e.amount : 0, was = e && e.state === 'discontinued' ? 'its last list price' : 'list price';
     const side = !base ? '' : m.low > base ? `, over ${was}` : m.high < base ? `, under ${was}` : '';
     // Few listings are said to be few: a figure from one or two is a price asked, not yet a going rate.
     const few = m.count === 1 ? ' in one listing' : m.count > 1 ? ` in ${m.count} ${m.basis === 'sold' ? 'sales' : 'listings'}` : '';
-    return { name, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.` };
+    return { name, range, text: `${BASIS[m.basis]} ${m.count === 1 ? '' : 'about '}${range}${few}`, source: m.source, url: m.url, end: `, ${month(m.date)}${side}.` };
   }
   return {
     entry, choices, price, count,
@@ -98,7 +98,7 @@ export function makePrices(list) {
     },
     /** The price of what it wears by itself: "$8,950". */
     short: (id, worn) => { const e = entry(id, worn); return e ? shortWords(e) : ''; },
-    /** The details: { price, about, source, url, more }, or null. about ends where the source's name follows. ids: a family's
+    /** The details: { price, kind, about, source, url, more }, or null. kind says in two or three words what price it is. about ends where the source's name follows. ids: a family's
      *  watches, as for price: what can be changed is then counted over all of them. */
     details(id, worn, ids = id) {
       const e = entry(id, worn);
@@ -107,7 +107,8 @@ export function makePrices(list) {
       const about = !e.state ? `${COIN[e.currency] ? `List price in ${COIN[e.currency]}, with no dollar price found;` : 'US list price,'} ${how}`
         : e.state === 'unknown' ? `Looked for in ${month(e.date)}` : e.state === 'request' ? `The maker shows no price, ${how}` : e.amount ? `Last US list price, ${how}` : `No longer made, ${how}`;
       const can = choices(ids), from = can && price(ids);
-      return { price: shortWords(e), about, source: e.source || '', url: e.url || '', note: e.note || '', more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '' };
+      const kind = e.state ? 'List price' : e.by === 'dealer' ? 'Dealer’s price' : e.by === 'press' ? 'Press report' : COIN[e.currency] ? 'List price' : 'US list price';
+      return { price: shortWords(e), kind, about, source: e.source || '', url: e.url || '', note: e.note || '', more: can ? `Customizable: ${can}${/^from/.test(from) ? `, ${from}` : ''}.` : '' };
     },
     /** The market prices, for the details only: { for, lines }, or null for a watch with none in the data. for names the versions they cover. */
     market(id, worn) {
