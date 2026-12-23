@@ -109,7 +109,7 @@ await lib.run(async () => {
     /** Before a size: Configure as it is for a reader who has not closed it. */
     const fresh = async () => { await resize([1280, 720]); await configure(true); };
     // The room's own controls: on the line along the foot, or in More when the line is short.
-    const ROOMLIST = `[...document.querySelectorAll('.r-many,.r-bar-name')].find(b => b.offsetWidth)`, MENU = `document.querySelector('.r-menu')`;
+    const ROOMLIST = `[...document.querySelectorAll('.r-pick-b')].find(b => b.offsetWidth)`, MENU = `document.querySelector('.r-menu')`;
     const foot = (words) => `[...document.querySelectorAll('.r-low button')].find(b => b.offsetWidth && b.textContent.trim().startsWith('${words}'))`;
     const roomPress = async (words) => {
       if (await ev(`!!(${foot(words)})`)) return press(foot(words));
@@ -125,7 +125,7 @@ await lib.run(async () => {
     /** Full screen: the watch's own line along the top, thin, with the way out; and none of the site's own. */
     const line = (name, s) => should(`${s[0]}x${s[1]} ${name}: the watch's line, the way out, and no count, sections or news`, `(() => {
       const seen = (q) => [...document.querySelectorAll(q)].some(e => e.getClientRects().length), b = document.querySelector('.r-bar').getBoundingClientRect(), x = document.querySelector('.r-exit').getBoundingClientRect();
-      return b.height > 0 && b.height <= 80 && x.width > 0 && x.right <= innerWidth && !seen('.r-many,.news-btn,.jump a,.mast h1,.r-find,.r-pages,.r-bar [data-nav],.wl-count'); })()`);
+      return b.height > 0 && b.height <= 80 && x.width > 0 && x.right <= innerWidth && !seen('.r-count,.news-btn,.jump a,.mast h1,.r-find,.r-pages,.r-bar [data-nav],.wl-count'); })()`);
     const put = () => ev(`document.activeElement && document.activeElement.blur()`);
 
     for (const part of parts) {

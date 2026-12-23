@@ -42,9 +42,17 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const one = (by, d, name) => { const b = button('r-t r-ic'); b.innerHTML = svg(d, 20); b.title = name; b.setAttribute('aria-label', name); b.addEventListener('click', () => act.step(by)); return b; };
     return [one(-1, LEFT, 'Previous watch'), one(1, RIGHT, 'Next watch')];
   };
+  /** The watch picker, one box in three parts: Previous, the button that opens the list, Next. Beside the large name it says what it
+   *  does; where the name is small, the name itself stands in it (label()). Its two copies are never in sight together. */
+  const picker = () => {
+    const word = make('span', 'r-pick-w'), note = make('span', 'r-pick-n'), b = button('r-t r-pick-b', make('span', 'r-pick-t', word, note)), [before, after] = steps();
+    b.insertAdjacentHTML('beforeend', svg(DOWN)); b.addEventListener('click', () => openList());
+    const el = make('div', 'r-pick', before, b, after); el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Switch watch');
+    return { el, b, word, label(big, little, said = `${big}. ${little}`) { put(word, big); put(note, little); b.setAttribute('aria-label', said); } };
+  };
+  const pick = picker(), barPick = picker(), tally = make('p', 'r-count');   // tally: how many there are, to know, not to press
   const brand = make('span', 'r-brand'), model = make('span', 'r-model'), name = make('h2', 'r-name', brand, ' ', model);
-  const many = button('r-t r-many'), [before, after] = steps();
-  const stepper = make('div', 'r-step', before, many, after); stepper.setAttribute('role', 'group'); stepper.setAttribute('aria-label', 'Switch watch');
+  const stepper = make('div', 'r-step', pick.el, tally);
   const said = make('span'), hint = make('span', 'r-hint'), made = make('p', 'r-made', said, ' ', hint);
   const figures = make('dl', 'r-figures'), sources = make('div', 'r-sources'), more = button('r-t r-link');
   sources.id = 'roomSources'; more.setAttribute('aria-controls', sources.id);
@@ -53,27 +61,30 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   more.addEventListener('click', () => { told = !told; sync(); });
 
   // ---- The watch's own line along the top, while it is worn
-  const barName = button('r-t r-bar-name'), barWords = make('span'), barRef = make('p', 'r-bar-ref'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
+  const barRef = make('p', 'r-bar-ref'), barCost = make('p', 'r-bar-cost'), pages = button('r-t', 'Pages');
   pages.dataset.nav = 'secs'; pages.setAttribute('aria-haspopup', 'dialog');
-  barName.append(barWords); barName.insertAdjacentHTML('beforeend', svg(DOWN));
   const exit = button('r-t r-exit'), exitIcon = make('span'), exitWord = make('span', 'r-exit-w', 'Exit full screen');   // in full screen, at the line's right end
   exit.append(exitIcon, exitWord); exit.addEventListener('click', () => press('full'));
-  bar.append(pages, barName, make('div', 'r-bar-step', ...steps()), barRef, barCost, exit);
+  bar.append(pages, barPick.el, barRef, barCost, exit);
 
   // ---- The list of watches, at the left edge from line to line
   const list = makeList({
-    anchor: many, host: () => document.body, title: 'Choose a watch', rows, current, count, find: true,
+    // Both pickers are its button: the one in sight gets the focus back, and as the list hides the name on a wide window, once that is back.
+    anchor: {
+      contains: (n) => pick.b.contains(n) || barPick.b.contains(n), setAttribute: (k, v) => { pick.b.setAttribute(k, v); barPick.b.setAttribute(k, v); },
+      focus: (o) => { settle(); (barPick.b.offsetWidth ? barPick : pick).b.focus(o); },
+    },
+    host: () => document.body, title: 'Choose a watch', rows, current, count, find: true,
     fixed: () => (upright.matches ? 'left:0;right:0;top:auto;bottom:0;width:auto;height:max(60%,400px)' : lying.matches ? 'left:0;top:0;bottom:0;width:var(--r-side);height:auto' : 'left:0;top:var(--r-top);bottom:var(--r-low);width:var(--r-side);height:auto'),
     onPick: (id) => { settle(); act.pick(id); }, onClose: () => settle(),
   });
-  const settle = () => { barName.setAttribute('aria-expanded', String(list.shown)); layout(); };
-  const openList = () => {
+  const settle = () => layout();
+  function openList() {
     if (list.shown) { list.close(); settle(); return; }
     shut();
     if (upright.matches) { const arm = control('wrist-set'); if (arm && arm.open) arm.act(); }   // one sheet at a time
     list.open(); settle();
-  };
-  for (const b of [many, barName]) b.addEventListener('click', openList);
+  }
   model.addEventListener('click', openList);
 
   // ---- The line along the foot
@@ -216,7 +227,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     return { x: 0, y: y + Math.round((h - most) / 2), w: innerWidth, h: Math.round(most) };
   }
   /** The name as large as its column and the height allow; a long one goes on to a second and a third line. */
-  let fitted = '', brandWide = 0;
+  let fitted = '';
   function fitName(column) {
     const key = [name.textContent, column, innerWidth, innerHeight, document.fonts.status].join('|');
     if (key === fitted) return;
@@ -232,19 +243,30 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       for (const e of each) { if (x && x + space + e > column / size) { lines++; x = e; } else x += (x ? space : 0) + e; }
       if (own * size <= column && Math.max(...each) * size <= column && (lines + 1) * size * 0.96 <= tall) break;
     }
-    probe.remove(); brandWide = own; title.style.setProperty('--size', `${size}px`); title.style.setProperty('--brand', `${Math.round(own * size)}px`);
-    title.dataset.step = own * size + 210 <= column ? 'beside' : 'above';   // Previous, the list and Next: after the maker's name, or over it
+    probe.remove(); title.style.setProperty('--size', `${size}px`);
   }
-  /** Docked on a phone the name has one line: a long one takes two smaller ones, so that all of it is there to read. */
-  function oneLine() {
-    title.dataset.long = 'no';
-    if (root.dataset.dock && innerWidth < 600 && name.scrollWidth > name.clientWidth) title.dataset.long = 'yes';
+  /** What the pickers say. A phone lying down, or one with Configure docked, has no room for the large name, so the name stands in the
+   *  picker, on one line, or a long one on two smaller ones, so that all of it is there to read. */
+  function label(p) {
+    const many = count().split(' \u00b7 ')[0], from = many ? `Choose from ${many}` : 'Choose a watch', inside = p.name && (lying.matches || (p.dock && innerWidth < 600));
+    title.dataset.long = bar.dataset.long = 'no'; title.dataset.inside = inside ? 'yes' : 'no';
+    if (now.worn || filled) barPick.label(now.name, '', `${now.name}. Choose a watch`); else barPick.label(now.name, from);
+    if (!p.name && upright.matches && innerWidth < 600 && barPick.word.scrollWidth > barPick.word.clientWidth) bar.dataset.long = 'yes';   // the same, on the wrist and in full screen
+    if (inside) {
+      pick.label(now.name, from);
+      for (const as of ['no', 'small', 'yes']) { title.dataset.long = as; if (pick.word.scrollWidth <= pick.word.clientWidth) break; }   // smaller, then on two lines
+      if (!now.ref && now.said.startsWith(now.name)) made.hidden = true;   // a caption that would only say the name again
+      return;
+    }
+    pick.label('Choose a watch', '', 'Choose a watch');
+    for (const words of [count(), many, '']) { put(tally, words); if (stepper.scrollWidth <= stepper.clientWidth) break; }   // the versions go first
+    if (many && !tally.textContent) pick.label('Choose a watch', many);   // no room beside the box: in it, under the words
   }
   /** On a low window with a message or prices on two lines, the name gives way until the whole stands under the top line. */
   function lower(from) {
     for (let n = 0; n < 40 && title.getBoundingClientRect().top < from; n++) {
-      const size = parseFloat(title.style.getPropertyValue('--size')); if (size <= (lying.matches ? 22 : 30)) break;
-      title.style.setProperty('--size', `${size - 2}px`); title.style.setProperty('--brand', `${brandWide * (size - 2)}px`); fitted = '';
+      const size = parseFloat(title.style.getPropertyValue('--size')); if (size <= 30) break;
+      title.style.setProperty('--size', `${size - 2}px`); fitted = '';
     }
   }
   function layout() {
@@ -257,11 +279,12 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
       root.style.setProperty('--dock', `${docked}px`);
     }
     if (p.name) {
-      title.style.width = `${Math.round(p.column)}px`; fitName(p.column); oneLine(); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top'));
+      title.style.width = `${Math.round(p.column)}px`; label(p); fitName(p.column); lower(upright.matches || p.over ? innerHeight * 0.45 : px('--r-top') + 8);
       if (p.over) p.frame = hung({ ...p.frame, h: title.getBoundingClientRect().top - p.frame.y });
       if (now.configure && !upright.matches && title.getBoundingClientRect().top < px('--r-top')) { p = plan(true); title.hidden = true; }   // too low a window for the name beside Configure
     }
     root.dataset.bar = p.bar ? 'yes' : 'no';
+    if (!p.name) label(p);
     // Where the watch's own line is too long for one row, the price goes without its words, and then the name is cut short.
     bar.dataset.tight = '';
     if (p.bar) for (const t of ['price', 'name']) { if ((filled ? exit : barCost).getBoundingClientRect().right <= bar.getBoundingClientRect().right + (filled ? 13 : 1)) break; bar.dataset.tight = t; }
@@ -328,9 +351,8 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     const own = now.name.startsWith(now.brand) ? now.name.slice(now.brand.length).trim() || now.name : now.name;
     put(brand, now.brand);
     if (model.textContent !== own) model.replaceChildren(...own.split(' ').flatMap((w, i) => [i ? ' ' : null, make('span', '', w)]).filter(Boolean));   // a word keeps its hyphen's two halves together
-    put(many, count().split(' · ')[0] || 'All watches'); many.title = count();
     const brief = upright.matches && innerWidth < 600 && now.configure && now.ref;   // the choices right under it say the rest
-    put(said, brief || now.said); put(hint, now.hint); put(barWords, now.name);
+    put(said, brief || now.said); put(hint, now.hint);
     // The name is on this line already, so a caption gives only its reference and what follows; one with nothing but the name, nothing.
     const [, one, rest] = /\bref\. (.+?)(?=, | \(|\. |\.?$)(.*)$/.exec(now.said) || [];
     barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), brief ? '' : ` ${now.made}`] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
