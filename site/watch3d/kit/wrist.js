@@ -25,7 +25,7 @@ const FAR = 520;                                 // how far off the camera may g
 const HELD = { tip: 32, slant: 19.3, lift: -2 }, EYE = [-0.27, -0.248, 0.93], FLAT = { tip: 0, slant: 0, lift: 0 };
 const STOPS = {
   wearer: { ...HELD, name: 'Wearer', dir: EYE, dist: 338, target: [25, 9, 8.5], tall: 0.208, wide: 0.269 },
-  far: { ...HELD, name: 'Room', dir: [-0.27, -0.42, 0.866], dist: 400, target: [30, 48, 8.5], tall: 0.4, wide: 0.4 },
+  far: { ...HELD, name: 'Room', dir: [-0.36, -0.42, 0.833], dist: 510, target: [-125, 58, 0], tall: 0.43, wide: 0.54 },
   above: { ...FLAT, name: 'Above', dir: [0, 0, 1], up: [0, 1, 0], dist: 320, target: [0, 0, 0], tall: 0.364, wide: 0.313 },
   side: { ...FLAT, name: 'Side', dir: [0, -1, 0.09], up: [0, 0, 1], dist: 300, target: [0, 0, -4], tall: 0.364, wide: 0.313 },
 };
@@ -63,14 +63,18 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // ---- The fit --------------------------------------------------------------------------------------------------------
   const shown = (o) => o.isMesh && o.geometry && o.geometry.getAttribute('position') && o.name !== 'glints';
   const M = new THREE.Matrix4(), one = new THREE.Matrix4();
-  /** Calls fn(x, y, z, vertex, copy) for every corner of a mesh, in the watch's axes. */
+  // Soft cushions under a strap (its shape has `give`: the way from each corner to where it is when pressed quite flat) lie pressed
+  // under the wrist, down to this share of their height.
+  const PRESSED = 0.25;
+  /** Calls fn(x, y, z, vertex, copy) for every corner of a mesh, in the watch's axes, its cushions pressed. */
   function corners(o, fn) {
-    const p = o.geometry.getAttribute('position'), n = o.isInstancedMesh ? o.count : 1;
+    const p = o.geometry.getAttribute('position'), w = o.geometry.getAttribute('give'), n = o.isInstancedMesh ? o.count : 1;
     for (let c = 0; c < n; c++) {
       M.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(c, one); M.multiply(one); }
       const e = M.elements;
       for (let i = 0; i < p.count; i++) {
-        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        if (w) { x += w.getX(i) * (1 - PRESSED); y += w.getY(i) * (1 - PRESSED); z += w.getZ(i) * (1 - PRESSED); }
         fn(e[0] * x + e[4] * y + e[8] * z + e[12], e[1] * x + e[5] * y + e[9] * z + e[13], e[2] * x + e[6] * y + e[10] * z + e[14], i, c);
       }
     }
@@ -302,10 +306,21 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const part of parts) {
       const o = part.o; if (o.isInstancedMesh) continue;
       const { now, from: src, off } = relaid(o.geometry, part), p = now.getAttribute('position'), n = p.count, xyz = new Float32Array(3 * n), turn = new Float32Array(n), at = new Float32Array(n), same = new Uint8Array(n);
+      const soft = now.getAttribute('give'), full = new THREE.Vector3(); now.deleteAttribute('give');
       for (let i = 0; i < n; i++) {
-        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
-        const k = part.of[src[i]], u = k < 0 ? 0 : part.us[src[i]], [y, z, a] = k < 0 ? [v.y, v.z, 0] : W.carry(v.y, v.z, off[i], u, part.pieces[k].tip), l = k < 0 ? 1 : lie(y, z);
-        same[i] = k < 0 || (a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
+        v.fromBufferAttribute(p, i); const gives = soft && (soft.getY(i) || soft.getZ(i));
+        if (gives) { full.copy(v).applyMatrix4(o.matrixWorld); v.x += soft.getX(i) * (1 - PRESSED); v.y += soft.getY(i) * (1 - PRESSED); v.z += soft.getZ(i) * (1 - PRESSED); }
+        v.applyMatrix4(o.matrixWorld);
+        const k = part.of[src[i]], u = k < 0 ? 0 : part.us[src[i]], put = (c) => (k < 0 ? [c.y, c.z, 0] : W.carry(c.y, c.z, off[i], u, part.pieces[k].tip));
+        let [y, z, a] = put(v);
+        // a cushion stands as far out of the strap as there is room for between it and the skin
+        if (gives) {
+          const [fy, fz] = put(full); let lo = 0, hi = 1;
+          for (let j = 0; j < 7; j++) { const t = j ? (lo + hi) / 2 : 1, cy = y + (fy - y) * t, cz = z + (fz - z) * t; if (Math.hypot(cy, cz - mid) >= radiusOf(section, cy, cz - mid) - 0.1) { lo = t; if (!j) break; } else hi = t; }
+          y += (fy - y) * lo; z += (fz - z) * lo;
+        }
+        const l = k < 0 ? 1 : lie(y, z);
+        same[i] = k < 0 || (!gives && a === 0 && l === 1 && y === v.y && z === v.z) ? 1 : 0; turn[i] = a; at[i] = W.place(u + off[i]);
         xyz[3 * i] = v.x; xyz[3 * i + 1] = y * l; xyz[3 * i + 2] = (z - mid) * l;
       }
       moved.push({ part, now, xyz, turn, at, same });
