@@ -34,7 +34,7 @@ export default (size) => {
   // leaves to the stripe; seed: of the small unevennesses. stripe: one repeat as read off the picture, each stitch its middle x,
   // middle y, half length, lean, threads, height, colour; a `thick` yarn is thicker and smoother; edge: how far out the
   // ground's own ends show beside the stripe. A cloth without a stripe has null there, and may have a fleck: many short ends of yarn to a tile.
-  const SAND = [188, 148, 97], RED = [188, 17, 24];
+  const SAND = [188, 148, 97], RED = [188, 17, 24], YELLOW = [228, 192, 24];
   const CLOTHS = {
     green: { ground: [101, 100, 67], bind: [104, 103, 71], bare: 1.5, edge: 1.55, seed: 79950, thick: [RED], stripe: ((s, d) => [ // [R]
       [-0.47, 0.35, 0.68, 0.20, 4, 0.09, s], [-0.06, 1.07, 0.64, 0.22, 4, 0.11, s], [0.48, 2.22, 0.70, 0.18, 4, 0.10, s],
@@ -45,8 +45,16 @@ export default (size) => {
       [-1.27, 1.78, 0.36, -0.24, 2, 0.04, d], [1.30, 0.61, 0.60, 0.08, 3, 0.08, d], [1.09, 1.36, 0.25, 0.25, 2, 0.08, d],
       [1.38, 1.90, 0.30, 0.25, 2, 0.06, d], [1.05, 2.92, 0.70, 0.18, 3, 0.09, d],
     ])(SAND, RED) },
+    // The Black Bay Pro's. [R] stitches off btd_fabric-black-16.jpg (65 px a mm), width 1.8 there and 1.76 on m79470-0002's band picture;
+    // yellow 221 189 32 on the photograph, 246 201 0 on Tudor's picture; the black yarn's lit tops 70, its middle 9 to 40. Same weave as the green one.
+    black: { ground: [50, 50, 53], bind: [38, 39, 43], bare: 1.0, edge: 0.98, seed: 79470, thick: [YELLOW], stripe: ((y) => [
+      [-0.46, 0.67, 0.68, -0.20, 4, 0.10, y], [0.05, 2.94, 0.68, -0.15, 4, 0.11, y], [0.58, 2.32, 0.68, -0.18, 4, 0.10, y],
+      [-0.65, 1.45, 0.42, -0.12, 2, 0.06, y], [-0.50, 2.44, 0.28, -0.70, 2, 0.06, y], [-0.68, 2.86, 0.24, -0.60, 2, 0.05, y],
+      [0.00, 1.55, 0.25, 0.00, 2, 0.05, y], [-0.28, 2.04, 0.28, 0.00, 2, 0.05, y], [0.70, 0.36, 0.32, 0.00, 2, 0.06, y],
+      [0.47, 0.84, 0.27, -0.70, 2, 0.06, y], [0.28, 1.24, 0.22, -0.60, 2, 0.05, y], [0.38, 3.45, 0.24, 0.00, 2, 0.05, y],
+    ])(YELLOW) },
     // Plain black with a grey fleck [R]: on 79363n-0003_band-c.png the cloth is 1 2 2 in the middle, and an eighth of it is short grey ends, 101 101 102 and up.
-    black: { ground: [21, 21, 22], bind: [26, 26, 27], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [150, 150, 151], many: 2300 } },
+    blackFleck: { ground: [11, 11, 12], bind: [14, 14, 15], bare: -1, edge: 0, seed: 79363, thick: [], stripe: null, fleck: { col: [118, 118, 120], many: 2300 } },
   };
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

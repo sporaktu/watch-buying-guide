@@ -4,35 +4,37 @@
 //   bars     the bottom bar under the tail, the round middle bar the tongue turns on, the thin bar in the cloth's fold
 //   tongue   flat, polished, rounded tip; up through the third hole and into the slot in the top bar
 //   keepers  two bars round both layers of cloth, satin with bevelled ends and edges
-// No engraving is readable on any of them in Tudor's pictures, so all are plain.
+// No engraving is readable on any of the Ranger's in Tudor's pictures, so all are plain. A watch whose buckle differs gives its own('buckle', 'FRAME'):
+// the Black Bay Pro's has straight shoulders and, on the top bar, a raised plate with the shield engraved in it (strapsize.js there).
 //
 // Local axes of each piece: x across the strap, a along it (towards the shield edge), o outward from the wrist, all mm;
 // o = 0 is the middle of the cloth. Marks as in fabric-line.js: [R] measured on Tudor's pictures, [E] estimated.
 import * as THREE from '../../vendor/three.module.js';
 import { BRUSH_TILE, insetPoly, merge, roundPoly } from '../../kit/geo.js';
 import strapband from './fabric-line.js';
+import { shield } from '../ranger/emblem.js';
 
 export default (size) => {
   const { STRAP, solveStrap } = size.part(strapband);
 
-  const O = STRAP, T = O.thick;
+  const O = STRAP, T = O.thick, OWN = size.own('buckle', 'FRAME', null);
   const E = O.longer || 0;     // a longer frame than the Ranger's: everything from the middle bar to the shield edge lies this much further on
-  const HALF = O.width / 2 + (O.rim ?? 1.86);    // [R] half the frame's width, px 446 to 746: 11.76 on the 20 mm strap, and the same rim on another
+  const HALF = O.width / 2 + (OWN ? OWN.rim : O.rim ?? 1.86);    // [R] half the frame's width, px 446 to 746: 11.76 on the 20 mm strap, and the same rim on another
   const WINDOW = O.width / 2 + 0.2;   // [R] half the window's, px 467 to 726
   const CORNER = 1.3;           // [R] all four outer corners
   const BEVEL = 0.40;           // [R] the bright line down the sides, 5 px
   const FALL = 0.34;            // [E] and how far it drops
   const ARM_UNDER = -0.35;      // [E] the arms reach this low beside the cloth, to hold the bars
   const LIP = 0.52;             // [R] the top bar's inner wall leans this much, the grey line under it, py 460 to 467
-  const SLOT = 1.15;            // [R] half the tongue's slot, 29 px
-  const SLOT_END = 25.1 + E;        // [R] py 438
-  const TONGUE = 1.05;          // [R] half the tongue, 27 px
+  const SLOT = OWN ? OWN.slot : 1.15;            // [R] half the tongue's slot, 29 px
+  const SLOT_END = OWN ? OWN.slotEnd : 25.1 + E;        // [R] py 438
+  const TONGUE = OWN ? OWN.tongue : 1.05;          // [R] half the tongue, 27 px
   const TONGUE_T = 0.72;        // [E]
-  const TIP = 24.92 + E;            // [R] its tip, a hair short of the slot's end
+  const TIP = OWN ? OWN.tip : 24.92 + E;            // [R] its tip, a hair short of the slot's end
   const KEEPER = O.width / 2 + (O.keeperRim ?? 1.3);          // [R] half a keeper's width, px 454 to 740
   const KEEPER_EDGE = 0.38, KEEPER_END = 0.5; // [R] its bevels, along the strap and at the ends
   // [R] the shield edge: |x| mm, a mm. py 403 in the middle, 420 in the scoop, 416 at the shoulder
-  const SHIELD = [[0, 403], [10, 405.3], [20, 409], [30, 412.5], [40, 415], [50, 417], [60, 418.5], [70, 419.7], [80, 420.2], [90, 420.2], [100, 419.8], [110, 419], [120, 417.5], [128, 416.4]]
+  const SHIELD = OWN ? OWN.edge : [[0, 403], [10, 405.3], [20, 409], [30, 412.5], [40, 415], [50, 417], [60, 418.5], [70, 419.7], [80, 420.2], [90, 420.2], [100, 419.8], [110, 419], [120, 417.5], [128, 416.4]]
     .map(([x, py]) => [x / 12.75 * HALF / 11.76, (758 - py) / 12.75 + E]);
 
   const smooth = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -115,7 +117,7 @@ export default (size) => {
     const top = O.frameTop, out = skin(), shine = skin();
     // the outline, anticlockwise seen from outside: a U, open at the lower edge where the bottom bar joins the arms
     const right = SHIELD.slice(1).reverse(), left = SHIELD.slice(1).map(([x, a]) => [-x, a, 0]), in0 = O.topBar0;
-    const shoulder = (758 - 416) / 12.75 + E;                // [R] top of the outer corners
+    const shoulder = OWN ? OWN.shoulder : (758 - 416) / 12.75 + E;                // [R] top of the outer corners
     const bend = (sx, a, from) => Array.from({ length: 9 }, (_, k) => { const w = (from + 90 * k / 8) * Math.PI / 180; return [sx * (HALF - CORNER) + CORNER * Math.cos(w), (a ? a - CORNER : CORNER) + CORNER * Math.sin(w), 0]; });
     const raw = [
       [WINDOW, 0, 0.05], ...bend(1, 0, -90), ...bend(1, shoulder, 0), ...right.map(([x, a]) => [x, a, 0]), [0, SHIELD[0][1], 0], ...left,
@@ -155,14 +157,32 @@ export default (size) => {
     };
     box(SLOT + 0.2, O.topBar0 + 0.02, SLOT_END + 0.3, O.steelO + 0.01, O.steelO + 0.55, 0.03, 0.06);
     box(WINDOW + 0.4, 0.06, O.bottomBar1, O.steelO, O.bottomTop, 0.15);
+    if (OWN) buildPlate(out, shine, top);
     return { satin: out.done(), shine: shine.done() };
+  }
+
+  /** The raised plate on the top bar, open round the tongue, with the shield engraved: drawn as its darker floor on the satin face. */
+  function buildPlate(out, shine, top) {
+    const { half: x, a1, corner, up } = OWN.plate, a0 = O.topBar0 - 0.02, r = SLOT - 0.05, z = top + up, c = 0.12;
+    const line = roundPoly([[-x, a0, 0.1], [-SLOT, a0, 0.05], [-SLOT, SLOT_END, r], [SLOT, SLOT_END, r], [SLOT, a0, 0.05], [x, a0, 0.1], [x, a1, corner], [-x, a1, corner]], 0, 8);
+    const near = insetPoly(line, c), at = (q, o) => q.map(([u, a]) => [u, a, o]), dark = ([u, a]) => (Math.abs(u) < SLOT + 0.05 && a < SLOT_END + 0.05 ? 0.12 : 1);
+    out.face(at(near, z), true).band(at(line, top - 0.3), at(line, z - c), true, dark);
+    shine.band(at(line, z - c), at(near, z), true, (p) => 0.2 + 0.8 * dark(p));
+    // where it stands out over the frame's edge its underside shows
+    const over = line.filter(([, a]) => a > 26), foot = [...over, [over[over.length - 1][0], 26], [over[0][0], 26]];
+    out.face(at(foot, top - 0.3), false, 0.6);
+    const { outer, holes } = shield(1), k = [OWN.shield.w / 0.73, OWN.shield.h], put = (q) => q.map(([u, v]) => new THREE.Vector2(u * k[0], OWN.shield.a + v * k[1]));
+    const s = new THREE.Shape(put(outer)); s.holes = holes.map((h) => new THREE.Path(put(h)));
+    const g = new THREE.ShapeGeometry(s).toNonIndexed(), p = g.attributes.position;
+    for (let i = 0; i < p.count; i += 3) out.face([0, 1, 2].map((q) => [p.getX(i + q), p.getY(i + q), z + 0.014]), true, 0.5);
   }
 
   /** The tongue's middle line from the middle bar to its tip, [a, o]; it climbs through the hole in the cloth. */
   const TONGUE_LINE = [[17.2, -0.24], [18.4, -0.27], [19.6, -0.36], [20.5, -0.28], [21.15, 0.08], [21.8, 0.72], [22.45, 1.32], [23.1, 1.66], [23.9, 1.78], [TIP, 1.80]].map(([a, o], i, all) => (i < all.length - 1 ? [a + E, o] : [a, o])); // [E]
 
   function buildTongue() {
-    const curve = new THREE.CatmullRomCurve3(TONGUE_LINE.map(([a, o]) => new THREE.Vector3(0, a, o)), false, 'centripetal'), n = 90, r = 0.14, rTip = 0.62;
+    const lift = (a) => (OWN ? OWN.plate.up * smooth((a - 21.5) / 1.6) : 0);     // it lies in the raised plate's slot
+    const curve = new THREE.CatmullRomCurve3(TONGUE_LINE.map(([a, o]) => new THREE.Vector3(0, a, o + lift(a))), false, 'centripetal'), n = 90, r = 0.14, rTip = 0.62;
     const rings = [], total = curve.getLength();
     for (let i = 0; i <= n; i++) {
       const s = i < n - 16 ? i / (n - 16) * (total - rTip) : total - rTip + rTip * Math.sin(Math.PI / 2 * (i - n + 16) / 16);

@@ -41,6 +41,7 @@ export default (size) => {
     air: 0.08,            // [E] least air between cloth and steel at the case
     turnR: 1.6,           // [E] centre line's radius where the cloth turns round the case's lower edge...
     easeR: 4,             // [E] ...and where it then meets the flat of the case back
+    steep: 0.8,           // the steepest slant between the two that is tried, radians: more for a back nearly as wide as its case
     // the ring round the wrist, by kit/loop.js at a 1 mm pitch: found by a search for the depth and width of the bracelet's
     // wrist; if the bracelet is re-sized the check fails and these four are searched again
     heading0: -35 * DEG,  // [E] steepness where it leaves the bar
@@ -153,7 +154,7 @@ export default (size) => {
     // case back's flat face, and flat against that. The slant is the one whose cloth just clears both edges.
     const slotY = o.barY - wrap, near = T / 2 + o.air, backZ = D.backZ - near, r = o.turnR, cy = slotY - r;
     const cz = Math.sqrt(Math.max(0, (r - near) ** 2 - (D.caseUnderR - cy) ** 2));
-    let lo = 0, hi = 0.8;
+    let lo = 0, hi = o.steep;
     for (let i = 0; i < 50; i++) { const w = (lo + hi) / 2; if (Math.sin(w) * (cy - D.backEdgeR) - Math.cos(w) * (cz - D.backZ) + r - near < 0) lo = w; else hi = w; }
     const slant = (lo + hi) / 2, p1 = [cy + r * Math.sin(slant), cz - r * Math.cos(slant)];
     const meet = p1[0] - (p1[1] - backZ) / Math.tan(slant), ey = meet - o.easeR * Math.tan(slant / 2), ez = backZ + o.easeR;
