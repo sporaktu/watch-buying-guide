@@ -23,6 +23,7 @@
 
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, arc, bevelPlate, merge, rng, xform } from '../../kit/geo.js';
+import { soft } from '../../kit/soft.js';
 import { D } from './dims.js';
 
 // ------------------------------------------------------------------------------------------- own figures
@@ -367,7 +368,7 @@ function stroked(x, line) {
 function paint(size, ink, blur, groups) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  const x = c.getContext('2d', { willReadFrequently: true });   // drawn on the CPU: a GPU canvas came back blank here before
+  const x = soft(c.getContext('2d', { willReadFrequently: true }));   // drawn on the CPU: a GPU canvas came back blank here before
   x.fillStyle = ink.bright;
   x.fillRect(0, 0, size, size);
   const k = size / (2 * TEX_HALF);
