@@ -230,8 +230,8 @@ export function freeGroup(group, shared, own) {
  *        fullscreen: false leaves out the full-screen button and the F key (see Full screen, below); on by default
  *        viewLabels: { [view name]: string }, the names the view list shows in full screen ('hero' shows as
  *                'Three-quarter' unless given); a view left out shows its own name
- *        onNews: called when the reader presses What's new, a small link at the foot of the full-screen controls; without it
- *                there is no such link
+ *        configure: { open(), told(open) } for the picker of a watch's options in full screen: whether the reader wants it
+ *                open, asked each time it could be; told when it is opened or closed there. Without it: closed to begin with
  *        onFullscreen: called with true when the watch has filled the screen, and with false when it has left it and
  *                the camera is back where it was on entering
  *        strap: the id of the strap (from the watch's about.straps) the first watch is built with; its first by default
@@ -850,6 +850,7 @@ export async function mount(container, options = {}) {
       turn.quietFrom = turn.on ? -Infinity : performance.now();
       syncKeys();
     }
+    let syncArm = () => {};    // the wrist's own settings and their button: there on the wrist, open or closed
     let syncKeys = () => {};   // the controls' words and pictures follow what they stand for
 
     // Full screen (see mount's comment). on: the reader's full screen is on, by the API (native) or maximized.
@@ -863,6 +864,10 @@ export async function mount(container, options = {}) {
       rootOverflow: null,
     };
     let syncFull = () => {};
+    let barFoot = 0;      // the lower edge of full screen's reference bar along the top; 0 while it is not there
+    let beside = false;   // full screen's picker is down the right side
+    let insetProbe = null;   // measures the screen's safe-area insets (safeInsets)
+    const PANEL_MIN = 303, PANEL_MAX = 320, PANEL_GAP = 12;   // full screen's side panel (sideLayout)
     // Day or night (or a level between, for screenshots of the fade). It fades over a second while the loop runs;
     // otherwise (stopped, frozen screenshots, reduced motion, or asked to) it is there at once and drawn.
     function setNight(on, instant) {
@@ -1031,6 +1036,7 @@ export async function mount(container, options = {}) {
     // Drawn, not glyphs: fonts draw such marks at odd sizes, or as emoji. Lines in a 24 by 24 box; SOLID ones are filled.
     const LENS = 'M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM15.3 15.3L21 21M7.5 10.5h6';
     const ICONS = {
+      hand: 'M8 22v-3.500L3.500 13.500a1.500 1.500 0 0 1 2.300-1.900L8 13.500V5a1.300 1.300 0 0 1 2.600 0v5.500V3.300a1.300 1.300 0 0 1 2.600 0v7.200V4.300a1.300 1.300 0 0 1 2.600 0v6.700V7a1.300 1.300 0 0 1 2.600 0v9l-1.900 3v3',
       wrist: 'M1 6.5h4.5M18.5 6.5H23M1 17.5h4.5M18.5 17.5H23M8.6 6V1.5h6.8V6M8.6 18v4.500h6.8V18M12 5.200a6.800 6.800 0 1 0 0 13.600a6.800 6.800 0 1 0 0-13.600zM12 8.500V12l2.500 1.500',
       watch: 'M12 5.200a6.800 6.800 0 1 0 0 13.600a6.800 6.800 0 1 0 0-13.600zM8.600 6l.8-4.500h5.200l.8 4.500M8.600 18l.8 4.500h5.200l.8-4.500M12 8.500V12l2.500 1.500',
       zoomIn: LENS + 'M10.5 7.5v6', zoomOut: LENS,
@@ -1078,6 +1084,7 @@ export async function mount(container, options = {}) {
       { id: 'wrist', main: true, keys: ['w'], hint: 'W', act: () => setWrist(!worn).catch(err => console.error('The wrist view could not be opened.', err)), state: () => worn,
         off: { icon: 'wrist', label: 'View on wrist', title: 'View on wrist, at its true size' },
         on: { icon: 'watch', label: 'Back to watch', title: 'Back to the watch by itself' } },
+      { id: 'wrist-set', icon: 'hand', label: 'Wrist settings', title: 'Wrist size, skin tone and wedding band', name: 'Wrist settings: size, skin tone and wedding band', act: () => openArm(!armOpen) },
       { id: 'zoom-in', keys: ['+', '='], hint: '+', inLists: true, act: () => zoom(1 / STEP), icon: 'zoomIn', label: 'Zoom in', title: 'Zoom in' },
       { id: 'zoom-out', keys: ['-', '_'], hint: '-', inLists: true, act: () => zoom(STEP), icon: 'zoomOut', label: 'Zoom out', title: 'Zoom out' },
       { id: 'reset', keys: ['0'], hint: '0', onWatch: true, act: reset, icon: 'reset', label: 'Reset view', title: 'Reset view: back to where it started' },
@@ -1094,6 +1101,36 @@ export async function mount(container, options = {}) {
         on: { icon: 'exit', label: 'Exit full screen', title: 'Exit full screen', hint: 'F or Esc' } },
     ].filter(Boolean);
     const tiles = CONTROLS.map((c) => tile(keyRow, c));
+    // Wrist settings: the button is there on the wrist, and opens the wrist's own rows (kit/wrist.js) under the controls. Closed
+    // to begin with; left open or closed, it stays so for the visit. The button, Escape or a click elsewhere closes it, not a
+    // drag, which turns the watch, nor the buttons for where to look from.
+    const armBtn = tiles[CONTROLS.findIndex((c) => c.id === 'wrist-set')], ARM = 'wbm-wrist-open';
+    let armOpen = false, pressedAt = null;
+    try { armOpen = sessionStorage.getItem(ARM) === '1'; } catch (e) { /* no storage */ }
+    syncArm = () => {
+      armBtn.hidden = !worn;
+      armBtn.setAttribute('aria-expanded', armOpen ? 'true' : 'false');
+      if (wrist) wrist.choices.classList.toggle('w3-shut', !armOpen);
+      syncFull();
+    };
+    armBtn.hidden = true;
+    const openArm = (open) => {
+      armOpen = open;
+      try { sessionStorage.setItem(ARM, open ? '1' : '0'); } catch (e) { /* no storage */ }
+      syncArm();
+    };
+    listen(document, 'pointerdown', (ev) => { pressedAt = [ev.clientX, ev.clientY]; }, true);
+    listen(document, 'click', (ev) => {
+      if (!armOpen || !worn || armBtn.contains(ev.target) || wrist.choices.contains(ev.target) || wrist.panel.contains(ev.target)) return;
+      if (ev.detail && pressedAt && Math.hypot(ev.clientX - pressedAt[0], ev.clientY - pressedAt[1]) > 5) return;
+      openArm(false);
+    });
+    listen(container, 'keydown', (ev) => {
+      if (ev.key !== 'Escape' || !armOpen || !worn) return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (wrist.choices.contains(document.activeElement)) armBtn.focus({ preventScroll: true });
+      openArm(false);
+    });
     syncKeys = () => { for (const b of tiles) b.sync(); };
     // Under the stage the row takes room of its own, which the page leaves by this property (style.css).
     const leaveRoom = () => { if (!full.on && ui.offsetHeight) container.style.setProperty('--w3-bar', `${ui.offsetHeight + 16}px`); };
@@ -1140,8 +1177,10 @@ export async function mount(container, options = {}) {
         strapField.hidden = offered.length < 2;
       };
       // The options of a watch that has them (about.options), shown only in full screen: a button, and the picker it opens
-      // (kit/picker.js) above the other controls or in their place (see fitPicker).
-      let choosing = false;
+      // (kit/picker.js): see fitPicker for where. It is there unless the reader has closed it (options.configure), but where it
+      // would take the controls' place only once the button is pressed (byHand).
+      let choosing = false, byHand = false;
+      const asked = options.configure || { open: () => byHand, told() {} };
       const picker = makePicker({
         onPick: (ref, words) => setModel(ref).then((done) => {
           if (done && typeof options.onModel === 'function') options.onModel(ref, words);
@@ -1157,32 +1196,62 @@ export async function mount(container, options = {}) {
       const pickBtn = tile(more, { act: () => choose(!choosing), icon: 'options', label: 'Configure', title: 'Configure the watch', name: 'Configure the watch' });
       pickBtn.setAttribute('aria-expanded', 'false');
       ui.append(picker.el, more);
+      // The reference, its price and description: a thin bar along the top while the picker is open, which leaves the picker's
+      // height to the choices.
+      const bar = picker.foot;
+      bar.classList.add('w3-ref'); bar.hidden = true;
+      container.append(bar);
+      undo.push(() => { bar.remove(); picker.el.remove(); container.classList.remove('w3-picking'); for (const p of ['--w3-top', '--w3-right']) container.style.removeProperty(p); });
+      const fitBar = () => {
+        const s = safeInsets(), side = sideLayout();
+        bar.hidden = !choosing; container.classList.toggle('w3-picking', choosing);
+        bar.style.left = `${side ? side.frame.x : Math.max(12, s.left)}px`; bar.style.right = `${Math.max(12, s.right)}px`; bar.style.top = `${Math.max(12, s.top)}px`;
+        barFoot = choosing ? bar.offsetTop + bar.offsetHeight : 0;
+        container.style.setProperty('--w3-top', `${barFoot + 8}px`);   // the wrist's own buttons stand under it (style.css),
+        container.style.setProperty('--w3-right', `${beside ? side.panel + Math.max(12, s.right) + 8 : 8}px`);   // and beside the picker
+      };
       const choose = (open) => {
-        choosing = open;
+        byHand = open; asked.told(open);
         syncFull();
         if (open) picker.focus(); else pickBtn.focus({ preventScroll: true });
       };
       syncOptions = (fit) => {
         const sold = current ? current.options : null;
         if (sold) picker.show(sold, current.model());
-        if (!sold || !full.on) choosing = false;
+        if (!full.on) byHand = false;
+        choosing = !!sold && full.on && (byHand || (asked.open() && placeOf() !== 'instead'));
         pickBtn.hidden = !sold;
         pickBtn.setAttribute('aria-expanded', choosing ? 'true' : 'false');
         if (fit) fitPicker();
       };
-      // Where the picker goes: beside the watch, above the controls, when the screen is wider than tall and has the room;
-      // otherwise in their place. Its height is held while it is open. Upright, the watch is framed above it (see framed);
-      // beside the watch it stands on its lower edge, and its rows would move up when a line comes under them (LINE, its room).
-      const ROOM = 740, LINE = 20;
+      // Where the picker goes: down the right side ('right'), under the reference, when that leaves the watch BETWEEN of the
+      // height between it and the controls; or above the controls ('above') on a screen wider than tall that has the room;
+      // otherwise in their place ('instead'). Upright, its height is held while it is open and the watch is framed above it.
+      const ROOM = 740, BETWEEN = 0.6;
+      const placeOf = () => {
+        const side = sideLayout(true);
+        return side && side.frame.w >= BETWEEN * height ? 'right' : side && height >= ROOM ? 'above' : 'instead';
+      };
       const fitPicker = () => {
-        const el = picker.el, side = width > height, above = side && height >= ROOM;
-        el.hidden = !choosing; el.style.height = '';
-        ui.classList.toggle('choosing', choosing && !above);
+        const el = picker.el, place = placeOf(), s = safeInsets(), low = Math.max(12, s.bottom);
+        beside = choosing && place === 'right';
+        el.hidden = !choosing; el.style.cssText = '';
+        fitBar();
+        ui.classList.toggle('choosing', choosing && place === 'instead');
+        const home = beside ? container : ui;
+        if (el.parentElement !== home) {
+          const had = el.contains(document.activeElement) ? document.activeElement : null;
+          home.append(el);
+          if (had) had.focus({ preventScroll: true });
+        }
         if (!choosing) return;
-        const s = safeInsets(), clear = Math.max(12, s.top) + Math.max(12, s.bottom);
-        const most = above ? height - clear - (ui.offsetHeight - el.offsetHeight) : side ? height - clear : Math.round(height * 0.46);
+        if (beside) {
+          el.style.cssText = `right:${Math.max(12, s.right)}px;top:${barFoot + 8}px;width:${sideLayout().panel}px;max-height:${height - barFoot - 8 - low}px`;
+          return;
+        }
+        const clear = Math.max(12, s.top) + low, side = width > height;
+        const most = place === 'above' ? height - clear - (ui.offsetHeight - el.offsetHeight) : side ? height - clear : Math.round(height * 0.46);
         el.style.maxHeight = `${most}px`;
-        if (side) { el.style.height = `${Math.min(most, el.offsetHeight + LINE)}px`; return; }
         el.style.height = `${el.offsetHeight}px`;
       };
       // The watches (options.watchList), shown only in full screen on a row of their own above the buttons: the
@@ -1190,8 +1259,6 @@ export async function mount(container, options = {}) {
       // through show() as it would for its own list, so the page's list and address follow.
       const wl = options.watchList && Array.isArray(options.watchList.items) && typeof options.watchList.onPick === 'function'
         ? options.watchList.items.filter(w => w && typeof w.id === 'string' && typeof w.name === 'string') : [];
-      // The foot of the controls: What's new (below) and how many watches there are.
-      const foot = make('div', 'w3-foot'), tally = make('span', 'w3-count');
       if (wl.length > 1) {
         const row = make('div', 'w3-watch');
         row.setAttribute('role', 'group');
@@ -1230,7 +1297,7 @@ export async function mount(container, options = {}) {
           const cost = current ? said(label, current.about.id, { ref: current.model && current.model(), strap: current.strap && current.strap(), ...(wanted && wanted.id === current.about.id ? wanted : null) }) : '';
           pickField.firstChild.textContent = cost ? `Watch · ${cost}` : 'Watch';
         };
-        const rename = () => { for (const o of pick.options) o.textContent = said(words, o.value) || wl.find(w => w.id === o.value).name; syncPrice(); picker.priced(); tally.textContent = said(options.watchList.count); if (face) face.sync(); };
+        const rename = () => { for (const o of pick.options) o.textContent = said(words, o.value) || wl.find(w => w.id === o.value).name; syncPrice(); picker.priced(); if (face) face.sync(); };
         rename();
         listen(document, 'wbm-prices', rename);
         watchRow = row;
@@ -1250,15 +1317,6 @@ export async function mount(container, options = {}) {
           if (!shareBtn.classList.contains('copied')) label.textContent = words;
         };
       }
-      // What's new (options.onNews), a small link under the rest; style.css shows its dot when the page's own link has one.
-      if (typeof options.onNews === 'function') {
-        const news = make('button', 'news-btn w3-news');
-        news.type = 'button'; news.setAttribute('aria-haspopup', 'dialog');
-        news.innerHTML = '<span>What\'s new</span><span class="news-dot"><span class="vh">(unread)</span></span>';
-        listen(news, 'click', () => options.onNews());
-        foot.append(news);
-      }
-      foot.append(tally); ui.append(foot);
       // turning: the slow turn has set out from the view named, so the list keeps naming it, and choosing it goes back.
       syncList = (name, turning) => {
         if (turning) {
@@ -1467,8 +1525,6 @@ export async function mount(container, options = {}) {
     // height. The panel is as wide as leaves the frame NARROW wide for its height, between PANEL_MIN (three
     // of the wider buttons in a row) and PANEL_MAX. Null while not in full screen and on a screen not wider than tall (a phone held
     // upright), where the controls stay in their rows along the bottom, under the watch.
-    const PANEL_MIN = 303, PANEL_MAX = 320, PANEL_GAP = 12;
-    let insetProbe = null;
     /** The screen's safe-area insets (a notch, a home bar) in CSS pixels; 0 where there are none. */
     function safeInsets() {
       if (!insetProbe) {
@@ -1482,23 +1538,24 @@ export async function mount(container, options = {}) {
       const cs = getComputedStyle(insetProbe), n = (v) => parseFloat(v) || 0;
       return { top: n(cs.paddingTop), right: n(cs.paddingRight), bottom: n(cs.paddingBottom), left: n(cs.paddingLeft) };
     }
-    /** The side panel and the frame beside it, in CSS pixels from the container's top left; null when there is none. */
-    function sideLayout() {
+    /** The side panel and the frame beside it (both: with the picker down the other side), in CSS pixels from the
+     *  container's top left; null when there is none. */
+    function sideLayout(both = beside) {
       if (!full.on || !(width > height)) return null;
       const s = safeInsets();
       const left = Math.max(12, s.left);
       const panel = Math.round(Math.max(PANEL_MIN, Math.min(PANEL_MAX, width - left - PANEL_GAP - s.right - NARROW * height)));
       const x = left + panel + PANEL_GAP;
-      return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - s.right), h: height } };
+      return { left, panel, frame: { x, y: 0, w: Math.max(1, width - x - (both ? Math.max(12, s.right) + panel + PANEL_GAP : s.right)), h: height } };
     }
     /** The part of the canvas the views are framed in, or null for all of it: beside the side panel, or on a screen taller
-     *  than wide, above the controls (or the picker, while it is open in their place). Such a screen's width sets the
-     *  watch's size, so that costs it nothing. */
+     *  than wide, above the controls (or the picker, while it is open in their place), whose width sets the watch's size, so
+     *  that costs it nothing. The reference along the top is left out too, so it never lies over a dial. */
     function framed() {
       const side = sideLayout();
-      if (side) return side.frame;
+      if (side) return { ...side.frame, y: barFoot, h: height - barFoot };
       if (!full.on || !(width && ui.offsetTop > 8)) return null;
-      return { x: 0, y: 0, w: width, h: Math.max(1, ui.offsetTop - 8) };
+      return { x: 0, y: barFoot, w: width, h: Math.max(1, ui.offsetTop - 8 - barFoot) };
     }
     /** Frame the views in the frame (all of the canvas unless framed gives a part): the camera's lens is shifted so
      *  the frame's middle is where the canvas's would be, and the canvas still draws all of it, so the watch zoomed in
@@ -2026,7 +2083,7 @@ export async function mount(container, options = {}) {
       }
       if (silent || !(on || was)) { if (on !== was) upright(new THREE.Vector3(0, 1, 0)); }
       else place(on ? (Object.prototype.hasOwnProperty.call(wrist.views, stop) ? stop : on === was ? home.name : 'wearer') : 'hero', on !== was || instant);
-      syncKeys();
+      syncKeys(); syncArm();
       if (ready && current && !raf) redraw();
       if (ready) toldWrist();
       return true;

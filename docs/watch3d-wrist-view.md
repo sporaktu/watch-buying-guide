@@ -28,8 +28,9 @@ localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are rememb
 strap, which is gone; it is ignored.
 
 The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
-are a group in the row of controls under it, there only while the watch is worn, each with its name and the present choice in
-words. The size goes in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
+are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
+while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
+closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
