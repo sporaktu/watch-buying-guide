@@ -18,7 +18,7 @@ export function start(){
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   // On the home page a wide window is one dark room (room.css), with the pages along its top: there the rail is a panel, opened
   // by the buttons that carry data-nav.
-  const wideOnes = matchMedia('(min-width:1200px)'), room = PAGE === 'home' ? matchMedia('(min-width:860px) and (min-height:440.02px) and (scripting:enabled)') : null;
+  const wideOnes = matchMedia('(min-width:1200px)'), room = PAGE === 'home' ? matchMedia('(scripting:enabled)') : null;
   const wide = {get matches(){ return wideOnes.matches && !(room && room.matches); }, addEventListener(type, f){ wideOnes.addEventListener(type, f); if (room) room.addEventListener(type, f); }};
   // The page the navigation marks: a brand's own page is under Every brand.
   const HERE = PAGE === 'brand' ? 'brands' : PAGE, FILTERS = !!$('index'), LIST = FILTERS && PAGE !== 'map';
