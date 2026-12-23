@@ -1,5 +1,14 @@
 [
  {
+  "id": 214,
+  "date": "2026-12-22",
+  "title": "3D watches freeze the page far less on a first visit",
+  "notes": [
+   "The shared brushed-steel texture, the GMT-Master II bezel insert and all seven strips of the Farer Resolute III leather strap are now drawn in background workers instead of on the page's own thread, so the page stays responsive while the watch is built.",
+   "Because the Farer's seven strap strips draw in parallel, its first visit also finishes roughly a third faster on a multi-core device. Every watch looks the same."
+  ]
+ },
+ {
   "id": 211,
   "date": "2026-12-22",
   "title": "Full screen and Compare look like the rest of the 3D page",

@@ -5,11 +5,15 @@
 // the depth of the sunk figures, the section of the toothed edge (its lean and where its bevel starts) and the
 // ceramic's paint.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, gridGeo, lathe, planarUV, rng } from '../../kit/geo.js';
+import { TAU, gridGeo, lathe, planarUV } from '../../kit/geo.js';
 import { onCircle, polar } from '../../kit/type.js';
 import { kept } from '../../kit/kept.js';
+import { work, moduleAt } from '../../kit/work.js';
+import { paintInsert } from './bezel-paint.js';
 import { D } from './dims.js';
 import { METALS } from './models.js';
+
+const PAINT_MOD = moduleAt('./bezel-paint.js', import.meta.url);
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 const smooth = (v) => { const t = clamp01(v); return t * t * (3 - 2 * t); };
@@ -281,35 +285,6 @@ function readCanvas(size, half) {
   return { c, x };
 }
 
-/** Box blur of a square float image, in place, by running sums. The columns are summed side by side, a row at a time: walked one by one, each step is a new line of memory. */
-function boxBlur(a, tmp, size, rad, passes) {
-  const w = 2 * rad + 1, last = size - 1, sum = new Float64Array(size);
-  for (let p = 0; p < passes; p++) {
-    for (let y = 0; y < size; y++) {
-      const o = y * size, end = o + last;
-      let s = 0;
-      for (let i = -rad; i <= rad; i++) s += a[o + Math.min(last, Math.max(0, i))];
-      for (let i = o, next = o + rad + 1, past = o - rad; i <= end; i++, next++, past++) {
-        tmp[i] = s / w;
-        s += a[next < end ? next : end] - a[past > o ? past : o];
-      }
-    }
-    sum.fill(0);
-    for (let y = -rad; y <= rad; y++) {
-      const o = Math.min(last, Math.max(0, y)) * size;
-      for (let i = 0; i < size; i++) sum[i] += tmp[o + i];
-    }
-    for (let y = 0; y < size; y++) {
-      const o = y * size, next = Math.min(last, y + rad + 1) * size, past = Math.max(0, y - rad) * size;
-      for (let i = 0; i < size; i++) {
-        const s = sum[i];
-        a[o + i] = s / w;
-        sum[i] = s + (tmp[next + i] - tmp[past + i]);
-      }
-    }
-  }
-}
-
 /**
  * The insert's three maps, all from one drawing of the scale so they cannot drift apart:
  *   color   - the two paints, and the figures in platinum with a little grain and a darker wall;
@@ -328,27 +303,13 @@ async function insertMaps(maxAniso, paint, coat) {
   return { color: tex(color, true), normal: tex(normal, false), surface: tex(surface, false) };
 }
 
-function drawInsert(paint, coat) {
-  const n = TEX * TEX, pxmm = TEX / (2 * HALF);
+async function drawInsert(paint, coat) {
   // the scale as a mask
   const { x: mx } = readCanvas(TEX, HALF);
   mx.fillStyle = '#000'; mx.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   mx.fillStyle = mx.strokeStyle = '#fff';
   paintScale(mx);
   const md = mx.getImageData(0, 0, TEX, TEX).data;
-  const mask = new Float32Array(n), floor = new Float32Array(n);
-  for (let i = 0; i < n; i++) mask[i] = floor[i] = md[i * 4] / 255;
-  boxBlur(floor, new Float32Array(n), TEX, WALL, 3);
-
-  // height in mm: 0 on the ceramic, falling inside the outline to -SUNK, steep at the lip and easing onto the floor
-  const r = rng(24), grain = new Float32Array(n), H = floor;
-  for (let i = 0; i < n; i++) {
-    if (mask[i] <= 0) { H[i] = 0; continue; }
-    const f = clamp01(floor[i] * 2 - 1);
-    grain[i] = r() - 0.5;
-    if (i > TEX) grain[i] = 0.55 * grain[i] + 0.25 * grain[i - 1] + 0.2 * grain[i - TEX];
-    H[i] = -SUNK * (1 - (1 - f) * (1 - f)) + 0.012 * grain[i] * f;
-  }
 
   // the two paints, meeting on the 3-to-9 line, darkened into the crack under the rim's lip
   const { c: cc, x: cx } = readCanvas(TEX, HALF);
@@ -358,33 +319,17 @@ function drawInsert(paint, coat) {
   edge.addColorStop(0, 'rgba(0,0,0,0)'); edge.addColorStop(1, 'rgba(0,0,0,0.6)');
   cx.strokeStyle = edge; cx.lineWidth = 0.6;
   cx.beginPath(); cx.arc(0, 0, D.insertR1 - 0.02, 0, TAU); cx.stroke();
-  const img = cx.getImageData(0, 0, TEX, TEX), cd = img.data;
+  const cd = cx.getImageData(0, 0, TEX, TEX).data;
+
+  const arg = { md, cd, tex: TEX, half: HALF, sunk: SUNK, wall: WALL, coat, finish: FINISH };
+  const out = await work(PAINT_MOD, 'paintInsert', [arg], { transfer: [md.buffer, cd.buffer], fallback: () => paintInsert(arg).value });
 
   const nc = document.createElement('canvas'), sc = document.createElement('canvas');
   nc.width = nc.height = sc.width = sc.height = TEX;
   const nx = nc.getContext('2d', { willReadFrequently: true }), sx = sc.getContext('2d', { willReadFrequently: true });
-  const nimg = nx.createImageData(TEX, TEX), simg = sx.createImageData(TEX, TEX), nd = nimg.data, sd = simg.data;
-  const cer = FINISH.ceramic, fig = FINISH.figure, k = pxmm / 2;
-  for (let y = 0; y < TEX; y++) {
-    const up = y > 0 ? -TEX : 0, down = y < TEX - 1 ? TEX : 0;
-    for (let xx = 0; xx < TEX; xx++) {
-      const i = y * TEX + xx, j = i * 4, m = mask[i];
-      nd[j] = 128; nd[j + 1] = 128; nd[j + 2] = 255; nd[j + 3] = 255;
-      sd[j] = 255; sd[j + 1] = Math.round(mix(cer.rough, fig.rough, m) * 255); sd[j + 2] = Math.round(mix(cer.metal, fig.metal, m) * 255); sd[j + 3] = 255;
-      if (m <= 0) continue;
-      // slope of the height field; the canvas's rows run downward, the texture's V upward
-      const dx = (H[i + (xx < TEX - 1 ? 1 : 0)] - H[i - (xx > 0 ? 1 : 0)]) * k;
-      const dv = (H[i + up] - H[i + down]) * k;
-      const l = Math.hypot(dx, dv, 1);
-      nd[j] = Math.round((-dx / l * 0.5 + 0.5) * 255);
-      nd[j + 1] = Math.round((-dv / l * 0.5 + 0.5) * 255);
-      nd[j + 2] = Math.round((1 / l * 0.5 + 0.5) * 255);
-      const wall = 1 + H[i] / SUNK;                      // 1 at the lip of the recess, 0 on its floor
-      const tone = (1 - 0.16 * clamp01(wall)) * (1 + 0.22 * grain[i]);
-      for (let c = 0; c < 3; c++) cd[j + c] = Math.round(mix(cd[j + c], Math.min(255, coat[c] * tone), m));
-    }
-  }
-  cx.putImageData(img, 0, 0); nx.putImageData(nimg, 0, 0); sx.putImageData(simg, 0, 0);
+  cx.putImageData(new ImageData(out.cd, TEX, TEX), 0, 0);
+  nx.putImageData(new ImageData(out.nd, TEX, TEX), 0, 0);
+  sx.putImageData(new ImageData(out.sd, TEX, TEX), 0, 0);
   return [cc, nc, sc];
 }
 
@@ -417,8 +362,9 @@ export async function buildBezel({ G: M, renderer, frozen, report, model }) {
   ring.name = 'bezel ring';
   group.add(ring);
 
+  const ins = insert(M, model);
   const grip = toothBand(M);
-  ring.add(grip, body(M), await insert(M, model));
+  ring.add(grip, body(M), await ins);
 
   let triangles = 0;
   ring.traverse(o => { if (o.geometry) triangles += o.geometry.index.count / 3; });
