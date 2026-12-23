@@ -28,8 +28,9 @@ localStorage under `wbm-wrist-mm`. The skin tone and the wedding band are rememb
 strap, which is gone; it is ignored.
 
 The four stops are at the top right of the picture. The size (in inches and centimetres), the skin tone and the wedding band
-are a group in the row of controls under it, there only while the watch is worn, each with its name and the present choice in
-words. The size goes in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
+are under the controls, each with its name and the present choice in words. They open with the Wrist settings button, there only
+while the watch is worn, and are closed to begin with; the button, Escape or a click elsewhere closes them, and left open or
+closed they stay so for the visit (`wbm-wrist-open` in sessionStorage). The size goes in steps of 5 mm, stopping at 193 on the way. The slow turn waits while the watch is worn, and
 dragging, zoom, night, full screen, another strap and another watch all work. Zoom stops at 52 cm, as it does off the wrist.
 The turn has one limit, towards the fingertips' end: see The end of the arm. Choosing one of the watch's own views takes it
 off.
@@ -111,6 +112,26 @@ reflection made again (about 60 ms on the PC this was built on).
 A band presses its finger in and swells the skin beside it, and the shader darkens the skin at its edge. With `none` the ring
 is not drawn, the finger's corners are put to those of a finger that never wore one (`bareFinger`), and that shading is left
 out (`BARE`). The triangles are the same ones, and putting a band back on restores the corners exactly.
+
+### The muscles
+
+It is the arm of someone who has trained for years, not a bodybuilder's: soft swellings, no hard cuts, no veins of their own.
+Each is a row in `MUSCLES` in `wrist-arm.js`: where along the arm it starts, is fullest and ends, which way round it lies at both
+ends, how wide and how high it is; a height below nought is a hollow. The hollows are also shaded a little, because
+the skin's soft light hides them otherwise. They follow the real courses: the long one of the thumb's
+side comes over the outside of the elbow and runs out into the wrist, the flexors lie underneath, the biceps is on the side the
+elbow bends to and the triceps' two heads opposite, with the flat of its tendon between them.
+
+| Girth, in wrists | Before | Now | 28 scanned men |
+|---|---|---|---|
+| Fullest part of the forearm | 1.47 | 1.58 | 1.67 |
+| Elbow | 1.46 | 1.56 | 1.62 |
+| Fullest part of the biceps | 1.59 | 1.76 | about 1.9 |
+
+The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them is in the site. Their wrists are mostly
+thinner than 193 mm, and a thick wrist goes with a lower number, so ours stays under theirs. The whole arm scales with the
+wrist, so the numbers are the same at every size. No muscle comes nearer the watch than x = -60, and between -28 and 24 the
+section is still exactly the one bracelets are fitted to.
 
 ### The end of the arm
 
