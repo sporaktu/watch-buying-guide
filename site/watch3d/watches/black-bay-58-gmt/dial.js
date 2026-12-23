@@ -6,6 +6,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, flatRing, merge } from '../../kit/geo.js';
 import { polar } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { D, dialTop } from './dims.js';
 import { drawShield, shield } from './emblem.js';
 import { COL } from './finish.js';
@@ -463,23 +464,29 @@ export async function buildDial({ M, F, renderer, report }) {
   group.name = 'dial';
   const aniso = M.maxAniso ?? renderer.capabilities.getMaxAnisotropy();
 
-  const t0 = performance.now();
-  const col = softCanvas(SIZE, HALF);
-  paintDial(col.x, COLOUR);
+  const t0 = performance.now(), colK = SIZE / (2 * HALF);
+  let t1 = t0, t2 = t0;
+  const [colC, srfC] = await kept('black-bay-58-gmt', 'dial', [], () => {
+    const col = softCanvas(SIZE, HALF);
+    paintDial(col.x, COLOUR);
+    t1 = performance.now();
+    const srf = softCanvas(SURF_SIZE, HALF);
+    paintDial(srf.x, SURFACE);
+    brush(srf.x, SURF_SIZE);
+    t2 = performance.now();
+    return [col.c, srf.c];
+  });
+  if (t1 === t0) t1 = t2 = performance.now();
   // has the print reached the canvas? the T's stem and the block at 3 against the plain dial
-  const at = (px, py) => col.x.getImageData(Math.round(SIZE / 2 + px * col.k), Math.round(SIZE / 2 - py * col.k), 1, 1).data[0];
+  const colX = colC.getContext('2d', { willReadFrequently: true });
+  const at = (px, py) => colX.getImageData(Math.round(SIZE / 2 + px * colK), Math.round(SIZE / 2 - py * colK), 1, 1).data[0];
   const probe = { stem: at((TUDOR.left[0] + 0.46) * K, 4.9), block: at(12.8, 0), plain: at(0, 2) };
   if (probe.stem < 150 || probe.block < 150 || probe.plain > 60) report.warnings.push('dial: the print did not reach the canvas');
-  const t1 = performance.now();
-  const srf = softCanvas(SURF_SIZE, HALF);
-  paintDial(srf.x, SURFACE);
-  brush(srf.x, SURF_SIZE);
-  const t2 = performance.now();
   if (t1 - t0 > 2000 || t2 - t1 > 2000) report.warnings.push(`dial: painting took ${Math.round(t1 - t0)} and ${Math.round(t2 - t1)} ms, over 2 s for a canvas`);
 
-  const surf = canvasTexture(srf.c, aniso, false);
+  const surf = canvasTexture(srfC, aniso, false);
   const plate = new THREE.Mesh(plateGeo(), new THREE.MeshPhysicalMaterial({
-    map: canvasTexture(col.c, aniso), roughnessMap: surf, roughness: 1, metalnessMap: surf, metalness: 0.55, bumpMap: surf, bumpScale: 0.35, specularIntensity: 0.35,
+    map: canvasTexture(colC, aniso), roughnessMap: surf, roughness: 1, metalnessMap: surf, metalness: 0.55, bumpMap: surf, bumpScale: 0.35, specularIntensity: 0.35,
     specularColor: new THREE.Color(1, 0.97, 0.91),      // the studio's cool light would turn the black navy; the photos show a neutral charcoal
   }));
   plate.name = 'dial plate'; plate.receiveShadow = true;
@@ -506,7 +513,7 @@ export async function buildDial({ M, F, renderer, report }) {
   let tris = 0;
   group.traverse(o => { if (o.isMesh) tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; });
   report.dial = {
-    date: null, dateChange: 'at once, at midnight', pxPerMm: +col.k.toFixed(1), triangles: tris, probe,
+    date: null, dateChange: 'at once, at midnight', pxPerMm: +colK.toFixed(1), triangles: tris, probe,
     paintMs: [Math.round(t1 - t0), Math.round(t2 - t1)], markerTopZ: +(dialTop(D.dotR) + D.markerRise).toFixed(3), dateDiscZ: +zDate.toFixed(3),
   };
   if (tris > 90000) report.warnings.push(`dial: ${tris} triangles, over its 90,000`);

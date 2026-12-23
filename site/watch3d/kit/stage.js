@@ -558,7 +558,6 @@ export async function mount(container, options = {}) {
     renderer.setClearColor(0x000000, 0);   // the page's own ground shows round the watch
 
     scene = new THREE.Scene();
-    scene.environment = makeEnvironment(renderer, quality.room);
     scene.environmentIntensity = 1.0;
 
     const camera = new THREE.PerspectiveCamera(26, 1, 2, 3000);
@@ -585,8 +584,13 @@ export async function mount(container, options = {}) {
     const display = makeDisplay({ renderer, scene, room: quality.room });
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
-    undo.push(() => { night.adopt(null); display.dispose(); if (dayRoom) scene.environment = dayRoom; });
-    const dayRoom = scene.environment;
+    undo.push(() => { night.adopt(null); display.dispose(); scene.environment = dayMap; });
+    // The studio's reflections, drawn when they are first asked for: the display case has its own, and most visits never leave it.
+    let dayMap = null;
+    function dayRoom() {
+      if (!dayMap) shared.add(dayMap = makeEnvironment(renderer, quality.room));
+      return dayMap;
+    }
     function light(a) {
       const shop = display.on ? LIGHT : null;
       for (const [k, l] of Object.entries(lamps)) {
@@ -610,7 +614,7 @@ export async function mount(container, options = {}) {
     clearGlass(M);
     undo.push(() => { M.brushN.dispose(); M.brushC.dispose(); });
     // The kit's own materials and textures, and the studio: kept when a watch is freed, so the next one can use them.
-    const shared = new Set([scene.environment]);
+    const shared = new Set();
     for (const v of Object.values(M)) {
       if (v && v.isTexture) shared.add(v);
       if (v && v.isMaterial) {
@@ -637,7 +641,7 @@ export async function mount(container, options = {}) {
       sortObjects: renderer.sortObjects, autoClear: renderer.autoClear, autoClearColor: renderer.autoClearColor,
       autoClearDepth: renderer.autoClearDepth, autoClearStencil: renderer.autoClearStencil,
       clearColor: renderer.getClearColor(new THREE.Color()), clearAlpha: renderer.getClearAlpha(),
-      environment: scene.environment, background: scene.background, fog: scene.fog, overrideMaterial: scene.overrideMaterial,
+      background: scene.background, fog: scene.fog, overrideMaterial: scene.overrideMaterial,
       environmentRotation: scene.environmentRotation.clone(), backgroundIntensity: scene.backgroundIntensity,
       fov: camera.fov, near: camera.near, far: camera.far, zoom: camera.zoom,
     };
@@ -658,7 +662,8 @@ export async function mount(container, options = {}) {
       const ratio = ratioFor(width, height);   // the stage's own, for its size now (see resize)
       if (renderer.getPixelRatio() !== ratio) renderer.setPixelRatio(ratio);
       renderer.setRenderTarget(null);
-      scene.environment = k.environment; scene.background = k.background; scene.fog = k.fog;
+      scene.environment = display.on || worn ? null : dayRoom();   // the case's and the wrist's are put on below
+      scene.background = k.background; scene.fog = k.fog;
       scene.overrideMaterial = k.overrideMaterial; scene.environmentRotation.copy(k.environmentRotation);
       scene.backgroundIntensity = k.backgroundIntensity;
       if (camera.fov !== k.fov || camera.near !== k.near || camera.far !== k.far || camera.zoom !== k.zoom) {
@@ -684,7 +689,8 @@ export async function mount(container, options = {}) {
       display.set(on);
       if (on) showcase();
       else {
-        scene.environment = dayRoom; scene.environmentRotation.copy(kitSettings.environmentRotation);
+        if (!worn) scene.environment = dayRoom();
+        scene.environmentRotation.copy(kitSettings.environmentRotation);
         renderer.setClearColor(kitSettings.clearColor, kitSettings.clearAlpha);
       }
       camera.fov = worn ? wrist.lens(camera.aspect) : kitSettings.fov; camera.updateProjectionMatrix();
@@ -716,6 +722,7 @@ export async function mount(container, options = {}) {
     // The watch showing: { about, group, tick, press, idle }, or null while there is none.
     let current = null;
     relight();   // the first light, before there is a watch to put in it
+    if (!display.on) scene.environment = dayRoom();
     let views = VIEWS;
 
     let flight = null;
@@ -1598,7 +1605,9 @@ export async function mount(container, options = {}) {
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
       }
-      const next = worn ? 1 : Math.max(1, NARROW / camera.aspect);   // on the wrist the lens does it
+      // On the wrist the lens does it. Never past FARTHEST: the controls would hold the camera there, and stepping back in from it
+      // would then end too close.
+      const next = worn ? 1 : Math.max(1, Math.min(NARROW / camera.aspect, home.dist ? FARTHEST * fit / home.dist : Infinity));
       if (next === fit) return !was.equals(camera.projectionMatrix);
       camera.position.sub(controls.target).multiplyScalar(next / fit).add(controls.target);
       if (flight) flight.p1.sub(flight.q1).multiplyScalar(next / fit).add(flight.q1);

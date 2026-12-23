@@ -5,6 +5,7 @@
 // numerals' strokes. Estimated: the grain and gloss of the insert, and the dark gaps on both sides of it.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, BRUSH_TILE, gridGeo, lathe, planarUV, rng } from '../../kit/geo.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 import { COL } from './finish.js';
 
@@ -260,12 +261,13 @@ function grainMap(size = 256) {
   return t;
 }
 
-function insert(M, report) {
+async function insert(M, report) {
   const r0 = D.insertR0, r1 = D.insertR1, at = (r) => mix(D.insertZ0, D.insertZ1, (r - r0) / (r1 - r0));
   const run = [[r1, at(r1) - 0.2], [r1, at(r1) - 0.02], [r1 - 0.02, at(r1 - 0.02)], [r1 - 0.06, at(r1 - 0.06)], [mix(r0, r1, 0.5), at(mix(r0, r1, 0.5))],
     [r0 + 0.06, at(r0 + 0.06)], [r0 + 0.02, at(r0 + 0.02)], [r0, at(r0) - 0.02], [r0, at(r0) - 0.2]];
   const t0 = performance.now();
-  const map = new THREE.CanvasTexture(paintInsert());
+  const [insertCv] = await kept('black-bay-58-gmt', 'bezel insert', [], () => [paintInsert()]);
+  const map = new THREE.CanvasTexture(insertCv);
   map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = M.maxAniso;
   const grain = grainMap();
   grain.repeat.set(2 * HALF / 1.6, 2 * HALF / 1.6);   // a tile is 1.6 mm: a satin, too fine to see as lumps
@@ -276,11 +278,11 @@ function insert(M, report) {
   return { mesh: part(planarUV(lathe([run], { segs: 256 }), HALF), mat, 'bezel insert', { cast: false }), ms };
 }
 
-export function buildBezel({ M, report }) {
+export async function buildBezel({ M, report }) {
   const group = new THREE.Group(), ring = new THREE.Group();
   ring.name = 'bezel ring';
   group.add(ring);
-  const { mesh, ms } = insert(M, report);
+  const { mesh, ms } = await insert(M, report);
   ring.add(...edge(M), ...rings(M), mesh);
 
   // As the page counts them: a mesh that casts a shadow is drawn twice.

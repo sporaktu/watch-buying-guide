@@ -10,6 +10,7 @@
 // the pressed line by the edge), which the leather's own shader adds to the tile.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, merge, rng } from '../../kit/geo.js';
+import { kept as saved } from '../../kit/kept.js';
 import { smooth } from './strapband.js';
 import { WORDMARK, drawWordmark, soften } from './back.js';
 
@@ -30,7 +31,7 @@ export function sheet(ni, nj, pos, uv, out) {
   return n[k] * out[0] + n[k + 1] * out[1] + n[k + 2] * out[2] < 0 ? gridGeo(ni, nj, pos, uv, { flip: true }) : g;
 }
 
-export async function buildStrap({ M, F, S, look, report }) {
+export async function buildStrap({ id, M, F, S, look, report }) {
   const o = S.o, group = new THREE.Group(); group.name = 'strap';
   const add = (list, mat, name) => { const m = new THREE.Mesh(merge(list), mat); m.name = name; m.castShadow = m.receiveShadow = true; group.add(m); return m; };
   const leather = [], lining = [], stamped = [], edge = [], thread = [], steel = [], tube = [];
@@ -220,72 +221,94 @@ export async function buildStrap({ M, F, S, look, report }) {
   }
 
   // ---------------------------------------------------------------- the leather's tile and the plan of both pieces
-  const shell = !!look.shine, r = rng(1838), own = [];
+  const shell = !!look.shine, own = [], N = 1024, Q = 512, LT = 8;
   const data = (size, fill, srgb) => { const t = new THREE.DataTexture(fill, size, size); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; own.push(t); return t; };
-  /** Normal and grey colour maps from a tiling height field (mm) and a tiling grey one. */
-  const maps = (size, mm, ht, grey) => {
+  /** Normal and grey colour bytes from a tiling height field (mm) and a tiling grey one. */
+  const mapBytes = (size, mm, ht, grey) => {
     const n = new Uint8Array(size * size * 4), c = new Uint8Array(size * size * 4), k = size / mm / 2, w = (v) => (v + size) % size;
     for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
       const a = -(ht[y * size + w(x + 1)] - ht[y * size + w(x - 1)]) * k, b = -(ht[w(y + 1) * size + x] - ht[w(y - 1) * size + x]) * k, l = Math.hypot(a, b, 1), e = (y * size + x) * 4;
       n[e] = (a / l * 0.5 + 0.5) * 255; n[e + 1] = (b / l * 0.5 + 0.5) * 255; n[e + 2] = (0.5 / l + 0.5) * 255; n[e + 3] = c[e + 3] = 255; c[e] = c[e + 1] = c[e + 2] = Math.max(0, Math.min(255, grey[y * size + x] * 255));
     }
-    return { normalMap: data(size, n), map: data(size, c, true) };
+    return [{ data: n, width: size, height: size }, { data: c, width: size, height: size }];
   };
-  /** Smooth tiling noise: cells across the tile. */
-  const noise = (size, cells) => { const g = Float32Array.from({ length: cells * cells }, () => r() * 2 - 1), out = new Float32Array(size * size);
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const u = x / size * cells, v = y / size * cells, i = Math.floor(u), j = Math.floor(v), a = smooth(u - i), b = smooth(v - j), q = (p, s) => g[(s % cells) * cells + p % cells]; out[y * size + x] = (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }
-    return out; };
-  const N = 1024, ht = new Float32Array(N * N), grey = new Float32Array(N * N).fill(0.94), soft = noise(N, 24), fine = noise(N, 170), broad = noise(N, 7);
-  for (let i = 0; i < ht.length; i++) ht[i] = shell ? broad[i] * 0.02 + soft[i] * 0.0015 : soft[i] * 0.006 + fine[i] * 0.003;     // [R] shell cordovan: M1-Large-Plum-Fume-black-cord.webp, no pores, a few broad rolls
-  if (!shell) {                                 // [R] the front picture: fine round pores, 0.1 mm across and 0.3 apart
-    const cells = 54, step = N / cells;
-    for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
-      const cx = (i + 0.5 * (j % 2) + r() * 0.8) * step, cy = (j + r() * 0.8) * step, a = 0.5 + (r() - 0.5) * 1.6, big = r(), wide = 1.7 + big * 0.9, long = wide * (1 + r() * 0.6), deep = 0.009 + big * 0.009, c = Math.cos(a), s = Math.sin(a);
-      for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { const u = (x * c + y * s) / long, v = (y * c - x * s) / wide, g = Math.exp(-(u * u + v * v)), k = ((Math.round(cy) + y + N) % N) * N + (Math.round(cx) + x + N) % N; if (g > 0.02) { ht[k] -= deep * g; grey[k] -= 0.55 * g; } }
+  const maps = (size, mm, ht, grey) => { const [n, c] = mapBytes(size, mm, ht, grey); return { normalMap: data(size, n.data), map: data(size, c.data, true) }; };
+  const k = STAMP.x / 195, sw = (WORDMARK.width + 60) * k, sh = 330 * k;
+  const [tileNrm, tileCol, pc, napNrm, napCol, sc, nc] = await saved(id, 'strap', [look.strap, shell], () => {
+    const r = rng(1838);
+    /** Smooth tiling noise: cells across the tile. */
+    const noise = (size, cells) => { const g = Float32Array.from({ length: cells * cells }, () => r() * 2 - 1), out = new Float32Array(size * size);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const u = x / size * cells, v = y / size * cells, i = Math.floor(u), j = Math.floor(v), a = smooth(u - i), b = smooth(v - j), q = (p, s) => g[(s % cells) * cells + p % cells]; out[y * size + x] = (q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b; }
+      return out; };
+    const ht = new Float32Array(N * N), grey = new Float32Array(N * N).fill(0.94), soft = noise(N, 24), fine = noise(N, 170), broad = noise(N, 7);
+    for (let i = 0; i < ht.length; i++) ht[i] = shell ? broad[i] * 0.02 + soft[i] * 0.0015 : soft[i] * 0.006 + fine[i] * 0.003;     // [R] shell cordovan: M1-Large-Plum-Fume-black-cord.webp, no pores, a few broad rolls
+    if (!shell) {                                 // [R] the front picture: fine round pores, 0.1 mm across and 0.3 apart
+      const cells = 54, step = N / cells;
+      for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+        const cx = (i + 0.5 * (j % 2) + r() * 0.8) * step, cy = (j + r() * 0.8) * step, a = 0.5 + (r() - 0.5) * 1.6, big = r(), wide = 1.7 + big * 0.9, long = wide * (1 + r() * 0.6), deep = 0.009 + big * 0.009, c = Math.cos(a), s = Math.sin(a);
+        for (let y = -9; y <= 9; y++) for (let x = -9; x <= 9; x++) { const u = (x * c + y * s) / long, v = (y * c - x * s) / wide, g = Math.exp(-(u * u + v * v)), k = ((Math.round(cy) + y + N) % N) * N + (Math.round(cx) + x + N) % N; if (g > 0.02) { ht[k] -= deep * g; grey[k] -= 0.55 * g; } }
+      }
     }
-  }
-  const tile = maps(N, TILE, ht, grey);
-  // the plan: red is shade, green and blue the slopes of what is pressed into the leather
-  const [, x] = canvas(PLAN.w, PLAN.h), [pc, z] = canvas(PLAN.w, PLAN.h), kx = PLAN.w / PLAN.len, ky = PLAN.h / (4 * PLAN.half), rowY = { short: PLAN.h * 0.25, long: PLAN.h * 0.75 };
-  const plan = (g, piece, draw) => { g.save(); g.beginPath(); g.rect(0, rowY[piece] - PLAN.h / 4, PLAN.w, PLAN.h / 2); g.clip(); g.translate(-PLAN.p0 * kx, rowY[piece]); g.scale(kx, -ky); draw(); g.restore(); };
-  const blank = (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, PLAN.w, PLAN.h); g.lineCap = g.lineJoin = 'round'; };
-  /** The canvas as millimetres down from the face, black being 0.25. */
-  const depth = () => { const p = x.getImageData(0, 0, PLAN.w, PLAN.h).data, d = new Float32Array(PLAN.w * PLAN.h); for (let i = 0; i < d.length; i++) d[i] = (255 - p[i * 4]) / 255 * 0.25; return d; };
-  const dent = (g, s, v, rad, dark) => { const f = g.createRadialGradient(s, v, 0, s, v, rad); f.addColorStop(0, `rgba(0,0,0,${dark})`); f.addColorStop(0.45, `rgba(0,0,0,${dark * 0.8})`); f.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = f; g.beginPath(); g.arc(s, v, rad, 0, TAU); g.fill(); };
-  const stroke = (g, path, wide, style) => { g.strokeStyle = style; g.lineWidth = wide; g.beginPath(); path.forEach(([s, v], i) => (i ? g.lineTo(s, v) : g.moveTo(s, v))); g.stroke(); };
-  blank(x); blank(z);
-  for (const piece of ['short', 'long']) plan(x, piece, () => { for (const path of troughs[piece]) stroke(x, path, 0.8, 'rgba(0,0,0,0.36)'); });       // the thread draws the leather down along its row
-  const down = soften(depth(), PLAN.w, PLAN.h, [11, 9, 7]);
-  // [R] the front picture: smooth near the lugs but for a few broad, shallow creases, here added straight to the depths
-  if (!shell) for (const [row, a, b, n] of [['short', 2, 20, 5], ['short', 32, 44, 2], ['long', 2, 22, 5], ['long', 67, 77, 2]]) for (let i = 0; i < n; i++) {
-    const l = 4 + r() * 6, v0 = (r() - 0.5) * (o.width - 6 - l), s0 = a + (i + r()) / n * (b - a), deep = 0.006 + r() * 0.006, wide = 0.35 + r() * 0.3, w1 = r() * TAU, w2 = r() * TAU;
-    for (let j = Math.round(rowY[row] - (v0 + l / 2) * ky); j <= rowY[row] - (v0 - l / 2) * ky; j++) {
-      const v = (rowY[row] - j) / ky - v0, c = (s0 + 0.35 * Math.sin(v * 0.6 + w1) + 0.12 * Math.sin(v * 1.7 + w2) - PLAN.p0) * kx, fade = Math.cos(Math.PI * v / l) ** 2, reach = Math.ceil(3 * wide * kx);
-      for (let q = -reach; q <= reach; q++) down[j * PLAN.w + Math.round(c) + q] += deep * fade * Math.exp(-(((Math.round(c) + q - c) / kx / wide) ** 2));
+    const [tn, tc] = mapBytes(N, TILE, ht, grey);
+    // the plan: red is shade, green and blue the slopes of what is pressed into the leather
+    const [, x] = canvas(PLAN.w, PLAN.h), [planCv, z] = canvas(PLAN.w, PLAN.h), kx = PLAN.w / PLAN.len, ky = PLAN.h / (4 * PLAN.half), rowY = { short: PLAN.h * 0.25, long: PLAN.h * 0.75 };
+    const plan = (g, piece, draw) => { g.save(); g.beginPath(); g.rect(0, rowY[piece] - PLAN.h / 4, PLAN.w, PLAN.h / 2); g.clip(); g.translate(-PLAN.p0 * kx, rowY[piece]); g.scale(kx, -ky); draw(); g.restore(); };
+    const blank = (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, PLAN.w, PLAN.h); g.lineCap = g.lineJoin = 'round'; };
+    /** The canvas as millimetres down from the face, black being 0.25. */
+    const depth = () => { const p = x.getImageData(0, 0, PLAN.w, PLAN.h).data, d = new Float32Array(PLAN.w * PLAN.h); for (let i = 0; i < d.length; i++) d[i] = (255 - p[i * 4]) / 255 * 0.25; return d; };
+    const dent = (g, s, v, rad, dark) => { const f = g.createRadialGradient(s, v, 0, s, v, rad); f.addColorStop(0, `rgba(0,0,0,${dark})`); f.addColorStop(0.45, `rgba(0,0,0,${dark * 0.8})`); f.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = f; g.beginPath(); g.arc(s, v, rad, 0, TAU); g.fill(); };
+    const stroke = (g, path, wide, style) => { g.strokeStyle = style; g.lineWidth = wide; g.beginPath(); path.forEach(([s, v], i) => (i ? g.lineTo(s, v) : g.moveTo(s, v))); g.stroke(); };
+    blank(x); blank(z);
+    for (const piece of ['short', 'long']) plan(x, piece, () => { for (const path of troughs[piece]) stroke(x, path, 0.8, 'rgba(0,0,0,0.36)'); });       // the thread draws the leather down along its row
+    const down = soften(depth(), PLAN.w, PLAN.h, [11, 9, 7]);
+    // [R] the front picture: smooth near the lugs but for a few broad, shallow creases, here added straight to the depths
+    if (!shell) for (const [row, a, b, n] of [['short', 2, 20, 5], ['short', 32, 44, 2], ['long', 2, 22, 5], ['long', 67, 77, 2]]) for (let i = 0; i < n; i++) {
+      const l = 4 + r() * 6, v0 = (r() - 0.5) * (o.width - 6 - l), s0 = a + (i + r()) / n * (b - a), deep = 0.006 + r() * 0.006, wide = 0.35 + r() * 0.3, w1 = r() * TAU, w2 = r() * TAU;
+      for (let j = Math.round(rowY[row] - (v0 + l / 2) * ky); j <= rowY[row] - (v0 - l / 2) * ky; j++) {
+        const v = (rowY[row] - j) / ky - v0, c = (s0 + 0.35 * Math.sin(v * 0.6 + w1) + 0.12 * Math.sin(v * 1.7 + w2) - PLAN.p0) * kx, fade = Math.cos(Math.PI * v / l) ** 2, reach = Math.ceil(3 * wide * kx);
+        for (let q = -reach; q <= reach; q++) down[j * PLAN.w + Math.round(c) + q] += deep * fade * Math.exp(-(((Math.round(c) + q - c) / kx / wide) ** 2));
+      }
     }
-  }
-  blank(x);
-  for (const piece of ['short', 'long']) {
-    const rim = outline(piece).map((q) => inset(q, RT + 0.42));
-    plan(x, piece, () => {          // x: what is pressed in sharply
-      for (const [s, v] of holes[piece]) dent(x, s, v, 0.75, 0.75);
-      for (const k of [1, -1]) stroke(x, rim.map(([s, h]) => [s, k * h]), 0.1, 'rgba(0,0,0,0.16)');
-      // the slot the lever slides in, open to the bar
-      const p = -wrapAt.bar - LEVER.at, v = lever[piece], d = -Math.sign(v); stroke(x, [[p, v], [p, v + d * LEVER.slot]], 1.1, 'rgba(0,0,0,0.95)');
-    });
-    plan(z, piece, () => {          // z: the shade
-      if (piece === 'short') for (const p of seams) stroke(z, [[p, -4], [p, 4]], 0.14, 'rgba(0,0,0,0.9)');
-      for (const [s, v] of holes[piece]) dent(z, s, v, 0.55, 0.95);
-      const p = -wrapAt.bar - LEVER.at, v = lever[piece], d = -Math.sign(v); z.lineCap = 'round'; stroke(z, [[p, v], [p, v + d * LEVER.slot]], 1.0, 'rgba(0,0,0,0.93)');
-    });
-  }
-  const pressed = soften(depth(), PLAN.w, PLAN.h, [1, 1]), im = z.getImageData(0, 0, PLAN.w, PLAN.h), W = PLAN.w, last = PLAN.h - 1;
-  for (let i = 0; i < down.length; i++) down[i] += pressed[i];
-  for (let j = 0; j <= last; j++) for (let i = 0; i < W; i++) {
-    const k = j * W + i, along = (down[i < W - 1 ? k + 1 : k] - down[i ? k - 1 : k]) / 2 * kx, across = (down[j ? k - W : k] - down[j < last ? k + W : k]) / 2 * ky;
-    im.data[k * 4 + 1] = 127 + r() + 100 * along; im.data[k * 4 + 2] = 127 + r() + 100 * across;       // dithered, for the creases are only a few steps deep
-  }
-  z.putImageData(im, 0, 0);
+    blank(x);
+    for (const piece of ['short', 'long']) {
+      const rim = outline(piece).map((q) => inset(q, RT + 0.42));
+      plan(x, piece, () => {          // x: what is pressed in sharply
+        for (const [s, v] of holes[piece]) dent(x, s, v, 0.75, 0.75);
+        for (const k of [1, -1]) stroke(x, rim.map(([s, h]) => [s, k * h]), 0.1, 'rgba(0,0,0,0.16)');
+        // the slot the lever slides in, open to the bar
+        const p = -wrapAt.bar - LEVER.at, v = lever[piece], d = -Math.sign(v); stroke(x, [[p, v], [p, v + d * LEVER.slot]], 1.1, 'rgba(0,0,0,0.95)');
+      });
+      plan(z, piece, () => {          // z: the shade
+        if (piece === 'short') for (const p of seams) stroke(z, [[p, -4], [p, 4]], 0.14, 'rgba(0,0,0,0.9)');
+        for (const [s, v] of holes[piece]) dent(z, s, v, 0.55, 0.95);
+        const p = -wrapAt.bar - LEVER.at, v = lever[piece], d = -Math.sign(v); z.lineCap = 'round'; stroke(z, [[p, v], [p, v + d * LEVER.slot]], 1.0, 'rgba(0,0,0,0.93)');
+      });
+    }
+    const pressed = soften(depth(), PLAN.w, PLAN.h, [1, 1]), im = z.getImageData(0, 0, PLAN.w, PLAN.h), W = PLAN.w, last = PLAN.h - 1;
+    for (let i = 0; i < down.length; i++) down[i] += pressed[i];
+    for (let j = 0; j <= last; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, along = (down[i < W - 1 ? k + 1 : k] - down[i ? k - 1 : k]) / 2 * kx, across = (down[j ? k - W : k] - down[j < last ? k + W : k]) / 2 * ky;
+      im.data[k * 4 + 1] = 127 + r() + 100 * along; im.data[k * 4 + 2] = 127 + r() + 100 * across;       // dithered, for the creases are only a few steps deep
+    }
+    z.putImageData(im, 0, 0);
+    // the lining: a short nap, and the maker's name stamped into the short piece without ink
+    const nap = new Float32Array(Q * Q), tone = new Float32Array(Q * Q), coarse = noise(Q, 14), mid = noise(Q, 60);
+    for (let k = 0; k < Q * 26; k++) { const cx = r() * Q, cy = r() * Q, a = r() * TAU, l = 3 + r() * 9, v = (r() - 0.45) * 0.012; for (let t = 0; t < l; t++) nap[((Math.floor(cy + Math.sin(a) * t) + Q) % Q) * Q + (Math.floor(cx + Math.cos(a) * t) + Q) % Q] += v; }
+    for (let i = 0; i < nap.length; i++) { nap[i] += mid[i] * 0.006; tone[i] = 0.92 + coarse[i] * 0.02 + mid[i] * 0.03 + nap[i] * 3; }
+    const [nn, nc2] = mapBytes(Q, LT, nap, tone);
+    const dots = Q / LT * 0.75, Y = { width: Math.ceil(sw * dots), height: Math.ceil(sh * dots) }, [, y] = canvas(Y.width, Y.height);
+    y.fillStyle = '#000'; y.fillRect(0, 0, Y.width, Y.height); y.fillStyle = '#fff'; y.setTransform(dots, 0, 0, -dots, Y.width / 2, Y.height / 2); drawWordmark(y, k);
+    const word = y.getImageData(0, 0, Y.width, Y.height).data, [scCv, sx] = canvas(Y.width, Y.height), si = sx.createImageData(Y.width, Y.height), [ncCv, nx] = canvas(Y.width, Y.height), ni = nx.createImageData(Y.width, Y.height);
+    const wd = (i, j, w = 3) => { let s = 0, n = 0; for (let b = -w; b <= w; b += w) for (let a = -w; a <= w; a += w) { s += word[(Math.min(Y.height - 1, Math.max(0, j + b)) * Y.width + Math.min(Y.width - 1, Math.max(0, i + a))) * 4]; n++; } return s / n / 255; };
+    for (let j = 0; j < Y.height; j++) for (let i = 0; i < Y.width; i++) {
+      const e = (j * Y.width + i) * 4, a = (wd(i + 2, j) - wd(i - 2, j)) / 4 * dots * 0.22, b = (wd(i, j - 2) - wd(i, j + 2)) / 4 * dots * 0.22, l = Math.hypot(a, b, 1), c = wd(i, j);
+      ni.data.set([(a / l * 0.5 + 0.5) * 255, (b / l * 0.5 + 0.5) * 255, (0.5 / l + 0.5) * 255, 255], e);
+      const rim = Math.min(1, Math.hypot(a, b) * 1.2); si.data.set([0, 0, 0, Math.min(255, 255 * (0.16 * c + 0.34 * rim))], e);
+    }
+    nx.putImageData(ni, 0, 0); sx.putImageData(si, 0, 0);
+    return [tn, tc, planCv, nn, nc2, scCv, ncCv];
+  });
+  const tile = { normalMap: data(N, tileNrm.data), map: data(N, tileCol.data, true) };
   const planMap = new THREE.CanvasTexture(pc); planMap.channel = 1; planMap.anisotropy = M.maxAniso;
 
   const calf = new THREE.MeshPhysicalMaterial({ color: look.leather, ...tile, aoMap: planMap, metalness: 0, clearcoatMap: tile.map, roughness: shell ? 0.36 : 0.52, clearcoat: shell ? 0.6 : 0.24, clearcoatRoughness: shell ? 0.16 : 0.42 });
@@ -297,23 +320,9 @@ export async function buildStrap({ M, F, S, look, report }) {
   };
   calf.customProgramCacheKey = () => 'model-1 calf';
 
-  // the lining: a short nap, and the maker's name stamped into the short piece without ink
-  const Q = 512, nap = new Float32Array(Q * Q), tone = new Float32Array(Q * Q), LT = 8, coarse = noise(Q, 14), mid = noise(Q, 60);
-  for (let k = 0; k < Q * 26; k++) { const cx = r() * Q, cy = r() * Q, a = r() * TAU, l = 3 + r() * 9, v = (r() - 0.45) * 0.012; for (let t = 0; t < l; t++) nap[((Math.floor(cy + Math.sin(a) * t) + Q) % Q) * Q + (Math.floor(cx + Math.cos(a) * t) + Q) % Q] += v; }
-  for (let i = 0; i < nap.length; i++) { nap[i] += mid[i] * 0.006; tone[i] = 0.92 + coarse[i] * 0.02 + mid[i] * 0.03 + nap[i] * 3; }
   const strand = new Float32Array(64 * 64), white = new Float32Array(64 * 64).fill(1); for (let i = 0; i < strand.length; i++) strand[i] = 0.05 * Math.abs(Math.sin(Math.PI * ((i % 64) + Math.floor(i / 64)) / 64));       // twisted to the left, a strand every half millimetre
-  const suede = { color: look.lining, metalness: 0, roughness: 0.94 }, napMaps = maps(Q, LT, nap, tone);
+  const suede = { color: look.lining, metalness: 0, roughness: 0.94 }, napMaps = { normalMap: data(Q, napNrm.data), map: data(Q, napCol.data, true) };
   const rescale = (g) => { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * TILE / LT, uv.getY(i) * TILE / LT); return g; };
-  const k = STAMP.x / 195, sw = (WORDMARK.width + 60) * k, sh = 330 * k, dots = Q / LT * 0.75, Y = { width: Math.ceil(sw * dots), height: Math.ceil(sh * dots) }, [, y] = canvas(Y.width, Y.height);
-  y.fillStyle = '#000'; y.fillRect(0, 0, Y.width, Y.height); y.fillStyle = '#fff'; y.setTransform(dots, 0, 0, -dots, Y.width / 2, Y.height / 2); drawWordmark(y, k);
-  const word = y.getImageData(0, 0, Y.width, Y.height).data, [sc, sx] = canvas(Y.width, Y.height), si = sx.createImageData(Y.width, Y.height), [nc, nx] = canvas(Y.width, Y.height), ni = nx.createImageData(Y.width, Y.height);
-  const wd = (i, j, w = 3) => { let s = 0, n = 0; for (let b = -w; b <= w; b += w) for (let a = -w; a <= w; a += w) { s += word[(Math.min(Y.height - 1, Math.max(0, j + b)) * Y.width + Math.min(Y.width - 1, Math.max(0, i + a))) * 4]; n++; } return s / n / 255; };
-  for (let j = 0; j < Y.height; j++) for (let i = 0; i < Y.width; i++) {
-    const e = (j * Y.width + i) * 4, a = (wd(i + 2, j) - wd(i - 2, j)) / 4 * dots * 0.22, b = (wd(i, j - 2) - wd(i, j + 2)) / 4 * dots * 0.22, l = Math.hypot(a, b, 1), c = wd(i, j);
-    ni.data.set([(a / l * 0.5 + 0.5) * 255, (b / l * 0.5 + 0.5) * 255, (0.5 / l + 0.5) * 255, 255], e);
-    const rim = Math.min(1, Math.hypot(a, b) * 1.2); si.data.set([0, 0, 0, Math.min(255, 255 * (0.16 * c + 0.34 * rim))], e);
-  }
-  nx.putImageData(ni, 0, 0); sx.putImageData(si, 0, 0);
   const pic = (c, srgb) => { const t = new THREE.CanvasTexture(c); t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
   // the stamp lies on the lining as a skin of shade and slopes; [R] it reads towards the bar, look/back-solid.jpg
   const s0 = STAMP.from, nI = Math.ceil(sw), stampMat = new THREE.MeshStandardMaterial({ color: look.lining, map: pic(sc, true), normalMap: pic(nc), roughness: 0.94, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });

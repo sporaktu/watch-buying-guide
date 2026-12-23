@@ -7,6 +7,7 @@
 // clouding), which the leather's own shader adds to the tile.
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, merge, rng } from '../../kit/geo.js';
+import { kept as saved } from '../../kit/kept.js';
 import { solveStrap, smooth } from './band.js';
 import { scattered } from './finish.js';
 
@@ -200,63 +201,73 @@ export async function buildStrap({ M, F, D, report }) {
   });
 
   // ---------------------------------------------------------------- the leather's tile and the plan of both pieces
-  const began = performance.now(), r = rng(1838);
+  const began = performance.now();
   const data = (w, h, fill, srgb) => { const t = new THREE.DataTexture(fill, w, h); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = M.maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
-  /** Smooth noise from -1 to 1 on a w by h grid of pixels, with cu by cv cells that close on themselves. */
-  const noise = (w, h, cu, cv) => {
-    const g = Float32Array.from({ length: cu * cv }, () => r() * 2 - 1), out = new Float32Array(w * h), U = new Int32Array(w), V = new Float32Array(w);
-    for (let x = 0; x < w; x++) { const u = x / w * cu; U[x] = Math.floor(u); V[x] = smooth(u - U[x]); }
-    for (let y = 0; y < h; y++) { const v = y / h * cv, j = Math.floor(v), b = smooth(v - j), r0 = (j % cv) * cu, r1 = ((j + 1) % cv) * cu;
-      for (let x = 0; x < w; x++) { const i = U[x], k = (i + 1) % cu, a = V[x]; out[y * w + x] = (g[r0 + i] * (1 - a) + g[r0 + k] * a) * (1 - b) + (g[r1 + i] * (1 - a) + g[r1 + k] * a) * b; } }
-    return out;
-  };
-  /** Normal and grey colour maps from a tiling height field (mm) and a tiling grey one. */
-  const maps = (size, mm, ht, grey) => {
-    const n = new Uint8Array(size * size * 4), c = new Uint8Array(size * size * 4), k = size / mm / 2, m = size - 1;
-    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-      const a = -(ht[y * size + ((x + 1) & m)] - ht[y * size + ((x - 1) & m)]) * k, b = -(ht[((y + 1) & m) * size + x] - ht[((y - 1) & m) * size + x]) * k, l = Math.hypot(a, b, 1), e = (y * size + x) * 4;
-      n[e] = (a / l * 0.5 + 0.5) * 255 + r() - 0.5; n[e + 1] = (b / l * 0.5 + 0.5) * 255 + r() - 0.5; n[e + 2] = (0.5 / l + 0.5) * 255; n[e + 3] = c[e + 3] = 255; c[e] = c[e + 1] = c[e + 2] = Math.max(0, Math.min(255, grey[y * size + x] * 255));
+  const N = 1024, { w: W, h: H } = PLAN;
+  const [tileNrm, tileCol, planPic, threadNrm, threadCol] = await saved('nomos-ludwig-38-enamel', 'strap', [], () => {
+    const r = rng(1838);
+    /** Smooth noise from -1 to 1 on a w by h grid of pixels, with cu by cv cells that close on themselves. */
+    const noise = (w, h, cu, cv) => {
+      const g = Float32Array.from({ length: cu * cv }, () => r() * 2 - 1), out = new Float32Array(w * h), U = new Int32Array(w), V = new Float32Array(w);
+      for (let x = 0; x < w; x++) { const u = x / w * cu; U[x] = Math.floor(u); V[x] = smooth(u - U[x]); }
+      for (let y = 0; y < h; y++) { const v = y / h * cv, j = Math.floor(v), b = smooth(v - j), r0 = (j % cv) * cu, r1 = ((j + 1) % cv) * cu;
+        for (let x = 0; x < w; x++) { const i = U[x], k = (i + 1) % cu, a = V[x]; out[y * w + x] = (g[r0 + i] * (1 - a) + g[r0 + k] * a) * (1 - b) + (g[r1 + i] * (1 - a) + g[r1 + k] * a) * b; } }
+      return out;
+    };
+    /** Normal and grey colour bytes from a tiling height field (mm) and a tiling grey one. */
+    const mapBytes = (size, mm, ht, grey) => {
+      const n = new Uint8Array(size * size * 4), c = new Uint8Array(size * size * 4), k = size / mm / 2, m = size - 1;
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const a = -(ht[y * size + ((x + 1) & m)] - ht[y * size + ((x - 1) & m)]) * k, b = -(ht[((y + 1) & m) * size + x] - ht[((y - 1) & m) * size + x]) * k, l = Math.hypot(a, b, 1), e = (y * size + x) * 4;
+        n[e] = (a / l * 0.5 + 0.5) * 255 + r() - 0.5; n[e + 1] = (b / l * 0.5 + 0.5) * 255 + r() - 0.5; n[e + 2] = (0.5 / l + 0.5) * 255; n[e + 3] = c[e + 3] = 255; c[e] = c[e + 1] = c[e + 2] = Math.max(0, Math.min(255, grey[y * size + x] * 255));
+      }
+      return [{ data: n, width: size, height: size }, { data: c, width: size, height: size }];
+    };
+    /** The valleys between small uneven scales, 0 to 1: `cells` of them across the tile, closing on itself. */
+    const crackle = (w, cells) => {
+      const px = Float32Array.from({ length: cells * cells }, () => r()), py = Float32Array.from({ length: cells * cells }, () => r()), out = new Float32Array(w * w);
+      for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+        const u = x / w * cells, v = y / w * cells, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9;
+        for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = ((j + q + cells) % cells) * cells + (i + p + cells) % cells, d = Math.hypot(i + p + px[k] - u, j + q + py[k] - v); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
+        out[y * w + x] = Math.max(0, 1 - (b - a) / 0.32);
+      }
+      return out;
+    };
+    // shell cordovan has no pores: streaks across the hide (flat: about 0.2 by 1 mm), rolls so shallow that only a highlight shows them, and
+    // the finest crackle, which breaks a highlight up from close by (detail_2: scales about 0.15 mm across, stronger in some places)
+    const streak = noise(N, N, 66, 17), hair = noise(N, N, 150, 60), fleck = noise(N, N, 120, 110), roll = noise(N, N, 9, 6), crack = crackle(N, 104), where = noise(N, N, 14, 11), ht = new Float32Array(N * N), grey = new Float32Array(N * N);
+    for (let i = 0; i < ht.length; i++) { const c = crack[i] * (0.65 + 0.35 * where[i]); ht[i] = streak[i] * 0.0005 + hair[i] * 0.0003 + fleck[i] * 0.00035 + roll[i] * 0.011 - c * 0.0028; grey[i] = 0.96 + streak[i] * 0.018 + hair[i] * 0.014 + fleck[i] * 0.018 - c * 0.09; }
+    const [tn, tc] = mapBytes(N, TILE, ht, grey);
+    // the plan: red is shade, green and blue the slopes of what is pressed into the leather, alpha the clouding
+    const kx = W / PLAN.len, ky = H / (4 * PLAN.half), down = new Float32Array(W * H), shade = new Float32Array(W * H);
+    /** A soft spot of half widths ru along `turn` and rv across it. The deepest wins, or with `sum` they add up. */
+    const spot = (map, piece, p, x, ru, rv, turn, deep, sum) => {
+      const cx = (p - PLAN.p0) * kx, cy = (piece === 'short' ? 0.75 : 0.25) * H + x * ky, reach = Math.max(ru, rv), c = Math.cos(turn), s = Math.sin(turn);
+      for (let j = Math.max(0, Math.ceil(cy - reach * ky)); j <= Math.min(H - 1, cy + reach * ky); j++) for (let i = Math.max(0, Math.ceil(cx - reach * kx)); i <= Math.min(W - 1, cx + reach * kx); i++) {
+        const a = (i - cx) / kx, b = (j - cy) / ky, u = (a * c + b * s) / ru, v = (b * c - a * s) / rv, d = 1 - u * u - v * v;
+        if (d > 0) { const k = j * W + i, z = deep * d * d * d; map[k] = sum ? map[k] + z : Math.max(map[k], z); }
+      }
+    };
+    for (const [piece, s, x] of furrows) { spot(down, piece, s, x, 1.6, 1.6, 0, 0.06); spot(shade, piece, s, x, 0.6, 0.6, 0, 0.2); }        // the thread draws the leather down along its row
+    for (const [piece, s, x, way] of holes) {
+      const more = 0.7 + 0.6 * r(), slant = way + 0.6 + 0.4 * (r() - 0.5);
+      spot(down, piece, s, x, 0.5, 1.15, way + 0.3 * (r() - 0.5), 0.04 * more, true);                  // front: it puckers across the row at every hole
+      spot(down, piece, s, x, 0.56, 0.4, slant, 0.17, true); spot(shade, piece, s, x, 0.5, 0.34, slant, 0.85); spot(shade, piece, s, x, 1.15, 0.85, slant, 0.6);
     }
-    return { normalMap: data(size, size, n), map: data(size, size, c, true) };
-  };
-  /** The valleys between small uneven scales, 0 to 1: `cells` of them across the tile, closing on itself. */
-  const crackle = (w, cells) => {
-    const px = Float32Array.from({ length: cells * cells }, () => r()), py = Float32Array.from({ length: cells * cells }, () => r()), out = new Float32Array(w * w);
-    for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
-      const u = x / w * cells, v = y / w * cells, i = Math.floor(u), j = Math.floor(v); let a = 9, b = 9;
-      for (let q = -1; q < 2; q++) for (let p = -1; p < 2; p++) { const k = ((j + q + cells) % cells) * cells + (i + p + cells) % cells, d = Math.hypot(i + p + px[k] - u, j + q + py[k] - v); if (d < a) { b = a; a = d; } else if (d < b) b = d; }
-      out[y * w + x] = Math.max(0, 1 - (b - a) / 0.32);
+    const cloud = noise(W, H, 15, 6), cloud2 = noise(W, H, 40, 10), pull = noise(W, H, 210, 9), plan = new Uint8Array(W * H * 4);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i, e = k * 4, along = (down[i < W - 1 ? k + 1 : k] - down[i ? k - 1 : k]) / 2 * kx, across = (down[j < H - 1 ? k + W : k] - down[j ? k - W : k]) / 2 * ky;
+      plan[e] = 255 * (1 - Math.min(0.95, shade[k])); plan[e + 1] = 127 + r() + 100 * Math.max(-1.2, Math.min(1.2, along)); plan[e + 2] = 127 + r() + 100 * Math.max(-1.2, Math.min(1.2, across));
+      plan[e + 3] = 127.5 + 60 * cloud[k] + 30 * cloud2[k] + 26 * pull[k] + r();
     }
-    return out;
-  };
-  // shell cordovan has no pores: streaks across the hide (flat: about 0.2 by 1 mm), rolls so shallow that only a highlight shows them, and
-  // the finest crackle, which breaks a highlight up from close by (detail_2: scales about 0.15 mm across, stronger in some places)
-  const N = 1024, streak = noise(N, N, 66, 17), hair = noise(N, N, 150, 60), fleck = noise(N, N, 120, 110), roll = noise(N, N, 9, 6), crack = crackle(N, 104), where = noise(N, N, 14, 11), ht = new Float32Array(N * N), grey = new Float32Array(N * N);
-  for (let i = 0; i < ht.length; i++) { const c = crack[i] * (0.65 + 0.35 * where[i]); ht[i] = streak[i] * 0.0005 + hair[i] * 0.0003 + fleck[i] * 0.00035 + roll[i] * 0.011 - c * 0.0028; grey[i] = 0.96 + streak[i] * 0.018 + hair[i] * 0.014 + fleck[i] * 0.018 - c * 0.09; }
-  const tile = maps(N, TILE, ht, grey);
-  // the plan: red is shade, green and blue the slopes of what is pressed into the leather, alpha the clouding
-  const { w: W, h: H } = PLAN, kx = W / PLAN.len, ky = H / (4 * PLAN.half), down = new Float32Array(W * H), shade = new Float32Array(W * H);
-  /** A soft spot of half widths ru along `turn` and rv across it. The deepest wins, or with `sum` they add up. */
-  const spot = (map, piece, p, x, ru, rv, turn, deep, sum) => {
-    const cx = (p - PLAN.p0) * kx, cy = (piece === 'short' ? 0.75 : 0.25) * H + x * ky, reach = Math.max(ru, rv), c = Math.cos(turn), s = Math.sin(turn);
-    for (let j = Math.max(0, Math.ceil(cy - reach * ky)); j <= Math.min(H - 1, cy + reach * ky); j++) for (let i = Math.max(0, Math.ceil(cx - reach * kx)); i <= Math.min(W - 1, cx + reach * kx); i++) {
-      const a = (i - cx) / kx, b = (j - cy) / ky, u = (a * c + b * s) / ru, v = (b * c - a * s) / rv, d = 1 - u * u - v * v;
-      if (d > 0) { const k = j * W + i, z = deep * d * d * d; map[k] = sum ? map[k] + z : Math.max(map[k], z); }
-    }
-  };
-  for (const [piece, s, x] of furrows) { spot(down, piece, s, x, 1.6, 1.6, 0, 0.06); spot(shade, piece, s, x, 0.6, 0.6, 0, 0.2); }        // the thread draws the leather down along its row
-  for (const [piece, s, x, way] of holes) {
-    const more = 0.7 + 0.6 * r(), slant = way + 0.6 + 0.4 * (r() - 0.5);
-    spot(down, piece, s, x, 0.5, 1.15, way + 0.3 * (r() - 0.5), 0.04 * more, true);                  // front: it puckers across the row at every hole
-    spot(down, piece, s, x, 0.56, 0.4, slant, 0.17, true); spot(shade, piece, s, x, 0.5, 0.34, slant, 0.85); spot(shade, piece, s, x, 1.15, 0.85, slant, 0.6);
-  }
-  const cloud = noise(W, H, 15, 6), cloud2 = noise(W, H, 40, 10), pull = noise(W, H, 210, 9), plan = new Uint8Array(W * H * 4);
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const k = j * W + i, e = k * 4, along = (down[i < W - 1 ? k + 1 : k] - down[i ? k - 1 : k]) / 2 * kx, across = (down[j < H - 1 ? k + W : k] - down[j ? k - W : k]) / 2 * ky;
-    plan[e] = 255 * (1 - Math.min(0.95, shade[k])); plan[e + 1] = 127 + r() + 100 * Math.max(-1.2, Math.min(1.2, along)); plan[e + 2] = 127 + r() + 100 * Math.max(-1.2, Math.min(1.2, across));
-    plan[e + 3] = 127.5 + 60 * cloud[k] + 30 * cloud2[k] + 26 * pull[k] + r();
-  }
-  const planMap = data(W, H, plan); planMap.wrapS = planMap.wrapT = THREE.ClampToEdgeWrapping; planMap.channel = 1;
+    // the thread: two strands laid round each other
+    const strand = new Float32Array(64 * 64), tone = new Float32Array(64 * 64); for (let i = 0; i < strand.length; i++) { const v = Math.abs(Math.sin(Math.PI * ((i % 64) + Math.floor(i / 64)) / 64)); strand[i] = 0.055 * v; tone[i] = 0.62 + 0.38 * v ** 0.6; }
+    const [sn, sc] = mapBytes(64, 0.5, strand, tone);
+    return [tn, tc, { data: plan, width: W, height: H }, sn, sc];
+  });
+  const tile = { normalMap: data(N, N, tileNrm.data), map: data(N, N, tileCol.data, true) };
+  const planMap = data(W, H, planPic.data); planMap.wrapS = planMap.wrapT = THREE.ClampToEdgeWrapping; planMap.channel = 1;
+  const threadMaps = { normalMap: data(64, 64, threadNrm.data), map: data(64, 64, threadCol.data, true) };
   const painted = performance.now() - began;
 
   const hide = new THREE.MeshPhysicalMaterial({ color: F.COL.leather, ...tile, aoMap: planMap, metalness: 0, roughness: 0.62, specularIntensity: 0.7, clearcoat: 0.07, clearcoatRoughness: 0.42 });      // front, detail_3: an even brown from the lugs down, with only a soft sheen
@@ -268,15 +279,13 @@ export async function buildStrap({ M, F, D, report }) {
       .replace('#include <opaque_fragment>', scattered('pressed.r'));
   };
   hide.customProgramCacheKey = () => 'ludwig cordovan';
-  // the thread: two strands laid round each other
-  const strand = new Float32Array(64 * 64), tone = new Float32Array(64 * 64); for (let i = 0; i < strand.length; i++) { const v = Math.abs(Math.sin(Math.PI * ((i % 64) + Math.floor(i / 64)) / 64)); strand[i] = 0.055 * v; tone[i] = 0.62 + 0.38 * v ** 0.6; }
 
   const inRoom = (m, studio, box) => { m.onBeforeCompile = (p) => { p.fragmentShader = p.fragmentShader.replace('#include <opaque_fragment>', scattered('1.0', studio, box)); }; m.customProgramCacheKey = () => `ludwig in a bright room ${studio} ${box}`; return m; };
   add(leather, hide, 'strap-leather');
   add(lining, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.lining, ...tile, metalness: 0, roughness: 0.68, specularIntensity: 0.6 }), 0.14, 0.16), 'strap-lining');      // less of the room reaches the inside
   add(edge, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.strapEdge, metalness: 0, roughness: 0.62, specularIntensity: 0.6, clearcoat: 0.08, clearcoatRoughness: 0.4 })), 'strap-edges');       // detail_3: the edges are a shade darker than the leather
   add(raw, new THREE.MeshStandardMaterial({ color: 0x4c2a18, metalness: 0, roughness: 0.95, side: THREE.DoubleSide }), 'strap-holes');                       // flat, worn: undyed orange brown inside the holes and the slot
-  add(thread, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.thread, ...maps(64, 0.5, strand, tone), metalness: 0, roughness: 0.6, sheen: 0.3, sheenRoughness: 0.5, sheenColor: 0x8a6a5a })), 'strap-stitches');
+  add(thread, inRoom(new THREE.MeshPhysicalMaterial({ color: F.COL.thread, ...threadMaps, metalness: 0, roughness: 0.6, sheen: 0.3, sheenRoughness: 0.5, sheenColor: 0x8a6a5a })), 'strap-stitches');
   let triangles = 0; group.traverse((m) => { if (m.isMesh) triangles += m.geometry.index.count / 3; });
   report.strap = { ...S.summary, triangles, paintMs: Math.round(painted) };
   return { group };
