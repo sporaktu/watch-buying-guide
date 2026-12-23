@@ -5,13 +5,13 @@
 // A build shows as a still picture until it is pressed. Only one is live in 3D at a time: opening another frees the
 // first, so the page never holds more than one 3D context.
 import { SITE_BASE, still } from './util.js';
+import { REPO_URL } from './site.js';
 import { data } from './data.js';
 import { keepOffline } from './offline.js';
 import { start } from './nav.js';
 
 start();   // the floating bar, as on every page
 
-const REPO = 'https://github.com/sporaktu/watch-buying-guide/';
 const make = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; };
 // ?light=classic: the builds in the studio's light they were judged in, not the display case (as on the home page).
 const CLASSIC = new URLSearchParams(location.search).get('light') === 'classic';
@@ -113,7 +113,7 @@ function card(run, scored, parts){
   btn.addEventListener('click', () => openLive(run, pic, btn, say));
   const view = make('a', '', 'Open the full viewer'); view.href = `${SITE_BASE}watch/${run.watch}/${CLASSIC ? '?light=classic' : ''}`;
   let pr = null;
-  if (known(run.pr)) { pr = make('a', '', `Pull request ${run.pr}`); pr.href = `${REPO}pull/${run.pr}`; }
+  if (known(run.pr)) { pr = make('a', '', `Pull request ${run.pr}`); pr.href = `${REPO_URL}pull/${run.pr}`; }
   const star = w && w.featured ? make('span', 'b-star', 'In the main watch list') : null;
   const faults = run.faults && run.faults.length ? make('details', '', make('summary', '', 'Known faults'), make('ul', '', ...run.faults.map(f => make('li', '', f)))) : null;
   const notes = run.notes ? make('details', '', make('summary', '', 'Notes on this run'), make('p', '', run.notes)) : null;

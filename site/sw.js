@@ -19,8 +19,8 @@
 // - Photos come from the cache at once and are refreshed from the server behind it (stale-while-revalidate).
 // - With VERSION 'dev' (a local preview) everything comes from the server first, so an edit shows on the next load.
 const VERSION = 'dev';
-// The guide shares its origin (sporaktu.github.io) with the owner's other Pages sites, and so the browser's store of
-// caches: every name here starts with NS, and the worker only ever deletes names that do.
+// When hosted on a shared origin (such as sporaktu.github.io), the guide shares the browser's store of caches with
+// other sites there: every name here starts with NS, and the worker only ever deletes names that do.
 const NS = 'wbm-', shellOf = v => NS + 'shell-' + v;
 const SHELL = shellOf(VERSION), PHOTOS = NS + 'photos', META = NS + 'meta', KEPT3D = NS + '3d';
 const ROOT = new URL('./', self.location).href, PAGES = ROOT + 'sw-pages';
