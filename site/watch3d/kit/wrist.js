@@ -137,6 +137,11 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const q of all) { q.u = (q.u0 + q.u1) / 2; q.long = q.u1 - q.u0; q.size = q.x1 - q.x0 + 0.3; q.off = 0; q.more = []; }
     // What the watch calls its clasp or its buckle, by a group's name or by the mesh's own.
     const isClasp = (o) => { for (; o && o !== worn; o = o.parent) if (/clasp|buckle/i.test(o.name)) return true; return false; };
+    // A strap sold in lengths (userData.cut), its two halves screwed to a clasp: another length each side of the clasp, which stays whole.
+    if (parts.some(b => b.o.userData.cut)) {
+      const own = all.filter(q => isClasp(q.part.o)), u0 = Math.min(...own.map(q => q.u0)), u1 = Math.max(...own.map(q => q.u1)), near = Math.max(8, u0 * 0.25);
+      return { W, how: 'cut', links: 0, pitch: 0, loose: 0, drawn: W.ease([[near, u0 - 1], [u1 + 1, has - near]], 0) };
+    }
     // A strap of two halves: the half from the lugs at 6 slides through the buckle, as it does from one hole to another.
     const body = all.filter(q => q.long > 25 && !isClasp(q.part.o)), six = body.filter(q => q.u1 > has - 10), twelve = body.filter(q => q.u0 < 10 && !six.includes(q));
     if (six.length && twelve.length) {
