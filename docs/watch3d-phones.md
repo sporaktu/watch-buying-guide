@@ -20,6 +20,13 @@ not arrive, and only then imports it. What that rests on, measured on 22 Decembe
   but not `%77atch3d`, which the WebKit build here writes out again before asking.
 - While a deploy lands, the servers do not change over together: one still gave the old file just after another gave the new.
 
+From one deploy to the next (`site/sw.js`, "The 3D watch's files"): the deploy writes its version into every 3D file, so each
+deploy's files differ from the last one's although nothing in them has changed. The worker keeps them by a hash of what is in them
+apart from the version, and gives a page of the new deploy the kept copy with the new version written in, which is what the server
+would have sent. For the GMT-Master II, 22 December 2026, a deploy that changed no 3D file sends 32 KB of 3D files in place of
+712 KB, and one that changed `bezel.js` sends 40 KB. When the table of hashes is missing or of another deploy, when a file does
+not match it, or when the browser has emptied that cache, the files come from the server as before.
+
 So: bring in a watch's or the kit's files with `bring()`, `join()` or `fresh()`, not with a bare `import()` of a computed address, and write
 the imports inside a watch as plain strings, which `load.js` can read. `tools/stamp.mjs` stops the deploy when one names a file
 that is not there, in a comment too.
