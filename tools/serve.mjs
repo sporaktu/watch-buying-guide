@@ -32,7 +32,7 @@ const TEXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.webmanifest', '
 
 createServer((req, res) => {
   let rel;
-  try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400).end(); return; }
+  try { rel = decodeURIComponent(new URL(req.url.replace(/^\/+/, '/'), 'http://x').pathname); } catch { res.writeHead(400).end(); return; }   // more slashes at the front are the same file, as on GitHub Pages
   let file = path.join(root, rel);
   if (!file.startsWith(root)) { res.writeHead(403).end(); return; }
   let st;
