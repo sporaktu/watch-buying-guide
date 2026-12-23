@@ -1,10 +1,11 @@
 // The Quick Adjust folding clasp, closed, with its adjustment drawn right in: a bowed cover with side walls and Sinn's script
 // cut into it, a round button in each wall that opens it, the two blades folded under it, one lying in the other's window,
-// and at the 12 o'clock end the toothed rack that lets the bracelet out in six steps, with the block that holds it.
+// and at the 6 o'clock end the toothed rack that lets the bracelet out in six steps, with the block that holds it.
 //
 // From Sinn's own picture of it closed (24.6 px/mm), WatchBuys' of the bracelet laid flat (4.05 px/mm) and WatchBuys' four of
 // the clasp closed from the side, open, and with the rack in and out [R]. The heights (n) are estimates, but for the wall.
-// Places along it (s) run from the middle between the two end pins toward the 6 o'clock end, where the buttons are.
+// Places along it (s) run from the middle between the two end pins toward the 12 o'clock end, where the buttons are: Sinn's
+// picture of the band from behind has the frame of its picture of the case back, 12 at the top, and there the script stands upright.
 import * as THREE from '../../vendor/three.module.js';
 import { merge, gridGeo, BRUSH_TILE } from '../../kit/geo.js';
 import { BAND, solveBand, widthAt } from './band.js';
@@ -29,15 +30,16 @@ function cover() {
   for (let i = 1; i < 8; i++) add(-w + e + (2 * w - 2 * e) * i / 8, C.up);
   for (let i = 0; i <= q; i++) { const a = Math.PI / 2 - Math.PI / 2 * i / q; add(w - e + e * Math.cos(a), C.up - e + e * Math.sin(a)); }
   add(w, -0.2); add(w, C.down); add(w - C.wall, C.down); add(w - C.wall, C.plate); add(-w + C.wall, C.plate); add(-w + C.wall, C.down);
-  const m = sec.length, at = [[C.s0, 0.28], [C.s0 + 0.09, 0.1], [C.s0 + 0.3, 0]];
-  for (let k = 1; k < 60; k++) at.push([C.s0 + 0.3 + (C.s1 - C.s0 - 0.6) * k / 60, 0]);
-  at.push([C.s1 - 0.3, 0], [C.s1 - 0.09, 0.1], [C.s1, 0.28]);
+  // its corners are rounded by half a millimetre [R], the edge over the top by about half of that
+  const m = sec.length, tip = [[0, 0.5], [0.06, 0.33], [0.17, 0.17], [0.32, 0.05], [0.5, 0]], at = tip.map(([s, d]) => [C.s0 + s, d]);
+  for (let k = 1; k < 60; k++) at.push([C.s0 + 0.5 + (C.s1 - C.s0 - 1) * k / 60, 0]);
+  at.push(...tip.slice().reverse().map(([s, d]) => [C.s1 - s, d]));
   // each corner of the section keeps its own faces: the strip between two of its points is flat across
   const pos = [], nor = [], uv = [], put = (x, n, s) => { const a = s / R; return [x, (R + n) * Math.sin(a), (R + n) * Math.cos(a) - R]; };
   const len = [0]; for (let i = 1; i <= m; i++) len.push(len[i - 1] + Math.hypot(sec[i % m][0] - sec[i - 1][0], sec[i % m][1] - sec[i - 1][1]));
   const dir = sec.map((p, i) => { const b = sec[(i + 1) % m], l = Math.hypot(b[0] - p[0], b[1] - p[1]); return [-(b[1] - p[1]) / l, (b[0] - p[0]) / l]; });
   const smooth = (i, j) => { const a = dir[i], b = dir[(j + m) % m]; if (a[0] * b[0] + a[1] * b[1] < 0.8) return a; const l = Math.hypot(a[0] + b[0], a[1] + b[1]); return [(a[0] + b[0]) / l, (a[1] + b[1]) / l]; };
-  const shrink = (p, d) => [Math.sign(p[0]) * Math.max(0, Math.abs(p[0]) - (Math.abs(p[0]) > w - 0.01 ? d : 0)), p[1] - (p[1] > C.up - 0.01 ? d : 0)];
+  const shrink = (p, d) => [Math.sign(p[0]) * Math.max(0, Math.abs(p[0]) - (Math.abs(p[0]) > w - 0.01 ? d : 0)), p[1] - (p[1] > C.up - 0.01 ? 0.5 * d : 0)];
   for (let k = 0; k < at.length - 1; k++) for (let i = 0; i < m; i++) {
     const j = (i + 1) % m, na = smooth(i, i - 1), nb = smooth(i, i + 1), [s0, d0] = at[k], [s1, d1] = at[k + 1];
     const V = [[sec[i], s0, d0, na, len[i]], [sec[j], s0, d0, nb, len[i + 1]], [sec[j], s1, d1, nb, len[i + 1]], [sec[i], s1, d1, na, len[i]]];
@@ -50,7 +52,7 @@ function cover() {
   // the two ends, cut square
   const tri = THREE.ShapeUtils.triangulateShape(sec.map(p => new THREE.Vector2(...p)).reverse(), []);
   const rev = sec.slice().reverse();
-  for (const [s, d, way] of [[C.s0, 0.28, -1], [C.s1, 0.28, 1]]) for (const t of tri) for (const i of way > 0 ? [t[0], t[2], t[1]] : t) {
+  for (const [s, d, way] of [[C.s0, 0.5, -1], [C.s1, 0.5, 1]]) for (const t of tri) for (const i of way > 0 ? [t[0], t[2], t[1]] : t) {
     const g = shrink(rev[i], d); pos.push(...put(g[0], g[1], s)); nor.push(0, way * Math.cos(s / R), -way * Math.sin(s / R)); uv.push(g[0] / BRUSH_TILE, g[1] / BRUSH_TILE);
   }
   const g = new THREE.BufferGeometry();
@@ -109,9 +111,9 @@ export async function buildClasp({ M, F, report }) {
   const group = new THREE.Group(); group.name = 'clasp';
   const { L } = solveBand();
   if (!L) throw new Error('the bracelet does not close, so there is nowhere to put it');
-  // everything lies in a frame at the clasp's middle, +Y toward the 6 o'clock end, +Z away from the wrist
+  // everything lies in a frame at the clasp's middle, +Y toward the 12 o'clock end, +Z away from the wrist
   const steel = [], fine = [], dark = [], W = BAND.widthClasp;
-  // the forks that hold the last centre pieces, both under the cover: the rack's end at 12, the long blade's end at 6
+  // the forks that hold the last centre pieces, both under the cover: the long blade's end at 12, the rack's end at 6
   const fork = [];
   for (const side of [0, 1]) {
     const c = cutOut(BAND, -1.35, 2.4, -1), P = profile({ s0: -1.35, s1: 5.2, up: T, down: T - 0.1, rTop: 1.0, rBot: 0.6, R: 0, marks: c.marks, nc: 7 });
@@ -148,7 +150,7 @@ export async function buildClasp({ M, F, report }) {
   }
   steel.push(cover());
   const frame = new THREE.Group(); frame.name = 'clasp body';
-  frame.rotation.x = Math.PI; frame.position.set(0, L.clasp.y, L.clasp.z);
+  frame.rotation.set(Math.PI, 0, Math.PI); frame.position.set(0, L.clasp.y, L.clasp.z);
   // `dark` holds pieces in both frames: those placed on the band stay in the watch's own
   const onBand = dark.splice(0, 2);
   frame.add(mesh(steel, F.steel, 'clasp cover'), mesh(fine, F.steelAO, 'clasp works'), mesh(buttons, F.crown, 'clasp buttons'), mesh(pins, F.crown, 'clasp pin ends'), mesh(dark, M.gasket, 'clasp gaps'), script(M, F));

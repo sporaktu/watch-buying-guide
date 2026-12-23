@@ -64,7 +64,7 @@ back shows a movement marked SW200-1; the model follows the picture.
 - Movement, beside the balance: SW200-1 and, in gold, DM18.2/166. The balance hides the tops of that line's last two
   figures on the only picture, so either could be an 8.
 - 556 A RS dial: Sinn (script), Made in, Germany.
-- Clasp cover: Sinn (script), its tops toward the end with the buttons.
+- Clasp cover: Sinn (script), its tops toward the end with the buttons, which is toward 12.
 
 ## Straps
 
@@ -108,7 +108,8 @@ Unchanged. No sparkle tag: in the display-case light the default choice (sharp r
 ## Estimates
 
 - Every height inside the case, in the movement and in the clasp.
-- Which half of the bracelet carries the button end of the clasp (6 o'clock here).
+- That the button end of the clasp is the one toward 12: no photograph shows the clasp and the head together. Sinn's picture of the
+  band from behind has the same frame as its picture of the case back, which has 12 at the top, and there the script stands upright.
 - How deep the script is cut into the clasp (0.09 mm).
 - The slope at which the bracelet leaves the lugs (28 degrees). The first centre piece turns about the spring bar, as in
   Sinn's side picture.
