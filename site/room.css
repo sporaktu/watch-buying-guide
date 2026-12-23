@@ -227,16 +227,19 @@ html[data-page="home"] .watch-opts .wo-body{padding:0 16px 12px}
 html[data-page="home"] .watch-opts .wo-foot{padding-left:16px;padding-right:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-name{flex-basis:114px;padding-left:16px}
 #dialStage>.watch3d-zoom:not(.full) .w3-size .w3-name{flex-basis:140px}
-/* The watch's own line on two rows: name and price, then what it is. */
+/* The watch's own line on two rows, never three: the name, cut short if it must be, then the reference and the price. */
 html[data-bar="yes"] .r-bar{flex-wrap:wrap;gap:0 12px;padding:4px 0 8px}
+.r-bar::after{content:"";order:5;flex:1 0 100%}
 .r-bar [data-nav],html:not([data-full="yes"]) .r-bar-step{display:none}
-html[data-full="yes"] .r-bar{flex-wrap:wrap}
+.r-exit{margin-left:auto}
+html[data-full="yes"] .r-bar-name{max-width:calc(100% - 146px)}   /* what Previous, Next and the way out leave */
 html[data-full="yes"] .r-bar-step{margin-left:-8px}
 html[data-full="yes"] .r-bar :is(.r-bar-name svg,.r-bar-cost-k){display:none}
-.r-bar-name{flex:0 1 auto;min-width:0}
+.r-bar-name{flex:0 1 auto;min-width:0;max-width:100%}
 .r-bar-name span{overflow:hidden;text-overflow:ellipsis}
 .r-bar-name svg{flex:none}
-.r-bar .r-bar-ref{order:9;flex:1 0 100%;-webkit-line-clamp:1}
+.r-bar .r-bar-ref{order:8;flex:1 1 0;-webkit-line-clamp:1}
+.r-bar .r-bar-cost{order:9;line-height:20px}
 }
 @media (max-width:379.98px) and (min-height:440.02px) and (scripting:enabled){html[data-page="home"] .wrap{gap:10px}html[data-page="home"] .mast h1{letter-spacing:-.01em}.r-main{padding:0 12px}.r-main-i{display:none}}
 /* A phone with the browser's own bars in sight: the watch keeps its size, and the grey and used prices are with their sources. */

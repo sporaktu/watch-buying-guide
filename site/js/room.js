@@ -293,7 +293,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
     if (model.textContent !== own) model.replaceChildren(...own.split(' ').flatMap((w, i) => [i ? ' ' : null, make('span', '', w)]).filter(Boolean));   // a word keeps its hyphen's two halves together
     put(many, count().split(' · ')[0] || 'All watches'); many.title = count();
     put(said, now.said); put(hint, now.hint); put(barWords, now.name);
-    barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), ` ${now.made}`] : [now.said]));
+    // The name is on this line already, so a caption gives only its reference and what follows; one with nothing but the name, nothing.
+    const [, one, rest] = /\bref\. (.+?)(?=, | \(|\. |\.?$)(.*)$/.exec(now.said) || [];
+    barRef.replaceChildren(...(now.ref ? [make('b', '', now.ref), ` ${now.made}`] : one ? [make('b', '', `Reference ${one}`), rest.replace(/^\.\s*$/, '')] : [now.said.startsWith(now.name) ? '' : now.said]));
     barCost.replaceChildren(...(now.price ? [make('b', '', now.price.price), make('span', 'r-bar-cost-k', ` ${now.price.kind}`)] : []));
     trouble.hidden = !now.fail; made.hidden = !!now.fail;
     trouble.replaceChildren(...(now.fail ? [make('p', '', now.fail.words), make('div', 'r-again', ...now.fail.buttons.map((b) => { const e = button('r-t', b.label); e.addEventListener('click', b.act); return e; }))] : []));
