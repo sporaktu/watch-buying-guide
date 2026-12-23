@@ -111,6 +111,25 @@ A band presses its finger in and swells the skin beside it, and the shader darke
 is not drawn, the finger's corners are put to those of a finger that never wore one (`bareFinger`), and that shading is left
 out (`BARE`). The triangles are the same ones, and putting a band back on restores the corners exactly.
 
+### The muscles
+
+It is the arm of someone who has trained for years, not a bodybuilder's: soft swellings, no hard cuts, no veins of their own.
+Each is a row in `MUSCLES` in `wrist-arm.js`: where along the arm it starts, is fullest and ends, which way round it lies at both
+ends, how wide and how high it is; a height below nought is a hollow. They follow the real courses: the long one of the thumb's
+side comes over the outside of the elbow and runs out into the wrist, the flexors lie underneath, the biceps is on the side the
+elbow bends to and the triceps' two heads opposite, with the flat of its tendon between them.
+
+| Girth, in wrists | Before | Now | 28 scanned men |
+|---|---|---|---|
+| Fullest part of the forearm | 1.47 | 1.58 | 1.67 |
+| Elbow | 1.46 | 1.56 | 1.62 |
+| Fullest part of the biceps | 1.59 | 1.76 | about 1.9 |
+
+The scans are the InKreate bodies (Zenodo 1285624, CC BY-SA 4.0); nothing of them is in the site. Their wrists are mostly
+thinner than 193 mm, and a thick wrist goes with a lower number, so ours stays under theirs. The whole arm scales with the
+wrist, so the numbers are the same at every size. No muscle comes nearer the watch than x = -60, and between -28 and 24 the
+section is still exactly the one bracelets are fitted to.
+
 ### The end of the arm
 
 The arm must run out of the picture at every angle and zoom. Past the forearm there is an elbow, bent 22 degrees, and an
