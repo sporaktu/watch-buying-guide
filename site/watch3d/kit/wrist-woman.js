@@ -33,7 +33,7 @@ export const WOMAN = {
   along: ALONG,
   // lightly toned: his muscles, broader, softer and less than half as high
   muscles: MAN.muscles.map(([a, b, c, t0, t1, wide, high]) => [a, b, c, t0, t1, wide * 1.15, high * 0.46]),
-  hand: { digits: DIGITS, finger: FINGER, thumb: THUMB, band: { at: 0.665, flat: HALF + 0.5, swell: HALF + 2.1, loose: 0.24, half: HALF, near: [12, 16.5] } },
+  hand: { digits: DIGITS, finger: FINGER, thumb: THUMB, band: { at: 0.665, flat: HALF + 0.5, swell: HALF + 2.1, loose: 0.24, half: HALF, near: [12, 16.5] }, folds: [0.6, 1.7] },
   palm: { size: [LONG, BROAD, THICK], bone: 0.96, ball: 0.98, wing: 25, web: 6.6, end: MAN.palm.end.map(([y, x]) => [y * BROAD, out(x)]), cords: [0.22, 0.34, 0.3, 0.18, 0.2], ulna: 1.1 },
   grid: { to: 158, step: 2.5, cell: 2.5, y: [-90, 74], z: [-64, 58] },
   // one faint vein on the back of the hand, and a little on the inside of the wrist

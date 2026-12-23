@@ -37,7 +37,7 @@ export const DIGITS = [
 export const BAND = { at: 0.66, flat: 3, swell: 4.6, loose: 0.24, half: 2.4, near: [11, 15] };
 
 /** One digit of DIGITS as a surface; table: its cross-sections, FINGER's or THUMB's; b: what it wears (BAND), or null. */
-function make(d, table, b) {
+function make(d, table, b, [deep_, broad_]) {
   // the way each stretch points; the first is the bone inside the hand, on which the digit's first rings lie
   let ways, bones, start;
   if (d.thumb) { ways = d.line.slice(1).map((p, i) => unit(p.map((q, j) => q - d.line[i][j]))); bones = d.line.slice(1).map((p, i) => hypot(...p.map((q, j) => q - d.line[i][j]))); start = d.line[0]; ways.unshift(ways[0]); }
@@ -70,7 +70,7 @@ function make(d, table, b) {
     if (plain) return r;
     // the creases inside each joint, and at the root
     const in_ = ease(0.15, -0.55, cs);
-    if (in_ > 0) { const u = d.thumb ? [knots[2]] : [knots[1] - 1.2, knots[1] + 2, knots[2]], v = [d.thumb ? 0.5 : 0.75, 0.5, 0.6]; u.forEach((q, i) => { r -= v[i] * in_ * bell(s - q, 0.85); }); if (!d.thumb) r -= 0.8 * in_ * bell(s - knots[1] * 0.5, 1); }
+    if (in_ > 0) { const u = d.thumb ? [knots[2]] : [knots[1] - 1.2, knots[1] + 2, knots[2]], v = [d.thumb ? 0.5 : 0.75, 0.5, 0.6]; u.forEach((q, i) => { r -= deep_ * v[i] * in_ * bell(s - q, 0.85 * broad_); }); if (!d.thumb) r -= deep_ * 0.8 * in_ * bell(s - knots[1] * 0.5, broad_); }
     // the knuckle's skin lies in loose rolls across its back
     if (cs > 0) {
       const over = ease(0.35, 0.9, cs), q = s - knots[d.thumb ? 2 : 1], q2 = s - knots[d.thumb ? 1 : 2];
@@ -103,9 +103,10 @@ function make(d, table, b) {
   return { ...d, knots, L, S0, cap: L - cap, C, T, U, E, at, reach, near, sn, band, wide, joints: knots.map(s => at(s, C)) };
 }
 /** The four fingers and the thumb of a hand, and where its ring sits: its middle, the way the finger runs there, which way its back
- *  is, and its radius. hand: { digits, finger, thumb, band }, as DIGITS, FINGER, THUMB and BAND. */
-export function makeHand({ digits: list, finger, thumb, band }) {
-  const digits = list.map((d) => make(d, d.thumb ? thumb : finger, d.name === 'ring' ? band : null));
+ *  is, and its radius. hand: { digits, finger, thumb, band }, as DIGITS, FINGER, THUMB and BAND, and
+ *  folds: how deep and how broad the creases inside the joints are, against his. */
+export function makeHand({ digits: list, finger, thumb, band, folds = [1, 1] }) {
+  const digits = list.map((d) => make(d, d.thumb ? thumb : finger, d.name === 'ring' ? band : null, folds));
   const f = digits.find((d) => d.band !== null), c = f.at(f.band, f.C), u = f.at(f.band, f.U), t = unit(f.at(f.band, f.T));
   return { digits, ring: { at: c.map((q, i) => q + u[i] * f.wide.off), way: t, up: unit(u), r: f.wide.r + band.loose, half: band.half, near: band.near } };
 }
