@@ -59,7 +59,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   // ---- The list of watches, at the left edge from line to line
   const list = makeList({
     anchor: many, host: () => document.body, title: 'Choose a watch', rows, current, count, find: true,
-    fixed: () => (upright.matches ? 'left:0;right:0;top:auto;bottom:0;width:auto;height:60%' : lying.matches ? 'left:0;top:0;bottom:0;width:var(--r-side);height:auto' : 'left:0;top:var(--r-top);bottom:var(--r-low);width:var(--r-side);height:auto'),
+    fixed: () => (upright.matches ? 'left:0;right:0;top:auto;bottom:0;width:auto;height:max(60%,400px)' : lying.matches ? 'left:0;top:0;bottom:0;width:var(--r-side);height:auto' : 'left:0;top:var(--r-top);bottom:var(--r-low);width:var(--r-side);height:auto'),
     onPick: (id) => { settle(); act.pick(id); }, onClose: () => settle(),
   });
   const settle = () => { barName.setAttribute('aria-expanded', String(list.shown)); layout(); };

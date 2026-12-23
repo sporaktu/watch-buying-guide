@@ -188,6 +188,7 @@ html[data-page="home"] .watch-opts .wo-body{padding:0 24px 12px}
 html[data-page="home"] .watch-opts .wo-foot{padding-left:24px;padding-right:24px}
 html[data-page="home"] .watch-opts :is(.wo-name,.wo-moved){display:none}
 html[data-page="home"] body>.wl{border-width:1px 0 0;padding-bottom:var(--r-b)}
+@media (max-height:760px){body>.wl .wl-rail{padding:0}body>.wl .wl-rail button{font-size:9.5px}}
 #dialStage>.watch3d-zoom:not(.full),html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full){position:fixed;inset:auto 0 0;width:auto}
 #dialStage>.watch3d-zoom:not(.full)>.w3-wrist,html[data-config="yes"] #dialStage>.watch3d-zoom:not(.full)>.w3-wrist{padding:0 0 calc(8px + var(--r-b));border-width:1px 0 0}
 #dialStage>.watch3d-zoom:not(.full) .r-head{flex:0 0 100%;margin-bottom:4px}
