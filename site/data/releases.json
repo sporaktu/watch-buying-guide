@@ -1,5 +1,15 @@
 [
  {
+  "id": 211,
+  "date": "2026-12-22",
+  "title": "Full screen and Compare look like the rest of the 3D page",
+  "notes": [
+   "Full screen keeps the same controls along the foot, with the watch's name, reference and price in one thin line along the top. Escape closes an open menu first, then leaves full screen.",
+   "Compare has the same marks and colours, and opening it from full screen no longer leaves full screen.",
+   "On a phone, a long watch name no longer pushes the price on to a row of its own."
+  ]
+ },
+ {
   "id": 206,
   "date": "2026-12-22",
   "title": "The 3D page on phones and tablets is one dark room too",
