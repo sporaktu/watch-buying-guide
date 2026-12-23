@@ -90,7 +90,7 @@ window.WBMWatches = [
   { face: 'Silver sunray, gold batons, no date', id: 'tudor-royal-30', name: 'Tudor Royal 30 mm', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunburst slide rule, silver sub-dials', id: 'sinn-903-jubilaeum', name: 'Sinn 903 Ti II Jubilaeum', builtBy: 'Claude Opus 5.6' },
   { face: 'Pleated slate dial, copper batons', id: 'formex-aria', name: 'Formex Aria', builtBy: 'Claude Opus 5.6' },
-  { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556 I', builtBy: 'Claude Opus 5.6' },
+  { face: 'Gloss black, plain white batons', id: 'sinn-556-i', name: 'Sinn 556', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue eagle-iris dial, eight-screw bezel', id: 'alpine-eagle-41', name: 'Chopard Alpine Eagle 41', builtBy: 'Claude Opus 5.6' },
   { face: 'Blue sunburst, notched bezel', id: 'vc-overseas-4520v', name: 'Vacheron Constantin Overseas', builtBy: 'Claude Opus 5.6' },
   { face: 'Octagon and tapisserie', id: 'royal-oak-jumbo', name: 'Audemars Piguet Royal Oak “Jumbo” Extra-Thin', builtBy: 'Claude Opus 5.6' },

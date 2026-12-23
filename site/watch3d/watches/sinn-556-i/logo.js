@@ -12,7 +12,7 @@ const NEXT = 387;           // the second n is the first moved along
 const DOT = [962, 333, 42];
 
 /** A closed outline through its points: smooth between the corners (Catmull-Rom), `k` steps to a piece. */
-function smoothLoop(P, k = 6) {
+export function smoothLoop(P, k = 6) {
   const n = P.length, out = [];
   for (let i = 0; i < n; i++) {
     const b = P[i], c = P[(i + 1) % n], a = b[2] ? b : P[(i + n - 1) % n], d = c[2] ? c : P[(i + 2) % n];

@@ -1,5 +1,6 @@
 // Three hands: matt black middles, the hour and minute hands white with lume from part of the way out to the tip, the
-// seconds hand white and thin with a broad black tail. Figures [R]: Sinn's front picture at 23.12 px/mm.
+// seconds hand thin, white or red, with a broad black tail. Figures [R]: Sinn's front picture at 23.12 px/mm. The 556 A RS's
+// hands measure the same, to 0.04 mm across and 0.1 along: they are the 556 I's, and only the seconds hand's colour differs.
 import * as THREE from '../../vendor/three.module.js';
 import { bevelPlate, roundPoly, merge, lathe } from '../../kit/geo.js';
 import { ringPts } from '../../kit/finishes.js';
@@ -25,7 +26,7 @@ function hand(h, z, F, name) {
   return g;
 }
 
-function seconds(z, F) {
+function seconds(z, F, colour) {
   const g = new THREE.Group(); g.name = 'seconds hand';
   const s = SECOND, t = D.handThick;
   const black = [
@@ -33,16 +34,16 @@ function seconds(z, F) {
     bevelPlate(ringPts(s.hub, 48), z, z + t, 0.05, { under: true }),
   ];
   const white = bevelPlate(roundPoly([[s.white[1], s.white[0]], [s.tip[1], s.tip[0]], [-s.tip[1], s.tip[0]], [-s.white[1], s.white[0]]], 0.03, 3), z, z + t, 0.025, { under: true });
-  g.add(mesh(merge(black), F.black, 'seconds hand middle'), mesh(white, F.white, 'seconds hand white'));
+  g.add(mesh(merge(black), F.black, 'seconds hand middle'), mesh(white, F[colour], `seconds hand ${colour}`));
   // the little pin in the middle
   g.add(mesh(lathe([[[0.24, z + t - 0.02], [0.24, D.pinTop - 0.03]], [[0.24, D.pinTop - 0.03], [0.2, D.pinTop], [0, D.pinTop]]], { segs: 24 }), F.pin, 'centre pin'));
   return g;
 }
 
-export async function buildHands({ F }) {
+export async function buildHands({ F, look }) {
   const group = new THREE.Group();
   group.name = 'hands';
-  const hour = hand(HOUR, D.hourZ, F, 'hour hand'), minute = hand(MINUTE, D.minuteZ, F, 'minute hand'), second = seconds(D.secondZ, F);
+  const hour = hand(HOUR, D.hourZ, F, 'hour hand'), minute = hand(MINUTE, D.minuteZ, F, 'minute hand'), second = seconds(D.secondZ, F, look.second);
   group.add(hour, minute, second);
   const turn = (o, share) => { o.rotation.z = -share * Math.PI * 2; };
   const tick = (date) => {
