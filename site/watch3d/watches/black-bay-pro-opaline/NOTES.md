@@ -92,7 +92,8 @@ The steel bracelet is this folder's. The other two are Tudor's shared parts in `
 - **Folding clasp** (`folding-clasp.js`, a function of figures). Outside measured, inside plain and estimated: no picture of it was found.
 - **On the wrist** the hybrid's short piece slides with its clasp and keepers. The kit draws the fabric strap, one length of cloth, shorter or longer instead: to 0.49 of
   its modelled length over the part that gives at 160 mm, 0.87 at 193, 1.23 at 215.
-- **Darker in Tudor's pictures**: seen from the front the black cloth's median is 54 here and 3 there, the leather's 77 and 29. Those pictures have hard contrast; a photograph lies between.
+- **The leather's pyramids** stand in rows at 45 degrees to the strap, 0.65 on a side: read off Tudor's band picture by how often the pattern repeats.
+- **The blacks** were taken down after the first round (54 for the cloth and 77 for the leather, seen from the front). On one patch of each front, before and after: cloth 62 and 25 above the case, 18 and 5 below it; leather 88 and 55, 44 and 30. Tudor's fronts have 3 and 29, with hard contrast.
 
 ## Behaviour
 
