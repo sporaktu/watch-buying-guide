@@ -370,7 +370,7 @@
       ? (w.lowQuality
         ? 'Interactive 3D ' + w.name + '. ' + w.note
         : 'Interactive 3D ' + w.name + ' — turn it, inspect the dial, case, crown, bezel, and bracelet, or switch to night lume.')
-      : 'Interactive 3D watch on Watch Brand Map.';
+      : "Interactive 3D watch on Gray's watch box.";
     return { title, text, url: location.origin + shareUrlOf(id) };
   };
   let openPop = null;
