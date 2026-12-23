@@ -1,5 +1,14 @@
 [
  {
+  "id": 221,
+  "date": "2026-12-23",
+  "title": "The site is now Gray's watch box",
+  "notes": [
+   "The site has a new name: Gray's watch box. The 3D watches are the home page, and the Brand map stays as its own section.",
+   "Every address stays the same, so bookmarks and shared links keep working, and saved settings stay as they were."
+  ]
+ },
+ {
   "id": 220,
   "date": "2026-12-23",
   "title": "Choosing another watch is easier to see",
