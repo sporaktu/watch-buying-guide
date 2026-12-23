@@ -150,12 +150,12 @@
   // ?arm=, ?skin= and ?ring= are which arm, its skin tone and wedding band (kit/wrist-look.js); the stage says what they came to.
   // (Not band=, which older addresses carry for the flat dial's bracelet, now gone.)
   let wristAsked = false, wristStop = null, wristLook = {};
-  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring });   // the first arm goes unsaid
+  const lookOfWrist = w => ({ ...(w.arm === 'm' ? {} : { arm: w.arm }), skin: w.skin, ring: w.ring, scene: w.scene });   // the first arm goes unsaid
   const readWrist = q => {
     const n = q && Number(q.get('wrist')), from = q && q.get('from');
     wristAsked = n === 1 ? true : n > 1 ? n : false;
     wristStop = wristAsked && ['far', 'above', 'side'].includes(from) ? from : null;
-    wristLook = {}; if (wristAsked) for (const k of ['arm', 'skin', 'ring']) if (q.get(k)) wristLook[k] = q.get(k);
+    wristLook = {}; if (wristAsked) for (const k of ['scene', 'arm', 'skin', 'ring']) if (q.get(k)) wristLook[k] = q.get(k);
     if (wristAsked > 1 && !wristLook.arm) wristLook.arm = 'm';   // an address with a size and no arm was copied from the first one
   };
   // The light by day is the stage's display case. ?light=classic asks for the studio's broad light instead, for the whole
@@ -528,7 +528,7 @@
       try { history.replaceState(history.state, '', BASE); } catch (e) {}
       window.WBMTitle();
     } else if (!quiet && !inPop) {
-      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, arm: null, skin: null, ring: null });
+      dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null });
     }
     if (!was) return;
     if (!byDial) cap.textContent = base;
@@ -865,7 +865,7 @@
     if (freed && freed !== want) strapAsked = null;   // that strap was another watch's
     freed = null;
     if (push) mark(true);
-    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, arm: null, skin: null, ring: null }); return; }
+    if (!(quiet ? dials.arrive(face) : dials.choose(face))) { if (!quiet && !inPop) dials.address({ full: null, view: null, cam: null, strap: null, ref: null, night: null, display: null, wrist: null, from: null, scene: null, arm: null, skin: null, ring: null }); return; }
     controls(true);
     mark(false);
     open();

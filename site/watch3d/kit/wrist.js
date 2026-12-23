@@ -2,7 +2,7 @@
 // the first time the view is asked for, and makes one of these. It owns
 //   - the arm (wrist-arm.js, or for the feminine one wrist-woman.js as well) and its skin, with the soft shadow the watch lays on it;
 //   - the fit: the watch's bracelet or strap laid round this wrist (wrist-fit.js), and put back as it was on leaving;
-//   - the room (wrist-room.js): drawn small, put out of focus and laid behind the watch, and mirrored by its steel;
+//   - the room (wrist-room.js, or wrist-kyoto.js): drawn small, put out of focus and laid behind the watch, and mirrored by its steel;
 //   - the camera stops, and the controls: the stops over the picture; which arm, the wrist's size, the skin's tone and the
 //     wedding band (wrist-look.js) in a group the stage puts among its own.
 // Nothing of a watch is scaled, and a watch needs to do nothing for it.
@@ -13,8 +13,9 @@ import { GIRTH, sectionOf, radiusOf, innerLine, outline, pitchOf, wrap, layers, 
 import { MAP, MAN, makeArm } from './wrist-arm.js';
 import { ARMS, TONES, BANDS, lookOf } from './wrist-look.js';
 import { makeRoom, DUSK, SUN } from './wrist-room.js';
+import * as KYOTO from './wrist-kyoto.js';
 
-const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
+const D = Math.PI / 180, KEEPS = { arm: 'wbm-wrist-arm', skin: 'wbm-wrist-skin', ring: 'wbm-wrist-ring', scene: 'wbm-wrist-scene' };   // where the choices are remembered (wbm-dial-wrist is the flat dial's own)
 const FAR = 520;                                 // how far off the camera may go
 
 // How the arm is held at each stop: tipped towards the wearer, slanting away from him, and the hand a little higher than
@@ -44,8 +45,14 @@ const LIGHT = {
 /** What night keeps here: a room at dusk with a lamp on, not the dark (kit/night.js). */
 // The lume's glow is small: it lights itself and a hair's breadth round it, not the steel and the dial.
 const EVENING = { env: DUSK, lamp: 0.04, color: 0xffd9b0, strength: 0.16, dir: [0.35, 0.72, 0.42], core: 0.8, halo: [0.24, 0.035, 0, 0] };
+/** The rooms, by the word the address has for each (?scene=). The first is the one the view opens in. */
+const SCENES = {
+  kyoto: { name: 'Kyoto coffee shop', said: 'Coffee shop', make: KYOTO.makeKyoto, light: KYOTO.LIGHT, evening: KYOTO.EVENING },
+  beach: { name: 'Beach home', said: 'Beach home', make: makeRoom, light: LIGHT, evening: EVENING },
+};
+const sceneOf = (asked, now = 'kyoto') => (asked && Object.prototype.hasOwnProperty.call(SCENES, asked.scene) ? asked.scene : now);
 
-/** ask: { stop(name), size(mm), look({ arm, skin or ring }) }, called for a press; look: the arm, tone and band asked for (wrist-look.js). */
+/** ask: { stop(name), size(mm), look({ scene, arm, skin or ring }) }, called for a press; look: the scene, and the arm, tone and band asked for (wrist-look.js). */
 export function makeWrist({ renderer, scene, camera, container, ask, look: asked }) {
   let on = false, stop = 'wearer';
   let arm = null, made = null, is = '', woman = null, room = null,   // made: what makeArm gave for the arm that is there, is: which one; woman: wrist-woman.js, once it is wanted
@@ -58,7 +65,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   // or 0; the frame's width for its height; the dial's middle and half its width.
   let out = 1, stood = 0, shape = 1;
   const dial = { at: new THREE.Vector3(0, 0, 6), r: 17 };
-  let look = lookOf(null); try { look = lookOf(Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)]))); } catch (e) { /* no storage */ }
+  let look = { ...lookOf(null), scene: sceneOf() }; try { const kept = Object.fromEntries(Object.entries(KEEPS).map(([k, at]) => [k, localStorage.getItem(at)])); look = { ...lookOf(kept), scene: sceneOf(kept) }; } catch (e) { /* no storage */ }
   /** The size of wrist an arm has: the one last used, or its own. */
   const sizeOf = (id) => { const a = ARMS[id]; try { const kept = Number(localStorage.getItem(a.kept)); if (kept >= a.least && kept <= a.most) return kept; } catch (e) { /* no storage */ } return a.home; };
   let mm = sizeOf(look.arm);
@@ -724,6 +731,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   /** Draws the room as the camera sees it now, ready for the frame. */
   function backdrop() {
+    if (moved) lamps();
     renderer.getDrawingBufferSize(size);
     const h = Math.max(1, Math.min(600, Math.round(size.y / 2))), w = Math.max(1, Math.round(h * size.x / size.y));
     if (sharp.width !== w || sharp.height !== h) { sharp.setSize(w, h); blurred.setSize(w, h); }
@@ -732,7 +740,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     const was = { target: renderer.getRenderTarget(), clear: renderer.autoClear, shadows: renderer.shadowMap.autoUpdate };
     room.state.gain.value = 1; room.state.dusk.value = level;
     const h_ = hair.material.uniforms; h_.pixel.value = 2 * Math.tan(camera.fov * D / 2) / camera.zoom / size.y; h_.day.value = DUSK ** level;
-    h_.sun.value.set(...LIGHT.key.dir).applyQuaternion(pose); h_.sky.value.set(...LIGHT.rim.dir).normalize().applyQuaternion(pose);
+    h_.sun.value.set(...SCENES[look.scene].light.key.dir).applyQuaternion(pose); h_.sky.value.set(...SCENES[look.scene].light.rim.dir).normalize().applyQuaternion(pose);
     renderer.shadowMap.autoUpdate = false; renderer.autoClear = true;
     renderer.setRenderTarget(sharp); renderer.render(room.scene, eye);
     drawn.calls = renderer.info.render.calls; drawn.triangles = renderer.info.render.triangles;
@@ -741,7 +749,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     renderer.setRenderTarget(blurred); renderer.render(quadScene, flat);
     renderer.setRenderTarget(was.target); renderer.autoClear = was.clear; renderer.shadowMap.autoUpdate = was.shadows;
   }
-  const drawn = { calls: 0, triangles: 0 };
+  const drawn = { calls: 0, triangles: 0 }, rooms = {};      // rooms: those made so far
+  function enterRoom() { room = rooms[look.scene] || (rooms[look.scene] = SCENES[look.scene].make()); room.pose(pose); room.state.own.value = is === 'f' ? mm / GIRTH : 1; }
 
   // ---- Light -----------------------------------------------------------------------------------------------------------
   let heldAs = 'wearer';                   // the stop whose pose the map now worn was made for
@@ -795,14 +804,28 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     scene.environment = map; scene.environmentRotation.copy(spin);
     if (dressed) for (const m of dressed.keys()) { m.envMap = map; m.envMapRotation.copy(spin); }
   }
-  function light(lamps) {
-    for (const [k, l] of Object.entries(lamps)) {
-      const w = LIGHT[k], far = l.position.distanceTo(l.target.position);
-      l.intensity *= w.share; l.color.set(w.color);
-      l.position.copy(l.target.position).addScaledVector(v.set(...w.dir).normalize().applyQuaternion(pose), far);
+  let lit = null, moved = false;           // the stage's lamps as it last set them; whether the room has changed since
+  function light(lamps_) {
+    lit = Object.entries(lamps_).map(([k, l]) => ({ k, l, full: l.intensity, far: l.position.distanceTo(l.target.position) })); moved = false;
+    for (const one of lit) place(one);
+  }
+  function place({ k, l, full, far }) {
+    const w = SCENES[look.scene].light[k];
+    l.intensity = full * w.share; l.color.set(w.color);
+    l.position.copy(l.target.position).addScaledVector(v.set(...w.dir).normalize().applyQuaternion(pose), far);
+  }
+  /** The lamps for a room chosen while the watch is worn, at the hour it is. The stage sets them for a new pose or watch, and
+   *  night.js dims what it was given then; until it is given new ones, this does to the new room's lamps what it would. */
+  function lamps() {
+    for (const one of lit || []) {
+      const { l, k, far } = one; place(one);
+      if (k !== 'rim') l.intensity *= mood.lamp ** level;
+      else if (level) { l.intensity += (mood.strength - l.intensity) * level; l.color.lerp(mood.color, level); l.position.lerp(v.copy(l.target.position).addScaledVector(mood.dir, far), level); }
     }
   }
-  const mood = { ...EVENING, color: new THREE.Color(EVENING.color), dir: new THREE.Vector3() };
+  const mood = { color: new THREE.Color(), dir: new THREE.Vector3() };       // the stage and night.js hold this one
+  function dusken() { const { color, dir, ...rest } = SCENES[look.scene].evening; Object.assign(mood, rest); mood.color.set(color); mood.dir.set(...dir).normalize().applyQuaternion(pose); }
+  dusken();
 
   // ---- The panel ----------------------------------------------------------------------------------------------------------
   const panel = document.createElement('div'), keys = {}, note = document.createElement('span');
@@ -820,7 +843,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   }
   // The wrist itself: which arm, its size, its skin and the ring, each with its name and what is chosen now in words. In the stage's
   // row of controls, not over the picture.
-  const choices = document.createElement('div'), swatches = { arm: {}, skin: {}, ring: {} }, chosen = {};
+  const choices = document.createElement('div'), swatches = { scene: {}, arm: {}, skin: {}, ring: {} }, chosen = {};
   {
     const el = (tag, cls, ...inside) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...inside); return e; };
     choices.className = 'w3-wrist'; choices.style.display = 'none';
@@ -830,6 +853,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(keys_); choices.append(g); return [keys_, now];
     };
     const press = (to, label, title, act) => { const b = el('button'); b.type = 'button'; b.title = title; b.setAttribute('aria-label', label); b.addEventListener('click', act); to.append(b); return b; };
+    const [scenes, sceneNow] = group('Scene', Object.values(SCENES).map((s) => s.said)); chosen.scene = sceneNow; scenes.parentElement.classList.add('w3-size');
+    for (const [id, s] of Object.entries(SCENES)) (swatches.scene[id] = press(scenes, `Scene: ${s.name}`, s.name, () => ask.look({ scene: id }))).textContent = s.name.split(' ')[0];
     const [arms, armNow] = group('Arm', Object.values(ARMS).map((a) => a.name)); chosen.arm = armNow; arms.parentElement.classList.add('w3-size');
     for (const [id, a] of Object.entries(ARMS)) (swatches.arm[id] = press(arms, `Arm: ${a.name}`, `${a.name} arm`, () => ask.look({ arm: id }))).textContent = a.name;
     const [size, said] = group('Wrist size', []); said.append(note); note.setAttribute('role', 'status'); size.parentElement.classList.add('w3-size');
@@ -851,17 +876,18 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     for (const n of NAMES) { const here = n === stop; keys[n].setAttribute('aria-pressed', here ? 'true' : 'false'); }
     for (const k in swatches) Object.entries(swatches[k]).forEach(([id, b], i) => { const here = id === String(look[k]); b.setAttribute('aria-pressed', here ? 'true' : 'false'); chosen[k].children[i].classList.toggle('w3-not', !here); });
   }
-  /** Another arm, tone or band, remembered on this device as the size is. Returns whether anything changed. An arm that is not
+  /** Another scene, arm, tone or band, remembered on this device as the size is. Returns whether anything changed. An arm that is not
    *  here yet is put on by fetched(), once ready() has it. */
   function setLook(l) {
-    const was = look; look = lookOf(l, was); const skin = look.skin !== was.skin, other = look.arm !== was.arm;
-    if (!skin && !other && look.ring === was.ring) return false;
+    const was = look; look = { ...lookOf(l, was), scene: sceneOf(l, was.scene) }; const skin = look.skin !== was.skin, other = look.arm !== was.arm, scene_ = look.scene !== was.scene;
+    if (!skin && !other && !scene_ && look.ring === was.ring) return false;
     if (other) mm = sizeOf(look.arm);
     for (const k in KEEPS) try { localStorage.setItem(KEEPS[k], String(look[k])); } catch (e) { /* no storage */ }
+    if (scene_) { dusken(); moved = true; if (room) enterRoom(); }
     if (other) fetched();
     else if (arm && is === look.arm) {
       wearLook();
-      if (skin) { for (const k in maps) { maps[k].dispose(); delete maps[k]; } if (on) hang(); }   // the steel mirrors the arm
+      if (skin || scene_) { for (const k in maps) { maps[k].dispose(); delete maps[k]; } if (on) hang(); }   // the steel mirrors the arm
     }
     tell(); return true;
   }
@@ -943,7 +969,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     get on() { return on; }, get mm() { return mm; }, get stop() { return stop; }, get look() { return look; }, setLook, ready, fetched, views, mood, panel, choices, poseOf,
     /** Up: the arm, the room and the panel are there, and the watch is on the wrist. */
     open(group) {
-      if (!room) { room = makeRoom(); makeBackdrop(); }
+      if (!room) { enterRoom(); makeBackdrop(); }
       build();
       on = true; scene.add(arm, behind); panel.style.display = choices.style.display = 'flex';
       this.pose(stop, 1); if (group) fit(group);
@@ -967,7 +993,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       const s = STOPS[name], full = { tall: CLOSE.tall + (s.tall - CLOSE.tall) * out, wide: CLOSE.wide + (s.wide - CLOSE.wide) * out };
       tall = lens0[0] + (full.tall - lens0[0]) * k; wide = lens0[1] + (full.wide - lens0[1]) * k;
       if (k >= 0.5) heldAs = name;
-      room.pose(pose); mood.dir.set(...EVENING.dir).normalize().applyQuaternion(pose);
+      room.pose(pose); mood.dir.set(...SCENES[look.scene].evening.dir).normalize().applyQuaternion(pose);
       if (dressed) hang();
     },
     /** The hour: 0 day to 1 dusk. */
@@ -1001,7 +1027,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
     },
     dispose() {
       this.close(); panel.remove(); choices.remove(); dark.dispose(); drop();
-      if (room) { room.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
+      if (room) { for (const r of Object.values(rooms)) r.dispose(); sharp.dispose(); blurred.dispose(); behind.geometry.dispose(); behind.material.dispose(); soften.dispose(); }
     },
   };
 }
