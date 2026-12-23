@@ -1,5 +1,14 @@
 [
  {
+  "id": 216,
+  "date": "2026-12-23",
+  "title": "3D watches open faster on slower graphics hardware",
+  "notes": [
+   "On laptops or devices with slow graphics hardware, the 3D viewer now measures its reflection-map speed once, remembers the result for a week, and uses 256 px reflection maps instead of 512 px when blurring them is slow — cutting software-rendered load times by roughly a fifth to a quarter.",
+   "Devices with fast graphics keep the full 512 px reflection maps with no visual change."
+  ]
+ },
+ {
   "id": 218,
   "date": "2026-12-23",
   "title": "Changing Datejust and Explorer versions no longer freezes WebKit",

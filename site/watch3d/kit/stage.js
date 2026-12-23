@@ -6,7 +6,7 @@
 // options take the place of the page-address parameters, and the loop can be stopped and the whole thing disposed.
 import * as THREE from '../vendor/three.module.js';
 import { OrbitControls } from '../vendor/OrbitControls.js';
-import { makeEnvironment } from './env.js';
+import { makeEnvironment, roomFor } from './env.js';
 import { bring, join } from './load.js';
 import { makeMaterials, prepareBrush } from './materials.js';
 import { makeNight } from './night.js';
@@ -583,14 +583,15 @@ export async function mount(container, options = {}) {
     // The display case (kit/display.js): small hard lamps in a dark room, so facets flash. It is the light by day, unless
     // the stage was asked for the classic one, the studio; then it is never on and changes nothing.
     const classic = options.light === 'classic';
-    const display = makeDisplay({ renderer, scene, room: quality.room });
+    const room = roomFor(renderer, quality);
+    const display = makeDisplay({ renderer, scene, room });
     let wrist = null, worn = false, wristAsked = 0, lookAsked = options.wristLook;   // kit/wrist.js once fetched; whether the watch is on the wrist
     let studio = 1;   // the strength of the room's light by day, for the case (the scene's own is dimmed at night)
     undo.push(() => { night.adopt(null); display.dispose(); scene.environment = dayMap; });
     // The studio's reflections, drawn when they are first asked for: the display case has its own, and most visits never leave it.
     let dayMap = null;
     function dayRoom() {
-      if (!dayMap) shared.add(dayMap = makeEnvironment(renderer, quality.room));
+      if (!dayMap) shared.add(dayMap = makeEnvironment(renderer, room));
       return dayMap;
     }
     function light(a) {
