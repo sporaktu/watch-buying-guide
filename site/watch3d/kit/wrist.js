@@ -956,7 +956,7 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
   /** Puts the chosen arm on the watch that is worn, if what it needs is here. */
   function fetched() {
     if (!on || (ARMS[look.arm].file && !woman)) return;
-    if (is === look.arm) { const as = sleeve && sleeve.as; clothe(); if (sleeve && sleeve.as !== as) hang(); return; }
+    if (is === look.arm) { const as = sleeve && sleeve.as; clothe(); if ((sleeve && sleeve.as) !== as) hang(); return; }
     build(); scene.add(arm); girth();
     if (worn) fit(worn);
     clothe();
@@ -1102,14 +1102,15 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
         const y = over ? y0 : p.y, z_ = over ? z0 : z, s = need / (Math.hypot(y, z_) || 1); p.y = y * s; p.z = arm.position.z + z_ * s;
       }
       const k = arm.scale.x, C = sleeve && sleeve.cut;
-      if (C && p.x < C.from && p.x > -240 * k) {       // nor inside a sleeve
-        const y = p.y, z = p.z - arm.position.z, far = Math.hypot(y, z) || 1, least = C.wrap(p.x, Math.atan2(y, z)) + 14; if (far < least) { p.y = y * least / far; p.z = arm.position.z + z * least / far; }
+      if (C && p.x < C.from + 14 && p.x > -240 * k) {       // nor inside a sleeve
+        const y = p.y, z = p.z - arm.position.z, far = Math.hypot(y, z) || 1, least = C.wrap(Math.min(p.x, C.from), Math.atan2(y, z)) + 14; if (far < least) { p.y = y * least / far; p.z = arm.position.z + z * least / far; }
       }
-      for (let i = 1; i < made.UPPER.length; i++) {       // the elbow and the upper arm, a length at a time
+      const clear = () => { for (let i = 1; i < made.UPPER.length; i++) {       // the elbow and the upper arm, a length at a time
         const a = made.UPPER[i - 1], b = made.UPPER[i]; limb.start.set(a[0], a[1], a[2]).multiplyScalar(k).add(arm.position); limb.end.set(b[0], b[1], b[2]).multiplyScalar(k).add(arm.position);
-        const t = limb.closestPointToPointParameter(p, true), room_ = (a[3] + (b[3] - a[3]) * t) * k + 16 + (C && (a[0] + b[0]) / 2 * k < C.from ? 34 : 0); limb.at(t, v); const far = p.distanceTo(v);
+        const t = limb.closestPointToPointParameter(p, true), room_ = (a[3] + (b[3] - a[3]) * t) * k + 16 + (C && (a[0] + b[0]) / 2 * k < C.from ? (b[0] < -285 ? 62 : 34) : 0); limb.at(t, v); const far = p.distanceTo(v);
         if (far < room_) p.sub(v).multiplyScalar(room_ / (far || 1)).add(v);
-      }
+      } };
+      clear();
       stump.center.set(...made.STUMP.at).multiplyScalar(k).add(arm.position); stump.radius = Math.max(made.STUMP.r, C ? C.end + 2 : 0) * k;
       camera.lookAt(target);   // it may have been moved
       if (!inSight()) return;
@@ -1118,6 +1119,8 @@ export function makeWrist({ renderer, scene, camera, container, ask, look: asked
       let lo = Math.acos(way.x / d), hi = lo; do { lo = hi; hi += 3 * D; } while (hi < Math.PI && turn(hi));
       for (let i = 0; i < 9; i++) { const m = (lo + hi) / 2; if (turn(m)) lo = m; else hi = m; }
       turn(hi);
+      // A sleeve is wider than the arm: the turn may have brought the camera to it, or its end may show even from right behind. Then it comes nearer.
+      if (C) { clear(); camera.lookAt(target); for (let i = 0; i < 40 && p.distanceTo(target) > 90 && inSight(); i++) { p.sub(target).multiplyScalar(0.95).add(target); clear(); camera.lookAt(target); } }
     },
     get report() {
       return { mm, ...look, top: held && +held.top.toFixed(2), width: held && +(2 * held.section.a).toFixed(2), short: held && +held.short.toFixed(1), how: held && held.how, links: held && held.links, pitch: held && +held.pitch.toFixed(2), drawn: held && +held.drawn.toFixed(3), loose: held && +held.loose.toFixed(1), slid: held && +held.slid.toFixed(1),

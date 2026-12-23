@@ -102,7 +102,7 @@ export function makeTailor(arm) {
       const at = heights(T), xs = sweepRows(X0, rows, to), slide = T.from - X0;
       net(xs.length, angles, (i, t) => {
         const X = xs[i], w = 1 - ease(0, 170, X0 - X), [h, deep] = at(X + slide * w, t), mm = (X0 - X) * k; let r = k * (skinAt(X, t) + h);
-        let open = clamp(1 + deep * 0.075 - 0.012 * max(0, -deep) ** 1.5, 0.35, 1.06);
+        let open = min(1.06, 1 + deep * 0.075); if (open < 1) open = 0.62 + 0.38 * exp((open - 1) / 0.38);      // never black: light comes through cloth
         if (start) { const e = ease(0, 14, mm); r = start(X * k, t) * (1 - e) + r * e; open *= 0.55 + 0.45 * ease(0, 7, mm); }
         if (least) { const m = least(X * k, t); if (r < m + 2) { const e = clamp((m + 2 - r) / 4, 0, 1); r = max(r, m) + e * 0.6; } }
         put(X, t, max(r, k * skinAt(X, t) + 1.3) + off); return [mm + (start ? 0 : 0), open, part];
