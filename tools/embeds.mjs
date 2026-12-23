@@ -2,9 +2,11 @@
 // Generates static share pages and Open Graph / Discord preview images, and verifies them in CI.
 //
 // Outputs (all committed under site/):
-//   site/index.html, site/<page>/index.html   the pages written by hand (js/pages.js lists them): only their share tags,
-//                                  between <!-- og:start --> and <!-- og:end -->, and their links to each other, between
-//                                  <!-- nav:start --> and <!-- nav:end -->
+//   site/index.html, site/<page>/index.html   the pages written by hand (js/pages.js lists them): only their share tags
+//                                  and canonical link, between <!-- og:start --> and <!-- og:end -->, and their links to
+//                                  each other, between <!-- nav:start --> and <!-- nav:end --> (plus the repo guide link
+//                                  in benchmarks/index.html, between <!-- repo:start --> and <!-- repo:end -->)
+//   site/404.html                  plain 404 page whose links use the base path from site/js/site.js
 //   site/map/index.html            the Brand map: brands/index.html with its own words, share tags and order (the map first)
 //   site/watch/<id>/index.html     a page for each 3D watch: a copy of site/index.html, which opens on that watch
 //   site/brand/<slug>/index.html   a page for every brand: a copy of brands/index.html with the map over the list
@@ -29,13 +31,14 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { withPage, run, sleep, UsageError, readPng, diffStats } from './watch3d-browser.mjs';
 import { PAGES } from '../site/js/pages.js';   // the site's own list
+import { SITE_URL, SITE_NAME, REPO_URL } from '../site/js/site.js';   // the one setting for the site's address
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = path.join(ROOT, 'site');
 const OG_DIR = path.join(SITE, 'og');
 const MANIFEST_PATH = path.join(OG_DIR, 'manifest.json');
-const SITE_URL = 'https://sporaktu.github.io/watch-buying-guide/';
-const SITE_NAME = "Gray's watch box";
+if (!/^https?:\/\/[^?#]+\/$/.test(SITE_URL)) throw new Error(`site/js/site.js: SITE_URL must be an http(s) URL ending in "/", got ${JSON.stringify(SITE_URL)}`);
+if (!/^https:\/\/[^?#]+\/$/.test(REPO_URL)) throw new Error(`site/js/site.js: REPO_URL must be an https URL ending in "/", got ${JSON.stringify(REPO_URL)}`);
 const CARD_W = 1200, CARD_H = 630;
 const CARD_VERSION = 'v1';
 
@@ -161,6 +164,7 @@ function loadData() {
 function ogTags({ title, description, url, imageRel, imageAlt, themeColor, type = 'website' }) {
   const imageUrl = SITE_URL + imageRel;
   return [
+    `<link rel="canonical" href="${esc(url)}">`,
     `<meta property="og:type" content="${esc(type)}">`,
     `<meta property="og:site_name" content="${esc(SITE_NAME)}">`,
     `<meta property="og:title" content="${esc(title)}">`,
@@ -233,6 +237,33 @@ const BRAND_NAMES = ['Seiko', 'Tudor', 'Sinn', 'Nomos', 'Oris', 'Hamilton', 'Ome
 const BENCH_LINE = 'AI models each build the same Rolex in 3D from the same brief. Turn the results round and compare them.';
 const BENCH_WATCH = 'oyster-perpetual-124300';
 
+function notFoundPageHtml() {
+  const basePath = new URL(SITE_URL).pathname;
+  const links = PAGES.map((p) => `<a href="${esc(basePath + p.path)}">${esc(p.label)}</a>`).join('');
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Page not found — ${esc(SITE_NAME)}</title>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<link rel="icon" href="${esc(basePath)}favicon.ico" sizes="48x48">
+<link rel="icon" href="${esc(basePath)}favicon.svg" type="image/svg+xml">
+<style>body{margin:0;padding:2rem 1.25rem;background:#e7e7e2;color:#18181a;font:16px/1.55 system-ui,-apple-system,sans-serif}main{max-width:36rem;margin:10vh auto;padding:1.75rem 2rem;background:#fbfbf8;border:1.5px solid #18181a}p.kicker{margin:0 0 .5rem;font-size:.82rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#24408e}h1{margin:0 0 .75rem;font-size:1.75rem;font-weight:500;letter-spacing:-.02em}p{margin:0 0 1.25rem;color:#5d5d59}nav{display:flex;flex-wrap:wrap;gap:.5rem .9rem;padding-top:1rem;border-top:1px solid #d5d5cd}a{color:#24408e;text-decoration:none;font-weight:500}a:hover{text-decoration:underline}</style>
+</head>
+<body>
+<main>
+  <p class="kicker">${esc(SITE_NAME)}</p>
+  <h1>Page not found</h1>
+  <p>There is nothing at this address. Choose a page below to get back to the guide.</p>
+  <nav aria-label="Pages">${links}</nav>
+</main>
+</body>
+</html>
+`;
+}
+
 function buildPages(data) {
   const { watches, brands } = data;
   const files = new Map(); // relative to SITE -> html string
@@ -249,11 +280,15 @@ function buildPages(data) {
     let html = readFileSync(path.join(SITE, file), 'utf8');
     html = between(html, 'og', `<!-- og:start -->\n${ogTags({ ...tags, url: SITE_URL + rel, imageRel: `og/${rel ? rel.slice(0, -1) : 'home'}.webp`, themeColor: '#24408e' })}\n<!-- og:end -->`, file);
     html = between(html, 'nav', navBlock(id, up), file);
+    if (id === 'benchmarks') {
+      html = between(html, 'repo', `<!-- repo:start --><a href="${esc(REPO_URL)}blob/main/docs/watch3d-benchmark.md">benchmark’s own guide</a><!-- repo:end -->`, file);
+    }
     files.set(file, html);
     return html;
   };
   const indexNext = own('home'), brandsPage = own('brands');
   for (const id of ['guide', 'picks', 'lab', 'benchmarks']) own(id);
+  files.set('404.html', notFoundPageHtml());
 
   // The Brand map and each brand's page are brands/index.html again, with the notes on the ratings after the list, so the map
   // comes first. js/sections.js draws the map alone, the list alone or both, by data-page.
@@ -818,7 +853,7 @@ run(async () => {
       console.error(`embeds check failed (${problems.length} problem${problems.length === 1 ? '' : 's'}). Run: node tools/embeds.mjs (or --watches for 3D watch renders)`);
       return 1;
     }
-    console.log(`embeds check ok: ${counts.watches} watches, ${counts.brands} brands (${counts.brandWatch} 3D watch, ${counts.brandPick} pick photo, ${counts.brandCard} card), map, benchmarks, and home page`);
+    console.log(`embeds check ok: ${counts.watches} watches, ${counts.brands} brands (${counts.brandWatch} 3D watch, ${counts.brandPick} pick photo, ${counts.brandCard} card), map, benchmarks, 404, and home page (${SITE_URL})`);
     return 0;
   }
 

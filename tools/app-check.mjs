@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Checks the installable app: the manifest, its icons, and the service worker (site/sw.js) across deploys and offline.
 //
-//   node tools/app-check.mjs [--port N]      (default port 8790; it runs its own server there)
+//   node tools/app-check.mjs [--port N] [--base /path/]      (default port 8790, base /; it runs its own server there)
 //
 // It makes three copies of site/, stamped as versions check-1, check-2 and check-3 with tools/stamp.mjs, each with a
 // line added to js/main.js, js/picks.js and js/brands.js that writes the version into the page. It serves them in turn
@@ -29,9 +29,15 @@ const BIG = ['img']; // linked, not copied: stamp.mjs must never write to what i
 
 async function main() {
   const args = process.argv.slice(2);
-  let port = 8790;
-  if (args[0] === '--port') { port = Number(args[1]); args.splice(0, 2); }
-  if (args.length || !(port > 0)) throw new UsageError('usage: node tools/app-check.mjs [--port N]');
+  let port = 8790, basePath = '/';
+  while (args[0] && args[0].startsWith('--')) {
+    if (args[0] === '--port') { port = Number(args[1]); args.splice(0, 2); }
+    else if (args[0] === '--base') { basePath = args[1]; args.splice(0, 2); }
+    else throw new UsageError(`unknown option ${args[0]}`);
+  }
+  if (!basePath.startsWith('/')) basePath = '/' + basePath;
+  if (!basePath.endsWith('/')) basePath += '/';
+  if (args.length || !(port > 0)) throw new UsageError('usage: node tools/app-check.mjs [--port N] [--base /path/]');
 
   const tmp = mkdtempSync(path.join(os.tmpdir(), 'app-check-'));
   let server = null;
@@ -54,7 +60,7 @@ async function main() {
 
     const serve = async (v) => {
       await stop();
-      server = spawn(process.execPath, [path.join(TOOLS, 'serve.mjs'), '--max-age', '600', dirs[v], String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
+      server = spawn(process.execPath, [path.join(TOOLS, 'serve.mjs'), '--max-age', '600', '--base', basePath, dirs[v], String(port)], { stdio: ['ignore', 'pipe', 'inherit'] });
       await new Promise((resolve, reject) => {
         server.stdout.on('data', (b) => { if (String(b).includes('serving')) resolve(); });
         server.on('exit', (c) => reject(new Error(`the server stopped (${c}); is port ${port} free?`)));
@@ -68,7 +74,7 @@ async function main() {
       s.kill(); await gone;
     };
 
-    const base = `http://127.0.0.1:${port}/`, url = `${base}?dial=1&gl=0`;
+    const base = `http://127.0.0.1:${port}${basePath}`, url = `${base}?dial=1&gl=0`;
     // Each page, and what is on it once it has drawn.
     const DRAWN = {
       '?dial=1&gl=0': '#dial canvas', 'how-to-buy/': '#guide h3', 'picks/': '#picks .card', 'try-them-out/': '#labStage svg', 'brands/': '#rows .row[data-b]', 'map/': '#mapPlot svg',

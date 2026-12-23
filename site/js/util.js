@@ -9,7 +9,7 @@ export function quietFocus(el){
 }
 // Which page this is: an id in pages.js, or 'brand' for a brand's own page. A watch's page is 'home'.
 export const PAGE = document.documentElement.dataset.page || 'home';
-// Site base path (e.g. "/" locally or "/watch-buying-guide/" on GitHub Pages), captured by go.js before any history change.
+// Site base path (e.g. "/" locally or on a custom domain, or "/<repo>/" on GitHub Pages), captured by go.js before any history change.
 export const SITE_BASE = window.WBM_BASE || new URL((document.documentElement.dataset.root || '') || './', location.href).pathname;
 // URL slug for a brand share page (matches tools/embeds.mjs).
 export const brandSlug = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()

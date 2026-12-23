@@ -71,7 +71,8 @@ function shellFiles(PAGES, bad) {
   // Everything the pages themselves ask for must be in the list, or a page would open offline without it.
   for (const page of pages) {
     const html = readFileSync(path.join(site, page), 'utf8');
-    for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"/g)) {
+    for (const [tag, url] of html.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^"#?]+)"[^>]*>/g)) {
+      if (/^<link\b[^>]*\brel="canonical"/i.test(tag)) continue;
       if (!files.includes(path.posix.join(path.posix.dirname(page), url))) bad(`shell: ${page} loads ${url}, which shell.json doesn't list`);
     }
   }
@@ -243,9 +244,14 @@ export async function build({ check = false } = {}) {
   const text = Object.fromEntries(SOURCES.map((n) => [n, read(n)]));
   const D = Object.fromEntries(SOURCES.map((n) => [n, JSON.parse(text[n])]));
   const mod = (f) => import(pathToFileURL(path.join(repo, 'site', 'js', ...f.split('/'))).href);
-  const [{ LAB }, { tagPick }, { PAGES, pathOf }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js')]);
+  const [{ LAB }, { tagPick }, { PAGES, pathOf }, { SITE_URL, SITE_NAME, REPO_URL }] = await Promise.all([mod('data/labs.js'), mod('tags.js'), mod('pages.js'), mod('site.js')]);
   const problems = [];
   const bad = (msg) => problems.push(msg);
+
+  // ---- The site's address (site/js/site.js)
+  if (!/^https:\/\/[^?#]+\/$/.test(SITE_URL || '')) bad(`site/js/site.js: SITE_URL must be an https URL ending in "/", got ${JSON.stringify(SITE_URL)}`);
+  if (!/^https:\/\/[^?#]+\/$/.test(REPO_URL || '')) bad(`site/js/site.js: REPO_URL must be an https URL ending in "/", got ${JSON.stringify(REPO_URL)}`);
+  if (!SITE_NAME || typeof SITE_NAME !== 'string') bad('site/js/site.js: SITE_NAME is missing');
 
   // ---- The brands
   const B = D.brands, rows = B.tiers.flatMap((t) => t.rows), names = new Set();

@@ -34,6 +34,7 @@
   "js/picks.js",
   "js/room.js",
   "js/sections.js",
+  "js/site.js",
   "js/tags.js",
   "js/util.js",
   "js/watch-list.js",
