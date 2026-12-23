@@ -11,6 +11,41 @@
   ]
  },
  {
+  "id": 186,
+  "date": "2026-12-22",
+  "title": "3D watches stay on your device when the site is updated",
+  "notes": [
+   "After an update, only the 3D files that changed are downloaded again.",
+   "A watch you have opened before also opens offline after an update."
+  ]
+ },
+ {
+  "id": 190,
+  "date": "2026-12-22",
+  "title": "Pages appear sooner on a slow connection",
+  "notes": [
+   "The page no longer waits for its font before showing anything."
+  ]
+ },
+ {
+  "id": 179,
+  "date": "2026-12-22",
+  "title": "The 3D watch starts sooner on slower devices",
+  "notes": [
+   "The 3D library is a smaller download.",
+   "The page stays usable while the graphics card gets ready for a watch.",
+   "The flat drawing behind a watch's still is made only when the still is missing."
+  ]
+ },
+ {
+  "id": 177,
+  "date": "2026-12-22",
+  "title": "Watches with blurred engraving load faster",
+  "notes": [
+   "The 3D watch now blurs only the part of a texture it is drawing. The Farer Resolute gains the most."
+  ]
+ },
+ {
   "id": 188,
   "date": "2026-12-22",
   "title": "The Tudor Black Bay 58 GMT comes on all three of its bands",

@@ -13,6 +13,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { DEG, arc, bevelPlate, merge, xform } from '../../kit/geo.js';
 import { arcLetters } from '../../kit/type.js';
+import { soft } from '../../kit/soft.js';
 import { D, lugUnder, lugOuterX } from './dims.js';
 
 // ------------------------------------------------------------------------------------------- own figures
@@ -308,7 +309,7 @@ function buildFace(report) {
 function paint(size, fieldStyle, inkStyle, blur) {
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  const x = c.getContext('2d', { willReadFrequently: true });   // drawn on the CPU: a GPU canvas came back blank here before
+  const x = soft(c.getContext('2d', { willReadFrequently: true }));   // drawn on the CPU: a GPU canvas came back blank here before
   x.fillStyle = fieldStyle;
   x.fillRect(0, 0, size, size);
   const k = size / (2 * TEX_HALF);

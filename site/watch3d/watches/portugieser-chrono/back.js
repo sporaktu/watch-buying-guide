@@ -5,6 +5,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, gridGeo, lathe, arc, bevelPlate, merge, xform, rng } from '../../kit/geo.js';
 import { arcLetters, onCircle, polar } from '../../kit/type.js';
+import { soft } from '../../kit/soft.js';
 import { D } from './dims.js';
 import { texture, mmCanvas } from './engrave.js';
 import { buildMovement, PLATE_Z } from './movement.js';
@@ -74,7 +75,7 @@ function ringTextures(aniso) {
   paintRing(colour.x, '#34373c');
   const depth = mmCanvas(2048, RING_HALF);
   depth.x.fillStyle = '#ffffff'; depth.x.fillRect(-RING_HALF, -RING_HALF, 2 * RING_HALF, 2 * RING_HALF);
-  depth.x.filter = 'blur(1px)';
+  soft(depth.x).filter = 'blur(1px)';
   paintRing(depth.x, '#000000');
   return { map: texture(colour.c, true, aniso), bump: texture(depth.c, false, aniso) };
 }
