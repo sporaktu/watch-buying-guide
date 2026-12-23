@@ -66,8 +66,9 @@ let made = 0;   // for ids no other picker on the page has
  *        worn: the reference the watch wears now, to go back to when a change came to nothing
  *        onClose: the reader pressed the close button or Escape
  *        priceOf: what a reference costs, in a few words ('' while that is not known), to stand after it
- * @returns {{ el: HTMLElement, show(options, ref): void, focus(): void, priced(): void }}  show draws the options with ref
- *        chosen; priced asks for the price again, once prices are there
+ * @returns {{ el: HTMLElement, foot: HTMLElement, show(options, ref): void, focus(): void, priced(): void }}  show draws the options with ref
+ *        chosen; priced asks for the price again, once prices are there;
+ *        foot is the reference, its price and description, which the owner may put elsewhere
  */
 export function makePicker({ onPick, worn, onClose, priceOf }) {
   const make = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids); return e; };
@@ -80,7 +81,8 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
   close.addEventListener('click', () => onClose());
   const body = make('div', 'wo-body');
   const ref = make('p', 'wo-ref'), name = make('p', 'wo-name'), moved = make('p', 'wo-moved');
-  const el = make('div', 'watch-opts', make('div', 'wo-head', make('p', '', 'Configure', count), close), body, make('div', 'wo-foot', ref, name, moved));
+  const foot = make('div', 'wo-foot', ref, name, moved);
+  const el = make('div', 'watch-opts', make('div', 'wo-head', make('p', '', 'Configure', count), close), body, foot);
   el.setAttribute('role', 'group');
   el.setAttribute('aria-label', 'Configure the watch');
   el.hidden = true;
@@ -182,7 +184,7 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
       tell(row, here);
     }
     priced();
-    name.textContent = capital(fullName(options, at));
+    foot.title = name.textContent = capital(fullName(options, at));
     below();
   }
 
@@ -193,6 +195,8 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
     if (cost) ref.append(make('span', 'wo-price', cost));
   }
 
+  const busy = (on) => { for (const e of [el, foot]) if (on) e.setAttribute('aria-busy', 'true'); else e.removeAttribute('aria-busy'); };
+
   function press(axis, value) {
     const from = at, to = options.choose(from, axis, value);
     if (to === from) return;
@@ -200,10 +204,10 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
     moved.textContent = movedShort(options, from, to, axis);
     paint();
     const mine = ++asks, sold = options;
-    el.setAttribute('aria-busy', 'true');
+    busy(true);
     const settle = (done) => {
       if (mine !== asks) return;   // a later press is on its way
-      el.removeAttribute('aria-busy');
+      busy(false);
       if (!done && sold === options) show(options, worn());
     };
     onPick(to.ref, shownWords(options, from, to, axis)).then(settle, (err) => { settle(false); throw err; });
@@ -230,10 +234,10 @@ export function makePicker({ onPick, worn, onClose, priceOf }) {
     if (to === at) return;
     at = to;
     asks++;   // a press still on its way was for another state of the watch
-    el.removeAttribute('aria-busy');
+    busy(false);
     moved.textContent = '';
     paint();
   }
 
-  return { el, show, priced, focus: () => { const b = rows.length && chosen(rows[0]); if (b) b.focus({ preventScroll: true }); } };
+  return { el, foot, show, priced, focus: () => { const b = rows.length && chosen(rows[0]); if (b) b.focus({ preventScroll: true }); } };
 }
