@@ -6,6 +6,9 @@ import { TAU, lathe, bevelPlate, roundPoly, insetPoly, merge, xform } from '../.
 import { DEG, polar, letters, arcLetters, onCircle } from '../../kit/type.js';
 import { D } from './dims.js';
 import { coronetShapes, drawCoronet } from './coronet.js';
+import { twin } from '../../families/datejust/finish.js';
+import { METALS, crownSide } from './models.js';
+import { DATE_SEEN, GREEN, dateBevel, dateBevelHole, dateFrame, dateFrameHole, paintTigerIron, tigerIronMaterial, tigerIronSurface } from './stone.js';
 
 // One canvas carries the dial and, outside it, the rehaut's engraving as seen from the front. The rehaut reads the
 // canvas GUARD further out than it stands, so the black of the dial and the white of the steel never bleed together.
@@ -137,10 +140,11 @@ const ENGRAVE_R = (D.dialR + D.rehautR) / 2 + GUARD;
 /**
  * Paint the dial and the rehaut's engraving. `pal` supplies the paints, so the same drawing gives the colour
  * texture and, with another palette, the surface texture (print can then never drift from its finish).
+ * pal.master: another paint for GMT-MASTER II. pal.crest: the coronet is printed, not applied. pal.stone(x): paints a stone instead of lacquer.
  */
 function paintDial(x, pal) {
   x.fillStyle = pal.steel; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
-  disc(x, BLACK_R, pal.lacquer);
+  if (pal.stone) pal.stone(x); else disc(x, BLACK_R, pal.lacquer);
 
   // minute track: 60 marks, bolder at the hours; those beside SWISS MADE stop short, and 30 gives way to the coronet
   x.strokeStyle = pal.print;
@@ -153,10 +157,13 @@ function paintDial(x, pal) {
   x.fillStyle = pal.print;
   wordmark(x, 0, 3.7, 0.9, 6.6);
   line(x, 'OYSTER PERPETUAL DATE', 0, 2.55, 0.55, 8.6);
+  if (pal.crest) drawCoronet(x, 0, 5.6, 1.75);
   // GMT-MASTER II, 6.9 wide in all: the numeral is two stems between a head and a foot bar
+  if (pal.master) x.fillStyle = pal.master;
   line(x, 'GMT-MASTER', -0.52, -4.6, 0.62, 5.86);
   box(x, 2.8, -4.6 - 0.31, 3.45, -4.6 - 0.31 + 0.075); box(x, 2.8, -4.6 + 0.31 - 0.075, 3.45, -4.6 + 0.31);
   box(x, 2.93, -4.6 - 0.31, 3.04, -4.6 + 0.31); box(x, 3.21, -4.6 - 0.31, 3.32, -4.6 + 0.31);
+  if (pal.master) x.fillStyle = pal.print;
   line(x, 'SUPERLATIVE CHRONOMETER', 0, -5.65, 0.5, 8.6);
   line(x, 'OFFICIALLY CERTIFIED', 0, -6.45, 0.5, 6.5);
   arcLetters(x, 'SWISS', SWISS_R, 187.4, SWISS_CAP, { weight: 500, inward: true, fit: 1.72 });
@@ -175,6 +182,14 @@ function paintDial(x, pal) {
 }
 
 const COLOUR = { lacquer: '#040405', print: '#f3f3ee', steel: '#ffffff', engrave: '#7c7e83' };
+// GMT-MASTER II in the colour of the 24-hour hand: green with the grey bezel in steel, in the gold's colour on the two-tone and gold
+// watches with a black dial. [R] Rolex's bare dials.
+const MASTER = { 'steel grnr': '#0f7a3d', everose: '#e5b39c', yellow: '#dcbd79' };
+function paletteOf(model) {
+  const master = model.dial !== 'black' ? null : model.material === 'steel' ? MASTER[`steel ${model.bezel}`] : MASTER[METALS[model.material].gold];
+  // Rolex prints the coronet. The first version built has it applied in metal, and stays as it was built.
+  return { ...COLOUR, ...(model.dial === 'green' && { lacquer: GREEN.lacquer }), master: master || null, crest: model.bezel !== 'blro' };
+}
 // Red is height (the engraving is sunk), green is roughness.
 const SURFACE = { lacquer: 'rgb(255,20,0)', print: 'rgb(255,140,0)', steel: 'rgb(255,14,0)', engrave: 'rgb(0,135,0)' };
 
@@ -265,10 +280,11 @@ function collar(a, za, b, zb) {
   return g;
 }
 
-function dateWindow(aniso) {
+/** seen: the opening { x, w, h }, as it is seen through the lens. */
+function dateWindow(aniso, seen) {
   const g = new THREE.Group();
   g.name = 'date';
-  const pad = 0.3, w = DATE.w + 2 * pad, h = DATE.h + 2 * pad;
+  const pad = 0.3, w = seen.w + 2 * pad, h = seen.h + 2 * pad;
   const c = document.createElement('canvas');
   c.width = 512; c.height = Math.round(512 * h / w);
   const x = c.getContext('2d', { willReadFrequently: true }), k = c.width / w;
@@ -282,8 +298,8 @@ function dateWindow(aniso) {
       gr.addColorStop(0, `rgba(20,22,28,${a})`); gr.addColorStop(1, 'rgba(20,22,28,0)');
       x.fillStyle = gr; x.fillRect(-w / 2, -h / 2, w, h);
     };
-    shade(0, DATE.h / 2 + 0.05, 0, DATE.h / 2 - 0.4, 0.3);
-    shade(-DATE.w / 2 - 0.05, 0, -DATE.w / 2 + 0.3, 0, 0.16);
+    shade(0, seen.h / 2 + 0.05, 0, seen.h / 2 - 0.4, 0.3);
+    shade(-seen.w / 2 - 0.05, 0, -seen.w / 2 + 0.3, 0, 0.16);
     // bold round black figures: Jost, semi-bold, a little narrowed to the real ones' width
     x.fillStyle = '#0b0c0e';
     x.save();
@@ -294,7 +310,7 @@ function dateWindow(aniso) {
   };
   const disc = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map, roughness: 0.62, metalness: 0 }));
   disc.name = 'date disc';
-  disc.position.set(DATE.x, 0, D.dialZ - DATE.drop);
+  disc.position.set(seen.x, 0, D.dialZ - DATE.drop);
   disc.receiveShadow = true;
   g.add(disc);
   return { group: g, draw };
@@ -318,7 +334,8 @@ function dotMarker() {
   return { metal, lume };
 }
 
-function furniture(M) {
+/** side: the bar that is not at 6 stands across from the date. applied: the coronet is one of them, in metal. */
+function furniture(M, side, applied) {
   const metal = [], lume = [];
   const { metal: H, top: T } = MARKER;
   const plate = (outline, rim, round) => {
@@ -331,22 +348,22 @@ function furniture(M) {
   // (rounding the point shortens it, so the outline is drawn that much longer)
   const sharp = 0.12 * (Math.hypot(t.half, t.top - t.apex) / t.half - 1);
   lume.push(plate([[-t.half, t.top], [0, t.apex - sharp], [t.half, t.top]], t.rim, 0.12));
-  // bars at 6 and 9
+  // bars at 6 and at 9, or at 3 where the date is at 9
   const b = MARKER.bar;
-  for (const hour of [6, 9]) {
+  for (const hour of [6, side > 0 ? 9 : 3]) {
     const before = metal.length;
     const l = plate([[-b.half, b.r0], [b.half, b.r0], [b.half, b.r1], [-b.half, b.r1]], b.rim, 0.12);
     lume.push(xform(l, { rz: -hour * 30 * DEG }));
     xform(metal[before], { rz: -hour * 30 * DEG });
   }
-  // dots at the other hours; nothing at 3, where the date is
+  // dots at the other hours; nothing where the date is
   for (const hour of [1, 2, 4, 5, 7, 8, 10, 11]) {
     const d = dotMarker(), at = polar(MARKER.dotAt, hour * 30);
     metal.push(flat(xform(d.metal, { t: [at[0], at[1], 0] })));
     lume.push(flat(xform(d.lume, { t: [at[0], at[1], 0] })));
   }
   // the coronet above the wordmark, applied metal
-  for (const shape of coronetShapes(1.75, 0, 5.6, 18)) metal.push(bevelPlate(shape, -0.02, 0.2, 0.018, { drop: 0.03 }));
+  if (applied) for (const shape of coronetShapes(1.75, 0, 5.6, 18)) metal.push(bevelPlate(shape, -0.02, 0.2, 0.018, { drop: 0.03 }));
 
   const g = new THREE.Group();
   g.name = 'applied markers';
@@ -354,7 +371,7 @@ function furniture(M) {
   const white = M.lume.clone();
   white.color.set(LUME);
   const a = new THREE.Mesh(merge(metal), M.rhodium), l = new THREE.Mesh(merge(lume), white);
-  a.name = 'marker surrounds and coronet'; l.name = 'marker lume';
+  a.name = applied ? 'marker surrounds and coronet' : 'marker surrounds'; l.name = 'marker lume';
   a.castShadow = true; a.receiveShadow = true; l.receiveShadow = true;
   g.add(a, l);
   return g;
@@ -362,7 +379,9 @@ function furniture(M) {
 
 // ---------------------------------------------------------------------------------------------
 
-export function buildDial({ M, renderer, report }) {
+/** The case's metal (M) is the rehaut's; the markers are in the second one (G), white gold on a steel watch. */
+export function buildDial({ M, G = M, renderer, report, model }) {
+  const side = crownSide(model), pal = paletteOf(model);
   const group = new THREE.Group();
   group.name = 'dial';
   const size = Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -370,9 +389,10 @@ export function buildDial({ M, renderer, report }) {
   if (document.fonts && !document.fonts.check('500 40px Jost')) report.warnings.push('dial: Jost is not loaded, the lettering fell back to another face');
 
   const colour = softCanvas(size, HALF);
-  paintDial(colour.x, COLOUR);
+  const slab = METALS[model.material].gold, stone = model.dial === 'tiger';   // each gold has its own slab of tiger iron
+  paintDial(colour.x, stone ? { ...pal, stone: (x) => paintTigerIron(x, BLACK_R, slab) } : pal);
   const surface = softCanvas(size / 2, HALF);
-  paintDial(surface.x, SURFACE);
+  paintDial(surface.x, { ...SURFACE, crest: pal.crest, ...(stone && { stone: (x) => tigerIronSurface(x, BLACK_R, slab) }) });
   const map = canvasTexture(colour.c, { aniso });
   const probe = colour.x.getImageData(size / 2, Math.round(size / 2 - 3.7 * colour.k), Math.round(3.3 * colour.k), 1).data;
   let lit = 0;
@@ -380,9 +400,9 @@ export function buildDial({ M, renderer, report }) {
   if (lit < 200) report.warnings.push('dial: the print did not reach the canvas (the wordmark reads black)');
   const surf = canvasTexture(surface.c, { srgb: false, aniso });
 
-  // plate: gloss black lacquer, cut away for the date
-  const outer = roundPoly(rectAt(DATE.x, 0, DATE.w + 2 * DATE.lip, DATE.h + 2 * DATE.lip), DATE.round + DATE.lip, 5);
-  const inner = roundPoly(rectAt(DATE.x, 0, DATE.w, DATE.h), DATE.round, 5);
+  // plate: gloss lacquer or stone, cut away for the date, whose window has a gold frame on the stone and a broad bevel on the green
+  const green = model.dial === 'green', seen = stone ? DATE_SEEN.gold : green ? DATE_SEEN.green : { x: side * DATE.x, w: DATE.w, h: DATE.h };
+  const outer = stone ? dateFrameHole(seen) : green ? dateBevelHole(seen) : roundPoly(rectAt(seen.x, 0, seen.w + 2 * DATE.lip, seen.h + 2 * DATE.lip), DATE.round + DATE.lip, 5);
   const shape = new THREE.Shape();
   shape.absarc(0, 0, D.dialR + 0.15, 0, TAU, false);
   const hole = new THREE.Path();
@@ -392,8 +412,8 @@ export function buildDial({ M, renderer, report }) {
   // Two figures set on purpose, not real lacquer's. Face on it mirrors under 2% of the room (0.15 of what an index of
   // 2.0 gives) and reads black, where the true 4% read slate grey. At a glancing angle it stops at 15%, not a full
   // mirror: under a flat crystal the studio's overhead bank otherwise whites the whole dial out from 60 degrees down.
-  const lacquer = new THREE.MeshPhysicalMaterial({ map, roughnessMap: surf, roughness: 1, metalness: 0, ior: 2.0, specularIntensity: 0.15 });
-  lacquer.name = 'black lacquer and print';
+  const lacquer = stone ? tigerIronMaterial(map, surf) : new THREE.MeshPhysicalMaterial({ map, roughnessMap: surf, roughness: 1, metalness: 0, ior: 2.0, specularIntensity: 0.15 });
+  if (!stone) lacquer.name = green ? 'green ceramic and print' : 'black lacquer and print';
   const plate = new THREE.Mesh(dialUV(new THREE.ShapeGeometry(shape, 200)), lacquer);
   plate.name = 'dial plate';
   plate.position.z = D.dialZ;
@@ -401,23 +421,35 @@ export function buildDial({ M, renderer, report }) {
   group.add(plate);
 
   // date: a bevelled opening, its walls, and the white disc below
-  const edge = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.2, metalness: 0 });
-  edge.name = 'date window edge';
-  const lip = new THREE.Mesh(merge([
-    collar(outer, D.dialZ + 0.001, inner, D.dialZ - DATE.lipDrop),
-    collar(inner, D.dialZ - DATE.lipDrop, inner, D.dialZ - DATE.drop - 0.02),
-  ]), edge);
-  lip.name = 'date window bevel and walls';
-  lip.receiveShadow = true;
-  group.add(lip);
-  const date = dateWindow(aniso);
+  if (stone || green) {
+    const metal = stone ? G.lit : new THREE.MeshPhysicalMaterial({ color: GREEN.bevel, roughness: 0.18, metalness: 0 });
+    if (green) metal.name = 'date window bevel, green';
+    const rim = new THREE.Mesh(stone ? dateFrame(seen) : dateBevel(seen), metal);
+    rim.name = stone ? 'date window frame' : 'date window bevel and walls';
+    rim.position.z = D.dialZ;
+    rim.receiveShadow = true;
+    group.add(rim);
+  } else {
+    const inner = roundPoly(rectAt(seen.x, 0, seen.w, seen.h), DATE.round, 5);
+    const edge = new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.2, metalness: 0 });
+    edge.name = 'date window edge';
+    const lip = new THREE.Mesh(merge([
+      collar(outer, D.dialZ + 0.001, inner, D.dialZ - DATE.lipDrop),
+      collar(inner, D.dialZ - DATE.lipDrop, inner, D.dialZ - DATE.drop - 0.02),
+    ]), edge);
+    lip.name = 'date window bevel and walls';
+    lip.receiveShadow = true;
+    group.add(lip);
+  }
+  const date = dateWindow(aniso, seen);
   group.add(date.group);
 
   // rehaut: a bright polished cone, a touch bowed so its reflection turns across the width, engraved all round
-  const steel = M.polished.clone();
+  const steel = twin(M.polished);
   steel.name = 'rehaut';
   steel.map = map; steel.roughnessMap = surf; steel.roughness = 1; steel.bumpMap = surf; steel.bumpScale = 0.05;
-  steel.envMap = tentMap(renderer); steel.envMapIntensity = 1.25;
+  const tent = tentMap(renderer);
+  steel.envMap = tent; steel.envMapIntensity = 1.25;
   const r1 = D.rehautR, z1 = D.rehautZ, r0 = D.dialR, z0 = D.dialZ + 0.02;
   const len = Math.hypot(r1 - r0, z1 - z0), nr = -(z1 - z0) / len, nz = (r1 - r0) / len;
   const cone = [];
@@ -445,16 +477,16 @@ export function buildDial({ M, renderer, report }) {
   rehaut.receiveShadow = true;
   group.add(rehaut);
 
-  group.add(furniture(M));
+  group.add(furniture(G, side, !pal.crest));
 
   const pxPerMm = size / (2 * HALF);
   if (0.5 * pxPerMm < 20) report.warnings.push(`dial: 0.5 mm capitals get only ${(0.5 * pxPerMm).toFixed(0)} pixels`);
-  report.dial = { texture: size, pixelsPerMm: +pxPerMm.toFixed(1), smallCapsPixels: +(0.5 * pxPerMm).toFixed(0), date: null, dateSeenAt: DATE.x };
+  report.dial = { texture: size, pixelsPerMm: +pxPerMm.toFixed(1), smallCapsPixels: +(0.5 * pxPerMm).toFixed(0), date: null, dateSeenAt: seen.x };
 
   let day = 0;
   const tick = (now) => {
     const d = now.getDate();
     if (d !== day) { day = d; date.draw(d); report.dial.date = d; }
   };
-  return { group, tick };
+  return { group, tick, dispose: () => tent.dispose() };
 }

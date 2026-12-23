@@ -572,9 +572,25 @@
   ]
  },
  "gmt-master-ii": {
-  "state": "discontinued", "amount": 11300, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20251010133239/https://www.rolex.com/en-us/watches/gmt-master-ii/m126710blro-0001", "date": "2025-10-10", "year": 2025, "note": "That is Rolex’s price of October 2025, the last one found.",
+  "versions": {
+   "126710BLRO-0001": {"state": "discontinued", "amount": 12000, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260412125204/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-04-12", "year": 2026, "note": "That is Rolex’s US price on 12 April 2026, on the last saved list that has this watch. It is gone from the list of 7 November 2026."},
+   "126710BLRO-0002": {"state": "discontinued", "amount": 11800, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260412125204/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-04-12", "year": 2026, "note": "That is Rolex’s US price on 12 April 2026, on the last saved list that has this watch. It is gone from the list of 7 November 2026."},
+   "126710BLNR-0002": {"amount": 12000, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261205134442/https://www.rolex.com/en-us/watches/gmt-master-ii/m126710blnr-0002", "date": "2026-12-05"},
+   "126710BLNR-0003": {"amount": 11800, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126710BLNR_0003.html", "date": "2026-12-22"},
+   "126710GRNR-0003": {"amount": 12000, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126710GRNR_0003.html", "date": "2026-12-22"},
+   "126710GRNR-0004": {"amount": 11800, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126710GRNR_0004.html", "date": "2026-12-22"},
+   "126720VTNR-0002": {"amount": 12500, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126720VTNR_0002.html", "date": "2026-12-22"},
+   "126720VTNR-0001": {"amount": 12300, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126720VTNR_0001.html", "date": "2026-12-22"},
+   "126711CHNR-0002": {"amount": 20050, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126711CHNR_0002.html", "date": "2026-12-22"},
+   "126713GRNR-0001": {"amount": 20450, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126713GRNR_0001.html", "date": "2026-12-22"},
+   "126715CHNR-0001": {"amount": 53100, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261107231213/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-11-07"},
+   "126715CHNR-0002": {"amount": 57500, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126715CHNR_0002.html", "date": "2026-12-22"},
+   "126718GRNR-0001": {"amount": 50800, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126718GRNR_0001.html", "date": "2026-12-22"},
+   "126718GRNR-0002": {"amount": 55200, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261107231213/https://www.rolex.com/en-us/watches/gmt-master-ii/all-models", "date": "2026-11-07"},
+   "126729VTNR-0001": {"amount": 54700, "by": "dealer", "source": "Ben Bridge Jeweler", "url": "https://www.benbridge.com/rolex/watches/gmt-master-ii-M126729VTNR_0001.html", "date": "2026-12-22"}
+  },
   "market": [
-   {"grey": {"low": 30500, "high": 31875, "basis": "asking", "count": 2, "source": "DavidSW and Jomashop", "url": "https://davidsw.com/shop/watch/rolex/rolex-126710blro-gmt-master-ii-on-jubilee-new-old-stock-7/", "date": "2026-12-22"}, "used": {"low": 23995, "high": 27875, "basis": "asking", "count": 15, "source": "Bezel, Bob's Watches, SwissWatchExpo and DavidSW", "url": "https://shop.getbezel.com/watches/rolex/gmt-master-ii-%22pepsi%22-jubilee/ref-126710blro-0001/id-87", "date": "2026-12-22"}}
+   {"for": "the blue and red bezel on the Jubilee bracelet", "match": {"bezel": "blro", "bracelet": "jubilee"}, "grey": {"low": 30500, "high": 31875, "basis": "asking", "count": 2, "source": "DavidSW and Jomashop", "url": "https://davidsw.com/shop/watch/rolex/rolex-126710blro-gmt-master-ii-on-jubilee-new-old-stock-7/", "date": "2026-12-22"}, "used": {"low": 23995, "high": 27875, "basis": "asking", "count": 15, "source": "Bezel, Bob's Watches, SwissWatchExpo and DavidSW", "url": "https://shop.getbezel.com/watches/rolex/gmt-master-ii-%22pepsi%22-jubilee/ref-126710blro-0001/id-87", "date": "2026-12-22"}}
   ]
  },
  "gmt-master-ii-126720vtnr": {
