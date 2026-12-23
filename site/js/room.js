@@ -82,9 +82,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   const viewB = line('view'), viewNow = make('b'); viewB.append(make('span', 'r-lbl', 'View'), ' ', viewNow); viewB.insertAdjacentHTML('beforeend', svg(UP, 14));
   const stops = make('div', 'r-stops'); stops.setAttribute('role', 'group'); stops.setAttribute('aria-label', 'Where you look from'); low.append(stops);
   for (const [id, words] of STOPS) { const b = button('r-t', words); b.dataset.stop = id; b.addEventListener('click', (ev) => { ev.stopPropagation(); stopAt(id); }); stops.append(b); }
+  line('configure').addEventListener('click', () => { shut(); act.configure(!now.configure); });
   // The stage closes Wrist settings at a click outside them: these are not outside.
   line('wrist-set').addEventListener('click', (ev) => { ev.stopPropagation(); press('wrist-set'); });
-  line('configure').addEventListener('click', () => { shut(); act.configure(!now.configure); });
   const strapB = line('strap'); strapB.append('Strap'); strapB.insertAdjacentHTML('beforeend', svg(UP, 14));
   line('pin').addEventListener('click', () => act.pin());
   line('random').addEventListener('click', () => act.random());
@@ -92,7 +92,7 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   low.append(make('span', 'r-gap'));
   const QUIET = ['turn', 'night', 'compare', 'full'];
   // What gives way when the line is short, in this order: a control goes into More, the four places to look from become a menu, the gaps close.
-  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'configure', 'wrist-set'];
+  const GO = ['turn', 'compare', 'night', 'full', 'stops', 'gaps', 'strap', 'wrist-set', 'configure'];   // Configure is the last to go
   for (const id of QUIET) line(id).addEventListener('click', () => press(id));
   const moreB = line('more'); moreB.append('More'); moreB.insertAdjacentHTML('beforeend', svg(UP, 14));
   const stopNow = () => (now.handle && now.handle.wrist ? now.handle.wrist.stop : '');
@@ -140,9 +140,9 @@ export function makeRoom({ stage, view, info, rows, current, count, act }) {
   strapB.addEventListener('click', straps);
   moreB.addEventListener('click', () => open(moreB, 'More', () => {
     const all = [];
-    if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
     if (gone.has('strap')) all.push({ words: 'Strap', act: straps });
     if (gone.has('configure')) all.push({ words: now.configure ? 'Close Configure' : 'Configure', act: () => act.configure(!now.configure) });
+    if (now.worn && gone.has('wrist-set')) all.push({ words: 'Wrist settings', act: () => setTimeout(() => press('wrist-set')) });   // after this click has passed the stage
     for (const id of ['zoom-in', 'zoom-out', 'reset', ...QUIET.filter((q) => gone.has(q))]) { const c = control(id); if (c && !(c.id === 'turn' && now.worn)) all.push({ words: c.label, key: c.hint, stay: /^zoom/.test(id), act: () => press(id) }); }
     all.push({ words: now.share, stay: true, mark: 'share-lbl', act: (b) => act.share(b) });
     if (!now.flat) all.push({ words: 'Flat dials', act: () => act.flat() });
