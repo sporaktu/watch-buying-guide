@@ -5,6 +5,15 @@
    {"grey": {"low": 10880, "high": 13940, "basis": "asking", "count": 2, "source": "Jomashop and Prestige Time", "url": "https://www.prestigetime.com/Chopard-Alpine-Eagle-41mm-298600-3001.html", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
+ "brew-metric": {
+  "versions": {
+   "METRIC-BLK": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-retro-black", "date": "2026-12-22"},
+   "METRIC-SS": {"amount": 475, "by": "maker", "source": "Brew", "url": "https://www.brew-watches.com/products/brew-metric-silver", "date": "2026-12-22"}
+  },
+  "market": [
+   {"grey": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}, "used": {"state": "unread", "date": "2026-12-22", "note": "Chrono24 refused (403); no other listing could be opened."}}
+  ]
+ },
  "timex-q-marbella-gold": {
   "amount": 229, "by": "maker", "source": "Timex", "url": "https://www.timex.com/products/q-timex-marbella-34mm-stainless-steel-bracelet-watch-tw2y82000", "date": "2026-12-22",
   "market": [
