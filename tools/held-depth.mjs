@@ -10,11 +10,13 @@
 //
 // Two numbers for each part, in millimetres:
 //   through  how far it goes beneath the skin as drawn, at its corners and every 0.4 mm on its faces, square to the skin. Fingers and thumb count.
+//            Below 0 it is the room between the part and the skin under it where that is least; `clear` is more than 2 mm.
 //   gives    how far the skin has been pressed in to let the watch lie there. This one is the kit's own word for it.
 // It exits 1, and says why, when at either stop
 //   - a part goes more than 0.29 mm through the skin (the limit on the wrist), or the skin gives more than 2 mm;
-//   - neither head nor band comes within 0.5 mm of the skin, the head stands more than 1.5 mm off it (with the dial up a watch is carried
-//     by its first links, and the hand is hollow under it) and not on a strap that runs beneath it, or there is no bracelet or strap;
+//   - neither head nor band comes within 0.5 mm of the skin, or there is no band;
+//   - the head is nowhere within 1.5 mm of the skin beneath it (with the dial up a watch is carried by its first links, and the hand is hollow
+//     under it), unless it sits on a strap that runs under its middle and lies on the hand;
 //   - the measuring does not notice the hand brought 1 mm up into the head or the band, whichever carries the watch, and 6 mm up into the other;
 //   - the page reported an error.
 // Exit 2 is wrong usage.
@@ -46,7 +48,7 @@ async function inPage() {
   // The stage hands out no scene. The one it draws is the one a lamp is put in; the watch is the group put in it.
   const add = THREE.Object3D.prototype.add; let scene = null;
   THREE.Object3D.prototype.add = function (...all) { if (this.isScene && all.some(o => o && o.isDirectionalLight)) scene = this; return add.apply(this, all); };
-  const STEP = 0.4, CELL = 0.5, HALF = 90, SIDE = 2 * HALF / CELL + 1, square = (x) => Math.round((x + HALF) / CELL);
+  const FAR = 2, MIDDLE = 14, STEP = 0.4, CELL = 0.5, HALF = 90, SIDE = 2 * HALF / CELL + 1, square = (x) => Math.round((x + HALF) / CELL);
   let H = null, watch = null, s = 1;
 
   const shown = (o) => { for (let q = o; q; q = q.parent) if (!q.visible) return false; return [].concat(o.material).some(m => m && m.visible); };
@@ -75,7 +77,6 @@ async function inPage() {
     for (let j = 0; j < SIDE; j++) for (let i = 0; i < SIDE; i++) for (let e = first[j * SIDE + i]; e >= 0; e = next[e]) { const u = h(face[e], i * CELL - HALF, j * CELL - HALF), o = (j / B | 0) * W + (i / B | 0); if (u > high[o]) high[o] = u; }
     const list = [];
     return {
-      top(x, y) { let u = -Infinity; const i = square(x), j = square(y); if (i >= 0 && j >= 0 && i < SIDE && j < SIDE) for (let e = first[j * SIDE + i]; e >= 0; e = next[e]) u = Math.max(u, h(face[e], x, y)); return u; },
       over(lx, ly, hx, hy) { let u = -Infinity; const q = (x) => Math.max(0, Math.min(W - 1, square(x) / B | 0)); for (let j = q(ly); j <= q(hy); j++) for (let i = q(lx); i <= q(hx); i++) u = Math.max(u, high[j * W + i]); return u; },
       /** How far beneath the skin a place is, square to it; 0 or less when it is not in the hand. u is up out of the palm. */
       deep(x, y, u) {
@@ -97,15 +98,16 @@ async function inPage() {
     const skin = skinOf(raise), parts = {}, one = new THREE.Matrix4(), m = new THREE.Matrix4(), v = new THREE.Vector3(); watch.updateMatrixWorld(true);
     watch.traverse((o) => {
       const p = o.isMesh && o.geometry && o.geometry.getAttribute('position'); if (!p || o.name === 'glints' || !shown(o)) return;
-      const e = parts[partOf(o)] ||= { through: -99, off: 99, under: 99, at: null, mesh: '', triangles: 0 }, ix = o.geometry.index, n = ix ? ix.count : p.count, P = new Float32Array(3 * p.count);
+      const e = parts[partOf(o)] ||= { through: -99, low: 99, high: -99, at: null, mesh: '', triangles: 0 }, ix = o.geometry.index, n = ix ? ix.count : p.count, P = new Float32Array(3 * p.count);
       for (let c = 0; c < (o.isInstancedMesh ? o.count : 1); c++) {
         m.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(c, one); m.multiply(one); }
-        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z * s; const off = v.z * s - skin.top(v.x, v.y); e.off = Math.min(e.off, off); if (Math.hypot(v.x, v.y) < 14) e.under = Math.min(e.under, off); }
+        for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); P[3 * i] = v.x; P[3 * i + 1] = v.y; P[3 * i + 2] = v.z * s; }
         for (let t = 0; t + 2 < n; t += 3) {
           const [a, b, d] = [0, 1, 2].map(j => 3 * (ix ? ix.getX(t + j) : t + j)); if (a === b || b === d || d === a) continue;   // it has no area and is never drawn
           e.triangles++;
           const lx = Math.min(P[a], P[b], P[d]), hx = Math.max(P[a], P[b], P[d]), ly = Math.min(P[a + 1], P[b + 1], P[d + 1]), hy = Math.max(P[a + 1], P[b + 1], P[d + 1]), lu = Math.min(P[a + 2], P[b + 2], P[d + 2]);
-          const room = skin.over(lx - 1, ly - 1, hx + 1, hy + 1) - lu; if (room < Math.max(-1, e.through)) continue;
+          if (lx < MIDDLE && hx > -MIDDLE && ly < MIDDLE && hy > -MIDDLE) { e.low = Math.min(e.low, lu); e.high = Math.max(e.high, P[a + 2], P[b + 2], P[d + 2]); }
+          const room = skin.over(lx - 1, ly - 1, hx + 1, hy + 1) - lu; if (room < Math.max(-FAR, e.through)) continue;
           const side = (i, j) => Math.hypot(P[i] - P[j], P[i + 1] - P[j + 1], P[i + 2] - P[j + 2]), k = Math.max(1, Math.ceil(Math.max(side(a, b), side(b, d), side(d, a)) / STEP));
           for (let i = 0; i <= k; i++) for (let j = 0; j <= k - i; j++) {
             const f = i / k, g = j / k, h = 1 - f - g, x = P[a] * h + P[b] * f + P[d] * g, y = P[a + 1] * h + P[b + 1] * f + P[d + 1] * g, u = P[a + 2] * h + P[b + 2] * f + P[d + 2] * g, q = skin.deep(x, y, u);
@@ -153,12 +155,12 @@ await run(async () => {
       for (const { arm, mm } of hands) for (const stop of ['hand', 'handback']) {
         const where = `${name}, ${arm} ${mm}, ${stop}`, fail = (why) => { bad.push(`${where}: ${why}`); console.log(`    FAIL: ${why}`); };
         const now = await ask(`stop('${stop}', '${arm}', ${mm})`), parts = await ask('measure()'), gives = now.hand ? now.hand.dent : NaN, { head, band } = parts;
-        const up = await ask('measure(1)'), felt = ['head', 'band'].filter(k => up[k] && up[k].through > LIMIT && up[k].through > parts[k].through + 0.25), lies = ['head', 'band'].filter(k => parts[k] && parts[k].through > -LIES);
-        console.log(`${where.padEnd(52)} ${Object.entries(parts).map(([k, e]) => `${k} ${n2(e.through)}`).join('  ')}  head off ${head ? n2(head.off) : '?'}  gives ${n2(gives)}${gives > GIVES ? ` at ${now.hand.at}` : ''}  (${now.how}, fingers ${now.hand ? now.hand.closed.map(c => c.toFixed(2)).join(' ') : '?'})  1 mm in: ${felt.map(k => `${k} ${n2(up[k].through)}`).join(' ') || 'nothing noticed'}`);
+        const up = await ask('measure(1)'), felt = ['head', 'band'].filter(k => up[k] && up[k].through > LIMIT && up[k].through > parts[k].through + 0.25), lies = ['head', 'band'].filter(k => parts[k] && parts[k].through > -LIES), onStrap = head && head.through < -LIFT && band && band.through > -LIES && Math.abs(head.low - band.high) < LIES;
+        console.log(`${where.padEnd(52)} ${Object.entries(parts).map(([k, e]) => `${k} ${n2(e.through)}`).join('  ')}${onStrap ? '  head on its strap' : ''}  gives ${n2(gives)}${gives > GIVES ? ` at ${now.hand.at}` : ''}  (${now.how}, fingers ${now.hand ? now.hand.closed.map(c => c.toFixed(2)).join(' ') : '?'})  1 mm in: ${felt.map(k => `${k} ${n2(up[k].through)}`).join(' ') || 'nothing noticed'}`);
         if (now.stop !== stop || now.arm !== arm || now.mm !== mm) fail(`the page shows ${now.stop}, ${now.arm} ${now.mm}`);
         for (const [k, e] of Object.entries(parts)) if (e.through > LIMIT) fail(`${k} is ${e.through.toFixed(3)} through the skin, at ${e.at.map(x => x.toFixed(1))} (${e.mesh})`);
         if (!(gives <= GIVES)) fail(`the skin gives ${n2(gives)}`);
-        if (!lies.length || !head || (head.off > LIFT && !(band && band.under < LIFT))) fail(`the watch does not lie in the hand: its head is ${head ? n2(head.off) : '?'} off the skin`); if (!band) fail('no part named bracelet or strap was measured');
+        if (!lies.length || !head || (head.through < -LIFT && !onStrap)) fail(`the watch does not lie in the hand: its head is ${head ? (head.through < -9 ? `more than ${LIFT}` : n2(-head.through)) : '?'} above the skin`); if (!band) fail('no part named bracelet or strap was measured');
         // the head or the band carries the watch, and that one must be felt at once; the other may only pass a steep side of the hand, and is felt a little later
         if (!felt.length) fail('the self-test did not notice the hand 1 mm up into the watch');
         for (const k of ['head', 'band'].filter(k => !felt.includes(k))) { const d = (await ask('measure(6)'))[k]; if (!d || d.through < LIMIT) fail(`the self-test did not notice the hand 6 mm up into the ${k}: ${d ? n2(d.through) : 'not measured'}`); }
