@@ -100,9 +100,16 @@
   ]
  },
  "black-bay-pro-opaline": {
-  "amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16",
+  "versions": {
+   "M79470-0004": {"amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"},
+   "M79470-0001": {"amount": 5075, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"},
+   "M79470-0002": {"amount": 4725, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"},
+   "M79470-0003": {"amount": 4725, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"},
+   "M79470-0005": {"amount": 4725, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"},
+   "M79470-0006": {"amount": 4725, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260816020231/https://www.tudorwatch.com/en/watches/black-bay-pro/m79470-0004", "date": "2026-08-16"}
+  },
   "market": [
-   {"grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
+   {"for": "the M79470-0004 (opaline dial, steel bracelet)", "match": {"dial": "opaline", "band": "bracelet"}, "grey": {"low": 4260, "high": 4755, "basis": "asking", "count": 5, "source": "Bezel and Jomashop", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}, "used": {"low": 4095, "high": 4860, "basis": "asking", "count": 5, "source": "Bezel and Seth and Co", "url": "https://shop.getbezel.com/watches/tudor/black-bay-pro-%E2%80%9Cpolar%E2%80%9D-39-steel-white-opaline-bracelet/ref-m79470-0004/id-39715", "date": "2026-12-22"}}
   ]
  },
  "casio-a1000d": {
@@ -500,15 +507,30 @@
   ]
  },
  "explorer": {
-  "amount": 7900, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261111064940/https://www.rolex.com/en-us/watches/explorer/m124270-0001", "date": "2026-11-11",
+  "versions": {
+   "124270-0001": {"amount": 7900, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261111064940/https://www.rolex.com/en-us/watches/explorer/m124270-0001", "date": "2026-11-11"},
+   "124273-0001": {"amount": 14600, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/explorer-M124273_0001.html", "date": "2026-12-22"}
+  },
   "market": [
-   {"grey": {"low": 9420, "high": 11875, "basis": "asking", "count": 3, "source": "Chronext, Jomashop and DavidSW", "url": "https://www.chronext.com/rolex/explorer/124270/V1098746", "date": "2026-12-22"}, "used": {"low": 8430, "high": 9495, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.swisswatchexpo.com/watches/rolex/explorer/", "date": "2026-12-22"}}
+   {"for": "the 124270 (steel)", "match": {"material": "steel"}, "grey": {"low": 9420, "high": 11875, "basis": "asking", "count": 3, "source": "Chronext, Jomashop and DavidSW", "url": "https://www.chronext.com/rolex/explorer/124270/V1098746", "date": "2026-12-22"}, "used": {"low": 8430, "high": 9495, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.swisswatchexpo.com/watches/rolex/explorer/", "date": "2026-12-22"}},
+   {"for": "the 124273 (steel and yellow gold)", "match": {"material": "yellow"}, "grey": {"low": 12495, "high": 14631, "basis": "asking", "count": 6, "source": "Bezel (marketplace) and Gamzo & Co", "url": "https://shop.getbezel.com/watches/rolex/explorer-two-tone/ref-124273-0001/id-257", "date": "2026-12-22"}, "used": {"low": 10600, "high": 13100, "basis": "asking", "count": 17, "source": "Bezel (marketplace) and SwissWatchExpo", "url": "https://shop.getbezel.com/watches/rolex/explorer-two-tone/ref-124273-0001/id-257", "date": "2026-12-22"}}
   ]
  },
- "explorer-ii-226570": {
-  "amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260928131230/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001", "date": "2026-09-28",
+ "explorer-40-224270": {
+  "amount": 8350, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261121190746/https://www.rolex.com/en-us/watches/explorer/m224270-0001", "date": "2026-11-21",
   "market": [
-   {"grey": {"low": 13850, "high": 15875, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-eexplorer-ii-automatic-chronometer-white-dial-mens-watch-226570wso.html", "date": "2026-12-22"}, "used": {"low": 13395, "high": 13865, "basis": "asking", "count": 5, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/rolex/explorer-mens-stainless_steel", "date": "2026-12-22"}}
+   {"grey": {"low": 10575, "high": 11943, "basis": "asking", "count": 11, "source": "Bezel (marketplace)", "url": "https://shop.getbezel.com/watches/rolex/explorer-40/ref-224270-0001/id-27548", "date": "2026-12-22"}, "used": {"low": 8840, "high": 14195, "basis": "asking", "count": 33, "source": "Bezel (marketplace), SwissWatchExpo, WatchGuys and SD Watches", "url": "https://shop.getbezel.com/watches/rolex/explorer-40/ref-224270-0001/id-27548", "date": "2026-12-22"}}
+  ]
+ },
+
+ "explorer-ii-226570": {
+  "versions": {
+   "226570-0001": {"amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260928131230/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0001", "date": "2026-09-28"},
+   "226570-0002": {"amount": 10600, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261011121953/https://www.rolex.com/en-us/watches/explorer-ii/m226570-0002", "date": "2026-10-11"}
+  },
+  "market": [
+   {"for": "the white dial", "match": {"dial": "white"}, "grey": {"low": 13850, "high": 15875, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-eexplorer-ii-automatic-chronometer-white-dial-mens-watch-226570wso.html", "date": "2026-12-22"}, "used": {"low": 13395, "high": 13865, "basis": "asking", "count": 5, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/rolex/explorer-mens-stainless_steel", "date": "2026-12-22"}},
+   {"for": "the black dial", "match": {"dial": "black"}, "grey": {"low": 12195, "high": 17515, "basis": "asking", "count": 22, "source": "Bezel (marketplace) and WatchGuys", "url": "https://shop.getbezel.com/watches/rolex/explorer-ii-black/ref-226570-0002/id-259", "date": "2026-12-22"}, "used": {"low": 9995, "high": 14900, "basis": "asking", "count": 31, "source": "Bezel (marketplace) and SwissWatchExpo", "url": "https://shop.getbezel.com/watches/rolex/explorer-ii-black/ref-226570-0002/id-259", "date": "2026-12-22"}}
   ]
  },
  "farer-pembroke-iii": {
@@ -653,15 +675,53 @@
    {"grey": {"low": 3950, "high": 3950, "basis": "asking", "count": 1, "source": "Jomashop", "url": "https://www.jomashop.com/oris-propilot-green-dial-mens-watch-01-400-7778-7157-set.html", "date": "2026-12-22"}, "used": {"low": 3995, "high": 3995, "basis": "asking", "count": 1, "source": "Right Time", "url": "https://www.righttime.com/rt/pre-owned/01_400_7778_7157-set.htm", "date": "2026-12-22"}}
   ]
  },
- "oyster-perpetual-124300": {"same": "oyster-perpetual-41-opus56"},
- "oyster-perpetual-41-opus56": {
+ "oyster-perpetual-124300": {
   "state": "discontinued", "amount": 6500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20250319162046/https://www.rolex.com/en-us/watches/oyster-perpetual/m124300-0001", "date": "2025-03-19", "year": 2025, "note": "Read on the silver dial’s page, of the same reference.",
   "market": [
    {"grey": {"low": 10250, "high": 12675, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-oyster-perpetual-41-automatic-green-dial-mens-watch-124300gnso.html", "date": "2026-12-22"}, "used": {"low": 10065, "high": 11795, "basis": "asking", "count": 11, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/rolex/oyster-perpetual-41-green/ref-124300-0005/id-1564", "date": "2026-12-22"}}
   ]
  },
- "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-41-opus56"},
- "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-41-opus56"},
+ "oyster-perpetual-36": {
+  "versions": {
+   "126000-0014": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0014", "date": "2026-12-22"},
+   "126000-0005": {"amount": 6750, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M126000_0005.html", "date": "2026-12-22"},
+   "126000-0015": {"amount": 6750, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M126000_0015.html", "date": "2026-12-22"},
+   "126000-0001": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0001", "date": "2026-12-22"},
+   "126000-0011": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0011", "date": "2026-12-22"},
+   "126000-0012": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0013": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0008": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0006": {"amount": 6750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "126000-0016": {"amount": 6750, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m126000-0016", "date": "2026-12-22"},
+   "126003-0001": {"amount": 8450, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M126003_0001.html", "date": "2026-12-22"}
+  },
+  "market": [
+   {"for": "steel, plain dials (black, blue, silver, green, beige); turquoise, pink and the letter dial not counted", "match": {"metal": "steel"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"low": 7995, "high": 10995, "basis": "asking", "count": 11, "source": "SwissWatchExpo and Bob's Watches listings", "url": "https://www.swisswatchexpo.com/watches/rolex/oyster-perpetual/", "date": "2026-12-22"}},
+   {"for": "steel and yellow gold, slate dial", "match": {"metal": "steel-yellow"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "oyster-perpetual-41-opus56": {
+  "versions": {
+   "124300-0005": {"state": "discontinued", "amount": 6500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20250319162046/https://www.rolex.com/en-us/watches/oyster-perpetual/m124300-0001", "date": "2025-03-19", "year": 2025, "note": "Read on the silver dial’s page, of the same reference."},
+   "134300-0004": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0004", "date": "2026-12-22"},
+   "134300-0008": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0008", "date": "2026-12-22"},
+   "134300-0009": {"amount": 7050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261110235501/https://www.rolex.com/en-us/watches/oyster-perpetual/m134300-0009", "date": "2026-11-10"},
+   "134300-0001": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0001", "date": "2026-12-22"},
+   "134300-0006": {"amount": 7050, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134300-0006", "date": "2026-12-22"},
+   "134300-0007": {"amount": 7050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260810023800/https://www.rolex.com/en-us/watches/oyster-perpetual/m134300-0007", "date": "2026-08-10"},
+   "134300-0012": {"amount": 7050, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M134300_0012.html", "date": "2026-12-22"},
+   "134300-0013": {"amount": 7050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260720164655/https://www.rolex.com/en-us/watches/oyster-perpetual/all-models", "date": "2026-07-20"},
+   "134300-0010": {"amount": 7050, "by": "dealer", "source": "Ben Bridge", "url": "https://www.benbridge.com/rolex/watches/oyster-perpetual-M134300_0010.html", "date": "2026-12-22"},
+   "134303-0001": {"amount": 9650, "by": "dealer", "source": "Watches of Switzerland US", "url": "https://www.watchesofswitzerland.com/pages/rolex/oyster-perpetual-m134303-0001", "date": "2026-12-22"}
+  },
+  "market": [
+   {"for": "the discontinued gloss green 124300", "match": {"body": "124300"}, "grey": {"low": 10250, "high": 12675, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-oyster-perpetual-41-automatic-green-dial-mens-watch-124300gnso.html", "date": "2026-12-22"}, "used": {"low": 10065, "high": 11795, "basis": "asking", "count": 11, "source": "Bezel and Bob's Watches", "url": "https://shop.getbezel.com/watches/rolex/oyster-perpetual-41-green/ref-124300-0005/id-1564", "date": "2026-12-22"}},
+   {"for": "steel, plain dials (black, blue, silver, green, beige); pink, lavender, pistachio and the letter dial not counted", "match": {"body": "134300", "metal": "steel"}, "grey": {"low": 9950, "high": 13675, "basis": "asking", "count": 5, "source": "Jomashop (new) and DavidSW (unworn)", "url": "https://www.jomashop.com/rolex-oyster-perpetual-silver-tone-dial-unisex-watch-m134300-0001.html", "date": "2026-12-22"}, "used": {"low": 10370, "high": 11595, "basis": "asking", "count": 10, "source": "SwissWatchExpo and Bob's Watches listings", "url": "https://www.swisswatchexpo.com/watches/rolex/oyster-perpetual/", "date": "2026-12-22"}},
+   {"for": "steel and yellow gold, slate dial", "match": {"metal": "steel-yellow"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "oyster-perpetual-41-sonnet": {"same": "oyster-perpetual-124300"},
+ "oyster-perpetual-41-sonnet56": {"same": "oyster-perpetual-124300"},
  "pelagos-39": {
   "amount": 5625, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260918114458/https://www.tudorwatch.com/en/watches/pelagos/m25407n-0001", "date": "2026-09-18", "every": "the bracelet and the rubber strap come with the watch", "note": "The bracelet and the rubber strap both come with the watch.",
   "market": [
@@ -790,10 +850,55 @@
    "T137.410.11.421.00": {"amount": 450, "by": "maker", "source": "Tissot", "url": "https://www.tissotwatches.com/en-us/T1374101142100.html", "date": "2026-12-22"}
   }
  },
- "tudor-royal-gold": {
-  "amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31",
+ "tudor-royal-30": {
+  "versions": {
+   "M2830A1A0-0002": {"amount": 3250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516181318/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0002", "date": "2026-05-16"},
+   "M2830A1A0-0001": {"amount": 4100, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516172352/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0001", "date": "2026-05-16"},
+   "M2830A1A0-0003": {"amount": 3250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260511204758/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0003", "date": "2026-05-11"},
+   "M2830A1A0-0004": {"amount": 3250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260513072604/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0004", "date": "2026-05-13"},
+   "M2830A1S0-0001": {"amount": 5500, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516202001/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1s0-0001", "date": "2026-05-16"},
+   "M2830A1S0-0002": {"amount": 5375, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260511061411/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1s0-0002", "date": "2026-05-11"},
+   "M2830A1A3-0001": {"amount": 6250, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260511055747/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a3-0001", "date": "2026-05-11"},
+   "M2830A1A3-0003": {"amount": 5400, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516181318/https://www.tudorwatch.com/en/watches/tudor-royal/m2830a1a0-0002", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2830A1A0-0002."}
+  },
   "market": [
-   {"grey": {"low": 5500, "high": 6325, "basis": "asking", "count": 2, "source": "Jomashop and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+   {"for": "the steel versions without diamonds", "match": {"metal": "steel", "bezel": "notched", "dial": ["silver-sticks", "salmon-sticks", "light-blue-roman"]}, "grey": {"low": 2795, "high": 2895, "basis": "asking", "count": 2, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-30mm-stainless-steel-m2830a1a0-3", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2830A1A0-0001 with diamonds on the dial", "match": {"metal": "steel", "bezel": "notched", "dial": "blue-roman-diamonds"}, "grey": {"low": 3750, "high": 3750, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abc0a6e1153562997d2c8d3", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the steel and gold versions", "match": {"metal": "gold"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the versions with the diamond bezel", "match": {"bezel": "diamonds"}, "grey": {"state": "thin", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "tudor-royal-36": {
+  "versions": {
+   "M2836C1A0-0104": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519064428/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0104", "date": "2026-05-19"},
+   "M2836C1A0-0101": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516212251/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0101", "date": "2026-05-16"},
+   "M2836C1A0-0102": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516172745/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0102", "date": "2026-05-16"},
+   "M2836C1A0-0103": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519064428/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0104", "date": "2026-05-19", "note": "Read in the list of versions on the page of M2836C1A0-0104."},
+   "M2836C1A0-0105": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516181539/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0105", "date": "2026-05-16"},
+   "M2836C1A0-0106": {"amount": 3425, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260521012949/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a0-0106", "date": "2026-05-21"},
+   "M2836C1S0-0001": {"amount": 6300, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260513062919/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1s0-0001", "date": "2026-05-13"},
+   "M2836C1A3-0001": {"amount": 5900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516174628/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a3-0001", "date": "2026-05-16"},
+   "M2836C1A3-0002": {"amount": 5900, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260513080620/https://www.tudorwatch.com/en/watches/tudor-royal/m2836c1a3-0002", "date": "2026-05-13"}
+  },
+  "market": [
+   {"for": "the steel versions without diamonds", "match": {"metal": "steel", "bezel": "notched"}, "grey": {"low": 2995, "high": 3095, "basis": "asking", "count": 3, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-36mm-stainless-steel-m2836c1a0-113", "date": "2026-12-22"}, "used": {"low": 2995, "high": 3595, "basis": "asking", "count": 3, "source": "Bob's Watches", "url": "https://www.bobswatches.com/tudor/pre-owned-tudor-royal-ref-m2836c1a0-36mm-blue-index-dial.html", "date": "2026-12-22"}},
+   {"for": "the steel and gold versions", "match": {"metal": "gold"}, "grey": {"low": 4425, "high": 4995, "basis": "asking", "count": 2, "source": "Reference in Time and Dialist", "url": "https://dialist.com/marketplace/listing/6abacb021153562997d2c546", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2836C1S0-0001 with the diamond bezel", "match": {"bezel": "diamonds"}, "grey": {"low": 5500, "high": 5500, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abc0e331153562997d2c8df", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
+  ]
+ },
+ "tudor-royal-gold": {
+  "versions": {
+   "M2840D1A3-0002": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260731042713/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0002", "date": "2026-07-31"},
+   "M2840D1A3-0001": {"amount": 6325, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260519071725/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a3-0001", "date": "2026-05-19"},
+   "M2840D1A0-0001": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16"},
+   "M2840D1A0-0002": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2840D1A0-0001."},
+   "M2840D1A0-0003": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173202/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0003", "date": "2026-05-16"},
+   "M2840D1A0-0004": {"amount": 3675, "by": "archive", "source": "Tudor", "url": "https://web.archive.org/web/20260516173347/https://www.tudorwatch.com/en/watches/tudor-royal/m2840d1a0-0001", "date": "2026-05-16", "note": "Read in the list of versions on the page of M2840D1A0-0001."}
+  },
+  "market": [
+   {"for": "the steel versions", "match": {"metal": "steel"}, "grey": {"low": 3495, "high": 3495, "basis": "asking", "count": 2, "source": "Reference in Time", "url": "https://www.referenceintime.com/products/2026-tudor-royal-40mm-stainless-steel-m2840d1a0-7", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2840D1A3-0002, steel and gold with the champagne dial", "match": {"metal": "gold", "dial": "champagne-sticks"}, "grey": {"low": 5500, "high": 5595, "basis": "asking", "count": 2, "source": "Reference in Time and Dialist", "url": "https://dialist.com/marketplace/listing/6abc0b261153562997d2c8d4", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}},
+   {"for": "the M2840D1A3-0001, steel and gold with the brown dial", "match": {"metal": "gold", "dial": "brown-roman"}, "grey": {"low": 5950, "high": 5950, "basis": "asking", "count": 1, "source": "Dialist", "url": "https://dialist.com/marketplace/listing/6abbe33aae664bb2d4c84ab2", "date": "2026-12-22"}, "used": {"state": "thin", "date": "2026-12-22"}}
   ]
  },
  "ug-polerouter": {
@@ -809,9 +914,42 @@
   ]
  },
  "yacht-master": {
-  "amount": 13200, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260311220152/https://www.rolex.com/en-us/watches/yacht-master/m126622-0001", "date": "2026-03-11",
+  "versions": {
+   "126622-0001": {"amount": 13200, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260311220152/https://www.rolex.com/en-us/watches/yacht-master/m126622-0001", "date": "2026-03-11"},
+   "126622-0002": {"amount": 13200, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261011151620/https://www.rolex.com/en-us/watches/yacht-master/m126622-0002", "date": "2026-10-11"},
+   "126621-0001": {"amount": 19750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260916183357/https://www.rolex.com/en-us/watches/yacht-master/m126621-0001", "date": "2026-09-16"},
+   "126621-0002": {"amount": 19750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260719041428/https://www.rolex.com/en-us/watches/yacht-master/all-models", "date": "2026-07-19", "note": "From Rolex's list of the whole range."},
+   "126655-0002": {"amount": 37700, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260817105704/https://www.rolex.com/en-us/watches/yacht-master/m126655-0002", "date": "2026-08-17"}
+  },
   "market": [
-   {"grey": {"low": 16150, "high": 18975, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-yacht-master-40-watch-126622rso.html", "date": "2026-12-22"}, "used": {"low": 13995, "high": 15495, "basis": "asking", "count": 3, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/used-platinum-bezel-rolex-yacht-master-40-slate-dial-ref-126622.html", "date": "2026-12-22"}}
+   {"for": "the steel and platinum watch with the slate dial", "match": {"metal": "rolesium", "dial": "slate"}, "grey": {"low": 16150, "high": 18975, "basis": "asking", "count": 3, "source": "Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-yacht-master-40-watch-126622rso.html", "date": "2026-12-22"}, "used": {"low": 13995, "high": 15495, "basis": "asking", "count": 3, "source": "Bob's Watches and SwissWatchExpo", "url": "https://www.bobswatches.com/used-platinum-bezel-rolex-yacht-master-40-slate-dial-ref-126622.html", "date": "2026-12-22"}},
+   {"for": "the steel and Everose gold watch, either dial", "match": {"metal": "rolesor"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $18,250 at Jomashop, with the chocolate dial."}, "used": {"low": 15220, "high": 17065, "basis": "asking", "count": 5, "source": "SwissWatchExpo", "url": "https://www.swisswatchexpo.com/watches/rolex/yachtmaster/", "date": "2026-12-22"}},
+   {"for": "the Everose gold watch", "match": {"metal": "everose"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $36,900 at Jomashop."}, "used": {"low": 29965, "high": 36175, "basis": "asking", "count": 3, "source": "SwissWatchExpo, DavidSW and Jomashop", "url": "https://davidsw.com/?s=126655&post_type=product", "date": "2026-12-22"}}
+  ]
+ },
+ "yacht-master-37-268622": {
+  "versions": {
+   "268622-0002": {"amount": 12500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261110115704/https://www.rolex.com/en-us/watches/yacht-master/m268622-0002", "date": "2026-11-10"},
+   "268621-0003": {"amount": 17750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260813033229/https://www.rolex.com/en-us/watches/yacht-master/m268621-0003", "date": "2026-08-13"},
+   "268621-0004": {"amount": 17750, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260817232008/https://www.rolex.com/en-us/watches/yacht-master/m268621-0004", "date": "2026-08-17"},
+   "268655-0017": {"amount": 32500, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260718083632/https://www.rolex.com/en-us/watches/yacht-master/m268655-0017", "date": "2026-07-18"}
+  },
+  "market": [
+   {"for": "the steel and platinum watch with the slate dial", "match": {"metal": "rolesium"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $13,750 at Jomashop."}, "used": {"low": 11995, "high": 15450, "basis": "asking", "count": 6, "source": "Bob's Watches, SwissWatchExpo, DavidSW and The 1916 Company", "url": "https://www.bobswatches.com/used-rolex-yacht-master-37-platinum-bezel-ref-268622-slate-dial.html", "date": "2026-12-22"}},
+   {"for": "the steel and Everose gold watch, either dial", "match": {"metal": "rolesor"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "Two listings only, both at Jomashop: $16,800 with the black dial and $17,150 with the chocolate dial."}, "used": {"low": 14495, "high": 17950, "basis": "asking", "count": 5, "source": "Bob's Watches, SwissWatchExpo, DavidSW, Jomashop and The 1916 Company", "url": "https://www.bobswatches.com/used-rolex-yacht-master-ref-268621-chocolate-dial.html", "date": "2026-12-22"}},
+   {"for": "the Everose gold watch", "match": {"metal": "everose"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $28,500 at Jomashop."}, "used": {"low": 23660, "high": 26875, "basis": "asking", "count": 3, "source": "SwissWatchExpo, Jomashop and DavidSW", "url": "https://www.swisswatchexpo.com/watches/rolex-yachtmaster-37-rose-gold-oysterflex-watch-268655-72561/", "date": "2026-12-22"}}
+  ]
+ },
+ "yacht-master-42-226627": {
+  "versions": {
+   "226627-0001": {"amount": 16050, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20261121190745/https://www.rolex.com/en-us/watches/yacht-master/m226627-0001", "date": "2026-11-21"},
+   "226658-0001": {"amount": 38100, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260719041428/https://www.rolex.com/en-us/watches/yacht-master/all-models", "date": "2026-07-19", "note": "From Rolex's list of the whole range."},
+   "226659-0002": {"amount": 40000, "by": "archive", "source": "Rolex", "url": "https://web.archive.org/web/20260701224832/https://www.rolex.com/en-us/watches/yacht-master/m226659-0002", "date": "2026-07-01"}
+  },
+  "market": [
+   {"for": "the titanium watch", "match": {"metal": "titanium"}, "grey": {"low": 25500, "high": 27875, "basis": "asking", "count": 3, "source": "SwissWatchExpo, Jomashop and DavidSW", "url": "https://www.jomashop.com/rolex-yacht-master-hand-wind-chronometer-mens-watch-226627-0001.html", "date": "2026-12-22"}, "used": {"low": 25000, "high": 32950, "basis": "asking", "count": 4, "source": "Jomashop, Bob's Watches, DavidSW and The 1916 Company", "url": "https://www.jomashop.com/pre-owned-rolex-yacht-master-automatic-chronometer-watch-226627-0001.html", "date": "2026-12-22"}},
+   {"for": "the yellow gold watch", "match": {"metal": "yellow"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "Two listings only: $37,875 at DavidSW and $39,500 at Jomashop."}, "used": {"low": 34720, "high": 36560, "basis": "asking", "count": 4, "source": "SwissWatchExpo and Bob's Watches", "url": "https://www.bobswatches.com/pre-owned-rolex-yacht-master-42-ref-226658-18k-yellow-gold-on-oysterflex.html", "date": "2026-12-22"}},
+   {"for": "the white gold watch", "match": {"metal": "white"}, "grey": {"state": "thin", "date": "2026-12-22", "note": "One listing only: $36,150 at Jomashop."}, "used": {"low": 28495, "high": 31950, "basis": "asking", "count": 9, "source": "Bob's Watches, SwissWatchExpo and The 1916 Company", "url": "https://www.bobswatches.com/used-rolex-yacht-master-42-ref-226659-black-dial.html", "date": "2026-12-22"}}
   ]
  }
 }

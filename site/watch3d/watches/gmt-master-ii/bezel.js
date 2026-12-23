@@ -7,6 +7,7 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, gridGeo, lathe, planarUV, rng } from '../../kit/geo.js';
 import { onCircle, polar } from '../../kit/type.js';
+import { kept } from '../../kit/kept.js';
 import { D } from './dims.js';
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
@@ -271,25 +272,30 @@ function readCanvas(size, half) {
   return { c, x };
 }
 
-/** Box blur of a square float image, in place, by running sums. */
+/** Box blur of a square float image, in place, by running sums. The columns are summed side by side, a row at a time: walked one by one, each step is a new line of memory. */
 function boxBlur(a, tmp, size, rad, passes) {
-  const w = 2 * rad + 1, last = size - 1;
+  const w = 2 * rad + 1, last = size - 1, sum = new Float64Array(size);
   for (let p = 0; p < passes; p++) {
     for (let y = 0; y < size; y++) {
-      const o = y * size;
+      const o = y * size, end = o + last;
       let s = 0;
       for (let i = -rad; i <= rad; i++) s += a[o + Math.min(last, Math.max(0, i))];
-      for (let i = 0; i < size; i++) {
-        tmp[o + i] = s / w;
-        s += a[o + Math.min(last, i + rad + 1)] - a[o + Math.max(0, i - rad)];
+      for (let i = o, next = o + rad + 1, past = o - rad; i <= end; i++, next++, past++) {
+        tmp[i] = s / w;
+        s += a[next < end ? next : end] - a[past > o ? past : o];
       }
     }
-    for (let i = 0; i < size; i++) {
-      let s = 0;
-      for (let y = -rad; y <= rad; y++) s += tmp[Math.min(last, Math.max(0, y)) * size + i];
-      for (let y = 0; y < size; y++) {
-        a[y * size + i] = s / w;
-        s += tmp[Math.min(last, y + rad + 1) * size + i] - tmp[Math.max(0, y - rad) * size + i];
+    sum.fill(0);
+    for (let y = -rad; y <= rad; y++) {
+      const o = Math.min(last, Math.max(0, y)) * size;
+      for (let i = 0; i < size; i++) sum[i] += tmp[o + i];
+    }
+    for (let y = 0; y < size; y++) {
+      const o = y * size, next = Math.min(last, y + rad + 1) * size, past = Math.max(0, y - rad) * size;
+      for (let i = 0; i < size; i++) {
+        const s = sum[i];
+        a[o + i] = s / w;
+        sum[i] = s + (tmp[next + i] - tmp[past + i]);
       }
     }
   }
@@ -301,7 +307,18 @@ function boxBlur(a, tmp, size, rad, passes) {
  *   normal  - from a height field: flat ceramic, the figures sunk, with walls a few pixels wide inside their outline;
  *   surface - roughness in green and metalness in blue: gloss ceramic, matt platinum.
  */
-function insertMaps(maxAniso) {
+async function insertMaps(maxAniso) {
+  const [color, normal, surface] = await kept('gmt-master-ii', 'bezel insert', [], drawInsert);
+  const tex = (canvas, srgb) => {
+    const t = new THREE.CanvasTexture(canvas);
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = maxAniso;
+    return t;
+  };
+  return { color: tex(color, true), normal: tex(normal, false), surface: tex(surface, false) };
+}
+
+function drawInsert() {
   const n = TEX * TEX, pxmm = TEX / (2 * HALF);
   // the scale as a mask
   const { x: mx } = readCanvas(TEX, HALF);
@@ -358,14 +375,7 @@ function insertMaps(maxAniso) {
     }
   }
   cx.putImageData(img, 0, 0); nx.putImageData(nimg, 0, 0); sx.putImageData(simg, 0, 0);
-
-  const tex = (canvas, srgb) => {
-    const t = new THREE.CanvasTexture(canvas);
-    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    t.anisotropy = maxAniso;
-    return t;
-  };
-  return { color: tex(cc, true), normal: tex(nc, false), surface: tex(sc, false) };
+  return [cc, nc, sc];
 }
 
 /** Gloss ceramic: not a metal, but denser than lacquer, so it mirrors the studio more strongly. */
@@ -379,17 +389,17 @@ function ceramicMaterial(maps) {
 }
 
 /** The insert: a shallow cone, its outer edge under the rim's lip and its inner edge rounded over beside the crystal. */
-function insert(M) {
+async function insert(M) {
   const r0 = D.insertR0, r1 = D.insertR1;
   const coneZ = (r) => D.insertZ1 + (r1 - r) * (D.insertZ0 - D.insertZ1) / (r1 - r0);
   const run = [];
   for (const r of [r1 + 0.14, r1 - 0.05, mix(r1, r0, 0.33), mix(r1, r0, 0.67), r0 + 0.12, r0 + 0.07, r0 + 0.025]) run.push([r, coneZ(r)]);
   run.push([r0 + 0.002, coneZ(r0) - 0.012], [r0, D.insertZ0 - 0.05], [r0, D.insertZ0 - 0.1]);
   const geo = planarUV(lathe([run], { segs: 240 }), HALF);
-  return part(geo, ceramicMaterial(insertMaps(M.maxAniso)), 'bezel insert');
+  return part(geo, ceramicMaterial(await insertMaps(M.maxAniso)), 'bezel insert');
 }
 
-export function buildBezel({ M, renderer, frozen, report }) {
+export async function buildBezel({ M, renderer, frozen, report }) {
   const group = new THREE.Group();
   group.name = 'bezel';
   const ring = new THREE.Group();
@@ -397,7 +407,7 @@ export function buildBezel({ M, renderer, frozen, report }) {
   group.add(ring);
 
   const grip = toothBand(M);
-  ring.add(grip, body(M), insert(M));
+  ring.add(grip, body(M), await insert(M));
 
   let triangles = 0;
   ring.traverse(o => { if (o.geometry) triangles += o.geometry.index.count / 3; });

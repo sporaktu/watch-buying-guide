@@ -11,10 +11,10 @@
 //
 // TWO SHAPES. The 41's ring is a cone, all but straight in section. The smaller sizes wear a dome (size table bezel, DOMED): the
 // section is an arc, so its black fields sweep across the ring where the cone's stand square to it. What the dome mirrors was read off
-// the maker's front picture of 126200-0002, each pixel put back to the direction it shows, and is drawn with hard edges (relief.js).
+// the maker's front picture of 126200-0002, each pixel put back to the direction it shows, and is drawn with hard edges (relief, kit/gems.js).
 import * as THREE from '../../vendor/three.module.js';
-import { DEG, TAU } from '../../kit/geo.js';
-import { relief } from './relief.js';
+import { DEG } from '../../kit/geo.js';
+import { greyed, relief, turned } from '../../kit/gems.js';
 
 // The dome's room [R]: a is the direction's angle round the dial, 0 at 3 o'clock and + toward 12, p its angle off the dial's axis.
 const DOME = `float a = degrees( atan( d.y, d.x ) ), p = degrees( acos( clamp( d.z, - 1.0, 1.0 ) ) ), b = a > 100.0 ? a - 360.0 : a;
@@ -33,7 +33,6 @@ const DOME = `float a = degrees( atan( d.y, d.x ) ), p = degrees( acos( clamp( d
 export default (size) => {
   const { D } = size;
 
-  const SEGS = 320;
   // NOT IN DIMS: the crest's radius. F has the line between slope and bevel at 16.80 to 16.90 on seven radii (dims: 17.0).
   const CREST_R = size.own('bezel', 'CREST_R', 16.88);
   const DOMED = size.own('bezel', 'DOMED', false);
@@ -50,8 +49,8 @@ export default (size) => {
   // Tones of the narrow faces on F, 0 to 255, every ten degrees from 3 o'clock toward 12.
   const BAND = DOMED ? [20, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 60, 230, 240, 240, 230, 120, 70, 150, 150, 12, 8, 8, 8, 8, 8, 12, 60, 190, 200, 200, 190, 120, 12, 8, 8] : [50, 53, 140, 109, 101, 108, 112, 141, 142, 142, 171, 197, 197, 184, 178, 199, 229, 248, 208, 141, 142, 141, 141, 142, 143, 139, 90, 69,
     69, 119, 193, 215, 162, 109, 50, 50];
-  const BEVEL = DOMED ? Array(36).fill(8) : [150, 45, 60, 45, 31, 30, 31, 31, 31, 30, 39, 151, 190, 192, 148, 43, 42, 41, 36, 32, 20, 23, 80, 160, 200, 230, 233, 241, 244, 244, 244, 243,
-    241, 235, 232, 220];
+  const BEVEL = size.own('bezel', 'BEVEL', DOMED ? Array(36).fill(8) : [150, 45, 60, 45, 31, 30, 31, 31, 31, 30, 39, 151, 190, 192, 148, 43, 42, 41, 36, 32, 20, 23, 80, 160, 200, 230, 233, 241, 244, 244, 244, 243,
+    241, 235, 232, 220]);
 
   const linear = (tone) => { const s = tone / 255; return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
   /** A table's value at an angle in degrees, as light. */
@@ -101,33 +100,6 @@ export default (size) => {
     };
   }
 
-  /** Rows of [r, z, a, light(deg)] turned about the axis, with their own normals and a grey at each corner. */
-  function turned(rows, segs = SEGS) {
-    const P = [], N = [], C = [], U = [], idx = [], w = segs + 1;
-    rows.forEach(([r, z, a, light], i) => {
-      for (let j = 0; j <= segs; j++) {
-        const t = TAU * (j % segs) / segs, c = Math.cos(t), s = Math.sin(t), g = light ? light(360 * j / segs) : 1;
-        P.push(r * c, r * s, z); N.push(Math.sin(a * DEG) * c, Math.sin(a * DEG) * s, Math.cos(a * DEG));
-        C.push(g, g, g); U.push(j / segs, i / rows.length);
-        // two rows in one place are only a change of grey, with no face between them
-        if (i && j && (r !== rows[i - 1][0] || z !== rows[i - 1][1])) { const q = i * w + j; idx.push(q - 1 - w, q - w, q, q - 1 - w, q, q - 1); }
-      }
-    });
-    const g = new THREE.BufferGeometry();
-    for (const [name, list, size] of [['position', P, 3], ['normal', N, 3], ['color', C, 3], ['uv', U, 2]]) g.setAttribute(name, new THREE.Float32BufferAttribute(list, size));
-    g.setIndex(idx);
-    return g;
-  }
-
-  /** A copy of one of this watch's steels that takes the greys. A plain clone() would lose what finish.js wrote into its shader. */
-  function greyed(m) {
-    const c = m.clone();
-    c.onBeforeCompile = m.onBeforeCompile;
-    c.customProgramCacheKey = m.customProgramCacheKey;
-    c.vertexColors = true;
-    return c;
-  }
-
   function bezelGeometry() {
     const s = section(), lit = (rows, light) => rows.map(([r, z, a]) => [r, z, a, light]);
     // what the room gives straight down there is 0.6 of white, and the band must also be dark from the side [R, S: black]
@@ -159,5 +131,5 @@ export default (size) => {
     return { group };
   }
 
-  return { BEVEL_Z, linear, toneAt, turned, greyed, buildBezel };
+  return { BEVEL_Z, linear, toneAt, buildBezel };
 };

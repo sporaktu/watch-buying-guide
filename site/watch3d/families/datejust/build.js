@@ -31,7 +31,7 @@
 //   crystal.js  'crystal'   the sapphire and its gasket (meshes named 'crystal...').
 //   fluted.js   'bezel'     the fluted ring in the smooth one's place: 74 flutes on the 41, 76 on the 36.
 //   gem-bezel.js 'bezel'    the ring set with brilliants, for the sizes that have one; same place.
-//   relief.js   the painted light on small raised metal and on stones, for the parts that carry them.
+//   kit/gems.js the set stones, their settings and the painted light on small raised metal, shared with the Tudor Royal.
 //   faces.js, roman.js, diamonds.js   the dials of every size: a row of data for each, and the layouts the bars do not cover.
 //   jubilee.js, jubilee-clasp.js      the five-row bracelet and its clasp, in the Oyster's place, with the same names and duties.
 //   hands.js    'hands'     exactly one child per hand ('hour', 'minute', 'seconds') plus 'cap'; each turned only by rotation.z.
@@ -41,7 +41,7 @@
 //                           the clasp's knuckles hold that one.
 //   clasp.js    'clasp'     everything between pin N of one half and pin N of the other.
 //   coronet.js  the coronet, for every part that carries one.
-import * as THREE from '../../vendor/three.module.js';
+import { assemble } from '../assemble.js';
 import { makeFinish, inMetal } from './finish.js';
 import { makeRooms } from './rooms.js';
 
@@ -68,111 +68,21 @@ const UNITS = {
   band: { key: (m) => `${m.bracelet} ${m.material === 'white' ? 'steel' : m.material}`, parts: (m) => BAND[m.bracelet] },
 };
 
+const finish = (M, renderer, size) => {
+  const rooms = makeRooms(renderer), F = makeFinish(M, rooms);
+  return { F, dress: (metal) => inMetal(F, metal, size.own('finish', 'APPLIED', {})), dispose: () => rooms.dispose() };
+};
+
+/** The lens comes after everything it looks at, and belongs to it: it draws the dial and the hands a second time. */
+const lensOn = (size) => async (unit, { M, F, group }) => {
+  if (unit.name !== 'face' || !unit.parts.dial || !unit.parts.hands) return;
+  try {
+    const { buildLens } = size.part((await import('./lens.js')).default);
+    unit.parts.lens = buildLens({ M, F, watch: group, see: [unit.parts.dial.group, unit.parts.hands.group] });
+    unit.parts.lens.group.name = 'lens';
+    unit.group.add(unit.parts.lens.group);
+  } catch (err) { unit.own.warnings.push(`lens: left out (${err && err.message ? err.message : err})`); }
+};
+
 /** The build() of a watch: size as sizeOf() makes it (its dims.js), models the versions it is sold in (its models.js). */
-export function datejust(size, models) {
-  /** frozen: the time is pinned for a screenshot. model: the version to wear, one of models (the first by default). */
-  async function build({ M, renderer, frozen = false, model }) {
-    const group = new THREE.Group();
-    group.name = 'watch';
-    const report = { warnings: size.checkDims().map(f => `dims: ${f}`) }, base = report.warnings;
-    const rooms = makeRooms(renderer), F = makeFinish(M, rooms), metals = new Map([['steel', F]]);
-
-    // What a unit made is freed when it is taken off; the kit's and this watch's own materials stay, the other parts use them.
-    const shared = new Set();
-    const keep = (set) => {
-      for (const v of Object.values(set)) {
-        if (v && v.isTexture) shared.add(v);
-        if (v && v.isMaterial) { shared.add(v); for (const t of Object.values(v)) if (t && t.isTexture) shared.add(t); }
-      }
-    };
-    keep(M); keep(F);
-    const dressed = (metal) => {
-      if (!metals.has(metal)) { const G = inMetal(F, metal, size.own('finish', 'APPLIED', {})); keep(G); metals.set(metal, G); }
-      return metals.get(metal);
-    };
-    const release = (unit) => {
-      for (const p of Object.values(unit.parts)) if (p.dispose) p.dispose();
-      unit.group.removeFromParent();
-      const drop = (x) => { if (x && !shared.has(x)) { gone.add(x); x.dispose(); } }, gone = new Set();
-      unit.group.traverse((o) => {
-        if (o.geometry && !gone.has(o.geometry)) drop(o.geometry);
-        for (const m of [].concat(o.material || [])) {
-          if (shared.has(m) || gone.has(m)) continue;
-          // not a room it mirrors (a render target): that is the display case's, or goes with the part that made it
-          for (const t of Object.values(m)) if (t && t.isTexture && !t.isRenderTargetTexture && !gone.has(t)) drop(t);
-          drop(m);
-        }
-      });
-    };
-
-    const make = async (parts, into, own, F, model) => {
-      const built = {};
-      for (const [name, load, fn] of parts) {
-        try {
-          const part = await size.part((await load()).default)[fn]({ M, F, renderer, frozen, report: own, model });
-          if (!part || !part.group) throw new Error('built nothing');
-          part.group.name = name;
-          into.add(part.group);
-          built[name] = part;
-        } catch (err) {
-          own.warnings.push(`${name}: left out (${err && err.message ? err.message : err})`);
-        }
-      }
-      return built;
-    };
-    const makeUnit = async (name, m) => {
-      const unit = { name, key: UNITS[name].key(m), group: new THREE.Group(), own: { warnings: [] } }, G = dressed(m.material);
-      unit.group.name = `${name}: ${unit.key}`;
-      unit.parts = await make(UNITS[name].parts(m), unit.group, unit.own, G, m);
-      // The lens comes after everything it looks at, and belongs to it: it draws the dial and the hands a second time.
-      if (name === 'face' && unit.parts.dial && unit.parts.hands) {
-        try {
-          const { buildLens } = size.part((await import('./lens.js')).default);
-          unit.parts.lens = buildLens({ M, F: G, watch: group, see: [unit.parts.dial.group, unit.parts.hands.group] });
-          unit.parts.lens.group.name = 'lens';
-          unit.group.add(unit.parts.lens.group);
-        } catch (err) { unit.own.warnings.push(`lens: left out (${err && err.message ? err.message : err})`); }
-      }
-      return unit;
-    };
-
-    const head = { warnings: base }, built = await make(PARTS, group, head, F, null);
-    let worn = {}, wears = null, asked = 0, disposed = false;
-    // A unit's entries in the report go when it does; the rest stay.
-    const account = () => {
-      for (const key of Object.keys(report)) delete report[key];
-      const units = Object.values(worn);
-      Object.assign(report, head, ...units.map((u) => u.own));
-      report.warnings = [...base, ...units.flatMap((u) => u.own.warnings)];
-      report.model = wears.ref;
-      report.parts = [...Object.keys(built), ...units.flatMap((u) => Object.keys(u.parts))];
-    };
-    const find = (ref) => models.find((m) => m.ref === (ref && ref.ref ? ref.ref : ref));
-    /** Puts the watch in another version. False when it is not one that is sold, or when a later wish has overtaken this one. */
-    const setModel = async (ref) => {
-      const m = find(ref);
-      if (!m) return false;
-      const ticket = ++asked;
-      const next = await Promise.all(Object.keys(UNITS).filter((n) => !worn[n] || worn[n].key !== UNITS[n].key(m)).map((n) => makeUnit(n, m)));
-      if (ticket !== asked || disposed) { next.forEach(release); return false; }
-      for (const u of next) { if (worn[u.name]) release(worn[u.name]); worn[u.name] = u; group.add(u.group); }
-      for (const p of Object.values(built)) if (p.wear) p.wear(m);
-      wears = m;
-      account();
-      return true;
-    };
-    await setModel(find(model) || models[0]);
-
-    const all = () => [...Object.values(built), ...Object.values(worn).flatMap((u) => Object.values(u.parts))];
-    const tick = (date, dt, camera) => { for (const p of all()) if (p.tick) p.tick(date, dt, camera); };
-    // The stage frees the group. A part that keeps anything on the graphics card outside its group frees it in its own dispose().
-    const dispose = () => {
-      disposed = true; asked++;
-      for (const p of all()) if (p.dispose) p.dispose();
-      for (const G of metals.values()) for (const m of G.made || []) m.dispose();
-      rooms.dispose();
-    };
-    return { group, tick, press: [], report, dispose, setModel, get model() { return wears.ref; } };
-  }
-  return build;
-}
+export const datejust = (size, models) => assemble(size, models, { parts: PARTS, units: UNITS, finish, after: lensOn(size) });

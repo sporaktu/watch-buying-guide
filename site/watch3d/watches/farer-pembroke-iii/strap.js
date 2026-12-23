@@ -20,6 +20,7 @@ import { gridGeo, merge, rng } from '../../kit/geo.js';
 import { D, flankR, lugTop, lugUnder } from './dims.js';
 import { STRAPS, solveStrap } from './band.js';
 import { STRAP_COL } from './finish.js';
+import { kept } from '../../kit/kept.js';
 
 // NOT IN DIMS: everything in LOOKS and the constants under it is this file's own estimate, mm. [R] = read on the
 // maker's front renders (25.6 px to the mm), [P] = on the press pictures, the rest [E].
@@ -89,6 +90,8 @@ const WEAVE_A = -28 * Math.PI / 180, WEAVE_W = 0.48, WEAVE_L = 1.25, WEAVE_SHIFT
 
 const smooth = (t) => { const c = Math.min(1, Math.max(0, t)); return c * c * (3 - 2 * c); };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+// true where a value is so close to a whole number that the last bit of the arithmetic could tip the byte it becomes
+const near = (v) => (v + 1e-9 | 0) !== (v - 1e-9 | 0);
 
 function mesh(geo, mat, name) {
   const m = new THREE.Mesh(geo, mat);
@@ -283,15 +286,21 @@ function paintStrip(strip, marks, K, o, tones, maps) {
 
   // colour, at full size
   const row0 = strip.index * RH, { top, deep, patchTone, thread, toSRGB } = tones, Q = toSRGB.length - 1;
+  // Most points are plain leather: nothing pressed, patched or sewn. Their colour hangs on two bytes only, so each pair is
+  // worked out once.
+  const plain = new Uint32Array(65536), plainBytes = new Uint8Array(plain.buffer), words = new Uint32Array(maps.colour.buffer, maps.colour.byteOffset, maps.colour.length >> 2);
   for (let py = 0; py < RH; py++) {
     for (let px = 0; px < W; px++) {
       const i = py * W + px, o4 = ((row0 + py) * W + px) * 4;
+      const key = G[i] === 0 && patch[i] === 0 && sewn[i] === 0 ? (shade[i] << 8) | down[i] : -1;
+      if (key >= 0 && plain[key] !== 0) { words[o4 >> 2] = plain[key]; continue; }
       const press = Math.min(1, 3 * Math.max(0, G[i] - (patch[i] / 255) * PATCH_D)), k = Math.min(1, down[i] / 255 + press), m = shade[i] / 255, pw = patch[i] / 255, tw = sewn[i] / 255;
       for (let ch = 0; ch < 3; ch++) {
         const base = top[ch] + (patchTone[ch] - top[ch]) * pw, v = base * m * (1 - k) + deep[ch] * m * k;
         maps.colour[o4 + ch] = toSRGB[Math.round(Q * clamp(v + (thread[ch] * m - v) * tw, 0, 1))];
       }
       maps.colour[o4 + 3] = 255;
+      if (key >= 0) { for (let ch = 0; ch < 4; ch++) plainBytes[key * 4 + ch] = maps.colour[o4 + ch]; }
     }
   }
   // The holes themselves: nothing is drawn inside the rim.
@@ -320,7 +329,10 @@ function paintStrip(strip, marks, K, o, tones, maps) {
       const o4 = ((r2 + py) * W2 + px) * 4;
       const du = (Hh[py * W2 + Math.min(W2 - 1, px + 1)] - Hh[py * W2 + Math.max(0, px - 1)]) * gU;
       const dv = (Hh[Math.min(R2 - 1, py + 1) * W2 + px] - Hh[Math.max(0, py - 1) * W2 + px]) * gV;
-      const l = 127.5 / Math.hypot(du, dv, 1);
+      // Math.hypot is slow and its root can differ from this one in the last bit: it is asked only where that would tip a byte
+      const h = Math.sqrt(du * du + dv * dv + 1);
+      let l = 127.5 / h;
+      if (h !== 1 && (near(127.5 - du * l) || near(127.5 - dv * l) || near(127.5 + l))) l = 127.5 / Math.hypot(du, dv, 1);
       maps.normal[o4] = 127.5 - du * l; maps.normal[o4 + 1] = 127.5 - dv * l; maps.normal[o4 + 2] = 127.5 + l; maps.normal[o4 + 3] = 255;
     }
   }
@@ -787,7 +799,6 @@ export async function buildStrap({ M, F, report, look = 'sailcloth' }) {
     short: { surface: cloth ? weave(false) : hide(23), hw: (s) => short.hw(clamp(s, 0, uP)), grooves: [...lines.short, ...wraps(short)], pits: pits(stitches.short), holes: [] },
   };
   const W2 = ATLAS_W / 2, H2 = STRIP_H * 3 / 2;
-  const maps = { colour: new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), normal: new Uint8Array(W2 * H2 * 4), shadow: new Uint8Array(W2 * H2) };
   const rgb = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
   const toSRGB = new Uint8Array(4096);
   for (let i = 0; i < toSRGB.length; i++) { const v = i / (toSRGB.length - 1); toSRGB[i] = Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); }
@@ -796,14 +807,21 @@ export async function buildStrap({ M, F, report, look = 'sailcloth' }) {
   // the cloth's yarns are a little lighter on their crowns than the render's median, which takes in the dark between them
   const tones = { top: topTone.map((v, i) => v * K.crownTone[i]), deep: rgb(C.deep).map(v => v * K.deepTone), patchTone: rgb(C.lining).map((v, i) => 0.9 * v + 0.1 * topTone[i]), thread: [thread0.r, thread0.g, thread0.b], toSRGB };
   const started = performance.now();
-  for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
-    paintStrip(st, mk, K, o, tones, maps);
-    await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
-  }
+  // the maps, and what the skin is moved by: drawn on the first visit, read back after that
+  const [colour, normal, shadow, ...pressed] = await kept('farer-pembroke-iii', 'strap', id, async () => {
+    const maps = { colour: new Uint8Array(ATLAS_W * STRIP_H * 3 * 4), normal: new Uint8Array(W2 * H2 * 4), shadow: new Uint8Array(W2 * H2) };
+    for (const [st, mk] of [[strips.longA, marks.long], [strips.longB, marks.long], [strips.short, marks.short]]) {
+      paintStrip(st, mk, K, o, tones, maps);
+      await new Promise(resolve => setTimeout(resolve, 0));   // let the page breathe between strips
+    }
+    return [{ data: maps.colour, width: ATLAS_W, height: STRIP_H * 3 }, { data: maps.normal, width: W2, height: H2 }, { data: maps.shadow, width: W2, height: H2 },
+      ...Object.values(strips).map(st => ({ data: st.H, width: ATLAS_W, height: STRIP_H }))];
+  });
+  Object.values(strips).forEach((st, i) => { st.H = pressed[i].data; });
   const paintMs = Math.round(performance.now() - started);
-  const colourMap = dataTexture(maps.colour, ATLAS_W, STRIP_H * 3, { srgb: true, aniso: M.maxAniso });
-  const normalMap = dataTexture(maps.normal, W2, H2, { aniso: M.maxAniso });
-  const shadowMap = dataTexture(maps.shadow, W2, H2, { aniso: M.maxAniso, format: THREE.RedFormat });
+  const colourMap = dataTexture(colour.data, ATLAS_W, STRIP_H * 3, { srgb: true, aniso: M.maxAniso });
+  const normalMap = dataTexture(normal.data, W2, H2, { aniso: M.maxAniso });
+  const shadowMap = dataTexture(shadow.data, W2, H2, { aniso: M.maxAniso, format: THREE.RedFormat });
 
   const top = F.strapTop.clone();
   top.name = `strap top (${id})`;

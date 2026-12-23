@@ -47,7 +47,7 @@ export default (size) => {
     ])(SAND, RED) },
     // The Black Bay Pro's. [R] stitches off btd_fabric-black-16.jpg (65 px a mm), width 1.8 there and 1.76 on m79470-0002's band picture;
     // yellow 221 189 32 on the photograph, 246 201 0 on Tudor's picture; the black yarn's lit tops 70, its middle 9 to 40. Same weave as the green one.
-    black: { ground: [50, 50, 53], bind: [38, 39, 43], bare: 1.0, edge: 0.98, seed: 79470, thick: [YELLOW], stripe: ((y) => [
+    black: { sheen: 0.35, ground: [38, 38, 41], bind: [30, 31, 34], bare: 1.0, edge: 0.98, seed: 79470, thick: [YELLOW], stripe: ((y) => [
       [-0.46, 0.67, 0.68, -0.20, 4, 0.10, y], [0.05, 2.94, 0.68, -0.15, 4, 0.11, y], [0.58, 2.32, 0.68, -0.18, 4, 0.10, y],
       [-0.65, 1.45, 0.42, -0.12, 2, 0.06, y], [-0.50, 2.44, 0.28, -0.70, 2, 0.06, y], [-0.68, 2.86, 0.24, -0.60, 2, 0.05, y],
       [0.00, 1.55, 0.25, 0.00, 2, 0.05, y], [-0.28, 2.04, 0.28, 0.00, 2, 0.05, y], [0.70, 0.36, 0.32, 0.00, 2, 0.06, y],

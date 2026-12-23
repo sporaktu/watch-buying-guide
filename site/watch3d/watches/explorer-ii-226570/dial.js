@@ -1,4 +1,4 @@
-// The dial: a white lacquer plate with its print, black-framed applied markers, the date, the engraved rehaut and the
+// The dial, white or black (faces.js): a lacquer plate with its print, framed applied markers, the date, the engraved rehaut and the
 // steel ledge above it. 0,0 is the centre, +Y is 12, and all of it stands at APPARENT height (dims.js).
 // - Every letter is this file's own drawing, set between the edges measured on the maker's front picture. The letters the
 //   hands hide there were measured on a straight dealer photograph and scaled to it (marked ~).
@@ -12,15 +12,15 @@
 import * as THREE from '../../vendor/three.module.js';
 import { TAU, DEG, lathe, arc, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
-import { grain, makeRoom, WHITE } from './finish.js';
+import { grain, makeRoom } from './finish.js';
+import { FACES } from './faces.js';
 import { drawCoronet } from './coronet.js';
 import { behind } from './lens.js';
 
 const HALF = D.dialR + 0.2;    // half the painted canvas, mm: the plate runs on under the rehaut
-// The stage lights a white dial to the top of its tone curve, where a colour pales. So these are painted darker than they
-// look: on screen they come out as the maker's near-black and #eb5f01.
-const INK = '#0f0e0d', ORANGE = '#bb4000';
-const SHEEN = 0.05;            // the most light the lacquer's clear coat may add, so that a bright mirror never greys the print
+// The stage lights a white dial to the top of its tone curve, where a colour pales. So the inks of the white dial are painted darker
+// than they look: on screen they come out as the maker's near-black and #eb5f01. `sheen` in faces.js is the most light the lacquer's
+// clear coat may add, so that a bright mirror never greys the print, nor the black.
 // The stage's key lamp is warm: a neutral white comes out 249, 246, 244. This balance, on every white of the dial, undoes it.
 const neutral = (m) => { m.color.r *= 0.966; m.color.b *= 1.03; return m; };
 const HOLE = 0.8;              // the hole for the hands' arbors, hidden by the lowest hand's disc
@@ -44,15 +44,16 @@ function texture(c, aniso, colour = true) {
  * The picture's smaller copies, made here instead of on the graphics card. The card averages in linear light, where a
  * hair of ink on an over-bright white all but vanishes: from arm's length the ticks and small print went grey and the
  * orange line pink. A canvas averages the stored values, which is nearer to what the eye makes of thin print. The small
- * copies, where a stroke is a pixel or two, are laid once more over themselves to deepen the half-covered pixels.
+ * copies, where a stroke is a pixel or two, are laid once more over themselves to deepen the half-covered pixels, or to
+ * lighten them where the print is white (`how`: 'multiply' or 'screen').
  */
-function reductions(c) {
+function reductions(c, how) {
   const all = [c];
   for (let last = c; last.width > 1;) {
     const next = document.createElement('canvas'), n = next.width = next.height = Math.max(1, last.width >> 1);
     const x = next.getContext('2d', { willReadFrequently: true });
     x.drawImage(last, 0, 0, n, n);
-    if (n < c.width / 4) { x.globalCompositeOperation = 'multiply'; x.globalAlpha = 0.2; x.drawImage(next, 0, 0); }
+    if (n < c.width / 4) { x.globalCompositeOperation = how; x.globalAlpha = 0.2; x.drawImage(next, 0, 0); }
     all.push(last = next);
   }
   return all;
@@ -179,7 +180,7 @@ const LINES = [
     [-6.13, -5.58] /* ~ */, [-5.56, -4.98] /* ~ */, [-4.92, -4.42] /* ~ */, [-4.34, -3.79] /* ~ */, [-3.65, -3.18] /* ~ */, [-3.07, -2.53],
     [-2.14, -1.58], [-1.53, -1.04], [-0.93, -0.38], [-0.29, 0.27], [0.35, 0.83] /* ~ */, [0.87, 1.4], [1.49, 2.02], [2.11, 2.73], [2.84, 3.28],
     [3.67, 4.29], [4.36, 5.0], [5.06, 5.57], [5.66, 6.15]] },
-  { text: 'EXPLORER=', y0: 3.43, cap: 0.72, w: 0.11, ink: ORANGE, at: [
+  { text: 'EXPLORER=', y0: 3.43, cap: 0.72, w: 0.11, orange: true, at: [
     [-3.75, -3.11] /* ~ */, [-3.05, -2.21] /* ~ */, [-2.1, -1.36], [-1.26, -0.73], [-0.63, 0.11], [0.21, 0.99], [1.12, 1.78], [1.91, 2.68], [3.08, 3.78]] },
   { text: 'SUPERLATIVECHRONOMETER', y0: -5.9, cap: 0.58, w: 0.078, at: [
     [-4.79, -4.4], [-4.33, -3.96], [-3.87, -3.5], [-3.46, -3.11], [-3.0, -2.62], [-2.56, -2.25], [-2.21, -1.8], [-1.82, -1.44], [-1.37, -1.26], [-1.2, -0.8], [-0.71, -0.36],
@@ -195,8 +196,8 @@ const EDGE_CORONET = { y: -14.59, h: 0.68, w: 0.7 };
 const CUT_R1 = 14.42;          // where the ticks at 29 and 31 stop, above SWISS and MADE
 const TICKS = Array.from({ length: 60 }, (_, i) => i).filter(i => i !== 30);
 
-function paintDial(x) {
-  x.fillStyle = WHITE; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+function paintDial(x, { ground, ink, orange }) {
+  x.fillStyle = ground; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
   // the faintest grey round each marker's foot, where the light from the room does not reach
   x.lineJoin = 'round';
   for (const { ring, put } of MARKERS) for (const [spread, a] of [[0.36, 0.022], [0.27, 0.026], [0.18, 0.034], [0.1, 0.05], [0.04, 0.07]]) {
@@ -204,17 +205,17 @@ function paintDial(x) {
     ring(0).forEach(([a0, b0], i) => { const [[px, py]] = put([a0, b0, 0], [0, 0, 1]); if (i) x.lineTo(px, py); else x.moveTo(px, py); });
     x.closePath(); x.stroke();
   }
-  x.fillStyle = INK;
+  x.fillStyle = ink;
   for (const i of TICKS) {
     const w = i % 5 ? 0.11 : 0.18, r1 = i === 29 || i === 31 ? CUT_R1 : D.trackR1;
     x.save(); x.rotate(-i * 6 * DEG); x.beginPath(); x.roundRect(-w / 2, D.trackR0, w, r1 - D.trackR0, 0.025); x.fill(); x.restore();
   }
   for (const ch of 'ROLEX') serif(x, ch, ...ROLEX.at[ch], ROLEX.y0, ROLEX.cap);
   for (const L of LINES) {
-    x.fillStyle = L.ink ?? INK;
+    x.fillStyle = L.orange ? orange : ink;
     [...L.text].forEach((ch, i) => strokes(x, SANS[ch], ...L.at[i], L.y0, L.cap, L.w));
   }
-  x.fillStyle = INK;
+  x.fillStyle = ink;
   [...EDGE.text].forEach((ch, i) => {
     const [a, b] = EDGE.at[i], half = (b - a) / 2;
     x.save(); x.rotate(Math.asin((a + b) / 2 / EDGE.r)); x.translate(0, -EDGE.r); strokes(x, SANS[ch], -half, half, 0, EDGE.cap, EDGE.w); x.restore();
@@ -417,25 +418,26 @@ const steelLight = (x, y, z) => {
 };
 
 // --------------------------------------------------------------------------------------------------------------- build
-export async function buildDial({ M, F, renderer, report }) {
+export async function buildDial({ M, F, renderer, report, model }) {
+  const look = FACES[model.dial], frames = F[look.metal];
   const group = new THREE.Group(), began = performance.now(), aniso = M.maxAniso;
   const add = (g, mat, name, cast = false) => { const o = new THREE.Mesh(g, mat); o.name = name; o.castShadow = cast; o.receiveShadow = true; group.add(o); return o; };
 
   // plate
   const size = Math.min(4096, renderer.capabilities.maxTextureSize), { c, x } = sheet(2 * HALF, 2 * HALF, size / (2 * HALF));
-  paintDial(x);
+  paintDial(x, look);
   const ink = x.getImageData(Math.round(size / 2 - 3.6 * size / (2 * HALF)), Math.round(size / 2 - 6.05 * size / (2 * HALF)), Math.round(size * 7.2 / (2 * HALF)), 1).data;
-  let dark = 255;
-  for (let i = 0; i < ink.length; i += 4) dark = Math.min(dark, ink[i]);
-  if (dark > 60) report.warnings.push('dial: the print did not reach the canvas (nothing dark across the wordmark)');
+  let low = 255, high = 0;
+  for (let i = 0; i < ink.length; i += 4) { low = Math.min(low, ink[i]); high = Math.max(high, ink[i]); }
+  if (high - low < 180) report.warnings.push('dial: the print did not reach the canvas (nothing stands out across the wordmark)');
   const lacquer = neutral(F.lacquer.clone());
   lacquer.map = texture(c, aniso);
-  lacquer.map.mipmaps = reductions(c); lacquer.map.generateMipmaps = false;
+  lacquer.map.mipmaps = reductions(c, look.small); lacquer.map.generateMipmaps = false;
   const paintMs = Math.round(performance.now() - began);
   lacquer.onBeforeCompile = (sh) => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
       { vec3 coat = clearcoatSpecularDirect + clearcoatSpecularIndirect;
-        float hold = ${SHEEN} / (${SHEEN} + max(coat.r, max(coat.g, coat.b)));
+        float hold = ${look.sheen} / (${look.sheen} + max(coat.r, max(coat.g, coat.b)));
         clearcoatSpecularDirect *= hold; clearcoatSpecularIndirect *= hold; }`);
   };
   const shape = new THREE.Shape(), path = (pts) => new THREE.Path(pts.map(p => new THREE.Vector2(p[0], p[1])));
@@ -445,16 +447,18 @@ export async function buildDial({ M, F, renderer, report }) {
   for (let i = 0; i < p.count; i++) uv.setXY(i, 0.5 + p.getX(i) / (2 * HALF), 0.5 + p.getY(i) / (2 * HALF));
   add(disc, lacquer, 'plate').position.z = D.dialZ;
 
+  lacquer.customProgramCacheKey = () => `explorer-ii-226570-lacquer-${model.dial}`;
+  if (model.dial === 'black') { lacquer.specularIntensity = 0; lacquer.envMapIntensity = 0.5; }   // the clear coat alone shines: a second, soft mirror greys black
   const plug = add(new THREE.CircleGeometry(HOLE + 0.1, 48), F.pvd, 'centre hole');   // dark, so that nothing below shines through
   plug.position.z = D.dialZ - 0.12; plug.userData.lens = 'none';
 
   // date
   const walls = neutral(F.lacquer.clone()), white = neutral(F.lacquer.clone()), date = dateDisc(aniso);
-  walls.vertexColors = true; walls.clearcoat = 0;
+  walls.vertexColors = true; walls.clearcoat = 0; walls.color.multiplyScalar(look.walls);
   white.map = date.map; white.clearcoat = 0;
   add(dateWalls(), walls, 'date window');
-  const low = D.dialZ - DATE.drop, [x0, y0] = behind(D.dateX - date.w / 2, -date.h / 2, low), [x1, y1] = behind(D.dateX + date.w / 2, date.h / 2, low);
-  add(new THREE.PlaneGeometry(x1 - x0, y1 - y0), white, 'date disc').position.set((x0 + x1) / 2, 0, low);
+  const foot = D.dialZ - DATE.drop, [x0, y0] = behind(D.dateX - date.w / 2, -date.h / 2, foot), [x1, y1] = behind(D.dateX + date.w / 2, date.h / 2, foot);
+  add(new THREE.PlaneGeometry(x1 - x0, y1 - y0), white, 'date disc').position.set((x0 + x1) / 2, 0, foot);
 
   // markers
   const black = mesher(), glow = mesher();
@@ -464,11 +468,11 @@ export async function buildDial({ M, F, renderer, report }) {
   pad.onBeforeCompile = (sh) => { speckle(sh); sh.fragmentShader = sh.fragmentShader.replace('0.35 * specks(q * 2.1)', '0.35 * specks(q * 2.1) - 0.5'); };
   pad.color.r *= 0.996; pad.color.b *= 1.013;   // F.lume is a hair warm: this brings it to 245 in all three channels
   pad.vertexColors = true;
-  add(black.geometry(), F.pvd, 'marker frames', true);
+  add(black.geometry(), frames, 'marker frames', true);
   add(glow.geometry(), pad, 'marker lume');
 
   // rehaut and ledge
-  const room = makeRoom(renderer, steelLight), steel = F.rehaut.clone(), lip = F.rehaut.clone();
+  const room = makeRoom(renderer, (...d) => look.ring * steelLight(...d)), steel = F.rehaut.clone(), lip = F.rehaut.clone();
   for (const m of [steel, lip]) { m.envMap = room.texture; m.envMapIntensity = 1; }
   // a lamp's point of light on a cut letter sparkles: the engraved ring takes its light from the room alone
   steel.onBeforeCompile = (sh) => {

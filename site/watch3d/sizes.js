@@ -1,6 +1,7 @@
 // The real watches' sizes in millimetres, for the labels in the compare view (kit/compare.js): the case's diameter without
 // the crown, the thickness over all, and lug to lug. From each watch's research file and dims.js; a figure those do not
 // give is left out. M the maker's, P press, R read off a picture. Two builds of one real watch carry the same figures.
+// of: a reference of the same watch that measures otherwise, by its number, with only the figures that differ.
 export const SIZES = {
   'alpine-eagle-41': { diameter: 41, thickness: 9.7, lugToLug: 47 },   // M M P
   'anordain-model-1-plum-fume': { diameter: 41, thickness: 11, lugToLug: 50 },   // M M M
@@ -21,6 +22,7 @@ export const SIZES = {
   'datejust-41-126300': { diameter: 41, thickness: 11.6, lugToLug: 47.5 },   // M P P
   'doxa-sub-300-aquamarine': { diameter: 42.5, thickness: 13.4, lugToLug: 45 },   // M M M
   'explorer': { diameter: 36, thickness: 11.6, lugToLug: 43 },   // M P P
+  'explorer-40-224270': { diameter: 40, thickness: 11.6, lugToLug: 46.7 },   // M P R
   'explorer-ii-226570': { diameter: 42, thickness: 12.5, lugToLug: 50 },   // M P P
   'farer-pembroke-iii': { diameter: 40, thickness: 11.7, lugToLug: 44 },   // M M M
   'farer-resolute-iii': { diameter: 39, thickness: 11.8, lugToLug: 45 },   // M M M
@@ -44,7 +46,8 @@ export const SIZES = {
   'oris-propilot-x-115': { diameter: 44, thickness: 12.5, lugToLug: 51.6 },   // M P P
   'oris-propilot-x-kermit': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
   'oyster-perpetual-124300': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
-  'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
+  'oyster-perpetual-36': { diameter: 36, thickness: 11.7, lugToLug: 43.1 },   // M P P
+  'oyster-perpetual-41-opus56': { diameter: 41, thickness: 11.6, lugToLug: 46, of: { 124300: { thickness: 11.7, lugToLug: 47.4 } } },   // M P P, both
   'oyster-perpetual-41-sonnet': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // M P P
   'oyster-perpetual-41-sonnet56': { diameter: 41, thickness: 11.7, lugToLug: 47.4 },   // P P P
   'pelagos-39': { diameter: 39, thickness: 11.8, lugToLug: 47 },   // M P P
@@ -68,7 +71,11 @@ export const SIZES = {
   'timex-q-marbella-blue': { diameter: 40.5, thickness: 9.5, lugToLug: 50 },   // M P P
   'tissot-prx-40-quartz': { diameter: 40, thickness: 10.4, lugToLug: 44.6 },   // M M P
   'tudor-royal-gold': { diameter: 40, thickness: 11.4, lugToLug: 47 },   // M P P
+  'tudor-royal-36': { diameter: 36, thickness: 9.7, lugToLug: 42.4 },   // M P P
+  'tudor-royal-30': { diameter: 30, thickness: 8.7, lugToLug: 35.8 },   // M P P
   'ug-polerouter': { diameter: 39, thickness: 9.5, lugToLug: 47.6 },   // M M M
   'vc-overseas-4520v': { diameter: 41, thickness: 10.69, lugToLug: 48 },   // M M R
   'yacht-master': { diameter: 40, thickness: 11.6, lugToLug: 47.1 },   // M P P
+  'yacht-master-37-268622': { diameter: 37, thickness: 10.8, lugToLug: 43.6 },   // M P P
+  'yacht-master-42-226627': { diameter: 42, thickness: 11.6, lugToLug: 50.3 },   // M P P
 };

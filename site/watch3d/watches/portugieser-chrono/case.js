@@ -323,18 +323,34 @@ function emblemMaps(M) {
   let h = new Float32Array(S * S), tmp = new Float32Array(S * S);
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) h[j * S + i] = src[((S - 1 - j) * S + i) * 4] / 255;
   const rad = 5, win = 2 * rad + 1;
-  const blur = (from, to, step, lineStep) => {
-    for (let l = 0; l < S; l++) {
-      const o = l * lineStep;
+  const across = (from, to) => {
+    for (let o = 0; o < S * S; o += S) {
       let sum = 0;
-      for (let k = -rad; k <= rad; k++) sum += from[o + Math.min(S - 1, Math.max(0, k)) * step];
+      for (let k = -rad; k <= rad; k++) sum += from[o + Math.min(S - 1, Math.max(0, k))];
       for (let k = 0; k < S; k++) {
-        to[o + k * step] = sum / win;
-        sum += from[o + Math.min(S - 1, k + rad + 1) * step] - from[o + Math.max(0, k - rad) * step];
+        to[o + k] = sum / win;
+        sum += from[o + Math.min(S - 1, k + rad + 1)] - from[o + Math.max(0, k - rad)];
       }
     }
   };
-  for (let pass = 0; pass < 2; pass++) { blur(h, tmp, 1, S); blur(tmp, h, S, 1); }
+  // down the columns a row at a time, every column's sum kept: the same sums in the same order, far kinder to memory
+  const sums = new Float64Array(S);
+  const down = (from, to) => {
+    sums.fill(0);
+    for (let k = -rad; k <= rad; k++) {
+      const o = Math.min(S - 1, Math.max(0, k)) * S;
+      for (let i = 0; i < S; i++) sums[i] += from[o + i];
+    }
+    for (let k = 0; k < S; k++) {
+      const me = k * S, next = Math.min(S - 1, k + rad + 1) * S, last = Math.max(0, k - rad) * S;
+      for (let i = 0; i < S; i++) {
+        const sum = sums[i];
+        to[me + i] = sum / win;
+        sums[i] = sum + (from[next + i] - from[last + i]);
+      }
+    }
+  };
+  for (let pass = 0; pass < 2; pass++) { across(h, tmp); down(tmp, h); }
 
   const nrm = new Uint8Array(S * S * 4), shade = new Uint8Array(S * S * 4);
   const slope = CROWN_RELIEF * 0.55 * S / (2 * half);   // height differences between pixels, as slopes
