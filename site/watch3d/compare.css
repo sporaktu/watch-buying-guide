@@ -53,7 +53,7 @@ html.comparing{overflow:hidden!important}
 .cmp[data-mode="overlay"] .cmp-tile{box-shadow:none}
 .cmp[data-mode="overlay"] .cmp-tile .cmp-label,.cmp[data-mode="overlay"] .cmp-tile~.cmp-tile{display:none}
 
-.cmp-side{grid-column:2;grid-row:2;width:330px;overflow:auto;border-left:1px solid var(--ink);overscroll-behavior:contain}
+.cmp-side{grid-column:2;grid-row:2;width:clamp(270px,26vw,330px);overflow:auto;border-left:1px solid var(--ink);overscroll-behavior:contain}
 .cmp-side .cmp-seg button{flex:1;padding:0 8px;font-size:14px;min-height:40px}
 .cmp-all{display:grid;gap:8px;padding:12px 14px;border-bottom:1px solid var(--ink)}
 .cmp-h{font-size:14px;color:var(--muted)}
@@ -63,8 +63,9 @@ html.comparing{overflow:hidden!important}
 .cmp-row.off .cmp-words,.cmp-row.off .cmp-dot{opacity:.45}
 .cmp-dot{flex:none;width:16px;height:16px;margin-top:3px;border-radius:50%;border:1px solid var(--ink)}
 .cmp-ctl{display:flex;gap:8px}
-.cmp .cmp-ctl>button,.cmp-ctl .cmp-wear{flex:1 1 0;min-width:0}
+.cmp .cmp-ctl>button,.cmp-ctl .cmp-wear{flex:1 1 auto;min-width:0}
 .cmp-ctl button,.cmp-ctl select{min-height:40px;font-size:14px}
+.cmp .cmp-ctl button{padding:0 6px}
 .cmp-ctl .cmp-wear:empty{display:none}
 .cmp-ctl .cmp-wear button,.cmp-ctl .cmp-wear select{width:100%;max-width:none}
 .cmp-band{min-width:134px}
@@ -75,9 +76,22 @@ html.comparing{overflow:hidden!important}
 .cmp>.watch-opts{position:absolute;z-index:4;top:69px;width:min(380px,calc(100% - 24px));max-height:calc(100% - 146px);box-shadow:5px 5px 0 rgba(0,0,0,.35)}
 .cmp>.watch-opts{right:12px}
 
+/* A window just too narrow for the bar in one line: less air in it. Narrower still, a second line, with the way out kept in the first. */
+@media (max-width:1180px){
+  .cmp-bar{gap:6px}
+  .cmp-bar h2{font-size:21px;margin-right:2px}
+  .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 8px;font-size:14px;white-space:nowrap}
+  .cmp-band{min-width:112px}
+}
+@media (max-width:1010px){
+  .cmp-bar{flex-wrap:wrap}
+  .cmp-bar .cmp-gap{flex:0 0 100%;order:2;height:0;margin-top:-6px}
+  .cmp-x{order:1;margin-left:auto}
+  .cmp-add,.cmp-band,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-share{order:3}
+}
+
 /* An upright screen: the panel goes under the picture, and the views in a line that scrolls. */
 @media (max-width:900px){
-  .cmp-bar{flex-wrap:wrap}
   .cmp-foot{justify-content:space-between}
   .cmp-views{overflow-x:auto;flex:1 1 auto;min-width:0;scrollbar-width:none}
   .cmp-views button{flex:none}
@@ -91,13 +105,10 @@ html.comparing{overflow:hidden!important}
   .cmp-bar,.cmp-foot{gap:6px;padding:6px 8px}
   /* the ways of showing, and out; then the rest */
   .cmp-bar h2{display:none}
-  .cmp-bar .cmp-gap{flex:0 0 100%;order:2;height:0;margin-top:-6px}
-  .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 8px;font-size:14px;white-space:nowrap}
   .cmp-bar .cmp-seg{flex:1 1 auto}.cmp-bar .cmp-seg button{flex:1}
   .cmp-bar .cmp-lb:not(.cmp-x) svg{display:none}
   .cmp-foot>*{flex:1 1 100%}.cmp-foot .cmp-seg:not(.cmp-views) button{flex:1;padding:0 4px}
-  .cmp-x{order:1}
-  .cmp-add,.cmp-band,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-share{order:3}
+  .cmp-x{margin-left:0}
   .cmp-bar button[aria-label^="Full"]{display:none!important}   /* it fills a phone's window already */
   .cmp-band{min-width:108px}
   .cmp-add{flex:1}
@@ -123,12 +134,13 @@ html.comparing{overflow:hidden!important}
   .cmp .cmp-tile select:hover{background-color:transparent}
   .cmp-range input{height:44px}
 }
-/* A phone lying down: each bar is one line, so that the height is the watches'. */
-@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){
+/* A phone lying down, or a window as low: each bar is one line, so that the height is the watches'. */
+@media (max-height:500px) and (orientation:landscape){
   .cmp-bar,.cmp-foot{flex-wrap:nowrap;gap:6px;padding:3px 8px}
-  .cmp-bar h2,.cmp-bar button[aria-label^="Full"],.cmp-bar .cmp-lb svg,.cmp-tile .cmp-what{display:none!important}
+  .cmp-bar h2,.cmp-bar .cmp-lb svg,.cmp-tile .cmp-what{display:none!important}
   .cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0 7px;font-size:14px;white-space:nowrap}
-  .cmp-gap{flex:1 1 0}
+  .cmp-bar .cmp-gap,.cmp-bar .cmp-x,.cmp-bar .cmp-lb:not(.cmp-x),.cmp-bar>:is(.cmp-add,.cmp-band,.cmp-share){order:0}
+  .cmp-bar .cmp-gap{flex:1 1 0;margin:0}
   .cmp-bar .cmp-seg button{min-width:44px}
   .cmp-bar .cmp-band{min-width:108px}
   .cmp-bar .cmp-add:disabled{display:none}   /* full: there is no room for one more */
@@ -141,3 +153,4 @@ html.comparing{overflow:hidden!important}
   .cmp-tile select{max-width:112px}
   .cmp-side{width:270px}
 }
+@media (pointer:coarse) and (max-height:500px) and (orientation:landscape){.cmp-bar button[aria-label^="Full"]{display:none!important}}   /* it fills a phone's window already */
