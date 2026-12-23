@@ -16,6 +16,7 @@ import { merge, rng } from '../../kit/geo.js';
 import { D } from './dims.js';
 import { STRAP, solveStrap } from './band.js';
 import { LOOK } from './finish.js';
+import { kept } from '../../kit/kept.js';
 
 // NOT IN DIMS: the figures below are this file's own, mm. [R] read off a named picture, [E] estimate.
 const TIP = 15;              // [R] the tail narrows over this length (wa-side-profile-wrist.jpg), not over band.js's 8
@@ -409,10 +410,10 @@ const LOW = 8;   // points to the mm of the distance field; it is smooth, so it 
 /** Paints one strip of the atlas. strip: { row, rows, X, p0, p1, field, press: [{ a, b, half, depth, flat }], holes: [p], fade(p) }: fade gives
  *  how much of the scales' relief and of the cuts is left at p, as the leather is pared flat where it is folded. */
 function paint(strip, tiles, maps, tone) {
-  const { row, rows, X, p0, p1 } = strip, mmU = (p1 - p0) / AW, mmV = 2 * X / rows, H = new Float32Array(AW * rows), G = new Float32Array(AW * rows);
-  const lw = Math.ceil((p1 - p0) * LOW) + 2, lh = Math.ceil(2 * X * LOW) + 2, field = () => new Float32Array(lw * lh), E = field(), V = field(), B = field(), own = field(), sharp = field();
+  const { row, rows, X, p0, p1, mmU, mmV, lw, lh } = strip, H = new Float32Array(AW * rows), G = new Float32Array(AW * rows);
+  const field = () => new Float32Array(lw * lh), E = field(), V = field(), B = field(), own = field(), sharp = field();
   const q = { e: 0, d: 0, b: 0, t: 0, cut: 1 }, cloud = makeNoise(31);
-  Object.assign(strip, { mmU, mmV, G, E, lw, lh });
+  Object.assign(strip, { G, E });
   for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
     const p = p0 + i / LOW, x = -X + j / LOW, k = j * lw + i;
     strip.field(p, x, q); E[k] = clamp(q.e, -D0, D1); V[k] = clamp(q.d, -D0, D1); B[k] = clamp(q.b, -D0, D1);
@@ -514,7 +515,12 @@ function drawIWC(x) {
 const LH = 1024, LX = 11.1;   // a lining's map: the piece from 0 to its end, across from -LX to LX
 /** A piece's lining: fine wrinkles across, the row of stitches sunk down each side, and on the long piece IWC pressed in 28 mm from the bar
  *  [R, SJX's back pictures; the codes on the short one are too faint to read, so it is left plain]. LW is the map's length in points. */
-function liningMaps(LW, tiles, end, stitches, holes, stamped, hex, aniso) {
+async function liningMaps(LW, tiles, end, stitches, holes, stamped, hex, aniso) {
+  const [small, normal] = await kept('portugieser-automatic-42', stamped ? 'strap lining, long' : 'strap lining, short', hex, () => drawLining(LW, tiles(), end, stitches, holes, stamped, hex));
+  return { map: dataMap(small.data, LW / 2, LH / 2, aniso, { srgb: true }), normalMap: dataMap(normal.data, LW, LH, aniso) };
+}
+
+function drawLining(LW, tiles, end, stitches, holes, stamped, hex) {
   const mmU = end / LW, mmV = 2 * LX / LH, H = new Float32Array(LW * LH), ink = new Float32Array(LW * LH), tone = new THREE.Color(hex).multiplyScalar(0.7);
   for (let y = 0; y < LH; y++) for (let x = 0; x < LW; x++) { const t = (y & (TILE - 1)) * TILE + (x & (TILE - 1)); H[y * LW + x] = -0.03 * tiles.grain[t]; }
   const stamp = (a, b, half, fn) => {
@@ -553,7 +559,7 @@ function liningMaps(LW, tiles, end, stitches, holes, stamped, hex, aniso) {
   for (const p of holes) for (let y = 0; y < ch; y++) for (let x = max(0, floor((p - 1) / mmU / 2)); x <= min(cw - 1, (p + 1) / mmU / 2); x++) {
     small[(y * cw + x) * 4 + 3] = 255 * clamp(0.5 + (hypot((x + 0.5) * 2 * mmU - p, -LX + (y + 0.5) * 2 * mmV) - STRAP.holeR) / 0.12, 0, 1);
   }
-  return { map: dataMap(small, cw, ch, aniso, { srgb: true }), normalMap: dataMap(normal, LW, LH, aniso) };
+  return [{ data: small, width: cw, height: ch }, { data: normal, width: LW, height: LH }];
 }
 
 // ---- the keepers ---------------------------------------------------------------------------------------------------------------------
@@ -670,17 +676,25 @@ export async function buildStrap({ M, report, model }) {
     { row: 1832, rows: 996, X: 11.3, p0: short.p0 - 0.3, p1: short.p1 + 0.5, field: belly.short.field, press: pressed.short, fade: fadeS },
     { row: 2828, rows: 244, X: 2.77, p0: 0, p1: 62, field: plain, press: [], fade: () => [1, 0.8] },
   ];
-  const maps = { colour: new Uint8Array(AW * AH), normal: new Uint8Array(AW * AH * 4), surface: new Uint8Array(AW * AH) };   // the half-size ones have a quarter of the points
+  for (const st of strips) Object.assign(st, { mmU: (st.p1 - st.p0) / AW, mmV: 2 * st.X / st.rows, lw: Math.ceil((st.p1 - st.p0) * LOW) + 2, lh: Math.ceil(2 * st.X * LOW) + 2 });
   const lin = (hex, k = 1) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
   const srgb = Uint8Array.from({ length: 4096 }, (_, i) => { const v = i / 4095; return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055)); });
   // NOT IN DIMS: finish.js's colours come out a shade too bright and too blue under both lights, so they are taken down and greyed here
   const grey = ([a, b, c], k) => { const m = 0.3 * a + 0.55 * b + 0.15 * c; return [mix(a, m, k), mix(b, m, k), mix(c, m, k)]; };
-  const blue = look.top !== LOOK.gold.strap.top, tone = { top: grey(lin(look.top, blue ? 0.46 : 0.6), 0.2), deep: lin(look.deep, 0.5), srgb }, tiles = skinTiles();
-  for (const st of strips) { paint(st, tiles, maps, tone); await new Promise(done => setTimeout(done, 0)); }   // let the page breathe between strips
+  const blue = look.top !== LOOK.gold.strap.top, tone = { top: grey(lin(look.top, blue ? 0.46 : 0.6), 0.2), deep: lin(look.deep, 0.5), srgb };
+  let made = null; const tiles = () => (made ||= skinTiles());   // only if something is to be drawn
+  // the maps, and what the skin is moved by: drawn on the first visit, read back after that
+  const [colour, normal, surface, ...relief] = await kept('portugieser-automatic-42', 'strap', look, async () => {
+    const maps = { colour: new Uint8Array(AW * AH), normal: new Uint8Array(AW * AH * 4), surface: new Uint8Array(AW * AH) };   // the half-size ones have a quarter of the points
+    for (const st of strips) { paint(st, tiles(), maps, tone); await new Promise(done => setTimeout(done, 0)); }   // let the page breathe between strips
+    return [{ data: maps.colour, width: AW / 2, height: AH / 2 }, { data: maps.normal, width: AW, height: AH }, { data: maps.surface, width: AW / 2, height: AH / 2 },
+      ...strips.flatMap(st => [{ data: st.G, width: AW, height: st.rows }, { data: st.E, width: st.lw, height: st.lh }])];
+  });
+  strips.forEach((st, i) => { st.G = relief[2 * i].data; st.E = relief[2 * i + 1].data; });
   const inStrip = (st) => (p, x, out) => { out[0] = (p - st.p0) / (st.p1 - st.p0); out[1] = (st.row + (x + st.X) / (2 * st.X) * st.rows) / AH; };
   const [stA, stB, stS, stK] = strips;
 
-  const colourMap = dataMap(maps.colour, AW / 2, AH / 2, aniso, { srgb: true }), normalMap = dataMap(maps.normal, AW, AH, aniso), surfaceMap = dataMap(maps.surface, AW / 2, AH / 2, aniso);
+  const colourMap = dataMap(colour.data, AW / 2, AH / 2, aniso, { srgb: true }), normalMap = dataMap(normal.data, AW, AH, aniso), surfaceMap = dataMap(surface.data, AW / 2, AH / 2, aniso);
   const leather = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: colourMap, normalMap, roughnessMap: surfaceMap, aoMap: surfaceMap, roughness: 1, metalness: 0, ior: 1.7, alphaTest: 0.5 });
   // A stated trick: what the leather mirrors keeps its brightness but takes this tint in place of the lamps' own (warm in the display case, cool in the
   // studio), or navy goes brown in one and black goes blue in the other. Blue: the highlights on IWC's picture, (149, 160, 180). Black: none.
@@ -694,7 +708,7 @@ export async function buildStrap({ M, report, model }) {
   const edge = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.edge), roughness: 0.46, metalness: 0 }); edge.name = 'strap edge';
   const liningOf = (name, maps, more) => { const m = new THREE.MeshStandardMaterial({ color: 0xffffff, ...maps, roughness: 0.62, metalness: 0, ...more }); m.name = name; return m; };
   const uLining = short.uTail + 1.5;   // where the short piece's lining runs in under the leather's tail
-  const lining = liningOf('strap lining, short', liningMaps(2048, tiles, uLining, sewn.short, [], false, look.lining, aniso)), holed = liningOf('strap lining, long', liningMaps(4096, tiles, end + 1, sewn.long, S.holes, true, look.lining, aniso), { alphaTest: 0.5 });
+  const lining = liningOf('strap lining, short', await liningMaps(2048, tiles, uLining, sewn.short, [], false, look.lining, aniso)), holed = liningOf('strap lining, long', await liningMaps(4096, tiles, end + 1, sewn.long, S.holes, true, look.lining, aniso), { alphaTest: 0.5 });
   const thread = new THREE.MeshStandardMaterial({ color: new THREE.Color(look.thread).multiplyScalar(blue ? 0.3 : 0.5), ...twist(aniso), roughness: 0.74, metalness: 0 }); thread.name = 'strap thread';
 
   // --- the long piece
