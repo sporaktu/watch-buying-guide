@@ -10,8 +10,8 @@ That is the version it opens with. `models.js` lists what can be chosen; Tudor s
 | --- | --- | --- | --- |
 | M79470-0004 | opaline | riveted steel bracelet | yes, the first |
 | M79470-0001 | black | riveted steel bracelet | yes |
-| M79470-0002, -0005 | black, opaline | black fabric strap | not yet |
-| M79470-0003, -0006 | black, opaline | hybrid leather and rubber strap | not yet |
+| M79470-0002, -0005 | black, opaline | black fabric strap | yes |
+| M79470-0003, -0006 | black, opaline | hybrid leather and rubber strap | yes |
 
 Case, bezel and back are built once. The face (dial, hands) and the band are units of their own, built again only when a version needs
 another (`index.js`). What the dials differ in is a row each in `FACES` (`finish.js`: paints, materials, rehaut) and `MARKS` (`dial.js`: sizes).
@@ -82,7 +82,17 @@ the black one; Beyond the Dial's picture 11 was laid flat on its eight round mar
 
 ## Straps
 
-The steel bracelet. The fabric and the hybrid strap are versions still to be built.
+The steel bracelet is this folder's. The other two are Tudor's shared parts in `families/tudor/`, built from this watch's `strapsize.js`.
+
+- **Fabric** (`fabric-*.js`, the cloth `black`). The stripe is 1.8 wide. The buckle is not the Ranger's: straight shoulders, and a raised plate engraved with
+  the shield (`FRAME` in `strapsize.js`); how far it is raised is an estimate. The back is nearly as wide as the case, so the cloth drops at 54 degrees behind the bars.
+- **Hybrid** (`hybrid-line.js`, `hybrid-strap.js`). Widths, stitches, holes, keepers and the clasp's place are measured on three of Tudor's pictures; every thickness is
+  an estimate. The long piece is 142 where Tudor's reads 122: the loop is made for a 193 mm wrist, and at 122 the tip would end inside the keepers.
+  Three of the seven holes lie under the clasp and are left out. As on Tudor's front, the lugs' corners beside the straight end stay open.
+- **Folding clasp** (`folding-clasp.js`, a function of figures). Outside measured, inside plain and estimated: no picture of it was found.
+- **On the wrist** the hybrid's short piece slides with its clasp and keepers. The kit draws the fabric strap, one length of cloth, shorter or longer instead: to 0.49 of
+  its modelled length over the part that gives at 160 mm, 0.87 at 193, 1.23 at 215.
+- **Darker in Tudor's pictures**: seen from the front the black cloth's median is 54 here and 3 there, the leather's 77 and 29. Those pictures have hard contrast; a photograph lies between.
 
 ## Behaviour
 
@@ -189,6 +199,10 @@ On the graphics card (ANGLE, NVIDIA GeForce RTX 5090).
 - M79470-0004 against pictures of the watch before the change: hero and front in the studio light, the display case and at night differ by at most
   1 of 255; so does the same version after a switch from M79470-0001. Side, back, bracelet and clasp were compared one build earlier.
 - `&quality=light` warns that the back's engraving has only 71 pixels a millimetre; it did before the change too.
+
+- With the straps: M79470-0004 after -0003, -0002 and -0005 equals the first pictures in all six views (at most 1 of 255). No warnings on any version.
+- `tools/wrist-depth.mjs` on 160, 193 and 215 mm: PASS for the bracelet, the fabric and the hybrid strap; deepest 0.25.
+- Every face of the straps, buckle and clasp looks outward. `clasp.js` has 52 small near-black faces that do not, in the fillers behind its gaps.
 
 ## Not checked
 
