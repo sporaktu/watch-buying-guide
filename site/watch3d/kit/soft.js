@@ -49,9 +49,13 @@ export function soft(x) {
   for (const n of ['fill', 'stroke']) x[n] = (...a) => within(whole || typeof a[0] === 'object' ? null : box, n === 'stroke', () => P[n].apply(x, a));
   x.fillRect = (...a) => within(rect(...a), false, () => P.fillRect.apply(x, a));
   for (const n of ['fillText', 'strokeText']) x[n] = (...a) => {
-    // The measure is rough for letters a millimetre high in a font size of 1 px: a third of their size more all round.
-    const m = x.measureText(a[0]), more = 0.35 * parseFloat((/([\d.]+)px/.exec(x.font) || [0, 0])[1]), l = m.actualBoundingBoxLeft + more, t = m.actualBoundingBoxAscent + more;
-    within(rect(a[1] - l, a[2] - t, l + m.actualBoundingBoxRight + more, t + m.actualBoundingBoxDescent + more), n === 'strokeText', () => P[n].apply(x, a));
+    // In a font of about 1 px (a canvas scaled to millimetres) the browser rounds the letters' box to whole pixels and can put
+    // it beside them; only the width it gives is right. So: that width on the side the alignment puts it, and the height of any
+    // baseline, joined with the box, and a third of the letters' size more all round.
+    const m = x.measureText(a[0]), size = parseFloat((/([\d.]+)px/.exec(x.font) || [0, 0])[1]), more = 0.35 * size, half = x.textAlign === 'center' ? m.width / 2 : m.width;
+    const l = Math.max(half, m.actualBoundingBoxLeft) + more, r = Math.max(half, m.actualBoundingBoxRight) + more;
+    const t = Math.max(size, m.actualBoundingBoxAscent) + more, d = Math.max(size, m.actualBoundingBoxDescent) + more;
+    within(rect(a[1] - l, a[2] - t, l + r, t + d), n === 'strokeText', () => P[n].apply(x, a));
   };
   return x;
 }
