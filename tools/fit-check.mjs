@@ -162,6 +162,7 @@ await lib.run(async () => {
       }
       if (part === 'compare') {
         const ROOT = `document.querySelector('.cmp')`;
+        await resize([1280, 720]);   // how many watches Compare holds is settled as it opens: two on a phone, the last size of the part before
         await page.goto(`${base}watch/${OPTIONS}/?compare=${OPTIONS},${STRAPS}`);
         await until(`document.querySelectorAll('.cmp-tile.up').length === 2 && window.WBMPrices`, 'two watches to compare', 40000);
         for (const s of sizes) {
