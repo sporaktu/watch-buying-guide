@@ -1,9 +1,10 @@
-// The dial of the Black Bay Chrono "Flamingo Blue": the domed turquoise plate and its print, the two sunken
+// The dial of the Black Bay Chrono: the domed plate and its print, the two sunken
 // sub-dials, the applied markers, the date behind its window and the rehaut. The hands are hands.js's.
 // Millimetres; the dial faces +Z, 12 o'clock is +Y. Positions of print were measured on the press picture
 // (geometry) and the hand-held and macro photographs (letterforms, detail), against the dial's radius.
+// Every version's print is in the same place (all thirteen fronts agree to 0.1 degree on the track); the colours are a row of finish.js's DIALS.
 import * as THREE from '../../vendor/three.module.js';
-import { TAU, DEG, lathe, roundPoly, insetPoly, bevelPlate, merge, xform } from '../../kit/geo.js';
+import { TAU, DEG, lathe, roundPoly, insetPoly, bevelPlate, merge, xform, rng } from '../../kit/geo.js';
 import { polar, letters, arcLetters } from '../../kit/type.js';
 import { D, dialTop, subFloor } from './dims.js';
 import { drawShield } from './emblem.js';
@@ -23,7 +24,6 @@ const GROOVED = 3.15;              // inside this radius a sub-dial's floor is f
 const GENEVE_ACCENT = false;       // no accent can be seen on the first E in any of the photographs
 const REHAUT_FOOT = 0.06;          // the rehaut starts this far inside the dial's edge, below it, so no gap shows
 
-const COLOUR = { dial: '#61a4ac', print: '#101214', red: '#9c1a22', floor: '#1b1c1e', white: '#eeeeea', shade: true };
 // The surface canvas: red is height (the print stands a little proud), green is roughness.
 const SURFACE = { dial: 'rgb(120,238,0)', print: 'rgb(150,226,0)', red: 'rgb(150,226,0)', floor: 'rgb(120,200,0)', white: 'rgb(170,200,0)', shade: false };
 
@@ -153,17 +153,29 @@ function subDial(x, cx, n, numerals) {
   x.restore();
 }
 
+/** The strokes of a sunray's brushing, from the centre out, each a little lighter or darker than the plate. */
+function strokes(x) {
+  const r = rng(79363);
+  x.lineCap = 'butt';
+  for (let i = 0; i < 5200; i++) {
+    const v = r(), r0 = 0.5 + 13 * Math.sqrt(r()), long = 1.5 + 5 * r();
+    x.strokeStyle = v < 0.5 ? `rgba(0,0,0,${0.02 + 0.09 * r()})` : `rgba(255,255,255,${0.01 + 0.06 * r()})`;
+    tick(x, 360 * r(), r0, Math.min(HALF, r0 + long), 0.012 + 0.03 * r());
+  }
+}
+
 /**
  * Paint the dial and the sub-dials' floors. `pal` supplies the paints, so the same drawing gives the colour
  * texture and, with another palette, the surface texture.
  */
 function paintDial(x, pal) {
   x.fillStyle = pal.dial; x.fillRect(-HALF, -HALF, 2 * HALF, 2 * HALF);
+  if (pal.rays) strokes(x);
   for (const s of [-1, 1]) {
     x.fillStyle = pal.floor; x.beginPath(); x.arc(s * D.subX, 0, D.subR - 0.01, 0, TAU); x.fill();
     if (pal.shade) {      // the step's shadow on the floor, deepest up and to the left where the key lamp is
       const g = x.createRadialGradient(s * D.subX + 0.12, -0.12, D.subR - 0.75, s * D.subX, 0, D.subR);
-      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.6)');
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${pal.shade})`);
       x.fillStyle = g; x.beginPath(); x.arc(s * D.subX, 0, D.subR - 0.01, 0, TAU); x.fill();
     }
   }
@@ -443,7 +455,7 @@ const FIG = {
 };
 const FIG_W = { 1: 0.21 }, FIG_GAP = 0.085, FIG_STROKE = 0.082;
 
-function dateDisc(aniso, z) {
+function dateDisc(aniso, z, look) {
   const pad = 0.3, w = DATE.w + 2 * pad, h = DATE.h + 2 * pad;
   const c = document.createElement('canvas');
   c.width = 400; c.height = Math.round(400 * h / w);
@@ -451,11 +463,11 @@ function dateDisc(aniso, z) {
   const map = canvasTexture(c, { aniso });
   const draw = (day) => {
     x.setTransform(k, 0, 0, -k, c.width / 2, c.height / 2);
-    x.fillStyle = '#eceeed'; x.fillRect(-w / 2, -h / 2, w, h);
+    x.fillStyle = look.paper; x.fillRect(-w / 2, -h / 2, w, h);
     // the plate's thickness shades the disc along the opening's edges, most under the top and left (the key lamp's side)
     const shade = (x0, y0, x1, y1, a) => {
       const gr = x.createLinearGradient(x0, y0, x1, y1);
-      gr.addColorStop(0, `rgba(24,40,48,${a})`); gr.addColorStop(1, 'rgba(24,40,48,0)');
+      gr.addColorStop(0, `rgba(${look.edge},${a})`); gr.addColorStop(1, `rgba(${look.edge},0)`);
       x.fillStyle = gr; x.fillRect(-w / 2, -h / 2, w, h);
     };
     shade(0, DATE.h / 2 + 0.02, 0, DATE.h / 2 - 0.42, 0.42);
@@ -506,7 +518,38 @@ function markers() {
 
 // ---------------------------------------------------------------------------------------------
 
-export async function buildDial({ M, renderer, frozen, report }) {
+// A sunray plate is brushed in rays from the centre. A groove mirrors a lamp when it lies square to the way half between lamp and eye, so
+// two opposite wedges light up across that way and swing round as the watch turns: half as bright 32 degrees off their middle, as on
+// the Black Bay One's. The map holds the bright end; between the wedges the plate falls to `dark` of it. The surface
+// map's blue says where the plate is bare. Shadows, night and the case's light then fall on it as on any other dial.
+function sunray(material, look) {
+  const dark = new THREE.Color(look.shade), bright = new THREE.Color(look.dial);
+  const share = new THREE.Color(dark.r / Math.max(bright.r, 1e-3), dark.g / bright.g, dark.b / bright.b);
+  material.onBeforeCompile = (s) => {
+    const put = (src, from, to) => { if (!src.includes(from)) throw new Error(`black-bay-chrono dial: three's shader has no ${from}`); return src.replace(from, () => to); };
+    s.uniforms.uShare = { value: share };
+    const vary = 'varying vec2 vAt; varying vec3 vAcross; varying vec3 vUp;\n';
+    s.vertexShader = vary + put(s.vertexShader, '#include <begin_vertex>', `#include <begin_vertex>
+  vAt = position.xy; vAcross = normalize( normalMatrix * vec3( 1.0, 0.0, 0.0 ) ); vUp = normalize( normalMatrix * vec3( 0.0, 1.0, 0.0 ) );`);
+    s.fragmentShader = `${vary}uniform vec3 uShare;\n${put(s.fragmentShader, '#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+  {
+    #if NUM_DIR_LIGHTS > 0
+      vec3 lamp = directionalLights[ 0 ].direction;
+    #else
+      vec3 lamp = normalize( vAcross * -0.42 + vUp * 0.534 + cross( vAcross, vUp ) * 0.734 );
+    #endif
+    vec3 mid = normalize( lamp + normalize( vViewPosition ) );
+    vec2 way = vec2( dot( mid, vAcross ), dot( mid, vUp ) ), ray = vAt / max( length( vAt ), 1e-3 );
+    float c = dot( ray, way ) / max( length( way ), 0.08 ), fan = max( 1.0 - c * c, 0.0 );
+    diffuseColor.rgb *= mix( vec3( 1.0 ), mix( uShare, vec3( 1.0 ), fan * fan ), texelRoughness.b );
+  }`)}`;
+  };
+  material.customProgramCacheKey = () => 'bbchrono sunray';
+  return material;
+}
+
+/** look: the dial's row of finish.js. gold: the yellow gold of a steel and gold watch, for the markers' frames, else null. */
+export async function buildDial({ M, gold, look, renderer, frozen, report }) {
   void frozen;
   const group = new THREE.Group();
   group.name = 'dial';
@@ -518,18 +561,19 @@ export async function buildDial({ M, renderer, frozen, report }) {
   }
 
   const col = softCanvas(SIZE, HALF);
-  paintDial(col.x, COLOUR);
+  paintDial(col.x, { ...look, white: look.subPrint, shade: look.rim, rays: !!look.shade });
   const srf = softCanvas(SURF_SIZE, HALF);
-  paintDial(srf.x, SURFACE);
+  paintDial(srf.x, look.shade ? { ...SURFACE, dial: SURFACE.dial.replace(',0)', ',255)') } : SURFACE);
   grain(srf.x, SURF_SIZE);
   // has the print reached the canvas? the T's stem and a sub-dial's 12 o'clock mark against the plain dial
   const at = (px, py) => col.x.getImageData(Math.round(SIZE / 2 + px * col.k), Math.round(SIZE / 2 - py * col.k), 1, 1).data;
-  const stemPx = at(-2.625 + 0.43, 6.3), plainPx = at(0, 3.5), markPx = at(-D.subX, 3.8);
-  if (stemPx[1] > 80 || plainPx[1] < 120 || markPx[1] < 180) report.warnings.push('dial: the print did not reach the canvas');
+  const stemPx = at(-2.625 + 0.43, 6.3), plainPx = at(0, 3.5), markPx = at(-D.subX, 3.8), floorPx = at(-D.subX, 1.4);
+  if (Math.abs(stemPx[1] - plainPx[1]) < 40 || Math.abs(markPx[1] - floorPx[1]) < 60) report.warnings.push('dial: the print did not reach the canvas');
   const map = canvasTexture(col.c, { aniso });
   const surf = canvasTexture(srf.c, { srgb: false, aniso });
 
   const dialMat = new THREE.MeshStandardMaterial({ map, roughnessMap: surf, roughness: 1, bumpMap: surf, bumpScale: 0.35, metalness: 0 });
+  if (look.shade) sunray(dialMat, look);
   const dark = M.gasket;
 
   // the plate, the chamfers at the sub-dials' rims, and the date's frame: all the dial's own lacquer
@@ -565,13 +609,13 @@ export async function buildDial({ M, renderer, frozen, report }) {
   shut.name = 'dial walls and underside';
   group.add(shut);
 
-  const date = dateDisc(aniso, zDate);
+  const date = dateDisc(aniso, zDate, look);
   date.mesh.receiveShadow = true;
   group.add(date.mesh);
 
   const mk = markers();
-  const rhodium = new THREE.Mesh(mk.metal, M.rhodium), lumeMat = M.lume.clone();
-  lumeMat.color.set(0xf4f5f0); lumeMat.roughness = 0.8;
+  const rhodium = new THREE.Mesh(mk.metal, (gold || M).rhodium), lumeMat = M.lume.clone();
+  lumeMat.color.set(look.lume); lumeMat.roughness = 0.8;
   const lume = new THREE.Mesh(mk.lume, lumeMat);
   rhodium.name = 'marker surrounds'; lume.name = 'marker lume';
   rhodium.castShadow = true; rhodium.receiveShadow = true; lume.receiveShadow = true;

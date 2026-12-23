@@ -1,7 +1,9 @@
 // The Black Bay One's own colours and what glows at night. The steel is the kit's, unchanged: M.polished for the bezel's
 // slope, the flanks, the lug bevels, the crown and rows 2 to 4; M.brushed for the lug tops and rows 1 and 5. What is yellow gold
-// on a version is the same steel turned gold by the Datejust's own function (families/datejust/finish.js), with Tudor's curve. Sources in
+// on a version is the same steel turned gold by the Datejust's own function (families/datejust/finish.js), with Tudor's curve (families/tudor/gold.js). Sources in
 // research/watch3d/black-bay-one-41.md: [R] sampled from Tudor's launch photographs, [S] from the sibling's.
+
+import { YELLOW } from '../../families/tudor/gold.js';
 
 export const COL = {
   // The dial is a blue sunray: navy in shade, royal blue where the rays catch the light. Tudor's launch photograph 7 reads
@@ -35,10 +37,6 @@ export const DIALS = {
   champagne: { shade: [159, 121, 57], bright: [233, 195, 125], hot: [250, 227, 174], ink: BLACK, wall: [118, 102, 71], wallInk: [54, 46, 30], grain: 0.5, gilt: true, cream: true },
 };
 
-// Tudor's yellow gold. The fronts of 79683 are the steel ones with the metal changed, so a steel pixel becomes a gold one along one curve:
-// 225,000 pixels of bezel and links, correlation 0.98 on the bezel. It is a stronger yellow than Rolex's. The dark half is [E], a
-// little redder and with more blue than the picture's, whose darkest places have no blue at all: that read as olive on a tipped bezel.
-const YELLOW = { dark: [1.35, 0.94, 0.56], low: [1.97, 1.31, 0.48], high: [1.12, 1.02, 0.82], from: [0.62, 0.8, 0.34] };
 const CREAM = '#f7f4da';           // [R] 244 242 215 beside the white lume's 232 232 232 on the fronts
 
 /** What some versions have and the others do not, made when a version first asks and then shared by its parts: gold(), cream(). */

@@ -7,7 +7,6 @@ import { lathe, bevelPlate, insetPoly, roundPoly, merge, xform } from '../../kit
 import { D, DEG, subFloor } from './dims.js';
 
 const PROUD = 0.02;      // lume above the metal it sits in
-const LUME = 0xc6cecb;   // matt white with a trace of cream, held under pure white so it does not clip
 const RED = 0x9c1018;    // the lacquered tip of the chronograph seconds hand
 const BEAT = 8;          // calibre MT5813, 28,800 beats an hour: eight steps of the running seconds a second
 
@@ -140,7 +139,8 @@ function subHand(M, name) {
   return g;
 }
 
-export async function buildHands({ M, frozen = false, report }) {
+/** look: the dial's row of finish.js, for the lume (matt, held under pure white so it does not clip) and the sub-dials' hands. gold: on steel and gold, all else. */
+export async function buildHands({ M, gold, look, frozen = false, report }) {
   const group = new THREE.Group();
   group.name = 'hands';
 
@@ -148,8 +148,10 @@ export async function buildHands({ M, frozen = false, report }) {
   red.name = 'red lacquer';
   const white = M.lume.clone();
   white.name = 'hand lume';
-  white.color.set(LUME);
-  const mats = { rhodium: M.rhodium, polished: M.polished, white };
+  white.color.set(look.handLume);
+  const metal = gold || M, mats = { rhodium: metal.rhodium, polished: metal.polished, white };
+  if (look.subHand === 'black') mats.polished = Object.assign(new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, metalness: 0, roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.2 }), { name: 'black lacquer' });
+  else if (look.subHand === 'steel') mats.polished = M.polished;
 
   const hour = hourHand(mats), minute = minuteHand(mats), chrono = chronoHand(mats, red);
   const running = subHand(mats, 'running seconds hand'), counter = subHand(mats, '45-minute counter hand');
