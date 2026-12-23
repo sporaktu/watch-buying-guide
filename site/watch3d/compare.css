@@ -154,3 +154,53 @@ html.comparing{overflow:hidden!important}
   .cmp-side{width:270px}
 }
 @media (pointer:coarse) and (max-height:500px) and (orientation:landscape){.cmp-bar button[aria-label^="Full"]{display:none!important}}   /* it fills a phone's window already */
+
+/* Compare in the marks of the dark room (../room.css): the room's own colours, no frames round the controls, a short upright
+   mark before what is chosen, and lines only between the watches. .lit is the studio light, where the page's own colours show. */
+.cmp{--paper:#0b0b0e;--ground:#1c1c20;--ink:#eeeee8;--muted:#a3a39c;--rule:#3b3b3a;--blue:#93a9ee;--red:#ff5b46;font-size:16px}
+.cmp.lit{--paper:#e7e7e2;--ground:#d9d9d3;--ink:#18181a;--muted:#5d5d59;--rule:#c6c6bf}
+.cmp-bar,.cmp-foot{padding:4px 24px;gap:4px 24px}
+.cmp-bar{border-bottom:1px solid var(--rule)}
+.cmp-foot{border-top:1px solid var(--rule);justify-content:flex-start}
+.cmp-bar h2{font-size:18px;font-weight:500;letter-spacing:0;text-transform:none;margin:0}
+.cmp-side,.cmp-all{border-color:var(--rule)}
+.cmp-seg{gap:16px}
+.cmp-seg button+button{margin-left:0}
+.cmp :is(.cmp-bar,.cmp-foot,.cmp-side,.cmp-tile) button{position:relative;border:0;background:none;color:var(--ink);padding:0;font:400 16px/24px var(--font);white-space:nowrap}
+.cmp-seg button:not([aria-pressed="true"]){color:var(--muted)!important}
+.cmp :is(.cmp-bar,.cmp-foot,.cmp-side,.cmp-tile) button:hover:not(:disabled){background:none;color:var(--ink)!important;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.cmp :is(.cmp-bar,.cmp-foot,.cmp-side,.cmp-tile) button:is([aria-pressed="true"],[aria-expanded="true"])::before{content:"";position:absolute;left:-9px;top:calc(50% - 8px);width:3px;height:16px;background:currentColor}
+.cmp .cmp-tile button{color:var(--on)}
+.cmp-tile{box-shadow:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cmp-label{gap:16px;padding:12px 16px 6px 24px}
+.cmp-words b{font-size:18px}
+.cmp-what,.cmp-size,.cmp-price{font-size:15px;line-height:20px}
+.cmp-mm{left:24px}
+.cmp-side .cmp-seg button{flex:none;padding:0}
+.cmp-all,.cmp-row{padding-left:24px;padding-right:16px}
+.cmp-ctl{gap:20px}
+.cmp .cmp-ctl>button,.cmp-ctl .cmp-wear{flex:none}
+.cmp .cmp-ctl button{padding:0}
+.cmp-band{min-width:112px;text-align:left}
+.cmp-match{border-style:none!important}
+.cmp>.watch-opts{top:56px;right:0;bottom:0;width:min(432px,100%);max-height:none;height:auto;border-width:0 0 0 1px;box-shadow:none}
+.cmp>.wl{box-shadow:none}
+@media (max-width:1180px){.cmp-bar,.cmp-foot{gap:4px 18px}.cmp-seg{gap:14px}.cmp-bar button,.cmp .cmp-bar .cmp-lb{padding:0;font-size:15px}.cmp-bar h2{font-size:17px}}
+@media (max-width:900px) and (orientation:portrait){.cmp>.watch-opts{top:auto;left:0;width:auto;max-height:60%;border-width:1px 0 0}}
+@media (max-width:560px){
+  .cmp-bar,.cmp-foot{padding:4px 16px;gap:0 16px}
+  .cmp-bar .cmp-seg,.cmp-bar .cmp-seg button,.cmp-add,.cmp-foot .cmp-seg:not(.cmp-views) button{flex:none}
+  .cmp-x{margin-left:auto}
+  .cmp-label{padding:8px 16px 4px;gap:14px}
+  .cmp-mm{left:16px}
+  .cmp-foot .cmp-seg:not(.cmp-views){justify-content:space-between}
+  .cmp-what,.cmp-size,.cmp-price{font-size:14px;line-height:18px}
+  .cmp-views{padding-left:10px;margin-left:-10px}
+}
+@media (max-height:500px) and (orientation:landscape){
+  .cmp-bar,.cmp-foot{padding:0 16px;gap:0 14px}
+  .cmp-bar button,.cmp .cmp-bar .cmp-lb,.cmp-foot button{padding:0;font-size:15px}
+  .cmp-tile .cmp-label{padding:4px 10px 0 16px}
+  .cmp-views{padding-left:10px;margin-left:-10px}
+  .cmp>.watch-opts{top:0;max-height:none;width:min(400px,54vw)}
+}
