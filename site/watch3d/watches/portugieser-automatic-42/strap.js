@@ -516,7 +516,7 @@ const LH = 1024, LX = 11.1;   // a lining's map: the piece from 0 to its end, ac
 /** A piece's lining: fine wrinkles across, the row of stitches sunk down each side, and on the long piece IWC pressed in 28 mm from the bar
  *  [R, SJX's back pictures; the codes on the short one are too faint to read, so it is left plain]. LW is the map's length in points. */
 async function liningMaps(LW, tiles, end, stitches, holes, stamped, hex, aniso) {
-  const [small, normal] = await kept('portugieser-automatic-42', 'strap lining', [LW, hex], () => drawLining(LW, tiles(), end, stitches, holes, stamped, hex));
+  const [small, normal] = await kept('portugieser-automatic-42', stamped ? 'strap lining, long' : 'strap lining, short', hex, () => drawLining(LW, tiles(), end, stitches, holes, stamped, hex));
   return { map: dataMap(small.data, LW / 2, LH / 2, aniso, { srgb: true }), normalMap: dataMap(normal.data, LW, LH, aniso) };
 }
 

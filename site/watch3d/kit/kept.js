@@ -67,6 +67,28 @@ async function makeRoom(db, name, key, size) {
   await ended(t);
 }
 
+// What expect() is reading ahead: { watch, lists: promise of a map from key to the promise of its pictures }.
+let ahead = null;
+/**
+ * Starts reading the pictures of a watch that is about to be built, while its files are still on their way: of each
+ * picture the one used last (a strap has one for every color). kept() then finds them ready, or waits for the rest.
+ */
+export function expect(watch) {
+  const print = PRINTS[watch];
+  if (!print || !globalThis.indexedDB || !globalThis.createImageBitmap || (ahead && ahead.watch === watch)) return;
+  const mine = ahead = { watch, lists: (async () => {
+    const db = await open(), last = new Map(), lists = new Map();
+    for (const e of await done(db.transaction(STORE).objectStore(STORE).getAll(IDBKeyRange.bound(`${watch}/`, `${watch}0`)))) {   // '0' comes right after '/'
+      const part = e.name.split('/')[1];
+      if (e.key === `${e.name}/${print}` && !(last.has(part) && last.get(part).used > e.used)) last.set(part, e);
+    }
+    for (const e of last.values()) { const p = Promise.all(e.list.map(unpack)).then((list) => ({ found: e, list })); p.catch(() => {}); lists.set(e.key, p); }
+    return lists;
+  })() };
+  mine.lists.catch(() => {});
+  setTimeout(() => { if (ahead === mine) ahead = null; }, 30000);   // what the watch did not ask for is let go
+}
+
 let writing = Promise.resolve();
 const idle = () => new Promise((yes) => (globalThis.requestIdleCallback ? requestIdleCallback(yes, { timeout: 8000 }) : setTimeout(yes, 3000)));
 
@@ -81,9 +103,11 @@ export async function kept(watch, name, given, draw) {
   if (!print || !globalThis.indexedDB || !globalThis.createImageBitmap) return draw();
   const id = `${watch}/${name}/${JSON.stringify(given)}`, key = `${id}/${print}`;
   try {
-    const found = await soon((async () => { const db = await open(); return done(db.transaction(STORE).objectStore(STORE).get(key)); })());
+    const early = ahead && ahead.watch === watch ? await soon(ahead.lists) : null, ready = early && early.get(key);
+    if (early) early.delete(key);   // given out once: the watch may change or free what it gets
+    const found = ready ? (await ready).found : await soon((async () => { const db = await open(); return done(db.transaction(STORE).objectStore(STORE).get(key)); })());
     if (found) {
-      const list = await Promise.all(found.list.map(unpack));
+      const list = ready ? (await ready).list : await Promise.all(found.list.map(unpack));
       writing = writing.then(idle).then(async () => { const db = await open(), t = db.transaction(STORE, 'readwrite'); t.objectStore(STORE).put({ ...found, used: Date.now() }); await ended(t); }).catch(() => {});
       return list;
     }
