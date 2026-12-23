@@ -31,6 +31,7 @@ let made = 0;   // for ids no other list on the page has
  *        host: where the panel goes: the body, or whatever covers it (the full-screen stage, the compare view)
  *        beside: something to keep in sight; where there is room to its left the list stands there, level with its top
  *        fixed: where it stands, as CSS, or '' to find its own place
+ *        random: { mark, act } for a button beside it that opens any watch; mark: its picture, as SVG
  *        find: with a field to search in; hold: true keeps it open when the reader presses elsewhere
  *        onClose: it was closed without a choice; why is 'escape', 'button' or 'away'
  * @returns {{ el: HTMLElement, open(): void, close(): void, refresh(): void, readonly shown: boolean, dispose(): void }}
@@ -42,7 +43,9 @@ export function makeList(owner) {
   const none = make('p', 'wl-none', 'No watch by that name');
   const find = owner.find ? make('input', 'wl-find') : null;
   if (find) { find.type = 'search'; find.placeholder = 'Find a watch'; find.autocomplete = 'off'; find.setAttribute('aria-label', 'Find a watch'); }
-  const el = make('div', 'wl', make('div', 'wl-head', make('p', '', owner.title), count, close), ...(find ? [find] : []), make('div', 'wl-body', list, none, rail, bubble));
+  const any = owner.random ? button('wl-any', 'Random watch', make('span', '', 'Random')) : null;
+  if (any) { any.insertAdjacentHTML('afterbegin', owner.random.mark); any.addEventListener('click', () => { shut(); owner.random.act(); }); }
+  const el = make('div', 'wl', make('div', 'wl-head', make('p', '', owner.title), count, close), ...(any ? [make('div', 'wl-top', ...(find ? [find] : []), any)] : find ? [find] : []), make('div', 'wl-body', list, none, rail, bubble));
   el.hidden = true;
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', owner.title);
   list.id = id; list.tabIndex = 0;
@@ -127,7 +130,7 @@ export function makeList(owner) {
   // A screen reader's press has no pointer.
   rail.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b && !ev.detail) { jump(b.textContent); letGo(); list.focus({ preventScroll: true }); } });
   // A press on the rail or a brand's name leaves the focus where it is.
-  el.addEventListener('mousedown', (ev) => { if (!ev.target.closest('input,.wl-x')) ev.preventDefault(); });
+  el.addEventListener('mousedown', (ev) => { if (!ev.target.closest('input,.wl-x,.wl-any')) ev.preventDefault(); });
 
   function choose(item) {
     if (!item) return;
@@ -150,7 +153,7 @@ export function makeList(owner) {
     ev.stopPropagation();   // the viewer's own keys (arrows, W, N, F) are not for here
     if (ev.key === 'Escape') { ev.preventDefault(); dismiss('escape'); return; }
     if (ev.key === 'Tab') { if (!ev.shiftKey && ev.target === list) { dismiss('away'); } return; }
-    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target === close) return;
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.target === close || ev.target === any) return;
     const all = inSight(), at = all.indexOf(active), page = Math.max(1, Math.floor(list.clientHeight / (active ? active.el.offsetHeight : 48)) - 1);
     const to = { ArrowDown: at + 1, ArrowUp: at - 1, PageDown: at + page, PageUp: at - page, ...(ev.target === find ? {} : { Home: 0, End: all.length - 1 }) }[ev.key];
     if (to !== undefined) { ev.preventDefault(); point(all[Math.max(0, Math.min(all.length - 1, to))]); reveal(active); return; }
