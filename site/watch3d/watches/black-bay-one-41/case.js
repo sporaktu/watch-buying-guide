@@ -424,7 +424,7 @@ function roseGeo() {
   return g;
 }
 
-function crown(M) {
+function crown(metal) {
   const V = D.crownR - GROOVE, disc = [[RIM_R, RIM_X - 0.02], [RIM_R, FIELD_X + domeFall(RIM_R) - 0.03], [RIM_R - 0.012, FIELD_X + domeFall(RIM_R) - 0.008]];
   const dome = [];
   for (let i = 0; i <= 14; i++) { const r = lerp(RIM_R - 0.03, DOME_FROM, i / 14); dome.push([r, FIELD_X + domeFall(r)]); }
@@ -439,14 +439,22 @@ function crown(M) {
   const g = merge([turned.toNonIndexed(), teeth(), roseGeo()]);
   g.rotateY(Math.PI / 2);
   g.translate(0, 0, D.crownZ);
-  return part(g, M.polishedAO, 'crown', true);
+  return part(g, metal, 'crown', true);
+}
+
+/** The crown and its tube: a part of its own, because on some versions it is gold. */
+export function buildCrown({ M, gold }) {
+  const group = new THREE.Group();
+  group.name = 'crown';
+  group.add(crown((gold || M).polishedAO));
+  return { group };
 }
 
 export function buildCase({ M, report }) {
   const group = new THREE.Group();
   group.name = 'case';
   const { q, meshes } = body(M);
-  group.add(...meshes, crown(M));
+  group.add(...meshes);
 
   let triangles = 0;
   for (const m of group.children) triangles += (m.geometry.index || m.geometry.attributes.position).count / 3;
