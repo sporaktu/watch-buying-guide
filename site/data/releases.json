@@ -1,5 +1,14 @@
 [
  {
+  "id": 218,
+  "date": "2026-12-23",
+  "title": "Changing Datejust and Explorer versions no longer freezes WebKit",
+  "notes": [
+   "Switching bezel, bracelet, metal or dial on the Datejust 41, Datejust 36 and Explorer 36 no longer hangs WebKit browsers (such as Safari on iPhone/iPad).",
+   "The engraved case wall between the lugs is now skipped when the six-digit reference has not changed and drawn on fresh canvases when it has, keeping every watch visually identical."
+  ]
+ },
+ {
   "id": 217,
   "date": "2026-12-23",
   "title": "The arm wears a shirt",
